@@ -266,6 +266,41 @@ theorem condSub_input_F_state_eq (bits q_start N x flagPos : Nat) (flag : Bool)
   exact condAdd_input_F_state_eq bits q_start (2 ^ bits - N) x flagPos flag hbits
     (Nat.sub_lt (Nat.two_pow_pos bits) hN_pos) hx h_flag_distinct hflag_out
 
+/-! ## §6. Offset (uncontrolled add-const) full state equality (M1 step 1). -/
+
+/-- **The uncontrolled offset add-const gadget maps the encoded block to the encoded block.**
+`applyNat (cuccaro_addConstGate bits q_start c) (cuccaro_input_F q_start false 0 x)
+   = cuccaro_input_F q_start false 0 ((x + c) % 2^bits)` — every qubit.  Reuses the direct bit laws
+`cuccaro_addConstGate_{target_bit,read_bit,carry_in_bit,preserves_outside_workspace_at}`. -/
+theorem cuccaro_addConstGate_input_F_state_eq (bits q_start c x : Nat)
+    (hc : c < 2 ^ bits) (hx : x < 2 ^ bits) :
+    Gate.applyNat (cuccaro_addConstGate bits q_start c) (cuccaro_input_F q_start false 0 x)
+      = cuccaro_input_F q_start false 0 ((x + c) % 2 ^ bits) := by
+  have h2 : (0 : ℕ) < 2 ^ bits := Nat.two_pow_pos bits
+  set V' := (x + c) % 2 ^ bits with hV'
+  have hV'lt : V' < 2 ^ bits := Nat.mod_lt _ h2
+  funext q
+  by_cases hin : q_start ≤ q ∧ q < q_start + 2 * bits + 1
+  · obtain ⟨hge, hlt⟩ := hin
+    rcases Nat.even_or_odd (q - q_start) with ⟨k, hk⟩ | ⟨k, hk⟩
+    · rcases Nat.eq_zero_or_pos k with hk0 | hkpos
+      · have hqeq : q = q_start := by omega
+        rw [hqeq, cuccaro_addConstGate_carry_in_bit bits q_start c x, cuccaro_input_F_at_c_in]
+      · have hi : k - 1 < bits := by omega
+        have hqeq : q = q_start + 2 * (k - 1) + 2 := by omega
+        rw [hqeq, cuccaro_addConstGate_read_bit bits q_start c x (k - 1) hi,
+            cuccaro_input_F_at_a, Nat.zero_testBit]
+    · have hi : k < bits := by omega
+      have hqeq : q = q_start + 2 * k + 1 := by omega
+      rw [hqeq, cuccaro_addConstGate_target_bit bits q_start c x k hi hc,
+          cuccaro_input_F_at_b, hV', Nat.testBit_mod_two_pow]
+      simp [hi]
+  · have hout : q < q_start ∨ q_start + 2 * bits + 1 ≤ q := by omega
+    rw [cuccaro_addConstGate_preserves_outside_workspace_at bits q_start c q
+          (cuccaro_input_F q_start false 0 x) hout,
+        cuccaro_input_F_at_outside_eq_false q_start bits x q hout hx,
+        cuccaro_input_F_at_outside_eq_false q_start bits V' q hout hV'lt]
+
 end FormalRV.Audit.Gidney2025.EkeraHastadOracleCorrect
 
 #verify_clean FormalRV.Audit.Gidney2025.EkeraHastadOracleCorrect.condAdd_commute_overlay
@@ -275,3 +310,4 @@ end FormalRV.Audit.Gidney2025.EkeraHastadOracleCorrect
 #verify_clean FormalRV.Audit.Gidney2025.EkeraHastadOracleCorrect.adder_target_val_general
 #verify_clean FormalRV.Audit.Gidney2025.EkeraHastadOracleCorrect.condAdd_input_F_state_eq
 #verify_clean FormalRV.Audit.Gidney2025.EkeraHastadOracleCorrect.condSub_input_F_state_eq
+#verify_clean FormalRV.Audit.Gidney2025.EkeraHastadOracleCorrect.cuccaro_addConstGate_input_F_state_eq
