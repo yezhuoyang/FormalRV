@@ -23,3 +23,19 @@ named GAP. [`Verifier.lean`](Verifier.lean) `#verify_clean`-ACCEPTS the CFS chai
 - the QUANTUM half (QPE recovers the discrete log w.h.p.; the masked-state amplitude identity);
 - the full Gate-IR assembly of all |P| residue registers;
 - Assumption 1 itself (a findable prime set with ∏P ≥ N^m and Δ_N < 2^{-f}).
+
+## ⚠️ EH ORACLE — NON-FAITHFUL STAND-IN (development stopped, 2026-06-27)
+The `EkeraHastad*` files here include the Ekerå–Håstad **measurement** model
+([`EkeraHastadCircuitMeasurement.lean`](EkeraHastadCircuitMeasurement.lean)), which is honest: the
+per-run `≥ 1/8` bound is proven on the paper's measurement formula `ehProb`, **modulo the abstracted
+post-oracle state `twoRegOracleState` ("carried obligation (i)")**. The `≥ 1/8` and factor-recovery
+results are re-exported in `Audit/GidneyEkera2021/EkeraHastad.lean` as `ge2021_ekera_hastad_per_run`.
+
+They ALSO include [`EkeraHastadOracleGate.lean`](EkeraHastadOracleGate.lean) / `…OracleCorrect.lean`
+(`ehOracleGate`, "Milestone 1"). **This gate is NOT Gidney's oracle and does NOT discharge obligation
+(i)** — it computes the plain integer `x − y·d` instead of the paper's modular exponentiation
+`gᵉ¹·y⁻ᵉ² mod N`, and it **hardcodes the unknown discrete log `d`** (circular / non-physical). The
+basis-action proofs are kernel-clean but about the wrong object; see the full caveat at the top of
+`EkeraHastadOracleGate.lean`. The faithful discharge would reuse the base-parametric windowed coset
+modexp (`GidneyEkera2021/ShorModExpAt.lean`, `Shor/WindowedComposedAt.lean`) with bases `g`, `y⁻¹`,
+plus a two-register eigenbasis reduction — not pursued.

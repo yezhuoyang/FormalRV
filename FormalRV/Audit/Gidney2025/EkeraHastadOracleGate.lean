@@ -16,6 +16,42 @@
   contiguous control⊗target tensor structure, and the clean-ancilla composition into the measured
   `≥ 1/8` bound are the subsequent milestones (the multiply-accumulate is the substantial proof).
 
+  ════════════════════════════════════════════════════════════════════════════════════════════════
+  ⚠️  FAITHFULNESS CAVEAT — THIS GATE IS NOT GIDNEY'S ORACLE.  DEVELOPMENT STOPPED.  (2026-06-27)
+  ════════════════════════════════════════════════════════════════════════════════════════════════
+  After re-reading the GE2021 paper (arXiv:1905.09749, §"Quantum algorithms"), this `ehOracleGate`
+  is an EXPONENT-SPACE STAND-IN and does NOT model the physical Ekerå–Håstad oracle.  Two reasons,
+  each on its own disqualifying:
+
+    1. WRONG OUTPUT DOMAIN.  The paper's EH oracle performs a MODULAR EXPONENTIATION,
+       `f(e₁,e₂) = gᵉ¹·y⁻ᵉ² mod N` (paper line 481) — its output is a GROUP ELEMENT in ℤ_N.
+       This gate instead computes the plain INTEGER `x − y·d + 2^(ℓ+m)` (in ℤ, no group, no mod N).
+       The exponent `x − y·d` is only the EIGENVALUE PHASE that the QFT extracts in the paper; it is
+       never written into a register by the oracle.
+
+    2. CIRCULAR / NON-PHYSICAL — IT USES THE UNKNOWN `d`.  This gate hardcodes `d·2^i` as classical
+       gate constants (see `ehGadgets`, the `sqir_conditionalSubConstGate … (d * 2^i) …` terms).
+       But `d = log_g y` is the UNKNOWN DISCRETE LOG the algorithm exists to FIND (paper lines
+       470–471, 488–490; recovered classically by lattice post-processing).  The real circuit uses
+       ONLY the KNOWN constants g, y = gᴺ⁺¹, N (paper lines 494, 508).  A circuit parameterized by
+       `d` cannot be built without already knowing the answer.
+
+  CONSEQUENCE.  The `EkeraHastadOracleCorrect.lean` "Milestone 1" basis-action proofs about this gate,
+  though kernel-clean, audit the WRONG object: they do NOT discharge "carried obligation (i)" (that
+  the real oracle produces `twoRegOracleState`).  Do NOT wire this gate into the per-run/end-to-end
+  EH headline — doing so would be an OVERCLAIM.
+
+  THE FAITHFUL PATH (not pursued here).  Reuse the repo's base-parametric windowed coset modexp
+  (`FormalRV/Audit/GidneyEkera2021/ShorModExpAt.lean` `multiplyAddAt_block_isCosetRep`,
+  `FormalRV/Shor/WindowedComposedAt.lean` `modExpAt`): compose two instances with bases `g` and `y⁻¹`
+  (both KNOWN), then build the TWO-REGISTER eigenbasis / order-finding reduction connecting the
+  group-element output to the exponent-phase measurement — the same step vanilla Shor performs.  The
+  `x − y·d` belongs to that measurement analysis, NOT to the oracle circuit.
+
+  This file is RETAINED (not deleted) as a documented dead-end for the record.  The resource count
+  `ehOracleGate_tcount` below is a count of THIS (non-faithful) gate, not of Gidney's oracle.
+  ════════════════════════════════════════════════════════════════════════════════════════════════
+
   No `sorry`, no `native_decide`.
 -/
 import FormalRV.Arithmetic.Cuccaro.CuccaroAddConst

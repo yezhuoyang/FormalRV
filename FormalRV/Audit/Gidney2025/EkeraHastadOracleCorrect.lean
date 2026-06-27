@@ -11,6 +11,23 @@
   This file currently establishes the foundational "commute past a list of control updates" lemmas.
   The accumulation fold and the final in-range value computation build on these.
 
+  ════════════════════════════════════════════════════════════════════════════════════════════════
+  ⚠️  THIS "MILESTONE 1" AUDITS A NON-FAITHFUL STAND-IN.  DEVELOPMENT STOPPED.  (2026-06-27)
+  ════════════════════════════════════════════════════════════════════════════════════════════════
+  The subject `ehOracleGate` is NOT the physical Ekerå–Håstad oracle (see the full caveat in
+  `EkeraHastadOracleGate.lean`): it computes the INTEGER `x − y·d` rather than the paper's modular
+  exponentiation `gᵉ¹·y⁻ᵉ² mod N`, and it hardcodes the UNKNOWN discrete log `d` as gate constants
+  (circular / non-physical).  Every lemma below is kernel-clean, but they prove facts about the WRONG
+  object and do NOT discharge the EH "oracle → Born" obligation (i).
+
+  STILL HONESTLY USEFUL: the GENERIC infrastructure here (`update_overlay_comm`, `addConst_commute_overlay`,
+  and the per-gadget Cuccaro state-equalities) is about the Cuccaro adder and may transfer to other
+  adder-based proofs.  But the conditional-gadget FOLD (`CG`, `cg_fold`, `foldl_accum_eq`,
+  `range_testBit_pow_sum`) is specialized to the per-bit-controlled-add structure of the (non-faithful)
+  `ehGadgets`; the real modexp uses windowed lookup-table additions, so that fold machinery does NOT
+  transfer to the faithful path.  Retained for the record; not to be wired into the EH headline.
+  ════════════════════════════════════════════════════════════════════════════════════════════════
+
   No `sorry`, no `native_decide`.
 -/
 import FormalRV.Arithmetic.Cuccaro.CuccaroSQIRCondAdd
