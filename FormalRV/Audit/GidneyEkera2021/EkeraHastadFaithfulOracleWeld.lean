@@ -191,20 +191,51 @@ structure EHWeldSetting where
   /-- `r` is MINIMAL — the real multiplicative-order predicate (no smaller positive period),
       which the QPE eigenphase `exp(2πi·s·k/r)` genuinely needs; NOT merely `g^r ≡ 1`. -/
   h_r_minimal : ∀ s, 0 < s → s < r → ¬ (g ^ s ≡ 1 [MOD N])
-  /-- **THE EH NO-WRAP / ORDER-SIZE ASSUMPTION** (Ekerå–Håstad 1702.00249 l.401, 466, 811):
-      the order `r` exceeds the full integer-exponent span `2^(ℓ+m) + 2^ℓ·d`.  This is what makes the
-      integer exponent `e = x − y·d` NOT collide modulo `r` over the register domain — exactly the
-      condition under which the paper's `T_e` argument (and the group↔integer fibre reindexing) is
-      honest.  Without it the group fibres genuinely merge distinct `e` and the `T_e` reuse is invalid. -/
-  h_no_wrap : 2 ^ (ℓ + m) + 2 ^ ℓ * d ≤ r
+
+/-- **★ GE2021 INSTANTIABILITY GUARD (PROVEN, kernel-clean). ★**  The EH no-wrap / order-size
+    assumption `2^(ℓ+m) + 2^ℓ·d ≤ r` is INCOMPATIBLE with the GE2021 RSA setting — so it must NOT be a
+    field of the Gidney21 closure setting (it was removed from `EHWeldSetting`).  With the
+    specialization `ℓ = m`, RSA data `d = a + b`, `N = (2a+1)(2b+1)`, `d < 2^m` (`m ≥ 2`, `d > 0`), and
+    `r` an order in `Z_N^*` (so `r ≤ N − 1`, since `ord(g) ≤ φ(N) < N`), the no-wrap bound is FALSE:
+      `r ≤ N − 1 = 4ab + 2d ≤ d² + 2d < 2^m·2^m + 2^m·d = 2^(ℓ+m) + 2^ℓ·d`
+    (`4ab ≤ (a+b)² = d²` AM-GM; `d² < 2^(2m)` from `d < 2^m`; `2d ≤ 2^m·d` from `m ≥ 2`).  Hence the
+    no-wrap route (`GroupDominatesEhProb`, §4c) is the wrong target for GE2021 RSA — it fits only
+    Ekerå's other-parameter regimes (1905.09749 l.497) where `r` is large relative to the exponents.
+    The genuine RSA target is the modulo-`r` group-fibre bound `GoodGroupFibreSumBound` (§4b), proved
+    by direct group-fibre analysis, NOT integer-exponent domination. -/
+theorem ge2021_rsa_no_wrap_incompatible
+    (ℓ m d a b N r : ℕ) (h_ge : ℓ = m) (hd : d = a + b) (hN : N = (2 * a + 1) * (2 * b + 1))
+    (hm : 2 ≤ m) (hd0 : 0 < d) (hdlt : d < 2 ^ m) (h_r_order : r ≤ N - 1) :
+    ¬ (2 ^ (ℓ + m) + 2 ^ ℓ * d ≤ r) := by
+  intro hnw
+  rw [h_ge] at hnw
+  have hNval : N = 4 * a * b + 2 * d + 1 := by rw [hN, hd]; ring
+  have hrle : r ≤ 4 * a * b + 2 * d := by omega
+  have hab : 4 * a * b ≤ d * d := by
+    have hz : (4 * a * b : ℤ) ≤ (d : ℤ) * (d : ℤ) := by
+      have hdz : (d : ℤ) = (a : ℤ) + (b : ℤ) := by exact_mod_cast hd
+      nlinarith [sq_nonneg ((a : ℤ) - (b : ℤ)), hdz]
+    exact_mod_cast hz
+  have hdd : d * d < 2 ^ m * 2 ^ m :=
+    mul_lt_mul'' hdlt hdlt (Nat.zero_le d) (Nat.zero_le d)
+  have h2le : (2 : ℕ) ≤ 2 ^ m := by
+    calc (2 : ℕ) = 2 ^ 1 := (pow_one 2).symm
+      _ ≤ 2 ^ m := Nat.pow_le_pow_right (by norm_num) (by omega)
+  have h2d : 2 * d ≤ 2 ^ m * d := by gcongr
+  have hpow : 2 ^ (m + m) = 2 ^ m * 2 ^ m := pow_add 2 m m
+  rw [hpow] at hnw
+  omega
+
+#verify_clean FormalRV.Audit.GidneyEkera2021.EkeraHastadFaithfulOracleWeld.ge2021_rsa_no_wrap_incompatible
 
 /-- **⚠️ DEMOTED — the integer-model EQUALITY target (FALSE in general; guarded by no-collision).**
     States that the group-oracle QFT-measured distribution at `(j,k)` EQUALS the integer-exponent
     consumer `ehCircuitMeasProb`.  This equality is **REFUTED in general** (counterexample
     `ℓ=m=2, d=1, N=5, g=2, y_inv=3`: `59/1024 ≠ 1/4`): the integer target is injective in `x − y·d`,
     but the group target collides modulo the order `r`, so amplitudes MERGE before squaring.  It is
-    only plausibly true in the NO-COLLISION regime `S.h_no_wrap` (`r ≥ 2^(ℓ+m) + 2^ℓ·d`).  It is NOT
-    the faithful per-run route — that is the SUMMED inequality `GoodGroupFibreSumBound` (§4b), proved
+    only plausibly true in the NO-COLLISION regime (the external no-wrap bound `2^(ℓ+m) + 2^ℓ·d ≤ r`,
+    which is RSA-INCOMPATIBLE — `ge2021_rsa_no_wrap_incompatible`).  It is NOT
+    the faithful per-run route — that is the SUMMED bound `GoodGroupFibreSumBound` (§4b), proved
     via `ehProb ≤ groupFibreSum` (`GroupDominatesEhProb`, valid under no-wrap), NOT via this equality.
     Kept only because `faithfulEHMeasurementWeld_of_fibre` reduces it to a (now clearly no-wrap-gated)
     fibre obligation; do not treat it as established. -/
@@ -357,13 +388,16 @@ theorem groupFibreSum_ge_fibre (S : EHWeldSetting) (j k : ℕ)
           (⟨k, hk⟩ : Fin (2 ^ S.ℓ))) 0))
     (fun i _ => Complex.normSq_nonneg _) (Finset.mem_univ i₀)
 
-/-! ## §4b. THE PAPER-FAITHFUL route — the SUMMED per-good bound via the no-wrap `T_e` reindexing. -/
+/-! ## §4b. THE REAL GE2021 RSA TARGET — the SUMMED modulo-`r` group-fibre bound (NO `h_no_wrap`). -/
 
-/-- **The paper-faithful per-good target (SUMMED over ALL `e`, not a single fibre).**  For each good
-    `j`, the FULL `groupFibreSum` at the partner `kPair` meets the Dirichlet floor `2^{-(ℓ+m+2)}`.
-    This is exactly the `hgood` hypothesis of `faithfulEH_group_per_run_ge_eighth_of_good_groupFibre`
-    and the honest EH target (paper sums over all `e`, 1702.00249 l.654, 663) — NOT the over-strong
-    single-fibre `GoodGroupFibrePeak`. -/
+/-- **★ THE REAL GIDNEY21 RSA TARGET (route-independent statement).**  For each good `j`, the FULL
+    `groupFibreSum` at the partner `kPair` (a SUM over all group elements `[e]g`, i.e. over `e (mod r)`)
+    meets the Dirichlet floor `2^{-(ℓ+m+2)}`.  This is the honest EH target (paper sums over all `e`,
+    1702.00249 l.654, 663) on the REAL group oracle, and it carries NO `h_no_wrap`.  It must be proved
+    by DIRECT modulo-`r` group-fibre analysis under the Gidney21/Ekerå post-processing assumptions —
+    NOT by equality with, nor domination by, the integer `ehProb` model (those are the no-wrap §4c
+    variant, which is RSA-INCOMPATIBLE: `ge2021_rsa_no_wrap_incompatible`).  Discharges the per-run
+    `≥ 1/8` via `faithfulEH_group_per_run_ge_eighth_of_sumBound`.  OPEN: the genuine analytic target. -/
 def GoodGroupFibreSumBound (S : EHWeldSetting) : Prop :=
   ∀ j (hj : j ∈ goodOutcomes S.ℓ S.m S.d),
     (2 : ℝ) ^ (-(S.ℓ + S.m + 2 : ℤ)) ≤
@@ -371,13 +405,28 @@ def GoodGroupFibreSumBound (S : EHWeldSetting) : Prop :=
         (mem_goodOutcomes_lt S.ℓ S.m S.d j hj)
         (kPair_lt_of_mem_goodOutcomes S.ℓ S.m S.d j hj)
 
-/-- **The honest reindexing obligation (OPEN, valid under `S.h_no_wrap`).**  For each good `j`, the
-    integer-model probability `ehProb` at the good pair is `≤` the real `groupFibreSum`.  Under the
-    no-wrap assumption `S.h_no_wrap` (`r ≥ 2^(ℓ+m) + 2^ℓ·d`) the integers `e = x − y·d` do NOT collide
-    mod `r`, so the group fibres `{(g^x·y_inv^y)%N = i}` reindex bijectively to the integer-`e` fibres
-    on the register domain, and the `ehE`-restricted integer sum (`ehProb`) is dominated by the full
-    group sum (the extra fibres are `≥ 0`).  This is the paper's `T_e` reindexing (1702.00249
-    l.654–663), an INEQUALITY (NOT the refuted equality).  The ONE genuine analytic obligation. OPEN. -/
+/-- **PROVEN: the real SUMMED bound discharges the faithful per-run `≥ 1/8`** (via the accelerator).
+    The per-run reduction itself needs NO `h_no_wrap` — only the SUMMED bound. -/
+theorem faithfulEH_group_per_run_ge_eighth_of_sumBound (S : EHWeldSetting)
+    (hsum : GoodGroupFibreSumBound S) :
+    (1 / 8 : ℝ) ≤ ∑ j ∈ goodOutcomes S.ℓ S.m S.d, groupGoodMeasProb S j :=
+  faithfulEH_group_per_run_ge_eighth_of_good_groupFibre S hsum
+
+/-! ## §4c. NO-WRAP EH VARIANT — NOT the GE2021 RSA closure (see `ge2021_rsa_no_wrap_incompatible`).
+
+These reduce the summed bound via the integer `ehProb` model.  They are sound ONLY when the no-wrap /
+order-size hypothesis `2^(ℓ+m) + 2^ℓ·d ≤ S.r` holds — which is FALSE for GE2021 RSA (`r ≤ φ(N) < N`),
+proven in `ge2021_rsa_no_wrap_incompatible`.  They fit Ekerå's OTHER parameter regimes (1905.09749
+l.497) where `r` is large relative to the exponents.  Carried here as a clearly-named variant, NOT as
+the Gidney21 RSA closure (whose target is §4b, proved by direct modulo-`r` analysis). -/
+
+/-- **(NO-WRAP VARIANT) The reindexing domination obligation (OPEN).**  For each good `j`, the integer
+    `ehProb` at the good pair is `≤` the real `groupFibreSum`.  Sound only under the EXTERNAL no-wrap
+    hypothesis `2^(ℓ+m) + 2^ℓ·d ≤ S.r` (RSA-incompatible, `ge2021_rsa_no_wrap_incompatible`): then the
+    integers `e = x − y·d` do NOT collide mod `r`, the group fibres reindex bijectively to integer-`e`
+    fibres on the domain, and the `ehE`-restricted integer sum is dominated by the full group sum.
+    This is the paper's `T_e` reindexing (1702.00249 l.654–663), an INEQUALITY (NOT the refuted
+    equality) — for the no-wrap variant ONLY. -/
 def GroupDominatesEhProb (S : EHWeldSetting) : Prop :=
   ∀ j (hj : j ∈ goodOutcomes S.ℓ S.m S.d),
     ehProb S.ℓ S.m S.d j (kPair S.ℓ S.m S.d j)
@@ -385,8 +434,9 @@ def GroupDominatesEhProb (S : EHWeldSetting) : Prop :=
           (mem_goodOutcomes_lt S.ℓ S.m S.d j hj)
           (kPair_lt_of_mem_goodOutcomes S.ℓ S.m S.d j hj)
 
-/-- **PROVEN: the reindexing domination discharges the summed bound** — composing `ehProb_ge_of_good`
-    (the integer Lemma-7 per-good floor) with `GroupDominatesEhProb`. -/
+/-- **(NO-WRAP VARIANT, PROVEN reduction.)** Domination → summed bound, composing `ehProb_ge_of_good`
+    (integer Lemma-7 floor) with `GroupDominatesEhProb`.  Sound only in the no-wrap regime (§4c); NOT
+    a GE2021 RSA closure. -/
 theorem GoodGroupFibreSumBound_of_domination (S : EHWeldSetting)
     (hdom : GroupDominatesEhProb S) : GoodGroupFibreSumBound S := by
   intro j hj
@@ -395,16 +445,9 @@ theorem GoodGroupFibreSumBound_of_domination (S : EHWeldSetting)
       (kPair_good S.ℓ S.m S.d j hj))
     (hdom j hj)
 
-/-- **PROVEN: the SUMMED bound discharges the faithful per-run `≥ 1/8`** (via the accelerator). -/
-theorem faithfulEH_group_per_run_ge_eighth_of_sumBound (S : EHWeldSetting)
-    (hsum : GoodGroupFibreSumBound S) :
-    (1 / 8 : ℝ) ≤ ∑ j ∈ goodOutcomes S.ℓ S.m S.d, groupGoodMeasProb S j :=
-  faithfulEH_group_per_run_ge_eighth_of_good_groupFibre S hsum
-
-/-- **★ PROVEN: the whole faithful per-run `≥ 1/8` on the REAL group oracle ⟸ ONE obligation
-    `GroupDominatesEhProb` (the no-wrap `T_e` reindexing). ★**  Paper-faithful chain:
-    `GroupDominatesEhProb` (open) → `GoodGroupFibreSumBound` → `≥ 1/8`.  No integer-target equality,
-    no single-fibre over-claim. -/
+/-- **(NO-WRAP VARIANT, PROVEN.)** `GroupDominatesEhProb` → per-run `≥ 1/8`.  Sound only under the
+    external no-wrap hypothesis (RSA-incompatible, `ge2021_rsa_no_wrap_incompatible`); NOT the Gidney21
+    RSA closure (that is §4b's `…_of_sumBound` fed by the direct modulo-`r` proof). -/
 theorem faithfulEH_group_per_run_ge_eighth_of_domination (S : EHWeldSetting)
     (hdom : GroupDominatesEhProb S) :
     (1 / 8 : ℝ) ≤ ∑ j ∈ goodOutcomes S.ℓ S.m S.d, groupGoodMeasProb S j :=
@@ -530,12 +573,16 @@ def EHOracleExponentFaithful
 #check @ehGroupTarget_exponent_congr           -- PROVEN (Task 2)
 #check @faithfulEHMeasurementWeld              -- Target C (def : Prop)
 #check @groupFibreSum
-#check @faithfulEHMeasurementWeld_of_fibre     -- reduction to the (no-wrap-gated) DEMOTED equality obligation
--- ★ PAPER-FAITHFUL ROUTE (§4b): real per-run ≥ 1/8 ⟸ GroupDominatesEhProb (the no-wrap T_e reindexing):
-#check @GoodGroupFibreSumBound                 -- the paper-faithful SUMMED per-good target
-#check @GroupDominatesEhProb                    -- the ONE genuine open obligation (no-wrap reindexing, INEQUALITY)
-#check @GoodGroupFibreSumBound_of_domination   -- PROVEN: GroupDominatesEhProb → summed bound (via ehProb_ge_of_good)
-#check @faithfulEH_group_per_run_ge_eighth_of_domination  -- PROVEN: GroupDominatesEhProb → ≥ 1/8
+#check @faithfulEHMeasurementWeld_of_fibre     -- reduction to the (RSA-incompatible) DEMOTED equality obligation
+-- ★ GE2021 INSTANTIABILITY GUARD: no-wrap is FALSE for RSA (so the §4c route is NOT the closure):
+#check @ge2021_rsa_no_wrap_incompatible        -- PROVEN, kernel-clean
+-- ★ REAL GE2021 RSA TARGET (§4b): the SUMMED modulo-r group-fibre bound (NO h_no_wrap), per-run via:
+#check @GoodGroupFibreSumBound                 -- the real RSA target (direct mod-r proof; OPEN)
+#check @faithfulEH_group_per_run_ge_eighth_of_sumBound  -- PROVEN: real SUMMED bound → ≥ 1/8 (no no-wrap)
+-- (NO-WRAP VARIANT, §4c — NOT GE2021 RSA; sound only under the RSA-incompatible no-wrap hypothesis):
+#check @GroupDominatesEhProb                    -- the no-wrap reindexing obligation (INEQUALITY)
+#check @GoodGroupFibreSumBound_of_domination   -- PROVEN: domination → summed bound
+#check @faithfulEH_group_per_run_ge_eighth_of_domination  -- PROVEN: domination → ≥ 1/8
 -- (secondary, DEMOTED) single-fibre route — strictly stronger, may be false; not the paper's theorem:
 #check @groupFibreSum_ge_fibre
 #check @GoodGroupFibrePeak
