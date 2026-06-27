@@ -2,6 +2,7 @@ import FormalRV.QPE.PhaseKickback
 import FormalRV.QPE.QPEAmplitude
 import FormalRV.QFT.IQFTDefinitions
 import FormalRV.QFT.IQFTCircuitCorrectness
+import FormalRV.Arithmetic.Correctness  -- for `FormalRV.SQIRPort.f_to_vec_congr` (moved here)
 
 namespace FormalRV.SQIRPort
 open FormalRV.Framework
@@ -42,12 +43,8 @@ These congruence lemmas make this dependence formal and unlock the
 substitution `bitReversedBasisFun (n+1) x ≡ bitReversedBasisFun n (iqftLowBits n x)`
 inside `countdown_output n n` (needed for the successor entry decomposition). -/
 
-/-- `f_to_vec n` depends on `f` only through positions `< n`. -/
-theorem f_to_vec_congr (n : Nat) (f g : Nat → Bool)
-    (hfg : ∀ i, i < n → f i = g i) :
-    f_to_vec n f = f_to_vec n g := by
-  unfold f_to_vec
-  rw [FormalRV.Framework.funbool_to_nat_congr n f g hfg]
+-- `f_to_vec_congr` was moved to `FormalRV/Arithmetic/Correctness.lean` (same namespace
+-- `FormalRV.SQIRPort`, same name) so the generic congruence lives in a low reusable file.
 
 /-- Congruence for `inverse_qft_ladder_phase_from` when `target < n`. -/
 theorem inverse_qft_ladder_phase_from_congr (n target : Nat) (htarget : target < n)

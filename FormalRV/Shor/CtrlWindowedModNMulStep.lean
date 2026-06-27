@@ -14,7 +14,6 @@
 import FormalRV.Shor.WindowedModNMulFootprint
 import FormalRV.Shor.GidneyInPlace.QPE.Proof.ControlStageBridge
 import FormalRV.Arithmetic.MCPBridge
-import FormalRV.QFT.IQFTRecursiveArbitrary
 import FormalRV.Verifier.ProofGate
 
 namespace FormalRV.Shor.CtrlWindowedModNMulStep

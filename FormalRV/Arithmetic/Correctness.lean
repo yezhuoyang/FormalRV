@@ -322,3 +322,16 @@ theorem Gate.applyNat_oob
       exact ih₁ hwt₁ f
 
 end FormalRV.BQAlgo
+
+namespace FormalRV.SQIRPort
+
+/-- `f_to_vec n` depends on `f` only through positions `< n`.
+    (Moved here from `FormalRV/QFT/IQFTRecursiveArbitrary.lean` so the generic congruence lives in a
+    low, broadly-reusable arithmetic file — same namespace/name — instead of a QFT leaf.) -/
+theorem f_to_vec_congr (n : Nat) (f g : Nat → Bool)
+    (hfg : ∀ i, i < n → f i = g i) :
+    FormalRV.Framework.f_to_vec n f = FormalRV.Framework.f_to_vec n g := by
+  unfold FormalRV.Framework.f_to_vec
+  rw [FormalRV.Framework.funbool_to_nat_congr n f g hfg]
+
+end FormalRV.SQIRPort
