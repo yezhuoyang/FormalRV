@@ -71,7 +71,7 @@ namespace FormalRV.Audit.GidneyEkera2021.EkeraHastadFaithfulOracleWeld
 open FormalRV.Framework
 open FormalRV.QFT.TwoRegisterQFT
 open FormalRV.Audit.Gidney2025.EkeraHastadCircuit
-open FormalRV.Audit.Gidney2025.EkeraEndToEnd (goodOutcomes kPair)
+open FormalRV.Audit.Gidney2025.EkeraEndToEnd (goodOutcomes kPair ehProb ehProb_ge_of_good kPair_good)
 open FormalRV.Audit.Gidney2025.EkeraCombinatorics (count_good_pairs_lower_bound_general)
 open FormalRV.SQIRPort (prob_partial_meas)
 open FormalRV.BQAlgo (decodeReg)
@@ -191,17 +191,23 @@ structure EHWeldSetting where
   /-- `r` is MINIMAL — the real multiplicative-order predicate (no smaller positive period),
       which the QPE eigenphase `exp(2πi·s·k/r)` genuinely needs; NOT merely `g^r ≡ 1`. -/
   h_r_minimal : ∀ s, 0 < s → s < r → ¬ (g ^ s ≡ 1 [MOD N])
+  /-- **THE EH NO-WRAP / ORDER-SIZE ASSUMPTION** (Ekerå–Håstad 1702.00249 l.401, 466, 811):
+      the order `r` exceeds the full integer-exponent span `2^(ℓ+m) + 2^ℓ·d`.  This is what makes the
+      integer exponent `e = x − y·d` NOT collide modulo `r` over the register domain — exactly the
+      condition under which the paper's `T_e` argument (and the group↔integer fibre reindexing) is
+      honest.  Without it the group fibres genuinely merge distinct `e` and the `T_e` reuse is invalid. -/
+  h_no_wrap : 2 ^ (ℓ + m) + 2 ^ ℓ * d ≤ r
 
-/-- **★ TARGET C (open) — the FAITHFUL weld at the MEASUREMENT/PROBABILITY level. ★**  For a setting
-    `S` and outcome `(j,k)`, the QFT-measured distribution of the GROUP-valued oracle state
-    `twoRegQFTMeasState (ℓ+m) ℓ bits (ehInput) (ehModexpGroupTarget g y_inv N)` at `(j,k)` EQUALS the
-    verified integer-exponent consumer `ehCircuitMeasProb`.  This is the honest faithful claim — NOT
-    literal state-equality to `twoRegOracleState … ehEnc` (Target A, non-physical).  A proof = the
-    generic engine `prob_partial_meas_twoRegQFTMeasState` (PROVEN for ANY `tgt`) ∘ a GROUP fibre lemma
-    (that the fibre sum over `(g^x·y_inv^y)%N` reproduces the `ehTarget`/`cresid` phase sum).  Its
-    arithmetic core is `ehGroupTarget_exponent_congr` (§2); the remaining analytic content is the
-    residue→phase / eigenbasis–peak reduction (`CFS.ShortDLPOrbit`/`ShortDLPPeakLaw`, the open bridge
-    `ShortDLPOrbit` flags).  OPEN: no instance/proof here. -/
+/-- **⚠️ DEMOTED — the integer-model EQUALITY target (FALSE in general; guarded by no-collision).**
+    States that the group-oracle QFT-measured distribution at `(j,k)` EQUALS the integer-exponent
+    consumer `ehCircuitMeasProb`.  This equality is **REFUTED in general** (counterexample
+    `ℓ=m=2, d=1, N=5, g=2, y_inv=3`: `59/1024 ≠ 1/4`): the integer target is injective in `x − y·d`,
+    but the group target collides modulo the order `r`, so amplitudes MERGE before squaring.  It is
+    only plausibly true in the NO-COLLISION regime `S.h_no_wrap` (`r ≥ 2^(ℓ+m) + 2^ℓ·d`).  It is NOT
+    the faithful per-run route — that is the SUMMED inequality `GoodGroupFibreSumBound` (§4b), proved
+    via `ehProb ≤ groupFibreSum` (`GroupDominatesEhProb`, valid under no-wrap), NOT via this equality.
+    Kept only because `faithfulEHMeasurementWeld_of_fibre` reduces it to a (now clearly no-wrap-gated)
+    fibre obligation; do not treat it as established. -/
 def faithfulEHMeasurementWeld (S : EHWeldSetting) (j k : ℕ)
     (hj : j < 2 ^ (S.ℓ + S.m)) (hk : k < 2 ^ S.ℓ) : Prop :=
   prob_partial_meas
@@ -351,12 +357,68 @@ theorem groupFibreSum_ge_fibre (S : EHWeldSetting) (j k : ℕ)
           (⟨k, hk⟩ : Fin (2 ^ S.ℓ))) 0))
     (fun i _ => Complex.normSq_nonneg _) (Finset.mem_univ i₀)
 
-/-- **THE GENUINE OPEN ANALYTIC CORE — the per-good single GROUP-fibre peak bound (EH Lemma 7).**
-    For each good outcome `j` there is a group element `i₀` (the near-zero-exponent coset `[e]g`) whose
-    squared control-fibre amplitude at the partner `kPair` meets the Dirichlet floor `2^{-(ℓ+m+2)}`.
-    This is the paper's Lemma-7 phasor/residue argument over the GROUP fibre
-    `{(x,y) : (g^x·y_inv^y) % N = i₀}` (= `{x − y·d ≡ e (mod r)}`, via `ehGroupTarget_exponent_congr`),
-    1702.00249 l.418 / 1905.09749 l.481 — NOT the integer-target model.  OPEN: no instance. -/
+/-! ## §4b. THE PAPER-FAITHFUL route — the SUMMED per-good bound via the no-wrap `T_e` reindexing. -/
+
+/-- **The paper-faithful per-good target (SUMMED over ALL `e`, not a single fibre).**  For each good
+    `j`, the FULL `groupFibreSum` at the partner `kPair` meets the Dirichlet floor `2^{-(ℓ+m+2)}`.
+    This is exactly the `hgood` hypothesis of `faithfulEH_group_per_run_ge_eighth_of_good_groupFibre`
+    and the honest EH target (paper sums over all `e`, 1702.00249 l.654, 663) — NOT the over-strong
+    single-fibre `GoodGroupFibrePeak`. -/
+def GoodGroupFibreSumBound (S : EHWeldSetting) : Prop :=
+  ∀ j (hj : j ∈ goodOutcomes S.ℓ S.m S.d),
+    (2 : ℝ) ^ (-(S.ℓ + S.m + 2 : ℤ)) ≤
+      groupFibreSum S j (kPair S.ℓ S.m S.d j)
+        (mem_goodOutcomes_lt S.ℓ S.m S.d j hj)
+        (kPair_lt_of_mem_goodOutcomes S.ℓ S.m S.d j hj)
+
+/-- **The honest reindexing obligation (OPEN, valid under `S.h_no_wrap`).**  For each good `j`, the
+    integer-model probability `ehProb` at the good pair is `≤` the real `groupFibreSum`.  Under the
+    no-wrap assumption `S.h_no_wrap` (`r ≥ 2^(ℓ+m) + 2^ℓ·d`) the integers `e = x − y·d` do NOT collide
+    mod `r`, so the group fibres `{(g^x·y_inv^y)%N = i}` reindex bijectively to the integer-`e` fibres
+    on the register domain, and the `ehE`-restricted integer sum (`ehProb`) is dominated by the full
+    group sum (the extra fibres are `≥ 0`).  This is the paper's `T_e` reindexing (1702.00249
+    l.654–663), an INEQUALITY (NOT the refuted equality).  The ONE genuine analytic obligation. OPEN. -/
+def GroupDominatesEhProb (S : EHWeldSetting) : Prop :=
+  ∀ j (hj : j ∈ goodOutcomes S.ℓ S.m S.d),
+    ehProb S.ℓ S.m S.d j (kPair S.ℓ S.m S.d j)
+      ≤ groupFibreSum S j (kPair S.ℓ S.m S.d j)
+          (mem_goodOutcomes_lt S.ℓ S.m S.d j hj)
+          (kPair_lt_of_mem_goodOutcomes S.ℓ S.m S.d j hj)
+
+/-- **PROVEN: the reindexing domination discharges the summed bound** — composing `ehProb_ge_of_good`
+    (the integer Lemma-7 per-good floor) with `GroupDominatesEhProb`. -/
+theorem GoodGroupFibreSumBound_of_domination (S : EHWeldSetting)
+    (hdom : GroupDominatesEhProb S) : GoodGroupFibreSumBound S := by
+  intro j hj
+  exact le_trans
+    (ehProb_ge_of_good S.ℓ S.m S.d j (kPair S.ℓ S.m S.d j) S.h_ℓ S.h_m S.h_dlt
+      (kPair_good S.ℓ S.m S.d j hj))
+    (hdom j hj)
+
+/-- **PROVEN: the SUMMED bound discharges the faithful per-run `≥ 1/8`** (via the accelerator). -/
+theorem faithfulEH_group_per_run_ge_eighth_of_sumBound (S : EHWeldSetting)
+    (hsum : GoodGroupFibreSumBound S) :
+    (1 / 8 : ℝ) ≤ ∑ j ∈ goodOutcomes S.ℓ S.m S.d, groupGoodMeasProb S j :=
+  faithfulEH_group_per_run_ge_eighth_of_good_groupFibre S hsum
+
+/-- **★ PROVEN: the whole faithful per-run `≥ 1/8` on the REAL group oracle ⟸ ONE obligation
+    `GroupDominatesEhProb` (the no-wrap `T_e` reindexing). ★**  Paper-faithful chain:
+    `GroupDominatesEhProb` (open) → `GoodGroupFibreSumBound` → `≥ 1/8`.  No integer-target equality,
+    no single-fibre over-claim. -/
+theorem faithfulEH_group_per_run_ge_eighth_of_domination (S : EHWeldSetting)
+    (hdom : GroupDominatesEhProb S) :
+    (1 / 8 : ℝ) ≤ ∑ j ∈ goodOutcomes S.ℓ S.m S.d, groupGoodMeasProb S j :=
+  faithfulEH_group_per_run_ge_eighth_of_sumBound S (GoodGroupFibreSumBound_of_domination S hdom)
+
+#verify_clean GoodGroupFibreSumBound_of_domination
+#verify_clean faithfulEH_group_per_run_ge_eighth_of_sumBound
+#verify_clean faithfulEH_group_per_run_ge_eighth_of_domination
+
+/-- **⚠️ DEMOTED — a STRONGER sufficient condition (single fibre), NOT the paper's Lemma 7.**  Asks one
+    group element `i₀` to carry the WHOLE `2^{-(ℓ+m+2)}` floor.  The paper instead SUMS over all `e`
+    (1702.00249 l.654, 663), so this single-fibre form is strictly stronger and may be FALSE / far too
+    strong — do NOT pursue it as the route.  The faithful route is `GoodGroupFibreSumBound` (§4b).  Kept
+    only to record that, by `groupFibreSum_ge_fibre`, it WOULD also suffice. -/
 def GoodGroupFibrePeak (S : EHWeldSetting) : Prop :=
   ∀ j (hj : j ∈ goodOutcomes S.ℓ S.m S.d),
     ∃ i₀ : Fin (2 ^ S.bits),
@@ -446,7 +508,15 @@ structure EHOracleInputLayout (ℓ m w bits numWin q_start eb1 eb2 e1 e2 : ℕ)
     `(g^{e₁}·y_inv^{e₂}) mod N = ehModexpGroupTarget g y_inv N e₁ e₂`.  This is the precise property the
     classical-exponent `ehTwoRegModexpRaw` does NOT have (its output is independent of `g0`'s `e₁,e₂`
     windows).  Building an `O` that DOES require the windowed-modexp exponent-window adapter/preloader
-    (paper 1905.09749 l.582).  OPEN: no instance asserted. -/
+    (paper 1905.09749 l.582).  OPEN: no instance asserted.
+
+    ⚠️ NECESSARY-BUT-INSUFFICIENT: this is only a `Nat`-level residue contract on `O.applyNat`.  A real
+    syntactic-circuit faithful oracle ALSO needs, and this does NOT yet assert: (a) a `BaseUCom`/
+    `uc_eval` state-level basis action (not just the decoded residue), (b) preservation of the two
+    exponent registers `e₁,e₂` (control untouched), (c) full scratch/address cleanup (ancillas returned
+    to `0`), (d) the LINEARITY LIFT from this basis action to the uniform-superposition
+    `twoRegOracleState`, and (e) an ACTUAL exponent-addressed gate construction.  Do NOT read this Prop
+    as syntactic-circuit semantic correctness. -/
 def EHOracleExponentFaithful
     (ℓ m w bits numWin g y_inv N q_start eb1 eb2 : ℕ) (O : EGate) : Prop :=
   ∀ (e1 e2 : ℕ) (g0 : ℕ → Bool),
@@ -460,10 +530,15 @@ def EHOracleExponentFaithful
 #check @ehGroupTarget_exponent_congr           -- PROVEN (Task 2)
 #check @faithfulEHMeasurementWeld              -- Target C (def : Prop)
 #check @groupFibreSum
-#check @faithfulEHMeasurementWeld_of_fibre     -- PROVEN reduction (Task 4): Target C ⟸ group-fibre obligation
-#check @groupFibreSum_ge_fibre                 -- PROVEN: per-good bound ⟸ single-fibre peak
-#check @faithfulEH_group_per_run_ge_eighth_of_peak  -- PROVEN: real per-run ≥ 1/8 ⟸ GoodGroupFibrePeak
-#check @GoodGroupFibrePeak                     -- the ONE remaining open analytic core (EH Lemma 7, group fibre)
+#check @faithfulEHMeasurementWeld_of_fibre     -- reduction to the (no-wrap-gated) DEMOTED equality obligation
+-- ★ PAPER-FAITHFUL ROUTE (§4b): real per-run ≥ 1/8 ⟸ GroupDominatesEhProb (the no-wrap T_e reindexing):
+#check @GoodGroupFibreSumBound                 -- the paper-faithful SUMMED per-good target
+#check @GroupDominatesEhProb                    -- the ONE genuine open obligation (no-wrap reindexing, INEQUALITY)
+#check @GoodGroupFibreSumBound_of_domination   -- PROVEN: GroupDominatesEhProb → summed bound (via ehProb_ge_of_good)
+#check @faithfulEH_group_per_run_ge_eighth_of_domination  -- PROVEN: GroupDominatesEhProb → ≥ 1/8
+-- (secondary, DEMOTED) single-fibre route — strictly stronger, may be false; not the paper's theorem:
+#check @groupFibreSum_ge_fibre
+#check @GoodGroupFibrePeak
 #check @EHOracleInputLayout                    -- Task 2 input contract (strengthened)
 #check @ehTwoRegModexpRaw                       -- classical-exponent building block (NOT the oracle)
 #check @EHOracleExponentFaithful               -- Task 3 layout-adapter obligation (open)
