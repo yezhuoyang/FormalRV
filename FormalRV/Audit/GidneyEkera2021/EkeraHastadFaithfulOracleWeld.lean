@@ -63,12 +63,18 @@
 -/
 import FormalRV.Audit.Gidney2025.EkeraHastadCircuitMeasurement
 import FormalRV.Audit.GidneyEkera2021.ShorModExpAt
+import FormalRV.Shor.WindowedComposedAt
+import FormalRV.Verifier.ProofGate
 
 namespace FormalRV.Audit.GidneyEkera2021.EkeraHastadFaithfulOracleWeld
 
 open FormalRV.Framework
 open FormalRV.QFT.TwoRegisterQFT
 open FormalRV.Audit.Gidney2025.EkeraHastadCircuit
+open FormalRV.SQIRPort (prob_partial_meas)
+open FormalRV.BQAlgo (decodeReg)
+open FormalRV.Shor.WindowedComposedAt (modExpAt)
+open FormalRV.Shor.MeasUncompute (EGate)
 
 /-- The REAL modexp oracle's target value, built from KNOWN constants only
     (`g`, `y_inv = y_elt⁻¹ mod N`, `N`): `(x,y) ↦ (g^x · y_inv^y) mod N`.  Since
@@ -105,9 +111,128 @@ def ehFaithfulModexpPreparesGroupState (ℓ m bits g y_inv N : ℕ)
   uc_eval O * twoRegOracleState (ℓ + m) ℓ bits (ehInput ℓ m) (fun _ _ => 0)
     = twoRegOracleState (ℓ + m) ℓ bits (ehInput ℓ m) (ehModexpGroupTarget g y_inv N)
 
+/-! ## §2. TASK 2 — the residue↔exponent fibre identity (PROVEN, kernel-clean).
+
+The smallest real step on the faithful route: a PURE arithmetic fibre lemma relating the group
+target `(g^x · y_inv^y) % N` to the exponent `x − y·d`, at the group level the QFT phase consumes.
+No injectivity, no order assumption asserted — only that `y_inv` inverts `g^d`. -/
+
+/-- **The group target's exponent content is `x − y·d`.**  If `y_inv` is the multiplicative inverse
+    of `g^d` mod `N` (`g^d · y_inv ≡ 1`), then `(g^x · y_inv^y) · g^(d·y) ≡ g^x [MOD N]`.  I.e. the
+    group element the real modexp writes, `(g^x · y_inv^y) mod N`, equals `g^x · (g^d)^{−y} =
+    g^{x − d·y}` in the group — its exponent is `x − y·d` (mod the order of `g`), the quantity the EH
+    QFT probability formula consumes via `cresid (d·j + 2^m·k) …`. -/
+theorem ehGroupTarget_exponent_congr (g y_inv N d x y : ℕ)
+    (h_inv : g ^ d * y_inv ≡ 1 [MOD N]) :
+    (g ^ x * y_inv ^ y) * g ^ (d * y) ≡ g ^ x [MOD N] := by
+  have key : y_inv ^ y * g ^ (d * y) ≡ 1 [MOD N] := by
+    have e1 : y_inv ^ y * g ^ (d * y) = (y_inv * g ^ d) ^ y := by
+      rw [mul_pow, pow_mul]
+    rw [e1]
+    calc (y_inv * g ^ d) ^ y
+        ≡ 1 ^ y [MOD N] := Nat.ModEq.pow y (by rw [mul_comm]; exact h_inv)
+      _ = 1 := one_pow y
+  calc (g ^ x * y_inv ^ y) * g ^ (d * y)
+      = g ^ x * (y_inv ^ y * g ^ (d * y)) := by rw [mul_assoc]
+    _ ≡ g ^ x * 1 [MOD N] := Nat.ModEq.mul_left (g ^ x) key
+    _ = g ^ x := mul_one _
+
+#verify_clean FormalRV.Audit.GidneyEkera2021.EkeraHastadFaithfulOracleWeld.ehGroupTarget_exponent_congr
+
+/-! ## §1b. TASK 1 — GE2021 EH weld SETTING + measurement-level Target C. -/
+
+/-- **GE2021 Ekerå–Håstad weld SETTING** — the standing assumptions as a NAMED structure (NOT
+    axioms; no instance declared).  Encodes the paper's data + the GE2021 specialization `ℓ = m`. -/
+structure EHWeldSetting where
+  /-- second exponent-register width = paper's `m` (qubits for `e₂`). -/
+  ℓ : ℕ
+  /-- code's `m`; `h_ge : ℓ = m` is the GE2021 specialization (paper `e₁:2m`, `e₂:m` ↦ code
+      `e₁: ℓ+m`, `e₂: ℓ`). -/
+  m : ℕ
+  /-- the short discrete log `d = log_g y_elt` (`≡ p+q`). -/
+  d : ℕ
+  /-- generator. -/
+  g : ℕ
+  /-- challenge element `y_elt = g^d mod N` (paper `y = g^{N+1}`). -/
+  y_elt : ℕ
+  /-- inverse of `y_elt` mod `N` (a KNOWN classical constant). -/
+  y_inv : ℕ
+  /-- modulus. -/
+  N : ℕ
+  /-- target-register width for `Z_N` group elements (`≈ log₂N`). -/
+  bits : ℕ
+  /-- the order (period) of `g` mod `N` (the cyclic-subgroup period the QPE eigenphase uses). -/
+  r : ℕ
+  /-- GE2021 specialization `ℓ = m`. -/
+  h_ge : ℓ = m
+  /-- `y_elt` is `g^d` reduced mod `N`. -/
+  h_y_elt : y_elt = g ^ d % N
+  /-- `y_inv` inverts `g^d` (hence `y_elt`) mod `N`. -/
+  h_y_inv : g ^ d * y_inv ≡ 1 [MOD N]
+  /-- nontrivial modulus. -/
+  h_N : 1 < N
+  /-- target register holds all `Z_N` residues. -/
+  h_bits : N ≤ 2 ^ bits
+  /-- `r` is a positive period of `g` mod `N` (cyclic-subgroup assumption). -/
+  h_period : 0 < r ∧ g ^ r ≡ 1 [MOD N]
+
+/-- **★ TARGET C (open) — the FAITHFUL weld at the MEASUREMENT/PROBABILITY level. ★**  For a setting
+    `S` and outcome `(j,k)`, the QFT-measured distribution of the GROUP-valued oracle state
+    `twoRegQFTMeasState (ℓ+m) ℓ bits (ehInput) (ehModexpGroupTarget g y_inv N)` at `(j,k)` EQUALS the
+    verified integer-exponent consumer `ehCircuitMeasProb`.  This is the honest faithful claim — NOT
+    literal state-equality to `twoRegOracleState … ehEnc` (Target A, non-physical).  A proof = the
+    generic engine `prob_partial_meas_twoRegQFTMeasState` (PROVEN for ANY `tgt`) ∘ a GROUP fibre lemma
+    (that the fibre sum over `(g^x·y_inv^y)%N` reproduces the `ehTarget`/`cresid` phase sum).  Its
+    arithmetic core is `ehGroupTarget_exponent_congr` (§2); the remaining analytic content is the
+    residue→phase / eigenbasis–peak reduction (`CFS.ShortDLPOrbit`/`ShortDLPPeakLaw`, the open bridge
+    `ShortDLPOrbit` flags).  OPEN: no instance/proof here. -/
+def faithfulEHMeasurementWeld (S : EHWeldSetting) (j k : ℕ)
+    (hj : j < 2 ^ (S.ℓ + S.m)) (hk : k < 2 ^ S.ℓ) : Prop :=
+  prob_partial_meas
+      (FormalRV.SQIRPort.basis_vector (2 ^ ((S.ℓ + S.m) + S.ℓ))
+        (kron_vec_combine (⟨j, hj⟩ : Fin (2 ^ (S.ℓ + S.m)))
+          (⟨k, hk⟩ : Fin (2 ^ S.ℓ))).val)
+      (twoRegQFTMeasState (S.ℓ + S.m) S.ℓ S.bits (ehInput S.ℓ S.m)
+        (ehModexpGroupTarget S.g S.y_inv S.N))
+    = ehCircuitMeasProb S.ℓ S.m S.d j k
+
+/-! ## §3. TASK 3 — concrete group-valued two-register modexp oracle SKELETON. -/
+
+/-- Residue-table family for base `c` (square-and-multiply schedule), `mod 2^bits` (coset rep) —
+    the `Tfam` shape `ShorModExpAt.multiplyAddAt_block_residue_value` consumes (with `c := base^(2^mblk)`). -/
+def ehTfam (c bits w : ℕ) : ℕ → ℕ → ℕ → ℕ :=
+  fun mblk k v => (c ^ (2 ^ mblk) * (2 ^ w) ^ k * v) % 2 ^ bits
+
+/-- **Concrete two-register modexp oracle SKELETON (group-valued, `EGate` level).**  Reuses the
+    base-parametric `modExpAt`: exponentiate the shared accumulator by base `g` (register `e₁`) then
+    by base `y_inv` (register `e₂`).  Realizes `(g^{e₁} · y_inv^{e₂}) mod N` in the accumulator (coset
+    rep) — the paper's `f(e₁,e₂)`.  NOTE: the real accumulator starts at the COSET-ONE product state
+    `|1⟩` (NOT the abstract zero-target of `twoRegOracleState … (fun _ _ => 0)`); reconciling that
+    shape is part of the open basis-action obligation below. -/
+def ehTwoRegModexpRaw (w bits g y_inv q_start numMults numWin : ℕ) : EGate :=
+  EGate.seq
+    (modExpAt w bits bits (ehTfam g bits w) q_start numMults numWin)
+    (modExpAt w bits bits (ehTfam y_inv bits w) q_start numMults numWin)
+
+/-- **★ TASK 3 (open) — the basis-action obligation the skeleton must satisfy (NOT faked). ★**  On a
+    clean coset-one product input `g0` carrying `(e₁,e₂)` in the control registers, the oracle's
+    accumulator decodes (mod `N`) to `ehModexpGroupTarget g y_inv N e₁ e₂ = (g^{e₁}·y_inv^{e₂}) mod N`.
+    Per-block tool: `ShorModExpAt.multiplyAddAt_block_residue_value` (one block = `(c·v) mod N`, no-wrap).
+    OPEN: the `numMults` square-and-multiply fold AND the coset-one accumulator-shape reconciliation
+    are unproven here; stated as the precise target, with no instance. -/
+def ehTwoRegModexpRaw_prepares_group_target
+    (w bits g y_inv N q_start numMults numWin e1 e2 : ℕ) (g0 : ℕ → Bool) : Prop :=
+  decodeReg (fun i => q_start + 2 * i + 1) bits
+      ((ehTwoRegModexpRaw w bits g y_inv q_start numMults numWin).applyNat g0) % N
+    = ehModexpGroupTarget g y_inv N e1 e2
+
 -- The targets are well-formed Props over the REAL consumer state (not proven here):
 #check @ehFaithfulOraclePreparesState
 #check @ehFaithfulModexpPreparesGroupState
+#check @ehGroupTarget_exponent_congr
+#check @faithfulEHMeasurementWeld
+#check @ehTwoRegModexpRaw
+#check @ehTwoRegModexpRaw_prepares_group_target
 -- The verified consumer they must feed (already kernel-clean):
 #check @FormalRV.Audit.Gidney2025.EkeraHastadCircuit.prob_partial_meas_eq_ehCircuitMeasProb
 -- The base-parametric oracle source to build O from (base is the table-family parameter):
