@@ -251,6 +251,21 @@ theorem condAdd_input_F_state_eq (bits q_start N x flagPos : Nat) (flag : Bool)
           cuccaro_input_F_at_outside_eq_false q_start bits x q hout hx,
           cuccaro_input_F_at_outside_eq_false q_start bits V' q hout hV'lt]
 
+/-- **A conditional sub-const gadget maps the encoded block to the encoded block, every qubit.**
+Corollary of `condAdd_input_F_state_eq` via `sqir_conditionalSubConstGate = condAdd (2^bits - N)`
+(two's complement).  Requires `0 < N` so the complement is `< 2^bits`. -/
+theorem condSub_input_F_state_eq (bits q_start N x flagPos : Nat) (flag : Bool)
+    (hbits : 1 ≤ bits) (hN_pos : 0 < N) (hN : N < 2 ^ bits) (hx : x < 2 ^ bits)
+    (h_flag_distinct : ∀ i, i < bits → flagPos ≠ q_start + 2 * i + 2)
+    (hflag_out : flagPos < q_start ∨ q_start + 2 * bits + 1 ≤ flagPos) :
+    Gate.applyNat (sqir_conditionalSubConstGate bits q_start N flagPos)
+        (update (cuccaro_input_F q_start false 0 x) flagPos flag)
+      = update (cuccaro_input_F q_start false 0
+          ((x + if flag then 2 ^ bits - N else 0) % 2 ^ bits)) flagPos flag := by
+  unfold sqir_conditionalSubConstGate
+  exact condAdd_input_F_state_eq bits q_start (2 ^ bits - N) x flagPos flag hbits
+    (Nat.sub_lt (Nat.two_pow_pos bits) hN_pos) hx h_flag_distinct hflag_out
+
 end FormalRV.Audit.Gidney2025.EkeraHastadOracleCorrect
 
 #verify_clean FormalRV.Audit.Gidney2025.EkeraHastadOracleCorrect.condAdd_commute_overlay
@@ -259,3 +274,4 @@ end FormalRV.Audit.Gidney2025.EkeraHastadOracleCorrect
 #verify_clean FormalRV.Audit.Gidney2025.EkeraHastadOracleCorrect.cuccaro_read_val_testBit
 #verify_clean FormalRV.Audit.Gidney2025.EkeraHastadOracleCorrect.adder_target_val_general
 #verify_clean FormalRV.Audit.Gidney2025.EkeraHastadOracleCorrect.condAdd_input_F_state_eq
+#verify_clean FormalRV.Audit.Gidney2025.EkeraHastadOracleCorrect.condSub_input_F_state_eq
