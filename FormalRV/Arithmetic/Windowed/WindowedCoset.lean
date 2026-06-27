@@ -48,13 +48,12 @@
       stated precisely as a structure carrying the bound, NOT assumed.  Every
       DETERMINISTIC result above is proven WITHOUT it.
 
-    • `ObliviousCarryRunway` (§6) — the runway-fold operation.  Its STRUCTURAL
-      cost is already verified: `windowedMulCircuit_toffoli_padded` shows the
-      padded register contributes `2·pad` Toffolis/window — the `n·g_pad/g_sep`
-      runway term of the paper.  The runway *circuit* (piecewise additions over
-      `g_sep`-separated runways) is documented as a structure obligation
-      carrying its design + count; the structural padded count it must match is
-      `windowedMulCircuit_toffoli_padded`, recorded as a field.
+    • Oblivious carry runways (§6) — the runway-fold operation.  Its STRUCTURAL
+      cost is verified: `windowedMulCircuit_toffoli_padded`/`cosetPadding_toffoli`
+      show the padded register contributes `2·pad` Toffolis/window — the
+      `n·g_pad/g_sep` runway term of the paper.  The runway *circuit* itself is
+      BUILT and VERIFIED (segmented form) in `ObliviousRunwayAdder/` (`runwayAddK`)
+      and `RunwayWindowed/` (`runwayWindowedMul`); see the §6 header.
 
   ════════════════════════════════════════════════════════════════════════════
   WHY THIS CLOSES THE AUDIT'S value↔count SPLIT
@@ -356,7 +355,7 @@ theorem CosetDeviationBound.wrapProb_le_const (D : CosetDeviationBound)
   le_trans D.wrapProb_le_totalDeviation
     (FormalRV.Shor.WindowedCostModel.totalDeviation_le D.nQ D.neQ hn hne)
 
-/-! ## §6. Oblivious carry runways — structural count + NAMED design obligation.
+/-! ## §6. Oblivious carry runways — the padded structural count.
 
 Gidney's "oblivious carry runways" split each long coset addition into pieces
 over `g_sep`-separated runway segments, so an `n`-bit add costs `O(n/g_sep)`
@@ -367,9 +366,22 @@ fact for the COUNT is already VERIFIED structurally: padding the register to
 per window DIRECTLY from the `Gate` (`tcount` recursion).  With `pad = g_pad`,
 the padding's Toffoli contribution is structurally present in the optimal count.
 
-The runway-fold *circuit itself* (piecewise additions, runway-carry folding) is
-not yet built as a `Gate`; we record its design + the structural count it must
-match as a named obligation, with the VERIFIED padded count as a field. -/
+The runway-fold *circuit itself* IS BUILT and VERIFIED — in its (superior,
+segmented) form — in `FormalRV/Arithmetic/ObliviousRunwayAdder/` (the
+oblivious-carry-runway ADDER `runwayAddK`, exact via `runwayAddK_exact`, count
+`toffoli_runwayAddK = 2·k·(g_sep+1)`, advance `runwayAddK_advance_genuine`) and
+`FormalRV/Shor/RunwayWindowed/` (the windowed coset multiplier
+`runwayWindowedMul`, correctness `runwayWindowedMul_residue`).  Its deviation
+bound is `RunwayDeviationFaithful.faithful_total_deviation_le` (≤ 10⁻⁷,
+circuit-tied), wired into the GE2021 audit by
+`Audit/GidneyEkera2021/CosetDeviationCircuitTied.ge2021_coset_deviation_circuit_tied`.
+
+  (Historical note: an early `ObliviousCarryRunway` *structure* placeholder once
+  lived here, demanding a runway circuit equal to the MONOLITHIC `windowedMulCircuit`
+  via `decodeAccOf` for all inputs.  That spec was superseded — the real runway
+  gadget is SEGMENTED (`contiguousDecode`), which is the whole point of oblivious
+  carry runways — so the placeholder was deleted (2026-06-27) rather than left as a
+  misleading "not built" obligation for a gadget that is in fact built above.) -/
 
 /-- **The padding's Toffoli contribution is structurally verified.**  Restated
     here as the coset bridge's hook into the count: the optimal-count multiplier
@@ -382,62 +394,13 @@ theorem cosetPadding_toffoli (w n pad a numWin : Nat) :
       = numWin * (4 * w * 2 ^ w + 2 * n + 2 * pad) :=
   windowedMulCircuit_toffoli_padded w n pad a numWin
 
-/-- **`ObliviousCarryRunway` — the runway-fold design obligation (no `sorry`).**
-    Records what a verified oblivious-carry-runway circuit must provide and the
-    structural count it must match, WITHOUT asserting the circuit exists.
+-- (The `ObliviousCarryRunway` placeholder structure that previously sat here was
+-- deleted on 2026-06-27 — see the §6 header note: the runway-fold circuit it
+-- described is built and verified in `ObliviousRunwayAdder/` + `RunwayWindowed/`
+-- in its superior segmented form; the placeholder's monolithic-`decodeAccOf`
+-- spec was a stale mismatch, not a live obligation.)
 
-    Fields:
-    • `w`, `n`, `pad`, `a`, `numWin` — the multiplier parameters
-      (`pad = g_pad` the coset/runway padding, `bits = n + pad`);
-    • `runwayCircuit` — the runway-fold `Gate` (to be constructed: piecewise
-      additions over `g_sep`-separated runways folding the runway carry back);
-    • `toffoli_matches_padded` — the obligation: its Toffoli count equals the
-      VERIFIED padded count `cosetPadding_toffoli`, so building the runway does
-      not change the certified optimal count;
-    • `computes_same_coset` — the obligation: the runway circuit computes the
-      same coset-rep value as the monolithic padded multiplier (so §3's
-      mod-N-in-coset correctness transfers to it).
-
-    No instance is declared; the kernel sees no unproven claim.  This pins the
-    runway down to a circuit-construction + equivalence task whose COUNT target
-    (`numWin · (4·w·2^w + 2·n + 2·pad)`) is already a verified theorem. -/
-structure ObliviousCarryRunway where
-  /-- Window size. -/
-  w : Nat
-  /-- Operand bit-width. -/
-  n : Nat
-  /-- Coset/runway padding (`g_pad`). -/
-  pad : Nat
-  /-- The multiplicand constant. -/
-  a : Nat
-  /-- Number of windows. -/
-  numWin : Nat
-  /-- The runway-fold circuit (to be constructed). -/
-  runwayCircuit : Gate
-  /-- Obligation: the runway circuit's Toffoli count matches the verified padded
-      count, so the optimal count is preserved. -/
-  toffoli_matches_padded :
-    toffoliCount runwayCircuit = numWin * (4 * w * 2 ^ w + 2 * n + 2 * pad)
-  /-- Obligation: the runway circuit computes the same coset value as the
-      monolithic padded multiplier (correctness transfer for §3). -/
-  computes_same_coset :
-    ∀ (f : Nat → Bool),
-      decodeAccOf cuccaroAdder (Gate.applyNat runwayCircuit f) (1 + 2 * w) (n + pad)
-        = decodeAccOf cuccaroAdder
-            (Gate.applyNat (windowedMulCircuit w (n + pad) a numWin) f)
-            (1 + 2 * w) (n + pad)
-
-/-- **The runway's count target is the verified padded count.**  Any
-    `ObliviousCarryRunway` whose `toffoli_matches_padded` obligation holds has,
-    by `cosetPadding_toffoli`, exactly the Toffoli count of the structurally
-    verified padded multiplier — confirming the count field is consistent (not
-    over-claiming). -/
-theorem ObliviousCarryRunway.toffoli_eq_verified (R : ObliviousCarryRunway) :
-    toffoliCount R.runwayCircuit
-      = toffoliCount (windowedMulCircuit R.w (R.n + R.pad) R.a R.numWin) := by
-  rw [R.toffoli_matches_padded, cosetPadding_toffoli]
-
-/-! ## §6. THE COMBINED COSET CAPSTONE — one syntactic circuit, both faces. -/
+/-! ## §7. THE COMBINED COSET CAPSTONE — one syntactic circuit, both faces. -/
 
 /-- **Logical-level verification of the windowed COSET multiplier, bundled.**
     The SINGLE syntactic circuit `windowedMulCircuit w (n+pad) a numWin` (a `Gate` —

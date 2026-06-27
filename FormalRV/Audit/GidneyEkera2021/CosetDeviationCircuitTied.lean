@@ -6,13 +6,11 @@
 
   `WindowedCosetDeviation.cosetDeviationBound_holds` discharges the audit's
   `CosetDeviationBound` with `wrapProb := totalDeviation`, where the per-add
-  advance `Δ = n/g_sep` (the runway truncation) is CARRIED AS A HYPOTHESIS — the
-  `WindowedCosetDeviation` header says it is "the runway circuit's truncation
-  property carried as a hypothesis … No measure space is constructed", and
-  `WindowedCoset.ObliviousCarryRunway` records the runway-fold `Gate` as "not yet
-  built as a `Gate`".
+  advance `Δ = n/g_sep` (the runway truncation) was historically treated as a
+  carried interpretation — the `WindowedCosetDeviation` header notes the offset
+  fraction is a counting interpretation with "No measure space constructed".
 
-  That advance is now BUILT and VERIFIED: `runwayAddK` (the segmented
+  The runway-fold advance is in fact BUILT and VERIFIED: `runwayAddK` (the segmented
   oblivious-carry-runway adder, `FormalRV/Arithmetic/ObliviousRunwayAdder/`) with
   `runwayAddK_advance_genuine` PROVING that the real runway occupancy of the gate
   is `≤ k = n/g_sep`.  So the audit's coset deviation is now CIRCUIT-TIED, not

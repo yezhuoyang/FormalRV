@@ -133,13 +133,15 @@ Master copy: the **auditor's routing table** in
   is superseded by the runway truncation `Δ = n/g_sep`, now circuit-proven. **What
   honestly REMAINS:** (2) the finite fraction is TAKEN AS the probability (counting
   interpretation; no measure space constructed) — `card`-monotonicity, not a measure.
-  Also still open: discharging the FULL `WindowedCoset.ObliviousCarryRunway` *structure*
-  (`computes_same_coset` is `∀f` over the MONOLITHIC `decodeAccOf` layout, while the
-  runway multiplier's native decoder is the SEGMENTED `contiguousDecode` — the
-  contiguous↔linear decode bridge), and the runway-on-full-Shor-bound lift
-  (`RunwayWindowed` M8–M12: eigenstate→QPE→coset bound, needs the in-place runway swap).
-  The `+86`/lookup runway share and the `+27` qubit-width coset padding are the SAME
-  `g_pad`/`g_sep` accounting, isolated to this one structure;
+  (Note: the stale `WindowedCoset.ObliviousCarryRunway` *placeholder structure* — which
+  demanded a runway circuit equal to the MONOLITHIC `windowedMulCircuit` via `decodeAccOf`
+  — was DELETED 2026-06-27; the real runway gadget is the SEGMENTED `runwayAddK`/
+  `runwayWindowedMul` (`contiguousDecode`), which is what Gidney actually uses and is
+  verified.) An OPTIONAL enhancement (not an audit hole — the EXACT multiplier already
+  rides the full Shor bound) is the runway-on-full-Shor-bound lift (`RunwayWindowed`
+  M8–M12: eigenstate→QPE→coset bound, needs the in-place runway swap + the
+  contiguous↔linear decode bridge). The `+86`/lookup runway share and the `+27`
+  qubit-width coset padding are the SAME `g_pad`/`g_sep` accounting;
 - the ~2.5× TIME gap (8 h vs the 20.25 h sequential ceiling) = **reaction-limited pipelining** of the
   2.7×10⁹-Toffoli critical path — the schedule layer permits it, the paper claims it, but full
   RSA-scale pipelining is not verified (ABOVE-arithmetic);

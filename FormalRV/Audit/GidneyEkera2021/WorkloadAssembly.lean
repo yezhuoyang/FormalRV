@@ -337,12 +337,14 @@ theorem audit_optimal_count_is_modN_correct
         (`cosetDeviationBound_rsa2048_le`).
 
     What HONESTLY remains (carried, not hidden — see `WindowedCosetDeviation`
-    header): (1) the per-add advance `Δ = n/g_sep` is the oblivious-carry-runway
-    CIRCUIT's truncation property — that `Gate` is NOT yet built
-    (`WindowedCoset.ObliviousCarryRunway`); the verified PLAIN coset multiplier
-    advances by `≤ N`, whose bound needs `g_pad ≈ n`.  (2) the finite fraction
-    `card/window` is TAKEN AS the probability (counting interpretation; no measure
-    space is constructed).  NOTE: `CosetDeviationBound.wrapProb` is a FREE field, so
+    header): (1) is now CLOSED — the per-add advance `Δ = n/g_sep` is the
+    oblivious-carry-runway CIRCUIT's truncation property, and that `Gate` IS built
+    and verified (`runwayAddK`, `ObliviousRunwayAdder/`, advance
+    `runwayAddK_advance_genuine`; wired into the audit by
+    `CosetDeviationCircuitTied.ge2021_coset_deviation_circuit_tied`).  (2) the
+    finite fraction `card/window` is TAKEN AS the probability (counting
+    interpretation; no measure space is constructed).  NOTE:
+    `CosetDeviationBound.wrapProb` is a FREE field, so
     instantiating the structure is mere packaging — the meaningful content is the
     two standalone theorems below, not the `≤ totalDeviation` field. -/
 theorem audit_coset_deviation_reduced (gpad numAdds adv : Nat) (n n_e : ℚ)
@@ -431,14 +433,16 @@ nearest verified anchor:
    hypothesis `a·y < 2^bits`.  The ONLY residual is the PROBABILISTIC wrap bound
    `WindowedCoset.CosetDeviationBound`: over the paper's random coset offsets the
    wrap probability is `≤ totalDeviation ≈ 7.6·10⁻⁸` (Gidney Thm 2.10).  Its
-   deterministic field is already discharged (`cosetDeviationBound_exact_field`);
-   only the measure-theoretic `wrapProb` leg is open.  STATUS: OPEN — no
-   `WindowedCosetDeviation.lean` discharging it exists in the corpus at build
-   time.  `ObliviousCarryRunway` (the runway-fold `Gate`) likewise remains a named
-   structure obligation whose Toffoli target (`cosetPadding_toffoli`) is verified
-   but whose circuit is not yet built.  THIS is the gap-1 runway entry, now
-   sharpened: the `+86`/lookup runway share and the coset `+27` width padding are
-   the SAME `g_pad`/`g_sep` accounting, isolated to one structure. -/
+   deterministic field is already discharged (`cosetDeviationBound_exact_field`)
+   and the counting fraction is `≤ totalDeviation` (`WindowedCosetDeviation.lean`,
+   which DOES exist); the only residual is the counting↔measure interpretation
+   (`card/window` taken as the probability).  The runway-fold `Gate` itself IS
+   built and verified — `runwayAddK` (`ObliviousRunwayAdder/`, advance
+   `runwayAddK_advance_genuine`) / `runwayWindowedMul` (`RunwayWindowed/`,
+   `runwayWindowedMul_residue`) — and circuit-tied into the deviation by
+   `CosetDeviationCircuitTied.ge2021_coset_deviation_circuit_tied`.  THIS is the
+   gap-1 runway entry, now sharpened: the `+86`/lookup runway share and the coset
+   `+27` width padding are the SAME `g_pad`/`g_sep` accounting. -/
 
 end FormalRV.Audit.GidneyEkera2021
 

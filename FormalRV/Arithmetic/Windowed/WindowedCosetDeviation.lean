@@ -49,9 +49,12 @@
       Δ the counting bound EQUALS `totalDeviation` (proven: `countingBound_eq_totalDeviation`).
 
   The runway-truncated advance `Δ = n/g_sep` is itself a property of the
-  oblivious-carry-runway CIRCUIT (`WindowedCoset.ObliviousCarryRunway`, not yet
-  built as a `Gate`).  So we discharge `CosetDeviationBound` by INSTANTIATING it
-  with `wrapProb := numAdds · Δ / 2^{g_pad}` for the paper's runway `Δ`, with the
+  oblivious-carry-runway CIRCUIT, which IS built and verified: `runwayAddK`
+  (`FormalRV/Arithmetic/ObliviousRunwayAdder/`) with `runwayAddK_advance_genuine`
+  PROVING the real runway occupancy `≤ k = n/g_sep` (wired into the audit by
+  `Audit/GidneyEkera2021/CosetDeviationCircuitTied.ge2021_coset_deviation_circuit_tied`).
+  Here we discharge `CosetDeviationBound` by INSTANTIATING it with
+  `wrapProb := numAdds · Δ / 2^{g_pad}` for the paper's runway `Δ`, with the
   `wrapProb_le_totalDeviation` field proven by `countingBound_eq_totalDeviation`.
   The deterministic `exact_on_noWrap` field is `WindowedCoset.cosetAdd_addend`.
 

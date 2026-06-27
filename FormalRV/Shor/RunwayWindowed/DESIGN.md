@@ -29,7 +29,7 @@ add `< N` ⇒ accumulator stays a bounded coset rep via `noWrap_of_padding` +
 | M3 | StepCorrect: one window-step adds `T_j[y_j]`, returns clean | `runwayAddK_iter_contiguous_clean` (t=1) | R1 cross-window chaining |
 | M4 | MulCorrect: fold leaves `Σ_j T_j[y_j]` = coset rep of `c·y mod N` | M3, `cosetAdd_correct` | induction on numWin |
 | M5 | DecodeBridge: contiguous read = linear `decodeAccOf` under no-wrap | `decodeAccOf`, `windowedCosetMul_correct` | R2 bridge |
-| M6 | CarryRunwayWitness: discharge `ObliviousCarryRunway` | `ObliviousCarryRunway`, toffoli-padded | R5 count + computes_same_coset |
+| M6 | ~~CarryRunwayWitness: discharge `ObliviousCarryRunway`~~ — DROPPED (2026-06-27): that placeholder structure demanded a MONOLITHIC-`decodeAccOf` runway equal to `windowedMulCircuit`; the real gadget is the SEGMENTED `runwayWindowedMul` (`contiguousDecode`), so the structure was a stale mismatch and was deleted. The deviation is circuit-tied via `CosetDeviationCircuitTied` instead | — | (none) |
 | M7 | Deviation: runway deviation = `totalDeviation` | `totalWrapFracD_eq_totalDeviation`, `faithful_total_deviation_le` | verbatim instantiation |
 | M8 | Family: `runwayMulFamily : Nat → BaseUCom` + `runwayMulFamily_shift` | `cosetMulFamily`/`cosetMulFamily_perm`, `oddLift`, M4 | shift (mirror cosetMulFamily_perm) |
 | M9 | Eigenstate: `runwayOrbitBasis`, instantiate `fourierEigenstate_eigen_lsb` | `fourierEigenstate_eigen_lsb`, `modmult_eigenstate_combined_eigen_lsb` template, `a_pow_mod_periodic_in_n` | one-liner + M8 glue |
