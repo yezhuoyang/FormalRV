@@ -361,6 +361,21 @@ theorem cuccaro_addConstGate_input_F_state_eq (bits q_start c x : Nat)
         cuccaro_input_F_at_outside_eq_false q_start bits x q hout hx,
         cuccaro_input_F_at_outside_eq_false q_start bits V' q hout hV'lt]
 
+/-! ## §6b. Offset commutes past the controls; accumulator = mod of the addend sum. -/
+
+/-- **The uncontrolled offset gadget commutes past an overlay of controls outside the workspace.** -/
+theorem addConst_commute_overlay (bits q_start c : Nat) (L : List (Nat × Bool)) (f : Nat → Bool)
+    (hL : ∀ pb ∈ L, pb.1 < q_start ∨ q_start + 2 * bits + 1 ≤ pb.1) :
+    Gate.applyNat (cuccaro_addConstGate bits q_start c) (overlay L f)
+      = overlay L (Gate.applyNat (cuccaro_addConstGate bits q_start c) f) := by
+  induction L with
+  | nil => rfl
+  | cons pb rest ih =>
+      rw [overlay_cons,
+          cuccaro_addConstGate_commute_update_outside_workspace bits q_start c pb.1 pb.2
+            (overlay rest f) (hL pb (List.mem_cons_self ..)),
+          ih (fun pb' hpb' => hL pb' (List.mem_cons_of_mem _ hpb')), overlay_cons]
+
 /-! ## §7. The conditional-gadget fold (M1 step 3).
 
 A spec list `specs : List CG` abstracts the controlled add/sub gadgets; `cg_fold` proves that running
@@ -388,6 +403,19 @@ def CG.addend (width : Nat) (s : CG) : Nat := if s.isSub then 2 ^ width - s.c el
 /-- Accumulator update for one spec. -/
 def CG.accum (width : Nat) (V : Nat) (s : CG) : Nat :=
   (V + if s.val then CG.addend width s else 0) % 2 ^ width
+
+/-- **The accumulator after the fold is the offset plus the (mod) sum of fired addends.** -/
+theorem foldl_accum_eq (width : Nat) (specs : List CG) (V0 : Nat) (hV0 : V0 < 2 ^ width) :
+    specs.foldl (CG.accum width) V0
+      = (V0 + (specs.map (fun s => if s.val then CG.addend width s else 0)).sum) % 2 ^ width := by
+  induction specs generalizing V0 with
+  | nil => simp [Nat.mod_eq_of_lt hV0]
+  | cons s rest ih =>
+      have hV1 : CG.accum width V0 s < 2 ^ width := Nat.mod_lt _ (Nat.two_pow_pos width)
+      rw [List.foldl_cons, ih (CG.accum width V0 s) hV1]
+      simp only [List.map_cons, List.sum_cons]
+      unfold CG.accum
+      rw [Nat.mod_add_mod, Nat.add_assoc]
 
 /-- **The whole gadget fold commutes past an update at a position outside every workspace and
 distinct from every control.** -/
@@ -480,3 +508,5 @@ end FormalRV.Audit.Gidney2025.EkeraHastadOracleCorrect
 #verify_clean FormalRV.Audit.Gidney2025.EkeraHastadOracleCorrect.condSub_overlay_step
 #verify_clean FormalRV.Audit.Gidney2025.EkeraHastadOracleCorrect.cg_fold_commute_update
 #verify_clean FormalRV.Audit.Gidney2025.EkeraHastadOracleCorrect.cg_fold
+#verify_clean FormalRV.Audit.Gidney2025.EkeraHastadOracleCorrect.addConst_commute_overlay
+#verify_clean FormalRV.Audit.Gidney2025.EkeraHastadOracleCorrect.foldl_accum_eq
