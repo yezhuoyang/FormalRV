@@ -266,6 +266,66 @@ theorem condSub_input_F_state_eq (bits q_start N x flagPos : Nat) (flag : Bool)
   exact condAdd_input_F_state_eq bits q_start (2 ^ bits - N) x flagPos flag hbits
     (Nat.sub_lt (Nat.two_pow_pos bits) hN_pos) hx h_flag_distinct hflag_out
 
+/-! ## §5b. Overlay extraction + per-gadget overlay step (M1 step 2).
+
+The fold below keeps the state as `update (overlay L (cuccaro_input_F …)) flagPos flagVal` (current
+control on top, the OTHER controls in `L`).  These lemmas move the gadget past `L` and update the
+encoded value, reusing `condAdd_commute_overlay` / the per-gadget state-eq. -/
+
+/-- **An update at `p` commutes past an overlay of controls not touching `p`.** -/
+theorem update_overlay_comm (p : Nat) (b : Bool) (L : List (Nat × Bool)) (f : Nat → Bool)
+    (hp : ∀ pb ∈ L, pb.1 ≠ p) :
+    update (overlay L f) p b = overlay L (update f p b) := by
+  induction L with
+  | nil => rfl
+  | cons pb rest ih =>
+      rw [overlay_cons, overlay_cons,
+          update_comm (overlay rest f) pb.1 p pb.2 b (hp pb (List.mem_cons_self ..)),
+          ih (fun pb' hpb' => hp pb' (List.mem_cons_of_mem _ hpb'))]
+
+/-- **Per-gadget overlay step (add).**  With the current control bit on top (`flagPos`/`flagVal`) and
+the other controls in `L` (outside the workspace, distinct from `flagPos`), the conditional add-const
+gadget updates the encoded target value to `(V + if flagVal then c else 0) % 2^bits` and leaves every
+control untouched. -/
+theorem condAdd_overlay_step (bits q_start c V flagPos : Nat) (flagVal : Bool) (L : List (Nat × Bool))
+    (hbits : 1 ≤ bits) (hc : c < 2 ^ bits) (hV : V < 2 ^ bits)
+    (h_flag_distinct : ∀ i, i < bits → flagPos ≠ q_start + 2 * i + 2)
+    (hflag_out : flagPos < q_start ∨ q_start + 2 * bits + 1 ≤ flagPos)
+    (hL : ∀ pb ∈ L, (pb.1 < q_start ∨ q_start + 2 * bits + 1 ≤ pb.1) ∧ pb.1 ≠ flagPos) :
+    Gate.applyNat (sqir_conditionalAddConstGate bits q_start c flagPos)
+        (update (overlay L (cuccaro_input_F q_start false 0 V)) flagPos flagVal)
+      = update (overlay L (cuccaro_input_F q_start false 0
+          ((V + if flagVal then c else 0) % 2 ^ bits))) flagPos flagVal := by
+  rw [update_overlay_comm flagPos flagVal L (cuccaro_input_F q_start false 0 V)
+        (fun pb hpb => (hL pb hpb).2),
+      condAdd_commute_overlay bits q_start c flagPos L
+        (update (cuccaro_input_F q_start false 0 V) flagPos flagVal) hL,
+      condAdd_input_F_state_eq bits q_start c V flagPos flagVal hbits hc hV h_flag_distinct hflag_out,
+      ← update_overlay_comm flagPos flagVal L
+        (cuccaro_input_F q_start false 0 ((V + if flagVal then c else 0) % 2 ^ bits))
+        (fun pb hpb => (hL pb hpb).2)]
+
+/-- **Per-gadget overlay step (sub).**  As `condAdd_overlay_step`, for the conditional sub-const
+gadget (needs `0 < c`). -/
+theorem condSub_overlay_step (bits q_start c V flagPos : Nat) (flagVal : Bool) (L : List (Nat × Bool))
+    (hbits : 1 ≤ bits) (hc_pos : 0 < c) (hc : c < 2 ^ bits) (hV : V < 2 ^ bits)
+    (h_flag_distinct : ∀ i, i < bits → flagPos ≠ q_start + 2 * i + 2)
+    (hflag_out : flagPos < q_start ∨ q_start + 2 * bits + 1 ≤ flagPos)
+    (hL : ∀ pb ∈ L, (pb.1 < q_start ∨ q_start + 2 * bits + 1 ≤ pb.1) ∧ pb.1 ≠ flagPos) :
+    Gate.applyNat (sqir_conditionalSubConstGate bits q_start c flagPos)
+        (update (overlay L (cuccaro_input_F q_start false 0 V)) flagPos flagVal)
+      = update (overlay L (cuccaro_input_F q_start false 0
+          ((V + if flagVal then 2 ^ bits - c else 0) % 2 ^ bits))) flagPos flagVal := by
+  rw [update_overlay_comm flagPos flagVal L (cuccaro_input_F q_start false 0 V)
+        (fun pb hpb => (hL pb hpb).2),
+      condSub_commute_overlay bits q_start c flagPos L
+        (update (cuccaro_input_F q_start false 0 V) flagPos flagVal) hL,
+      condSub_input_F_state_eq bits q_start c V flagPos flagVal hbits hc_pos hc hV h_flag_distinct
+        hflag_out,
+      ← update_overlay_comm flagPos flagVal L
+        (cuccaro_input_F q_start false 0 ((V + if flagVal then 2 ^ bits - c else 0) % 2 ^ bits))
+        (fun pb hpb => (hL pb hpb).2)]
+
 /-! ## §6. Offset (uncontrolled add-const) full state equality (M1 step 1). -/
 
 /-- **The uncontrolled offset add-const gadget maps the encoded block to the encoded block.**
@@ -311,3 +371,6 @@ end FormalRV.Audit.Gidney2025.EkeraHastadOracleCorrect
 #verify_clean FormalRV.Audit.Gidney2025.EkeraHastadOracleCorrect.condAdd_input_F_state_eq
 #verify_clean FormalRV.Audit.Gidney2025.EkeraHastadOracleCorrect.condSub_input_F_state_eq
 #verify_clean FormalRV.Audit.Gidney2025.EkeraHastadOracleCorrect.cuccaro_addConstGate_input_F_state_eq
+#verify_clean FormalRV.Audit.Gidney2025.EkeraHastadOracleCorrect.update_overlay_comm
+#verify_clean FormalRV.Audit.Gidney2025.EkeraHastadOracleCorrect.condAdd_overlay_step
+#verify_clean FormalRV.Audit.Gidney2025.EkeraHastadOracleCorrect.condSub_overlay_step
