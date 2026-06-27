@@ -71,10 +71,13 @@ namespace FormalRV.Audit.GidneyEkera2021.EkeraHastadFaithfulOracleWeld
 open FormalRV.Framework
 open FormalRV.QFT.TwoRegisterQFT
 open FormalRV.Audit.Gidney2025.EkeraHastadCircuit
+open FormalRV.Audit.Gidney2025.EkeraEndToEnd (goodOutcomes kPair)
+open FormalRV.Audit.Gidney2025.EkeraCombinatorics (count_good_pairs_lower_bound_general)
 open FormalRV.SQIRPort (prob_partial_meas)
 open FormalRV.BQAlgo (decodeReg)
 open FormalRV.Shor.WindowedComposedAt (modExpAt)
 open FormalRV.Shor.MeasUncompute (EGate)
+open Classical
 
 /-- The REAL modexp oracle's target value, built from KNOWN constants only
     (`g`, `y_inv = y_elt⁻¹ mod N`, `N`): `(x,y) ↦ (g^x · y_inv^y) mod N`.  Since
@@ -248,6 +251,142 @@ theorem faithfulEHMeasurementWeld_of_fibre (S : EHWeldSetting) (j k : ℕ)
 
 #verify_clean FormalRV.Audit.GidneyEkera2021.EkeraHastadFaithfulOracleWeld.faithfulEHMeasurementWeld_of_fibre
 
+/-! ## §4b. Correct per-run reduction for the real group-fibre probability. -/
+
+/-- The chosen good partner `kPair` is in range for every `j ∈ goodOutcomes`. -/
+theorem kPair_lt_of_mem_goodOutcomes (ℓ m d j : ℕ) (hj : j ∈ goodOutcomes ℓ m d) :
+    kPair ℓ m d j < 2 ^ ℓ := by
+  have hex : ∃ k : ℕ, k < 2 ^ ℓ ∧
+      FormalRV.Audit.Gidney2025.EkeraHastad.EHGoodPair m ℓ d j k :=
+    (Finset.mem_filter.mp hj).2
+  unfold kPair
+  rw [dif_pos hex]
+  exact hex.choose_spec.1
+
+/-- Every `j ∈ goodOutcomes` is in the first-register measurement range. -/
+theorem mem_goodOutcomes_lt (ℓ m d j : ℕ) (hj : j ∈ goodOutcomes ℓ m d) :
+    j < 2 ^ (ℓ + m) :=
+  Finset.mem_range.mp (Finset.mem_filter.mp hj).1
+
+/-- The real group-oracle probability assigned to the selected good partner for a first-register
+    outcome `j`; zero outside `goodOutcomes`.  This packages the dependent range proofs needed by
+    `groupFibreSum`. -/
+noncomputable def groupGoodMeasProb (S : EHWeldSetting) (j : ℕ) : ℝ :=
+  if hj : j ∈ goodOutcomes S.ℓ S.m S.d then
+    groupFibreSum S j (kPair S.ℓ S.m S.d j) (mem_goodOutcomes_lt S.ℓ S.m S.d j hj)
+      (kPair_lt_of_mem_goodOutcomes S.ℓ S.m S.d j hj)
+  else 0
+
+/-- The group-fibre probability is nonnegative. -/
+theorem groupFibreSum_nonneg (S : EHWeldSetting) (j k : ℕ)
+    (hj : j < 2 ^ (S.ℓ + S.m)) (hk : k < 2 ^ S.ℓ) :
+    0 ≤ groupFibreSum S j k hj hk := by
+  unfold groupFibreSum
+  exact Finset.sum_nonneg (fun _ _ => Complex.normSq_nonneg _)
+
+/-- **Correct faithful per-run reduction.**  To get the GE2021 `≥ 1/8` bound for the real group-valued
+    oracle, it is enough to prove the per-good-pair lower bound for `groupFibreSum` itself.  This
+    avoids the false shortcut `groupFibreSum = ehCircuitMeasProb`: the latter treats distinct integer
+    exponents as orthogonal target states, while the real oracle coherently merges equal group
+    elements `[e]g`.
+
+    The remaining analytic target is therefore `hgood`, not equality with the integer-target model. -/
+theorem faithfulEH_group_per_run_ge_eighth_of_good_groupFibre (S : EHWeldSetting)
+    (hgood : ∀ j (hj : j ∈ goodOutcomes S.ℓ S.m S.d),
+      (2 : ℝ) ^ (-(S.ℓ + S.m + 2 : ℤ)) ≤
+        groupFibreSum S j (kPair S.ℓ S.m S.d j) (mem_goodOutcomes_lt S.ℓ S.m S.d j hj)
+          (kPair_lt_of_mem_goodOutcomes S.ℓ S.m S.d j hj)) :
+    (1 / 8 : ℝ) ≤ ∑ j ∈ goodOutcomes S.ℓ S.m S.d, groupGoodMeasProb S j := by
+  have hcount : 2 ^ (S.ℓ + S.m - 1) ≤ (goodOutcomes S.ℓ S.m S.d).card :=
+    count_good_pairs_lower_bound_general S.d S.m S.ℓ S.h_m S.h_d0 S.h_dlt
+  have hterm : ∀ j ∈ goodOutcomes S.ℓ S.m S.d,
+      (2 : ℝ) ^ (-(S.ℓ + S.m + 2 : ℤ)) ≤ groupGoodMeasProb S j := by
+    intro j hj
+    unfold groupGoodMeasProb
+    rw [dif_pos hj]
+    exact hgood j hj
+  have hnum : (1 / 8 : ℝ) =
+      (2 : ℝ) ^ (S.ℓ + S.m - 1) * (2 : ℝ) ^ (-(↑S.ℓ + ↑S.m + 2 : ℤ)) := by
+    have hsum : 1 ≤ S.ℓ + S.m := by have := S.h_ℓ; omega
+    rw [← zpow_natCast (2 : ℝ) (S.ℓ + S.m - 1),
+        ← zpow_add₀ (by norm_num : (2 : ℝ) ≠ 0),
+        show ((S.ℓ + S.m - 1 : ℕ) : ℤ) + (-(↑S.ℓ + ↑S.m + 2 : ℤ)) = -3 by omega]
+    norm_num
+  calc (1 / 8 : ℝ)
+      = (2 : ℝ) ^ (S.ℓ + S.m - 1) * (2 : ℝ) ^ (-(↑S.ℓ + ↑S.m + 2 : ℤ)) := hnum
+    _ ≤ ((goodOutcomes S.ℓ S.m S.d).card : ℝ) *
+          (2 : ℝ) ^ (-(↑S.ℓ + ↑S.m + 2 : ℤ)) := by
+        apply mul_le_mul_of_nonneg_right _ (by positivity)
+        exact_mod_cast hcount
+    _ = ∑ _j ∈ goodOutcomes S.ℓ S.m S.d,
+          (2 : ℝ) ^ (-(↑S.ℓ + ↑S.m + 2 : ℤ)) := by
+        rw [Finset.sum_const, nsmul_eq_mul]
+    _ ≤ ∑ j ∈ goodOutcomes S.ℓ S.m S.d, groupGoodMeasProb S j := Finset.sum_le_sum hterm
+
+#verify_clean kPair_lt_of_mem_goodOutcomes
+#verify_clean mem_goodOutcomes_lt
+#verify_clean groupFibreSum_nonneg
+#verify_clean faithfulEH_group_per_run_ge_eighth_of_good_groupFibre
+
+/-- **REDUCTION (PROVEN): the per-good group-fibre bound reduces to a SINGLE-fibre peak bound.**
+    `groupFibreSum` is a sum of nonneg fibre weights over all target-register values, so it dominates
+    ANY single fibre `i₀`.  Hence to discharge the `hgood` hypothesis it suffices to exhibit, for each
+    good `(j, kPair)`, ONE group element `i₀` whose squared control-fibre amplitude meets the Dirichlet
+    floor `2^{-(ℓ+m+2)}`.  This isolates the genuine open content to a SINGLE coherent group fibre,
+    without the (false) integer-target equality. -/
+theorem groupFibreSum_ge_fibre (S : EHWeldSetting) (j k : ℕ)
+    (hj : j < 2 ^ (S.ℓ + S.m)) (hk : k < 2 ^ S.ℓ) (i₀ : Fin (2 ^ S.bits)) :
+    Complex.normSq
+        (fiberCtrl (S.ℓ + S.m) S.ℓ S.bits (ehInput S.ℓ S.m)
+          (ehModexpGroupTarget S.g S.y_inv S.N) i₀
+          (kron_vec_combine (⟨j, hj⟩ : Fin (2 ^ (S.ℓ + S.m)))
+            (⟨k, hk⟩ : Fin (2 ^ S.ℓ))) 0)
+      ≤ groupFibreSum S j k hj hk := by
+  unfold groupFibreSum
+  exact Finset.single_le_sum
+    (f := fun i => Complex.normSq
+      (fiberCtrl (S.ℓ + S.m) S.ℓ S.bits (ehInput S.ℓ S.m)
+        (ehModexpGroupTarget S.g S.y_inv S.N) i
+        (kron_vec_combine (⟨j, hj⟩ : Fin (2 ^ (S.ℓ + S.m)))
+          (⟨k, hk⟩ : Fin (2 ^ S.ℓ))) 0))
+    (fun i _ => Complex.normSq_nonneg _) (Finset.mem_univ i₀)
+
+/-- **THE GENUINE OPEN ANALYTIC CORE — the per-good single GROUP-fibre peak bound (EH Lemma 7).**
+    For each good outcome `j` there is a group element `i₀` (the near-zero-exponent coset `[e]g`) whose
+    squared control-fibre amplitude at the partner `kPair` meets the Dirichlet floor `2^{-(ℓ+m+2)}`.
+    This is the paper's Lemma-7 phasor/residue argument over the GROUP fibre
+    `{(x,y) : (g^x·y_inv^y) % N = i₀}` (= `{x − y·d ≡ e (mod r)}`, via `ehGroupTarget_exponent_congr`),
+    1702.00249 l.418 / 1905.09749 l.481 — NOT the integer-target model.  OPEN: no instance. -/
+def GoodGroupFibrePeak (S : EHWeldSetting) : Prop :=
+  ∀ j (hj : j ∈ goodOutcomes S.ℓ S.m S.d),
+    ∃ i₀ : Fin (2 ^ S.bits),
+      (2 : ℝ) ^ (-(S.ℓ + S.m + 2 : ℤ)) ≤
+        Complex.normSq
+          (fiberCtrl (S.ℓ + S.m) S.ℓ S.bits (ehInput S.ℓ S.m)
+            (ehModexpGroupTarget S.g S.y_inv S.N) i₀
+            (kron_vec_combine
+              (⟨j, mem_goodOutcomes_lt S.ℓ S.m S.d j hj⟩ : Fin (2 ^ (S.ℓ + S.m)))
+              (⟨kPair S.ℓ S.m S.d j, kPair_lt_of_mem_goodOutcomes S.ℓ S.m S.d j hj⟩
+                : Fin (2 ^ S.ℓ))) 0)
+
+/-- **PROVEN: the single-fibre peak obligation discharges the faithful per-run `≥ 1/8` bound.**
+    Composes `GoodGroupFibrePeak` (the open Lemma-7 core) → `groupFibreSum_ge_fibre` →
+    `faithfulEH_group_per_run_ge_eighth_of_good_groupFibre`.  So the WHOLE faithful EH per-run bound on
+    the real group-valued oracle now rests on exactly one obligation: a single coherent group-fibre
+    Dirichlet peak.  No integer-target shortcut, no faked instance. -/
+theorem faithfulEH_group_per_run_ge_eighth_of_peak (S : EHWeldSetting)
+    (hpeak : GoodGroupFibrePeak S) :
+    (1 / 8 : ℝ) ≤ ∑ j ∈ goodOutcomes S.ℓ S.m S.d, groupGoodMeasProb S j := by
+  refine faithfulEH_group_per_run_ge_eighth_of_good_groupFibre S (fun j hj => ?_)
+  obtain ⟨i₀, hi₀⟩ := hpeak j hj
+  exact le_trans hi₀
+    (groupFibreSum_ge_fibre S j (kPair S.ℓ S.m S.d j)
+      (mem_goodOutcomes_lt S.ℓ S.m S.d j hj)
+      (kPair_lt_of_mem_goodOutcomes S.ℓ S.m S.d j hj) i₀)
+
+#verify_clean groupFibreSum_ge_fibre
+#verify_clean faithfulEH_group_per_run_ge_eighth_of_peak
+
 /-! ## §3. TASK 3 — concrete group-valued two-register modexp oracle SKELETON + layout obligation. -/
 
 /-- Residue-table family for base `c` (square-and-multiply schedule), `mod 2^bits` (coset rep) —
@@ -276,17 +415,30 @@ def ehTwoRegModexpRaw (w bits g y_inv q_start numMults numWin : ℕ) : EGate :=
     `[q_start, q_start+2·bits+1)` (decodes to `1` — the real modexp start, NOT the abstract `0`-target
     of `twoRegOracleState … (fun _ _ => 0)`); and a clean carry/scratch slot.  Non-vacuous: it
     constrains `g0` on every named region (little-endian bit encodings + a decode equation). -/
-structure EHOracleInputLayout (ℓ m bits q_start eb1 eb2 e1 e2 : ℕ) (g0 : ℕ → Bool) : Prop where
+structure EHOracleInputLayout (ℓ m w bits numWin q_start eb1 eb2 e1 e2 : ℕ)
+    (g0 : ℕ → Bool) : Prop where
   /-- `e₁` is little-endian in `[eb1, eb1+(ℓ+m))`. -/
   enc_e1 : ∀ i, i < ℓ + m → g0 (eb1 + i) = e1.testBit i
   /-- `e₂` is little-endian in `[eb2, eb2+ℓ)`. -/
   enc_e2 : ∀ i, i < ℓ → g0 (eb2 + i) = e2.testBit i
-  /-- the two exponent registers are disjoint. -/
+  /-- explicit exponent bound for `e₁` (low-bit semantics: the register holds exactly `e₁`). -/
+  bound_e1 : e1 < 2 ^ (ℓ + m)
+  /-- explicit exponent bound for `e₂`. -/
+  bound_e2 : e2 < 2 ^ ℓ
+  /-- the two exponent registers are disjoint from each other. -/
   disjoint_e : eb1 + (ℓ + m) ≤ eb2 ∨ eb2 + ℓ ≤ eb1
-  /-- the product accumulator is COSET-ONE (decodes to `1`). -/
+  /-- `e₁` register does not overlap the accumulator block `[q_start, q_start+2·bits+1)`. -/
+  e1_off_acc : eb1 + (ℓ + m) ≤ q_start ∨ q_start + (2 * bits + 1) ≤ eb1
+  /-- `e₂` register does not overlap the accumulator block. -/
+  e2_off_acc : eb2 + ℓ ≤ q_start ∨ q_start + (2 * bits + 1) ≤ eb2
+  /-- the product accumulator is COSET-ONE (decodes to `1` — the real modexp start). -/
   coset_one : decodeReg (fun i => q_start + 2 * i + 1) bits g0 = 1
   /-- the carry/scratch slot at `q_start` is clean. -/
   scratch_clean : g0 q_start = false
+  /-- the windowed-lookup ADDRESS/ANCILLA workspace `[addrBaseOf 0, … numWin·2w)` above the
+      accumulator starts clean (the layout `modExpAt`'s lookups read/write). -/
+  addr_clean : ∀ q, q_start + (2 * bits + 1) ≤ q →
+      q < q_start + (2 * bits + 1) + numWin * (2 * w) → g0 q = false
 
 /-- **★ TASK 3 — the typed LAYOUT-ADAPTER obligation (NOT hidden in a comment). ★**  A candidate
     oracle `O : EGate` is *exponent-faithful* iff, on EVERY layout-valid input (`EHOracleInputLayout`),
@@ -296,9 +448,9 @@ structure EHOracleInputLayout (ℓ m bits q_start eb1 eb2 e1 e2 : ℕ) (g0 : ℕ
     windows).  Building an `O` that DOES require the windowed-modexp exponent-window adapter/preloader
     (paper 1905.09749 l.582).  OPEN: no instance asserted. -/
 def EHOracleExponentFaithful
-    (ℓ m bits g y_inv N q_start eb1 eb2 : ℕ) (O : EGate) : Prop :=
+    (ℓ m w bits numWin g y_inv N q_start eb1 eb2 : ℕ) (O : EGate) : Prop :=
   ∀ (e1 e2 : ℕ) (g0 : ℕ → Bool),
-    EHOracleInputLayout ℓ m bits q_start eb1 eb2 e1 e2 g0 →
+    EHOracleInputLayout ℓ m w bits numWin q_start eb1 eb2 e1 e2 g0 →
       decodeReg (fun i => q_start + 2 * i + 1) bits (O.applyNat g0) % N
         = ehModexpGroupTarget g y_inv N e1 e2
 
@@ -309,7 +461,10 @@ def EHOracleExponentFaithful
 #check @faithfulEHMeasurementWeld              -- Target C (def : Prop)
 #check @groupFibreSum
 #check @faithfulEHMeasurementWeld_of_fibre     -- PROVEN reduction (Task 4): Target C ⟸ group-fibre obligation
-#check @EHOracleInputLayout                    -- Task 2 input contract
+#check @groupFibreSum_ge_fibre                 -- PROVEN: per-good bound ⟸ single-fibre peak
+#check @faithfulEH_group_per_run_ge_eighth_of_peak  -- PROVEN: real per-run ≥ 1/8 ⟸ GoodGroupFibrePeak
+#check @GoodGroupFibrePeak                     -- the ONE remaining open analytic core (EH Lemma 7, group fibre)
+#check @EHOracleInputLayout                    -- Task 2 input contract (strengthened)
 #check @ehTwoRegModexpRaw                       -- classical-exponent building block (NOT the oracle)
 #check @EHOracleExponentFaithful               -- Task 3 layout-adapter obligation (open)
 -- The verified consumer they must feed (already kernel-clean):
