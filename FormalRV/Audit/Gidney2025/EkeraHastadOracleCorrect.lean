@@ -326,6 +326,26 @@ theorem condSub_overlay_step (bits q_start c V flagPos : Nat) (flagVal : Bool) (
         (cuccaro_input_F q_start false 0 ((V + if flagVal then 2 ^ bits - c else 0) % 2 ^ bits))
         (fun pb hpb => (hL pb hpb).2)]
 
+/-! ## §6a. Binary decomposition: the LSB-first `testBit` sum recovers the value. -/
+
+/-- **`Σ_{i<n} (if x.testBit i then 2^i) = x` for `x < 2^n`.**  Reuses `cuccaro_target_val` (which IS
+that recursive sum) + `cuccaro_target_val_input` (the decode), avoiding bespoke bit arithmetic. -/
+theorem range_testBit_pow_sum (n x : Nat) (hx : x < 2 ^ n) :
+    ((List.range n).map (fun i => if x.testBit i then 2 ^ i else 0)).sum = x := by
+  have bridge : ∀ k, ((List.range k).map (fun i => if x.testBit i then 2 ^ i else 0)).sum
+      = cuccaro_target_val k 0 (cuccaro_input_F 0 false 0 x) := by
+    intro k
+    induction k with
+    | zero => rfl
+    | succ j ih =>
+        rw [List.range_succ, List.map_append, List.sum_append, ih]
+        simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, Nat.add_zero]
+        show cuccaro_target_val j 0 (cuccaro_input_F 0 false 0 x) + (if x.testBit j then 2 ^ j else 0)
+          = cuccaro_target_val j 0 (cuccaro_input_F 0 false 0 x)
+            + (if cuccaro_input_F 0 false 0 x (0 + 2 * j + 1) then 2 ^ j else 0)
+        rw [cuccaro_input_F_at_b]
+  rw [bridge n, cuccaro_target_val_input n 0 0 x false hx]
+
 /-! ## §6. Offset (uncontrolled add-const) full state equality (M1 step 1). -/
 
 /-- **The uncontrolled offset add-const gadget maps the encoded block to the encoded block.**
@@ -510,3 +530,4 @@ end FormalRV.Audit.Gidney2025.EkeraHastadOracleCorrect
 #verify_clean FormalRV.Audit.Gidney2025.EkeraHastadOracleCorrect.cg_fold
 #verify_clean FormalRV.Audit.Gidney2025.EkeraHastadOracleCorrect.addConst_commute_overlay
 #verify_clean FormalRV.Audit.Gidney2025.EkeraHastadOracleCorrect.foldl_accum_eq
+#verify_clean FormalRV.Audit.Gidney2025.EkeraHastadOracleCorrect.range_testBit_pow_sum
