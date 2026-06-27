@@ -361,6 +361,110 @@ theorem cuccaro_addConstGate_input_F_state_eq (bits q_start c x : Nat)
         cuccaro_input_F_at_outside_eq_false q_start bits x q hout hx,
         cuccaro_input_F_at_outside_eq_false q_start bits V' q hout hV'lt]
 
+/-! ## §7. The conditional-gadget fold (M1 step 3).
+
+A spec list `specs : List CG` abstracts the controlled add/sub gadgets; `cg_fold` proves that running
+the whole `foldr seq I` over `specs.map gate` on `overlay (specs.map ctrl) (cuccaro_input_F … V0)`
+accumulates the encoded value to `specs.foldl accum V0`, every control preserved. -/
+
+/-- A conditional add/sub gadget spec: control position, control value, constant, add-vs-sub. -/
+structure CG where
+  pos : Nat
+  val : Bool
+  c : Nat
+  isSub : Bool
+
+/-- The gate realizing a spec (controlled add or controlled sub at `pos`). -/
+def CG.gate (q_start width : Nat) (s : CG) : Gate :=
+  if s.isSub then sqir_conditionalSubConstGate width q_start s.c s.pos
+  else sqir_conditionalAddConstGate width q_start s.c s.pos
+
+/-- The control-bit update a spec contributes to the overlay. -/
+def CG.ctrl (s : CG) : Nat × Bool := (s.pos, s.val)
+
+/-- The (mod-`2^width`) value the spec adds when its control fires (sub = add of complement). -/
+def CG.addend (width : Nat) (s : CG) : Nat := if s.isSub then 2 ^ width - s.c else s.c
+
+/-- Accumulator update for one spec. -/
+def CG.accum (width : Nat) (V : Nat) (s : CG) : Nat :=
+  (V + if s.val then CG.addend width s else 0) % 2 ^ width
+
+/-- **The whole gadget fold commutes past an update at a position outside every workspace and
+distinct from every control.** -/
+theorem cg_fold_commute_update (q_start width : Nat) (specs : List CG) (p : Nat) (v : Bool)
+    (f : Nat → Bool)
+    (hp : ∀ s ∈ specs, (p < q_start ∨ q_start + 2 * width + 1 ≤ p) ∧ p ≠ s.pos) :
+    Gate.applyNat (List.foldr Gate.seq Gate.I (specs.map (CG.gate q_start width))) (update f p v)
+      = update (Gate.applyNat (List.foldr Gate.seq Gate.I (specs.map (CG.gate q_start width))) f) p v := by
+  induction specs generalizing f with
+  | nil => simp [Gate.applyNat_I]
+  | cons s rest ih =>
+      simp only [List.map_cons, List.foldr_cons, Gate.applyNat_seq]
+      have hs := hp s (List.mem_cons_self ..)
+      have hstep : Gate.applyNat (CG.gate q_start width s) (update f p v)
+          = update (Gate.applyNat (CG.gate q_start width s) f) p v := by
+        have hLsingle : ∀ pb ∈ [(p, v)],
+            (pb.1 < q_start ∨ q_start + 2 * width + 1 ≤ pb.1) ∧ pb.1 ≠ s.pos := by
+          intro pb hpb; rw [List.mem_singleton] at hpb; subst hpb; exact hs
+        unfold CG.gate
+        by_cases hsub : s.isSub
+        · simp only [hsub, if_true]
+          simpa [overlay_cons, overlay_nil] using
+            condSub_commute_overlay width q_start s.c s.pos [(p, v)] f hLsingle
+        · simp only [hsub, if_false]
+          simpa [overlay_cons, overlay_nil] using
+            condAdd_commute_overlay width q_start s.c s.pos [(p, v)] f hLsingle
+      rw [hstep, ih (Gate.applyNat (CG.gate q_start width s) f)
+            (fun s' hs' => hp s' (List.mem_cons_of_mem _ hs'))]
+
+/-- **★ The conditional-gadget fold accumulates the encoded value.** ★  Running the full controlled
+add/sub gadget list on the overlaid encoded block updates the target value to `specs.foldl accum V0`
+and preserves every control. -/
+theorem cg_fold (q_start width : Nat) (specs : List CG) (V0 : Nat)
+    (hw : 1 ≤ width) (hV0 : V0 < 2 ^ width)
+    (hvalid : ∀ s ∈ specs, (s.pos < q_start ∨ q_start + 2 * width + 1 ≤ s.pos)
+        ∧ (∀ i, i < width → s.pos ≠ q_start + 2 * i + 2) ∧ 0 < s.c ∧ s.c < 2 ^ width)
+    (hdistinct : List.Pairwise (fun s s' : CG => s.pos ≠ s'.pos) specs) :
+    Gate.applyNat (List.foldr Gate.seq Gate.I (specs.map (CG.gate q_start width)))
+        (overlay (specs.map CG.ctrl) (cuccaro_input_F q_start false 0 V0))
+      = overlay (specs.map CG.ctrl)
+          (cuccaro_input_F q_start false 0 (specs.foldl (CG.accum width) V0)) := by
+  induction specs generalizing V0 with
+  | nil => simp [Gate.applyNat_I]
+  | cons s rest ih =>
+      have hs := hvalid s (List.mem_cons_self ..)
+      have hpw := List.pairwise_cons.mp hdistinct
+      -- the OTHER controls (rest) sit outside the workspace and are distinct from s.pos
+      have hL : ∀ pb ∈ rest.map CG.ctrl,
+          (pb.1 < q_start ∨ q_start + 2 * width + 1 ≤ pb.1) ∧ pb.1 ≠ s.pos := by
+        intro pb hpb
+        rw [List.mem_map] at hpb
+        obtain ⟨s', hs'mem, hs'eq⟩ := hpb
+        subst hs'eq
+        exact ⟨(hvalid s' (List.mem_cons_of_mem _ hs'mem)).1, (hpw.1 s' hs'mem).symm⟩
+      -- s.pos sits outside every rest workspace and is distinct from every rest control
+      have hP : ∀ s' ∈ rest, (s.pos < q_start ∨ q_start + 2 * width + 1 ≤ s.pos) ∧ s.pos ≠ s'.pos :=
+        fun s' hs' => ⟨hs.1, hpw.1 s' hs'⟩
+      have hV1 : CG.accum width V0 s < 2 ^ width := Nat.mod_lt _ (Nat.two_pow_pos width)
+      simp only [List.map_cons, List.foldr_cons, Gate.applyNat_seq, List.foldl_cons, overlay_cons,
+        CG.ctrl]
+      -- apply the head gadget via the per-gadget overlay step
+      have hhead : Gate.applyNat (CG.gate q_start width s)
+            (update (overlay (rest.map CG.ctrl) (cuccaro_input_F q_start false 0 V0)) s.pos s.val)
+          = update (overlay (rest.map CG.ctrl)
+              (cuccaro_input_F q_start false 0 (CG.accum width V0 s))) s.pos s.val := by
+        unfold CG.gate CG.accum CG.addend
+        by_cases hsub : s.isSub
+        · simp only [hsub, if_true]
+          exact condSub_overlay_step width q_start s.c V0 s.pos s.val (rest.map CG.ctrl) hw hs.2.2.1
+            hs.2.2.2 hV0 hs.2.1 hs.1 hL
+        · simp only [hsub, if_false]
+          exact condAdd_overlay_step width q_start s.c V0 s.pos s.val (rest.map CG.ctrl) hw
+            hs.2.2.2 hV0 hs.2.1 hs.1 hL
+      rw [hhead, cg_fold_commute_update q_start width rest s.pos s.val
+            (overlay (rest.map CG.ctrl) (cuccaro_input_F q_start false 0 (CG.accum width V0 s))) hP,
+          ih (CG.accum width V0 s) hV1 (fun s' hs' => hvalid s' (List.mem_cons_of_mem _ hs')) hpw.2]
+
 end FormalRV.Audit.Gidney2025.EkeraHastadOracleCorrect
 
 #verify_clean FormalRV.Audit.Gidney2025.EkeraHastadOracleCorrect.condAdd_commute_overlay
@@ -374,3 +478,5 @@ end FormalRV.Audit.Gidney2025.EkeraHastadOracleCorrect
 #verify_clean FormalRV.Audit.Gidney2025.EkeraHastadOracleCorrect.update_overlay_comm
 #verify_clean FormalRV.Audit.Gidney2025.EkeraHastadOracleCorrect.condAdd_overlay_step
 #verify_clean FormalRV.Audit.Gidney2025.EkeraHastadOracleCorrect.condSub_overlay_step
+#verify_clean FormalRV.Audit.Gidney2025.EkeraHastadOracleCorrect.cg_fold_commute_update
+#verify_clean FormalRV.Audit.Gidney2025.EkeraHastadOracleCorrect.cg_fold
