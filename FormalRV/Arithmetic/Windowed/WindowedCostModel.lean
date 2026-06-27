@@ -20,9 +20,15 @@
       Toffoli count, via the proven `shorMagicDemand_eq_ccxCount`).
   HONEST GAP: that structural circuit is the *unoptimized* construction (`≈ 6 n³` at
   `w = lg n`); the paper's `0.3 n³` additionally needs Gray-code + measurement-uncompute
-  (the `4·w·2^w → 2^w` lookup optimization) and oblivious runways, which are not yet built
-  as `Gate`s.  This file checks the paper's *optimized* formula reduces correctly; it does
-  NOT claim that formula is the `tcount` of a verified circuit.
+  (the `4·w·2^w → 2^w` lookup optimization) and oblivious runways.  Those gates ARE built
+  and verified — Gray-code lookup (`UnaryLookup.UnaryLookupGrayCode`), measurement-uncompute
+  (`Shor.MeasUncomputeAt`), and the oblivious-carry-runway adder/multiplier
+  (`ObliviousRunwayAdder.runwayAddK`, `Shor.RunwayWindowed.runwayWindowedMul`), with the runway
+  deviation circuit-tied (`Audit.GidneyEkera2021.CosetDeviationCircuitTied`).  What remains
+  UNWELDED is that this paper-cost *formula* (and the stacked `modExpAt` `2.58e9`/`2.7e9` figure)
+  is not proven to be the `tcount` of the SAME verified SEMANTIC circuit.  This file checks the
+  paper's *optimized* formula reduces correctly; it does NOT claim that formula is the `tcount`
+  of a verified oracle.  (The EH short-DLP layer is separate again — see the audit ledger.)
 
   We formalize the paper's EXACT cost formulas (the products, parameters plugged in) over
   ℚ and verify, exactly and honestly, that the abstract's reported leading-order figures

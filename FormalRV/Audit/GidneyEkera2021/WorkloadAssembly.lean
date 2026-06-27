@@ -465,7 +465,10 @@ end FormalRV.Audit.GidneyEkera2021
 -- ✅ COSET BRIDGE: the optimal-count mod-2^bits multiplier is mod-N correct (coset rep, no-wrap):
 #verify_clean FormalRV.Audit.GidneyEkera2021.audit_optimal_count_is_modN_correct
 -- ✅ COSET DEVIATION REDUCED: finite union-bound count = totalDeviation at runway advance (≈7.6e-8);
---    residual = the unbuilt runway-truncation Gate + the counting-as-probability interpretation:
+--    the runway-truncation Gate IS built (`runwayAddK`/`runwayWindowedMul`, advance
+--    `runwayAddK_advance_genuine`) and circuit-tied (`CosetDeviationCircuitTied`); the only residual
+--    is the counting-as-probability interpretation.  (Separately: the stacked `modExpAt` resource
+--    figure is NOT welded to the same semantic object, and the EH short-DLP layer is separate.)
 #verify_clean FormalRV.Audit.GidneyEkera2021.audit_coset_deviation_reduced
 -- the upstream value-semantics theorems the witness instantiates:
 #check @FormalRV.Shor.WindowedComposedAt.multiplyAddAt_fold
