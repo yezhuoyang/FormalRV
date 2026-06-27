@@ -16,10 +16,12 @@
 -/
 import FormalRV.Arithmetic.Correctness
 import FormalRV.Arithmetic.GateToUCom
+import FormalRV.Core.UnitaryOps
 
 namespace FormalRV.Arithmetic
 
 open FormalRV.Framework FormalRV.Framework.Gate FormalRV.BQAlgo
+open FormalRV.Framework.BaseUCom (is_fresh)
 open Function (update)
 
 /-- Relabel every qubit index of `g` by `+b`. -/
@@ -100,6 +102,39 @@ theorem shiftGate_frame (b : Nat) (g : Gate) (f : Nat → Bool) (i : Nat) (hi : 
 theorem applyNat_shiftGate_at (b : Nat) (g : Gate) (f : Nat → Bool) (i : Nat) :
     Gate.applyNat (shiftGate b g) f (i + b) = Gate.applyNat g (fun j => f (j + b)) i := by
   rw [applyNat_shiftGate b g f (i + b), if_pos (by omega), Nat.add_sub_cancel]
+
+/-- **The shifted gate is well-typed in the widened register.**  Every qubit index of `g` is below
+    `dim`, so every index of `shiftGate b g` (each `+b`) is below `b + dim`.  Structural induction on
+    the `Gate` IR (`Gate.WellTyped` is the index-`< dim` predicate). -/
+theorem shiftGate_wellTyped (b dim : Nat) :
+    ∀ (g : Gate), Gate.WellTyped dim g → Gate.WellTyped (b + dim) (shiftGate b g) := by
+  intro g
+  induction g with
+  | I => intro h; have : 0 < dim := h; show 0 < b + dim; omega
+  | X q => intro h; have : q < dim := h; show q + b < b + dim; omega
+  | CX c t =>
+      intro h; obtain ⟨hc, ht, hne⟩ := h
+      exact ⟨by omega, by omega, by omega⟩
+  | CCX a c d =>
+      intro h; obtain ⟨ha, hc, hd, h1, h2, h3⟩ := h
+      exact ⟨by omega, by omega, by omega, by omega, by omega, by omega⟩
+  | seq g₁ g₂ ih₁ ih₂ => intro h; exact ⟨ih₁ h.1, ih₂ h.2⟩
+
+/-- **Freshness below the shift.**  A control wire `q` strictly between `0` and the shift `b` is fresh
+    in `Gate.toUCom dim (shiftGate b g)`: every real index of the shifted gate is `≥ b > q`.  The
+    `0 < q` hypothesis is genuine — `shiftGate b Gate.I = Gate.I` compiles to `BaseUCom.ID 0` (an
+    `app1` at the unshifted index `0`), so the lone exception is the control wire `0`. -/
+theorem is_fresh_toUCom_shiftGate_below {dim : Nat} (b q : Nat) (h0 : 0 < q) (hq : q < b) :
+    ∀ (g : Gate), is_fresh q (Gate.toUCom dim (shiftGate b g)) := by
+  intro g
+  induction g with
+  | I => show q ≠ 0; omega
+  | X p => show q ≠ p + b; omega
+  | CX c t => exact ⟨by omega, by omega⟩
+  | CCX a c d =>
+      exact FormalRV.Framework.BaseUCom.fresh_CCX_mp q (a + b) (c + b) (d + b)
+        (by omega) (by omega) (by omega)
+  | seq g₁ g₂ ih₁ ih₂ => exact ⟨ih₁, ih₂⟩
 
 /-- **Input locality.**  A `dim`-well-typed gate's action on every qubit `< dim` depends ONLY on the
     input restricted to `[0, dim)` — it never reads or writes outside its declared register.  Proven

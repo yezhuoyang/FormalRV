@@ -22,13 +22,16 @@ import FormalRV.Arithmetic.Windowed.WindowedModNInPlace
 import FormalRV.Shor.WindowedModNShor
 import FormalRV.Arithmetic.GateShift
 import FormalRV.Shor.GidneyInPlace.Gate.Def.GatePerm
+import FormalRV.Shor.ControlledMeasuredOracle
 import FormalRV.Verifier.ProofGate
 
 namespace FormalRV.Shor.WindowedModNMulFootprint
 
 open FormalRV.Framework FormalRV.Framework.Gate
 open FormalRV.BQAlgo
-open FormalRV.Arithmetic (applyNat_congr_lt)
+open FormalRV.Arithmetic (applyNat_congr_lt shiftGate applyNat_shiftGate applyNat_shiftGate_at
+  shiftGate_frame shiftGate_wellTyped is_fresh_toUCom_shiftGate_below)
+open FormalRV.Shor.ControlledMeasuredOracle (uc_eval_control_toUCom_on_basis)
 open FormalRV.Shor.GidneyInPlace.GatePerm (applyNat_frame)
 open FormalRV.BQAlgo.WindowedModNShor (windowedModNMulGate_wellTyped)
 open FormalRV.Shor.WindowedCircuit (mulInputOf mulInputOf_low mulInputOf_eq_encodeReg
@@ -111,5 +114,78 @@ theorem windowedModNMul_leg (w bits N numWin c cinv z : Nat)
       hmwt s p hp
 
 #verify_clean FormalRV.Shor.WindowedModNMulFootprint.windowedModNMul_leg
+
+/-- **The SHIFTED residue-multiply leg (Task 2).**  For shift `b` (= the control register width),
+    `shiftGate b (windowedModNMulGate w bits N numWin c cinv)`:
+    (1) PRESERVES every control wire `i < b`;
+    (2) maps the shifted footprint `[b, b + modNMulFoot)` from `mulInputOf … z` to
+        `mulInputOf … ((c·z)%N)` (so the shifted y-register holds `(c·z)%N`); and
+    (3) PRESERVES every wire `i ≥ b + modNMulFoot`.
+    Derived purely from `windowedModNMul_leg`, `applyNat_shiftGate`, `applyNat_shiftGate_at`,
+    `shiftGate_frame`.  This is the form usable below QPE controls (the gate is shifted ABOVE the
+    `[0, b)` control register; (1) is the left-disjointness the controlled bridge needs). -/
+theorem shifted_windowedModNMul_leg (w bits N numWin c cinv z b : Nat)
+    (hw : 0 < w) (hbits : numWin * w = bits) (hN_pos : 0 < N) (hN2 : 2 * N ≤ 2 ^ bits)
+    (hz : z < N) (hcinv : cinv < N) (hinv : c * cinv % N = 1)
+    (f : Nat → Bool)
+    (hfoot : ∀ p, p < modNMulFoot w bits numWin →
+        f (p + b) = mulInputOf cuccaroAdder w bits numWin z p) :
+    (∀ i, i < b →
+        Gate.applyNat (shiftGate b (windowedModNMulGate w bits N numWin c cinv)) f i = f i)
+    ∧ (∀ p, p < modNMulFoot w bits numWin →
+        Gate.applyNat (shiftGate b (windowedModNMulGate w bits N numWin c cinv)) f (p + b)
+          = mulInputOf cuccaroAdder w bits numWin ((c * z) % N) p)
+    ∧ (∀ i, b + modNMulFoot w bits numWin ≤ i →
+        Gate.applyNat (shiftGate b (windowedModNMulGate w bits N numWin c cinv)) f i = f i) := by
+  obtain ⟨hfp, hframe⟩ := windowedModNMul_leg w bits N numWin c cinv z hw hbits hN_pos hN2
+    hz hcinv hinv (fun j => f (j + b)) hfoot
+  refine ⟨?_, ?_, ?_⟩
+  · intro i hi
+    exact shiftGate_frame b _ f i hi
+  · intro p hp
+    rw [applyNat_shiftGate_at b _ f p]
+    exact hfp p hp
+  · intro i hi
+    have hib : b ≤ i := by omega
+    rw [applyNat_shiftGate b _ f i, if_pos hib, hframe (i - b) (by omega)]
+    show f ((i - b) + b) = f i
+    rw [Nat.sub_add_cancel hib]
+
+#verify_clean FormalRV.Shor.WindowedModNMulFootprint.shifted_windowedModNMul_leg
+
+/-- **One-step CONTROLLED shifted-multiplier basis action (Task 3).**  For a control wire
+    `0 < q < b` (`b` = control register width), the controlled, base-`b`-shifted mod-N multiplier acts
+    on a basis state `|f⟩` as the genuine controlled gate:
+      • control bit `false` (`f q = false`) ⇒ state UNCHANGED;
+      • control bit `true`  (`f q = true`)  ⇒ the shifted multiplier `shiftGate b (windowedModNMulGate …)`
+        applies (its footprint behavior is `shifted_windowedModNMul_leg`).
+    Discharged via `uc_eval_control_toUCom_on_basis`, with its hypotheses supplied by the Step-1
+    infra: freshness below the shift (`is_fresh_toUCom_shiftGate_below`, needing `0 < q` — the lone
+    `ID 0` exception), shifted well-typedness (`shiftGate_wellTyped` ∘ `windowedModNMulGate_wellTyped`),
+    and control preservation (`shiftGate_frame`, `q < b`).  This is what lets the multiplier sit under
+    QPE controls with NO control/workspace overlap. -/
+theorem ctrl_shifted_windowedModNMul_basis_action
+    (w bits N numWin c cinv q b : Nat)
+    (hw : 0 < w) (hbits : numWin * w = bits) (h0 : 0 < q) (hqb : q < b)
+    (f : Nat → Bool) :
+    FormalRV.Framework.uc_eval (FormalRV.Framework.BaseUCom.control q
+        (Gate.toUCom (b + modNMulFoot w bits numWin)
+          (shiftGate b (windowedModNMulGate w bits N numWin c cinv))))
+        * FormalRV.Framework.f_to_vec (b + modNMulFoot w bits numWin) f
+      = if f q then
+          FormalRV.Framework.f_to_vec (b + modNMulFoot w bits numWin)
+            (Gate.applyNat (shiftGate b (windowedModNMulGate w bits N numWin c cinv)) f)
+        else FormalRV.Framework.f_to_vec (b + modNMulFoot w bits numWin) f := by
+  refine uc_eval_control_toUCom_on_basis q (shiftGate b (windowedModNMulGate w bits N numWin c cinv))
+    (by omega) ?_ ?_ ?_ f
+  · exact is_fresh_toUCom_shiftGate_below b q h0 hqb (windowedModNMulGate w bits N numWin c cinv)
+  · exact shiftGate_wellTyped b (modNMulFoot w bits numWin)
+      (windowedModNMulGate w bits N numWin c cinv)
+      (windowedModNMulGate_wellTyped w bits N numWin c cinv (modNMulFoot w bits numWin) hw hbits
+        (by unfold modNMulFoot; omega))
+  · intro f'
+    exact shiftGate_frame b _ f' q hqb
+
+#verify_clean FormalRV.Shor.WindowedModNMulFootprint.ctrl_shifted_windowedModNMul_basis_action
 
 end FormalRV.Shor.WindowedModNMulFootprint
