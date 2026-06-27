@@ -178,6 +178,79 @@ theorem adder_target_val_general (bits q_start : Nat) (g : Nat → Bool) :
   congr 1
   omega
 
+/-! ## §5. Per-gadget FULL state equality (M1 layer 1).
+
+`adder_target_val_general` etc. give the decoded VALUE; for the multi-gadget fold we need the FULL
+funbool result so each step lands back in the canonical `cuccaro_input_F` form.  Assembled from the
+existing decode / preservation / flag laws — no new arithmetic. -/
+
+/-- **A conditional add-const gadget maps the encoded block to the encoded block, every qubit.**
+On `update (cuccaro_input_F q_start false 0 x) flagPos flag` (target `x`, read `0`, carry `false`,
+flag at `flagPos` outside the workspace) the gadget yields the identical encoding with target value
+`(x + if flag then N else 0) % 2^bits`.  Reuses `..._target_decode`, `..._read_decode`,
+`..._carry_in_restored`, `..._flag_preserved`, `..._preserves_outside`, and the value↔bit laws. -/
+theorem condAdd_input_F_state_eq (bits q_start N x flagPos : Nat) (flag : Bool)
+    (hbits : 1 ≤ bits) (hN : N < 2 ^ bits) (hx : x < 2 ^ bits)
+    (h_flag_distinct : ∀ i, i < bits → flagPos ≠ q_start + 2 * i + 2)
+    (hflag_out : flagPos < q_start ∨ q_start + 2 * bits + 1 ≤ flagPos) :
+    Gate.applyNat (sqir_conditionalAddConstGate bits q_start N flagPos)
+        (update (cuccaro_input_F q_start false 0 x) flagPos flag)
+      = update (cuccaro_input_F q_start false 0 ((x + if flag then N else 0) % 2 ^ bits)) flagPos flag := by
+  have h2 : (0 : ℕ) < 2 ^ bits := Nat.two_pow_pos bits
+  set V' := (x + if flag then N else 0) % 2 ^ bits with hV'
+  have hV'lt : V' < 2 ^ bits := Nat.mod_lt _ h2
+  -- the decoded outputs of the gadget (value form)
+  have hTgt : cuccaro_target_val bits q_start
+      (Gate.applyNat (sqir_conditionalAddConstGate bits q_start N flagPos)
+        (update (cuccaro_input_F q_start false 0 x) flagPos flag)) = V' :=
+    sqir_conditionalAddConstGate_target_decode bits q_start N x flagPos flag hbits hN hx
+      h_flag_distinct hflag_out
+  have hRd : cuccaro_read_val bits q_start
+      (Gate.applyNat (sqir_conditionalAddConstGate bits q_start N flagPos)
+        (update (cuccaro_input_F q_start false 0 x) flagPos flag)) = 0 :=
+    sqir_conditionalAddConstGate_read_decode bits q_start N x flagPos flag hbits hN hx
+      h_flag_distinct hflag_out
+  funext q
+  by_cases hqf : q = flagPos
+  · rw [hqf, sqir_conditionalAddConstGate_flag_preserved bits q_start N x flagPos flag h_flag_distinct
+          hflag_out, update_eq]
+  · rw [update_neq _ _ _ _ hqf]
+    by_cases hin : q_start ≤ q ∧ q < q_start + 2 * bits + 1
+    · obtain ⟨hge, hlt⟩ := hin
+      rcases Nat.even_or_odd (q - q_start) with ⟨k, hk⟩ | ⟨k, hk⟩
+      · -- q - q_start = 2k : carry (k=0) or read bit (k≥1)
+        rcases Nat.eq_zero_or_pos k with hk0 | hkpos
+        · -- q = q_start : carry-in
+          have hqeq : q = q_start := by omega
+          rw [hqeq, sqir_conditionalAddConstGate_carry_in_restored bits q_start N x flagPos flag hbits hN
+                hx h_flag_distinct hflag_out, cuccaro_input_F_at_c_in]
+        · -- read bit i = k-1 : decoded read value is 0
+          have hi : k - 1 < bits := by omega
+          have hqeq : q = q_start + 2 * (k - 1) + 2 := by omega
+          subst hqeq
+          rw [cuccaro_input_F_at_a, Nat.zero_testBit,
+              (cuccaro_read_val_testBit q_start
+                (Gate.applyNat (sqir_conditionalAddConstGate bits q_start N flagPos)
+                  (update (cuccaro_input_F q_start false 0 x) flagPos flag)) bits (k - 1) hi).symm,
+              hRd, Nat.zero_testBit]
+      · -- q - q_start = 2k+1 : target bit i = k : decoded target value is V'
+        have hi : k < bits := by omega
+        have hqeq : q = q_start + 2 * k + 1 := by omega
+        subst hqeq
+        rw [cuccaro_input_F_at_b, ← hTgt]
+        exact (cuccaro_target_val_testBit q_start
+          (Gate.applyNat (sqir_conditionalAddConstGate bits q_start N flagPos)
+            (update (cuccaro_input_F q_start false 0 x) flagPos flag)) bits k hi).symm
+    · -- outside the workspace : gadget preserves, and both encodings are false there
+      have hout : q < q_start ∨ q_start + 2 * bits + 1 ≤ q := by omega
+      have hdist : ∀ i, i < bits → q ≠ q_start + 2 * i + 2 := by
+        intro i hi; rcases hout with h | h <;> omega
+      rw [sqir_conditionalAddConstGate_preserves_outside bits q_start N flagPos q
+            (update (cuccaro_input_F q_start false 0 x) flagPos flag) hdist hout,
+          update_neq _ _ _ _ hqf,
+          cuccaro_input_F_at_outside_eq_false q_start bits x q hout hx,
+          cuccaro_input_F_at_outside_eq_false q_start bits V' q hout hV'lt]
+
 end FormalRV.Audit.Gidney2025.EkeraHastadOracleCorrect
 
 #verify_clean FormalRV.Audit.Gidney2025.EkeraHastadOracleCorrect.condAdd_commute_overlay
@@ -185,3 +258,4 @@ end FormalRV.Audit.Gidney2025.EkeraHastadOracleCorrect
 #verify_clean FormalRV.Audit.Gidney2025.EkeraHastadOracleCorrect.cuccaro_target_val_testBit
 #verify_clean FormalRV.Audit.Gidney2025.EkeraHastadOracleCorrect.cuccaro_read_val_testBit
 #verify_clean FormalRV.Audit.Gidney2025.EkeraHastadOracleCorrect.adder_target_val_general
+#verify_clean FormalRV.Audit.Gidney2025.EkeraHastadOracleCorrect.condAdd_input_F_state_eq
