@@ -71,3 +71,4 @@ import FormalRV.Audit.GidneyEkera2021.ShorComposed
 import FormalRV.Audit.GidneyEkera2021.ShorComposedFinal
 import FormalRV.Audit.GidneyEkera2021.ShorModExpAt
 import FormalRV.Audit.GidneyEkera2021.ModExpAtLayoutAdapterInstance
+import FormalRV.Audit.GidneyEkera2021.CosetDeviationCircuitTied

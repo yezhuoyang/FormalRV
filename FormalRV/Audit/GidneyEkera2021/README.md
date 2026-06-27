@@ -120,16 +120,26 @@ Master copy: the **auditor's routing table** in
   via the deterministic `noWrap_chain_bound`) AND the EXACT ℚ identity
   `countingBoundQ` at the runway advance `Δ = n/g_sep` `=` `totalDeviation`
   (`countingBound_eq_totalDeviation`), giving RSA-2048 `41/536870912 ≈ 7.64×10⁻⁸ ≤ 10⁻⁷`
-  (`audit_coset_deviation_reduced`). **What honestly REMAINS** (carried, not hidden):
-  (1) the per-add advance `Δ = n/g_sep` is the oblivious-carry-**runway** circuit's
-  truncation property — that `Gate` is NOT built (`WindowedCoset.ObliviousCarryRunway`,
-  whose Toffoli target `cosetPadding_toffoli` is verified); the verified PLAIN coset
-  multiplier advances by `≤ N`, whose bound would need `g_pad ≈ n`. (2) the finite
-  fraction is TAKEN AS the probability (counting interpretation; no measure space
-  constructed). `CosetDeviationBound.wrapProb` is a free field, so instantiating it is
-  packaging — the load-bearing content is the two standalone theorems. The `+86`/lookup
-  runway share and the `+27` qubit-width coset padding are the SAME `g_pad`/`g_sep`
-  accounting, isolated to this one structure;
+  (`audit_coset_deviation_reduced`). **Sub-gap (1) is now CLOSED (2026-06-27): the
+  runway `Gate` IS built.** The per-add advance `Δ = n/g_sep` is no longer a carried
+  hypothesis — the oblivious-carry-**runway** adder `runwayAddK`
+  (`FormalRV/Arithmetic/ObliviousRunwayAdder/`) is constructed and VERIFIED, and
+  `RunwayAdderAdvance.runwayAddK_advance_genuine` PROVES the real runway occupancy of
+  the gate is `≤ k = n/g_sep`. `CosetDeviationCircuitTied.ge2021_coset_deviation_circuit_tied`
+  (`#verify_clean`) wires this into the audit: the RSA-2048 `wrapProb` EQUALS the
+  CIRCUIT-TIED `totalWrapFracD` (per-add numerator = the real
+  `kRunwayOccupancy (applyNat (runwayAddK 1024 k) f)`), `≤ 10⁻⁷`. So the earlier
+  "verified PLAIN coset multiplier advances by `≤ N`, would need `g_pad ≈ n`" limitation
+  is superseded by the runway truncation `Δ = n/g_sep`, now circuit-proven. **What
+  honestly REMAINS:** (2) the finite fraction is TAKEN AS the probability (counting
+  interpretation; no measure space constructed) — `card`-monotonicity, not a measure.
+  Also still open: discharging the FULL `WindowedCoset.ObliviousCarryRunway` *structure*
+  (`computes_same_coset` is `∀f` over the MONOLITHIC `decodeAccOf` layout, while the
+  runway multiplier's native decoder is the SEGMENTED `contiguousDecode` — the
+  contiguous↔linear decode bridge), and the runway-on-full-Shor-bound lift
+  (`RunwayWindowed` M8–M12: eigenstate→QPE→coset bound, needs the in-place runway swap).
+  The `+86`/lookup runway share and the `+27` qubit-width coset padding are the SAME
+  `g_pad`/`g_sep` accounting, isolated to this one structure;
 - the ~2.5× TIME gap (8 h vs the 20.25 h sequential ceiling) = **reaction-limited pipelining** of the
   2.7×10⁹-Toffoli critical path — the schedule layer permits it, the paper claims it, but full
   RSA-scale pipelining is not verified (ABOVE-arithmetic);
