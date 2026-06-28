@@ -30,7 +30,8 @@ open FormalRV.Shor.TwoRegWindowedModexpLadder (twoRegWindowedModexpLadder)
 open FormalRV.Shor.TwoRegFullMulInputState
   (twoRegFullMulInputState twoRegWindowedModexpLadder_on_fullMulInputState)
 open FormalRV.Shor.TwoRegFullMulInputMarginal
-  (footTargetIdx prob_partial_meas_twoRegFullMulInput prob_partial_meas_twoRegFullMulInput_eq_compact)
+  (footTargetIdx prob_partial_meas_twoRegFullMulInput prob_partial_meas_twoRegFullMulInput_eq_compact
+   ladderThenQFT prob_partial_meas_ladderThenQFT_eq_compact)
 open FormalRV.Audit.GidneyEkera2021.EkeraHastadFaithfulOracleWeld (ehModexpGroupTarget)
 
 /-- **Syntactic EH oracle → QFT → control Born marginal (full footprint).**  Running the actual
@@ -93,9 +94,33 @@ theorem ehFaithfulModexp_fullFootprint_eq_compact_marginal
     (ehModexpGroupTarget g y_inv N) (fun x y => ehModexpGroupTarget_lt g y_inv N bits hN1 hN2 x y)
     j k hj hk
 
+/-- **Single composed-circuit EH oracle Born marginal (compact target).**  The SINGLE syntactic object
+    `ladderThenQFT` (modular-exponentiation ladder then lifted QFT) applied to the all-ones footprint has
+    control Born probability equal to the compact width-`bits` `twoRegQFTMeasState` at the EH group target
+    `ehModexpGroupTarget g y_inv N`.  Thin re-export of `prob_partial_meas_ladderThenQFT_eq_compact`. -/
+theorem ehFaithfulModexp_composedCircuit_eq_compact_marginal
+    (w bits N numWin g ginv y_inv y_inv_inv a b : Nat) (ha : 0 < a) (hb : 0 < b)
+    (hbits : numWin * w = bits) (c : ℕ → ℕ → ℂ)
+    (hw : 0 < w) (hN1 : 1 < N) (hN2 : 2 * N ≤ 2 ^ bits)
+    (hg : g * ginv % N = 1) (hyi : y_inv * y_inv_inv % N = 1)
+    (j k : ℕ) (hj : j < 2 ^ a) (hk : k < 2 ^ b) :
+    prob_partial_meas
+        (basis_vector (2 ^ (a + b))
+          (kron_vec_combine (⟨j, hj⟩ : Fin (2 ^ a)) (⟨k, hk⟩ : Fin (2 ^ b))).val)
+        (uc_eval (ladderThenQFT w bits N numWin g ginv y_inv y_inv_inv a b)
+          * twoRegFullMulInputState w bits N numWin a b c (fun _ _ => 1))
+      = prob_partial_meas
+          (basis_vector (2 ^ (a + b))
+            (kron_vec_combine (⟨j, hj⟩ : Fin (2 ^ a)) (⟨k, hk⟩ : Fin (2 ^ b))).val)
+          (twoRegQFTMeasState a b bits c (ehModexpGroupTarget g y_inv N)) :=
+  prob_partial_meas_ladderThenQFT_eq_compact w bits N numWin g ginv y_inv y_inv_inv a b ha hb hbits c
+    hw hN1 hN2 hg hyi j k hj hk
+
 #verify_clean
   FormalRV.Audit.GidneyEkera2021.EHFullFootprintMarginal.ehFaithfulModexp_fullFootprint_control_marginal
 #verify_clean
   FormalRV.Audit.GidneyEkera2021.EHFullFootprintMarginal.ehFaithfulModexp_fullFootprint_eq_compact_marginal
+#verify_clean
+  FormalRV.Audit.GidneyEkera2021.EHFullFootprintMarginal.ehFaithfulModexp_composedCircuit_eq_compact_marginal
 
 end FormalRV.Audit.GidneyEkera2021.EHFullFootprintMarginal
