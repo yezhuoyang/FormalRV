@@ -35,7 +35,8 @@ open FormalRV.Audit.Gidney2025.EkeraHastadCircuit (ehInput)
 open FormalRV.Audit.Gidney2025.EkeraEndToEnd (goodOutcomes kPair)
 open FormalRV.Audit.GidneyEkera2021.EkeraHastadFaithfulOracleWeld
   (EHWeldSetting groupFibreSum groupGoodMeasProb ehModexpGroupTarget GoodGroupFibreSumBound
-   faithfulEH_group_per_run_ge_eighth_of_sumBound mem_goodOutcomes_lt kPair_lt_of_mem_goodOutcomes)
+   faithfulEH_group_per_run_ge_eighth_of_sumBound mem_goodOutcomes_lt kPair_lt_of_mem_goodOutcomes
+   EHNoWrap GroupDominatesEhProb GoodGroupFibreSumBound_of_domination)
 open FormalRV.Audit.GidneyEkera2021.EHFullFootprintMarginal
   (ehFaithfulModexp_composedCircuit_eq_compact_marginal)
 
@@ -112,5 +113,24 @@ theorem ehComposedCircuit_per_run_ge_eighth_of_sumBound
   FormalRV.Audit.GidneyEkera2021.EHComposedCircuitWeld.composedGoodMeasProb_eq
 #verify_clean
   FormalRV.Audit.GidneyEkera2021.EHComposedCircuitWeld.ehComposedCircuit_per_run_ge_eighth_of_sumBound
+
+/-- **(NO-WRAP route) Actual composed circuit per-run `≥ 1/8` from the EH domination obligation.**
+    Composes the syntactic-circuit per-run bound with the PROVEN reduction
+    `GoodGroupFibreSumBound_of_domination`.  `GroupDominatesEhProb S` is the EH `T_e`-reindexing
+    inequality, which holds under `EHNoWrap S` (the paper-faithful regime, reachable with GE2021's
+    `ℓ = m − 20` — see `GE2021Params`); discharging `GroupDominatesEhProb` from `EHNoWrap`
+    (`GroupDominatesEhProb_of_noWrap`) is the remaining EH analytic step, so this per-run bound is
+    NO-WRAP-CONDITIONAL, not unconditional. -/
+theorem ehComposedCircuit_per_run_ge_eighth_of_domination
+    (S : EHWeldSetting) (w numWin ginv y_inv_inv : Nat)
+    (hw : 0 < w) (hbits : numWin * w = S.bits) (hN2 : 2 * S.N ≤ 2 ^ S.bits)
+    (hg : S.g * ginv % S.N = 1) (hyi : S.y_inv * y_inv_inv % S.N = 1)
+    (hdom : GroupDominatesEhProb S) :
+    (1 / 8 : ℝ) ≤ ∑ j ∈ goodOutcomes S.ℓ S.m S.d, composedGoodMeasProb S w numWin ginv y_inv_inv j :=
+  ehComposedCircuit_per_run_ge_eighth_of_sumBound S w numWin ginv y_inv_inv hw hbits hN2 hg hyi
+    (GoodGroupFibreSumBound_of_domination S hdom)
+
+#verify_clean
+  FormalRV.Audit.GidneyEkera2021.EHComposedCircuitWeld.ehComposedCircuit_per_run_ge_eighth_of_domination
 
 end FormalRV.Audit.GidneyEkera2021.EHComposedCircuitWeld

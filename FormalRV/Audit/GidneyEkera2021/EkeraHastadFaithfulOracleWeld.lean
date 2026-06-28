@@ -147,10 +147,11 @@ theorem ehGroupTarget_exponent_congr (g y_inv N d x y : ℕ)
 /-- **GE2021 Ekerå–Håstad weld SETTING** — the standing assumptions as a NAMED structure (NOT
     axioms; no instance declared).  Encodes the paper's data + the GE2021 specialization `ℓ = m`. -/
 structure EHWeldSetting where
-  /-- second exponent-register width = paper's `m` (qubits for `e₂`). -/
+  /-- second exponent-register width = paper's `m` (qubits for `e₂`).  NB: GE2021's RSA estimator uses
+      `ℓ = m - 20` (NOT `ℓ = m`); see `FormalRV.Audit.GidneyEkera2021.GE2021Params`.  The setting carries
+      `ℓ`, `m` as independent widths. -/
   ℓ : ℕ
-  /-- code's `m`; `h_ge : ℓ = m` is the GE2021 specialization (paper `e₁:2m`, `e₂:m` ↦ code
-      `e₁: ℓ+m`, `e₂: ℓ`). -/
+  /-- first exponent-register width = paper's `2m` slot, here `ℓ + m` (`e₁`), with `e₂ : ℓ`. -/
   m : ℕ
   /-- the short discrete log `d = log_g y_elt` (`≡ p+q`). -/
   d : ℕ
@@ -174,8 +175,9 @@ structure EHWeldSetting where
   h_d0 : 0 < d
   /-- the short DL fits its register (`d < 2^m`). -/
   h_dlt : d < 2 ^ m
-  /-- GE2021 specialization `ℓ = m` (paper `e₁:2m`, `e₂:m`). -/
-  h_ge : ℓ = m
+  -- (REMOVED) the field `h_ge : ℓ = m` was NOT paper-faithful: GE2021's RSA ancillary estimator uses
+  -- `ℓ = m - 20`, and `ℓ = m` makes the EH no-wrap condition impossible (`ge2021_rsa_no_wrap_incompatible`).
+  -- `ℓ`, `m` are independent here; the paper-faithful relation lives in `GE2021Params`.
   /-- `y_elt` is `g^d` reduced mod `N`. -/
   h_y_elt : y_elt = g ^ d % N
   /-- `y_inv` inverts `g^d` (hence `y_elt`) mod `N` — i.e. `g^d` is a UNIT mod `N`. -/
@@ -420,13 +422,20 @@ proven in `ge2021_rsa_no_wrap_incompatible`.  They fit Ekerå's OTHER parameter 
 l.497) where `r` is large relative to the exponents.  Carried here as a clearly-named variant, NOT as
 the Gidney21 RSA closure (whose target is §4b, proved by direct modulo-`r` analysis). -/
 
-/-- **(NO-WRAP VARIANT) The reindexing domination obligation (OPEN).**  For each good `j`, the integer
-    `ehProb` at the good pair is `≤` the real `groupFibreSum`.  Sound only under the EXTERNAL no-wrap
-    hypothesis `2^(ℓ+m) + 2^ℓ·d ≤ S.r` (RSA-incompatible, `ge2021_rsa_no_wrap_incompatible`): then the
-    integers `e = x − y·d` do NOT collide mod `r`, the group fibres reindex bijectively to integer-`e`
-    fibres on the domain, and the `ehE`-restricted integer sum is dominated by the full group sum.
-    This is the paper's `T_e` reindexing (1702.00249 l.654–663), an INEQUALITY (NOT the refuted
-    equality) — for the no-wrap variant ONLY. -/
+/-- **The EH no-wrap / order-size condition** (EH 1702.00249 l.453): `2^(ℓ+m) + 2^ℓ·d ≤ r`.  Under it,
+    the integers `e = x − y·d` (`x < 2^(ℓ+m)`, `y < 2^ℓ`) lie in a window of size `< r`, so they do NOT
+    collide modulo `r` — the regime where Lemma 7's integer analysis applies verbatim.  GE2021's RSA
+    estimator picks `ℓ = m − 20` precisely "to respect assumptions in the analysis" (estimate_costs.py),
+    i.e. to make this hold; it is FALSE under the old (removed) `ℓ = m` (`ge2021_rsa_no_wrap_incompatible`). -/
+def EHNoWrap (S : EHWeldSetting) : Prop :=
+  2 ^ (S.ℓ + S.m) + 2 ^ S.ℓ * S.d ≤ S.r
+
+/-- **(NO-WRAP) The reindexing domination obligation.**  For each good `j`, the integer `ehProb` at the
+    good pair is `≤` the real `groupFibreSum`.  Under `EHNoWrap` the integers `e = x − y·d` do NOT collide
+    mod `r`, so the group fibres reindex bijectively to integer-`e` fibres on the domain and the
+    `ehE`-restricted integer sum is dominated by the full group sum.  This is the paper's `T_e` reindexing
+    (1702.00249 l.654–663), an INEQUALITY (NOT the refuted equality).  Left as a named obligation here
+    (the analytic core); discharging it from `EHNoWrap` is the remaining EH analytic step. -/
 def GroupDominatesEhProb (S : EHWeldSetting) : Prop :=
   ∀ j (hj : j ∈ goodOutcomes S.ℓ S.m S.d),
     ehProb S.ℓ S.m S.d j (kPair S.ℓ S.m S.d j)
