@@ -31,6 +31,7 @@ import FormalRV.Core.UComUnitary
 import FormalRV.Shor.GidneyInPlace.Deviation.Engine.PmDistTelescope
 import FormalRV.QPE.PhaseKickback
 import FormalRV.QFT.IQFTRecursiveArbitrary
+import FormalRV.QPE.ControlWellTyped  -- canonical home of controlled_R_well_typed / control_well_typed
 
 namespace FormalRV.Shor.GidneyInPlace.QpeStageWellTyped
 
@@ -43,16 +44,11 @@ open FormalRV.Shor.Approx (pmDist qpeStageMap_pmDist_isom)
 
 /-- The `controlled_R q t θ φ λ` decomposition (`Rz q ; Rz t ; CNOT q t ; R t ; CNOT q t ; R t`)
     is well-typed when `q ≠ t` and both are in range. -/
+-- Re-export of the canonical generic lemma (relocated to `FormalRV.QPE.ControlWellTyped`).
 theorem controlled_R_well_typed {dim : Nat} (q t : Nat) (θ φ lam : ℝ)
     (hq : q < dim) (ht : t < dim) (hqt : q ≠ t) :
-    UCom.WellTyped dim (BaseUCom.controlled_R q t θ φ lam) := by
-  unfold BaseUCom.controlled_R
-  refine UCom.WellTyped.seq (BaseUCom.Rz_well_typed _ q hq) ?_
-  refine UCom.WellTyped.seq (BaseUCom.Rz_well_typed _ t ht) ?_
-  refine UCom.WellTyped.seq (BaseUCom.CNOT_well_typed _ _ hq ht hqt) ?_
-  refine UCom.WellTyped.seq (UCom.WellTyped.app1 ht) ?_
-  refine UCom.WellTyped.seq (BaseUCom.CNOT_well_typed _ _ hq ht hqt) ?_
-  exact UCom.WellTyped.app1 ht
+    UCom.WellTyped dim (BaseUCom.controlled_R q t θ φ lam) :=
+  FormalRV.SQIRPort.controlled_R_well_typed q t θ φ lam hq ht hqt
 
 /-! ## §2. `control` preserves well-typedness for a fresh control qubit. -/
 
@@ -61,30 +57,11 @@ theorem controlled_R_well_typed {dim : Nat} (q t : Nat) (θ φ lam : ℝ)
     distributes; `app1 (R …)` → `controlled_R_well_typed` (`q ≠ t` from `is_fresh`); `app2 CNOT`
     → `CCX_well_typed` (`q ≠ a`, `q ≠ b` from `is_fresh`, `a ≠ b` from `c`'s well-typedness);
     `app3` vacuous (`BaseUnitary 3` empty). -/
+-- Re-export of the canonical generic lemma (relocated to `FormalRV.QPE.ControlWellTyped`).
 theorem control_well_typed {dim : Nat} (q : Nat) (c : FormalRV.Framework.BaseUCom dim)
     (hq : q < dim) :
-    BaseUCom.is_fresh q c → UCom.WellTyped dim c → UCom.WellTyped dim (BaseUCom.control q c) := by
-  induction c with
-  | seq c1 c2 ih1 ih2 =>
-    intro hfresh hwt
-    obtain ⟨hf1, hf2⟩ := hfresh
-    cases hwt with
-    | seq h1 h2 => exact UCom.WellTyped.seq (ih1 hf1 h1) (ih2 hf2 h2)
-  | app1 u t =>
-    intro hfresh hwt
-    cases u with
-    | R θ φ lam =>
-      cases hwt with
-      | app1 ht => exact controlled_R_well_typed q t θ φ lam hq ht hfresh
-  | app2 u a b =>
-    intro hfresh hwt
-    cases u with
-    | CNOT =>
-      cases hwt with
-      | app2 ha hb hab =>
-        obtain ⟨hqa, hqb⟩ := hfresh
-        exact BaseUCom.CCX_well_typed q a b hq ha hb hqa hqb hab
-  | app3 u a b c => intro _ _; nomatch u
+    BaseUCom.is_fresh q c → UCom.WellTyped dim c → UCom.WellTyped dim (BaseUCom.control q c) :=
+  FormalRV.SQIRPort.control_well_typed q c hq
 
 /-! ## §3. `map_qubits id` lifts well-typedness to a larger register dim. -/
 
