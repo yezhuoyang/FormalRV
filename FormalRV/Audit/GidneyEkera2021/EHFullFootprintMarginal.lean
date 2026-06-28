@@ -25,11 +25,12 @@ namespace FormalRV.Audit.GidneyEkera2021.EHFullFootprintMarginal
 open FormalRV.Framework (uc_eval basis_vector kron_vec_combine)
 open FormalRV.SQIRPort (prob_partial_meas)
 open FormalRV.Shor.WindowedModNMulFootprint (modNMulFoot)
-open FormalRV.QFT.TwoRegisterQFT (liftedTwoRegQFT fiberCtrl)
+open FormalRV.QFT.TwoRegisterQFT (liftedTwoRegQFT fiberCtrl twoRegQFTMeasState)
 open FormalRV.Shor.TwoRegWindowedModexpLadder (twoRegWindowedModexpLadder)
 open FormalRV.Shor.TwoRegFullMulInputState
   (twoRegFullMulInputState twoRegWindowedModexpLadder_on_fullMulInputState)
-open FormalRV.Shor.TwoRegFullMulInputMarginal (footTargetIdx prob_partial_meas_twoRegFullMulInput)
+open FormalRV.Shor.TwoRegFullMulInputMarginal
+  (footTargetIdx prob_partial_meas_twoRegFullMulInput prob_partial_meas_twoRegFullMulInput_eq_compact)
 open FormalRV.Audit.GidneyEkera2021.EkeraHastadFaithfulOracleWeld (ehModexpGroupTarget)
 
 /-- **Syntactic EH oracle → QFT → control Born marginal (full footprint).**  Running the actual
@@ -58,7 +59,43 @@ theorem ehFaithfulModexp_fullFootprint_control_marginal
   exact prob_partial_meas_twoRegFullMulInput w bits N numWin a b ha hb c
     (ehModexpGroupTarget g y_inv N) j k hj hk
 
+/-- **EH group target is a residue `< 2^bits`** (from `1<N`, `2*N ≤ 2^bits`). -/
+theorem ehModexpGroupTarget_lt (g y_inv N bits : Nat) (hN1 : 1 < N) (hN2 : 2 * N ≤ 2 ^ bits)
+    (x y : ℕ) : ehModexpGroupTarget g y_inv N x y < 2 ^ bits := by
+  unfold ehModexpGroupTarget
+  have h := Nat.mod_lt (g ^ x * y_inv ^ y) (show 0 < N by omega)
+  omega
+
+/-- **Width-`bits` EH oracle Born marginal (compact target).**  Running the actual
+    `twoRegWindowedModexpLadder` on the all-ones footprint, then `liftedTwoRegQFT`, gives the SAME control
+    Born probability as the compact `twoRegQFTMeasState a b bits c (ehModexpGroupTarget g y_inv N)` — the
+    width-`bits` group target used by `EkeraHastadFaithfulOracleWeld`.  Composes the ladder linearity lift
+    with the full-footprint↔compact marginal equivalence; the residue bound comes from `1<N`, `2N≤2^bits`. -/
+theorem ehFaithfulModexp_fullFootprint_eq_compact_marginal
+    (w bits N numWin g ginv y_inv y_inv_inv a b : Nat) (ha : 0 < a) (hb : 0 < b)
+    (hbits : numWin * w = bits) (c : ℕ → ℕ → ℂ)
+    (hw : 0 < w) (hN1 : 1 < N) (hN2 : 2 * N ≤ 2 ^ bits)
+    (hg : g * ginv % N = 1) (hyi : y_inv * y_inv_inv % N = 1)
+    (j k : ℕ) (hj : j < 2 ^ a) (hk : k < 2 ^ b) :
+    prob_partial_meas
+        (basis_vector (2 ^ (a + b))
+          (kron_vec_combine (⟨j, hj⟩ : Fin (2 ^ a)) (⟨k, hk⟩ : Fin (2 ^ b))).val)
+        (uc_eval (liftedTwoRegQFT a b (modNMulFoot w bits numWin))
+          * (uc_eval (twoRegWindowedModexpLadder w bits N numWin g ginv y_inv y_inv_inv a b)
+              * twoRegFullMulInputState w bits N numWin a b c (fun _ _ => 1)))
+      = prob_partial_meas
+          (basis_vector (2 ^ (a + b))
+            (kron_vec_combine (⟨j, hj⟩ : Fin (2 ^ a)) (⟨k, hk⟩ : Fin (2 ^ b))).val)
+          (twoRegQFTMeasState a b bits c (ehModexpGroupTarget g y_inv N)) := by
+  rw [twoRegWindowedModexpLadder_on_fullMulInputState w bits N numWin g ginv y_inv y_inv_inv a b c
+        hw hbits hN1 hN2 hg hyi]
+  exact prob_partial_meas_twoRegFullMulInput_eq_compact w bits N numWin a b ha hb hbits c
+    (ehModexpGroupTarget g y_inv N) (fun x y => ehModexpGroupTarget_lt g y_inv N bits hN1 hN2 x y)
+    j k hj hk
+
 #verify_clean
   FormalRV.Audit.GidneyEkera2021.EHFullFootprintMarginal.ehFaithfulModexp_fullFootprint_control_marginal
+#verify_clean
+  FormalRV.Audit.GidneyEkera2021.EHFullFootprintMarginal.ehFaithfulModexp_fullFootprint_eq_compact_marginal
 
 end FormalRV.Audit.GidneyEkera2021.EHFullFootprintMarginal
