@@ -194,17 +194,19 @@ structure EHWeldSetting where
       which the QPE eigenphase `exp(2πi·s·k/r)` genuinely needs; NOT merely `g^r ≡ 1`. -/
   h_r_minimal : ∀ s, 0 < s → s < r → ¬ (g ^ s ≡ 1 [MOD N])
 
-/-- **★ GE2021 INSTANTIABILITY GUARD (PROVEN, kernel-clean). ★**  The EH no-wrap / order-size
-    assumption `2^(ℓ+m) + 2^ℓ·d ≤ r` is INCOMPATIBLE with the GE2021 RSA setting — so it must NOT be a
-    field of the Gidney21 closure setting (it was removed from `EHWeldSetting`).  With the
-    specialization `ℓ = m`, RSA data `d = a + b`, `N = (2a+1)(2b+1)`, `d < 2^m` (`m ≥ 2`, `d > 0`), and
-    `r` an order in `Z_N^*` (so `r ≤ N − 1`, since `ord(g) ≤ φ(N) < N`), the no-wrap bound is FALSE:
+/-- **★ OLD-`ℓ=m`-SPECIALIZATION GUARD (PROVEN, kernel-clean). ★**  This guards the now-REMOVED bad
+    field `h_ge : ℓ = m`: under THAT specialization the EH no-wrap / order-size assumption
+    `2^(ℓ+m) + 2^ℓ·d ≤ r` is IMPOSSIBLE for RSA.  With `ℓ = m`, RSA data `d = a + b`,
+    `N = (2a+1)(2b+1)`, `d < 2^m` (`m ≥ 2`, `d > 0`), and `r` an order in `Z_N^*` (`r ≤ N−1`, since
+    `ord(g) ≤ φ(N) < N`):
       `r ≤ N − 1 = 4ab + 2d ≤ d² + 2d < 2^m·2^m + 2^m·d = 2^(ℓ+m) + 2^ℓ·d`
-    (`4ab ≤ (a+b)² = d²` AM-GM; `d² < 2^(2m)` from `d < 2^m`; `2d ≤ 2^m·d` from `m ≥ 2`).  Hence the
-    no-wrap route (`GroupDominatesEhProb`, §4c) is the wrong target for GE2021 RSA — it fits only
-    Ekerå's other-parameter regimes (1905.09749 l.497) where `r` is large relative to the exponents.
-    The genuine RSA target is the modulo-`r` group-fibre bound `GoodGroupFibreSumBound` (§4b), proved
-    by direct group-fibre analysis, NOT integer-exponent domination. -/
+    (`4ab ≤ (a+b)² = d²` AM-GM; `d² < 2^(2m)`; `2d ≤ 2^m·d` from `m ≥ 2`).
+    ★ CORRECTED VIEW (the paper-faithfulness fix): GE2021's RSA estimator uses `ℓ = m − 20`, NOT `ℓ = m`
+    (`GE2021Params`).  Under `ℓ = m − 20` the window `2^(ℓ+m) + 2^ℓ·d` shrinks below `r`, so `EHNoWrap`
+    IS satisfiable, and the NO-WRAP route (`EHNoWrap` → `GroupDominatesEhProb` → `GoodGroupFibreSumBound`)
+    is the paper-faithful EH closure path (EH 1702.00249 l.453 analyses Lemma 7 under no-wrap).  The
+    UNRESTRICTED mod-`r` merge is NOT the GE2021 proof path and is unsupported by EH.  This lemma now
+    only documents WHY the old `ℓ=m` field was wrong; it is NOT a statement about the corrected setting. -/
 theorem ge2021_rsa_no_wrap_incompatible
     (ℓ m d a b N r : ℕ) (h_ge : ℓ = m) (hd : d = a + b) (hN : N = (2 * a + 1) * (2 * b + 1))
     (hm : 2 ≤ m) (hd0 : 0 < d) (hdlt : d < 2 ^ m) (h_r_order : r ≤ N - 1) :
@@ -390,16 +392,17 @@ theorem groupFibreSum_ge_fibre (S : EHWeldSetting) (j k : ℕ)
           (⟨k, hk⟩ : Fin (2 ^ S.ℓ))) 0))
     (fun i _ => Complex.normSq_nonneg _) (Finset.mem_univ i₀)
 
-/-! ## §4b. THE REAL GE2021 RSA TARGET — the SUMMED modulo-`r` group-fibre bound (NO `h_no_wrap`). -/
+/-! ## §4b. THE GE2021 RSA TARGET — the SUMMED group-fibre bound (route-independent). -/
 
-/-- **★ THE REAL GIDNEY21 RSA TARGET (route-independent statement).**  For each good `j`, the FULL
-    `groupFibreSum` at the partner `kPair` (a SUM over all group elements `[e]g`, i.e. over `e (mod r)`)
-    meets the Dirichlet floor `2^{-(ℓ+m+2)}`.  This is the honest EH target (paper sums over all `e`,
-    1702.00249 l.654, 663) on the REAL group oracle, and it carries NO `h_no_wrap`.  It must be proved
-    by DIRECT modulo-`r` group-fibre analysis under the Gidney21/Ekerå post-processing assumptions —
-    NOT by equality with, nor domination by, the integer `ehProb` model (those are the no-wrap §4c
-    variant, which is RSA-INCOMPATIBLE: `ge2021_rsa_no_wrap_incompatible`).  Discharges the per-run
-    `≥ 1/8` via `faithfulEH_group_per_run_ge_eighth_of_sumBound`.  OPEN: the genuine analytic target. -/
+/-- **★ THE GIDNEY21 RSA TARGET (route-independent statement).**  For each good `j`, the FULL
+    `groupFibreSum` at the partner `kPair` meets the Dirichlet floor `2^{-(ℓ+m+2)}` (the honest EH
+    target, 1702.00249 l.654, 663).  Discharges the per-run `≥ 1/8` via
+    `faithfulEH_group_per_run_ge_eighth_of_sumBound`.  OPEN.
+    PAPER-FAITHFUL ROUTE (corrected): with GE2021's `ℓ = m − 20` (`GE2021Params`), `EHNoWrap` is
+    satisfiable, so this follows from the no-wrap integer model via `GoodGroupFibreSumBound_of_domination`
+    (§4c) once `GroupDominatesEhProb` is discharged from `EHNoWrap` — exactly EH's Lemma-7 analysis
+    (1702.00249 l.453).  The UNRESTRICTED mod-`r` merge (the old `ℓ=m` view) is NOT the GE2021 path and
+    is unsupported by EH. -/
 def GoodGroupFibreSumBound (S : EHWeldSetting) : Prop :=
   ∀ j (hj : j ∈ goodOutcomes S.ℓ S.m S.d),
     (2 : ℝ) ^ (-(S.ℓ + S.m + 2 : ℤ)) ≤
@@ -414,13 +417,13 @@ theorem faithfulEH_group_per_run_ge_eighth_of_sumBound (S : EHWeldSetting)
     (1 / 8 : ℝ) ≤ ∑ j ∈ goodOutcomes S.ℓ S.m S.d, groupGoodMeasProb S j :=
   faithfulEH_group_per_run_ge_eighth_of_good_groupFibre S hsum
 
-/-! ## §4c. NO-WRAP EH VARIANT — NOT the GE2021 RSA closure (see `ge2021_rsa_no_wrap_incompatible`).
+/-! ## §4c. NO-WRAP EH ROUTE — the PAPER-FAITHFUL GE2021 RSA closure path (`EHNoWrap`, `ℓ = m − 20`).
 
-These reduce the summed bound via the integer `ehProb` model.  They are sound ONLY when the no-wrap /
-order-size hypothesis `2^(ℓ+m) + 2^ℓ·d ≤ S.r` holds — which is FALSE for GE2021 RSA (`r ≤ φ(N) < N`),
-proven in `ge2021_rsa_no_wrap_incompatible`.  They fit Ekerå's OTHER parameter regimes (1905.09749
-l.497) where `r` is large relative to the exponents.  Carried here as a clearly-named variant, NOT as
-the Gidney21 RSA closure (whose target is §4b, proved by direct modulo-`r` analysis). -/
+These reduce the summed bound via the integer `ehProb` model (EH Lemma 7), sound under the no-wrap /
+order-size hypothesis `EHNoWrap S : 2^(ℓ+m) + 2^ℓ·d ≤ S.r` (EH 1702.00249 l.453).  ★ CORRECTED: this is the
+GE2021 RSA path — GE2021's estimator picks `ℓ = m − 20` (`GE2021Params`, NOT the old `ℓ = m`) precisely so
+`EHNoWrap` holds.  The earlier comments calling this "RSA-incompatible" referred to the removed `ℓ = m`
+field only (`ge2021_rsa_no_wrap_incompatible`).  The unrestricted mod-`r` merge (old `ℓ=m`) is NOT pursued. -/
 
 /-- **The EH no-wrap / order-size condition** (EH 1702.00249 l.453): `2^(ℓ+m) + 2^ℓ·d ≤ r`.  Under it,
     the integers `e = x − y·d` (`x < 2^(ℓ+m)`, `y < 2^ℓ`) lie in a window of size `< r`, so they do NOT
