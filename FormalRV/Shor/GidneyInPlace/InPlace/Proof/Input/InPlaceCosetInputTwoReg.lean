@@ -43,7 +43,9 @@ open FormalRV.Framework FormalRV.Framework.Gate FormalRV.BQAlgo
 open FormalRV.SQIRPort
 open FormalRV.Shor.WindowedCircuit
 open FormalRV.Shor.GidneyInPlace.ReducedLookupCosetGate (cosetDim)
-open FormalRV.Shor.GidneyInPlace.GatePerm (funboolNat funbool_to_nat_agree)
+open FormalRV.Shor.GidneyInPlace.GatePerm (funboolNat)
+-- `funbool_to_nat_agree` resolves to canonical `FormalRV.Framework.funbool_to_nat_agree` (open Framework
+-- above); not opened from GatePerm, to avoid ambiguity after the lemma moved to Arithmetic/Correctness.lean.
 open FormalRV.Shor.GidneyInPlace.ApproxOp (cosetState)
 open FormalRV.Shor.GidneyInPlace.CosetClass (cosetWindow)
 open FormalRV.Shor.GidneyInPlace.BranchFactor (branchOfE)

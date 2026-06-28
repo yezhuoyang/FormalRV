@@ -51,7 +51,8 @@ open FormalRV.SQIRPort (kron_vec_sum_left kron_vec_sum_right kron_vec_basis_eq_b
 open FormalRV.BQAlgo
 open FormalRV.Shor.WindowedCircuit
   (decodeReg_lt_two_pow decodeReg_testBit decodeReg_eq_mod_of_testBit decodeReg_eq_zero)
-open FormalRV.Shor.GidneyInPlace.GatePerm (funbool_to_nat_agree)
+-- `funbool_to_nat_agree` resolves to canonical `FormalRV.Framework.funbool_to_nat_agree` (open Framework
+-- above); not opened from GatePerm, to avoid ambiguity after the lemma moved to Arithmetic/Correctness.lean.
 open FormalRV.Shor.GidneyInPlace.InPlaceCosetInputTwoReg (scratchClean_congr_offBlocks)
 open FormalRV.Shor.GidneyInPlace.CosetClass (mem_cosetWindow)
 open FormalRV.Shor.GidneyInPlace.Capstone.RunwayPrepCore (fbn_testBit)
