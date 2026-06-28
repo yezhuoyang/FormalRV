@@ -31,6 +31,7 @@
 import FormalRV.Core.Gate
 import FormalRV.Core.PadAction
 import FormalRV.Arithmetic.GateToUCom
+import FormalRV.Verifier.ProofGate  -- for `#verify_clean` (Lean-only; no FormalRV deps, no cycle)
 
 namespace FormalRV.BQAlgo
 
@@ -362,3 +363,5 @@ theorem funbool_to_nat_agree (n : Nat) (f g : Nat → Bool)
       · rw [show k = m by omega]; exact hbit
 
 end FormalRV.Framework
+
+#verify_clean FormalRV.Framework.funbool_to_nat_agree
