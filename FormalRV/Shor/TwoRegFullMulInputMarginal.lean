@@ -30,7 +30,9 @@ open FormalRV.Shor.WindowedCircuit (mulInputOf)
 open FormalRV.Shor.WindowedModNMulFootprint (modNMulFoot)
 open FormalRV.QFT.TwoRegisterQFT
   (twoRegOracleState twoRegQFTMeasState liftedTwoRegQFT fiberCtrl prob_partial_meas_twoRegQFTMeasState)
-open FormalRV.Shor.TwoRegFullMulInputState (twoRegFullMulInputState)
+open FormalRV.Shor.TwoRegFullMulInputState
+  (twoRegFullMulInputState twoRegWindowedModexpLadder_on_fullMulInputState)
+open FormalRV.Shor.TwoRegWindowedModexpLadder (twoRegWindowedModexpLadder)
 open FormalRV.BQAlgo (decodeReg)
 open FormalRV.Shor.WindowedCircuit (decodeReg_eq_mod_of_testBit)
 open FormalRV.Shor.MulInputFootprintReadout
@@ -203,10 +205,51 @@ theorem prob_partial_meas_twoRegFullMulInput_eq_compact
         (kron_vec_combine (⟨j, hj⟩ : Fin (2 ^ a)) (⟨k, hk⟩ : Fin (2 ^ b)))]
   exact (prob_partial_meas_twoRegQFTMeasState a b bits ha hb c tgt j k hj hk).symm
 
+/-! ## A single named composed syntactic circuit: ladder followed by the lifted QFT. -/
+
+/-- **The composed syntactic circuit** `(twoRegWindowedModexpLadder) ; (liftedTwoRegQFT)` as ONE
+    `BaseUCom` object, via the standard `UCom.seq` composition. -/
+noncomputable def ladderThenQFT (w bits N numWin g ginv y_inv y_inv_inv a b : Nat) :
+    FormalRV.Framework.BaseUCom ((a + b) + modNMulFoot w bits numWin) :=
+  FormalRV.Framework.UCom.seq
+    (twoRegWindowedModexpLadder w bits N numWin g ginv y_inv y_inv_inv a b)
+    (liftedTwoRegQFT a b (modNMulFoot w bits numWin))
+
+/-- **Single-object form of the width-`bits` marginal.**  The control Born probability of the single
+    composed circuit `ladderThenQFT` applied to the all-ones footprint equals the compact width-`bits`
+    `twoRegQFTMeasState` marginal at the group target `(g^x · y_inv^y) % N`. -/
+theorem prob_partial_meas_ladderThenQFT_eq_compact
+    (w bits N numWin g ginv y_inv y_inv_inv a b : Nat) (ha : 0 < a) (hb : 0 < b)
+    (hbits : numWin * w = bits) (c : ℕ → ℕ → ℂ)
+    (hw : 0 < w) (hN1 : 1 < N) (hN2 : 2 * N ≤ 2 ^ bits)
+    (hg : g * ginv % N = 1) (hyi : y_inv * y_inv_inv % N = 1)
+    (j k : ℕ) (hj : j < 2 ^ a) (hk : k < 2 ^ b) :
+    prob_partial_meas
+        (basis_vector (2 ^ (a + b))
+          (kron_vec_combine (⟨j, hj⟩ : Fin (2 ^ a)) (⟨k, hk⟩ : Fin (2 ^ b))).val)
+        (uc_eval (ladderThenQFT w bits N numWin g ginv y_inv y_inv_inv a b)
+          * twoRegFullMulInputState w bits N numWin a b c (fun _ _ => 1))
+      = prob_partial_meas
+          (basis_vector (2 ^ (a + b))
+            (kron_vec_combine (⟨j, hj⟩ : Fin (2 ^ a)) (⟨k, hk⟩ : Fin (2 ^ b))).val)
+          (twoRegQFTMeasState a b bits c (fun x y => (g ^ x * y_inv ^ y) % N)) := by
+  rw [show uc_eval (ladderThenQFT w bits N numWin g ginv y_inv y_inv_inv a b)
+        = uc_eval (liftedTwoRegQFT a b (modNMulFoot w bits numWin))
+          * uc_eval (twoRegWindowedModexpLadder w bits N numWin g ginv y_inv y_inv_inv a b) from rfl,
+      Matrix.mul_assoc,
+      twoRegWindowedModexpLadder_on_fullMulInputState w bits N numWin g ginv y_inv y_inv_inv a b c
+        hw hbits hN1 hN2 hg hyi]
+  exact prob_partial_meas_twoRegFullMulInput_eq_compact w bits N numWin a b ha hb hbits c
+    (fun x y => (g ^ x * y_inv ^ y) % N)
+    (fun x y => lt_of_lt_of_le (Nat.mod_lt (g ^ x * y_inv ^ y) (show 0 < N by omega))
+      (show N ≤ 2 ^ bits by omega))
+    j k hj hk
+
 #verify_clean FormalRV.Shor.TwoRegFullMulInputMarginal.twoRegFullMulInputState_eq_oracleState
 #verify_clean FormalRV.Shor.TwoRegFullMulInputMarginal.prob_partial_meas_twoRegFullMulInput
 #verify_clean FormalRV.Shor.TwoRegFullMulInputMarginal.footTargetIdx_inj_of_lt
 #verify_clean FormalRV.Shor.TwoRegFullMulInputMarginal.fiberCtrl_foot_reindex
 #verify_clean FormalRV.Shor.TwoRegFullMulInputMarginal.prob_partial_meas_twoRegFullMulInput_eq_compact
+#verify_clean FormalRV.Shor.TwoRegFullMulInputMarginal.prob_partial_meas_ladderThenQFT_eq_compact
 
 end FormalRV.Shor.TwoRegFullMulInputMarginal
