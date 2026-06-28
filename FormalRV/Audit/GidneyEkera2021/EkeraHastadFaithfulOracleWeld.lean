@@ -457,9 +457,10 @@ theorem GoodGroupFibreSumBound_of_domination (S : EHWeldSetting)
       (kPair_good S.ℓ S.m S.d j hj))
     (hdom j hj)
 
-/-- **(NO-WRAP VARIANT, PROVEN.)** `GroupDominatesEhProb` → per-run `≥ 1/8`.  Sound only under the
-    external no-wrap hypothesis (RSA-incompatible, `ge2021_rsa_no_wrap_incompatible`); NOT the Gidney21
-    RSA closure (that is §4b's `…_of_sumBound` fed by the direct modulo-`r` proof). -/
+/-- **(NO-WRAP ROUTE, PROVEN.)** `GroupDominatesEhProb` → per-run `≥ 1/8`.  This is the CORRECTED
+    GE2021/EH closure route: it is sound under `EHNoWrap` (`2^(ℓ+m)+2^ℓ·d ≤ r`, EH 1702.00249 l.399, 466),
+    which GE2021's RSA estimator ensures via `ℓ = m − 20` (`GE2021Params`).  Only the OLD `ℓ = m`
+    specialization was incompatible (`ge2021_rsa_no_wrap_incompatible`). -/
 theorem faithfulEH_group_per_run_ge_eighth_of_domination (S : EHWeldSetting)
     (hdom : GroupDominatesEhProb S) :
     (1 / 8 : ℝ) ≤ ∑ j ∈ goodOutcomes S.ℓ S.m S.d, groupGoodMeasProb S j :=
@@ -586,12 +587,13 @@ def EHOracleExponentFaithful
 #check @faithfulEHMeasurementWeld              -- Target C (def : Prop)
 #check @groupFibreSum
 #check @faithfulEHMeasurementWeld_of_fibre     -- reduction to the (RSA-incompatible) DEMOTED equality obligation
--- ★ GE2021 INSTANTIABILITY GUARD: no-wrap is FALSE for RSA (so the §4c route is NOT the closure):
-#check @ge2021_rsa_no_wrap_incompatible        -- PROVEN, kernel-clean
--- ★ REAL GE2021 RSA TARGET (§4b): the SUMMED modulo-r group-fibre bound (NO h_no_wrap), per-run via:
-#check @GoodGroupFibreSumBound                 -- the real RSA target (direct mod-r proof; OPEN)
-#check @faithfulEH_group_per_run_ge_eighth_of_sumBound  -- PROVEN: real SUMMED bound → ≥ 1/8 (no no-wrap)
--- (NO-WRAP VARIANT, §4c — NOT GE2021 RSA; sound only under the RSA-incompatible no-wrap hypothesis):
+-- ★ OLD-ℓ=m GUARD: no-wrap is FALSE only under the REMOVED ℓ=m field (NOT the corrected setting):
+#check @ge2021_rsa_no_wrap_incompatible        -- PROVEN, kernel-clean (old-ℓ=m-only guard)
+-- ★ GE2021 RSA TARGET (§4b): the SUMMED group-fibre bound, per-run via:
+#check @GoodGroupFibreSumBound                 -- the RSA target (OPEN; closed via the no-wrap route below)
+#check @faithfulEH_group_per_run_ge_eighth_of_sumBound  -- PROVEN: SUMMED bound → ≥ 1/8
+-- (NO-WRAP ROUTE, §4c — the CORRECTED GE2021/EH closure path under EHNoWrap, ℓ=m−20, GE2021Params):
+#check @EHNoWrap                                -- the paper-faithful order-size hypothesis (EH l.399, 466)
 #check @GroupDominatesEhProb                    -- the no-wrap reindexing obligation (INEQUALITY)
 #check @GoodGroupFibreSumBound_of_domination   -- PROVEN: domination → summed bound
 #check @faithfulEH_group_per_run_ge_eighth_of_domination  -- PROVEN: domination → ≥ 1/8

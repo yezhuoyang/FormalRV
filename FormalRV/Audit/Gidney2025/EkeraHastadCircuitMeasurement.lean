@@ -117,28 +117,27 @@ theorem conj_ehInput (ℓ m x y : ℕ) : starRingEnd ℂ (ehInput ℓ m x y) = e
   unfold ehInput
   rw [map_div₀, map_one, Complex.conj_ofReal]
 
-/-- **★ The gate's fibre-`e` control amplitude is `conj (qft2FiberAmp …)`. ★**  Combining the
-inverse-vs-forward kernel conjugation (`iqft_entry`/`conj_qftKernel`), the real EH input
-(`conj_ehInput`), and the target-fibre identification (`ehEncZ_injOn`), the fibre amplitude the gate
-produces is the complex conjugate of the analysed `qft2FiberAmp` — hence has the same `normSq`. -/
-theorem ehFiberCtrl_eq_conj (ℓ m d : ℕ) (e : ℤ) (he : e ∈ FormalRV.CFS.EkeraLemma7.ehE ℓ m)
-    (j k : ℕ) (hj : j < 2 ^ (ℓ + m)) (hk : k < 2 ^ ℓ) (hdlt : d < 2 ^ m) :
-    fiberCtrl (ℓ + m) ℓ (ℓ + m + 1) (ehInput ℓ m) (ehEnc ℓ m d)
-        ⟨ehEncZ ℓ m e, ehEncZ_lt ℓ m e he⟩
+/-- **★ Reusable target-agnostic fibre→conjugate helper.**  For ANY target `tgt` (width `t`) and index
+    `i` whose per-row fibre `{y : tgt x y = i.val}` coincides with the EH integer-`e` fibre
+    `{y : ehTarget d x y = e}` (hypothesis `hfib`), the gate fibre amplitude equals `conj (qft2FiberAmp … e)`.
+    Pulls out the uniform `ehInput`, applies `iqft_entry`, and conjugates the forward kernels — independent
+    of HOW the fibre is labelled (integer `ehEnc`, or group `ehModexpGroupTarget` under no-wrap). -/
+theorem fiberCtrl_eq_conj_of_fibre_eq (ℓ m d t : ℕ) (e : ℤ) (tgt : ℕ → ℕ → ℕ) (i : Fin (2 ^ t))
+    (j k : ℕ) (hj : j < 2 ^ (ℓ + m)) (hk : k < 2 ^ ℓ)
+    (hfib : ∀ x, x < 2 ^ (ℓ + m) →
+      (Finset.range (2 ^ ℓ)).filter (fun y => tgt x y = i.val)
+        = (Finset.range (2 ^ ℓ)).filter (fun y => ehTarget d x y = e)) :
+    fiberCtrl (ℓ + m) ℓ t (ehInput ℓ m) tgt i
         (FormalRV.Framework.kron_vec_combine (⟨j, hj⟩ : Fin (2 ^ (ℓ + m))) (⟨k, hk⟩ : Fin (2 ^ ℓ))) 0
       = starRingEnd ℂ (qft2FiberAmp (ℓ + m) ℓ (ehInput ℓ m) (ehTarget d) j k e) := by
-  rw [fiberCtrl_apply_combine (ℓ + m) ℓ (ℓ + m + 1) (ehInput ℓ m) (ehEnc ℓ m d)
-        ⟨ehEncZ ℓ m e, ehEncZ_lt ℓ m e he⟩ j k hj hk]
-  -- the common big sum (forward kernels conjugated)
+  rw [fiberCtrl_apply_combine (ℓ + m) ℓ t (ehInput ℓ m) tgt i j k hj hk]
   have hconst : (1 / (Real.sqrt (2 ^ (ℓ + m) : ℝ) : ℂ)) * (1 / (Real.sqrt (2 ^ ℓ : ℝ) : ℂ))
       = 1 / (Real.sqrt (2 ^ (ℓ + m) * 2 ^ ℓ : ℝ) : ℂ) := by
     rw [Real.sqrt_mul (by positivity)]
     push_cast
     rw [one_div_mul_one_div]
-  -- LHS normal form
   have hLHS : (∑ x ∈ Finset.range (2 ^ (ℓ + m)),
-        ∑ y ∈ (Finset.range (2 ^ ℓ)).filter
-            (fun y => ehEnc ℓ m d x y = (⟨ehEncZ ℓ m e, ehEncZ_lt ℓ m e he⟩ : Fin (2 ^ (ℓ + m + 1))).val),
+        ∑ y ∈ (Finset.range (2 ^ ℓ)).filter (fun y => tgt x y = i.val),
           ehInput ℓ m x y
             * (FormalRV.SQIRPort.IQFT_matrix (ℓ + m) * FormalRV.Framework.basis_vector (2 ^ (ℓ + m)) x)
                 (⟨j, hj⟩ : Fin (2 ^ (ℓ + m))) 0
@@ -152,24 +151,12 @@ theorem ehFiberCtrl_eq_conj (ℓ m d : ℕ) (e : ℤ) (he : e ∈ FormalRV.CFS.E
     rw [Finset.mul_sum]
     refine Finset.sum_congr rfl (fun x hx => ?_)
     have hx' : x < 2 ^ (ℓ + m) := Finset.mem_range.mp hx
-    have hfilter : (Finset.range (2 ^ ℓ)).filter
-          (fun y => ehEnc ℓ m d x y = (⟨ehEncZ ℓ m e, ehEncZ_lt ℓ m e he⟩ : Fin (2 ^ (ℓ + m + 1))).val)
-        = (Finset.range (2 ^ ℓ)).filter (fun y => ehTarget d x y = e) := by
-      apply Finset.filter_congr
-      intro y hy
-      have hy' : y < 2 ^ ℓ := Finset.mem_range.mp hy
-      show ehEnc ℓ m d x y = ehEncZ ℓ m e ↔ ehTarget d x y = e
-      unfold ehEnc
-      constructor
-      · intro h; exact ehEncZ_injOn ℓ m (ehTarget_mem_ehE ℓ m d x y hx' hy' hdlt) he h
-      · intro h; rw [h]
-    rw [hfilter, Finset.mul_sum]
+    rw [hfib x hx', Finset.mul_sum]
     refine Finset.sum_congr rfl (fun y hy => ?_)
     have hy' : y < 2 ^ ℓ := Finset.mem_range.mp (Finset.mem_of_mem_filter y hy)
     rw [iqft_entry (ℓ + m) x j hx' hj, iqft_entry ℓ y k hy' hk]
     ring
   rw [hLHS]
-  -- RHS normal form
   unfold qft2FiberAmp
   rw [map_mul, map_div₀, map_one, Complex.conj_ofReal, map_sum]
   rw [← hconst]
@@ -178,6 +165,25 @@ theorem ehFiberCtrl_eq_conj (ℓ m d : ℕ) (e : ℤ) (he : e ∈ FormalRV.CFS.E
   rw [map_sum]
   refine Finset.sum_congr rfl (fun y _ => ?_)
   rw [map_mul, map_mul, conj_ehInput]
+
+/-- The gate's fibre-`e` control amplitude (integer `ehEnc` target) is `conj (qft2FiberAmp …)`.  Instance
+    of `fiberCtrl_eq_conj_of_fibre_eq` (the `ehEnc`-fibre = `ehTarget`-fibre via `ehEncZ_injOn`). -/
+theorem ehFiberCtrl_eq_conj (ℓ m d : ℕ) (e : ℤ) (he : e ∈ FormalRV.CFS.EkeraLemma7.ehE ℓ m)
+    (j k : ℕ) (hj : j < 2 ^ (ℓ + m)) (hk : k < 2 ^ ℓ) (hdlt : d < 2 ^ m) :
+    fiberCtrl (ℓ + m) ℓ (ℓ + m + 1) (ehInput ℓ m) (ehEnc ℓ m d)
+        ⟨ehEncZ ℓ m e, ehEncZ_lt ℓ m e he⟩
+        (FormalRV.Framework.kron_vec_combine (⟨j, hj⟩ : Fin (2 ^ (ℓ + m))) (⟨k, hk⟩ : Fin (2 ^ ℓ))) 0
+      = starRingEnd ℂ (qft2FiberAmp (ℓ + m) ℓ (ehInput ℓ m) (ehTarget d) j k e) := by
+  refine fiberCtrl_eq_conj_of_fibre_eq ℓ m d (ℓ + m + 1) e (ehEnc ℓ m d)
+    ⟨ehEncZ ℓ m e, ehEncZ_lt ℓ m e he⟩ j k hj hk (fun x hx' => ?_)
+  apply Finset.filter_congr
+  intro y hy
+  have hy' : y < 2 ^ ℓ := Finset.mem_range.mp hy
+  show ehEnc ℓ m d x y = ehEncZ ℓ m e ↔ ehTarget d x y = e
+  unfold ehEnc
+  constructor
+  · intro h; exact ehEncZ_injOn ℓ m (ehTarget_mem_ehE ℓ m d x y hx' hy' hdlt) he h
+  · intro h; rw [h]
 
 /-! ## §4. Reindex the target sum from `Fin (2^(ℓ+m+1))` to the value set `ehE` -/
 
@@ -304,6 +310,7 @@ end FormalRV.Audit.Gidney2025.EkeraHastadCircuit
 #verify_clean FormalRV.Audit.Gidney2025.EkeraHastadCircuit.ehEncZ_injOn
 #verify_clean FormalRV.Audit.Gidney2025.EkeraHastadCircuit.ehTarget_mem_ehE
 #verify_clean FormalRV.Audit.Gidney2025.EkeraHastadCircuit.iqft_entry
+#verify_clean FormalRV.Audit.Gidney2025.EkeraHastadCircuit.fiberCtrl_eq_conj_of_fibre_eq
 #verify_clean FormalRV.Audit.Gidney2025.EkeraHastadCircuit.ehFiberCtrl_eq_conj
 #verify_clean FormalRV.Audit.Gidney2025.EkeraHastadCircuit.eh_fiber_sum_eq
 #verify_clean FormalRV.Audit.Gidney2025.EkeraHastadCircuit.prob_partial_meas_eq_ehCircuitMeasProb

@@ -10,9 +10,12 @@
     • `ehModexpGroupTarget_residue_class` — the group target depends ONLY on the exponent
       `(x + d·y·(r-1)) % r` (≡ `x − d·y (mod r)`); equal residues ⇒ equal group elements.
 
-  Direct modulo-`r` route — NOT the RSA-incompatible no-wrap/`ehProb` shortcut.  STILL OPEN:
-  `GoodGroupFibreSumBound` (layer 3: reindex `fiberCtrl` by the residue class and connect to
-  `ekera_lemma7_unconditional`, handling the mod-`r` fibre merge) and the GE2021 optimized resource weld.
+  These residue-class lemmas feed the PAPER-FAITHFUL no-wrap route (EH 1702.00249 l.399, 466 assume
+  `r ≥ 2^(ℓ+m) + 2^ℓ·d` to prevent reduction mod `r`; GE2021 picks `ℓ = m − 20`, `GE2021Params`, exactly
+  so this holds).  Under `EHNoWrap` the residue class collapses to a single integer-`e` fibre
+  (`EHNoWrapInterval.noWrap_ehTarget_inj`), so the group fibre sum equals the EH circuit probability — the
+  honest closure path.  STILL OPEN: `GroupDominatesEhProb_of_noWrap` (the finite reindex) and the GE2021
+  OPTIMIZED resource weld (nested exponent-window/coset/runway).
 -/
 import FormalRV.Shor.CFS.GroupResidue
 import FormalRV.Audit.GidneyEkera2021.EkeraHastadFaithfulOracleWeld
