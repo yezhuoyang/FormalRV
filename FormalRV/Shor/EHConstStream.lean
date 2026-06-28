@@ -99,6 +99,25 @@ theorem twoRegWindowedModexpLadder_factors_ehConstStream
   exact twoRegWindowedModexpLadder_basis_action w bits N numWin g ginv y_inv y_inv_inv a b x y
     hw hbits hN1 hN2 hg hyi
 
+/-- **The inverse EH constant stream.**  Per-control modular inverse of `ehConstStream`: control `q < a`
+    by `ginv^(2^(a−q−1)) % N`, control `a+r` by `y_inv_inv^(2^(b−r−1)) % N`.  Used to instantiate the
+    stream-parametric reduction block's per-iterate inverse `Cinv i`. -/
+def ehConstStreamInv (ginv y_inv_inv N a b : Nat) (i : Nat) : Nat :=
+  if i < a then ginv ^ 2 ^ (a - i - 1) % N else y_inv_inv ^ 2 ^ (b - (i - a) - 1) % N
+
+/-- **Per-index invertibility of the EH constant stream.**  `ehConstStream i * ehConstStreamInv i ≡ 1
+    (mod N)` for every iterate `i`, given the two register-base inverse relations.  Reuses
+    `mul_pow_mod_one` (BQAlgo).  This is the `C i * Cinv i % N = 1` hypothesis the stream-parametric
+    reduction residue theorem requires. -/
+theorem ehConstStream_mul_inv_mod (g ginv y_inv y_inv_inv N a b i : Nat) (hN : 1 < N)
+    (hg : g * ginv % N = 1) (hyi : y_inv * y_inv_inv % N = 1) :
+    ehConstStream g y_inv N a b i * ehConstStreamInv ginv y_inv_inv N a b i % N = 1 := by
+  unfold ehConstStream ehConstStreamInv
+  split_ifs with h
+  · exact mul_pow_mod_one g ginv N (2 ^ (a - i - 1)) hN hg
+  · exact mul_pow_mod_one y_inv y_inv_inv N (2 ^ (b - (i - a) - 1)) hN hyi
+
+#verify_clean FormalRV.Shor.EHConstStream.ehConstStream_mul_inv_mod
 #verify_clean FormalRV.Shor.EHConstStream.ehConstStream_two_register_collapse
 #verify_clean FormalRV.Shor.EHConstStream.twoRegWindowedModexpLadder_factors_ehConstStream
 
