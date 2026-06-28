@@ -1,0 +1,64 @@
+/-
+  FormalRV.Audit.GidneyEkera2021.EHFullFootprintMarginal — Task 4C step E: thin Audit wrapper connecting the
+  SYNTACTIC EH oracle (the actual `twoRegWindowedModexpLadder`) through the two-register QFT to the compact
+  QFT/probability consumer (the `fiberCtrl` target-fibre sum).
+
+  Composes two proven Shor theorems, nothing new:
+    • `twoRegWindowedModexpLadder_on_fullMulInputState` (the ladder maps `|mulInputOf 1⟩`-superposition to the
+      EH group-element superposition `ehModexpGroupTarget g y_inv N`);
+    • `prob_partial_meas_twoRegFullMulInput` (the QFT-measured control Born marginal of that full-footprint
+      state is the `fiberCtrl` fibre sum, at data width `foot = modNMulFoot …`).
+
+  Honest scope: this is the marginal in the SAME `fiberCtrl` form the compact consumer produces, but at width
+  `foot` with the encoded target `footTargetIdx ∘ ehModexpGroupTarget`.  The numeric reindex to the width-`bits`
+  compact fibres (via `mulInputOf` injectivity) is NOT done here; and this ladder is NOT the optimized GE2021
+  nested exponent-window/coset/runway resource circuit, so this is NOT welded to the GE2021 resource count.
+-/
+import FormalRV.Shor.TwoRegFullMulInputState
+import FormalRV.Shor.TwoRegFullMulInputMarginal
+import FormalRV.QFT.TwoRegisterQFT.CircuitMeasurement
+import FormalRV.Audit.GidneyEkera2021.EkeraHastadFaithfulOracleWeld
+import FormalRV.Verifier.ProofGate
+
+namespace FormalRV.Audit.GidneyEkera2021.EHFullFootprintMarginal
+
+open FormalRV.Framework (uc_eval basis_vector kron_vec_combine)
+open FormalRV.SQIRPort (prob_partial_meas)
+open FormalRV.Shor.WindowedModNMulFootprint (modNMulFoot)
+open FormalRV.QFT.TwoRegisterQFT (liftedTwoRegQFT fiberCtrl)
+open FormalRV.Shor.TwoRegWindowedModexpLadder (twoRegWindowedModexpLadder)
+open FormalRV.Shor.TwoRegFullMulInputState
+  (twoRegFullMulInputState twoRegWindowedModexpLadder_on_fullMulInputState)
+open FormalRV.Shor.TwoRegFullMulInputMarginal (footTargetIdx prob_partial_meas_twoRegFullMulInput)
+open FormalRV.Audit.GidneyEkera2021.EkeraHastadFaithfulOracleWeld (ehModexpGroupTarget)
+
+/-- **Syntactic EH oracle → QFT → control Born marginal (full footprint).**  Running the actual
+    `twoRegWindowedModexpLadder` on the all-ones footprint superposition, then the two-register QFT, gives a
+    control Born probability equal to the EH target-fibre sum `∑_i ‖fiberCtrl … i‖²` (with target
+    `ehModexpGroupTarget g y_inv N = (g^x · y_inv^y) % N`), at data width `foot`.  Pure composition of the
+    ladder linearity lift and the full-footprint marginal — no new content. -/
+theorem ehFaithfulModexp_fullFootprint_control_marginal
+    (w bits N numWin g ginv y_inv y_inv_inv a b : Nat) (ha : 0 < a) (hb : 0 < b) (c : ℕ → ℕ → ℂ)
+    (hw : 0 < w) (hbits : numWin * w = bits) (hN1 : 1 < N) (hN2 : 2 * N ≤ 2 ^ bits)
+    (hg : g * ginv % N = 1) (hyi : y_inv * y_inv_inv % N = 1)
+    (j k : ℕ) (hj : j < 2 ^ a) (hk : k < 2 ^ b) :
+    prob_partial_meas
+        (basis_vector (2 ^ (a + b))
+          (kron_vec_combine (⟨j, hj⟩ : Fin (2 ^ a)) (⟨k, hk⟩ : Fin (2 ^ b))).val)
+        (uc_eval (liftedTwoRegQFT a b (modNMulFoot w bits numWin))
+          * (uc_eval (twoRegWindowedModexpLadder w bits N numWin g ginv y_inv y_inv_inv a b)
+              * twoRegFullMulInputState w bits N numWin a b c (fun _ _ => 1)))
+      = ∑ i : Fin (2 ^ modNMulFoot w bits numWin),
+          Complex.normSq
+            (fiberCtrl a b (modNMulFoot w bits numWin) c
+              (fun x y => footTargetIdx w bits numWin (ehModexpGroupTarget g y_inv N x y)) i
+              (kron_vec_combine (⟨j, hj⟩ : Fin (2 ^ a)) (⟨k, hk⟩ : Fin (2 ^ b))) 0) := by
+  rw [twoRegWindowedModexpLadder_on_fullMulInputState w bits N numWin g ginv y_inv y_inv_inv a b c
+        hw hbits hN1 hN2 hg hyi]
+  exact prob_partial_meas_twoRegFullMulInput w bits N numWin a b ha hb c
+    (ehModexpGroupTarget g y_inv N) j k hj hk
+
+#verify_clean
+  FormalRV.Audit.GidneyEkera2021.EHFullFootprintMarginal.ehFaithfulModexp_fullFootprint_control_marginal
+
+end FormalRV.Audit.GidneyEkera2021.EHFullFootprintMarginal
