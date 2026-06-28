@@ -117,6 +117,18 @@ theorem ehConstStream_mul_inv_mod (g ginv y_inv y_inv_inv N a b i : Nat) (hN : 1
   · exact mul_pow_mod_one g ginv N (2 ^ (a - i - 1)) hN hg
   · exact mul_pow_mod_one y_inv y_inv_inv N (2 ^ (b - (i - a) - 1)) hN hyi
 
+/-- The EH constant stream is reduced mod `N`, hence `< N`. -/
+theorem ehConstStream_lt_N (g y_inv N a b i : Nat) (hN : 0 < N) :
+    ehConstStream g y_inv N a b i < N := by
+  unfold ehConstStream; split <;> exact Nat.mod_lt _ hN
+
+/-- The inverse EH constant stream is reduced mod `N`, hence `< N`. -/
+theorem ehConstStreamInv_lt_N (ginv y_inv_inv N a b i : Nat) (hN : 0 < N) :
+    ehConstStreamInv ginv y_inv_inv N a b i < N := by
+  unfold ehConstStreamInv; split <;> exact Nat.mod_lt _ hN
+
+#verify_clean FormalRV.Shor.EHConstStream.ehConstStream_lt_N
+#verify_clean FormalRV.Shor.EHConstStream.ehConstStreamInv_lt_N
 #verify_clean FormalRV.Shor.EHConstStream.ehConstStream_mul_inv_mod
 #verify_clean FormalRV.Shor.EHConstStream.ehConstStream_two_register_collapse
 #verify_clean FormalRV.Shor.EHConstStream.twoRegWindowedModexpLadder_factors_ehConstStream
