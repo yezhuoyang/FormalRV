@@ -415,35 +415,7 @@ theorem uc_well_typed_toUCom_of_Gate_WellTyped
     (dim : Nat) (g : Gate) (h : Gate.WellTyped dim g) :
     FormalRV.SQIRPort.uc_well_typed (Gate.toUCom dim g) := by
   unfold FormalRV.SQIRPort.uc_well_typed
-  induction g with
-  | I =>
-      -- Gate.WellTyped dim Gate.I = 0 < dim
-      show FormalRV.Framework.UCom.WellTyped dim
-            (BaseUCom.ID 0 : FormalRV.Framework.BaseUCom dim)
-      exact BaseUCom.ID_well_typed 0 h
-  | X q =>
-      -- Gate.WellTyped dim (Gate.X q) = q < dim
-      show FormalRV.Framework.UCom.WellTyped dim
-            (BaseUCom.X q : FormalRV.Framework.BaseUCom dim)
-      exact BaseUCom.X_well_typed q h
-  | CX c t =>
-      -- Gate.WellTyped dim (Gate.CX c t) = c < dim ∧ t < dim ∧ c ≠ t
-      obtain ⟨hc, ht, hct⟩ := h
-      show FormalRV.Framework.UCom.WellTyped dim
-            (BaseUCom.CNOT c t : FormalRV.Framework.BaseUCom dim)
-      exact BaseUCom.CNOT_well_typed c t hc ht hct
-  | CCX a b c =>
-      -- Gate.WellTyped dim (Gate.CCX a b c) = ... 6-tuple
-      obtain ⟨ha, hb, hc, hab, hac, hbc⟩ := h
-      show FormalRV.Framework.UCom.WellTyped dim
-            (BaseUCom.CCX a b c : FormalRV.Framework.BaseUCom dim)
-      exact BaseUCom.CCX_well_typed a b c ha hb hc hab hac hbc
-  | seq g₁ g₂ ih₁ ih₂ =>
-      -- Gate.WellTyped dim (Gate.seq g₁ g₂) = WellTyped dim g₁ ∧ WellTyped dim g₂
-      obtain ⟨h₁, h₂⟩ := h
-      show FormalRV.Framework.UCom.WellTyped dim
-            (FormalRV.Framework.UCom.seq (Gate.toUCom dim g₁) (Gate.toUCom dim g₂))
-      exact FormalRV.Framework.UCom.WellTyped.seq (ih₁ h₁) (ih₂ h₂)
+  exact FormalRV.BQAlgo.wellTyped_toUCom_of_Gate_WellTyped dim g h
 
 /-- **`f_modmult_gate_family` is `uc_well_typed` at every iterate.**
 The analog of `f_modmult_circuit_uc_well_typed` for our gate family

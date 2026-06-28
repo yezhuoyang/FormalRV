@@ -16,6 +16,7 @@
 import FormalRV.Core.Gate
 import FormalRV.Core.QuantumGate
 import FormalRV.Core.PadAction
+import FormalRV.Core.UnitaryOps
 -- NOTE: this import is needed for the generic `Gate` optimizer
 -- (`optimize_ccx_pair_top`, `optimize_full`, `optimize_to_fixpoint`,
 -- `has_ccx_pair`, `assoc_right_step`, ...), which currently lives in
@@ -512,5 +513,25 @@ theorem uc_eval_toUCom_assoc_right_iter {dim : Nat} (n : Nat) (g : Gate) :
     show uc_eval (Gate.toUCom dim (assoc_right_iter k (assoc_right_step g)))
          = uc_eval (Gate.toUCom dim g)
     rw [ih, uc_eval_toUCom_assoc_right_step]
+
+/-- **`Gate.WellTyped` ⟹ `UCom.WellTyped (Gate.toUCom …)` (Framework-level).**  The genuine structural
+    content, hosted low so consumers needn't import `MCPBridge`.
+    `FormalRV.Arithmetic.MCPBridge.uc_well_typed_toUCom_of_Gate_WellTyped` re-exports this with the
+    (defeq) `SQIRPort.uc_well_typed` conclusion. -/
+theorem wellTyped_toUCom_of_Gate_WellTyped
+    (dim : Nat) (g : Gate) (h : Gate.WellTyped dim g) :
+    UCom.WellTyped dim (Gate.toUCom dim g) := by
+  induction g with
+  | I => exact BaseUCom.ID_well_typed 0 h
+  | X q => exact BaseUCom.X_well_typed q h
+  | CX c t =>
+      obtain ⟨hc, ht, hct⟩ := h
+      exact BaseUCom.CNOT_well_typed c t hc ht hct
+  | CCX a b c =>
+      obtain ⟨ha, hb, hc, hab, hac, hbc⟩ := h
+      exact BaseUCom.CCX_well_typed a b c ha hb hc hab hac hbc
+  | seq g₁ g₂ ih₁ ih₂ =>
+      obtain ⟨h₁, h₂⟩ := h
+      exact UCom.WellTyped.seq (ih₁ h₁) (ih₂ h₂)
 
 end FormalRV.BQAlgo

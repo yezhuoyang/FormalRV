@@ -13,13 +13,13 @@
 -/
 import FormalRV.Shor.WindowedModNMulFootprint
 import FormalRV.Shor.GidneyInPlace.QPE.Proof.ControlStageBridge
-import FormalRV.Arithmetic.MCPBridge
 import FormalRV.Verifier.ProofGate
 
 namespace FormalRV.Shor.CtrlWindowedModNMulStep
 
 open FormalRV.Framework FormalRV.BQAlgo
 open FormalRV.Framework.BaseUCom (control)
+open FormalRV.BQAlgo (wellTyped_toUCom_of_Gate_WellTyped)
 open FormalRV.SQIRPort (map_qubits f_to_vec_congr controlBit)
 open FormalRV.Shor.WindowedCircuit (mulInputOf windowedModNMulGate)
 open FormalRV.BQAlgo.WindowedModNShor (windowedModNMulGate_wellTyped)
@@ -55,7 +55,7 @@ theorem controlled_mapShift_windowedModNMul_basis_action
       (by unfold modNMulFoot; omega)
   refine (control_shift_on_kron_basis hq
         (Gate.toUCom (modNMulFoot w bits numWin) (windowedModNMulGate w bits N numWin c cinv))
-        (uc_well_typed_toUCom_of_Gate_WellTyped (modNMulFoot w bits numWin)
+        (wellTyped_toUCom_of_Gate_WellTyped (modNMulFoot w bits numWin)
           (windowedModNMulGate w bits N numWin c cinv) hgwt)
         x (f_to_vec (modNMulFoot w bits numWin) (mulInputOf cuccaroAdder w bits numWin z))).trans ?_
   congr 1

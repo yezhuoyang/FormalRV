@@ -121,10 +121,67 @@ theorem twoReg_prod_pow_controlBit_collapse
     rw [dif_pos hr, dif_pos hr, controlBitNat_combine_low a b x y r hr (by omega)]
   rw [h1, h2, prod_pow_controlBit_eq_pow_val g a x, prod_pow_controlBit_eq_pow_val y_inv b y]
 
+/-- **Reduced-constant two-register collapse (mod N) — the form the CIRCUIT realises.**  The real gates
+    multiply by the already-reduced constants `g^(2^(a-q-1)) % N` / `y_inv^(2^(b-r-1)) % N`, each raised to
+    the control BIT (0 or 1).  Reducing the base mod N inside the product, then mod N, agrees with the
+    unreduced exact collapse (`Nat.pow_mod` per factor via `Finset.prod_nat_mod`), so the whole product
+    `% N` equals `(g^x · y_inv^y) % N`.  This is the bridge between the abstract value `(g^x·y_inv^y)%N`
+    and what the Task-3C ladder actually computes — NOT a silent reuse of the unreduced theorem. -/
+theorem twoReg_prod_reduced_controlBit_collapse_mod
+    (g y_inv a b N : Nat) (x : Fin (2 ^ a)) (y : Fin (2 ^ b)) :
+    ((∏ q ∈ Finset.range a,
+        (g ^ 2 ^ (a - q - 1) % N) ^ (if h : q < a then
+            controlBitNat (a + b) q (Nat.lt_of_lt_of_le h (Nat.le_add_right a b))
+              (kron_vec_combine x y)
+          else 0))
+      * (∏ r ∈ Finset.range b,
+        (y_inv ^ 2 ^ (b - r - 1) % N) ^ (if h : r < b then
+            controlBitNat (a + b) (a + r) (by omega) (kron_vec_combine x y)
+          else 0))) % N
+      = (g ^ x.val * y_inv ^ y.val) % N := by
+  -- Per-factor: `(base^k % N)^bit % N = base^(bit·k) % N`.
+  have key1 : (∏ q ∈ Finset.range a,
+        (g ^ 2 ^ (a - q - 1) % N) ^ (if h : q < a then
+            controlBitNat (a + b) q (Nat.lt_of_lt_of_le h (Nat.le_add_right a b))
+              (kron_vec_combine x y)
+          else 0)) % N
+      = (∏ q ∈ Finset.range a,
+        g ^ ((if h : q < a then
+              controlBitNat (a + b) q (Nat.lt_of_lt_of_le h (Nat.le_add_right a b))
+                (kron_vec_combine x y)
+            else 0) * 2 ^ (a - q - 1))) % N := by
+    rw [Finset.prod_nat_mod, Finset.prod_nat_mod (f := fun q =>
+      g ^ ((if h : q < a then
+              controlBitNat (a + b) q (Nat.lt_of_lt_of_le h (Nat.le_add_right a b))
+                (kron_vec_combine x y)
+            else 0) * 2 ^ (a - q - 1)))]
+    congr 1
+    apply Finset.prod_congr rfl
+    intro q _
+    rw [← Nat.pow_mod, ← pow_mul, Nat.mul_comm]
+  have key2 : (∏ r ∈ Finset.range b,
+        (y_inv ^ 2 ^ (b - r - 1) % N) ^ (if h : r < b then
+            controlBitNat (a + b) (a + r) (by omega) (kron_vec_combine x y)
+          else 0)) % N
+      = (∏ r ∈ Finset.range b,
+        y_inv ^ ((if h : r < b then
+              controlBitNat (a + b) (a + r) (by omega) (kron_vec_combine x y)
+            else 0) * 2 ^ (b - r - 1))) % N := by
+    rw [Finset.prod_nat_mod, Finset.prod_nat_mod (f := fun r =>
+      y_inv ^ ((if h : r < b then
+              controlBitNat (a + b) (a + r) (by omega) (kron_vec_combine x y)
+            else 0) * 2 ^ (b - r - 1)))]
+    congr 1
+    apply Finset.prod_congr rfl
+    intro r _
+    rw [← Nat.pow_mod, ← pow_mul, Nat.mul_comm]
+  rw [Nat.mul_mod, key1, key2, ← Nat.mul_mod, twoReg_prod_pow_controlBit_collapse]
+
 #verify_clean FormalRV.QPE.ControlBitProductCollapse.prod_pow_controlBit_eq_pow_val
 #verify_clean FormalRV.QPE.ControlBitProductCollapse.prod_pow_controlBit_eq_pow_val_mod
 #verify_clean FormalRV.QPE.ControlBitProductCollapse.controlBitNat_combine_high
 #verify_clean FormalRV.QPE.ControlBitProductCollapse.controlBitNat_combine_low
 #verify_clean FormalRV.QPE.ControlBitProductCollapse.twoReg_prod_pow_controlBit_collapse
+#verify_clean FormalRV.QPE.ControlBitProductCollapse.twoReg_prod_reduced_controlBit_collapse_mod
 
 end FormalRV.QPE.ControlBitProductCollapse
