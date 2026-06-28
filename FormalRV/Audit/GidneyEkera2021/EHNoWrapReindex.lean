@@ -205,7 +205,7 @@ theorem groupFibreSum_eq_ehCircuitMeasProb_of_noWrap (S : EHWeldSetting) (hnw : 
   · -- ∑ over reachable window = ∑ over ehE (off-window fibre amplitude is 0)
     refine Finset.sum_subset (Finset.filter_subset _ _) (fun e he hne => ?_)
     have hnotlo : ¬ (-((2 : ℤ) ^ S.ℓ * S.d) < e) := fun hlo => hne (Finset.mem_filter.mpr ⟨he, hlo⟩)
-    push_neg at hnotlo
+    rw [not_lt] at hnotlo
     rw [show qft2FiberAmp (S.ℓ + S.m) S.ℓ (ehInput S.ℓ S.m) (ehTarget S.d) j k e = 0 from ?_,
         Complex.normSq_zero]
     unfold qft2FiberAmp
