@@ -21,7 +21,8 @@ import FormalRV.Verifier.ProofGate
 namespace FormalRV.Audit.GidneyEkera2021.EHGroupFibreResidue
 
 open FormalRV.Audit.GidneyEkera2021.EkeraHastadFaithfulOracleWeld (EHWeldSetting ehModexpGroupTarget)
-open FormalRV.CFS.GroupResidue (groupTarget_eq_gpow gpow_mod_eq_of_exp_mod)
+open FormalRV.CFS.GroupResidue (groupTarget_eq_gpow gpow_mod_eq_of_exp_mod gpow_mod_eq_iff_residue)
+open FormalRV.QFT.TwoRegisterQFT (fiberCtrl qftCtrlAmp)
 
 /-- **EH group target is a pure power of `g`.**  Specializes `groupTarget_eq_gpow` to `EHWeldSetting`. -/
 theorem ehModexpGroupTarget_eq_gpow (S : EHWeldSetting) (x y : ℕ) :
@@ -38,7 +39,41 @@ theorem ehModexpGroupTarget_residue_class (S : EHWeldSetting) (x₁ y₁ x₂ y�
   rw [ehModexpGroupTarget_eq_gpow S x₁ y₁, ehModexpGroupTarget_eq_gpow S x₂ y₂]
   exact gpow_mod_eq_of_exp_mod S.g S.r S.N S.h_r_period _ _ h
 
+/-- The exponent residue carried by the EH group target: `(x + d·y·(r-1)) % r` (≡ `x − d·y mod r`). -/
+def ehResidueTarget (S : EHWeldSetting) (x y : ℕ) : ℕ := (x + S.d * y * (S.r - 1)) % S.r
+
+/-- **Task 1 — group fibre ↔ residue class (EH).**  For `ρ < r`, the group target hits the subgroup
+    element `g^ρ % N` exactly on the residue class `ehResidueTarget = ρ`.  Specializes the generic
+    `gpow_mod_eq_iff_residue` (needs the true-order minimality `S.h_r_minimal`). -/
+theorem ehModexpGroupTarget_eq_gpow_iff_residue (S : EHWeldSetting) (ρ : ℕ) (hρ : ρ < S.r) (x y : ℕ) :
+    ehModexpGroupTarget S.g S.y_inv S.N x y = S.g ^ ρ % S.N ↔ ehResidueTarget S x y = ρ := by
+  rw [ehModexpGroupTarget_eq_gpow S x y]
+  unfold ehResidueTarget
+  exact gpow_mod_eq_iff_residue S.g S.r S.N S.h_r_period S.h_r_pos S.h_r_minimal
+    (x + S.d * y * (S.r - 1)) ρ hρ
+
+/-- **Task 2 — the group `fiberCtrl` at a subgroup target IS the residue-class fibre amplitude.**
+    For `ρ < r` and a target index `i` with `i.val = g^ρ % N`, the control fibre amplitude of the EH
+    group oracle equals the sum over the residue-class fibre `{(x,y) : ehResidueTarget = ρ}` (same
+    summand `c x y • qftCtrlAmp`).  The group-element filter collapses to the residue filter via
+    `ehModexpGroupTarget_eq_gpow_iff_residue`.  Reusable; does NOT compute the probability. -/
+theorem fiberCtrl_eh_at_gpow_eq_residue (S : EHWeldSetting) (c : ℕ → ℕ → ℂ)
+    (ρ : ℕ) (hρ : ρ < S.r) (i : Fin (2 ^ S.bits)) (hi : i.val = S.g ^ ρ % S.N) :
+    fiberCtrl (S.ℓ + S.m) S.ℓ S.bits c (ehModexpGroupTarget S.g S.y_inv S.N) i
+      = ∑ x ∈ Finset.range (2 ^ (S.ℓ + S.m)),
+          ∑ y ∈ (Finset.range (2 ^ S.ℓ)).filter (fun y => ehResidueTarget S x y = ρ),
+            c x y • qftCtrlAmp (S.ℓ + S.m) S.ℓ x y := by
+  unfold fiberCtrl
+  refine Finset.sum_congr rfl (fun x _ => ?_)
+  refine Finset.sum_congr ?_ (fun y _ => rfl)
+  apply Finset.filter_congr
+  intro y _
+  rw [hi]
+  exact ehModexpGroupTarget_eq_gpow_iff_residue S ρ hρ x y
+
 #verify_clean FormalRV.Audit.GidneyEkera2021.EHGroupFibreResidue.ehModexpGroupTarget_eq_gpow
 #verify_clean FormalRV.Audit.GidneyEkera2021.EHGroupFibreResidue.ehModexpGroupTarget_residue_class
+#verify_clean FormalRV.Audit.GidneyEkera2021.EHGroupFibreResidue.ehModexpGroupTarget_eq_gpow_iff_residue
+#verify_clean FormalRV.Audit.GidneyEkera2021.EHGroupFibreResidue.fiberCtrl_eh_at_gpow_eq_residue
 
 end FormalRV.Audit.GidneyEkera2021.EHGroupFibreResidue

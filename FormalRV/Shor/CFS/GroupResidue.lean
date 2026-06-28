@@ -77,8 +77,9 @@ theorem gpow_mod_eq_of_exp_mod (g r N : ℕ) (h_period : g ^ r ≡ 1 [MOD N])
 
 /-- **Layer 2.2 — residue ↔ group element injection (true order).**  If `r` is the minimal positive
     period of `g` mod `N`, then distinct residues `< r` give distinct group elements:
-    `g^e1 % N = g^e2 % N → e1 = e2` for `e1, e2 < r`. -/
-theorem gpow_mod_eq_iff_exp_mod_of_minimal (g r N : ℕ) (h_period : g ^ r ≡ 1 [MOD N]) (_hr : 0 < r)
+    `g^e1 % N = g^e2 % N → e1 = e2` for `e1, e2 < r`.  (`g^· % N` is injective on `[0, r)`.) -/
+theorem gpow_mod_eq_injective_on_residues_of_minimal
+    (g r N : ℕ) (h_period : g ^ r ≡ 1 [MOD N]) (_hr : 0 < r)
     (h_min : ∀ s, 0 < s → s < r → ¬ (g ^ s ≡ 1 [MOD N]))
     (e1 e2 : ℕ) (h1 : e1 < r) (h2 : e2 < r) (heq : g ^ e1 % N = g ^ e2 % N) :
     e1 = e2 := by
@@ -104,8 +105,32 @@ theorem gpow_mod_eq_iff_exp_mod_of_minimal (g r N : ℕ) (h_period : g ^ r ≡ 1
   · exact aux e1 e2 h2 hle heq
   · exact (aux e2 e1 h1 hle heq.symm).symm
 
+/-- Backwards-compatible alias for the previous (misleading) name. -/
+alias gpow_mod_eq_iff_exp_mod_of_minimal := gpow_mod_eq_injective_on_residues_of_minimal
+
+/-- **Layer 3 core (generic) — exponent residue ↔ group element.**  Under minimality, for `ρ < r`:
+    `g^E % N = g^ρ % N ↔ E % r = ρ`.  The reusable bridge that turns a group-fibre membership condition
+    into a residue-class condition.  (`←` is `gpow_mod_eq_of_exp_mod`; `→` reduces both exponents mod `r`
+    and applies the residue injection.) -/
+theorem gpow_mod_eq_iff_residue (g r N : ℕ) (h_period : g ^ r ≡ 1 [MOD N]) (hr : 0 < r)
+    (h_min : ∀ s, 0 < s → s < r → ¬ (g ^ s ≡ 1 [MOD N]))
+    (E ρ : ℕ) (hρ : ρ < r) :
+    g ^ E % N = g ^ ρ % N ↔ E % r = ρ := by
+  constructor
+  · intro h
+    have hred : g ^ (E % r) % N = g ^ (ρ % r) % N :=
+      calc g ^ (E % r) % N = g ^ E % N := (gpow_modEq_gpow_mod g r N h_period E).symm
+        _ = g ^ ρ % N := h
+        _ = g ^ (ρ % r) % N := gpow_modEq_gpow_mod g r N h_period ρ
+    have hinj := gpow_mod_eq_injective_on_residues_of_minimal g r N h_period hr h_min
+      (E % r) (ρ % r) (Nat.mod_lt _ hr) (Nat.mod_lt _ hr) hred
+    rwa [Nat.mod_eq_of_lt hρ] at hinj
+  · intro h
+    exact gpow_mod_eq_of_exp_mod g r N h_period E ρ (by rw [h, Nat.mod_eq_of_lt hρ])
+
 #verify_clean FormalRV.CFS.GroupResidue.groupTarget_eq_gpow
 #verify_clean FormalRV.CFS.GroupResidue.gpow_mod_eq_of_exp_mod
-#verify_clean FormalRV.CFS.GroupResidue.gpow_mod_eq_iff_exp_mod_of_minimal
+#verify_clean FormalRV.CFS.GroupResidue.gpow_mod_eq_injective_on_residues_of_minimal
+#verify_clean FormalRV.CFS.GroupResidue.gpow_mod_eq_iff_residue
 
 end FormalRV.CFS.GroupResidue
