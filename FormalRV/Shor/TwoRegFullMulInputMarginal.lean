@@ -17,6 +17,7 @@
   (QFT), `twoRegFullMulInputState` (Shor), `f_to_vec` def, `funbool_to_nat(_lt)`.  No sorry/axioms/native.
 -/
 import FormalRV.Shor.TwoRegFullMulInputState
+import FormalRV.Shor.MulInputFootprintReadout
 import FormalRV.QFT.TwoRegisterQFT.CircuitMeasurement
 import FormalRV.Verifier.ProofGate
 
@@ -30,6 +31,10 @@ open FormalRV.Shor.WindowedModNMulFootprint (modNMulFoot)
 open FormalRV.QFT.TwoRegisterQFT
   (twoRegOracleState twoRegQFTMeasState liftedTwoRegQFT fiberCtrl prob_partial_meas_twoRegQFTMeasState)
 open FormalRV.Shor.TwoRegFullMulInputState (twoRegFullMulInputState)
+open FormalRV.BQAlgo (decodeReg)
+open FormalRV.Shor.WindowedCircuit (decodeReg_eq_mod_of_testBit)
+open FormalRV.Shor.MulInputFootprintReadout
+  (yRegIdx mulInputOf_yReg_testBit mulInputOf_yReg_decode funbool_to_nat_agree)
 
 /-- The basis-vector index that `f_to_vec foot (mulInputOf … v)` occupies. -/
 noncomputable def footTargetIdx (w bits numWin v : Nat) : Nat :=
@@ -73,7 +78,135 @@ theorem prob_partial_meas_twoRegFullMulInput
   exact prob_partial_meas_twoRegQFTMeasState a b (modNMulFoot w bits numWin) ha hb c
     (fun x y => footTargetIdx w bits numWin (tgt x y)) j k hj hk
 
+/-! ## Width-`bits` reindex: collapse the `foot`-fibres back to the compact `bits`-fibres. -/
+
+/-- The y-register bit positions lie inside the footprint (`cuccaroAdder.span bits = 2·bits+1`). -/
+theorem yRegIdx_lt_foot (w bits numWin i : Nat) (hbits : numWin * w = bits) (hi : i < bits) :
+    yRegIdx cuccaroAdder w bits i < modNMulFoot w bits numWin := by
+  have hspan : cuccaroAdder.span bits = 2 * bits + 1 := rfl
+  unfold yRegIdx modNMulFoot
+  rw [hspan]; omega
+
+/-- **`footTargetIdx` is injective on residues `< 2^bits`.**  Two footprint encodings with equal
+    `funbool_to_nat` value agree on `[0,foot)` (`funbool_to_nat_agree`), in particular on the y-register
+    (`yRegIdx_lt_foot`), so they decode to the same residue (`mulInputOf_yReg_testBit`/`decode`). -/
+theorem footTargetIdx_inj_of_lt (w bits numWin v₁ v₂ : Nat) (hbits : numWin * w = bits)
+    (h₁ : v₁ < 2 ^ bits) (h₂ : v₂ < 2 ^ bits)
+    (heq : footTargetIdx w bits numWin v₁ = footTargetIdx w bits numWin v₂) : v₁ = v₂ := by
+  unfold footTargetIdx at heq
+  have hagree := funbool_to_nat_agree (modNMulFoot w bits numWin) _ _ heq
+  have key : decodeReg (yRegIdx cuccaroAdder w bits) bits
+      (mulInputOf cuccaroAdder w bits numWin v₂) = v₁ % 2 ^ bits := by
+    apply decodeReg_eq_mod_of_testBit
+    intro i hi
+    rw [← mulInputOf_yReg_testBit cuccaroAdder w bits numWin v₁ hbits i hi]
+    exact (hagree (yRegIdx cuccaroAdder w bits i) (yRegIdx_lt_foot w bits numWin i hbits hi)).symm
+  rw [mulInputOf_yReg_decode cuccaroAdder w bits numWin v₂ hbits,
+      Nat.mod_eq_of_lt h₂, Nat.mod_eq_of_lt h₁] at key
+  exact key.symm
+
+/-- The injection of the compact `bits`-fibre indices into the full `foot`-fibre indices. -/
+noncomputable def footTargetFin (w bits numWin : Nat) (i : Fin (2 ^ bits)) :
+    Fin (2 ^ modNMulFoot w bits numWin) :=
+  ⟨footTargetIdx w bits numWin i.val, footTargetIdx_lt w bits numWin i.val⟩
+
+theorem footTargetFin_injective (w bits numWin : Nat) (hbits : numWin * w = bits) :
+    Function.Injective (footTargetFin w bits numWin) := by
+  intro i₁ i₂ h
+  have hv : footTargetIdx w bits numWin i₁.val = footTargetIdx w bits numWin i₂.val := by
+    have := congrArg Fin.val h; simpa [footTargetFin] using this
+  exact Fin.ext (footTargetIdx_inj_of_lt w bits numWin i₁.val i₂.val hbits i₁.isLt i₂.isLt hv)
+
+/-- A `foot`-fibre on the image index `footTargetFin i'` is exactly the compact `bits`-fibre `i'`
+    (the filter `footTargetIdx (tgt x y) = footTargetIdx i'` collapses to `tgt x y = i'` by injectivity). -/
+theorem fiberCtrl_foot_eq_bits (w bits numWin a b : Nat) (hbits : numWin * w = bits)
+    (c : ℕ → ℕ → ℂ) (tgt : ℕ → ℕ → ℕ) (htgt : ∀ x y, tgt x y < 2 ^ bits) (i' : Fin (2 ^ bits)) :
+    fiberCtrl a b (modNMulFoot w bits numWin) c
+        (fun x y => footTargetIdx w bits numWin (tgt x y)) (footTargetFin w bits numWin i')
+      = fiberCtrl a b bits c tgt i' := by
+  unfold fiberCtrl
+  refine Finset.sum_congr rfl (fun x _ => ?_)
+  refine Finset.sum_congr ?_ (fun y _ => rfl)
+  apply Finset.filter_congr
+  intro y hy
+  rw [Finset.mem_range] at hy
+  simp only [footTargetFin]
+  constructor
+  · intro he; exact footTargetIdx_inj_of_lt w bits numWin (tgt x y) i'.val hbits (htgt x y) i'.isLt he
+  · intro he; rw [he]
+
+/-- **Fibre reindex.**  The `foot`-fibre Born sum collapses to the compact `bits`-fibre Born sum: image
+    fibres match (`fiberCtrl_foot_eq_bits`), off-image fibres are empty hence zero. -/
+theorem fiberCtrl_foot_reindex (w bits numWin a b : Nat) (hbits : numWin * w = bits)
+    (c : ℕ → ℕ → ℂ) (tgt : ℕ → ℕ → ℕ) (htgt : ∀ x y, tgt x y < 2 ^ bits)
+    (v0 : Fin (2 ^ (a + b))) :
+    (∑ i : Fin (2 ^ modNMulFoot w bits numWin),
+        Complex.normSq
+          (fiberCtrl a b (modNMulFoot w bits numWin) c
+            (fun x y => footTargetIdx w bits numWin (tgt x y)) i v0 0))
+      = ∑ i : Fin (2 ^ bits), Complex.normSq (fiberCtrl a b bits c tgt i v0 0) := by
+  symm
+  have hinj : ∀ i₁ ∈ (Finset.univ : Finset (Fin (2 ^ bits))), ∀ i₂ ∈ Finset.univ,
+      footTargetFin w bits numWin i₁ = footTargetFin w bits numWin i₂ → i₁ = i₂ :=
+    fun i₁ _ i₂ _ h => footTargetFin_injective w bits numWin hbits h
+  calc
+    (∑ i' : Fin (2 ^ bits), Complex.normSq (fiberCtrl a b bits c tgt i' v0 0))
+        = ∑ i' : Fin (2 ^ bits),
+            Complex.normSq
+              (fiberCtrl a b (modNMulFoot w bits numWin) c
+                (fun x y => footTargetIdx w bits numWin (tgt x y))
+                (footTargetFin w bits numWin i') v0 0) := by
+          refine Finset.sum_congr rfl (fun i' _ => ?_)
+          rw [fiberCtrl_foot_eq_bits w bits numWin a b hbits c tgt htgt i']
+      _ = ∑ i ∈ (Finset.univ.image (footTargetFin w bits numWin)),
+            Complex.normSq
+              (fiberCtrl a b (modNMulFoot w bits numWin) c
+                (fun x y => footTargetIdx w bits numWin (tgt x y)) i v0 0) := by
+          rw [Finset.sum_image hinj]
+      _ = ∑ i : Fin (2 ^ modNMulFoot w bits numWin),
+            Complex.normSq
+              (fiberCtrl a b (modNMulFoot w bits numWin) c
+                (fun x y => footTargetIdx w bits numWin (tgt x y)) i v0 0) := by
+          refine Finset.sum_subset (Finset.subset_univ _) ?_
+          intro i _ hi
+          -- off the image, the foot-fibre is the zero matrix ⇒ 0
+          have hzero : fiberCtrl a b (modNMulFoot w bits numWin) c
+              (fun x y => footTargetIdx w bits numWin (tgt x y)) i = 0 := by
+            unfold fiberCtrl
+            refine Finset.sum_eq_zero (fun x _ => ?_)
+            rw [Finset.filter_false_of_mem ?_, Finset.sum_empty]
+            intro y hy hcontra
+            rw [Finset.mem_range] at hy
+            exact hi (Finset.mem_image.mpr
+              ⟨⟨tgt x y, htgt x y⟩, Finset.mem_univ _,
+               Fin.ext (by simpa [footTargetFin] using hcontra)⟩)
+          rw [hzero]; simp
+
+/-- **Task 4C step B (width-`bits`): the full-footprint marginal equals the compact `twoRegQFTMeasState`
+    control Born probability.**  Combines `prob_partial_meas_twoRegFullMulInput` (foot-fibre form) with the
+    `fiberCtrl_foot_reindex` collapse and the existing compact headline (reversed). -/
+theorem prob_partial_meas_twoRegFullMulInput_eq_compact
+    (w bits N numWin a b : Nat) (ha : 0 < a) (hb : 0 < b) (hbits : numWin * w = bits)
+    (c : ℕ → ℕ → ℂ) (tgt : ℕ → ℕ → ℕ) (htgt : ∀ x y, tgt x y < 2 ^ bits)
+    (j k : ℕ) (hj : j < 2 ^ a) (hk : k < 2 ^ b) :
+    prob_partial_meas
+        (basis_vector (2 ^ (a + b))
+          (kron_vec_combine (⟨j, hj⟩ : Fin (2 ^ a)) (⟨k, hk⟩ : Fin (2 ^ b))).val)
+        (uc_eval (liftedTwoRegQFT a b (modNMulFoot w bits numWin))
+          * twoRegFullMulInputState w bits N numWin a b c tgt)
+      = prob_partial_meas
+          (basis_vector (2 ^ (a + b))
+            (kron_vec_combine (⟨j, hj⟩ : Fin (2 ^ a)) (⟨k, hk⟩ : Fin (2 ^ b))).val)
+          (twoRegQFTMeasState a b bits c tgt) := by
+  rw [prob_partial_meas_twoRegFullMulInput w bits N numWin a b ha hb c tgt j k hj hk,
+      fiberCtrl_foot_reindex w bits numWin a b hbits c tgt htgt
+        (kron_vec_combine (⟨j, hj⟩ : Fin (2 ^ a)) (⟨k, hk⟩ : Fin (2 ^ b)))]
+  exact (prob_partial_meas_twoRegQFTMeasState a b bits ha hb c tgt j k hj hk).symm
+
 #verify_clean FormalRV.Shor.TwoRegFullMulInputMarginal.twoRegFullMulInputState_eq_oracleState
 #verify_clean FormalRV.Shor.TwoRegFullMulInputMarginal.prob_partial_meas_twoRegFullMulInput
+#verify_clean FormalRV.Shor.TwoRegFullMulInputMarginal.footTargetIdx_inj_of_lt
+#verify_clean FormalRV.Shor.TwoRegFullMulInputMarginal.fiberCtrl_foot_reindex
+#verify_clean FormalRV.Shor.TwoRegFullMulInputMarginal.prob_partial_meas_twoRegFullMulInput_eq_compact
 
 end FormalRV.Shor.TwoRegFullMulInputMarginal
