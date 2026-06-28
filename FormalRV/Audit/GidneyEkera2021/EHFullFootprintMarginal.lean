@@ -9,10 +9,12 @@
     • `prob_partial_meas_twoRegFullMulInput` (the QFT-measured control Born marginal of that full-footprint
       state is the `fiberCtrl` fibre sum, at data width `foot = modNMulFoot …`).
 
-  Honest scope: this is the marginal in the SAME `fiberCtrl` form the compact consumer produces, but at width
-  `foot` with the encoded target `footTargetIdx ∘ ehModexpGroupTarget`.  The numeric reindex to the width-`bits`
-  compact fibres (via `mulInputOf` injectivity) is NOT done here; and this ladder is NOT the optimized GE2021
-  nested exponent-window/coset/runway resource circuit, so this is NOT welded to the GE2021 resource count.
+  Scope: the width-`bits` reindex is now CLOSED — `…_eq_compact_marginal` and
+  `…_composedCircuit_eq_compact_marginal` give the marginal EQUAL to the compact width-`bits`
+  `twoRegQFTMeasState a b bits c (ehModexpGroupTarget g y_inv N)`.  STILL OPEN (separate, larger targets):
+  the analytic `GoodGroupFibreSumBound` (mod-`r` Lemma 7, needed for unconditional EH success) and the weld to
+  the optimized GE2021 nested exponent-window/coset/runway resource circuit (this is the flat
+  windowed-multiplier ladder, NOT that resource circuit).
 -/
 import FormalRV.Shor.TwoRegFullMulInputState
 import FormalRV.Shor.TwoRegFullMulInputMarginal

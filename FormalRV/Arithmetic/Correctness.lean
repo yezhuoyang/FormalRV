@@ -335,3 +335,30 @@ theorem f_to_vec_congr (n : Nat) (f g : Nat → Bool)
   rw [FormalRV.Framework.funbool_to_nat_congr n f g hfg]
 
 end FormalRV.SQIRPort
+
+namespace FormalRV.Framework
+
+/-- **Binary-digit uniqueness.**  Two bit-functions with equal `funbool_to_nat n` value agree on `[0,n)`.
+    Generic (depends only on `funbool_to_nat_succ`).  Canonical low home, next to `funbool_to_nat_congr`
+    (the converse).  NB: an identical lemma is also present as
+    `FormalRV.Shor.GidneyInPlace.GatePerm.funbool_to_nat_agree`; that GidneyInPlace copy can later be made
+    to reuse this one (kept separate for now to avoid GidneyInPlace churn). -/
+theorem funbool_to_nat_agree (n : Nat) (f g : Nat → Bool)
+    (h : funbool_to_nat n f = funbool_to_nat n g) :
+    ∀ k, k < n → f k = g k := by
+  induction n with
+  | zero => intro k hk; omega
+  | succ m ih =>
+      rw [funbool_to_nat_succ, funbool_to_nat_succ] at h
+      have h1 : (if f m then (1 : Nat) else 0) < 2 := by split <;> omega
+      have h2 : (if g m then (1 : Nat) else 0) < 2 := by split <;> omega
+      have hA : funbool_to_nat m f = funbool_to_nat m g := by omega
+      have hbit : f m = g m := by
+        have hb : (if f m then (1 : Nat) else 0) = (if g m then (1 : Nat) else 0) := by omega
+        by_cases hfm : f m <;> by_cases hgm : g m <;> simp_all
+      intro k hk
+      rcases Nat.lt_or_ge k m with hkm | hkm
+      · exact ih hA k hkm
+      · rw [show k = m by omega]; exact hbit
+
+end FormalRV.Framework

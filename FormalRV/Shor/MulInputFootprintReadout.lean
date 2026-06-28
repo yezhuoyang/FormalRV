@@ -17,6 +17,7 @@
 -/
 import FormalRV.Arithmetic.Windowed.WindowedCircuitCorrect
 import FormalRV.Arithmetic.Windowed.WindowedInPlace
+import FormalRV.Arithmetic.Correctness  -- canonical home of `FormalRV.Framework.funbool_to_nat_agree`
 import FormalRV.Verifier.ProofGate
 
 namespace FormalRV.Shor.MulInputFootprintReadout
@@ -58,32 +59,12 @@ theorem mulInputOf_inj_of_lt (A : Adder) (w bits numWin v₁ v₂ : Nat)
   rw [heq, mulInputOf_yReg_decode_of_lt A w bits numWin v₂ hbits h₂] at d
   exact d.symm
 
-/-- **Binary-digit uniqueness.**  Two bit-functions with equal `funbool_to_nat n` value agree on `[0,n)`.
-    Generic (depends only on `funbool_to_nat_succ`).  NB: an identical lemma is currently buried as
-    `FormalRV.Shor.GidneyInPlace.GatePerm.funbool_to_nat_agree`; it should eventually be unified into
-    `Core` — re-proved here (low, no GidneyInPlace dep) per the "do not import GidneyInPlace into the
-    QFT/marginal path" constraint. -/
-theorem funbool_to_nat_agree (n : Nat) (f g : Nat → Bool)
-    (h : FormalRV.Framework.funbool_to_nat n f = FormalRV.Framework.funbool_to_nat n g) :
-    ∀ k, k < n → f k = g k := by
-  induction n with
-  | zero => intro k hk; omega
-  | succ m ih =>
-      rw [FormalRV.Framework.funbool_to_nat_succ, FormalRV.Framework.funbool_to_nat_succ] at h
-      have h1 : (if f m then (1 : Nat) else 0) < 2 := by split <;> omega
-      have h2 : (if g m then (1 : Nat) else 0) < 2 := by split <;> omega
-      have hA : FormalRV.Framework.funbool_to_nat m f = FormalRV.Framework.funbool_to_nat m g := by omega
-      have hbit : f m = g m := by
-        have hb : (if f m then (1 : Nat) else 0) = (if g m then (1 : Nat) else 0) := by omega
-        by_cases hfm : f m <;> by_cases hgm : g m <;> simp_all
-      intro k hk
-      rcases Nat.lt_or_ge k m with hkm | hkm
-      · exact ih hA k hkm
-      · rw [show k = m by omega]; exact hbit
+-- `funbool_to_nat_agree` (binary-digit uniqueness) now lives canonically in
+-- `FormalRV/Arithmetic/Correctness.lean` (namespace `FormalRV.Framework`, next to `funbool_to_nat_congr`);
+-- it is re-exported into scope here via the `open FormalRV.Framework` above.
 
 #verify_clean FormalRV.Shor.MulInputFootprintReadout.mulInputOf_yReg_testBit
 #verify_clean FormalRV.Shor.MulInputFootprintReadout.mulInputOf_yReg_decode_of_lt
 #verify_clean FormalRV.Shor.MulInputFootprintReadout.mulInputOf_inj_of_lt
-#verify_clean FormalRV.Shor.MulInputFootprintReadout.funbool_to_nat_agree
 
 end FormalRV.Shor.MulInputFootprintReadout

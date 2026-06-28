@@ -9,9 +9,12 @@
   and its control Born marginal is the EXISTING `prob_partial_meas_twoRegQFTMeasState` fibre sum — no new
   regroup/orthogonality proof needed (maximal reuse).
 
-  This is the "full-footprint marginal in the same fibreCtrl form the compact consumer produces" deliverable.
-  The remaining numeric equivalence to the width-`bits` compact target (reindexing the `foot`-fibres back to
-  `bits`-fibres via the injectivity `mulInputOf_inj_of_lt`) is a SEPARATE follow-up (see report).
+  The numeric equivalence to the width-`bits` compact target is now ALSO CLOSED here
+  (`prob_partial_meas_twoRegFullMulInput_eq_compact`): the `foot`-fibres are reindexed back to the `bits`-fibres
+  via the injectivity of `footTargetIdx` on residues `< 2^bits` (`footTargetIdx_inj_of_lt`,
+  `fiberCtrl_foot_reindex`), and a single composed circuit `ladderThenQFT` packages ladder ; lifted-QFT.
+  STILL OPEN (separate, larger targets): the analytic `GoodGroupFibreSumBound` (mod-`r` Lemma 7) and the weld
+  to the optimized GE2021 nested exponent-window/coset/runway resource circuit.
 
   Reuse only: `twoRegOracleState`/`twoRegQFTMeasState`/`fiberCtrl`/`prob_partial_meas_twoRegQFTMeasState`
   (QFT), `twoRegFullMulInputState` (Shor), `f_to_vec` def, `funbool_to_nat(_lt)`.  No sorry/axioms/native.
@@ -36,7 +39,8 @@ open FormalRV.Shor.TwoRegWindowedModexpLadder (twoRegWindowedModexpLadder)
 open FormalRV.BQAlgo (decodeReg)
 open FormalRV.Shor.WindowedCircuit (decodeReg_eq_mod_of_testBit)
 open FormalRV.Shor.MulInputFootprintReadout
-  (yRegIdx mulInputOf_yReg_testBit mulInputOf_yReg_decode funbool_to_nat_agree)
+  (yRegIdx mulInputOf_yReg_testBit mulInputOf_yReg_decode)
+open FormalRV.Framework (funbool_to_nat_agree)
 
 /-- The basis-vector index that `f_to_vec foot (mulInputOf … v)` occupies. -/
 noncomputable def footTargetIdx (w bits numWin v : Nat) : Nat :=
