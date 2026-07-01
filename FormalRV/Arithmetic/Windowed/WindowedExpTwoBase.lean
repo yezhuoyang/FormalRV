@@ -24,7 +24,7 @@ theorem expMulInputOf_irrel_below_eBase (A : Adder) (wE wM bits numWin numExpWin
     expMulInputOf A wE wM bits numWin numExpWin y e p
       = expMulInputOf A wE wM bits numWin numExpWin y e' p := by
   unfold expMulInputOf
-  split_ifs <;> first | rfl | omega
+  split_ifs <;> rfl
 
 /-- **★ Cuccaro `ExpReady` → `expMulInputOf` bridge (below `eBase`).**  An `ExpReady` state equals the clean
     input encoding `expMulInputOf … V e'` (for ANY exponent `e'`) on the shared region `< eBaseDefault`:
