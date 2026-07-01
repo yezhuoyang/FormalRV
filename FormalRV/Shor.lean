@@ -50,6 +50,12 @@ import FormalRV.Shor.GidneyCheapModMulInPlace
 import FormalRV.Shor.GidneyCheapModMulShor
 import FormalRV.Shor.MeasuredBabbushWindowedShorCapstone
 import FormalRV.Shor.MeasuredBabbushWindowedModExpResource
+-- Reusable measured→reversible Shor transport layers (shared by the CainXu2026 capstones).
+import FormalRV.Shor.MeasuredEqRevShorFactoring
+import FormalRV.Shor.MeasuredQPE
+import FormalRV.Shor.MeasuredQPECircuit
+-- Reusable controlled measured Gidney keystone (toward a controlled measured-QPE stage).
+import FormalRV.Shor.GidneyCheapControlledModMul
 -- The two ripple-adder-lineage modular multipliers as instances of the
 -- canonical `EncodeRoundTripModMul` multiplier interface.
 import FormalRV.Shor.MultiplierInstances

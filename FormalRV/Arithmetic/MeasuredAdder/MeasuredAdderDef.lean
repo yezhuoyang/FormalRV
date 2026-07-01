@@ -667,8 +667,10 @@ clean input equals `adder_input_F (n+2) (if cval=1 then a else 0) b` on every
 adder-block index. -/
 
 /-- The mask cascade of length `k` leaves any index `q` disjoint from its read
-targets (`q ≠ read_idx j` for `j < k`) unchanged. -/
-private theorem ctrlMaskRead_preserves_non_read (ctrl : Nat) :
+targets (`q ≠ read_idx j` for `j < k`) unchanged.  (PUBLIC: reused by
+`Shor.GidneyCheapControlledModMul` to frame the mask off the fixup-flag ancilla when composing the
+mask with the modular keystone; keep the public API of `ctrlMaskRead` internals narrow.) -/
+theorem ctrlMaskRead_preserves_non_read (ctrl : Nat) :
     ∀ (k : Nat) (f : Nat → Bool) (q : Nat), (∀ j, j < k → q ≠ read_idx j) →
       Gate.applyNat (ctrlMaskRead ctrl k) f q = f q := by
   intro k

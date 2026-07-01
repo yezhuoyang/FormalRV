@@ -123,6 +123,15 @@ theorem partialMeasDensity_outer {full_dim : Nat} (m_dim x : Nat)
   -- proof irrelevance on the `< full_dim` witness — `congr` closes it.
   congr 2
 
+/-- **`prob_partial_meas` is invariant under a dimension `QState.cast`.**  `prob_partial_meas` only
+    ever reads the joint state at column `0`, so reindexing the joint register along a dimension
+    equality `A = B` (as `Shor_final_state` does, casting the natural QPE dimension `2^(m+(n+anc))` to
+    `2^m·2^n·2^anc`) leaves the outcome distribution unchanged. -/
+theorem prob_partial_meas_cast {m_dim A B : Nat} (h : A = B)
+    (ψ : QState m_dim) (φ : QState A) :
+    prob_partial_meas ψ (QState.cast h φ) = prob_partial_meas ψ φ := by
+  subst h; rfl
+
 /-! ## §2. The density success-probability of a measured circuit. -/
 
 /-- **The factoring-success probability of a MEASURED circuit**, read off the density `ρ` it outputs:
@@ -206,6 +215,49 @@ theorem shor_factoring_succeeds_density
   rw [h_meas, factoringSuccessProbDensity_shor a N m n anc f]
   exact shor_factoring_succeeds_good_base h_setting h_modmul h_wt hN hr_even hgood
 
+/-- **★ CIRCUIT-SHAPED TRANSPORT — an actual measured `BaseCom` circuit `C` that realizes the Shor
+    QPE state factors N. ★**  For a measured circuit `C : BaseCom (m + (n + anc))` (the QPE
+    register dimension) with input density `ρ₀`, if its density output `c_eval C ρ₀` equals
+    the pure density of the reversible QPE final state `uc_eval (QPE_var_lsb m (n+anc) f) (Shor_initial_state …)`,
+    then the measured circuit's OWN density factoring-success probability
+    `factoringSuccessProbDensity a N m (c_eval C ρ₀)` — read off `C`'s output — attains `≥ κ/(log₂N)⁴`
+    and a nontrivial factor exists.  Unlike `shor_factoring_succeeds_density`, the conclusion ranges
+    over `c_eval C ρ₀` for a REAL `BaseCom` circuit `C`, not an arbitrary density.
+
+    HONEST on `h_output`: this is an OUTPUT-STATE equality on the ONE input `ρ₀` — it is NOT a full
+    superoperator/channel equality on all inputs.  Output equality on the Shor initial density is
+    exactly what Shor success needs, but the hypothesis does not assert `c_eval C = c_eval C'` as
+    channels.  Reuses `shor_factoring_succeeds_good_base` (no duplicated number theory); the
+    `2^(m+(n+anc))` ↔ `2^m·2^n·2^anc` dimension bridge is `prob_partial_meas_cast`.  `h_modmul` is on
+    the REVERSIBLE family `f` (discharged by `VerifiedModMulFamily.mmi` at the call site).  This is
+    the reusable transport a full type-A theorem instantiates once `h_output` is discharged for a
+    concrete named measured QPE circuit. -/
+theorem shor_factoring_succeeds_measured_channel
+    {a r N m n anc : Nat} {f : Nat → SQIRPort.BaseUCom (n + anc)}
+    (C : BaseCom (m + (n + anc))) (ρ₀ : DensityMat (m + (n + anc)))
+    (h_output : c_eval C ρ₀
+        = pureDensity (SQIRPort.uc_eval (QPE_var_lsb m (n + anc) f) (Shor_initial_state m n anc)))
+    (h_setting : BasicSettingRelaxed a r N m n)
+    (h_modmul : ModMulImpl a N n anc f)
+    (h_wt : ∀ i, i < m → uc_well_typed (f i))
+    (hN : 1 < N) (hr_even : Even r)
+    (hgood : ¬ (a : ℤ) ^ (r / 2) ≡ -1 [ZMOD (N : ℤ)]) :
+    factoringSuccessProbDensity a N m (c_eval C ρ₀) ≥ κ / (Nat.log2 N : ℝ) ^ 4
+    ∧ ∃ d : ℕ, d ∣ N ∧ 1 < d ∧ d < N := by
+  have hbridge : factoringSuccessProbDensity a N m (c_eval C ρ₀) = factoringSuccessProb a N m n anc f := by
+    rw [h_output]
+    unfold factoringSuccessProbDensity factoringSuccessProb
+    refine Finset.sum_congr rfl (fun x hx => ?_)
+    rw [partialMeasDensity_outer (2 ^ m) x (pow_dvd_pow 2 (Nat.le_add_right m (n + anc)))
+          (Finset.mem_range.mp hx)
+          (SQIRPort.uc_eval (QPE_var_lsb m (n + anc) f) (Shor_initial_state m n anc))]
+    congr 1
+    exact (prob_partial_meas_cast (by rw [pow_add, pow_add, mul_assoc])
+            (SQIRPort.basis_vector (2 ^ m) x)
+            (SQIRPort.uc_eval (QPE_var_lsb m (n + anc) f) (Shor_initial_state m n anc))).symm
+  rw [hbridge]
+  exact shor_factoring_succeeds_good_base h_setting h_modmul h_wt hN hr_even hgood
+
 /-! ## §4. Reversible-side transport congruences (the factoring analogues of the existing
        `probability_of_success` transfers in `OrderFinding/ProbabilityTransfer.lean`). -/
 
@@ -238,6 +290,11 @@ end FormalRV.Shor.MeasuredQPE
 -- ✅ TRANSPORT: a measured circuit realizing the reversible QPE pure final state has density
 --    factoring-success ≥ κ/(log₂N)⁴ ∧ a factor exists (coherent channel-equality is the explicit hypothesis):
 #verify_clean FormalRV.Shor.MeasuredQPE.shor_factoring_succeeds_density
+-- ✅ CIRCUIT-SHAPED TRANSPORT: the conclusion ranges over `c_eval C ρ₀` for a REAL `BaseCom` circuit C
+--    (`factoringSuccessProbDensity a N m (c_eval C ρ₀) ≥ κ/(log₂N)⁴ ∧ a factor exists`), given the coherent
+--    channel-equality of THAT circuit with the reversible QPE state:
+#verify_clean FormalRV.Shor.MeasuredQPE.prob_partial_meas_cast
+#verify_clean FormalRV.Shor.MeasuredQPE.shor_factoring_succeeds_measured_channel
 -- ✅ reversible-side factoring transport congruences:
 #verify_clean FormalRV.Shor.MeasuredQPE.factoringSuccessProb_congr
 #verify_clean FormalRV.Shor.MeasuredQPE.factoringSuccessProb_congr_via_uc_eval

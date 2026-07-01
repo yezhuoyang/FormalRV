@@ -41,6 +41,8 @@
 -/
 import FormalRV.Shor.GidneyCheapModMulShor
 import FormalRV.Shor.MeasuredEqRevShorFactoring
+import FormalRV.Shor.MeasuredQPE
+import FormalRV.Shor.MeasuredQPECircuit
 import FormalRV.Verifier
 
 namespace FormalRV.Audit.CainXu2026
@@ -56,6 +58,8 @@ open FormalRV.Shor.GidneyCheapModMulInPlace
 open FormalRV.Shor.GidneyCheapModMulShor
 open FormalRV.Shor.EGateToUnitaryBridge
 open FormalRV.Shor.MeasuredEqRevShorFactoring
+open FormalRV.Shor.MeasuredQPE
+open FormalRV.Shor.MeasuredQPECircuit
 open FormalRV.NumberTheory.ShorFactoring
 open VerifiedShor
 open Matrix
@@ -210,6 +214,105 @@ theorem cainxu_gidney_measured_capstone
           toffoli_gcMulEncodeGate w n ((a ^ (2 ^ i)) % N) (modInv N (a ^ (2 ^ i))) N numWin),
         Finset.sum_const, Finset.card_range, smul_eq_mul]
 
+/-! ## §4. Toward type A — CIRCUIT-SHAPED density factoring on the measured Gidney circuit's output.
+
+The capstone above (like `cainxu_logical_circuit_correct`) is TYPE B: (3) bounds the reversible
+`.rev.family`.  Instantiating the reusable circuit-shaped transport
+`MeasuredQPE.shor_factoring_succeeds_measured_channel`, the theorem below instead states the factoring
+bound on the DENSITY OUTPUT `c_eval C ρ₀` of an ACTUAL measured `BaseCom` circuit `C` — MODULO the
+single OUTPUT-STATE obligation `h_output` that `C`'s output on the Shor initial density equals the
+reversible QPE pure final state (an output-state equality on ONE input, NOT a full superoperator
+equality).  It is honestly an INTERMEDIATE: everything is discharged EXCEPT `h_output`, and `C` is
+a GENERIC measured circuit here (the NAMED `measuredQPE_var_lsb_from_stageAt` object is used instead
+in `cainxu_gidney_named_measuredQPE_of_output_eq` below).  Reaching full type A means (i) a NAMED
+measured QPE `BaseCom` (done: `MeasuredQPECircuit.measuredQPE_var_lsb_from_stageAt`, with the
+reversible-stage sanity guardrail), and (ii) discharging `h_output` for CONCRETE measured controlled
+Gidney stages via a coherent channel for `gcMulEncodeGate` (cf. `MeasuredCoherentCircuit` for the
+Cuccaro multiplier; ~60–120 lemmas for the Gidney path). -/
+
+/-- **INTERMEDIATE (not yet type A) — the measured circuit's OWN density factoring probability,
+    circuit-shaped, modulo the output-state obligation.**  Instantiates the reusable transport
+    `MeasuredQPE.shor_factoring_succeeds_measured_channel` at the paper-faithful Gidney family
+    `cainxuGidneyMeasuredWitness.rev.family`.  For an ACTUAL measured circuit
+    `C : BaseCom (m + ((n+1) + anc))` with input density `ρ₀`, IF its output `c_eval C ρ₀`
+    equals the reversible QPE pure final density
+    `uc_eval (QPE_var_lsb … .rev.family) (Shor_initial_state …)` (the OUTPUT-STATE obligation
+    `h_output` for THIS circuit on this ONE input — the thing a full type-A theorem must still
+    discharge; NOT a full channel equality), THEN the MEASURED circuit's OWN density
+    factoring-success probability `factoringSuccessProbDensity a N m (c_eval C ρ₀)` — read off `C`'s
+    output — attains `≥ κ/(log₂N)⁴` and a factor exists.  Unlike the earlier arbitrary-`ρ_meas` form,
+    the conclusion ranges over `c_eval C ρ₀` for a REAL `BaseCom`.  The `ModMulImpl` is the
+    arithmetic-derived `.rev.mmi` (no free oracle); the ONLY un-discharged input is `h_output`.  `C`
+    is a generic measured circuit here — the NAMED object version is
+    `cainxu_gidney_named_measuredQPE_of_output_eq` below. -/
+theorem cainxu_gidney_measured_density_factoring_of_channel
+    (w n numWin N a ainv0 r m : Nat)
+    (hw : 0 < w) (hbits : numWin * w = n + 1)
+    (hN1 : 1 < N) (hN2 : 2 * N ≤ 2 ^ (n + 1)) (h_inv0 : a * ainv0 % N = 1)
+    (h_setting : ShorSetting a r N m (n + 1))
+    (hr_even : Even r) (hgood : ¬ (a : ℤ) ^ (r / 2) ≡ -1 [ZMOD (N : ℤ)])
+    (C : BaseCom (m + ((n + 1) + cainxuGidneyMeasuredAnc w n)))
+    (ρ₀ : DensityMat (m + ((n + 1) + cainxuGidneyMeasuredAnc w n)))
+    (h_output : c_eval C ρ₀ = pureDensity (SQIRPort.uc_eval
+        (QPE_var_lsb m ((n + 1) + cainxuGidneyMeasuredAnc w n)
+          (cainxuGidneyMeasuredWitness w n numWin N a ainv0 hw hbits hN1 hN2 h_inv0).rev.family)
+        (Shor_initial_state m (n + 1) (cainxuGidneyMeasuredAnc w n)))) :
+    factoringSuccessProbDensity a N m (c_eval C ρ₀) ≥ κ / (Nat.log2 N : ℝ) ^ 4
+    ∧ ∃ d : ℕ, d ∣ N ∧ 1 < d ∧ d < N :=
+  shor_factoring_succeeds_measured_channel C ρ₀ h_output h_setting
+    (cainxuGidneyMeasuredWitness w n numWin N a ainv0 hw hbits hN1 hN2 h_inv0).rev.mmi
+    (fun i _ =>
+      (cainxuGidneyMeasuredWitness w n numWin N a ainv0 hw hbits hN1 hN2 h_inv0).rev.wellTyped i)
+    hN1 hr_even hgood
+
+/-- **NAMED measured-QPE object, Cain/Xu (INTERMEDIATE toward type A).**  Instantiates the reusable
+    named-object transport `MeasuredQPECircuit.shor_factoring_succeeds_named_measuredQPE_of_output_eq`
+    at the paper-faithful Gidney family `cainxuGidneyMeasuredWitness.rev.family`.  The probability
+    statement ranges over the NAMED measured-QPE `BaseCom` object
+    `measuredQPE_var_lsb_from_stageAt m ((n+1)+anc) stageAt` (the `npar_H ; measured controlled-power
+    ladder ; QFTinv` skeleton), NOT a generic `C`.  IF that named object's density OUTPUT on the Shor
+    initial state equals the reversible QPE's pure final density (`h_output`, an output-state equality
+    on this one input — NOT a full channel equality), THEN it factors N with density prob
+    `≥ κ/(log₂N)⁴` ∧ a factor exists.
+
+    STAGE INDEX (the repaired API): `stageAt j` is the measured block CONTROLLED BY QPE qubit `j` and
+    uses the Cain/Xu/Gidney iterate at ORACLE index `revIndex m j` — the two roles are kept distinct
+    (see `MeasuredQPECircuit.reversibleStageAt` / `QPEStageDecomp.qpeStageUCom`).
+
+    HONEST on `stageAt`: the measured controlled-power stages are an EXPLICIT PARAMETER.  A concrete
+    controlled measured Gidney multiplier (the real `stageAt j`) is NOT yet built and is NOT faked
+    here by applying reversible `control` to `.rev.family`; `stageAt` stays abstract.  Reaching full
+    type A needs (i) concrete measured controlled Gidney stages (the controlled measured Gidney ADDER
+    exists — `Arithmetic/MeasuredAdder.gidneyAdderMeasuredControlled` — but the controlled measured
+    MULTIPLIER stage does not), and (ii) discharging `h_output` via a coherent channel for
+    `gcMulEncodeGate`.  `ModMulImpl` is the arithmetic-derived `.rev.mmi` (no free oracle).  For the
+    guardrail that the skeleton is correct, see the UNCONDITIONAL reversible-stage slice
+    `MeasuredQPECircuit.shor_factoring_succeeds_measuredQPE_reversible_stages`. -/
+theorem cainxu_gidney_named_measuredQPE_of_output_eq
+    (w n numWin N a ainv0 r m : Nat)
+    (hw : 0 < w) (hbits : numWin * w = n + 1)
+    (hN1 : 1 < N) (hN2 : 2 * N ≤ 2 ^ (n + 1)) (h_inv0 : a * ainv0 % N = 1)
+    (h_setting : ShorSetting a r N m (n + 1))
+    (hr_even : Even r) (hgood : ¬ (a : ℤ) ^ (r / 2) ≡ -1 [ZMOD (N : ℤ)])
+    (stageAt : Nat → BaseCom (m + ((n + 1) + cainxuGidneyMeasuredAnc w n)))
+    (h_output : c_eval
+          (measuredQPE_var_lsb_from_stageAt m ((n + 1) + cainxuGidneyMeasuredAnc w n) stageAt)
+          (pureDensity (Shor_initial_state m (n + 1) (cainxuGidneyMeasuredAnc w n)))
+        = pureDensity (SQIRPort.uc_eval
+            (QPE_var_lsb m ((n + 1) + cainxuGidneyMeasuredAnc w n)
+              (cainxuGidneyMeasuredWitness w n numWin N a ainv0 hw hbits hN1 hN2 h_inv0).rev.family)
+            (Shor_initial_state m (n + 1) (cainxuGidneyMeasuredAnc w n)))) :
+    factoringSuccessProbDensity a N m
+        (c_eval (measuredQPE_var_lsb_from_stageAt m ((n + 1) + cainxuGidneyMeasuredAnc w n) stageAt)
+          (pureDensity (Shor_initial_state m (n + 1) (cainxuGidneyMeasuredAnc w n))))
+        ≥ κ / (Nat.log2 N : ℝ) ^ 4
+    ∧ ∃ d : ℕ, d ∣ N ∧ 1 < d ∧ d < N :=
+  shor_factoring_succeeds_named_measuredQPE_of_output_eq stageAt h_output h_setting
+    (cainxuGidneyMeasuredWitness w n numWin N a ainv0 hw hbits hN1 hN2 h_inv0).rev.mmi
+    (fun i _ =>
+      (cainxuGidneyMeasuredWitness w n numWin N a ainv0 hw hbits hN1 hN2 h_inv0).rev.wellTyped i)
+    hN1 hr_even hgood
+
 end FormalRV.Audit.CainXu2026
 
 -- ✅ PER-ITERATE BRIDGE (Gidney-measured): the measured Gidney gate's density channel = the verified
@@ -222,3 +325,17 @@ end FormalRV.Audit.CainXu2026
 --    Gidney-2025 per-gadget Toffoli count rides the SAME measured gate — NO free oracle / ModMulImpl /
 --    reversible family / paper literal.  NOT full measured-QPE composition.  Axiom-clean:
 #verify_clean FormalRV.Audit.CainXu2026.cainxu_gidney_measured_capstone
+-- ✅ INTERMEDIATE toward type A (CIRCUIT-SHAPED): the measured circuit's OWN density factoring probability
+--    `factoringSuccessProbDensity a N m (c_eval C ρ₀)` — over a REAL `BaseCom` circuit C — ≥ κ/(log₂N)⁴ ∧ a
+--    factor exists, MODULO the OUTPUT-STATE equality `h_output` for C (the only un-discharged input) — via the
+--    reusable MeasuredQPE transport, ModMulImpl from .rev.mmi (no free oracle).  `C` is a generic measured
+--    circuit, NOT claimed to be the named Cain/Xu measured QPE.  NOT full type A:
+#verify_clean FormalRV.Audit.CainXu2026.cainxu_gidney_measured_density_factoring_of_channel
+-- ✅ NAMED measured-QPE OBJECT (INTERMEDIATE toward type A): probability now ranges over the NAMED
+--    `measuredQPE_var_lsb_from_stageAt m … stageAt` BaseCom (npar_H ; measured controlled-power ladder ; QFTinv;
+--    stage-INDEXED: stageAt j controlled by qubit j), ≥ κ/(log₂N)⁴ ∧ a factor exists, MODULO the OUTPUT-STATE
+--    equality `h_output` for that named object.  The measured controlled-power `stageAt`s are an EXPLICIT
+--    PARAMETER (concrete controlled measured Gidney stages not yet built; NOT faked with `.rev.family`).  For the
+--    guardrail that the skeleton is correct, see `MeasuredQPECircuit.shor_factoring_succeeds_measuredQPE_reversible_stages`.
+--    ModMulImpl from .rev.mmi.  NOT full type A:
+#verify_clean FormalRV.Audit.CainXu2026.cainxu_gidney_named_measuredQPE_of_output_eq
