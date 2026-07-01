@@ -272,6 +272,53 @@ theorem kron_vec_apply_combine {a b : Nat}
     kron_vec ψ φ (kron_vec_combine j k) 0 = ψ j 0 * φ k 0 := by
   rw [kron_vec_apply, kron_vec_high_combine, kron_vec_low_combine]
 
+/-- `kron_vec` of two basis states is the basis state at the combined index
+    `kron_vec_combine x y`.  The low-level foundation (no QPE dependency) for the
+    bit-vector tensor split `f_to_vec_kron_split`. -/
+theorem kron_vec_basis_eq_basis_combine (a b : Nat) (x : Fin (2^a)) (y : Fin (2^b)) :
+    kron_vec (basis_vector (2^a) x.val) (basis_vector (2^b) y.val)
+      = basis_vector (2^(a+b)) (kron_vec_combine x y).val := by
+  ext i col
+  fin_cases col
+  rw [kron_vec_apply, basis_vector_apply, basis_vector_apply, basis_vector_apply]
+  by_cases hi : i = kron_vec_combine x y
+  · rw [hi, kron_vec_high_combine, kron_vec_low_combine]; simp
+  · have hi_val : (i : Nat) ≠ (kron_vec_combine x y : Nat) := fun h => hi (Fin.ext h)
+    rw [if_neg hi_val]
+    by_cases hH : (kron_vec_high i : Nat) = (x : Nat)
+    · by_cases hL : (kron_vec_low i : Nat) = (y : Nat)
+      · exfalso; apply hi; apply kron_vec_high_low_inj
+        · apply Fin.ext; rw [kron_vec_high_combine]; exact hH
+        · apply Fin.ext; rw [kron_vec_low_combine]; exact hL
+      · rw [if_neg hL]; ring
+    · rw [if_neg hH]; ring
+
+/-- **Bit-vector block split for `funbool_to_nat`** (MSB-first): the first `a` bits are the high part
+    (weight `2^b`), the next `b` bits the low part. -/
+theorem funbool_to_nat_block_split (a b : Nat) (f : Nat → Bool) :
+    funbool_to_nat (a + b) f
+      = funbool_to_nat a f * 2 ^ b + funbool_to_nat b (fun j => f (a + j)) := by
+  induction b with
+  | zero => simp [funbool_to_nat]
+  | succ b ih =>
+      have hab : a + (b + 1) = (a + b) + 1 := by ring
+      rw [hab]; simp only [funbool_to_nat]; rw [ih, pow_succ]; ring
+
+/-- **★ Bit-vector TENSOR SPLIT for basis states** (foundational; no QPE dependency).
+    `f_to_vec (a+b) f = kron_vec (f_to_vec a f) (f_to_vec b (f ∘ (a+·)))` — the high `a` bits ⊗ the low `b`
+    bits, matching `kron_vec_combine j k = j·2^b + k`.  The reusable lemma the two-register QFT bridge needs. -/
+theorem f_to_vec_kron_split (a b : Nat) (f : Nat → Bool) :
+    f_to_vec (a + b) f = kron_vec (f_to_vec a f) (f_to_vec b (fun j => f (a + j))) := by
+  rw [show f_to_vec a f
+        = basis_vector (2 ^ a) (⟨funbool_to_nat a f, funbool_to_nat_lt a f⟩ : Fin (2 ^ a)).val from rfl,
+      show f_to_vec b (fun j => f (a + j))
+        = basis_vector (2 ^ b)
+            (⟨funbool_to_nat b (fun j => f (a + j)), funbool_to_nat_lt b _⟩ : Fin (2 ^ b)).val from rfl,
+      kron_vec_basis_eq_basis_combine]
+  unfold f_to_vec
+  congr 1
+  exact funbool_to_nat_block_split a b f
+
 /-- The full bijection `Fin (2^a) × Fin (2^b) ≃ Fin (2^(a+b))` packaged
     as an `Equiv`, using `kron_vec_combine` as the forward map and
     `(kron_vec_high, kron_vec_low)` as the inverse. The round-trip lemmas

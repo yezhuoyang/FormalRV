@@ -700,8 +700,10 @@ private theorem ctrlMaskRead_preserves_high_read (ctrl : Nat) :
 /-- The mask cascade sets `read_idx j` (for `j < k`) to
 `f (read_idx j) ⊕ (f ctrl ∧ f (srcA_idx ctrl j))`, provided `ctrl` and the source
 register are disjoint from every read index (`ctrl, srcA_idx ctrl _ ≠ read_idx _`),
-which holds when `ctrl` is above the block. -/
-private theorem ctrlMaskRead_read (ctrl : Nat) :
+which holds when `ctrl` is above the block.  (PUBLIC: reused by
+`Shor.GidneyCheapControlledModMul` to bridge a QROM-loaded source register into the controlled
+keystone's input footprint — the mask's action on a read target as a function of `{read, ctrl, src}`.) -/
+theorem ctrlMaskRead_read (ctrl : Nat) :
     ∀ (k : Nat),
       (∀ j, j < k → ctrl ≠ read_idx j) →
       (∀ i j, j < k → srcA_idx ctrl i ≠ read_idx j) →

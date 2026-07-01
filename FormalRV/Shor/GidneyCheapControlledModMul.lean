@@ -342,6 +342,73 @@ theorem cGidneyModAddRegMeasured_correct_false (n p b x ctrl : Nat)
   · intro i hi
     rw [htr (carry_idx i) (by simp only [carry_idx, adder_n_qubits]; omega)]; exact hcarry i hi
 
+/-! ## §3½. Preservation / frame lemmas for `cGidneyModAddRegMeasured` (Task 3 hygiene) — needed to
+    uncompute the source lookup and to compose a controlled step. -/
+
+/-- **Frame:** the controlled keystone fixes every index at or above `adder_n_qubits (bits+1) + 1`
+    (its whole footprint = the adder block plus the flag ancilla).  The mask only writes `read_idx`
+    (all strictly below the block) and the keystone is bounded by the flag `+ 1`; both preserve high
+    indices.  Generic case for "index outside read/target/carry/flag, disjoint from the mask". -/
+theorem cGidneyModAddRegMeasured_frame_ge (n p ctrl q : Nat)
+    (hq : adder_n_qubits (n + 2) + 1 ≤ q) (f : Nat → Bool) :
+    EGate.applyNat (cGidneyModAddRegMeasured (n + 1) p ctrl) f q = f q := by
+  rw [cGidneyModAddRegMeasured_applyNat,
+      EGate_boundedBy_preserves_ge (adder_n_qubits (n + 2) + 1) (gidneyModAddRegMeasured (n + 1) p)
+        (gidneyModAddRegMeasured_boundedBy n p) _ q hq]
+  exact ctrlMaskRead_preserves_non_read ctrl (n + 2) f q
+    (fun j hj => by simp only [read_idx, adder_n_qubits] at hq ⊢; omega)
+
+/-- **Control qubit preserved** — with the control strictly above the flag it is left untouched
+    (it is only ever a CONTROL of the mask cascade / conditional add, never a target). -/
+theorem cGidneyModAddRegMeasured_ctrl_preserved (n p ctrl : Nat)
+    (hctrl : adder_n_qubits (n + 2) + 1 ≤ ctrl) (f : Nat → Bool) :
+    EGate.applyNat (cGidneyModAddRegMeasured (n + 1) p ctrl) f ctrl = f ctrl :=
+  cGidneyModAddRegMeasured_frame_ge n p ctrl ctrl hctrl f
+
+/-- **Source word preserved** — every source-register bit `srcA_idx ctrl i = ctrl + 1 + i` is left
+    untouched (the mask reads it as a control; the keystone sits strictly below it).  This is exactly
+    what lets a Bennett second read uncompute the source lookup after the modular add. -/
+theorem cGidneyModAddRegMeasured_src_preserved (n p ctrl i : Nat)
+    (hctrl : adder_n_qubits (n + 2) + 1 ≤ ctrl) (f : Nat → Bool) :
+    EGate.applyNat (cGidneyModAddRegMeasured (n + 1) p ctrl) f (srcA_idx ctrl i)
+      = f (srcA_idx ctrl i) :=
+  cGidneyModAddRegMeasured_frame_ge n p ctrl (srcA_idx ctrl i) (by simp only [srcA_idx]; omega) f
+
+/-- **Footprint congruence** — the controlled keystone's OUTPUT on the accumulator footprint
+    (`q < adder_n_qubits (bits+1) + 1`) depends only on the INPUT over its read footprint: the adder
+    block + flag (`< B`), the control qubit `ctrl`, and the source register `srcA_idx ctrl i`
+    (`i < bits+1`).  This bridges a QROM-loaded state (which equals `ctrlAdder_input_F` only on that
+    footprint, not globally) into the literal-input value laws. -/
+theorem cGidneyModAddRegMeasured_footprint_congr (n p ctrl : Nat) (f₁ f₂ : Nat → Bool)
+    (hctrl : adder_n_qubits (n + 2) + 1 ≤ ctrl)
+    (hlow : ∀ q, q < adder_n_qubits (n + 2) + 1 → f₁ q = f₂ q)
+    (hc : f₁ ctrl = f₂ ctrl)
+    (hsrc : ∀ i, i < n + 2 → f₁ (srcA_idx ctrl i) = f₂ (srcA_idx ctrl i)) :
+    ∀ q, q < adder_n_qubits (n + 2) + 1 →
+      EGate.applyNat (cGidneyModAddRegMeasured (n + 1) p ctrl) f₁ q
+        = EGate.applyNat (cGidneyModAddRegMeasured (n + 1) p ctrl) f₂ q := by
+  have hctrl_ne : ∀ j, j < n + 2 → ctrl ≠ read_idx j :=
+    fun j hj => by simp only [read_idx, adder_n_qubits] at hctrl ⊢; omega
+  have hsrc_ne : ∀ i j, j < n + 2 → srcA_idx ctrl i ≠ read_idx j :=
+    fun i j hj => by simp only [srcA_idx, read_idx, adder_n_qubits] at hctrl ⊢; omega
+  have hagree : ∀ q', q' < adder_n_qubits (n + 2) + 1 →
+      Gate.applyNat (ctrlMaskRead ctrl (n + 2)) f₁ q'
+        = Gate.applyNat (ctrlMaskRead ctrl (n + 2)) f₂ q' := by
+    intro q' hq'
+    by_cases hqr : ∃ i, i < n + 2 ∧ q' = read_idx i
+    · obtain ⟨i, hi, rfl⟩ := hqr
+      rw [ctrlMaskRead_read ctrl (n + 2) hctrl_ne hsrc_ne f₁ i hi,
+          ctrlMaskRead_read ctrl (n + 2) hctrl_ne hsrc_ne f₂ i hi,
+          hlow (read_idx i) (by simp only [read_idx, adder_n_qubits]; omega), hc, hsrc i hi]
+    · push_neg at hqr
+      rw [ctrlMaskRead_preserves_non_read ctrl (n + 2) f₁ q' hqr,
+          ctrlMaskRead_preserves_non_read ctrl (n + 2) f₂ q' hqr]
+      exact hlow q' hq'
+  intro q hq
+  rw [cGidneyModAddRegMeasured_applyNat, cGidneyModAddRegMeasured_applyNat]
+  exact EGate.applyNat_congr_lt (adder_n_qubits (n + 2) + 1) (gidneyModAddRegMeasured (n + 1) p)
+    (gidneyModAddRegMeasured_boundedBy n p) _ _ hagree q hq
+
 /-! ## §4. Resource counts (Task 5: reuse `tcount_gidneyModAddRegMeasured`). -/
 
 /-- **T-count `21·(bits+1)`** — mask `7·(bits+1)` (`tcount_ctrlMaskRead`) + keystone `14·(bits+1)`
@@ -382,6 +449,12 @@ end FormalRV.Shor.GidneyCheapControlledModMul
 #verify_clean FormalRV.Shor.GidneyCheapControlledModMul.cGidneyModAddRegMeasured_correct_true
 -- ✅ CONTROL-FALSE value law: cval=0 ⟹ target x (unchanged), ancillas clean:
 #verify_clean FormalRV.Shor.GidneyCheapControlledModMul.cGidneyModAddRegMeasured_correct_false
+-- ✅ exposed public frame lemma for the mask cascade (Task 1 hygiene):
+#verify_clean FormalRV.Arithmetic.MeasuredAdder.ctrlMaskRead_preserves_non_read
+-- ✅ preservation / frame lemmas (control qubit + source word preserved; generic high-index frame):
+#verify_clean FormalRV.Shor.GidneyCheapControlledModMul.cGidneyModAddRegMeasured_frame_ge
+#verify_clean FormalRV.Shor.GidneyCheapControlledModMul.cGidneyModAddRegMeasured_ctrl_preserved
+#verify_clean FormalRV.Shor.GidneyCheapControlledModMul.cGidneyModAddRegMeasured_src_preserved
 -- ✅ resource counts (reuse tcount_gidneyModAddRegMeasured + tcount_ctrlMaskRead):
 #verify_clean FormalRV.Shor.GidneyCheapControlledModMul.tcount_cGidneyModAddRegMeasured
 #verify_clean FormalRV.Shor.GidneyCheapControlledModMul.toffoli_cGidneyModAddRegMeasured

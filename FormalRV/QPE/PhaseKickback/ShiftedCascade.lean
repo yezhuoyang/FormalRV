@@ -300,27 +300,8 @@ on individual basis states. -/
 theorem kron_vec_basis_eq_basis_combine (a b : Nat) (x : Fin (2^a)) (y : Fin (2^b)) :
     kron_vec (FormalRV.Framework.basis_vector (2^a) x.val)
              (FormalRV.Framework.basis_vector (2^b) y.val)
-      = FormalRV.Framework.basis_vector (2^(a+b)) (kron_vec_combine x y).val := by
-  ext i col
-  fin_cases col
-  rw [kron_vec_apply,
-      FormalRV.Framework.basis_vector_apply,
-      FormalRV.Framework.basis_vector_apply,
-      FormalRV.Framework.basis_vector_apply]
-  by_cases hi : i = kron_vec_combine x y
-  · rw [hi, kron_vec_high_combine, kron_vec_low_combine]
-    simp
-  · have hi_val : (i : Nat) ≠ (kron_vec_combine x y : Nat) := fun h => hi (Fin.ext h)
-    rw [if_neg hi_val]
-    by_cases hH : (kron_vec_high i : Nat) = (x : Nat)
-    · by_cases hL : (kron_vec_low i : Nat) = (y : Nat)
-      · exfalso
-        apply hi
-        apply kron_vec_high_low_inj
-        · apply Fin.ext; rw [kron_vec_high_combine]; exact hH
-        · apply Fin.ext; rw [kron_vec_low_combine]; exact hL
-      · rw [if_neg hL]; ring
-    · rw [if_neg hH]; ring
+      = FormalRV.Framework.basis_vector (2^(a+b)) (kron_vec_combine x y).val :=
+  FormalRV.Framework.kron_vec_basis_eq_basis_combine a b x y
 
 
 end FormalRV.SQIRPort
