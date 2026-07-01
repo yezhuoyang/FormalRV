@@ -17,6 +17,7 @@ import FormalRV.Verifier.ProofGate
 
 namespace FormalRV.Shor.WindowedCircuit
 
+open scoped BigOperators
 open FormalRV.Framework (Gate uc_eval f_to_vec)
 open FormalRV.BQAlgo
 open FormalRV.Shor.WindowedCoset (IsCosetRep)
@@ -77,6 +78,47 @@ theorem twoBaseWindowedExpGate_uc_eval_canonical
   rw [hlift]
   exact FormalRV.SQIRPort.f_to_vec_congr _ _ _ hpt
 
+/-- **★★ LINEARITY LIFT — two-base selected-coset `uc_eval` over the exponent registers.**  The unitary of
+    the ACTUAL composed gate, applied to a finite superposition
+    `∑_{e₁,e₂} c e₁ e₂ • |twoBaseExpInputOf y e₁ e₂⟩` over the two exponent registers (fixed clean coset
+    accumulator `y`), produces the term-by-term output superposition
+    `∑_{e₁,e₂} c e₁ e₂ • |twoBaseExpInputOf finalY(e₁,e₂) e₁ e₂⟩`, where
+    `finalY(e₁,e₂) = (y_inv^e₂ · (g^e₁·y % 2^bits)) % 2^bits`.  Pure `Matrix.mul_sum`/`Matrix.mul_smul`
+    linearity over the per-pair canonical basis theorem — following
+    `twoRegWindowedModexpLadder_on_fullMulInputState`.  No abstract oracle. -/
+theorem twoBaseWindowedExpGate_on_superposition
+    (wE wM bits numWin numExpWin g ginv y_inv y_inv_inv y N x eBase2 : Nat) (c : ℕ → ℕ → ℂ)
+    (hwM : 0 < wM) (hbits : numWin * wM = bits) (hb1 : 1 ≤ bits)
+    (hy : y < 2 ^ bits)
+    (hg : g * ginv % 2 ^ bits = 1) (hyi : y_inv * y_inv_inv % 2 ^ bits = 1)
+    (hcoset : IsCosetRep bits N y x)
+    (heB2 : expTopIdx wE wM bits numWin numExpWin + 1 ≤ eBase2)
+    (hnowrap1 : ∀ e1, e1 < (2 ^ wE) ^ numExpWin → g ^ e1 * y < 2 ^ bits)
+    (hnowrap2 : ∀ e1 e2, e1 < (2 ^ wE) ^ numExpWin → e2 < (2 ^ wE) ^ numExpWin →
+      y_inv ^ e2 * (g ^ e1 * y % 2 ^ bits) < 2 ^ bits) :
+    uc_eval (Gate.toUCom (twoBaseExpDim wE wM bits numWin numExpWin eBase2)
+        (twoBaseWindowedExpGate wE wM bits numWin g ginv y_inv y_inv_inv numExpWin eBase2))
+      * (∑ e1 ∈ Finset.range ((2 ^ wE) ^ numExpWin), ∑ e2 ∈ Finset.range ((2 ^ wE) ^ numExpWin),
+          c e1 e2 • f_to_vec (twoBaseExpDim wE wM bits numWin numExpWin eBase2)
+            (twoBaseExpInputOf wE wM bits numWin numExpWin y e1 e2 eBase2))
+      = ∑ e1 ∈ Finset.range ((2 ^ wE) ^ numExpWin), ∑ e2 ∈ Finset.range ((2 ^ wE) ^ numExpWin),
+          c e1 e2 • f_to_vec (twoBaseExpDim wE wM bits numWin numExpWin eBase2)
+            (twoBaseExpInputOf wE wM bits numWin numExpWin
+              (y_inv ^ e2 * (g ^ e1 * y % 2 ^ bits) % 2 ^ bits) e1 e2 eBase2) := by
+  rw [Matrix.mul_sum]
+  apply Finset.sum_congr rfl
+  intro e1 he1
+  rw [Matrix.mul_sum]
+  apply Finset.sum_congr rfl
+  intro e2 he2
+  rw [Finset.mem_range] at he1 he2
+  rw [Matrix.mul_smul]
+  congr 1
+  exact twoBaseWindowedExpGate_uc_eval_canonical wE wM bits numWin numExpWin g ginv y_inv y_inv_inv
+    y e1 e2 N x eBase2 hwM hbits hb1 hy he1 he2 hg hyi hcoset (hnowrap1 e1 he1)
+    (hnowrap2 e1 e2 he1 he2) heB2
+
 #verify_clean FormalRV.Shor.WindowedCircuit.twoBaseWindowedExpGate_uc_eval_canonical
+#verify_clean FormalRV.Shor.WindowedCircuit.twoBaseWindowedExpGate_on_superposition
 
 end FormalRV.Shor.WindowedCircuit
