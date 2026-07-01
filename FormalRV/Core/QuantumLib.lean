@@ -275,7 +275,7 @@ theorem kron_vec_apply_combine {a b : Nat}
 /-- `kron_vec` of two basis states is the basis state at the combined index
     `kron_vec_combine x y`.  The low-level foundation (no QPE dependency) for the
     bit-vector tensor split `f_to_vec_kron_split`. -/
-theorem kron_vec_basis_eq_basis_combine (a b : Nat) (x : Fin (2^a)) (y : Fin (2^b)) :
+theorem kron_vec_of_basis_combine (a b : Nat) (x : Fin (2^a)) (y : Fin (2^b)) :
     kron_vec (basis_vector (2^a) x.val) (basis_vector (2^b) y.val)
       = basis_vector (2^(a+b)) (kron_vec_combine x y).val := by
   ext i col
@@ -314,7 +314,7 @@ theorem f_to_vec_kron_split (a b : Nat) (f : Nat → Bool) :
       show f_to_vec b (fun j => f (a + j))
         = basis_vector (2 ^ b)
             (⟨funbool_to_nat b (fun j => f (a + j)), funbool_to_nat_lt b _⟩ : Fin (2 ^ b)).val from rfl,
-      kron_vec_basis_eq_basis_combine]
+      kron_vec_of_basis_combine]
   unfold f_to_vec
   congr 1
   exact funbool_to_nat_block_split a b f

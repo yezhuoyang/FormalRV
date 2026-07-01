@@ -1,0 +1,72 @@
+/-
+  FormalRV.Shor.WindowedCircuit — WindowedExpAsymFactor: FIRST CONSUMER of the foundational tensor split
+  `f_to_vec_kron_split`.  We isolate the first exponent block `e₁` as a tensor factor of the selected-coset
+  footprint basis vector, and prove the isolated factor's bits are exactly the `e₁` encoding (independent of the
+  accumulator value `v`).  This is the concrete start of the control⊗data factorization the QFT bridge needs —
+  the reusable 3-way split `f_to_vec_kron_split3` (data-below ⊗ e₁-block ⊗ rest) plus per-bit correctness.
+
+  Pure gate/action arithmetic (no Shor coset/probability imports).  No sorry / new axioms / native_decide.
+-/
+import FormalRV.Arithmetic.Windowed.WindowedExpTwoBaseAsym
+import FormalRV.Verifier.ProofGate
+
+namespace FormalRV.Shor.WindowedCircuit
+
+open FormalRV.Framework (f_to_vec kron_vec f_to_vec_kron_split)
+open FormalRV.BQAlgo
+
+/-- **Reusable 3-way tensor split** — isolate a middle block `[a, a+b)` of a basis vector:
+    `f_to_vec (a+b+c) f = f_to_vec a f ⊗ f_to_vec b (f∘(a+·)) ⊗ f_to_vec c (f∘(a+b+·))`. -/
+theorem f_to_vec_kron_split3 (a b c : Nat) (f : Nat → Bool) :
+    f_to_vec (a + b + c) f
+      = kron_vec (f_to_vec a f)
+          (kron_vec (f_to_vec b (fun j => f (a + j))) (f_to_vec c (fun j => f (a + b + j)))) := by
+  rw [show a + b + c = a + (b + c) from by ring, f_to_vec_kron_split a (b + c) f,
+      f_to_vec_kron_split b c (fun j => f (a + j))]
+  simp only [Nat.add_assoc]
+
+/-- **Every `e₁` control bit is correct.**  On the first exponent block `[eBaseDefault, eBaseDefault+nE1·wE)`
+    the footprint basis function is exactly `expMulInputOf … nE1 v e₁` — the `e₁` encoding. -/
+theorem twoBaseExpInputOfAsym_e1block (wE wM bits numWin nE1 nE2 v e1 e2 eBase2 j : Nat)
+    (hj : j < nE1 * wE) :
+    twoBaseExpInputOfAsym wE wM bits numWin nE1 nE2 v e1 e2 eBase2
+        (eBaseDefault wE wM bits numWin + j)
+      = expMulInputOf cuccaroAdder wE wM bits numWin nE1 v e1 (eBaseDefault wE wM bits numWin + j) := by
+  have hspan : cuccaroAdder.span bits = 2 * bits + 1 := rfl
+  have heTop1 : expTopIdx wE wM bits numWin nE1 = eBaseDefault wE wM bits numWin + nE1 * wE := by
+    unfold expTopIdx eBaseDefault; omega
+  unfold twoBaseExpInputOfAsym
+  rw [if_pos (by omega)]
+
+/-- **★ CONSUMER — the `e₁` exponent block factors out of the selected-coset footprint basis vector.**  With
+    the footprint dimension written `eBaseDefault + nE1·wE + rest`, the basis vector splits as
+    `data-below ⊗ (e₁-block) ⊗ rest`, where the middle factor is `f_to_vec (nE1·wE)` of the `e₁` encoding
+    (accumulator-independent).  A concrete application of `f_to_vec_kron_split3` to the ACTUAL footprint. -/
+theorem twoBaseExpInputOfAsym_e1_factors (wE wM bits numWin nE1 nE2 v e1 e2 eBase2 rest : Nat) :
+    f_to_vec (eBaseDefault wE wM bits numWin + nE1 * wE + rest)
+        (twoBaseExpInputOfAsym wE wM bits numWin nE1 nE2 v e1 e2 eBase2)
+      = kron_vec
+          (f_to_vec (eBaseDefault wE wM bits numWin)
+            (twoBaseExpInputOfAsym wE wM bits numWin nE1 nE2 v e1 e2 eBase2))
+          (kron_vec
+            (f_to_vec (nE1 * wE)
+              (fun j => expMulInputOf cuccaroAdder wE wM bits numWin nE1 v e1
+                (eBaseDefault wE wM bits numWin + j)))
+            (f_to_vec rest
+              (fun j => twoBaseExpInputOfAsym wE wM bits numWin nE1 nE2 v e1 e2 eBase2
+                (eBaseDefault wE wM bits numWin + nE1 * wE + j)))) := by
+  have hmid : f_to_vec (nE1 * wE)
+        (fun j => twoBaseExpInputOfAsym wE wM bits numWin nE1 nE2 v e1 e2 eBase2
+          (eBaseDefault wE wM bits numWin + j))
+      = f_to_vec (nE1 * wE)
+        (fun j => expMulInputOf cuccaroAdder wE wM bits numWin nE1 v e1
+          (eBaseDefault wE wM bits numWin + j)) := by
+    refine FormalRV.SQIRPort.f_to_vec_congr _ _ _ (fun i hi => ?_)
+    exact twoBaseExpInputOfAsym_e1block wE wM bits numWin nE1 nE2 v e1 e2 eBase2 i hi
+  rw [f_to_vec_kron_split3 (eBaseDefault wE wM bits numWin) (nE1 * wE) rest, hmid]
+
+#verify_clean FormalRV.Shor.WindowedCircuit.f_to_vec_kron_split3
+#verify_clean FormalRV.Shor.WindowedCircuit.twoBaseExpInputOfAsym_e1block
+#verify_clean FormalRV.Shor.WindowedCircuit.twoBaseExpInputOfAsym_e1_factors
+
+end FormalRV.Shor.WindowedCircuit

@@ -301,7 +301,7 @@ theorem kron_vec_basis_eq_basis_combine (a b : Nat) (x : Fin (2^a)) (y : Fin (2^
     kron_vec (FormalRV.Framework.basis_vector (2^a) x.val)
              (FormalRV.Framework.basis_vector (2^b) y.val)
       = FormalRV.Framework.basis_vector (2^(a+b)) (kron_vec_combine x y).val :=
-  FormalRV.Framework.kron_vec_basis_eq_basis_combine a b x y
+  FormalRV.Framework.kron_vec_of_basis_combine a b x y
 
 
 end FormalRV.SQIRPort
