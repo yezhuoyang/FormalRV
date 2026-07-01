@@ -18,7 +18,7 @@
 
   No sorry / new axioms / native_decide.
 -/
-import FormalRV.Arithmetic.Windowed.WindowedExpCosetState
+import FormalRV.Shor.WindowedExpCosetState
 import FormalRV.Audit.GidneyEkera2021.EkeraHastadFaithfulOracleWeld
 import FormalRV.Verifier.ProofGate
 

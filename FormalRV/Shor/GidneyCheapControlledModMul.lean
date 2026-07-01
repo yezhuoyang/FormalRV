@@ -74,9 +74,10 @@ theorem cGidneyModAddRegMeasured_applyNat (bits p ctrl : Nat) (f : Nat → Bool)
     the front add adds `0`, the overflow flag `Q` stays `0` (since `x < 2^bits`), so the conditional
     `+p` does nothing.  Low target bits are `x.testBit i`, the top target/underflow bit and the flag
     are `false`, and read/carry are clean.  NOT covered by `gidneyModAddRegMeasured_correct` (whose
-    bias `0` would need `b = p − 2^(bits+1) < 0`); proved by adapting its proof with biased addend `0`. -/
+    bias `0` would need `b = p − 2^(bits+1) < 0`); proved by adapting its proof with biased addend `0`.
+    (`0 < p` is NOT needed here — it follows from `x < p`; the overflow flag never fires.) -/
 theorem gidneyModAddRegMeasured_read_zero (bits p x : Nat) (hbits : 1 ≤ bits)
-    (hp : 0 < p) (hpH : p ≤ 2 ^ bits) (hx : x < p) :
+    (hpH : p ≤ 2 ^ bits) (hx : x < p) :
     gidney_target_val bits
         (EGate.applyNat (gidneyModAddRegMeasured bits p) (adder_input_F (bits + 1) 0 x)) = x
     ∧ (∀ i, i < bits → EGate.applyNat (gidneyModAddRegMeasured bits p)
@@ -304,7 +305,7 @@ theorem cGidneyModAddRegMeasured_correct_true (n p b x ctrl : Nat)
     `target := x` UNCHANGED, with the top/flag/read/carry ancillas clean.  (The mask copies nothing,
     so the keystone runs on read `= 0` — the read-`0` identity.) -/
 theorem cGidneyModAddRegMeasured_correct_false (n p b x ctrl : Nat)
-    (hp : 0 < p) (hpH : p ≤ 2 ^ (n + 1)) (hx : x < p)
+    (hpH : p ≤ 2 ^ (n + 1)) (hx : x < p)
     (hctrl : adder_n_qubits (n + 2) + 1 ≤ ctrl) :
     gidney_target_val (n + 1)
         (EGate.applyNat (cGidneyModAddRegMeasured (n + 1) p ctrl)
@@ -325,7 +326,7 @@ theorem cGidneyModAddRegMeasured_correct_false (n p b x ctrl : Nat)
         = EGate.applyNat (gidneyModAddRegMeasured (n + 1) p) (adder_input_F (n + 2) 0 x) q :=
     fun q hq => by have h := cGidney_transport n p b x ctrl 0 hctrl q hq; simpa using h
   obtain ⟨hval, hbitsZ, htop, hflag, hread, hcarry⟩ :=
-    gidneyModAddRegMeasured_read_zero (n + 1) p x (by omega) hp hpH hx
+    gidneyModAddRegMeasured_read_zero (n + 1) p x (by omega) hpH hx
   have hpb : ∀ i, i < n + 1 →
       EGate.applyNat (cGidneyModAddRegMeasured (n + 1) p ctrl)
         (ctrlAdder_input_F (n + 2) (2 ^ (n + 2) - (p - b)) x ctrl 0) (target_idx i) = x.testBit i := by
