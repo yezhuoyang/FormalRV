@@ -20,15 +20,20 @@
 -/
 import FormalRV.Arithmetic.Windowed.WindowedWidth
 import FormalRV.Arithmetic.Windowed.WindowedExpStep
+import FormalRV.Arithmetic.Windowed.WindowedExpInPlaceQ
 import FormalRV.Arithmetic.MeasuredAdder.MeasuredAdderDef
+import FormalRV.Arithmetic.ModularAdder.GidneySubtractFixup.Correctness
+import FormalRV.Shor.WindowedWidthAudit
 import FormalRV.Verifier.ProofGate
 
 namespace FormalRV.Shor.WindowedCircuit
 
 open FormalRV.Framework (Gate)
 open FormalRV.BQAlgo
-open FormalRV.Arithmetic.MeasuredAdder (Gate.boundedBy)
-open FormalRV.Shor.WindowedWidth (maxIdx_foldl_seq_le)
+open FormalRV.Arithmetic.MeasuredAdder (Gate.boundedBy Gate.applyNat_congr_lt)
+open FormalRV.Arithmetic.ModularAdder.GidneySubtractFixup (Gate_boundedBy_preserves_ge)
+open FormalRV.Shor.WindowedWidth (maxIdx_foldl_seq_le maxIdx_seq maxIdx_lookupAddAt_le)
+open FormalRV.Shor.WindowedWidthAudit (maxIdx_accYSwap_cuccaro_le)
 
 /-- **`maxIdx` bounds `Gate.boundedBy`.**  If the largest referenced index is `< B`, the gate only touches
     indices `< B`.  Lets the existing `maxIdx_*` width lemmas yield `Gate.boundedBy` for free. -/
@@ -62,7 +67,123 @@ theorem maxIdx_copyWindowAt_le (w srcBase j aOff B : Nat)
   simp only [maxIdx, ulookup_address_idx]
   omega
 
+/-- `maxIdx g ≤ B → boundedBy (B+1) g` (existing `maxIdx_*` bounds are `≤ topIndex`). -/
+theorem boundedBy_of_maxIdx_le_succ (g : Gate) (B : Nat) (h : maxIdx g ≤ B) :
+    Gate.boundedBy (B + 1) g :=
+  boundedBy_of_maxIdx_lt g (B + 1) (Nat.lt_succ_of_le h)
+
+/-- The selected-modexp footprint top index (Cuccaro layout): `eBase + numExpWin·wE`. -/
+def expTopIdx (wE wM bits numWin numExpWin : Nat) : Nat :=
+  1 + 2 * (wE + wM) + (2 * bits + 1) + numWin * wM + numExpWin * wE
+
+/-! ### maxIdx assembly for the actual selected-modexp gate (Cuccaro). -/
+
+/-- `maxIdx` of one exponent-window step (mul-window `j < numWin`, exp-window `k < numExpWin`). -/
+theorem maxIdx_expWindowStepOf_cuccaro_le (wE wM bits numWin numExpWin : Nat) (T : Nat → Nat)
+    (k j : Nat) (hwEM : 1 ≤ wE + wM) (hk : k < numExpWin) (hj : j < numWin) :
+    maxIdx (expWindowStepOf cuccaroAdder wE wM T bits (1 + 2 * (wE + wM))
+        (1 + 2 * (wE + wM) + cuccaroAdder.span bits)
+        (1 + 2 * (wE + wM) + cuccaroAdder.span bits + numWin * wM) k j)
+      ≤ expTopIdx wE wM bits numWin numExpWin := by
+  have hspan : cuccaroAdder.span bits = 2 * bits + 1 := rfl
+  unfold expWindowStepOf expTopIdx
+  simp only [maxIdx_seq]
+  refine max_le (max_le (max_le (max_le ?_ ?_) ?_) ?_) ?_
+  · -- (A) copyWindowAt wM yBase j 0
+    refine maxIdx_copyWindowAt_le wM _ j 0 _ ?_ (by omega)
+    have hm : (j + 1) * wM ≤ numWin * wM := Nat.mul_le_mul (by omega) (le_refl wM)
+    have he : j * wM + wM = (j + 1) * wM := by ring
+    omega
+  · -- (B) copyWindowAt wE eBase k wM
+    refine maxIdx_copyWindowAt_le wE _ k wM _ ?_ (by omega)
+    have hm : (k + 1) * wE ≤ numExpWin * wE := Nat.mul_le_mul (by omega) (le_refl wE)
+    have he : k * wE + wE = (k + 1) * wE := by ring
+    omega
+  · -- (C) lookupAddAtOf cuccaro (= lookupAddAt), ≤ q_start + 2·bits
+    exact le_trans (maxIdx_lookupAddAt_le (wE + wM) (1 + 2 * (wE + wM)) bits bits T
+      hwEM (by omega) (le_refl bits)) (by omega)
+  · -- (D) copyWindowAt wE eBase k wM
+    refine maxIdx_copyWindowAt_le wE _ k wM _ ?_ (by omega)
+    have hm : (k + 1) * wE ≤ numExpWin * wE := Nat.mul_le_mul (by omega) (le_refl wE)
+    have he : k * wE + wE = (k + 1) * wE := by ring
+    omega
+  · -- (E) copyWindowAt wM yBase j 0
+    refine maxIdx_copyWindowAt_le wM _ j 0 _ ?_ (by omega)
+    have hm : (j + 1) * wM ≤ numWin * wM := Nat.mul_le_mul (by omega) (le_refl wM)
+    have he : j * wM + wM = (j + 1) * wM := by ring
+    omega
+
+/-- `maxIdx` of one exponent-window pass (fold over mul-windows). -/
+theorem maxIdx_expWindowPassOf_cuccaro_le (wE wM bits numWin numExpWin : Nat) (Tfam : Nat → Nat → Nat)
+    (k : Nat) (hwEM : 1 ≤ wE + wM) (hk : k < numExpWin) :
+    maxIdx (expWindowPassOf cuccaroAdder wE wM Tfam bits (1 + 2 * (wE + wM))
+        (1 + 2 * (wE + wM) + cuccaroAdder.span bits)
+        (1 + 2 * (wE + wM) + cuccaroAdder.span bits + numWin * wM) k numWin)
+      ≤ expTopIdx wE wM bits numWin numExpWin := by
+  unfold expWindowPassOf
+  refine maxIdx_foldl_seq_le _ _ _ _ (by simp [maxIdx]) (fun j hj => ?_)
+  rw [List.mem_range] at hj
+  exact maxIdx_expWindowStepOf_cuccaro_le wE wM bits numWin numExpWin (Tfam j) k j hwEM hk hj
+
+/-- `maxIdx` of one in-place round (pass ; accYSwap ; inverse pass). -/
+theorem maxIdx_expWindowInPlaceOf_cuccaro_le (wE wM bits numWin numExpWin g_k g_kinv : Nat)
+    (k : Nat) (hwEM : 1 ≤ wE + wM) (hb1 : 1 ≤ bits) (hbits : numWin * wM = bits)
+    (hk : k < numExpWin) :
+    maxIdx (expWindowInPlaceOf cuccaroAdder wE wM bits numWin g_k g_kinv k)
+      ≤ expTopIdx wE wM bits numWin numExpWin := by
+  unfold expWindowInPlaceOf expTopIdx
+  simp only [maxIdx_seq]
+  refine max_le (max_le ?_ ?_) ?_
+  · exact maxIdx_expWindowPassOf_cuccaro_le wE wM bits numWin numExpWin _ k hwEM hk
+  · exact le_trans (maxIdx_accYSwap_cuccaro_le (wE + wM) bits hb1) (by omega)
+  · exact maxIdx_expWindowPassOf_cuccaro_le wE wM bits numWin numExpWin _ k hwEM hk
+
+/-- **★ `maxIdx` of the whole selected windowed modexp gate.** -/
+theorem maxIdx_windowedExpInPlaceQ_cuccaro_le (wE wM bits numWin numExpWin g ginv : Nat)
+    (hwEM : 1 ≤ wE + wM) (hb1 : 1 ≤ bits) (hbits : numWin * wM = bits) :
+    maxIdx (windowedExpInPlaceQ cuccaroAdder wE wM bits numWin g ginv numExpWin)
+      ≤ expTopIdx wE wM bits numWin numExpWin := by
+  unfold windowedExpInPlaceQ
+  refine maxIdx_foldl_seq_le _ _ _ _ (by simp [maxIdx]) (fun k hk => ?_)
+  rw [List.mem_range] at hk
+  exact maxIdx_expWindowInPlaceOf_cuccaro_le wE wM bits numWin numExpWin _ _ k hwEM hb1 hbits hk
+
+/-- **★ The selected windowed modexp gate is bounded by `expTopIdx + 1`.** -/
+theorem windowedExpInPlaceQ_cuccaro_boundedBy (wE wM bits numWin numExpWin g ginv : Nat)
+    (hwEM : 1 ≤ wE + wM) (hb1 : 1 ≤ bits) (hbits : numWin * wM = bits) :
+    Gate.boundedBy (expTopIdx wE wM bits numWin numExpWin + 1)
+      (windowedExpInPlaceQ cuccaroAdder wE wM bits numWin g ginv numExpWin) :=
+  boundedBy_of_maxIdx_le_succ _ _
+    (maxIdx_windowedExpInPlaceQ_cuccaro_le wE wM bits numWin numExpWin g ginv hwEM hb1 hbits)
+
+/-- **★ FRAMED selected windowed modexp (Cuccaro), `Gate.applyNat` level.**  For ANY global state `F` that
+    agrees with the canonical input `expMulInputOf … y e` on the footprint `[0, expTopIdx+1)`, applying the
+    ACTUAL gate `windowedExpInPlaceQ cuccaroAdder …`:
+      • below the footprint, agrees with the canonical output (which `windowedExpInPlaceQ_correct_cuccaro`
+        characterises as `ExpReady … (g^e·y % 2^bits) e`);
+      • at/above the footprint, PRESERVES every wire — so arbitrary external live registers (incl. a second
+        exponent block) survive.
+    NOT a `uc_eval`/superposition theorem. -/
+theorem windowedExpInPlaceQ_correct_framed_cuccaro
+    (wE wM bits numWin numExpWin g ginv y e : Nat)
+    (hwEM : 1 ≤ wE + wM) (hb1 : 1 ≤ bits) (hbits : numWin * wM = bits) (F : Nat → Bool)
+    (hagree : ∀ p, p < expTopIdx wE wM bits numWin numExpWin + 1 →
+      F p = expMulInputOf cuccaroAdder wE wM bits numWin numExpWin y e p) :
+    (∀ p, p < expTopIdx wE wM bits numWin numExpWin + 1 →
+        Gate.applyNat (windowedExpInPlaceQ cuccaroAdder wE wM bits numWin g ginv numExpWin) F p
+          = Gate.applyNat (windowedExpInPlaceQ cuccaroAdder wE wM bits numWin g ginv numExpWin)
+              (expMulInputOf cuccaroAdder wE wM bits numWin numExpWin y e) p)
+      ∧ (∀ p, expTopIdx wE wM bits numWin numExpWin + 1 ≤ p →
+        Gate.applyNat (windowedExpInPlaceQ cuccaroAdder wE wM bits numWin g ginv numExpWin) F p = F p) := by
+  have hbd := windowedExpInPlaceQ_cuccaro_boundedBy wE wM bits numWin numExpWin g ginv hwEM hb1 hbits
+  refine ⟨fun p hp => ?_, fun p hp => ?_⟩
+  · exact Gate.applyNat_congr_lt _ _ hbd F _ hagree p hp
+  · exact Gate_boundedBy_preserves_ge _ _ hbd F p hp
+
 #verify_clean FormalRV.Shor.WindowedCircuit.boundedBy_of_maxIdx_lt
 #verify_clean FormalRV.Shor.WindowedCircuit.maxIdx_copyWindowAt_le
+#verify_clean FormalRV.Shor.WindowedCircuit.maxIdx_windowedExpInPlaceQ_cuccaro_le
+#verify_clean FormalRV.Shor.WindowedCircuit.windowedExpInPlaceQ_cuccaro_boundedBy
+#verify_clean FormalRV.Shor.WindowedCircuit.windowedExpInPlaceQ_correct_framed_cuccaro
 
 end FormalRV.Shor.WindowedCircuit
