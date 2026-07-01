@@ -14,8 +14,9 @@
   `r ≥ 2^(ℓ+m) + 2^ℓ·d` to prevent reduction mod `r`; GE2021 picks `ℓ = m − 20`, `GE2021Params`, exactly
   so this holds).  Under `EHNoWrap` the residue class collapses to a single integer-`e` fibre
   (`EHNoWrapInterval.noWrap_ehTarget_inj`), so the group fibre sum equals the EH circuit probability — the
-  honest closure path.  STILL OPEN: `GroupDominatesEhProb_of_noWrap` (the finite reindex) and the GE2021
-  OPTIMIZED resource weld (nested exponent-window/coset/runway).
+  honest closure path.  `GroupDominatesEhProb_of_noWrap` (the finite reindex) is now PROVED
+  (`FormalRV.Audit.GidneyEkera2021.EHNoWrapReindex`).  STILL OPEN: the GE2021 OPTIMIZED resource weld
+  (nested exponent-window/coset/runway).
 -/
 import FormalRV.Shor.CFS.GroupResidue
 import FormalRV.Audit.GidneyEkera2021.EkeraHastadFaithfulOracleWeld

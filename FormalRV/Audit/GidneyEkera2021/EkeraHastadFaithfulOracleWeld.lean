@@ -145,7 +145,8 @@ theorem ehGroupTarget_exponent_congr (g y_inv N d x y : ℕ)
 /-! ## §1b. TASK 1 — GE2021 EH weld SETTING + measurement-level Target C. -/
 
 /-- **GE2021 Ekerå–Håstad weld SETTING** — the standing assumptions as a NAMED structure (NOT
-    axioms; no instance declared).  Encodes the paper's data + the GE2021 specialization `ℓ = m`. -/
+    axioms; no instance declared).  Encodes the paper's data with INDEPENDENT `ℓ` and `m` (the old
+    non-faithful `h_ge : ℓ = m` field was REMOVED; GE2021's RSA estimator uses `ℓ = m − 20`, `GE2021Params`). -/
 structure EHWeldSetting where
   /-- second exponent-register width = paper's `m` (qubits for `e₂`).  NB: GE2021's RSA estimator uses
       `ℓ = m - 20` (NOT `ℓ = m`); see `FormalRV.Audit.GidneyEkera2021.GE2021Params`.  The setting carries
