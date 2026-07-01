@@ -47,6 +47,17 @@ theorem blockSwap_default (B1 B2 L i : Nat) (hi : i < L) :
     blockSwap B1 B2 L (B1 + i) = B2 + i := by
   unfold blockSwap; rw [if_pos (by omega)]; omega
 
+/-- `blockSwap` sends the second block `B2 + i` (`i < L`) back to the default block `B1 + i`. -/
+theorem blockSwap_second (B1 B2 L i : Nat) (hd : B1 + L ≤ B2) (hi : i < L) :
+    blockSwap B1 B2 L (B2 + i) = B1 + i := by
+  unfold blockSwap; rw [if_neg (by omega), if_pos (by omega)]; omega
+
+/-- `blockSwap` fixes every index outside BOTH blocks. -/
+theorem blockSwap_fix_outside (B1 B2 L p : Nat)
+    (h1 : ¬ (B1 ≤ p ∧ p < B1 + L)) (h2 : ¬ (B2 ≤ p ∧ p < B2 + L)) :
+    blockSwap B1 B2 L p = p := by
+  unfold blockSwap; rw [if_neg h1, if_neg h2]
+
 /-- The default exponent-block base of the selected windowed modexp (Cuccaro). -/
 def eBaseDefault (wE wM bits numWin : Nat) : Nat :=
   1 + 2 * (wE + wM) + cuccaroAdder.span bits + numWin * wM
@@ -78,6 +89,8 @@ theorem windowedExpInPlaceQAt_transport (wE wM bits numWin g ginv nE eBase2 : Na
 #verify_clean FormalRV.Shor.WindowedCircuit.blockSwap_injective
 #verify_clean FormalRV.Shor.WindowedCircuit.blockSwap_default
 #verify_clean FormalRV.Shor.WindowedCircuit.blockSwap_fix_lt
+#verify_clean FormalRV.Shor.WindowedCircuit.blockSwap_second
+#verify_clean FormalRV.Shor.WindowedCircuit.blockSwap_fix_outside
 #verify_clean FormalRV.Shor.WindowedCircuit.windowedExpInPlaceQAt_transport
 
 end FormalRV.Shor.WindowedCircuit

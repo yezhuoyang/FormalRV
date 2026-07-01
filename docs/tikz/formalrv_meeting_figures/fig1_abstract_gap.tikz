@@ -55,19 +55,6 @@
   \node[smallLine, anchor=west, text width=4.30cm] at (11.44,8.84)
     {Machine checked by Lean proofs and VM contracts.};
 
-  % Downward process arrows in the two side gutters.
-  \draw[-{Stealth[length=4.2mm,width=3.6mm]}, draw=frvRed!72, line width=1.65pt,
-    dash pattern=on 5pt off 3.2pt, line cap=round]
-    (7.38,8.15) -- (7.38,0.84);
-  \node[fill=white, inner sep=1.7pt, rotate=90,
-    font=\sffamily\bfseries\fontsize{8.1}{8.5}\selectfont, text=frvRed!88]
-    at (7.38,4.50) {Manual / partial / incomplete};
-  \draw[-{Stealth[length=4.2mm,width=3.6mm]}, draw=frvGreen!78, line width=1.65pt]
-    (9.82,8.15) -- (9.82,0.84);
-  \node[fill=white, inner sep=1.7pt, rotate=90,
-    font=\sffamily\bfseries\fontsize{8.1}{8.5}\selectfont, text=frvGreen!88]
-    at (9.82,4.50) {Automatic / verified / complete};
-
   % Center bridge: a compact compilation pipeline between the two comparison
   % columns.  The bottom row makes the final trust claim explicit.
   \node[frvPanel, fill=frvGray!55, draw=frvGrid, minimum width=2.26cm,
@@ -191,4 +178,19 @@
 
   \node[frvNote, text width=15.0cm] at (8.6,0.18)
     {2048-bit RSA can be broken on superconducting qubits with 1 million qubits in 1 week (Gidney 2025, arXiv:2505.15917).};
+
+  % Foreground compilation arrows.  Drawn last so they stay above panels and
+  % bridge boxes.  The left arrow is dashed to show an incomplete manual flow.
+  \draw[-{Stealth[length=5.4mm,width=5.0mm]}, draw=frvRed!72,
+    line width=2.35pt, dash pattern=on 6.2pt off 3.8pt, line cap=round]
+    (7.38,8.15) -- (7.38,0.84);
+  \node[fill=white, inner sep=1.8pt, rotate=90,
+    font=\sffamily\bfseries\fontsize{9.0}{9.4}\selectfont, text=frvRed!88]
+    at (7.38,4.50) {Manual / partial / incomplete};
+  \draw[-{Stealth[length=5.4mm,width=5.0mm]}, draw=frvGreen!78,
+    line width=2.35pt, line cap=round]
+    (9.82,8.15) -- (9.82,0.84);
+  \node[fill=white, inner sep=1.8pt, rotate=90,
+    font=\sffamily\bfseries\fontsize{9.0}{9.4}\selectfont, text=frvGreen!88]
+    at (9.82,4.50) {Automatic / verified / complete};
 \end{tikzpicture}

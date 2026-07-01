@@ -18,6 +18,7 @@ import FormalRV.Audit.CainXu2026.L2_ArithmeticFaithful
 import FormalRV.Audit.CainXu2026.L3_PPM
 import FormalRV.Audit.CainXu2026.L4_Code
 import FormalRV.Audit.CainXu2026.EndToEndQPE
+import FormalRV.Audit.CainXu2026.LogicalCircuitCorrectness
 import FormalRV.Audit.CainXu2026.ResourceCheck
 import FormalRV.Audit.CainXu2026.PPMEndToEnd
 import FormalRV.Audit.CainXu2026.Verifier
