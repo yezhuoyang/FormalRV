@@ -77,6 +77,10 @@ import FormalRV.Audit.GidneyEkera2021.EHNoWrapReindex
 import FormalRV.Audit.GidneyEkera2021.EHCosetEncodedMarginal
 import FormalRV.Audit.GidneyEkera2021.EHControlQFTPhaseLocal
 import FormalRV.Shor.SelectedCosetFootprintSuperposition
+-- Accumulator-level coset off-bad bridge: POSITIVE engine for the lookup-add (window-shift) map
+-- (accMapState_shift_offBad_cosetState) + the BLOCKING theorem for the plain exact/no-wrap gate
+-- (dilated_sameIdeal_forces_full_badMass: same-target dilated branches admit NO common-ideal σ/badY).
+import FormalRV.Shor.SelectedCosetAccumulatorBridge
 import FormalRV.Audit.GidneyEkera2021.EHSelectedCosetOffBad
 import FormalRV.Audit.GidneyEkera2021.EHSelectedRepOffBad
 import FormalRV.Shor.SelectedCosetDataRefute

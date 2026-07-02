@@ -64,14 +64,26 @@
   │   AGREEMENT/`σ`/`badY`/wrap-mass are EXPLICIT hypotheses (the open milestone  │
   │   `selectedCoset_accumulator_wrap_offBad`), NOT discharged.  NOW CLOSED: the   │
   │   asymmetric exact/no-wrap selected-coset gate on the coset-window state       │
-  │   (`WindowedExpAsymCosetState.twoBaseWindowedExpGateAsym_on_cosetWindowState`) │
-  │   and the POST-ORACLE control-front two-register shape                         │
+  │   (`WindowedExpAsymCosetState.twoBaseWindowedExpGateAsym_on_cosetWindowState`),│
+  │   the POST-ORACLE control-front two-register shape                             │
   │   (`SelectedCosetFootprintSuperposition.postOracle_controlFront_factorization` │
   │   — actual `uc_eval (Gate.toUCom … twoBaseWindowedExpGateAsym …)` → compact    │
-  │   `∑ controlBasis ⊗ dataFactor`).  STILL OPEN: the coset/runway OFF-BAD        │
-  │   deviation (wrap-mass), EH restricted support (`e₁<2^(ℓ+m)`, `e₂<2^ℓ`; the    │
-  │   post-oracle shape is full-allocated-window only), the amplified lattice      │
-  │   obligations (ii), and the same-object resource/schedule weld.               │
+  │   `∑ controlBasis ⊗ dataFactor`), the CONTROL-CLEAN constant data shape        │
+  │   `L0 ⊗ |v-bits⟩ ⊗ R0` with an EXPLICIT fixed data permutation `sigmaData`     │
+  │   (`dataFactor_const_shape` / `physDataFactor_ySum_sigmaData_weld`), and the   │
+  │   ACCUMULATOR-LEVEL off-bad engine for the lookup-add (window-shift) map       │
+  │   (`SelectedCosetAccumulatorBridge.accMapState_shift_offBad_cosetState`:       │
+  │   `∑_y c_y|y+S⟩ = cosetState(1+S)` exactly, off-bad `cosetState((1+S)%N)`,     │
+  │   mass ≤ numAdds/2^cm both sides).                                             │
+  │   ⚠️  PROVEN BLOCKER (`dilated_sameIdeal_forces_full_badMass`): the plain      │
+  │   exact/no-wrap gate's accumulator map is the DILATION `y ↦ (y_inv^e₂g^e₁)·y`  │
+  │   (`finalY_eq_dilation`), and two same-target branches with separated `K`      │
+  │   admit NO common-ideal `σ`/`badY` with mass < 1 — the pre-QFT                 │
+  │   `DataRelabelAgreeOff` is IMPOSSIBLE for THIS gate.  STILL OPEN: a PROVEN     │
+  │   asymmetric selected-coset gate with lookup-add (runningSum window-shift)     │
+  │   accumulator semantics (the EH analogue of Tier 1's `physRunwayOracle`) to    │
+  │   feed the new engine; EH restricted support (`e₁<2^(ℓ+m)`, `e₂<2^ℓ`); the     │
+  │   amplified lattice obligations (ii); the same-object resource/schedule weld.  │
   └──────────────────────────────────────────────────────────────────────────────┘
 -/
 import FormalRV.Audit.GidneyEkera2021.CosetFactoringCircuitPrepared
