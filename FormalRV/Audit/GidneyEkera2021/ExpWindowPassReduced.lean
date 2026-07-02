@@ -45,18 +45,20 @@
     `SelectedCosetAccumulatorBridge.accMapState_shift_offBad_cosetState_univ`), the shape a post-QFT
     `DataRelabelAgreeOff` requires (one bad set for all branch shifts).
 
-  ⚠ HONEST SCOPE / the PRECISE remaining steps toward the TWO-REGISTER pre-QFT `DataRelabelAgreeOff`
-    (theorem-shaped blockers, not prose):
-    (B) `e` is a CLASSICAL Nat index of THIS single-`k` gate (baked into `cosetBandState … y e` and into
-        the table family via `window wE e k`).  A `DataRelabelAgreeOff` over the two-register state needs
-        the EXPONENT REGISTER promoted to a genuine control superposition `∑_e c_e |e⟩ ⊗ (data_e)`; that
-        requires a gate whose lookup stage reads the exponent register coherently and a controlled action
-        theorem `|e⟩ ⊗ cosetBandData ↦ |e⟩ ⊗ (branch-e output)` — not available for the current gate,
-        which fixes `e` as a parameter.
-    (C) even with (B), the two-register `jointIdx` split of `DataRelabelAgreeOff` is CONTIGUOUS
-        (control high, data low), whereas the accumulator band here is INTERLEAVED (augend wires at
-        `q_start + 2i + 1`); so the `SelectedCosetFootprintSuperposition` contiguous control⊗data
-        wire-perm/kron machinery does not apply verbatim — a reindex for the interleaved band is needed.
+  ★ CONTROLLED ACTION BY LINEARITY — LANDED (`ehWindowPassReduced_on_expSuper`): the gate does NOT take
+    `e` (it is uniformly quantified — `e` enters ONLY the input's exponent register, which the gate reads
+    coherently).  So `uc_eval (Gate.toUCom …)` on the EXPONENT SUPERPOSITION
+    `∑_e c_e·|cosetBand(e)⟩` distributes over `e` by pure `Matrix.mul_sum` — the controlled read with NO
+    new gate.  ENABLER (`expMulInputAccOf_e_indep_below`): the data factor is `e`-independent below
+    `eBase`, so the exponent factors as a clean kron factor.
+
+  ⚠ HONEST SCOPE / the ONE remaining step toward the literal `DataRelabelAgreeOff` (concrete, de-risked):
+    the exponent register is the LOW/right kron factor — it sits at the HIGH wire positions
+    `[eBase, expTopIdx)` and `funbool_to_nat` is MSB-first, so `f_to_vec_kron_split` at `eBase` gives
+    `kron_vec dataBand |e⟩` (data high, exponent low).  `DataRelabelAgreeOff`'s `jointIdx` needs the
+    CONTROL (exponent) HIGH.  The remaining work is the kron-SWAP reindex
+    `kron_vec dataBand |e⟩ ↦ kron_vec |e⟩ dataBand`, then `jointIdx` with the data-register bad set
+    (accumulator component in `accTopWrapBad`, control-independent by `expMulInputAccOf_e_indep_below`).
     Plus the fold over exponent windows `k`.  No shadow states, no selected representative, no
     `IsCosetRep`-as-state-equality anywhere.
 
@@ -77,7 +79,7 @@ open FormalRV.Framework FormalRV.Framework.Gate FormalRV.BQAlgo
 open FormalRV.Shor.WindowedCircuit (expWindowPassOf expTable expTable_row expMulInputOf
   expMulInputOf_low expStepInv_init expStepInvRow_fold_acc decodeAccOf ExpStepInv
   expMulInputAccOf expStepInv_init_acc cuccaroAdder_augendIdx_inj writeReg_frame writeReg_at
-  expTopIdx expWindowPassOf_cuccaro_wellTyped decodeReg_testBit)
+  expTopIdx expWindowPassOf_cuccaro_wellTyped decodeReg_testBit expMulInputOf_ctrl)
 open FormalRV.Shor.WindowedArith (tableValue window window_lt address_concat)
 open FormalRV.Shor.GidneyInPlace.CosetMul (runningSum idealAcc)
 open FormalRV.Shor.GidneyInPlace.CosetTableSum (cosetWindowConst idealAcc_cosetWindowConst
@@ -221,9 +223,8 @@ theorem ehWindowPassReduced_decode_branch_sum
     `S ≡ (g_k^(window wE e k) % N)·y (mod N)`, `S < numWin·N` — the map the coset off-bad engines
     consume (`accMapState_shift_offBad_cosetState`: coset window rep `acc₀ = 1 + jN ↦ 1 + jN + S`,
     off-bad `cosetState ((1+S) % N)`, mass ≤ numAdds/2^cm; `cosetState_windowedMul_embed_off`).
-    The remaining step toward the STATE-level one-pass coset off-bad theorem is the coset-band
-    superposition input at this layout (the full-footprint round-trip + kron factorization), not any
-    further value arithmetic. -/
+    The STATE-level one-pass coset off-bad theorem is DONE (`ehWindowPassReduced_onePass_coset_offBad`
+    / `_univ`); this value theorem is the arithmetic core it rides on. -/
 theorem ehWindowPassReduced_decode_branch_sum_acc
     (wE wM bits g_k N numWin numExpWin acc₀ y e k : Nat)
     (hwM : 0 < wM) (hk : k < numExpWin) (hN : 0 < N) (hnw : 0 < numWin)
@@ -543,6 +544,75 @@ theorem ehWindowPassReduced_on_cosetBandState
         (v : Nat) + runningSum (cosetWindowConst (g_k ^ window wE e k % N) N wM y) numWin
           < 2 ^ bits)]
 
+/-- **★ The data factor is EXPONENT-INDEPENDENT below the exponent register.**  On every wire
+    `p < eBase = 1 + 2(wE+wM) + span + numWin·wM` (control, lookup addresses, adder block / accumulator
+    band, y-register), the footprint `expMulInputAccOf … acc₀ y e` does NOT depend on `e` — `e` enters
+    `expMulInputOf` only at the exponent register `[eBase, expTopIdx)`.  This is the concrete fact that
+    lets the EXPONENT REGISTER factor out as a clean kron factor: `cosetBandState … y e =
+    kron_vec (dataBand_y) (expEncode_e)` with `dataBand_y` INDEPENDENT of `e` — the structure a
+    control⊗data `DataRelabelAgreeOff` needs (data-register bad set independent of the control `e`).
+    The remaining step to the literal `DataRelabelAgreeOff` is the kron-SWAP reindex bringing the
+    exponent (currently the LOW/right kron factor, since it sits at the HIGH wire positions and
+    `funbool_to_nat` is MSB-first) to the control (HIGH/left) position, then `jointIdx`. -/
+theorem expMulInputAccOf_e_indep_below (wE wM bits numWin numExpWin acc₀ y e e' p : Nat)
+    (hp : p < 1 + 2 * (wE + wM) + cuccaroAdder.span bits + numWin * wM) :
+    expMulInputAccOf cuccaroAdder wE wM bits numWin numExpWin acc₀ y e p
+      = expMulInputAccOf cuccaroAdder wE wM bits numWin numExpWin acc₀ y e' p := by
+  unfold expMulInputAccOf
+  by_cases haug : ∃ i, i < bits ∧ p = cuccaroAdder.augendIdx (1 + 2 * (wE + wM)) i
+  · obtain ⟨i, hib, rfl⟩ := haug
+    have hinj : ∀ a b, a < bits → b < bits →
+        cuccaroAdder.augendIdx (1 + 2 * (wE + wM)) a
+          = cuccaroAdder.augendIdx (1 + 2 * (wE + wM)) b → a = b :=
+      fun a b _ _ h => cuccaroAdder_augendIdx_inj (1 + 2 * (wE + wM)) a b h
+    rw [writeReg_at (cuccaroAdder.augendIdx (1 + 2 * (wE + wM))) bits acc₀ _ hinj i hib,
+        writeReg_at (cuccaroAdder.augendIdx (1 + 2 * (wE + wM))) bits acc₀ _ hinj i hib]
+  · simp only [not_exists, not_and] at haug
+    rw [writeReg_frame (cuccaroAdder.augendIdx (1 + 2 * (wE + wM))) bits acc₀ _ _ haug,
+        writeReg_frame (cuccaroAdder.augendIdx (1 + 2 * (wE + wM))) bits acc₀ _ _ haug]
+    -- off the augend, both are `expMulInputOf … y e/e'` which on p < eBase is the y-encoding (no e)
+    unfold expMulInputOf
+    have hc0 : ulookup_ctrl_idx = 0 := rfl
+    by_cases hc : p = ulookup_ctrl_idx
+    · rw [if_pos hc, if_pos hc]
+    · rw [if_neg hc, if_neg hc, if_pos hp, if_pos hp]
+
+/-- **The exponent superposition input** (arbitrary coefficients `c : ℕ → ℂ` over exponent values). -/
+noncomputable def cosetBandExpSuper (wE wM bits numWin numExpWin N cm r y : Nat) (c : ℕ → ℂ) :
+    Matrix (Fin (2 ^ expTopIdx wE wM bits numWin numExpWin)) (Fin 1) ℂ :=
+  ∑ e ∈ Finset.range ((2 ^ wE) ^ numExpWin), c e • cosetBandState wE wM bits numWin numExpWin N cm r y e
+
+/-- **★★ CONTROLLED one-pass gate action by LINEARITY (Deliverable B core).**  The gate
+    `ehWindowPassReduced` does NOT take `e` as a parameter — `e` enters ONLY through the input state's
+    EXPONENT REGISTER, which the gate reads coherently (`expWindowStepOf` copies the exponent window from
+    the register into the lookup address).  So applying the genuine `uc_eval (Gate.toUCom … )` to the
+    EXPONENT SUPERPOSITION `∑_e c_e·|cosetBand(e)⟩` distributes over `e` by linearity: it equals the
+    superposition of the per-branch outputs, each the coset-band state SHIFTED by the branch sum
+    `S_e = runningSum (cosetWindowConst (g_k^(window wE e k) % N) N wM y) numWin`.  This is the controlled
+    action WITHOUT a new gate — pure `Matrix.mul_sum` + `Matrix.mul_smul` over
+    `ehWindowPassReduced_on_cosetBandState`. -/
+theorem ehWindowPassReduced_on_expSuper
+    (wE wM bits g_k N numWin numExpWin cm y k : Nat) (c : ℕ → ℂ)
+    (hwM : 0 < wM) (hk : k < numExpWin) (hwEM : 0 < wE + wM) (hb1 : 1 ≤ bits)
+    (hN : 0 < N) (hnw : 0 < numWin)
+    (hbudget : 1 + (2 ^ cm - 1) * N + numWin * N ≤ 2 ^ bits) :
+    uc_eval (Gate.toUCom (expTopIdx wE wM bits numWin numExpWin)
+        (ehWindowPassReduced wE wM bits g_k N numWin k))
+      * cosetBandExpSuper wE wM bits numWin numExpWin N cm 1 y c
+    = ∑ e ∈ Finset.range ((2 ^ wE) ^ numExpWin), c e •
+        ∑ v ∈ cosetWindow (2 ^ bits) N cm 1,
+          ((1 / Real.sqrt (2 ^ cm) : ℝ) : ℂ) •
+            f_to_vec (expTopIdx wE wM bits numWin numExpWin)
+              (expMulInputAccOf cuccaroAdder wE wM bits numWin numExpWin
+                ((v : Nat) + runningSum (cosetWindowConst (g_k ^ window wE e k % N) N wM y) numWin)
+                y e) := by
+  unfold cosetBandExpSuper
+  rw [Matrix.mul_sum]
+  refine Finset.sum_congr rfl (fun e _ => ?_)
+  rw [Matrix.mul_smul,
+      ehWindowPassReduced_on_cosetBandState wE wM bits g_k N numWin numExpWin cm y e k
+        hwM hk hwEM hb1 hN hnw hbudget]
+
 /-- **★★ Deliverable B HEADLINE — the ONE-PASS STATE-LEVEL coset off-bad theorem on the ACTUAL gate.**
     The genuine `uc_eval (Gate.toUCom … (ehWindowPassReduced …))` applied to the physical coset-band
     input agrees, OFF the explicit bad set `B` (the image of the accumulator-level wrap/drift bad set —
@@ -774,6 +844,8 @@ theorem ehWindowPassReduced_onePass_coset_offBad_univ
 
 #verify_clean FormalRV.Shor.WindowedCircuit.expStepInvRow_step
 #verify_clean FormalRV.Shor.WindowedCircuit.expStepInvRow_fold_acc
+#verify_clean FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.ehWindowPassReduced_on_expSuper
+#verify_clean FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.expMulInputAccOf_e_indep_below
 #verify_clean FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.ehWindowPassReduced_onePass_coset_offBad_univ
 #verify_clean FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.ehWindowPassReduced_decode_branch_sum_acc
 #verify_clean FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.ehWindowPassReduced_roundTrip

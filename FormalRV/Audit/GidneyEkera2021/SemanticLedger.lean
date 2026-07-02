@@ -125,13 +125,18 @@
   │   the NAMED universal set `accTopWrapBad bits N cm numWin` (window index in the │
   │   bottom/top band) works OFF for EVERY shift `S < numWin·N`, mass ≤ numWin/2^cm │
   │   both sides — the shape a post-QFT `DataRelabelAgreeOff` needs (one bad set    │
-  │   across all branches).  STILL OPEN toward the two-register pre-QFT lift:       │
-  │   (a-i) the FOLD over exponent windows k; (a-ii) the quotient uncompute for the │
-  │   exact layer; (b) the exponent register promoted to a CONTROL SUPERPOSITION    │
-  │   (`e` is a CLASSICAL index of THIS gate — needs a controlled action theorem    │
-  │   `|e⟩⊗data ↦ |e⟩⊗branch-e`); (c) the two-register `jointIdx` reindex for the   │
-  │   INTERLEAVED accumulator band (augend at q_start+2i+1 — the contiguous         │
-  │   SelectedCosetFootprint machinery does not apply verbatim); (f) the EH         │
+  │   across all branches).  CONTROLLED action by LINEARITY — LANDED               │
+  │   (`ehWindowPassReduced_on_expSuper`): the gate does NOT take `e` (uniformly    │
+  │   quantified), so `uc_eval (Gate.toUCom … (ehWindowPassReduced …))` on the      │
+  │   EXPONENT SUPERPOSITION `∑_e c_e·|cosetBand(e)⟩` distributes over `e` (pure    │
+  │   `Matrix.mul_sum`) — the controlled read WITHOUT a new gate.  ENABLER          │
+  │   (`expMulInputAccOf_e_indep_below`): the data factor is `e`-independent below  │
+  │   `eBase` (`e` enters only the exponent register), so the exponent factors as   │
+  │   a clean kron factor.  STILL OPEN toward the literal `DataRelabelAgreeOff`:    │
+  │   (b) the kron-SWAP reindex — the exponent is the LOW/right kron factor (it     │
+  │   sits at HIGH wire positions, `funbool_to_nat` is MSB-first), whereas          │
+  │   `jointIdx` needs control HIGH; swap `kron_vec dataBand |e⟩ ↦ kron_vec |e⟩     │
+  │   dataBand`, then `jointIdx`; (a) the FOLD over exponent windows k; (f) the EH  │
   │   restricted support (`e₁<2^(ℓ+m)`, `e₂<2^ℓ`); plus the amplified lattice       │
   │   obligations (ii) and the same-object resource/schedule weld.                 │
   └──────────────────────────────────────────────────────────────────────────────┘
@@ -202,5 +207,8 @@ namespace FormalRV.Audit.GidneyEkera2021.SemanticLedger
 #check @FormalRV.Shor.SelectedCosetAccumulatorBridge.accMapState_shift_offBad_cosetState_univ
 #check @FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.ehWindowPassReduced_onePass_coset_offBad_univ
 #print axioms FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.ehWindowPassReduced_onePass_coset_offBad_univ
+-- ── TIER 3C progress: CONTROLLED action by linearity on the actual gate (exponent superposition) ──
+#check @FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.ehWindowPassReduced_on_expSuper
+#print axioms FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.ehWindowPassReduced_on_expSuper
 
 end FormalRV.Audit.GidneyEkera2021.SemanticLedger
