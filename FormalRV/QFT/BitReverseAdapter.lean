@@ -122,9 +122,30 @@ theorem bit_reversal_adapter_two_block (a p1 b p2d e1 e2 : Nat)
         (kron_vec pad1 (kron_vec (basis_vector (2 ^ b) (bitReverseVal b e2)) pad2data)),
       bit_reversal_adapter_kron_mid p1 b p2d e2 hb he2 pad1 pad2data]
 
+/-- **★★ CONTIGUOUS two-block adapter — the `controlBasis` shape.**  With the two logical exponent blocks
+    ADJACENT (no padding between them), the front + shifted bit-reversal circuits map
+    `|bitReverseVal a e₁⟩ ⊗ |bitReverseVal b e₂⟩ ⊗ |data⟩` to `|e₁⟩ ⊗ |e₂⟩ ⊗ |data⟩`.  This is the exact input
+    to `kron_vec_assoc`/`controlBasis` (`|e₁⟩ ⊗ |e₂⟩ = controlBasis a b e₁ e₂` after re-association).  Two real
+    `uc_eval` circuit actions; `bit_reversal_adapter_kron_left` then `bit_reversal_adapter_kron_mid`. -/
+theorem bit_reversal_adapter_two_block_contig (a b dw e1 e2 : Nat)
+    (ha : 0 < a) (hb : 0 < b) (he1 : e1 < 2 ^ a) (he2 : e2 < 2 ^ b)
+    (data : Matrix (Fin (2 ^ dw)) (Fin 1) ℂ) :
+    uc_eval (map_qubits (fun q => a + q)
+          (map_qubits (fun q => q) (bit_reversal_swaps b) : FormalRV.Framework.BaseUCom (b + dw))
+          : FormalRV.Framework.BaseUCom (a + (b + dw)))
+        * (uc_eval (map_qubits (fun q => q) (bit_reversal_swaps a)
+              : FormalRV.Framework.BaseUCom (a + (b + dw)))
+            * kron_vec (basis_vector (2 ^ a) (bitReverseVal a e1))
+                (kron_vec (basis_vector (2 ^ b) (bitReverseVal b e2)) data))
+      = kron_vec (basis_vector (2 ^ a) e1) (kron_vec (basis_vector (2 ^ b) e2) data) := by
+  rw [bit_reversal_adapter_kron_left a (b + dw) e1 ha he1
+        (kron_vec (basis_vector (2 ^ b) (bitReverseVal b e2)) data),
+      bit_reversal_adapter_kron_mid a b dw e2 hb he2 (basis_vector (2 ^ a) e1) data]
+
 #verify_clean FormalRV.QFT.BitReverseAdapter.bit_reversal_adapter
 #verify_clean FormalRV.QFT.BitReverseAdapter.bit_reversal_adapter_kron_left
 #verify_clean FormalRV.QFT.BitReverseAdapter.bit_reversal_adapter_kron_mid
 #verify_clean FormalRV.QFT.BitReverseAdapter.bit_reversal_adapter_two_block
+#verify_clean FormalRV.QFT.BitReverseAdapter.bit_reversal_adapter_two_block_contig
 
 end FormalRV.QFT.BitReverseAdapter
