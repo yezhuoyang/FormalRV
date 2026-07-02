@@ -1,5 +1,5 @@
 /-
-  FormalRV.Shor — BitReverseAdapter: the REAL pre-QFT bit-reversal adapter (audit route A).  The selected-coset
+  FormalRV.QFT — BitReverseAdapter: the REAL pre-QFT bit-reversal adapter (audit route A).  The selected-coset
   exponent block is the basis state `|bitReverseVal a e⟩` (LSB-encoded, read MSB-first — NOT `|e⟩`).  Applying
   the SYNTACTIC bit-reversal circuit `bit_reversal_swaps a` to it produces the literal numeric control state
   `|e⟩` (for `e < 2^a`).  This makes the bit-order correction an actual `uc_eval` circuit action, not an
@@ -16,7 +16,7 @@ import FormalRV.Arithmetic.BitReverseVal
 import FormalRV.Arithmetic.Correctness
 import FormalRV.Verifier.ProofGate
 
-namespace FormalRV.Shor.BitReverseAdapter
+namespace FormalRV.QFT.BitReverseAdapter
 
 open FormalRV.Framework (uc_eval f_to_vec basis_vector funbool_to_nat funbool_to_nat_congr bitReverseVal
   f_to_vec_lsb_testBit_eq_basis_bitReverse bitReverseVal_testBit bitReverseVal_involutive)
@@ -49,6 +49,6 @@ theorem bit_reversal_adapter (a e : Nat) (ha : 0 < a) (he : e < 2 ^ a) :
   unfold f_to_vec
   rw [hval]
 
-#verify_clean FormalRV.Shor.BitReverseAdapter.bit_reversal_adapter
+#verify_clean FormalRV.QFT.BitReverseAdapter.bit_reversal_adapter
 
-end FormalRV.Shor.BitReverseAdapter
+end FormalRV.QFT.BitReverseAdapter

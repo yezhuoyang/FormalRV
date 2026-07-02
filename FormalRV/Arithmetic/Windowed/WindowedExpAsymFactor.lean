@@ -14,7 +14,7 @@ import FormalRV.Verifier.ProofGate
 namespace FormalRV.Shor.WindowedCircuit
 
 open FormalRV.Framework (f_to_vec kron_vec f_to_vec_kron_split basis_vector bitReverseVal
-  f_to_vec_lsb_testBit_eq_basis_bitReverse)
+  f_to_vec_lsb_testBit_eq_basis_bitReverse kron_zeros kron_zeros_eq_f_to_vec_false)
 open FormalRV.BQAlgo
 
 /-- **Reusable 3-way tensor split** — isolate a middle block `[a, a+b)` of a basis vector.
@@ -144,10 +144,52 @@ theorem twoBaseExpInputOfAsym_e2_factor_basis (wE wM bits numWin nE1 nE2 v e1 e2
         (fun i hi => twoBaseExpInputOfAsym_e2bit wE wM bits numWin nE1 nE2 v e1 e2 eBase2 i hi heB2)]
   exact f_to_vec_lsb_testBit_eq_basis_bitReverse (nE2 * wE) e2
 
+/-- **★ LOGICAL block factorization (e₁).**  Under logical width `a ≤ nE1·wE` and `e₁ < 2^a`, the physical
+    `e₁` block factors as the logical control `|bitReverseVal a e₁⟩` (the `a` logical bits, bit-reversed) TENSOR
+    the all-zeros padding `|0⟩` (the `nE1·wE − a` padding bits).  So the QFT control gets only the `a` logical
+    bits; padding is `|0⟩` data.  (Dim written `a + (nE1·wE − a)` = `nE1·wE` to match the `kron` type exactly.) -/
+theorem twoBaseExpInputOfAsym_e1_block_logical (wE wM bits numWin nE1 nE2 v e1 e2 eBase2 a : Nat)
+    (ha : a ≤ nE1 * wE) (he1 : e1 < 2 ^ a) :
+    f_to_vec (a + (nE1 * wE - a))
+        (fun j => twoBaseExpInputOfAsym wE wM bits numWin nE1 nE2 v e1 e2 eBase2
+          (eBaseDefault wE wM bits numWin + j))
+      = kron_vec (basis_vector (2 ^ a) (bitReverseVal a e1)) (basis_vector (2 ^ (nE1 * wE - a)) 0) := by
+  rw [f_to_vec_kron_split a (nE1 * wE - a)
+        (fun j => twoBaseExpInputOfAsym wE wM bits numWin nE1 nE2 v e1 e2 eBase2
+          (eBaseDefault wE wM bits numWin + j))]
+  congr 1
+  · rw [FormalRV.SQIRPort.f_to_vec_congr a _ (fun j => e1.testBit j)
+          (fun i hi => twoBaseExpInputOfAsym_e1bit wE wM bits numWin nE1 nE2 v e1 e2 eBase2 i (by omega))]
+    exact f_to_vec_lsb_testBit_eq_basis_bitReverse a e1
+  · rw [FormalRV.SQIRPort.f_to_vec_congr (nE1 * wE - a) _ (fun _ => false)
+          (fun i hi => twoBaseExpInputOfAsym_e1_padding wE wM bits numWin nE1 nE2 v e1 e2 eBase2 a (a + i)
+            (by omega) (by omega) he1)]
+    exact (kron_zeros_eq_f_to_vec_false _).symm
+
+/-- **★ LOGICAL block factorization (e₂).** -/
+theorem twoBaseExpInputOfAsym_e2_block_logical (wE wM bits numWin nE1 nE2 v e1 e2 eBase2 b : Nat)
+    (hb : b ≤ nE2 * wE) (he2 : e2 < 2 ^ b)
+    (heB2 : expTopIdx wE wM bits numWin nE1 ≤ eBase2) :
+    f_to_vec (b + (nE2 * wE - b))
+        (fun j => twoBaseExpInputOfAsym wE wM bits numWin nE1 nE2 v e1 e2 eBase2 (eBase2 + j))
+      = kron_vec (basis_vector (2 ^ b) (bitReverseVal b e2)) (basis_vector (2 ^ (nE2 * wE - b)) 0) := by
+  rw [f_to_vec_kron_split b (nE2 * wE - b)
+        (fun j => twoBaseExpInputOfAsym wE wM bits numWin nE1 nE2 v e1 e2 eBase2 (eBase2 + j))]
+  congr 1
+  · rw [FormalRV.SQIRPort.f_to_vec_congr b _ (fun j => e2.testBit j)
+          (fun i hi => twoBaseExpInputOfAsym_e2bit wE wM bits numWin nE1 nE2 v e1 e2 eBase2 i (by omega) heB2)]
+    exact f_to_vec_lsb_testBit_eq_basis_bitReverse b e2
+  · rw [FormalRV.SQIRPort.f_to_vec_congr (nE2 * wE - b) _ (fun _ => false)
+          (fun i hi => twoBaseExpInputOfAsym_e2_padding wE wM bits numWin nE1 nE2 v e1 e2 eBase2 b (b + i)
+            (by omega) (by omega) he2 heB2)]
+    exact (kron_zeros_eq_f_to_vec_false _).symm
+
 #verify_clean FormalRV.Shor.WindowedCircuit.f_to_vec_kron_split3
 #verify_clean FormalRV.Shor.WindowedCircuit.twoBaseExpInputOfAsym_e1block
 #verify_clean FormalRV.Shor.WindowedCircuit.twoBaseExpInputOfAsym_e1bit
 #verify_clean FormalRV.Shor.WindowedCircuit.twoBaseExpInputOfAsym_e2bit
+#verify_clean FormalRV.Shor.WindowedCircuit.twoBaseExpInputOfAsym_e1_block_logical
+#verify_clean FormalRV.Shor.WindowedCircuit.twoBaseExpInputOfAsym_e2_block_logical
 #verify_clean FormalRV.Shor.WindowedCircuit.twoBaseExpInputOfAsym_e1_padding
 #verify_clean FormalRV.Shor.WindowedCircuit.twoBaseExpInputOfAsym_e2_padding
 #verify_clean FormalRV.Shor.WindowedCircuit.twoBaseExpInputOfAsym_e1_factor_basis
