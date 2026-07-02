@@ -187,7 +187,7 @@ noncomputable def controlFrontWireEquiv (wE wM bits numWin nE1 nE2 eBase2 a b : 
   Equiv.ofBijective
     (fun i => ⟨controlFrontPerm wE wM bits numWin a b eBase2 i.val,
       controlFrontPerm_lt wE wM bits numWin nE1 nE2 eBase2 a b i.val hd2 hbw i.isLt⟩)
-    (Finite.injective_iff_bijective.mp (fun i j hij =>
+    (Finite.injective_iff_bijective.mp (fun _ _ hij =>
       Fin.ext (controlFrontPerm_injective wE wM bits numWin a b eBase2 h1 h2 (Fin.mk.inj hij))))
 
 /-- The finite wire equivalence agrees with `controlFrontPerm` on the underlying index. -/
