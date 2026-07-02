@@ -75,6 +75,7 @@ import FormalRV.Audit.GidneyEkera2021.CosetDeviationCircuitTied
 import FormalRV.Audit.GidneyEkera2021.EkeraHastadFaithfulOracleWeld
 import FormalRV.Audit.GidneyEkera2021.EHNoWrapReindex
 import FormalRV.Audit.GidneyEkera2021.EHCosetEncodedMarginal
+import FormalRV.Audit.GidneyEkera2021.EHControlQFTPhaseLocal
 import FormalRV.Audit.GidneyEkera2021.EHSelectedCosetOffBad
 import FormalRV.Shor.SelectedCosetDataRefute
 import FormalRV.Audit.GidneyEkera2021.SemanticLedger

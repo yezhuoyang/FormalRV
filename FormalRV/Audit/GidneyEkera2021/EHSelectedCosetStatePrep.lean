@@ -11,7 +11,8 @@
 
   HONEST LIMITATIONS (NOT hidden):
   • The two exponent registers here have the SAME width `wE·numExpWin`; GE2021's EH split is asymmetric
-    (`x` over `ℓ+m` qubits, `y` over `ℓ`).  The asymmetric-width gate is a separate generalization (open).
+    (`x` over `ℓ+m` qubits, `y` over `ℓ`).  The asymmetric-width gate is now DONE — see
+    `EHAsymSelectedCosetStatePrep.ehAsymSelectedCoset_preparesGroupTargetState` (`e₁ < 2^(ℓ+m)`, `e₂ < 2^ℓ`).
   • This is the EXACT no-wrap ideal, NOT the GE2021 coset/runway approximate-permutation bound.  Deliverable C
     (`SelectedCosetQFTFactorizes`) is the typed QFT-bridge obligation; deliverable D (docstring below) is the
     deviation plan.
