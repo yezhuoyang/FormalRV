@@ -108,20 +108,26 @@
   │   PROVEN gate-action theorems via the generic-ROW fold                         │
   │   (`WindowedCircuit.expStepInvRow_step`/`expStepInvRow_fold_acc` — the         │
   │   `expStepInvT_step` machinery generalized in place to arbitrary row values):  │
-  │   `ehWindowPassReduced_decode_branch_sum` (accumulator decodes EXACTLY to      │
-  │   `runningSum (cosetWindowConst (g_k^(window wE e k)%N) N wM y) numWin`, no    │
-  │   `%2^bits`) and `_acc` (from `acc₀`: decode = `acc₀ + S` — the gate REALIZES  │
-  │   the window-SHIFT map on band values, the exact map the coset engines         │
-  │   consume).  STILL OPEN toward the two-register pre-QFT lift: within (a) the   │
-  │   STATE-level coset-band-superposition input at this layout (full-footprint    │
-  │   round-trip + kron factorization feeding `accMapState_shift_offBad_…`), the   │
-  │   FOLD over all exponent windows, and the quotient uncompute for the exact     │
-  │   layer; (b) the layout/reindex                                                │
-  │   weld to the two-register control⊗data shape; (c) `uc_eval`/WellTyped weld    │
-  │   for the composed pass; (d) ONE control-independent data bad set with (e) a   │
-  │   TOTAL bad-mass bound; (f) the EH restricted support (`e₁<2^(ℓ+m)`,           │
-  │   `e₂<2^ℓ`); plus the amplified lattice obligations (ii) and the same-object   │
-  │   resource/schedule weld.                                                      │
+  │   `ehWindowPassReduced_decode_branch_sum` / `_acc` (accumulator decodes to     │
+  │   `acc₀ + runningSum …` — the gate REALIZES the window-SHIFT map on band        │
+  │   values).  (a)-PROGRESS 3 — STATE-LEVEL one-pass coset off-bad CLOSED on the   │
+  │   ACTUAL gate: `ehWindowPassReduced_roundTrip` (FULL all-wire round-trip: the   │
+  │   gate maps the acc₀ input to the SAME shape at `(acc₀+S)%2^bits`, honest      │
+  │   wrap) and **`ehWindowPassReduced_onePass_coset_offBad`**: the genuine        │
+  │   `uc_eval (Gate.toUCom … (ehWindowPassReduced …))` on the coset-band input     │
+  │   agrees OFF an explicit bad set with `cosetState … ((1+S)%N)`, mass            │
+  │   ≤ numWin/2^cm both sides (Born algebra transported from                       │
+  │   `accMapState_shift_offBad_cosetState` through the injective `bandEmbed`; the  │
+  │   bad set is the top-wrap reps, NOT erased — the sizing budget only holds the   │
+  │   shifted window in the register).  STILL OPEN toward the two-register pre-QFT  │
+  │   lift: (a-i) the FOLD over exponent windows k (out-of-place → in-place         │
+  │   composition), (a-ii) the quotient uncompute for the exact layer; (b) the     │
+  │   two-register control⊗data reindex of the coset-band state (a single fixed    │
+  │   k: e is a classical index of THIS gate — need the exponent register lifted   │
+  │   to a control superposition); (d) ONE control-independent data bad set (union │
+  │   over k) with (e) a TOTAL bad-mass bound; (f) the EH restricted support        │
+  │   (`e₁<2^(ℓ+m)`, `e₂<2^ℓ`); plus the amplified lattice obligations (ii) and     │
+  │   the same-object resource/schedule weld.                                      │
   └──────────────────────────────────────────────────────────────────────────────┘
 -/
 import FormalRV.Audit.GidneyEkera2021.CosetFactoringCircuitPrepared
@@ -182,5 +188,9 @@ namespace FormalRV.Audit.GidneyEkera2021.SemanticLedger
 #check @FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.ehWindowPassReduced_decode_branch_sum
 #check @FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.ehWindowPassReduced_decode_branch_sum_acc
 #print axioms FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.ehWindowPassReduced_decode_branch_sum_acc
+-- ── TIER 3C progress: STATE-LEVEL one-pass coset off-bad on the ACTUAL gate (uc_eval; mass ≤ numWin/2^cm) ──
+#check @FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.ehWindowPassReduced_roundTrip
+#check @FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.ehWindowPassReduced_onePass_coset_offBad
+#print axioms FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.ehWindowPassReduced_onePass_coset_offBad
 
 end FormalRV.Audit.GidneyEkera2021.SemanticLedger

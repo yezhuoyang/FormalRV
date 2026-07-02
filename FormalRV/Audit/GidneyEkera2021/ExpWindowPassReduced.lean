@@ -43,7 +43,11 @@
 -/
 import FormalRV.Arithmetic.Windowed.WindowedExpStep
 import FormalRV.Arithmetic.Windowed.WindowedExpInPlaceQ
+import FormalRV.Arithmetic.Windowed.WindowedExpWellTyped
+import FormalRV.Arithmetic.Correctness
+import FormalRV.Arithmetic.BitReverseVal
 import FormalRV.Shor.GidneyInPlace.OutOfPlaceCoset.Proof.CosetFoldWindowed
+import FormalRV.Shor.SelectedCosetAccumulatorBridge
 import FormalRV.Verifier.ProofGate
 
 namespace FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced
@@ -51,12 +55,17 @@ namespace FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced
 open FormalRV.Framework FormalRV.Framework.Gate FormalRV.BQAlgo
 open FormalRV.Shor.WindowedCircuit (expWindowPassOf expTable expTable_row expMulInputOf
   expMulInputOf_low expStepInv_init expStepInvRow_fold_acc decodeAccOf ExpStepInv
-  expMulInputAccOf expStepInv_init_acc cuccaroAdder_augendIdx_inj writeReg_frame)
+  expMulInputAccOf expStepInv_init_acc cuccaroAdder_augendIdx_inj writeReg_frame writeReg_at
+  expTopIdx expWindowPassOf_cuccaro_wellTyped decodeReg_testBit)
 open FormalRV.Shor.WindowedArith (tableValue window window_lt address_concat)
 open FormalRV.Shor.GidneyInPlace.CosetMul (runningSum idealAcc)
 open FormalRV.Shor.GidneyInPlace.CosetTableSum (cosetWindowConst idealAcc_cosetWindowConst
   cosetWindowConst_lt)
 open FormalRV.Shor.GidneyInPlace.CosetFoldWindowed (idealAcc_modEq_runningSum runningSum_lt)
+open FormalRV.Shor.GidneyInPlace.CosetClass (cosetWindow mem_cosetWindow)
+open FormalRV.Shor.GidneyInPlace.ApproxOp (cosetState)
+open FormalRV.Shor.CosetBornWeight (bornWeightOn)
+open FormalRV.Shor.SelectedCosetAccumulatorBridge (accMapState accMapState_shift_offBad_cosetState)
 
 /-- **The mod-N-REDUCED combined-address two-level table**: the raw Gidney table row, canonicalized
     into `[0, N)` (paper l.667-670).  High address bits = exponent window, low = multiplicand window. -/
@@ -242,9 +251,402 @@ theorem ehWindowPassReduced_decode_branch_sum_acc
           (expMulInputAccOf cuccaroAdder wE wM bits numWin numExpWin acc₀ y e)) := rfl
   rw [hda, hV, Nat.mod_eq_of_lt hsum_lt, expTableModN_branch_sum]
 
+/-! ### Deliverable A — the FULL basis-branch round-trip (ALL wires, honest mod-2^bits wrap) -/
+
+/-- **★★ FULL basis-branch ROUND-TRIP.**  `Gate.applyNat` of the actual reduced pass maps the
+    `acc₀`-accumulator input to the SAME input shape at accumulator value `(acc₀ + S) % 2^bits`
+    (`S` = the reduced branch sum): FULL function equality on ALL wires — off the adder block by the
+    invariant frame (control, addresses, AND ancillas, multiplicand and EXPONENT registers all
+    preserved), augend wires by the value field per-bit, addend wires and the carry ancilla clean.
+    NO fit hypothesis: the mod-2^bits wrap is kept honest — the wrap-error story lives downstream in
+    the coset-window drift (the off-bad bad set), never erased here. -/
+theorem ehWindowPassReduced_roundTrip
+    (wE wM bits g_k N numWin numExpWin acc₀ y e k : Nat)
+    (hwM : 0 < wM) (hk : k < numExpWin) :
+    Gate.applyNat (ehWindowPassReduced wE wM bits g_k N numWin k)
+        (expMulInputAccOf cuccaroAdder wE wM bits numWin numExpWin acc₀ y e)
+      = expMulInputAccOf cuccaroAdder wE wM bits numWin numExpWin
+          ((acc₀ + runningSum (cosetWindowConst (g_k ^ window wE e k % N) N wM y) numWin)
+            % 2 ^ bits) y e := by
+  have hspan : cuccaroAdder.span bits = 2 * bits + 1 := rfl
+  have hinj : ∀ i j, i < bits → j < bits →
+      cuccaroAdder.augendIdx (1 + 2 * (wE + wM)) i
+        = cuccaroAdder.augendIdx (1 + 2 * (wE + wM)) j → i = j :=
+    fun i j _ _ h => cuccaroAdder_augendIdx_inj (1 + 2 * (wE + wM)) i j h
+  have hidx : ∀ i, cuccaroAdder.augendIdx (1 + 2 * (wE + wM)) i
+      = 1 + 2 * (wE + wM) + 2 * i + 1 := fun _ => rfl
+  have haidx : ∀ i, cuccaroAdder.addendIdx (1 + 2 * (wE + wM)) i
+      = 1 + 2 * (wE + wM) + 2 * i + 2 := fun _ => rfl
+  have hclean : cuccaroAdder.ancClean
+      (expMulInputAccOf cuccaroAdder wE wM bits numWin numExpWin acc₀ y e)
+      bits (1 + 2 * (wE + wM)) := by
+    show expMulInputAccOf cuccaroAdder wE wM bits numWin numExpWin acc₀ y e
+        (1 + 2 * (wE + wM)) = false
+    unfold expMulInputAccOf
+    rw [writeReg_frame (cuccaroAdder.augendIdx (1 + 2 * (wE + wM))) bits acc₀ _ _
+          (fun l hl => by rw [hidx l]; omega)]
+    exact expMulInputOf_low cuccaroAdder wE wM bits numWin numExpWin y e _
+      (by unfold ulookup_ctrl_idx; omega) (by omega)
+  have hg0 := expStepInv_init_acc cuccaroAdder wE wM bits numWin numExpWin acc₀ y e hinj hclean
+  have hfold := expStepInvRow_fold_acc cuccaroAdder wE wM bits numWin numExpWin y e k acc₀
+    (expTableModN g_k N wM) hwM hk _ hg0 numWin le_rfl
+  rw [expTableModN_branch_sum g_k N wM wE numWin y e k] at hfold
+  obtain ⟨hF, hD, hC, hV⟩ := hfold
+  funext p
+  simp only [ehWindowPassReduced]
+  set G := Gate.applyNat (expWindowPassOf cuccaroAdder wE wM (expTableModN g_k N wM)
+      bits (1 + 2 * (wE + wM)) (1 + 2 * (wE + wM) + cuccaroAdder.span bits)
+      (1 + 2 * (wE + wM) + cuccaroAdder.span bits + numWin * wM) k numWin)
+    (expMulInputAccOf cuccaroAdder wE wM bits numWin numExpWin acc₀ y e) with hG
+  by_cases hblk : inBlock (1 + 2 * (wE + wM)) (cuccaroAdder.span bits) p
+  · -- inside the adder block: carry anc / augend bit / addend bit
+    unfold inBlock at hblk
+    obtain ⟨d, rfl⟩ : ∃ d, p = 1 + 2 * (wE + wM) + d := ⟨p - (1 + 2 * (wE + wM)), by omega⟩
+    have hd : d < 2 * bits + 1 := by omega
+    rcases Nat.even_or_odd d with ⟨t, ht⟩ | ⟨t, ht⟩
+    · by_cases ht0 : t = 0
+      · -- carry ancilla
+        have hd0 : d = 0 := by omega
+        subst hd0
+        rw [Nat.add_zero]
+        have hCq : G (1 + 2 * (wE + wM)) = false := hC
+        rw [hCq]
+        unfold expMulInputAccOf
+        rw [writeReg_frame (cuccaroAdder.augendIdx (1 + 2 * (wE + wM))) bits _ _ _
+              (fun l hl => by rw [hidx l]; omega)]
+        exact (expMulInputOf_low cuccaroAdder wE wM bits numWin numExpWin y e _
+          (by unfold ulookup_ctrl_idx; omega) (by omega)).symm
+      · -- addend bit i := t - 1
+        obtain ⟨i, hdi, hib⟩ : ∃ i, d = 2 * i + 2 ∧ i < bits := ⟨t - 1, by omega⟩
+        have hpa : 1 + 2 * (wE + wM) + d = cuccaroAdder.addendIdx (1 + 2 * (wE + wM)) i := by
+          rw [haidx i]; omega
+        rw [hpa, hD i hib]
+        unfold expMulInputAccOf
+        rw [writeReg_frame (cuccaroAdder.augendIdx (1 + 2 * (wE + wM))) bits _ _ _
+              (fun l hl => by rw [hidx l, haidx i]; omega)]
+        exact (expMulInputOf_low cuccaroAdder wE wM bits numWin numExpWin y e _
+          (by rw [haidx i]; unfold ulookup_ctrl_idx; omega)
+          (by rw [haidx i]; omega)).symm
+    · -- augend bit t
+      have htb : t < bits := by omega
+      have hpa : 1 + 2 * (wE + wM) + d = cuccaroAdder.augendIdx (1 + 2 * (wE + wM)) t := by
+        rw [hidx t]; omega
+      rw [hpa, ← decodeReg_testBit (cuccaroAdder.augendIdx (1 + 2 * (wE + wM))) bits G t htb,
+          hV]
+      unfold expMulInputAccOf
+      rw [writeReg_at (cuccaroAdder.augendIdx (1 + 2 * (wE + wM))) bits _ _ hinj t htb]
+  · -- off the adder block: invariant frame vs the accumulator-write frame
+    rw [hF p hblk]
+    unfold expMulInputAccOf
+    rw [writeReg_frame (cuccaroAdder.augendIdx (1 + 2 * (wE + wM))) bits _ _ _
+          (fun l hl => by
+            rw [hidx l]
+            unfold inBlock at hblk
+            omega)]
+
+/-! ### Deliverable B — the ONE-PASS STATE-LEVEL coset off-bad theorem on the actual gate
+
+  The physical input is the coset-window superposition of residue 1 carried on the ACCUMULATOR BAND of
+  the actual footprint (`cosetBandInput`); the ideal is the same footprint shape at the REDUCED target
+  window (`cosetBandIdeal`).  The gate action is the genuine
+  `uc_eval (Gate.toUCom … (ehWindowPassReduced …))` (via `uc_eval_toUCom_acts_on_basis` +
+  `expWindowPassOf_cuccaro_wellTyped` + the round-trip).  The off-bad content is TRANSPORTED from the
+  accumulator-level engine `accMapState_shift_offBad_cosetState` through the injective footprint
+  embedding `bandEmbed` — no new Born algebra.  The register-sizing hypothesis `hbudget`
+  (`1 + (2^cm−1)·N + numWin·N ≤ 2^bits`) only makes the padded register hold the shifted window
+  (the paper's cm-padding budget, cf. `hfitAll` in `CosetFoldWindowed`); the wrap-error BAD SET — the
+  top coset-window representatives drifting out of the ideal window — remains fully intact. -/
+
+/-- The physical coset-band input: coset-window superposition of residue `r` on the accumulator band
+    of the actual footprint. -/
+noncomputable def cosetBandState (wE wM bits numWin numExpWin N cm r y e : Nat) :
+    Matrix (Fin (2 ^ expTopIdx wE wM bits numWin numExpWin)) (Fin 1) ℂ :=
+  ∑ v ∈ cosetWindow (2 ^ bits) N cm r,
+    ((1 / Real.sqrt (2 ^ cm) : ℝ) : ℂ) •
+      f_to_vec (expTopIdx wE wM bits numWin numExpWin)
+        (expMulInputAccOf cuccaroAdder wE wM bits numWin numExpWin (v : Nat) y e)
+
+/-- The injective embedding of accumulator values into footprint basis indices. -/
+noncomputable def bandEmbed (wE wM bits numWin numExpWin y e : Nat) (z : Fin (2 ^ bits)) :
+    Fin (2 ^ expTopIdx wE wM bits numWin numExpWin) :=
+  ⟨funbool_to_nat (expTopIdx wE wM bits numWin numExpWin)
+      (expMulInputAccOf cuccaroAdder wE wM bits numWin numExpWin (z : Nat) y e),
+   funbool_to_nat_lt _ _⟩
+
+theorem bandEmbed_injective (wE wM bits numWin numExpWin y e : Nat) :
+    Function.Injective (bandEmbed wE wM bits numWin numExpWin y e) := by
+  intro z z' hzz
+  have htop : expTopIdx wE wM bits numWin numExpWin
+      = 1 + 2 * (wE + wM) + (2 * bits + 1) + numWin * wM + numExpWin * wE := rfl
+  have hidx : ∀ i, cuccaroAdder.augendIdx (1 + 2 * (wE + wM)) i
+      = 1 + 2 * (wE + wM) + 2 * i + 1 := fun _ => rfl
+  have hinj : ∀ i j, i < bits → j < bits →
+      cuccaroAdder.augendIdx (1 + 2 * (wE + wM)) i
+        = cuccaroAdder.augendIdx (1 + 2 * (wE + wM)) j → i = j :=
+    fun i j _ _ h => cuccaroAdder_augendIdx_inj (1 + 2 * (wE + wM)) i j h
+  have hval := congrArg Fin.val hzz
+  have hFG : ∀ p, p < expTopIdx wE wM bits numWin numExpWin →
+      expMulInputAccOf cuccaroAdder wE wM bits numWin numExpWin (z : Nat) y e p
+        = expMulInputAccOf cuccaroAdder wE wM bits numWin numExpWin (z' : Nat) y e p := by
+    intro p hp
+    have h1 := FormalRV.Framework.funbool_to_nat_testBit
+      (expTopIdx wE wM bits numWin numExpWin)
+      (expMulInputAccOf cuccaroAdder wE wM bits numWin numExpWin (z : Nat) y e)
+      (expTopIdx wE wM bits numWin numExpWin - 1 - p) (by omega)
+    have h2 := FormalRV.Framework.funbool_to_nat_testBit
+      (expTopIdx wE wM bits numWin numExpWin)
+      (expMulInputAccOf cuccaroAdder wE wM bits numWin numExpWin (z' : Nat) y e)
+      (expTopIdx wE wM bits numWin numExpWin - 1 - p) (by omega)
+    have harg : expTopIdx wE wM bits numWin numExpWin - 1
+        - (expTopIdx wE wM bits numWin numExpWin - 1 - p) = p := by omega
+    rw [harg] at h1 h2
+    rw [← h1, ← h2]
+    exact congrArg (fun q => q.testBit (expTopIdx wE wM bits numWin numExpWin - 1 - p)) hval
+  apply Fin.ext
+  apply Nat.eq_of_testBit_eq
+  intro i
+  by_cases hi : i < bits
+  · have hp : cuccaroAdder.augendIdx (1 + 2 * (wE + wM)) i
+        < expTopIdx wE wM bits numWin numExpWin := by rw [hidx i]; omega
+    have h := hFG _ hp
+    unfold expMulInputAccOf at h
+    rw [writeReg_at (cuccaroAdder.augendIdx (1 + 2 * (wE + wM))) bits _ _ hinj i hi,
+        writeReg_at (cuccaroAdder.augendIdx (1 + 2 * (wE + wM))) bits _ _ hinj i hi] at h
+    exact h
+  · rw [Nat.testBit_lt_two_pow (lt_of_lt_of_le z.isLt
+          (Nat.pow_le_pow_right (by norm_num) (by omega))),
+        Nat.testBit_lt_two_pow (lt_of_lt_of_le z'.isLt
+          (Nat.pow_le_pow_right (by norm_num) (by omega)))]
+
+/-- Evaluating a band superposition at an embedded index recovers the accumulator-level
+    `accMapState` amplitude (the transport that lets the engine do all Born algebra). -/
+theorem cosetBand_sum_apply_embed (wE wM bits numWin numExpWin N cm r y e : Nat)
+    (vy : ℕ → ℕ) (hvy : ∀ v ∈ cosetWindow (2 ^ bits) N cm r, vy (v : Nat) < 2 ^ bits)
+    (w : Fin (2 ^ bits)) :
+    (∑ v ∈ cosetWindow (2 ^ bits) N cm r,
+        ((1 / Real.sqrt (2 ^ cm) : ℝ) : ℂ) •
+          f_to_vec (expTopIdx wE wM bits numWin numExpWin)
+            (expMulInputAccOf cuccaroAdder wE wM bits numWin numExpWin (vy (v : Nat)) y e))
+        (bandEmbed wE wM bits numWin numExpWin y e w) 0
+      = accMapState bits N cm r vy w 0 := by
+  unfold accMapState
+  simp only [Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul]
+  refine Finset.sum_congr rfl (fun v hv => ?_)
+  congr 1
+  unfold f_to_vec
+  rw [FormalRV.Framework.basis_vector_apply, FormalRV.Framework.basis_vector_apply]
+  congr 1
+  apply propext
+  constructor
+  · intro h
+    have hfin : bandEmbed wE wM bits numWin numExpWin y e w
+        = bandEmbed wE wM bits numWin numExpWin y e ⟨vy (v : Nat), hvy v hv⟩ := Fin.ext h
+    exact congrArg Fin.val (bandEmbed_injective wE wM bits numWin numExpWin y e hfin)
+  · intro h
+    show (bandEmbed wE wM bits numWin numExpWin y e w).val = _
+    rw [show w = (⟨vy (v : Nat), hvy v hv⟩ : Fin (2 ^ bits)) from Fin.ext h]
+    rfl
+
+/-- A band superposition vanishes at every NON-embedded index. -/
+theorem cosetBand_sum_apply_offEmbed (wE wM bits numWin numExpWin N cm r y e : Nat)
+    (vy : ℕ → ℕ) (hvy : ∀ v ∈ cosetWindow (2 ^ bits) N cm r, vy (v : Nat) < 2 ^ bits)
+    (i : Fin (2 ^ expTopIdx wE wM bits numWin numExpWin))
+    (hi : ∀ w : Fin (2 ^ bits), i ≠ bandEmbed wE wM bits numWin numExpWin y e w) :
+    (∑ v ∈ cosetWindow (2 ^ bits) N cm r,
+        ((1 / Real.sqrt (2 ^ cm) : ℝ) : ℂ) •
+          f_to_vec (expTopIdx wE wM bits numWin numExpWin)
+            (expMulInputAccOf cuccaroAdder wE wM bits numWin numExpWin (vy (v : Nat)) y e))
+        i 0 = 0 := by
+  simp only [Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul]
+  apply Finset.sum_eq_zero
+  intro v hv
+  rw [show f_to_vec (expTopIdx wE wM bits numWin numExpWin)
+        (expMulInputAccOf cuccaroAdder wE wM bits numWin numExpWin (vy (v : Nat)) y e) i 0 = 0 from
+      FormalRV.Framework.basis_vector_apply_ne _ _ i 0
+        (fun habs => hi ⟨vy (v : Nat), hvy v hv⟩ (Fin.ext habs)), mul_zero]
+
+/-- `accMapState` at the identity map IS the coset state (the ideal-side identification). -/
+theorem accMapState_id_eq_cosetState (bits N cm t : Nat) (_hN : 0 < N) :
+    accMapState bits N cm t (fun v => v) = cosetState (2 ^ bits) N cm t := by
+  funext w u
+  have hu : u = 0 := Subsingleton.elim _ _
+  subst hu
+  unfold accMapState FormalRV.Shor.GidneyInPlace.ApproxOp.cosetState
+  simp only [Matrix.sum_apply, Matrix.smul_apply, FormalRV.Framework.basis_vector_apply,
+    smul_eq_mul]
+  by_cases hw : w ∈ cosetWindow (2 ^ bits) N cm t
+  · rw [if_pos hw, Finset.sum_eq_single w]
+    · rw [if_pos rfl, mul_one]
+    · intro v hv hvw
+      rw [if_neg (fun habs => hvw (Fin.ext habs.symm)), mul_zero]
+    · intro habs
+      exact absurd hw habs
+  · rw [if_neg hw]
+    apply Finset.sum_eq_zero
+    intro v hv
+    rw [if_neg (fun habs => hw (by rw [show w = v from Fin.ext habs]; exact hv)), mul_zero]
+
+/-- **The gate action on the physical coset-band input** (genuine `uc_eval` of the actual gate; each
+    branch via the round-trip; the register-sizing budget removes the mod-2^bits without touching the
+    coset-window drift). -/
+theorem ehWindowPassReduced_on_cosetBandState
+    (wE wM bits g_k N numWin numExpWin cm y e k : Nat)
+    (hwM : 0 < wM) (hk : k < numExpWin) (hwEM : 0 < wE + wM) (hb1 : 1 ≤ bits)
+    (hN : 0 < N) (hnw : 0 < numWin)
+    (hbudget : 1 + (2 ^ cm - 1) * N + numWin * N ≤ 2 ^ bits) :
+    uc_eval (Gate.toUCom (expTopIdx wE wM bits numWin numExpWin)
+        (ehWindowPassReduced wE wM bits g_k N numWin k))
+      * cosetBandState wE wM bits numWin numExpWin N cm 1 y e
+    = ∑ v ∈ cosetWindow (2 ^ bits) N cm 1,
+        ((1 / Real.sqrt (2 ^ cm) : ℝ) : ℂ) •
+          f_to_vec (expTopIdx wE wM bits numWin numExpWin)
+            (expMulInputAccOf cuccaroAdder wE wM bits numWin numExpWin
+              ((v : Nat) + runningSum (cosetWindowConst (g_k ^ window wE e k % N) N wM y) numWin)
+              y e) := by
+  have hwt : Gate.WellTyped (expTopIdx wE wM bits numWin numExpWin)
+      (ehWindowPassReduced wE wM bits g_k N numWin k) :=
+    expWindowPassOf_cuccaro_wellTyped wE wM bits numWin numExpWin (expTableModN g_k N wM) k _
+      hwEM hb1 hk (le_refl _)
+  have hrs := runningSum_lt (cosetWindowConst (g_k ^ window wE e k % N) N wM y) N
+    (fun i => cosetWindowConst_lt _ N wM y hN i) numWin hnw
+  unfold cosetBandState
+  rw [Matrix.mul_sum]
+  refine Finset.sum_congr rfl (fun v hv => ?_)
+  rw [Matrix.mul_smul,
+      FormalRV.BQAlgo.uc_eval_toUCom_acts_on_basis _ _ hwt _,
+      ehWindowPassReduced_roundTrip wE wM bits g_k N numWin numExpWin (v : Nat) y e k hwM hk]
+  obtain ⟨j, hj, hvval⟩ := (mem_cosetWindow (2 ^ bits) N cm 1 hN v).mp hv
+  have hjN : j * N ≤ (2 ^ cm - 1) * N := Nat.mul_le_mul (by omega) (le_refl N)
+  rw [Nat.mod_eq_of_lt (by omega :
+        (v : Nat) + runningSum (cosetWindowConst (g_k ^ window wE e k % N) N wM y) numWin
+          < 2 ^ bits)]
+
+/-- **★★ Deliverable B HEADLINE — the ONE-PASS STATE-LEVEL coset off-bad theorem on the ACTUAL gate.**
+    The genuine `uc_eval (Gate.toUCom … (ehWindowPassReduced …))` applied to the physical coset-band
+    input agrees, OFF the explicit bad set `B` (the image of the accumulator-level wrap/drift bad set —
+    the top coset-window representatives, NOT erased by any hypothesis), with the ideal coset-band state
+    at the REDUCED target residue `(1 + S) % N` (`S ≡ (g_k^(window wE e k) % N)·y (mod N)` — the branch
+    target selected by the exponent window as quantum address bits), with Born mass ≤ `numWin/2^cm` on
+    BOTH sides.  All Born algebra is transported from `accMapState_shift_offBad_cosetState` through the
+    injective `bandEmbed`; no selected representative, no `IsCosetRep`-as-state-equality, no divider. -/
+theorem ehWindowPassReduced_onePass_coset_offBad
+    (wE wM bits g_k N numWin numExpWin cm y e k : Nat)
+    (hwM : 0 < wM) (hk : k < numExpWin) (hwEM : 0 < wE + wM) (hb1 : 1 ≤ bits)
+    (hN : 0 < N) (hnw : 0 < numWin)
+    (hbudget : 1 + (2 ^ cm - 1) * N + numWin * N ≤ 2 ^ bits) :
+    ∃ B : Finset (Fin (2 ^ expTopIdx wE wM bits numWin numExpWin)),
+      (∀ i, i ∉ B →
+        (uc_eval (Gate.toUCom (expTopIdx wE wM bits numWin numExpWin)
+              (ehWindowPassReduced wE wM bits g_k N numWin k))
+            * cosetBandState wE wM bits numWin numExpWin N cm 1 y e) i 0
+          = cosetBandState wE wM bits numWin numExpWin N cm
+              ((1 + runningSum (cosetWindowConst (g_k ^ window wE e k % N) N wM y) numWin) % N)
+              y e i 0)
+      ∧ bornWeightOn
+          (uc_eval (Gate.toUCom (expTopIdx wE wM bits numWin numExpWin)
+              (ehWindowPassReduced wE wM bits g_k N numWin k))
+            * cosetBandState wE wM bits numWin numExpWin N cm 1 y e) B
+          ≤ (numWin : ℝ) / 2 ^ cm
+      ∧ bornWeightOn
+          (cosetBandState wE wM bits numWin numExpWin N cm
+            ((1 + runningSum (cosetWindowConst (g_k ^ window wE e k % N) N wM y) numWin) % N)
+            y e) B
+          ≤ (numWin : ℝ) / 2 ^ cm := by
+  classical
+  have hrs := runningSum_lt (cosetWindowConst (g_k ^ window wE e k % N) N wM y) N
+    (fun i => cosetWindowConst_lt _ N wM y hN i) numWin hnw
+  obtain ⟨B₀, hag, hm1, hm2⟩ := accMapState_shift_offBad_cosetState bits N cm
+    (runningSum (cosetWindowConst (g_k ^ window wE e k % N) N wM y) numWin) numWin hN hrs
+  -- shorthand facts
+  have hvyP : ∀ v ∈ cosetWindow (2 ^ bits) N cm 1,
+      (v : Nat) + runningSum (cosetWindowConst (g_k ^ window wE e k % N) N wM y) numWin
+        < 2 ^ bits := by
+    intro v hv
+    obtain ⟨j, hj, hvval⟩ := (mem_cosetWindow (2 ^ bits) N cm 1 hN v).mp hv
+    have hjN : j * N ≤ (2 ^ cm - 1) * N := Nat.mul_le_mul (by omega) (le_refl N)
+    omega
+  have hvyI : ∀ v ∈ cosetWindow (2 ^ bits) N cm
+      ((1 + runningSum (cosetWindowConst (g_k ^ window wE e k % N) N wM y) numWin) % N),
+      (v : Nat) < 2 ^ bits := fun v _ => v.isLt
+  -- the post-state, identified with the shifted band sum
+  have hpost := ehWindowPassReduced_on_cosetBandState wE wM bits g_k N numWin numExpWin cm y e k
+    hwM hk hwEM hb1 hN hnw hbudget
+  -- pointwise identifications at embedded indices
+  have hphys : ∀ w : Fin (2 ^ bits),
+      (uc_eval (Gate.toUCom (expTopIdx wE wM bits numWin numExpWin)
+            (ehWindowPassReduced wE wM bits g_k N numWin k))
+          * cosetBandState wE wM bits numWin numExpWin N cm 1 y e)
+        (bandEmbed wE wM bits numWin numExpWin y e w) 0
+      = accMapState bits N cm 1
+          (fun v => v + runningSum (cosetWindowConst (g_k ^ window wE e k % N) N wM y) numWin)
+          w 0 := by
+    intro w
+    rw [hpost]
+    exact cosetBand_sum_apply_embed wE wM bits numWin numExpWin N cm 1 y e
+      (fun v => v + runningSum (cosetWindowConst (g_k ^ window wE e k % N) N wM y) numWin)
+      hvyP w
+  have hideal : ∀ w : Fin (2 ^ bits),
+      cosetBandState wE wM bits numWin numExpWin N cm
+          ((1 + runningSum (cosetWindowConst (g_k ^ window wE e k % N) N wM y) numWin) % N)
+          y e (bandEmbed wE wM bits numWin numExpWin y e w) 0
+      = cosetState (2 ^ bits) N cm
+          ((1 + runningSum (cosetWindowConst (g_k ^ window wE e k % N) N wM y) numWin) % N)
+          w 0 := by
+    intro w
+    rw [← accMapState_id_eq_cosetState bits N cm _ hN]
+    exact cosetBand_sum_apply_embed wE wM bits numWin numExpWin N cm _ y e (fun v => v) hvyI w
+  refine ⟨B₀.image (bandEmbed wE wM bits numWin numExpWin y e), ?_, ?_, ?_⟩
+  · -- agreement off the embedded bad set
+    intro i hiB
+    by_cases hex : ∃ w : Fin (2 ^ bits), i = bandEmbed wE wM bits numWin numExpWin y e w
+    · obtain ⟨w, rfl⟩ := hex
+      have hw0 : w ∉ B₀ := fun hw =>
+        hiB (Finset.mem_image_of_mem (bandEmbed wE wM bits numWin numExpWin y e) hw)
+      rw [hphys w, hideal w]
+      exact hag w hw0
+    · simp only [not_exists] at hex
+      have hL := cosetBand_sum_apply_offEmbed wE wM bits numWin numExpWin N cm 1 y e
+        (fun v => v + runningSum (cosetWindowConst (g_k ^ window wE e k % N) N wM y) numWin) hvyP i hex
+      have hR := cosetBand_sum_apply_offEmbed wE wM bits numWin numExpWin N cm
+        ((1 + runningSum (cosetWindowConst (g_k ^ window wE e k % N) N wM y) numWin) % N) y e
+        (fun v => v) hvyI i hex
+      rw [hpost, hL]
+      exact hR.symm
+  · -- physical mass
+    show (∑ i ∈ B₀.image (bandEmbed wE wM bits numWin numExpWin y e), Complex.normSq _) ≤ _
+    rw [Finset.sum_image
+          (fun w _ w' _ h => bandEmbed_injective wE wM bits numWin numExpWin y e h)]
+    calc (∑ w ∈ B₀, Complex.normSq
+            ((uc_eval (Gate.toUCom (expTopIdx wE wM bits numWin numExpWin)
+                  (ehWindowPassReduced wE wM bits g_k N numWin k))
+                * cosetBandState wE wM bits numWin numExpWin N cm 1 y e)
+              (bandEmbed wE wM bits numWin numExpWin y e w) 0))
+        = ∑ w ∈ B₀, Complex.normSq (accMapState bits N cm 1
+            (fun v => v + runningSum (cosetWindowConst (g_k ^ window wE e k % N) N wM y) numWin)
+            w 0) := Finset.sum_congr rfl (fun w _ => by rw [hphys w])
+      _ ≤ (numWin : ℝ) / 2 ^ cm := hm1
+  · -- ideal mass
+    show (∑ i ∈ B₀.image (bandEmbed wE wM bits numWin numExpWin y e), Complex.normSq _) ≤ _
+    rw [Finset.sum_image
+          (fun w _ w' _ h => bandEmbed_injective wE wM bits numWin numExpWin y e h)]
+    calc (∑ w ∈ B₀, Complex.normSq
+            (cosetBandState wE wM bits numWin numExpWin N cm
+              ((1 + runningSum (cosetWindowConst (g_k ^ window wE e k % N) N wM y) numWin) % N)
+              y e (bandEmbed wE wM bits numWin numExpWin y e w) 0))
+        = ∑ w ∈ B₀, Complex.normSq (cosetState (2 ^ bits) N cm
+            ((1 + runningSum (cosetWindowConst (g_k ^ window wE e k % N) N wM y) numWin) % N)
+            w 0) := Finset.sum_congr rfl (fun w _ => by rw [hideal w])
+      _ ≤ (numWin : ℝ) / 2 ^ cm := hm2
+
 #verify_clean FormalRV.Shor.WindowedCircuit.expStepInvRow_step
 #verify_clean FormalRV.Shor.WindowedCircuit.expStepInvRow_fold_acc
 #verify_clean FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.ehWindowPassReduced_decode_branch_sum_acc
+#verify_clean FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.ehWindowPassReduced_roundTrip
+#verify_clean FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.bandEmbed_injective
+#verify_clean FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.cosetBand_sum_apply_embed
+#verify_clean FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.accMapState_id_eq_cosetState
+#verify_clean FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.ehWindowPassReduced_on_cosetBandState
+#verify_clean FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.ehWindowPassReduced_onePass_coset_offBad
 #verify_clean FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.ehWindowPassReduced_decode_branch_sum
 #verify_clean FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.expTableModN_lt
 #verify_clean FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.expTableModN_row
