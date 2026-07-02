@@ -20,18 +20,22 @@
 -/
 import FormalRV.Shor.SelectedCosetFootprintFront
 import FormalRV.Shor.GidneyInPlace.Primitives.Def.CosetClass
+import FormalRV.Shor.GidneyInPlace.Gate.Def.GatePerm
 import FormalRV.Arithmetic.BitReverseVal
 import FormalRV.Verifier.ProofGate
 
 namespace FormalRV.Shor.SelectedCosetFootprintSuperposition
 
 open scoped BigOperators
-open FormalRV.Framework (uc_eval f_to_vec kron_vec funbool_to_nat funbool_to_nat_testBit)
+open FormalRV.Framework (uc_eval f_to_vec kron_vec basis_vector basis_vector_apply funbool_to_nat
+  funbool_to_nat_testBit funbool_to_nat_congr)
 open FormalRV.SQIRPort (bit_reversal_swaps map_qubits)
 open FormalRV.Shor.WindowedCircuit (twoBaseExpInputOfAsym twoBaseExpDimAsym eBaseDefault expTopIdx)
 open FormalRV.Shor.SelectedCosetFootprintFront (controlFrontPerm dwFull footprint_full_to_controlBasis)
 open FormalRV.QFT.TwoRegisterQFT (controlBasis)
 open FormalRV.Shor.GidneyInPlace.CosetClass (cosetWindow)
+open FormalRV.Shor.GidneyInPlace.ApproxOp (permState)
+open FormalRV.Shor.GidneyInPlace.GatePerm (funboolNat funboolEquiv extendBool funboolEquiv_val)
 
 /-- **The control-front-REINDEXED coset-window input superposition.**  Each physical footprint branch (residue
     representative `y`, exponents `e₁ < 2^a`, `e₂ < 2^b`, accumulator `yval e₁ e₂ y`) read THROUGH the
@@ -115,7 +119,67 @@ theorem funbool_to_nat_comp_testBit (n : Nat) (f : Nat → Bool) (σ : Nat → N
   congr 1
   omega
 
+/-! ### Deliverable A — the induced wire→basis permutation (reusing `funboolEquiv`) -/
+
+/-- **Wire permutation on bool-functions** (precomposition): `φ ↦ φ ∘ π`. -/
+def wireBoolPerm (dim : Nat) (π : Equiv.Perm (Fin dim)) : Equiv.Perm (Fin dim → Bool) where
+  toFun := fun φ => φ ∘ π
+  invFun := fun φ => φ ∘ π.symm
+  left_inv := fun φ => by funext i; simp only [Function.comp_apply, Equiv.apply_symm_apply]
+  right_inv := fun φ => by funext i; simp only [Function.comp_apply, Equiv.symm_apply_apply]
+
+/-- **The basis-index permutation induced by a wire permutation**, in the funbool coordinatization
+    `funboolEquiv` (the SAME encoding `uc_eval`/`f_to_vec` use).  Bridges the type gap: `π` acts on WIRE
+    indices `Fin dim`, `wireBasisPerm π` acts on BASIS indices `Fin (2^dim)` (what `permState` consumes). -/
+noncomputable def wireBasisPerm (dim : Nat) (π : Equiv.Perm (Fin dim)) : Equiv.Perm (Fin (2 ^ dim)) :=
+  (funboolEquiv dim).permCongr (wireBoolPerm dim π)
+
+/-- `permState σ` sends a basis vector `|k⟩` to `|σ⁻¹ k⟩` (`permState σ s i = s (σ i)`). -/
+theorem permState_basis_vector (dim : Nat) (σ : Equiv.Perm (Fin (2 ^ dim))) (k : Fin (2 ^ dim)) :
+    permState σ (basis_vector (2 ^ dim) k.val) = basis_vector (2 ^ dim) (σ.symm k).val := by
+  funext i j
+  have hj : j = 0 := Subsingleton.elim _ _
+  subst hj
+  show basis_vector (2 ^ dim) k.val (σ i) 0 = basis_vector (2 ^ dim) (σ.symm k).val i 0
+  rw [basis_vector_apply, basis_vector_apply]
+  congr 1
+  apply propext
+  constructor
+  · intro h; have : σ i = k := Fin.ext h; rw [← this, σ.symm_apply_apply]
+  · intro h; have : i = σ.symm k := Fin.ext h; rw [this, σ.apply_symm_apply]
+
+/-- `f_to_vec` in the `funboolEquiv` coordinatization: `f_to_vec dim F = |funboolEquiv dim (F↾)⟩`. -/
+theorem f_to_vec_eq_basis_funboolEquiv (dim : Nat) (F : Nat → Bool) :
+    f_to_vec dim F = basis_vector (2 ^ dim) (funboolEquiv dim (fun i => F i.val)).val := by
+  unfold f_to_vec
+  congr 1
+  rw [funboolEquiv_val]
+  exact funbool_to_nat_congr dim F (extendBool dim (fun i => F i.val))
+    (fun i hi => by simp only [extendBool, dif_pos hi])
+
+/-! ### Deliverable B — branch-level `f_to_vec` transport under the induced permutation -/
+
+/-- **★ Branch-level transport.**  Applying `permState (wireBasisPerm dim π).symm` to `f_to_vec dim F`
+    reindexes the wires by `π`: the result is `f_to_vec dim` of `F` precomposed with `π` (extended to `ℕ`).
+    Orientation: `permState σ s i = s (σ i)`, so pushing `|k⟩ ↦ |wireBasisPerm k⟩` uses the `.symm`. -/
+theorem permState_wireBasisPerm_f_to_vec (dim : Nat) (π : Equiv.Perm (Fin dim)) (F : Nat → Bool) :
+    permState (wireBasisPerm dim π).symm (f_to_vec dim F)
+      = f_to_vec dim (extendBool dim ((fun i => F i.val) ∘ π)) := by
+  rw [f_to_vec_eq_basis_funboolEquiv dim F, permState_basis_vector,
+      f_to_vec_eq_basis_funboolEquiv dim (extendBool dim ((fun i => F i.val) ∘ π))]
+  congr 2
+  rw [Equiv.symm_symm]
+  show (funboolEquiv dim).permCongr (wireBoolPerm dim π) (funboolEquiv dim (fun i => F i.val))
+      = funboolEquiv dim (fun i => extendBool dim ((fun i => F i.val) ∘ π) i.val)
+  rw [Equiv.permCongr_apply, Equiv.symm_apply_apply]
+  congr 1
+  funext i
+  simp only [wireBoolPerm, Equiv.coe_fn_mk, Function.comp_apply, extendBool, dif_pos i.isLt]
+
 #verify_clean FormalRV.Shor.SelectedCosetFootprintSuperposition.cosetInputReindexed_to_controlBasis
 #verify_clean FormalRV.Shor.SelectedCosetFootprintSuperposition.funbool_to_nat_comp_testBit
+#verify_clean FormalRV.Shor.SelectedCosetFootprintSuperposition.permState_basis_vector
+#verify_clean FormalRV.Shor.SelectedCosetFootprintSuperposition.f_to_vec_eq_basis_funboolEquiv
+#verify_clean FormalRV.Shor.SelectedCosetFootprintSuperposition.permState_wireBasisPerm_f_to_vec
 
 end FormalRV.Shor.SelectedCosetFootprintSuperposition
