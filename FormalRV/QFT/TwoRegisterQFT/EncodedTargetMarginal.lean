@@ -6,9 +6,11 @@
   states.  Under an orthonormality hypothesis on `enc`, the ideal-QFT control marginal is the SAME `fiberCtrl`
   fibre sum as the basis-target theorem `prob_partial_meas_twoRegQFTMeasState`.
 
-  This file adds the state + the QFT action (a verbatim generalization of `twoRegQFTMeasState_action`, `enc` for
-  `basis_vector`).  The regroup-by-fibre + Born-marginal step (reusing `prob_partial_meas_basis_sum_kron_orth`
-  with the `enc`-orthonormality hypothesis) is the next step; see the module docstring note.
+  CLOSED here (all kernel-clean): the state + QFT action + regroup-by-fibre + Born marginal, in two flavours —
+  (i) the `ℕ`-target version (`prob_partial_meas_twoRegEncodedQFTMeasState`, requires enc orthonormal over the
+  whole register), and (ii) §2's FINITE-LABEL version (`prob_partial_meas_twoRegLabelEncodedQFTMeasState`,
+  requires orthonormality over a finite label type `ι` ONLY — the correct interface for the coset encoding,
+  which is orthonormal only on canonical residues `Fin N`, discharged downstream by `cosetState_inner`).
 
   Reuse-only.  No sorry / new axioms / native_decide.  Coherent ideal-QFT semantic layer.
 -/

@@ -30,25 +30,50 @@
   │   is proved.  Tier 1 (`physRunwayOracle`) and Tier 2                         │
   │   (`measWindowedModNEncodeGate`) are SEPARATE syntactic objects.             │
   └──────────────────────────────────────────────────────────────────────────────┘
-  ┌─ TIER 3.  PAPER-FAITHFUL EKERÅ–HÅSTAD short-DLP closure — OPEN. ────────────┐
+  ┌─ TIER 3.  PAPER-FAITHFUL EKERÅ–HÅSTAD short-DLP closure — split into 3A/3B/3C. ┐
   │ `ge2021_ekera_hastad_per_run` (`EkeraHastad.lean`).  Per-run `≥ 1/8` on the  │
   │   EH measurement FORMULA `ehProb` + deterministic factor recovery.           │
-  │   Kernel-clean, but CARRIES obligation (i): `ehProb` is proven equal to the  │
-  │   Born probability of the EH QFT/measurement only MODULO the abstracted      │
-  │   post-oracle `twoRegOracleState` (`prob_partial_meas_eq_ehCircuitMeasProb`).│
-  │ `ge2021_ekera_hastad_amplified` — the push-to-1 bound, CONDITIONAL on an     │
-  │   `EkeraDLPSuccess` witness (carries the Lemma-1/Lemma-2 lattice             │
-  │   obligations, (ii)).                                                        │
-  │   STILL OPEN: the real two-register modular-exponentiation oracle →          │
-  │   `twoRegOracleState` seam (target stated in `EkeraHastadFaithfulOracleWeld` │
-  │   — and note the integer-exponent vs group-element subtlety flagged there),  │
-  │   plus the amplified lattice obligations.  The non-faithful `ehOracleGate`   │
-  │   stand-in is NOT wired into any of this (documented dead-end).              │
+  │   Kernel-clean; `ge2021_ekera_hastad_amplified` = push-to-1, CONDITIONAL on  │
+  │   an `EkeraDLPSuccess` witness (Lemma-1/Lemma-2 lattice obligations, (ii)).   │
+  │                                                                              │
+  │ ── 3A.  FLAT / FULL-FOOTPRINT no-wrap composed-circuit closure — PROVEN. ──  │
+  │   `EHNoWrapReindex.ehComposedCircuit_per_run_ge_eighth_of_noWrap`: the ACTUAL │
+  │   syntactic `ladderThenQFT` circuit (flat windowed-modexp ladder ; lifted    │
+  │   two-register QFT) on the all-ones footprint observes a good control outcome │
+  │   with summed probability `≥ 1/8`, CONDITIONAL on `EHNoWrap S` (paper-        │
+  │   faithful `ℓ = m − 20`).  Discharges the group-fibre↔EH-circuit reindex      │
+  │   `GroupDominatesEhProb_of_noWrap` (obligation (i) for the FLAT oracle).      │
+  │                                                                              │
+  │ ── 3B.  EXACT ideal coset-encoded QFT bridge — PROVEN (kernel-clean). ─────  │
+  │   `EHCosetEncodedMarginal.ehCosetEncoded_ideal_qft_marginal_finN` +           │
+  │   `ehCoset_finN_fibreSum_eq_group_fibreSum`: if the data register holds the   │
+  │   IDEAL coset superposition `cosetState … (ehModexpGroupTarget …)`, its two-  │
+  │   register-QFT control marginal EQUALS the EH group-fibre sum (finite-label   │
+  │   orthonormality over `Fin N`, discharged by `cosetState_inner`).  This is    │
+  │   the EXACT coherent ideal-QFT semantic bridge — an orthonormal data encoding │
+  │   does not change the control statistics.                                    │
+  │                                                                              │
+  │ ── 3C.  PHYSICAL selected-coset/runway bridge + resource weld — OPEN. ─────  │
+  │   The PHYSICAL selected-coset output is NOT the ideal coset state:            │
+  │   `SelectedCosetDataRefute.cosetState_ne_basisVector` (a genuine coset state  │
+  │   is not a basis vector) refutes the naive exact equality; `IsCosetRep`       │
+  │   (residue mod N) must NOT be promoted to state equality.  The honest route   │
+  │   is off-bad marginal transfer:                                              │
+  │   `EHSelectedCosetOffBad.ehSelectedCoset_physical_marginal_ge_groupFibre`     │
+  │   gives  physical marginal ≥ (3B group-fibre sum) − 2ε  — but the off-bad     │
+  │   AGREEMENT/`σ`/`badY`/wrap-mass are EXPLICIT hypotheses (the open milestone  │
+  │   `selectedCoset_accumulator_wrap_offBad`), NOT discharged.  Also STILL OPEN: │
+  │   the asymmetric-width EH gate, the amplified lattice obligations (ii), and   │
+  │   the same-object GE2021 resource/schedule weld on the stacked circuit.       │
   └──────────────────────────────────────────────────────────────────────────────┘
 -/
 import FormalRV.Audit.GidneyEkera2021.CosetFactoringCircuitPrepared
 import FormalRV.Audit.GidneyEkera2021.ModExpAtSameObjectWeld
 import FormalRV.Audit.GidneyEkera2021.EkeraHastad
+import FormalRV.Audit.GidneyEkera2021.EHNoWrapReindex
+import FormalRV.Audit.GidneyEkera2021.EHCosetEncodedMarginal
+import FormalRV.Audit.GidneyEkera2021.EHSelectedCosetOffBad
+import FormalRV.Shor.SelectedCosetDataRefute
 
 namespace FormalRV.Audit.GidneyEkera2021.SemanticLedger
 
@@ -64,5 +89,19 @@ namespace FormalRV.Audit.GidneyEkera2021.SemanticLedger
 #check @FormalRV.Audit.GidneyEkera2021.EkeraHastad.ge2021_ekera_hastad_per_run
 #print axioms FormalRV.Audit.GidneyEkera2021.EkeraHastad.ge2021_ekera_hastad_per_run
 #check @FormalRV.Audit.GidneyEkera2021.EkeraHastad.ge2021_ekera_hastad_amplified
+
+-- ── TIER 3A: FLAT full-footprint EH no-wrap composed-circuit per-run ≥ 1/8 (PROVEN, no-wrap-conditional) ──
+#check @FormalRV.Audit.GidneyEkera2021.EHNoWrapReindex.ehComposedCircuit_per_run_ge_eighth_of_noWrap
+#print axioms FormalRV.Audit.GidneyEkera2021.EHNoWrapReindex.ehComposedCircuit_per_run_ge_eighth_of_noWrap
+#check @FormalRV.Audit.GidneyEkera2021.EHNoWrapReindex.GroupDominatesEhProb_of_noWrap
+
+-- ── TIER 3B: EXACT ideal coset-encoded QFT control marginal = EH group-fibre sum (PROVEN) ──
+#check @FormalRV.Audit.GidneyEkera2021.EHCosetEncodedMarginal.ehCosetEncoded_ideal_qft_marginal_finN
+#print axioms FormalRV.Audit.GidneyEkera2021.EHCosetEncodedMarginal.ehCosetEncoded_ideal_qft_marginal_finN
+#check @FormalRV.Audit.GidneyEkera2021.EHCosetEncodedMarginal.ehCoset_finN_fibreSum_eq_group_fibreSum
+
+-- ── TIER 3C: PHYSICAL selected-coset off-bad transfer (FRONTIER, off-bad hyps explicit) + naive-eq refutation ──
+#check @FormalRV.Audit.GidneyEkera2021.EHSelectedCosetOffBad.ehSelectedCoset_physical_marginal_ge_groupFibre
+#check @FormalRV.Shor.SelectedCosetDataRefute.cosetState_ne_basisVector
 
 end FormalRV.Audit.GidneyEkera2021.SemanticLedger

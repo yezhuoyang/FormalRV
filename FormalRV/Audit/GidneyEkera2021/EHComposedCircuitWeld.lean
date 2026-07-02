@@ -118,9 +118,10 @@ theorem ehComposedCircuit_per_run_ge_eighth_of_sumBound
     Composes the syntactic-circuit per-run bound with the PROVEN reduction
     `GoodGroupFibreSumBound_of_domination`.  `GroupDominatesEhProb S` is the EH `T_e`-reindexing
     inequality, which holds under `EHNoWrap S` (the paper-faithful regime, reachable with GE2021's
-    `ℓ = m − 20` — see `GE2021Params`); discharging `GroupDominatesEhProb` from `EHNoWrap`
-    (`GroupDominatesEhProb_of_noWrap`) is the remaining EH analytic step, so this per-run bound is
-    NO-WRAP-CONDITIONAL, not unconditional. -/
+    `ℓ = m − 20` — see `GE2021Params`); discharging `GroupDominatesEhProb` from `EHNoWrap` is now DONE
+    (`EHNoWrapReindex.GroupDominatesEhProb_of_noWrap`, packaged for the composed circuit as
+    `ehComposedCircuit_per_run_ge_eighth_of_noWrap`), so this per-run bound is NO-WRAP-CONDITIONAL (satisfied
+    in the paper-faithful `ℓ = m − 20` regime), not unconditional. -/
 theorem ehComposedCircuit_per_run_ge_eighth_of_domination
     (S : EHWeldSetting) (w numWin ginv y_inv_inv : Nat)
     (hw : 0 < w) (hbits : numWin * w = S.bits) (hN2 : 2 * S.N ≤ 2 ^ S.bits)
