@@ -62,8 +62,12 @@ open FormalRV.Audit.GidneyEkera2021.EHControlQFTPhaseLocal (liftedTwoRegQFT_phas
     group-fibre sum `∑_I ‖fiberCtrl … I‖²`.  Orthonormality is `target_basis_orthonormal` + injectivity of
     `sel`; the fibre sum reuses the enc-independent reindex `ehCoset_finN_fibreSum_eq_group_fibreSum`.
 
-    This is the σ-relatable ideal for the physical selected-coset output (both are basis-per-branch) — unlike
-    `cosetState`, which `cosetState_ne_basisVector` shows the physical branch can never equal. -/
+    ⚠ GENERIC INFRASTRUCTURE ONLY — NOT the physical GE2021 bridge.  The paper-faithful physical selected-coset
+    output is the coset-WINDOW SUPERPOSITION (`twoBaseWindowedExpGateAsym_on_cosetWindowState`), NOT a single
+    representative, and `SelectedCosetDataRefute.cosetState_not_dataPerm_selectedRep` proves no fixed data
+    permutation can map that superposition to a `|sel r⟩`.  The physical σ-relatable ideal is the
+    coset-window/`cosetState` ideal (the `EHCosetEncodedMarginal` layer); this basis-encoded theorem is a
+    reusable marginal fact for any injective `enc`, not the physical bridge. -/
 theorem ehSelectedRep_ideal_qft_marginal_eq_groupFibre
     (a b dimT g y_inv N cm : Nat) (ha : 0 < a) (hb : 0 < b) (c : ℕ → ℕ → ℂ)
     (hN : 0 < N) (hfit : ∀ r, r < N → r + (2 ^ cm - 1) * N < 2 ^ dimT)

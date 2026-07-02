@@ -34,7 +34,7 @@ open FormalRV.BQAlgo (Gate.toUCom cuccaroAdder ulookup_ctrl_idx)
 open FormalRV.SQIRPort (bit_reversal_swaps map_qubits)
 open FormalRV.Shor.WindowedCircuit (twoBaseExpInputOfAsym twoBaseExpDimAsym eBaseDefault expTopIdx
   twoBaseAsymCosetInputState twoBaseWindowedExpGateAsym twoBaseWindowedExpGateAsym_on_cosetWindowState
-  expMulInputOf encodeReg)
+  expMulInputOf encodeReg blockSwap blockSwap_fix_outside)
 open FormalRV.Shor.SelectedCosetFootprintFront (controlFrontPerm dwFull footprint_full_to_controlBasis
   controlFrontWireEquiv controlFrontWireEquiv_apply controlFront_dim_weld)
 open FormalRV.QFT.TwoRegisterQFT (controlBasis)
@@ -368,10 +368,42 @@ theorem twoBaseExpInputOfAsym_acc_indep (wE wM bits numWin nE1 nE2 v v' e1 e2 eB
       omega
     · rw [if_neg h2, if_neg h2]
 
+/-! ### Deliverable A — control-front accumulator LAYOUT (the accumulator is contiguous & fixed) -/
+
+/-- **`controlFrontPerm` FIXES the mid-region `[a+b, eBaseDefault)`.**  Both block-swaps leave `p` untouched:
+    `p ≥ a+b > a` so not in the first swapped block `[0,a)`; `p < eBaseDefault` so not in `[eBaseDefault,
+    eBaseDefault+a)` nor (since `eBaseDefault ≤ eBase2`) in the second block `[eBase2, eBase2+b)`. -/
+theorem controlFrontPerm_fix_mid (wE wM bits numWin a b eBase2 p : Nat)
+    (hab : a + b ≤ p) (hlt : p < eBaseDefault wE wM bits numWin)
+    (heB2 : eBaseDefault wE wM bits numWin ≤ eBase2) :
+    controlFrontPerm wE wM bits numWin a b eBase2 p = p := by
+  unfold controlFrontPerm
+  rw [blockSwap_fix_outside 0 (eBaseDefault wE wM bits numWin) a p (by omega) (by omega),
+      blockSwap_fix_outside a eBase2 b p (by omega) (by omega)]
+
+/-- **★ ACCUMULATOR LAYOUT.**  A trailing data coordinate `a+b+j` hitting the accumulator register
+    `[accBase, accBase+bits)` (`accBase = 1 + 2(wE+wM) + cuccaroAdder.span bits`; `accBase+bits = eBaseDefault`
+    via `hbits`) is FIXED by `controlFrontPerm`.  So the accumulator is a CONTIGUOUS sub-block of the data
+    region at data-offset `[accBase-(a+b), accBase+bits-(a+b))`, read directly (no scatter) — exactly the shape
+    an `f_to_vec` kron-split needs, and (with `twoBaseExpInputOfAsym_acc_indep`) it carries the only
+    accumulator-value dependence.  The coordinate lands NEITHER exponent block (`a+b+j < eBaseDefault ≤ eBase2`,
+    and `< eBaseDefault` so not in `[eBaseDefault, eBaseDefault+a)`). -/
+theorem controlFrontPerm_acc_fixed (wE wM bits numWin a b eBase2 j : Nat)
+    (hbits : numWin * wM = bits) (heB2 : eBaseDefault wE wM bits numWin ≤ eBase2)
+    (hjacc : 1 + 2 * (wE + wM) + cuccaroAdder.span bits ≤ a + b + j
+             ∧ a + b + j < 1 + 2 * (wE + wM) + cuccaroAdder.span bits + bits) :
+    controlFrontPerm wE wM bits numWin a b eBase2 (a + b + j) = a + b + j := by
+  have heDef : eBaseDefault wE wM bits numWin
+      = 1 + 2 * (wE + wM) + cuccaroAdder.span bits + numWin * wM := rfl
+  refine controlFrontPerm_fix_mid wE wM bits numWin a b eBase2 (a + b + j) (Nat.le_add_right _ _) ?_ heB2
+  omega
+
 #verify_clean FormalRV.Shor.SelectedCosetFootprintSuperposition.cosetInputReindexed_to_controlBasis
 #verify_clean FormalRV.Shor.SelectedCosetFootprintSuperposition.funbool_to_nat_comp_testBit
 #verify_clean FormalRV.Shor.SelectedCosetFootprintSuperposition.expMulInputOf_acc_indep
 #verify_clean FormalRV.Shor.SelectedCosetFootprintSuperposition.twoBaseExpInputOfAsym_acc_indep
+#verify_clean FormalRV.Shor.SelectedCosetFootprintSuperposition.controlFrontPerm_fix_mid
+#verify_clean FormalRV.Shor.SelectedCosetFootprintSuperposition.controlFrontPerm_acc_fixed
 #verify_clean FormalRV.Shor.SelectedCosetFootprintSuperposition.permState_basis_vector
 #verify_clean FormalRV.Shor.SelectedCosetFootprintSuperposition.f_to_vec_eq_basis_funboolEquiv
 #verify_clean FormalRV.Shor.SelectedCosetFootprintSuperposition.permState_wireBasisPerm_f_to_vec
