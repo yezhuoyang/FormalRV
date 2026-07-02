@@ -99,11 +99,19 @@
   │   read from the REGISTER as quantum address bits — paper l.581-582, l.1015 —   │
   │   accumulator = `(g_k^(window wE e k)·y) % N` EXACTLY, ctrl/low region and     │
   │   BOTH registers preserved, divider working scratch clean; quotient band =     │
-  │   branch quotient, honest garbage).  STILL OPEN toward the two-register        │
-  │   pre-QFT lift: within (a) the FOLD over all exponent windows, the quotient    │
-  │   uncompute (Bennett/measured), and the COSET/RUNWAY variant (a combined-      │
-  │   address gate over mod-N-REDUCED tables — `expTable` is raw, the reduced      │
-  │   `tableValue` gate has only multiplicand addressing); (b) the layout/reindex  │
+  │   branch quotient, honest garbage — the exact-%N SANITY layer, NOT the         │
+  │   coset/runway path: the branch-dependent quotient blocks the coherent lift).  │
+  │   (a)-PROGRESS 2: the REDUCED-table combined-address layer EXISTS              │
+  │   (`ExpWindowPassReduced.ehWindowPassReduced`: the same exponent-addressed     │
+  │   pass over `expTableModN` — canonical offsets < N, l.667-670, NO divider —    │
+  │   with per-row + branch-sum equivalence to the fixed-branch reduced circuit:   │
+  │   branch addend = `runningSum (cosetWindowConst (g_k^ek%N) N wM y)`, residue   │
+  │   ≡ (g_k^ek%N)·y mod N).  STILL OPEN toward the two-register pre-QFT lift:     │
+  │   within (a) the BAND-VALUE FOLD for the reduced pass (the existing            │
+  │   `expStepInv_step/fold` are `expTable`-hardwired; needed: the same invariant  │
+  │   generic over the row family, instantiated at `expTableModN` — then the       │
+  │   coset engines apply verbatim), the FOLD over all exponent windows, and the   │
+  │   quotient uncompute for the exact layer; (b) the layout/reindex               │
   │   weld to the two-register control⊗data shape; (c) `uc_eval`/WellTyped weld    │
   │   for the composed pass; (d) ONE control-independent data bad set with (e) a   │
   │   TOTAL bad-mass bound; (f) the EH restricted support (`e₁<2^(ℓ+m)`,           │
@@ -120,6 +128,7 @@ import FormalRV.Audit.GidneyEkera2021.EHSelectedCosetOffBad
 import FormalRV.Audit.GidneyEkera2021.EHSelectedRepOffBad
 import FormalRV.Audit.GidneyEkera2021.EHLookupAddCosetBridge
 import FormalRV.Audit.GidneyEkera2021.ExpWindowPassModN
+import FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced
 import FormalRV.Shor.SelectedCosetDataRefute
 
 namespace FormalRV.Audit.GidneyEkera2021.SemanticLedger
@@ -160,5 +169,9 @@ namespace FormalRV.Audit.GidneyEkera2021.SemanticLedger
 -- ── TIER 3C progress: exponent-ADDRESSED lookup pass, FULL basis-branch action (PROVEN, one pass) ──
 #check @FormalRV.Audit.GidneyEkera2021.ExpWindowPassModN.expWindowPassModNOfSafe_basis_branch
 #print axioms FormalRV.Audit.GidneyEkera2021.ExpWindowPassModN.expWindowPassModNOfSafe_basis_branch
+-- ── TIER 3C progress: the REDUCED-table combined-address layer (canonical offsets, dividerless) ──
+#check @FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.ehWindowPassReduced
+#check @FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.expTableModN_branch_sum
+#print axioms FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.expTableModN_branch_sum
 
 end FormalRV.Audit.GidneyEkera2021.SemanticLedger

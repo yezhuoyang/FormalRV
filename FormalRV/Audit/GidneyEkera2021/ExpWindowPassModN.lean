@@ -151,9 +151,15 @@ theorem expWindowPassModNOfSafe_decode
     encodes `e` — the branch-selecting address bits are PRESERVED; (6)-(8) the divider's working scratch
     (carry-in, read band, flag) is CLEAN; (9) the quotient band holds the branch quotient
     `(g_k^(window wE e k)·y)/N` — honest BRANCH-DEPENDENT GARBAGE, not clean (uncomputing it is the
-    Bennett/measured step of the full oracle, still open).  This is the basis-branch action theorem of
-    the exponent-ADDRESSED (controlled) lookup pass: the gate is ONE fixed circuit independent of `e`,
-    so this characterization is exactly what lifts to superposed exponents. -/
+    Bennett/measured step of the full oracle, still open).
+
+    ⚠ HONEST SCOPE: a basis-branch VALUE/FRAME theorem (decoded accumulator + selected wire facts), NOT
+    a full bit-function equality for the whole output and NOT an `f_to_vec`/superposition equality.  The
+    adder-band even wires are uncharacterized, and the branch-dependent quotient garbage (9) BLOCKS a
+    direct coherent lift to superposed exponents (the quotient band entangles with the branch) — the
+    quotient must first be uncomputed, or the coset/runway reduced-table dividerless path used instead
+    (`ExpWindowPassReduced`).  This is the exact-%N basis-branch SANITY layer, NOT the main GE2021
+    coset/runway proof path (paper l.540, l.1015). -/
 theorem expWindowPassModNOfSafe_basis_branch
     (wE wM bits g_k numWin numWinS numExpWin cm N e k y : Nat)
     (hwM : 0 < wM) (hbits1 : 1 ≤ bits) (hk : k < numExpWin)

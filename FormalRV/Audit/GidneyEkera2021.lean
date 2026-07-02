@@ -90,7 +90,13 @@ import FormalRV.Audit.GidneyEkera2021.EHLookupAddCosetBridge
 -- ★ The exponent-ADDRESSED (controlled) lookup pass: exponent windows read from the REGISTER as quantum
 -- address bits; ONE pass + verified divider = EXACT %N branch target, with the FULL basis-branch
 -- Gate.applyNat characterization (registers preserved, working scratch clean, quotient = honest garbage).
+-- ⚠ Exact-%N SANITY layer (quotient garbage blocks the coherent lift) — NOT the coset/runway path.
 import FormalRV.Audit.GidneyEkera2021.ExpWindowPassModN
+-- ★ The paper-faithful REDUCED table layer: ehWindowPassReduced = the same combined-address pass with
+-- mod-N-canonicalized tables (offsets < N, l.667-670) and NO divider; row/branch-sum equivalence to the
+-- fixed-branch reduced lookup circuit (runningSum ∘ cosetWindowConst) + branch residue. Remaining
+-- gate-level step: the Tfam-generic band-value fold (expStepInv is expTable-hardwired).
+import FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced
 import FormalRV.Audit.GidneyEkera2021.EHSelectedCosetOffBad
 import FormalRV.Audit.GidneyEkera2021.EHSelectedRepOffBad
 import FormalRV.Shor.SelectedCosetDataRefute
