@@ -8,11 +8,13 @@
   Pure gate/action arithmetic (no Shor coset/probability imports).  No sorry / new axioms / native_decide.
 -/
 import FormalRV.Arithmetic.Windowed.WindowedExpTwoBaseAsym
+import FormalRV.Arithmetic.BitReverseVal
 import FormalRV.Verifier.ProofGate
 
 namespace FormalRV.Shor.WindowedCircuit
 
-open FormalRV.Framework (f_to_vec kron_vec f_to_vec_kron_split)
+open FormalRV.Framework (f_to_vec kron_vec f_to_vec_kron_split basis_vector bitReverseVal
+  f_to_vec_lsb_testBit_eq_basis_bitReverse)
 open FormalRV.BQAlgo
 
 /-- **Reusable 3-way tensor split** — isolate a middle block `[a, a+b)` of a basis vector.
@@ -101,10 +103,35 @@ theorem twoBaseExpInputOfAsym_e1_factors (wE wM bits numWin nE1 nE2 v e1 e2 eBas
     exact twoBaseExpInputOfAsym_e1block wE wM bits numWin nE1 nE2 v e1 e2 eBase2 i hi
   rw [f_to_vec_kron_split3 (eBaseDefault wE wM bits numWin) (nE1 * wE) rest, hmid]
 
+/-- **★ The `e₁` block factor is the numeric control basis state** `|bitReverseVal (nE1·wE) e₁⟩`.  Combines
+    the per-bit read (`_e1bit`) with the bit-order bridge (`f_to_vec_lsb_testBit_eq_basis_bitReverse`).  HONEST:
+    the index is `bitReverseVal … e₁`, not `e₁` — `bitReverseVal_involutive` recovers `e₁` after the QFT's
+    bit-reversal. -/
+theorem twoBaseExpInputOfAsym_e1_factor_basis (wE wM bits numWin nE1 nE2 v e1 e2 eBase2 : Nat) :
+    f_to_vec (nE1 * wE)
+        (fun j => twoBaseExpInputOfAsym wE wM bits numWin nE1 nE2 v e1 e2 eBase2
+          (eBaseDefault wE wM bits numWin + j))
+      = basis_vector (2 ^ (nE1 * wE)) (bitReverseVal (nE1 * wE) e1) := by
+  rw [FormalRV.SQIRPort.f_to_vec_congr (nE1 * wE) _ (fun j => e1.testBit j)
+        (fun i hi => twoBaseExpInputOfAsym_e1bit wE wM bits numWin nE1 nE2 v e1 e2 eBase2 i hi)]
+  exact f_to_vec_lsb_testBit_eq_basis_bitReverse (nE1 * wE) e1
+
+/-- **★ The `e₂` block factor is the numeric control basis state** `|bitReverseVal (nE2·wE) e₂⟩`. -/
+theorem twoBaseExpInputOfAsym_e2_factor_basis (wE wM bits numWin nE1 nE2 v e1 e2 eBase2 : Nat)
+    (heB2 : expTopIdx wE wM bits numWin nE1 ≤ eBase2) :
+    f_to_vec (nE2 * wE)
+        (fun j => twoBaseExpInputOfAsym wE wM bits numWin nE1 nE2 v e1 e2 eBase2 (eBase2 + j))
+      = basis_vector (2 ^ (nE2 * wE)) (bitReverseVal (nE2 * wE) e2) := by
+  rw [FormalRV.SQIRPort.f_to_vec_congr (nE2 * wE) _ (fun j => e2.testBit j)
+        (fun i hi => twoBaseExpInputOfAsym_e2bit wE wM bits numWin nE1 nE2 v e1 e2 eBase2 i hi heB2)]
+  exact f_to_vec_lsb_testBit_eq_basis_bitReverse (nE2 * wE) e2
+
 #verify_clean FormalRV.Shor.WindowedCircuit.f_to_vec_kron_split3
 #verify_clean FormalRV.Shor.WindowedCircuit.twoBaseExpInputOfAsym_e1block
 #verify_clean FormalRV.Shor.WindowedCircuit.twoBaseExpInputOfAsym_e1bit
 #verify_clean FormalRV.Shor.WindowedCircuit.twoBaseExpInputOfAsym_e2bit
+#verify_clean FormalRV.Shor.WindowedCircuit.twoBaseExpInputOfAsym_e1_factor_basis
+#verify_clean FormalRV.Shor.WindowedCircuit.twoBaseExpInputOfAsym_e2_factor_basis
 #verify_clean FormalRV.Shor.WindowedCircuit.twoBaseExpInputOfAsym_e1_factors
 
 end FormalRV.Shor.WindowedCircuit
