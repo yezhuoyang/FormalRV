@@ -62,9 +62,16 @@
   │   `EHSelectedCosetOffBad.ehSelectedCoset_physical_marginal_ge_groupFibre`     │
   │   gives  physical marginal ≥ (3B group-fibre sum) − 2ε  — but the off-bad     │
   │   AGREEMENT/`σ`/`badY`/wrap-mass are EXPLICIT hypotheses (the open milestone  │
-  │   `selectedCoset_accumulator_wrap_offBad`), NOT discharged.  Also STILL OPEN: │
-  │   the asymmetric-width EH gate, the amplified lattice obligations (ii), and   │
-  │   the same-object GE2021 resource/schedule weld on the stacked circuit.       │
+  │   `selectedCoset_accumulator_wrap_offBad`), NOT discharged.  NOW CLOSED: the   │
+  │   asymmetric exact/no-wrap selected-coset gate on the coset-window state       │
+  │   (`WindowedExpAsymCosetState.twoBaseWindowedExpGateAsym_on_cosetWindowState`) │
+  │   and the POST-ORACLE control-front two-register shape                         │
+  │   (`SelectedCosetFootprintSuperposition.postOracle_controlFront_factorization` │
+  │   — actual `uc_eval (Gate.toUCom … twoBaseWindowedExpGateAsym …)` → compact    │
+  │   `∑ controlBasis ⊗ dataFactor`).  STILL OPEN: the coset/runway OFF-BAD        │
+  │   deviation (wrap-mass), EH restricted support (`e₁<2^(ℓ+m)`, `e₂<2^ℓ`; the    │
+  │   post-oracle shape is full-allocated-window only), the amplified lattice      │
+  │   obligations (ii), and the same-object resource/schedule weld.               │
   └──────────────────────────────────────────────────────────────────────────────┘
 -/
 import FormalRV.Audit.GidneyEkera2021.CosetFactoringCircuitPrepared
