@@ -1,34 +1,40 @@
 /-
-  FormalRV.Audit.GidneyEkera2021.EHSelectedRepOffBad — the SELECTED-REPRESENTATIVE basis-encoded ideal layer
-  for the physical selected-coset/runway off-bad bridge.
+  FormalRV.Audit.GidneyEkera2021.EHSelectedRepOffBad — GENERIC selected-representative / control-QFT
+  infrastructure.  ⚠ NOT the physical GE2021 bridge (see the FEASIBILITY GATE below).
 
-  CRITICAL CORRECTION over `EHCosetEncodedMarginal`: the physical selected-coset output is a per-branch
-  COMPUTATIONAL BASIS state `|finalY(e₁,e₂)⟩` (one representative), and `SelectedCosetDataRefute.
-  cosetState_ne_basisVector` proves it is NEVER equal to the coset SUPERPOSITION `cosetState`.  So a data-register
-  permutation `σ` cannot relate the physical branch basis vector to `cosetState` (a permutation maps a basis
-  vector to a basis vector).  The correct ideal for the σ-relabel is itself a per-representative BASIS state
-  `|sel r⟩`, `sel : Fin N ↪ Fin (2^dimT)` an injective selected-representative map.
+  FEASIBILITY GATE RESULT (proved, `SelectedCosetDataRefute.cosetState_not_dataPerm_of_basisVector`):  the
+  paper-faithful physical selected-coset/runway state is the coset-WINDOW SUPERPOSITION
+  `twoBaseAsymCosetInputState` (accumulator over the `2^cm` representatives of a residue — see
+  `WindowedExpAsymCosetState.twoBaseWindowedExpGateAsym_on_cosetWindowState`, GE2021 "coset representation",
+  main.tex ~540/1007), NOT a single representative.  A FIXED data permutation `σ` is a bijection, hence
+  preserves support cardinality, so it CANNOT map a `2^cm`-live-representative coset state to a single selected
+  representative `|sel r⟩`.  Therefore the selected-REPRESENTATIVE basis encoding below is **generic
+  infrastructure only — it is NOT the physical σ-relabel target for the paper object.**  The physical off-bad
+  relation must be to the coset-window / `cosetState` ideal (the `EHCosetEncodedMarginal` layer), where
+  physical and ideal share the same `2^cm`-representative support and are related off the wrap set.
 
-  Deliverable A (this file): the selected-representative basis-encoded ideal QFT control marginal equals the
-  SAME EH group-fibre sum as the basis/coset marginals — `ehSelectedRep_ideal_qft_marginal_eq_groupFibre`.
-  Because `fiberCtrlLabel` depends only on the LABEL (not the data encoding), it reuses the enc-independent
-  reindex `ehCoset_finN_fibreSum_eq_group_fibreSum`; orthonormality is the basis-vector orthonormality
-  `target_basis_orthonormal` composed with injectivity of `sel`.
+  What this file provides (all still valid as REUSABLE, encoding-generic lemmas):
+  • `ehSelectedRep_ideal_qft_marginal_eq_groupFibre` — for ANY injective basis encoding `enc r = |sel r⟩`, the
+    ideal-QFT control marginal is the EH group-fibre sum (orthonormality = `target_basis_orthonormal` +
+    injectivity of `sel`; fibre sum via the enc-independent reindex `ehCoset_finN_fibreSum_eq_group_fibreSum`).
+    (Reuse smell, acknowledged: it borrows `cm`/`hfit` from the coset reindex; a clean coset-free finite-label
+    fibre-sum lemma would drop them.)
+  • `control_qft_lifts_offBad_agreement` — top-level theorem: the control QFT lifts a PRE-QFT data-relabel
+    agreement to the POST-QFT one (via `liftedTwoRegQFT_phaseLocal` + `phaseLocal_preserves_relabel_off`).
+    Works for ANY `σ`/`badY`/states.
+  • `control_qft_preserves_total_badY_mass` — the control QFT preserves TOTAL data-bad-set Born mass (summed
+    over all control outcomes); the fact that makes a SUMMED transfer sound (avoids the per-outcome trap).  It
+    handles ONE fixed data bad set; the actual wrap bad set must additionally be shown control-INDEPENDENT
+    (a union of residue-shifted top-offset windows) before this applies to the physical state.
 
-  Deliverable C (this file): the control QFT lifts a PRE-QFT data-relabel agreement to the POST-QFT one, as an
-  actual top-level theorem (`control_qft_lifts_offBad_agreement`), via `liftedTwoRegQFT_phaseLocal` +
-  `phaseLocal_preserves_relabel_off`.  States the states as `Matrix`-typed to avoid the `Square × QState`
-  product-elaboration issue in a bare signature.
+  STILL OPEN (the real physical bridge, now correctly aimed at the coset-window ideal): the pre-QFT off-bad
+  agreement between `twoBaseAsymCosetInputState (finalY)` (the actual `uc_eval` output, reindexed to control⊗
+  data) and the `cosetState`-encoded ideal, with a FIXED control-independent `σ` and the concrete wrap bad set
+  `selectedCosetBad`; then the summed transfer to `≥ 1/8 − 2ε` via the `EHNoWrapReindex` ledger.
 
-  HONEST STATUS — what is NOT here (still open): Deliverable B (the actual physical pre-QFT selected-coset state
-  ↔ selected-rep ideal off-bad agreement, from the syntactic gate + `finalY % N = ehModexpGroupTarget`),
-  Deliverable D (the summed good-outcome transfer + total-mass preservation), and Deliverable E (compose to
-  `≥ 1/8 − 2ε`).  The `σ` must be a FIXED data-register permutation independent of the exponent/control
-  registers to pass through `phaseLocal_preserves_relabel_off` — NOT a control-dependent `finalY(e₁,e₂,·)`.
-
-  Scope: exact coherent ideal-QFT semantic layer + the phase-local lift.  NOT coset/runway deviation closure,
-  NOT semi-classical recycling, NOT the same-object resource/schedule weld.  Kernel-clean: no `sorry`,
-  no `native_decide`, no axioms beyond the prelude.
+  Scope: exact coherent ideal-QFT semantic layer + the phase-local lift + generic infrastructure.  NOT
+  coset/runway deviation closure, NOT semi-classical recycling, NOT the same-object resource/schedule weld.
+  Kernel-clean: no `sorry`, no `native_decide`, no axioms beyond the prelude.
 -/
 import FormalRV.Audit.GidneyEkera2021.EHCosetEncodedMarginal
 import FormalRV.Audit.GidneyEkera2021.EHControlQFTPhaseLocal

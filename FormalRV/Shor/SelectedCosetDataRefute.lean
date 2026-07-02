@@ -27,6 +27,7 @@
 -/
 import FormalRV.Shor.GidneyInPlace.Primitives.Def.ApproxOp
 import FormalRV.Verifier.ProofGate
+import Mathlib.Logic.Equiv.Basic
 
 namespace FormalRV.Shor.SelectedCosetDataRefute
 
@@ -65,6 +66,53 @@ theorem cosetState_ne_basisVector (dim N cm r w : Nat) (hN : 0 < N) (hcm : 1 ≤
       (by show r + N ≠ w; omega)
   · exact key ⟨r, hrlt⟩ (cosetRep_mem_window dim N cm r hN hrlt) (by show r ≠ w; exact hw)
 
+/-- **★★ FEASIBILITY GATE (option B) — a coset state is NOT any DATA-PERMUTATION relabel of a single basis
+    vector.**  For `cm ≥ 1`, no fixed data-register permutation `σ` and basis index `w` satisfy
+    `cosetState dim N cm r y = |w⟩(σ y)` for all `y`.  Reason: a permutation is a BIJECTION, so it preserves
+    support cardinality — the coset state has `≥ 2` nonzero entries (`r` and `r+N`, both in the window), while
+    `y ↦ |w⟩(σ y)` has EXACTLY ONE nonzero `y` (the unique `y` with `σ y = w`).
+
+    CONSEQUENCE for the GE2021 bridge: the PHYSICAL selected-coset/runway state is the coset-WINDOW
+    superposition `twoBaseAsymCosetInputState` (accumulator over the `2^cm` representatives of a residue —
+    `WindowedExpAsymCosetState.twoBaseWindowedExpGateAsym_on_cosetWindowState`, matching GE2021 §"coset
+    representation", main.tex ~540/1007), NOT a single representative.  So a fixed `σ` cannot relate it to a
+    selected-REPRESENTATIVE basis ideal `|sel r⟩` (that would collapse `2^cm` live reps to one — impossible by
+    this theorem).  Hence the `EHSelectedRepOffBad` selected-representative layer is valid generic
+    infrastructure but is NOT the physical paper bridge; the physical off-bad relation must be to the
+    coset-window / `cosetState` ideal (the `EHCosetEncodedMarginal` layer), where physical and ideal share the
+    same `2^cm`-representative support and are related off the wrap set. -/
+theorem cosetState_not_dataPerm_of_basisVector (dim N cm r w : Nat) (hN : 0 < N) (hcm : 1 ≤ cm)
+    (hfit : r + (2 ^ cm - 1) * N < dim) (σ : Equiv.Perm (Fin dim)) :
+    ¬ (∀ y : Fin dim, cosetState dim N cm r y 0 = basis_vector dim w (σ y) 0) := by
+  intro hagree
+  have h2 : (1 : ℕ) < 2 ^ cm :=
+    lt_of_lt_of_le (by norm_num) (Nat.pow_le_pow_right (by norm_num) hcm)
+  have hrlt : r < dim := by omega
+  have hge : N ≤ (2 ^ cm - 1) * N := by
+    have h1N : 1 * N ≤ (2 ^ cm - 1) * N := by gcongr; omega
+    simpa using h1N
+  have hrNlt : r + N < dim := by omega
+  have hamp : ((1 / Real.sqrt (2 ^ cm) : ℝ) : ℂ) ≠ 0 := by
+    simp only [ne_eq, Complex.ofReal_eq_zero]; positivity
+  -- every window representative maps under σ onto the single basis index `w`
+  have hcs : ∀ idx : Fin dim, idx ∈ cosetWindow dim N cm r → (σ idx).val = w := by
+    intro idx hidx
+    have e := hagree idx
+    rw [show cosetState dim N cm r idx 0 = ((1 / Real.sqrt (2 ^ cm) : ℝ) : ℂ) from by
+          unfold cosetState; rw [if_pos hidx],
+        basis_vector_apply] at e
+    by_contra hne
+    rw [if_neg hne] at e
+    exact hamp e
+  have hσ1 : (σ ⟨r, hrlt⟩).val = w := hcs ⟨r, hrlt⟩ (cosetRep_mem_window dim N cm r hN hrlt)
+  have hσ2 : (σ ⟨r + N, hrNlt⟩).val = w := hcs ⟨r + N, hrNlt⟩
+    (by rw [mem_cosetWindow dim N cm r hN]; exact ⟨1, h2, by show r + N = r + 1 * N; ring⟩)
+  -- so σ collapses two distinct reps to the same index — impossible for an injection
+  have heq : σ ⟨r, hrlt⟩ = σ ⟨r + N, hrNlt⟩ := Fin.ext (hσ1.trans hσ2.symm)
+  have hval : r = r + N := congrArg Fin.val (σ.injective heq)
+  omega
+
 #verify_clean FormalRV.Shor.SelectedCosetDataRefute.cosetState_ne_basisVector
+#verify_clean FormalRV.Shor.SelectedCosetDataRefute.cosetState_not_dataPerm_of_basisVector
 
 end FormalRV.Shor.SelectedCosetDataRefute
