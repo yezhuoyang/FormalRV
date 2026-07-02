@@ -78,9 +78,15 @@ import FormalRV.Audit.GidneyEkera2021.EHCosetEncodedMarginal
 import FormalRV.Audit.GidneyEkera2021.EHControlQFTPhaseLocal
 import FormalRV.Shor.SelectedCosetFootprintSuperposition
 -- Accumulator-level coset off-bad bridge: POSITIVE engine for the lookup-add (window-shift) map
--- (accMapState_shift_offBad_cosetState) + the BLOCKING theorem for the plain exact/no-wrap gate
--- (dilated_sameIdeal_forces_full_badMass: same-target dilated branches admit NO common-ideal σ/badY).
+-- (accMapState_shift_offBad_cosetState) + the separated-dilation GUARDRAIL for the plain exact/no-wrap
+-- gate (dilated_sameIdeal_forces_full_badMass: branches with SEPARATED dilation constants admit no
+-- common-ideal σ/badY with mass < 1; no concrete same-target EH branch pair exhibited yet).
 import FormalRV.Shor.SelectedCosetAccumulatorBridge
+-- ★ EH branch on the ACTUAL paper-faithful lookup-add/coset SYNTACTIC circuit (uc_eval of
+-- cosetModMulCircuitOf at a := ehModexpGroupTarget, y := 1): accumulator branch off-bad =
+-- cosetState(target), mass ≤ numWin/2^cm both sides. Per-branch; the controlled (exponent-addressed)
+-- lookup-add oracle is the precise remaining gap toward the two-register lift.
+import FormalRV.Audit.GidneyEkera2021.EHLookupAddCosetBridge
 import FormalRV.Audit.GidneyEkera2021.EHSelectedCosetOffBad
 import FormalRV.Audit.GidneyEkera2021.EHSelectedRepOffBad
 import FormalRV.Shor.SelectedCosetDataRefute

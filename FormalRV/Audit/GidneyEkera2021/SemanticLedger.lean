@@ -75,15 +75,29 @@
   │   (`SelectedCosetAccumulatorBridge.accMapState_shift_offBad_cosetState`:       │
   │   `∑_y c_y|y+S⟩ = cosetState(1+S)` exactly, off-bad `cosetState((1+S)%N)`,     │
   │   mass ≤ numAdds/2^cm both sides).                                             │
-  │   ⚠️  PROVEN BLOCKER (`dilated_sameIdeal_forces_full_badMass`): the plain      │
+  │   ⚠️  PROVEN GUARDRAIL (`dilated_sameIdeal_forces_full_badMass`): the plain    │
   │   exact/no-wrap gate's accumulator map is the DILATION `y ↦ (y_inv^e₂g^e₁)·y`  │
-  │   (`finalY_eq_dilation`), and two same-target branches with separated `K`      │
-  │   admit NO common-ideal `σ`/`badY` with mass < 1 — the pre-QFT                 │
-  │   `DataRelabelAgreeOff` is IMPOSSIBLE for THIS gate.  STILL OPEN: a PROVEN     │
-  │   asymmetric selected-coset gate with lookup-add (runningSum window-shift)     │
-  │   accumulator semantics (the EH analogue of Tier 1's `physRunwayOracle`) to    │
-  │   feed the new engine; EH restricted support (`e₁<2^(ℓ+m)`, `e₂<2^ℓ`); the     │
-  │   amplified lattice obligations (ii); the same-object resource/schedule weld.  │
+  │   (`finalY_eq_dilation`), and ANY two branches whose dilation constants are    │
+  │   separated (`K·(1+(2^cm−1)N) < K'`, larger fitting the register) admit NO     │
+  │   common-ideal `σ`/`badY` with mass < 1.  NOT YET a global impossibility: no   │
+  │   concrete same-target separated EH branch PAIR is exhibited — the guardrail   │
+  │   blocks the naive dilation-based bridge plan, it does not globally close the  │
+  │   question for this gate.                                                      │
+  │   NOW ALSO CLOSED: the EH branch on the ACTUAL lookup-add/coset SYNTACTIC      │
+  │   circuit (`EHLookupAddCosetBridge.eh_branch_lookupAdd_coset_offBad`: literal  │
+  │   `uc_eval (Gate.toUCom … (cosetModMulCircuitOf cuccaroAdder w bits N          │
+  │   (ehModexpGroupTarget g y_inv N e₁ e₂) numWin))` on the coset input, real     │
+  │   mod-N-canonicalized table family, accumulator branch off-bad =               │
+  │   `cosetState (ehModexpGroupTarget …)`, mass ≤ numWin/2^cm BOTH sides), and    │
+  │   the SUMMED transfer layer (`EHSelectedRepOffBad.summed_good_outcome_transfer`│
+  │   + `control_qft_summed_good_transfer`: ONE uniform badY + TOTAL masses ⇒      │
+  │   post-QFT `∑_good ideal − (ε₁+ε₂) ≤ ∑_good phys` — replaces the per-outcome   │
+  │   `hmass1`/`hmass2` pattern).  STILL OPEN: the CONTROLLED (exponent-addressed) │
+  │   lookup-add oracle — a gate whose lookup stage reads the exponent windows as  │
+  │   QUANTUM addresses (paper l.1015) with a basis-branch `applyNat` theorem —    │
+  │   the ONLY missing semantic object for the two-register pre-QFT lift; EH       │
+  │   restricted support (`e₁<2^(ℓ+m)`, `e₂<2^ℓ`); the amplified lattice           │
+  │   obligations (ii); the same-object resource/schedule weld.                    │
   └──────────────────────────────────────────────────────────────────────────────┘
 -/
 import FormalRV.Audit.GidneyEkera2021.CosetFactoringCircuitPrepared
@@ -92,6 +106,8 @@ import FormalRV.Audit.GidneyEkera2021.EkeraHastad
 import FormalRV.Audit.GidneyEkera2021.EHNoWrapReindex
 import FormalRV.Audit.GidneyEkera2021.EHCosetEncodedMarginal
 import FormalRV.Audit.GidneyEkera2021.EHSelectedCosetOffBad
+import FormalRV.Audit.GidneyEkera2021.EHSelectedRepOffBad
+import FormalRV.Audit.GidneyEkera2021.EHLookupAddCosetBridge
 import FormalRV.Shor.SelectedCosetDataRefute
 
 namespace FormalRV.Audit.GidneyEkera2021.SemanticLedger
@@ -122,5 +138,12 @@ namespace FormalRV.Audit.GidneyEkera2021.SemanticLedger
 -- ── TIER 3C: PHYSICAL selected-coset off-bad transfer (FRONTIER, off-bad hyps explicit) + naive-eq refutation ──
 #check @FormalRV.Audit.GidneyEkera2021.EHSelectedCosetOffBad.ehSelectedCoset_physical_marginal_ge_groupFibre
 #check @FormalRV.Shor.SelectedCosetDataRefute.cosetState_ne_basisVector
+-- ── TIER 3C progress: EH branch on the ACTUAL lookup-add/coset syntactic circuit (PROVEN, per-branch) ──
+#check @FormalRV.Audit.GidneyEkera2021.EHLookupAddCosetBridge.eh_branch_lookupAdd_coset_offBad
+#print axioms FormalRV.Audit.GidneyEkera2021.EHLookupAddCosetBridge.eh_branch_lookupAdd_coset_offBad
+-- ── TIER 3C progress: SUMMED good-outcome transfer (uniform badY + TOTAL masses; anti-per-outcome) ──
+#check @FormalRV.Audit.GidneyEkera2021.EHSelectedRepOffBad.summed_good_outcome_transfer
+#check @FormalRV.Audit.GidneyEkera2021.EHSelectedRepOffBad.control_qft_summed_good_transfer
+#print axioms FormalRV.Audit.GidneyEkera2021.EHSelectedRepOffBad.control_qft_summed_good_transfer
 
 end FormalRV.Audit.GidneyEkera2021.SemanticLedger

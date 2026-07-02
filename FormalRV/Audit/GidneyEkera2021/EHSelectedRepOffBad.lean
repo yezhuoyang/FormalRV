@@ -38,6 +38,7 @@
 -/
 import FormalRV.Audit.GidneyEkera2021.EHCosetEncodedMarginal
 import FormalRV.Audit.GidneyEkera2021.EHControlQFTPhaseLocal
+import FormalRV.Shor.CosetMarginalShorBound
 import FormalRV.Core.UComUnitary
 import FormalRV.QPE.QPEAmplitude
 import FormalRV.Verifier.ProofGate
@@ -170,8 +171,110 @@ theorem control_qft_preserves_total_badY_mass (a b dimT : Nat) (ha : 0 < a) (hb 
       · rw [if_neg hjj, if_neg (fun hc => hjj hc.symm)])
     (fun x' => φ (jointIdx h x' y) 0)
 
+/-! ### SUMMED good-outcome transfer — the anti-per-outcome layer
+
+  `ehSelectedCoset_physical_marginal_ge_groupFibre` consumes PER-OUTCOME `hmass1`/`hmass2` — the wrong shape
+  for the coset wrap machinery, which supplies ONE uniform data bad set with a TOTAL mass bound.  The two
+  theorems below fix that: a generic summed transfer over any good-outcome set from ONE uniform
+  `DataRelabelAgreeOff` + TOTAL masses, and its control-QFT composition consuming PRE-QFT hypotheses only. -/
+
+/-- **★★ SUMMED good-outcome transfer (generic, uniform `badY` — no per-outcome hypotheses).**  Given ONE
+    uniform data relabel agreement (`DataRelabelAgreeOff`) and TOTAL bad-mass bounds (summed over ALL control
+    outcomes), the summed physical probability over ANY good-outcome set dominates the summed ideal
+    probability up to the total masses: `∑_good ideal − (ε₁ + ε₂) ≤ ∑_good phys`.  Per outcome the difference
+    is bounded by that outcome's bad masses (`prob_partial_meas_basis_dataPerm_offBad`); the good-set sum of
+    those masses is then bounded by the TOTAL over all outcomes (nonnegativity). -/
+theorem summed_good_outcome_transfer {m_dim full_dim : Nat} (h : m_dim ∣ full_dim)
+    (φ_phys φ_ideal : Matrix (Fin full_dim) (Fin 1) ℂ)
+    (σ : Equiv.Perm (Fin (full_dim / m_dim)))
+    (badY : Finset (Fin (full_dim / m_dim)))
+    (hagree : DataRelabelAgreeOff h φ_phys φ_ideal σ badY)
+    (Good : Finset (Fin m_dim)) (ε₁ ε₂ : ℝ)
+    (hm1 : (∑ x : Fin m_dim, ∑ y ∈ badY, Complex.normSq (φ_phys (jointIdx h x y) 0)) ≤ ε₁)
+    (hm2 : (∑ x : Fin m_dim, ∑ y ∈ badY, Complex.normSq (φ_ideal (jointIdx h x (σ y)) 0)) ≤ ε₂) :
+    (∑ x ∈ Good, prob_partial_meas (basis_vector m_dim x.val) φ_ideal) - (ε₁ + ε₂)
+      ≤ ∑ x ∈ Good, prob_partial_meas (basis_vector m_dim x.val) φ_phys := by
+  have hper : ∀ x : Fin m_dim,
+      prob_partial_meas (basis_vector m_dim x.val) φ_ideal
+          - prob_partial_meas (basis_vector m_dim x.val) φ_phys
+        ≤ (∑ y ∈ badY, Complex.normSq (φ_phys (jointIdx h x y) 0))
+            + (∑ y ∈ badY, Complex.normSq (φ_ideal (jointIdx h x (σ y)) 0)) := fun x =>
+    le_trans (le_trans (le_abs_self _) (le_of_eq (abs_sub_comm _ _)))
+      (FormalRV.Shor.CosetMarginalShorBound.prob_partial_meas_basis_dataPerm_offBad h
+        φ_phys φ_ideal x σ badY (fun y hy => hagree x y hy))
+  have hGood : (∑ x ∈ Good, prob_partial_meas (basis_vector m_dim x.val) φ_ideal)
+      - (∑ x ∈ Good, prob_partial_meas (basis_vector m_dim x.val) φ_phys)
+      ≤ ∑ x ∈ Good, ((∑ y ∈ badY, Complex.normSq (φ_phys (jointIdx h x y) 0))
+          + (∑ y ∈ badY, Complex.normSq (φ_ideal (jointIdx h x (σ y)) 0))) := by
+    rw [← Finset.sum_sub_distrib]
+    exact Finset.sum_le_sum (fun x _ => hper x)
+  have hTot : (∑ x ∈ Good, ((∑ y ∈ badY, Complex.normSq (φ_phys (jointIdx h x y) 0))
+        + (∑ y ∈ badY, Complex.normSq (φ_ideal (jointIdx h x (σ y)) 0))))
+      ≤ ε₁ + ε₂ :=
+    calc (∑ x ∈ Good, ((∑ y ∈ badY, Complex.normSq (φ_phys (jointIdx h x y) 0))
+          + (∑ y ∈ badY, Complex.normSq (φ_ideal (jointIdx h x (σ y)) 0))))
+        ≤ ∑ x : Fin m_dim, ((∑ y ∈ badY, Complex.normSq (φ_phys (jointIdx h x y) 0))
+            + (∑ y ∈ badY, Complex.normSq (φ_ideal (jointIdx h x (σ y)) 0))) :=
+          Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ Good)
+            (fun x _ _ => add_nonneg
+              (Finset.sum_nonneg (fun y _ => Complex.normSq_nonneg _))
+              (Finset.sum_nonneg (fun y _ => Complex.normSq_nonneg _)))
+      _ = (∑ x : Fin m_dim, ∑ y ∈ badY, Complex.normSq (φ_phys (jointIdx h x y) 0))
+          + (∑ x : Fin m_dim, ∑ y ∈ badY, Complex.normSq (φ_ideal (jointIdx h x (σ y)) 0)) :=
+          Finset.sum_add_distrib
+      _ ≤ ε₁ + ε₂ := add_le_add hm1 hm2
+  linarith
+
+/-- **★★ Control-QFT SUMMED good-outcome transfer (PRE-QFT hypotheses only).**  ONE uniform pre-QFT
+    `DataRelabelAgreeOff` + PRE-QFT TOTAL bad-mass bounds imply the POST-QFT summed good-outcome transfer
+    `∑_good ideal_QFT − (ε₁+ε₂) ≤ ∑_good phys_QFT`.  Composes `control_qft_lifts_offBad_agreement` (the
+    agreement lifts through the control QFT) with `control_qft_preserves_total_badY_mass` (total bad masses
+    are QFT-invariant; the σ-shifted ideal mass goes through the `badY.image σ` reindex).  This is the
+    summed replacement for the per-outcome `hmass1`/`hmass2` pattern of
+    `ehSelectedCoset_physical_marginal_ge_groupFibre` — exactly the shape the coset wrap machinery
+    (`selectedCoset_accumulator_bornWeight_le`, `accMapState_shift_offBad_cosetState`) can feed. -/
+theorem control_qft_summed_good_transfer (a b dimT : Nat) (ha : 0 < a) (hb : 0 < b)
+    (ψ_phys ψ_ideal : Matrix (Fin (2 ^ ((a + b) + dimT))) (Fin 1) ℂ)
+    (σ : Equiv.Perm (Fin (2 ^ ((a + b) + dimT) / 2 ^ (a + b))))
+    (badY : Finset (Fin (2 ^ ((a + b) + dimT) / 2 ^ (a + b))))
+    (hpre : DataRelabelAgreeOff (pow_dvd_pow 2 (Nat.le_add_right (a + b) dimT)) ψ_phys ψ_ideal σ badY)
+    (Good : Finset (Fin (2 ^ (a + b)))) (ε₁ ε₂ : ℝ)
+    (hm1 : (∑ x : Fin (2 ^ (a + b)), ∑ y ∈ badY, Complex.normSq
+        (ψ_phys (jointIdx (pow_dvd_pow 2 (Nat.le_add_right (a + b) dimT)) x y) 0)) ≤ ε₁)
+    (hm2 : (∑ x : Fin (2 ^ (a + b)), ∑ y ∈ badY, Complex.normSq
+        (ψ_ideal (jointIdx (pow_dvd_pow 2 (Nat.le_add_right (a + b) dimT)) x (σ y)) 0)) ≤ ε₂) :
+    (∑ x ∈ Good, prob_partial_meas (basis_vector (2 ^ (a + b)) x.val)
+        (uc_eval (liftedTwoRegQFT a b dimT) * ψ_ideal)) - (ε₁ + ε₂)
+      ≤ ∑ x ∈ Good, prob_partial_meas (basis_vector (2 ^ (a + b)) x.val)
+          (uc_eval (liftedTwoRegQFT a b dimT) * ψ_phys) := by
+  set h := pow_dvd_pow 2 (Nat.le_add_right (a + b) dimT)
+  have himg : ∀ (φ : Matrix (Fin (2 ^ ((a + b) + dimT))) (Fin 1) ℂ) (x : Fin (2 ^ (a + b))),
+      (∑ y ∈ badY, Complex.normSq (φ (jointIdx h x (σ y)) 0))
+        = ∑ y ∈ badY.image σ, Complex.normSq (φ (jointIdx h x y) 0) := by
+    intro φ x
+    rw [Finset.sum_image (fun y _ y' _ hσ => σ.injective hσ)]
+  refine summed_good_outcome_transfer h _ _ σ badY
+    (control_qft_lifts_offBad_agreement a b dimT ha hb ψ_phys ψ_ideal σ badY hpre) Good ε₁ ε₂ ?_ ?_
+  · calc (∑ x : Fin (2 ^ (a + b)), ∑ y ∈ badY, Complex.normSq
+          ((uc_eval (liftedTwoRegQFT a b dimT) * ψ_phys) (jointIdx h x y) 0))
+        = ∑ x : Fin (2 ^ (a + b)), ∑ y ∈ badY, Complex.normSq (ψ_phys (jointIdx h x y) 0) :=
+          control_qft_preserves_total_badY_mass a b dimT ha hb ψ_phys badY
+      _ ≤ ε₁ := hm1
+  · calc (∑ x : Fin (2 ^ (a + b)), ∑ y ∈ badY, Complex.normSq
+          ((uc_eval (liftedTwoRegQFT a b dimT) * ψ_ideal) (jointIdx h x (σ y)) 0))
+        = ∑ x : Fin (2 ^ (a + b)), ∑ y ∈ badY.image σ, Complex.normSq
+            ((uc_eval (liftedTwoRegQFT a b dimT) * ψ_ideal) (jointIdx h x y) 0) :=
+          Finset.sum_congr rfl (fun x _ => himg _ x)
+      _ = ∑ x : Fin (2 ^ (a + b)), ∑ y ∈ badY.image σ, Complex.normSq (ψ_ideal (jointIdx h x y) 0) :=
+          control_qft_preserves_total_badY_mass a b dimT ha hb ψ_ideal (badY.image σ)
+      _ = ∑ x : Fin (2 ^ (a + b)), ∑ y ∈ badY, Complex.normSq (ψ_ideal (jointIdx h x (σ y)) 0) :=
+          Finset.sum_congr rfl (fun x _ => (himg _ x).symm)
+      _ ≤ ε₂ := hm2
+
 #verify_clean FormalRV.Audit.GidneyEkera2021.EHSelectedRepOffBad.ehSelectedRep_ideal_qft_marginal_eq_groupFibre
 #verify_clean FormalRV.Audit.GidneyEkera2021.EHSelectedRepOffBad.control_qft_lifts_offBad_agreement
 #verify_clean FormalRV.Audit.GidneyEkera2021.EHSelectedRepOffBad.control_qft_preserves_total_badY_mass
+#verify_clean FormalRV.Audit.GidneyEkera2021.EHSelectedRepOffBad.summed_good_outcome_transfer
+#verify_clean FormalRV.Audit.GidneyEkera2021.EHSelectedRepOffBad.control_qft_summed_good_transfer
 
 end FormalRV.Audit.GidneyEkera2021.EHSelectedRepOffBad

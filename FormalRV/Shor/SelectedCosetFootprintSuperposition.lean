@@ -20,7 +20,7 @@
   `sigmaData` (induced basis permutation of the accumulator wire reversal) welding the funbool bit-order to the
   VALUE-ordered accumulator (`physDataFactor_ySum_sigmaData_weld`).  NOT the coset-vs-coset off-bad pivot on
   the data factor (see `SelectedCosetAccumulatorBridge`: positive engine for the lookup-add window-shift map +
-  the PROVEN dilation blocker for this gate's exact/no-wrap semantics), NOT the wrap deviation, NOT the
+  the separated-dilation guardrail for this gate's exact/no-wrap semantics), NOT the wrap deviation, NOT the
   resource weld.  Kernel-clean: no `sorry`, no `native_decide`, no axioms beyond the prelude.
 -/
 import FormalRV.Shor.SelectedCosetFootprintFront

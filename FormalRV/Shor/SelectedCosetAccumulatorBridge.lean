@@ -16,17 +16,20 @@
     residue slot where `ehModexpGroupTarget` plugs in once a gate with lookup-add semantics is welded
     (cf. `idealAcc_modEq_runningSum`).
 
-  ★ NEGATIVE (the single deepest blocker for the pre-QFT `DataRelabelAgreeOff` on the CURRENT gate):  the
-    actual PROVEN semantics of `twoBaseWindowedExpGateAsym` under its no-wrap hypotheses is the DILATION
+  ★ NEGATIVE (a separated-dilation GUARDRAIL for the pre-QFT `DataRelabelAgreeOff` on the CURRENT gate):
+    the actual PROVEN semantics of `twoBaseWindowedExpGateAsym` under its no-wrap hypotheses is the DILATION
     `vy y = (y_inv^e₂·g^e₁)·y` (`finalY_eq_dilation` — exactly the `finalY` of
     `postOracle_controlFront_factorization`).  Dilated windows `{K·(1+jN)}` are value-SEPARATED for
-    separated `K`, so two control branches with the SAME group target but different integer `K` can NEVER
-    both be data-permutation-related to a COMMON ideal data state off a shared small bad set: the bad set
-    must swallow one branch's ENTIRE accumulator mass (`dilated_sameIdeal_forces_full_badMass`).  Since
-    `DataRelabelAgreeOff` demands ONE σ/badY for ALL control outcomes, and the EH fibre regrouping demands
-    a common ideal data state per group target, the pre-QFT off-bad bridge is IMPOSSIBLE for the plain
-    (exact/no-wrap) gate — the weld needs the lookup-add (window-shift) oracle, whose accumulator engine is
-    the positive half above.
+    separated `K`, so two control branches whose dilation constants satisfy the separation hypothesis
+    `K·(1+(2^cm−1)N) < K'` (the larger fitting the register) can NEVER both be data-permutation-related to
+    a COMMON ideal data state off a shared small bad set: the bad set must swallow one branch's ENTIRE
+    accumulator mass (`dilated_sameIdeal_forces_full_badMass`).  Since `DataRelabelAgreeOff` demands ONE
+    σ/badY for ALL control outcomes and the EH fibre regrouping demands a common ideal data state per group
+    target, this GUARDRAIL blocks the naive dilation-based bridge plan.  HONEST SCOPE: it is NOT a global
+    impossibility theorem for the gate — no concrete same-target separated EH branch PAIR (same
+    `K ≡ K' (mod N)`, separation AND register fit simultaneously) is exhibited here.  The paper-faithful
+    weld goes through the lookup-add (window-shift) oracle, whose accumulator engine is the positive half
+    above.
 
   Kernel-clean: no `sorry`, no `native_decide`, no axioms beyond the prelude.
 -/
@@ -194,18 +197,20 @@ theorem accMapState_dilated_zero_below (bits N cm K' : Nat) (hN : 0 < N) (_hK' :
   have hne : ¬ (i : Nat) = K' * (y : Nat) := by omega
   rw [if_neg hne, mul_zero]
 
-/-- **★★ THE BLOCKING THEOREM — no common-ideal data relabel for the plain (exact/no-wrap) gate.**
+/-- **★★ SEPARATED-DILATION GUARDRAIL — no common-ideal data relabel across separated dilation branches.**
     Two control branches whose accumulator maps are dilations by SEPARATED constants `K < K'`
     (`K·(1+(2^cm−1)N) < K'`, the larger fitting the register) can NEVER both be data-permutation-related
     to a COMMON ideal data state `ψ` under ONE fixed `σ` off ONE shared bad set `B` — unless `B` swallows
     the ENTIRE accumulator mass of the `K`-branch: `1 ≤ bornWeightOn (accMapState … (K·)) B`.
 
-    Made precise: `DataRelabelAgreeOff` demands one `σ`/`badY` across ALL control outcomes, and the EH
-    fibre regrouping demands a common ideal data state per group target; the actual proven gate realizes
-    different dilations `K = y_inv^e₂·g^e₁` on same-target branches (`finalY_eq_dilation`).  So no
-    small-mass pre-QFT off-bad bridge exists for the exact/no-wrap selected-coset gate — the physical weld
-    must go through the lookup-add (window-shift) oracle, whose accumulator engine is
-    `accMapState_shift_offBad_cosetState`.  No selected-representative encoding anywhere. -/
+    Context: `DataRelabelAgreeOff` demands one `σ`/`badY` across ALL control outcomes, the EH fibre
+    regrouping demands a common ideal data state per group target, and the actual proven gate realizes
+    dilations `K = y_inv^e₂·g^e₁` (`finalY_eq_dilation`).  ⚠ HONEST SCOPE: this rules out the bridge ONLY
+    for branch pairs satisfying the separation + fit hypotheses; no concrete same-target EH pair (equal
+    residues mod `N` with separation and register fit holding simultaneously) is exhibited here, so this is
+    a GUARDRAIL against the naive dilation-based plan, not a proven global impossibility for the gate.
+    The paper-faithful weld goes through the lookup-add (window-shift) oracle
+    (`accMapState_shift_offBad_cosetState`).  No selected-representative encoding anywhere. -/
 theorem dilated_sameIdeal_forces_full_badMass (bits N cm K K' : Nat)
     (hN : 0 < N) (hK : 0 < K)
     (hsep : K * (1 + (2 ^ cm - 1) * N) < K')
