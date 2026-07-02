@@ -527,11 +527,136 @@ theorem dataFactor_split_dim (wE wM bits numWin nE1 nE2 eBase2 a b accOff rest :
 #verify_clean FormalRV.Shor.SelectedCosetFootprintSuperposition.twoBaseExpInputOfAsym_acc_indep
 #verify_clean FormalRV.Shor.SelectedCosetFootprintSuperposition.controlFrontPerm_fix_mid
 #verify_clean FormalRV.Shor.SelectedCosetFootprintSuperposition.controlFrontPerm_acc_fixed
+/-! ### Deliverable C setup — pulling the y-sum through the kron (accumulator superposition as a factor)
+
+  The complement factors of the kron-split are ACCUMULATOR-VALUE-INDEPENDENT: `controlFrontPerm` maps every wire
+  OFF the accumulator register to a wire off it (`controlFrontPerm_off_acc`, from injectivity + the fixed
+  mid-region), so `twoBaseExpInputOfAsym_acc_indep` makes the complements constant in `v`.  Therefore the y-sum
+  `∑_y c_y · dataFactor(v(y))` collapses entirely into the ACCUMULATOR factor
+  `∑_y c_y · f_to_vec bits (fun i => (v y).testBit i)` — the physical accumulator superposition, isolated as a
+  clean tensor factor of the actual reindexed data state.  This is the object Deliverable C matches off-bad
+  against `cosetState` (in the funbool bit-order — no data-register bit-reversal adapter). -/
+
+/-- **`controlFrontPerm` preserves being OFF the accumulator register.**  If `p` is not in
+    `[accBase, eBaseDefault)` then neither is `controlFrontPerm p`.  Proof: were `q := controlFrontPerm p` in
+    that block, it is in the fixed mid-region `[a+b, eBaseDefault)` (`a+b ≤ accBase`), so `controlFrontPerm q = q`
+    = `controlFrontPerm p`; injectivity forces `p = q`, contradicting `p ∉` the block. -/
+theorem controlFrontPerm_off_acc (wE wM bits numWin a b eBase2 p : Nat)
+    (h1 : a ≤ eBaseDefault wE wM bits numWin) (h2 : a + b ≤ eBase2)
+    (heB2 : eBaseDefault wE wM bits numWin ≤ eBase2)
+    (haccge : a + b ≤ 1 + 2 * (wE + wM) + cuccaroAdder.span bits)
+    (hp : ¬ (1 + 2 * (wE + wM) + cuccaroAdder.span bits ≤ p
+             ∧ p < eBaseDefault wE wM bits numWin)) :
+    ¬ (1 + 2 * (wE + wM) + cuccaroAdder.span bits ≤ controlFrontPerm wE wM bits numWin a b eBase2 p
+       ∧ controlFrontPerm wE wM bits numWin a b eBase2 p < eBaseDefault wE wM bits numWin) := by
+  intro hq
+  apply hp
+  set q := controlFrontPerm wE wM bits numWin a b eBase2 p with hqdef
+  have hfixq : controlFrontPerm wE wM bits numWin a b eBase2 q = q :=
+    controlFrontPerm_fix_mid wE wM bits numWin a b eBase2 q (by omega) hq.2 heB2
+  have hpq : p = q :=
+    FormalRV.Shor.SelectedCosetFootprintFront.controlFrontPerm_injective wE wM bits numWin a b eBase2 h1 h2
+      (hqdef.symm.trans hfixq.symm)
+  rw [hpq]; exact hq
+
+/-- **Complement factors are accumulator-value-independent.**  A block `f_to_vec w (…v… ∘ controlFrontPerm ∘
+    (a+b+(off+·)))` whose wires all lie OFF the accumulator register is unchanged when `v` is replaced by `v'`. -/
+theorem dataFactor_offBlock_acc_indep
+    (wE wM bits numWin nE1 nE2 v v' e1 e2 eBase2 a b w : Nat) (g : Nat → Nat)
+    (h1 : a ≤ eBaseDefault wE wM bits numWin) (h2 : a + b ≤ eBase2)
+    (heB2 : eBaseDefault wE wM bits numWin ≤ eBase2)
+    (haccge : a + b ≤ 1 + 2 * (wE + wM) + cuccaroAdder.span bits)
+    (hoffbnd : ∀ j, j < w → ¬ (1 + 2 * (wE + wM) + cuccaroAdder.span bits ≤ g j
+                              ∧ g j < eBaseDefault wE wM bits numWin)) :
+    f_to_vec w (fun j => twoBaseExpInputOfAsym wE wM bits numWin nE1 nE2 v e1 e2 eBase2
+        (controlFrontPerm wE wM bits numWin a b eBase2 (g j)))
+      = f_to_vec w (fun j => twoBaseExpInputOfAsym wE wM bits numWin nE1 nE2 v' e1 e2 eBase2
+        (controlFrontPerm wE wM bits numWin a b eBase2 (g j))) := by
+  have hed : eBaseDefault wE wM bits numWin
+      = 1 + 2 * (wE + wM) + cuccaroAdder.span bits + numWin * wM := rfl
+  unfold f_to_vec
+  congr 1
+  refine funbool_to_nat_congr w _ _ (fun j hj => ?_)
+  have hoac := controlFrontPerm_off_acc wE wM bits numWin a b eBase2 (g j)
+    h1 h2 heB2 haccge (hoffbnd j hj)
+  exact twoBaseExpInputOfAsym_acc_indep wE wM bits numWin nE1 nE2 v v' e1 e2 eBase2 _ (by
+    rw [hed] at hoac; exact hoac)
+
+/-- Sum-through-kron: pull a scalar-weighted `Finset` sum into the MIDDLE factor of a nested `kron_vec`
+    (the outer/inner complement factors are constant).  Bilinearity of `kron_vec` (`kron_vec_add/smul_*`). -/
+theorem kron_smul_sum_mid {la lm lr : Nat} {ι : Type*} [DecidableEq ι] (S : Finset ι) (cf : ι → ℂ)
+    (L : Matrix (Fin (2 ^ la)) (Fin 1) ℂ) (M : ι → Matrix (Fin (2 ^ lm)) (Fin 1) ℂ)
+    (R : Matrix (Fin (2 ^ lr)) (Fin 1) ℂ) :
+    ∑ y ∈ S, cf y • kron_vec L (kron_vec (M y) R)
+      = kron_vec L (kron_vec (∑ y ∈ S, cf y • M y) R) := by
+  induction S using Finset.induction with
+  | empty =>
+    simp only [Finset.sum_empty, FormalRV.Framework.kron_vec_zero_left,
+      FormalRV.Framework.kron_vec_zero_right]
+  | insert a s ha ih =>
+    rw [Finset.sum_insert ha, Finset.sum_insert ha, ih,
+        FormalRV.Framework.kron_vec_add_left, FormalRV.Framework.kron_vec_smul_left,
+        FormalRV.Framework.kron_vec_add_right, FormalRV.Framework.kron_vec_smul_right]
+
+/-- **★★ ACCUMULATOR SUPERPOSITION AS A TENSOR FACTOR (Deliverable C setup).**  For a fixed control pair, the
+    y-superposition of the reindexed data factor (with accumulator value `v y` per branch) collapses into the
+    accumulator factor: it equals `L ⊗ (∑_y c_y·|v y⟩) ⊗ R`, where `|v y⟩ = f_to_vec bits ((v y).testBit)` and
+    the complements `L`, `R` are evaluated at ANY fixed reference value `v0` (they carry no accumulator
+    dependence, `dataFactor_offBlock_acc_indep`).  The physical accumulator superposition `∑_y c_y·|v y⟩` is now
+    an isolated tensor factor of the ACTUAL reindexed data state — the object Deliverable C matches off-bad
+    against `cosetState` (funbool bit-order; the data register carries no bit-reversal adapter). -/
+theorem dataFactor_ySum_acc_factor
+    {ι : Type*} [DecidableEq ι] (S : Finset ι) (cf : ι → ℂ) (vy : ι → ℕ)
+    (wE wM bits numWin nE1 nE2 e1 e2 eBase2 a b accOff rest v0 : Nat)
+    (hbits : numWin * wM = bits)
+    (h1 : a ≤ eBaseDefault wE wM bits numWin) (h2 : a + b ≤ eBase2)
+    (heB2 : eBaseDefault wE wM bits numWin ≤ eBase2)
+    (haccge : a + b ≤ 1 + 2 * (wE + wM) + cuccaroAdder.span bits)
+    (hoff : accOff = 1 + 2 * (wE + wM) + cuccaroAdder.span bits - (a + b)) :
+    ∑ y ∈ S, cf y • f_to_vec (accOff + (bits + rest))
+        (fun j => twoBaseExpInputOfAsym wE wM bits numWin nE1 nE2 (vy y) e1 e2 eBase2
+          (controlFrontPerm wE wM bits numWin a b eBase2 (a + b + j)))
+      = kron_vec
+          (f_to_vec accOff
+            (fun j => twoBaseExpInputOfAsym wE wM bits numWin nE1 nE2 v0 e1 e2 eBase2
+              (controlFrontPerm wE wM bits numWin a b eBase2 (a + b + j))))
+          (kron_vec
+            (∑ y ∈ S, cf y • f_to_vec bits (fun i => (vy y).testBit i))
+            (f_to_vec rest
+              (fun j => twoBaseExpInputOfAsym wE wM bits numWin nE1 nE2 v0 e1 e2 eBase2
+                (controlFrontPerm wE wM bits numWin a b eBase2 (a + b + (accOff + bits + j)))))) := by
+  have hed : eBaseDefault wE wM bits numWin
+      = 1 + 2 * (wE + wM) + cuccaroAdder.span bits + numWin * wM := rfl
+  rw [← kron_smul_sum_mid S cf
+        (f_to_vec accOff
+          (fun j => twoBaseExpInputOfAsym wE wM bits numWin nE1 nE2 v0 e1 e2 eBase2
+            (controlFrontPerm wE wM bits numWin a b eBase2 (a + b + j))))
+        (fun y => f_to_vec bits (fun i => (vy y).testBit i))
+        (f_to_vec rest
+          (fun j => twoBaseExpInputOfAsym wE wM bits numWin nE1 nE2 v0 e1 e2 eBase2
+            (controlFrontPerm wE wM bits numWin a b eBase2 (a + b + (accOff + bits + j)))))]
+  refine Finset.sum_congr rfl (fun y _ => ?_)
+  congr 1
+  rw [dataFactor_acc_kron_split wE wM bits numWin nE1 nE2 (vy y) e1 e2 eBase2 a b accOff rest
+        hbits heB2 haccge hoff]
+  congr 1
+  · -- left complement: v y ↦ v0 (wires a+b+j < accBase are off the accumulator)
+    exact dataFactor_offBlock_acc_indep wE wM bits numWin nE1 nE2 (vy y) v0 e1 e2 eBase2 a b accOff
+      (fun j => a + b + j) h1 h2 heB2 haccge (fun j hj => by dsimp only; omega)
+  · congr 1
+    -- right complement: wires a+b+(accOff+bits+j) = eBaseDefault+j are off the accumulator
+    exact dataFactor_offBlock_acc_indep wE wM bits numWin nE1 nE2 (vy y) v0 e1 e2 eBase2 a b rest
+      (fun j => a + b + (accOff + bits + j)) h1 h2 heB2 haccge (fun j hj => by dsimp only; omega)
+
 #verify_clean FormalRV.Shor.SelectedCosetFootprintSuperposition.f_to_vec_mid_split
 #verify_clean FormalRV.Shor.SelectedCosetFootprintSuperposition.twoBaseExpInputOfAsym_acc_eval
 #verify_clean FormalRV.Shor.SelectedCosetFootprintSuperposition.dataFactor_mid_is_accVector
 #verify_clean FormalRV.Shor.SelectedCosetFootprintSuperposition.dataFactor_acc_kron_split
 #verify_clean FormalRV.Shor.SelectedCosetFootprintSuperposition.dataFactor_split_dim
+#verify_clean FormalRV.Shor.SelectedCosetFootprintSuperposition.controlFrontPerm_off_acc
+#verify_clean FormalRV.Shor.SelectedCosetFootprintSuperposition.dataFactor_offBlock_acc_indep
+#verify_clean FormalRV.Shor.SelectedCosetFootprintSuperposition.kron_smul_sum_mid
+#verify_clean FormalRV.Shor.SelectedCosetFootprintSuperposition.dataFactor_ySum_acc_factor
 #verify_clean FormalRV.Shor.SelectedCosetFootprintSuperposition.permState_basis_vector
 #verify_clean FormalRV.Shor.SelectedCosetFootprintSuperposition.f_to_vec_eq_basis_funboolEquiv
 #verify_clean FormalRV.Shor.SelectedCosetFootprintSuperposition.permState_wireBasisPerm_f_to_vec
