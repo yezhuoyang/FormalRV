@@ -15,14 +15,14 @@ namespace FormalRV.Shor.WindowedCircuit
 open FormalRV.Framework (f_to_vec kron_vec f_to_vec_kron_split)
 open FormalRV.BQAlgo
 
-/-- **Reusable 3-way tensor split** — isolate a middle block `[a, a+b)` of a basis vector:
-    `f_to_vec (a+b+c) f = f_to_vec a f ⊗ f_to_vec b (f∘(a+·)) ⊗ f_to_vec c (f∘(a+b+·))`. -/
+/-- **Reusable 3-way tensor split** — isolate a middle block `[a, a+b)` of a basis vector.
+    (Kept here rather than in `Core/QuantumLib` because the `(a+b)+c` vs `a+(b+c)` associativity cast in the
+    dependent `Fin (2^·)` dimension fails to elaborate in the low QuantumLib context.) -/
 theorem f_to_vec_kron_split3 (a b c : Nat) (f : Nat → Bool) :
-    f_to_vec (a + b + c) f
+    f_to_vec (a + (b + c)) f
       = kron_vec (f_to_vec a f)
           (kron_vec (f_to_vec b (fun j => f (a + j))) (f_to_vec c (fun j => f (a + b + j)))) := by
-  rw [show a + b + c = a + (b + c) from by ring, f_to_vec_kron_split a (b + c) f,
-      f_to_vec_kron_split b c (fun j => f (a + j))]
+  rw [f_to_vec_kron_split a (b + c) f, f_to_vec_kron_split b c (fun j => f (a + j))]
   simp only [Nat.add_assoc]
 
 /-- **Every `e₁` control bit is correct.**  On the first exponent block `[eBaseDefault, eBaseDefault+nE1·wE)`
@@ -38,12 +38,48 @@ theorem twoBaseExpInputOfAsym_e1block (wE wM bits numWin nE1 nE2 v e1 e2 eBase2 
   unfold twoBaseExpInputOfAsym
   rw [if_pos (by omega)]
 
+/-- **Numeric per-bit read of the `e₁` block** — bit `j` is exactly `e₁.testBit j`.
+
+    CONVENTION NOTE (the real obstruction to a raw `|e₁⟩`): `encodeReg` is LSB-first (`testBit j` at position
+    `base+j`) while `funbool_to_nat` is MSB-first, so `f_to_vec (nE1·wE)` of this block is
+    `basis_vector (2^(nE1·wE)) (bit-reversal of e₁)`, NOT `basis_vector … e₁`.  The literal numeric control
+    state `|e₁⟩` therefore requires the QFT's bit-reversal step (the codebase's `IQFTCircuitCorrectness/
+    CountdownOutputAndBitReversal`); this per-bit lemma is the complete numeric input to that step. -/
+theorem twoBaseExpInputOfAsym_e1bit (wE wM bits numWin nE1 nE2 v e1 e2 eBase2 j : Nat)
+    (hj : j < nE1 * wE) :
+    twoBaseExpInputOfAsym wE wM bits numWin nE1 nE2 v e1 e2 eBase2 (eBaseDefault wE wM bits numWin + j)
+      = e1.testBit j := by
+  rw [twoBaseExpInputOfAsym_e1block wE wM bits numWin nE1 nE2 v e1 e2 eBase2 j hj,
+      expMulInputOf_e cuccaroAdder wE wM bits numWin nE1 v e1 (eBaseDefault wE wM bits numWin + j)
+        (by unfold eBaseDefault; omega)]
+  unfold encodeReg eBaseDefault
+  rw [if_pos (by omega)]
+  congr 1
+  omega
+
+/-- **Numeric per-bit read of the `e₂` block** — bit `j` (of the second block at `eBase2`) is `e₂.testBit j`.
+    Same LSB/MSB bit-reversal caveat as `twoBaseExpInputOfAsym_e1bit`. -/
+theorem twoBaseExpInputOfAsym_e2bit (wE wM bits numWin nE1 nE2 v e1 e2 eBase2 j : Nat)
+    (hj : j < nE2 * wE) (heB2 : expTopIdx wE wM bits numWin nE1 ≤ eBase2) :
+    twoBaseExpInputOfAsym wE wM bits numWin nE1 nE2 v e1 e2 eBase2 (eBase2 + j) = e2.testBit j := by
+  have hspan : cuccaroAdder.span bits = 2 * bits + 1 := rfl
+  have heTop1 : expTopIdx wE wM bits numWin nE1 = eBaseDefault wE wM bits numWin + nE1 * wE := by
+    unfold expTopIdx eBaseDefault; omega
+  unfold twoBaseExpInputOfAsym
+  rw [if_neg (by unfold eBaseDefault at *; omega), if_pos (by omega),
+      expMulInputOf_e cuccaroAdder wE wM bits numWin nE2 v e2
+        (eBaseDefault wE wM bits numWin + (eBase2 + j - eBase2)) (by unfold eBaseDefault; omega)]
+  unfold encodeReg eBaseDefault
+  rw [if_pos (by omega)]
+  congr 1
+  omega
+
 /-- **★ CONSUMER — the `e₁` exponent block factors out of the selected-coset footprint basis vector.**  With
     the footprint dimension written `eBaseDefault + nE1·wE + rest`, the basis vector splits as
     `data-below ⊗ (e₁-block) ⊗ rest`, where the middle factor is `f_to_vec (nE1·wE)` of the `e₁` encoding
     (accumulator-independent).  A concrete application of `f_to_vec_kron_split3` to the ACTUAL footprint. -/
 theorem twoBaseExpInputOfAsym_e1_factors (wE wM bits numWin nE1 nE2 v e1 e2 eBase2 rest : Nat) :
-    f_to_vec (eBaseDefault wE wM bits numWin + nE1 * wE + rest)
+    f_to_vec (eBaseDefault wE wM bits numWin + (nE1 * wE + rest))
         (twoBaseExpInputOfAsym wE wM bits numWin nE1 nE2 v e1 e2 eBase2)
       = kron_vec
           (f_to_vec (eBaseDefault wE wM bits numWin)
@@ -67,6 +103,8 @@ theorem twoBaseExpInputOfAsym_e1_factors (wE wM bits numWin nE1 nE2 v e1 e2 eBas
 
 #verify_clean FormalRV.Shor.WindowedCircuit.f_to_vec_kron_split3
 #verify_clean FormalRV.Shor.WindowedCircuit.twoBaseExpInputOfAsym_e1block
+#verify_clean FormalRV.Shor.WindowedCircuit.twoBaseExpInputOfAsym_e1bit
+#verify_clean FormalRV.Shor.WindowedCircuit.twoBaseExpInputOfAsym_e2bit
 #verify_clean FormalRV.Shor.WindowedCircuit.twoBaseExpInputOfAsym_e1_factors
 
 end FormalRV.Shor.WindowedCircuit
