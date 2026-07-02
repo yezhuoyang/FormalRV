@@ -20,12 +20,13 @@
 -/
 import FormalRV.Shor.SelectedCosetFootprintFront
 import FormalRV.Shor.GidneyInPlace.Primitives.Def.CosetClass
+import FormalRV.Arithmetic.BitReverseVal
 import FormalRV.Verifier.ProofGate
 
 namespace FormalRV.Shor.SelectedCosetFootprintSuperposition
 
 open scoped BigOperators
-open FormalRV.Framework (uc_eval f_to_vec kron_vec)
+open FormalRV.Framework (uc_eval f_to_vec kron_vec funbool_to_nat funbool_to_nat_testBit)
 open FormalRV.SQIRPort (bit_reversal_swaps map_qubits)
 open FormalRV.Shor.WindowedCircuit (twoBaseExpInputOfAsym twoBaseExpDimAsym eBaseDefault expTopIdx)
 open FormalRV.Shor.SelectedCosetFootprintFront (controlFrontPerm dwFull footprint_full_to_controlBasis)
@@ -87,6 +88,34 @@ theorem cosetInputReindexed_to_controlBasis (wE wM bits numWin nE1 nE2 N cm eBas
   exact footprint_full_to_controlBasis wE wM bits numWin nE1 nE2 (yval e1 e2 (y : Nat)) e1 e2 eBase2 a b
     ha0 hb0 ha1 hb1 (Finset.mem_range.mp he1) (Finset.mem_range.mp he2) hgeb hd2 heB2
 
+/-! ### The wire-permutation → basis-index bridge (Deliverable B core)
+
+  `cosetInputReindexed` reads each footprint funbool as `footprint ∘ controlFrontPerm`, while the ACTUAL state
+  `twoBaseAsymCosetInputState` reads it directly.  Relating the two as a `permState` requires the BASIS-INDEX
+  permutation induced by the WIRE permutation `controlFrontPerm` — a type-level gap: `controlFrontWireEquiv`
+  lives on `Fin (twoBaseExpDimAsym)` (qubit indices), while `ApproxOp.permState` needs an
+  `Equiv.Perm (Fin (2^twoBaseExpDimAsym))` (basis indices).
+
+  The arithmetic HEART of that bridge is the following: composing a funbool with a wire permutation `σ`
+  (self-map of `[0,n)`) permutes the bits of its encoded value.  This is the load-bearing fact from which the
+  induced `Fin (2^n)` permutation (and hence the `permState` weld to `twoBaseAsymCosetInputState`) is built. -/
+
+/-- **★ funbool encoding under a wire permutation.**  For a self-map `σ` of `[0,n)`, bit `i` of the value
+    `funbool_to_nat n (f ∘ σ)` equals bit `n-1-σ(n-1-i)` of `funbool_to_nat n f`.  (Both sides are
+    `f (σ (n-1-i))`.)  This is the per-bit action of the wire permutation on the encoded footprint value — the
+    core of the still-open induced basis-index permutation that welds `cosetInputReindexed` to the actual
+    `twoBaseAsymCosetInputState`. -/
+theorem funbool_to_nat_comp_testBit (n : Nat) (f : Nat → Bool) (σ : Nat → Nat)
+    (hσ : ∀ p, p < n → σ p < n) (i : Nat) (hi : i < n) :
+    (funbool_to_nat n (fun p => f (σ p))).testBit i
+      = (funbool_to_nat n f).testBit (n - 1 - σ (n - 1 - i)) := by
+  have hσi : σ (n - 1 - i) < n := hσ (n - 1 - i) (by omega)
+  rw [funbool_to_nat_testBit n (fun p => f (σ p)) i hi,
+      funbool_to_nat_testBit n f (n - 1 - σ (n - 1 - i)) (by omega)]
+  congr 1
+  omega
+
 #verify_clean FormalRV.Shor.SelectedCosetFootprintSuperposition.cosetInputReindexed_to_controlBasis
+#verify_clean FormalRV.Shor.SelectedCosetFootprintSuperposition.funbool_to_nat_comp_testBit
 
 end FormalRV.Shor.SelectedCosetFootprintSuperposition
