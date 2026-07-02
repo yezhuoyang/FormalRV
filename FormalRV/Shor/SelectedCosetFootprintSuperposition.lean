@@ -398,12 +398,140 @@ theorem controlFrontPerm_acc_fixed (wE wM bits numWin a b eBase2 j : Nat)
   refine controlFrontPerm_fix_mid wE wM bits numWin a b eBase2 (a + b + j) (Nat.le_add_right _ _) ?_ heB2
   omega
 
+/-! ### Deliverable B — the state-level ACCUMULATOR PROJECTION (data factor kron-split)
+
+  This is the culmination the reviewer asked for: NOT another isolated bit-independence lemma, but a
+  state-level factorization of the data factor `f_to_vec dwFull …` in `controlBasisTerm`.  Using the layout
+  facts above (the accumulator register `[accBase, accBase+bits)` is CONTIGUOUS and FIXED by `controlFrontPerm`,
+  `controlFrontPerm_acc_fixed`), the data factor splits as a `kron_vec` in which the ACCUMULATOR sub-register is
+  isolated as the clean basis state `f_to_vec bits (fun i => v.testBit i)` — the funbool encoding of the
+  accumulator value `v` (in the consumer, `v = ehModexpGroupTarget`-style residue
+  `y_inv^e₂·(g^e₁·y % 2^bits) % 2^bits`).  The two complement factors carry no accumulator dependence.
+
+  This directly sets up Deliverable C: for the y-sum over `cosetWindow`, the accumulator factor becomes
+  `∑_y c·|v(e₁,e₂,y)⟩`, to be matched off-bad against `cosetState` (in the funbool bit-order convention — the
+  data register carries NO bit-reversal adapter, unlike the QFT'd exponent controls). -/
+
+/-- **General interior three-way `f_to_vec` split** (two boundary splits, no casts): the value on
+    `[0, lo) ⊕ [lo, lo+mid) ⊕ [lo+mid, lo+mid+hi)` factors as `kron_vec` of the three sub-blocks. -/
+theorem f_to_vec_mid_split (lo mid hi : Nat) (f : Nat → Bool) :
+    f_to_vec (lo + (mid + hi)) f
+      = kron_vec (f_to_vec lo f)
+          (kron_vec (f_to_vec mid (fun j => f (lo + j)))
+                    (f_to_vec hi (fun j => f (lo + mid + j)))) := by
+  rw [FormalRV.Framework.f_to_vec_kron_split lo (mid + hi) f,
+      FormalRV.Framework.f_to_vec_kron_split mid hi (fun j => f (lo + j))]
+  congr 2
+  funext j
+  simp only [Nat.add_assoc]
+
+/-- **`twoBaseExpInputOfAsym` reads bit `p-accBase` of the accumulator value.**  On the accumulator register
+    `[accBase, accBase+numWin·wM)` (`accBase = 1 + 2(wE+wM) + cuccaroAdder.span bits`), the footprint equals
+    `v.testBit (p - accBase)` (it is below `expTopIdx nE1`, off the control qubit, inside the y-register). -/
+theorem twoBaseExpInputOfAsym_acc_eval (wE wM bits numWin nE1 nE2 v e1 e2 eBase2 p : Nat)
+    (hlo : 1 + 2 * (wE + wM) + cuccaroAdder.span bits ≤ p)
+    (hhi : p < 1 + 2 * (wE + wM) + cuccaroAdder.span bits + numWin * wM) :
+    twoBaseExpInputOfAsym wE wM bits numWin nE1 nE2 v e1 e2 eBase2 p
+      = v.testBit (p - (1 + 2 * (wE + wM) + cuccaroAdder.span bits)) := by
+  have hspan : cuccaroAdder.span bits = 2 * bits + 1 := rfl
+  have htopEq : expTopIdx wE wM bits numWin nE1
+      = 1 + 2 * (wE + wM) + (2 * bits + 1) + numWin * wM + nE1 * wE := rfl
+  have hc0 : ulookup_ctrl_idx = 0 := rfl
+  unfold twoBaseExpInputOfAsym
+  rw [if_pos (by omega : p < expTopIdx wE wM bits numWin nE1)]
+  unfold expMulInputOf encodeReg
+  rw [if_neg (by omega : ¬ p = ulookup_ctrl_idx),
+      if_pos (by omega : p < 1 + 2 * (wE + wM) + cuccaroAdder.span bits + numWin * wM),
+      if_pos (⟨hlo, hhi⟩ : 1 + 2 * (wE + wM) + cuccaroAdder.span bits ≤ p
+                ∧ p < 1 + 2 * (wE + wM) + cuccaroAdder.span bits + numWin * wM)]
+
+/-- **★ ACCUMULATOR BASIS FACTOR.**  The accumulator sub-block of the control-front-reindexed data factor
+    (offset `accOff = accBase - (a+b)`, width `bits`) is EXACTLY the funbool basis state of the accumulator
+    value `v`: `f_to_vec bits (fun i => v.testBit i)`.  Proof: `controlFrontPerm` fixes each accumulator wire
+    (`controlFrontPerm_fix_mid`), then `twoBaseExpInputOfAsym_acc_eval` reads bit `j` of `v`. -/
+theorem dataFactor_mid_is_accVector (wE wM bits numWin nE1 nE2 v e1 e2 eBase2 a b accOff : Nat)
+    (hbits : numWin * wM = bits)
+    (heB2 : eBaseDefault wE wM bits numWin ≤ eBase2)
+    (haccge : a + b ≤ 1 + 2 * (wE + wM) + cuccaroAdder.span bits)
+    (hoff : accOff = 1 + 2 * (wE + wM) + cuccaroAdder.span bits - (a + b)) :
+    f_to_vec bits
+        (fun j => twoBaseExpInputOfAsym wE wM bits numWin nE1 nE2 v e1 e2 eBase2
+          (controlFrontPerm wE wM bits numWin a b eBase2 (a + b + (accOff + j))))
+      = f_to_vec bits (fun i => v.testBit i) := by
+  have hed : eBaseDefault wE wM bits numWin
+      = 1 + 2 * (wE + wM) + cuccaroAdder.span bits + numWin * wM := rfl
+  unfold f_to_vec
+  congr 1
+  refine funbool_to_nat_congr bits _ _ (fun j hj => ?_)
+  have hacc : a + b + (accOff + j) = 1 + 2 * (wE + wM) + cuccaroAdder.span bits + j := by omega
+  rw [hacc,
+      controlFrontPerm_fix_mid wE wM bits numWin a b eBase2
+        (1 + 2 * (wE + wM) + cuccaroAdder.span bits + j) (by omega) (by omega) heB2,
+      twoBaseExpInputOfAsym_acc_eval wE wM bits numWin nE1 nE2 v e1 e2 eBase2
+        (1 + 2 * (wE + wM) + cuccaroAdder.span bits + j) (by omega) (by omega)]
+  congr 1
+  omega
+
+/-- **★★ DATA-FACTOR ACCUMULATOR PROJECTION (Deliverable B).**  The control-front-reindexed data factor of
+    `controlBasisTerm` (at the honest split dimension `accOff + (bits + rest)`, equal to `dwFull` via
+    `dataFactor_split_dim`) factors as a `kron_vec` isolating the accumulator register as the clean basis state
+    `f_to_vec bits (fun i => v.testBit i)` — the funbool encoding of the accumulator value `v`.  Composes the
+    interior three-way split `f_to_vec_mid_split` with the accumulator-basis identification
+    `dataFactor_mid_is_accVector`.  No `sorry`, no assumed `σ`/`badY`/`hagree`; a genuine equality on the actual
+    reindexed data factor.  This is the STATE-LEVEL projection that turns the opaque data factor into an
+    accumulator tensor factor, the object the y-sum (Deliverable C) collapses to `cosetState`. -/
+theorem dataFactor_acc_kron_split
+    (wE wM bits numWin nE1 nE2 v e1 e2 eBase2 a b accOff rest : Nat)
+    (hbits : numWin * wM = bits)
+    (heB2 : eBaseDefault wE wM bits numWin ≤ eBase2)
+    (haccge : a + b ≤ 1 + 2 * (wE + wM) + cuccaroAdder.span bits)
+    (hoff : accOff = 1 + 2 * (wE + wM) + cuccaroAdder.span bits - (a + b)) :
+    f_to_vec (accOff + (bits + rest))
+        (fun j => twoBaseExpInputOfAsym wE wM bits numWin nE1 nE2 v e1 e2 eBase2
+          (controlFrontPerm wE wM bits numWin a b eBase2 (a + b + j)))
+      = kron_vec
+          (f_to_vec accOff
+            (fun j => twoBaseExpInputOfAsym wE wM bits numWin nE1 nE2 v e1 e2 eBase2
+              (controlFrontPerm wE wM bits numWin a b eBase2 (a + b + j))))
+          (kron_vec
+            (f_to_vec bits (fun i => v.testBit i))
+            (f_to_vec rest
+              (fun j => twoBaseExpInputOfAsym wE wM bits numWin nE1 nE2 v e1 e2 eBase2
+                (controlFrontPerm wE wM bits numWin a b eBase2 (a + b + (accOff + bits + j)))))) := by
+  rw [f_to_vec_mid_split accOff bits rest
+        (fun j => twoBaseExpInputOfAsym wE wM bits numWin nE1 nE2 v e1 e2 eBase2
+          (controlFrontPerm wE wM bits numWin a b eBase2 (a + b + j)))]
+  congr 2
+  exact dataFactor_mid_is_accVector wE wM bits numWin nE1 nE2 v e1 e2 eBase2 a b accOff
+    hbits heB2 haccge hoff
+
+/-- **Split-dimension bridge.**  `dwFull = accOff + (bits + rest)` for the accumulator offset/complement widths,
+    so `dataFactor_acc_kron_split` applies to the actual `controlBasisTerm` data factor (dimension `dwFull`). -/
+theorem dataFactor_split_dim (wE wM bits numWin nE1 nE2 eBase2 a b accOff rest : Nat)
+    (hbits : numWin * wM = bits)
+    (heB2 : eBaseDefault wE wM bits numWin ≤ eBase2)
+    (hEd : eBaseDefault wE wM bits numWin ≤ twoBaseExpDimAsym wE wM bits numWin nE1 nE2 eBase2)
+    (haccge : a + b ≤ 1 + 2 * (wE + wM) + cuccaroAdder.span bits)
+    (hoff : accOff = 1 + 2 * (wE + wM) + cuccaroAdder.span bits - (a + b))
+    (hrest : rest = dwFull wE wM bits numWin nE1 nE2 eBase2 a b - accOff - bits) :
+    dwFull wE wM bits numWin nE1 nE2 eBase2 a b = accOff + (bits + rest) := by
+  have hed : eBaseDefault wE wM bits numWin
+      = 1 + 2 * (wE + wM) + cuccaroAdder.span bits + numWin * wM := rfl
+  have hdw : dwFull wE wM bits numWin nE1 nE2 eBase2 a b
+      = twoBaseExpDimAsym wE wM bits numWin nE1 nE2 eBase2 - (a + b) := rfl
+  omega
+
 #verify_clean FormalRV.Shor.SelectedCosetFootprintSuperposition.cosetInputReindexed_to_controlBasis
 #verify_clean FormalRV.Shor.SelectedCosetFootprintSuperposition.funbool_to_nat_comp_testBit
 #verify_clean FormalRV.Shor.SelectedCosetFootprintSuperposition.expMulInputOf_acc_indep
 #verify_clean FormalRV.Shor.SelectedCosetFootprintSuperposition.twoBaseExpInputOfAsym_acc_indep
 #verify_clean FormalRV.Shor.SelectedCosetFootprintSuperposition.controlFrontPerm_fix_mid
 #verify_clean FormalRV.Shor.SelectedCosetFootprintSuperposition.controlFrontPerm_acc_fixed
+#verify_clean FormalRV.Shor.SelectedCosetFootprintSuperposition.f_to_vec_mid_split
+#verify_clean FormalRV.Shor.SelectedCosetFootprintSuperposition.twoBaseExpInputOfAsym_acc_eval
+#verify_clean FormalRV.Shor.SelectedCosetFootprintSuperposition.dataFactor_mid_is_accVector
+#verify_clean FormalRV.Shor.SelectedCosetFootprintSuperposition.dataFactor_acc_kron_split
+#verify_clean FormalRV.Shor.SelectedCosetFootprintSuperposition.dataFactor_split_dim
 #verify_clean FormalRV.Shor.SelectedCosetFootprintSuperposition.permState_basis_vector
 #verify_clean FormalRV.Shor.SelectedCosetFootprintSuperposition.f_to_vec_eq_basis_funboolEquiv
 #verify_clean FormalRV.Shor.SelectedCosetFootprintSuperposition.permState_wireBasisPerm_f_to_vec
