@@ -13,10 +13,15 @@
   ACTUAL post-oracle state.  NO assumed `DataRelabelAgreeOff` / `σ` / `badY`: this is a genuine equality, proved
   from the syntactic per-branch factorization by linearity.
 
-  HONEST SCOPE: coherent coordinate-reindex / two-register-shape layer only.  This is the control-front reindex
-  for the full superposition (the reviewer's Deliverable B) — NOT yet the coset-vs-coset off-bad pivot on the
-  data factor (Deliverable C), NOT the wrap deviation, NOT the resource weld.  Kernel-clean: no `sorry`,
-  no `native_decide`, no axioms beyond the prelude.
+  HONEST SCOPE: coherent coordinate-reindex / two-register-shape layer, PLUS (round 15) the CONTROL-CLEAN
+  constant data shape at full windows — `dataFactor_const_shape`: the reindexed data factor is
+  `L0 ⊗ f_to_vec bits (v.testBit) ⊗ R0` with CLOSED constant complements (`L0` = clean scratch, `R0` = the
+  relocated ulookup control bit), no `e₁`/`e₂` dependence — and the EXPLICIT fixed data-register permutation
+  `sigmaData` (induced basis permutation of the accumulator wire reversal) welding the funbool bit-order to the
+  VALUE-ordered accumulator (`physDataFactor_ySum_sigmaData_weld`).  NOT the coset-vs-coset off-bad pivot on
+  the data factor (see `SelectedCosetAccumulatorBridge`: positive engine for the lookup-add window-shift map +
+  the PROVEN dilation blocker for this gate's exact/no-wrap semantics), NOT the wrap deviation, NOT the
+  resource weld.  Kernel-clean: no `sorry`, no `native_decide`, no axioms beyond the prelude.
 -/
 import FormalRV.Shor.SelectedCosetFootprintFront
 import FormalRV.Shor.WindowedExpAsymCosetState
@@ -34,7 +39,7 @@ open FormalRV.BQAlgo (Gate.toUCom cuccaroAdder ulookup_ctrl_idx)
 open FormalRV.SQIRPort (bit_reversal_swaps map_qubits)
 open FormalRV.Shor.WindowedCircuit (twoBaseExpInputOfAsym twoBaseExpDimAsym eBaseDefault expTopIdx
   twoBaseAsymCosetInputState twoBaseWindowedExpGateAsym twoBaseWindowedExpGateAsym_on_cosetWindowState
-  expMulInputOf encodeReg blockSwap blockSwap_fix_outside)
+  expMulInputOf encodeReg blockSwap blockSwap_fix_outside blockSwap_fix_lt blockSwap_second)
 open FormalRV.Shor.SelectedCosetFootprintFront (controlFrontPerm dwFull footprint_full_to_controlBasis
   controlFrontWireEquiv controlFrontWireEquiv_apply controlFront_dim_weld)
 open FormalRV.QFT.TwoRegisterQFT (controlBasis)
@@ -509,7 +514,6 @@ theorem dataFactor_acc_kron_split
     so `dataFactor_acc_kron_split` applies to the actual `controlBasisTerm` data factor (dimension `dwFull`). -/
 theorem dataFactor_split_dim (wE wM bits numWin nE1 nE2 eBase2 a b accOff rest : Nat)
     (hbits : numWin * wM = bits)
-    (heB2 : eBaseDefault wE wM bits numWin ≤ eBase2)
     (hEd : eBaseDefault wE wM bits numWin ≤ twoBaseExpDimAsym wE wM bits numWin nE1 nE2 eBase2)
     (haccge : a + b ≤ 1 + 2 * (wE + wM) + cuccaroAdder.span bits)
     (hoff : accOff = 1 + 2 * (wE + wM) + cuccaroAdder.span bits - (a + b))
@@ -520,6 +524,409 @@ theorem dataFactor_split_dim (wE wM bits numWin nE1 nE2 eBase2 a b accOff rest :
   have hdw : dwFull wE wM bits numWin nE1 nE2 eBase2 a b
       = twoBaseExpDimAsym wE wM bits numWin nE1 nE2 eBase2 - (a + b) := rfl
   omega
+
+/-! ### Round 15, Deliverable A — the complement factors are CONSTANT (control-clean data shape)
+
+  At the FULL allocated windows `a = nE1·wE`, `b = nE2·wE`, the control-front-reindexed data funbool is the
+  CANONICAL control-clean pattern `canonDataF`: `false` scratch below the accumulator, the accumulator value's
+  LSB bits on `[accOff, accOff+bits)`, the relocated `ulookup` control qubit (`true`) at data offset
+  `accOff + bits`, and `false` beyond — NO dependence on `e₁`/`e₂` (the full windows moved BOTH exponent
+  registers into the control front) and no `v`-dependence off the accumulator.  This is the fixed data shape
+  `L0 ⊗ |v-bits⟩ ⊗ R0` with CLOSED constant complements, which is what makes a control-INDEPENDENT data
+  relabel (`σ_data`, Deliverable B below) possible at all. -/
+
+/-- The canonical control-clean data funbool: `false` on `[0, accOff)` (scratch below the accumulator),
+    bit `p - accOff` of `v` on `[accOff, accOff + bits)` (the accumulator, LSB-first), `true` exactly at
+    `accOff + bits` (the relocated `ulookup` control qubit), `false` beyond. -/
+def canonDataF (accOff bits v : Nat) : Nat → Bool := fun p =>
+  if p < accOff then false
+  else if p < accOff + bits then v.testBit (p - accOff)
+  else decide (p - (accOff + bits) = 0)
+
+/-- **★ The reindexed data funbool IS the canonical control-clean pattern — at EVERY wire, unconditionally.**
+    Full allocated windows `a = nE1·wE`, `b = nE2·wE`.  Case analysis on the data offset `j`: below the
+    accumulator (fixed wire, clean scratch, `false`); accumulator (fixed wire, `v.testBit`); the relocated-e₁
+    image block `[eBaseDefault, eBaseDefault + nE1·wE)` (maps back to old wires `[0, nE1·wE)`: the control
+    qubit at `0`, clean scratch above); the gap (fixed, `false`); the relocated-e₂ image block (maps back to
+    old wires `[nE1·wE, nE1·wE + nE2·wE)`: clean scratch); beyond (fixed, `false`). -/
+theorem dataFactor_funbool_canonical (wE wM bits numWin nE1 nE2 v e1 e2 eBase2 accOff j : Nat)
+    (hbits : numWin * wM = bits)
+    (h1 : nE1 * wE ≤ eBaseDefault wE wM bits numWin)
+    (h2 : nE1 * wE + nE2 * wE ≤ eBase2)
+    (hd2 : eBaseDefault wE wM bits numWin + nE1 * wE ≤ eBase2)
+    (haccge : nE1 * wE + nE2 * wE ≤ 1 + 2 * (wE + wM) + cuccaroAdder.span bits)
+    (hne1 : 0 < nE1 * wE)
+    (hoff : accOff = 1 + 2 * (wE + wM) + cuccaroAdder.span bits - (nE1 * wE + nE2 * wE)) :
+    twoBaseExpInputOfAsym wE wM bits numWin nE1 nE2 v e1 e2 eBase2
+        (controlFrontPerm wE wM bits numWin (nE1 * wE) (nE2 * wE) eBase2 (nE1 * wE + nE2 * wE + j))
+      = canonDataF accOff bits v j := by
+  have hspan : cuccaroAdder.span bits = 2 * bits + 1 := rfl
+  have hed : eBaseDefault wE wM bits numWin
+      = 1 + 2 * (wE + wM) + cuccaroAdder.span bits + numWin * wM := rfl
+  have htop : expTopIdx wE wM bits numWin nE1
+      = 1 + 2 * (wE + wM) + (2 * bits + 1) + numWin * wM + nE1 * wE := rfl
+  have hc0 : ulookup_ctrl_idx = 0 := rfl
+  have heB2 : eBaseDefault wE wM bits numWin ≤ eBase2 := by omega
+  unfold canonDataF
+  by_cases hjA : j < accOff
+  · -- low scratch: fixed wire in [a+b, accBase), reads false
+    rw [if_pos hjA,
+        controlFrontPerm_fix_mid wE wM bits numWin (nE1 * wE) (nE2 * wE) eBase2
+          (nE1 * wE + nE2 * wE + j) (Nat.le_add_right _ _) (by omega) heB2]
+    unfold twoBaseExpInputOfAsym
+    rw [if_pos (by omega : nE1 * wE + nE2 * wE + j < expTopIdx wE wM bits numWin nE1)]
+    unfold expMulInputOf encodeReg
+    rw [if_neg (by omega : ¬ nE1 * wE + nE2 * wE + j = ulookup_ctrl_idx),
+        if_pos (by omega), if_neg (by omega)]
+  · by_cases hjB : j < accOff + bits
+    · -- accumulator: fixed wire in [accBase, eBaseDefault), reads bit (j - accOff) of v
+      rw [if_neg hjA, if_pos hjB,
+          controlFrontPerm_fix_mid wE wM bits numWin (nE1 * wE) (nE2 * wE) eBase2
+            (nE1 * wE + nE2 * wE + j) (Nat.le_add_right _ _) (by omega) heB2,
+          twoBaseExpInputOfAsym_acc_eval wE wM bits numWin nE1 nE2 v e1 e2 eBase2
+            (nE1 * wE + nE2 * wE + j) (by omega) (by omega)]
+      congr 1
+      omega
+    · rw [if_neg hjA, if_neg hjB]
+      obtain ⟨k, rfl⟩ : ∃ k, j = accOff + bits + k := ⟨j - (accOff + bits), by omega⟩
+      rw [show accOff + bits + k - (accOff + bits) = k from by omega]
+      have hw : nE1 * wE + nE2 * wE + (accOff + bits + k)
+          = eBaseDefault wE wM bits numWin + k := by omega
+      rw [hw]
+      by_cases hk1 : k < nE1 * wE
+      · -- relocated-e1 image block: perm sends eBaseDefault + k back to the old low wire k
+        rw [show controlFrontPerm wE wM bits numWin (nE1 * wE) (nE2 * wE) eBase2
+              (eBaseDefault wE wM bits numWin + k) = k from by
+            unfold controlFrontPerm
+            rw [blockSwap_second 0 (eBaseDefault wE wM bits numWin) (nE1 * wE) k (by omega) hk1,
+                Nat.zero_add,
+                blockSwap_fix_lt (nE1 * wE) eBase2 (nE2 * wE) k (by omega) hk1]]
+        by_cases hk0 : k = 0
+        · -- the relocated ulookup control qubit
+          subst hk0
+          unfold twoBaseExpInputOfAsym
+          rw [if_pos (by omega : (0 : Nat) < expTopIdx wE wM bits numWin nE1)]
+          unfold expMulInputOf
+          rw [if_pos hc0.symm]
+          rfl
+        · unfold twoBaseExpInputOfAsym
+          rw [if_pos (by omega : k < expTopIdx wE wM bits numWin nE1)]
+          unfold expMulInputOf encodeReg
+          rw [if_neg (by omega : ¬ k = ulookup_ctrl_idx), if_pos (by omega), if_neg (by omega)]
+          exact (decide_eq_false hk0).symm
+      · by_cases hk2 : eBaseDefault wE wM bits numWin + k < eBase2
+        · -- gap [expTopIdx₁, eBase2): fixed wire, reads false
+          rw [show controlFrontPerm wE wM bits numWin (nE1 * wE) (nE2 * wE) eBase2
+                (eBaseDefault wE wM bits numWin + k) = eBaseDefault wE wM bits numWin + k from by
+              unfold controlFrontPerm
+              rw [blockSwap_fix_outside 0 (eBaseDefault wE wM bits numWin) (nE1 * wE) _
+                    (by omega) (by omega),
+                  blockSwap_fix_outside (nE1 * wE) eBase2 (nE2 * wE) _ (by omega) (by omega)]]
+          unfold twoBaseExpInputOfAsym
+          rw [if_neg (by omega), if_neg (by omega)]
+          exact (decide_eq_false (by omega)).symm
+        · by_cases hk3 : eBaseDefault wE wM bits numWin + k < eBase2 + nE2 * wE
+          · -- relocated-e2 image block: perm sends eBase2 + t back to the old low wire nE1·wE + t
+            obtain ⟨t, ht⟩ : ∃ t, eBaseDefault wE wM bits numWin + k = eBase2 + t :=
+              ⟨eBaseDefault wE wM bits numWin + k - eBase2, by omega⟩
+            rw [ht,
+                show controlFrontPerm wE wM bits numWin (nE1 * wE) (nE2 * wE) eBase2 (eBase2 + t)
+                  = nE1 * wE + t from by
+                unfold controlFrontPerm
+                rw [blockSwap_fix_outside 0 (eBaseDefault wE wM bits numWin) (nE1 * wE) _
+                      (by omega) (by omega),
+                    blockSwap_second (nE1 * wE) eBase2 (nE2 * wE) t h2 (by omega)]]
+            unfold twoBaseExpInputOfAsym
+            rw [if_pos (by omega : nE1 * wE + t < expTopIdx wE wM bits numWin nE1)]
+            unfold expMulInputOf encodeReg
+            rw [if_neg (by omega : ¬ nE1 * wE + t = ulookup_ctrl_idx),
+                if_pos (by omega), if_neg (by omega)]
+            exact (decide_eq_false (by omega)).symm
+          · -- beyond the allocated footprint: fixed wire, reads false
+            rw [show controlFrontPerm wE wM bits numWin (nE1 * wE) (nE2 * wE) eBase2
+                  (eBaseDefault wE wM bits numWin + k) = eBaseDefault wE wM bits numWin + k from by
+                unfold controlFrontPerm
+                rw [blockSwap_fix_outside 0 (eBaseDefault wE wM bits numWin) (nE1 * wE) _
+                      (by omega) (by omega),
+                    blockSwap_fix_outside (nE1 * wE) eBase2 (nE2 * wE) _ (by omega) (by omega)]]
+            unfold twoBaseExpInputOfAsym
+            rw [if_neg (by omega), if_neg (by omega)]
+            exact (decide_eq_false (by omega)).symm
+
+/-- Function-level corollary: the whole reindexed data factor IS `f_to_vec` of `canonDataF`. -/
+theorem dataFactor_eq_canonical (wE wM bits numWin nE1 nE2 v e1 e2 eBase2 accOff rest : Nat)
+    (hbits : numWin * wM = bits)
+    (h1 : nE1 * wE ≤ eBaseDefault wE wM bits numWin)
+    (h2 : nE1 * wE + nE2 * wE ≤ eBase2)
+    (hd2 : eBaseDefault wE wM bits numWin + nE1 * wE ≤ eBase2)
+    (haccge : nE1 * wE + nE2 * wE ≤ 1 + 2 * (wE + wM) + cuccaroAdder.span bits)
+    (hne1 : 0 < nE1 * wE)
+    (hoff : accOff = 1 + 2 * (wE + wM) + cuccaroAdder.span bits - (nE1 * wE + nE2 * wE)) :
+    f_to_vec (accOff + (bits + rest))
+        (fun j => twoBaseExpInputOfAsym wE wM bits numWin nE1 nE2 v e1 e2 eBase2
+          (controlFrontPerm wE wM bits numWin (nE1 * wE) (nE2 * wE) eBase2 (nE1 * wE + nE2 * wE + j)))
+      = f_to_vec (accOff + (bits + rest)) (canonDataF accOff bits v) := by
+  congr 1
+  funext j
+  exact dataFactor_funbool_canonical wE wM bits numWin nE1 nE2 v e1 e2 eBase2 accOff j
+    hbits h1 h2 hd2 haccge hne1 hoff
+
+/-- **★★ Deliverable A HEADLINE — the FIXED data shape `L0 ⊗ |v-bits⟩ ⊗ R0`.**  At the full allocated
+    windows, the reindexed data factor equals a kron of CLOSED constants around the accumulator basis factor:
+    `L0 = f_to_vec accOff (fun _ => false)` (clean scratch) and `R0 = f_to_vec rest (fun j => decide (j = 0))`
+    (the relocated control qubit) — NO dependence on `v`, `e₁`, `e₂`, or the control outcome.  The only
+    control-dependent factor is the accumulator `f_to_vec bits (v.testBit)`. -/
+theorem dataFactor_const_shape (wE wM bits numWin nE1 nE2 v e1 e2 eBase2 accOff rest : Nat)
+    (hbits : numWin * wM = bits)
+    (h1 : nE1 * wE ≤ eBaseDefault wE wM bits numWin)
+    (h2 : nE1 * wE + nE2 * wE ≤ eBase2)
+    (hd2 : eBaseDefault wE wM bits numWin + nE1 * wE ≤ eBase2)
+    (haccge : nE1 * wE + nE2 * wE ≤ 1 + 2 * (wE + wM) + cuccaroAdder.span bits)
+    (hne1 : 0 < nE1 * wE)
+    (hoff : accOff = 1 + 2 * (wE + wM) + cuccaroAdder.span bits - (nE1 * wE + nE2 * wE)) :
+    f_to_vec (accOff + (bits + rest))
+        (fun j => twoBaseExpInputOfAsym wE wM bits numWin nE1 nE2 v e1 e2 eBase2
+          (controlFrontPerm wE wM bits numWin (nE1 * wE) (nE2 * wE) eBase2 (nE1 * wE + nE2 * wE + j)))
+      = kron_vec (f_to_vec accOff (fun _ => false))
+          (kron_vec (f_to_vec bits (fun i => v.testBit i))
+            (f_to_vec rest (fun j => decide (j = 0)))) := by
+  rw [dataFactor_eq_canonical wE wM bits numWin nE1 nE2 v e1 e2 eBase2 accOff rest
+        hbits h1 h2 hd2 haccge hne1 hoff,
+      f_to_vec_mid_split accOff bits rest (canonDataF accOff bits v)]
+  congr 1
+  · unfold f_to_vec
+    congr 1
+    refine funbool_to_nat_congr accOff _ _ (fun p hp => ?_)
+    unfold canonDataF
+    rw [if_pos hp]
+  · congr 1
+    · unfold f_to_vec
+      congr 1
+      refine funbool_to_nat_congr bits _ _ (fun p hp => ?_)
+      unfold canonDataF
+      rw [if_neg (by omega), if_pos (by omega)]
+      congr 1
+      omega
+    · unfold f_to_vec
+      congr 1
+      refine funbool_to_nat_congr rest _ _ (fun p hp => ?_)
+      unfold canonDataF
+      rw [if_neg (by omega), if_neg (by omega),
+          show accOff + bits + p - (accOff + bits) = p from by omega]
+
+/-- Sum-through-kron: pull a scalar-weighted `Finset` sum into the MIDDLE factor of a nested `kron_vec`
+    (the outer/inner complement factors are constant).  Bilinearity of `kron_vec` (`kron_vec_add/smul_*`). -/
+theorem kron_smul_sum_mid {la lm lr : Nat} {ι : Type*} [DecidableEq ι] (S : Finset ι) (cf : ι → ℂ)
+    (L : Matrix (Fin (2 ^ la)) (Fin 1) ℂ) (M : ι → Matrix (Fin (2 ^ lm)) (Fin 1) ℂ)
+    (R : Matrix (Fin (2 ^ lr)) (Fin 1) ℂ) :
+    ∑ y ∈ S, cf y • kron_vec L (kron_vec (M y) R)
+      = kron_vec L (kron_vec (∑ y ∈ S, cf y • M y) R) := by
+  induction S using Finset.induction with
+  | empty =>
+    simp only [Finset.sum_empty, FormalRV.Framework.kron_vec_zero_left,
+      FormalRV.Framework.kron_vec_zero_right]
+  | insert a s ha ih =>
+    rw [Finset.sum_insert ha, Finset.sum_insert ha, ih,
+        FormalRV.Framework.kron_vec_add_left, FormalRV.Framework.kron_vec_smul_left,
+        FormalRV.Framework.kron_vec_add_right, FormalRV.Framework.kron_vec_smul_right]
+
+/-- **★★ Deliverable A, y-sum form.**  The y-superposition of the reindexed data factor equals
+    `L0 ⊗ (∑_y c_y·|bits of (vy y)⟩) ⊗ R0` with the complements CLOSED CONSTANTS (no `v0` reference value,
+    no `e₁`/`e₂`) — strengthens `dataFactor_ySum_acc_factor` to the fully control-clean shape. -/
+theorem dataFactor_ySum_acc_factor_const {ι : Type*} [DecidableEq ι] (S : Finset ι)
+    (cf : ι → ℂ) (vy : ι → ℕ)
+    (wE wM bits numWin nE1 nE2 e1 e2 eBase2 accOff rest : Nat)
+    (hbits : numWin * wM = bits)
+    (h1 : nE1 * wE ≤ eBaseDefault wE wM bits numWin)
+    (h2 : nE1 * wE + nE2 * wE ≤ eBase2)
+    (hd2 : eBaseDefault wE wM bits numWin + nE1 * wE ≤ eBase2)
+    (haccge : nE1 * wE + nE2 * wE ≤ 1 + 2 * (wE + wM) + cuccaroAdder.span bits)
+    (hne1 : 0 < nE1 * wE)
+    (hoff : accOff = 1 + 2 * (wE + wM) + cuccaroAdder.span bits - (nE1 * wE + nE2 * wE)) :
+    ∑ y ∈ S, cf y • f_to_vec (accOff + (bits + rest))
+        (fun j => twoBaseExpInputOfAsym wE wM bits numWin nE1 nE2 (vy y) e1 e2 eBase2
+          (controlFrontPerm wE wM bits numWin (nE1 * wE) (nE2 * wE) eBase2 (nE1 * wE + nE2 * wE + j)))
+      = kron_vec (f_to_vec accOff (fun _ => false))
+          (kron_vec (∑ y ∈ S, cf y • f_to_vec bits (fun i => (vy y).testBit i))
+            (f_to_vec rest (fun j => decide (j = 0)))) := by
+  rw [← kron_smul_sum_mid S cf (f_to_vec accOff (fun _ => false))
+        (fun y => f_to_vec bits (fun i => (vy y).testBit i))
+        (f_to_vec rest (fun j => decide (j = 0)))]
+  exact Finset.sum_congr rfl (fun y _ => by
+    rw [dataFactor_const_shape wE wM bits numWin nE1 nE2 (vy y) e1 e2 eBase2 accOff rest
+          hbits h1 h2 hd2 haccge hne1 hoff])
+
+/-! ### Round 15, Deliverable B — the bit-order weld: an EXPLICIT fixed data-register permutation σ_data
+
+  The accumulator factor is `f_to_vec bits (v.testBit)` = `|bitReverseVal bits v⟩` (the funbool encoding is
+  MSB-first while `testBit` is LSB-first — `f_to_vec_lsb_testBit_eq_basis_bitReverse`).  The weld to the
+  value-ordered `|v⟩` (the `cosetState` convention) is the ACCUMULATOR-WIRE REVERSAL: an explicit involutive
+  wire permutation (reverse wires `[accOff, accOff+bits)`, fix the rest), whose induced basis permutation
+  `sigmaData` (via the existing `wireBasisPerm`) is a FIXED data-register permutation independent of
+  `v`/`e₁`/`e₂`/control — exactly the `σ_data` shape `DataRelabelAgreeOff` consumes. -/
+
+/-- MSB-read of an LSB value: `funbool_to_nat n (fun j => v.testBit (n-1-j)) = v` for `v < 2^n`. -/
+theorem funbool_to_nat_msb_testBit (n v : Nat) (hv : v < 2 ^ n) :
+    funbool_to_nat n (fun j => v.testBit (n - 1 - j)) = v := by
+  apply Nat.eq_of_testBit_eq
+  intro i
+  by_cases hi : i < n
+  · rw [funbool_to_nat_testBit n _ i hi]
+    show v.testBit (n - 1 - (n - 1 - i)) = v.testBit i
+    congr 1
+    omega
+  · have h1 : funbool_to_nat n (fun j => v.testBit (n - 1 - j)) < 2 ^ i :=
+      lt_of_lt_of_le (FormalRV.Framework.funbool_to_nat_lt n _)
+        (Nat.pow_le_pow_right (by norm_num) (by omega))
+    have h2 : v < 2 ^ i :=
+      lt_of_lt_of_le hv (Nat.pow_le_pow_right (by norm_num) (by omega))
+    rw [Nat.testBit_lt_two_pow h1, Nat.testBit_lt_two_pow h2]
+
+/-- The accumulator-block wire reversal (reverses `[accOff, accOff+bits)`, fixes everything else). -/
+def accWireRevFun (accOff bits : Nat) : Nat → Nat := fun p =>
+  if accOff ≤ p ∧ p < accOff + bits then accOff + (bits - 1 - (p - accOff)) else p
+
+theorem accWireRevFun_involutive (accOff bits p : Nat) :
+    accWireRevFun accOff bits (accWireRevFun accOff bits p) = p := by
+  unfold accWireRevFun
+  by_cases hp : accOff ≤ p ∧ p < accOff + bits
+  · rw [if_pos hp, if_pos (by omega)]
+    omega
+  · rw [if_neg hp, if_neg hp]
+
+/-- The wire reversal on `Fin dim` (`accOff + bits ≤ dim`). -/
+def accWireRevFin (dim accOff bits : Nat) (hfit : accOff + bits ≤ dim) : Fin dim → Fin dim :=
+  fun i => ⟨accWireRevFun accOff bits i.val, by
+    unfold accWireRevFun
+    split_ifs with h
+    · omega
+    · exact i.isLt⟩
+
+theorem accWireRevFin_involutive (dim accOff bits : Nat) (hfit : accOff + bits ≤ dim) :
+    Function.Involutive (accWireRevFin dim accOff bits hfit) := by
+  intro i
+  apply Fin.ext
+  exact accWireRevFun_involutive accOff bits i.val
+
+/-- The accumulator wire reversal as a WIRE permutation (involution). -/
+noncomputable def accWireRevPerm (dim accOff bits : Nat) (hfit : accOff + bits ≤ dim) :
+    Equiv.Perm (Fin dim) :=
+  Function.Involutive.toPerm _ (accWireRevFin_involutive dim accOff bits hfit)
+
+/-- **★ σ_data — THE fixed data-register basis permutation** (Deliverable B): the induced basis-index
+    permutation (`wireBasisPerm`) of the accumulator wire reversal.  EXPLICITLY constructed, involution-
+    induced, and INDEPENDENT of `v`/`e₁`/`e₂`/control outcome. -/
+noncomputable def sigmaData (dim accOff bits : Nat) (hfit : accOff + bits ≤ dim) :
+    Equiv.Perm (Fin (2 ^ dim)) :=
+  wireBasisPerm dim (accWireRevPerm dim accOff bits hfit)
+
+/-- **★★ Deliverable B HEADLINE — σ_data turns the canonical data state into the VALUE-ordered form.**
+    Applying `sigmaData` (as `permState (·).symm`, the push-forward orientation) to the canonical data state
+    exposes the accumulator as the value-ordered basis vector `|v⟩` — the `cosetState` bit convention —
+    tensored with the SAME closed constants `L0`/`R0`. -/
+theorem sigmaData_canonical_weld (accOff bits rest v : Nat) (hv : v < 2 ^ bits) :
+    permStateM (sigmaData (accOff + (bits + rest)) accOff bits
+        (Nat.add_le_add_left (Nat.le_add_right bits rest) accOff)).symm
+        (f_to_vec (accOff + (bits + rest)) (canonDataF accOff bits v))
+      = kron_vec (f_to_vec accOff (fun _ => false))
+          (kron_vec (basis_vector (2 ^ bits) v)
+            (f_to_vec rest (fun j => decide (j = 0)))) := by
+  simp only [permStateM, sigmaData]
+  rw [permState_wireBasisPerm_f_to_vec (accOff + (bits + rest))
+        (accWireRevPerm (accOff + (bits + rest)) accOff bits
+          (Nat.add_le_add_left (Nat.le_add_right bits rest) accOff))
+        (canonDataF accOff bits v),
+      f_to_vec_mid_split accOff bits rest]
+  congr 1
+  · -- left complement: wires < accOff are fixed by the reversal and read false
+    unfold f_to_vec
+    congr 1
+    refine funbool_to_nat_congr accOff _ _ (fun p hp => ?_)
+    simp only [extendBool, Function.comp_apply,
+      dif_pos (show p < accOff + (bits + rest) by omega)]
+    show canonDataF accOff bits v (accWireRevFun accOff bits p) = false
+    rw [show accWireRevFun accOff bits p = p from by
+          unfold accWireRevFun; rw [if_neg (by omega)]]
+    unfold canonDataF
+    rw [if_pos hp]
+  · congr 1
+    · -- accumulator: the wire reversal turns the LSB read into the MSB read, whose funbool value is v
+      unfold f_to_vec
+      congr 1
+      refine (funbool_to_nat_congr bits _ (fun j => v.testBit (bits - 1 - j))
+          (fun p hp => ?_)).trans (funbool_to_nat_msb_testBit bits v hv)
+      simp only [extendBool, Function.comp_apply,
+        dif_pos (show accOff + p < accOff + (bits + rest) by omega)]
+      show canonDataF accOff bits v (accWireRevFun accOff bits (accOff + p))
+          = v.testBit (bits - 1 - p)
+      rw [show accWireRevFun accOff bits (accOff + p) = accOff + (bits - 1 - p) from by
+            unfold accWireRevFun
+            rw [if_pos (by omega)]
+            congr 1
+            omega]
+      unfold canonDataF
+      rw [if_neg (by omega), if_pos (by omega)]
+      congr 1
+      omega
+    · -- right complement: wires ≥ accOff + bits are fixed and read the ctrl indicator
+      unfold f_to_vec
+      congr 1
+      refine funbool_to_nat_congr rest _ _ (fun p hp => ?_)
+      simp only [extendBool, Function.comp_apply,
+        dif_pos (show accOff + bits + p < accOff + (bits + rest) by omega)]
+      show canonDataF accOff bits v (accWireRevFun accOff bits (accOff + bits + p))
+          = decide (p = 0)
+      rw [show accWireRevFun accOff bits (accOff + bits + p) = accOff + bits + p from by
+            unfold accWireRevFun; rw [if_neg (by omega)]]
+      unfold canonDataF
+      rw [if_neg (by omega), if_neg (by omega),
+          show accOff + bits + p - (accOff + bits) = p from by omega]
+
+/-- `permStateM` is linear over weighted `Finset` sums (entrywise). -/
+theorem permStateM_sum_smul {dim : Nat} {ι : Type*} (S : Finset ι)
+    (σ : Equiv.Perm (Fin (2 ^ dim))) (c : ι → ℂ) (f : ι → Matrix (Fin (2 ^ dim)) (Fin 1) ℂ) :
+    permStateM σ (∑ y ∈ S, c y • f y) = ∑ y ∈ S, c y • permStateM σ (f y) := by
+  funext i z
+  simp only [permStateM, permState, Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul]
+
+/-- **★★ Deliverable B, full-chain y-sum weld.**  σ_data applied to the ACTUAL reindexed data-factor
+    y-superposition (the physical object from the kron-split pipeline) exposes the VALUE-ordered accumulator
+    superposition `∑_y c_y·|vy y⟩` between the closed constants `L0`/`R0`.  One fixed, explicitly constructed,
+    control-independent data-register permutation — no abstract σ. -/
+theorem physDataFactor_ySum_sigmaData_weld {ι : Type*} [DecidableEq ι] (S : Finset ι)
+    (cf : ι → ℂ) (vy : ι → ℕ)
+    (wE wM bits numWin nE1 nE2 e1 e2 eBase2 accOff rest : Nat)
+    (hbits : numWin * wM = bits)
+    (h1 : nE1 * wE ≤ eBaseDefault wE wM bits numWin)
+    (h2 : nE1 * wE + nE2 * wE ≤ eBase2)
+    (hd2 : eBaseDefault wE wM bits numWin + nE1 * wE ≤ eBase2)
+    (haccge : nE1 * wE + nE2 * wE ≤ 1 + 2 * (wE + wM) + cuccaroAdder.span bits)
+    (hne1 : 0 < nE1 * wE)
+    (hoff : accOff = 1 + 2 * (wE + wM) + cuccaroAdder.span bits - (nE1 * wE + nE2 * wE))
+    (hvy : ∀ y ∈ S, vy y < 2 ^ bits) :
+    permStateM (sigmaData (accOff + (bits + rest)) accOff bits
+        (Nat.add_le_add_left (Nat.le_add_right bits rest) accOff)).symm
+        (∑ y ∈ S, cf y • f_to_vec (accOff + (bits + rest))
+          (fun j => twoBaseExpInputOfAsym wE wM bits numWin nE1 nE2 (vy y) e1 e2 eBase2
+            (controlFrontPerm wE wM bits numWin (nE1 * wE) (nE2 * wE) eBase2
+              (nE1 * wE + nE2 * wE + j))))
+      = kron_vec (f_to_vec accOff (fun _ => false))
+          (kron_vec (∑ y ∈ S, cf y • basis_vector (2 ^ bits) (vy y))
+            (f_to_vec rest (fun j => decide (j = 0)))) := by
+  rw [show (∑ y ∈ S, cf y • f_to_vec (accOff + (bits + rest))
+          (fun j => twoBaseExpInputOfAsym wE wM bits numWin nE1 nE2 (vy y) e1 e2 eBase2
+            (controlFrontPerm wE wM bits numWin (nE1 * wE) (nE2 * wE) eBase2
+              (nE1 * wE + nE2 * wE + j))))
+        = ∑ y ∈ S, cf y • f_to_vec (accOff + (bits + rest)) (canonDataF accOff bits (vy y)) from
+      Finset.sum_congr rfl (fun y _ => by
+        rw [dataFactor_eq_canonical wE wM bits numWin nE1 nE2 (vy y) e1 e2 eBase2 accOff rest
+              hbits h1 h2 hd2 haccge hne1 hoff]),
+      permStateM_sum_smul,
+      ← kron_smul_sum_mid S cf (f_to_vec accOff (fun _ => false))
+        (fun y => basis_vector (2 ^ bits) (vy y)) (f_to_vec rest (fun j => decide (j = 0)))]
+  refine Finset.sum_congr rfl (fun y hy => ?_)
+  congr 1
+  exact sigmaData_canonical_weld accOff bits rest (vy y) (hvy y hy)
 
 #verify_clean FormalRV.Shor.SelectedCosetFootprintSuperposition.cosetInputReindexed_to_controlBasis
 #verify_clean FormalRV.Shor.SelectedCosetFootprintSuperposition.funbool_to_nat_comp_testBit
@@ -582,22 +989,6 @@ theorem dataFactor_offBlock_acc_indep
   exact twoBaseExpInputOfAsym_acc_indep wE wM bits numWin nE1 nE2 v v' e1 e2 eBase2 _ (by
     rw [hed] at hoac; exact hoac)
 
-/-- Sum-through-kron: pull a scalar-weighted `Finset` sum into the MIDDLE factor of a nested `kron_vec`
-    (the outer/inner complement factors are constant).  Bilinearity of `kron_vec` (`kron_vec_add/smul_*`). -/
-theorem kron_smul_sum_mid {la lm lr : Nat} {ι : Type*} [DecidableEq ι] (S : Finset ι) (cf : ι → ℂ)
-    (L : Matrix (Fin (2 ^ la)) (Fin 1) ℂ) (M : ι → Matrix (Fin (2 ^ lm)) (Fin 1) ℂ)
-    (R : Matrix (Fin (2 ^ lr)) (Fin 1) ℂ) :
-    ∑ y ∈ S, cf y • kron_vec L (kron_vec (M y) R)
-      = kron_vec L (kron_vec (∑ y ∈ S, cf y • M y) R) := by
-  induction S using Finset.induction with
-  | empty =>
-    simp only [Finset.sum_empty, FormalRV.Framework.kron_vec_zero_left,
-      FormalRV.Framework.kron_vec_zero_right]
-  | insert a s ha ih =>
-    rw [Finset.sum_insert ha, Finset.sum_insert ha, ih,
-        FormalRV.Framework.kron_vec_add_left, FormalRV.Framework.kron_vec_smul_left,
-        FormalRV.Framework.kron_vec_add_right, FormalRV.Framework.kron_vec_smul_right]
-
 /-- **★★ ACCUMULATOR SUPERPOSITION AS A TENSOR FACTOR (Deliverable C setup).**  For a fixed control pair, the
     y-superposition of the reindexed data factor (with accumulator value `v y` per branch) collapses into the
     accumulator factor: it equals `L ⊗ (∑_y c_y·|v y⟩) ⊗ R`, where `|v y⟩ = f_to_vec bits ((v y).testBit)` and
@@ -657,6 +1048,15 @@ theorem dataFactor_ySum_acc_factor
 #verify_clean FormalRV.Shor.SelectedCosetFootprintSuperposition.dataFactor_offBlock_acc_indep
 #verify_clean FormalRV.Shor.SelectedCosetFootprintSuperposition.kron_smul_sum_mid
 #verify_clean FormalRV.Shor.SelectedCosetFootprintSuperposition.dataFactor_ySum_acc_factor
+#verify_clean FormalRV.Shor.SelectedCosetFootprintSuperposition.dataFactor_funbool_canonical
+#verify_clean FormalRV.Shor.SelectedCosetFootprintSuperposition.dataFactor_eq_canonical
+#verify_clean FormalRV.Shor.SelectedCosetFootprintSuperposition.dataFactor_const_shape
+#verify_clean FormalRV.Shor.SelectedCosetFootprintSuperposition.dataFactor_ySum_acc_factor_const
+#verify_clean FormalRV.Shor.SelectedCosetFootprintSuperposition.funbool_to_nat_msb_testBit
+#verify_clean FormalRV.Shor.SelectedCosetFootprintSuperposition.accWireRevFun_involutive
+#verify_clean FormalRV.Shor.SelectedCosetFootprintSuperposition.sigmaData_canonical_weld
+#verify_clean FormalRV.Shor.SelectedCosetFootprintSuperposition.permStateM_sum_smul
+#verify_clean FormalRV.Shor.SelectedCosetFootprintSuperposition.physDataFactor_ySum_sigmaData_weld
 #verify_clean FormalRV.Shor.SelectedCosetFootprintSuperposition.permState_basis_vector
 #verify_clean FormalRV.Shor.SelectedCosetFootprintSuperposition.f_to_vec_eq_basis_funboolEquiv
 #verify_clean FormalRV.Shor.SelectedCosetFootprintSuperposition.permState_wireBasisPerm_f_to_vec

@@ -99,16 +99,19 @@ theorem ehSelectedRep_ideal_qft_marginal_eq_groupFibre
       ehCoset_finN_fibreSum_eq_group_fibreSum a b dimT g y_inv N cm c hN hfit
         (kron_vec_combine (⟨j, hj⟩ : Fin (2 ^ a)) (⟨k, hk⟩ : Fin (2 ^ b)))]
 
-/-- **★★ Deliverable C — the control QFT lifts a pre-QFT off-bad agreement to a post-QFT one (top-level).**
-    Given a PRE-QFT data-register relabel agreement between the physical and (selected-representative) ideal
-    two-register oracle states, off a data bad set `badY` under a FIXED data permutation `σ`, their control-QFT
-    images agree under the SAME `σ`/`badY`.  Direct consequence of the phase-locality of `liftedTwoRegQFT`
-    (`liftedTwoRegQFT_phaseLocal`) via the existing keystone `phaseLocal_preserves_relabel_off`.
+/-- **★★ The control QFT lifts a pre-QFT off-bad agreement to a post-QFT one (top-level, GENERIC).**
+    Given a PRE-QFT data-register relabel agreement between ANY two two-register states, off a data bad set
+    `badY` under a FIXED data permutation `σ`, their control-QFT images agree under the SAME `σ`/`badY`.
+    Direct consequence of the phase-locality of `liftedTwoRegQFT` (`liftedTwoRegQFT_phaseLocal`) via the
+    existing keystone `phaseLocal_preserves_relabel_off`.
 
-    This is the actual top-level theorem (not a doc-comment term) that reduces the post-QFT `hagree` of
-    `ehSelectedCoset_physical_marginal_ge_groupFibre` to the pre-QFT selected-coset gate action (Deliverable B,
-    still open).  `ψ_phys`/`ψ_ideal` are `Matrix`-typed (defeq to `QState`) so the `uc_eval … * ψ` products
-    typecheck in the signature. -/
+    ⚠ GENERIC INFRASTRUCTURE — nothing here is selected-representative-specific, and the intended physical
+    GE2021 instantiation is NOT the selected-representative ideal: the paper-faithful ideal is the
+    coset-state-encoded ideal (the `EHCosetEncodedMarginal` layer; `cosetState_not_dataPerm_selectedRep`
+    refutes the |sel r⟩ route).  This theorem reduces the post-QFT `hagree` of
+    `ehSelectedCoset_physical_marginal_ge_groupFibre` to a pre-QFT data-register agreement for whichever
+    physical/ideal pair is eventually welded.  `ψ_phys`/`ψ_ideal` are `Matrix`-typed (defeq to `QState`) so
+    the `uc_eval … * ψ` products typecheck in the signature. -/
 theorem control_qft_lifts_offBad_agreement (a b dimT : Nat) (ha : 0 < a) (hb : 0 < b)
     (ψ_phys ψ_ideal : Matrix (Fin (2 ^ ((a + b) + dimT))) (Fin 1) ℂ)
     (σ : Equiv.Perm (Fin (2 ^ ((a + b) + dimT) / 2 ^ (a + b))))
