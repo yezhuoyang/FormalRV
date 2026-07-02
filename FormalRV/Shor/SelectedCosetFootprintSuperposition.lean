@@ -19,6 +19,7 @@
   no `native_decide`, no axioms beyond the prelude.
 -/
 import FormalRV.Shor.SelectedCosetFootprintFront
+import FormalRV.Shor.WindowedExpAsymCosetState
 import FormalRV.Shor.GidneyInPlace.Primitives.Def.CosetClass
 import FormalRV.Shor.GidneyInPlace.Gate.Def.GatePerm
 import FormalRV.Arithmetic.BitReverseVal
@@ -27,11 +28,13 @@ import FormalRV.Verifier.ProofGate
 namespace FormalRV.Shor.SelectedCosetFootprintSuperposition
 
 open scoped BigOperators
-open FormalRV.Framework (uc_eval f_to_vec kron_vec basis_vector basis_vector_apply funbool_to_nat
-  funbool_to_nat_testBit funbool_to_nat_congr)
+open FormalRV.Framework (uc_eval f_to_vec kron_vec basis_vector basis_vector_apply f_to_vec_apply
+  funbool_to_nat funbool_to_nat_testBit funbool_to_nat_congr)
 open FormalRV.SQIRPort (bit_reversal_swaps map_qubits)
-open FormalRV.Shor.WindowedCircuit (twoBaseExpInputOfAsym twoBaseExpDimAsym eBaseDefault expTopIdx)
-open FormalRV.Shor.SelectedCosetFootprintFront (controlFrontPerm dwFull footprint_full_to_controlBasis)
+open FormalRV.Shor.WindowedCircuit (twoBaseExpInputOfAsym twoBaseExpDimAsym eBaseDefault expTopIdx
+  twoBaseAsymCosetInputState)
+open FormalRV.Shor.SelectedCosetFootprintFront (controlFrontPerm dwFull footprint_full_to_controlBasis
+  controlFrontWireEquiv controlFrontWireEquiv_apply controlFront_dim_weld)
 open FormalRV.QFT.TwoRegisterQFT (controlBasis)
 open FormalRV.Shor.GidneyInPlace.CosetClass (cosetWindow)
 open FormalRV.Shor.GidneyInPlace.ApproxOp (permState)
@@ -176,10 +179,72 @@ theorem permState_wireBasisPerm_f_to_vec (dim : Nat) (π : Equiv.Perm (Fin dim))
   funext i
   simp only [wireBoolPerm, Equiv.coe_fn_mk, Function.comp_apply, extendBool, dif_pos i.isLt]
 
+/-! ### Deliverable — the ACTUAL-STATE reindex weld (full window `a = nE1·wE`, `b = nE2·wE`) -/
+
+/-- The dimension identity `a + (b + dwFull) = twoBaseExpDimAsym` (`controlFront_dim_weld` + associativity). -/
+theorem reindex_dim_eq (wE wM bits numWin nE1 nE2 eBase2 : Nat)
+    (hab : nE1 * wE + nE2 * wE ≤ twoBaseExpDimAsym wE wM bits numWin nE1 nE2 eBase2) :
+    nE1 * wE + (nE2 * wE + dwFull wE wM bits numWin nE1 nE2 eBase2 (nE1 * wE) (nE2 * wE))
+      = twoBaseExpDimAsym wE wM bits numWin nE1 nE2 eBase2 := by
+  rw [← Nat.add_assoc]
+  exact controlFront_dim_weld wE wM bits numWin nE1 nE2 eBase2 (nE1 * wE) (nE2 * wE) hab
+
+/-- **★★ ACTUAL-STATE reindex weld.**  Applying the induced basis permutation of the control-front WIRE
+    permutation to the ACTUAL coset-window state `twoBaseAsymCosetInputState` gives the reindexed state
+    `cosetInputReindexed` (up to the `controlFront_dim_weld` `QState.cast`), at the FULL allocated window
+    ranges `a = nE1·wE`, `b = nE2·wE`.  Proved ENTRYWISE (`funext`; unfold `permState`/`QState.cast` to plain
+    application; `Matrix.sum_apply`/`smul_apply` reduce to scalar sums) + the branch transport
+    `permState_wireBasisPerm_f_to_vec` + `funbool_to_nat_congr` with `controlFrontWireEquiv_apply`; the ranges
+    match by `pow_mul` (`2^(nE1·wE) = (2^wE)^nE1`).  This is the first theorem mentioning BOTH the actual
+    `twoBaseAsymCosetInputState` and `cosetInputReindexed`. -/
+theorem twoBaseAsymCosetInputState_reindex_weld
+    (wE wM bits numWin nE1 nE2 N cm eBase2 : Nat) (c : ℕ → ℕ → ℕ → ℂ) (yval : ℕ → ℕ → ℕ → ℕ)
+    (h1 : nE1 * wE ≤ eBaseDefault wE wM bits numWin) (h2 : nE1 * wE + nE2 * wE ≤ eBase2)
+    (hd2 : eBaseDefault wE wM bits numWin + nE1 * wE ≤ eBase2) (hbw : nE2 * wE ≤ nE2 * wE)
+    (hab : nE1 * wE + nE2 * wE ≤ twoBaseExpDimAsym wE wM bits numWin nE1 nE2 eBase2) :
+    permState (wireBasisPerm (twoBaseExpDimAsym wE wM bits numWin nE1 nE2 eBase2)
+        (controlFrontWireEquiv wE wM bits numWin nE1 nE2 eBase2 (nE1 * wE) (nE2 * wE) h1 h2 hd2 hbw)).symm
+        (twoBaseAsymCosetInputState wE wM bits numWin nE1 nE2 N cm eBase2 c yval)
+      = FormalRV.SQIRPort.QState.cast
+          (congrArg (fun n => 2 ^ n) (reindex_dim_eq wE wM bits numWin nE1 nE2 eBase2 hab))
+          (cosetInputReindexed wE wM bits numWin nE1 nE2 N cm eBase2 (nE1 * wE) (nE2 * wE) c yval) := by
+  have hr1 : (2 ^ wE) ^ nE1 = 2 ^ (nE1 * wE) := by rw [← pow_mul, Nat.mul_comm]
+  have hr2 : (2 ^ wE) ^ nE2 = 2 ^ (nE2 * wE) := by rw [← pow_mul, Nat.mul_comm]
+  have hdd := reindex_dim_eq wE wM bits numWin nE1 nE2 eBase2 hab
+  funext i j
+  have hj : j = 0 := Subsingleton.elim _ _
+  subst hj
+  simp only [permState, FormalRV.SQIRPort.QState.cast]
+  unfold twoBaseAsymCosetInputState cosetInputReindexed
+  rw [hr1, hr2]
+  simp only [Matrix.sum_apply, Matrix.smul_apply]
+  refine Finset.sum_congr rfl (fun y _ => Finset.sum_congr rfl
+    (fun e1 _ => Finset.sum_congr rfl (fun e2 _ => ?_)))
+  congr 1
+  -- per-branch scalar equality; transport the LHS f_to_vec by the induced permutation (Deliverable B)
+  rw [show f_to_vec (twoBaseExpDimAsym wE wM bits numWin nE1 nE2 eBase2)
+          (twoBaseExpInputOfAsym wE wM bits numWin nE1 nE2 (yval e1 e2 (y : Nat)) e1 e2 eBase2)
+          ((wireBasisPerm (twoBaseExpDimAsym wE wM bits numWin nE1 nE2 eBase2)
+            (controlFrontWireEquiv wE wM bits numWin nE1 nE2 eBase2 (nE1 * wE) (nE2 * wE) h1 h2 hd2 hbw)).symm i) 0
+        = f_to_vec (twoBaseExpDimAsym wE wM bits numWin nE1 nE2 eBase2)
+            (extendBool (twoBaseExpDimAsym wE wM bits numWin nE1 nE2 eBase2)
+              ((fun k => twoBaseExpInputOfAsym wE wM bits numWin nE1 nE2 (yval e1 e2 (y : Nat)) e1 e2 eBase2 k.val)
+                ∘ controlFrontWireEquiv wE wM bits numWin nE1 nE2 eBase2 (nE1 * wE) (nE2 * wE) h1 h2 hd2 hbw)) i 0
+      from congrFun (congrFun (permState_wireBasisPerm_f_to_vec
+        (twoBaseExpDimAsym wE wM bits numWin nE1 nE2 eBase2)
+        (controlFrontWireEquiv wE wM bits numWin nE1 nE2 eBase2 (nE1 * wE) (nE2 * wE) h1 h2 hd2 hbw)
+        (twoBaseExpInputOfAsym wE wM bits numWin nE1 nE2 (yval e1 e2 (y : Nat)) e1 e2 eBase2)) i) 0]
+  rw [f_to_vec_apply, f_to_vec_apply, Fin.val_cast]
+  congr 2
+  rw [hdd]
+  refine funbool_to_nat_congr _ _ _ (fun p hp => ?_)
+  simp only [extendBool, dif_pos hp, Function.comp_apply, controlFrontWireEquiv_apply]
+
 #verify_clean FormalRV.Shor.SelectedCosetFootprintSuperposition.cosetInputReindexed_to_controlBasis
 #verify_clean FormalRV.Shor.SelectedCosetFootprintSuperposition.funbool_to_nat_comp_testBit
 #verify_clean FormalRV.Shor.SelectedCosetFootprintSuperposition.permState_basis_vector
 #verify_clean FormalRV.Shor.SelectedCosetFootprintSuperposition.f_to_vec_eq_basis_funboolEquiv
 #verify_clean FormalRV.Shor.SelectedCosetFootprintSuperposition.permState_wireBasisPerm_f_to_vec
+#verify_clean FormalRV.Shor.SelectedCosetFootprintSuperposition.twoBaseAsymCosetInputState_reindex_weld
 
 end FormalRV.Shor.SelectedCosetFootprintSuperposition
