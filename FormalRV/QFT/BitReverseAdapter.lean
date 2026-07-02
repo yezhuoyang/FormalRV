@@ -12,15 +12,18 @@
 -/
 import FormalRV.QFT.IQFTCircuitCorrectness.CountdownDecomposition
 import FormalRV.QFT.IQFTRecursiveArbitrary
+import FormalRV.QPE.PhaseKickback.ControlFactorization
+import FormalRV.QFT.TwoRegisterQFT.Circuit
 import FormalRV.Arithmetic.BitReverseVal
 import FormalRV.Arithmetic.Correctness
 import FormalRV.Verifier.ProofGate
 
 namespace FormalRV.QFT.BitReverseAdapter
 
-open FormalRV.Framework (uc_eval f_to_vec basis_vector funbool_to_nat funbool_to_nat_congr bitReverseVal
-  f_to_vec_lsb_testBit_eq_basis_bitReverse bitReverseVal_testBit bitReverseVal_involutive)
-open FormalRV.SQIRPort (bit_reversal_swaps bit_reversal_swaps_acts_on_f_to_vec applySwapsFrom applySwapsFrom_apply)
+open FormalRV.Framework (uc_eval f_to_vec basis_vector kron_vec funbool_to_nat funbool_to_nat_congr
+  bitReverseVal f_to_vec_lsb_testBit_eq_basis_bitReverse bitReverseVal_testBit bitReverseVal_involutive)
+open FormalRV.SQIRPort (bit_reversal_swaps bit_reversal_swaps_acts_on_f_to_vec applySwapsFrom applySwapsFrom_apply
+  bit_reversal_swaps_well_typed uc_eval_control_register_circuit_kron_vec map_qubits)
 
 /-- **★ Pre-QFT bit-reversal adapter.**  The syntactic circuit `bit_reversal_swaps a` maps the bit-reversed
     control state `|bitReverseVal a e⟩` to the literal numeric control state `|e⟩` (for `a > 0`, `e < 2^a`).
@@ -49,6 +52,20 @@ theorem bit_reversal_adapter (a e : Nat) (ha : 0 < a) (he : e < 2 ^ a) :
   unfold f_to_vec
   rw [hval]
 
+/-- **★ LIFTED adapter — acts on the FIRST (control) factor of `kron_vec ctrl data`.**  The identity-embedded
+    bit-reversal circuit on the leading `a` qubits maps `|bitReverseVal a e⟩ ⊗ |data⟩` to `|e⟩ ⊗ |data⟩`,
+    leaving the data register untouched.  Reuses `uc_eval_control_register_circuit_kron_vec` + `bit_reversal_
+    adapter`; no matrix algebra re-proved. -/
+theorem bit_reversal_adapter_kron_left (a anc e : Nat) (ha : 0 < a) (he : e < 2 ^ a)
+    (data : Matrix (Fin (2 ^ anc)) (Fin 1) ℂ) :
+    uc_eval (map_qubits (fun q => q) (bit_reversal_swaps a) : FormalRV.Framework.BaseUCom (a + anc))
+        * kron_vec (basis_vector (2 ^ a) (bitReverseVal a e)) data
+      = kron_vec (basis_vector (2 ^ a) e) data := by
+  rw [uc_eval_control_register_circuit_kron_vec (bit_reversal_swaps a)
+        (bit_reversal_swaps_well_typed a ha) (basis_vector (2 ^ a) (bitReverseVal a e)) data,
+      bit_reversal_adapter a e ha he]
+
 #verify_clean FormalRV.QFT.BitReverseAdapter.bit_reversal_adapter
+#verify_clean FormalRV.QFT.BitReverseAdapter.bit_reversal_adapter_kron_left
 
 end FormalRV.QFT.BitReverseAdapter
