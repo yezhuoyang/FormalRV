@@ -30,10 +30,11 @@ namespace FormalRV.Shor.SelectedCosetFootprintSuperposition
 open scoped BigOperators
 open FormalRV.Framework (uc_eval f_to_vec kron_vec basis_vector basis_vector_apply f_to_vec_apply
   funbool_to_nat funbool_to_nat_testBit funbool_to_nat_congr Gate)
-open FormalRV.BQAlgo (Gate.toUCom)
+open FormalRV.BQAlgo (Gate.toUCom cuccaroAdder ulookup_ctrl_idx)
 open FormalRV.SQIRPort (bit_reversal_swaps map_qubits)
 open FormalRV.Shor.WindowedCircuit (twoBaseExpInputOfAsym twoBaseExpDimAsym eBaseDefault expTopIdx
-  twoBaseAsymCosetInputState twoBaseWindowedExpGateAsym twoBaseWindowedExpGateAsym_on_cosetWindowState)
+  twoBaseAsymCosetInputState twoBaseWindowedExpGateAsym twoBaseWindowedExpGateAsym_on_cosetWindowState
+  expMulInputOf encodeReg)
 open FormalRV.Shor.SelectedCosetFootprintFront (controlFrontPerm dwFull footprint_full_to_controlBasis
   controlFrontWireEquiv controlFrontWireEquiv_apply controlFront_dim_weld)
 open FormalRV.QFT.TwoRegisterQFT (controlBasis)
@@ -320,8 +321,57 @@ theorem postOracle_controlFront_factorization
     (fun e1 e2 y => y_inv ^ e2 * (g ^ e1 * y % 2 ^ bits) % 2 ^ bits)
     (Nat.mul_pos hnE1 hwE) (Nat.mul_pos hnE2 hwE) (le_refl _) (le_refl _) hgeb hd2 heB2
 
+/-! ### Deliverable A — accumulator-value isolation in the data factor
+
+  The trailing data factor `f_to_vec dwFull (fun j => twoBaseExpInputOfAsym … v e₁ e₂ … (controlFrontPerm …))`
+  hides the whole data region.  The FIRST concrete step to relate it to `cosetState` is to isolate the
+  ACCUMULATOR value `v`: it lives ONLY in the accumulator register `[accBase, accBase + numWin·wM)`
+  (`accBase = 1 + 2(wE+wM) + span`), via `encodeReg`.  Everywhere else (control qubit, low scratch, exponent
+  blocks `e₁`/`e₂`, gap) the footprint is INDEPENDENT of `v`.  Entrywise/funbool-based, no `IsCosetRep`. -/
+
+/-- **`expMulInputOf` is independent of the accumulator value off its register.**  Off `[accBase, accBase +
+    numWin·wM)`, `expMulInputOf … v e p` does not depend on `v`. -/
+theorem expMulInputOf_acc_indep (A : FormalRV.BQAlgo.Adder) (wE wM bits numWin numExpWin v v' e p : Nat)
+    (hp : ¬ (1 + 2 * (wE + wM) + A.span bits ≤ p
+             ∧ p < 1 + 2 * (wE + wM) + A.span bits + numWin * wM)) :
+    expMulInputOf A wE wM bits numWin numExpWin v e p
+      = expMulInputOf A wE wM bits numWin numExpWin v' e p := by
+  unfold expMulInputOf
+  by_cases hc : p = ulookup_ctrl_idx
+  · rw [if_pos hc, if_pos hc]
+  · rw [if_neg hc, if_neg hc]
+    by_cases hlt : p < 1 + 2 * (wE + wM) + A.span bits + numWin * wM
+    · rw [if_pos hlt, if_pos hlt]
+      unfold encodeReg
+      rw [if_neg hp, if_neg hp]
+    · rw [if_neg hlt, if_neg hlt]
+
+/-- **★ ACCUMULATOR ISOLATION.**  The asymmetric selected-coset footprint is INDEPENDENT of the accumulator
+    value `v` off the accumulator register `[accBase, accBase + numWin·wM)` (`accBase = 1 + 2(wE+wM) +
+    cuccaroAdder.span bits`).  So the only `v`-dependence in the data factor is the accumulator sub-register —
+    the concrete first step toward isolating the coset-window accumulator from the full data region. -/
+theorem twoBaseExpInputOfAsym_acc_indep (wE wM bits numWin nE1 nE2 v v' e1 e2 eBase2 p : Nat)
+    (hp : ¬ (1 + 2 * (wE + wM) + cuccaroAdder.span bits ≤ p
+             ∧ p < 1 + 2 * (wE + wM) + cuccaroAdder.span bits + numWin * wM)) :
+    twoBaseExpInputOfAsym wE wM bits numWin nE1 nE2 v e1 e2 eBase2 p
+      = twoBaseExpInputOfAsym wE wM bits numWin nE1 nE2 v' e1 e2 eBase2 p := by
+  unfold twoBaseExpInputOfAsym
+  by_cases h1 : p < expTopIdx wE wM bits numWin nE1
+  · rw [if_pos h1, if_pos h1]
+    exact expMulInputOf_acc_indep cuccaroAdder wE wM bits numWin nE1 v v' e1 p hp
+  · rw [if_neg h1, if_neg h1]
+    by_cases h2 : eBase2 ≤ p ∧ p < eBase2 + nE2 * wE
+    · rw [if_pos h2, if_pos h2]
+      refine expMulInputOf_acc_indep cuccaroAdder wE wM bits numWin nE2 v v' e2 _ ?_
+      have heDef : eBaseDefault wE wM bits numWin
+          = 1 + 2 * (wE + wM) + cuccaroAdder.span bits + numWin * wM := rfl
+      omega
+    · rw [if_neg h2, if_neg h2]
+
 #verify_clean FormalRV.Shor.SelectedCosetFootprintSuperposition.cosetInputReindexed_to_controlBasis
 #verify_clean FormalRV.Shor.SelectedCosetFootprintSuperposition.funbool_to_nat_comp_testBit
+#verify_clean FormalRV.Shor.SelectedCosetFootprintSuperposition.expMulInputOf_acc_indep
+#verify_clean FormalRV.Shor.SelectedCosetFootprintSuperposition.twoBaseExpInputOfAsym_acc_indep
 #verify_clean FormalRV.Shor.SelectedCosetFootprintSuperposition.permState_basis_vector
 #verify_clean FormalRV.Shor.SelectedCosetFootprintSuperposition.f_to_vec_eq_basis_funboolEquiv
 #verify_clean FormalRV.Shor.SelectedCosetFootprintSuperposition.permState_wireBasisPerm_f_to_vec
