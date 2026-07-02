@@ -24,30 +24,39 @@
     `SelectedCosetAccumulatorBridge.accMapState_shift_offBad_cosetState`), with the branch residue
     `≡ (g_k^(window wE e k) % N)·y (mod N)` (`expTableModN_branch_sum_residue`).
 
-  ⚠ HONEST SCOPE / the PRECISE remaining gate-level step (theorem-shaped, not prose): the one-pass
-  coset off-bad branch theorem for `ehWindowPassReduced` needs the band-value fold invariant for the
-  combined-address pass at the REDUCED table family — the existing `expStepInv_step`/`expStepInv_fold`
-  (WindowedExpStep) are HARDWIRED to the raw `expTable g_k wM`; the required generalization is the same
-  invariant with a generic row family `Tfam` (consumed at rows only through `expTable_row`-style
-  values), instantiated at `expTableModN`.  Once that fold lands, the branch band value equals the
-  branch sum of THIS file, and `cosetState_windowedMul_embed_off` / the shift engine apply verbatim to
-  give off-bad agreement with `cosetState` of the selected target at mass `≤ numWin/2^cm`.  No shadow
+  ★ GATE-ACTION THEOREMS (via the generic-ROW fold `expStepInvRow_step`/`expStepInvRow_fold_acc` —
+    the `expStepInvT_step` machinery of WindowedExpInPlaceQ generalized IN PLACE to arbitrary row
+    values, no replayed fold proof): `ehWindowPassReduced_decode_branch_sum` — `Gate.applyNat` of the
+    actual gate on the clean windowed input leaves the accumulator decoding EXACTLY to the branch sum
+    (no `% 2^bits`, sizing `numWin·N ≤ 2^bits`); and `ehWindowPassReduced_decode_branch_sum_acc` —
+    from accumulator value `acc₀`, decode = `acc₀ + S`: on band values the gate REALIZES the
+    window-SHIFT map `acc₀ ↦ acc₀ + S`, the exact map the coset off-bad engines consume.
+
+  ⚠ HONEST SCOPE / the PRECISE remaining step toward the STATE-level one-pass coset off-bad theorem:
+  the coset-band SUPERPOSITION input at this layout — the full-footprint round-trip (all wires, not
+  just the decoded band) and the footprint↔(band ⊗ rest) kron factorization, which then feed
+  `accMapState_shift_offBad_cosetState` / `cosetState_windowedMul_embed_off` (target `cosetState`,
+  mass `≤ numWin/2^cm`).  Value arithmetic is DONE; what remains is state plumbing.  No shadow
   states, no selected representative, no `IsCosetRep`-as-state-equality anywhere.
 
   Kernel-clean: no `sorry`, no `native_decide`, no axioms beyond the prelude.
 -/
 import FormalRV.Arithmetic.Windowed.WindowedExpStep
+import FormalRV.Arithmetic.Windowed.WindowedExpInPlaceQ
 import FormalRV.Shor.GidneyInPlace.OutOfPlaceCoset.Proof.CosetFoldWindowed
 import FormalRV.Verifier.ProofGate
 
 namespace FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced
 
 open FormalRV.Framework FormalRV.Framework.Gate FormalRV.BQAlgo
-open FormalRV.Shor.WindowedCircuit (expWindowPassOf expTable expTable_row expMulInputOf)
+open FormalRV.Shor.WindowedCircuit (expWindowPassOf expTable expTable_row expMulInputOf
+  expMulInputOf_low expStepInv_init expStepInvRow_fold_acc decodeAccOf ExpStepInv
+  expMulInputAccOf expStepInv_init_acc cuccaroAdder_augendIdx_inj writeReg_frame)
 open FormalRV.Shor.WindowedArith (tableValue window window_lt address_concat)
 open FormalRV.Shor.GidneyInPlace.CosetMul (runningSum idealAcc)
-open FormalRV.Shor.GidneyInPlace.CosetTableSum (cosetWindowConst idealAcc_cosetWindowConst)
-open FormalRV.Shor.GidneyInPlace.CosetFoldWindowed (idealAcc_modEq_runningSum)
+open FormalRV.Shor.GidneyInPlace.CosetTableSum (cosetWindowConst idealAcc_cosetWindowConst
+  cosetWindowConst_lt)
+open FormalRV.Shor.GidneyInPlace.CosetFoldWindowed (idealAcc_modEq_runningSum runningSum_lt)
 
 /-- **The mod-N-REDUCED combined-address two-level table**: the raw Gidney table row, canonicalized
     into `[0, N)` (paper l.667-670).  High address bits = exponent window, low = multiplicand window. -/
@@ -126,6 +135,117 @@ theorem expTableModN_branch_sum_residue (g_k N wM wE numWin y e k : Nat)
       idealAcc_cosetWindowConst (g_k ^ window wE e k % N) N wM numWin y hN hy]
   exact Nat.mod_mod_of_dvd _ dvd_rfl
 
+/-- **★★ HEADLINE — the reduced pass DEPOSITS the branch sum (the gate-action theorem).**  The ACTUAL
+    syntactic gate `ehWindowPassReduced` (combined-address, mod-N-canonicalized tables, NO divider), via
+    `Gate.applyNat` on the clean windowed input `expMulInputOf … y e`, leaves the accumulator decoding to
+    EXACTLY the reduced branch sum
+    `runningSum (cosetWindowConst (g_k^(window wE e k) % N) N wM y) numWin` — the fixed-branch reduced
+    circuit's accumulated-sum object, with the multiplier constant SELECTED BY THE EXPONENT WINDOW read
+    from the register as quantum address bits.  No `% 2^bits` residue: each canonical row is `< N`
+    (`expTableModN_lt`), so `hsize : numWin·N ≤ 2^bits` keeps the sum in range (`runningSum_lt`).
+    Via the generic-ROW fold `expStepInvRow_fold_acc` (WindowedExpInPlaceQ) — no replayed fold proof.
+    Combined with `cosetState_windowedMul_embed_off` / `accMapState_shift_offBad_cosetState`, this is the
+    branch-value input to the one-pass coset off-bad theorem (the remaining step there is the
+    coset-band-superposition input at THIS layout, i.e. the `acc₀`-generalized round-trip). -/
+theorem ehWindowPassReduced_decode_branch_sum
+    (wE wM bits g_k N numWin numExpWin y e k : Nat)
+    (hwM : 0 < wM) (hk : k < numExpWin) (hN : 0 < N) (hnw : 0 < numWin)
+    (hsize : numWin * N ≤ 2 ^ bits) :
+    decodeAccOf cuccaroAdder
+        (Gate.applyNat (ehWindowPassReduced wE wM bits g_k N numWin k)
+          (expMulInputOf cuccaroAdder wE wM bits numWin numExpWin y e))
+        (1 + 2 * (wE + wM)) bits
+      = runningSum (cosetWindowConst (g_k ^ window wE e k % N) N wM y) numWin := by
+  have hspan : cuccaroAdder.span bits = 2 * bits + 1 := rfl
+  have hclean : cuccaroAdder.ancClean
+      (expMulInputOf cuccaroAdder wE wM bits numWin numExpWin y e) bits (1 + 2 * (wE + wM)) := by
+    show expMulInputOf cuccaroAdder wE wM bits numWin numExpWin y e (1 + 2 * (wE + wM)) = false
+    exact expMulInputOf_low cuccaroAdder wE wM bits numWin numExpWin y e _
+      (by unfold ulookup_ctrl_idx; omega) (by omega)
+  have hg0 := expStepInv_init cuccaroAdder wE wM bits numWin numExpWin y e hclean
+  have hfold := expStepInvRow_fold_acc cuccaroAdder wE wM bits numWin numExpWin y e k 0
+    (expTableModN g_k N wM) hwM hk _ hg0 numWin le_rfl
+  have hV := hfold.2.2.2
+  have hrs := runningSum_lt (cosetWindowConst (g_k ^ window wE e k % N) N wM y) N
+    (fun i => cosetWindowConst_lt _ N wM y hN i) numWin hnw
+  have hsum_lt : (∑ l ∈ Finset.range numWin,
+      expTableModN g_k N wM l (window wM y l + 2 ^ wM * window wE e k)) < 2 ^ bits := by
+    rw [expTableModN_branch_sum]
+    omega
+  have hda : decodeAccOf cuccaroAdder
+      (Gate.applyNat (ehWindowPassReduced wE wM bits g_k N numWin k)
+        (expMulInputOf cuccaroAdder wE wM bits numWin numExpWin y e))
+      (1 + 2 * (wE + wM)) bits
+    = decodeReg (cuccaroAdder.augendIdx (1 + 2 * (wE + wM))) bits
+        (Gate.applyNat (expWindowPassOf cuccaroAdder wE wM (expTableModN g_k N wM) bits
+            (1 + 2 * (wE + wM)) (1 + 2 * (wE + wM) + cuccaroAdder.span bits)
+            (1 + 2 * (wE + wM) + cuccaroAdder.span bits + numWin * wM) k numWin)
+          (expMulInputOf cuccaroAdder wE wM bits numWin numExpWin y e)) := rfl
+  rw [hda, hV, Nat.zero_add, Nat.mod_eq_of_lt hsum_lt, expTableModN_branch_sum]
+
+/-- **★★ The SHIFT MAP realized by the actual gate (`acc₀`-generalized).**  From the nonzero-accumulator
+    input `expMulInputAccOf … acc₀ y e`, the reduced pass leaves the accumulator decoding to
+    `acc₀ + runningSum (cosetWindowConst (g_k^(window wE e k) % N) N wM y) numWin` — i.e. on band
+    values the gate realizes EXACTLY the window-shift map `acc₀ ↦ acc₀ + S` with the branch shift
+    `S ≡ (g_k^(window wE e k) % N)·y (mod N)`, `S < numWin·N` — the map the coset off-bad engines
+    consume (`accMapState_shift_offBad_cosetState`: coset window rep `acc₀ = 1 + jN ↦ 1 + jN + S`,
+    off-bad `cosetState ((1+S) % N)`, mass ≤ numAdds/2^cm; `cosetState_windowedMul_embed_off`).
+    The remaining step toward the STATE-level one-pass coset off-bad theorem is the coset-band
+    superposition input at this layout (the full-footprint round-trip + kron factorization), not any
+    further value arithmetic. -/
+theorem ehWindowPassReduced_decode_branch_sum_acc
+    (wE wM bits g_k N numWin numExpWin acc₀ y e k : Nat)
+    (hwM : 0 < wM) (hk : k < numExpWin) (hN : 0 < N) (hnw : 0 < numWin)
+    (hfit : acc₀ + numWin * N ≤ 2 ^ bits) :
+    decodeAccOf cuccaroAdder
+        (Gate.applyNat (ehWindowPassReduced wE wM bits g_k N numWin k)
+          (expMulInputAccOf cuccaroAdder wE wM bits numWin numExpWin acc₀ y e))
+        (1 + 2 * (wE + wM)) bits
+      = acc₀ + runningSum (cosetWindowConst (g_k ^ window wE e k % N) N wM y) numWin := by
+  have hspan : cuccaroAdder.span bits = 2 * bits + 1 := rfl
+  have hinj : ∀ i j, i < bits → j < bits →
+      cuccaroAdder.augendIdx (1 + 2 * (wE + wM)) i
+        = cuccaroAdder.augendIdx (1 + 2 * (wE + wM)) j → i = j :=
+    fun i j _ _ h => cuccaroAdder_augendIdx_inj (1 + 2 * (wE + wM)) i j h
+  have hclean : cuccaroAdder.ancClean
+      (expMulInputAccOf cuccaroAdder wE wM bits numWin numExpWin acc₀ y e)
+      bits (1 + 2 * (wE + wM)) := by
+    show expMulInputAccOf cuccaroAdder wE wM bits numWin numExpWin acc₀ y e
+        (1 + 2 * (wE + wM)) = false
+    unfold expMulInputAccOf
+    rw [writeReg_frame (cuccaroAdder.augendIdx (1 + 2 * (wE + wM))) bits acc₀ _ _
+          (fun l hl => by
+            have hidx : cuccaroAdder.augendIdx (1 + 2 * (wE + wM)) l
+                = 1 + 2 * (wE + wM) + 2 * l + 1 := rfl
+            rw [hidx]
+            omega)]
+    exact expMulInputOf_low cuccaroAdder wE wM bits numWin numExpWin y e _
+      (by unfold ulookup_ctrl_idx; omega) (by omega)
+  have hg0 := expStepInv_init_acc cuccaroAdder wE wM bits numWin numExpWin acc₀ y e hinj hclean
+  have hfold := expStepInvRow_fold_acc cuccaroAdder wE wM bits numWin numExpWin y e k acc₀
+    (expTableModN g_k N wM) hwM hk _ hg0 numWin le_rfl
+  have hV := hfold.2.2.2
+  have hrs := runningSum_lt (cosetWindowConst (g_k ^ window wE e k % N) N wM y) N
+    (fun i => cosetWindowConst_lt _ N wM y hN i) numWin hnw
+  have hsum_lt : acc₀ + (∑ l ∈ Finset.range numWin,
+      expTableModN g_k N wM l (window wM y l + 2 ^ wM * window wE e k)) < 2 ^ bits := by
+    rw [expTableModN_branch_sum]
+    omega
+  have hda : decodeAccOf cuccaroAdder
+      (Gate.applyNat (ehWindowPassReduced wE wM bits g_k N numWin k)
+        (expMulInputAccOf cuccaroAdder wE wM bits numWin numExpWin acc₀ y e))
+      (1 + 2 * (wE + wM)) bits
+    = decodeReg (cuccaroAdder.augendIdx (1 + 2 * (wE + wM))) bits
+        (Gate.applyNat (expWindowPassOf cuccaroAdder wE wM (expTableModN g_k N wM) bits
+            (1 + 2 * (wE + wM)) (1 + 2 * (wE + wM) + cuccaroAdder.span bits)
+            (1 + 2 * (wE + wM) + cuccaroAdder.span bits + numWin * wM) k numWin)
+          (expMulInputAccOf cuccaroAdder wE wM bits numWin numExpWin acc₀ y e)) := rfl
+  rw [hda, hV, Nat.mod_eq_of_lt hsum_lt, expTableModN_branch_sum]
+
+#verify_clean FormalRV.Shor.WindowedCircuit.expStepInvRow_step
+#verify_clean FormalRV.Shor.WindowedCircuit.expStepInvRow_fold_acc
+#verify_clean FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.ehWindowPassReduced_decode_branch_sum_acc
+#verify_clean FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.ehWindowPassReduced_decode_branch_sum
 #verify_clean FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.expTableModN_lt
 #verify_clean FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.expTableModN_row
 #verify_clean FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.expTableModN_branch_row

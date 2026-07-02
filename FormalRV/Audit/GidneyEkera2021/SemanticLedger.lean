@@ -94,24 +94,29 @@
   │   post-QFT `∑_good ideal − (ε₁+ε₂) ≤ ∑_good phys` — replaces the per-outcome   │
   │   `hmass1`/`hmass2` pattern).                                                  │
   │   (a)-PROGRESS: the exponent-ADDRESSED (controlled) lookup pass EXISTS and has │
-  │   a FULL basis-branch `Gate.applyNat` action theorem for ONE pass              │
+  │   a basis-branch `Gate.applyNat` VALUE/FRAME theorem for ONE pass (NOT a full  │
+  │   bit-function or f_to_vec equality)                                           │
   │   (`ExpWindowPassModN.expWindowPassModNOfSafe_basis_branch`: exponent windows  │
   │   read from the REGISTER as quantum address bits — paper l.581-582, l.1015 —   │
   │   accumulator = `(g_k^(window wE e k)·y) % N` EXACTLY, ctrl/low region and     │
   │   BOTH registers preserved, divider working scratch clean; quotient band =     │
   │   branch quotient, honest garbage — the exact-%N SANITY layer, NOT the         │
   │   coset/runway path: the branch-dependent quotient blocks the coherent lift).  │
-  │   (a)-PROGRESS 2: the REDUCED-table combined-address layer EXISTS              │
+  │   (a)-PROGRESS 2: the REDUCED-table combined-address layer EXISTS AND ACTS     │
   │   (`ExpWindowPassReduced.ehWindowPassReduced`: the same exponent-addressed     │
-  │   pass over `expTableModN` — canonical offsets < N, l.667-670, NO divider —    │
-  │   with per-row + branch-sum equivalence to the fixed-branch reduced circuit:   │
-  │   branch addend = `runningSum (cosetWindowConst (g_k^ek%N) N wM y)`, residue   │
-  │   ≡ (g_k^ek%N)·y mod N).  STILL OPEN toward the two-register pre-QFT lift:     │
-  │   within (a) the BAND-VALUE FOLD for the reduced pass (the existing            │
-  │   `expStepInv_step/fold` are `expTable`-hardwired; needed: the same invariant  │
-  │   generic over the row family, instantiated at `expTableModN` — then the       │
-  │   coset engines apply verbatim), the FOLD over all exponent windows, and the   │
-  │   quotient uncompute for the exact layer; (b) the layout/reindex               │
+  │   pass over `expTableModN` — canonical offsets < N, l.667-670, NO divider).    │
+  │   PROVEN gate-action theorems via the generic-ROW fold                         │
+  │   (`WindowedCircuit.expStepInvRow_step`/`expStepInvRow_fold_acc` — the         │
+  │   `expStepInvT_step` machinery generalized in place to arbitrary row values):  │
+  │   `ehWindowPassReduced_decode_branch_sum` (accumulator decodes EXACTLY to      │
+  │   `runningSum (cosetWindowConst (g_k^(window wE e k)%N) N wM y) numWin`, no    │
+  │   `%2^bits`) and `_acc` (from `acc₀`: decode = `acc₀ + S` — the gate REALIZES  │
+  │   the window-SHIFT map on band values, the exact map the coset engines         │
+  │   consume).  STILL OPEN toward the two-register pre-QFT lift: within (a) the   │
+  │   STATE-level coset-band-superposition input at this layout (full-footprint    │
+  │   round-trip + kron factorization feeding `accMapState_shift_offBad_…`), the   │
+  │   FOLD over all exponent windows, and the quotient uncompute for the exact     │
+  │   layer; (b) the layout/reindex                                                │
   │   weld to the two-register control⊗data shape; (c) `uc_eval`/WellTyped weld    │
   │   for the composed pass; (d) ONE control-independent data bad set with (e) a   │
   │   TOTAL bad-mass bound; (f) the EH restricted support (`e₁<2^(ℓ+m)`,           │
@@ -173,5 +178,9 @@ namespace FormalRV.Audit.GidneyEkera2021.SemanticLedger
 #check @FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.ehWindowPassReduced
 #check @FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.expTableModN_branch_sum
 #print axioms FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.expTableModN_branch_sum
+-- ── TIER 3C progress: gate-ACTION theorems for the reduced pass (decode = branch sum; shift map) ──
+#check @FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.ehWindowPassReduced_decode_branch_sum
+#check @FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.ehWindowPassReduced_decode_branch_sum_acc
+#print axioms FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.ehWindowPassReduced_decode_branch_sum_acc
 
 end FormalRV.Audit.GidneyEkera2021.SemanticLedger

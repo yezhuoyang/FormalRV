@@ -70,22 +70,24 @@ the step proof once, generic in the table `T`: the ONLY facts consumed about
 `T` are its two row evaluations at the touched concatenated address, both
 abstracted into the single hypothesis `hrow`. -/
 
-/-- **The generic-table exponent-window step.**  One `expWindowStepOf A wE wM T`
+/-- **The generic-ROW exponent-window step.**  One `expWindowStepOf A wE wM T`
     step at mul-window `j`, exp-window `k`, advances the invariant from ANY
-    partial sum `s` to `s + c·(2^wM)^j·windowⱼ(y)`, provided table `T`'s row
-    at the touched concatenated address `windowⱼ(y) + 2^wM·windowₖ(e)`
-    evaluates to `c·(2^wM)^j·windowⱼ(y)` (hypothesis `hrow`).
+    partial sum `s` by the ACTUAL ROW VALUE `r` that table `T` holds at the
+    touched concatenated address `windowⱼ(y) + 2^wM·windowₖ(e)` (hypothesis
+    `hrow`).  `r` is FREE — no multiplicative shape is imposed, so
+    mod-N-REDUCED rows (`expTableModN`) qualify as well as the raw
+    `c·(2^wM)^j·windowⱼ(y)` rows (`expStepInvT_step` below is the corollary).
     Proof: `expStepInv_step`'s, verbatim, with the two `expTable_row`
     evaluations replaced by `hrow`. -/
-theorem expStepInvT_step (A : Adder) (wE wM bits c numWin numExpWin y e k : Nat)
+theorem expStepInvRow_step (A : Adder) (wE wM bits r numWin numExpWin y e k : Nat)
     (T : Nat → Nat) (hwM : 0 < wM) (hk : k < numExpWin)
     (j : Nat) (hj : j < numWin)
     (hrow : T (WindowedArith.window wM y j + 2 ^ wM * WindowedArith.window wE e k)
-      = c * (2 ^ wM) ^ j * WindowedArith.window wM y j)
+      = r)
     (s : Nat) (g : Nat → Bool)
     (hg : ExpStepInv A wE wM bits numWin numExpWin y e s g) :
     ExpStepInv A wE wM bits numWin numExpWin y e
-      (s + c * (2 ^ wM) ^ j * WindowedArith.window wM y j)
+      (s + r)
       (Gate.applyNat
         (expWindowStepOf A wE wM T bits (1 + 2 * (wE + wM))
           (1 + 2 * (wE + wM) + A.span bits)
@@ -346,7 +348,7 @@ theorem expStepInvT_step (A : Adder) (wE wM bits c numWin numExpWin y e k : Nat)
       (WindowedArith.window_lt wE e k)
   have hg3_addend : ∀ l, l < bits →
       g3 (A.addendIdx (1 + 2 * (wE + wM)) l)
-        = (c * (2 ^ wM) ^ j * WindowedArith.window wM y j).testBit l := by
+        = r.testBit l := by
     intro l hl
     rw [hg3def,
         lookupReadAt_selects_word (wE + wM) bits T
@@ -396,15 +398,15 @@ theorem expStepInvT_step (A : Adder) (wE wM bits c numWin numExpWin y e k : Nat)
           omega)]
   -- ── g₄ = the adder: augend ← augend + row, addend restored ────────────
   have hg4_dec : decodeReg (A.augendIdx (1 + 2 * (wE + wM))) bits g4
-      = (s + c * (2 ^ wM) ^ j * WindowedArith.window wM y j) % 2 ^ bits := by
+      = (s + r) % 2 ^ bits := by
     rw [hg4def, A.sumCorrect bits (1 + 2 * (wE + wM)) g3 hg3_clean,
         decodeReg_ext (A.augendIdx (1 + 2 * (wE + wM))) bits g3 g hg3_aug, hV,
         decodeReg_eq_mod_of_testBit (A.addendIdx (1 + 2 * (wE + wM))) bits
-          (c * (2 ^ wM) ^ j * WindowedArith.window wM y j) g3 hg3_addend,
+          r g3 hg3_addend,
         ← Nat.add_mod]
   have hg4_addend : ∀ l, l < bits →
       g4 (A.addendIdx (1 + 2 * (wE + wM)) l)
-        = (c * (2 ^ wM) ^ j * WindowedArith.window wM y j).testBit l := by
+        = r.testBit l := by
     intro l hl
     rw [hg4def, A.addendRestored bits (1 + 2 * (wE + wM)) g3 hg3_clean l hl]
     exact hg3_addend l hl
@@ -589,12 +591,80 @@ theorem expStepInvT_step (A : Adder) (wE wM bits c numWin numExpWin y e k : Nat)
         decodeReg_ext (A.augendIdx (1 + 2 * (wE + wM))) bits g5 g4 hg5_aug]
     exact hg4_dec
 
+/-- **The generic-table exponent-window step** (corollary of the generic-ROW
+    step at `r := c·(2^wM)^j·windowⱼ(y)` — the raw multiplicative row shape). -/
+theorem expStepInvT_step (A : Adder) (wE wM bits c numWin numExpWin y e k : Nat)
+    (T : Nat → Nat) (hwM : 0 < wM) (hk : k < numExpWin)
+    (j : Nat) (hj : j < numWin)
+    (hrow : T (WindowedArith.window wM y j + 2 ^ wM * WindowedArith.window wE e k)
+      = c * (2 ^ wM) ^ j * WindowedArith.window wM y j)
+    (s : Nat) (g : Nat → Bool)
+    (hg : ExpStepInv A wE wM bits numWin numExpWin y e s g) :
+    ExpStepInv A wE wM bits numWin numExpWin y e
+      (s + c * (2 ^ wM) ^ j * WindowedArith.window wM y j)
+      (Gate.applyNat
+        (expWindowStepOf A wE wM T bits (1 + 2 * (wE + wM))
+          (1 + 2 * (wE + wM) + A.span bits)
+          (1 + 2 * (wE + wM) + A.span bits + numWin * wM) k j)
+        g) :=
+  expStepInvRow_step A wE wM bits
+    (c * (2 ^ wM) ^ j * WindowedArith.window wM y j) numWin numExpWin y e k
+    T hwM hk j hj hrow s g hg
+
 /-! ## §2. The generic fold at any initial accumulator.
 
-`expStepInvT_step` is start-agnostic (it advances the invariant from ANY
+`expStepInvRow_step` is start-agnostic (it advances the invariant from ANY
 partial sum `s`), so — exactly as `stepInv_fold_acc` generalized
 `stepInv_fold` — the fold from ANY invariant state with partial sum `acc₀`
 needs only a replayed induction. -/
+
+/-- **The generic-ROW fold.**  From ANY state `g` satisfying the invariant
+    with partial sum `acc₀`, running the first `n ≤ numWin` exponent-window
+    steps of the pass with table family `Tfam` advances the partial sum by
+    the ACTUAL ROW VALUES at the touched branch addresses:
+    `acc₀ + Σ_{l<n} Tfam l (windowₗ(y) + 2^wM·windowₖ(e))` — no row shape
+    imposed (mod-N-reduced families qualify). -/
+theorem expStepInvRow_fold_acc (A : Adder)
+    (wE wM bits numWin numExpWin y e k acc₀ : Nat)
+    (Tfam : Nat → Nat → Nat)
+    (hwM : 0 < wM) (hk : k < numExpWin)
+    (g : Nat → Bool) (hg : ExpStepInv A wE wM bits numWin numExpWin y e acc₀ g) :
+    ∀ n, n ≤ numWin →
+      ExpStepInv A wE wM bits numWin numExpWin y e
+        (acc₀ + ∑ l ∈ Finset.range n,
+          Tfam l (WindowedArith.window wM y l + 2 ^ wM * WindowedArith.window wE e k))
+        (Gate.applyNat
+          (expWindowPassOf A wE wM Tfam bits (1 + 2 * (wE + wM))
+            (1 + 2 * (wE + wM) + A.span bits)
+            (1 + 2 * (wE + wM) + A.span bits + numWin * wM) k n)
+          g) := by
+  intro n
+  induction n with
+  | zero =>
+    intro _
+    rw [Finset.sum_range_zero, Nat.add_zero]
+    show ExpStepInv A wE wM bits numWin numExpWin y e acc₀
+      (Gate.applyNat Gate.I g)
+    rw [Gate.applyNat_I]
+    exact hg
+  | succ n ih =>
+    intro hn
+    have hsplit : expWindowPassOf A wE wM Tfam bits (1 + 2 * (wE + wM))
+          (1 + 2 * (wE + wM) + A.span bits)
+          (1 + 2 * (wE + wM) + A.span bits + numWin * wM) k (n + 1)
+        = Gate.seq
+            (expWindowPassOf A wE wM Tfam bits (1 + 2 * (wE + wM))
+              (1 + 2 * (wE + wM) + A.span bits)
+              (1 + 2 * (wE + wM) + A.span bits + numWin * wM) k n)
+            (expWindowStepOf A wE wM (Tfam n) bits (1 + 2 * (wE + wM))
+              (1 + 2 * (wE + wM) + A.span bits)
+              (1 + 2 * (wE + wM) + A.span bits + numWin * wM) k n) := by
+      unfold expWindowPassOf
+      rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil]
+    rw [hsplit, Gate.applyNat_seq, Finset.sum_range_succ, ← Nat.add_assoc]
+    exact expStepInvRow_step A wE wM bits
+      (Tfam n (WindowedArith.window wM y n + 2 ^ wM * WindowedArith.window wE e k))
+      numWin numExpWin y e k (Tfam n) hwM hk n (by omega) rfl _ _ (ih (by omega))
 
 /-- **The generic fold.**  From ANY state `g` satisfying the invariant with
     partial sum `acc₀`, running the first `n ≤ numWin` exponent-window steps
