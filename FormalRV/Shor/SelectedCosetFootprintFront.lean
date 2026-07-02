@@ -176,8 +176,31 @@ theorem footprint_full_to_controlBasis (wE wM bits numWin nE1 nE2 v e1 e2 eBase2
 #verify_clean FormalRV.Shor.SelectedCosetFootprintFront.controlFrontPerm_e2
 #verify_clean FormalRV.Shor.SelectedCosetFootprintFront.footprint_reindex_eq_cfFun
 #verify_clean FormalRV.Shor.SelectedCosetFootprintFront.footprint_reindexed_to_controlBasis
+/-- **★ The control-front reindex packaged as a finite wire permutation** `Equiv.Perm (Fin dim)`.  Built from
+    `controlFrontPerm_lt` (self-map of `[0,dim)`) + `controlFrontPerm_injective` (injective ⇒ bijective on the
+    finite index set).  HONEST: this is a semantic WIRE-COORDINATE permutation, NOT a resource circuit — it is
+    the finite object needed before making probability/state-reindex claims. -/
+noncomputable def controlFrontWireEquiv (wE wM bits numWin nE1 nE2 eBase2 a b : Nat)
+    (h1 : a ≤ eBaseDefault wE wM bits numWin) (h2 : a + b ≤ eBase2)
+    (hd2 : eBaseDefault wE wM bits numWin + a ≤ eBase2) (hbw : b ≤ nE2 * wE) :
+    Equiv.Perm (Fin (twoBaseExpDimAsym wE wM bits numWin nE1 nE2 eBase2)) :=
+  Equiv.ofBijective
+    (fun i => ⟨controlFrontPerm wE wM bits numWin a b eBase2 i.val,
+      controlFrontPerm_lt wE wM bits numWin nE1 nE2 eBase2 a b i.val hd2 hbw i.isLt⟩)
+    (Finite.injective_iff_bijective.mp (fun i j hij =>
+      Fin.ext (controlFrontPerm_injective wE wM bits numWin a b eBase2 h1 h2 (Fin.mk.inj hij))))
+
+/-- The finite wire equivalence agrees with `controlFrontPerm` on the underlying index. -/
+theorem controlFrontWireEquiv_apply (wE wM bits numWin nE1 nE2 eBase2 a b : Nat)
+    (h1 : a ≤ eBaseDefault wE wM bits numWin) (h2 : a + b ≤ eBase2)
+    (hd2 : eBaseDefault wE wM bits numWin + a ≤ eBase2) (hbw : b ≤ nE2 * wE)
+    (i : Fin (twoBaseExpDimAsym wE wM bits numWin nE1 nE2 eBase2)) :
+    (controlFrontWireEquiv wE wM bits numWin nE1 nE2 eBase2 a b h1 h2 hd2 hbw i : Nat)
+      = controlFrontPerm wE wM bits numWin a b eBase2 i.val := rfl
+
 #verify_clean FormalRV.Shor.SelectedCosetFootprintFront.controlFront_dim_weld
 #verify_clean FormalRV.Shor.SelectedCosetFootprintFront.controlFrontPerm_lt
 #verify_clean FormalRV.Shor.SelectedCosetFootprintFront.footprint_full_to_controlBasis
+#verify_clean FormalRV.Shor.SelectedCosetFootprintFront.controlFrontWireEquiv_apply
 
 end FormalRV.Shor.SelectedCosetFootprintFront
