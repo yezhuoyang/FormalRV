@@ -103,6 +103,24 @@ theorem twoBaseExpInputOfAsym_e1_factors (wE wM bits numWin nE1 nE2 v e1 e2 eBas
     exact twoBaseExpInputOfAsym_e1block wE wM bits numWin nE1 nE2 v e1 e2 eBase2 i hi
   rw [f_to_vec_kron_split3 (eBaseDefault wE wM bits numWin) (nE1 * wE) rest, hmid]
 
+/-- **Logical/padding split of the `e₁` block.**  Under `e₁ < 2^a` (logical width `a = ℓ+m ≤ nE1·wE`), the
+    physical block bit `j` is `e₁.testBit j` for the LOGICAL positions `j < a`, and `false` for the PADDING
+    positions `a ≤ j < nE1·wE` — so padding carries no exponent information (it belongs in the data factor). -/
+theorem twoBaseExpInputOfAsym_e1_padding (wE wM bits numWin nE1 nE2 v e1 e2 eBase2 a j : Nat)
+    (hj1 : a ≤ j) (hj2 : j < nE1 * wE) (he1 : e1 < 2 ^ a) :
+    twoBaseExpInputOfAsym wE wM bits numWin nE1 nE2 v e1 e2 eBase2 (eBaseDefault wE wM bits numWin + j)
+      = false := by
+  rw [twoBaseExpInputOfAsym_e1bit wE wM bits numWin nE1 nE2 v e1 e2 eBase2 j hj2]
+  exact Nat.testBit_lt_two_pow (lt_of_lt_of_le he1 (Nat.pow_le_pow_right (by norm_num) hj1))
+
+/-- **Logical/padding split of the `e₂` block** (analogous, `e₂ < 2^b`, `b = ℓ`). -/
+theorem twoBaseExpInputOfAsym_e2_padding (wE wM bits numWin nE1 nE2 v e1 e2 eBase2 b j : Nat)
+    (hj1 : b ≤ j) (hj2 : j < nE2 * wE) (he2 : e2 < 2 ^ b)
+    (heB2 : expTopIdx wE wM bits numWin nE1 ≤ eBase2) :
+    twoBaseExpInputOfAsym wE wM bits numWin nE1 nE2 v e1 e2 eBase2 (eBase2 + j) = false := by
+  rw [twoBaseExpInputOfAsym_e2bit wE wM bits numWin nE1 nE2 v e1 e2 eBase2 j hj2 heB2]
+  exact Nat.testBit_lt_two_pow (lt_of_lt_of_le he2 (Nat.pow_le_pow_right (by norm_num) hj1))
+
 /-- **★ The `e₁` block factor is the numeric control basis state** `|bitReverseVal (nE1·wE) e₁⟩`.  Combines
     the per-bit read (`_e1bit`) with the bit-order bridge (`f_to_vec_lsb_testBit_eq_basis_bitReverse`).  HONEST:
     the index is `bitReverseVal … e₁`, not `e₁` — `bitReverseVal_involutive` recovers `e₁` after the QFT's
@@ -130,6 +148,8 @@ theorem twoBaseExpInputOfAsym_e2_factor_basis (wE wM bits numWin nE1 nE2 v e1 e2
 #verify_clean FormalRV.Shor.WindowedCircuit.twoBaseExpInputOfAsym_e1block
 #verify_clean FormalRV.Shor.WindowedCircuit.twoBaseExpInputOfAsym_e1bit
 #verify_clean FormalRV.Shor.WindowedCircuit.twoBaseExpInputOfAsym_e2bit
+#verify_clean FormalRV.Shor.WindowedCircuit.twoBaseExpInputOfAsym_e1_padding
+#verify_clean FormalRV.Shor.WindowedCircuit.twoBaseExpInputOfAsym_e2_padding
 #verify_clean FormalRV.Shor.WindowedCircuit.twoBaseExpInputOfAsym_e1_factor_basis
 #verify_clean FormalRV.Shor.WindowedCircuit.twoBaseExpInputOfAsym_e2_factor_basis
 #verify_clean FormalRV.Shor.WindowedCircuit.twoBaseExpInputOfAsym_e1_factors
