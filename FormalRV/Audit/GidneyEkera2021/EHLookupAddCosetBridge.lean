@@ -11,8 +11,12 @@
 
   ★ THIS FILE (Deliverable A): instantiates the PROVEN syntactic off-bad theorem
   `reducedLookupWindowedMul_embedAgreeOff_local` at the EH BRANCH CONSTANT
-  `a := ehModexpGroupTarget g y_inv N e₁ e₂ = (g^e₁·y_inv^e₂) % N` and multiplicand `y := 1` (the paper's
-  coset-encoded accumulation register starts at 1, l.1007-1009).  The conclusion mentions the actual
+  `a := ehModexpGroupTarget g y_inv N e₁ e₂ = (g^e₁·y_inv^e₂) % N` and MULTIPLICAND/CONTROL branch
+  `y := 1`.  ⚠ OBJECT PRECISION: in `cosetInput w bits numWin N cm 0 1` the accumulator is a FRESH
+  `coset(0)` register and `1` is the active MULTIPLIER branch value (the lookup-address register) — this
+  is the OUT-OF-PLACE `acc += a·y` multiplier leg, NOT the paper's in-place accumulation register
+  initialized to one (l.1007-1009; the in-place register is realized by the two-pass
+  `gidneyInPlaceWithSwap`, of which this out-of-place leg is pass 1).  The conclusion mentions the actual
   `uc_eval (Gate.toUCom … (cosetModMulCircuitOf …))` object; the accumulator branch (`branchOfE`/`xCtrl`)
   agrees OFF an explicit bad set `B` with the ideal `cosetState (2^bits) N cm (ehModexpGroupTarget …)`,
   with Born mass ≤ numWin/2^cm on BOTH sides.  No selected representative, no `IsCosetRep`-as-state-equality,
@@ -62,7 +66,9 @@ theorem ehModexpGroupTarget_lt (g y_inv N e1 e2 : Nat) (hN : 0 < N) :
     `cosetModMulCircuitOf cuccaroAdder w bits N a numWin` at the branch constant
     `a := ehModexpGroupTarget g y_inv N e₁ e₂` (mod-N-canonicalized table family
     `tableValue a N w j v = (a·(2^w)^j·v) % N`, every offset `< N` — paper l.667-670), applied via
-    `uc_eval (Gate.toUCom …)` to the coset input with accumulator `coset(0)` and multiplicand `1`,
+    `uc_eval (Gate.toUCom …)` to the coset input with FRESH accumulator `coset(0)` and MULTIPLIER/CONTROL
+    branch value `1` (the out-of-place `acc += a·y` leg — NOT the paper's in-place accumulator-one
+    register, which is the two-pass `gidneyInPlaceWithSwap` composition),
     produces an accumulator branch that agrees OFF the explicit bad set `B` with the ideal
     `cosetState (2^bits) N cm (ehModexpGroupTarget g y_inv N e₁ e₂)` — with Born mass ≤ `numWin/2^cm`
     on BOTH the physical (unreduced running-sum) and ideal sides.

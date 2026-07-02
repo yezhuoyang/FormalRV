@@ -92,12 +92,23 @@
   │   the SUMMED transfer layer (`EHSelectedRepOffBad.summed_good_outcome_transfer`│
   │   + `control_qft_summed_good_transfer`: ONE uniform badY + TOTAL masses ⇒      │
   │   post-QFT `∑_good ideal − (ε₁+ε₂) ≤ ∑_good phys` — replaces the per-outcome   │
-  │   `hmass1`/`hmass2` pattern).  STILL OPEN: the CONTROLLED (exponent-addressed) │
-  │   lookup-add oracle — a gate whose lookup stage reads the exponent windows as  │
-  │   QUANTUM addresses (paper l.1015) with a basis-branch `applyNat` theorem —    │
-  │   the ONLY missing semantic object for the two-register pre-QFT lift; EH       │
-  │   restricted support (`e₁<2^(ℓ+m)`, `e₂<2^ℓ`); the amplified lattice           │
-  │   obligations (ii); the same-object resource/schedule weld.                    │
+  │   `hmass1`/`hmass2` pattern).                                                  │
+  │   (a)-PROGRESS: the exponent-ADDRESSED (controlled) lookup pass EXISTS and has │
+  │   a FULL basis-branch `Gate.applyNat` action theorem for ONE pass              │
+  │   (`ExpWindowPassModN.expWindowPassModNOfSafe_basis_branch`: exponent windows  │
+  │   read from the REGISTER as quantum address bits — paper l.581-582, l.1015 —   │
+  │   accumulator = `(g_k^(window wE e k)·y) % N` EXACTLY, ctrl/low region and     │
+  │   BOTH registers preserved, divider working scratch clean; quotient band =     │
+  │   branch quotient, honest garbage).  STILL OPEN toward the two-register        │
+  │   pre-QFT lift: within (a) the FOLD over all exponent windows, the quotient    │
+  │   uncompute (Bennett/measured), and the COSET/RUNWAY variant (a combined-      │
+  │   address gate over mod-N-REDUCED tables — `expTable` is raw, the reduced      │
+  │   `tableValue` gate has only multiplicand addressing); (b) the layout/reindex  │
+  │   weld to the two-register control⊗data shape; (c) `uc_eval`/WellTyped weld    │
+  │   for the composed pass; (d) ONE control-independent data bad set with (e) a   │
+  │   TOTAL bad-mass bound; (f) the EH restricted support (`e₁<2^(ℓ+m)`,           │
+  │   `e₂<2^ℓ`); plus the amplified lattice obligations (ii) and the same-object   │
+  │   resource/schedule weld.                                                      │
   └──────────────────────────────────────────────────────────────────────────────┘
 -/
 import FormalRV.Audit.GidneyEkera2021.CosetFactoringCircuitPrepared
@@ -108,6 +119,7 @@ import FormalRV.Audit.GidneyEkera2021.EHCosetEncodedMarginal
 import FormalRV.Audit.GidneyEkera2021.EHSelectedCosetOffBad
 import FormalRV.Audit.GidneyEkera2021.EHSelectedRepOffBad
 import FormalRV.Audit.GidneyEkera2021.EHLookupAddCosetBridge
+import FormalRV.Audit.GidneyEkera2021.ExpWindowPassModN
 import FormalRV.Shor.SelectedCosetDataRefute
 
 namespace FormalRV.Audit.GidneyEkera2021.SemanticLedger
@@ -145,5 +157,8 @@ namespace FormalRV.Audit.GidneyEkera2021.SemanticLedger
 #check @FormalRV.Audit.GidneyEkera2021.EHSelectedRepOffBad.summed_good_outcome_transfer
 #check @FormalRV.Audit.GidneyEkera2021.EHSelectedRepOffBad.control_qft_summed_good_transfer
 #print axioms FormalRV.Audit.GidneyEkera2021.EHSelectedRepOffBad.control_qft_summed_good_transfer
+-- ── TIER 3C progress: exponent-ADDRESSED lookup pass, FULL basis-branch action (PROVEN, one pass) ──
+#check @FormalRV.Audit.GidneyEkera2021.ExpWindowPassModN.expWindowPassModNOfSafe_basis_branch
+#print axioms FormalRV.Audit.GidneyEkera2021.ExpWindowPassModN.expWindowPassModNOfSafe_basis_branch
 
 end FormalRV.Audit.GidneyEkera2021.SemanticLedger

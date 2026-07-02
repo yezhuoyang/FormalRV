@@ -87,6 +87,10 @@ import FormalRV.Shor.SelectedCosetAccumulatorBridge
 -- cosetState(target), mass ≤ numWin/2^cm both sides. Per-branch; the controlled (exponent-addressed)
 -- lookup-add oracle is the precise remaining gap toward the two-register lift.
 import FormalRV.Audit.GidneyEkera2021.EHLookupAddCosetBridge
+-- ★ The exponent-ADDRESSED (controlled) lookup pass: exponent windows read from the REGISTER as quantum
+-- address bits; ONE pass + verified divider = EXACT %N branch target, with the FULL basis-branch
+-- Gate.applyNat characterization (registers preserved, working scratch clean, quotient = honest garbage).
+import FormalRV.Audit.GidneyEkera2021.ExpWindowPassModN
 import FormalRV.Audit.GidneyEkera2021.EHSelectedCosetOffBad
 import FormalRV.Audit.GidneyEkera2021.EHSelectedRepOffBad
 import FormalRV.Shor.SelectedCosetDataRefute

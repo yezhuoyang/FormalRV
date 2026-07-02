@@ -34,7 +34,8 @@ namespace FormalRV.Audit.GidneyEkera2021.ExpWindowPassModN
 open FormalRV.Framework FormalRV.Framework.Gate FormalRV.BQAlgo
 open FormalRV.Shor.WindowedCircuit
   (expWindowPassOf expMulInputOf decodeAccOf expTable expWindowPass_correct_cuccaro decodeReg_testBit
-   expStepInv_fold ExpStepInv expMulInputOf_low expMulInputOf_e)
+   expStepInv_fold ExpStepInv expMulInputOf_low expMulInputOf_e expMulInputOf_y expMulInputOf_ctrl
+   encodeReg)
 open FormalRV.Shor.WindowedArith (window)
 open FormalRV.Audit.GidneyEkera2021.DivModNAt (divModNAt divModNAt_decode scratchBase)
 open FormalRV.Shor.GidneyInPlace.Capstone.E2RunwayDivider (flagW qBase)
@@ -140,7 +141,168 @@ theorem expWindowPassModNOfSafe_decode
   rw [hcirc]
   exact hdiv.1
 
+/-- **★★ FULL BASIS-BRANCH CHARACTERIZATION of the exponent-addressed mod-N pass.**  Beyond the
+    accumulator decode (`expWindowPassModNOfSafe_decode`), the composed syntactic circuit
+    `Gate.applyNat (expWindowPassModNOfSafe …)` on the clean windowed input `expMulInputOf … y e`:
+    (1) accumulator band decodes to the branch target `(g_k^(window wE e k)·y) % N` DICTATED BY THE
+    EXPONENT WINDOW read from the register as quantum address bits; (2) the whole low region below the
+    adder block is UNTOUCHED (control qubit, lookup-address wires, AND ancillas); (3) the control qubit
+    reads `true`; (4) the MULTIPLICAND register still encodes `y`; (5) the EXPONENT register still
+    encodes `e` — the branch-selecting address bits are PRESERVED; (6)-(8) the divider's working scratch
+    (carry-in, read band, flag) is CLEAN; (9) the quotient band holds the branch quotient
+    `(g_k^(window wE e k)·y)/N` — honest BRANCH-DEPENDENT GARBAGE, not clean (uncomputing it is the
+    Bennett/measured step of the full oracle, still open).  This is the basis-branch action theorem of
+    the exponent-ADDRESSED (controlled) lookup pass: the gate is ONE fixed circuit independent of `e`,
+    so this characterization is exactly what lifts to superposed exponents. -/
+theorem expWindowPassModNOfSafe_basis_branch
+    (wE wM bits g_k numWin numWinS numExpWin cm N e k y : Nat)
+    (hwM : 0 < wM) (hbits1 : 1 ≤ bits) (hk : k < numExpWin)
+    (hcover : numWin * wM = bits)
+    (hyN : y < N) (hN1 : 1 < N) (hN2 : 2 * N ≤ 2 ^ bits) (hcm : cm ≤ bits)
+    (hbudget : 2 ^ cm * N ≤ 2 ^ bits)
+    (hnowrap : g_k ^ window wE e k * y < N * 2 ^ cm)
+    (hScratchAbove :
+      1 + 2 * (wE + wM) + cuccaroAdder.span bits + numWin * wM + numExpWin * wE
+        ≤ scratchBase wM bits numWinS (1 + 2 * (wE + wM))) :
+    decodeReg (fun i => 1 + 2 * (wE + wM) + 2 * i + 1) bits
+        (Gate.applyNat (expWindowPassModNOfSafe wE wM bits g_k numWin numWinS cm N k)
+          (expMulInputOf cuccaroAdder wE wM bits numWin numExpWin y e))
+      = (g_k ^ window wE e k * y) % N
+    ∧ (∀ p, p < 1 + 2 * (wE + wM) →
+        Gate.applyNat (expWindowPassModNOfSafe wE wM bits g_k numWin numWinS cm N k)
+            (expMulInputOf cuccaroAdder wE wM bits numWin numExpWin y e) p
+          = expMulInputOf cuccaroAdder wE wM bits numWin numExpWin y e p)
+    ∧ Gate.applyNat (expWindowPassModNOfSafe wE wM bits g_k numWin numWinS cm N k)
+        (expMulInputOf cuccaroAdder wE wM bits numWin numExpWin y e) ulookup_ctrl_idx = true
+    ∧ (∀ i, i < numWin * wM →
+        Gate.applyNat (expWindowPassModNOfSafe wE wM bits g_k numWin numWinS cm N k)
+            (expMulInputOf cuccaroAdder wE wM bits numWin numExpWin y e)
+            (1 + 2 * (wE + wM) + cuccaroAdder.span bits + i) = y.testBit i)
+    ∧ (∀ i, i < numExpWin * wE →
+        Gate.applyNat (expWindowPassModNOfSafe wE wM bits g_k numWin numWinS cm N k)
+            (expMulInputOf cuccaroAdder wE wM bits numWin numExpWin y e)
+            (1 + 2 * (wE + wM) + cuccaroAdder.span bits + numWin * wM + i) = e.testBit i)
+    ∧ Gate.applyNat (expWindowPassModNOfSafe wE wM bits g_k numWin numWinS cm N k)
+        (expMulInputOf cuccaroAdder wE wM bits numWin numExpWin y e)
+        (scratchBase wM bits numWinS (1 + 2 * (wE + wM))) = false
+    ∧ (∀ i, i < bits →
+        Gate.applyNat (expWindowPassModNOfSafe wE wM bits g_k numWin numWinS cm N k)
+            (expMulInputOf cuccaroAdder wE wM bits numWin numExpWin y e)
+            (scratchBase wM bits numWinS (1 + 2 * (wE + wM)) + (2 * i + 2)) = false)
+    ∧ Gate.applyNat (expWindowPassModNOfSafe wE wM bits g_k numWin numWinS cm N k)
+        (expMulInputOf cuccaroAdder wE wM bits numWin numExpWin y e)
+        (scratchBase wM bits numWinS (1 + 2 * (wE + wM)) + flagW bits) = false
+    ∧ (∀ q, q < cm →
+        Gate.applyNat (expWindowPassModNOfSafe wE wM bits g_k numWin numWinS cm N k)
+            (expMulInputOf cuccaroAdder wE wM bits numWin numExpWin y e)
+            (scratchBase wM bits numWinS (1 + 2 * (wE + wM)) + (qBase bits + q))
+          = ((g_k ^ window wE e k * y) / N).testBit q) := by
+  set q_start := 1 + 2 * (wE + wM) with hq
+  set inp := expMulInputOf cuccaroAdder wE wM bits numWin numExpWin y e with hinp
+  set s1 := Gate.applyNat (ehWindowPass wE wM bits g_k numWin k) inp with hs1
+  set v := g_k ^ window wE e k * y with hvdef
+  have hspan : cuccaroAdder.span bits = 2 * bits + 1 := rfl
+  have hc0 : ulookup_ctrl_idx = 0 := rfl
+  have hNle : N ≤ 2 ^ bits := by omega
+  have hy : y < 2 ^ (wM * numWin) := by rw [Nat.mul_comm wM numWin, hcover]; omega
+  have hcomm : N * 2 ^ cm = 2 ^ cm * N := Nat.mul_comm _ _
+  have hvb : v < 2 ^ bits := by omega
+  -- accumulator value after the pass = v
+  have hpass : decodeAccOf cuccaroAdder s1 q_start bits = v % 2 ^ bits :=
+    expWindowPass_correct_cuccaro wE wM bits g_k numWin numExpWin y e k hwM hk hy
+  have hda : decodeAccOf cuccaroAdder s1 q_start bits
+      = decodeReg (fun i => q_start + 2 * i + 1) bits s1 := rfl
+  have hdec : decodeReg (fun i => q_start + 2 * i + 1) bits s1 = v := by
+    rw [← hda, hpass, Nat.mod_eq_of_lt hvb]
+  have hj : v / N < 2 ^ cm := by rw [Nat.div_lt_iff_lt_mul (by omega : 0 < N)]; omega
+  have hz : v % N < N := Nat.mod_lt _ (by omega)
+  have hvzj : v % N + v / N * N = v := by
+    have h := Nat.mod_add_div v N
+    have hc : N * (v / N) = v / N * N := Nat.mul_comm _ _
+    omega
+  have h_data : ∀ i, i < bits → s1 (q_start + 2 * i + 1) = (v % N + v / N * N).testBit i := by
+    intro i hi
+    rw [hvzj, ← hdec]
+    exact (decodeReg_testBit (fun i => q_start + 2 * i + 1) bits s1 i hi).symm
+  have hS : q_start + 2 * bits + 1 ≤ scratchBase wM bits numWinS q_start := by
+    unfold scratchBase; omega
+  have hScr : ∀ p, scratchBase wM bits numWinS q_start ≤ p → s1 p = false := by
+    intro p hps
+    exact ehWindowPass_high_clean wE wM bits g_k numWin numExpWin y e k p hwM hk (by omega)
+  have h_cin : s1 (scratchBase wM bits numWinS q_start) = false := hScr _ (le_refl _)
+  have h_read : ∀ i, i < bits →
+      s1 (scratchBase wM bits numWinS q_start + (2 * i + 2)) = false :=
+    fun i _ => hScr _ (by omega)
+  have h_flag : s1 (scratchBase wM bits numWinS q_start + flagW bits) = false := hScr _ (by omega)
+  have h_quot : ∀ q, q < cm →
+      s1 (scratchBase wM bits numWinS q_start + (qBase bits + q)) = false :=
+    fun q _ => hScr _ (by omega)
+  -- the frame of the PASS: off the adder block the state equals the input
+  have hclean : cuccaroAdder.ancClean inp bits q_start := by
+    show inp q_start = false
+    exact expMulInputOf_low cuccaroAdder wE wM bits numWin numExpWin y e _
+      (by unfold ulookup_ctrl_idx; omega) (by omega)
+  obtain ⟨hF, _, _, _⟩ :=
+    expStepInv_fold cuccaroAdder wE wM bits g_k numWin numExpWin y e k hwM hk hclean numWin (le_refl _)
+  have hFrame : ∀ p, ¬ inBlock q_start (cuccaroAdder.span bits) p → s1 p = inp p := by
+    intro p hp
+    show Gate.applyNat (ehWindowPass wE wM bits g_k numWin k) inp p = inp p
+    simp only [ehWindowPass]
+    exact hF p hp
+  -- the divider's full conclusion
+  obtain ⟨hdec', hquot, hcin', hread', hflag', hframe, _⟩ :=
+    divModNAt_decode wM bits numWinS cm N q_start (v % N) (v / N) s1
+      hbits1 (by omega : 0 < N) hcm hbudget hz hj hS h_data h_cin h_read h_flag h_quot
+  have hout : Gate.applyNat (expWindowPassModNOfSafe wE wM bits g_k numWin numWinS cm N k) inp
+      = Gate.applyNat (divModNAt wM bits numWinS cm N q_start) s1 := rfl
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · -- (1) accumulator decode
+    rw [hout]
+    exact hdec'
+  · -- (2) low frame (below the adder block)
+    intro p hp
+    rw [hout, hframe p (Or.inl (by omega)),
+        hFrame p (by unfold inBlock; omega)]
+  · -- (3) control qubit reads true
+    rw [hout, hframe _ (Or.inl (by rw [hc0]; omega)),
+        hFrame _ (by unfold inBlock; rw [hc0]; omega)]
+    exact expMulInputOf_ctrl cuccaroAdder wE wM bits numWin numExpWin y e
+  · -- (4) multiplicand register preserved
+    intro i hi
+    rw [hout, hframe _ (Or.inr ⟨by omega, by omega⟩),
+        hFrame _ (by unfold inBlock; omega), hinp,
+        expMulInputOf_y cuccaroAdder wE wM bits numWin numExpWin y e _
+          (by rw [hc0]; omega) (by omega)]
+    unfold encodeReg
+    rw [if_pos (by omega)]
+    congr 1
+    omega
+  · -- (5) exponent register preserved
+    intro i hi
+    rw [hout, hframe _ (Or.inr ⟨by omega, by omega⟩),
+        hFrame _ (by unfold inBlock; omega), hinp,
+        expMulInputOf_e cuccaroAdder wE wM bits numWin numExpWin y e _ (by omega)]
+    unfold encodeReg
+    rw [if_pos (by omega)]
+    congr 1
+    omega
+  · -- (6) carry-in clean
+    rw [hout]
+    exact hcin'
+  · -- (7) read band clean
+    intro i hi
+    rw [hout]
+    exact hread' i hi
+  · -- (8) flag clean
+    rw [hout]
+    exact hflag'
+  · -- (9) quotient band = branch quotient (honest garbage)
+    intro q hq'
+    rw [hout]
+    exact hquot q hq'
+
 #verify_clean FormalRV.Audit.GidneyEkera2021.ExpWindowPassModN.ehWindowPass_high_clean
 #verify_clean FormalRV.Audit.GidneyEkera2021.ExpWindowPassModN.expWindowPassModNOfSafe_decode
+#verify_clean FormalRV.Audit.GidneyEkera2021.ExpWindowPassModN.expWindowPassModNOfSafe_basis_branch
 
 end FormalRV.Audit.GidneyEkera2021.ExpWindowPassModN
