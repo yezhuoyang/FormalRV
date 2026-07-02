@@ -29,10 +29,11 @@ namespace FormalRV.Shor.SelectedCosetFootprintSuperposition
 
 open scoped BigOperators
 open FormalRV.Framework (uc_eval f_to_vec kron_vec basis_vector basis_vector_apply f_to_vec_apply
-  funbool_to_nat funbool_to_nat_testBit funbool_to_nat_congr)
+  funbool_to_nat funbool_to_nat_testBit funbool_to_nat_congr Gate)
+open FormalRV.BQAlgo (Gate.toUCom)
 open FormalRV.SQIRPort (bit_reversal_swaps map_qubits)
 open FormalRV.Shor.WindowedCircuit (twoBaseExpInputOfAsym twoBaseExpDimAsym eBaseDefault expTopIdx
-  twoBaseAsymCosetInputState)
+  twoBaseAsymCosetInputState twoBaseWindowedExpGateAsym twoBaseWindowedExpGateAsym_on_cosetWindowState)
 open FormalRV.Shor.SelectedCosetFootprintFront (controlFrontPerm dwFull footprint_full_to_controlBasis
   controlFrontWireEquiv controlFrontWireEquiv_apply controlFront_dim_weld)
 open FormalRV.QFT.TwoRegisterQFT (controlBasis)
@@ -240,11 +241,91 @@ theorem twoBaseAsymCosetInputState_reindex_weld
   refine funbool_to_nat_congr _ _ _ (fun p hp => ?_)
   simp only [extendBool, dif_pos hp, Function.comp_apply, controlFrontWireEquiv_apply]
 
+/-- `Matrix`-typed wrapper for `permState` (so the adapter matrix products resolve; defeq to `permState`). -/
+noncomputable def permStateM {dim : Nat} (σ : Equiv.Perm (Fin (2 ^ dim)))
+    (s : Matrix (Fin (2 ^ dim)) (Fin 1) ℂ) : Matrix (Fin (2 ^ dim)) (Fin 1) ℂ :=
+  permState σ s
+
+/-- `Matrix`-typed wrapper for `QState.cast` (defeq to `QState.cast`). -/
+noncomputable def castM {p q : Nat} (h : p = q) (s : Matrix (Fin p) (Fin 1) ℂ) :
+    Matrix (Fin q) (Fin 1) ℂ :=
+  FormalRV.SQIRPort.QState.cast h s
+
+/-- Local cast round-trip `QState.cast h.symm (QState.cast h s) = s` (avoids importing `QPEStageDecomp`). -/
+theorem qstate_cast_cast_local {p q : Nat} (h : p = q) (s : Matrix (Fin p) (Fin 1) ℂ) :
+    FormalRV.SQIRPort.QState.cast h.symm (FormalRV.SQIRPort.QState.cast h s) = s := by
+  funext i col
+  have hcol : col = 0 := Subsingleton.elim _ _
+  subst hcol
+  show s (Fin.cast h.symm (Fin.cast h.symm.symm i)) 0 = s i 0
+  have hi : (Fin.cast h.symm (Fin.cast h.symm.symm i)) = i := by apply Fin.ext; rfl
+  rw [hi]
+
+/-! ### Deliverable — the ACTUAL post-oracle control-front factorization -/
+
+/-- **★★ POST-ORACLE control-front factorization.**  The ACTUAL asymmetric selected-coset syntactic circuit
+    `uc_eval (Gate.toUCom … (twoBaseWindowedExpGateAsym …))` applied to the coset-window input, then the
+    control-front induced reindex (`permState (wireBasisPerm … controlFrontWireEquiv).symm`, undone dimension
+    cast), then the two real bit-reversal adapter layers, equals the compact two-register sum
+    `∑_{y,e₁,e₂} c e₁ e₂ y • (controlBasis a b e₁ e₂) ⊗ dataFactor(finalY e₁ e₂ y)` — the shape the QFT/off-bad
+    route consumes.  Composes `twoBaseWindowedExpGateAsym_on_cosetWindowState` (physical output),
+    `twoBaseAsymCosetInputState_reindex_weld` (actual-state reindex), the cast round-trip, and
+    `cosetInputReindexed_to_controlBasis`.  Full allocated window (`a = nE1·wE`, `b = nE2·wE`).
+
+    HONEST SCOPE: this closes the post-oracle COORDINATE / two-register-shape layer only.  It does NOT discharge
+    `selectedCoset_accumulator_wrap_offBad`, the coset/runway off-bad deviation, the EH restricted support
+    (`e₁ < 2^(ℓ+m)`, `e₂ < 2^ℓ`), or the resource/schedule weld. -/
+theorem postOracle_controlFront_factorization
+    (wE wM bits numWin nE1 nE2 g ginv y_inv y_inv_inv N cm eBase2 : Nat) (c : ℕ → ℕ → ℕ → ℂ)
+    (hwE : 0 < wE) (hwM : 0 < wM) (hnE1 : 0 < nE1) (hnE2 : 0 < nE2) (hnE12 : nE2 ≤ nE1)
+    (hbits : numWin * wM = bits) (hb1 : 1 ≤ bits) (hN : 0 < N)
+    (hg : g * ginv % 2 ^ bits = 1) (hyi : y_inv * y_inv_inv % 2 ^ bits = 1)
+    (heB2 : expTopIdx wE wM bits numWin nE1 ≤ eBase2)
+    (hnowrap1 : ∀ y ∈ cosetWindow (2 ^ bits) N cm 1, ∀ e1, e1 < (2 ^ wE) ^ nE1 →
+      g ^ e1 * (y : Nat) < 2 ^ bits)
+    (hnowrap2 : ∀ y ∈ cosetWindow (2 ^ bits) N cm 1, ∀ e1 e2, e1 < (2 ^ wE) ^ nE1 →
+      e2 < (2 ^ wE) ^ nE2 → y_inv ^ e2 * (g ^ e1 * (y : Nat) % 2 ^ bits) < 2 ^ bits)
+    (h1 : nE1 * wE ≤ eBaseDefault wE wM bits numWin) (h2 : nE1 * wE + nE2 * wE ≤ eBase2)
+    (hd2 : eBaseDefault wE wM bits numWin + nE1 * wE ≤ eBase2) (hbw : nE2 * wE ≤ nE2 * wE)
+    (hab : nE1 * wE + nE2 * wE ≤ twoBaseExpDimAsym wE wM bits numWin nE1 nE2 eBase2)
+    (hgeb : nE1 * wE + nE2 * wE ≤ eBaseDefault wE wM bits numWin) :
+    uc_eval (map_qubits (fun q => nE1 * wE + q)
+          (map_qubits (fun q => q) (bit_reversal_swaps (nE2 * wE))
+            : FormalRV.Framework.BaseUCom (nE2 * wE
+                + dwFull wE wM bits numWin nE1 nE2 eBase2 (nE1 * wE) (nE2 * wE)))
+          : FormalRV.Framework.BaseUCom (nE1 * wE
+              + (nE2 * wE + dwFull wE wM bits numWin nE1 nE2 eBase2 (nE1 * wE) (nE2 * wE))))
+        * (uc_eval (map_qubits (fun q => q) (bit_reversal_swaps (nE1 * wE))
+              : FormalRV.Framework.BaseUCom (nE1 * wE
+                  + (nE2 * wE + dwFull wE wM bits numWin nE1 nE2 eBase2 (nE1 * wE) (nE2 * wE))))
+            * castM
+                  (congrArg (fun n => 2 ^ n) (reindex_dim_eq wE wM bits numWin nE1 nE2 eBase2 hab)).symm
+                  (permStateM (wireBasisPerm (twoBaseExpDimAsym wE wM bits numWin nE1 nE2 eBase2)
+                      (controlFrontWireEquiv wE wM bits numWin nE1 nE2 eBase2 (nE1 * wE) (nE2 * wE)
+                        h1 h2 hd2 hbw)).symm
+                    (uc_eval (Gate.toUCom (twoBaseExpDimAsym wE wM bits numWin nE1 nE2 eBase2)
+                        (twoBaseWindowedExpGateAsym wE wM bits numWin g ginv y_inv y_inv_inv nE1 nE2 eBase2))
+                      * twoBaseAsymCosetInputState wE wM bits numWin nE1 nE2 N cm eBase2 c (fun _ _ y => y))))
+      = ∑ y ∈ cosetWindow (2 ^ bits) N cm 1,
+          ∑ e1 ∈ Finset.range (2 ^ (nE1 * wE)), ∑ e2 ∈ Finset.range (2 ^ (nE2 * wE)),
+            c e1 e2 (y : Nat) • controlBasisTerm wE wM bits numWin nE1 nE2 eBase2 (nE1 * wE) (nE2 * wE)
+              (y_inv ^ e2 * (g ^ e1 * (y : Nat) % 2 ^ bits) % 2 ^ bits) e1 e2 := by
+  simp only [permStateM, castM]
+  rw [twoBaseWindowedExpGateAsym_on_cosetWindowState wE wM bits numWin nE1 nE2 g ginv y_inv y_inv_inv
+        N cm eBase2 c hwE hwM hnE1 hnE2 hnE12 hbits hb1 hN hg hyi heB2 hnowrap1 hnowrap2,
+      twoBaseAsymCosetInputState_reindex_weld wE wM bits numWin nE1 nE2 N cm eBase2 c
+        (fun e1 e2 y => y_inv ^ e2 * (g ^ e1 * y % 2 ^ bits) % 2 ^ bits) h1 h2 hd2 hbw hab,
+      qstate_cast_cast_local (congrArg (fun n => 2 ^ n) (reindex_dim_eq wE wM bits numWin nE1 nE2 eBase2 hab))]
+  exact cosetInputReindexed_to_controlBasis wE wM bits numWin nE1 nE2 N cm eBase2 (nE1 * wE) (nE2 * wE) c
+    (fun e1 e2 y => y_inv ^ e2 * (g ^ e1 * y % 2 ^ bits) % 2 ^ bits)
+    (Nat.mul_pos hnE1 hwE) (Nat.mul_pos hnE2 hwE) (le_refl _) (le_refl _) hgeb hd2 heB2
+
 #verify_clean FormalRV.Shor.SelectedCosetFootprintSuperposition.cosetInputReindexed_to_controlBasis
 #verify_clean FormalRV.Shor.SelectedCosetFootprintSuperposition.funbool_to_nat_comp_testBit
 #verify_clean FormalRV.Shor.SelectedCosetFootprintSuperposition.permState_basis_vector
 #verify_clean FormalRV.Shor.SelectedCosetFootprintSuperposition.f_to_vec_eq_basis_funboolEquiv
 #verify_clean FormalRV.Shor.SelectedCosetFootprintSuperposition.permState_wireBasisPerm_f_to_vec
 #verify_clean FormalRV.Shor.SelectedCosetFootprintSuperposition.twoBaseAsymCosetInputState_reindex_weld
+#verify_clean FormalRV.Shor.SelectedCosetFootprintSuperposition.postOracle_controlFront_factorization
 
 end FormalRV.Shor.SelectedCosetFootprintSuperposition
