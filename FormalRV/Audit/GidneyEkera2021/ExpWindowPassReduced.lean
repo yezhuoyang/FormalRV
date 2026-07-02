@@ -32,12 +32,33 @@
     from accumulator value `acc₀`, decode = `acc₀ + S`: on band values the gate REALIZES the
     window-SHIFT map `acc₀ ↦ acc₀ + S`, the exact map the coset off-bad engines consume.
 
-  ⚠ HONEST SCOPE / the PRECISE remaining step toward the STATE-level one-pass coset off-bad theorem:
-  the coset-band SUPERPOSITION input at this layout — the full-footprint round-trip (all wires, not
-  just the decoded band) and the footprint↔(band ⊗ rest) kron factorization, which then feed
-  `accMapState_shift_offBad_cosetState` / `cosetState_windowedMul_embed_off` (target `cosetState`,
-  mass `≤ numWin/2^cm`).  Value arithmetic is DONE; what remains is state plumbing.  No shadow
-  states, no selected representative, no `IsCosetRep`-as-state-equality anywhere.
+  ★ STATE-LEVEL one-pass coset off-bad — LANDED (`ehWindowPassReduced_roundTrip` +
+    `ehWindowPassReduced_onePass_coset_offBad`): the genuine `uc_eval (Gate.toUCom … (ehWindowPassReduced
+    …))` on the coset-band input agrees off an explicit bad set with `cosetState … ((1+S)%N)`, mass
+    `≤ numWin/2^cm` on both sides (Born algebra transported from `accMapState_shift_offBad_cosetState`
+    through the injective `bandEmbed`; the wrap bad set is intact — the sizing budget only holds the
+    shifted window).
+
+  ★ CONTROL-INDEPENDENT bad set — LANDED (`ehWindowPassReduced_onePass_coset_offBad_univ`): the off-bad
+    theorem now uses the NAMED, S-independent universal set
+    `(accTopWrapBad bits N cm numWin).image bandEmbed` (from
+    `SelectedCosetAccumulatorBridge.accMapState_shift_offBad_cosetState_univ`), the shape a post-QFT
+    `DataRelabelAgreeOff` requires (one bad set for all branch shifts).
+
+  ⚠ HONEST SCOPE / the PRECISE remaining steps toward the TWO-REGISTER pre-QFT `DataRelabelAgreeOff`
+    (theorem-shaped blockers, not prose):
+    (B) `e` is a CLASSICAL Nat index of THIS single-`k` gate (baked into `cosetBandState … y e` and into
+        the table family via `window wE e k`).  A `DataRelabelAgreeOff` over the two-register state needs
+        the EXPONENT REGISTER promoted to a genuine control superposition `∑_e c_e |e⟩ ⊗ (data_e)`; that
+        requires a gate whose lookup stage reads the exponent register coherently and a controlled action
+        theorem `|e⟩ ⊗ cosetBandData ↦ |e⟩ ⊗ (branch-e output)` — not available for the current gate,
+        which fixes `e` as a parameter.
+    (C) even with (B), the two-register `jointIdx` split of `DataRelabelAgreeOff` is CONTIGUOUS
+        (control high, data low), whereas the accumulator band here is INTERLEAVED (augend wires at
+        `q_start + 2i + 1`); so the `SelectedCosetFootprintSuperposition` contiguous control⊗data
+        wire-perm/kron machinery does not apply verbatim — a reindex for the interleaved band is needed.
+    Plus the fold over exponent windows `k`.  No shadow states, no selected representative, no
+    `IsCosetRep`-as-state-equality anywhere.
 
   Kernel-clean: no `sorry`, no `native_decide`, no axioms beyond the prelude.
 -/
@@ -65,7 +86,8 @@ open FormalRV.Shor.GidneyInPlace.CosetFoldWindowed (idealAcc_modEq_runningSum ru
 open FormalRV.Shor.GidneyInPlace.CosetClass (cosetWindow mem_cosetWindow)
 open FormalRV.Shor.GidneyInPlace.ApproxOp (cosetState)
 open FormalRV.Shor.CosetBornWeight (bornWeightOn)
-open FormalRV.Shor.SelectedCosetAccumulatorBridge (accMapState accMapState_shift_offBad_cosetState)
+open FormalRV.Shor.SelectedCosetAccumulatorBridge (accMapState accMapState_shift_offBad_cosetState
+  accTopWrapBad accMapState_shift_offBad_cosetState_univ)
 
 /-- **The mod-N-REDUCED combined-address two-level table**: the raw Gidney table row, canonicalized
     into `[0, N)` (paper l.667-670).  High address bits = exponent window, low = multiplicand window. -/
@@ -638,8 +660,121 @@ theorem ehWindowPassReduced_onePass_coset_offBad
             w 0) := Finset.sum_congr rfl (fun w _ => by rw [hideal w])
       _ ≤ (numWin : ℝ) / 2 ^ cm := hm2
 
+/-- **★★ ONE-PASS coset off-bad with the CONTROL-INDEPENDENT bad set** (Deliverable A, gate level).  Same
+    as `ehWindowPassReduced_onePass_coset_offBad`, but the data bad set is the NAMED, S-independent
+    `(accTopWrapBad bits N cm numWin).image bandEmbed` — the image of the universal top-wrap band — rather
+    than an existential per-branch set.  This is the shape a post-QFT `DataRelabelAgreeOff` needs: ONE bad
+    set that survives the exponent/control separation (it depends only on `bits, N, cm, numWin`, not on the
+    branch shift `S`).  Born mass ≤ numWin/2^cm on both sides, agreement off the set. -/
+theorem ehWindowPassReduced_onePass_coset_offBad_univ
+    (wE wM bits g_k N numWin numExpWin cm y e k : Nat)
+    (hwM : 0 < wM) (hk : k < numExpWin) (hwEM : 0 < wE + wM) (hb1 : 1 ≤ bits)
+    (hN : 0 < N) (hnw : 0 < numWin)
+    (hbudget : 1 + (2 ^ cm - 1) * N + numWin * N ≤ 2 ^ bits) :
+    (∀ i, i ∉ (accTopWrapBad bits N cm numWin).image (bandEmbed wE wM bits numWin numExpWin y e) →
+        (uc_eval (Gate.toUCom (expTopIdx wE wM bits numWin numExpWin)
+              (ehWindowPassReduced wE wM bits g_k N numWin k))
+            * cosetBandState wE wM bits numWin numExpWin N cm 1 y e) i 0
+          = cosetBandState wE wM bits numWin numExpWin N cm
+              ((1 + runningSum (cosetWindowConst (g_k ^ window wE e k % N) N wM y) numWin) % N)
+              y e i 0)
+    ∧ bornWeightOn
+        (uc_eval (Gate.toUCom (expTopIdx wE wM bits numWin numExpWin)
+            (ehWindowPassReduced wE wM bits g_k N numWin k))
+          * cosetBandState wE wM bits numWin numExpWin N cm 1 y e)
+        ((accTopWrapBad bits N cm numWin).image (bandEmbed wE wM bits numWin numExpWin y e))
+        ≤ (numWin : ℝ) / 2 ^ cm
+    ∧ bornWeightOn
+        (cosetBandState wE wM bits numWin numExpWin N cm
+          ((1 + runningSum (cosetWindowConst (g_k ^ window wE e k % N) N wM y) numWin) % N)
+          y e)
+        ((accTopWrapBad bits N cm numWin).image (bandEmbed wE wM bits numWin numExpWin y e))
+        ≤ (numWin : ℝ) / 2 ^ cm := by
+  classical
+  have hrs := runningSum_lt (cosetWindowConst (g_k ^ window wE e k % N) N wM y) N
+    (fun i => cosetWindowConst_lt _ N wM y hN i) numWin hnw
+  obtain ⟨hag, hm1, hm2⟩ := accMapState_shift_offBad_cosetState_univ bits N cm
+    (runningSum (cosetWindowConst (g_k ^ window wE e k % N) N wM y) numWin) numWin hN hrs
+  have hvyP : ∀ v ∈ cosetWindow (2 ^ bits) N cm 1,
+      (v : Nat) + runningSum (cosetWindowConst (g_k ^ window wE e k % N) N wM y) numWin
+        < 2 ^ bits := by
+    intro v hv
+    obtain ⟨j, hj, hvval⟩ := (mem_cosetWindow (2 ^ bits) N cm 1 hN v).mp hv
+    have hjN : j * N ≤ (2 ^ cm - 1) * N := Nat.mul_le_mul (by omega) (le_refl N)
+    omega
+  have hvyI : ∀ v ∈ cosetWindow (2 ^ bits) N cm
+      ((1 + runningSum (cosetWindowConst (g_k ^ window wE e k % N) N wM y) numWin) % N),
+      (v : Nat) < 2 ^ bits := fun v _ => v.isLt
+  have hpost := ehWindowPassReduced_on_cosetBandState wE wM bits g_k N numWin numExpWin cm y e k
+    hwM hk hwEM hb1 hN hnw hbudget
+  have hphys : ∀ w : Fin (2 ^ bits),
+      (uc_eval (Gate.toUCom (expTopIdx wE wM bits numWin numExpWin)
+            (ehWindowPassReduced wE wM bits g_k N numWin k))
+          * cosetBandState wE wM bits numWin numExpWin N cm 1 y e)
+        (bandEmbed wE wM bits numWin numExpWin y e w) 0
+      = accMapState bits N cm 1
+          (fun v => v + runningSum (cosetWindowConst (g_k ^ window wE e k % N) N wM y) numWin)
+          w 0 := by
+    intro w
+    rw [hpost]
+    exact cosetBand_sum_apply_embed wE wM bits numWin numExpWin N cm 1 y e
+      (fun v => v + runningSum (cosetWindowConst (g_k ^ window wE e k % N) N wM y) numWin)
+      hvyP w
+  have hideal : ∀ w : Fin (2 ^ bits),
+      cosetBandState wE wM bits numWin numExpWin N cm
+          ((1 + runningSum (cosetWindowConst (g_k ^ window wE e k % N) N wM y) numWin) % N)
+          y e (bandEmbed wE wM bits numWin numExpWin y e w) 0
+      = cosetState (2 ^ bits) N cm
+          ((1 + runningSum (cosetWindowConst (g_k ^ window wE e k % N) N wM y) numWin) % N)
+          w 0 := by
+    intro w
+    rw [← accMapState_id_eq_cosetState bits N cm _ hN]
+    exact cosetBand_sum_apply_embed wE wM bits numWin numExpWin N cm _ y e (fun v => v) hvyI w
+  refine ⟨?_, ?_, ?_⟩
+  · intro i hiB
+    by_cases hex : ∃ w : Fin (2 ^ bits), i = bandEmbed wE wM bits numWin numExpWin y e w
+    · obtain ⟨w, rfl⟩ := hex
+      have hw0 : w ∉ accTopWrapBad bits N cm numWin := fun hw =>
+        hiB (Finset.mem_image_of_mem (bandEmbed wE wM bits numWin numExpWin y e) hw)
+      rw [hphys w, hideal w]
+      exact hag w hw0
+    · simp only [not_exists] at hex
+      have hL := cosetBand_sum_apply_offEmbed wE wM bits numWin numExpWin N cm 1 y e
+        (fun v => v + runningSum (cosetWindowConst (g_k ^ window wE e k % N) N wM y) numWin) hvyP i hex
+      have hR := cosetBand_sum_apply_offEmbed wE wM bits numWin numExpWin N cm
+        ((1 + runningSum (cosetWindowConst (g_k ^ window wE e k % N) N wM y) numWin) % N) y e
+        (fun v => v) hvyI i hex
+      rw [hpost, hL]
+      exact hR.symm
+  · show (∑ i ∈ (accTopWrapBad bits N cm numWin).image
+        (bandEmbed wE wM bits numWin numExpWin y e), Complex.normSq _) ≤ _
+    rw [Finset.sum_image
+          (fun w _ w' _ h => bandEmbed_injective wE wM bits numWin numExpWin y e h)]
+    calc (∑ w ∈ accTopWrapBad bits N cm numWin, Complex.normSq
+            ((uc_eval (Gate.toUCom (expTopIdx wE wM bits numWin numExpWin)
+                  (ehWindowPassReduced wE wM bits g_k N numWin k))
+                * cosetBandState wE wM bits numWin numExpWin N cm 1 y e)
+              (bandEmbed wE wM bits numWin numExpWin y e w) 0))
+        = ∑ w ∈ accTopWrapBad bits N cm numWin, Complex.normSq (accMapState bits N cm 1
+            (fun v => v + runningSum (cosetWindowConst (g_k ^ window wE e k % N) N wM y) numWin)
+            w 0) := Finset.sum_congr rfl (fun w _ => by rw [hphys w])
+      _ ≤ (numWin : ℝ) / 2 ^ cm := hm1
+  · show (∑ i ∈ (accTopWrapBad bits N cm numWin).image
+        (bandEmbed wE wM bits numWin numExpWin y e), Complex.normSq _) ≤ _
+    rw [Finset.sum_image
+          (fun w _ w' _ h => bandEmbed_injective wE wM bits numWin numExpWin y e h)]
+    calc (∑ w ∈ accTopWrapBad bits N cm numWin, Complex.normSq
+            (cosetBandState wE wM bits numWin numExpWin N cm
+              ((1 + runningSum (cosetWindowConst (g_k ^ window wE e k % N) N wM y) numWin) % N)
+              y e (bandEmbed wE wM bits numWin numExpWin y e w) 0))
+        = ∑ w ∈ accTopWrapBad bits N cm numWin, Complex.normSq (cosetState (2 ^ bits) N cm
+            ((1 + runningSum (cosetWindowConst (g_k ^ window wE e k % N) N wM y) numWin) % N)
+            w 0) := Finset.sum_congr rfl (fun w _ => by rw [hideal w])
+      _ ≤ (numWin : ℝ) / 2 ^ cm := hm2
+
 #verify_clean FormalRV.Shor.WindowedCircuit.expStepInvRow_step
 #verify_clean FormalRV.Shor.WindowedCircuit.expStepInvRow_fold_acc
+#verify_clean FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.ehWindowPassReduced_onePass_coset_offBad_univ
 #verify_clean FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.ehWindowPassReduced_decode_branch_sum_acc
 #verify_clean FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.ehWindowPassReduced_roundTrip
 #verify_clean FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.bandEmbed_injective

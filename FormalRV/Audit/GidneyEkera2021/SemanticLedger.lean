@@ -119,15 +119,21 @@
   │   ≤ numWin/2^cm both sides (Born algebra transported from                       │
   │   `accMapState_shift_offBad_cosetState` through the injective `bandEmbed`; the  │
   │   bad set is the top-wrap reps, NOT erased — the sizing budget only holds the   │
-  │   shifted window in the register).  STILL OPEN toward the two-register pre-QFT  │
-  │   lift: (a-i) the FOLD over exponent windows k (out-of-place → in-place         │
-  │   composition), (a-ii) the quotient uncompute for the exact layer; (b) the     │
-  │   two-register control⊗data reindex of the coset-band state (a single fixed    │
-  │   k: e is a classical index of THIS gate — need the exponent register lifted   │
-  │   to a control superposition); (d) ONE control-independent data bad set (union │
-  │   over k) with (e) a TOTAL bad-mass bound; (f) the EH restricted support        │
-  │   (`e₁<2^(ℓ+m)`, `e₂<2^ℓ`); plus the amplified lattice obligations (ii) and     │
-  │   the same-object resource/schedule weld.                                      │
+  │   shifted window in the register).  CONTROL-INDEPENDENT bad set — LANDED        │
+  │   (`ehWindowPassReduced_onePass_coset_offBad_univ` +                            │
+  │   `SelectedCosetAccumulatorBridge.accMapState_shift_offBad_cosetState_univ`):    │
+  │   the NAMED universal set `accTopWrapBad bits N cm numWin` (window index in the │
+  │   bottom/top band) works OFF for EVERY shift `S < numWin·N`, mass ≤ numWin/2^cm │
+  │   both sides — the shape a post-QFT `DataRelabelAgreeOff` needs (one bad set    │
+  │   across all branches).  STILL OPEN toward the two-register pre-QFT lift:       │
+  │   (a-i) the FOLD over exponent windows k; (a-ii) the quotient uncompute for the │
+  │   exact layer; (b) the exponent register promoted to a CONTROL SUPERPOSITION    │
+  │   (`e` is a CLASSICAL index of THIS gate — needs a controlled action theorem    │
+  │   `|e⟩⊗data ↦ |e⟩⊗branch-e`); (c) the two-register `jointIdx` reindex for the   │
+  │   INTERLEAVED accumulator band (augend at q_start+2i+1 — the contiguous         │
+  │   SelectedCosetFootprint machinery does not apply verbatim); (f) the EH         │
+  │   restricted support (`e₁<2^(ℓ+m)`, `e₂<2^ℓ`); plus the amplified lattice       │
+  │   obligations (ii) and the same-object resource/schedule weld.                 │
   └──────────────────────────────────────────────────────────────────────────────┘
 -/
 import FormalRV.Audit.GidneyEkera2021.CosetFactoringCircuitPrepared
@@ -192,5 +198,9 @@ namespace FormalRV.Audit.GidneyEkera2021.SemanticLedger
 #check @FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.ehWindowPassReduced_roundTrip
 #check @FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.ehWindowPassReduced_onePass_coset_offBad
 #print axioms FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.ehWindowPassReduced_onePass_coset_offBad
+-- ── TIER 3C progress: CONTROL-INDEPENDENT universal top-wrap bad set (one bad set for all shifts) ──
+#check @FormalRV.Shor.SelectedCosetAccumulatorBridge.accMapState_shift_offBad_cosetState_univ
+#check @FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.ehWindowPassReduced_onePass_coset_offBad_univ
+#print axioms FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.ehWindowPassReduced_onePass_coset_offBad_univ
 
 end FormalRV.Audit.GidneyEkera2021.SemanticLedger
