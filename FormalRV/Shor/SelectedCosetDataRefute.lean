@@ -32,8 +32,14 @@ import Mathlib.Logic.Equiv.Basic
 namespace FormalRV.Shor.SelectedCosetDataRefute
 
 open FormalRV.Framework (basis_vector basis_vector_apply)
+open FormalRV.SQIRPort (QState)
 open FormalRV.Shor.GidneyInPlace.ApproxOp (cosetState)
 open FormalRV.Shor.GidneyInPlace.CosetClass (cosetWindow mem_cosetWindow cosetRep_mem_window)
+
+/-- The data-register permutation acting on a state: `(permState σ φ) i = φ (σ⁻¹ i)` (push amplitudes forward
+    along `σ`).  A relabeling of the data register — it cannot change the number of nonzero entries. -/
+noncomputable def permState {dim : Nat} (σ : Equiv.Perm (Fin dim)) (φ : QState dim) : QState dim :=
+  fun i j => φ (σ.symm i) j
 
 /-- **★ A genuine coset state is NOT a basis vector (refutes B1's exact equality).**  With `cm ≥ 1` the window
     has `≥ 2` representatives (`r` and `r+N`), both carrying equal nonzero amplitude `1/√2^cm`.  A basis vector
@@ -112,7 +118,26 @@ theorem cosetState_not_dataPerm_of_basisVector (dim N cm r w : Nat) (hN : 0 < N)
   have hval : r = r + N := congrArg Fin.val (σ.injective heq)
   omega
 
+/-- **★★ GUARDRAIL (state level) — a permuted coset state is NEVER a single basis representative.**  For
+    `cm ≥ 1` and ANY data-register permutation `σ`, `permState σ (cosetState dim N cm r) ≠ basis_vector dim w`.
+    (Instantiate `w := (sel r).val` for a selected-representative map `sel`.)  Corollary of
+    `cosetState_not_dataPerm_of_basisVector` at the state level: `permState` relabels the data register
+    bijectively, so it preserves the `≥ 2` nonzero support of a genuine coset superposition, which can never
+    equal the single-entry `|w⟩`.
+
+    HARD GUARDRAIL: the selected-representative basis encoding is NOT the GE2021 physical bridge — the physical
+    coset-window superposition cannot be mapped to one representative by any fixed data permutation.  Aim the
+    physical off-bad relation at the coset-window / `cosetState` ideal instead. -/
+theorem cosetState_not_dataPerm_selectedRep (dim N cm r w : Nat) (hN : 0 < N) (hcm : 1 ≤ cm)
+    (hfit : r + (2 ^ cm - 1) * N < dim) (σ : Equiv.Perm (Fin dim)) :
+    permState σ (cosetState dim N cm r) ≠ basis_vector dim w := by
+  intro h
+  refine cosetState_not_dataPerm_of_basisVector dim N cm r w hN hcm hfit σ (fun y => ?_)
+  have hy := congrFun (congrFun h (σ y)) 0
+  simpa only [permState, Equiv.symm_apply_apply] using hy
+
 #verify_clean FormalRV.Shor.SelectedCosetDataRefute.cosetState_ne_basisVector
 #verify_clean FormalRV.Shor.SelectedCosetDataRefute.cosetState_not_dataPerm_of_basisVector
+#verify_clean FormalRV.Shor.SelectedCosetDataRefute.cosetState_not_dataPerm_selectedRep
 
 end FormalRV.Shor.SelectedCosetDataRefute
