@@ -177,6 +177,7 @@ import FormalRV.Audit.GidneyEkera2021.EHMulStep
 import FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceReduced
 import FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset
 import FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCosetPostQFT
+import FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceFold
 import FormalRV.Audit.GidneyEkera2021.EHLookupAddCosetBridge
 import FormalRV.Audit.GidneyEkera2021.ExpWindowPassModN
 import FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced
@@ -395,10 +396,35 @@ namespace FormalRV.Audit.GidneyEkera2021.SemanticLedger
 -- · cosetBandStateTwoExpSuperR)…)`, with a+b = numExpWin*wE (exponent/control), dimT = eBaseDefault (data).
 -- ⚠ HONEST CONSTANT: the one-pass penalty is ε₁+ε₂ = 2·(∑ₑ‖c e‖²)·(2·numWin/2^cm) (BOTH total masses are
 -- ≤ (∑ₑ‖c e‖²)·2·numWin/2^cm), i.e. effectively 4·numWin/2^cm times the input norm — NOT 2·numWin/2^cm.
--- STILL OPEN (honest): (1) the MULTI-WINDOW MULTIPLICATIVE fold across passes (`1 + ∑ ≠ ∏`; each pass carries
--- R forward — the `_R` shape is the composable step, but the product weld is unproven).  (2) EH SECOND BASE
--- y_inv (only the g_k base is welded here).  (3) EH RESTRICTED SUPPORT + (4) QFT SUCCESS probability.
--- (5) SAME-OBJECT RESOURCE weld (no resource counting on this circuit until it is proved correct through
--- QFT/success).
+-- ★★★ Round 39 — the REAL multi-window MULTIPLICATIVE fold is landed (NOT the additive `foldedExpPass`).
+--   B: the multiplicative recurrence weld + per-window schedule-inverse pairing:
+#check @FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceFold.targetResidue_mulResidue_step
+#check @FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceFold.schedule_pow_inv_pairing
+--   C: the LITERAL `(List.range t).foldl (Gate.seq · (ehWindowInPlaceReduced · k)) Gate.I` gate + structure:
+#check @FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceFold.ehWindowInPlaceReducedFold
+#check @FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceFold.ehWindowInPlaceReducedFold_succ
+#check @FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceFold.ehWindowInPlaceReducedFold_wellTyped
+#check @FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceFold.ehWindowInPlaceReducedFold_uc_eval_succ
+--   A: the ONE-PASS normSqDist distance ≤ (∑ₑ‖c e‖²)·(4·numWin/2^cm) (= 2W; reusable dataRelabel→distance bridge):
+#check @FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceFold.normSqDist_le_of_dataRelabel_masses
+#check @FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceFold.ehWindowInPlaceReduced_onePass_twoCoset_normSqDist_le
+--   D: the ideal residue trajectory + one-step advance:
+#check @FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceFold.foldIdealState
+#check @FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceFold.foldIdealState_onePass
+--   E: the t-PASS DEVIATION BOUND ≤ t·(∑ₑ‖c e‖²)·(4·numWin/2^cm) on the LITERAL folded gate:
+#check @FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceFold.ehWindowInPlaceReducedFold_normSqDist_le
+#print axioms FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceFold.ehWindowInPlaceReducedFold_normSqDist_le
+--   F: the single-base specialization — the final ideal residue is `g^e % N`:
+#check @FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceFold.foldIdealState_eq_modpow_state
+-- STATUS: the genuinely multi-window multiplicative in-place oracle is a LITERAL `Gate.foldl`
+-- (`ehWindowInPlaceReducedFold`), and running it `t` passes on the initial ideal state deviates from the
+-- `t`-th ideal residue trajectory by ≤ t·(∑ₑ‖c e‖²)·(4·numWin/2^cm) (Deliverable E, via triangle + gate
+-- isometry + the one-pass distance).  At t = numExpWin the ideal residue is `g^e % N` (F, via
+-- `mulResidue_eq_modpow`).  ⚠ HONEST: the one-pass penalty is 4·numWin/2^cm·norm (= 2W, the two-coset
+-- ε₁+ε₂ split); the t-pass penalty is t× that.  STILL OPEN (honest): (1) EH SECOND BASE `y_inv` (the folded
+-- gate here uses a SINGLE base `g`; the two-base `(g^e₁·y_inv^e₂)%N` needs a second chain composed the same
+-- way).  (2) EH RESTRICTED SUPPORT + (3) QFT SUCCESS probability (compose the fold deviation through the
+-- post-QFT transfer + EH measurement).  (4) SAME-OBJECT RESOURCE weld (no resource counting on this circuit
+-- until it is proved correct through QFT/success).  (5) the semi-classical/recycling QFT variant.
 
 end FormalRV.Audit.GidneyEkera2021.SemanticLedger

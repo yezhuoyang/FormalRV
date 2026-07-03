@@ -111,5 +111,10 @@ import FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset
 -- (`add_comm`) dimension cast (`expTopIdx = eBaseDefault + numExpWin*wE` data-first ↔ `(a+b)+dimT`
 -- control-first).  No new circuit; the actual reduced in-place gate survives under `uc_eval (liftedTwoRegQFT …)`.
 import FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCosetPostQFT
+-- ★ Round 39: the REAL multi-window MULTIPLICATIVE fold.  A literal `List.foldl` of `ehWindowInPlaceReduced`
+-- across windows carrying the multiplicative residue `mulResidue` (NOT the additive `foldedExpPass`), with a
+-- one-pass `normSqDist` distance (≤ (∑‖c e‖²)·4·numWin/2^cm), an ideal residue trajectory, a `t`-pass
+-- deviation bound (≤ t·that), and the single-base `g^e % N` specialization at `t = numExpWin`.
+import FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceFold
 import FormalRV.Shor.SelectedCosetDataRefute
 import FormalRV.Audit.GidneyEkera2021.SemanticLedger
