@@ -2651,6 +2651,54 @@ theorem additive_ne_multiplicative_witness :
 #verify_clean FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.foldShift_modEq_mul
 #verify_clean FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.additive_ne_multiplicative_witness
 
+/-! ### ★★ Deliverable E (this round) — the MULTIPLICATIVE recurrence arithmetic target `g^e % N`.
+
+    The additive `foldResidue` is the wrong recurrence (guardrail, round 25).  The MODEXP oracle carries a
+    MULTIPLICATIVE residue: `mulResidue 0 = 1`, `mulResidue (k+1) = (mulResidue k · a_k) % N` with
+    `a_k = (gSchedule k)^(window wE e k)`.  With `gSchedule k = g^(2^(wE·k))` this computes `g^e % N` — the
+    paper group target — via `WindowedArith.windowed_exp_modProduct` (the multiplicative windowed-exp
+    identity `∏_i g^(window·2^) ≡ g^e (mod N)`).  This is the arithmetic a real multiplicative in-place /
+    swap chain must realise (Deliverable C/D); here it is proved as pure `Nat` arithmetic. -/
+
+/-- The MULTIPLICATIVE per-window residue recurrence (mod `N`): `R 0 = 1`, `R (k+1) = (R k · a_k) % N`. -/
+def mulResidue (wE : Nat) (gSchedule : ℕ → ℕ) (N e : Nat) : Nat → Nat
+  | 0 => 1
+  | k + 1 => (mulResidue wE gSchedule N e k * (gSchedule k) ^ window wE e k) % N
+
+/-- The nested-mod multiplicative residue equals the reduced product `(∏_{k<t} a_k) % N`. -/
+theorem mulResidue_eq_prod_mod (wE : Nat) (gSchedule : ℕ → ℕ) (N e : Nat) (t : Nat) :
+    mulResidue wE gSchedule N e t % N
+      = (∏ k ∈ Finset.range t, (gSchedule k) ^ window wE e k) % N := by
+  induction t with
+  | zero => simp [mulResidue]
+  | succ t ih =>
+    show (mulResidue wE gSchedule N e t * (gSchedule t) ^ window wE e t % N) % N = _
+    rw [Nat.mod_mod, Finset.prod_range_succ, Nat.mul_mod, ih, ← Nat.mul_mod]
+
+/-- **★★ Deliverable E — the multiplicative recurrence computes `g^e % N`.**  With the per-window base
+    schedule `gSchedule k = g^(2^(wE·k)) = g^((2^wE)^k)`, `mulResidue numExpWin e = g^e % N` for
+    `numExpWin > 0` and `e < (2^wE)^numExpWin` — the paper group target.  (For the EH two-register oracle the
+    target is `(g^e₁ · y_inv^e₂) % N`: a SECOND multiplicative chain with base schedule `y_inv^(2^(wE·k))`
+    over the second exponent register, composed the same way — `(A·B) % N` where `A = g^e₁ % N`,
+    `B = y_inv^e₂ % N`.) -/
+theorem mulResidue_eq_modpow (wE g N e numExpWin : Nat) (hN : 0 < N)
+    (hnum : 0 < numExpWin) (he : e < (2 ^ wE) ^ numExpWin) :
+    mulResidue wE (fun k => g ^ ((2 ^ wE) ^ k)) N e numExpWin = g ^ e % N := by
+  obtain ⟨t, rfl⟩ : ∃ t, numExpWin = t + 1 := ⟨numExpWin - 1, by omega⟩
+  have hlt : mulResidue wE (fun k => g ^ ((2 ^ wE) ^ k)) N e (t + 1) < N := by
+    show (mulResidue wE (fun k => g ^ ((2 ^ wE) ^ k)) N e t
+        * (g ^ ((2 ^ wE) ^ t)) ^ window wE e t) % N < N
+    exact Nat.mod_lt _ hN
+  have key := mulResidue_eq_prod_mod wE (fun k => g ^ ((2 ^ wE) ^ k)) N e (t + 1)
+  rw [Nat.mod_eq_of_lt hlt] at key
+  rw [key, show (∏ k ∈ Finset.range (t + 1), (g ^ ((2 ^ wE) ^ k)) ^ window wE e k)
+        = ∏ k ∈ Finset.range (t + 1), g ^ (window wE e k * (2 ^ wE) ^ k)
+      from Finset.prod_congr rfl (fun k _ => by rw [← pow_mul]; exact congrArg (g ^ ·) (Nat.mul_comm _ _)),
+    Finset.prod_nat_mod, FormalRV.Shor.WindowedArith.windowed_exp_modProduct wE (t + 1) g N e he]
+
+#verify_clean FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.mulResidue_eq_prod_mod
+#verify_clean FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.mulResidue_eq_modpow
+
 #verify_clean FormalRV.Shor.WindowedCircuit.expStepInvRow_step
 #verify_clean FormalRV.Shor.WindowedCircuit.expStepInvRow_fold_acc
 #verify_clean FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.ehWindowPassReduced_on_expSuper
