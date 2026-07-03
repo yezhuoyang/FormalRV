@@ -175,6 +175,7 @@ import FormalRV.Audit.GidneyEkera2021.EHSelectedRepOffBad
 import FormalRV.Audit.GidneyEkera2021.EHFoldComposition
 import FormalRV.Audit.GidneyEkera2021.EHMulStep
 import FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceReduced
+import FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset
 import FormalRV.Audit.GidneyEkera2021.EHLookupAddCosetBridge
 import FormalRV.Audit.GidneyEkera2021.ExpWindowPassModN
 import FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced
@@ -294,6 +295,22 @@ namespace FormalRV.Audit.GidneyEkera2021.SemanticLedger
 --   [D] the clearing residue: pass-2 accumulator numerator ≡ 0 (mod N), result register ≡ (g_k^{ek}·y) % N:
 #check @FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceReduced.ehWindowInPlaceReduced_clearing_residue
 #print axioms FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceReduced.ehWindowInPlaceReduced_clearing_residue
--- REMAINING: the uc_eval STATE-level coset off-bad lift (Deliverable E) — arithmetic core now in hand.
+
+-- ── TIER 3D-B — the TWO-COSET (both registers coset-represented) in-place multiply (Round 29) ──────────
+-- Deliverable A: the clearing residue GENERALIZED to an arbitrary (coset-represented) y (drops y < N):
+#check @FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceReduced.ehWindowInPlaceReduced_clearing_residue_modY
+-- Deliverable C: the per-window inverse pairing discharged from the base schedule g_k·g_kinv ≡ 1:
+#check @FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceReduced.pow_inv_pairing
+-- Deliverable C: the per-term RESIDUES on the actual gate output — result ≡ (g_k^{ek}·y) % N, accumulator ≡ 0:
+#check @FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceReduced.ehWindowInPlaceReduced_per_term_residues
+#print axioms FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceReduced.ehWindowInPlaceReduced_per_term_residues
+-- ★ Deliverable D: the genuine uc_eval STATE action on the TWO-COSET input (BOTH registers coset, main.tex l.1007):
+#check @FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset.ehWindowInPlaceReduced_on_cosetBandStateTwo
+#print axioms FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset.ehWindowInPlaceReduced_on_cosetBandStateTwo
+-- Deliverable D: the injective PAIRED embedding (both registers recoverable) — the two-register transport device:
+#check @FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset.bandEmbed2_injective
+-- REMAINING: the JOINT off-bad Born-mass engine (two-register accTopWrapBad, total mass ≈ 2·numWin/2^cm) —
+-- needs a product-factorization of the footprint band sum (strided augend vs contiguous multiplicand); and
+-- Deliverable E (exponent-superposition DataRelabelAgreeOff). Value-level residue core + transport now in hand.
 
 end FormalRV.Audit.GidneyEkera2021.SemanticLedger

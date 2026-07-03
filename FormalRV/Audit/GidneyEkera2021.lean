@@ -102,5 +102,9 @@ import FormalRV.Audit.GidneyEkera2021.EHSelectedRepOffBad
 import FormalRV.Audit.GidneyEkera2021.EHFoldComposition
 import FormalRV.Audit.GidneyEkera2021.EHMulStep
 import FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceReduced
+-- ★ Round 29: the genuinely TWO-COSET (both registers coset-represented, main.tex l.1007) uc_eval STATE
+-- action of the actual in-place gate `ehWindowInPlaceReduced_on_cosetBandStateTwo` + the injective paired
+-- embedding `bandEmbed2`. The joint off-bad Born-mass engine is the documented remaining seam.
+import FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset
 import FormalRV.Shor.SelectedCosetDataRefute
 import FormalRV.Audit.GidneyEkera2021.SemanticLedger

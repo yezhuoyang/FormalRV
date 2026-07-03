@@ -64,7 +64,7 @@ open FormalRV.Shor.GidneyInPlace.CosetTableSum (cosetWindowConst cosetWindowCons
   idealAcc_cosetWindowConst)
 open FormalRV.Shor.GidneyInPlace.CosetFoldWindowed (runningSum_lt idealAcc_modEq_runningSum)
 open FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced (expTableModN ehWindowPassReduced
-  ehWindowPassReduced_roundTrip)
+  ehWindowPassReduced_roundTrip foldShift_modEq_mul)
 
 /-- **The REDUCED canonical inverse table** (`< N`): the mod-`N` analogue of `WindowedCircuit.expTableInv`,
     with the negated inverse `N − g_kinv^{ek} % N` and the combined-address `(addr/2^wM, addr%2^wM)` decode,
@@ -404,6 +404,112 @@ theorem ehWindowInPlaceReduced_clearing_residue
   rw [hEq]
   exact mod_inv_cancel_identity a aInv N y hN hy hainv hinv
 
+/-- **★★ Deliverable A (Round 29) — the clearing residue for an ARBITRARY (coset-represented) `y`.**  The
+    base `ehWindowInPlaceReduced_clearing_residue` assumes `y < N`, which is too weak for a `y` carried as a
+    coset representative (`y = r + j·N`, `y` up to `2^bits`).  This drops that hypothesis entirely: the
+    pass-2 accumulator numerator still clears to `≡ 0 (mod N)`, because the clearing depends only on `y % N`.
+    Also derives `g_kinv^{ek} % N < N` from `0 < N` (no separate hypothesis).  This is the version the
+    two-coset (both-registers-coset) lift needs, since the y-register there ranges over `cosetWindow`. -/
+theorem ehWindowInPlaceReduced_clearing_residue_modY
+    (wE wM N g_k g_kinv numWin y V e k : Nat)
+    (hN : 0 < N) (hV_lt : V < (2 ^ wM) ^ numWin)
+    (hVmod : V % N = g_k ^ window wE e k % N * y % N)
+    (hinv : g_k ^ window wE e k % N * (g_kinv ^ window wE e k % N) % N = 1) :
+    (y + runningSum (cosetWindowConst (N - g_kinv ^ window wE e k % N) N wM V) numWin) % N = 0 := by
+  have hy' : y % N < N := Nat.mod_lt _ hN
+  have hainv : g_kinv ^ window wE e k % N < N := Nat.mod_lt _ hN
+  have hVmod' : V % N = g_k ^ window wE e k % N * (y % N) % N :=
+    hVmod.trans (Nat.ModEq.mul_left _ (Nat.mod_modEq y N).symm)
+  have hbase := ehWindowInPlaceReduced_clearing_residue wE wM N g_k g_kinv numWin (y % N) V e k
+    hN hV_lt hVmod' hy' hainv hinv
+  have hcong : (y + runningSum (cosetWindowConst (N - g_kinv ^ window wE e k % N) N wM V) numWin) % N
+      = (y % N + runningSum (cosetWindowConst (N - g_kinv ^ window wE e k % N) N wM V) numWin) % N :=
+    Nat.ModEq.add_right _ (Nat.mod_modEq y N).symm
+  rw [hcong]; exact hbase
+
+/-- **★ Deliverable C (Round 29) — the per-window inverse pairing, discharged from the base schedule.**  The
+    clearing hypothesis `hinv : (g_k^{ek} % N)·(g_kinv^{ek} % N) ≡ 1 (mod N)` is NOT abstract: it follows
+    from the SINGLE base-inverse fact `g_k·g_kinv ≡ 1 (mod N)` by raising to the exponent-window power
+    (`(g_k·g_kinv)^{ek} ≡ 1^{ek} = 1`, via `Nat.mul_mod`/`mul_pow`/`Nat.pow_mod`).  So the whole clearing
+    chain is grounded in the paper's `g·g^{-1} ≡ 1` schedule constraint alone. -/
+theorem pow_inv_pairing (g_k g_kinv N ek : Nat) (hgg : g_k * g_kinv % N = 1) :
+    g_k ^ ek % N * (g_kinv ^ ek % N) % N = 1 := by
+  have h1 : g_k ^ ek % N * (g_kinv ^ ek % N) % N = (g_k * g_kinv) ^ ek % N := by
+    rw [← Nat.mul_mod, ← mul_pow]
+  rw [h1]
+  calc (g_k * g_kinv) ^ ek % N
+      = (g_k * g_kinv % N) ^ ek % N := by rw [Nat.pow_mod]
+    _ = 1 ^ ek % N := by rw [hgg]
+    _ = 1 % N := by rw [one_pow]
+    _ = 1 := by
+        rcases Nat.eq_zero_or_pos N with rfl | hpos
+        · rfl
+        · have hlt : g_k * g_kinv % N < N := Nat.mod_lt _ hpos
+          exact Nat.mod_eq_of_lt (by omega)
+
+/-- **★ Deliverable C (Round 29) — the forward output's residue.**  The forward leg of
+    `ehWindowInPlaceReduced_per_term` leaves the RESULT register at `V = (acc₀ + Sfwd) % 2^bits` with
+    `Sfwd = runningSum (cosetWindowConst (g_k^{ek} % N) N wM y) numWin`.  Given a coset-0 accumulator input
+    (`acc₀ ≡ 0 (mod N)`) and the forward fit budget (`acc₀ + numWin·N ≤ 2^bits`, so no `% 2^bits` wrap),
+    `V ≡ (g_k^{window e k} % N)·y (mod N)` — exactly the `hVmod` the clearing lemma
+    `ehWindowInPlaceReduced_clearing_residue_modY` consumes for the pass-2 accumulator.  Forward residue via
+    `foldShift_modEq_mul`; no-wrap via `runningSum_lt`. -/
+theorem ehWindowInPlaceReduced_forward_value_residue
+    (wE wM bits g_k N numWin acc₀ y e k : Nat)
+    (hN : 0 < N) (hnw : 0 < numWin) (hy : y < (2 ^ wM) ^ numWin)
+    (hbudget : acc₀ + numWin * N ≤ 2 ^ bits) (hacc0 : acc₀ % N = 0) :
+    ((acc₀ + runningSum (cosetWindowConst (g_k ^ window wE e k % N) N wM y) numWin) % 2 ^ bits) % N
+      = g_k ^ window wE e k % N * y % N := by
+  have hrs : runningSum (cosetWindowConst (g_k ^ window wE e k % N) N wM y) numWin < numWin * N :=
+    runningSum_lt (cosetWindowConst (g_k ^ window wE e k % N) N wM y) N
+      (fun i => cosetWindowConst_lt _ N wM y hN i) numWin hnw
+  have hfit : acc₀ + runningSum (cosetWindowConst (g_k ^ window wE e k % N) N wM y) numWin < 2 ^ bits := by
+    omega
+  rw [Nat.mod_eq_of_lt hfit, Nat.add_mod, hacc0, Nat.zero_add, Nat.mod_mod]
+  exact foldShift_modEq_mul (g_k ^ window wE e k) N wM numWin y hN hy
+
+/-- **★★★ Deliverable C (Round 29) — the per-term RESIDUES on the actual gate output.**  Combining the
+    forward residue + arbitrary-`y` clearing + inverse pairing, the `ehWindowInPlaceReduced_per_term` output
+    `expMulInputAccOf cleared V e` satisfies BOTH:
+      • RESULT register `V ≡ (g_k^{window e k} % N)·y (mod N)`  (the exponent-addressed modular multiply), and
+      • CLEARED accumulator `≡ 0 (mod N)`  (returns to the residue-0 / runway coset).
+    given a coset-0 accumulator input (`acc₀ ≡ 0 (mod N)`), the base schedule inverse (`g_k·g_kinv ≡ 1`), and
+    the forward/inverse fit budgets (`acc₀ + numWin·N ≤ 2^bits`, `y + numWin·N ≤ 2^bits`; y ranges over the
+    coset window so `y < 2^bits`).  This is the VALUE-LEVEL heart of the two-coset off-bad theorem: the ideal
+    two-coset target is exactly (accumulator residue 0, y-register residue `(g_k^{window e k}·y) % N`). -/
+theorem ehWindowInPlaceReduced_per_term_residues
+    (wE wM bits g_k g_kinv N numWin numExpWin acc₀ y e k : Nat)
+    (hbits : numWin * wM = bits) (hN : 0 < N) (hnw : 0 < numWin)
+    (hbudgetF : acc₀ + numWin * N ≤ 2 ^ bits) (hacc0 : acc₀ % N = 0)
+    (hbudgetI : y + numWin * N ≤ 2 ^ bits) (hgg : g_k * g_kinv % N = 1) :
+    ((acc₀ + runningSum (cosetWindowConst (g_k ^ window wE e k % N) N wM y) numWin) % 2 ^ bits) % N
+        = g_k ^ window wE e k % N * y % N
+    ∧ ((y + runningSum (cosetWindowConst (N - g_kinv ^ window wE e k % N) N wM
+          ((acc₀ + runningSum (cosetWindowConst (g_k ^ window wE e k % N) N wM y) numWin) % 2 ^ bits))
+          numWin) % 2 ^ bits) % N = 0 := by
+  have h2bits : (2 ^ wM) ^ numWin = 2 ^ bits := by
+    rw [← pow_mul, Nat.mul_comm wM numWin, hbits]
+  have hnN : 1 ≤ numWin * N := Nat.one_le_iff_ne_zero.mpr (Nat.mul_ne_zero (by omega) (by omega))
+  have hy : y < (2 ^ wM) ^ numWin := by rw [h2bits]; omega
+  have hVres := ehWindowInPlaceReduced_forward_value_residue wE wM bits g_k N numWin acc₀ y e k
+    hN hnw hy hbudgetF hacc0
+  refine ⟨hVres, ?_⟩
+  set V := (acc₀ + runningSum (cosetWindowConst (g_k ^ window wE e k % N) N wM y) numWin) % 2 ^ bits
+    with hVdef
+  have hV_lt : V < (2 ^ wM) ^ numWin := by rw [h2bits, hVdef]; exact Nat.mod_lt _ (by positivity)
+  have hinv : g_k ^ window wE e k % N * (g_kinv ^ window wE e k % N) % N = 1 :=
+    pow_inv_pairing g_k g_kinv N (window wE e k) hgg
+  have hclear := ehWindowInPlaceReduced_clearing_residue_modY wE wM N g_k g_kinv numWin y V e k
+    hN hV_lt hVres hinv
+  have hsinv_lt :
+      runningSum (cosetWindowConst (N - g_kinv ^ window wE e k % N) N wM V) numWin < numWin * N :=
+    runningSum_lt _ N (fun i => cosetWindowConst_lt _ N wM V hN i) numWin hnw
+  have hifit :
+      y + runningSum (cosetWindowConst (N - g_kinv ^ window wE e k % N) N wM V) numWin < 2 ^ bits := by
+    omega
+  rw [Nat.mod_eq_of_lt hifit]
+  exact hclear
+
 #verify_clean FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceReduced.expTableInvModN_lt
 #verify_clean FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceReduced.expTableInvModN_row
 #verify_clean FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceReduced.ehWindowInPlaceReduced_wellTyped
@@ -415,5 +521,9 @@ theorem ehWindowInPlaceReduced_clearing_residue
 #verify_clean FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceReduced.ehWindowInvPassReduced_roundTrip
 #verify_clean FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceReduced.ehWindowInPlaceReduced_per_term
 #verify_clean FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceReduced.ehWindowInPlaceReduced_clearing_residue
+#verify_clean FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceReduced.ehWindowInPlaceReduced_clearing_residue_modY
+#verify_clean FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceReduced.pow_inv_pairing
+#verify_clean FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceReduced.ehWindowInPlaceReduced_forward_value_residue
+#verify_clean FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceReduced.ehWindowInPlaceReduced_per_term_residues
 
 end FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceReduced
