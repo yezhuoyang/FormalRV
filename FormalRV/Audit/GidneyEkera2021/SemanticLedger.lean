@@ -318,10 +318,17 @@ namespace FormalRV.Audit.GidneyEkera2021.SemanticLedger
 --   [C] the good-output residues at coset reps (result ≡ (g_k^{ek}·rY)%N, accumulator ≡ 0):
 #check @FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset.ehWindowInPlaceReduced_twoCoset_good_output_residues
 #print axioms FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset.ehWindowInPlaceReduced_twoCoset_good_output_residues
--- REMAINING (state off-bad D): the COUPLED-MAP bijection — the in-place multiply's map (va,vy)↦(cleared,V) is
--- coupled (V=va+Sfwd(vy), cleared=vy+Sinv(V)), so the physical post-state is NOT cosetBandStateTwo; inverting
--- the 2D map off-bad (vy=za−Sinv(zy), va=zy−Sfwd(vy)) to show the off-bad image of W₀×W_rY is W₀×W_(g_k^{ek}·rY%N)
--- is the genuinely new engine. NOT a product-factorization (runway offsets couple). A/B/C + transport = prerequisites.
+-- ★ Round 31 — the JOINT bad-set MASS BOUND is now a PROVED THEOREM (not prose): the ideal product two-coset
+-- state's Born mass on jointWrapBad2.image bandEmbed2 is ≤ 2·numWin/2^cm:
+#check @FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset.cosetBandStateTwo_jointWrapBad2_mass_le
+#print axioms FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset.cosetBandStateTwo_jointWrapBad2_mass_le
+-- and the named coupled-map helpers (Sfwd/Vout/Sinv/Cout/targetResidue) matching the state action exactly:
+#check @FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset.ehWindowInPlaceReduced_on_cosetBandStateTwo_helpers
+-- REMAINING (state off-bad D): the COUPLED-MAP bijection — the map (va,vy)↦(Cout,Vout) is coupled
+-- (Vout=va+Sfwd vy, Cout=vy+Sinv(Vout)), so the PHYSICAL post-state is NOT cosetBandStateTwo; inverting the 2D
+-- map off-bad (vy=za−Sinv zy, va=zy−Sfwd vy) to show the off-bad image of W₀×W_rY is W₀×W_targetResidue is the
+-- genuinely new engine (NOT a product-factorization; runway offsets couple). IDEAL mass PROVED; the PHYSICAL
+-- mass + off-bad agreement still need the bijection. A/B/C + helpers + transport = prerequisites (all landed).
 -- Deliverable E (exponent-superposition DataRelabelAgreeOff) deferred until D lands.
 
 end FormalRV.Audit.GidneyEkera2021.SemanticLedger
