@@ -436,17 +436,23 @@ namespace FormalRV.Audit.GidneyEkera2021.SemanticLedger
 #check @FormalRV.Audit.GidneyEkera2021.EHTwoBaseFold.ehTwoBaseWindowedInPlaceReducedFold_normSqDist_le
 --   E (generic): a `normSqDist ≤ δ` bound gives a summed MEASURED good-outcome bound (PRE-QFT):
 #check @FormalRV.Audit.GidneyEkera2021.EHTwoBaseFold.measured_good_transfer_of_normSqDist
-#print axioms FormalRV.Audit.GidneyEkera2021.EHTwoBaseFold.mulResidue_mixedSchedule_eq_twoBaseTarget
+--   0A/0B (Round 41): the fold ideal state IS the EH-target-indexed two-base state, and the measured transfer
+--   is INSTANTIATED to the actual two-base folded gate + that target (fixes the Round-40 "not composed" gaps):
+#check @FormalRV.Audit.GidneyEkera2021.EHTwoBaseFold.twoBaseFoldIdealTargetState
+#check @FormalRV.Audit.GidneyEkera2021.EHTwoBaseFold.foldIdealState_mixedSchedule_eq_twoBaseTarget
+#check @FormalRV.Audit.GidneyEkera2021.EHTwoBaseFold.ehTwoBaseWindowedInPlaceReducedFold_measured_good_transfer
+#print axioms FormalRV.Audit.GidneyEkera2021.EHTwoBaseFold.ehTwoBaseWindowedInPlaceReducedFold_measured_good_transfer
 -- STATUS: the TWO-BASE EH modexp target `(g^x·y_inv^y)%N` is realised by the mixed-schedule multiplicative
--- residue over the concatenated exponent (A); the literal two-base folded gate carries the t-pass deviation
--- bound (C, via Round 39 E + the flatten B); a generic `normSqDist → good-outcome` transfer (E) upgrades ANY
--- normSqDist bound to a measured summed good-outcome bound.
+-- residue over the concatenated exponent (A); the `nE1+nE2`-pass ideal fold state IS the EH-target-indexed
+-- two-base state `twoBaseFoldIdealTargetState` (0A); the literal two-base folded gate carries the t-pass
+-- deviation bound (C) AND a MEASURED good-outcome bound on that exact gate + target (0B, PRE-QFT).
 -- STILL OPEN (honest, with the EXACT missing bridges):
---   (1) POST-QFT measured transfer: `normSqDist` is invariant under basis PERMUTATIONS (`normSqDist_perm_
---       invariant`) but NOT under a general unitary, so the ADDITIVE t-pass fold deviation does NOT transfer
---       through `liftedTwoRegQFT`.  The missing bridge is a COMPOSED-fold uniform off-bad `DataRelabelAgreeOff`
---       + total mass (the shape `control_qft_summed_good_transfer` consumes); the additive-distance fold does
---       not provide it.
+--   (1) POST-QFT measured transfer: `normSqDist` is permutation- but NOT unitary-invariant, so the ADDITIVE
+--       t-pass fold deviation does NOT transfer through `liftedTwoRegQFT` directly.  ROUTE (next): use the
+--       UNITARY-invariant `pmDist` (`GidneyInPlace.Deviation.Engine.PmDistTelescope`:
+--       `pmDist_matrix_unitary_invariant`, `pmDist_orbit_telescope`) — a one-pass off-bad→`pmDist` bridge
+--       (`≤ sqrt(C·(∑‖c e‖²)·numWin/2^cm)`) telescoped over the fold, then a good-set prob transfer from
+--       `pmDist` after `liftedTwoRegQFT`.  Not yet built.
 --   (2) IDEAL two-coset marginal → group-fibre-sum ledger: the machinery exists
 --       (`prob_partial_meas_twoRegLabelEncodedQFTMeasState` + `cosetState_inner` +
 --       `ehCoset_finN_fibreSum_eq_group_fibreSum`), but the SPECIFIC two-coset ideal state

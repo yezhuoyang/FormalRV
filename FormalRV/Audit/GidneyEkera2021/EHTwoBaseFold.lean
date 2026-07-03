@@ -28,7 +28,9 @@ open FormalRV.SQIRPort.ApproxTransfer (jointIdx normSqDist sum_jointIdx_eq prob_
 open FormalRV.Shor.WindowedArith (window windowed_exp)
 open FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced (mulResidue mulResidue_eq_prod_mod)
 open FormalRV.Audit.GidneyEkera2021.EkeraHastadFaithfulOracleWeld (ehModexpGroupTarget)
-open FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceFold (schedule_pow_inv_pairing)
+open FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceFold
+  (schedule_pow_inv_pairing foldIdealState ehWindowInPlaceReducedFold ehWindowInPlaceReducedFold_normSqDist_le)
+open FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset (cosetBandStateTwo cosetBandStateTwoExpSuperR)
 open FormalRV.Shor.WindowedCircuit (expTopIdx)
 
 /-! ### Deliverable E — the generic measured good-outcome transfer from a `normSqDist` bound. -/
@@ -216,9 +218,108 @@ theorem ehTwoBaseWindowedInPlaceReducedFold_normSqDist_le
     (cFlat wE nE2 c) hwM hwEM hb1 hbits hN hnw hN1
     (mixedSchedule_pairing g ginv y_inv y_inv_inv wE nE2 N hgg hyi) hbudget hle (nE1 + nE2) (le_refl _)
 
+/-! ### Deliverable 0 — compose the arithmetic target into the fold ideal state + the measured instantiation. -/
+
+/-- **★ Deliverable 0A — the two-base ideal target state**: the exponent superposition whose per-branch
+    multiplicand residue IS the EH group target `ehModexpGroupTarget g y_inv N x y`, indexed by the two
+    exponent registers `(x, y)` (branch `x·(2^wE)^nE2 + y`). -/
+noncomputable def twoBaseFoldIdealTargetState (wE wM bits numWin nE1 nE2 N cm g y_inv : Nat) (c : ℕ → ℕ → ℂ) :
+    Matrix (Fin (2 ^ expTopIdx wE wM bits numWin (nE1 + nE2))) (Fin 1) ℂ :=
+  ∑ x ∈ Finset.range ((2 ^ wE) ^ nE1), ∑ y ∈ Finset.range ((2 ^ wE) ^ nE2),
+    c x y • cosetBandStateTwo wE wM bits numWin (nE1 + nE2) N cm 0 (ehModexpGroupTarget g y_inv N x y)
+      (x * (2 ^ wE) ^ nE2 + y)
+
+/-- **★★ Deliverable 0A — the `nE1+nE2`-pass ideal fold state IS the two-base EH target state.**  Composes
+    `mulResidue_mixedSchedule_eq_twoBaseTarget` (residue) + the `cFlat` reindex (coefficients) into the
+    fold-state theorem (fixes the Round-40 overclaim that these were not welded). -/
+theorem foldIdealState_mixedSchedule_eq_twoBaseTarget
+    (wE wM bits numWin nE1 nE2 N cm g y_inv : Nat) (c : ℕ → ℕ → ℂ) (hN : 0 < N) (hnE1 : 0 < nE1) :
+    foldIdealState wE wM bits numWin (nE1 + nE2) N cm (mixedSchedule g y_inv wE nE2) (cFlat wE nE2 c) (nE1 + nE2)
+      = twoBaseFoldIdealTargetState wE wM bits numWin nE1 nE2 N cm g y_inv c := by
+  have hM2 : 0 < (2 ^ wE) ^ nE2 := pow_pos (Nat.two_pow_pos wE) nE2
+  unfold foldIdealState cosetBandStateTwoExpSuperR twoBaseFoldIdealTargetState
+  rw [show (2 ^ wE) ^ (nE1 + nE2) = (2 ^ wE) ^ nE1 * (2 ^ wE) ^ nE2 from pow_add _ _ _,
+    ← Finset.sum_product']
+  refine Finset.sum_nbij' (fun e => (e / (2 ^ wE) ^ nE2, e % (2 ^ wE) ^ nE2))
+    (fun p => p.1 * (2 ^ wE) ^ nE2 + p.2) ?_ ?_ ?_ ?_ ?_
+  · intro e he
+    rw [Finset.mem_range] at he
+    rw [Finset.mem_product, Finset.mem_range, Finset.mem_range]
+    refine ⟨?_, Nat.mod_lt _ hM2⟩
+    rw [Nat.mul_comm] at he; exact Nat.div_lt_of_lt_mul he
+  · intro p hp
+    rw [Finset.mem_product, Finset.mem_range, Finset.mem_range] at hp
+    rw [Finset.mem_range]
+    calc p.1 * (2 ^ wE) ^ nE2 + p.2
+        < p.1 * (2 ^ wE) ^ nE2 + (2 ^ wE) ^ nE2 := by omega
+      _ = (p.1 + 1) * (2 ^ wE) ^ nE2 := by ring
+      _ ≤ (2 ^ wE) ^ nE1 * (2 ^ wE) ^ nE2 := Nat.mul_le_mul_right _ hp.1
+  · intro e _
+    show (e / (2 ^ wE) ^ nE2) * (2 ^ wE) ^ nE2 + e % (2 ^ wE) ^ nE2 = e
+    rw [Nat.mul_comm]; exact Nat.div_add_mod e ((2 ^ wE) ^ nE2)
+  · intro p hp
+    rw [Finset.mem_product, Finset.mem_range, Finset.mem_range] at hp
+    have h1 : (p.1 * (2 ^ wE) ^ nE2 + p.2) / (2 ^ wE) ^ nE2 = p.1 := by
+      rw [Nat.mul_comm p.1 ((2 ^ wE) ^ nE2), Nat.mul_add_div hM2, Nat.div_eq_of_lt hp.2, Nat.add_zero]
+    have h2 : (p.1 * (2 ^ wE) ^ nE2 + p.2) % (2 ^ wE) ^ nE2 = p.2 := by
+      rw [Nat.add_comm, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt hp.2]
+    show ((p.1 * (2 ^ wE) ^ nE2 + p.2) / (2 ^ wE) ^ nE2,
+      (p.1 * (2 ^ wE) ^ nE2 + p.2) % (2 ^ wE) ^ nE2) = p
+    exact Prod.ext h1 h2
+  · intro e he
+    rw [Finset.mem_range] at he
+    have hylt : e % (2 ^ wE) ^ nE2 < (2 ^ wE) ^ nE2 := Nat.mod_lt _ hM2
+    have hxlt : e / (2 ^ wE) ^ nE2 < (2 ^ wE) ^ nE1 := by
+      rw [Nat.mul_comm] at he; exact Nat.div_lt_of_lt_mul he
+    have hde : (e / (2 ^ wE) ^ nE2) * (2 ^ wE) ^ nE2 + e % (2 ^ wE) ^ nE2 = e := by
+      rw [Nat.mul_comm]; exact Nat.div_add_mod e ((2 ^ wE) ^ nE2)
+    have hmul : mulResidue wE (mixedSchedule g y_inv wE nE2) N e (nE1 + nE2)
+        = ehModexpGroupTarget g y_inv N (e / (2 ^ wE) ^ nE2) (e % (2 ^ wE) ^ nE2) := by
+      have hkey := mulResidue_mixedSchedule_eq_twoBaseTarget wE nE1 nE2 g y_inv N
+        (e / (2 ^ wE) ^ nE2) (e % (2 ^ wE) ^ nE2) hN hnE1 hylt hxlt
+      rwa [hde] at hkey
+    show c (e / (2 ^ wE) ^ nE2) (e % (2 ^ wE) ^ nE2)
+          • cosetBandStateTwo wE wM bits numWin (nE1 + nE2) N cm 0
+              (mulResidue wE (mixedSchedule g y_inv wE nE2) N e (nE1 + nE2)) e
+        = c (e / (2 ^ wE) ^ nE2) (e % (2 ^ wE) ^ nE2)
+          • cosetBandStateTwo wE wM bits numWin (nE1 + nE2) N cm 0
+              (ehModexpGroupTarget g y_inv N (e / (2 ^ wE) ^ nE2) (e % (2 ^ wE) ^ nE2))
+              ((e / (2 ^ wE) ^ nE2) * (2 ^ wE) ^ nE2 + e % (2 ^ wE) ^ nE2)
+    rw [hmul, hde]
+
+/-- **★★ Deliverable 0B — the measured good-outcome bound on the ACTUAL two-base folded gate + EH target
+    state.**  Instantiates `measured_good_transfer_of_normSqDist` at the literal
+    `uc_eval (Gate.toUCom … ehTwoBaseWindowedInPlaceReducedFold) · foldIdealState 0` and the two-base ideal
+    target `twoBaseFoldIdealTargetState` (whose residues are `ehModexpGroupTarget`) — fixing the Round-40
+    overclaim that the measured transfer was only generic.  PRE-QFT (see the file header on the post-QFT bridge). -/
+theorem ehTwoBaseWindowedInPlaceReducedFold_measured_good_transfer
+    (wE wM bits N numWin nE1 nE2 g ginv y_inv y_inv_inv cm : Nat) (c : ℕ → ℕ → ℂ) {mDim : Nat}
+    (hm : mDim ∣ 2 ^ expTopIdx wE wM bits numWin (nE1 + nE2))
+    (hwM : 0 < wM) (hwEM : 0 < wE + wM) (hb1 : 1 ≤ bits) (hbits : numWin * wM = bits)
+    (hN : 0 < N) (hnw : 0 < numWin) (hN1 : 1 < N) (hnE1 : 0 < nE1)
+    (hgg : g * ginv % N = 1) (hyi : y_inv * y_inv_inv % N = 1)
+    (hbudget : N + (2 ^ cm - 1) * N + numWin * N ≤ 2 ^ bits)
+    (hle : (nE1 + nE2) * wE ≤ expTopIdx wE wM bits numWin (nE1 + nE2))
+    (Good : Finset (Fin mDim)) :
+    (∑ x ∈ Good, prob_partial_meas (basis_vector mDim x.val)
+        (twoBaseFoldIdealTargetState wE wM bits numWin nE1 nE2 N cm g y_inv c))
+      - ((↑(nE1 + nE2)) * ((∑ x ∈ Finset.range ((2 ^ wE) ^ nE1), ∑ y ∈ Finset.range ((2 ^ wE) ^ nE2),
+            Complex.normSq (c x y)) * (4 * (numWin : ℝ) / 2 ^ cm)))
+      ≤ ∑ x ∈ Good, prob_partial_meas (basis_vector mDim x.val)
+          (uc_eval (Gate.toUCom (expTopIdx wE wM bits numWin (nE1 + nE2))
+              (ehTwoBaseWindowedInPlaceReducedFold wE wM bits N numWin nE1 nE2 g ginv y_inv y_inv_inv))
+            * foldIdealState wE wM bits numWin (nE1 + nE2) N cm (mixedSchedule g y_inv wE nE2)
+                (cFlat wE nE2 c) 0) := by
+  refine measured_good_transfer_of_normSqDist hm _ _ Good _ ?_
+  rw [← foldIdealState_mixedSchedule_eq_twoBaseTarget wE wM bits numWin nE1 nE2 N cm g y_inv c hN hnE1]
+  exact ehTwoBaseWindowedInPlaceReducedFold_normSqDist_le wE wM bits N numWin nE1 nE2 g ginv y_inv y_inv_inv
+    cm c hwM hwEM hb1 hbits hN hnw hN1 hgg hyi hbudget hle
+
 -- Round 40 — the two-base EH oracle + measured good-outcome bound.  All axioms ⊆ {propext, Classical.choice,
 -- Quot.sound}.
 #verify_clean FormalRV.Audit.GidneyEkera2021.EHTwoBaseFold.measured_good_transfer_of_normSqDist
+#verify_clean FormalRV.Audit.GidneyEkera2021.EHTwoBaseFold.foldIdealState_mixedSchedule_eq_twoBaseTarget
+#verify_clean FormalRV.Audit.GidneyEkera2021.EHTwoBaseFold.ehTwoBaseWindowedInPlaceReducedFold_measured_good_transfer
 #verify_clean FormalRV.Audit.GidneyEkera2021.EHTwoBaseFold.mixedSchedule_pairing
 #verify_clean FormalRV.Audit.GidneyEkera2021.EHTwoBaseFold.window_low
 #verify_clean FormalRV.Audit.GidneyEkera2021.EHTwoBaseFold.window_high
