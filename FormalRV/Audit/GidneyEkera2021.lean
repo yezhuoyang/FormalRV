@@ -101,5 +101,6 @@ import FormalRV.Audit.GidneyEkera2021.EHSelectedCosetOffBad
 import FormalRV.Audit.GidneyEkera2021.EHSelectedRepOffBad
 import FormalRV.Audit.GidneyEkera2021.EHFoldComposition
 import FormalRV.Audit.GidneyEkera2021.EHMulStep
+import FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceReduced
 import FormalRV.Shor.SelectedCosetDataRefute
 import FormalRV.Audit.GidneyEkera2021.SemanticLedger

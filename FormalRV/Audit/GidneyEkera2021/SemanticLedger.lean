@@ -174,6 +174,7 @@ import FormalRV.Audit.GidneyEkera2021.EHSelectedCosetOffBad
 import FormalRV.Audit.GidneyEkera2021.EHSelectedRepOffBad
 import FormalRV.Audit.GidneyEkera2021.EHFoldComposition
 import FormalRV.Audit.GidneyEkera2021.EHMulStep
+import FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceReduced
 import FormalRV.Audit.GidneyEkera2021.EHLookupAddCosetBridge
 import FormalRV.Audit.GidneyEkera2021.ExpWindowPassModN
 import FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced
@@ -275,5 +276,13 @@ namespace FormalRV.Audit.GidneyEkera2021.SemanticLedger
 #check @FormalRV.Audit.GidneyEkera2021.InPlaceMulDataAt.inPlaceMulDataAt_apply
 #check @FormalRV.Audit.GidneyEkera2021.EHMulStep.inPlaceMulDataAt_realizes_mulStep
 #print axioms FormalRV.Audit.GidneyEkera2021.EHMulStep.inPlaceMulDataAt_realizes_mulStep
+-- ── TIER 3D-A — the PAPER-FAITHFUL combined-address IN-PLACE multiply (exponent bits IN the addresses) ──
+-- The proven mod-2^bits template (per-basis full-frame, actual gate `expWindowInPlaceOf`):
+#check @FormalRV.Shor.WindowedCircuit.expWindowInPlace_correct
+-- The REDUCED mod-N (coset) analogue defined this round (forward leg = ehWindowPassReduced), well-typed:
+#check @FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceReduced.ehWindowInPlaceReduced
+#check @FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceReduced.ehWindowInPlaceReduced_wellTyped
+#print axioms FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceReduced.ehWindowInPlaceReduced_wellTyped
+#check @FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceReduced.ehWindowInPlaceReduced_applyNat_decomp
 
 end FormalRV.Audit.GidneyEkera2021.SemanticLedger

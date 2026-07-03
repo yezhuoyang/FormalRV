@@ -23,13 +23,16 @@
          `1+∑ ≠ ∏`).
     (ii) `inPlaceMulDataAt` (here) is an in-place MULTIPLY `x ↦ (c·x)%N` — but `c` is a CLASSICAL PARAMETER;
          the gate's footprint has NO exponent register, so `c` is NOT selected by any exponent window.
-  The MISSING primitive is an ADDRESSED (control/QROM) in-place modular multiply: one gate that reads the
-  exponent window as address bits to select the multiplier `a_k` AND multiplies the accumulator in place by
-  it.  That gate does not yet exist in the repository — building it (QROM-load the multiplier addressed by
-  the exponent window; controlled in-place multiply by the loaded value; uncompute the load) is the next
-  synthesis step.  Everything downstream (the residue arithmetic `mulResidue_eq_modpow`, the per-branch
-  off-bad `DataRelabelAgreeOff_R`, the summed transfer `…_summed_good_transfer_R`) is already in place to
-  consume it once the addressed step lands.
+  The missing step is the PAPER-FAITHFUL COMBINED-ADDRESS in-place multiplier: GE2021 (main.tex l.581-582,
+  l.1012-1015) includes the exponent-window bits DIRECTLY IN THE LOOKUP ADDRESSES of the multiplication's
+  windowed lookup-adds (NOT a separate "load the whole multiplier, then controlled-multiply" QROM detour).
+  The template is `WindowedCircuit.expWindowInPlaceOf` (`pass(fwd) ; accYSwap ; pass(inv)`, proven mod-2^bits
+  by `expWindowInPlace_correct`), and `EHWindowInPlaceReduced.ehWindowInPlaceReduced` (this round) is its
+  REDUCED mod-`N` (coset) analogue whose forward leg IS the round-24 `ehWindowPassReduced`.  What remains is
+  the mod-`N` COSET in-place correctness (the swap+uncompute clearing in the coset representation) — see the
+  `EHWindowInPlaceReduced` header.  Everything downstream (the residue arithmetic `mulResidue_eq_modpow`, the
+  per-branch off-bad `DataRelabelAgreeOff_R`, the summed transfer `…_summed_good_transfer_R`) is already in
+  place to consume it once that coset in-place step lands.
 
   Kernel-clean: no `sorry`, no `native_decide`, no axioms beyond the prelude.
 -/
