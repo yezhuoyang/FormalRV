@@ -179,6 +179,7 @@ import FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset
 import FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCosetPostQFT
 import FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceFold
 import FormalRV.Audit.GidneyEkera2021.EHTwoBaseFold
+import FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldPmDist
 import FormalRV.Audit.GidneyEkera2021.EHLookupAddCosetBridge
 import FormalRV.Audit.GidneyEkera2021.ExpWindowPassModN
 import FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced
@@ -446,13 +447,29 @@ namespace FormalRV.Audit.GidneyEkera2021.SemanticLedger
 -- residue over the concatenated exponent (A); the `nE1+nE2`-pass ideal fold state IS the EH-target-indexed
 -- two-base state `twoBaseFoldIdealTargetState` (0A); the literal two-base folded gate carries the t-pass
 -- deviation bound (C) AND a MEASURED good-outcome bound on that exact gate + target (0B, PRE-QFT).
--- STILL OPEN (honest, with the EXACT missing bridges):
---   (1) POST-QFT measured transfer: `normSqDist` is permutation- but NOT unitary-invariant, so the ADDITIVE
---       t-pass fold deviation does NOT transfer through `liftedTwoRegQFT` directly.  ROUTE (next): use the
---       UNITARY-invariant `pmDist` (`GidneyInPlace.Deviation.Engine.PmDistTelescope`:
---       `pmDist_matrix_unitary_invariant`, `pmDist_orbit_telescope`) — a one-pass off-bad→`pmDist` bridge
---       (`≤ sqrt(C·(∑‖c e‖²)·numWin/2^cm)`) telescoped over the fold, then a good-set prob transfer from
---       `pmDist` after `liftedTwoRegQFT`.  Not yet built.
+-- ★★★ Round 42 — the UNITARY-SAFE `pmDist` deviation chain on the literal two-base folded gate (the
+-- QFT-compatible replacement for `normSqDist`).
+--   A: the reusable off-bad → `pmDist` bridge (`≤ sqrt(4·W)`) + `pmDist` permutation invariance:
+#check @FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldPmDist.pmDist_permState_invariant
+#check @FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldPmDist.pmDist_le_of_dataRelabel_masses
+--   the gate `pmDist` isometry (`pmDist_matrix_unitary_invariant` + `uc_eval_unitary_of_wellTyped`):
+#check @FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldPmDist.gate_uc_eval_pmDist_invariant
+--   B: the ONE-PASS two-coset `pmDist` bound on the literal `uc_eval (…ehWindowInPlaceReduced…)`:
+#check @FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldPmDist.ehWindowInPlaceReduced_onePass_twoCoset_pmDist_le_R
+--   C: the telescoped t-pass + TWO-BASE `pmDist` bound ≤ (nE1+nE2)·sqrt(4·((∑ₓ∑ᵧ‖c x y‖²)·(2·numWin/2^cm))):
+#check @FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldPmDist.ehWindowInPlaceReducedFold_pmDist_le
+#check @FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldPmDist.ehTwoBaseWindowedInPlaceReducedFold_pmDist_le
+#print axioms FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldPmDist.ehTwoBaseWindowedInPlaceReducedFold_pmDist_le
+-- STATUS: the two-base folded gate now carries a UNITARY-INVARIANT `pmDist` deviation bound (C), so it CAN
+-- pass through the QFT (unlike `normSqDist`).  This is the foundation for the post-QFT success bridge.
+-- STILL OPEN (honest, with the EXACT remaining steps):
+--   (1) POST-QFT measured transfer (Deliverable D): apply `uc_eval (liftedTwoRegQFT (nE1*wE) (nE2*wE)
+--       eBaseDefault)` (TWO independent control-register IQFTs, `uc_eval_twoRegQFT_kron`) to both cast states
+--       via the Round-38 `colReindex`/`postqft_dim_eq` machinery; `pmDist` survives by
+--       `pmDist_matrix_unitary_invariant` (liftedTwoRegQFT well-typed) + a `colReindex` pmDist-invariance
+--       (Fin.cast reindex, still to prove).  Then `E2SuccessDeviation.prob_success_weighted_diff_le_two_dist`
+--       (good-set indicator) gives `≤ 2·pmDist`, needing `pmNorm ≤ 1` (carry `∑ₓ∑ᵧ‖c x y‖² ≤ 1` +
+--       `cosetBandStateTwo_normalized`).  Not yet built.
 --   (2) IDEAL two-coset marginal → group-fibre-sum ledger: the machinery exists
 --       (`prob_partial_meas_twoRegLabelEncodedQFTMeasState` + `cosetState_inner` +
 --       `ehCoset_finN_fibreSum_eq_group_fibreSum`), but the SPECIFIC two-coset ideal state

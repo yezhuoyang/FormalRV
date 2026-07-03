@@ -120,5 +120,9 @@ import FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceFold
 -- two-base schedule realises `(g^x·y_inv^y) % N`; the two-base folded gate carries a t-pass deviation bound;
 -- and a generic `normSqDist → summed good-outcome` transfer upgrades the fold to a measured bound (PRE-QFT).
 import FormalRV.Audit.GidneyEkera2021.EHTwoBaseFold
+-- ★ Round 42: the UNITARY-SAFE `pmDist` deviation chain (the QFT-compatible route the review asked for).
+-- One-pass + telescoped t-pass `pmDist` bounds on the literal two-base folded gate (≤ (nE1+nE2)·sqrt(4·…)),
+-- via `pmDist_matrix_unitary_invariant` (gate isometry) — replacing the permutation-only `normSqDist`.
+import FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldPmDist
 import FormalRV.Shor.SelectedCosetDataRefute
 import FormalRV.Audit.GidneyEkera2021.SemanticLedger

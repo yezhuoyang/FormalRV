@@ -75,8 +75,10 @@
   two-coset state off jointWrapBad2), `cosetBandStateTwo_jointWrapBad2_mass_le` (ideal mass ≤ 2·numWin/2^cm),
   and `ehWindowInPlaceReduced_onePass_twoCoset_phys_badMass_univ` (PHYSICAL mass ≤ 2·numWin/2^cm — via
   `cosetBandStateTwo_normalized` + `bornWeightOn_univ_uc_eval_preserved` unitarity ⇒ total-mass equality, fed
-  with the agreement to the generic `bornWeightOn_eq_of_agree_off_of_total_eq`).  What remains is only the
-  exponent-superposition `DataRelabelAgreeOff` wrapper that `control_qft_summed_good_transfer` consumes.
+  with the agreement to the generic `bornWeightOn_eq_of_agree_off_of_total_eq`).  The exponent-superposition
+  `DataRelabelAgreeOff` wrapper is now CLOSED (Round 36 `..._pre_qft_DataRelabelAgreeOff_R`) together with the
+  summed masses (Round 37) and the pre- and post-QFT summed transfers (Rounds 37, 38); the multi-window fold + the
+  two-base EH oracle land in `EHWindowInPlaceFold` / `EHTwoBaseFold` (Rounds 39–41).
 
   Kernel-clean: no `sorry`, no `native_decide`, no axioms beyond the prelude.
 -/
