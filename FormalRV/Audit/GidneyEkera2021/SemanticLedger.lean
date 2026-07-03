@@ -340,10 +340,15 @@ namespace FormalRV.Audit.GidneyEkera2021.SemanticLedger
 #check @FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset.ehWindowInPlaceReduced_onePass_twoCoset_phys_badMass_univ
 #print axioms FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset.ehWindowInPlaceReduced_onePass_twoCoset_phys_badMass_univ
 -- ONE-PASS TWO-COSET OFF-BAD: agreement + physical mass + ideal mass all CLOSED on the actual gate.
--- REMAINING: only the exponent-superposition DataRelabelAgreeOff wrapper (that control_qft_summed_good_transfer consumes).
--- The coupled-map bijection (existence + forced) and the OFF-BAD AGREEMENT are CLOSED; the IDEAL bad-mass is
--- proved. REMAINING: (D) the PHYSICAL-side bad-mass bound (= ideal bad-mass via total-mass equality +
--- bornWeightOn_eq_of_agree_off_of_total_eq), then the exponent-superposition DataRelabelAgreeOff wrapper that
--- control_qft_summed_good_transfer consumes.
+-- ★ Round 35 — toward the exponent-superposition DataRelabelAgreeOff wrapper:
+--   [A] the two-coset exponent superposition objects + gate action by linearity:
+#check @FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset.cosetBandStateTwoExpSuperR
+#check @FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset.ehWindowInPlaceReduced_on_cosetBandStateTwoExpSuperR
+--   [B] the load-bearing exponent-register KRON factorization + data-factor e-independence:
+#check @FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset.cosetBandStateTwo_eq_kron
+#check @FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset.dataBandStateTwo_e_indep
+-- REMAINING: the DataRelabelAgreeOff headline (C: transport offBad_univ through the general-φ permState/jointIdx
+-- bridge, σ=1, bad set dataBadY2) + summed masses (D) + feed summed_good_outcome_transfer (E). The coupled-map
+-- bijection (existence + forced) is CLOSED; A + the kron factorization are its prerequisites, now landed.
 
 end FormalRV.Audit.GidneyEkera2021.SemanticLedger

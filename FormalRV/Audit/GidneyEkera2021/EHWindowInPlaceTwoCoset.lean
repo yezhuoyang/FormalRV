@@ -91,7 +91,7 @@ namespace FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset
 open FormalRV.Framework FormalRV.Framework.Gate FormalRV.BQAlgo
 open FormalRV.Shor.WindowedCircuit (expMulInputAccOf expMulInputOf expMulInputOf_y expMulInputOf_ctrl
   expMulInputOf_low expMulInputOf_e expTopIdx writeReg_at writeReg_frame cuccaroAdder_augendIdx_inj
-  encodeReg_at)
+  encodeReg_at eBaseDefault)
 open FormalRV.Shor.WindowedArith (window)
 open FormalRV.Shor.GidneyInPlace.CosetMul (runningSum)
 open FormalRV.Shor.GidneyInPlace.CosetTableSum (cosetWindowConst cosetWindowConst_lt)
@@ -102,7 +102,8 @@ open FormalRV.Shor.CosetBornWeight (bornWeightOn bornWeightOn_union_le)
 open FormalRV.Shor.SelectedCosetAccumulatorBridge (accMapState accTopWrapBad
   cosetState_bornWeightOn_accTopWrapBad_le)
 open FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced (expTableModN ehWindowPassReduced
-  foldShift_modEq_mul)
+  foldShift_modEq_mul expBasis kron_sum_left f_to_vec_footprint_kron
+  expMulInputAccOf_e_indep_below)
 open FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceReduced (ehWindowInPlaceReduced
   ehWindowInPlaceReduced_per_term ehWindowInPlaceReduced_wellTyped
   ehWindowInPlaceReduced_per_term_residues ehWindowInPlaceReduced_clearing_residue_modY
@@ -943,7 +944,7 @@ theorem bornWeightOn_univ_uc_eval_preserved {dim : Nat} (c : FormalRV.Framework.
     = 1 = ideal total (`cosetBandStateTwo_normalized`). -/
 theorem ehWindowInPlaceReduced_onePass_twoCoset_total_mass_eq
     (wE wM bits g_k g_kinv N numWin numExpWin cm rY e k : Nat)
-    (hwM : 0 < wM) (hk : k < numExpWin) (hwEM : 0 < wE + wM) (hb1 : 1 ≤ bits)
+    (hk : k < numExpWin) (hwEM : 0 < wE + wM) (hb1 : 1 ≤ bits)
     (hbits : numWin * wM = bits) (hN : 0 < N)
     (hfit0 : (2 ^ cm - 1) * N < 2 ^ bits) (hfitY : rY + (2 ^ cm - 1) * N < 2 ^ bits)
     (hfitT : targetResidue wE g_k N e k rY + (2 ^ cm - 1) * N < 2 ^ bits) :
@@ -983,9 +984,98 @@ theorem ehWindowInPlaceReduced_onePass_twoCoset_phys_badMass_univ
         (ehWindowInPlaceReduced_onePass_twoCoset_offBad_univ wE wM bits g_k g_kinv N numWin numExpWin cm
           rY e k hwM hk hwEM hb1 hbits hN hnw hrY hfit hgg)
         (ehWindowInPlaceReduced_onePass_twoCoset_total_mass_eq wE wM bits g_k g_kinv N numWin numExpWin cm
-          rY e k hwM hk hwEM hb1 hbits hN hfit0 hfitY hfitT)]
+          rY e k hk hwEM hb1 hbits hN hfit0 hfitY hfitT)]
   exact cosetBandStateTwo_jointWrapBad2_mass_le wE wM bits numWin numExpWin N cm
     (targetResidue wE g_k N e k rY) e hbits hN hnw (Nat.mod_lt _ hN) hfit0 hfitT
+
+/-! ### Deliverable A (Round 35) — the TWO-COSET EXPONENT SUPERPOSITION objects (toward the pre-QFT
+    `DataRelabelAgreeOff`).  The multiplicative in-place step over the exponent superposition: input
+    multiplicand residue `R e` per branch `e` (accumulator residue `0`), output residue
+    `(g_k^{window e k}·R e) % N = targetResidue … (R e)` (accumulator stays `0`). -/
+
+/-- The physical two-coset exponent superposition: `∑_e c e • cosetBandStateTwo … 0 (R e) e`. -/
+noncomputable def cosetBandStateTwoExpSuperR (wE wM bits numWin numExpWin N cm : Nat)
+    (R : ℕ → ℕ) (c : ℕ → ℂ) : Matrix (Fin (2 ^ expTopIdx wE wM bits numWin numExpWin)) (Fin 1) ℂ :=
+  ∑ e ∈ Finset.range ((2 ^ wE) ^ numExpWin),
+    c e • cosetBandStateTwo wE wM bits numWin numExpWin N cm 0 (R e) e
+
+/-- The ideal two-coset exponent superposition: `∑_e c e • cosetBandStateTwo … 0 (targetResidue … (R e)) e`. -/
+noncomputable def cosetBandStateTwoIdealSuperR (wE wM bits numWin numExpWin N cm g_k k : Nat)
+    (R : ℕ → ℕ) (c : ℕ → ℂ) : Matrix (Fin (2 ^ expTopIdx wE wM bits numWin numExpWin)) (Fin 1) ℂ :=
+  ∑ e ∈ Finset.range ((2 ^ wE) ^ numExpWin),
+    c e • cosetBandStateTwo wE wM bits numWin numExpWin N cm 0 (targetResidue wE g_k N e k (R e)) e
+
+/-- **★★ Deliverable A — the gate action on the two-coset exponent superposition, BY LINEARITY.**  The gate
+    `ehWindowInPlaceReduced` reads `e` only through the input's exponent register (exponent-addressed), so the
+    genuine `uc_eval` distributes over the exponent superposition: `uc_eval · ∑_e c e•|coset₂(R e, e)⟩ =
+    ∑_e c e•(uc_eval·|coset₂(R e, e)⟩)` — pure `Matrix.mul_sum`/`Matrix.mul_smul`, no new gate. -/
+theorem ehWindowInPlaceReduced_on_cosetBandStateTwoExpSuperR
+    (wE wM bits g_k g_kinv N numWin numExpWin cm k : Nat) (R : ℕ → ℕ) (c : ℕ → ℂ) :
+    uc_eval (Gate.toUCom (expTopIdx wE wM bits numWin numExpWin)
+        (ehWindowInPlaceReduced wE wM bits g_k g_kinv N numWin k))
+      * cosetBandStateTwoExpSuperR wE wM bits numWin numExpWin N cm R c
+    = ∑ e ∈ Finset.range ((2 ^ wE) ^ numExpWin),
+        c e • (uc_eval (Gate.toUCom (expTopIdx wE wM bits numWin numExpWin)
+            (ehWindowInPlaceReduced wE wM bits g_k g_kinv N numWin k))
+          * cosetBandStateTwo wE wM bits numWin numExpWin N cm 0 (R e) e) := by
+  unfold cosetBandStateTwoExpSuperR
+  rw [Matrix.mul_sum]
+  exact Finset.sum_congr rfl (fun e _ => by rw [Matrix.mul_smul])
+
+#verify_clean FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset.ehWindowInPlaceReduced_on_cosetBandStateTwoExpSuperR
+
+/-! ### Deliverable B (Round 35) — the exponent-register KRON factorization of the two-coset data band.
+    The exponent register `[eBase, expTopIdx)` splits off as `|e⟩`; BOTH coset registers live below `eBase`. -/
+
+/-- The two-coset DATA-band state on `Fin (2^eBase)` (BOTH registers coset, below the exponent register),
+    with an accumulator-value relabel `av` (`av = id` for the input). -/
+noncomputable def dataBandStateTwo (wE wM bits numWin numExpWin N cm rAcc rY e : Nat) (av : ℕ → ℕ) :
+    Matrix (Fin (2 ^ eBaseDefault wE wM bits numWin)) (Fin 1) ℂ :=
+  ∑ va ∈ cosetWindow (2 ^ bits) N cm rAcc, ∑ vy ∈ cosetWindow (2 ^ bits) N cm rY,
+    ((1 / Real.sqrt (2 ^ cm) : ℝ) : ℂ) • ((1 / Real.sqrt (2 ^ cm) : ℝ) : ℂ) •
+      f_to_vec (eBaseDefault wE wM bits numWin)
+        (expMulInputAccOf cuccaroAdder wE wM bits numWin numExpWin (av (va : Nat)) (vy : Nat) e)
+
+/-- **★★ Deliverable B — the TWO-COSET exponent-register KRON factorization** (the load-bearing new lemma):
+    `cosetBandStateTwo … = kron_vec (dataBandStateTwo … id) (|e⟩)`.  Double `kron_sum_left` (one per coset
+    register) + `f_to_vec_footprint_kron` per representative pair — the two-coset analogue of
+    `cosetBandState_eq_kron`. -/
+theorem cosetBandStateTwo_eq_kron (wE wM bits numWin numExpWin N cm rAcc rY e : Nat) :
+    cosetBandStateTwo wE wM bits numWin numExpWin N cm rAcc rY e
+      = kron_vec (dataBandStateTwo wE wM bits numWin numExpWin N cm rAcc rY e (fun v => v))
+          (expBasis (numExpWin * wE) e) := by
+  unfold cosetBandStateTwo dataBandStateTwo
+  rw [kron_sum_left]
+  refine Finset.sum_congr rfl (fun va _ => ?_)
+  rw [kron_sum_left]
+  refine Finset.sum_congr rfl (fun vy _ => ?_)
+  rw [kron_vec_smul_left, kron_vec_smul_left]
+  exact congrArg (fun z => ((1 / Real.sqrt (2 ^ cm) : ℝ) : ℂ) •
+      ((1 / Real.sqrt (2 ^ cm) : ℝ) : ℂ) • z)
+    (f_to_vec_footprint_kron wE wM bits numWin numExpWin (va : Nat) (vy : Nat) e)
+
+/-- **★ Deliverable B — the two-coset data factor is EXPONENT-INDEPENDENT** (only wires `< eBase` are read,
+    all `e`-free via `expMulInputAccOf_e_indep_below`) — the control-independence `DataRelabelAgreeOff` needs. -/
+theorem dataBandStateTwo_e_indep (wE wM bits numWin numExpWin N cm rAcc rY e e' : Nat) (av : ℕ → ℕ) :
+    dataBandStateTwo wE wM bits numWin numExpWin N cm rAcc rY e av
+      = dataBandStateTwo wE wM bits numWin numExpWin N cm rAcc rY e' av := by
+  unfold dataBandStateTwo
+  refine Finset.sum_congr rfl (fun va _ => ?_)
+  refine Finset.sum_congr rfl (fun vy _ => ?_)
+  have hfe : f_to_vec (eBaseDefault wE wM bits numWin)
+        (expMulInputAccOf cuccaroAdder wE wM bits numWin numExpWin (av (va : Nat)) (vy : Nat) e)
+      = f_to_vec (eBaseDefault wE wM bits numWin)
+        (expMulInputAccOf cuccaroAdder wE wM bits numWin numExpWin (av (va : Nat)) (vy : Nat) e') := by
+    unfold f_to_vec; congr 1
+    refine funbool_to_nat_congr (eBaseDefault wE wM bits numWin) _ _ (fun p hp => ?_)
+    exact expMulInputAccOf_e_indep_below wE wM bits numWin numExpWin (av (va : Nat)) (vy : Nat) e e' p (by
+      have hed : eBaseDefault wE wM bits numWin
+          = 1 + 2 * (wE + wM) + cuccaroAdder.span bits + numWin * wM := rfl
+      omega)
+  rw [hfe]
+
+#verify_clean FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset.cosetBandStateTwo_eq_kron
+#verify_clean FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset.dataBandStateTwo_e_indep
 
 #verify_clean FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset.cosetBandStateTwo_apply_embed2
 #verify_clean FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset.cosetBandStateTwo_apply_offEmbed2
