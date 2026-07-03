@@ -52,14 +52,25 @@
     new gate.  ENABLER (`expMulInputAccOf_e_indep_below`): the data factor is `e`-independent below
     `eBase`, so the exponent factors as a clean kron factor.
 
-  ⚠ HONEST SCOPE / the ONE remaining step toward the literal `DataRelabelAgreeOff` (concrete, de-risked):
-    the exponent register is the LOW/right kron factor — it sits at the HIGH wire positions
-    `[eBase, expTopIdx)` and `funbool_to_nat` is MSB-first, so `f_to_vec_kron_split` at `eBase` gives
-    `kron_vec dataBand |e⟩` (data high, exponent low).  `DataRelabelAgreeOff`'s `jointIdx` needs the
-    CONTROL (exponent) HIGH.  The remaining work is the kron-SWAP reindex
-    `kron_vec dataBand |e⟩ ↦ kron_vec |e⟩ dataBand`, then `jointIdx` with the data-register bad set
-    (accumulator component in `accTopWrapBad`, control-independent by `expMulInputAccOf_e_indep_below`).
-    Plus the fold over exponent windows `k`.  No shadow states, no selected representative, no
+  ★ FACTORIZATION + SWAP + REINDEX BRIDGE — LANDED (Deliverable A, all `#verify_clean`):
+    · `cosetBandState_eq_kron` — cosetBandState `= kron_vec (dataBand) (|e⟩)` (via `f_to_vec_footprint_kron`
+      at `eBase` + `kron_sum_left`): the exponent register IS a clean kron factor.
+    · `cosetBandSwap` — the kron-SWAP `Equiv.Perm` (digit swap `d·2^ctrlBits + x ↦ x·2^eBase + d`,
+      involutive via `digitSwapFun_involutive`) bringing the exponent from the LOW/right factor to the
+      HIGH/control slot.
+    · `permState_cosetBandSwap_kron_apply` — the reindex bridge: `permState cosetBandSwap (kron_vec A B)`
+      reads at the `jointIdx`-style index `x·2^eBase + d` as `A(d)·B(x)` (control `x` HIGH, data `d` LOW —
+      the `DataRelabelAgreeOff` convention).
+
+  ⚠ HONEST SCOPE / the remaining steps to assemble the literal `DataRelabelAgreeOff` (concrete, enumerated):
+    (i) the EXPONENT COLLAPSE — `|e⟩(x) = 1` iff `x = bitReverseVal ctrlBits e`, so
+        `∑_e c_e·|e⟩(x)·A_e(y)` collapses (`Finset.sum_eq_single` + `bitReverseVal_involutive`) to
+        `c_{bitRev x}·A_{bitRev x}(y)`;
+    (ii) the DATA-LEVEL off-bad `A_e(y) = idealA_e(y)` off `dataBadY` — a further accumulator kron-split of
+        `dataBand` relating `dataBadY := dataEnc(accTopWrapBad)` to the full-footprint `bandEmbed` image of
+        `ehWindowPassReduced_onePass_coset_offBad_univ`;
+    (iii) the `jointIdx` `full/m = 2^expTopIdx / 2^ctrlBits = 2^eBase` cast (`Nat.pow_div`).
+    Then the fold over exponent windows `k`.  No shadow states, no selected representative, no
     `IsCosetRep`-as-state-equality anywhere.
 
   Kernel-clean: no `sorry`, no `native_decide`, no axioms beyond the prelude.
@@ -79,14 +90,15 @@ open FormalRV.Framework FormalRV.Framework.Gate FormalRV.BQAlgo
 open FormalRV.Shor.WindowedCircuit (expWindowPassOf expTable expTable_row expMulInputOf
   expMulInputOf_low expStepInv_init expStepInvRow_fold_acc decodeAccOf ExpStepInv
   expMulInputAccOf expStepInv_init_acc cuccaroAdder_augendIdx_inj writeReg_frame writeReg_at
-  expTopIdx expWindowPassOf_cuccaro_wellTyped decodeReg_testBit expMulInputOf_ctrl)
+  expTopIdx expWindowPassOf_cuccaro_wellTyped decodeReg_testBit expMulInputOf_ctrl
+  expMulInputOf_e expMulInputOf_y eBaseDefault)
 open FormalRV.Shor.WindowedArith (tableValue window window_lt address_concat)
 open FormalRV.Shor.GidneyInPlace.CosetMul (runningSum idealAcc)
 open FormalRV.Shor.GidneyInPlace.CosetTableSum (cosetWindowConst idealAcc_cosetWindowConst
   cosetWindowConst_lt)
 open FormalRV.Shor.GidneyInPlace.CosetFoldWindowed (idealAcc_modEq_runningSum runningSum_lt)
 open FormalRV.Shor.GidneyInPlace.CosetClass (cosetWindow mem_cosetWindow)
-open FormalRV.Shor.GidneyInPlace.ApproxOp (cosetState)
+open FormalRV.Shor.GidneyInPlace.ApproxOp (cosetState permState)
 open FormalRV.Shor.CosetBornWeight (bornWeightOn)
 open FormalRV.Shor.SelectedCosetAccumulatorBridge (accMapState accMapState_shift_offBad_cosetState
   accTopWrapBad accMapState_shift_offBad_cosetState_univ)
@@ -178,8 +190,8 @@ theorem expTableModN_branch_sum_residue (g_k N wM wE numWin y e k : Nat)
     (`expTableModN_lt`), so `hsize : numWin·N ≤ 2^bits` keeps the sum in range (`runningSum_lt`).
     Via the generic-ROW fold `expStepInvRow_fold_acc` (WindowedExpInPlaceQ) — no replayed fold proof.
     Combined with `cosetState_windowedMul_embed_off` / `accMapState_shift_offBad_cosetState`, this is the
-    branch-value input to the one-pass coset off-bad theorem (the remaining step there is the
-    coset-band-superposition input at THIS layout, i.e. the `acc₀`-generalized round-trip). -/
+    branch-value input to the one-pass coset off-bad theorem, which is DONE
+    (`ehWindowPassReduced_onePass_coset_offBad` / `_univ`). -/
 theorem ehWindowPassReduced_decode_branch_sum
     (wE wM bits g_k N numWin numExpWin y e k : Nat)
     (hwM : 0 < wM) (hk : k < numExpWin) (hN : 0 < N) (hnw : 0 < numWin)
@@ -577,6 +589,168 @@ theorem expMulInputAccOf_e_indep_below (wE wM bits numWin numExpWin acc₀ y e e
     · rw [if_pos hc, if_pos hc]
     · rw [if_neg hc, if_neg hc, if_pos hp, if_pos hp]
 
+/-! ### The exponent-register kron factorization (Deliverable A) -/
+
+/-- The exponent-register basis factor `|e⟩` on `Fin (2^(numExpWin·wE))` (the funbool encoding of `e`). -/
+noncomputable def expBasis (ctrlBits e : Nat) : Matrix (Fin (2 ^ ctrlBits)) (Fin 1) ℂ :=
+  f_to_vec ctrlBits (fun j => e.testBit j)
+
+/-- The DATA-band state on `Fin (2^eBase)` (accumulator/y/scratch below the exponent register); the
+    accumulator carries the coset window of residue `r` at accumulator VALUE `av v` per representative. -/
+noncomputable def dataBandState (wE wM bits numWin numExpWin N cm r y e : Nat) (av : ℕ → ℕ) :
+    Matrix (Fin (2 ^ eBaseDefault wE wM bits numWin)) (Fin 1) ℂ :=
+  ∑ v ∈ cosetWindow (2 ^ bits) N cm r,
+    ((1 / Real.sqrt (2 ^ cm) : ℝ) : ℂ) •
+      f_to_vec (eBaseDefault wE wM bits numWin)
+        (expMulInputAccOf cuccaroAdder wE wM bits numWin numExpWin (av (v : Nat)) y e)
+
+/-- `kron_vec` distributes over a `Finset` sum in the LEFT (high) factor. -/
+theorem kron_sum_left {a b : Nat} {ι : Type*} (S : Finset ι)
+    (g : ι → Matrix (Fin (2 ^ a)) (Fin 1) ℂ) (B : Matrix (Fin (2 ^ b)) (Fin 1) ℂ) :
+    kron_vec (∑ v ∈ S, g v) B = ∑ v ∈ S, kron_vec (g v) B := by
+  classical
+  induction S using Finset.induction with
+  | empty => simp only [Finset.sum_empty, kron_vec_zero_left]
+  | insert a s ha ih => rw [Finset.sum_insert ha, Finset.sum_insert ha, kron_vec_add_left, ih]
+
+/-- **The per-representative exponent kron split.**  `f_to_vec` of the full footprint splits at `eBase`
+    into the data factor `⊗` the exponent basis `|e⟩` (the exponent register `[eBase, expTopIdx)` holds
+    `e.testBit`, `v`-independent).  `f_to_vec_kron_split eBase ctrlBits`; the right factor identified via
+    `expMulInputOf_e` + `writeReg_frame` (augend positions are below `eBase`). -/
+theorem f_to_vec_footprint_kron (wE wM bits numWin numExpWin acc₀ y e : Nat) :
+    f_to_vec (expTopIdx wE wM bits numWin numExpWin)
+        (expMulInputAccOf cuccaroAdder wE wM bits numWin numExpWin acc₀ y e)
+      = kron_vec
+          (f_to_vec (eBaseDefault wE wM bits numWin)
+            (expMulInputAccOf cuccaroAdder wE wM bits numWin numExpWin acc₀ y e))
+          (expBasis (numExpWin * wE) e) := by
+  have hsplit := FormalRV.Framework.f_to_vec_kron_split (eBaseDefault wE wM bits numWin)
+    (numExpWin * wE) (expMulInputAccOf cuccaroAdder wE wM bits numWin numExpWin acc₀ y e)
+  have hspan : cuccaroAdder.span bits = 2 * bits + 1 := rfl
+  have hed : eBaseDefault wE wM bits numWin
+      = 1 + 2 * (wE + wM) + cuccaroAdder.span bits + numWin * wM := rfl
+  -- eBaseDefault + numExpWin*wE = expTopIdx (defeq via span = 2*bits+1)
+  refine hsplit.trans ?_
+  congr 1
+  unfold expBasis f_to_vec
+  congr 1
+  refine funbool_to_nat_congr (numExpWin * wE) _ _ (fun j hj => ?_)
+  -- exponent register wire: expMulInputAccOf reads e.testBit j
+  have haug : ∀ i, i < bits → eBaseDefault wE wM bits numWin + j
+      ≠ cuccaroAdder.augendIdx (1 + 2 * (wE + wM)) i := by
+    intro i hi
+    have hidx : cuccaroAdder.augendIdx (1 + 2 * (wE + wM)) i = 1 + 2 * (wE + wM) + 2 * i + 1 := rfl
+    rw [hidx]; omega
+  show expMulInputAccOf cuccaroAdder wE wM bits numWin numExpWin acc₀ y e
+      (eBaseDefault wE wM bits numWin + j) = e.testBit j
+  unfold expMulInputAccOf
+  rw [writeReg_frame (cuccaroAdder.augendIdx (1 + 2 * (wE + wM))) bits acc₀ _ _ haug,
+      expMulInputOf_e cuccaroAdder wE wM bits numWin numExpWin y e _ (by omega)]
+  unfold FormalRV.Shor.WindowedCircuit.encodeReg
+  rw [if_pos (by omega)]
+  congr 1
+  omega
+
+/-- **★★ THE EXPONENT-REGISTER KRON FACTORIZATION (Deliverable A).**  The coset-band state factors as
+    `kron_vec (dataBand) (|e⟩)`: the DATA band (accumulator/y/scratch below `eBase`, e-independent) tensored
+    with the exponent basis `|e⟩`.  Pulls `f_to_vec_footprint_kron` through the coset-window sum
+    (`kron_sum_left` + `kron_vec_smul_left`). -/
+theorem cosetBandState_eq_kron (wE wM bits numWin numExpWin N cm r y e : Nat) :
+    cosetBandState wE wM bits numWin numExpWin N cm r y e
+      = kron_vec (dataBandState wE wM bits numWin numExpWin N cm r y e (fun v => v))
+          (expBasis (numExpWin * wE) e) := by
+  unfold cosetBandState dataBandState
+  rw [kron_sum_left]
+  refine Finset.sum_congr rfl (fun v hv => ?_)
+  rw [kron_vec_smul_left]
+  congr 1
+  exact f_to_vec_footprint_kron wE wM bits numWin numExpWin (v : Nat) y e
+
+/-- The value-level digit swap `v = m·2^cB + q ↦ q·2^eB + m` (bringing the LOW `cB`-block to the HIGH). -/
+def digitSwapFun (eB cB v : Nat) : Nat := (v % 2 ^ eB) * 2 ^ cB + v / 2 ^ eB
+
+theorem digitSwapFun_lt (eB cB v : Nat) (hv : v < 2 ^ (eB + cB)) :
+    digitSwapFun eB cB v < 2 ^ (eB + cB) := by
+  have h1 : v % 2 ^ eB < 2 ^ eB := Nat.mod_lt _ (Nat.two_pow_pos eB)
+  have h2 : v / 2 ^ eB < 2 ^ cB := by
+    rw [Nat.div_lt_iff_lt_mul (Nat.two_pow_pos eB), ← pow_add, Nat.add_comm cB eB]; exact hv
+  unfold digitSwapFun
+  calc (v % 2 ^ eB) * 2 ^ cB + v / 2 ^ eB
+      < (v % 2 ^ eB) * 2 ^ cB + 2 ^ cB := Nat.add_lt_add_left h2 _
+    _ = (v % 2 ^ eB + 1) * 2 ^ cB := by ring
+    _ ≤ 2 ^ eB * 2 ^ cB := Nat.mul_le_mul_right _ (by omega)
+    _ = 2 ^ (eB + cB) := by rw [← pow_add]
+
+theorem digitSwapFun_involutive (eB cB v : Nat) (hv : v < 2 ^ (eB + cB)) :
+    digitSwapFun cB eB (digitSwapFun eB cB v) = v := by
+  have h2 : v / 2 ^ eB < 2 ^ cB := by
+    rw [Nat.div_lt_iff_lt_mul (Nat.two_pow_pos eB), ← pow_add, Nat.add_comm cB eB]; exact hv
+  unfold digitSwapFun
+  have hmod : ((v % 2 ^ eB) * 2 ^ cB + v / 2 ^ eB) % 2 ^ cB = v / 2 ^ eB := by
+    rw [Nat.add_comm, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt h2]
+  have hdiv : ((v % 2 ^ eB) * 2 ^ cB + v / 2 ^ eB) / 2 ^ cB = v % 2 ^ eB := by
+    rw [Nat.add_comm, Nat.add_mul_div_right _ _ (Nat.two_pow_pos cB), Nat.div_eq_of_lt h2,
+        Nat.zero_add]
+  rw [hmod, hdiv]
+  exact Nat.div_add_mod' v (2 ^ eB)
+
+/-- **The kron-SWAP basis permutation** on `Fin (2^expTopIdx)`: swaps the LOW exponent block up to the
+    HIGH (control) position.  `expTopIdx = eBase + ctrlBits` (defeq); the swap sends the data-high /
+    exponent-low index `d·2^ctrlBits + x` ↦ `x·2^eBase + d` and back. -/
+noncomputable def cosetBandSwap (wE wM bits numWin numExpWin : Nat) :
+    Equiv.Perm (Fin (2 ^ expTopIdx wE wM bits numWin numExpWin)) where
+  toFun := fun i => ⟨digitSwapFun (eBaseDefault wE wM bits numWin) (numExpWin * wE) i.val,
+    digitSwapFun_lt _ _ _ i.isLt⟩
+  invFun := fun j => ⟨digitSwapFun (numExpWin * wE) (eBaseDefault wE wM bits numWin) j.val,
+    by
+      have hj : (j : Nat) < 2 ^ (numExpWin * wE + eBaseDefault wE wM bits numWin) := by
+        rw [Nat.add_comm]; exact j.isLt
+      have := digitSwapFun_lt (numExpWin * wE) (eBaseDefault wE wM bits numWin) j.val hj
+      rw [Nat.add_comm] at this; exact this⟩
+  left_inv := fun i => by
+    apply Fin.ext
+    exact digitSwapFun_involutive (eBaseDefault wE wM bits numWin) (numExpWin * wE) i.val i.isLt
+  right_inv := fun j => by
+    apply Fin.ext
+    have hj : (j : Nat) < 2 ^ (numExpWin * wE + eBaseDefault wE wM bits numWin) := by
+      rw [Nat.add_comm]; exact j.isLt
+    exact digitSwapFun_involutive (numExpWin * wE) (eBaseDefault wE wM bits numWin) j.val hj
+
+/-- **★★ THE REINDEX BRIDGE (swap ∘ kron ∘ jointIdx entry).**  After the kron-swap, the factorized state
+    `kron_vec A B` (data `A` high, exponent `B` low) reads at the jointIdx-style index `x·2^eBase + d`
+    (control/exponent `x` HIGH, data `d` LOW — the `DataRelabelAgreeOff` convention) as `A(d)·B(x)`: the
+    swap has moved the exponent to the control slot.  This is the concrete reindex that turns the
+    exponent-low factorization into the control-high `jointIdx` form. -/
+theorem permState_cosetBandSwap_kron_apply (wE wM bits numWin numExpWin : Nat)
+    (A : Matrix (Fin (2 ^ eBaseDefault wE wM bits numWin)) (Fin 1) ℂ)
+    (B : Matrix (Fin (2 ^ (numExpWin * wE))) (Fin 1) ℂ)
+    (x d : Nat) (hx : x < 2 ^ (numExpWin * wE)) (hd : d < 2 ^ eBaseDefault wE wM bits numWin)
+    (i : Fin (2 ^ expTopIdx wE wM bits numWin numExpWin))
+    (hi : (i : Nat) = x * 2 ^ eBaseDefault wE wM bits numWin + d) :
+    permState (cosetBandSwap wE wM bits numWin numExpWin) (kron_vec A B) i 0
+      = A ⟨d, hd⟩ 0 * B ⟨x, hx⟩ 0 := by
+  show kron_vec A B (cosetBandSwap wE wM bits numWin numExpWin i) 0 = _
+  have hσ : (cosetBandSwap wE wM bits numWin numExpWin i : Nat)
+      = d * 2 ^ (numExpWin * wE) + x := by
+    show digitSwapFun (eBaseDefault wE wM bits numWin) (numExpWin * wE) (i : Nat) = _
+    rw [hi]
+    unfold digitSwapFun
+    rw [Nat.add_comm (x * 2 ^ eBaseDefault wE wM bits numWin) d,
+        Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt hd,
+        Nat.add_mul_div_right _ _ (Nat.two_pow_pos (eBaseDefault wE wM bits numWin)),
+        Nat.div_eq_of_lt hd, Nat.zero_add]
+  rw [kron_vec_apply]
+  congr 1
+  · congr 1
+    apply Fin.ext
+    show (cosetBandSwap wE wM bits numWin numExpWin i : Nat) / 2 ^ (numExpWin * wE) = d
+    rw [hσ, Nat.add_comm, Nat.add_mul_div_right _ _ (Nat.two_pow_pos _),
+        Nat.div_eq_of_lt hx, Nat.zero_add]
+  · congr 1
+    apply Fin.ext
+    show (cosetBandSwap wE wM bits numWin numExpWin i : Nat) % 2 ^ (numExpWin * wE) = x
+    rw [hσ, Nat.add_comm, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt hx]
+
 /-- **The exponent superposition input** (arbitrary coefficients `c : ℕ → ℂ` over exponent values). -/
 noncomputable def cosetBandExpSuper (wE wM bits numWin numExpWin N cm r y : Nat) (c : ℕ → ℂ) :
     Matrix (Fin (2 ^ expTopIdx wE wM bits numWin numExpWin)) (Fin 1) ℂ :=
@@ -846,6 +1020,10 @@ theorem ehWindowPassReduced_onePass_coset_offBad_univ
 #verify_clean FormalRV.Shor.WindowedCircuit.expStepInvRow_fold_acc
 #verify_clean FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.ehWindowPassReduced_on_expSuper
 #verify_clean FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.expMulInputAccOf_e_indep_below
+#verify_clean FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.f_to_vec_footprint_kron
+#verify_clean FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.cosetBandState_eq_kron
+#verify_clean FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.digitSwapFun_involutive
+#verify_clean FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.permState_cosetBandSwap_kron_apply
 #verify_clean FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.ehWindowPassReduced_onePass_coset_offBad_univ
 #verify_clean FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.ehWindowPassReduced_decode_branch_sum_acc
 #verify_clean FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.ehWindowPassReduced_roundTrip

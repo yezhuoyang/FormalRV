@@ -132,13 +132,18 @@
   │   `Matrix.mul_sum`) — the controlled read WITHOUT a new gate.  ENABLER          │
   │   (`expMulInputAccOf_e_indep_below`): the data factor is `e`-independent below  │
   │   `eBase` (`e` enters only the exponent register), so the exponent factors as   │
-  │   a clean kron factor.  STILL OPEN toward the literal `DataRelabelAgreeOff`:    │
-  │   (b) the kron-SWAP reindex — the exponent is the LOW/right kron factor (it     │
-  │   sits at HIGH wire positions, `funbool_to_nat` is MSB-first), whereas          │
-  │   `jointIdx` needs control HIGH; swap `kron_vec dataBand |e⟩ ↦ kron_vec |e⟩     │
-  │   dataBand`, then `jointIdx`; (a) the FOLD over exponent windows k; (f) the EH  │
-  │   restricted support (`e₁<2^(ℓ+m)`, `e₂<2^ℓ`); plus the amplified lattice       │
-  │   obligations (ii) and the same-object resource/schedule weld.                 │
+  │   a clean kron factor.  FACTORIZATION + SWAP + REINDEX BRIDGE — LANDED:         │
+  │   `cosetBandState_eq_kron` (cosetBand = kron_vec dataBand |e⟩), `cosetBandSwap` │
+  │   (the kron-swap Equiv.Perm bringing exponent to control-HIGH),                 │
+  │   `permState_cosetBandSwap_kron_apply` (reads kron_vec A B at jointIdx          │
+  │   x·2^eBase+d as A(d)·B(x)).  STILL OPEN to ASSEMBLE the literal                │
+  │   `DataRelabelAgreeOff`: (i) exponent collapse (`bitReverseVal` + sum_eq_single │
+  │   ⇒ c_{bitRev x}·A_{bitRev x}(y)); (ii) data-level off-bad (accumulator         │
+  │   kron-split relating dataBadY = dataEnc(accTopWrapBad) to the bandEmbed image  │
+  │   of the univ theorem); (iii) the jointIdx 2^expTop/2^ctrlBits = 2^eBase cast;  │
+  │   (a) the FOLD over exponent windows k; (f) the EH restricted support           │
+  │   (`e₁<2^(ℓ+m)`, `e₂<2^ℓ`); plus the amplified lattice obligations (ii) and     │
+  │   the same-object resource/schedule weld.                                      │
   └──────────────────────────────────────────────────────────────────────────────┘
 -/
 import FormalRV.Audit.GidneyEkera2021.CosetFactoringCircuitPrepared
@@ -210,5 +215,10 @@ namespace FormalRV.Audit.GidneyEkera2021.SemanticLedger
 -- ── TIER 3C progress: CONTROLLED action by linearity on the actual gate (exponent superposition) ──
 #check @FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.ehWindowPassReduced_on_expSuper
 #print axioms FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.ehWindowPassReduced_on_expSuper
+-- ── TIER 3C progress: exponent-register kron FACTORIZATION + kron-SWAP + jointIdx reindex BRIDGE ──
+#check @FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.cosetBandState_eq_kron
+#check @FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.cosetBandSwap
+#check @FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.permState_cosetBandSwap_kron_apply
+#print axioms FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.permState_cosetBandSwap_kron_apply
 
 end FormalRV.Audit.GidneyEkera2021.SemanticLedger
