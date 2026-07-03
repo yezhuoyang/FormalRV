@@ -347,8 +347,12 @@ namespace FormalRV.Audit.GidneyEkera2021.SemanticLedger
 --   [B] the load-bearing exponent-register KRON factorization + data-factor e-independence:
 #check @FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset.cosetBandStateTwo_eq_kron
 #check @FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset.dataBandStateTwo_e_indep
--- REMAINING: the DataRelabelAgreeOff headline (C: transport offBad_univ through the general-φ permState/jointIdx
--- bridge, σ=1, bad set dataBadY2) + summed masses (D) + feed summed_good_outcome_transfer (E). The coupled-map
--- bijection (existence + forced) is CLOSED; A + the kron factorization are its prerequisites, now landed.
+--   the PHYSICAL + IDEAL exponent-superposition kron SUMS (C's core — the inputs to permState_swap_kronSum_marginal):
+#check @FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset.uc_eval_cosetBandStateTwoExpSuperR_eq_kronSum
+#check @FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset.cosetBandStateTwoIdealSuperR_eq_kronSum
+-- REMAINING for the DataRelabelAgreeOff headline (C): the data bad set dataBadY2 (dataEnc2/bandEmbed2_val) +
+-- dataBandTwo_offBad (transport offBad_univ to the data level, bit-reversal collapse) + the σ=1 assembly via
+-- permState_swap_kronSum_marginal. Then summed masses (D) + feed summed_good_outcome_transfer (E). The physical
+-- output factors as physDataBandTwo⊗|e⟩ (exponent preserved) despite the coupled map — the kron SUMS are landed.
 
 end FormalRV.Audit.GidneyEkera2021.SemanticLedger

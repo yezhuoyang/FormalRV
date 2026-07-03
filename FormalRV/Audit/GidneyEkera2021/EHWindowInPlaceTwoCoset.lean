@@ -1074,8 +1074,82 @@ theorem dataBandStateTwo_e_indep (wE wM bits numWin numExpWin N cm rAcc rY e e' 
       omega)
   rw [hfe]
 
+/-- The PHYSICAL two-coset data factor: the coupled gate-output double sum restricted to the data band
+    (`av`-less — the coupled `Cout`/`Vout` are baked in).  NOT a clean `dataBandStateTwo` (the map couples the
+    registers), but it IS a data-band state (the exponent register is preserved, so it factors off as `|e⟩`). -/
+noncomputable def physDataBandTwo (wE wM bits g_k g_kinv N numWin numExpWin cm rY e k : Nat) :
+    Matrix (Fin (2 ^ eBaseDefault wE wM bits numWin)) (Fin 1) ℂ :=
+  ∑ va ∈ cosetWindow (2 ^ bits) N cm 0, ∑ vy ∈ cosetWindow (2 ^ bits) N cm rY,
+    ((1 / Real.sqrt (2 ^ cm) : ℝ) : ℂ) • ((1 / Real.sqrt (2 ^ cm) : ℝ) : ℂ) •
+      f_to_vec (eBaseDefault wE wM bits numWin)
+        (expMulInputAccOf cuccaroAdder wE wM bits numWin numExpWin
+          (Cout wE wM bits g_k g_kinv N numWin e k (va : Nat) (vy : Nat))
+          (Vout wE wM bits g_k N numWin e k (va : Nat) (vy : Nat)) e)
+
+/-- **★★ Deliverable C-core — the per-branch PHYSICAL kron factorization.**  Even though the coupled output is
+    not a clean `dataBandStateTwo`, the exponent register is preserved, so `uc_eval · cosetBandStateTwo … 0 rY e`
+    factors as `kron_vec (physDataBandTwo …) (|e⟩)`.  State action + `f_to_vec_footprint_kron` per pair. -/
+theorem ehWindowInPlaceReduced_on_cosetBandStateTwo_kron
+    (wE wM bits g_k g_kinv N numWin numExpWin cm rY e k : Nat)
+    (hwM : 0 < wM) (hk : k < numExpWin) (hwEM : 0 < wE + wM) (hb1 : 1 ≤ bits)
+    (hbits : numWin * wM = bits) :
+    uc_eval (Gate.toUCom (expTopIdx wE wM bits numWin numExpWin)
+        (ehWindowInPlaceReduced wE wM bits g_k g_kinv N numWin k))
+      * cosetBandStateTwo wE wM bits numWin numExpWin N cm 0 rY e
+    = kron_vec (physDataBandTwo wE wM bits g_k g_kinv N numWin numExpWin cm rY e k)
+        (expBasis (numExpWin * wE) e) := by
+  rw [ehWindowInPlaceReduced_on_cosetBandStateTwo_helpers wE wM bits g_k g_kinv N numWin numExpWin cm 0
+        rY e k hwM hk hwEM hb1 hbits]
+  unfold physDataBandTwo
+  rw [kron_sum_left]
+  refine Finset.sum_congr rfl (fun va _ => ?_)
+  rw [kron_sum_left]
+  refine Finset.sum_congr rfl (fun vy _ => ?_)
+  rw [kron_vec_smul_left, kron_vec_smul_left]
+  exact congrArg (fun z => ((1 / Real.sqrt (2 ^ cm) : ℝ) : ℂ) •
+      ((1 / Real.sqrt (2 ^ cm) : ℝ) : ℂ) • z)
+    (f_to_vec_footprint_kron wE wM bits numWin numExpWin
+      (Cout wE wM bits g_k g_kinv N numWin e k (va : Nat) (vy : Nat))
+      (Vout wE wM bits g_k N numWin e k (va : Nat) (vy : Nat)) e)
+
+/-- **★★ Deliverable C-core — the PHYSICAL exponent-superposition kron SUM.**  `uc_eval · cosetBandStateTwoExpSuperR
+    = ∑_e c_e·kron_vec (physDataBandTwo e) (|e⟩)` — linearity (`_on_cosetBandStateTwoExpSuperR`) + the per-branch
+    physical kron.  The physical input to `permState_swap_kronSum_marginal`. -/
+theorem uc_eval_cosetBandStateTwoExpSuperR_eq_kronSum
+    (wE wM bits g_k g_kinv N numWin numExpWin cm k : Nat) (R : ℕ → ℕ) (c : ℕ → ℂ)
+    (hwM : 0 < wM) (hk : k < numExpWin) (hwEM : 0 < wE + wM) (hb1 : 1 ≤ bits)
+    (hbits : numWin * wM = bits) :
+    uc_eval (Gate.toUCom (expTopIdx wE wM bits numWin numExpWin)
+        (ehWindowInPlaceReduced wE wM bits g_k g_kinv N numWin k))
+      * cosetBandStateTwoExpSuperR wE wM bits numWin numExpWin N cm R c
+    = ∑ e ∈ Finset.range ((2 ^ wE) ^ numExpWin), c e •
+        kron_vec (physDataBandTwo wE wM bits g_k g_kinv N numWin numExpWin cm (R e) e k)
+          (expBasis (numExpWin * wE) e) := by
+  rw [ehWindowInPlaceReduced_on_cosetBandStateTwoExpSuperR]
+  refine Finset.sum_congr rfl (fun e _ => congrArg (fun z => c e • z) ?_)
+  exact ehWindowInPlaceReduced_on_cosetBandStateTwo_kron wE wM bits g_k g_kinv N numWin numExpWin cm
+    (R e) e k hwM hk hwEM hb1 hbits
+
+/-- **★★ Deliverable C-core — the IDEAL exponent-superposition kron SUM.**  Pure `cosetBandStateTwo_eq_kron`
+    per branch (the ideal side IS product-shaped). -/
+theorem cosetBandStateTwoIdealSuperR_eq_kronSum
+    (wE wM bits numWin numExpWin N cm g_k k : Nat) (R : ℕ → ℕ) (c : ℕ → ℂ) :
+    cosetBandStateTwoIdealSuperR wE wM bits numWin numExpWin N cm g_k k R c
+      = ∑ e ∈ Finset.range ((2 ^ wE) ^ numExpWin), c e •
+          kron_vec (dataBandStateTwo wE wM bits numWin numExpWin N cm 0
+              (targetResidue wE g_k N e k (R e)) e (fun v => v))
+            (expBasis (numExpWin * wE) e) := by
+  unfold cosetBandStateTwoIdealSuperR
+  refine Finset.sum_congr rfl (fun e _ => ?_)
+  congr 1
+  exact cosetBandStateTwo_eq_kron wE wM bits numWin numExpWin N cm 0
+    (targetResidue wE g_k N e k (R e)) e
+
 #verify_clean FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset.cosetBandStateTwo_eq_kron
 #verify_clean FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset.dataBandStateTwo_e_indep
+#verify_clean FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset.ehWindowInPlaceReduced_on_cosetBandStateTwo_kron
+#verify_clean FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset.uc_eval_cosetBandStateTwoExpSuperR_eq_kronSum
+#verify_clean FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset.cosetBandStateTwoIdealSuperR_eq_kronSum
 
 #verify_clean FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset.cosetBandStateTwo_apply_embed2
 #verify_clean FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset.cosetBandStateTwo_apply_offEmbed2
