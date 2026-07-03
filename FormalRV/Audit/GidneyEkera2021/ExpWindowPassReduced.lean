@@ -2199,6 +2199,151 @@ theorem ehWindowPassReduced_onePass_pre_qft_DataRelabelAgreeOff_R
 #verify_clean FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.ehWindowPassReduced_idealMarginal_collapse
 #verify_clean FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.ehWindowPassReduced_onePass_pre_qft_ideal_badMass
 
+/-! ### ★★ Deliverable D — the FOLDED reduced exponent-window oracle (a real `Gate.seq`/`List.range` fold).
+
+    `foldedExpPass … t` sequences the actual reduced gate `ehWindowPassReduced` over exponent windows
+    `k = 0 … t-1`.  Its CLASSICAL action (`foldedExpPass_roundTrip`) and its genuine `uc_eval` on a basis
+    footprint (`foldedExpPass_uc_eval_on_basis`) are the ADDITIVE accumulation `foldAccMod` of the per-window
+    shifts — proved by induction (`foldedExpPass_succ` + `Gate.applyNat_seq` + per-pass
+    `ehWindowPassReduced_roundTrip`), i.e. the actual folded gate realises the recursive residue `foldResidue`
+    (Deliverable E connects the arithmetic).  NB: this is the ADD fold (each pass reads the FIXED multiplicand
+    register), so it accumulates `1 + ∑_k S_k`, NOT the modexp product — see Deliverable E. -/
+
+/-- The folded reduced exponent-window oracle: `ehWindowPassReduced` sequenced over `k = 0 … t-1` via
+    `Gate.seq` (a genuine `List.range` fold, the same shape as `expWindowPassOf`). -/
+noncomputable def foldedExpPass (wE wM bits : Nat) (gSchedule : ℕ → ℕ) (N numWin t : Nat) : Gate :=
+  (List.range t).foldl
+    (fun g k => Gate.seq g (ehWindowPassReduced wE wM bits (gSchedule k) N numWin k)) Gate.I
+
+theorem foldedExpPass_succ (wE wM bits : Nat) (gSchedule : ℕ → ℕ) (N numWin t : Nat) :
+    foldedExpPass wE wM bits gSchedule N numWin (t + 1)
+      = Gate.seq (foldedExpPass wE wM bits gSchedule N numWin t)
+          (ehWindowPassReduced wE wM bits (gSchedule t) N numWin t) := by
+  unfold foldedExpPass
+  rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil]
+
+/-- The classical (mod `2^bits`) accumulator recursion the folded gate realises. -/
+def foldAccMod (bits : Nat) (S : ℕ → ℕ) (base : Nat) : Nat → Nat
+  | 0 => base
+  | t + 1 => (foldAccMod bits S base t + S t) % 2 ^ bits
+
+/-- **The recursive IDEAL residue** (Deliverable D; ADDITIVE, mod `N`): `R 0 = 1`,
+    `R (t+1) = (R t + S_t) % N` with the per-window shift `S_t = runningSum (cosetWindowConst
+    ((gSchedule t)^(window wE e t) % N) N wM y) numWin`. -/
+def foldResidue (wE wM : Nat) (gSchedule : ℕ → ℕ) (N numWin y e : Nat) : Nat → Nat
+  | 0 => 1
+  | t + 1 => (foldResidue wE wM gSchedule N numWin y e t
+      + runningSum (cosetWindowConst ((gSchedule t) ^ window wE e t % N) N wM y) numWin) % N
+
+/-- **★★ Deliverable D — the folded gate's CLASSICAL action (the additive accumulation).** -/
+theorem foldedExpPass_roundTrip (wE wM bits : Nat) (gSchedule : ℕ → ℕ)
+    (N numWin numExpWin acc₀ y e : Nat) (hwM : 0 < wM) (t : Nat) (ht : t ≤ numExpWin) :
+    Gate.applyNat (foldedExpPass wE wM bits gSchedule N numWin t)
+        (expMulInputAccOf cuccaroAdder wE wM bits numWin numExpWin acc₀ y e)
+      = expMulInputAccOf cuccaroAdder wE wM bits numWin numExpWin
+          (foldAccMod bits
+            (fun k => runningSum (cosetWindowConst ((gSchedule k) ^ window wE e k % N) N wM y) numWin)
+            acc₀ t) y e := by
+  induction t with
+  | zero => simp only [foldedExpPass, List.range_zero, List.foldl_nil, Gate.applyNat_I, foldAccMod]
+  | succ t ih =>
+    rw [foldedExpPass_succ, Gate.applyNat_seq, ih (by omega),
+        ehWindowPassReduced_roundTrip wE wM bits (gSchedule t) N numWin numExpWin
+          (foldAccMod bits (fun k => runningSum (cosetWindowConst ((gSchedule k) ^ window wE e k % N)
+            N wM y) numWin) acc₀ t) y e t hwM (by omega)]
+    rfl
+
+/-- The folded gate is well-typed at the footprint dimension (`Gate.WellTyped` is `∧`-closed over `seq`). -/
+theorem foldedExpPass_wellTyped (wE wM bits : Nat) (gSchedule : ℕ → ℕ) (N numWin numExpWin t : Nat)
+    (hwEM : 0 < wE + wM) (hb1 : 1 ≤ bits) (ht : t ≤ numExpWin) :
+    Gate.WellTyped (expTopIdx wE wM bits numWin numExpWin)
+      (foldedExpPass wE wM bits gSchedule N numWin t) := by
+  induction t with
+  | zero =>
+    simp only [foldedExpPass, List.range_zero, List.foldl_nil]
+    show 0 < expTopIdx wE wM bits numWin numExpWin
+    have hd : expTopIdx wE wM bits numWin numExpWin
+        = 1 + 2 * (wE + wM) + cuccaroAdder.span bits + numWin * wM + numExpWin * wE := rfl
+    omega
+  | succ t ih =>
+    rw [foldedExpPass_succ]
+    exact ⟨ih (by omega), expWindowPassOf_cuccaro_wellTyped wE wM bits numWin numExpWin
+      (expTableModN (gSchedule t) N wM) t _ hwEM hb1 (by omega) (le_refl _)⟩
+
+/-- **★★ Deliverable D — the folded gate's genuine `uc_eval` on a basis footprint** = the additive
+    accumulation basis state (`uc_eval_toUCom_acts_on_basis` + `foldedExpPass_roundTrip`). -/
+theorem foldedExpPass_uc_eval_on_basis (wE wM bits : Nat) (gSchedule : ℕ → ℕ)
+    (N numWin numExpWin acc₀ y e : Nat) (hwM : 0 < wM) (hwEM : 0 < wE + wM) (hb1 : 1 ≤ bits)
+    (t : Nat) (ht : t ≤ numExpWin) :
+    uc_eval (Gate.toUCom (expTopIdx wE wM bits numWin numExpWin)
+        (foldedExpPass wE wM bits gSchedule N numWin t))
+      * f_to_vec (expTopIdx wE wM bits numWin numExpWin)
+          (expMulInputAccOf cuccaroAdder wE wM bits numWin numExpWin acc₀ y e)
+    = f_to_vec (expTopIdx wE wM bits numWin numExpWin)
+        (expMulInputAccOf cuccaroAdder wE wM bits numWin numExpWin
+          (foldAccMod bits
+            (fun k => runningSum (cosetWindowConst ((gSchedule k) ^ window wE e k % N) N wM y) numWin)
+            acc₀ t) y e) := by
+  rw [FormalRV.BQAlgo.uc_eval_toUCom_acts_on_basis _ _
+        (foldedExpPass_wellTyped wE wM bits gSchedule N numWin numExpWin t hwEM hb1 ht) _,
+      foldedExpPass_roundTrip wE wM bits gSchedule N numWin numExpWin acc₀ y e hwM t ht]
+
+/-! ### ★ Deliverable E — the arithmetic target bridge (HONEST ISOLATION of the additive/multiplicative gap).
+
+    The plain `Gate.seq` fold ADDS `S_k ≡ a_k·y (mod N)` (`foldShift_modEq_mul`, `a_k =
+    (gSchedule k)^(window wE e k) % N`) to a shared accumulator each pass — every pass reads the SAME fixed
+    multiplicand register `y`.  So its residue is the ADDITIVE `foldResidue numExpWin e =
+    (1 + ∑_{k} S_k) % N ≡ (1 + y·∑_k a_k) (mod N)` (`foldResidue_succ_eq_sum_mod`).  The paper group target
+    is the MULTIPLICATIVE `(g^e·y) % N = (y·∏_k a_k) % N` (with `gSchedule k = g^(2^(k·wE))`,
+    `∏_k a_k = g^e`).  Additive ≠ multiplicative: `additive_ne_multiplicative_witness` exhibits `(1+∑) ≠ ∏`
+    already for two windows.  So a plain `Gate.seq` fold of `ehWindowPassReduced` does NOT compute modexp;
+    that requires the MULTIPLY chain (swap+uncompute between passes, feeding pass `k`'s output back as pass
+    `k+1`'s multiplicand — the `gidneyInPlaceWithSwap` structure), which is a DIFFERENT composition.  For EH
+    the target is `(g^e₁·y_inv^e₂) % N` (`EkeraHastadFaithfulOracleWeld.ehModexpGroupTarget`), i.e. TWO
+    multiply chains with the second base `y_inv`, entering the same way. -/
+
+/-- The additive collapse: `foldResidue (t+1) = (1 + ∑_{k≤t} S_k) % N` (nested mod-`N` collapse). -/
+theorem foldResidue_succ_eq_sum_mod (wE wM : Nat) (gSchedule : ℕ → ℕ) (N numWin y e : Nat)
+    (t : Nat) :
+    foldResidue wE wM gSchedule N numWin y e (t + 1)
+      = (1 + ∑ k ∈ Finset.range (t + 1),
+          runningSum (cosetWindowConst ((gSchedule k) ^ window wE e k % N) N wM y) numWin) % N := by
+  induction t with
+  | zero => simp [foldResidue, Finset.sum_range_one]
+  | succ t ih =>
+    have hrec : foldResidue wE wM gSchedule N numWin y e (t + 1 + 1)
+        = (foldResidue wE wM gSchedule N numWin y e (t + 1)
+          + runningSum (cosetWindowConst ((gSchedule (t + 1)) ^ window wE e (t + 1) % N) N wM y)
+              numWin) % N := rfl
+    rw [hrec, ih]
+    conv_rhs => rw [Finset.sum_range_succ, ← add_assoc]
+    exact (Nat.mod_modEq _ N).add_right _
+
+/-- The per-window shift is (mod `N`) the modular multiply `a·y` (via `idealAcc_cosetWindowConst`
+    + `idealAcc_modEq_runningSum`); `a = (gSchedule k)^(window wE e k) % N`. -/
+theorem foldShift_modEq_mul (a N wM numWin y : Nat) (hN : 0 < N) (hy : y < (2 ^ wM) ^ numWin) :
+    runningSum (cosetWindowConst (a % N) N wM y) numWin % N = (a % N * y) % N := by
+  rw [← idealAcc_modEq_runningSum N (cosetWindowConst (a % N) N wM y) numWin,
+      idealAcc_cosetWindowConst (a % N) N wM numWin y hN hy, Nat.mod_mod]
+
+/-- **★ Deliverable E — the NON-VACUOUS isolation.**  The additive fold value `(1 + ∑_k a_k) % N` differs
+    from the modexp product `(∏_k a_k) % N` already for two equal windows (`a ≡ 2`, `N = 7`: `5 ≠ 4`).  This
+    is the precise blocker: `foldResidue` (Deliverable D's actual folded-gate residue) is ADDITIVE, whereas
+    the paper target `(g^e·y) % N` is MULTIPLICATIVE — the plain `Gate.seq` fold cannot bridge the two. -/
+theorem additive_ne_multiplicative_witness :
+    ∃ (a : ℕ → ℕ) (N : ℕ), 0 < N
+      ∧ (1 + ∑ k ∈ Finset.range 2, a k) % N ≠ (∏ k ∈ Finset.range 2, a k) % N := by
+  refine ⟨fun _ => 2, 7, by norm_num, ?_⟩
+  decide
+
+#verify_clean FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.foldedExpPass_succ
+#verify_clean FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.foldedExpPass_roundTrip
+#verify_clean FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.foldedExpPass_wellTyped
+#verify_clean FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.foldedExpPass_uc_eval_on_basis
+#verify_clean FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.foldResidue_succ_eq_sum_mod
+#verify_clean FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.foldShift_modEq_mul
+#verify_clean FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.additive_ne_multiplicative_witness
+
 #verify_clean FormalRV.Shor.WindowedCircuit.expStepInvRow_step
 #verify_clean FormalRV.Shor.WindowedCircuit.expStepInvRow_fold_acc
 #verify_clean FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.ehWindowPassReduced_on_expSuper

@@ -162,6 +162,7 @@ import FormalRV.Audit.GidneyEkera2021.EHNoWrapReindex
 import FormalRV.Audit.GidneyEkera2021.EHCosetEncodedMarginal
 import FormalRV.Audit.GidneyEkera2021.EHSelectedCosetOffBad
 import FormalRV.Audit.GidneyEkera2021.EHSelectedRepOffBad
+import FormalRV.Audit.GidneyEkera2021.EHFoldComposition
 import FormalRV.Audit.GidneyEkera2021.EHLookupAddCosetBridge
 import FormalRV.Audit.GidneyEkera2021.ExpWindowPassModN
 import FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced
@@ -233,5 +234,22 @@ namespace FormalRV.Audit.GidneyEkera2021.SemanticLedger
 #check @FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.dataBand_offBad
 #check @FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.ehWindowPassReduced_onePass_pre_qft_DataRelabelAgreeOff
 #print axioms FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.ehWindowPassReduced_onePass_pre_qft_DataRelabelAgreeOff
+-- ── TIER 3C-A: TOTAL bad-mass bounds (the hm1/hm2 shape `control_qft_summed_good_transfer` consumes) ──
+#check @FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.ehWindowPassReduced_onePass_pre_qft_phys_badMass
+#check @FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.ehWindowPassReduced_onePass_pre_qft_ideal_badMass
+-- ── TIER 3C-B: the PRE-QFT SUMMED good-outcome transfer (interface check on the actual gate) ──
+#check @FormalRV.Audit.GidneyEkera2021.EHFoldComposition.ehWindowPassReduced_onePass_pre_qft_summed_good_transfer
+#print axioms FormalRV.Audit.GidneyEkera2021.EHFoldComposition.ehWindowPassReduced_onePass_pre_qft_summed_good_transfer
+-- ── TIER 3C-C: the ARBITRARY-BASE branch-residue one-pass DataRelabelAgreeOff_R (fold-composable step) ──
+#check @FormalRV.Shor.SelectedCosetAccumulatorBridge.accMapState_shift_offBad_cosetState_univ_base
+#check @FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.ehWindowPassReduced_onePass_pre_qft_DataRelabelAgreeOff_R
+#print axioms FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.ehWindowPassReduced_onePass_pre_qft_DataRelabelAgreeOff_R
+-- ── TIER 3C-D: the FOLDED reduced exponent-window oracle (real Gate.seq fold; additive accumulation) ──
+#check @FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.foldedExpPass
+#check @FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.foldedExpPass_uc_eval_on_basis
+#print axioms FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.foldedExpPass_uc_eval_on_basis
+-- ── TIER 3C-E: HONEST ISOLATION — additive fold ≠ multiplicative modexp (the precise remaining gap) ──
+#check @FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.foldResidue_succ_eq_sum_mod
+#check @FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.additive_ne_multiplicative_witness
 
 end FormalRV.Audit.GidneyEkera2021.SemanticLedger
