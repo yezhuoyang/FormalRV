@@ -106,5 +106,10 @@ import FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceReduced
 -- action of the actual in-place gate `ehWindowInPlaceReduced_on_cosetBandStateTwo` + the injective paired
 -- embedding `bandEmbed2`. The joint off-bad Born-mass engine is the documented remaining seam.
 import FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset
+-- ★ Round 38: the POST-QFT wrapper for the Round-37 two-coset one-pass pre-QFT summed transfer. Feeds the
+-- generic `control_qft_summed_good_transfer` on the SAME physical/ideal states via the register-order
+-- (`add_comm`) dimension cast (`expTopIdx = eBaseDefault + numExpWin*wE` data-first ↔ `(a+b)+dimT`
+-- control-first).  No new circuit; the actual reduced in-place gate survives under `uc_eval (liftedTwoRegQFT …)`.
+import FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCosetPostQFT
 import FormalRV.Shor.SelectedCosetDataRefute
 import FormalRV.Audit.GidneyEkera2021.SemanticLedger
