@@ -356,9 +356,32 @@ namespace FormalRV.Audit.GidneyEkera2021.SemanticLedger
 #check @FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset.dataBandTwo_offBad_R
 #check @FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset.ehWindowInPlaceReduced_onePass_twoCoset_pre_qft_DataRelabelAgreeOff_R
 #print axioms FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset.ehWindowInPlaceReduced_onePass_twoCoset_pre_qft_DataRelabelAgreeOff_R
--- STATUS: one-pass two-coset off-bad (agreement + both masses) + the literal pre-QFT DataRelabelAgreeOff:
--- CLOSED on the actual gate. REMAINING: the SUMMED bad-mass bounds over the exponent superposition
--- ((∑ e ‖c e‖²)·2·numWin/2^cm) + feeding summed_good_outcome_transfer; then multi-window multiplicative fold,
--- EH second base y_inv, restricted support, QFT success, same-object resource weld.
+-- ★★★ Round 37 — the SUMMED two-coset pre-QFT bad-mass bounds + the summed good-outcome TRANSFER are CLOSED.
+--   [A] the paired data encoding is injective (reindexes sums over twoCosetDataBadY):
+#check @FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset.dataEnc2_injective
+--   [B] the footprint→data bad-mass bridge + the two per-branch data masses ≤ 2·numWin/2^cm:
+#check @FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset.kron_expBasis_bornWeight_eq_dataMass_Two
+#check @FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset.physDataBandTwo_twoCosetDataBadY_mass_le_R
+#check @FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset.idealDataBandTwo_twoCosetDataBadY_mass_le_R
+--   [C] the collapsed physical/ideal marginals (single branch e = bitReverseVal x):
+#check @FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset.physMarginal_collapse_R_Two
+#check @FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset.idealMarginal_collapse_R_Two
+--   [D] the TWO TOTAL summed bad-mass bounds over the exponent superposition ≤ (∑ₑ‖c e‖²)·(2·numWin/2^cm):
+#check @FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset.ehWindowInPlaceReduced_onePass_twoCoset_pre_qft_phys_badMass_R
+#check @FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset.ehWindowInPlaceReduced_onePass_twoCoset_pre_qft_ideal_badMass_R
+#print axioms FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset.ehWindowInPlaceReduced_onePass_twoCoset_pre_qft_phys_badMass_R
+--   [E] feeding summed_good_outcome_transfer VERBATIM on the ACTUAL reduced in-place gate (σ=1):
+#check @FormalRV.Audit.GidneyEkera2021.EHFoldComposition.ehWindowInPlaceReduced_onePass_twoCoset_pre_qft_summed_good_transfer_R
+#print axioms FormalRV.Audit.GidneyEkera2021.EHFoldComposition.ehWindowInPlaceReduced_onePass_twoCoset_pre_qft_summed_good_transfer_R
+-- STATUS: for the genuinely TWO-COSET reduced in-place gate, the ONE-PASS layer is now CLOSED end-to-end
+-- through the pre-QFT summed good-outcome transfer: off-bad agreement (σ=1) + BOTH total summed masses
+-- (≤ (∑ₑ‖c e‖²)·2·numWin/2^cm) ⇒ `∑_good ideal − 2ε ≤ ∑_good phys` on the literal
+-- `uc_eval (…ehWindowInPlaceReduced…)`.  STILL OPEN (honest): (1) the POST-QFT cast
+-- (`control_qft_summed_good_transfer`: insert liftedTwoRegQFT + the register-order dimension cast) — the
+-- single-register version exists; the two-coset cast is not yet landed.  (2) the MULTI-WINDOW MULTIPLICATIVE
+-- fold across passes (`1 + ∑ ≠ ∏`; each pass carries R forward — the `_R` shape is the composable step but
+-- the product weld is unproven).  (3) EH SECOND BASE y_inv (only the g_k base is welded here).  (4) EH
+-- RESTRICTED SUPPORT + (5) QFT SUCCESS probability.  (6) SAME-OBJECT RESOURCE weld (no resource counting on
+-- this circuit until it is proved correct through QFT/success).
 
 end FormalRV.Audit.GidneyEkera2021.SemanticLedger

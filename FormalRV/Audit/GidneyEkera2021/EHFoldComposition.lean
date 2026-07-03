@@ -15,6 +15,7 @@
 -/
 import FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced
 import FormalRV.Audit.GidneyEkera2021.EHSelectedRepOffBad
+import FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset
 import FormalRV.Verifier.ProofGate
 
 namespace FormalRV.Audit.GidneyEkera2021.EHFoldComposition
@@ -25,6 +26,12 @@ open FormalRV.Shor.GidneyInPlace.ApproxOp (permState)
 open FormalRV.Shor.WindowedCircuit (expTopIdx)
 open FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced
 open FormalRV.Audit.GidneyEkera2021.EHSelectedRepOffBad (summed_good_outcome_transfer)
+open FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceReduced (ehWindowInPlaceReduced)
+open FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset
+  (cosetBandStateTwoExpSuperR cosetBandStateTwoIdealSuperR twoCosetDataBadY
+   ehWindowInPlaceReduced_onePass_twoCoset_pre_qft_DataRelabelAgreeOff_R
+   ehWindowInPlaceReduced_onePass_twoCoset_pre_qft_phys_badMass_R
+   ehWindowInPlaceReduced_onePass_twoCoset_pre_qft_ideal_badMass_R)
 
 /-- **★★ Deliverable B — the PRE-QFT summed good-outcome transfer** (interface check).  The round-24
     one-pass `DataRelabelAgreeOff` (`ehWindowPassReduced_onePass_pre_qft_DataRelabelAgreeOff`, `σ = 1`,
@@ -96,5 +103,44 @@ theorem ehWindowPassReduced_onePass_pre_qft_summed_good_transfer_R
       hwM hk hwEM hb1 hN hnw hR hbudget hle)
 
 #verify_clean FormalRV.Audit.GidneyEkera2021.EHFoldComposition.ehWindowPassReduced_onePass_pre_qft_summed_good_transfer_R
+
+/-- **★★★ Deliverable E (Round 37) — the genuinely TWO-COSET pre-QFT summed good-outcome transfer.**
+    The branch-residue two-coset one-pass `DataRelabelAgreeOff_R` (σ=1, `badY = twoCosetDataBadY.image cast`)
+    plus the two TOTAL two-coset bad-mass bounds `≤ (∑_e‖c e‖²)·(2·numWin/2^cm)` (the `2·` is the joint-coset
+    constant) feed `summed_good_outcome_transfer` verbatim, yielding, over any good-outcome set `Good`,
+    `∑_good ideal − 2ε ≤ ∑_good phys` with `ε = (∑_e‖c e‖²)·(2·numWin/2^cm)`.  This literally mentions the
+    ACTUAL reduced in-place gate `uc_eval (Gate.toUCom … (ehWindowInPlaceReduced …))` — BOTH registers
+    coset-represented — under `permState cosetBandSwap`.  This is the composable transfer a multiply-chain
+    fold would iterate (each pass carries the reduced residue `R` forward). -/
+theorem ehWindowInPlaceReduced_onePass_twoCoset_pre_qft_summed_good_transfer_R
+    (wE wM bits g_k g_kinv N numWin numExpWin cm k : Nat) (R : ℕ → ℕ) (c : ℕ → ℂ)
+    (hwM : 0 < wM) (hk : k < numExpWin) (hwEM : 0 < wE + wM) (hb1 : 1 ≤ bits)
+    (hbits : numWin * wM = bits) (hN : 0 < N) (hnw : 0 < numWin) (hR : ∀ e, R e < N)
+    (hgg : g_k * g_kinv % N = 1)
+    (hbudget : N + (2 ^ cm - 1) * N + numWin * N ≤ 2 ^ bits)
+    (hle : numExpWin * wE ≤ expTopIdx wE wM bits numWin numExpWin)
+    (Good : Finset (Fin (2 ^ (numExpWin * wE)))) :
+    (∑ x ∈ Good, prob_partial_meas (basis_vector (2 ^ (numExpWin * wE)) x.val)
+        (permState (cosetBandSwap wE wM bits numWin numExpWin)
+          (cosetBandStateTwoIdealSuperR wE wM bits numWin numExpWin N cm g_k k R c)))
+      - (((∑ e ∈ Finset.range ((2 ^ wE) ^ numExpWin), Complex.normSq (c e)) * (2 * (numWin : ℝ) / 2 ^ cm))
+         + ((∑ e ∈ Finset.range ((2 ^ wE) ^ numExpWin), Complex.normSq (c e)) * (2 * (numWin : ℝ) / 2 ^ cm)))
+      ≤ ∑ x ∈ Good, prob_partial_meas (basis_vector (2 ^ (numExpWin * wE)) x.val)
+          (permState (cosetBandSwap wE wM bits numWin numExpWin)
+            (uc_eval (Gate.toUCom (expTopIdx wE wM bits numWin numExpWin)
+                (ehWindowInPlaceReduced wE wM bits g_k g_kinv N numWin k))
+              * cosetBandStateTwoExpSuperR wE wM bits numWin numExpWin N cm R c)) :=
+  summed_good_outcome_transfer (pow_dvd_pow 2 hle) _ _ 1
+    ((twoCosetDataBadY wE wM bits numWin numExpWin N cm).image
+      (Fin.cast (cosetBand_quot_eq wE wM bits numWin numExpWin).symm))
+    (ehWindowInPlaceReduced_onePass_twoCoset_pre_qft_DataRelabelAgreeOff_R wE wM bits g_k g_kinv N numWin
+      numExpWin cm k R c hwM hk hwEM hb1 hbits hN hnw hR (by omega) hgg hle)
+    Good _ _
+    (ehWindowInPlaceReduced_onePass_twoCoset_pre_qft_phys_badMass_R wE wM bits g_k g_kinv N numWin numExpWin
+      cm k R c hwM hk hwEM hb1 hbits hN hnw hR hgg hbudget hle)
+    (ehWindowInPlaceReduced_onePass_twoCoset_pre_qft_ideal_badMass_R wE wM bits g_k N numWin numExpWin cm k
+      R c hbits hN hnw hbudget hle)
+
+#verify_clean FormalRV.Audit.GidneyEkera2021.EHFoldComposition.ehWindowInPlaceReduced_onePass_twoCoset_pre_qft_summed_good_transfer_R
 
 end FormalRV.Audit.GidneyEkera2021.EHFoldComposition
