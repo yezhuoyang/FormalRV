@@ -42,6 +42,15 @@
       (into two single-register `cosetState` masses) + `bornWeightOn_union_le` (doubling) + `Finset.sum_mul_sum`
       + `cosetState_bornWeightOn_accTopWrapBad_le` (≤ numWin/2^cm) × `cosetState_normalized` (total mass 1).
 
+  ★ Round 32 additions (all `#verify_clean`) — the coupled-map ARITHMETIC + the EXISTENCE half of the bijection:
+    • [A] `Sfwd_lt` / `Sinv_lt` (`< numWin·N`); `off_bad_ge` (a coset rep off the wrap bad set is `≥ numWin·N`);
+      and the crux `sub_mem_cosetWindow` — the GOOD-COMPLEMENT SUBTRACTION: a coset-window rep `z ∈ W_r` off
+      the wrap bad set, minus `S < numWin·N` with `(r'+S)%N = r`, lands in `W_r'`.
+    • [B] `twoCoset_good_output_preimage` — the coupled-inverse EXISTENCE (⟸): for a GOOD output `(za,zy)`
+      (`za ∈ W₀`, `zy ∈ W_targetResidue`, both off-bad) there IS a good input `(va ∈ W₀, vy ∈ W_rY)` with
+      `Cout va vy = za`, `Vout va vy = zy` — the explicit inverse `vy = za − Sinv zy`, `va = zy − Sfwd vy`,
+      on the ACTUAL coupled map, via `sub_mem_cosetWindow` + `clearing_residue_modY` + `foldShift_modEq_mul`.
+
   ⚠ REMAINING (the coupled-map bijection / joint Born-mass — the state off-bad theorem D).  The single-register
   off-bad engine `accMapState_shift_offBad_cosetState_univ` handles ONE shifted register `v ↦ v + S`; the
   in-place multiply's map `(va, vy) ↦ (cleared, V)` is genuinely COUPLED — `V = va + Sfwd(vy)` and
@@ -51,11 +60,13 @@
   off-bad image of `W₀ × W_rY` is exactly `W₀ × W_(g_k^{ek}·rY%N)` — is the genuinely new infrastructure the
   full `ehWindowInPlaceReduced_onePass_twoCoset_offBad_univ` needs; it is NOT a product-factorization of two
   independent single-register shifts (the runway offsets couple).  The IDEAL-side mass is now proved
-  (`cosetBandStateTwo_jointWrapBad2_mass_le`, ≤ 2·numWin/2^cm); what still requires the coupled bijection are
-  (i) the PHYSICAL-side amplitude classifier / mass (the transformed double sum), and (ii) the off-bad
-  agreement.  The residue core (C), the amplitude classifier (B), the joint bad set + ideal mass (A), the
-  named coupled-map helpers, the injective transport (`bandEmbed2`), and the exact `uc_eval` state action are
-  its prerequisites and are all landed kernel-clean here.
+  (`cosetBandStateTwo_jointWrapBad2_mass_le`, ≤ 2·numWin/2^cm) and the coupled inverse's EXISTENCE half is now
+  proved (`twoCoset_good_output_preimage`).  What still remains for the full off-bad theorem D: (i) the ⟹
+  direction / UNIQUENESS (a good output has AT MOST ONE preimage, and any preimage forces `za ∈ W₀ ∧
+  zy ∈ W_target` — the forward wrap analysis), and (ii) assembling the physical amplitude classifier + off-bad
+  agreement + physical mass from these.  All the arithmetic prerequisites (the good-complement subtraction, the
+  existence, the residue core, the joint bad set + ideal mass, the amplitude classifiers, the injective
+  transport `bandEmbed2`, the exact `uc_eval` state action) are landed kernel-clean here.
 
   Kernel-clean: no `sorry`, no `native_decide`, no axioms beyond the prelude.
 -/
@@ -71,16 +82,19 @@ open FormalRV.Shor.WindowedCircuit (expMulInputAccOf expMulInputOf expMulInputOf
   encodeReg_at)
 open FormalRV.Shor.WindowedArith (window)
 open FormalRV.Shor.GidneyInPlace.CosetMul (runningSum)
-open FormalRV.Shor.GidneyInPlace.CosetTableSum (cosetWindowConst)
+open FormalRV.Shor.GidneyInPlace.CosetTableSum (cosetWindowConst cosetWindowConst_lt)
+open FormalRV.Shor.GidneyInPlace.CosetFoldWindowed (runningSum_lt)
 open FormalRV.Shor.GidneyInPlace.CosetClass (cosetWindow mem_cosetWindow)
 open FormalRV.Shor.GidneyInPlace.ApproxOp (cosetState cosetState_normSq cosetState_normalized)
 open FormalRV.Shor.CosetBornWeight (bornWeightOn bornWeightOn_union_le)
 open FormalRV.Shor.SelectedCosetAccumulatorBridge (accMapState accTopWrapBad
   cosetState_bornWeightOn_accTopWrapBad_le)
-open FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced (expTableModN ehWindowPassReduced)
+open FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced (expTableModN ehWindowPassReduced
+  foldShift_modEq_mul)
 open FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceReduced (ehWindowInPlaceReduced
   ehWindowInPlaceReduced_per_term ehWindowInPlaceReduced_wellTyped
-  ehWindowInPlaceReduced_per_term_residues)
+  ehWindowInPlaceReduced_per_term_residues ehWindowInPlaceReduced_clearing_residue_modY
+  pow_inv_pairing)
 
 /-- **★★ Deliverable D — the TWO-COSET EH band input.**  BOTH registers of the actual footprint in coset
     representation: the accumulator (augend) band a uniform `(1/√2^cm)` coset-window superposition of
@@ -255,6 +269,162 @@ theorem ehWindowInPlaceReduced_on_cosetBandStateTwo_helpers
               (Vout wE wM bits g_k N numWin e k (va : Nat) (vy : Nat)) e) :=
   ehWindowInPlaceReduced_on_cosetBandStateTwo wE wM bits g_k g_kinv N numWin numExpWin cm rAcc rY e k
     hwM hk hwEM hb1 hbits
+
+/-- **★ Deliverable A (Round 32) — the forward window-sum is `< numWin·N`** (`runningSum_lt`). -/
+theorem Sfwd_lt (wE wM g_k N numWin e k vy : Nat) (hN : 0 < N) (hnw : 0 < numWin) :
+    Sfwd wE wM g_k N numWin e k vy < numWin * N :=
+  runningSum_lt (cosetWindowConst (g_k ^ window wE e k % N) N wM vy) N
+    (fun i => cosetWindowConst_lt _ N wM vy hN i) numWin hnw
+
+/-- **★ Deliverable A (Round 32) — the inverse window-sum is `< numWin·N`** (`runningSum_lt`). -/
+theorem Sinv_lt (wE wM g_kinv N numWin e k V : Nat) (hN : 0 < N) (hnw : 0 < numWin) :
+    Sinv wE wM g_kinv N numWin e k V < numWin * N :=
+  runningSum_lt (cosetWindowConst (N - g_kinv ^ window wE e k % N) N wM V) N
+    (fun i => cosetWindowConst_lt _ N wM V hN i) numWin hnw
+
+/-- **★★★ Deliverable A (Round 32) — the GOOD-COMPLEMENT SUBTRACTION lemma** (the crux arithmetic of the
+    coupled inverse).  A coset-window rep `z ∈ W_r` that is OFF the wrap bad set (so its window index
+    `z/N ∈ [numWin, 2^cm)`), minus a shift `S < numWin·N` whose residue completes `r'` to `r`
+    (`(r' + S) % N = r`), lands in the coset window `W_r'` — no underflow, correct residue and window index.
+    This is what makes `vy = za − Sinv zy ∈ W_rY` and `va = zy − Sfwd vy ∈ W₀` in the coupled inverse. -/
+theorem sub_mem_cosetWindow (bits N cm numWin r r' S : Nat) (z w : Fin (2 ^ bits))
+    (hN : 0 < N) (hr : r < N) (hr' : r' < N)
+    (hz : z ∈ cosetWindow (2 ^ bits) N cm r) (hzbad : z ∉ accTopWrapBad bits N cm numWin)
+    (hS : S < numWin * N) (hres : (r' + S) % N = r) (hw : (w : Nat) = (z : Nat) - S) :
+    w ∈ cosetWindow (2 ^ bits) N cm r' := by
+  obtain ⟨jz, hjz, hzval⟩ := (mem_cosetWindow (2 ^ bits) N cm r hN z).mp hz
+  -- window index of z is jz; off-bad forces numWin ≤ jz
+  have hzdiv : (z : Nat) / N = jz := by
+    rw [hzval, Nat.add_mul_div_right r jz hN, Nat.div_eq_of_lt hr, Nat.zero_add]
+  have hjzlo : numWin ≤ jz := by
+    by_contra hlt
+    exact hzbad (by
+      rw [accTopWrapBad, Finset.mem_filter]
+      exact ⟨Finset.mem_univ _, Or.inl (by rw [hzdiv]; omega)⟩)
+  -- decompose S = jS·N + rS with jS, rS FRESH variables (avoids omega's S/N vs jS*N disconnect)
+  obtain ⟨jS, rS, hrSlt, hSeq⟩ : ∃ jS rS, rS < N ∧ S = jS * N + rS :=
+    ⟨S / N, S % N, Nat.mod_lt _ hN, by rw [Nat.mul_comm]; exact (Nat.div_add_mod S N).symm⟩
+  have hjSlt : jS < numWin := by
+    by_contra h
+    have hle : numWin * N ≤ jS * N := Nat.mul_le_mul (Nat.not_lt.mp h) (le_refl N)
+    omega
+  -- residue: (r' + rS) is r or r + N
+  have hmod : (r' + rS) % N = r := by
+    have hh : (r' + S) % N = (r' + rS) % N := by
+      rw [hSeq, show r' + (jS * N + rS) = r' + rS + jS * N by ring, Nat.add_mul_mod_self_right]
+    rw [← hh]; exact hres
+  rw [mem_cosetWindow (2 ^ bits) N cm r' hN w]
+  rcases Nat.lt_or_ge (r' + rS) N with hlt | hge
+  · -- case A: r' + rS = r, window index jz - jS
+    have hcase : r' + rS = r := by rw [← Nat.mod_eq_of_lt hlt]; exact hmod
+    have hkey : (jz - jS) * N + jS * N = jz * N := by rw [← Nat.add_mul]; congr 1; omega
+    refine ⟨jz - jS, by omega, ?_⟩
+    have hsum : r' + (jz - jS) * N + S = (z : Nat) := by rw [hzval, hSeq, ← hkey]; omega
+    omega
+  · -- case B: r' + rS = r + N, window index jz - jS - 1
+    have hcase : r' + rS = r + N := by
+      have h1 : (r' + rS) % N = r' + rS - N := by
+        rw [Nat.mod_eq_sub_mod hge, Nat.mod_eq_of_lt (by omega)]
+      rw [h1] at hmod; omega
+    have hkey : (jz - jS - 1) * N + jS * N + N = jz * N := by
+      rw [show (jz - jS - 1) * N + jS * N + N = (jz - jS - 1 + jS + 1) * N by
+            rw [Nat.add_mul, Nat.add_mul, one_mul]]
+      congr 1; omega
+    refine ⟨jz - jS - 1, by omega, ?_⟩
+    have hsum : r' + (jz - jS - 1) * N + S = (z : Nat) := by rw [hzval, hSeq, ← hkey]; omega
+    omega
+
+/-- **★ Deliverable A (Round 32) — a coset-window rep OFF the wrap bad set is `≥ numWin·N`** (its window
+    index `≥ numWin`).  This gives the no-underflow bounds `Sinv zy ≤ za` and `Sfwd vy ≤ zy` in the
+    coupled inverse (the shifts are `< numWin·N`). -/
+theorem off_bad_ge (bits N cm numWin r : Nat) (z : Fin (2 ^ bits)) (hN : 0 < N) (hr : r < N)
+    (hz : z ∈ cosetWindow (2 ^ bits) N cm r) (hzbad : z ∉ accTopWrapBad bits N cm numWin) :
+    numWin * N ≤ (z : Nat) := by
+  obtain ⟨jz, hjz, hzval⟩ := (mem_cosetWindow (2 ^ bits) N cm r hN z).mp hz
+  have hzdiv : (z : Nat) / N = jz := by
+    rw [hzval, Nat.add_mul_div_right r jz hN, Nat.div_eq_of_lt hr, Nat.zero_add]
+  have hjzlo : numWin ≤ jz := by
+    by_contra hlt
+    exact hzbad (by
+      rw [accTopWrapBad, Finset.mem_filter]
+      exact ⟨Finset.mem_univ _, Or.inl (by rw [hzdiv]; exact Nat.not_le.mp hlt)⟩)
+  calc numWin * N ≤ jz * N := Nat.mul_le_mul hjzlo (le_refl N)
+    _ ≤ (z : Nat) := by rw [hzval]; omega
+
+/-- **★★★ Deliverable B (Round 32) — the coupled-inverse EXISTENCE (⟸ direction of the output bijection).**
+    For a GOOD output pair `(za, zy)` — `za ∈ W₀`, `zy ∈ W_targetResidue`, both OFF the wrap bad set — there
+    exists a good input pair `(va ∈ W₀, vy ∈ W_rY)` with `Cout va vy = za` and `Vout va vy = zy`.  The explicit
+    inverse from the header: `vy = za − Sinv zy`, `va = zy − Sfwd vy`.  The window memberships are the
+    good-complement subtraction lemma (`sub_mem_cosetWindow`) with the residues from `clearing_residue_modY`
+    (for `vy ≡ rY`) and `foldShift_modEq_mul` (for `va ≡ 0`); the inverse pairing is `pow_inv_pairing hgg`;
+    the no-underflow bounds are `off_bad_ge` + `Sinv_lt`/`Sfwd_lt`. -/
+theorem twoCoset_good_output_preimage
+    (wE wM bits g_k g_kinv N numWin cm rY e k : Nat) (za zy : Fin (2 ^ bits))
+    (hbits : numWin * wM = bits) (hN : 0 < N) (hnw : 0 < numWin) (hrY : rY < N)
+    (hgg : g_k * g_kinv % N = 1)
+    (hza : za ∈ cosetWindow (2 ^ bits) N cm 0)
+    (hzy : zy ∈ cosetWindow (2 ^ bits) N cm (targetResidue wE g_k N e k rY))
+    (hzabad : za ∉ accTopWrapBad bits N cm numWin)
+    (hzybad : zy ∉ accTopWrapBad bits N cm numWin) :
+    ∃ va ∈ cosetWindow (2 ^ bits) N cm 0, ∃ vy ∈ cosetWindow (2 ^ bits) N cm rY,
+      Cout wE wM bits g_k g_kinv N numWin e k (va : Nat) (vy : Nat) = (za : Nat)
+      ∧ Vout wE wM bits g_k N numWin e k (va : Nat) (vy : Nat) = (zy : Nat) := by
+  have htlt : targetResidue wE g_k N e k rY < N := Nat.mod_lt _ hN
+  have h2b : (2 ^ wM) ^ numWin = 2 ^ bits := by rw [← pow_mul, Nat.mul_comm wM numWin, hbits]
+  have hinv := pow_inv_pairing g_k g_kinv N (window wE e k) hgg
+  -- zy residue = target, zy < (2^wM)^numWin
+  have hzyres : (zy : Nat) % N = targetResidue wE g_k N e k rY := by
+    obtain ⟨j, _, hval⟩ := (mem_cosetWindow (2 ^ bits) N cm _ hN zy).mp hzy
+    rw [hval, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt htlt]
+  have hzyVmod : (zy : Nat) % N = g_k ^ window wE e k % N * rY % N := by
+    rw [hzyres]; unfold targetResidue
+    exact Nat.ModEq.mul_right rY (Nat.mod_modEq _ N).symm
+  -- vy = za - Sinv zy
+  have hSinvlt : Sinv wE wM g_kinv N numWin e k (zy : Nat) < numWin * N :=
+    Sinv_lt wE wM g_kinv N numWin e k _ hN hnw
+  have hzage : numWin * N ≤ (za : Nat) := off_bad_ge bits N cm numWin 0 za hN hN hza hzabad
+  have hclear : (rY + Sinv wE wM g_kinv N numWin e k (zy : Nat)) % N = 0 :=
+    ehWindowInPlaceReduced_clearing_residue_modY wE wM N g_k g_kinv numWin rY (zy : Nat) e k hN
+      (by rw [h2b]; exact zy.isLt) hzyVmod hinv
+  have hvy_lt : (za : Nat) - Sinv wE wM g_kinv N numWin e k (zy : Nat) < 2 ^ bits := by
+    have := za.isLt; omega
+  set vy : Fin (2 ^ bits) := ⟨(za : Nat) - Sinv wE wM g_kinv N numWin e k (zy : Nat), hvy_lt⟩ with hvydef
+  have hvy_mem : vy ∈ cosetWindow (2 ^ bits) N cm rY :=
+    sub_mem_cosetWindow bits N cm numWin 0 rY (Sinv wE wM g_kinv N numWin e k (zy : Nat)) za vy
+      hN hN hrY hza hzabad hSinvlt hclear rfl
+  -- vy residue = rY, then Sfwd vy residue = target
+  have hvyres : (vy : Nat) % N = rY := by
+    obtain ⟨j, _, hval⟩ := (mem_cosetWindow (2 ^ bits) N cm rY hN vy).mp hvy_mem
+    rw [hval, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt hrY]
+  have hSfwdres : Sfwd wE wM g_k N numWin e k (vy : Nat) % N = targetResidue wE g_k N e k rY := by
+    have h1 : Sfwd wE wM g_k N numWin e k (vy : Nat) % N = g_k ^ window wE e k % N * (vy : Nat) % N :=
+      foldShift_modEq_mul (g_k ^ window wE e k) N wM numWin (vy : Nat) hN (by rw [h2b]; exact vy.isLt)
+    rw [h1]; unfold targetResidue
+    have h2 : (vy : Nat) ≡ rY [MOD N] := by
+      show (vy : Nat) % N = rY % N
+      rw [hvyres, Nat.mod_eq_of_lt hrY]
+    exact (Nat.mod_modEq (g_k ^ window wE e k) N).mul h2
+  -- va = zy - Sfwd vy
+  have hSfwdlt : Sfwd wE wM g_k N numWin e k (vy : Nat) < numWin * N :=
+    Sfwd_lt wE wM g_k N numWin e k _ hN hnw
+  have hzyge : numWin * N ≤ (zy : Nat) := off_bad_ge bits N cm numWin _ zy hN htlt hzy hzybad
+  have hva_lt : (zy : Nat) - Sfwd wE wM g_k N numWin e k (vy : Nat) < 2 ^ bits := by
+    have := zy.isLt; omega
+  set va : Fin (2 ^ bits) := ⟨(zy : Nat) - Sfwd wE wM g_k N numWin e k (vy : Nat), hva_lt⟩ with hvadef
+  have hva_mem : va ∈ cosetWindow (2 ^ bits) N cm 0 :=
+    sub_mem_cosetWindow bits N cm numWin (targetResidue wE g_k N e k rY) 0
+      (Sfwd wE wM g_k N numWin e k (vy : Nat)) zy va hN htlt hN hzy hzybad hSfwdlt
+      (by rw [Nat.zero_add]; exact hSfwdres) rfl
+  -- map identities
+  have hVout : Vout wE wM bits g_k N numWin e k (va : Nat) (vy : Nat) = (zy : Nat) := by
+    unfold Vout
+    rw [show (va : Nat) + Sfwd wE wM g_k N numWin e k (vy : Nat) = (zy : Nat) by
+          simp only [hvadef]; omega, Nat.mod_eq_of_lt zy.isLt]
+  have hCout : Cout wE wM bits g_k g_kinv N numWin e k (va : Nat) (vy : Nat) = (za : Nat) := by
+    unfold Cout
+    rw [hVout, show (vy : Nat) + Sinv wE wM g_kinv N numWin e k (zy : Nat) = (za : Nat) by
+          simp only [hvydef]; omega, Nat.mod_eq_of_lt za.isLt]
+  exact ⟨va, hva_mem, vy, hvy_mem, hCout, hVout⟩
 
 /-- **★★ Deliverable A — the JOINT two-register wrap bad set.**  A pair `(za, zy)` is bad iff EITHER the
     accumulator coordinate `za` OR the multiplicand coordinate `zy` is in the single-register universal
@@ -442,6 +612,11 @@ theorem cosetBandStateTwo_jointWrapBad2_mass_le
 #verify_clean FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset.cosetBandStateTwo_apply_offEmbed2
 #verify_clean FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset.cosetBandStateTwo_jointWrapBad2_mass_le
 #verify_clean FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset.ehWindowInPlaceReduced_twoCoset_good_output_residues
+#verify_clean FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset.Sfwd_lt
+#verify_clean FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset.Sinv_lt
+#verify_clean FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset.sub_mem_cosetWindow
+#verify_clean FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset.off_bad_ge
+#verify_clean FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset.twoCoset_good_output_preimage
 #verify_clean FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset.ehWindowInPlaceReduced_on_cosetBandStateTwo
 #verify_clean FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset.bandEmbed2_injective
 
