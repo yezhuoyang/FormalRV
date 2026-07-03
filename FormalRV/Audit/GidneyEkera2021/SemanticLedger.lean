@@ -279,10 +279,21 @@ namespace FormalRV.Audit.GidneyEkera2021.SemanticLedger
 -- ── TIER 3D-A — the PAPER-FAITHFUL combined-address IN-PLACE multiply (exponent bits IN the addresses) ──
 -- The proven mod-2^bits template (per-basis full-frame, actual gate `expWindowInPlaceOf`):
 #check @FormalRV.Shor.WindowedCircuit.expWindowInPlace_correct
--- The REDUCED mod-N (coset) analogue defined this round (forward leg = ehWindowPassReduced), well-typed:
+-- The REDUCED mod-N (coset) analogue: the fixed exponent-addressed gate (forward leg = ehWindowPassReduced):
 #check @FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceReduced.ehWindowInPlaceReduced
 #check @FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceReduced.ehWindowInPlaceReduced_wellTyped
-#print axioms FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceReduced.ehWindowInPlaceReduced_wellTyped
-#check @FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceReduced.ehWindowInPlaceReduced_applyNat_decomp
+-- ★ REAL SEMANTIC ACTION on the ACTUAL gate (NOT a structural decomposition):
+--   [A] pure-layout swap (acc↔y, exponent preserved):
+#check @FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceReduced.accYSwap_expMulInputAccOf
+--   [B] reduced-INVERSE pass concrete action (negated-inverse coset sum):
+#check @FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceReduced.ehWindowInvPassReduced_roundTrip
+--   [C] FULL PER-TERM footprint action `expMulInputAccOf acc₀ y e ↦ expMulInputAccOf cleared V e`
+--       (both LITERAL % 2^bits, exponent preserved), the EH analogue of inplaceCosetGate_per_term:
+#check @FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceReduced.ehWindowInPlaceReduced_per_term
+#print axioms FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceReduced.ehWindowInPlaceReduced_per_term
+--   [D] the clearing residue: pass-2 accumulator numerator ≡ 0 (mod N), result register ≡ (g_k^{ek}·y) % N:
+#check @FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceReduced.ehWindowInPlaceReduced_clearing_residue
+#print axioms FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceReduced.ehWindowInPlaceReduced_clearing_residue
+-- REMAINING: the uc_eval STATE-level coset off-bad lift (Deliverable E) — arithmetic core now in hand.
 
 end FormalRV.Audit.GidneyEkera2021.SemanticLedger
