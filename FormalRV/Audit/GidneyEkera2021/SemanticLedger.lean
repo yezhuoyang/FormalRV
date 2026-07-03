@@ -173,6 +173,7 @@ import FormalRV.Audit.GidneyEkera2021.EHCosetEncodedMarginal
 import FormalRV.Audit.GidneyEkera2021.EHSelectedCosetOffBad
 import FormalRV.Audit.GidneyEkera2021.EHSelectedRepOffBad
 import FormalRV.Audit.GidneyEkera2021.EHFoldComposition
+import FormalRV.Audit.GidneyEkera2021.EHMulStep
 import FormalRV.Audit.GidneyEkera2021.EHLookupAddCosetBridge
 import FormalRV.Audit.GidneyEkera2021.ExpWindowPassModN
 import FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced
@@ -261,5 +262,18 @@ namespace FormalRV.Audit.GidneyEkera2021.SemanticLedger
 -- ── TIER 3C-E: HONEST ISOLATION — additive fold ≠ multiplicative modexp (the precise remaining gap) ──
 #check @FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.foldResidue_succ_eq_sum_mod
 #check @FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.additive_ne_multiplicative_witness
+-- ── TIER 3D — THE MULTIPLICATIVE PIVOT (this round) ──
+-- A_R: arbitrary-base (R e < N) total bad-mass bounds + summed transfer (composable multiply-chain step).
+#check @FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.ehWindowPassReduced_onePass_pre_qft_phys_badMass_R
+#check @FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.ehWindowPassReduced_onePass_pre_qft_ideal_badMass_R
+#check @FormalRV.Audit.GidneyEkera2021.EHFoldComposition.ehWindowPassReduced_onePass_pre_qft_summed_good_transfer_R
+-- E: the MULTIPLICATIVE recurrence computes the paper group target g^e % N.
+#check @FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.mulResidue_eq_modpow
+#print axioms FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.mulResidue_eq_modpow
+-- C/D: the syntactic in-place MULTIPLY realises the mulResidue step (classical a_k); the addressed
+--       (exponent-coherent) in-place multiply is the PRECISE missing primitive (see EHMulStep header).
+#check @FormalRV.Audit.GidneyEkera2021.InPlaceMulDataAt.inPlaceMulDataAt_apply
+#check @FormalRV.Audit.GidneyEkera2021.EHMulStep.inPlaceMulDataAt_realizes_mulStep
+#print axioms FormalRV.Audit.GidneyEkera2021.EHMulStep.inPlaceMulDataAt_realizes_mulStep
 
 end FormalRV.Audit.GidneyEkera2021.SemanticLedger
