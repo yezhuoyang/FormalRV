@@ -347,12 +347,18 @@ namespace FormalRV.Audit.GidneyEkera2021.SemanticLedger
 --   [B] the load-bearing exponent-register KRON factorization + data-factor e-independence:
 #check @FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset.cosetBandStateTwo_eq_kron
 #check @FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset.dataBandStateTwo_e_indep
---   the PHYSICAL + IDEAL exponent-superposition kron SUMS (C's core — the inputs to permState_swap_kronSum_marginal):
+--   the PHYSICAL + IDEAL exponent-superposition kron SUMS (inputs to permState_swap_kronSum_marginal):
 #check @FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset.uc_eval_cosetBandStateTwoExpSuperR_eq_kronSum
 #check @FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset.cosetBandStateTwoIdealSuperR_eq_kronSum
--- REMAINING for the DataRelabelAgreeOff headline (C): the data bad set dataBadY2 (dataEnc2/bandEmbed2_val) +
--- dataBandTwo_offBad (transport offBad_univ to the data level, bit-reversal collapse) + the σ=1 assembly via
--- permState_swap_kronSum_marginal. Then summed masses (D) + feed summed_good_outcome_transfer (E). The physical
--- output factors as physDataBandTwo⊗|e⟩ (exponent preserved) despite the coupled map — the kron SUMS are landed.
+-- ★★★ Round 36 — the literal pre-QFT DataRelabelAgreeOff for the two-coset gate is CLOSED (data bad set +
+--   data-level off-bad transport + σ=1 assembly):
+#check @FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset.twoCosetDataBadY
+#check @FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset.dataBandTwo_offBad_R
+#check @FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset.ehWindowInPlaceReduced_onePass_twoCoset_pre_qft_DataRelabelAgreeOff_R
+#print axioms FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset.ehWindowInPlaceReduced_onePass_twoCoset_pre_qft_DataRelabelAgreeOff_R
+-- STATUS: one-pass two-coset off-bad (agreement + both masses) + the literal pre-QFT DataRelabelAgreeOff:
+-- CLOSED on the actual gate. REMAINING: the SUMMED bad-mass bounds over the exponent superposition
+-- ((∑ e ‖c e‖²)·2·numWin/2^cm) + feeding summed_good_outcome_transfer; then multi-window multiplicative fold,
+-- EH second base y_inv, restricted support, QFT success, same-object resource weld.
 
 end FormalRV.Audit.GidneyEkera2021.SemanticLedger
