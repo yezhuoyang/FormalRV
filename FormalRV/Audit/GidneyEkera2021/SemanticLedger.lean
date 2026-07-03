@@ -309,8 +309,19 @@ namespace FormalRV.Audit.GidneyEkera2021.SemanticLedger
 #print axioms FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset.ehWindowInPlaceReduced_on_cosetBandStateTwo
 -- Deliverable D: the injective PAIRED embedding (both registers recoverable) — the two-register transport device:
 #check @FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset.bandEmbed2_injective
--- REMAINING: the JOINT off-bad Born-mass engine (two-register accTopWrapBad, total mass ≈ 2·numWin/2^cm) —
--- needs a product-factorization of the footprint band sum (strided augend vs contiguous multiplicand); and
--- Deliverable E (exponent-superposition DataRelabelAgreeOff). Value-level residue core + transport now in hand.
+-- ★ Round 30 — toward the joint off-bad state theorem:
+--   [A] the joint two-register wrap bad set (either coordinate wrap-bad):
+#check @FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset.jointWrapBad2
+--   [B] the two-coset amplitude classifier (embedded + off-embedded):
+#check @FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset.cosetBandStateTwo_apply_embed2
+#check @FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset.cosetBandStateTwo_apply_offEmbed2
+--   [C] the good-output residues at coset reps (result ≡ (g_k^{ek}·rY)%N, accumulator ≡ 0):
+#check @FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset.ehWindowInPlaceReduced_twoCoset_good_output_residues
+#print axioms FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset.ehWindowInPlaceReduced_twoCoset_good_output_residues
+-- REMAINING (state off-bad D): the COUPLED-MAP bijection — the in-place multiply's map (va,vy)↦(cleared,V) is
+-- coupled (V=va+Sfwd(vy), cleared=vy+Sinv(V)), so the physical post-state is NOT cosetBandStateTwo; inverting
+-- the 2D map off-bad (vy=za−Sinv(zy), va=zy−Sfwd(vy)) to show the off-bad image of W₀×W_rY is W₀×W_(g_k^{ek}·rY%N)
+-- is the genuinely new engine. NOT a product-factorization (runway offsets couple). A/B/C + transport = prerequisites.
+-- Deliverable E (exponent-superposition DataRelabelAgreeOff) deferred until D lands.
 
 end FormalRV.Audit.GidneyEkera2021.SemanticLedger
