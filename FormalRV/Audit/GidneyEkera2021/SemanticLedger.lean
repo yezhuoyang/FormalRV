@@ -149,10 +149,20 @@
   │   (`uc_eval_cosetBandExpSuper_eq_kronSum`) + the swap control marginal          │
   │   (`permState_swap_kronSum_marginal`) reduce both sides to ∑_e c_e·(dataFactor  │
   │   _e(y')·|e⟩(x)), equal branch-by-branch off `dataBadY`.  No new gate, no       │
-  │   selected representative, no divider, no shadow state.  STILL OPEN ABOVE: the  │
-  │   control-QFT composition + the FOLD over exponent windows k (interfaces ready  │
-  │   in `EHSelectedRepOffBad`: `DataRelabelAgreeOff` + TOTAL bad-mass); (f) the EH │
-  │   restricted support; plus the amplified lattice obligations + resource weld.   │
+  │   selected representative, no divider, no shadow state.  CLOSED (round 25): the │
+  │   TOTAL bad-mass bounds (`…_phys_badMass`/`…_ideal_badMass`), the PRE-QFT summed │
+  │   transfer (`EHFoldComposition.…_summed_good_transfer`, via                     │
+  │   `summed_good_outcome_transfer`), and the ARBITRARY-BASE branch-residue        │
+  │   one-pass `…_DataRelabelAgreeOff_R` (the fold-composable step).  ★ GUARDRAIL   │
+  │   (round 25, NOT the oracle): the plain `Gate.seq` fold `foldedExpPass` is a    │
+  │   REAL syntactic fold but is PROVED to compute ADDITIVE accumulation            │
+  │   `(1 + y·∑_k a_k) % N`, NOT modexp `(y·∏_k a_k) % N`                            │
+  │   (`foldResidue_succ_eq_sum_mod`; `additive_ne_multiplicative_witness` shows    │
+  │   `1+∑ ≠ ∏`).  STILL OPEN ABOVE — the NEXT TARGET is the MULTIPLICATIVE in-     │
+  │   place / swap+uncompute chain (each pass `acc ↦ (acc·a_k)%N`, exponent bits as │
+  │   address bits), THEN the post-QFT register-order cast to                       │
+  │   `control_qft_summed_good_transfer`, THEN EH restricted support + second base  │
+  │   `y_inv` → `(g^e₁·y_inv^e₂)%N`.  Do NOT pursue more additive-fold work.        │
   └──────────────────────────────────────────────────────────────────────────────┘
 -/
 import FormalRV.Audit.GidneyEkera2021.CosetFactoringCircuitPrepared

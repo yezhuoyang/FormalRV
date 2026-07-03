@@ -63,4 +63,38 @@ theorem ehWindowPassReduced_onePass_pre_qft_summed_good_transfer
 
 #verify_clean FormalRV.Audit.GidneyEkera2021.EHFoldComposition.ehWindowPassReduced_onePass_pre_qft_summed_good_transfer
 
+/-- **★★ Deliverable A_R — the ARBITRARY-BASE (`R e < N`) pre-QFT summed good-outcome transfer.**  The
+    branch-residue one-pass `DataRelabelAgreeOff_R` + the Deliverable-A_R total masses feed
+    `summed_good_outcome_transfer` at the per-branch input residue `R e` — the composable transfer a
+    multiply-chain fold would iterate (each pass carries the reduced residue `R` forward). -/
+theorem ehWindowPassReduced_onePass_pre_qft_summed_good_transfer_R
+    (wE wM bits g_k N numWin numExpWin cm y k : Nat) (R : ℕ → ℕ) (c : ℕ → ℂ)
+    (hwM : 0 < wM) (hk : k < numExpWin) (hwEM : 0 < wE + wM) (hb1 : 1 ≤ bits)
+    (hN : 0 < N) (hnw : 0 < numWin) (hR : ∀ e, R e < N)
+    (hbudget : N + (2 ^ cm - 1) * N + numWin * N ≤ 2 ^ bits)
+    (hle : numExpWin * wE ≤ expTopIdx wE wM bits numWin numExpWin)
+    (Good : Finset (Fin (2 ^ (numExpWin * wE)))) :
+    (∑ x ∈ Good, prob_partial_meas (basis_vector (2 ^ (numExpWin * wE)) x.val)
+        (permState (cosetBandSwap wE wM bits numWin numExpWin)
+          (cosetBandIdealSuperR wE wM bits g_k N numWin numExpWin cm y k R c)))
+      - (((∑ e ∈ Finset.range ((2 ^ wE) ^ numExpWin), Complex.normSq (c e)) * (numWin : ℝ) / 2 ^ cm)
+         + ((∑ e ∈ Finset.range ((2 ^ wE) ^ numExpWin), Complex.normSq (c e)) * (numWin : ℝ) / 2 ^ cm))
+      ≤ ∑ x ∈ Good, prob_partial_meas (basis_vector (2 ^ (numExpWin * wE)) x.val)
+          (permState (cosetBandSwap wE wM bits numWin numExpWin)
+            (uc_eval (Gate.toUCom (expTopIdx wE wM bits numWin numExpWin)
+                (ehWindowPassReduced wE wM bits g_k N numWin k))
+              * cosetBandExpSuperR wE wM bits numWin numExpWin N cm y R c)) :=
+  summed_good_outcome_transfer (pow_dvd_pow 2 hle) _ _ 1
+    ((dataBadY wE wM bits numWin numExpWin N cm y).image
+      (Fin.cast (cosetBand_quot_eq wE wM bits numWin numExpWin).symm))
+    (ehWindowPassReduced_onePass_pre_qft_DataRelabelAgreeOff_R wE wM bits g_k N numWin numExpWin cm y k
+      R c hwM hk hwEM hb1 hN hnw hR hbudget hle)
+    Good _ _
+    (ehWindowPassReduced_onePass_pre_qft_phys_badMass_R wE wM bits g_k N numWin numExpWin cm y k R c
+      hwM hk hwEM hb1 hN hnw hR hbudget hle)
+    (ehWindowPassReduced_onePass_pre_qft_ideal_badMass_R wE wM bits g_k N numWin numExpWin cm y k R c
+      hwM hk hwEM hb1 hN hnw hR hbudget hle)
+
+#verify_clean FormalRV.Audit.GidneyEkera2021.EHFoldComposition.ehWindowPassReduced_onePass_pre_qft_summed_good_transfer_R
+
 end FormalRV.Audit.GidneyEkera2021.EHFoldComposition
