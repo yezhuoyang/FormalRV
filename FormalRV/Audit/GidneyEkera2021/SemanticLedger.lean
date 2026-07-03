@@ -178,6 +178,7 @@ import FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceReduced
 import FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset
 import FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCosetPostQFT
 import FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceFold
+import FormalRV.Audit.GidneyEkera2021.EHTwoBaseFold
 import FormalRV.Audit.GidneyEkera2021.EHLookupAddCosetBridge
 import FormalRV.Audit.GidneyEkera2021.ExpWindowPassModN
 import FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced
@@ -421,10 +422,40 @@ namespace FormalRV.Audit.GidneyEkera2021.SemanticLedger
 -- `t`-th ideal residue trajectory by ≤ t·(∑ₑ‖c e‖²)·(4·numWin/2^cm) (Deliverable E, via triangle + gate
 -- isometry + the one-pass distance).  At t = numExpWin the ideal residue is `g^e % N` (F, via
 -- `mulResidue_eq_modpow`).  ⚠ HONEST: the one-pass penalty is 4·numWin/2^cm·norm (= 2W, the two-coset
--- ε₁+ε₂ split); the t-pass penalty is t× that.  STILL OPEN (honest): (1) EH SECOND BASE `y_inv` (the folded
--- gate here uses a SINGLE base `g`; the two-base `(g^e₁·y_inv^e₂)%N` needs a second chain composed the same
--- way).  (2) EH RESTRICTED SUPPORT + (3) QFT SUCCESS probability (compose the fold deviation through the
--- post-QFT transfer + EH measurement).  (4) SAME-OBJECT RESOURCE weld (no resource counting on this circuit
--- until it is proved correct through QFT/success).  (5) the semi-classical/recycling QFT variant.
+-- ε₁+ε₂ split); the t-pass penalty is t× that.
+-- ★★★ Round 40 — the TWO-BASE EH oracle arithmetic + a MEASURED good-outcome bound (PRE-QFT).
+--   A: the mixed two-base schedule realises the EH group target `(g^x·y_inv^y) % N`:
+#check @FormalRV.Audit.GidneyEkera2021.EHTwoBaseFold.mixedSchedule_pairing
+#check @FormalRV.Audit.GidneyEkera2021.EHTwoBaseFold.window_low
+#check @FormalRV.Audit.GidneyEkera2021.EHTwoBaseFold.window_high
+#check @FormalRV.Audit.GidneyEkera2021.EHTwoBaseFold.mulResidue_mixedSchedule_eq_twoBaseTarget
+--   B: flatten the two exponent registers (norm-sum reindex, no shadow state):
+#check @FormalRV.Audit.GidneyEkera2021.EHTwoBaseFold.cFlat_normSq_sum
+--   C: the LITERAL two-base folded gate + its t-pass deviation ≤ (nE1+nE2)·(∑ₓ∑ᵧ‖c x y‖²)·(4·numWin/2^cm):
+#check @FormalRV.Audit.GidneyEkera2021.EHTwoBaseFold.ehTwoBaseWindowedInPlaceReducedFold
+#check @FormalRV.Audit.GidneyEkera2021.EHTwoBaseFold.ehTwoBaseWindowedInPlaceReducedFold_normSqDist_le
+--   E (generic): a `normSqDist ≤ δ` bound gives a summed MEASURED good-outcome bound (PRE-QFT):
+#check @FormalRV.Audit.GidneyEkera2021.EHTwoBaseFold.measured_good_transfer_of_normSqDist
+#print axioms FormalRV.Audit.GidneyEkera2021.EHTwoBaseFold.mulResidue_mixedSchedule_eq_twoBaseTarget
+-- STATUS: the TWO-BASE EH modexp target `(g^x·y_inv^y)%N` is realised by the mixed-schedule multiplicative
+-- residue over the concatenated exponent (A); the literal two-base folded gate carries the t-pass deviation
+-- bound (C, via Round 39 E + the flatten B); a generic `normSqDist → good-outcome` transfer (E) upgrades ANY
+-- normSqDist bound to a measured summed good-outcome bound.
+-- STILL OPEN (honest, with the EXACT missing bridges):
+--   (1) POST-QFT measured transfer: `normSqDist` is invariant under basis PERMUTATIONS (`normSqDist_perm_
+--       invariant`) but NOT under a general unitary, so the ADDITIVE t-pass fold deviation does NOT transfer
+--       through `liftedTwoRegQFT`.  The missing bridge is a COMPOSED-fold uniform off-bad `DataRelabelAgreeOff`
+--       + total mass (the shape `control_qft_summed_good_transfer` consumes); the additive-distance fold does
+--       not provide it.
+--   (2) IDEAL two-coset marginal → group-fibre-sum ledger: the machinery exists
+--       (`prob_partial_meas_twoRegLabelEncodedQFTMeasState` + `cosetState_inner` +
+--       `ehCoset_finN_fibreSum_eq_group_fibreSum`), but the SPECIFIC two-coset ideal state
+--       `cosetBandStateTwoExpSuperR` (TWO coset registers, accumulator+multiplicand) must be exhibited as a
+--       `twoRegLabelEncodedOracleState` with a SINGLE target encoding — the missing bridge is factoring the
+--       two-coset data band `dataBandStateTwo` into the finite-label `enc : Fin N → …` interface (orthonormal
+--       via `cosetState_inner`); not yet built.
+--   (3) EH RESTRICTED SUPPORT + analytic success/no-wrap packaging (GoodGroupFibreSumBound Dirichlet floor).
+--   (4) SAME-OBJECT RESOURCE weld (no resource counting until correct through QFT/success).
+--   (5) the semi-classical/recycling QFT variant vs. the coherent control QFT used here.
 
 end FormalRV.Audit.GidneyEkera2021.SemanticLedger

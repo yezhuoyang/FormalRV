@@ -116,5 +116,9 @@ import FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCosetPostQFT
 -- one-pass `normSqDist` distance (≤ (∑‖c e‖²)·4·numWin/2^cm), an ideal residue trajectory, a `t`-pass
 -- deviation bound (≤ t·that), and the single-base `g^e % N` specialization at `t = numExpWin`.
 import FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceFold
+-- ★ Round 40: toward the paper-faithful TWO-BASE EH oracle + a MEASURED good-outcome bound.  The mixed
+-- two-base schedule realises `(g^x·y_inv^y) % N`; the two-base folded gate carries a t-pass deviation bound;
+-- and a generic `normSqDist → summed good-outcome` transfer upgrades the fold to a measured bound (PRE-QFT).
+import FormalRV.Audit.GidneyEkera2021.EHTwoBaseFold
 import FormalRV.Shor.SelectedCosetDataRefute
 import FormalRV.Audit.GidneyEkera2021.SemanticLedger
