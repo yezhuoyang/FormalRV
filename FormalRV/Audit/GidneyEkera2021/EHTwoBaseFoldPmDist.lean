@@ -25,7 +25,8 @@ namespace FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldPmDist
 open FormalRV.Framework FormalRV.Framework.Gate FormalRV.BQAlgo
 open FormalRV.SQIRPort (QState prob_partial_meas)
 open FormalRV.SQIRPort.ApproxTransfer (jointIdx jointIdx_eq_finProdFinEquiv)
-open FormalRV.Shor.Approx (pmDist pmDist_triangle pmDist_matrix_unitary_invariant pmDist_nonneg)
+open FormalRV.Shor.Approx (pmDist pmNorm pmDist_triangle pmDist_matrix_unitary_invariant pmDist_nonneg)
+open FormalRV.Shor.GidneyInPlace.E2SuccessDeviation (prob_success_weighted_diff_le_two_dist)
 open FormalRV.Shor.GidneyInPlace.PmDistLocalDeviation (pmDist_le_of_agree_off)
 open FormalRV.Shor.CosetBornWeight (bornWeightOn)
 open FormalRV.Shor.GidneyInPlace.ApproxOp (permState)
@@ -40,7 +41,7 @@ open FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset
    ehWindowInPlaceReduced_onePass_twoCoset_pre_qft_ideal_badMass_R)
 open FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceFold
   (foldIdealState ehWindowInPlaceReducedFold ehWindowInPlaceReducedFold_uc_eval_succ
-   foldIdealState_onePass mulResidue_lt)
+   foldIdealState_onePass mulResidue_lt ehWindowInPlaceReducedFold_wellTyped)
 open FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced (mulResidue)
 open FormalRV.Audit.GidneyEkera2021.EHTwoBaseFold
   (mixedSchedule mixedInvSchedule mixedSchedule_pairing cFlat cFlat_normSq_sum
@@ -279,6 +280,63 @@ theorem ehTwoBaseWindowedInPlaceReducedFold_post_qft_pmDist_le
   exact ehTwoBaseWindowedInPlaceReducedFold_pmDist_le wE wM bits N numWin nE1 nE2 g ginv y_inv y_inv_inv cm c
     hwM (by omega) hb1 hbits hN hnw hN1 hnE1 hgg hyi hbudget hle
 
+/-! ### Deliverable B — the good-set probability transfer from `pmDist`. -/
+
+/-- **★★ Deliverable B — a `pmDist` bound gives a summed good-outcome bound** (`≤ 2·pmDist`): instantiate
+    `E2SuccessDeviation.prob_success_weighted_diff_le_two_dist` at the good-set INDICATOR weights.  Requires
+    both states normalized (`pmNorm ≤ 1`). -/
+theorem good_set_diff_le_two_pmDist {m full : Nat} (h : m ∣ full)
+    (phys ideal : QState full) (hφ : pmNorm phys ≤ 1) (hψ : pmNorm ideal ≤ 1) (Good : Finset (Fin m)) :
+    (∑ x ∈ Good, prob_partial_meas (FormalRV.SQIRPort.basis_vector m x.val) ideal) - 2 * pmDist phys ideal
+      ≤ ∑ x ∈ Good, prob_partial_meas (FormalRV.SQIRPort.basis_vector m x.val) phys := by
+  classical
+  have hindic : ∀ (s : QState full),
+      (∑ x : Fin m, (if x ∈ Good then (1 : ℝ) else 0)
+          * prob_partial_meas (FormalRV.SQIRPort.basis_vector m x.val) s)
+        = ∑ x ∈ Good, prob_partial_meas (FormalRV.SQIRPort.basis_vector m x.val) s := by
+    intro s
+    simp only [ite_mul, one_mul, zero_mul]
+    rw [Finset.sum_ite_mem, Finset.univ_inter]
+  have hw := prob_success_weighted_diff_le_two_dist h (fun x => if x ∈ Good then (1 : ℝ) else 0)
+    (fun x => by dsimp only; split <;> norm_num) (fun x => by dsimp only; split <;> norm_num)
+    phys ideal hφ hψ
+  simp only [] at hw
+  rw [hindic phys, hindic ideal] at hw
+  have := abs_le.mp hw
+  linarith [this.1]
+
+/-! ### Deliverable A (norms) — `pmNorm` invariances. -/
+
+/-- `pmNorm v = pmDist v 0` — the norm is the distance to the zero state. -/
+theorem pmNorm_eq_pmDist_zero {d : Nat} (v : QState d) :
+    pmNorm v = pmDist v (0 : Matrix (Fin d) (Fin 1) ℂ) := by
+  unfold pmNorm pmDist
+  congr 1
+  refine Finset.sum_congr rfl (fun i _ => ?_)
+  rw [Matrix.zero_apply, sub_zero]
+
+/-- **★ `pmNorm` is invariant under a basis permutation.** -/
+theorem pmNorm_permState_invariant {dim : Nat} (σ : Equiv.Perm (Fin dim)) (s : QState dim) :
+    pmNorm (permState σ s) = pmNorm s := by
+  unfold pmNorm permState
+  congr 1
+  exact Equiv.sum_comp σ (fun i => Complex.normSq (s i 0))
+
+/-- **★ `pmNorm` is invariant under a `colReindex` dimension cast.** -/
+theorem pmNorm_colReindex_invariant {A B : Nat} (h : A = B) (s : Matrix (Fin (2 ^ A)) (Fin 1) ℂ) :
+    pmNorm (colReindex h s) = pmNorm s := by
+  unfold pmNorm colReindex
+  congr 1
+  exact Equiv.sum_comp (finCongr (congrArg (2 ^ ·) h).symm) (fun i => Complex.normSq (s i 0))
+
+/-- **★ `pmNorm` is preserved by a unitary matrix multiply** (`pmNorm (M·v) = pmNorm v`). -/
+theorem pmNorm_matrix_unitary_invariant {d : Nat} (M : Matrix (Fin d) (Fin d) ℂ)
+    (hU : M.conjTranspose * M = 1) (v : Matrix (Fin d) (Fin 1) ℂ) :
+    pmNorm (M * v) = pmNorm v := by
+  rw [pmNorm_eq_pmDist_zero (M * v), pmNorm_eq_pmDist_zero v]
+  conv_lhs => rw [← Matrix.mul_zero M]
+  exact pmDist_matrix_unitary_invariant M hU v 0
+
 #verify_clean FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldPmDist.pmDist_permState_invariant
 #verify_clean FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldPmDist.pmDist_le_of_dataRelabel_masses
 #verify_clean FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldPmDist.gate_uc_eval_pmDist_invariant
@@ -287,6 +345,87 @@ theorem ehTwoBaseWindowedInPlaceReducedFold_post_qft_pmDist_le
 #verify_clean FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldPmDist.ehTwoBaseWindowedInPlaceReducedFold_pmDist_le
 #verify_clean FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldPmDist.pmDist_colReindex_invariant
 #verify_clean FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldPmDist.liftedTwoRegQFT_wellTyped
+/-! ### Deliverable C — the POST-QFT MEASURED good-outcome bound on the literal two-base folded oracle. -/
+
+/-- **★★★ Deliverable C — the POST-QFT MEASURED good-outcome bound.**  On the literal
+    `uc_eval (liftedTwoRegQFT (nE1·wE) (nE2·wE) eBaseDefault) · colReindex … (permState cosetBandSwap
+    (uc_eval (Gate.toUCom … ehTwoBaseWindowedInPlaceReducedFold) · foldIdealState 0))`, the summed good-outcome
+    physical probability dominates the ideal (`twoBaseFoldIdealTargetState`, whose residues are
+    `ehModexpGroupTarget`) minus `2·(nE1+nE2)·sqrt(4·((∑ₓ∑ᵧ‖c x y‖²)·(2·numWin/2^cm)))`.  Combines the post-QFT
+    `pmDist` bound (D-core) with `good_set_diff_le_two_pmDist`; `pmNorm ≤ 1` propagates from the input through
+    the unitary/cast/swap/gate by the `pmNorm` invariances. -/
+theorem ehTwoBaseWindowedInPlaceReducedFold_post_qft_measured_good_transfer
+    (wE wM bits N numWin nE1 nE2 g ginv y_inv y_inv_inv cm : Nat) (c : ℕ → ℕ → ℂ)
+    (hwE : 0 < wE) (hwM : 0 < wM) (hwEM : 0 < wE + wM) (hb1 : 1 ≤ bits) (hbits : numWin * wM = bits)
+    (hN : 0 < N) (hnw : 0 < numWin) (hN1 : 1 < N) (hnE1 : 0 < nE1) (hnE2 : 0 < nE2)
+    (hgg : g * ginv % N = 1) (hyi : y_inv * y_inv_inv % N = 1)
+    (hbudget : N + (2 ^ cm - 1) * N + numWin * N ≤ 2 ^ bits)
+    (hle : (nE1 + nE2) * wE ≤ expTopIdx wE wM bits numWin (nE1 + nE2))
+    (hnorm_input : pmNorm (foldIdealState wE wM bits numWin (nE1 + nE2) N cm (mixedSchedule g y_inv wE nE2)
+        (cFlat wE nE2 c) 0) ≤ 1)
+    (hnorm_ideal : pmNorm (twoBaseFoldIdealTargetState wE wM bits numWin nE1 nE2 N cm g y_inv c) ≤ 1)
+    (Good : Finset (Fin (2 ^ (nE1 * wE + nE2 * wE)))) :
+    (∑ x ∈ Good, prob_partial_meas (FormalRV.SQIRPort.basis_vector (2 ^ (nE1 * wE + nE2 * wE)) x.val)
+        (uc_eval (liftedTwoRegQFT (nE1 * wE) (nE2 * wE) (eBaseDefault wE wM bits numWin))
+          * colReindex (postqft_dim_eq wE wM bits numWin (nE1 + nE2) (nE1 * wE) (nE2 * wE)
+                (by rw [← Nat.add_mul])).symm
+              (permState (cosetBandSwap wE wM bits numWin (nE1 + nE2))
+                (twoBaseFoldIdealTargetState wE wM bits numWin nE1 nE2 N cm g y_inv c))))
+      - 2 * (↑(nE1 + nE2)) * Real.sqrt (4 * ((∑ x ∈ Finset.range ((2 ^ wE) ^ nE1),
+          ∑ y ∈ Finset.range ((2 ^ wE) ^ nE2), Complex.normSq (c x y)) * (2 * (numWin : ℝ) / 2 ^ cm)))
+      ≤ ∑ x ∈ Good, prob_partial_meas (FormalRV.SQIRPort.basis_vector (2 ^ (nE1 * wE + nE2 * wE)) x.val)
+          (uc_eval (liftedTwoRegQFT (nE1 * wE) (nE2 * wE) (eBaseDefault wE wM bits numWin))
+            * colReindex (postqft_dim_eq wE wM bits numWin (nE1 + nE2) (nE1 * wE) (nE2 * wE)
+                  (by rw [← Nat.add_mul])).symm
+                (permState (cosetBandSwap wE wM bits numWin (nE1 + nE2))
+                  (uc_eval (Gate.toUCom (expTopIdx wE wM bits numWin (nE1 + nE2))
+                      (ehTwoBaseWindowedInPlaceReducedFold wE wM bits N numWin nE1 nE2 g ginv y_inv y_inv_inv))
+                    * foldIdealState wE wM bits numWin (nE1 + nE2) N cm (mixedSchedule g y_inv wE nE2)
+                        (cFlat wE nE2 c) 0))) := by
+  have hUqft : (uc_eval (liftedTwoRegQFT (nE1 * wE) (nE2 * wE) (eBaseDefault wE wM bits numWin))).conjTranspose
+      * uc_eval (liftedTwoRegQFT (nE1 * wE) (nE2 * wE) (eBaseDefault wE wM bits numWin)) = 1 :=
+    FormalRV.Framework.uc_eval_unitary_of_wellTyped _
+      (liftedTwoRegQFT_wellTyped (nE1 * wE) (nE2 * wE) (eBaseDefault wE wM bits numWin)
+        (Nat.mul_pos hnE1 hwE) (Nat.mul_pos hnE2 hwE))
+  have hUgate : (uc_eval (Gate.toUCom (expTopIdx wE wM bits numWin (nE1 + nE2))
+        (ehTwoBaseWindowedInPlaceReducedFold wE wM bits N numWin nE1 nE2 g ginv y_inv y_inv_inv))).conjTranspose
+      * uc_eval (Gate.toUCom (expTopIdx wE wM bits numWin (nE1 + nE2))
+        (ehTwoBaseWindowedInPlaceReducedFold wE wM bits N numWin nE1 nE2 g ginv y_inv y_inv_inv)) = 1 :=
+    FormalRV.Framework.uc_eval_unitary_of_wellTyped _
+      (FormalRV.BQAlgo.wellTyped_toUCom_of_Gate_WellTyped _ _
+        (ehWindowInPlaceReducedFold_wellTyped wE wM bits N numWin (nE1 + nE2) (nE1 + nE2)
+          (expTopIdx wE wM bits numWin (nE1 + nE2)) (mixedSchedule g y_inv wE nE2)
+          (mixedInvSchedule ginv y_inv_inv wE nE2) hwEM hb1 hbits (le_refl _) (le_refl _)))
+  have hnp : pmNorm (uc_eval (liftedTwoRegQFT (nE1 * wE) (nE2 * wE) (eBaseDefault wE wM bits numWin))
+        * colReindex (postqft_dim_eq wE wM bits numWin (nE1 + nE2) (nE1 * wE) (nE2 * wE)
+              (by rw [← Nat.add_mul])).symm
+            (permState (cosetBandSwap wE wM bits numWin (nE1 + nE2))
+              (uc_eval (Gate.toUCom (expTopIdx wE wM bits numWin (nE1 + nE2))
+                  (ehTwoBaseWindowedInPlaceReducedFold wE wM bits N numWin nE1 nE2 g ginv y_inv y_inv_inv))
+                * foldIdealState wE wM bits numWin (nE1 + nE2) N cm (mixedSchedule g y_inv wE nE2)
+                    (cFlat wE nE2 c) 0))) ≤ 1 := by
+    rw [pmNorm_matrix_unitary_invariant _ hUqft, pmNorm_colReindex_invariant, pmNorm_permState_invariant,
+      pmNorm_matrix_unitary_invariant _ hUgate]
+    exact hnorm_input
+  have hni : pmNorm (uc_eval (liftedTwoRegQFT (nE1 * wE) (nE2 * wE) (eBaseDefault wE wM bits numWin))
+        * colReindex (postqft_dim_eq wE wM bits numWin (nE1 + nE2) (nE1 * wE) (nE2 * wE)
+              (by rw [← Nat.add_mul])).symm
+            (permState (cosetBandSwap wE wM bits numWin (nE1 + nE2))
+              (twoBaseFoldIdealTargetState wE wM bits numWin nE1 nE2 N cm g y_inv c))) ≤ 1 := by
+    rw [pmNorm_matrix_unitary_invariant _ hUqft, pmNorm_colReindex_invariant, pmNorm_permState_invariant]
+    exact hnorm_ideal
+  have hgood := good_set_diff_le_two_pmDist
+    (pow_dvd_pow 2 (Nat.le_add_right (nE1 * wE + nE2 * wE) (eBaseDefault wE wM bits numWin))) _ _ hnp hni Good
+  have hpm := ehTwoBaseWindowedInPlaceReducedFold_post_qft_pmDist_le wE wM bits N numWin nE1 nE2 g ginv
+    y_inv y_inv_inv cm c hwE hwM hb1 hbits hN hnw hN1 hnE1 hnE2 hgg hyi hbudget hle
+  linarith [hgood, hpm]
+
 #verify_clean FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldPmDist.ehTwoBaseWindowedInPlaceReducedFold_post_qft_pmDist_le
+#verify_clean FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldPmDist.good_set_diff_le_two_pmDist
+#verify_clean FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldPmDist.ehTwoBaseWindowedInPlaceReducedFold_post_qft_measured_good_transfer
+#verify_clean FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldPmDist.pmNorm_eq_pmDist_zero
+#verify_clean FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldPmDist.pmNorm_permState_invariant
+#verify_clean FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldPmDist.pmNorm_colReindex_invariant
+#verify_clean FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldPmDist.pmNorm_matrix_unitary_invariant
 
 end FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldPmDist

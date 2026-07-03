@@ -468,14 +468,25 @@ namespace FormalRV.Audit.GidneyEkera2021.SemanticLedger
 -- STATUS: the two-base folded gate carries a UNITARY-INVARIANT `pmDist` deviation bound (C) AND that bound
 -- SURVIVES the coherent two-register QFT (D-core, via `pmDist_matrix_unitary_invariant` +
 -- `pmDist_colReindex_invariant` + `pmDist_permState_invariant`) — the key step `normSqDist` could not take.
+-- ★★★ Round 43 — the POST-QFT MEASURED good-outcome bound on the literal two-base folded oracle is CLOSED.
+--   the good-set probability transfer from `pmDist` + the `pmNorm` invariances (norm survives swap/cast/QFT/gate):
+#check @FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldPmDist.good_set_diff_le_two_pmDist
+#check @FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldPmDist.pmNorm_permState_invariant
+#check @FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldPmDist.pmNorm_colReindex_invariant
+#check @FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldPmDist.pmNorm_matrix_unitary_invariant
+--   THE HEADLINE — `∑_good ideal_QFT − 2·(nE1+nE2)·sqrt(4·((∑ₓ∑ᵧ‖c x y‖²)·(2·numWin/2^cm))) ≤ ∑_good phys_QFT`
+--   on the literal `uc_eval (liftedTwoRegQFT (nE1·wE)(nE2·wE) eBaseDefault) · … ehTwoBaseWindowedInPlaceReducedFold …`:
+#check @FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldPmDist.ehTwoBaseWindowedInPlaceReducedFold_post_qft_measured_good_transfer
+#print axioms FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldPmDist.ehTwoBaseWindowedInPlaceReducedFold_post_qft_measured_good_transfer
+-- STATUS: the actual two-base folded syntactic oracle followed by the coherent two-register QFT has summed
+-- good-outcome probability ≥ the ideal (twoBaseFoldIdealTargetState, residues = ehModexpGroupTarget) minus
+-- 2·(nE1+nE2)·sqrt(4·((∑ₓ∑ᵧ‖c x y‖²)·(2·numWin/2^cm))) — a MEASURED post-QFT bound on the literal gate, under
+-- the normalization hypotheses `pmNorm (foldIdealState 0) ≤ 1` and `pmNorm (twoBaseFoldIdealTargetState) ≤ 1`.
 -- STILL OPEN (honest, with the EXACT remaining steps):
---   (1) POST-QFT MEASURED transfer (Deliverable D, remaining half): from the post-QFT `pmDist` bound (D-core)
---       to a good-set probability bound via `E2SuccessDeviation.prob_success_weighted_diff_le_two_dist`
---       (good-set indicator weights ⇒ `≤ 2·pmDist`), needing `pmNorm ≤ 1` on BOTH post-QFT states.  The
---       missing lemma is the exp-superposition normalization `pmNorm (foldIdealState 0)² = ∑ₑ‖cFlat e‖²`
---       (cross-e orthogonality of `cosetBandStateTwo` via the distinct exponent registers `|e⟩` +
---       `cosetBandStateTwo_normalized`), plus `pmNorm` preserved by the unitary/cast; carry
---       `∑ₓ∑ᵧ‖c x y‖² ≤ 1`.  Not yet built.
+--   (1) DISCHARGE the two `pmNorm ≤ 1` hypotheses from `∑ₓ∑ᵧ‖c x y‖² ≤ 1`: the one missing lemma is the
+--       exp-superposition normalization `pmNorm (cosetBandStateTwoExpSuperR R c)² = ∑ₑ‖c e‖²` (cross-e
+--       orthogonality of `cosetBandStateTwo` via distinct `|e⟩` + `kron_vec_inner_split` + `cosetBandStateTwo_
+--       normalized`), then `cFlat_normSq_sum`; not yet built.
 --   (2) IDEAL two-coset marginal → group-fibre-sum ledger: the machinery exists
 --       (`prob_partial_meas_twoRegLabelEncodedQFTMeasState` + `cosetState_inner` +
 --       `ehCoset_finN_fibreSum_eq_group_fibreSum`), but the SPECIFIC two-coset ideal state
