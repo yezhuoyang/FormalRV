@@ -132,18 +132,27 @@
   │   `Matrix.mul_sum`) — the controlled read WITHOUT a new gate.  ENABLER          │
   │   (`expMulInputAccOf_e_indep_below`): the data factor is `e`-independent below  │
   │   `eBase` (`e` enters only the exponent register), so the exponent factors as   │
-  │   a clean kron factor.  FACTORIZATION + SWAP + REINDEX BRIDGE — LANDED:         │
-  │   `cosetBandState_eq_kron` (cosetBand = kron_vec dataBand |e⟩), `cosetBandSwap` │
-  │   (the kron-swap Equiv.Perm bringing exponent to control-HIGH),                 │
-  │   `permState_cosetBandSwap_kron_apply` (reads kron_vec A B at jointIdx          │
-  │   x·2^eBase+d as A(d)·B(x)).  STILL OPEN to ASSEMBLE the literal                │
-  │   `DataRelabelAgreeOff`: (i) exponent collapse (`bitReverseVal` + sum_eq_single │
-  │   ⇒ c_{bitRev x}·A_{bitRev x}(y)); (ii) data-level off-bad (accumulator         │
-  │   kron-split relating dataBadY = dataEnc(accTopWrapBad) to the bandEmbed image  │
-  │   of the univ theorem); (iii) the jointIdx 2^expTop/2^ctrlBits = 2^eBase cast;  │
-  │   (a) the FOLD over exponent windows k; (f) the EH restricted support           │
-  │   (`e₁<2^(ℓ+m)`, `e₂<2^ℓ`); plus the amplified lattice obligations (ii) and     │
-  │   the same-object resource/schedule weld.                                      │
+  │   a clean kron factor.  LITERAL PRE-QFT `DataRelabelAgreeOff` — LANDED          │
+  │   (`ehWindowPassReduced_onePass_pre_qft_DataRelabelAgreeOff`, `#verify_clean`): │
+  │   `permState cosetBandSwap (uc_eval (Gate.toUCom … (ehWindowPassReduced …)) ·   │
+  │   cosetBandExpSuper c)` agrees, OFF the DATA-register bad set `dataBadY`, with  │
+  │   the ideal control superposition `∑_e c_e·|cosetBand((1+S_e)%N)⟩` (also        │
+  │   kron-swapped) under the IDENTITY data relabel σ=1 — the literal predicate     │
+  │   `EHSelectedRepOffBad.control_qft_summed_good_transfer` consumes.  Assembly    │
+  │   A–E (all `#verify_clean`): (A) `dataBandState_e_indep`/`cosetBandState_eq_    │
+  │   kron0` (data factor e-free); (B) `permState_cosetBandSwap_kron_jointIdx`      │
+  │   (swap reindex to consumer jointIdx); (C) `expBasis_sum_collapse` (|e⟩(x)=1    │
+  │   iff x=bitReverseVal ctrlBits e); (D) `dataBand_offBad` (data-level off-bad    │
+  │   A_e(D)=idealA_e(D) off `dataBadY`, extracted from the univ off-bad at the     │
+  │   combine index `combIdx` via `bandEmbed_val` = dataEnc·2^ctrl+bitReverseVal,   │
+  │   exponent factor |e⟩(bitRev e)=1 peels off); (E) linearity                     │
+  │   (`uc_eval_cosetBandExpSuper_eq_kronSum`) + the swap control marginal          │
+  │   (`permState_swap_kronSum_marginal`) reduce both sides to ∑_e c_e·(dataFactor  │
+  │   _e(y')·|e⟩(x)), equal branch-by-branch off `dataBadY`.  No new gate, no       │
+  │   selected representative, no divider, no shadow state.  STILL OPEN ABOVE: the  │
+  │   control-QFT composition + the FOLD over exponent windows k (interfaces ready  │
+  │   in `EHSelectedRepOffBad`: `DataRelabelAgreeOff` + TOTAL bad-mass); (f) the EH │
+  │   restricted support; plus the amplified lattice obligations + resource weld.   │
   └──────────────────────────────────────────────────────────────────────────────┘
 -/
 import FormalRV.Audit.GidneyEkera2021.CosetFactoringCircuitPrepared
@@ -220,5 +229,9 @@ namespace FormalRV.Audit.GidneyEkera2021.SemanticLedger
 #check @FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.cosetBandSwap
 #check @FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.permState_cosetBandSwap_kron_apply
 #print axioms FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.permState_cosetBandSwap_kron_apply
+-- ── TIER 3C HEADLINE: the LITERAL pre-QFT `DataRelabelAgreeOff` on the ACTUAL reduced gate (σ=1) ──
+#check @FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.dataBand_offBad
+#check @FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.ehWindowPassReduced_onePass_pre_qft_DataRelabelAgreeOff
+#print axioms FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.ehWindowPassReduced_onePass_pre_qft_DataRelabelAgreeOff
 
 end FormalRV.Audit.GidneyEkera2021.SemanticLedger

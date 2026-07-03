@@ -62,16 +62,26 @@
       reads at the `jointIdx`-style index `x·2^eBase + d` as `A(d)·B(x)` (control `x` HIGH, data `d` LOW —
       the `DataRelabelAgreeOff` convention).
 
-  ⚠ HONEST SCOPE / the remaining steps to assemble the literal `DataRelabelAgreeOff` (concrete, enumerated):
-    (i) the EXPONENT COLLAPSE — `|e⟩(x) = 1` iff `x = bitReverseVal ctrlBits e`, so
-        `∑_e c_e·|e⟩(x)·A_e(y)` collapses (`Finset.sum_eq_single` + `bitReverseVal_involutive`) to
-        `c_{bitRev x}·A_{bitRev x}(y)`;
-    (ii) the DATA-LEVEL off-bad `A_e(y) = idealA_e(y)` off `dataBadY` — a further accumulator kron-split of
-        `dataBand` relating `dataBadY := dataEnc(accTopWrapBad)` to the full-footprint `bandEmbed` image of
-        `ehWindowPassReduced_onePass_coset_offBad_univ`;
-    (iii) the `jointIdx` `full/m = 2^expTopIdx / 2^ctrlBits = 2^eBase` cast (`Nat.pow_div`).
-    Then the fold over exponent windows `k`.  No shadow states, no selected representative, no
-    `IsCosetRep`-as-state-equality anywhere.
+  ★ LITERAL PRE-QFT `DataRelabelAgreeOff` — LANDED (`ehWindowPassReduced_onePass_pre_qft_DataRelabelAgreeOff`,
+    `#verify_clean`): the genuine `permState cosetBandSwap (uc_eval (Gate.toUCom … (ehWindowPassReduced …)) ·
+    cosetBandExpSuper c)` agrees, OFF the DATA-register bad set `dataBadY`, with the ideal control
+    superposition of reduced coset targets `∑_e c_e·|cosetBand((1+S_e)%N)⟩` (also kron-swapped), under the
+    IDENTITY data relabel `σ = 1`.  The literal `DataRelabelAgreeOff` predicate the control-QFT composition
+    (`EHSelectedRepOffBad.control_qft_summed_good_transfer`) consumes.  Assembly (Deliverables A–E):
+    · (A) `dataBandState_e_indep` / `cosetBandState_eq_kron0` — the data factor is `e`-free.
+    · (B) `permState_cosetBandSwap_kron_jointIdx` — the kron-swap reindex to the consumer `jointIdx`.
+    · (C) `expBasis_sum_collapse` — `|e⟩(x)=1` iff `x = bitReverseVal ctrlBits e` (exponent collapse).
+    · (D) `dataBand_offBad` — the DATA-LEVEL off-bad `A_e(D)=idealA_e(D)` for `D ∉ dataBadY`, extracted
+        from `ehWindowPassReduced_onePass_coset_offBad_univ` at the combine index `combIdx` (`bandEmbed_val`
+        = `dataEnc·2^ctrlBits + bitReverseVal`; the exponent factor `|e⟩(bitRev e)=1` peels off).
+    · (E) linearity (`uc_eval_cosetBandExpSuper_eq_kronSum`) + the kron-swap control marginal
+        (`permState_swap_kronSum_marginal`) reduce both sides to `∑_e c_e·(dataFactor_e(y')·|e⟩(x))`,
+        equal branch-by-branch off `dataBadY`.
+    No new gate, no selected representative, no divider, no `IsCosetRep`-as-state-equality, no shadow state.
+
+  ⚠ HONEST SCOPE / remaining above this theorem: the control-QFT composition and the fold over exponent
+    windows `k` (both already have their interfaces: `DataRelabelAgreeOff` + TOTAL bad-mass in
+    `EHSelectedRepOffBad`).
 
   Kernel-clean: no `sorry`, no `native_decide`, no axioms beyond the prelude.
 -/
@@ -82,6 +92,7 @@ import FormalRV.Arithmetic.Correctness
 import FormalRV.Arithmetic.BitReverseVal
 import FormalRV.Shor.GidneyInPlace.OutOfPlaceCoset.Proof.CosetFoldWindowed
 import FormalRV.Shor.SelectedCosetAccumulatorBridge
+import FormalRV.Shor.GidneyInPlace.Primitives.Def.PhaseMarginalLift
 import FormalRV.Verifier.ProofGate
 
 namespace FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced
@@ -102,6 +113,7 @@ open FormalRV.Shor.GidneyInPlace.ApproxOp (cosetState permState)
 open FormalRV.Shor.CosetBornWeight (bornWeightOn)
 open FormalRV.Shor.SelectedCosetAccumulatorBridge (accMapState accMapState_shift_offBad_cosetState
   accTopWrapBad accMapState_shift_offBad_cosetState_univ)
+open FormalRV.Shor.GidneyInPlace.PhaseMarginalLift (DataRelabelAgreeOff)
 
 /-- **The mod-N-REDUCED combined-address two-level table**: the raw Gidney table row, canonicalized
     into `[0, N)` (paper l.667-670).  High address bits = exponent window, low = multiplicand window. -/
@@ -561,11 +573,10 @@ theorem ehWindowPassReduced_on_cosetBandState
     band, y-register), the footprint `expMulInputAccOf … acc₀ y e` does NOT depend on `e` — `e` enters
     `expMulInputOf` only at the exponent register `[eBase, expTopIdx)`.  This is the concrete fact that
     lets the EXPONENT REGISTER factor out as a clean kron factor: `cosetBandState … y e =
-    kron_vec (dataBand_y) (expEncode_e)` with `dataBand_y` INDEPENDENT of `e` — the structure a
-    control⊗data `DataRelabelAgreeOff` needs (data-register bad set independent of the control `e`).
-    The remaining step to the literal `DataRelabelAgreeOff` is the kron-SWAP reindex bringing the
-    exponent (currently the LOW/right kron factor, since it sits at the HIGH wire positions and
-    `funbool_to_nat` is MSB-first) to the control (HIGH/left) position, then `jointIdx`. -/
+    kron_vec (dataBand_y) (expEncode_e)` (`cosetBandState_eq_kron`) with `dataBand_y` INDEPENDENT of `e`
+    (`dataBandState_e_indep`) — the structure a control⊗data `DataRelabelAgreeOff` needs (data-register
+    bad set independent of the control `e`).  The kron-SWAP reindex (`cosetBandSwap`) and the `jointIdx`
+    bridge (`permState_cosetBandSwap_kron_jointIdx`) are LANDED. -/
 theorem expMulInputAccOf_e_indep_below (wE wM bits numWin numExpWin acc₀ y e e' p : Nat)
     (hp : p < 1 + 2 * (wE + wM) + cuccaroAdder.span bits + numWin * wM) :
     expMulInputAccOf cuccaroAdder wE wM bits numWin numExpWin acc₀ y e p
@@ -750,6 +761,96 @@ theorem permState_cosetBandSwap_kron_apply (wE wM bits numWin numExpWin : Nat)
     apply Fin.ext
     show (cosetBandSwap wE wM bits numWin numExpWin i : Nat) % 2 ^ (numExpWin * wE) = x
     rw [hσ, Nat.add_comm, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt hx]
+
+/-- **★ Deliverable A — the data factor is EXPONENT-INDEPENDENT (state level).**  `dataBandState` does not
+    depend on the exponent `e` (only positions `< eBase` are read, all `e`-free by
+    `expMulInputAccOf_e_indep_below`). -/
+theorem dataBandState_e_indep (wE wM bits numWin numExpWin N cm r y e e' : Nat) (av : ℕ → ℕ) :
+    dataBandState wE wM bits numWin numExpWin N cm r y e av
+      = dataBandState wE wM bits numWin numExpWin N cm r y e' av := by
+  unfold dataBandState
+  refine Finset.sum_congr rfl (fun v hv => ?_)
+  congr 1
+  unfold f_to_vec
+  congr 1
+  refine funbool_to_nat_congr (eBaseDefault wE wM bits numWin) _ _ (fun p hp => ?_)
+  have hed : eBaseDefault wE wM bits numWin
+      = 1 + 2 * (wE + wM) + cuccaroAdder.span bits + numWin * wM := rfl
+  exact expMulInputAccOf_e_indep_below wE wM bits numWin numExpWin (av (v : Nat)) y e e' p (by omega)
+
+/-- The e-FREE canonical data-band state (Deliverable A): `dataBandState` at exponent `0`. -/
+noncomputable def dataBandState0 (wE wM bits numWin numExpWin N cm r y : Nat) (av : ℕ → ℕ) :
+    Matrix (Fin (2 ^ eBaseDefault wE wM bits numWin)) (Fin 1) ℂ :=
+  dataBandState wE wM bits numWin numExpWin N cm r y 0 av
+
+/-- **★ Deliverable A, e-free factorization.**  The control/data factorization with NO exponent dependence
+    left in the data factor: `cosetBandState … y e = kron_vec (dataBandState0 … y id) (|e⟩)`. -/
+theorem cosetBandState_eq_kron0 (wE wM bits numWin numExpWin N cm r y e : Nat) :
+    cosetBandState wE wM bits numWin numExpWin N cm r y e
+      = kron_vec (dataBandState0 wE wM bits numWin numExpWin N cm r y (fun v => v))
+          (expBasis (numExpWin * wE) e) := by
+  rw [cosetBandState_eq_kron, dataBandState0,
+      dataBandState_e_indep wE wM bits numWin numExpWin N cm r y e 0 (fun v => v)]
+
+/-- The `full/m = 2^expTopIdx / 2^ctrlBits = 2^eBase` division fact for the `jointIdx` data register. -/
+theorem cosetBand_quot_eq (wE wM bits numWin numExpWin : Nat) :
+    2 ^ expTopIdx wE wM bits numWin numExpWin / 2 ^ (numExpWin * wE)
+      = 2 ^ eBaseDefault wE wM bits numWin := by
+  have hle : numExpWin * wE ≤ expTopIdx wE wM bits numWin numExpWin := by
+    have hd : expTopIdx wE wM bits numWin numExpWin
+        = eBaseDefault wE wM bits numWin + numExpWin * wE := rfl
+    omega
+  rw [Nat.pow_div hle (by norm_num)]
+  congr 1
+  have hd : expTopIdx wE wM bits numWin numExpWin
+      = eBaseDefault wE wM bits numWin + numExpWin * wE := rfl
+  omega
+
+/-- **★ Deliverable B — the reindex bridge specialized to the actual consumer `ApproxTransfer.jointIdx`.**
+    After the kron-swap, the factorized state reads at `jointIdx (pow_dvd_pow 2 …) x y` (control/exponent
+    `x` HIGH, data `y` LOW) as `A(y)·B(x)`.  No downstream re-fight of `2^expTopIdx / 2^ctrlBits = 2^eBase`. -/
+theorem permState_cosetBandSwap_kron_jointIdx (wE wM bits numWin numExpWin : Nat)
+    (A : Matrix (Fin (2 ^ eBaseDefault wE wM bits numWin)) (Fin 1) ℂ)
+    (B : Matrix (Fin (2 ^ (numExpWin * wE))) (Fin 1) ℂ)
+    (hle : numExpWin * wE ≤ expTopIdx wE wM bits numWin numExpWin)
+    (x : Fin (2 ^ (numExpWin * wE)))
+    (y : Fin (2 ^ expTopIdx wE wM bits numWin numExpWin / 2 ^ (numExpWin * wE))) :
+    permState (cosetBandSwap wE wM bits numWin numExpWin) (kron_vec A B)
+        (FormalRV.SQIRPort.ApproxTransfer.jointIdx (pow_dvd_pow 2 hle) x y) 0
+      = A (Fin.cast (cosetBand_quot_eq wE wM bits numWin numExpWin) y) 0 * B x 0 := by
+  have hyb : (y : Nat) < 2 ^ eBaseDefault wE wM bits numWin := by
+    rw [← cosetBand_quot_eq wE wM bits numWin numExpWin]; exact y.isLt
+  have hi : (FormalRV.SQIRPort.ApproxTransfer.jointIdx (pow_dvd_pow 2 hle) x y : Nat)
+      = (x : Nat) * 2 ^ eBaseDefault wE wM bits numWin + (y : Nat) := by
+    simp only [FormalRV.SQIRPort.ApproxTransfer.jointIdx, Fin.val_cast,
+      cosetBand_quot_eq wE wM bits numWin numExpWin]
+  rw [permState_cosetBandSwap_kron_apply wE wM bits numWin numExpWin A B (x : Nat) (y : Nat)
+      x.isLt hyb _ hi]
+  rfl
+
+/-- **★ Deliverable C — the exponent collapse.**  Because `expBasis ctrlBits e x = 1` exactly when
+    `x = bitReverseVal ctrlBits e`, a coefficient sum over exponent values collapses to the single
+    bit-reversed control value `bitReverseVal ctrlBits x` (`Finset.sum_eq_single` + `bitReverseVal_involutive`).
+    Note the bit-reversal — the control index `x` reads the exponent in `funbool` (MSB-first) order. -/
+theorem expBasis_sum_collapse (ctrlBits : Nat) (c : ℕ → ℂ) (A : ℕ → ℂ) (x : Fin (2 ^ ctrlBits)) :
+    (∑ e ∈ Finset.range (2 ^ ctrlBits), c e * (expBasis ctrlBits e x 0) * A e)
+      = c (bitReverseVal ctrlBits (x : Nat)) * A (bitReverseVal ctrlBits (x : Nat)) := by
+  have hbrx : bitReverseVal ctrlBits (bitReverseVal ctrlBits (x : Nat)) = (x : Nat) :=
+    bitReverseVal_involutive ctrlBits (x : Nat) x.isLt
+  rw [Finset.sum_eq_single (bitReverseVal ctrlBits (x : Nat))]
+  · have hone : expBasis ctrlBits (bitReverseVal ctrlBits (x : Nat)) x 0 = 1 := by
+      unfold expBasis
+      rw [f_to_vec_lsb_testBit_eq_basis_bitReverse, basis_vector_apply, if_pos hbrx.symm]
+    rw [hone, mul_one]
+  · intro e he hne
+    have hzero : expBasis ctrlBits e x 0 = 0 := by
+      unfold expBasis
+      rw [f_to_vec_lsb_testBit_eq_basis_bitReverse, basis_vector_apply, if_neg]
+      intro habs
+      exact hne (by rw [habs, bitReverseVal_involutive ctrlBits e (Finset.mem_range.mp he)])
+    rw [hzero, mul_zero, zero_mul]
+  · intro hnotmem
+    exact absurd (Finset.mem_range.mpr (bitReverseVal_lt ctrlBits (x : Nat))) hnotmem
 
 /-- **The exponent superposition input** (arbitrary coefficients `c : ℕ → ℂ` over exponent values). -/
 noncomputable def cosetBandExpSuper (wE wM bits numWin numExpWin N cm r y : Nat) (c : ℕ → ℂ) :
@@ -1016,6 +1117,365 @@ theorem ehWindowPassReduced_onePass_coset_offBad_univ
             w 0) := Finset.sum_congr rfl (fun w _ => by rw [hideal w])
       _ ≤ (numWin : ℝ) / 2 ^ cm := hm2
 
+/-! ### Deliverable D — the DATA-REGISTER bad set and the data-level off-bad agreement.
+
+    The footprint bad set `(accTopWrapBad).image bandEmbed` is `e`-dependent (its exponent-register
+    bits differ per branch), but after the exponent/data kron split it lands at the SAME data-register
+    indices for every `e`: `bandEmbed y e w = combine (dataEnc y w) (bitReverseVal ctrlBits e)`
+    (`bandEmbed_val`), with the `e`-free data index `dataEnc y w`.  So the DATA bad set `dataBadY` is a
+    single `Finset (Fin (2^eBase))` shared across all branches — exactly the `DataRelabelAgreeOff`
+    convention.  Evaluating the LANDED footprint off-bad (`ehWindowPassReduced_onePass_coset_offBad_univ`)
+    at the combine index `combine D (bitRev e)` for `D ∉ dataBadY` extracts the data-level agreement
+    `dataFactorP_e(D) = dataFactorI_e(D)` (`dataBand_offBad`) — no replayed Born algebra. -/
+
+/-- The exponent register reads `e.testBit j` at wire `eBase + j` (the exponent factor of the footprint,
+    `j < ctrlBits`); the augend/y/scratch positions below `eBase` are framed away. -/
+theorem expMulInputAccOf_expReg (wE wM bits numWin numExpWin acc₀ y e j : Nat)
+    (hj : j < numExpWin * wE) :
+    expMulInputAccOf cuccaroAdder wE wM bits numWin numExpWin acc₀ y e
+        (eBaseDefault wE wM bits numWin + j) = e.testBit j := by
+  have hspan : cuccaroAdder.span bits = 2 * bits + 1 := rfl
+  have hed : eBaseDefault wE wM bits numWin
+      = 1 + 2 * (wE + wM) + cuccaroAdder.span bits + numWin * wM := rfl
+  have haug : ∀ i, i < bits → eBaseDefault wE wM bits numWin + j
+      ≠ cuccaroAdder.augendIdx (1 + 2 * (wE + wM)) i := by
+    intro i hi
+    have hidx : cuccaroAdder.augendIdx (1 + 2 * (wE + wM)) i = 1 + 2 * (wE + wM) + 2 * i + 1 := rfl
+    rw [hidx]; omega
+  unfold expMulInputAccOf
+  rw [writeReg_frame (cuccaroAdder.augendIdx (1 + 2 * (wE + wM))) bits acc₀ _ _ haug,
+      expMulInputOf_e cuccaroAdder wE wM bits numWin numExpWin y e _ (by omega)]
+  unfold FormalRV.Shor.WindowedCircuit.encodeReg
+  rw [if_pos (by omega)]
+  congr 1
+  omega
+
+/-- The `e`-free DATA-register index for a coset representative `w`: `funbool_to_nat` over the DATA band
+    `[0, eBase)` of the footprint (exponent register excluded, so `e = 0` is canonical). -/
+noncomputable def dataEnc (wE wM bits numWin numExpWin y w : Nat) :
+    Fin (2 ^ eBaseDefault wE wM bits numWin) :=
+  ⟨funbool_to_nat (eBaseDefault wE wM bits numWin)
+      (expMulInputAccOf cuccaroAdder wE wM bits numWin numExpWin w y 0),
+   funbool_to_nat_lt _ _⟩
+
+/-- **★ Deliverable D — the block split of the footprint embedding.**  `bandEmbed y e w` factors as the
+    `kron_vec_combine` of the `e`-free data index `dataEnc y w` (high) and the bit-reversed exponent
+    `bitReverseVal ctrlBits e` (low): `bandEmbed y e w = dataEnc y w · 2^ctrlBits + bitReverseVal ctrlBits e`
+    (`funbool_to_nat_block_split` at `eBase`; the data part is `e`-free by `expMulInputAccOf_e_indep_below`,
+    the exponent part is `e.testBit` read MSB-first = `bitReverseVal`). -/
+theorem bandEmbed_val (wE wM bits numWin numExpWin y e : Nat) (z : Fin (2 ^ bits)) :
+    (bandEmbed wE wM bits numWin numExpWin y e z : Nat)
+      = (dataEnc wE wM bits numWin numExpWin y (z : Nat)).val * 2 ^ (numExpWin * wE)
+        + bitReverseVal (numExpWin * wE) e := by
+  show funbool_to_nat (eBaseDefault wE wM bits numWin + numExpWin * wE)
+      (expMulInputAccOf cuccaroAdder wE wM bits numWin numExpWin (z : Nat) y e) = _
+  rw [funbool_to_nat_block_split (eBaseDefault wE wM bits numWin) (numExpWin * wE)]
+  congr 1
+  · congr 1
+    show funbool_to_nat (eBaseDefault wE wM bits numWin)
+        (expMulInputAccOf cuccaroAdder wE wM bits numWin numExpWin (z : Nat) y e)
+      = funbool_to_nat (eBaseDefault wE wM bits numWin)
+        (expMulInputAccOf cuccaroAdder wE wM bits numWin numExpWin (z : Nat) y 0)
+    refine funbool_to_nat_congr (eBaseDefault wE wM bits numWin) _ _ (fun p hp => ?_)
+    have hed : eBaseDefault wE wM bits numWin
+        = 1 + 2 * (wE + wM) + cuccaroAdder.span bits + numWin * wM := rfl
+    exact expMulInputAccOf_e_indep_below wE wM bits numWin numExpWin (z : Nat) y e 0 p (by omega)
+  · unfold bitReverseVal
+    refine funbool_to_nat_congr (numExpWin * wE) _ _ (fun j hj => ?_)
+    exact expMulInputAccOf_expReg wE wM bits numWin numExpWin (z : Nat) y e j hj
+
+/-- **The DATA-register bad set** (Deliverable D): the `e`-INDEPENDENT image of the universal top-wrap
+    set under the data encoding `dataEnc`.  One `Finset (Fin (2^eBase))` shared across all exponent
+    branches — the shape `DataRelabelAgreeOff` consumes. -/
+noncomputable def dataBadY (wE wM bits numWin numExpWin N cm y : Nat) :
+    Finset (Fin (2 ^ eBaseDefault wE wM bits numWin)) :=
+  (accTopWrapBad bits N cm numWin).image
+    (fun w : Fin (2 ^ bits) => dataEnc wE wM bits numWin numExpWin y w.val)
+
+/-- The footprint index for `(data D, exponent e)`: `D · 2^ctrlBits + bitReverseVal ctrlBits e`, built
+    directly in `Fin (2^expTopIdx)` (so `∈`/`Finset.image` and `kron_vec_apply` resolve the standard
+    instances — no `2^expTopIdx` vs `2^(eBase+ctrlBits)` defeq friction). -/
+noncomputable def combIdx (wE wM bits numWin numExpWin e : Nat)
+    (D : Fin (2 ^ eBaseDefault wE wM bits numWin)) :
+    Fin (2 ^ expTopIdx wE wM bits numWin numExpWin) :=
+  ⟨D.val * 2 ^ (numExpWin * wE) + bitReverseVal (numExpWin * wE) e, by
+    have hlt : bitReverseVal (numExpWin * wE) e < 2 ^ (numExpWin * wE) := bitReverseVal_lt _ _
+    have hexp : expTopIdx wE wM bits numWin numExpWin
+        = eBaseDefault wE wM bits numWin + numExpWin * wE := rfl
+    rw [hexp, pow_add]
+    calc D.val * 2 ^ (numExpWin * wE) + bitReverseVal (numExpWin * wE) e
+        < D.val * 2 ^ (numExpWin * wE) + 2 ^ (numExpWin * wE) := by omega
+      _ = (D.val + 1) * 2 ^ (numExpWin * wE) := by ring
+      _ ≤ 2 ^ eBaseDefault wE wM bits numWin * 2 ^ (numExpWin * wE) :=
+          Nat.mul_le_mul_right _ D.isLt⟩
+
+/-- Evaluate `kron_vec A B` (data `A` high, exponent `B` low) at any `Fin (2^expTopIdx)` index whose value
+    splits as `D · 2^ctrlBits + k`: gives `A D · B k` (`kron_vec_apply` + high/low arithmetic, factors kept
+    at their natural dimension). -/
+theorem kron_vec_apply_at (wE wM bits numWin numExpWin : Nat)
+    (A : Matrix (Fin (2 ^ eBaseDefault wE wM bits numWin)) (Fin 1) ℂ)
+    (B : Matrix (Fin (2 ^ (numExpWin * wE))) (Fin 1) ℂ)
+    (D : Fin (2 ^ eBaseDefault wE wM bits numWin)) (k : Fin (2 ^ (numExpWin * wE)))
+    (i : Fin (2 ^ expTopIdx wE wM bits numWin numExpWin))
+    (hi : (i : Nat) = D.val * 2 ^ (numExpWin * wE) + k.val) :
+    kron_vec A B i 0 = A D 0 * B k 0 := by
+  rw [kron_vec_apply]
+  congr 1
+  · congr 1
+    apply Fin.ext
+    show (i : Nat) / 2 ^ (numExpWin * wE) = D.val
+    rw [hi, Nat.add_comm, Nat.add_mul_div_right _ _ (Nat.two_pow_pos _),
+        Nat.div_eq_of_lt k.isLt, Nat.zero_add]
+  · congr 1
+    apply Fin.ext
+    show (i : Nat) % 2 ^ (numExpWin * wE) = k.val
+    rw [hi, Nat.add_comm, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt k.isLt]
+
+/-- Off the DATA bad set, the footprint index `combIdx` avoids the footprint bad set
+    `(accTopWrapBad).image bandEmbed` (via `bandEmbed_val` + cancelling the shared exponent tail). -/
+theorem combIdx_notMem_bandEmbed (wE wM bits numWin numExpWin N cm y e : Nat)
+    (D : Fin (2 ^ eBaseDefault wE wM bits numWin))
+    (hD : D ∉ dataBadY wE wM bits numWin numExpWin N cm y) :
+    combIdx wE wM bits numWin numExpWin e D
+      ∉ (accTopWrapBad bits N cm numWin).image (bandEmbed wE wM bits numWin numExpWin y e) := by
+  classical
+  intro hcontra
+  rw [Finset.mem_image] at hcontra
+  obtain ⟨w, hw, hwe⟩ := hcontra
+  apply hD
+  have hval : (bandEmbed wE wM bits numWin numExpWin y e w : Nat)
+      = (combIdx wE wM bits numWin numExpWin e D).val := congrArg Fin.val hwe
+  rw [bandEmbed_val wE wM bits numWin numExpWin y e w] at hval
+  have hcomb : (combIdx wE wM bits numWin numExpWin e D).val
+      = D.val * 2 ^ (numExpWin * wE) + bitReverseVal (numExpWin * wE) e := rfl
+  rw [hcomb] at hval
+  have hcancel : (dataEnc wE wM bits numWin numExpWin y (w : Nat)).val * 2 ^ (numExpWin * wE)
+      = D.val * 2 ^ (numExpWin * wE) := Nat.add_right_cancel hval
+  have hDenc : (dataEnc wE wM bits numWin numExpWin y (w : Nat)).val = D.val :=
+    Nat.eq_of_mul_eq_mul_right (Nat.two_pow_pos _) hcancel
+  rw [show D = dataEnc wE wM bits numWin numExpWin y (w : Nat) from Fin.ext hDenc.symm]
+  exact Finset.mem_image_of_mem _ hw
+
+/-- The physical post-state factors as `kron_vec (dataBand shifted by `S`) (|e⟩)` (via
+    `ehWindowPassReduced_on_cosetBandState` + the per-representative `f_to_vec_footprint_kron`). -/
+theorem physPost_eq_kron
+    (wE wM bits g_k N numWin numExpWin cm y e k : Nat)
+    (hwM : 0 < wM) (hk : k < numExpWin) (hwEM : 0 < wE + wM) (hb1 : 1 ≤ bits)
+    (hN : 0 < N) (hnw : 0 < numWin)
+    (hbudget : 1 + (2 ^ cm - 1) * N + numWin * N ≤ 2 ^ bits) :
+    uc_eval (Gate.toUCom (expTopIdx wE wM bits numWin numExpWin)
+        (ehWindowPassReduced wE wM bits g_k N numWin k))
+      * cosetBandState wE wM bits numWin numExpWin N cm 1 y e
+    = kron_vec (dataBandState wE wM bits numWin numExpWin N cm 1 y e
+        (fun v => v + runningSum (cosetWindowConst (g_k ^ window wE e k % N) N wM y) numWin))
+        (expBasis (numExpWin * wE) e) := by
+  rw [ehWindowPassReduced_on_cosetBandState wE wM bits g_k N numWin numExpWin cm y e k
+    hwM hk hwEM hb1 hN hnw hbudget]
+  unfold dataBandState
+  rw [kron_sum_left]
+  refine Finset.sum_congr rfl (fun v hv => ?_)
+  rw [kron_vec_smul_left]
+  congr 1
+  exact f_to_vec_footprint_kron wE wM bits numWin numExpWin
+    ((v : Nat) + runningSum (cosetWindowConst (g_k ^ window wE e k % N) N wM y) numWin) y e
+
+/-- The exponent basis `|e⟩` evaluated at its own bit-reversed index is `1`. -/
+theorem expBasis_at_bitRev (ctrlBits e : Nat) :
+    expBasis ctrlBits e ⟨bitReverseVal ctrlBits e, bitReverseVal_lt ctrlBits e⟩ 0 = 1 := by
+  unfold expBasis
+  rw [f_to_vec_lsb_testBit_eq_basis_bitReverse, basis_vector_apply, if_pos rfl]
+
+/-- **★★ Deliverable D HEADLINE — the DATA-LEVEL off-bad agreement.**  On every DATA-register index
+    `D ∉ dataBadY`, the physical data factor (`dataBand` shifted by the branch sum `S_e`) equals the
+    ideal data factor (`dataBand` at reduced residue `(1+S_e)%N`).  Extracted from the LANDED footprint
+    off-bad (`ehWindowPassReduced_onePass_coset_offBad_univ`) by evaluating at the combine index
+    `combine D (bitRev e)` — the exponent factor `|e⟩(bitRev e) = 1` peels off, leaving the data
+    equality.  No new Born algebra, no selected representative. -/
+theorem dataBand_offBad
+    (wE wM bits g_k N numWin numExpWin cm y e k : Nat)
+    (hwM : 0 < wM) (hk : k < numExpWin) (hwEM : 0 < wE + wM) (hb1 : 1 ≤ bits)
+    (hN : 0 < N) (hnw : 0 < numWin)
+    (hbudget : 1 + (2 ^ cm - 1) * N + numWin * N ≤ 2 ^ bits)
+    (D : Fin (2 ^ eBaseDefault wE wM bits numWin))
+    (hD : D ∉ dataBadY wE wM bits numWin numExpWin N cm y) :
+    dataBandState wE wM bits numWin numExpWin N cm 1 y e
+        (fun v => v + runningSum (cosetWindowConst (g_k ^ window wE e k % N) N wM y) numWin) D 0
+      = dataBandState wE wM bits numWin numExpWin N cm
+          ((1 + runningSum (cosetWindowConst (g_k ^ window wE e k % N) N wM y) numWin) % N) y e
+          (fun v => v) D 0 := by
+  classical
+  have hkron_phys := physPost_eq_kron wE wM bits g_k N numWin numExpWin cm y e k
+    hwM hk hwEM hb1 hN hnw hbudget
+  obtain ⟨hoff, _, _⟩ := ehWindowPassReduced_onePass_coset_offBad_univ wE wM bits g_k N numWin
+    numExpWin cm y e k hwM hk hwEM hb1 hN hnw hbudget
+  have hoffi := hoff (combIdx wE wM bits numWin numExpWin e D)
+    (combIdx_notMem_bandEmbed wE wM bits numWin numExpWin N cm y e D hD)
+  rw [hkron_phys, cosetBandState_eq_kron,
+      kron_vec_apply_at wE wM bits numWin numExpWin _ _ D
+        ⟨bitReverseVal (numExpWin * wE) e, bitReverseVal_lt _ _⟩
+        (combIdx wE wM bits numWin numExpWin e D) rfl,
+      kron_vec_apply_at wE wM bits numWin numExpWin _ _ D
+        ⟨bitReverseVal (numExpWin * wE) e, bitReverseVal_lt _ _⟩
+        (combIdx wE wM bits numWin numExpWin e D) rfl,
+      expBasis_at_bitRev, mul_one, mul_one] at hoffi
+  exact hoffi
+
+/-! ### Deliverable E — the literal pre-QFT `DataRelabelAgreeOff` on the actual reduced gate. -/
+
+/-- The genuine gate action on the EXPONENT SUPERPOSITION, factored per branch as
+    `∑_e c_e · kron_vec (dataBand shifted by S_e) (|e⟩)` (linearity + `physPost_eq_kron`). -/
+theorem uc_eval_cosetBandExpSuper_eq_kronSum
+    (wE wM bits g_k N numWin numExpWin cm y k : Nat) (c : ℕ → ℂ)
+    (hwM : 0 < wM) (hk : k < numExpWin) (hwEM : 0 < wE + wM) (hb1 : 1 ≤ bits)
+    (hN : 0 < N) (hnw : 0 < numWin)
+    (hbudget : 1 + (2 ^ cm - 1) * N + numWin * N ≤ 2 ^ bits) :
+    uc_eval (Gate.toUCom (expTopIdx wE wM bits numWin numExpWin)
+        (ehWindowPassReduced wE wM bits g_k N numWin k))
+      * cosetBandExpSuper wE wM bits numWin numExpWin N cm 1 y c
+    = ∑ e ∈ Finset.range ((2 ^ wE) ^ numExpWin), c e •
+        kron_vec (dataBandState wE wM bits numWin numExpWin N cm 1 y e
+            (fun v => v + runningSum (cosetWindowConst (g_k ^ window wE e k % N) N wM y) numWin))
+          (expBasis (numExpWin * wE) e) := by
+  unfold cosetBandExpSuper
+  rw [Matrix.mul_sum]
+  refine Finset.sum_congr rfl (fun e _ => ?_)
+  rw [Matrix.mul_smul]
+  congr 1
+  exact physPost_eq_kron wE wM bits g_k N numWin numExpWin cm y e k
+    hwM hk hwEM hb1 hN hnw hbudget
+
+/-- **The kron-swap control marginal.**  After `cosetBandSwap`, a control-superposition of factored
+    states `∑_e c_e · kron_vec (Adata e) (|e⟩)` reads at the consumer index `jointIdx h x y'` as
+    `∑_e c_e · (Adata e (cast y') · |e⟩(x))` — permState linearity + the LANDED `jointIdx` bridge
+    `permState_cosetBandSwap_kron_jointIdx`, per branch. -/
+theorem permState_swap_kronSum_marginal (wE wM bits numWin numExpWin : Nat)
+    (hle : numExpWin * wE ≤ expTopIdx wE wM bits numWin numExpWin)
+    (c : ℕ → ℂ) (Adata : ℕ → Matrix (Fin (2 ^ eBaseDefault wE wM bits numWin)) (Fin 1) ℂ)
+    (S : Finset ℕ) (x : Fin (2 ^ (numExpWin * wE)))
+    (y' : Fin (2 ^ expTopIdx wE wM bits numWin numExpWin / 2 ^ (numExpWin * wE))) :
+    permState (cosetBandSwap wE wM bits numWin numExpWin)
+        ((∑ e ∈ S, c e • kron_vec (Adata e) (expBasis (numExpWin * wE) e)
+          : Matrix (Fin (2 ^ expTopIdx wE wM bits numWin numExpWin)) (Fin 1) ℂ))
+        (FormalRV.SQIRPort.ApproxTransfer.jointIdx (pow_dvd_pow 2 hle) x y') 0
+      = ∑ e ∈ S, c e * (Adata e (Fin.cast (cosetBand_quot_eq wE wM bits numWin numExpWin) y') 0
+          * expBasis (numExpWin * wE) e x 0) := by
+  show (∑ e ∈ S, c e • kron_vec (Adata e) (expBasis (numExpWin * wE) e)
+        : Matrix (Fin (2 ^ (eBaseDefault wE wM bits numWin + numExpWin * wE))) (Fin 1) ℂ)
+      (cosetBandSwap wE wM bits numWin numExpWin
+        (FormalRV.SQIRPort.ApproxTransfer.jointIdx (pow_dvd_pow 2 hle) x y')) 0 = _
+  simp only [Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul]
+  refine Finset.sum_congr rfl (fun e _ => ?_)
+  congr 1
+  exact permState_cosetBandSwap_kron_jointIdx wE wM bits numWin numExpWin (Adata e)
+    (expBasis (numExpWin * wE) e) hle x y'
+
+/-- **The IDEAL exponent-control superposition** — per branch the reduced coset target `(1+S_e)%N`
+    (`S_e ≡ (g_k^(window wE e k) % N)·y`).  Kept at the explicit `Matrix` type (not `QState`) so the
+    `Finset.sum` synthesizes its `AddCommMonoid` cleanly before entering `permState`. -/
+noncomputable def cosetBandIdealSuper (wE wM bits g_k N numWin numExpWin cm y k : Nat) (c : ℕ → ℂ) :
+    Matrix (Fin (2 ^ expTopIdx wE wM bits numWin numExpWin)) (Fin 1) ℂ :=
+  ∑ e ∈ Finset.range ((2 ^ wE) ^ numExpWin), c e •
+    cosetBandState wE wM bits numWin numExpWin N cm
+      ((1 + runningSum (cosetWindowConst (g_k ^ window wE e k % N) N wM y) numWin) % N) y e
+
+/-- The ideal superposition factored per branch as `∑_e c_e · kron_vec (dataBand at (1+S_e)%N) (|e⟩)`. -/
+theorem cosetBandIdealSuper_eq_kronSum (wE wM bits g_k N numWin numExpWin cm y k : Nat) (c : ℕ → ℂ) :
+    cosetBandIdealSuper wE wM bits g_k N numWin numExpWin cm y k c
+      = ∑ e ∈ Finset.range ((2 ^ wE) ^ numExpWin), c e •
+          kron_vec (dataBandState wE wM bits numWin numExpWin N cm
+              ((1 + runningSum (cosetWindowConst (g_k ^ window wE e k % N) N wM y) numWin) % N) y e
+              (fun v => v))
+            (expBasis (numExpWin * wE) e) := by
+  unfold cosetBandIdealSuper
+  refine Finset.sum_congr rfl (fun e _ => ?_)
+  congr 1
+  exact cosetBandState_eq_kron wE wM bits numWin numExpWin N cm _ y e
+
+/-- **★★★ Deliverable E HEADLINE — the literal pre-QFT `DataRelabelAgreeOff` on the ACTUAL reduced gate.**
+
+    The genuine physical state `permState cosetBandSwap (uc_eval (Gate.toUCom … (ehWindowPassReduced …))
+    · cosetBandExpSuper c)` (kron-swap of the actual gate on the exponent-control coset superposition)
+    agrees, OFF the DATA-register bad set `dataBadY`, with the ideal control superposition of the reduced
+    coset targets `∑_e c_e·|cosetBand((1+S_e)%N)⟩` (also kron-swapped), under the IDENTITY data relabel
+    `σ = 1` — no data permutation is forced because the data encoding is control-independent
+    (`dataBandState_e_indep`).  This is the literal `DataRelabelAgreeOff` predicate the control-QFT
+    composition (`control_qft_summed_good_transfer`) consumes.
+
+    Assembly (NO new gate, NO selected representative, NO divider): the gate reads the exponent register
+    coherently, so `uc_eval` distributes over the control superposition by linearity
+    (`uc_eval_cosetBandExpSuper_eq_kronSum`); the kron-swap control marginal
+    (`permState_swap_kronSum_marginal`) reduces each side to a per-branch sum `∑_e c_e·(dataFactor_e(y')·
+    |e⟩(x))`; and off `dataBadY` the physical and ideal data factors coincide branch-by-branch
+    (`dataBand_offBad`). -/
+theorem ehWindowPassReduced_onePass_pre_qft_DataRelabelAgreeOff
+    (wE wM bits g_k N numWin numExpWin cm y k : Nat) (c : ℕ → ℂ)
+    (hwM : 0 < wM) (hk : k < numExpWin) (hwEM : 0 < wE + wM) (hb1 : 1 ≤ bits)
+    (hN : 0 < N) (hnw : 0 < numWin)
+    (hbudget : 1 + (2 ^ cm - 1) * N + numWin * N ≤ 2 ^ bits)
+    (hle : numExpWin * wE ≤ expTopIdx wE wM bits numWin numExpWin) :
+    DataRelabelAgreeOff (pow_dvd_pow 2 hle)
+      (permState (cosetBandSwap wE wM bits numWin numExpWin)
+        (uc_eval (Gate.toUCom (expTopIdx wE wM bits numWin numExpWin)
+            (ehWindowPassReduced wE wM bits g_k N numWin k))
+          * cosetBandExpSuper wE wM bits numWin numExpWin N cm 1 y c))
+      (permState (cosetBandSwap wE wM bits numWin numExpWin)
+        (cosetBandIdealSuper wE wM bits g_k N numWin numExpWin cm y k c))
+      1
+      ((dataBadY wE wM bits numWin numExpWin N cm y).image
+        (Fin.cast (cosetBand_quot_eq wE wM bits numWin numExpWin).symm)) := by
+  classical
+  intro x y' hy'
+  -- the data index `cast y'` lies off the DATA bad set (Fin.cast is a bijection)
+  have hD : Fin.cast (cosetBand_quot_eq wE wM bits numWin numExpWin) y'
+      ∉ dataBadY wE wM bits numWin numExpWin N cm y := by
+    intro hmem
+    apply hy'
+    have hround : Fin.cast (cosetBand_quot_eq wE wM bits numWin numExpWin).symm
+        (Fin.cast (cosetBand_quot_eq wE wM bits numWin numExpWin) y') = y' := by
+      apply Fin.ext; rfl
+    rw [← hround]
+    exact Finset.mem_image_of_mem _ hmem
+  -- the physical control marginal
+  have hLHS : permState (cosetBandSwap wE wM bits numWin numExpWin)
+        (uc_eval (Gate.toUCom (expTopIdx wE wM bits numWin numExpWin)
+            (ehWindowPassReduced wE wM bits g_k N numWin k))
+          * cosetBandExpSuper wE wM bits numWin numExpWin N cm 1 y c)
+        (FormalRV.SQIRPort.ApproxTransfer.jointIdx (pow_dvd_pow 2 hle) x y') 0
+      = ∑ e ∈ Finset.range ((2 ^ wE) ^ numExpWin),
+          c e * (dataBandState wE wM bits numWin numExpWin N cm 1 y e
+              (fun v => v + runningSum (cosetWindowConst (g_k ^ window wE e k % N) N wM y) numWin)
+              (Fin.cast (cosetBand_quot_eq wE wM bits numWin numExpWin) y') 0
+            * expBasis (numExpWin * wE) e x 0) := by
+    rw [uc_eval_cosetBandExpSuper_eq_kronSum wE wM bits g_k N numWin numExpWin cm y k c
+      hwM hk hwEM hb1 hN hnw hbudget]
+    exact permState_swap_kronSum_marginal wE wM bits numWin numExpWin hle c
+      (fun e => dataBandState wE wM bits numWin numExpWin N cm 1 y e
+        (fun v => v + runningSum (cosetWindowConst (g_k ^ window wE e k % N) N wM y) numWin))
+      (Finset.range ((2 ^ wE) ^ numExpWin)) x y'
+  -- the ideal control marginal
+  have hRHS : permState (cosetBandSwap wE wM bits numWin numExpWin)
+        (cosetBandIdealSuper wE wM bits g_k N numWin numExpWin cm y k c)
+        (FormalRV.SQIRPort.ApproxTransfer.jointIdx (pow_dvd_pow 2 hle) x y') 0
+      = ∑ e ∈ Finset.range ((2 ^ wE) ^ numExpWin),
+          c e * (dataBandState wE wM bits numWin numExpWin N cm
+              ((1 + runningSum (cosetWindowConst (g_k ^ window wE e k % N) N wM y) numWin) % N) y e
+              (fun v => v)
+              (Fin.cast (cosetBand_quot_eq wE wM bits numWin numExpWin) y') 0
+            * expBasis (numExpWin * wE) e x 0) := by
+    rw [cosetBandIdealSuper_eq_kronSum wE wM bits g_k N numWin numExpWin cm y k c]
+    exact permState_swap_kronSum_marginal wE wM bits numWin numExpWin hle c
+      (fun e => dataBandState wE wM bits numWin numExpWin N cm
+        ((1 + runningSum (cosetWindowConst (g_k ^ window wE e k % N) N wM y) numWin) % N) y e
+        (fun v => v))
+      (Finset.range ((2 ^ wE) ^ numExpWin)) x y'
+  -- σ = 1 collapses `1 y'` to `y'`; then reduce both marginals and compare branch-by-branch
+  simp only [Equiv.Perm.coe_one, id_eq]
+  rw [hLHS, hRHS]
+  refine Finset.sum_congr rfl (fun e _ => ?_)
+  rw [dataBand_offBad wE wM bits g_k N numWin numExpWin cm y e k
+    hwM hk hwEM hb1 hN hnw hbudget
+    (Fin.cast (cosetBand_quot_eq wE wM bits numWin numExpWin) y') hD]
+
 #verify_clean FormalRV.Shor.WindowedCircuit.expStepInvRow_step
 #verify_clean FormalRV.Shor.WindowedCircuit.expStepInvRow_fold_acc
 #verify_clean FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.ehWindowPassReduced_on_expSuper
@@ -1024,6 +1484,21 @@ theorem ehWindowPassReduced_onePass_coset_offBad_univ
 #verify_clean FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.cosetBandState_eq_kron
 #verify_clean FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.digitSwapFun_involutive
 #verify_clean FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.permState_cosetBandSwap_kron_apply
+#verify_clean FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.dataBandState_e_indep
+#verify_clean FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.cosetBandState_eq_kron0
+#verify_clean FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.permState_cosetBandSwap_kron_jointIdx
+#verify_clean FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.expBasis_sum_collapse
+#verify_clean FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.expMulInputAccOf_expReg
+#verify_clean FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.bandEmbed_val
+#verify_clean FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.kron_vec_apply_at
+#verify_clean FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.combIdx_notMem_bandEmbed
+#verify_clean FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.physPost_eq_kron
+#verify_clean FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.expBasis_at_bitRev
+#verify_clean FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.dataBand_offBad
+#verify_clean FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.uc_eval_cosetBandExpSuper_eq_kronSum
+#verify_clean FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.permState_swap_kronSum_marginal
+#verify_clean FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.cosetBandIdealSuper_eq_kronSum
+#verify_clean FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.ehWindowPassReduced_onePass_pre_qft_DataRelabelAgreeOff
 #verify_clean FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.ehWindowPassReduced_onePass_coset_offBad_univ
 #verify_clean FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.ehWindowPassReduced_decode_branch_sum_acc
 #verify_clean FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.ehWindowPassReduced_roundTrip
