@@ -280,6 +280,114 @@ theorem accMapState_shift_offBad_cosetState_univ (bits N cm S numAdds : Nat)
   · exact cosetState_bornWeightOn_accTopWrapBad_le bits N cm numAdds ((1 + S) % N) hN
       (by rw [Nat.div_eq_of_lt hr]; exact Nat.zero_le _)
 
+/-! ### ★★ Deliverable C — the ARBITRARY-BASE generalization (`r` instead of `1`).
+
+  The fold over exponent windows chains passes: pass `k+1` consumes the reduced residue output of pass `k`.
+  So the one-pass off-bad bridge must start from an ARBITRARY base residue `r`, not only `1`.  The
+  underlying coset machinery (`cosetState_multiWrap_agree_off`, `cosetState_bornWeightOn_accTopWrapBad_le`)
+  is already base-generic; only the `accMapState` wrapper hardcoded `1`.  These two lemmas remove that. -/
+
+/-- **The shifted accumulator superposition at ARBITRARY base `r`** — `accMapState … r (·+S) =
+    cosetState … (r+S)` exactly (base-`r` generalization of `accMapState_shift_eq_cosetState`; overflow
+    representatives drop from both sides). -/
+theorem accMapState_shift_eq_cosetState_base (bits N cm r S : Nat) (hN : 0 < N) :
+    accMapState bits N cm r (fun y => y + S) = cosetState (2 ^ bits) N cm (r + S) := by
+  funext i z
+  have hz : z = 0 := Subsingleton.elim _ _
+  subst hz
+  unfold accMapState cosetState
+  simp only [Matrix.sum_apply, Matrix.smul_apply, basis_vector_apply, smul_eq_mul]
+  by_cases hi : i ∈ cosetWindow (2 ^ bits) N cm (r + S)
+  · obtain ⟨j, hj, hval⟩ := (mem_cosetWindow (2 ^ bits) N cm (r + S) hN i).mp hi
+    rw [if_pos hi]
+    have hy0lt : r + j * N < 2 ^ bits := by
+      have := i.isLt
+      omega
+    rw [Finset.sum_eq_single (⟨r + j * N, hy0lt⟩ : Fin (2 ^ bits))]
+    · rw [if_pos (show (i : Nat) = ((⟨r + j * N, hy0lt⟩ : Fin (2 ^ bits)) : Nat) + S by
+          show (i : Nat) = r + j * N + S
+          omega), mul_one]
+    · intro w hyW hyne
+      obtain ⟨j', hj', hyval⟩ := (mem_cosetWindow (2 ^ bits) N cm r hN w).mp hyW
+      have hne : ¬ (i : Nat) = (w : Nat) + S := by
+        intro habs
+        have hjj : j' * N = j * N := by omega
+        have hj'j : j' = j := Nat.eq_of_mul_eq_mul_right hN hjj
+        exact hyne (Fin.ext (show (w : Nat) = r + j * N by omega))
+      rw [if_neg hne, mul_zero]
+    · intro habs
+      exact absurd ((mem_cosetWindow (2 ^ bits) N cm r hN _).mpr ⟨j, hj, rfl⟩) habs
+  · rw [if_neg hi]
+    apply Finset.sum_eq_zero
+    intro w hyW
+    obtain ⟨j', hj', hyval⟩ := (mem_cosetWindow (2 ^ bits) N cm r hN w).mp hyW
+    have hne : ¬ (i : Nat) = (w : Nat) + S := by
+      intro habs
+      exact hi ((mem_cosetWindow (2 ^ bits) N cm (r + S) hN i).mpr ⟨j', hj', by omega⟩)
+    rw [if_neg hne, mul_zero]
+
+/-- **★★ The ARBITRARY-BASE control-independent off-bad coset bridge.**  For any base residue `r < N` and
+    shift `S < numAdds·N`, `accMapState … r (·+S)` agrees with `cosetState … ((r+S)%N)` off the universal
+    `accTopWrapBad`, Born mass `≤ numAdds/2^cm` on BOTH sides.  Base-`r` generalization of
+    `accMapState_shift_offBad_cosetState_univ`; `(r+S)/N ≤ numAdds` now needs `r < N` (the base-1 bound
+    `1+S ≤ numAdds·N` fails for `r`, so we use `Nat.div_lt_iff_lt_mul`). -/
+theorem accMapState_shift_offBad_cosetState_univ_base (bits N cm r S numAdds : Nat)
+    (hN : 0 < N) (hr : r < N) (hS : S < numAdds * N) :
+    (∀ i, i ∉ accTopWrapBad bits N cm numAdds →
+        accMapState bits N cm r (fun y => y + S) i 0
+          = cosetState (2 ^ bits) N cm ((r + S) % N) i 0)
+    ∧ bornWeightOn (accMapState bits N cm r (fun y => y + S)) (accTopWrapBad bits N cm numAdds)
+        ≤ (numAdds : ℝ) / 2 ^ cm
+    ∧ bornWeightOn (cosetState (2 ^ bits) N cm ((r + S) % N)) (accTopWrapBad bits N cm numAdds)
+        ≤ (numAdds : ℝ) / 2 ^ cm := by
+  have hq : (r + S) / N ≤ numAdds := by
+    have h1 : r + S < (numAdds + 1) * N := by rw [Nat.add_mul, one_mul]; omega
+    have h2 : (r + S) / N < numAdds + 1 := (Nat.div_lt_iff_lt_mul hN).mpr h1
+    omega
+  have hrmod : (r + S) % N < N := Nat.mod_lt _ hN
+  refine ⟨fun i hbad => ?_, ?_, ?_⟩
+  · rw [accMapState_shift_eq_cosetState_base bits N cm r S hN]
+    have hbad' : ¬ ((i : Nat) / N < numAdds
+        ∨ (2 ^ cm ≤ (i : Nat) / N ∧ (i : Nat) / N < 2 ^ cm + numAdds)) := by
+      intro h
+      exact hbad (Finset.mem_filter.mpr ⟨Finset.mem_univ _, h⟩)
+    have hd : (r + S) % N + (r + S) / N * N = r + S := by
+      rw [Nat.mul_comm ((r + S) / N) N]; exact Nat.mod_add_div (r + S) N
+    have hmemEq : i ∈ cosetWindow (2 ^ bits) N cm (r + S)
+        ↔ i ∈ cosetWindow (2 ^ bits) N cm ((r + S) % N) := by
+      constructor
+      · intro hin
+        obtain ⟨j, hj, hij⟩ := (mem_cosetWindow (2 ^ bits) N cm (r + S) hN i).mp hin
+        have hdiv : (i : Nat) / N = (r + S) / N + j := by
+          rw [hij, Nat.add_mul_div_right (r + S) j hN]
+        have hjlt : (r + S) / N + j < 2 ^ cm := by omega
+        refine (mem_cosetWindow (2 ^ bits) N cm ((r + S) % N) hN i).mpr ⟨(r + S) / N + j, hjlt, ?_⟩
+        calc (i : Nat) = r + S + j * N := hij
+          _ = ((r + S) % N + (r + S) / N * N) + j * N := by rw [hd]
+          _ = (r + S) % N + ((r + S) / N + j) * N := by ring
+      · intro hin
+        obtain ⟨j, hj, hij⟩ := (mem_cosetWindow (2 ^ bits) N cm ((r + S) % N) hN i).mp hin
+        have hdiv : (i : Nat) / N = j := by
+          rw [hij, Nat.add_mul_div_right ((r + S) % N) j hN, Nat.div_eq_of_lt hrmod, Nat.zero_add]
+        have hjge : (r + S) / N ≤ j := by omega
+        refine (mem_cosetWindow (2 ^ bits) N cm (r + S) hN i).mpr
+          ⟨j - (r + S) / N, lt_of_le_of_lt (Nat.sub_le _ _) hj, ?_⟩
+        have hsum : (r + S) / N + (j - (r + S) / N) = j := Nat.add_sub_cancel' hjge
+        calc (i : Nat) = (r + S) % N + j * N := hij
+          _ = (r + S) % N + ((r + S) / N + (j - (r + S) / N)) * N := by rw [hsum]
+          _ = ((r + S) % N + (r + S) / N * N) + (j - (r + S) / N) * N := by ring
+          _ = r + S + (j - (r + S) / N) * N := by rw [hd]
+    show (if i ∈ cosetWindow (2 ^ bits) N cm (r + S) then ((1 / Real.sqrt (2 ^ cm) : ℝ) : ℂ) else 0)
+       = (if i ∈ cosetWindow (2 ^ bits) N cm ((r + S) % N) then ((1 / Real.sqrt (2 ^ cm) : ℝ) : ℂ)
+          else 0)
+    by_cases hin : i ∈ cosetWindow (2 ^ bits) N cm (r + S)
+    · rw [if_pos hin, if_pos (hmemEq.mp hin)]
+    · rw [if_neg hin, if_neg (fun h => hin (hmemEq.mpr h))]
+  · rw [accMapState_shift_eq_cosetState_base bits N cm r S hN]
+    exact cosetState_bornWeightOn_accTopWrapBad_le bits N cm numAdds (r + S) hN hq
+  · exact cosetState_bornWeightOn_accTopWrapBad_le bits N cm numAdds ((r + S) % N) hN
+      (by rw [Nat.div_eq_of_lt hrmod]; exact Nat.zero_le _)
+
 /-! ### ★ NEGATIVE — the actual proven gate's map is a DILATION, and dilation BLOCKS the common-ideal weld -/
 
 /-- **The actual proven accumulator map is the dilation `y ↦ K·y`.**  Under exactly the no-wrap hypotheses
@@ -448,6 +556,8 @@ theorem dilated_sameIdeal_forces_full_badMass (bits N cm K K' : Nat)
 #verify_clean FormalRV.Shor.SelectedCosetAccumulatorBridge.card_accTopWrapBad_inter_window_le
 #verify_clean FormalRV.Shor.SelectedCosetAccumulatorBridge.cosetState_bornWeightOn_accTopWrapBad_le
 #verify_clean FormalRV.Shor.SelectedCosetAccumulatorBridge.accMapState_shift_offBad_cosetState_univ
+#verify_clean FormalRV.Shor.SelectedCosetAccumulatorBridge.accMapState_shift_eq_cosetState_base
+#verify_clean FormalRV.Shor.SelectedCosetAccumulatorBridge.accMapState_shift_offBad_cosetState_univ_base
 #verify_clean FormalRV.Shor.SelectedCosetAccumulatorBridge.finalY_eq_dilation
 #verify_clean FormalRV.Shor.SelectedCosetAccumulatorBridge.offBad_common_ideal_agree
 #verify_clean FormalRV.Shor.SelectedCosetAccumulatorBridge.accMapState_dilated_apply_image

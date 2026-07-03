@@ -112,7 +112,7 @@ open FormalRV.Shor.GidneyInPlace.CosetClass (cosetWindow mem_cosetWindow)
 open FormalRV.Shor.GidneyInPlace.ApproxOp (cosetState permState)
 open FormalRV.Shor.CosetBornWeight (bornWeightOn)
 open FormalRV.Shor.SelectedCosetAccumulatorBridge (accMapState accMapState_shift_offBad_cosetState
-  accTopWrapBad accMapState_shift_offBad_cosetState_univ)
+  accTopWrapBad accMapState_shift_offBad_cosetState_univ accMapState_shift_offBad_cosetState_univ_base)
 open FormalRV.Shor.GidneyInPlace.PhaseMarginalLift (DataRelabelAgreeOff)
 
 /-- **The mod-N-REDUCED combined-address two-level table**: the raw Gidney table row, canonicalized
@@ -1475,6 +1475,729 @@ theorem ehWindowPassReduced_onePass_pre_qft_DataRelabelAgreeOff
   rw [dataBand_offBad wE wM bits g_k N numWin numExpWin cm y e k
     hwM hk hwEM hb1 hN hnw hbudget
     (Fin.cast (cosetBand_quot_eq wE wM bits numWin numExpWin) y') hD]
+
+/-! ### ★★ Deliverable A — TOTAL bad-mass bounds for the round-24 states.
+
+    `control_qft_summed_good_transfer` (EHSelectedRepOffBad) consumes, over ALL control outcomes `x`, the
+    total bad masses `∑_x ∑_{y'∈badY} ‖ψ (jointIdx h x y')‖²`.  We bound both the physical and ideal
+    round-24 states by `(∑_e ‖c e‖²)·numWin/2^cm`: the exponent basis collapses each marginal to a single
+    branch `e = bitReverseVal ctrlBits x` (`expBasis_sum_collapse`), so `‖ψ_phys(jointIdx x y')‖² =
+    ‖c(bitRev x)‖²·‖dataFactor_{bitRev x}(y')‖²`; the per-branch data mass over `dataBadY` equals the
+    footprint Born mass over `accTopWrapBad.image bandEmbed` (`≤ numWin/2^cm`, the round-24 one-pass bound);
+    and `∑_x ‖c(bitRev x)‖² = ∑_e ‖c e‖²` (bit-reversal is a bijection). -/
+
+/-- The physical control marginal (round-24 `hLHS`, extracted): `permState`-swap of the actual gate on the
+    exponent superposition reads at `jointIdx x y'` as `∑_e c_e·(dataFactor_e(y')·|e⟩(x))`. -/
+theorem ehWindowPassReduced_physMarginal
+    (wE wM bits g_k N numWin numExpWin cm y k : Nat) (c : ℕ → ℂ)
+    (hwM : 0 < wM) (hk : k < numExpWin) (hwEM : 0 < wE + wM) (hb1 : 1 ≤ bits)
+    (hN : 0 < N) (hnw : 0 < numWin)
+    (hbudget : 1 + (2 ^ cm - 1) * N + numWin * N ≤ 2 ^ bits)
+    (hle : numExpWin * wE ≤ expTopIdx wE wM bits numWin numExpWin)
+    (x : Fin (2 ^ (numExpWin * wE)))
+    (y' : Fin (2 ^ expTopIdx wE wM bits numWin numExpWin / 2 ^ (numExpWin * wE))) :
+    permState (cosetBandSwap wE wM bits numWin numExpWin)
+        (uc_eval (Gate.toUCom (expTopIdx wE wM bits numWin numExpWin)
+            (ehWindowPassReduced wE wM bits g_k N numWin k))
+          * cosetBandExpSuper wE wM bits numWin numExpWin N cm 1 y c)
+        (FormalRV.SQIRPort.ApproxTransfer.jointIdx (pow_dvd_pow 2 hle) x y') 0
+      = ∑ e ∈ Finset.range ((2 ^ wE) ^ numExpWin),
+          c e * (dataBandState wE wM bits numWin numExpWin N cm 1 y e
+              (fun v => v + runningSum (cosetWindowConst (g_k ^ window wE e k % N) N wM y) numWin)
+              (Fin.cast (cosetBand_quot_eq wE wM bits numWin numExpWin) y') 0
+            * expBasis (numExpWin * wE) e x 0) := by
+  rw [uc_eval_cosetBandExpSuper_eq_kronSum wE wM bits g_k N numWin numExpWin cm y k c
+    hwM hk hwEM hb1 hN hnw hbudget]
+  exact permState_swap_kronSum_marginal wE wM bits numWin numExpWin hle c
+    (fun e => dataBandState wE wM bits numWin numExpWin N cm 1 y e
+      (fun v => v + runningSum (cosetWindowConst (g_k ^ window wE e k % N) N wM y) numWin))
+    (Finset.range ((2 ^ wE) ^ numExpWin)) x y'
+
+/-- The physical marginal COLLAPSED (`expBasis_sum_collapse`): a single branch `e = bitReverseVal ctrlBits x`
+    survives, `‖ψ_phys(jointIdx x y')‖`-amplitude `= c(bitRev x)·dataFactor_{bitRev x}(y')`. -/
+theorem ehWindowPassReduced_physMarginal_collapse
+    (wE wM bits g_k N numWin numExpWin cm y k : Nat) (c : ℕ → ℂ)
+    (hwM : 0 < wM) (hk : k < numExpWin) (hwEM : 0 < wE + wM) (hb1 : 1 ≤ bits)
+    (hN : 0 < N) (hnw : 0 < numWin)
+    (hbudget : 1 + (2 ^ cm - 1) * N + numWin * N ≤ 2 ^ bits)
+    (hle : numExpWin * wE ≤ expTopIdx wE wM bits numWin numExpWin)
+    (x : Fin (2 ^ (numExpWin * wE)))
+    (y' : Fin (2 ^ expTopIdx wE wM bits numWin numExpWin / 2 ^ (numExpWin * wE))) :
+    permState (cosetBandSwap wE wM bits numWin numExpWin)
+        (uc_eval (Gate.toUCom (expTopIdx wE wM bits numWin numExpWin)
+            (ehWindowPassReduced wE wM bits g_k N numWin k))
+          * cosetBandExpSuper wE wM bits numWin numExpWin N cm 1 y c)
+        (FormalRV.SQIRPort.ApproxTransfer.jointIdx (pow_dvd_pow 2 hle) x y') 0
+      = c (bitReverseVal (numExpWin * wE) x.val)
+        * dataBandState wE wM bits numWin numExpWin N cm 1 y (bitReverseVal (numExpWin * wE) x.val)
+            (fun v => v + runningSum
+              (cosetWindowConst (g_k ^ window wE (bitReverseVal (numExpWin * wE) x.val) k % N) N wM y)
+              numWin)
+            (Fin.cast (cosetBand_quot_eq wE wM bits numWin numExpWin) y') 0 := by
+  rw [ehWindowPassReduced_physMarginal wE wM bits g_k N numWin numExpWin cm y k c
+    hwM hk hwEM hb1 hN hnw hbudget hle x y',
+    show (2 ^ wE) ^ numExpWin = 2 ^ (numExpWin * wE) from by rw [← pow_mul, Nat.mul_comm]]
+  rw [show (∑ e ∈ Finset.range (2 ^ (numExpWin * wE)),
+          c e * (dataBandState wE wM bits numWin numExpWin N cm 1 y e
+              (fun v => v + runningSum (cosetWindowConst (g_k ^ window wE e k % N) N wM y) numWin)
+              (Fin.cast (cosetBand_quot_eq wE wM bits numWin numExpWin) y') 0
+            * expBasis (numExpWin * wE) e x 0))
+        = ∑ e ∈ Finset.range (2 ^ (numExpWin * wE)),
+          c e * (expBasis (numExpWin * wE) e x 0)
+            * (dataBandState wE wM bits numWin numExpWin N cm 1 y e
+                (fun v => v + runningSum (cosetWindowConst (g_k ^ window wE e k % N) N wM y) numWin)
+                (Fin.cast (cosetBand_quot_eq wE wM bits numWin numExpWin) y') 0)
+        from Finset.sum_congr rfl (fun e _ => by ring)]
+  exact expBasis_sum_collapse (numExpWin * wE) c
+    (fun e => dataBandState wE wM bits numWin numExpWin N cm 1 y e
+      (fun v => v + runningSum (cosetWindowConst (g_k ^ window wE e k % N) N wM y) numWin)
+      (Fin.cast (cosetBand_quot_eq wE wM bits numWin numExpWin) y') 0) x
+
+/-- `dataEnc` is injective on the accumulator register (from `bandEmbed_injective` via `bandEmbed_val`
+    at `e = 0`, where `bitReverseVal … 0 = 0`). -/
+theorem dataEnc_injective (wE wM bits numWin numExpWin y : Nat) :
+    Function.Injective (fun w : Fin (2 ^ bits) => dataEnc wE wM bits numWin numExpWin y w.val) := by
+  intro w w' hww
+  have hval : (bandEmbed wE wM bits numWin numExpWin y 0 w : Nat)
+      = (bandEmbed wE wM bits numWin numExpWin y 0 w' : Nat) := by
+    rw [bandEmbed_val wE wM bits numWin numExpWin y 0 w,
+        bandEmbed_val wE wM bits numWin numExpWin y 0 w', congrArg Fin.val hww]
+  exact bandEmbed_injective wE wM bits numWin numExpWin y 0 (Fin.ext hval)
+
+/-- **The footprint Born mass over `accTopWrapBad.image bandEmbed` IS the data mass over `dataBadY`.**
+    For any data factor `A`, `bornWeightOn (kron_vec A |e⟩) (accTopWrapBad.image bandEmbed) = ∑_{D∈dataBadY}
+    ‖A D‖²` (reindex both images; `bandEmbed w = combIdx (dataEnc w) e` so `kron_vec_apply_at` peels the
+    exponent factor `|e⟩(bitRev e) = 1`). -/
+theorem kron_expBasis_bornWeight_eq_dataMass (wE wM bits numWin numExpWin N cm y e : Nat)
+    (A : Matrix (Fin (2 ^ eBaseDefault wE wM bits numWin)) (Fin 1) ℂ) :
+    bornWeightOn (kron_vec A (expBasis (numExpWin * wE) e))
+        ((accTopWrapBad bits N cm numWin).image (bandEmbed wE wM bits numWin numExpWin y e))
+      = ∑ D ∈ dataBadY wE wM bits numWin numExpWin N cm y, Complex.normSq (A D 0) := by
+  classical
+  have h1 : bornWeightOn (kron_vec A (expBasis (numExpWin * wE) e))
+        ((accTopWrapBad bits N cm numWin).image (bandEmbed wE wM bits numWin numExpWin y e))
+      = ∑ w ∈ accTopWrapBad bits N cm numWin,
+          Complex.normSq (kron_vec A (expBasis (numExpWin * wE) e)
+            (bandEmbed wE wM bits numWin numExpWin y e w) 0) := by
+    unfold bornWeightOn
+    exact Finset.sum_image (fun w _ w' _ h => bandEmbed_injective wE wM bits numWin numExpWin y e h)
+  have h2 : (∑ D ∈ dataBadY wE wM bits numWin numExpWin N cm y, Complex.normSq (A D 0))
+      = ∑ w ∈ accTopWrapBad bits N cm numWin,
+          Complex.normSq (A (dataEnc wE wM bits numWin numExpWin y w.val) 0) := by
+    unfold dataBadY
+    exact Finset.sum_image (fun w _ w' _ h => dataEnc_injective wE wM bits numWin numExpWin y h)
+  rw [h1, h2]
+  refine Finset.sum_congr rfl (fun w _ => ?_)
+  rw [kron_vec_apply_at wE wM bits numWin numExpWin A (expBasis (numExpWin * wE) e)
+        (dataEnc wE wM bits numWin numExpWin y (w : Nat))
+        ⟨bitReverseVal (numExpWin * wE) e, bitReverseVal_lt _ _⟩
+        (bandEmbed wE wM bits numWin numExpWin y e w)
+        (bandEmbed_val wE wM bits numWin numExpWin y e w),
+      expBasis_at_bitRev, mul_one]
+
+/-- The physical per-branch data mass over `dataBadY` is `≤ numWin/2^cm` (the round-24 one-pass physical
+    bound, transported via `physPost_eq_kron` + `kron_expBasis_bornWeight_eq_dataMass`). -/
+theorem dataFactorP_dataBadY_mass_le
+    (wE wM bits g_k N numWin numExpWin cm y e k : Nat)
+    (hwM : 0 < wM) (hk : k < numExpWin) (hwEM : 0 < wE + wM) (hb1 : 1 ≤ bits)
+    (hN : 0 < N) (hnw : 0 < numWin)
+    (hbudget : 1 + (2 ^ cm - 1) * N + numWin * N ≤ 2 ^ bits) :
+    (∑ D ∈ dataBadY wE wM bits numWin numExpWin N cm y,
+        Complex.normSq (dataBandState wE wM bits numWin numExpWin N cm 1 y e
+          (fun v => v + runningSum (cosetWindowConst (g_k ^ window wE e k % N) N wM y) numWin) D 0))
+      ≤ (numWin : ℝ) / 2 ^ cm := by
+  rw [← kron_expBasis_bornWeight_eq_dataMass wE wM bits numWin numExpWin N cm y e
+        (dataBandState wE wM bits numWin numExpWin N cm 1 y e
+          (fun v => v + runningSum (cosetWindowConst (g_k ^ window wE e k % N) N wM y) numWin)),
+      ← physPost_eq_kron wE wM bits g_k N numWin numExpWin cm y e k
+        hwM hk hwEM hb1 hN hnw hbudget]
+  exact (ehWindowPassReduced_onePass_coset_offBad_univ wE wM bits g_k N numWin numExpWin cm y e k
+    hwM hk hwEM hb1 hN hnw hbudget).2.1
+
+/-- The ideal per-branch data mass over `dataBadY` is `≤ numWin/2^cm` (the round-24 one-pass ideal bound,
+    transported via `cosetBandState_eq_kron` + `kron_expBasis_bornWeight_eq_dataMass`). -/
+theorem dataFactorI_dataBadY_mass_le
+    (wE wM bits g_k N numWin numExpWin cm y e k : Nat)
+    (hwM : 0 < wM) (hk : k < numExpWin) (hwEM : 0 < wE + wM) (hb1 : 1 ≤ bits)
+    (hN : 0 < N) (hnw : 0 < numWin)
+    (hbudget : 1 + (2 ^ cm - 1) * N + numWin * N ≤ 2 ^ bits) :
+    (∑ D ∈ dataBadY wE wM bits numWin numExpWin N cm y,
+        Complex.normSq (dataBandState wE wM bits numWin numExpWin N cm
+          ((1 + runningSum (cosetWindowConst (g_k ^ window wE e k % N) N wM y) numWin) % N) y e
+          (fun v => v) D 0))
+      ≤ (numWin : ℝ) / 2 ^ cm := by
+  rw [← kron_expBasis_bornWeight_eq_dataMass wE wM bits numWin numExpWin N cm y e
+        (dataBandState wE wM bits numWin numExpWin N cm
+          ((1 + runningSum (cosetWindowConst (g_k ^ window wE e k % N) N wM y) numWin) % N) y e
+          (fun v => v)),
+      ← cosetBandState_eq_kron wE wM bits numWin numExpWin N cm
+        ((1 + runningSum (cosetWindowConst (g_k ^ window wE e k % N) N wM y) numWin) % N) y e]
+  exact (ehWindowPassReduced_onePass_coset_offBad_univ wE wM bits g_k N numWin numExpWin cm y e k
+    hwM hk hwEM hb1 hN hnw hbudget).2.2
+
+/-- Reindex a sum over `badY = dataBadY.image (Fin.cast …)` (data indices in `Fin (full/m)`) back to a
+    sum over `dataBadY` (data indices in `Fin (2^eBase)`) — `Fin.cast` is a bijection. -/
+theorem sum_cast_badY_eq_dataBadY (wE wM bits numWin numExpWin N cm y : Nat)
+    (F : Fin (2 ^ eBaseDefault wE wM bits numWin) → ℝ) :
+    (∑ y' ∈ (dataBadY wE wM bits numWin numExpWin N cm y).image
+          (Fin.cast (cosetBand_quot_eq wE wM bits numWin numExpWin).symm),
+        F (Fin.cast (cosetBand_quot_eq wE wM bits numWin numExpWin) y'))
+      = ∑ D ∈ dataBadY wE wM bits numWin numExpWin N cm y, F D := by
+  classical
+  rw [Finset.sum_image (fun a _ b _ hab => by
+    have := congrArg Fin.val hab; exact Fin.ext (by simpa using this))]
+  refine Finset.sum_congr rfl (fun D _ => ?_)
+  rfl
+
+/-- `∑_{x:Fin 2^ctrlBits} ‖c(bitReverseVal ctrlBits x)‖² = ∑_{e<2^ctrlBits} ‖c e‖²` — bit-reversal is an
+    involutive bijection on `[0,2^ctrlBits)`. -/
+theorem sum_normSq_bitReverse (ctrlBits : Nat) (c : ℕ → ℂ) :
+    (∑ x : Fin (2 ^ ctrlBits), Complex.normSq (c (bitReverseVal ctrlBits x.val)))
+      = ∑ e ∈ Finset.range (2 ^ ctrlBits), Complex.normSq (c e) := by
+  rw [← Fin.sum_univ_eq_sum_range (fun e => Complex.normSq (c e)) (2 ^ ctrlBits)]
+  have hσ : Function.Involutive
+      (fun x : Fin (2 ^ ctrlBits) => (⟨bitReverseVal ctrlBits x.val, bitReverseVal_lt _ _⟩
+        : Fin (2 ^ ctrlBits))) :=
+    fun x => Fin.ext (bitReverseVal_involutive ctrlBits x.val x.isLt)
+  exact Equiv.sum_comp hσ.toPerm (fun x => Complex.normSq (c (x : Nat)))
+
+/-- **★★ Deliverable A (physical) — the TOTAL physical bad mass bound.**  Summed over ALL control
+    outcomes `x` and the data bad set `badY = dataBadY.image (Fin.cast …)`, the round-24 physical state's
+    Born mass on `badY` is `≤ (∑_e ‖c e‖²)·numWin/2^cm` — exactly the `hm1` shape
+    `control_qft_summed_good_transfer` consumes. -/
+theorem ehWindowPassReduced_onePass_pre_qft_phys_badMass
+    (wE wM bits g_k N numWin numExpWin cm y k : Nat) (c : ℕ → ℂ)
+    (hwM : 0 < wM) (hk : k < numExpWin) (hwEM : 0 < wE + wM) (hb1 : 1 ≤ bits)
+    (hN : 0 < N) (hnw : 0 < numWin)
+    (hbudget : 1 + (2 ^ cm - 1) * N + numWin * N ≤ 2 ^ bits)
+    (hle : numExpWin * wE ≤ expTopIdx wE wM bits numWin numExpWin) :
+    (∑ x : Fin (2 ^ (numExpWin * wE)),
+        ∑ y' ∈ (dataBadY wE wM bits numWin numExpWin N cm y).image
+            (Fin.cast (cosetBand_quot_eq wE wM bits numWin numExpWin).symm),
+        Complex.normSq
+          (permState (cosetBandSwap wE wM bits numWin numExpWin)
+              (uc_eval (Gate.toUCom (expTopIdx wE wM bits numWin numExpWin)
+                  (ehWindowPassReduced wE wM bits g_k N numWin k))
+                * cosetBandExpSuper wE wM bits numWin numExpWin N cm 1 y c)
+            (FormalRV.SQIRPort.ApproxTransfer.jointIdx (pow_dvd_pow 2 hle) x y') 0))
+      ≤ (∑ e ∈ Finset.range ((2 ^ wE) ^ numExpWin), Complex.normSq (c e)) * (numWin : ℝ) / 2 ^ cm := by
+  classical
+  have hstep : ∀ (x : Fin (2 ^ (numExpWin * wE)))
+      (y' : Fin (2 ^ expTopIdx wE wM bits numWin numExpWin / 2 ^ (numExpWin * wE))),
+      Complex.normSq
+          (permState (cosetBandSwap wE wM bits numWin numExpWin)
+              (uc_eval (Gate.toUCom (expTopIdx wE wM bits numWin numExpWin)
+                  (ehWindowPassReduced wE wM bits g_k N numWin k))
+                * cosetBandExpSuper wE wM bits numWin numExpWin N cm 1 y c)
+            (FormalRV.SQIRPort.ApproxTransfer.jointIdx (pow_dvd_pow 2 hle) x y') 0)
+        = Complex.normSq (c (bitReverseVal (numExpWin * wE) x.val))
+          * Complex.normSq (dataBandState wE wM bits numWin numExpWin N cm 1 y
+              (bitReverseVal (numExpWin * wE) x.val)
+              (fun v => v + runningSum
+                (cosetWindowConst (g_k ^ window wE (bitReverseVal (numExpWin * wE) x.val) k % N) N wM y)
+                numWin)
+              (Fin.cast (cosetBand_quot_eq wE wM bits numWin numExpWin) y') 0) := by
+    intro x y'
+    rw [ehWindowPassReduced_physMarginal_collapse wE wM bits g_k N numWin numExpWin cm y k c
+      hwM hk hwEM hb1 hN hnw hbudget hle x y', Complex.normSq_mul]
+  calc (∑ x : Fin (2 ^ (numExpWin * wE)),
+        ∑ y' ∈ (dataBadY wE wM bits numWin numExpWin N cm y).image
+            (Fin.cast (cosetBand_quot_eq wE wM bits numWin numExpWin).symm),
+        Complex.normSq _)
+      = ∑ x : Fin (2 ^ (numExpWin * wE)),
+          Complex.normSq (c (bitReverseVal (numExpWin * wE) x.val))
+            * (∑ y' ∈ (dataBadY wE wM bits numWin numExpWin N cm y).image
+                  (Fin.cast (cosetBand_quot_eq wE wM bits numWin numExpWin).symm),
+                Complex.normSq (dataBandState wE wM bits numWin numExpWin N cm 1 y
+                  (bitReverseVal (numExpWin * wE) x.val)
+                  (fun v => v + runningSum
+                    (cosetWindowConst (g_k ^ window wE (bitReverseVal (numExpWin * wE) x.val) k % N) N wM y)
+                    numWin)
+                  (Fin.cast (cosetBand_quot_eq wE wM bits numWin numExpWin) y') 0)) :=
+        Finset.sum_congr rfl (fun x _ => by
+          rw [Finset.mul_sum]; exact Finset.sum_congr rfl (fun y' _ => hstep x y'))
+    _ ≤ ∑ x : Fin (2 ^ (numExpWin * wE)),
+          Complex.normSq (c (bitReverseVal (numExpWin * wE) x.val)) * ((numWin : ℝ) / 2 ^ cm) := by
+        refine Finset.sum_le_sum (fun x _ => ?_)
+        refine mul_le_mul_of_nonneg_left ?_ (Complex.normSq_nonneg _)
+        rw [sum_cast_badY_eq_dataBadY wE wM bits numWin numExpWin N cm y
+          (fun D => Complex.normSq (dataBandState wE wM bits numWin numExpWin N cm 1 y
+            (bitReverseVal (numExpWin * wE) x.val)
+            (fun v => v + runningSum
+              (cosetWindowConst (g_k ^ window wE (bitReverseVal (numExpWin * wE) x.val) k % N) N wM y)
+              numWin) D 0))]
+        exact dataFactorP_dataBadY_mass_le wE wM bits g_k N numWin numExpWin cm y
+          (bitReverseVal (numExpWin * wE) x.val) k hwM hk hwEM hb1 hN hnw hbudget
+    _ = (∑ x : Fin (2 ^ (numExpWin * wE)),
+          Complex.normSq (c (bitReverseVal (numExpWin * wE) x.val))) * ((numWin : ℝ) / 2 ^ cm) :=
+        (Finset.sum_mul _ _ _).symm
+    _ = (∑ e ∈ Finset.range (2 ^ (numExpWin * wE)), Complex.normSq (c e)) * ((numWin : ℝ) / 2 ^ cm) := by
+        rw [sum_normSq_bitReverse]
+    _ = (∑ e ∈ Finset.range ((2 ^ wE) ^ numExpWin), Complex.normSq (c e)) * (numWin : ℝ) / 2 ^ cm := by
+        rw [show (2 ^ wE) ^ numExpWin = 2 ^ (numExpWin * wE) from by rw [← pow_mul, Nat.mul_comm]]
+        rw [mul_div_assoc]
+
+/-- The ideal control marginal (round-24 `hRHS`, extracted). -/
+theorem ehWindowPassReduced_idealMarginal
+    (wE wM bits g_k N numWin numExpWin cm y k : Nat) (c : ℕ → ℂ)
+    (hle : numExpWin * wE ≤ expTopIdx wE wM bits numWin numExpWin)
+    (x : Fin (2 ^ (numExpWin * wE)))
+    (y' : Fin (2 ^ expTopIdx wE wM bits numWin numExpWin / 2 ^ (numExpWin * wE))) :
+    permState (cosetBandSwap wE wM bits numWin numExpWin)
+        (cosetBandIdealSuper wE wM bits g_k N numWin numExpWin cm y k c)
+        (FormalRV.SQIRPort.ApproxTransfer.jointIdx (pow_dvd_pow 2 hle) x y') 0
+      = ∑ e ∈ Finset.range ((2 ^ wE) ^ numExpWin),
+          c e * (dataBandState wE wM bits numWin numExpWin N cm
+              ((1 + runningSum (cosetWindowConst (g_k ^ window wE e k % N) N wM y) numWin) % N) y e
+              (fun v => v)
+              (Fin.cast (cosetBand_quot_eq wE wM bits numWin numExpWin) y') 0
+            * expBasis (numExpWin * wE) e x 0) := by
+  rw [cosetBandIdealSuper_eq_kronSum wE wM bits g_k N numWin numExpWin cm y k c]
+  exact permState_swap_kronSum_marginal wE wM bits numWin numExpWin hle c
+    (fun e => dataBandState wE wM bits numWin numExpWin N cm
+      ((1 + runningSum (cosetWindowConst (g_k ^ window wE e k % N) N wM y) numWin) % N) y e (fun v => v))
+    (Finset.range ((2 ^ wE) ^ numExpWin)) x y'
+
+/-- The ideal marginal COLLAPSED to the single surviving branch `e = bitReverseVal ctrlBits x`. -/
+theorem ehWindowPassReduced_idealMarginal_collapse
+    (wE wM bits g_k N numWin numExpWin cm y k : Nat) (c : ℕ → ℂ)
+    (hle : numExpWin * wE ≤ expTopIdx wE wM bits numWin numExpWin)
+    (x : Fin (2 ^ (numExpWin * wE)))
+    (y' : Fin (2 ^ expTopIdx wE wM bits numWin numExpWin / 2 ^ (numExpWin * wE))) :
+    permState (cosetBandSwap wE wM bits numWin numExpWin)
+        (cosetBandIdealSuper wE wM bits g_k N numWin numExpWin cm y k c)
+        (FormalRV.SQIRPort.ApproxTransfer.jointIdx (pow_dvd_pow 2 hle) x y') 0
+      = c (bitReverseVal (numExpWin * wE) x.val)
+        * dataBandState wE wM bits numWin numExpWin N cm
+            ((1 + runningSum
+              (cosetWindowConst (g_k ^ window wE (bitReverseVal (numExpWin * wE) x.val) k % N) N wM y)
+              numWin) % N) y (bitReverseVal (numExpWin * wE) x.val) (fun v => v)
+            (Fin.cast (cosetBand_quot_eq wE wM bits numWin numExpWin) y') 0 := by
+  rw [ehWindowPassReduced_idealMarginal wE wM bits g_k N numWin numExpWin cm y k c hle x y',
+    show (2 ^ wE) ^ numExpWin = 2 ^ (numExpWin * wE) from by rw [← pow_mul, Nat.mul_comm]]
+  rw [show (∑ e ∈ Finset.range (2 ^ (numExpWin * wE)),
+          c e * (dataBandState wE wM bits numWin numExpWin N cm
+              ((1 + runningSum (cosetWindowConst (g_k ^ window wE e k % N) N wM y) numWin) % N) y e
+              (fun v => v) (Fin.cast (cosetBand_quot_eq wE wM bits numWin numExpWin) y') 0
+            * expBasis (numExpWin * wE) e x 0))
+        = ∑ e ∈ Finset.range (2 ^ (numExpWin * wE)),
+          c e * (expBasis (numExpWin * wE) e x 0)
+            * (dataBandState wE wM bits numWin numExpWin N cm
+                ((1 + runningSum (cosetWindowConst (g_k ^ window wE e k % N) N wM y) numWin) % N) y e
+                (fun v => v) (Fin.cast (cosetBand_quot_eq wE wM bits numWin numExpWin) y') 0)
+        from Finset.sum_congr rfl (fun e _ => by ring)]
+  exact expBasis_sum_collapse (numExpWin * wE) c
+    (fun e => dataBandState wE wM bits numWin numExpWin N cm
+      ((1 + runningSum (cosetWindowConst (g_k ^ window wE e k % N) N wM y) numWin) % N) y e
+      (fun v => v) (Fin.cast (cosetBand_quot_eq wE wM bits numWin numExpWin) y') 0) x
+
+/-- **★★ Deliverable A (ideal) — the TOTAL ideal bad mass bound.**  Since `σ = 1`, `σ y' = y'`, so this is
+    the `hm2` shape (`∑_x ∑_{y'∈badY} ‖ψ_ideal(jointIdx x y')‖² ≤ (∑_e ‖c e‖²)·numWin/2^cm`). -/
+theorem ehWindowPassReduced_onePass_pre_qft_ideal_badMass
+    (wE wM bits g_k N numWin numExpWin cm y k : Nat) (c : ℕ → ℂ)
+    (hwM : 0 < wM) (hk : k < numExpWin) (hwEM : 0 < wE + wM) (hb1 : 1 ≤ bits)
+    (hN : 0 < N) (hnw : 0 < numWin)
+    (hbudget : 1 + (2 ^ cm - 1) * N + numWin * N ≤ 2 ^ bits)
+    (hle : numExpWin * wE ≤ expTopIdx wE wM bits numWin numExpWin) :
+    (∑ x : Fin (2 ^ (numExpWin * wE)),
+        ∑ y' ∈ (dataBadY wE wM bits numWin numExpWin N cm y).image
+            (Fin.cast (cosetBand_quot_eq wE wM bits numWin numExpWin).symm),
+        Complex.normSq
+          (permState (cosetBandSwap wE wM bits numWin numExpWin)
+              (cosetBandIdealSuper wE wM bits g_k N numWin numExpWin cm y k c)
+            (FormalRV.SQIRPort.ApproxTransfer.jointIdx (pow_dvd_pow 2 hle) x y') 0))
+      ≤ (∑ e ∈ Finset.range ((2 ^ wE) ^ numExpWin), Complex.normSq (c e)) * (numWin : ℝ) / 2 ^ cm := by
+  classical
+  have hstep : ∀ (x : Fin (2 ^ (numExpWin * wE)))
+      (y' : Fin (2 ^ expTopIdx wE wM bits numWin numExpWin / 2 ^ (numExpWin * wE))),
+      Complex.normSq
+          (permState (cosetBandSwap wE wM bits numWin numExpWin)
+              (cosetBandIdealSuper wE wM bits g_k N numWin numExpWin cm y k c)
+            (FormalRV.SQIRPort.ApproxTransfer.jointIdx (pow_dvd_pow 2 hle) x y') 0)
+        = Complex.normSq (c (bitReverseVal (numExpWin * wE) x.val))
+          * Complex.normSq (dataBandState wE wM bits numWin numExpWin N cm
+              ((1 + runningSum
+                (cosetWindowConst (g_k ^ window wE (bitReverseVal (numExpWin * wE) x.val) k % N) N wM y)
+                numWin) % N) y (bitReverseVal (numExpWin * wE) x.val) (fun v => v)
+              (Fin.cast (cosetBand_quot_eq wE wM bits numWin numExpWin) y') 0) := by
+    intro x y'
+    rw [ehWindowPassReduced_idealMarginal_collapse wE wM bits g_k N numWin numExpWin cm y k c
+      hle x y', Complex.normSq_mul]
+  calc (∑ x : Fin (2 ^ (numExpWin * wE)),
+        ∑ y' ∈ (dataBadY wE wM bits numWin numExpWin N cm y).image
+            (Fin.cast (cosetBand_quot_eq wE wM bits numWin numExpWin).symm),
+        Complex.normSq _)
+      = ∑ x : Fin (2 ^ (numExpWin * wE)),
+          Complex.normSq (c (bitReverseVal (numExpWin * wE) x.val))
+            * (∑ y' ∈ (dataBadY wE wM bits numWin numExpWin N cm y).image
+                  (Fin.cast (cosetBand_quot_eq wE wM bits numWin numExpWin).symm),
+                Complex.normSq (dataBandState wE wM bits numWin numExpWin N cm
+                  ((1 + runningSum
+                    (cosetWindowConst (g_k ^ window wE (bitReverseVal (numExpWin * wE) x.val) k % N) N wM y)
+                    numWin) % N) y (bitReverseVal (numExpWin * wE) x.val) (fun v => v)
+                  (Fin.cast (cosetBand_quot_eq wE wM bits numWin numExpWin) y') 0)) :=
+        Finset.sum_congr rfl (fun x _ => by
+          rw [Finset.mul_sum]; exact Finset.sum_congr rfl (fun y' _ => hstep x y'))
+    _ ≤ ∑ x : Fin (2 ^ (numExpWin * wE)),
+          Complex.normSq (c (bitReverseVal (numExpWin * wE) x.val)) * ((numWin : ℝ) / 2 ^ cm) := by
+        refine Finset.sum_le_sum (fun x _ => ?_)
+        refine mul_le_mul_of_nonneg_left ?_ (Complex.normSq_nonneg _)
+        rw [sum_cast_badY_eq_dataBadY wE wM bits numWin numExpWin N cm y
+          (fun D => Complex.normSq (dataBandState wE wM bits numWin numExpWin N cm
+            ((1 + runningSum
+              (cosetWindowConst (g_k ^ window wE (bitReverseVal (numExpWin * wE) x.val) k % N) N wM y)
+              numWin) % N) y (bitReverseVal (numExpWin * wE) x.val) (fun v => v) D 0))]
+        exact dataFactorI_dataBadY_mass_le wE wM bits g_k N numWin numExpWin cm y
+          (bitReverseVal (numExpWin * wE) x.val) k hwM hk hwEM hb1 hN hnw hbudget
+    _ = (∑ x : Fin (2 ^ (numExpWin * wE)),
+          Complex.normSq (c (bitReverseVal (numExpWin * wE) x.val))) * ((numWin : ℝ) / 2 ^ cm) :=
+        (Finset.sum_mul _ _ _).symm
+    _ = (∑ e ∈ Finset.range (2 ^ (numExpWin * wE)), Complex.normSq (c e)) * ((numWin : ℝ) / 2 ^ cm) := by
+        rw [sum_normSq_bitReverse]
+    _ = (∑ e ∈ Finset.range ((2 ^ wE) ^ numExpWin), Complex.normSq (c e)) * (numWin : ℝ) / 2 ^ cm := by
+        rw [show (2 ^ wE) ^ numExpWin = 2 ^ (numExpWin * wE) from by rw [← pow_mul, Nat.mul_comm]]
+        rw [mul_div_assoc]
+
+/-! ### ★★ Deliverable C — the ARBITRARY-BASE branch-residue generalization (`R e` instead of `1`).
+
+    The fold over exponent windows chains passes: pass `k+1` consumes pass `k`'s reduced residue.  So the
+    one-pass pre-QFT `DataRelabelAgreeOff` must start from a PER-BRANCH input residue `R e` (`< N`) and land
+    at `(R e + S_e) % N`.  Every round-24 lemma below is re-proved with `r` (or `R e`) replacing the
+    hardcoded `1`; `σ = 1` and the SAME control-independent `dataBadY` are kept (the data bad set is
+    residue-independent).  Requires the base-`r` accumulator bridge
+    `accMapState_shift_offBad_cosetState_univ_base` and `r < N`. -/
+
+/-- Gate action on the coset-band input at ARBITRARY base residue `r` (base-`r` `on_cosetBandState`). -/
+theorem ehWindowPassReduced_on_cosetBandState_R
+    (wE wM bits g_k N numWin numExpWin cm y e k r : Nat)
+    (hwM : 0 < wM) (hk : k < numExpWin) (hwEM : 0 < wE + wM) (hb1 : 1 ≤ bits)
+    (hN : 0 < N) (hnw : 0 < numWin)
+    (hbudget : r + (2 ^ cm - 1) * N + numWin * N ≤ 2 ^ bits) :
+    uc_eval (Gate.toUCom (expTopIdx wE wM bits numWin numExpWin)
+        (ehWindowPassReduced wE wM bits g_k N numWin k))
+      * cosetBandState wE wM bits numWin numExpWin N cm r y e
+    = ∑ v ∈ cosetWindow (2 ^ bits) N cm r,
+        ((1 / Real.sqrt (2 ^ cm) : ℝ) : ℂ) •
+          f_to_vec (expTopIdx wE wM bits numWin numExpWin)
+            (expMulInputAccOf cuccaroAdder wE wM bits numWin numExpWin
+              ((v : Nat) + runningSum (cosetWindowConst (g_k ^ window wE e k % N) N wM y) numWin)
+              y e) := by
+  have hwt : Gate.WellTyped (expTopIdx wE wM bits numWin numExpWin)
+      (ehWindowPassReduced wE wM bits g_k N numWin k) :=
+    expWindowPassOf_cuccaro_wellTyped wE wM bits numWin numExpWin (expTableModN g_k N wM) k _
+      hwEM hb1 hk (le_refl _)
+  have hrs := runningSum_lt (cosetWindowConst (g_k ^ window wE e k % N) N wM y) N
+    (fun i => cosetWindowConst_lt _ N wM y hN i) numWin hnw
+  unfold cosetBandState
+  rw [Matrix.mul_sum]
+  refine Finset.sum_congr rfl (fun v hv => ?_)
+  rw [Matrix.mul_smul,
+      FormalRV.BQAlgo.uc_eval_toUCom_acts_on_basis _ _ hwt _,
+      ehWindowPassReduced_roundTrip wE wM bits g_k N numWin numExpWin (v : Nat) y e k hwM hk]
+  obtain ⟨j, hj, hvval⟩ := (mem_cosetWindow (2 ^ bits) N cm r hN v).mp hv
+  have hjN : j * N ≤ (2 ^ cm - 1) * N := Nat.mul_le_mul (by omega) (le_refl N)
+  rw [Nat.mod_eq_of_lt (by omega :
+        (v : Nat) + runningSum (cosetWindowConst (g_k ^ window wE e k % N) N wM y) numWin
+          < 2 ^ bits)]
+
+/-- Base-`r` `physPost_eq_kron`. -/
+theorem physPost_eq_kron_R
+    (wE wM bits g_k N numWin numExpWin cm y e k r : Nat)
+    (hwM : 0 < wM) (hk : k < numExpWin) (hwEM : 0 < wE + wM) (hb1 : 1 ≤ bits)
+    (hN : 0 < N) (hnw : 0 < numWin)
+    (hbudget : r + (2 ^ cm - 1) * N + numWin * N ≤ 2 ^ bits) :
+    uc_eval (Gate.toUCom (expTopIdx wE wM bits numWin numExpWin)
+        (ehWindowPassReduced wE wM bits g_k N numWin k))
+      * cosetBandState wE wM bits numWin numExpWin N cm r y e
+    = kron_vec (dataBandState wE wM bits numWin numExpWin N cm r y e
+        (fun v => v + runningSum (cosetWindowConst (g_k ^ window wE e k % N) N wM y) numWin))
+        (expBasis (numExpWin * wE) e) := by
+  rw [ehWindowPassReduced_on_cosetBandState_R wE wM bits g_k N numWin numExpWin cm y e k r
+    hwM hk hwEM hb1 hN hnw hbudget]
+  unfold dataBandState
+  rw [kron_sum_left]
+  refine Finset.sum_congr rfl (fun v hv => ?_)
+  rw [kron_vec_smul_left]
+  congr 1
+  exact f_to_vec_footprint_kron wE wM bits numWin numExpWin
+    ((v : Nat) + runningSum (cosetWindowConst (g_k ^ window wE e k % N) N wM y) numWin) y e
+
+/-- Base-`r` control-independent one-pass off-bad (`accMapState_shift_offBad_cosetState_univ_base`). -/
+theorem ehWindowPassReduced_onePass_coset_offBad_univ_R
+    (wE wM bits g_k N numWin numExpWin cm y e k r : Nat)
+    (hwM : 0 < wM) (hk : k < numExpWin) (hwEM : 0 < wE + wM) (hb1 : 1 ≤ bits)
+    (hN : 0 < N) (hnw : 0 < numWin) (hr : r < N)
+    (hbudget : r + (2 ^ cm - 1) * N + numWin * N ≤ 2 ^ bits) :
+    (∀ i, i ∉ (accTopWrapBad bits N cm numWin).image (bandEmbed wE wM bits numWin numExpWin y e) →
+        (uc_eval (Gate.toUCom (expTopIdx wE wM bits numWin numExpWin)
+              (ehWindowPassReduced wE wM bits g_k N numWin k))
+            * cosetBandState wE wM bits numWin numExpWin N cm r y e) i 0
+          = cosetBandState wE wM bits numWin numExpWin N cm
+              ((r + runningSum (cosetWindowConst (g_k ^ window wE e k % N) N wM y) numWin) % N)
+              y e i 0)
+    ∧ bornWeightOn
+        (uc_eval (Gate.toUCom (expTopIdx wE wM bits numWin numExpWin)
+            (ehWindowPassReduced wE wM bits g_k N numWin k))
+          * cosetBandState wE wM bits numWin numExpWin N cm r y e)
+        ((accTopWrapBad bits N cm numWin).image (bandEmbed wE wM bits numWin numExpWin y e))
+        ≤ (numWin : ℝ) / 2 ^ cm
+    ∧ bornWeightOn
+        (cosetBandState wE wM bits numWin numExpWin N cm
+          ((r + runningSum (cosetWindowConst (g_k ^ window wE e k % N) N wM y) numWin) % N) y e)
+        ((accTopWrapBad bits N cm numWin).image (bandEmbed wE wM bits numWin numExpWin y e))
+        ≤ (numWin : ℝ) / 2 ^ cm := by
+  classical
+  have hrs := runningSum_lt (cosetWindowConst (g_k ^ window wE e k % N) N wM y) N
+    (fun i => cosetWindowConst_lt _ N wM y hN i) numWin hnw
+  obtain ⟨hag, hm1, hm2⟩ := accMapState_shift_offBad_cosetState_univ_base bits N cm r
+    (runningSum (cosetWindowConst (g_k ^ window wE e k % N) N wM y) numWin) numWin hN hr hrs
+  have hvyP : ∀ v ∈ cosetWindow (2 ^ bits) N cm r,
+      (v : Nat) + runningSum (cosetWindowConst (g_k ^ window wE e k % N) N wM y) numWin
+        < 2 ^ bits := by
+    intro v hv
+    obtain ⟨j, hj, hvval⟩ := (mem_cosetWindow (2 ^ bits) N cm r hN v).mp hv
+    have hjN : j * N ≤ (2 ^ cm - 1) * N := Nat.mul_le_mul (by omega) (le_refl N)
+    omega
+  have hvyI : ∀ v ∈ cosetWindow (2 ^ bits) N cm
+      ((r + runningSum (cosetWindowConst (g_k ^ window wE e k % N) N wM y) numWin) % N),
+      (v : Nat) < 2 ^ bits := fun v _ => v.isLt
+  have hpost := ehWindowPassReduced_on_cosetBandState_R wE wM bits g_k N numWin numExpWin cm y e k r
+    hwM hk hwEM hb1 hN hnw hbudget
+  have hphys : ∀ w : Fin (2 ^ bits),
+      (uc_eval (Gate.toUCom (expTopIdx wE wM bits numWin numExpWin)
+            (ehWindowPassReduced wE wM bits g_k N numWin k))
+          * cosetBandState wE wM bits numWin numExpWin N cm r y e)
+        (bandEmbed wE wM bits numWin numExpWin y e w) 0
+      = accMapState bits N cm r
+          (fun v => v + runningSum (cosetWindowConst (g_k ^ window wE e k % N) N wM y) numWin)
+          w 0 := by
+    intro w
+    rw [hpost]
+    exact cosetBand_sum_apply_embed wE wM bits numWin numExpWin N cm r y e
+      (fun v => v + runningSum (cosetWindowConst (g_k ^ window wE e k % N) N wM y) numWin)
+      hvyP w
+  have hideal : ∀ w : Fin (2 ^ bits),
+      cosetBandState wE wM bits numWin numExpWin N cm
+          ((r + runningSum (cosetWindowConst (g_k ^ window wE e k % N) N wM y) numWin) % N)
+          y e (bandEmbed wE wM bits numWin numExpWin y e w) 0
+      = cosetState (2 ^ bits) N cm
+          ((r + runningSum (cosetWindowConst (g_k ^ window wE e k % N) N wM y) numWin) % N)
+          w 0 := by
+    intro w
+    rw [← accMapState_id_eq_cosetState bits N cm _ hN]
+    exact cosetBand_sum_apply_embed wE wM bits numWin numExpWin N cm _ y e (fun v => v) hvyI w
+  refine ⟨?_, ?_, ?_⟩
+  · intro i hiB
+    by_cases hex : ∃ w : Fin (2 ^ bits), i = bandEmbed wE wM bits numWin numExpWin y e w
+    · obtain ⟨w, rfl⟩ := hex
+      have hw0 : w ∉ accTopWrapBad bits N cm numWin := fun hw =>
+        hiB (Finset.mem_image_of_mem (bandEmbed wE wM bits numWin numExpWin y e) hw)
+      rw [hphys w, hideal w]
+      exact hag w hw0
+    · simp only [not_exists] at hex
+      have hL := cosetBand_sum_apply_offEmbed wE wM bits numWin numExpWin N cm r y e
+        (fun v => v + runningSum (cosetWindowConst (g_k ^ window wE e k % N) N wM y) numWin) hvyP i hex
+      have hR := cosetBand_sum_apply_offEmbed wE wM bits numWin numExpWin N cm
+        ((r + runningSum (cosetWindowConst (g_k ^ window wE e k % N) N wM y) numWin) % N) y e
+        (fun v => v) hvyI i hex
+      rw [hpost, hL]
+      exact hR.symm
+  · show (∑ i ∈ (accTopWrapBad bits N cm numWin).image
+        (bandEmbed wE wM bits numWin numExpWin y e), Complex.normSq _) ≤ _
+    rw [Finset.sum_image
+          (fun w _ w' _ h => bandEmbed_injective wE wM bits numWin numExpWin y e h)]
+    calc (∑ w ∈ accTopWrapBad bits N cm numWin, Complex.normSq
+            ((uc_eval (Gate.toUCom (expTopIdx wE wM bits numWin numExpWin)
+                  (ehWindowPassReduced wE wM bits g_k N numWin k))
+                * cosetBandState wE wM bits numWin numExpWin N cm r y e)
+              (bandEmbed wE wM bits numWin numExpWin y e w) 0))
+        = ∑ w ∈ accTopWrapBad bits N cm numWin, Complex.normSq (accMapState bits N cm r
+            (fun v => v + runningSum (cosetWindowConst (g_k ^ window wE e k % N) N wM y) numWin)
+            w 0) := Finset.sum_congr rfl (fun w _ => by rw [hphys w])
+      _ ≤ (numWin : ℝ) / 2 ^ cm := hm1
+  · show (∑ i ∈ (accTopWrapBad bits N cm numWin).image
+        (bandEmbed wE wM bits numWin numExpWin y e), Complex.normSq _) ≤ _
+    rw [Finset.sum_image
+          (fun w _ w' _ h => bandEmbed_injective wE wM bits numWin numExpWin y e h)]
+    calc (∑ w ∈ accTopWrapBad bits N cm numWin, Complex.normSq
+            (cosetBandState wE wM bits numWin numExpWin N cm
+              ((r + runningSum (cosetWindowConst (g_k ^ window wE e k % N) N wM y) numWin) % N)
+              y e (bandEmbed wE wM bits numWin numExpWin y e w) 0))
+        = ∑ w ∈ accTopWrapBad bits N cm numWin, Complex.normSq (cosetState (2 ^ bits) N cm
+            ((r + runningSum (cosetWindowConst (g_k ^ window wE e k % N) N wM y) numWin) % N)
+            w 0) := Finset.sum_congr rfl (fun w _ => by rw [hideal w])
+      _ ≤ (numWin : ℝ) / 2 ^ cm := hm2
+
+/-- Base-`r` data-level off-bad. -/
+theorem dataBand_offBad_R
+    (wE wM bits g_k N numWin numExpWin cm y e k r : Nat)
+    (hwM : 0 < wM) (hk : k < numExpWin) (hwEM : 0 < wE + wM) (hb1 : 1 ≤ bits)
+    (hN : 0 < N) (hnw : 0 < numWin) (hr : r < N)
+    (hbudget : r + (2 ^ cm - 1) * N + numWin * N ≤ 2 ^ bits)
+    (D : Fin (2 ^ eBaseDefault wE wM bits numWin))
+    (hD : D ∉ dataBadY wE wM bits numWin numExpWin N cm y) :
+    dataBandState wE wM bits numWin numExpWin N cm r y e
+        (fun v => v + runningSum (cosetWindowConst (g_k ^ window wE e k % N) N wM y) numWin) D 0
+      = dataBandState wE wM bits numWin numExpWin N cm
+          ((r + runningSum (cosetWindowConst (g_k ^ window wE e k % N) N wM y) numWin) % N) y e
+          (fun v => v) D 0 := by
+  classical
+  have hkron_phys := physPost_eq_kron_R wE wM bits g_k N numWin numExpWin cm y e k r
+    hwM hk hwEM hb1 hN hnw hbudget
+  obtain ⟨hoff, _, _⟩ := ehWindowPassReduced_onePass_coset_offBad_univ_R wE wM bits g_k N numWin
+    numExpWin cm y e k r hwM hk hwEM hb1 hN hnw hr hbudget
+  have hoffi := hoff (combIdx wE wM bits numWin numExpWin e D)
+    (combIdx_notMem_bandEmbed wE wM bits numWin numExpWin N cm y e D hD)
+  rw [hkron_phys, cosetBandState_eq_kron,
+      kron_vec_apply_at wE wM bits numWin numExpWin _ _ D
+        ⟨bitReverseVal (numExpWin * wE) e, bitReverseVal_lt _ _⟩
+        (combIdx wE wM bits numWin numExpWin e D) rfl,
+      kron_vec_apply_at wE wM bits numWin numExpWin _ _ D
+        ⟨bitReverseVal (numExpWin * wE) e, bitReverseVal_lt _ _⟩
+        (combIdx wE wM bits numWin numExpWin e D) rfl,
+      expBasis_at_bitRev, mul_one, mul_one] at hoffi
+  exact hoffi
+
+/-- **The PER-BRANCH-RESIDUE exponent superposition input** (branch `e` starts at reduced residue `R e`). -/
+noncomputable def cosetBandExpSuperR (wE wM bits numWin numExpWin N cm y : Nat)
+    (R : ℕ → ℕ) (c : ℕ → ℂ) :
+    Matrix (Fin (2 ^ expTopIdx wE wM bits numWin numExpWin)) (Fin 1) ℂ :=
+  ∑ e ∈ Finset.range ((2 ^ wE) ^ numExpWin), c e •
+    cosetBandState wE wM bits numWin numExpWin N cm (R e) y e
+
+/-- **The per-branch-residue IDEAL superposition** (branch `e` lands at `(R e + S_e) % N`). -/
+noncomputable def cosetBandIdealSuperR (wE wM bits g_k N numWin numExpWin cm y k : Nat)
+    (R : ℕ → ℕ) (c : ℕ → ℂ) :
+    Matrix (Fin (2 ^ expTopIdx wE wM bits numWin numExpWin)) (Fin 1) ℂ :=
+  ∑ e ∈ Finset.range ((2 ^ wE) ^ numExpWin), c e •
+    cosetBandState wE wM bits numWin numExpWin N cm
+      ((R e + runningSum (cosetWindowConst (g_k ^ window wE e k % N) N wM y) numWin) % N) y e
+
+/-- Base-`R` linearised gate action (per-branch `physPost_eq_kron_R` under a uniform budget `N + …`). -/
+theorem uc_eval_cosetBandExpSuperR_eq_kronSum
+    (wE wM bits g_k N numWin numExpWin cm y k : Nat) (R : ℕ → ℕ) (c : ℕ → ℂ)
+    (hwM : 0 < wM) (hk : k < numExpWin) (hwEM : 0 < wE + wM) (hb1 : 1 ≤ bits)
+    (hN : 0 < N) (hnw : 0 < numWin) (hR : ∀ e, R e < N)
+    (hbudget : N + (2 ^ cm - 1) * N + numWin * N ≤ 2 ^ bits) :
+    uc_eval (Gate.toUCom (expTopIdx wE wM bits numWin numExpWin)
+        (ehWindowPassReduced wE wM bits g_k N numWin k))
+      * cosetBandExpSuperR wE wM bits numWin numExpWin N cm y R c
+    = ∑ e ∈ Finset.range ((2 ^ wE) ^ numExpWin), c e •
+        kron_vec (dataBandState wE wM bits numWin numExpWin N cm (R e) y e
+            (fun v => v + runningSum (cosetWindowConst (g_k ^ window wE e k % N) N wM y) numWin))
+          (expBasis (numExpWin * wE) e) := by
+  unfold cosetBandExpSuperR
+  rw [Matrix.mul_sum]
+  refine Finset.sum_congr rfl (fun e _ => ?_)
+  rw [Matrix.mul_smul]
+  congr 1
+  exact physPost_eq_kron_R wE wM bits g_k N numWin numExpWin cm y e k (R e)
+    hwM hk hwEM hb1 hN hnw (by have := hR e; omega)
+
+/-- The per-branch-residue ideal superposition factored (`cosetBandState_eq_kron` per branch). -/
+theorem cosetBandIdealSuperR_eq_kronSum
+    (wE wM bits g_k N numWin numExpWin cm y k : Nat) (R : ℕ → ℕ) (c : ℕ → ℂ) :
+    cosetBandIdealSuperR wE wM bits g_k N numWin numExpWin cm y k R c
+      = ∑ e ∈ Finset.range ((2 ^ wE) ^ numExpWin), c e •
+          kron_vec (dataBandState wE wM bits numWin numExpWin N cm
+              ((R e + runningSum (cosetWindowConst (g_k ^ window wE e k % N) N wM y) numWin) % N) y e
+              (fun v => v))
+            (expBasis (numExpWin * wE) e) := by
+  unfold cosetBandIdealSuperR
+  refine Finset.sum_congr rfl (fun e _ => ?_)
+  congr 1
+  exact cosetBandState_eq_kron wE wM bits numWin numExpWin N cm _ y e
+
+/-- **★★★ Deliverable C HEADLINE — the branch-residue pre-QFT `DataRelabelAgreeOff_R`.**  Starting from a
+    PER-BRANCH input residue `R e < N` (the fold's carried reduced residue), the actual reduced gate agrees,
+    off the SAME control-independent `dataBadY`, with the ideal control superposition at reduced residues
+    `(R e + S_e) % N`, under the IDENTITY relabel `σ = 1`.  This is the composable step the fold consumes:
+    pass `k+1` feeds pass `k`'s output residue `R'` back in as `R`. -/
+theorem ehWindowPassReduced_onePass_pre_qft_DataRelabelAgreeOff_R
+    (wE wM bits g_k N numWin numExpWin cm y k : Nat) (R : ℕ → ℕ) (c : ℕ → ℂ)
+    (hwM : 0 < wM) (hk : k < numExpWin) (hwEM : 0 < wE + wM) (hb1 : 1 ≤ bits)
+    (hN : 0 < N) (hnw : 0 < numWin) (hR : ∀ e, R e < N)
+    (hbudget : N + (2 ^ cm - 1) * N + numWin * N ≤ 2 ^ bits)
+    (hle : numExpWin * wE ≤ expTopIdx wE wM bits numWin numExpWin) :
+    DataRelabelAgreeOff (pow_dvd_pow 2 hle)
+      (permState (cosetBandSwap wE wM bits numWin numExpWin)
+        (uc_eval (Gate.toUCom (expTopIdx wE wM bits numWin numExpWin)
+            (ehWindowPassReduced wE wM bits g_k N numWin k))
+          * cosetBandExpSuperR wE wM bits numWin numExpWin N cm y R c))
+      (permState (cosetBandSwap wE wM bits numWin numExpWin)
+        (cosetBandIdealSuperR wE wM bits g_k N numWin numExpWin cm y k R c))
+      1
+      ((dataBadY wE wM bits numWin numExpWin N cm y).image
+        (Fin.cast (cosetBand_quot_eq wE wM bits numWin numExpWin).symm)) := by
+  classical
+  intro x y' hy'
+  have hD : Fin.cast (cosetBand_quot_eq wE wM bits numWin numExpWin) y'
+      ∉ dataBadY wE wM bits numWin numExpWin N cm y := by
+    intro hmem
+    apply hy'
+    have hround : Fin.cast (cosetBand_quot_eq wE wM bits numWin numExpWin).symm
+        (Fin.cast (cosetBand_quot_eq wE wM bits numWin numExpWin) y') = y' := by
+      apply Fin.ext; rfl
+    rw [← hround]
+    exact Finset.mem_image_of_mem _ hmem
+  have hLHS : permState (cosetBandSwap wE wM bits numWin numExpWin)
+        (uc_eval (Gate.toUCom (expTopIdx wE wM bits numWin numExpWin)
+            (ehWindowPassReduced wE wM bits g_k N numWin k))
+          * cosetBandExpSuperR wE wM bits numWin numExpWin N cm y R c)
+        (FormalRV.SQIRPort.ApproxTransfer.jointIdx (pow_dvd_pow 2 hle) x y') 0
+      = ∑ e ∈ Finset.range ((2 ^ wE) ^ numExpWin),
+          c e * (dataBandState wE wM bits numWin numExpWin N cm (R e) y e
+              (fun v => v + runningSum (cosetWindowConst (g_k ^ window wE e k % N) N wM y) numWin)
+              (Fin.cast (cosetBand_quot_eq wE wM bits numWin numExpWin) y') 0
+            * expBasis (numExpWin * wE) e x 0) := by
+    rw [uc_eval_cosetBandExpSuperR_eq_kronSum wE wM bits g_k N numWin numExpWin cm y k R c
+      hwM hk hwEM hb1 hN hnw hR hbudget]
+    exact permState_swap_kronSum_marginal wE wM bits numWin numExpWin hle c
+      (fun e => dataBandState wE wM bits numWin numExpWin N cm (R e) y e
+        (fun v => v + runningSum (cosetWindowConst (g_k ^ window wE e k % N) N wM y) numWin))
+      (Finset.range ((2 ^ wE) ^ numExpWin)) x y'
+  have hRHS : permState (cosetBandSwap wE wM bits numWin numExpWin)
+        (cosetBandIdealSuperR wE wM bits g_k N numWin numExpWin cm y k R c)
+        (FormalRV.SQIRPort.ApproxTransfer.jointIdx (pow_dvd_pow 2 hle) x y') 0
+      = ∑ e ∈ Finset.range ((2 ^ wE) ^ numExpWin),
+          c e * (dataBandState wE wM bits numWin numExpWin N cm
+              ((R e + runningSum (cosetWindowConst (g_k ^ window wE e k % N) N wM y) numWin) % N) y e
+              (fun v => v)
+              (Fin.cast (cosetBand_quot_eq wE wM bits numWin numExpWin) y') 0
+            * expBasis (numExpWin * wE) e x 0) := by
+    rw [cosetBandIdealSuperR_eq_kronSum wE wM bits g_k N numWin numExpWin cm y k R c]
+    exact permState_swap_kronSum_marginal wE wM bits numWin numExpWin hle c
+      (fun e => dataBandState wE wM bits numWin numExpWin N cm
+        ((R e + runningSum (cosetWindowConst (g_k ^ window wE e k % N) N wM y) numWin) % N) y e
+        (fun v => v))
+      (Finset.range ((2 ^ wE) ^ numExpWin)) x y'
+  simp only [Equiv.Perm.coe_one, id_eq]
+  rw [hLHS, hRHS]
+  refine Finset.sum_congr rfl (fun e _ => ?_)
+  rw [dataBand_offBad_R wE wM bits g_k N numWin numExpWin cm y e k (R e)
+    hwM hk hwEM hb1 hN hnw (hR e) (by have := hR e; omega)
+    (Fin.cast (cosetBand_quot_eq wE wM bits numWin numExpWin) y') hD]
+
+#verify_clean FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.ehWindowPassReduced_on_cosetBandState_R
+#verify_clean FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.physPost_eq_kron_R
+#verify_clean FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.ehWindowPassReduced_onePass_coset_offBad_univ_R
+#verify_clean FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.dataBand_offBad_R
+#verify_clean FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.uc_eval_cosetBandExpSuperR_eq_kronSum
+#verify_clean FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.cosetBandIdealSuperR_eq_kronSum
+#verify_clean FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.ehWindowPassReduced_onePass_pre_qft_DataRelabelAgreeOff_R
+
+#verify_clean FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.ehWindowPassReduced_physMarginal
+#verify_clean FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.ehWindowPassReduced_physMarginal_collapse
+#verify_clean FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.dataEnc_injective
+#verify_clean FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.kron_expBasis_bornWeight_eq_dataMass
+#verify_clean FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.dataFactorP_dataBadY_mass_le
+#verify_clean FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.dataFactorI_dataBadY_mass_le
+#verify_clean FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.sum_cast_badY_eq_dataBadY
+#verify_clean FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.sum_normSq_bitReverse
+#verify_clean FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.ehWindowPassReduced_onePass_pre_qft_phys_badMass
+#verify_clean FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.ehWindowPassReduced_idealMarginal
+#verify_clean FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.ehWindowPassReduced_idealMarginal_collapse
+#verify_clean FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced.ehWindowPassReduced_onePass_pre_qft_ideal_badMass
 
 #verify_clean FormalRV.Shor.WindowedCircuit.expStepInvRow_step
 #verify_clean FormalRV.Shor.WindowedCircuit.expStepInvRow_fold_acc
