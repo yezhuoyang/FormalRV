@@ -460,16 +460,22 @@ namespace FormalRV.Audit.GidneyEkera2021.SemanticLedger
 #check @FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldPmDist.ehWindowInPlaceReducedFold_pmDist_le
 #check @FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldPmDist.ehTwoBaseWindowedInPlaceReducedFold_pmDist_le
 #print axioms FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldPmDist.ehTwoBaseWindowedInPlaceReducedFold_pmDist_le
--- STATUS: the two-base folded gate now carries a UNITARY-INVARIANT `pmDist` deviation bound (C), so it CAN
--- pass through the QFT (unlike `normSqDist`).  This is the foundation for the post-QFT success bridge.
+--   D (core): the deviation SURVIVES the coherent two-register QFT — `pmDist` unchanged after
+--   `uc_eval (liftedTwoRegQFT (nE1*wE) (nE2*wE) eBaseDefault)` (TWO independent control IQFTs) on the cast gate:
+#check @FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldPmDist.pmDist_colReindex_invariant
+#check @FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldPmDist.liftedTwoRegQFT_wellTyped
+#check @FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldPmDist.ehTwoBaseWindowedInPlaceReducedFold_post_qft_pmDist_le
+-- STATUS: the two-base folded gate carries a UNITARY-INVARIANT `pmDist` deviation bound (C) AND that bound
+-- SURVIVES the coherent two-register QFT (D-core, via `pmDist_matrix_unitary_invariant` +
+-- `pmDist_colReindex_invariant` + `pmDist_permState_invariant`) — the key step `normSqDist` could not take.
 -- STILL OPEN (honest, with the EXACT remaining steps):
---   (1) POST-QFT measured transfer (Deliverable D): apply `uc_eval (liftedTwoRegQFT (nE1*wE) (nE2*wE)
---       eBaseDefault)` (TWO independent control-register IQFTs, `uc_eval_twoRegQFT_kron`) to both cast states
---       via the Round-38 `colReindex`/`postqft_dim_eq` machinery; `pmDist` survives by
---       `pmDist_matrix_unitary_invariant` (liftedTwoRegQFT well-typed) + a `colReindex` pmDist-invariance
---       (Fin.cast reindex, still to prove).  Then `E2SuccessDeviation.prob_success_weighted_diff_le_two_dist`
---       (good-set indicator) gives `≤ 2·pmDist`, needing `pmNorm ≤ 1` (carry `∑ₓ∑ᵧ‖c x y‖² ≤ 1` +
---       `cosetBandStateTwo_normalized`).  Not yet built.
+--   (1) POST-QFT MEASURED transfer (Deliverable D, remaining half): from the post-QFT `pmDist` bound (D-core)
+--       to a good-set probability bound via `E2SuccessDeviation.prob_success_weighted_diff_le_two_dist`
+--       (good-set indicator weights ⇒ `≤ 2·pmDist`), needing `pmNorm ≤ 1` on BOTH post-QFT states.  The
+--       missing lemma is the exp-superposition normalization `pmNorm (foldIdealState 0)² = ∑ₑ‖cFlat e‖²`
+--       (cross-e orthogonality of `cosetBandStateTwo` via the distinct exponent registers `|e⟩` +
+--       `cosetBandStateTwo_normalized`), plus `pmNorm` preserved by the unitary/cast; carry
+--       `∑ₓ∑ᵧ‖c x y‖² ≤ 1`.  Not yet built.
 --   (2) IDEAL two-coset marginal → group-fibre-sum ledger: the machinery exists
 --       (`prob_partial_meas_twoRegLabelEncodedQFTMeasState` + `cosetState_inner` +
 --       `ehCoset_finN_fibreSum_eq_group_fibreSum`), but the SPECIFIC two-coset ideal state

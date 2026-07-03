@@ -45,6 +45,9 @@ open FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced (mulResidue)
 open FormalRV.Audit.GidneyEkera2021.EHTwoBaseFold
   (mixedSchedule mixedInvSchedule mixedSchedule_pairing cFlat cFlat_normSq_sum
    ehTwoBaseWindowedInPlaceReducedFold twoBaseFoldIdealTargetState foldIdealState_mixedSchedule_eq_twoBaseTarget)
+open FormalRV.QFT.TwoRegisterQFT (liftedTwoRegQFT twoRegQFT twoRegQFT_wellTyped wellTyped_map_qubits_id_embed)
+open FormalRV.Audit.GidneyEkera2021.CosetFactoringCircuitPrepared (colReindex)
+open FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCosetPostQFT (postqft_dim_eq)
 
 /-! ### Deliverable A — the reusable off-bad → `pmDist` bridge. -/
 
@@ -222,11 +225,68 @@ theorem ehTwoBaseWindowedInPlaceReducedFold_pmDist_le
     (mixedInvSchedule ginv y_inv_inv wE nE2) (cFlat wE nE2 c) hwM hwEM hb1 hbits hN hnw hN1
     (mixedSchedule_pairing g ginv y_inv y_inv_inv wE nE2 N hgg hyi) hbudget hle (nE1 + nE2) (le_refl _)
 
+/-! ### Deliverable D (core) — the deviation survives the coherent two-register QFT (`pmDist`). -/
+
+/-- **★ `pmDist` is invariant under a `colReindex` dimension cast** (a `Fin.cast` reindex of the ℓ² sum). -/
+theorem pmDist_colReindex_invariant {A B : Nat} (h : A = B)
+    (s₁ s₂ : Matrix (Fin (2 ^ A)) (Fin 1) ℂ) :
+    pmDist (colReindex h s₁) (colReindex h s₂) = pmDist s₁ s₂ := by
+  unfold pmDist colReindex
+  congr 1
+  exact Equiv.sum_comp (finCongr (congrArg (2 ^ ·) h).symm)
+    (fun i => Complex.normSq (s₁ i 0 - s₂ i 0))
+
+/-- **★ The lifted two-register control QFT is well-typed** (`map_qubits`-embed of `twoRegQFT`). -/
+theorem liftedTwoRegQFT_wellTyped (a b t : Nat) (ha : 0 < a) (hb : 0 < b) :
+    UCom.WellTyped ((a + b) + t) (liftedTwoRegQFT a b t) :=
+  wellTyped_map_qubits_id_embed (Nat.le_add_right (a + b) t) (twoRegQFT a b)
+    (twoRegQFT_wellTyped a b ha hb)
+
+/-- **★★★ Deliverable D (core) — the TWO-BASE deviation SURVIVES the coherent two-register QFT.**  Applying
+    `uc_eval (liftedTwoRegQFT (nE1·wE) (nE2·wE) eBaseDefault)` (TWO independent control-register inverse-QFTs,
+    matching GE2021's two exponents) to the `colReindex`/`cosetBandSwap`-cast physical and ideal states leaves
+    the `pmDist` bound unchanged (`pmDist_matrix_unitary_invariant` + `pmDist_colReindex_invariant` +
+    `pmDist_permState_invariant`), so the two-base folded oracle followed by the QFT stays within
+    `(nE1+nE2)·sqrt(4·((∑ₓ∑ᵧ‖c x y‖²)·(2·numWin/2^cm)))` of the ideal — the key step `normSqDist` could not take. -/
+theorem ehTwoBaseWindowedInPlaceReducedFold_post_qft_pmDist_le
+    (wE wM bits N numWin nE1 nE2 g ginv y_inv y_inv_inv cm : Nat) (c : ℕ → ℕ → ℂ)
+    (hwE : 0 < wE) (hwM : 0 < wM) (hb1 : 1 ≤ bits) (hbits : numWin * wM = bits)
+    (hN : 0 < N) (hnw : 0 < numWin) (hN1 : 1 < N) (hnE1 : 0 < nE1) (hnE2 : 0 < nE2)
+    (hgg : g * ginv % N = 1) (hyi : y_inv * y_inv_inv % N = 1)
+    (hbudget : N + (2 ^ cm - 1) * N + numWin * N ≤ 2 ^ bits)
+    (hle : (nE1 + nE2) * wE ≤ expTopIdx wE wM bits numWin (nE1 + nE2)) :
+    pmDist
+        (uc_eval (liftedTwoRegQFT (nE1 * wE) (nE2 * wE) (eBaseDefault wE wM bits numWin))
+          * colReindex (postqft_dim_eq wE wM bits numWin (nE1 + nE2) (nE1 * wE) (nE2 * wE)
+                (by rw [← Nat.add_mul])).symm
+              (permState (cosetBandSwap wE wM bits numWin (nE1 + nE2))
+                (uc_eval (Gate.toUCom (expTopIdx wE wM bits numWin (nE1 + nE2))
+                    (ehTwoBaseWindowedInPlaceReducedFold wE wM bits N numWin nE1 nE2 g ginv y_inv y_inv_inv))
+                  * foldIdealState wE wM bits numWin (nE1 + nE2) N cm (mixedSchedule g y_inv wE nE2)
+                      (cFlat wE nE2 c) 0)))
+        (uc_eval (liftedTwoRegQFT (nE1 * wE) (nE2 * wE) (eBaseDefault wE wM bits numWin))
+          * colReindex (postqft_dim_eq wE wM bits numWin (nE1 + nE2) (nE1 * wE) (nE2 * wE)
+                (by rw [← Nat.add_mul])).symm
+              (permState (cosetBandSwap wE wM bits numWin (nE1 + nE2))
+                (twoBaseFoldIdealTargetState wE wM bits numWin nE1 nE2 N cm g y_inv c)))
+      ≤ (↑(nE1 + nE2)) * Real.sqrt (4 * ((∑ x ∈ Finset.range ((2 ^ wE) ^ nE1),
+            ∑ y ∈ Finset.range ((2 ^ wE) ^ nE2), Complex.normSq (c x y)) * (2 * (numWin : ℝ) / 2 ^ cm))) := by
+  rw [pmDist_matrix_unitary_invariant (uc_eval (liftedTwoRegQFT (nE1 * wE) (nE2 * wE) (eBaseDefault wE wM bits numWin)))
+      (FormalRV.Framework.uc_eval_unitary_of_wellTyped _
+        (liftedTwoRegQFT_wellTyped (nE1 * wE) (nE2 * wE) (eBaseDefault wE wM bits numWin)
+          (Nat.mul_pos hnE1 hwE) (Nat.mul_pos hnE2 hwE))),
+    pmDist_colReindex_invariant, pmDist_permState_invariant]
+  exact ehTwoBaseWindowedInPlaceReducedFold_pmDist_le wE wM bits N numWin nE1 nE2 g ginv y_inv y_inv_inv cm c
+    hwM (by omega) hb1 hbits hN hnw hN1 hnE1 hgg hyi hbudget hle
+
 #verify_clean FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldPmDist.pmDist_permState_invariant
 #verify_clean FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldPmDist.pmDist_le_of_dataRelabel_masses
 #verify_clean FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldPmDist.gate_uc_eval_pmDist_invariant
 #verify_clean FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldPmDist.ehWindowInPlaceReduced_onePass_twoCoset_pmDist_le_R
 #verify_clean FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldPmDist.ehWindowInPlaceReducedFold_pmDist_le
 #verify_clean FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldPmDist.ehTwoBaseWindowedInPlaceReducedFold_pmDist_le
+#verify_clean FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldPmDist.pmDist_colReindex_invariant
+#verify_clean FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldPmDist.liftedTwoRegQFT_wellTyped
+#verify_clean FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldPmDist.ehTwoBaseWindowedInPlaceReducedFold_post_qft_pmDist_le
 
 end FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldPmDist
