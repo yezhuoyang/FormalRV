@@ -324,13 +324,14 @@ namespace FormalRV.Audit.GidneyEkera2021.SemanticLedger
 #print axioms FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset.cosetBandStateTwo_jointWrapBad2_mass_le
 -- and the named coupled-map helpers (Sfwd/Vout/Sinv/Cout/targetResidue) matching the state action exactly:
 #check @FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset.ehWindowInPlaceReduced_on_cosetBandStateTwo_helpers
--- ★ Round 32 — the coupled-map ARITHMETIC (good-complement subtraction) + the EXISTENCE half of the bijection:
+-- ★ Round 32/33 — the coupled-map bijection FULLY CHARACTERIZED (both directions):
 #check @FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset.sub_mem_cosetWindow
-#check @FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset.twoCoset_good_output_preimage
-#print axioms FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset.twoCoset_good_output_preimage
--- REMAINING (state off-bad D): the ⟹/UNIQUENESS half of the bijection (good output ⇒ za∈W₀∧zy∈W_target,
--- ≤ 1 preimage — the forward wrap analysis) + assembling physical amplitude classifier / mass / off-bad
--- agreement. EXISTENCE (⟸) done. The COUPLED-MAP bijection — the map (va,vy)↦(Cout,Vout) is coupled
+#check @FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset.twoCoset_good_output_preimage       -- ⟸ existence
+#check @FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset.twoCoset_good_output_preimage_forced -- ⟹ uniqueness
+#print axioms FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset.twoCoset_good_output_preimage_forced
+-- REMAINING (state off-bad D): the STATE-LEVEL ASSEMBLY (Born bookkeeping, not new maths) — physical amplitude
+-- classifier (physical(bandEmbed2(za,zy)) = cf²·#preimages = cf²·[za∈W₀∧zy∈W_target] off jointWrapBad2 via the
+-- now-complete bijection) + off-bad agreement + physical mass. The COUPLED-MAP bijection — map (va,vy)↦(Cout,Vout) is coupled
 -- (Vout=va+Sfwd vy, Cout=vy+Sinv(Vout)), so the PHYSICAL post-state is NOT cosetBandStateTwo; inverting the 2D
 -- map off-bad (vy=za−Sinv zy, va=zy−Sfwd vy) to show the off-bad image of W₀×W_rY is W₀×W_targetResidue is the
 -- genuinely new engine (NOT a product-factorization; runway offsets couple). IDEAL mass PROVED; the PHYSICAL
