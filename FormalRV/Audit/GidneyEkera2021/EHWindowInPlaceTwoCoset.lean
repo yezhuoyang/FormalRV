@@ -70,13 +70,15 @@
   independent single-register shifts (the runway offsets couple).  The IDEAL-side mass is now proved
   (`cosetBandStateTwo_jointWrapBad2_mass_le`, ≤ 2·numWin/2^cm) and the coupled inverse is now FULLY CHARACTERIZED
   — BOTH `twoCoset_good_output_preimage` (⟸ existence) AND `twoCoset_good_output_preimage_forced` (⟹ uniqueness).
-  What remains for the full off-bad theorem D is the STATE-LEVEL ASSEMBLY (Born-algebra bookkeeping, not new
-  mathematics): (i) the physical amplitude classifier — `physical(bandEmbed2(za,zy)) = cf²·#preimages`, and by
-  the bijection `#preimages = [za∈W₀ ∧ zy∈W_target]` off jointWrapBad2, matching the ideal; (ii) the off-bad
-  agreement wrapping it; (iii) the physical mass (a preimage-of-bad-set count, ≤ the ideal 2·numWin/2^cm).  All
-  the arithmetic prerequisites — the full coupled bijection, the good-complement subtraction, the residue core,
-  the joint bad set + ideal mass, the amplitude classifiers, `bandEmbed2`, the exact `uc_eval` state action —
-  are landed kernel-clean here.
+  The STATE-LEVEL OFF-BAD AGREEMENT is now LANDED: `twoCoset_phys_apply_embed2` (the physical amplitude
+  classifier — `physical(bandEmbed2(za,zy)) = cf²·#preimages = cf²·[za∈W₀ ∧ zy∈W_target]` off jointWrapBad2, via
+  the complete bijection) and `ehWindowInPlaceReduced_onePass_twoCoset_offBad_univ` (physical post-state AGREES
+  entrywise with the ideal two-coset state off the joint bad set, on the ACTUAL gate).  What remains is only
+  the PHYSICAL-side bad-mass bound: via normalization it equals the ideal bad-mass (already `≤ 2·numWin/2^cm`,
+  `cosetBandStateTwo_jointWrapBad2_mass_le`) — bornWeightOn(physical, BAD) = total(physical) −
+  bornWeightOn(physical, BADᶜ) = total(physical) − bornWeightOn(ideal, BADᶜ) [agreement] = bornWeightOn(ideal,
+  BAD) once total(physical) = total(ideal) (`sum_normSq_uc_eval_preserved` unitarity + `cosetBandStateTwo`
+  normalization).  Then the exponent-superposition `DataRelabelAgreeOff` wrapper.
 
   Kernel-clean: no `sorry`, no `native_decide`, no axioms beyond the prelude.
 -/
@@ -652,6 +654,144 @@ theorem ehWindowInPlaceReduced_twoCoset_good_output_residues
   rw [hV]
   exact (Nat.mod_modEq _ _).mul hvyR
 
+/-- **★★★ Deliverable B (Round 33) — the PHYSICAL amplitude classifier, off the joint bad set.**  The genuine
+    physical post-state `uc_eval (Gate.toUCom … (ehWindowInPlaceReduced …)) * cosetBandStateTwo … 0 rY e`
+    evaluated at `bandEmbed2 e (za,zy)` OFF `jointWrapBad2` EQUALS the ideal two-coset amplitude
+    `cosetBandStateTwo … 0 (targetResidue …) e` at the same index.  The physical amplitude is `cf²·#preimages`
+    (each footprint is a paired basis vector, via `bandEmbed2` injectivity), and by the now-complete coupled
+    bijection (`twoCoset_good_output_preimage` ⟸ + `_forced` ⟹) `#preimages = [za∈W₀ ∧ zy∈W_target]` — exactly
+    the ideal amplitude (`cosetBandStateTwo_apply_embed2`).  No new Born algebra — the state action + a finite
+    sum collapse over the unique preimage. -/
+theorem twoCoset_phys_apply_embed2
+    (wE wM bits g_k g_kinv N numWin numExpWin cm rY e k : Nat) (za zy : Fin (2 ^ bits))
+    (hwM : 0 < wM) (hk : k < numExpWin) (hwEM : 0 < wE + wM) (hb1 : 1 ≤ bits)
+    (hbits : numWin * wM = bits) (hN : 0 < N) (hnw : 0 < numWin) (hrY : rY < N)
+    (hfit : numWin * N ≤ 2 ^ bits) (hgg : g_k * g_kinv % N = 1)
+    (hbad : (za, zy) ∉ jointWrapBad2 bits N cm numWin) :
+    (uc_eval (Gate.toUCom (expTopIdx wE wM bits numWin numExpWin)
+          (ehWindowInPlaceReduced wE wM bits g_k g_kinv N numWin k))
+        * cosetBandStateTwo wE wM bits numWin numExpWin N cm 0 rY e)
+        (bandEmbed2 wE wM bits numWin numExpWin e (za, zy)) 0
+      = cosetBandStateTwo wE wM bits numWin numExpWin N cm 0 (targetResidue wE g_k N e k rY) e
+        (bandEmbed2 wE wM bits numWin numExpWin e (za, zy)) 0 := by
+  have hzabad : za ∉ accTopWrapBad bits N cm numWin := fun h =>
+    hbad (by rw [jointWrapBad2, Finset.mem_union]
+             exact Or.inl (Finset.mem_product.mpr ⟨h, Finset.mem_univ _⟩))
+  have hzybad : zy ∉ accTopWrapBad bits N cm numWin := fun h =>
+    hbad (by rw [jointWrapBad2, Finset.mem_union]
+             exact Or.inr (Finset.mem_product.mpr ⟨Finset.mem_univ _, h⟩))
+  rw [cosetBandStateTwo_apply_embed2 wE wM bits numWin numExpWin N cm 0
+        (targetResidue wE g_k N e k rY) e hbits za zy,
+      ehWindowInPlaceReduced_on_cosetBandStateTwo_helpers wE wM bits g_k g_kinv N numWin numExpWin cm 0
+        rY e k hwM hk hwEM hb1 hbits]
+  simp only [Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul]
+  have hkey : ∀ (va vy : Fin (2 ^ bits)),
+      f_to_vec (expTopIdx wE wM bits numWin numExpWin)
+          (expMulInputAccOf cuccaroAdder wE wM bits numWin numExpWin
+            (Cout wE wM bits g_k g_kinv N numWin e k (va : Nat) (vy : Nat))
+            (Vout wE wM bits g_k N numWin e k (va : Nat) (vy : Nat)) e)
+          (bandEmbed2 wE wM bits numWin numExpWin e (za, zy)) 0
+        = if (Cout wE wM bits g_k g_kinv N numWin e k (va : Nat) (vy : Nat) = (za : Nat)
+              ∧ Vout wE wM bits g_k N numWin e k (va : Nat) (vy : Nat) = (zy : Nat))
+            then (1 : ℂ) else 0 := by
+    intro va vy
+    have hClt : Cout wE wM bits g_k g_kinv N numWin e k (va : Nat) (vy : Nat) < 2 ^ bits :=
+      Nat.mod_lt _ (by positivity)
+    have hVlt : Vout wE wM bits g_k N numWin e k (va : Nat) (vy : Nat) < 2 ^ bits :=
+      Nat.mod_lt _ (by positivity)
+    unfold f_to_vec
+    rw [basis_vector_apply]
+    congr 1
+    apply propext
+    constructor
+    · intro h
+      have hbe : bandEmbed2 wE wM bits numWin numExpWin e (za, zy)
+          = bandEmbed2 wE wM bits numWin numExpWin e (⟨_, hClt⟩, ⟨_, hVlt⟩) := Fin.ext h
+      have heq := bandEmbed2_injective wE wM bits numWin numExpWin e hbits hbe
+      exact ⟨(congrArg (fun p => (p.1 : Nat)) heq).symm, (congrArg (fun p => (p.2 : Nat)) heq).symm⟩
+    · rintro ⟨h1, h2⟩
+      show funbool_to_nat (expTopIdx wE wM bits numWin numExpWin)
+          (expMulInputAccOf cuccaroAdder wE wM bits numWin numExpWin (za : Nat) (zy : Nat) e)
+        = funbool_to_nat (expTopIdx wE wM bits numWin numExpWin)
+          (expMulInputAccOf cuccaroAdder wE wM bits numWin numExpWin
+            (Cout wE wM bits g_k g_kinv N numWin e k (va : Nat) (vy : Nat))
+            (Vout wE wM bits g_k N numWin e k (va : Nat) (vy : Nat)) e)
+      rw [h1, h2]
+  simp only [hkey, mul_ite, mul_one, mul_zero]
+  rw [← Finset.sum_product']
+  by_cases hc : za ∈ cosetWindow (2 ^ bits) N cm 0
+      ∧ zy ∈ cosetWindow (2 ^ bits) N cm (targetResidue wE g_k N e k rY)
+  · rw [if_pos hc]
+    obtain ⟨hzaW, hzyW⟩ := hc
+    obtain ⟨va₀, hva₀, vy₀, hvy₀, hC₀, hV₀⟩ := twoCoset_good_output_preimage wE wM bits g_k g_kinv N
+      numWin cm rY e k za zy hbits hN hnw hrY hgg hzaW hzyW hzabad hzybad
+    rw [Finset.sum_eq_single_of_mem (va₀, vy₀) (Finset.mem_product.mpr ⟨hva₀, hvy₀⟩)]
+    · rw [if_pos ⟨hC₀, hV₀⟩]
+    · rintro ⟨va, vy⟩ hmem hne
+      rw [if_neg]
+      rintro ⟨hC, hV⟩
+      obtain ⟨hva_mem, hvy_mem⟩ := Finset.mem_product.mp hmem
+      obtain ⟨_, _, hvyeq, hvaeq⟩ := twoCoset_good_output_preimage_forced wE wM bits g_k g_kinv N numWin
+        cm rY e k za zy va vy hbits hN hnw hrY hfit hgg hva_mem hvy_mem hzabad hzybad hC hV
+      obtain ⟨_, _, hvyeq0, hvaeq0⟩ := twoCoset_good_output_preimage_forced wE wM bits g_k g_kinv N numWin
+        cm rY e k za zy va₀ vy₀ hbits hN hnw hrY hfit hgg hva₀ hvy₀ hzabad hzybad hC₀ hV₀
+      apply hne
+      have hvyeq' : (vy : Nat) = (vy₀ : Nat) := by rw [hvyeq, hvyeq0]
+      have hvaeq' : (va : Nat) = (va₀ : Nat) := by rw [hvaeq, hvaeq0, hvyeq']
+      exact Prod.ext (Fin.ext hvaeq') (Fin.ext hvyeq')
+  · rw [if_neg hc]
+    apply Finset.sum_eq_zero
+    rintro ⟨va, vy⟩ hmem
+    rw [if_neg]
+    rintro ⟨hC, hV⟩
+    obtain ⟨hva_mem, hvy_mem⟩ := Finset.mem_product.mp hmem
+    obtain ⟨hza_mem, hzy_mem, _, _⟩ := twoCoset_good_output_preimage_forced wE wM bits g_k g_kinv N numWin
+      cm rY e k za zy va vy hbits hN hnw hrY hfit hgg hva_mem hvy_mem hzabad hzybad hC hV
+    exact hc ⟨hza_mem, hzy_mem⟩
+
+/-- **★★★ Deliverable C (Round 33) — THE ONE-PASS TWO-COSET OFF-BAD AGREEMENT, on the actual syntactic gate.**
+    OFF the joint wrap bad set `(jointWrapBad2 …).image (bandEmbed2 …)`, the genuine physical post-state
+    `uc_eval (Gate.toUCom … (ehWindowInPlaceReduced …)) * cosetBandStateTwo … 0 rY e` (BOTH registers
+    coset-represented, accumulator residue `0`, multiplicand residue `rY`) AGREES entrywise with the ideal
+    two-coset state `cosetBandStateTwo … 0 (targetResidue …) e` (accumulator residue `0`, multiplicand residue
+    `(g_k^{window e k}·rY) % N`).  Embedded good indices via the physical amplitude classifier
+    (`twoCoset_phys_apply_embed2`); non-paired indices vanish on BOTH sides.  This is the theorem the
+    downstream QFT transfer / `DataRelabelAgreeOff` consumes. -/
+theorem ehWindowInPlaceReduced_onePass_twoCoset_offBad_univ
+    (wE wM bits g_k g_kinv N numWin numExpWin cm rY e k : Nat)
+    (hwM : 0 < wM) (hk : k < numExpWin) (hwEM : 0 < wE + wM) (hb1 : 1 ≤ bits)
+    (hbits : numWin * wM = bits) (hN : 0 < N) (hnw : 0 < numWin) (hrY : rY < N)
+    (hfit : numWin * N ≤ 2 ^ bits) (hgg : g_k * g_kinv % N = 1) :
+    ∀ i, i ∉ (jointWrapBad2 bits N cm numWin).image (bandEmbed2 wE wM bits numWin numExpWin e) →
+      (uc_eval (Gate.toUCom (expTopIdx wE wM bits numWin numExpWin)
+            (ehWindowInPlaceReduced wE wM bits g_k g_kinv N numWin k))
+          * cosetBandStateTwo wE wM bits numWin numExpWin N cm 0 rY e) i 0
+        = cosetBandStateTwo wE wM bits numWin numExpWin N cm 0 (targetResidue wE g_k N e k rY) e i 0 := by
+  intro i hi
+  by_cases hex : ∃ p : Fin (2 ^ bits) × Fin (2 ^ bits), i = bandEmbed2 wE wM bits numWin numExpWin e p
+  · obtain ⟨p, rfl⟩ := hex
+    have hbad : p ∉ jointWrapBad2 bits N cm numWin := fun h => hi (Finset.mem_image_of_mem _ h)
+    exact twoCoset_phys_apply_embed2 wE wM bits g_k g_kinv N numWin numExpWin cm rY e k p.1 p.2
+      hwM hk hwEM hb1 hbits hN hnw hrY hfit hgg hbad
+  · simp only [not_exists] at hex
+    rw [cosetBandStateTwo_apply_offEmbed2 wE wM bits numWin numExpWin N cm 0
+          (targetResidue wE g_k N e k rY) e i (fun va vy => hex (va, vy)),
+        ehWindowInPlaceReduced_on_cosetBandStateTwo_helpers wE wM bits g_k g_kinv N numWin numExpWin cm 0
+          rY e k hwM hk hwEM hb1 hbits]
+    simp only [Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul]
+    apply Finset.sum_eq_zero; intro va _
+    apply Finset.sum_eq_zero; intro vy _
+    have hClt : Cout wE wM bits g_k g_kinv N numWin e k (va : Nat) (vy : Nat) < 2 ^ bits :=
+      Nat.mod_lt _ (by positivity)
+    have hVlt : Vout wE wM bits g_k N numWin e k (va : Nat) (vy : Nat) < 2 ^ bits :=
+      Nat.mod_lt _ (by positivity)
+    rw [show f_to_vec (expTopIdx wE wM bits numWin numExpWin)
+          (expMulInputAccOf cuccaroAdder wE wM bits numWin numExpWin
+            (Cout wE wM bits g_k g_kinv N numWin e k (va : Nat) (vy : Nat))
+            (Vout wE wM bits g_k N numWin e k (va : Nat) (vy : Nat)) e) i 0 = 0 from
+        basis_vector_apply_ne _ _ i 0 (fun habs => hex (⟨_, hClt⟩, ⟨_, hVlt⟩) (Fin.ext habs)),
+        mul_zero, mul_zero]
+
 /-- The two-coset band state's per-index Born weight FACTORS into the two single-register `cosetState`
     Born weights: `‖cosetBandStateTwo … rAcc rY e (bandEmbed2 e (za,zy))‖² = ‖cosetState rAcc za‖²·‖cosetState rY zy‖²`.
     (`‖(1/√2^cm)²‖² = (1/2^cm)² = ‖cosetState rAcc za‖·‖cosetState rY zy‖` on the paired-window support.) -/
@@ -743,6 +883,8 @@ theorem cosetBandStateTwo_jointWrapBad2_mass_le
 #verify_clean FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset.off_bad_ge
 #verify_clean FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset.twoCoset_good_output_preimage
 #verify_clean FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset.twoCoset_good_output_preimage_forced
+#verify_clean FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset.twoCoset_phys_apply_embed2
+#verify_clean FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset.ehWindowInPlaceReduced_onePass_twoCoset_offBad_univ
 #verify_clean FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset.ehWindowInPlaceReduced_on_cosetBandStateTwo
 #verify_clean FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset.bandEmbed2_injective
 

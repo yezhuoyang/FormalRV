@@ -329,9 +329,14 @@ namespace FormalRV.Audit.GidneyEkera2021.SemanticLedger
 #check @FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset.twoCoset_good_output_preimage       -- ⟸ existence
 #check @FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset.twoCoset_good_output_preimage_forced -- ⟹ uniqueness
 #print axioms FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset.twoCoset_good_output_preimage_forced
--- REMAINING (state off-bad D): the STATE-LEVEL ASSEMBLY (Born bookkeeping, not new maths) — physical amplitude
--- classifier (physical(bandEmbed2(za,zy)) = cf²·#preimages = cf²·[za∈W₀∧zy∈W_target] off jointWrapBad2 via the
--- now-complete bijection) + off-bad agreement + physical mass. The COUPLED-MAP bijection — map (va,vy)↦(Cout,Vout) is coupled
+-- ★ Round 33 — the STATE-LEVEL OFF-BAD AGREEMENT on the actual gate (physical amplitude classifier + agreement):
+#check @FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset.twoCoset_phys_apply_embed2
+#check @FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset.ehWindowInPlaceReduced_onePass_twoCoset_offBad_univ
+#print axioms FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset.ehWindowInPlaceReduced_onePass_twoCoset_offBad_univ
+-- ONE-PASS TWO-COSET OFF-BAD AGREEMENT is CLOSED (physical post-state = ideal two-coset state off jointWrapBad2).
+-- REMAINING: only the PHYSICAL-side bad-mass bound (= ideal bad-mass ≤ 2·numWin/2^cm via normalization:
+-- sum_normSq_uc_eval_preserved + cosetBandStateTwo normalization) + the exponent-superposition DataRelabelAgreeOff.
+-- The IDEAL bad-mass + coupled bijection — map (va,vy)↦(Cout,Vout) is coupled
 -- (Vout=va+Sfwd vy, Cout=vy+Sinv(Vout)), so the PHYSICAL post-state is NOT cosetBandStateTwo; inverting the 2D
 -- map off-bad (vy=za−Sinv zy, va=zy−Sfwd vy) to show the off-bad image of W₀×W_rY is W₀×W_targetResidue is the
 -- genuinely new engine (NOT a product-factorization; runway offsets couple). IDEAL mass PROVED; the PHYSICAL
