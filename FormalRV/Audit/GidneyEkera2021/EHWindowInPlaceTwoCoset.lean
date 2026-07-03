@@ -70,20 +70,20 @@
   independent single-register shifts (the runway offsets couple).  The IDEAL-side mass is now proved
   (`cosetBandStateTwo_jointWrapBad2_mass_le`, ≤ 2·numWin/2^cm) and the coupled inverse is now FULLY CHARACTERIZED
   — BOTH `twoCoset_good_output_preimage` (⟸ existence) AND `twoCoset_good_output_preimage_forced` (⟹ uniqueness).
-  The STATE-LEVEL OFF-BAD AGREEMENT is now LANDED: `twoCoset_phys_apply_embed2` (the physical amplitude
-  classifier — `physical(bandEmbed2(za,zy)) = cf²·#preimages = cf²·[za∈W₀ ∧ zy∈W_target]` off jointWrapBad2, via
-  the complete bijection) and `ehWindowInPlaceReduced_onePass_twoCoset_offBad_univ` (physical post-state AGREES
-  entrywise with the ideal two-coset state off the joint bad set, on the ACTUAL gate).  What remains is only
-  the PHYSICAL-side bad-mass bound: via normalization it equals the ideal bad-mass (already `≤ 2·numWin/2^cm`,
-  `cosetBandStateTwo_jointWrapBad2_mass_le`) — bornWeightOn(physical, BAD) = total(physical) −
-  bornWeightOn(physical, BADᶜ) = total(physical) − bornWeightOn(ideal, BADᶜ) [agreement] = bornWeightOn(ideal,
-  BAD) once total(physical) = total(ideal) (`sum_normSq_uc_eval_preserved` unitarity + `cosetBandStateTwo`
-  normalization).  Then the exponent-superposition `DataRelabelAgreeOff` wrapper.
+  The ONE-PASS TWO-COSET OFF-BAD THEOREM is now COMPLETE on the actual gate — AGREEMENT + BOTH MASSES:
+  `ehWindowInPlaceReduced_onePass_twoCoset_offBad_univ` (physical post-state AGREES entrywise with the ideal
+  two-coset state off jointWrapBad2), `cosetBandStateTwo_jointWrapBad2_mass_le` (ideal mass ≤ 2·numWin/2^cm),
+  and `ehWindowInPlaceReduced_onePass_twoCoset_phys_badMass_univ` (PHYSICAL mass ≤ 2·numWin/2^cm — via
+  `cosetBandStateTwo_normalized` + `bornWeightOn_univ_uc_eval_preserved` unitarity ⇒ total-mass equality, fed
+  with the agreement to the generic `bornWeightOn_eq_of_agree_off_of_total_eq`).  What remains is only the
+  exponent-superposition `DataRelabelAgreeOff` wrapper that `control_qft_summed_good_transfer` consumes.
 
   Kernel-clean: no `sorry`, no `native_decide`, no axioms beyond the prelude.
 -/
 import FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceReduced
 import FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced
+import FormalRV.Shor.GidneyInPlace.InPlace.Proof.Mass.InPlaceTargetMassLeg
+import FormalRV.Core.UComUnitary
 import FormalRV.Verifier.ProofGate
 
 namespace FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset
@@ -873,6 +873,120 @@ theorem cosetBandStateTwo_jointWrapBad2_mass_le
   have : (numWin : ℝ) / 2 ^ cm + (numWin : ℝ) / 2 ^ cm = 2 * (numWin : ℝ) / 2 ^ cm := by ring
   linarith
 
+/-- The paired-image Born weight factorizes into two single-register `cosetState` sums (the mass theorem's
+    `hside`, extracted for general `A B` and general accumulator residue). -/
+theorem cosetBandStateTwo_bornWeightOn_image_factor (wE wM bits numWin numExpWin N cm rAcc rY e : Nat)
+    (hbits : numWin * wM = bits) (A B : Finset (Fin (2 ^ bits))) :
+    bornWeightOn (cosetBandStateTwo wE wM bits numWin numExpWin N cm rAcc rY e)
+        ((A ×ˢ B).image (bandEmbed2 wE wM bits numWin numExpWin e))
+      = (∑ za ∈ A, Complex.normSq (cosetState (2 ^ bits) N cm rAcc za 0))
+        * (∑ zy ∈ B, Complex.normSq (cosetState (2 ^ bits) N cm rY zy 0)) := by
+  unfold bornWeightOn
+  rw [Finset.sum_image (fun x _ y _ h => bandEmbed2_injective wE wM bits numWin numExpWin e hbits h),
+      Finset.sum_congr rfl (fun p _ =>
+        cosetBandStateTwo_normSq_embed2_factor wE wM bits numWin numExpWin N cm rAcc rY e hbits p.1 p.2),
+      Finset.sum_mul_sum]
+  exact Finset.sum_product' (s := A) (t := B)
+    (f := fun a b => Complex.normSq (cosetState (2 ^ bits) N cm rAcc a 0)
+      * Complex.normSq (cosetState (2 ^ bits) N cm rY b 0))
+
+/-- **★★ Deliverable A (Round 34) — the TWO-COSET state is NORMALIZED** (total Born mass `1`).  Off the paired
+    embedding the amplitude vanishes (`cosetBandStateTwo_apply_offEmbed2`), so the total sum reduces to the
+    paired image, which factors (via `_bornWeightOn_image_factor`) into `cosetState_normalized × cosetState_normalized`. -/
+theorem cosetBandStateTwo_normalized (wE wM bits numWin numExpWin N cm rAcc rY e : Nat)
+    (hbits : numWin * wM = bits) (hN : 0 < N)
+    (hfitA : rAcc + (2 ^ cm - 1) * N < 2 ^ bits) (hfitY : rY + (2 ^ cm - 1) * N < 2 ^ bits) :
+    bornWeightOn (cosetBandStateTwo wE wM bits numWin numExpWin N cm rAcc rY e) Finset.univ = 1 := by
+  have himg : bornWeightOn (cosetBandStateTwo wE wM bits numWin numExpWin N cm rAcc rY e) Finset.univ
+      = bornWeightOn (cosetBandStateTwo wE wM bits numWin numExpWin N cm rAcc rY e)
+          ((Finset.univ ×ˢ Finset.univ).image (bandEmbed2 wE wM bits numWin numExpWin e)) := by
+    unfold bornWeightOn
+    symm
+    apply Finset.sum_subset (Finset.subset_univ _)
+    intro i _ hni
+    rw [cosetBandStateTwo_apply_offEmbed2 wE wM bits numWin numExpWin N cm rAcc rY e i
+          (fun va vy hib => hni (by rw [hib]
+                                    exact Finset.mem_image_of_mem _
+                                      (Finset.mem_product.mpr ⟨Finset.mem_univ _, Finset.mem_univ _⟩))),
+        Complex.normSq_zero]
+  rw [himg, cosetBandStateTwo_bornWeightOn_image_factor wE wM bits numWin numExpWin N cm rAcc rY e hbits
+        Finset.univ Finset.univ,
+      show (∑ za ∈ (Finset.univ : Finset (Fin (2 ^ bits))),
+              Complex.normSq (cosetState (2 ^ bits) N cm rAcc za 0)) = 1 from
+        cosetState_normalized (2 ^ bits) N cm rAcc hN hfitA,
+      show (∑ zy ∈ (Finset.univ : Finset (Fin (2 ^ bits))),
+              Complex.normSq (cosetState (2 ^ bits) N cm rY zy 0)) = 1 from
+        cosetState_normalized (2 ^ bits) N cm rY hN hfitY, mul_one]
+
+/-- `uc_eval` of a well-typed circuit preserves total Born mass (unitarity; the
+    `sum_normSq_uc_eval_preserved` argument reproduced Framework-locally). -/
+theorem bornWeightOn_univ_uc_eval_preserved {dim : Nat} (c : FormalRV.Framework.BaseUCom dim)
+    (h : UCom.WellTyped dim c) (ψ : Matrix (Fin (2 ^ dim)) (Fin 1) ℂ) :
+    bornWeightOn (uc_eval c * ψ) Finset.univ = bornWeightOn ψ Finset.univ := by
+  unfold bornWeightOn
+  have key : ∀ (φ : Matrix (Fin (2 ^ dim)) (Fin 1) ℂ),
+      (φ.conjTranspose * φ) 0 0 = ((∑ i : Fin (2 ^ dim), Complex.normSq (φ i 0) : ℝ) : ℂ) := by
+    intro φ
+    rw [Matrix.mul_apply, Complex.ofReal_sum]
+    apply Finset.sum_congr rfl; intro i _
+    rw [Matrix.conjTranspose_apply, Complex.normSq_eq_conj_mul_self, Complex.star_def]
+  have huc : (uc_eval c * ψ).conjTranspose * (uc_eval c * ψ) = ψ.conjTranspose * ψ := by
+    rw [Matrix.conjTranspose_mul, Matrix.mul_assoc,
+        ← Matrix.mul_assoc (uc_eval c).conjTranspose,
+        FormalRV.Framework.uc_eval_unitary_of_wellTyped c h, Matrix.one_mul]
+  have h00 := congrArg (fun M => M 0 0) huc
+  simp only [key (uc_eval c * ψ), key ψ] at h00
+  exact_mod_cast h00
+
+/-- **★★ Deliverable B (Round 34) — the physical and ideal one-pass states have EQUAL total mass** (both `1`):
+    physical total = physical-input total (`bornWeightOn_univ_uc_eval_preserved`, `ehWindowInPlaceReduced_wellTyped`)
+    = 1 = ideal total (`cosetBandStateTwo_normalized`). -/
+theorem ehWindowInPlaceReduced_onePass_twoCoset_total_mass_eq
+    (wE wM bits g_k g_kinv N numWin numExpWin cm rY e k : Nat)
+    (hwM : 0 < wM) (hk : k < numExpWin) (hwEM : 0 < wE + wM) (hb1 : 1 ≤ bits)
+    (hbits : numWin * wM = bits) (hN : 0 < N)
+    (hfit0 : (2 ^ cm - 1) * N < 2 ^ bits) (hfitY : rY + (2 ^ cm - 1) * N < 2 ^ bits)
+    (hfitT : targetResidue wE g_k N e k rY + (2 ^ cm - 1) * N < 2 ^ bits) :
+    bornWeightOn (uc_eval (Gate.toUCom (expTopIdx wE wM bits numWin numExpWin)
+          (ehWindowInPlaceReduced wE wM bits g_k g_kinv N numWin k))
+        * cosetBandStateTwo wE wM bits numWin numExpWin N cm 0 rY e) Finset.univ
+      = bornWeightOn (cosetBandStateTwo wE wM bits numWin numExpWin N cm 0
+          (targetResidue wE g_k N e k rY) e) Finset.univ := by
+  rw [bornWeightOn_univ_uc_eval_preserved _
+        (wellTyped_toUCom_of_Gate_WellTyped _ _
+          (ehWindowInPlaceReduced_wellTyped wE wM bits g_k g_kinv N numWin numExpWin k _ hwEM hb1 hbits hk
+            (le_refl _)))
+        (cosetBandStateTwo wE wM bits numWin numExpWin N cm 0 rY e),
+      cosetBandStateTwo_normalized wE wM bits numWin numExpWin N cm 0 rY e hbits hN (by omega) hfitY,
+      cosetBandStateTwo_normalized wE wM bits numWin numExpWin N cm 0 (targetResidue wE g_k N e k rY) e
+        hbits hN (by omega) hfitT]
+
+/-- **★★★ Deliverable C (Round 34) — THE PHYSICAL-side BAD-MASS BOUND, on the actual gate.**  The genuine
+    physical post-state's Born mass on the joint wrap bad set is `≤ 2·numWin/2^cm` — EQUAL to the ideal
+    bad-mass (`cosetBandStateTwo_jointWrapBad2_mass_le`), via the total-mass equality (B) + the off-bad
+    agreement (Round-33) fed to the generic `bornWeightOn_eq_of_agree_off_of_total_eq`.  Together with the
+    off-bad agreement, this is the full pair (agreement + both masses) the QFT summed-transfer consumes. -/
+theorem ehWindowInPlaceReduced_onePass_twoCoset_phys_badMass_univ
+    (wE wM bits g_k g_kinv N numWin numExpWin cm rY e k : Nat)
+    (hwM : 0 < wM) (hk : k < numExpWin) (hwEM : 0 < wE + wM) (hb1 : 1 ≤ bits)
+    (hbits : numWin * wM = bits) (hN : 0 < N) (hnw : 0 < numWin) (hrY : rY < N)
+    (hfit : numWin * N ≤ 2 ^ bits) (hgg : g_k * g_kinv % N = 1)
+    (hfit0 : (2 ^ cm - 1) * N < 2 ^ bits) (hfitY : rY + (2 ^ cm - 1) * N < 2 ^ bits)
+    (hfitT : targetResidue wE g_k N e k rY + (2 ^ cm - 1) * N < 2 ^ bits) :
+    bornWeightOn (uc_eval (Gate.toUCom (expTopIdx wE wM bits numWin numExpWin)
+          (ehWindowInPlaceReduced wE wM bits g_k g_kinv N numWin k))
+        * cosetBandStateTwo wE wM bits numWin numExpWin N cm 0 rY e)
+        ((jointWrapBad2 bits N cm numWin).image (bandEmbed2 wE wM bits numWin numExpWin e))
+      ≤ 2 * (numWin : ℝ) / 2 ^ cm := by
+  rw [FormalRV.Shor.GidneyInPlace.InPlaceTargetMassLeg.bornWeightOn_eq_of_agree_off_of_total_eq _
+        (cosetBandStateTwo wE wM bits numWin numExpWin N cm 0 (targetResidue wE g_k N e k rY) e) _
+        (ehWindowInPlaceReduced_onePass_twoCoset_offBad_univ wE wM bits g_k g_kinv N numWin numExpWin cm
+          rY e k hwM hk hwEM hb1 hbits hN hnw hrY hfit hgg)
+        (ehWindowInPlaceReduced_onePass_twoCoset_total_mass_eq wE wM bits g_k g_kinv N numWin numExpWin cm
+          rY e k hwM hk hwEM hb1 hbits hN hfit0 hfitY hfitT)]
+  exact cosetBandStateTwo_jointWrapBad2_mass_le wE wM bits numWin numExpWin N cm
+    (targetResidue wE g_k N e k rY) e hbits hN hnw (Nat.mod_lt _ hN) hfit0 hfitT
+
 #verify_clean FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset.cosetBandStateTwo_apply_embed2
 #verify_clean FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset.cosetBandStateTwo_apply_offEmbed2
 #verify_clean FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset.cosetBandStateTwo_jointWrapBad2_mass_le
@@ -885,6 +999,9 @@ theorem cosetBandStateTwo_jointWrapBad2_mass_le
 #verify_clean FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset.twoCoset_good_output_preimage_forced
 #verify_clean FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset.twoCoset_phys_apply_embed2
 #verify_clean FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset.ehWindowInPlaceReduced_onePass_twoCoset_offBad_univ
+#verify_clean FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset.cosetBandStateTwo_normalized
+#verify_clean FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset.ehWindowInPlaceReduced_onePass_twoCoset_total_mass_eq
+#verify_clean FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset.ehWindowInPlaceReduced_onePass_twoCoset_phys_badMass_univ
 #verify_clean FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset.ehWindowInPlaceReduced_on_cosetBandStateTwo
 #verify_clean FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset.bandEmbed2_injective
 

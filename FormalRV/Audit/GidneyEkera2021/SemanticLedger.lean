@@ -333,14 +333,17 @@ namespace FormalRV.Audit.GidneyEkera2021.SemanticLedger
 #check @FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset.twoCoset_phys_apply_embed2
 #check @FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset.ehWindowInPlaceReduced_onePass_twoCoset_offBad_univ
 #print axioms FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset.ehWindowInPlaceReduced_onePass_twoCoset_offBad_univ
--- ONE-PASS TWO-COSET OFF-BAD AGREEMENT is CLOSED (physical post-state = ideal two-coset state off jointWrapBad2).
--- REMAINING: only the PHYSICAL-side bad-mass bound (= ideal bad-mass ≤ 2·numWin/2^cm via normalization:
--- sum_normSq_uc_eval_preserved + cosetBandStateTwo normalization) + the exponent-superposition DataRelabelAgreeOff.
--- The IDEAL bad-mass + coupled bijection — map (va,vy)↦(Cout,Vout) is coupled
--- (Vout=va+Sfwd vy, Cout=vy+Sinv(Vout)), so the PHYSICAL post-state is NOT cosetBandStateTwo; inverting the 2D
--- map off-bad (vy=za−Sinv zy, va=zy−Sfwd vy) to show the off-bad image of W₀×W_rY is W₀×W_targetResidue is the
--- genuinely new engine (NOT a product-factorization; runway offsets couple). IDEAL mass PROVED; the PHYSICAL
--- mass + off-bad agreement still need the bijection. A/B/C + helpers + transport = prerequisites (all landed).
--- Deliverable E (exponent-superposition DataRelabelAgreeOff) deferred until D lands.
+-- ★ Round 34 — the PHYSICAL-side bad-mass bound (the one-pass two-coset off-bad theorem is now COMPLETE:
+--   agreement + BOTH masses):
+#check @FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset.cosetBandStateTwo_normalized
+#check @FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset.ehWindowInPlaceReduced_onePass_twoCoset_total_mass_eq
+#check @FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset.ehWindowInPlaceReduced_onePass_twoCoset_phys_badMass_univ
+#print axioms FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset.ehWindowInPlaceReduced_onePass_twoCoset_phys_badMass_univ
+-- ONE-PASS TWO-COSET OFF-BAD: agreement + physical mass + ideal mass all CLOSED on the actual gate.
+-- REMAINING: only the exponent-superposition DataRelabelAgreeOff wrapper (that control_qft_summed_good_transfer consumes).
+-- The coupled-map bijection (existence + forced) and the OFF-BAD AGREEMENT are CLOSED; the IDEAL bad-mass is
+-- proved. REMAINING: (D) the PHYSICAL-side bad-mass bound (= ideal bad-mass via total-mass equality +
+-- bornWeightOn_eq_of_agree_off_of_total_eq), then the exponent-superposition DataRelabelAgreeOff wrapper that
+-- control_qft_summed_good_transfer consumes.
 
 end FormalRV.Audit.GidneyEkera2021.SemanticLedger
