@@ -737,10 +737,23 @@ namespace FormalRV.Audit.GidneyEkera2021.SemanticLedger
 #check @FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCosetAt.ehWindowInPlaceReducedAt_on_cosetBandStateTwo
 #check @FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCosetAt.ehWindowInPlaceReducedAt_onePass_twoCoset_offBad_univ
 #check @FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCosetAt.ehWindowInPlaceReducedAt_onePass_twoCoset_phys_badMass_univ
---   REMAINING (Deliverable E, later rounds): (i) the exponent-superposition pre-QFT `DataRelabelAgreeOff_R` +
---   summed phys/ideal bad-masses (mirror `…_pre_qft_DataRelabelAgreeOff_R` / `…_pre_qft_{phys,ideal}_badMass_R`);
---   (ii) the `numExpWin`-fold over exponent windows `k` giving `g^e·y mod N`; (iii) the pmDist / QFT ≥1/8−error
---   deviation weld to the EH capstone at the partial-window register widths (align via prefixW ℓ+m / ℓ, NOT nE1·wE).
+-- ★★★ Round 65 — the exponent-superposition wrapper + the literal pre-QFT `DataRelabelAgreeOff` (same file).
+--   `numWin * wM = bits` remains the MULTIPLICATION-window exactness assumption.  **[A/B]** the exponent-register
+--   KRON factorization of the ACTUAL gate action: `cosetBandStateTwoExpSuperRAt`/`…IdealSuperRAt`/`physDataBandTwoAt`/
+--   `dataBandStateTwoAt` + `f_to_vec_footprint_kronV` + `cosetBandStateTwoAt_eq_kron` +
+--   `ehWindowInPlaceReducedAt_on_cosetBandStateTwo_kron` + `uc_eval_cosetBandStateTwoExpSuperRAt_eq_kronSum` (+ ideal
+--   kron-sum).  **[C] HEADLINE** the kron-SWAP machinery (`cosetBandSwapV`/`cosetBand_quot_eqV`/
+--   `permState_swap_kronSum_marginalV`/`combIdxV`/`bandEmbed2At_val`) + `dataBandTwoAt_offBad_R` +
+--   `ehWindowInPlaceReducedAt_onePass_twoCoset_pre_qft_DataRelabelAgreeOff_R` — the literal `DataRelabelAgreeOff`
+--   (σ=1) on the ACTUAL `uc_eval (Gate.toUCom … ehWindowInPlaceReducedAt …)` state (not an abstract state).
+--   **[D-partial]** per-branch data masses `physDataBandTwoAt_twoCosetDataBadYAt_mass_le_R` /
+--   `idealDataBandTwoAt_twoCosetDataBadYAt_mass_le_R` (≤ 2·numWin/2^cm) + `kron_expBasis_bornWeight_eq_dataMass_TwoAt`.
+#check @FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCosetAt.ehWindowInPlaceReducedAt_onePass_twoCoset_pre_qft_DataRelabelAgreeOff_R
+#check @FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCosetAt.physDataBandTwoAt_twoCosetDataBadYAt_mass_le_R
+--   REMAINING (later rounds): (i) the SUMMED pre-QFT phys/ideal bad-masses over the exponent superposition
+--   (`…_pre_qft_{phys,ideal}_badMass_R`, via the marginal collapse) + the pmDist bridge `…_pmDist_le_R`
+--   (`EHTwoBaseFoldPmDist.pmDist_le_of_dataRelabel_masses`); (ii) the `numExpWin`-fold over exponent windows `k`
+--   giving `g^e·y mod N`; (iii) the QFT ≥1/8−error deviation weld at the partial-window register widths.
 --   (4) SAME-OBJECT RESOURCE weld (no resource counting until correct through QFT/success).
 --   (5) the semi-classical/recycling QFT variant vs. the coherent control QFT used here.
 
