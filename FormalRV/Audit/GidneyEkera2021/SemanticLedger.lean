@@ -187,6 +187,7 @@ import FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldSuccess
 import FormalRV.Audit.GidneyEkera2021.EHPartialWindow
 import FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceReducedAt
 import FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCosetAt
+import FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceFoldAt
 import FormalRV.Audit.GidneyEkera2021.EHLookupAddCosetBridge
 import FormalRV.Audit.GidneyEkera2021.ExpWindowPassModN
 import FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced
@@ -759,9 +760,19 @@ namespace FormalRV.Audit.GidneyEkera2021.SemanticLedger
 --   sqrt(4·((∑ₑ‖c e‖²)·(2·numWin/2^cm)))` on the ACTUAL gate, via the GENERIC
 --   `EHTwoBaseFoldPmDist.pmDist_le_of_dataRelabel_masses` + `pmDist_permState_invariant`.
 #check @FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCosetAt.ehWindowInPlaceReducedAt_onePass_twoCoset_pmDist_le_R
---   REMAINING (later rounds): (i) the `numExpWin`-fold over exponent windows `k` (`ehWindowInPlaceReducedFoldAt`,
---   analogue of `EHWindowInPlaceFold`) giving `g^e·y mod N`; (ii) the two-base EH oracle; (iii) the coherent-QFT
---   ≥1/8−error deviation weld at the partial-window register widths (align via prefixW ℓ+m / ℓ, NOT nE1·wE).
+-- ★★★ Round 67 — the variable-width multiplicative FOLD + its t-pass pmDist telescope (EHWindowInPlaceFoldAt.lean).
+--   `numWin*wM=bits` stays the mul-window exactness assumption; no QFT, no resource counting.  `ehWindowInPlaceReducedFoldAt`
+--   (literal `List.foldl` of `ehWindowInPlaceReducedAt` over windows k, base gSchedule k/inverse ginvSchedule k, width w k)
+--   + `_succ`/`_wellTyped`/`_uc_eval_succ`; ideal trajectory `foldIdealStateAt` (residue `mulResidueV w gSchedule N e t`)
+--   + `targetResidueAt_mulResidueV_step`/`mulResidueV_lt`/`foldIdealStateAt_onePass`.  HEADLINE
+--   `ehWindowInPlaceReducedFoldAt_pmDist_le`: the t-pass deviation of the LITERAL folded gate from the ideal residue
+--   trajectory ≤ t·sqrt(4·((∑ₑ‖c e‖²)·(2·numWin/2^cm))), via pmDist_triangle + gate_uc_eval_pmDist_invariant + the R66
+--   one-pass bound + foldIdealStateAt_onePass (unitary-safe pmDist).
+#check @FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceFoldAt.ehWindowInPlaceReducedFoldAt_pmDist_le
+--   REMAINING (later rounds): (i) the TWO-BASE variable-width specialization `ehTwoBaseWindowedInPlaceReducedFoldAt`
+--   over `concatWidths wY wX nY` + `mixedScheduleV` (needs `cFlatV` + `twoBaseFoldIdealTargetStateAt` +
+--   `foldIdealStateAt_mixedSchedule_eq_twoBaseTarget` via `mulResidueV_mixedSchedule_eq_twoBaseTarget`); (ii) the
+--   coherent-QFT ≥1/8−error deviation weld at the partial-window register widths (align via prefixW ℓ+m / ℓ, NOT nE1·wE).
 --   (4) SAME-OBJECT RESOURCE weld (no resource counting until correct through QFT/success).
 --   (5) the semi-classical/recycling QFT variant vs. the coherent control QFT used here.
 

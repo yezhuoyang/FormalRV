@@ -146,5 +146,9 @@ import FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceReducedAt
 -- AGREEMENT `ehWindowInPlaceReducedAt_onePass_twoCoset_offBad_univ` + both bad-masses, the variable-width
 -- analogue of `EHWindowInPlaceTwoCoset`.
 import FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCosetAt
+-- ★ Round 67: the variable-width multiplicative FOLD of `ehWindowInPlaceReducedAt` across exponent windows +
+-- its t-pass pmDist telescope `ehWindowInPlaceReducedFoldAt_pmDist_le` on the literal folded gate — the
+-- partial-window analogue of `EHWindowInPlaceFold` + the pmDist part of `EHTwoBaseFoldPmDist`.
+import FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceFoldAt
 import FormalRV.Shor.SelectedCosetDataRefute
 import FormalRV.Audit.GidneyEkera2021.SemanticLedger
