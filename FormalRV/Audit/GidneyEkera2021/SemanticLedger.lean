@@ -559,8 +559,17 @@ namespace FormalRV.Audit.GidneyEkera2021.SemanticLedger
 --   (3) CONCRETE GE2021 for wE ∤ widths: a PARTIAL-WINDOW oracle variant (last window smaller, register kept at
 --       exactly `n_e = m+2ℓ`) — NOT register-padding (invalid, see above).  A separate syntactic construction.
 --   (4) EH RESTRICTED-SUPPORT discharge of `EHNoWrap S` for concrete GE2021 RSA params (`ℓ = m−20`).
---   (5) syntactic coset-prep weld for the `foldIdealState … 0` prepared input (currently a semantic two-coset
---       prepared state), toward a full circuit from initialization.
+--   (5) FULL SYNTACTIC CIRCUIT FROM |0…0⟩ — the prepared input `foldIdealState … 0` is currently a SEMANTIC
+--       two-coset prepared state.  Round 49 Deliverable A (`foldIdealState_zero_eq_kron`) EXPOSES its shape:
+--       `foldIdealState … 0 = kron_vec (dataBandStateTwo … 0 1 0) (∑ₑ c e • expBasis e)` — (exponent
+--       superposition) ⊗ (two-coset data band, residues 0=accumulator, 1=multiplicand).  REMAINING: a syntactic
+--       prep circuit `prepCircuit` with `uc_eval prepCircuit · |0…0⟩ = foldIdealState … 0`, built from
+--       (a) Hadamards on the exponent register (→ the uniform `∑ₑ c e • |e⟩` for `ehInput`), and (b) TWO
+--       `RunwayPrepCore.cosetStatePrep` circuits (→ `cosetState` at residues 0/1) placed at the accumulator /
+--       multiplicand bands, welded to `dataBandStateTwo`'s interleaved `expMulInputAccOf` footprint layout.
+--       Then replace `foldIdealState … 0` in the capstone with `uc_eval prepCircuit · basis0`.  A substantial
+--       construction (the layout weld), not yet built.
+#check @FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldSuccess.foldIdealState_zero_eq_kron
 --   (4) SAME-OBJECT RESOURCE weld (no resource counting until correct through QFT/success).
 --   (5) the semi-classical/recycling QFT variant vs. the coherent control QFT used here.
 

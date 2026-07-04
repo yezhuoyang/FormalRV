@@ -38,7 +38,11 @@ open FormalRV.Shor.GidneyInPlace.ApproxOp (permState)
 open FormalRV.Audit.GidneyEkera2021.CosetFactoringCircuitPrepared (colReindex)
 open FormalRV.Audit.GidneyEkera2021.EHTwoBaseFold (ehTwoBaseWindowedInPlaceReducedFold mixedSchedule cFlat)
 open FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceFold (foldIdealState)
-open FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced (cosetBandSwap)
+open FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced (cosetBandSwap expBasis mulResidue)
+open FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset
+  (cosetBandStateTwo cosetBandStateTwoExpSuperR cosetBandStateTwo_eq_kron dataBandStateTwo
+   dataBandStateTwo_e_indep)
+open FormalRV.Framework (kron_vec kron_vec_apply kron_vec_smul_right)
 open FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldAdapter
   (flatControlBitReverse adapterDim_eq adapter_post_qft_group_fibre_good_transfer)
 
@@ -283,5 +287,41 @@ theorem adapter_post_qft_physical_good_prob_ge_eighth_of_noWrap_exactWindow_of_d
     hgg hyi hbudget hle hfit0 hfitAll hfitT (Nat.div_mul_cancel hd1) (Nat.div_mul_cancel hd2) ht hnw
 
 #verify_clean FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldSuccess.adapter_post_qft_physical_good_prob_ge_eighth_of_noWrap_exactWindow_of_dvd
+
+/-- **★★ Round 49 Deliverable A — the prepared input `foldIdealState … 0` FACTORS as (two-coset DATA band) ⊗
+    (exponent superposition).**  `foldIdealState … 0 = kron_vec (dataBandStateTwo … 0 1 0) (∑ₑ c e • expBasis e)`:
+    the multiplicand residue at pass 0 is `1` (`mulResidue … 0 = 1`), and the data band is exponent-independent
+    (`dataBandStateTwo_e_indep`), so the exponent register factors out cleanly.  This EXPOSES exactly what a
+    syntactic state-prep circuit must produce from `|0…0⟩`: the exponent superposition `∑ₑ c e • |e⟩` (Hadamards
+    for the uniform `ehInput`), tensored with the two-coset data band holding residues `0` (accumulator) and `1`
+    (multiplicand) — the latter preparable by TWO `RunwayPrepCore.cosetStatePrep` circuits.  The full syntactic
+    prep circuit + its `uc_eval · |0…0⟩ = foldIdealState … 0` weld (matching the interleaved `expMulInputAccOf`
+    footprint layout) is the remaining construction (ledger). -/
+theorem foldIdealState_zero_eq_kron (wE wM bits numWin numExpWin N cm : Nat) (schedule : ℕ → ℕ) (c : ℕ → ℂ) :
+    foldIdealState wE wM bits numWin numExpWin N cm schedule c 0
+      = kron_vec (dataBandStateTwo wE wM bits numWin numExpWin N cm 0 1 0 (fun v => v))
+          (∑ e ∈ Finset.range ((2 ^ wE) ^ numExpWin), c e • expBasis (numExpWin * wE) e) := by
+  have hper : ∀ e,
+      cosetBandStateTwo wE wM bits numWin numExpWin N cm 0 (mulResidue wE schedule N e 0) e
+        = kron_vec (dataBandStateTwo wE wM bits numWin numExpWin N cm 0 1 0 (fun v => v))
+            (expBasis (numExpWin * wE) e) := by
+    intro e
+    rw [show mulResidue wE schedule N e 0 = 1 from rfl, cosetBandStateTwo_eq_kron,
+        dataBandStateTwo_e_indep wE wM bits numWin numExpWin N cm 0 1 e 0 (fun v => v)]
+  unfold foldIdealState cosetBandStateTwoExpSuperR
+  simp_rw [hper]
+  have hdist : kron_vec (dataBandStateTwo wE wM bits numWin numExpWin N cm 0 1 0 (fun v => v))
+        (∑ e ∈ Finset.range ((2 ^ wE) ^ numExpWin), c e • expBasis (numExpWin * wE) e)
+      = ∑ e ∈ Finset.range ((2 ^ wE) ^ numExpWin),
+          kron_vec (dataBandStateTwo wE wM bits numWin numExpWin N cm 0 1 0 (fun v => v))
+            (c e • expBasis (numExpWin * wE) e) := by
+    funext i col
+    rw [Matrix.sum_apply, kron_vec_apply, Matrix.sum_apply, Finset.mul_sum]
+    exact Finset.sum_congr rfl (fun e _ => (kron_vec_apply _ _ i col).symm)
+  rw [hdist]
+  exact Finset.sum_congr rfl (fun e _ =>
+    (kron_vec_smul_right (c e) _ (expBasis (numExpWin * wE) e)).symm)
+
+#verify_clean FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldSuccess.foldIdealState_zero_eq_kron
 
 end FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldSuccess
