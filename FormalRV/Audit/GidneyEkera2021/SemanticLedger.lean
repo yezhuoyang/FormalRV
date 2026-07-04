@@ -183,6 +183,7 @@ import FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldPmDist
 import FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldNorm
 import FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldEnc
 import FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldAdapter
+import FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldSuccess
 import FormalRV.Audit.GidneyEkera2021.EHLookupAddCosetBridge
 import FormalRV.Audit.GidneyEkera2021.ExpWindowPassModN
 import FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced
@@ -525,10 +526,25 @@ namespace FormalRV.Audit.GidneyEkera2021.SemanticLedger
 --   adapter).  The physical measured good-outcome probability of the LITERAL two-base folded oracle followed by
 --   the control-front bit-reversal adapter and the coherent two-register QFT is now welded to the existing EH
 --   group-fibre ledger (`adapter_post_qft_group_fibre_good_transfer`), under `∑ₓ∑ᵧ‖c x y‖² ≤ 1`.
+-- ★★★ Round 46 — the EH-side ≥ 1/8 ingredients + the exact-width BRIDGE toward a physical `≥ 1/8 − error`
+--   capstone.  `EHTwoBaseFoldSuccess.lean`.  (A) the EH uniform input is exactly L²-normalized, i.e. it
+--   satisfies the Round-45 `hcnorm` (with equality); (B) the EH group-fibre good probability `≥ 1/8` is
+--   AVAILABLE from `EHNoWrap` (GE2021 `ℓ = m−20`) via the proven `GroupDominatesEhProb_of_noWrap`; (C) the
+--   exact-width bridge `groupFibre_width_bridge` (proved by `subst` on fresh primed widths — NO cast algebra):
+#check @FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldSuccess.ehInput_normSq_sum_eq_one
+#check @FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldSuccess.eh_group_fibre_good_sum_ge_eighth_of_noWrap
+#check @FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldSuccess.groupFibre_width_bridge
+#print axioms FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldSuccess.eh_group_fibre_good_sum_ge_eighth_of_noWrap
 -- STILL OPEN (honest, with the EXACT remaining steps):
---   (3) EH RESTRICTED SUPPORT + analytic success/no-wrap packaging: the group-fibre good probability floor
---       `GoodGroupFibreSumBound` (Dirichlet, EkeraHastadFaithfulOracleWeld) under the GE2021 `ℓ = m−20`
---       no-wrap regime — NOT yet welded to `adapter_post_qft_group_fibre_good_transfer`'s group-fibre sum.
+--   (3) THE ≥ 1/8 CAPSTONE ASSEMBLY (now UNBLOCKED — every ingredient + the width bridge is proved).  Remaining
+--       is the mechanical weld: instantiate `adapter_post_qft_group_fibre_good_transfer` at `c := ehInput ℓ m`,
+--       `N,g,y_inv := S.N,S.g,S.y_inv`, `nE1·wE = S.ℓ+S.m`, `nE2·wE = S.ℓ`, `eBaseDefault = S.bits`, and
+--       `Good := (goodOutcomes).image (j ↦ combine ⟨j⟩ ⟨kPair j⟩)`; reindex the good-set sum (`Finset.sum_image`
+--       + `kron_vec_combine` injectivity), rewrite each term to `groupFibreSum S j (kPair j)` via
+--       `groupFibre_width_bridge` (`x_high = j`, `x_low = kPair j`), then chain with
+--       `eh_group_fibre_good_sum_ge_eighth_of_noWrap` (`≥ 1/8`) + `ehInput_normSq_sum_eq_one` (`hcnorm`) to get
+--       physical good prob `≥ 1/8 − 2·(nE1+nE2)·sqrt(4·(1·(2·numWin/2^cm)))` under `EHNoWrap S`.
+--   (4) EH RESTRICTED-SUPPORT discharge of `EHNoWrap` for concrete GE2021 RSA params (`ℓ = m−20`).
 --   (4) SAME-OBJECT RESOURCE weld (no resource counting until correct through QFT/success).
 --   (5) the semi-classical/recycling QFT variant vs. the coherent control QFT used here.
 

@@ -132,5 +132,8 @@ import FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldEnc
 -- ★ Round 45: the REAL control-front bit-reversal adapter closes the ideal marginal → group-fibre weld.
 -- Physical good prob of (folded oracle + bit-reversal adapter + coherent QFT) ≥ EH group-fibre good prob − error.
 import FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldAdapter
+-- ★ Round 46: EH-side ≥ 1/8 ingredients — the uniform-input L² normalization, the group-fibre ≥ 1/8 (no-wrap),
+-- and the exact-width `groupFibre_width_bridge` toward a physical `≥ 1/8 − error` capstone (assembly unblocked).
+import FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldSuccess
 import FormalRV.Shor.SelectedCosetDataRefute
 import FormalRV.Audit.GidneyEkera2021.SemanticLedger
