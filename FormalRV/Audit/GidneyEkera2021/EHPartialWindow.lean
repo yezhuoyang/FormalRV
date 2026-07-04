@@ -18,9 +18,12 @@
   Kernel-clean: no `sorry`/`native_decide`/new axioms.
 -/
 import FormalRV.Arithmetic.Windowed.WindowedArith
+import FormalRV.Audit.GidneyEkera2021.EkeraHastadFaithfulOracleWeld
 import FormalRV.Verifier.ProofGate
 
 namespace FormalRV.Audit.GidneyEkera2021.EHPartialWindow
+
+open FormalRV.Audit.GidneyEkera2021.EkeraHastadFaithfulOracleWeld (ehModexpGroupTarget)
 
 open scoped BigOperators
 
@@ -114,19 +117,172 @@ theorem prefixW_partialWidths (wE nfull wlast : ℕ) :
   rw [Finset.sum_congr rfl (fun j hj => if_pos (Finset.mem_range.mp hj)), Finset.sum_const,
       Finset.card_range, smul_eq_mul]
 
-/-! ### Documentation — how the two-base residue and the one-pass reduced in-place theorem generalize.
+/-! ### Deliverable A (round 58) — the TRUE partial-window schedule, with NO zero-width dummy window.
+    `partialWidths … (nfull+1)` above always consumes a final slot; if `L % wE = 0` that slot is zero-width
+    (a dummy circuit pass).  `widthsOf`/`numWindows` fix this: the partial last window exists ONLY when
+    `L % wE ≠ 0`, every consumed width is positive and `≤ wE`, and the exact-window case is recovered. -/
 
-    (1) TWO-BASE RESIDUE.  `EHTwoBaseFold.mulResidue_mixedSchedule_eq_twoBaseTarget` proves, for a FIXED
-    width `wE`, that the mixed-schedule multiplicative residue over the concatenated exponent
-    `x·(2^wE)^nE2 + y` equals `ehModexpGroupTarget g y_inv N x y = (g^x·y_inv^y) % N`, via
-    `Finset.prod_range_add` (split at `nE2`) + `WindowedArith.windowed_exp` per base.  The VARIABLE-WIDTH
-    generalization replaces `window wE`/`windowed_exp` by `windowV w`/`windowedExpV` above and the fixed
-    schedule by two width sub-schedules `w₁` (for `x`, last window `min wE ((ℓ+m) mod wE)`) and `w₂` (for
-    `y`, last window `min wE (ℓ mod wE)`) concatenated; `windowedExpV` on each base gives `g^x` and
-    `y_inv^y`, and the product mod `N` is `ehModexpGroupTarget` verbatim — the ARITHMETIC is unchanged, only
-    the digit widths vary.  `windowedExpV_modProduct` is the per-base modular core.
+/-- The width of the (partial) final window: `L % wE` (present only when nonzero). -/
+def lastWidth (L wE : ℕ) : ℕ := L % wE
 
-    (2) ONE-PASS REDUCED IN-PLACE.  `EHWindowInPlaceReduced.ehWindowInPlaceReduced` and its per-pass
+/-- The number of FULL `wE`-windows. -/
+def numFull (L wE : ℕ) : ℕ := L / wE
+
+/-- The number of consumed windows: `L / wE` full windows, plus one partial iff `L % wE ≠ 0`. -/
+def numWindows (L wE : ℕ) : ℕ := L / wE + (if L % wE = 0 then 0 else 1)
+
+/-- The window-width schedule: full windows `wE` for `j < L / wE`, then the partial `L % wE`.  Consumed only
+    up to `numWindows L wE`, so the trailing `L % wE` slot is used iff it is nonzero. -/
+def widthsOf (L wE : ℕ) : ℕ → ℕ := fun j => if j < L / wE then wE else L % wE
+
+/-- **★★ The true schedule keeps the register at EXACTLY `L` bits** (no padding, no dummy window). -/
+theorem prefixW_widthsOf (L wE : ℕ) (_hwE : 0 < wE) :
+    prefixW (widthsOf L wE) (numWindows L wE) = L := by
+  unfold prefixW widthsOf numWindows
+  by_cases h : L % wE = 0
+  · rw [if_pos h, Nat.add_zero,
+        Finset.sum_congr rfl (fun k hk => if_pos (Finset.mem_range.mp hk)),
+        Finset.sum_const, Finset.card_range, smul_eq_mul]
+    exact Nat.div_mul_cancel (Nat.dvd_of_mod_eq_zero h)
+  · rw [if_neg h, Finset.sum_range_succ, if_neg (lt_irrefl _),
+        Finset.sum_congr rfl (fun k hk => if_pos (Finset.mem_range.mp hk)),
+        Finset.sum_const, Finset.card_range, smul_eq_mul, Nat.mul_comm]
+    exact Nat.div_add_mod L wE
+
+/-- **★ Every consumed window width is positive and `≤ wE`** — so no zero-width circuit pass. -/
+theorem widthsOf_pos_le (L wE : ℕ) (hwE : 0 < wE) (k : ℕ) (hk : k < numWindows L wE) :
+    0 < widthsOf L wE k ∧ widthsOf L wE k ≤ wE := by
+  unfold widthsOf
+  by_cases hkf : k < L / wE
+  · rw [if_pos hkf]; exact ⟨hwE, le_refl _⟩
+  · rw [if_neg hkf]
+    have hmod : L % wE ≠ 0 := by
+      by_contra hc
+      unfold numWindows at hk; rw [if_pos hc, Nat.add_zero] at hk; omega
+    exact ⟨Nat.pos_of_ne_zero hmod, le_of_lt (Nat.mod_lt L hwE)⟩
+
+/-- **★ Exact-window recovery**: when `wE ∣ L`, there is no partial window (`numWindows = L / wE`, all widths `wE`). -/
+theorem widthsOf_exact (L wE : ℕ) (_hwE : 0 < wE) (hdvd : wE ∣ L) :
+    numWindows L wE = L / wE ∧ ∀ k, k < L / wE → widthsOf L wE k = wE := by
+  have h : L % wE = 0 := by obtain ⟨c, rfl⟩ := hdvd; exact Nat.mul_mod_right wE c
+  refine ⟨by unfold numWindows; rw [if_pos h, Nat.add_zero], fun k hk => ?_⟩
+  unfold widthsOf; rw [if_pos hk]
+
+/-! ### Deliverable B (round 58) — the VARIABLE-WIDTH two-base residue THEOREM.  The mixed schedule over the
+    concatenated two-register exponent `x·2^LY + y` (low `y`-windows then high `x`-windows, each of possibly
+    different width) computes the EH group target `(g^x·y_inv^y) % N` — the partial-window analogue of
+    `EHTwoBaseFold.mulResidue_mixedSchedule_eq_twoBaseTarget`, now a THEOREM (not documentation). -/
+
+/-- The concatenated width schedule: the `y`-register widths `wY` on the low `nY` windows, then the
+    `x`-register widths `wX` on the high windows. -/
+def concatWidths (wY wX : ℕ → ℕ) (nY : ℕ) : ℕ → ℕ := fun k => if k < nY then wY k else wX (k - nY)
+
+theorem prefixW_concat_low (wY wX : ℕ → ℕ) (nY k : ℕ) (hk : k ≤ nY) :
+    prefixW (concatWidths wY wX nY) k = prefixW wY k := by
+  unfold prefixW concatWidths
+  exact Finset.sum_congr rfl (fun i hi => by rw [Finset.mem_range] at hi; rw [if_pos (by omega)])
+
+theorem prefixW_concat_high (wY wX : ℕ → ℕ) (nY j : ℕ) :
+    prefixW (concatWidths wY wX nY) (nY + j) = prefixW wY nY + prefixW wX j := by
+  unfold prefixW concatWidths
+  rw [Finset.sum_range_add]
+  congr 1
+  · exact Finset.sum_congr rfl (fun i hi => by rw [Finset.mem_range] at hi; rw [if_pos hi])
+  · exact Finset.sum_congr rfl (fun i _ => by
+      rw [if_neg (by omega), show nY + i - nY = i from by omega])
+
+/-- The LOW windows of the concatenated exponent `x·2^LY + y` (below `nY`) are the windows of `y`. -/
+theorem windowV_concat_low (wY wX : ℕ → ℕ) (nY x y k : ℕ) (hkY : k < nY)
+    (hy : y < 2 ^ prefixW wY nY) :
+    windowV (concatWidths wY wX nY) (x * 2 ^ prefixW wY nY + y) k = windowV wY y k := by
+  have hle : prefixW wY k + wY k ≤ prefixW wY nY := by rw [← prefixW_succ]; exact prefixW_mono wY hkY
+  have hmod : (x * 2 ^ prefixW wY nY + y) % 2 ^ prefixW wY nY = y := by
+    rw [Nat.add_comm, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt hy]
+  have key : windowV wY (x * 2 ^ prefixW wY nY + y) k = windowV wY y k := by
+    rw [← windowV_mod wY (x * 2 ^ prefixW wY nY + y) (prefixW wY nY) k hle, hmod]
+  unfold windowV at key ⊢
+  rw [prefixW_concat_low wY wX nY k (by omega),
+      show concatWidths wY wX nY k = wY k from by unfold concatWidths; rw [if_pos hkY]]
+  exact key
+
+/-- The HIGH windows of the concatenated exponent `x·2^LY + y` (at `nY+j`) are the windows of `x`. -/
+theorem windowV_concat_high (wY wX : ℕ → ℕ) (nY x y j : ℕ) (hy : y < 2 ^ prefixW wY nY) :
+    windowV (concatWidths wY wX nY) (x * 2 ^ prefixW wY nY + y) (nY + j) = windowV wX x j := by
+  have hdiv : (x * 2 ^ prefixW wY nY + y) / 2 ^ (prefixW wY nY + prefixW wX j) = x / 2 ^ prefixW wX j := by
+    rw [pow_add, ← Nat.div_div_eq_div_mul]
+    congr 1
+    rw [Nat.add_comm, Nat.add_mul_div_right _ _ (Nat.two_pow_pos _), Nat.div_eq_of_lt hy, Nat.zero_add]
+  unfold windowV
+  rw [prefixW_concat_high wY wX nY j,
+      show concatWidths wY wX nY (nY + j) = wX j from by
+        unfold concatWidths; rw [if_neg (by omega), show nY + j - nY = j from by omega],
+      hdiv]
+
+/-- The variable-width mixed base schedule: `y_inv` on the low `nY` windows, `g` on the high windows, each
+    weighted by `2^(bit-offset)` — the offset is `prefixW wC k` for the low part and `prefixW wC k − prefixW
+    wC nY` (= the `x`-register offset) for the high part. -/
+def mixedScheduleV (g y_inv : ℕ) (wC : ℕ → ℕ) (nY : ℕ) : ℕ → ℕ :=
+  fun k => if k < nY then y_inv ^ (2 ^ prefixW wC k) else g ^ (2 ^ (prefixW wC k - prefixW wC nY))
+
+/-- The variable-width multiplicative per-window residue recurrence (mod `N`). -/
+def mulResidueV (wC scheduleV : ℕ → ℕ) (N e : ℕ) : ℕ → ℕ
+  | 0 => 1
+  | k + 1 => (mulResidueV wC scheduleV N e k * (scheduleV k) ^ windowV wC e k) % N
+
+theorem mulResidueV_eq_prod_mod (wC scheduleV : ℕ → ℕ) (N e t : ℕ) :
+    mulResidueV wC scheduleV N e t % N
+      = (∏ k ∈ Finset.range t, (scheduleV k) ^ windowV wC e k) % N := by
+  induction t with
+  | zero => simp [mulResidueV]
+  | succ t ih =>
+    show (mulResidueV wC scheduleV N e t * (scheduleV t) ^ windowV wC e t % N) % N = _
+    rw [Nat.mod_mod, Finset.prod_range_succ, Nat.mul_mod, ih, ← Nat.mul_mod]
+
+/-- **★★★ Round 58 HEADLINE (reviewer Deliverable B) — the VARIABLE-WIDTH mixed-schedule residue IS the EH
+    two-base group target.**  For width schedules `wY` (for `y`, `LY = prefixW wY nY` bits) and `wX` (for `x`),
+    the mixed-schedule multiplicative residue over the concatenated exponent `x·2^LY + y` equals
+    `ehModexpGroupTarget g y_inv N x y = (g^x·y_inv^y) % N` — proved for ANY window widths (in particular the
+    exact `LX = ℓ+m`, `LY = ℓ` totals with partial final windows).  `Finset.prod_range_add` split at `nY` +
+    `windowedExpV` per base + the `windowV_concat_low`/`_high` register-window lemmas. -/
+theorem mulResidueV_mixedSchedule_eq_twoBaseTarget (wY wX : ℕ → ℕ) (nX nY g y_inv N x y : ℕ)
+    (hN : 0 < N) (hnX : 0 < nX) (hy : y < 2 ^ prefixW wY nY) (hx : x < 2 ^ prefixW wX nX) :
+    mulResidueV (concatWidths wY wX nY) (mixedScheduleV g y_inv (concatWidths wY wX nY) nY) N
+        (x * 2 ^ prefixW wY nY + y) (nY + nX)
+      = ehModexpGroupTarget g y_inv N x y := by
+  have hlt : mulResidueV (concatWidths wY wX nY) (mixedScheduleV g y_inv (concatWidths wY wX nY) nY) N
+      (x * 2 ^ prefixW wY nY + y) (nY + nX) < N := by
+    obtain ⟨m, hm⟩ : ∃ m, nY + nX = m + 1 := ⟨nY + nX - 1, by omega⟩
+    rw [hm]; exact Nat.mod_lt _ hN
+  have hprod : (∏ k ∈ Finset.range (nY + nX),
+        (mixedScheduleV g y_inv (concatWidths wY wX nY) nY k)
+          ^ windowV (concatWidths wY wX nY) (x * 2 ^ prefixW wY nY + y) k)
+      = y_inv ^ y * g ^ x := by
+    rw [Finset.prod_range_add]
+    congr 1
+    · rw [windowedExpV wY nY y_inv y hy]
+      refine Finset.prod_congr rfl (fun k hk => ?_)
+      rw [Finset.mem_range] at hk
+      simp only [mixedScheduleV, if_pos hk]
+      rw [windowV_concat_low wY wX nY x y k hk hy, ← pow_mul, prefixW_concat_low wY wX nY k (by omega)]
+      congr 1; ring
+    · rw [windowedExpV wX nX g x hx]
+      refine Finset.prod_congr rfl (fun j hj => ?_)
+      rw [Finset.mem_range] at hj
+      simp only [mixedScheduleV, if_neg (by omega : ¬ nY + j < nY)]
+      rw [windowV_concat_high wY wX nY x y j hy, ← pow_mul, prefixW_concat_high wY wX nY j,
+          prefixW_concat_low wY wX nY nY (le_refl _),
+          show prefixW wY nY + prefixW wX j - prefixW wY nY = prefixW wX j from by omega]
+      congr 1; ring
+  rw [← Nat.mod_eq_of_lt hlt, mulResidueV_eq_prod_mod, hprod, ehModexpGroupTarget, Nat.mul_comm]
+
+/-! ### Documentation — how the one-pass reduced in-place SYNTACTIC theorem must generalize.
+
+    (1) TWO-BASE RESIDUE — DONE (above), `mulResidueV_mixedSchedule_eq_twoBaseTarget`: for the concatenated
+    width schedule (`w₂` for `y`, `w₁` for `x`, e.g. `widthsOf (ℓ) wE` / `widthsOf (ℓ+m) wE` with partial final
+    windows), the mixed-schedule variable-width residue over `x·2^LY + y` equals `ehModexpGroupTarget g y_inv N
+    x y`.  The ARITHMETIC is unchanged from the fixed-width `EHTwoBaseFold` version — only the digit widths vary.
+
+    (2) ONE-PASS REDUCED IN-PLACE (the remaining SYNTACTIC step).  `EHWindowInPlaceReduced.ehWindowInPlaceReduced` and its per-pass
     theorems are stated at a FIXED window width `wE` (the QROM lookup address is `wE` bits, `numWin·wM = bits`).
     Generalizing to partial windows requires: (a) the k-th pass reads a `w k`-bit lookup address (variable
     address width, so the lookup table has `2^(w k)` rows on pass `k`), (b) the per-pass residue step uses
@@ -136,6 +292,10 @@ theorem prefixW_partialWidths (wE nfull wlast : ℕ) :
     fix rather than padding: the coherent QFT stays at width `ℓ+m` / `ℓ`, so the exact-window ≥1/8−error
     capstone's `groupFibre_width_bridge` applies at the true register widths. -/
 
+#verify_clean FormalRV.Audit.GidneyEkera2021.EHPartialWindow.prefixW_widthsOf
+#verify_clean FormalRV.Audit.GidneyEkera2021.EHPartialWindow.widthsOf_pos_le
+#verify_clean FormalRV.Audit.GidneyEkera2021.EHPartialWindow.widthsOf_exact
+#verify_clean FormalRV.Audit.GidneyEkera2021.EHPartialWindow.mulResidueV_mixedSchedule_eq_twoBaseTarget
 #verify_clean FormalRV.Audit.GidneyEkera2021.EHPartialWindow.windowedExpansionV
 #verify_clean FormalRV.Audit.GidneyEkera2021.EHPartialWindow.windowedExpV
 #verify_clean FormalRV.Audit.GidneyEkera2021.EHPartialWindow.windowedExpV_modProduct

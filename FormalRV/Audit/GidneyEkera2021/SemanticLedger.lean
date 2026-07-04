@@ -652,6 +652,20 @@ namespace FormalRV.Audit.GidneyEkera2021.SemanticLedger
 --   are documented in the file (arithmetic unchanged, only digit widths vary; register alignment uses the true
 --   `prefixW` totals ℓ+m / ℓ).
 #check @FormalRV.Audit.GidneyEkera2021.EHPartialWindow.windowedExpV
+-- ★★ Round 58 — the TRUE partial-window schedule (no zero-width dummy pass) + the VARIABLE-WIDTH two-base residue
+--   THEOREM.  `widthsOf`/`numWindows` (partial last window ONLY when L%wE≠0; `widthsOf_pos_le`: every consumed
+--   width 0<·≤wE; `prefixW_widthsOf`: register EXACTLY L bits; `widthsOf_exact`: recovers full windows when wE∣L).
+--   HEADLINE `mulResidueV_mixedSchedule_eq_twoBaseTarget`: the variable-width mixed schedule (concatWidths w₂ w₁ nY,
+--   mixedScheduleV base^(2^prefixW), mulResidueV over windowV) over `x·2^LY + y` = `ehModexpGroupTarget g y_inv N x y`
+--   for ANY widths (partial finals included) — the partial-window analogue of EHTwoBaseFold's fixed-wE residue,
+--   via Finset.prod_range_add + windowedExpV + windowV_concat_low/high.
+#check @FormalRV.Audit.GidneyEkera2021.EHPartialWindow.mulResidueV_mixedSchedule_eq_twoBaseTarget
+#check @FormalRV.Audit.GidneyEkera2021.EHPartialWindow.prefixW_widthsOf
+--   REMAINING (the SYNTACTIC variable-offset gate, EHPartialWindow doc (2)): generalize `WindowedExpStep.
+--   expWindowStepOf`/`copyWindowAt` (fixed width wE, exp-window copied from `eBase + k·wE`) to `expWindowStepOfAt`
+--   copying from `eBase + prefixW w k` with local width `w k` — address = windowV w e k, table row for variable wk,
+--   pass well-typedness + branch-sum, then register alignment via `prefixW` totals ℓ+m / ℓ.  Unbuilt (large circuit
+--   layer); the arithmetic core + residue theorem above are its provable prerequisites.
 #check @FormalRV.Audit.GidneyEkera2021.EHPartialWindow.prefixW_partialWidths
 --   (4) SAME-OBJECT RESOURCE weld (no resource counting until correct through QFT/success).
 --   (5) the semi-classical/recycling QFT variant vs. the coherent control QFT used here.
