@@ -859,11 +859,19 @@ namespace FormalRV.Audit.GidneyEkera2021.SemanticLedger
 #check @FormalRV.Audit.GidneyEkera2021.EHMulFootprint.accYSwapVMul_expMulInputAccOfVMul
 #check @FormalRV.Audit.GidneyEkera2021.EHMulFootprint.expWindowStepOfAtMul_wellTyped
 #check @FormalRV.Audit.GidneyEkera2021.EHMulFootprint.expWindowStepOfAtMul_selected_row
---   REMAINING (Round 72 Deliverable D, the mechanical composition next step): the full `Gate.applyNat`
---   branch-sum through the whole 5-gate `expWindowStepOfAtMul` `Gate.seq` (compose the proven
---   `copyMulWindow_places_mulDigit` + `copyWindowAtV_places_windowV` copies into the concatenated lookup address,
---   feed `expTableModNMul_row_actual`), then the variable-mul reduced PASS fold on the bits-wide footprint using
---   `accYSwapVMul_expMulInputAccOfVMul` — this DISCHARGES `numWin*wM=bits` end-to-end.
+-- ★★ Round 73 Deliverable A — the POST-COPY lookup-address DECODE on the REAL copy gates: after the two copies
+--   of `expWindowStepOfAtMul` on a clean-address footprint encoding y at yBase / e at eBase, the lookup address
+--   decodes to the CONCATENATION (bits [0,mulWidths j) = windowV mulWidths y j; bits [mulWidths j, +w k) =
+--   windowV w e k; higher bits clean).  A Gate.applyNat theorem (copyMulWindow_places_mulDigit +
+--   copyWindowAtV_places_windowV welded by copyWindowAt_frame), NOT table arithmetic — the circuit→address bridge.
+#check @FormalRV.Audit.GidneyEkera2021.EHMulFootprint.expWindowStepOfAtMul_postcopy_decode
+--   REMAINING (Round 73 Deliverables B/C/D, the DEEP re-derivation next step): the full `Gate.applyNat`
+--   branch-sum through the whole variable-mul step (the 7 sub-gates mul-copy ; exp-copy ; QROM-read ; adder ;
+--   QROM-read ; exp-uncopy ; mul-uncopy — feed Deliverable A's decoded address into `expTableModNMul_row_actual`
+--   through the lookup-add semantics, over a bits-wide `ExpStepInvVMul` invariant, mirroring the Round-62
+--   `expWindowStepOfAt_branch_step`), then the variable-mul PASS fold + residue `≡ g_k^windowV·y (mod N)` (via
+--   `mulWindowedExpansion`) on the bits-wide footprint using `accYSwapVMul_expMulInputAccOfVMul` — DISCHARGES
+--   `numWin*wM=bits` end-to-end.
 --   Also still open: the from-|0⟩ SYNTACTIC state-prep gate at the partial-window widths (the exponent
 --   leg is a real npar_H circuit; the DATA-coset leg still needs a proved wire-permutation prep gate — see the
 --   fixed-width `EHTwoBaseFoldSuccess` layout weld), and the semi-classical/recycled QFT resource variant.

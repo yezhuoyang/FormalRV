@@ -29,7 +29,8 @@ open FormalRV.Shor.WindowedCircuit (accYSwap writeReg writeReg_at writeReg_frame
 open FormalRV.Audit.GidneyEkera2021.EHPartialWindow
   (encodeReg_offset_bit prefixW windowV copyWindowAtV_places_windowV)
 open FormalRV.Audit.GidneyEkera2021.EHMulPartialWindow
-  (mulWidths copyMulWindow_places_mulDigit expTableModNMul expTableModNMul_row_actual)
+  (mulWidths copyMulWindow_places_mulDigit copyMulWindow_clean_high expTableModNMul expTableModNMul_row_actual)
+open FormalRV.Shor.WindowedCircuit (copyWindowAt_frame ulookup_address_idx_ne)
 
 /-! ### Deliverable A — the bits-wide variable-multiplication footprint. -/
 
@@ -218,6 +219,72 @@ theorem expWindowStepOfAtMul_selected_row (g_k N bits wMmax j : Nat) (w : ℕ �
           * windowV (mulWidths bits wMmax) y j) % N :=
   expTableModNMul_row_actual g_k N bits wMmax j w y e k
 
+/-- **★★★ Deliverable A (Round 73) — the POST-COPY lookup-address DECODE, on the REAL copy gates.**  After the
+    first two gates of `expWindowStepOfAtMul` (the multiplicand copy `copyWindowAt (mulWidths j) (yBase + prefixW
+    mulWidths j) 0 0` then the exponent copy `copyWindowAt (w k) (eBase + prefixW w k) 0 (mulWidths j)`), applied
+    to a clean-address footprint that encodes `y` at `yBase` and `e` at `eBase`, the lookup address decodes to the
+    CONCATENATION of the two variable-window digits: bits `[0, mulWidths j)` hold `windowV (mulWidths) y j`, bits
+    `[mulWidths j, mulWidths j + w k)` hold `windowV w e k`, and every higher bit stays clean.  A `Gate.applyNat`
+    theorem on the real copy gates (`copyMulWindow_places_mulDigit` + `copyWindowAtV_places_windowV`, welded by
+    the `copyWindowAt_frame` disjointness), NOT table arithmetic — the circuit→address bridge feeding
+    `expTableModNMul_row_actual`. -/
+theorem expWindowStepOfAtMul_postcopy_decode (bits wMmax j yBase eBase : Nat) (w : ℕ → ℕ) (y e k : ℕ)
+    (f : Nat → Bool)
+    (hMulSrc : 2 * (0 + (mulWidths bits wMmax) j) ≤ yBase + prefixW (mulWidths bits wMmax) j)
+    (hExpSrc : 2 * ((mulWidths bits wMmax) j + w k) ≤ eBase + prefixW w k)
+    (hCleanLow : ∀ i, i < (mulWidths bits wMmax) j → f (ulookup_address_idx (0 + i)) = false)
+    (hCleanHigh : ∀ r, (mulWidths bits wMmax) j ≤ r → f (ulookup_address_idx r) = false)
+    (hEncY : ∀ i, i < (mulWidths bits wMmax) j →
+      f (yBase + prefixW (mulWidths bits wMmax) j + i) = y.testBit (prefixW (mulWidths bits wMmax) j + i))
+    (hEncE : ∀ i, i < w k → f (eBase + prefixW w k + i) = e.testBit (prefixW w k + i)) :
+    (∀ i, i < (mulWidths bits wMmax) j →
+        Gate.applyNat (copyWindowAt (w k) (eBase + prefixW w k) 0 ((mulWidths bits wMmax) j))
+          (Gate.applyNat (copyWindowAt ((mulWidths bits wMmax) j)
+            (yBase + prefixW (mulWidths bits wMmax) j) 0 0) f)
+          (ulookup_address_idx (0 + i)) = (windowV (mulWidths bits wMmax) y j).testBit i)
+    ∧ (∀ i, i < w k →
+        Gate.applyNat (copyWindowAt (w k) (eBase + prefixW w k) 0 ((mulWidths bits wMmax) j))
+          (Gate.applyNat (copyWindowAt ((mulWidths bits wMmax) j)
+            (yBase + prefixW (mulWidths bits wMmax) j) 0 0) f)
+          (ulookup_address_idx ((mulWidths bits wMmax) j + i)) = (windowV w e k).testBit i)
+    ∧ (∀ r, (mulWidths bits wMmax) j + w k ≤ r →
+        Gate.applyNat (copyWindowAt (w k) (eBase + prefixW w k) 0 ((mulWidths bits wMmax) j))
+          (Gate.applyNat (copyWindowAt ((mulWidths bits wMmax) j)
+            (yBase + prefixW (mulWidths bits wMmax) j) 0 0) f)
+          (ulookup_address_idx r) = false) := by
+  set g1 : Nat → Bool := Gate.applyNat (copyWindowAt ((mulWidths bits wMmax) j)
+    (yBase + prefixW (mulWidths bits wMmax) j) 0 0) f with hg1
+  -- g1 (mul copy) facts: places the mul digit low, is clean high, and frames the exponent source.
+  have hg1_low : ∀ i, i < (mulWidths bits wMmax) j →
+      g1 (ulookup_address_idx (0 + i)) = (windowV (mulWidths bits wMmax) y j).testBit i :=
+    fun i hi => copyMulWindow_places_mulDigit bits wMmax j yBase y f hMulSrc hCleanLow hEncY i hi
+  have hg1_high : ∀ r, (mulWidths bits wMmax) j ≤ r → g1 (ulookup_address_idx r) = false :=
+    fun r hr => copyMulWindow_clean_high bits wMmax j yBase f r (by omega) (hCleanHigh r hr)
+  have hg1_e : ∀ i, i < w k →
+      g1 (eBase + prefixW w k + i) = e.testBit (prefixW w k + i) := by
+    intro i hi
+    rw [hg1, copyWindowAt_frame ((mulWidths bits wMmax) j) (yBase + prefixW (mulWidths bits wMmax) j) 0 0 f
+          (eBase + prefixW w k + i) (fun i' hi' => by unfold ulookup_address_idx; omega)]
+    exact hEncE i hi
+  refine ⟨?_, ?_, ?_⟩
+  · -- mul digit survives the exponent copy (which frames the low address bits)
+    intro i hi
+    rw [copyWindowAt_frame (w k) (eBase + prefixW w k) 0 ((mulWidths bits wMmax) j) g1
+          (ulookup_address_idx (0 + i))
+          (fun i' hi' => ulookup_address_idx_ne (0 + i) ((mulWidths bits wMmax) j + i') (by omega))]
+    exact hg1_low i hi
+  · -- exponent digit is placed by the exponent copy on g1 (clean high, exponent source intact)
+    intro i hi
+    exact copyWindowAtV_places_windowV w k ((mulWidths bits wMmax) j) eBase e g1 hExpSrc
+      (fun i' hi' => hg1_high ((mulWidths bits wMmax) j + i') (by omega)) hg1_e i hi
+  · -- top bits: clean after both copies
+    intro r hr
+    rw [copyWindowAt_frame (w k) (eBase + prefixW w k) 0 ((mulWidths bits wMmax) j) g1
+          (ulookup_address_idx r)
+          (fun i' hi' => ulookup_address_idx_ne r ((mulWidths bits wMmax) j + i') (by omega))]
+    exact hg1_high r (by omega)
+
+#verify_clean FormalRV.Audit.GidneyEkera2021.EHMulFootprint.expWindowStepOfAtMul_postcopy_decode
 #verify_clean FormalRV.Audit.GidneyEkera2021.EHMulFootprint.expWindowStepOfAtMul_wellTyped
 #verify_clean FormalRV.Audit.GidneyEkera2021.EHMulFootprint.expWindowStepOfAtMul_selected_row
 #verify_clean FormalRV.Audit.GidneyEkera2021.EHMulFootprint.expMulInputAccOfVMul_acc
