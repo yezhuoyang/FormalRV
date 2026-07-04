@@ -676,10 +676,18 @@ namespace FormalRV.Audit.GidneyEkera2021.SemanticLedger
 --   k)·(2^wM)^j·v)%N`, `% 2^wk` masks unused high bits).
 #check @FormalRV.Audit.GidneyEkera2021.EHPartialWindow.expWindowStepOfAt_wellTyped
 #check @FormalRV.Audit.GidneyEkera2021.EHPartialWindow.expTableModNV_row_windowV
---   REMAINING (one piece): the STEP BRANCH-SUM `Gate.applyNat (expWindowStepOfAt …) ⟹ ExpStepInv` accumulator
---   shifted by the row — the ~200-line `expStepInvRow_step` re-derivation with the variable copy (NOT a defeq
---   reduction: `0·wE` ≠ `0` for variable wE).  Its verified inputs (address decode, clean frame, table row,
---   pairing) are all landed; then the pass fold + `ehWindowPassReducedAt` wrapper + register align via prefixW ℓ+m/ℓ.
+-- ★★★ Round 61 — the STEP BRANCH-SUM `Gate.applyNat (expWindowStepOfAt …)` (exact-width case, by reduction).
+--   `copyWindowAt_reindex` (window j from srcBase = window 0 from srcBase+j·w) ⟹ `expWindowStepOfAt_exact_eq`
+--   (at wEmax=wk=wE, eOff=k·wE, `expWindowStepOfAt` = the proven `WindowedExpStep.expWindowStepOf`) ⟹
+--   `expWindowStepOfAt_exact_branch_step`: `Gate.applyNat (expWindowStepOfAt A wE wE wM T … (k·wE) j) g` advances
+--   the `ExpStepInv` accumulator by `c·(2^wM)^j·window wM y j` (the lookup row), by reuse of `expStepInvT_step`.
+--   The contract now carries `hwk : wk ≤ wEmax` (exp-address bits fit the fixed lookup region).
+#check @FormalRV.Audit.GidneyEkera2021.EHPartialWindow.expWindowStepOfAt_exact_branch_step
+--   REMAINING (one piece): the GENUINELY variable-width (`wk < wE`) branch-sum — the ~450-line monolithic
+--   `expStepInvRow_step` re-derivation with the variable copy + `wEmax+wM` address width (NOT a defeq reduction
+--   to the fixed step).  All its inputs (address decode `copyWindowAtV_places_windowV`, clean frame, table row
+--   `expTableModNV_row_windowV`, pairing) are verified; then the pass fold + `ehWindowPassReducedAt` wrapper +
+--   register align via prefixW ℓ+m/ℓ.
 --   (4) SAME-OBJECT RESOURCE weld (no resource counting until correct through QFT/success).
 --   (5) the semi-classical/recycling QFT variant vs. the coherent control QFT used here.
 

@@ -20,6 +20,7 @@
 import FormalRV.Arithmetic.Windowed.WindowedArith
 import FormalRV.Arithmetic.Windowed.WindowedExpStep
 import FormalRV.Arithmetic.Windowed.WindowedExpWellTyped
+import FormalRV.Arithmetic.Windowed.WindowedExpInPlaceQ
 import FormalRV.Audit.GidneyEkera2021.EkeraHastadFaithfulOracleWeld
 import FormalRV.Verifier.ProofGate
 
@@ -28,8 +29,9 @@ namespace FormalRV.Audit.GidneyEkera2021.EHPartialWindow
 open FormalRV.Audit.GidneyEkera2021.EkeraHastadFaithfulOracleWeld (ehModexpGroupTarget)
 open FormalRV.Shor.WindowedCircuit
   (copyWindowAt copyWindowAt_copies copyWindowAt_ctrl_ne copyWindowAt_frame ulookup_address_idx_ne
-   copyWindowAt_wellTyped lookupAddAtOf)
+   copyWindowAt_wellTyped lookupAddAtOf expWindowStepOf ExpStepInv expStepInvT_step)
 open FormalRV.BQAlgo (ulookup_address_idx)
+open FormalRV.Shor.WindowedArith (window)
 
 open scoped BigOperators
 
@@ -394,10 +396,12 @@ def expWindowStepOfAt (A : FormalRV.BQAlgo.Adder) (wEmax wk wM : Nat) (T : Nat �
     (copyWindowAt wk (eBase + eOff) 0 wM))
     (copyWindowAt wM yBase j 0)
 
-/-- **★★ Round 60 Deliverable A — the variable-offset step is WELL-TYPED** on `dim` qubits (given the standard
-    copy wire bounds and the lookup-add well-typedness).  A real theorem about the new syntactic `Gate`. -/
+/-- **★★ Round 60/61 Deliverable A/0 — the variable-offset step is WELL-TYPED** on `dim` qubits (given the
+    standard copy wire bounds and the lookup-add well-typedness).  A real theorem about the new syntactic `Gate`.
+    The contract now carries `hwk : wk ≤ wEmax` (round 61): the `wk` copied exponent-address bits `[wM, wM + wk)`
+    lie inside the FIXED lookup address region `[0, wEmax + wM)`, so the copy never writes beyond the lookup. -/
 theorem expWindowStepOfAt_wellTyped (A : FormalRV.BQAlgo.Adder) (wEmax wk wM : Nat) (T : Nat → Nat)
-    (bits q_start yBase eBase eOff j dim : Nat) (h0 : 0 < dim)
+    (bits q_start yBase eBase eOff j dim : Nat) (h0 : 0 < dim) (hwk : wk ≤ wEmax)
     (hMulSrc : ∀ i, i < wM → yBase + j * wM + i < dim)
     (hMulAddr : ∀ i, i < wM → 1 + 2 * (0 + i) < yBase)
     (hExpSrc : ∀ i, i < wk → (eBase + eOff) + 0 * wk + i < dim)
@@ -405,9 +409,50 @@ theorem expWindowStepOfAt_wellTyped (A : FormalRV.BQAlgo.Adder) (wEmax wk wM : N
     (hLa : FormalRV.BQAlgo.Gate.WellTyped dim (lookupAddAtOf A (wEmax + wM) bits T bits q_start)) :
     FormalRV.BQAlgo.Gate.WellTyped dim
       (expWindowStepOfAt A wEmax wk wM T bits q_start yBase eBase eOff j) := by
+  -- the exponent-address bits [wM, wM+wk) fit inside the fixed lookup region [0, wEmax+wM):
+  have _hregion : ∀ i, i < wk → wM + i < wEmax + wM := fun i hi => by omega
   have hMul := copyWindowAt_wellTyped wM yBase j 0 dim h0 hMulSrc hMulAddr
   have hExp := copyWindowAt_wellTyped wk (eBase + eOff) 0 wM dim h0 hExpSrc hExpAddr
   exact ⟨⟨⟨⟨hMul, hExp⟩, hLa⟩, hExp⟩, hMul⟩
+
+/-- **★ Round 61 — `copyWindowAt` depends only on `srcBase + j·w`.**  Window `j` from `srcBase` is window `0`
+    from `srcBase + j·w` — the reindex that lets the variable-offset step meet the fixed-offset step. -/
+theorem copyWindowAt_reindex (w srcBase j aOff : Nat) :
+    copyWindowAt w srcBase j aOff = copyWindowAt w (srcBase + j * w) 0 aOff := by
+  unfold copyWindowAt
+  congr 1
+  funext g i
+  congr 3
+  omega
+
+/-- **★★ Round 61 — the variable-offset step GENERALIZES the fixed-offset step.**  At exact widths
+    (`wEmax = wk = wE`, `eOff = k·wE`), `expWindowStepOfAt` is DEFINITIONALLY `WindowedExpStep.expWindowStepOf`
+    (the exp window is copied from the same wires).  So the new step's action reduces to the proven one. -/
+theorem expWindowStepOfAt_exact_eq (A : FormalRV.BQAlgo.Adder) (wE wM : Nat) (T : Nat → Nat)
+    (bits q_start yBase eBase k j : Nat) :
+    expWindowStepOfAt A wE wE wM T bits q_start yBase eBase (k * wE) j
+      = expWindowStepOf A wE wM T bits q_start yBase eBase k j := by
+  unfold expWindowStepOfAt expWindowStepOf
+  rw [copyWindowAt_reindex wE eBase k wM]
+
+/-- **★★★ Round 61 — the STEP BRANCH-SUM `Gate.applyNat (expWindowStepOfAt …)`.**  Applying the variable-offset
+    step (at exact widths) to an `ExpStepInv` branch state advances the accumulator by the lookup ROW selected by
+    the `j`-th multiplicand window and the exponent window — the `Gate.applyNat`-level branch-sum, obtained by
+    reducing to the proven `expStepInvT_step` via `expWindowStepOfAt_exact_eq`.  (The genuinely variable-width
+    `wk < wE` case is the remaining `~450`-line re-derivation of `expStepInvRow_step`, see doc (2) below.) -/
+theorem expWindowStepOfAt_exact_branch_step (A : FormalRV.BQAlgo.Adder)
+    (wE wM bits c numWin numExpWin y e k : Nat) (T : Nat → Nat) (hwM : 0 < wM) (hk : k < numExpWin)
+    (j : Nat) (hj : j < numWin)
+    (hrow : T (window wM y j + 2 ^ wM * window wE e k) = c * (2 ^ wM) ^ j * window wM y j)
+    (s : Nat) (g : Nat → Bool) (hg : ExpStepInv A wE wM bits numWin numExpWin y e s g) :
+    ExpStepInv A wE wM bits numWin numExpWin y e (s + c * (2 ^ wM) ^ j * window wM y j)
+      (FormalRV.BQAlgo.Gate.applyNat
+        (expWindowStepOfAt A wE wE wM T bits (1 + 2 * (wE + wM))
+          (1 + 2 * (wE + wM) + A.span bits)
+          (1 + 2 * (wE + wM) + A.span bits + numWin * wM) (k * wE) j) g) := by
+  rw [expWindowStepOfAt_exact_eq A wE wM T bits (1 + 2 * (wE + wM)) (1 + 2 * (wE + wM) + A.span bits)
+        (1 + 2 * (wE + wM) + A.span bits + numWin * wM) k j]
+  exact expStepInvT_step A wE wM bits c numWin numExpWin y e k T hwM hk j hj hrow s g hg
 
 /-! ### Documentation — how the one-pass reduced in-place SYNTACTIC theorem must generalize.
 
@@ -440,6 +485,8 @@ theorem expWindowStepOfAt_wellTyped (A : FormalRV.BQAlgo.Adder) (wEmax wk wM : N
 #verify_clean FormalRV.Audit.GidneyEkera2021.EHPartialWindow.copyWindowAtV_clean_high
 #verify_clean FormalRV.Audit.GidneyEkera2021.EHPartialWindow.expTableModNV_row_windowV
 #verify_clean FormalRV.Audit.GidneyEkera2021.EHPartialWindow.expWindowStepOfAt_wellTyped
+#verify_clean FormalRV.Audit.GidneyEkera2021.EHPartialWindow.expWindowStepOfAt_exact_eq
+#verify_clean FormalRV.Audit.GidneyEkera2021.EHPartialWindow.expWindowStepOfAt_exact_branch_step
 #verify_clean FormalRV.Audit.GidneyEkera2021.EHPartialWindow.windowedExpansionV
 #verify_clean FormalRV.Audit.GidneyEkera2021.EHPartialWindow.windowedExpV
 #verify_clean FormalRV.Audit.GidneyEkera2021.EHPartialWindow.windowedExpV_modProduct
