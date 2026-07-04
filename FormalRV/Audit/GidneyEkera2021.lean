@@ -154,5 +154,11 @@ import FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceFoldAt
 -- `permState (cosetBandSwapV)` + `colReindex (adapterDim_eqV)` + `flatControlBitReverse` + `liftedTwoRegQFT`
 -- (`adapter_post_qft_pmDist_leAt`), still on the literal folded gate.
 import FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldAdapterAt
+-- Round 70: the variable-width ideal encoded weld + coherent-QFT group-fibre marginal + physical good-outcome
+-- transfer, and the PARTIAL-WINDOW ≥1/8−error success capstone (no window-divisibility, via `widthsOf`).
+import FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldEncAt
+import FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldNormAt
+import FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldAdapterWeldAt
+import FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldSuccessAt
 import FormalRV.Shor.SelectedCosetDataRefute
 import FormalRV.Audit.GidneyEkera2021.SemanticLedger

@@ -189,6 +189,10 @@ import FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceReducedAt
 import FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCosetAt
 import FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceFoldAt
 import FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldAdapterAt
+import FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldEncAt
+import FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldNormAt
+import FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldAdapterWeldAt
+import FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldSuccessAt
 import FormalRV.Audit.GidneyEkera2021.EHLookupAddCosetBridge
 import FormalRV.Audit.GidneyEkera2021.ExpWindowPassModN
 import FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced
@@ -791,10 +795,23 @@ namespace FormalRV.Audit.GidneyEkera2021.SemanticLedger
 #check @FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldAdapterAt.adapterDim_eqV
 #check @FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldAdapterAt.ehTwoBaseWindowedInPlaceReducedFoldAt_post_qft_pmDist_le
 #check @FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldAdapterAt.adapter_post_qft_pmDist_leAt
---   REMAINING (later rounds): the ideal encoded-state weld + coherent-QFT control marginal at the partial-window
---   widths (port `EHTwoBaseFoldAdapter.adapter_ideal_encoded_weld` / `adapter_ideal_qft_marginal_group_fibre` /
---   `adapter_post_qft_group_fibre_good_transfer` to the `At` layer via `dataBandStateTwoAt` + `ehCosetLabel`),
---   then the ≥1/8−error success capstone.
+-- ★★★ Round 70 — the variable-width ideal encoded weld + coherent-QFT group-fibre marginal + physical
+--   good-outcome transfer, and the PARTIAL-WINDOW ≥1/8−error success capstone.  Deliverables A/B (EncAt),
+--   C/D/E (AdapterWeldAt, + NormAt norm bounds), F (SuccessAt).  The measured-control statistics of the ideal
+--   partial-window oracle — after the honest bit-reversal adapter + coherent QFT — equal the EH group-fibre sum
+--   (D); the physical good prob of the LITERAL folded gate ≥ EH group-fibre good prob − error (E); and, choosing
+--   `widthsOf`, ≥ 1/8 − 2·(nY+nX)·√(4·(2·numWin/2^cm)) under `EHNoWrap S` with NO window-divisibility (F).
+#check @FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldEncAt.encAt_orth_finN
+#check @FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldEncAt.twoBaseFoldIdealTargetStateAt_eq_encKron
+#check @FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldNormAt.pmNorm_foldIdealStateAt_le
+#check @FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldAdapterWeldAt.adapter_ideal_encoded_weldAt
+#check @FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldAdapterWeldAt.adapter_ideal_qft_marginal_group_fibreAt
+#check @FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldAdapterWeldAt.adapter_post_qft_group_fibre_good_transferAt
+#check @FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldSuccessAt.adapter_post_qft_physical_good_prob_ge_eighth_minus_error_exactWidthAt
+#check @FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldSuccessAt.adapter_post_qft_physical_good_prob_ge_eighth_minus_error_partialWindow
+--   REMAINING (later rounds): the from-|0⟩ SYNTACTIC state-prep gate at the partial-window widths (the exponent
+--   leg is a real npar_H circuit; the DATA-coset leg still needs a proved wire-permutation prep gate — see the
+--   fixed-width `EHTwoBaseFoldSuccess` layout weld), and the semi-classical/recycled QFT resource variant.
 --   (4) SAME-OBJECT RESOURCE weld (no resource counting until correct through QFT/success).
 --   (5) the semi-classical/recycling QFT variant vs. the coherent control QFT used here.
 
