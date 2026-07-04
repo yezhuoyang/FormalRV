@@ -601,13 +601,22 @@ namespace FormalRV.Audit.GidneyEkera2021.SemanticLedger
 --   pair-index target a `npar_H(2·cm)`-then-permute prep produces.
 #check @FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldSuccess.dataBandStateTwo_eq_pairIndex_sum
 #check @FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldSuccess.pairIndex_injOn
---   STILL REMAINING (Deliverable C circuit): the permutation gate `permGate reg σ anc` bijecting the H-window
---   onto the `dataEnc2` image.  OBSTRUCTION (a construction gap, NOT soundness): `uc_eval_npar_H_basis0` prepares
---   the uniform superposition on the TOP wires only, but the `dataEnc2` targets scatter nonzero bits across the
---   control wire 0 (fixed 1 — needs X not H), the INTERLEAVED cuccaro augend `{1+2(wE+wM)+2i+1}`, and the separate
---   y-band — no clean top-register/disjoint-ancilla split as `cosetStatePrep`'s `prepDim = 2·(cm+rest)` assumes; a
---   bespoke `prepGate_bridge`-style `Set.BijOn (gateToPerm (permGate …)) hWindow (dataEnc2 image)` for the hostile
---   layout is unbuilt.
+-- ★★ Round 53 — the data-prep circuit is REDUCED to a single window-bijecting gate (reviewer steps 1–2).
+--   `uc_eval_gate_on_hOutput_to_basisSum` — the reusable GENERIC arbitrary-target prep lift (generalizes
+--   `RunwayPrepCore.uc_eval_gate_on_hOutput`, no cosetState collapse): if `gateToPerm g` bijects the H-window onto
+--   ANY target Finset `T`, then `uc_eval (toUCom g) · (npar_H p · |0⟩) = (1/√2^p) • ∑_{t∈T} |t⟩`.
+#check @FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldSuccess.uc_eval_gate_on_hOutput_to_basisSum
+--   `twoCosetDataTargetSet` (= { dataEnc2 … (ja·N)(1+jy·N) : ja,jy<2^cm }), `twoCosetDataTargetSet_card` (= 2^(2·cm)
+--   via pairIndex_injOn), and `dataBandStateTwo_eq_targetSet_uniform` (the data band IS `(1/√2^(2·cm))•∑_T |t⟩`,
+--   EXACTLY the generic lift's output shape at p=2·cm) compose to: any gate g with the H-window→target BijOn
+--   realizes the data prep.
+#check @FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldSuccess.dataBandStateTwo_eq_targetSet_uniform
+--   STILL REMAINING (Deliverable C, reviewer step 4): a CONCRETE gate g (a `permGate`) with `Set.BijOn (gateToPerm g
+--   …) hWindow twoCosetDataTargetSet` — the `prepGate_bridge`-style funbool/`permOnVal` bridge for the interleaved
+--   footprint, unbuilt.  Feasibility notes (informal, next-round guidance): `uc_eval_npar_H_basis0` Hadamards TOP
+--   wires only (interleaved augend / y-band value registers are not top → needs in-place-seed npar_H); a single
+--   permGate needs `anc ≥ reg−1 ≈ 2·bits`, which the tight footprint lacks for large bits → likely SEQUENTIAL
+--   per-coset preps reusing the addend band as swap ancilla.
 --   (4) SAME-OBJECT RESOURCE weld (no resource counting until correct through QFT/success).
 --   (5) the semi-classical/recycling QFT variant vs. the coherent control QFT used here.
 

@@ -54,6 +54,9 @@ open FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset
 open FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced (kron_vec_apply_at expBasis_at_bitRev)
 open FormalRV.Shor.GidneyInPlace.CosetClass (cosetWindow mem_cosetWindow)
 open FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset (dataEnc2_injective)
+open FormalRV.Shor.GidneyInPlace.Capstone.RunwayPrepCore (hWindow npar_H_sum_over_hWindow)
+open FormalRV.Shor.GidneyInPlace.UCEvalBridge (uc_eval_basis_agree)
+open FormalRV.Shor.GidneyInPlace.GatePerm (gateToPerm)
 
 /-- **★ The uniform two-register amplitude is L²-normalized.**  `∑_{x<2^A} ∑_{y<2^B} ‖1/√(2^(A+B))‖² =
     2^A·2^B·(1/2^(A+B)) = 1`.  The generic form behind `ehInput`'s normalization. -/
@@ -619,20 +622,119 @@ theorem pairIndex_injOn (wE wM bits numWin numExpWin N cm : Nat)
 
 #verify_clean FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldSuccess.pairIndex_injOn
 
-/-! ### Round 52 — honest scope of the DATA-prep CIRCUIT (the remaining Deliverable C).
-    `dataBandStateTwo_eq_pairIndex_sum` reduces the target to `∑_{ja,jy<2^cm} (1/√2^cm)² • |dataEnc2 (ja·N)(1+jy·N)⟩`
-    — a uniform superposition over `2^(2·cm)` placed indices (injective, `pairIndex_injOn`), i.e. EXACTLY the shape
-    a Hadamard(`2·cm`)-then-permute prep produces (à la `RunwayPrepCore.uc_eval_gate_on_hOutput`: `npar_H p`
-    output → a `permGate` bijecting the H-window onto the target set).  The permutation circuit itself is the
-    remaining construction, and the OBSTRUCTION is the interleaved footprint (NOT a soundness gap):
-    • `RunwayPrepCore.uc_eval_npar_H_basis0` prepares the uniform superposition on the TOP `p` wires only; the
-      `dataEnc2` targets carry nonzero bits on the CONTROL wire 0 (fixed to 1 — needs X, not H), the INTERLEAVED
-      cuccaro augend band `{1+2(wE+wM)+2i+1}`, and the separate contiguous y-band — no clean top-register /
-      disjoint-swap-ancilla split as `cosetStatePrep`'s `prepDim = 2·(cm+rest)` layout assumes.
-    • A `permGate reg σ anc` (E2RunwaySynthPerm) needs `reg` Nodup, `anc` Nodup+disjoint, `reg.length ≤
-      anc.length+1`; routing the H-support onto the scattered `dataEnc2` wire set requires a bespoke
-      `reg`/`anc`/`σ` and a `prepGate_bridge`-style `Set.BijOn (gateToPerm (permGate …)) hWindow (dataEnc2 image)`
-      — a substantial replication of RunwayPrepCore's funbool/`permOnVal` bridge for the hostile layout, still
-      unbuilt.  The pair-index target + injectivity above are its provable prerequisites (reviewer step 3). -/
+/-! ### Round 53 — the reusable GENERIC arbitrary-target prep lift + the concrete `dataEnc2` target set.
+    (Reviewer's step 1 + step 2.)  These reduce the data-prep circuit to a single window-bijecting gate. -/
+
+/-- **★★ Round 53 Deliverable 1 — the GENERIC arbitrary-target prep lift** (generalizes
+    `RunwayPrepCore.uc_eval_gate_on_hOutput`, dropping the coset-window collapse).  If a gate `g`'s basis
+    permutation `gateToPerm g` bijects the H-window `hWindow rest p` (the support of `npar_H p`) onto ANY target
+    Finset `T`, then applying `uc_eval (toUCom g)` to the `npar_H p` output yields the uniform superposition over
+    `T`.  Reuses `npar_H_sum_over_hWindow`, `uc_eval_basis_agree`, and the `Finset.sum_bij` reindex — no
+    `cosetState`.  This is the reusable engine a data-prep circuit plugs into. -/
+theorem uc_eval_gate_on_hOutput_to_basisSum (g : FormalRV.Framework.Gate) (p rest : Nat) (hp : 0 < p)
+    (hwt : FormalRV.BQAlgo.Gate.WellTyped (p + rest) g)
+    (T : Finset (Fin (2 ^ (p + rest))))
+    (hbij : Set.BijOn (gateToPerm g (p + rest) hwt) (↑(hWindow rest p)) (↑T)) :
+    uc_eval (FormalRV.BQAlgo.Gate.toUCom (p + rest) g)
+        * (uc_eval (FormalRV.Framework.BaseUCom.npar_H p : FormalRV.Framework.BaseUCom (p + rest))
+            * basis0 (p + rest))
+      = ((1 : ℂ) / Real.sqrt (2 ^ p : ℝ)) •
+          ∑ t ∈ T, basis_vector (2 ^ (p + rest)) (t : Nat) := by
+  set σ := gateToPerm g (p + rest) hwt with hσ
+  rw [npar_H_sum_over_hWindow p rest hp, Matrix.mul_smul, Matrix.mul_sum]
+  have hstep : ∀ v ∈ hWindow rest p,
+      uc_eval (FormalRV.BQAlgo.Gate.toUCom (p + rest) g)
+          * basis_vector (2 ^ (p + rest)) (v : Nat)
+        = basis_vector (2 ^ (p + rest)) ((σ v : Fin _) : Nat) :=
+    fun v _ => uc_eval_basis_agree g (p + rest) hwt v
+  rw [Finset.sum_congr rfl hstep]
+  congr 1
+  refine Finset.sum_bij (fun v _ => σ v) ?_ ?_ ?_ ?_
+  · intro v hv
+    exact Finset.mem_coe.mp (hbij.1 (Finset.mem_coe.mpr hv))
+  · intro v _ w _ h
+    exact σ.injective h
+  · intro w hw
+    obtain ⟨v, hv, hvw⟩ := hbij.2.2 (Finset.mem_coe.mpr hw)
+    exact ⟨v, Finset.mem_coe.mp hv, hvw⟩
+  · intro v _
+    rfl
+
+#verify_clean FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldSuccess.uc_eval_gate_on_hOutput_to_basisSum
+
+/-- **★ Round 53 Deliverable 2 — the concrete DATA-prep target set.**  The image of the pair-index placement:
+    `{ dataEnc2 … (ja·N) (1+jy·N) : ja, jy < 2^cm }` — the exact set of computational-basis indices the data band
+    is supported on. -/
+noncomputable def twoCosetDataTargetSet (wE wM bits numWin numExpWin N cm : Nat) :
+    Finset (Fin (2 ^ eBaseDefault wE wM bits numWin)) :=
+  (Finset.range (2 ^ cm) ×ˢ Finset.range (2 ^ cm)).image
+    (fun p => dataEnc2 wE wM bits numWin numExpWin (p.1 * N) (1 + p.2 * N))
+
+/-- **★ Round 53 Deliverable 2 — the target set has cardinality `2^(2·cm)`** (via `pairIndex_injOn`) — exactly the
+    count a window-bijecting permutation gate `Set.BijOn`s the `2^(2·cm)`-element H-window onto. -/
+theorem twoCosetDataTargetSet_card (wE wM bits numWin numExpWin N cm : Nat)
+    (hbits : numWin * wM = bits) (hN : 0 < N) (hfit1 : 1 + (2 ^ cm - 1) * N < 2 ^ bits) :
+    (twoCosetDataTargetSet wE wM bits numWin numExpWin N cm).card = 2 ^ (2 * cm) := by
+  unfold twoCosetDataTargetSet
+  rw [Finset.card_image_of_injOn (pairIndex_injOn wE wM bits numWin numExpWin N cm hbits hN hfit1)]
+  simp only [Finset.card_product, Finset.card_range]
+  rw [← pow_add]
+  congr 1
+  omega
+
+/-- **★★ Round 53 Deliverable 2 — the two-coset data band IS the uniform superposition over the target set.**
+    `dataBandStateTwo … 0 1 0 id = (1/√2^(2·cm)) • ∑_{t ∈ twoCosetDataTargetSet} |t⟩` — EXACTLY the shape the
+    generic prep lift `uc_eval_gate_on_hOutput_to_basisSum` produces at `p = 2·cm`.  So a data-prep circuit is
+    reduced to a single gate whose `gateToPerm` bijects the H-window onto `twoCosetDataTargetSet`.  Combines
+    `dataBandStateTwo_eq_pairIndex_sum` (reindex to `range × range`) with `Finset.sum_image` (injective placement)
+    and the amplitude fold `(1/√2^cm)·(1/√2^cm) = 1/√2^(2·cm)`. -/
+theorem dataBandStateTwo_eq_targetSet_uniform (wE wM bits numWin numExpWin N cm : Nat)
+    (hbits : numWin * wM = bits) (hN : 0 < N)
+    (hfit0 : (2 ^ cm - 1) * N < 2 ^ bits) (hfit1 : 1 + (2 ^ cm - 1) * N < 2 ^ bits) :
+    dataBandStateTwo wE wM bits numWin numExpWin N cm 0 1 0 (fun v => v)
+      = ((1 : ℂ) / Real.sqrt (2 ^ (2 * cm) : ℝ)) •
+          ∑ t ∈ twoCosetDataTargetSet wE wM bits numWin numExpWin N cm,
+            basis_vector (2 ^ eBaseDefault wE wM bits numWin) (t : Nat) := by
+  have hCC : ((1 / Real.sqrt (2 ^ cm : ℝ) : ℝ) : ℂ) * ((1 / Real.sqrt (2 ^ cm : ℝ) : ℝ) : ℂ)
+      = (1 : ℂ) / Real.sqrt (2 ^ (2 * cm) : ℝ) := by
+    rw [← Complex.ofReal_mul]
+    have h1 : (1 / Real.sqrt (2 ^ cm : ℝ)) * (1 / Real.sqrt (2 ^ cm : ℝ)) = 1 / (2 ^ cm : ℝ) := by
+      rw [div_mul_div_comm, one_mul, Real.mul_self_sqrt (by positivity)]
+    have h2 : Real.sqrt (2 ^ (2 * cm) : ℝ) = (2 ^ cm : ℝ) := by
+      rw [show (2 : ℝ) ^ (2 * cm) = ((2 : ℝ) ^ cm) ^ 2 by rw [← pow_mul]; congr 1; omega]
+      exact Real.sqrt_sq (by positivity)
+    rw [h1, h2, Complex.ofReal_div, Complex.ofReal_one]
+  rw [dataBandStateTwo_eq_pairIndex_sum wE wM bits numWin numExpWin N cm hN hfit0 hfit1, twoCosetDataTargetSet,
+      Finset.sum_image (fun p hp q hq h =>
+        pairIndex_injOn wE wM bits numWin numExpWin N cm hbits hN hfit1
+          (Finset.mem_coe.mpr hp) (Finset.mem_coe.mpr hq) h),
+      Finset.sum_product, Finset.smul_sum]
+  refine Finset.sum_congr rfl (fun ja _ => ?_)
+  rw [Finset.smul_sum]
+  refine Finset.sum_congr rfl (fun jy _ => ?_)
+  rw [smul_smul, hCC]
+
+#verify_clean FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldSuccess.dataBandStateTwo_eq_targetSet_uniform
+
+/-! ### Round 53 — the data-prep circuit is now REDUCED to a single window-bijecting gate.
+    `uc_eval_gate_on_hOutput_to_basisSum` (generic engine) + `dataBandStateTwo_eq_targetSet_uniform` compose to:
+
+        (∀ g with `Set.BijOn (gateToPerm g …) (hWindow rest (2·cm)) (twoCosetDataTargetSet …)`)
+          ⟹  uc_eval (Gate.toUCom g) · (uc_eval (npar_H (2·cm)) · basis0) = dataBandStateTwo … 0 1 0 id
+
+    (modulo the `2·cm + rest = eBaseDefault` register-width bookkeeping).  So the ONLY remaining Deliverable-C gap
+    is a concrete gate `g` (a `permGate`) together with its `Set.BijOn (gateToPerm g …) hWindow twoCosetDataTargetSet`
+    (reviewer step 4).  Constructing it is the substantial `prepGate_bridge`-style replication of RunwayPrepCore's
+    funbool/`permOnVal` bridge for the interleaved footprint, still unbuilt, and two concrete design constraints
+    were found while scoping it (informal feasibility analysis, guiding the next round — NOT proven theorems):
+    • `uc_eval_npar_H_basis0` Hadamards the TOP `2·cm` wires only, but the `dataEnc2` value registers (interleaved
+      cuccaro augend `{1+2(wE+wM)+2i+1}`, separate y-band) are NOT the top wires — the seed must be created on each
+      value register in place (an `npar_H`-on-arbitrary-wires generalization), OR routed by the permutation.
+    • a SINGLE `permGate` mapping the H-support onto `twoCosetDataTargetSet` needs `reg ⊇` (source ∪ target) `≈ 2·bits`
+      wires and `anc.length ≥ reg.length−1`; the tight `eBaseDefault` footprint's clean wires (`≈ bits + 2(wE+wM)`,
+      addend/lookup/carry) fall short for large `bits`, so the likely-feasible shape is SEQUENTIAL per-coset preps
+      (augend then y-band) each reusing the addend band as swap ancilla — which again needs the in-place seed above.
+    The generic engine + target set + uniform-superposition equivalence above are the provable prerequisites the
+    concrete gate plugs into (reviewer steps 1–2, done). -/
 
 end FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldSuccess
