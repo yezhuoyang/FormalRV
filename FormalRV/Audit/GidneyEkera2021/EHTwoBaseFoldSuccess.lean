@@ -718,10 +718,11 @@ theorem dataBandStateTwo_eq_targetSet_uniform (wE wM bits numWin numExpWin N cm 
 
 /-- **★★ Round 54 — the permState reindex engine (the layout-weld half).**  `permState σ` of a uniform basis-sum
     over a source set `S` reindexes it by `σ.symm`: if `σ.symm` bijects `S` onto a target set `T`, the result is
-    the uniform basis-sum over `T`.  This is the state-level LAYOUT PLACEMENT: a coset state prepared on one wire
-    layout (`S`) is carried onto another (`T`) by the wire/basis permutation `σ` — the paper-faithful route (the
-    coset math lives in the source state; `σ` is only the placement).  Self-contained (`permState` pull-back +
-    `basis_vector` support + `Finset.sum_bij`); no new Born algebra. -/
+    the uniform basis-sum over `T`.  This is the state-level LAYOUT PLACEMENT: a coset state prepared on one basis
+    layout (`S`) is carried onto another (`T`) by the BASIS permutation `σ` — the paper-faithful route (the coset
+    math lives in the source state; `σ` is only the placement).  (`σ` here is a general basis permutation; whether
+    it is a wire permutation / syntactic gate is a separate question, not asserted.)  Self-contained (`permState`
+    pull-back + `basis_vector` support + `Finset.sum_bij`); no new Born algebra. -/
 theorem permState_uniform_basisSum_reindex {D : Nat} (c : ℂ) (σ : Equiv.Perm (Fin (2 ^ D)))
     (S T : Finset (Fin (2 ^ D))) (hbij : Set.BijOn (⇑σ.symm) (↑S) (↑T)) :
     permState σ (c • ∑ s ∈ S, basis_vector (2 ^ D) (s : Nat))
@@ -898,17 +899,54 @@ theorem dataBandStateTwo_layout_weld (wE wM bits numWin numExpWin N cm : Nat) (h
 
 #verify_clean FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldSuccess.dataBandStateTwo_layout_weld
 
-/-! ### Round 55 — status after the layout state weld (`dataBandStateTwo_layout_weld`, reviewer Goal A+B DONE).
-    The paper-faithful factorization is now a THEOREM: `dataBandStateTwo … 0 1 0 id = permState dataLayoutPerm
+/-- **★★★ Round 56 — the exact-window EH input, factored as (exponent-Hadamard circuit) applied to
+    (PLACEMENT of an ORDINARY contiguous two-coset state) ⊗ |0…0⟩.**  Composes R51's exponent-placement
+    factorization with R55's layout weld: the R48 capstone's literal physical input `foldIdealState …
+    (cFlat wE (ℓ/wE) (ehInput ℓ m)) 0` equals `uc_eval (expPlacementPrep …) · kron_vec (permState dataLayoutPerm
+    contigTwoCosetUniformState) (basis0 …)`.  The exponent register is a REAL Hadamard circuit on `|0…0⟩`; the
+    data register is now the PLACEMENT (`permState dataLayoutPerm`, a basis permutation — see honesty note) of the
+    ordinary contiguous two-coset uniform state (`cosetStatePrep`-preparable).  This is the semantic-level prep
+    assembly; the only non-`uc_eval` piece remaining is a syntactic gate for `dataLayoutPerm` (+ the contiguous
+    source prep). -/
+theorem foldIdealState_ehInput_exactWindow_eq_expPlacement_layout
+    (S : EHWeldSetting) (wE wM bits numWin cm : Nat) (hbits : numWin * wM = bits) (hN : 0 < S.N)
+    (hbe : 2 * bits ≤ eBaseDefault wE wM bits numWin)
+    (hfit0 : (2 ^ cm - 1) * S.N < 2 ^ bits) (hfit1 : 1 + (2 ^ cm - 1) * S.N < 2 ^ bits)
+    (hd1 : wE ∣ (S.ℓ + S.m)) (hd2 : wE ∣ S.ℓ) :
+    foldIdealState wE wM bits numWin ((S.ℓ + S.m) / wE + S.ℓ / wE) S.N cm
+        (mixedSchedule S.g S.y_inv wE (S.ℓ / wE)) (cFlat wE (S.ℓ / wE) (ehInput S.ℓ S.m)) 0
+      = uc_eval (expPlacementPrep wE wM bits numWin ((S.ℓ + S.m) / wE + S.ℓ / wE))
+          * kron_vec
+              (permState
+                (dataLayoutPerm wE wM bits numWin ((S.ℓ + S.m) / wE + S.ℓ / wE) S.N cm hbits hN hbe hfit0 hfit1)
+                (contigTwoCosetUniformState wE wM bits numWin S.N cm))
+              (basis0 (((S.ℓ + S.m) / wE + S.ℓ / wE) * wE)) := by
+  rw [foldIdealState_ehInput_exactWindow_eq_expPlacement_prep S wE wM bits numWin cm hd1 hd2,
+      ← dataBandStateTwo_layout_weld wE wM bits numWin ((S.ℓ + S.m) / wE + S.ℓ / wE) S.N cm
+        hbits hN hbe hfit0 hfit1]
+
+#verify_clean FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldSuccess.foldIdealState_ehInput_exactWindow_eq_expPlacement_layout
+
+/-! ### Round 55/56 — status after the layout state weld (`dataBandStateTwo_layout_weld`, reviewer Goal A+B DONE).
+    The paper-faithful factorization is a THEOREM: `dataBandStateTwo … 0 1 0 id = permState dataLayoutPerm
     contigTwoCosetUniformState`, cleanly separating coset preparation (the contiguous ordinary two-coset source)
-    from footprint PLACEMENT (`dataLayoutPerm`).  REMAINING (reviewer Goal C, gate-level prep reuse — the only
-    remaining step): `uc_eval twoCosetDataPrep · basis0 = dataBandStateTwo …` by (i) preparing
-    `contigTwoCosetUniformState` from `|0…0⟩` (reuse `RunwayPrepCore.cosetStatePrep` for the two ordinary cosets;
-    NOTE a layout-scaling reconciliation — `cosetStatePrep` outputs the coset VALUE in the top bits scaled by
-    `prepScale = 2^(cm+rest)`, vs the contiguous low-bits `ja·N + (1+jy·N)·2^bits` layout here — a further
-    contiguous-placement permutation), and (ii) realizing `dataLayoutPerm` as a SYNTACTIC gate (a wire/basis
-    permutation — the placement is a relabeling, so a `permGate`/SWAP-network with the addend band as ancilla,
-    ancilla-free at the WIRE level).  Coset prep is theoretically standard + negligible (GE2021 main.tex l.1007);
-    the resource-counted object is the windowed lookup-add modexp core, not this placement. -/
+    from footprint PLACEMENT (`dataLayoutPerm`).
+
+    ★ HONESTY (reviewer P1): `dataLayoutPerm` is currently an ARBITRARY basis permutation from
+    `Fintype.equivOfCardEq` / `Equiv.extendSubtype` — its ONLY proved property is the `Set.BijOn source → target`
+    that the weld needs.  It is NOT a proved wire permutation / SWAP network, and NOTHING here proves it is
+    ancilla-free or gives a syntactic-gate realization; do NOT resource-count it.  (Realizing it ancilla-free
+    would require REDEFINING it as a specific WIRE permutation and proving the index theorem
+    `dataLayoutPerm.symm (contigIdx ja jy) = dataEnc2 … (ja·N)(1+jy·N)` — a bit-level construction, currently
+    unproven.  A single arbitrary-permutation `permGate` over the tight `eBaseDefault` footprint would need `reg`
+    = all wires and hence empty `anc`, violating `permGate`'s `reg.length ≤ anc.length+1`; that is precisely why
+    the specific wire permutation, or a scratch-extended prep, is required.)
+
+    REMAINING (reviewer Goal C, gate-level prep): `uc_eval twoCosetDataPrep · basis0 = dataBandStateTwo …` by
+    (i) preparing `contigTwoCosetUniformState` from `|0…0⟩` (reuse `RunwayPrepCore.cosetStatePrep`, with a
+    layout-scaling reconciliation: `cosetStatePrep` outputs the coset VALUE in the top bits scaled by `prepScale`,
+    vs the contiguous low-bits `ja·N + (1+jy·N)·2^bits` layout), and (ii) the syntactic wire-permutation gate for
+    `dataLayoutPerm` (the index theorem above).  Coset prep is theoretically standard + negligible (GE2021 main.tex
+    l.1007); the resource-counted object is the windowed lookup-add modexp core, not this placement. -/
 
 end FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldSuccess

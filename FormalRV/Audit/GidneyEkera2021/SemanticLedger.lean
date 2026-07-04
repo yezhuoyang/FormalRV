@@ -619,6 +619,12 @@ namespace FormalRV.Audit.GidneyEkera2021.SemanticLedger
 --   reindex engine (fed the source→target BijOn, `Fintype.equivOfCardEq`/`Equiv.extendSubtype` à la σ_k) +
 --   `dataBandStateTwo_eq_targetSet_uniform`.
 #check @FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldSuccess.dataBandStateTwo_layout_weld
+-- ★★★ Round 56 — the exact-window EH input, factored toward from-|0…0⟩: the R48 capstone's LITERAL input
+--   `foldIdealState … (cFlat wE (ℓ/wE)(ehInput ℓ m)) 0` = `uc_eval (expPlacementPrep …) · kron_vec (permState
+--   dataLayoutPerm contigTwoCosetUniformState) (basis0 …)` — exponent leg a REAL Hadamard circuit on |0…0⟩, data
+--   leg the PLACEMENT (a basis permutation `permState dataLayoutPerm`, NOT yet a syntactic gate — see honesty
+--   note) of the ordinary contiguous two-coset uniform state.  Composes R51 exponent placement + R55 layout weld.
+#check @FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldSuccess.foldIdealState_ehInput_exactWindow_eq_expPlacement_layout
 -- ★ THEORY FRAMING (GE2021 §2, Zalka coset rep; Gidney 2019 approximate encoded permutations).  Coset-state
 --   preparation is theoretically STANDARD and its cost is NEGLIGIBLE in GE2021 (main.tex l.1007: the quantum part
 --   begins by preparing coset zero/one with runways, a negligible step).  The from-|0…0⟩ syntactic prep is a
@@ -627,11 +633,13 @@ namespace FormalRV.Audit.GidneyEkera2021.SemanticLedger
 --   ADDRESS bits, 1905.07682 l.443), NOT a bespoke prep permutation.  The paper-faithful prep route is: prepare
 --   ORDINARY coset registers (reuse `RunwayPrepCore.cosetStatePrep`), then a LAYOUT PERMUTATION placing them into
 --   the `expMulInputAccOf` footprint — do NOT force coset preparation to happen inside the interleaved Cuccaro
---   layout.  REMAINING (Deliverable C, layout route): (A) a contiguous two-coset source state, (B) the layout
---   permutation index theorem `dataLayoutPerm (contigIdx ja jy) = dataEnc2 … (ja·N)(1+jy·N)` (a WIRE permutation,
---   ancilla-free — resolves the earlier swap-ancilla shortfall), (C) the state weld `permState dataLayoutPerm
---   contig = dataBandStateTwo`, (D) `cosetStatePrep` reuse.  R53's `uc_eval_gate_on_hOutput_to_basisSum` +
---   `dataBandStateTwo_eq_targetSet_uniform` already give the reduction; (B) is the remaining bit-level layout weld.
+--   layout.  DONE (Round 55): the state weld `permState dataLayoutPerm contig = dataBandStateTwo` (Goal C above).
+--   ★ HONESTY (reviewer P1): the current `dataLayoutPerm` is an ARBITRARY basis permutation (`Fintype.equivOfCardEq`
+--   / `Equiv.extendSubtype`), NOT a proved wire permutation / SWAP network; nothing proves it ancilla-free or
+--   gives a syntactic gate — do NOT resource-count it.  REMAINING (gate-level prep): a specific WIRE-permutation
+--   `dataLayoutPerm` + its index theorem `dataLayoutPerm.symm (contigIdx ja jy) = dataEnc2 … (ja·N)(1+jy·N)`
+--   (ancilla-free ONLY if this is proven — currently unproven), and the contiguous-source `cosetStatePrep` reuse
+--   (with the top-bits-scaled vs low-bits layout reconciliation).
 --   (4) SAME-OBJECT RESOURCE weld (no resource counting until correct through QFT/success).
 --   (5) the semi-classical/recycling QFT variant vs. the coherent control QFT used here.
 
