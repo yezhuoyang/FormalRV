@@ -182,6 +182,7 @@ import FormalRV.Audit.GidneyEkera2021.EHTwoBaseFold
 import FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldPmDist
 import FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldNorm
 import FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldEnc
+import FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldAdapter
 import FormalRV.Audit.GidneyEkera2021.EHLookupAddCosetBridge
 import FormalRV.Audit.GidneyEkera2021.ExpWindowPassModN
 import FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced
@@ -505,17 +506,29 @@ namespace FormalRV.Audit.GidneyEkera2021.SemanticLedger
 -- ★★  Round 44 — Deliverable C (DATA side): the ideal target factors as `∑ₓ∑ᵧ c x y • kron_vec (enc (ehCosetLabel
 --   x y)) (expBasis … branch)` — the data factor is literally the orthonormal `enc` at the group-target label:
 #check @FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldEnc.twoBaseFoldIdealTargetState_eq_encKron
+-- ★★★ Round 45 — the CONTROL-side weld is CLOSED via the REAL bit-reversal adapter (open item (2) NOW CLOSED).
+--   The honest correction is a SYNTACTIC circuit `flatControlBitReverse = map_qubits id (bit_reversal_swaps …)`
+--   inserted BEFORE the two-register QFT (`expBasis (a+b) branch = |bitReverseVal branch⟩ ≠ controlBasis` — a
+--   genuine bit-reversal, NOT a cast).  A = per-term adapter action; B = ideal encoded-state weld to
+--   `twoRegLabelEncodedOracleState`; C = ideal (adapter+QFT) marginal = group-fibre sum; D = physical measured
+--   good-outcome bound (adapter-inclusive, `pmDist` unitary-invariant) ≥ group-fibre good prob − Round-44 error:
+#check @FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldAdapter.flatControlBitReverse_kron_term
+#check @FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldAdapter.adapter_ideal_encoded_weld
+#check @FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldAdapter.adapter_ideal_qft_marginal_group_fibre
+#check @FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldAdapter.adapter_post_qft_pmDist_le
+#check @FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldAdapter.adapter_post_qft_measured_good_transfer_normalized
+--   THE HEADLINE — physical good prob of (folded oracle + bit-reversal adapter + coherent QFT) ≥ group-fibre
+--   good prob − 2·(nE1+nE2)·sqrt(4·((∑ₓ∑ᵧ‖c x y‖²)·(2·numWin/2^cm))), under ∑ₓ∑ᵧ‖c x y‖² ≤ 1:
+#check @FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldAdapter.adapter_post_qft_group_fibre_good_transfer
+#print axioms FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldAdapter.adapter_post_qft_group_fibre_good_transfer
+-- CLOSED by Round 45 — item (2) (IDEAL two-coset marginal → group-fibre-sum ledger via the real bit-reversal
+--   adapter).  The physical measured good-outcome probability of the LITERAL two-base folded oracle followed by
+--   the control-front bit-reversal adapter and the coherent two-register QFT is now welded to the existing EH
+--   group-fibre ledger (`adapter_post_qft_group_fibre_good_transfer`), under `∑ₓ∑ᵧ‖c x y‖² ≤ 1`.
 -- STILL OPEN (honest, with the EXACT remaining steps):
---   (2) IDEAL two-coset marginal → group-fibre-sum ledger — the CONTROL-side reindex REMAINS.  Data side DONE
---       (`twoBaseFoldIdealTargetState_eq_encKron`: data factor = orthonormal `enc`; B: `enc_orth_finN`).  The
---       missing bridge is the CONTROL-register reindex `colReindex … (permState cosetBandSwap (…)) =
---       twoRegLabelEncodedOracleState (nE1·wE)(nE2·wE) eBaseDefault (ehCosetLabel …) c enc`: turning
---       `expBasis ((nE1+nE2)·wE) (x·(2^wE)^nE2+y)` into `controlBasis (nE1·wE)(nE2·wE) x y` — a two-register
---       split + bit-reversal of `branch = x·(2^wE)^nE2+y`.  Pointwise bridge exists
---       (`permState_cosetBandSwap_kron_apply`); the summed/endianness weld is not yet built.  Once built,
---       `prob_partial_meas_twoRegLabelEncodedQFTMeasState` (fed `enc_orth_finN`) + `ehCoset_finN_fibreSum_eq_
---       group_fibreSum` compose the ideal post-QFT marginal to the existing group-fibre ledger.
---   (3) EH RESTRICTED SUPPORT + analytic success/no-wrap packaging (GoodGroupFibreSumBound Dirichlet floor).
+--   (3) EH RESTRICTED SUPPORT + analytic success/no-wrap packaging: the group-fibre good probability floor
+--       `GoodGroupFibreSumBound` (Dirichlet, EkeraHastadFaithfulOracleWeld) under the GE2021 `ℓ = m−20`
+--       no-wrap regime — NOT yet welded to `adapter_post_qft_group_fibre_good_transfer`'s group-fibre sum.
 --   (4) SAME-OBJECT RESOURCE weld (no resource counting until correct through QFT/success).
 --   (5) the semi-classical/recycling QFT variant vs. the coherent control QFT used here.
 

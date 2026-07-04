@@ -129,5 +129,8 @@ import FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldPmDist
 -- and the DATA-band encoding `enc` orthonormal over `Fin N` (Deliverable B) + the ideal-target data-side kron.
 import FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldNorm
 import FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldEnc
+-- ★ Round 45: the REAL control-front bit-reversal adapter closes the ideal marginal → group-fibre weld.
+-- Physical good prob of (folded oracle + bit-reversal adapter + coherent QFT) ≥ EH group-fibre good prob − error.
+import FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldAdapter
 import FormalRV.Shor.SelectedCosetDataRefute
 import FormalRV.Audit.GidneyEkera2021.SemanticLedger
