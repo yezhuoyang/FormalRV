@@ -545,13 +545,22 @@ namespace FormalRV.Audit.GidneyEkera2021.SemanticLedger
 #check @FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldSuccess.adapter_goodPair_group_fibre_sum_eq
 #check @FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldSuccess.adapter_post_qft_physical_good_prob_ge_eighth_minus_error_of_noWrap_exactWidth
 #print axioms FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldSuccess.adapter_post_qft_physical_good_prob_ge_eighth_minus_error_of_noWrap_exactWidth
+-- ★★★ Round 48 — CONCRETE-WIDTH success by EXACT WINDOW TILING (`wE ∣ ℓ+m`, `wE ∣ ℓ`): the width hypotheses
+--   of the exact-width capstone are DISCHARGED (`nE1 := (ℓ+m)/wE`, `nE2 := ℓ/wE`, `Nat.div_mul_cancel`; total
+--   register = exactly `n_e = m+2ℓ`).  Physical good prob `≥ 1/8 − error` under `EHNoWrap S`:
+#check @FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldSuccess.adapter_post_qft_physical_good_prob_ge_eighth_of_noWrap_exactWindow_of_dvd
+#print axioms FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldSuccess.adapter_post_qft_physical_good_prob_ge_eighth_of_noWrap_exactWindow_of_dvd
+-- ★ HONEST — register-PADDING (`ℓ+m ≤ nE1·wE`) is INVALID, NOT merely unproven: `qftCtrlAmp a b = kron_vec
+--   (IQFT_matrix a·|x⟩)(IQFT_matrix b·|y⟩)` uses the FULL-width inverse QFT; widening `nE1·wE > ℓ+m` widens the
+--   IQFT and MOVES the QPE good outcomes to `≈ j·2^(nE1·wE−(ℓ+m))`, off the low-bit `goodPairControls` set.
+--   Zeroing off-support COEFFICIENTS does not fix the QFT WIDTH.  The correct concrete paths are exact tiling
+--   (above) or a partial-window oracle keeping the register at exactly `n_e`.
 -- STILL OPEN (honest, with the EXACT remaining steps):
---   (3) CONCRETE GE2021 (padded/partial-window): the capstone is EXACT-WIDTH — it carries `nE1·wE = ℓ+m`,
---       `nE2·wE = ℓ`, `eBaseDefault = bits` as HYPOTHESES.  GE2021's `n_e = m+2ℓ`, `ℓ = m−20` (`GE2021Params`)
---       need NOT be divisible by the window width `wE`, so a PADDED/PARTIAL-WINDOW bridge (pad `ehInput` to
---       the allocated windows, zero outside; embed `goodOutcomes` into the padded control range) is still
---       needed to instantiate the exact-width capstone at concrete GE2021 parameters.
+--   (3) CONCRETE GE2021 for wE ∤ widths: a PARTIAL-WINDOW oracle variant (last window smaller, register kept at
+--       exactly `n_e = m+2ℓ`) — NOT register-padding (invalid, see above).  A separate syntactic construction.
 --   (4) EH RESTRICTED-SUPPORT discharge of `EHNoWrap S` for concrete GE2021 RSA params (`ℓ = m−20`).
+--   (5) syntactic coset-prep weld for the `foldIdealState … 0` prepared input (currently a semantic two-coset
+--       prepared state), toward a full circuit from initialization.
 --   (4) SAME-OBJECT RESOURCE weld (no resource counting until correct through QFT/success).
 --   (5) the semi-classical/recycling QFT variant vs. the coherent control QFT used here.
 

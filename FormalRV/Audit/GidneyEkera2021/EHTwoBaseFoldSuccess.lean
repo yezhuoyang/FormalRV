@@ -234,4 +234,54 @@ theorem adapter_post_qft_physical_good_prob_ge_eighth_minus_error_of_noWrap_exac
 
 #verify_clean FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldSuccess.adapter_post_qft_physical_good_prob_ge_eighth_minus_error_of_noWrap_exactWidth
 
+/-- **★★★ Round 48 — CONCRETE-WIDTH success by EXACT WINDOW TILING (`wE ∣ ℓ+m`, `wE ∣ ℓ`).**  The concrete,
+    parameter-discharged form of the capstone: when the window width `wE` DIVIDES both EH exponent widths, the
+    windows tile them EXACTLY (`nE1 := (ℓ+m)/wE`, `nE2 := ℓ/wE`, so `nE1·wE = ℓ+m`, `nE2·wE = ℓ` by
+    `Nat.div_mul_cancel` — the total exponent register is EXACTLY `n_e = m+2ℓ`).  The width hypotheses of the
+    exact-width capstone are then DISCHARGED, not carried.  Physical good prob `≥ 1/8 − error` under `EHNoWrap S`.
+
+    ★ HONEST NOTE (reviewer Deliverable A–D, register-PADDING, is INVALID):  the alternative "cover" route
+    `ℓ+m ≤ nE1·wE` that PADS the exponent register does NOT work: `qftCtrlAmp a b = kron_vec (IQFT_matrix a·|x⟩)
+    (IQFT_matrix b·|y⟩)` uses the FULL-width inverse QFT, so widening `nE1·wE > ℓ+m` widens the IQFT and MOVES
+    the QPE good outcomes to `≈ j·2^(nE1·wE−(ℓ+m))` (high bits), off the low-bit EH-embedded `goodPairControls`
+    set.  Zeroing the off-support COEFFICIENTS does not fix the QFT WIDTH, so the padded group-fibre bridge is
+    FALSE, not merely unproven.  The correct concrete path is EXACT TILING (this theorem) or a PARTIAL-WINDOW
+    oracle keeping the register at exactly `n_e` (a separate open construction). -/
+theorem adapter_post_qft_physical_good_prob_ge_eighth_of_noWrap_exactWindow_of_dvd
+    (S : EHWeldSetting) (wE wM bits numWin cm ginv y_inv_inv : Nat)
+    (hwE : 0 < wE) (hwM : 0 < wM) (hb1 : 1 ≤ bits) (hbits : numWin * wM = bits)
+    (hnw' : 0 < numWin) (hgg : S.g * ginv % S.N = 1) (hyi : S.y_inv * y_inv_inv % S.N = 1)
+    (hbudget : S.N + (2 ^ cm - 1) * S.N + numWin * S.N ≤ 2 ^ bits)
+    (hd1 : wE ∣ (S.ℓ + S.m)) (hd2 : wE ∣ S.ℓ)
+    (hle : ((S.ℓ + S.m) / wE + S.ℓ / wE) * wE
+        ≤ expTopIdx wE wM bits numWin ((S.ℓ + S.m) / wE + S.ℓ / wE))
+    (hfit0 : (2 ^ cm - 1) * S.N < 2 ^ bits)
+    (hfitAll : ∀ r : Fin S.N, r.val + (2 ^ cm - 1) * S.N < 2 ^ bits)
+    (hfitT : ∀ r, r < S.N → r + (2 ^ cm - 1) * S.N < 2 ^ eBaseDefault wE wM bits numWin)
+    (ht : eBaseDefault wE wM bits numWin = S.bits) (hnw : EHNoWrap S) :
+    (1 / 8 : ℝ) - 2 * (↑((S.ℓ + S.m) / wE + S.ℓ / wE)) * Real.sqrt (4 * (1 * (2 * (numWin : ℝ) / 2 ^ cm)))
+      ≤ ∑ x ∈ goodPairControls S ((S.ℓ + S.m) / wE * wE) (S.ℓ / wE * wE),
+          prob_partial_meas (FormalRV.SQIRPort.basis_vector
+              (2 ^ ((S.ℓ + S.m) / wE * wE + S.ℓ / wE * wE)) x.val)
+            (uc_eval (liftedTwoRegQFT ((S.ℓ + S.m) / wE * wE) (S.ℓ / wE * wE)
+                (eBaseDefault wE wM bits numWin))
+              * (uc_eval (flatControlBitReverse ((S.ℓ + S.m) / wE * wE) (S.ℓ / wE * wE)
+                  (eBaseDefault wE wM bits numWin))
+                  * colReindex (adapterDim_eq wE wM bits numWin ((S.ℓ + S.m) / wE) (S.ℓ / wE)).symm
+                      (permState (cosetBandSwap wE wM bits numWin ((S.ℓ + S.m) / wE + S.ℓ / wE))
+                        (uc_eval (FormalRV.BQAlgo.Gate.toUCom
+                            (expTopIdx wE wM bits numWin ((S.ℓ + S.m) / wE + S.ℓ / wE))
+                            (ehTwoBaseWindowedInPlaceReducedFold wE wM bits S.N numWin ((S.ℓ + S.m) / wE)
+                              (S.ℓ / wE) S.g ginv S.y_inv y_inv_inv))
+                          * foldIdealState wE wM bits numWin ((S.ℓ + S.m) / wE + S.ℓ / wE) S.N cm
+                              (mixedSchedule S.g S.y_inv wE (S.ℓ / wE))
+                              (cFlat wE (S.ℓ / wE) (ehInput S.ℓ S.m)) 0)))) := by
+  have hℓpos : 0 < S.ℓ := S.h_ℓ
+  exact adapter_post_qft_physical_good_prob_ge_eighth_minus_error_of_noWrap_exactWidth S wE wM bits numWin
+    ((S.ℓ + S.m) / wE) (S.ℓ / wE) cm ginv y_inv_inv hwE hwM hb1 hbits hnw'
+    (Nat.div_pos (Nat.le_of_dvd (by omega) hd1) hwE) (Nat.div_pos (Nat.le_of_dvd hℓpos hd2) hwE)
+    hgg hyi hbudget hle hfit0 hfitAll hfitT (Nat.div_mul_cancel hd1) (Nat.div_mul_cancel hd2) ht hnw
+
+#verify_clean FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldSuccess.adapter_post_qft_physical_good_prob_ge_eighth_of_noWrap_exactWindow_of_dvd
+
 end FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldSuccess
