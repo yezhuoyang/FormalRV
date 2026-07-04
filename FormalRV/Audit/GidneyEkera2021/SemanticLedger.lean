@@ -750,10 +750,18 @@ namespace FormalRV.Audit.GidneyEkera2021.SemanticLedger
 --   `idealDataBandTwoAt_twoCosetDataBadYAt_mass_le_R` (≤ 2·numWin/2^cm) + `kron_expBasis_bornWeight_eq_dataMass_TwoAt`.
 #check @FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCosetAt.ehWindowInPlaceReducedAt_onePass_twoCoset_pre_qft_DataRelabelAgreeOff_R
 #check @FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCosetAt.physDataBandTwoAt_twoCosetDataBadYAt_mass_le_R
---   REMAINING (later rounds): (i) the SUMMED pre-QFT phys/ideal bad-masses over the exponent superposition
---   (`…_pre_qft_{phys,ideal}_badMass_R`, via the marginal collapse) + the pmDist bridge `…_pmDist_le_R`
---   (`EHTwoBaseFoldPmDist.pmDist_le_of_dataRelabel_masses`); (ii) the `numExpWin`-fold over exponent windows `k`
---   giving `g^e·y mod N`; (iii) the QFT ≥1/8−error deviation weld at the partial-window register widths.
+-- ★★★ Round 66 — the SUMMED pre-QFT bad masses + the ONE-PASS pmDist bound on the ACTUAL gate (same file).
+--   Port of the fixed-width R37/R42 pattern to the `At` layer (`numWin*wM=bits` still the mul-window assumption).
+--   Marginal collapses `physMarginal_collapse_R_TwoAt`/`idealMarginal_collapse_R_TwoAt` (via `expBasis_sum_collapse`)
+--   + `sum_cast_twoCosetDataBadYAt` + the summed bad masses `…_pre_qft_{phys,ideal}_badMass_R`
+--   (both ≤ (∑ₑ‖c e‖²)·(2·numWin/2^cm)) → HEADLINE `ehWindowInPlaceReducedAt_onePass_twoCoset_pmDist_le_R`:
+--   `pmDist (uc_eval (Gate.toUCom … ehWindowInPlaceReducedAt …) · cosetBandStateTwoExpSuperRAt) idealSuperR ≤
+--   sqrt(4·((∑ₑ‖c e‖²)·(2·numWin/2^cm)))` on the ACTUAL gate, via the GENERIC
+--   `EHTwoBaseFoldPmDist.pmDist_le_of_dataRelabel_masses` + `pmDist_permState_invariant`.
+#check @FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCosetAt.ehWindowInPlaceReducedAt_onePass_twoCoset_pmDist_le_R
+--   REMAINING (later rounds): (i) the `numExpWin`-fold over exponent windows `k` (`ehWindowInPlaceReducedFoldAt`,
+--   analogue of `EHWindowInPlaceFold`) giving `g^e·y mod N`; (ii) the two-base EH oracle; (iii) the coherent-QFT
+--   ≥1/8−error deviation weld at the partial-window register widths (align via prefixW ℓ+m / ℓ, NOT nE1·wE).
 --   (4) SAME-OBJECT RESOURCE weld (no resource counting until correct through QFT/success).
 --   (5) the semi-classical/recycling QFT variant vs. the coherent control QFT used here.
 
