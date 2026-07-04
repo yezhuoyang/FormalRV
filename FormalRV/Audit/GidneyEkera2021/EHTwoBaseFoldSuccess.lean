@@ -52,7 +52,8 @@ open FormalRV.QFT.TwoRegisterQFT (uc_eval_map_qubits_shift_kron_vec)
 open FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset
   (dataEnc2 bandEmbed2 bandEmbed2_val cosetBandStateTwo_apply_embed2)
 open FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced (kron_vec_apply_at expBasis_at_bitRev)
-open FormalRV.Shor.GidneyInPlace.CosetClass (cosetWindow)
+open FormalRV.Shor.GidneyInPlace.CosetClass (cosetWindow mem_cosetWindow)
+open FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset (dataEnc2_injective)
 
 /-- **★ The uniform two-register amplitude is L²-normalized.**  `∑_{x<2^A} ∑_{y<2^B} ‖1/√(2^(A+B))‖² =
     2^A·2^B·(1/2^(A+B)) = 1`.  The generic form behind `ehInput`'s normalization. -/
@@ -519,5 +520,119 @@ theorem foldIdealState_ehInput_exactWindow_eq_expPlacement_prep
     strided/interleaved `expMulInputAccOf` footprint (Deliverable C) — its placed-basis-sum target is exhibited by
     `dataBandStateTwo_eq_dataEnc2_basisSum`, but the reindex from two contiguous `RunwayPrepCore.cosetStatePrep`
     outputs onto the interleaved augend band is unbuilt (ledger item 5). -/
+
+/-! ### Round 52 — the DATA-prep target in prep-consumable form (the reviewer's "finite support lemmas").
+    Toward the actual data-prep circuit `uc_eval twoCosetDataPrep · basis0 (eBaseDefault …) = dataBandStateTwo …
+    0 1 0 id`, these lemmas rewrite the two-coset data band as an EXPLICIT uniform superposition over the placed
+    indices `dataEnc2 … (ja·N) (1+jy·N)` for `ja, jy < 2^cm` — the accumulator value `ja·N` (residue 0) and the
+    multiplicand value `1+jy·N` (residue 1), exactly the pair-index target a Hadamard(`2·cm`)+permutation prep
+    produces — and prove that placement is injective (`|target| = 2^(2·cm)`, the cardinality a window-permutation
+    needs).  The remaining gap is the permutation circuit itself (see the honest note below). -/
+
+/-- **★ Round 52 — coset-window sum reindexed to `range (2^cm)`.**  A sum over the coset window
+    `cosetWindow (2^bits) N cm r` of any function of the representative's Nat value equals the sum over
+    `j ∈ range (2^cm)` of the value `r + j·N` — the window is exactly `{r + j·N : j < 2^cm}`
+    (`mem_cosetWindow`), reindexed by the clean map `j ↦ ⟨r + j·N⟩` (no division). -/
+theorem sum_cosetWindow_eq_range {M : Type*} [AddCommMonoid M] (bits N cm r : Nat)
+    (hN : 0 < N) (hfit : r + (2 ^ cm - 1) * N < 2 ^ bits) (g0 : Nat → M) :
+    ∑ v ∈ cosetWindow (2 ^ bits) N cm r, g0 (v : Nat)
+      = ∑ j ∈ Finset.range (2 ^ cm), g0 (r + j * N) := by
+  have hbound : ∀ j : Fin (2 ^ cm), r + j.val * N < 2 ^ bits := by
+    intro j
+    have hjle : j.val * N ≤ (2 ^ cm - 1) * N :=
+      Nat.mul_le_mul (by have := j.isLt; omega) (le_refl N)
+    omega
+  rw [← Fin.sum_univ_eq_sum_range (fun j => g0 (r + j * N)) (2 ^ cm)]
+  refine (Finset.sum_bij (fun (j : Fin (2 ^ cm)) _ => (⟨r + j.val * N, hbound j⟩ : Fin (2 ^ bits)))
+      ?_ ?_ ?_ ?_).symm
+  · intro j _
+    rw [mem_cosetWindow (2 ^ bits) N cm r hN]
+    exact ⟨j.val, j.isLt, rfl⟩
+  · intro j _ j' _ hjj
+    have hval : r + j.val * N = r + j'.val * N := congrArg Fin.val hjj
+    exact Fin.ext (Nat.eq_of_mul_eq_mul_right hN (by omega))
+  · intro v hv
+    obtain ⟨j, hj, hjeq⟩ := (mem_cosetWindow (2 ^ bits) N cm r hN v).mp hv
+    exact ⟨⟨j, hj⟩, Finset.mem_univ _, Fin.ext hjeq.symm⟩
+  · intro j _
+    rfl
+
+/-- **★ Round 52 — the two-coset window double sum reindexed to `range (2^cm) × range (2^cm)`.** -/
+theorem sum_cosetWindow2_eq_range2 {M : Type*} [AddCommMonoid M] (bits N cm : Nat)
+    (hN : 0 < N) (hfit0 : (2 ^ cm - 1) * N < 2 ^ bits) (hfit1 : 1 + (2 ^ cm - 1) * N < 2 ^ bits)
+    (h : Nat → Nat → M) :
+    (∑ va ∈ cosetWindow (2 ^ bits) N cm 0, ∑ vy ∈ cosetWindow (2 ^ bits) N cm 1,
+        h (va : Nat) (vy : Nat))
+      = ∑ ja ∈ Finset.range (2 ^ cm), ∑ jy ∈ Finset.range (2 ^ cm), h (ja * N) (1 + jy * N) := by
+  rw [sum_cosetWindow_eq_range bits N cm 0 hN (by simpa using hfit0)
+        (fun a => ∑ vy ∈ cosetWindow (2 ^ bits) N cm 1, h a (vy : Nat))]
+  refine Finset.sum_congr rfl (fun ja _ => ?_)
+  rw [sum_cosetWindow_eq_range bits N cm 1 hN hfit1 (fun b => h (0 + ja * N) b), Nat.zero_add]
+
+/-- **★★ Round 52 HEADLINE — the two-coset DATA band as an explicit placed pair-index superposition.**
+    `dataBandStateTwo … 0 1 0 id` is EXACTLY a `(1/√2^cm)²`-uniform superposition over the placed indices
+    `dataEnc2 … (ja·N) (1+jy·N)`, `ja, jy < 2^cm`: the accumulator carries residue-0 value `ja·N`, the
+    multiplicand residue-1 value `1+jy·N` — the concrete pair-index target a `npar_H(2·cm)`-then-place prep must
+    realize (reviewer's step 2).  Combines `dataBandStateTwo_eq_dataEnc2_basisSum` with the window reindex. -/
+theorem dataBandStateTwo_eq_pairIndex_sum (wE wM bits numWin numExpWin N cm : Nat)
+    (hN : 0 < N) (hfit0 : (2 ^ cm - 1) * N < 2 ^ bits) (hfit1 : 1 + (2 ^ cm - 1) * N < 2 ^ bits) :
+    dataBandStateTwo wE wM bits numWin numExpWin N cm 0 1 0 (fun v => v)
+      = ∑ ja ∈ Finset.range (2 ^ cm), ∑ jy ∈ Finset.range (2 ^ cm),
+          ((1 / Real.sqrt (2 ^ cm) : ℝ) : ℂ) • ((1 / Real.sqrt (2 ^ cm) : ℝ) : ℂ) •
+            basis_vector (2 ^ eBaseDefault wE wM bits numWin)
+              (dataEnc2 wE wM bits numWin numExpWin (ja * N) (1 + jy * N)).val := by
+  rw [dataBandStateTwo_eq_dataEnc2_basisSum]
+  exact sum_cosetWindow2_eq_range2 bits N cm hN hfit0 hfit1
+    (fun a b => ((1 / Real.sqrt (2 ^ cm) : ℝ) : ℂ) • ((1 / Real.sqrt (2 ^ cm) : ℝ) : ℂ) •
+      basis_vector (2 ^ eBaseDefault wE wM bits numWin)
+        (dataEnc2 wE wM bits numWin numExpWin a b).val)
+
+#verify_clean FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldSuccess.dataBandStateTwo_eq_pairIndex_sum
+
+/-- **★★ Round 52 — the placed pair-index target is INJECTIVE** (so its image has cardinality `2^(2·cm)`, the
+    count a window-bijecting permutation gate needs).  `(ja, jy) ↦ dataEnc2 … (ja·N) (1+jy·N)` is injective on
+    `[0,2^cm) × [0,2^cm)`: `N > 0` recovers `(ja, jy)` from the accumulator/multiplicand values, and
+    `dataEnc2_injective` recovers the value pair from the placed footprint index. -/
+theorem pairIndex_injOn (wE wM bits numWin numExpWin N cm : Nat)
+    (hbits : numWin * wM = bits) (hN : 0 < N) (hfit1 : 1 + (2 ^ cm - 1) * N < 2 ^ bits) :
+    Set.InjOn (fun p : ℕ × ℕ => dataEnc2 wE wM bits numWin numExpWin (p.1 * N) (1 + p.2 * N))
+      (↑(Finset.range (2 ^ cm) ×ˢ Finset.range (2 ^ cm))) := by
+  intro p hp q hq hpq
+  simp only [Finset.mem_coe, Finset.mem_product, Finset.mem_range] at hp hq
+  have hbnd : ∀ a : ℕ, a < 2 ^ cm → a * N < 2 ^ bits := fun a ha => by
+    have : a * N ≤ (2 ^ cm - 1) * N := Nat.mul_le_mul (by omega) (le_refl N)
+    omega
+  have hbnd1 : ∀ a : ℕ, a < 2 ^ cm → 1 + a * N < 2 ^ bits := fun a ha => by
+    have : a * N ≤ (2 ^ cm - 1) * N := Nat.mul_le_mul (by omega) (le_refl N)
+    omega
+  -- apply dataEnc2_injective to the pair equation stated with the encoding function applied to the pairs
+  have key : (fun r : Fin (2 ^ bits) × Fin (2 ^ bits) =>
+        dataEnc2 wE wM bits numWin numExpWin (r.1 : Nat) (r.2 : Nat))
+        (⟨p.1 * N, hbnd p.1 hp.1⟩, ⟨1 + p.2 * N, hbnd1 p.2 hp.2⟩)
+      = (fun r : Fin (2 ^ bits) × Fin (2 ^ bits) =>
+        dataEnc2 wE wM bits numWin numExpWin (r.1 : Nat) (r.2 : Nat))
+        (⟨q.1 * N, hbnd q.1 hq.1⟩, ⟨1 + q.2 * N, hbnd1 q.2 hq.2⟩) := hpq
+  have hpair := dataEnc2_injective wE wM bits numWin numExpWin hbits key
+  have h1 : p.1 * N = q.1 * N := congrArg Fin.val (congrArg Prod.fst hpair)
+  have h2 : 1 + p.2 * N = 1 + q.2 * N := congrArg Fin.val (congrArg Prod.snd hpair)
+  exact Prod.ext (Nat.eq_of_mul_eq_mul_right hN h1) (Nat.eq_of_mul_eq_mul_right hN (by omega))
+
+#verify_clean FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldSuccess.pairIndex_injOn
+
+/-! ### Round 52 — honest scope of the DATA-prep CIRCUIT (the remaining Deliverable C).
+    `dataBandStateTwo_eq_pairIndex_sum` reduces the target to `∑_{ja,jy<2^cm} (1/√2^cm)² • |dataEnc2 (ja·N)(1+jy·N)⟩`
+    — a uniform superposition over `2^(2·cm)` placed indices (injective, `pairIndex_injOn`), i.e. EXACTLY the shape
+    a Hadamard(`2·cm`)-then-permute prep produces (à la `RunwayPrepCore.uc_eval_gate_on_hOutput`: `npar_H p`
+    output → a `permGate` bijecting the H-window onto the target set).  The permutation circuit itself is the
+    remaining construction, and the OBSTRUCTION is the interleaved footprint (NOT a soundness gap):
+    • `RunwayPrepCore.uc_eval_npar_H_basis0` prepares the uniform superposition on the TOP `p` wires only; the
+      `dataEnc2` targets carry nonzero bits on the CONTROL wire 0 (fixed to 1 — needs X, not H), the INTERLEAVED
+      cuccaro augend band `{1+2(wE+wM)+2i+1}`, and the separate contiguous y-band — no clean top-register /
+      disjoint-swap-ancilla split as `cosetStatePrep`'s `prepDim = 2·(cm+rest)` layout assumes.
+    • A `permGate reg σ anc` (E2RunwaySynthPerm) needs `reg` Nodup, `anc` Nodup+disjoint, `reg.length ≤
+      anc.length+1`; routing the H-support onto the scattered `dataEnc2` wire set requires a bespoke
+      `reg`/`anc`/`σ` and a `prepGate_bridge`-style `Set.BijOn (gateToPerm (permGate …)) hWindow (dataEnc2 image)`
+      — a substantial replication of RunwayPrepCore's funbool/`permOnVal` bridge for the hostile layout, still
+      unbuilt.  The pair-index target + injectivity above are its provable prerequisites (reviewer step 3). -/
 
 end FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldSuccess

@@ -593,10 +593,21 @@ namespace FormalRV.Audit.GidneyEkera2021.SemanticLedger
 --     (the exponent leg) is now a syntactic circuit acting on |0…0⟩.
 #check @FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldSuccess.foldIdealState_zero_eq_expPlacement_prep
 #check @FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldSuccess.foldIdealState_ehInput_exactWindow_eq_expPlacement_prep
---   REMAINING (the hard core): the DATA-band prep circuit `uc_eval dataPrep · |0…0⟩ = dataBandStateTwo … 0 1 0 id`
---   — the reindex from two contiguous `RunwayPrepCore.cosetStatePrep` outputs (contiguous top-bits coset) onto the
---   INTERLEAVED cuccaro augend band `{eBase-region + 2i+1}` + separate multiplicand band, with controls/ancillas
---   fixed — has no existing factorization and is unbuilt (Deliverable C).
+--   REMAINING (the hard core): the DATA-band prep circuit `uc_eval dataPrep · |0…0⟩ = dataBandStateTwo … 0 1 0 id`.
+-- ★★ Round 52 — the DATA-prep target is now pinned to prep-consumable form (the reviewer's "prove-first" support
+--   lemmas): `dataBandStateTwo … 0 1 0 id` is EXACTLY a `(1/√2^cm)²`-uniform superposition over `2^(2·cm)` placed
+--   indices `dataEnc2 … (ja·N) (1+jy·N)` (`ja, jy < 2^cm`), and that placement is INJECTIVE (so the target set has
+--   cardinality `2^(2·cm)` — the count a window-bijecting permutation gate needs).  This is the concrete
+--   pair-index target a `npar_H(2·cm)`-then-permute prep produces.
+#check @FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldSuccess.dataBandStateTwo_eq_pairIndex_sum
+#check @FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldSuccess.pairIndex_injOn
+--   STILL REMAINING (Deliverable C circuit): the permutation gate `permGate reg σ anc` bijecting the H-window
+--   onto the `dataEnc2` image.  OBSTRUCTION (a construction gap, NOT soundness): `uc_eval_npar_H_basis0` prepares
+--   the uniform superposition on the TOP wires only, but the `dataEnc2` targets scatter nonzero bits across the
+--   control wire 0 (fixed 1 — needs X not H), the INTERLEAVED cuccaro augend `{1+2(wE+wM)+2i+1}`, and the separate
+--   y-band — no clean top-register/disjoint-ancilla split as `cosetStatePrep`'s `prepDim = 2·(cm+rest)` assumes; a
+--   bespoke `prepGate_bridge`-style `Set.BijOn (gateToPerm (permGate …)) hWindow (dataEnc2 image)` for the hostile
+--   layout is unbuilt.
 --   (4) SAME-OBJECT RESOURCE weld (no resource counting until correct through QFT/success).
 --   (5) the semi-classical/recycling QFT variant vs. the coherent control QFT used here.
 
