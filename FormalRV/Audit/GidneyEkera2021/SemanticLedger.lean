@@ -769,10 +769,20 @@ namespace FormalRV.Audit.GidneyEkera2021.SemanticLedger
 --   trajectory ≤ t·sqrt(4·((∑ₑ‖c e‖²)·(2·numWin/2^cm))), via pmDist_triangle + gate_uc_eval_pmDist_invariant + the R66
 --   one-pass bound + foldIdealStateAt_onePass (unitary-safe pmDist).
 #check @FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceFoldAt.ehWindowInPlaceReducedFoldAt_pmDist_le
---   REMAINING (later rounds): (i) the TWO-BASE variable-width specialization `ehTwoBaseWindowedInPlaceReducedFoldAt`
---   over `concatWidths wY wX nY` + `mixedScheduleV` (needs `cFlatV` + `twoBaseFoldIdealTargetStateAt` +
---   `foldIdealStateAt_mixedSchedule_eq_twoBaseTarget` via `mulResidueV_mixedSchedule_eq_twoBaseTarget`); (ii) the
---   coherent-QFT ≥1/8−error deviation weld at the partial-window register widths (align via prefixW ℓ+m / ℓ, NOT nE1·wE).
+-- ★★★ Round 68 — the TWO-BASE variable-width specialization of the fold (same file EHWindowInPlaceFoldAt.lean).
+--   `numWin*wM=bits` stays the mul-window assumption; no QFT, no resource counting.  `cFlatV` (flatten (x,y) by
+--   e=x·2^LY+y) + `cFlatV_normSq_sum`; `ehTwoBaseWindowedInPlaceReducedFoldAt` (fold over `concatWidths wY wX nY`
+--   + `mixedScheduleV`); `twoBaseFoldIdealTargetStateAt` (per-branch residue = `ehModexpGroupTarget g y_inv N x y`);
+--   `foldIdealStateAt_mixedSchedule_eq_twoBaseTarget` (the ideal fold state IS the EH target, via
+--   `mulResidueV_mixedSchedule_eq_twoBaseTarget` + the `cFlatV` reindex).  HEADLINE
+--   `ehTwoBaseWindowedInPlaceReducedFoldAt_pmDist_le`: `pmDist (uc_eval (Gate.toUCom … ehTwoBaseWindowedInPlaceReducedFoldAt)
+--   · idealState 0) (twoBaseFoldIdealTargetStateAt) ≤ (nY+nX)·sqrt(4·((∑ₓ∑ᵧ‖c x y‖²)·(2·numWin/2^cm)))` — the two-base
+--   pmDist bound on the LITERAL gate, ideal side `ehModexpGroupTarget`; instantiates the R67 t-pass telescope at t=nY+nX.
+#check @FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceFoldAt.foldIdealStateAt_mixedSchedule_eq_twoBaseTarget
+#check @FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceFoldAt.ehTwoBaseWindowedInPlaceReducedFoldAt_pmDist_le
+--   REMAINING (later rounds): the coherent-QFT ≥1/8−error deviation weld at the partial-window register widths —
+--   generalize the fixed-width adapter/post-QFT pmDist transport (`EHTwoBaseFoldPmDist.…post_qft_pmDist_le`) to the
+--   `At` layer (align via prefixW ℓ+m / ℓ, NOT nE1·wE), then the ≥1/8 success capstone.
 --   (4) SAME-OBJECT RESOURCE weld (no resource counting until correct through QFT/success).
 --   (5) the semi-classical/recycling QFT variant vs. the coherent control QFT used here.
 
