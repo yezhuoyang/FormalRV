@@ -42,7 +42,9 @@ open FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced (cosetBandSwap expBasis
 open FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset
   (cosetBandStateTwo cosetBandStateTwoExpSuperR cosetBandStateTwo_eq_kron dataBandStateTwo
    dataBandStateTwo_e_indep)
-open FormalRV.Framework (kron_vec kron_vec_apply kron_vec_smul_right)
+open FormalRV.Framework (kron_vec kron_vec_apply kron_vec_smul_right basis_vector bitReverseVal
+  bitReverseVal_lt bitReverseVal_involutive f_to_vec_lsb_testBit_eq_basis_bitReverse)
+open FormalRV.Shor.GidneyInPlace.Capstone.RunwayPrepCore (basis0 uc_eval_npar_H_basis0)
 open FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldAdapter
   (flatControlBitReverse adapterDim_eq adapter_post_qft_group_fibre_good_transfer)
 
@@ -323,5 +325,34 @@ theorem foldIdealState_zero_eq_kron (wE wM bits numWin numExpWin N cm : Nat) (sc
     (kron_vec_smul_right (c e) _ (expBasis (numExpWin * wE) e)).symm)
 
 #verify_clean FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldSuccess.foldIdealState_zero_eq_kron
+
+/-- **★★ Round 50 — the EXPONENT half of the prep is a SYNTACTIC Hadamard circuit.**  The uniform exponent
+    superposition `∑ₑ (1/√2ⁿ) • expBasis n e` (the exponent factor of `foldIdealState … 0` for the uniform EH
+    input, when `n = numExpWin·wE = 2ℓ+m` so the amplitude matches) IS `uc_eval (npar_H n) · |0…0⟩` — parallel
+    Hadamards on the exponent register.  `uc_eval_npar_H_basis0` gives the uniform sum `(1/√2ⁿ)∑ₓ|x⟩`, reindexed
+    onto `∑ₑ|bitReverseVal e⟩` (the `expBasis` encoding) by the bit-reversal involution.  This is the concrete
+    `uc_eval prep · basis0` for the EXPONENT band; the DATA band prep (two-coset `dataBandStateTwo … 0 1 0` on
+    the strided `expMulInputAccOf` footprint) remains (ledger). -/
+theorem expSuper_uniform_eq_npar_H_prep (n : Nat) (hn : 0 < n) :
+    (∑ e ∈ Finset.range (2 ^ n), ((1 : ℂ) / Real.sqrt (2 ^ n : ℝ)) • expBasis n e)
+      = uc_eval (FormalRV.Framework.BaseUCom.npar_H n : FormalRV.Framework.BaseUCom (n + 0))
+          * basis0 (n + 0) := by
+  rw [uc_eval_npar_H_basis0 n 0 hn, ← Finset.smul_sum]
+  congr 1
+  rw [← Fin.sum_univ_eq_sum_range (fun e => expBasis n e) (2 ^ n)]
+  refine Finset.sum_nbij'
+    (fun e => (⟨bitReverseVal n e.val, bitReverseVal_lt n e.val⟩ : Fin (2 ^ n)))
+    (fun x => (⟨bitReverseVal n x.val, bitReverseVal_lt n x.val⟩ : Fin (2 ^ n)))
+    ?_ ?_ ?_ ?_ ?_
+  · intro e _; exact Finset.mem_univ _
+  · intro x _; exact Finset.mem_univ _
+  · intro e _; exact Fin.ext (bitReverseVal_involutive n e.val e.isLt)
+  · intro x _; exact Fin.ext (bitReverseVal_involutive n x.val x.isLt)
+  · intro e _
+    show expBasis n e.val = basis_vector (2 ^ (n + 0)) ((bitReverseVal n e.val) * 2 ^ 0)
+    unfold expBasis
+    simp only [Nat.add_zero, pow_zero, Nat.mul_one, f_to_vec_lsb_testBit_eq_basis_bitReverse]
+
+#verify_clean FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldSuccess.expSuper_uniform_eq_npar_H_prep
 
 end FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldSuccess

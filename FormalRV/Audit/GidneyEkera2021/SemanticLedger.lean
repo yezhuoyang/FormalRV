@@ -568,8 +568,14 @@ namespace FormalRV.Audit.GidneyEkera2021.SemanticLedger
 --       `RunwayPrepCore.cosetStatePrep` circuits (→ `cosetState` at residues 0/1) placed at the accumulator /
 --       multiplicand bands, welded to `dataBandStateTwo`'s interleaved `expMulInputAccOf` footprint layout.
 --       Then replace `foldIdealState … 0` in the capstone with `uc_eval prepCircuit · basis0`.  A substantial
---       construction (the layout weld), not yet built.
+--       construction (the DATA-band layout weld), partly done:
 #check @FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldSuccess.foldIdealState_zero_eq_kron
+-- ★ Round 50 — the EXPONENT half of the prep is SYNTACTIC: `∑ₑ (1/√2ⁿ)•expBasis n e = uc_eval (npar_H n)·|0…0⟩`
+--   (parallel Hadamards; `uc_eval_npar_H_basis0` + the bit-reversal reindex; amplitude matches when
+--   `n = numExpWin·wE = 2ℓ+m`).  The DATA half — `uc_eval dataPrep·|0…0⟩ = dataBandStateTwo … 0 1 0` on the
+--   STRIDED `expMulInputAccOf` footprint (accumulator on the strided cuccaro augend wires, multiplicand in a
+--   separate band) — has NO existing state-level factorization and is the remaining hard construction.
+#check @FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldSuccess.expSuper_uniform_eq_npar_H_prep
 --   (4) SAME-OBJECT RESOURCE weld (no resource counting until correct through QFT/success).
 --   (5) the semi-classical/recycling QFT variant vs. the coherent control QFT used here.
 
