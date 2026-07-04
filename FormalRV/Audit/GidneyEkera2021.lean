@@ -163,5 +163,8 @@ import FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldSuccessAt
 -- Round 71: attack the multiplication-window exactness blocker (numWin*wM=bits) — dependency audit + the
 -- multiplication partial-window arithmetic / syntactic address crossing / reduced table (EHMulPartialWindow).
 import FormalRV.Audit.GidneyEkera2021.EHMulPartialWindow
+-- Round 72: build the circuit object removing numWin*wM=bits at its root — the bits-wide variable-mul footprint
+-- + the swap leg (no hbits) + the variable-mul step skeleton (EHMulFootprint).
+import FormalRV.Audit.GidneyEkera2021.EHMulFootprint
 import FormalRV.Shor.SelectedCosetDataRefute
 import FormalRV.Audit.GidneyEkera2021.SemanticLedger

@@ -194,6 +194,7 @@ import FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldNormAt
 import FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldAdapterWeldAt
 import FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldSuccessAt
 import FormalRV.Audit.GidneyEkera2021.EHMulPartialWindow
+import FormalRV.Audit.GidneyEkera2021.EHMulFootprint
 import FormalRV.Audit.GidneyEkera2021.EHLookupAddCosetBridge
 import FormalRV.Audit.GidneyEkera2021.ExpWindowPassModN
 import FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced
@@ -843,9 +844,26 @@ namespace FormalRV.Audit.GidneyEkera2021.SemanticLedger
 #check @FormalRV.Audit.GidneyEkera2021.EHMulPartialWindow.copyMulWindow_places_mulDigit
 #check @FormalRV.Audit.GidneyEkera2021.EHMulPartialWindow.copyMulWindow_clean_high
 #check @FormalRV.Audit.GidneyEkera2021.EHMulPartialWindow.expTableModNMul_row_actual
---   REMAINING (Round 71 Deliverable D-syntactic, the deep next step per the audit): rework the acc↔y `accYSwap`
---   leg (USE#1) so the y-register is `bits`-wide with variable-mul windows (not `numWin*wM`-wide), then the
---   variable-mul reduced PASS gate + branch-sum (Deliverable E) — this DISCHARGES `numWin*wM=bits`.
+-- ★★★ Round 72 — BUILD the circuit object that removes `numWin*wM=bits` at its Round-71-audited ROOT (USE#1,
+--   the acc↔y `accYSwap` leg).  New file EHMulFootprint.lean.  Deliverable A: the BITS-WIDE footprint
+--   `expMulInputAccOfVMul` (y/multiplicand register is `bits` wide, NOT `numWin*wM`; NO `numWin` parameter) +
+--   its accumulator/y/exponent/off-augend readouts.  Deliverable B (MAIN): the swap leg
+--   `accYSwapVMul_expMulInputAccOfVMul` — a `Gate.applyNat` theorem on the REAL `accYSwap cuccaroAdder (wEmax+wM)
+--   bits` gate mapping `…acc₀ y e ↦ …y acc₀ e`, carrying NO `hbits` (the y-readout `encodeReg_at … bits … i hi`
+--   uses `i<bits` DIRECTLY; both swapped fields are now `bits`-wide).  Deliverable C: the variable-mul step
+--   `expWindowStepOfAtMul` (multiplicand window width `mulWidths bits wMmax j` at offset `prefixW mulWidths j`,
+--   exponent window `w k` at dest `wMj`, fixed lookup width `wEmax+wMmax`, table `expTableModNMul`) + wellTyped +
+--   selected-row (the concatenated address `windowV mulWidths y j + 2^(mulWidths j)·windowV w e k` selects the
+--   canonical `<N` reduced row, via `expTableModNMul_row_actual`).
+#check @FormalRV.Audit.GidneyEkera2021.EHMulFootprint.expMulInputAccOfVMul_y
+#check @FormalRV.Audit.GidneyEkera2021.EHMulFootprint.accYSwapVMul_expMulInputAccOfVMul
+#check @FormalRV.Audit.GidneyEkera2021.EHMulFootprint.expWindowStepOfAtMul_wellTyped
+#check @FormalRV.Audit.GidneyEkera2021.EHMulFootprint.expWindowStepOfAtMul_selected_row
+--   REMAINING (Round 72 Deliverable D, the mechanical composition next step): the full `Gate.applyNat`
+--   branch-sum through the whole 5-gate `expWindowStepOfAtMul` `Gate.seq` (compose the proven
+--   `copyMulWindow_places_mulDigit` + `copyWindowAtV_places_windowV` copies into the concatenated lookup address,
+--   feed `expTableModNMul_row_actual`), then the variable-mul reduced PASS fold on the bits-wide footprint using
+--   `accYSwapVMul_expMulInputAccOfVMul` — this DISCHARGES `numWin*wM=bits` end-to-end.
 --   Also still open: the from-|0⟩ SYNTACTIC state-prep gate at the partial-window widths (the exponent
 --   leg is a real npar_H circuit; the DATA-coset leg still needs a proved wire-permutation prep gate — see the
 --   fixed-width `EHTwoBaseFoldSuccess` layout weld), and the semi-classical/recycled QFT resource variant.
