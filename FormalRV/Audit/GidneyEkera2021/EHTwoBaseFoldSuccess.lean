@@ -47,6 +47,12 @@ open FormalRV.Framework (kron_vec kron_vec_apply kron_vec_smul_right basis_vecto
 open FormalRV.Shor.GidneyInPlace.Capstone.RunwayPrepCore (basis0 uc_eval_npar_H_basis0)
 open FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldAdapter
   (flatControlBitReverse adapterDim_eq adapter_post_qft_group_fibre_good_transfer)
+open FormalRV.SQIRPort (map_qubits)
+open FormalRV.QFT.TwoRegisterQFT (uc_eval_map_qubits_shift_kron_vec)
+open FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCoset
+  (dataEnc2 bandEmbed2 bandEmbed2_val cosetBandStateTwo_apply_embed2)
+open FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced (kron_vec_apply_at expBasis_at_bitRev)
+open FormalRV.Shor.GidneyInPlace.CosetClass (cosetWindow)
 
 /-- **★ The uniform two-register amplitude is L²-normalized.**  `∑_{x<2^A} ∑_{y<2^B} ‖1/√(2^(A+B))‖² =
     2^A·2^B·(1/2^(A+B)) = 1`.  The generic form behind `ehInput`'s normalization. -/
@@ -354,5 +360,164 @@ theorem expSuper_uniform_eq_npar_H_prep (n : Nat) (hn : 0 < n) :
     simp only [Nat.add_zero, pow_zero, Nat.mul_one, f_to_vec_lsb_testBit_eq_basis_bitReverse]
 
 #verify_clean FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldSuccess.expSuper_uniform_eq_npar_H_prep
+
+/-! ### Round 51 Deliverable B — the two-coset DATA band `dataBandStateTwo … 0 1 0 id` as an explicit PLACED
+    computational-basis superposition, on the actual `expMulInputAccOf` footprint.  This is the target a data-prep
+    circuit must realize: it EXHIBITS the support (the injective placement image `dataEnc2 va vy` over the two
+    coset windows) and the amplitudes (`(1/√2^cm)²`) — accumulator `va ∈ cosetWindow … 0`, multiplicand
+    `vy ∈ cosetWindow … 1`, everything else fixed by `expMulInputAccOf`. -/
+
+/-- **★★ Round 51 Deliverable B — the PLACED-BASIS layout of the two-coset data band.**  `dataBandStateTwo … 0 1 0
+    id` is EXACTLY a uniform (amplitude `(1/√2^cm)²`) superposition of computational-basis states at the placed
+    data-encoding indices `dataEnc2 … va vy`, ranging over the accumulator coset window (residue `0`) and the
+    multiplicand coset window (residue `1`).  Definitional: `f_to_vec eBase f = basis_vector (2^eBase)
+    (funbool_to_nat eBase f)` and `(dataEnc2 … va vy).val = funbool_to_nat eBase (expMulInputAccOf … va vy 0)`. -/
+theorem dataBandStateTwo_eq_dataEnc2_basisSum (wE wM bits numWin numExpWin N cm : Nat) :
+    dataBandStateTwo wE wM bits numWin numExpWin N cm 0 1 0 (fun v => v)
+      = ∑ va ∈ cosetWindow (2 ^ bits) N cm 0, ∑ vy ∈ cosetWindow (2 ^ bits) N cm 1,
+          ((1 / Real.sqrt (2 ^ cm) : ℝ) : ℂ) • ((1 / Real.sqrt (2 ^ cm) : ℝ) : ℂ) •
+            basis_vector (2 ^ eBaseDefault wE wM bits numWin)
+              (dataEnc2 wE wM bits numWin numExpWin (va : Nat) (vy : Nat)).val := by
+  refine Finset.sum_congr rfl (fun va _ => Finset.sum_congr rfl (fun vy _ => ?_))
+  rfl
+
+#verify_clean FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldSuccess.dataBandStateTwo_eq_dataEnc2_basisSum
+
+/-- **★★ Round 51 Deliverable B — the two-coset data-band amplitude CLASSIFIER at a placed index.**  Evaluated at
+    the injective placement `dataEnc2 … za zy`, the data band carries the product uniform amplitude `(1/√2^cm)²`
+    exactly when both coordinates lie in their coset windows (accumulator `za ∈ W₀`, multiplicand `zy ∈ W₁`), and
+    `0` otherwise.  Derived from the full-footprint classifier `cosetBandStateTwo_apply_embed2` by peeling the
+    (fixed, `e = 0`) exponent factor via `cosetBandStateTwo_eq_kron` + `kron_vec_apply_at` + `expBasis_at_bitRev`
+    (the exponent basis `|0⟩` reads `1` at its own bit-reversed index). -/
+theorem dataBandStateTwo_apply_dataEnc2 (wE wM bits numWin numExpWin N cm : Nat)
+    (hbits : numWin * wM = bits) (za zy : Fin (2 ^ bits)) :
+    dataBandStateTwo wE wM bits numWin numExpWin N cm 0 1 0 (fun v => v)
+        (dataEnc2 wE wM bits numWin numExpWin (za : Nat) (zy : Nat)) 0
+      = (if za ∈ cosetWindow (2 ^ bits) N cm 0 ∧ zy ∈ cosetWindow (2 ^ bits) N cm 1
+          then ((1 / Real.sqrt (2 ^ cm) : ℝ) : ℂ) * ((1 / Real.sqrt (2 ^ cm) : ℝ) : ℂ) else 0) := by
+  have hval := cosetBandStateTwo_apply_embed2 wE wM bits numWin numExpWin N cm 0 1 0 hbits za zy
+  rw [cosetBandStateTwo_eq_kron wE wM bits numWin numExpWin N cm 0 1 0,
+      kron_vec_apply_at wE wM bits numWin numExpWin
+        (dataBandStateTwo wE wM bits numWin numExpWin N cm 0 1 0 (fun v => v))
+        (expBasis (numExpWin * wE) 0)
+        (dataEnc2 wE wM bits numWin numExpWin (za : Nat) (zy : Nat))
+        ⟨bitReverseVal (numExpWin * wE) 0, bitReverseVal_lt _ _⟩
+        (bandEmbed2 wE wM bits numWin numExpWin 0 (za, zy))
+        (bandEmbed2_val wE wM bits numWin numExpWin 0 (za, zy)),
+      expBasis_at_bitRev, mul_one] at hval
+  exact hval
+
+#verify_clean FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldSuccess.dataBandStateTwo_apply_dataEnc2
+
+/-! ### Round 51 Deliverable A — the FULL-REGISTER exponent placement leg, a real circuit acting on `|0…0⟩` of
+    the exponent band while leaving the data band untouched. -/
+
+/-- The `BaseUCom n` form of Round 50's exponent prep (dropping the `+ 0` residual so the shift-lift lemma
+    applies): `uc_eval (npar_H n) · |0…0⟩ = ∑ₑ (1/√2ⁿ) • expBasis n e`. -/
+theorem npar_H_basis0_eq_expSuper (n : Nat) (hn : 0 < n) :
+    uc_eval (FormalRV.Framework.BaseUCom.npar_H n : FormalRV.Framework.BaseUCom n) * basis0 n
+      = ∑ e ∈ Finset.range (2 ^ n), ((1 : ℂ) / Real.sqrt (2 ^ n : ℝ)) • expBasis n e :=
+  (expSuper_uniform_eq_npar_H_prep n hn).symm
+
+/-- **★★ Round 51 Deliverable A — the exponent placement circuit.**  Parallel Hadamards `npar_H (numExpWin·wE)`
+    lifted (`map_qubits (·+eBase)`) onto the exponent register `[eBase, expTopIdx)` of the full footprint — a
+    genuine `BaseUCom (eBaseDefault + numExpWin·wE) = BaseUCom (expTopIdx …)` circuit. -/
+noncomputable def expPlacementPrep (wE wM bits numWin numExpWin : Nat) :
+    FormalRV.Framework.BaseUCom (eBaseDefault wE wM bits numWin + numExpWin * wE) :=
+  map_qubits (fun q => eBaseDefault wE wM bits numWin + q)
+    (FormalRV.Framework.BaseUCom.npar_H (numExpWin * wE)
+      : FormalRV.Framework.BaseUCom (numExpWin * wE))
+
+/-- **★★★ Round 51 Deliverable A — the FULL-REGISTER exponent placement weld.**  Applying `expPlacementPrep` to
+    `(data band) ⊗ |0…0⟩` (any data state on the low `eBase` wires, `|0…0⟩` on the exponent register) yields
+    `(data band) ⊗ (uniform exponent superposition)` — a genuine `uc_eval prep · kron_vec data basis0` identity
+    lifting Round 50's isolated exponent prep onto the actual full register, with the DATA register identity.
+    Via `uc_eval_map_qubits_shift_kron_vec` (the low-register kron factorization) + `npar_H_basis0_eq_expSuper`. -/
+theorem expPlacement_kron_weld (wE wM bits numWin numExpWin : Nat) (hn : 0 < numExpWin * wE)
+    (data : Matrix (Fin (2 ^ eBaseDefault wE wM bits numWin)) (Fin 1) ℂ) :
+    uc_eval (expPlacementPrep wE wM bits numWin numExpWin)
+        * kron_vec data (basis0 (numExpWin * wE))
+      = kron_vec data
+          (∑ e ∈ Finset.range (2 ^ (numExpWin * wE)),
+            ((1 : ℂ) / Real.sqrt (2 ^ (numExpWin * wE) : ℝ)) • expBasis (numExpWin * wE) e) := by
+  unfold expPlacementPrep
+  rw [uc_eval_map_qubits_shift_kron_vec
+        (FormalRV.Framework.BaseUCom.npar_H (numExpWin * wE)
+          : FormalRV.Framework.BaseUCom (numExpWin * wE))
+        (FormalRV.Framework.BaseUCom.npar_H_well_typed (numExpWin * wE) (le_refl _) hn)
+        data (basis0 (numExpWin * wE)),
+      npar_H_basis0_eq_expSuper (numExpWin * wE) hn]
+
+#verify_clean FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldSuccess.expPlacement_kron_weld
+
+/-! ### Round 51 Deliverable D — the PARTIAL prepared-input weld.  The exponent register is now synthesized from
+    `|0…0⟩` by a real circuit; the data band remains the semantic `dataBandStateTwo` (its own from-`|0⟩` prep is
+    the remaining hard construction — the strided/interleaved `expMulInputAccOf` placement, ledger item 5). -/
+
+/-- **★★★ Round 51 Deliverable D — `foldIdealState … 0` IS the exponent-Hadamard circuit applied to
+    `(two-coset data band) ⊗ |0…0⟩`**, for any uniform-amplitude coefficient table (the exact-window EH input).
+    `foldIdealState … 0 = uc_eval (expPlacementPrep …) · kron_vec (dataBandStateTwo … 0 1 0 id) (basis0 …)`.
+    Combines `foldIdealState_zero_eq_kron` (the fold factors as data ⊗ exponent super) with `expPlacement_kron_weld`
+    (the exponent super IS `uc_eval prep · |0…0⟩`), matching the uniform coefficient via `hc`.  This literally
+    exhibits `uc_eval prep · kron_vec dataState basis0`: HALF the from-`|0…0⟩` prep (the exponent leg) is a
+    syntactic circuit; the data leg is still the semantic two-coset band (Deliverable C, open). -/
+theorem foldIdealState_zero_eq_expPlacement_prep
+    (wE wM bits numWin numExpWin N cm : Nat) (schedule : ℕ → ℕ) (c : ℕ → ℂ)
+    (hn : 0 < numExpWin * wE)
+    (hc : ∀ e ∈ Finset.range (2 ^ (numExpWin * wE)),
+        c e = (1 : ℂ) / Real.sqrt (2 ^ (numExpWin * wE) : ℝ)) :
+    foldIdealState wE wM bits numWin numExpWin N cm schedule c 0
+      = uc_eval (expPlacementPrep wE wM bits numWin numExpWin)
+          * kron_vec (dataBandStateTwo wE wM bits numWin numExpWin N cm 0 1 0 (fun v => v))
+              (basis0 (numExpWin * wE)) := by
+  rw [foldIdealState_zero_eq_kron, expPlacement_kron_weld wE wM bits numWin numExpWin hn]
+  refine congrArg
+    (fun z => kron_vec (dataBandStateTwo wE wM bits numWin numExpWin N cm 0 1 0 (fun v => v)) z) ?_
+  have hpow : (2 ^ wE) ^ numExpWin = 2 ^ (numExpWin * wE) := by rw [← pow_mul, Nat.mul_comm]
+  rw [hpow]
+  exact Finset.sum_congr rfl (fun e he => by rw [hc e he])
+
+#verify_clean FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldSuccess.foldIdealState_zero_eq_expPlacement_prep
+
+/-- **★★★ Round 51 Deliverable E — the EXACT-WINDOW EH input `foldIdealState …` IS the exponent-Hadamard circuit
+    on `(two-coset data band) ⊗ |0…0⟩`.**  Specializes the partial prep weld to the concrete exact-window EH
+    coefficient table `cFlat wE (ℓ/wE) (ehInput ℓ m)`: at exact tiling (`wE ∣ ℓ+m`, `wE ∣ ℓ`) the exponent
+    register width `numExpWin·wE = 2ℓ+m`, so the uniform amplitude `1/√2^(2ℓ+m)` matches `1/√2^(numExpWin·wE)`
+    (discharging `hc`).  The literal input to the R48 exact-window capstone. -/
+theorem foldIdealState_ehInput_exactWindow_eq_expPlacement_prep
+    (S : EHWeldSetting) (wE wM bits numWin cm : Nat)
+    (hd1 : wE ∣ (S.ℓ + S.m)) (hd2 : wE ∣ S.ℓ) :
+    foldIdealState wE wM bits numWin ((S.ℓ + S.m) / wE + S.ℓ / wE) S.N cm
+        (mixedSchedule S.g S.y_inv wE (S.ℓ / wE)) (cFlat wE (S.ℓ / wE) (ehInput S.ℓ S.m)) 0
+      = uc_eval (expPlacementPrep wE wM bits numWin ((S.ℓ + S.m) / wE + S.ℓ / wE))
+          * kron_vec
+              (dataBandStateTwo wE wM bits numWin ((S.ℓ + S.m) / wE + S.ℓ / wE) S.N cm 0 1 0 (fun v => v))
+              (basis0 (((S.ℓ + S.m) / wE + S.ℓ / wE) * wE)) := by
+  have hwidth : ((S.ℓ + S.m) / wE + S.ℓ / wE) * wE = 2 * S.ℓ + S.m := by
+    rw [Nat.add_mul, Nat.div_mul_cancel hd1, Nat.div_mul_cancel hd2]; ring
+  refine foldIdealState_zero_eq_expPlacement_prep wE wM bits numWin
+    ((S.ℓ + S.m) / wE + S.ℓ / wE) S.N cm _ _ ?_ ?_
+  · rw [hwidth]; have := S.h_m; omega
+  · intro e _
+    simp only [cFlat, ehInput]
+    rw [hwidth]
+
+#verify_clean FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldSuccess.foldIdealState_ehInput_exactWindow_eq_expPlacement_prep
+
+/-! ### Round 51 — honest scope of Deliverable E (full capstone-from-`|0…0⟩`).
+    `foldIdealState_ehInput_exactWindow_eq_expPlacement_prep` proves the R48 exact-window capstone's LITERAL
+    physical input `foldIdealState wE wM bits numWin … (cFlat wE (ℓ/wE) (ehInput ℓ m)) 0` EQUALS
+    `uc_eval (expPlacementPrep …) · kron_vec (dataBandStateTwo … 0 1 0 id) (basis0 …)` — the exponent register is
+    a REAL Hadamard circuit acting on `|0…0⟩`, the data band still the semantic two-coset state.  Substituting it
+    into `adapter_post_qft_physical_good_prob_ge_eighth_of_noWrap_exactWindow_of_dvd` gives the ≥ 1/8 − error bound
+    with the exponent leg synthesized from zero.  (A single restated capstone theorem is only a `rw` away, but the
+    inner `uc_eval expPlacementPrep · kron_vec … : Matrix (Fin (2^(eBaseDefault + numExpWin·wE))) …` and the outer
+    `uc_eval (Gate.toUCom (expTopIdx …) …)` differ by the `expTopIdx = eBaseDefault + numExpWin·wE` DEF-unfold,
+    which HMul instance synthesis will not perform at reducible transparency; the substitution is therefore kept
+    as the input-equality above rather than a dimension-cast-laden restatement.)  The remaining gap to a FULL
+    from-`|0…0⟩` prep is the DATA-band circuit `uc_eval dataPrep · |0…0⟩ = dataBandStateTwo … 0 1 0 id` on the
+    strided/interleaved `expMulInputAccOf` footprint (Deliverable C) — its placed-basis-sum target is exhibited by
+    `dataBandStateTwo_eq_dataEnc2_basisSum`, but the reindex from two contiguous `RunwayPrepCore.cosetStatePrep`
+    outputs onto the interleaved augend band is unbuilt (ledger item 5). -/
 
 end FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldSuccess

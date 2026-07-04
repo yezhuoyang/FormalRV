@@ -572,10 +572,31 @@ namespace FormalRV.Audit.GidneyEkera2021.SemanticLedger
 #check @FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldSuccess.foldIdealState_zero_eq_kron
 -- ★ Round 50 — the EXPONENT half of the prep is SYNTACTIC: `∑ₑ (1/√2ⁿ)•expBasis n e = uc_eval (npar_H n)·|0…0⟩`
 --   (parallel Hadamards; `uc_eval_npar_H_basis0` + the bit-reversal reindex; amplitude matches when
---   `n = numExpWin·wE = 2ℓ+m`).  The DATA half — `uc_eval dataPrep·|0…0⟩ = dataBandStateTwo … 0 1 0` on the
---   STRIDED `expMulInputAccOf` footprint (accumulator on the strided cuccaro augend wires, multiplicand in a
---   separate band) — has NO existing state-level factorization and is the remaining hard construction.
+--   `n = numExpWin·wE = 2ℓ+m`).
 #check @FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldSuccess.expSuper_uniform_eq_npar_H_prep
+-- ★★ Round 51 — the EXPONENT leg is now a FULL-REGISTER CIRCUIT + the data band is a PLACED state, and the
+--   exact-window EH input is `uc_eval prep · (dataBand ⊗ |0…0⟩)`:
+--   • `expPlacementPrep := map_qubits (·+eBase) (npar_H (numExpWin·wE))` — the Hadamard column lifted onto the
+--     exponent register `[eBase, expTopIdx)` — is a real `BaseUCom (eBaseDefault + numExpWin·wE)` circuit, and
+--     `expPlacement_kron_weld`: `uc_eval expPlacementPrep · kron_vec data (basis0 (numExpWin·wE))
+--         = kron_vec data (∑ₑ (1/√2ⁿ)•expBasis n e)` (data register untouched; `uc_eval_map_qubits_shift_kron_vec`).
+#check @FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldSuccess.expPlacement_kron_weld
+--   • `dataBandStateTwo_eq_dataEnc2_basisSum` — the two-coset DATA band `dataBandStateTwo … 0 1 0 id` is EXACTLY a
+--     uniform `(1/√2^cm)²` superposition of computational-basis states at the placed indices `dataEnc2 … va vy`,
+--     over the accumulator (residue 0) and multiplicand (residue 1) coset windows: the exact placed data-coset
+--     layout on the actual `expMulInputAccOf` footprint (the target a data-prep circuit must realize).
+#check @FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldSuccess.dataBandStateTwo_eq_dataEnc2_basisSum
+#check @FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldSuccess.dataBandStateTwo_apply_dataEnc2
+--   • `foldIdealState_zero_eq_expPlacement_prep` / `…_ehInput_exactWindow_eq_expPlacement_prep` — the R48
+--     exact-window capstone's LITERAL physical input `foldIdealState … (cFlat wE (ℓ/wE)(ehInput ℓ m)) 0` EQUALS
+--     `uc_eval (expPlacementPrep …) · kron_vec (dataBandStateTwo … 0 1 0 id) (basis0 …)`: HALF the from-|0…0⟩ prep
+--     (the exponent leg) is now a syntactic circuit acting on |0…0⟩.
+#check @FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldSuccess.foldIdealState_zero_eq_expPlacement_prep
+#check @FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldSuccess.foldIdealState_ehInput_exactWindow_eq_expPlacement_prep
+--   REMAINING (the hard core): the DATA-band prep circuit `uc_eval dataPrep · |0…0⟩ = dataBandStateTwo … 0 1 0 id`
+--   — the reindex from two contiguous `RunwayPrepCore.cosetStatePrep` outputs (contiguous top-bits coset) onto the
+--   INTERLEAVED cuccaro augend band `{eBase-region + 2i+1}` + separate multiplicand band, with controls/ancillas
+--   fixed — has no existing factorization and is unbuilt (Deliverable C).
 --   (4) SAME-OBJECT RESOURCE weld (no resource counting until correct through QFT/success).
 --   (5) the semi-classical/recycling QFT variant vs. the coherent control QFT used here.
 
