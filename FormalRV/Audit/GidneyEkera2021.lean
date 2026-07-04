@@ -141,5 +141,10 @@ import FormalRV.Audit.GidneyEkera2021.EHPartialWindow
 -- `Gate.applyNat` action + residues (result `(g_k^(windowV w e k)·y) % N`, cleared `0 mod N`), lifting the
 -- Round-62 forward pass into the in-place multiply object the fixed-width success machinery understands.
 import FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceReducedAt
+-- ★ Round 64: the ONE-PASS variable-width TWO-COSET STATE layer — the genuine
+-- `uc_eval (Gate.toUCom … (ehWindowInPlaceReducedAt …))` action on `cosetBandStateTwoAt` + the off-bad
+-- AGREEMENT `ehWindowInPlaceReducedAt_onePass_twoCoset_offBad_univ` + both bad-masses, the variable-width
+-- analogue of `EHWindowInPlaceTwoCoset`.
+import FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCosetAt
 import FormalRV.Shor.SelectedCosetDataRefute
 import FormalRV.Audit.GidneyEkera2021.SemanticLedger

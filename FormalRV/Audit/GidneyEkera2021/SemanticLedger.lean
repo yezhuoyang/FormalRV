@@ -186,6 +186,7 @@ import FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldAdapter
 import FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldSuccess
 import FormalRV.Audit.GidneyEkera2021.EHPartialWindow
 import FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceReducedAt
+import FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCosetAt
 import FormalRV.Audit.GidneyEkera2021.EHLookupAddCosetBridge
 import FormalRV.Audit.GidneyEkera2021.ExpWindowPassModN
 import FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced
@@ -718,10 +719,28 @@ namespace FormalRV.Audit.GidneyEkera2021.SemanticLedger
 --   cleared accumulator `≡ 0 (mod N)` (via `pow_inv_pairing` / `mixedScheduleV_pairing` + `mod_inv_cancel_identity`).
 #check @FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceReducedAt.ehWindowInPlaceReducedAt_per_term
 #check @FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceReducedAt.ehWindowInPlaceReducedAt_per_term_residues
---   REMAINING (downstream, later rounds): (i) the STATE-level `uc_eval (Gate.toUCom … ehWindowInPlaceReducedAt)`
---   two-coset off-bad lift + mass bound (mirror `ehWindowPassReduced_onePass_coset_offBad`); (ii) the
---   `numExpWin`-fold over exponent windows `k` giving `g^e·y mod N`; (iii) the pmDist / QFT ≥1/8−error deviation
---   weld to the EH capstone at the partial-window register widths (align via prefixW ℓ+m / ℓ, NOT nE1·wE).
+--   ★ HONESTY (Round 64 anti-overclaim): Round 63 closed the per-term `Gate.applyNat (ehWindowInPlaceReducedAt …)`
+--   semantics ONLY (over the variable footprint `expMulInputAccOfV`).  `numWin * wM = bits` remains a
+--   MULTIPLICATION-window exactness assumption (Round 63/64 fixed the EXPONENT partial windows, NOT the
+--   multiplication-window scan gmul ∈ {4,5,6}).
+-- ★★★ Round 64 — the ONE-PASS variable-width TWO-COSET STATE layer (EHWindowInPlaceTwoCosetAt.lean).  The
+--   genuine `uc_eval (Gate.toUCom … (ehWindowInPlaceReducedAt …))` action on a two-coset state + the off-bad
+--   AGREEMENT + BOTH bad-masses, the variable-width analogue of `EHWindowInPlaceTwoCoset` (reusing its generic
+--   `sub_mem_cosetWindow`/`off_bad_ge` + Born infrastructure).  ALL Deliverables A–D landed:
+--   **[A]** `cosetBandStateTwoAt`, `bandEmbed2At`+`_injective`, classifier `cosetBandStateTwoAt_apply_embed2`/
+--   `_offEmbed2`, `dataEnc2At`, `twoCosetDataBadYAt`.  **[B]** `ehWindowInPlaceReducedAt_on_cosetBandStateTwo` —
+--   the genuine uc_eval state action (ONE `uc_eval_toUCom_acts_on_basis` + Round-63 `…_per_term`).  **[C]**
+--   `SfwdAt`/`SinvAt`/`VoutAt`/`CoutAt`/`targetResidueAt` + coupled inverse `twoCoset_good_output_preimageAt`
+--   (⟸) / `_forcedAt` (⟹) + `ehWindowInPlaceReducedAt_onePass_twoCoset_offBad_univ` (the entrywise AGREEMENT on
+--   the actual gate).  **[D]** ideal mass `cosetBandStateTwoAt_jointWrapBad2_mass_le` (≤ 2·numWin/2^cm) +
+--   `_normalized` + `_total_mass_eq` (unitarity) + `ehWindowInPlaceReducedAt_onePass_twoCoset_phys_badMass_univ`.
+#check @FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCosetAt.ehWindowInPlaceReducedAt_on_cosetBandStateTwo
+#check @FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCosetAt.ehWindowInPlaceReducedAt_onePass_twoCoset_offBad_univ
+#check @FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCosetAt.ehWindowInPlaceReducedAt_onePass_twoCoset_phys_badMass_univ
+--   REMAINING (Deliverable E, later rounds): (i) the exponent-superposition pre-QFT `DataRelabelAgreeOff_R` +
+--   summed phys/ideal bad-masses (mirror `…_pre_qft_DataRelabelAgreeOff_R` / `…_pre_qft_{phys,ideal}_badMass_R`);
+--   (ii) the `numExpWin`-fold over exponent windows `k` giving `g^e·y mod N`; (iii) the pmDist / QFT ≥1/8−error
+--   deviation weld to the EH capstone at the partial-window register widths (align via prefixW ℓ+m / ℓ, NOT nE1·wE).
 --   (4) SAME-OBJECT RESOURCE weld (no resource counting until correct through QFT/success).
 --   (5) the semi-classical/recycling QFT variant vs. the coherent control QFT used here.
 
