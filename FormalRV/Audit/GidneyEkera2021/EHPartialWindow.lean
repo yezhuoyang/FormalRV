@@ -18,12 +18,15 @@
   Kernel-clean: no `sorry`/`native_decide`/new axioms.
 -/
 import FormalRV.Arithmetic.Windowed.WindowedArith
+import FormalRV.Arithmetic.Windowed.WindowedExpStep
 import FormalRV.Audit.GidneyEkera2021.EkeraHastadFaithfulOracleWeld
 import FormalRV.Verifier.ProofGate
 
 namespace FormalRV.Audit.GidneyEkera2021.EHPartialWindow
 
 open FormalRV.Audit.GidneyEkera2021.EkeraHastadFaithfulOracleWeld (ehModexpGroupTarget)
+open FormalRV.Shor.WindowedCircuit (copyWindowAt copyWindowAt_copies copyWindowAt_ctrl_ne)
+open FormalRV.BQAlgo (ulookup_address_idx)
 
 open scoped BigOperators
 
@@ -275,6 +278,61 @@ theorem mulResidueV_mixedSchedule_eq_twoBaseTarget (wY wX : ℕ → ℕ) (nX nY 
       congr 1; ring
   rw [← Nat.mod_eq_of_lt hlt, mulResidueV_eq_prod_mod, hprod, ehModexpGroupTarget, Nat.mul_comm]
 
+/-! ### Deliverable A (round 59) — the variable-width mixed INVERSE schedule and its self-inverse pairing
+    (both forward and inverse schedules are needed by the reduced in-place multiply). -/
+
+/-- `a^E · b^E ≡ 1 (mod N)` whenever `a·b ≡ 1` — the base-pairing at ANY exponent offset `E` (generalizes
+    `EHWindowInPlaceFold.schedule_pow_inv_pairing` from `(2^wE)^k` to an arbitrary `E`). -/
+theorem pow_inv_pairing_gen (a b N E : ℕ) (h : a * b % N = 1) : a ^ E * b ^ E % N = 1 := by
+  have hN1 : N ≠ 1 := by rintro rfl; simp [Nat.mod_one] at h
+  rw [← mul_pow, Nat.pow_mod, h, one_pow, Nat.one_mod_eq_one.mpr hN1]
+
+/-- The variable-width mixed INVERSE schedule (the per-pass inverse of `mixedScheduleV`). -/
+def mixedInvScheduleV (ginv y_inv_inv : ℕ) (wC : ℕ → ℕ) (nY : ℕ) : ℕ → ℕ :=
+  fun k => if k < nY then y_inv_inv ^ (2 ^ prefixW wC k) else ginv ^ (2 ^ (prefixW wC k - prefixW wC nY))
+
+/-- **★ Deliverable A — the variable-width mixed schedule is SELF-INVERSE mod `N` at every window** (from the
+    two base pairings `g·ginv ≡ 1` and `y_inv·y_inv_inv ≡ 1`), at ANY window offset `2^(prefixW wC k)` — the
+    pairing the reduced in-place multiply's forward/inverse pass needs. -/
+theorem mixedScheduleV_pairing (g ginv y_inv y_inv_inv : ℕ) (wC : ℕ → ℕ) (nY N : ℕ)
+    (hgg : g * ginv % N = 1) (hyi : y_inv * y_inv_inv % N = 1) (k : ℕ) :
+    mixedScheduleV g y_inv wC nY k * mixedInvScheduleV ginv y_inv_inv wC nY k % N = 1 := by
+  simp only [mixedScheduleV, mixedInvScheduleV]
+  by_cases hk : k < nY
+  · rw [if_pos hk, if_pos hk]; exact pow_inv_pairing_gen y_inv y_inv_inv N (2 ^ prefixW wC k) hyi
+  · rw [if_neg hk, if_neg hk]
+    exact pow_inv_pairing_gen g ginv N (2 ^ (prefixW wC k - prefixW wC nY)) hgg
+
+/-! ### Deliverable B/C (round 59) — CROSSING INTO THE SYNTACTIC GATE: the variable-OFFSET exponent-window copy
+    places the variable-width digit `windowV w e k` into the lookup address, on a FIXED footprint. -/
+
+/-- Bit `i` (`i < w k`) of the variable window `windowV w e k` is bit `prefixW w k + i` of `e`. -/
+theorem windowV_testBit (w : ℕ → ℕ) (e k i : ℕ) (hi : i < w k) :
+    (windowV w e k).testBit i = e.testBit (prefixW w k + i) := by
+  unfold windowV
+  rw [Nat.testBit_mod_two_pow, decide_eq_true hi, Bool.true_and, Nat.testBit_div_two_pow,
+      Nat.add_comm i (prefixW w k)]
+
+/-- **★★★ Round 59 — the SYNTACTIC variable-OFFSET exponent-window copy places `windowV w e k` into the lookup
+    address.**  `copyWindowAt (w k) (eBase + prefixW w k) 0 wM` is the FIXED-footprint copy that reads the
+    `k`-th window's `w k` bits from the exponent register at OFFSET `prefixW w k` (as LOCAL window `0`, so the
+    data layout does NOT shift per pass) into address bits `[wM, wM + w k)`.  On any clean-address branch that
+    encodes `e` at `eBase`, address bit `wM + i` becomes exactly `(windowV w e k).testBit i` — a `Gate.applyNat`
+    theorem (crosses into the circuit layer) reducing the variable-OFFSET lookup-address digit to the
+    variable-width arithmetic `windowV`.  Reuses `copyWindowAt_copies` + `copyWindowAt_ctrl_ne`; the unused
+    address bits `[wM + w k, …)` are never written, so the footprint is stable across passes. -/
+theorem copyWindowAtV_places_windowV (w : ℕ → ℕ) (k wM eBase e : ℕ) (f : Nat → Bool)
+    (hsrc : 2 * (wM + w k) ≤ eBase + prefixW w k)
+    (hclean : ∀ i, i < w k → f (ulookup_address_idx (wM + i)) = false)
+    (henc : ∀ i, i < w k → f (eBase + prefixW w k + i) = e.testBit (prefixW w k + i))
+    (i : ℕ) (hi : i < w k) :
+    FormalRV.BQAlgo.Gate.applyNat (copyWindowAt (w k) (eBase + prefixW w k) 0 wM) f
+        (ulookup_address_idx (wM + i))
+      = (windowV w e k).testBit i := by
+  rw [copyWindowAt_copies (w k) (eBase + prefixW w k) 0 wM f
+        (copyWindowAt_ctrl_ne (w k) (eBase + prefixW w k) 0 wM hsrc) hclean i hi,
+      Nat.zero_mul, Nat.add_zero, henc i hi, windowV_testBit w e k i hi]
+
 /-! ### Documentation — how the one-pass reduced in-place SYNTACTIC theorem must generalize.
 
     (1) TWO-BASE RESIDUE — DONE (above), `mulResidueV_mixedSchedule_eq_twoBaseTarget`: for the concatenated
@@ -288,7 +346,7 @@ theorem mulResidueV_mixedSchedule_eq_twoBaseTarget (wY wX : ℕ → ℕ) (nX nY 
     address width, so the lookup table has `2^(w k)` rows on pass `k`), (b) the per-pass residue step uses
     `windowV w e k` in place of `window wE e k`, (c) the register-width alignment (`liftedTwoRegQFT` /
     `goodPairControls`) uses the EXACT total `prefixW w₁ nE1 = ℓ+m` and `prefixW w₂ nE2 = ℓ` (this file's
-    `prefixW_partialWidths`), NOT `nE1·wE`/`nE2·wE`.  Point (c) is what makes partial windows the correct
+    `prefixW_widthsOf`, the no-dummy schedule), NOT `nE1·wE`/`nE2·wE`.  Point (c) is what makes partial windows the correct
     fix rather than padding: the coherent QFT stays at width `ℓ+m` / `ℓ`, so the exact-window ≥1/8−error
     capstone's `groupFibre_width_bridge` applies at the true register widths. -/
 
@@ -296,6 +354,8 @@ theorem mulResidueV_mixedSchedule_eq_twoBaseTarget (wY wX : ℕ → ℕ) (nX nY 
 #verify_clean FormalRV.Audit.GidneyEkera2021.EHPartialWindow.widthsOf_pos_le
 #verify_clean FormalRV.Audit.GidneyEkera2021.EHPartialWindow.widthsOf_exact
 #verify_clean FormalRV.Audit.GidneyEkera2021.EHPartialWindow.mulResidueV_mixedSchedule_eq_twoBaseTarget
+#verify_clean FormalRV.Audit.GidneyEkera2021.EHPartialWindow.mixedScheduleV_pairing
+#verify_clean FormalRV.Audit.GidneyEkera2021.EHPartialWindow.copyWindowAtV_places_windowV
 #verify_clean FormalRV.Audit.GidneyEkera2021.EHPartialWindow.windowedExpansionV
 #verify_clean FormalRV.Audit.GidneyEkera2021.EHPartialWindow.windowedExpV
 #verify_clean FormalRV.Audit.GidneyEkera2021.EHPartialWindow.windowedExpV_modProduct

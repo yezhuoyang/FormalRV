@@ -646,11 +646,10 @@ namespace FormalRV.Audit.GidneyEkera2021.SemanticLedger
 --   (widens the coherent QFT, R48).  `EHPartialWindow` lands the VARIABLE-WIDTH windowed-exponentiation
 --   arithmetic core (generalizes WindowedArith.windowed_expansion / windowed_exp from a fixed `wE` to a width
 --   SCHEDULE `w : ℕ→ℕ`): `windowedExpansionV` (x = ∑ windowV·2^offset), `windowedExpV` (g^x = ∏ g^(windowV·2^offset)),
---   `windowedExpV_modProduct` (modular per-base core), and `prefixW_partialWidths` (the last-window `min wE remaining`
---   schedule keeps the register at EXACTLY `nfull·wE + wlast` bits, NOT padded — precisely why partial windows are
---   the correct fix).  The two-base residue = ehModexpGroupTarget and the one-pass reduced in-place generalization
---   are documented in the file (arithmetic unchanged, only digit widths vary; register alignment uses the true
---   `prefixW` totals ℓ+m / ℓ).
+--   `windowedExpV_modProduct` (modular per-base core), and the no-dummy schedule (round 58) `widthsOf`/
+--   `prefixW_widthsOf` keeps the register at EXACTLY `L` bits, NOT padded — precisely why partial windows are
+--   the correct fix.  (Round 57's `partialWidths`/`prefixW_partialWidths` are superseded by round 58's `widthsOf`,
+--   which avoids the zero-width final window.)
 #check @FormalRV.Audit.GidneyEkera2021.EHPartialWindow.windowedExpV
 -- ★★ Round 58 — the TRUE partial-window schedule (no zero-width dummy pass) + the VARIABLE-WIDTH two-base residue
 --   THEOREM.  `widthsOf`/`numWindows` (partial last window ONLY when L%wE≠0; `widthsOf_pos_le`: every consumed
@@ -661,12 +660,17 @@ namespace FormalRV.Audit.GidneyEkera2021.SemanticLedger
 --   via Finset.prod_range_add + windowedExpV + windowV_concat_low/high.
 #check @FormalRV.Audit.GidneyEkera2021.EHPartialWindow.mulResidueV_mixedSchedule_eq_twoBaseTarget
 #check @FormalRV.Audit.GidneyEkera2021.EHPartialWindow.prefixW_widthsOf
---   REMAINING (the SYNTACTIC variable-offset gate, EHPartialWindow doc (2)): generalize `WindowedExpStep.
---   expWindowStepOf`/`copyWindowAt` (fixed width wE, exp-window copied from `eBase + k·wE`) to `expWindowStepOfAt`
---   copying from `eBase + prefixW w k` with local width `w k` — address = windowV w e k, table row for variable wk,
---   pass well-typedness + branch-sum, then register alignment via `prefixW` totals ℓ+m / ℓ.  Unbuilt (large circuit
---   layer); the arithmetic core + residue theorem above are its provable prerequisites.
-#check @FormalRV.Audit.GidneyEkera2021.EHPartialWindow.prefixW_partialWidths
+-- ★★★ Round 59 — CROSSED INTO THE SYNTACTIC GATE + the forward/inverse pairing.  `mixedInvScheduleV` +
+--   `mixedScheduleV_pairing` (variable-offset self-inverse `mixedScheduleV·mixedInvScheduleV ≡ 1 mod N`, via
+--   `pow_inv_pairing_gen` at ANY offset `2^(prefixW wC k)`).  `copyWindowAtV_places_windowV` (HEADLINE): the
+--   FIXED-footprint variable-OFFSET copy `copyWindowAt (w k) (eBase + prefixW w k) 0 wM` makes lookup-address bit
+--   `wM+i` equal `(windowV w e k).testBit i` — a `Gate.applyNat` theorem reducing the variable-offset address
+--   digit to the arithmetic `windowV` (local window 0 → no per-pass layout shift; unused address bits stay clean).
+#check @FormalRV.Audit.GidneyEkera2021.EHPartialWindow.copyWindowAtV_places_windowV
+#check @FormalRV.Audit.GidneyEkera2021.EHPartialWindow.mixedScheduleV_pairing
+--   REMAINING (the full variable-offset PASS): assemble `expWindowStepOfAt`/`expWindowPassOfAt` from the copy
+--   above + `lookupAddAtOf` (fixed width wEmax+wM), the branch-sum `Gate.applyNat` theorem for digit windowV w e k,
+--   and the reduced EH pass wrapper `ehWindowPassReducedAt`; then register alignment via `prefixW` totals ℓ+m / ℓ.
 --   (4) SAME-OBJECT RESOURCE weld (no resource counting until correct through QFT/success).
 --   (5) the semi-classical/recycling QFT variant vs. the coherent control QFT used here.
 
