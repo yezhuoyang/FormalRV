@@ -135,5 +135,6 @@ import FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldAdapter
 -- ★ Round 46: EH-side ≥ 1/8 ingredients — the uniform-input L² normalization, the group-fibre ≥ 1/8 (no-wrap),
 -- and the exact-width `groupFibre_width_bridge` toward a physical `≥ 1/8 − error` capstone (assembly unblocked).
 import FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldSuccess
+import FormalRV.Audit.GidneyEkera2021.EHPartialWindow
 import FormalRV.Shor.SelectedCosetDataRefute
 import FormalRV.Audit.GidneyEkera2021.SemanticLedger

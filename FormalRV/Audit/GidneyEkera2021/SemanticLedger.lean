@@ -184,6 +184,7 @@ import FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldNorm
 import FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldEnc
 import FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldAdapter
 import FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldSuccess
+import FormalRV.Audit.GidneyEkera2021.EHPartialWindow
 import FormalRV.Audit.GidneyEkera2021.EHLookupAddCosetBridge
 import FormalRV.Audit.GidneyEkera2021.ExpWindowPassModN
 import FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced
@@ -640,6 +641,18 @@ namespace FormalRV.Audit.GidneyEkera2021.SemanticLedger
 --   `dataLayoutPerm` + its index theorem `dataLayoutPerm.symm (contigIdx ja jy) = dataEnc2 … (ja·N)(1+jy·N)`
 --   (ancilla-free ONLY if this is proven — currently unproven), and the contiguous-source `cosetStatePrep` reuse
 --   (with the top-bits-scaled vs low-bits layout reconciliation).
+-- ★★ Round 57 — the concrete GE2021 PARTIAL-WINDOW width gap (the paper scans gexp∈{4,5,6}, main.tex l.1082;
+--   real widths have wE∤(ℓ+m)/wE∤ℓ → a PARTIAL final exponent window; register PADDING was correctly rejected
+--   (widens the coherent QFT, R48).  `EHPartialWindow` lands the VARIABLE-WIDTH windowed-exponentiation
+--   arithmetic core (generalizes WindowedArith.windowed_expansion / windowed_exp from a fixed `wE` to a width
+--   SCHEDULE `w : ℕ→ℕ`): `windowedExpansionV` (x = ∑ windowV·2^offset), `windowedExpV` (g^x = ∏ g^(windowV·2^offset)),
+--   `windowedExpV_modProduct` (modular per-base core), and `prefixW_partialWidths` (the last-window `min wE remaining`
+--   schedule keeps the register at EXACTLY `nfull·wE + wlast` bits, NOT padded — precisely why partial windows are
+--   the correct fix).  The two-base residue = ehModexpGroupTarget and the one-pass reduced in-place generalization
+--   are documented in the file (arithmetic unchanged, only digit widths vary; register alignment uses the true
+--   `prefixW` totals ℓ+m / ℓ).
+#check @FormalRV.Audit.GidneyEkera2021.EHPartialWindow.windowedExpV
+#check @FormalRV.Audit.GidneyEkera2021.EHPartialWindow.prefixW_partialWidths
 --   (4) SAME-OBJECT RESOURCE weld (no resource counting until correct through QFT/success).
 --   (5) the semi-classical/recycling QFT variant vs. the coherent control QFT used here.
 
