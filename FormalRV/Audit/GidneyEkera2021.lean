@@ -150,5 +150,9 @@ import FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCosetAt
 -- its t-pass pmDist telescope `ehWindowInPlaceReducedFoldAt_pmDist_le` on the literal folded gate — the
 -- partial-window analogue of `EHWindowInPlaceFold` + the pmDist part of `EHTwoBaseFoldPmDist`.
 import FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceFoldAt
+-- Round 69: the variable-width adapter/post-QFT pmDist TRANSPORT — the Round-68 two-base bound survives
+-- `permState (cosetBandSwapV)` + `colReindex (adapterDim_eqV)` + `flatControlBitReverse` + `liftedTwoRegQFT`
+-- (`adapter_post_qft_pmDist_leAt`), still on the literal folded gate.
+import FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldAdapterAt
 import FormalRV.Shor.SelectedCosetDataRefute
 import FormalRV.Audit.GidneyEkera2021.SemanticLedger

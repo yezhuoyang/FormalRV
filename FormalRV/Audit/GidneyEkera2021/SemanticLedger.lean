@@ -188,6 +188,7 @@ import FormalRV.Audit.GidneyEkera2021.EHPartialWindow
 import FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceReducedAt
 import FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCosetAt
 import FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceFoldAt
+import FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldAdapterAt
 import FormalRV.Audit.GidneyEkera2021.EHLookupAddCosetBridge
 import FormalRV.Audit.GidneyEkera2021.ExpWindowPassModN
 import FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced
@@ -780,9 +781,20 @@ namespace FormalRV.Audit.GidneyEkera2021.SemanticLedger
 --   pmDist bound on the LITERAL gate, ideal side `ehModexpGroupTarget`; instantiates the R67 t-pass telescope at t=nY+nX.
 #check @FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceFoldAt.foldIdealStateAt_mixedSchedule_eq_twoBaseTarget
 #check @FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceFoldAt.ehTwoBaseWindowedInPlaceReducedFoldAt_pmDist_le
---   REMAINING (later rounds): the coherent-QFT ≥1/8−error deviation weld at the partial-window register widths —
---   generalize the fixed-width adapter/post-QFT pmDist transport (`EHTwoBaseFoldPmDist.…post_qft_pmDist_le`) to the
---   `At` layer (align via prefixW ℓ+m / ℓ, NOT nE1·wE), then the ≥1/8 success capstone.
+-- ★★★ Round 69 — the variable-width adapter/post-QFT pmDist TRANSPORT (EHTwoBaseFoldAdapterAt.lean).  The Round-68
+--   two-base pmDist bound survives `permState (cosetBandSwapV)` + `colReindex (adapterDim_eqV)` + the coherent
+--   two-register QFT `liftedTwoRegQFT LX LY dataDim` (and additionally the REAL front bit-reversal
+--   `flatControlBitReverse`), all common unitary/column-reindex layers — so the bound carries over verbatim to the
+--   post-QFT states, still on the LITERAL `uc_eval (Gate.toUCom … ehTwoBaseWindowedInPlaceReducedFoldAt …)` gate.
+--   Only the pmDist-transport half (reviewer Deliverable E); the ideal encoded-weld / group-fibre-marginal /
+--   good-transfer half (Deliverables C/D/F) is the next round.
+#check @FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldAdapterAt.adapterDim_eqV
+#check @FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldAdapterAt.ehTwoBaseWindowedInPlaceReducedFoldAt_post_qft_pmDist_le
+#check @FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldAdapterAt.adapter_post_qft_pmDist_leAt
+--   REMAINING (later rounds): the ideal encoded-state weld + coherent-QFT control marginal at the partial-window
+--   widths (port `EHTwoBaseFoldAdapter.adapter_ideal_encoded_weld` / `adapter_ideal_qft_marginal_group_fibre` /
+--   `adapter_post_qft_group_fibre_good_transfer` to the `At` layer via `dataBandStateTwoAt` + `ehCosetLabel`),
+--   then the ≥1/8−error success capstone.
 --   (4) SAME-OBJECT RESOURCE weld (no resource counting until correct through QFT/success).
 --   (5) the semi-classical/recycling QFT variant vs. the coherent control QFT used here.
 
