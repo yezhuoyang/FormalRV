@@ -136,5 +136,10 @@ import FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldAdapter
 -- and the exact-width `groupFibre_width_bridge` toward a physical `≥ 1/8 − error` capstone (assembly unblocked).
 import FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldSuccess
 import FormalRV.Audit.GidneyEkera2021.EHPartialWindow
+-- ★ Round 63: the ACTUAL variable-width IN-PLACE reduced multiply gate `ehWindowInPlaceReducedAt`
+-- (`forward reduced pass ; accYSwap ; inverse reduced pass`) on the partial-window footprint — the per-term
+-- `Gate.applyNat` action + residues (result `(g_k^(windowV w e k)·y) % N`, cleared `0 mod N`), lifting the
+-- Round-62 forward pass into the in-place multiply object the fixed-width success machinery understands.
+import FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceReducedAt
 import FormalRV.Shor.SelectedCosetDataRefute
 import FormalRV.Audit.GidneyEkera2021.SemanticLedger
