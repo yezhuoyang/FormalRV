@@ -160,5 +160,8 @@ import FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldEncAt
 import FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldNormAt
 import FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldAdapterWeldAt
 import FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldSuccessAt
+-- Round 71: attack the multiplication-window exactness blocker (numWin*wM=bits) — dependency audit + the
+-- multiplication partial-window arithmetic / syntactic address crossing / reduced table (EHMulPartialWindow).
+import FormalRV.Audit.GidneyEkera2021.EHMulPartialWindow
 import FormalRV.Shor.SelectedCosetDataRefute
 import FormalRV.Audit.GidneyEkera2021.SemanticLedger

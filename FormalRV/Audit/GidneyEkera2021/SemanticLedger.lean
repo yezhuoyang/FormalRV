@@ -193,6 +193,7 @@ import FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldEncAt
 import FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldNormAt
 import FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldAdapterWeldAt
 import FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldSuccessAt
+import FormalRV.Audit.GidneyEkera2021.EHMulPartialWindow
 import FormalRV.Audit.GidneyEkera2021.EHLookupAddCosetBridge
 import FormalRV.Audit.GidneyEkera2021.ExpWindowPassModN
 import FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced
@@ -809,7 +810,43 @@ namespace FormalRV.Audit.GidneyEkera2021.SemanticLedger
 #check @FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldAdapterWeldAt.adapter_post_qft_group_fibre_good_transferAt
 #check @FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldSuccessAt.adapter_post_qft_physical_good_prob_ge_eighth_minus_error_exactWidthAt
 #check @FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldSuccessAt.adapter_post_qft_physical_good_prob_ge_eighth_minus_error_partialWindow
---   REMAINING (later rounds): the from-|0⟩ SYNTACTIC state-prep gate at the partial-window widths (the exponent
+-- ★★★ Round 71 — attack the NEXT paper-mismatch blocker: the MULTIPLICATION-window exactness `numWin*wM=bits`
+--   (GE2021 scans gmul∈{4,5,6}, so wM∤bits in general).  Deliverable 0: public canonical capstone wrapper
+--   (`…_partialWindow_canonical`, exponent schedules fixed to widthsOf internally, hbits kept explicit).
+#check @FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldSuccessAt.adapter_post_qft_physical_good_prob_ge_eighth_minus_error_partialWindow_canonical
+-- Deliverable A — DEPENDENCY AUDIT of `hbits : numWin*wM=bits` (parallel-subagent audit; EHPartialWindow forward
+--   pass is ALREADY width-generic, ZERO hbits uses).  The genuine uses reduce to TWO sites in
+--   EHWindowInPlaceReducedAt.lean, plus one dead parameter:
+--     • USE#1 (ROOT, deepest, bucket[1] layout/embedding): `accYSwapV_expMulInputAccOfV` line 200 —
+--       `encodeReg_at … (numWin*wM) v i (by omega)` needs `i<numWin*wM` from `i<bits`; the acc↔y swap physically
+--       IDENTIFIES the `bits`-wide augend with the `numWin*wM`-wide encodeReg y-register.  The ONLY place the two
+--       register widths are fused; everything else is downstream.
+--     • USE#2 (derived, bucket[3]/[4] normalization+lookup): `_per_term_residues` line 496 —
+--       `h2bits : (2^wM)^numWin = 2^bits` (via hbits) feeds the residue/fit bounds (foldShift_modEq_mul,
+--       idealAcc_cosetWindowConst): reconciles the `%2^bits` modulus with the window-range product.
+--     • DEAD: `ehWindowInPlaceReducedAt_wellTyped` declares hbits but never uses it (well-typedness is
+--       width-generic — survives a partial-mul relaxation untouched).  `_per_term` is pure pass-through to USE#1.
+--   SMALLEST layer to generalize first = bucket[1] the accYSwap leg; under a partial-mul tiling the y-register
+--   becomes `bits`-wide (= prefixW(widthsOf bits wMmax)nMul via prefixW_widthsOf), so USE#1 collapses to `bits=bits`
+--   and USE#2's product identity becomes ∏_j 2^(mulWidths j)=2^bits (both provided by Deliverable B below).
+-- Deliverable B — MULTIPLICATION partial-window arithmetic (new file EHMulPartialWindow.lean, reuses the generic
+--   width-schedule core): mulWidths:=widthsOf bits wMmax / mulNumWin:=numWindows bits wMmax; prefixW_mulWidths
+--   (=bits, NO wMmax∣bits); prod_pow_mulWidths (∏_j 2^(mulWidths j)=2^bits — the USE#2 generalization); mulDigit_lt;
+--   mulWindowedExpansion.  Deliverable C — the SYNTACTIC multiplicand copy `copyMulWindow_places_mulDigit` /
+--   `_clean_high` (Gate.applyNat on the REAL copyWindowAt: places `windowV mulWidths y j` into the low lookup
+--   address, unused high bits clean; instantiations of the generic R59/R60 exponent-copy theorems).  Deliverable D
+--   (arithmetic) — the variable-mul reduced table `expTableModNMul` + `expTableModNMul_row_actual` (the row selected
+--   by ACTUAL address bits = canonical `(g_k^windowV · 2^(offset j) · windowV_mul_digit) mod N`) + `expTableModNMul_lt` (<N).
+#check @FormalRV.Audit.GidneyEkera2021.EHMulPartialWindow.prefixW_mulWidths
+#check @FormalRV.Audit.GidneyEkera2021.EHMulPartialWindow.prod_pow_mulWidths
+#check @FormalRV.Audit.GidneyEkera2021.EHMulPartialWindow.mulWindowedExpansion
+#check @FormalRV.Audit.GidneyEkera2021.EHMulPartialWindow.copyMulWindow_places_mulDigit
+#check @FormalRV.Audit.GidneyEkera2021.EHMulPartialWindow.copyMulWindow_clean_high
+#check @FormalRV.Audit.GidneyEkera2021.EHMulPartialWindow.expTableModNMul_row_actual
+--   REMAINING (Round 71 Deliverable D-syntactic, the deep next step per the audit): rework the acc↔y `accYSwap`
+--   leg (USE#1) so the y-register is `bits`-wide with variable-mul windows (not `numWin*wM`-wide), then the
+--   variable-mul reduced PASS gate + branch-sum (Deliverable E) — this DISCHARGES `numWin*wM=bits`.
+--   Also still open: the from-|0⟩ SYNTACTIC state-prep gate at the partial-window widths (the exponent
 --   leg is a real npar_H circuit; the DATA-coset leg still needs a proved wire-permutation prep gate — see the
 --   fixed-width `EHTwoBaseFoldSuccess` layout weld), and the semi-classical/recycled QFT resource variant.
 --   (4) SAME-OBJECT RESOURCE weld (no resource counting until correct through QFT/success).

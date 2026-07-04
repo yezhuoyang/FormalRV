@@ -223,8 +223,63 @@ theorem adapter_post_qft_physical_good_prob_ge_eighth_minus_error_partialWindow
     wY wX nX nY cm ginv y_inv_inv hwM hwEM hb1 hbits hnw hnX hgg hyi hwC hbudget hle hLX hLY hfit0 hfitAll
     hfitT hA hB ht hnw'
 
+/-- **★★★ Round 71 Deliverable 0 — the PUBLIC canonical partial-window capstone.**  The Round-70 partial-window
+    theorem with the exponent-window schedules FIXED to the canonical `widthsOf` choice internally, so the four
+    definitional width-equality hypotheses (`hwX`/`hwY`/`hnXeq`/`hnYeq`) are discharged (`rfl`) and no longer
+    exposed to the caller.  The multiplication-window exactness assumption `numWin * wM = bits` (`hbits`) is kept
+    EXPLICIT — it is the next paper-mismatch blocker (Round 71 Deliverables A–D address it). -/
+theorem adapter_post_qft_physical_good_prob_ge_eighth_minus_error_partialWindow_canonical
+    (S : EHWeldSetting) (wEmax wM bits numWin cm ginv y_inv_inv : Nat)
+    (hwEmax : 0 < wEmax) (hwM : 0 < wM) (hwEM : 0 < wEmax + wM) (hb1 : 1 ≤ bits)
+    (hbits : numWin * wM = bits) (hnw : 0 < numWin)
+    (hgg : S.g * ginv % S.N = 1) (hyi : S.y_inv * y_inv_inv % S.N = 1)
+    (hbudget : S.N + (2 ^ cm - 1) * S.N + numWin * S.N ≤ 2 ^ bits)
+    (hfit0 : (2 ^ cm - 1) * S.N < 2 ^ bits)
+    (hfitAll : ∀ r : Fin S.N, r.val + (2 ^ cm - 1) * S.N < 2 ^ bits)
+    (hfitT : ∀ r, r < S.N → r + (2 ^ cm - 1) * S.N < 2 ^ eBaseDefaultV wEmax wM bits numWin)
+    (ht : eBaseDefaultV wEmax wM bits numWin = S.bits) (hnw' : EHNoWrap S) :
+    (1 / 8 : ℝ) - 2 * (↑(numWindows S.ℓ wEmax + numWindows (S.ℓ + S.m) wEmax))
+        * Real.sqrt (4 * (1 * (2 * (numWin : ℝ) / 2 ^ cm)))
+      ≤ ∑ x ∈ goodPairControls S (prefixW (widthsOf (S.ℓ + S.m) wEmax) (numWindows (S.ℓ + S.m) wEmax))
+              (prefixW (widthsOf S.ℓ wEmax) (numWindows S.ℓ wEmax)),
+          prob_partial_meas
+            (FormalRV.SQIRPort.basis_vector
+              (2 ^ (prefixW (widthsOf (S.ℓ + S.m) wEmax) (numWindows (S.ℓ + S.m) wEmax)
+                + prefixW (widthsOf S.ℓ wEmax) (numWindows S.ℓ wEmax))) x.val)
+            (uc_eval (liftedTwoRegQFT (prefixW (widthsOf (S.ℓ + S.m) wEmax) (numWindows (S.ℓ + S.m) wEmax))
+                (prefixW (widthsOf S.ℓ wEmax) (numWindows S.ℓ wEmax)) (eBaseDefaultV wEmax wM bits numWin))
+              * (uc_eval (flatControlBitReverse
+                    (prefixW (widthsOf (S.ℓ + S.m) wEmax) (numWindows (S.ℓ + S.m) wEmax))
+                    (prefixW (widthsOf S.ℓ wEmax) (numWindows S.ℓ wEmax)) (eBaseDefaultV wEmax wM bits numWin))
+                  * colReindex (adapterDim_eqV wEmax wM bits numWin (widthsOf S.ℓ wEmax)
+                        (widthsOf (S.ℓ + S.m) wEmax) (numWindows (S.ℓ + S.m) wEmax)
+                        (numWindows S.ℓ wEmax)).symm
+                      (permState (cosetBandSwapV wEmax wM bits numWin
+                          (prefixW (widthsOf S.ℓ wEmax) (numWindows S.ℓ wEmax)
+                            + prefixW (widthsOf (S.ℓ + S.m) wEmax) (numWindows (S.ℓ + S.m) wEmax)))
+                        (uc_eval (Gate.toUCom (expTopIdxV wEmax wM bits numWin
+                              (prefixW (widthsOf S.ℓ wEmax) (numWindows S.ℓ wEmax)
+                                + prefixW (widthsOf (S.ℓ + S.m) wEmax) (numWindows (S.ℓ + S.m) wEmax)))
+                            (ehTwoBaseWindowedInPlaceReducedFoldAt wEmax wM bits S.N numWin
+                              (widthsOf S.ℓ wEmax) (widthsOf (S.ℓ + S.m) wEmax)
+                              (numWindows (S.ℓ + S.m) wEmax) (numWindows S.ℓ wEmax) S.g ginv S.y_inv y_inv_inv))
+                          * foldIdealStateAt wEmax wM bits numWin
+                              (prefixW (widthsOf S.ℓ wEmax) (numWindows S.ℓ wEmax)
+                                + prefixW (widthsOf (S.ℓ + S.m) wEmax) (numWindows (S.ℓ + S.m) wEmax)) S.N cm
+                              (concatWidths (widthsOf S.ℓ wEmax) (widthsOf (S.ℓ + S.m) wEmax)
+                                (numWindows S.ℓ wEmax))
+                              (mixedScheduleV S.g S.y_inv
+                                (concatWidths (widthsOf S.ℓ wEmax) (widthsOf (S.ℓ + S.m) wEmax)
+                                  (numWindows S.ℓ wEmax)) (numWindows S.ℓ wEmax))
+                              (cFlatV (widthsOf S.ℓ wEmax) (numWindows S.ℓ wEmax) (ehInput S.ℓ S.m)) 0)))) :=
+  adapter_post_qft_physical_good_prob_ge_eighth_minus_error_partialWindow S wEmax wM bits numWin
+    (widthsOf S.ℓ wEmax) (widthsOf (S.ℓ + S.m) wEmax) (numWindows (S.ℓ + S.m) wEmax)
+    (numWindows S.ℓ wEmax) cm ginv y_inv_inv hwEmax hwM hwEM hb1 hbits hnw hgg hyi hbudget hfit0 hfitAll
+    hfitT ht hnw' rfl rfl rfl rfl
+
 #verify_clean FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldSuccessAt.adapter_goodPair_group_fibre_sum_eqAt
 #verify_clean FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldSuccessAt.adapter_post_qft_physical_good_prob_ge_eighth_minus_error_exactWidthAt
 #verify_clean FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldSuccessAt.adapter_post_qft_physical_good_prob_ge_eighth_minus_error_partialWindow
+#verify_clean FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldSuccessAt.adapter_post_qft_physical_good_prob_ge_eighth_minus_error_partialWindow_canonical
 
 end FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldSuccessAt
