@@ -124,5 +124,10 @@ import FormalRV.Audit.GidneyEkera2021.EHTwoBaseFold
 -- One-pass + telescoped t-pass `pmDist` bounds on the literal two-base folded gate (≤ (nE1+nE2)·sqrt(4·…)),
 -- via `pmDist_matrix_unitary_invariant` (gate isometry) — replacing the permutation-only `normSqDist`.
 import FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldPmDist
+-- ★ Round 44: the NORMALIZED post-QFT measured bound (the two `pmNorm ≤ 1` side conditions discharged into
+-- `∑ₓ∑ᵧ‖c x y‖² ≤ 1` via the exp-superposition normalization `pmNorm (cosetBandStateTwoExpSuperR)² = ∑ₑ‖c e‖²`);
+-- and the DATA-band encoding `enc` orthonormal over `Fin N` (Deliverable B) + the ideal-target data-side kron.
+import FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldNorm
+import FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldEnc
 import FormalRV.Shor.SelectedCosetDataRefute
 import FormalRV.Audit.GidneyEkera2021.SemanticLedger

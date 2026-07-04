@@ -180,6 +180,8 @@ import FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceTwoCosetPostQFT
 import FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceFold
 import FormalRV.Audit.GidneyEkera2021.EHTwoBaseFold
 import FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldPmDist
+import FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldNorm
+import FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldEnc
 import FormalRV.Audit.GidneyEkera2021.EHLookupAddCosetBridge
 import FormalRV.Audit.GidneyEkera2021.ExpWindowPassModN
 import FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced
@@ -482,18 +484,37 @@ namespace FormalRV.Audit.GidneyEkera2021.SemanticLedger
 -- good-outcome probability ≥ the ideal (twoBaseFoldIdealTargetState, residues = ehModexpGroupTarget) minus
 -- 2·(nE1+nE2)·sqrt(4·((∑ₓ∑ᵧ‖c x y‖²)·(2·numWin/2^cm))) — a MEASURED post-QFT bound on the literal gate, under
 -- the normalization hypotheses `pmNorm (foldIdealState 0) ≤ 1` and `pmNorm (twoBaseFoldIdealTargetState) ≤ 1`.
+-- ★★★ Round 44 — Deliverable A: the Round-43 bound is now NORMALIZED (the two `pmNorm ≤ 1` side conditions
+--   are DISCHARGED into the single coefficient normalization `∑ₓ∑ᵧ‖c x y‖² ≤ 1`).  Open item (1) is CLOSED.
+--   The exp-superposition normalization (cross-`e` orthonormality of `cosetBandStateTwo` via distinct `|e⟩`):
+#check @FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldNorm.cosetBandStateTwo_orth
+#check @FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldNorm.pmNorm_cosetBandStateTwoExpSuperR_sq
+#check @FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldNorm.pmNorm_foldIdealState_le
+--   THE NORMALIZED HEADLINE — same conclusion as Round 43 but with hypothesis `∑ₓ∑ᵧ‖c x y‖² ≤ 1` ONLY:
+#check @FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldNorm.ehTwoBaseWindowedInPlaceReducedFold_post_qft_measured_good_transfer_normalized
+#print axioms FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldNorm.ehTwoBaseWindowedInPlaceReducedFold_post_qft_measured_good_transfer_normalized
+-- ★★★ Round 44 — Deliverable B: the DATA-band encoding `enc r := dataBandStateTwo … 0 r 0 id` is ORTHONORMAL
+--   over the finite label type `Fin N` — the `horth` hypothesis `prob_partial_meas_twoRegLabelEncodedQFTMeasState`
+--   consumes.  Genuine (NO selected reps): the sesquilinear paired-embedding factorization of the two-coset
+--   inner product (`cosetBandStateTwo_inner` — cross analogue of the diagonal Born-weight factor) + `cosetState_inner`:
+#check @FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldEnc.cosetBandStateTwo_inner
+#check @FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldEnc.cosetBandStateTwo_inner_delta
+#check @FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldEnc.dataBandStateTwo_orth_finN
+#check @FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldEnc.enc_orth_finN
+#print axioms FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldEnc.enc_orth_finN
+-- ★★  Round 44 — Deliverable C (DATA side): the ideal target factors as `∑ₓ∑ᵧ c x y • kron_vec (enc (ehCosetLabel
+--   x y)) (expBasis … branch)` — the data factor is literally the orthonormal `enc` at the group-target label:
+#check @FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldEnc.twoBaseFoldIdealTargetState_eq_encKron
 -- STILL OPEN (honest, with the EXACT remaining steps):
---   (1) DISCHARGE the two `pmNorm ≤ 1` hypotheses from `∑ₓ∑ᵧ‖c x y‖² ≤ 1`: the one missing lemma is the
---       exp-superposition normalization `pmNorm (cosetBandStateTwoExpSuperR R c)² = ∑ₑ‖c e‖²` (cross-e
---       orthogonality of `cosetBandStateTwo` via distinct `|e⟩` + `kron_vec_inner_split` + `cosetBandStateTwo_
---       normalized`), then `cFlat_normSq_sum`; not yet built.
---   (2) IDEAL two-coset marginal → group-fibre-sum ledger: the machinery exists
---       (`prob_partial_meas_twoRegLabelEncodedQFTMeasState` + `cosetState_inner` +
---       `ehCoset_finN_fibreSum_eq_group_fibreSum`), but the SPECIFIC two-coset ideal state
---       `cosetBandStateTwoExpSuperR` (TWO coset registers, accumulator+multiplicand) must be exhibited as a
---       `twoRegLabelEncodedOracleState` with a SINGLE target encoding — the missing bridge is factoring the
---       two-coset data band `dataBandStateTwo` into the finite-label `enc : Fin N → …` interface (orthonormal
---       via `cosetState_inner`); not yet built.
+--   (2) IDEAL two-coset marginal → group-fibre-sum ledger — the CONTROL-side reindex REMAINS.  Data side DONE
+--       (`twoBaseFoldIdealTargetState_eq_encKron`: data factor = orthonormal `enc`; B: `enc_orth_finN`).  The
+--       missing bridge is the CONTROL-register reindex `colReindex … (permState cosetBandSwap (…)) =
+--       twoRegLabelEncodedOracleState (nE1·wE)(nE2·wE) eBaseDefault (ehCosetLabel …) c enc`: turning
+--       `expBasis ((nE1+nE2)·wE) (x·(2^wE)^nE2+y)` into `controlBasis (nE1·wE)(nE2·wE) x y` — a two-register
+--       split + bit-reversal of `branch = x·(2^wE)^nE2+y`.  Pointwise bridge exists
+--       (`permState_cosetBandSwap_kron_apply`); the summed/endianness weld is not yet built.  Once built,
+--       `prob_partial_meas_twoRegLabelEncodedQFTMeasState` (fed `enc_orth_finN`) + `ehCoset_finN_fibreSum_eq_
+--       group_fibreSum` compose the ideal post-QFT marginal to the existing group-fibre ledger.
 --   (3) EH RESTRICTED SUPPORT + analytic success/no-wrap packaging (GoodGroupFibreSumBound Dirichlet floor).
 --   (4) SAME-OBJECT RESOURCE weld (no resource counting until correct through QFT/success).
 --   (5) the semi-classical/recycling QFT variant vs. the coherent control QFT used here.
