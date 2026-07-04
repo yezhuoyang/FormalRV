@@ -27,11 +27,12 @@ import FormalRV.Verifier.ProofGate
 namespace FormalRV.Audit.GidneyEkera2021.EHPartialWindow
 
 open FormalRV.Audit.GidneyEkera2021.EkeraHastadFaithfulOracleWeld (ehModexpGroupTarget)
+-- Round 62: broadened to mirror `WindowedExpInPlaceQ`'s environment so the variable-width step
+-- port re-uses the exact copy/lookup/decode/adder API (bare `Gate.applyNat`, `copyWindowAt`, …).
 open FormalRV.Shor.WindowedCircuit
-  (copyWindowAt copyWindowAt_copies copyWindowAt_ctrl_ne copyWindowAt_frame ulookup_address_idx_ne
-   copyWindowAt_wellTyped lookupAddAtOf expWindowStepOf ExpStepInv expStepInvT_step)
-open FormalRV.BQAlgo (ulookup_address_idx)
-open FormalRV.Shor.WindowedArith (window)
+open FormalRV.BQAlgo
+open FormalRV.Framework
+open FormalRV.Shor.WindowedArith (window window_lt)
 
 open scoped BigOperators
 
@@ -454,6 +455,723 @@ theorem expWindowStepOfAt_exact_branch_step (A : FormalRV.BQAlgo.Adder)
         (1 + 2 * (wE + wM) + A.span bits + numWin * wM) k j]
   exact expStepInvT_step A wE wM bits c numWin numExpWin y e k T hwM hk j hj hrow s g hg
 
+/-! ### Round 62 (reviewer Deliverable A) — the GENUINELY VARIABLE-WIDTH (`w k < wEmax`) step branch-sum.
+
+    The exact-width bridge above reduces to the proven fixed-width `expStepInvRow_step`; it does NOT cover
+    the concrete partial final window `w k < wEmax`.  That case needs its own step invariant, because the
+    old `ExpStepInv` bakes in a fixed exponent width (`numExpWin·wE` register, `window wE e k` reads).  We
+    introduce the minimal variable-width analogues — `expMulInputOfV` / `ExpStepInvV` — over a FIXED
+    `wEmax + wM`-bit lookup workspace and a free `Le`-bit exponent register, then re-derive the seven-gate
+    step (`WindowedExpInPlaceQ.expStepInvRow_step`'s proof, with `copyWindowAt (w k) (eBase + prefixW w k) 0
+    wM` in place of `copyWindowAt wE eBase k wM`, the exponent digit `windowV w e k`, and the extra
+    `[wM + w k, wM + wEmax)` clean-address zone) using the verified round-59/60 inputs. -/
+
+/-- **The offset `encodeReg` read.**  Bit `off + i` of a register at `base` (width `Le`) holding `e` is
+    `e.testBit (off + i)`, provided the read stays inside the register (`off + i < Le`).  The variable-offset
+    analogue of `encodeReg_window_bit` (which is tied to a fixed window layout). -/
+theorem encodeReg_offset_bit (base Le e off i : Nat) (hfit : off + i < Le) :
+    encodeReg base Le e (base + off + i) = e.testBit (off + i) := by
+  unfold encodeReg
+  rw [if_pos ⟨by omega, by omega⟩, show base + off + i - base = off + i from by omega]
+
+/-- **The variable-width exponent-pass input store.**  Control set; `y` encoded in the y-register
+    (`numWin·wM` bits) at `yBase = 1+2(wEmax+wM)+A.span bits`; the exponent `e` encoded in the `Le`-bit
+    register at `eBase = yBase + numWin·wM`.  Mirrors `WindowedExpStep.expMulInputOf`, but the address
+    workspace is the FIXED `wEmax+wM` and the exponent register has a FREE width `Le` (`= prefixW w numExpWin`
+    at instantiation) so a partial final window keeps it at exactly its bit-length. -/
+def expMulInputOfV (A : FormalRV.BQAlgo.Adder) (wEmax wM bits numWin Le y e : Nat) : Nat → Bool := fun p =>
+  if p = ulookup_ctrl_idx then true
+  else if p < 1 + 2 * (wEmax + wM) + A.span bits + numWin * wM then
+    encodeReg (1 + 2 * (wEmax + wM) + A.span bits) (numWin * wM) y p
+  else encodeReg (1 + 2 * (wEmax + wM) + A.span bits + numWin * wM) Le e p
+
+theorem expMulInputOfV_ctrl (A : FormalRV.BQAlgo.Adder) (wEmax wM bits numWin Le y e : Nat) :
+    expMulInputOfV A wEmax wM bits numWin Le y e ulookup_ctrl_idx = true := by
+  unfold expMulInputOfV; rw [if_pos rfl]
+
+theorem expMulInputOfV_low (A : FormalRV.BQAlgo.Adder) (wEmax wM bits numWin Le y e p : Nat)
+    (hp0 : p ≠ ulookup_ctrl_idx) (hpy : p < 1 + 2 * (wEmax + wM) + A.span bits) :
+    expMulInputOfV A wEmax wM bits numWin Le y e p = false := by
+  unfold expMulInputOfV encodeReg
+  rw [if_neg hp0, if_pos (by omega), if_neg (by omega)]
+
+theorem expMulInputOfV_y (A : FormalRV.BQAlgo.Adder) (wEmax wM bits numWin Le y e p : Nat)
+    (hp0 : p ≠ ulookup_ctrl_idx)
+    (hp : p < 1 + 2 * (wEmax + wM) + A.span bits + numWin * wM) :
+    expMulInputOfV A wEmax wM bits numWin Le y e p
+      = encodeReg (1 + 2 * (wEmax + wM) + A.span bits) (numWin * wM) y p := by
+  unfold expMulInputOfV; rw [if_neg hp0, if_pos hp]
+
+theorem expMulInputOfV_e (A : FormalRV.BQAlgo.Adder) (wEmax wM bits numWin Le y e p : Nat)
+    (hp : 1 + 2 * (wEmax + wM) + A.span bits + numWin * wM ≤ p) :
+    expMulInputOfV A wEmax wM bits numWin Le y e p
+      = encodeReg (1 + 2 * (wEmax + wM) + A.span bits + numWin * wM) Le e p := by
+  unfold expMulInputOfV; rw [if_neg (by unfold ulookup_ctrl_idx; omega), if_neg (by omega)]
+
+/-- **The variable-width pass invariant** (the `ExpStepInv` analogue over the fixed `wEmax+wM` workspace and
+    the free `Le`-bit exponent register): frame off the adder block, addend clean, ancillas clean, augend
+    decodes to the partial sum `s % 2^bits`. -/
+def ExpStepInvV (A : FormalRV.BQAlgo.Adder) (wEmax wM bits numWin Le y e s : Nat)
+    (g : Nat → Bool) : Prop :=
+  (∀ p, ¬ inBlock (1 + 2 * (wEmax + wM)) (A.span bits) p →
+      g p = expMulInputOfV A wEmax wM bits numWin Le y e p)
+  ∧ (∀ i, i < bits → g (A.addendIdx (1 + 2 * (wEmax + wM)) i) = false)
+  ∧ A.ancClean g bits (1 + 2 * (wEmax + wM))
+  ∧ decodeReg (A.augendIdx (1 + 2 * (wEmax + wM))) bits g = s % 2 ^ bits
+
+/-- **Variable-width invariant initialization** (partial sum `0`), mirror of `expStepInv_init`. -/
+theorem expStepInvV_init (A : FormalRV.BQAlgo.Adder) (wEmax wM bits numWin Le y e : Nat)
+    (hclean : A.ancClean (expMulInputOfV A wEmax wM bits numWin Le y e) bits (1 + 2 * (wEmax + wM))) :
+    ExpStepInvV A wEmax wM bits numWin Le y e 0
+      (expMulInputOfV A wEmax wM bits numWin Le y e) := by
+  refine ⟨fun p _ => rfl, ?_, hclean, ?_⟩
+  · intro i hi
+    have hblk := A.addendIdx_inBlock bits (1 + 2 * (wEmax + wM)) i hi
+    unfold inBlock at hblk
+    exact expMulInputOfV_low A wEmax wM bits numWin Le y e _
+      (by unfold ulookup_ctrl_idx; omega) (by omega)
+  · rw [decodeReg_eq_zero _ bits _ (fun i hi => by
+        have hblk := A.augendIdx_inBlock bits (1 + 2 * (wEmax + wM)) i hi
+        unfold inBlock at hblk
+        exact expMulInputOfV_low A wEmax wM bits numWin Le y e _
+          (by unfold ulookup_ctrl_idx; omega) (by omega)),
+      Nat.zero_mod]
+
+/-- **★★★ Round 62 HEADLINE (reviewer Deliverable A) — the GENUINELY VARIABLE-WIDTH step branch-sum.**
+    For ANY window width `w k ≤ wEmax` (in particular a PARTIAL final window `w k < wEmax`), applying the
+    variable-offset step `Gate.applyNat (expWindowStepOfAt A wEmax (w k) wM T bits q_start yBase eBase
+    (prefixW w k) j)` to an `ExpStepInvV` branch state advances the accumulator by the table ROW at the
+    concatenated address `window wM y j + 2^wM · windowV w e k` — the `k`-th exponent window read at OFFSET
+    `prefixW w k` (as local window `0`, on the fixed `wEmax + wM`-bit workspace).  This is the real
+    `expStepInvRow_step` re-derivation: seven gates (mul copy ; exp copy ; QROM read ; adder ; QROM read ;
+    exp uncopy ; mul uncopy) with the variable copy `copyWindowAt (w k) (eBase + prefixW w k) 0 wM`, the
+    variable digit `windowV w e k`, and the extra `[wM + w k, wM + wEmax)` clean-address zone, fed by the
+    round-59/60 inputs (`copyWindowAtV_places_windowV`, `copyWindowAtV_clean_high`, `windowV_testBit`). -/
+theorem expWindowStepOfAt_branch_step (A : FormalRV.BQAlgo.Adder) (w : Nat → Nat)
+    (wEmax wM bits r numWin Le y e k : Nat) (T : Nat → Nat)
+    (hwM : 0 < wM) (hwk : w k ≤ wEmax) (hkfit : prefixW w k + w k ≤ Le)
+    (j : Nat) (hj : j < numWin)
+    (hrow : T (window wM y j + 2 ^ wM * windowV w e k) = r)
+    (s : Nat) (g : Nat → Bool)
+    (hg : ExpStepInvV A wEmax wM bits numWin Le y e s g) :
+    ExpStepInvV A wEmax wM bits numWin Le y e (s + r)
+      (Gate.applyNat
+        (expWindowStepOfAt A wEmax (w k) wM T bits (1 + 2 * (wEmax + wM))
+          (1 + 2 * (wEmax + wM) + A.span bits)
+          (1 + 2 * (wEmax + wM) + A.span bits + numWin * wM) (prefixW w k) j) g) := by
+  obtain ⟨hF, hD, hC, hV⟩ := hg
+  simp only [expWindowStepOfAt, lookupAddAtOf, Gate.applyNat_seq]
+  set g1 : Nat → Bool :=
+    Gate.applyNat (copyWindowAt wM (1 + 2 * (wEmax + wM) + A.span bits) j 0) g with hg1def
+  set g2 : Nat → Bool :=
+    Gate.applyNat (copyWindowAt (w k)
+      (1 + 2 * (wEmax + wM) + A.span bits + numWin * wM + prefixW w k) 0 wM) g1 with hg2def
+  set g3 : Nat → Bool :=
+    Gate.applyNat (lookupReadAt (wEmax + wM) (A.addendIdx (1 + 2 * (wEmax + wM))) bits T) g2
+    with hg3def
+  set g4 : Nat → Bool :=
+    Gate.applyNat (A.circuit bits (1 + 2 * (wEmax + wM))) g3 with hg4def
+  set g5 : Nat → Bool :=
+    Gate.applyNat (lookupReadAt (wEmax + wM) (A.addendIdx (1 + 2 * (wEmax + wM))) bits T) g4
+    with hg5def
+  set g6 : Nat → Bool :=
+    Gate.applyNat (copyWindowAt (w k)
+      (1 + 2 * (wEmax + wM) + A.span bits + numWin * wM + prefixW w k) 0 wM) g5 with hg6def
+  set g7 : Nat → Bool :=
+    Gate.applyNat (copyWindowAt wM (1 + 2 * (wEmax + wM) + A.span bits) j 0) g6 with hg7def
+  -- ── Standing zone facts ────────────────────────────────────────────────
+  have hctrlM : ∀ i k', i < wM → k' < wM →
+      (1 + 2 * (wEmax + wM) + A.span bits) + j * wM + i ≠ ulookup_address_idx (0 + k') :=
+    copyWindowAt_ctrl_ne wM (1 + 2 * (wEmax + wM) + A.span bits) j 0 (by omega)
+  have hctrlE : ∀ i k', i < w k → k' < w k →
+      (1 + 2 * (wEmax + wM) + A.span bits + numWin * wM + prefixW w k) + 0 * (w k) + i
+        ≠ ulookup_address_idx (wM + k') :=
+    copyWindowAt_ctrl_ne (w k)
+      (1 + 2 * (wEmax + wM) + A.span bits + numWin * wM + prefixW w k) 0 wM (by omega)
+  have hpos_high : ∀ l, l < bits →
+      2 * (wEmax + wM) < A.addendIdx (1 + 2 * (wEmax + wM)) l := by
+    intro l hl
+    have hblk := A.addendIdx_inBlock bits (1 + 2 * (wEmax + wM)) l hl
+    unfold inBlock at hblk
+    omega
+  have hpos_inj : ∀ l m, l < bits → m < bits →
+      A.addendIdx (1 + 2 * (wEmax + wM)) l = A.addendIdx (1 + 2 * (wEmax + wM)) m → l = m :=
+    fun l m _ _ h => A.addendIdx_inj (1 + 2 * (wEmax + wM)) l m h
+  have hctrl_ne_pos : ∀ l, l < bits →
+      ulookup_ctrl_idx ≠ A.addendIdx (1 + 2 * (wEmax + wM)) l := by
+    intro l hl
+    have := hpos_high l hl
+    unfold ulookup_ctrl_idx
+    omega
+  have haddr_ne_pos : ∀ i, i < wEmax + wM → ∀ l, l < bits →
+      ulookup_address_idx i ≠ A.addendIdx (1 + 2 * (wEmax + wM)) l := by
+    intro i hi l hl
+    have := hpos_high l hl
+    unfold ulookup_address_idx
+    omega
+  have hand_ne_pos : ∀ i, i < wEmax + wM → ∀ l, l < bits →
+      ulookup_and_idx i ≠ A.addendIdx (1 + 2 * (wEmax + wM)) l := by
+    intro i hi l hl
+    have := hpos_high l hl
+    unfold ulookup_and_idx
+    omega
+  have hctrl_out : ¬ inBlock (1 + 2 * (wEmax + wM)) (A.span bits) ulookup_ctrl_idx := by
+    unfold inBlock ulookup_ctrl_idx
+    omega
+  have haddr_out : ∀ i, i < wEmax + wM →
+      ¬ inBlock (1 + 2 * (wEmax + wM)) (A.span bits) (ulookup_address_idx i) := by
+    intro i hi
+    unfold inBlock ulookup_address_idx
+    omega
+  have hand_out : ∀ i, i < wEmax + wM →
+      ¬ inBlock (1 + 2 * (wEmax + wM)) (A.span bits) (ulookup_and_idx i) := by
+    intro i hi
+    unfold inBlock ulookup_and_idx
+    omega
+  have hy_out : ∀ i, i < wM →
+      ¬ inBlock (1 + 2 * (wEmax + wM)) (A.span bits)
+        ((1 + 2 * (wEmax + wM) + A.span bits) + j * wM + i) := by
+    intro i hi
+    unfold inBlock
+    omega
+  have he_out : ∀ i, i < w k →
+      ¬ inBlock (1 + 2 * (wEmax + wM)) (A.span bits)
+        (1 + 2 * (wEmax + wM) + A.span bits + numWin * wM + prefixW w k + i) := by
+    intro i hi
+    unfold inBlock
+    omega
+  have hy_ne_pos : ∀ i, i < wM → ∀ l, l < bits →
+      (1 + 2 * (wEmax + wM) + A.span bits) + j * wM + i
+        ≠ A.addendIdx (1 + 2 * (wEmax + wM)) l := by
+    intro i hi l hl
+    have hblk := A.addendIdx_inBlock bits (1 + 2 * (wEmax + wM)) l hl
+    unfold inBlock at hblk
+    omega
+  have he_ne_pos : ∀ i, i < w k → ∀ l, l < bits →
+      (1 + 2 * (wEmax + wM) + A.span bits + numWin * wM + prefixW w k + i)
+        ≠ A.addendIdx (1 + 2 * (wEmax + wM)) l := by
+    intro i hi l hl
+    have hblk := A.addendIdx_inBlock bits (1 + 2 * (wEmax + wM)) l hl
+    unfold inBlock at hblk
+    omega
+  have haug_ne_addr : ∀ l, l < bits → ∀ i, i < wEmax + wM →
+      A.augendIdx (1 + 2 * (wEmax + wM)) l ≠ ulookup_address_idx i := by
+    intro l hl i hi
+    have hblk := A.augendIdx_inBlock bits (1 + 2 * (wEmax + wM)) l hl
+    unfold inBlock at hblk
+    unfold ulookup_address_idx
+    omega
+  have hadd_ne_addr : ∀ l, l < bits → ∀ i, i < wEmax + wM →
+      A.addendIdx (1 + 2 * (wEmax + wM)) l ≠ ulookup_address_idx i := by
+    intro l hl i hi
+    have := hpos_high l hl
+    unfold ulookup_address_idx
+    omega
+  -- ── g (pre-step) register values, from the frame conjunct ─────────────
+  have hg_addr_clean : ∀ i, i < wEmax + wM → g (ulookup_address_idx i) = false := by
+    intro i hi
+    rw [hF _ (haddr_out i hi)]
+    exact expMulInputOfV_low A wEmax wM bits numWin Le y e _
+      (by unfold ulookup_ctrl_idx ulookup_address_idx; omega)
+      (by unfold ulookup_address_idx; omega)
+  have hg_y : ∀ i, i < wM →
+      g ((1 + 2 * (wEmax + wM) + A.span bits) + j * wM + i)
+        = encodeReg (1 + 2 * (wEmax + wM) + A.span bits) (numWin * wM) y
+            ((1 + 2 * (wEmax + wM) + A.span bits) + j * wM + i) := by
+    intro i hi
+    rw [hF _ (hy_out i hi)]
+    refine expMulInputOfV_y A wEmax wM bits numWin Le y e _
+      (by unfold ulookup_ctrl_idx; omega) ?_
+    have h3 : j * wM + i < (j + 1) * wM := by
+      have h4 : (j + 1) * wM = j * wM + wM := by ring
+      omega
+    have h2 : (j + 1) * wM ≤ numWin * wM := Nat.mul_le_mul_right wM (by omega)
+    omega
+  have hg_e_read : ∀ i, i < w k →
+      g (1 + 2 * (wEmax + wM) + A.span bits + numWin * wM + prefixW w k + i)
+        = e.testBit (prefixW w k + i) := by
+    intro i hi
+    rw [hF _ (he_out i hi),
+        expMulInputOfV_e A wEmax wM bits numWin Le y e _ (by omega),
+        encodeReg_offset_bit (1 + 2 * (wEmax + wM) + A.span bits + numWin * wM) Le e
+          (prefixW w k) i (by omega)]
+  -- ── g₁ = copy mul-window ───────────────────────────────────────────────
+  have hg1_frame : ∀ p, (∀ i, i < wM → p ≠ ulookup_address_idx i) → g1 p = g p := by
+    intro p hp
+    rw [hg1def]
+    exact copyWindowAt_frame wM (1 + 2 * (wEmax + wM) + A.span bits) j 0 g p
+      (fun i hi => by rw [Nat.zero_add]; exact hp i hi)
+  have hg1_addr_lo : ∀ i, i < wM →
+      g1 (ulookup_address_idx i) = (window wM y j).testBit i := by
+    intro i hi
+    have h := copyWindowAt_copies wM (1 + 2 * (wEmax + wM) + A.span bits) j 0 g hctrlM
+      (fun i' hi' => by rw [Nat.zero_add]; exact hg_addr_clean i' (by omega)) i hi
+    rw [Nat.zero_add] at h
+    rw [hg1def, h, hg_y i hi,
+        encodeReg_window_bit (1 + 2 * (wEmax + wM) + A.span bits) wM numWin y j i hi hj]
+  have hg1_addr_hi : ∀ i, i < wEmax →
+      g1 (ulookup_address_idx (wM + i)) = false := by
+    intro i hi
+    rw [hg1_frame _ (fun i' hi' => by unfold ulookup_address_idx; omega)]
+    exact hg_addr_clean (wM + i) (by omega)
+  have hg1_ctrl : g1 ulookup_ctrl_idx = true := by
+    rw [hg1_frame _ (fun i hi => by unfold ulookup_ctrl_idx ulookup_address_idx; omega),
+        hF _ hctrl_out]
+    exact expMulInputOfV_ctrl A wEmax wM bits numWin Le y e
+  have hg1_and : ∀ i, i < wEmax + wM → g1 (ulookup_and_idx i) = false := by
+    intro i hi
+    rw [hg1_frame _ (fun i' hi' => by unfold ulookup_and_idx ulookup_address_idx; omega),
+        hF _ (hand_out i hi)]
+    exact expMulInputOfV_low A wEmax wM bits numWin Le y e _
+      (by unfold ulookup_ctrl_idx ulookup_and_idx; omega)
+      (by unfold ulookup_and_idx; omega)
+  have hg1_addend : ∀ l, l < bits →
+      g1 (A.addendIdx (1 + 2 * (wEmax + wM)) l) = false := by
+    intro l hl
+    rw [hg1_frame _ (fun i hi => hadd_ne_addr l hl i (by omega))]
+    exact hD l hl
+  have hg1_aug : ∀ l, l < bits →
+      g1 (A.augendIdx (1 + 2 * (wEmax + wM)) l)
+        = g (A.augendIdx (1 + 2 * (wEmax + wM)) l) :=
+    fun l hl => hg1_frame _ (fun i hi => haug_ne_addr l hl i (by omega))
+  have hg1_e : ∀ i, i < w k →
+      g1 (1 + 2 * (wEmax + wM) + A.span bits + numWin * wM + prefixW w k + i)
+        = g (1 + 2 * (wEmax + wM) + A.span bits + numWin * wM + prefixW w k + i) :=
+    fun i hi => hg1_frame _ (fun i' hi' => by unfold ulookup_address_idx; omega)
+  -- ── g₂ = copy exp-window (variable width `w k`, offset `prefixW w k`) ───
+  have hg2_frame : ∀ p, (∀ i, i < w k → p ≠ ulookup_address_idx (wM + i)) →
+      g2 p = g1 p := by
+    intro p hp
+    rw [hg2def]
+    exact copyWindowAt_frame (w k)
+      (1 + 2 * (wEmax + wM) + A.span bits + numWin * wM + prefixW w k) 0 wM g1 p hp
+  have hg2_addr_hi : ∀ i, i < w k →
+      g2 (ulookup_address_idx (wM + i)) = (windowV w e k).testBit i := by
+    intro i hi
+    rw [hg2def]
+    exact copyWindowAtV_places_windowV w k wM
+      (1 + 2 * (wEmax + wM) + A.span bits + numWin * wM) e g1
+      (by omega)
+      (fun i' hi' => hg1_addr_hi i' (by omega))
+      (fun i' hi' => (hg1_e i' hi').trans (hg_e_read i' hi'))
+      i hi
+  have hg2_addr_lo : ∀ i, i < wM →
+      g2 (ulookup_address_idx i) = (window wM y j).testBit i := by
+    intro i hi
+    rw [hg2_frame _ (fun i' hi' => by unfold ulookup_address_idx; omega)]
+    exact hg1_addr_lo i hi
+  have hg2_addr : ∀ i, i < wEmax + wM →
+      g2 (ulookup_address_idx i)
+        = (window wM y j + 2 ^ wM * windowV w e k).testBit i := by
+    intro i hi
+    rw [concat_testBit wM (window wM y j) (windowV w e k) i (window_lt wM y j)]
+    by_cases hilo : i < wM
+    · rw [if_pos hilo]
+      exact hg2_addr_lo i hilo
+    · rw [if_neg hilo]
+      by_cases hik : i - wM < w k
+      · have h := hg2_addr_hi (i - wM) hik
+        rwa [show wM + (i - wM) = i from by omega] at h
+      · have hg1cl : g1 (ulookup_address_idx i) = false := by
+          have h := hg1_addr_hi (i - wM) (by omega)
+          rwa [show wM + (i - wM) = i from by omega] at h
+        rw [hg2def,
+            copyWindowAtV_clean_high w k wM
+              (1 + 2 * (wEmax + wM) + A.span bits + numWin * wM) g1 i (by omega) hg1cl]
+        exact (Nat.testBit_lt_two_pow (lt_of_lt_of_le (windowV_lt w e k)
+          (Nat.pow_le_pow_right (by norm_num) (by omega)))).symm
+  have hg2_ctrl : g2 ulookup_ctrl_idx = true := by
+    rw [hg2_frame _ (fun i hi => by unfold ulookup_ctrl_idx ulookup_address_idx; omega)]
+    exact hg1_ctrl
+  have hg2_and : ∀ i, i < wEmax + wM → g2 (ulookup_and_idx i) = false := by
+    intro i hi
+    rw [hg2_frame _ (fun i' hi' => by unfold ulookup_and_idx ulookup_address_idx; omega)]
+    exact hg1_and i hi
+  have hg2_addend : ∀ l, l < bits →
+      g2 (A.addendIdx (1 + 2 * (wEmax + wM)) l) = false := by
+    intro l hl
+    rw [hg2_frame _ (fun i hi => hadd_ne_addr l hl (wM + i) (by omega))]
+    exact hg1_addend l hl
+  have hg2_aug : ∀ l, l < bits →
+      g2 (A.augendIdx (1 + 2 * (wEmax + wM)) l)
+        = g (A.augendIdx (1 + 2 * (wEmax + wM)) l) := by
+    intro l hl
+    rw [hg2_frame _ (fun i hi => haug_ne_addr l hl (wM + i) (by omega))]
+    exact hg1_aug l hl
+  -- ── g₃ = QROM read: table `T`'s row lands in the addend ───────────────
+  have hwT : 0 < wEmax + wM := by omega
+  have hvconcat : window wM y j + 2 ^ wM * windowV w e k < 2 ^ (wEmax + wM) :=
+    concat_lt wEmax wM _ _ (window_lt wM y j)
+      (lt_of_lt_of_le (windowV_lt w e k) (Nat.pow_le_pow_right (by norm_num) hwk))
+  have hg3_addend : ∀ l, l < bits →
+      g3 (A.addendIdx (1 + 2 * (wEmax + wM)) l) = r.testBit l := by
+    intro l hl
+    rw [hg3def,
+        lookupReadAt_selects_word (wEmax + wM) bits T
+          (A.addendIdx (1 + 2 * (wEmax + wM))) g2
+          (window wM y j + 2 ^ wM * windowV w e k)
+          hwT hvconcat hg2_ctrl hg2_addr hg2_and hpos_high hpos_inj l hl,
+        hg2_addend l hl, Bool.false_xor, hrow]
+  have hg3_frame : ∀ p, (∀ l, l < bits → p ≠ A.addendIdx (1 + 2 * (wEmax + wM)) l) →
+      g3 p = g2 p := by
+    intro p hp
+    rw [hg3def]
+    exact lookupReadAt_frame (wEmax + wM) bits T
+      (A.addendIdx (1 + 2 * (wEmax + wM))) g2 hpos_high p hp
+  have hg3_ctrl : g3 ulookup_ctrl_idx = true := by
+    rw [hg3_frame _ hctrl_ne_pos]
+    exact hg2_ctrl
+  have hg3_addr : ∀ i, i < wEmax + wM →
+      g3 (ulookup_address_idx i)
+        = (window wM y j + 2 ^ wM * windowV w e k).testBit i := by
+    intro i hi
+    rw [hg3_frame _ (haddr_ne_pos i hi)]
+    exact hg2_addr i hi
+  have hg3_and : ∀ i, i < wEmax + wM → g3 (ulookup_and_idx i) = false := by
+    intro i hi
+    rw [hg3_frame _ (hand_ne_pos i hi)]
+    exact hg2_and i hi
+  have hg3_aug : ∀ l, l < bits →
+      g3 (A.augendIdx (1 + 2 * (wEmax + wM)) l)
+        = g (A.augendIdx (1 + 2 * (wEmax + wM)) l) := by
+    intro l hl
+    rw [hg3_frame _ (fun m _ => A.augend_addend_disjoint (1 + 2 * (wEmax + wM)) l m)]
+    exact hg2_aug l hl
+  have hg3_clean : A.ancClean g3 bits (1 + 2 * (wEmax + wM)) := by
+    refine A.ancClean_ext bits (1 + 2 * (wEmax + wM)) g g3 ?_ hC
+    intro p hin hoff
+    rw [hg3_frame p (fun l hl => (hoff l hl).2),
+        hg2_frame p (fun i hi => by
+          unfold inBlock at hin
+          unfold ulookup_address_idx
+          omega),
+        hg1_frame p (fun i hi => by
+          unfold inBlock at hin
+          unfold ulookup_address_idx
+          omega)]
+  -- ── g₄ = the adder ─────────────────────────────────────────────────────
+  have hg4_dec : decodeReg (A.augendIdx (1 + 2 * (wEmax + wM))) bits g4
+      = (s + r) % 2 ^ bits := by
+    rw [hg4def, A.sumCorrect bits (1 + 2 * (wEmax + wM)) g3 hg3_clean,
+        decodeReg_ext (A.augendIdx (1 + 2 * (wEmax + wM))) bits g3 g hg3_aug, hV,
+        decodeReg_eq_mod_of_testBit (A.addendIdx (1 + 2 * (wEmax + wM))) bits
+          r g3 hg3_addend,
+        ← Nat.add_mod]
+  have hg4_addend : ∀ l, l < bits →
+      g4 (A.addendIdx (1 + 2 * (wEmax + wM)) l) = r.testBit l := by
+    intro l hl
+    rw [hg4def, A.addendRestored bits (1 + 2 * (wEmax + wM)) g3 hg3_clean l hl]
+    exact hg3_addend l hl
+  have hg4_clean : A.ancClean g4 bits (1 + 2 * (wEmax + wM)) :=
+    A.ancRestored bits (1 + 2 * (wEmax + wM)) g3 hg3_clean
+  have hg4_frame : ∀ p, ¬ inBlock (1 + 2 * (wEmax + wM)) (A.span bits) p →
+      g4 p = g3 p := by
+    intro p hp
+    rw [hg4def]
+    exact A.frame bits (1 + 2 * (wEmax + wM)) g3 p hp
+  have hg4_ctrl : g4 ulookup_ctrl_idx = true := by
+    rw [hg4_frame _ hctrl_out]
+    exact hg3_ctrl
+  have hg4_addr : ∀ i, i < wEmax + wM →
+      g4 (ulookup_address_idx i)
+        = (window wM y j + 2 ^ wM * windowV w e k).testBit i := by
+    intro i hi
+    rw [hg4_frame _ (haddr_out i hi)]
+    exact hg3_addr i hi
+  have hg4_and : ∀ i, i < wEmax + wM → g4 (ulookup_and_idx i) = false := by
+    intro i hi
+    rw [hg4_frame _ (hand_out i hi)]
+    exact hg3_and i hi
+  -- ── g₅ = QROM read again: the addend register is cleared ──────────────
+  have hg5_addend : ∀ l, l < bits →
+      g5 (A.addendIdx (1 + 2 * (wEmax + wM)) l) = false := by
+    intro l hl
+    rw [hg5def,
+        lookupReadAt_selects_word (wEmax + wM) bits T
+          (A.addendIdx (1 + 2 * (wEmax + wM))) g4
+          (window wM y j + 2 ^ wM * windowV w e k)
+          hwT hvconcat hg4_ctrl hg4_addr hg4_and hpos_high hpos_inj l hl,
+        hg4_addend l hl, hrow, Bool.xor_self]
+  have hg5_frame : ∀ p, (∀ l, l < bits → p ≠ A.addendIdx (1 + 2 * (wEmax + wM)) l) →
+      g5 p = g4 p := by
+    intro p hp
+    rw [hg5def]
+    exact lookupReadAt_frame (wEmax + wM) bits T
+      (A.addendIdx (1 + 2 * (wEmax + wM))) g4 hpos_high p hp
+  have hg5_clean : A.ancClean g5 bits (1 + 2 * (wEmax + wM)) := by
+    refine A.ancClean_ext bits (1 + 2 * (wEmax + wM)) g4 g5 ?_ hg4_clean
+    intro p _ hoff
+    exact (hg5_frame p (fun l hl => (hoff l hl).2)).symm
+  have hg5_aug : ∀ l, l < bits →
+      g5 (A.augendIdx (1 + 2 * (wEmax + wM)) l)
+        = g4 (A.augendIdx (1 + 2 * (wEmax + wM)) l) :=
+    fun l hl => hg5_frame _
+      (fun m _ => A.augend_addend_disjoint (1 + 2 * (wEmax + wM)) l m)
+  have hg5_addr : ∀ i, i < wEmax + wM →
+      g5 (ulookup_address_idx i)
+        = (window wM y j + 2 ^ wM * windowV w e k).testBit i := by
+    intro i hi
+    rw [hg5_frame _ (haddr_ne_pos i hi)]
+    exact hg4_addr i hi
+  have hg5_e_read : ∀ i, i < w k →
+      g5 (1 + 2 * (wEmax + wM) + A.span bits + numWin * wM + prefixW w k + i)
+        = e.testBit (prefixW w k + i) := by
+    intro i hi
+    rw [hg5_frame _ (he_ne_pos i hi), hg4_frame _ (he_out i hi),
+        hg3_frame _ (he_ne_pos i hi),
+        hg2_frame _ (fun i' hi' => by unfold ulookup_address_idx; omega),
+        hg1_e i hi]
+    exact hg_e_read i hi
+  have hg5_y : ∀ i, i < wM →
+      g5 ((1 + 2 * (wEmax + wM) + A.span bits) + j * wM + i)
+        = encodeReg (1 + 2 * (wEmax + wM) + A.span bits) (numWin * wM) y
+            ((1 + 2 * (wEmax + wM) + A.span bits) + j * wM + i) := by
+    intro i hi
+    rw [hg5_frame _ (hy_ne_pos i hi), hg4_frame _ (hy_out i hi),
+        hg3_frame _ (hy_ne_pos i hi),
+        hg2_frame _ (fun i' hi' => by unfold ulookup_address_idx; omega),
+        hg1_frame _ (fun i' hi' => by
+          have h := hctrlM i i' hi hi'
+          rwa [Nat.zero_add] at h)]
+    exact hg_y i hi
+  -- ── g₆ = uncopy exp-window ─────────────────────────────────────────────
+  have hg6_frame : ∀ p, (∀ i, i < w k → p ≠ ulookup_address_idx (wM + i)) →
+      g6 p = g5 p := by
+    intro p hp
+    rw [hg6def]
+    exact copyWindowAt_frame (w k)
+      (1 + 2 * (wEmax + wM) + A.span bits + numWin * wM + prefixW w k) 0 wM g5 p hp
+  have hg6_addr_hi : ∀ i, i < w k → g6 (ulookup_address_idx (wM + i)) = false := by
+    intro i hi
+    rw [hg6def,
+        copyWindowAt_at_addr (w k)
+          (1 + 2 * (wEmax + wM) + A.span bits + numWin * wM + prefixW w k) 0 wM g5 hctrlE i hi,
+        show (1 + 2 * (wEmax + wM) + A.span bits + numWin * wM + prefixW w k) + 0 * (w k) + i
+              = 1 + 2 * (wEmax + wM) + A.span bits + numWin * wM + prefixW w k + i from by omega,
+        hg5_e_read i hi]
+    have h := hg5_addr (wM + i) (by omega)
+    rw [concat_testBit wM (window wM y j) (windowV w e k) (wM + i)
+          (window_lt wM y j), if_neg (by omega),
+        show wM + i - wM = i from by omega] at h
+    rw [h, windowV_testBit w e k i hi, Bool.xor_self]
+  have hg6_addr_lo : ∀ i, i < wM →
+      g6 (ulookup_address_idx i) = (window wM y j).testBit i := by
+    intro i hi
+    rw [hg6_frame _ (fun i' hi' => by unfold ulookup_address_idx; omega)]
+    have h := hg5_addr i (by omega)
+    rw [concat_testBit wM (window wM y j) (windowV w e k) i
+          (window_lt wM y j), if_pos hi] at h
+    exact h
+  have hg6_y : ∀ i, i < wM →
+      g6 ((1 + 2 * (wEmax + wM) + A.span bits) + j * wM + i)
+        = encodeReg (1 + 2 * (wEmax + wM) + A.span bits) (numWin * wM) y
+            ((1 + 2 * (wEmax + wM) + A.span bits) + j * wM + i) := by
+    intro i hi
+    rw [hg6_frame _ (fun i' hi' => by unfold ulookup_address_idx; omega)]
+    exact hg5_y i hi
+  -- ── g₇ = uncopy mul-window ─────────────────────────────────────────────
+  have hg7_frame : ∀ p, (∀ i, i < wM → p ≠ ulookup_address_idx i) → g7 p = g6 p := by
+    intro p hp
+    rw [hg7def]
+    exact copyWindowAt_frame wM (1 + 2 * (wEmax + wM) + A.span bits) j 0 g6 p
+      (fun i hi => by rw [Nat.zero_add]; exact hp i hi)
+  have hg7_addr_lo : ∀ i, i < wM → g7 (ulookup_address_idx i) = false := by
+    intro i hi
+    have h := copyWindowAt_at_addr wM (1 + 2 * (wEmax + wM) + A.span bits) j 0 g6
+      hctrlM i hi
+    rw [Nat.zero_add] at h
+    rw [hg7def, h, hg6_addr_lo i hi, hg6_y i hi,
+        encodeReg_window_bit (1 + 2 * (wEmax + wM) + A.span bits) wM numWin y j i hi hj,
+        Bool.xor_self]
+  -- ── Reassemble the invariant for g₇ ───────────────────────────────────
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · -- (F) frame off the block.
+    intro p hp
+    by_cases hplo : ∃ i, i < wM ∧ p = ulookup_address_idx i
+    · obtain ⟨i, hi, rfl⟩ := hplo
+      rw [hg7_addr_lo i hi]
+      exact (expMulInputOfV_low A wEmax wM bits numWin Le y e _
+        (by unfold ulookup_ctrl_idx ulookup_address_idx; omega)
+        (by unfold ulookup_address_idx; omega)).symm
+    · push_neg at hplo
+      by_cases hphi : ∃ i, i < w k ∧ p = ulookup_address_idx (wM + i)
+      · obtain ⟨i, hi, rfl⟩ := hphi
+        rw [hg7_frame _ (fun i' hi' => by unfold ulookup_address_idx; omega),
+            hg6_addr_hi i hi]
+        exact (expMulInputOfV_low A wEmax wM bits numWin Le y e _
+          (by unfold ulookup_ctrl_idx ulookup_address_idx; omega)
+          (by unfold ulookup_address_idx; omega)).symm
+      · push_neg at hphi
+        have hp_ne_pos : ∀ l, l < bits →
+            p ≠ A.addendIdx (1 + 2 * (wEmax + wM)) l :=
+          fun l hl heq =>
+            hp (heq ▸ A.addendIdx_inBlock bits (1 + 2 * (wEmax + wM)) l hl)
+        rw [hg7_frame p hplo, hg6_frame p hphi, hg5_frame p hp_ne_pos,
+            hg4_frame p hp, hg3_frame p hp_ne_pos, hg2_frame p hphi,
+            hg1_frame p hplo]
+        exact hF p hp
+  · -- (D) the addend register is clean again.
+    intro l hl
+    rw [hg7_frame _ (fun i hi => hadd_ne_addr l hl i (by omega)),
+        hg6_frame _ (fun i hi => hadd_ne_addr l hl (wM + i) (by omega))]
+    exact hg5_addend l hl
+  · -- (C) the ancilla block is clean again.
+    refine A.ancClean_ext bits (1 + 2 * (wEmax + wM)) g5 g7 ?_ hg5_clean
+    intro p hin _
+    rw [hg7_frame p (fun i hi => by
+          unfold inBlock at hin
+          unfold ulookup_address_idx
+          omega),
+        hg6_frame p (fun i hi => by
+          unfold inBlock at hin
+          unfold ulookup_address_idx
+          omega)]
+  · -- (V) the augend register decodes to the new partial sum.
+    rw [decodeReg_ext (A.augendIdx (1 + 2 * (wEmax + wM))) bits g7 g5
+          (fun l hl => by
+            rw [hg7_frame _ (fun i hi => haug_ne_addr l hl i (by omega)),
+                hg6_frame _ (fun i hi => haug_ne_addr l hl (wM + i) (by omega))]),
+        decodeReg_ext (A.augendIdx (1 + 2 * (wEmax + wM))) bits g5 g4 hg5_aug]
+    exact hg4_dec
+
+/-- **★ Round 62 (reviewer Deliverable B) — the CONCRETE variable-width reduced-row step.**  The
+    corollary of `expWindowStepOfAt_branch_step` at the reduced table `expTableModNV g_k N wM (w k) j`:
+    the accumulator advances by the exact reduced multiplicand `(g_k^(windowV w e k) · (2^wM)^j ·
+    window wM y j) % N` (the variable-width digit `windowV w e k` selected from the FIXED-footprint
+    lookup).  Row discharged by `expTableModNV_row_windowV`. -/
+theorem expWindowStepOfAt_reducedRow_branch_step (A : FormalRV.BQAlgo.Adder) (w : Nat → Nat)
+    (wEmax wM bits g_k N numWin Le y e k : Nat)
+    (hwM : 0 < wM) (hwk : w k ≤ wEmax) (hkfit : prefixW w k + w k ≤ Le)
+    (j : Nat) (hj : j < numWin)
+    (s : Nat) (g : Nat → Bool) (hg : ExpStepInvV A wEmax wM bits numWin Le y e s g) :
+    ExpStepInvV A wEmax wM bits numWin Le y e
+      (s + (g_k ^ windowV w e k * (2 ^ wM) ^ j * window wM y j) % N)
+      (Gate.applyNat
+        (expWindowStepOfAt A wEmax (w k) wM (expTableModNV g_k N wM (w k) j) bits
+          (1 + 2 * (wEmax + wM)) (1 + 2 * (wEmax + wM) + A.span bits)
+          (1 + 2 * (wEmax + wM) + A.span bits + numWin * wM) (prefixW w k) j) g) :=
+  expWindowStepOfAt_branch_step A w wEmax wM bits
+    ((g_k ^ windowV w e k * (2 ^ wM) ^ j * window wM y j) % N) numWin Le y e k
+    (expTableModNV g_k N wM (w k) j) hwM hwk hkfit j hj
+    (expTableModNV_row_windowV g_k N wM j (window wM y j) w e k (window_lt wM y j)) s g hg
+
+/-! ### Round 62 (reviewer Deliverables C/D) — the variable-offset MUL-window PASS and the reduced wrapper.
+    Fold the variable-offset step over the mul-windows `j < numWin` (the exponent window `k`, hence `w k` /
+    `prefixW w k`, is FIXED across the fold).  Mirrors `WindowedExpInPlaceQ.expWindowPassOf`. -/
+
+/-- **The variable-offset multiply-add pass**: fold the variable-offset step over the mul-windows `j < numWin`
+    with per-`j` table `Tfam j`, all on the stable `wEmax+wM` workspace at fixed exponent-window offset `eOff`. -/
+def expWindowPassOfAt (A : FormalRV.BQAlgo.Adder) (wEmax wk wM : Nat) (Tfam : Nat → Nat → Nat)
+    (bits q_start yBase eBase eOff numWin : Nat) : FormalRV.Framework.Gate :=
+  (List.range numWin).foldl
+    (fun G j => FormalRV.Framework.Gate.seq G
+      (expWindowStepOfAt A wEmax wk wM (Tfam j) bits q_start yBase eBase eOff j)) FormalRV.Framework.Gate.I
+
+/-- **★★ Round 62 Deliverable C — the variable-offset pass FOLD (generic branch-sum).**  From ANY
+    `ExpStepInvV` state with partial sum `acc₀`, running the first `n ≤ numWin` mul-window steps advances the
+    accumulator by the running sum of the ACTUAL touched row values `∑_{l<n} Tfam l (window wM y l + 2^wM ·
+    windowV w e k)` — no row shape imposed (mod-`N` reduced families qualify).  Mirror of
+    `WindowedExpInPlaceQ.expStepInvRow_fold_acc`, driven by `expWindowStepOfAt_branch_step`. -/
+theorem expWindowStepOfAt_fold_acc (A : FormalRV.BQAlgo.Adder) (w : Nat → Nat)
+    (wEmax wM bits numWin Le y e k acc₀ : Nat) (Tfam : Nat → Nat → Nat)
+    (hwM : 0 < wM) (hwk : w k ≤ wEmax) (hkfit : prefixW w k + w k ≤ Le)
+    (g : Nat → Bool) (hg : ExpStepInvV A wEmax wM bits numWin Le y e acc₀ g) :
+    ∀ n, n ≤ numWin →
+      ExpStepInvV A wEmax wM bits numWin Le y e
+        (acc₀ + ∑ l ∈ Finset.range n, Tfam l (window wM y l + 2 ^ wM * windowV w e k))
+        (Gate.applyNat
+          (expWindowPassOfAt A wEmax (w k) wM Tfam bits (1 + 2 * (wEmax + wM))
+            (1 + 2 * (wEmax + wM) + A.span bits)
+            (1 + 2 * (wEmax + wM) + A.span bits + numWin * wM) (prefixW w k) n)
+          g) := by
+  intro n
+  induction n with
+  | zero =>
+    intro _
+    rw [Finset.sum_range_zero, Nat.add_zero]
+    show ExpStepInvV A wEmax wM bits numWin Le y e acc₀ (Gate.applyNat Gate.I g)
+    rw [Gate.applyNat_I]
+    exact hg
+  | succ n ih =>
+    intro hn
+    have hsplit : expWindowPassOfAt A wEmax (w k) wM Tfam bits (1 + 2 * (wEmax + wM))
+          (1 + 2 * (wEmax + wM) + A.span bits)
+          (1 + 2 * (wEmax + wM) + A.span bits + numWin * wM) (prefixW w k) (n + 1)
+        = Gate.seq
+            (expWindowPassOfAt A wEmax (w k) wM Tfam bits (1 + 2 * (wEmax + wM))
+              (1 + 2 * (wEmax + wM) + A.span bits)
+              (1 + 2 * (wEmax + wM) + A.span bits + numWin * wM) (prefixW w k) n)
+            (expWindowStepOfAt A wEmax (w k) wM (Tfam n) bits (1 + 2 * (wEmax + wM))
+              (1 + 2 * (wEmax + wM) + A.span bits)
+              (1 + 2 * (wEmax + wM) + A.span bits + numWin * wM) (prefixW w k) n) := by
+      unfold expWindowPassOfAt
+      rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil]
+    rw [hsplit, Gate.applyNat_seq, Finset.sum_range_succ, ← Nat.add_assoc]
+    exact expWindowStepOfAt_branch_step A w wEmax wM bits
+      (Tfam n (window wM y n + 2 ^ wM * windowV w e k))
+      numWin Le y e k (Tfam n) hwM hwk hkfit n (by omega) rfl _ _ (ih (by omega))
+
+/-- **★★ Round 62 Deliverable C — the pass DECODE branch-sum.**  The full variable-offset pass leaves the
+    accumulator holding `(acc₀ + ∑_{l<numWin} Tfam l (window wM y l + 2^wM · windowV w e k)) mod 2^bits` — the
+    `.2.2.2` (augend) component of the fold at `n = numWin`.  Mirror of `expWindowPassOf_correct_acc`. -/
+theorem expWindowPassOfAt_decode_branch_sum_acc (A : FormalRV.BQAlgo.Adder) (w : Nat → Nat)
+    (wEmax wM bits numWin Le y e k acc₀ : Nat) (Tfam : Nat → Nat → Nat)
+    (hwM : 0 < wM) (hwk : w k ≤ wEmax) (hkfit : prefixW w k + w k ≤ Le)
+    (g : Nat → Bool) (hg : ExpStepInvV A wEmax wM bits numWin Le y e acc₀ g) :
+    decodeAccOf A
+        (Gate.applyNat
+          (expWindowPassOfAt A wEmax (w k) wM Tfam bits (1 + 2 * (wEmax + wM))
+            (1 + 2 * (wEmax + wM) + A.span bits)
+            (1 + 2 * (wEmax + wM) + A.span bits + numWin * wM) (prefixW w k) numWin)
+          g)
+        (1 + 2 * (wEmax + wM)) bits
+      = (acc₀ + ∑ l ∈ Finset.range numWin,
+          Tfam l (window wM y l + 2 ^ wM * windowV w e k)) % 2 ^ bits := by
+  show decodeReg (A.augendIdx (1 + 2 * (wEmax + wM))) bits _ = _
+  exact (expWindowStepOfAt_fold_acc A w wEmax wM bits numWin Le y e k acc₀ Tfam
+    hwM hwk hkfit g hg numWin le_rfl).2.2.2
+
+/-- **The variable-offset REDUCED multiply-add pass** (reviewer Deliverable D): the variable-offset pass with
+    the reduced table `expTableModNV g_k N wM wk` — each mul-window adds the reduced multiplicand
+    `(g_k^(exp digit)·(2^wM)^j·window wM y j) % N`.  `eOff` is the exponent-window offset (`prefixW w k`). -/
+def ehWindowPassReducedAt (A : FormalRV.BQAlgo.Adder) (wEmax wk wM g_k N bits eOff numWin : Nat) :
+    FormalRV.Framework.Gate :=
+  expWindowPassOfAt A wEmax wk wM (expTableModNV g_k N wM wk) bits (1 + 2 * (wEmax + wM))
+    (1 + 2 * (wEmax + wM) + A.span bits)
+    (1 + 2 * (wEmax + wM) + A.span bits + numWin * wM) eOff numWin
+
+/-- **★ Round 62 Deliverable D — the reduced pass is WELL-TYPED**, reduced to per-step well-typedness (each
+    `expWindowStepOfAt_wellTyped`) via the shared fold-well-typedness engine `wellTyped_foldl_seq_range`. -/
+theorem ehWindowPassReducedAt_wellTyped (A : FormalRV.BQAlgo.Adder)
+    (wEmax wk wM g_k N bits eOff numWin dim : Nat) (h0 : 0 < dim)
+    (hstep : ∀ j, j < numWin → Gate.WellTyped dim
+      (expWindowStepOfAt A wEmax wk wM (expTableModNV g_k N wM wk j) bits (1 + 2 * (wEmax + wM))
+        (1 + 2 * (wEmax + wM) + A.span bits)
+        (1 + 2 * (wEmax + wM) + A.span bits + numWin * wM) eOff j)) :
+    Gate.WellTyped dim (ehWindowPassReducedAt A wEmax wk wM g_k N bits eOff numWin) := by
+  unfold ehWindowPassReducedAt expWindowPassOfAt
+  exact FormalRV.BQAlgo.WindowedModNShor.wellTyped_foldl_seq_range _ numWin dim h0 hstep
+
+/-- **★★★ Round 62 Deliverable D — the reduced pass DECODE branch-sum.**  The reduced variable-offset pass
+    leaves the accumulator at the running sum of the reduced per-mul-window constants
+    `(acc₀ + ∑_{l<numWin} (g_k^(windowV w e k)·(2^wM)^l·window wM y l) % N) mod 2^bits` — the partial-window
+    analogue of the coset running-sum `runningSum (cosetWindowConst (g_k^(windowV w e k)) N wM y) numWin`,
+    over the FIXED `wEmax+wM` workspace with the variable exponent digit `windowV w e k`. -/
+theorem ehWindowPassReducedAt_decode_branch_sum_acc (A : FormalRV.BQAlgo.Adder) (w : Nat → Nat)
+    (wEmax wM bits g_k N numWin Le y e k acc₀ : Nat)
+    (hwM : 0 < wM) (hwk : w k ≤ wEmax) (hkfit : prefixW w k + w k ≤ Le)
+    (g : Nat → Bool) (hg : ExpStepInvV A wEmax wM bits numWin Le y e acc₀ g) :
+    decodeAccOf A
+        (Gate.applyNat (ehWindowPassReducedAt A wEmax (w k) wM g_k N bits (prefixW w k) numWin) g)
+        (1 + 2 * (wEmax + wM)) bits
+      = (acc₀ + ∑ l ∈ Finset.range numWin,
+          (g_k ^ windowV w e k * (2 ^ wM) ^ l * window wM y l) % N) % 2 ^ bits := by
+  unfold ehWindowPassReducedAt
+  rw [expWindowPassOfAt_decode_branch_sum_acc A w wEmax wM bits numWin Le y e k acc₀
+        (expTableModNV g_k N wM (w k)) hwM hwk hkfit g hg,
+      Finset.sum_congr rfl (fun l _ =>
+        expTableModNV_row_windowV g_k N wM l (window wM y l) w e k (window_lt wM y l))]
+
 /-! ### Documentation — how the one-pass reduced in-place SYNTACTIC theorem must generalize.
 
     (1) TWO-BASE RESIDUE — DONE (above), `mulResidueV_mixedSchedule_eq_twoBaseTarget`: for the concatenated
@@ -461,20 +1179,31 @@ theorem expWindowStepOfAt_exact_branch_step (A : FormalRV.BQAlgo.Adder)
     windows), the mixed-schedule variable-width residue over `x·2^LY + y` equals `ehModexpGroupTarget g y_inv N
     x y`.  The ARITHMETIC is unchanged from the fixed-width `EHTwoBaseFold` version — only the digit widths vary.
 
-    (2) THE SYNTACTIC VARIABLE-OFFSET STEP — the `Gate` and its structure are DONE (rounds 59/60):
-    `expWindowStepOfAt` (the fixed-footprint variable-offset 5-gate step) + `expWindowStepOfAt_wellTyped`;
-    `copyWindowAtV_places_windowV` (the exp copy places `windowV w e k` into the lookup address, `Gate.applyNat`);
-    `copyWindowAtV_clean_high` (unused high address bits stay clean); `expTableModNV`/`expTableModNV_row_windowV`
-    (the variable-width reduced table + its row `(g_k^(windowV w e k)·(2^wM)^j·v) % N`, masking unused high bits).
+    (2) THE SYNTACTIC VARIABLE-OFFSET STEP + PASS — status (rounds 59–62), separated per the review:
+      (2a) exact-width compatibility — CLOSED (round 61, `expWindowStepOfAt_exact_branch_step`): reduces to the
+           proven fixed-width `WindowedExpInPlaceQ.expStepInvRow_step` at `wk = wEmax`, `eOff = k·wE`.
+      (2b) genuine `wk < wEmax` STEP branch-sum — CLOSED (round 62, `expWindowStepOfAt_branch_step`): the real
+           `expStepInvRow_step` re-derivation over the variable-width invariant `ExpStepInvV`, with the variable
+           copy `copyWindowAt (w k) (eBase + prefixW w k) 0 wM`, the digit `windowV w e k`, and the extra
+           `[wM + w k, wM + wEmax)` clean-address zone (fed by `copyWindowAtV_places_windowV` /
+           `copyWindowAtV_clean_high` / `windowV_testBit`).  Concrete reduced row:
+           `expWindowStepOfAt_reducedRow_branch_step` (adds `(g_k^(windowV w e k)·(2^wM)^j·window wM y j) % N`).
+      (2c) PASS FOLD — CLOSED (round 62): `expWindowPassOfAt` + `expWindowStepOfAt_fold_acc` (generic branch-sum
+           `∑_{l<n} Tfam l (window wM y l + 2^wM·windowV w e k)`) + `expWindowPassOfAt_decode_branch_sum_acc`
+           (the `.2.2.2` augend readout).
+      (2d) REDUCED WRAPPER — CLOSED (round 62): `ehWindowPassReducedAt` + `ehWindowPassReducedAt_wellTyped`
+           (via the shared `wellTyped_foldl_seq_range` engine) + `ehWindowPassReducedAt_decode_branch_sum_acc`
+           (running sum `∑_{l<numWin} (g_k^(windowV w e k)·(2^wM)^l·window wM y l) % N`, the partial-window
+           analogue of the coset `runningSum (cosetWindowConst …)`).
 
-    REMAINING (the one un-landed piece): the STEP BRANCH-SUM `Gate.applyNat (expWindowStepOfAt …)` ⟹ `ExpStepInv`
-    accumulator shifted by the row value — this is the ~200-line `WindowedExpInPlaceQ.expStepInvRow_step`
-    re-derivation with the variable copy substituted (the existing proof bakes in `copyWindowAt wE eBase k wM`;
-    it is NOT a definitional reduction since `0·wE` is not defeq `0` for variable `wE`).  The address decode
-    (`copyWindowAtV_places_windowV`), the clean frame, the table row, and the pairing (`mixedScheduleV_pairing`)
-    above are its verified inputs; the register-width alignment then uses `prefixW_widthsOf` totals `ℓ+m` / `ℓ`
-    (NOT `nE1·wE`), which keeps the coherent QFT at width `ℓ+m` / `ℓ` so the ≥1/8−error capstone's
-    `groupFibre_width_bridge` applies at the true register widths (this is why partial windows, not padding). -/
+    The register-width alignment uses `prefixW_widthsOf` totals `ℓ+m` / `ℓ` (NOT `nE1·wE`), keeping the coherent
+    QFT at width `ℓ+m` / `ℓ` so the ≥1/8−error capstone's `groupFibre_width_bridge` applies at the TRUE register
+    widths (this is why partial windows, not padding).
+
+    REMAINING (downstream of this file, for later rounds): (i) the in-place forward/inverse REDUCED round
+    (pass ; acc↔y swap ; inverse pass) over `ehWindowPassReducedAt` + `mixedScheduleV_pairing`; (ii) the
+    `numExpWin`-fold over exponent windows `k` giving `g^e·y mod N`; (iii) the physical/QFT deviation weld to
+    the ≥1/8−error EH capstone at the partial-window register widths. -/
 
 #verify_clean FormalRV.Audit.GidneyEkera2021.EHPartialWindow.prefixW_widthsOf
 #verify_clean FormalRV.Audit.GidneyEkera2021.EHPartialWindow.widthsOf_pos_le
@@ -487,6 +1216,13 @@ theorem expWindowStepOfAt_exact_branch_step (A : FormalRV.BQAlgo.Adder)
 #verify_clean FormalRV.Audit.GidneyEkera2021.EHPartialWindow.expWindowStepOfAt_wellTyped
 #verify_clean FormalRV.Audit.GidneyEkera2021.EHPartialWindow.expWindowStepOfAt_exact_eq
 #verify_clean FormalRV.Audit.GidneyEkera2021.EHPartialWindow.expWindowStepOfAt_exact_branch_step
+#verify_clean FormalRV.Audit.GidneyEkera2021.EHPartialWindow.expStepInvV_init
+#verify_clean FormalRV.Audit.GidneyEkera2021.EHPartialWindow.expWindowStepOfAt_branch_step
+#verify_clean FormalRV.Audit.GidneyEkera2021.EHPartialWindow.expWindowStepOfAt_reducedRow_branch_step
+#verify_clean FormalRV.Audit.GidneyEkera2021.EHPartialWindow.expWindowStepOfAt_fold_acc
+#verify_clean FormalRV.Audit.GidneyEkera2021.EHPartialWindow.expWindowPassOfAt_decode_branch_sum_acc
+#verify_clean FormalRV.Audit.GidneyEkera2021.EHPartialWindow.ehWindowPassReducedAt_wellTyped
+#verify_clean FormalRV.Audit.GidneyEkera2021.EHPartialWindow.ehWindowPassReducedAt_decode_branch_sum_acc
 #verify_clean FormalRV.Audit.GidneyEkera2021.EHPartialWindow.windowedExpansionV
 #verify_clean FormalRV.Audit.GidneyEkera2021.EHPartialWindow.windowedExpV
 #verify_clean FormalRV.Audit.GidneyEkera2021.EHPartialWindow.windowedExpV_modProduct

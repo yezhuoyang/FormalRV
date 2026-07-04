@@ -683,11 +683,26 @@ namespace FormalRV.Audit.GidneyEkera2021.SemanticLedger
 --   the `ExpStepInv` accumulator by `c·(2^wM)^j·window wM y j` (the lookup row), by reuse of `expStepInvT_step`.
 --   The contract now carries `hwk : wk ≤ wEmax` (exp-address bits fit the fixed lookup region).
 #check @FormalRV.Audit.GidneyEkera2021.EHPartialWindow.expWindowStepOfAt_exact_branch_step
---   REMAINING (one piece): the GENUINELY variable-width (`wk < wE`) branch-sum — the ~450-line monolithic
---   `expStepInvRow_step` re-derivation with the variable copy + `wEmax+wM` address width (NOT a defeq reduction
---   to the fixed step).  All its inputs (address decode `copyWindowAtV_places_windowV`, clean frame, table row
---   `expTableModNV_row_windowV`, pairing) are verified; then the pass fold + `ehWindowPassReducedAt` wrapper +
---   register align via prefixW ℓ+m/ℓ.
+-- ★★★ Round 62 — the GENUINELY VARIABLE-WIDTH (`wk < wEmax`) step branch-sum + PASS + reduced wrapper.  Status,
+--   separated per the review:
+--     (62a) exact-width compatibility — CLOSED at round 61 (`expWindowStepOfAt_exact_branch_step`, above).
+--     (62b) genuine `wk < wEmax` STEP branch-sum — CLOSED: `expWindowStepOfAt_branch_step` is the real ~450-line
+--           `expStepInvRow_step` re-derivation over the NEW variable-width invariant `ExpStepInvV` (+ input
+--           `expMulInputOfV`, + `expStepInvV_init`), with the variable copy `copyWindowAt (w k) (eBase+prefixW w k)
+--           0 wM`, the digit `windowV w e k`, and the extra `[wM+wk, wM+wEmax)` clean-address zone — NOT a defeq
+--           reduction to the fixed step.  Concrete reduced row: `expWindowStepOfAt_reducedRow_branch_step`.
+--     (62c) PASS FOLD — CLOSED: `expWindowPassOfAt` + `expWindowStepOfAt_fold_acc` (generic branch-sum) +
+--           `expWindowPassOfAt_decode_branch_sum_acc` (augend readout `.2.2.2`).
+--     (62d) REDUCED WRAPPER — CLOSED: `ehWindowPassReducedAt` + `ehWindowPassReducedAt_wellTyped`
+--           (via shared `wellTyped_foldl_seq_range`) + `ehWindowPassReducedAt_decode_branch_sum_acc` (running sum
+--           `∑_{l<numWin} (g_k^(windowV w e k)·(2^wM)^l·window wM y l) % N`).
+#check @FormalRV.Audit.GidneyEkera2021.EHPartialWindow.expWindowStepOfAt_branch_step
+#check @FormalRV.Audit.GidneyEkera2021.EHPartialWindow.expWindowPassOfAt_decode_branch_sum_acc
+#check @FormalRV.Audit.GidneyEkera2021.EHPartialWindow.ehWindowPassReducedAt_decode_branch_sum_acc
+--   REMAINING (downstream of EHPartialWindow, later rounds): (i) the in-place forward/inverse REDUCED round
+--   (pass ; acc↔y swap ; inverse pass) via `mixedScheduleV_pairing`; (ii) the `numExpWin`-fold over exponent
+--   windows `k` giving `g^e·y mod N`; (iii) the physical/QFT deviation weld to the ≥1/8−error EH capstone at the
+--   partial-window register widths (align via prefixW ℓ+m / ℓ, NOT nE1·wE).
 --   (4) SAME-OBJECT RESOURCE weld (no resource counting until correct through QFT/success).
 --   (5) the semi-classical/recycling QFT variant vs. the coherent control QFT used here.
 
