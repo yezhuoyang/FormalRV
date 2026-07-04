@@ -19,13 +19,16 @@
 -/
 import FormalRV.Arithmetic.Windowed.WindowedArith
 import FormalRV.Arithmetic.Windowed.WindowedExpStep
+import FormalRV.Arithmetic.Windowed.WindowedExpWellTyped
 import FormalRV.Audit.GidneyEkera2021.EkeraHastadFaithfulOracleWeld
 import FormalRV.Verifier.ProofGate
 
 namespace FormalRV.Audit.GidneyEkera2021.EHPartialWindow
 
 open FormalRV.Audit.GidneyEkera2021.EkeraHastadFaithfulOracleWeld (ehModexpGroupTarget)
-open FormalRV.Shor.WindowedCircuit (copyWindowAt copyWindowAt_copies copyWindowAt_ctrl_ne)
+open FormalRV.Shor.WindowedCircuit
+  (copyWindowAt copyWindowAt_copies copyWindowAt_ctrl_ne copyWindowAt_frame ulookup_address_idx_ne
+   copyWindowAt_wellTyped lookupAddAtOf)
 open FormalRV.BQAlgo (ulookup_address_idx)
 
 open scoped BigOperators
@@ -333,6 +336,79 @@ theorem copyWindowAtV_places_windowV (w : ℕ → ℕ) (k wM eBase e : ℕ) (f :
         (copyWindowAt_ctrl_ne (w k) (eBase + prefixW w k) 0 wM hsrc) hclean i hi,
       Nat.zero_mul, Nat.add_zero, henc i hi, windowV_testBit w e k i hi]
 
+/-- `windowV w e k < 2^(w k)` (the lookup-address digit fits its `w k`-bit slot). -/
+theorem windowV_lt (w : ℕ → ℕ) (e k : ℕ) : windowV w e k < 2 ^ w k :=
+  Nat.mod_lt _ (Nat.two_pow_pos _)
+
+/-- **★★ Round 60 Deliverable 0 — the UNUSED high address bits stay clean.**  The variable-offset exponent copy
+    `copyWindowAt (w k) (eBase + prefixW w k) 0 wM` writes ONLY address bits `[wM, wM + w k)`; any higher address
+    bit `ulookup_address_idx r` with `wM + w k ≤ r` is untouched (stays `false` if it was) — required for a FIXED
+    `wEmax + wM`-bit lookup (the unused `[wM + w k, wM + wEmax)` bits do not corrupt the address). -/
+theorem copyWindowAtV_clean_high (w : ℕ → ℕ) (k wM eBase : ℕ) (f : Nat → Bool) (r : ℕ)
+    (hr : wM + w k ≤ r) (hf : f (ulookup_address_idx r) = false) :
+    FormalRV.BQAlgo.Gate.applyNat (copyWindowAt (w k) (eBase + prefixW w k) 0 wM) f
+        (ulookup_address_idx r) = false := by
+  rw [copyWindowAt_frame (w k) (eBase + prefixW w k) 0 wM f (ulookup_address_idx r)
+        (fun i hi => ulookup_address_idx_ne r (wM + i) (by omega)), hf]
+
+/-! ### Round 60 Deliverable B — the variable-width reduced lookup table (robust to unused high address bits). -/
+
+/-- The variable-width reduced-mod table: at concatenated address `addr = v + 2^wM·ek`, row `j` provides
+    `(g_k^(ek mod 2^wk) · (2^wM)^j · v) mod N` — the exponent digit is masked to its `wk`-bit slot (`% 2^wk`), so
+    unused HIGH address bits (`≥ wM + wk`) do NOT change the row.  The variable-width analogue of `expTableModN`. -/
+def expTableModNV (g_k N wM wk j addr : ℕ) : ℕ :=
+  (g_k ^ ((addr / 2 ^ wM) % 2 ^ wk) * (2 ^ wM) ^ j * (addr % 2 ^ wM)) % N
+
+/-- **★ Round 60 Deliverable B — the table row at a concatenated address.** -/
+theorem expTableModNV_row (g_k N wM wk j v ek : ℕ) (hv : v < 2 ^ wM) :
+    expTableModNV g_k N wM wk j (v + 2 ^ wM * ek) = (g_k ^ (ek % 2 ^ wk) * (2 ^ wM) ^ j * v) % N := by
+  unfold expTableModNV
+  rw [show (v + 2 ^ wM * ek) / 2 ^ wM = ek from by
+        rw [Nat.mul_comm, Nat.add_mul_div_right v ek (Nat.two_pow_pos wM), Nat.div_eq_of_lt hv,
+            Nat.zero_add],
+      show (v + 2 ^ wM * ek) % 2 ^ wM = v from by
+        rw [Nat.mul_comm, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt hv]]
+
+/-- **★★ Round 60 Deliverable B — the table row at the ACTUAL variable-width digit** `windowV w e k`: the
+    exponent address `windowV w e k` (`< 2^(w k)`) yields exactly `(g_k^(windowV w e k) · (2^wM)^j · v) mod N`,
+    the variable-width multiplicand the reduced in-place pass adds. -/
+theorem expTableModNV_row_windowV (g_k N wM j v : ℕ) (w : ℕ → ℕ) (e k : ℕ) (hv : v < 2 ^ wM) :
+    expTableModNV g_k N wM (w k) j (v + 2 ^ wM * windowV w e k)
+      = (g_k ^ windowV w e k * (2 ^ wM) ^ j * v) % N := by
+  rw [expTableModNV_row g_k N wM (w k) j v (windowV w e k) hv, Nat.mod_eq_of_lt (windowV_lt w e k)]
+
+/-! ### Round 60 Deliverable A — the SYNTACTIC variable-offset exponent-window step, on a STABLE footprint. -/
+
+/-- **★★ Round 60 Deliverable A — the variable-offset exponent-window step.**  Same 5-gate shape as
+    `WindowedExpStep.expWindowStepOf`, but: the exponent window is copied as `copyWindowAt wk (eBase + eOff) 0 wM`
+    (width `wk`, source offset `eOff`, LOCAL window `0` — NO per-pass layout shift); the lookup uses the FIXED
+    width `wEmax + wM` (address workspace stable across passes, unused high bits clean); `q_start`/`yBase`/`eBase`
+    are passed in (NOT recomputed as `1 + 2·(wk+wM)`), so the data footprint does not move. -/
+def expWindowStepOfAt (A : FormalRV.BQAlgo.Adder) (wEmax wk wM : Nat) (T : Nat → Nat)
+    (bits q_start yBase eBase eOff j : Nat) : FormalRV.Framework.Gate :=
+  FormalRV.Framework.Gate.seq (FormalRV.Framework.Gate.seq (FormalRV.Framework.Gate.seq
+    (FormalRV.Framework.Gate.seq
+      (copyWindowAt wM yBase j 0)
+      (copyWindowAt wk (eBase + eOff) 0 wM))
+    (lookupAddAtOf A (wEmax + wM) bits T bits q_start))
+    (copyWindowAt wk (eBase + eOff) 0 wM))
+    (copyWindowAt wM yBase j 0)
+
+/-- **★★ Round 60 Deliverable A — the variable-offset step is WELL-TYPED** on `dim` qubits (given the standard
+    copy wire bounds and the lookup-add well-typedness).  A real theorem about the new syntactic `Gate`. -/
+theorem expWindowStepOfAt_wellTyped (A : FormalRV.BQAlgo.Adder) (wEmax wk wM : Nat) (T : Nat → Nat)
+    (bits q_start yBase eBase eOff j dim : Nat) (h0 : 0 < dim)
+    (hMulSrc : ∀ i, i < wM → yBase + j * wM + i < dim)
+    (hMulAddr : ∀ i, i < wM → 1 + 2 * (0 + i) < yBase)
+    (hExpSrc : ∀ i, i < wk → (eBase + eOff) + 0 * wk + i < dim)
+    (hExpAddr : ∀ i, i < wk → 1 + 2 * (wM + i) < eBase + eOff)
+    (hLa : FormalRV.BQAlgo.Gate.WellTyped dim (lookupAddAtOf A (wEmax + wM) bits T bits q_start)) :
+    FormalRV.BQAlgo.Gate.WellTyped dim
+      (expWindowStepOfAt A wEmax wk wM T bits q_start yBase eBase eOff j) := by
+  have hMul := copyWindowAt_wellTyped wM yBase j 0 dim h0 hMulSrc hMulAddr
+  have hExp := copyWindowAt_wellTyped wk (eBase + eOff) 0 wM dim h0 hExpSrc hExpAddr
+  exact ⟨⟨⟨⟨hMul, hExp⟩, hLa⟩, hExp⟩, hMul⟩
+
 /-! ### Documentation — how the one-pass reduced in-place SYNTACTIC theorem must generalize.
 
     (1) TWO-BASE RESIDUE — DONE (above), `mulResidueV_mixedSchedule_eq_twoBaseTarget`: for the concatenated
@@ -340,15 +416,20 @@ theorem copyWindowAtV_places_windowV (w : ℕ → ℕ) (k wM eBase e : ℕ) (f :
     windows), the mixed-schedule variable-width residue over `x·2^LY + y` equals `ehModexpGroupTarget g y_inv N
     x y`.  The ARITHMETIC is unchanged from the fixed-width `EHTwoBaseFold` version — only the digit widths vary.
 
-    (2) ONE-PASS REDUCED IN-PLACE (the remaining SYNTACTIC step).  `EHWindowInPlaceReduced.ehWindowInPlaceReduced` and its per-pass
-    theorems are stated at a FIXED window width `wE` (the QROM lookup address is `wE` bits, `numWin·wM = bits`).
-    Generalizing to partial windows requires: (a) the k-th pass reads a `w k`-bit lookup address (variable
-    address width, so the lookup table has `2^(w k)` rows on pass `k`), (b) the per-pass residue step uses
-    `windowV w e k` in place of `window wE e k`, (c) the register-width alignment (`liftedTwoRegQFT` /
-    `goodPairControls`) uses the EXACT total `prefixW w₁ nE1 = ℓ+m` and `prefixW w₂ nE2 = ℓ` (this file's
-    `prefixW_widthsOf`, the no-dummy schedule), NOT `nE1·wE`/`nE2·wE`.  Point (c) is what makes partial windows the correct
-    fix rather than padding: the coherent QFT stays at width `ℓ+m` / `ℓ`, so the exact-window ≥1/8−error
-    capstone's `groupFibre_width_bridge` applies at the true register widths. -/
+    (2) THE SYNTACTIC VARIABLE-OFFSET STEP — the `Gate` and its structure are DONE (rounds 59/60):
+    `expWindowStepOfAt` (the fixed-footprint variable-offset 5-gate step) + `expWindowStepOfAt_wellTyped`;
+    `copyWindowAtV_places_windowV` (the exp copy places `windowV w e k` into the lookup address, `Gate.applyNat`);
+    `copyWindowAtV_clean_high` (unused high address bits stay clean); `expTableModNV`/`expTableModNV_row_windowV`
+    (the variable-width reduced table + its row `(g_k^(windowV w e k)·(2^wM)^j·v) % N`, masking unused high bits).
+
+    REMAINING (the one un-landed piece): the STEP BRANCH-SUM `Gate.applyNat (expWindowStepOfAt …)` ⟹ `ExpStepInv`
+    accumulator shifted by the row value — this is the ~200-line `WindowedExpInPlaceQ.expStepInvRow_step`
+    re-derivation with the variable copy substituted (the existing proof bakes in `copyWindowAt wE eBase k wM`;
+    it is NOT a definitional reduction since `0·wE` is not defeq `0` for variable `wE`).  The address decode
+    (`copyWindowAtV_places_windowV`), the clean frame, the table row, and the pairing (`mixedScheduleV_pairing`)
+    above are its verified inputs; the register-width alignment then uses `prefixW_widthsOf` totals `ℓ+m` / `ℓ`
+    (NOT `nE1·wE`), which keeps the coherent QFT at width `ℓ+m` / `ℓ` so the ≥1/8−error capstone's
+    `groupFibre_width_bridge` applies at the true register widths (this is why partial windows, not padding). -/
 
 #verify_clean FormalRV.Audit.GidneyEkera2021.EHPartialWindow.prefixW_widthsOf
 #verify_clean FormalRV.Audit.GidneyEkera2021.EHPartialWindow.widthsOf_pos_le
@@ -356,6 +437,9 @@ theorem copyWindowAtV_places_windowV (w : ℕ → ℕ) (k wM eBase e : ℕ) (f :
 #verify_clean FormalRV.Audit.GidneyEkera2021.EHPartialWindow.mulResidueV_mixedSchedule_eq_twoBaseTarget
 #verify_clean FormalRV.Audit.GidneyEkera2021.EHPartialWindow.mixedScheduleV_pairing
 #verify_clean FormalRV.Audit.GidneyEkera2021.EHPartialWindow.copyWindowAtV_places_windowV
+#verify_clean FormalRV.Audit.GidneyEkera2021.EHPartialWindow.copyWindowAtV_clean_high
+#verify_clean FormalRV.Audit.GidneyEkera2021.EHPartialWindow.expTableModNV_row_windowV
+#verify_clean FormalRV.Audit.GidneyEkera2021.EHPartialWindow.expWindowStepOfAt_wellTyped
 #verify_clean FormalRV.Audit.GidneyEkera2021.EHPartialWindow.windowedExpansionV
 #verify_clean FormalRV.Audit.GidneyEkera2021.EHPartialWindow.windowedExpV
 #verify_clean FormalRV.Audit.GidneyEkera2021.EHPartialWindow.windowedExpV_modProduct

@@ -668,9 +668,18 @@ namespace FormalRV.Audit.GidneyEkera2021.SemanticLedger
 --   digit to the arithmetic `windowV` (local window 0 → no per-pass layout shift; unused address bits stay clean).
 #check @FormalRV.Audit.GidneyEkera2021.EHPartialWindow.copyWindowAtV_places_windowV
 #check @FormalRV.Audit.GidneyEkera2021.EHPartialWindow.mixedScheduleV_pairing
---   REMAINING (the full variable-offset PASS): assemble `expWindowStepOfAt`/`expWindowPassOfAt` from the copy
---   above + `lookupAddAtOf` (fixed width wEmax+wM), the branch-sum `Gate.applyNat` theorem for digit windowV w e k,
---   and the reduced EH pass wrapper `ehWindowPassReducedAt`; then register alignment via `prefixW` totals ℓ+m / ℓ.
+-- ★★★ Round 60 — the SYNTACTIC variable-offset STEP `Gate` + its structure.  `expWindowStepOfAt` (the
+--   fixed-footprint 5-gate variable-offset step: exp window copied as `copyWindowAt wk (eBase+eOff) 0 wM`, LOCAL
+--   window 0 → no per-pass layout shift, lookup width FIXED wEmax+wM) + `expWindowStepOfAt_wellTyped` (a real
+--   theorem about the new Gate).  `copyWindowAtV_clean_high` (unused high address bits stay clean, for the fixed
+--   lookup).  `expTableModNV` + `expTableModNV_row_windowV` (variable-width reduced table + row `(g_k^(windowV w e
+--   k)·(2^wM)^j·v)%N`, `% 2^wk` masks unused high bits).
+#check @FormalRV.Audit.GidneyEkera2021.EHPartialWindow.expWindowStepOfAt_wellTyped
+#check @FormalRV.Audit.GidneyEkera2021.EHPartialWindow.expTableModNV_row_windowV
+--   REMAINING (one piece): the STEP BRANCH-SUM `Gate.applyNat (expWindowStepOfAt …) ⟹ ExpStepInv` accumulator
+--   shifted by the row — the ~200-line `expStepInvRow_step` re-derivation with the variable copy (NOT a defeq
+--   reduction: `0·wE` ≠ `0` for variable wE).  Its verified inputs (address decode, clean frame, table row,
+--   pairing) are all landed; then the pass fold + `ehWindowPassReducedAt` wrapper + register align via prefixW ℓ+m/ℓ.
 --   (4) SAME-OBJECT RESOURCE weld (no resource counting until correct through QFT/success).
 --   (5) the semi-classical/recycling QFT variant vs. the coherent control QFT used here.
 
