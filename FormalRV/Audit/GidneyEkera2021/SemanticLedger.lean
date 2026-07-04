@@ -535,16 +535,23 @@ namespace FormalRV.Audit.GidneyEkera2021.SemanticLedger
 #check @FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldSuccess.eh_group_fibre_good_sum_ge_eighth_of_noWrap
 #check @FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldSuccess.groupFibre_width_bridge
 #print axioms FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldSuccess.eh_group_fibre_good_sum_ge_eighth_of_noWrap
+-- ★★★ Round 47 — THE PHYSICAL `≥ 1/8 − error` SUCCESS CAPSTONE (exact-width) is CLOSED.  For the LITERAL
+--   folded two-base oracle + real bit-reversal adapter + coherent two-register QFT on the EH uniform input, the
+--   physical good-outcome probability over the good control set is `≥ 1/8 − 2·(nE1+nE2)·√(4·(2·numWin/2^cm))`
+--   under `EHNoWrap S`.  (C) `ehInput_hcnorm_eq` (the reviewer's hidden `(2^wE)^nE1 = 2^(nE1·wE)` cast, proved);
+--   (A) `goodPairControls` (good-outcome control event); (B) `adapter_goodPair_group_fibre_sum_eq` (good-set
+--   group-fibre = EH summed good prob, via `Finset.sum_image` + `groupFibre_width_bridge` per term):
+#check @FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldSuccess.ehInput_hcnorm_eq
+#check @FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldSuccess.adapter_goodPair_group_fibre_sum_eq
+#check @FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldSuccess.adapter_post_qft_physical_good_prob_ge_eighth_minus_error_of_noWrap_exactWidth
+#print axioms FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldSuccess.adapter_post_qft_physical_good_prob_ge_eighth_minus_error_of_noWrap_exactWidth
 -- STILL OPEN (honest, with the EXACT remaining steps):
---   (3) THE ≥ 1/8 CAPSTONE ASSEMBLY (now UNBLOCKED — every ingredient + the width bridge is proved).  Remaining
---       is the mechanical weld: instantiate `adapter_post_qft_group_fibre_good_transfer` at `c := ehInput ℓ m`,
---       `N,g,y_inv := S.N,S.g,S.y_inv`, `nE1·wE = S.ℓ+S.m`, `nE2·wE = S.ℓ`, `eBaseDefault = S.bits`, and
---       `Good := (goodOutcomes).image (j ↦ combine ⟨j⟩ ⟨kPair j⟩)`; reindex the good-set sum (`Finset.sum_image`
---       + `kron_vec_combine` injectivity), rewrite each term to `groupFibreSum S j (kPair j)` via
---       `groupFibre_width_bridge` (`x_high = j`, `x_low = kPair j`), then chain with
---       `eh_group_fibre_good_sum_ge_eighth_of_noWrap` (`≥ 1/8`) + `ehInput_normSq_sum_eq_one` (`hcnorm`) to get
---       physical good prob `≥ 1/8 − 2·(nE1+nE2)·sqrt(4·(1·(2·numWin/2^cm)))` under `EHNoWrap S`.
---   (4) EH RESTRICTED-SUPPORT discharge of `EHNoWrap` for concrete GE2021 RSA params (`ℓ = m−20`).
+--   (3) CONCRETE GE2021 (padded/partial-window): the capstone is EXACT-WIDTH — it carries `nE1·wE = ℓ+m`,
+--       `nE2·wE = ℓ`, `eBaseDefault = bits` as HYPOTHESES.  GE2021's `n_e = m+2ℓ`, `ℓ = m−20` (`GE2021Params`)
+--       need NOT be divisible by the window width `wE`, so a PADDED/PARTIAL-WINDOW bridge (pad `ehInput` to
+--       the allocated windows, zero outside; embed `goodOutcomes` into the padded control range) is still
+--       needed to instantiate the exact-width capstone at concrete GE2021 parameters.
+--   (4) EH RESTRICTED-SUPPORT discharge of `EHNoWrap S` for concrete GE2021 RSA params (`ℓ = m−20`).
 --   (4) SAME-OBJECT RESOURCE weld (no resource counting until correct through QFT/success).
 --   (5) the semi-classical/recycling QFT variant vs. the coherent control QFT used here.
 

@@ -24,11 +24,23 @@ import FormalRV.Audit.GidneyEkera2021.EHNoWrapReindex
 namespace FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldSuccess
 
 open FormalRV.Audit.Gidney2025.EkeraHastadCircuit (ehInput)
-open FormalRV.QFT.TwoRegisterQFT (fiberCtrl)
-open FormalRV.Audit.Gidney2025.EkeraEndToEnd (goodOutcomes)
+open FormalRV.QFT.TwoRegisterQFT (fiberCtrl liftedTwoRegQFT)
+open FormalRV.Framework
+  (uc_eval kron_vec_combine kron_vec_high kron_vec_low kron_vec_high_combine kron_vec_low_combine)
+open FormalRV.SQIRPort (prob_partial_meas)
+open FormalRV.Audit.Gidney2025.EkeraEndToEnd (goodOutcomes kPair)
 open FormalRV.Audit.GidneyEkera2021.EkeraHastadFaithfulOracleWeld
-  (EHWeldSetting EHNoWrap groupGoodMeasProb faithfulEH_group_per_run_ge_eighth_of_domination)
+  (EHWeldSetting EHNoWrap groupGoodMeasProb groupFibreSum ehModexpGroupTarget mem_goodOutcomes_lt
+   kPair_lt_of_mem_goodOutcomes faithfulEH_group_per_run_ge_eighth_of_domination)
 open FormalRV.Audit.GidneyEkera2021.EHNoWrapReindex (GroupDominatesEhProb_of_noWrap)
+open FormalRV.Shor.WindowedCircuit (eBaseDefault expTopIdx)
+open FormalRV.Shor.GidneyInPlace.ApproxOp (permState)
+open FormalRV.Audit.GidneyEkera2021.CosetFactoringCircuitPrepared (colReindex)
+open FormalRV.Audit.GidneyEkera2021.EHTwoBaseFold (ehTwoBaseWindowedInPlaceReducedFold mixedSchedule cFlat)
+open FormalRV.Audit.GidneyEkera2021.EHWindowInPlaceFold (foldIdealState)
+open FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced (cosetBandSwap)
+open FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldAdapter
+  (flatControlBitReverse adapterDim_eq adapter_post_qft_group_fibre_good_transfer)
 
 /-- **★ The uniform two-register amplitude is L²-normalized.**  `∑_{x<2^A} ∑_{y<2^B} ‖1/√(2^(A+B))‖² =
     2^A·2^B·(1/2^(A+B)) = 1`.  The generic form behind `ehInput`'s normalization. -/
@@ -81,5 +93,145 @@ theorem groupFibre_width_bridge (a b t : Nat) (c : ℕ → ℕ → ℂ) (tgt : �
   rw [show P' = P from Fin.ext hP]
 
 #verify_clean FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldSuccess.groupFibre_width_bridge
+
+/-- **★★ Round 47 Deliverable C — the coefficient normalization on Round-45's EXACT ranges.**  The reviewer's
+    hidden cast: Round-45's `hcnorm` ranges are `(2^wE)^nE1`, `(2^wE)^nE2`, while `ehInput_normSq_sum_eq_one`
+    is over `2^(ℓ+m)`, `2^ℓ`.  Bridged by `pow_mul` + the width equalities `hA`, `hB` — NOT hand-waved. -/
+theorem ehInput_hcnorm_eq (S : EHWeldSetting) (wE nE1 nE2 : Nat)
+    (hA : nE1 * wE = S.ℓ + S.m) (hB : nE2 * wE = S.ℓ) :
+    (∑ x ∈ Finset.range ((2 ^ wE) ^ nE1), ∑ y ∈ Finset.range ((2 ^ wE) ^ nE2),
+        Complex.normSq (ehInput S.ℓ S.m x y)) = 1 := by
+  have h1 : (2 ^ wE) ^ nE1 = 2 ^ (S.ℓ + S.m) := by rw [← pow_mul, Nat.mul_comm, hA]
+  have h2 : (2 ^ wE) ^ nE2 = 2 ^ S.ℓ := by rw [← pow_mul, Nat.mul_comm, hB]
+  rw [h1, h2]
+  exact ehInput_normSq_sum_eq_one S.ℓ S.m
+
+/-- **★ Round 47 Deliverable A — the good-outcome CONTROL event.**  The image of the EH good first-register
+    outcomes `j` under the paired combine `j ↦ |j⟩ ⊗ |kPair j⟩`, as a control-register set of width `a + b`
+    (`% 2^a`, `% 2^b` make the map total; on `goodOutcomes` they are identities under the width hypotheses). -/
+noncomputable def goodPairControls (S : EHWeldSetting) (a b : Nat) : Finset (Fin (2 ^ (a + b))) :=
+  (goodOutcomes S.ℓ S.m S.d).image (fun j =>
+    kron_vec_combine (⟨j % 2 ^ a, Nat.mod_lt _ (Nat.two_pow_pos _)⟩ : Fin (2 ^ a))
+                     (⟨kPair S.ℓ S.m S.d j % 2 ^ b, Nat.mod_lt _ (Nat.two_pow_pos _)⟩ : Fin (2 ^ b)))
+
+#verify_clean FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldSuccess.ehInput_hcnorm_eq
+
+/-- **★★★ Round 47 Deliverable B — the good-set group-fibre BRIDGE.**  Round-45's group-fibre sum over the
+    good control set (Deliverable A) equals the EH ledger's summed good probability
+    `∑_{goodOutcomes} groupGoodMeasProb S`.  `Finset.sum_image` (injective good→control map via
+    `kron_vec_high_combine`) + per-term `groupFibre_width_bridge` (the outcome decomposes as `x_high = j`,
+    `x_low = kPair j`, and the two fibre-widths agree by `hA`/`hB`/`ht`). -/
+theorem adapter_goodPair_group_fibre_sum_eq
+    (S : EHWeldSetting) (wE wM bits numWin nE1 nE2 : Nat)
+    (hA : nE1 * wE = S.ℓ + S.m) (hB : nE2 * wE = S.ℓ)
+    (ht : eBaseDefault wE wM bits numWin = S.bits) :
+    (∑ x ∈ goodPairControls S (nE1 * wE) (nE2 * wE),
+        ∑ I : Fin (2 ^ eBaseDefault wE wM bits numWin), Complex.normSq
+          (fiberCtrl (nE1 * wE) (nE2 * wE) (eBaseDefault wE wM bits numWin) (ehInput S.ℓ S.m)
+            (fun a b => ehModexpGroupTarget S.g S.y_inv S.N a b) I
+            (kron_vec_combine (⟨x.val / 2 ^ (nE2 * wE), by
+                refine Nat.div_lt_of_lt_mul ?_
+                calc x.val < 2 ^ (nE1 * wE + nE2 * wE) := x.isLt
+                  _ = 2 ^ (nE2 * wE) * 2 ^ (nE1 * wE) := by rw [pow_add, Nat.mul_comm]⟩ : Fin (2 ^ (nE1 * wE)))
+              (⟨x.val % 2 ^ (nE2 * wE), Nat.mod_lt _ (Nat.two_pow_pos _)⟩ : Fin (2 ^ (nE2 * wE)))) 0))
+      = ∑ j ∈ goodOutcomes S.ℓ S.m S.d, groupGoodMeasProb S j := by
+  unfold goodPairControls
+  rw [Finset.sum_image (by
+    intro p hp q hq hpq
+    have hpl : p < 2 ^ (nE1 * wE) := by rw [hA]; exact mem_goodOutcomes_lt S.ℓ S.m S.d p hp
+    have hql : q < 2 ^ (nE1 * wE) := by rw [hA]; exact mem_goodOutcomes_lt S.ℓ S.m S.d q hq
+    have := congrArg Fin.val (congrArg kron_vec_high hpq)
+    rw [kron_vec_high_combine, kron_vec_high_combine] at this
+    simpa [Nat.mod_eq_of_lt hpl, Nat.mod_eq_of_lt hql] using this)]
+  refine Finset.sum_congr rfl (fun j hj => ?_)
+  have hjl : j < 2 ^ (nE1 * wE) := by rw [hA]; exact mem_goodOutcomes_lt S.ℓ S.m S.d j hj
+  have hkl : kPair S.ℓ S.m S.d j < 2 ^ (nE2 * wE) := by
+    rw [hB]; exact kPair_lt_of_mem_goodOutcomes S.ℓ S.m S.d j hj
+  -- the combine index at x = combineMap j is `combine ⟨j⟩ ⟨kPair j⟩` (Round-45 widths)
+  have hhi : (kron_vec_combine (⟨j % 2 ^ (nE1 * wE), Nat.mod_lt _ (Nat.two_pow_pos _)⟩ : Fin (2 ^ (nE1 * wE)))
+        (⟨kPair S.ℓ S.m S.d j % 2 ^ (nE2 * wE), Nat.mod_lt _ (Nat.two_pow_pos _)⟩ : Fin (2 ^ (nE2 * wE)))).val
+        / 2 ^ (nE2 * wE) = j := by
+    have := congrArg Fin.val (kron_vec_high_combine
+      (⟨j % 2 ^ (nE1 * wE), Nat.mod_lt _ (Nat.two_pow_pos _)⟩ : Fin (2 ^ (nE1 * wE)))
+      (⟨kPair S.ℓ S.m S.d j % 2 ^ (nE2 * wE), Nat.mod_lt _ (Nat.two_pow_pos _)⟩ : Fin (2 ^ (nE2 * wE))))
+    simpa [kron_vec_high, Nat.mod_eq_of_lt hjl] using this
+  have hlo : (kron_vec_combine (⟨j % 2 ^ (nE1 * wE), Nat.mod_lt _ (Nat.two_pow_pos _)⟩ : Fin (2 ^ (nE1 * wE)))
+        (⟨kPair S.ℓ S.m S.d j % 2 ^ (nE2 * wE), Nat.mod_lt _ (Nat.two_pow_pos _)⟩ : Fin (2 ^ (nE2 * wE)))).val
+        % 2 ^ (nE2 * wE) = kPair S.ℓ S.m S.d j := by
+    have := congrArg Fin.val (kron_vec_low_combine
+      (⟨j % 2 ^ (nE1 * wE), Nat.mod_lt _ (Nat.two_pow_pos _)⟩ : Fin (2 ^ (nE1 * wE)))
+      (⟨kPair S.ℓ S.m S.d j % 2 ^ (nE2 * wE), Nat.mod_lt _ (Nat.two_pow_pos _)⟩ : Fin (2 ^ (nE2 * wE))))
+    simpa [kron_vec_low, Nat.mod_eq_of_lt hkl] using this
+  rw [groupGoodMeasProb, dif_pos hj, groupFibreSum]
+  rw [groupFibre_width_bridge (nE1 * wE) (nE2 * wE) (eBaseDefault wE wM bits numWin) (ehInput S.ℓ S.m)
+      (fun a b => ehModexpGroupTarget S.g S.y_inv S.N a b)
+      (kron_vec_combine (⟨_, hjl⟩ : Fin (2 ^ (nE1 * wE))) (⟨_, hkl⟩ : Fin (2 ^ (nE2 * wE))))
+      (S.ℓ + S.m) S.ℓ S.bits hA.symm hB.symm ht.symm
+      (kron_vec_combine (⟨j, mem_goodOutcomes_lt S.ℓ S.m S.d j hj⟩ : Fin (2 ^ (S.ℓ + S.m)))
+        (⟨kPair S.ℓ S.m S.d j, kPair_lt_of_mem_goodOutcomes S.ℓ S.m S.d j hj⟩ : Fin (2 ^ S.ℓ)))
+      (by
+        show (j : ℕ) * 2 ^ S.ℓ + kPair S.ℓ S.m S.d j = j * 2 ^ (nE2 * wE) + kPair S.ℓ S.m S.d j
+        rw [hB])]
+  refine Finset.sum_congr rfl (fun I _ => ?_)
+  congr 2
+  apply Fin.ext
+  show (kron_vec_combine (⟨j % 2 ^ (nE1 * wE), Nat.mod_lt _ (Nat.two_pow_pos _)⟩ : Fin (2 ^ (nE1 * wE)))
+        (⟨kPair S.ℓ S.m S.d j % 2 ^ (nE2 * wE), Nat.mod_lt _ (Nat.two_pow_pos _)⟩ : Fin (2 ^ (nE2 * wE)))).val
+        / 2 ^ (nE2 * wE) * 2 ^ (nE2 * wE)
+      + (kron_vec_combine (⟨j % 2 ^ (nE1 * wE), Nat.mod_lt _ (Nat.two_pow_pos _)⟩ : Fin (2 ^ (nE1 * wE)))
+        (⟨kPair S.ℓ S.m S.d j % 2 ^ (nE2 * wE), Nat.mod_lt _ (Nat.two_pow_pos _)⟩ : Fin (2 ^ (nE2 * wE)))).val
+        % 2 ^ (nE2 * wE)
+      = j * 2 ^ (nE2 * wE) + kPair S.ℓ S.m S.d j
+  rw [hhi, hlo]
+
+#verify_clean FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldSuccess.adapter_goodPair_group_fibre_sum_eq
+
+/-- **★★★ Round 47 Deliverable D — the physical `≥ 1/8 − error` SUCCESS capstone (exact-width).**  For the
+    LITERAL folded two-base oracle + real bit-reversal adapter + coherent two-register QFT, evaluated on the EH
+    uniform input `ehInput S.ℓ S.m` with `N,g,y_inv := S.N,S.g,S.y_inv`, the physical good-outcome probability
+    over the good control set is `≥ 1/8 − 2·(nE1+nE2)·√(4·(2·numWin/2^cm))` under `EHNoWrap S` (GE2021's
+    `ℓ = m−20`).  Chains `adapter_post_qft_group_fibre_good_transfer` (physical ≥ group-fibre − error) with the
+    good-set bridge `adapter_goodPair_group_fibre_sum_eq`, the EH `≥ 1/8`, and the `ehInput` normalization.
+
+    ★ EXACT-WIDTH: this carries the width equalities `hA : nE1·wE = ℓ+m`, `hB : nE2·wE = ℓ`,
+    `ht : eBaseDefault = bits` as HYPOTHESES — they are NOT discharged from concrete GE2021 parameters
+    (`n_e = m+2ℓ`, `ℓ = m−20`), where `wE`-window grouping need not divide `ℓ+m`/`ℓ`; a padded/partial-window
+    bridge remains for the concrete GE2021 path.  Still coherent-QFT semantic success, NOT the paper's
+    semi-classical QFT; no resource counting. -/
+theorem adapter_post_qft_physical_good_prob_ge_eighth_minus_error_of_noWrap_exactWidth
+    (S : EHWeldSetting) (wE wM bits numWin nE1 nE2 cm ginv y_inv_inv : Nat)
+    (hwE : 0 < wE) (hwM : 0 < wM) (hb1 : 1 ≤ bits) (hbits : numWin * wM = bits)
+    (hnw' : 0 < numWin) (hnE1 : 0 < nE1) (hnE2 : 0 < nE2)
+    (hgg : S.g * ginv % S.N = 1) (hyi : S.y_inv * y_inv_inv % S.N = 1)
+    (hbudget : S.N + (2 ^ cm - 1) * S.N + numWin * S.N ≤ 2 ^ bits)
+    (hle : (nE1 + nE2) * wE ≤ expTopIdx wE wM bits numWin (nE1 + nE2))
+    (hfit0 : (2 ^ cm - 1) * S.N < 2 ^ bits)
+    (hfitAll : ∀ r : Fin S.N, r.val + (2 ^ cm - 1) * S.N < 2 ^ bits)
+    (hfitT : ∀ r, r < S.N → r + (2 ^ cm - 1) * S.N < 2 ^ eBaseDefault wE wM bits numWin)
+    (hA : nE1 * wE = S.ℓ + S.m) (hB : nE2 * wE = S.ℓ) (ht : eBaseDefault wE wM bits numWin = S.bits)
+    (hnw : EHNoWrap S) :
+    (1 / 8 : ℝ) - 2 * (↑(nE1 + nE2)) * Real.sqrt (4 * (1 * (2 * (numWin : ℝ) / 2 ^ cm)))
+      ≤ ∑ x ∈ goodPairControls S (nE1 * wE) (nE2 * wE),
+          prob_partial_meas (FormalRV.SQIRPort.basis_vector (2 ^ (nE1 * wE + nE2 * wE)) x.val)
+            (uc_eval (liftedTwoRegQFT (nE1 * wE) (nE2 * wE) (eBaseDefault wE wM bits numWin))
+              * (uc_eval (flatControlBitReverse (nE1 * wE) (nE2 * wE) (eBaseDefault wE wM bits numWin))
+                  * colReindex (adapterDim_eq wE wM bits numWin nE1 nE2).symm
+                      (permState (cosetBandSwap wE wM bits numWin (nE1 + nE2))
+                        (uc_eval (FormalRV.BQAlgo.Gate.toUCom (expTopIdx wE wM bits numWin (nE1 + nE2))
+                            (ehTwoBaseWindowedInPlaceReducedFold wE wM bits S.N numWin nE1 nE2 S.g ginv
+                              S.y_inv y_inv_inv))
+                          * foldIdealState wE wM bits numWin (nE1 + nE2) S.N cm (mixedSchedule S.g S.y_inv wE nE2)
+                              (cFlat wE nE2 (ehInput S.ℓ S.m)) 0)))) := by
+  have hN1 : 1 < S.N := S.h_N
+  have hN0 : 0 < S.N := by omega
+  have hR45 := adapter_post_qft_group_fibre_good_transfer wE wM bits S.N numWin nE1 nE2 S.g ginv S.y_inv
+    y_inv_inv cm (ehInput S.ℓ S.m) hwE hwM hb1 hbits hN0 hnw' hN1 hnE1 hnE2 hgg hyi hbudget hle
+    hfit0 hfitAll hfitT (le_of_eq (ehInput_hcnorm_eq S wE nE1 nE2 hA hB))
+    (goodPairControls S (nE1 * wE) (nE2 * wE))
+  rw [adapter_goodPair_group_fibre_sum_eq S wE wM bits numWin nE1 nE2 hA hB ht,
+      ehInput_hcnorm_eq S wE nE1 nE2 hA hB] at hR45
+  linarith [hR45, eh_group_fibre_good_sum_ge_eighth_of_noWrap S hnw]
+
+#verify_clean FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldSuccess.adapter_post_qft_physical_good_prob_ge_eighth_minus_error_of_noWrap_exactWidth
 
 end FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldSuccess
