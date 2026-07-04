@@ -611,12 +611,19 @@ namespace FormalRV.Audit.GidneyEkera2021.SemanticLedger
 --   EXACTLY the generic lift's output shape at p=2·cm) compose to: any gate g with the H-window→target BijOn
 --   realizes the data prep.
 #check @FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldSuccess.dataBandStateTwo_eq_targetSet_uniform
---   STILL REMAINING (Deliverable C, reviewer step 4): a CONCRETE gate g (a `permGate`) with `Set.BijOn (gateToPerm g
---   …) hWindow twoCosetDataTargetSet` — the `prepGate_bridge`-style funbool/`permOnVal` bridge for the interleaved
---   footprint, unbuilt.  Feasibility notes (informal, next-round guidance): `uc_eval_npar_H_basis0` Hadamards TOP
---   wires only (interleaved augend / y-band value registers are not top → needs in-place-seed npar_H); a single
---   permGate needs `anc ≥ reg−1 ≈ 2·bits`, which the tight footprint lacks for large bits → likely SEQUENTIAL
---   per-coset preps reusing the addend band as swap ancilla.
+-- ★ THEORY FRAMING (GE2021 §2, Zalka coset rep; Gidney 2019 approximate encoded permutations).  Coset-state
+--   preparation is theoretically STANDARD and its cost is NEGLIGIBLE in GE2021 (main.tex l.1007: the quantum part
+--   begins by preparing coset zero/one with runways, a negligible step).  The from-|0…0⟩ syntactic prep is a
+--   layout/engineering weld, NOT a GE2021 theoretical obligation, and must NOT dominate the proof plan; the
+--   resource-counted object is the WINDOWED lookup-add modular-exponentiation core (exponent qubits as lookup
+--   ADDRESS bits, 1905.07682 l.443), NOT a bespoke prep permutation.  The paper-faithful prep route is: prepare
+--   ORDINARY coset registers (reuse `RunwayPrepCore.cosetStatePrep`), then a LAYOUT PERMUTATION placing them into
+--   the `expMulInputAccOf` footprint — do NOT force coset preparation to happen inside the interleaved Cuccaro
+--   layout.  REMAINING (Deliverable C, layout route): (A) a contiguous two-coset source state, (B) the layout
+--   permutation index theorem `dataLayoutPerm (contigIdx ja jy) = dataEnc2 … (ja·N)(1+jy·N)` (a WIRE permutation,
+--   ancilla-free — resolves the earlier swap-ancilla shortfall), (C) the state weld `permState dataLayoutPerm
+--   contig = dataBandStateTwo`, (D) `cosetStatePrep` reuse.  R53's `uc_eval_gate_on_hOutput_to_basisSum` +
+--   `dataBandStateTwo_eq_targetSet_uniform` already give the reduction; (B) is the remaining bit-level layout weld.
 --   (4) SAME-OBJECT RESOURCE weld (no resource counting until correct through QFT/success).
 --   (5) the semi-classical/recycling QFT variant vs. the coherent control QFT used here.
 

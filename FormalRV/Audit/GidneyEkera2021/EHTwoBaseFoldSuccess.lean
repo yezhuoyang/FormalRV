@@ -716,6 +716,42 @@ theorem dataBandStateTwo_eq_targetSet_uniform (wE wM bits numWin numExpWin N cm 
 
 #verify_clean FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldSuccess.dataBandStateTwo_eq_targetSet_uniform
 
+/-- **★★ Round 54 — the permState reindex engine (the layout-weld half).**  `permState σ` of a uniform basis-sum
+    over a source set `S` reindexes it by `σ.symm`: if `σ.symm` bijects `S` onto a target set `T`, the result is
+    the uniform basis-sum over `T`.  This is the state-level LAYOUT PLACEMENT: a coset state prepared on one wire
+    layout (`S`) is carried onto another (`T`) by the wire/basis permutation `σ` — the paper-faithful route (the
+    coset math lives in the source state; `σ` is only the placement).  Self-contained (`permState` pull-back +
+    `basis_vector` support + `Finset.sum_bij`); no new Born algebra. -/
+theorem permState_uniform_basisSum_reindex {D : Nat} (c : ℂ) (σ : Equiv.Perm (Fin (2 ^ D)))
+    (S T : Finset (Fin (2 ^ D))) (hbij : Set.BijOn (⇑σ.symm) (↑S) (↑T)) :
+    permState σ (c • ∑ s ∈ S, basis_vector (2 ^ D) (s : Nat))
+      = c • ∑ t ∈ T, basis_vector (2 ^ D) (t : Nat) := by
+  funext i z
+  obtain rfl : z = 0 := Subsingleton.elim z 0
+  show (c • ∑ s ∈ S, basis_vector (2 ^ D) (s : Nat)) (σ i) 0
+      = (c • ∑ t ∈ T, basis_vector (2 ^ D) (t : Nat)) i 0
+  rw [Matrix.smul_apply, Matrix.smul_apply, Matrix.sum_apply, Matrix.sum_apply]
+  congr 1
+  refine Finset.sum_bij (fun s _ => σ.symm s) ?_ ?_ ?_ ?_
+  · intro s hs
+    exact Finset.mem_coe.mp (hbij.1 (Finset.mem_coe.mpr hs))
+  · intro s _ s' _ h
+    exact σ.symm.injective h
+  · intro t ht
+    obtain ⟨s, hs, hst⟩ := hbij.2.2 (Finset.mem_coe.mpr ht)
+    exact ⟨s, Finset.mem_coe.mp hs, hst⟩
+  · intro s _
+    show FormalRV.Framework.basis_vector (2 ^ D) (s : Nat) (σ i) 0
+        = FormalRV.Framework.basis_vector (2 ^ D) ((σ.symm s : Fin _) : Nat) i 0
+    rw [FormalRV.Framework.basis_vector_apply, FormalRV.Framework.basis_vector_apply]
+    congr 1
+    apply propext
+    constructor
+    · intro h; have hh : σ i = s := Fin.ext h; rw [← hh, σ.symm_apply_apply]
+    · intro h; have hh : i = σ.symm s := Fin.ext h; rw [hh, σ.apply_symm_apply]
+
+#verify_clean FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldSuccess.permState_uniform_basisSum_reindex
+
 /-! ### Round 53 — the data-prep circuit is now REDUCED to a single window-bijecting gate.
     `uc_eval_gate_on_hOutput_to_basisSum` (generic engine) + `dataBandStateTwo_eq_targetSet_uniform` compose to:
 
