@@ -752,25 +752,163 @@ theorem permState_uniform_basisSum_reindex {D : Nat} (c : ℂ) (σ : Equiv.Perm 
 
 #verify_clean FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldSuccess.permState_uniform_basisSum_reindex
 
-/-! ### Round 53 — the data-prep circuit is now REDUCED to a single window-bijecting gate.
-    `uc_eval_gate_on_hOutput_to_basisSum` (generic engine) + `dataBandStateTwo_eq_targetSet_uniform` compose to:
+/-! ### Round 55 — the CONCRETE layout state weld (reviewer Goals A + B).  `dataBandStateTwo … 0 1 0 id` is a
+    layout PERMUTATION of an ordinary CONTIGUOUS two-coset state — the coset math lives in the contiguous source
+    (accumulator residue-0 value `ja·N` in the low `bits`, multiplicand residue-1 value `1+jy·N` in the next
+    `bits`), and `dataLayoutPerm` is only the placement into the `expMulInputAccOf` footprint. -/
 
-        (∀ g with `Set.BijOn (gateToPerm g …) (hWindow rest (2·cm)) (twoCosetDataTargetSet …)`)
-          ⟹  uc_eval (Gate.toUCom g) · (uc_eval (npar_H (2·cm)) · basis0) = dataBandStateTwo … 0 1 0 id
+/-- **★ Round 55 — the contiguous two-coset SOURCE set** `{ (ja·N) + (1+jy·N)·2^bits : ja,jy < 2^cm }` (accumulator
+    coset in the low `bits`, multiplicand coset in the next `bits`, clean above). -/
+noncomputable def contigTwoCosetSourceSet (wE wM bits numWin N cm : Nat) :
+    Finset (Fin (2 ^ eBaseDefault wE wM bits numWin)) :=
+  (Finset.range (2 ^ cm) ×ˢ Finset.range (2 ^ cm)).image
+    (fun p => (⟨(p.1 * N + (1 + p.2 * N) * 2 ^ bits) % 2 ^ eBaseDefault wE wM bits numWin,
+        Nat.mod_lt _ (Nat.two_pow_pos _)⟩ : Fin (2 ^ eBaseDefault wE wM bits numWin)))
 
-    (modulo the `2·cm + rest = eBaseDefault` register-width bookkeeping).  So the ONLY remaining Deliverable-C gap
-    is a concrete gate `g` (a `permGate`) together with its `Set.BijOn (gateToPerm g …) hWindow twoCosetDataTargetSet`
-    (reviewer step 4).  Constructing it is the substantial `prepGate_bridge`-style replication of RunwayPrepCore's
-    funbool/`permOnVal` bridge for the interleaved footprint, still unbuilt, and two concrete design constraints
-    were found while scoping it (informal feasibility analysis, guiding the next round — NOT proven theorems):
-    • `uc_eval_npar_H_basis0` Hadamards the TOP `2·cm` wires only, but the `dataEnc2` value registers (interleaved
-      cuccaro augend `{1+2(wE+wM)+2i+1}`, separate y-band) are NOT the top wires — the seed must be created on each
-      value register in place (an `npar_H`-on-arbitrary-wires generalization), OR routed by the permutation.
-    • a SINGLE `permGate` mapping the H-support onto `twoCosetDataTargetSet` needs `reg ⊇` (source ∪ target) `≈ 2·bits`
-      wires and `anc.length ≥ reg.length−1`; the tight `eBaseDefault` footprint's clean wires (`≈ bits + 2(wE+wM)`,
-      addend/lookup/carry) fall short for large `bits`, so the likely-feasible shape is SEQUENTIAL per-coset preps
-      (augend then y-band) each reusing the addend band as swap ancilla — which again needs the in-place seed above.
-    The generic engine + target set + uniform-superposition equivalence above are the provable prerequisites the
-    concrete gate plugs into (reviewer steps 1–2, done). -/
+/-- The uniform superposition over the contiguous two-coset source (the ordinary coset state, in contiguous
+    layout — `cosetStatePrep`-preparable). -/
+noncomputable def contigTwoCosetUniformState (wE wM bits numWin N cm : Nat) :
+    Matrix (Fin (2 ^ eBaseDefault wE wM bits numWin)) (Fin 1) ℂ :=
+  ((1 : ℂ) / Real.sqrt (2 ^ (2 * cm) : ℝ)) •
+    ∑ s ∈ contigTwoCosetSourceSet wE wM bits numWin N cm,
+      basis_vector (2 ^ eBaseDefault wE wM bits numWin) (s : Nat)
+
+/-- **★ Round 55 — the contiguous placement is INJECTIVE on `[0,2^cm)²`** (via `%`/`/` by `2^bits`), so its image
+    has cardinality `2^(2·cm)` = the target count. -/
+theorem contigTwoCosetSource_injOn (wE wM bits numWin N cm : Nat) (hN : 0 < N)
+    (hbe : 2 * bits ≤ eBaseDefault wE wM bits numWin)
+    (_hfit0 : (2 ^ cm - 1) * N < 2 ^ bits) (hfit1 : 1 + (2 ^ cm - 1) * N < 2 ^ bits) :
+    Set.InjOn (fun p : ℕ × ℕ => (⟨(p.1 * N + (1 + p.2 * N) * 2 ^ bits) % 2 ^ eBaseDefault wE wM bits numWin,
+          Nat.mod_lt _ (Nat.two_pow_pos _)⟩ : Fin (2 ^ eBaseDefault wE wM bits numWin)))
+      (↑(Finset.range (2 ^ cm) ×ˢ Finset.range (2 ^ cm))) := by
+  intro p hp q hq hpq
+  simp only [Finset.mem_coe, Finset.mem_product, Finset.mem_range] at hp hq
+  have hja : ∀ a : ℕ, a < 2 ^ cm → a * N < 2 ^ bits := fun a ha => by
+    have : a * N ≤ (2 ^ cm - 1) * N := Nat.mul_le_mul (by omega) (le_refl N); omega
+  have hjy : ∀ a : ℕ, a < 2 ^ cm → 1 + a * N < 2 ^ bits := fun a ha => by
+    have : a * N ≤ (2 ^ cm - 1) * N := Nat.mul_le_mul (by omega) (le_refl N); omega
+  have hlt : ∀ a b : ℕ, a < 2 ^ cm → b < 2 ^ cm →
+      a * N + (1 + b * N) * 2 ^ bits < 2 ^ eBaseDefault wE wM bits numWin := by
+    intro a b ha hb
+    have hkey : a * N + (1 + b * N) * 2 ^ bits < 2 ^ bits * 2 ^ bits :=
+      lt_of_lt_of_le (Nat.add_lt_add_right (hja a ha) ((1 + b * N) * 2 ^ bits))
+        (by rw [show 2 ^ bits + (1 + b * N) * 2 ^ bits = (1 + b * N + 1) * 2 ^ bits by ring]
+            exact Nat.mul_le_mul (by have := hjy b hb; omega) (le_refl _))
+    have hpow : (2 ^ bits * 2 ^ bits : ℕ) = 2 ^ (2 * bits) := by rw [← pow_add]; congr 1; omega
+    calc a * N + (1 + b * N) * 2 ^ bits < 2 ^ bits * 2 ^ bits := hkey
+      _ = 2 ^ (2 * bits) := hpow
+      _ ≤ 2 ^ eBaseDefault wE wM bits numWin := Nat.pow_le_pow_right (by norm_num) hbe
+  have hval : p.1 * N + (1 + p.2 * N) * 2 ^ bits = q.1 * N + (1 + q.2 * N) * 2 ^ bits := by
+    have hc := congrArg Fin.val hpq
+    simp only at hc
+    rwa [Nat.mod_eq_of_lt (hlt p.1 p.2 hp.1 hp.2), Nat.mod_eq_of_lt (hlt q.1 q.2 hq.1 hq.2)] at hc
+  have h1 : p.1 * N = q.1 * N := by
+    have hmp : (p.1 * N + (1 + p.2 * N) * 2 ^ bits) % 2 ^ bits = p.1 * N := by
+      rw [Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt (hja p.1 hp.1)]
+    have hmq : (q.1 * N + (1 + q.2 * N) * 2 ^ bits) % 2 ^ bits = q.1 * N := by
+      rw [Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt (hja q.1 hq.1)]
+    rw [← hmp, ← hmq, hval]
+  have h2 : 1 + p.2 * N = 1 + q.2 * N := by
+    have hdp : (p.1 * N + (1 + p.2 * N) * 2 ^ bits) / 2 ^ bits = 1 + p.2 * N := by
+      rw [Nat.add_mul_div_right _ _ (Nat.two_pow_pos bits), Nat.div_eq_of_lt (hja p.1 hp.1), Nat.zero_add]
+    have hdq : (q.1 * N + (1 + q.2 * N) * 2 ^ bits) / 2 ^ bits = 1 + q.2 * N := by
+      rw [Nat.add_mul_div_right _ _ (Nat.two_pow_pos bits), Nat.div_eq_of_lt (hja q.1 hq.1), Nat.zero_add]
+    rw [← hdp, ← hdq, hval]
+  exact Prod.ext (Nat.eq_of_mul_eq_mul_right hN h1) (Nat.eq_of_mul_eq_mul_right hN (by omega))
+
+theorem contigTwoCosetSourceSet_card (wE wM bits numWin N cm : Nat) (hN : 0 < N)
+    (hbe : 2 * bits ≤ eBaseDefault wE wM bits numWin)
+    (hfit0 : (2 ^ cm - 1) * N < 2 ^ bits) (hfit1 : 1 + (2 ^ cm - 1) * N < 2 ^ bits) :
+    (contigTwoCosetSourceSet wE wM bits numWin N cm).card = 2 ^ (2 * cm) := by
+  unfold contigTwoCosetSourceSet
+  rw [Finset.card_image_of_injOn (contigTwoCosetSource_injOn wE wM bits numWin N cm hN hbe hfit0 hfit1)]
+  simp only [Finset.card_product, Finset.card_range]
+  rw [← pow_add]; congr 1; omega
+
+/-- **★ Round 55 — the layout permutation** (an arbitrary card-matched bijection extended to a full permutation;
+    only its `Set.BijOn source → target` property is load-bearing, à la `RunwayPrepCore.σ_k`). -/
+noncomputable def dataLayoutEquiv (wE wM bits numWin numExpWin N cm : Nat) (hbits : numWin * wM = bits)
+    (hN : 0 < N) (hbe : 2 * bits ≤ eBaseDefault wE wM bits numWin)
+    (hfit0 : (2 ^ cm - 1) * N < 2 ^ bits) (hfit1 : 1 + (2 ^ cm - 1) * N < 2 ^ bits) :
+    {s // s ∈ contigTwoCosetSourceSet wE wM bits numWin N cm}
+      ≃ {t // t ∈ twoCosetDataTargetSet wE wM bits numWin numExpWin N cm} :=
+  Fintype.equivOfCardEq (by
+    rw [Fintype.card_coe, Fintype.card_coe,
+        contigTwoCosetSourceSet_card wE wM bits numWin N cm hN hbe hfit0 hfit1,
+        twoCosetDataTargetSet_card wE wM bits numWin numExpWin N cm hbits hN hfit1])
+
+noncomputable def dataLayoutPerm (wE wM bits numWin numExpWin N cm : Nat) (hbits : numWin * wM = bits)
+    (hN : 0 < N) (hbe : 2 * bits ≤ eBaseDefault wE wM bits numWin)
+    (hfit0 : (2 ^ cm - 1) * N < 2 ^ bits) (hfit1 : 1 + (2 ^ cm - 1) * N < 2 ^ bits) :
+    Equiv.Perm (Fin (2 ^ eBaseDefault wE wM bits numWin)) :=
+  (Equiv.extendSubtype (dataLayoutEquiv wE wM bits numWin numExpWin N cm hbits hN hbe hfit0 hfit1)).symm
+
+theorem dataLayoutPerm_symm_bijOn (wE wM bits numWin numExpWin N cm : Nat) (hbits : numWin * wM = bits)
+    (hN : 0 < N) (hbe : 2 * bits ≤ eBaseDefault wE wM bits numWin)
+    (hfit0 : (2 ^ cm - 1) * N < 2 ^ bits) (hfit1 : 1 + (2 ^ cm - 1) * N < 2 ^ bits) :
+    Set.BijOn (dataLayoutPerm wE wM bits numWin numExpWin N cm hbits hN hbe hfit0 hfit1).symm
+      (↑(contigTwoCosetSourceSet wE wM bits numWin N cm))
+      (↑(twoCosetDataTargetSet wE wM bits numWin numExpWin N cm)) := by
+  simp only [dataLayoutPerm, Equiv.symm_symm]
+  set f := dataLayoutEquiv wE wM bits numWin numExpWin N cm hbits hN hbe hfit0 hfit1 with hf
+  refine ⟨?_, ?_, ?_⟩
+  · intro s hs
+    exact Finset.mem_coe.mpr (Equiv.extendSubtype_mem f s (Finset.mem_coe.mp hs))
+  · exact (Equiv.extendSubtype f).injective.injOn
+  · intro w hw
+    have himg_sub : (contigTwoCosetSourceSet wE wM bits numWin N cm).image (Equiv.extendSubtype f)
+        ⊆ twoCosetDataTargetSet wE wM bits numWin numExpWin N cm := by
+      intro y hy
+      rw [Finset.mem_image] at hy
+      obtain ⟨v, hv, rfl⟩ := hy
+      exact Equiv.extendSubtype_mem f v hv
+    have hcard : ((contigTwoCosetSourceSet wE wM bits numWin N cm).image (Equiv.extendSubtype f)).card
+        = (twoCosetDataTargetSet wE wM bits numWin numExpWin N cm).card := by
+      rw [Finset.card_image_of_injective _ (Equiv.extendSubtype f).injective,
+          contigTwoCosetSourceSet_card wE wM bits numWin N cm hN hbe hfit0 hfit1,
+          twoCosetDataTargetSet_card wE wM bits numWin numExpWin N cm hbits hN hfit1]
+    have heq : (contigTwoCosetSourceSet wE wM bits numWin N cm).image (Equiv.extendSubtype f)
+        = twoCosetDataTargetSet wE wM bits numWin numExpWin N cm :=
+      Finset.eq_of_subset_of_card_le himg_sub (le_of_eq hcard.symm)
+    have hwimg : w ∈ (contigTwoCosetSourceSet wE wM bits numWin N cm).image (Equiv.extendSubtype f) := by
+      rw [heq]; exact Finset.mem_coe.mp hw
+    rw [Finset.mem_image] at hwimg
+    obtain ⟨v, hv, hvw⟩ := hwimg
+    exact ⟨v, Finset.mem_coe.mpr hv, hvw⟩
+
+/-- **★★★ Round 55 HEADLINE (reviewer Goal B) — the CONCRETE layout state weld.**  `dataBandStateTwo … 0 1 0 id`
+    IS the layout permutation `dataLayoutPerm` applied to the ordinary contiguous two-coset uniform state.  This
+    cleanly SEPARATES coset preparation (the contiguous source, `cosetStatePrep`-preparable) from footprint
+    PLACEMENT (`dataLayoutPerm`), the paper-faithful route (GE2021 §2 / Zalka coset rep).  Proof: `permState`
+    reindex engine (`permState_uniform_basisSum_reindex` fed the `source → target` bijection) + the uniform-target
+    form of the data band (`dataBandStateTwo_eq_targetSet_uniform`). -/
+theorem dataBandStateTwo_layout_weld (wE wM bits numWin numExpWin N cm : Nat) (hbits : numWin * wM = bits)
+    (hN : 0 < N) (hbe : 2 * bits ≤ eBaseDefault wE wM bits numWin)
+    (hfit0 : (2 ^ cm - 1) * N < 2 ^ bits) (hfit1 : 1 + (2 ^ cm - 1) * N < 2 ^ bits) :
+    permState (dataLayoutPerm wE wM bits numWin numExpWin N cm hbits hN hbe hfit0 hfit1)
+        (contigTwoCosetUniformState wE wM bits numWin N cm)
+      = dataBandStateTwo wE wM bits numWin numExpWin N cm 0 1 0 (fun v => v) := by
+  rw [contigTwoCosetUniformState,
+      permState_uniform_basisSum_reindex ((1 : ℂ) / Real.sqrt (2 ^ (2 * cm) : ℝ))
+        (dataLayoutPerm wE wM bits numWin numExpWin N cm hbits hN hbe hfit0 hfit1)
+        (contigTwoCosetSourceSet wE wM bits numWin N cm)
+        (twoCosetDataTargetSet wE wM bits numWin numExpWin N cm)
+        (dataLayoutPerm_symm_bijOn wE wM bits numWin numExpWin N cm hbits hN hbe hfit0 hfit1)]
+  exact (dataBandStateTwo_eq_targetSet_uniform wE wM bits numWin numExpWin N cm hbits hN hfit0 hfit1).symm
+
+#verify_clean FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldSuccess.dataBandStateTwo_layout_weld
+
+/-! ### Round 55 — status after the layout state weld (`dataBandStateTwo_layout_weld`, reviewer Goal A+B DONE).
+    The paper-faithful factorization is now a THEOREM: `dataBandStateTwo … 0 1 0 id = permState dataLayoutPerm
+    contigTwoCosetUniformState`, cleanly separating coset preparation (the contiguous ordinary two-coset source)
+    from footprint PLACEMENT (`dataLayoutPerm`).  REMAINING (reviewer Goal C, gate-level prep reuse — the only
+    remaining step): `uc_eval twoCosetDataPrep · basis0 = dataBandStateTwo …` by (i) preparing
+    `contigTwoCosetUniformState` from `|0…0⟩` (reuse `RunwayPrepCore.cosetStatePrep` for the two ordinary cosets;
+    NOTE a layout-scaling reconciliation — `cosetStatePrep` outputs the coset VALUE in the top bits scaled by
+    `prepScale = 2^(cm+rest)`, vs the contiguous low-bits `ja·N + (1+jy·N)·2^bits` layout here — a further
+    contiguous-placement permutation), and (ii) realizing `dataLayoutPerm` as a SYNTACTIC gate (a wire/basis
+    permutation — the placement is a relabeling, so a `permGate`/SWAP-network with the addend band as ancilla,
+    ancilla-free at the WIRE level).  Coset prep is theoretically standard + negligible (GE2021 main.tex l.1007);
+    the resource-counted object is the windowed lookup-add modexp core, not this placement. -/
 
 end FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldSuccess

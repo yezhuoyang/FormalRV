@@ -611,6 +611,14 @@ namespace FormalRV.Audit.GidneyEkera2021.SemanticLedger
 --   EXACTLY the generic lift's output shape at p=2·cm) compose to: any gate g with the H-window→target BijOn
 --   realizes the data prep.
 #check @FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldSuccess.dataBandStateTwo_eq_targetSet_uniform
+-- ★★★ Round 55 — the CONCRETE layout state weld (the paper-faithful factorization is now a THEOREM):
+--   `dataBandStateTwo_layout_weld`: `permState dataLayoutPerm contigTwoCosetUniformState = dataBandStateTwo …
+--   0 1 0 id` — the data band IS a layout permutation of an ORDINARY contiguous two-coset uniform state
+--   (accumulator residue-0 value ja·N in the low bits, multiplicand residue-1 value 1+jy·N in the next bits),
+--   cleanly separating coset prep from footprint placement (Zalka coset rep, GE2021 §2).  Via the R54 permState
+--   reindex engine (fed the source→target BijOn, `Fintype.equivOfCardEq`/`Equiv.extendSubtype` à la σ_k) +
+--   `dataBandStateTwo_eq_targetSet_uniform`.
+#check @FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldSuccess.dataBandStateTwo_layout_weld
 -- ★ THEORY FRAMING (GE2021 §2, Zalka coset rep; Gidney 2019 approximate encoded permutations).  Coset-state
 --   preparation is theoretically STANDARD and its cost is NEGLIGIBLE in GE2021 (main.tex l.1007: the quantum part
 --   begins by preparing coset zero/one with runways, a negligible step).  The from-|0…0⟩ syntactic prep is a
