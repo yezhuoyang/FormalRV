@@ -1102,13 +1102,24 @@ namespace FormalRV.Audit.GidneyEkera2021.SemanticLedger
 --     `routedData ⊗ basis0 Le` and closes by `rfl` (that first factor IS `ehTwoBaseAtMulInitState` by def).  New
 --     WellTyped chain built (`reorderGateTwoCoset_wellTyped` … `dataScratchPrepRecast_wellTyped`).
 #check @FormalRV.Audit.GidneyEkera2021.EHMulFromZeroCapstone.uc_eval_ehTwoBaseAtMulInitGateWithScratch
--- ★ REMAINING to reach `…_from_zero_with_prepScratch` (honest — Deliv C/D):
---   (C) PIPELINE-LIFT over scratch: commute oracle ; cosetBandSwap `permState` ; adapterDim `colReindex` ;
---     bit-reversal ; two-register QFT past the right scratch factor, then `prob_partial_meas_kron_basis0` (DONE)
---     strips it.  Gate stages lift by control_register; `colReindex` stage by `colReindex_kron_left` (BUILT); the
---     ONE genuinely-new structural lemma is `permState`-of-a-scratch-fixing-perm-over-kron.
---   (D) then a thin adapter over `…_from_wireLayoutInput` substituting the init weld.
---   Plus (out of scope): concrete EHNoWrap; semi-classical / recycled QFT; same-object resource counting.
+-- ★★★ Round 88 ALSO CLOSES the from-|0…0⟩ PHYSICAL SUCCESS CAPSTONE (Deliverable C/D, EHMulFromZeroCapstone.lean).
+--   All `#verify_clean` (independently re-verified: 19 ACCEPTS, 0 REJECTS, statement audited non-vacuous + exact
+--   parent bound).
+--   (C) `liftPermLowFix σ s` — the scratch-fixing lift of ANY core basis-perm (σ on the high `n` bits, id on the
+--     low `s`), a genuine `Equiv.Perm` via `kron_vec_combine`/`_high`/`_low`.  `permState_liftPermLowFix_kron`:
+--     `permState (liftPermLowFix σ s) (kron_vec A B) = kron_vec (permState σ A) B` (GENERAL in B, entrywise via
+--     `kron_vec_apply_combine`).  `permState_cosetBandSwap_kron_basis0` = the `cosetBandSwapVMul` case onto `basis0`.
+--   (D) `…_partialWindowAtMul_from_zero_with_prepScratch` — SAME `≥ 1/8 − 2·(nY+nX)·√(4·(2·mulNumWin/2^cm))` bound
+--     under `EHNoWrap S` as `…_from_wireLayoutInput`, but the physical input is LITERALLY `uc_eval
+--     (ehTwoBaseAtMulInitGateWithScratch …) · basis0 fullDim`, EVERY pipeline stage (oracle ; bit-reversal ; QFT
+--     via `map_qubits id`+control_register ; `permState cosetBandSwapVMul` via the C lift ; adapterDim `colReindex`
+--     via `colReindex_kron_left`) lifted over the `2·(cm+rest)` scratch, which is then stripped by
+--     `prob_partial_meas_kron_basis0`.  ★ The from-|0…0⟩ coherent-QFT ≥1/8−error success of the EH partial-window
+--     oracle with EXPLICIT prep scratch is CLOSED.
+#check @FormalRV.Audit.GidneyEkera2021.EHMulFromZeroCapstone.permState_cosetBandSwap_kron_basis0
+#check @FormalRV.Audit.GidneyEkera2021.EHMulFromZeroCapstone.adapter_post_qft_physical_good_prob_ge_eighth_minus_error_partialWindowAtMul_from_zero_with_prepScratch
+-- ★ REMAINING (out of scope, genuinely open): concrete `EHNoWrap` witness; semi-classical / recycled QFT;
+--   same-object resource counting.
 -- ★ TOOL STATUS (R81): the LOW-WIRE / left-factor gate-embedding lemma already EXISTS —
 --   `FormalRV.QPE.PhaseKickback.uc_eval_control_register_circuit_kron_vec` (c : BaseUCom m) (χ ψ):
 --   `uc_eval (map_qubits id c : BaseUCom (m+anc)) · kron_vec χ ψ = kron_vec (uc_eval c · χ) ψ` (acts on the LEFT

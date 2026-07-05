@@ -35,11 +35,21 @@
      exponent band are BOTH `|0…0⟩`, so they merge into one clean block that `expPlacementPrepAtMul` splits
      (Hadamarding the exponent part, leaving the scratch), needing only re-association, not a wire permutation.
 
-  HONEST SCOPE (what is NOT yet closed): the `_from_zero_with_prepScratch` capstone still needs the physical
-  PIPELINE lifted over the clean scratch factor (oracle ; cosetBandSwap `permState` ; adapterDim `colReindex` ;
-  bit-reversal ; two-register QFT commute past the right scratch), before `prob_partial_meas_kron_basis0` strips
-  it.  The one genuinely-new structural lemma is `permState`-of-a-scratch-fixing-perm-over-kron; then the capstone
-  is a thin adapter over `…_from_wireLayoutInput`.  Documented in `SemanticLedger`.
+  Round 88 also CLOSES the from-|0…0⟩ PHYSICAL SUCCESS CAPSTONE (Deliverable C/D):
+   • `liftPermLowFix` / `permState_liftPermLowFix_kron` (Deliverable C) — the scratch-transport of any `permState`:
+     the lift of a core basis-perm `σ` that fixes the low `s` scratch bits satisfies `permState (liftPermLowFix σ s)
+     (kron_vec A B) = kron_vec (permState σ A) B` (general in `B`); `permState_cosetBandSwap_kron_basis0` is the
+     `cosetBandSwapVMul` specialization onto a clean `basis0`.
+   • `adapter_post_qft_physical_good_prob_ge_eighth_minus_error_partialWindowAtMul_from_zero_with_prepScratch`
+     (Deliverable D) — the SAME `≥ 1/8 − 2·(nY+nX)·√(4·(2·mulNumWin/2^cm))` bound under `EHNoWrap S` as
+     `…_from_wireLayoutInput`, but the physical input is now the LITERAL from-|0…0⟩ init circuit `uc_eval
+     (ehTwoBaseAtMulInitGateWithScratch …) · basis0 fullDim`, with every pipeline stage lifted over the prep
+     scratch (oracle ; bit-reversal ; QFT via `map_qubits id` + `control_register`; `permState` via the C lift;
+     `colReindex` via `colReindex_kron_left`), the scratch stripped by `prob_partial_meas_kron_basis0`.  This is the
+     coherent-QFT semantic success of the EH partial-window oracle, PROVED from `|0…0⟩` with EXPLICIT prep scratch.
+
+  HONEST SCOPE (out of this file): concrete `EHNoWrap` witness; semi-classical / recycled QFT; same-object resource
+  counting.  These remain open, as documented in `SemanticLedger`.
 
   Kernel-clean: no `sorry`, no `native_decide`, no axioms beyond the prelude.
 -/
@@ -52,7 +62,7 @@ namespace FormalRV.Audit.GidneyEkera2021.EHMulFromZeroCapstone
 open FormalRV.Framework (uc_eval kron_vec f_to_vec uc_eval_seq_mul)
 open FormalRV.Shor.GidneyInPlace.Capstone.RunwayPrepCore (basis0)
 open FormalRV.Shor.GidneyInPlace.CosetClass (cosetWindow)
-open FormalRV.Audit.GidneyEkera2021.EHMulTwoCoset (eBaseDefaultVMul expTopIdxVMul)
+open FormalRV.Audit.GidneyEkera2021.EHMulTwoCoset (eBaseDefaultVMul expTopIdxVMul cosetBandSwapVMul)
 open FormalRV.Audit.GidneyEkera2021.EHMulTwoCosetPrep (totalTC)
 open FormalRV.Audit.GidneyEkera2021.EHMulInitPrep
   (contigFunAtMul contigTwoCosetUniformStateAtMul contigTwoCosetUniformStateAtMul_split_factor
@@ -75,8 +85,23 @@ open FormalRV.Audit.GidneyEkera2021.EHMulInitPrep
    expPlacementPrepAtMul_weld ehTwoBaseAtMulInitState eBaseDefaultVMul_pos)
 open FormalRV.Shor.SelectedCosetFootprintSuperposition (wireBasisPerm)
 open FormalRV.Shor.GidneyInPlace.ApproxOp (permState)
-open FormalRV.Audit.GidneyEkera2021.EHPartialWindow (prefixW)
+open FormalRV.Audit.GidneyEkera2021.EHPartialWindow
+  (prefixW prefixW_widthsOf widthsOf numWindows prefixW_mono prefixW_concat_high prefixW_succ
+   concatWidths mixedScheduleV mixedInvScheduleV widthsOf_pos_le)
+open FormalRV.Audit.GidneyEkera2021.EHMulFoldTwoBase (ehWindowInPlaceReducedFoldAtMul_wellTyped)
 open FormalRV.Framework (UCom)
+open FormalRV.QFT.TwoRegisterQFT (liftedTwoRegQFT)
+open FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldAdapter (flatControlBitReverse flatControlBitReverse_wellTyped)
+open FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldPmDist (liftedTwoRegQFT_wellTyped)
+open FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldSuccess (goodPairControls)
+open FormalRV.Audit.GidneyEkera2021.EHMulSuccess (adapterDim_eqVMul)
+open FormalRV.Audit.GidneyEkera2021.EHMulFoldTwoBase (ehTwoBaseWindowedInPlaceReducedFoldAtMul)
+open FormalRV.Audit.GidneyEkera2021.EHMulInitPrep
+  (foldIdealStateAtMul_ehInput_eq_initState
+   adapter_post_qft_physical_good_prob_ge_eighth_minus_error_partialWindowAtMul_from_wireLayoutInput)
+open FormalRV.Audit.GidneyEkera2021.EHMulScratchPrep (prob_partial_meas_kron_basis0)
+open FormalRV.Audit.GidneyEkera2021.EkeraHastadFaithfulOracleWeld (EHWeldSetting EHNoWrap)
+open FormalRV.Audit.GidneyEkera2021.EHMulPartialWindow (mulNumWin)
 
 /-! ### §1. The load-bearing width-reconciliation bridge. -/
 
@@ -475,6 +500,236 @@ theorem uc_eval_ehTwoBaseAtMulInitGateWithScratch (wEmax wMmax cm rest N restDim
   -- the first factor is `ehTwoBaseAtMulInitState` by definition
   rfl
 
+/-! ### §5½. Deliverable C — scratch-transport of a `permState` past a clean `kron` factor. -/
+
+/-- **The scratch-fixing lift of a basis permutation.**  Given `σ : Equiv.Perm (Fin (2^n))` on the core
+    (high) register, `liftPermLowFix σ s` is the permutation of `Fin (2^(n+s))` that applies `σ` to the high
+    `n` bits (`kron_vec_high`) and leaves the low `s` (scratch) bits (`kron_vec_low`) untouched.  A genuine
+    `Equiv.Perm` — its inverse applies `σ.symm` on the high bits — via the `kron_vec_combine`/`_high`/`_low`
+    round-trip identities (`kron_vec_high_combine`, `kron_vec_low_combine`, `kron_vec_combine_high_low`). -/
+noncomputable def liftPermLowFix {n : Nat} (σ : Equiv.Perm (Fin (2 ^ n))) (s : Nat) :
+    Equiv.Perm (Fin (2 ^ (n + s))) where
+  toFun := fun i =>
+    FormalRV.Framework.kron_vec_combine (σ (FormalRV.Framework.kron_vec_high i))
+      (FormalRV.Framework.kron_vec_low i)
+  invFun := fun j =>
+    FormalRV.Framework.kron_vec_combine (σ.symm (FormalRV.Framework.kron_vec_high j))
+      (FormalRV.Framework.kron_vec_low j)
+  left_inv := by
+    intro i
+    simp only [FormalRV.Framework.kron_vec_high_combine, FormalRV.Framework.kron_vec_low_combine,
+      Equiv.symm_apply_apply, FormalRV.Framework.kron_vec_combine_high_low]
+  right_inv := by
+    intro j
+    simp only [FormalRV.Framework.kron_vec_high_combine, FormalRV.Framework.kron_vec_low_combine,
+      Equiv.apply_symm_apply, FormalRV.Framework.kron_vec_combine_high_low]
+
+/-- **★★★ Deliverable C — the scratch-transport of a `permState`.**  For any core permutation
+    `σ : Equiv.Perm (Fin (2^n))`, any core state `A` and any scratch state `B` (of `s` qubits), the lifted
+    permutation `liftPermLowFix σ s` (which fixes the low `s` scratch bits) satisfies:
+
+    `permState (liftPermLowFix σ s) (kron_vec A B) = kron_vec (permState σ A) B`.
+
+    Entrywise: `permState τ (kron_vec A B) i = kron_vec A B (τ i)` and `τ i = combine (σ (high i)) (low i)`,
+    so `kron_vec_apply_combine` collapses it to `A (σ (high i)) * B (low i)`, which is
+    `(permState σ A) (high i) * B (low i) = kron_vec (permState σ A) B i` (`kron_vec_apply`).  Fully general
+    in `B` — no `basis0` needed — so it specializes immediately to the clean-scratch factor. -/
+theorem permState_liftPermLowFix_kron {n s : Nat} (σ : Equiv.Perm (Fin (2 ^ n)))
+    (A : Matrix (Fin (2 ^ n)) (Fin 1) ℂ) (B : Matrix (Fin (2 ^ s)) (Fin 1) ℂ) :
+    permState (liftPermLowFix σ s) (kron_vec A B)
+      = kron_vec (permState σ A) B := by
+  funext i col
+  obtain rfl : col = 0 := Subsingleton.elim col 0
+  show kron_vec A B (liftPermLowFix σ s i) 0 = kron_vec (permState σ A) B i 0
+  simp only [liftPermLowFix, Equiv.coe_fn_mk]
+  rw [FormalRV.Framework.kron_vec_apply_combine, FormalRV.Framework.kron_vec_apply]
+  rfl
+
+/-- **★★★ Deliverable C (specialized) — the `cosetBandSwapVMul` scratch-transport onto a clean `basis0`.**
+    Instantiates `permState_liftPermLowFix_kron` at `σ := cosetBandSwapVMul wEmax wMmax bits Le`,
+    `n := expTopIdxVMul wEmax wMmax bits Le`, `s := scratchN`, `B := basis0 scratchN`.  This is the exact
+    object the with-scratch capstone needs to strip the `permState` stage past the prep scratch:
+
+    `permState (liftPermLowFix (cosetBandSwapVMul …) scratchN) (kron_vec A (basis0 scratchN))
+       = kron_vec (permState (cosetBandSwapVMul …) A) (basis0 scratchN)`. -/
+theorem permState_cosetBandSwap_kron_basis0 (wEmax wMmax bits Le scratchN : Nat)
+    (A : Matrix (Fin (2 ^ expTopIdxVMul wEmax wMmax bits Le)) (Fin 1) ℂ) :
+    permState (liftPermLowFix (cosetBandSwapVMul wEmax wMmax bits Le) scratchN)
+        (kron_vec A (basis0 scratchN))
+      = kron_vec (permState (cosetBandSwapVMul wEmax wMmax bits Le) A) (basis0 scratchN) :=
+  permState_liftPermLowFix_kron (cosetBandSwapVMul wEmax wMmax bits Le) A (basis0 scratchN)
+
+/-! ### §5¾. Deliverable D — the from-|0…0⟩ physical capstone (pipeline lifted over the prep scratch). -/
+
+/-- **★★★ Deliverable D — THE FROM-|0…0⟩ PHYSICAL SUCCESS CAPSTONE.**  Identical hypotheses and identical
+    `≥ 1/8 − 2·(nY+nX)·√(4·(2·mulNumWin/2^cm))` bound as
+    `…_from_wireLayoutInput`, but the physical input is now the LITERAL from-|0…0⟩ initialization circuit:
+    `uc_eval (ehTwoBaseAtMulInitGateWithScratch …) · basis0 fullDim`, with EVERY pipeline stage LIFTED over the
+    `2·(cm+rest)` prep scratch by `map_qubits (fun q => q)` (oracle, bit-reversal, QFT), the scratch-fixing lift
+    `liftPermLowFix (cosetBandSwapVMul …)` for the `permState` (Deliverable C), and `colReindex_kron_left` for the
+    `colReindex`.  The `basis0 fullDim` folds through the init gate (`uc_eval_ehTwoBaseAtMulInitGateWithScratch`,
+    Deliverable B) into `ehState ⊗ (clean scratch)`; the lifted pipeline factors past the scratch
+    (`uc_eval_control_register_circuit_kron_vec` × 3, `permState_cosetBandSwap_kron_basis0`,
+    `colReindex_kron_left`); and `prob_partial_meas_kron_basis0` (the clean-scratch measurement invariance) strips
+    the scratch factor entirely, reducing each control measurement to the wireLayoutInput capstone. -/
+theorem adapter_post_qft_physical_good_prob_ge_eighth_minus_error_partialWindowAtMul_from_zero_with_prepScratch
+    (S : EHWeldSetting) (wEmax wMmax cm rest restDim : Nat) (wY wX : ℕ → ℕ)
+    (nX nY ginv y_inv_inv : Nat)
+    (hwEmax : 0 < wEmax) (hwMmax : 0 < wMmax) (hwEM : 0 < wEmax + wMmax) (hb1 : 1 ≤ cm + rest)
+    (hnw : 0 < mulNumWin (cm + rest) wMmax)
+    (hgg : S.g * ginv % S.N = 1) (hyi : S.y_inv * y_inv_inv % S.N = 1)
+    (hbudget : S.N + (2 ^ cm - 1) * S.N + mulNumWin (cm + rest) wMmax * S.N ≤ 2 ^ (cm + rest))
+    (hfit0 : (2 ^ cm - 1) * S.N < 2 ^ (cm + rest))
+    (hfitAll : ∀ r : Fin S.N, r.val + (2 ^ cm - 1) * S.N < 2 ^ (cm + rest))
+    (hfitT : ∀ r, r < S.N → r + (2 ^ cm - 1) * S.N < 2 ^ eBaseDefaultVMul wEmax wMmax (cm + rest))
+    (ht : eBaseDefaultVMul wEmax wMmax (cm + rest) = S.bits) (hnw' : EHNoWrap S)
+    (hwX : wX = widthsOf (S.ℓ + S.m) wEmax) (hwY : wY = widthsOf S.ℓ wEmax)
+    (hnXeq : nX = numWindows (S.ℓ + S.m) wEmax) (hnYeq : nY = numWindows S.ℓ wEmax)
+    (hcm : 0 < cm) (hN : 0 < S.N) (h1N : 1 < S.N)
+    (hbudget2 : 2 ^ cm * S.N ≤ 2 ^ (cm + rest))
+    (hdim : 1 + ((cm + rest) + ((cm + rest) + restDim)) = eBaseDefaultVMul wEmax wMmax (cm + rest))
+    (hstc : totalTC (cm + rest) restDim
+        = eBaseDefaultVMul wEmax wMmax (cm + rest) + 2 * (cm + rest)) :
+    (1 / 8 : ℝ) - 2 * (↑(nY + nX))
+        * Real.sqrt (4 * (1 * (2 * (mulNumWin (cm + rest) wMmax : ℝ) / 2 ^ cm)))
+      ≤ ∑ x ∈ goodPairControls S (prefixW wX nX) (prefixW wY nY),
+          FormalRV.SQIRPort.prob_partial_meas
+            (FormalRV.SQIRPort.basis_vector (2 ^ (prefixW wX nX + prefixW wY nY)) x.val)
+            (uc_eval (map_qubits (fun q => q)
+                  (liftedTwoRegQFT (prefixW wX nX) (prefixW wY nY)
+                    (eBaseDefaultVMul wEmax wMmax (cm + rest)))
+                : FormalRV.Framework.BaseUCom
+                    (((prefixW wX nX + prefixW wY nY) + eBaseDefaultVMul wEmax wMmax (cm + rest))
+                      + 2 * (cm + rest)))
+              * (uc_eval (map_qubits (fun q => q)
+                    (flatControlBitReverse (prefixW wX nX) (prefixW wY nY)
+                      (eBaseDefaultVMul wEmax wMmax (cm + rest)))
+                  : FormalRV.Framework.BaseUCom
+                      (((prefixW wX nX + prefixW wY nY) + eBaseDefaultVMul wEmax wMmax (cm + rest))
+                        + 2 * (cm + rest)))
+                  * colReindex
+                      (congrArg (· + 2 * (cm + rest))
+                        (adapterDim_eqVMul wEmax wMmax (cm + rest) wY wX nX nY).symm)
+                      (permState
+                        (liftPermLowFix
+                          (cosetBandSwapVMul wEmax wMmax (cm + rest) (prefixW wY nY + prefixW wX nX))
+                          (2 * (cm + rest)))
+                        (uc_eval (map_qubits (fun q => q)
+                              (FormalRV.BQAlgo.Gate.toUCom
+                                (expTopIdxVMul wEmax wMmax (cm + rest) (prefixW wY nY + prefixW wX nX))
+                                (ehTwoBaseWindowedInPlaceReducedFoldAtMul wEmax wMmax (cm + rest) S.N
+                                  wY wX nX nY S.g ginv S.y_inv y_inv_inv)))
+                          * (uc_eval (ehTwoBaseAtMulInitGateWithScratch wEmax wMmax cm rest S.N restDim
+                                wY wX nX nY hb1 hN h1N hbudget2 hstc)
+                              * basis0 ((eBaseDefaultVMul wEmax wMmax (cm + rest)
+                                    + (prefixW wY nY + prefixW wX nX)) + 2 * (cm + rest))))))) := by
+  -- window-count / prefix facts (mirror the parent partialWindowAtMul)
+  have hA : prefixW wX nX = S.ℓ + S.m := by
+    rw [hwX, hnXeq]; exact prefixW_widthsOf (S.ℓ + S.m) wEmax hwEmax
+  have hB : prefixW wY nY = S.ℓ := by rw [hwY, hnYeq]; exact prefixW_widthsOf S.ℓ wEmax hwEmax
+  have hLX : 0 < prefixW wX nX := by rw [hA]; have := S.h_ℓ; omega
+  have hLY : 0 < prefixW wY nY := by rw [hB]; exact S.h_ℓ
+  have hLe : 0 < prefixW wY nY + prefixW wX nX := by omega
+  have hwC : ∀ k, k < nY + nX → concatWidths wY wX nY k ≤ wEmax := by
+    intro k hk
+    unfold concatWidths
+    by_cases hkn : k < nY
+    · rw [if_pos hkn, hwY]
+      exact (widthsOf_pos_le S.ℓ wEmax hwEmax k (hnYeq ▸ hkn)).2
+    · rw [if_neg hkn, hwX]
+      have hkx : k - nY < numWindows (S.ℓ + S.m) wEmax := by rw [← hnXeq]; omega
+      exact (widthsOf_pos_le (S.ℓ + S.m) wEmax hwEmax (k - nY) hkx).2
+  -- The wireLayoutInput capstone (CORE pipeline over `ehTwoBaseAtMulInitState`).
+  have hcap := adapter_post_qft_physical_good_prob_ge_eighth_minus_error_partialWindowAtMul_from_wireLayoutInput
+    S wEmax wMmax (cm + rest) wY wX nX nY cm ginv y_inv_inv hwEmax hwMmax hwEM hb1 hnw hgg hyi
+    hbudget hfit0 hfitAll hfitT ht hnw' hwX hwY hnXeq hnYeq
+  -- well-typedness of the three lifted circuit stages
+  have hOracleWT : UCom.WellTyped
+      (expTopIdxVMul wEmax wMmax (cm + rest) (prefixW wY nY + prefixW wX nX))
+      (FormalRV.BQAlgo.Gate.toUCom
+        (expTopIdxVMul wEmax wMmax (cm + rest) (prefixW wY nY + prefixW wX nX))
+        (ehTwoBaseWindowedInPlaceReducedFoldAtMul wEmax wMmax (cm + rest) S.N wY wX nX nY S.g ginv
+          S.y_inv y_inv_inv)) :=
+    wellTyped_toUCom_of_Gate_WellTyped _ _
+      (ehWindowInPlaceReducedFoldAtMul_wellTyped wEmax wMmax (cm + rest) S.N
+        (prefixW wY nY + prefixW wX nX) (nY + nX)
+        (expTopIdxVMul wEmax wMmax (cm + rest) (prefixW wY nY + prefixW wX nX)) (concatWidths wY wX nY)
+        (mixedScheduleV S.g S.y_inv (concatWidths wY wX nY) nY)
+        (mixedInvScheduleV ginv y_inv_inv (concatWidths wY wX nY) nY) hwEM hb1 hwMmax hwC
+        (fun k hk => by
+          rw [← prefixW_succ (concatWidths wY wX nY) k]
+          calc prefixW (concatWidths wY wX nY) (k + 1)
+              ≤ prefixW (concatWidths wY wX nY) (nY + nX) :=
+                prefixW_mono (concatWidths wY wX nY) (by omega)
+            _ = prefixW wY nY + prefixW wX nX := prefixW_concat_high wY wX nY nX)
+        (le_of_eq rfl))
+  have hBitRevWT : UCom.WellTyped
+      ((prefixW wX nX + prefixW wY nY) + eBaseDefaultVMul wEmax wMmax (cm + rest))
+      (flatControlBitReverse (prefixW wX nX) (prefixW wY nY) (eBaseDefaultVMul wEmax wMmax (cm + rest))) :=
+    flatControlBitReverse_wellTyped (prefixW wX nX) (prefixW wY nY)
+      (eBaseDefaultVMul wEmax wMmax (cm + rest)) (by omega)
+  have hQFTWT : UCom.WellTyped
+      ((prefixW wX nX + prefixW wY nY) + eBaseDefaultVMul wEmax wMmax (cm + rest))
+      (liftedTwoRegQFT (prefixW wX nX) (prefixW wY nY) (eBaseDefaultVMul wEmax wMmax (cm + rest))) :=
+    liftedTwoRegQFT_wellTyped (prefixW wX nX) (prefixW wY nY)
+      (eBaseDefaultVMul wEmax wMmax (cm + rest)) hLX hLY
+  -- The `colReindex` cast equalities (core + lifted over scratch).
+  have hcr : expTopIdxVMul wEmax wMmax (cm + rest) (prefixW wY nY + prefixW wX nX)
+      = (prefixW wX nX + prefixW wY nY) + eBaseDefaultVMul wEmax wMmax (cm + rest) :=
+    (adapterDim_eqVMul wEmax wMmax (cm + rest) wY wX nX nY).symm
+  have hcrS : expTopIdxVMul wEmax wMmax (cm + rest) (prefixW wY nY + prefixW wX nX) + 2 * (cm + rest)
+      = ((prefixW wX nX + prefixW wY nY) + eBaseDefaultVMul wEmax wMmax (cm + rest)) + 2 * (cm + rest) := by
+    rw [hcr]
+  -- The pipeline term equals the CORE pipeline term (⊗ scratch) then strips the scratch.
+  refine le_of_le_of_eq hcap (Finset.sum_congr rfl (fun x _ => ?_))
+  -- rewrite the from-|0…0⟩ init input to `ehState ⊗ scratch` (Deliverable B).
+  rw [uc_eval_ehTwoBaseAtMulInitGateWithScratch wEmax wMmax cm rest S.N restDim wY wX nX nY
+        hcm hb1 hN h1N hbudget2 hLe hdim hstc]
+  -- === factor the lifted pipeline past the scratch, innermost → outermost ===
+  -- (1) oracle stage
+  erw [uc_eval_control_register_circuit_kron_vec
+        (FormalRV.BQAlgo.Gate.toUCom
+          (expTopIdxVMul wEmax wMmax (cm + rest) (prefixW wY nY + prefixW wX nX))
+          (ehTwoBaseWindowedInPlaceReducedFoldAtMul wEmax wMmax (cm + rest) S.N wY wX nX nY S.g ginv
+            S.y_inv y_inv_inv))
+        hOracleWT (ehTwoBaseAtMulInitState wEmax wMmax (cm + rest) S.N cm wY wX nX nY)
+        (basis0 (2 * (cm + rest)))]
+  -- (2) permState stage (Deliverable C)
+  rw [permState_cosetBandSwap_kron_basis0 wEmax wMmax (cm + rest) (prefixW wY nY + prefixW wX nX)
+        (2 * (cm + rest))]
+  -- (3) colReindex stage
+  rw [colReindex_kron_left hcr hcrS]
+  -- (4) bit-reversal stage
+  rw [uc_eval_control_register_circuit_kron_vec
+        (flatControlBitReverse (prefixW wX nX) (prefixW wY nY) (eBaseDefaultVMul wEmax wMmax (cm + rest)))
+        hBitRevWT
+        (colReindex hcr
+          (permState (cosetBandSwapVMul wEmax wMmax (cm + rest) (prefixW wY nY + prefixW wX nX))
+            (uc_eval (FormalRV.BQAlgo.Gate.toUCom
+                (expTopIdxVMul wEmax wMmax (cm + rest) (prefixW wY nY + prefixW wX nX))
+                (ehTwoBaseWindowedInPlaceReducedFoldAtMul wEmax wMmax (cm + rest) S.N wY wX nX nY S.g ginv
+                  S.y_inv y_inv_inv))
+              * ehTwoBaseAtMulInitState wEmax wMmax (cm + rest) S.N cm wY wX nX nY)))
+        (basis0 (2 * (cm + rest)))]
+  -- (5) QFT stage
+  rw [uc_eval_control_register_circuit_kron_vec
+        (liftedTwoRegQFT (prefixW wX nX) (prefixW wY nY) (eBaseDefaultVMul wEmax wMmax (cm + rest)))
+        hQFTWT
+        (uc_eval (flatControlBitReverse (prefixW wX nX) (prefixW wY nY)
+              (eBaseDefaultVMul wEmax wMmax (cm + rest)))
+          * colReindex hcr
+              (permState (cosetBandSwapVMul wEmax wMmax (cm + rest) (prefixW wY nY + prefixW wX nX))
+                (uc_eval (FormalRV.BQAlgo.Gate.toUCom
+                    (expTopIdxVMul wEmax wMmax (cm + rest) (prefixW wY nY + prefixW wX nX))
+                    (ehTwoBaseWindowedInPlaceReducedFoldAtMul wEmax wMmax (cm + rest) S.N wY wX nX nY S.g
+                      ginv S.y_inv y_inv_inv))
+                  * ehTwoBaseAtMulInitState wEmax wMmax (cm + rest) S.N cm wY wX nX nY)))
+        (basis0 (2 * (cm + rest)))]
+  -- strip the clean scratch factor from the measurement (Deliverable C prob-preservation).
+  exact (prob_partial_meas_kron_basis0 (prefixW wX nX + prefixW wY nY)
+    ((prefixW wX nX + prefixW wY nY) + eBaseDefaultVMul wEmax wMmax (cm + rest)) (2 * (cm + rest))
+    x.val (Nat.le_add_right _ _) x.isLt _).symm
+
 /-! ### §6. Verification. -/
 
 #verify_clean FormalRV.Audit.GidneyEkera2021.EHMulFromZeroCapstone.contigSum_width_recast
@@ -492,5 +747,9 @@ theorem uc_eval_ehTwoBaseAtMulInitGateWithScratch (wEmax wMmax cm rest N restDim
 #verify_clean FormalRV.Audit.GidneyEkera2021.EHMulFromZeroCapstone.contigTwoCosetPrepWithScratch_wellTyped
 #verify_clean FormalRV.Audit.GidneyEkera2021.EHMulFromZeroCapstone.dataScratchPrepRecast_wellTyped
 #verify_clean FormalRV.Audit.GidneyEkera2021.EHMulFromZeroCapstone.uc_eval_ehTwoBaseAtMulInitGateWithScratch
+#verify_clean FormalRV.Audit.GidneyEkera2021.EHMulFromZeroCapstone.permState_liftPermLowFix_kron
+#verify_clean FormalRV.Audit.GidneyEkera2021.EHMulFromZeroCapstone.permState_cosetBandSwap_kron_basis0
+#verify_clean FormalRV.Audit.GidneyEkera2021.EHMulFromZeroCapstone.liftPermLowFix
+#verify_clean FormalRV.Audit.GidneyEkera2021.EHMulFromZeroCapstone.adapter_post_qft_physical_good_prob_ge_eighth_minus_error_partialWindowAtMul_from_zero_with_prepScratch
 
 end FormalRV.Audit.GidneyEkera2021.EHMulFromZeroCapstone
