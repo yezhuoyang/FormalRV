@@ -201,6 +201,7 @@ import FormalRV.Audit.GidneyEkera2021.EHMulTwoCoset
 import FormalRV.Audit.GidneyEkera2021.EHMulFoldTwoBase
 import FormalRV.Audit.GidneyEkera2021.EHMulSuccess
 import FormalRV.Audit.GidneyEkera2021.EHMulInitPrep
+import FormalRV.Audit.GidneyEkera2021.WirePermSwapNetwork
 import FormalRV.Audit.GidneyEkera2021.EHLookupAddCosetBridge
 import FormalRV.Audit.GidneyEkera2021.ExpWindowPassModN
 import FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced
@@ -950,13 +951,30 @@ namespace FormalRV.Audit.GidneyEkera2021.SemanticLedger
 #check @FormalRV.Audit.GidneyEkera2021.EHMulInitPrep.expPlacementPrepAtMul_weld
 #check @FormalRV.Audit.GidneyEkera2021.EHMulInitPrep.dataBandStateTwoAtMul_wire_layout_weld
 #check @FormalRV.Audit.GidneyEkera2021.EHMulInitPrep.adapter_post_qft_physical_good_prob_ge_eighth_minus_error_partialWindowAtMul_from_wireLayoutInput
--- ★ from-|0…0⟩ DATA LEG still OPEN: the `…_from_wireLayoutInput` capstone's data band is the `permState
---   (wireBasisPerm)` PLACEMENT of a SEMANTIC contiguous two-coset state — the syntactic contiguous coset prep
---   (`cosetStatePrep`×2 from `|0…0⟩`) AND collapsing the `permState` into a real `uc_eval (permGate)` gate
---   (Deliverable D) are BLOCKED: `permGate_wellTyped` needs `reg.length ≤ anc.length + 1`, but a full-support
---   permutation of the tight `eBaseDefaultVMul`-qubit data band has no ancilla headroom (`eBaseDefaultVMul ≤ 0+1`
---   is false).  Needs either scratch headroom on the data band or a bounded-width swap-network decomposition of
---   `dataWireRouteAtMul`.  So the FULL from-|0…0⟩ syntactic init is NOT closed — only the exponent leg is.
+-- ★★ Round 79 — the DATA-band wire layout is now a REAL SWAP-NETWORK `uc_eval` GATE (Deliverable A+B).
+--   The Round-78 permGate blocker (`permGate_wellTyped` needs `reg.length ≤ anc.length + 1`, false on the tight
+--   ancilla-free `eBaseDefaultVMul` band) is RESOLVED the way the reviewer suggested — a bounded-width SWAP
+--   network, which needs NO ancilla.  Deliverable A: `WirePermSwapNetwork.wirePermSwapGate` — a GENERIC, reusable
+--   `Equiv.Perm (Fin dim) → Gate` realized as a real swap network (predicate `SwapNet`: only `Gate.I`/`swapPair`/
+--   `Gate.seq`; no `permGate`, no `equivOfCardEq`), with `wirePermSwapGate_uc_eval`: `uc_eval (toUCom dim
+--   (wirePermSwapGate dim π)) · s = permState (wireBasisPerm dim π).symm s` for ALL states s (via
+--   `Equiv.Perm.swap_induction_on` + `gateToPerm = wireBasisPerm`).  Deliverable B: `dataWireRouteGateAtMul` :=
+--   that gate at `π = dataWireRouteAtMul`, with `dataBandStateTwoAtMul_wire_layout_uc_eval`: the DATA band
+--   `dataBandStateTwoAtMul … 0 1 0 id = uc_eval (toUCom … dataWireRouteGateAtMul) · contigTwoCosetUniformStateAtMul`
+--   — a real `uc_eval` gate REPLACING the Round-78 `permState (wireBasisPerm …)` data placement.
+#check @FormalRV.Audit.GidneyEkera2021.WirePermSwapNetwork.wirePermSwapGate_uc_eval
+#check @FormalRV.Audit.GidneyEkera2021.WirePermSwapNetwork.wirePermSwapGate_uc_eval_f_to_vec
+#check @FormalRV.Audit.GidneyEkera2021.EHMulInitPrep.dataBandStateTwoAtMul_wire_layout_uc_eval
+#check @FormalRV.Audit.GidneyEkera2021.EHMulInitPrep.dataWireRouteGateAtMul_correct_branch
+-- ★ from-|0…0⟩ DATA LEG still PARTIAL after R79: the DATA-LAYOUT gate is now real (SWAP network above), so the
+--   ONLY remaining data-side gap is the syntactic CONTIGUOUS two-coset SOURCE prep from `|0…0⟩`
+--   (`RunwayPrepCore.cosetStatePrep`×2 — Deliverable C), and threading it + `dataWireRouteGateAtMul` +
+--   `expPlacementPrepAtMul` into one full-register `uc_eval initGate · basis0` (Deliverables D/E).  The
+--   `…_from_wireLayoutInput` capstone still takes the contiguous source as a SEMANTIC input; its data placement
+--   is now known to be a real circuit (`dataBandStateTwoAtMul_wire_layout_uc_eval`), but the capstone theorem
+--   itself has not yet been re-based onto `uc_eval dataWireRouteGateAtMul` (kept as R78 form).  So the FULL
+--   from-|0…0⟩ syntactic init is NOT closed — exponent leg + data-LAYOUT gate are real; contiguous source prep
+--   (C) and the full-gate weld (D/E) remain.
 -- ★ SUPERSEDED: the Round-70 `EHTwoBaseFoldSuccessAt.adapter_post_qft_physical_good_prob_ge_eighth_minus_error_
 --   partialWindow` capstone (which runs through the OLD At oracle and carries the multiplication-window exactness
 --   `numWin*wM=bits` implicitly via `eBaseDefaultV … numWin`) is now SUPERSEDED by the AtMul capstone above, which

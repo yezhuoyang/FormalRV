@@ -37,6 +37,7 @@ import FormalRV.Audit.GidneyEkera2021.EHMulTwoCoset
 import FormalRV.Audit.GidneyEkera2021.EHMulFootprint
 import FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldSuccess
 import FormalRV.Shor.SelectedCosetFootprintSuperposition
+import FormalRV.Audit.GidneyEkera2021.WirePermSwapNetwork
 import FormalRV.QFT.TwoRegisterQFT.Circuit
 import FormalRV.Verifier.ProofGate
 
@@ -74,6 +75,8 @@ open FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldSuccess (goodPairControls)
 open FormalRV.Audit.GidneyEkera2021.EHMulFoldTwoBase (ehTwoBaseWindowedInPlaceReducedFoldAtMul)
 open FormalRV.Audit.GidneyEkera2021.EHMulSuccess
   (adapterDim_eqVMul adapter_post_qft_physical_good_prob_ge_eighth_minus_error_partialWindowAtMul)
+open FormalRV.Audit.GidneyEkera2021.WirePermSwapNetwork
+  (SwapNet wirePermSwapGate wirePermSwapGate_isSwapNet wirePermSwapGate_uc_eval)
 
 /-! ### Deliverable A — the exponent-register kron factorization of the pass-0 ideal state. -/
 
@@ -371,6 +374,67 @@ theorem dataBandStateTwoAtMul_wire_layout_weld (wEmax wMmax bits Le N cm : Nat) 
   simp only [permState] at hpt
   rw [hpt]
 
+/-! ### Deliverable B (R79) — the DATA-band wire layout as a REAL SWAP-network `uc_eval` gate.
+
+  Round 78 exhibited the data band as `permState (wireBasisPerm dim dataWireRouteAtMul)` of the
+  contiguous source — an INDUCED BASIS PERMUTATION, not a circuit.  Round 79 collapses that into a
+  real syntactic SWAP network `dataWireRouteGateAtMul` (built only from `swapPair`/`Gate.seq`, no
+  `permGate`, no ancilla) via the reusable `WirePermSwapNetwork.wirePermSwapGate`.  Its `uc_eval`
+  action is EXACTLY the Round-78 `permState` placement, so every Round-78 weld lifts to a `uc_eval`
+  gate statement. -/
+
+theorem eBaseDefaultVMul_pos (wEmax wMmax bits : Nat) : 0 < eBaseDefaultVMul wEmax wMmax bits := by
+  rw [eBaseDefaultVMul_eq]; omega
+
+/-- **★★ Deliverable B (R79) — the AtMul data-band wire-routing SWAP-network gate.**  A REAL
+    syntactic circuit (a swap network — `dataWireRouteGateAtMul_isSwapNet`) realizing the concrete
+    wire routing `dataWireRouteAtMul`, replacing the Round-78 `permState (wireBasisPerm …)`
+    placement with a genuine `uc_eval` gate. -/
+noncomputable def dataWireRouteGateAtMul (wEmax wMmax bits : Nat) : FormalRV.Framework.Gate :=
+  wirePermSwapGate (eBaseDefaultVMul wEmax wMmax bits) (eBaseDefaultVMul_pos wEmax wMmax bits)
+    (dataWireRouteAtMul wEmax wMmax bits)
+
+/-- `dataWireRouteGateAtMul` is provably a swap network (`Gate.I`/`swapPair`/`Gate.seq` only). -/
+theorem dataWireRouteGateAtMul_isSwapNet (wEmax wMmax bits : Nat) :
+    SwapNet (dataWireRouteGateAtMul wEmax wMmax bits) :=
+  wirePermSwapGate_isSwapNet _ _ _
+
+/-- The gate's `uc_eval` action IS the induced basis permutation of the wire routing. -/
+theorem dataWireRouteGateAtMul_uc_eval (wEmax wMmax bits : Nat)
+    (s : Matrix (Fin (2 ^ eBaseDefaultVMul wEmax wMmax bits)) (Fin 1) ℂ) :
+    uc_eval (FormalRV.BQAlgo.Gate.toUCom (eBaseDefaultVMul wEmax wMmax bits)
+        (dataWireRouteGateAtMul wEmax wMmax bits)) * s
+      = permState (wireBasisPerm (eBaseDefaultVMul wEmax wMmax bits)
+          (dataWireRouteAtMul wEmax wMmax bits)).symm s := by
+  unfold dataWireRouteGateAtMul
+  exact wirePermSwapGate_uc_eval _ _ _ s
+
+/-- **★★★ Deliverable B (KEY) — the DATA band IS a REAL SWAP-network `uc_eval` gate applied to the
+    contiguous source.**  Replaces `dataBandStateTwoAtMul_wire_layout_weld`'s `permState` with the
+    actual circuit `dataWireRouteGateAtMul`: the bits-wide two-coset DATA band
+    `dataBandStateTwoAtMul … 0 1 0 id` equals `uc_eval (dataWireRouteGateAtMul) ·
+    contigTwoCosetUniformStateAtMul`.  This is the Round-79 minimum goal — a real syntactic layout
+    gate replacing the `permState (wireBasisPerm …)` data placement. -/
+theorem dataBandStateTwoAtMul_wire_layout_uc_eval (wEmax wMmax bits Le N cm : Nat) :
+    uc_eval (FormalRV.BQAlgo.Gate.toUCom (eBaseDefaultVMul wEmax wMmax bits)
+        (dataWireRouteGateAtMul wEmax wMmax bits))
+        * contigTwoCosetUniformStateAtMul wEmax wMmax bits N cm
+      = dataBandStateTwoAtMul wEmax wMmax bits Le N cm 0 1 0 (fun v => v) := by
+  rw [dataWireRouteGateAtMul_uc_eval]
+  exact dataBandStateTwoAtMul_wire_layout_weld wEmax wMmax bits Le N cm
+
+/-- **★★ Deliverable B (per-branch) — the SWAP-network gate carries ONE contiguous source basis
+    state to the footprint basis state.**  `uc_eval (dataWireRouteGateAtMul) · f_to_vec (contigFunAtMul
+    va vy) = f_to_vec (expMulInputAccOfVMul va vy 0)`. -/
+theorem dataWireRouteGateAtMul_correct_branch (wEmax wMmax bits Le va vy : Nat) :
+    uc_eval (FormalRV.BQAlgo.Gate.toUCom (eBaseDefaultVMul wEmax wMmax bits)
+        (dataWireRouteGateAtMul wEmax wMmax bits))
+        * f_to_vec (eBaseDefaultVMul wEmax wMmax bits) (contigFunAtMul bits va vy)
+      = f_to_vec (eBaseDefaultVMul wEmax wMmax bits)
+          (expMulInputAccOfVMul cuccaroAdder wEmax wMmax bits Le va vy 0) := by
+  rw [dataWireRouteGateAtMul_uc_eval]
+  exact dataWireRoute_branch_weld wEmax wMmax bits Le va vy
+
 /-! ### Deliverable E (semantic assembly) — `foldIdealStateAtMul … 0` as (exponent-Hadamard circuit) applied
     to (WIRE-PLACEMENT of an ordinary contiguous two-coset source) ⊗ |0…0⟩. -/
 
@@ -515,6 +579,11 @@ theorem adapter_post_qft_physical_good_prob_ge_eighth_minus_error_partialWindowA
 #verify_clean FormalRV.Audit.GidneyEkera2021.EHMulInitPrep.contigFun_route_eq_footprint
 #verify_clean FormalRV.Audit.GidneyEkera2021.EHMulInitPrep.dataWireRoute_branch_weld
 #verify_clean FormalRV.Audit.GidneyEkera2021.EHMulInitPrep.dataBandStateTwoAtMul_wire_layout_weld
+
+-- B (R79 — SWAP-network layout gate).
+#verify_clean FormalRV.Audit.GidneyEkera2021.EHMulInitPrep.dataWireRouteGateAtMul_uc_eval
+#verify_clean FormalRV.Audit.GidneyEkera2021.EHMulInitPrep.dataBandStateTwoAtMul_wire_layout_uc_eval
+#verify_clean FormalRV.Audit.GidneyEkera2021.EHMulInitPrep.dataWireRouteGateAtMul_correct_branch
 
 -- E.
 #verify_clean FormalRV.Audit.GidneyEkera2021.EHMulInitPrep.foldIdealStateAtMul_zero_eq_expPlacement_wireLayout
