@@ -45,7 +45,7 @@ namespace FormalRV.Audit.GidneyEkera2021.EHMulInitPrep
 
 open FormalRV.Framework
 open FormalRV.Framework (uc_eval kron_vec kron_vec_smul_left kron_vec_smul_right basis_vector f_to_vec
-  funbool_to_nat funbool_to_nat_testBit funbool_to_nat_congr)
+  funbool_to_nat funbool_to_nat_testBit funbool_to_nat_congr f_to_vec_kron_split kron_vec_apply)
 open FormalRV.BQAlgo (cuccaroAdder ulookup_ctrl_idx)
 open FormalRV.SQIRPort (map_qubits)
 open FormalRV.Shor.GidneyInPlace.ApproxOp (permState)
@@ -277,6 +277,113 @@ noncomputable def contigTwoCosetUniformStateAtMul (wEmax wMmax bits N cm : Nat) 
   ∑ va ∈ cosetWindow (2 ^ bits) N cm 0, ∑ vy ∈ cosetWindow (2 ^ bits) N cm 1,
     ((1 / Real.sqrt (2 ^ cm) : ℝ) : ℂ) • ((1 / Real.sqrt (2 ^ cm) : ℝ) : ℂ) •
       f_to_vec (eBaseDefaultVMul wEmax wMmax bits) (contigFunAtMul bits (va : Nat) (vy : Nat))
+
+/-! ### Deliverable C (R79 source factorization) — the contiguous source is a CLEAN TENSOR of two coset factors.
+
+  The reviewer's Deliverable-C fallback: factor the contiguous two-coset source into two contiguous coset
+  factors plus clean rest, and identify exactly the placement circuit needed for `cosetStatePrep`.  The
+  source funbool `contigFunAtMul` factors per representative pair, on the split register
+  `1 + (bits + (bits + restDim))`, as
+      control|1⟩ ⊗ (`va` LSB block on `bits` wires) ⊗ (`vy` LSB block on `bits` wires) ⊗ |0…0⟩_rest,
+  where each block is the LSB bit-encoding of the value.  Summing the two coset-window sums through the
+  (bilinear) tensor, the whole source is `|1⟩ ⊗ cosetWindowLSBState(0) ⊗ cosetWindowLSBState(1) ⊗ |0…0⟩`
+  (see `contigFunAtMul_factor`).  Each `cosetWindowLSBState bits N cm k` is an ORDINARY single-coset
+  uniform state in LSB layout on `bits` wires — the object a single `RunwayPrepCore.cosetStatePrep`
+  (npar_H + window permGate, with its OWN ancilla) prepares.  The REMAINING C gap is the LSB-layout /
+  value-scaling / ancilla bridge from `cosetStatePrep`'s `cosetState` to `cosetWindowLSBState`, plus
+  placing the two factors at wire offsets `1` and `1+bits`.  (Not welded here — this is the concrete
+  factorization the reviewer asked for as the C fallback.) -/
+
+/-- One contiguous single-coset uniform state in LSB layout on `bits` wires (residue window `k`).  The
+    object a single `RunwayPrepCore.cosetStatePrep` prepares (modulo the LSB / ancilla / scaling bridge). -/
+noncomputable def cosetWindowLSBState (bits N cm k : Nat) : Matrix (Fin (2 ^ bits)) (Fin 1) ℂ :=
+  ∑ v ∈ cosetWindow (2 ^ bits) N cm k, ((1 / Real.sqrt (2 ^ cm) : ℝ) : ℂ) •
+    f_to_vec bits (fun j => (v : Nat).testBit j)
+
+/-- **★★ Deliverable C (per-branch tensor factorization).**  The contiguous source funbool factors, on
+    the split register `1 + (bits + (bits + restDim))`, as control ⊗ `va`-block ⊗ `vy`-block ⊗ clean rest,
+    where the `va`/`vy` blocks are the LSB bit-encodings of `va`/`vy` and the control is `|1⟩`.  Three
+    applications of `f_to_vec_kron_split`; each block matched pointwise from `contigFunAtMul`. -/
+theorem contigFunAtMul_factor (bits va vy restDim : Nat) :
+    f_to_vec (1 + (bits + (bits + restDim))) (contigFunAtMul bits va vy)
+      = kron_vec (f_to_vec 1 (fun _ => true))
+          (kron_vec (f_to_vec bits (fun j => va.testBit j))
+            (kron_vec (f_to_vec bits (fun j => vy.testBit j))
+              (f_to_vec restDim (fun _ => false)))) := by
+  have hc : f_to_vec 1 (contigFunAtMul bits va vy) = f_to_vec 1 (fun _ => true) :=
+    FormalRV.SQIRPort.f_to_vec_congr _ _ _ (fun i hi => by
+      interval_cases i; simp [contigFunAtMul])
+  have ha : f_to_vec bits (fun j => contigFunAtMul bits va vy (1 + j))
+      = f_to_vec bits (fun j => va.testBit j) :=
+    FormalRV.SQIRPort.f_to_vec_congr _ _ _ (fun j hj => by
+      show contigFunAtMul bits va vy (1 + j) = va.testBit j
+      unfold contigFunAtMul; rw [if_neg (by omega), if_pos (by omega)]; congr 1; omega)
+  have hb : f_to_vec bits (fun j => contigFunAtMul bits va vy (1 + (bits + j)))
+      = f_to_vec bits (fun j => vy.testBit j) :=
+    FormalRV.SQIRPort.f_to_vec_congr _ _ _ (fun j hj => by
+      show contigFunAtMul bits va vy (1 + (bits + j)) = vy.testBit j
+      unfold contigFunAtMul; rw [if_neg (by omega), if_neg (by omega), if_pos (by omega)]; congr 1; omega)
+  have hr : f_to_vec restDim (fun j => contigFunAtMul bits va vy (1 + (bits + (bits + j))))
+      = f_to_vec restDim (fun _ => false) :=
+    FormalRV.SQIRPort.f_to_vec_congr _ _ _ (fun j hj => by
+      show contigFunAtMul bits va vy (1 + (bits + (bits + j))) = false
+      unfold contigFunAtMul; rw [if_neg (by omega), if_neg (by omega), if_neg (by omega)])
+  rw [f_to_vec_kron_split 1 (bits + (bits + restDim)),
+      f_to_vec_kron_split bits (bits + restDim),
+      f_to_vec_kron_split bits restDim]
+  rw [hc, ha, hb, hr]
+
+/-- `kron_vec` distributes over a Finset sum in the LEFT factor. -/
+theorem kron_finset_sum_left {a b : Nat} {ι : Type*} (s : Finset ι)
+    (f : ι → Matrix (Fin (2 ^ a)) (Fin 1) ℂ) (φ : Matrix (Fin (2 ^ b)) (Fin 1) ℂ) :
+    kron_vec (∑ i ∈ s, f i) φ = ∑ i ∈ s, kron_vec (f i) φ := by
+  funext i j
+  rw [Matrix.sum_apply, kron_vec_apply, Matrix.sum_apply, Finset.sum_mul]
+  exact Finset.sum_congr rfl (fun y _ => (kron_vec_apply (f y) φ i j).symm)
+
+/-- `kron_vec` distributes over a Finset sum in the RIGHT factor. -/
+theorem kron_finset_sum_right {a b : Nat} {ι : Type*} (φ : Matrix (Fin (2 ^ a)) (Fin 1) ℂ)
+    (s : Finset ι) (f : ι → Matrix (Fin (2 ^ b)) (Fin 1) ℂ) :
+    kron_vec φ (∑ i ∈ s, f i) = ∑ i ∈ s, kron_vec φ (f i) := by
+  funext i j
+  rw [Matrix.sum_apply, kron_vec_apply, Matrix.sum_apply, Finset.mul_sum]
+  exact Finset.sum_congr rfl (fun y _ => (kron_vec_apply φ (f y) i j).symm)
+
+/-- **★★★ Deliverable C (STATE factorization) — the contiguous two-coset source IS a clean tensor of two
+    single-coset factors plus clean rest.**  On the split register `1 + (bits + (bits + restDim))`, the
+    ordinary contiguous two-coset uniform state factors as
+        |1⟩_control ⊗ cosetWindowLSBState(residue 0) ⊗ cosetWindowLSBState(residue 1) ⊗ |0…0⟩_rest,
+    where each `cosetWindowLSBState bits N cm k` is an ORDINARY single-coset uniform state in LSB layout on
+    `bits` wires (the object a single `RunwayPrepCore.cosetStatePrep` prepares).  This is EXACTLY the
+    reviewer's Deliverable-C fallback: `contigTwoCosetUniformStateAtMul` factored into two contiguous coset
+    factors plus clean rest, isolating the remaining prep to two INDEPENDENT single-coset preps + a control
+    NOT.  Proof: per-branch `contigFunAtMul_factor` + bilinear distribution of the two coset sums through the
+    tensor.  (The full `cosetStatePrep`×2 weld — matching `cosetState`'s Nat-value/ancilla/scaling to
+    `cosetWindowLSBState` — remains; this is the state-level factorization, not that weld.) -/
+theorem contigTwoCosetUniformStateAtMul_split_factor (bits N cm restDim : Nat) :
+    (∑ va ∈ cosetWindow (2 ^ bits) N cm 0, ∑ vy ∈ cosetWindow (2 ^ bits) N cm 1,
+        ((1 / Real.sqrt (2 ^ cm) : ℝ) : ℂ) • ((1 / Real.sqrt (2 ^ cm) : ℝ) : ℂ) •
+          f_to_vec (1 + (bits + (bits + restDim))) (contigFunAtMul bits (va : Nat) (vy : Nat)))
+      = kron_vec (f_to_vec 1 (fun _ => true))
+          (kron_vec (cosetWindowLSBState bits N cm 0)
+            (kron_vec (cosetWindowLSBState bits N cm 1)
+              (f_to_vec restDim (fun _ => false)))) := by
+  have hstep : (∑ va ∈ cosetWindow (2 ^ bits) N cm 0, ∑ vy ∈ cosetWindow (2 ^ bits) N cm 1,
+        ((1 / Real.sqrt (2 ^ cm) : ℝ) : ℂ) • ((1 / Real.sqrt (2 ^ cm) : ℝ) : ℂ) •
+          f_to_vec (1 + (bits + (bits + restDim))) (contigFunAtMul bits (va : Nat) (vy : Nat)))
+      = ∑ va ∈ cosetWindow (2 ^ bits) N cm 0, ∑ vy ∈ cosetWindow (2 ^ bits) N cm 1,
+          ((1 / Real.sqrt (2 ^ cm) : ℝ) : ℂ) • ((1 / Real.sqrt (2 ^ cm) : ℝ) : ℂ) •
+            kron_vec (f_to_vec 1 (fun _ => true))
+              (kron_vec (f_to_vec bits (fun j => (va : Nat).testBit j))
+                (kron_vec (f_to_vec bits (fun j => (vy : Nat).testBit j))
+                  (f_to_vec restDim (fun _ => false)))) :=
+    Finset.sum_congr rfl (fun va _ => Finset.sum_congr rfl (fun vy _ => by
+      rw [contigFunAtMul_factor bits (va : Nat) (vy : Nat) restDim]))
+  rw [hstep]
+  unfold cosetWindowLSBState
+  simp only [kron_finset_sum_right, kron_finset_sum_left, kron_vec_smul_left, kron_vec_smul_right,
+    Finset.smul_sum]
+  exact Finset.sum_comm
 
 /-- **★★★ Deliverable C (the wire-INDEX theorem).**  Reading the CONTIGUOUS source funbool through the wire
     routing `routeTgtSrc` reproduces the footprint funbool `expMulInputAccOfVMul … va vy 0` bit-for-bit on the
@@ -579,6 +686,10 @@ theorem adapter_post_qft_physical_good_prob_ge_eighth_minus_error_partialWindowA
 #verify_clean FormalRV.Audit.GidneyEkera2021.EHMulInitPrep.contigFun_route_eq_footprint
 #verify_clean FormalRV.Audit.GidneyEkera2021.EHMulInitPrep.dataWireRoute_branch_weld
 #verify_clean FormalRV.Audit.GidneyEkera2021.EHMulInitPrep.dataBandStateTwoAtMul_wire_layout_weld
+
+-- C (R79 — contiguous source tensor factorization).
+#verify_clean FormalRV.Audit.GidneyEkera2021.EHMulInitPrep.contigFunAtMul_factor
+#verify_clean FormalRV.Audit.GidneyEkera2021.EHMulInitPrep.contigTwoCosetUniformStateAtMul_split_factor
 
 -- B (R79 — SWAP-network layout gate).
 #verify_clean FormalRV.Audit.GidneyEkera2021.EHMulInitPrep.dataWireRouteGateAtMul_uc_eval

@@ -966,15 +966,28 @@ namespace FormalRV.Audit.GidneyEkera2021.SemanticLedger
 #check @FormalRV.Audit.GidneyEkera2021.WirePermSwapNetwork.wirePermSwapGate_uc_eval_f_to_vec
 #check @FormalRV.Audit.GidneyEkera2021.EHMulInitPrep.dataBandStateTwoAtMul_wire_layout_uc_eval
 #check @FormalRV.Audit.GidneyEkera2021.EHMulInitPrep.dataWireRouteGateAtMul_correct_branch
--- ★ from-|0…0⟩ DATA LEG still PARTIAL after R79: the DATA-LAYOUT gate is now real (SWAP network above), so the
---   ONLY remaining data-side gap is the syntactic CONTIGUOUS two-coset SOURCE prep from `|0…0⟩`
---   (`RunwayPrepCore.cosetStatePrep`×2 — Deliverable C), and threading it + `dataWireRouteGateAtMul` +
---   `expPlacementPrepAtMul` into one full-register `uc_eval initGate · basis0` (Deliverables D/E).  The
---   `…_from_wireLayoutInput` capstone still takes the contiguous source as a SEMANTIC input; its data placement
---   is now known to be a real circuit (`dataBandStateTwoAtMul_wire_layout_uc_eval`), but the capstone theorem
---   itself has not yet been re-based onto `uc_eval dataWireRouteGateAtMul` (kept as R78 form).  So the FULL
---   from-|0…0⟩ syntactic init is NOT closed — exponent leg + data-LAYOUT gate are real; contiguous source prep
---   (C) and the full-gate weld (D/E) remain.
+-- ★★ Round 79 Deliverable C (source FACTORIZATION) — the contiguous two-coset SOURCE is a CLEAN TENSOR of two
+--   single-coset factors plus clean rest.  `contigFunAtMul_factor`: the source funbool factors, on the split
+--   register `1+(bits+(bits+restDim))`, as control|1⟩ ⊗ (`va` LSB block) ⊗ (`vy` LSB block) ⊗ |0…0⟩_rest.
+--   `contigTwoCosetUniformStateAtMul_split_factor`: summing the two coset windows through the (bilinear) tensor,
+--   the whole source = `|1⟩ ⊗ cosetWindowLSBState(0) ⊗ cosetWindowLSBState(1) ⊗ |0…0⟩`, where each
+--   `cosetWindowLSBState bits N cm k` is an ORDINARY single-coset uniform state in LSB layout on `bits` wires —
+--   the object one `RunwayPrepCore.cosetStatePrep` prepares.  This is the reviewer's C fallback: the source is
+--   factored into two contiguous coset factors + clean rest, isolating the remaining prep to two INDEPENDENT
+--   single-coset preps + a control NOT.
+#check @FormalRV.Audit.GidneyEkera2021.EHMulInitPrep.contigFunAtMul_factor
+#check @FormalRV.Audit.GidneyEkera2021.EHMulInitPrep.contigTwoCosetUniformStateAtMul_split_factor
+-- ★ from-|0…0⟩ DATA LEG still PARTIAL after R79: exponent leg (real npar_H circuit) + data-LAYOUT gate (real
+--   SWAP network) + source FACTORIZATION (two coset factors + clean rest) are all DONE.  REMAINING (D/E): the
+--   full `cosetStatePrep`×2 WELD — matching `cosetState`'s Nat-value index / ancilla / `2^bits` scaling to the
+--   LSB-layout `cosetWindowLSBState` and placing the two factors at wire offsets `1` and `1+bits` — then
+--   threading `contigTwoCosetPrep ; dataWireRouteGateAtMul ; expPlacementPrepAtMul` into ONE full-register
+--   `uc_eval initGate · basis0` (Deliverable D), and re-basing the `…_from_wireLayoutInput` capstone onto it
+--   (Deliverable E).  The `…_from_wireLayoutInput` capstone still takes the contiguous source as a SEMANTIC
+--   input; its data placement is now a real circuit (`dataBandStateTwoAtMul_wire_layout_uc_eval`) and the source
+--   is now a proven two-coset tensor, but the capstone has NOT been re-based onto the full `uc_eval initGate`.
+--   So the FULL from-|0…0⟩ syntactic init is NOT closed — layout gate + source factorization are real; the
+--   cosetStatePrep weld (D) and full-gate capstone (E) remain.
 -- ★ SUPERSEDED: the Round-70 `EHTwoBaseFoldSuccessAt.adapter_post_qft_physical_good_prob_ge_eighth_minus_error_
 --   partialWindow` capstone (which runs through the OLD At oracle and carries the multiplication-window exactness
 --   `numWin*wM=bits` implicitly via `eBaseDefaultV … numWin`) is now SUPERSEDED by the AtMul capstone above, which
