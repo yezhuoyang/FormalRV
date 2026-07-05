@@ -173,5 +173,9 @@ import FormalRV.Audit.GidneyEkera2021.EHMulInPlace
 -- Round 76: the one-pass two-coset STATE / off-bad / pmDist stack ported onto the hbits-free gate
 -- ehWindowInPlaceReducedAtMul (EHMulTwoCoset) — pmDist bound on the new gate with NO numWin*wM=bits.
 import FormalRV.Audit.GidneyEkera2021.EHMulTwoCoset
+-- Round 77: the hbits-free AtMul fold → two-base → post-QFT transport → group-fibre ≥1/8 SUCCESS capstone
+-- (EHMulFoldTwoBase, EHMulSuccess) — the Round-70 coherent-QFT success theorem with numWin*wM=bits FULLY removed.
+import FormalRV.Audit.GidneyEkera2021.EHMulFoldTwoBase
+import FormalRV.Audit.GidneyEkera2021.EHMulSuccess
 import FormalRV.Shor.SelectedCosetDataRefute
 import FormalRV.Audit.GidneyEkera2021.SemanticLedger

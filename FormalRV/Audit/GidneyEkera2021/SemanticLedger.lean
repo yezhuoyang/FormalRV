@@ -198,6 +198,8 @@ import FormalRV.Audit.GidneyEkera2021.EHMulFootprint
 import FormalRV.Audit.GidneyEkera2021.EHMulPass
 import FormalRV.Audit.GidneyEkera2021.EHMulInPlace
 import FormalRV.Audit.GidneyEkera2021.EHMulTwoCoset
+import FormalRV.Audit.GidneyEkera2021.EHMulFoldTwoBase
+import FormalRV.Audit.GidneyEkera2021.EHMulSuccess
 import FormalRV.Audit.GidneyEkera2021.EHLookupAddCosetBridge
 import FormalRV.Audit.GidneyEkera2021.ExpWindowPassModN
 import FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced
@@ -912,11 +914,31 @@ namespace FormalRV.Audit.GidneyEkera2021.SemanticLedger
 #check @FormalRV.Audit.GidneyEkera2021.EHMulTwoCoset.ehWindowInPlaceReducedAtMul_onePass_twoCoset_phys_badMass_univ
 #check @FormalRV.Audit.GidneyEkera2021.EHMulTwoCoset.ehWindowInPlaceReducedAtMul_onePass_twoCoset_pre_qft_DataRelabelAgreeOff_R
 #check @FormalRV.Audit.GidneyEkera2021.EHMulTwoCoset.ehWindowInPlaceReducedAtMul_onePass_twoCoset_pmDist_le_R
---   STATUS: hbits-free ONE-PASS pmDist CLOSED on the new gate; the fold / two-base / adapter-QFT / ≥1/8 success
---   chain (Rounds 67-70) is still OPEN on the AtMul path.  The Round-70 success capstone
---   (`EHTwoBaseFoldSuccessAt.…_partialWindow`) STILL runs through the OLD `At` (numWin*wM=bits-dependent) oracle
---   and is NOT YET superseded — it will be marked superseded only once the AtMul fold/QFT/success capstone lands.
---   THEN: the from-|0⟩ syntactic data-prep gate; coherent QFT only; EHNoWrap still a hypothesis; no resource counting.
+-- ★★★ Round 77 — the hbits-free AtMul FOLD → TWO-BASE → POST-QFT TRANSPORT → group-fibre ≥1/8 SUCCESS capstone
+--   (EHMulFoldTwoBase.lean [A/B] + EHMulSuccess.lean [C/D/E]).  This is the Round-70 coherent-QFT ≥1/8−error
+--   success theorem with the multiplication-window exactness assumption `numWin*wM=bits` FULLY REMOVED from the
+--   entire chain (oracle → fold → two-base → QFT → success).  [A] `ehWindowInPlaceReducedFoldAtMul` (fold of the
+--   hbits-free gate over exponent windows) + t-pass telescope `_pmDist_le` (via the Round-76 one-pass bound).  [B]
+--   `ehTwoBaseWindowedInPlaceReducedFoldAtMul` + `ehTwoBaseWindowedInPlaceReducedFoldAtMul_pmDist_le`, ideal side
+--   `ehModexpGroupTarget g y_inv N x y`.  [C] `ehTwoBaseWindowedInPlaceReducedFoldAtMul_post_qft_pmDist_le` +
+--   `adapter_post_qft_pmDist_leAtMul` (survives permState (cosetBandSwapVMul) + colReindex (adapterDim_eqVMul) +
+--   flatControlBitReverse + liftedTwoRegQFT).  [D] `adapter_post_qft_group_fibre_good_transferAtMul` (reusing the
+--   footprint-generic Born/QFT-marginal/group-fibre engines).  [E] the CAPSTONE
+--   `adapter_post_qft_physical_good_prob_ge_eighth_minus_error_partialWindowAtMul`: physical good prob of the
+--   LITERAL hbits-free folded oracle + real bit-reversal adapter + coherent QFT ≥ 1/8 − 2·(nY+nX)·√(4·(2·
+--   mulNumWin bits wMmax/2^cm)) under `EHNoWrap S` — error uses `mulNumWin bits wMmax`, NO `hbits`, NO old gate.
+#check @FormalRV.Audit.GidneyEkera2021.EHMulFoldTwoBase.ehWindowInPlaceReducedFoldAtMul_pmDist_le
+#check @FormalRV.Audit.GidneyEkera2021.EHMulFoldTwoBase.ehTwoBaseWindowedInPlaceReducedFoldAtMul_pmDist_le
+#check @FormalRV.Audit.GidneyEkera2021.EHMulSuccess.adapter_post_qft_pmDist_leAtMul
+#check @FormalRV.Audit.GidneyEkera2021.EHMulSuccess.adapter_post_qft_group_fibre_good_transferAtMul
+#check @FormalRV.Audit.GidneyEkera2021.EHMulSuccess.adapter_post_qft_physical_good_prob_ge_eighth_minus_error_partialWindowAtMul
+-- ★ SUPERSEDED: the Round-70 `EHTwoBaseFoldSuccessAt.adapter_post_qft_physical_good_prob_ge_eighth_minus_error_
+--   partialWindow` capstone (which runs through the OLD At oracle and carries the multiplication-window exactness
+--   `numWin*wM=bits` implicitly via `eBaseDefaultV … numWin`) is now SUPERSEDED by the AtMul capstone above, which
+--   removes that assumption.  The old capstone remains verified/kept as the fixed-mul-tiling special case.
+--   REMAINING (genuinely separate blockers, per the reviewer): the from-|0⟩ syntactic data-prep gate (a routing/
+--   construction gap); concrete `EHNoWrap` discharge for RSA instances; the semi-classical/recycled QFT variant
+--   (paper-resource fidelity); then same-object third-party resource counting.  Coherent QFT only; no resource counting.
 --   Also still open: the from-|0⟩ SYNTACTIC state-prep gate at the partial-window widths (the exponent
 --   leg is a real npar_H circuit; the DATA-coset leg still needs a proved wire-permutation prep gate — see the
 --   fixed-width `EHTwoBaseFoldSuccess` layout weld), and the semi-classical/recycled QFT resource variant.
