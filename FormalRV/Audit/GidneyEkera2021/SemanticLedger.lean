@@ -1004,11 +1004,19 @@ namespace FormalRV.Audit.GidneyEkera2021.SemanticLedger
 --   the value-form coset state into the LSB-form `cosetWindowLSBState`.
 #check @FormalRV.Audit.GidneyEkera2021.EHMulScratchPrep.uc_eval_cosetStatePrep_factor
 #check @FormalRV.Audit.GidneyEkera2021.EHMulScratchPrep.uc_eval_bitRevGate_cosetState
--- ★ REMAINING after R80-A (Deliverables B/C/D/E): compose the single-coset prep TWICE at wire offsets `1` and
---   `1+bits` + a control NOT for the full contiguous-source prep (B, consumes `contigTwoCosetUniformStateAtMul_
---   split_factor`); thread `contigTwoCosetPrep ; dataWireRouteGateAtMul ; expPlacementPrepAtMul` into ONE
---   `uc_eval initGateWithScratch · basis0` (C); lift the R77/R79 success capstone over the clean prep scratch (D)
---   → `…_from_zero_with_prepScratch` (E).  from-zero init is NOT yet closed; single-coset prep bridge is.
+-- ★ REMAINING after R80-A / R81: build the two-coset contiguous-source prep with EXPLICIT scratch (control X +
+--   two single-coset preps at wire offsets `1` and `1+bits` + clean rest), then thread with `dataWireRouteGate
+--   AtMul` + `expPlacementPrepAtMul` into ONE `uc_eval initGateWithScratch · basis0`, then rebase the R77/R79
+--   capstone (`…_from_zero_with_prepScratch`) using the R81 clean-scratch prob lift.
+-- ★ TOOL STATUS (R81): the LOW-WIRE / left-factor gate-embedding lemma already EXISTS —
+--   `FormalRV.QPE.PhaseKickback.uc_eval_control_register_circuit_kron_vec` (c : BaseUCom m) (χ ψ):
+--   `uc_eval (map_qubits id c : BaseUCom (m+anc)) · kron_vec χ ψ = kron_vec (uc_eval c · χ) ψ` (acts on the LEFT
+--   factor); the RIGHT-factor dual is `TwoRegisterQFT.uc_eval_map_qubits_shift_kron_vec`.  ★REMAINING OBSTACLE:
+--   composing `cosetStatePrep` (BaseUCom `prepDim = cm+(cm+2·rest)`) with the value-wire bit-reversal via these
+--   embeddings requires reconciling the `prepDim ≠ (cm+rest)+(cm+rest)` register-shape (the `QState.cast` in
+--   `uc_eval_cosetStatePrep_factor`) with `uc_eval`, i.e. a `uc_eval`-under-dimension-`cast` naturality step — a
+--   real multi-piece construction, not yet done.  So from-zero init is NOT yet closed; the single-coset prep
+--   bridge (R80) + the clean-scratch prob lift (R81-C) are.
 -- ★★ Round 81 Deliverable C (DONE) — the clean-scratch measured-probability lift, HONESTLY.  Reviewer P1: the
 --   lift is NOT `SQIRPort.prob_partial_meas_basis_kron_vec` (that measures the WHOLE left factor of a `kron_vec
 --   a b`), whereas the capstone measures a CONTROL SUB-REGISTER of the core with prep scratch appended.  The
