@@ -3,10 +3,8 @@
   (Round 84): two single-coset preps + control-`X` → the interleaved state.
   ════════════════════════════════════════════════════════════════════════════
 
-  Round 83 supplied the reorder-SWAP core (`interleavedSumState` → source ⊗ scratch).  This file supplies the
-  missing placement: a real circuit `twoCosetInterleavedPrep` (control-`X` + two embedded single-coset preps)
-  with `uc_eval twoCosetInterleavedPrep · basis0 = interleavedSumState`, and composes it with the reorder gate
-  to obtain the full `contigTwoCosetPrepWithScratch`.
+  Round 83 supplied the reorder-SWAP core (`interleavedSumState` → source ⊗ scratch).  This file works toward
+  the missing placement.
 
   KEY: `uc_eval_singleCosetLSBPrepWithScratch` (Round 82) carries a `prepDim`-shape `colReindex`.  We absorb it
   ONCE by casting the single-coset prep gate to the clean `(cm+rest)+(cm+rest)` register
@@ -24,14 +22,63 @@ import FormalRV.Verifier.ProofGate
 namespace FormalRV.Audit.GidneyEkera2021.EHMulTwoCosetPlacement
 
 open FormalRV.Framework
-open FormalRV.Framework (uc_eval kron_vec basis_vector basis_vector_apply uc_eval_seq_mul)
-open FormalRV.SQIRPort (map_qubits uc_eval_control_register_circuit_kron_vec)
-open FormalRV.Shor.GidneyInPlace.Capstone.RunwayPrepCore (basis0 prepDim prepDim_eq)
+open FormalRV.Framework (uc_eval kron_vec basis_vector basis_vector_apply uc_eval_seq_mul
+  f_to_vec f_to_vec_kron_split)
+open FormalRV.SQIRPort (map_qubits uc_eval_control_register_circuit_kron_vec wellTyped_map_qubits_shift)
+open FormalRV.QFT.TwoRegisterQFT (uc_eval_map_qubits_shift_kron_vec wellTyped_map_qubits_id_embed)
+open FormalRV.BQAlgo (wellTyped_toUCom_of_Gate_WellTyped)
+open FormalRV.Shor.GidneyInPlace.Capstone.RunwayPrepCore
+  (basis0 prepDim prepDim_eq cosetStatePrep cosetStatePrep_permGate_wellTyped)
 open FormalRV.Audit.GidneyEkera2021.EHMulInitPrep (cosetWindowLSBState)
 open FormalRV.Audit.GidneyEkera2021.EHMulFromZeroInit
-  (singleCosetLSBPrepWithScratch uc_eval_singleCosetLSBPrepWithScratch qstate_cast_self)
+  (singleCosetLSBPrepWithScratch uc_eval_singleCosetLSBPrepWithScratch qstate_cast_self
+   bitRevBaseUCom bitRevBaseUCom_wellTyped)
 open FormalRV.Audit.GidneyEkera2021.CosetFactoringCircuitPrepared
   (colReindex colReindex_eq_cast uc_eval_dimcast_mul qstate_cast_comp)
+
+/-! ### §0. Well-typedness of the (cast) single-coset prep + a `basis0` tensor split. -/
+
+/-- Well-typedness transports along a register-dimension cast (`subst`). -/
+theorem wellTyped_dimcast {A B : Nat} (h : A = B) (c : BaseUCom A) (hwt : UCom.WellTyped A c) :
+    UCom.WellTyped B (h ▸ c) := by subst h; exact hwt
+
+theorem cosetStatePrep_wellTyped (cm rest N k : Nat) (hcm : 0 < cm) (hbits : 0 < cm + rest)
+    (hN : 0 < N) (hk : k < N) (hbudget : 2 ^ cm * N ≤ 2 ^ (cm + rest)) :
+    UCom.WellTyped (prepDim cm rest) (cosetStatePrep cm rest N k hN hk hbudget) := by
+  unfold cosetStatePrep
+  exact UCom.WellTyped.seq
+    (FormalRV.Framework.BaseUCom.npar_H_well_typed cm (by unfold prepDim; omega)
+      (by unfold prepDim; omega))
+    (wellTyped_toUCom_of_Gate_WellTyped (prepDim cm rest) _
+      (cosetStatePrep_permGate_wellTyped cm rest N k hbits hN hk hbudget))
+
+theorem singleCosetLSBPrepWithScratch_wellTyped (cm rest N k : Nat) (hcm : 0 < cm) (hbits : 0 < cm + rest)
+    (hN : 0 < N) (hk : k < N) (hbudget : 2 ^ cm * N ≤ 2 ^ (cm + rest)) :
+    UCom.WellTyped (prepDim cm rest) (singleCosetLSBPrepWithScratch cm rest N k hbits hN hk hbudget) := by
+  unfold singleCosetLSBPrepWithScratch
+  refine UCom.WellTyped.seq (cosetStatePrep_wellTyped cm rest N k hcm hbits hN hk hbudget) ?_
+  refine wellTyped_dimcast (prepDim_eq cm rest).symm
+    (map_qubits (fun q => q) (bitRevBaseUCom (cm + rest) hbits)) ?_
+  exact wellTyped_map_qubits_id_embed (dim := cm + rest) (dim' := (cm + rest) + (cm + rest))
+    (by omega) (bitRevBaseUCom (cm + rest) hbits) (bitRevBaseUCom_wellTyped (cm + rest) hbits)
+
+/-- Clean-zeros basis state splits as a tensor of clean-zeros. -/
+theorem basis0_split (a b : Nat) : basis0 (a + b) = kron_vec (basis0 a) (basis0 b) := by
+  have h := FormalRV.Framework.kron_vec_of_basis_combine a b
+    (⟨0, Nat.two_pow_pos a⟩ : Fin (2 ^ a)) (⟨0, Nat.two_pow_pos b⟩ : Fin (2 ^ b))
+  simp only [FormalRV.Framework.kron_vec_combine] at h
+  show basis_vector (2 ^ (a + b)) 0 = kron_vec (basis_vector (2 ^ a) 0) (basis_vector (2 ^ b) 0)
+  rw [h]; congr 1; simp
+
+/-- `X` on the sole control wire carries `|0⟩` to `|1⟩`. -/
+theorem uc_eval_ctrlX_basis0 :
+    uc_eval (FormalRV.BQAlgo.Gate.toUCom 1 (FormalRV.Framework.Gate.X 0)) * basis0 1
+      = f_to_vec 1 (fun _ => true) := by
+  have hb : (basis0 1 : Matrix (Fin (2 ^ 1)) (Fin 1) ℂ) = f_to_vec 1 (fun _ => false) := rfl
+  rw [hb, FormalRV.BQAlgo.uc_eval_toUCom_acts_on_basis 1 (FormalRV.Framework.Gate.X 0) Nat.one_pos]
+  refine FormalRV.SQIRPort.f_to_vec_congr _ _ _ (fun i hi => ?_)
+  interval_cases i
+  rfl
 
 /-! ### §1. The clean single-coset prep (colReindex absorbed) — reviewer's Deliverable-A helper. -/
 
@@ -70,6 +117,13 @@ theorem uc_eval_singleCosetLSBPrepClean (cm rest N k : Nat) (hcm : 0 < cm) (hbit
       uc_eval_singleCosetLSBPrepWithScratch cm rest N k hcm hbits hN hk hbudget,
       colReindex_colReindex_symm (prepDim_eq cm rest)
         (kron_vec (cosetWindowLSBState (cm + rest) N cm k) (basis0 (cm + rest)))]
+
+theorem singleCosetLSBPrepClean_wellTyped (cm rest N k : Nat) (hcm : 0 < cm) (hbits : 0 < cm + rest)
+    (hN : 0 < N) (hk : k < N) (hbudget : 2 ^ cm * N ≤ 2 ^ (cm + rest)) :
+    UCom.WellTyped ((cm + rest) + (cm + rest))
+      (singleCosetLSBPrepClean cm rest N k hbits hN hk hbudget) :=
+  wellTyped_dimcast (prepDim_eq cm rest) (singleCosetLSBPrepWithScratch cm rest N k hbits hN hk hbudget)
+    (singleCosetLSBPrepWithScratch_wellTyped cm rest N k hcm hbits hN hk hbudget)
 
 /-! ### §2. Verification. -/
 
