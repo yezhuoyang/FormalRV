@@ -202,6 +202,7 @@ import FormalRV.Audit.GidneyEkera2021.EHMulFoldTwoBase
 import FormalRV.Audit.GidneyEkera2021.EHMulSuccess
 import FormalRV.Audit.GidneyEkera2021.EHMulInitPrep
 import FormalRV.Audit.GidneyEkera2021.WirePermSwapNetwork
+import FormalRV.Audit.GidneyEkera2021.EHMulScratchPrep
 import FormalRV.Audit.GidneyEkera2021.EHLookupAddCosetBridge
 import FormalRV.Audit.GidneyEkera2021.ExpWindowPassModN
 import FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced
@@ -988,6 +989,27 @@ namespace FormalRV.Audit.GidneyEkera2021.SemanticLedger
 --   is now a proven two-coset tensor, but the capstone has NOT been re-based onto the full `uc_eval initGate`.
 --   So the FULL from-|0…0⟩ syntactic init is NOT closed — layout gate + source factorization are real; the
 --   cosetStatePrep weld (D) and full-gate capstone (E) remain.
+-- ★★ Round 80 Deliverable A (SINGLE-COSET scaling / ancilla / bit-order BRIDGE, EHMulScratchPrep.lean) — closes
+--   the R79 "cosetStatePrep does not directly produce cosetWindowLSBState" gap HONESTLY, with EXPLICIT scratch
+--   (no dropped ancillas, no same-dimension claim).  [A1] `cosetState_scale_factor` /
+--   `uc_eval_cosetStatePrep_factor`: `uc_eval (cosetStatePrep cm rest N k …) · basis0 (prepDim) = QState.cast
+--   (kron_vec (cosetState (2^(cm+rest)) N cm k) (basis0 (cm+rest)))` — the SCALED full-register coset state
+--   `cosetStatePrep` produces factors as (value coset state on the TOP cm+rest wires) ⊗ (clean prep ancilla on
+--   the LOW cm+rest wires); the ancilla is an EXPLICIT `basis0` tensor factor, and the `prepDim = 2·(cm+rest)`
+--   register-shape is a documented `QState.cast` (pure Nat associativity, `prepDim cm rest ≠ (cm+rest)+(cm+rest)`
+--   defeq).  [A2] `bitRev_branch` / `permState_bitRev_cosetState` / `uc_eval_bitRevGate_cosetState`: the minimal
+--   BIT-ORDER adapter — `cosetState`'s MSB-first VALUE indexing vs R79 `cosetWindowLSBState`'s LSB `f_to_vec`
+--   layout differ by the `bitReverseVal` wire permutation `bitRevPerm`, realized as a REAL SWAP network
+--   (`WirePermSwapNetwork.wirePermSwapGate bits _ (bitRevPerm bits)`, no permGate); its `uc_eval` action turns
+--   the value-form coset state into the LSB-form `cosetWindowLSBState`.
+#check @FormalRV.Audit.GidneyEkera2021.EHMulScratchPrep.uc_eval_cosetStatePrep_factor
+#check @FormalRV.Audit.GidneyEkera2021.EHMulScratchPrep.uc_eval_bitRevGate_cosetState
+-- ★ REMAINING after R80-A (Deliverables B/C/D/E): compose the single-coset prep TWICE at wire offsets `1` and
+--   `1+bits` + a control NOT for the full contiguous-source prep (B, consumes `contigTwoCosetUniformStateAtMul_
+--   split_factor`); thread `contigTwoCosetPrep ; dataWireRouteGateAtMul ; expPlacementPrepAtMul` into ONE
+--   `uc_eval initGateWithScratch · basis0` (C); lift the R77/R79 success capstone over the clean prep scratch
+--   via `SQIRPort.prob_partial_meas_basis_kron_vec` (D — the clean-ancilla probability-preservation lemma EXISTS)
+--   → `…_from_zero_with_prepScratch` (E).  from-zero init is NOT yet closed; single-coset prep bridge is.
 -- ★ SUPERSEDED: the Round-70 `EHTwoBaseFoldSuccessAt.adapter_post_qft_physical_good_prob_ge_eighth_minus_error_
 --   partialWindow` capstone (which runs through the OLD At oracle and carries the multiplication-window exactness
 --   `numWin*wM=bits` implicitly via `eBaseDefaultV … numWin`) is now SUPERSEDED by the AtMul capstone above, which
