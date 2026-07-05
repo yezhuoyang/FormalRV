@@ -203,6 +203,7 @@ import FormalRV.Audit.GidneyEkera2021.EHMulSuccess
 import FormalRV.Audit.GidneyEkera2021.EHMulInitPrep
 import FormalRV.Audit.GidneyEkera2021.WirePermSwapNetwork
 import FormalRV.Audit.GidneyEkera2021.EHMulScratchPrep
+import FormalRV.Audit.GidneyEkera2021.EHMulFromZeroInit
 import FormalRV.Audit.GidneyEkera2021.EHLookupAddCosetBridge
 import FormalRV.Audit.GidneyEkera2021.ExpWindowPassModN
 import FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced
@@ -973,7 +974,9 @@ namespace FormalRV.Audit.GidneyEkera2021.SemanticLedger
 --   `contigTwoCosetUniformStateAtMul_split_factor`: summing the two coset windows through the (bilinear) tensor,
 --   the whole source = `|1⟩ ⊗ cosetWindowLSBState(0) ⊗ cosetWindowLSBState(1) ⊗ |0…0⟩`, where each
 --   `cosetWindowLSBState bits N cm k` is an ORDINARY single-coset uniform state in LSB layout on `bits` wires —
---   the object one `RunwayPrepCore.cosetStatePrep` prepares.  This is the reviewer's C fallback: the source is
+--   the object one `RunwayPrepCore.cosetStatePrep` prepares ONLY VIA the R80 scaling + clean-ancilla +
+--   bit-reversal bridge (`cosetStatePrep` alone gives a SCALED value-indexed state on `2·bits` wires).  This is
+--   the reviewer's C fallback: the source is
 --   factored into two contiguous coset factors + clean rest, isolating the remaining prep to two INDEPENDENT
 --   single-coset preps + a control NOT.
 #check @FormalRV.Audit.GidneyEkera2021.EHMulInitPrep.contigFunAtMul_factor
@@ -1008,6 +1011,16 @@ namespace FormalRV.Audit.GidneyEkera2021.SemanticLedger
 --   two single-coset preps at wire offsets `1` and `1+bits` + clean rest), then thread with `dataWireRouteGate
 --   AtMul` + `expPlacementPrepAtMul` into ONE `uc_eval initGateWithScratch · basis0`, then rebase the R77/R79
 --   capstone (`…_from_zero_with_prepScratch`) using the R81 clean-scratch prob lift.
+-- ★★ Round 82 Deliverable A (DONE) — the SINGLE-COSET LSB prep as a REAL circuit with EXPLICIT scratch
+--   (EHMulFromZeroInit.lean).  `singleCosetLSBPrepWithScratch cm rest N k … := cosetStatePrep ; (bit-reversal
+--   on the value half)`, a genuine `BaseUCom (prepDim cm rest)`; `uc_eval_singleCosetLSBPrepWithScratch`:
+--   `uc_eval singleCosetLSBPrepWithScratch · basis0 (prepDim cm rest) = colReindex (kron_vec (cosetWindowLSBState
+--   (cm+rest) N cm k) (basis0 (cm+rest)))` — value half = LSB coset state, ancilla half = EXPLICIT clean prep
+--   scratch (NOT dropped); `prepDim = 2·(cm+rest)` register-shape is an honest `colReindex` (= `QState.cast`).
+--   This CLOSES the R81 "uc_eval-under-dimension-cast" plumbing: composes R80 `uc_eval_cosetStatePrep_factor` +
+--   `uc_eval_bitRevGate_cosetState` via `CosetFactoringCircuitPrepared.uc_eval_dimcast_mul`/`colReindex_cast` +
+--   `SQIRPort.uc_eval_control_register_circuit_kron_vec` (bit-reversal acts on the LEFT/value factor).
+#check @FormalRV.Audit.GidneyEkera2021.EHMulFromZeroInit.uc_eval_singleCosetLSBPrepWithScratch
 -- ★ TOOL STATUS (R81): the LOW-WIRE / left-factor gate-embedding lemma already EXISTS —
 --   `FormalRV.QPE.PhaseKickback.uc_eval_control_register_circuit_kron_vec` (c : BaseUCom m) (χ ψ):
 --   `uc_eval (map_qubits id c : BaseUCom (m+anc)) · kron_vec χ ψ = kron_vec (uc_eval c · χ) ψ` (acts on the LEFT

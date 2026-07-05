@@ -289,7 +289,10 @@ noncomputable def contigTwoCosetUniformStateAtMul (wEmax wMmax bits N cm : Nat) 
   (bilinear) tensor, the whole source is `|1⟩ ⊗ cosetWindowLSBState(0) ⊗ cosetWindowLSBState(1) ⊗ |0…0⟩`
   (see `contigFunAtMul_factor`).  Each `cosetWindowLSBState bits N cm k` is an ORDINARY single-coset
   uniform state in LSB layout on `bits` wires — the object a single `RunwayPrepCore.cosetStatePrep`
-  (npar_H + window permGate, with its OWN ancilla) prepares.  The REMAINING C gap is the LSB-layout /
+  (npar_H + window permGate, with its OWN ancilla) prepares ONLY AFTER the R80 scaling + clean-ancilla +
+  bit-reversal bridge (`EHMulScratchPrep.uc_eval_cosetStatePrep_factor` + `uc_eval_bitRevGate_cosetState`);
+  `cosetStatePrep` itself outputs a SCALED, value-indexed coset state on `2·bits` wires, not this directly.
+  The REMAINING C gap is the LSB-layout /
   value-scaling / ancilla bridge from `cosetStatePrep`'s `cosetState` to `cosetWindowLSBState`, plus
   placing the two factors at wire offsets `1` and `1+bits`.  (Not welded here — this is the concrete
   factorization the reviewer asked for as the C fallback.) -/
@@ -354,7 +357,9 @@ theorem kron_finset_sum_right {a b : Nat} {ι : Type*} (φ : Matrix (Fin (2 ^ a)
     ordinary contiguous two-coset uniform state factors as
         |1⟩_control ⊗ cosetWindowLSBState(residue 0) ⊗ cosetWindowLSBState(residue 1) ⊗ |0…0⟩_rest,
     where each `cosetWindowLSBState bits N cm k` is an ORDINARY single-coset uniform state in LSB layout on
-    `bits` wires (the object a single `RunwayPrepCore.cosetStatePrep` prepares).  This is EXACTLY the
+    `bits` wires (the object a single `RunwayPrepCore.cosetStatePrep` prepares ONLY VIA the R80 scaling +
+    clean-ancilla + bit-reversal bridge — see `EHMulScratchPrep`; `cosetStatePrep` alone gives a SCALED
+    value-indexed state on `2·bits` wires).  This is EXACTLY the
     reviewer's Deliverable-C fallback: `contigTwoCosetUniformStateAtMul` factored into two contiguous coset
     factors plus clean rest, isolating the remaining prep to two INDEPENDENT single-coset preps + a control
     NOT.  Proof: per-branch `contigFunAtMul_factor` + bilinear distribution of the two coset sums through the
