@@ -197,6 +197,7 @@ import FormalRV.Audit.GidneyEkera2021.EHMulPartialWindow
 import FormalRV.Audit.GidneyEkera2021.EHMulFootprint
 import FormalRV.Audit.GidneyEkera2021.EHMulPass
 import FormalRV.Audit.GidneyEkera2021.EHMulInPlace
+import FormalRV.Audit.GidneyEkera2021.EHMulTwoCoset
 import FormalRV.Audit.GidneyEkera2021.EHLookupAddCosetBridge
 import FormalRV.Audit.GidneyEkera2021.ExpWindowPassModN
 import FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced
@@ -896,9 +897,26 @@ namespace FormalRV.Audit.GidneyEkera2021.SemanticLedger
 #check @FormalRV.Audit.GidneyEkera2021.EHMulInPlace.ehWindowInvPassReducedAtMul_roundTrip
 #check @FormalRV.Audit.GidneyEkera2021.EHMulInPlace.ehWindowInPlaceReducedAtMul_per_term
 #check @FormalRV.Audit.GidneyEkera2021.EHMulInPlace.ehWindowInPlaceReducedAtMul_per_term_residues
---   REMAINING: port the At state/off-bad/pmDist/QFT/capstone chain (Rounds 64-70) onto the new gate
---   `ehWindowInPlaceReducedAtMul` to reach the Round-70 ≥1/8 success theorem with `numWin*wM=bits` FULLY removed;
---   then the from-|0⟩ syntactic data-prep gate; coherent QFT only; EHNoWrap still a hypothesis; no resource counting.
+-- ★★★ Round 76 — the ONE-PASS TWO-COSET STATE / off-bad / pmDist stack ported onto the hbits-free gate
+--   `ehWindowInPlaceReducedAtMul` (EHMulTwoCoset.lean, 30 #verify_clean; port of Rounds 64-66 with the footprint
+--   `expMulInputAccOfV` [numWin*wM y-register] → `expMulInputAccOfVMul` [bits y-register], eBaseDefaultVMul :=
+--   1+2*(wEmax+wMmax)+(2*bits+1)+bits).  [A] cosetBandStateTwoAtMul / bandEmbed2AtMul / dataBandStateTwoAtMul +
+--   `ehWindowInPlaceReducedAtMul_on_cosetBandStateTwo` (the genuine uc_eval(Gate.toUCom(expTopIdxVMul)
+--   (ehWindowInPlaceReducedAtMul))·state action, via uc_eval_toUCom_acts_on_basis + R75 per_term).  [B] off-bad
+--   agreement `_onePass_twoCoset_offBad_univ` + `_phys_badMass_univ` (≤ 2·mulNumWin/2^cm) + total-mass eq.  [C] the
+--   exp-superposition wrapper + `_pre_qft_DataRelabelAgreeOff_R` + `_pre_qft_{phys,ideal}_badMass_R` + the KEY BAR
+--   `ehWindowInPlaceReducedAtMul_onePass_twoCoset_pmDist_le_R` — a pmDist bound ≤ √(4·((∑ₑ‖c e‖²)·(2·mulNumWin/2^cm)))
+--   on the ACTUAL new gate's uc_eval state, with NO `hbits : numWin*wM=bits`.
+#check @FormalRV.Audit.GidneyEkera2021.EHMulTwoCoset.ehWindowInPlaceReducedAtMul_on_cosetBandStateTwo
+#check @FormalRV.Audit.GidneyEkera2021.EHMulTwoCoset.ehWindowInPlaceReducedAtMul_onePass_twoCoset_offBad_univ
+#check @FormalRV.Audit.GidneyEkera2021.EHMulTwoCoset.ehWindowInPlaceReducedAtMul_onePass_twoCoset_phys_badMass_univ
+#check @FormalRV.Audit.GidneyEkera2021.EHMulTwoCoset.ehWindowInPlaceReducedAtMul_onePass_twoCoset_pre_qft_DataRelabelAgreeOff_R
+#check @FormalRV.Audit.GidneyEkera2021.EHMulTwoCoset.ehWindowInPlaceReducedAtMul_onePass_twoCoset_pmDist_le_R
+--   STATUS: hbits-free ONE-PASS pmDist CLOSED on the new gate; the fold / two-base / adapter-QFT / ≥1/8 success
+--   chain (Rounds 67-70) is still OPEN on the AtMul path.  The Round-70 success capstone
+--   (`EHTwoBaseFoldSuccessAt.…_partialWindow`) STILL runs through the OLD `At` (numWin*wM=bits-dependent) oracle
+--   and is NOT YET superseded — it will be marked superseded only once the AtMul fold/QFT/success capstone lands.
+--   THEN: the from-|0⟩ syntactic data-prep gate; coherent QFT only; EHNoWrap still a hypothesis; no resource counting.
 --   Also still open: the from-|0⟩ SYNTACTIC state-prep gate at the partial-window widths (the exponent
 --   leg is a real npar_H circuit; the DATA-coset leg still needs a proved wire-permutation prep gate — see the
 --   fixed-width `EHTwoBaseFoldSuccess` layout weld), and the semi-classical/recycled QFT resource variant.

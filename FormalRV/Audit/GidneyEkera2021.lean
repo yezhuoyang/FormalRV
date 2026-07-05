@@ -170,5 +170,8 @@ import FormalRV.Audit.GidneyEkera2021.EHMulFootprint
 -- — the drop-in replacement for ehWindowInPlaceReducedAt without numWin*wM=bits.
 import FormalRV.Audit.GidneyEkera2021.EHMulPass
 import FormalRV.Audit.GidneyEkera2021.EHMulInPlace
+-- Round 76: the one-pass two-coset STATE / off-bad / pmDist stack ported onto the hbits-free gate
+-- ehWindowInPlaceReducedAtMul (EHMulTwoCoset) — pmDist bound on the new gate with NO numWin*wM=bits.
+import FormalRV.Audit.GidneyEkera2021.EHMulTwoCoset
 import FormalRV.Shor.SelectedCosetDataRefute
 import FormalRV.Audit.GidneyEkera2021.SemanticLedger
