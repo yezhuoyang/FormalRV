@@ -1007,9 +1007,19 @@ namespace FormalRV.Audit.GidneyEkera2021.SemanticLedger
 -- ★ REMAINING after R80-A (Deliverables B/C/D/E): compose the single-coset prep TWICE at wire offsets `1` and
 --   `1+bits` + a control NOT for the full contiguous-source prep (B, consumes `contigTwoCosetUniformStateAtMul_
 --   split_factor`); thread `contigTwoCosetPrep ; dataWireRouteGateAtMul ; expPlacementPrepAtMul` into ONE
---   `uc_eval initGateWithScratch · basis0` (C); lift the R77/R79 success capstone over the clean prep scratch
---   via `SQIRPort.prob_partial_meas_basis_kron_vec` (D — the clean-ancilla probability-preservation lemma EXISTS)
+--   `uc_eval initGateWithScratch · basis0` (C); lift the R77/R79 success capstone over the clean prep scratch (D)
 --   → `…_from_zero_with_prepScratch` (E).  from-zero init is NOT yet closed; single-coset prep bridge is.
+-- ★★ Round 81 Deliverable C (DONE) — the clean-scratch measured-probability lift, HONESTLY.  Reviewer P1: the
+--   lift is NOT `SQIRPort.prob_partial_meas_basis_kron_vec` (that measures the WHOLE left factor of a `kron_vec
+--   a b`), whereas the capstone measures a CONTROL SUB-REGISTER of the core with prep scratch appended.  The
+--   correct lemma `EHMulScratchPrep.prob_partial_meas_kron_basis0` (m d anc y) (hmd : m ≤ d) (hy : y < 2^m):
+--   `prob_partial_meas (basis_vector (2^m) y) (kron_vec Ψ (basis0 anc)) = prob_partial_meas (basis_vector (2^m)
+--   y) Ψ` — measured `m`-qubit register a SUB-register of the `d`-qubit core `Ψ`, clean `anc`-qubit prep scratch
+--   appended on the RIGHT.  Proved from `prob_partial_meas_basis_vector`'s definition by reindexing the rest-sum
+--   over `Fin(2^(d-m)) × Fin(2^anc)` (`kron_vec_combine`); the scratch (`2^anc`) sum collapses to `1`
+--   (`basis0_normSq_sum`).  This is the tool that lets the from-|0…0⟩ capstone ignore the two `cosetStatePrep`
+--   scratch registers.
+#check @FormalRV.Audit.GidneyEkera2021.EHMulScratchPrep.prob_partial_meas_kron_basis0
 -- ★ SUPERSEDED: the Round-70 `EHTwoBaseFoldSuccessAt.adapter_post_qft_physical_good_prob_ge_eighth_minus_error_
 --   partialWindow` capstone (which runs through the OLD At oracle and carries the multiplication-window exactness
 --   `numWin*wM=bits` implicitly via `eBaseDefaultV … numWin`) is now SUPERSEDED by the AtMul capstone above, which

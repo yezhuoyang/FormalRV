@@ -26,13 +26,16 @@
 -/
 import FormalRV.Audit.GidneyEkera2021.EHMulInitPrep
 import FormalRV.Shor.GidneyInPlace.Capstone.RunwayPrepCore
+import FormalRV.Shor.MainAlgorithm.PostProcessingAndMeasurement.PartialMeasurementBasis
 import FormalRV.Verifier.ProofGate
 
 namespace FormalRV.Audit.GidneyEkera2021.EHMulScratchPrep
 
 open FormalRV.Framework
 open FormalRV.Framework (uc_eval kron_vec kron_vec_apply kron_vec_high kron_vec_low basis_vector
-  basis_vector_apply f_to_vec f_to_vec_lsb_testBit_eq_basis_bitReverse bitReverseVal)
+  basis_vector_apply f_to_vec f_to_vec_lsb_testBit_eq_basis_bitReverse bitReverseVal
+  kron_vec_combine kron_vec_normSq_apply_combine)
+open FormalRV.SQIRPort (prob_partial_meas prob_partial_meas_basis_vector partial_meas_index)
 open FormalRV.Shor.GidneyInPlace.ApproxOp (cosetState permState)
 open FormalRV.Shor.GidneyInPlace.CosetClass (cosetWindow mem_cosetWindow cosetWindow_card)
 open FormalRV.Shor.GidneyInPlace.Capstone.RunwayPrepCore
@@ -217,6 +220,83 @@ theorem uc_eval_bitRevGate_cosetState (bits N cm k : Nat) (hbits : 0 < bits) :
   rw [wirePermSwapGate_uc_eval bits hbits (bitRevPerm bits) (cosetValState bits N cm k)]
   exact permState_bitRev_cosetState bits N cm k
 
+/-! ### Deliverable C — clean-scratch measured-probability lift (SUB-register measurement).
+
+  For lifting the R77/R79 success capstone over the prep scratch: appending a clean `basis0 anc` factor to the
+  RIGHT of the full core state does NOT change the measured probability of a computational-basis outcome on a
+  CONTROL SUB-register (the top `m` of the core's `d` qubits).  NOTE: this is NOT
+  `SQIRPort.prob_partial_meas_basis_kron_vec` — that lemma measures the WHOLE left factor of `kron_vec a b`;
+  here the measured register is a sub-register and scratch is appended.  Proved from
+  `prob_partial_meas_basis_vector` by reindexing the rest-sum: only the `scratch = 0` slice survives. -/
+
+/-- The total Born mass of a clean-ancilla `basis0` register is `1`. -/
+theorem basis0_normSq_sum (anc : Nat) :
+    ∑ w : Fin (2 ^ anc), Complex.normSq (basis0 anc w 0) = 1 := by
+  rw [Finset.sum_eq_single (⟨0, Nat.two_pow_pos anc⟩ : Fin (2 ^ anc))]
+  · show Complex.normSq (basis_vector (2 ^ anc) 0 _ 0) = 1
+    rw [basis_vector_apply, if_pos rfl, Complex.normSq_one]
+  · intro w _ hw
+    show Complex.normSq (basis_vector (2 ^ anc) 0 w 0) = 0
+    rw [basis_vector_apply, if_neg (fun h => hw (Fin.ext h)), Complex.normSq_zero]
+  · intro h; exact absurd (Finset.mem_univ _) h
+
+/-- **★★★ Deliverable C — clean-scratch probability preservation (sub-register).**  Measuring the top `m`-qubit
+    control register (`m ≤ d`) of a `d`-qubit core state `Ψ` with a clean `anc`-qubit prep-scratch factor
+    appended on the right gives EXACTLY the same measured probability as measuring `Ψ` alone.  This is the tool
+    that lets the from-|0…0⟩ capstone ignore the two `cosetStatePrep` scratch registers.  Proof: both sides via
+    `prob_partial_meas_basis_vector`, reindex the LHS rest-sum over `Fin (2^(d-m)) × Fin (2^anc)` (via
+    `kron_vec_combine`), and the scratch (`2^anc`) sum collapses to `1` (`basis0_normSq_sum`) leaving the
+    `Ψ`-sum. -/
+theorem prob_partial_meas_kron_basis0 (m d anc y : Nat) (hmd : m ≤ d) (hy : y < 2 ^ m)
+    (Ψ : Matrix (Fin (2 ^ d)) (Fin 1) ℂ) :
+    prob_partial_meas (FormalRV.SQIRPort.basis_vector (2 ^ m) y) (kron_vec Ψ (basis0 anc))
+      = prob_partial_meas (FormalRV.SQIRPort.basis_vector (2 ^ m) y) Ψ := by
+  have hdvd1 : (2 ^ m : ℕ) ∣ 2 ^ d := pow_dvd_pow 2 hmd
+  have hdvd2 : (2 ^ m : ℕ) ∣ 2 ^ (d + anc) := pow_dvd_pow 2 (by omega)
+  have hq1 : (2 ^ d / 2 ^ m : ℕ) = 2 ^ (d - m) := Nat.pow_div hmd (by norm_num)
+  have hq2 : (2 ^ (d + anc) / 2 ^ m : ℕ) = 2 ^ ((d - m) + anc) := by
+    rw [Nat.pow_div (by omega) (by norm_num)]; congr 1; omega
+  have hqq : (2 ^ (d + anc) / 2 ^ m : ℕ) = (2 ^ d / 2 ^ m) * 2 ^ anc := by
+    rw [hq1, hq2, pow_add]
+  -- the joint-index decomposition: partial_meas_index (scaled) at a kron_vec_combine reindex
+  have hidx : ∀ (z : Fin (2 ^ (d - m))) (w : Fin (2 ^ anc)),
+      partial_meas_index hdvd2 ⟨y, hy⟩ (Fin.cast hq2.symm (kron_vec_combine z w))
+        = kron_vec_combine (partial_meas_index hdvd1 ⟨y, hy⟩ (Fin.cast hq1.symm z)) w := by
+    intro z w
+    apply Fin.ext
+    show y * (2 ^ (d + anc) / 2 ^ m) + (z.val * 2 ^ anc + w.val)
+        = (y * (2 ^ d / 2 ^ m) + z.val) * 2 ^ anc + w.val
+    rw [hqq]; ring
+  rw [prob_partial_meas_basis_vector y hy hdvd2 (kron_vec Ψ (basis0 anc))]
+  rw [prob_partial_meas_basis_vector (m_dim := 2 ^ m) (full_dim := 2 ^ d) y hy hdvd1 Ψ]
+  -- LHS: reindex the rest-sum over Fin (2^(d-m)) × Fin (2^anc), factor, collapse the scratch sum
+  have hL : (∑ w : Fin (2 ^ (d + anc) / 2 ^ m),
+        Complex.normSq ((kron_vec Ψ (basis0 anc)) (partial_meas_index hdvd2 ⟨y, hy⟩ w) 0))
+      = ∑ z : Fin (2 ^ (d - m)),
+          Complex.normSq (Ψ (partial_meas_index hdvd1 ⟨y, hy⟩ (Fin.cast hq1.symm z)) 0) := by
+    rw [← Fintype.sum_equiv ((FormalRV.Framework.kronEquiv (d - m) anc).trans (finCongr hq2.symm))
+          (fun p : Fin (2 ^ (d - m)) × Fin (2 ^ anc) =>
+            Complex.normSq ((kron_vec Ψ (basis0 anc))
+              (kron_vec_combine (partial_meas_index hdvd1 ⟨y, hy⟩ (Fin.cast hq1.symm p.1)) p.2) 0))
+          (fun w => Complex.normSq ((kron_vec Ψ (basis0 anc)) (partial_meas_index hdvd2 ⟨y, hy⟩ w) 0))
+          (fun p => by
+            rw [Equiv.trans_apply]
+            show Complex.normSq ((kron_vec Ψ (basis0 anc))
+                  (kron_vec_combine (partial_meas_index hdvd1 ⟨y, hy⟩ (Fin.cast hq1.symm p.1)) p.2) 0)
+              = Complex.normSq ((kron_vec Ψ (basis0 anc))
+                  (partial_meas_index hdvd2 ⟨y, hy⟩ (finCongr hq2.symm (kron_vec_combine p.1 p.2))) 0)
+            rw [finCongr_apply, hidx p.1 p.2])]
+    simp_rw [kron_vec_normSq_apply_combine]
+    rw [Fintype.sum_prod_type]
+    simp_rw [← Finset.mul_sum, basis0_normSq_sum, mul_one]
+  rw [hL]
+  -- RHS: reindex over Fin (2^(d-m))
+  exact (Fintype.sum_equiv (finCongr hq1.symm)
+    (fun z : Fin (2 ^ (d - m)) =>
+      Complex.normSq (Ψ (partial_meas_index hdvd1 ⟨y, hy⟩ (Fin.cast hq1.symm z)) 0))
+    (fun z => Complex.normSq (Ψ (partial_meas_index hdvd1 ⟨y, hy⟩ z) 0))
+    (fun z => by rw [finCongr_apply]))
+
 /-! ### Verification. -/
 
 #verify_clean FormalRV.Audit.GidneyEkera2021.EHMulScratchPrep.cosetState_scale_factor
@@ -224,5 +304,6 @@ theorem uc_eval_bitRevGate_cosetState (bits N cm k : Nat) (hbits : 0 < bits) :
 #verify_clean FormalRV.Audit.GidneyEkera2021.EHMulScratchPrep.bitRev_branch
 #verify_clean FormalRV.Audit.GidneyEkera2021.EHMulScratchPrep.permState_bitRev_cosetState
 #verify_clean FormalRV.Audit.GidneyEkera2021.EHMulScratchPrep.uc_eval_bitRevGate_cosetState
+#verify_clean FormalRV.Audit.GidneyEkera2021.EHMulScratchPrep.prob_partial_meas_kron_basis0
 
 end FormalRV.Audit.GidneyEkera2021.EHMulScratchPrep
