@@ -206,6 +206,7 @@ import FormalRV.Audit.GidneyEkera2021.EHMulScratchPrep
 import FormalRV.Audit.GidneyEkera2021.EHMulFromZeroInit
 import FormalRV.Audit.GidneyEkera2021.EHMulTwoCosetPrep
 import FormalRV.Audit.GidneyEkera2021.EHMulTwoCosetPlacement
+import FormalRV.Audit.GidneyEkera2021.EHMulFromZeroCapstone
 import FormalRV.Audit.GidneyEkera2021.EHLookupAddCosetBridge
 import FormalRV.Audit.GidneyEkera2021.ExpWindowPassModN
 import FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced
@@ -1071,9 +1072,34 @@ namespace FormalRV.Audit.GidneyEkera2021.SemanticLedger
 #check @FormalRV.Audit.GidneyEkera2021.EHMulTwoCosetPlacement.uc_eval_twoCosetInterleavedPrep
 #check @FormalRV.Audit.GidneyEkera2021.EHMulTwoCosetPlacement.uc_eval_twoCosetInterleavedPrepTC
 #check @FormalRV.Audit.GidneyEkera2021.EHMulTwoCosetPlacement.uc_eval_contigTwoCosetPrepWithScratch
--- ★ REMAINING above the from-|0…0⟩ prep: fold the prepared two-coset source into the QPE success capstone
---   (rebase `…_from_zero` via `prob_partial_meas_kron_basis0`, dropping the clean 2·(cm+rest) scratch); concrete
---   EHNoWrap; semi-classical / recycled QFT; resource counting.  All out of THIS file's immediate scope.
+-- ★★ Round 87 (SOURCE-STATE EQUALITY of the two files, EHMulFromZeroCapstone.lean) — the R86 prep and the R77
+--   capstone were only KNOWN (in the reader's head) to prepare the same two-coset source; R86 emits it on register
+--   `1+(bits+(bits+restDim))`, the capstone (`ehTwoBaseAtMulInitState`) consumes it on `eBaseDefaultVMul`.  This
+--   round DISCHARGES that gap with a genuine state+dim weld (the crux the file headers flagged OPEN).  All
+--   `#verify_clean`:
+--   [crux] `contigSum_width_recast` — the split-factor coset sum at width `1+(bits+(bits+restDim))`, transported by
+--     ONE register cast `colReindex hdim`, IS `contigTwoCosetUniformStateAtMul wEmax wMmax bits N cm` at width
+--     `eBaseDefaultVMul`.  `contigFunAtMul` is width-agnostic ⇒ the cast passes through ∑/•/f_to_vec (R86
+--     `colReindex_{sum,smul,f_to_vec}`); restDim forced = `1+2·(wEmax+wMmax)+bits`.
+--   [consumes] `sourceBand_recast` (R86 source band ⊗-cast = capstone source), `colReindex_kron_left` (recast the
+--     LEFT/core factor of a kron, scratch untouched), `contigTwoCosetPrepWithScratch_source_recast` (the R86 prep
+--     CIRCUIT, cast, IS `contigTwoCosetUniformStateAtMul ⊗ (clean 2·(cm+rest) scratch)`).  The two files now
+--     provably compose at the SOURCE level.
+#check @FormalRV.Audit.GidneyEkera2021.EHMulFromZeroCapstone.contigSum_width_recast
+#check @FormalRV.Audit.GidneyEkera2021.EHMulFromZeroCapstone.contigTwoCosetPrepWithScratch_source_recast
+-- ★ REMAINING to reach `…_from_zero_with_prepScratch` (honest, precise — the workflow-confirmed missing infra):
+--   (1) INIT GATE + weld (Deliv A/B): assemble `ehTwoBaseAtMulInitGateWithScratch` and prove `uc_eval · basis0 =
+--     kron (ehTwoBaseAtMulInitState) (basis0 (2·bits))`.  NOW UNBLOCKED by the source equality — and the layout
+--     needs NO SWAP network: at prep time the exp band and the 2·bits scratch are BOTH `basis0`, so they
+--     reassociate freely (`basis0_split`), letting the standard `expPlacementPrepAtMul` (exp adjacent to data) run
+--     after the prep+route with scratch as the rightmost clean factor.  Needs: control_register gate-lifts (EXIST)
+--     + `colReindex_kron_left` (BUILT) + a few basis0/kron-assoc casts.
+--   (2) PIPELINE-LIFT over scratch (Deliv C): commute oracle ; cosetBandSwap `permState` ; adapterDim `colReindex`
+--     ; bit-reversal ; two-register QFT past the right scratch factor, then `prob_partial_meas_kron_basis0` (DONE)
+--     strips it.  Gate stages lift by control_register; `colReindex` stage by `colReindex_kron_left` (BUILT); the
+--     ONE genuinely-new structural lemma is `permState`-of-a-scratch-fixing-perm-over-kron.  Then (Deliv D) is a
+--     thin adapter over `…_from_wireLayoutInput`.
+--   Plus (out of scope): concrete EHNoWrap; semi-classical / recycled QFT; same-object resource counting.
 -- ★ TOOL STATUS (R81): the LOW-WIRE / left-factor gate-embedding lemma already EXISTS —
 --   `FormalRV.QPE.PhaseKickback.uc_eval_control_register_circuit_kron_vec` (c : BaseUCom m) (χ ψ):
 --   `uc_eval (map_qubits id c : BaseUCom (m+anc)) · kron_vec χ ψ = kron_vec (uc_eval c · χ) ψ` (acts on the LEFT
