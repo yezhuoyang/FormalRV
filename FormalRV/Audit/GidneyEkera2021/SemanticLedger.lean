@@ -1053,15 +1053,27 @@ namespace FormalRV.Audit.GidneyEkera2021.SemanticLedger
 --   (`uc_eval (toUCom 1 (Gate.X 0)) · basis0 1 = f_to_vec 1 (fun _=>true)`, via `uc_eval_toUCom_acts_on_basis`).
 #check @FormalRV.Audit.GidneyEkera2021.EHMulTwoCosetPlacement.singleCosetLSBPrepClean_wellTyped
 #check @FormalRV.Audit.GidneyEkera2021.EHMulTwoCosetPlacement.uc_eval_ctrlX_basis0
--- ★ REMAINING for full B (interleaved placement theorem `uc_eval twoCosetInterleavedPrep · basis0 =
---   interleavedSumState`): ASSEMBLE the above — control-`X` (via `uc_eval_control_register_circuit_kron_vec` +
---   `uc_eval_ctrlX_basis0` + `basis0_split`) + `singleCosetLSBPrepClean` for residue 0 on block `[1,1+(bits+bits))`
---   (map_qubits (1+·)∘id, via `uc_eval_map_qubits_shift_kron_vec`) + residue 1 on the next block
---   (map_qubits (1+·)∘((bits+bits)+·)∘id), keeping right-association; the branch nested-krons combine
---   (`f_to_vec_kron_split`) to `f_to_vec interleavedFun`, summed = `interleavedSumState` — modulo a dim-form cast
---   (`1+((bits+bits)+((bits+bits)+restDim))` vs `totalTC = (1+(bits+(bits+restDim)))+2·bits`).  Then compose with
---   `reorderGateTwoCoset` (C), data route + exp prep (D), capstone rebase via `prob_partial_meas_kron_basis0` (E).
---   from-zero init NOT yet closed; every placement building block IS proved.
+-- ★★★ Round 86 (placement + FULL from-|0…0⟩ two-coset prep, EHMulTwoCosetPlacement.lean) — the R85 foundations
+--   are now ASSEMBLED into the placement theorem and the full prep.  Three headlines, all `#verify_clean`:
+--   [B] `uc_eval_twoCosetInterleavedPrep` — the REAL circuit `twoCosetInterleavedPrep` (control-`X` ;
+--     `singleCosetLSBPrepClean(0)` on `[1,1+(bits+bits))` via map_qubits (1+·)∘id ; `singleCosetLSBPrepClean(1)`
+--     on the next block via map_qubits (1+·)∘((bits+bits)+·)∘id) carries `|0…0⟩` to the NATURAL nested-kron
+--     `|1⟩ ⊗ (cw0 ⊗ s0) ⊗ (cw1 ⊗ s1) ⊗ |0…0⟩_rest` at dim `1+((bits+bits)+((bits+bits)+restDim))`.
+--   [C] `uc_eval_twoCosetInterleavedPrepTC` (THE REVIEWER'S MINIMUM BAR) — the SAME circuit cast ONCE onto the
+--     `totalTC` register: `uc_eval twoCosetInterleavedPrepTC · basis0 (totalTC) = interleavedSumState` VERBATIM.
+--     The edge `colReindex` distributes through the coset-window double sum (`colReindex_sum`/`_smul`) onto each
+--     `interleavedFun` branch (`interleaved_branch_natural` welds the natural nested-kron = `f_to_vec interleavedFun`;
+--     `colReindex_f_to_vec` recasts the dim-form).
+--   [D] `uc_eval_contigTwoCosetPrepWithScratch` — the FULL prep `contigTwoCosetPrepWithScratch` (interleaved prep ;
+--     `reorderGateTwoCoset`, no cast) carries `|0…0⟩` to `(|1⟩ ⊗ cw0 ⊗ cw1 ⊗ |0…0⟩_rest) ⊗ (clean 2·(cm+rest)
+--     scratch)`, composing [C] with the R83 reorder core `uc_eval_reorderGate_interleaved`.  The from-|0…0⟩
+--     two-coset contiguous-source prep with EXPLICIT scratch is now CLOSED as a real `uc_eval` circuit.
+#check @FormalRV.Audit.GidneyEkera2021.EHMulTwoCosetPlacement.uc_eval_twoCosetInterleavedPrep
+#check @FormalRV.Audit.GidneyEkera2021.EHMulTwoCosetPlacement.uc_eval_twoCosetInterleavedPrepTC
+#check @FormalRV.Audit.GidneyEkera2021.EHMulTwoCosetPlacement.uc_eval_contigTwoCosetPrepWithScratch
+-- ★ REMAINING above the from-|0…0⟩ prep: fold the prepared two-coset source into the QPE success capstone
+--   (rebase `…_from_zero` via `prob_partial_meas_kron_basis0`, dropping the clean 2·(cm+rest) scratch); concrete
+--   EHNoWrap; semi-classical / recycled QFT; resource counting.  All out of THIS file's immediate scope.
 -- ★ TOOL STATUS (R81): the LOW-WIRE / left-factor gate-embedding lemma already EXISTS —
 --   `FormalRV.QPE.PhaseKickback.uc_eval_control_register_circuit_kron_vec` (c : BaseUCom m) (χ ψ):
 --   `uc_eval (map_qubits id c : BaseUCom (m+anc)) · kron_vec χ ψ = kron_vec (uc_eval c · χ) ψ` (acts on the LEFT
