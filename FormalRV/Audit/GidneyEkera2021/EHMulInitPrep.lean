@@ -1,21 +1,33 @@
 /-
-  FormalRV.Audit.GidneyEkera2021.EHMulInitPrep — the FROM-|0…0⟩ SYNTACTIC INITIALIZATION weld for the
-  hbits-free AtMul success capstone.
+  FormalRV.Audit.GidneyEkera2021.EHMulInitPrep — PARTIAL from-|0…0⟩ initialization work for the hbits-free
+  AtMul success capstone.  This file does NOT yet close a full from-|0…0⟩ syntactic init circuit — see the
+  HONEST STATUS below.
 
   Round 77 closed the coherent-QFT `≥1/8−error` theorem
   `adapter_post_qft_physical_good_prob_ge_eighth_minus_error_partialWindowAtMul` (in `EHMulSuccess`), but it
-  starts from the prepared SEMANTIC input `foldIdealStateAtMul … (cFlatV … ehInput) 0`.  This file welds a real
-  initialization circuit that produces that state from `|0…0⟩`, following the fixed-width `At` templates in
-  `EHTwoBaseFoldSuccess` (footprint `numWin*wM → bits`, `At → AtMul`), with the KEY change that the data-layout
-  permutation is a REAL wire-induced basis permutation `wireBasisPerm dim π` for a CONCRETE wire routing `π`
-  defined here (NOT `Fintype.equivOfCardEq` / `Equiv.extendSubtype`).
+  starts from the prepared SEMANTIC input `foldIdealStateAtMul … (cFlatV … ehInput) 0`.  This file takes two
+  honest steps toward preparing that input from `|0…0⟩`, following the fixed-width `At` templates in
+  `EHTwoBaseFoldSuccess` (footprint `numWin*wM → bits`, `At → AtMul`).
+
+  HONEST STATUS (from-|0…0⟩ syntactic init is PARTIAL, not closed):
+   • EXPONENT leg — CLOSED: `expPlacementPrepAtMul` is a REAL `map_qubits`/`npar_H Le` `uc_eval` circuit that
+     prepares the exponent register from `|0…0⟩` (Deliverable B).
+   • DATA-band layout — CONCRETE but SEMANTIC: the data band is exhibited as `permState (wireBasisPerm dim π)`
+     of the ordinary contiguous two-coset state, where `π := dataWireRouteAtMul` is a CONCRETE wire routing
+     (NOT `Fintype.equivOfCardEq` / `Equiv.extendSubtype`), via the proven wire action `permState_wireBasisPerm_
+     f_to_vec` (Deliverable C).  This is a `permState`, i.e. an INDUCED BASIS PERMUTATION — NOT yet a `uc_eval`
+     gate.
+   • DATA-band from-|0…0⟩ GATE — OPEN: collapsing that `permState` into a real `uc_eval` gate (a SWAP network for
+     `dataWireRouteAtMul`) and the syntactic contiguous coset prep (`cosetStatePrep`) are NOT done here.  The
+     capstone `…_from_wireLayoutInput` therefore has its data band as the wire-layout `permState` placement of a
+     SEMANTIC contiguous coset state, NOT `uc_eval initGate * basis0`.
 
   Deliverables:
    • [A] `foldIdealStateAtMul_zero_eq_kron` — the exponent-register kron factorization of the pass-0 ideal state.
-   • [B] `expPlacementPrepAtMul` + `expPlacementPrepAtMul_weld` — a real `map_qubits`/`npar_H Le` circuit on the
-     exponent register (data band untouched).
-   • [C] `dataWireRouteAtMul` (a CONCRETE `π : Equiv.Perm (Fin (eBaseDefaultVMul …))`), `dataWireRouteAtMul_index`
-     (the wire-index theorem), and the layout weld `dataBandStateTwoAtMul_wire_layout_weld` via `wireBasisPerm`.
+   • [B] `expPlacementPrepAtMul` + `expPlacementPrepAtMul_weld` — the real exponent-leg circuit (data band untouched).
+   • [C] `dataWireRouteAtMul` (concrete `π : Equiv.Perm (Fin (eBaseDefaultVMul …))`) + `dataBandStateTwoAtMul_wire_
+     layout_weld` (data band = `permState (wireBasisPerm dim π)` of the contiguous source).
+   • [E/F] `…_from_wireLayoutInput` — the R77 bound re-based on `expPlacementPrep(circuit) ⊗ (wire-layout placement)`.
 
   Kernel-clean: no `sorry`, no `native_decide`, no axioms beyond the prelude.  Coherent ideal QFT scope only.
 -/
