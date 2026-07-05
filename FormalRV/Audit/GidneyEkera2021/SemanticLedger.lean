@@ -207,6 +207,7 @@ import FormalRV.Audit.GidneyEkera2021.EHMulFromZeroInit
 import FormalRV.Audit.GidneyEkera2021.EHMulTwoCosetPrep
 import FormalRV.Audit.GidneyEkera2021.EHMulTwoCosetPlacement
 import FormalRV.Audit.GidneyEkera2021.EHMulFromZeroCapstone
+import FormalRV.Audit.GidneyEkera2021.EHMulConcreteCapstone
 import FormalRV.Audit.GidneyEkera2021.EHLookupAddCosetBridge
 import FormalRV.Audit.GidneyEkera2021.ExpWindowPassModN
 import FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced
@@ -1152,5 +1153,26 @@ namespace FormalRV.Audit.GidneyEkera2021.SemanticLedger
 --   fixed-width `EHTwoBaseFoldSuccess` layout weld), and the semi-classical/recycled QFT resource variant.
 --   (4) SAME-OBJECT RESOURCE weld (no resource counting until correct through QFT/success).
 --   (5) the semi-classical/recycling QFT variant vs. the coherent control QFT used here.
+-- ★★★ Round 89 — the GE2021-FACING PACKAGING of the Round-88 from-|0…0⟩ physical success capstone
+--   (EHMulConcreteCapstone.lean, `#verify_clean` ACCEPTS).  `ehMul_from_zero_prepScratch_success_concrete`
+--   restates the Round-88 conclusion VERBATIM (same `≥ 1/8 − 2·(nY+nX)·√(4·(2·mulNumWin/2^cm))` bound on the
+--   LITERAL syntactic init `ehTwoBaseAtMulInitGateWithScratch` ; oracle `ehTwoBaseWindowedInPlaceReducedFoldAtMul`
+--   ; `permState (liftPermLowFix (cosetBandSwapVMul …))` ; adapterDim `colReindex` ; control bit-reversal
+--   `flatControlBitReverse` ; coherent two-register QFT `liftedTwoRegQFT` — all lifted over the `2·(cm+rest)`
+--   prep scratch), but at the CANONICAL GE2021 exponent schedule (`wX = widthsOf (ℓ+m) wEmax`,
+--   `wY = widthsOf ℓ wEmax`, `nX = numWindows (ℓ+m) wEmax`, `nY = numWindows ℓ wEmax`,
+--   `restDim = 1+2·(wEmax+wMmax)+(cm+rest)`).  The assumptions are REDUCED to: (a) the packaged mechanical
+--   bundle `EHMulConcreteSideConditions` (positivity, the two modular-inverse relations, register-budget fits,
+--   footprint-width match) — NO analytic content; PLUS (b) the SINGLE analytic order-size assumption
+--   `EHNoWrap S := 2^(ℓ+m)+2^ℓ·d ≤ S.r` (a lower bound on the multiplicative order `r`), which is NOT a
+--   circuit-semantics gap and NOT derivable from `EHWeldSetting` — witnessed theorem-shaped by
+--   `ge2021_rsa_no_wrap_incompatible` (FALSE for the old `ℓ=m` RSA specialization; GE2021 makes it satisfiable
+--   via `ℓ = m−20`).  The `≥1/8` core follows from `EHNoWrap` ALONE (`GroupDominatesEhProb_of_noWrap`, clean).
+--   This is PACKAGING (no new oracle machinery, no resource counting, no abstract prepared-state wrapper).
+--   From-|0…0⟩ coherent-QFT SEMANTIC correctness is CLOSED modulo (a) the bundle and (b) `EHNoWrap`.
+#check @FormalRV.Audit.GidneyEkera2021.EHMulConcreteCapstone.ehMul_from_zero_prepScratch_success_concrete
+-- ★ EXPLICITLY STILL OPEN (out of scope of this packaging): concrete `EHNoWrap` / order-size discharge for RSA
+--   instances (a number-theoretic fact about `r`, not a circuit obligation); the semi-classical / recycled-QFT
+--   variant (paper-resource fidelity); same-object resource counting through QFT/success; the physical / QEC layer.
 
 end FormalRV.Audit.GidneyEkera2021.SemanticLedger
