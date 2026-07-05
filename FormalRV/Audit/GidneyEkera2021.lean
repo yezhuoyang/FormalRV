@@ -177,5 +177,9 @@ import FormalRV.Audit.GidneyEkera2021.EHMulTwoCoset
 -- (EHMulFoldTwoBase, EHMulSuccess) — the Round-70 coherent-QFT success theorem with numWin*wM=bits FULLY removed.
 import FormalRV.Audit.GidneyEkera2021.EHMulFoldTwoBase
 import FormalRV.Audit.GidneyEkera2021.EHMulSuccess
+-- Round 78: the from-|0…0⟩ initialization weld for the AtMul capstone (EHMulInitPrep) — exponent leg a real
+-- npar_H circuit; data-band layout a CONCRETE wireBasisPerm placement (not equivOfCardEq).  Syntactic contig
+-- coset prep + wire-perm-as-gate (Deliverable D) remain blocked on permGate ancilla headroom.
+import FormalRV.Audit.GidneyEkera2021.EHMulInitPrep
 import FormalRV.Shor.SelectedCosetDataRefute
 import FormalRV.Audit.GidneyEkera2021.SemanticLedger

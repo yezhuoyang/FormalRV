@@ -200,6 +200,7 @@ import FormalRV.Audit.GidneyEkera2021.EHMulInPlace
 import FormalRV.Audit.GidneyEkera2021.EHMulTwoCoset
 import FormalRV.Audit.GidneyEkera2021.EHMulFoldTwoBase
 import FormalRV.Audit.GidneyEkera2021.EHMulSuccess
+import FormalRV.Audit.GidneyEkera2021.EHMulInitPrep
 import FormalRV.Audit.GidneyEkera2021.EHLookupAddCosetBridge
 import FormalRV.Audit.GidneyEkera2021.ExpWindowPassModN
 import FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced
@@ -932,6 +933,30 @@ namespace FormalRV.Audit.GidneyEkera2021.SemanticLedger
 #check @FormalRV.Audit.GidneyEkera2021.EHMulSuccess.adapter_post_qft_pmDist_leAtMul
 #check @FormalRV.Audit.GidneyEkera2021.EHMulSuccess.adapter_post_qft_group_fibre_good_transferAtMul
 #check @FormalRV.Audit.GidneyEkera2021.EHMulSuccess.adapter_post_qft_physical_good_prob_ge_eighth_minus_error_partialWindowAtMul
+-- ★★ Round 78 — the from-|0…0⟩ INITIALIZATION weld for the hbits-free AtMul capstone (EHMulInitPrep.lean).
+--   STATUS DISTINCTION (per reviewer): PREPARED-INPUT semantic success is CLOSED (Round 77, from
+--   `foldIdealStateAtMul … 0`).  from-|0…0⟩ SYNTACTIC init is now PARTIAL:
+--     • [A] `foldIdealStateAtMul_zero_eq_kron` — the pass-0 ideal state factors as (two-coset data band) ⊗
+--       (uniform exponent superposition).
+--     • [B, EXPONENT LEG CLOSED] `expPlacementPrepAtMul` (a REAL `map_qubits (npar_H Le)` circuit) +
+--       `expPlacementPrepAtMul_weld` — the exponent register IS prepared from `|0…0⟩` by a genuine uc_eval gate.
+--     • [C, DATA LAYOUT = CONCRETE WIRE PERM] `dataWireRouteAtMul` (a CONCRETE `Equiv.Perm (Fin eBaseDefaultVMul)`
+--       routing contiguous coset bits → the interleaved augend / bits-wide y-register / control positions) +
+--       `dataBandStateTwoAtMul_wire_layout_weld`: the data band = `permState (wireBasisPerm … dataWireRouteAtMul)`
+--       of the ordinary CONTIGUOUS two-coset state — a REAL wire-induced basis permutation (via
+--       `permState_wireBasisPerm_f_to_vec`), NOT `Fintype.equivOfCardEq`/`extendSubtype`.  (This is the fix the
+--       old `dataLayoutPerm` lacked.)
+#check @FormalRV.Audit.GidneyEkera2021.EHMulInitPrep.foldIdealStateAtMul_zero_eq_kron
+#check @FormalRV.Audit.GidneyEkera2021.EHMulInitPrep.expPlacementPrepAtMul_weld
+#check @FormalRV.Audit.GidneyEkera2021.EHMulInitPrep.dataBandStateTwoAtMul_wire_layout_weld
+#check @FormalRV.Audit.GidneyEkera2021.EHMulInitPrep.adapter_post_qft_physical_good_prob_ge_eighth_minus_error_partialWindowAtMul_from_wireLayoutInput
+-- ★ from-|0…0⟩ DATA LEG still OPEN: the `…_from_wireLayoutInput` capstone's data band is the `permState
+--   (wireBasisPerm)` PLACEMENT of a SEMANTIC contiguous two-coset state — the syntactic contiguous coset prep
+--   (`cosetStatePrep`×2 from `|0…0⟩`) AND collapsing the `permState` into a real `uc_eval (permGate)` gate
+--   (Deliverable D) are BLOCKED: `permGate_wellTyped` needs `reg.length ≤ anc.length + 1`, but a full-support
+--   permutation of the tight `eBaseDefaultVMul`-qubit data band has no ancilla headroom (`eBaseDefaultVMul ≤ 0+1`
+--   is false).  Needs either scratch headroom on the data band or a bounded-width swap-network decomposition of
+--   `dataWireRouteAtMul`.  So the FULL from-|0…0⟩ syntactic init is NOT closed — only the exponent leg is.
 -- ★ SUPERSEDED: the Round-70 `EHTwoBaseFoldSuccessAt.adapter_post_qft_physical_good_prob_ge_eighth_minus_error_
 --   partialWindow` capstone (which runs through the OLD At oracle and carries the multiplication-window exactness
 --   `numWin*wM=bits` implicitly via `eBaseDefaultV … numWin`) is now SUPERSEDED by the AtMul capstone above, which
