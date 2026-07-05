@@ -619,7 +619,7 @@ theorem expWindowStepOfAtMul_branch_step (A : Adder) (w : Nat → Nat)
       exact (expMulInputOfVMul_low A wEmax wMmax bits Le y e _
         (by unfold ulookup_ctrl_idx ulookup_address_idx; omega)
         (by unfold ulookup_address_idx; omega)).symm
-    · push_neg at hplo
+    · push Not at hplo
       by_cases hphi : ∃ i, i < w k ∧ p = ulookup_address_idx ((mulWidths bits wMmax) j + i)
       · obtain ⟨i, hi, rfl⟩ := hphi
         rw [hg7_frame _ (fun i' hi' => by unfold ulookup_address_idx; omega),
@@ -627,7 +627,7 @@ theorem expWindowStepOfAtMul_branch_step (A : Adder) (w : Nat → Nat)
         exact (expMulInputOfVMul_low A wEmax wMmax bits Le y e _
           (by unfold ulookup_ctrl_idx ulookup_address_idx; omega)
           (by unfold ulookup_address_idx; omega)).symm
-      · push_neg at hphi
+      · push Not at hphi
         have hp_ne_pos : ∀ l, l < bits →
             p ≠ A.addendIdx (1 + 2 * (wEmax + wMmax)) l :=
           fun l hl heq =>

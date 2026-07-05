@@ -166,5 +166,9 @@ import FormalRV.Audit.GidneyEkera2021.EHMulPartialWindow
 -- Round 72: build the circuit object removing numWin*wM=bits at its root — the bits-wide variable-mul footprint
 -- + the swap leg (no hbits) + the variable-mul step skeleton (EHMulFootprint).
 import FormalRV.Audit.GidneyEkera2021.EHMulFootprint
+-- Round 75: the hbits-free variable-mul reduced-pass + in-place-multiply oracle path (EHMulPass, EHMulInPlace)
+-- — the drop-in replacement for ehWindowInPlaceReducedAt without numWin*wM=bits.
+import FormalRV.Audit.GidneyEkera2021.EHMulPass
+import FormalRV.Audit.GidneyEkera2021.EHMulInPlace
 import FormalRV.Shor.SelectedCosetDataRefute
 import FormalRV.Audit.GidneyEkera2021.SemanticLedger

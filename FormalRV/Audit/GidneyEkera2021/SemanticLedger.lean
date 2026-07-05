@@ -195,6 +195,8 @@ import FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldAdapterWeldAt
 import FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldSuccessAt
 import FormalRV.Audit.GidneyEkera2021.EHMulPartialWindow
 import FormalRV.Audit.GidneyEkera2021.EHMulFootprint
+import FormalRV.Audit.GidneyEkera2021.EHMulPass
+import FormalRV.Audit.GidneyEkera2021.EHMulInPlace
 import FormalRV.Audit.GidneyEkera2021.EHLookupAddCosetBridge
 import FormalRV.Audit.GidneyEkera2021.ExpWindowPassModN
 import FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced
@@ -876,10 +878,27 @@ namespace FormalRV.Audit.GidneyEkera2021.SemanticLedger
 --   and reading the mul digit from the `bits`-wide y-register via `windowV_testBit`.
 #check @FormalRV.Audit.GidneyEkera2021.EHMulStep.ExpStepInvVMul_init
 #check @FormalRV.Audit.GidneyEkera2021.EHMulStep.expWindowStepOfAtMul_branch_step
---   REMAINING (Round 74 Deliverables D/E): the variable-mul PASS fold `expWindowPassOfAtMul` over `j <
---   mulNumWin bits wMmax` (mirror `expWindowStepOfAt_fold_acc`) accumulating the branch sum, then the pass
---   residue `≡ g_k^windowV·y (mod N)` via `mulWindowedExpansion` — then the variable-mul reduced in-place multiply
---   on the bits-wide footprint using `accYSwapVMul_expMulInputAccOfVMul`, DISCHARGING `numWin*wM=bits` end-to-end.
+-- ★★★ Round 75 — the hbits-free variable-mul REDUCED-PASS + IN-PLACE-MULTIPLY oracle path (EHMulPass.lean +
+--   EHMulInPlace.lean): the drop-in replacement for `ehWindowInPlaceReducedAt` with NO `numWin*wM=bits`.
+--   [A] `expWindowStepOfAtMul_reducedRow_branch_step` (branch_step specialized at `expTableModNMul`, increment
+--   `(g_k^windowV·2^(prefixW mulWidths j)·windowV mulWidths y j)%N`).  [B] the pass fold `expWindowPassOfAtMul`
+--   over `j < mulNumWin bits wMmax` + `expWindowPassOfAtMul_decode_branch_sum_acc` + reduced-pass wrapper
+--   `ehWindowPassReducedAtMul_decode_branch_sum_acc`.  [C] the RESIDUE COLLAPSE `mulReducedSum_residue`
+--   (`(∑_l (C·2^(prefixW mulWidths l)·windowV mulWidths y l)%N)%N = (C·y)%N` via `mulWindowedExpansion` — the
+--   hbits-free replacement for `(2^wM)^numWin=2^bits`) + `ehWindowPassReducedAtMul_decode_residue`.  [D] the
+--   inverse table/pass `expTableInvModNMul` + `ehWindowInvPassReducedAtMul_roundTrip`.  [E] the in-place gate
+--   `ehWindowInPlaceReducedAtMul` (fwd ; accYSwap ; inv) + `ehWindowInPlaceReducedAtMul_per_term` + the CAPSTONE
+--   `ehWindowInPlaceReducedAtMul_per_term_residues` (result register ≡ `(g_k^windowV·y)%N`, cleared acc ≡ 0 mod N,
+--   via inverse pairing; NO hbits).  The hbits-free analogue of `ehWindowInPlaceReducedAt_per_term_residues`.
+#check @FormalRV.Audit.GidneyEkera2021.EHMulPass.expWindowStepOfAtMul_reducedRow_branch_step
+#check @FormalRV.Audit.GidneyEkera2021.EHMulPass.mulReducedSum_residue
+#check @FormalRV.Audit.GidneyEkera2021.EHMulPass.ehWindowPassReducedAtMul_decode_residue
+#check @FormalRV.Audit.GidneyEkera2021.EHMulInPlace.ehWindowInvPassReducedAtMul_roundTrip
+#check @FormalRV.Audit.GidneyEkera2021.EHMulInPlace.ehWindowInPlaceReducedAtMul_per_term
+#check @FormalRV.Audit.GidneyEkera2021.EHMulInPlace.ehWindowInPlaceReducedAtMul_per_term_residues
+--   REMAINING: port the At state/off-bad/pmDist/QFT/capstone chain (Rounds 64-70) onto the new gate
+--   `ehWindowInPlaceReducedAtMul` to reach the Round-70 ≥1/8 success theorem with `numWin*wM=bits` FULLY removed;
+--   then the from-|0⟩ syntactic data-prep gate; coherent QFT only; EHNoWrap still a hypothesis; no resource counting.
 --   Also still open: the from-|0⟩ SYNTACTIC state-prep gate at the partial-window widths (the exponent
 --   leg is a real npar_H circuit; the DATA-coset leg still needs a proved wire-permutation prep gate — see the
 --   fixed-width `EHTwoBaseFoldSuccess` layout weld), and the semi-classical/recycled QFT resource variant.
