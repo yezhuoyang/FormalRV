@@ -204,6 +204,7 @@ import FormalRV.Audit.GidneyEkera2021.EHMulInitPrep
 import FormalRV.Audit.GidneyEkera2021.WirePermSwapNetwork
 import FormalRV.Audit.GidneyEkera2021.EHMulScratchPrep
 import FormalRV.Audit.GidneyEkera2021.EHMulFromZeroInit
+import FormalRV.Audit.GidneyEkera2021.EHMulTwoCosetPrep
 import FormalRV.Audit.GidneyEkera2021.EHLookupAddCosetBridge
 import FormalRV.Audit.GidneyEkera2021.ExpWindowPassModN
 import FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced
@@ -1021,6 +1022,19 @@ namespace FormalRV.Audit.GidneyEkera2021.SemanticLedger
 --   `uc_eval_bitRevGate_cosetState` via `CosetFactoringCircuitPrepared.uc_eval_dimcast_mul`/`colReindex_cast` +
 --   `SQIRPort.uc_eval_control_register_circuit_kron_vec` (bit-reversal acts on the LEFT/value factor).
 #check @FormalRV.Audit.GidneyEkera2021.EHMulFromZeroInit.uc_eval_singleCosetLSBPrepWithScratch
+-- ★★ Round 83 (two-coset prep, REORDER-SWAP core — EHMulTwoCosetPrep.lean): the mathematical core of
+--   `contigTwoCosetPrepWithScratch`.  Two `singleCosetLSBPrepWithScratch` placed contiguously (value+scratch
+--   per coset) + control-`X` give the INTERLEAVED state `|1⟩⊗(v0⊗s0)⊗(v1⊗s1)⊗|0…0⟩rest` (=`interleavedSumState`,
+--   summed over the two coset windows).  `reorderGateTwoCoset` — a REAL SWAP network (`wirePermSwapGate` of the
+--   concrete piecewise-affine `reorderPerm`, no `permGate`) — pulls the two prep-scratch blocks to the RIGHTMOST
+--   factor.  `uc_eval_reorderGate_interleaved`: `uc_eval reorderGateTwoCoset · interleavedSumState = kron_vec
+--   (|1⟩ ⊗ cosetWindowLSBState(0) ⊗ cosetWindowLSBState(1) ⊗ |0…0⟩rest) (basis0 (2·bits))` — i.e. (contiguous
+--   two-coset SOURCE) ⊗ (clean 2·bits scratch), CONSUMING `contigTwoCosetUniformStateAtMul_split_factor`.
+--   Proof: per-wire weld `interleavedFun_reorder_eq_contigFun` → per-branch `interleaved_branch_reorder`
+--   (`permState_wireBasisPerm_f_to_vec`) → summed reorder `reorder_interleaved_sum` (f_to_vec scratch split +
+--   bilinear scratch pull + split_factor).  REMAINING for full B: the PLACEMENT plumbing (two
+--   `singleCosetLSBPrepWithScratch` embeddings + control-`X` → `interleavedSumState`), then compose C/D.
+#check @FormalRV.Audit.GidneyEkera2021.EHMulTwoCosetPrep.uc_eval_reorderGate_interleaved
 -- ★ TOOL STATUS (R81): the LOW-WIRE / left-factor gate-embedding lemma already EXISTS —
 --   `FormalRV.QPE.PhaseKickback.uc_eval_control_register_circuit_kron_vec` (c : BaseUCom m) (χ ψ):
 --   `uc_eval (map_qubits id c : BaseUCom (m+anc)) · kron_vec χ ψ = kron_vec (uc_eval c · χ) ψ` (acts on the LEFT
