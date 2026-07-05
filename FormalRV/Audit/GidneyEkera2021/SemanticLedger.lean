@@ -205,6 +205,7 @@ import FormalRV.Audit.GidneyEkera2021.WirePermSwapNetwork
 import FormalRV.Audit.GidneyEkera2021.EHMulScratchPrep
 import FormalRV.Audit.GidneyEkera2021.EHMulFromZeroInit
 import FormalRV.Audit.GidneyEkera2021.EHMulTwoCosetPrep
+import FormalRV.Audit.GidneyEkera2021.EHMulTwoCosetPlacement
 import FormalRV.Audit.GidneyEkera2021.EHLookupAddCosetBridge
 import FormalRV.Audit.GidneyEkera2021.ExpWindowPassModN
 import FormalRV.Audit.GidneyEkera2021.ExpWindowPassReduced
@@ -1035,6 +1036,21 @@ namespace FormalRV.Audit.GidneyEkera2021.SemanticLedger
 --   bilinear scratch pull + split_factor).  REMAINING for full B: the PLACEMENT plumbing (two
 --   `singleCosetLSBPrepWithScratch` embeddings + control-`X` → `interleavedSumState`), then compose C/D.
 #check @FormalRV.Audit.GidneyEkera2021.EHMulTwoCosetPrep.uc_eval_reorderGate_interleaved
+-- ★★ Round 84 (placement plumbing, DELIVERABLE-A HELPER — EHMulTwoCosetPlacement.lean): the CLEAN single-coset
+--   prep, `colReindex` absorbed once.  `singleCosetLSBPrepClean := prepDim_eq ▸ singleCosetLSBPrepWithScratch :
+--   BaseUCom ((cm+rest)+(cm+rest))`; `uc_eval_singleCosetLSBPrepClean`: `uc_eval singleCosetLSBPrepClean · basis0
+--   ((cm+rest)+(cm+rest)) = kron_vec (cosetWindowLSBState (cm+rest) N cm k) (basis0 (cm+rest))` — a PLAIN kron,
+--   NO residual `colReindex` (absorbed via `uc_eval_dimcast_mul` + `colReindex_basis0` + `colReindex_colReindex_
+--   symm`).  This is the reviewer's Deliverable-A helper and the clean building block for the placement.
+#check @FormalRV.Audit.GidneyEkera2021.EHMulTwoCosetPlacement.uc_eval_singleCosetLSBPrepClean
+-- ★ REMAINING for full B (interleaved placement theorem `uc_eval twoCosetInterleavedPrep · basis0 =
+--   interleavedSumState`): with the CLEAN prep, place control-`X` (via `uc_eval_control_register_circuit_kron_vec`)
+--   + `singleCosetLSBPrepClean` for residue 0 on block `[1,1+(bits+bits))` (map_qubits (1+·)∘id) +
+--   `singleCosetLSBPrepClean` for residue 1 on block `[1+(bits+bits),1+2(bits+bits))` (map_qubits (1+·)∘((bits+bits)+·)∘id),
+--   keeping right-association; the branch nested-krons combine (`f_to_vec_kron_split`) to `f_to_vec interleavedFun`,
+--   summed = `interleavedSumState` — modulo a dim-form cast (placement `1+((bits+bits)+((bits+bits)+restDim))` vs
+--   `totalTC = (1+(bits+(bits+restDim)))+2·bits`).  Then compose with `reorderGateTwoCoset` (C), data route +
+--   exponent prep (D), capstone rebase via `prob_partial_meas_kron_basis0` (E).  from-zero init NOT yet closed.
 -- ★ TOOL STATUS (R81): the LOW-WIRE / left-factor gate-embedding lemma already EXISTS —
 --   `FormalRV.QPE.PhaseKickback.uc_eval_control_register_circuit_kron_vec` (c : BaseUCom m) (χ ψ):
 --   `uc_eval (map_qubits id c : BaseUCom (m+anc)) · kron_vec χ ψ = kron_vec (uc_eval c · χ) ψ` (acts on the LEFT
