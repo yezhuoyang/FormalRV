@@ -1087,18 +1087,27 @@ namespace FormalRV.Audit.GidneyEkera2021.SemanticLedger
 --     provably compose at the SOURCE level.
 #check @FormalRV.Audit.GidneyEkera2021.EHMulFromZeroCapstone.contigSum_width_recast
 #check @FormalRV.Audit.GidneyEkera2021.EHMulFromZeroCapstone.contigTwoCosetPrepWithScratch_source_recast
--- ★ REMAINING to reach `…_from_zero_with_prepScratch` (honest, precise — the workflow-confirmed missing infra):
---   (1) INIT GATE + weld (Deliv A/B): assemble `ehTwoBaseAtMulInitGateWithScratch` and prove `uc_eval · basis0 =
---     kron (ehTwoBaseAtMulInitState) (basis0 (2·bits))`.  NOW UNBLOCKED by the source equality — and the layout
---     needs NO SWAP network: at prep time the exp band and the 2·bits scratch are BOTH `basis0`, so they
---     reassociate freely (`basis0_split`), letting the standard `expPlacementPrepAtMul` (exp adjacent to data) run
---     after the prep+route with scratch as the rightmost clean factor.  Needs: control_register gate-lifts (EXIST)
---     + `colReindex_kron_left` (BUILT) + a few basis0/kron-assoc casts.
---   (2) PIPELINE-LIFT over scratch (Deliv C): commute oracle ; cosetBandSwap `permState` ; adapterDim `colReindex`
---     ; bit-reversal ; two-register QFT past the right scratch factor, then `prob_partial_meas_kron_basis0` (DONE)
+-- ★★★ Round 88 (FROM-|0…0⟩ INIT GATE + WELD, EHMulFromZeroCapstone.lean) — Deliverable A/B CLOSED.  The full
+--   scratch-extended initialization is now a REAL `uc_eval` circuit from `|0…0⟩`, and the init-state weld is
+--   proved in the EXACT clean target form (no cast/colReindex residue on either side).  `#verify_clean`:
+--   • `ehTwoBaseAtMulInitGateWithScratch` — `UCom.seq` of THREE real stages at `fullDim = (eBaseDefaultVMul+Le)
+--     +2·(cm+rest)`: (1) `dataScratchPrepRecast` (R86 two-coset prep transported to footprint width, its own
+--     `uc_eval·|0…0⟩ = contigTwoCosetUniformStateAtMul ⊗ scratch` via the R87 source recast); (2) the data-band
+--     wire-routing SWAP network `dataWireRouteGateAtMul`; (3) `expPlacementPrepAtMul`.
+--   • `uc_eval_ehTwoBaseAtMulInitGateWithScratch` — `uc_eval (initGate) · basis0 fullDim = kron_vec
+--     (ehTwoBaseAtMulInitState wEmax wMmax (cm+rest) N cm wY wX nX nY) (basis0 (2·(cm+rest)))`.  Proof: seq-peel;
+--     stage1 (dimcast + control_register + `uc_eval_dataScratchPrepRecast`); the "no-swap" MERGE (the prep-scratch
+--     and exp-region are BOTH `|0…0⟩`, so re-associate the one clean block — `colReindex_kron_vec_assoc` +
+--     `basis0_split` + `Nat.add_comm`); stage2 folds the SWAP net onto `contigSource→routedData`; stage3 folds
+--     `routedData ⊗ basis0 Le` and closes by `rfl` (that first factor IS `ehTwoBaseAtMulInitState` by def).  New
+--     WellTyped chain built (`reorderGateTwoCoset_wellTyped` … `dataScratchPrepRecast_wellTyped`).
+#check @FormalRV.Audit.GidneyEkera2021.EHMulFromZeroCapstone.uc_eval_ehTwoBaseAtMulInitGateWithScratch
+-- ★ REMAINING to reach `…_from_zero_with_prepScratch` (honest — Deliv C/D):
+--   (C) PIPELINE-LIFT over scratch: commute oracle ; cosetBandSwap `permState` ; adapterDim `colReindex` ;
+--     bit-reversal ; two-register QFT past the right scratch factor, then `prob_partial_meas_kron_basis0` (DONE)
 --     strips it.  Gate stages lift by control_register; `colReindex` stage by `colReindex_kron_left` (BUILT); the
---     ONE genuinely-new structural lemma is `permState`-of-a-scratch-fixing-perm-over-kron.  Then (Deliv D) is a
---     thin adapter over `…_from_wireLayoutInput`.
+--     ONE genuinely-new structural lemma is `permState`-of-a-scratch-fixing-perm-over-kron.
+--   (D) then a thin adapter over `…_from_wireLayoutInput` substituting the init weld.
 --   Plus (out of scope): concrete EHNoWrap; semi-classical / recycled QFT; same-object resource counting.
 -- ★ TOOL STATUS (R81): the LOW-WIRE / left-factor gate-embedding lemma already EXISTS —
 --   `FormalRV.QPE.PhaseKickback.uc_eval_control_register_circuit_kron_vec` (c : BaseUCom m) (χ ψ):
