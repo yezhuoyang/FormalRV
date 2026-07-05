@@ -865,13 +865,21 @@ namespace FormalRV.Audit.GidneyEkera2021.SemanticLedger
 --   windowV w e k; higher bits clean).  A Gate.applyNat theorem (copyMulWindow_places_mulDigit +
 --   copyWindowAtV_places_windowV welded by copyWindowAt_frame), NOT table arithmetic — the circuit→address bridge.
 #check @FormalRV.Audit.GidneyEkera2021.EHMulFootprint.expWindowStepOfAtMul_postcopy_decode
---   REMAINING (Round 73 Deliverables B/C/D, the DEEP re-derivation next step): the full `Gate.applyNat`
---   branch-sum through the whole variable-mul step (the 7 sub-gates mul-copy ; exp-copy ; QROM-read ; adder ;
---   QROM-read ; exp-uncopy ; mul-uncopy — feed Deliverable A's decoded address into `expTableModNMul_row_actual`
---   through the lookup-add semantics, over a bits-wide `ExpStepInvVMul` invariant, mirroring the Round-62
---   `expWindowStepOfAt_branch_step`), then the variable-mul PASS fold + residue `≡ g_k^windowV·y (mod N)` (via
---   `mulWindowedExpansion`) on the bits-wide footprint using `accYSwapVMul_expMulInputAccOfVMul` — DISCHARGES
---   `numWin*wM=bits` end-to-end.
+-- ★★★ Round 74 — the FULL variable-multiplication-window STEP BRANCH-SUM (EHMulStep.lean).  The bits-wide
+--   variable-mul invariant `ExpStepInvVMul` (over `expMulInputOfVMul`, block base `1+2*(wEmax+wMmax)`, y-register
+--   width `bits`, NO `numWin`), its `ExpStepInvVMul_init`, and the HEADLINE `expWindowStepOfAtMul_branch_step` —
+--   a `Gate.applyNat (expWindowStepOfAtMul …)` theorem advancing the accumulator by the table ROW at the
+--   concatenated address `windowV mulWidths y j + 2^(mulWidths j)·windowV w e k` (table-generic via `hrow`;
+--   discharge with `expTableModNMul_row_actual` to `(g_k^windowV·2^(prefixW mulWidths j)·windowV mulWidths y j)%N`),
+--   preserving the bits-wide y/exponent registers, with **NO `hbits : numWin*wM=bits`**.  A faithful port of the
+--   Round-62 `expWindowStepOfAt_branch_step` (7 sub-gates), splitting the address at the VARIABLE `mulWidths j`
+--   and reading the mul digit from the `bits`-wide y-register via `windowV_testBit`.
+#check @FormalRV.Audit.GidneyEkera2021.EHMulStep.ExpStepInvVMul_init
+#check @FormalRV.Audit.GidneyEkera2021.EHMulStep.expWindowStepOfAtMul_branch_step
+--   REMAINING (Round 74 Deliverables D/E): the variable-mul PASS fold `expWindowPassOfAtMul` over `j <
+--   mulNumWin bits wMmax` (mirror `expWindowStepOfAt_fold_acc`) accumulating the branch sum, then the pass
+--   residue `≡ g_k^windowV·y (mod N)` via `mulWindowedExpansion` — then the variable-mul reduced in-place multiply
+--   on the bits-wide footprint using `accYSwapVMul_expMulInputAccOfVMul`, DISCHARGING `numWin*wM=bits` end-to-end.
 --   Also still open: the from-|0⟩ SYNTACTIC state-prep gate at the partial-window widths (the exponent
 --   leg is a real npar_H circuit; the DATA-coset leg still needs a proved wire-permutation prep gate — see the
 --   fixed-width `EHTwoBaseFoldSuccess` layout weld), and the semi-classical/recycled QFT resource variant.
