@@ -578,6 +578,62 @@ theorem toffoliCount_grayLookupReadAt_vs_formula
   have hlt : w < 2 ^ w := Nat.lt_two_pow_self
   omega
 
+/-! ## §7.5 Well-typedness of the Gray-code read.
+
+Required by the `uc_eval_toUCom_acts_on_basis` bridge (`h_wt : Gate.WellTyped dim g`).  Same wire budget as
+the faithful `lookupReadAt_wellTyped` (`2·w+1 ≤ dim`, word positions `< dim` and above the ladder), but a
+DIFFERENT gate structure (Gray sawtooth walk, not the unary-iteration cascade), so it needs its own proof. -/
+
+/-- Well-typedness of a CX fan-out layer.  (The shared `cx_gates_from_indices_wellTyped` is `private`, so we
+    prove a local copy over the same def.) -/
+theorem cx_gates_from_indices_wt (ctrl dim : Nat) (h0 : 0 < dim) (hc : ctrl < dim)
+    (xs : List Nat) (hx : ∀ t ∈ xs, t < dim ∧ ctrl ≠ t) :
+    Gate.WellTyped dim (cx_gates_from_indices ctrl xs) := by
+  induction xs with
+  | nil => exact h0
+  | cons t rest ih =>
+    exact ⟨ih (fun t' ht' => hx t' (List.mem_cons.mpr (Or.inr ht'))), hc,
+      (hx t (List.mem_cons.mpr (Or.inl rfl))).1, (hx t (List.mem_cons.mpr (Or.inl rfl))).2⟩
+
+/-- The Gray-walk subtree is well-typed: from `2·(i+d) < dim` every ladder/address wire is `< dim`, and the
+    word positions are `< dim` and above the ladder (`2·(i+d) < pos j`) so they differ from the controls. -/
+theorem grayWalk_wellTyped (pos : Nat → Nat) (W : Nat) (T : Nat → Nat) (dim : Nat) :
+    ∀ (d i parent vPrefix : Nat), parent ≤ 2 * i → 2 * (i + d) < dim →
+      (∀ j, j < W → pos j < dim ∧ 2 * (i + d) < pos j) →
+      Gate.WellTyped dim (grayWalk pos W T d i parent vPrefix) := by
+  intro d
+  induction d with
+  | zero =>
+    intro i parent vPrefix hpar hid hpos
+    show Gate.WellTyped dim (cx_gates_from_indices parent (wordCnotsAt pos W (T vPrefix)))
+    refine cx_gates_from_indices_wt parent dim (by omega) (by omega) _ (fun t ht => ?_)
+    obtain ⟨j, hj, _, rfl⟩ := (mem_wordCnotsAt pos W (T vPrefix) t).mp ht
+    exact ⟨(hpos j hj).1, by have := (hpos j hj).2; omega⟩
+  | succ d ih =>
+    intro i parent vPrefix hpar hid hpos
+    have haddr : ulookup_address_idx i < dim := by unfold ulookup_address_idx; omega
+    have hand : ulookup_and_idx i < dim := by unfold ulookup_and_idx; omega
+    have hp : parent < dim := by omega
+    have hccx : Gate.WellTyped dim (Gate.CCX parent (ulookup_address_idx i) (ulookup_and_idx i)) :=
+      ⟨hp, haddr, hand, by unfold ulookup_address_idx; omega,
+        by unfold ulookup_and_idx; omega, by unfold ulookup_address_idx ulookup_and_idx; omega⟩
+    have hcx : Gate.WellTyped dim (Gate.CX parent (ulookup_and_idx i)) :=
+      ⟨hp, hand, by unfold ulookup_and_idx; omega⟩
+    have hsub : ∀ vp, Gate.WellTyped dim (grayWalk pos W T d (i + 1) (ulookup_and_idx i) vp) := fun vp =>
+      ih (i + 1) (ulookup_and_idx i) vp (by unfold ulookup_and_idx; omega) (by omega)
+        (fun j hj => ⟨(hpos j hj).1, by have := (hpos j hj).2; omega⟩)
+    exact ⟨⟨⟨⟨⟨⟨haddr, hccx⟩, haddr⟩, hsub vPrefix⟩, hcx⟩, hsub (vPrefix + 2 ^ i)⟩, hccx⟩
+
+/-- **★ Well-typedness of the Gray-code QROM read** — the obligation `uc_eval_toUCom_acts_on_basis` needs.
+    Same wire budget as the faithful `lookupReadAt_wellTyped`. -/
+theorem grayLookupReadAt_wellTyped (w W : Nat) (pos : Nat → Nat) (T : Nat → Nat) (dim : Nat)
+    (hw : 0 < w) (hdim : 2 * w + 1 ≤ dim) (hpos : ∀ j, j < W → pos j < dim ∧ 2 * w < pos j) :
+    Gate.WellTyped dim (grayLookupReadAt w pos W T) := by
+  unfold grayLookupReadAt
+  exact grayWalk_wellTyped pos W T dim w 0 ulookup_ctrl_idx 0
+    (by unfold ulookup_ctrl_idx; omega) (by omega)
+    (fun j hj => ⟨(hpos j hj).1, by have := (hpos j hj).2; omega⟩)
+
 /-! ## §8. Kernel-checked smoke tests (w = 1 and w = 2 instances).
 
 Layout reminder: ctrl = 0, address bits at 1, 3, …, ladder ancillas at 2, 4, …,

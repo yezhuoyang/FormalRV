@@ -76,26 +76,56 @@ def grayLookupAddAtOf (A : Adder) (w W : Nat) (T : Nat → Nat) (bits q_start : 
                      (A.circuit bits q_start))
            (grayLookupReadAt w (A.addendIdx q_start) W T)
 
-/-- **Gray-code window step.**  Copy window `j` into the lookup address,
-    Gray-code-lookup-add the entry `T_j[v] = a·(2^w)^j·v` into adder `A`, then
-    uncopy.  (Mirror of `windowStepOf`.) -/
-def grayWindowStepOf (A : Adder) (w W a : Nat) (bits q_start yBase j : Nat) : Gate :=
+/-- **Table-generic Gray-code window step.**  Copy window `j` into the lookup
+    address, Gray-code-lookup-add the entry `T v` into adder `A`, then uncopy.
+    The per-window table `T` is a FREE parameter (any `Nat → Nat`); the
+    hard-wired multiplier step `grayWindowStepOf` is the
+    `T := fun v => a·(2^w)^j·v` instance.  (Mirror of `windowStepOf` with an
+    arbitrary table.) -/
+def grayWindowStepTOf (A : Adder) (w W : Nat) (T : Nat → Nat)
+    (bits q_start yBase j : Nat) : Gate :=
   Gate.seq (Gate.seq (copyWindow w yBase j)
-                     (grayLookupAddAtOf A w W (fun v => a * (2 ^ w) ^ j * v) bits q_start))
+                     (grayLookupAddAtOf A w W T bits q_start))
            (copyWindow w yBase j)
 
-/-- **Gray-code windowed multiplier**, a fold of Gray-code window-steps over
-    adder `A`.  (Mirror of `windowedMulOf`.) -/
-def grayWindowedMulOf (A : Adder) (w W a : Nat) (bits q_start yBase numWin : Nat) : Gate :=
+/-- **Table-generic Gray-code windowed loop**, a fold of table-generic Gray
+    window-steps with a per-window table family `Tfam : Nat → Nat → Nat`
+    (`Tfam j` = the table for window `j`).  (Mirror of `windowedMulOf`.) -/
+def grayWindowedMulTOf (A : Adder) (w W : Nat) (Tfam : Nat → Nat → Nat)
+    (bits q_start yBase numWin : Nat) : Gate :=
   (List.range numWin).foldl
-    (fun g j => Gate.seq g (grayWindowStepOf A w W a bits q_start yBase j)) Gate.I
+    (fun g j => Gate.seq g (grayWindowStepTOf A w W (Tfam j) bits q_start yBase j)) Gate.I
+
+/-- **The full table-generic Gray-code windowed-loop circuit over an arbitrary
+    adder `A`.**  Same standard layout as `grayWindowedMulCircuitOf`: ctrl=0;
+    address bits `1,3,…,2w−1`; AND-ancillas `2,4,…,2w`; the adder region at
+    `q_start = 1+2w`; the y-register at `yBase = q_start + A.span bits`.
+    (Mirror of `windowedMulCircuitOf` with an arbitrary table family.) -/
+def grayWindowedMulCircuitTOf (A : Adder) (w bits : Nat) (Tfam : Nat → Nat → Nat)
+    (numWin : Nat) : Gate :=
+  grayWindowedMulTOf A w bits Tfam bits (1 + 2 * w) (1 + 2 * w + A.span bits) numWin
+
+/-- **Gray-code window step.**  Copy window `j` into the lookup address,
+    Gray-code-lookup-add the entry `T_j[v] = a·(2^w)^j·v` into adder `A`, then
+    uncopy.  (Mirror of `windowStepOf`.)  The `T := fun v => a·(2^w)^j·v`
+    instance of the table-generic `grayWindowStepTOf` (defeq). -/
+def grayWindowStepOf (A : Adder) (w W a : Nat) (bits q_start yBase j : Nat) : Gate :=
+  grayWindowStepTOf A w W (fun v => a * (2 ^ w) ^ j * v) bits q_start yBase j
+
+/-- **Gray-code windowed multiplier**, a fold of Gray-code window-steps over
+    adder `A`.  (Mirror of `windowedMulOf`.)  The
+    `Tfam j := fun v => a·(2^w)^j·v` instance of `grayWindowedMulTOf` (defeq). -/
+def grayWindowedMulOf (A : Adder) (w W a : Nat) (bits q_start yBase numWin : Nat) : Gate :=
+  grayWindowedMulTOf A w W (fun j v => a * (2 ^ w) ^ j * v) bits q_start yBase numWin
 
 /-- **The full Gray-code windowed-multiplier circuit over an arbitrary adder
     `A`.**  Same layout as the faithful `windowedMulCircuitOf`: ctrl=0; address
     bits `1,3,…,2w−1`; AND-ancillas `2,4,…,2w`; the adder region at
-    `q_start = 1+2w`; the `y`-register at `yBase = q_start + A.span bits`. -/
+    `q_start = 1+2w`; the `y`-register at `yBase = q_start + A.span bits`.
+    The `Tfam j := fun v => a·(2^w)^j·v` instance of `grayWindowedMulCircuitTOf`
+    (defeq). -/
 def grayWindowedMulCircuitOf (A : Adder) (w bits a numWin : Nat) : Gate :=
-  grayWindowedMulOf A w bits a bits (1 + 2 * w) (1 + 2 * w + A.span bits) numWin
+  grayWindowedMulCircuitTOf A w bits (fun j v => a * (2 ^ w) ^ j * v) numWin
 
 /-! ## §2. The Gray-code window step preserves the invariant.
 
@@ -106,28 +136,31 @@ Only the step lemma is cloned: the faithful proof consumed
 two points (the read and the unread); here the Gray-code contracts — which are
 statement-identical — are consumed at the same two points. -/
 
-/-- One Gray-code window step preserves `StepInv`, adding
-    `a·(2^w)^j·windowⱼ(y)` to the partial sum.  (Clone of `stepInv_step` with
-    the Gray-code read lemmas swapped in.) -/
-theorem grayStepInv_step (A : Adder) (w bits a numWin y : Nat) (hw : 0 < w)
+/-- **Table-generic** one Gray-code window step preserves `StepInv`, adding
+    `T (windowⱼ(y))` to the partial sum, for an ARBITRARY per-window table
+    `T : Nat → Nat`.  (Clone of `stepInv_stepT` with the Gray-code read lemmas
+    swapped in; the hard-wired `grayStepInv_step` is the
+    `T := fun v => a·(2^w)^j·v` instance.) -/
+theorem grayStepInv_stepT (A : Adder) (w bits : Nat) (T : Nat → Nat) (numWin y : Nat)
+    (hw : 0 < w)
     (j : Nat) (hj : j < numWin) (s : Nat) (g : Nat → Bool)
     (hg : StepInv A w bits numWin y s g) :
-    StepInv A w bits numWin y (s + a * (2 ^ w) ^ j * WindowedArith.window w y j)
+    StepInv A w bits numWin y (s + T (WindowedArith.window w y j))
       (Gate.applyNat
-        (grayWindowStepOf A w bits a bits (1 + 2 * w) (1 + 2 * w + A.span bits) j)
+        (grayWindowStepTOf A w bits T bits (1 + 2 * w) (1 + 2 * w + A.span bits) j)
         g) := by
   obtain ⟨hF, hD, hC, hV⟩ := hg
   -- Expose the five-fold composition.
-  simp only [grayWindowStepOf, grayLookupAddAtOf, Gate.applyNat_seq]
+  simp only [grayWindowStepTOf, grayLookupAddAtOf, Gate.applyNat_seq]
   set g1 : Nat → Bool :=
     Gate.applyNat (copyWindow w (1 + 2 * w + A.span bits) j) g with hg1def
   set g2 : Nat → Bool :=
     Gate.applyNat (grayLookupReadAt w (A.addendIdx (1 + 2 * w)) bits
-      (fun v => a * (2 ^ w) ^ j * v)) g1 with hg2def
+      T) g1 with hg2def
   set g3 : Nat → Bool := Gate.applyNat (A.circuit bits (1 + 2 * w)) g2 with hg3def
   set g4 : Nat → Bool :=
     Gate.applyNat (grayLookupReadAt w (A.addendIdx (1 + 2 * w)) bits
-      (fun v => a * (2 ^ w) ^ j * v)) g3 with hg4def
+      T) g3 with hg4def
   set g5 : Nat → Bool :=
     Gate.applyNat (copyWindow w (1 + 2 * w + A.span bits) j) g4 with hg5def
   -- ── Standing zone facts ────────────────────────────────────────────────
@@ -248,16 +281,16 @@ theorem grayStepInv_step (A : Adder) (w bits a numWin y : Nat) (hw : 0 < w)
   have hvlt : WindowedArith.window w y j < 2 ^ w := WindowedArith.window_lt w y j
   have hg2_addend : ∀ i, i < bits →
       g2 (A.addendIdx (1 + 2 * w) i)
-        = (a * (2 ^ w) ^ j * WindowedArith.window w y j).testBit i := by
+        = (T (WindowedArith.window w y j)).testBit i := by
     intro i hi
     rw [hg2def,
-        grayLookupReadAt_selects_word w bits (fun v => a * (2 ^ w) ^ j * v)
+        grayLookupReadAt_selects_word w bits T
           (A.addendIdx (1 + 2 * w)) g1 (WindowedArith.window w y j)
           hw hvlt hg1_ctrl hg1_addr hg1_and hpos_high hpos_inj i hi,
         hg1_addend i hi, Bool.false_xor]
   have hg2_frame : ∀ p, (∀ k, k < bits → p ≠ A.addendIdx (1 + 2 * w) k) →
       g2 p = g1 p :=
-    fun p hp => grayLookupReadAt_frame w bits (fun v => a * (2 ^ w) ^ j * v)
+    fun p hp => grayLookupReadAt_frame w bits T
       (A.addendIdx (1 + 2 * w)) g1 hpos_high p hp
   have hg2_ctrl : g2 ulookup_ctrl_idx = true := by
     rw [hg2_frame _ hctrl_ne_pos]
@@ -288,15 +321,15 @@ theorem grayStepInv_step (A : Adder) (w bits a numWin y : Nat) (hw : 0 < w)
           omega)]
   -- ── g₃ = the adder: augend ← augend + row, addend restored ────────────
   have hg3_dec : decodeReg (A.augendIdx (1 + 2 * w)) bits g3
-      = (s + a * (2 ^ w) ^ j * WindowedArith.window w y j) % 2 ^ bits := by
+      = (s + T (WindowedArith.window w y j)) % 2 ^ bits := by
     rw [hg3def, A.sumCorrect bits (1 + 2 * w) g2 hg2_clean,
         decodeReg_ext (A.augendIdx (1 + 2 * w)) bits g2 g hg2_aug, hV,
         decodeReg_eq_mod_of_testBit (A.addendIdx (1 + 2 * w)) bits
-          (a * (2 ^ w) ^ j * WindowedArith.window w y j) g2 hg2_addend,
+          (T (WindowedArith.window w y j)) g2 hg2_addend,
         ← Nat.add_mod]
   have hg3_addend : ∀ i, i < bits →
       g3 (A.addendIdx (1 + 2 * w) i)
-        = (a * (2 ^ w) ^ j * WindowedArith.window w y j).testBit i := by
+        = (T (WindowedArith.window w y j)).testBit i := by
     intro i hi
     rw [hg3def, A.addendRestored bits (1 + 2 * w) g2 hg2_clean i hi]
     exact hg2_addend i hi
@@ -320,13 +353,13 @@ theorem grayStepInv_step (A : Adder) (w bits a numWin y : Nat) (hw : 0 < w)
   have hg4_addend : ∀ i, i < bits → g4 (A.addendIdx (1 + 2 * w) i) = false := by
     intro i hi
     rw [hg4def,
-        grayLookupReadAt_selects_word w bits (fun v => a * (2 ^ w) ^ j * v)
+        grayLookupReadAt_selects_word w bits T
           (A.addendIdx (1 + 2 * w)) g3 (WindowedArith.window w y j)
           hw hvlt hg3_ctrl hg3_addr hg3_and hpos_high hpos_inj i hi,
         hg3_addend i hi, Bool.xor_self]
   have hg4_frame : ∀ p, (∀ k, k < bits → p ≠ A.addendIdx (1 + 2 * w) k) →
       g4 p = g3 p :=
-    fun p hp => grayLookupReadAt_frame w bits (fun v => a * (2 ^ w) ^ j * v)
+    fun p hp => grayLookupReadAt_frame w bits T
       (A.addendIdx (1 + 2 * w)) g3 hpos_high p hp
   have hg4_clean : A.ancClean g4 bits (1 + 2 * w) := by
     refine A.ancClean_ext bits (1 + 2 * w) g3 g4 ?_ hg3_clean
@@ -392,18 +425,35 @@ theorem grayStepInv_step (A : Adder) (w bits a numWin y : Nat) (hw : 0 < w)
         decodeReg_ext (A.augendIdx (1 + 2 * w)) bits g4 g3 hg4_aug]
     exact hg3_dec
 
+/-- One Gray-code window step preserves `StepInv`, adding
+    `a·(2^w)^j·windowⱼ(y)` to the partial sum.  The
+    `T := fun v => a·(2^w)^j·v` instance of the table-generic
+    `grayStepInv_stepT` (`grayWindowStepOf` is defeq to that instance of
+    `grayWindowStepTOf`). -/
+theorem grayStepInv_step (A : Adder) (w bits a numWin y : Nat) (hw : 0 < w)
+    (j : Nat) (hj : j < numWin) (s : Nat) (g : Nat → Bool)
+    (hg : StepInv A w bits numWin y s g) :
+    StepInv A w bits numWin y (s + a * (2 ^ w) ^ j * WindowedArith.window w y j)
+      (Gate.applyNat
+        (grayWindowStepOf A w bits a bits (1 + 2 * w) (1 + 2 * w + A.span bits) j)
+        g) :=
+  grayStepInv_stepT A w bits (fun v => a * (2 ^ w) ^ j * v) numWin y hw j hj s g hg
+
 /-! ## §3. The fold and the headline value theorem. -/
 
-/-- Running the first `n` Gray-code window-steps (`n ≤ numWin`) establishes the
-    invariant with partial sum `Σ_{k<n} a·(2^w)^k·windowₖ(y)`.
-    (Clone of `stepInv_fold`; `stepInv_init` is reused as-is.) -/
-theorem grayStepInv_fold (A : Adder) (w bits a numWin y : Nat) (hw : 0 < w)
+/-- **Table-generic** Gray fold.  Running the first `n` table-generic Gray
+    window-steps (`n ≤ numWin`) establishes the invariant with partial sum
+    `Σ_{k<n} Tfam k (windowₖ(y))`, for an ARBITRARY per-window table family
+    `Tfam`.  (Clone of `stepInv_foldT`; `stepInv_init` is reused as-is.) -/
+theorem grayStepInv_foldT (A : Adder) (w bits : Nat) (Tfam : Nat → Nat → Nat)
+    (numWin y : Nat) (hw : 0 < w)
     (hclean : A.ancClean (mulInputOf A w bits numWin y) bits (1 + 2 * w)) :
     ∀ n, n ≤ numWin →
       StepInv A w bits numWin y
-        (∑ k ∈ Finset.range n, a * (2 ^ w) ^ k * WindowedArith.window w y k)
+        (Finset.sum (Finset.range n)
+          (fun k => Tfam k (WindowedArith.window w y k)))
         (Gate.applyNat
-          (grayWindowedMulOf A w bits a bits (1 + 2 * w) (1 + 2 * w + A.span bits) n)
+          (grayWindowedMulTOf A w bits Tfam bits (1 + 2 * w) (1 + 2 * w + A.span bits) n)
           (mulInputOf A w bits numWin y)) := by
   intro n
   induction n with
@@ -416,17 +466,31 @@ theorem grayStepInv_fold (A : Adder) (w bits a numWin y : Nat) (hw : 0 < w)
     exact stepInv_init A w bits numWin y hclean
   | succ n ih =>
     intro hn
-    have hsplit : grayWindowedMulOf A w bits a bits (1 + 2 * w)
+    have hsplit : grayWindowedMulTOf A w bits Tfam bits (1 + 2 * w)
           (1 + 2 * w + A.span bits) (n + 1)
         = Gate.seq
-            (grayWindowedMulOf A w bits a bits (1 + 2 * w)
+            (grayWindowedMulTOf A w bits Tfam bits (1 + 2 * w)
               (1 + 2 * w + A.span bits) n)
-            (grayWindowStepOf A w bits a bits (1 + 2 * w)
+            (grayWindowStepTOf A w bits (Tfam n) bits (1 + 2 * w)
               (1 + 2 * w + A.span bits) n) := by
-      unfold grayWindowedMulOf
+      unfold grayWindowedMulTOf
       rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil]
     rw [hsplit, Gate.applyNat_seq, Finset.sum_range_succ]
-    exact grayStepInv_step A w bits a numWin y hw n (by omega) _ _ (ih (by omega))
+    exact grayStepInv_stepT A w bits (Tfam n) numWin y hw n (by omega) _ _ (ih (by omega))
+
+/-- Running the first `n` Gray-code window-steps (`n ≤ numWin`) establishes the
+    invariant with partial sum `Σ_{k<n} a·(2^w)^k·windowₖ(y)`.  The
+    `Tfam k := fun v => a·(2^w)^k·v` instance of `grayStepInv_foldT`
+    (`grayWindowedMulOf` is defeq to that instance of `grayWindowedMulTOf`). -/
+theorem grayStepInv_fold (A : Adder) (w bits a numWin y : Nat) (hw : 0 < w)
+    (hclean : A.ancClean (mulInputOf A w bits numWin y) bits (1 + 2 * w)) :
+    ∀ n, n ≤ numWin →
+      StepInv A w bits numWin y
+        (∑ k ∈ Finset.range n, a * (2 ^ w) ^ k * WindowedArith.window w y k)
+        (Gate.applyNat
+          (grayWindowedMulOf A w bits a bits (1 + 2 * w) (1 + 2 * w + A.span bits) n)
+          (mulInputOf A w bits numWin y)) :=
+  grayStepInv_foldT A w bits (fun k v => a * (2 ^ w) ^ k * v) numWin y hw hclean
 
 /-- **HEADLINE — Gray-code windowed-multiplier VALUE theorem.**
     For ANY adder `A` (Cuccaro, Gidney, …), the Gray-code windowed multiplier
@@ -498,22 +562,44 @@ theorem tcount_grayLookupAddAtOf (A : Adder) (w W : Nat) (T : Nat → Nat) (bits
   simp only [grayLookupAddAtOf, tcount, tcount_grayLookupReadAt]
   ring
 
-/-- **Gray-code window-step T-count.**  The window copy/uncopy are
-    Toffoli-free, so the cost is exactly the per-step lookup-add cost. -/
-theorem tcount_grayWindowStepOf (A : Adder) (w W a bits q_start yBase j : Nat) :
-    tcount (grayWindowStepOf A w W a bits q_start yBase j)
+/-- **Table-generic Gray-code window-step T-count.**  The window copy/uncopy
+    are Toffoli-free, so the cost is exactly the per-step lookup-add cost —
+    INDEPENDENT of the table `T` (it only changes which word-CNOTs fire at the
+    T-free leaves).  `tcount_grayWindowStepOf` is the
+    `T := fun v => a·(2^w)^j·v` instance. -/
+theorem tcount_grayWindowStepTOf (A : Adder) (w W : Nat) (T : Nat → Nat)
+    (bits q_start yBase j : Nat) :
+    tcount (grayWindowStepTOf A w W T bits q_start yBase j)
       = 2 * (14 * (2 ^ w - 1)) + tcount (A.circuit bits q_start) := by
-  simp only [grayWindowStepOf, tcount, tcount_copyWindow, tcount_grayLookupAddAtOf]
+  simp only [grayWindowStepTOf, tcount, tcount_copyWindow, tcount_grayLookupAddAtOf]
   ring
 
-/-- **Gray-code windowed-multiplier T-count.**  `numWin` identical steps. -/
+/-- **Table-generic Gray-code windowed-loop T-count.**  `numWin` steps, each
+    with `Tfam`-independent cost.  `tcount_grayWindowedMulOf` is the
+    `Tfam j := fun v => a·(2^w)^j·v` instance. -/
+theorem tcount_grayWindowedMulTOf (A : Adder) (w W : Nat) (Tfam : Nat → Nat → Nat)
+    (bits q_start yBase numWin : Nat) :
+    tcount (grayWindowedMulTOf A w W Tfam bits q_start yBase numWin)
+      = numWin * (2 * (14 * (2 ^ w - 1)) + tcount (A.circuit bits q_start)) := by
+  rw [grayWindowedMulTOf, tcount_foldl_seq_const
+        (fun j => grayWindowStepTOf A w W (Tfam j) bits q_start yBase j) _
+        (fun j => tcount_grayWindowStepTOf A w W (Tfam j) bits q_start yBase j)]
+  simp [tcount, List.length_range]
+
+/-- **Gray-code window-step T-count.**  The window copy/uncopy are
+    Toffoli-free, so the cost is exactly the per-step lookup-add cost.
+    The `T := fun v => a·(2^w)^j·v` instance of `tcount_grayWindowStepTOf`. -/
+theorem tcount_grayWindowStepOf (A : Adder) (w W a bits q_start yBase j : Nat) :
+    tcount (grayWindowStepOf A w W a bits q_start yBase j)
+      = 2 * (14 * (2 ^ w - 1)) + tcount (A.circuit bits q_start) :=
+  tcount_grayWindowStepTOf A w W (fun v => a * (2 ^ w) ^ j * v) bits q_start yBase j
+
+/-- **Gray-code windowed-multiplier T-count.**  `numWin` identical steps.
+    The `Tfam j := fun v => a·(2^w)^j·v` instance of `tcount_grayWindowedMulTOf`. -/
 theorem tcount_grayWindowedMulOf (A : Adder) (w W a bits q_start yBase numWin : Nat) :
     tcount (grayWindowedMulOf A w W a bits q_start yBase numWin)
-      = numWin * (2 * (14 * (2 ^ w - 1)) + tcount (A.circuit bits q_start)) := by
-  rw [grayWindowedMulOf, tcount_foldl_seq_const
-        (fun j => grayWindowStepOf A w W a bits q_start yBase j) _
-        (fun j => tcount_grayWindowStepOf A w W a bits q_start yBase j)]
-  simp [tcount, List.length_range]
+      = numWin * (2 * (14 * (2 ^ w - 1)) + tcount (A.circuit bits q_start)) :=
+  tcount_grayWindowedMulTOf A w W (fun j v => a * (2 ^ w) ^ j * v) bits q_start yBase numWin
 
 /-- **RESOURCE HEADLINE — generic closed-form T-count of the Gray-code
     windowed multiplier.**  Per window: two `14·(2^w − 1)`-T Gray-code reads
@@ -523,7 +609,7 @@ theorem tcount_grayWindowedMulOf (A : Adder) (w W a bits q_start yBase numWin : 
 theorem tcount_grayWindowedMulCircuitOf (A : Adder) (w bits a numWin : Nat) :
     tcount (grayWindowedMulCircuitOf A w bits a numWin)
       = numWin * (2 * (14 * (2 ^ w - 1)) + tcount (A.circuit bits (1 + 2 * w))) := by
-  rw [grayWindowedMulCircuitOf, tcount_grayWindowedMulOf]
+  rw [grayWindowedMulCircuitOf, grayWindowedMulCircuitTOf, tcount_grayWindowedMulTOf]
 
 /-- **Cuccaro closed form**: `numWin · (28·(2^w − 1) + 14·bits)` T
     (vs the faithful `numWin · (28·w·2^w + 14·bits)`,

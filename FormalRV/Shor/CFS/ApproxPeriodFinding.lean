@@ -7,16 +7,24 @@
   `f̃` deviates from the exact `f(x) = g^x mod N` by a bounded amount (`TruncatedAccumulation`).  Shor's
   algorithm needs PERIODICITY; `f̃` is only APPROXIMATELY periodic.  The paper's eq:438 states
 
-      ∀ x y : Δ_N( f̃(x + yP) − f̃(x) ) ≤ ε.
+      ∀ x y : Δ_N( f̃(x + yP) − f̃(x) ) ≤ ε_paper.
 
   This file PROVES that — approximate periodicity follows from (a) exact periodicity of `f` and (b) the
   pointwise deviation bound, via the `Δ_N` triangle inequality.  It also proves the exact modexp IS
-  periodic, so the hypotheses are real.
+  periodic, so the hypotheses are real.  ⚠ NOTATION: the formal theorems below are parameterised by the
+  POINTWISE endpoint error `endpointErr = Δ_N(f, f̃)` and conclude `≤ 2·endpointErr`.  So the paper's
+  eq:438 bound is `ε_paper = 2·endpointErr` — NOT a factor mismatch, just a rename (each of the two
+  endpoints contributes `endpointErr`).
 
     * `modexp_periodic` — `x ↦ g^x mod N` is exactly periodic with period `r` whenever `g^r ≡ 1`.
     * `periodic_mul`    — exact periodicity extends to all multiples `yP`.
-    * `approx_periodic` — **APPROXIMATE PERIODICITY**: if `f` is exactly periodic and `Δ_N(f,f̃) ≤ ε`
-      pointwise, then `Δ_N(f̃(x+yP) − f̃(x)) ≤ 2ε` (paper eq:438; the factor 2 = the two endpoints).
+    * `approx_periodic_endpoints` — the reusable CORE: from exact periodicity + the two ENDPOINT
+      deviations `≤ endpointErr`, `Δ_N(f̃(x+yP) − f̃(x)) ≤ 2·endpointErr`.
+    * `approx_periodic` — **APPROXIMATE PERIODICITY** (thin corollary): pointwise `Δ_N(f,f̃) ≤ endpointErr`
+      everywhere ⟹ `≤ 2·endpointErr` (paper eq:438; the factor 2 = the two endpoints).
+    * `approx_periodic_on_range` — BOUNDED-DOMAIN corollary: `Δ_N(f,f̃) ≤ endpointErr` only on `[0, B)`,
+      both endpoints in range — for synthesized circuit families defined only for exponents `x < B` (no
+      global `∀ x`).  Instantiated on the welded Gidney circuit in `Gidney25AssumptionBridge`.
 
   ## HONEST remaining links of "deviation → success" (the deep QUANTUM half, documented not faked)
 
@@ -61,13 +69,16 @@ theorem periodic_mul (N P : ℕ) (f : ℕ → ℕ) (hf : Periodic N P f) :
       rw [hrw]
       exact (hf _).trans (periodic_mul N P f hf y x)
 
-/-- **Approximate periodicity** (Gidney 2025 eq:438).  If `f` is exactly periodic mod `N` and the
-    approximation `f̃` deviates from `f` by at most `ε` at every point, then `f̃` is approximately
-    periodic with deviation at most `2ε`: `Δ_N( f̃(x+yP) − f̃(x) ) ≤ 2ε`.  Proof: the `Δ_N` triangle
-    inequality through the two exactly-periodic anchors `f(x+yP) = f(x)`. -/
-theorem approx_periodic (N P : ℕ) (hN : 0 < N) (f ftil : ℕ → ℕ) (ε : ℕ)
-    (hper : Periodic N P f) (hdev : ∀ x, modDev N (f x) (ftil x) ≤ ε) (x y : ℕ) :
-    modDev N (ftil (x + y * P)) (ftil x) ≤ 2 * ε := by
+/-- **Approximate-periodicity ENDPOINT lemma** (the reusable core).  Given exact periodicity and the
+    per-point deviation `endpointErr` at BOTH endpoints `x` and `x + y·P`, the two approximate values
+    differ by at most `2·endpointErr`, via the `Δ_N` triangle inequality through the exactly-periodic
+    anchor `f(x+yP) = f(x)`.  The `2` is the two endpoints.  NOTE: `endpointErr` here is the POINTWISE
+    error `Δ_N(f, f̃)` — the paper's approximate-periodicity `ε` in eq:438 is `2·endpointErr`. -/
+theorem approx_periodic_endpoints (N P : ℕ) (hN : 0 < N) (f ftil : ℕ → ℕ) (endpointErr : ℕ)
+    (hper : Periodic N P f) (x y : ℕ)
+    (hx : modDev N (f x) (ftil x) ≤ endpointErr)
+    (hxy : modDev N (f (x + y * P)) (ftil (x + y * P)) ≤ endpointErr) :
+    modDev N (ftil (x + y * P)) (ftil x) ≤ 2 * endpointErr := by
   have h0 : modDev N (f (x + y * P)) (f x) = 0 :=
     (modDev_eq_zero_iff N _ _ hN).mpr (periodic_mul N P f hper y x)
   calc modDev N (ftil (x + y * P)) (ftil x)
@@ -77,11 +88,28 @@ theorem approx_periodic (N P : ℕ) (hN : 0 < N) (f ftil : ℕ → ℕ) (ε : �
           + (modDev N (f (x + y * P)) (f x) + modDev N (f x) (ftil x)) := by
         gcongr; exact modDev_triangle N _ _ _ hN
     _ = modDev N (ftil (x + y * P)) (f (x + y * P)) + modDev N (f x) (ftil x) := by rw [h0]; ring
-    _ ≤ ε + ε := by
-        gcongr
-        · rw [modDev_comm]; exact hdev _
-        · exact hdev _
-    _ = 2 * ε := by ring
+    _ ≤ endpointErr + endpointErr :=
+        Nat.add_le_add (by rw [modDev_comm]; exact hxy) hx
+    _ = 2 * endpointErr := by ring
+
+/-- **Approximate periodicity** (Gidney 2025 eq:438).  If `f` is exactly periodic mod `N` and the
+    approximation `f̃` deviates from `f` by at most `endpointErr` at every point, then
+    `Δ_N( f̃(x+yP) − f̃(x) ) ≤ 2·endpointErr` — a thin corollary of `approx_periodic_endpoints`.
+    (The paper's eq:438 `ε` is this `2·endpointErr`.) -/
+theorem approx_periodic (N P : ℕ) (hN : 0 < N) (f ftil : ℕ → ℕ) (endpointErr : ℕ)
+    (hper : Periodic N P f) (hdev : ∀ x, modDev N (f x) (ftil x) ≤ endpointErr) (x y : ℕ) :
+    modDev N (ftil (x + y * P)) (ftil x) ≤ 2 * endpointErr :=
+  approx_periodic_endpoints N P hN f ftil endpointErr hper x y (hdev x) (hdev (x + y * P))
+
+/-- **Bounded-domain approximate periodicity.**  Same as `approx_periodic`, but the pointwise deviation
+    bound is only assumed on `[0, B)`, and both endpoints `x` and `x + y·P` must lie in range — for a
+    synthesized circuit family defined only for exponents `x < B = 2^m` (no global `∀ x` deviation).
+    A thin corollary of `approx_periodic_endpoints`. -/
+theorem approx_periodic_on_range (N P B : ℕ) (hN : 0 < N) (f ftil : ℕ → ℕ) (endpointErr : ℕ)
+    (hper : Periodic N P f) (hdev : ∀ x, x < B → modDev N (f x) (ftil x) ≤ endpointErr)
+    (x y : ℕ) (hx : x < B) (hxy : x + y * P < B) :
+    modDev N (ftil (x + y * P)) (ftil x) ≤ 2 * endpointErr :=
+  approx_periodic_endpoints N P hN f ftil endpointErr hper x y (hdev x hx) (hdev (x + y * P) hxy)
 
 /-! ### The masked-state infidelity bound (eq:max-infidelity) — its classical/combinatorial core.
 
@@ -172,7 +200,9 @@ theorem global_fidelity_ge {M d : ℕ} (U V : Fin M → Fin d → ℂ) (c : ℝ)
 /-! ## The approximate-periodicity + infidelity theorems pass the VERIFIER gate (axiom-clean). -/
 
 #verify_clean modexp_periodic
+#verify_clean approx_periodic_endpoints
 #verify_clean approx_periodic
+#verify_clean approx_periodic_on_range
 #verify_clean window_overlap_card
 #verify_clean infidelity_ratio_bound
 #verify_clean unifSuper_inner

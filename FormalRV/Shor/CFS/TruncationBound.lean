@@ -70,11 +70,15 @@ theorem sum_truncBits_error {t : ℕ} (ht : 0 < t) (g : Fin t → ℝ) (f : ℕ)
   have := sum_truncBits_error' (Finset.univ : Finset (Fin t)) Finset.univ_nonempty g f
   simpa [Finset.card_univ, Fintype.card_fin] using this
 
-/-- **The CFS reconstruction's deviation bound (paper eq:modevbound).**  The approximate
-    reconstruction `eq:comp_v` is a DOUBLE sum over `|P|` residues `j` and `ℓ` bits `k` — exactly
-    `|P|·ℓ` truncated additions.  Truncating each to `f` bits deviates from the exact reconstruction
-    by `< |P|·ℓ · 2^{-f}`, which is `Δ_N(V − (Ṽ ≪ t)) ≤ O(|P|·ℓ·2^{-f})` (the `ℓ` factor is the
-    residue bit-width, the `|P|` factor is the number of primes). -/
+/-- **The CFS reconstruction's REAL-VALUED truncation-error bound (paper eq:modevbound).**  The
+    approximate reconstruction `eq:comp_v` is a DOUBLE sum over `|P|` residues `j` and `ℓ` bits `k` —
+    exactly `|P|·ℓ` truncated additions.  Truncating each to `f` bits deviates from the exact
+    reconstruction by `< |P|·ℓ · 2^{-f}` IN ABSOLUTE VALUE over `ℝ` (the `ℓ` factor is the residue
+    bit-width, the `|P|` factor is the number of primes).  This is the real-analysis model ONLY: it is
+    a plain `|·|` bound on an abstract real double sum, NOT the paper's integer `Δ_N` metric and NOT
+    connected to any circuit.  The corresponding modular-deviation `Δ_N` statement on the actual paper
+    accumulator is `TruncatedDeviation.modDev_apprAccM`, and on the WELDED circuit read-out it is
+    `Gidney25DeviationBridge.gidney25TruncModexp_deviation`. -/
 theorem sum_truncBits_error_double {P ell : ℕ} (hP : 0 < P) (hl : 0 < ell)
     (g : Fin P → Fin ell → ℝ) (f : ℕ) :
     |(∑ j, ∑ k, g j k) - ∑ j, ∑ k, truncBits (g j k) f| < (P * ell : ℕ) / 2 ^ f := by

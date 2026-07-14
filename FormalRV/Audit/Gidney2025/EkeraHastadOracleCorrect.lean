@@ -32,6 +32,7 @@
 -/
 import FormalRV.Arithmetic.Cuccaro.CuccaroSQIRCondAdd
 import FormalRV.Arithmetic.Cuccaro.CuccaroSQIRDirtyFlag.CuccaroControlledModularAddCorrectness
+import FormalRV.Arithmetic.Cuccaro.CuccaroOverlayCommute
 import FormalRV.Verifier.ProofGate
 
 namespace FormalRV.Audit.Gidney2025.EkeraHastadOracleCorrect
@@ -39,37 +40,11 @@ namespace FormalRV.Audit.Gidney2025.EkeraHastadOracleCorrect
 open FormalRV.Framework
 open FormalRV.BQAlgo
 
-/-- Layer a list of bit-updates (control register contents) onto a base bit-function. -/
-def overlay (L : List (Nat × Bool)) (f : Nat → Bool) : Nat → Bool :=
-  L.foldr (fun pb g => update g pb.1 pb.2) f
-
-@[simp] theorem overlay_nil (f : Nat → Bool) : overlay [] f = f := rfl
-
-theorem overlay_cons (pb : Nat × Bool) (L : List (Nat × Bool)) (f : Nat → Bool) :
-    overlay (pb :: L) f = update (overlay L f) pb.1 pb.2 := rfl
-
-/-- **A conditional-add gadget commutes past a list of control-bit updates**, provided every update
-sits outside the gadget's workspace `[q, q+2·bits+1)` and is not the flag qubit. -/
-theorem condAdd_commute_overlay (bits q_start N flagPos : Nat) (L : List (Nat × Bool)) (f : Nat → Bool)
-    (hL : ∀ pb ∈ L, (pb.1 < q_start ∨ q_start + 2 * bits + 1 ≤ pb.1) ∧ pb.1 ≠ flagPos) :
-    Gate.applyNat (sqir_conditionalAddConstGate bits q_start N flagPos) (overlay L f)
-      = overlay L (Gate.applyNat (sqir_conditionalAddConstGate bits q_start N flagPos) f) := by
-  induction L with
-  | nil => rfl
-  | cons pb rest ih =>
-      rw [overlay_cons]
-      rw [sqir_conditionalAddConstGate_commute_update_outside_fun bits q_start N flagPos pb.1 pb.2
-            (overlay rest f) (hL pb (List.mem_cons_self ..)).1 (hL pb (List.mem_cons_self ..)).2]
-      rw [ih (fun pb' hpb' => hL pb' (List.mem_cons_of_mem _ hpb'))]
-      rw [overlay_cons]
-
-/-- **A conditional-sub gadget commutes past a list of control-bit updates** (same as add). -/
-theorem condSub_commute_overlay (bits q_start N flagPos : Nat) (L : List (Nat × Bool)) (f : Nat → Bool)
-    (hL : ∀ pb ∈ L, (pb.1 < q_start ∨ q_start + 2 * bits + 1 ≤ pb.1) ∧ pb.1 ≠ flagPos) :
-    Gate.applyNat (sqir_conditionalSubConstGate bits q_start N flagPos) (overlay L f)
-      = overlay L (Gate.applyNat (sqir_conditionalSubConstGate bits q_start N flagPos) f) := by
-  unfold sqir_conditionalSubConstGate
-  exact condAdd_commute_overlay bits q_start (2 ^ bits - N) flagPos L f hL
+-- The generic control-bit overlay machinery (`overlay`, `overlay_nil`, `overlay_cons`,
+-- `condAdd_commute_overlay`, `condSub_commute_overlay`, `update_overlay_comm`,
+-- `addConst_commute_overlay`) now lives in the shared Cuccaro layer
+-- (`FormalRV.Arithmetic.Cuccaro.CuccaroOverlayCommute`, namespace `FormalRV.BQAlgo`) and is
+-- brought into scope by the `open FormalRV.BQAlgo` above -- no local copies (no duplication).
 
 /-! ## §2. Value → bits (the binary representation read off the block is unique) -/
 
@@ -289,17 +264,6 @@ The fold below keeps the state as `update (overlay L (cuccaro_input_F …)) flag
 control on top, the OTHER controls in `L`).  These lemmas move the gadget past `L` and update the
 encoded value, reusing `condAdd_commute_overlay` / the per-gadget state-eq. -/
 
-/-- **An update at `p` commutes past an overlay of controls not touching `p`.** -/
-theorem update_overlay_comm (p : Nat) (b : Bool) (L : List (Nat × Bool)) (f : Nat → Bool)
-    (hp : ∀ pb ∈ L, pb.1 ≠ p) :
-    update (overlay L f) p b = overlay L (update f p b) := by
-  induction L with
-  | nil => rfl
-  | cons pb rest ih =>
-      rw [overlay_cons, overlay_cons,
-          update_comm (overlay rest f) pb.1 p pb.2 b (hp pb (List.mem_cons_self ..)),
-          ih (fun pb' hpb' => hp pb' (List.mem_cons_of_mem _ hpb'))]
-
 /-- **Per-gadget overlay step (add).**  With the current control bit on top (`flagPos`/`flagVal`) and
 the other controls in `L` (outside the workspace, distinct from `flagPos`), the conditional add-const
 gadget updates the encoded target value to `(V + if flagVal then c else 0) % 2^bits` and leaves every
@@ -399,19 +363,6 @@ theorem cuccaro_addConstGate_input_F_state_eq (bits q_start c x : Nat)
         cuccaro_input_F_at_outside_eq_false q_start bits V' q hout hV'lt]
 
 /-! ## §6b. Offset commutes past the controls; accumulator = mod of the addend sum. -/
-
-/-- **The uncontrolled offset gadget commutes past an overlay of controls outside the workspace.** -/
-theorem addConst_commute_overlay (bits q_start c : Nat) (L : List (Nat × Bool)) (f : Nat → Bool)
-    (hL : ∀ pb ∈ L, pb.1 < q_start ∨ q_start + 2 * bits + 1 ≤ pb.1) :
-    Gate.applyNat (cuccaro_addConstGate bits q_start c) (overlay L f)
-      = overlay L (Gate.applyNat (cuccaro_addConstGate bits q_start c) f) := by
-  induction L with
-  | nil => rfl
-  | cons pb rest ih =>
-      rw [overlay_cons,
-          cuccaro_addConstGate_commute_update_outside_workspace bits q_start c pb.1 pb.2
-            (overlay rest f) (hL pb (List.mem_cons_self ..)),
-          ih (fun pb' hpb' => hL pb' (List.mem_cons_of_mem _ hpb')), overlay_cons]
 
 /-! ## §7. The conditional-gadget fold (M1 step 3).
 
@@ -532,19 +483,17 @@ theorem cg_fold (q_start width : Nat) (specs : List CG) (V0 : Nat)
 
 end FormalRV.Audit.Gidney2025.EkeraHastadOracleCorrect
 
-#verify_clean FormalRV.Audit.Gidney2025.EkeraHastadOracleCorrect.condAdd_commute_overlay
-#verify_clean FormalRV.Audit.Gidney2025.EkeraHastadOracleCorrect.condSub_commute_overlay
+-- Generic overlay-commute lemmas moved to FormalRV.Arithmetic.Cuccaro.CuccaroOverlayCommute
+-- (verified there); the audit-local #verify_clean lines for them are removed accordingly.
 #verify_clean FormalRV.Audit.Gidney2025.EkeraHastadOracleCorrect.cuccaro_target_val_testBit
 #verify_clean FormalRV.Audit.Gidney2025.EkeraHastadOracleCorrect.cuccaro_read_val_testBit
 #verify_clean FormalRV.Audit.Gidney2025.EkeraHastadOracleCorrect.adder_target_val_general
 #verify_clean FormalRV.Audit.Gidney2025.EkeraHastadOracleCorrect.condAdd_input_F_state_eq
 #verify_clean FormalRV.Audit.Gidney2025.EkeraHastadOracleCorrect.condSub_input_F_state_eq
 #verify_clean FormalRV.Audit.Gidney2025.EkeraHastadOracleCorrect.cuccaro_addConstGate_input_F_state_eq
-#verify_clean FormalRV.Audit.Gidney2025.EkeraHastadOracleCorrect.update_overlay_comm
 #verify_clean FormalRV.Audit.Gidney2025.EkeraHastadOracleCorrect.condAdd_overlay_step
 #verify_clean FormalRV.Audit.Gidney2025.EkeraHastadOracleCorrect.condSub_overlay_step
 #verify_clean FormalRV.Audit.Gidney2025.EkeraHastadOracleCorrect.cg_fold_commute_update
 #verify_clean FormalRV.Audit.Gidney2025.EkeraHastadOracleCorrect.cg_fold
-#verify_clean FormalRV.Audit.Gidney2025.EkeraHastadOracleCorrect.addConst_commute_overlay
 #verify_clean FormalRV.Audit.Gidney2025.EkeraHastadOracleCorrect.foldl_accum_eq
 #verify_clean FormalRV.Audit.Gidney2025.EkeraHastadOracleCorrect.range_testBit_pow_sum

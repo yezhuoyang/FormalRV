@@ -49,6 +49,16 @@ def modexpProd (g N : Nat) : Nat → Nat → Nat
   | 0,     _ => 1
   | m + 1, e => modexpProd g N m e * Mconst g N m ^ bit e m
 
+/-- **`modexpProd` as a `Finset.range` product**: the recursive controlled-multiply product equals
+    `∏_{k<m} M_k^{e_k}` (small induction matching `modexpProd`'s recursion).  Canonical home for this
+    lemma (previously duplicated in `DiscreteLogReduction` and `DlogValueHeart`). -/
+theorem modexpProd_eq_prod (g N e : Nat) :
+    ∀ m, modexpProd g N m e = ∏ k ∈ Finset.range m, Mconst g N k ^ bit e k
+  | 0 => by simp [modexpProd]
+  | m + 1 => by
+      rw [Finset.prod_range_succ, ← modexpProd_eq_prod g N e m]
+      rfl
+
 /-- Binary step: `e % 2^(m+1) = e % 2^m + 2^m · bit e m` (this is exactly `Nat.mod_mul`). -/
 theorem mod_two_pow_succ (e m : Nat) :
     e % 2 ^ (m + 1) = e % 2 ^ m + 2 ^ m * bit e m := by
@@ -124,5 +134,6 @@ theorem residue_modexp_exact_of_lt (g e N L : Nat) (hN : 2 ≤ N) {m : Nat} (hm 
 #verify_clean residue_modexp_exact_of_lt
 #verify_clean residue_modexp_exact_shor
 #verify_clean modexpProd_modEq
+#verify_clean modexpProd_eq_prod
 
 end FormalRV.CFS

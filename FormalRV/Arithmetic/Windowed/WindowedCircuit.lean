@@ -195,6 +195,20 @@ theorem tcount_foldl_seq_const {α : Type} (step : α → Gate) (C : Nat)
     simp only [tcount, hstep, List.length_cons]
     ring
 
+/-- Generic T-count of a left-fold of `seq`-appended steps with VARYING per-step cost:
+    the total is the sum of the per-step `tcount`s (plus the initial gate).  Companion of
+    `tcount_foldl_seq_const` for when the step gate's structure — hence `tcount` — depends on the
+    fold index (e.g. a per-step controlled multiply by a data-dependent constant). -/
+theorem tcount_foldl_seq_sum {α : Type} (step : α → Gate) (L : List α) (init : Gate) :
+    tcount (L.foldl (fun g a => Gate.seq g (step a)) init)
+      = tcount init + (L.map (fun a => tcount (step a))).sum := by
+  induction L generalizing init with
+  | nil => simp
+  | cons a rest ih =>
+    rw [List.foldl_cons, ih (Gate.seq init (step a))]
+    simp only [tcount, List.map_cons, List.sum_cons]
+    ring
+
 /-- One unary-lookup iteration: `2·w` Toffolis (`14·w` T) — forward + reverse cascade,
     no measurement optimization.  (X/CX layers are T-free.) -/
 theorem tcount_unary_lookup_iteration (w : Nat) (flips cnots : List Nat) :

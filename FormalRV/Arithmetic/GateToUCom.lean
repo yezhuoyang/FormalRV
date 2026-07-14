@@ -17,6 +17,11 @@ import FormalRV.Core.Gate
 import FormalRV.Core.QuantumGate
 import FormalRV.Core.PadAction
 import FormalRV.Core.UnitaryOps
+-- The pure structural translation `Gate.toUCom` + its `rfl` unfolding lemmas now live in a
+-- Core-safe module (so the Resource counting layer can bridge to them without importing this
+-- gadget/optimizer file — see `scripts/check_layering.py` R3).  Re-imported here so every existing
+-- consumer of `FormalRV.BQAlgo.Gate.toUCom` and the `Gate.toUCom_*` simp lemmas is unaffected.
+import FormalRV.Core.GateToUComDef
 -- NOTE: this import is needed for the generic `Gate` optimizer
 -- (`optimize_ccx_pair_top`, `optimize_full`, `optimize_to_fixpoint`,
 -- `has_ccx_pair`, `assoc_right_step`, ...), which currently lives in
@@ -29,35 +34,9 @@ namespace FormalRV.BQAlgo
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 
-/-- Translate a BQ-Algo `Gate` into a `BaseUCom dim`. Identity, X, CNOT,
-    and Toffoli have direct analogs; `Gate.seq` becomes `UCom.seq`.
-    Marked `noncomputable` because `BaseUCom` carries real-valued
-    matrix data downstream. -/
-noncomputable def Gate.toUCom (dim : Nat) : Gate → BaseUCom dim
-  | Gate.I            => BaseUCom.ID 0
-  | Gate.X q          => BaseUCom.X q
-  | Gate.CX c t       => BaseUCom.CNOT c t
-  | Gate.CCX a b c    => BaseUCom.CCX a b c
-  | Gate.seq g₁ g₂    => UCom.seq (Gate.toUCom dim g₁) (Gate.toUCom dim g₂)
-
-/-! ## Structural unfolding lemmas (rfl-trivial) -/
-
-@[simp] theorem Gate.toUCom_I (dim : Nat) :
-    Gate.toUCom dim Gate.I = (BaseUCom.ID 0 : BaseUCom dim) := rfl
-
-@[simp] theorem Gate.toUCom_X (dim q : Nat) :
-    Gate.toUCom dim (Gate.X q) = (BaseUCom.X q : BaseUCom dim) := rfl
-
-@[simp] theorem Gate.toUCom_CX (dim c t : Nat) :
-    Gate.toUCom dim (Gate.CX c t) = (BaseUCom.CNOT c t : BaseUCom dim) := rfl
-
-@[simp] theorem Gate.toUCom_CCX (dim a b c : Nat) :
-    Gate.toUCom dim (Gate.CCX a b c) = (BaseUCom.CCX a b c : BaseUCom dim) :=
-  rfl
-
-@[simp] theorem Gate.toUCom_seq (dim : Nat) (g₁ g₂ : Gate) :
-    Gate.toUCom dim (Gate.seq g₁ g₂)
-      = UCom.seq (Gate.toUCom dim g₁) (Gate.toUCom dim g₂) := rfl
+/-! ## `Gate.toUCom` + its structural unfolding lemmas (`Gate.toUCom_I/_X/_CX/_CCX/_seq`) are
+    provided by `FormalRV.Core.GateToUComDef` (imported above) so the Resource layer can reuse
+    them.  The semantic-preservation theorems below build on that translation. -/
 
 /-! ## Semantic preservation: the CCX-pair case
 
@@ -533,5 +512,20 @@ theorem wellTyped_toUCom_of_Gate_WellTyped
   | seq g₁ g₂ ih₁ ih₂ =>
       obtain ⟨h₁, h₂⟩ := h
       exact UCom.WellTyped.seq (ih₁ h₁) (ih₂ h₂)
+
+/-- **★ REUSABLE BRIDGE (Deliverable 1) — `Gate.WellTyped` ⇒ `UCom.WellTyped (Gate.toUCom …)`.**
+    Structural induction on the reversible `Gate`:
+      • `I`   → `Gate.toUCom = BaseUCom.ID 0`, well-typed via `ID_well_typed` from `0 < dim`;
+      • `X q` → `BaseUCom.X q`, `X_well_typed` from `q < dim`;
+      • `CX c t` → `BaseUCom.CNOT c t`, `CNOT_well_typed` from the two bounds + `c ≠ t`;
+      • `CCX a b c` → the 7-T H/T/CNOT decomposition tree `BaseUCom.CCX a b c`; its
+        well-typedness follows from the 6 wire bounds via the framework's `CCX_well_typed`
+        (which walks the whole decomposition tree — the fiddly CCX case is DISCHARGED, not skipped);
+      • `seq` → the two IHs.
+    This is a definitional synonym for `wellTyped_toUCom_of_Gate_WellTyped` (same statement),
+    provided under the deliverable name requested by the framework-well-typedness reduction. -/
+theorem Gate.WellTyped_toUCom (dim : Nat) (g : Gate) (h : Gate.WellTyped dim g) :
+    UCom.WellTyped dim (Gate.toUCom dim g) :=
+  wellTyped_toUCom_of_Gate_WellTyped dim g h
 
 end FormalRV.BQAlgo

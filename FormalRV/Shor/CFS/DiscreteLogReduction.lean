@@ -77,16 +77,9 @@ theorem prod_dlog (g N p m : ℕ) (gp : ℕ) (D : ℕ → ℕ) (e : ℕ)
   intro k hk
   rw [hD k (Finset.mem_range.mp hk), ← pow_mul]
 
-/-! ## §3. `modexpProd` as a `Finset.range` product. -/
-
-/-- The recursive controlled-multiply product equals the `Finset.range` product
-    `∏_{k<m} M_k^{e_k}`.  (Small induction matching `modexpProd`'s recursive definition.) -/
-theorem modexpProd_eq_prod (g N e : ℕ) :
-    ∀ m, modexpProd g N m e = ∏ k ∈ Finset.range m, Mconst g N k ^ bit e k
-  | 0 => by simp [modexpProd]
-  | m + 1 => by
-      rw [Finset.prod_range_succ, ← modexpProd_eq_prod g N e m]
-      rfl
+/-! ## §3. `modexpProd` as a `Finset.range` product.
+    (`modexpProd_eq_prod` now lives at its canonical home `ResidueArith`, visible here transitively via
+    `ResidueCircuit`; used below.) -/
 
 /-! ## §4. THE HEADLINE — the discrete-log reduction. -/
 
@@ -144,7 +137,6 @@ theorem dlog_reduction_eq_residueAccumulate (g N p m : ℕ) (hp : p.Prime) (gp :
 
 #verify_clean pow_mod_sub_one
 #verify_clean prod_dlog
-#verify_clean modexpProd_eq_prod
 #verify_clean dlog_reduction
 #verify_clean dlog_reduction_eq_residueAccumulate
 
