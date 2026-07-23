@@ -236,25 +236,8 @@ example : (emitCliffT (Gate.CCX 0 1 2)).length = 15 := by decide
 example : permAtProg 2 (emitOps (qubit_swap 0 1)) 1 = 2 := by decide
 example : permAt 3 (Gate.CCX 0 1 2) 3 = 7 := by decide
 
-/-! ## §6. Demo export. -/
-
-def demos : List (String × Gate) :=
-  [ ("swap01",    qubit_swap 0 1),
-    ("toffoli",   Gate.CCX 0 1 2),
-    ("addconst3", addConstGate 3 5),
-    ("modadd",    modAddConstGate 2 3 1),
-    ("modmult",   modMultConstGate 2 3 2 2) ]
-
-#eval show IO Unit from do
-  let dir := "C:/tmp/qasm_demo/"
-  for (name, g) in demos do
-    let w := widthOf g
-    IO.FS.writeFile (dir ++ name ++ ".qasm") (toQasm g true w)
-    IO.FS.writeFile (dir ++ name ++ ".ccx.qasm") (toQasm g false w)
-    if w ≤ 3 then
-      let tt := (List.range (2 ^ w)).map (fun x => toString x ++ " " ++ toString (permAt w g x))
-      IO.FS.writeFile (dir ++ name ++ ".tt")
-        (toString w ++ "\n" ++ String.intercalate "\n" tt ++ "\n")
-    IO.println s!"emitted {name}: width={w} gcount={Gate.gcount g} tcount={Gate.tcount g}"
+/-! ## §6. Demo export — moved OFF the build path to `GateQasmDemo.lean` (its `#eval`
+    performs file I/O at elaboration; run on demand with
+    `lake env lean FormalRV/Codegen/GateQasmDemo.lean`). -/
 
 end FormalRV.Codegen
