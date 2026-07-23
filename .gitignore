@@ -32,5 +32,11 @@ Library/
 _ccz_compile.txt
 _scratch_*.lean
 
+# Root-level build/session logs and one-off scratch (never source)
+*.log
+*.bak
+/_*
+/final_proof.lean
+
 # autoresearch loop bus (local only, not committed)
 .autoresearch/
