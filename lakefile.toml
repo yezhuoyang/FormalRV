@@ -12,8 +12,10 @@ name = "FormalRV"
 # MEMORY SAFETY (machine: 64 GB; crashed twice from Lean OOM). Two independent caps:
 #  (1) per-process: each `lean` worker ABORTS (clean build error, not a crash) at 8 GB. Normal
 #      (split) files use ~1-2 GB; this catches runaways and flags files that need splitting.
-#  (2) parallelism: ALWAYS build with `lake build -j 1 …`. `lake` otherwise spawns ~#cores (12)
-#      `lean` PROCESSES at once; 12 × multi-GB = OOM regardless of -M or LEAN_NUM_THREADS (which
-#      only caps threads WITHIN a process, not the process count). With `-j 1` the peak is one
-#      process ≤ 8 GB. NEVER run `lake build` without `-j 1` (or at most `-j 2`) on this machine.
+#  (2) parallelism: Lake 5.0 REMOVED the `-j` flag. Its job concurrency = the `lake` process's
+#      task threads, capped by LEAN_NUM_THREADS *on the lake process itself*. So build with
+#        LEAN_NUM_THREADS=2 lake build …
+#      (2 workers × ≤8 GB). Default (~12 workers on this machine) risks OOM when several
+#      monolith modules build simultaneously. CI (16 GB runner) sets the same cap in
+#      .github/workflows/lean_action_ci.yml.
 moreLeanArgs = ["-M", "8000"]

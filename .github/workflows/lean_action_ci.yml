@@ -14,3 +14,10 @@ jobs:
       - name: Layering check (QEC demand layer never imports System/Shor/Audit)
         run: python3 scripts/check_layering.py
       - uses: leanprover/lean-action@v1
+        env:
+          # Memory arithmetic: lakefile.toml caps each lean worker at 8 GB (-M 8000).
+          # Lake 5.0 has no -j flag; its job concurrency = the lake process's task
+          # threads, capped by LEAN_NUM_THREADS. ubuntu-latest has ~16 GB RAM, so cap
+          # at 2 workers (2 x 8 GB) — default (~4 on a 4-vCPU runner) can exceed RAM
+          # when several monolith modules build simultaneously.
+          LEAN_NUM_THREADS: 2
