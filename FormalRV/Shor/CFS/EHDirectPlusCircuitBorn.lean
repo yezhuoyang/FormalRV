@@ -18,14 +18,14 @@
   No `sorry`/`admit`/`native_decide`/axioms.
 -/
 import FormalRV.Shor.CFS.EHDirectPlusBornFloor
-import FormalRV.Audit.Gidney2025.EkeraHastadCircuit
+import FormalRV.Shor.EkeraHastad.EkeraHastadCircuit
 
 namespace FormalRV.CFS
 
 open scoped BigOperators
 open FormalRV.QFT.TwoRegisterQFT
-open FormalRV.Audit.Gidney2025.EkeraHastadCircuit (ehInput ehKernel_combine)
-open FormalRV.Audit.Gidney2025.EkeraHastad (cresid)
+open FormalRV.Shor.EkeraHastad.EkeraHastadCircuit (ehInput ehKernel_combine)
+open FormalRV.Shor.EkeraHastad.EkeraHastad (cresid)
 
 /-! ## §1. The direct-plus integer target and circuit Born probability. -/
 

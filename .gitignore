@@ -31,3 +31,6 @@ Library/
 /out/
 _ccz_compile.txt
 _scratch_*.lean
+
+# autoresearch loop bus (local only, not committed)
+.autoresearch/

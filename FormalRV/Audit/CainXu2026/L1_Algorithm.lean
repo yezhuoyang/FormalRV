@@ -1,10 +1,10 @@
 /-
   Audit · cain-xu-2026 · LAYER 1 — THE ALGORITHM
   ============================================================================
-  cain-xu factors RSA-2048 with a windowed Ekerå–Håstad Shor (q_A = 33; the
-  recorded `cainxu_shor` lives in L4_Code with the parametric tuple).  The
-  ALGORITHM-LEVEL success guarantee is SHARED and N-parametric — the order-finding
-  success bound ≥ κ/(log₂N)⁴ (see Audit/Peng2022 and FormalRV.StandardShor).
+  Cain–Xu selects Gidney 2025 for its serial RSA estimates and a Gidney-2019-based
+  proxy for the time-efficient estimate.  This file proves a separate VANILLA Shor
+  order-finding surrogate with the shared N-parametric success bound ≥ κ/(log₂N)⁴
+  (see Audit/Peng2022 and FormalRV.StandardShor); it is not an Ekerå–Håstad theorem.
 
   This layer also carries (one flat namespace `FormalRV.Audit.CainXu2026`):
     • the Shor↔LP-code BRIDGE — one theorem mentioning BOTH the Shor success bound
@@ -44,15 +44,18 @@ open VerifiedShor
   PART A — The Shor↔LP-code bridge (was ShorOnLPBridge)
 ============================================================================-/
 
-/-- **SHOR ON THE LP CODE (seam 1 bridge).**  In a single statement importing both
-    subtrees:
+/-- **SHOR AND AN LP-CODE FACT, CONJOINED BUT NOT COMPILED TOGETHER.**  In a single statement
+    importing both subtrees:
     (A) **Algorithm + arithmetic** — Shor order-finding succeeds with probability
         `≥ κ/(log₂N)⁴`, and the modular multiplier compiled to a magic-provisioned
         PPM program observes the correct modular product `(a·x) mod N`.
-    (B) **LP-code compilation target** — qianxu's LP code has well-defined logical
+    (B) **Independent LP-code target** — qianxu's LP code has well-defined logical
         qubits, a logical measurement is realised by a structurally-verified surgery
-        gadget on it, and the full modexp (any-length logical-PPM sequence `ps`)
-        preserves the code. -/
+        gadget on it, and an independently supplied logical-PPM sequence `ps` preserves
+        the code under `hlog`.
+
+    Crucially, `ps` is not the output of `compileArithmeticGateToMagicPPM`; this theorem
+    conjoins two results and does not prove compiler-to-code semantic preservation. -/
 theorem shor_on_LP_code
     (F : TFactoryContract)
     (a r N m bits ainv x : Nat)
@@ -80,9 +83,10 @@ theorem shor_on_LP_code
    bb_x_surgery_verifies,
    fun g hg => logical_computation_preserves_code ps hlog g hg⟩
 
-/-- **The connection is the SAME gate set.**  Every Clifford `ICX` gate of the
-    modular multiplier REDUCES to its Boolean PPM run (seam 6), and every
-    `CCX`/Toffoli is GROUNDED in the verified Clifford+T circuit (seam 5). -/
+/-- **Two local gateset facts, not a compiler-to-LP composition.**  A Clifford `ICX` gate
+    reduces to its Boolean PPM run, while an independently supplied `CCX` relation is grounded
+    in a verified Clifford+T circuit.  This theorem does not connect either run to the `ps` used
+    by `shor_on_LP_code`. -/
 theorem multiplier_gateset_bridges_to_LP
     (F : TFactoryContract) (g : Gate) (hICX : isICXGate g = true) (f : Nat → Bool)
     (σ' : MagicBasisPPMState)

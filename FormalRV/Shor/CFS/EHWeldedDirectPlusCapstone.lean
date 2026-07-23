@@ -69,7 +69,7 @@ structure WeldedDirectPlusMaskingA2
     welded marginal `ehWeldedGoodPairProbPlus` (Born marginal of `uc_eval ehPeriodFindingCircuitBR`), the good
     outcome is observed with probability `≥ (1 − (Sprop + εS))·(1/8)`, composing: the PROVEN `≥ 1/8`
     group-target Born floor (via `ehWeldedEHConditionalSuccess_directPlusGroupLegB` → the no-wrap reindex), Leg
-    A, and the NAMED `WeldedDirectPlusMaskingA2`.  NO free `ℝ` ideal probability, NO `EHPlusMinusConventionBridge`,
+    A, and the NAMED `WeldedDirectPlusMaskingA2`.  NO free `ℝ` ideal probability, NO plus/minus convention bridge,
     NO sibling minus.  ⚠ CONDITIONAL on the named A2 structure (the legitimate paper-assumption boundary). -/
 theorem ehWeldedDirectPlusSemanticSuccess_under_A2
     (P : ℕ → ℕ) (ainvssOf : ℕ → ℕ → ℕ → ℕ)

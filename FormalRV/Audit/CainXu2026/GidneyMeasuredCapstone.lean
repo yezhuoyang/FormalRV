@@ -5,14 +5,17 @@
 
   WHY THIS FILE EXISTS.  `LogicalCircuitCorrectness.lean` is honest but its syntactic object
   (`babbushMeasWindowedModNEncodeGate`) uses a **Cuccaro** reversible adder + mod-N reduce, NOT the
-  paper's measured Gidney ripple adder.  THIS file uses the genuinely paper-faithful measured path:
+  paper's measured Gidney ripple adder.  THIS file uses a closer verified surrogate path:
   the Gidney cheap in-place windowed multiplier `gcMulEncodeGate`, whose per-window core `gcStep`
   is the Babbush merged-AND unary lookup (`unaryQROMPos`) followed by the **MEASURED Gidney register
   modular adder** `gidneyModAddRegMeasured` (carries computed by Toffolis, then uncomputed by
-  mid-circuit MEASUREMENTS — Gidney arXiv:1709.06648; main.tex ~635).  So the syntactic object here
-  IS cain-xu's actual "Gidney measured adder + Babbush lookup" story, unlike the Cuccaro object.
+  mid-circuit MEASUREMENTS — Gidney arXiv:1709.06648; main.tex ~635).  Thus the syntactic object
+  implements the relevant measured-adder and lookup gadget families, unlike the Cuccaro object.  It
+  is not the exact Gidney-2025 CFS residue/Ekerå–Håstad circuit selected for the paper's
+  space-efficient/balanced estimates, nor the Gidney-2019 coset/runway circuit used as the basis for
+  its time-efficient proxy.
 
-  The count is paper-faithful too and rides the SAME gate: per-iterate Toffoli
+  The surrogate's structural count rides the SAME gate: per-iterate Toffoli
   `2·numWin·((2^w−1) + 2·(n+2))`, which equals Gidney-2025's per-gadget `numWin·(lookupCost + addCost)`
   exactly (`GidneyCheapModMulShor.gcStep_eq_gidney2025_loopBody` / `gcMul_count_eq_gidney2025`); the
   `2·(bits+1)` adder term IS Gidney-2025's `addCost`.  (Lookup count convention: `2^w−1` is the
@@ -26,9 +29,10 @@
   witness's per-iterate encoded-basis equality (both compute `(a^(2^i)·x) mod N`).  `factoringSuccessProb`
   is therefore a bound on `witness.rev.family`, NOT on a measured-QPE composition of `gcMulEncodeGate`:
   the measured controlled-power ladder / inverse-QFT / measurement / post-processing are NOT composed
-  through `EGate.toCom`.  This capstone is STRICTLY STRONGER and MORE PAPER-FAITHFUL than the Cuccaro
-  one (the measured syntactic object genuinely uses the measured Gidney adder, and carries the paper's
-  Gidney-2025 per-gadget count on the same gate), but it is still the same TYPE-B bridge, not full
+  through `EGate.toCom`.  This capstone is stronger than the Cuccaro one with respect to the
+  measured-adder gadget (the measured syntactic object genuinely uses the measured Gidney adder and
+  carries a shared per-gadget cost formula on the same gate), but it is still the same TYPE-B bridge,
+  not full
   measured-QPE syntactic-circuit correctness.  The remaining gap toward the latter is a coherence-level
   measured-channel theory for `gcMulEncodeGate` (cf. `MeasuredCoherentCircuit`), then a measured QPE
   probability composed through `EGate.toCom`.
@@ -81,14 +85,15 @@ abbrev cainxuGidneyMeasuredDim (w n : Nat) : Nat := (n + 1) + (3 * (n + 1) + w +
 def cainxuGidneyMeasuredEncode (w n x : Nat) : Nat → Bool :=
   encodeDataZeroAnc (cainxuGidneyMeasuredBits n) (cainxuGidneyMeasuredAnc w n) x
 
-/-! ## §1. The concrete PAPER-FAITHFUL syntactic per-iterate family and its witness. -/
+/-! ## §1. The concrete measured-adder SURROGATE per-iterate family and its witness. -/
 
 /-- **The cain-xu Gidney-MEASURED per-iterate gate.**  For QPE iterate `i`, the Gidney cheap in-place
     windowed multiplier by `a^(2^i) mod N` (inverse `modInv N (a^(2^i))` driving the second Bennett
     pass).  Concrete measured `EGate`, whose per-window core `gcStep` = Babbush merged-AND unary
     lookup (`unaryQROMPos`) + the **MEASURED Gidney register modular adder** `gidneyModAddRegMeasured`
-    (mid-circuit measured carry uncompute).  This is cain-xu's actual "Gidney measured adder + Babbush
-    lookup" arithmetic — NO abstract oracle. -/
+    (mid-circuit measured carry uncompute).  This is a concrete surrogate realizing the relevant
+    "Gidney measured adder + Babbush lookup" ingredients — NO abstract oracle, but also no theorem
+    equating it to either complete circuit family selected by Cain–Xu. -/
 noncomputable def cainxuGidneyMeasuredIterate (w n numWin N a i : Nat) : EGate :=
   gcMulEncodeGate w (n + 1) ((a ^ (2 ^ i)) % N) (modInv N (a ^ (2 ^ i))) N numWin
 
@@ -148,14 +153,15 @@ theorem cainxuGidneyMeasuredIterate_channel_eq_unitary (w n numWin N a ainv0 : N
           * (Framework.uc_eval ((cainxuGidneyMeasuredWitness w n numWin N a ainv0 hw hbits hN1 hN2 h_inv0).rev.family i))ᴴ :=
   (cainxuGidneyMeasuredWitness w n numWin N a ainv0 hw hbits hN1 hN2 h_inv0).channel_eq_unitary_on_encoded i x hx
 
-/-! ## §3. THE HEADLINE (TYPE B, paper-faithful) — bridge + reversible Shor factoring + measured count. -/
+/-! ## §3. THE HEADLINE (TYPE B surrogate) — bridge + reversible Shor factoring + measured count. -/
 
-/-- **★ CAIN-XU GIDNEY-MEASURED LOGICAL CAPSTONE (TYPE B, paper-faithful) ★.**  For the concrete
+/-- **★ CAIN-XU GIDNEY-MEASURED LOGICAL AUDIT SURROGATE (TYPE B) ★.**  For the concrete
     syntactic per-iterate measured `EGate` family `cainxuGidneyMeasuredIterate` (Babbush merged-AND
-    lookup + the MEASURED Gidney register adder `gidneyModAddRegMeasured` — cain-xu's actual imported
-    arithmetic) and its verified witness `cainxuGidneyMeasuredWitness`, ALL of the following hold on
-    the SAME object, under only genuine math/precondition hypotheses (window sizing, `a·ainv0 ≡ 1`,
-    the Shor setting, even order + good base):
+    lookup + the MEASURED Gidney register adder `gidneyModAddRegMeasured`) and its verified witness
+    `cainxuGidneyMeasuredWitness`, ALL of the following hold in one witness bundle.  The count is on
+    its measured `EGate`, while success is on its bridged reversible family; these are not
+    syntactically the same circuit.  Preconditions are window sizing, `a·ainv0 ≡ 1`, the Shor
+    setting, even order + good base:
 
     1. every per-iterate gate is a well-typed measured `EGate` at `cainxuGidneyMeasuredDim w n`;
     2. the measured Gidney gate agrees with the verified reversible unitary on every encoded basis
@@ -169,10 +175,11 @@ theorem cainxuGidneyMeasuredIterate_channel_eq_unitary (w n numWin N a ainv0 : N
 
     TYPE B (see the module header): (3) is a bound on the REVERSIBLE `witness.rev.family` (the padded
     windowed multiplier), reached from the measured Gidney circuit ONLY via the per-iterate bridge
-    (2) — the measured QPE composition is NOT taken.  But this is strictly stronger / more
-    paper-faithful than `cainxu_logical_circuit_correct`: the syntactic object genuinely uses the
-    measured Gidney adder, and the paper's Gidney-2025 per-gadget count (5,6) rides that same measured
-    gate.  Conjuncts (3),(4) are `shor_factoring_succeeds_good_base_of_measuredEqRev` applied to the
+    (2) — the measured QPE composition is NOT taken.  This is closer to the paper's gadget vocabulary
+    than `cainxu_logical_circuit_correct`: the syntactic object genuinely uses the measured Gidney
+    adder, and a shared Gidney-2025 per-gadget cost formula (5,6) rides that same measured gate.  This
+    structural formula match is not a complete-circuit identity.  Conjuncts (3),(4) are
+    `shor_factoring_succeeds_good_base_of_measuredEqRev` applied to the
     witness — NO free oracle / `ModMulImpl` / reversible family / paper literal. -/
 theorem cainxu_gidney_measured_capstone
     (w n numWin N a ainv0 r m : Nat)
@@ -232,7 +239,7 @@ Cuccaro multiplier; ~60–120 lemmas for the Gidney path). -/
 
 /-- **INTERMEDIATE (not yet type A) — the measured circuit's OWN density factoring probability,
     circuit-shaped, modulo the output-state obligation.**  Instantiates the reusable transport
-    `MeasuredQPE.shor_factoring_succeeds_measured_channel` at the paper-faithful Gidney family
+    `MeasuredQPE.shor_factoring_succeeds_measured_channel` at the measured-adder surrogate family
     `cainxuGidneyMeasuredWitness.rev.family`.  For an ACTUAL measured circuit
     `C : BaseCom (m + ((n+1) + anc))` with input density `ρ₀`, IF its output `c_eval C ρ₀`
     equals the reversible QPE pure final density
@@ -267,7 +274,7 @@ theorem cainxu_gidney_measured_density_factoring_of_channel
 
 /-- **NAMED measured-QPE object, Cain/Xu (INTERMEDIATE toward type A).**  Instantiates the reusable
     named-object transport `MeasuredQPECircuit.shor_factoring_succeeds_named_measuredQPE_of_output_eq`
-    at the paper-faithful Gidney family `cainxuGidneyMeasuredWitness.rev.family`.  The probability
+    at the measured-adder surrogate family `cainxuGidneyMeasuredWitness.rev.family`.  The probability
     statement ranges over the NAMED measured-QPE `BaseCom` object
     `measuredQPE_var_lsb_from_stageAt m ((n+1)+anc) stageAt` (the `npar_H ; measured controlled-power
     ladder ; QFTinv` skeleton), NOT a generic `C`.  IF that named object's density OUTPUT on the Shor
@@ -318,7 +325,7 @@ end FormalRV.Audit.CainXu2026
 -- ✅ PER-ITERATE BRIDGE (Gidney-measured): the measured Gidney gate's density channel = the verified
 --    reversible unitary on the encoded subspace (value core `gcMulEncodeGate_apply`):
 #verify_clean FormalRV.Audit.CainXu2026.cainxuGidneyMeasuredIterate_channel_eq_unitary
--- ✅ PAPER-FAITHFUL GIDNEY-MEASURED CAPSTONE (TYPE B): the concrete measured-EGate family
+-- ✅ MEASURED-ADDER SURROGATE CAPSTONE (TYPE B): the concrete measured-EGate family
 --    `cainxuGidneyMeasuredIterate` (Babbush lookup + the MEASURED Gidney register adder) is (1) well-typed,
 --    (2) agrees with the verified reversible unitary on the encoded subspace per iterate, (3) that
 --    REVERSIBLE family FACTORS N with prob ≥ κ/(log₂N)⁴, (4) a factor exists, and (5,6) the paper's

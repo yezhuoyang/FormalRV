@@ -59,8 +59,9 @@
   fork (`GIDNEY25_MODEXP_AUDIT.md`, `gidney25_step2_fork_demo.py`) shows is NOT a masked-window object (so it is
   genuinely assumed, not "no longer empirical").  ⚠ LEGACY: `EHWeldedDirectPlusCapstone.…under_A2` / `_legAWelded`
   and the `WeldedDirectPlusMaskingA2.degradation` field are the SUPERSEDED off-main route (vague `degradation`;
-  N-space Leg A).  The `EHPlusMinusConventionBridge`/`…concreteLegB` minus route is also LEGACY.  NOT unconditional
-  closure; NOT yet end-to-end factor recovery via Ekerå postprocessing (in progress); NO resource counting.
+  N-space Leg A).  The legacy MINUS-convention Born-mass route in `EHIdealBornFloorBridge` has been DELETED.  NOT
+  unconditional closure; NOT yet end-to-end factor recovery via Ekerå postprocessing (in progress); NO resource
+  counting.
 
   ## HONEST remaining semantic gaps (documented, NOT faked)
 
@@ -297,8 +298,11 @@ import FormalRV.Shor.CFS.EHIdealBornFloorBridge
 import FormalRV.Shor.CFS.EHDirectPlusBornFloor
 import FormalRV.Shor.CFS.EHDirectPlusCircuitBorn
 import FormalRV.Shor.CFS.EHDirectPlusNoWrapReindex
+import FormalRV.Shor.CFS.EHWiringPeakLaw
+import FormalRV.Shor.CFS.EHWiringPhiCharSumClose
 import FormalRV.Shor.CFS.EHEventStability
 import FormalRV.Shor.CFS.EHWeldedDirectPlusCapstone
+import FormalRV.Shor.CFS.EHWeldedPerOutcomeA2
 import FormalRV.Shor.CFS.EHCommonHilbertBridge
 import FormalRV.Shor.CFS.EHGroupFibreTotal
 import FormalRV.Shor.CFS.EHEmbeddedIdealPlus
@@ -314,6 +318,7 @@ import FormalRV.Shor.CFS.EHIdealEkeraLemma1Tail
 import FormalRV.Shor.CFS.EHIdealEkeraLemma2Card
 import FormalRV.Shor.CFS.EHWeldedEndToEndTau
 import FormalRV.Shor.CFS.EHWeldedA2Transfer
+import FormalRV.Shor.CFS.EHWeldedEndToEndUncond
 import FormalRV.Shor.CFS.DlogValueHeart
 import FormalRV.Shor.CFS.DlogWindowed
 import FormalRV.Shor.CFS.DlogLoop1

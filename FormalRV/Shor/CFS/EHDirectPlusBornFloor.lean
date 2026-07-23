@@ -31,8 +31,8 @@ import FormalRV.Shor.CFS.EHIdealBornFloorBridge
 
 namespace FormalRV.CFS
 
-open FormalRV.Audit.Gidney2025.EkeraEndToEnd (goodOutcomes)
-open FormalRV.Audit.Gidney2025.EkeraCombinatorics (count_good_pairs_lower_bound_general)
+open FormalRV.Shor.EkeraHastad.EkeraEndToEnd (goodOutcomes)
+open FormalRV.Shor.EkeraHastad.EkeraCombinatorics (count_good_pairs_lower_bound_general)
 open scoped BigOperators Classical
 
 /-! ## §1. The direct-plus EH measurement expression and its per-good-pair floor. -/

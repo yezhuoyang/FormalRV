@@ -38,7 +38,7 @@ open FormalRV.Framework
 open FormalRV.Framework (funbool_to_nat funbool_to_nat_lt funbool_to_nat_congr nat_to_funbool
   funbool_to_nat_nat_to_funbool basis_vector kron_vec_combine)
 open FormalRV.QFT.TwoRegisterQFT (fiberCtrl)
-open FormalRV.Audit.Gidney2025.EkeraHastadCircuit (ehInput)
+open FormalRV.Shor.EkeraHastad.EkeraHastadCircuit (ehInput)
 open FormalRV.CFS.EHCfsTarget (ehCfsTarget)
 open FormalRV.CFS.EHDirectPlusNoWrapReindex (groupFibreSumPlus ehGroupPlusGoodPairProbBornAll)
 

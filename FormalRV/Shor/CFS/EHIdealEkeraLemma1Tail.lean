@@ -24,7 +24,7 @@ namespace FormalRV.CFS
 open scoped BigOperators
 open EHPlusConvention (ehEPlus ehBePlus)
 open FormalRV.QFT.TwoRegisterQFT (qftKernel qft2FiberAmp qft2MeasProb qft_parseval qftKernel_normSq_eq_one)
-open FormalRV.Audit.Gidney2025.EkeraHastadCircuit (ehInput)
+open FormalRV.Shor.EkeraHastad.EkeraHastadCircuit (ehInput)
 
 /-! ## §1. Trivial reusable facts about the Lemma-7 phase kernel. -/
 

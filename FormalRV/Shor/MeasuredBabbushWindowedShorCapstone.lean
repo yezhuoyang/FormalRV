@@ -14,8 +14,7 @@
   No `sorry`, no `native_decide`, no axioms beyond the prelude.
 -/
 import FormalRV.Shor.MeasuredBabbushWindowedModN
-import FormalRV.Audit.GidneyEkera2021.ShorComposedFinal
-
+import FormalRV.Audit.GidneyEkera2021.Capstone.ShorComposedFinal
 namespace FormalRV.Shor.MeasuredBabbushWindowedShorCapstone
 
 open FormalRV.Framework

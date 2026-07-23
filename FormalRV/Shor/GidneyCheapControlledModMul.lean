@@ -400,7 +400,7 @@ theorem cGidneyModAddRegMeasured_footprint_congr (n p ctrl : Nat) (f₁ f₂ : N
       rw [ctrlMaskRead_read ctrl (n + 2) hctrl_ne hsrc_ne f₁ i hi,
           ctrlMaskRead_read ctrl (n + 2) hctrl_ne hsrc_ne f₂ i hi,
           hlow (read_idx i) (by simp only [read_idx, adder_n_qubits]; omega), hc, hsrc i hi]
-    · push_neg at hqr
+    · simp only [not_exists, not_and] at hqr
       rw [ctrlMaskRead_preserves_non_read ctrl (n + 2) f₁ q' hqr,
           ctrlMaskRead_preserves_non_read ctrl (n + 2) f₂ q' hqr]
       exact hlow q' hq'
@@ -408,6 +408,16 @@ theorem cGidneyModAddRegMeasured_footprint_congr (n p ctrl : Nat) (f₁ f₂ : N
   rw [cGidneyModAddRegMeasured_applyNat, cGidneyModAddRegMeasured_applyNat]
   exact EGate.applyNat_congr_lt (adder_n_qubits (n + 2) + 1) (gidneyModAddRegMeasured (n + 1) p)
     (gidneyModAddRegMeasured_boundedBy n p) _ _ hagree q hq
+
+/-- **Slack preservation** — the controlled keystone is the identity on the two "slack slots"
+    `{3·(bits+1), 3·(bits+1)+1}` strictly between the adder's tight bound and the flag ancilla.  The
+    mask writes only `read_idx i` (`i < bits+1`, all `< 3·(bits+1)`), and the keystone preserves the
+    slots (`gidneyModAddRegMeasured_preserves_slack`).  Pins the slots the value laws leave free. -/
+theorem cGidneyModAddRegMeasured_preserves_slack (n p ctrl q : Nat)
+    (hlo : 3 * (n + 2) ≤ q) (hhi : q < adder_n_qubits (n + 2)) (f : Nat → Bool) :
+    EGate.applyNat (cGidneyModAddRegMeasured (n + 1) p ctrl) f q = f q := by
+  rw [cGidneyModAddRegMeasured_applyNat, gidneyModAddRegMeasured_preserves_slack n p q hlo hhi]
+  exact ctrlMaskRead_preserves_non_read ctrl (n + 2) f q (fun j hj => by simp only [read_idx]; omega)
 
 /-! ## §4. Resource counts (Task 5: reuse `tcount_gidneyModAddRegMeasured`). -/
 
@@ -455,6 +465,9 @@ end FormalRV.Shor.GidneyCheapControlledModMul
 #verify_clean FormalRV.Shor.GidneyCheapControlledModMul.cGidneyModAddRegMeasured_frame_ge
 #verify_clean FormalRV.Shor.GidneyCheapControlledModMul.cGidneyModAddRegMeasured_ctrl_preserved
 #verify_clean FormalRV.Shor.GidneyCheapControlledModMul.cGidneyModAddRegMeasured_src_preserved
+#verify_clean FormalRV.Shor.GidneyCheapControlledModMul.cGidneyModAddRegMeasured_preserves_slack
+-- ✅ footprint congruence: output on the accumulator footprint depends only on {block+flag, ctrl, src}:
+#verify_clean FormalRV.Shor.GidneyCheapControlledModMul.cGidneyModAddRegMeasured_footprint_congr
 -- ✅ resource counts (reuse tcount_gidneyModAddRegMeasured + tcount_ctrlMaskRead):
 #verify_clean FormalRV.Shor.GidneyCheapControlledModMul.tcount_cGidneyModAddRegMeasured
 #verify_clean FormalRV.Shor.GidneyCheapControlledModMul.toffoli_cGidneyModAddRegMeasured

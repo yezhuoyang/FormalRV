@@ -56,6 +56,16 @@ def countX : Gate → Nat
   | .seq a b   => countX a + countX b
   | _          => 0
 
+/-- **Identity count.**  The number of `Gate.I` identity nodes.  Unlike the other
+counters, an identity is NOT a physical gate — but its `Gate.toUCom` translation
+`BaseUCom.ID 0` is a structurally-present `app1 U_I` node contributing one identity,
+one one-qubit slot, and one structural gate.  The `uRVec (Gate.toUCom …)` bridge
+therefore needs a Gate-level identity counter for its `idc` field. -/
+def countI : Gate → Nat
+  | .I         => 1
+  | .seq a b   => countI a + countI b
+  | _          => 0
+
 /-- **Total gate count** (identity is free). -/
 def gateCount : Gate → Nat
   | .I         => 0
@@ -93,7 +103,16 @@ def width : Gate → Nat
 @[simp] theorem countT_seq (a b : Gate) : countT (.seq a b) = countT a + countT b := rfl
 @[simp] theorem countCNOT_seq (a b : Gate) : countCNOT (.seq a b) = countCNOT a + countCNOT b := rfl
 @[simp] theorem countToffoli_seq (a b : Gate) : countToffoli (.seq a b) = countToffoli a + countToffoli b := rfl
+@[simp] theorem countX_seq (a b : Gate) : countX (.seq a b) = countX a + countX b := rfl
+@[simp] theorem countI_seq (a b : Gate) : countI (.seq a b) = countI a + countI b := rfl
 @[simp] theorem gateCount_seq (a b : Gate) : gateCount (.seq a b) = gateCount a + gateCount b := rfl
+
+/-! ### Leaf laws for `countI` (identity counter). -/
+
+@[simp] theorem countI_I : countI Gate.I = 1 := rfl
+@[simp] theorem countI_X (q : Nat) : countI (Gate.X q) = 0 := rfl
+@[simp] theorem countI_CX (c t : Nat) : countI (Gate.CX c t) = 0 := rfl
+@[simp] theorem countI_CCX (a b c : Nat) : countI (Gate.CCX a b c) = 0 := rfl
 
 /-! ## §3. Bridges to the legacy `Core.Gate` counters (interoperability).
 

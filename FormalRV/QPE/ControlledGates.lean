@@ -276,6 +276,7 @@ theorem uc_eval_controlled_Rz_eq_pad_ctrl {dim : Nat}
   rw [controlled_Rz_acts_on_basis_correct dim q t hq ht hqt lam f]
   rw [pad_ctrl_Rz_acts_on_basis dim q t hq ht lam f]
 
+
 /-! ## Step 8: full controlled-R(θ,φ,λ) decomposition — pure 2×2 algebraic lemma
 
 The general single-qubit rotation `rotation θ φ λ` admits the "ABXBXC"

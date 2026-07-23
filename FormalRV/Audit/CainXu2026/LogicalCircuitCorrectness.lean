@@ -14,8 +14,9 @@
 
   ──────────────────────────────────────────────────────────────────────────────
   WHAT THE PAPER SAYS (app:adders / app:lookups).  cain-xu is an ARCHITECTURE paper: it does
-  not build a Shor circuit; it imports the Gidney 2019/2025 RSA circuit and re-compiles its two
-  dominant arithmetic primitives onto a qLDPC stack:
+  not build a Shor circuit; it selects Gidney 2025 for space-efficient/balanced RSA and
+  Gidney 2019 for its time-efficient proxy, then models dominant arithmetic primitives on a
+  qLDPC stack:
     (i)  the MEASURED Gidney ripple adder — carries computed downwards by Toffolis, then
          uncomputed UPWARDS by mid-circuit MEASUREMENTS (Gidney arXiv:1709.06648; main.tex ~635);
     (ii) the Babbush unary lookup — `2^{q_a}` Toffolis and `2^{q_a}` mid-circuit measurements
@@ -31,7 +32,7 @@
     • UNCOMPUTE — `mzList` / `EGate.mz`, a mid-circuit-MEASURED uncompute of the addend/lookup
                   registers (this IS Gidney's measurement-uncompute *technique*, but applied to
                   the lookup registers, not to the adder's carries).
-  So this object faithfully realises the Babbush lookup (ii) and uses Gidney-style measured
+  So this surrogate concretely realises a Babbush lookup and uses Gidney-style measured
   uncompute of the lookup registers, but it realises the ADD with a Cuccaro reversible adder +
   mod-N reduction, NOT the paper's measured Gidney ripple adder (i).
 
@@ -43,7 +44,8 @@
   coset/runway, and it is not yet welded into a full mod-N multiplier carrying a Shor bound — so
   this file does not, and does not claim to, depend on `gidneyAdderMeasured*` /
   `gidneyLookupAddStep*`.  (Wiring the measured Gidney adder into a Shor-bounded mod-N multiplier
-  is the outstanding paper-faithful upgrade.)
+  would be a closer gadget surrogate, but still would not identify the result with either
+  complete circuit family selected by the paper.)
 
   LOOKUP COUNT CONVENTION (`2^w − 1` vs the paper's `2^{q_a}`).  With address width `q_a = w`,
   the merged-AND Babbush read here costs `2^w − 1` Toffolis — the SHARPENED implementation count,
@@ -116,8 +118,9 @@ def cainxuLogicalEncode (w bits x : Nat) : Nat → Bool :=
 
 The reusable measured→reversible Shor factoring bridge `shor_factoring_succeeds_good_base_of_measuredEqRev`
 (the honest type-B move) now lives in the reusable Shor module `FormalRV.Shor.MeasuredEqRevShorFactoring`
-so it is shared with the paper-faithful Gidney-measured capstone (`GidneyMeasuredCapstone.lean`) rather
-than duplicated; it is opened above. -/
+so it is shared with the measured-adder surrogate capstone (`GidneyMeasuredCapstone.lean`) rather
+than duplicated; it is opened above.  Neither capstone is identified with a complete
+paper-selected circuit. -/
 
 /-- **The cain-xu logical per-iterate gate.**  For QPE iterate `i`, the count-optimal windowed
     in-place mod-N multiplier by `a^(2^i) mod N` (with mod-N inverse `modInv N (a^(2^i))` driving
@@ -196,9 +199,10 @@ theorem cainxuLogicalIterate_channel_eq_unitary (w bits numWin N a ainv0 : Nat)
     measured `EGate` family `cainxuLogicalIterate` (Babbush merged-AND lookup + Cuccaro adder +
     mod-N reduce + Gidney-style measured uncompute of the lookup registers — see the module
     header for the honest gadget inventory and the distinction from the paper's measured Gidney
-    *adder*) and its verified reversible witness `cainxuLogicalWitness`, the following hold on the
-    SAME object, under only genuine math/precondition hypotheses (window sizing, `a·ainv0 ≡ 1`,
-    the Shor setting, even order + good base):
+    *adder*) and its verified reversible witness `cainxuLogicalWitness`, the following hold in one
+    witness bundle.  Per-iterate facts concern its measured `EGate`, while success concerns its
+    bridged reversible family; these are not syntactically the same circuit.  Preconditions are
+    window sizing, `a·ainv0 ≡ 1`, the Shor setting, even order + good base:
 
     1. every per-iterate gate is a well-typed measured `EGate` at `cainxuLogicalDim w bits`;
     2. the measured `EGate` density channel of each iterate = the reversible verified family's

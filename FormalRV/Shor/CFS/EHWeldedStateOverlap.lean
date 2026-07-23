@@ -428,12 +428,14 @@ theorem ehWeldedLinearDeficit_canonical (P : ℕ → ℕ) (ainvssOf : ℕ → �
     `ehPlusLemma7Expr` — the `e = x + d·y` fibre rewrite of 1702.00249 §§453–671.  ⚠ CARRIED as a TRUE
     premise on an ARBITRARY `idealGoodProb : ℝ`; NOT yet a concrete Born-marginal theorem.
 
-    ★ SUPERSEDED for the floor: `EHIdealBornFloorBridge.ehWeldedEHConditionalSuccess_concreteLegB` REPLACES this
-    free-`idealGoodProb` route with a CONCRETE ideal Born (`ehIdealGroupGoodProbBorn`, `ehComposedGoodProbBorn`)
-    whose `≥ 1/8` floor is PROVEN through the sibling GE2021 stack under `EHNoWrap` — only the concrete
-    convention bridge `EHPlusMinusConventionBridge` (a `k`-reflection, math) + empirical Assumption 2 remain.
-    This `IdealBornEqLemma7Expr` (equality to `ehPlusLemma7Expr`) is kept only for the exact-equality route (the
-    ~600-line Gauss-sum), which is NOT needed if a floor suffices.
+    ★ SUPERSEDED for the floor: the DIRECT-PLUS main-line
+    (`EHDirectPlusNoWrapReindex.ehWeldedEHConditionalSuccess_directPlusGroupLegB`) REPLACES this free-`idealGoodProb`
+    route with a CONCRETE ideal Born whose `≥ 1/8` floor is PROVEN through the sibling GE2021 stack under
+    `EHNoWrap`, with NO convention bridge.  (The former legacy MINUS-convention Born-mass route in
+    `EHIdealBornFloorBridge` — an ideal group/composed-circuit floor plus a plus/minus convention-bridge premise —
+    has been DELETED; only its predicate-reflection block survives there.)  This `IdealBornEqLemma7Expr` (equality
+    to `ehPlusLemma7Expr`) is kept only for the exact-equality route (the ~600-line Gauss-sum), which is NOT
+    needed if a floor suffices.
 
     CLOSURE ROADMAP (scoped, KERNEL-VERIFIED reuse targets — for the next round):
       • The sibling `FormalRV.Audit.GidneyEkera2021` stack (kernel-clean) supplies the ideal two-register Born

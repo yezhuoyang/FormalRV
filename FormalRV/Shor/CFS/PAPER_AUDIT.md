@@ -1,5 +1,14 @@
 # CFS-paper audit — Gidney 2025 & Pinnacle, against the verified CFS formalization
 
+> **STATUS UPDATE (2026-07-12) — see [`GIDNEY25_GAP_MAP.md`](GIDNEY25_GAP_MAP.md) for canonical status.**
+> The table row "End-to-end semantic correctness (quantum half PROVEN)" (`cfs_shor_semantic_correctness_concrete`)
+> is closed on a **verified textbook oracle**, but the quantum success is **not** proven on the actual CFS
+> masked/truncated/welded EH circuit — the residue-oracle→QPE (`ModMulImpl`) encoding bridge is sidestepped by
+> function-level composition, and masked-QPE success stays conditional on Gidney **Assumption 2** + Assumption 1.
+> Read "quantum half PROVEN" as "proven **modulo** the oracle-encoding bridge + Assumptions 1/2." Newly closed
+> since this audit: **GAP 1** — the polynomial coherent oracle now equals the EH SELECT unconditionally
+> (`ehCoherentModexpOracle2_seed_bridge`, axioms `[]`).
+
 This is the audit of the two papers whose logical core is the CFS (Chevignard–Fouque–Schrottenloher)
 residue-arithmetic factoring algorithm, against the now-largely-complete Lean formalization in
 `FormalRV/Shor/CFS/` and the existing audit modules `FormalRV/Audit/{Gidney2025,Pinnacle}/`.

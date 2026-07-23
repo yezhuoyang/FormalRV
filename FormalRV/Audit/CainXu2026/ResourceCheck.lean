@@ -14,13 +14,20 @@
    • unary lookup Toffoli = 2^{q_a}              ⚠ verified count is 2^{q_a} − 1; the paper OVERCOUNTS
                                                   by exactly 1 (the single merged-AND root) — conservative,
                                                   in the paper's favour, NOT an error.
-   • RSA 50/50 lookup/adder split                CHECKED below from the verified gadget counts: it is
-                                                  accurate to ~1–2% at the stated params (q_a=6,q_A=33)
-                                                  IFF each window does a MODULAR add (~2 raw adds); a
-                                                  single plain add would give ~66/34.
+   • RSA ≈50/50 lookup/adder split               SUPPORTED (`cainxu_50_50_supported_by_full_schedule`).
+                                                  Cain–Xu's statement (main.tex:721) references the
+                                                  COMPLETE eight-row Gidney schedule; reconstructing that
+                                                  schedule's per-prime budget with Gidney's declared costs
+                                                  gives addition 13138 vs lookup 13140 Toffolis = 50.0038%
+                                                  lookup share (rides Gidney2025.ToffoliReproduction). The
+                                                  single-window surrogate figures below (65% for a lone
+                                                  plain add, or for a lone 2-full-lookup window) are LOCAL
+                                                  sensitivities of ONE window, NOT the paper's split.
 -/
 import FormalRV.Arithmetic.MeasuredAdder
 import FormalRV.Shor.MeasUncomputeAt
+import FormalRV.Audit.Gidney2025.Resource.ToffoliReproduction
+import FormalRV.Verifier.ProofGate
 
 namespace FormalRV.Audit.CainXu2026.ResourceCheck
 
@@ -28,6 +35,11 @@ open FormalRV.Arithmetic.MeasuredAdder
 open FormalRV.Shor.MeasUncompute
 open FormalRV.Shor.MeasUncomputeAt
 open FormalRV.BQAlgo (decodeReg)
+open FormalRV.Audit.Gidney2025.ToffoliReproduction
+  (gidney2025_additionLeg gidney2025_lookupLeg gidney2025_lookup_adder_split_approx_50_50
+   gidney2025_additionLeg_full gidney2025_lookupLeg_full
+   gidney2025_lookup_adder_split_symbolicP gidney2025_lookup_adder_split_actualP
+   rsa2048_P rsa2048_P_actual)
 
 /-! ## The two arithmetic primitives, with their INDEPENDENTLY-COUNTED verified Toffoli costs. -/
 
@@ -61,22 +73,77 @@ theorem lookup_paper_overcounts_by_one (pos : Nat → Nat) (W : Nat) (T : Nat �
   have : 1 ≤ 2 ^ q_a := Nat.one_le_two_pow
   omega
 
-/-! ## THE 50/50 SPLIT CHECK — verified from the gadget counts, NOT taken on faith.
+/-! ## THE ≈50/50 SPLIT — the AUTHORITATIVE justification is the COMPLETE Gidney schedule.
 
-    cain-xu (App.5.5, STATED assumption sourced to Gidney2025) claims the RSA-2048 modexp Toffoli
-    count is ≈ 50% lookups + 50% adders.  In a windowed modular multiplier, each window performs ONE
-    Babbush lookup plus `addsPerWindow` Gidney additions.  Both per-gadget costs below ARE the verified
-    counts above (`lookupTotPerWindow q_a = verified_lookup_toffoli`,
-    `adderTotPerWindow k q_A = k · verified_adder_toffoli`). -/
+    Cain–Xu (main.tex:721, a STATED assumption CITING Gidney 2025) claim the RSA-2048 modexp Toffoli
+    count is ≈50% lookups + 50% adders.  Crucially, that statement references the COMPLETE eight-row
+    Gidney arithmetic schedule (tbl:subroutine-tallies), NOT a single window.  The correct check is
+    therefore to reconstruct THAT schedule's lookup/addition budget with Gidney's DECLARED primitive
+    costs — done in `Gidney2025.ToffoliReproduction` and re-exposed here as
+    `cainxu_50_50_supported_by_full_schedule`.  It holds THREE ways: the per-prime NORMALIZED figure
+    (|P| divided out, loop1 +1 dropped: 13138 vs 13140 = 50.0038%) AND the full schedule at the
+    symbolic |P|=20806 (50.0043%) AND at the ACTUAL |P|=21640 (50.0043%).  13138/13140 is the per-prime
+    normalized figure — NOT the exact full-|P| percentage (that is 50.0043%, startup-aware).
+
+    The single-WINDOW figures further below (`lookupTotPerWindow` / `adderTotPerWindow`) are LOCAL
+    sensitivity checks of ONE windowed-multiply step — useful to show how the fraction depends on the
+    per-window add/uncompute model, but NOT the paper's split.  A lone plain add, or a lone
+    two-full-lookup window, reads ~65% lookup; that is a property of that one surrogate window, NOT
+    evidence against Cain–Xu's ≈50/50 (Gidney uncomputes lookups by MEASUREMENT, main.tex:1305, so the
+    schedule charges one lookup per read-site — see `cainxu_50_50_supported_by_full_schedule`). -/
+
+/-- **★ THE ≈50/50 SPLIT IS SUPPORTED BY THE COMPLETE GIDNEY SCHEDULE (the correct justification).**
+    Cain–Xu's ≈50/50 lookup/adder statement (main.tex:721) references the COMPLETE eight-row Gidney
+    schedule (tbl:subroutine-tallies), reconstructed at the RSA-2048 parameters with Gidney's OWN
+    declared primitive costs (`addition n = n − 1`, `lookup w = 2^w − w − 1`, main.tex:993/996).  We
+    bundle THREE forms so this verdict genuinely DEPENDS on the startup-aware, both-|P| results (not
+    only the normalized figure):
+      • PER-PRIME NORMALIZED (|P| factor divided out, loop1 `+1` dropped): addition 13138 vs lookup
+        13140, differ by EXACTLY 2 → 50.0038%;
+      • FULL schedule at the SYMBOLIC estimate `|P| = 20806`: addition 273 355 862 vs lookup
+        273 403 038 → 50.0043% (loop1 `+1` restored);
+      • FULL schedule at the ACTUAL generated set `|P| = 21640`: addition 284 312 954 vs lookup
+        284 361 798 → 50.0043%.
+    In every form the lookup share of the (addition+lookup) subtotal deviates from an exact 50/50 by
+    `< 1/10000` (the division-free bound `10000·(L−A) < L+A`).  So 13138/13140 is the per-prime
+    normalized figure — NOT the exact full-|P| percentage, which is 50.0043%.  RIDES
+    `gidney2025_lookup_adder_split_approx_50_50` / `_symbolicP` / `_actualP` (class (b): the Gidney FULL
+    arithmetic schedule with paper-declared costs — NOT our compiled circuit, NOT the single-window
+    surrogate).  This — not the per-window figures below — is the audit's verdict on the 50/50 claim. -/
+theorem cainxu_50_50_supported_by_full_schedule :
+    -- per-prime normalized (50.0038%):
+    (gidney2025_additionLeg = 13138
+      ∧ gidney2025_lookupLeg = 13140
+      ∧ gidney2025_lookupLeg - gidney2025_additionLeg = 2
+      ∧ 10000 * (gidney2025_lookupLeg - gidney2025_additionLeg)
+          < gidney2025_lookupLeg + gidney2025_additionLeg)
+    -- full schedule at the SYMBOLIC prime count |P|=20806 (loop1 +1 restored): 50.0043%
+    ∧ (gidney2025_additionLeg_full rsa2048_P = 273355862
+      ∧ gidney2025_lookupLeg_full rsa2048_P = 273403038
+      ∧ 10000 * (gidney2025_lookupLeg_full rsa2048_P - gidney2025_additionLeg_full rsa2048_P)
+          < gidney2025_lookupLeg_full rsa2048_P + gidney2025_additionLeg_full rsa2048_P)
+    -- full schedule at the ACTUAL prime count |P|=21640: 50.0043%
+    ∧ (gidney2025_additionLeg_full rsa2048_P_actual = 284312954
+      ∧ gidney2025_lookupLeg_full rsa2048_P_actual = 284361798
+      ∧ 10000 * (gidney2025_lookupLeg_full rsa2048_P_actual - gidney2025_additionLeg_full rsa2048_P_actual)
+          < gidney2025_lookupLeg_full rsa2048_P_actual + gidney2025_additionLeg_full rsa2048_P_actual) :=
+  ⟨gidney2025_lookup_adder_split_approx_50_50,
+   gidney2025_lookup_adder_split_symbolicP,
+   gidney2025_lookup_adder_split_actualP⟩
 
 /-- Lookup Toffoli contributed by one window (= the verified Babbush lookup count `2^{q_a} − 1`). -/
 def lookupTotPerWindow (q_a : Nat) : Nat := 2 ^ q_a - 1
 /-- Adder Toffoli contributed by one window: `addsPerWindow` Gidney `q_A`-bit adds (each = verified `q_A`). -/
 def adderTotPerWindow (addsPerWindow q_A : Nat) : Nat := addsPerWindow * q_A
 
-/-- **One PLAIN add per window ⇒ the split is LOOKUP-HEAVY (~66/34), NOT 50/50.**  At the paper's
-    stated RSA params (q_a = 6 address bits ⇒ lookup 63; q_A = 33 word bits ⇒ add 33), a single
-    non-modular addition per window gives lookup fraction `100·63/(63+33) = 65%`. -/
+/-- **SINGLE-WINDOW SURROGATE (class (a)), one plain add: 65% lookup — a LOCAL figure, NOT the paper's
+    split.**  For a hypothetical single windowed-multiply step doing ONE non-modular addition
+    (q_A = 33 ⇒ add 33) plus one lookup (q_a = 6 ⇒ 63), the lookup fraction would be
+    `100·63/(63+33) = 65%`.  This is a property of THAT one surrogate window only.  It is NOT Cain–Xu's
+    ≈50/50 claim — the paper's statement references the COMPLETE eight-row Gidney schedule
+    (`cainxu_50_50_supported_by_full_schedule`, 50.0038%), whose real windows accumulate MODULARLY and
+    whose lookups uncompute by measurement.  Retained ONLY to show the per-window fraction is sensitive
+    to the add/uncompute model; it is NOT evidence against the paper. -/
 theorem split_plain_add_is_lookup_heavy :
     lookupTotPerWindow 6 = 63
     ∧ adderTotPerWindow 1 33 = 33
@@ -92,13 +159,15 @@ theorem split_modular_add_is_balanced :
     ∧ 100 * lookupTotPerWindow 6 / (lookupTotPerWindow 6 + adderTotPerWindow 2 33) = 48 := by
   decide
 
-/-- **VERDICT (50/50 split, verified).**  The lookup leg (63) and the MODULAR-add leg (66) are within
-    `3` of each other — so the split is 50/50 to within `3/129 ≈ 2.3%`; whereas the single-plain-add
-    leg (33) is `30` below the lookup leg (≈ 66/34).  Hence cain-xu's STATED 50/50 RSA Toffoli split
-    is ACCURATE at the stated parameters PRECISELY because the windowed multiplier accumulates with a
-    MODULAR addition (~2 raw adds per window); it is a justified approximation, checked here against
-    the independent verified gadget counts (`verified_lookup_toffoli`, `verified_adder_toffoli`), not
-    asserted. -/
+/-- **PER-WINDOW COROBORATION (secondary; the authoritative verdict is
+    `cainxu_50_50_supported_by_full_schedule`).**  A single windowed-multiply step with a MODULAR
+    accumulate: the lookup leg (63) and the modular-add leg (66 ≈ 2 raw adds) are within `3` of each
+    other — a single window already reads ≈50/50 (to within `3/129 ≈ 2.3%`), whereas a lone plain add
+    (33) is `30` below the lookup leg (≈66/34).  This CORROBORATES, at the single-window level, the
+    full-schedule verdict that Cain–Xu's ≈50/50 is accurate — but the paper's statement is over the
+    COMPLETE eight-row Gidney schedule (50.0038%, `cainxu_50_50_supported_by_full_schedule`), which is
+    the audit's actual basis; this per-window figure is a sanity check against the verified gadget
+    counts (`verified_lookup_toffoli`, `verified_adder_toffoli`), not the primary justification. -/
 theorem fifty_fifty_split_holds_for_modular_add :
     -- balanced under a modular (2-raw-add) window, to within 3 Toffoli:
     (lookupTotPerWindow 6 ≤ adderTotPerWindow 2 33 ∧ adderTotPerWindow 2 33 ≤ lookupTotPerWindow 6 + 3)
@@ -186,5 +255,15 @@ theorem cainxu_lookup_faithful_not_overoptimistic
   rw [toffoli_unaryQROMAt]
   have : 1 ≤ 2 ^ d := Nat.one_le_two_pow
   omega
+
+/-!
+  ══════════════════════════════════════════════════════════════════════════════
+  ## ANTI-CHEAT GATE — the ≈50/50 verdict and the genuine paper error are axiom-clean
+  (⊆ {propext, Classical.choice, Quot.sound}).  Persistent regression guard.
+  ══════════════════════════════════════════════════════════════════════════════
+-/
+#verify_clean FormalRV.Audit.CainXu2026.ResourceCheck.cainxu_50_50_supported_by_full_schedule
+#verify_clean FormalRV.Audit.CainXu2026.ResourceCheck.cainxu_E10_tau_toff_inconsistent
+#verify_clean FormalRV.Audit.CainXu2026.ResourceCheck.split_plain_add_is_lookup_heavy
 
 end FormalRV.Audit.CainXu2026.ResourceCheck

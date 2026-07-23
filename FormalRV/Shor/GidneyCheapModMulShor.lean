@@ -18,10 +18,11 @@
 -/
 import FormalRV.Shor.GidneyCheapModMulInPlace
 import FormalRV.Shor.WindowedShorConnection
+import FormalRV.Shor.WindowedPaddedRevFamily
 import FormalRV.Shor.MultiplierInstances
 import FormalRV.Arithmetic.ModExp.ModExpCorrectness
-import FormalRV.Audit.GidneyEkera2021.ShorComposedFinal
-import FormalRV.Audit.Gidney2025.ToffoliReproduction
+import FormalRV.Audit.GidneyEkera2021.Capstone.ShorComposedFinal
+import FormalRV.Audit.Gidney2025.Resource.ToffoliReproduction
 
 namespace FormalRV.Shor.GidneyCheapModMulShor
 
@@ -38,102 +39,21 @@ open FormalRV.Arithmetic.ModularAdder.GidneyModAddReg
 open FormalRV.Shor.GidneyCheapModMul
 open FormalRV.Shor.GidneyCheapModMulInPlace
 open FormalRV.Shor.EGateToUnitaryBridge
+open FormalRV.Shor.WindowedPaddedRevFamily
 
-/-! ## §1. The reversible multiplier family at the gcMul ancilla width (padded). -/
+/-! ## §1. The reversible multiplier family at the gcMul ancilla width (padded).
+    The padded round-trip / `EncodeRoundTripModMul` construction is the shared generic API
+    `WindowedPaddedRevFamily.windowedPaddedRevEncode` (Audit-free); here we just instantiate it at the
+    gcMul width `3·bits + w + 7`. -/
 
-/-- **Padded round-trip:** the verified `windowedModNEncodeGate` (native anc `2w+2bits+3`) computes
-    `|x⟩|0⟩ ↦ |(c·x) % N⟩|0⟩` at ANY larger anc `ancbig` — the extra ancilla wires are untouched
-    zeros.  Proven by `Gate.applyNat_congr` (the two encodings agree on the gate's typed region)
-    plus `Gate.applyNat_oob` for the out-of-band wires. -/
-theorem windowedModNEncodeGate_apply_anc
-    (w bits numWin N c cinv x ancbig : Nat)
-    (hw : 0 < w) (hbits : numWin * w = bits) (hb1 : 1 ≤ bits)
-    (hN_pos : 0 < N) (hN2 : 2 * N ≤ 2 ^ bits)
-    (hx : x < N) (hcinv : cinv < N) (hinv : c * cinv % N = 1)
-    (hbig : 2 * w + 2 * bits + 3 ≤ ancbig) :
-    Gate.applyNat (windowedModNEncodeGate w bits N numWin c cinv)
-        (encodeDataZeroAnc bits ancbig x)
-      = encodeDataZeroAnc bits ancbig (c * x % N) := by
-  set nat := 2 * w + 2 * bits + 3 with hnat
-  set nat_dim := bits + nat with hnatdim
-  set g := windowedModNEncodeGate w bits N numWin c cinv with hg
-  have the_wt : Gate.WellTyped nat_dim g :=
-    windowedModNEncodeGate_wellTyped w bits N numWin c cinv hw hbits
-  have hN_le : N ≤ 2 ^ bits := by omega
-  have hx2 : x < 2 ^ bits := lt_of_lt_of_le hx hN_le
-  have hcx2 : c * x % N < 2 ^ bits := lt_of_lt_of_le (Nat.mod_lt _ hN_pos) hN_le
-  have hancbig_pos : 0 < ancbig := by omega
-  have hnat_pos : 0 < nat := by omega
-  have h_native : Gate.applyNat g (encodeDataZeroAnc bits nat x)
-      = encodeDataZeroAnc bits nat (c * x % N) :=
-    windowedModNEncodeGate_apply w bits numWin N c cinv x hw hbits hb1 hN_pos hN2 hx hcinv hinv
-  have hagree : ∀ i, i < nat_dim →
-      encodeDataZeroAnc bits ancbig x i = encodeDataZeroAnc bits nat x i := by
-    intro i hi
-    by_cases hib : i < bits
-    · rw [encodeDataZeroAnc_data hx2 hib, encodeDataZeroAnc_data hx2 hib]
-    · have hj : i - bits < nat := by omega
-      have hjbig : i - bits < ancbig := by omega
-      have hieq : i = bits + (i - bits) := by omega
-      rw [hieq, encodeDataZeroAnc_anc hx2 hjbig, encodeDataZeroAnc_anc hx2 hj]
-  have hcongr : ∀ p, p < nat_dim →
-      Gate.applyNat g (encodeDataZeroAnc bits ancbig x) p
-        = Gate.applyNat g (encodeDataZeroAnc bits nat x) p :=
-    Gate.applyNat_congr the_wt _ _ hagree
-  apply eq_encodeDataZeroAnc_of_data_anc_oob hancbig_pos hcx2
-  · intro i hi
-    have hi' : i < nat_dim := by omega
-    rw [hcongr i hi', h_native, encodeDataZeroAnc_data hcx2 hi]
-  · intro j hj
-    by_cases hjn : j < nat
-    · have hp : bits + j < nat_dim := by omega
-      rw [hcongr (bits + j) hp, h_native, encodeDataZeroAnc_anc hcx2 hjn]
-    · have hp : nat_dim ≤ bits + j := by omega
-      rw [Gate.applyNat_oob the_wt _ hp]
-      exact encodeDataZeroAnc_anc hx2 hj
-  · intro i hi
-    have hp : nat_dim ≤ i := by omega
-    rw [Gate.applyNat_oob the_wt _ hp]
-    exact encodeDataZeroAnc_oob hancbig_pos hi
-
-/-- The `encodeDataZeroAnc`-round-trip multiplier at the gcMul ancilla width `3·bits + w + 7`. -/
+/-- The `encodeDataZeroAnc`-round-trip multiplier at the gcMul ancilla width `3·bits + w + 7` — the
+    shared generic padding (`windowedPaddedRevEncode`) at `ancBig := 3·bits+w+7`. -/
 noncomputable def gcRevEncode (w bits numWin N : Nat)
     (hw : 0 < w) (hbits : numWin * w = bits) (hb1 : 1 ≤ bits)
     (hN1 : 1 < N) (hN2 : 2 * N ≤ 2 ^ bits) :
-    EncodeRoundTripModMul N bits (3 * bits + w + 7) where
-  gate := fun c => windowedModNEncodeGate w bits N numWin (c % N) (modInv N c)
-  wellTyped := fun c => by
-    have hnumWin : 1 ≤ numWin := by
-      rcases Nat.eq_zero_or_pos numWin with h0 | hpos
-      · rw [h0, Nat.zero_mul] at hbits; omega
-      · exact hpos
-    have hw_le_bits : w ≤ bits := by
-      calc w = 1 * w := by rw [Nat.one_mul]
-        _ ≤ numWin * w := Nat.mul_le_mul_right _ hnumWin
-        _ = bits := hbits
-    exact Gate.WellTyped.mono
-      (windowedModNEncodeGate_wellTyped w bits N numWin (c % N) (modInv N c) hw hbits)
-      (by omega)
-  roundTrip := by
-    intro c x hx hc
-    have hN_pos : 0 < N := by omega
-    obtain ⟨h_lt, h_inv⟩ := modInv_spec N c hN_pos hc
-    have h_inv' : (c % N) * modInv N c % N = 1 := by rw [Nat.mod_mul_mod]; exact h_inv
-    have hbig : 2 * w + 2 * bits + 3 ≤ 3 * bits + w + 7 := by
-      have hnumWin : 1 ≤ numWin := by
-        rcases Nat.eq_zero_or_pos numWin with h0 | hpos
-        · rw [h0, Nat.zero_mul] at hbits; omega
-        · exact hpos
-      have hw_le_bits : w ≤ bits := by
-        calc w = 1 * w := by rw [Nat.one_mul]
-          _ ≤ numWin * w := Nat.mul_le_mul_right _ hnumWin
-          _ = bits := hbits
-      omega
-    show Gate.applyNat (windowedModNEncodeGate w bits N numWin (c % N) (modInv N c))
-        (encodeDataZeroAnc bits (3 * bits + w + 7) x)
-      = encodeDataZeroAnc bits (3 * bits + w + 7) ((c * x) % N)
-    rw [windowedModNEncodeGate_apply_anc w bits numWin N (c % N) (modInv N c) x
-          (3 * bits + w + 7) hw hbits hb1 hN_pos hN2 hx h_lt h_inv' hbig, Nat.mod_mul_mod]
+    EncodeRoundTripModMul N bits (3 * bits + w + 7) :=
+  windowedPaddedRevEncode w bits numWin N (3 * bits + w + 7) hw hbits hb1 hN1 hN2
+    (by have := w_le_bits hbits hb1; omega)
 
 /-- **The verified reversible family at the gcMul ancilla width** — carries the Shor success bound. -/
 noncomputable def gcRevFamily (w bits numWin N a ainv0 : Nat)

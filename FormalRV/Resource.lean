@@ -75,3 +75,60 @@ import FormalRV.Resource.QECCircuitCount
 import FormalRV.Resource.PPMCount
 import FormalRV.Resource.SysCallCount
 import FormalRV.Resource.SysCallCountLaws
+-- The faithful literal-T count and the CONSOLIDATED multi-metric resource VECTOR over the
+-- density-circuit IR `BaseCom` — the canonical shared home for paper-audit resource counts
+-- (paper-audit files INSTANTIATE these; they never define their own counters).
+import FormalRV.Resource.BaseComTCount
+import FormalRV.Resource.BaseComResourceVector
+-- The SHARED, cross-paper well-typedness transport for the generic wire-shift combinators
+-- `shiftUCom` / `shiftCom` (defs now in `Core/ShiftBaseComCore`) — relocated out of the
+-- Shor-specific layer so resource infrastructure is paper-agnostic.
+import FormalRV.Resource.ShiftWellTyped
+-- The `#verify_clean` gates for the `BaseCom` counter headlines live HERE: this umbrella file is
+-- NOT under `FormalRV/Resource/`, so it may import the Verifier without violating the R3 charter
+-- that keeps the counter files (`Resource/*.lean`) importing ONLY Core/Resource/leaf-IR modules.
+import FormalRV.Verifier
+
+/-! ## Axiom-cleanliness gates for the `BaseCom` counters.
+
+    Moved out of the counter files (`Resource/BaseComTCount.lean`,
+    `Resource/BaseComResourceVector.lean`) so those import only Core/Resource IRs — see
+    `scripts/check_layering.py` R3.  Each headline is `{propext, Classical.choice, Quot.sound}`. -/
+
+#verify_clean FormalRV.Resource.tGateCount_toUCom
+#verify_clean FormalRV.Resource.comTGateCount_embedU_toUCom
+#verify_clean FormalRV.Resource.comTGateCount_embedU_toUCom_CCX
+#verify_clean FormalRV.Resource.comTGateCount_foldl_useq_acc
+#verify_clean FormalRV.Resource.uRVec_toUCom_CCX
+#verify_clean FormalRV.Resource.uRVec_toUCom_X
+#verify_clean FormalRV.Resource.uRVec_toUCom_CX
+#verify_clean FormalRV.Resource.uRVec_toUCom_t_eq
+#verify_clean FormalRV.Resource.uRVec_toUCom_cnot_eq_countCNOT_CX
+#verify_clean FormalRV.Resource.uRVec_toUCom_cnot_ne_countCNOT_CCX
+#verify_clean FormalRV.Resource.hasResourceCount_cnot_embedU_CNOT
+#verify_clean FormalRV.Resource.comRVec_useq
+#verify_clean FormalRV.Resource.comRVec_meas
+-- The redesigned-record headlines (reviewer infrastructure fixes 3–7):
+#verify_clean FormalRV.Resource.comRVec_t_eq_comTGateCount        -- FIX 3: `.t` = legacy comTGateCount (no drift)
+#verify_clean FormalRV.Resource.uRVec_wf                          -- FIX 7: t+s+h+x+idc ≤ oneQ (leaf)
+#verify_clean FormalRV.Resource.comRVec_wf                        -- FIX 7: t+s+h+x+idc ≤ oneQ (whole circuit)
+#verify_clean FormalRV.Resource.comRVecP_staticProgram           -- FIX 6: policy fold recovers comRVec
+#verify_clean FormalRV.Resource.comRVecP_componentwiseUpper      -- FIX 6: policy fold recovers the upper bound
+-- The identity-erasing COMPILER pass (round 2): `RVec.physical` is now a compiled-circuit count.
+#verify_clean FormalRV.Resource.comRVec_comEraseId_eq_physical    -- comRVec ∘ comEraseId = (comRVec ·).physical (unconditional)
+#verify_clean FormalRV.Resource.comEraseId_c_eval_of_wellTyped    -- the pass preserves density semantics (well-typed)
+#verify_clean FormalRV.Resource.comPhysicalGates_eq              -- physical gates = raw gates − identities
+-- The compiled pass is itself well-typed / support-non-increasing (round 4 task 1):
+#verify_clean FormalRV.Resource.baseComWellTyped_comEraseId       -- BaseComWellTyped C → BaseComWellTyped (comEraseId C)
+#verify_clean FormalRV.Resource.comSupportWidth_comEraseId_le     -- comEraseId does not increase support width
+-- The FULL `Gate.toUCom` resource-vector bridge (round 6 task 2): ALL 10 fields for arbitrary Gate g,
+-- accounting for the physical CCX decomposition (CCX = 7T/2H/6CNOT/15-gate):
+#verify_clean FormalRV.Resource.uRVec_toUCom                       -- uRVec (Gate.toUCom dim g) = <closed record in Gate counters>
+-- Reusable `Finset.sum RVec` field projections (round 7 task 3): fold any RVec-sum field-wise:
+#verify_clean FormalRV.Resource.RVec.sum_t
+#verify_clean FormalRV.Resource.RVec.sum_gates
+#verify_clean FormalRV.Resource.RVec.sum_idc
+#verify_clean FormalRV.Resource.RVec.sum_ambientWidth_le          -- ambientWidth is max-folded (NOT additive) — honest ≤ bound
+-- The SHARED wire-shift well-typedness transport (relocated from the Shor layer):
+#verify_clean FormalRV.Resource.wellTyped_shiftUCom               -- shiftUCom preserves UCom.WellTyped
+#verify_clean FormalRV.Resource.baseComWellTyped_shiftCom         -- shiftCom preserves BaseComWellTyped

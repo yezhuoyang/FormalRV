@@ -62,6 +62,11 @@ def logical_qubits(n, ell, w1, w3, w4, f, m):
     LM = lenm(m)
     return m + 3*f + 2*ell + LM
 
+# The LAW E(shots) = (s+1)/(1-P_deviant)/0.99 (main.tex:1124) is now a PROVEN Lean theorem
+# (`FormalRV.Audit.Gidney2025.EHExpectedShots.expectedShots_law`, kernel-clean): the s+1
+# negative-binomial aggregation (M1, `expectedShotsToCollect_eq`) + the /0.99 post-processing
+# factor (M2, `expectedShots_law`).  This Python `shots()` is now only its NUMERICAL EVALUATION
+# for the grid scan, NOT the (former proxy) definition of the law.
 def shots(s, p_dev=0.0125): return (s + 1) / (1 - p_dev) / 0.99
 
 def toffoli_per_factoring(n, s, ell, w1, w3, w4, f, m, mult):

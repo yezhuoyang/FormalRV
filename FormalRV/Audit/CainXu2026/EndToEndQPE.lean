@@ -1,15 +1,17 @@
 /-
   Audit · cain-xu-2026 (arXiv:2603.28627) · END-TO-END QPE / ORDER-FINDING
   ════════════════════════════════════════════════════════════════════════════
-  The directive: not arithmetic counting — the FULL end-to-end order-finding/QPE circuit, ONE composed
-  object, carrying BOTH semantic correctness AND a rigorous resource count on that SAME object.
+  The directive: connect end-to-end order-finding/QPE semantics to a rigorous resource count.  The
+  success theorem is on a reversible verified family; the count is on a measured `EGate` surrogate
+  connected to it by an encoded-basis semantic bridge.  They are not syntactically the same object.
 
-  cain-xu is an ARCHITECTURE paper: it does not build a Shor circuit, it IMPORTS the Gidney 2019/2025
-  RSA circuit and re-compiles its arithmetic primitives — the MEASURED Gidney ripple adder (q_A
-  Toffoli + q_A measured-uncompute) and the BABBUSH unary lookup (2^q Toffoli) — onto a lifted-product
-  qLDPC stack via Pauli-based computation.  So cain-xu's FAITHFUL end-to-end circuit IS Gidney's
-  windowed-measured modexp with the Babbush lookup — exactly the verified
-  `babbushMeasWindowedModNEncodeGate` family (Babbush `2^w − 1` lookup + Gidney measured adder).
+  cain-xu is an ARCHITECTURE paper: it does not build a Shor circuit.  It selects Gidney 2025 for
+  space-efficient/balanced RSA and Gidney 2019 for time-efficient RSA.  The latter is explicitly an
+  approximate resource proxy, not a concrete circuit or instruction set.  This file reconstructs
+  neither selected circuit exactly.  Its verified object is a vanilla Shor/QPE windowed modular-N
+  multiplier using Babbush-style lookup and measured-adder gadget families.  It is a semantic and
+  resource surrogate for auditing those ingredients, not a theorem identifying the object with the
+  Gidney-2025 CFS residue/Ekerå–Håstad circuit or the Gidney-2019 coset/runway circuit.
 
   This file composes, as ONE statement:
     (1) L1 — SUCCESS: the family the per-iterate Babbush-measured gate acts as (on the encoded
@@ -24,9 +26,9 @@
         [[18,2,d]] BB / lifted-product code preserves EVERY code stabilizer throughout (scale-free
         induction, `modexp_preserves_code`), for any modexp PPM list.
 
-  So the SAME arithmetic that drives Shor success (1) is the SAME object whose assembled cost is
-  counted (2,3), and its PPM compilation onto the real LP code is structure-preserving (4): L1+L2+L3
-  in one composed end-to-end statement.
+  Thus the arithmetic semantics and measured-gate count are connected, but not welded as one
+  syntactically identical circuit.  The separate code-preservation theorem is not a compilation
+  theorem for either object.
 
   ── HONEST SEAMS the composition forces (the points the paper glosses) ──
   • cain-xu has NO algorithmic success bound of its own — (1) is the SHARED `Shor_correct_var` bound
@@ -36,9 +38,9 @@
     conjunct (2) counts the ASSEMBLED ladder's true Toffoli; the split itself is CHECKED against the
     verified per-gadget counts in `ResourceCheck` (and `cainxu_pbc_runtime_on_assembled_ladder` below
     feeds (2) into the paper's amortized runtime).
-  • SCOPE (per the algorithm/logical-circuit focus): this capstone is the ARITHMETIC / logical-circuit
-    object — success (1) + assembled Toffoli (2) + Gidney T (3), all on the SAME Babbush-measured
-    construction.  The PPM/code-layer code-preservation (logical-Z PPMs preserve the LP code) is the
+  • SCOPE (per the algorithm/logical-circuit focus): this capstone connects reversible-family success
+    (1) to assembled measured-gate Toffoli/T counts (2,3) through their semantic witness.  The
+    PPM/code-layer code-preservation (logical-Z PPMs preserve the LP code) is the
     SEPARATE, independently-gated `L3_PPM.modexp_preserves_code`; it is NOT conjoined here, because a
     Toffoli-bearing modexp is non-Clifford and so is NOT a pure logical-Z PPM list — bolting that fact
     onto this arithmetic object would misrepresent it as the modexp's compilation.
@@ -69,8 +71,9 @@ open VerifiedShor
     (`Shor_correct_var`, axiom-clean — the QPE measurement law is a THEOREM here, not an axiom),
     (b) continued-fraction order recovery, (c) the order→factor number theory — all axiom-clean, with
     NO Ekerå–Håstad / Assumption-1 heuristic (this is VANILLA order-finding).  The windowed mod-N
-    family is exactly the arithmetic cain-xu re-compiles (Gidney measured adder + Babbush lookup); its
-    measured cost is counted on the SAME circuit family in `cainxu_modexp_endToEnd`.  Carried: the
+    family is the repository's vanilla windowed modular-N surrogate, using relevant lookup/adder
+    gadget families; it is not identified with either paper-selected RSA circuit.  Its measured cost
+    is counted on the SAME surrogate family in `cainxu_modexp_endToEnd`.  Carried: the
     standard Shor sizing (`BasicSettingRelaxed`) + a GOOD base (even order, `a^(r/2) ≢ −1`, which
     holds for ≥ ½ of bases — `good_base_fraction_ge_half`). -/
 theorem cainxu_qpe_factors_N (w bits numWin N a ainv0 r m : Nat)
@@ -89,10 +92,10 @@ theorem cainxu_qpe_factors_N (w bits numWin N a ainv0 r m : Nat)
       (windowedModNMultiplier_verifiedModMulFamily w bits numWin N a ainv0 hw hbits hb1 hN1 hN2 h_inv0).wellTyped i)
     hN1 hr_even hgood
 
-/-- **CAIN-XU END-TO-END QPE / ORDER-FINDING CAPSTONE (arithmetic / logical-circuit object).**  ONE
-    composed object: the Babbush-measured windowed modular-exponentiation the QPE period-finds (=
-    cain-xu's imported Gidney arithmetic) drives Shor success `≥ κ/(log₂N)⁴` (1); the whole-ladder
-    assembled Toffoli count (2) is proven on the SAME real `Gate` family by the independent tree-walk
+/-- **CAIN-XU AUDIT SURROGATE: END-TO-END QPE / ORDER-FINDING CAPSTONE.**  ONE composed repository
+    object: the Babbush-measured windowed modular-exponentiation the QPE period-finds drives Shor
+    success `≥ κ/(log₂N)⁴` (1); the whole-ladder
+    assembled Toffoli count (2) is proven on the measured `EGate` surrogate by the tree-walk
     counter (`EGate.toffoli`, summed over the `m` real iterates); and the Gidney T-count (3) is the
     `4`-T-per-Toffoli RESCALING of (2) (the paper's `4L−4` temporary-AND per QROM read), NOT an
     independent tally.  Carried preconditions: standard Shor sizing (`ShorSetting`) + the

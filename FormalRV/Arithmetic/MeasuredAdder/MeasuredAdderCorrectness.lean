@@ -55,9 +55,11 @@ The target value is REUSED verbatim from the reversible adder's correctness
 (`gidney_adder_full_faithful_no_measurement_target_correct`): the measured reverse
 agrees with the reversible reverse on every `target` position
 (`gidneyMeasFullReverse_rt`), and the reversible adder's target is the sum.  The
-carries are released by the measurement-uncompute (`gidneyMeasFullReverse_carry_clear`),
-citing `MeasuredANDUncompute.measANDUncompute_perfect` for the quantum
-justification that this reset IS the perfect AND-uncompute. -/
+carries are released by the measurement-uncompute (`gidneyMeasFullReverse_carry_clear`);
+the quantum (density-layer) justification of that reset is the NEGATED-input
+`MeasuredANDNUncompute.measANDNUncompute_outer` — at fire time each carry holds
+`read ∧ ¬target` (post-final-CX), so the plain `measANDUncompute_perfect` model does
+not literally apply (see `FormalRV.Shor.MeasuredAdderCarryPhys`). -/
 theorem gidneyAdderMeasured_correct
     (n a b q_start : Nat) (ha : a < 2 ^ (n + 2)) (hb : b < 2 ^ (n + 2)) :
     ∀ i, i < n + 2 →

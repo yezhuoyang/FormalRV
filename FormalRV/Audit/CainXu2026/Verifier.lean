@@ -5,16 +5,16 @@
   {propext, Classical.choice, Quot.sound}.  A `sorry` or a stray/native axiom makes
   the BUILD FAIL — so this folder cannot pass by "counting numbers".
 
-  END-TO-END (resource) for cain-xu: the naive modexp-on-the-real-LP-code
-  construction is SEMANTICALLY CORRECT (preserves the code throughout — L3), hence
-  its cost is a genuine UPPER BOUND, and the structural LOWER BOUNDS never exceed it
-  (L4 `ResourceBounds`).  The paper's ~10⁴ qubits / ~1 week sits BETWEEN these
-  verified bounds; the distance to the upper bound is the paper's UNCONSTRUCTED
-  optimisations (see GAP in README.md).
+  This verifier gates several separate facts; it does not turn them into an end-to-end
+  Cain–Xu implementation.  L3 proves stabilizer preservation for supplied PPM lists
+  restricted by `halpha`/`hlog`.  Those lists are not linked to
+  `compileArithmeticGateToMagicPPM`, either repository CCZ compiler, or Cain–Xu's
+  four-PPM subcircuit protocol.  The large resource numerals are therefore model
+  calculations, not verified bounds on an exact paper-selected circuit.
 
   Merged here (one flat namespace `FormalRV.Audit.CainXu2026`):
-    • the verified resource UPPER BOUND, parametric in the LP code + instantiated
-      on the real BB code (was QianxuVerifiedUpperBound).
+    • a conditional schedule bound, parametric in an LP code and a supplied PPM list,
+      plus a small BB-code instance and separate resource literals.
   (The `qubit_lower_le_upper` / `time_floor_all_schedules` soundness theorems live in
   L4_Code with the `ResourceBounds` defs; gated below.)
 -/
@@ -49,9 +49,9 @@ theorem upperTime_dominates (depth numPPMs tau_s cycle : Nat) (h : depth ≤ num
   unfold upperTimeUs
   exact Nat.mul_le_mul (Nat.mul_le_mul h (Nat.le_refl _)) (Nat.le_refl _)
 
-/-! ## §2. THE VERIFIED UPPER BOUND (parametric in the LP code) -/
+/-! ## §2. Conditional bound for a supplied logical-Z PPM list -/
 
-/-- **QIANXU RESOURCE UPPER BOUND, VERIFIED (parametric).**  For any CSS code `c`
+/-- **SUPPLIED-LIST RESOURCE BOUND (parametric).**  For any CSS code `c`
     with a valid logical basis `L`, and any naive compilation of the modexp into a
     sequence `ps` of logical-Z PPMs:
     (1) `ps` preserves EVERY code stabilizer throughout the whole computation
@@ -91,7 +91,7 @@ theorem bbSmall_upper_bound_verified (tau_s cycle : Nat) :
   qianxu_upper_bound_verified bbSmall 2 bbSmallLogicalBasis bbSmallLogicalBasis_valid
     [bbSmallLogicalBasis.zbar 0, bbSmallLogicalBasis.zbar 1] bb_ps_are_logicalZ tau_s cycle
 
-/-! ## §4. The FULL lp_20 figures — the same verified construction at derived parameters -/
+/-! ## §4. LP20-inspired resource-formula evaluations (not linked to the list above) -/
 
 /-- The lp_20 QUBIT upper bound: one memory block (4350) + ancilla + factory = 7809. -/
 theorem lp20_qubit_upper : upperQubits 4350 894 2565 = 7809 := by decide
@@ -99,12 +99,11 @@ theorem lp20_qubit_upper : upperQubits 4350 894 2565 = 7809 := by decide
 /-- The lp_20 TIME upper bound: 10⁹ PPMs · 13 rounds · 1 ms = 1.3×10¹³ µs. -/
 theorem lp20_time_upper : upperTimeUs 1_000_000_000 13 1000 = 13_000_000_000_000 := by decide
 
-/-- **VERIFIED UPPER BOUND — headline.**  The naive modexp-on-LP construction is
-    semantically correct on the real BB/LP-family code (preserves the code throughout,
-    the makespan dominates any schedule), so its cost is a genuine upper bound; at
-    lp_20's parameters that bound is 7809 qubits and 1.3×10¹³ µs.  qianxu claims ~10⁴
-    qubits and ~1.3×10¹⁰ µs — within / below this verified upper bound; the gaps are
-    the unconstructed parallelism / factory-sharing. -/
+/-- **LOCAL CODE FACT PLUS RESOURCE LITERALS.**  The first conjunct proves preservation for the
+    explicit two-element logical-Z list.  The remaining conjuncts evaluate the LP20-inspired
+    resource formulas.  There is no theorem identifying that list with a billion-PPM modexp or
+    with compiler output, so this bundle is not an upper bound on the verified QPE surrogate or
+    the paper's selected circuit. -/
 theorem qianxu_verified_upper_bound :
     (∀ g ∈ bbSmall.hx.map CSSCode.xStab ++ bbSmall.hz.map CSSCode.zStab,
         g ∈ measureChecks [bbSmallLogicalBasis.zbar 0, bbSmallLogicalBasis.zbar 1]
@@ -115,11 +114,9 @@ theorem qianxu_verified_upper_bound :
 
 end FormalRV.Audit.CainXu2026
 
--- ✅ END-TO-END QPE / ORDER-FINDING CAPSTONE (arithmetic / logical-circuit object): the
---    Babbush-measured windowed modexp (= cain-xu's imported Gidney arithmetic) drives Shor success
---    ≥ κ/(log₂N)⁴, AND its whole-ladder assembled Toffoli count (and the 4×-rescaled Gidney T) is
---    proven on the SAME real Gate by the independent tree-walk counter.  (Code-preservation is the
---    SEPARATE modexp_preserves_code below, not conjoined — a Toffoli modexp is non-Clifford.)  Axiom-clean:
+-- ✅ VANILLA-QPE AUDIT SURROGATE: reversible-family success and measured-EGate counts are connected
+--    by an encoded-basis semantic witness, not proved on a syntactically identical circuit.
+--    `modexp_preserves_code` is separate, restricted by `halpha`, and not linked to compiler output:
 -- ✅ THE SEMANTIC END-TO-END (circuit → FACTOR, before any count): the QPE order-finding circuit on
 --    the verified windowed modexp OUTPUTS A NONTRIVIAL FACTOR of N with prob ≥ κ/(log₂N)⁴ (∧ a factor
 --    exists) — vanilla order-finding, axiom-clean, NO QPE axiom, NO Ekerå/Assumption-1:
@@ -145,15 +142,15 @@ end FormalRV.Audit.CainXu2026
 --    circuit (unaryQROMAt SELECTS the right word ∧ costs 2^q_a−1 = paper−1) — so QianXu is CONSERVATIVE,
 --    NOT over-optimistic, about how lookups compile:
 #verify_clean FormalRV.Audit.CainXu2026.ResourceCheck.cainxu_lookup_faithful_not_overoptimistic
--- ✅ PPM-LEVEL END-TO-END: the windowed modexp Gate lowered to a magic-aware PPM program (Pauli-product
---    measurements + one factory-DISTILLED |T⟩ per Toffoli) RUNS and its measured output decodes to
---    (a·y) mod N — semantic correctness at the PPM layer; distilled-T demand = Toffoli count:
+-- ✅ REPOSITORY PPM PER-ITERATE SURROGATE: one vanilla modular multiply lowers through
+--    `compileArithmeticGateToMagicPPM` under the carried teleport/factory contracts.  This is not
+--    Cain–Xu's four-PPM subcircuit protocol, the full QPE, or an LP-code preservation theorem:
 #verify_clean FormalRV.Audit.CainXu2026.cainxu_modexp_ppm_realized
 -- ✅ the FAITHFUL per-gadget Toffoli equations on value-correct measured gadgets (now in the build + gate):
 #verify_clean FormalRV.Audit.CainXu2026.Faithful.cainxu_E3_adder_toffoli
 #verify_clean FormalRV.Audit.CainXu2026.Faithful.cainxu_E4_ctrl_adder_toffoli
 #verify_clean FormalRV.Audit.CainXu2026.Faithful.cainxu_E9_lookup_read_toffoli
--- ✅ the verified resource UPPER BOUND (naive modexp-on-LP is correct ⇒ its cost bounds the real one):
+-- ✅ local two-PPM code fact conjoined with independently evaluated LP20-inspired resource literals:
 #verify_clean FormalRV.Audit.CainXu2026.qianxu_verified_upper_bound
 -- ✅ SOUNDNESS: the structural lower bounds never exceed the upper bound (qubits; time, all schedules):
 #verify_clean FormalRV.Audit.CainXu2026.qubit_lower_le_upper

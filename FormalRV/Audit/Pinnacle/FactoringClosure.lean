@@ -30,7 +30,7 @@
   content beyond the modexp value already proven in (II)).  Plus the paper's own number-theory conjecture
   `SmallPrimeRNSModulusExists` (Assumption 1) for the RNS modulus.  NO quantum measurement-law gap remains.
 -/
-import FormalRV.Audit.Gidney2025.EkeraHastadCircuitMeasurement
+import FormalRV.Shor.EkeraHastad.EkeraHastadCircuitMeasurement
 import FormalRV.Shor.CFS.ResidueCRT
 import FormalRV.Shor.CFS.EkeraHastad
 
@@ -41,8 +41,8 @@ open FormalRV.Framework FormalRV.Framework.Gate
 open FormalRV.BQAlgo
 open FormalRV.SQIRPort (prob_partial_meas)
 open FormalRV.QFT.TwoRegisterQFT (twoRegQFTMeasState)
-open FormalRV.Audit.Gidney2025.EkeraHastadCircuit (ehInput ehEnc ehGate_per_run_ge_eighth)
-open FormalRV.Audit.Gidney2025.EkeraEndToEnd (goodOutcomes kPair)
+open FormalRV.Shor.EkeraHastad.EkeraHastadCircuit (ehInput ehEnc ehGate_per_run_ge_eighth)
+open FormalRV.Shor.EkeraHastad.EkeraEndToEnd (goodOutcomes kPair)
 open FormalRV.CFS
 
 /-- **★★ PINNACLE — FAITHFUL EKERÅ–HÅSTAD / RNS END-TO-END: THE CIRCUIT FACTORS N. ★★**  Pinnacle's

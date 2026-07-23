@@ -37,9 +37,24 @@ Resources come in two kinds, and the folder counts both:
 | File | Time counters | Space counter | IR |
 |---|---|---|---|
 | `GateCount.lean` | `countT`, `countCNOT`, `countToffoli`, `countX`, `gateCount`, `depth` | `width` | reversible `Gate` (I/X/CX/CCX) |
-| `UComCount.lean` | `gateCountU`, `cnotCountU`, `oneQCountU` | `widthU` | unitary `BaseUCom` (H/Rz/CNOT/SWAP…) |
+| `UComCount.lean` | `gateCountU`, `cnotCountU`, `oneQCountU`, `hCountU`, `xCountU`, `idCountU`, `sCountU` | `widthU`, `supportWidthU` | unitary `BaseUCom` (H/Rz/CNOT/SWAP…) |
+| `BaseComTCount.lean` | `comTGateCount` (literal-T fold; fenced as the `.t` coord of `comRVec`, via `comRVec_t_eq_comTGateCount`) | | density IR `BaseCom` (cskip/embedU/useq/meas) |
+| `BaseComResourceVector.lean` | **`comRVec`** — the CONSOLIDATED multi-metric `RVec` fold: `t s h x idc cnot oneQ gates meas` (+ `otherOneQ` residual, `RVec.physical` projection) | `ambientWidth` field + `comSupportWidth` companion | density IR `BaseCom` |
 | `QECCircuitCount.lean` | `cxCountC`, `measCountC`, `prepCountC`, `opCountC` | `widthC` | QEC physical circuit `PhysCircuit` (prep/CX/meas; syndrome+surgery ancillas explicit) |
-| `Interface.lean` | `HasResourceCount` typeclass: `cnot`, `gates` (time), `qubits` (space) | | unifies the IRs |
+| `Interface.lean` | `HasResourceCount` typeclass: `cnot`, `gates` (time), `qubits` (space) — instances for `Gate`, `BaseUCom`, **and `BaseCom`** | | unifies the IRs |
+
+**The `BaseCom` resource VECTOR (`BaseComResourceVector.lean`) is the canonical shared path for
+paper-audit resource counts.** It folds every metric in one walk `comRVec`; its leaf `uRVec` reuses
+the existing `UComCount`/`tGateCount` counters (no new counter); the `Gate.toUCom` bridge charges each
+physical `CCX` its exact `7 T / 2 H / 6 CNOT / 15 gates`. It exposes: the one-qubit refinement
+`t + s + h + x + idc ≤ oneQ` (`comRVec_wf`) with `otherOneQ` the arbitrary-rotation residual; the
+physical projection `RVec.physical` (identities/`SKIP` not emitted — so `npar_H`'s `oneQ` drops from
+`m+1` to `m`); `ambientWidth` (allocated) separated from the `comSupportWidth` companion (touched,
+`≤ dim` for well-typed circuits); and two explicit branch policies via `comRVecP` (`staticProgram`
+sum vs `componentwiseUpper` — honestly named, a componentwise upper bound, NOT one executable branch).
+Paper-audit files (e.g. `Audit/CainXu2026/PhysResourceVectorHeadline.lean`) only INSTANTIATE `comRVec`;
+they never define a counter. The `#verify_clean` gates for these live in `FormalRV/Resource.lean`
+(outside this R3-checked tree, so it may import the `Verifier`).
 
 `GateCount` bridges to the legacy `Gate.tcount`/`gcount` (`countT_eq_tcount`,
 etc.), so the existing arithmetic resource theorems are already statements about

@@ -11,7 +11,7 @@
 
   Convention decision (workflow-grounded): EXPLICIT loose parameters `(ℓ m d g h N bits r …)` with
   `h ≡ g^d [MOD N]` (the sign-free Gidney direct form) — NOT a new `EHWeldSetting` (which hard-forces the
-  minus/inverse-base convention via `h_y_inv : g^d·y_inv ≡ 1`).  NO `EHPlusMinusConventionBridge`, NO sibling
+  minus/inverse-base convention via `h_y_inv : g^d·y_inv ≡ 1`).  NO plus/minus convention bridge, NO sibling
   minus `groupFibreSum`.
 
   The one target-specific re-derivation: `fiberCtrl_eq_conj_of_fibre_eq_gen` — a target-GENERIC copy of the
@@ -24,7 +24,7 @@
 import FormalRV.Shor.CFS.EHDirectPlusCircuitBorn
 import FormalRV.Shor.CFS.EHFibreResidue
 import FormalRV.Shor.CFS.EHNoWrapInterval
-import FormalRV.Audit.Gidney2025.EkeraHastadCircuitMeasurement
+import FormalRV.Shor.EkeraHastad.EkeraHastadCircuitMeasurement
 import FormalRV.Shor.CFS.GroupResidue
 import FormalRV.Verifier.ProofGate
 
@@ -32,7 +32,7 @@ namespace FormalRV.CFS.EHDirectPlusNoWrapReindex
 
 open scoped BigOperators Classical
 open FormalRV.QFT.TwoRegisterQFT (fiberCtrl qft2FiberAmp qftKernel fiberCtrl_apply_combine)
-open FormalRV.Audit.Gidney2025.EkeraHastadCircuit (ehInput iqft_entry conj_ehInput)
+open FormalRV.Shor.EkeraHastad.EkeraHastadCircuit (ehInput iqft_entry conj_ehInput)
 open FormalRV.CFS.EHCfsTarget (ehCfsTarget)
 open FormalRV.CFS.EHFibreResidue (ehResidueTargetDirect ehCfsTarget_fibre_iff_residue_direct)
 open FormalRV.CFS.EHNoWrapInterval (int_eq_of_modEq_of_window)
@@ -318,7 +318,7 @@ theorem ehGroupPlusGoodPairProbBornAll_ge_eighth_of_noWrap
 /-- **★★★ WELDED EH CONDITIONAL SUCCESS on the DIRECT-PLUS GROUP ideal Born (`_directPlusGroupLegB`).**  The
     ideal good event is the CONCRETE all-pair GROUP-target Born `ehGroupPlusGoodPairProbBornAll` (the ACTUAL
     group oracle `ehCfsTarget = g^{x+d·y} mod N`), whose `≥ 1/8` floor is the just-proven no-wrap reindex
-    (`ehGroupPlusGoodPairProbBornAll_ge_eighth_of_noWrap`).  NO `EHPlusMinusConventionBridge`, NO sibling minus
+    (`ehGroupPlusGoodPairProbBornAll_ge_eighth_of_noWrap`).  NO plus/minus convention bridge, NO sibling minus
     `groupFibreSum`, NO free ideal real, NO chosen-`k`.  Remaining premises, all NAMED: plus no-wrap/order
     hypotheses (`h_pow`, `h_period`, `hr`, `h_min`, `hN`, `hbits`, `hnw`), window-fit (`hℓ`, `hm`, `hd0`,
     `hdlt`), Leg-A masking deficit (`hDeficit`, `hA2`), and the EMPIRICAL degradation `hdeg` (Assumption 2)

@@ -30,9 +30,15 @@
 
   Gidney's temporary-AND replaces ONLY the reverse sweep's AND-**uncompute** (each
   `CCX(read i, target i, carry i)`) by an X-basis MEASUREMENT of `carry i` plus a
-  classically-controlled phase fixup (PROVEN to be the perfect uncompute on the
-  computed family at the density layer in
-  `FormalRV.Shor.MeasuredANDUncompute.measANDUncompute_perfect`).  In the Boolean
+  classically-controlled phase fixup.  ⚠ Density-layer justification (corrected
+  2026-07-02): at each carry's fire time — AFTER `forward ; final_cx`, where
+  `target_j = a_j⊕b_j` (`Gidney.post_forward_final_cx_invariant`) — the measured
+  carry holds `read i ∧ ¬(target i)`, NOT `read i ∧ target i`; so the faithful
+  phase-perfect channel is the NEGATED-input
+  `FormalRV.Shor.MeasuredANDNUncompute.measANDNUncompute` (fixup `X t; CZ r t; X t`,
+  off-diagonal perfection `measANDNUncompute_outer`); the plain
+  `measANDUncompute_perfect` computed-family model does NOT literally apply to this
+  post-final-CX ordering (see `FormalRV.Shor.MeasuredAdderCarryPhys`).  In the Boolean
   `EGate` model (`FormalRV.Shor.MeasUncompute.EGate`) the net effect of that
   channel is `EGate.mz (carry i)` — reset `carry i` to `|0⟩` — which is
   **Toffoli-free**.  The reverse sweep's CX gates are kept verbatim.

@@ -2,7 +2,7 @@
 
 The **measured** Gidney ripple-carry adder family is the `n`-Toffoli-per-add adder that Cain–Xu 2026 / Gidney 2018 actually charge — half the `2n` of a reversible adder. It computes the FAITHFUL sum `(a + b) % 2^bits` on the target register, but releases the carry ancillas by **measurement-based AND-uncompute** (Gidney's "temporary AND", arXiv:1709.06648) instead of a second reversible Toffoli sweep. The reverse pass is therefore **Toffoli-free**, so the adder's cost collapses to its forward sweep's `n` Toffoli. A controlled variant gates the addend under a control (`ctrl ? (a+b) : b`) at `2n` Toffoli — Cain–Xu's E3 → E4 jump. Import `FormalRV.Arithmetic.MeasuredAdder` to get the whole verified family (defs + value correctness + Toffoli counts).
 
-This adder is built as a `FormalRV.Shor.MeasUncompute.EGate` — the measurement-augmented IR where `mz q` resets qubit `q` to `|0⟩` (the Boolean image of an X-basis measure + classical fixup, justified at the density layer by `MeasuredANDUncompute.measANDUncompute_perfect`).
+This adder is built as a `FormalRV.Shor.MeasUncompute.EGate` — the measurement-augmented IR where `mz q` resets qubit `q` to `|0⟩` (the Boolean image of an X-basis measure + classical fixup). ⚠ Density-layer justification (corrected 2026-07-02): at fire time each reverse-sweep carry holds `read ∧ ¬target` (after `forward ; final_cx`, target already holds `a⊕b`), so the faithful phase-perfect channel is the NEGATED-input `MeasuredANDNUncompute.measANDNUncompute` (`measANDNUncompute_outer`); the plain `measANDUncompute_perfect` model does **not** literally apply to these carry sites — see `FormalRV.Shor.MeasuredAdderCarryPhys` for the corrected analysis.
 
 ## The spine — where everything lives
 | Aspect | File | Headline theorem |
@@ -68,7 +68,7 @@ Reproduce the counts and the value runs: `lake env lean FormalRV/Arithmetic/Meas
 | **controlled `gidneyAdderMeasuredControlled`** | **8** (= 2·4) |
 
 ## Honest scope
-- The `mz`-as-reset Boolean model is the value-level image of Gidney's X-basis measure + classical phase fixup; the amplitude-layer justification that this reset IS the perfect AND-uncompute on the computed family is `FormalRV.Shor.MeasuredANDUncompute.measANDUncompute_perfect` (cited, not re-proved here).
+- The `mz`-as-reset Boolean model is the value-level image of Gidney's X-basis measure + classical phase fixup. The amplitude-layer justification for THESE carry sites is the NEGATED-input `FormalRV.Shor.MeasuredANDNUncompute.measANDNUncompute_outer` (at fire time each carry holds `read ∧ ¬target`, since the final-CX cascade has already stamped `a⊕b` into target); the plain `measANDUncompute_perfect` computed-family model does not literally apply here — corrected 2026-07-02, see `FormalRV.Shor.MeasuredAdderCarryPhys`.
 - `q_start` is carried for API parity with the windowed-adder convention; this adder is hardwired to the base-0 interleaved layout, so `q_start` does not shift indices.
 - The controlled adder requires the control register placed ABOVE the adder block (`adder_n_qubits (n+2) ≤ ctrl`); that disjointness is what powers the congruence reuse.
 - Kernel-clean: no `sorry`, no `native_decide`, no added axioms. The headline theorems use only `[propext, Classical.choice, Quot.sound]` (the pure bit-value theorems are `[propext, Quot.sound]`).

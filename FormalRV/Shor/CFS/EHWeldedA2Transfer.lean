@@ -63,6 +63,62 @@ theorem A2_transfer_multiplicative_of_overlap_generic {D : ℕ} (E : Finset (Fin
   have hexpand : (1 - s / idealFloor) * idealMass = idealMass - (s / idealFloor) * idealMass := by ring
   rw [hexpand]; linarith [hadd, hkey]
 
+/-- **★ PURE additive→multiplicative floor algebra (`A2_multiplicative_of_additive`, single source of truth).**
+    Given a proven ADDITIVE deficit endpoint `idealMass − dev ≤ actualMass` with `0 ≤ dev`, and a POSITIVE floor
+    `0 < idealFloor ≤ idealMass` (NEVER divide by `idealMass` itself), conclude the MULTIPLICATIVE
+    `(1 − dev/idealFloor)·idealMass ≤ actualMass`.  NO Cauchy–Schwarz / overlap objects here — this is exactly the
+    probability algebra core inside `A2_transfer_multiplicative_of_overlap_generic` (`hkey`/`hexpand`/`linarith`),
+    but taking `hadd` directly instead of deriving it from an overlap.  This is the ADDITIVE→MULTIPLICATIVE bridge
+    (the user's ruling): `(c/idealFloor)·idealMass ≥ c` since `idealMass ≥ idealFloor`. -/
+theorem mul_transfer_of_additive_floor {idealMass actualMass idealFloor dev : ℝ}
+    (hadd : idealMass - dev ≤ actualMass) (hdev : 0 ≤ dev)
+    (hfloor_pos : 0 < idealFloor) (hfloor_le : idealFloor ≤ idealMass) :
+    (1 - dev / idealFloor) * idealMass ≤ actualMass := by
+  have hkey : dev ≤ (dev / idealFloor) * idealMass := by
+    rw [div_mul_eq_mul_div, le_div_iff₀ hfloor_pos]
+    exact mul_le_mul_of_nonneg_left hfloor_le hdev
+  have hexpand : (1 - dev / idealFloor) * idealMass = idealMass - (dev / idealFloor) * idealMass := by ring
+  rw [hexpand]; linarith [hadd, hkey]
+
+/-- **★★★ ADDITIVE→MULTIPLICATIVE A2-STRUCTURE bridge (deficit-generic).**  From ANY proven additive endpoint
+    `idealTauPlusSuccessMass − dev ≤ ehWeldedTauSuccessMass` with `0 ≤ dev`, a positive floor
+    `0 < idealFloor ≤ idealTauPlusSuccessMass`, and `dev ≤ idealFloor`, construct the
+    `Gidney25A2SuccessTransferEHtau` structure with `pDeviant = dev/idealFloor` — the exact object
+    `gidney25_welded_EH_end_to_end_via_ideal_tau` consumes.  The `transfer` field is GENUINELY derived from `hadd`
+    via `mul_transfer_of_additive_floor`; NO `Gidney25A2SuccessTransferEHtau` (or its `transfer` field) is re-assumed. -/
+theorem Gidney25A2SuccessTransferEHtau_of_additive
+    (P : ℕ → ℕ) (ainvssOf : ℕ → ℕ → ℕ → ℕ)
+    (numP w bits numWin g N ℓ m d M accBits t : ℕ) (W τ : ℕ) (balancedJ : Finset ℕ)
+    (dev idealFloor : ℝ) (hdev : 0 ≤ dev)
+    (hadd : idealTauPlusSuccessMass ℓ m d τ balancedJ - dev
+      ≤ ehWeldedTauSuccessMass P ainvssOf numP w bits numWin g N ℓ m d M accBits t
+          (ehUniformAmp ℓ m) W τ balancedJ)
+    (hfloor_pos : 0 < idealFloor) (hfloor_le : idealFloor ≤ idealTauPlusSuccessMass ℓ m d τ balancedJ)
+    (hdev_small : dev ≤ idealFloor) :
+    Gidney25A2SuccessTransferEHtau P ainvssOf numP w bits numWin g N ℓ m d M accBits t W τ balancedJ
+      (dev / idealFloor) where
+  hpd_nonneg := by positivity
+  hpd_le_one := by rw [div_le_one hfloor_pos]; exact hdev_small
+  transfer := mul_transfer_of_additive_floor hadd hdev hfloor_pos hfloor_le
+
+/-- **★★★ ADDITIVE→MULTIPLICATIVE bridge specialized to the `2√(2δ)` deficit** (the exact deficit shape of the
+    A2 additive endpoint `ehPhiUnit_A2_transfer_unconditional`, with `δ := eps/S`).  From
+    `idealTauPlusSuccessMass − 2√(2δ) ≤ actual`, a positive floor, and `2√(2δ) ≤ idealFloor`, produce the structure
+    with `pDeviant = 2√(2δ)/idealFloor`. -/
+theorem Gidney25A2SuccessTransferEHtau_of_additive_sqrt
+    (P : ℕ → ℕ) (ainvssOf : ℕ → ℕ → ℕ → ℕ)
+    (numP w bits numWin g N ℓ m d M accBits t : ℕ) (W τ : ℕ) (balancedJ : Finset ℕ)
+    (δ idealFloor : ℝ)
+    (hadd : idealTauPlusSuccessMass ℓ m d τ balancedJ - 2 * Real.sqrt (2 * δ)
+      ≤ ehWeldedTauSuccessMass P ainvssOf numP w bits numWin g N ℓ m d M accBits t
+          (ehUniformAmp ℓ m) W τ balancedJ)
+    (hfloor_pos : 0 < idealFloor) (hfloor_le : idealFloor ≤ idealTauPlusSuccessMass ℓ m d τ balancedJ)
+    (hδ_small : 2 * Real.sqrt (2 * δ) ≤ idealFloor) :
+    Gidney25A2SuccessTransferEHtau P ainvssOf numP w bits numWin g N ℓ m d M accBits t W τ balancedJ
+      (2 * Real.sqrt (2 * δ) / idealFloor) :=
+  Gidney25A2SuccessTransferEHtau_of_additive P ainvssOf numP w bits numWin g N ℓ m d M accBits t W τ balancedJ
+    (2 * Real.sqrt (2 * δ)) idealFloor (by positivity) hadd hfloor_pos hfloor_le hδ_small
+
 /-! ## §1a. IQFT / unitary OVERLAP TRANSPORT (the cont-88 missing lemma) — a well-typed circuit preserves the
     inner product `⟨φ,ψ⟩`, hence the overlap DEFICIT is invariant.  This is the transport that carries the Leg-A
     masked-window (pre-IQFT) overlap deficit to the post-IQFT welded-state overlap deficit `hov`.  Proved from the
@@ -250,6 +306,9 @@ theorem Gidney25A2SuccessTransferEHtau_of_physIdeal_additive
 
 #verify_clean A2_transfer_additive_of_overlap_generic
 #verify_clean A2_transfer_multiplicative_of_overlap_generic
+#verify_clean mul_transfer_of_additive_floor
+#verify_clean Gidney25A2SuccessTransferEHtau_of_additive
+#verify_clean Gidney25A2SuccessTransferEHtau_of_additive_sqrt
 #verify_clean sum_inner_uc_eval_preserved
 #verify_clean overlap_deficit_uc_eval_preserved
 #verify_clean ehWeldedTauSuccessMass_eq_eventProb

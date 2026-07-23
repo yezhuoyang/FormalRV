@@ -6,7 +6,7 @@
   ## The seam this file addresses (self-named open in the codebase)
 
   `FormalRV.QFT.TwoRegisterQFT.CircuitMeasurement` (lines 14-20) and
-  `FormalRV.Audit.Gidney2025.EkeraHastadCircuitMeasurement` (lines 6-8, 279-280) both flag the SAME open
+  `FormalRV.Shor.EkeraHastad.EkeraHastadCircuitMeasurement` (lines 6-8, 279-280) both flag the SAME open
   seam: the entire Audit-tree two-register-QFT analysis (reindex + Lemma-7 floor + `ehCircuitMeasProbPlus`
   + `groupFibreSumPlus`) is proven on an ABSTRACT amplitude model -- `twoRegOracleState` is POSITED with a
   constant amplitude `c = ehInput l m = 1/sqrt(2^(2l+m))` and a CLEAN `t`-bit target `tgt = ehCfsTarget g h
@@ -63,7 +63,7 @@
 import FormalRV.Shor.CFS.SelectTruncEHModexp
 import FormalRV.Shor.CFS.EHTwoRegBornMarginal
 import FormalRV.QFT.TwoRegisterQFT.CircuitMeasurement
-import FormalRV.Audit.Gidney2025.EkeraHastadCircuit
+import FormalRV.Shor.EkeraHastad.EkeraHastadCircuit
 import FormalRV.QFT.BitReverseAdapter
 import FormalRV.Verifier.ProofGate
 
@@ -74,7 +74,7 @@ open FormalRV.Framework (uc_eval kron_vec basis_vector bitReverseVal)
 open FormalRV.SQIRPort (map_qubits bit_reversal_swaps)
 open FormalRV.CFS.EHCfsTarget (ehCfsTarget ehCfsTarget_eq_gpow_direct)
 open FormalRV.QFT.TwoRegisterQFT (twoRegOracleState controlBasis)
-open FormalRV.Audit.Gidney2025.EkeraHastadCircuit (ehInput)
+open FormalRV.Shor.EkeraHastad.EkeraHastadCircuit (ehInput)
 open scoped BigOperators
 
 /-! ## §1. What the ABSTRACT posited state writes into its target register.

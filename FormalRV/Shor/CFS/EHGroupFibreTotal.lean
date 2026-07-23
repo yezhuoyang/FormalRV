@@ -49,7 +49,7 @@ open FormalRV.SQIRPort.ApproxTransfer (jointIdx prob_partial_meas_basis_eq sum_j
 open FormalRV.QFT.TwoRegisterQFT (twoRegQFT twoRegQFT_wellTyped twoRegOracleState twoRegQFTMeasState
   liftedTwoRegQFT wellTyped_map_qubits_id_embed prob_partial_meas_twoRegQFTMeasState controlBasis)
 open FormalRV.CFS.EHCfsTarget (ehCfsTarget ehCfsTarget_lt)
-open FormalRV.Audit.Gidney2025.EkeraHastadCircuit (ehInput)
+open FormalRV.Shor.EkeraHastad.EkeraHastadCircuit (ehInput)
 
 /-! ## §1. Control-register completeness of `prob_partial_meas`. -/
 

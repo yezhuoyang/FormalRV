@@ -1,5 +1,12 @@
 # CFS Shor — proof-dependency notes (source papers → repo gaps → formalization targets)
 
+> **STATUS UPDATE (2026-07-12) — see [`GIDNEY25_GAP_MAP.md`](GIDNEY25_GAP_MAP.md) for canonical status.**
+> The line "The quantum correctness of CFS Shor is FULLY CLOSED" below has been softened: the
+> quantum period-finding half is closed on a **verified oracle**, but this is closed **modulo** the
+> classical residue-oracle→QPE `ModMulImpl` encoding bridge (sidestepped by function-level composition)
+> and `Assumption 1` — it is NOT an unconditional end-to-end closure on the CFS masked circuit. Newly
+> closed since these notes: **GAP 1** (`ehCoherentModexpOracle2_seed_bridge`, axioms `[]`).
+
 Notes taken from the four source papers before closing the CFS end-to-end gaps. Canonical algorithm =
 **CFS** (Chevignard–Fouque–Schrottenloher, IACR ePrint **2024/222**, paywalled — see `Library/eprint_2024_222/README.md`);
 working spec proxy = **Gidney 2025 §2** (`Library/2505.15917/`, the streamlined CFS exposition). Supporting
@@ -86,7 +93,9 @@ axiom-clean Shor success (no `ModMulImpl`, no quantum hypothesis). So:
 - `residueShorFinalState_peak_law_closed` — CFS peak law carrying ONLY `ModMulImpl` (`h_orbit_exists` DISCHARGED).
 - `cfs_shor_semantic_correctness` — quantum success PROVEN via `Shor_correct_var`.
 - **`cfs_shor_semantic_correctness_concrete`** — strongest: quantum half = `Shor_correct_verified_no_modmult_axioms`
-  (NO quantum hyp) ∧ T7 residue modexp ∧ dlog link ∧ EH recovery. **The quantum correctness of CFS Shor is FULLY CLOSED.**
+  (NO quantum hyp) ∧ T7 residue modexp ∧ dlog link ∧ EH recovery. **The quantum period-finding half is closed on a
+  verified oracle — but MODULO the two items on the next line (the residue-oracle→QPE `ModMulImpl` encoding bridge,
+  sidestepped by function-level composition, and `Assumption 1`); this is NOT an unconditional end-to-end closure.**
 Remaining: `Assumption1` (conjecture) + the classical residue-oracle `ModMulImpl` encoding bridge (sidestepped by
 function-level composition). See `PAPER_AUDIT.md` for the Gidney2025 + Pinnacle audit against these proven results.
 
