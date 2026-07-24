@@ -64,19 +64,19 @@ def gadgetColorFaithful (k : GadgetKind) : Bool :=
 /-! ## §2. THE FAITHFUL / FLOW-LEVEL SPLIT (the check has teeth). -/
 
 -- PHYSICALLY FAITHFUL (basis anchored to the seam color):
-theorem zMerge_color_faithful  : gadgetColorFaithful .zMerge  = true := by native_decide
-theorem xMerge_color_faithful  : gadgetColorFaithful .xMerge  = true := by native_decide
-theorem mZ3_color_faithful     : gadgetColorFaithful .mZ3     = true := by native_decide
-theorem mX3_color_faithful     : gadgetColorFaithful .mX3     = true := by native_decide
-theorem mZ4_color_faithful     : gadgetColorFaithful .mZ4     = true := by native_decide
-theorem mZ1_color_faithful     : gadgetColorFaithful .mZ1     = true := by native_decide
-theorem mX1_color_faithful     : gadgetColorFaithful .mX1     = true := by native_decide
+theorem zMerge_color_faithful  : gadgetColorFaithful .zMerge  = true := by decide
+theorem xMerge_color_faithful  : gadgetColorFaithful .xMerge  = true := by decide
+theorem mZ3_color_faithful     : gadgetColorFaithful .mZ3     = true := by decide
+theorem mX3_color_faithful     : gadgetColorFaithful .mX3     = true := by decide
+theorem mZ4_color_faithful     : gadgetColorFaithful .mZ4     = true := by decide
+theorem mZ1_color_faithful     : gadgetColorFaithful .mZ1     = true := by decide
+theorem mX1_color_faithful     : gadgetColorFaithful .mX1     = true := by decide
 
 -- FLOW-LEVEL (port-reinterpretation — correctly REJECTED by the color check):
-theorem mxzMerge_not_color_faithful : gadgetColorFaithful .mxzMerge = false := by native_decide
-theorem mzxMerge_not_color_faithful : gadgetColorFaithful .mzxMerge = false := by native_decide
-theorem mxzz3_not_color_faithful    : gadgetColorFaithful .mxzz3    = false := by native_decide
-theorem mY1_not_color_faithful      : gadgetColorFaithful .mY1      = false := by native_decide
+theorem mxzMerge_not_color_faithful : gadgetColorFaithful .mxzMerge = false := by decide
+theorem mzxMerge_not_color_faithful : gadgetColorFaithful .mzxMerge = false := by decide
+theorem mxzz3_not_color_faithful    : gadgetColorFaithful .mxzz3    = false := by decide
+theorem mY1_not_color_faithful      : gadgetColorFaithful .mY1      = false := by decide
 
 /-- **★ THE COLOR CHECK IS STRICTLY STRONGER THAN `LaSCorrectFull` ★** — the
 mixed merge PASSES the flow obligation (`ScheduleImplementsSpec`) yet FAILS the
@@ -95,7 +95,8 @@ rotation, `S` a physical Y-cube gadget; the merges anchor to their seam color.) 
 theorem promotion_blocks_faithful :
     gadgetColorFaithful .xMerge = true        -- M_{X₁X₂} for the H-conjugation
       ∧ gadgetColorFaithful .mZ1 = true       -- the X-readout's basis sibling
-      ∧ gadgetColorFaithful .mX1 = true := by native_decide
+      ∧ gadgetColorFaithful .mX1 = true :=
+  ⟨xMerge_color_faithful, mZ1_color_faithful, mX1_color_faithful⟩
 
 /-! ## §4. PROGRAM-LEVEL COLOR FAITHFULNESS (honest status). -/
 
@@ -159,7 +160,7 @@ def faithfulDecomp : GadgetKind → List GadgetKind
 lands entirely in verified gates + color-faithful merges; nothing color-blind. -/
 theorem faithfulDecomp_all_physical (k : GadgetKind) :
     (faithfulDecomp k).all gadgetIsPhysical = true := by
-  cases k <;> native_decide
+  cases k <;> decide
 
 /-- **★ THE DECOMPOSITION REALIZES THE SAME OBSERVABLE ★** — conjugating the pure
 merge's verified observable by the `H` on the X-patch reproduces the mixed
@@ -185,13 +186,23 @@ faithful expansion is physical. -/
 def progPhysical (prog : FormalRV.PPM.Prog.PPMProg) : Bool :=
   (progGadgetsFaithful prog).all gadgetIsPhysical
 
+/-- **EVERY program is physically faithful under the promotion** — structural, no
+per-program enumeration: `progPhysical prog` unfolds to `.all gadgetIsPhysical` over
+the `flatMap`-expanded gadgets, and every `faithfulDecomp k` is all-physical
+(`faithfulDecomp_all_physical`).  This is the kernel-clean replacement for the two
+whole-program `native_decide`s below (the program is too large for kernel `decide`). -/
+theorem progPhysical_of_decomp (prog : FormalRV.PPM.Prog.PPMProg) :
+    progPhysical prog = true := by
+  simp only [progPhysical, progGadgetsFaithful, List.all_flatMap, List.all_eq_true]
+  exact fun k _ => List.all_eq_true.mp (faithfulDecomp_all_physical k)
+
 /-- **★ THE FULL SHOR MODEXP IS PHYSICALLY FAITHFUL UNDER THE PROMOTION ★** —
 every routed gadget, expanded into its `H`/`S`-conjugation decomposition, is a
 PHYSICAL gadget (color-faithful merge or verified gate).  The mixed/`Y`
 flow-level gadgets are PROMOTED; the X/Z basis is anchored to the seam color
 everywhere — the §3½ color-blind caveat is closed for the whole program. -/
-theorem modexp_physically_faithful : progPhysical modexpPPM = true := by native_decide
-theorem adder_physically_faithful  : progPhysical adderPPM  = true := by native_decide
+theorem modexp_physically_faithful : progPhysical modexpPPM = true := progPhysical_of_decomp _
+theorem adder_physically_faithful  : progPhysical adderPPM  = true := progPhysical_of_decomp _
 
 /-
   HONEST SCOPE OF THE PROMOTION (do NOT overstate — what is and isn't closed):
