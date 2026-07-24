@@ -37,7 +37,7 @@ theorem orderFindingProgram_correct
     (h_wt : ∀ i, i < m →
       uc_well_typed (f_modmult_circuit_verified_bits a ainv N bits i)) :
     programSuccessProb a r N m bits (sqir_modmult_rev_anc bits)
-        (verifiedBackend a ainv N bits) (orderFindingProgram m)
+        (verifiedBackend a ainv N bits) orderFindingProgram
       ≥ κ / (Nat.log2 N : ℝ) ^ 4 := by
   rw [programSuccessProb_orderFinding]
   exact Shor_correct_parametric_modmult a r N m bits (sqir_modmult_rev_anc bits)

@@ -26,14 +26,15 @@ structure ShorBackend (n anc : Nat) where
     Semantics is pinned to the frozen `orderFindingProgram m`; any other program denotes `0`. -/
 noncomputable def programSuccessProb
     (a r N m n anc : Nat) (B : ShorBackend n anc) (p : ShorProg) : ℝ :=
-  if p = orderFindingProgram m then
+  if p = orderFindingProgram then
     probability_of_success a r N m n anc B.family
   else 0
 
-/-- On the frozen program the semantics IS the verified success probability. -/
+/-- On the frozen (parametric) program the semantics IS the verified success probability;
+    the register size `m` is supplied by the config. -/
 @[simp] theorem programSuccessProb_orderFinding
     (a r N m n anc : Nat) (B : ShorBackend n anc) :
-    programSuccessProb a r N m n anc B (orderFindingProgram m)
+    programSuccessProb a r N m n anc B orderFindingProgram
       = probability_of_success a r N m n anc B.family := by
   simp [programSuccessProb]
 
