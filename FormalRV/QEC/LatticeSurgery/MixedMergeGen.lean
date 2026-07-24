@@ -153,7 +153,7 @@ def mixGenPaulis : Nat → Nat → Pauli := fun s p =>
 /-- Debug handle for the adjacent case `X̄₁Z̄₀` (xCol=1, zCol=0). -/
 theorem mixGen_10_report :
     LaSReport (mixGenLaS 1 0) (mixGenSurf 1 0) (mixGenPorts 1 0) mixGenPaulis 3 = [] := by
-  native_decide
+  decide
 
 /-- **★ ADJACENT — `M_{X̄₁Z̄₀}` (xCol=1, zCol=0) IS VERIFIED LATTICE SURGERY ★.**
 The parameterized `H ; long-range-Z-merge ; H` at adjacent columns passes the
@@ -161,7 +161,7 @@ COMPLETE `LaSCorrectFull` against `X̄₁Z̄₀` — reproducing the fixed `mixL
 through the general construction. -/
 theorem mixGen_adjacent_10 :
     LaSCorrectFull (mixGenLaS 1 0) (mixGenSurf 1 0) (mixGenPorts 1 0) mixGenPaulis 3 = true := by
-  native_decide
+  decide
 
 /-- **★ ADJACENT, X-QUBIT ON THE RIGHT — `M_{X̄₂Z̄₁}` (xCol=2, zCol=1) ★.**  The
 Z-qubit at column 1, the X-qubit (H'd) adjacent at column 2 with its aux at
@@ -170,7 +170,7 @@ only rule is that the aux column `xCol+1` is not the Z-qubit's column (see
 `mixGen_aux_collision_rejected`). -/
 theorem mixGen_adjacent_21 :
     LaSCorrectFull (mixGenLaS 2 1) (mixGenSurf 2 1) (mixGenPorts 2 1) mixGenPaulis 3 = true := by
-  native_decide
+  decide
 
 /-! ## §3½. THE LAYOUT RULE — the H-aux column must avoid the Z-qubit.
 
@@ -191,14 +191,14 @@ notes).  So the construction does not silently accept a colliding layout — the
 `zCol ≠ xCol + 1` rule is enforced by the checker, not assumed. -/
 theorem mixGen_aux_collision_rejected :
     LaSCorrectFull (mixGenLaS 0 1) (mixGenSurf 0 1) (mixGenPorts 0 1) mixGenPaulis 3 = false := by
-  native_decide
+  decide
 
 /-! ## §4. NON-ADJACENT INSTANCES — distance ≥ 2, a channel between the columns. -/
 
 /-- Debug handle for `X̄₂Z̄₀` (xCol=2, zCol=0, channel at column 1). -/
 theorem mixGen_20_report :
     LaSReport (mixGenLaS 2 0) (mixGenSurf 2 0) (mixGenPorts 2 0) mixGenPaulis 3 = [] := by
-  native_decide
+  decide
 
 /-- **★ NON-ADJACENT — `M_{X̄₂Z̄₀}` (xCol=2, zCol=0, DISTANCE 2) IS VERIFIED
 LATTICE SURGERY ★.**  The Z-qubit at column 0, the X-qubit (H'd) at column 2 with
@@ -209,7 +209,7 @@ their channel columns at DIFFERENT TIMES, so they do not collide — the whole
 diagram passes the COMPLETE `LaSCorrectFull`. -/
 theorem mixGen_nonadjacent_20 :
     LaSCorrectFull (mixGenLaS 2 0) (mixGenSurf 2 0) (mixGenPorts 2 0) mixGenPaulis 3 = true := by
-  native_decide
+  decide
 
 /-- **★ NON-ADJACENT, OPPOSITE ORDER — `M_{X̄₀Z̄₂}` (xCol=0, zCol=2, DISTANCE 2)
 ★.**  Now the X-qubit (H'd) is on the LEFT at column 0 (aux at column 1), the
@@ -217,14 +217,14 @@ Z-qubit on the right at column 2; the long-range seam again threads column 1's
 ancilla.  Verified — the construction is symmetric in which side carries the X. -/
 theorem mixGen_nonadjacent_02 :
     LaSCorrectFull (mixGenLaS 0 2) (mixGenSurf 0 2) (mixGenPorts 0 2) mixGenPaulis 3 = true := by
-  native_decide
+  decide
 
 /-- **★ NON-ADJACENT, DISTANCE 3 — `M_{X̄₃Z̄₀}` (xCol=3, zCol=0) ★.**  Two ancilla
 channels (columns 1,2) between the data columns; the seam spans the full gap.
 Verified — the distance is arbitrary (lengthen the seam). -/
 theorem mixGen_nonadjacent_30 :
     LaSCorrectFull (mixGenLaS 3 0) (mixGenSurf 3 0) (mixGenPorts 3 0) mixGenPaulis 3 = true := by
-  native_decide
+  decide
 
 /-- **★ NON-ADJACENT, DISTANCE 4, X ON THE LEFT — `M_{X̄₀Z̄₄}` (xCol=0, zCol=4) ★.**
 The X-qubit (H'd) at column 0 with its aux at column 1, the Z-qubit four columns
@@ -233,7 +233,7 @@ the aux at column 1 (live only in the H-layers) is clear of the merge channel
 (live only in the merge layer).  Verified at distance 4. -/
 theorem mixGen_nonadjacent_04 :
     LaSCorrectFull (mixGenLaS 0 4) (mixGenSurf 0 4) (mixGenPorts 0 4) mixGenPaulis 3 = true := by
-  native_decide
+  decide
 
 /-! ## §5. TEETH — the diagram does NOT measure the un-conjugated `Z̄Z̄`.
 
@@ -257,13 +257,13 @@ verified diagram against the un-conjugated `Z̄₁Z̄₀` spec is REJECTED by
 not `Z̄`.  The weld is non-vacuous; the measured basis is physical. -/
 theorem mixGen_teeth_10 :
     LaSCorrectFull (mixGenLaS 1 0) (mixGenSurf 1 0) (mixGenPorts 1 0) mixGenPaulis_wrongZZ 3
-      = false := by native_decide
+      = false := by decide
 
 /-- **★ TEETH (non-adjacent) — `M_{X̄₂Z̄₀}` is NOT `M_{Z̄₂Z̄₀}` ★** — same
 discrimination across the long-range merge. -/
 theorem mixGen_teeth_20 :
     LaSCorrectFull (mixGenLaS 2 0) (mixGenSurf 2 0) (mixGenPorts 2 0) mixGenPaulis_wrongZZ 3
-      = false := by native_decide
+      = false := by decide
 
 /-! ## §6. FOOTPRINTS — the parameterized extents (and the no-collision check). -/
 
@@ -271,12 +271,12 @@ theorem mixGen_teeth_20 :
 worldline), matching the fixed `mixLaS` footprint. -/
 theorem mixGen_10_footprint :
     (mixGenLaS 1 0).maxI = 3 ∧ (mixGenLaS 1 0).maxJ = 2 ∧ (mixGenLaS 1 0).maxK = 9 := by
-  native_decide
+  decide
 
 /-- The distance-2 gadget widens to `4×2×9` (X-qubit at col 2, aux at col 3). -/
 theorem mixGen_20_footprint :
     (mixGenLaS 2 0).maxI = 4 ∧ (mixGenLaS 2 0).maxJ = 2 ∧ (mixGenLaS 2 0).maxK = 9 := by
-  native_decide
+  decide
 
 /-! ## §7. CHAIN COMPOSITION — two parameterized mixed merges welded in time.
 
@@ -316,7 +316,7 @@ def mixGenChainPaulis : Nat → Nat → Pauli := fun s p =>
 
 /-- Debug handle for the chain. -/
 theorem mixGenChain_report :
-    LaSReport mixGenChainLaS mixGenChainSurf mixGenChainPorts mixGenChainPaulis 3 = [] := by native_decide
+    LaSReport mixGenChainLaS mixGenChainSurf mixGenChainPorts mixGenChainPaulis 3 = [] := by decide
 
 /-- **★ CHAIN — TWO PARAMETERIZED MIXED MERGES WELDED IS VERIFIED LATTICE SURGERY
 ★.**  `M_{X̄₁Z̄₀} ; M_{X̄₁Z̄₀}` (the 9-step diagram run twice, welded by `weldK`
@@ -325,9 +325,9 @@ interface) passes the COMPLETE `LaSCorrectFull` for all three flows — the
 parameterized mixed merge is chain-composable into multi-measurement programs. -/
 theorem mixGenChain_correct :
     LaSCorrectFull mixGenChainLaS mixGenChainSurf mixGenChainPorts mixGenChainPaulis 3 = true := by
-  native_decide
+  decide
 
 /-- The chain is an 18-step program (two 9-step copies joined at the interface). -/
-theorem mixGenChain_maxK : mixGenChainLaS.maxK = 18 := by native_decide
+theorem mixGenChain_maxK : mixGenChainLaS.maxK = 18 := by decide
 
 end FormalRV.QEC.LaSre
