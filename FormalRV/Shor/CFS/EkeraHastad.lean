@@ -21,7 +21,7 @@
   `FormalRV.SQIRPort.probability_of_success`.  This file closes the classical post-processing: once
   `d` is in hand, the factorisation is the two theorems below.
 -/
-import Mathlib
+import FormalRV.Shor.CFS.ArithPrelude
 import FormalRV.Verifier.ProofGate
 
 namespace FormalRV.CFS

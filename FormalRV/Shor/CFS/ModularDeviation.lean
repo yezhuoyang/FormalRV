@@ -26,7 +26,7 @@
                               operations".  This is what makes the `A · 2^{-f}` bound (eq:deviated-sum)
                               follow from a per-operation `O(2^{-f})` bound.
 -/
-import Mathlib
+import FormalRV.Shor.CFS.ArithPrelude
 import FormalRV.Verifier.ProofGate
 
 namespace FormalRV.CFS
