@@ -33,7 +33,13 @@ The right-hand side telescopes (`H (x+n) → 0`), summing to `H x`.  Hence
 This gives the **tight** Nemes constants (`1/2`, `1/6`) — strictly sharper than the loose
 integral-comparison bound `1/x + 1/x²` — and is valid for all `x > 0`, not merely `x ≥ 1`.
 -/
-import Mathlib
+import Mathlib.Analysis.PSeries
+import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+import Mathlib.Tactic.Ring
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.FieldSimp
 
 namespace FormalRV.CFS.Trigamma
 
