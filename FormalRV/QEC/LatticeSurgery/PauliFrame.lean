@@ -18,7 +18,9 @@
   resolution of the `Z`-then-`X` non-commuting round that the flow model could not
   thread.  This is the layer ABOVE the geometric checker, not inside it.
 -/
-import Mathlib
+import Mathlib.Data.ZMod.Basic
+import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+import Mathlib.Tactic.Ring
 
 namespace FormalRV.QEC.PauliFrame
 
