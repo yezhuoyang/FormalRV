@@ -25,7 +25,9 @@
   `Cultivation.Stages`.  We do NOT claim full circuit-level fault-distance
   correctness (out of scope, per the brief).
 -/
-import Mathlib
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+import Mathlib.Analysis.SpecialFunctions.Sqrt
+import Mathlib.Algebra.BigOperators.Fin
 import FormalRV.Core.UnitarySem
 
 namespace FormalRV.QEC.Cultivation
