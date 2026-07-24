@@ -111,5 +111,36 @@ theorem majChain_represents (n q : Nat) :
 
 end FormalRV.Shor.Program.Equiv
 
+/-! ## Remaining obligations (the path to full transfer)
+
+The bridge above is the reusable core. What remains, in dependency order, with the exact shape of
+each step:
+
+1. `umaChainRev_represents` / `majChainInv_represents` — a DESCENDING loop rule. The repo recurses
+   tail-first there (`uma_chain_reverse (n+1) q = uma_chain_reverse n (q+2) ; UMA q`), so the fold
+   splits with `List.range_succ` (`range (n+1) = range n ++ [n]`) + `List.foldl_append` instead of
+   `range_succ_eq_map`. The one wrinkle: re-basing the body needs `k < n` (natural subtraction makes
+   the pointwise rewrite false at `k ≥ n`), so it needs a membership-aware fold congruence
+   (or the `(range n).map (n-1-·) = (range n).reverse` route) rather than a bare `funext`.
+2. `adder_represents` = `represents_seq majChain_represents umaChainRev_represents`
+   ≡ `cuccaro_n_bit_adder_full n q`  (immediate once 1 lands).
+3. `prepConst` / `prepMasked` — the `ite (GPred.testBit c b)` ↔ `cond (c.testBit b)` correspondence;
+   the loop here is a plain ascending fold with stride 2 over the SAME base, so it needs a
+   stride-2/no-rebase variant of `foldl_range_stride2` (simpler than the above).
+4. `addConst`, `condAdd`, `condSub`, `compareConst`, `ctrlCompare`, `cAddModN` — all pure `seq`
+   composition of 1–3 via `represents_seq` (plus `ite (isZero c)` ↔ the repo's `if c = 0`).
+5. `modMulConst` — ascending fold, but the repo's `modmult_prefix_gate` recurses TAIL-first
+   (left-assoc, `I` first), so this needs the left-assoc analogue of the loop rule.
+6. `swapAccMult`, `revRegSwap`, `encodeAdapter`, `modMulInPlace`, `modMulMCP` — composition again.
+7. `modMulMCP_represents … (modmult_MCP_gate bits N a ainv)` is then the theorem that lets the
+   existing `modmult_correct` / `ModMulImpl` / `Shor_correct_parametric_modmult` chain apply to the
+   AST program unchanged: with `Gate.applyNat` agreement plus the repo's existing
+   `Gate.applyNat → uc_eval` basis-state adapter (`FormalRV/Arithmetic/Correctness.lean`), the AST
+   family satisfies `MultiplyCircuitProperty`, hence `ModMulImpl`, hence the κ/(log₂N)⁴ bound.
+
+Note the `ctrl` constructor never appears inside the arithmetic gadgets (the repo's `controlled_powers`
+applies control at the `BaseUCom` level, above `Gate`), so no `ctrl` rule is needed for this transfer.
+-/
+
 #print axioms FormalRV.Shor.Program.Equiv.majChain_represents
 #print axioms FormalRV.Shor.Program.Equiv.foldl_range_stride2
