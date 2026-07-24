@@ -9,9 +9,9 @@
 
 📖 **API docs:** <https://yezhuoyang.github.io/FormalRV/>
 
-▶ **New here?** Start with [`FormalRV.StandardShor`](FormalRV/StandardShor.lean) — the standard,
+▶ **New here?** Start with [`FormalRV.Shor.StandardShor`](FormalRV/Shor/StandardShor.lean) — the standard,
 textbook Shor + surface-code lattice surgery, curated as a four-step learning path
-([guide](FormalRV/StandardShor/README.md)). Read it before the advanced low-overhead papers.
+([guide](FormalRV/Shor/StandardShor/README.md)). Read it before the advanced low-overhead papers.
 
 ---
 
@@ -117,7 +117,7 @@ honest status):
 | [`Shor/`](FormalRV/Shor) | ★ the main theorem ([`MainAlgorithm/`](FormalRV/Shor/MainAlgorithm)), QPE, phase kickback, IQFT; the reusable Shor→PPM/emit + windowed pipeline |
 | [`QEC/`](FormalRV/QEC) | qLDPC parity-check matrices, code instances, and `derivedK` (k = n − rank Hₓ − rank H_z) |
 | [`PPM/`](FormalRV/PPM) | Pauli-product measurement, Pauli algebra, magic factories |
-| [`LatticeSurgery/`](FormalRV/LatticeSurgery) | surgery merge/split + system-call contracts; the reusable surgery gadgets + surface-code Shor pipeline |
+| [`QEC/LatticeSurgery/`](FormalRV/QEC/LatticeSurgery) | surgery merge/split + system-call contracts; the reusable surgery gadgets + surface-code Shor pipeline |
 | [`System/`](FormalRV/System) | scheduling / device / resource-bound framework (`FTFramework`); the reusable cost / decoder / zone / latency models |
 | [`Framework/`](FormalRV/Framework) | the four inter-layer contract interfaces (L1–L4) |
 | [`Audit/`](FormalRV/Audit) | one folder per paper (uniform Hardware/Zones/L1–L4/Verifier) — paper-specific only; all general/reusable code lives in the framework folders above |
@@ -144,8 +144,8 @@ implementation + scheduling** and imports *only* general code — never another 
 | Paper folder | Headline claim | What is machine-checked (✅ semantic · ➗ arithmetic · ⬜ gap) |
 |---|---|---|
 | [`CainXu2026`](FormalRV/Audit/CainXu2026) (focus) — [2603.28627](https://arxiv.org/abs/2603.28627) | RSA-2048 in ~10⁴ qubits, ~1 week | ✅ modexp PRESERVES the LP code (induction, scale-free) + LP-surgery gadget + lower≤upper soundness + verified resource upper bound + 10⁹-PPM schedule; ➗ k DERIVED from matrices, Eqs E3/E4/E9; ⬜ factory-sharing/parallelism gaps sized |
-| [`GidneyEkera2021`](FormalRV/Audit/GidneyEkera2021) — [1905.09749](https://arxiv.org/abs/1905.09749) | 20M qubits, ~8 h | ✅ CAPSTONE axiom-free: 19.44M ≤ 20M, 8 h sits 2–3× under the verified time ceiling; ✅ finite-zone invariants (over-budget rejected) |
-| [`Gidney2025`](FormalRV/Audit/Gidney2025) — [2505.15917](https://arxiv.org/abs/2505.15917) | <1M qubits, <1 week | ✅ CFS residue-arithmetic engine axiom-clean (faithful RNS, exact CRT, bounded truncation, Ekerå–Håstad); ✅ tally 897,864 < 10⁶; ⬜ Assumption 1 stated-never-asserted; ⬜ quantum half |
+| [`GidneyEkera2021`](FormalRV/Audit/GidneyEkera2021) — [1905.09749](https://arxiv.org/abs/1905.09749) | 20M qubits, ~8 h | ✅ from-\|0…0⟩ circuit FACTORS at the paper's Toffoli count (`ge2021_measuredUnaryPCSC_fused_factors_at_paper_count`) + end-to-end (`ge2021_from_zero_end_to_end`, rests on `EHNoWrap`); ✅ finite-zone invariants + 19.44M ≤ 20M ceiling. Headlines: [`Audit/HEADLINES.lean`](FormalRV/Audit/HEADLINES.lean) |
+| [`Gidney2025`](FormalRV/Audit/Gidney2025) — [2505.15917](https://arxiv.org/abs/2505.15917) | <1M qubits, <1 week | ✅ CFS residue-arithmetic engine axiom-clean; ✅ EH arc welded end-to-end (`gidney25_welded_EH_end_to_end_unconditional`) + efficient oracle factors ∧ costs exact Toffoli (`…claim2_ledger_unified`); ✅ tally 897,864 < 10⁶; ⬜ deferred-measurement schedule + Assumption 1/2 named |
 | [`Pinnacle`](FormalRV/Audit/Pinnacle) (webster-2026) — [2602.11457](https://arxiv.org/abs/2602.11457) | RSA-2048 in <100k qubits | ➗ GB code k=12 DERIVED from matrices ([[72,12,6]]); ✅ RSA instance recorded; ⬜ measurement gadget / magic engine / <100k bound (roadmap, OPEN) |
 | [`Babbush2026`](FormalRV/Audit/Babbush2026) — [2603.28846](https://arxiv.org/abs/2603.28846) | ECC-256 in <500k qubits, 18–23 min | ✅ shared bound (confirms modulus-agnostic L1); ➗ verified magic-state spacetime floor; ⬜ first non-RSA, end-to-end OPEN |
 | [`Xu2024`](FormalRV/Audit/Xu2024) — [2308.08648](https://arxiv.org/abs/2308.08648) | constant-overhead FTQC, 24 ms cycle | ➗ the 24,000× cycle-time outlier cross-check; ⬜ tuple (the arch the neutral-atom demo realizes) |
