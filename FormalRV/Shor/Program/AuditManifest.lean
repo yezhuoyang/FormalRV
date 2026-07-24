@@ -1,28 +1,38 @@
 /-
-  FormalRV.Shor.Program.AuditManifest — the frozen-program build-time digest + rendered view.
+  FormalRV.Shor.Program.AuditManifest — the frozen-program build-time digest.
 
-  Anti-cheat (B1.3): the `#guard` fails the build if the frozen `orderFindingProgram` generator is
-  edited. The rendered skeleton matches the repo's actual definition (see `ConcreteCircuit.lean`):
-      QPE_var = npar_H m ; controlled_powers(f) m ; QFTinv m   (QFTinv is a PRIMITIVE unitary),
-  with the oracle `f = modmult_MCP_gate` decomposed to X/CX/CCX (rendered in `ConcreteCircuit.lean`).
+  Anti-cheat (B1.3): these `#guard`s fail the build if the frozen parametric Shor program or the
+  gadget it calls is edited. Because the program is a CLOSED PARAMETRIC term (loops + symbolic
+  parameters), the digest freezes the *generator itself* (B1.2), not one unrolled instance.
 -/
-import FormalRV.Shor.Program.OrderFinding
+import FormalRV.Shor.Program.ShorFull
 
 namespace FormalRV.Shor.Program.Manifest
 
-open FormalRV.ShorLanguage FormalRV.Shor.Program
+open FormalRV.Shor.Program.GateLang FormalRV.Shor.Program FormalRV.Shor.Program.Gadgets
+open GExpr Circ
 
--- **Structural digest of the PARAMETRIC generator** (freezes the generator, not an instance).
-#guard orderFindingProgram
-  = (.prepare ⨾ .forRange "i" (.lit 0) (.var "m") (.cmul (.var "i")) ⨾ .iqft ⨾ .measure)
+-- **Structural digest of the PARAMETRIC program** (freezes the generator, not an instance).
+#guard shorProgram
+  = (prim "npar_H" [var "m"]
+      ⨾ forRange "j" (lit 0) (var "m")
+          (ctrl (var "j")
+            (call "modMulMCP"
+              [ var "m", var "bits", var "N"
+              , mod (pow (var "a")    (pow (lit 2) revIdx)) (var "N")
+              , mod (pow (var "ainv") (pow (lit 2) revIdx)) (var "N") ]))
+      ⨾ prim "QFTinv" [var "m"]
+      ⨾ prim "measure_phase" [var "m"])
 
--- The high-level algorithm skeleton (parametric in m). Correspondence to the repo:
---   H⊗ᵐ            = npar_H m                         (prepare the phase register)
---   cmul i (loop)  = controlled_powers(f) m           (f = modmult_MCP_gate; LSB revIndex m j = m-1-j)
---   QFT⁻¹          = QFTinv m                          (PRIMITIVE inverse-QFT unitary — not gate-decomposed)
---   measure        = the measurement in probability_of_success
--- The full X/CX/CCX detail of the oracle `cmul` (= modmult_MCP_gate) is in ConcreteCircuit.lean.
-#eval IO.println ("\n── orderFindingProgram : ShorProg   (skeleton, parametric in m) ──\n"
-    ++ ShorProg.pretty orderFindingProgram)
+-- **Gadget-library digest**: the set of gadget names the program may call is fixed.
+#guard shorGadgets.map (·.name)
+  = ["MAJ","UMA","MAJinv","majChain","majChainInv","umaChainRev","adder",
+     "prepConst","prepMasked","addConst","condAdd","condSub",
+     "compareConst","ctrlCompare","cAddModN",
+     "qubitSwap","swapAccMult","revRegSwap","encodeAdapter",
+     "modMulConst","modMulInPlace","modMulMCP"]
+
+-- Every gadget the program calls must be DEFINED in the library (no dangling calls after expansion).
+#guard (Circ.expand shorGadgets 16 shorProgram).noCall
 
 end FormalRV.Shor.Program.Manifest

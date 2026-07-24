@@ -1,51 +1,40 @@
 /-
-  FormalRV.Shor.Program.ShorFull — THE fully-constructed parametric Shor program.
+  FormalRV.Shor.Program.ShorFull — THE parametric Shor program, written with GADGET CALLS.
 
-  `shorProgram : Circ` is the complete vanilla Shor order-finding algorithm DEFINED in the general
-  circuit language, parametric in every input (`m`, `bits`, `N`, `a`, `ainv`) — down to X/CX/CCX
-  through the arithmetic gadgets of `Arith.lean`. This is the frozen spec (ARCHITECTURE.md §3): the
-  object the correctness proof is to operate on.
+  `shorProgram : Circ` is vanilla Shor order-finding DEFINED in the circuit language, parametric in
+  `m`, `bits`, `N`, `a`, `ainv`. It reads at gadget level (`modMulMCP(off=m, bits=bits, …)`), and
+  every gadget it calls is defined once in `Gadgets.shorGadgets`; `Circ.expand` inlines the calls
+  down to X/CX/CCX, so the readable program and the elementary circuit are ONE object.
 
   Structure, matching the repo's definition (QuantumPrimitives.lean:157):
 
       QPE_var     m anc f = npar_H m ; controlled_powers (map_qubits (·+m) ∘ f) m ; QFTinv m
-      QPE_var_lsb m anc f = QPE_var m anc (fun j => f (revIndex m j))      revIndex m j = m-1-j
+      QPE_var_lsb m anc f = QPE_var m anc (fun j => f (revIndex m j))     revIndex m j = m-1-j
       f i                 = modmult_MCP_gate bits N (a^(2^i) mod N) (ainv^(2^i) mod N)
 
-  so here:
-      prim "npar_H" [m]                    the Hadamard layer on the phase register [0,m)
-      for j in 0..<m:  ctrl j (shift m (modMult … at exponent m-1-j))   controlled powers (LSB)
-      prim "QFTinv" [m]                    the inverse QFT — a NAMED primitive unitary, exactly as
-                                           the repo treats it for vanilla Shor (not gate-decomposed)
-      prim "measure_phase" [m]             the phase-register measurement of probability_of_success
-
-  `npar_H`, `QFTinv`, `measure_phase` are named primitives whose meaning belongs to the matrix /
-  Born-rule denotation layer; every ARITHMETIC part is fully expanded to elementary gates here.
+  `npar_H`, `QFTinv`, `measure_phase` are NAMED PRIMITIVES: the repo does not gate-decompose the
+  inverse QFT for vanilla Shor, and the phase measurement is the Born-rule step — their meaning
+  belongs to the matrix/Born denotation layer. Every ARITHMETIC part is fully expandable here.
 -/
-import FormalRV.Shor.Program.Arith
+import FormalRV.Shor.Program.Gadgets
 
 namespace FormalRV.Shor.Program
 
-open FormalRV.Shor.Program.GateLang FormalRV.Shor.Program.Arith
+open FormalRV.Shor.Program.GateLang FormalRV.Shor.Program.Gadgets
 open GExpr Circ
 
-/-- The exponent used at phase qubit `j` under the LSB-first convention: `revIndex m j = m-1-j`. -/
+/-- The exponent at phase qubit `j` under the LSB-first convention: `revIndex m j = m-1-j`. -/
 def revIdx : GExpr := sub (sub (var "m") (lit 1)) (var "j")
 
-/-- The oracle at phase qubit `j`: multiply by `a^(2^(m-1-j)) mod N` (inverse `ainv^(2^(m-1-j))`),
-    embedded above the phase register (`shift m`) and controlled by phase qubit `j`. -/
-def gControlledPower : Circ :=
-  ctrl (var "j")
-    (Circ.shift (var "m")
-      (gModMultMCP (var "bits") (var "N")
-        (mod (pow (var "a")    (pow (lit 2) revIdx)) (var "N"))
-        (mod (pow (var "ainv") (pow (lit 2) revIdx)) (var "N"))))
-
-/-- **THE parametric Shor order-finding program** — fully constructed, symbolic in
-    `m`, `bits`, `N`, `a`, `ainv`. FROZEN spec. -/
+/-- **THE parametric Shor order-finding program.** FROZEN spec. -/
 def shorProgram : Circ :=
   prim "npar_H" [var "m"]
-    ⨾ forRange "j" (lit 0) (var "m") gControlledPower
+    ⨾ forRange "j" (lit 0) (var "m")
+        (ctrl (var "j")
+          (call "modMulMCP"
+            [ var "m", var "bits", var "N"
+            , mod (pow (var "a")    (pow (lit 2) revIdx)) (var "N")
+            , mod (pow (var "ainv") (pow (lit 2) revIdx)) (var "N") ]))
     ⨾ prim "QFTinv" [var "m"]
     ⨾ prim "measure_phase" [var "m"]
 
@@ -53,12 +42,29 @@ def shorProgram : Circ :=
 theorem shorProgram_shape :
     shorProgram
       = (prim "npar_H" [var "m"]
-          ⨾ forRange "j" (lit 0) (var "m") gControlledPower
+          ⨾ forRange "j" (lit 0) (var "m")
+              (ctrl (var "j")
+                (call "modMulMCP"
+                  [ var "m", var "bits", var "N"
+                  , mod (pow (var "a")    (pow (lit 2) revIdx)) (var "N")
+                  , mod (pow (var "ainv") (pow (lit 2) revIdx)) (var "N") ]))
           ⨾ prim "QFTinv" [var "m"]
           ⨾ prim "measure_phase" [var "m"]) := rfl
 
+/-- The program with every gadget call inlined to elementary gates (depth 16 covers the library). -/
+def shorProgramExpanded : Circ := Circ.expand shorGadgets 16 shorProgram
+
 end FormalRV.Shor.Program
 
--- The fully-constructed PARAMETRIC Shor program, rendered from its own definition:
-#eval IO.println ("\n════ shorProgram : Circ  (fully parametric: m, bits, N, a, ainv) ════\n"
-    ++ FormalRV.Shor.Program.GateLang.Circ.pretty FormalRV.Shor.Program.shorProgram)
+open FormalRV.Shor.Program.GateLang in
+#eval IO.println ("\n════ shorProgram : Circ  (gadget level; parametric in m, bits, N, a, ainv) ════\n"
+  ++ Circ.prettyG FormalRV.Shor.Program.Gadgets.shorGadgets FormalRV.Shor.Program.shorProgram)
+
+open FormalRV.Shor.Program.GateLang in
+#eval IO.println ("\n════ EXPANDED to elementary gates (first 22 lines) ════\n"
+  ++ String.intercalate "\n"
+      ((Circ.render "" FormalRV.Shor.Program.shorProgramExpanded).take 22))
+
+open FormalRV.Shor.Program.GateLang in
+#eval IO.println ("\n════ GADGET LIBRARY (every gadget defined exactly once) ════\n"
+  ++ GadgetEnv.pretty FormalRV.Shor.Program.Gadgets.shorGadgets)

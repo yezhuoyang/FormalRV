@@ -95,6 +95,9 @@ inductive Circ where
   /-- A NAMED primitive unitary with parameters (e.g. `prim "QFTinv" [m]`). Auditable — it names a
       defined unitary; it is NOT an arbitrary-function escape hatch. -/
   | prim (name : String) (args : List GExpr)
+  /-- A call to a GADGET defined in the gadget environment (e.g. `call "cAddModN" [bits,q,N,c,…]`).
+      Keeps programs readable at gadget level; `expand` inlines it to elementary gates. -/
+  | call (name : String) (args : List GExpr)
   /-- `body`, all controlled by qubit `control`. -/
   | ctrl (control : GExpr) (body : Circ)
   /-- Branch on a PARAMETER predicate (structure depends on the constant, not on qubit values). -/
@@ -103,7 +106,7 @@ inductive Circ where
   | seq (a b : Circ)
   /-- `for loopVar in lo ..< hi do body`. -/
   | forRange (loopVar : String) (lo hi : GExpr) (body : Circ)
-deriving Repr
+deriving Repr, DecidableEq
 
 @[inherit_doc] infixr:25 " ⨾ " => Circ.seq
 
@@ -121,6 +124,7 @@ def Circ.applyNat (env : List (String × Nat)) : Circ → (Nat → Bool) → (Na
   | .CCX a b c,  f => if f (a.eval env) && f (b.eval env) then setBit f (c.eval env) (!(f (c.eval env))) else f
   | .mz q,       f => setBit f (q.eval env) false
   | .prim _ _,   f => f
+  | .call _ _,   f => f   -- a call has no meaning until inlined: semantics = `applyNat ∘ expand`
   | .ctrl c b,   f => if f (c.eval env) then b.applyNat env f else f
   | .ite p a b,  f => if p.eval env then a.applyNat env f else b.applyNat env f
   | .seq a b,    f => b.applyNat env (a.applyNat env f)
@@ -136,6 +140,7 @@ def Circ.render (ind : String) : Circ → List String
   | .CCX a b c   => [ind ++ "CCX(" ++ a.pretty ++ ", " ++ b.pretty ++ ", " ++ c.pretty ++ ")"]
   | .mz q        => [ind ++ "measure→reset(" ++ q.pretty ++ ")"]
   | .prim n args => [ind ++ n ++ "(" ++ String.intercalate ", " (args.map GExpr.pretty) ++ ")"]
+  | .call n args => [ind ++ n ++ "(" ++ String.intercalate ", " (args.map GExpr.pretty) ++ ")"]
   | .ctrl c b    => (ind ++ "controlled by qubit " ++ c.pretty ++ ":") :: Circ.render (ind ++ "  ") b
   | .ite p a .skip => (ind ++ "if " ++ p.pretty ++ ":") :: Circ.render (ind ++ "  ") a
   | .ite p .skip b => (ind ++ "unless " ++ p.pretty ++ ":") :: Circ.render (ind ++ "  ") b
@@ -159,9 +164,131 @@ def Circ.shift (off : GExpr) : Circ → Circ
   | .CCX a b c   => .CCX (.add off a) (.add off b) (.add off c)
   | .mz q        => .mz (.add off q)
   | .prim n args => .prim n args
+  | .call n args => .call n args   -- opaque: shift a call only AFTER `expand`
   | .ctrl c b    => .ctrl (.add off c) (b.shift off)
   | .ite p a b   => .ite p (a.shift off) (b.shift off)
   | .seq a b     => .seq (a.shift off) (b.shift off)
   | .forRange v lo hi b => .forRange v lo hi (b.shift off)
+
+
+/-! ## Gadget definitions: named, reusable, precisely defined sub-circuits.
+
+A program stays READABLE by calling gadgets (`call "cAddModN" [...]`) while every gadget is
+*defined* in a `GadgetEnv`. `expand` inlines calls down to elementary gates, so the readable
+program and the fully-expanded circuit are the same object by construction. -/
+
+namespace GExpr
+/-- Capture-free substitution of parameters in an index expression. -/
+def subst (σ : List (String × GExpr)) : GExpr → GExpr
+  | .var s   => match σ.find? (fun p => p.1 == s) with | some p => p.2 | none => .var s
+  | .lit n   => .lit n
+  | .add a b => .add (a.subst σ) (b.subst σ)
+  | .sub a b => .sub (a.subst σ) (b.subst σ)
+  | .mul a b => .mul (a.subst σ) (b.subst σ)
+  | .div a b => .div (a.subst σ) (b.subst σ)
+  | .pow a b => .pow (a.subst σ) (b.subst σ)
+  | .mod a b => .mod (a.subst σ) (b.subst σ)
+end GExpr
+
+namespace GPred
+/-- Substitute parameters in a predicate. -/
+def subst (σ : List (String × GExpr)) : GPred → GPred
+  | .testBit c n => .testBit (c.subst σ) (n.subst σ)
+  | .isZero e    => .isZero (e.subst σ)
+end GPred
+
+/-- Substitute parameters throughout a circuit. Loop binders SHADOW parameters (the binder is
+    removed from `σ` inside the body), so substitution is capture-avoiding on binders. -/
+def Circ.substE (σ : List (String × GExpr)) : Circ → Circ
+  | .skip        => .skip
+  | .X q         => .X (q.subst σ)
+  | .CX a b      => .CX (a.subst σ) (b.subst σ)
+  | .CCX a b c   => .CCX (a.subst σ) (b.subst σ) (c.subst σ)
+  | .mz q        => .mz (q.subst σ)
+  | .prim n args => .prim n (args.map (fun e => e.subst σ))
+  | .call n args => .call n (args.map (fun e => e.subst σ))
+  | .ctrl c b    => .ctrl (c.subst σ) (b.substE σ)
+  | .ite p a b   => .ite (p.subst σ) (a.substE σ) (b.substE σ)
+  | .seq a b     => .seq (a.substE σ) (b.substE σ)
+  | .forRange v lo hi b =>
+      .forRange v (lo.subst σ) (hi.subst σ) (b.substE (σ.filter (fun p => p.1 != v)))
+
+/-- A named gadget: formal parameters + body. -/
+structure GadgetDef where
+  name   : String
+  params : List String
+  body   : Circ
+  /-- One-line description shown when the gadget library is printed. -/
+  doc    : String := ""
+
+/-- The gadget environment (the definitions a program may call). -/
+abbrev GadgetEnv := List GadgetDef
+
+/-- Look a gadget up by name. -/
+def GadgetEnv.find (genv : GadgetEnv) (n : String) : Option GadgetDef :=
+  genv.find? (fun d => d.name == n)
+
+/-- Inline every call ONE level, structurally. -/
+def Circ.expand1 (genv : GadgetEnv) : Circ → Circ
+  | .call n args =>
+      match genv.find n with
+      | some d => d.body.substE (d.params.zip args)
+      | none   => .call n args
+  | .ctrl c b    => .ctrl c (b.expand1 genv)
+  | .ite p a b   => .ite p (a.expand1 genv) (b.expand1 genv)
+  | .seq a b     => .seq (a.expand1 genv) (b.expand1 genv)
+  | .forRange v lo hi b => .forRange v lo hi (b.expand1 genv)
+  | c            => c
+
+/-- Inline calls to depth `fuel` (the library is non-recursive; fuel bounds the nesting depth). -/
+def Circ.expand (genv : GadgetEnv) : Nat → Circ → Circ
+  | 0,      c => c
+  | fuel+1, c => Circ.expand genv fuel (c.expand1 genv)
+
+/-- Render at GADGET level: calls print with their parameter names, e.g.
+    `cAddModN(bits=bits, q=off+2, N=N, c=…, ctrl=…, flag=off+1)`. -/
+def Circ.renderG (genv : GadgetEnv) (ind : String) : Circ → List String
+  | .skip        => []
+  | .X q         => [ind ++ "X(" ++ q.pretty ++ ")"]
+  | .CX a b      => [ind ++ "CX(" ++ a.pretty ++ ", " ++ b.pretty ++ ")"]
+  | .CCX a b c   => [ind ++ "CCX(" ++ a.pretty ++ ", " ++ b.pretty ++ ", " ++ c.pretty ++ ")"]
+  | .mz q        => [ind ++ "measure→reset(" ++ q.pretty ++ ")"]
+  | .prim n args => [ind ++ n ++ "(" ++ String.intercalate ", " (args.map GExpr.pretty) ++ ")"]
+  | .call n args =>
+      let shown := match genv.find n with
+        | some d => String.intercalate ", "
+            ((d.params.zip args).map (fun pa => pa.1 ++ "=" ++ pa.2.pretty))
+        | none   => String.intercalate ", " (args.map GExpr.pretty)
+      [ind ++ n ++ "(" ++ shown ++ ")"]
+  | .ctrl c b      => (ind ++ "controlled by qubit " ++ c.pretty ++ ":") :: Circ.renderG genv (ind ++ "  ") b
+  | .ite p a .skip => (ind ++ "if " ++ p.pretty ++ ":") :: Circ.renderG genv (ind ++ "  ") a
+  | .ite p .skip b => (ind ++ "unless " ++ p.pretty ++ ":") :: Circ.renderG genv (ind ++ "  ") b
+  | .ite p a b     => ((ind ++ "if " ++ p.pretty ++ ":") :: Circ.renderG genv (ind ++ "  ") a)
+                        ++ ((ind ++ "else:") :: Circ.renderG genv (ind ++ "  ") b)
+  | .seq a b       => Circ.renderG genv ind a ++ Circ.renderG genv ind b
+  | .forRange v lo hi b =>
+      (ind ++ "for " ++ v ++ " in " ++ lo.pretty ++ " ..< " ++ hi.pretty ++ " do")
+        :: Circ.renderG genv (ind ++ "  ") b
+
+/-- Gadget-level rendering of a program. -/
+def Circ.prettyG (genv : GadgetEnv) (c : Circ) : String :=
+  String.intercalate "\n" (c.renderG genv "")
+
+/-- True when no gadget call remains (i.e. the program is fully expanded to primitives). -/
+def Circ.noCall : Circ → Bool
+  | .call _ _         => false
+  | .ctrl _ b         => b.noCall
+  | .ite _ a b        => a.noCall && b.noCall
+  | .seq a b          => a.noCall && b.noCall
+  | .forRange _ _ _ b => b.noCall
+  | _                 => true
+
+/-- Print the whole gadget library: each gadget's signature, doc, and body (bodies themselves
+    render at gadget level, so the library reads as a layered set of definitions). -/
+def GadgetEnv.pretty (genv : GadgetEnv) : String :=
+  String.intercalate "\n\n" (genv.map (fun d =>
+    "gadget " ++ d.name ++ "(" ++ String.intercalate ", " d.params ++ ")"
+      ++ (if d.doc == "" then "" else "   -- " ++ d.doc) ++ "\n"
+      ++ String.intercalate "\n" (Circ.renderG genv "  " d.body)))
 
 end FormalRV.Shor.Program.GateLang
