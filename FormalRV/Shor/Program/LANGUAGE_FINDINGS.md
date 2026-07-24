@@ -104,6 +104,47 @@ is invisible until a proof fails deep downstream.
 **Fix:** a `Circ.wellTyped (dim) : Prop` mirroring `Gate.WellTyped`, plus a declared footprint per
 `GadgetDef` (its qubit range), checked on `expand`.
 
+
+## D9. Descending chains are encoded with an `n`-dependent body index *(severity: HIGH; found while proving)*
+
+The AST writes the two descending chains as an **ascending** loop with a reversed index:
+
+```
+gadget umaChainRev(n, q)
+  for k in 0 ..< n do
+    UMA(a=q+2·(n-1-k), …)          -- body mentions n
+```
+
+whereas the repo keeps the body trivial and moves the base instead:
+
+```lean
+cuccaro_uma_chain_reverse (n+1) q = seq (cuccaro_uma_chain_reverse n (q+2)) (UMA q (q+1) (q+2))
+```
+
+Two concrete costs:
+
+1. **The body depends on `n`**, so induction on `n` changes the body — neither proven loop rule
+   (`toGate_forRange`, `toGate_forRangeH`) applies, and a *third* rule is needed.
+2. That third rule cannot be proven by a plain `funext` rewrite: re-basing needs `k < n`, because
+   **natural subtraction makes `n-1-k` wrong at `k ≥ n`**, so it requires a membership-aware fold
+   congruence. This is the same natural-subtraction trap noted in D3.
+
+**Fix (removes the whole problem instead of working around it):** add a *descending* loop form
+
+```
+| forRangeDown (loopVar) (hi) (body)      -- k = hi-1, hi-2, …, 0
+```
+
+Then `umaChainRev` and `majChainInv` are written with the **`n`-independent** body `UMA(a=q+2·k, …)`,
+`toGate` folds over the reversed range, and the existing accumulate rule applies after a reindex —
+no third rule, no subtraction, no membership side-condition.
+
+**Design principle:** *iterate in the direction the circuit is built.* Encoding a descending chain as
+an ascending loop with a reversed index moves the direction into arithmetic, where it becomes an
+`n`-dependent body and a natural-subtraction hazard. Three loop forms (`forRange`, `forRangeH`,
+`forRangeDown`) — ascending-accumulate, ascending-head-first, descending — cover every chain idiom in
+this repo with trivial bodies.
+
 ---
 
 ## What the proofs established (evidence base)
@@ -114,13 +155,16 @@ is invisible until a proof fails deep downstream.
 | `prepConst_toGate = cuccaro_prepareConstRead` | ✅ syntactic, parametric |
 | `prepMasked_toGate = sqir_prepareMaskedConstRead` | ✅ syntactic, parametric |
 | `foldl_range_stride2`, `majChain_represents` | ✅ semantic fallback |
-| head-first rule for `majChain` (needs `forRangeH`) | infrastructure added, lemma pending |
+| `toGate_forRangeH` — head-first loops match the stride-2 chain recursion | ✅ proven, reusable |
+| `majChain_toGate = cuccaro_maj_chain` | ✅ syntactic, parametric |
+| descending chains (`umaChainRev`, `majChainInv`) | blocked on **D9** (needs `forRangeDown`) |
 | pure-`seq` gadgets (`adder`, `addConst`, `condAdd/Sub`, `compare*`, `cAddModN`, `qubitSwap`, `modMulInPlace`) | expected to follow by `rw`; not yet done |
-| `modMulMCP = modmult_MCP_gate` | **blocked on D1** |
+| `modMulMCP = modmult_MCP_gate` | D1 resolved; now blocked only on D9 + the seq compositions |
 
 ## Recommended consolidation order
 
-1. **Settle D1** (shift vs `off`) — it is the only true blocker and it changes the gadget signatures.
+0. ~~**D1** (shift vs `off`)~~ — **DONE**: `Circ.embed` (= `Gate.shift`); five gadgets lost a parameter.
+1. **D9** (`forRangeDown`) — the last loop shape; removes a whole rule and the subtraction hazard.
 2. **D3** (binders) — do it before the Gidney gadgets triple the number of loop proofs.
 3. **D5/D6** (restrict `applyNat`/`toGate` domains) — cheap, removes silent-wrongness traps.
 4. **D4** (classical bits + feed-forward) — required *before* any Gidney measured program.
