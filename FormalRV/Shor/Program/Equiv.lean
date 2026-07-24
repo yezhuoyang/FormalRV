@@ -15,6 +15,7 @@ import FormalRV.Shor.Program.Gadgets
 import FormalRV.Arithmetic.Cuccaro.CuccaroAdderDef
 import FormalRV.Arithmetic.Correctness
 import FormalRV.Arithmetic.Cuccaro.CuccaroAddConst
+import FormalRV.Arithmetic.Cuccaro.CuccaroSQIRCondAdd
 
 namespace FormalRV.Shor.Program.Equiv
 
@@ -143,6 +144,26 @@ applies control at the `BaseUCom` level, above `Gate`), so no `ctrl` rule is nee
 -/
 
 
+
+/-! ## General accumulate-loop rule (each accumulate gadget is then a 3-line application). -/
+
+/-- `toGate` of a `forRange` equals ANY repo recursion of the accumulate shape
+    `rec 0 = I`, `rec (k+1) = seq (rec k) (cell k)`. -/
+theorem toGate_forRange (env) (v : String) (body : Circ) (rec cell : Nat → Gate)
+    (h0 : rec 0 = Gate.I)
+    (hS : ∀ k, rec (k+1) = Gate.seq (rec k) (cell k))
+    (hcell : ∀ k, Circ.toGate ((v, 0 + k) :: env) body = cell k) :
+    ∀ n, Circ.toGate env (.forRange v (.lit 0) (.lit n) body) = rec n := by
+  intro n
+  induction n with
+  | zero => exact h0.symm
+  | succ k ih =>
+      show (List.range (k+1)).foldl _ Gate.I = _
+      rw [List.range_succ, List.foldl_append]
+      simp only [List.foldl_cons, List.foldl_nil, GExpr.eval]
+      rw [hS k, hcell k]
+      exact congrArg (fun g => Gate.seq g (cell k)) ih
+
 /-! ## SYNTACTIC equivalence: the AST translates to the repo's exact `Gate` term.
 
 `Circ.toGate` builds the accumulate shape `((I ; cell₀) ; cell₁) ; …`, which is precisely how the
@@ -155,23 +176,34 @@ def cPrepConst (bits q c : Nat) : Circ :=
     (.ite (GPred.testBit (.lit c) (.var "b"))
       (.X (.add (.add (.lit q) (.mul (.lit 2) (.var "b"))) (.lit 2))) .skip)
 
-/-- **Syntactic equality**: `toGate (AST prepConst) = cuccaro_prepareConstRead`, as `Gate` TERMS. -/
+/-- **Syntactic equality**: `toGate (AST prepConst) = cuccaro_prepareConstRead`, as `Gate` TERMS.
+    Now a 3-line application of the general accumulate-loop rule. -/
 theorem prepConst_toGate (bits q c : Nat) :
-    Circ.toGate [] (cPrepConst bits q c) = cuccaro_prepareConstRead bits q c := by
-  induction bits with
-  | zero => rfl
-  | succ k ih =>
-      show (List.range (k+1)).foldl _ Gate.I = _
-      rw [List.range_succ, List.foldl_append]
-      show Gate.seq (Circ.toGate [] (cPrepConst k q c)) _ = _
-      rw [ih]
-      show Gate.seq (cuccaro_prepareConstRead k q c) _
-             = Gate.seq (cuccaro_prepareConstRead k q c)
-                 (cond (c.testBit k) (Gate.X (q + 2 * k + 2)) Gate.I)
-      congr 1
-      simp only [Circ.toGate, GPred.eval, GExpr.eval, Nat.zero_add]
-      cases h : c.testBit k <;> simp [h]
+    Circ.toGate [] (cPrepConst bits q c) = cuccaro_prepareConstRead bits q c :=
+  toGate_forRange [] "b" _ (cuccaro_prepareConstRead · q c)
+    (fun k => cond (c.testBit k) (Gate.X (q + 2 * k + 2)) Gate.I)
+    rfl (fun _ => rfl)
+    (by intro k; simp only [Circ.toGate, GPred.eval, GExpr.eval, Nat.zero_add]
+        cases h : c.testBit k <;> simp [h])
+    bits
 
+
+
+/-- AST `prepMasked` at concrete parameters. -/
+def cPrepMasked (bits q c flag : Nat) : Circ :=
+  .forRange "b" (.lit 0) (.lit bits)
+    (.ite (GPred.testBit (.lit c) (.var "b"))
+      (.CX (.lit flag) (.add (.add (.lit q) (.mul (.lit 2) (.var "b"))) (.lit 2))) .skip)
+
+/-- **Syntactic equality** for the masked constant read (second application of the same rule). -/
+theorem prepMasked_toGate (bits q c flag : Nat) :
+    Circ.toGate [] (cPrepMasked bits q c flag) = sqir_prepareMaskedConstRead bits q c flag :=
+  toGate_forRange [] "b" _ (sqir_prepareMaskedConstRead · q c flag)
+    (fun k => cond (c.testBit k) (Gate.CX flag (q + 2 * k + 2)) Gate.I)
+    rfl (fun _ => rfl)
+    (by intro k; simp only [Circ.toGate, GPred.eval, GExpr.eval, Nat.zero_add]
+        cases h : c.testBit k <;> simp [h])
+    bits
 
 end FormalRV.Shor.Program.Equiv
 #print axioms FormalRV.Shor.Program.Equiv.prepConst_toGate
