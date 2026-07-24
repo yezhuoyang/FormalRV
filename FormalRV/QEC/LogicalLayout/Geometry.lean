@@ -23,7 +23,10 @@
       share a tile** — exactly the surface/routing coupling.
 -/
 import FormalRV.System.DeviceLane.RoutingResourceModel
-import Mathlib.Tactic
+import Mathlib.Data.List.Basic
+import Mathlib.Algebra.BigOperators.Group.List.Basic
+import Mathlib.Tactic.Ring
+import Mathlib.Tactic.GCongr
 
 namespace FormalRV.QEC.Geometry
 
