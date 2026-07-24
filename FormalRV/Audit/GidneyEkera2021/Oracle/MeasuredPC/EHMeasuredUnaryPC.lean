@@ -791,16 +791,15 @@ theorem measuredUnarySplitPC_pipeline_channel_reduction
   unfold SQIRPort.uc_eval
   rw [h_post]
 
-set_option maxHeartbeats 4000000 in
-/-- **★ D5′ — THE PC PIPELINE CHANNEL = `pureDensity (colReindex phiTwin)`.**  A VERBATIM
-    copy of `measuredUnaryPipeline_channel` (D5), swapping only the reduction
-    (`measuredUnary_pipeline_channel_reduction → D4′
-    measuredUnarySplitPC_pipeline_channel_reduction`) and
-    `measuredUnaryPipeline → measuredUnaryPipelineSplitPC`.  The `h_init` / `h_post` terms
-    are IDENTICAL (same twin `…BennettRev`, same init gate, same `U_post`), so the
-    conclusion is the SAME `pureDensity (colReindex (…).symm (phiTwin …))` — the SAME
-    `phiTwin` as the flat pipeline, so the Gap A factoring transports.  The extra
-    hypothesis over the flat channel is `2^wEmax ≤ cm + rest` (paper `√(2^g) ≤ n`;
+/-- **★ D5′ — THE PC PIPELINE CHANNEL = `pureDensity (colReindex phiTwin)`.**  A THIN wrapper:
+    it obtains the shared `⟨h_init, h_post⟩` from `EHMeasuredUnaryPipeline.pipelineTwinData`
+    (the heavy 4M-heartbeat init-image + twin reconstruction, elaborated ONCE and reused by
+    both this PC channel and the flat `measuredUnaryPipeline_channel`, D5) and feeds it to the
+    PC reduction D4′ (`measuredUnarySplitPC_pipeline_channel_reduction`) — the only place the
+    PC and flat pipelines differ.  `h_init` / `h_post` are IDENTICAL to the flat pipeline's
+    (same twin `…BennettRev`, same init gate, same `U_post`), so the conclusion is the SAME
+    `pureDensity (colReindex (…).symm (phiTwin …))` and the Gap A factoring transports.  The
+    extra hypothesis over the flat channel is `2^wEmax ≤ cm + rest` (paper `√(2^g) ≤ n`;
     `2^wEmax = 32 ≤ cm + rest` at RSA-2048). -/
 theorem measuredUnaryPipelineSplitPC_channel
     (S : EHWeldSetting) (wEmax wMmax cm rest ginv y_inv_inv : Nat)
@@ -819,220 +818,7 @@ theorem measuredUnaryPipelineSplitPC_channel
             (phiTwin S wEmax wMmax cm rest ginv y_inv_inv params)) := by
   have hwEmax := params.hwEmax
   have hb1 : 1 ≤ cm + rest := by have := params.hcm; omega
-  have hA : prefixW (widthsOf (S.ℓ + S.m) wEmax) (numWindows (S.ℓ + S.m) wEmax) = S.ℓ + S.m :=
-    prefixW_widthsOf (S.ℓ + S.m) wEmax hwEmax
-  have hB : prefixW (widthsOf S.ℓ wEmax) (numWindows S.ℓ wEmax) = S.ℓ :=
-    prefixW_widthsOf S.ℓ wEmax hwEmax
-  have hwk : ∀ k, k < numWindows S.ℓ wEmax + numWindows (S.ℓ + S.m) wEmax →
-      concatWidths (widthsOf S.ℓ wEmax) (widthsOf (S.ℓ + S.m) wEmax) (numWindows S.ℓ wEmax) k ≤ wEmax := by
-    intro k hk
-    unfold concatWidths
-    by_cases hkn : k < numWindows S.ℓ wEmax
-    · rw [if_pos hkn]; exact (widthsOf_pos_le S.ℓ wEmax hwEmax k hkn).2
-    · rw [if_neg hkn]
-      exact (widthsOf_pos_le (S.ℓ + S.m) wEmax hwEmax (k - numWindows S.ℓ wEmax) (by omega)).2
-  have hkfit : ∀ k, k < numWindows S.ℓ wEmax + numWindows (S.ℓ + S.m) wEmax →
-      prefixW (concatWidths (widthsOf S.ℓ wEmax) (widthsOf (S.ℓ + S.m) wEmax) (numWindows S.ℓ wEmax)) k
-        + concatWidths (widthsOf S.ℓ wEmax) (widthsOf (S.ℓ + S.m) wEmax) (numWindows S.ℓ wEmax) k
-        ≤ prefixW (widthsOf S.ℓ wEmax) (numWindows S.ℓ wEmax)
-          + prefixW (widthsOf (S.ℓ + S.m) wEmax) (numWindows (S.ℓ + S.m) wEmax) := by
-    intro k hk
-    rw [← FormalRV.Audit.GidneyEkera2021.EHPartialWindow.prefixW_succ]
-    calc prefixW (concatWidths (widthsOf S.ℓ wEmax) (widthsOf (S.ℓ + S.m) wEmax) (numWindows S.ℓ wEmax)) (k + 1)
-        ≤ prefixW (concatWidths (widthsOf S.ℓ wEmax) (widthsOf (S.ℓ + S.m) wEmax) (numWindows S.ℓ wEmax))
-            (numWindows S.ℓ wEmax + numWindows (S.ℓ + S.m) wEmax) :=
-          FormalRV.Audit.GidneyEkera2021.EHPartialWindow.prefixW_mono _ (by omega)
-      _ = prefixW (widthsOf S.ℓ wEmax) (numWindows S.ℓ wEmax)
-            + prefixW (widthsOf (S.ℓ + S.m) wEmax) (numWindows (S.ℓ + S.m) wEmax) :=
-          FormalRV.Audit.GidneyEkera2021.EHPartialWindow.prefixW_concat_high (widthsOf S.ℓ wEmax)
-            (widthsOf (S.ℓ + S.m) wEmax) (numWindows S.ℓ wEmax) (numWindows (S.ℓ + S.m) wEmax)
-  -- The flat pipeline channel (D5) = `pureDensity (colReindex … phiTwin)`; both pipelines share
-  -- init / U_post, and the PC oracle stage-push (D2′) EQUALS the flat one (D2) — the SAME twin.  So the
-  -- PC pipeline c_eval EQUALS the flat pipeline c_eval, and we close with the flat channel (D5).  The
-  -- oracle-stage equality is exactly the fold-congruence on the init-image (`h_init`).
-  have h_init :
-      FormalRV.Framework.uc_eval
-          (ehTwoBaseAtMulInitGateWithScratch wEmax wMmax cm rest S.N
-            (1 + 2 * (wEmax + wMmax) + (cm + rest))
-            (widthsOf S.ℓ wEmax) (widthsOf (S.ℓ + S.m) wEmax)
-            (numWindows (S.ℓ + S.m) wEmax) (numWindows S.ℓ wEmax)
-            (by have := params.hcm; omega) (lt_trans Nat.one_pos S.h_N) S.h_N
-            (by
-              have h1 : 1 ≤ 2 ^ cm := Nat.one_le_two_pow
-              have hmul : S.N ≤ 2 ^ cm * S.N := Nat.le_mul_of_pos_left S.N (by have := params.hcm; omega)
-              have hb := params.hbudget
-              have hkey : 2 ^ cm * S.N = S.N + (2 ^ cm - 1) * S.N := by rw [Nat.sub_one_mul]; omega
-              omega)
-            (by unfold totalTC eBaseDefaultVMul; omega))
-        * basis0 ((eBaseDefaultVMul wEmax wMmax (cm + rest)
-              + (prefixW (widthsOf S.ℓ wEmax) (numWindows S.ℓ wEmax)
-                + prefixW (widthsOf (S.ℓ + S.m) wEmax) (numWindows (S.ℓ + S.m) wEmax)))
-            + 2 * (cm + rest))
-      = kron_vec (foldIdealStateAtMul wEmax wMmax (cm + rest)
-            (prefixW (widthsOf S.ℓ wEmax) (numWindows S.ℓ wEmax)
-              + prefixW (widthsOf (S.ℓ + S.m) wEmax) (numWindows (S.ℓ + S.m) wEmax))
-            S.N cm (wSched S wEmax) (gSched S wEmax) (cSched S wEmax) 0)
-          (basis0 (2 * (cm + rest))) := by
-    rw [FormalRV.Audit.GidneyEkera2021.EHMulInitPrep.foldIdealStateAtMul_ehInput_eq_initState
-          wEmax wMmax (cm + rest)
-          (widthsOf S.ℓ wEmax) (widthsOf (S.ℓ + S.m) wEmax)
-          (numWindows (S.ℓ + S.m) wEmax) (numWindows S.ℓ wEmax) S.N cm S.ℓ S.m S.g S.y_inv
-          S.h_ℓ hA hB]
-    exact FormalRV.Audit.GidneyEkera2021.EHMulFromZeroCapstone.uc_eval_ehTwoBaseAtMulInitGateWithScratch
-      wEmax wMmax cm rest S.N (1 + 2 * (wEmax + wMmax) + (cm + rest))
-      (widthsOf S.ℓ wEmax) (widthsOf (S.ℓ + S.m) wEmax)
-      (numWindows (S.ℓ + S.m) wEmax) (numWindows S.ℓ wEmax)
-      params.hcm (by have := params.hcm; omega) (lt_trans Nat.one_pos S.h_N) S.h_N
-      (by
-        have h1 : 1 ≤ 2 ^ cm := Nat.one_le_two_pow
-        have hmul : S.N ≤ 2 ^ cm * S.N := Nat.le_mul_of_pos_left S.N (by omega)
-        have hb := params.hbudget
-        have hkey : 2 ^ cm * S.N = S.N + (2 ^ cm - 1) * S.N := by rw [Nat.sub_one_mul]; omega
-        omega)
-      (by rw [hA, hB]; have := S.h_ℓ; omega)
-      (by unfold eBaseDefaultVMul; omega)
-      (by unfold totalTC eBaseDefaultVMul; omega)
-  -- ── h_post: SAME twin `…BennettRev`, SAME `U_post` (VERBATIM from the flat D5) ──
-  set fold := foldIdealStateAtMul wEmax wMmax (cm + rest)
-      (prefixW (widthsOf S.ℓ wEmax) (numWindows S.ℓ wEmax)
-        + prefixW (widthsOf (S.ℓ + S.m) wEmax) (numWindows (S.ℓ + S.m) wEmax)) S.N cm
-      (wSched S wEmax) (gSched S wEmax) (cSched S wEmax) 0 with hfold
-  set oracleBR := ehTwoBaseWindowedInPlaceReducedFoldAtMul_BennettRev wEmax wMmax (cm + rest) S.N
-      (widthsOf S.ℓ wEmax) (widthsOf (S.ℓ + S.m) wEmax)
-      (numWindows (S.ℓ + S.m) wEmax) (numWindows S.ℓ wEmax) S.g ginv S.y_inv y_inv_inv with horacleBR
-  have hwtBR : UCom.WellTyped (expTopIdxVMul wEmax wMmax (cm + rest)
-        (prefixW (widthsOf S.ℓ wEmax) (numWindows S.ℓ wEmax)
-          + prefixW (widthsOf (S.ℓ + S.m) wEmax) (numWindows (S.ℓ + S.m) wEmax)))
-      (Gate.toUCom (expTopIdxVMul wEmax wMmax (cm + rest)
-        (prefixW (widthsOf S.ℓ wEmax) (numWindows S.ℓ wEmax)
-          + prefixW (widthsOf (S.ℓ + S.m) wEmax) (numWindows (S.ℓ + S.m) wEmax))) oracleBR) :=
-    FormalRV.BQAlgo.wellTyped_toUCom_of_Gate_WellTyped _ _
-      (FormalRV.Audit.GidneyEkera2021.EHGrayBennettValueWeld.ehTwoBaseWindowedInPlaceReducedFoldAtMul_BennettRev_wellTyped
-        wEmax wMmax (cm + rest) S.N
-        (widthsOf S.ℓ wEmax) (widthsOf (S.ℓ + S.m) wEmax)
-        (numWindows (S.ℓ + S.m) wEmax) (numWindows S.ℓ wEmax) S.g ginv S.y_inv y_inv_inv
-        (prefixW (widthsOf S.ℓ wEmax) (numWindows S.ℓ wEmax)
-          + prefixW (widthsOf (S.ℓ + S.m) wEmax) (numWindows (S.ℓ + S.m) wEmax))
-        (expTopIdxVMul wEmax wMmax (cm + rest)
-          (prefixW (widthsOf S.ℓ wEmax) (numWindows S.ℓ wEmax)
-            + prefixW (widthsOf (S.ℓ + S.m) wEmax) (numWindows (S.ℓ + S.m) wEmax)))
-        (by have := params.hwMmax; have := params.hwEmax; omega) hb1 params.hwMmax
-        (fun k hk => hwk k hk)
-        (fun k hk => hkfit k hk) (le_refl _))
-  set A := uc_eval (Gate.toUCom (expTopIdxVMul wEmax wMmax (cm + rest)
-      (prefixW (widthsOf S.ℓ wEmax) (numWindows S.ℓ wEmax)
-        + prefixW (widthsOf (S.ℓ + S.m) wEmax) (numWindows (S.ℓ + S.m) wEmax))) oracleBR) * fold with hAdef
-  have hOracleKron :
-      uc_eval (FormalRV.SQIRPort.map_qubits (fun q => q)
-            (Gate.toUCom (expTopIdxVMul wEmax wMmax (cm + rest)
-              (prefixW (widthsOf S.ℓ wEmax) (numWindows S.ℓ wEmax)
-                + prefixW (widthsOf (S.ℓ + S.m) wEmax) (numWindows (S.ℓ + S.m) wEmax))) oracleBR)
-          : BaseUCom (expTopIdxVMul wEmax wMmax (cm + rest)
-              (prefixW (widthsOf S.ℓ wEmax) (numWindows S.ℓ wEmax)
-                + prefixW (widthsOf (S.ℓ + S.m) wEmax) (numWindows (S.ℓ + S.m) wEmax))
-              + 2 * (cm + rest)))
-          * (kron_vec fold (basis0 (2 * (cm + rest))))
-        = kron_vec A (basis0 (2 * (cm + rest))) := by
-    rw [hAdef, FormalRV.SQIRPort.uc_eval_control_register_circuit_kron_vec _ hwtBR fold (basis0 (2 * (cm + rest)))]
-  have hSwap :
-      uc_eval (FormalRV.SQIRPort.map_qubits (fun q => q)
-            (Gate.toUCom (expTopIdxVMul wEmax wMmax (cm + rest)
-              (prefixW (widthsOf S.ℓ wEmax) (numWindows S.ℓ wEmax)
-                + prefixW (widthsOf (S.ℓ + S.m) wEmax) (numWindows (S.ℓ + S.m) wEmax)))
-              (FormalRV.Audit.GidneyEkera2021.EHGrayBennettMeasuredDensity.swapGateVMul wEmax wMmax (cm + rest)
-                (prefixW (widthsOf S.ℓ wEmax) (numWindows S.ℓ wEmax)
-                  + prefixW (widthsOf (S.ℓ + S.m) wEmax) (numWindows (S.ℓ + S.m) wEmax)))))
-          * (kron_vec A (basis0 (2 * (cm + rest))))
-        = FormalRV.Shor.GidneyInPlace.ApproxOp.permState
-            (FormalRV.Audit.GidneyEkera2021.EHMulFromZeroCapstone.liftPermLowFix
-              (cosetBandSwapVMul wEmax wMmax (cm + rest)
-                (prefixW (widthsOf S.ℓ wEmax) (numWindows S.ℓ wEmax)
-                  + prefixW (widthsOf (S.ℓ + S.m) wEmax) (numWindows (S.ℓ + S.m) wEmax))) (2 * (cm + rest)))
-            (kron_vec A (basis0 (2 * (cm + rest)))) :=
-    (FormalRV.Audit.GidneyEkera2021.EHGrayBennettMeasuredDensity.permState_liftPermLowFix_cosetBandSwap_eq_uc_eval_lifted
-      wEmax wMmax (cm + rest)
-      (prefixW (widthsOf S.ℓ wEmax) (numWindows S.ℓ wEmax)
-        + prefixW (widthsOf (S.ℓ + S.m) wEmax) (numWindows (S.ℓ + S.m) wEmax))
-      (2 * (cm + rest)) A (basis0 (2 * (cm + rest)))).symm
-  have hphi : phiTwin S wEmax wMmax cm rest ginv y_inv_inv params
-      = uc_eval (UCom.seq
-            (FormalRV.SQIRPort.map_qubits (fun q => q)
-              (FormalRV.Audit.GidneyEkera2021.EHTwoBaseFoldAdapter.flatControlBitReverse
-                (prefixW (widthsOf (S.ℓ + S.m) wEmax) (numWindows (S.ℓ + S.m) wEmax))
-                (prefixW (widthsOf S.ℓ wEmax) (numWindows S.ℓ wEmax))
-                (eBaseDefaultVMul wEmax wMmax (cm + rest))))
-            (FormalRV.SQIRPort.map_qubits (fun q => q)
-              (FormalRV.QFT.TwoRegisterQFT.liftedTwoRegQFT
-                (prefixW (widthsOf (S.ℓ + S.m) wEmax) (numWindows (S.ℓ + S.m) wEmax))
-                (prefixW (widthsOf S.ℓ wEmax) (numWindows S.ℓ wEmax))
-                (eBaseDefaultVMul wEmax wMmax (cm + rest)))))
-          * colReindex (fullDim_eq_Bdim wEmax wMmax (cm + rest)
-              (widthsOf S.ℓ wEmax) (widthsOf (S.ℓ + S.m) wEmax)
-              (numWindows (S.ℓ + S.m) wEmax) (numWindows S.ℓ wEmax) (2 * (cm + rest)))
-            (FormalRV.Shor.GidneyInPlace.ApproxOp.permState
-              (FormalRV.Audit.GidneyEkera2021.EHMulFromZeroCapstone.liftPermLowFix
-                (cosetBandSwapVMul wEmax wMmax (cm + rest)
-                  (prefixW (widthsOf S.ℓ wEmax) (numWindows S.ℓ wEmax)
-                    + prefixW (widthsOf (S.ℓ + S.m) wEmax) (numWindows (S.ℓ + S.m) wEmax))) (2 * (cm + rest)))
-              (uc_eval (FormalRV.SQIRPort.map_qubits (fun q => q)
-                    (Gate.toUCom (expTopIdxVMul wEmax wMmax (cm + rest)
-                      (prefixW (widthsOf S.ℓ wEmax) (numWindows S.ℓ wEmax)
-                        + prefixW (widthsOf (S.ℓ + S.m) wEmax) (numWindows (S.ℓ + S.m) wEmax))) oracleBR))
-                * kron_vec fold (basis0 (2 * (cm + rest))))) := by
-    unfold phiTwin
-    rw [← horacleBR, h_init, uc_eval_seq]
-    exact (Matrix.mul_assoc _ _ _).symm
-  have hOracleFull :
-      uc_eval (Gate.toUCom (expTopIdxVMul wEmax wMmax (cm + rest)
-            (prefixW (widthsOf S.ℓ wEmax) (numWindows S.ℓ wEmax)
-              + prefixW (widthsOf (S.ℓ + S.m) wEmax) (numWindows (S.ℓ + S.m) wEmax))
-            + 2 * (cm + rest)) oracleBR)
-          * kron_vec fold (basis0 (2 * (cm + rest)))
-        = kron_vec A (basis0 (2 * (cm + rest))) := by
-    rw [← FormalRV.Audit.GidneyEkera2021.EHGrayBennettDensityPipeline.uc_eval_map_qubits_id_toUCom_eq
-          (expTopIdxVMul wEmax wMmax (cm + rest)
-          (prefixW (widthsOf S.ℓ wEmax) (numWindows S.ℓ wEmax)
-            + prefixW (widthsOf (S.ℓ + S.m) wEmax) (numWindows (S.ℓ + S.m) wEmax)))
-          (expTopIdxVMul wEmax wMmax (cm + rest)
-            (prefixW (widthsOf S.ℓ wEmax) (numWindows S.ℓ wEmax)
-              + prefixW (widthsOf (S.ℓ + S.m) wEmax) (numWindows (S.ℓ + S.m) wEmax))
-            + 2 * (cm + rest)) oracleBR]
-    exact hOracleKron
-  have h_post :
-      uc_eval (U_post wEmax wMmax (cm + rest) (widthsOf S.ℓ wEmax) (widthsOf (S.ℓ + S.m) wEmax)
-          (numWindows (S.ℓ + S.m) wEmax) (numWindows S.ℓ wEmax) (2 * (cm + rest)))
-        * (uc_eval (Gate.toUCom (expTopIdxVMul wEmax wMmax (cm + rest)
-              (prefixW (widthsOf S.ℓ wEmax) (numWindows S.ℓ wEmax)
-                + prefixW (widthsOf (S.ℓ + S.m) wEmax) (numWindows (S.ℓ + S.m) wEmax))
-              + 2 * (cm + rest)) oracleBR)
-            * kron_vec fold (basis0 (2 * (cm + rest))))
-      = colReindex (fullDim_eq_Bdim wEmax wMmax (cm + rest)
-            (widthsOf S.ℓ wEmax) (widthsOf (S.ℓ + S.m) wEmax)
-            (numWindows (S.ℓ + S.m) wEmax) (numWindows S.ℓ wEmax) (2 * (cm + rest))).symm
-          (phiTwin S wEmax wMmax cm rest ginv y_inv_inv params) := by
-    have hInner :
-        uc_eval (FormalRV.SQIRPort.map_qubits (fun q => q)
-              (Gate.toUCom (expTopIdxVMul wEmax wMmax (cm + rest)
-                (prefixW (widthsOf S.ℓ wEmax) (numWindows S.ℓ wEmax)
-                  + prefixW (widthsOf (S.ℓ + S.m) wEmax) (numWindows (S.ℓ + S.m) wEmax)))
-                (FormalRV.Audit.GidneyEkera2021.EHGrayBennettMeasuredDensity.swapGateVMul wEmax wMmax (cm + rest)
-                  (prefixW (widthsOf S.ℓ wEmax) (numWindows S.ℓ wEmax)
-                    + prefixW (widthsOf (S.ℓ + S.m) wEmax) (numWindows (S.ℓ + S.m) wEmax)))))
-            * (kron_vec A (basis0 (2 * (cm + rest))))
-          = FormalRV.Shor.GidneyInPlace.ApproxOp.permState
-              (FormalRV.Audit.GidneyEkera2021.EHMulFromZeroCapstone.liftPermLowFix
-                (cosetBandSwapVMul wEmax wMmax (cm + rest)
-                  (prefixW (widthsOf S.ℓ wEmax) (numWindows S.ℓ wEmax)
-                    + prefixW (widthsOf (S.ℓ + S.m) wEmax) (numWindows (S.ℓ + S.m) wEmax))) (2 * (cm + rest)))
-              (uc_eval (FormalRV.SQIRPort.map_qubits (fun q => q)
-                    (Gate.toUCom (expTopIdxVMul wEmax wMmax (cm + rest)
-                      (prefixW (widthsOf S.ℓ wEmax) (numWindows S.ℓ wEmax)
-                        + prefixW (widthsOf (S.ℓ + S.m) wEmax) (numWindows (S.ℓ + S.m) wEmax))) oracleBR))
-                * kron_vec fold (basis0 (2 * (cm + rest)))) :=
-      hSwap.trans (congrArg _ hOracleKron.symm)
-    rw [hOracleFull, FormalRV.Audit.GidneyEkera2021.EHGrayBennettMeasuredDensity.uc_eval_U_post_action, hphi]
-    exact congrArg _ (congrArg _ (congrArg _ hInner))
-  -- assemble the PC channel via the PC reduction (D4′), fed the SAME h_init / h_post as the flat D5.
+  obtain ⟨h_init, h_post⟩ := FormalRV.Audit.GidneyEkera2021.EHMeasuredUnaryPipeline.pipelineTwinData S wEmax wMmax cm rest ginv y_inv_inv params
   unfold measuredUnaryPipelineSplitPC
   exact measuredUnarySplitPC_pipeline_channel_reduction wEmax wMmax (cm + rest)
     (prefixW (widthsOf S.ℓ wEmax) (numWindows S.ℓ wEmax)
@@ -1044,7 +830,7 @@ theorem measuredUnaryPipelineSplitPC_channel
     (by
       have hspan : cuccaroAdder.span (cm + rest) = 2 * (cm + rest) + 1 := rfl
       unfold expTopIdxVMul; omega)
-    hwk hkfit h_init h_post
+    (FormalRV.Audit.GidneyEkera2021.EHMeasuredUnaryPipeline.pipelineHwk S wEmax hwEmax) (FormalRV.Audit.GidneyEkera2021.EHMeasuredUnaryPipeline.pipelineHkfit S wEmax) h_init h_post
 
 /-! ## §7. PART 1 — the PC object's own Born prob `P_meas_PC` and the Gap A FACTORING transport. -/
 
