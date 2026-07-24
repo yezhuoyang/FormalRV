@@ -17,9 +17,9 @@
       qubitSwap, swapAccMult, revRegSwap, encodeAdapter
       modMulConst, modMulInPlace, modMulMCP     the modular multiplier
 
-  Positions: gadgets take explicit position parameters (`q`, `flag`, `ctrl`, `off`) rather than a
-  post-hoc index shift — `off + idx` is exactly what the repo's `Gate.shift off` computes, but
-  expressed parametrically, which is what a symbolic language wants.
+  Positions: a gadget is written ONCE at its natural base (the repo's `q_start = 2`, `flag = 1`
+  convention); PLACEMENT into a larger register is the `embed` construct, which translates to exactly
+  the repo's `Gate.shift`. No gadget carries an `off` parameter.
 
   Binder convention (capture-avoidance): gadget bodies bind only `k`,`b`,`w`,`s`,`r`; no gadget
   PARAMETER uses those names, and callers bind `j` — so no argument is ever captured.
@@ -40,11 +40,10 @@ private def n2 : GExpr := lit 2
 /-- Call gadget `nm` with `args`. -/
 private def gcall (nm : String) (args : List GExpr) : Circ := Circ.call nm args
 
-/-- `mult_control_idx bits j = 2 + (2·bits + 1) + j`, offset by `off`. -/
-private def ctrlIdx (off bits j : GExpr) : GExpr :=
-  add off (add (add n2 (add (mul n2 bits) n1)) j)
-/-- `modmult_target_idx i = 2 + 2·i + 1`, offset by `off`. -/
-private def targIdx (off i : GExpr) : GExpr := add off (add (add n2 (mul n2 i)) n1)
+/-- `mult_control_idx bits j = 2 + (2·bits + 1) + j` (absolute; placement is via `embed`). -/
+private def ctrlIdx (bits j : GExpr) : GExpr := add (add n2 (add (mul n2 bits) n1)) j
+/-- `modmult_target_idx i = 2 + 2·i + 1` (absolute; placement is via `embed`). -/
+private def targIdx (i : GExpr) : GExpr := add (add n2 (mul n2 i)) n1
 
 /-! ## The library -/
 
@@ -126,35 +125,35 @@ def shorGadgets : GadgetEnv :=
     -- ── swaps ──
   , { name := "qubitSwap", params := ["a","b"], doc := "SWAP via three CNOTs",
       body := CX (v "a") (v "b") ⨾ CX (v "b") (v "a") ⨾ CX (v "a") (v "b") }
-  , { name := "swapAccMult", params := ["off","bits"], doc := "swap accumulator ↔ multiplier register",
+  , { name := "swapAccMult", params := ["bits"], doc := "swap accumulator ↔ multiplier register",
       body := forRange "s" n0 (v "bits")
-                (gcall "qubitSwap" [ targIdx (v "off") (v "s"), ctrlIdx (v "off") (v "bits") (v "s") ]) }
+                (gcall "qubitSwap" [ targIdx (v "s"), ctrlIdx (v "bits") (v "s") ]) }
   , { name := "revRegSwap", params := ["n","oA","oB"], doc := "reverse-pairing register swap",
       body := forRange "r" n0 (v "n")
                 (gcall "qubitSwap" [ add (v "oA") (v "r")
                                    , add (v "oB") (sub (sub (v "n") n1) (v "r")) ]) }
-  , { name := "encodeAdapter", params := ["off","bits"], doc := "data register ↔ multiplier register layout",
-      body := gcall "revRegSwap" [ v "bits", v "off", ctrlIdx (add (v "off") (v "bits")) (v "bits") n0 ] }
+  , { name := "encodeAdapter", params := ["bits"], doc := "data register ↔ multiplier register layout",
+      body := gcall "revRegSwap" [ v "bits", n0, add (v "bits") (ctrlIdx (v "bits") n0) ] }
 
     -- ── THE modular multiplier ──
-  , { name := "modMulConst", params := ["off","bits","N","a"],
+  , { name := "modMulConst", params := ["bits","N","a"],
       doc := "accumulator += a·x mod N  (shift-and-add over the multiplier bits)",
       body := forRange "w" n0 (v "bits")
                 (gcall "cAddModN"
-                  [ v "bits", add (v "off") n2, v "N"
+                  [ v "bits", n2, v "N"
                   , mod (mul (v "a") (pow n2 (v "w"))) (v "N")
-                  , ctrlIdx (v "off") (v "bits") (v "w")
-                  , add (v "off") n1 ]) }
-  , { name := "modMulInPlace", params := ["off","bits","N","a","ainv"],
+                  , ctrlIdx (v "bits") (v "w")
+                  , n1 ]) }
+  , { name := "modMulInPlace", params := ["bits","N","a","ainv"],
       doc := "x ↦ a·x mod N in place: compute ; swap ; uncompute",
-      body := gcall "modMulConst" [v "off", v "bits", v "N", v "a"]
-                ⨾ gcall "swapAccMult" [v "off", v "bits"]
-                ⨾ gcall "modMulConst" [v "off", v "bits", v "N", mod (sub (v "N") (v "ainv")) (v "N")] }
-  , { name := "modMulMCP", params := ["off","bits","N","a","ainv"],
-      doc := "THE modular multiplier at the MCP layout: encode ; in-place ; encode",
-      body := gcall "encodeAdapter" [v "off", v "bits"]
-                ⨾ gcall "modMulInPlace" [add (v "off") (v "bits"), v "bits", v "N", v "a", v "ainv"]
-                ⨾ gcall "encodeAdapter" [v "off", v "bits"] }
+      body := gcall "modMulConst" [v "bits", v "N", v "a"]
+                ⨾ gcall "swapAccMult" [v "bits"]
+                ⨾ gcall "modMulConst" [v "bits", v "N", mod (sub (v "N") (v "ainv")) (v "N")] }
+  , { name := "modMulMCP", params := ["bits","N","a","ainv"],
+      doc := "THE modular multiplier at the MCP layout: encode ; embed bits (in-place) ; encode",
+      body := gcall "encodeAdapter" [v "bits"]
+                ⨾ Circ.embed (v "bits") (gcall "modMulInPlace" [v "bits", v "N", v "a", v "ainv"])
+                ⨾ gcall "encodeAdapter" [v "bits"] }
   ]
 
 end FormalRV.Shor.Program.Gadgets

@@ -20,7 +20,8 @@ the phase measurement is the Born-rule step. All ARITHMETIC is fully expanded be
 npar_H(m)
 for j in 0 ..< m do
   controlled by qubit j:
-    modMulMCP(off=m, bits=bits, N=N, a=a^(2^(m-1-j)) mod N, ainv=ainv^(2^(m-1-j)) mod N)
+    at offset m:
+      modMulMCP(bits=bits, N=N, a=a^(2^(m-1-j)) mod N, ainv=ainv^(2^(m-1-j)) mod N)
 QFTinv(m)
 measure_phase(m)
 ```
@@ -117,30 +118,31 @@ gadget qubitSwap(a, b)   -- SWAP via three CNOTs
   CX(b, a)
   CX(a, b)
 
-gadget swapAccMult(off, bits)   -- swap accumulator ↔ multiplier register
+gadget swapAccMult(bits)   -- swap accumulator ↔ multiplier register
   for s in 0 ..< bits do
-    qubitSwap(a=off+2+2·s+1, b=off+2+2·bits+1+s)
+    qubitSwap(a=2+2·s+1, b=2+2·bits+1+s)
 
 gadget revRegSwap(n, oA, oB)   -- reverse-pairing register swap
   for r in 0 ..< n do
     qubitSwap(a=oA+r, b=oB+n-1-r)
 
-gadget encodeAdapter(off, bits)   -- data register ↔ multiplier register layout
-  revRegSwap(n=bits, oA=off, oB=off+bits+2+2·bits+1)
+gadget encodeAdapter(bits)   -- data register ↔ multiplier register layout
+  revRegSwap(n=bits, oA=0, oB=bits+2+2·bits+1)
 
-gadget modMulConst(off, bits, N, a)   -- accumulator += a·x mod N  (shift-and-add over the multiplier bits)
+gadget modMulConst(bits, N, a)   -- accumulator += a·x mod N  (shift-and-add over the multiplier bits)
   for w in 0 ..< bits do
-    cAddModN(bits=bits, q=off+2, N=N, c=(a·2^(w)) mod N, ctrl=off+2+2·bits+1+w, flag=off+1)
+    cAddModN(bits=bits, q=2, N=N, c=(a·2^(w)) mod N, ctrl=2+2·bits+1+w, flag=1)
 
-gadget modMulInPlace(off, bits, N, a, ainv)   -- x ↦ a·x mod N in place: compute ; swap ; uncompute
-  modMulConst(off=off, bits=bits, N=N, a=a)
-  swapAccMult(off=off, bits=bits)
-  modMulConst(off=off, bits=bits, N=N, a=(N-ainv) mod N)
+gadget modMulInPlace(bits, N, a, ainv)   -- x ↦ a·x mod N in place: compute ; swap ; uncompute
+  modMulConst(bits=bits, N=N, a=a)
+  swapAccMult(bits=bits)
+  modMulConst(bits=bits, N=N, a=(N-ainv) mod N)
 
-gadget modMulMCP(off, bits, N, a, ainv)   -- THE modular multiplier at the MCP layout: encode ; in-place ; encode
-  encodeAdapter(off=off, bits=bits)
-  modMulInPlace(off=off+bits, bits=bits, N=N, a=a, ainv=ainv)
-  encodeAdapter(off=off, bits=bits)
+gadget modMulMCP(bits, N, a, ainv)   -- THE modular multiplier at the MCP layout: encode ; embed bits (in-place) ; encode
+  encodeAdapter(bits=bits)
+  at offset bits:
+    modMulInPlace(bits=bits, N=N, a=a, ainv=ainv)
+  encodeAdapter(bits=bits)
 ```
 
 ## 3. Fully expanded to elementary gates
@@ -152,140 +154,142 @@ program above and this elementary circuit are the SAME object.
 npar_H(m)
 for j in 0 ..< m do
   controlled by qubit j:
-    for r in 0 ..< bits do
-      CX(m+r, m+bits+2+2·bits+1+bits-1-r)
-      CX(m+bits+2+2·bits+1+bits-1-r, m+r)
-      CX(m+r, m+bits+2+2·bits+1+bits-1-r)
-    for w in 0 ..< bits do
-      unless ((a^(2^(m-1-j)) mod N)·2^(w)) mod N = 0:
-        for b in 0 ..< bits do
-          if bit b of ((a^(2^(m-1-j)) mod N)·2^(w)) mod N:
-            CX(m+bits+2+2·bits+1+w, m+bits+2+2·b+2)
-        for k in 0 ..< bits do
-          CX(m+bits+2+2·k+2, m+bits+2+2·k+1)
-          CX(m+bits+2+2·k+2, m+bits+2+2·k)
-          CCX(m+bits+2+2·k, m+bits+2+2·k+1, m+bits+2+2·k+2)
-        for k in 0 ..< bits do
-          CCX(m+bits+2+2·(bits-1-k), m+bits+2+2·(bits-1-k)+1, m+bits+2+2·(bits-1-k)+2)
-          CX(m+bits+2+2·(bits-1-k)+2, m+bits+2+2·(bits-1-k))
-          CX(m+bits+2+2·(bits-1-k), m+bits+2+2·(bits-1-k)+1)
-        for b in 0 ..< bits do
-          if bit b of ((a^(2^(m-1-j)) mod N)·2^(w)) mod N:
-            CX(m+bits+2+2·bits+1+w, m+bits+2+2·b+2)
-        for b in 0 ..< bits do
-          if bit b of 2^(bits)-N:
-            X(m+bits+2+2·b+2)
-        for k in 0 ..< bits do
-          CX(m+bits+2+2·k+2, m+bits+2+2·k+1)
-          CX(m+bits+2+2·k+2, m+bits+2+2·k)
-          CCX(m+bits+2+2·k, m+bits+2+2·k+1, m+bits+2+2·k+2)
-        CX(m+bits+2+2·bits, m+bits+1)
-        for k in 0 ..< bits do
-          CCX(m+bits+2+2·(bits-1-k), m+bits+2+2·(bits-1-k)+1, m+bits+2+2·(bits-1-k)+2)
-          CX(m+bits+2+2·(bits-1-k)+2, m+bits+2+2·(bits-1-k))
-          CX(m+bits+2+2·(bits-1-k)+2, m+bits+2+2·(bits-1-k)+1)
-        for b in 0 ..< bits do
-          if bit b of 2^(bits)-N:
-            X(m+bits+2+2·b+2)
-        for b in 0 ..< bits do
-          if bit b of 2^(bits)-N:
-            CX(m+bits+1, m+bits+2+2·b+2)
-        for k in 0 ..< bits do
-          CX(m+bits+2+2·k+2, m+bits+2+2·k+1)
-          CX(m+bits+2+2·k+2, m+bits+2+2·k)
-          CCX(m+bits+2+2·k, m+bits+2+2·k+1, m+bits+2+2·k+2)
-        for k in 0 ..< bits do
-          CCX(m+bits+2+2·(bits-1-k), m+bits+2+2·(bits-1-k)+1, m+bits+2+2·(bits-1-k)+2)
-          CX(m+bits+2+2·(bits-1-k)+2, m+bits+2+2·(bits-1-k))
-          CX(m+bits+2+2·(bits-1-k), m+bits+2+2·(bits-1-k)+1)
-        for b in 0 ..< bits do
-          if bit b of 2^(bits)-N:
-            CX(m+bits+1, m+bits+2+2·b+2)
-        for b in 0 ..< bits do
-          if bit b of 2^(bits)-((a^(2^(m-1-j)) mod N)·2^(w)) mod N:
-            CX(m+bits+2+2·bits+1+w, m+bits+2+2·b+2)
-        for k in 0 ..< bits do
-          CX(m+bits+2+2·k+2, m+bits+2+2·k+1)
-          CX(m+bits+2+2·k+2, m+bits+2+2·k)
-          CCX(m+bits+2+2·k, m+bits+2+2·k+1, m+bits+2+2·k+2)
-        CX(m+bits+2+2·bits, m+bits+1)
-        for k in 0 ..< bits do
-          CCX(m+bits+2+2·(bits-1-k), m+bits+2+2·(bits-1-k)+1, m+bits+2+2·(bits-1-k)+2)
-          CX(m+bits+2+2·(bits-1-k)+2, m+bits+2+2·(bits-1-k))
-          CX(m+bits+2+2·(bits-1-k)+2, m+bits+2+2·(bits-1-k)+1)
-        for b in 0 ..< bits do
-          if bit b of 2^(bits)-((a^(2^(m-1-j)) mod N)·2^(w)) mod N:
-            CX(m+bits+2+2·bits+1+w, m+bits+2+2·b+2)
-        CX(m+bits+2+2·bits+1+w, m+bits+1)
-    for s in 0 ..< bits do
-      CX(m+bits+2+2·s+1, m+bits+2+2·bits+1+s)
-      CX(m+bits+2+2·bits+1+s, m+bits+2+2·s+1)
-      CX(m+bits+2+2·s+1, m+bits+2+2·bits+1+s)
-    for w in 0 ..< bits do
-      unless (((N-ainv^(2^(m-1-j)) mod N) mod N)·2^(w)) mod N = 0:
-        for b in 0 ..< bits do
-          if bit b of (((N-ainv^(2^(m-1-j)) mod N) mod N)·2^(w)) mod N:
-            CX(m+bits+2+2·bits+1+w, m+bits+2+2·b+2)
-        for k in 0 ..< bits do
-          CX(m+bits+2+2·k+2, m+bits+2+2·k+1)
-          CX(m+bits+2+2·k+2, m+bits+2+2·k)
-          CCX(m+bits+2+2·k, m+bits+2+2·k+1, m+bits+2+2·k+2)
-        for k in 0 ..< bits do
-          CCX(m+bits+2+2·(bits-1-k), m+bits+2+2·(bits-1-k)+1, m+bits+2+2·(bits-1-k)+2)
-          CX(m+bits+2+2·(bits-1-k)+2, m+bits+2+2·(bits-1-k))
-          CX(m+bits+2+2·(bits-1-k), m+bits+2+2·(bits-1-k)+1)
-        for b in 0 ..< bits do
-          if bit b of (((N-ainv^(2^(m-1-j)) mod N) mod N)·2^(w)) mod N:
-            CX(m+bits+2+2·bits+1+w, m+bits+2+2·b+2)
-        for b in 0 ..< bits do
-          if bit b of 2^(bits)-N:
-            X(m+bits+2+2·b+2)
-        for k in 0 ..< bits do
-          CX(m+bits+2+2·k+2, m+bits+2+2·k+1)
-          CX(m+bits+2+2·k+2, m+bits+2+2·k)
-          CCX(m+bits+2+2·k, m+bits+2+2·k+1, m+bits+2+2·k+2)
-        CX(m+bits+2+2·bits, m+bits+1)
-        for k in 0 ..< bits do
-          CCX(m+bits+2+2·(bits-1-k), m+bits+2+2·(bits-1-k)+1, m+bits+2+2·(bits-1-k)+2)
-          CX(m+bits+2+2·(bits-1-k)+2, m+bits+2+2·(bits-1-k))
-          CX(m+bits+2+2·(bits-1-k)+2, m+bits+2+2·(bits-1-k)+1)
-        for b in 0 ..< bits do
-          if bit b of 2^(bits)-N:
-            X(m+bits+2+2·b+2)
-        for b in 0 ..< bits do
-          if bit b of 2^(bits)-N:
-            CX(m+bits+1, m+bits+2+2·b+2)
-        for k in 0 ..< bits do
-          CX(m+bits+2+2·k+2, m+bits+2+2·k+1)
-          CX(m+bits+2+2·k+2, m+bits+2+2·k)
-          CCX(m+bits+2+2·k, m+bits+2+2·k+1, m+bits+2+2·k+2)
-        for k in 0 ..< bits do
-          CCX(m+bits+2+2·(bits-1-k), m+bits+2+2·(bits-1-k)+1, m+bits+2+2·(bits-1-k)+2)
-          CX(m+bits+2+2·(bits-1-k)+2, m+bits+2+2·(bits-1-k))
-          CX(m+bits+2+2·(bits-1-k), m+bits+2+2·(bits-1-k)+1)
-        for b in 0 ..< bits do
-          if bit b of 2^(bits)-N:
-            CX(m+bits+1, m+bits+2+2·b+2)
-        for b in 0 ..< bits do
-          if bit b of 2^(bits)-(((N-ainv^(2^(m-1-j)) mod N) mod N)·2^(w)) mod N:
-            CX(m+bits+2+2·bits+1+w, m+bits+2+2·b+2)
-        for k in 0 ..< bits do
-          CX(m+bits+2+2·k+2, m+bits+2+2·k+1)
-          CX(m+bits+2+2·k+2, m+bits+2+2·k)
-          CCX(m+bits+2+2·k, m+bits+2+2·k+1, m+bits+2+2·k+2)
-        CX(m+bits+2+2·bits, m+bits+1)
-        for k in 0 ..< bits do
-          CCX(m+bits+2+2·(bits-1-k), m+bits+2+2·(bits-1-k)+1, m+bits+2+2·(bits-1-k)+2)
-          CX(m+bits+2+2·(bits-1-k)+2, m+bits+2+2·(bits-1-k))
-          CX(m+bits+2+2·(bits-1-k)+2, m+bits+2+2·(bits-1-k)+1)
-        for b in 0 ..< bits do
-          if bit b of 2^(bits)-(((N-ainv^(2^(m-1-j)) mod N) mod N)·2^(w)) mod N:
-            CX(m+bits+2+2·bits+1+w, m+bits+2+2·b+2)
-        CX(m+bits+2+2·bits+1+w, m+bits+1)
-    for r in 0 ..< bits do
-      CX(m+r, m+bits+2+2·bits+1+bits-1-r)
-      CX(m+bits+2+2·bits+1+bits-1-r, m+r)
-      CX(m+r, m+bits+2+2·bits+1+bits-1-r)
+    at offset m:
+      for r in 0 ..< bits do
+        CX(r, bits+2+2·bits+1+bits-1-r)
+        CX(bits+2+2·bits+1+bits-1-r, r)
+        CX(r, bits+2+2·bits+1+bits-1-r)
+      at offset bits:
+        for w in 0 ..< bits do
+          unless ((a^(2^(m-1-j)) mod N)·2^(w)) mod N = 0:
+            for b in 0 ..< bits do
+              if bit b of ((a^(2^(m-1-j)) mod N)·2^(w)) mod N:
+                CX(2+2·bits+1+w, 2+2·b+2)
+            for k in 0 ..< bits do
+              CX(2+2·k+2, 2+2·k+1)
+              CX(2+2·k+2, 2+2·k)
+              CCX(2+2·k, 2+2·k+1, 2+2·k+2)
+            for k in 0 ..< bits do
+              CCX(2+2·(bits-1-k), 2+2·(bits-1-k)+1, 2+2·(bits-1-k)+2)
+              CX(2+2·(bits-1-k)+2, 2+2·(bits-1-k))
+              CX(2+2·(bits-1-k), 2+2·(bits-1-k)+1)
+            for b in 0 ..< bits do
+              if bit b of ((a^(2^(m-1-j)) mod N)·2^(w)) mod N:
+                CX(2+2·bits+1+w, 2+2·b+2)
+            for b in 0 ..< bits do
+              if bit b of 2^(bits)-N:
+                X(2+2·b+2)
+            for k in 0 ..< bits do
+              CX(2+2·k+2, 2+2·k+1)
+              CX(2+2·k+2, 2+2·k)
+              CCX(2+2·k, 2+2·k+1, 2+2·k+2)
+            CX(2+2·bits, 1)
+            for k in 0 ..< bits do
+              CCX(2+2·(bits-1-k), 2+2·(bits-1-k)+1, 2+2·(bits-1-k)+2)
+              CX(2+2·(bits-1-k)+2, 2+2·(bits-1-k))
+              CX(2+2·(bits-1-k)+2, 2+2·(bits-1-k)+1)
+            for b in 0 ..< bits do
+              if bit b of 2^(bits)-N:
+                X(2+2·b+2)
+            for b in 0 ..< bits do
+              if bit b of 2^(bits)-N:
+                CX(1, 2+2·b+2)
+            for k in 0 ..< bits do
+              CX(2+2·k+2, 2+2·k+1)
+              CX(2+2·k+2, 2+2·k)
+              CCX(2+2·k, 2+2·k+1, 2+2·k+2)
+            for k in 0 ..< bits do
+              CCX(2+2·(bits-1-k), 2+2·(bits-1-k)+1, 2+2·(bits-1-k)+2)
+              CX(2+2·(bits-1-k)+2, 2+2·(bits-1-k))
+              CX(2+2·(bits-1-k), 2+2·(bits-1-k)+1)
+            for b in 0 ..< bits do
+              if bit b of 2^(bits)-N:
+                CX(1, 2+2·b+2)
+            for b in 0 ..< bits do
+              if bit b of 2^(bits)-((a^(2^(m-1-j)) mod N)·2^(w)) mod N:
+                CX(2+2·bits+1+w, 2+2·b+2)
+            for k in 0 ..< bits do
+              CX(2+2·k+2, 2+2·k+1)
+              CX(2+2·k+2, 2+2·k)
+              CCX(2+2·k, 2+2·k+1, 2+2·k+2)
+            CX(2+2·bits, 1)
+            for k in 0 ..< bits do
+              CCX(2+2·(bits-1-k), 2+2·(bits-1-k)+1, 2+2·(bits-1-k)+2)
+              CX(2+2·(bits-1-k)+2, 2+2·(bits-1-k))
+              CX(2+2·(bits-1-k)+2, 2+2·(bits-1-k)+1)
+            for b in 0 ..< bits do
+              if bit b of 2^(bits)-((a^(2^(m-1-j)) mod N)·2^(w)) mod N:
+                CX(2+2·bits+1+w, 2+2·b+2)
+            CX(2+2·bits+1+w, 1)
+        for s in 0 ..< bits do
+          CX(2+2·s+1, 2+2·bits+1+s)
+          CX(2+2·bits+1+s, 2+2·s+1)
+          CX(2+2·s+1, 2+2·bits+1+s)
+        for w in 0 ..< bits do
+          unless (((N-ainv^(2^(m-1-j)) mod N) mod N)·2^(w)) mod N = 0:
+            for b in 0 ..< bits do
+              if bit b of (((N-ainv^(2^(m-1-j)) mod N) mod N)·2^(w)) mod N:
+                CX(2+2·bits+1+w, 2+2·b+2)
+            for k in 0 ..< bits do
+              CX(2+2·k+2, 2+2·k+1)
+              CX(2+2·k+2, 2+2·k)
+              CCX(2+2·k, 2+2·k+1, 2+2·k+2)
+            for k in 0 ..< bits do
+              CCX(2+2·(bits-1-k), 2+2·(bits-1-k)+1, 2+2·(bits-1-k)+2)
+              CX(2+2·(bits-1-k)+2, 2+2·(bits-1-k))
+              CX(2+2·(bits-1-k), 2+2·(bits-1-k)+1)
+            for b in 0 ..< bits do
+              if bit b of (((N-ainv^(2^(m-1-j)) mod N) mod N)·2^(w)) mod N:
+                CX(2+2·bits+1+w, 2+2·b+2)
+            for b in 0 ..< bits do
+              if bit b of 2^(bits)-N:
+                X(2+2·b+2)
+            for k in 0 ..< bits do
+              CX(2+2·k+2, 2+2·k+1)
+              CX(2+2·k+2, 2+2·k)
+              CCX(2+2·k, 2+2·k+1, 2+2·k+2)
+            CX(2+2·bits, 1)
+            for k in 0 ..< bits do
+              CCX(2+2·(bits-1-k), 2+2·(bits-1-k)+1, 2+2·(bits-1-k)+2)
+              CX(2+2·(bits-1-k)+2, 2+2·(bits-1-k))
+              CX(2+2·(bits-1-k)+2, 2+2·(bits-1-k)+1)
+            for b in 0 ..< bits do
+              if bit b of 2^(bits)-N:
+                X(2+2·b+2)
+            for b in 0 ..< bits do
+              if bit b of 2^(bits)-N:
+                CX(1, 2+2·b+2)
+            for k in 0 ..< bits do
+              CX(2+2·k+2, 2+2·k+1)
+              CX(2+2·k+2, 2+2·k)
+              CCX(2+2·k, 2+2·k+1, 2+2·k+2)
+            for k in 0 ..< bits do
+              CCX(2+2·(bits-1-k), 2+2·(bits-1-k)+1, 2+2·(bits-1-k)+2)
+              CX(2+2·(bits-1-k)+2, 2+2·(bits-1-k))
+              CX(2+2·(bits-1-k), 2+2·(bits-1-k)+1)
+            for b in 0 ..< bits do
+              if bit b of 2^(bits)-N:
+                CX(1, 2+2·b+2)
+            for b in 0 ..< bits do
+              if bit b of 2^(bits)-(((N-ainv^(2^(m-1-j)) mod N) mod N)·2^(w)) mod N:
+                CX(2+2·bits+1+w, 2+2·b+2)
+            for k in 0 ..< bits do
+              CX(2+2·k+2, 2+2·k+1)
+              CX(2+2·k+2, 2+2·k)
+              CCX(2+2·k, 2+2·k+1, 2+2·k+2)
+            CX(2+2·bits, 1)
+            for k in 0 ..< bits do
+              CCX(2+2·(bits-1-k), 2+2·(bits-1-k)+1, 2+2·(bits-1-k)+2)
+              CX(2+2·(bits-1-k)+2, 2+2·(bits-1-k))
+              CX(2+2·(bits-1-k)+2, 2+2·(bits-1-k)+1)
+            for b in 0 ..< bits do
+              if bit b of 2^(bits)-(((N-ainv^(2^(m-1-j)) mod N) mod N)·2^(w)) mod N:
+                CX(2+2·bits+1+w, 2+2·b+2)
+            CX(2+2·bits+1+w, 1)
+      for r in 0 ..< bits do
+        CX(r, bits+2+2·bits+1+bits-1-r)
+        CX(bits+2+2·bits+1+bits-1-r, r)
+        CX(r, bits+2+2·bits+1+bits-1-r)
 QFTinv(m)
 measure_phase(m)
 ```

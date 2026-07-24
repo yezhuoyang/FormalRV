@@ -102,6 +102,10 @@ inductive Circ where
   | call (name : String) (args : List GExpr)
   /-- `body`, all controlled by qubit `control`. -/
   | ctrl (control : GExpr) (body : Circ)
+  /-- **Register embedding**: run `body` with every qubit index shifted up by `off`. This is the
+      first-class counterpart of the repo's `Gate.shift`, and is what lets a gadget be written once
+      at base 0 and then placed anywhere — so gadgets need no `off` parameter. -/
+  | embed (off : GExpr) (body : Circ)
   /-- Branch on a PARAMETER predicate (structure depends on the constant, not on qubit values). -/
   | ite (cond : GPred) (thenB elseB : Circ)
   /-- Sequential composition. -/
@@ -132,6 +136,9 @@ def Circ.applyNat (env : List (String × Nat)) : Circ → (Nat → Bool) → (Na
   | .prim _ _,   f => f
   | .call _ _,   f => f   -- a call has no meaning until inlined: semantics = `applyNat ∘ expand`
   | .ctrl c b,   f => if f (c.eval env) then b.applyNat env f else f
+  | .embed o b,  f =>
+      let d := o.eval env
+      fun i => if d ≤ i then b.applyNat env (fun j => f (j + d)) (i - d) else f i
   | .ite p a b,  f => if p.eval env then a.applyNat env f else b.applyNat env f
   | .seq a b,    f => b.applyNat env (a.applyNat env f)
   | .forRange v lo hi b, f =>
@@ -140,6 +147,15 @@ def Circ.applyNat (env : List (String × Nat)) : Circ → (Nat → Bool) → (Na
   | .forRangeH v lo hi b, f =>
       (List.range (hi.eval env - lo.eval env)).foldl
         (fun acc k => b.applyNat ((v, lo.eval env + k) :: env) acc) f
+
+/-- Shift every qubit index of a `Gate` up by `off`. Mirrors the repo's `Gate.shift` (defined in the
+    arithmetic layer, which this frozen module must not import — they are proved equal in `Equiv`). -/
+def gateShift (off : Nat) : FormalRV.Framework.Gate → FormalRV.Framework.Gate
+  | .I         => .I
+  | .X q       => .X (off + q)
+  | .CX a b    => .CX (off + a) (off + b)
+  | .CCX a b c => .CCX (off + a) (off + b) (off + c)
+  | .seq g h   => .seq (gateShift off g) (gateShift off h)
 
 /-- **Translation into the repo's `Gate` IR** (the reversible fragment). `forRange` builds the
     accumulate shape `((I ; cell₀) ; cell₁) ; …`, which is exactly how the repo's loop gadgets
@@ -154,6 +170,7 @@ def Circ.toGate (env : List (String × Nat)) : Circ → FormalRV.Framework.Gate
   | .prim _ _    => .I
   | .call _ _    => .I
   | .ctrl _ b    => b.toGate env
+  | .embed o b   => gateShift (o.eval env) (b.toGate env)
   | .ite p a b   => if p.eval env then a.toGate env else b.toGate env
   | .seq a b     => .seq (a.toGate env) (b.toGate env)
   | .forRange v lo hi b =>
@@ -173,6 +190,7 @@ def Circ.render (ind : String) : Circ → List String
   | .prim n args => [ind ++ n ++ "(" ++ String.intercalate ", " (args.map GExpr.pretty) ++ ")"]
   | .call n args => [ind ++ n ++ "(" ++ String.intercalate ", " (args.map GExpr.pretty) ++ ")"]
   | .ctrl c b    => (ind ++ "controlled by qubit " ++ c.pretty ++ ":") :: Circ.render (ind ++ "  ") b
+  | .embed o b   => (ind ++ "at offset " ++ o.pretty ++ ":") :: Circ.render (ind ++ "  ") b
   | .ite p a .skip => (ind ++ "if " ++ p.pretty ++ ":") :: Circ.render (ind ++ "  ") a
   | .ite p .skip b => (ind ++ "unless " ++ p.pretty ++ ":") :: Circ.render (ind ++ "  ") b
   | .ite p a b   => ((ind ++ "if " ++ p.pretty ++ ":") :: Circ.render (ind ++ "  ") a)
@@ -200,6 +218,7 @@ def Circ.shift (off : GExpr) : Circ → Circ
   | .prim n args => .prim n args
   | .call n args => .call n args   -- opaque: shift a call only AFTER `expand`
   | .ctrl c b    => .ctrl (.add off c) (b.shift off)
+  | .embed o b   => .embed (.add off o) b
   | .ite p a b   => .ite p (a.shift off) (b.shift off)
   | .seq a b     => .seq (a.shift off) (b.shift off)
   | .forRange v lo hi b => .forRange v lo hi (b.shift off)
@@ -243,6 +262,7 @@ def Circ.substE (σ : List (String × GExpr)) : Circ → Circ
   | .prim n args => .prim n (args.map (fun e => e.subst σ))
   | .call n args => .call n (args.map (fun e => e.subst σ))
   | .ctrl c b    => .ctrl (c.subst σ) (b.substE σ)
+  | .embed o b   => .embed (o.subst σ) (b.substE σ)
   | .ite p a b   => .ite (p.subst σ) (a.substE σ) (b.substE σ)
   | .seq a b     => .seq (a.substE σ) (b.substE σ)
   | .forRange v lo hi b =>
@@ -272,6 +292,7 @@ def Circ.expand1 (genv : GadgetEnv) : Circ → Circ
       | some d => d.body.substE (d.params.zip args)
       | none   => .call n args
   | .ctrl c b    => .ctrl c (b.expand1 genv)
+  | .embed o b   => .embed o (b.expand1 genv)
   | .ite p a b   => .ite p (a.expand1 genv) (b.expand1 genv)
   | .seq a b     => .seq (a.expand1 genv) (b.expand1 genv)
   | .forRange v lo hi b => .forRange v lo hi (b.expand1 genv)
@@ -299,6 +320,7 @@ def Circ.renderG (genv : GadgetEnv) (ind : String) : Circ → List String
         | none   => String.intercalate ", " (args.map GExpr.pretty)
       [ind ++ n ++ "(" ++ shown ++ ")"]
   | .ctrl c b      => (ind ++ "controlled by qubit " ++ c.pretty ++ ":") :: Circ.renderG genv (ind ++ "  ") b
+  | .embed o b     => (ind ++ "at offset " ++ o.pretty ++ ":") :: Circ.renderG genv (ind ++ "  ") b
   | .ite p a .skip => (ind ++ "if " ++ p.pretty ++ ":") :: Circ.renderG genv (ind ++ "  ") a
   | .ite p .skip b => (ind ++ "unless " ++ p.pretty ++ ":") :: Circ.renderG genv (ind ++ "  ") b
   | .ite p a b     => ((ind ++ "if " ++ p.pretty ++ ":") :: Circ.renderG genv (ind ++ "  ") a)
@@ -319,6 +341,7 @@ def Circ.prettyG (genv : GadgetEnv) (c : Circ) : String :=
 def Circ.noCall : Circ → Bool
   | .call _ _         => false
   | .ctrl _ b         => b.noCall
+  | .embed _ b        => b.noCall
   | .ite _ a b        => a.noCall && b.noCall
   | .seq a b          => a.noCall && b.noCall
   | .forRange _ _ _ b => b.noCall

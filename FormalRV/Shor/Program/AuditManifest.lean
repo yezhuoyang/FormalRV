@@ -17,10 +17,11 @@ open GExpr Circ
   = (prim "npar_H" [var "m"]
       ⨾ forRange "j" (lit 0) (var "m")
           (ctrl (var "j")
-            (call "modMulMCP"
-              [ var "m", var "bits", var "N"
-              , mod (pow (var "a")    (pow (lit 2) revIdx)) (var "N")
-              , mod (pow (var "ainv") (pow (lit 2) revIdx)) (var "N") ]))
+            (Circ.embed (var "m")
+              (call "modMulMCP"
+                [ var "bits", var "N"
+                , mod (pow (var "a")    (pow (lit 2) revIdx)) (var "N")
+                , mod (pow (var "ainv") (pow (lit 2) revIdx)) (var "N") ])))
       ⨾ prim "QFTinv" [var "m"]
       ⨾ prim "measure_phase" [var "m"])
 
