@@ -368,25 +368,58 @@ abbrev gSched (S : EHWeldSetting) (wEmax : Nat) : ℕ → ℕ :=
 abbrev cSched (S : EHWeldSetting) (wEmax : Nat) : ℕ → ℂ :=
   cFlatV (widthsOf S.ℓ wEmax) (numWindows S.ℓ wEmax) (ehInput S.ℓ S.m)
 
--- **The measured pipeline channel = `pureDensity (colReindex phiTwin)`.**  Instantiates
--- `measured_pipeline_channel_reduction` at the pipeline's init gate, oracle and `U_post`, discharging
--- `h_init` and `h_post` (the post-oracle vector identity via `uc_eval_U_post_action`, the oracle-lift,
--- the kron factoring, and the endianness bridge).
+-- **★ SHARED `h_init` / `h_post` for the measured pipeline channel(s).**  This is the heavy
+-- (4M-heartbeat) init-image + twin-reconstruction common to the measured Bennett density channel
+-- (`measuredBennettPipeline_channel`, below) AND — via downstream re-use — the flat measured-unary
+-- pipeline channel (`measuredUnaryPipeline_channel`, D5) and its split-PC variant
+-- (`measuredUnaryPipelineSplitPC_channel`, D5′).  All three used to reconstruct this block VERBATIM;
+-- extracting it at this upstream original site means it elaborates ONCE.  The channel theorems are
+-- thin wrappers: they obtain `⟨h_init, h_post⟩` and feed it to their respective reduction lemma.
 set_option maxHeartbeats 4000000 in
-theorem measuredBennettPipeline_channel
+theorem pipelineTwinData
     (S : EHWeldSetting) (wEmax wMmax cm rest ginv y_inv_inv : Nat)
     (params : EHMulConcreteSideConditions S wEmax wMmax cm rest ginv y_inv_inv) :
-    FormalRV.Framework.BaseCom.c_eval (measuredBennettPipeline S wEmax wMmax cm rest ginv y_inv_inv params)
-        (FormalRV.Shor.MeasuredQPE.pureDensity
-          (basis0 (expTopIdxVMul wEmax wMmax (cm + rest)
+    (FormalRV.Framework.uc_eval
+          (ehTwoBaseAtMulInitGateWithScratch wEmax wMmax cm rest S.N
+            (1 + 2 * (wEmax + wMmax) + (cm + rest))
+            (widthsOf S.ℓ wEmax) (widthsOf (S.ℓ + S.m) wEmax)
+            (numWindows (S.ℓ + S.m) wEmax) (numWindows S.ℓ wEmax)
+            (by have := params.hcm; omega) (lt_trans Nat.one_pos S.h_N) S.h_N
+            (by
+              have h1 : 1 ≤ 2 ^ cm := Nat.one_le_two_pow
+              have hmul : S.N ≤ 2 ^ cm * S.N := Nat.le_mul_of_pos_left S.N (by have := params.hcm; omega)
+              have hb := params.hbudget
+              have hkey : 2 ^ cm * S.N = S.N + (2 ^ cm - 1) * S.N := by rw [Nat.sub_one_mul]; omega
+              omega)
+            (by unfold totalTC eBaseDefaultVMul; omega))
+        * basis0 ((eBaseDefaultVMul wEmax wMmax (cm + rest)
+              + (prefixW (widthsOf S.ℓ wEmax) (numWindows S.ℓ wEmax)
+                + prefixW (widthsOf (S.ℓ + S.m) wEmax) (numWindows (S.ℓ + S.m) wEmax)))
+            + 2 * (cm + rest))
+      = kron_vec (foldIdealStateAtMul wEmax wMmax (cm + rest)
             (prefixW (widthsOf S.ℓ wEmax) (numWindows S.ℓ wEmax)
               + prefixW (widthsOf (S.ℓ + S.m) wEmax) (numWindows (S.ℓ + S.m) wEmax))
-            + 2 * (cm + rest))))
-      = FormalRV.Shor.MeasuredQPE.pureDensity
-          (colReindex (fullDim_eq_Bdim wEmax wMmax (cm + rest)
+            S.N cm (wSched S wEmax) (gSched S wEmax) (cSched S wEmax) 0)
+          (basis0 (2 * (cm + rest))))
+    ∧
+    (uc_eval (U_post wEmax wMmax (cm + rest) (widthsOf S.ℓ wEmax) (widthsOf (S.ℓ + S.m) wEmax)
+          (numWindows (S.ℓ + S.m) wEmax) (numWindows S.ℓ wEmax) (2 * (cm + rest)))
+        * (uc_eval (Gate.toUCom (expTopIdxVMul wEmax wMmax (cm + rest)
+              (prefixW (widthsOf S.ℓ wEmax) (numWindows S.ℓ wEmax)
+                + prefixW (widthsOf (S.ℓ + S.m) wEmax) (numWindows (S.ℓ + S.m) wEmax))
+              + 2 * (cm + rest))
+            (ehTwoBaseWindowedInPlaceReducedFoldAtMul_BennettRev wEmax wMmax (cm + rest) S.N
               (widthsOf S.ℓ wEmax) (widthsOf (S.ℓ + S.m) wEmax)
-              (numWindows (S.ℓ + S.m) wEmax) (numWindows S.ℓ wEmax) (2 * (cm + rest))).symm
-            (phiTwin S wEmax wMmax cm rest ginv y_inv_inv params)) := by
+              (numWindows (S.ℓ + S.m) wEmax) (numWindows S.ℓ wEmax) S.g ginv S.y_inv y_inv_inv))
+          * kron_vec (foldIdealStateAtMul wEmax wMmax (cm + rest)
+              (prefixW (widthsOf S.ℓ wEmax) (numWindows S.ℓ wEmax)
+                + prefixW (widthsOf (S.ℓ + S.m) wEmax) (numWindows (S.ℓ + S.m) wEmax))
+              S.N cm (wSched S wEmax) (gSched S wEmax) (cSched S wEmax) 0)
+            (basis0 (2 * (cm + rest))))
+      = colReindex (fullDim_eq_Bdim wEmax wMmax (cm + rest)
+            (widthsOf S.ℓ wEmax) (widthsOf (S.ℓ + S.m) wEmax)
+            (numWindows (S.ℓ + S.m) wEmax) (numWindows S.ℓ wEmax) (2 * (cm + rest))).symm
+          (phiTwin S wEmax wMmax cm rest ginv y_inv_inv params)) := by
   have hwEmax := params.hwEmax
   have hb1 : 1 ≤ cm + rest := by have := params.hcm; omega
   have hA : prefixW (widthsOf (S.ℓ + S.m) wEmax) (numWindows (S.ℓ + S.m) wEmax) = S.ℓ + S.m :=
@@ -593,7 +626,29 @@ theorem measuredBennettPipeline_channel
       hSwap.trans (congrArg _ hOracleKron.symm)
     rw [hOracleFull, uc_eval_U_post_action, hphi]
     exact congrArg _ (congrArg _ (congrArg _ hInner))
-  -- the two `∀ k` schedule-fit hypotheses of the reduction (same as `oracleAction_BennettRev_eq`).
+  exact ⟨h_init, h_post⟩
+
+-- **The measured pipeline channel = `pureDensity (colReindex phiTwin)`.**  THIN wrapper: obtains the
+-- shared `⟨h_init, h_post⟩` from `pipelineTwinData` (the heavy 4M reconstruction) and feeds them, with
+-- the schedule-fit `hwk`/`hkfit`, to `measured_pipeline_channel_reduction`.
+set_option maxHeartbeats 2000000 in
+theorem measuredBennettPipeline_channel
+    (S : EHWeldSetting) (wEmax wMmax cm rest ginv y_inv_inv : Nat)
+    (params : EHMulConcreteSideConditions S wEmax wMmax cm rest ginv y_inv_inv) :
+    FormalRV.Framework.BaseCom.c_eval (measuredBennettPipeline S wEmax wMmax cm rest ginv y_inv_inv params)
+        (FormalRV.Shor.MeasuredQPE.pureDensity
+          (basis0 (expTopIdxVMul wEmax wMmax (cm + rest)
+            (prefixW (widthsOf S.ℓ wEmax) (numWindows S.ℓ wEmax)
+              + prefixW (widthsOf (S.ℓ + S.m) wEmax) (numWindows (S.ℓ + S.m) wEmax))
+            + 2 * (cm + rest))))
+      = FormalRV.Shor.MeasuredQPE.pureDensity
+          (colReindex (fullDim_eq_Bdim wEmax wMmax (cm + rest)
+              (widthsOf S.ℓ wEmax) (widthsOf (S.ℓ + S.m) wEmax)
+              (numWindows (S.ℓ + S.m) wEmax) (numWindows S.ℓ wEmax) (2 * (cm + rest))).symm
+            (phiTwin S wEmax wMmax cm rest ginv y_inv_inv params)) := by
+  have hwEmax := params.hwEmax
+  have hb1 : 1 ≤ cm + rest := by have := params.hcm; omega
+  obtain ⟨h_init, h_post⟩ := pipelineTwinData S wEmax wMmax cm rest ginv y_inv_inv params
   have hwk : ∀ k, k < numWindows S.ℓ wEmax + numWindows (S.ℓ + S.m) wEmax →
       concatWidths (widthsOf S.ℓ wEmax) (widthsOf (S.ℓ + S.m) wEmax) (numWindows S.ℓ wEmax) k ≤ wEmax := by
     intro k hk
@@ -616,7 +671,6 @@ theorem measuredBennettPipeline_channel
             + prefixW (widthsOf (S.ℓ + S.m) wEmax) (numWindows (S.ℓ + S.m) wEmax) :=
           prefixW_concat_high (widthsOf S.ℓ wEmax) (widthsOf (S.ℓ + S.m) wEmax)
             (numWindows S.ℓ wEmax) (numWindows (S.ℓ + S.m) wEmax)
-  -- assemble the channel via the reduction.
   unfold measuredBennettPipeline
   exact measured_pipeline_channel_reduction wEmax wMmax (cm + rest)
     (prefixW (widthsOf S.ℓ wEmax) (numWindows S.ℓ wEmax)
