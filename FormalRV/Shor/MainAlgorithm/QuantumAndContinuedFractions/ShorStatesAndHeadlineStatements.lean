@@ -207,7 +207,7 @@ theorem s_closest_injective (a r N m n : Nat)
   · exfalso
     have h_ij_step : i * 2^m + 2^m ≤ j * 2^m := by
       have h1 : i + 1 ≤ j := h_lt
-      nlinarith
+      rw [← add_one_mul]; exact Nat.mul_le_mul_right _ h1
     have h_rearrange : i * 2^m + (j * 2^m + r/2) % r
                        = j * 2^m + (i * 2^m + r/2) % r := by omega
     omega
@@ -215,7 +215,7 @@ theorem s_closest_injective (a r N m n : Nat)
   · exfalso
     have h_ij_step : j * 2^m + 2^m ≤ i * 2^m := by
       have h1 : j + 1 ≤ i := h_gt
-      nlinarith
+      rw [← add_one_mul]; exact Nat.mul_le_mul_right _ h1
     have h_rearrange : i * 2^m + (j * 2^m + r/2) % r
                        = j * 2^m + (i * 2^m + r/2) % r := by omega
     omega
