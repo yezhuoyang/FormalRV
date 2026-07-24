@@ -7,7 +7,7 @@
   `e = x − y·d` do not collide modulo `r`, so the group fibres (indexed by `e mod r`) biject with the EH
   integer-`e` fibres.  Generic (no `EHWeldSetting`); reuse `Int.ModEq` API only.  No `sorry`/axioms/native.
 -/
-import Mathlib
+import FormalRV.Shor.CFS.ArithPrelude
 import FormalRV.Verifier.ProofGate
 
 namespace FormalRV.CFS.EHNoWrapInterval

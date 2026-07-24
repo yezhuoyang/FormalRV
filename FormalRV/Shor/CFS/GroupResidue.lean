@@ -11,7 +11,7 @@
 
   Reuse only: `Nat.ModEq` API (`pow`, `mul_left`, `mul_right`, `div_add_mod`).  No `sorry`/axioms/native.
 -/
-import Mathlib
+import FormalRV.Shor.CFS.ArithPrelude
 import FormalRV.Verifier.ProofGate
 
 namespace FormalRV.CFS.GroupResidue

@@ -22,7 +22,7 @@
   `∏P ≥ N^m` and small modular deviation exists) is a genuine CONJECTURE — an honest axiom, not
   asserted here.
 -/
-import Mathlib
+import FormalRV.Shor.CFS.ArithPrelude
 import FormalRV.Verifier.ProofGate
 
 namespace FormalRV.CFS

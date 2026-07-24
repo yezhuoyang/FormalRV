@@ -28,7 +28,7 @@
 
   Pure reuse of `FormalRV.CFS.GroupResidue`.  No `sorry`/`admit`/`native_decide`/new axioms.
 -/
-import Mathlib
+import FormalRV.Shor.CFS.ArithPrelude
 import FormalRV.Verifier.ProofGate
 import FormalRV.Shor.CFS.GroupResidue
 

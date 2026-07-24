@@ -23,7 +23,7 @@
   truncated fractional reconstruction and its modular-deviation bound `Δ_N ≤ |P|·ℓ·2^{-f}`) is
   itemised in `ResidueArith.lean` and is NOT asserted here.
 -/
-import Mathlib
+import FormalRV.Shor.CFS.ArithPrelude
 import FormalRV.Verifier.ProofGate
 
 namespace FormalRV.CFS
