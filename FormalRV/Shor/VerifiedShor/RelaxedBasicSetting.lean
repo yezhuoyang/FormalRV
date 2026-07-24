@@ -50,7 +50,7 @@ theorem s_closest_ub_relaxed (a r N m n k : Nat)
   have h_r_pos : 0 < r := h_ord.1
   have h_N_pos : 0 < N := by omega
   have h_r_lt_N : r < N := FormalRV.SQIRPort.Order_r_lt_N a r N h_N_pos h_ord
-  have h_N_le_Nsq : N ≤ N^2 := by nlinarith
+  have h_N_le_Nsq : N ≤ N^2 := Nat.le_self_pow two_ne_zero N
   have h_r_lt_2m : r < 2^m := by omega
   unfold FormalRV.SQIRPort.s_closest
   rw [Nat.div_lt_iff_lt_mul h_r_pos]
@@ -72,7 +72,7 @@ theorem s_closest_injective_relaxed
   have h_r_pos : 0 < r := h_ord.1
   have h_N_pos : 0 < N := by omega
   have h_r_lt_N : r < N := FormalRV.SQIRPort.Order_r_lt_N a r N h_N_pos h_ord
-  have h_N_le_Nsq : N ≤ N^2 := by nlinarith
+  have h_N_le_Nsq : N ≤ N^2 := Nat.le_self_pow two_ne_zero N
   have h_r_lt_2m : r < 2^m := by omega
   unfold FormalRV.SQIRPort.s_closest at h_eq
   have h_i_div : r * ((i * 2^m + r/2) / r) + (i * 2^m + r/2) % r = i * 2^m + r/2 :=
