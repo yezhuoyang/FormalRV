@@ -41,6 +41,9 @@
 import FormalRV.Shor.Approx.GracefulDegradation
 import FormalRV.Shor.GidneyInPlace.Primitives.Def.OrbitState
 import FormalRV.Shor.GidneyInPlace.QPE.Def.QPEStageDecomp
+-- `EuclideanSpace.dist_eq` / `WithLp.equiv` (previously reached transitively via the
+-- narrowed `Eigenstate` umbrella import; now declared directly).
+import Mathlib.Analysis.InnerProductSpace.PiL2
 
 namespace FormalRV.Shor.Approx
 

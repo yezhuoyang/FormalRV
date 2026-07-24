@@ -26,7 +26,9 @@
   or `FormalRV.Framework.QPE` (the circuit-level file).
 -/
 
-import Mathlib
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
+import Mathlib.Analysis.SpecialFunctions.Complex.Circle
+import Mathlib.Analysis.Real.Pi.Bounds
 
 namespace FormalRV.Framework
 

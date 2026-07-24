@@ -23,8 +23,9 @@
   `QPE_MMI_correct_assuming_orbit_factorization`.
 -/
 
-import Mathlib
 import Mathlib.Logic.Equiv.Fin.Rotate
+import Mathlib.Analysis.SpecialFunctions.Complex.Circle
+import Mathlib.Analysis.SpecialFunctions.Sqrt
 import FormalRV.Core.QuantumLib
 
 namespace FormalRV.SQIRPort

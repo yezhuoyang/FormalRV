@@ -21,7 +21,10 @@
   5. Real-arithmetic: `1/(L+1) ≥ exp(-2)/L^4` for all `L : ℕ`.
 -/
 
-import Mathlib
+import Mathlib.Data.Nat.Totient
+import Mathlib.Data.Nat.Log
+import Mathlib.Data.Finset.Sort
+import Mathlib.Analysis.SpecialFunctions.Exp
 
 namespace FormalRV.SQIRPort
 

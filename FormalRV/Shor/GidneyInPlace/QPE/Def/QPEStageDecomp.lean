@@ -186,7 +186,8 @@ theorem shor_final_eq_orbitState (m n anc : Nat) (f : Nat → BaseUCom (n + anc)
     rw [FormalRV.Framework.BaseUCom.uc_eval_QPE]
   rw [hstageProd, hQPE]
   unfold qpeRaw shorInitM
-  rw [Matrix.mul_assoc, Matrix.mul_assoc, Matrix.mul_assoc]
-  rfl
+  -- Both sides are the same product of `uc_eval` matrices up to associativity;
+  -- normalize associativity (robust to the exact parenthesization) and close.
+  simp only [Matrix.mul_assoc]
 
 end FormalRV.Shor.GidneyInPlace.QPEStageDecomp
