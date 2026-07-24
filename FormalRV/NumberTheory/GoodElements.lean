@@ -29,7 +29,14 @@
 
   No `sorry`, no `native_decide`, no axioms beyond the prelude.
 -/
-import Mathlib
+import Mathlib.GroupTheory.OrderOfElement
+import Mathlib.FieldTheory.Finite.Basic
+import Mathlib.Data.Fintype.Parity
+import Mathlib.Data.Nat.Factorization.Basic
+import Mathlib.Data.Nat.Totient
+import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+import Mathlib.Tactic.Group
+import Mathlib.Tactic.Ring
 
 namespace FormalRV.NumberTheory
 
