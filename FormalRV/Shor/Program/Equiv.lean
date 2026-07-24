@@ -164,6 +164,44 @@ theorem toGate_forRange (env) (v : String) (body : Circ) (rec cell : Nat → Gat
       rw [hS k, hcell k]
       exact congrArg (fun g => Gate.seq g (cell k)) ih
 
+
+/-- **Head-first loop rule**: `toGate` of a `forRangeH` equals any repo recursion of the shape
+    `rec 0 q = I`, `rec (n+1) q = seq (cell q) (rec n (q+2))` (the stride-2 chain idiom). -/
+theorem toGate_forRangeH (env) (v : String) (bodyOf : Nat → Circ)
+    (rec : Nat → Nat → Gate) (cell : Nat → Gate)
+    (h0 : ∀ q, rec 0 q = Gate.I)
+    (hS : ∀ n q, rec (n+1) q = Gate.seq (cell q) (rec n (q+2)))
+    (hbody : ∀ q k, Circ.toGate ((v, 0 + k) :: env) (bodyOf q) = cell (q + 2*k)) :
+    ∀ n q, Circ.toGate env (.forRangeH v (.lit 0) (.lit n) (bodyOf q)) = rec n q := by
+  intro n
+  induction n with
+  | zero => intro q; exact (h0 q).symm
+  | succ k ih =>
+      intro q
+      show (List.range (k+1)).foldr _ Gate.I = _
+      rw [List.range_succ_eq_map, List.foldr_cons, List.foldr_map, hS]
+      simp only [GExpr.eval, Nat.succ_eq_add_one]
+      have e1 : (fun (j : Nat) (acc : Gate) =>
+                   Gate.seq (Circ.toGate ((v, 0 + (j+1)) :: env) (bodyOf q)) acc)
+              = (fun (j : Nat) (acc : Gate) => Gate.seq (cell ((q+2) + 2*j)) acc) := by
+        funext j acc
+        rw [hbody]
+        have : q + 2*(j+1) = (q+2) + 2*j := by omega
+        rw [this]
+      have e2 : (fun (j : Nat) (acc : Gate) =>
+                   Gate.seq (Circ.toGate ((v, 0 + j) :: env) (bodyOf (q+2))) acc)
+              = (fun (j : Nat) (acc : Gate) => Gate.seq (cell ((q+2) + 2*j)) acc) := by
+        funext j acc; rw [hbody]
+      have ih2 := ih (q+2)
+      show Gate.seq (Circ.toGate ((v, 0 + 0) :: env) (bodyOf q)) _ = _
+      rw [hbody q 0, e1]
+      show Gate.seq (cell (q + 2*0)) _ = Gate.seq (cell q) (rec k (q+2))
+      rw [show q + 2*0 = q from by omega]
+      congr 1
+      show (List.range k).foldr (fun j acc => Gate.seq (cell ((q+2) + 2*j)) acc) Gate.I = rec k (q+2)
+      rw [← e2]
+      exact ih2
+
 /-! ## SYNTACTIC equivalence: the AST translates to the repo's exact `Gate` term.
 
 `Circ.toGate` builds the accumulate shape `((I ; cell₀) ; cell₁) ; …`, which is precisely how the
@@ -205,7 +243,24 @@ theorem prepMasked_toGate (bits q c flag : Nat) :
         cases h : c.testBit k <;> simp [h])
     bits
 
+
+/-- AST `majChain` body at base `q` (head-first loop). -/
+def cMajBody (q : Nat) : Circ :=
+  let s : GExpr := .add (.lit q) (.mul (.lit 2) (.var "k"))
+  .seq (.CX (.add s (.lit 2)) (.add s (.lit 1)))
+    (.seq (.CX (.add s (.lit 2)) s) (.CCX s (.add s (.lit 1)) (.add s (.lit 2))))
+
+/-- **Syntactic equality** for the MAJ chain — the gadget that needs the head-first shape. -/
+theorem majChain_toGate (n q : Nat) :
+    Circ.toGate [] (.forRangeH "k" (.lit 0) (.lit n) (cMajBody q)) = cuccaro_maj_chain n q :=
+  toGate_forRangeH [] "k" cMajBody cuccaro_maj_chain
+    (fun s => cuccaro_MAJ s (s+1) (s+2))
+    (fun _ => rfl) (fun _ _ => rfl)
+    (by intro q k; simp [cMajBody, Circ.toGate, GExpr.eval, cuccaro_MAJ]) n q
+
 end FormalRV.Shor.Program.Equiv
+#print axioms FormalRV.Shor.Program.Equiv.majChain_toGate
+#print axioms FormalRV.Shor.Program.Equiv.prepMasked_toGate
 #print axioms FormalRV.Shor.Program.Equiv.prepConst_toGate
 #print axioms FormalRV.Shor.Program.Equiv.majChain_represents
 #print axioms FormalRV.Shor.Program.Equiv.foldl_range_stride2
