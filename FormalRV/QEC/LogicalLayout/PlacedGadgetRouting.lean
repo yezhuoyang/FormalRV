@@ -133,7 +133,7 @@ theorem progDeviceQubits_eq_rsa2048 (prog : PPMProg)
     progDeviceQubits perPatch27 prog = 22071129 := by
   unfold progDeviceQubits progDataQubits progRoutingQubits progFactoryQubits
   rw [hp, hk]
-  native_decide
+  decide
 
 /-! ## §5. MILESTONE — a real Cuccaro adder, placed on a small board. -/
 

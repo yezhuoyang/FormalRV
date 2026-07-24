@@ -185,11 +185,11 @@ def evoGadgets : List LaSre := evoSchedule.map (emitLayerLaS 3)
 def evoSurfs : List Surf := evoSchedule.map (emitLayerSurf 3 evoEdges)
 
 theorem evo_chainOK :
-    chainOK 3 4 (threadConn 3) 3 1 evoGadgets evoSurfs = true := by native_decide
+    chainOK 3 4 (threadConn 3) 3 1 evoGadgets evoSurfs = true := by decide
 
 theorem evo_ports :
     portsOK (weldChainSurf 3 evoSurfs) (emitPorts 3 2) (emitPaulis 3 evoEdges) 4 = true := by
-  native_decide
+  decide
 
 /-- **★ THE EVOLVING-FRAME MULTI-LAYER PROGRAM IS CERTIFIED ★** — `Z̄₀Z̄₁ ; Z̄₁Z̄₂`,
 with the frame TRACKER deriving the component joint-`Z̄₀Z̄₁Z̄₂` and the per-layer

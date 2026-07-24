@@ -213,7 +213,7 @@ flows.  So the flow-offset direct-sum emitter genuinely produces verified
 parallel lattice surgery from a routed-program layer. -/
 theorem emitted_twoMerge_correct :
     LaSCorrectFull (buildLayerLaS 4 twoMergeLayer) (buildLayerSurf twoMergeLayer)
-      twoMergePorts twoMergePaulis 6 = true := by native_decide
+      twoMergePorts twoMergePaulis 6 = true := by decide
 
 /-! ## §7. MULTI-LAYER — the threader's emitted layers, welded by the CHAIN.
 
@@ -248,11 +248,11 @@ def twoLayerPaulis : Nat → Nat → Pauli := fun s p =>
 
 theorem twoLayer_chainOK :
     chainOK 3 6 (threadConn 4) 4 1 (threadLayers twoLayerSchedule 4)
-      (threadSurfsL twoLayerSchedule) = true := by native_decide
+      (threadSurfsL twoLayerSchedule) = true := by decide
 
 theorem twoLayer_ports :
     portsOK (weldChainSurf 3 (threadSurfsL twoLayerSchedule)) twoLayerPorts twoLayerPaulis 6 = true := by
-  native_decide
+  decide
 
 /-- **★ A MULTI-LAYER PARALLEL PROGRAM, AUTO-THREADED + CHAIN-CERTIFIED ★** —
 two parallel measurement layers, emitted by the threader (LaSre + surfaces) and

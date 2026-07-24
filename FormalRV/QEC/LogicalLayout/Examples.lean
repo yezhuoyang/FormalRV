@@ -102,7 +102,7 @@ example :
 -/
 example :
     renderStmt demoLayout.blocks (.useT 3) = "useT[BB18_1.1]" := by
-  native_decide
+  decide
 
 /-! ## §5. BLOCK FARMS: `blocks 1024 of …` — John's surface-code fleet.
 

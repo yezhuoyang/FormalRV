@@ -121,9 +121,9 @@ spanning cols 0–4 contributes 4 I-pipes, the weight-2 contributes 2) — so th
 PHYSICAL seam count exceeds the LOGICAL merge count (3) by the routing channels.
 No formula is assumed; the number IS the lattice surgery. -/
 theorem wblock_physSeams_decided :
-    physSeams (weldChain 3 wblockConn wblockGadgets) = 6 := by native_decide
+    physSeams (weldChain 3 wblockConn wblockGadgets) = 6 := by decide
 
 /-- The welded block is exactly 6 time-steps tall (two 3-step layers). -/
-theorem wblock_maxK_decided : (weldChain 3 wblockConn wblockGadgets).maxK = 6 := by native_decide
+theorem wblock_maxK_decided : (weldChain 3 wblockConn wblockGadgets).maxK = 6 := by decide
 
 end FormalRV.QEC.Threader

@@ -28,10 +28,10 @@ open FormalRV.QEC.LaSre
 /-! ## §1. CATALOG CERTIFICATES — each distinct gadget proven ONCE. -/
 
 /-- The `Z̄₀Z̄₁` merge is structurally valid (proven once, reused everywhere). -/
-theorem cert_zm_valid : (lrMergeMulti [0, 1]).valid = true := by native_decide
+theorem cert_zm_valid : (lrMergeMulti [0, 1]).valid = true := by decide
 /-- …and satisfies the interior functionality (the expensive check, once). -/
 theorem cert_zm_func : (lrMergeMulti [0, 1]).funcOK (lrMergeMultiSurf [0, 1]) 3 = true := by
-  native_decide
+  decide
 
 /-! ## §2. THE SCALABLE ASSEMBLY — `chainOK` from certificates (gadget reused). -/
 
@@ -63,7 +63,7 @@ def zmPaulis : Nat → Nat → Pauli := fun s p =>
   | _ => Pauli.I
 
 theorem zmProg_ports :
-    portsOK (weldChainSurf 3 zmSurfs) zmPorts zmPaulis 3 = true := by native_decide
+    portsOK (weldChainSurf 3 zmSurfs) zmPorts zmPaulis 3 = true := by decide
 
 /-- **★ THE WHOLE CIRCUIT IS CORRECT, BUILT FROM ONE GADGET PROOF + THE BRIDGE ★**
 — the welded `Z̄₀Z̄₁ ; Z̄₀Z̄₁` program passes the complete `LaSCorrectFull` against
@@ -105,12 +105,12 @@ theorem zm4_chainOK :
     chainOK 3 3 zmConn 2 1 zm4Gadgets zm4Surfs = true := by
   simp only [zm4Gadgets, zm4Surfs, chainOK]
   simp only [cert_zm_valid, cert_zm_func]
-  native_decide
+  decide
 
 theorem zm4_ports :
     portsOK (weldChainSurf 3 zm4Surfs)
       [⟨0, 0, 0, 4, 5⟩, ⟨1, 0, 0, 4, 5⟩, ⟨0, 0, 11, 4, 5⟩, ⟨1, 0, 11, 4, 5⟩]
-      zmPaulis 3 = true := by native_decide
+      zmPaulis 3 = true := by decide
 
 /-- **★ A LARGER `Z̄₀Z̄₁`×4 PROGRAM, CERTIFIED FROM THE SAME ONE GADGET PROOF ★** —
 the welded 4-layer circuit is `LaSCorrectFull`, and (per `zm4_chainOK`) the

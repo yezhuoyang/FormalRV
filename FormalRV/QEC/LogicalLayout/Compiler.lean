@@ -119,11 +119,11 @@ def blockSurfs : List Surf := blockSchedule.map (emitSurf' 5 blockEdges blockDat
 def blockConn : List (Nat × Nat) := blockData.map (fun c => (c, 0))
 
 theorem block_chainOK :
-    chainOK 3 4 blockConn 5 1 blockGadgets blockSurfs = true := by native_decide
+    chainOK 3 4 blockConn 5 1 blockGadgets blockSurfs = true := by decide
 
 theorem block_ports :
     portsOK (weldChainSurf 3 blockSurfs) (emitPorts' blockData 2) (emitPaulis' 5 blockEdges blockData) 4
-      = true := by native_decide
+      = true := by decide
 
 /-- **★ A REAL BLOCK COMPILED END TO END ★** — `Z̄₀Z̄₂ ; Z̄₂Z̄₄` (two LONG-RANGE
 merges, OVERLAPPING so the stabilizer frame evolves, with an idle data qubit each
@@ -149,11 +149,11 @@ def wblockSurfs : List Surf := wblockSchedule.map (emitSurf' 5 wblockEdges wbloc
 def wblockConn : List (Nat × Nat) := wblockData.map (fun c => (c, 0))
 
 theorem wblock_chainOK :
-    chainOK 3 4 wblockConn 5 1 wblockGadgets wblockSurfs = true := by native_decide
+    chainOK 3 4 wblockConn 5 1 wblockGadgets wblockSurfs = true := by decide
 
 theorem wblock_ports :
     portsOK (weldChainSurf 3 wblockSurfs) (emitPorts' wblockData 2)
-      (emitPaulis' 5 wblockEdges wblockData) 4 = true := by native_decide
+      (emitPaulis' 5 wblockEdges wblockData) 4 = true := by decide
 
 /-- **★ MIXED-WEIGHT PROGRAM COMPILED END TO END ★** — a weight-3 long-range
 measurement and a weight-2, both routed by `lrMergeMulti`, frame-tracked over the

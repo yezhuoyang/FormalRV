@@ -66,11 +66,11 @@ def evo3Edges : List (Nat × Nat) := progEdges evo3Schedule
 
 theorem evo3_chainOK :
     chainOK 3 4 (threadConn 3) 3 1 (frameGadgets 3 evo3Schedule)
-      (frameSurfs 3 evo3Edges evo3Schedule) = true := by native_decide
+      (frameSurfs 3 evo3Edges evo3Schedule) = true := by decide
 
 theorem evo3_ports :
     portsOK (weldChainSurf 3 (frameSurfs 3 evo3Edges evo3Schedule))
-      (emitPorts 3 3) (emitPaulis 3 evo3Edges) 4 = true := by native_decide
+      (emitPorts 3 3) (emitPaulis 3 evo3Edges) 4 = true := by decide
 
 /-- **★ A 3-LAYER EVOLVING-FRAME PROGRAM, CERTIFIED ★**. -/
 theorem evo3_correct :
@@ -89,11 +89,11 @@ def disjEdges : List (Nat × Nat) := progEdges disjSchedule
 
 theorem disj_chainOK :
     chainOK 3 6 (threadConn 4) 4 1 (frameGadgets 4 disjSchedule)
-      (frameSurfs 4 disjEdges disjSchedule) = true := by native_decide
+      (frameSurfs 4 disjEdges disjSchedule) = true := by decide
 
 theorem disj_ports :
     portsOK (weldChainSurf 3 (frameSurfs 4 disjEdges disjSchedule))
-      (emitPorts 4 2) (emitPaulis 4 disjEdges) 6 = true := by native_decide
+      (emitPorts 4 2) (emitPaulis 4 disjEdges) 6 = true := by decide
 
 /-- **★ A TWO-COMPONENT (DISJOINT-FRAME) PROGRAM, CERTIFIED ★** — the tracker
 correctly maintains two separate joint-`Z̄` frames over the 4-patch board. -/
