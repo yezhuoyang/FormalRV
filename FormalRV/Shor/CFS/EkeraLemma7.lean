@@ -18,7 +18,11 @@
   function of the outcome `(j,k)` and the summation index `b`, NOT a per-outcome free choice; the
   good-pair hypothesis is genuinely used.  No `sorry`, no `native_decide`, no axioms beyond prelude.
 -/
-import Mathlib
+import FormalRV.Shor.CFS.ArithPrelude
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
+import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
+import Mathlib.Algebra.Order.Chebyshev
 import FormalRV.Verifier.ProofGate
 
 namespace FormalRV.CFS.EkeraLemma7
