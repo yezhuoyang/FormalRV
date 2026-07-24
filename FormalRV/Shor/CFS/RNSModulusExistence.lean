@@ -30,6 +30,9 @@
 
   No `sorry`, no `native_decide`, no axioms beyond the prelude.
 -/
+-- Dirichlet's theorem (`Nat.forall_exists_prime_gt_and_modEq`); previously reached transitively via
+-- another file's `import Mathlib`, now imported directly (the file uses it explicitly).
+import Mathlib.NumberTheory.LSeries.PrimesInAP
 import FormalRV.Shor.CFS.Assumptions
 
 namespace FormalRV.CFS

@@ -45,7 +45,30 @@
   Nothing here uses the measurement distribution — these are the standalone classical pieces the
   recon (`EKERA_OBLIGATIONS_NARROWING.md`, STEP D) isolated.
 -/
-import Mathlib
+-- Narrowed from `import Mathlib` (this was the only bare-Mathlib file in the EkeraHastad subtree;
+-- its dep chain is already narrow). Pure Finset/Int/Nat/ZMod arithmetic — no Complex/Matrix.
+import Mathlib.Data.Nat.ModEq
+import Mathlib.Data.Int.ModEq
+import Mathlib.Data.Int.GCD
+import Mathlib.Data.ZMod.Basic
+import Mathlib.Data.Nat.GCD.Basic
+import Mathlib.Data.Nat.GCD.BigOperators
+import Mathlib.Data.Nat.Prime.Basic
+import Mathlib.RingTheory.Int.Basic
+import Mathlib.FieldTheory.Finite.Basic
+import Mathlib.Data.Nat.Dist
+import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+import Mathlib.Algebra.BigOperators.Ring.Finset
+import Mathlib.Algebra.BigOperators.Fin
+import Mathlib.Algebra.Order.Ring.Abs
+import Mathlib.Algebra.Ring.Divisibility.Basic
+import Mathlib.Tactic.Ring
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.GCongr
+import Mathlib.Tactic.IntervalCases
+import Mathlib.Tactic.NormNum.Prime
 import FormalRV.Shor.EkeraHastad.EkeraHastad
 
 namespace FormalRV.Shor.EkeraHastad.EkeraCombinatorics
