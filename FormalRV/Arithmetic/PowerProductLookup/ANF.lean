@@ -16,7 +16,8 @@
   Reuses `FormalRV.BQAlgo.decodeReg` (Arithmetic/Adder.lean); no competing decoder.
   No `sorry`/`admit`/`native_decide`/new axiom.
 -/
-import Mathlib
+import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+import Mathlib.Data.Finset.Powerset
 import FormalRV.Arithmetic.Adder
 import FormalRV.Verifier.ProofGate
 
