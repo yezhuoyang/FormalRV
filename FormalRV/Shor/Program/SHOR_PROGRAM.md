@@ -56,13 +56,13 @@ gadget majChain(n, q)   -- MAJ on the triple at q+2k, ascending
   for k in 0 ..< n do
     MAJ(a=q+2·k, b=q+2·k+1, c=q+2·k+2)
 
-gadget majChainInv(n, q)   -- MAJinv on the triple at q+2(n-1-k), descending
-  for k in 0 ..< n do
-    MAJinv(a=q+2·(n-1-k), b=q+2·(n-1-k)+1, c=q+2·(n-1-k)+2)
+gadget majChainInv(n, q)   -- MAJinv on the triple at q+2k, descending k
+  for k = n-1 down to 0 do
+    MAJinv(a=q+2·k, b=q+2·k+1, c=q+2·k+2)
 
-gadget umaChainRev(n, q)   -- UMA on the triple at q+2(n-1-k), descending
-  for k in 0 ..< n do
-    UMA(a=q+2·(n-1-k), b=q+2·(n-1-k)+1, c=q+2·(n-1-k)+2)
+gadget umaChainRev(n, q)   -- UMA on the triple at q+2k, descending k
+  for k = n-1 down to 0 do
+    UMA(a=q+2·k, b=q+2·k+1, c=q+2·k+2)
 
 gadget adder(n, q)   -- n-bit Cuccaro ripple-carry adder at q
   majChain(n=n, q=q)
@@ -169,10 +169,10 @@ for j in 0 ..< m do
               CX(2+2·k+2, 2+2·k+1)
               CX(2+2·k+2, 2+2·k)
               CCX(2+2·k, 2+2·k+1, 2+2·k+2)
-            for k in 0 ..< bits do
-              CCX(2+2·(bits-1-k), 2+2·(bits-1-k)+1, 2+2·(bits-1-k)+2)
-              CX(2+2·(bits-1-k)+2, 2+2·(bits-1-k))
-              CX(2+2·(bits-1-k), 2+2·(bits-1-k)+1)
+            for k = bits-1 down to 0 do
+              CCX(2+2·k, 2+2·k+1, 2+2·k+2)
+              CX(2+2·k+2, 2+2·k)
+              CX(2+2·k, 2+2·k+1)
             for b in 0 ..< bits do
               if bit b of ((a^(2^(m-1-j)) mod N)·2^(w)) mod N:
                 CX(2+2·bits+1+w, 2+2·b+2)
@@ -184,10 +184,10 @@ for j in 0 ..< m do
               CX(2+2·k+2, 2+2·k)
               CCX(2+2·k, 2+2·k+1, 2+2·k+2)
             CX(2+2·bits, 1)
-            for k in 0 ..< bits do
-              CCX(2+2·(bits-1-k), 2+2·(bits-1-k)+1, 2+2·(bits-1-k)+2)
-              CX(2+2·(bits-1-k)+2, 2+2·(bits-1-k))
-              CX(2+2·(bits-1-k)+2, 2+2·(bits-1-k)+1)
+            for k = bits-1 down to 0 do
+              CCX(2+2·k, 2+2·k+1, 2+2·k+2)
+              CX(2+2·k+2, 2+2·k)
+              CX(2+2·k+2, 2+2·k+1)
             for b in 0 ..< bits do
               if bit b of 2^(bits)-N:
                 X(2+2·b+2)
@@ -198,10 +198,10 @@ for j in 0 ..< m do
               CX(2+2·k+2, 2+2·k+1)
               CX(2+2·k+2, 2+2·k)
               CCX(2+2·k, 2+2·k+1, 2+2·k+2)
-            for k in 0 ..< bits do
-              CCX(2+2·(bits-1-k), 2+2·(bits-1-k)+1, 2+2·(bits-1-k)+2)
-              CX(2+2·(bits-1-k)+2, 2+2·(bits-1-k))
-              CX(2+2·(bits-1-k), 2+2·(bits-1-k)+1)
+            for k = bits-1 down to 0 do
+              CCX(2+2·k, 2+2·k+1, 2+2·k+2)
+              CX(2+2·k+2, 2+2·k)
+              CX(2+2·k, 2+2·k+1)
             for b in 0 ..< bits do
               if bit b of 2^(bits)-N:
                 CX(1, 2+2·b+2)
@@ -213,10 +213,10 @@ for j in 0 ..< m do
               CX(2+2·k+2, 2+2·k)
               CCX(2+2·k, 2+2·k+1, 2+2·k+2)
             CX(2+2·bits, 1)
-            for k in 0 ..< bits do
-              CCX(2+2·(bits-1-k), 2+2·(bits-1-k)+1, 2+2·(bits-1-k)+2)
-              CX(2+2·(bits-1-k)+2, 2+2·(bits-1-k))
-              CX(2+2·(bits-1-k)+2, 2+2·(bits-1-k)+1)
+            for k = bits-1 down to 0 do
+              CCX(2+2·k, 2+2·k+1, 2+2·k+2)
+              CX(2+2·k+2, 2+2·k)
+              CX(2+2·k+2, 2+2·k+1)
             for b in 0 ..< bits do
               if bit b of 2^(bits)-((a^(2^(m-1-j)) mod N)·2^(w)) mod N:
                 CX(2+2·bits+1+w, 2+2·b+2)
@@ -234,10 +234,10 @@ for j in 0 ..< m do
               CX(2+2·k+2, 2+2·k+1)
               CX(2+2·k+2, 2+2·k)
               CCX(2+2·k, 2+2·k+1, 2+2·k+2)
-            for k in 0 ..< bits do
-              CCX(2+2·(bits-1-k), 2+2·(bits-1-k)+1, 2+2·(bits-1-k)+2)
-              CX(2+2·(bits-1-k)+2, 2+2·(bits-1-k))
-              CX(2+2·(bits-1-k), 2+2·(bits-1-k)+1)
+            for k = bits-1 down to 0 do
+              CCX(2+2·k, 2+2·k+1, 2+2·k+2)
+              CX(2+2·k+2, 2+2·k)
+              CX(2+2·k, 2+2·k+1)
             for b in 0 ..< bits do
               if bit b of (((N-ainv^(2^(m-1-j)) mod N) mod N)·2^(w)) mod N:
                 CX(2+2·bits+1+w, 2+2·b+2)
@@ -249,10 +249,10 @@ for j in 0 ..< m do
               CX(2+2·k+2, 2+2·k)
               CCX(2+2·k, 2+2·k+1, 2+2·k+2)
             CX(2+2·bits, 1)
-            for k in 0 ..< bits do
-              CCX(2+2·(bits-1-k), 2+2·(bits-1-k)+1, 2+2·(bits-1-k)+2)
-              CX(2+2·(bits-1-k)+2, 2+2·(bits-1-k))
-              CX(2+2·(bits-1-k)+2, 2+2·(bits-1-k)+1)
+            for k = bits-1 down to 0 do
+              CCX(2+2·k, 2+2·k+1, 2+2·k+2)
+              CX(2+2·k+2, 2+2·k)
+              CX(2+2·k+2, 2+2·k+1)
             for b in 0 ..< bits do
               if bit b of 2^(bits)-N:
                 X(2+2·b+2)
@@ -263,10 +263,10 @@ for j in 0 ..< m do
               CX(2+2·k+2, 2+2·k+1)
               CX(2+2·k+2, 2+2·k)
               CCX(2+2·k, 2+2·k+1, 2+2·k+2)
-            for k in 0 ..< bits do
-              CCX(2+2·(bits-1-k), 2+2·(bits-1-k)+1, 2+2·(bits-1-k)+2)
-              CX(2+2·(bits-1-k)+2, 2+2·(bits-1-k))
-              CX(2+2·(bits-1-k), 2+2·(bits-1-k)+1)
+            for k = bits-1 down to 0 do
+              CCX(2+2·k, 2+2·k+1, 2+2·k+2)
+              CX(2+2·k+2, 2+2·k)
+              CX(2+2·k, 2+2·k+1)
             for b in 0 ..< bits do
               if bit b of 2^(bits)-N:
                 CX(1, 2+2·b+2)
@@ -278,10 +278,10 @@ for j in 0 ..< m do
               CX(2+2·k+2, 2+2·k)
               CCX(2+2·k, 2+2·k+1, 2+2·k+2)
             CX(2+2·bits, 1)
-            for k in 0 ..< bits do
-              CCX(2+2·(bits-1-k), 2+2·(bits-1-k)+1, 2+2·(bits-1-k)+2)
-              CX(2+2·(bits-1-k)+2, 2+2·(bits-1-k))
-              CX(2+2·(bits-1-k)+2, 2+2·(bits-1-k)+1)
+            for k = bits-1 down to 0 do
+              CCX(2+2·k, 2+2·k+1, 2+2·k+2)
+              CX(2+2·k+2, 2+2·k)
+              CX(2+2·k+2, 2+2·k+1)
             for b in 0 ..< bits do
               if bit b of 2^(bits)-(((N-ainv^(2^(m-1-j)) mod N) mod N)·2^(w)) mod N:
                 CX(2+2·bits+1+w, 2+2·b+2)

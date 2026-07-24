@@ -63,16 +63,16 @@ def shorGadgets : GadgetEnv :=
                 (gcall "MAJ" [ add (v "q") (mul n2 (v "k"))
                              , add (add (v "q") (mul n2 (v "k"))) n1
                              , add (add (v "q") (mul n2 (v "k"))) n2 ]) }
-  , { name := "majChainInv", params := ["n","q"], doc := "MAJinv on the triple at q+2(n-1-k), descending",
-      body := forRange "k" n0 (v "n")
-                (gcall "MAJinv" [ add (v "q") (mul n2 (sub (sub (v "n") n1) (v "k")))
-                                , add (add (v "q") (mul n2 (sub (sub (v "n") n1) (v "k")))) n1
-                                , add (add (v "q") (mul n2 (sub (sub (v "n") n1) (v "k")))) n2 ]) }
-  , { name := "umaChainRev", params := ["n","q"], doc := "UMA on the triple at q+2(n-1-k), descending",
-      body := forRange "k" n0 (v "n")
-                (gcall "UMA" [ add (v "q") (mul n2 (sub (sub (v "n") n1) (v "k")))
-                             , add (add (v "q") (mul n2 (sub (sub (v "n") n1) (v "k")))) n1
-                             , add (add (v "q") (mul n2 (sub (sub (v "n") n1) (v "k")))) n2 ]) }
+  , { name := "majChainInv", params := ["n","q"], doc := "MAJinv on the triple at q+2k, descending k",
+      body := forRangeDown "k" (v "n")
+                (gcall "MAJinv" [ add (v "q") (mul n2 (v "k"))
+                                , add (add (v "q") (mul n2 (v "k"))) n1
+                                , add (add (v "q") (mul n2 (v "k"))) n2 ]) }
+  , { name := "umaChainRev", params := ["n","q"], doc := "UMA on the triple at q+2k, descending k",
+      body := forRangeDown "k" (v "n")
+                (gcall "UMA" [ add (v "q") (mul n2 (v "k"))
+                             , add (add (v "q") (mul n2 (v "k"))) n1
+                             , add (add (v "q") (mul n2 (v "k"))) n2 ]) }
 
     -- ── THE adder ──
   , { name := "adder", params := ["n","q"], doc := "n-bit Cuccaro ripple-carry adder at q",
