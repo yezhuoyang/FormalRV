@@ -39,7 +39,12 @@
   Self-contained Mathlib lemmas (no FormalRV deps).  Kernel-clean: no `sorry`, no
   `native_decide`, no axioms beyond the prelude.  De-risked via 3 parallel verified attempts.
 -/
-import Mathlib
+-- Narrowed from `import Mathlib` (clean leaf: only Mathlib was imported). Needs ZMod + additive
+-- characters (AddChar.zmodChar) + roots of unity + ℂ (via AddCharacter), Matrix multiplication,
+-- and Finset big-operators (∑ / Equiv.sum_comp reindex).
+import Mathlib.NumberTheory.LegendreSymbol.AddCharacter
+import Mathlib.Data.Matrix.Mul
+import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
 namespace FormalRV.Shor.GidneyInPlace.CosetEigenstateShift
 
