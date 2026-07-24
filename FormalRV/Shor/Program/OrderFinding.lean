@@ -23,14 +23,14 @@ open FormalRV.ShorLanguage
     qubit `i` apply `controlled-U^(2^i)`, inverse-QFT, measure. A CLOSED, PARAMETRIC term:
     the register size `m` and loop variable `i` are symbolic. FROZEN. -/
 def orderFindingProgram : ShorProg :=
-  .prepare ⨾ .forRange "i" (.var "m") (.cmul (.var "i")) ⨾ .iqft ⨾ .measure
+  .prepare ⨾ .forRange "i" (.lit 0) (.var "m") (.cmul (.var "i")) ⨾ .iqft ⨾ .measure
 
 /-- **Structural shape** (proven piece 1): the program is exactly prepare, the `i`-loop of
-    `controlled-U^(2^i)` over `m`, inverse-QFT, measure — checkable by `rfl`. The `controlled-U`
-    call is inside the `forRange "i" … m` loop, indexed by `i` — this is what makes it
-    *order finding*. -/
+    `controlled-U^(2^i)` over `0 ..< m`, inverse-QFT, measure — checkable by `rfl`. The
+    `controlled-U` call is inside the `forRange "i" 0 m` loop, indexed by `i` — this is what makes
+    it *order finding*. -/
 theorem orderFindingProgram_shape :
     orderFindingProgram
-      = (.prepare ⨾ .forRange "i" (.var "m") (.cmul (.var "i")) ⨾ .iqft ⨾ .measure) := rfl
+      = (.prepare ⨾ .forRange "i" (.lit 0) (.var "m") (.cmul (.var "i")) ⨾ .iqft ⨾ .measure) := rfl
 
 end FormalRV.Shor.Program
