@@ -49,6 +49,8 @@ def GExpr.eval (env : List (String × Nat)) : GExpr → Nat
 def GExpr.prettyP (paren : Bool) : GExpr → String
   | .var s   => s
   | .lit n   => toString n
+  | .add (.lit 0) b => b.prettyP paren          -- display-only: drop `0 +`
+  | .add a (.lit 0) => a.prettyP paren          -- display-only: drop `+ 0`
   | .add a b => (if paren then "(" else "") ++ a.prettyP false ++ "+" ++ b.prettyP false ++ (if paren then ")" else "")
   | .sub a b => (if paren then "(" else "") ++ a.prettyP false ++ "-" ++ b.prettyP false ++ (if paren then ")" else "")
   | .mul a b => a.prettyP true ++ "·" ++ b.prettyP true
@@ -58,6 +60,25 @@ def GExpr.prettyP (paren : Bool) : GExpr → String
 
 /-- Render an index expression (with correct operator precedence). -/
 def GExpr.pretty (e : GExpr) : String := e.prettyP false
+
+/-- Predicates over PARAMETERS (not qubit values): the repo's gadget definitions branch on the bits
+    of a constant (`cond (c.testBit n) …`) and on `c = 0`, so the language must express that. -/
+inductive GPred where
+  /-- Bit `n` of the constant `c` is set. -/
+  | testBit (c n : GExpr)
+  /-- The parameter is zero. -/
+  | isZero (e : GExpr)
+deriving Repr, DecidableEq
+
+/-- Evaluate a parameter predicate. -/
+def GPred.eval (env : List (String × Nat)) : GPred → Bool
+  | .testBit c n => (c.eval env).testBit (n.eval env)
+  | .isZero e    => e.eval env == 0
+
+/-- Render a parameter predicate. -/
+def GPred.pretty : GPred → String
+  | .testBit c n => "bit " ++ n.pretty ++ " of " ++ c.pretty
+  | .isZero e    => e.pretty ++ " = 0"
 
 /-- The general parametric quantum-circuit language. Directly recursive ⇒ `Repr` derives. -/
 inductive Circ where
@@ -76,6 +97,8 @@ inductive Circ where
   | prim (name : String) (args : List GExpr)
   /-- `body`, all controlled by qubit `control`. -/
   | ctrl (control : GExpr) (body : Circ)
+  /-- Branch on a PARAMETER predicate (structure depends on the constant, not on qubit values). -/
+  | ite (cond : GPred) (thenB elseB : Circ)
   /-- Sequential composition. -/
   | seq (a b : Circ)
   /-- `for loopVar in lo ..< hi do body`. -/
@@ -99,6 +122,7 @@ def Circ.applyNat (env : List (String × Nat)) : Circ → (Nat → Bool) → (Na
   | .mz q,       f => setBit f (q.eval env) false
   | .prim _ _,   f => f
   | .ctrl c b,   f => if f (c.eval env) then b.applyNat env f else f
+  | .ite p a b,  f => if p.eval env then a.applyNat env f else b.applyNat env f
   | .seq a b,    f => b.applyNat env (a.applyNat env f)
   | .forRange v lo hi b, f =>
       (List.range (hi.eval env - lo.eval env)).foldl
@@ -113,6 +137,10 @@ def Circ.render (ind : String) : Circ → List String
   | .mz q        => [ind ++ "measure→reset(" ++ q.pretty ++ ")"]
   | .prim n args => [ind ++ n ++ "(" ++ String.intercalate ", " (args.map GExpr.pretty) ++ ")"]
   | .ctrl c b    => (ind ++ "controlled by qubit " ++ c.pretty ++ ":") :: Circ.render (ind ++ "  ") b
+  | .ite p a .skip => (ind ++ "if " ++ p.pretty ++ ":") :: Circ.render (ind ++ "  ") a
+  | .ite p .skip b => (ind ++ "unless " ++ p.pretty ++ ":") :: Circ.render (ind ++ "  ") b
+  | .ite p a b   => ((ind ++ "if " ++ p.pretty ++ ":") :: Circ.render (ind ++ "  ") a)
+                      ++ ((ind ++ "else:") :: Circ.render (ind ++ "  ") b)
   | .seq a b     => Circ.render ind a ++ Circ.render ind b
   | .forRange v lo hi b =>
       (ind ++ "for " ++ v ++ " in " ++ lo.pretty ++ " ..< " ++ hi.pretty ++ " do")
@@ -120,5 +148,20 @@ def Circ.render (ind : String) : Circ → List String
 
 /-- Human-auditable rendering. -/
 def Circ.pretty (c : Circ) : String := String.intercalate "\n" (c.render "")
+
+/-- Embed a program into a larger register by shifting every QUBIT index up by `off` (loop bounds
+    and `prim` parameters are not qubit indices and are left alone). Mirrors the repo's
+    `Gate.shift`. -/
+def Circ.shift (off : GExpr) : Circ → Circ
+  | .skip        => .skip
+  | .X q         => .X (.add off q)
+  | .CX a b      => .CX (.add off a) (.add off b)
+  | .CCX a b c   => .CCX (.add off a) (.add off b) (.add off c)
+  | .mz q        => .mz (.add off q)
+  | .prim n args => .prim n args
+  | .ctrl c b    => .ctrl (.add off c) (b.shift off)
+  | .ite p a b   => .ite p (a.shift off) (b.shift off)
+  | .seq a b     => .seq (a.shift off) (b.shift off)
+  | .forRange v lo hi b => .forRange v lo hi (b.shift off)
 
 end FormalRV.Shor.Program.GateLang
