@@ -53,10 +53,10 @@ def GExpr.prettyP (paren : Bool) : GExpr → String
   | .add a (.lit 0) => a.prettyP paren          -- display-only: drop `+ 0`
   | .add a b => (if paren then "(" else "") ++ a.prettyP false ++ "+" ++ b.prettyP false ++ (if paren then ")" else "")
   | .sub a b => (if paren then "(" else "") ++ a.prettyP false ++ "-" ++ b.prettyP false ++ (if paren then ")" else "")
-  | .mul a b => a.prettyP true ++ "·" ++ b.prettyP true
-  | .div a b => a.prettyP true ++ "/" ++ b.prettyP true
+  | .mul a b => (if paren then "(" else "") ++ a.prettyP true ++ "·" ++ b.prettyP true ++ (if paren then ")" else "")
+  | .div a b => (if paren then "(" else "") ++ a.prettyP true ++ "/" ++ b.prettyP true ++ (if paren then ")" else "")
   | .pow a b => a.prettyP true ++ "^(" ++ b.prettyP false ++ ")"
-  | .mod a b => a.prettyP true ++ " mod " ++ b.prettyP true
+  | .mod a b => (if paren then "(" else "") ++ a.prettyP true ++ " mod " ++ b.prettyP true ++ (if paren then ")" else "")
 
 /-- Render an index expression (with correct operator precedence). -/
 def GExpr.pretty (e : GExpr) : String := e.prettyP false
