@@ -106,8 +106,12 @@ inductive Circ where
   | ite (cond : GPred) (thenB elseB : Circ)
   /-- Sequential composition. -/
   | seq (a b : Circ)
-  /-- `for loopVar in lo ..< hi do body`. -/
+  /-- `for loopVar in lo ..< hi do body` — ACCUMULATE shape when translated to `Gate`:
+      `((I ; cell₀) ; cell₁) ; …` (the repo's `aux (k+1) = seq (aux k) (cell k)` idiom). -/
   | forRange (loopVar : String) (lo hi : GExpr) (body : Circ)
+  /-- Same loop, HEAD-FIRST shape when translated to `Gate`: `cell₀ ; (cell₁ ; (… ; I))`
+      (the repo's `chain (n+1) q = seq (cell q) (chain n (q+2))` idiom). Identical in action. -/
+  | forRangeH (loopVar : String) (lo hi : GExpr) (body : Circ)
 deriving Repr, DecidableEq
 
 @[inherit_doc] infixr:25 " ⨾ " => Circ.seq
@@ -133,6 +137,9 @@ def Circ.applyNat (env : List (String × Nat)) : Circ → (Nat → Bool) → (Na
   | .forRange v lo hi b, f =>
       (List.range (hi.eval env - lo.eval env)).foldl
         (fun acc k => b.applyNat ((v, lo.eval env + k) :: env) acc) f
+  | .forRangeH v lo hi b, f =>
+      (List.range (hi.eval env - lo.eval env)).foldl
+        (fun acc k => b.applyNat ((v, lo.eval env + k) :: env) acc) f
 
 /-- **Translation into the repo's `Gate` IR** (the reversible fragment). `forRange` builds the
     accumulate shape `((I ; cell₀) ; cell₁) ; …`, which is exactly how the repo's loop gadgets
@@ -152,6 +159,9 @@ def Circ.toGate (env : List (String × Nat)) : Circ → FormalRV.Framework.Gate
   | .forRange v lo hi b =>
       (List.range (hi.eval env - lo.eval env)).foldl
         (fun acc k => .seq acc (b.toGate ((v, lo.eval env + k) :: env))) .I
+  | .forRangeH v lo hi b =>
+      (List.range (hi.eval env - lo.eval env)).foldr
+        (fun k acc => .seq (b.toGate ((v, lo.eval env + k) :: env)) acc) .I
 
 /-- Render a program to lines (structural; flattens `seq`, drops `skip`). -/
 def Circ.render (ind : String) : Circ → List String
@@ -168,6 +178,9 @@ def Circ.render (ind : String) : Circ → List String
   | .ite p a b   => ((ind ++ "if " ++ p.pretty ++ ":") :: Circ.render (ind ++ "  ") a)
                       ++ ((ind ++ "else:") :: Circ.render (ind ++ "  ") b)
   | .seq a b     => Circ.render ind a ++ Circ.render ind b
+  | .forRangeH v lo hi b =>
+      (ind ++ "for " ++ v ++ " in " ++ lo.pretty ++ " ..< " ++ hi.pretty ++ " do")
+        :: Circ.render (ind ++ "  ") b
   | .forRange v lo hi b =>
       (ind ++ "for " ++ v ++ " in " ++ lo.pretty ++ " ..< " ++ hi.pretty ++ " do")
         :: Circ.render (ind ++ "  ") b
@@ -190,6 +203,7 @@ def Circ.shift (off : GExpr) : Circ → Circ
   | .ite p a b   => .ite p (a.shift off) (b.shift off)
   | .seq a b     => .seq (a.shift off) (b.shift off)
   | .forRange v lo hi b => .forRange v lo hi (b.shift off)
+  | .forRangeH v lo hi b => .forRangeH v lo hi (b.shift off)
 
 
 /-! ## Gadget definitions: named, reusable, precisely defined sub-circuits.
@@ -233,6 +247,8 @@ def Circ.substE (σ : List (String × GExpr)) : Circ → Circ
   | .seq a b     => .seq (a.substE σ) (b.substE σ)
   | .forRange v lo hi b =>
       .forRange v (lo.subst σ) (hi.subst σ) (b.substE (σ.filter (fun p => p.1 != v)))
+  | .forRangeH v lo hi b =>
+      .forRangeH v (lo.subst σ) (hi.subst σ) (b.substE (σ.filter (fun p => p.1 != v)))
 
 /-- A named gadget: formal parameters + body. -/
 structure GadgetDef where
@@ -259,6 +275,7 @@ def Circ.expand1 (genv : GadgetEnv) : Circ → Circ
   | .ite p a b   => .ite p (a.expand1 genv) (b.expand1 genv)
   | .seq a b     => .seq (a.expand1 genv) (b.expand1 genv)
   | .forRange v lo hi b => .forRange v lo hi (b.expand1 genv)
+  | .forRangeH v lo hi b => .forRangeH v lo hi (b.expand1 genv)
   | c            => c
 
 /-- Inline calls to depth `fuel` (the library is non-recursive; fuel bounds the nesting depth). -/
@@ -287,6 +304,9 @@ def Circ.renderG (genv : GadgetEnv) (ind : String) : Circ → List String
   | .ite p a b     => ((ind ++ "if " ++ p.pretty ++ ":") :: Circ.renderG genv (ind ++ "  ") a)
                         ++ ((ind ++ "else:") :: Circ.renderG genv (ind ++ "  ") b)
   | .seq a b       => Circ.renderG genv ind a ++ Circ.renderG genv ind b
+  | .forRangeH v lo hi b =>
+      (ind ++ "for " ++ v ++ " in " ++ lo.pretty ++ " ..< " ++ hi.pretty ++ " do")
+        :: Circ.renderG genv (ind ++ "  ") b
   | .forRange v lo hi b =>
       (ind ++ "for " ++ v ++ " in " ++ lo.pretty ++ " ..< " ++ hi.pretty ++ " do")
         :: Circ.renderG genv (ind ++ "  ") b
@@ -302,6 +322,7 @@ def Circ.noCall : Circ → Bool
   | .ite _ a b        => a.noCall && b.noCall
   | .seq a b          => a.noCall && b.noCall
   | .forRange _ _ _ b => b.noCall
+  | .forRangeH _ _ _ b => b.noCall
   | _                 => true
 
 /-- Print the whole gadget library: each gadget's signature, doc, and body (bodies themselves
