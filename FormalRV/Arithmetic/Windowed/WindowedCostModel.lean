@@ -50,7 +50,11 @@
   reported `0.2 n_e n²`.  We use the correct `2^{g_exp+g_mul}`.
 -/
 import Mathlib.Data.Rat.Defs
-import Mathlib.Tactic
+import Mathlib.Tactic.Ring
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.FieldSimp
 
 namespace FormalRV.Shor.WindowedCostModel
 
