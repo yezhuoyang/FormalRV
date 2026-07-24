@@ -14,6 +14,7 @@
 import FormalRV.Shor.Program.Gadgets
 import FormalRV.Arithmetic.Cuccaro.CuccaroAdderDef
 import FormalRV.Arithmetic.Correctness
+import FormalRV.Arithmetic.Cuccaro.CuccaroAddConst
 
 namespace FormalRV.Shor.Program.Equiv
 
@@ -109,7 +110,6 @@ theorem majChain_represents (n q : Nat) :
     (fun _ => rfl) (fun _ _ => rfl) (fun _ _ => rfl) n q f
   simpa using h
 
-end FormalRV.Shor.Program.Equiv
 
 /-! ## Remaining obligations (the path to full transfer)
 
@@ -142,5 +142,39 @@ Note the `ctrl` constructor never appears inside the arithmetic gadgets (the rep
 applies control at the `BaseUCom` level, above `Gate`), so no `ctrl` rule is needed for this transfer.
 -/
 
+
+/-! ## SYNTACTIC equivalence: the AST translates to the repo's exact `Gate` term.
+
+`Circ.toGate` builds the accumulate shape `((I ; cell₀) ; cell₁) ; …`, which is precisely how the
+repo's loop gadgets recurse (`aux 0 = I`, `aux (k+1) = seq (aux k) (cell k)`). For those gadgets the
+AST and the repo term are therefore EQUAL AS TERMS, not merely equal in action. -/
+
+/-- AST `prepConst` at concrete parameters (what the gadget library expands to). -/
+def cPrepConst (bits q c : Nat) : Circ :=
+  .forRange "b" (.lit 0) (.lit bits)
+    (.ite (GPred.testBit (.lit c) (.var "b"))
+      (.X (.add (.add (.lit q) (.mul (.lit 2) (.var "b"))) (.lit 2))) .skip)
+
+/-- **Syntactic equality**: `toGate (AST prepConst) = cuccaro_prepareConstRead`, as `Gate` TERMS. -/
+theorem prepConst_toGate (bits q c : Nat) :
+    Circ.toGate [] (cPrepConst bits q c) = cuccaro_prepareConstRead bits q c := by
+  induction bits with
+  | zero => rfl
+  | succ k ih =>
+      show (List.range (k+1)).foldl _ Gate.I = _
+      rw [List.range_succ, List.foldl_append]
+      show Gate.seq (Circ.toGate [] (cPrepConst k q c)) _ = _
+      rw [ih]
+      show Gate.seq (cuccaro_prepareConstRead k q c) _
+             = Gate.seq (cuccaro_prepareConstRead k q c)
+                 (cond (c.testBit k) (Gate.X (q + 2 * k + 2)) Gate.I)
+      congr 1
+      simp only [Circ.toGate, GPred.eval, GExpr.eval, Nat.zero_add]
+      cases h : c.testBit k <;> simp [h]
+
+
+end FormalRV.Shor.Program.Equiv
+#print axioms FormalRV.Shor.Program.Equiv.prepConst_toGate
 #print axioms FormalRV.Shor.Program.Equiv.majChain_represents
 #print axioms FormalRV.Shor.Program.Equiv.foldl_range_stride2
+

@@ -19,6 +19,8 @@
   DEFINE and prove the arithmetic gadgets. The full superposition/QFT semantics (for the QPE success
   bound) is a separate matrix-level denotation over the same syntax (future layer).
 -/
+import FormalRV.Core.Gate
+
 namespace FormalRV.Shor.Program.GateLang
 
 /-- Symbolic index/parameter expressions (explicit syntax; the arithmetic gadgets and the Gidney
@@ -131,6 +133,25 @@ def Circ.applyNat (env : List (String × Nat)) : Circ → (Nat → Bool) → (Na
   | .forRange v lo hi b, f =>
       (List.range (hi.eval env - lo.eval env)).foldl
         (fun acc k => b.applyNat ((v, lo.eval env + k) :: env) acc) f
+
+/-- **Translation into the repo's `Gate` IR** (the reversible fragment). `forRange` builds the
+    accumulate shape `((I ; cell₀) ; cell₁) ; …`, which is exactly how the repo's loop gadgets
+    recurse (`aux (k+1) = seq (aux k) (cell k)`, `aux 0 = I`). `mz`/`prim` have no `Gate`
+    counterpart and map to `I`; `call` must be `expand`ed before translating. -/
+def Circ.toGate (env : List (String × Nat)) : Circ → FormalRV.Framework.Gate
+  | .skip        => .I
+  | .X q         => .X (q.eval env)
+  | .CX a b      => .CX (a.eval env) (b.eval env)
+  | .CCX a b c   => .CCX (a.eval env) (b.eval env) (c.eval env)
+  | .mz _        => .I
+  | .prim _ _    => .I
+  | .call _ _    => .I
+  | .ctrl _ b    => b.toGate env
+  | .ite p a b   => if p.eval env then a.toGate env else b.toGate env
+  | .seq a b     => .seq (a.toGate env) (b.toGate env)
+  | .forRange v lo hi b =>
+      (List.range (hi.eval env - lo.eval env)).foldl
+        (fun acc k => .seq acc (b.toGate ((v, lo.eval env + k) :: env))) .I
 
 /-- Render a program to lines (structural; flattens `seq`, drops `skip`). -/
 def Circ.render (ind : String) : Circ → List String
