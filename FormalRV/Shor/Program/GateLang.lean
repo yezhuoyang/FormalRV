@@ -111,7 +111,7 @@ deriving Repr, DecidableEq
 @[inherit_doc] infixr:25 " ⨾ " => Circ.seq
 
 /-- Update a basis state at one qubit (core-only; keeps this module Mathlib-free). -/
-def setBit (f : Nat → Bool) (q : Nat) (b : Bool) : Nat → Bool := fun i => if i == q then b else f i
+def setBit (f : Nat → Bool) (q : Nat) (b : Bool) : Nat → Bool := fun i => if i = q then b else f i
 
 /-- **Basis-state semantics** (reversible + measure-reset): how a program acts on a computational
     basis state `f : Nat → Bool`. This is the denotation the arithmetic-gadget proofs use. `prim`
@@ -120,8 +120,8 @@ def setBit (f : Nat → Bool) (q : Nat) (b : Bool) : Nat → Bool := fun i => if
 def Circ.applyNat (env : List (String × Nat)) : Circ → (Nat → Bool) → (Nat → Bool)
   | .skip,       f => f
   | .X q,        f => setBit f (q.eval env) (!(f (q.eval env)))
-  | .CX a b,     f => if f (a.eval env) then setBit f (b.eval env) (!(f (b.eval env))) else f
-  | .CCX a b c,  f => if f (a.eval env) && f (b.eval env) then setBit f (c.eval env) (!(f (c.eval env))) else f
+  | .CX a b,     f => setBit f (b.eval env) (xor (f (b.eval env)) (f (a.eval env)))
+  | .CCX a b c,  f => setBit f (c.eval env) (xor (f (c.eval env)) (f (a.eval env) && f (b.eval env)))
   | .mz q,       f => setBit f (q.eval env) false
   | .prim _ _,   f => f
   | .call _ _,   f => f   -- a call has no meaning until inlined: semantics = `applyNat ∘ expand`

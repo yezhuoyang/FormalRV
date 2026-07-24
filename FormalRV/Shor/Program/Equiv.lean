@@ -1,0 +1,115 @@
+/-
+  FormalRV.Shor.Program.Equiv — the AST ≡ repo-gate bridge.
+
+  Goal: show the AST gadgets act on basis states exactly like the repo's proven `Gate` objects, so
+  the existing correctness proofs (`modmult_correct`, `ModMulImpl`,
+  `Shor_correct_parametric_modmult`, …) transfer to the AST program with no re-proving.
+
+  Notion of equivalence: `Represents env c g := ∀ f, c.applyNat env f = Gate.applyNat g f`.
+  SEMANTIC (not syntactic) equality is the right notion: the repo builds its loops with BOTH
+  associations — `cuccaro_maj_chain` recurses head-first (right-assoc, `I` at the end) while
+  `modmult_prefix_gate` recurses tail-first (left-assoc, `I` at the start) — so no single `forRange`
+  translation can match both as raw terms, while `Gate.seq` associativity is semantically irrelevant.
+-/
+import FormalRV.Shor.Program.Gadgets
+import FormalRV.Arithmetic.Cuccaro.CuccaroAdderDef
+import FormalRV.Arithmetic.Correctness
+
+namespace FormalRV.Shor.Program.Equiv
+
+open FormalRV.Shor.Program.GateLang FormalRV.Shor.Program.Gadgets
+open FormalRV.Framework FormalRV.BQAlgo
+
+/-- The AST program `c` (under `env`) acts on basis states exactly like the repo gate `g`. -/
+def Represents (env : List (String × Nat)) (c : Circ) (g : Gate) : Prop :=
+  ∀ f, Circ.applyNat env c f = Gate.applyNat g f
+
+/-! ## The language's state update IS the repo's `update` (definitional). -/
+
+theorem setBit_eq_update (f : Nat → Bool) (q : Nat) (b : Bool) : setBit f q b = update f q b := rfl
+
+/-! ## Elementary gates and composition -/
+
+theorem represents_skip (env) : Represents env .skip Gate.I := fun _ => rfl
+
+theorem represents_X (env) (e : GExpr) : Represents env (.X e) (Gate.X (e.eval env)) := fun _ => rfl
+
+theorem represents_CX (env) (a b : GExpr) :
+    Represents env (.CX a b) (Gate.CX (a.eval env) (b.eval env)) := fun _ => rfl
+
+theorem represents_CCX (env) (a b c : GExpr) :
+    Represents env (.CCX a b c) (Gate.CCX (a.eval env) (b.eval env) (c.eval env)) := fun _ => rfl
+
+theorem represents_seq {env c₁ c₂ g₁ g₂}
+    (h₁ : Represents env c₁ g₁) (h₂ : Represents env c₂ g₂) :
+    Represents env (c₁ ⨾ c₂) (Gate.seq g₁ g₂) := by
+  intro f
+  show Circ.applyNat env c₂ (Circ.applyNat env c₁ f) = Gate.applyNat g₂ (Gate.applyNat g₁ f)
+  rw [h₁, h₂]
+
+/-! ## The loop rule.
+
+`forRange` folds LEFT over `List.range n`, i.e. it applies index `0` first — matching the repo's
+head-first chain recursion `chain (n+1) q = cell q ; chain n (q+2)`. The lemma below is the reusable
+bridge between the two, stated for an arbitrary per-index step function. -/
+
+/-- A left fold over `range n` whose step is re-based by `+2` equals the repo's head-first
+    two-step-stride recursion. This is THE loop-shape lemma the chain gadgets need. -/
+theorem foldl_range_stride2
+    (step : Nat → (Nat → Bool) → (Nat → Bool)) (cell : Nat → Gate) (rec : Nat → Nat → Gate)
+    (hrec0 : ∀ q, rec 0 q = Gate.I)
+    (hrecS : ∀ n q, rec (n+1) q = Gate.seq (cell q) (rec n (q+2)))
+    (hcell : ∀ q f, Gate.applyNat (cell q) f = step q f) :
+    ∀ (n q : Nat) (f : Nat → Bool),
+      (List.range n).foldl (fun acc k => step (q + 2*k) acc) f = Gate.applyNat (rec n q) f := by
+  intro n
+  induction n with
+  | zero => intro q f; rw [hrec0]; rfl
+  | succ k ih =>
+      intro q f
+      rw [List.range_succ_eq_map, List.foldl_cons, List.foldl_map, hrecS]
+      have hb : (fun (acc : Nat → Bool) (j : Nat) => step (q + 2 * (j+1)) acc)
+              = (fun (acc : Nat → Bool) (j : Nat) => step ((q+2) + 2*j) acc) := by
+        funext acc j
+        have : q + 2 * (j+1) = (q+2) + 2*j := by omega
+        rw [this]
+      show (List.range k).foldl (fun acc j => step (q + 2 * (Nat.succ j)) acc) (step (q + 2*0) f)
+             = Gate.applyNat (rec k (q+2)) (Gate.applyNat (cell q) f)
+      rw [hcell]
+      simp only [Nat.succ_eq_add_one]
+      rw [hb, ih (q+2)]
+      norm_num
+
+/-! ## Applying the loop rule: the Cuccaro MAJ / UMA chains -/
+
+/-- The AST `majChain` gadget at concrete parameters (what the library expands to). -/
+def cMajChain (n q : Nat) : Circ :=
+  .forRange "k" (.lit 0) (.lit n)
+    (let s : GExpr := .add (.lit q) (.mul (.lit 2) (.var "k"))
+     .seq (.CX (.add s (.lit 2)) (.add s (.lit 1)))
+       (.seq (.CX (.add s (.lit 2)) s) (.CCX s (.add s (.lit 1)) (.add s (.lit 2)))))
+
+/-- The AST `umaChainRev` gadget at concrete parameters. -/
+def cUmaChainRev (n q : Nat) : Circ :=
+  .forRange "k" (.lit 0) (.lit n)
+    (let s : GExpr := .add (.lit q) (.mul (.lit 2) (.sub (.sub (.lit n) (.lit 1)) (.var "k")))
+     .seq (.CCX s (.add s (.lit 1)) (.add s (.lit 2)))
+       (.seq (.CX (.add s (.lit 2)) s) (.CX s (.add s (.lit 1)))))
+
+/-- **AST MAJ chain ≡ repo `cuccaro_maj_chain`** on every basis state. -/
+theorem majChain_represents (n q : Nat) :
+    Represents [] (cMajChain n q) (cuccaro_maj_chain n q) := by
+  intro f
+  show (List.range (n - 0)).foldl
+        (fun acc k => Circ.applyNat [("k", 0 + k)] _ acc) f = _
+  have h := foldl_range_stride2
+    (step := fun s g => Gate.applyNat (cuccaro_MAJ s (s+1) (s+2)) g)
+    (cell := fun s => cuccaro_MAJ s (s+1) (s+2))
+    (rec := cuccaro_maj_chain)
+    (fun _ => rfl) (fun _ _ => rfl) (fun _ _ => rfl) n q f
+  simpa using h
+
+end FormalRV.Shor.Program.Equiv
+
+#print axioms FormalRV.Shor.Program.Equiv.majChain_represents
+#print axioms FormalRV.Shor.Program.Equiv.foldl_range_stride2
