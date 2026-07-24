@@ -53,17 +53,8 @@ open FormalRV.Shor.GidneyInPlace.GateReversible (Gate.reverse)
 T-count is unchanged.  (Local re-proof — the same one-liner appears in
 `ModExpAtReductionDirect` / `CoherentDlogResidueClean`; kept local to avoid a
 heavy Audit import in a generic Arithmetic gadget.) -/
-theorem tcount_reverse (g : Gate) : Gate.tcount (Gate.reverse g) = Gate.tcount g := by
-  induction g with
-  | I => rfl
-  | X q => rfl
-  | CX c t => rfl
-  | CCX a b c => rfl
-  | seq g₁ g₂ ih₁ ih₂ =>
-    show Gate.tcount (Gate.seq (Gate.reverse g₂) (Gate.reverse g₁)) = Gate.tcount (Gate.seq g₁ g₂)
-    show Gate.tcount (Gate.reverse g₂) + Gate.tcount (Gate.reverse g₁)
-          = Gate.tcount g₁ + Gate.tcount g₂
-    rw [ih₁, ih₂]; ring
+theorem tcount_reverse (g : Gate) : Gate.tcount (Gate.reverse g) = Gate.tcount g :=
+  FormalRV.Shor.GidneyInPlace.GateReversible.tcount_reverse g
 
 /-! ## The lookup-addition gadget -/
 

@@ -588,16 +588,8 @@ theorem coherentDlogResidueClean_e_preserved (D : Nat -> Nat) (w1 Md numWin_dlog
   (compute + uncompute).  No free uncompute -- flagged for M5d. -/
 
 /-- `Gate.reverse` preserves the T-count (generators fixed; `seq` reorders). -/
-theorem tcount_reverse (g : Gate) : Gate.tcount (Gate.reverse g) = Gate.tcount g := by
-  induction g with
-  | I => rfl
-  | X _ => rfl
-  | CX _ _ => rfl
-  | CCX _ _ _ => rfl
-  | seq g1 g2 ih1 ih2 =>
-      show Gate.tcount (Gate.reverse g2) + Gate.tcount (Gate.reverse g1)
-          = Gate.tcount g1 + Gate.tcount g2
-      rw [ih1, ih2]; omega
+theorem tcount_reverse (g : Gate) : Gate.tcount (Gate.reverse g) = Gate.tcount g :=
+  FormalRV.Shor.GidneyInPlace.GateReversible.tcount_reverse g
 
 /-- **** RESOURCE HEADLINE -- the HONEST Bennett overhead **.**  On the SAME `coherentDlogResidueClean`
     gate whose S-clean + value chain are closed above:

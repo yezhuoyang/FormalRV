@@ -94,16 +94,8 @@ band into the `dst` band; on a state whose `dst` band equals `src` it CLEARS the
 inverse pointwise), so we use one helper for both G4 (copy) and G9 (clear). -/
 
 /-- `tcount` is invariant under `Gate.reverse` (generators fixed; `seq` reverses). -/
-theorem tcount_reverse (g : Gate) : Gate.tcount (Gate.reverse g) = Gate.tcount g := by
-  induction g with
-  | I => rfl
-  | X _ => rfl
-  | CX _ _ => rfl
-  | CCX _ _ _ => rfl
-  | seq g₁ g₂ ih₁ ih₂ =>
-      show Gate.tcount (Gate.reverse g₂) + Gate.tcount (Gate.reverse g₁)
-          = Gate.tcount g₁ + Gate.tcount g₂
-      rw [ih₁, ih₂]; ring
+theorem tcount_reverse (g : Gate) : Gate.tcount (Gate.reverse g) = Gate.tcount g :=
+  FormalRV.Shor.GidneyInPlace.GateReversible.tcount_reverse g
 
 /-- A parallel CX cascade copying band `src` into band `dst` (the exact `cxCascade`
     shape, reusing the generic engine `applyNat_cx_cascade_at/_frame`). -/

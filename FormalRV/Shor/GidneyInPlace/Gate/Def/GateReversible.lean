@@ -33,6 +33,20 @@ def Gate.reverse : Gate → Gate
   | Gate.CCX a b c => Gate.CCX a b c
   | Gate.seq g₁ g₂ => Gate.seq (Gate.reverse g₂) (Gate.reverse g₁)
 
+/-- **T-count is reverse-invariant** (reverse only reorders the gate sequence;
+    the generators are fixed).  Canonical home for the three former local copies. -/
+theorem tcount_reverse (g : Gate) : Gate.tcount (Gate.reverse g) = Gate.tcount g := by
+  induction g with
+  | I => rfl
+  | X q => rfl
+  | CX c t => rfl
+  | CCX a b c => rfl
+  | seq g₁ g₂ ih₁ ih₂ =>
+    show Gate.tcount (Gate.seq (Gate.reverse g₂) (Gate.reverse g₁)) = Gate.tcount (Gate.seq g₁ g₂)
+    show Gate.tcount (Gate.reverse g₂) + Gate.tcount (Gate.reverse g₁)
+          = Gate.tcount g₁ + Gate.tcount g₂
+    rw [ih₁, ih₂]; ring
+
 /-! ## §1. The three generators are involutions. -/
 
 /-- `X` is self-inverse: flipping qubit `q` twice restores the state. -/
