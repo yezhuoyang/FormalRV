@@ -1,13 +1,12 @@
 /-
-  FormalRV.Shor.Program.AuditManifest — the frozen-program build-time digest + rendered views.
+  FormalRV.Shor.Program.AuditManifest — the frozen-program build-time digest + rendered view.
 
-  Anti-cheat (B1.3): the `#guard` fails the build if the frozen `orderFindingProgram` generator
-  is edited. The `#eval`s render three auditable, PARAMETRIC views: the high-level algorithm
-  skeleton, and the gate-level decompositions of its two primitives (inverse QFT, controlled-U).
+  Anti-cheat (B1.3): the `#guard` fails the build if the frozen `orderFindingProgram` generator is
+  edited. The rendered skeleton matches the repo's actual definition (see `ConcreteCircuit.lean`):
+      QPE_var = npar_H m ; controlled_powers(f) m ; QFTinv m   (QFTinv is a PRIMITIVE unitary),
+  with the oracle `f = modmult_MCP_gate` decomposed to X/CX/CCX (rendered in `ConcreteCircuit.lean`).
 -/
 import FormalRV.Shor.Program.OrderFinding
-import FormalRV.Shor.Program.QFT
-import FormalRV.Shor.Program.ModMul
 
 namespace FormalRV.Shor.Program.Manifest
 
@@ -17,16 +16,13 @@ open FormalRV.ShorLanguage FormalRV.Shor.Program
 #guard orderFindingProgram
   = (.prepare ⨾ .forRange "i" (.lit 0) (.var "m") (.cmul (.var "i")) ⨾ .iqft ⨾ .measure)
 
--- View 1 — the high-level algorithm skeleton (parametric in m).
+-- The high-level algorithm skeleton (parametric in m). Correspondence to the repo:
+--   H⊗ᵐ            = npar_H m                         (prepare the phase register)
+--   cmul i (loop)  = controlled_powers(f) m           (f = modmult_MCP_gate; LSB revIndex m j = m-1-j)
+--   QFT⁻¹          = QFTinv m                          (PRIMITIVE inverse-QFT unitary — not gate-decomposed)
+--   measure        = the measurement in probability_of_success
+-- The full X/CX/CCX detail of the oracle `cmul` (= modmult_MCP_gate) is in ConcreteCircuit.lean.
 #eval IO.println ("\n── orderFindingProgram : ShorProg   (skeleton, parametric in m) ──\n"
     ++ ShorProg.pretty orderFindingProgram)
-
--- View 2 — the detailed inverse QFT (what `iqft` decomposes to), parametric in m.
-#eval IO.println ("\n── iqft  ⇒  QFT⁻¹ on m qubits (detailed) ──\n"
-    ++ ShorProg.pretty (iqftProgram (.var "m")))
-
--- View 3 — the detailed controlled-U^(2^i) (what `cmul i` decomposes to), parametric in n, i.
-#eval IO.println ("\n── cmul i  ⇒  controlled-U^(2^i) = ×(a^(2^i) mod N) on n data qubits (detailed) ──\n"
-    ++ ShorProg.pretty (ctrlModMulProgram (.var "n") (.var "i")))
 
 end FormalRV.Shor.Program.Manifest

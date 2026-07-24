@@ -21,7 +21,14 @@ open FormalRV.ShorLanguage
 
 /-- The vanilla Shor order-finding program: prepare the phase register, then for each phase
     qubit `i` apply `controlled-U^(2^i)`, inverse-QFT, measure. A CLOSED, PARAMETRIC term:
-    the register size `m` and loop variable `i` are symbolic. FROZEN. -/
+    the register size `m` and loop variable `i` are symbolic. FROZEN.
+
+    This matches the repo's actual definition (QuantumPrimitives.lean:157):
+      `QPE_var = npar_H m ; controlled_powers(f) m ; QFTinv m`, i.e. `prepare` = `npar_H`,
+      the `cmul` loop = `controlled_powers` of the oracle `f`, `iqft` = `QFTinv` (a PRIMITIVE
+      inverse-QFT unitary), `measure` = the measurement in `probability_of_success`. The oracle
+      `f = modmult_MCP_gate` is the only part decomposed to elementary gates (X/CX/CCX) — see
+      `ConcreteCircuit.lean`. -/
 def orderFindingProgram : ShorProg :=
   .prepare ⨾ .forRange "i" (.lit 0) (.var "m") (.cmul (.var "i")) ⨾ .iqft ⨾ .measure
 
