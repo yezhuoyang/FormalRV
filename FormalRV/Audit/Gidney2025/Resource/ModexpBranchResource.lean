@@ -103,15 +103,11 @@ noncomputable section
 private theorem etc_seq (a b : EGate) :
     EGate.tcount (EGate.seq a b) = EGate.tcount a + EGate.tcount b := rfl
 
-/-- `relabelGate` preserves `Gate.tcount` (relabel is wire-only; re-proved locally). -/
+/-- `relabelGate` preserves `Gate.tcount` (relabel is wire-only).  Delegates to the
+    canonical `BQAlgo.tcount_relabelGate` (single proof in `Adder/ContiguousTransport`). -/
 theorem tcount_relabelGate_local (sigma : Nat -> Nat) (g : Gate) :
-    Gate.tcount (relabelGate sigma g) = Gate.tcount g := by
-  induction g with
-  | I => rfl
-  | X _ => rfl
-  | CX _ _ => rfl
-  | CCX _ _ _ => rfl
-  | seq g1 g2 ih1 ih2 => simp only [relabelGate, Gate.tcount, ih1, ih2]
+    Gate.tcount (relabelGate sigma g) = Gate.tcount g :=
+  FormalRV.BQAlgo.tcount_relabelGate sigma g
 
 /-- `Gate.tcount` is invariant under `Gate.reverse` (reverse fixes every primitive
     and only reverses `seq` order).  Re-proved locally to avoid a heavy import. -/

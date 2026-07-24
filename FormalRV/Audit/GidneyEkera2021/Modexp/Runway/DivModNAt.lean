@@ -168,13 +168,8 @@ def divModNAt (w bits numWin cm N q_start : Nat) : Gate :=
 
 /-- `tcount` is invariant under relabel (relabel changes only wire indices). -/
 theorem tcount_relabelGate (σ : Nat → Nat) (g : Gate) :
-    Gate.tcount (relabelGate σ g) = Gate.tcount g := by
-  induction g with
-  | I => rfl
-  | X _ => rfl
-  | CX _ _ => rfl
-  | CCX _ _ _ => rfl
-  | seq g₁ g₂ ih₁ ih₂ => simp only [relabelGate, Gate.tcount, ih₁, ih₂]
+    Gate.tcount (relabelGate σ g) = Gate.tcount g :=
+  FormalRV.BQAlgo.tcount_relabelGate σ g
 
 /-- **Honest Toffoli count.**  `divModNAt` has exactly the same T-count as the
     native divider `divModN bits cm N` (relabel is wire-only, so identical
@@ -193,17 +188,8 @@ theorem divModNAt_tcount (w bits numWin cm N q_start : Nat) :
     larger `dim` is fine. -/
 theorem wellTyped_relabelGate_src (σ : Nat → Nat) (hσ : Function.Injective σ)
     (d0 dim : Nat) (hmap : ∀ x, x < d0 → σ x < dim) :
-    ∀ g, Gate.WellTyped d0 g → Gate.WellTyped dim (relabelGate σ g)
-  | Gate.I,         hg => Nat.lt_of_le_of_lt (Nat.zero_le _) (hmap 0 hg)
-  | Gate.X q,       hg => hmap q hg
-  | Gate.CX c t,    hg => ⟨hmap c hg.1, hmap t hg.2.1, fun h => hg.2.2 (hσ h)⟩
-  | Gate.CCX a b c, hg =>
-      ⟨hmap a hg.1, hmap b hg.2.1, hmap c hg.2.2.1,
-        fun h => hg.2.2.2.1 (hσ h), fun h => hg.2.2.2.2.1 (hσ h),
-        fun h => hg.2.2.2.2.2 (hσ h)⟩
-  | Gate.seq g₁ g₂, hg =>
-      ⟨wellTyped_relabelGate_src σ hσ d0 dim hmap g₁ hg.1,
-        wellTyped_relabelGate_src σ hσ d0 dim hmap g₂ hg.2⟩
+    ∀ g, Gate.WellTyped d0 g → Gate.WellTyped dim (relabelGate σ g) :=
+  FormalRV.BQAlgo.wellTyped_relabelGate_src σ hσ d0 dim hmap
 
 /-- **Well-typed.**  `divModNAt` is well-typed at `dimDivAt`: `divModN` is
     well-typed at the SOURCE dimension `dimDiv bits cm`, and `layoutAt` maps every
@@ -238,26 +224,8 @@ theorem divModNAt_wellTyped (w bits numWin cm N q_start : Nat)
     induction on `g`. -/
 theorem applyNat_relabelGate_frame (σ : Nat → Nat) :
     ∀ (g : Gate) (f : Nat → Bool) (p : Nat), (∀ q, σ q ≠ p) →
-      Gate.applyNat (relabelGate σ g) f p = f p := by
-  intro g
-  induction g with
-  | I => intro f p _; rfl
-  | X q =>
-      intro f p hp
-      show update f (σ q) (!f (σ q)) p = f p
-      exact update_neq f (σ q) p _ (hp q).symm
-  | CX c t =>
-      intro f p hp
-      show update f (σ t) (xor (f (σ t)) (f (σ c))) p = f p
-      exact update_neq f (σ t) p _ (hp t).symm
-  | CCX a b c =>
-      intro f p hp
-      show update f (σ c) (xor (f (σ c)) (f (σ a) && f (σ b))) p = f p
-      exact update_neq f (σ c) p _ (hp c).symm
-  | seq g₁ g₂ ih₁ ih₂ =>
-      intro f p hp
-      show Gate.applyNat (relabelGate σ g₂) (Gate.applyNat (relabelGate σ g₁) f) p = f p
-      rw [ih₂ (Gate.applyNat (relabelGate σ g₁) f) p hp, ih₁ f p hp]
+      Gate.applyNat (relabelGate σ g) f p = f p :=
+  FormalRV.BQAlgo.applyNat_relabelGate_frame σ
 
 /-! ## §4. The DECODE specification.
 
