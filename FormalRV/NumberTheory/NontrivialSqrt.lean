@@ -16,7 +16,9 @@
 
   No `sorry`, no `native_decide`, no axioms beyond the prelude.
 -/
-import Mathlib
+import Mathlib.RingTheory.Int.Basic
+import Mathlib.Data.Int.GCD
+import Mathlib.Data.Int.ModEq
 
 namespace FormalRV.NumberTheory
 
