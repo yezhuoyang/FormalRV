@@ -95,12 +95,12 @@ def layerAPaulis : Nat → Nat → Pauli := fun s p =>
 /-- **★ LAYER A VERIFIED — `H` on `q₁` ∥ idle on `q₂` (merge convention) ★.** -/
 theorem layerA_fully_correct :
     LaSCorrectFull layerA layerASurf layerAPorts layerAPaulis 4 = true := by
-  native_decide
+  decide
 
 /-- Debug handle (empty iff correct). -/
 theorem layerA_report :
     LaSReport layerA layerASurf layerAPorts layerAPaulis 4 = [] := by
-  native_decide
+  decide
 
 /-! ## §3. THE FULL WELD — `Layer A ; Z-merge ; Layer A` = `M_{X₁Z₂}`.
 
@@ -150,7 +150,7 @@ def mixPaulis : Nat → Nat → Pauli := fun s p =>
 
 /-- Debug handle. -/
 theorem mix_report :
-    LaSReport mixLaS mixSurf mixPorts mixPaulis 3 = [] := by native_decide
+    LaSReport mixLaS mixSurf mixPorts mixPaulis 3 = [] := by decide
 
 /-- **★ THE FAITHFUL MIXED MERGE IS VERIFIED LATTICE SURGERY ★** — the welded
 `H₁ ; Z-merge ; H₁` diagram passes the COMPLETE `LaSCorrectFull` against the
@@ -159,7 +159,7 @@ into ONE spacetime diagram realizing the mixed measurement — color-consistentl
 (the interior seam is a pure `Z`-seam; the `H` makes `q₁`'s joined plane carry
 `X̄₁`), no twist, no port relabel.  The promotion's weld is sound. -/
 theorem faithfulMixedMerge_fully_correct :
-    LaSCorrectFull mixLaS mixSurf mixPorts mixPaulis 3 = true := by native_decide
+    LaSCorrectFull mixLaS mixSurf mixPorts mixPaulis 3 = true := by decide
 
 /-- TEETH: the SAME welded diagram does NOT realize `Z̄₁Z̄₂` (the un-conjugated
 joint) — claiming `Z` on `q₁` fails `portsOK`, because the `H` rotated `q₁` so
@@ -174,10 +174,10 @@ def mixPaulis_wrongZ : Nat → Nat → Pauli := fun s p =>
   | _, _ => Pauli.I
 
 theorem faithfulMixedMerge_not_ZZ :
-    LaSCorrectFull mixLaS mixSurf mixPorts mixPaulis_wrongZ 3 = false := by native_decide
+    LaSCorrectFull mixLaS mixSurf mixPorts mixPaulis_wrongZ 3 = false := by decide
 
 /-- The welded diagram is 9 time-steps tall (three 3-step layers). -/
-theorem mixLaS_maxK : mixLaS.maxK = 9 := by native_decide
+theorem mixLaS_maxK : mixLaS.maxK = 9 := by decide
 
 /-! ## §4. The faithful mixed merge as a discharged schedule obligation. -/
 

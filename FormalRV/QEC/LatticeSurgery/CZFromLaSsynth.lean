@@ -30,7 +30,7 @@ def czLaS : LaSre :=
     ColorI := fun i j k => czCI.contains (i, j, k)
     ColorJ := fun i j k => czCJ.contains (i, j, k) }
 
-theorem czLaS_valid : czLaS.valid = true := by native_decide
+theorem czLaS_valid : czLaS.valid = true := by decide
 
 def czIJ : List (Nat × Nat × Nat × Nat) := [(0,0,0,1), (0,0,0,4), (0,0,1,1), (0,0,1,3), (1,0,0,4), (2,0,0,3), (2,0,0,4), (2,0,1,1), (3,0,0,4), (3,0,1,1), (3,0,1,4)]
 def czIK : List (Nat × Nat × Nat × Nat) := [(0,0,0,3), (0,0,0,4), (0,0,1,2), (1,0,0,1), (2,0,1,1), (2,0,1,2), (2,0,1,3), (2,0,1,4), (3,0,1,2)]
@@ -60,9 +60,9 @@ SURGERY ★** — the synthesized diagram passes the COMPLETE `LaSCorrectFull`
 for all four CZ flows (X̄₁→X̄₁Z̄₂ etc.): validity + interior functionality +
 the mixed-basis port boundary. -/
 theorem czLaS_fully_correct :
-    LaSCorrectFull czLaS czSurf czPorts czPaulis 4 = true := by native_decide
+    LaSCorrectFull czLaS czSurf czPorts czPaulis 4 = true := by decide
 
 theorem czLaS_report_empty :
-    LaSReport czLaS czSurf czPorts czPaulis 4 = [] := by native_decide
+    LaSReport czLaS czSurf czPorts czPaulis 4 = [] := by decide
 
 end FormalRV.QEC.LaSre

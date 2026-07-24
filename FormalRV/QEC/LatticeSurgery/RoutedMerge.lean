@@ -54,17 +54,17 @@ columns `[0,3]`, the routed long-range merge passes the COMPLETE `LaSCorrectFull
 (where the contiguous placement collided). -/
 theorem routed_dist3_correct :
     LaSCorrectFull (routedZMerge [0,3]) (routedZMergeSurf [0,3]) (routedZMergePorts [0,3])
-      (routedZMergePaulis [0,3]) 3 = true := by native_decide
+      (routedZMergePaulis [0,3]) 3 = true := by decide
 
 /-- ...and `mxzMerge {3,8}` (distance 5) likewise. -/
 theorem routed_dist5_correct :
     LaSCorrectFull (routedZMerge [0,5]) (routedZMergeSurf [0,5]) (routedZMergePorts [0,5])
-      (routedZMergePaulis [0,5]) 3 = true := by native_decide
+      (routedZMergePaulis [0,5]) 3 = true := by decide
 
 /-- ...and a weight-3 spread (the `mxzz3`/`mZ3` joins route the same way). -/
 theorem routed_w3spread_correct :
     LaSCorrectFull (routedZMerge [0,2,7]) (routedZMergeSurf [0,2,7]) (routedZMergePorts [0,2,7])
-      (routedZMergePaulis [0,2,7]) 4 = true := by native_decide
+      (routedZMergePaulis [0,2,7]) 4 = true := by decide
 
 /-- The routed dist-3 merge measures exactly `Z̄` on its two data columns (0 and 3). -/
 theorem routed_dist3_measures_Z03 :

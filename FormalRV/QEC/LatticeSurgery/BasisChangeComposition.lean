@@ -123,11 +123,11 @@ def cH_paulis : Nat → Nat → Pauli := fun _ p =>
   | _ => Pauli.Z
 
 /-- `C_H`'s diagram is structurally valid. -/
-theorem cH_valid : cH_L.valid = true := by native_decide
+theorem cH_valid : cH_L.valid = true := by decide
 
 /-- `C_H` is a `2×2×6` spacetime volume (the `2×2×3` `H` welded to a `2×1×3`
 merge, padded to a common grid). -/
-theorem cH_maxK : cH_L.maxK = 6 := by native_decide
+theorem cH_maxK : cH_L.maxK = 6 := by decide
 
 /-- **★ STRATEGY A: THE PRODUCT-FLOW-MAP COMPOSITION `[H ; M_Z]` IS VERIFIED
 LATTICE SURGERY ★.**  Welded by `weldK` with surfaces combined by the PRODUCT
@@ -138,10 +138,10 @@ joins it with the ancilla's `Z̄` across the seam, every port matches the spec.
 So `[H ; M_Z]` genuinely measures the ROTATED operator `X̄` on the input — a
 verified product-flow composition, a chain-usable weld step. -/
 theorem cH_correct : LaSCorrectFull cH_L cH_S cH_ports cH_paulis 1 = true := by
-  native_decide
+  decide
 
 theorem cH_report_empty : LaSReport cH_L cH_S cH_ports cH_paulis 1 = [] := by
-  native_decide
+  decide
 
 /-- **TEETH — the GENERATOR SELECTION through the product map is load-bearing.**
 Threading the WRONG `H` generator below (`fmA = fun _ => [1]`, the `Z̄→X̄`
@@ -150,7 +150,7 @@ generator that does NOT join the `Z`-merge seam) FAILS `LaSCorrectFull`.  So
 is not vacuous. -/
 theorem cH_wrong_generator_rejected :
     LaSCorrectFull cH_L (weldSurfP 3 hSurf mergeZSurf (fun _ => [1]) (fun _ => [0]))
-      cH_ports cH_paulis 1 = false := by native_decide
+      cH_ports cH_paulis 1 = false := by decide
 
 /-! ## §2. THE MANDATORY IDLE CONTROL — and the HONEST NEGATIVE.
 
@@ -168,7 +168,7 @@ product flow map `weldSurfP`. -/
 def cI_S : Surf :=
   weldSurfP 3 idle2Surf mergeZSurf (fun _ => [0]) (fun _ => [0])
 
-theorem cI_valid : cI_L.valid = true := by native_decide
+theorem cI_valid : cI_L.valid = true := by decide
 
 /-- **★ THE CONTROL FAILS TO FAIL — `C_idle` ALSO PASSES the rotated `X̄` spec. ★**
 Read through the SAME ports `cH_ports` (whose input selector is `H`'s swapped
@@ -178,7 +178,7 @@ IDENTICAL `LaSCorrectFull` spec.  So the idle-distinguishing-BY-MEASURED-OPERATO
 control the §3½ frontier names as PRIMARY is impossible: the product flow map
 cannot separate `H` from idle by the operator the composition measures. -/
 theorem cI_also_passes_X : LaSCorrectFull cI_L cI_S cH_ports cH_paulis 1 = true := by
-  native_decide
+  decide
 
 /-- The same composition on the UN-rotated `Z̄` input spec also passes — `C_idle`
 genuinely measures `Z̄` on its input (`Z`-merge straight through the idle): the
@@ -188,7 +188,7 @@ theorem cI_passes_Z_input :
     LaSCorrectFull cI_L cI_S
       [⟨0, 0, 0, 4, 5⟩, ⟨1, 0, 3, 4, 5⟩, ⟨0, 0, 5, 4, 5⟩, ⟨1, 0, 5, 4, 5⟩]
       (fun _ p => match p with | 0 => Pauli.Z | _ => Pauli.Z) 1 = true := by
-  native_decide
+  decide
 
 /-! ## §3. THE PRECISE REASON — identical surfaces on the readout worldline. -/
 
@@ -204,7 +204,7 @@ theorem h_and_idle_same_planes_on_readout_worldline :
       [0, 2].all (fun k =>
         (hSurf.KI s 0 0 k == idle2Surf.KI s 0 0 k)
           && (hSurf.KJ s 0 0 k == idle2Surf.KJ s 0 0 k)))
-      = true := by native_decide
+      = true := by decide
 
 /-! ## §4. THE EXHAUSTIVE BOUNDARY — `C_H` and `C_idle` agree by measured
   operator over EVERY input convention, readout Pauli, and merge type.
@@ -247,7 +247,7 @@ theorem cH_cI_same_verdict_sweep :
       let inP := cfg.2.2.1; let rdP := cfg.2.2.2
       runA hLaS hSurf t.1 t.2 c.1 c.2 inP rdP
         == runA idle2 idle2Surf t.1 t.2 c.1 c.2 inP rdP)
-      = true := by native_decide
+      = true := by decide
 
 /-! ## §5. THE GEOMETRIC DISCRIMINATOR (recalled) — `rotationColorSig`.
 
@@ -258,10 +258,10 @@ theorem cH_cI_same_verdict_sweep :
 
 /-- `H` carries the rotation color signature (two oppositely-colored spatial
 boundaries — the genuine patch rotation). -/
-theorem cH_has_rotation_sig : rotationColorSig hLaS = true := by native_decide
+theorem cH_has_rotation_sig : rotationColorSig hLaS = true := by decide
 
 /-- The idle carries NO rotation color signature (no colored spatial seam). -/
-theorem cI_lacks_rotation_sig : rotationColorSig idle2 = false := by native_decide
+theorem cI_lacks_rotation_sig : rotationColorSig idle2 = false := by decide
 
 /-! ## §6. THE NEW, SHARPER DISCRIMINATOR — at the INTERIOR-FUNCTIONALITY level
   of the WELDED COMPOSITION (strictly beyond the pure-color signature).
@@ -290,7 +290,7 @@ strictly beyond the seam-color `rotationColorSig`: `C_H`'s diagram REQUIRES a
 rotating surface; a pure idle's geometry (no corner pipes) does not. -/
 theorem cH_funcOK_forces_rotation :
     cH_L.funcOK cH_S 1 = true ∧ cH_L.funcOK cH_S_straight 1 = false := by
-  constructor <;> native_decide
+  constructor <;> decide
 
 /-- **The forced-rotation violation is LOCALIZED to H's corner route.**  The
 straight idle-style surface fails `funcOK` on `C_H`'s geometry at exactly the
@@ -299,14 +299,14 @@ all-or-none (orthogonal) violation: the spatial pipe there demands the rotated
 sheet, which the straight surface leaves inconsistent.  A pinpoint defensible
 report, not a bare `false`. -/
 theorem cH_straight_surface_localized_violation :
-    cH_L.funcViols cH_S_straight 1 = [Viol.orthogonal 0 0 0 1] := by native_decide
+    cH_L.funcViols cH_S_straight 1 = [Viol.orthogonal 0 0 0 1] := by decide
 
 /-- The straight surface's violation sits on a cube where `C_H` (H's welded
 geometry) carries a spatial `I`-pipe that idle entirely lacks — the physical
 root of the forced rotation. -/
 theorem cH_has_corner_pipe_idle_lacks :
     cH_L.ExistI 0 0 1 = true ∧ cI_L.ExistI 0 0 1 = false := by
-  constructor <;> native_decide
+  constructor <;> decide
 
 /-! ## §7. THE COMPLETE PICTURE — the honest §3½ Strategy-A verdict. -/
 

@@ -386,8 +386,8 @@ theorem memWeld_via_modular_composition :
     LaSCorrectFull memWeld (stitchSurf 3 idSurf idSurf) memWeldPorts idPaulis 2 = true :=
   weldK_LaSCorrectFull 3 memoryLaS memoryLaS idSurf idSurf [(0, 0)] 2 memWeldPorts idPaulis
     rfl rfl rfl memoryLaS_valid memoryLaS_valid
-    (by native_decide) (by native_decide)   -- per-gadget funcOK (one memory)
-    (by native_decide) (by native_decide)   -- the two interface layers
-    (by native_decide)                       -- the ports
+    (by decide) (by decide)   -- per-gadget funcOK (one memory)
+    (by decide) (by decide)   -- the two interface layers
+    (by decide)                       -- the ports
 
 end FormalRV.QEC.LaSre

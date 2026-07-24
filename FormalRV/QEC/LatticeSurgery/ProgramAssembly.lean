@@ -62,7 +62,7 @@ def measProgramPaulis : Nat → Nat → Pauli := fun s p =>
 
 theorem measProgram_report :
     LaSReport measProgramLaS measProgramSurf measProgramPorts measProgramPaulis 3 = [] := by
-  native_decide
+  decide
 
 /-- **★ A 2-QUBIT MEASUREMENT PROGRAM, ASSEMBLED AND VERIFIED ★** — three real
 gadgets (`Z-merge ; idle ; Z-merge`) welded by the GENERAL `weld3` into one
@@ -71,10 +71,10 @@ conjugation-specific: it assembles arbitrary gadget SEQUENCES on a shared qubit
 board — the program-assembly primitive. -/
 theorem measProgram_correct :
     LaSCorrectFull measProgramLaS measProgramSurf measProgramPorts measProgramPaulis 3 = true := by
-  native_decide
+  decide
 
 /-- The assembled program is 9 steps tall (three 3-step gadgets). -/
-theorem measProgram_maxK : measProgramLaS.maxK = 9 := by native_decide
+theorem measProgram_maxK : measProgramLaS.maxK = 9 := by decide
 
 /-! ## §2. THE GENERAL N-GADGET CHAIN (arbitrary-length program). -/
 
@@ -110,7 +110,7 @@ def idleChainPaulis : Nat → Nat → Pauli := fun s _ => if s == 0 then Pauli.Z
 folded `weldK` chain passes the complete `LaSCorrectFull` for both flows. -/
 theorem idleChain_correct :
     LaSCorrectFull idleChain idleChainSurf idleChainPorts idleChainPaulis 2 = true := by
-  native_decide
+  decide
 
 /-! ## §4. THE SCALING WALL — what program assembly still needs.
 

@@ -50,7 +50,7 @@ def cnotSynthLaS : LaSre :=
 
 /-- The CNOT diagram is STRUCTURALLY VALID (no 3D corner; the two Y-cubes carry
 only — vacuously — K, no I/J). -/
-theorem cnotSynth_valid : cnotSynthLaS.valid = true := by native_decide
+theorem cnotSynth_valid : cnotSynthLaS.valid = true := by decide
 
 /-! ## §2. The four synthesized correlation surfaces (verbatim). -/
 
@@ -96,11 +96,11 @@ LaSsynth's Stim-ZX check, inside the same checker that caught the majority-gate
 bug. -/
 theorem cnotSynth_fully_correct :
     LaSCorrectFull cnotSynthLaS cnotSynthSurf cnotPorts cnotPaulis 4 = true := by
-  native_decide
+  decide
 
 /-- The localized report is EMPTY (⇔ fully correct). -/
 theorem cnotSynth_report_empty :
-    LaSReport cnotSynthLaS cnotSynthSurf cnotPorts cnotPaulis 4 = [] := by native_decide
+    LaSReport cnotSynthLaS cnotSynthSurf cnotPorts cnotPaulis 4 = [] := by decide
 
 /-! ## §4. TEETH — corruptions of the composed CNOT are rejected. -/
 
@@ -116,7 +116,7 @@ def identityPaulis (s p : Nat) : Pauli := (identityFlows.getD s []).getD p Pauli
 
 theorem cnot_not_identity :
     LaSCorrectFull cnotSynthLaS cnotSynthSurf cnotPorts identityPaulis 4 = false := by
-  native_decide
+  decide
 
 /-- (Corruption: flipped surface piece) flipping one correlation piece breaks
 the interior parity — REJECTED. -/
@@ -126,6 +126,6 @@ def cnotSynthSurf_flip : Surf :=
 
 theorem cnot_flip_rejected :
     LaSCorrectFull cnotSynthLaS cnotSynthSurf_flip cnotPorts cnotPaulis 4 = false := by
-  native_decide
+  decide
 
 end FormalRV.QEC.LaSre

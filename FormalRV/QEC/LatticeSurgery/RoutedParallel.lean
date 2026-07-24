@@ -49,12 +49,12 @@ def spanMergePaulis (data : List Nat) : Nat → Nat → Pauli := fun s p =>
 seam at columns 5–7 (not from 0) passes `LaSCorrectFull`. -/
 theorem spanMerge_58_correct :
     LaSCorrectFull (spanMergeLaS [5,8]) (spanMergeSurf [5,8]) (spanMergePorts [5,8])
-      (spanMergePaulis [5,8]) 3 = true := by native_decide
+      (spanMergePaulis [5,8]) 3 = true := by decide
 
 /-- ...and at the origin it agrees with the column-0 long-range merge (sanity). -/
 theorem spanMerge_03_correct :
     LaSCorrectFull (spanMergeLaS [0,3]) (spanMergeSurf [0,3]) (spanMergePorts [0,3])
-      (spanMergePaulis [0,3]) 3 = true := by native_decide
+      (spanMergePaulis [0,3]) 3 = true := by decide
 
 /-! ## §2. PARALLEL composition — two disjoint-span merges in ONE diagram. -/
 
@@ -101,7 +101,7 @@ welds into a single diagram passing the COMPLETE `LaSCorrectFull` for all six
 flows.  So the scheduler's congestion-free guarantee turns into a verified
 parallel layer. -/
 theorem par_correct :
-    LaSCorrectFull parLaS parSurf parPorts parPaulis 6 = true := by native_decide
+    LaSCorrectFull parLaS parSurf parPorts parPaulis 6 = true := by decide
 
 /-- The two parallel merges measure their two SEPARATE joint observables (not one
 joined blob): flow 0 is `Z̄` on cols 0,3 only; flow 1 is `Z̄` on cols 5,8 only. -/

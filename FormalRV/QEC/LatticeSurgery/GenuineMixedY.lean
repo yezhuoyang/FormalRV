@@ -70,7 +70,7 @@ def hasYCube (L : LaSre) : Bool :=
   L.gridCubes.any (fun c => L.YCube c.1 c.2.1 c.2.2)
 
 /-- The `M_Y` diagram `yReadLaS` carries three Y-cubes (inherited from `sLaS`). -/
-theorem yReadLaS_hasYCube : hasYCube yReadLaS = true := by native_decide
+theorem yReadLaS_hasYCube : hasYCube yReadLaS = true := by decide
 
 /-- **The genuine Y-MEASURE certification**: the `S`-conjugated readout passes
 the complete `LaSCorrectFull` against the `Ȳ`-input / `X̄`-readout spec
@@ -80,7 +80,7 @@ def yCertified : Bool :=
   LaSCorrectFull yReadLaS yReadSurf yReadPorts yReadPaulis 1 && hasYCube yReadLaS
 
 /-- **★ THE Y-MEASURE IS CERTIFIED (Y-basis spec + Y-cube witness). ★** -/
-theorem y_certified : yCertified = true := by native_decide
+theorem y_certified : yCertified = true := by decide
 
 /-! ### The MANDATORY idle-rejection control for the Y-measure. -/
 
@@ -95,10 +95,10 @@ def idleY : LaSre :=
     ColorI := fun _ _ _ => false
     ColorJ := fun _ _ _ => false }
 
-theorem idleY_valid : idleY.valid = true := by native_decide
+theorem idleY_valid : idleY.valid = true := by decide
 
 /-- The pure idle has NO Y-cube — the heart of the rejection. -/
-theorem idleY_no_ycube : hasYCube idleY = false := by native_decide
+theorem idleY_no_ycube : hasYCube idleY = false := by decide
 
 /-- The same Y-certification recipe applied to the pure idle, run through the
 Y-measure's ports and spec. -/
@@ -109,7 +109,7 @@ def idleYCertified : Bool :=
 Y-cube-anchored certification. ★**  The idle has NO Y-cube, so it fails the
 witness regardless of its surface/ports.  The Y-measure is real precisely
 because the certification that accepts `yReadLaS` rejects a pure idle. -/
-theorem idle_y_rejected : idleYCertified = false := by native_decide
+theorem idle_y_rejected : idleYCertified = false := by decide
 
 /-- **★ Y-MEASURE: certified AND idle-rejected, side by side. ★** -/
 theorem y_certified_idle_rejected :
@@ -122,7 +122,7 @@ no relabel rescues it. -/
 theorem idleY_rejected_regardless_of_surface_and_ports
     (S : Surf) (ports : List Port) (paulis : Nat → Nat → Pauli) (nStab : Nat) :
     (LaSCorrectFull idleY S ports paulis nStab && hasYCube idleY) = false := by
-  have : hasYCube idleY = false := by native_decide
+  have : hasYCube idleY = false := by decide
   simp [this]
 
 /-! ### ANTI-FORGERY for the Y-measure (Strategy B's robustness emphasis). -/
@@ -135,12 +135,12 @@ def forgedIdleY : LaSre :=
 /-- The forged idle is structurally `valid` (a Y-cube on a `K`-only worldline is
 legal — `validCube` rule (c) permits a Y-cube with only `K`-pipes).  So validity
 ALONE does not catch this forgery — the functionality layer must. -/
-theorem forgedIdleY_valid : forgedIdleY.valid = true := by native_decide
+theorem forgedIdleY_valid : forgedIdleY.valid = true := by decide
 
 /-- ...and it fools the BARE witness (`hasYCube` = true).  We report this rather
 than hide it: the witness is anti-idle teeth, not a unique fingerprint — the full
 `LaSCorrectFull` supplies the discrimination, as the next theorem shows. -/
-theorem forgedIdleY_fools_bare_witness : hasYCube forgedIdleY = true := by native_decide
+theorem forgedIdleY_fools_bare_witness : hasYCube forgedIdleY = true := by decide
 
 /-- **★ THE FORGERY IS REJECTED BY THE FUNCTIONALITY LAYER. ★**  Keeping the
 idle's genuine Z/X flow (`idle2Surf`: `Z̄` in `KI`, `X̄` in `KJ`, SEPARATELY),
@@ -150,7 +150,7 @@ witness READS through `funcOK`, so a hand-added Y-cube that is not backed by a
 genuine both-planes (Y) surface is caught. -/
 theorem forgedIdleY_keeping_idle_flow_rejected :
     LaSCorrectFull forgedIdleY idle2Surf yReadPorts yReadPaulis 1 = false := by
-  native_decide
+  decide
 
 /-- **★ HONEST DISCLOSURE — the STRONGEST forgery is ACCEPTED, and that is the
 CORRECT verdict, not a hole. ★**  If the forger ALSO supplies a both-planes
@@ -173,7 +173,7 @@ def forgedYPaulis : Nat → Nat → Pauli := fun s _ => if s == 0 then Pauli.Y e
 
 theorem forgedIdleY_with_real_ycube_and_Ysurface_accepted :
     (LaSCorrectFull forgedIdleY forgedYSurf forgedYPorts forgedYPaulis 1
-      && hasYCube forgedIdleY) = true := by native_decide
+      && hasYCube forgedIdleY) = true := by decide
 
 /-! ## §2. THE MIXED MERGE — `M_{X̄₁Z̄₂}` (`mixLaS`), color-flip-anchored.
 
@@ -217,10 +217,10 @@ def hasOppositeColoredIJ (L : LaSre) : Bool :=
 pipe in grid order (the interior uncolored Z-seam), so it reads `false` on the
 welded mixed diagram.  We report this rather than relabel it; the existential
 `hasOppositeColoredIJ` is the fix. -/
-theorem mixLaS_rotationColorSig_false : rotationColorSig mixLaS = false := by native_decide
+theorem mixLaS_rotationColorSig_false : rotationColorSig mixLaS = false := by decide
 
 /-- The mixed merge carries the two-axis color flip (the internal `H`). -/
-theorem mixLaS_hasOppositeColoredIJ : hasOppositeColoredIJ mixLaS = true := by native_decide
+theorem mixLaS_hasOppositeColoredIJ : hasOppositeColoredIJ mixLaS = true := by decide
 
 /-- **The genuine MIXED-MERGE certification**: `mixLaS` passes the complete
 `LaSCorrectFull` against the `X̄₁Z̄₂` mixed-Pauli spec
@@ -231,7 +231,7 @@ def mixedCertified : Bool :=
 
 /-- **★ THE MIXED MERGE `M_{X̄₁Z̄₂}` IS CERTIFIED (mixed-Pauli spec + color-flip
 witness). ★** -/
-theorem mixed_certified : mixedCertified = true := by native_decide
+theorem mixed_certified : mixedCertified = true := by decide
 
 /-! ### The MANDATORY idle-rejection control for the mixed merge. -/
 
@@ -246,7 +246,7 @@ def idleMixedCertified : Bool :=
 color-flip-anchored mixed certification. ★**  Even though the idle passes the
 port spec (the relabel fake, `idle_passes_h_port_spec`), it carries NO spatial
 pipe at all, so it has no two-axis color flip — rejected. -/
-theorem idle_mixed_rejected : idleMixedCertified = false := by native_decide
+theorem idle_mixed_rejected : idleMixedCertified = false := by decide
 
 /-- **★ MIXED MERGE: certified AND idle-rejected, side by side. ★** -/
 theorem mixed_certified_idle_rejected :
@@ -259,17 +259,17 @@ and port — no relabel rescues it. -/
 theorem idle2_mixed_rejected_regardless_of_surface_and_ports
     (S : Surf) (ports : List Port) (paulis : Nat → Nat → Pauli) (nStab : Nat) :
     (LaSCorrectFull idle2 S ports paulis nStab && hasOppositeColoredIJ idle2) = false := by
-  have : hasOppositeColoredIJ idle2 = false := by native_decide
+  have : hasOppositeColoredIJ idle2 = false := by decide
   simp [this]
 
 /-- SCOPE / anti-overclaim: a plain SINGLE-axis merge also lacks the two-axis
 color flip (it turns through only ONE spatial axis).  So the witness is
 anti-IDLE (the mandatory requirement) AND anti-plain-merge. -/
 theorem zMerge_lacks_opposite_color :
-    hasOppositeColoredIJ (gadgetFor .zMerge).L = false := by native_decide
+    hasOppositeColoredIJ (gadgetFor .zMerge).L = false := by decide
 
 theorem xMerge_lacks_opposite_color :
-    hasOppositeColoredIJ (gadgetFor .xMerge).L = false := by native_decide
+    hasOppositeColoredIJ (gadgetFor .xMerge).L = false := by decide
 
 /-! ### ANTI-FORGERY for the mixed merge (Strategy B's robustness emphasis). -/
 
@@ -287,14 +287,14 @@ def forgedMixedIdle : LaSre :=
 
 /-- The forged object stays `valid` (the two spatial pipes are on different time
 slices, so no cube has all three pipe directions). -/
-theorem forgedMixedIdle_valid : forgedMixedIdle.valid = true := by native_decide
+theorem forgedMixedIdle_valid : forgedMixedIdle.valid = true := by decide
 
 /-- ...and it fools the BARE witness — BUT only by ceasing to be a pure idle: it
 now contains genuine spatial pipes (a real I-merge and J-merge).  We report this
 honestly; the full `LaSCorrectFull` is the discrimination, as the next theorem
 shows. -/
 theorem forgedMixedIdle_fools_bare_witness :
-    hasOppositeColoredIJ forgedMixedIdle = true := by native_decide
+    hasOppositeColoredIJ forgedMixedIdle = true := by decide
 
 /-- **★ THE MIXED FORGERY IS REJECTED BY THE FULL SPEC. ★**  Running the forged
 geometry through the `H`-port spec under the idle's STRAIGHT surface fails
@@ -303,18 +303,18 @@ so the functionality layer rejects it.  The bare witness is anti-idle teeth; the
 full certification (`LaSCorrectFull mixLaS … && witness`) is the real
 discrimination — a hand-decorated idle is not a verified mixed merge. -/
 theorem forgedMixedIdle_rejected_by_full_spec :
-    LaSCorrectFull forgedMixedIdle idle2Surf hPorts hPaulis 2 = false := by native_decide
+    LaSCorrectFull forgedMixedIdle idle2Surf hPorts hPaulis 2 = false := by decide
 
 /-! ## §3. Cross-checks tying the certified objects to the catalog. -/
 
 /-- The catalog `.hgate` entry carries the two-axis color flip (the H rotation
 the mixed merge conjugates with). -/
 theorem hgate_hasOppositeColoredIJ :
-    hasOppositeColoredIJ (gadgetFor .hgate).L = true := by native_decide
+    hasOppositeColoredIJ (gadgetFor .hgate).L = true := by decide
 
 /-- The `mixGenLaS 1 0` instance (the position-generalized mixed merge) also
 carries the color-flip witness — the certification is not bespoke to `mixLaS`. -/
 theorem mixGen_hasOppositeColoredIJ :
-    hasOppositeColoredIJ (mixGenLaS 1 0) = true := by native_decide
+    hasOppositeColoredIJ (mixGenLaS 1 0) = true := by decide
 
 end FormalRV.QEC.LaSre

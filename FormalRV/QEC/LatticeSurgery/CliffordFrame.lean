@@ -46,10 +46,10 @@ def mixChainPaulis : Nat → Nat → Pauli := fun s p =>
   | _, _ => Pauli.I
 
 theorem mixChain_chainOK :
-    chainOK 9 3 mixChainConn 3 2 mixChain mixChainSurf = true := by native_decide
+    chainOK 9 3 mixChainConn 3 2 mixChain mixChainSurf = true := by decide
 
 theorem mixChain_ports :
-    portsOK (weldChainSurf 9 mixChainSurf) mixChainPorts mixChainPaulis 3 = true := by native_decide
+    portsOK (weldChainSurf 9 mixChainSurf) mixChainPorts mixChainPaulis 3 = true := by decide
 
 /-- **★ A MIXED MEASUREMENT COMPOSES THROUGH THE CHAIN ★** — two faithful
 `X̄₁Z̄₂` merges (each an internal `H₁·Z-merge·H₁`), welded by the chain corollary,
@@ -112,7 +112,7 @@ def fullLayerPaulis : Nat → Nat → Pauli := fun s p =>
 
 theorem fullLayer_correct :
     LaSCorrectFull fullLayerLaS fullLayerSurf fullLayerPorts fullLayerPaulis 6 = true := by
-  native_decide
+  decide
 
 /-! ## §4. ...and it CHAINS — the mixed+pure block, multi-layer. -/
 
@@ -138,10 +138,10 @@ def fullChainPaulis : Nat → Nat → Pauli := fun s p =>
   | _ => Pauli.I
 
 theorem fullChain_chainOK :
-    chainOK 9 6 fullConn 5 2 fullChain fullChainSurf = true := by native_decide
+    chainOK 9 6 fullConn 5 2 fullChain fullChainSurf = true := by decide
 
 theorem fullChain_ports :
-    portsOK (weldChainSurf 9 fullChainSurf) fullChainPorts fullChainPaulis 6 = true := by native_decide
+    portsOK (weldChainSurf 9 fullChainSurf) fullChainPorts fullChainPaulis 6 = true := by decide
 
 /-- **★ A MIXED + PURE PROGRAM, COMPILED AND COMPOSED ★** — `X̄₁Z̄₂` (mixed,
 Clifford-promoted) ∥ `Z̄₃Z̄₄` (pure-`Z` long-range), padded to a common footprint

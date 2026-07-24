@@ -130,12 +130,12 @@ def shorBlockSurfs : List Surf := [mergeZSurf, surfCombine parIdleSurf fmIdleZZ,
 
 /-- Each per-gadget + per-interface check passes (each SMALL). -/
 theorem shorBlock_chainOK :
-    chainOK 3 3 measConn 2 1 shorBlockGadgets shorBlockSurfs = true := by native_decide
+    chainOK 3 3 measConn 2 1 shorBlockGadgets shorBlockSurfs = true := by decide
 
 /-- The composite ports match the `X̄₁`/`X̄₂`/`Z̄₁Z̄₂` spec. -/
 theorem shorBlock_ports :
     portsOK (weldChainSurf 3 shorBlockSurfs) measProgramPorts measProgramPaulis 3 = true := by
-  native_decide
+  decide
 
 /-- **★ A REAL 3-GADGET MEASUREMENT PROGRAM, CERTIFIED VIA THE CHAIN COROLLARY ★**
 — the whole `M_{Z̄₁Z̄₂} ; idle ; M_{Z̄₁Z̄₂}` weld passes the complete

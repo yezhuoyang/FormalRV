@@ -31,7 +31,7 @@ def hLaS : LaSre :=
     ColorI := fun i j k => hCI.contains (i, j, k)
     ColorJ := fun i j k => hCJ.contains (i, j, k) }
 
-theorem hLaS_valid : hLaS.valid = true := by native_decide
+theorem hLaS_valid : hLaS.valid = true := by decide
 
 def hIJ : List (Nat × Nat × Nat × Nat) := [(0,0,1,0), (0,0,1,2), (1,0,1,1)]
 def hIK : List (Nat × Nat × Nat × Nat) := [(0,0,0,1), (0,0,1,0), (0,0,1,2), (1,0,1,0), (1,0,1,2)]
@@ -63,9 +63,9 @@ synthesized patch-rotation diagram passes the COMPLETE `LaSCorrectFull` for
 both flows X̄→Z̄ and Z̄→X̄, with the FLIPPED output-port boundary the rotation
 produces. -/
 theorem hLaS_fully_correct :
-    LaSCorrectFull hLaS hSurf hPorts hPaulis 2 = true := by native_decide
+    LaSCorrectFull hLaS hSurf hPorts hPaulis 2 = true := by decide
 
 theorem hLaS_report_empty :
-    LaSReport hLaS hSurf hPorts hPaulis 2 = [] := by native_decide
+    LaSReport hLaS hSurf hPorts hPaulis 2 = [] := by decide
 
 end FormalRV.QEC.LaSre

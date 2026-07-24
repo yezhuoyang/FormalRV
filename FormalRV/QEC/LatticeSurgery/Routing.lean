@@ -54,14 +54,14 @@ def lrMergePaulis : Nat → Nat → Pauli := fun s p =>
   | _, _ => Pauli.I
 
 theorem lrMerge_report :
-    LaSReport lrMergeLaS lrMergeSurf lrMergePorts lrMergePaulis 3 = [] := by native_decide
+    LaSReport lrMergeLaS lrMergeSurf lrMergePorts lrMergePaulis 3 = [] := by decide
 
 /-- **★ THE LONG-RANGE Z-MERGE IS VERIFIED LATTICE SURGERY ★** — the
 `Z̄₀Z̄₂` joint measurement across the column-1 ancilla passes the complete
 `LaSCorrectFull` for all three flows.  A NON-ADJACENT merge is now a single
 verified gadget — the routing requirement is closed at the gadget level. -/
 theorem lrMerge_correct :
-    LaSCorrectFull lrMergeLaS lrMergeSurf lrMergePorts lrMergePaulis 3 = true := by native_decide
+    LaSCorrectFull lrMergeLaS lrMergeSurf lrMergePorts lrMergePaulis 3 = true := by decide
 
 /-- TEETH: dropping one seam pipe (the join no longer crosses the ancilla) breaks
 the across-ancilla parity — `LaSCorrectFull` REJECTS.  So the join is genuinely
@@ -71,12 +71,12 @@ def lrMergeSurf_broken : Surf :=
 
 theorem lrMerge_broken_rejected :
     LaSCorrectFull lrMergeLaS lrMergeSurf_broken lrMergePorts lrMergePaulis 3 = false := by
-  native_decide
+  decide
 
 /-- Footprint: `3 × 1 × 3` (uniform `h=3`, `wj=1`) — chain-composable like any
 catalog gadget. -/
 theorem lrMerge_footprint :
-    lrMergeLaS.maxI = 3 ∧ lrMergeLaS.maxJ = 1 ∧ lrMergeLaS.maxK = 3 := by native_decide
+    lrMergeLaS.maxI = 3 ∧ lrMergeLaS.maxJ = 1 ∧ lrMergeLaS.maxK = 3 := by decide
 
 /-! ## §1½. GENERALIZED to distance `d` — `Z̄₀Z̄_d` through `d−1` ancillas.
 
@@ -106,13 +106,13 @@ def lrMergePortsd (d : Nat) : List Port :=
 /-- `d=1` is exactly the adjacent merge — the general gadget subsumes the catalog. -/
 theorem lrMergeD1_correct :
     LaSCorrectFull (lrMergeLaSd 1) (lrMergeSurfd 1) (lrMergePortsd 1) lrMergePaulis 3 = true := by
-  native_decide
+  decide
 theorem lrMergeD2_correct :
     LaSCorrectFull (lrMergeLaSd 2) (lrMergeSurfd 2) (lrMergePortsd 2) lrMergePaulis 3 = true := by
-  native_decide
+  decide
 theorem lrMergeD3_correct :
     LaSCorrectFull (lrMergeLaSd 3) (lrMergeSurfd 3) (lrMergePortsd 3) lrMergePaulis 3 = true := by
-  native_decide
+  decide
 
 /-! ## §1¾. MULTI-DATA long-range Z-merge — any weight, any distance.
 
@@ -150,19 +150,19 @@ def lrMergeMultiPaulis (cols : List Nat) : Nat → Nat → Pauli := fun s p =>
 
 theorem lrMM_w2adj :
     LaSCorrectFull (lrMergeMulti [0,1]) (lrMergeMultiSurf [0,1]) (lrMergeMultiPorts [0,1])
-      (lrMergeMultiPaulis [0,1]) 3 = true := by native_decide
+      (lrMergeMultiPaulis [0,1]) 3 = true := by decide
 theorem lrMM_w2spread :
     LaSCorrectFull (lrMergeMulti [0,2]) (lrMergeMultiSurf [0,2]) (lrMergeMultiPorts [0,2])
-      (lrMergeMultiPaulis [0,2]) 3 = true := by native_decide
+      (lrMergeMultiPaulis [0,2]) 3 = true := by decide
 theorem lrMM_w3 :
     LaSCorrectFull (lrMergeMulti [0,1,2]) (lrMergeMultiSurf [0,1,2]) (lrMergeMultiPorts [0,1,2])
-      (lrMergeMultiPaulis [0,1,2]) 4 = true := by native_decide
+      (lrMergeMultiPaulis [0,1,2]) 4 = true := by decide
 theorem lrMM_w3spread :
     LaSCorrectFull (lrMergeMulti [0,2,4]) (lrMergeMultiSurf [0,2,4]) (lrMergeMultiPorts [0,2,4])
-      (lrMergeMultiPaulis [0,2,4]) 4 = true := by native_decide
+      (lrMergeMultiPaulis [0,2,4]) 4 = true := by decide
 theorem lrMM_w4 :
     LaSCorrectFull (lrMergeMulti [0,1,2,3]) (lrMergeMultiSurf [0,1,2,3]) (lrMergeMultiPorts [0,1,2,3])
-      (lrMergeMultiPaulis [0,1,2,3]) 5 = true := by native_decide
+      (lrMergeMultiPaulis [0,1,2,3]) 5 = true := by decide
 
 /-! ## §1⅞. HEIGHT-PADDED merge (`padK`) — for a common footprint with mixed gadgets.
 
@@ -187,11 +187,11 @@ def lrMergeMultiPortsH (cols : List Nat) (h : Nat) : List Port :=
 
 theorem lrMMH_h9 :
     LaSCorrectFull (lrMergeMultiH [0,1] 9) (lrMergeMultiSurf [0,1]) (lrMergeMultiPortsH [0,1] 9)
-      (lrMergeMultiPaulis [0,1]) 3 = true := by native_decide
+      (lrMergeMultiPaulis [0,1]) 3 = true := by decide
 
 theorem lrMMH_w3_h9 :
     LaSCorrectFull (lrMergeMultiH [0,1,2] 9) (lrMergeMultiSurf [0,1,2]) (lrMergeMultiPortsH [0,1,2] 9)
-      (lrMergeMultiPaulis [0,1,2]) 4 = true := by native_decide
+      (lrMergeMultiPaulis [0,1,2]) 4 = true := by decide
 
 /-! ## §2. ★ COMPOSABLE — a NON-ADJACENT merge welded into a multi-layer chain. -/
 
@@ -214,10 +214,10 @@ def lrChainPaulis : Nat → Nat → Pauli := fun s p =>
   | _, _ => Pauli.I
 
 theorem lrChain_chainOK :
-    chainOK 3 3 lrConn 3 1 lrChain lrChainSurf = true := by native_decide
+    chainOK 3 3 lrConn 3 1 lrChain lrChainSurf = true := by decide
 
 theorem lrChain_ports :
-    portsOK (weldChainSurf 3 lrChainSurf) lrChainPorts lrChainPaulis 3 = true := by native_decide
+    portsOK (weldChainSurf 3 lrChainSurf) lrChainPorts lrChainPaulis 3 = true := by decide
 
 /-- **★ A NON-ADJACENT MERGE COMPOSES INTO A MULTI-LAYER PROGRAM ★** — two
 long-range `Z̄₀Z̄₂` measurements, welded by the chain corollary (only the data

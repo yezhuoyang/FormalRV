@@ -39,7 +39,7 @@ def majorityLaS : LaSre :=
     ColorJ := fun i j k => mgCJ.contains (i, j, k) }
 
 /-- **STRUCTURAL validity** of the real design (the weaker claim). -/
-theorem majorityLaS_valid : majorityLaS.valid = true := by native_decide
+theorem majorityLaS_valid : majorityLaS.valid = true := by decide
 
 theorem majorityLaS_pipe_counts :
     mgI.length = 13 ∧ mgJ.length = 21 ∧ mgK.length = 18 := by decide
@@ -69,7 +69,7 @@ realizes the majority-gate stabilizer flows, not just a structurally legal
 shape.  This is the STRONG claim (`LaSCorrect`), distinct from
 `majorityLaS_valid`. -/
 theorem majorityLaS_correct :
-    LaSCorrect majorityLaS majoritySurf 9 = true := by native_decide
+    LaSCorrect majorityLaS majoritySurf 9 = true := by decide
 
 /-! ## §3. The verifiers have TEETH — corruptions are rejected. -/
 
@@ -78,7 +78,7 @@ and K pipes — makes STRUCTURAL `valid` reject. -/
 def majorityLaS_corner : LaSre :=
   { majorityLaS with
      ExistI := fun i j k => mgI.contains (i, j, k) || (i == 1 && j == 2 && k == 0) }
-theorem corner_rejected : majorityLaS_corner.valid = false := by native_decide
+theorem corner_rejected : majorityLaS_corner.valid = false := by decide
 
 /-- (Corruption 2: deleted pipe) removing the I-pipe at (0,1,0) breaks the
 FUNCTIONALITY — the even-parity at an adjacent cube no longer holds, so
@@ -87,7 +87,7 @@ def majorityLaS_delPipe : LaSre :=
   { majorityLaS with
      ExistI := fun i j k => mgI.contains (i, j, k) && !(i == 0 && j == 1 && k == 0) }
 theorem delPipe_breaks_function :
-    LaSCorrect majorityLaS_delPipe majoritySurf 9 = false := by native_decide
+    LaSCorrect majorityLaS_delPipe majoritySurf 9 = false := by decide
 
 /-- (Corruption 3: flipped correlation surface) flipping ONE correlation piece
 breaks the even-parity, so `LaSCorrect` rejects — the functionality check is
@@ -97,7 +97,7 @@ def majoritySurf_flip : Surf :=
      IJ := fun s i j k => cIJ.contains (s,i,j,k)
        != (s == 0 && i == 0 && j == 1 && k == 1) }
 theorem flippedSurf_rejected :
-    LaSCorrect majorityLaS majoritySurf_flip 9 = false := by native_decide
+    LaSCorrect majorityLaS majoritySurf_flip 9 = false := by decide
 
 /-! ## §4. THE COMPLETE correctness — interior functionality + PORT BOUNDARY. -/
 
@@ -118,7 +118,7 @@ So the LaSsynth design provably implements a majority gate end-to-end — the
 strong claim. -/
 theorem majorityLaS_fully_correct :
     LaSCorrectFull majorityLaS majoritySurf majPorts majPaulis 9 = true := by
-  native_decide
+  decide
 
 /-- (Corruption 4: wrong port connection) flipping the BLUE piece at port 0's
 pipe cell breaks the port boundary, so `LaSCorrectFull` REJECTS it — the
@@ -129,14 +129,14 @@ def majoritySurf_badPort : Surf :=
       != (s == 0 && i == 2 && j == 3 && k == 1) }
 theorem badPort_rejected :
     LaSCorrectFull majorityLaS majoritySurf_badPort majPorts majPaulis 9 = false := by
-  native_decide
+  decide
 
 /-! ## §5. FAILURE LOCALIZATION on the real design. -/
 
 /-- **The real majority gate has ZERO violations** — the localized report is
 empty, equivalent to (and stronger than) `LaSCorrectFull = true`. -/
 theorem majority_report_empty :
-    LaSReport majorityLaS majoritySurf majPorts majPaulis 9 = [] := by native_decide
+    LaSReport majorityLaS majoritySurf majPorts majPaulis 9 = [] := by decide
 
 -- LOCALIZATION: a flipped correlation piece -> the EXACT failing
 -- flow/cube/constraint (parity/orthogonal `Viol`s), not just `false`:

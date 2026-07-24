@@ -97,11 +97,11 @@ the composite ports realize the identity flows.  The composition operator is
 sound — re-verified, not asserted. -/
 theorem memWeld_fully_correct :
     LaSCorrectFull memWeld memWeldSurf memWeldPorts idPaulis 2 = true := by
-  native_decide
+  decide
 
 /-- The welded composition has a 6-step worldline (the two 3-step memories
 joined at the interface). -/
-theorem memWeld_maxK : memWeld.maxK = 6 := by native_decide
+theorem memWeld_maxK : memWeld.maxK = 6 := by decide
 
 /-- TEETH: a weld whose surfaces DISAGREE at the interface (flip one interface
 piece) breaks the across-weld parity — `LaSCorrectFull` REJECTS.  So the check
@@ -112,7 +112,7 @@ def memWeldSurf_badInterface : Surf :=
 
 theorem memWeld_badInterface_rejected :
     LaSCorrectFull memWeld memWeldSurf_badInterface memWeldPorts idPaulis 2 = false := by
-  native_decide
+  decide
 
 /-! ## §3. PARALLEL composition (tensor) — gadgets side-by-side in space.
 
@@ -169,7 +169,7 @@ The two side-by-side worldlines, placed by `weldI` with the direct-sum surface
 confined to its own patch.  The parallel-composition operator is sound. -/
 theorem parIdle_fully_correct :
     LaSCorrectFull parIdle parIdleSurf parIdlePorts parIdlePaulis 4 = true := by
-  native_decide
+  decide
 
 /-! ## §3½. The FLOW-PRODUCT algebra — composite flows as XOR of generators.
 
@@ -202,7 +202,7 @@ The flow-product engine is sound — composite (product) flows are realized by
 XOR-ing generator surfaces, exactly as the stabilizer formalism requires. -/
 theorem prodFlows_correct :
     LaSCorrectFull parIdle prodSurf parIdlePorts prodPaulis 2 = true := by
-  native_decide
+  decide
 
 /-- **Sequential weld surface WITH flow-products on each half** — the unified
 combinator: below the interface use `surfCombine SA fmA`, above use
@@ -262,10 +262,10 @@ rotates it back (`I→J`).  The welded diagram + product-combined, rotation-
 re-indexed surfaces pass the COMPLETE `LaSCorrectFull` against the identity
 spec.  The rotation re-indexing is sound — `H`-conjugation welds correctly. -/
 theorem hhWeld_is_identity :
-    LaSCorrectFull hhLaS hhSurf hhPorts hhPaulis 2 = true := by native_decide
+    LaSCorrectFull hhLaS hhSurf hhPorts hhPaulis 2 = true := by decide
 
 theorem hhWeld_report_empty :
-    LaSReport hhLaS hhSurf hhPorts hhPaulis 2 = [] := by native_decide
+    LaSReport hhLaS hhSurf hhPorts hhPaulis 2 = [] := by decide
 
 /-! ## §4. STATUS — ALL FOUR composition primitives built and VERIFIED.
 

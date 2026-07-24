@@ -107,7 +107,7 @@ def yReadPaulis : Nat → Nat → Pauli := fun s p =>
   if s == 0 then (if p == 0 then Pauli.Y else Pauli.X) else Pauli.I
 
 theorem yRead_report : LaSReport yReadLaS yReadSurf yReadPorts yReadPaulis 1 = [] := by
-  native_decide
+  decide
 
 /-- **★ THE `S`-CONJUGATED `M_Y` READOUT IS VERIFIED LATTICE SURGERY ★** — the
 welded `S ; idle-readout` diagram passes the complete `LaSCorrectFull`: its input
@@ -116,7 +116,7 @@ native `X`-measurement boundary.  So `M_Y` is faithfully realized by `S` + a
 native `M_X` — the SAME `weld2`/`weld2Surf` machinery as the mixed merge.  The
 flow-level `mY1` is promoted to a verified, color-consistent readout. -/
 theorem yReadWeld_correct :
-    LaSCorrectFull yReadLaS yReadSurf yReadPorts yReadPaulis 1 = true := by native_decide
+    LaSCorrectFull yReadLaS yReadSurf yReadPorts yReadPaulis 1 = true := by decide
 
 /-- TEETH: the same diagram does NOT realize `X̄` at the input — claiming the
 measured observable is `X` (not `Y`) fails `portsOK`, because the input port's
@@ -126,7 +126,7 @@ def yReadPaulis_wrongX : Nat → Nat → Pauli := fun s _ =>
   if s == 0 then Pauli.X else Pauli.I
 
 theorem yReadWeld_not_X :
-    LaSCorrectFull yReadLaS yReadSurf yReadPorts yReadPaulis_wrongX 1 = false := by native_decide
+    LaSCorrectFull yReadLaS yReadSurf yReadPorts yReadPaulis_wrongX 1 = false := by decide
 
 /-! ## §4. THE GENERAL RULE — both gadgets, one construction.
 

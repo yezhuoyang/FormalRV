@@ -105,7 +105,7 @@ The welded layer passes the COMPLETE `LaSCorrectFull` — the `shiftJ`/`unionLaS
 layout operators are sound, and the multi-patch assembly approach works. -/
 theorem layer1_fully_correct :
     LaSCorrectFull layer1 layer1Surf layer1Ports layer1Paulis 4 = true := by
-  native_decide
+  decide
 
 /-! ## §3. STATUS — layer 1 VERIFIED; the precise remaining blocker.
 

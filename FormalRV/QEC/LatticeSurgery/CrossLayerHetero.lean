@@ -105,11 +105,11 @@ def hcPaulis : Nat → Nat → Pauli := fun s p =>
 /-- Per-gadget + per-interface checks (each SMALL): both layers `valid`+`funcOK`,
 both seam-interface layers `OK`. -/
 theorem hetCross_chainOK :
-    chainOK 3 4 hcConn 3 1 hcGadgets hcSurfs = true := by native_decide
+    chainOK 3 4 hcConn 3 1 hcGadgets hcSurfs = true := by decide
 
 /-- The composite ports match the `Z̄₀Z̄₁` / `X̄₀` / `X̄₁` / `Ȳ₂` frame. -/
 theorem hetCross_ports :
-    portsOK (weldChainSurf 3 hcSurfs) hcPorts hcPaulis 4 = true := by native_decide
+    portsOK (weldChainSurf 3 hcSurfs) hcPorts hcPaulis 4 = true := by decide
 
 /-- **★ CROSS-LAYER HETEROGENEOUS CHAIN CERTIFIED ★** — a 2-time-layer `weldChain`
 with a `Z`-merge (blue/`Z` seam) at layer 1 and a `Ȳ`-readout at layer 2 on a
@@ -139,7 +139,7 @@ genuinely reads both planes on col 2, so the `Z̄₂` claim's red piece does not
 match).  So the cross-layer heterogeneity is NOT a relabel. -/
 theorem hetCross_allZ_rejected :
     LaSCorrectFull (weldChain 3 hcConn hcGadgets) (weldChainSurf 3 hcSurfs)
-      hcPorts hcPaulisAllZ 4 = false := by native_decide
+      hcPorts hcPaulisAllZ 4 = false := by decide
 
 /-- **STRUCTURAL** — the welded diagram is genuinely TWO stacked layers (6 tall),
 with the `Z`-seam in the LOWER layer (`k=1`) and NO seam in the upper layer
@@ -147,7 +147,7 @@ with the `Z`-seam in the LOWER layer (`k=1`) and NO seam in the upper layer
 theorem hetCross_two_layers :
     (weldChain 3 hcConn hcGadgets).maxK = 6
       ∧ (weldChain 3 hcConn hcGadgets).ExistI 0 0 1 = true
-      ∧ (weldChain 3 hcConn hcGadgets).ExistI 0 0 4 = false := by native_decide
+      ∧ (weldChain 3 hcConn hcGadgets).ExistI 0 0 4 = false := by decide
 
 /-- **STRUCTURAL** — the col-2 worldline carries BOTH correlation planes (flow 3 =
 `Ȳ₂`) in BOTH layers (`k=0` below the seam, `k=3` above), so the `Y` observable
@@ -155,6 +155,6 @@ threads the time-seam. -/
 theorem hetCross_Y_threads_seam :
     (weldChainSurf 3 hcSurfs).KI 3 2 0 0 = true ∧ (weldChainSurf 3 hcSurfs).KJ 3 2 0 0 = true
       ∧ (weldChainSurf 3 hcSurfs).KI 3 2 0 3 = true ∧ (weldChainSurf 3 hcSurfs).KJ 3 2 0 3 = true
-      := by native_decide
+      := by decide
 
 end FormalRV.QEC.LaSre

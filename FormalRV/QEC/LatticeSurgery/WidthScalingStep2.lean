@@ -437,14 +437,14 @@ theorem zChainSurf_KJ_top (hh : 1 ≤ h) (N : Nat) (t i j : Nat) :
 `native_decide` at the FIXED width (reused, via §6, at every induction step; it is
 NOT re-run per `N`). -/
 theorem zMerge2_refValidInterface :
-    weldInterfaceValidOK2 3 (zMerge 2) (zMerge 2) zConn2 2 1 = true := by native_decide
+    weldInterfaceValidOK2 3 (zMerge 2) (zMerge 2) zConn2 2 1 = true := by decide
 
 /-- The ONE reference functionality interface certificate at `W = 2` — a SINGLE
 `native_decide` at the FIXED width.  `n = 3` flows suffice for `W = 2`
 (`zMerge` has flows `0..w`).  Reused at every step via §6. -/
 theorem zMerge2_refFuncInterface :
     weldInterfaceOK2 3 (zMerge 2) (zMerge 2) (zMergeSurf 2) (zMergeSurf 2) zConn2 3 2 1 = true := by
-  native_decide
+  decide
 
 /-- **★ DEPTH-GENERIC `chainOK` AT `W = 2` ★** — the depth-`(N+1)` stack of
 `zMerge 2`s passes the per-gadget + per-interface chain checker for ALL `N`, by

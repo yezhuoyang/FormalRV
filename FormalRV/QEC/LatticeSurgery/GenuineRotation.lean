@@ -80,7 +80,7 @@ def idle2 : LaSre :=
     ColorI := fun _ _ _ => false
     ColorJ := fun _ _ _ => false }
 
-theorem idle2_valid : idle2.valid = true := by native_decide
+theorem idle2_valid : idle2.valid = true := by decide
 
 /-- The idle's straight surface: flow 0 `Z̄` in the `KI` plane, flow 1 `X̄` in
 `KJ`, along the `(0,0,·)` worldline. -/
@@ -104,13 +104,13 @@ relabel, blind to the rotation. -/
 theorem idle_reads_like_h_at_ports :
     (List.range 2).all (fun s =>
       (hPorts.all (fun p => portBlueRed idle2Surf p s == portBlueRed hSurf p s)))
-      = true := by native_decide
+      = true := by decide
 
 /-- ...and consequently the pure idle PASSES `H`'s own `X̄→Z̄ / Z̄→X̄` port
 spec under `LaSCorrectFull` — the relabel fake, made concrete.  The port layer
 ALONE cannot certify a genuine basis change. -/
 theorem idle_passes_h_port_spec :
-    LaSCorrectFull idle2 idle2Surf hPorts hPaulis 2 = true := by native_decide
+    LaSCorrectFull idle2 idle2Surf hPorts hPaulis 2 = true := by decide
 
 /-! ## §2. The HONEST NEGATIVE on the LITERAL existing ColorEnforcing checker. -/
 
@@ -123,7 +123,7 @@ report this rather than relabel it: Strategy A's idle rejection needs the
 basis-CHANGE strengthening of §3 (which reads the SAME `ColorI`/`ColorJ`). -/
 theorem existing_color_check_cannot_reject_idle :
     gadgetColorFaithful .hgate = true ∧ gadgetColorFaithful .mem = true := by
-  constructor <;> native_decide
+  constructor <;> decide
 
 /-! ## §3. The genuine COLOR-ANCHORED rotation signature (Strategy A's anchor). -/
 
@@ -167,7 +167,7 @@ It passes the `X̄→Z̄ / Z̄→X̄` flow specification AND carries the rotatio
 signature (colored `I`- and `J`-boundaries, opposite colors) — a real patch
 rotation, not a port relabel. -/
 theorem h_basis_change_color_certified : hBasisChangeColorCertified = true := by
-  native_decide
+  decide
 
 /-- The SAME color-anchored recipe applied to the pure idle: the idle is run
 through `H`'s ports and change spec (which it FAKELY passes, §1) AND asked for the
@@ -182,7 +182,7 @@ it carries NO rotation color signature — `firstIColor idle2 = firstJColor idle
 none`, it has no colored spatial seam.  So the COLOR-ANCHORED certification
 GENUINELY DISTINGUISHES `H` from idle: `H = true`, idle = `false`. -/
 theorem idle_basis_change_color_rejected :
-    idleBasisChangeColorCertified = false := by native_decide
+    idleBasisChangeColorCertified = false := by decide
 
 /-- **★ THE CERTIFICATION HAS TEETH — `H` certified, idle rejected, side by
 side. ★**  The pair is the proof of genuineness: the basis change is REAL
@@ -202,7 +202,7 @@ idle simply has no colored spatial seam to rotate through. -/
 theorem idle_rejected_regardless_of_surface_and_ports
     (S : Surf) (ports : List Port) (paulis : Nat → Nat → Pauli) (nStab : Nat) :
     (LaSCorrectFull idle2 S ports paulis nStab && rotationColorSig idle2) = false := by
-  have : rotationColorSig idle2 = false := by native_decide
+  have : rotationColorSig idle2 = false := by decide
   simp [this]
 
 /-- ...and likewise for the catalog's canonical 1×1 `memoryLaS` (`gadgetFor .mem`):
@@ -212,7 +212,7 @@ theorem memory_rejected_regardless_of_surface_and_ports
     (S : Surf) (ports : List Port) (paulis : Nat → Nat → Pauli) (nStab : Nat) :
     (LaSCorrectFull memoryLaS S ports paulis nStab && rotationColorSig memoryLaS)
       = false := by
-  have : rotationColorSig memoryLaS = false := by native_decide
+  have : rotationColorSig memoryLaS = false := by decide
   simp [this]
 
 /-! ## §6. HONEST SCOPE — the signature is anti-IDLE AND anti-plain-merge. -/
@@ -224,14 +224,14 @@ only ONE spatial axis.  We verify this so as not to overclaim and not to
 underclaim: the control is anti-IDLE (the task's mandatory requirement) AND
 anti-plain-merge, separating `H`'s genuine ROTATION from both. -/
 theorem zMerge_lacks_rotation_color_sig :
-    rotationColorSig (gadgetFor .zMerge).L = false := by native_decide
+    rotationColorSig (gadgetFor .zMerge).L = false := by decide
 
 theorem xMerge_lacks_rotation_color_sig :
-    rotationColorSig (gadgetFor .xMerge).L = false := by native_decide
+    rotationColorSig (gadgetFor .xMerge).L = false := by decide
 
 /-- The Hadamard's catalog `LaSre` carries the signature (the cross-check that the
 `.hgate` catalog entry IS the `hLaS` we certified). -/
 theorem hgate_has_rotation_color_sig :
-    rotationColorSig (gadgetFor .hgate).L = true := by native_decide
+    rotationColorSig (gadgetFor .hgate).L = true := by decide
 
 end FormalRV.QEC.LaSre

@@ -31,7 +31,7 @@ def sLaS : LaSre :=
     ColorI := fun i j k => sgCI.contains (i, j, k)
     ColorJ := fun i j k => sgCJ.contains (i, j, k) }
 
-theorem sLaS_valid : sLaS.valid = true := by native_decide
+theorem sLaS_valid : sLaS.valid = true := by decide
 
 def sgIJ : List (Nat × Nat × Nat × Nat) := [(0,0,0,1), (1,0,1,0), (1,0,1,1), (1,0,1,2)]
 def sgIK : List (Nat × Nat × Nat × Nat) := [(0,0,0,1)]
@@ -62,9 +62,9 @@ synthesized Y-cube diagram passes the COMPLETE `LaSCorrectFull` for both
 flows X̄→Ȳ and Z̄→Z̄, including the Y-OUTPUT port (both blue+red present) and
 the Y-cube both-or-none functionality. -/
 theorem sLaS_fully_correct :
-    LaSCorrectFull sLaS sSurf sPorts sPaulis 2 = true := by native_decide
+    LaSCorrectFull sLaS sSurf sPorts sPaulis 2 = true := by decide
 
 theorem sLaS_report_empty :
-    LaSReport sLaS sSurf sPorts sPaulis 2 = [] := by native_decide
+    LaSReport sLaS sSurf sPorts sPaulis 2 = [] := by decide
 
 end FormalRV.QEC.LaSre

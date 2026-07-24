@@ -69,7 +69,7 @@ def twoMergePaulis : Nat → Nat → Pauli := fun s p =>
   | _, _ => Pauli.I
 
 theorem twoMerge_report :
-    LaSReport twoMergeLaS twoMergeSurf twoMergePorts twoMergePaulis 6 = [] := by native_decide
+    LaSReport twoMergeLaS twoMergeSurf twoMergePorts twoMergePaulis 6 = [] := by decide
 
 /-- **★ A PARALLEL LAYER IS VERIFIED LATTICE SURGERY ★** — two disjoint `Z̄Z̄`
 measurements, placed side by side by `weldI`/`weldISurf` on one `4×1×3` grid,
@@ -77,11 +77,11 @@ pass the complete `LaSCorrectFull` for all six flows.  So gadgets on disjoint
 qubits genuinely run in ONE time layer — the parallelism the threader needs. -/
 theorem twoMerge_correct :
     LaSCorrectFull twoMergeLaS twoMergeSurf twoMergePorts twoMergePaulis 6 = true := by
-  native_decide
+  decide
 
 /-- Footprint of the parallel layer: `4 × 1 × 3` (uniform `h=3`, `wj=1`). -/
 theorem twoMerge_footprint :
     twoMergeLaS.maxI = 4 ∧ twoMergeLaS.maxJ = 1 ∧ twoMergeLaS.maxK = 3 := by
-  native_decide
+  decide
 
 end FormalRV.QEC.LaSre

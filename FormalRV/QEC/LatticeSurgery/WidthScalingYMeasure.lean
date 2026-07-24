@@ -303,6 +303,6 @@ the `Ȳ` port spec at width 1 — confirming the spec truly requires the `X` pie
 (`KJ`), so it is not a disguised `Z̄` measure. -/
 theorem zOnly_surface_fails_yMeasure_spec :
     portsOK (idleSurf 1) (yMeasurePorts 1) (yMeasurePaulis 1) 2 = false := by
-  native_decide
+  decide
 
 end FormalRV.QEC.LaSre
