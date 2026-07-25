@@ -49,6 +49,24 @@ RESOURCE_ALLOWED_EXACT = {
     "FormalRV.QEC.Circuit.PhysCircuit",   # the QEC physical-circuit leaf IR
     "FormalRV.PPM.Syntax.Program",        # the PPM program leaf IR (zero imports)
     "FormalRV.PauliRotation.Syntax",      # the Pauli-rotation leaf IR (imports only the PPM leaf)
+    # The SysCall leaf IR, in two pieces.  `SysCallCount` counts `List SysCall`,
+    # so it must be able to NAME its subject — exactly the PhysCircuit case above.
+    # Both are data/IR only: no gadget builders, no correctness proofs.
+    #   Architecture : `SysCall`/`SysCallKind`/`Architecture` + Bool/Prop well-formedness
+    #                  predicates + cited platform constants.  Its ONLY import is
+    #                  FormalRV.Core.Basic, which R3 already allows via Core.* — so this
+    #                  entry widens the counters' import closure by ZERO modules.
+    #   CodedLayout  : declares `namespace FormalRV.System.Architecture` and extends the
+    #                  same IR in place; supplies `syscall_acts_on`, the site map the SPACE
+    #                  counters (`sitesTouched`/`qubitFootprint`) walk.  15 defs, 0 theorems.
+    #                  Adds only FormalRV.Framework.L4_QECCode to the closure — a 51-line,
+    #                  ZERO-import stub (`structure QECCode` + `f_code`), still IR/data.
+    # NOT allowlisted (deliberately): FormalRV.System.Core.ScheduleCombinators — it is a
+    # COMBINATOR module, not an IR, and it imports FormalRV.Resource.SysCallCount, so
+    # allowing it would sanction a Resource -> System -> Resource round-trip.  The laws
+    # that needed it were moved OUT of Resource/ to System/Core/SysCallCountLaws.lean.
+    "FormalRV.System.Core.Architecture",
+    "FormalRV.System.Core.CodedLayout",
 }
 # Examples.lean is deliberately off the default build path and demonstrates the
 # (object, proof, count) triple, so it may import gadget-land.

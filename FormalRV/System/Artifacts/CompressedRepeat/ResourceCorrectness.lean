@@ -13,7 +13,7 @@
   n, any nesting — not on an n=3 spot check.
 -/
 import FormalRV.System.Artifacts.CompressedSchedule
-import FormalRV.Resource.SysCallCountLaws
+import FormalRV.System.Core.SysCallCountLaws
 
 namespace FormalRV.System.CompressedScheduleResource
 

@@ -11,10 +11,10 @@ single-body check to an `n`-fold compressed repeat without expanding it.
 
 | folder | contents |
 |---|---|
-| `Core/` | `Architecture.lean` (`Zone`/`Channel`/`SysCall` IR, `Prop`-level predicates, occupancy/discard state machines, magic-state cost specs, logical↔physical bridge; neutral-atom / ion / superconducting instantiations), `CodedLayout.lean` (`CodedLogicalLayout` + `syscall_acts_on`), `ScheduleCombinators.lean` (pure `List SysCall` combinators: shift / seq / par and lemmas) |
+| `Core/` | `Architecture.lean` (`Zone`/`Channel`/`SysCall` IR, `Prop`-level predicates, occupancy/discard state machines, magic-state cost specs, logical↔physical bridge; neutral-atom / ion / superconducting instantiations), `CodedLayout.lean` (`CodedLogicalLayout` + `syscall_acts_on`), `ScheduleCombinators.lean` (pure `List SysCall` combinators: shift / seq / par and lemmas), `SysCallCountLaws.lean` (how the canonical `Resource.SysCallCount` counters behave under those combinators; moved here from `Resource/` because it is a theorem file about the combinators, and `check_layering.py` R3 keeps `Resource/*.lean` importing only leaf IRs) |
 | `Invariants/` | `ScheduleInvariantsExplicit.lean` (decidable I1–I4 over a `ZonedArch`), `InvariantFramework.lean`, `SystemInvariantStrengthening.lean` (`operation_capacity_ok`, `feedback_after_decode_ok`, slot-capacity, ancilla-freshness; `all_invariants_strict_ok` bundles) |
 | `Checkers/` | `SystemChecker.lean` (honest gap audit: `native_decide` counterexamples for the categories the checker is silent on), `FaultTolerantSchedule.lean` |
-| `DeviceLane/` | `DeviceSchedule.lean` (the parallel `DeviceOp` engine), `RoutingResourceModel.lean`, `DependencyGraph.lean` |
+| `DeviceLane/` | `DeviceSchedule.lean` (the parallel `DeviceOp` engine), `RoutingResourceModel.lean` (architecture-SPECIFIC half; the agnostic core is `Core/ReservationModel.lean`), `DependencyGraph.lean` |
 | `Decoder/` | `DecoderBacklogModel.lean` (provisioned/under-provisioned dichotomy — quantitatively validated by the FTQ-VM), `DecodeLatencySensitivity.lean`, `ReactionLimitedRuntime.lean`, `SyndromeMeasurementLatency.lean`, `ResourceAuditGaps.lean` |
 | `Magic/` | `MagicStateReadiness.lean`, `MagicScheduleComplete.lean` |
 | `Bounds/` | `ScheduleLowerBound.lean`, `NaiveSchedule.lean`, `NaiveUpperBound.lean`, `ScheduleBounds.lean`, `HardwareSensitivity.lean`, `ScheduleAdvance.lean` |
@@ -247,9 +247,21 @@ lake env lean FormalRV/Codegen/SysCallEmitDemo.lean     # prints the emitted DEV
 - `DeviceSchedule.lean` — `DeviceOp` schedule engine; `scheduleValid` bundles five concerns
   (space-time conflict, the produce-before-consume wait, capacity, decoder queue, reaction bound)
   plus `evolvePlacement` (placement state-evolution; surgery preserves it, transport relocates).
-- `RoutingResourceModel.lean` — architecture-agnostic routing as resource reservation, proven
-  consistent with surface-code lattice surgery (ancilla-path overlap) and neutral-atom transit;
-  `RoutingKind` distinguishes physically-mobile (transport) from static (surgery) routing.
+- `RoutingResourceModel.lean` — routing as resource reservation, proven consistent with
+  surface-code lattice surgery (ancilla-path overlap) and neutral-atom transit; `RoutingKind`
+  distinguishes physically-mobile (transport) from static (surgery) routing.  **Split (2026-07):**
+  the architecture-AGNOSTIC core — abstract `Resource`/`ResOp`, `conflict`/`scheduleValid`,
+  `routingQubits`, and the Litinski lattice-surgery instance — now lives in
+  `FormalRV/Core/ReservationModel.lean` and is re-exported by this file (all fully-qualified names
+  unchanged).  The QEC demand layer consumes that Core leaf, so `check_layering.py` R1 (QEC never
+  imports `FormalRV.System.*`) holds with no exception list; the hardware-specific parts
+  (corridors, hardware slots, physical mobility) stay here on the supply side.
+- `Compose/QECDeviceTotals.lean` — the QEC board layer's placed/routed program PRICED as a whole
+  device (data + magic factory + derived routing → the GE2021 `22 071 129`, no free
+  `routingQubits` parameter).  Holds the declarations that used to sit in
+  `QEC/LogicalLayout/{DerivedRoutingBridge,PlacedGadgetRouting,Threader}.lean` and made those QEC
+  files import `System.Magic.MagicScheduleComplete`; statements and proofs are unchanged, only the
+  layer they live on.
 - `MagicStateReadiness.lean` / `MagicScheduleComplete.lean` — magic-state latency + footprint +
   routing + the whole-circuit wait law; factory-count / footprint accounting.
 - `NaiveSchedule.lean` — the full ~10⁹-op RSA schedule defined recursively; `naiveSchedule_valid`

@@ -55,6 +55,11 @@ import FormalRV.System.Params.HardwareCatalog
 import FormalRV.System.FTFramework
 -- Composition bridge: System resource/runtime numbers tied to the verified composed circuit
 import FormalRV.System.Compose.VerifiedWorkloadBridge
+-- Composition bridge: the QEC board layer's placed/routed program PRICED as a whole device
+-- (data + magic factory + derived routing → the GE2021 22,071,129).  Lives on the supply side
+-- because it consumes hardware constants; the QEC files keep only the geometry
+-- (check_layering.py R1).
+import FormalRV.System.Compose.QECDeviceTotals
 
 /-!
 # FormalRV.System

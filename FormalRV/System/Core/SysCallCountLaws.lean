@@ -1,12 +1,27 @@
 /-
-  FormalRV.Resource.SysCallCountLaws — the counting ALGEBRA: how the
-  canonical L4 counters (`SysCallCount`) behave under the schedule
+  FormalRV.System.Core.SysCallCountLaws — the counting ALGEBRA: how the
+  canonical L4 counters (`Resource.SysCallCount`) behave under the schedule
   combinators (`shiftSchedule` / `seqSchedules` / `parSchedules`).
 
   These laws are what lets a composite schedule's resources be computed
   from its parts' WITHOUT expansion — they back the
   `CompressedSchedule.resource = resourceOfSysCalls ∘ expand` correctness
   theorem (`System/Artifacts/CompressedRepeat/ResourceCorrectness.lean`).
+
+  LOCATION NOTE (2026-07, `scripts/check_layering.py` R3).  This file used to
+  live in `FormalRV/Resource/`, which broke the R3 charter: it imports
+  `System.Core.ScheduleCombinators`, and that is NOT a leaf IR — it is a
+  COMBINATOR module which itself imports `Resource.SysCallCount`, i.e. a
+  Resource -> System -> Resource round-trip.  Nothing here is a counter: every
+  declaration is a `theorem` ABOUT the counters, so the R3 invariant ("a counter
+  sees nothing but syntax, hence cannot be fudged") is untouched by the move.
+  The laws belong on the CONSUMER side, next to the combinators they are about.
+
+  NAMESPACE NOTE: the declarations deliberately stay in
+  `namespace FormalRV.Resource.SysCallCount` so every fully-qualified theorem
+  name is preserved (same convention as `Core/CodedLayout.lean` and
+  `Core/ScheduleCombinators.lean`, which also declare a namespace that differs
+  from their path).
 -/
 import FormalRV.Resource.SysCallCount
 import FormalRV.System.Core.ScheduleCombinators

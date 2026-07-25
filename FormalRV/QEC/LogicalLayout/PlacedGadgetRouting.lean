@@ -29,6 +29,18 @@
   that the welded channels realize the program's logical map — that is the
   orthogonal, still-open flow-composition layer.  The routing here is a verified
   resource ceiling on the real architecture.
+
+  SPLIT NOTE (2026-07, `scripts/check_layering.py` R1).  This file used to reach
+  the System device constants (`deviceQubits`, `factoryQubitShare`,
+  `ccz_spec_qianxu`, `rsa2048_magic_budget`) transitively through
+  `DerivedRoutingBridge`, i.e. the QEC demand layer was pricing a device.  What
+  stays HERE is placement + DERIVED routing + the counts that need no hardware
+  (`progMerges`, `progBoard`, `progPatches`, `progCCZ`, `progDataQubits`,
+  `progRoutingQubits`, `progRoutingVolume'`).  The MAGIC-FACTORY share and the
+  whole-device total (`progFactoryQubits`, `progDeviceQubits`,
+  `placeRoutedProgram`, `progDeviceQubits_eq_rsa2048`, `adderBoard_decomposes`)
+  moved VERBATIM to `FormalRV/System/Compose/QECDeviceTotals.lean`.  No statement
+  changed; the GE2021 `22 071 129` endpoint is still proven, one layer up.
 -/
 import FormalRV.QEC.LogicalLayout.DerivedRoutingBridge
 import FormalRV.QEC.Gidney21.GadgetToLaS
@@ -38,9 +50,6 @@ namespace FormalRV.QEC.Geometry
 
 open FormalRV.QEC.Gidney21
 open FormalRV.PPM.Prog
-open FormalRV.System.MagicScheduleComplete
-open FormalRV.System.MagicStateReadiness
-open FormalRV.System.Architecture
 open FormalRV.System.RoutingResourceModel
 
 /-! ## §1. Gadget → seam merge-pairs, and the board. -/
@@ -68,7 +77,9 @@ the patches placed at `(i, 0)` (`FixedBoard.place`). -/
 def progBoard (prog : PPMProg) : Board :=
   { width := PPMProg.width prog, place := place }
 
-/-! ## §2. The magic-factory count (the share `progPlaced` does not carry). -/
+/-! ## §2. The CCZ/Toffoli magic COUNT (the share `progPlaced` does not carry).
+  A pure count over the program syntax; converting it into factory QUBITS needs
+  the hardware spec, so `progFactoryQubits` lives on the supply side. -/
 
 /-- CCZ/Toffoli magic count of one statement (`useCCZ`/`useT` produce no merge,
 so they are counted here for the factory share). -/
@@ -79,7 +90,7 @@ def stmtCCZ : PPMStmt → Nat
 
 def progCCZ (prog : PPMProg) : Nat := (prog.map stmtCCZ).sum
 
-/-! ## §3. The device-qubit count — data + factory + DERIVED routing. -/
+/-! ## §3. The hardware-free qubit counts — data area and DERIVED routing fabric. -/
 
 /-- Data qubits = patches × per-patch physical size. -/
 def progDataQubits (perPatch : Nat) (prog : PPMProg) : Nat := progPatches prog * perPatch
@@ -88,71 +99,33 @@ def progDataQubits (perPatch : Nat) (prog : PPMProg) : Nat := progPatches prog *
 def progRoutingQubits (perPatch : Nat) (prog : PPMProg) : Nat :=
   routingQubits perPatch (progPatches prog)
 
-/-- Magic-factory qubits from the program's CCZ count (8-hour budget, CCZ spec). -/
-def progFactoryQubits (prog : PPMProg) : Nat :=
-  factoryQubitShare (progCCZ prog) 28800000000 ccz_spec_qianxu
-
-/-- **★ The whole device-qubit count for a routed program — NO free oracle ★** —
-data + factory + DERIVED routing, via the System `deviceQubits` decomposition. -/
-def progDeviceQubits (perPatch : Nat) (prog : PPMProg) : Nat :=
-  deviceQubits (progDataQubits perPatch prog) (progFactoryQubits prog)
-               (progRoutingQubits perPatch prog)
+-- (`progFactoryQubits` — the magic-factory share — and `progDeviceQubits` — the whole
+-- device total — need the System device constants, so they live on the supply side:
+-- `FormalRV/System/Compose/QECDeviceTotals.lean`.)
 
 /-- The routing SPACE-TIME volume of the program under the board placement
 (`Geometry.progRoutingVolume`). -/
 def progRoutingVolume' (prog : PPMProg) (d : Nat) : Nat :=
   progRoutingVolume (progBoard prog) (progMerges prog) d
 
-/-! ## §4. THE PLACEMENT THEOREM and the SCALE endpoint. -/
+/-! ## §4. THE PLACEMENT THEOREM and the SCALE endpoint — hardware half MOVED.
 
-/-- **★ A ROUTED SHOR PROGRAM, PLACED ON THE HARDWARE ★.**  Simultaneously:
-(a) every emitted gadget is verified lattice surgery; (b) the serial schedule is
-conflict-free BY CONSTRUCTION (distinct clocks never overlap, so the derived
-routing fabric is always available); (c) the device-qubit count decomposes
-EXACTLY as data + factory + derived-routing.  Real placement, real (derived)
-routing, real resource count — no free parameter. -/
-theorem placeRoutedProgram (perPatch : Nat) (prog : PPMProg) :
-    (∀ g ∈ progPlaced prog, ScheduleImplementsSpec (gadgetFor g.kind) = true)
-    ∧ (∀ W i1 j1 i2 j2 c1 c2 : Nat, c1 ≠ c2 →
-         conflict (serialSurgeryOp W i1 j1 c1) (serialSurgeryOp W i2 j2 c2) = false)
-    ∧ progDeviceQubits perPatch prog
-        = progDataQubits perPatch prog + progFactoryQubits prog
-          + progRoutingQubits perPatch prog :=
-  ⟨progPlaced_verified prog,
-   fun W i1 j1 i2 j2 c1 c2 h => serial_no_conflict W i1 j1 i2 j2 c1 c2 h,
-   rfl⟩
-
-/-- **★ THE SAME FORMULAS REPRODUCE THE GE2021 20M-QUBIT TOTAL ★.**  Any routed
-program at the RSA-2048 logical width (`6144` patches) and magic budget
-(`rsa2048_magic_budget` Toffolis), priced at the d=27 per-patch size (`1568`),
-has device-qubit count exactly `22 071 129` — the Gidney-Ekerå number — via the
-SAME `progDeviceQubits` definition used on a small adder.  The two scale
-hypotheses are the interface to the windowed-Shor sizing. -/
-theorem progDeviceQubits_eq_rsa2048 (prog : PPMProg)
-    (hp : progPatches prog = 6144) (hk : progCCZ prog = rsa2048_magic_budget) :
-    progDeviceQubits perPatch27 prog = 22071129 := by
-  unfold progDeviceQubits progDataQubits progRoutingQubits progFactoryQubits
-  rw [hp, hk]
-  decide
+  `placeRoutedProgram` (verified gadgets ∧ serial conflict-freedom ∧ the
+  device-qubit decomposition) and `progDeviceQubits_eq_rsa2048` (the GE2021
+  `22 071 129` endpoint) both mention the whole-DEVICE total, so they moved to
+  `FormalRV/System/Compose/QECDeviceTotals.lean`.  The two purely-QEC facts they
+  are built from — `progPlaced_verified` and `FixedBoard.serial_no_conflict` —
+  are unchanged and still live below this line. -/
 
 /-! ## §5. MILESTONE — a real Cuccaro adder, placed on a small board. -/
 
 /-- The Cuccaro adder's seam merge-pairs (derived from its routed gadgets). -/
 def adderMerges : List (Nat × Nat) := progMerges adderPPM
 
-/-- **★ THE CUCCARO ADDER, PLACED AND COUNTED ★** — the real lowered adder's
-device-qubit count decomposes exactly as data + factory + derived routing on the
-fixed d=27 board.  (Per-gadget verified + serial-conflict-free come from
-`placeRoutedProgram`.)  Real arithmetic → placed → derived-routed → counted. -/
-theorem adderBoard_decomposes :
-    progDeviceQubits perPatch27 adderPPM
-      = progDataQubits perPatch27 adderPPM + progFactoryQubits adderPPM
-        + progRoutingQubits perPatch27 adderPPM := rfl
-
--- The concrete small-board numbers for the real adder:
+-- The concrete small-board numbers for the real adder (the device-qubit count is
+-- `#eval`-ed alongside its theorem in `System/Compose/QECDeviceTotals.lean`):
 #eval progPatches adderPPM                    -- logical patches (board width)
 #eval adderMerges.length                      -- routing seams
-#eval progDeviceQubits perPatch27 adderPPM    -- device-qubit count on the d=27 board
 
 /-! ## §6. TIGHTENING — the routing is GADGET-GROUNDED, per actual seam. -/
 

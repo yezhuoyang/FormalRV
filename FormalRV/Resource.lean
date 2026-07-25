@@ -74,7 +74,12 @@ import FormalRV.Resource.Interface
 import FormalRV.Resource.QECCircuitCount
 import FormalRV.Resource.PPMCount
 import FormalRV.Resource.SysCallCount
-import FormalRV.Resource.SysCallCountLaws
+-- The SysCall counting ALGEBRA (`countWhere_seqSchedules`, `wallclockUs_parSchedules`, …)
+-- still lives in `namespace FormalRV.Resource.SysCallCount`, but its FILE now sits in
+-- `System/Core/` — it is a theorem file about the System schedule COMBINATORS, and the R3
+-- charter keeps `FormalRV/Resource/*.lean` importing only Core/Resource/leaf-IR modules.
+-- Re-exported here so `import FormalRV.Resource` still yields the laws.
+import FormalRV.System.Core.SysCallCountLaws
 -- The faithful literal-T count and the CONSOLIDATED multi-metric resource VECTOR over the
 -- density-circuit IR `BaseCom` — the canonical shared home for paper-audit resource counts
 -- (paper-audit files INSTANTIATE these; they never define their own counters).

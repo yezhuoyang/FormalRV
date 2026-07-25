@@ -22,8 +22,6 @@ namespace FormalRV.QEC.Threader
 
 open FormalRV.QEC.Gidney21
 open FormalRV.PPM.Prog
-open FormalRV.QEC.Geometry (progFactoryQubits progDataQubits progRoutingQubits
-  progDeviceQubits progCCZ progPatches perPatch27)
 
 /-! ## §1. The ASAP scheduler (greedy disjoint-qubit time layers). -/
 
@@ -79,44 +77,22 @@ def scheduleWidth (layers : List Layer) : Nat :=
 #eval layersDisjoint (scheduleLayers adderPPM)   -- true (disjoint layers)
 #eval scheduleWidth (scheduleLayers adderPPM)    -- logical board width used
 
-/-! ## §3. T-FACTORY RESERVATION — the GE2021 method, wired in.
+/-! ## §3. T-FACTORY RESERVATION — MOVED to the supply side.
 
-  The magic-state factories are sized by the EXISTING GE2021 accounting
-  (`progFactoryQubits` = `factoryQubitShare (progCCZ …) 8h ccz_spec_qianxu`).  We
-  reserve a contiguous block of FACTORY COLUMNS to the right of the data block:
-  `factoryColumns = ⌈factoryQubits / perPatch⌉`.  These are PHYSICAL-only — they
-  carry no logical worldline, so they do NOT enter the chain's logical width `W`
-  (kept strictly separate, per the chainOK footprint constraint).  The full
-  device-qubit count is the already-verified `progDeviceQubits` (data + factory +
-  routing); the board is partitioned data `[0, dataCols)` ∥ factory
-  `[dataCols, dataCols+factoryColumns)`. -/
+  The magic-state factories are sized by the GE2021 accounting
+  (`progFactoryQubits` = `factoryQubitShare (progCCZ …) 8h ccz_spec_qianxu`), and
+  a contiguous block of FACTORY COLUMNS is reserved to the right of the data
+  block: `factoryColumns = ⌈factoryQubits / perPatch⌉`.  These are PHYSICAL-only —
+  they carry no logical worldline, so they do NOT enter the chain's logical width
+  `W` (kept strictly separate, per the chainOK footprint constraint), which is
+  exactly why the threader itself does not need them.
 
-/-- Reserved factory columns = ⌈factory qubits / per-patch size⌉ (GE2021). -/
-def factoryColumns (prog : PPMProg) : Nat :=
-  (progFactoryQubits prog + perPatch27 - 1) / perPatch27
-
-/-- The physical board column count: data patches + reserved factory columns.
-(The routing highway is the separate `y=1` row, already accounted by
-`progRoutingQubits`.) -/
-def boardCols (prog : PPMProg) : Nat := progPatches prog + factoryColumns prog
-
-/-- The factory region starts exactly where the data block ends — disjoint by
-construction. -/
-theorem factory_region_after_data (prog : PPMProg) :
-    progPatches prog ≤ boardCols prog := Nat.le_add_right _ _
-
-/-- The full device-qubit count is the verified GE2021 total (data + factory +
-routing) — the threader RESERVES the factory via this same accounting, it does
-not re-derive it. -/
-theorem threader_device_count (prog : PPMProg) :
-    progDeviceQubits perPatch27 prog
-      = progDataQubits perPatch27 prog + progFactoryQubits prog
-        + progRoutingQubits perPatch27 prog := rfl
-
--- Factory reservation on the real adder:
-#eval factoryColumns adderPPM                 -- reserved factory columns
-#eval boardCols adderPPM                       -- data + factory columns
-#eval progDeviceQubits perPatch27 adderPPM     -- full device-qubit count (data+factory+routing)
+  `factoryColumns`, `boardCols`, `factory_region_after_data` and
+  `threader_device_count` are all denominated in DEVICE qubits, so under
+  `scripts/check_layering.py` R1 they belong on the supply side; they moved
+  VERBATIM to `FormalRV/System/Compose/QECDeviceTotals.lean`.  Nothing in this
+  file or downstream of it (`FrameTracker`, `Compiler`, `Bridge`,
+  `CompileReport`) consumed them. -/
 
 /-! ## §4. THE LAYER BUILDER — a scheduled layer → a `W × 1 × 3` LaSre.
 

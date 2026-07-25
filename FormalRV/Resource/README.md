@@ -2,10 +2,22 @@
 
 A resource count must be an **honest tree-walk over a syntactic object** and
 nothing else. Everything in this folder imports **only the circuit IRs**
-(`Core.Gate`, `Core.QuantumGate`, and the QEC physical-circuit leaf IR
-`QEC.Circuit.PhysCircuit` — the exact allowlist is enforced by
-`scripts/check_layering.py` R3) — never the gadget constructors, never the
-correctness proofs. Because the counters live in their own world, a resource
+(`Core.Gate`, `Core.QuantumGate`, the QEC physical-circuit leaf IR
+`QEC.Circuit.PhysCircuit`, the PPM/Pauli-rotation leaf IRs, and the SysCall leaf
+IR `System.Core.Architecture` + `System.Core.CodedLayout` that `SysCallCount.lean`
+counts over — the exact allowlist is enforced by `scripts/check_layering.py` R3)
+— never the gadget constructors, never the correctness proofs. As of 2026-07 the
+folder's whole transitive import closure outside `Core.*`/`Resource.*` is exactly
+those six leaf modules plus the 51-line zero-import stub
+`Framework.L4_QECCode`; you can re-derive that set from the imports at any time.
+
+Corollary (2026-07): `SysCallCountLaws.lean` — the counting ALGEBRA relating
+these counters to the System schedule combinators — is **not** in this folder.
+It defines no counter (every declaration is a `theorem`) and it needs
+`System.Core.ScheduleCombinators`, which is a combinator module that imports back
+into `Resource`. It lives at `System/Core/SysCallCountLaws.lean`, keeps its
+`FormalRV.Resource.SysCallCount` namespace, and is re-exported by
+`FormalRV/Resource.lean`. Because the counters live in their own world, a resource
 theorem `countT (gadget n) = 14·n` **cannot fudge the count**: the number is
 forced by the syntax tree, and a skeptic can `#eval` the counter on a constructed
 circuit to check it *without reading any proof*.

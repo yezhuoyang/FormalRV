@@ -10,7 +10,10 @@
   surface placement — you cannot price them without a geometry.
 
   This file adds that geometry and wires it to the ALREADY-VERIFIED congestion
-  engine (`System.RoutingResourceModel`, which is layout-agnostic):
+  engine (`Core.ReservationModel`, the architecture-agnostic half of the
+  reservation model — abstract resource ids, `conflict`, and the Litinski
+  lattice-surgery instance; layout-agnostic and hardware-free, so the QEC demand
+  layer may depend on it without importing `FormalRV.System.*`):
 
     * `Tile`/`Board` — a 2D placement of logical patches on a grid;
     * `manhattan` separation `L` and the `routePath` ancilla channel of length
@@ -22,7 +25,7 @@
       placed merges conflict (must serialize) iff their Manhattan routing paths
       share a tile** — exactly the surface/routing coupling.
 -/
-import FormalRV.System.DeviceLane.RoutingResourceModel
+import FormalRV.Core.ReservationModel
 import Mathlib.Data.List.Basic
 import Mathlib.Algebra.BigOperators.Group.List.Basic
 import Mathlib.Tactic.Ring

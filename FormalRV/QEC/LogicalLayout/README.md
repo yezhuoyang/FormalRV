@@ -38,7 +38,17 @@ as "axiom-clean, no native_decide"; most concrete block/gadget checks discharge 
   stabilizer-frame tracker (`evo_correct`) and the general frame-compile driver + Lego completeness.
 - [Bridge.lean](Bridge.lean) — scalable per-gadget certificates (`cert_*`) + `weldChain_LaSCorrectFull` lift.
 - [Threader.lean](Threader.lean) / [PlacedGadgetRouting.lean](PlacedGadgetRouting.lean) — placement/threading,
-  ASAP scheduler, reserved T-factory region, gadget routing.
+  ASAP scheduler, gadget routing, and the hardware-free qubit counts (data area, derived routing
+  fabric, CCZ magic count).
+
+> **Layering (2026-07, `scripts/check_layering.py` R1).** This folder is the DEMAND side and no
+> longer imports `FormalRV.System.*`. The device-PRICED declarations that used to live in
+> `DerivedRoutingBridge.lean`, `PlacedGadgetRouting.lean` and `Threader.lean` §3 — magic-factory
+> qubits, the `deviceQubits` total, the reserved factory columns, and the GE2021 `22 071 129`
+> endpoint — moved verbatim (same statements, same proofs) to
+> [`FormalRV/System/Compose/QECDeviceTotals.lean`](../../System/Compose/QECDeviceTotals.lean).
+> The abstract reservation/conflict algebra `Geometry.lean` builds on now lives in
+> [`FormalRV/Core/ReservationModel.lean`](../../Core/ReservationModel.lean).
 - [StimDriver.lean](StimDriver.lean) / [PhysicalCompile.lean](PhysicalCompile.lean) / [MagicMerge.lean](MagicMerge.lean)
   — PPM → detailed physical circuit + Stim, multi-block merge, useT/useCCZ magic injection.
 - [CompileReport.lean](CompileReport.lean) — honest resource counters (tree-walks over the routed structure).

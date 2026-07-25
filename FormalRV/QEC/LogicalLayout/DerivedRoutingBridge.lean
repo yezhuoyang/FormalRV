@@ -1,8 +1,10 @@
 /-
   FormalRV.QEC.LogicalLayout.DerivedRoutingBridge
   -----------------------------------------------
-  **Plug the DERIVED routing fabric into the headline RSA-2048 device total —
-  closing the "routing is a free oracle" gap.**
+  **DERIVE the RSA-2048 routing fabric from the fixed-board layout — the QEC half
+  of closing the "routing is a free oracle" gap.**  (The half that PRICES it into
+  the headline device total is `System/Compose/QECDeviceTotals.lean`; see the
+  SPLIT NOTE below.)
 
   `MagicScheduleComplete.windowed_rsa2048_device_schedule_ok` leaves
   `routingQubits : Nat` FREE: conjunct (3) reads
@@ -23,15 +25,24 @@
   The result: a CONCRETE device total `22 071 129` with NO free routing
   parameter — the routing tax is now the equal-area highway, derived from the
   layout instead of asserted.
+
+  SPLIT NOTE (2026-07, `scripts/check_layering.py` R1).  This file used to import
+  `FormalRV.System.Magic.MagicScheduleComplete`, which is a HARD R1 violation:
+  QEC is the DEMAND side and must not see hardware supply (device-qubit totals,
+  magic factories, µs runtime).  What remains HERE is the pure LAYOUT arithmetic
+  — the per-patch size, the logical patch count, and the equal-area routing
+  fabric derived from `FixedBoard` — none of which mentions a device.  The
+  PRICED half (`rsa2048_data_factored`, `rsa2048_routing_eq_data`,
+  `windowed_rsa2048_device_qubits_derived`, `windowed_rsa2048_schedule_ok_derived`)
+  moved, VERBATIM and with identical statements, to the supply side:
+  `FormalRV/System/Compose/QECDeviceTotals.lean`.  Nothing was weakened; the
+  headline `22 071 129` with no free routing parameter is still proven, one
+  layer up, where the device constants legitimately live.
 -/
 import FormalRV.QEC.LogicalLayout.FixedBoard
-import FormalRV.System.Magic.MagicScheduleComplete
 
 namespace FormalRV.QEC.Geometry
 
-open FormalRV.System.MagicScheduleComplete
-open FormalRV.System.MagicStateReadiness
-open FormalRV.System.Architecture
 open FormalRV.System.RoutingResourceModel
 
 /-! ## §1. The RSA-2048 logical width, read off the data total. -/
@@ -45,10 +56,9 @@ theorem perPatch27_eq : perPatch27 = 2 * (27 + 1) ^ 2 := by decide
 `9 633 792 = 6144 · 1568`.  (Windowed Shor: `3n` logical patches at `n = 2048`.) -/
 def rsa2048_logical_patches : Nat := 6144
 
-/-- The data total IS `#patches · perPatch` — the width is honestly recovered. -/
-theorem rsa2048_data_factored :
-    rsa2048_data_qubits = rsa2048_logical_patches * perPatch27 := by
-  unfold rsa2048_data_qubits rsa2048_logical_patches perPatch27; norm_num
+-- (`rsa2048_data_factored` — that this patch count times `perPatch27` IS the GE2021
+-- data total — needs the device constant `rsa2048_data_qubits`, so it lives on the
+-- supply side now: `FormalRV/System/Compose/QECDeviceTotals.lean`.)
 
 /-! ## §2. The derived routing fabric (equal-area highway). -/
 
@@ -62,45 +72,15 @@ theorem rsa2048_routing_qubits_value : rsa2048_routing_qubits = 9633792 := by
   unfold rsa2048_routing_qubits routingQubits rsa2048_logical_patches perPatch27
   norm_num
 
-/-- **The derived routing equals the data area** — a dedicated equal-area
-highway, the honest `2x` serial upper bound (not `0`, not an oracle). -/
-theorem rsa2048_routing_eq_data :
-    rsa2048_routing_qubits = rsa2048_data_qubits := by
-  rw [rsa2048_routing_qubits_value, rsa2048_data_qubits]
+/-! ## §3. The headline device total — MOVED to the supply side.
 
-/-! ## §3. The headline device total, with routing DERIVED (no free oracle). -/
-
-/-- **★ RSA-2048 whole-device qubit total with DERIVED routing ★.**  The free
-`routingQubits` of `windowed_rsa2048_device_schedule_ok` is INSTANTIATED with
-the fixed-board derived value: data + factory + equal-area highway =
-`9 633 792 + 2 803 545 + 9 633 792 = 22 071 129`.  No free parameter remains —
-the routing tax is pinned to the layout. -/
-theorem windowed_rsa2048_device_qubits_derived :
-    deviceQubits rsa2048_data_qubits rsa2048_factory_qubits rsa2048_routing_qubits
-      = 22071129 := by
-  rw [rsa2048_routing_qubits_value, deviceQubits, rsa2048_data_qubits,
-      rsa2048_factory_qubits_value]
-
-/-- **The full device-schedule bundle holds at the DERIVED routing.**  Reusing
-the System theorem with `routingQubits := rsa2048_routing_qubits`: the waiting
-schedule respects readiness, the runtime is magic-limited, AND the device
-budget is `data + factory + derived-routing` — now a fixed number. -/
-theorem windowed_rsa2048_schedule_ok_derived (logicalDepthUs : Nat)
-    (h_magic_limited :
-      logicalDepthUs ≤ deliveryLatency ccz_spec_qianxu 15
-        + magicSupplyTimeUs rsa2048_magic_budget 1 ccz_spec_qianxu) :
-    respectsReadiness (waitingSchedule rsa2048_factories ccz_spec_qianxu 15)
-        rsa2048_magic_budget rsa2048_factories ccz_spec_qianxu 15 = true
-    ∧ circuitRuntimeUs logicalDepthUs rsa2048_magic_budget 1 ccz_spec_qianxu 15
-        = deliveryLatency ccz_spec_qianxu 15
-          + magicSupplyTimeUs rsa2048_magic_budget 1 ccz_spec_qianxu
-    ∧ deviceQubits rsa2048_data_qubits rsa2048_factory_qubits rsa2048_routing_qubits
-        = 22071129 :=
-  ⟨(windowed_rsa2048_device_schedule_ok rsa2048_routing_qubits logicalDepthUs
-      h_magic_limited).1,
-   (windowed_rsa2048_device_schedule_ok rsa2048_routing_qubits logicalDepthUs
-      h_magic_limited).2.1,
-   windowed_rsa2048_device_qubits_derived⟩
+  `rsa2048_routing_eq_data` (the derived routing equals the data area — the
+  honest `2x` serial upper bound), `windowed_rsa2048_device_qubits_derived` (the
+  `22 071 129` whole-device total with the free `routingQubits` INSTANTIATED),
+  and `windowed_rsa2048_schedule_ok_derived` (the full device-schedule bundle at
+  the derived routing) all price a DEVICE, so they now live in
+  `FormalRV/System/Compose/QECDeviceTotals.lean` — same statements, same proofs,
+  one layer up.  `rsa2048_routing_qubits` above is the input they consume. -/
 
 /-! ## §4. Correctness by construction: the derived fabric IS sufficient.
 
