@@ -331,3 +331,9 @@ import FormalRV.Shor.CFS.EHCoherentDlogModexpOracle
 import FormalRV.Shor.CFS.EHOracleRealization
 import FormalRV.Shor.CFS.RNSInverseTable
 import FormalRV.Shor.CFS.EHDlogOracleWeld
+-- Aggregator=folder invariant: these four already build transitively via the modules above;
+-- listed explicitly so they cannot silently drop out of the build if a transitive parent moves.
+import FormalRV.Shor.CFS.DiscreteLogReduction
+import FormalRV.Shor.CFS.EHNoWrapInterval
+import FormalRV.Shor.CFS.GroupResidue
+import FormalRV.Shor.CFS.MidRegisterIQFT

@@ -24,8 +24,8 @@ LEARNING PATH — the four steps of "standard Shor on a surface code":
   4. END TO END.  The Shor PPM program is physically realized as a surface-code surgery
      schedule that reduces the stabilizer state and satisfies the system invariants.
 
-A reader can verify the whole baseline with:  `lake build FormalRV.StandardShor`.
-See FormalRV/StandardShor/README.md for the narrative guide.
+A reader can verify the whole baseline with:  `lake build FormalRV.Shor.StandardShor`.
+See FormalRV/Shor/StandardShor/README.md for the narrative guide.
 -/
 import FormalRV.Shor.OrderFinding.SuccessSensitivity
 import FormalRV.Shor.PostQFT.PostQFTCompletion

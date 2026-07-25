@@ -1,5 +1,5 @@
 /-
-  FormalRV.Shor.ControlledAncDef — the CONTROLLED ancilla-width constant `cGcAnc`, extracted into a
+  FormalRV.Shor.GidneyControlledAncWidth — the CONTROLLED ancilla-width constant `cGcAnc`, extracted into a
   dependency-free leaf module so that lightweight reusable consumers (e.g. the `cGcAnc`-width reversible
   family `GidneyControlledRevFamily`) can name the width WITHOUT pulling in the heavy controlled
   multiplier chain (which transitively touches the `Audit` layer through the Gidney-adder resource

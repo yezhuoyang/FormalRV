@@ -21,7 +21,7 @@
   No `sorry`, no `native_decide`, no axioms beyond the prelude (enforced by `#verify_clean`).
 -/
 import FormalRV.Shor.WindowedPaddedRevFamily
-import FormalRV.Shor.ControlledAncDef
+import FormalRV.Shor.GidneyControlledAncWidth
 import FormalRV.Verifier
 
 namespace FormalRV.Shor.GidneyControlledRevFamily

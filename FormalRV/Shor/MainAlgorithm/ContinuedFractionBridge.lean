@@ -5,10 +5,10 @@ import FormalRV.Shor.MainAlgorithm.ContinuedFractionBridge.MathlibDenominators
 import FormalRV.Shor.MainAlgorithm.ContinuedFractionBridge.CFAuxDepthMatching
 import FormalRV.Shor.MainAlgorithm.ContinuedFractionBridge.EuclideanTerminationEquivalence
 import FormalRV.Shor.MainAlgorithm.ContinuedFractionBridge.CFAuxStreamMatchingStrong
-import FormalRV.Shor.MainAlgorithm.ContinuedFractionBridge.ConvergentBridgeFinal
+import FormalRV.Shor.MainAlgorithm.ContinuedFractionBridge.ConvergentRecurrence
 
 /-! # FormalRV.Shor.MainAlgorithm.ContinuedFractionBridge
 
     Split into functional sub-files (namespace `FormalRV.SQIRPort`); this umbrella re-exports them.
-    ConvergentBoundsAndOrder -> MathlibOFPostStepAndDenominators -> CFAuxMathlibMatching -> ConvergentBridgeFinal
+    ConvergentBoundsAndOrder -> MathlibOFPostStepAndDenominators -> CFAuxMathlibMatching -> ConvergentRecurrence
 -/

@@ -21,7 +21,7 @@
 import FormalRV.Shor.GidneyControlledStep
 import FormalRV.Shor.GidneyCheapModMulInPlace
 import FormalRV.Shor.ControlledSwap
-import FormalRV.Shor.ControlledAncDef
+import FormalRV.Shor.GidneyControlledAncWidth
 
 namespace FormalRV.Shor.GidneyControlledInPlace
 
@@ -224,7 +224,7 @@ theorem toffoli_cGcMulInPlace (w n a ainv N numWin : Nat) :
   `bits + cGcAnc = 5·bits+w+9` (the maximum touched index `srcA_idx cGcLocalCtrl bits` is one below). -/
 
 /-! `cGcAnc` (controlled ancilla width `4·bits+w+9`) now lives in the dependency-free leaf module
-    `FormalRV.Shor.ControlledAncDef` (same namespace) so lightweight consumers can name the width
+    `FormalRV.Shor.GidneyControlledAncWidth` (same namespace) so lightweight consumers can name the width
     without pulling in the heavy controlled multiplier chain.  Re-exported here via that import. -/
 
 /-- `ctrlMaskRead ctrl k` is a CCX cascade `CCX(ctrl, srcA_idx ctrl i, read_idx i)`; well-typed when

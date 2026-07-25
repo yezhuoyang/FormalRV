@@ -14,7 +14,7 @@ The most complete RSA **arithmetic** audit: the CFS residue-arithmetic engine is
 > [`FormalRV/Audit/HEADLINES.lean`](../HEADLINES.lean). Residual assumptions: Assumption 1 (CRT coprime),
 > Assumption 2 (masked period, via deviation inputs), the RNS-invertibility side-condition, and
 > `EHNoWrap` — all named, none asserted. The one REMAINING structural hole (per
-> [`FAITHFULNESS_GAP_MAP.md`](FAITHFULNESS_GAP_MAP.md), authoritative) is the deferred-measurement
+> [`GIDNEY25_FAITHFULNESS_GAP_MAP.md`](GIDNEY25_FAITHFULNESS_GAP_MAP.md), authoritative) is the deferred-measurement
 > schedule; the per-|P|-register full Gate-IR assembly is likewise not assembled.
 
 ## Per-layer ledger  (✅ verify-clean · ➗ arithmetic · ⬜ GAP/recorded)

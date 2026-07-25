@@ -248,7 +248,7 @@ import FormalRV.Shor.GidneyControlledStepPhys
 import FormalRV.Shor.ControlledSwap
 -- Dependency-free leaf: the controlled ancilla-width constant `cGcAnc` (so lightweight consumers name
 -- the width without the heavy controlled multiplier chain / its transitive Audit dep).
-import FormalRV.Shor.ControlledAncDef
+import FormalRV.Shor.GidneyControlledAncWidth
 -- The controlled IN-PLACE multiplier `cGcMulInPlace` (cGcMul ; CONTROLLED Fredkin swap ; cGcMul) —
 -- control-true x↦(a·x)%N, control-false invariant-preserved — the in-place analogue of gcMulInPlace.
 import FormalRV.Shor.GidneyControlledInPlace

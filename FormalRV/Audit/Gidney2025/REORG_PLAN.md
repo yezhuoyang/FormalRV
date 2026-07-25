@@ -5,7 +5,7 @@ library folders (import-only); delete legacy/duplicate/value-false objects; ever
 clean and easy to navigate. Confirmed decisions: general EH → `FormalRV/Shor/EkeraHastad/`; **show full
 per-file plan, then execute** in build-verified batches.
 
-Ground: the 17-agent faithfulness audit (`FAITHFULNESS_GAP_MAP.md`) + import-graph analysis
+Ground: the 17-agent faithfulness audit (`GIDNEY25_FAITHFULNESS_GAP_MAP.md`) + import-graph analysis
 (162 files, 18 true orphans).
 
 ---
@@ -14,7 +14,7 @@ Ground: the 17-agent faithfulness audit (`FAITHFULNESS_GAP_MAP.md`) + import-gra
 
 ```
 FormalRV/Audit/Gidney2025/
-├── FAITHFULNESS_GAP_MAP.md   REORG_PLAN.md   README.md
+├── GIDNEY25_FAITHFULNESS_GAP_MAP.md   REORG_PLAN.md   README.md
 ├── L1_Algorithm  L2_Arithmetic  L3_PPM  L4_Code            (paper layer map)
 ├── Verifier  Codegen  Hardware  SystemZones                (audit infra)
 ├── Gidney2025.lean                                          (aggregator root)
