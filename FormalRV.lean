@@ -40,6 +40,15 @@ import FormalRV.Framework
 import FormalRV.Audit
 -- Teaching entry point: standard textbook Shor + surface-code lattice surgery (START HERE).
 import FormalRV.Shor.StandardShor
+-- The audited PROGRAM layer: the Shor success bound `≥ κ/(log₂ N)⁴` restated over the frozen AST
+-- program (`SpecTransplant.astShorProgram_correct`), which transitively pulls the circuit language
+-- (`GateLang`), the gadget library (`Gadgets`) and the gate-for-gate weld against the repo's own
+-- `modmult_MCP_gate` (`Equiv`).  `AuditManifest` adds the frozen-program `#guard` digests (they fail
+-- the build if the audited program or its gadget list drifts), pulling `ShorFull`.
+-- These are in the default target ON PURPOSE: otherwise nothing protects the weld from regression.
+-- (`Program.ConcreteCircuit` stays out — it is a printing demo, per the Codegen convention below.)
+import FormalRV.Shor.Program.SpecTransplant
+import FormalRV.Shor.Program.AuditManifest
 -- Qualtran physical-parameter bridge.
 import FormalRV.Qualtran
 -- The verifier: airtight Shor-on-LP-code obligation + the #verify_clean enforcement gate.
