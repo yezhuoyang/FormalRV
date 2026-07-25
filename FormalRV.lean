@@ -49,6 +49,17 @@ import FormalRV.Shor.StandardShor
 -- (`Program.ConcreteCircuit` stays out — it is a printing demo, per the Codegen convention below.)
 import FormalRV.Shor.Program.SpecTransplant
 import FormalRV.Shor.Program.AuditManifest
+-- `Denote` closes the loop: it gives the FROZEN program `ShorFull.shorProgram` a top-level
+-- denotation (a structural matcher that reads the oracle arguments out of the program text) and
+-- restates the success bound ABOUT that denotation (`Denote.shorProgram_succeeds`). Its `#guard`s
+-- are the non-vacuity control — mangled programs must denote `none` — so it belongs in the default
+-- target for the same reason `AuditManifest` does.
+import FormalRV.Shor.Program.Denote
+-- `DenoteU` refines `Denote`: it denotes the frozen program STAGE BY STAGE into the repo's own
+-- `npar_H` / `npar`+`control` / `map_qubits` / `QFTinv` / Born-sum, and PROVES (`rfl`) that the
+-- composition is `SQIRPort.QPE_var_lsb` — so `Denote`'s assumption A1 shrinks to a three-entry
+-- name dictionary and A2 (LSB re-indexing) is discharged. Same default-target reasoning.
+import FormalRV.Shor.Program.DenoteU
 -- Qualtran physical-parameter bridge.
 import FormalRV.Qualtran
 -- The verifier: airtight Shor-on-LP-code obligation + the #verify_clean enforcement gate.

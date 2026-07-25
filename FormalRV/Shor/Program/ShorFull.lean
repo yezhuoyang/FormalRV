@@ -12,9 +12,12 @@
       QPE_var_lsb m anc f = QPE_var m anc (fun j => f (revIndex m j))     revIndex m j = m-1-j
       f i                 = modmult_MCP_gate bits N (a^(2^i) mod N) (ainv^(2^i) mod N)
 
-  `npar_H`, `QFTinv`, `measure_phase` are NAMED PRIMITIVES: the repo does not gate-decompose the
-  inverse QFT for vanilla Shor, and the phase measurement is the Born-rule step — their meaning
-  belongs to the matrix/Born denotation layer. Every ARITHMETIC part is fully expandable here.
+  `npar_H`, `QFTinv`, `measure_phase` are NAMED PRIMITIVES: they are not reversible-basis-state
+  gadgets, so their meaning belongs to the matrix/Born denotation layer, not to `applyNat`/`toGate`.
+  That layer is `FormalRV.Shor.Program.DenoteU`, which maps them to the repo's OWN definitions —
+  `Framework.BaseUCom.npar_H`, `Framework.BaseUCom.QFTinv` (which IS gate-decomposed: bit-reversal
+  SWAP cascade + controlled-Rz ladders + H, `QPE/QPE.lean:84`), and the Born-rule sum — and PROVES
+  their composition is `SQIRPort.QPE_var_lsb`. Every ARITHMETIC part is fully expandable here.
 -/
 import FormalRV.Shor.Program.Gadgets
 
