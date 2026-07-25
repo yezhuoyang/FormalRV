@@ -1053,6 +1053,73 @@ def costOf (env : VarEnv) (c : Circ) : Cost := (inst gidneyGadgets arrs env c).c
    && Circ.cphase (lit 0) (lit 1) (lit 3) == ctrl (lit 0) (Rz (lit 1) (lit 3))
    && Circ.Z (lit 5) == Rz (lit 5) (lit 0))
 
+/-! ### The three loop forms — same action, three `seq` association shapes.
+
+`forRangeH` (head-first) and `forRangeDown` (descending) exist so that vanilla Shor's
+`Circ.toGate ≡ repo Gate` capstone (`Equiv.modMulMCP_toGate`) is a TERM equality rather than a
+semantic one.  The Gidney programs below use only `forRange`, so these checks are what pin the
+OTHER two arms of every function that matches on `Circ` — added with the 2026-07-25 language
+merge, which is when `toGate?` / `reverse` / `runAt` / `instantiate` first grew them. -/
+
+private def loopCell : Circ := X (add (v "q") (v "k"))
+private def loopEnv : VarEnv := [("q", 0)]
+
+#guard chk! "forRange lowers ACCUMULATE: ((I;c₀);c₁);c₂"
+  (Circ.toGate? loopEnv [] (forRange "k" n0 (lit 3) loopCell)
+     == some (.seq (.seq (.seq .I (.X 0)) (.X 1)) (.X 2)))
+
+#guard chk! "forRangeH lowers HEAD-FIRST: c₀;(c₁;(c₂;I))"
+  (Circ.toGate? loopEnv [] (Circ.forRangeH "k" n0 (lit 3) loopCell)
+     == some (.seq (.X 0) (.seq (.X 1) (.seq (.X 2) .I))))
+
+#guard chk! "forRangeDown lowers DESCENDING accumulate: ((I;c₂);c₁);c₀"
+  (Circ.toGate? loopEnv [] (Circ.forRangeDown "k" (lit 3) loopCell)
+     == some (.seq (.seq (.seq .I (.X 2)) (.X 1)) (.X 0)))
+
+-- the sound (Option) lowering and the total one agree wherever the total one is meaningful
+#guard chk! "toGate? = some toGate on all three loop forms"
+  ([ forRange "k" n0 (lit 4) loopCell
+   , Circ.forRangeH "k" n0 (lit 4) loopCell
+   , Circ.forRangeDown "k" (lit 4) loopCell ].all
+     (fun c => Circ.toGate? loopEnv [] c == some (Circ.toGate loopEnv c)))
+
+-- the three forms are dynamically identical (they differ only in the `seq` tree)
+#guard chk! "forRange / forRangeH / forRangeDown act identically on basis states"
+  ((List.range 16).all (fun x =>
+     let a := (forRange "k" n0 (lit 4) loopCell).runOn loopEnv [] 4 x
+     let b := (Circ.forRangeH "k" n0 (lit 4) loopCell).runOn loopEnv [] 4 x
+     let c := (Circ.forRangeDown "k" (lit 4) loopCell).runOn loopEnv [] 4 x
+     a == b && b == c))
+
+-- reversing a DESCENDING loop needs no index mirroring at all — that is the payoff of keeping it
+#guard chk! "reverse (forRangeDown v hi b) = forRange v 0 hi (reverse b), no mirrored index"
+  (Circ.reverse (Circ.forRangeDown "k" (lit 3) loopCell)
+     == Circ.forRange "k" n0 (lit 3) (Circ.reverse loopCell))
+
+-- `inv` really inverts each loop form: instantiate inlines FIRST, then reverses, so the cells
+-- come out in the opposite order and the `seq` tree is the mirror of the forward one.
+#guard chk! "inv (forRange) emits cells 2,1,0 in the mirrored (head-first) tree"
+  (Circ.toGate? loopEnv [] (Circ.instantiate [] [] 20 loopEnv
+      (Circ.inv (forRange "k" n0 (lit 3) loopCell)))
+     == some (.seq (.X 2) (.seq (.X 1) (.seq (.X 0) .I))))
+
+#guard chk! "inv (forRangeH) emits cells 2,1,0 in the mirrored (accumulate) tree"
+  (Circ.toGate? loopEnv [] (Circ.instantiate [] [] 20 loopEnv
+      (Circ.inv (Circ.forRangeH "k" n0 (lit 3) loopCell)))
+     == some (.seq (.seq (.seq .I (.X 2)) (.X 1)) (.X 0)))
+
+#guard chk! "inv (forRangeDown) emits cells 0,1,2 — the ASCENDING order, as it must"
+  (Circ.toGate? loopEnv [] (Circ.instantiate [] [] 20 loopEnv
+      (Circ.inv (Circ.forRangeDown "k" (lit 3) loopCell)))
+     == some (.seq (.X 0) (.seq (.X 1) (.seq (.X 2) .I))))
+
+-- `instantiate` unrolls each form into the matching `seq` tree
+#guard chk! "instantiate unrolls forRangeH head-first and forRangeDown descending"
+  (Circ.instantiate [] [] 20 loopEnv (Circ.forRangeH "k" n0 (lit 2) loopCell)
+     == (X (lit 0) ⨾ (X (lit 1) ⨾ skip))
+   && Circ.instantiate [] [] 20 loopEnv (Circ.forRangeDown "k" (lit 2) loopCell)
+     == ((skip ⨾ X (lit 1)) ⨾ X (lit 0)))
+
 -- C11 VARIABLE CAPTURE (regression).  The caller binds "j" and passes `j` as an argument; the
 -- callee ALSO binds "j".  Naive substitution lets the inner binder capture the caller's `j`, so
 -- every iteration would target the same wire.  `instantiate` resolves arguments to literals
