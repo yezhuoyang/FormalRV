@@ -23,6 +23,18 @@ import FormalRV.Core.Gate
 
 namespace FormalRV.Shor.Program.GateLang
 
+/-! ## §0. Environments -/
+
+/-- Variable environment: loop binders and scalar program parameters. -/
+abbrev VarEnv : Type := List (String × Nat)
+
+/-- Array-parameter environment. An array parameter is just a parameter that happens to be a
+    table (RNS primes, per-window widths, lookup rows). Multi-dimensional tables are flattened
+    with the arithmetic already in `GExpr`. -/
+abbrev ArrEnv : Type := List (String × (Nat → Nat))
+
+/-! ## §1. Parameter expressions -/
+
 /-- Symbolic index/parameter expressions (explicit syntax; the arithmetic gadgets and the Gidney
     layouts need this much). -/
 inductive GExpr where
@@ -34,18 +46,26 @@ inductive GExpr where
   | div (a b : GExpr)
   | pow (a b : GExpr)
   | mod (a b : GExpr)
+  /-- Array-valued parameter, e.g. `P[k]`, `w[j]`, `off[j]` — the GE2021 per-window widths and
+      the Gidney-2025 RNS tables have no closed form, so they are supplied by an `ArrEnv`. -/
+  | idx (name : String) (i : GExpr)
 deriving Repr, DecidableEq
 
-/-- Evaluate an index expression under a variable environment. -/
-def GExpr.eval (env : List (String × Nat)) : GExpr → Nat
+/-- Evaluate an index expression under a variable environment (and, if the expression mentions
+    array parameters, an array environment — which defaults to empty). -/
+def GExpr.eval (env : VarEnv) (aenv : ArrEnv := []) : GExpr → Nat
   | .var s   => ((env.find? (fun p => p.1 == s)).map (·.2)).getD 0
   | .lit n   => n
-  | .add a b => a.eval env + b.eval env
-  | .sub a b => a.eval env - b.eval env
-  | .mul a b => a.eval env * b.eval env
-  | .div a b => a.eval env / b.eval env
-  | .pow a b => a.eval env ^ b.eval env
-  | .mod a b => a.eval env % b.eval env
+  | .add a b => a.eval env aenv + b.eval env aenv
+  | .sub a b => a.eval env aenv - b.eval env aenv
+  | .mul a b => a.eval env aenv * b.eval env aenv
+  | .div a b => a.eval env aenv / b.eval env aenv
+  | .pow a b => a.eval env aenv ^ b.eval env aenv
+  | .mod a b => a.eval env aenv % b.eval env aenv
+  | .idx n i =>
+      match aenv.find? (fun p => p.1 == n) with
+      | some p => p.2 (i.eval env aenv)
+      | none   => 0
 
 /-- Render, parenthesizing `+`/`-` under a tighter operator. -/
 def GExpr.prettyP (paren : Bool) : GExpr → String
@@ -59,9 +79,26 @@ def GExpr.prettyP (paren : Bool) : GExpr → String
   | .div a b => (if paren then "(" else "") ++ a.prettyP true ++ "/" ++ b.prettyP true ++ (if paren then ")" else "")
   | .pow a b => a.prettyP true ++ "^(" ++ b.prettyP false ++ ")"
   | .mod a b => (if paren then "(" else "") ++ a.prettyP true ++ " mod " ++ b.prettyP true ++ (if paren then ")" else "")
+  | .idx n i => n ++ "[" ++ i.prettyP false ++ "]"
 
 /-- Render an index expression (with correct operator precedence). -/
 def GExpr.pretty (e : GExpr) : String := e.prettyP false
+
+/-! ### Scope checking — a typo must not silently read as qubit 0 -/
+
+/-- Free variables of a parameter expression. -/
+def GExpr.freeVars (bound : List String) : GExpr → List String
+  | .var s   => if bound.contains s then [] else [s]
+  | .lit _   => []
+  | .add a b | .sub a b | .mul a b | .div a b | .pow a b | .mod a b =>
+      a.freeVars bound ++ b.freeVars bound
+  | .idx _ i => i.freeVars bound
+
+/-- Array parameters referenced by a parameter expression. -/
+def GExpr.arrSyms : GExpr → List String
+  | .var _ | .lit _ => []
+  | .add a b | .sub a b | .mul a b | .div a b | .pow a b | .mod a b => a.arrSyms ++ b.arrSyms
+  | .idx n i => n :: i.arrSyms
 
 /-- Predicates over PARAMETERS (not qubit values): the repo's gadget definitions branch on the bits
     of a constant (`cond (c.testBit n) …`) and on `c = 0`, so the language must express that. -/
@@ -70,19 +107,38 @@ inductive GPred where
   | testBit (c n : GExpr)
   /-- The parameter is zero. -/
   | isZero (e : GExpr)
+  /-- The parameter is NONZERO — the generic compile-time branch (`nonzero (sub b a)` is `a < b`). -/
+  | nonzero (e : GExpr)
 deriving Repr, DecidableEq
 
 /-- Evaluate a parameter predicate. -/
-def GPred.eval (env : List (String × Nat)) : GPred → Bool
-  | .testBit c n => (c.eval env).testBit (n.eval env)
-  | .isZero e    => e.eval env == 0
+def GPred.eval (env : VarEnv) (aenv : ArrEnv := []) : GPred → Bool
+  | .testBit c n => (c.eval env aenv).testBit (n.eval env aenv)
+  | .isZero e    => e.eval env aenv == 0
+  | .nonzero e   => e.eval env aenv != 0
 
 /-- Render a parameter predicate. -/
 def GPred.pretty : GPred → String
   | .testBit c n => "bit " ++ n.pretty ++ " of " ++ c.pretty
   | .isZero e    => e.pretty ++ " = 0"
+  | .nonzero e   => e.pretty ++ " ≠ 0"
 
-/-- The general parametric quantum-circuit language. Directly recursive ⇒ `Repr` derives. -/
+/-- Free variables of a parameter predicate. -/
+def GPred.freeVars (bound : List String) : GPred → List String
+  | .testBit c n => c.freeVars bound ++ n.freeVars bound
+  | .isZero e | .nonzero e => e.freeVars bound
+
+/-- Array parameters referenced by a parameter predicate. -/
+def GPred.arrSyms : GPred → List String
+  | .testBit c n => c.arrSyms ++ n.arrSyms
+  | .isZero e | .nonzero e => e.arrSyms
+
+/-- The general parametric quantum-circuit language. Directly recursive ⇒ `Repr` derives.
+
+    Eighteen constructors. The reversible leaves (`X`/`CX`/`CCX`) mirror the repo's `Gate` IR
+    exactly; `H`/`Rz` are the quantum extension; `measure`/`cif` are measurement and classical
+    feed-forward (so Gidney's measured uncompute is expressible as what it physically is);
+    `prim` is a NAMED defined unitary; the rest is structure. -/
 inductive Circ where
   /-- No-op. -/
   | skip
@@ -92,10 +148,18 @@ inductive Circ where
   | CX (a b : GExpr)
   /-- Toffoli: controls `a`,`b`, target `c`. -/
   | CCX (a b c : GExpr)
-  /-- Measure qubit `q` and reset it to `|0⟩` (the measured-uncompute primitive). -/
-  | mz (q : GExpr)
+  /-- Hadamard. The only gate with no basis-state meaning (`basisDefined` rejects it). -/
+  | H (q : GExpr)
+  /-- Diagonal rotation: phase `exp(-i·π/2^k)` on `|1⟩`. `k = 0` is `Z`. -/
+  | Rz (q : GExpr) (k : GExpr)
+  /-- Measure qubit `q` INTO classical bit `c`. -/
+  | measure (q c : GExpr)
+  /-- Classical feedback: run `body` if classical bit `c` is set. -/
+  | cif (c : GExpr) (body : Circ)
   /-- A NAMED primitive unitary with parameters (e.g. `prim "QFTinv" [m]`). Auditable — it names a
-      defined unitary; it is NOT an arbitrary-function escape hatch. -/
+      defined unitary; it is NOT an arbitrary-function escape hatch. Every guard
+      (`basisDefined`, `reverseOk`, `cost?`, `toGate?`) REFUSES it, so it can never read as a
+      silent identity or a silent zero cost. -/
   | prim (name : String) (args : List GExpr)
   /-- A call to a GADGET defined in the gadget environment (e.g. `call "cAddModN" [bits,q,N,c,…]`).
       Keeps programs readable at gadget level; `expand` inlines it to elementary gates. -/
@@ -120,23 +184,53 @@ inductive Circ where
       `hi`-independent body (`cell (q+2·k)`) instead of encoding the direction as `hi-1-k`
       arithmetic. Accumulate shape when translated. -/
   | forRangeDown (loopVar : String) (hi : GExpr) (body : Circ)
+  /-- **Run `body` backwards.** This must be a CONSTRUCTOR, not a function: reversal has to
+      happen AFTER a gadget call is inlined, and the structural `Circ.reverse` cannot descend
+      into an un-expanded `call` (it would silently return the FORWARD circuit). Keeping it as
+      syntax lets `instantiate` inline first and reverse second, which is the only correct
+      order. Discovered by welding Gidney-2025's `unloop2`/`unloop3`. -/
+  | inv (body : Circ)
 deriving Repr, DecidableEq
 
 @[inherit_doc] infixr:25 " ⨾ " => Circ.seq
 
+/-! ### Derived gates — definitions, not constructors -/
+
+/-- `Z q` = `Rz q 0`. -/
+def Circ.Z (q : GExpr) : Circ := .Rz q (.lit 0)
+/-- `CZ a b` = `ctrl a (Rz b 0)`. -/
+def Circ.CZ (a b : GExpr) : Circ := .ctrl a (.Rz b (.lit 0))
+/-- Coherent controlled phase `-π/2^k`. -/
+def Circ.cphase (a b k : GExpr) : Circ := .ctrl a (.Rz b k)
+/-- CLASSICALLY controlled phase — the semi-classical QFT rung. -/
+def Circ.cphaseC (c b k : GExpr) : Circ := .cif c (.Rz b k)
+/-- Measure-and-reset: measure `q` into bit `c`, then flip `q` back if it read 1. Gidney's
+    measured uncompute physically IS this; the reset is a consequence, not a primitive. -/
+def Circ.mz (q c : GExpr) : Circ := .seq (.measure q c) (.cif c (.X q))
+
 /-- Update a basis state at one qubit (core-only; keeps this module Mathlib-free). -/
 def setBit (f : Nat → Bool) (q : Nat) (b : Bool) : Nat → Bool := fun i => if i = q then b else f i
 
-/-- **Basis-state semantics** (reversible + measure-reset): how a program acts on a computational
-    basis state `f : Nat → Bool`. This is the denotation the arithmetic-gadget proofs use. `prim`
-    (non-reversible on basis states, e.g. QFTinv) acts as identity here — its meaning lives in the
-    superposition/matrix denotation (a separate layer). -/
+/-- **Basis-state semantics** (the reversible fragment): how a program acts on a computational
+    basis state `f : Nat → Bool`. This is the denotation the arithmetic-gadget proofs use.
+
+    It has NO classical register and NO array environment, so five constructors are outside its
+    domain and act as identity here: `prim` (meaning lives in the superposition/matrix layer),
+    `H` (not diagonal), `measure`/`cif` (need the classical bits — use `Circ.denote`), `inv`
+    (no meaning until `instantiate`), and `call` (no meaning until inlined). `Rz` is diagonal,
+    so identity on bit values is its genuine action. `Circ.applyNatDefined` is the guard that
+    says all of that is vacuous for a given program; index expressions are evaluated with an
+    EMPTY `ArrEnv`, so `Circ.arrSyms c = []` is part of that guard. -/
 def Circ.applyNat (env : List (String × Nat)) : Circ → (Nat → Bool) → (Nat → Bool)
   | .skip,       f => f
   | .X q,        f => setBit f (q.eval env) (!(f (q.eval env)))
   | .CX a b,     f => setBit f (b.eval env) (xor (f (b.eval env)) (f (a.eval env)))
   | .CCX a b c,  f => setBit f (c.eval env) (xor (f (c.eval env)) (f (a.eval env) && f (b.eval env)))
-  | .mz q,       f => setBit f (q.eval env) false
+  | .H _,        f => f   -- NOT diagonal: no bit-value meaning; `applyNatDefined` rejects it
+  | .Rz _ _,     f => f   -- diagonal: genuinely the identity on bit values
+  | .measure _ _, f => f  -- classical bits are not in this state space; use `denote`
+  | .cif _ _,    f => f   -- ditto
+  | .inv _,      f => f   -- no meaning until `instantiate`
   | .prim _ _,   f => f
   | .call _ _,   f => f   -- a call has no meaning until inlined: semantics = `applyNat ∘ expand`
   | .ctrl c b,   f => if f (c.eval env) then b.applyNat env f else f
@@ -164,16 +258,25 @@ def gateShift (off : Nat) : FormalRV.Framework.Gate → FormalRV.Framework.Gate
   | .CCX a b c => .CCX (off + a) (off + b) (off + c)
   | .seq g h   => .seq (gateShift off g) (gateShift off h)
 
-/-- **Translation into the repo's `Gate` IR** (the reversible fragment). `forRange` builds the
-    accumulate shape `((I ; cell₀) ; cell₁) ; …`, which is exactly how the repo's loop gadgets
-    recurse (`aux (k+1) = seq (aux k) (cell k)`, `aux 0 = I`). `mz`/`prim` have no `Gate`
-    counterpart and map to `I`; `call` must be `expand`ed before translating. -/
+/-- **Translation into the repo's `Gate` IR** (the reversible fragment), TOTAL and therefore
+    LOSSY. `forRange` builds the accumulate shape `((I ; cell₀) ; cell₁) ; …`, which is exactly
+    how the repo's loop gadgets recurse (`aux (k+1) = seq (aux k) (cell k)`, `aux 0 = I`).
+
+    Constructors with no `Gate` counterpart (`H`, `Rz`, `measure`, `cif`, `prim`, `inv`, an
+    un-inlined `call`) map to `I`, and `ctrl` drops its control. That makes this function a
+    convenience for the array-free reversible programs `Equiv` reasons about — it evaluates
+    index expressions with an EMPTY `ArrEnv`, so it is only meaningful when `c.arrSyms = []`.
+    **The sound path is `Circ.toGate?`**, which returns `none` on every one of those cases. -/
 def Circ.toGate (env : List (String × Nat)) : Circ → FormalRV.Framework.Gate
   | .skip        => .I
   | .X q         => .X (q.eval env)
   | .CX a b      => .CX (a.eval env) (b.eval env)
   | .CCX a b c   => .CCX (a.eval env) (b.eval env) (c.eval env)
-  | .mz _        => .I
+  | .H _         => .I
+  | .Rz _ _      => .I
+  | .measure _ _ => .I
+  | .cif _ _     => .I
+  | .inv _       => .I
   | .prim _ _    => .I
   | .call _ _    => .I
   | .ctrl _ b    => b.toGate env
@@ -196,7 +299,11 @@ def Circ.render (ind : String) : Circ → List String
   | .X q         => [ind ++ "X(" ++ q.pretty ++ ")"]
   | .CX a b      => [ind ++ "CX(" ++ a.pretty ++ ", " ++ b.pretty ++ ")"]
   | .CCX a b c   => [ind ++ "CCX(" ++ a.pretty ++ ", " ++ b.pretty ++ ", " ++ c.pretty ++ ")"]
-  | .mz q        => [ind ++ "measure→reset(" ++ q.pretty ++ ")"]
+  | .H q         => [ind ++ "H(" ++ q.pretty ++ ")"]
+  | .Rz q k      => [ind ++ "Rz(" ++ q.pretty ++ ", -π/2^" ++ k.pretty ++ ")"]
+  | .measure q c => [ind ++ "measure(" ++ q.pretty ++ ") → c[" ++ c.pretty ++ "]"]
+  | .cif c b     => (ind ++ "if c[" ++ c.pretty ++ "]:") :: Circ.render (ind ++ "  ") b
+  | .inv b       => (ind ++ "reverse:") :: Circ.render (ind ++ "  ") b
   | .prim n args => [ind ++ n ++ "(" ++ String.intercalate ", " (args.map GExpr.pretty) ++ ")"]
   | .call n args => [ind ++ n ++ "(" ++ String.intercalate ", " (args.map GExpr.pretty) ++ ")"]
   | .ctrl c b    => (ind ++ "controlled by qubit " ++ c.pretty ++ ":") :: Circ.render (ind ++ "  ") b
@@ -219,26 +326,6 @@ def Circ.render (ind : String) : Circ → List String
 /-- Human-auditable rendering. -/
 def Circ.pretty (c : Circ) : String := String.intercalate "\n" (c.render "")
 
-/-- Embed a program into a larger register by shifting every QUBIT index up by `off` (loop bounds
-    and `prim` parameters are not qubit indices and are left alone). Mirrors the repo's
-    `Gate.shift`. -/
-def Circ.shift (off : GExpr) : Circ → Circ
-  | .skip        => .skip
-  | .X q         => .X (.add off q)
-  | .CX a b      => .CX (.add off a) (.add off b)
-  | .CCX a b c   => .CCX (.add off a) (.add off b) (.add off c)
-  | .mz q        => .mz (.add off q)
-  | .prim n args => .prim n args
-  | .call n args => .call n args   -- opaque: shift a call only AFTER `expand`
-  | .ctrl c b    => .ctrl (.add off c) (b.shift off)
-  | .embed o b   => .embed (.add off o) b
-  | .ite p a b   => .ite p (a.shift off) (b.shift off)
-  | .seq a b     => .seq (a.shift off) (b.shift off)
-  | .forRange v lo hi b => .forRange v lo hi (b.shift off)
-  | .forRangeH v lo hi b => .forRangeH v lo hi (b.shift off)
-  | .forRangeDown v hi b => .forRangeDown v hi (b.shift off)
-
-
 /-! ## Gadget definitions: named, reusable, precisely defined sub-circuits.
 
 A program stays READABLE by calling gadgets (`call "cAddModN" [...]`) while every gadget is
@@ -256,6 +343,7 @@ def subst (σ : List (String × GExpr)) : GExpr → GExpr
   | .div a b => .div (a.subst σ) (b.subst σ)
   | .pow a b => .pow (a.subst σ) (b.subst σ)
   | .mod a b => .mod (a.subst σ) (b.subst σ)
+  | .idx n i => .idx n (i.subst σ)
 end GExpr
 
 namespace GPred
@@ -263,6 +351,7 @@ namespace GPred
 def subst (σ : List (String × GExpr)) : GPred → GPred
   | .testBit c n => .testBit (c.subst σ) (n.subst σ)
   | .isZero e    => .isZero (e.subst σ)
+  | .nonzero e   => .nonzero (e.subst σ)
 end GPred
 
 /-- Substitute parameters throughout a circuit. Loop binders SHADOW parameters (the binder is
@@ -272,7 +361,11 @@ def Circ.substE (σ : List (String × GExpr)) : Circ → Circ
   | .X q         => .X (q.subst σ)
   | .CX a b      => .CX (a.subst σ) (b.subst σ)
   | .CCX a b c   => .CCX (a.subst σ) (b.subst σ) (c.subst σ)
-  | .mz q        => .mz (q.subst σ)
+  | .H q         => .H (q.subst σ)
+  | .Rz q k      => .Rz (q.subst σ) (k.subst σ)
+  | .measure q c => .measure (q.subst σ) (c.subst σ)
+  | .cif c b     => .cif (c.subst σ) (b.substE σ)
+  | .inv b       => .inv (b.substE σ)
   | .prim n args => .prim n (args.map (fun e => e.subst σ))
   | .call n args => .call n (args.map (fun e => e.subst σ))
   | .ctrl c b    => .ctrl (c.subst σ) (b.substE σ)
@@ -308,6 +401,8 @@ def Circ.expand1 (genv : GadgetEnv) : Circ → Circ
       | some d => d.body.substE (d.params.zip args)
       | none   => .call n args
   | .ctrl c b    => .ctrl c (b.expand1 genv)
+  | .cif c b     => .cif c (b.expand1 genv)
+  | .inv b       => .inv (b.expand1 genv)
   | .embed o b   => .embed o (b.expand1 genv)
   | .ite p a b   => .ite p (a.expand1 genv) (b.expand1 genv)
   | .seq a b     => .seq (a.expand1 genv) (b.expand1 genv)
@@ -328,7 +423,11 @@ def Circ.renderG (genv : GadgetEnv) (ind : String) : Circ → List String
   | .X q         => [ind ++ "X(" ++ q.pretty ++ ")"]
   | .CX a b      => [ind ++ "CX(" ++ a.pretty ++ ", " ++ b.pretty ++ ")"]
   | .CCX a b c   => [ind ++ "CCX(" ++ a.pretty ++ ", " ++ b.pretty ++ ", " ++ c.pretty ++ ")"]
-  | .mz q        => [ind ++ "measure→reset(" ++ q.pretty ++ ")"]
+  | .H q         => [ind ++ "H(" ++ q.pretty ++ ")"]
+  | .Rz q k      => [ind ++ "Rz(" ++ q.pretty ++ ", -π/2^" ++ k.pretty ++ ")"]
+  | .measure q c => [ind ++ "measure(" ++ q.pretty ++ ") → c[" ++ c.pretty ++ "]"]
+  | .cif c b     => (ind ++ "if c[" ++ c.pretty ++ "]:") :: Circ.renderG genv (ind ++ "  ") b
+  | .inv b       => (ind ++ "reverse:") :: Circ.renderG genv (ind ++ "  ") b
   | .prim n args => [ind ++ n ++ "(" ++ String.intercalate ", " (args.map GExpr.pretty) ++ ")"]
   | .call n args =>
       let shown := match genv.find n with
@@ -357,10 +456,14 @@ def Circ.renderG (genv : GadgetEnv) (ind : String) : Circ → List String
 def Circ.prettyG (genv : GadgetEnv) (c : Circ) : String :=
   String.intercalate "\n" (c.renderG genv "")
 
-/-- True when no gadget call remains (i.e. the program is fully expanded to primitives). -/
+/-- True when no gadget call and no un-resolved `inv` remains — i.e. the program is fully
+    expanded to primitives. `prim` is a NAMED unitary, not a call, so it does not block this
+    (the guard that refuses `prim` is `basisDefined` / `cost?` / `toGate?`). -/
 def Circ.noCall : Circ → Bool
   | .call _ _         => false
+  | .inv _            => false
   | .ctrl _ b         => b.noCall
+  | .cif _ b          => b.noCall
   | .embed _ b        => b.noCall
   | .ite _ a b        => a.noCall && b.noCall
   | .seq a b          => a.noCall && b.noCall
@@ -376,5 +479,435 @@ def GadgetEnv.pretty (genv : GadgetEnv) : String :=
     "gadget " ++ d.name ++ "(" ++ String.intercalate ", " d.params ++ ")"
       ++ (if d.doc == "" then "" else "   -- " ++ d.doc) ++ "\n"
       ++ String.intercalate "\n" (Circ.renderG genv "  " d.body)))
+
+/-! ## §5. Decidable guards — no silent defaults
+
+Every partial entry point below is paired with a decidable guard, so a program that leaves an
+entry point's domain is REFUSED rather than silently read as an identity or a zero cost.
+
+**Argument convention.** Where both environments are fixed parameters they appear adjacent and
+in the order `(env : VarEnv) (aenv : ArrEnv)`. `Circ.instantiate` is the one exception: its
+`env` GROWS during the recursion, so it trails `fuel`, and the static configuration
+(`genv`, `aenv`) leads. -/
+
+/-- Fully inlined and lowerable to a `Gate`: no `call`, no `inv`, no `prim`, no quantum-only
+    constructor. (`noCall` is the weaker "no `call`/`inv`" form.) -/
+def Circ.basisDefined : Circ → Bool
+  | .H _ | .call _ _ | .inv _ | .prim _ _ => false
+  | .cif _ b | .ctrl _ b | .embed _ b => b.basisDefined
+  | .ite _ a b | .seq a b => a.basisDefined && b.basisDefined
+  | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => b.basisDefined
+  | _ => true
+
+/-- No classical register is used: no `measure`, no `cif`. -/
+def Circ.classicalFree : Circ → Bool
+  | .measure _ _ | .cif _ _ => false
+  | .ctrl _ b | .embed _ b | .inv b => b.classicalFree
+  | .ite _ a b | .seq a b => a.classicalFree && b.classicalFree
+  | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => b.classicalFree
+  | _ => true
+
+/-- No quantum `ctrl` anywhere. -/
+def Circ.ctrlFree : Circ → Bool
+  | .ctrl _ _ => false
+  | .cif _ b | .embed _ b | .inv b => b.ctrlFree
+  | .ite _ a b | .seq a b => a.ctrlFree && b.ctrlFree
+  | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => b.ctrlFree
+  | _ => true
+
+/-- `Circ.reverse` really is the inverse here: no `measure` (irreversible), no `Rz` (needs the
+    conjugate phase), no un-expanded `call` (`reverse` cannot descend into one), and no `prim`
+    (the inverse of a named unitary is a DIFFERENT named unitary, not the same one). -/
+def Circ.reverseOk : Circ → Bool
+  | .measure _ _ | .Rz _ _ | .call _ _ | .prim _ _ => false
+  | .cif _ b | .ctrl _ b | .embed _ b | .inv b => b.reverseOk
+  | .ite _ a b | .seq a b => a.reverseOk && b.reverseOk
+  | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => b.reverseOk
+  | _ => true
+
+/-- Free variables of a circuit. -/
+def Circ.freeVars (bound : List String) : Circ → List String
+  | .skip            => []
+  | .X q | .H q      => q.freeVars bound
+  | .CX a b | .Rz a b | .measure a b => a.freeVars bound ++ b.freeVars bound
+  | .CCX a b c       => a.freeVars bound ++ b.freeVars bound ++ c.freeVars bound
+  | .cif c b | .ctrl c b | .embed c b => c.freeVars bound ++ b.freeVars bound
+  | .ite p a b       => p.freeVars bound ++ a.freeVars bound ++ b.freeVars bound
+  | .seq a b         => a.freeVars bound ++ b.freeVars bound
+  | .prim _ args | .call _ args => (args.map (fun e => e.freeVars bound)).flatten
+  | .inv b           => b.freeVars bound
+  | .forRange v lo hi b | .forRangeH v lo hi b =>
+      lo.freeVars bound ++ hi.freeVars bound ++ b.freeVars (v :: bound)
+  | .forRangeDown v hi b => hi.freeVars bound ++ b.freeVars (v :: bound)
+
+/-- Array parameters a circuit references. -/
+def Circ.arrSyms : Circ → List String
+  | .skip            => []
+  | .X q | .H q      => q.arrSyms
+  | .CX a b | .Rz a b | .measure a b => a.arrSyms ++ b.arrSyms
+  | .CCX a b c       => a.arrSyms ++ b.arrSyms ++ c.arrSyms
+  | .cif c b | .ctrl c b | .embed c b => c.arrSyms ++ b.arrSyms
+  | .ite p a b       => p.arrSyms ++ a.arrSyms ++ b.arrSyms
+  | .seq a b         => a.arrSyms ++ b.arrSyms
+  | .prim _ args | .call _ args => (args.map GExpr.arrSyms).flatten
+  | .inv b           => b.arrSyms
+  | .forRange _ lo hi b | .forRangeH _ lo hi b => lo.arrSyms ++ hi.arrSyms ++ b.arrSyms
+  | .forRangeDown _ hi b => hi.arrSyms ++ b.arrSyms
+
+/-- **Well-scoped**: every variable read is a declared parameter (or loop-bound), and every
+    array parameter is supplied. A frozen program MUST satisfy this — otherwise a typo reads
+    as qubit 0 and the digest faithfully records the typo. -/
+def Circ.wellScoped (params : List String) (arrNames : List String) (c : Circ) : Bool :=
+  (c.freeVars params).all (fun s => params.contains s) &&
+  (c.arrSyms).all (fun s => arrNames.contains s)
+
+/-- `Circ.applyNat`'s domain: the reversible fragment, with no classical register and no array
+    parameters (`applyNat` evaluates index expressions at the EMPTY `ArrEnv`). -/
+def Circ.applyNatDefined (c : Circ) : Bool :=
+  c.basisDefined && c.classicalFree && c.arrSyms.isEmpty
+
+/-! ## §6. Structural reverse
+
+`reverse` comes before `instantiate` because `inv` is interpreted through it. -/
+
+/-- Structural reverse. `X`/`CX`/`CCX`/`H` are self-inverse; `seq` reverses; a loop runs its
+    cells in the opposite order. `Rz`, `measure`, `call` and `prim` are returned UNCHANGED —
+    `reverseOk` is the guard that says this really is the inverse.
+
+    The three loop forms mirror `toGate` exactly. An ASCENDING loop needs the index mirrored
+    (`v ↦ lo+hi-1-v`); a `forRangeDown` does NOT — its reverse is literally
+    `forRange v 0 hi b.reverse`, which is the payoff of keeping the descending constructor. -/
+def Circ.reverse : Circ → Circ
+  | .skip        => .skip
+  | .X q         => .X q
+  | .CX a b      => .CX a b
+  | .CCX a b c   => .CCX a b c
+  | .H q         => .H q
+  | .Rz q k      => .Rz q k
+  | .measure q c => .measure q c
+  | .prim n args => .prim n args
+  | .call n args => .call n args
+  | .inv b       => b
+  | .cif c b     => .cif c b.reverse
+  | .ctrl q b    => .ctrl q b.reverse
+  | .embed o b   => .embed o b.reverse
+  | .ite p a b   => .ite p a.reverse b.reverse
+  | .seq a b     => .seq b.reverse a.reverse
+  | .forRange v lo hi b =>
+      .forRange v lo hi
+        (b.reverse.substE
+          [(v, GExpr.sub (GExpr.sub (GExpr.add lo hi) (GExpr.lit 1)) (GExpr.var v))])
+  | .forRangeH v lo hi b =>
+      -- reversing a HEAD-FIRST tree yields an ACCUMULATE tree
+      .forRange v lo hi
+        (b.reverse.substE
+          [(v, GExpr.sub (GExpr.sub (GExpr.add lo hi) (GExpr.lit 1)) (GExpr.var v))])
+  | .forRangeDown v hi b => .forRange v (.lit 0) hi b.reverse
+
+/-! ## §7. Executable and proof-facing bit-value semantics
+
+Two denotations over ONE syntax:
+
+* `runAt`/`runOn` — EXECUTABLE, over `Array Bool` for the qubits and `Array Bool` for the
+  classical bits. O(gates). Use this for every test.
+* `denote` — PROOF-FACING, over `Nat → Bool` function pairs (qubits, classical bits).
+  **Do not `#eval` it**: `seq` composes unshared closures, so evaluating an `n`-gate chain
+  costs `2^n` (10 gates instant, 100 gates non-terminating — measured).
+
+Both are BIT-VALUE semantics: they track computational-basis bits, not phases. `Rz` is
+diagonal, so it is genuinely the identity on bit values. `H` is not diagonal and has no
+bit-value meaning at all — `basisDefined` rejects it, and the guarded entry points refuse
+rather than silently returning the input.
+
+`Circ.applyNat` (§2 above) is the THIRD view of the same syntax, kept because the arithmetic
+gadget proofs are stated on it; `applyNatDefined` is its guard. -/
+
+/-- Machine state: qubit register and classical-bit register. -/
+structure St where
+  q : Array Bool := #[]
+  c : Array Bool := #[]
+deriving Repr
+
+/-- Read a wire (out of range reads `false`). -/
+def rd (s : Array Bool) (i : Nat) : Bool := s.getD i false
+
+/-- Grow to at least `n` entries. -/
+def growTo (s : Array Bool) (n : Nat) : Array Bool :=
+  (List.range (n - s.size)).foldl (fun a _ => a.push false) s
+
+/-- Write, growing the register if needed. -/
+def wr (s : Array Bool) (i : Nat) (b : Bool) : Array Bool := (growTo s (i + 1)).set! i b
+
+/-- **Executable bit-value semantics.** `off` accumulates `embed` shifts. -/
+def Circ.runAt (env : VarEnv) (aenv : ArrEnv) (off : Nat) : Circ → St → St
+  | .skip,      s => s
+  | .X q,       s => let i := off + q.eval env aenv; { s with q := wr s.q i (!(rd s.q i)) }
+  | .CX a b,    s =>
+      let ia := off + a.eval env aenv; let ib := off + b.eval env aenv
+      { s with q := wr s.q ib (xor (rd s.q ib) (rd s.q ia)) }
+  | .CCX a b c, s =>
+      let ia := off + a.eval env aenv; let ib := off + b.eval env aenv
+      let ic := off + c.eval env aenv
+      { s with q := wr s.q ic (xor (rd s.q ic) (rd s.q ia && rd s.q ib)) }
+  | .H _,       s => s          -- no bit-value meaning; guarded by `basisDefined`
+  | .Rz _ _,    s => s          -- diagonal: genuinely identity on bit values
+  | .measure q c, s =>
+      let iq := off + q.eval env aenv
+      { s with c := wr s.c (c.eval env aenv) (rd s.q iq) }
+  | .cif c b,   s => if rd s.c (c.eval env aenv) then b.runAt env aenv off s else s
+  | .ctrl q b,  s => if rd s.q (off + q.eval env aenv) then b.runAt env aenv off s else s
+  | .embed o b, s => b.runAt env aenv (off + o.eval env aenv) s
+  | .ite p a b, s => if p.eval env aenv then a.runAt env aenv off s else b.runAt env aenv off s
+  | .seq a b,   s => b.runAt env aenv off (a.runAt env aenv off s)
+  | .forRange v lo hi b, s =>
+      (List.range (hi.eval env aenv - lo.eval env aenv)).foldl
+        (fun acc k => b.runAt ((v, lo.eval env aenv + k) :: env) aenv off acc) s
+  | .forRangeH v lo hi b, s =>
+      (List.range (hi.eval env aenv - lo.eval env aenv)).foldl
+        (fun acc k => b.runAt ((v, lo.eval env aenv + k) :: env) aenv off acc) s
+  | .forRangeDown v hi b, s =>
+      ((List.range (hi.eval env aenv)).reverse).foldl
+        (fun acc k => b.runAt ((v, k) :: env) aenv off acc) s
+  | .prim _ _,  s => s          -- named unitary: no bit-value meaning (`basisDefined` refuses)
+  | .call _ _,  s => s          -- a call has no meaning until inlined
+  | .inv _,     s => s          -- no meaning until instantiated (see `noCall`)
+
+/-- Run on an `nq`-wire register loaded from bit-pattern `x`; returns the qubit wires. -/
+def Circ.runOn (env : VarEnv) (aenv : ArrEnv) (nq x : Nat) (c : Circ) : List Bool :=
+  let s0 : St := { q := (List.range nq).foldl (fun a i => a.push (Nat.testBit x i)) #[], c := #[] }
+  let s1 := c.runAt env aenv 0 s0
+  (List.range nq).map (fun i => rd s1.q i)
+
+/-- Guarded run: `none` exactly when the circuit has no bit-value meaning. -/
+def Circ.runOn? (env : VarEnv) (aenv : ArrEnv) (nq x : Nat) (c : Circ) : Option (List Bool) :=
+  if c.basisDefined then some (c.runOn env aenv nq x) else none
+
+/-- **Proof-facing bit-value semantics** over function-pair states `(qubits, classical bits)`.
+    Do NOT `#eval` (see §7). -/
+def Circ.denote (env : VarEnv) (aenv : ArrEnv) :
+    Circ → (Nat → Bool) × (Nat → Bool) → (Nat → Bool) × (Nat → Bool)
+  | .skip,      s => s
+  | .X q,       s => let i := q.eval env aenv
+                     (fun j => if j = i then !(s.1 i) else s.1 j, s.2)
+  | .CX a b,    s => let ia := a.eval env aenv; let ib := b.eval env aenv
+                     (fun j => if j = ib then xor (s.1 ib) (s.1 ia) else s.1 j, s.2)
+  | .CCX a b c, s => let ia := a.eval env aenv; let ib := b.eval env aenv
+                     let ic := c.eval env aenv
+                     (fun j => if j = ic then xor (s.1 ic) (s.1 ia && s.1 ib) else s.1 j, s.2)
+  | .H _,       s => s
+  | .Rz _ _,    s => s
+  | .measure q c, s => let iq := q.eval env aenv; let ic := c.eval env aenv
+                       (s.1, fun j => if j = ic then s.1 iq else s.2 j)
+  | .cif c b,   s => if s.2 (c.eval env aenv) then b.denote env aenv s else s
+  | .ctrl q b,  s => if s.1 (q.eval env aenv) then b.denote env aenv s else s
+  | .embed o b, s =>
+      let d := o.eval env aenv
+      let inner := b.denote env aenv (fun j => s.1 (j + d), s.2)
+      (fun i => if d ≤ i then inner.1 (i - d) else s.1 i, inner.2)
+  | .ite p a b, s => if p.eval env aenv then a.denote env aenv s else b.denote env aenv s
+  | .seq a b,   s => b.denote env aenv (a.denote env aenv s)
+  | .forRange v lo hi b, s =>
+      (List.range (hi.eval env aenv - lo.eval env aenv)).foldl
+        (fun acc k => b.denote ((v, lo.eval env aenv + k) :: env) aenv acc) s
+  | .forRangeH v lo hi b, s =>
+      (List.range (hi.eval env aenv - lo.eval env aenv)).foldl
+        (fun acc k => b.denote ((v, lo.eval env aenv + k) :: env) aenv acc) s
+  | .forRangeDown v hi b, s =>
+      ((List.range (hi.eval env aenv)).reverse).foldl
+        (fun acc k => b.denote ((v, k) :: env) aenv acc) s
+  | .prim _ _,  s => s
+  | .call _ _,  s => s
+  | .inv _,     s => s
+
+/-- Guarded proof-facing denotation: `none` exactly when the circuit has no bit-value meaning.
+    This is the entry point a proof should use; `denote` itself is total and therefore lossy on
+    `H`/`prim`/`call`/`inv`. -/
+def Circ.denote? (env : VarEnv) (aenv : ArrEnv) (c : Circ)
+    (s : (Nat → Bool) × (Nat → Bool)) : Option ((Nat → Bool) × (Nat → Bool)) :=
+  if c.basisDefined then some (c.denote env aenv s) else none
+
+/-! ## §8. Sound lowering into the repo's `Gate` IR -/
+
+/-- Adding one control raises `X → CX → CCX`; a `CCX` would need a 3-control gate, which
+    `Gate` does not have, so the lowering FAILS rather than dropping the control. -/
+def Gate.ctrlBy (c : Nat) : FormalRV.Framework.Gate → Option FormalRV.Framework.Gate
+  | .I         => some .I
+  | .X q       => some (.CX c q)
+  | .CX a b    => some (.CCX c a b)
+  | .CCX _ _ _ => none
+  | .seq g h   =>
+      match Gate.ctrlBy c g, Gate.ctrlBy c h with
+      | some g', some h' => some (.seq g' h')
+      | _, _ => none
+
+/-- **Lowering to the repo's `Gate`**; `none` exactly when the program leaves the reversible
+    fragment (`H`, `Rz`, `measure`, `cif`, `prim`, an un-expanded `call`, an `inv` that
+    `instantiate` has not yet resolved, or an unlowerable control).
+
+    The three loop forms build exactly the three `Gate.seq` association shapes `Circ.toGate`
+    builds: `forRange` accumulates left, `forRangeH` nests head-first, `forRangeDown`
+    accumulates left over the reversed range. -/
+def Circ.toGate? (env : VarEnv) (aenv : ArrEnv) : Circ → Option FormalRV.Framework.Gate
+  | .skip        => some .I
+  | .X q         => some (.X (q.eval env aenv))
+  | .CX a b      => some (.CX (a.eval env aenv) (b.eval env aenv))
+  | .CCX a b c   => some (.CCX (a.eval env aenv) (b.eval env aenv) (c.eval env aenv))
+  | .H _ | .Rz _ _ | .measure _ _ | .cif _ _ | .call _ _ | .prim _ _ => none
+  | .inv _       => none        -- must be eliminated by `instantiate` first
+  | .ctrl c b    =>
+      match b.toGate? env aenv with
+      | some g => Gate.ctrlBy (c.eval env aenv) g
+      | none   => none
+  | .embed o b   =>
+      match b.toGate? env aenv with
+      | some g => some (gateShift (o.eval env aenv) g)
+      | none   => none
+  | .ite p a b   => if p.eval env aenv then a.toGate? env aenv else b.toGate? env aenv
+  | .seq a b     =>
+      match a.toGate? env aenv, b.toGate? env aenv with
+      | some g, some h => some (.seq g h)
+      | _, _ => none
+  | .forRange v lo hi b =>
+      (List.range (hi.eval env aenv - lo.eval env aenv)).foldl
+        (fun acc k =>
+          match acc, b.toGate? ((v, lo.eval env aenv + k) :: env) aenv with
+          | some g, some h => some (FormalRV.Framework.Gate.seq g h)
+          | _, _ => none)
+        (some .I)
+  | .forRangeH v lo hi b =>
+      (List.range (hi.eval env aenv - lo.eval env aenv)).foldr
+        (fun k acc =>
+          match b.toGate? ((v, lo.eval env aenv + k) :: env) aenv, acc with
+          | some g, some h => some (FormalRV.Framework.Gate.seq g h)
+          | _, _ => none)
+        (some .I)
+  | .forRangeDown v hi b =>
+      ((List.range (hi.eval env aenv)).reverse).foldl
+        (fun acc k =>
+          match acc, b.toGate? ((v, k) :: env) aenv with
+          | some g, some h => some (FormalRV.Framework.Gate.seq g h)
+          | _, _ => none)
+        (some .I)
+
+/-- Total lowering with an explicit default — use only when `toGate?` is known to succeed. -/
+def Circ.toGate! (env : VarEnv) (aenv : ArrEnv) (c : Circ) : FormalRV.Framework.Gate :=
+  (c.toGate? env aenv).getD .I
+
+/-! ## §9. Resource cost, tallied over the program's own AST -/
+
+/-- Cost by gate class. -/
+structure Cost where
+  t     : Nat := 0   -- T gates (7 per Toffoli, the repo's convention)
+  cliff : Nat := 0   -- X / CX / H
+  rot   : Nat := 0   -- Rz
+  meas  : Nat := 0   -- measure
+deriving Repr, DecidableEq
+
+/-- Add two cost vectors. -/
+def Cost.add (a b : Cost) : Cost :=
+  { t := a.t + b.t, cliff := a.cliff + b.cliff, rot := a.rot + b.rot, meas := a.meas + b.meas }
+
+instance : Add Cost := ⟨Cost.add⟩
+
+/-- **Cost of a program, or `none`.** `ctrl`/`cif` are costed on their body (controlling raises
+    the gate class, it never lowers it), so this is an over-approximation, never an under-count.
+    A `prim`, an un-inlined `call` or an unresolved `inv` makes the whole cost `none` — an
+    opaque named unitary must never read as a silent zero. -/
+def Circ.cost? (env : VarEnv) (aenv : ArrEnv) : Circ → Option Cost
+  | .skip        => some {}
+  | .X _         => some { cliff := 1 }
+  | .CX _ _      => some { cliff := 1 }
+  | .CCX _ _ _   => some { t := 7 }
+  | .H _         => some { cliff := 1 }
+  | .Rz _ _      => some { rot := 1 }
+  | .measure _ _ => some { meas := 1 }
+  | .prim _ _    => none
+  | .call _ _    => none
+  | .inv _       => none
+  | .cif _ b     => b.cost? env aenv
+  | .ctrl _ b    => b.cost? env aenv
+  | .embed _ b   => b.cost? env aenv
+  | .ite p a b   => if p.eval env aenv then a.cost? env aenv else b.cost? env aenv
+  | .seq a b     =>
+      match a.cost? env aenv, b.cost? env aenv with
+      | some x, some y => some (x + y)
+      | _, _ => none
+  | .forRange v lo hi b | .forRangeH v lo hi b =>
+      (List.range (hi.eval env aenv - lo.eval env aenv)).foldl
+        (fun acc k =>
+          match acc, b.cost? ((v, lo.eval env aenv + k) :: env) aenv with
+          | some x, some y => some (x + y)
+          | _, _ => none)
+        (some {})
+  | .forRangeDown v hi b =>
+      ((List.range (hi.eval env aenv)).reverse).foldl
+        (fun acc k =>
+          match acc, b.cost? ((v, k) :: env) aenv with
+          | some x, some y => some (x + y)
+          | _, _ => none)
+        (some {})
+
+/-- The cost tally is defined (no `prim` / `call` / `inv` anywhere). -/
+def Circ.costDefined (env : VarEnv) (aenv : ArrEnv) (c : Circ) : Bool :=
+  (c.cost? env aenv).isSome
+
+/-- Cost of a program, with `{}` as the explicit default. Pair every use with a
+    `#guard c.costDefined env aenv`; `cost?` is the honest form. -/
+def Circ.cost (env : VarEnv) (aenv : ArrEnv) (c : Circ) : Cost := (c.cost? env aenv).getD {}
+
+/-! ## §10. Instantiation — the parametric ⟶ concrete boundary -/
+
+/-- **Instantiate**: inline calls, resolve `ite`, unroll loops at concrete bounds, and resolve
+    `inv` by reversing the ALREADY-inlined body. This is the boundary between the PARAMETRIC
+    program (what gets frozen and hashed) and a CONCRETE circuit (what can be run, counted or
+    compared). It is required — not merely convenient — because a recursive gadget whose depth
+    is a symbolic expression (the QROM's `w[s]`) can never have its base-case guard resolved
+    until the loops around it are concrete. `fuel` bounds nesting depth only.
+
+    Unlike `expand` (which works without an environment and is therefore hygiene-by-naming-
+    convention), this is capture-SAFE: call arguments are evaluated to literals before
+    substitution, so no free variable ever crosses into a callee that rebinds it. -/
+def Circ.instantiate (genv : GadgetEnv) (aenv : ArrEnv) : Nat → VarEnv → Circ → Circ
+  | 0,      _,   c => c
+  | fuel+1, env, c =>
+    match c with
+    | .call n args =>
+        match genv.find n with
+        | some d =>
+            let args' := args.map (fun e => GExpr.lit (e.eval env aenv))
+            Circ.instantiate genv aenv fuel env (d.body.substE (d.params.zip args'))
+        | none   => .call n args
+    | .prim n args => .prim n (args.map (fun e => GExpr.lit (e.eval env aenv)))
+    | .ite p a b =>
+        if p.eval env aenv then Circ.instantiate genv aenv fuel env a
+        else Circ.instantiate genv aenv fuel env b
+    | .seq a b   => .seq (Circ.instantiate genv aenv fuel env a)
+                         (Circ.instantiate genv aenv fuel env b)
+    | .cif c b   => .cif (.lit (c.eval env aenv)) (Circ.instantiate genv aenv fuel env b)
+    | .ctrl q b  => .ctrl (.lit (q.eval env aenv)) (Circ.instantiate genv aenv fuel env b)
+    | .embed o b => .embed (.lit (o.eval env aenv)) (Circ.instantiate genv aenv fuel env b)
+    | .forRange v lo hi b =>
+        let l := lo.eval env aenv
+        let h := hi.eval env aenv
+        (List.range (h - l)).foldl
+          (fun acc k => .seq acc (Circ.instantiate genv aenv fuel ((v, l + k) :: env) b)) .skip
+    | .forRangeH v lo hi b =>
+        let l := lo.eval env aenv
+        let h := hi.eval env aenv
+        (List.range (h - l)).foldr
+          (fun k acc => .seq (Circ.instantiate genv aenv fuel ((v, l + k) :: env) b) acc) .skip
+    | .forRangeDown v hi b =>
+        ((List.range (hi.eval env aenv)).reverse).foldl
+          (fun acc k => .seq acc (Circ.instantiate genv aenv fuel ((v, k) :: env) b)) .skip
+    | .X q       => .X (.lit (q.eval env aenv))
+    | .CX a b    => .CX (.lit (a.eval env aenv)) (.lit (b.eval env aenv))
+    | .CCX a b d => .CCX (.lit (a.eval env aenv)) (.lit (b.eval env aenv)) (.lit (d.eval env aenv))
+    | .H q       => .H (.lit (q.eval env aenv))
+    | .Rz q k    => .Rz (.lit (q.eval env aenv)) (.lit (k.eval env aenv))
+    | .measure q c => .measure (.lit (q.eval env aenv)) (.lit (c.eval env aenv))
+    | .skip      => .skip
+    -- inline and resolve the body FIRST, reverse the RESULT.  Reversing before inlining
+    -- silently yields the forward circuit, because `reverse` cannot enter a `call`.
+    | .inv b     => Circ.reverse (Circ.instantiate genv aenv fuel env b)
 
 end FormalRV.Shor.Program.GateLang

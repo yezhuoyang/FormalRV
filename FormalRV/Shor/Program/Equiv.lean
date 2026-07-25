@@ -284,6 +284,7 @@ def noVar (v : String) : GExpr → Bool
   | .div a b => noVar v a && noVar v b
   | .pow a b => noVar v a && noVar v b
   | .mod a b => noVar v a && noVar v b
+  | .idx _ i => noVar v i
 
 /-- Binding a variable that `e` does not mention leaves `e`'s value unchanged. -/
 theorem eval_cons_of_noVar {v : String} {e : GExpr} (h : noVar v e = true)
@@ -314,6 +315,9 @@ theorem eval_cons_of_noVar {v : String} {e : GExpr} (h : noVar v e = true)
   | mod a b iha ihb =>
       simp only [noVar, Bool.and_eq_true] at h
       simp [GExpr.eval, iha h.1, ihb h.2]
+  | idx n i ih =>
+      simp only [noVar] at h
+      simp [GExpr.eval, ih h]
 
 /-! ## Step 1 — the DESCENDING loop rule (`forRangeDown`).
 
