@@ -105,12 +105,6 @@ def cMajChain (n q : Nat) : Circ :=
      .seq (.CX (.add s (.lit 2)) (.add s (.lit 1)))
        (.seq (.CX (.add s (.lit 2)) s) (.CCX s (.add s (.lit 1)) (.add s (.lit 2)))))
 
-/-- The AST `umaChainRev` gadget at concrete parameters. -/
-def cUmaChainRev (n q : Nat) : Circ :=
-  .forRange "k" (.lit 0) (.lit n)
-    (let s : GExpr := .add (.lit q) (.mul (.lit 2) (.sub (.sub (.lit n) (.lit 1)) (.var "k")))
-     .seq (.CCX s (.add s (.lit 1)) (.add s (.lit 2)))
-       (.seq (.CX (.add s (.lit 2)) s) (.CX s (.add s (.lit 1)))))
 
 /-- **AST MAJ chain ≡ repo `cuccaro_maj_chain`** on every basis state. -/
 theorem majChain_represents (n q : Nat) :
@@ -833,10 +827,22 @@ example : Circ.expand shorGadgets 12 (.call "encodeAdapter" [.lit 3]) = cEncodeA
 example : Circ.expand shorGadgets 12 (.call "revRegSwap" [.lit 3, .lit 0, .lit 9])
         = cRevRegSwapG 3 (.lit 0) (.lit 9) := by decide
 
-/-- **The one place the AST library and this file differ**: `shorGadgets`'s `majChain` uses
-    `forRange`; the head-first `cuccaro_maj_chain` needs `forRangeH`. The BODY is identical. -/
+/-- `shorGadgets`'s `majChain` now uses `forRangeH`, matching `cuccaro_maj_chain`'s head-first
+    `seq` association — the last divergence between the library and this file is closed. -/
 example : Circ.expand shorGadgets 12 (.call "majChain" [.lit 3, .lit 2])
-        = .forRange "k" (.lit 0) (.lit 3) (cMajBody 2) := by decide
+        = .forRangeH "k" (.lit 0) (.lit 3) (cMajBody 2) := by decide
+
+/-- **The capstone now applies to the LIBRARY program**: expanding the gadget library's own
+    `modMulMCP` call yields exactly the term `modMulMCP_toGate` is about (checked at bits = 2,3). -/
+example : Circ.expand shorGadgets 16 (.call "modMulMCP" [.lit 2, .lit 3, .lit 2, .lit 2])
+        = cModMulMCP 2 3 2 2 := by decide
+example : Circ.expand shorGadgets 16 (.call "modMulMCP" [.lit 3, .lit 5, .lit 2, .lit 3])
+        = cModMulMCP 3 5 2 3 := by decide
+
+/-- Composite-gadget anchors (the transcription the capstone rests on). -/
+example : Circ.expand shorGadgets 16 (.call "adder" [.lit 3, .lit 2]) = cAdder 3 2 := by decide
+example : Circ.expand shorGadgets 16 (.call "modMulInPlace" [.lit 2, .lit 3, .lit 2, .lit 2])
+        = cModMulInPlaceG 2 (.lit 3) (.lit 2) (.lit 2) := by decide
 
 /-! ## Status
 

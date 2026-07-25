@@ -58,8 +58,8 @@ def shorGadgets : GadgetEnv :=
       body := CCX (v "a") (v "b") (v "c") ⨾ CX (v "c") (v "a") ⨾ CX (v "c") (v "b") }
 
     -- ── ripple chains ──
-  , { name := "majChain", params := ["n","q"], doc := "MAJ on the triple at q+2k, ascending",
-      body := forRange "k" n0 (v "n")
+  , { name := "majChain", params := ["n","q"], doc := "MAJ on the triple at q+2k, ascending (HEAD-FIRST: matches cuccaro_maj_chain's seq association)",
+      body := forRangeH "k" n0 (v "n")
                 (gcall "MAJ" [ add (v "q") (mul n2 (v "k"))
                              , add (add (v "q") (mul n2 (v "k"))) n1
                              , add (add (v "q") (mul n2 (v "k"))) n2 ]) }
