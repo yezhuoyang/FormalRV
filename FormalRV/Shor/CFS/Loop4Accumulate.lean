@@ -349,3 +349,12 @@ theorem loop4Routed_tcount (bits Q : Nat) (hbits : 1 ≤ bits) (steps : List (Na
       show tcount Gate.I = 0 from rfl, Nat.zero_add]
 
 end FormalRV.CFS
+
+#verify_clean FormalRV.CFS.adder_input_F_above
+#verify_clean FormalRV.CFS.controlledModAddConstGate_frame
+#verify_clean FormalRV.CFS.loop4Accumulate_fixes_above
+#verify_clean FormalRV.CFS.loop4Accumulate_tcount
+#verify_clean FormalRV.CFS.loop4StepRouted_advance
+#verify_clean FormalRV.CFS.loop4Val_lt
+#verify_clean FormalRV.CFS.loop4Routed_value
+#verify_clean FormalRV.CFS.loop4Routed_tcount

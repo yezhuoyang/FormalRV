@@ -193,3 +193,9 @@ theorem residueFold_correct (P : Nat → Nat) (ainvss : Nat → Nat → Nat)
             rw [Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt hp])
 
 end FormalRV.CFS
+
+#verify_clean FormalRV.CFS.residueGateAt_frame_above
+#verify_clean FormalRV.CFS.residueFold_fixes_above
+#verify_clean FormalRV.CFS.residueFold_toffoli
+#verify_clean FormalRV.CFS.residueGateAt_value_local
+#verify_clean FormalRV.CFS.residueFold_correct

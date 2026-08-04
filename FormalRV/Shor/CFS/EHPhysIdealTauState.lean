@@ -3271,3 +3271,9 @@ theorem ehWiring_sum_consistent_nonvacuity (P : Nat -> Nat) (ainvssOf : Nat -> N
 #verify_clean ehWiring_sum_consistent_nonvacuity
 
 end FormalRV.CFS
+
+#verify_clean FormalRV.CFS.writeTargetVal_on
+#verify_clean FormalRV.CFS.ehExpWire_lt_dim
+#verify_clean FormalRV.CFS.ehUnifScalar_eq_ehUniformAmp
+#verify_clean FormalRV.CFS.ehUnifScalar_normSq
+#verify_clean FormalRV.CFS.ehPhiBodyOut_funbool_inj

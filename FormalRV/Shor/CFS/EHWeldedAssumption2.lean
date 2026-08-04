@@ -221,3 +221,6 @@ theorem Gidney25PaperAssumption2EH.to_Conservative
 #verify_clean Gidney25PaperAssumption2EH.to_Conservative
 
 end FormalRV.CFS
+
+#verify_clean FormalRV.CFS.Gidney25ConservativeA2EH
+#verify_clean FormalRV.CFS.Gidney25PaperAssumption2EH

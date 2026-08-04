@@ -407,3 +407,16 @@ theorem gidney25TruncModexp_readout (P : Nat → Nat) (ainvss : Nat → Nat → 
      unloop3/unloop2 uncomputation; and the masked-QPE success (M3/M4).  None of these is welded yet. -/
 
 end FormalRV.CFS
+
+#verify_clean FormalRV.CFS.foldl_mod_modeq
+#verify_clean FormalRV.CFS.sum_range_testBit
+#verify_clean FormalRV.CFS.list_map_range_sum
+#verify_clean FormalRV.CFS.crtSteps_map_sum
+#verify_clean FormalRV.CFS.crtRegister_sum
+#verify_clean FormalRV.CFS.maskedDotVal_crtSteps_mod
+#verify_clean FormalRV.CFS.maskedDotVal_crtSteps_correct
+#verify_clean FormalRV.CFS.crtSteps_valid
+#verify_clean FormalRV.CFS.fixedExpFullWidthExact_correct
+#verify_clean FormalRV.CFS.truncSteps_filter_valid
+#verify_clean FormalRV.CFS.gidney25TruncModexp_readout_seeded
+#verify_clean FormalRV.CFS.gidney25TruncModexp_readout

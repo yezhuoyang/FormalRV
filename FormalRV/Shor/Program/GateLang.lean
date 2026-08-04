@@ -206,7 +206,21 @@ def Circ.cphase (a b k : GExpr) : Circ := .ctrl a (.Rz b k)
 def Circ.cphaseC (c b k : GExpr) : Circ := .cif c (.Rz b k)
 /-- Measure-and-reset: measure `q` into bit `c`, then flip `q` back if it read 1. Gidney's
     measured uncompute physically IS this; the reset is a consequence, not a primitive. -/
-def Circ.mz (q c : GExpr) : Circ := .seq (.measure q c) (.cif c (.X q))
+def Circ.mz (q : GExpr) : Circ := .seq (.measure q q) (.cif q (.X q))
+
+/-- **Measure `q`, RECORD the outcome on `rec`, and reset `q`** — the recycling primitive.
+
+    `Com` has no classical memory: `cif c` lowers to `Com.meas c …`, which measures WIRE `c`. So an
+    outcome is readable later only if it is still on a wire. For a recycled wire it is not — the
+    wire has been reset and reused — and a `cif` on a bare slot index then measures whatever data
+    wire happens to sit at that index. Recording onto a fresh `rec` wire is what makes deferred
+    feed-forward mean anything.
+
+    Both branches are handled: on outcome 1, copy to `rec` and flip `q` back; on outcome 0, do
+    nothing. Note the repo's own `recordResetBody` is `CNOT ; X` with NO measurement wrapper, so
+    its `X` fires unconditionally and *sets* a wire that read 0 — this is the corrected form. -/
+def Circ.mzRecord (q rec : GExpr) : Circ :=
+  .seq (.measure q q) (.cif q (.seq (.CX q rec) (.X q)))
 
 /-- Update a basis state at one qubit (core-only; keeps this module Mathlib-free). -/
 def setBit (f : Nat → Bool) (q : Nat) (b : Bool) : Nat → Bool := fun i => if i = q then b else f i
@@ -411,10 +425,67 @@ def Circ.expand1 (genv : GadgetEnv) : Circ → Circ
   | .forRangeDown v hi b => .forRangeDown v hi (b.expand1 genv)
   | c            => c
 
-/-- Inline calls to depth `fuel` (the library is non-recursive; fuel bounds the nesting depth). -/
+/-- Inline calls to depth `fuel`.
+
+    ⚠ An earlier docstring said "the library is non-recursive; fuel bounds the nesting depth".
+    That is FALSE: `unaryQROM` recurses on its address width. Since `expand1` does not fold `ite`,
+    the recursive branch is re-expanded forever and `expand` simply runs out of fuel mid-recursion,
+    leaving `call`s behind. Use `expandAt` when the program contains a recursive gadget. -/
 def Circ.expand (genv : GadgetEnv) : Nat → Circ → Circ
   | 0,      c => c
   | fuel+1, c => Circ.expand genv fuel (c.expand1 genv)
+
+/-- Does an un-inlined `call` remain?  (`Circ.noCall` is defined further down this file; the
+    partial evaluator needs the test earlier, to stop at its fixpoint.) -/
+def Circ.hasCall : Circ → Bool
+  | .call _ _        => true
+  | .cif _ b | .ctrl _ b | .embed _ b | .inv b => b.hasCall
+  | .ite _ a b | .seq a b => a.hasCall || b.hasCall
+  | .forRange _ _ _ b | .forRangeH _ _ _ b => b.hasCall
+  | .forRangeDown _ _ b => b.hasCall
+  | _                => false
+
+/-- One step of PARTIAL EVALUATION: inline calls, and fold `ite` whose predicate is decidable
+    from `known` — while leaving LOOPS INTACT.
+
+    This is what parametric costing needs and `expand1` does not provide. A recursive gadget such
+    as `unaryQROM` guards its recursion with `ite (nonzero d) …`; unless that guard is folded, the
+    recursive branch expands forever. Folding it requires only that `d` be known — the LOOP BOUNDS
+    may stay symbolic, which is exactly the split the papers use (small constant window widths,
+    parametric iteration counts).
+
+    A predicate is folded only when `GPred.freeVars` says every variable it reads is in `known`;
+    otherwise both branches are kept. Loop binders are NOT added to `known`, so a guard depending
+    on the loop index is correctly left symbolic for `CostExpr.iteE` to defer. -/
+def Circ.peval1 (genv : GadgetEnv) (aenv : ArrEnv) (known : VarEnv) : Circ → Circ
+  | .call n args =>
+      match genv.find n with
+      | some d => d.body.substE (d.params.zip args)
+      | none   => .call n args
+  | .ite p a b   =>
+      if (p.freeVars (known.map (·.1))).isEmpty then
+        (if p.eval known aenv then a.peval1 genv aenv known else b.peval1 genv aenv known)
+      else .ite p (a.peval1 genv aenv known) (b.peval1 genv aenv known)
+  | .ctrl c b    => .ctrl c (b.peval1 genv aenv known)
+  | .cif c b     => .cif c (b.peval1 genv aenv known)
+  | .inv b       => .inv (b.peval1 genv aenv known)
+  | .embed o b   => .embed o (b.peval1 genv aenv known)
+  | .seq a b     => .seq (a.peval1 genv aenv known) (b.peval1 genv aenv known)
+  | .forRange v lo hi b  => .forRange v lo hi (b.peval1 genv aenv known)
+  | .forRangeH v lo hi b => .forRangeH v lo hi (b.peval1 genv aenv known)
+  | .forRangeDown v hi b => .forRangeDown v hi (b.peval1 genv aenv known)
+  | c            => c
+
+/-- **Partial evaluation to a fixpoint (bounded by `fuel`).**  Inlines every call and folds every
+    `known`-decidable `ite`, keeping loops symbolic. The result is what `costSymN` consumes to
+    produce a PARAMETRIC resource expression.
+
+    Stops as soon as the term is call-free rather than burning the remaining fuel: each pass walks
+    the WHOLE tree, and the tree grows as gadgets inline, so surplus passes over an 11k-node result
+    dominate the runtime. -/
+def Circ.pevalAt (genv : GadgetEnv) (aenv : ArrEnv) (known : VarEnv) : Nat → Circ → Circ
+  | 0,      c => c
+  | fuel+1, c => if !c.hasCall then c else Circ.pevalAt genv aenv known fuel (c.peval1 genv aenv known)
 
 /-- Render at GADGET level: calls print with their parameter names, e.g.
     `cAddModN(bits=bits, q=off+2, N=N, c=…, ctrl=…, flag=off+1)`. -/
@@ -554,6 +625,164 @@ def Circ.arrSyms : Circ → List String
   | .forRange _ lo hi b | .forRangeH _ lo hi b => lo.arrSyms ++ hi.arrSyms ++ b.arrSyms
   | .forRangeDown _ hi b => hi.arrSyms ++ b.arrSyms
 
+/-- Every `call` in `c` names a gadget that EXISTS in `genv` and is applied to exactly as many
+    arguments as it has parameters.
+
+    ★ This exists because a real bug got through without it.  `Circ.substE` zips a gadget's
+    parameter list against the argument list, and `List.zip` TRUNCATES: calling an 8-parameter
+    gadget with 7 arguments silently shifts every argument after the missing one by a position
+    (`ctrl` takes `tOff`'s value, `tOff` takes `cb`'s, and the last parameter falls through to the
+    ambient environment).  In `GE2021Paper` §3 exactly that happened, and the guard still passed
+    because `ctrl`, `tOff` and `cb` were all `0` in the test environment -- the misalignment was
+    invisible precisely where it was being checked.
+
+    An arity mismatch is never intentional, so this is a well-formedness check, not a lint. -/
+def Circ.callsWellFormed (genv : GadgetEnv) : Circ → Bool
+  | .call n args => match genv.find n with
+      | some d => d.params.length == args.length
+      | none   => false
+  | .prim _ _ => true
+  | .cif _ b | .ctrl _ b | .embed _ b | .inv b => b.callsWellFormed genv
+  | .ite _ a b | .seq a b => a.callsWellFormed genv && b.callsWellFormed genv
+  | .forRange _ _ _ b | .forRangeH _ _ _ b => b.callsWellFormed genv
+  | .forRangeDown _ _ b => b.callsWellFormed genv
+  | _ => true
+
+/-- The same check applied to every gadget body in an environment: an environment is well-formed
+    when no gadget miscalls another.  Run this on a library once and every program built from it
+    inherits the guarantee for its inlined bodies. -/
+def GadgetEnv.wellFormed (genv : GadgetEnv) : Bool :=
+  genv.all (fun d => d.body.callsWellFormed genv)
+
+/-- The names of gadgets that `c` calls with the wrong number of arguments, or that do not exist,
+    reported as `(name, given, expected)` -- `expected = none` means "no such gadget". -/
+def Circ.badCalls (genv : GadgetEnv) : Circ → List (String × Nat × Option Nat)
+  | .call n args => match genv.find n with
+      | some d => if d.params.length == args.length then [] else [(n, args.length, some d.params.length)]
+      | none   => [(n, args.length, none)]
+  | .cif _ b | .ctrl _ b | .embed _ b | .inv b => b.badCalls genv
+  | .ite _ a b | .seq a b => a.badCalls genv ++ b.badCalls genv
+  | .forRange _ _ _ b | .forRangeH _ _ _ b => b.badCalls genv
+  | .forRangeDown _ _ b => b.badCalls genv
+  | _ => []
+
+/-- Every bad call in an environment, tagged with the gadget whose body contains it. -/
+def GadgetEnv.badCalls (genv : GadgetEnv) : List (String × String × Nat × Option Nat) :=
+  genv.flatMap (fun d => (d.body.badCalls genv).map (fun b => (d.name, b.1, b.2.1, b.2.2)))
+
+/-- **Every `measure q c` stores into the slot named by its own wire, `c = q`.**
+
+    `GateLangLower` states this as a precondition and nothing enforced it, so every measurement
+    site in the library violated it: `mz q (cb+i)`, `measure (base+k) (cb+k)`, and so on. The
+    breach is not cosmetic. `cif c b` lowers to `Com.meas c b cskip` — it MEASURES WIRE `c`. With
+    `c ≠ q` the reset conditions on an unrelated wire (typically a coset-register data wire), and
+    the same aliasing corrupts the semi-classical feed-forward, not just the reset.
+
+    Syntactic and conservative: it compares the two `GExpr`s structurally, so `cb + k` and
+    `base + k` are rejected even when `cb` and `base` happen to be equal at some instantiation.
+    A gadget that wants the slot to be a different wire must say so with `mzRecord`, which
+    performs the copy that makes the later read meaningful. -/
+def Circ.classicalOK : Circ → Bool
+    -- ⚠ A `call` is OPAQUE here: this cannot see inside an un-inlined gadget body, so it returns
+    -- `false` rather than `true`.  Returning `true` made the check VACUOUS on any program that is
+    -- a sequence of calls -- which `ge2021FullShor` is, so its guard certified nothing.  Callers
+    -- must run this on the INSTANTIATED program.
+  | .call _ _ => false
+  | .prim _ _ => false
+  | .measure q c => q == c
+  | .cif _ b | .ctrl _ b | .embed _ b | .inv b => b.classicalOK
+  | .ite _ a b | .seq a b => a.classicalOK && b.classicalOK
+  | .forRange _ _ _ b | .forRangeH _ _ _ b => b.classicalOK
+  | .forRangeDown _ _ b => b.classicalOK
+  | _ => true
+
+/-- **Every qubit wire a circuit TOUCHES**, as a list (duplicates kept; callers dedupe).
+
+    Requires an INSTANTIATED circuit — indices are evaluated, so a `call` contributes nothing and
+    is reported by `noCall` instead. This exists so CONNECTIVITY can be checked rather than
+    assumed: a lookup that writes wires no adder ever reads is a circuit-shaped object, not a
+    circuit, and nothing in the language noticed that until now. -/
+def Circ.wires (env : VarEnv) (aenv : ArrEnv) : Circ → List Nat
+  | .X q         => [q.eval env aenv]
+  | .CX a b      => [a.eval env aenv, b.eval env aenv]
+  | .CCX a b c   => [a.eval env aenv, b.eval env aenv, c.eval env aenv]
+  | .H q         => [q.eval env aenv]
+  | .Rz q _      => [q.eval env aenv]
+  | .measure q c => [q.eval env aenv, c.eval env aenv]
+  | .cif c b     => c.eval env aenv :: b.wires env aenv
+  | .ctrl q b    => q.eval env aenv :: b.wires env aenv
+  | .embed o b   => (b.wires env aenv).map (fun w => o.eval env aenv + w)
+  | .ite p a b   => if p.eval env aenv then a.wires env aenv else b.wires env aenv
+  | .seq a b     => a.wires env aenv ++ b.wires env aenv
+  | .forRange v lo hi b | .forRangeH v lo hi b =>
+      (List.range (hi.eval env aenv - lo.eval env aenv)).foldl
+        (fun acc k => acc ++ b.wires ((v, lo.eval env aenv + k) :: env) aenv) []
+  | .forRangeDown v hi b =>
+      ((List.range (hi.eval env aenv)).reverse).foldl
+        (fun acc k => acc ++ b.wires ((v, k) :: env) aenv) []
+  | _ => []
+
+/-- The wires a circuit WRITES to (CX/CCX targets, X, and measured wires) — the subset that must
+    be consumed downstream for the circuit to be connected. -/
+def Circ.writeWires (env : VarEnv) (aenv : ArrEnv) : Circ → List Nat
+  | .X q         => [q.eval env aenv]
+  | .CX _ b      => [b.eval env aenv]
+  | .CCX _ _ c   => [c.eval env aenv]
+  | .measure q _ => [q.eval env aenv]
+  | .cif _ b     => b.writeWires env aenv
+  | .ctrl _ b    => b.writeWires env aenv
+  | .embed o b   => (b.writeWires env aenv).map (fun w => o.eval env aenv + w)
+  | .ite p a b   => if p.eval env aenv then a.writeWires env aenv else b.writeWires env aenv
+  | .seq a b     => a.writeWires env aenv ++ b.writeWires env aenv
+  | .forRange v lo hi b | .forRangeH v lo hi b =>
+      (List.range (hi.eval env aenv - lo.eval env aenv)).foldl
+        (fun acc k => acc ++ b.writeWires ((v, lo.eval env aenv + k) :: env) aenv) []
+  | .forRangeDown v hi b =>
+      ((List.range (hi.eval env aenv)).reverse).foldl
+        (fun acc k => acc ++ b.writeWires ((v, k) :: env) aenv) []
+  | _ => []
+
+/-- `a` FEEDS `b` WITHIN `[lo, hi)`: every wire `a` writes inside that window is touched by `b`,
+    and at least one is.
+
+    The window matters. A lookup legitimately writes its own AND-ancillas, which it then cleans up
+    itself; those are internal scratch, not outputs, and demanding the consumer touch them would
+    make every correct circuit fail. So connectivity is asked ON THE CONSUMER'S FOOTPRINT: of the
+    wires the producer writes there, all must be read. The non-emptiness clause is what stops the
+    predicate from passing vacuously when the two sit on disjoint registers — which is exactly the
+    failure mode it was written to catch. -/
+def Circ.feedsWithin (env : VarEnv) (aenv : ArrEnv) (lo hi : Nat) (a b : Circ) : Bool :=
+  let ws := (a.writeWires env aenv).filter (fun w => lo ≤ w && w < hi)
+  !ws.isEmpty && ws.all (fun w => (b.wires env aenv).contains w)
+
+/-- `a` FEEDS `b`: every wire `a` writes is touched by `b`. Strict form — use `feedsWithin` when
+    `a` has internal scratch outside `b`'s footprint. -/
+def Circ.feeds (env : VarEnv) (aenv : ArrEnv) (a b : Circ) : Bool :=
+  (a.writeWires env aenv).all (fun w => (b.wires env aenv).contains w)
+
+/-- The number of wires the circuit needs: one more than the largest index it touches.
+
+    ⚠ Like `classicalOK`, this is BLIND TO `call` — `Circ.wires` has no arm for it, so an
+    un-inlined gadget contributes nothing and the bound comes out far too small. `wellTypedWithin`
+    below therefore REFUSES a circuit containing a call rather than reporting a bound for it. -/
+def Circ.wireBound (env : VarEnv) (aenv : ArrEnv) (c : Circ) : Nat :=
+  (c.wires env aenv).foldl (fun a w => max a (w + 1)) 0
+
+/-- **Well-typed within `n` wires**: the circuit is call-free and every index it touches is `< n`.
+    This is the DSL-side mirror of the repo's `Gate.WellTyped n`, which is exactly the condition
+    `n`-qubit denotation requires. -/
+def Circ.wellTypedWithin (n : Nat) (env : VarEnv) (aenv : ArrEnv) (c : Circ) : Bool :=
+  !c.hasCall && decide (c.wireBound env aenv ≤ n)
+
+/-- Wires the circuit touches that lie OUTSIDE `[lo, hi)` — the witness list for a footprint
+    violation, so a failing guard can say WHICH wire escaped rather than just that one did. -/
+def Circ.wiresOutside (lo hi : Nat) (env : VarEnv) (aenv : ArrEnv) (c : Circ) : List Nat :=
+  (c.wires env aenv).filter (fun w => w < lo || hi ≤ w) |>.eraseDups
+
+/-- Wires the circuit touches, deduplicated and sorted — the footprint. -/
+def Circ.footprint (env : VarEnv) (aenv : ArrEnv) (c : Circ) : List Nat :=
+  (c.wires env aenv).eraseDups.mergeSort (· ≤ ·)
+
 /-- **Well-scoped**: every variable read is a declared parameter (or loop-bound), and every
     array parameter is supplied. A frozen program MUST satisfy this — otherwise a typo reads
     as qubit 0 and the digest faithfully records the typo. -/
@@ -678,6 +907,16 @@ def Circ.runOn (env : VarEnv) (aenv : ArrEnv) (nq x : Nat) (c : Circ) : List Boo
   let s1 := c.runAt env aenv 0 s0
   (List.range nq).map (fun i => rd s1.q i)
 
+/-- **Run, returning the CLASSICAL register too.**  `runOn` reports only the qubit array, so a
+    measurement outcome — which `Circ.mz` writes to `s.c` and then CLEARS from the wire — is
+    invisible to it.  Any check about what a readout MEASURED needs this variant. -/
+def Circ.runOnC (env : VarEnv) (aenv : ArrEnv) (nq nc x : Nat) (c : Circ) :
+    List Bool × List Bool :=
+  let s0 : St := { q := (List.range nq).foldl (fun a i => a.push (Nat.testBit x i)) #[], c := #[] }
+  let s1 := c.runAt env aenv 0 s0
+  ( (List.range nq).map (fun i => rd s1.q i)
+  , (List.range nc).map (fun i => rd s1.c i) )
+
 /-- Guarded run: `none` exactly when the circuit has no bit-value meaning. -/
 def Circ.runOn? (env : VarEnv) (aenv : ArrEnv) (nq x : Nat) (c : Circ) : Option (List Bool) :=
   if c.basisDefined then some (c.runOn env aenv nq x) else none
@@ -798,6 +1037,11 @@ def Circ.toGate! (env : VarEnv) (aenv : ArrEnv) (c : Circ) : FormalRV.Framework.
 /-- Cost by gate class. -/
 structure Cost where
   t     : Nat := 0   -- T gates (7 per Toffoli, the repo's convention)
+  /-- TOFFOLI gates specifically.  `t` alone cannot serve: with `Rz` costed by index a `T` gate
+      contributes `t = 1` without being a Toffoli, so `t / 7` is not the Toffoli count in any
+      program containing rotations — and the semi-classical QFT is nothing but rotations.  The
+      papers' headline metric is Toffolis, so it needs its own field. -/
+  toff  : Nat := 0
   cliff : Nat := 0   -- X / CX / H
   rot   : Nat := 0   -- Rz
   meas  : Nat := 0   -- measure
@@ -805,47 +1049,97 @@ deriving Repr, DecidableEq
 
 /-- Add two cost vectors. -/
 def Cost.add (a b : Cost) : Cost :=
-  { t := a.t + b.t, cliff := a.cliff + b.cliff, rot := a.rot + b.rot, meas := a.meas + b.meas }
+  { t := a.t + b.t, toff := a.toff + b.toff, cliff := a.cliff + b.cliff
+  , rot := a.rot + b.rot, meas := a.meas + b.meas }
 
 instance : Add Cost := ⟨Cost.add⟩
 
-/-- **Cost of a program, or `none`.** `ctrl`/`cif` are costed on their body (controlling raises
-    the gate class, it never lowers it), so this is an over-approximation, never an under-count.
-    A `prim`, an un-inlined `call` or an unresolved `inv` makes the whole cost `none` — an
-    opaque named unitary must never read as a silent zero. -/
-def Circ.cost? (env : VarEnv) (aenv : ArrEnv) : Circ → Option Cost
+/-- **An `X` under `n` quantum controls.**  Exactly `Gate.ctrlBy`'s domain: `Gate` has `X`, `CX`
+    and `CCX` and no ancilla, so three or more controls is not expressible and must be `none`
+    rather than a number for a circuit nobody can emit. -/
+def xCtrlCost : Nat → Option Cost
+  | 0 => some { cliff := 1 }   -- X
+  | 1 => some { cliff := 1 }   -- CX
+  | 2 => some { t := 7, toff := 1 }   -- CCX
+  | _ => none
+
+/-- **An `Rz q k`** — phase `-π/2^k` on `|1⟩` — costed BY ITS INDEX.
+
+    `k = 0` is `Z` and `k = 1` is `S`: both Clifford, neither a rotation. `k = 2` is `T`: one T
+    gate. Only `k ≥ 3` needs synthesis and is a genuine `rot`. Discarding `k` — which `cost?` did
+    until now — files every `Z`, every `S` and every `T` under `rot`, so in a program containing
+    rotations neither `t` nor `cliff` means anything. -/
+def rzCost (k : Nat) : Cost :=
+  match k with
+  | 0 => { cliff := 1 }        -- Z
+  | 1 => { cliff := 1 }        -- S
+  | 2 => { t := 1 }            -- T
+  | _ => { rot := 1 }          -- needs synthesis
+
+/-- **A singly-controlled `Rz q k`.**  `CZ` (`k = 0`) is `H · CX · H`. Otherwise the standard
+    identity `CRz(θ) = Rz(θ/2) · CX · Rz(-θ/2) · CX`, whose two rotations sit at index `k+1`. -/
+def crzCost (k : Nat) : Cost :=
+  if k = 0 then { cliff := 3 } else rzCost (k + 1) + rzCost (k + 1) + { cliff := 2 }
+
+/-- **Cost of a circuit under `n` accumulated quantum controls.**
+
+    One function rather than two, because `cost?` and "cost under a control" differ only in `n`,
+    and keeping them separate is what let their domains drift apart: an earlier split version
+    refused nested `ctrl` (which `Gate.ctrlBy` accepts, so `Circ.ctrl a (Circ.ctrl b (X q))`
+    lowered fine yet had no cost) and refused `Rz` under a control, which silently zeroed every
+    `CZ` and `cphase` — both defined as `ctrl _ (Rz _ _)`.
+
+    A control RAISES the gate class: `X ↦ CX` stays Clifford but `CX ↦ CCX` is seven T. Costing
+    the body unchanged under-counts every controlled `CX` by a whole Toffoli, the wrong direction
+    in a repo whose deliverable is a Toffoli count. -/
+def Circ.costN? (n : Nat) (env : VarEnv) (aenv : ArrEnv) : Circ → Option Cost
   | .skip        => some {}
-  | .X _         => some { cliff := 1 }
-  | .CX _ _      => some { cliff := 1 }
-  | .CCX _ _ _   => some { t := 7 }
-  | .H _         => some { cliff := 1 }
-  | .Rz _ _      => some { rot := 1 }
-  | .measure _ _ => some { meas := 1 }
+  | .X _         => xCtrlCost n
+  | .CX _ _      => xCtrlCost (n + 1)
+  | .CCX _ _ _   => xCtrlCost (n + 2)
+  | .H _         => if n == 0 then some { cliff := 1 } else none
+  | .Rz _ k      =>
+      match n with
+      | 0 => some (rzCost (k.eval env aenv))
+      | 1 => some (crzCost (k.eval env aenv))
+      | _ => none
+  | .measure _ _ => if n == 0 then some { meas := 1 } else none
   | .prim _ _    => none
   | .call _ _    => none
   | .inv _       => none
-  | .cif _ b     => b.cost? env aenv
-  | .ctrl _ b    => b.cost? env aenv
-  | .embed _ b   => b.cost? env aenv
-  | .ite p a b   => if p.eval env aenv then a.cost? env aenv else b.cost? env aenv
+    -- classical feedback does NOT raise the gate class, but it cannot sit under a quantum control
+  | .cif _ b     => if n == 0 then b.costN? 0 env aenv else none
+  | .ctrl _ b    => b.costN? (n + 1) env aenv
+  | .embed _ b   => b.costN? n env aenv
+  | .ite p a b   => if p.eval env aenv then a.costN? n env aenv else b.costN? n env aenv
   | .seq a b     =>
-      match a.cost? env aenv, b.cost? env aenv with
+      match a.costN? n env aenv, b.costN? n env aenv with
       | some x, some y => some (x + y)
       | _, _ => none
   | .forRange v lo hi b | .forRangeH v lo hi b =>
       (List.range (hi.eval env aenv - lo.eval env aenv)).foldl
         (fun acc k =>
-          match acc, b.cost? ((v, lo.eval env aenv + k) :: env) aenv with
+          match acc, b.costN? n ((v, lo.eval env aenv + k) :: env) aenv with
           | some x, some y => some (x + y)
           | _, _ => none)
         (some {})
   | .forRangeDown v hi b =>
       ((List.range (hi.eval env aenv)).reverse).foldl
         (fun acc k =>
-          match acc, b.cost? ((v, k) :: env) aenv with
+          match acc, b.costN? n ((v, k) :: env) aenv with
           | some x, some y => some (x + y)
           | _, _ => none)
         (some {})
+
+/-- Legacy name: cost of a body under ONE extra control. -/
+def Circ.ctrlCost? (env : VarEnv) (aenv : ArrEnv) (c : Circ) : Option Cost := c.costN? 1 env aenv
+
+/-- **Cost of a program, or `none`.**  Zero accumulated controls.
+
+    A `prim`, an un-inlined `call` or an unresolved `inv` makes the whole cost `none` — an opaque
+    named unitary must never read as a silent zero.  `cost?` is all-or-nothing: a caller gets a
+    complete total or `none`, never a partial one. -/
+def Circ.cost? (env : VarEnv) (aenv : ArrEnv) (c : Circ) : Option Cost := c.costN? 0 env aenv
 
 /-- The cost tally is defined (no `prim` / `call` / `inv` anywhere). -/
 def Circ.costDefined (env : VarEnv) (aenv : ArrEnv) (c : Circ) : Bool :=

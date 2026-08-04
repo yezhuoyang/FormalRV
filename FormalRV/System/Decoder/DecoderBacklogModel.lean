@@ -1,4 +1,16 @@
 /-
+  ★ NOT SUPERSEDED — THIS UNDERWRITES A SIMPLIFICATION THE SHIPPED ENGINE MAKES.
+
+  The dichotomy proved below — backlog identically ZERO for all time when `lanes >= load`, divergent
+  otherwise — is exactly why the shipped engine may collapse the decoder to ONE comparison, and why
+  the Python `_sim` / `_sim_segments` backlog recurrence was safe to DELETE as unreachable
+  (`ftq_vm/backend/summary.py` carries the deletion note).  A review flagged this file as "the twin
+  of deleted code, still built"; it is better than that — it is the reason the deletion was sound.
+
+  ⚠ It is nonetheless OUTSIDE the audited closure, so nothing connects it to the engine that ships.
+  Pulling it in is the open item.  Recorded in `scripts/system_ledger.tsv` as JUSTIFIES.
+-/
+/-
   FormalRV.System.DecoderBacklogModel — a parametric model of the decoder
   throughput / backlog gap.  Where `ResourceAuditGaps.decoderThroughputInv` is a
   one-shot `load ≤ lanes` check, this module models the QUEUE DYNAMICS over time

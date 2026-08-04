@@ -26,3 +26,9 @@ import FormalRV.QFT.IQFTCorrectness
 import FormalRV.QFT.IQFTResource
 -- Reusable two-register QFT measurement model (Ekerå–Håstad / general-DLP circuit shape).
 import FormalRV.QFT.TwoRegisterQFT.Basic
+-- The FAITHFUL recycled-QFT development (GE2021 main.tex:530/572/608 — exponent-qubit recycling,
+-- the construction that buys the 20M-qubit figure).  `RecycledFaithfulCrux` was already live via
+-- `RecycledEHInterleaved`; these four leaves built on it had lost their import edge and so sat
+-- outside the build with ~107 `#verify_clean` between them.
+import FormalRV.QFT.RecycledQFT.Crux.RecycledFaithfulPaperOrder
+import FormalRV.QFT.RecycledQFT.Support.RecycledTwoRegFaithful

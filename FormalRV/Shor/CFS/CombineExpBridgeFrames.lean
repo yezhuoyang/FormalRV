@@ -423,3 +423,26 @@ theorem s5_eq_seed_above (M rBase accBits w bits numWin numP nx ny d e s g N : N
 #verify_clean s5_eq_seed_above
 
 end FormalRV.CFS
+
+#verify_clean FormalRV.CFS.reverse_avoids
+#verify_clean FormalRV.CFS.applyNat_reverse_avoids
+#verify_clean FormalRV.CFS.sqir_prepareMaskedConstRead_avoids
+#verify_clean FormalRV.CFS.cuccaro_maj_chain_avoids
+#verify_clean FormalRV.CFS.cuccaro_uma_chain_reverse_avoids
+#verify_clean FormalRV.CFS.sqir_conditionalAddConstGate_avoids
+#verify_clean FormalRV.CFS.combineExpUpto_avoids
+#verify_clean FormalRV.CFS.combineExp_avoids
+#verify_clean FormalRV.CFS.shiftGate_avoids
+#verify_clean FormalRV.CFS.shiftGate_avoids_below
+#verify_clean FormalRV.CFS.coherentResidueSeqUpto_avoids_bounded
+#verify_clean FormalRV.CFS.coherentResidueSeq_avoids_bounded
+#verify_clean FormalRV.CFS.coherentResidueVecUpto_avoids
+#verify_clean FormalRV.CFS.coherentResidueVecUpto_avoids_below
+#verify_clean FormalRV.CFS.combineExpUpto_avoids_band
+#verify_clean FormalRV.CFS.combineExp_avoids_band
+#verify_clean FormalRV.CFS.SWAP_avoids
+#verify_clean FormalRV.CFS.gatherExp_avoids_below
+#verify_clean FormalRV.CFS.gatherExp_congr_above
+#verify_clean FormalRV.CFS.uncombineExp_congr_above
+#verify_clean FormalRV.CFS.coherentResidueVec_congr_read'
+#verify_clean FormalRV.CFS.crv_preserves_above

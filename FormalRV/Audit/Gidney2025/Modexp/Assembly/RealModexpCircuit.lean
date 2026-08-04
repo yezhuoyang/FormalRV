@@ -3,34 +3,45 @@
   ==============================================================================
   MILESTONE 1 of the paper-realization rebuild (arXiv:2505.15917).
 
-  We build ONE composed `EGate` object `gidney2025RealModexp` out of the paper's
-  ACTUAL verified gadgets (Babbush `unaryQROMAt`, plain/modular measured adders
-  `gidneyAdderMeasured` / `gidneyModAddFixup`, Berry `phaseupSkeleton`), sequenced
-  over the paper's real eight-row loop schedule (`main.tex` tbl:subroutine-tallies)
-  with a genuine PER-WINDOW parameterization -- each window `k` gets its OWN lookup
-  table `Tfam k` and its own modulus/constant `Pf k`/`Cf k` (an RNS prime per
-  window), NOT `N` copies of one fixed body.
+  ⚠ WHAT THIS FILE ACTUALLY CONTAINS (header corrected 2026-07-25).
 
-  THE ARCHITECTURE RULE (the lesson from the coherent-proxy failure): the count is
-  `EGate.toffoli` of THIS composed object itself -- the honest tree-walk over its
-  own AST -- NOT a `Nat` formula, NOT a value-bridged proxy.
+  This header used to describe a composed `EGate` object `gidney2025RealModexp`
+  together with `toffoli_gidney2025RealModexp`, `realModexpPerShotToffoli`,
+  `realModexpPerShotToffoli_eq = 736656750` and `gidney2025RealModexp_matches_headline`.
+  **NONE OF THOSE DECLARATIONS EXIST**, here or anywhere in the tree: a repo-wide
+  `grep -rnE "(def|abbrev|theorem) +gidney2025RealModexp"` returns nothing, and every
+  mention of the name — and every occurrence of the numeral `736656750` — is inside a
+  comment.  The description above was a PLAN that was never landed, and it was being
+  read (by humans and by agents) as a statement of fact.
 
-    `toffoli_gidney2025RealModexp :
-        EGate.toffoli (gidney2025RealModexp Tfam Pf Cf) = realModexpPerShotToffoli`
-    `realModexpPerShotToffoli_eq : realModexpPerShotToffoli = 736656750`
+  WHAT IS REAL, and is below:
 
-  and the per-factoring headline number is reached from the object's OWN per-shot
-  count by the paper's expected-shot count `E(shots) = 9.2 = 92/10`:
+    * the paper's per-row `EGate` BODIES, built from the paper's actual verified gadgets
+      (Babbush `unaryQROMAt`, the measured adders `gidneyAdderMeasured` /
+      `gidneyModAddFixup`, Berry `phaseupSkeleton`), with genuine PER-WINDOW
+      parameterization — window `k` gets its own table `Tfam k` and modulus `Pf k`:
+        `loop3StartupBody`, `loop4PairBody`, `unloop3PairBody`, `unloop3CleanupBody`,
+        `rowLoop1`, `rowLoop2`, `rowLoop3Startup`, `rowLoop3Body`, `rowLoop4`;
+    * a `tcount_*_seven` theorem for each leaf and each row — real theorems, each a
+      tree-walk over that row's own AST, no formula and no value-bridged proxy.
 
-    `gidney2025RealModexp_matches_headline :
-        gidney2025_toffoli_mixed_actualP
-          = EGate.toffoli (gidney2025RealModexp Tfam Pf Cf) * 92 / 10`
+  THE COMPOSITION — landed 2026-07-25, in the sibling module `RealModexpComposed.lean`.
+  `gidney2025RealModexp` now exists as the eight-row `seqAll`, and
+  `toffoli_gidney2025RealModexp : EGate.toffoli (gidney2025RealModexp …) = 736656750` is a
+  theorem about that term, derived from the eight row counts below.  It lives in a separate
+  module because THIS one already elaborates near the 8 GB per-process cap
+  (`lakefile.toml` `moreLeanArgs = ["-M", "8000"]`).  Note the `6777242100` figure in
+  `Resource/ToffoliReproduction.lean` remains a NUMERIC LEDGER — its iteration counts are
+  transcribed by hand from tbl:subroutine-tallies, not derived from any circuit — so the two
+  routes to that number are independent, not one derived from the other.
 
-  where `gidney2025_toffoli_mixed_actualP = 6777242100` is the ToffoliReproduction
-  headline (the mixed-adder schedule at the actual `|P|=21640`, within ~6% of the
-  paper's `6.5e9`).  The `*2` scaling of `ToffoliReproduction`'s `perShotScaled`
-  and the `*46/10` factor decompose here as: per-shot = object's own count; per-
-  factoring = per-shot * 9.2 (a multi-run expectation, NOT one circuit's tcount).
+  SEPARATELY MISSING — the join to semantics.  The rows counted here are NOT the terms
+  the value proofs are about: the arithmetic is proved for the `*Contig*` chain
+  (`Modexp/Loop1/RealModexpLoop1Contig.lean`, `Loop4/RealModexpLoop4Contig.lean`,
+  `Unloop/*`), whose objects (`contigWindowAddStep`, `rowLoop4Contig`, …) are different
+  terms with a different parameterization.  This file does not import that chain and no
+  bridge theorem relates them.  So the Toffoli count and the arithmetic correctness of
+  Gidney-2025 currently ride DIFFERENT objects.
 
   ## Faithfulness notes (honest scope of MILESTONE 1)
 
@@ -385,6 +396,12 @@ theorem tcount_rowUnloop2 :
     obtain ⟨k, _, rfl⟩ := hg
     exact tcount_loop2BodyPlain_seven _ _ (by decide)
 
+
+/-! The COMPOSITION of these eight rows, and its per-shot Toffoli count, live in the sibling
+    module `RealModexpComposed.lean`.  They are not here because this module already
+    elaborates close to the 8 GB per-process cap (`lakefile.toml` `moreLeanArgs = ["-M",
+    "8000"]`) and the kernel exhausts its budget checking the composition on top of this
+    file's own load. -/
 
 end -- noncomputable section
 

@@ -81,6 +81,33 @@ noncomputable def Circ.toBaseCom (aenv : ArrEnv) (dim : Nat) :
       match b.toBaseCom aenv dim env off with
       | some b' => some (Com.meas (off + c.eval env aenv) b' Com.cskip)
       | none    => none
+  -- ★ CONTROLLED PHASE — this arm must precede the general `.ctrl` arm below.
+  --
+  -- `Circ.CZ a b = .ctrl a (.Rz b 0)` and `Circ.cphase a b k = .ctrl a (.Rz b k)`
+  -- (GateLang.lean:202/204).  The general `.ctrl` arm routes its body through
+  -- `toGate?`, which is `none` on `.Rz` (GateLang.lean:984) because `Gate` is
+  -- `{I,X,CX,CCX,seq}` with no Z.  So before this arm existed, EVERY controlled
+  -- phase in the language lowered to `none` -- and since `toBaseCom!` is
+  -- `.getD Com.cskip`, any weld through it over a program containing a `CZ` was a
+  -- true theorem about the IDENTITY.  That is the paper's own `maskedPhaseFlips`
+  -- (GidneyPrograms.lean:298) and therefore `phaseupPP`.
+  --
+  -- The emitted term is DEFINITIONALLY `FormalRV.Framework.BaseUCom.controlled_Rz`
+  -- (QPE/QPE.lean:50) at the same arguments, so the link to the proved
+  -- controlled-phase theory is `rfl` in any module that can see both.  It is
+  -- written out rather than imported because this module sits in the FROZEN
+  -- program layer (check_layering R8) with a 4-module import closure, and QPE is
+  -- neither `Core/*` nor part of that layer.
+  | .ctrl q (.Rz t k), env, off =>
+      let lam : ℝ := -(Real.pi / (2 : ℝ) ^ (k.eval env aenv))
+      let cq := off + q.eval env aenv
+      let ct := off + t.eval env aenv
+      some (Com.embedU
+        (UCom.seq (BaseUCom.Rz (lam / 2) cq)
+          (UCom.seq (BaseUCom.CNOT cq ct)
+            (UCom.seq (BaseUCom.Rz (-(lam / 2)) ct)
+              (UCom.seq (BaseUCom.CNOT cq ct)
+                (BaseUCom.Rz (lam / 2) ct))))))
   -- quantum control: lower the body into `Gate`, add the control there, re-embed
   | .ctrl q b,  env, off =>
       match b.toGate? env aenv with

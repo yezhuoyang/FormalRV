@@ -132,10 +132,6 @@ theorem ourClean_hdef_from_pin
     (hNq : 0 < N / 2 ^ t) (hS : 0 < S)
     (hband : accBase4 + (nn + 1) ≤ dim)
     -- the deviation bounds (Assumption 2), on the OUR bases at bAct := ourReadout:
-    (hfa : ∀ x y, x < 2 ^ nx → y < 2 ^ ny →
-      ourBIdeal g h N x y + W ≤ N / 2 ^ t)
-    (hfb : ∀ x y, x < 2 ^ nx → y < 2 ^ ny →
-      ourBAct Pcount w4 numWin4 trunc accResult Tf yOf d x y + W ≤ N / 2 ^ t)
     (hdist : ∀ x y, x < 2 ^ nx → y < 2 ^ ny →
       Nat.dist (ourBIdeal g h N x y)
         (ourBAct Pcount w4 numWin4 trunc accResult Tf yOf d x y) ≤ W)
@@ -229,15 +225,24 @@ theorem ourClean_hdef_from_pin
       seedIn nx ny W hbodySwap hbwt hbe hbs hdisj hdim
       e0Of hseed_scratch he0lt hseed_dec hseed_agree
   -- ==== (b) BUILD the UNCONDITIONAL pin (hswap DISCHARGED, no seed-swap hypothesis). ====
+  -- ★ THE AMBIENT DIMENSION IS THE ACCUMULATOR REGISTER `2^(nn+1)`, and the window fits are
+  -- DERIVED from the seed-swept fits the signature already carried -- so `hfa`/`hfb` are no longer
+  -- hypotheses at all.  Before the repair they were bounded by `N / 2^t`, the same quantity
+  -- `hmask` scales, which made the whole bundle unsatisfiable.
+  have hfaD : ∀ x y, x < 2 ^ nx → y < 2 ^ ny → ourBIdeal g h N x y + W ≤ 2 ^ (nn + 1) :=
+    fun x y hx hy => RealFullOverlap.fit_of_seedFit hW (fun s hs => hfitPhi x y s hx hy hs)
+  have hfbD : ∀ x y, x < 2 ^ nx → y < 2 ^ ny →
+      ourBAct Pcount w4 numWin4 trunc accResult Tf yOf d x y + W ≤ 2 ^ (nn + 1) :=
+    fun x y hx hy => RealFullOverlap.fit_of_seedFit hW (fun s hs => hfitPsi x y s hx hy hs)
   have hpin : RealFullOverlap.RealFullOverlapPin dim accBase4 nn psiOut
-      Pcount w4 numWin4 trunc accResult Tf yOf g h N d t nx ny W :=
+      Pcount w4 numWin4 trunc accResult Tf yOf g h N d (2 ^ (nn + 1)) nx ny W :=
     our_realFullOverlap_pin_holds_clean dim accBase4 nn psiOut
-      Pcount w4 numWin4 trunc accResult Tf yOf g h N d t nx ny W hW hband hfa hfb hdist
+      Pcount w4 numWin4 trunc accResult Tf yOf g h N d nx ny W hW hband hdist
       hQpsi hfitPhi hfitPsi hswap hExpAgree
   -- ==== (c) CONSUME the pin -> the deficit on the raw double-superposition overlap. ====
   have hdefRaw := ourRealOverlap_hov_deficit_of_pin dim accBase4 nn psiOut
-    Pcount w4 numWin4 trunc accResult Tf yOf g h N d t nx ny W S eps
-    hW hNq hS hfa hfb hdist hdistN hmask hpin
+    Pcount w4 numWin4 trunc accResult Tf yOf g h N d (2 ^ (nn + 1)) t nx ny W S eps
+    hW hNq hS hfaD hfbD hdist hdistN hmask hpin
   -- ==== (d) bridge the pin's raw-sum LHS to `ourRealFullOverlap` (a rfl). ====
   rw [ourRealFullOverlap_eq_pin_lhs dim accBase4 nn psiOut g h N d nx ny W]
   exact hdefRaw
@@ -331,9 +336,6 @@ theorem ourEH_end_to_end_clean_via_pin
     -- ==== the pin-building inputs feeding `ourClean_hdef_from_pin` (replaces bare hdef) ====
     (hW : 0 < W) (hNq : 0 < N / 2 ^ t) (hS0 : 0 < S)
     (hband : accBase4 + (nn + 1) ≤ dim)
-    (hfa : ∀ x y, x < 2 ^ nx → y < 2 ^ ny → ourBIdeal g h N x y + W ≤ N / 2 ^ t)
-    (hfb : ∀ x y, x < 2 ^ nx → y < 2 ^ ny →
-      ourBAct P w4 numWin4 trunc accResult Tf yOf d x y + W ≤ N / 2 ^ t)
     (hdist : ∀ x y, x < 2 ^ nx → y < 2 ^ ny →
       Nat.dist (ourBIdeal g h N x y) (ourBAct P w4 numWin4 trunc accResult Tf yOf d x y) ≤ W)
     (hdistN : ∀ x y, x < 2 ^ nx → y < 2 ^ ny →
@@ -402,7 +404,7 @@ theorem ourEH_end_to_end_clean_via_pin
     p3 g_p g_pinv bits3 numWin3 numExpWin3
     w4 nn accBase4 addBase4 ancBase4 addrBase4 srcBase qResBase flagPos4
     tPos cmpBase cadBase tancBase Tf trunc numWin4 w3 P seedIn accResult yOf
-    g h N d t nx ny W S eps hW hNq hS0 hband hfa hfb hdist hdistN hmask
+    g h N d t nx ny W S eps hW hNq hS0 hband hdist hdistN hmask
     hQpsi hfitPhi hfitPsi hExpAgree hbodySwap hbwt hbe hbs hdisj hdimEllm
     e0Of hseed_scratch he0lt hseed_dec hseed_agree
   -- psiOut = the LITERAL oracle (pointwise, by hpsiOut), so their ourRealFullOverlaps agree.

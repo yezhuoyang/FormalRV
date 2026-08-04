@@ -28,6 +28,13 @@ import FormalRV.Arithmetic.ModMult
 import FormalRV.Arithmetic.ModExp
 import FormalRV.Arithmetic.UnaryLookup
 import FormalRV.Arithmetic.Windowed
+-- GE2021's oblivious carry runways (main.tex:635-657) and the split power-product lookup
+-- (Gidney2025's `2^w - w - 1` lookup floor, main.tex:1204).  Both subtrees were proved but had
+-- lost their import edge, so ~13 modules and ~330 theorems sat outside the build — including
+-- `runwayAddK_contiguous` (the only result tying the runway encoding to a contiguous integer)
+-- and `parallelDepth_runwayAddK_eq` (the paper's own headline benefit of runways).
+import FormalRV.Arithmetic.ObliviousRunwayAdder
+import FormalRV.Arithmetic.PowerProductLookup
 
 /-!
 # FormalRV.Arithmetic

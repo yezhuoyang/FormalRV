@@ -77,6 +77,33 @@ theorem adder_input_F_at_carry_idx
         | _ => false) = false
   rw [h_mod]
 
+/-! ### The UNCONDITIONAL forms
+
+The three lemmas above carry a `j < n` hypothesis and state the value under it.  The three below
+drop the hypothesis and carry the bound in the result instead, which is what a proof that has not
+yet established `j < n` needs — and what the measured modular adder's correctness proof uses at
+every one of its five register-class rewrites.
+
+★ PROMOTED HERE (R7: "a lemma found in two adapters is promoted downward").  These were duplicated
+in `FormalRV/Shor/GidneyRunwayMul.lean`, a 346-module closure that transitively imports
+`VerifiedShorTheorem` — so `GidneyModAddReg` was importing the whole modular-multiplier stack for
+three facts about `adder_input_F`.  Their home is here, beside the conditional forms, in a
+59-module closure that reaches no correctness capstone. -/
+
+theorem adder_input_F_at_read (m a b i : Nat) :
+    adder_input_F m a b (read_idx i) = (decide (i < m) && a.testBit i) := by
+  simp only [adder_input_F, read_idx, show (3 * i) % 3 = 0 from by omega,
+    show (3 * i) / 3 = i from by omega]
+
+theorem adder_input_F_at_target (m a b i : Nat) :
+    adder_input_F m a b (target_idx i) = (decide (i < m) && b.testBit i) := by
+  simp only [adder_input_F, target_idx, show (3 * i + 1) % 3 = 1 from by omega,
+    show (3 * i + 1) / 3 = i from by omega]
+
+theorem adder_input_F_at_carry (m a b i : Nat) :
+    adder_input_F m a b (carry_idx i) = false := by
+  simp only [adder_input_F, carry_idx, show (3 * i + 2) % 3 = 2 from by omega]
+
 /-- **`adder_input_F` evaluation at the 5 first-bit-step positions**
     (Iter 165). Closes the gap between `adder_input_F n a b` (which
     is parameterized by Nat `n a b`) and `(a.testBit 0, b.testBit 0,

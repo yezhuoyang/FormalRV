@@ -214,3 +214,5 @@ theorem gidney25_welded_EH_end_to_end_via_ideal_paper_nontrivial
 #verify_clean gidney25_welded_EH_end_to_end_via_ideal_paper_nontrivial
 
 end FormalRV.CFS
+
+#verify_clean FormalRV.CFS.Gidney25PaperA2SuccessTransferEH

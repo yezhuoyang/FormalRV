@@ -99,3 +99,5 @@ theorem sum_truncBits_error_double {P ell : ℕ} (hP : 0 < P) (hl : 0 < ell)
 #verify_clean sum_truncBits_error_double
 
 end FormalRV.CFS
+
+#verify_clean FormalRV.CFS.sum_truncBits_error'

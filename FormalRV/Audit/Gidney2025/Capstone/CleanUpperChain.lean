@@ -687,12 +687,8 @@ theorem ourCleanP_psiSeedSwap_offQBand
 theorem our_realFullOverlap_pin_holds_clean
     (dim accBase n : Nat) (psiOut : Nat → Nat → Nat → (Nat → Bool))
     (Pcount w4 numWin4 trunc accResult : Nat) (Tf : Nat → Nat → Nat) (yOf : Nat → Nat)
-    (g h N d t nx ny W : Nat) (hW : 0 < W)
+    (g h N d nx ny W : Nat) (hW : 0 < W)
     (hband : accBase + (n + 1) ≤ dim)
-    (hfa : ∀ x y, x < 2 ^ nx → y < 2 ^ ny →
-      RealFullOverlap.ourBIdeal g h N x y + W ≤ N / 2 ^ t)
-    (hfb : ∀ x y, x < 2 ^ nx → y < 2 ^ ny →
-      RealFullOverlap.ourBAct Pcount w4 numWin4 trunc accResult Tf yOf d x y + W ≤ N / 2 ^ t)
     (hdist : ∀ x y, x < 2 ^ nx → y < 2 ^ ny →
       Nat.dist (RealFullOverlap.ourBIdeal g h N x y)
         (RealFullOverlap.ourBAct Pcount w4 numWin4 trunc accResult Tf yOf d x y) ≤ W)
@@ -712,9 +708,9 @@ theorem our_realFullOverlap_pin_holds_clean
           RealFullOverlap.ourPhiBodyOut accBase n g h N d psiOut x y s' p = psiOut x' y' s p) →
       x + 2 ^ nx * y = x' + 2 ^ nx * y') :
     RealFullOverlap.RealFullOverlapPin dim accBase n psiOut Pcount w4 numWin4 trunc accResult Tf yOf
-      g h N d t nx ny W :=
+      g h N d (2 ^ (n + 1)) nx ny W :=
   RealFullOverlapDischarge.our_realFullOverlap_pin_holds dim accBase n psiOut
-    Pcount w4 numWin4 trunc accResult Tf yOf g h N d t nx ny W hW hband hfa hfb hdist
+    Pcount w4 numWin4 trunc accResult Tf yOf g h N d nx ny W hW hband hdist
     hQpsi hfitPhi hfitPsi hswap hExpAgree
 
 /-============================================================================

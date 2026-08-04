@@ -1608,3 +1608,7 @@ theorem ehJoint_all_bundles :
 #verify_clean ehPhiUnit_A2_transfer_unconditional
 
 end FormalRV.CFS
+
+#verify_clean FormalRV.CFS.M_normSq_ehInput
+#verify_clean FormalRV.CFS.ehReachG_lt
+#verify_clean FormalRV.CFS.ehFiberK_zero_off_reachG

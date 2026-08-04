@@ -485,3 +485,8 @@ theorem IdealLemma2BalancedPlus_closed (ℓ m d τ Δ tE : ℕ)
 #verify_clean IdealLemma2BalancedPlus_closed
 
 end FormalRV.CFS
+
+#verify_clean FormalRV.CFS.congr_fibre_count
+#verify_clean FormalRV.CFS.window_multiples_count
+#verify_clean FormalRV.CFS.exists_b_iff_modEq
+#verify_clean FormalRV.CFS.gcd_dvd_of_in_range

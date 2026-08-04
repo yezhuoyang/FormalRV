@@ -1,0 +1,5 @@
+DEVICE-PROGRAM 1.0;
+// SAME LOGICAL MISTAKE AS EXHIBIT B: decode with nothing measured, then a frame update.
+[0,1)us  SYS   request_ancilla    q[100]
+[4,5)us  SYS   decode_syndrome    round=0
+[15,16)us  SYS   pauli_frame_update corr=0

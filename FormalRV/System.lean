@@ -60,6 +60,24 @@ import FormalRV.System.Compose.VerifiedWorkloadBridge
 -- because it consumes hardware constants; the QEC files keep only the geometry
 -- (check_layering.py R1).
 import FormalRV.System.Compose.QECDeviceTotals
+import FormalRV.System.Compose.GE2021Timing
+import FormalRV.System.Compose.VanillaShorD25
+import FormalRV.System.Compose.VanillaShorAudit
+import FormalRV.System.ShorToQec
+import FormalRV.System.Machine
+import FormalRV.System.SysProg
+import FormalRV.System.VM
+-- ⚠ THE SCHEDULER WAS BUILT BY NO CI JOB.  `FormalRV.System.Compile` is an AUDITED ROOT
+-- (`scripts/check_system_ledger.py`) carrying 33 `#verify_clean` theorems, yet this umbrella
+-- imported only its `Compile.*` SUBMODULES and the sole repo-wide importer of the module itself was
+-- `scripts/DumpListings.lean`, which is not a lake target.  So `sched`, `toTrace`, `emitSpan` and
+-- every theorem in `SYSTEM_MODEL_ASSUMPTIONS.md` §C1/§C2 were unchecked by CI.  Same class as
+-- b942a102.
+import FormalRV.System.Compile
+import FormalRV.System.PPMBridge
+import FormalRV.System.PPMListing
+import FormalRV.System.Schedule
+import FormalRV.System.ShorSchedule
 
 /-!
 # FormalRV.System

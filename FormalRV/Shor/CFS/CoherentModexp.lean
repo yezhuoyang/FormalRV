@@ -199,3 +199,7 @@ theorem coherentCtrlModexp_tcount (P : Nat → Nat) (ainvss : Nat → Nat → Na
 #verify_clean coherentCtrlModexp_tcount
 
 end FormalRV.CFS
+
+#verify_clean FormalRV.CFS.coherentCtrlInput_ctrl
+#verify_clean FormalRV.CFS.coherentCtrlInput_anc
+#verify_clean FormalRV.CFS.coherentCtrlInput_agree

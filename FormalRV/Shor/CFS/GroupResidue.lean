@@ -134,3 +134,5 @@ theorem gpow_mod_eq_iff_residue (g r N : ℕ) (h_period : g ^ r ≡ 1 [MOD N]) (
 #verify_clean FormalRV.CFS.GroupResidue.gpow_mod_eq_iff_residue
 
 end FormalRV.CFS.GroupResidue
+
+#verify_clean FormalRV.CFS.GroupResidue.gpow_modEq_gpow_mod

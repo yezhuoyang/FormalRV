@@ -1,0 +1,1205 @@
+% =====================================================================
+%  Implementation and Verification of Parallel PPM with qLDPC Codes
+%  Working notes for the FormalRV Lean 4 development.
+%  Build:  latexmk -pdf ParallelPPM.tex
+% =====================================================================
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!60!black]{hyperref}
+\usepackage{cleveref}
+
+% ---- theorem environments -------------------------------------------
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{algorithm}[theorem]{Algorithm}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{warning}[theorem]{Warning}
+
+% ---- notation --------------------------------------------------------
+\newcommand{\F}{\mathbb{F}_2}
+\newcommand{\rowsp}{\operatorname{rowsp}}
+\newcommand{\colsp}{\operatorname{colsp}}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\coker}{\operatorname{coker}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\Ker}{\operatorname{ker}}
+\newcommand{\wcol}{\omega_{\mathrm{col}}}
+\newcommand{\wrow}{\omega_{\mathrm{row}}}
+\newcommand{\Xb}{\bar{X}}
+\newcommand{\Zb}{\bar{Z}}
+\newcommand{\Lb}{\bar{L}}
+\newcommand{\Qc}{\mathcal{Q}}
+\newcommand{\Ac}{\mathcal{A}}
+\newcommand{\Gc}{\mathcal{G}}
+\newcommand{\Lc}{\mathcal{L}}
+\newcommand{\Vc}{\mathcal{V}}
+\newcommand{\Ec}{\mathcal{E}}
+\newcommand{\Cc}{\mathcal{C}}
+\newcommand{\Sc}{\mathcal{S}}
+\newcommand{\Pc}{\mathcal{P}}
+\newcommand{\Bc}{\mathcal{B}}
+\newcommand{\dd}{\partial}
+\newcommand{\Ph}{\Phi}
+\newcommand{\meas}{\mu}
+\newcommand{\lean}[1]{\texttt{#1}}
+
+\lstdefinestyle{leanstyle}{
+  basicstyle=\ttfamily\small,
+  keywordstyle=\color{blue!60!black}\bfseries,
+  commentstyle=\color{green!40!black}\itshape,
+  stringstyle=\color{red!60!black},
+  morekeywords={theorem,lemma,def,structure,inductive,abbrev,instance,
+    Prop,Type,Bool,Nat,List,Matrix,LinearMap,by,fun,let,match,with,if,then,else,
+    where,noncomputable,open,namespace,end,variable,import},
+  morecomment=[l]{--},
+  morecomment=[s]{/-}{-/},
+  breaklines=true,
+  columns=fullflexible,
+  frame=single,
+  framesep=4pt,
+  rulecolor=\color{black!30},
+  backgroundcolor=\color{black!3},
+}
+\lstdefinestyle{pseudo}{
+  basicstyle=\ttfamily\small,
+  keywordstyle=\color{blue!60!black}\bfseries,
+  commentstyle=\color{black!55}\itshape,
+  morekeywords={for,if,then,else,return,assert,require,emit,solve,repeat,in,do,and,or,not,fail},
+  morecomment=[l]{\#},
+  breaklines=true,
+  columns=fullflexible,
+  frame=single,
+  framesep=4pt,
+  rulecolor=\color{black!30},
+  backgroundcolor=\color{black!3},
+}
+
+\title{\bfseries Implementation and Verification of\\ Parallel Pauli-Product Measurement with qLDPC Codes}
+\author{Working notes for the \textsc{FormalRV} Lean~4 development}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+These notes consolidate the mathematics and the algorithms behind \emph{parallel Pauli-product
+measurement} (PPM) on quantum low-density parity-check (qLDPC) codes by code surgery, in the form
+needed to implement and machine-check them in Lean~4.
+
+The central object is the \emph{measured map}
+\(\meas\colon\Ker\dd_1\to\Ker H_Z/\rowsp H_X\), \(u\mapsto[\Ph_1 u]\),
+which sends an \emph{ancilla redundancy} to the logical operator whose eigenvalue that redundancy
+reveals. Semantic correctness of a surgery gadget is the subspace equality
+\(\im\meas=\operatorname{span}\{[\Lb_1],\dots,[\Lb_q]\}\)
+--- \emph{not} a rank identity. We separate this from the strictly stronger \emph{full-rate} condition
+\(\Ker\meas=0\), which forbids spectator redundancies and is a matter of efficiency rather than of
+correctness.
+
+We give (i)~a compilation algorithm producing a merged code together with a \emph{certificate};
+(ii)~a checking algorithm whose clauses are each finitely decidable over \(\F\); (iii)~worked
+examples, including a \(t=2\) parallel merge on a \([[15,3]]\) lifted-product code, a spectator
+gadget separating the two conditions above, and a fake gadget showing which clause actually does the
+rejecting; and (iv)~a summary of what the recent literature does and does not provide, read from
+local sources.
+
+We are explicit about the boundary of the claim. What is specified here is the \emph{algebraic}
+layer: the merged code, what it measures, and how the outcome is decoded. Fault tolerance --- merged
+distance, soundness, the syndrome schedule, the decoder --- is stated as side conditions and
+deliberately left outside the theorems, and the correctness statement we target is named
+\(\mathsf{algebraicPPMCorrect}\) accordingly.
+\end{abstract}
+
+\tableofcontents
+
+% =====================================================================
+\section{Scope, and what these notes are not}
+% =====================================================================
+
+\paragraph{The goal.} A machine-checked answer to: \emph{given an implementation of a parallel PPM
+gadget on a qLDPC code, decide whether it is correct.} ``Correct'' has to be pinned down; most of
+this note is that.
+
+\paragraph{The verification stance.} We separate a \emph{certificate-producing compiler} from a
+\emph{small trusted checker}. The compiler may be arbitrarily clever --- randomised graph
+constructions, decongestion heuristics, automorphism lookups --- and is not trusted. It emits a
+certificate; the checker validates it. Only the checker and its soundness theorem are trusted. This
+is the standard translation-validation posture, and it is the only one that scales: the constructions
+in \cite{ZhengEtAl2026CanonicalLP,CowtanHeWilliamsonYoder2025Parallel} are randomised and
+polylogarithmic, and formalising them directly would be hopeless, whereas checking their output is
+finite linear algebra.
+
+\paragraph{What is in scope.} The algebra of the merged code; what the merge measures; the outcome
+decoding; the composition rules (direct sum, bridging, automorphism transport, thickening); and the
+finitely checkable side conditions on degree and weight.
+
+\paragraph{What is out of scope, by design.} Merged-code \emph{distance}, small-set soundness,
+the number of syndrome rounds \(\tau_s\), decoder correctness, and any noisy fault-tolerance
+statement. These are real obligations, and \cref{sec:outofscope} lists them explicitly rather than
+hiding them; but they are not what these notes formalise. Consequently the top-level theorem we
+target is called \(\mathsf{algebraicPPMCorrect}\), never ``fault-tolerant PPM correctness''.
+
+\begin{warning}
+A statement of the form ``the checker accepts, therefore the gadget is fault-tolerant'' is
+\emph{false} under the scope above. The checker certifies that the gadget measures the right logical
+operators and returns to the code space; it says nothing about whether it does so reliably under
+noise.
+\end{warning}
+
+% =====================================================================
+\section{Background}
+% =====================================================================
+
+\subsection{CSS codes as chain complexes}
+
+Throughout, all linear algebra is over \(\F\).
+
+\begin{definition}[CSS code]
+A CSS code \(\Qc\) on \(n\) qubits is a pair \((H_X,H_Z)\) with
+\(H_X\in\F^{m_X\times n}\), \(H_Z\in\F^{m_Z\times n}\) and \(H_XH_Z^{T}=0\).
+Write it as a chain complex
+\[
+  \Qc:\quad \Qc_2 \xrightarrow{\;H_X^{T}\;} \Qc_1 \xrightarrow{\;H_Z\;} \Qc_0 ,
+\]
+so \(\Qc_1=\F^{n}\) is the qubit space, \(\Qc_2=\F^{m_X}\) indexes \(X\)-checks and
+\(\Qc_0=\F^{m_Z}\) indexes \(Z\)-checks. The encoded dimension is
+\(k=n-\rank H_X-\rank H_Z\).
+\end{definition}
+
+\begin{remark}[Grading]
+This is the convention of \cite{IdeEtAl2025}, in which the \(X\)-logicals we measure are
+\emph{homology} rather than cohomology. Roughly half the literature writes the arrows the other way.
+\Cref{sec:homology} fixes the convention formally, gives the reconciliation table, and shows this
+choice is what makes \(\meas\) a connecting map of an exact sequence. Nothing before
+\cref{sec:homology} depends on it.
+\end{remark}
+
+An \(X\)-type Pauli is a vector \(w\in\F^{n}\) (support \(=\) where \(X\) acts); it commutes with
+every \(Z\)-check iff \(H_Zw=0\), and is a stabilizer iff \(w\in\rowsp H_X\). Hence the \(X\)-logical
+space is the quotient
+\begin{equation}\label{eq:xlogical}
+  \Lc_X \;:=\; \Ker H_Z\,/\,\rowsp H_X ,
+\end{equation}
+and symmetrically \(\Lc_Z:=\Ker H_X/\rowsp H_Z\). \emph{Everything in these notes that says
+``measures the logical operator \(\Lb\)'' is a statement in the quotient
+\labelcref{eq:xlogical}, not about a representative.} Forgetting the quotient is the single most
+common source of false statements in this area, including in an earlier draft of these notes
+(\cref{rem:quotient-slip}).
+
+\subsection{Signed Paulis}\label{sec:signed-background}
+
+A vector in \(\F^{2n}\) determines a Pauli only up to phase. For measurement this is not enough:
+a gadget measuring \(-\Lb\) has the same \(\F\) data as one measuring \(+\Lb\), so a purely
+\(\F\)-valued checker cannot distinguish them, yet they report opposite outcomes.
+
+\begin{definition}[Signed Pauli]\label{def:signed}
+A \emph{signed Pauli} on \(n\) qubits is a triple \((a,b,\varepsilon)\) with \(a,b\in\F^{n}\) and
+\(\varepsilon\in\{0,1\}\), denoting
+\(P=(-1)^{\varepsilon}\,i^{\,a\cdot b}\,X^{a}Z^{b}\),
+the factor \(i^{a\cdot b}\) chosen so that \(P\) is Hermitian and \(P^2=I\).
+\end{definition}
+
+We carry \(\varepsilon\) through every layer. Two places move it:
+
+\begin{itemize}[leftmargin=1.6em]
+\item \textbf{Clifford conjugation.} If step~1 of the compiler conjugates by a Clifford \(U\), then
+      \(P\mapsto UPU^{\dagger}\) and the sign transforms by the Clifford's own sign table. For
+      single-qubit Cliffords this is a lookup; e.g.\ \(H\!:\!Z\mapsto X\) with \(\varepsilon\)
+      unchanged, while \(S\!:\!X\mapsto Y\) and \(S\!:\!Y\mapsto -X\).
+\item \textbf{The Pauli frame at detach.} Measuring the ancillas in the \(Z\) basis returns outcomes
+      that determine a residual Pauli correction; the recorded logical outcome must be XOR-ed with
+      the corresponding parity of those outcomes.
+\end{itemize}
+
+\begin{remark}
+The check matrices themselves are conventionally taken with \(\varepsilon=0\) (stabilizers are
+\(+1\) eigenvalue operators of the code space). The signs that matter are those of the \emph{targets}
+and those of the \emph{measured products}, and \cref{sec:signs} states the obligation.
+\end{remark}
+
+\subsection{Lifted product codes}
+
+Let \(R=\F[x]/(x^{\ell}-1)\). A lifted product code \(\mathrm{LP}_{\ell}(A,B)\) is built from
+matrices over \(R\) by
+\[
+  H_Z^{T}=\bigl(\,I_{n_A}\otimes_R B \;\big|\; A\otimes_R I_{n_B}\,\bigr),
+  \qquad
+  H_X=\bigl(\,A\otimes_R I_{m_B}\;\big|\; I_{m_A}\otimes_R B\,\bigr),
+\]
+binarised by the regular representation of \(R\)~\cite{PanteleevKalachev2021LP}. LP codes are the
+relevant family here for two reasons. First, they carry the best known finite-length parameters, and
+are what the recent architecture papers actually cost
+\cite{CainXu2026Shor10k,Pinnacle2026}. Second --- and this is what makes them the right
+\emph{verification} target --- their symmetry means a small number of gadgets suffices for all
+logical qubits (\cref{sec:transport}).
+
+\paragraph{Running example.} We use the \([[15,3]]\) code \(\mathrm{lp}_{15}\), which is small enough
+to print. On qubits \(0,\dots,14\):
+\[
+\begin{array}{ll}
+ X\text{-checks:} & \{0,7,12\},\ \{1,8,13\},\ \{2,6,14\},\ \{3,10,14\},\ \{4,11,12\},\ \{5,9,13\}\\[2pt]
+ Z\text{-checks:} & \{0,4,12\},\ \{1,5,13\},\ \{2,3,14\},\ \{6,10,14\},\ \{7,11,12\},\ \{8,9,13\}
+\end{array}
+\]
+with logical representatives
+\[
+ \Xb_0=\{2,3\},\quad \Xb_1=\{0,4\},\quad \Xb_2=\{1,5\};\qquad
+ \Zb_0=\{2,6\},\quad \Zb_1=\{0,7\},\quad \Zb_2=\{1,8\}.
+\]
+All six checks in each sector have weight \(3\); the code is \(3\)-regular in each sector. The three
+\(\Xb_i\) have \emph{pairwise disjoint} supports, which is precisely why a \(t=2\) parallel gadget
+exists on this code at all.
+
+% =====================================================================
+\section{The merged code}\label{sec:merged}
+% =====================================================================
+
+\subsection{The CSS \texorpdfstring{$X$}{X}-type frame}
+
+We start with the special case in which all targets are \(X\)-type, because it is the one written out
+in \cite{CainXu2026Shor10k} and the one our examples use.
+
+\begin{definition}[Merged code, \(X\)-type]\label{def:merged-css}
+Let \(\Qc=(H_X,H_Z)\) on \(n\) qubits, and let \(\Ac=(H'_X,H'_Z)\) be an \emph{ancilla system} on
+\(m\) qubits. Given \(f'_X\in\F^{m'_X\times n}\) and \(f_Z\in\F^{m_Z\times m}\), the merged code is
+\begin{equation}\label{eq:merged-css}
+  \widetilde H_X=\begin{pmatrix} H_X & 0\\ f'_X & H'_X\end{pmatrix},
+  \qquad
+  \widetilde H_Z=\begin{pmatrix} H_Z & f_Z\\ 0 & H'_Z\end{pmatrix}.
+\end{equation}
+\end{definition}
+
+This is verbatim the display of \cite[main.tex:425--433]{CainXu2026Shor10k}. In words: the original
+\(X\)-checks are untouched; \emph{new} \(X\)-checks straddle data (via \(f'_X\)) and ancilla (via
+\(H'_X\)); the original \(Z\)-checks are \emph{deformed} onto the ancilla (via \(f_Z\)); and pure
+ancilla \(Z\)-checks \(H'_Z\) are added.
+
+\begin{proposition}[Commutativity: three conditions]\label{prop:three}
+\(\widetilde H_X\widetilde H_Z^{T}=0\) if and only if
+\begin{equation}\label{eq:three}
+  H_XH_Z^{T}=0,\qquad H'_X{H'_Z}^{T}=0,\qquad f'_XH_Z^{T}=H'_Xf_Z^{T}.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Block multiplication gives
+\(\widetilde H_X\widetilde H_Z^{T}
+ =\begin{psmallmatrix} H_XH_Z^{T} & 0\\ f'_XH_Z^{T}+H'_Xf_Z^{T} & H'_X{H'_Z}^{T}\end{psmallmatrix}\).
+The \((1,2)\) block is identically zero, so there are three conditions, not four; over \(\F\),
+\(a+b=0\) is \(a=b\).
+\end{proof}
+
+\begin{remark}
+The third condition is the \emph{cross condition}. It is why the \(Z\)-checks must be deformed:
+attaching new \(X\)-checks to the data (\(f'_X\neq0\)) generically anticommutes with existing
+\(Z\)-checks, and \(f_Z\) is the payment. A verifier whose positive test cases all had \(f_Z=0\) is
+structurally blind to every gadget in the literature --- a mistake we made and had to repair.
+\end{remark}
+
+\begin{warning}
+\Cref{prop:three} is \emph{our} derivation. \cite{CainXu2026Shor10k} never states the isotropy of the
+merged code and never writes the cross condition; the file contains no theorem environments at all.
+Cite it for the block forms \labelcref{eq:merged-css} and for the merging requirement
+\labelcref{eq:merging-requirement}, never for \labelcref{eq:three}.
+\end{warning}
+
+\subsection{The symplectic frame}\label{sec:symplectic}
+
+The \(X\)-type frame cannot express a mixed-type target. The right general object is the
+\emph{connectivity map} of \cite[main\_PRX.tex:831--866]{ZhengEtAl2026CanonicalLP}, which we adopt as
+the primary formulation.
+
+\begin{definition}[Graph-surgery gadget, symplectic]\label{def:gadget-symp}
+Let \(\Gc:\F[\Vc]\xrightarrow{\dd_1}\F[\Ec]\xrightarrow{\dd_0}\F[\Cc]\) be a graph chain --- vertices
+\(\Vc\) carrying added checks, edges \(\Ec\) the ancilla qubits, \(\Cc\) a cycle basis --- and let
+\[
+  \Ph_1=\binom{\Ph_1^{(X)}}{\Ph_1^{(Z)}}:\F[\Vc]\to\Qc_1\oplus\Qc_1,
+  \qquad
+  \Ph_0=\binom{\Ph_0^{(Z)}}{\Ph_0^{(X)}}:\F[\Ec]\to\Qc_0\oplus\Qc_2 .
+\]
+The merged check matrix, with column blocks \((X\ \mathrm{on}\ \Qc_1\mid Z\ \mathrm{on}\ \Qc_1\mid
+X\ \mathrm{on}\ \Ec\mid Z\ \mathrm{on}\ \Ec)\), is
+\begin{equation}\label{eq:merged-symp}
+H_{\mathrm{merged}}=
+\begin{array}{r|cccc}
+ \Qc_0 & H_X & 0 & \Ph_0^{(Z)} & 0\\
+ \Qc_2 & 0 & H_Z & \Ph_0^{(X)} & 0\\
+ \Vc   & (\Ph_1^{(X)})^{T} & (\Ph_1^{(Z)})^{T} & 0 & \dd_1^{T}\\
+ \Cc   & 0 & 0 & \dd_0 & 0
+\end{array}
+\end{equation}
+and commutativity requires
+\begin{equation}\label{eq:comm-symp}
+ (\Ph_1^{(X)})^{T}\Ph_1^{(Z)}=(\Ph_1^{(Z)})^{T}\Ph_1^{(X)},
+ \qquad
+ H_Z\Ph_1^{(X)}+\Ph_0^{(X)}\dd_1=0,
+ \qquad
+ H_X\Ph_1^{(Z)}+\Ph_0^{(Z)}\dd_1=0 .
+\end{equation}
+\end{definition}
+
+Setting \(\Ph_1^{(Z)}=0\) recovers \cref{def:merged-css} under the dictionary
+\[
+  \Ph_1^{(X)}\leftrightarrow (f'_X)^{T},\qquad
+  \dd_1\leftrightarrow (H'_X)^{T},\qquad
+  \Ph_0^{(X)}\leftrightarrow f_Z,\qquad
+  \dd_0\leftrightarrow H'_Z ,
+\]
+under which the middle equation of \labelcref{eq:comm-symp} is exactly the cross condition of
+\labelcref{eq:three}, and the first is vacuous.
+
+\begin{remark}[This settles the ``X-ification'' problem]\label{rem:xification}
+One might try to reduce mixed targets to \(X\)-type by conjugating with single-qubit Cliffords. That
+is \emph{not always possible} (\cref{prop:qubitwise}). The symplectic frame avoids the reduction
+entirely: a target of any type is expressed by choosing both \(\Ph_1^{(X)}\) and \(\Ph_1^{(Z)}\),
+at the price of the first condition in \labelcref{eq:comm-symp}, which is the statement that
+\((\Ph_1^{(X)})^{T}\Ph_1^{(Z)}\) is symmetric. This is why \cref{def:gadget-symp} and not
+\cref{def:merged-css} is the right thing to formalise.
+\end{remark}
+
+% =====================================================================
+\section{What a merge measures: the measured map}\label{sec:mu}
+% =====================================================================
+
+\subsection{Definition and well-definedness}
+
+\begin{definition}[Ancilla redundancies]
+\(K:=\Ker\dd_1\) (equivalently \(\Ker (H'_X)^{T}\) in the CSS frame), \(h:=\dim K\).
+\end{definition}
+
+An element \(u\in K\) is a \emph{redundancy}: the product of the added checks selected by \(u\) has
+trivial support on the ancilla, so it is an operator on the data alone.
+
+\begin{lemma}[Well-definedness]\label{lem:welldef}
+Assume the cross condition. Then \(H_Z\,(f'_X)^{T}u=0\) for every \(u\in K\); that is,
+\((f'_X)^{T}u\in\Ker H_Z\). Consequently
+\begin{equation}\label{eq:mu}
+  \meas:\;K\longrightarrow \Ker H_Z/\rowsp H_X=\Lc_X,
+  \qquad u\longmapsto \bigl[(f'_X)^{T}u\bigr]
+\end{equation}
+is a well-defined linear map.
+\end{lemma}
+
+\begin{proof}
+Transposing the cross condition \(f'_XH_Z^{T}=H'_Xf_Z^{T}\) gives
+\(H_Z(f'_X)^{T}=f_Z(H'_X)^{T}\). Apply to \(u\in K=\Ker(H'_X)^{T}\):
+\(H_Z(f'_X)^{T}u=f_Z(H'_X)^{T}u=f_Z0=0\). Linearity and the quotient are immediate.
+\end{proof}
+
+\begin{definition}[Measured space]
+\(M:=\im\meas\subseteq\Lc_X\), and \(r:=\dim M\).
+\end{definition}
+
+\begin{theorem}[Semantic correctness]\label{thm:semantic}
+A gadget \emph{measures exactly} the targets \(\Lb_1,\dots,\Lb_q\) iff
+\begin{equation}\label{eq:exact-image}
+  \im\meas=\operatorname{span}\{[\Lb_1],\dots,[\Lb_q]\}\subseteq\Lc_X .
+\end{equation}
+\end{theorem}
+
+We call \labelcref{eq:exact-image} \(\mathsf{exactLogicalImage}\). It is an equality of subspaces of
+the logical quotient. The two inclusions have different meanings: \(\supseteq\) says every target is
+measured; \(\subseteq\) says nothing else is.
+
+\subsection{Three numbers that must not be confused}
+
+\begin{center}
+\begin{tabular}{@{}clp{8.2cm}@{}}
+\toprule
+Symbol & Name & Meaning\\
+\midrule
+\(q\) & requested & number of target operators the program asked for\\
+\(h=\dim K\) & redundancies & number of independent ancilla redundancies available\\
+\(r=\dim\im\meas\) & measured & number of independent logical bits actually obtained\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+In general \(r\le h\), and \(r\le q\) is forced by \labelcref{eq:exact-image}. The inequality
+\(r\le h\) is strict exactly when \(\meas\) has a kernel, i.e.\ when some redundancy maps to a
+stabilizer or to zero. This is why \cite[main.tex:439]{CainXu2026Shor10k} says a gadget with
+\(h\)-dimensional kernel measures ``\emph{up to} \(h\)'' logical operators, and why
+\cite[main.tex:846]{GuEtAl2026QGPU} writes the count as the \emph{dimension of an image}.
+
+\begin{definition}[Full rate]
+A gadget is \emph{full-rate}, \(\mathsf{kernelFaithful}\), if \(\Ker\meas=0\), equivalently \(r=h\).
+\end{definition}
+
+\begin{proposition}[The old rank clause]\label{prop:rankclause}
+\(\rank\widetilde H_X-\rank H'_X=\rank H_X+h\) holds iff \(\Ker\meas=0\).
+Hence the rank identity is \emph{strictly stronger} than \labelcref{eq:exact-image}: it is
+\(\mathsf{exactLogicalImage}\wedge\mathsf{kernelFaithful}\) when \(q=h\), and it \emph{rejects}
+semantically correct gadgets that happen to carry a spectator redundancy.
+\end{proposition}
+
+\begin{remark}[A correction we owe]\label{rem:quotient-slip}
+An earlier draft of these notes proposed the rank identity of \cref{prop:rankclause} as \emph{the}
+correctness clause. That conflates correctness with efficiency. A redundancy mapping to a stabilizer
+or to zero is a wasted ancilla, not an extra measurement: it costs qubits, it does not corrupt the
+computation. The correctness clause is \labelcref{eq:exact-image}; the rank identity is an optional
+efficiency clause. The same draft also wrote the data-only subgroup without its \(\rowsp H_X\)
+summand (\cref{thm:dataonly}), which is simply false.
+\end{remark}
+
+\subsection{The data-only subgroup}
+
+\begin{theorem}[Data-only subgroup]\label{thm:dataonly}
+\[
+  \bigl\{\,w\in\F^{n}\;:\;(w\mid 0)\in\rowsp\widetilde H_X\,\bigr\}
+  \;=\;\rowsp H_X\;+\;(f'_X)^{T}\Ker (H'_X)^{T}.
+\]
+\end{theorem}
+
+\begin{proof}
+A general row combination of \labelcref{eq:merged-css} is indexed by \((v,u)\) with \(v\in\F^{m_X}\),
+\(u\in\F^{m'_X}\), and equals \(\bigl(v^{T}H_X+u^{T}f'_X \mid u^{T}H'_X\bigr)\). Its ancilla part
+vanishes iff \(u^{T}H'_X=0\), i.e.\ \(u\in\Ker(H'_X)^{T}\); its data part is then
+\(v^{T}H_X+u^{T}f'_X\). Ranging over all such \((v,u)\) gives exactly the stated sum.
+\end{proof}
+
+\begin{warning}[Do not drop the summand]
+The naive reading ``the data-only operators are \((f'_X)^{T}\Ker(H'_X)^{T}\)'' omits
+\(\rowsp H_X\) and is false. It matters: the merging requirement of
+\cite[main.tex:435]{CainXu2026Shor10k},
+\begin{equation}\label{eq:merging-requirement}
+  \langle\Lc\rangle=(f'_X)^{T}\Ker (H'_X)^{T},
+\end{equation}
+is written \emph{without} a quotient, and is only equivalent to \labelcref{eq:exact-image} once one
+decides whether \(\langle\Lc\rangle\) is read modulo stabilizers. \emph{We read it modulo
+stabilizers}, i.e.\ as \labelcref{eq:exact-image}, and we flag that this is an interpretation of the
+source and not a quotation of it.
+\end{warning}
+
+\subsection{Solvability of the deformation}\label{sec:solvability}
+
+\begin{theorem}[Solvability]\label{thm:solvability}
+Fix \(f'_X\), \(H'_X\), \(H_Z\). There exists \(f_Z\) with \(f'_XH_Z^{T}=H'_Xf_Z^{T}\) if and only if
+every element of \((f'_X)^{T}\Ker(H'_X)^{T}\) commutes with every \(Z\)-check, i.e.
+\[
+  H_Z(f'_X)^{T}u=0\quad\text{for all }u\in\Ker (H'_X)^{T}.
+\]
+\end{theorem}
+
+\begin{proof}
+Write \(Y:=f_Z^{T}\). The equation \(H'_XY=f'_XH_Z^{T}\) is solvable for \(Y\) iff every column of
+\(f'_XH_Z^{T}\) lies in \(\colsp H'_X\). A vector \(b\) lies in \(\colsp H'_X\) iff it is annihilated
+by every left null vector of \(H'_X\), i.e.\ iff \(u^{T}b=0\) for all \(u\in\Ker(H'_X)^{T}\).
+Applying this columnwise to \(f'_XH_Z^{T}\) gives \(u^{T}f'_XH_Z^{T}=0\) for all such \(u\), which
+transposes to \(H_Z(f'_X)^{T}u=0\).
+\end{proof}
+
+\begin{corollary}[The compiler cannot get stuck on legal input]\label{cor:nostuck}
+If the requested operators are genuine logical operators and the attachment \(f'_X\) realises them on
+\(K\), then the deformation \(f_Z\) exists. The legality precondition of the compiler is exactly the
+solvability condition of its central step.
+\end{corollary}
+
+This is the structurally pleasing part of the theory, and it is worth stating in Lean early: it turns
+a potential failure mode of the compiler into a consequence of its precondition.
+
+\subsection{How the literature states this}
+
+Every paper we hold states some version of \(\meas\). The differences are exactly the places where a
+formalisation can go wrong.
+
+\begin{center}
+\begin{tabular}{@{}p{3.4cm}p{5.1cm}p{6.4cm}@{}}
+\toprule
+Source & Their statement & Relation to \(\im\meas\)\\
+\midrule
+\cite{CainXu2026Shor10k} \newline {\scriptsize main.tex:435}
+ & \(\langle\Lc\rangle=f_X'^{T}\Ker(H_X'^{T})\)
+ & Same map, same transposes. Written \emph{without} a quotient; a design
+   \emph{requirement}, with no proof and no construction.\\
+\addlinespace
+\cite{ZhengJiangXu2025HighRate} \newline {\scriptsize main.tex:348--354, 1514--1520}
+ & \(M=\Gamma_1(\Ker\dd_1^{\Ac})\subseteq S_X^{\Qc}\oplus L_X^{\Qc}\),
+   measured logicals \(M_L:=M\cap L_X^{\Qc}\)
+ & Exactly \(\meas\), stated as a \emph{lemma}. Their
+   \(S_X\oplus L_X\) decomposition is our quotient in split form. Attributed
+   to \cite{IdeEtAl2025}; \textbf{no proof in this source}.\\
+\addlinespace
+\cite{GuEtAl2026QGPU} \newline {\scriptsize main.tex:843--847}
+ & \(M=\dim B(f_1)[\Ker B(\dd_1)]\)
+ & The \emph{dimension of an image} --- our \(r\). Taken inside the physical
+   qubit space, not the quotient, so \(\dim\im\meas\le M\) with equality iff
+   the image meets \(\rowsp H_Z^{*}\) trivially; that transversality is
+   asserted with ``clearly''.\\
+\addlinespace
+\cite{ZhengEtAl2026CanonicalLP} \newline {\scriptsize main\_PRX.tex:865, 905}
+ & \(\Ph_1(\Ker\dd_1)=\Lb\)
+ & Our \labelcref{eq:exact-image}, symplectic, as an equality of subspaces.
+   \textbf{Non-triviality is assumed, not proved} (main\_PRX.tex:3451).\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{remark}[The most valuable thing to formalise]\label{rem:valuable}
+\cite[main\_PRX.tex:3451]{ZhengEtAl2026CanonicalLP} concedes that \(\Ph_1(\Ker\dd_1)\) ``may not
+necessarily correspond to logical operators of the code \(\Qc\)'' and that requiring it is merely
+``customary to impose''. That is precisely the half of correctness a checker can \emph{decide}:
+\[
+  \Ph_1(\Ker\dd_1)\subseteq\Ker H_X
+  \quad\text{and}\quad
+  \Ph_1(\Ker\dd_1)\cap\rowsp H_Z=\{0\}.
+\]
+Both are finite rank computations. Formalising them converts a standing assumption of the literature
+into a checked side condition.
+\end{remark}
+
+% =====================================================================
+\input{homology}
+% =====================================================================
+
+% =====================================================================
+\section{Compilation}\label{sec:compile}
+% =====================================================================
+
+\subsection{Honest scoping}
+
+There is no known general, low-overhead construction for arbitrary \emph{mixed} commuting PPMs on
+arbitrary qLDPC codes. \cite[main.tex:439]{CainXu2026Shor10k} says so in as many words. What
+\emph{does} exist:
+
+\begin{itemize}[leftmargin=1.6em]
+\item a general parallel construction for \emph{logically disjoint} sets, including mixed types, at
+      polylogarithmic overhead \cite{CowtanHeWilliamsonYoder2025Parallel};
+\item improved overheads by sparsification \cite{YuanEtAl2026Parsimonious};
+\item specialised high-rate constructions for structured families
+      \cite{ZhengJiangXu2025HighRate,GuEtAl2026QGPU};
+\item a co-designed, reusable-gadget architecture for canonical LP codes
+      \cite{ZhengEtAl2026CanonicalLP}.
+\end{itemize}
+
+So the accurate claim is: \emph{general parallel constructions exist, at higher overhead; no general
+low-overhead high-rate construction is known for arbitrary mixed commuting PPMs on arbitrary qLDPC
+codes.} Our compiler targets the graph-gadget class, which covers the small LP codes we can verify
+end to end, and is designed so that the specialised constructions above can be dropped in as
+certificate producers without changing the checker.
+
+\subsection{The algorithm}
+
+\begin{lstlisting}[style=pseudo,caption={Compilation of one parallel PPM layer.},label={lst:compile}]
+COMPILE_LAYER(code C = (H_X, H_Z), targets L = [L_1 .. L_q], budget B):
+
+  # ---- Stage 0.  Legality.  Pure GF(2); no physics. -----------------
+  assert  pairwise symplectic product <L_i, L_j> = 0            # commuting
+  assert  each L_i in ker(H_Z) and L_i not in rowsp(H_X)        # genuinely logical
+  assert  rank(S ++ L) = rank(S) + q                            # q independent mod stabilizers
+  assert  logicalDisjoint(L)                                    # w.r.t. the chosen logical basis
+
+  # ---- Stage 1.  Choose a representation. ---------------------------
+  if qubitwiseCompatible(L):
+      (C, L, U) := conjugate_to_X_type(C, L)   # single-qubit Cliffords; U recorded, signs tracked
+      mode := CSS
+  else:
+      mode := SYMPLECTIC                        # use Phi_1 = (Phi_1^X ; Phi_1^Z) directly
+                                                # (or split L into compatible rounds)
+
+  # ---- Stage 2.  Ancilla system: one component per target. ----------
+  for i in 1..q:
+      G_i := cellulate(supp(L_i))               # V_i = added checks, E_i = ancilla qubits
+      decongest(G_i, B)                         # bound vertex degree -> qLDPC budget
+  G := G_1 (+) ... (+) G_q                      # disjoint union => dim ker(d_1) = #components
+
+  # ---- Stage 3.  Assemble. ------------------------------------------
+  d_1  := vertex_edge_incidence(G)
+  d_0  := cycle_basis(G)                        # forces d_0 d_1 = 0  (cycle space = ker d_1^T)
+  Phi_1 := attach(G_i, supp(L_i))  for each i   # one-to-one matching
+  Phi_0 := SOLVE_SPARSE(H_Z Phi_1^X + Phi_0^X d_1 = 0,   weight budget B)
+  H_merged := assemble(H_X, H_Z, Phi_1, Phi_0, d_1, d_0)
+
+  # ---- Stage 4.  Decode recipe: SOLVE it. ---------------------------
+  U_K := kernel_basis(d_1)                      # dim h
+  for i in 1..q:
+      (v_i, u_i) := solve  u_i in ker(d_1)  and  v_i^T H_X + u_i^T f'_X = L_i
+      if no solution: fail                      # the target is not measured
+
+  # ---- Stage 5.  Emit certificate + program. ------------------------
+  cert := { C, G, Phi_1, Phi_0, d_1, d_0, L, signs, (v_i,u_i)_i, B }
+  prog := [ init(E, |0>);  repeat tau_s: extract(H_merged);
+            measure(E, Z basis);  pauli_frame_update;  undo U ]
+  return (cert, prog)
+\end{lstlisting}
+
+\subsection{Why it is correct}
+
+Four claims, one per way it can break.
+
+\paragraph{(a) It is a code.} Stage~3 discharges \labelcref{eq:three}. The second condition
+\(H'_X{H'_Z}^{T}=0\) holds \emph{by construction}: for a graph incidence matrix, the cycle space is
+exactly \(\Ker\dd_1^{T}\), so choosing \(\dd_0\) to be a cycle basis makes \(\dd_0\dd_1=0\)
+automatic. This --- not distance --- is the primary reason \(S'_Z\) is a cycle basis; see
+\cref{sec:cyclerole} for what else it does.
+
+\paragraph{(b) It never wedges.} By \cref{thm:solvability} and \cref{cor:nostuck}, Stage~3's
+\texttt{SOLVE} has a solution whenever Stage~0 passed. (\emph{Sparse} solvability is a separate
+matter; \cref{sec:sparsity}.)
+
+\paragraph{(c) It measures the right things.} By \cref{thm:dataonly}, the data-only operators forced
+into the merged group are \(\rowsp H_X+(f'_X)^{T}K\). The disjoint union of Stage~2 gives one kernel
+basis vector per component, and Stage~3's matching sends the \(i\)-th to \(\Lb_i\). Hence
+\(\im\meas=\operatorname{span}\{[\Lb_i]\}\), which is \labelcref{eq:exact-image}. Each \(u_i\) lies
+in \(K\) \emph{separately}, so each \(\Lb_i\) is separately a product of measured checks: the
+merge yields \(q\) bits, not one. That is what makes it parallel.
+
+\paragraph{(d) It returns.} Detach measures \(\Ec\) in the \(Z\) basis; the logical outcomes were
+already recorded during extraction; the detach outcomes determine a Pauli frame update. The precise
+statement is \cref{sec:instrument}.
+
+\subsection{Obstruction 1: qubitwise compatibility}\label{sec:qubitwise}
+
+\begin{proposition}\label{prop:qubitwise}
+A tensor product of single-qubit Cliffords maps a set of Pauli products all to \(X\)-type if and only
+if, at every physical qubit, all non-identity Paulis occurring among the targets at that qubit have
+the same type.
+\end{proposition}
+
+\begin{proof}
+A single-qubit Clifford permutes \(\{X,Y,Z\}\) up to sign. If two targets carry different
+non-identity types \(P\neq P'\) at qubit \(j\), any local Clifford \(U_j\) sends them to distinct
+non-identity types, so they cannot both become \(X\) there. Conversely, if the type at each qubit is
+uniform across the targets, choose \(U_j\) mapping that type to \(X\).
+\end{proof}
+
+\begin{corollary}
+\(X_1X_2\) and \(Z_1Z_2\) commute globally but admit no simultaneous \(X\)-ification.
+\end{corollary}
+
+So ``pairwise commuting'' does \emph{not} license the reduction to the \(X\)-type frame. Three
+responses, all legitimate:
+\begin{enumerate}[label=(\roman*),leftmargin=1.8em]
+\item carry an explicit \(\mathsf{qubitwiseCompatible}\) precondition, and refuse otherwise;
+\item \emph{choose the logical basis so that the obstruction cannot arise} --- see
+      \cref{prop:standardform};
+\item use the full symplectic connectivity \((\Ph_1^{(X)},\Ph_1^{(Z)})\) of
+      \cref{def:gadget-symp} and never reduce at all.
+\end{enumerate}
+
+Option (ii) is the resolution used by \cite{CowtanHeWilliamsonYoder2025Parallel}, and it is
+considerably better than round-splitting.
+
+\begin{proposition}[Standard form buys compatibility; after
+{\cite[Cor.~3.10, Lem.~2.10]{CowtanHeWilliamsonYoder2025Parallel}}]
+\label{prop:standardform}
+Fix a \emph{standard-form} logical basis, i.e.\ representatives \(x_1,\dots,x_k\), \(z_1,\dots,z_k\)
+with \(H_Xx_i^{T}=0\), \(H_Zz_i^{T}=0\) and
+\[
+  |\operatorname{supp}(x_i)\cap\operatorname{supp}(z_j)|=\delta_{ij}.
+\]
+Then for logical Paulis \(\bar\Lambda_i,\bar\Lambda_j\) on \emph{different} logical qubits and any
+data qubit \(\alpha\): either they act on \(\alpha\) with the same Pauli, or at least one acts as the
+identity. Hence a set of logically disjoint targets is automatically qubitwise compatible, and a
+single round of single-qubit Cliffords suffices.
+\end{proposition}
+
+\begin{remark}
+Two consequences worth carrying into Lean. First, the obstruction of \cref{prop:qubitwise} is an
+artefact of a \emph{badly chosen basis}, not an intrinsic barrier --- \(X_0X_1\) and \(Z_0Z_1\) are
+not logically disjoint in a standard-form basis. Second,
+\cite[main.tex:563]{CowtanHeWilliamsonYoder2025Parallel} notes that the local Cliffords ``are not
+intended to be physically applied on a quantum computer'': they are offline bookkeeping, so their only
+runtime footprint is the sign transport of \cref{sec:signs}. That makes option (ii) essentially free,
+and it is why \(\mathsf{logicalDisjoint}\) is stated relative to a \emph{chosen} basis in
+\cref{def:disjoint}.
+\end{remark}
+
+We adopt (iii) as the primary frame, with (ii) as the fast path and (i) as the decidable guard.
+
+\subsection{Obstruction 2: logical vs.\ physical disjointness}\label{sec:disjoint}
+
+\begin{definition}\label{def:disjoint}
+Fix a symplectic logical basis. Targets are \emph{logically disjoint} if their expansions in that
+basis have disjoint supports. Independently, the \emph{physical overlap load} of a data qubit is the
+number of ancilla components attached to it, and \(s\) denotes the maximum over qubits.
+\end{definition}
+
+These are different. Logically disjoint operators may have heavily overlapping physical
+representatives. The compiler tolerates physical overlap \emph{algebraically} --- \(\meas\) is
+unaffected --- but pays for it in degree.
+
+\begin{proposition}[Degree under direct sum]\label{prop:degree}
+For a disjoint union of components attached to the data with overlap load \(s\), the merged code's
+qubit degree is at most \(\deg(\Qc)+s\), and the merged \(Z\)-check weights grow by the concatenated
+deformation.
+\end{proposition}
+
+This is the real cost of parallelism, and it is the criterion the direct sum actually threatens.
+
+\begin{warning}[A claim we retract]\label{warn:fz}
+We previously believed that parallelism is hard because the deformation \(f_Z\) is \emph{shared} and
+must be re-solved globally, so that a direct sum of individually valid gadgets could fail. \textbf{This
+is false.} The columns of \(f_Z\) are indexed by ancilla qubits, so a disjoint union gives
+\(f_Z=[\,f_{Z,1}\mid f_{Z,2}\mid\cdots]\) with \(H'_X\) block diagonal, and the cross condition splits
+block-wise into exactly the per-component equations. The direct sum of valid gadgets is always valid.
+\cite[main.tex:439]{CainXu2026Shor10k} licenses precisely this (``a union of disjoint, graph-based
+ancilla systems''). What genuinely fails to decompose is \emph{degree} (\cref{prop:degree}),
+\emph{distance}, and the disjointness precondition --- not the commutativity algebra.
+\end{warning}
+
+\subsection{Obstruction 3: solvability does not give sparsity}\label{sec:sparsity}
+
+\Cref{thm:solvability} guarantees a solution \(f_Z\); it says nothing about its weight. Plain Gaussian
+elimination can return a dense \(f_Z\), destroying the qLDPC property that the whole construction
+exists to preserve.
+
+\begin{definition}[Sparse certificate]
+A certificate for Stage~3 must contain not only \(f_Z\) and the equation it satisfies, but explicit
+bounds \(\wrow(f_Z)\le B_r\), \(\wcol(f_Z)\le B_c\), and likewise for \(\dd_0\): a maximum cycle
+length and a maximum per-edge cycle multiplicity.
+\end{definition}
+
+The short-perfect-matching and bounded-congestion conditions of
+\cite{CowtanHeWilliamsonYoder2025Parallel} are exactly sparse certificates for this step.
+
+\subsection{Obstruction 4: a one-instance weight bound is vacuous}\label{sec:degreebudget}
+
+Every finite matrix has \emph{some} maximum row and column weight, so ``the merged code is qLDPC''
+is not a property of a single instance. We therefore split the notion:
+
+\begin{itemize}[leftmargin=1.6em]
+\item \(\mathsf{degreeBudgetOK}\,B\): a decidable predicate on \emph{one} gadget, asserting that all
+      row and column weights of \labelcref{eq:merged-symp} are \(\le B\). This is what the checker
+      checks.
+\item \(\mathsf{qLDPCFamily}\): a theorem about a \emph{family}, asserting a single \(B\) independent
+      of \(n,d,t\). This is what the architecture needs, and it is proved once per construction --- for
+      the direct sum, via \cref{prop:degree}.
+\end{itemize}
+
+Conflating these is a genuine vacuity, and \cref{sec:outofscope} keeps them apart.
+
+\subsection{The role of the cycle checks}\label{sec:cyclerole}
+
+We previously said the cycle basis \(\Cc\) is present ``for isotropy, not distance''. That is too
+narrow. Its roles are, in order of how directly they are used:
+\begin{enumerate}[label=(\roman*),leftmargin=1.8em]
+\item \textbf{Isotropy}: \(\dd_0\dd_1=0\) is automatic for a cycle basis, discharging the second
+      condition of \labelcref{eq:three}.
+\item \textbf{Removing ancilla degrees of freedom}: without \(\Cc\), the ancilla system carries extra
+      logical qubits; \(\Cc\) gauge-fixes them. Whether this changes \(\widetilde k\) or only the
+      dressed logicals depends on whether the merged object is treated as a stabilizer or a subsystem
+      code --- and \cite[main\_PRX.tex:878]{ZhengEtAl2026CanonicalLP} explicitly notes the merged code
+      need not be CSS, while \cite[main.tex:435]{CainXu2026Shor10k} notes it may be a subsystem code
+      with gauge qubits from \(\Ac\).
+\item \textbf{Distance}: \(\Cc\) participates in the distance argument, via the soundness of
+      \(\dd_1\).
+\end{enumerate}
+
+% =====================================================================
+\section{Composition}\label{sec:composition}
+% =====================================================================
+
+The reason to formalise composition rather than individual gadgets is stated most sharply by
+\cite{ZhengEtAl2026CanonicalLP}: for a canonical LP code, symmetry collapses the number of gadgets
+one must design from \(O(k)\) to a constant.
+
+\subsection{Direct sum}
+Disjoint ancilla systems compose: \(\dd_1\) is block diagonal, \(\Ph_1\) stacks, \(\Ph_0\)
+concatenates, and \(K\) is the direct sum of the components' kernels, so
+\(\im\meas=\sum_i\im\meas_i\). Isotropy is inherited (\cref{warn:fz}); degree is not
+(\cref{prop:degree}).
+
+\subsection{Automorphism transport}\label{sec:transport}
+
+This is the theorem that makes the Lean project tractable.
+
+\begin{theorem}[Transport, after {\cite[main\_PRX.tex:3741--3755]{ZhengEtAl2026CanonicalLP}}]
+\label{thm:transport}
+Let \(\Sc[\Gc;(\Ph_1,\Ph_0)]\) be a gadget measuring \(\Lb\), and let \(\Gamma=(\Gamma_1,\Gamma_0)\)
+be a chain map, \(\Gamma_0H_X=H_X\Gamma_1\), with \(\wcol(\Gamma_1)\le \varrho\) and
+\(\Gamma_1\Lb=\Lb'\). Then \(\Sc[\Gc;(\Gamma_1\Ph_1,\Gamma_0\Ph_0)]\) measures \(\Lb'\), keeping the
+same graph \(\Gc\), and is at least \((d,\rho_d/\varrho)\)-sound.
+\end{theorem}
+
+The graph is \emph{unchanged}; only the wiring moves. In Lean this means a single verified gadget
+plus a cheap side condition on \(\Gamma\) discharges an entire orbit --- and for canonical LP codes
+the orbits are large. \cite[main\_PRX.tex:360, 1147]{ZhengEtAl2026CanonicalLP} report that
+\(r_A\) seed gadgets suffice: \(r_A=2\) for \(\mathrm{LP}^{3\times5}_{33}=[[1122,148,\le20]]\) and
+\(r_A=4\) for \(\mathrm{LP}^{3\times7}_{75}=[[4350,1224,\le20]]\).
+
+\begin{warning}[Two qualifications on those numbers]
+First, \(\le20\) is an \emph{upper} bound on the distance; no lower bound appears in the source, so
+writing ``\([[1122,148,20]]\)'' is an overclaim. Second, the seed gadgets address only the
+\emph{canonical sector} \(k_c=r_A^2\ell\), which is \(132\) of the \(148\) and \(1200\) of the
+\(1224\) logical qubits (main\_PRX.tex:1163); the residual logical qubits are addressed by nothing in
+that paper.
+\end{warning}
+
+\subsection{Bridging}
+To measure a product across components (or across code blocks), a \emph{bridge} system \(\Bc\) joins
+them \cite[Lemma at main\_PRX.tex:3995--4036]{ZhengEtAl2026CanonicalLP}. Sizing: \(|\Ec_b|\ge d\)
+suffices, \(|\Cc_b|\ge|\Ec_b|-1\), and the added degree grows by \(1\). The composed gadget
+\emph{preserves} \((d,\rho_d)\)-soundness, which is exactly the kind of statement a composition
+theorem should have.
+
+\subsection{Puncturing, augmentation, thickening}
+Puncturing restricts the information vertices to targeted layers, and augmentation adds qubits
+coupling to the survivors, together \emph{shrinking} \(K\) so that unwanted operators (e.g.\ the
+single-body ones) leave \(\im\meas\). Thickening takes a product with a length-\(m\) repetition
+complex; \cite[main\_PRX.tex:1488--1490]{ZhengEtAl2026CanonicalLP} proves that the \(m\)-thickened
+gadget \emph{still measures} \(\Ph_1(\Ker\dd_1)\) and is distance-preserving once \(m\ge d\) --- and
+that \(m\) may often be taken far below \(d\) depending on the skeleton's expansion.
+
+For us the important content is uniform: \emph{each of these operations has a stated effect on
+\(\im\meas\)}, so each becomes a Lean lemma of the shape
+\(\im\meas(\mathrm{op}(g))=F(\im\meas(g))\).
+
+% =====================================================================
+\section{Verification}\label{sec:verify}
+% =====================================================================
+
+\subsection{The certificate}
+
+\begin{definition}[Gadget certificate]\label{def:cert}
+A certificate is the tuple
+\[
+  \bigl(\;H_X,H_Z;\ \dd_1,\dd_0;\ \Ph_1^{(X)},\Ph_1^{(Z)},\Ph_0^{(X)},\Ph_0^{(Z)};\
+        (\Lb_i,\varepsilon_i)_{i=1}^{q};\ (v_i,u_i)_{i=1}^{q};\ B\;\bigr),
+\]
+i.e.\ the data code, the ancilla chain, the connectivity, the \emph{signed} targets, the two-witness
+decode recipes, and the degree budget.
+\end{definition}
+
+\subsection{The checker}
+
+\begin{lstlisting}[style=pseudo,caption={The checker. Every clause is decidable over GF(2).},label={lst:check}]
+CHECK(cert):
+  1  wellFormedData     H_X H_Z^T = 0                          # C is a CSS code
+  2  wellFormedMerged   the three conditions of Eq. (comm-symp)  # merged code is a code
+  3  shape              H~_X[top-right] = 0  and  H~_X[top-left] = H_X exactly
+                        H~_Z[bottom-left] = 0 and  H~_Z[top-left] = H_Z exactly
+  4  legalTargets       signed L_i pairwise commuting; L_i in ker(H_Z); L_i not in rowsp(H_X)
+  5  exactLogicalImage  Phi_1(ker d_1) = span{[L_1],...,[L_q]}   in ker(H_Z)/rowsp(H_X)
+  6  recipeSound        for each i:  u_i in ker(d_1)  and  v_i^T H_X + u_i^T f'_X = L_i
+                        and the sign bookkeeping composes to eps_i
+  7  locality           w_row(f'_X) <= 1                          # graph-gadget normal form
+                        # THIS is the clause that rejects a fake gadget; no algebraic clause does.
+  8  degreeBudgetOK B   all row and column weights of H_merged  <=  B
+  9  releaseSound       the instrument identity of Def. (target)
+  --  optional:
+ 10  kernelFaithful     ker(mu) = 0                              # full rate / no spectators
+  -- deliberately NOT checked here (see Sec. out-of-scope):
+     merged distance;  small-set soundness;  tau_s;  decoder;  noisy FT
+\end{lstlisting}
+
+\subsection{Why each clause}
+
+\begin{description}[leftmargin=0pt,style=nextline]
+\item[1--2, well-formedness.] Without these there is no stabilizer group and every later clause is
+about nothing.
+\item[3, shape.] \emph{Not} the clause that rejects a fake gadget --- see clause 7 and
+\cref{thm:rejector}. Its role is to keep clause 5 from being vacuous: if the target rows are declared
+as extra \emph{data} checks, the quotient \(\Ker H_Z/\rowsp H_X\) collapses, \([\Lb]=0\), and clause 5
+holds trivially. Shape pins the quotient to the data code. Note also that the frame is \emph{not}
+invariant under moving rows between blocks, so the block decomposition is part of the structure, not
+a presentation choice (\cref{ex:fake}).
+\item[4, legal targets.] Commuting, logical, and \emph{signed}. Without signs, clause 6 cannot
+distinguish \(\Lb\) from \(-\Lb\) (\cref{sec:signs}).
+\item[5, exact logical image.] The semantic heart, \cref{thm:semantic}. Two inclusions, both finite:
+compute \(\Ker\dd_1\) by elimination, push through \(\Ph_1\), compare against the target span in the
+quotient.
+\item[6, recipe soundness.] The \emph{two-witness} form. See \cref{sec:recipe}: the one-witness forms
+are respectively too strong and dimensionally inconsistent.
+\item[7, locality.] \textbf{The load-bearing clause.} \cref{thm:rejector}: \emph{no} predicate built
+from ranks, kernels or images of the six blocks rejects a gadget that writes the logicals in directly
+as added checks with decoupled ancillas --- such a gadget passes shape, CSS,
+\(\mathsf{exactLogicalImage}\), \(\mathsf{kernelFaithful}\), the rank identity and
+\(\widetilde k=k-r\). What rejects it is \(\wrow(f'_X)\le1\): each added check may touch at most one
+data qubit. This is exactly the ``one-to-one'' structural hypothesis that
+\cite[main.tex:435]{CainXu2026Shor10k} states as a scoping preference; it is in fact necessary for any
+checker to be sound.
+\item[8, degree budget.] Decidable for one gadget; the family statement is separate
+(\cref{sec:degreebudget}).
+\item[9, release.] Stated as an instrument identity in \cref{sec:instrument}, not as ``restores the
+code space''.
+\item[10, full rate.] Optional. Efficiency, not correctness (\cref{prop:rankclause},
+\cref{ex:spectator}).
+\end{description}
+
+\subsection{The decode recipe needs two witnesses}\label{sec:recipe}
+
+\begin{proposition}[Two-witness recipe]\label{prop:recipe}
+Let \(\Lb_i\) lie in the data-only subgroup. Then there exist \(v_i\in\F^{m_X}\) and
+\(u_i\in\F^{m'_X}\) with
+\[
+  u_i^{T}H'_X=0,
+  \qquad
+  v_i^{T}H_X+u_i^{T}f'_X=\Lb_i ,
+\]
+and consequently \((v_i,u_i)^{T}\widetilde H_X=(\Lb_i\mid 0)\).
+\end{proposition}
+
+\begin{proof}
+Immediate from \cref{thm:dataonly}: membership in \(\rowsp H_X+(f'_X)^{T}K\) is exactly the existence
+of such a pair.
+\end{proof}
+
+\begin{warning}[Both one-witness forms are defective]
+The form \((f'_X)^{T}u_i=\Lb_i\) is \emph{too strong}: it demands that the chosen representative be
+hit on the nose, whereas correctness only requires equality modulo \(\rowsp H_X\). It is therefore
+sensitive to which representative of \([\Lb_i]\) the program happened to name --- a property no
+correctness statement should have. The form \(u_i^{T}\widetilde H_X=(\Lb_i\mid0)\) is
+\emph{dimensionally inconsistent}: \(u_i\) indexes the added checks only, while \(\widetilde H_X\) has
+\(m_X+m'_X\) rows.
+\end{warning}
+
+Operationally: \(u_i\) selects which \emph{measured} checks to XOR, and \(v_i\) records which data
+stabilizers the product differs by --- a term that is deterministically \(+1\) on the code space and
+so does not affect the outcome, but is needed for the identity to typecheck and for the sign to come
+out right.
+
+\begin{remark}[In normal form the second witness vanishes]
+For a graph gadget in the normal form of \cref{thm:master}, \(\meas\) hits the matched representative
+exactly, so \(v_i=0\) works: this was the case in every example of \cref{sec:examples}. The general
+\((v,u)\) form is still the right statement --- it is what makes the clause representative-independent
+and what survives puncturing, augmentation and transport, where the normal form is not preserved.
+\end{remark}
+
+\subsection{Signs}\label{sec:signs}
+
+\begin{definition}
+The certificate carries \(\varepsilon_i\) for each target, and a sign for each merged check. Clause 6
+is strengthened to: the signed product of the checks selected by \((v_i,u_i)\) equals the signed
+target \((-1)^{\varepsilon_i}\Lb_i\).
+\end{definition}
+
+Two gadgets with identical \(\F\) data can measure \(\Lb\) and \(-\Lb\); a support-level checker
+cannot tell them apart, and a computation that acts on the outcome will then be wrong half the time.
+The sign is moved by the Clifford conjugation of Stage~1 and by the Pauli frame update at detach, and
+both must be tracked.
+
+\subsection{Release as an instrument}\label{sec:instrument}
+
+``Restores the original code space'' is not a specification: a measurement should \emph{project} the
+logical state, not restore all its previous logical stabilizers.
+
+\begin{definition}[Ideal PPM instrument]\label{def:instrument}
+For independent commuting signed Paulis \(\Lb_1,\dots,\Lb_r\) and an outcome string
+\(m\in\{0,1\}^{r}\), set
+\[
+  \Pi_m:=\prod_{i=1}^{r}\frac{I+(-1)^{m_i}\Lb_i}{2},
+  \qquad
+  \mathcal{I}_m(\rho):=\Pi_m\,\rho\,\Pi_m .
+\]
+\end{definition}
+
+\begin{lemma}
+Each \(\Pi_m\) is an orthogonal projector, the \(\Pi_m\) are mutually orthogonal, \(\sum_m\Pi_m=I\),
+and \(\sum_m\mathcal{I}_m\) is trace preserving. The outcome probability is \(\operatorname{tr}
+\mathcal{I}_m(\rho)\); using subnormalised states avoids dividing by zero.
+\end{lemma}
+
+\begin{definition}[The target theorem]\label{def:target}
+Write \(\mathsf{runGadget}_m\) for the composite: initialise \(\Ec\) in \(\lvert0\rangle\); measure the
+merged checks, obtaining a syndrome; project onto the recorded outcomes; measure \(\Ec\) in the
+declared basis; discard \(\Ec\); apply the Pauli-frame correction. Then
+\[
+  \mathsf{algebraicPPMCorrect}:\qquad
+  \mathsf{runGadget}_m\big|_{\text{code space}} \;=\; \mathcal{I}_m\big|_{\text{code space}} .
+\]
+\end{definition}
+
+Until \cref{def:target} is proved, no result in this development should be called ``PPM
+correctness''. Our \(\mathsf{exactLogicalImage}\) is a necessary condition for it, and the honest name
+for what the checker currently certifies is \emph{ideal structural realisation}.
+
+\subsection{Out of scope, explicitly}\label{sec:outofscope}
+
+\begin{center}
+\begin{tabular}{@{}lp{9.3cm}@{}}
+\toprule
+Obligation & Status here\\
+\midrule
+merged distance \(\tilde d=\Theta(d)\) & not checked; certified in the literature via small-set
+soundness \(\rho_d\ge\max(\wcol\Ph_1^{(X)},\wcol\Ph_1^{(Z)})\)\\
+small-set soundness of \(\dd_1\) & not checked; \(\wcol\)-side conditions are checkable, the
+soundness itself is not cheap\\
+\(\tau_s=\Theta(d)\) rounds & not modelled\\
+decoder correctness & not modelled\\
+noisy fault tolerance & not modelled\\
+qLDPC \emph{family} bound & separate theorem per construction; the checker only sees
+\(\mathsf{degreeBudgetOK}\,B\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+% =====================================================================
+\input{examples}
+% =====================================================================
+
+% =====================================================================
+\section{Organisation of the Lean development}\label{sec:lean}
+% =====================================================================
+
+\subsection{The carrier}
+
+The single most important structural change relative to the current \textsc{FormalRV} code is to stop
+carrying \emph{one flat symplectic matrix} for the merged code. Rank identities such as
+\cref{prop:rankclause} are sector-sensitive: computing them on a flat carrier conflates the \(X\) and
+\(Z\) sectors and produces wrong numbers. The carrier must expose the blocks of
+\labelcref{eq:merged-symp} separately, and the logical space must be the \emph{quotient}
+\labelcref{eq:xlogical}, not a matrix.
+
+\begin{lstlisting}[style=leanstyle]
+/-- The X-logical space as a quotient, not a matrix. -/
+def XLogicalSpace (C : CSSCode n) := LinearMap.ker C.Hz -- quotient by --
+  C.xStabSubspace
+
+/-- The measured map: an ancilla redundancy to the logical it reveals. -/
+def measuredMap (g : SurgeryGadget C) :
+    LinearMap.ker g.d1 ->L[GF2] XLogicalSpace C :=
+  -- u |-> [ Phi_1 u ]
+\end{lstlisting}
+
+\subsection{Proof plan}
+
+\begin{enumerate}[leftmargin=1.9em]
+\item \lean{dataOnly\_rowspace} --- \cref{thm:dataonly}.
+\item \lean{crossCondition\_implies\_logical} --- \cref{lem:welldef}; makes \lean{measuredMap} typecheck.
+\item \lean{crossCondition\_solvable\_iff} --- \cref{thm:solvability}.
+\item \lean{measuredMap\_range\_eq} --- \(\mathsf{exactLogicalImage}\), replacing the rank clause.
+\item \lean{recipe\_sound} --- \cref{prop:recipe}, two witnesses.
+\item \lean{rankClause\_iff\_kernelFaithful} --- \cref{prop:rankclause}; keeps the old clause as an
+      \emph{optional} efficiency predicate rather than deleting it.
+\item \lean{graphGadget\_master} --- \cref{thm:master}: for a gadget in normal form, \(h=c\) and
+      \(\im\meas=\operatorname{span}\{[L_i]\}\) hold \emph{by construction}. This is the lemma that
+      makes the compiler's output correct-by-construction rather than merely checkable.
+\item \lean{locality\_rejects\_direct\_write} --- \cref{thm:rejector}, together with the fake gadget
+      as a negative control.
+\item \lean{rank\_merged\_eq} and \lean{ktilde\_eq} --- \cref{thm:ranks}, including the \(r_Z\) term.
+\item \lean{signedPauli\_conj} / \lean{signedPauli\_frame} --- the sign transport of \cref{sec:signs}.
+\item \lean{ideal\_merge\_split\_eq\_ppmInstrument} --- \cref{def:target}.
+\item \lean{directSum\_measuredMap} and \lean{directSum\_degree\_bound} --- \cref{prop:degree}.
+\item \lean{transport\_sound} --- \cref{thm:transport}.
+\item \lean{bridge\_sound}; \lean{punctureAugment\_kernel\_exact}; \lean{thickening\_preserves\_measuredMap}.
+\item \emph{then, and only then}: soundness, dressed distance, schedule, decoder.
+\end{enumerate}
+
+\subsection{Priority order}
+
+\begin{enumerate}[leftmargin=1.9em]
+\item Replace the flat carrier by explicit \(X\)/\(Z\) sectors and quotient logical spaces.
+\item Implement \lean{measuredMap}; replace the rank clause by range equality.
+\item Repair the recipe to \((v,u)\) witnesses, and add the locality clause with the fake gadget as a
+      negative control.
+\item Add signed Paulis and the ideal-instrument theorem.
+\item Direct-sum composition with the overlap-load bound.
+\item Adopt the seed \(\to\) transport \(\to\) bridge architecture of \cite{ZhengEtAl2026CanonicalLP}.
+\item Only then attach soundness, thickening, distance, decoder.
+\end{enumerate}
+
+% =====================================================================
+\section{What the literature provides}\label{sec:lit}
+% =====================================================================
+
+All six sources below are held locally under \texttt{Library/} and were read from source. Line
+references are to those files.
+
+\begin{description}[leftmargin=0pt,style=nextline]
+
+\item[\cite{CowtanHeWilliamsonYoder2025Parallel} --- Parallel logical measurements via quantum code
+surgery.] A general construction for logically disjoint PPMs on \emph{arbitrary} qubit stabiliser
+(not merely CSS) LDPC codes, including mixed Pauli types, at polylogarithmic ancilla overhead and
+\(O(d)\) time independent of \(t\). This is what refutes any blanket claim that ``no general parallel
+construction exists''; the accurate statement is that no general \emph{low-overhead high-rate}
+construction is known.
+
+The pipeline glues three ingredients: a \emph{standard-form logical basis}
+(\(|x_i\cap z_j|=\delta_{ij}\)), which is what buys qubitwise compatibility
+(\cref{prop:standardform}); \emph{brute-force branching}, a depth-\(O(\log t)\) binary tree of
+hypergraph-product ``stickers'' that pushes each representative onto its own leaf with disjoint
+support --- formalised as an iterated mapping cylinder \(\mathrm{cyl}(f)\) whose
+quasi-isomorphism (Weibel~1.5.6) is what proves ``no new logicals''; and \emph{gauging} graph gadgets
+glued to the leaves, joined by \emph{universal adapters} so a product is measured without measuring
+any factor. For us the mapping-cylinder step is the interesting one: it is a composition theorem of
+exactly the shape \cref{sec:composition} wants, and its correctness is homological rather than
+computational.
+
+\emph{Caveat}: the paper never writes a measured map and never states a measured-space equality; its
+closest object is the desideratum ``\(\Gc\) is connected'', cited to
+\cite{WilliamsonYoder2024Gauging,SwaroopEtAl2024Adapters} and not proved there. In our frame that
+desideratum is exactly \(\dim\Ker(H'_X)^{T}=1\) with \(\im\meas=\operatorname{span}\{[\Zb]\}\).
+
+\item[\cite{ZhengJiangXu2025HighRate} --- High-rate surgery.] Shared ancillas, with the measured space
+given as \(M=\Gamma_1(\Ker\dd_1^{\Ac})\subseteq S_X\oplus L_X\) and measured logicals
+\(M_L=M\cap L_X\). This is the abstract semantics our checker should target, stated as a lemma.
+\emph{Caveat}: the lemma is attributed to \cite{IdeEtAl2025} and is \emph{not proved in this source} ---
+if we cite the image statement, we are citing Ide et al.
+
+\item[\cite{GuEtAl2026QGPU} --- QGPU.] Parallel logic for product and clustered-cyclic codes via
+\emph{product connection codes}: take the auxiliary system to be a second copy of the data code and the
+connection maps to be the checks of a second LP code of the same size. Writes the measured count as
+\(\dim B(f_1)[\Ker B(\dd_1)]\). Per surgery round, \(2N\) auxiliary qubits, \emph{independent of the
+number of PPMs in the round}. \emph{Caveat}: \(Z\)-type only; the transversality that identifies its
+count with \(\dim\im\meas\) is asserted with ``clearly''.
+
+\item[\cite{CainXu2026Shor10k} --- Shor with reconfigurable atomic qubits.] Contains the merged CSS
+matrices and the low-/high-rate distinction in the exact form we use, plus LP-specific data: a
+low-weight canonical logical basis, and automorphism reduction to \(112\)/\(144\) distinct gadgets for
+the memory codes. \emph{Caveat}: it is an architecture paper --- zero theorem, lemma or proof
+environments in the whole source. Its own costed architectures use \emph{low-rate}, serial surgery.
+
+\item[\cite{ZhengEtAl2026CanonicalLP} --- Logical computation with canonical LP codes.] The best
+architectural target for a formalisation: reusable seed gadgets, automorphism transport, bridges,
+puncture/augmentation, thickening, and an explicit finite \emph{desiderata} definition. Symmetry
+reduces the design problem to \(r_A\) seed gadgets, \(r_A=2\) and \(4\) for the two headline codes.
+Most large constructions become applications of generic composition theorems rather than large matrix
+computations. \emph{Caveats}: distances are upper bounds only; the seed gadgets address the canonical
+sector, not all logical qubits; the headline seed-count theorem carries no proof in the source; and
+non-triviality of \(\Ph_1(\Ker\dd_1)\) is \emph{assumed}.
+
+\item[\cite{YuanEtAl2026Parsimonious} --- Parsimonious qLDPC code surgery.] Improves the ancilla
+overhead for a single measurement and for parallel measurement, updating the older \(\log^3\)
+statements. The improvement is graph-theoretic sparsification; the algebraic frame is unchanged, which
+is exactly why a checker written against \(\meas\) is not invalidated by it.
+
+\end{description}
+
+\paragraph{The accurate summary.} \emph{General parallel constructions exist, at polylogarithmic
+overhead. No general, low-overhead, high-rate construction is known for arbitrary mixed commuting PPMs
+on arbitrary qLDPC codes. For structured families --- products, clustered-cyclic codes, canonical LP
+codes --- low-overhead high-rate constructions do exist.}
+
+% =====================================================================
+\section*{Acknowledgement of corrections}
+% =====================================================================
+\addcontentsline{toc}{section}{Acknowledgement of corrections}
+
+These notes correct five claims made in earlier drafts, recorded here so they are not silently
+reintroduced:
+\begin{enumerate}[leftmargin=1.9em]
+\item the data-only subgroup omitted its \(\rowsp H_X\) summand (\cref{thm:dataonly});
+\item the rank identity was proposed as the correctness clause, when it is strictly stronger and is
+      about efficiency (\cref{prop:rankclause});
+\item the decode recipe was stated with one witness (\cref{prop:recipe});
+\item ``the shared \(f_Z\) couples the components'' --- false; the coupling is in degree
+      (\cref{warn:fz});
+\item ``the cycle basis is for isotropy, not distance'' --- too narrow (\cref{sec:cyclerole});
+\item ``the shape clause rejects the fake gadget'' --- false (\cref{rem:shape-retract}); shape keeps
+      the semantic clause \emph{non-vacuous}, and the actual rejector is the locality clause
+      \(\wrow(f'_X)\le1\) (\cref{thm:rejector}).
+\end{enumerate}
+It adds three things earlier drafts lacked entirely: signed Paulis (\cref{sec:signs}), an
+instrument-level specification of release (\cref{sec:instrument}), and the locality clause. The last
+of these is the note's main technical observation: the ``one-to-one'' hypothesis that
+\cite{CainXu2026Shor10k} states as a scoping preference is in fact necessary for any checker built on
+this frame to be sound.
+
+\bibliographystyle{plain}
+\bibliography{refs}
+
+\end{document}

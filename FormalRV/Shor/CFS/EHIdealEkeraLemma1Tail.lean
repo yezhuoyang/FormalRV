@@ -655,3 +655,5 @@ theorem IdealLemma2BalancedPlus_of_card (ℓ m d τ Δ tE : ℕ)
 #verify_clean badTauMassPlus_le_inverse_square_tail
 
 end FormalRV.CFS
+
+#verify_clean FormalRV.CFS.idealFirstRegMarginalPlus_eq

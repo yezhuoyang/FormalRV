@@ -125,6 +125,9 @@ honest status):
 | [`Codegen/`](FormalRV/Codegen) | the verified QASM / device-program emitters |
 
 Files are named for their content and kept small (topical modules behind a `<Name>.lean` umbrella).
+Name tokens like `Real`, `Faithful`, `Measured`, `Coherent`, `Ideal`, and `Weld` are **load-bearing
+audit vocabulary**, not informal labels — see [`GLOSSARY.md`](GLOSSARY.md) for the controlled
+vocabulary and naming conventions.
 
 ## Per-paper audit — claim vs. verified
 
@@ -145,7 +148,7 @@ implementation + scheduling** and imports *only* general code — never another 
 |---|---|---|
 | [`CainXu2026`](FormalRV/Audit/CainXu2026) (focus) — [2603.28627](https://arxiv.org/abs/2603.28627) | RSA-2048 in ~10⁴ qubits, ~1 week | ✅ modexp PRESERVES the LP code (induction, scale-free) + LP-surgery gadget + lower≤upper soundness + verified resource upper bound + 10⁹-PPM schedule; ➗ k DERIVED from matrices, Eqs E3/E4/E9; ⬜ factory-sharing/parallelism gaps sized |
 | [`GidneyEkera2021`](FormalRV/Audit/GidneyEkera2021) — [1905.09749](https://arxiv.org/abs/1905.09749) | 20M qubits, ~8 h | ✅ from-\|0…0⟩ circuit FACTORS at the paper's Toffoli count (`ge2021_measuredUnaryPCSC_fused_factors_at_paper_count`) + end-to-end (`ge2021_from_zero_end_to_end`, rests on `EHNoWrap`); ✅ finite-zone invariants + 19.44M ≤ 20M ceiling. Headlines: [`Audit/HEADLINES.lean`](FormalRV/Audit/HEADLINES.lean) |
-| [`Gidney2025`](FormalRV/Audit/Gidney2025) — [2505.15917](https://arxiv.org/abs/2505.15917) | <1M qubits, <1 week | ✅ CFS residue-arithmetic engine axiom-clean; ✅ EH arc welded end-to-end (`gidney25_welded_EH_end_to_end_unconditional`) + efficient oracle factors ∧ costs exact Toffoli (`…claim2_ledger_unified`); ✅ tally 897,864 < 10⁶; ⬜ deferred-measurement schedule + Assumption 1/2 named |
+| [`Gidney2025`](FormalRV/Audit/Gidney2025) — [2505.15917](https://arxiv.org/abs/2505.15917) | <1M qubits, <1 week | ✅ CFS residue-arithmetic engine axiom-clean; ✅ per-loop modexp chain (loop1–4, unloop2/3) value-proved with non-vacuity witnesses; ✅ efficient oracle factors ∧ costs exact Toffoli (`…claim2_ledger_unified`, conditional on Assumption 2, counts the COHERENT oracle); ✅ tally 897,864 < 10⁶; ❌ **no end-to-end correctness claim** — the former headline `gidney25_welded_EH_end_to_end_unconditional` was WITHDRAWN 2026-07-25 as vacuous (hypotheses jointly unsatisfiable; `S`/`eps` typed `Nat` where the paper has reals in (0,1)); ⬜ deferred-measurement schedule + Assumption 1/2 named |
 | [`Pinnacle`](FormalRV/Audit/Pinnacle) (webster-2026) — [2602.11457](https://arxiv.org/abs/2602.11457) | RSA-2048 in <100k qubits | ➗ GB code k=12 DERIVED from matrices ([[72,12,6]]); ✅ RSA instance recorded; ⬜ measurement gadget / magic engine / <100k bound (roadmap, OPEN) |
 | [`Babbush2026`](FormalRV/Audit/Babbush2026) — [2603.28846](https://arxiv.org/abs/2603.28846) | ECC-256 in <500k qubits, 18–23 min | ✅ shared bound (confirms modulus-agnostic L1); ➗ verified magic-state spacetime floor; ⬜ first non-RSA, end-to-end OPEN |
 | [`Xu2024`](FormalRV/Audit/Xu2024) — [2308.08648](https://arxiv.org/abs/2308.08648) | constant-overhead FTQC, 24 ms cycle | ➗ the 24,000× cycle-time outlier cross-check; ⬜ tuple (the arch the neutral-atom demo realizes) |

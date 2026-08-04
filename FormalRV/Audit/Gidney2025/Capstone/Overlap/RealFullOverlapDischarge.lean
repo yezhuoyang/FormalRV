@@ -117,11 +117,11 @@ open scoped BigOperators ComplexConjugate
     with the OUR bases `ourBIdeal` / `ourBAct` (pinned at `ourReadout`). -/
 noncomputable def ourFullSeedOverlapXY
     (Pcount w4 numWin4 trunc accResult : Nat) (Tf : Nat → Nat → Nat) (yOf : Nat → Nat)
-    (g h N d t nx ny W : Nat) : Complex :=
+    (g h N d D nx ny W : Nat) : Complex :=
   Finset.sum Finset.univ (fun x : Fin (2 ^ nx) => Finset.sum Finset.univ (fun y : Fin (2 ^ ny) =>
-    Finset.sum Finset.univ (fun p2 : Fin (N / 2 ^ t) =>
-      conj (maskedIdeal (N / 2 ^ t) (ourBIdeal g h N x.val y.val) W p2)
-        * maskedIdeal (N / 2 ^ t)
+    Finset.sum Finset.univ (fun p2 : Fin D =>
+      conj (maskedIdeal D (ourBIdeal g h N x.val y.val) W p2)
+        * maskedIdeal D
             (ourBAct Pcount w4 numWin4 trunc accResult Tf yOf d x.val y.val) W p2)))
 
 /-- **The OUR per-branch-pair f_to_vec overlap indicator** (the ONE circuit-specific
@@ -154,10 +154,10 @@ def OurBranchPairIndicator
 theorem ourRealFullOverlap_eq_XY_of_branch
     (dim : Nat) (accBase n : Nat) (psiOut : Nat → Nat → Nat → (Nat → Bool))
     (Pcount w4 numWin4 trunc accResult : Nat) (Tf : Nat → Nat → Nat) (yOf : Nat → Nat)
-    (g h N d t nx ny W : Nat) (hW : 0 < W)
-    (hfa : ∀ x y, x < 2 ^ nx → y < 2 ^ ny → ourBIdeal g h N x y + W ≤ N / 2 ^ t)
+    (g h N d D nx ny W : Nat) (hW : 0 < W)
+    (hfa : ∀ x y, x < 2 ^ nx → y < 2 ^ ny → ourBIdeal g h N x y + W ≤ D)
     (hfb : ∀ x y, x < 2 ^ nx → y < 2 ^ ny →
-      ourBAct Pcount w4 numWin4 trunc accResult Tf yOf d x y + W ≤ N / 2 ^ t)
+      ourBAct Pcount w4 numWin4 trunc accResult Tf yOf d x y + W ≤ D)
     (hdist : ∀ x y, x < 2 ^ nx → y < 2 ^ ny →
       Nat.dist (ourBIdeal g h N x y) (ourBAct Pcount w4 numWin4 trunc accResult Tf yOf d x y) ≤ W)
     (hbranch : OurBranchPairIndicator dim accBase n psiOut Pcount w4 numWin4 trunc accResult
@@ -173,7 +173,7 @@ theorem ourRealFullOverlap_eq_XY_of_branch
               Finset.sum (Finset.range W) (fun s =>
                 HSMul.hSMul (ehAmp W)
                   (f_to_vec dim (psiOut x'.val y'.val s))))) i 0))
-      = ourFullSeedOverlapXY Pcount w4 numWin4 trunc accResult Tf yOf g h N d t nx ny W := by
+      = ourFullSeedOverlapXY Pcount w4 numWin4 trunc accResult Tf yOf g h N d D nx ny W := by
   -- STEP 1: expand the overlap into the 6-fold branch sum (GENERIC, `inner_triple_expand`).
   rw [inner_triple_expand
     (fun x y s' => HSMul.hSMul (ehAmp W)
@@ -223,7 +223,7 @@ theorem ourRealFullOverlap_eq_XY_of_branch
     · exact_mod_cast (ne_of_gt hW)
     · exact_mod_cast (ne_of_gt hW)
   -- RHS reduces per branch via masked_amplitude_identity_dist (GENERIC).
-  have hRHS : ourFullSeedOverlapXY Pcount w4 numWin4 trunc accResult Tf yOf g h N d t nx ny W
+  have hRHS : ourFullSeedOverlapXY Pcount w4 numWin4 trunc accResult Tf yOf g h N d D nx ny W
       = Finset.sum Finset.univ (fun x : Fin (2 ^ nx) => Finset.sum Finset.univ (fun y : Fin (2 ^ ny) =>
           ((W - Nat.dist (ourBIdeal g h N x.val y.val)
             (ourBAct Pcount w4 numWin4 trunc accResult Tf yOf d x.val y.val) : Nat) : Complex) / W)) := by
@@ -341,15 +341,15 @@ theorem ourRealFullOverlap_eq_XY_of_branch
     `ourReadout`.  Pure abstract-to-abstract reindex (`Finset.sum_nbij'`). -/
 theorem ourFullSeedOverlapXY_eq_fullSeedOverlap
     (Pcount w4 numWin4 trunc accResult : Nat) (Tf : Nat → Nat → Nat) (yOf : Nat → Nat)
-    (g h N d t nx ny W : Nat) :
-    ourFullSeedOverlapXY Pcount w4 numWin4 trunc accResult Tf yOf g h N d t nx ny W
-      = ourFullSeedOverlap Pcount w4 numWin4 trunc accResult Tf yOf g h N d t nx ny W := by
+    (g h N d D nx ny W : Nat) :
+    ourFullSeedOverlapXY Pcount w4 numWin4 trunc accResult Tf yOf g h N d D nx ny W
+      = ourFullSeedOverlap Pcount w4 numWin4 trunc accResult Tf yOf g h N d D nx ny W := by
   unfold ourFullSeedOverlapXY ourFullSeedOverlap ehFullSeedOverlap
   rw [Fintype.sum_prod_type]
   rw [Fintype.sum_prod_type (f := fun q : Prod (Fin (2 ^ nx)) (Fin (2 ^ ny)) =>
-    Finset.sum Finset.univ (fun p2 : Fin (N / 2 ^ t) =>
-      conj (maskedIdeal (N / 2 ^ t) (ourBIdeal g h N q.1.val q.2.val) W p2)
-        * maskedIdeal (N / 2 ^ t)
+    Finset.sum Finset.univ (fun p2 : Fin D =>
+      conj (maskedIdeal D (ourBIdeal g h N q.1.val q.2.val) W p2)
+        * maskedIdeal D
             (ourBAct Pcount w4 numWin4 trunc accResult Tf yOf d q.1.val q.2.val) W p2)) |>.symm]
   refine (Finset.sum_nbij'
     (i := fun q : Prod (Fin (2 ^ nx)) (Fin (2 ^ ny)) =>
@@ -388,21 +388,21 @@ theorem ourFullSeedOverlapXY_eq_fullSeedOverlap
 theorem our_realFullOverlap_pin_of_branch
     (dim : Nat) (accBase n : Nat) (psiOut : Nat → Nat → Nat → (Nat → Bool))
     (Pcount w4 numWin4 trunc accResult : Nat) (Tf : Nat → Nat → Nat) (yOf : Nat → Nat)
-    (g h N d t nx ny W : Nat) (hW : 0 < W)
-    (hfa : ∀ x y, x < 2 ^ nx → y < 2 ^ ny → ourBIdeal g h N x y + W ≤ N / 2 ^ t)
+    (g h N d D nx ny W : Nat) (hW : 0 < W)
+    (hfa : ∀ x y, x < 2 ^ nx → y < 2 ^ ny → ourBIdeal g h N x y + W ≤ D)
     (hfb : ∀ x y, x < 2 ^ nx → y < 2 ^ ny →
-      ourBAct Pcount w4 numWin4 trunc accResult Tf yOf d x y + W ≤ N / 2 ^ t)
+      ourBAct Pcount w4 numWin4 trunc accResult Tf yOf d x y + W ≤ D)
     (hdist : ∀ x y, x < 2 ^ nx → y < 2 ^ ny →
       Nat.dist (ourBIdeal g h N x y) (ourBAct Pcount w4 numWin4 trunc accResult Tf yOf d x y) ≤ W)
     (hbranch : OurBranchPairIndicator dim accBase n psiOut Pcount w4 numWin4 trunc accResult
         Tf yOf g h N d nx ny W) :
     RealFullOverlapPin dim accBase n psiOut Pcount w4 numWin4 trunc accResult Tf yOf
-      g h N d t nx ny W := by
+      g h N d D nx ny W := by
   unfold RealFullOverlapPin
   rw [ourRealFullOverlap_eq_XY_of_branch dim accBase n psiOut Pcount w4 numWin4 trunc accResult
-      Tf yOf g h N d t nx ny W hW hfa hfb hdist hbranch]
+      Tf yOf g h N d D nx ny W hW hfa hfb hdist hbranch]
   exact ourFullSeedOverlapXY_eq_fullSeedOverlap Pcount w4 numWin4 trunc accResult Tf yOf
-    g h N d t nx ny W
+    g h N d D nx ny W
 
 /-============================================================================
   PART 4 -- THE OUR PER-BRANCH-PAIR INDICATOR `hbranch`, PROVEN from OUR STEP-A /
@@ -582,11 +582,8 @@ theorem ourBranchPairIndicator_of_readoffs
 theorem our_realFullOverlap_pin_holds
     (dim accBase n : Nat) (psiOut : Nat → Nat → Nat → (Nat → Bool))
     (Pcount w4 numWin4 trunc accResult : Nat) (Tf : Nat → Nat → Nat) (yOf : Nat → Nat)
-    (g h N d t nx ny W : Nat) (hW : 0 < W)
+    (g h N d nx ny W : Nat) (hW : 0 < W)
     (hband : accBase + (n + 1) ≤ dim)
-    (hfa : ∀ x y, x < 2 ^ nx → y < 2 ^ ny → ourBIdeal g h N x y + W ≤ N / 2 ^ t)
-    (hfb : ∀ x y, x < 2 ^ nx → y < 2 ^ ny →
-      ourBAct Pcount w4 numWin4 trunc accResult Tf yOf d x y + W ≤ N / 2 ^ t)
     (hdist : ∀ x y, x < 2 ^ nx → y < 2 ^ ny →
       Nat.dist (ourBIdeal g h N x y) (ourBAct Pcount w4 numWin4 trunc accResult Tf yOf d x y) ≤ W)
     -- STEP-4: psi's Q_result bits = bits of s + ourBAct, PINNED at ourReadout:
@@ -605,9 +602,12 @@ theorem our_realFullOverlap_pin_holds
           ourPhiBodyOut accBase n g h N d psiOut x y s' p = psiOut x' y' s p) →
       x + 2 ^ nx * y = x' + 2 ^ nx * y') :
     RealFullOverlapPin dim accBase n psiOut Pcount w4 numWin4 trunc accResult Tf yOf
-      g h N d t nx ny W :=
+      g h N d (2 ^ (n + 1)) nx ny W :=
   our_realFullOverlap_pin_of_branch dim accBase n psiOut Pcount w4 numWin4 trunc accResult
-    Tf yOf g h N d t nx ny W hW hfa hfb hdist
+    Tf yOf g h N d (2 ^ (n + 1)) nx ny W hW
+    (fun x y hx hy => fit_of_seedFit hW (fun s hs => hfitPhi x y s hx hy hs))
+    (fun x y hx hy => fit_of_seedFit hW (fun s hs => hfitPsi x y s hx hy hs))
+    hdist
     (ourBranchPairIndicator_of_readoffs dim accBase n psiOut Pcount w4 numWin4 trunc accResult
       Tf yOf g h N d nx ny W hband hQpsi hfitPhi hfitPsi hswap hExpAgree)
 

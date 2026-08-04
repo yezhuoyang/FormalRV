@@ -112,3 +112,7 @@ theorem ehCfsGoodOutcomesPlus_eq (ℓ m d : ℕ) :
 #verify_clean ehCfsGoodOutcomesPlus_eq
 
 end FormalRV.CFS
+
+#verify_clean FormalRV.CFS.ehCfsMemGoodOutcomesPlus_lt
+#verify_clean FormalRV.CFS.kReflect_lt
+#verify_clean FormalRV.CFS.abs_bmod_neg

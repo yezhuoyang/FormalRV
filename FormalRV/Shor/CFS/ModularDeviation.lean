@@ -133,3 +133,12 @@ theorem modDev_chain (N : ℕ) (hN : 0 < N) (s : ℕ → ℕ) :
 #verify_clean modDev_chain
 
 end FormalRV.CFS
+
+#verify_clean FormalRV.CFS.fwdDist_lt
+#verify_clean FormalRV.CFS.fwdDist_self
+#verify_clean FormalRV.CFS.fwdDist_add
+#verify_clean FormalRV.CFS.mod_lt_two_mul
+#verify_clean FormalRV.CFS.fwdDist_antipodal
+#verify_clean FormalRV.CFS.fwdDist_eq_zero_iff
+#verify_clean FormalRV.CFS.modDev_self
+#verify_clean FormalRV.CFS.modDev_comm

@@ -137,3 +137,9 @@ theorem residue_modexp_exact_of_lt (g e N L : Nat) (hN : 2 ≤ N) {m : Nat} (hm 
 #verify_clean modexpProd_eq_prod
 
 end FormalRV.CFS
+
+#verify_clean FormalRV.CFS.residue_no_wraparound
+#verify_clean FormalRV.CFS.mod_two_pow_succ
+#verify_clean FormalRV.CFS.modexpProd_le
+#verify_clean FormalRV.CFS.modexpProd_lt_pow
+#verify_clean FormalRV.CFS.residue_modexp_exact

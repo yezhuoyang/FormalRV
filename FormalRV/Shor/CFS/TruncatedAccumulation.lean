@@ -139,3 +139,9 @@ theorem modDev_truncAcc_normalized (N : ℕ) (hN : 0 < N) (s : ℕ → ℕ) (t f
 #verify_clean modDev_truncAcc_normalized
 
 end FormalRV.CFS
+
+#verify_clean FormalRV.CFS.fwdDist_cast
+#verify_clean FormalRV.CFS.fwdDist_add_right
+#verify_clean FormalRV.CFS.modDev_zero_le
+#verify_clean FormalRV.CFS.truncShift_le
+#verify_clean FormalRV.CFS.sub_truncShift_lt

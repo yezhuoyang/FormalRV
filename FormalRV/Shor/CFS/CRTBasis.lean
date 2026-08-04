@@ -80,3 +80,5 @@ theorem residue_modexp_via_crt_explicit (g e N : ℕ) (hN : 2 ≤ N) {m : ℕ} (
 #verify_clean residue_modexp_via_crt_explicit
 
 end FormalRV.CFS
+
+#verify_clean FormalRV.CFS.Lhat_coprime

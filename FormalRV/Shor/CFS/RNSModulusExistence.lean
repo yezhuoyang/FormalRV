@@ -141,3 +141,10 @@ theorem unboundedRNSModulus_of_lt_two_pow (N m f : ℕ) (h1N : 1 < N) (hf : 2 ^ 
 #verify_clean smallPrimeRNSModulus_imp_unbounded
 
 end FormalRV.CFS
+
+#verify_clean FormalRV.CFS.nextPrime1_spec
+#verify_clean FormalRV.CFS.seqPrime1_prime
+#verify_clean FormalRV.CFS.seqPrime1_modEq
+#verify_clean FormalRV.CFS.seqPrime1_lt_succ
+#verify_clean FormalRV.CFS.seqPrime1_strictMono
+#verify_clean FormalRV.CFS.seqPrime1_gt

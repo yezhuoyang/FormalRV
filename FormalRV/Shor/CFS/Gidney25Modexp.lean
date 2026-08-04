@@ -300,3 +300,12 @@ theorem gidney25ApproxModexp_readout (P : Nat → Nat) (ainvss : Nat → Nat →
         adder_input_F_target (accBits + 1) 0 V i, decide_eq_true hi, Bool.true_and]
 
 end FormalRV.CFS
+
+#verify_clean FormalRV.CFS.gidney25ApproxModexp_tcount
+#verify_clean FormalRV.CFS.gidney25_residue_bit
+#verify_clean FormalRV.CFS.loop4Val_map_eq_maskedDot
+#verify_clean FormalRV.CFS.gidney25ApproxModexp_value
+#verify_clean FormalRV.CFS.maskedDotVal_lt
+#verify_clean FormalRV.CFS.maskedDotVal_filter_nonzero
+#verify_clean FormalRV.CFS.adder_input_F_target
+#verify_clean FormalRV.CFS.gidney25ApproxModexp_readout

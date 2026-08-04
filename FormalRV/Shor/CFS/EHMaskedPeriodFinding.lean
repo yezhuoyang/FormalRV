@@ -132,3 +132,5 @@ theorem ehMasked_contract_consistent : Nonempty GidneyAssumption2MaskedPeriodFin
 #verify_clean ehMasked_contract_consistent
 
 end FormalRV.CFS.EHMaskedPeriodFinding
+
+#verify_clean FormalRV.CFS.EHMaskedPeriodFinding.ehIdealGoodPairProb_nonneg

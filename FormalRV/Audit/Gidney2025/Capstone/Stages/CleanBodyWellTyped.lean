@@ -73,6 +73,10 @@
   ASCII-only comments.  NOT wired into any aggregate root; does NOT edit any existing theorem.
 -/
 import FormalRV.Verifier.ProofGate
+-- ★ The FIRST `FormalRV.Contract` import anywhere under `Audit/Gidney2025/` (0 of 111 modules used
+-- the obligation layer before this).  Here it buys the generic LOOP rule; the rest of the
+-- vocabulary migration is a separate, larger job.
+import FormalRV.Contract.Transfer
 import FormalRV.Audit.Gidney2025.Modexp.PerPrimeRev.PerPrimeBodyFullRev
 import FormalRV.Audit.Gidney2025.Capstone.CleanUpperChain
 import FormalRV.Audit.Gidney2025.Modexp.Loop4Coh.ContigReduceFullRev
@@ -508,22 +512,23 @@ theorem copyResidueUp_swapOffQBand (W srcBase qResBase accBase n : Nat)
   -- CX (srcBase + k) (qResBase + k).  p is in the band, hence p < qResBase and (band disjoint
   -- from src) p is not any srcBase + k.  So p is avoided.
   unfold copyResidueUp FormalRV.Audit.Gidney2025.RealModexpPerWindow.copyWindowTo
-  -- prove Avoids over the foldl by induction on the window list.
+  -- Avoids over the foldl.  ★ ONE CITATION of `Contract.Transfer` §4b's loop rule, not an
+  -- induction: `invariant_foldRun_mem` is the generic "an invariant survives a fold, given the
+  -- step only at the indices actually visited" rule.  Note it is instantiated at `S' := Gate` —
+  -- the accumulated TERM — so the rule crosses a SYNTACTIC fold here, while GE2021 spends the same
+  -- rule on state folds.  The `k ∈ L` guard is exactly why the generic form carries one.
   have key : ∀ (L : List Nat) (g0 : Gate),
       Avoids p g0 →
       (∀ k, k ∈ L → p ≠ srcBase + k ∧ p ≠ qResBase + k) →
       Avoids p (L.foldl (fun g k => Gate.seq g (Gate.CX (srcBase + 0 * W + k) (qResBase + k))) g0) := by
-    intro L
-    induction L with
-    | nil => intro g0 hg0 _; simpa using hg0
-    | cons a t ih =>
-      intro g0 hg0 hne
-      simp only [List.foldl_cons]
-      apply ih
-      · refine ⟨hg0, ?_, ?_⟩
-        · have := (hne a (by simp)).1; simpa using this
-        · exact (hne a (by simp)).2
-      · intro k hk; exact hne k (by simp [hk])
+    intro L g0 hg0 hne
+    refine FormalRV.Contract.invariant_foldRun_mem (S' := Gate)
+      (step := fun k g => Gate.seq g (Gate.CX (srcBase + 0 * W + k) (qResBase + k)))
+      (inv := Avoids p) L ?_ g0 hg0
+    intro k hk g hg
+    refine ⟨hg, ?_, ?_⟩
+    · have := (hne k hk).1; simpa using this
+    · exact (hne k hk).2
   have hp' : accBase ≤ p ∧ p < accBase + (n + 1) := hp
   refine key (List.range W) Gate.I trivial (fun k hk => ?_)
   have hkW : k < W := List.mem_range.mp hk

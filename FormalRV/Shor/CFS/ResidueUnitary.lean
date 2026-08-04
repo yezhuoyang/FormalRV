@@ -72,3 +72,7 @@ theorem residueGate_unitary_computes_residue (w bits numWin pj g N e m dim : Nat
    (residueGate_verified w bits numWin pj g N e m ainvs hw hbits hpj1 hpj2 hinv).1⟩
 
 end FormalRV.CFS
+
+#verify_clean FormalRV.CFS.windowedModNMulInPlaceSeq_wellTyped
+#verify_clean FormalRV.CFS.residueGate_uc_eval
+#verify_clean FormalRV.CFS.residueGate_unitary_computes_residue

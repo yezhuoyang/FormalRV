@@ -323,3 +323,11 @@ theorem selectTruncModexp_maskedApprox_projection (P : Nat → Nat) (ainvss : Na
 #verify_clean selectTruncModexp_maskedApprox_projection
 
 end FormalRV.CFS
+
+#verify_clean FormalRV.CFS.maskedDotVal_seed_eq
+#verify_clean FormalRV.CFS.matchesExpB_of_bits
+#verify_clean FormalRV.CFS.decodeExp_of_expBits
+#verify_clean FormalRV.CFS.selectTruncSeedInput_agree
+#verify_clean FormalRV.CFS.selectTruncSeedInput_scratch
+#verify_clean FormalRV.CFS.selectTruncSeedInput_decode
+#verify_clean FormalRV.CFS.winFin_val_image

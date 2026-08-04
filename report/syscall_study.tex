@@ -1,0 +1,563 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+\usepackage{enumitem}
+\usepackage{listings}
+
+\definecolor{codebg}{HTML}{F5F5F7}
+\lstset{basicstyle=\ttfamily\footnotesize,backgroundcolor=\color{codebg},
+        frame=none,breaklines=true,columns=fullflexible,xleftmargin=8pt}
+\newcommand{\lean}[1]{\texttt{\small #1}}
+\newcommand{\PROOF}{{\color{blue!55!black}\textsc{proof}}}
+\newcommand{\EVAL}{{\color{orange!75!black}\textsc{eval}}}
+
+\title{\textbf{Is the system-call + virtual-qubit abstraction a sound model\\
+of surface-code lattice surgery?}\\[4pt]
+\large A neutral audit of \texttt{FormalRV/QEC/Parametric/}}
+\author{Study conducted in the \texttt{FormalRV} Lean~4 repository\\
+\small branch \texttt{refactor/vanilla-shor-program-layer}}
+\date{31 July 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+\textbf{Verdict, up front.} The syscall + virtual-qubit abstraction is a \emph{sound and
+asymptotically exact resource model}, and simultaneously \emph{not} a correctness model. Compared
+against verified lattice surgery \emph{on the same code family}, its space and gate predictions
+carry an additive error of $O(d)$ against a $\Theta(d^2)$ total, so all three of qubits, CNOTs and
+measurement counts converge to the truth as $d$ grows; we give the closed forms and prove two-sided
+bounds. One quantity does \emph{not} converge: the model charges $d$ rounds where the reference
+corpus runs $\lceil 2d/3\rceil$, a persistent factor approaching $3/2$ that \textbf{cannot be
+tuned away}, because $\texttt{roundsPerMerge}\,d = d$ is written into the contract's own obligation
+bundle. We prove three independent \emph{impossibility} results for exact calibration.
+
+\smallskip\noindent
+\textbf{Two findings weigh against the design more heavily than the numbers.} First, the previously
+reported bias pattern (``qubits over-counted $1.25$--$1.35\times$, CNOTs and measurements
+\emph{under}-counted $0.65$--$0.80\times$'') is an artefact of comparing a rotated-code model
+against unrotated-code gadgets; on a single family two of those four biases invert. Second, and
+more seriously, we prove that the predicate admitting the reference gadgets,
+\lean{verify\_surgery\_gadget}, has a conjunct that is a \emph{tautology} on the builder every
+verified gadget in the tree is made by. We exhibit two gadgets that pass the full verifier while
+measuring, respectively, the identity and a stabilizer --- neither is a logical operator. Passing
+the verifier does not mean performing a logical measurement.
+
+\smallskip\noindent
+All claims below are backed by Lean theorems gated with \lean{\#verify\_clean} (48 in
+\lean{Calibration.lean}, 8 in \lean{Arithmetic.lean}, axioms exactly
+\lean{[propext, Quot.sound, Classical.choice]} or a subset). Numbers from \lean{\#eval} are marked
+\EVAL{} and are never used as hypotheses.
+\end{abstract}
+
+\section{The verdict a reader can act on}
+
+\begin{enumerate}[leftmargin=1.5em,itemsep=3pt]
+\item \textbf{Use the model for space and gate counts.} On a fixed code family the relative error
+in physical qubits, CNOTs/round and checks/round vanishes as $d^{-1}$. At the GE2021 distance
+$d=27$ the qubit over-charge is $5d/(2d^2{+}2)\approx 9\%$ and the CNOT over-charge
+$\approx 2.8\%$. This is a usable engineering model.
+
+\item \textbf{Do not use its runtime figures without dividing by $\approx 3/2$} --- or state
+explicitly that you are charging $d$ rounds per merge rather than the admissible minimum
+$\lceil 2d/3\rceil$. This is not tunable (Theorem~T3(i)).
+
+\item \textbf{Never compare across code families.} The model's \lean{PhysSpec} assumes the rotated
+$[[d^2,1,d]]$ patch; the \lean{SurgeryDemo*} corpus uses the unrotated
+$\texttt{surfaceHGP}\,d$ ($d^2{+}(d{-}1)^2$ data qubits). Mixing them inverts the sign of two of
+the four biases (Figure~\ref{fig:cross}).
+
+\item \textbf{Do not read ``passes \lean{verify\_surgery\_gadget}'' as ``measures a logical
+operator''.} Carry \lean{isXLogical}/\lean{isZLogical} separately. This is the study's sharpest
+negative result (\S\ref{sec:t5}).
+
+\item \textbf{Eight results in the tree that license the headline claims are not kernel-checked}
+(\S\ref{sec:native}). We gate that fact with \lean{\#verify\_rejects} so it cannot silently drift.
+\end{enumerate}
+
+\section{The model under study}
+
+A compiler in \lean{FormalRV/QEC/Parametric/} (24 modules, 285 \lean{\#verify\_clean} gates)
+lowers a Pauli-based-measurement program to lattice surgery without choosing a layout:
+\[
+\texttt{PPMProg} \xrightarrow{\ \texttt{compileFlat}\ } \texttt{List LSPhase}
+\xrightarrow{\ \texttt{toPhys}\ } \texttt{PhysProgS},
+\]
+\[
+\texttt{LSPhase} ::= \texttt{request } h \mid \texttt{merge } ax\ ps \mid \texttt{condMerge}\cdots
+\mid \texttt{extract } d \mid \texttt{split} \mid \texttt{release } h \mid \texttt{frame } op \mid
+\texttt{condFrameP}\cdots
+\]
+
+Qubits are virtual. \lean{request}/\lean{release} are system calls: routing channels and ancilla
+patches are \emph{assumed} supplied, conflict-free. Cost comes from two contracts:
+
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+\lean{RoutingSpec} & \lean{ancillaPerMerge : Nat → Nat → Nat}, \lean{roundsPerMerge : Nat → Nat}\\
+\lean{PhysSpec} & \lean{checksPerRound : Nat → Nat → Nat}, \lean{cxPerCheck : Nat}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent The concrete instances studied are \lean{stripRouting} ($k\!\cdot\!d$ routing qubits,
+$d$ rounds) and \lean{rotatedPhys} ($k(d^2{-}1)+1$ checks, fan $4$).
+
+\paragraph{An important correction to the qubit law.}
+\lean{PhysicalResource.physQubits} charges $d^2$ per patch (data only). \lean{CycleModel.lean:15--20}
+records that this was \emph{superseded} by $\texttt{patchQubits}\,d = 2(d{+}1)^2$, which covers data
+\emph{and} syndrome ancillas. Both definitions are still exported and both are still callable; the
+superseded one under-counts by a factor $2.9$ at $d=3$. All figures in this report use the current
+law. A reader using \lean{physQubits} today gets $12$ where the correct model gives $35$.
+
+\section{Method: what is a proof and what is a measurement}
+
+\paragraph{Column \textcircled{1} (rigorous).} For a \lean{SurgeryGadget} $g$, resources are read
+off its merged parity-check matrices --- nothing assumed:
+\[
+\text{qubits}=\texttt{merged\_n}+|\tilde H_X|+|\tilde H_Z|,\quad
+\text{CNOT/rd}=\textstyle\sum\text{row weights},\quad
+\text{meas/rd}=|\tilde H_X|+|\tilde H_Z|,\quad \text{rounds}=\tau_s .
+\]
+These are the repo's own accessors (\lean{SurfaceShorResourceCount}); we prove our \lean{rigCost}
+equal to each of them (\lean{rigCost\_\{qubits,cx,meas,rounds\}\_bridge}), so this is not a second
+opinion. \lean{ExtractionCount} further proves the CNOT and measurement accessors equal to
+independent walks over the \emph{emitted physical circuit}
+(\lean{cxCountC\_extractionRound}, \lean{measCountC\_extractionRound}), unconditionally and
+parametrically.
+
+\paragraph{\textcolor{red!70!black}{Caveat carried throughout.}} The qubit accessor's bridge to the
+emitted circuit (\lean{ExtractionCount:288--294}) carries three undischarged side conditions, and
+no file in the repo discharges them for any corpus gadget. So the CNOT and measurement columns are
+proof-grade against a real circuit; the \emph{qubit} column is a definition whose circuit bridge is
+open. We did not close it.
+
+\paragraph{Column \textcircled{2} (model).} $\texttt{boardQubits}\,k\,d + S.\texttt{ancillaPerMerge}\,k\,d$;
+$P.\texttt{checksPerRound}\,k\,d\cdot P.\texttt{cxPerCheck}$; $P.\texttt{checksPerRound}\,k\,d$;
+$S.\texttt{roundsPerMerge}\,d$.
+
+\paragraph{The seam is one qubit.} \lean{canonicalXSurgery} sets \lean{ancilla\_n := 1}
+(\lean{XSurgeryBuilder.lean:44}). \emph{Every} seam in the repository is a single qubit; $d$ enters
+column \textcircled{1} only through $\tau_s$. There is no $d$-proportional geometric seam anywhere.
+Consequently, where the model charges \emph{more} routing than the corpus uses, the model may well
+be the more physical of the two, and the ``over-count'' is partly definitional. We flag this rather
+than resolve it.
+
+\section{Numerical study}
+
+\subsection{The verified corpus, measured}
+
+Table~\ref{tab:corpus} gives column \textcircled{1} for every concrete \lean{SurgeryGadget} in the
+tree that passes the verifier. Every row was obtained by evaluating
+$\texttt{verify\_surgery\_gadget}\,g$, not by quoting a docstring.
+
+\begin{table}[h]\centering\small
+\caption{Column \textcircled{1}: rigorous resources of the verified gadget corpus. All values
+\EVAL; the \lean{surface3\_x} row is additionally \PROOF{} in
+\lean{SurfaceShorResourceCount}. ``verified by'' is the tactic closing
+$\texttt{verify\_surgery\_gadget}=\texttt{true}$.}
+\label{tab:corpus}
+\begin{tabular}{@{}llrrrrrl@{}}
+\toprule
+gadget & data code & phys.\ Q & CX/rd & meas/rd & $\tau_s$ & tot.\ meas & verified by\\
+\midrule
+\multicolumn{8}{@{}l}{\emph{unrotated \texttt{surfaceHGP} and other families}}\\
+\lean{surface3\_x\_surgery}   & $[[13,1,3]]$ & 28 & 45 & 14 & 2 & 28 & \lean{decide}\\
+\lean{steane\_x\_surgery}     & $[[7,1,3]]$  & 16 & 29 &  8 & 2 & 16 & \lean{decide}\\
+\lean{surface3\_xx\_merge}    & $[[26,2,3]]$ & 53 & 88 & 26 & 2 & 52 & \lean{decide}\\
+\lean{surface3\_zz\_merge}    & dual $[[26,2,3]]$ & 53 & 88 & 26 & 2 & 52 & \lean{decide}\\
+\lean{surface3\_xxx\_merge}   & $[[39,3,3]]$ & 78 & 131 & 38 & 2 & 76 & \textcolor{red!70!black}{\lean{native\_decide}}\\
+\lean{surface3\_zzz\_merge}   & dual $[[39,3,3]]$ & 78 & 131 & 38 & 2 & 76 & \textcolor{red!70!black}{\lean{native\_decide}}\\
+\lean{bbSmallXSurgery}        & bivar.\ bicycle $[[18,2,6^\ast]]$ & 39 & 77 & 20 & 4 & 80 & \lean{decide}\\
+\lean{hgp73XSurgery}          & HGP $[[27,4,3]]$ & 53 & 105 & 25 & 2 & 50 & \lean{decide}\\
+\lean{lpTinyXSurgery}         & lifted prod.\ $[[15,\cdot,3]]$ & 30 & 40 & 14 & 2 & 28 & \lean{decide}\\
+\midrule
+\multicolumn{8}{@{}l}{\emph{rotated $[[d^2,1,d]]$ --- the family the model assumes}}\\
+\lean{rotatedXMerge 3 2 12}   & $[[9,1,3]]$  & 20 & 29 & 10 & 2 & 20 & \lean{decide}\\
+\lean{rotatedZMerge 3 2 12}   & $[[9,1,3]]$  & 20 & 29 & 10 & 2 & 20 & \lean{decide}\\
+\lean{rotatedXMerge 5 4 12}   & $[[25,1,5]]$ & 52 & 87 & 26 & 4 & 104 & \lean{decide}$^\dagger$\\
+\lean{rotatedXMerge 7 5 12}   & $[[49,1,7]]$ & 100 & 177 & 50 & 5 & 250 & \lean{decide}$^\dagger$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent{\footnotesize $^\ast$\,\lean{bbSmall}'s distance is \emph{asserted}, not verified, and its
+$3\tau_s\ge 2d$ margin is tight. $^\dagger$\,These two kernel-\lean{decide} proofs are new in this
+study (\lean{rotatedXMerge\{5,7\}\_verifies\_kernel}); the tree previously verified nothing between
+$d=3$ and $d=27$, and used \lean{native\_decide} at $d=27$. Kernel \lean{decide} succeeds at $d=7$
+in seconds and \textbf{fails} at $d=9$ (deterministic heartbeat exhaustion), so $d\le 7$ is
+the honest proof-grade ceiling.}
+
+\subsection{Model versus truth, on the same family}
+
+\begin{table}[h]\centering\small
+\caption{Apples-to-apples: rotated \lean{canonicalXSurgery} at $\tau=\lceil 2d/3\rceil$ versus the
+model at $k=1$ (\lean{rotatedPhys}, \lean{stripRouting}, routing bandwidth $k\!\cdot\!d$).}
+\label{tab:same}
+\begin{tabular}{@{}lrrr|rrr|rrr@{}}
+\toprule
+& \multicolumn{3}{c|}{\textcircled{1} rigorous} & \multicolumn{3}{c|}{\textcircled{2} model}
+& \multicolumn{3}{c}{ratio \textcircled{2}/\textcircled{1}}\\
+quantity & $d{=}3$ & $d{=}5$ & $d{=}7$ & $d{=}3$ & $d{=}5$ & $d{=}7$ & $d{=}3$ & $d{=}5$ & $d{=}7$\\
+\midrule
+physical qubits   & 20 & 52 & 100 & 35 & 77 & 135 & 1.750 & 1.481 & 1.350\\
+CNOTs / round     & 29 & 87 & 177 & 36 & 100 & 196 & 1.241 & 1.149 & 1.107\\
+meas / round      & 10 & 26 & 50  & 9  & 25 & 49  & 0.900 & 0.962 & 0.980\\
+rounds            & 2  & 4  & 5   & 3  & 5  & 7   & \textbf{1.500} & \textbf{1.250} & \textbf{1.400}\\
+total meas        & 20 & 104 & 250 & 27 & 125 & 343 & 1.350 & 1.202 & 1.372\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Three of the four ratios move monotonically toward $1$. The fourth does not, and oscillates in
+$[1.25,1.5]$ --- it is exactly $d/\lceil 2d/3\rceil$, which equals $3/2$ precisely when $3\mid d$.
+Figure~\ref{fig:ratios} plots both the measurements and the closed forms derived in \S\ref{sec:t1}.
+
+\begin{figure}[h]\centering
+\includegraphics[width=\textwidth]{ratios.pdf}
+\caption{(a) measured ratios at $d=3,5,7$; (b) the proved closed forms extended to $d=60$.
+Only the round ratio fails to converge.}
+\label{fig:ratios}
+\end{figure}
+
+\subsection{The cross-family artefact --- refuting the previously reported bias}
+
+The bias pattern reported before this study --- qubits over-counted $1.25$--$1.35\times$, CNOTs and
+measurements \emph{under}-counted $0.65$--$0.80\times$, rounds over-counted \emph{exactly}
+$1.5\times$ --- is reproduced \emph{exactly} when the rotated-code model is compared against
+unrotated-code gadgets (Table~\ref{tab:cross}). It is an artefact of that mismatch.
+
+\begin{table}[h]\centering\small
+\caption{Model (rotated assumption) against the unrotated \lean{surfaceHGP}~3 corpus. This
+reproduces the previously reported bias --- and two of the four signs are opposite to
+Table~\ref{tab:same}.}
+\label{tab:cross}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+gadget (arity $k$) & phys.\ Q & CX/rd & meas/rd & rounds\\
+\midrule
+\lean{surface3\_x} \ $k{=}1$   & 35/28 = 1.250 & 36/45 = 0.800 & 9/14 = 0.643 & 3/2 = 1.500\\
+\lean{surface3\_xx} \ $k{=}2$  & 70/53 = 1.321 & 68/88 = 0.773 & 17/26 = 0.654 & 3/2 = 1.500\\
+\lean{surface3\_xxx} \ $k{=}3$ & 105/78 = 1.346 & 100/131 = 0.763 & 25/38 = 0.658 & 3/2 = 1.500\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.62\textwidth]{crossfamily.pdf}
+\caption{At $d=3$, switching the reference from the rotated to the unrotated family flips the CNOT
+and measurement biases from over- to under-count.}
+\label{fig:cross}
+\end{figure}
+
+\noindent This is proved, not merely observed: \lean{profile\_is\_load\_bearing} shows the identity
+$\text{meas}_{\text{model}}+1=\text{meas}_{\text{rigorous}}$ (true on the rotated family,
+Theorem~T4) is \emph{false by 4} on \lean{surface3\_x\_surgery}, and \lean{code\_families\_differ}
+pins $9$ versus $13$ data qubits at the same nominal distance.
+
+\subsection{Arithmetic: the Cuccaro adder}
+
+\begin{table}[h]\centering\small
+\caption{The $n$-bit Cuccaro ripple-carry adder lowered by the repo's own pipeline and pushed
+through \lean{compileFlat}. All values \EVAL. \textbf{There is no column \textcircled{1}}: no
+\lean{SurgeryGadget} exists anywhere on the arithmetic path.}
+\label{tab:adder}
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+$n$ & PPM stmts & merges & $|T\rangle$ & $|CCZ\rangle$ & rounds @ $d{=}3$ & routing peak\\
+\midrule
+2 & 272 & 180 & 28 & 0 & 540 & 12\\
+3 & 408 & 270 & 42 & 0 & 810 & 12\\
+4 & 544 & 360 & 56 & 0 & 1080 & 12\\
+5 & 680 & 450 & 70 & 0 & 1350 & 12\\
+6 & 816 & 540 & 84 & 0 & 1620 & 12\\
+7 & 952 & 630 & 98 & 0 & 1890 & 12\\
+\midrule
+\multicolumn{7}{@{}l}{\emph{physical operations, $n=3$:} $d{=}3$: 12\,042 prep / 48\,168 CX / 12\,042 meas}\\
+\multicolumn{7}{@{}l}{\hphantom{\emph{physical operations, $n=3$:}} $d{=}5$: 57\,510 / 230\,040 / 57\,510 \quad
+$d{=}7$: 159\,138 / 636\,552 / 159\,138}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Everything is exactly linear: $136n$ statements, $90n$ merges, $14n$ magic states, $270n$ rounds at
+$d=3$, and a routing peak of $12$ \emph{independent of $n$} (the loop-invariant property the design
+advertises, here confirmed on a real program). The \emph{laws} behind these numbers are theorems
+holding at every width and every contract (\lean{adder\_rounds\_law}, \lean{adder\_merge\_law},
+\lean{adder\_balanced}, \lean{adder\_tstates\_law}); only the numerals are \EVAL.
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.6\textwidth]{adder.pdf}
+\caption{Adder scaling. The routing peak (not shown) is constant at 12.}
+\label{fig:adder}
+\end{figure}
+
+\section{Theoretical analysis}
+
+Every claim below names the Lean theorem proving it. All are in
+\lean{FormalRV/QEC/SyscallStudy/Calibration.lean} unless stated, and all are
+\lean{\#verify\_clean}-gated.
+
+\subsection{The structural laws (general, no instance pinned)}
+
+For \emph{every} data code \lean{qec}, target $\ell$, $\tau$ and bound:
+\[
+\texttt{merged\_n}=n+1,\quad
+|\tilde H_X|+|\tilde H_Z| = |H_X|+|H_Z|+2,\quad
+\textstyle\sum w(\tilde H) = \sum w(H) + w(\ell) + 2 .
+\]
+(\lean{canonicalX\_merged\_n}, \lean{canonicalX\_check\_count}, \lean{canonicalX\_matW}.) The merge
+adds exactly two checks; the seam contributes $w(\ell)+2$ CNOTs.
+
+\subsection{T1 --- bounded error}\label{sec:t1}
+
+Under \lean{PatchProfile} ($n=d^2$, $|H_X|+|H_Z|+1=d^2$, $\sum w(H)+4d=4d^2$, $w(\ell)=d$),
+discharged at $d=3,5,7$ by \lean{profile\_d\{3,5,7\}}:
+
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+quantity & \textcircled{1} rigorous & \textcircled{2} model ($k{=}1$)\\
+\midrule
+qubits       & $2d^2+2$      & $2d^2+5d+2$\\
+CNOTs/round  & $4d^2-3d+2$   & $4d^2$\\
+checks/round & $d^2+1$       & $d^2$\\
+rounds       & $\tau$        & $d$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{description}[leftmargin=2.2em,itemsep=2pt]
+\item[T1(a) exact additive gap] \lean{T1\_additive\_gap}: the gaps are $+5d$ (qubits),
+$+3d-2$ (CNOTs) and $-1$ (checks). These are \emph{identities}, not bounds --- a mis-stated model
+would fail rather than merely loosen.
+\item[T1(b) the bias is mixed] \lean{T1\_mixed\_direction}: the model strictly over-counts qubits,
+over-counts CNOTs (weakly), and strictly \emph{under}-counts checks. So neither ``the model is a
+lower bound'' (asserted at \lean{Adversarial.lean:129}) nor ``the model is an upper bound'' is true.
+\item[T1(c) closed-form $\alpha,\beta$] \lean{T1\_multiplicative}: $\alpha=3$ for qubits, $\alpha=2$
+for CNOTs, $\beta=1$ throughout.
+\item[T1(d) relative error vanishes] \lean{T1\_relative\_error\_vanishes}: for every accuracy $c$,
+once $d\ge 3c$ the qubit gap is at most a $1/c$ fraction of the true count.
+\end{description}
+
+\subsection{T2 --- realisability}
+
+\lean{T2\_realisable}: at $d=3,5,7$ there is a lattice surgery that (i) passes
+\lean{verify\_surgery\_gadget}, (ii) measures a \emph{genuine} logical $\bar X$
+(\lean{isXLogical}), and (iii) runs the minimum admissible round count. Every conjunct is
+kernel-checked; we reprove the $d=5,7$ genuineness facts by kernel \lean{decide}
+(\lean{logicalX\{5,7\}\_valid\_kernel}) because the tree's versions use \lean{native\_decide}.
+
+\paragraph{But exact resource agreement is impossible, so T2 cannot be stated as the brief asked.}
+The brief requested a regime where the model's prediction \emph{matches} a verified gadget's
+resources. Theorem T3(iii) below shows no such regime exists for any routing contract whatsoever.
+
+\subsection{T3 --- exact calibration is impossible (three independent obstructions)}
+
+\begin{description}[leftmargin=2.2em,itemsep=3pt]
+\item[T3(i) rounds] \lean{T3\_no\_conformant\_spec\_matches\_min\_rounds}: for $d\ge3$, no
+\lean{RoutingSpec} satisfying \lean{RoutingSpecOK} charges $\lceil 2d/3\rceil$ rounds --- because
+\lean{RoutingSpecOK.rounds\_is\_d} (\lean{RoutingContract.lean:58}) \emph{hard-codes}
+$\texttt{roundsPerMerge}\,d=d$ into the obligation bundle. The $3/2$ is required by the contract,
+not by a mis-chosen constant.
+
+\item[T3(ii) CNOTs] \lean{T3\_indivisible\_blocks\_calibration}: for \emph{all} $P,S$, if the true
+CNOT total $w$ is not divisible by the true check count $c$, no \lean{PhysSpec} matches both. This
+bites: \lean{cxPerCheck : Nat} is a \emph{uniform} fan, but every real surface patch mixes weight-4
+bulk checks with weight-2 boundary checks. At $d=5$ the truth is $87$ CNOTs over $26$ checks, and
+$26\nmid 87$.
+
+\item[T3(iii) qubits] \lean{T3\_qubits\_cannot\_match}: $\texttt{boardQubits}\,1\,d = 2(d{+}1)^2$
+alone already exceeds the corpus gadget's \emph{total} $2d^2{+}2$ by $4d$, and routing only adds.
+So the qubit columns cannot agree at any $d\ge1$ under any routing contract.
+\end{description}
+
+\subsection{T4 --- monotonicity and rate}
+
+\lean{T4\_mdl\_mono\_d}, \lean{T4\_mdl\_mono\_k}: the model's cost is monotone in distance and in
+merge arity. \lean{T4\_same\_rate}: model and truth differ by \emph{exactly one} check per round at
+every $d$ --- not merely the same order, the same function up to an additive constant.
+\lean{adder\_rounds\_mono} gives monotonicity in $d$ for the adder at every width.
+
+\subsection{T5 --- the negative result}\label{sec:t5}
+
+This is the study's most consequential finding, and it is about \emph{correctness}, not cost.
+
+\begin{description}[leftmargin=2.2em,itemsep=3pt]
+\item[T5(a) conjunct 4 is a tautology] \lean{canonicalX\_targets\_is\_vacuous}: for
+\emph{every} \lean{qec}, \emph{every} $\ell$ of the right length, every $\tau$ and bound,
+$\texttt{targets\_logical\_correctly}(\texttt{canonicalXSurgery}\ \texttt{qec}\ \ell\ \tau\ b)=\texttt{true}$.
+The span witness selects the two seam rows, whose XOR is $\ell$ padded --- which \emph{is} the
+declared target, by construction. The conjunct therefore carries no information about $\ell$.
+Since \lean{canonicalXSurgery} is the builder every verified gadget in the tree is made by
+(including \lean{mergeGadget}, \lean{rotatedXMerge}, \lean{rotatedZMerge}, and the code-family
+demos), this is not an edge case.
+
+\item[T5(b) the identity passes] \lean{verifier\_accepts\_identity\_merge} together with
+\lean{identity\_target\_is\_not\_logical}: the gadget with target $\vec 0$ --- a ``merge'' measuring
+the \emph{identity} --- passes the \emph{full} \lean{verify\_surgery\_gadget}, and
+$\texttt{isXLogical}\ 3\ \vec 0=\texttt{false}$.
+
+\item[T5(c) a stabilizer passes] \lean{verifier\_accepts\_stabilizer\_merge},
+\lean{stabilizer\_target\_is\_not\_logical}: so does a gadget whose target is a stabilizer row, a
+no-op on the code space.
+
+\item[T5(d) genuineness is strictly extra] \lean{genuineness\_is\_extra}: \lean{isXLogical}
+separates the genuine $d=3$ merge from the identity merge; the verifier does not.
+\end{description}
+
+\noindent Combined with the absence of a \lean{css\_condition} conjunct and the fact that
+\lean{tau\_s\_sufficient} reads a \emph{caller-typed} $d$ (the code's distance is not derived), the
+honest reading of column \textcircled{1} is: \emph{the resources of the merged code of a gadget
+passing a four-part structural check, two parts of which are vacuous on this builder.}
+
+\paragraph{Relation to prior work.} \lean{Adversarial.lean} already proves four attacks, all on the
+\emph{routing} contract (a degenerate OS satisfying it; distance-blind pricing; \lean{merge z []}
+accepted; unbounded requests accepted). T5 is a fifth, independent attack, on the \emph{correctness}
+predicate. We did not redo the four.
+
+\section{Where the model breaks, quantified}
+
+\begin{enumerate}[leftmargin=1.5em,itemsep=3pt]
+\item \textbf{Time, permanently.} Ratio $d/\lceil 2d/3\rceil \to 3/2$, un-tunable (T3(i)).
+Scoping matters: \lean{round\_gap\_is\_family\_scoped} proves \lean{mergeGadget} sets
+$\tau_s=d$, so for \emph{that} builder the model's round charge is \emph{exact} and the gap is
+zero. The $3/2$ is a fact about builders choosing the admissible minimum, not about the model in
+general. Stating it unscoped would be an overclaim.
+
+\item \textbf{Locality, unboundedly.} \lean{Adversarial.lean}'s attack 2 stands: cost is
+distance-blind, so for programs whose merges are not local the routing figure is an under-count by
+an unbounded factor. Nothing in the design forces locality, because layout was removed. We did not
+improve on this.
+
+\item \textbf{Loop tallies on triangular nests.} \lean{LoopSound.loop\_tally\_unsound\_on\_triangular}
+shows \lean{progMerges} over-counts when an inner bound depends on the outer index ($2\times$ at
+$k=3$). Shor's IQFT ladder has that shape. Our adder measurements use flat lists and are unaffected;
+any Shor-scale figure using \lean{progMerges} is not.
+
+\item \textbf{Correctness, categorically.} \S\ref{sec:t5}.
+
+\item \textbf{Two live qubit models.} $d^2$ vs $2(d{+}1)^2$ per patch, a factor $2.9$ at $d=3$,
+with the superseded one still exported and still callable.
+\end{enumerate}
+
+\section{Results in the tree that are not kernel-checked}\label{sec:native}
+
+We gate these with \lean{\#verify\_rejects} in \lean{Arithmetic.lean}, so the build fails if any is
+silently ``repaired'' without updating the study:
+
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+result & why it matters\\
+\midrule
+\lean{adderPPM\_routes\_to\_verified} & the Cuccaro headline\\
+\lean{adderPPM\_fully\_covered} & its only adder-specific conjunct\\
+\lean{progGadgets\_each\_verified} & its other conjunct (also vacuous --- see below)\\
+\lean{surface3\_xxx\_merge\_verifies} & a corpus row in Table~\ref{tab:corpus}\\
+\lean{surface3\_zzz\_merge\_verifies} & a corpus row; also the CCX injection\\
+\lean{rotatedXMerge27\_verifies} & the only GE2021-distance merge\\
+\lean{logicalX5\_valid}, \lean{logicalX7\_valid} & genuineness at $d=5,7$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{The adder headline is weaker than it reads.}
+\lean{adderPPM\_routes\_to\_verified} is titled ``\textsc{the full Cuccaro adder, lowered to PPM,
+routes entirely to verified lattice surgery}''. Its first conjunct is \lean{progGadgets\_each\_verified},
+proved \lean{fun \_ \_ => gadgetFor\_implements\_spec \_} --- which \emph{discards both the program
+and the membership hypothesis} and therefore holds of the empty program
+(\lean{empty\_program\_emits\_no\_gadget}, \lean{empty\_is\_not\_the\_adder}). The adder-specific
+content is the second conjunct alone, and that is \lean{native\_decide}. Moreover the whole
+statement lives on the \lean{ScheduleLaS}/\lean{LaSCorrectFull} track, which is \emph{a different
+verification track} from \lean{SurgeryGadget}/\lean{verify\_surgery\_gadget} --- which is precisely
+why the adder has no column \textcircled{1}.
+
+\section{What we could not close}
+
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+\item \textbf{The qubit column's circuit bridge.} \lean{ExtractionCount:288--294} carries three
+undischarged hypotheses; no corpus gadget discharges them. The suggested repair --- a lemma
+$\texttt{dimensions\_consistent}\,g=\texttt{true}\Rightarrow\forall r\in \tilde H_X,\ |r|\le
+\texttt{merged\_n}$ --- would discharge them corpus-wide in one theorem. We did not write it.
+\item \textbf{$\forall d$ profiles.} \lean{PatchProfile} is discharged at $d=3,5,7$ only.
+\lean{RotatedSurface.lean} proves its check-count formula only at $d\in\{3,27\}$, so the closed
+forms of \S\ref{sec:t1} are \emph{proved} at three distances and \emph{modelled} elsewhere. A
+parametric $(\texttt{rotatedSurface}\,d).\texttt{hx.length}$ formula would fix this.
+\item \textbf{$d\ge9$.} Kernel \lean{decide} exhausts the heartbeat budget at $d=9$. We report
+$d\le7$ and decline to cite \lean{native\_decide} rows as proofs.
+\item \textbf{Column \textcircled{1} for arithmetic.} Requires putting a \lean{SurgeryGadget} on
+the arithmetic path, i.e.\ bridging the \lean{ScheduleLaS} and \lean{SurgeryGadget} tracks. Out of
+scope here.
+\item \textbf{4-patch merges, CCX injection as gadgets.} \lean{surface3\_cnot} and
+\lean{surface3\_ccx\_injection} are \lean{List SurgeryGadget} \emph{schedules}, not gadgets; their
+rows in Table~\ref{tab:corpus} are their constituent merges.
+\end{enumerate}
+
+\section{Conclusion}
+
+\textbf{The regime in which the abstraction is sound.} Fix one code family. For merges of bounded
+arity on a rotated $[[d^2,1,d]]$ patch, the syscall model's space and gate predictions are correct
+to an additive $O(d)$ against a $\Theta(d^2)$ total, with the explicit constants
+$+5d$ (qubits), $+3d-2$ (CNOTs), $-1$ (checks) and multiplicative bounds $\beta=1\le
+\text{ratio}\le\alpha$ with $\alpha=3,2,1$ respectively. In that regime the abstraction is a
+legitimate engineering model and the ``system call'' framing costs nothing quantitative.
+
+\textbf{The residual error bound.} Runtime carries a permanent factor $d/\lceil 2d/3\rceil\in
+[1.25,1.5]$, provably not removable within \lean{RoutingSpecOK}. Report runtimes with that factor
+stated, or weaken the contract.
+
+\textbf{The part that is not sound.} The abstraction's \emph{correctness} story does not hold up.
+The predicate admitting its reference gadgets accepts merges that measure the identity. That is not
+a resource-modelling question and no amount of calibration addresses it; it needs
+\lean{isXLogical}/\lean{isZLogical} carried as a first-class conjunct, and a \lean{css\_condition}
+conjunct added to \lean{verify\_surgery\_gadget}.
+
+\appendix
+\section{Baseline re-verification}
+
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+check & expected & actual\\
+\midrule
+\lean{lake build} & green & \texttt{Build completed successfully} (10\,049 jobs)\\
+gate count & $\approx285$ & \textbf{285} (241 \lean{Parametric/} + 44 \lean{System/Compose/})\\
+module count & 21 & \textbf{24} in \lean{Parametric/} (brief was stale)\\
+$\tau_s$ criterion & $3\tau\ge2d$ & confirmed, \lean{LDPCSurgery.lean:178}\\
+\lean{mergeGadget} $\tau$ & $=d$ & confirmed, \lean{MagicMerge.lean:80}\\
+verifier conjuncts & 4, no CSS & confirmed, \lean{LDPCSurgery.lean:202}\\
+\lean{LaSCorrectFull} & supplied witness & confirmed, \lean{LaSre.lean:409}\\
+\lean{check\_layering.py} & exit 0 & exit 0\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{One correction to the brief's framing.} The brief states the verifier ``requires
+$3\tau_s\ge2d$ (so $\tau=\lceil2d/3\rceil$)'' and that \lean{mergeGadget}'s $\tau_s:=d$ therefore
+contradicts it. It does not: $3d\ge2d$ holds always, so $\tau=d$ is \emph{admissible}. The $3/2$ is
+a gap between the compiler's charge and the demo corpus's \emph{choice} of the minimum, not a
+compiler-versus-verifier contradiction. This distinction is what makes T3(i) --- rather than a bug
+report --- the right form of the result.
+
+\section{Theorem index}
+
+\lean{FormalRV/QEC/SyscallStudy/Calibration.lean} --- 48 gates:
+structural laws (\lean{canonicalX\_*}), cost bridges (\lean{rigCost\_*\_bridge}), profiles
+(\lean{profile\_d\{3,5,7\}}), T1 (\lean{T1\_*}), T2 (\lean{T2\_realisable}), T3 (\lean{T3\_*}),
+T4 (\lean{T4\_*}), T5 (\lean{canonicalX\_targets\_is\_vacuous}, \lean{verifier\_accepts\_*},
+\lean{genuineness\_is\_extra}), separating obligations
+(\lean{profile\_is\_load\_bearing}, \lean{code\_families\_differ}, \lean{cost\_reads\_the\_gadget},
+\lean{round\_gap\_is\_family\_scoped}).
+
+\lean{FormalRV/QEC/SyscallStudy/Arithmetic.lean} --- 8 \lean{\#verify\_clean} gates and 8
+\lean{\#verify\_rejects} gates: adder cost laws (\lean{adder\_*}), vacuity exhibits, and the
+not-kernel-checked register.
+
+\end{document}

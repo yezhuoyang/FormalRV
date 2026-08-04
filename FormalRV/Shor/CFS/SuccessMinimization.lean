@@ -46,3 +46,7 @@ theorem cfs_success_minimization (ε : ℝ) (hε : 0 < ε) :
   ⟨fun S hS => cfs_deviant_bound ε S (le_of_lt hε) hS, cfs_deviant_min ε hε⟩
 
 end FormalRV.CFS
+
+#verify_clean FormalRV.CFS.cfs_deviant_bound
+#verify_clean FormalRV.CFS.cfs_deviant_min
+#verify_clean FormalRV.CFS.cfs_success_minimization

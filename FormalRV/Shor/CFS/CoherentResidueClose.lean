@@ -289,3 +289,6 @@ theorem residueStage_blocks_agree (accBits w bits numWin g N M numP : Nat) (P : 
 #verify_clean residueStage_blocks_agree
 
 end FormalRV.CFS
+
+#verify_clean FormalRV.CFS.coherentResidueVecUpto_canonical
+#verify_clean FormalRV.CFS.residueGateAt_canonical_local

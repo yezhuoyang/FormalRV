@@ -1,0 +1,1678 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xcolor}
+\usepackage{enumitem}
+
+\newtheorem{theorem}{Theorem}
+\newcommand{\lean}[1]{\texttt{\small #1}}
+\newcommand{\ts}{\tau_s}
+\newcommand{\ttoff}{\tau_{\mathrm{Toff.}}}
+\newcommand{\NA}{N_{\mathcal{A}}}
+\newcommand{\yes}{\textcolor{teal}{\textbf{yes}}}
+\newcommand{\no}{\textcolor{red}{\textbf{no}}}
+
+\title{\bf Compiling a parametric PPM program onto a lifted-product qLDPC memory
+on neutral atoms\\[2mm]
+\large A verification study of Cain--Xu \emph{et al.} 2026 (arXiv:2603.28627)
+against the \textsc{FormalRV} QEC layer}
+\author{Prepared with Claude Opus 5 for the \textsc{FormalRV} project}
+\date{31 July 2026 \\ \small branch \lean{refactor/vanilla-shor-program-layer}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+We ask whether a parametric Pauli-product-measurement (PPM) program can be compiled
+end-to-end onto a lifted-product (LP) qLDPC memory with parallel PPM execution on
+reconfigurable neutral-atom hardware, with the error-correction layer modelled
+accurately enough to \emph{verify} rather than merely count.
+
+\textbf{The answer is a qualified no, and the qualification is precise.}
+Reconfigurable atom movement does repair the leak that afflicts the same abstraction
+for the surface code: because atoms are transported rather than coupled
+nearest-neighbour, a routing syscall that ignores patch \emph{placement} is sound
+here, whereas under a 2D-local layout it is an unbounded under-count. But the leak
+moves rather than closes. On the surface code every logical operator has weight
+$\Theta(d)$, so a cost model parameterised by (patch count, distance) sees the operator
+weight for free; on an LP code it does not. We exhibit a 39-qubit lifted-product code
+whose seven $\bar{X}$ logicals have physical weights $4$--$10$ at a single distance
+(\lean{T5d}), and prove that the repository's compiled surgery footprint is
+\emph{constant} across all of them (\lean{T5a}, \lean{T5e}), while Cain--Xu's own
+ancilla construction is $\tilde\Theta(|\bar{P}|)$ in exactly that weight. We then prove
+the sharp negative result: \textbf{no multiplicative bound of any size} relates the
+reported and true surgery ancilla cost (\lean{T5b}). This is not a tuning error; it is
+the wrong parameterisation.
+
+The picture is not uniformly negative. \emph{Time} is bounded: reported and actual
+round counts bracket with $\alpha = 3/2$, and the constant is attained
+(\lean{T1\_time\_bracket}, \lean{T1\_alpha\_is\_tight}). The model is
+\emph{realisable}: its closed-form footprint prediction equals the compiled circuit's
+width exactly, for every LP code and every support (\lean{T2a}), corroborated on six LP
+instances where \lean{verify\_surgery\_gadget} was evaluated, not quoted. We also prove
+that the structural verifier cannot distinguish a genuine LP logical from a wrong-axis
+one (\lean{T4a}--\lean{T4c}), with the CSS-axis defect re-derived for the lifted-product
+family and repaired (\lean{T4d}); and that same-block parallel PPM --- which \emph{is}
+the mechanism behind the paper's projected $10^2\times$ speedup --- is not merely
+unproved in the repository's schedule algebra but \textbf{inexpressible} in it
+(\lean{T3d}).
+
+\textbf{Prior work, stated up front.} An earlier draft of this study re-derived several
+results that already existed in \lean{QEC/SyscallStudy/Calibration.lean}, the
+surface-code companion study: the builder's closed-form merged-code shape, the fact
+that no conformant \lean{RoutingSpec} can charge $\lceil 2d/3\rceil$ (proved there for
+\emph{all} specs, i.e.\ strictly stronger than our instance), and the all-zero-target
+vacuity of the verifier's fourth conjunct. The Lean now imports and cites that module,
+three duplicate lemmas were deleted, and \S8.1 gives the full subtraction. The
+logical-weight result, the LP CSS-axis re-derivation, all parallel-PPM results and the
+entire paper ledger survive it.
+
+\textbf{Second round: the system-call layer, and the end-to-end number.} We then designed
+the PPM system call the findings above demand --- a request for an \emph{intent} plus a
+space--time--distance--error contract, answered by a reservation certificate --- and made it
+parametric over both objects Cain--Xu leave unpublished: the LP logical basis and the
+parallel-PPM construction. The key theorem is
+\lean{serve\_ancilla\_basis\_free}: for \emph{every} basis respecting a published
+\lean{maxWeight}, a PPM over $j$ logicals costs at most
+$\mathrm{ancillaFor}(j\cdot\lean{maxWeight}, d)$. \textbf{The unpublished basis is therefore
+not a blocker} --- one number suffices. We also close two dead capacity axes: the
+repository's \lean{Device} carries \lean{factoryCount} and \lean{decoderChecksPerRound} that
+its invariant never reads, so a program can be space-safe at every step and still
+out-run the decoder or starve for magic states (\lean{admission\_catches\_decoder\_overrun},
+\lean{admission\_catches\_magic\_starvation}).
+
+\textbf{Third: the number the repository said it did not have.}
+\lean{System/Compose/VanillaShorD25.lean} §5 records that vanilla Shor's seam count ``is NOT
+a number in this development'' because the exact inverse QFT has unbounded-depth rotations.
+That diagnosis is about the wrong table: the four-value \lean{rotMergesShallow} cannot see
+depth $\ge 4$, but \lean{rotMergesN} --- the column the lowering is actually proved against
+--- is total on depth. We close it:
+\[
+2\cdot\mathrm{seams}(\lean{exactIQFTRots}\ m) \;=\; m\,(2m^2+3m+7)
+\qquad(\lean{two\_seams\_exactIQFT}).
+\]
+Carrying this through the syscall contract with the naive sequential provider gives the
+first end-to-end resource figure for the verified vanilla-Shor program: at RSA-2048 scale
+the QPE scaffolding alone costs $6.88\times 10^{10}$ seams, $9.63\times 10^{11}$ surgery
+cycles, and \textbf{11,147 days at the paper's own 1\,ms cycle --- before a single modular
+multiplication}. That exceeds the paper's estimate for its entire RSA circuit
+($1\times10^4$ days). The finding is not an error in Cain--Xu's arithmetic but a gap in the
+\emph{shape} of their cost model: $\ttoff$ prices a circuit per Toffoli, and the exact QFT
+ladder contributes $\Theta(k^3)$ seams and \emph{zero} Toffolis, so a per-Toffoli model
+prices it at zero (\lean{per\_toffoli\_model\_misses\_the\_qft}).
+
+Separately, rechecking the paper's own arithmetic reproduces its entire space ledger
+to the digit (\lean{architecture\_totals}), and surfaces four discrepancies in the
+repository's audit of it: a $1000\times$ cycle-time error, a $4{,}961$-qubit
+``optimisation gap'' that is a unit mismatch rather than the paper's unconstructed
+factory-sharing, a recorded headline that belongs to a competing paper, and one
+per-Toffoli figure in the paper itself that does not follow from its own inputs
+($0.5\cdot 25 + 0.5\cdot 71 = 48$, stated $\approx 43$).
+
+All 113 theorems are \lean{\#verify\_clean}-gated with axioms exactly
+$\{$\lean{propext}, \lean{Quot.sound}, \lean{Classical.choice}$\}$. No \lean{sorry},
+no \lean{axiom}, no \lean{native\_decide}. The tree is green and
+\lean{scripts/check\_layering.py} exits 0.
+\end{abstract}
+
+\tableofcontents
+
+%======================================================================
+\section{Scope, stance, and what was not done}
+
+The study question is the one posed in the handoff prompt: can the QEC layer beneath
+PPM be modelled accurately enough to verify, up to explicitly named system calls, for
+an LP qLDPC memory on neutral atoms? The stance is neutral and adversarial: a result
+that the abstraction leaks is as valuable as one that it holds, and more valuable than
+a positive result that is wrong.
+
+\paragraph{What this report covers.} Everything from the PPM instruction downwards:
+the surgery gadget, its structural verifier, the routing contract, the logical-cycle
+schedule algebra, and the paper's space/time resource ledgers.
+
+\paragraph{What it does not cover, stated up front.}
+\begin{itemize}[nosep]
+\item \textbf{The algorithm layer is untouched.} \lean{exactShorPPMFrame} is
+\lean{noncomputable} and does not appear anywhere in the new modules. No claim here is
+about vanilla Shor; the claims are about what happens to a PPM once it is handed to
+the surgery layer.
+\item \textbf{Named gap 1 (compiler output $\leftrightarrow$ \lean{halpha}/\lean{hlog})
+is only partly attacked.} Section~\ref{sec:parallel} settles the \emph{parallel} half
+negatively --- the four-PPM protocol's parallelism cannot be expressed --- but the
+\emph{sequential} link between \lean{compileArithmeticGateToMagicPPM} output and the
+supplied PPM lists that \lean{L3\_PPM}'s preservation theorems consume remains open and
+untouched.
+\item \textbf{Loop-tally unsoundness (\lean{LoopSound.loop\_tally\_unsound\_on\_triangular})
+is not addressed.} It is a defect of \lean{progMerges} at the program layer, above
+everything studied here.
+\item \textbf{Merged-code distance is implementer-supplied} throughout, as in the
+existing framework. Criterion (i) of the paper's fault-tolerance conditions is
+accepted, not verified; so is the LP distance $d$ itself (named gap 4).
+\item \textbf{Magic-state distillation and the decoder} (named gaps 6, 7) are not
+touched.
+\end{itemize}
+
+\paragraph{Reporting conventions.} A row marked \emph{gated} is backed by a named
+\lean{\#verify\_clean} theorem. A row marked \emph{eval} is interpreter corroboration
+from \lean{\#eval} and is \textbf{not} proof. An instantiated or renamed hypothesis is
+not discharged, and is not reported as such.
+
+%======================================================================
+\section{The paper below the PPM layer}
+
+We read arXiv:2603.28627 from its local source (\lean{Library/2603.28627/source/main.tex});
+line references below are to that file.
+
+\subsection{Codes}
+The LP family is $\mathrm{LP}(A, A^\dagger)$ over $R = \mathbb{F}_2[x]/(x^\ell+1)$ with
+$A \in R^{r_A \times n_A}$, giving
+$[[\,n = (r_A^2+n_A^2)\ell,\ k \ge (n_A-r_A)^2\ell,\ d\,]]$ and stabilizer weight
+$r_A + n_A$ (main.tex:299). Five codes are used:
+
+\begin{center}\small
+\begin{tabular}{lccccl}
+\toprule
+code & $n$ & $k$ & $d$ & weight & role \\
+\midrule
+$\mathsf{bb}_{18}$        & 248  & 10   & $\le 18$ & 6  & space-eff.\ processor; factory \\
+$\mathsf{lp}^{3,5}_{20}$  & 1122 & 148  & $\le 20$ & 8  & balanced processor \\
+$\mathsf{lp}^{3,7}_{16}$  & 2610 & 744  & $\le 16$ & 10 & memory \\
+$\mathsf{lp}^{3,7}_{20}$  & 4350 & 1224 & $\le 20$ & 10 & memory (this study) \\
+$\mathsf{lp}^{3,7}_{24}$  & 5278 & 1480 & $\le 24$ & 10 & memory \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent The repository's \lean{QEC.Instances} carries the paper's seed matrices
+verbatim (eqs.\ (3), (5), (7), (9)); we checked this by reading both.
+
+\paragraph{A derived cross-check the paper does not state (gated).}
+$\mathrm{LP}(A,A^\dagger)$ has $r_A n_A \ell$ rows in each of $H_X$, $H_Z$, so if every
+check were independent then $k = n - 2r_A n_A \ell = (n_A-r_A)^2\ell$ --- exactly the
+construction's lower bound. The published $k$ therefore \emph{measures} the rank
+deficiency. Computing it for all four codes gives $24, 24, 24, 16$
+(\lean{lp\_rank\_deficiency}): the three $3\times 7$ codes share a deficiency
+independent of $\ell \in \{45,75,91\}$. Four independently reported numbers are thus
+mutually consistent in a way no one of them constrains, which is evidence the table is
+a computation and not a transcription. (We evaluated $|S_X| = 1575$ for
+$\mathsf{lp}^{3,7}_{20}$ and $945$ for $\mathsf{lp}^{3,7}_{16}$ directly --- \emph{eval}.)
+
+\subsection{Surgery, and the quantity that matters}
+A surgery gadget (App.\ C.1, main.tex:416--435) initialises an ancilla system
+$\mathcal{A}(Q', S_X', S_Z')$, measures $\ts$ cycles of the merged code
+\[
+\tilde{H}_X = \begin{pmatrix} H_X & 0 \\ f_X' & H_X' \end{pmatrix},\qquad
+\tilde{H}_Z = \begin{pmatrix} H_Z & f_Z \\ 0 & H_Z' \end{pmatrix},
+\]
+then detaches $Q'$ by $Z$-basis measurement. Fault tolerance needs
+(i) $\tilde d = \Theta(d)$, (ii) the merged code stays qLDPC, (iii) $\ts = \Theta(d)$.
+The paper takes $\ts \approx 2d_p/3$ (main.tex:211, 489).
+
+\textbf{The critical sentence for this report} is main.tex:437: a low-rate graph-based
+ancilla system has size $|\mathcal{A}| = O(|P|\log^3|P|)$, where $|P|$ is the
+\emph{physical Hamming weight} of the target logical $\bar{P}$. The ancilla cost is
+driven by the operator's weight, not by the number of code blocks it touches. Section
+\ref{sec:t5} shows this is precisely what the repository's cost model cannot see.
+
+The paper's Ext.\ Data Table~3 realises the law concretely:
+
+\begin{center}\small
+\begin{tabular}{llcccc}
+\toprule
+zone & code & $|\bar P|$ & (qubits, $X$-ch., $Z$-ch.) & degree & $\tilde d$ \\
+\midrule
+memory    & $\mathsf{lp}^{3,7}_{20}$ & 1  & (342, 200, 143) & 12 & $\le 20$ \\
+memory    & $\mathsf{lp}^{3,7}_{24}$ & 1  & (364, 208, 157) & 12 & $\le 22$ \\
+processor & $\mathsf{bb}_{18}$       & 9  & (189, 104, 86)  & 9  & $\le 18$ \\
+processor & $\mathsf{lp}^{3,5}_{20}$ & 69 & (813, 460, 357) & 10 & $\le 20$ \\
+resource  & $\mathsf{bb}_{18}$       & 1  & (39, 20, 20)    & 7  & $\le 18$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent On \emph{one} code ($\mathsf{bb}_{18}$) at \emph{one} distance, moving from
+$|\bar P| = 1$ to $|\bar P| = 9$ takes the ancilla system from 39 qubits to 189 --- a
+factor of $4.85$ that depends on nothing a (patches, $d$) model can read.
+
+\subsection{Space ledger: reconstructed exactly (gated)}
+The footprint convention is $N \simeq n + \lfloor (n-k)/2 \rfloor$ (Ext.\ Data
+Table~1). Applying it we reproduce the entire published breakdown:
+
+\begin{center}\small
+\begin{tabular}{lrrrr}
+\toprule
+zone & sp.-eff./$\mathsf{lp}_{20}$ & sp.-eff./$\mathsf{lp}_{24}$
+     & balanced/$\mathsf{lp}_{20}$ & balanced/$\mathsf{lp}_{24}$ \\
+\midrule
+memory    & 5{,}913 & 7{,}177 & 5{,}913 & 7{,}177 \\
+processor &   367 &   367 & 1{,}609 & 1{,}609 \\
+resource  & 2{,}565 & 2{,}565 & 2{,}565 & 2{,}565 \\
+operation &   894 &   924 & 1{,}874 & 1{,}904 \\
+\midrule
+\textbf{total} & \textbf{9{,}739} & \textbf{11{,}033} & \textbf{11{,}961} & \textbf{13{,}255} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Every entry is gated: \lean{memory\_zone\_footprints},
+\lean{processor\_zone\_footprints}, \lean{resource\_zone\_is\_2565}
+($= 5N_f + k_f N_s$), \lean{operation\_zone\_totals}, \lean{architecture\_totals}.
+
+The operation zone deserves comment because the paper states only the formula
+$\max(|\mathcal{A}_m| + |\mathcal{A}_p| + |\mathcal{A}_f|)$ and the results. Reading
+each ancilla system as (qubits $+$ $X$-checks) reproduces all four published $\NA$
+exactly: $(342{+}200) + (189{+}104) + (39{+}20) = 894$, and likewise
+$924$, $1874$, $1904$. Reading the $Z$-checks instead gives $819$, so the convention is
+\emph{pinned} by the data rather than fitted (\lean{operation\_zone\_zbasis\_disagrees}).
+
+\subsection{Time ledger: three of four reproduce (gated)}\label{sec:f2}
+Per-Toffoli surgery-cycle multipliers, in units of $\ts$:
+
+\begin{center}\small
+\begin{tabular}{lrrl}
+\toprule
+quantity & paper & recomputed & source \\
+\midrule
+adder, split across units       & 25  & 25  & $25 q_A \ts / q_A$ (main.tex:642) \\
+controlled adder                & 15  & 15  & $30 q_A \ts / 2q_A$ (main.tex:648) \\
+adder that fits the processor   & 13  & 13  & main.tex:653 \\
+lookup, space-eff., RSA         & 71  & $495/7 = 70.7$ & $15q_w/(k_p{-}3)$, $q_w{=}33$, $k_p{=}10$ \\
+lookup, balanced, RSA           & 7   & $4\cdot 33/64 + 5 = 7.06$ & main.tex:681 \\
+lookup, balanced, ECC           & 11  & $1280/116 = 11.03$ & main.tex:687 \\
+lookup, space-eff., ECC         & 550 & $3840/7 = 548.6$ & main.tex:699 \\
+\midrule
+$\ttoff$ RSA balanced   & 10 & $0.5(13){+}0.5(7) = 10$ & \yes\ \lean{tauToff\_rsa\_balanced} \\
+$\ttoff$ ECC space-eff. & 72 & $0.4(25){+}0.5(15){+}0.1(550) = 72.5$ & \yes\ \lean{tauToff\_ecc\_space} \\
+$\ttoff$ ECC balanced   & 19 & $0.4(25){+}0.5(15){+}0.1(11) = 18.6$ & \yes\ \lean{tauToff\_ecc\_balanced} \\
+$\ttoff$ RSA space-eff. & \textbf{43} & $0.5(25){+}0.5(71) = \mathbf{48}$ & \no\ \lean{F2\_rsa\_space\_efficient\_blend\_is\_48} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Finding F2.} The RSA space-efficient blend does not follow from the paper's
+own inputs; the discrepancy is $11.6\%$. Substituting the \emph{controlled}-adder
+multiplier $15$ for the adder multiplier $25$ recovers $43$ exactly
+(\lean{F2\_ctrl\_adder\_substitution\_recovers\_43}), and this is the unique
+single-input substitution among the paper's own four multipliers that closes the gap.
+We report the arithmetic, not a claim about intent. The headline survives: at one
+significant figure $4\times 10^4$ days becomes $4.5 \times 10^4$, which still rounds to
+$4\times 10^4$.
+
+%======================================================================
+\section{The model under test}
+
+Three repository objects constitute the ``syscall'' abstraction.
+
+\begin{description}[leftmargin=1.5em]
+\item[\lean{RoutingSpec} + \lean{RoutingSpecOK}] (\lean{QEC/Parametric/RoutingContract.lean}).
+The routing syscall: \lean{ancillaPerMerge : Nat -> Nat -> Nat} takes (patch count,
+distance) and returns routing qubits; \lean{roundsPerMerge : Nat -> Nat} returns
+syndrome rounds. The obligation bundle requires \lean{rounds\_is\_d}
+($\forall d,\ \text{rounds}(d) = d$), positivity, and monotonicity in patch count.
+\item[\lean{SurgeryGadget} + \lean{verify\_surgery\_gadget}] (\lean{QEC/LatticeSurgery/LDPCSurgery.lean}).
+Generic over arbitrary CSS codes --- the single biggest asset for this study, and the
+reason qLDPC surgery is already in scope. The verifier is
+\lean{dimensions\_consistent \&\& tau\_s\_sufficient \&\& merged\_is\_qldpc \&\& targets\_logical\_correctly},
+with $\ts$ sufficiency stated as $3\ts \ge 2d$ --- \emph{the paper's convention}.
+\item[\lean{CycleSchedule}] (\lean{QEC/Time/LogicalCycle.lean}). \lean{op | seq | par | rep}
+with duration $=$ sum / \textbf{max} / scale, and \lean{wellFormed} requiring \lean{par}
+branches to occupy disjoint virtual-qubit ranges.
+\end{description}
+
+Note the two conventions already disagree: \lean{RoutingSpecOK} charges $d$ rounds per
+merge; \lean{tau\_s\_sufficient} permits $\lceil 2d/3\rceil$. Section~\ref{sec:t1}
+turns that into a theorem.
+
+%======================================================================
+\section{Numerical study}\label{sec:numerics}
+
+Small scale first. For each instance, column \textcircled{1} is fully compiled with
+\lean{verify\_surgery\_gadget} \emph{evaluated}; column \textcircled{2} is the model's
+closed-form prediction with every parameter stated. All gadgets use
+$\ts = \lceil 2d/3\rceil$ (the paper's convention) at $d=3$, hence $\ts = 2$, and qLDPC
+bound $\Delta = 12$.
+
+\begin{center}\footnotesize
+\begin{tabular}{lrrrrr rrr rrr c}
+\toprule
+& \multicolumn{5}{c}{code} & \multicolumn{3}{c}{\textcircled{1} rigorous}
+& \multicolumn{3}{c}{per round} & \\
+\cmidrule(lr){2-6}\cmidrule(lr){7-9}\cmidrule(lr){10-12}
+instance & $n$ & $k$ & $|S_X|$ & $|S_Z|$ & $|\bar P|$
+& verify & $Q_{\textcircled{1}}$ & $Q_{\textcircled{2}}$
+& CNOT & meas & tot.\ meas & $\tfrac{\textcircled{2}}{\textcircled{1}}$ \\
+\midrule
+$\mathsf{lpTiny}$ [[15,3,$\cdot$]]  & 15 & 3 & 6  & 6  & 2  & true & 30 & 30 & 40  & 14 & 28 & 1.000 \\
+$\mathsf{lp}_{25}$ [[25,5,$\cdot$]] & 25 & 5 & 10 & 10 & 2  & true & 48 & 48 & 64  & 22 & 44 & 1.000 \\
+$\mathsf{lp}_{35}$ [[35,7,$\cdot$]] & 35 & 7 & 14 & 14 & 2  & true & 66 & 66 & 88  & 30 & 60 & 1.000 \\
+$\mathsf{lp}_{39}$ \#1              & 39 & 7 & 18 & 18 & 4  & true & 78 & 78 & 186 & 38 & 76 & 1.000 \\
+$\mathsf{lp}_{39}$ \#0              & 39 & 7 & 18 & 18 & 6  & true & 78 & 78 & 188 & 38 & 76 & 1.000 \\
+$\mathsf{lp}_{39}$ \#6              & 39 & 7 & 18 & 18 & 10 & true & 78 & 78 & 192 & 38 & 76 & 1.000 \\
+\midrule
+$\mathsf{surface3}$ (control)       & 13 & 1 & 6  & 6  & 3  & true & 28 & 28 & 45  & 14 & 28 & 1.000 \\
+\midrule
+$\mathsf{lp}^{3,7}_{16}$ & 2610 & 744  & 945  & 945  & --- & \emph{n/e} & \emph{n/e} & 4{,}503 & --- & --- & --- & --- \\
+$\mathsf{lp}^{3,7}_{20}$ & 4350 & 1224 & 1575 & 1575 & --- & \emph{n/e} & \emph{n/e} & 7{,}503 & --- & --- & --- & --- \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent\emph{eval} for all numeric entries; the $Q_{\textcircled{2}}$ column is also
+\emph{gated} parametrically by \lean{T2a\_model\_is\_exact}, and three rows are gated
+pointwise by \lean{T2c\_family\_footprints} and \lean{T5e\_lp39\_identical\_footprints}.
+``n/e'' $=$ not evaluated; see below.
+
+\paragraph{Reading the table.}
+\begin{enumerate}[nosep,leftmargin=1.6em]
+\item \textbf{The footprint ratio is exactly $1.000$ everywhere.} This is T2
+(\S\ref{sec:t2}): the closed form $(n{+}1) + (|S_X|{+}2) + |S_Z|$ is not an estimate but
+an identity. That is what makes the criticism in \S\ref{sec:t5} criticism of something
+real rather than of a fiction.
+\item \textbf{The last three rows are the finding.} Same code, same distance, same
+single block, same $\ts$. The logical weight moves by $2.5\times$ ($4 \to 10$); the
+CNOT count moves by $3.2\%$ ($186 \to 192$); \textbf{the qubit footprint does not move
+at all}. The paper's ancilla system would move by $\tilde\Theta(|\bar P|)$.
+\item \textbf{A side effect worth recording.} At $\Delta = 8$ the weight-10 row fails
+\lean{merged\_is\_qldpc} (the seam row has weight $|\bar P|{+}1 = 11$), so the verifier
+returns \lean{false}. The qLDPC bound must be raised with the logical weight --- the
+one place in the verifier where the weight is visible at all, and it is visible only as
+a pass/fail, never as a cost.
+\item \textbf{Paper scale strains evaluation, as anticipated.} We were able to read the
+shapes ($n$, $|S_X|$, $|S_Z|$) of $\mathsf{lp}^{3,7}_{16}$ and $\mathsf{lp}^{3,7}_{20}$
+and hence to state the \textcircled{2} prediction (4{,}503 and 7{,}503 physical qubits
+for one merge). We did \emph{not} evaluate \textcircled{1}: computing
+\lean{logicalX} at 4350 columns is a GF(2) elimination beyond interpreter reach here,
+and \lean{is\_qldpc} on the merged matrix is a $\sim$\,$1.4\times 10^7$-entry column
+sweep. The repository's own \lean{QEC.Instances} header records the same limitation for
+\lean{css\_condition} at this scale. \textbf{We report this as a gap, not as a
+success:} no LP surgery gadget on the paper's actual memory code has been verified
+here or anywhere in the repository.
+\end{enumerate}
+
+\subsection{The routing column, against the paper's own numbers}\label{sec:routingtable}
+
+The admissible routing contract is \lean{stripRouting}, with
+$\text{ancillaPerMerge}(k,d) = k\cdot d$. For a single-block PPM ($k=1$) it charges $d$
+routing qubits. Against Ext.\ Data Table~3:
+
+\begin{center}\small
+\begin{tabular}{llrrrrr}
+\toprule
+PPM & code & $|\bar P|$ & $d$ & model $=d$ & paper $|\mathcal{A}|$ & ratio \\
+\midrule
+$\mathcal{A}_f$ & $\mathsf{bb}_{18}$       & 1  & 18 & 18 & 59   & $3.3\times$ \\
+$\mathcal{A}_p$ & $\mathsf{bb}_{18}$       & 9  & 18 & 18 & 293  & $16.3\times$ \\
+$\mathcal{A}_m$ & $\mathsf{lp}^{3,7}_{20}$ & 1  & 20 & 20 & 542  & $27.1\times$ \\
+$\mathcal{A}_m$ & $\mathsf{lp}^{3,7}_{24}$ & 1  & 22 & 22 & 572  & $26.0\times$ \\
+$\mathcal{A}_p$ & $\mathsf{lp}^{3,5}_{20}$ & 69 & 20 & 20 & 1{,}273 & $63.7\times$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent(``paper $|\mathcal{A}|$'' $=$ qubits $+$ $X$-checks, the convention pinned in
+\S2.3. Arithmetic from the paper's table; \emph{not} gated, since it is a comparison
+against externally supplied numbers.)
+
+The ratios span $3.3\times$ to $63.7\times$ while $d$ moves only over
+$\{18,20,22\}$. \textbf{The error is not a constant factor}, and the variable it tracks
+is $|\bar P|$, which the model's signature does not contain. This table is the
+empirical shadow of Theorem T5b.
+
+\subsection{Parallel versus sequential PPM}\label{sec:partable}
+
+\begin{center}\small
+\begin{tabular}{lrrr}
+\toprule
+schedule & \lean{wellFormed} & duration (cycles) & \lean{widthDemand} \\
+\midrule
+1 PPM                       & true  & 2 & 30 \\
+2 PPMs parallel, disjoint   & true  & 2 & 60 \\
+3 PPMs parallel, disjoint   & true  & 2 & 90 \\
+4 PPMs parallel, disjoint   & true  & 2 & 120 \\
+5 PPMs parallel, disjoint   & true  & 2 & 150 \\
+6 PPMs parallel, disjoint   & true  & 2 & 180 \\
+\midrule
+2 PPMs sequential           & true  & 4 & 30 \\
+\textbf{2 PPMs, same block} & \textbf{false} & --- & --- \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent\emph{eval}; gated by \lean{T3c\_parN\_duration} (duration flat),
+\lean{T3b\_par\_costs\_the\_sum} (width $\ge$ sum), and
+\lean{T3d\_same\_block\_parallel\_rejected} (the last row).
+
+%======================================================================
+\section{Theoretical analysis}
+
+All theorems live in
+\lean{FormalRV/QEC/Codes/LiftedProduct/LPSurgeryCostModel.lean} (34 theorems), \lean{FormalRV/Audit/CainXu2026/LPNeutralAtomLedger.lean} (34),
+\lean{FormalRV/QEC/Parametric/IQFTSeamsClosed.lean} (14),
+\lean{FormalRV/QEC/Syscall/PPMContract.lean} (17), and
+\lean{FormalRV/Audit/CainXu2026/VanillaShorLPEndToEnd.lean} (14).
+
+\subsection{T1 --- time has a bounded error, and the constant is $3/2$ and tight}
+\label{sec:t1}
+
+\begin{theorem}[\lean{T1\_time\_bracket}]
+For all $m, d, \ts$ with $2d \le 3\ts$ (the framework's own
+\lean{tau\_s\_sufficient}) and $\ts \le d$:
+\[
+\underbrace{m\ts}_{\text{actual}} \;\le\; \underbrace{md}_{\text{reported}}
+\qquad\text{and}\qquad 2\,(md) \;\le\; 3\,(m\ts).
+\]
+\end{theorem}
+
+\noindent So $\beta = 1$ and $\alpha = 3/2$, in closed form, independent of code,
+program and logical operator. The constant is attained: at $d=3$, $\ts=2$,
+$2\cdot 3 = 3\cdot 2$ (\lean{T1\_alpha\_is\_tight}), and that witness satisfies the
+hypotheses (\lean{T1\_tight\_witness\_is\_admissible}). Empirically
+$d/\lceil 2d/3\rceil$ is exactly $1.5$ whenever $3 \mid d$ and slightly less otherwise
+($16/11 = 1.455$, $20/14 = 1.429$) --- \emph{eval}.
+
+\paragraph{The gap is forced, not chosen --- and this is prior work.}
+One might hope to close the $3/2$ by supplying a different \lean{RoutingSpec}. One
+cannot, and \textbf{we did not discover this}: \lean{SyscallStudy.Calibration} already
+proves
+\[
+\forall S,\ \lean{RoutingSpecOK}\ S \to \forall d \ge 3,\ S.\text{roundsPerMerge}(d) \ne \lceil 2d/3\rceil
+\qquad (\lean{T3\_no\_conformant\_spec\_matches\_min\_rounds}),
+\]
+quantified over \emph{all} routing specs. Our contribution is only to exhibit the
+Cain--Xu instance: \lean{cainXuRouting} with
+$\text{roundsPerMerge}(d) = \lceil 2d/3\rceil$, shown to satisfy the paper's
+fault-tolerance criterion at every $d$ (\lean{cainXuRouting\_tau\_s\_sufficient}) and to
+be strictly cheaper than $d$ (\lean{cainXuRouting\_is\_cheaper}); then
+$\neg\,\lean{RoutingSpecOK}\ \lean{cainXuRouting}$
+(\lean{T1\_paper\_convention\_excluded}) is \emph{derived from} the general theorem, so
+the dependence sits in the proof term rather than in a comment. The failing clause is
+\lean{rounds\_is\_d}, which pins rounds to the code distance; consequently every
+downstream resource theorem consuming \lean{progRounds\_eq} is unavailable to a
+Cain--Xu-faithful cost model.
+
+\subsection{T2 --- the model is realisable and exact}\label{sec:t2}
+
+\begin{theorem}[\lean{T2a\_model\_is\_exact}]
+For every \lean{QECCode} \lean{qec}, every support $\ell$, every $\tau$ and $\Delta$,
+\[
+\lean{surgeryPhysQubits}(\lean{canonicalXSurgery}\ \lean{qec}\ \ell\ \tau\ \Delta)
+= (n + 1) + (|S_X| + |S_Z| + 2).
+\]
+\end{theorem}
+
+\noindent This is a repackaging, not a new result: it follows in two lines from
+\lean{SyscallStudy.canonicalX\_merged\_n} and
+\lean{SyscallStudy.canonicalX\_check\_count}, both of which already existed and are
+already parametric in code and target. A concrete realising regime is
+\lean{T2b\_lpTiny\_realises\_the\_model}: on $\mathsf{lpTiny}$ the gadget passes
+\lean{verify\_surgery\_gadget}, measures a \emph{genuine} logical (the separating
+obligation of \S\ref{sec:t4}), runs the paper's own $\ts = \lceil 2\cdot 3/3\rceil = 2$,
+and reports 30 qubits / 14 measurements per round / 28 total --- exactly the model's
+prediction.
+
+Without T2, T5 would be an attack on nothing. With it, T5 is an attack on the object
+the repository actually compiles.
+
+\subsection{T3 --- parallel PPM: soundness, price, and inexpressibility}
+\label{sec:parallel}
+
+\paragraph{The non-interference condition, stated precisely.} It is
+\lean{CycleOp.disjoint}: two operations may share a \lean{par} junction iff their
+virtual-qubit ranges $[\mathrm{base}, \mathrm{base}+\mathrm{size})$ are disjoint. This
+is \textbf{placement} disjointness. It is neither ``commuting supports'' nor ``disjoint
+logical supports''; it is strictly stronger than both, because two logicals with
+disjoint support inside one code block still share the block's range.
+
+\begin{theorem}[\lean{T3a\_par\_is\_one\_slot}]
+If two PPMs are footprint-disjoint then their parallel composition is well-formed and
+its duration is $\max(\ts^{(1)}, \ts^{(2)})$ --- one time-slot for both.
+\end{theorem}
+
+\begin{theorem}[\lean{T3b\_par\_costs\_the\_sum}]
+A well-formed parallel slot demands at least the \emph{sum} of its members'
+footprints. Sequential composition demands only the max.
+\end{theorem}
+
+\begin{theorem}[\lean{T3c\_parN\_duration}]
+For every $n$, the $n$-fold parallel stack of a gadget $g$ has duration exactly
+$g.\ts$.
+\end{theorem}
+
+\noindent Together: parallelism buys flat time at a strictly additive price in space,
+which is the shape the paper wants. Now the negative control.
+
+\begin{theorem}[\lean{T3d\_same\_block\_parallel\_rejected} --- the violating pair]
+For any two gadgets $g_1, g_2$ with non-empty footprints placed at the same base,
+\[
+\lean{wellFormed}\;(\lean{par}\ (\lean{ppmVia}\ g_1\ b)\ (\lean{ppmVia}\ g_2\ b)) = \lean{false},
+\]
+regardless of whether the logicals they measure commute, overlap, or are disjoint in
+the code.
+\end{theorem}
+
+\noindent The witness pair are two separately verified LP gadgets
+(\lean{T3d\_witness\_gadgets\_verify}), so this is a statement about the schedule
+algebra and not about two degenerate objects.
+
+\paragraph{Why this settles half of named gap 1.} Cain--Xu's high-rate surgery
+($\dim\ker H_X'^{\mathsf T} = t > 1$, main.tex:439) measures $t$ logicals of \emph{one}
+block in parallel, and the time-efficient architecture's projected $\sim 10^2\times$
+speedup is exactly this mechanism at $P = 1{,}160$ (main.tex:228). Those PPMs share a
+block, hence a range, hence are rejected. \textbf{The paper's parallel-PPM protocol is
+not merely unproved in this repository --- it is inexpressible in the schedule
+algebra.} Connecting the compiler output to the four-PPM protocol therefore cannot be
+done by proving a missing lemma; it requires a support-level non-interference
+predicate that does not exist.
+
+\paragraph{The resulting space ratio.} Under placement disjointness, measuring $k$
+logicals of one $[[n,k,d]]$ block simultaneously requires $k$ separate blocks, hence
+$\ge k\cdot n$ physical qubits (\lean{T5f\_two\_parallel\_ppms\_cost\_two\_blocks} for
+the base case, iterating T3b). The paper's estimate is $\gamma\cdot(6P/r)$ with
+$\gamma \in [1,3]$ (main.tex:778), i.e.\ a constant multiple of the code. The ratio is
+$\Omega(k)$, and $k$ ranges from 3 for $\mathsf{lpTiny}$ to 1{,}224 for the paper's
+memory. We flag the paper's side of this comparison as an \emph{assumed} law: the
+paper itself calls its operation-zone size ``an estimate'' and defers benchmarking.
+
+\subsection{T4 --- what the verifier cannot see, re-derived for LP}\label{sec:t4}
+
+\lean{verify\_surgery\_gadget} has no \lean{css\_condition} conjunct, and
+\lean{targets\_logical\_correctly} is true by construction of \lean{canonicalXSurgery}
+for \emph{any} vector. \lean{QEC/Parametric/CssAxis.lean} proves this for the rotated
+surface code. The study prompt requires the trap and its fix to be re-derived per code
+family, because the merged matrices depend on the code. We do so on
+$\mathsf{lpTiny} = \mathrm{LP}(A, A^\dagger)$, $\ell = 3$, $A = (1\ \ x)$.
+
+Three targets, one code, one builder, one $\ts$, one $\Delta$ --- only the vector
+differs: the genuine $\bar{X}$ logical (support $\{2,3\}$), a genuine $\bar{Z}$ logical
+(support $\{2,6\}$), and the all-zero vector.
+
+\begin{center}\small
+\begin{tabular}{lccc}
+\toprule
+target & \lean{verify\_surgery\_gadget} & \lean{genuineXLogical} & merged \lean{css\_condition} \\
+\midrule
+$\bar X$ logical & \yes\ true  & \yes\ true  & true  \\
+$\bar Z$ logical & \yes\ true  & \no\ false  & \no\ \textbf{false} \\
+all-zero vector  & \yes\ true  & \no\ false  & true  \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{theorem}[\lean{T4a\_verifier\_accepts\_all\_three}]
+The structural verifier accepts all three.
+\end{theorem}
+
+\noindent\textbf{Prior work.} The all-zero row is \emph{not} a discovery of this study.
+\lean{SyscallStudy.Calibration} §6 already proves the general fact
+\lean{canonicalX\_targets\_is\_vacuous} --- conjunct 4 holds for \emph{every} target
+vector of the right length, for every code --- together with the surface-code
+separating pair \lean{verifier\_accepts\_identity\_merge} and
+\lean{identity\_target\_is\_not\_logical}, and even that a \emph{stabilizer} target
+passes. Our row is the LP instance of an established general theorem. What is new below
+is the $\bar Z$ row, which is a different failure (an anticommuting merged code rather
+than a vacuous one) and which does not follow from vacuity.
+\begin{theorem}[\lean{T4b\_genuineness\_separates}]
+The separating obligation
+$\lean{genuineXLogical}\ c\ v \equiv (\forall r \in H_Z,\ r\cdot v = 0) \wedge v \notin \mathrm{rowsp}(H_X)$
+accepts exactly the first.
+\end{theorem}
+\begin{theorem}[\lean{T4c\_css\_axis\_defect\_on\_LP}]
+Feeding the $\bar Z$ logical to the $X$-surgery builder yields a merged object whose
+$X$- and $Z$-checks anticommute --- it is not a stabilizer code --- and the verifier
+still returns true.
+\end{theorem}
+
+\noindent The control \lean{T4c\_control\_x\_axis\_is\_css} localises the failure to the
+axis and nothing else. The fix transfers: orienting to the CSS dual
+(\lean{canonicalZSurgery}) restores commutation and the gadget still verifies
+(\lean{T4d\_oriented\_merge\_is\_css}), and orientation is free in time at every
+$\tau$ and $\Delta$ (\lean{T4d\_fix\_costs\_no\_time}).
+
+\paragraph{Honest scope of T4.} We have \emph{not} proved that the emitted merge
+measures the intended logical operator in the full sense the prompt's T4 asks for. What
+is proved is the negative half (the verifier cannot certify it) plus the separating
+predicate that must be carried alongside. The repository's
+\lean{surgery\_implements\_logical\_measurement} supplies the positive half for
+gadgets that pass, and that route is available here; we did not re-derive it, since
+\lean{L3\_PPM} already applies it to \lean{bb\_x\_surgery} and \lean{LPChain} to
+\lean{lpTinyXSurgery}.
+
+\paragraph{On \lean{ancilla\_n := 1}.} The prompt asks whether
+\lean{L4\_Code.lean}'s LP gadget does better than the repository's one-qubit seam. It
+does not --- \lean{L4\_Code.lean} contains no surgery gadget at all; the audit README's
+``structurally-verified LP-code surgery gadget'' row points to \lean{bb\_x\_surgery} in
+\lean{L3\_PPM.lean}, which is on an $[[18,2,6]]$ bivariate-bicycle code with
+\lean{ancilla\_n = 1}. Every seam in the repository is one qubit. This is the
+structural cause of T5.
+
+\subsection{T5 --- the negative result: space admits no bounded error}\label{sec:t5}
+
+\begin{theorem}[\lean{T5a\_footprint\_ignores\_the\_logical}]
+For every code, distance, bound and \emph{every pair} of supports $\ell_1, \ell_2$, the
+reported footprints are equal.
+\end{theorem}
+
+\begin{theorem}[\lean{T5a'\_cnots\_see\_the\_weight\_but\_qubits\_do\_not}]
+The per-round CNOT count \emph{does} track the logical's weight ---
+\lean{SyscallStudy.canonicalX\_matW} gives
+$\mathrm{matW}\,H_X + \mathrm{matW}\,H_Z + \mathrm{rowW}\,\ell + 2$ --- while the qubit
+count does not move at all. The builder is therefore not uniformly weight-blind: it is
+weight-blind exactly in the \textbf{space} column, which is the column Cain--Xu's
+operation zone $\NA$ is made of.
+\end{theorem}
+
+\noindent The CNOT half of that contrast is prior work
+(\lean{SyscallStudy.canonicalX\_matW}); only the pairing is ours. It is what lifts the
+numerical observation in \S\ref{sec:numerics} (CNOTs $186 \to 192$, qubits $78 \to 78$)
+from three evaluated instances to a statement about every LP code and every support.
+
+We then interface the paper's law. \lean{AncillaLaw} assumes only the lower
+bound $|\bar P| \le |\mathcal{A}|$ --- an ancilla system carrying the support has at
+least that many qubits. The $\log^3$ factor and the constant are neither needed nor
+assumed.
+
+\begin{theorem}[\lean{T5b\_no\_bounded\_ratio} --- \textbf{the headline negative}]
+Fix any code, distance and qLDPC bound, so the reported footprint $M$ is a fixed
+number; and fix any constant $\alpha$. Then there exists a logical operator $\ell$ with
+\[
+\alpha \cdot M \;<\; |\mathcal{A}(\ell)|.
+\]
+\end{theorem}
+
+\noindent That is: \textbf{no $\alpha$ exists} such that $\text{actual} \le \alpha\cdot
+\text{reported}$. Where T1 gives $\alpha = 3/2$ for time, space admits no $\alpha$
+whatsoever. \lean{T5c\_same\_report\_unbounded\_truth} adds that the error is not a
+uniform safety margin: the \emph{same} reported number covers the cheap and the
+arbitrarily expensive logical.
+
+\paragraph{The leak is real, not merely possible.} $\mathsf{lp}_{39}$, a
+$[[39,7,\cdot]]$ lifted product ($\ell=3$, $2\times 3$ seed), has $\bar X$ logicals of
+weights $4$, $6$ and $10$ (\lean{T5d\_lp39\_weight\_spread}) --- a $2.5\times$ spread
+inside one code at one distance --- and all three report a 78-qubit footprint
+(\lean{T5e\_lp39\_identical\_footprints}).
+
+\paragraph{The surface-code control explains why nobody noticed.}
+Every computed logical of the distance-3 rotated surface code has weight $3 = d$
+(\lean{T5\_surface\_control\_weight\_is\_d}). On the surface code $|\bar P| = \Theta(d)$,
+so a model parameterised by $(k, d)$ \emph{does} see the operator weight --- by
+coincidence. \textbf{The surface-code model is right for the wrong reason.} Move to a
+high-rate code, where $|\bar P|$ is a property of the chosen logical basis rather than
+of $d$, and the coincidence breaks. This is, in our view, the central technical content
+of the report.
+
+%======================================================================
+\section{The system-call layer}\label{sec:syscall}
+
+The findings of \S\ref{sec:t5} and \S\ref{sec:parallel} are not repairable by retuning a
+constant; they are wrong-signature and wrong-condition faults. This section designs the
+replacement, following the classical resource-kernel pattern (capability $+$ admission
+control $+$ reference monitor $+$ refinement) rather than the best-effort-OS pattern.
+
+\subsection{What already existed --- and its one great theorem}
+
+\lean{QEC/Kernel/ResourceKernel.lean} is a verified reference monitor and it is not rebuilt
+here. A \lean{request} carries a \emph{witness region}, not a number; \lean{merge} must span
+$\ge 2$ patches and be \emph{touched} by that region; every transition is checked against a
+finite \lean{Device}. That closes all four attacks of
+\lean{Parametric/Adversarial.lean}. Its decisive result is
+\[
+\lean{kernOK}\ M\ s \;\to\; \lean{runLoop}\ M\ s\ \mathit{body}\ n = \lean{some}\ s'
+\;\to\; \lean{kernOK}\ M\ s'
+\]
+proved by induction on the \emph{trip count} $n$. A body executed $10^{10}$ times carries
+the same proof term as one executed twice. This is exactly the property that lets a compact
+parametric generator stand in for an unmaterialised trace, and it is the strongest existing
+evidence that Shor-scale lattice-surgery verification is not blocked by program size.
+
+\subsection{Three things it does not do}
+
+\begin{description}[leftmargin=1.4em]
+\item[W --- the cost signature is blind to the measured operator.]
+\lean{ancillaPerMerge : (patches)\,\ensuremath{\to}\,(distance)\,\ensuremath{\to}\,Nat}.
+See \S\ref{sec:t5}: no $\alpha$ repairs it.
+\item[P --- parallelism is gated on placement, not logical support.] See
+\S\ref{sec:parallel}: high-rate surgery is inexpressible.
+\item[B --- two \lean{Device} fields are dead.] \lean{kernOK} reads \lean{maxPatches} and
+\lean{maxCells}; it never reads \lean{factoryCount} or \lean{decoderChecksPerRound}. Space
+safety is checked, \emph{bandwidth is not}.
+\end{description}
+
+\subsection{The interface}
+
+\begin{center}\small
+\begin{tabular}{p{3.5cm}p{11.3cm}}
+\toprule
+object & content \\
+\midrule
+\lean{LogicalBasis} & $k$, \lean{maxWeight}, abstract \lean{weightOf}, and the obligation
+$\forall i,\ \lean{weightOf}\ i \le \lean{maxWeight}$. \textbf{The basis itself is never
+consumed.} \\
+\lean{SurgeryProvider} & \lean{ancillaFor : weight $\to$ d $\to$ Nat} (the fix for W),
+\lean{cyclesFor : d $\to$ Nat}, \lean{parallelism : Nat} (the $t$ of App.~C.1). \\
+\lean{SurgeryProviderOK} & \lean{ancilla\_ge\_weight} ($|\bar P| \le |\mathcal{A}|$, App.~C.1),
+\lean{ancilla\_mono}, \lean{cycles\_ft} ($3\ts \ge 2d$), \lean{parallel\_pos}. \\
+\lean{PPMRequest} & \emph{intent}: which logicals, \lean{minDistance}, \lean{deadline}.
+Never a mechanism. \\
+\lean{Reservation} & the certificate: \lean{ancillaQubits}, \lean{cycles},
+\lean{distanceGuaranteed}. \\
+\lean{serve} & the reference monitor: returns \lean{none} --- a refusal \emph{before}
+execution --- when the contract cannot be met. \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{The certificate is honest.} \lean{serve\_meets\_deadline},
+\lean{serve\_meets\_distance}, and \lean{serve\_is\_fault\_tolerant} (the committed cycles
+satisfy $3\ts\ge 2d$, so a reservation cannot buy time by shortening the merge).
+
+\begin{theorem}[\lean{serve\_ancilla\_basis\_free} --- \textbf{the unpublished basis is not a blocker}]
+For every \lean{LogicalBasis} whose single-qubit logicals respect \lean{maxWeight}, a served
+request over $j$ logicals satisfies
+$\lean{res.ancillaQubits} \le \lean{ancillaFor}\,(j\cdot\lean{maxWeight})\,d$.
+\end{theorem}
+
+\noindent Cain--Xu cite $\lean{maxWeight} \le 200$ for $\mathsf{lp}^{3,7}_{20}$ and publish no
+basis. This theorem says the resource layer needs only that one number. Instantiated
+(\lean{lp20\_single\_ppm\_ancilla\_ceiling}): a single-logical memory PPM costs
+$\le 420$ ancilla qubits under the naive provider, against the paper's own 542 --- same
+order, and \emph{below}, so the naive provider is optimistic on space and the time figures of
+\S\ref{sec:e2e} are if anything understated.
+
+\subsection{Non-interference, restated on supports}
+
+\lean{logicallyDisjoint} replaces placement disjointness. \lean{serveBatch} admits a batch
+iff it is pairwise logically disjoint \emph{and} within the provider's \lean{parallelism}.
+Then \lean{serveBatch\_one\_slot} (a batch costs one surgery window, not $n$ of them) and
+\lean{serveBatch\_refuses\_overwide} (a batch wider than the construction's $t$ is
+\emph{refused}, so the projected $10^2\times$ speedup can only be claimed by a provider that
+exhibits $t$). Negative control: \lean{serveBatch\_rejects\_overlap} refuses
+$\{\bar P_{[0,1]}, \bar P_{[1,2]}\}$ --- sharing logical 1 --- while
+\lean{serveBatch\_accepts\_disjoint} admits $\{\bar P_{[0,1]}, \bar P_{[2,3]}\}$ at
+$t\ge 2$. Same shape, same distance, same provider; only the supports differ.
+
+\paragraph{Honest scope.} Logical disjointness is a \emph{necessary} condition the
+repository can check. It does not entail that a gadget measuring the batch exists --- that is
+the provider's \lean{parallelism} obligation, and Cain--Xu give no construction for it.
+
+\subsection{Admission control}
+
+\begin{theorem}[\lean{admit\_sound}]
+\lean{admit} $=$ \lean{true} implies peak ancilla $\le$ \lean{maxCells}, peak checks/round
+$\le$ \lean{decoderChecksPerRound}, magic demand $\le$ factory supply over the run, and
+cycles $\le$ deadline.
+\end{theorem}
+
+\noindent The two middle conjuncts are the ones no predicate in the repository previously
+took. The gap is exhibited, not described: \lean{admission\_catches\_decoder\_overrun} is a
+workload that is \emph{space-safe} ($500 \le$ \lean{maxCells}) and still inadmissible because
+its syndrome rate exceeds the decoder's budget; \lean{admission\_accepts\_within\_budget} is
+the same workload inside budget, so the refusal is attributable to bandwidth alone.
+\lean{admission\_catches\_magic\_starvation} does the same on the factory axis.
+
+\subsection{The naive provider, and realisability}
+
+\lean{lowRateSequential}: ancilla $2w+d$, $\ts = \lceil 2d/3\rceil$, parallelism 1.
+\lean{lowRateSequential\_ok} discharges all four obligations;
+\lean{lowRateSequential\_tau\_s} confirms $\ts = 14$ at $d=20$ and $12$ at $d=18$, the
+paper's own choice. \lean{lowRateSequential\_refuses\_batches} proves it refuses every batch
+of two or more --- \textbf{so no figure computed through it can silently borrow the paper's
+parallel speedup}. Finally \lean{lowRateSequential\_realised} ties it to the verified
+\lean{lpTiny} X-surgery gadget of \S\ref{sec:t2}, so the contract is implementable at at
+least one point rather than fictional.
+
+%======================================================================
+\section{The missing number, supplied}\label{sec:e2e}
+
+\subsection{Why the repository thought it was blocked}
+
+\lean{OracleSeams} §5 records the exact IQFT summand as open because ``the rung at distance
+$d$ has depth $d+2$, unbounded''; \lean{VanillaShorD25} §5 concludes that vanilla Shor's seam
+count ``is NOT a number in this development'' and states every figure conditionally.
+
+That diagnosis is about the wrong table. \lean{rotMergesShallow} is a four-case table on the
+Clifford$+T$ alphabet and genuinely cannot see depth $\ge 4$. But \lean{rotMergesN} --- the
+column \lean{ShorSeams} actually proves the lowering against --- is \emph{total} on depth,
+with a $k{+}4$ arm. The deep summand was never blocked by the counting; the sum simply had
+not been done.
+
+\subsection{The closed form}
+
+The observation that makes it easy: \lean{cpLadderRots n t} indexes controls by
+\lean{List.range' (t+1) (n-t-1)}, so rung distances are $d = k-t$ with $k \ge t+1$, i.e.
+$d \ge 1$ \emph{always}. Depth $d+2\ge 3$ lands in \lean{rotMergesN}'s $3$ and $k{+}4$ arms
+and \emph{both} equal $2d+1$. Hence a rung is $6d+3$ seams
+(\lean{seams\_cpRungRots}), a target's ladder is $3L(L+2)$ for $L=n-t-1$
+(\lean{two\_seams\_cpLadderRots}), its stage adds the Hadamard's 6, and the countdown sums
+to a cubic.
+
+\begin{theorem}[\lean{two\_seams\_exactIQFT}]
+$2\cdot\mathrm{seams}(\lean{exactIQFTRots}\ m) = m\,(2m^2+3m+7)$, at every $m$.
+\end{theorem}
+
+\noindent Everything is carried in doubled form so no \lean{Nat} division is taken and no
+truncation can hide in a step. Validated against the interpreter at $m=0\ldots8$
+($0,6,21,51,102,180,291,441,636$) \emph{before} being proved.
+
+\subsection{The end-to-end ledger}
+
+Ladder width $m = k+1$ for a $k$-bit exponent register; $\ts = 14$ at the balanced
+architecture's $d=20$; 1\,ms cycle.
+
+\begin{center}\small
+\begin{tabular}{lrrrr}
+\toprule
+scale & $m$ & seams & surgery cycles & days @ 1\,ms \\
+\midrule
+ECC-256 ($k=512$)   & 513  & 135{,}402{,}246    & --- & --- \\
+                    & 1024 & 1{,}075{,}318{,}272 & --- & --- \\
+                    & 2048 & 8{,}596{,}233{,}216 & --- & --- \\
+\textbf{RSA-2048 ($k=4096$)} & \textbf{4097} & \textbf{68{,}795{,}013{,}126}
+  & \textbf{963{,}130{,}183{,}764} & \textbf{11{,}147} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent All gated: \lean{rsa2048\_seams}, \lean{ecc256\_two\_seams},
+\lean{scaffolding\_is\_cubic} (doubling $m$ multiplies by $\approx 8$),
+\lean{rsa2048\_scaffolding\_cycles}, \lean{rsa2048\_scaffolding\_days}.
+
+\subsection{\ensuremath{\bigstar} The finding}
+
+\begin{theorem}[\lean{scaffolding\_exceeds\_paper\_total\_runtime}]
+Vanilla Shor's QPE scaffolding alone, on the paper's machine at the paper's $\ts$, takes
+11{,}147 days --- more than the $1\times10^4$ days the paper estimates for its
+\emph{complete} RSA-2048 circuit --- before any modular arithmetic is performed.
+\end{theorem}
+
+This is \emph{not} an error in Cain--Xu's arithmetic. It is a gap in the shape of their cost
+model. Their time model is $\ttoff$, an amortised cost \emph{per Toffoli}, justified by
+``we estimate $\ttoff$ based on the ripple-carry adder and unary lookup table, which we
+anticipate dominate the Toffoli counts'' (main.tex:211). The anticipation is about Toffoli
+counts and is correct about them. The weakness is that the model has \textbf{no term at all}
+for logical work that is not a Toffoli --- and the exact QFT ladder is exactly such work:
+$\Theta(k^3)$ surgery seams from $Z$-rotations, with zero Toffolis.
+
+\begin{theorem}[\lean{per\_toffoli\_model\_misses\_the\_qft}]
+For every constant $c$, the bound $\mathrm{seams} \le c\cdot(\#\mathrm{Toffoli})$ is false on
+the exact IQFT, since its Toffoli count is $0$ and its seam count is $6.88\times10^{10}$.
+\end{theorem}
+
+\noindent For Cain--Xu's \emph{own} selected circuits this is harmless: Gidney 2019/2025 use
+a semiclassical QFT whose ladder is $O(k)$ measurement-conditioned rotations. But the model
+is stated for ``any Clifford $+$ Toffoli circuit'' (main.tex:200, :567), and we exhibit a
+circuit in that class where it is wrong by four orders of magnitude. \textbf{The repair is a
+second term, not a bigger constant}: this architecture needs
+$\ttoff\cdot(\#\mathrm{Toffoli}) + \ts\cdot(\#\mathrm{non\text{-}Toffoli\ seams})$, and only
+the first summand exists today.
+
+\subsection{Admission verdict}
+
+\lean{scaffolding\_admission}: the workload is space-admissible ($420 \le$ \lean{maxCells})
+\emph{and} bandwidth-admissible ($3150 \le$ \lean{decoderChecksPerRound}) and still refused,
+on the \emph{deadline} axis alone, against a $1\times10^4$-day budget.
+\lean{scaffolding\_admitted\_with\_true\_deadline} admits it once the deadline is relaxed
+past the true runtime, so the refusal is attributable. That three-way verdict --- space
+fine, bandwidth fine, time hopeless --- is exactly what a space-only invariant cannot
+produce, and it is the reason \S\ref{sec:syscall}'s admission test had to read the dead
+fields.
+
+\subsection{What is still symbolic}
+
+One input: the oracle's own rotation census, i.e. the modular exponentiation's Toffoli/$T$
+count (\lean{vanilla\_total\_seams}). The QPE scaffolding is closed; the arithmetic is not.
+We report it as a symbol rather than inventing it.
+
+%======================================================================
+\section{Readiness for the Gidney-2025 circuit}\label{sec:gidney}
+
+The stated purpose of this pipeline is to be ready for the circuit Cain--Xu actually select.
+What transfers, and what does not:
+
+\begin{center}\small
+\begin{tabular}{p{5.2cm}p{9.6cm}}
+\toprule
+asset & status for Gidney-2025 \\
+\midrule
+Syscall ISA (\S\ref{sec:syscall}) & \textbf{Transfers unchanged.} Nothing in
+\lean{SurgeryProvider}/\lean{serve}/\lean{admit} mentions Shor, the QFT, or a code family. \\
+\lean{serve\_ancilla\_basis\_free} & \textbf{Transfers.} Depends only on \lean{maxWeight}. \\
+Admission test & \textbf{Transfers}, and becomes \emph{more} binding: Gidney-2025 is
+magic-dominated, so the \lean{factoryCount} axis is the live one. \\
+\lean{two\_seams\_exactIQFT} & \textbf{Does not apply.} Gidney-2025 uses a semiclassical
+QFT. The value of \S\ref{sec:e2e} for that circuit is the \emph{method} (close the
+non-Toffoli column) and the \emph{gap} (the cost model has no such column). \\
+Weight-blindness (T5) & \textbf{Transfers and worsens.} Gidney-2025's PPMs are
+Clifford-transformed to high weight on the processor block; the paper's own
+$\mathsf{lp}^{3,5}_{20}$ row is $|\bar P| = 69$ at 1{,}273 ancilla qubits. \\
+CSS-axis fix (T4) & \textbf{Must be re-derived per code}, as it was here for LP. \\
+Parallel-PPM inexpressibility (T3d) & \textbf{Transfers.} Gidney-2025's speedup claims rest
+on the same unconstructed high-rate surgery. \\
+\midrule
+\textbf{The blocker} & The oracle census. For vanilla Shor it is the one open symbol; for
+Gidney-2025 it is the \emph{whole} cost, and it is where the repository's existing
+Gidney-2025 audit already lives. Joining the two is the next step, and it is a counting
+obligation on the arithmetic --- not a QEC obligation. \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+%======================================================================
+\section{Does neutral-atom hardware justify the abstraction?}
+
+The prompt's \S1 asks whether reconfigurability makes the syscall abstraction
+\emph{more} justified here than for the surface code, and if so what hardware property
+licenses it. Our answer has three parts.
+
+\paragraph{1. One leak genuinely closes.} \lean{Adversarial.attack2\_cost\_ignores\_distance}
+proves that \lean{ancillaPerMerge} charges a merge between adjacent patches the same as
+one across the board. Under a 2D-local layout that is an unbounded under-count, because
+true routing costs $\Theta(\mathrm{manhattan}\cdot d)$. The licensing property on
+neutral atoms is: \emph{any pair of qubits can be brought into interaction range by
+tweezer transport, so the entangling-gate cost is independent of the pair's position in
+the array} (main.tex:169). Under that property, ignoring placement is not an
+approximation --- there is no placement-dependent cost to ignore. Attack 2 does not
+apply. This is a real advantage of the platform for this style of model, and it is why
+the study question was worth asking.
+
+\paragraph{2. But the leak relocates, and gets bigger.} The price of reconfigurability
+is that one \emph{uses} high-rate codes, whose logical operators do not have a common
+weight. The cost model's remaining parameter, patch count, is the wrong one: the paper's
+own PPMs are all single-block or two-block ($\bar Z_i \bar P$, $\bar X_j$;
+main.tex:444), so patch count is essentially constant across the whole instruction set,
+while $|\bar P|$ ranges over $1$ to $69$ logically and $18$ to $460$ physically. A
+model parameterised by a constant cannot track a quantity with a $25\times$ spread.
+Quantitatively, \S\ref{sec:routingtable} shows the surface-shaped model under-counting
+by $3.3\times$ to $63.7\times$ against the paper's own table.
+
+\paragraph{3. Atom movement has costs the syscall hides, and we did not quantify them.}
+The prompt asks for quantification of move time, heating and atom loss. \textbf{We did
+not do this, and we do not claim to have.} The reason is that the repository's QEC layer
+is forbidden by \lean{check\_layering.py} from importing \lean{FormalRV.System}, where
+wallclock and machine parameters live; the QEC layer has logical cycles only. A
+movement-cost model belongs in \lean{FormalRV/System} and would need its own study.
+What we can say is that the paper prices motion by assuming a 1\,ms stabilizer cycle
+(main.tex:177) --- roughly $10^3$ slower than the superconducting convention --- and
+explicitly attributes the gap to ``readout and motion''. So the movement cost is not
+hidden in the paper; it is capitalised into the cycle time. It \emph{is} hidden in the
+repository, which records 1\,\textmu s (finding F1).
+
+\paragraph{Verdict on \S1's question.} The abstraction is \emph{better justified in one
+respect and worse in another}, and the second dominates. For the surface code the model
+is exact in the operator-weight dimension (because weight $=d$) and leaky in the
+placement dimension. For LP codes on neutral atoms it is exact in the placement
+dimension and leaky --- unboundedly, by T5b --- in the operator-weight dimension. The
+correct repair is not to tighten the bound but to change the signature: routing cost
+must be a function of $|\bar P|$, and \lean{RoutingSpec} does not receive it.
+
+%======================================================================
+\section{Findings against the repository's own audit}
+
+These concern \lean{FormalRV/Audit/CainXu2026/}, not the paper.
+
+\paragraph{F1 --- the cycle time is 1\,ms, not 1\,\textmu s (gated).}
+\lean{Hardware.cainxu\_hw} sets \lean{cycle\_time\_us\_tenths := 10}, i.e.\ 1\,\textmu s,
+documented as a ``Bluvstein 2024-style'' baseline. The paper assumes 1\,ms
+(main.tex:177, and ``assuming 1\,ms per cycle'' at main.tex:226). The repository is
+also internally inconsistent: \lean{L4\_Code}'s own \lean{ResourceBounds} pass
+\lean{cycle = 1000}\,\textmu s, the correct value. Any resource line reading the
+hardware record rather than the hard-coded literal is off by $10^3$.
+(\lean{F1\_hardware\_records\_1us}, \lean{F1\_inconsistency}.) The audit README and the
+study prompt both propagate the 1\,\textmu s figure.
+
+\paragraph{F2 --- see \S\ref{sec:f2}.} A paper-side arithmetic slip, not a repository
+one; the repository faithfully records the inputs 25/15/71 but never recomputed the
+blend.
+
+\paragraph{F3 --- the 4{,}961-qubit ``gap'' is a unit mismatch (gated).}
+\lean{L4\_Code.lp20\_qubit\_bounds} sets
+\lean{upper := qubitUpper 4350 1122 2565 894 900} $= 14{,}961$ and
+\lean{reported := 10\_000}, and \lean{lp20\_qubit\_gap} names the $4{,}961$ difference
+``the factory-sharing / multi-block packing the paper claims but we do not construct''.
+Three mismatches produce it:
+\begin{enumerate}[nosep,leftmargin=1.6em]
+\item \textbf{$n$ where the paper uses $N$}: memory 4{,}350 vs 5{,}913, processor
+1{,}122 vs 1{,}609 --- the stabilizer ancillas of both zones are missing
+(\lean{F3a\_n\_vs\_N}).
+\item \textbf{the resource zone is tripled}: 2{,}565 is already
+$5N_f + k_f N_s$, the \emph{whole} zone (main.tex:515); \lean{qubitUpper} multiplies it
+by three, adding 5{,}130 qubits. \textbf{This single term exceeds the entire named
+gap} (\lean{F3b\_resource\_zone\_tripled}).
+\item \textbf{the architectures are mixed}: $\NA = 894$ is the space-efficient
+operation zone ($\mathsf{bb}_{18}$ processor) while $n_p = 1122$ is the balanced
+processor. No architecture in the paper pairs them (\lean{F3c\_architectures\_mixed}).
+This is exactly the ``compare like with like'' trap the study prompt warns about,
+present in the repository.
+\end{enumerate}
+Rebuilt on the paper's own decomposition, the balanced/$\mathsf{lp}_{20}$ total is
+11{,}961 and the gap against it is \textbf{zero}
+(\lean{F3\_corrected\_gap\_is\_zero}); the repository's ceiling overshoots the paper's
+own architecture total by 3{,}000 qubits on the same memory code
+(\lean{F3\_ceiling\_overshoot}).
+
+\emph{This does not show the paper's factory-sharing claim is constructed.} It shows the
+$4{,}961$ figure was never evidence about it. Named gap 2 remains open; it just is not
+worth 4{,}961 qubits.
+
+\paragraph{F4 --- the recorded headline belongs to a competing paper (gated).}
+The audit README heads the folder with ``RSA-2048 in $\sim$10,000 physical qubits, in
+$\sim$1 week (with parallelisation)''. The paper's RSA figures are 9{,}739 qubits at
+$4\times 10^4$ days (space-efficient), 11{,}961 at $1\times 10^4$ days (balanced), and
+$\sim$102{,}000 at \textbf{97 days} (time-efficient, $P = 1{,}160$). Ten thousand
+qubits and one week never co-occur: the fastest RSA architecture is $\sim$14$\times$
+slower than a week and costs an order of magnitude more qubits. ``1 million qubits and
+1 week'' is the paper's report of the \emph{surface-code} estimate it compares against
+(main.tex:179); ``$\sim$10,000 qubits'' is its \textbf{ECC-256} figure (main.tex:164),
+not its RSA figure. (\lean{F4\_headline\_mismatch}.)
+
+%======================================================================
+\section{Reused versus rebuilt}
+
+Per the reporting contract, what was reused:
+
+\begin{center}\small
+\begin{tabular}{ll}
+\toprule
+reused as-is & role in this study \\
+\midrule
+\lean{LDPCSurgery.SurgeryGadget}, \lean{verify\_surgery\_gadget} & the object under test; already CSS-generic \\
+\lean{canonicalXSurgery} / \lean{canonicalZSurgery}              & every gadget built here; the CSS-dual fix \\
+\lean{SurfaceShorResourceCount.surgeryPhysQubits/CNOTs/Meas}     & the \textcircled{1} column \\
+\lean{LogicalFinder.logicalX/logicalZ}, \lean{inRowspace}, \lean{gf2dot} & genuineness, weights \\
+\lean{QEC.Time.CycleSchedule}                                    & the parallel/sequential algebra \\
+\lean{RoutingContract.RoutingSpec}, \lean{RoutingSpecOK}, \lean{stripRouting} & the syscall under test \\
+\lean{Algebraic.liftedProduct}, \lean{LPFamily.code}, \lean{lpTiny}, \lean{lp25} & the LP instances \\
+\lean{QEC.Instances.lp16/lp20/lp24/lpproc}                       & paper-scale shapes (\S\ref{sec:numerics}) \\
+\lean{Framework.ResourceBounds}, \lean{qubitUpper}, \lean{perToffoli} & F3, F1 \\
+\lean{SyscallStudy.Calibration} (merged shape; all-spec rounds; vacuity; \lean{matW}) & \S8.1 --- imported after an initial re-derivation \\
+\lean{Kernel.ResourceKernel} (capability, reference monitor, \lean{Device}, \lean{runLoop\_preserves}) & \S\ref{sec:syscall} --- the syscall layer is built ON it; A1--A4 not re-attacked \\
+\lean{ShorSeams.rotMergesN}, \lean{lowerFlatN\_merges}, \lean{OracleSeams.ladder\_seams\_split} & \S\ref{sec:e2e} --- the seam column and the ladder split are theirs; only the deep sum is ours \\
+\lean{Core.ReservationModel} (\lean{ResOp}, \lean{conflict}, \lean{scheduleValid}) & read and cited; the architecture-agnostic reservation algebra \\
+\lean{Verifier.ProofGate.\#verify\_clean}                        & the gate on all 113 theorems \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{A correction to an earlier draft of this report}
+
+An earlier draft of this study surveyed \lean{QEC/Parametric/} and \lean{QEC/LatticeSurgery/}
+but missed \lean{QEC/SyscallStudy/Calibration.lean} (668 lines), the surface-code
+companion study. Several results were re-derived that already existed there, in some
+cases in weaker form. The Lean has since been reworked to import and cite it, and the
+honest accounting is:
+
+\begin{center}\small
+\begin{tabular}{p{6.4cm}p{8.4cm}}
+\toprule
+already proved in \lean{Calibration.lean} & status in this study \\
+\midrule
+\lean{canonicalX\_merged\_n}, \lean{canonicalX\_merged\_hx/hz}, \lean{canonicalX\_check\_count}
+& \textbf{imported}. Our \lean{canonicalX\_footprint} and \lean{canonicalX\_meas\_per\_round}
+are two-line consequences; three duplicate lemmas were deleted. \\
+\lean{T3\_no\_conformant\_spec\_matches\_min\_rounds} ($\forall$ specs)
+& \textbf{strictly stronger than ours}. \lean{T1\_paper\_convention\_excluded} is now
+\emph{derived from} it and is only the Cain--Xu instance. \\
+\lean{canonicalX\_targets\_is\_vacuous} ($\forall$ targets), \lean{verifier\_accepts\_identity\_merge},
+\lean{identity\_target\_is\_not\_logical}, \lean{verifier\_accepts\_stabilizer\_merge}
+& \textbf{the all-zero finding was already established}, parametrically. Our T4a/T4b
+all-zero row is the LP instance; only the $\bar Z$-axis row is new. \\
+\lean{canonicalX\_matW} (CNOTs $=\ \cdots + \mathrm{rowW}\,\ell + 2$)
+& \textbf{half of T5's contrast}. Cited in \lean{T5a'}; the pairing with weight-blind
+space is ours. \\
+\lean{T1\_multiplicative} ($\alpha=3$ qubits, $2$ CNOTs), \lean{T1\_relative\_error\_vanishes}
+& surface-code calibration; not used here, and not superseded. \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent\textbf{What remains genuinely new}, after that subtraction:
+\begin{enumerate}[nosep,leftmargin=1.6em]
+\item \textbf{The logical-weight leak} (T5a$'$, T5b, T5c, T5d, T5e) and the surface-code
+control. \lean{Calibration.lean}'s header explicitly declines to decide whether the
+model or the corpus is more physical (``Nothing below decides that question''); it never
+considers operator weight as a cost driver, and contains no lifted product. The
+comparison against the paper's Ext.\ Data Table~3 (\S\ref{sec:routingtable}) decides it.
+\item \textbf{The CSS-axis defect and fix on an LP code} (T4c, T4d), as the study prompt
+required per family.
+\item \textbf{All parallel-PPM results} (T3a--T3d, T5f). Nothing in the repository
+touches \lean{CycleSchedule} in this way.
+\item \textbf{The entire paper ledger} (34 theorems; F1--F4; the space reconstruction;
+the rank-deficiency cross-check).
+\item \textbf{The LP numerical study} and the $\mathsf{lp}_{39}$ instance.
+\end{enumerate}
+
+\noindent Written new: five modules, 113 theorems, one new code instance
+(\lean{lp39}, a $[[39,7,\cdot]]$ lifted product chosen because its logicals have
+\emph{non-constant} weight --- the smallest such witness we found), one new interface
+(\lean{AncillaLaw}), one new routing instance (\lean{cainXuRouting}). No existing
+module was edited except the two import aggregators.
+
+\paragraph{Why this matters beyond bookkeeping.} The prompt names ``re-deriving what
+exists'' as this repository's signature failure, and the first draft committed it. The
+fact that it survived a deliberate asset survey is itself a datum: \lean{SyscallStudy/}
+is reachable from neither \lean{QEC/README.md}'s index nor the \lean{CainXu2026} audit
+README, and its module names do not contain ``surgery'', ``routing'' or ``cost''.
+
+\paragraph{Reflection-dependence.} \lean{native\_decide} is used $\sim$231 times under
+\lean{QEC/}. None of it is on the path of any theorem reported here: every gate above
+lists axioms drawn from $\{$\lean{propext}, \lean{Quot.sound},
+\lean{Classical.choice}$\}$ only, and \lean{Lean.ofReduceBool} would appear if
+reflection were involved. The one place we deliberately did \emph{not} lean on an
+existing result is \lean{L4\_Code}'s derived $k = 1224$, which is
+\lean{native\_decide}; \S2.1's rank-deficiency cross-check reaches the same conclusion
+by closed arithmetic instead.
+
+%======================================================================
+\section{Closing the gaps: the small-LP pipeline, end to end}\label{sec:close}
+
+\S\ref{sec:e2e} produced a seam count and a runtime for the verified vanilla-Shor
+program. It also produced two claims that did not survive scrutiny --- \emph{fully
+encode} and \emph{provably correct} --- and a ledger that omitted three columns. This
+section is the repair, and it is the part of the study that turns a cost model into a
+compilation pipeline. Every result below is on $\mathsf{lpTiny} = \mathsf{lp}_{15}$, a
+$[[15,3,\cdot]]$ lifted product small enough that every side condition is checked rather
+than assumed.
+
+\subsection{\ensuremath{\bigstar} The correction that drove it}
+
+The earlier module called its output ``the complete resource ledger, with no symbol
+left''. Three costs were absent, and the third is not a rounding error:
+
+\begin{enumerate}[nosep,leftmargin=1.6em]
+\item \textbf{Syndrome extraction.} The memory is extracted every cycle of the whole
+runtime, not only during merges: $84$ measurements and $252$ CNOTs per round, i.e.\
+$4{,}216{,}296$ measurements and $12{,}648{,}888$ CNOTs over the run
+(\lean{syndrome\_totals}). The earlier ledger had no such column.
+\item \textbf{The magic-state factory.} The program consumes $5{,}295$ $T$ states and no
+factory qubits were counted. Cain--Xu's own resource zone is $2{,}565$ qubits, $17\times$
+the memory the ledger sized.
+\item \textbf{The code has no error correction.} \lean{lp15\_distance\_le\_two} proves
+$d \le 2$ \emph{from the verified basis itself}: a genuine weight-2 logical exists, so
+no distance claim above $2$ is available. Every time figure here is a pipeline
+demonstration, not a resource estimate, and is labelled as such.
+\end{enumerate}
+
+\noindent Writing the magic column produced a result we did not expect and did not want.
+The first three throughput theorems we attempted were \emph{false}, and Lean said so: at
+Cain--Xu's own factory rate (one $T$ per $12$ cycles) the program needs $63{,}540$ cycles
+of magic supply against $50{,}194$ cycles of computation, so with one factory the run is
+\textbf{magic-limited, not compute-limited} (\lean{one\_factory\_insufficient},
+\lean{magic\_bound\_governs}). Two factories restore compute-limited operation. The
+corrected qubit total is $2{,}722$ against the earlier $157$ --- a factor of $17$
+(\lean{correction\_factor}) --- and the corrected headline is \lean{corrected\_ledger}.
+
+\subsection{The encoding map, which previously did not exist}
+
+``Fully encode'' was withdrawn because there was no map: $\lean{blocksFor}\ 21 = 7$ is
+the arithmetic $\lceil 21/3 \rceil$ and nothing more. \lean{VanillaShorLP15Encoding} now
+supplies the object.
+
+\begin{center}\small
+\begin{tabular}{p{5.0cm}p{9.6cm}}
+\toprule
+obligation & discharged by \\
+\midrule
+the basis is the one Python found & \lean{basis\_agreement}: the imported vectors are
+\emph{definitionally} the repository's \lean{lp15LX}/\lean{lp15LZ}. Python searched; Lean
+checked a certificate. A Python bug can only fail to verify. \\
+21 program qubits on 7 blocks & \lean{shorLayout\_wf}, \lean{shorLayout\_shape}: virtual
+qubit $i$ sits at index $i \bmod 3$ of block $\lfloor i/3 \rfloor$. \\
+addressing is injective & \lean{addressing\_injective} (\lean{Nodup}) plus
+\lean{addressing\_resolves} on the boundary indices a modular map most easily gets wrong. \\
+every addressed operator is a real logical & \lean{all\_logicals\_genuine}, via the
+repository's own \lean{valid\_basis\_genuine} --- reused, not rebuilt. \\
+the workload is admissible on the board & \lean{shor\_workload\_admitted}, with
+\lean{decoder\_axis\_is\_binding} and \lean{magic\_axis\_is\_binding} as negative controls:
+shrink the decoder by one check per round, or drop to one factory, and the same workload
+is \textbf{refused}. \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent The negative controls matter more than the acceptance. An admission test that
+accepts everything is not a test, and this one has a live boundary on both axes.
+
+\subsection{The decoder, promoted to a system call}
+
+The kernel language had \lean{extract} but no consumer of what extraction produces:
+$4.2$ million syndrome measurements were generated and nothing read them. We added
+\lean{KStmt.decode (rounds : IdxExpr)} to the AST --- a node, not a background service ---
+with its ground counterpart \lean{KOp.decode}, and one column per reason it needs to be
+one:
+
+\begin{enumerate}[nosep,leftmargin=1.6em]
+\item \textbf{It is countable.} \lean{progDecodes}/\lean{progDecodeRounds} walk the
+program text with the same exact loop summation \lean{progCycles} uses ---
+\lean{loop\_decode\_load} gives $k$ decodes for a $k$-trip ladder, at every $k$.
+\item \textbf{It has latency.} \lean{reaction\_invisible\_to\_cycles}: a program of one
+decode costs \emph{zero} surgery cycles and a full reaction time, so a schedule scored on
+\lean{progCycles} alone reports zero for work that takes \lean{reaction} cycles.
+\item \textbf{It has a discipline.} \lean{ffSafe} refuses a feed-forward on undecoded
+syndrome --- the decoder's analogue of ``no merge without a grant'', which
+\lean{LasProtocol} enforces for routing and nothing enforced for decoding. Four controls
+fix its meaning: \lean{badFF\_refused}, \lean{goodFF\_accepted} (the \emph{same} program
+with the syscall inserted, so the refusal is attributable), \lean{staleFF\_refused} (a
+later extraction invalidates an earlier decode --- the case a ``has decoded once'' flag
+would wrongly accept), and \lean{loopFF\_refused}.
+\end{enumerate}
+
+\subsection{Mixed-axis merges, code-generically}
+
+Cain--Xu's parallel PPM measures products such as $\bar X_0 \bar Z_1$, spanning two
+blocks on \emph{different} axes. The repository could not build that gadget: its mixed
+merge is hardwired to the surface code, and feeding a $\bar Z$ target to the
+$X$-surgery builder anticommutes with the merged stabilizers --- the CSS-axis defect
+this study already reported as T4c.
+
+\lean{MixedMergeCSS} generalises it by per-block CSS duality. Dualise exactly the blocks
+whose factor is $Z$-type, take the block-diagonal direct sum, and the composite is a
+valid CSS code in which the target is homogeneous:
+\[
+\lean{twistFor}(k, c) = \begin{cases} c^{\dagger} & k = Z \\ c & k = X\end{cases}
+\qquad
+\lean{twistedComposite} = \bigoplus_i \lean{twistFor}(k_i, c_i)
+\]
+with \lean{twistedComposite\_valid} for arbitrary block lists, and
+\lean{twist\_is\_not\_identity} showing the construction does real work. The
+single-block cases collapse to the existing $X$- and $Z$-surgery builders
+(\lean{single\_x\_block\_is\_xsurgery}, \lean{single\_z\_block\_is\_zsurgery}), so this
+is a strict generalisation and not a fork.
+
+One methodological note: our first witness for the mixed target was wrong --- we paired
+partners on both blocks, and they XOR to zero. Python validation caught it before any
+Lean was written. The correct certificate is single-block.
+
+\subsection{Local PPM compilation correctness}
+
+At the QEC layer the PPM program's \emph{logical} correctness is assumed (Descent proves
+it separately and unconditionally); what must be verified here is that each instruction
+compiles to a gadget measuring the operator it names. \lean{LPPPMCompileCorrect}
+discharges five obligations per instruction, for $X$-type, $Z$-type, and mixed-axis
+targets:
+
+\begin{center}\small
+\begin{tabular}{p{4.0cm}p{10.6cm}}
+\toprule
+obligation & $X$ / $Z$ / mixed \\
+\midrule
+the verifier accepts & \lean{compiled\_verifies} / \lean{compiledZ\_verifies} / \lean{mixed\_verifies} \\
+the target is the named operator & \lean{target\_is\_the\_basis\_vector} / \lean{targetZ\_\ldots} / \lean{mixed\_target} \\
+the target is a genuine logical & \lean{target\_is\_genuine} / \lean{targetZ\_is\_genuine} / \lean{mixed\_target\_is\_genuine} \\
+the merged code is CSS & \lean{merged\_is\_css} / \lean{mergedZ\_is\_css} / \lean{mixed\_merged\_is\_css} \\
+the readout is the logical & \lean{readout\_is\_the\_logical} / \lean{readoutZ\_\ldots} / \lean{mixed\_readout} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent The three-way conjunction is \lean{ppm\_compiles\_correctly} and
+\lean{mixed\_ppm\_compiles\_correctly}. Two theorems keep it honest:
+\lean{wrong\_axis\_breaks\_css} exhibits the failure the twist exists to prevent, and
+\lean{xbuilder\_target\_is\_homogeneous} states the builder's precondition explicitly
+rather than leaving it implicit in a passing check.
+
+\subsection{\ensuremath{\bigstar\bigstar} Schedule non-disturbance: the same $\delta$, twice}
+
+Per-instruction correctness does not make a \emph{schedule} correct: instruction $i$
+could destroy the operator instruction $j$ is about to measure and every individual
+theorem would still hold. The missing ingredient turned out to be already in the
+repository, as the second conjunct of \lean{surgery\_implements\_logical\_measurement}:
+any logical \emph{commuting} with the merged stabilizer set is preserved.
+
+Compositionality therefore reduces to commutation, and on a symplectically paired basis
+that has a clean answer. The merged $X$-stabilizers of the gadget measuring $\bar X_i$
+are the data $X$-checks (which commute with any $Z$-logical, by CSS) together with the
+seam row carrying $\ell x_i$, whose overlap with $\ell z_j$ is exactly $\delta_{ij}$.
+
+\begin{quote}
+\textbf{The $\delta$ that certifies genuineness in \lean{LPLogicalBasis} is the same
+$\delta$ that certifies non-interference in \lean{LPScheduleCompose}. One symplectic
+basis buys both.}
+\end{quote}
+
+\noindent \lean{measure\_X0\_preserves\_Z1\_Z2} and its two siblings give the off-diagonal
+preservation; \lean{measure\_X\_preserves\_all\_X} gives the same for $X$-logicals
+including the diagonal; and \lean{measure\_Xi\_disturbs\_Zi} is the negative control ---
+measuring $\bar X_i$ \emph{must} destroy $\bar Z_i$, and without that theorem the
+preservation results would be equally satisfied by a gadget measuring nothing.
+\lean{disturbance\_is\_the\_delta} states the pattern in one place.
+
+\subsection{The residue, named}
+
+What this section establishes is \emph{operator-level} compositionality: the
+schedule measures the sequence of operators it names, on a faithful encoding, within an
+admissible resource budget, with the decoder's ordering discipline enforced. What it
+does \textbf{not} establish is a denotational equality between the encoded execution and
+the logical PPM program's channel. That needs a simulation relation $R$ with
+\[
+R(\mathrm{enc}, \mathrm{log}) \;\wedge\; \mathrm{enc} \to \mathrm{enc}'
+\;\Longrightarrow\; \exists\, \mathrm{log}',\; \mathrm{log} \to \mathrm{log}' \;\wedge\;
+R(\mathrm{enc}', \mathrm{log}'),
+\]
+and neither $R$ nor that square exists in the repository. \lean{Kernel/Exec} proves space
+safety, which is weaker; non-disturbance is operator-level, which is also weaker.
+The residue is now \emph{one square, on the surgery layer, with the operator-level facts
+it needs already discharged} --- a considerably smaller thing than the ``no semantic
+bridge'' this study started with, but not zero, and not claimed to be. Within-block
+$Y$-type products remain unrepresentable by design.
+
+\subsection{Ledger of the closing increment}
+
+\begin{center}\small
+\begin{tabular}{p{7.2cm}rp{5.2cm}}
+\toprule
+module & gates & role \\
+\midrule
+\lean{QEC/Codes/LiftedProduct/LPSurgeryCostModel} & 34 & T1--T5 \\
+\lean{Audit/CainXu2026/LPNeutralAtomLedger} & 34 & the paper's own arithmetic, F1--F4 \\
+\lean{QEC/Codes/LiftedProduct/LPPPMCompileCorrect} & 29 & local compilation correctness \\
+\lean{Audit/CainXu2026/VanillaShorOnLP15} & 25 & 25{,}097 seams \\
+\lean{QEC/Codes/LiftedProduct/LPLogicalBasis} & 20 & the certificate criterion \\
+\lean{Audit/CainXu2026/VanillaShorLP15Corrected} & 19 & the three omitted columns \\
+\lean{QEC/Kernel/Independence} & 18 & resource $\perp$ correctness \\
+\lean{QEC/Syscall/PPMContract} & 15 & the weight-aware ISA \\
+\lean{Audit/CainXu2026/VanillaShorLP15Encoding} & 15 & the encoding map \\
+\lean{QEC/Parametric/IQFTSeamsClosed} & 14 & the closed-form seam count \\
+\lean{Audit/CainXu2026/VanillaShorLPEndToEnd} & 14 & the RSA-scale figure \\
+\lean{QEC/Kernel/LPWeight} & 12 & weight as a resource column \\
+\lean{QEC/Kernel/LPPPM} & 11 & the Cain--Xu instruction set \\
+\lean{QEC/Kernel/DecodeColumn} & 10 & the decoder syscall \\
+\lean{QEC/LatticeSurgery/MixedMergeCSS} & 10 & code-generic mixed merge \\
+\lean{QEC/Codes/LiftedProduct/LPScheduleCompose} & 6 & non-disturbance \\
+\midrule
+\textbf{total} & \textbf{286} & \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent Plus two extensions to the kernel language shared with the parallel
+surface-code effort: \lean{LTarget} (a merge target is a list of
+$(\text{patch},\text{logical},\text{axis})$ factors rather than one axis and a patch
+list --- the minimal generalisation that makes qLDPC and mixed-axis targets expressible
+without forking the language, with \lean{KStmt.merge} retained as a source-compatible
+constructor) and \lean{KStmt.decode}. All 286 are \lean{\#verify\_clean}-gated with
+axioms drawn from $\{$\lean{propext}, \lean{Quot.sound}, \lean{Classical.choice}$\}$;
+no \lean{sorry}, no \lean{axiom}, no \lean{native\_decide}, no \lean{by decide} on a
+parameter-binding theorem; layering check exit 0.
+
+%======================================================================
+\section{The simulation square, closed}\label{sec:square}
+
+\S\ref{sec:close} ended by naming the residue precisely: \emph{one commuting square, on the
+surgery layer, with the operator-level facts it needs already discharged}. This section closes
+the encoding half of that square, in the repository's own program semantics, and re-states what
+remains with the same precision.
+
+\subsection{\ensuremath{\bigstar\bigstar\bigstar} What is proved}
+
+For a CSS code $c$ with a symplectically paired logical basis $B$, define the encoded image of a
+logical stabilizer state as the encoded logical generators followed by the code's own checks:
+\[
+\lean{encState}\;\mathit{log}\;:=\;\mathit{log}.\lean{map}\,(\lean{encPauli}\,B)\;+\!\!+\;
+c.\lean{toStabilizers}.
+\]
+Then for every logical Pauli $P$ and every measurement outcome,
+\[
+\lean{apply\_PPM\_pos}\,(\lean{encState}\,\mathit{log})\,(\lean{encPauli}\,B\,P)
+\;\equiv\;
+\lean{encState}\,(\lean{apply\_PPM\_pos}\,\mathit{log}\,P)
+\]
+as operator columns (\lean{sim\_square\_ops}), and the same holds for a whole schedule
+(\lean{sim\_square\_schedule}) and --- the strongest form --- for the repository's actual PPM
+program semantics:
+\[
+\lean{run}\;c.n\;\omega\;(\text{encoded state})\;(\text{compiled program})
+\;\equiv\;
+\text{encoded}\,\bigl(\lean{run}\;k\;\omega\;\text{state}\;\text{program}\bigr)
+\qquad(\lean{run\_encodes}).
+\]
+\lean{PPM.Prog.run} is not a toy: it threads an outcome stream, a classical trace, a Pauli frame
+and a magic audit through eight statement forms, two of which (\lean{measureSel},
+\lean{measureSel2}) choose their measured axis \emph{adaptively} from earlier outcomes. Those two
+are the reason the invariant has to carry the classical trace as well as the stabilizer: the
+adaptive choice must be the \emph{same} choice on both sides, and it is, because a compiled
+program measures exactly where its source does.
+
+\subsection{\ensuremath{\bigstar} The same $\delta$, a third time}
+
+The proof rests on one algebraic fact and it is the one this study has been circling since
+\S\ref{sec:close}:
+\begin{quote}
+\textbf{The encoding is a symplectic isometry} --- $\langle \mathrm{enc}\,a, \mathrm{enc}\,b\rangle
+= \langle a, b\rangle$ (\lean{gf2dot\_encSupp\_encSupp}) --- \textbf{and its hypothesis is exactly
+$\langle \bar X_i, \bar Z_j\rangle = \delta_{ij}$.}
+\end{quote}
+So the same certificate now does three jobs: it makes a logical \emph{genuine}
+(\lean{LPLogicalBasis}), it makes one PPM \emph{not disturb} another's target
+(\lean{LPScheduleCompose}), and it makes the encoding \emph{preserve the entire Pauli commutation
+structure} (\lean{PauliEncode}). One symplectic basis, three theorems, no additional assumption.
+
+Two further ingredients, each independently useful:
+\begin{itemize}[nosep,leftmargin=1.6em]
+\item \textbf{The code's checks are inert.} They commute with every encoded logical, so
+\lean{GA.apply\_PPM\_pos\_append\_right} peels them off the state untouched, at every index and in
+both branches. Putting them \emph{last} in \lean{encState} is load-bearing: a commuting suffix
+keeps every interesting index at offset zero, and no index arithmetic survives into the square.
+\item \textbf{The encoding is additive on $(x|z)$ coordinates}
+(\lean{encPauli\_mul\_ops}), so the Gottesman $g \mapsto g\cdot g_{\mathrm{anti}}$ branch commutes
+with encoding too. This is why the square needs \emph{no} side condition bounding how many
+generators a measurement disturbs.
+\end{itemize}
+
+\subsection{Two repository defects the build had to route around}
+
+\paragraph{The two GF(2) inner products had no bridge.} \lean{QEC.GF2Linear.dotBit} and
+\lean{QEC.LogicalFinder.gf2dot} compute the same parity by different routes, and two disjoint
+corpora had grown on them --- \lean{CSSCode}/\lean{Logical}/\lean{GF2Linearity} on one,
+\lean{LogicalFinder}/\lean{LPLogicalBasis} on the other --- with no theorem relating them, so a
+result in one lane was unusable in the other. \lean{gf2dot\_eq\_dotBit} fixes that in one line.
+
+\paragraph{\ensuremath{\bigstar} \lean{productAxis} silently drops every factor after the first.}
+\lean{QEC/Parametric/SurgeryFlat.lean} compiles a measurement through
+$\lean{productAxis}\,(f :: \mathit{rest}) = f.\lean{kind}$, discarding the rest, and its own doc
+comment asserts that mixed products are ``rejected upstream by \lean{Lower.suppOrFail}''. That
+assertion is \textbf{false on this call path}: \lean{suppOrFail} is called only from inside
+\lean{Lower.lean}, and \lean{compileStmtP} never calls it. The consequence is proved parametrically
+in \lean{MixedAxisLoss}: the compiled circuit is a function of $(\lean{productAxis}\,P,
+\lean{productWires}\,P)$ alone, so $Z_0X_1$ and $Z_0Z_1$ --- different operators --- compile to
+the \emph{same} lattice surgery, at every routing spec, distance and magic base. The selective
+form does the same, and that is the adaptive primitive the $\pi/8$ block needs, so this is on the
+hot path rather than in a corner. We record it as a gated falsifier rather than silently editing a
+committed compiler.
+
+\subsection{The non-vacuity budget}
+
+A simulation square is precisely the kind of theorem that can be true and empty. Eight failure
+modes, one control each, all at the same instantiation (\lean{lp15}, $n=15$, $k=3$):
+
+\begin{center}\small
+\begin{tabular}{p{5.6cm}p{9.0cm}}
+\toprule
+vacuity mode & control \\
+\midrule
+zero-width code, or $k = 0$ & \lean{NC0}: $0 < n$, $n = 15$, $0 < k$, $k = 3$ \\
+empty logical state & \lean{NC1}: \lean{log0 \(\neq\) []}, and the encoded state is $3 + 12$ generators \\
+length truncation makes \lean{commutes} spuriously \lean{true} & \lean{NC2}: every encoded generator is 15 qubits wide \\
+degenerate encoding (all logicals $\mapsto I$) & \lean{NC3}: the encoding is \emph{addressable} --- the $\delta$ pattern, one layer up from \lean{LPScheduleCompose} \\
+identity step & \lean{NC4}: both sides genuinely move \\
+hypotheses jointly unsatisfiable & \lean{NC5}: all of them, at one witness, \emph{and} the general theorem fires on it \\
+\lean{Dual} is decoration & \lean{NC6}: a basis with the \emph{same supports} and shifted addressing breaks the square \\
+compilation relation trivial or empty & \lean{enc\_prog\_witness} + \lean{enc\_witness\_is\_not\_identity} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent \lean{NC6} is the load-bearing one, and it contains a trap worth recording: \textbf{the
+all-zero basis is not a valid counterexample.} With $\bar X_i = \bar Z_i = 0$ every logical
+encodes to the all-$I$ string, the encoded state never moves, both columns coincide, and the
+square \emph{holds}. A control has to be attributable; the correct falsifier keeps the supports
+and rotates the addressing.
+
+\subsection{Y-type factors: free here, still blocked below}
+
+\lean{Pauli} has a \lean{.Y} constructor and $\lean{ofSym}(\top,\top) = Y$, so \lean{opsOfSupports}
+emits $Y$ wherever the encoded X- and Z-supports overlap, with no special case anywhere in the
+encoding layer. \lean{NC7} confirms a Y-type logical measurement is encoded faithfully and that
+the square covers it with no extra hypothesis.
+
+That is \emph{not} a solution to the Y problem. A Y-type measurement still cannot be realised by a
+CSS lattice-surgery merge: \lean{MixedMergeCSS} assigns one axis per block, so a within-block $Y$
+is unrepresentable there. What \S\ref{sec:square} establishes is only that the obstruction is not
+in the encoding.
+
+\subsection{Ledger}
+
+\begin{center}\small
+\begin{tabular}{p{7.0cm}rp{5.4cm}}
+\toprule
+module & gates & role \\
+\midrule
+\lean{QEC/Semantics/PauliEncode} & 25 & encoding map, symplectic isometry, additivity \\
+\lean{QEC/Semantics/SimSquareControls} & 21 & \lean{NC0}--\lean{NC7} at \lean{lp15} \\
+\lean{QEC/Semantics/PauliSymplectic} & 19 & \lean{commutes} $=$ the GF(2) form; the \lean{dotBit} bridge \\
+\lean{QEC/Semantics/GottesmanAppend} & 15 & commuting suffix inert; ops-only dependence \\
+\lean{QEC/Semantics/SimSquare} & 12 & the square, correspondences, schedule lift \\
+\lean{QEC/Semantics/ProgramSimulation} & 10 & the lift to \lean{PPM.Prog.run} \\
+\lean{QEC/Semantics/MixedAxisLoss} & 8 & the \lean{productAxis} defect, gated \\
+\midrule
+\textbf{new} & \textbf{110} & \\
+\textbf{cumulative} & \textbf{396} & \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{What is still open, restated}
+
+The residue named in \S10.7 was ``one square''. It was really two seams stacked, and only the
+upper one is now closed:
+\begin{enumerate}[nosep,leftmargin=1.6em]
+\item \textbf{Logical PPM $\leftrightarrow$ encoded PPM} --- \textbf{CLOSED} by
+\lean{run\_encodes}, on the repository's own program semantics, with the non-vacuity budget above.
+\item \textbf{Encoded PPM $\rightarrow$ lattice surgery} --- \textbf{OPEN}, and now with two named
+reasons rather than none. \lean{QEC/LatticeSurgery/SurgeryReduction.lean} already records that
+$\lean{measureChecks}\,(\lean{merged\_stabilizers\_X}\,g)\,s = \lean{apply\_PPM\_pos}\,s\,
+\mathit{target}$ is false as a raw equality --- the merged register is wider than the data
+register and the two coincide only after an ancilla detach nobody has formalized --- and
+\S\ref{sec:square} adds the \lean{productAxis} loss.
+\end{enumerate}
+
+\noindent Two further scope facts, stated rather than buried. The square is \textbf{phase-blind}:
+it equates operator columns and classical traces, not the signs of stabilizer generators. That is
+not laziness, it is forced --- \lean{encPauli} is a \emph{projective} homomorphism, because
+$\bar X_i \bar Z_i$ acquires $(-i)^w$ with $w$ the actual overlap \emph{weight} while the
+$\delta$-pairing constrains only its \emph{parity}. What survives is exactly what a measurement
+schedule reads: which branch is taken (\lean{branch\_correspondence}), whether the outcome is
+forced (\lean{determinism\_correspondence}), and how many generators are disturbed
+(\lean{antiCount\_correspondence}). And the compilation relation is a \emph{relation} rather than a
+function because a dense$\to$sparse round-trip for \lean{PauliProduct} does not exist in the
+repository; the inhabitation question that raises is discharged by exhibiting a compiled statement
+and checking it.
+
+%======================================================================
+\section{Limitations}
+
+\begin{enumerate}[leftmargin=1.6em]
+\item \textbf{No verified surgery gadget exists on the paper's actual memory code}, here
+or in the repository. \S\ref{sec:numerics} states the model's prediction at that scale
+but column \textcircled{1} is empty. The largest verified LP gadget in this study is on
+39 qubits.
+\item \textbf{Merged-code distance is assumed} everywhere, as it is in the framework and
+in the paper (which cites QDistRnd Monte Carlo). No theorem here bears on criterion (i).
+\item \textbf{T5's paper side is an interface, not a construction.} \lean{AncillaLaw}
+assumes $|\bar P| \le |\mathcal{A}|$. That is weak and we believe it uncontroversial,
+but it is an assumption, and T5b is a statement about any law satisfying it.
+\item \textbf{The $\Omega(k)$ parallel-space ratio (\S\ref{sec:parallel})} has its model
+side gated and its paper side assumed; the paper itself calls that estimate
+provisional.
+\item \textbf{Atom-movement costs are not quantified} (\S6.3), and the prompt asked for
+them.
+\item \textbf{\lean{css\_condition} is unchecked at paper scale}, a pre-existing
+documented residue of \lean{QEC.Instances}. Our LP theorems are on codes small enough
+to check it ($\mathsf{lpTiny}$, $\mathsf{lp}_{39}$: both \lean{true}).
+\item \textbf{Two proofs use \lean{Classical.choice}} (\lean{T5b}, \lean{T5c}), via a
+\lean{classical} tactic that is probably removable. It is within the accepted axiom set.
+\item \textbf{The asset survey missed a directly relevant module on the first pass}
+(\S8.1). The corrected accounting is given, but the episode limits how much weight the
+``what is new'' list should carry without an independent check.
+\item \textbf{The simulation square reaches the encoded PPM layer, not lattice
+surgery} (\S\ref{sec:square}). \lean{run\_encodes} closes \emph{logical PPM $\leftrightarrow$
+encoded PPM} on the repository's own program semantics; the seam \emph{encoded PPM $\to$ lattice
+surgery} stays open, with the ancilla detach and the \lean{productAxis} loss as its two named
+reasons.
+\item \textbf{The square is phase-blind.} It equates operator columns and classical traces, not
+the signs of stabilizer generators. This is forced: \lean{encPauli} is a projective, not a linear,
+homomorphism. Branch, determinism and disturbance-count correspondence are proved separately.
+\item \textbf{The end-to-end vanilla-Shor figures are on a distance-$\le 2$ code}
+(\lean{lp15\_distance\_le\_two}), which corrects nothing. They demonstrate that the
+pipeline closes, and are not a resource estimate for a fault-tolerant run.
+\item \textbf{Within-block $Y$-type products are unrepresentable} in the mixed-merge
+construction: the per-block twist assigns one axis per block.
+\end{enumerate}
+
+%======================================================================
+\section{Verdict}
+
+\begin{quote}
+A parametric PPM program \emph{can} be compiled onto an LP qLDPC memory in this
+framework, and the compilation is honest as far as it goes: the surgery-gadget IR is
+already CSS-generic, the model's footprint prediction is an identity rather than an
+estimate (T2), and the time error is bounded by a tight factor of $3/2$ (T1). Neutral-atom
+reconfigurability genuinely removes the placement-blindness that makes the same
+abstraction unsound for the surface code.
+
+But the QEC layer is \emph{not} modelled accurately enough to verify rather than count,
+and the obstruction is structural in three independent places. The routing syscall's
+signature omits the logical operator's physical weight, which is the quantity Cain--Xu's
+ancilla systems actually scale with; consequently no multiplicative bound of any size
+relates reported to true surgery space (T5b), and against the paper's own table the
+under-count ranges from $3.3\times$ to $63.7\times$. The routing obligation bundle
+structurally excludes the paper's $\ts = \lceil 2d/3\rceil$ convention (T1), so the
+$3/2$ over-count cannot be tuned away. And the schedule algebra's non-interference
+condition is placement disjointness, which makes same-block parallel PPM --- the exact
+mechanism behind the paper's projected $10^2\times$ speedup --- inexpressible rather
+than merely unproved (T3d).
+
+\textbf{The sound regime is: low-rate (single-logical) surgery, sequential schedules,
+on codes whose logical basis has bounded weight spread.} Inside it the model is exact in
+space and $3/2$-tight in time. Outside it --- which is where the paper's headline lives
+--- the abstraction leaks without bound. The repair is not a tighter bound but a wider
+syscall signature: \lean{ancillaPerMerge} must receive $|\bar P|$, and \lean{CycleOp}
+must carry logical support rather than a virtual-qubit range.
+
+\medskip
+\textbf{We then built that repair} (\S\ref{sec:syscall}), and it answers the two things
+Cain--Xu leave unpublished. The LP logical basis is not needed: one number,
+\lean{maxWeight}, bounds every PPM's ancilla for \emph{every} basis respecting it. The
+parallel-PPM construction is not needed either, provided one refuses to claim its speedup:
+the naive sequential provider discharges all four obligations and \emph{refuses every
+batch}, so the pipeline yields real figures without borrowing an unbuilt gadget. What the
+pipeline then reveals is a gap neither paper states --- the exact QFT ladder costs
+$\Theta(k^3)$ surgery seams and zero Toffolis, so a per-Toffoli cost model prices it at
+zero, and for vanilla Shor at RSA-2048 scale that omission is worth 11{,}147 days.
+\end{quote}
+
+\paragraph{One-paragraph verdict.}
+The syscall abstraction survives the move to neutral atoms in the dimension it was
+expected to fail (placement) and fails in the dimension nobody was watching (logical
+operator weight). On the surface code those coincide, because every logical has weight
+$\Theta(d)$; on a lifted-product code they do not, and we exhibit a 39-qubit LP code
+whose logicals span weights 4--10 at one distance while the compiled surgery footprint
+is constant at 78 qubits. We prove no multiplicative bound relates reported to true
+surgery ancilla cost, that the routing contract cannot express the paper's own surgery
+cycle, and that same-block parallel PPM --- the mechanism behind the paper's
+$10^2\times$ speedup --- is inexpressible in the repository's schedule algebra. Time is
+bounded with a tight constant of $3/2$; space is not bounded at all. Separately, the
+paper's space ledger reconstructs to the digit, while the repository's audit of it
+carries a $10^3$ cycle-time error, a $4{,}961$-qubit ``gap'' that is a unit mismatch,
+and a headline borrowed from a competing paper. Three hundred and ninety-six theorems, all
+\lean{\#verify\_clean}-gated, no \lean{sorry}, no \lean{axiom}, no \lean{native\_decide},
+tree green, layering check clean. Building the corrected syscall layer on top of the repository's existing resource kernel then produced the first end-to-end resource figure for the verified vanilla-Shor program -- 11,147 days for the QPE scaffolding alone at RSA-2048 scale -- and with it a gap in the paper's cost model that no per-Toffoli estimate can express. Closing that layer's own gaps (\S\ref{sec:close}) then carried the small-code pipeline the rest of the way: a faithful encoding map, the decoder as a first-class system call with a feed-forward discipline, a code-generic mixed-axis merge, per-instruction compilation correctness on all three axis types, and schedule non-disturbance from the same symplectic $\delta$ that certifies the basis --- with the residue reduced to a single, named commuting square -- which \S\ref{sec:square} then closes on the encoding side, in the repository's own PPM program semantics, adaptive measurements and all, leaving the encoded-PPM-to-lattice-surgery seam as the one remaining gap and supplying two named reasons it is still a gap.
+
+\end{document}

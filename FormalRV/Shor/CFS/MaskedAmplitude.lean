@@ -150,3 +150,5 @@ theorem masked_infidelity_sq_le {D : ℕ} (a d W N S eps : ℕ) (hd : d ≤ W) (
 #verify_clean masked_infidelity_sq_le
 
 end FormalRV.CFS
+
+#verify_clean FormalRV.CFS.winFin_inter

@@ -766,23 +766,87 @@ theorem measFixed_recWireFF_recordResetBody (wEmax wMmax cm rest nWin j' i' j i 
   rw [BaseCom.c_eval_useq]
   exact measFixed_of_fresh _ _ _ (measFixed_of_fresh _ _ _ h hfrCN) hfrX
 
+/-- **`MeasFixed t` survives conjugation by `proj c b`** for a DISJOINT wire `c ≠ t` (the general-wire analog
+    of `RecycledTwoRegCapstone.measFixed_proj0_conj`): the single-branch projector on `c` commutes with
+    `measure t`. -/
+theorem measFixed_proj_conj_other {dim : Nat} (c t : Nat) (b : Bool) (hc : c < dim) (ht : t < dim)
+    (hct : c ≠ t) (σ : DensityMat dim) (h : MeasFixed t σ) :
+    MeasFixed t (BaseUCom.proj c dim b * σ * (BaseUCom.proj c dim b).conjTranspose) := by
+  unfold MeasFixed at h ⊢
+  set P : Square dim := BaseUCom.proj c dim b with hP
+  have hcomm : ∀ a : Bool, BaseUCom.proj t dim a * P = P * BaseUCom.proj t dim a :=
+    fun a => proj_comm_proj_ne t c ht hc (Ne.symm hct) a b
+  have hcommT : ∀ a : Bool, (BaseUCom.proj t dim a).conjTranspose * P.conjTranspose
+      = P.conjTranspose * (BaseUCom.proj t dim a).conjTranspose := fun a => by
+    rw [← Matrix.conjTranspose_mul, ← Matrix.conjTranspose_mul, hcomm]
+  rw [BaseCom.c_eval_measure]
+  have hbranch : ∀ a : Bool,
+      BaseUCom.proj t dim a * (P * σ * P.conjTranspose) * (BaseUCom.proj t dim a).conjTranspose
+        = P * (BaseUCom.proj t dim a * σ * (BaseUCom.proj t dim a).conjTranspose) * P.conjTranspose := by
+    intro a
+    calc BaseUCom.proj t dim a * (P * σ * P.conjTranspose) * (BaseUCom.proj t dim a).conjTranspose
+        = (BaseUCom.proj t dim a * P) * σ * (P.conjTranspose * (BaseUCom.proj t dim a).conjTranspose) := by
+          simp only [Matrix.mul_assoc]
+      _ = (P * BaseUCom.proj t dim a) * σ * ((BaseUCom.proj t dim a).conjTranspose * P.conjTranspose) := by
+          rw [hcomm a, hcommT a]
+      _ = P * (BaseUCom.proj t dim a * σ * (BaseUCom.proj t dim a).conjTranspose) * P.conjTranspose := by
+          simp only [Matrix.mul_assoc]
+  rw [hbranch true, hbranch false, ← Matrix.add_mul, ← Matrix.mul_add]
+  have hmeas : BaseUCom.proj t dim true * σ * (BaseUCom.proj t dim true).conjTranspose
+        + BaseUCom.proj t dim false * σ * (BaseUCom.proj t dim false).conjTranspose = σ := by
+    have := h; rw [BaseCom.c_eval_measure] at this
+    first | exact this | (rw [add_comm] at this; exact this) | (rw [add_comm]; exact this)
+  rw [hmeas]
+
+/-- **★ 2026-08-02 — THE GUARDED CELL'S VERSION.**  `windowRecyclePerBit` now wraps each
+    `recordResetBody` in `Com.meas ctrl (…) Com.cskip`, restoring the prototype's discipline (see
+    `Recycled/Interleaved/WindowResetDefect` for why it had to be: unguarded, the `X` NEGATED the
+    reused window wire instead of resetting it).
+
+    An EARLIER record still survives: `c_eval_meas` splits the cell into its two branches,
+    `measFixed_add` recombines them, each branch's projector conjugation is disjoint-wire
+    (`measFixed_proj_conj_other`), and the `|1⟩` branch's body is the lemma just above. -/
+theorem measFixed_recWireFF_guardedResetCell (wEmax wMmax cm rest nWin j' i' j i : Nat)
+    (hj' : j' < j) (hj'n : j' < nWin) (hi' : i' < wEmax) (hi : i < wEmax)
+    (σ : DensityMat (interleavedDimFF wEmax wMmax cm rest nWin))
+    (h : MeasFixed (recWireFF wEmax wMmax cm rest j' i') σ) :
+    MeasFixed (recWireFF wEmax wMmax cm rest j' i')
+      (BaseCom.c_eval (Com.meas (windowBase wEmax wMmax cm rest + i)
+        (recordResetBody (windowBase wEmax wMmax cm rest + i)
+          (recWireFF wEmax wMmax cm rest j i))
+        Com.cskip) σ) := by
+  have hcw : windowBase wEmax wMmax cm rest + i < interleavedDimFF wEmax wMmax cm rest nWin :=
+    windowBit_lt hi
+  have hrw : recWireFF wEmax wMmax cm rest j' i' < interleavedDimFF wEmax wMmax cm rest nWin :=
+    recWireFF_lt hj'n hi'
+  have hne : windowBase wEmax wMmax cm rest + i ≠ recWireFF wEmax wMmax cm rest j' i' :=
+    windowBit_ne_recWireFF hi
+  rw [BaseCom.c_eval_meas]
+  refine FormalRV.QFT.RecycledQFT.Support.RecycledTwoRegCapstone.measFixed_add _ _ _ ?_ ?_
+  · exact measFixed_recWireFF_recordResetBody wEmax wMmax cm rest nWin j' i' j i hj' hi' hi _
+      (measFixed_proj_conj_other _ _ true hcw hrw hne σ h)
+  · exact measFixed_proj_conj_other _ _ false hcw hrw hne σ h
+
 /-- **The EARLIER records survive the whole per-bit recycle `windowRecyclePerBit j`** (fold of
     `recordResetBody (windowBase + i) (recWireFF j i)` over `i`).  Fold induction on
     `measFixed_recWireFF_recordResetBody`; needs `j' < j` (earlier window). -/
 theorem measFixed_recWireFF_windowRecyclePerBit (wEmax wMmax cm rest nWin j' i' j : Nat)
-    (hj' : j' < j) (hi' : i' < wEmax)
+    (hj' : j' < j) (hj'n : j' < nWin) (hi' : i' < wEmax)
     (σ : DensityMat (interleavedDimFF wEmax wMmax cm rest nWin))
     (h : MeasFixed (recWireFF wEmax wMmax cm rest j' i') σ) :
     MeasFixed (recWireFF wEmax wMmax cm rest j' i')
       (BaseCom.c_eval (windowRecyclePerBit wEmax wMmax cm rest nWin j) σ) := by
   unfold windowRecyclePerBit
+  -- ⚠ 2026-08-02: the fold's cell is now the GUARDED reset; the fold induction is unchanged.
   have key : ∀ (L : List Nat), (∀ i ∈ L, i < wEmax) →
       ∀ (τ : DensityMat (interleavedDimFF wEmax wMmax cm rest nWin)),
         MeasFixed (recWireFF wEmax wMmax cm rest j' i') τ →
       MeasFixed (recWireFF wEmax wMmax cm rest j' i')
         (BaseCom.c_eval (L.foldl (fun c i => Com.useq c
-          (recordResetBody (windowBase wEmax wMmax cm rest + i)
-            (recWireFF wEmax wMmax cm rest j i))) Com.cskip) τ) := by
+          (Com.meas (windowBase wEmax wMmax cm rest + i)
+            (recordResetBody (windowBase wEmax wMmax cm rest + i)
+              (recWireFF wEmax wMmax cm rest j i))
+            Com.cskip)) Com.cskip) τ) := by
     intro L
     induction L using List.reverseRecOn with
     | nil => intro _ τ hτ; exact hτ
@@ -790,7 +854,8 @@ theorem measFixed_recWireFF_windowRecyclePerBit (wEmax wMmax cm rest nWin j' i' 
       intro hmem τ hτ
       have hx : x < wEmax := hmem x (List.mem_append_right _ (List.mem_singleton_self _))
       rw [List.foldl_append, List.foldl_cons, List.foldl_nil, BaseCom.c_eval_useq]
-      exact measFixed_recWireFF_recordResetBody wEmax wMmax cm rest nWin j' i' j x hj' hi' hx _
+      exact measFixed_recWireFF_guardedResetCell wEmax wMmax cm rest nWin j' i' j x
+        hj' hj'n hi' hx _
         (ih (fun i hi => hmem i (List.mem_append_left _ hi)) τ hτ)
   exact key (List.range wEmax) (fun i hi => List.mem_range.mp hi) σ h
 
@@ -844,7 +909,8 @@ theorem earlierRecords_survive_coherentTail (wEmax wMmax cm rest N nWin : Nat)
   have hread := measFixed_recWireFF_coherentRead wEmax wMmax cm rest nWin j' i' hwE
     (lt_of_lt_of_le hj' hnWin) hi' _ hcross
   -- windowRecyclePerBit preserves it (j' < j)
-  exact measFixed_recWireFF_windowRecyclePerBit wEmax wMmax cm rest nWin j' i' j hj' hi' _ hread
+  exact measFixed_recWireFF_windowRecyclePerBit wEmax wMmax cm rest nWin j' i' j hj'
+    (lt_of_lt_of_le hj' hnWin) hi' _ hread
 
 /-- **The EARLIER records (`j' < j`) survive the WHOLE `perWindowBodyCoh j`.**  Composes Deliverable A
     (prefix preserves `RecordsMeasFixed … j`) with Deliverable B's earlier-record tail carry, after
@@ -1011,38 +1077,6 @@ theorem cnot_eq_id_on_ctrl_false {dim : Nat} (c t : Nat) (hc : c < dim) (ht : t 
     simp [Function.update_eq_self]
   · rw [Bool.not_eq_false] at hfc
     rw [hfc]; simp
-
-/-- **`MeasFixed t` survives conjugation by `proj c b`** for a DISJOINT wire `c ≠ t` (the general-wire analog
-    of `RecycledTwoRegCapstone.measFixed_proj0_conj`): the single-branch projector on `c` commutes with
-    `measure t`. -/
-theorem measFixed_proj_conj_other {dim : Nat} (c t : Nat) (b : Bool) (hc : c < dim) (ht : t < dim)
-    (hct : c ≠ t) (σ : DensityMat dim) (h : MeasFixed t σ) :
-    MeasFixed t (BaseUCom.proj c dim b * σ * (BaseUCom.proj c dim b).conjTranspose) := by
-  unfold MeasFixed at h ⊢
-  set P : Square dim := BaseUCom.proj c dim b with hP
-  have hcomm : ∀ a : Bool, BaseUCom.proj t dim a * P = P * BaseUCom.proj t dim a :=
-    fun a => proj_comm_proj_ne t c ht hc (Ne.symm hct) a b
-  have hcommT : ∀ a : Bool, (BaseUCom.proj t dim a).conjTranspose * P.conjTranspose
-      = P.conjTranspose * (BaseUCom.proj t dim a).conjTranspose := fun a => by
-    rw [← Matrix.conjTranspose_mul, ← Matrix.conjTranspose_mul, hcomm]
-  rw [BaseCom.c_eval_measure]
-  have hbranch : ∀ a : Bool,
-      BaseUCom.proj t dim a * (P * σ * P.conjTranspose) * (BaseUCom.proj t dim a).conjTranspose
-        = P * (BaseUCom.proj t dim a * σ * (BaseUCom.proj t dim a).conjTranspose) * P.conjTranspose := by
-    intro a
-    calc BaseUCom.proj t dim a * (P * σ * P.conjTranspose) * (BaseUCom.proj t dim a).conjTranspose
-        = (BaseUCom.proj t dim a * P) * σ * (P.conjTranspose * (BaseUCom.proj t dim a).conjTranspose) := by
-          simp only [Matrix.mul_assoc]
-      _ = (P * BaseUCom.proj t dim a) * σ * ((BaseUCom.proj t dim a).conjTranspose * P.conjTranspose) := by
-          rw [hcomm a, hcommT a]
-      _ = P * (BaseUCom.proj t dim a * σ * (BaseUCom.proj t dim a).conjTranspose) * P.conjTranspose := by
-          simp only [Matrix.mul_assoc]
-  rw [hbranch true, hbranch false, ← Matrix.add_mul, ← Matrix.mul_add]
-  have hmeas : BaseUCom.proj t dim true * σ * (BaseUCom.proj t dim true).conjTranspose
-        + BaseUCom.proj t dim false * σ * (BaseUCom.proj t dim false).conjTranspose = σ := by
-    have := h; rw [BaseCom.c_eval_measure] at this
-    first | exact this | (rw [add_comm] at this; exact this) | (rw [add_comm]; exact this)
-  rw [hmeas]
 
 /-- **`MeasFixed t` survives `X c`** for a DISJOINT wire `c ≠ t` (general-wire `measFixed_X_other`). -/
 theorem measFixed_X_other_wire {dim : Nat} (c t : Nat) (hc : c < dim) (ht : t < dim) (hct : c ≠ t)
@@ -1212,6 +1246,66 @@ theorem windowBitRecord_survive_recordResetBody (wEmax wMmax cm rest nWin j i i'
     exact measFixed_of_fresh _ _ _
       (measFixed_of_fresh _ _ _ hR (⟨hRc, hRt⟩ : BaseUCom.is_fresh _ (BaseUCom.CNOT _ _))) hRc
 
+/-- **★ 2026-08-02 — `MeasFixed c` of a state already PROJECTED on `c`.**
+
+Measuring `c` on a `c`-projected state does nothing: the same-outcome branch is idempotent
+(`proj_mul_proj`) and the other branch is orthogonal (`proj_mul_proj_ne`).
+
+Needed because the restored measurement guard projects the window wire, and the invariant must
+survive at the MEASURED wire itself — the one case `measFixed_proj_conj_other` (disjoint wires)
+cannot supply. -/
+theorem measFixed_self_proj_conj {dim : Nat} (c : Nat) (b : Bool) (σ : DensityMat dim) :
+    MeasFixed c (BaseUCom.proj c dim b * σ * (BaseUCom.proj c dim b).conjTranspose) := by
+  have hT : ∀ a : Bool, (BaseUCom.proj c dim a).conjTranspose = BaseUCom.proj c dim a :=
+    fun a => FormalRV.QFT.SemiClassical.SemiClassicalQFTMarginal.proj_conjTranspose c a
+  have hsame : BaseUCom.proj c dim b
+        * (BaseUCom.proj c dim b * σ * BaseUCom.proj c dim b) * BaseUCom.proj c dim b
+      = BaseUCom.proj c dim b * σ * BaseUCom.proj c dim b := by
+    calc BaseUCom.proj c dim b
+          * (BaseUCom.proj c dim b * σ * BaseUCom.proj c dim b) * BaseUCom.proj c dim b
+        = (BaseUCom.proj c dim b * BaseUCom.proj c dim b) * σ
+            * (BaseUCom.proj c dim b * BaseUCom.proj c dim b) := by
+          simp [Matrix.mul_assoc]
+      _ = BaseUCom.proj c dim b * σ * BaseUCom.proj c dim b := by
+          rw [BaseUCom.proj_mul_proj]
+  have hdiff : ∀ a : Bool, a ≠ b → BaseUCom.proj c dim a
+        * (BaseUCom.proj c dim b * σ * BaseUCom.proj c dim b) * BaseUCom.proj c dim a = 0 := by
+    intro a hab
+    calc BaseUCom.proj c dim a
+          * (BaseUCom.proj c dim b * σ * BaseUCom.proj c dim b) * BaseUCom.proj c dim a
+        = (BaseUCom.proj c dim a * BaseUCom.proj c dim b) * σ
+            * (BaseUCom.proj c dim b * BaseUCom.proj c dim a) := by
+          simp [Matrix.mul_assoc]
+      _ = 0 := by rw [BaseUCom.proj_mul_proj_ne c dim a b hab]; simp
+  unfold MeasFixed
+  rw [BaseCom.c_eval_measure, hT b, hT true, hT false]
+  cases b
+  · rw [hdiff true (by simp), hsame]; simp
+  · rw [hsame, hdiff false (by simp)]; simp
+
+/-- **★ 2026-08-02 — GENERIC: a wire FRESH in the guarded reset cell stays `MeasFixed`.**
+
+The guarded cell is `Com.meas ctrl (recordResetBody ctrl rec) Com.cskip`.  For any `w` distinct from
+both `ctrl` and `rec`: `c_eval_meas` splits the branches, `measFixed_proj_conj_other` carries the
+invariant through each projection (disjoint wire), and `measFixed_of_fresh` carries it through the
+`CNOT` and the `X` on the `|1⟩` branch. -/
+theorem measFixed_guardedResetCell_of_fresh {dim : Nat} (ctrl rec w : Nat)
+    (hctrl : ctrl < dim) (hw : w < dim) (hcw : ctrl ≠ w) (hrw : rec ≠ w)
+    (σ : DensityMat dim) (h : MeasFixed w σ) :
+    MeasFixed w (BaseCom.c_eval
+      (Com.meas ctrl (recordResetBody ctrl rec) Com.cskip : BaseCom dim) σ) := by
+  have hfrCN : BaseUCom.is_fresh w (BaseUCom.CNOT ctrl rec : BaseUCom dim) :=
+    ⟨Ne.symm hcw, Ne.symm hrw⟩
+  have hfrX : BaseUCom.is_fresh w (BaseUCom.X ctrl : BaseUCom dim) := Ne.symm hcw
+  rw [BaseCom.c_eval_meas]
+  refine FormalRV.QFT.RecycledQFT.Support.RecycledTwoRegCapstone.measFixed_add _ _ _ ?_ ?_
+  · have hp := measFixed_proj_conj_other ctrl w true hctrl hw hcw σ h
+    show MeasFixed w (BaseCom.c_eval
+      (Com.useq (Com.embedU (BaseUCom.CNOT ctrl rec)) (Com.embedU (BaseUCom.X ctrl))) _)
+    rw [BaseCom.c_eval_useq]
+    exact measFixed_of_fresh _ _ _ (measFixed_of_fresh _ _ _ hp hfrCN) hfrX
+  · exact measFixed_proj_conj_other ctrl w false hctrl hw hcw σ h
+
 /-- One recycle block `recordResetBody (windowBase+x)(recWireFF j x)` — under BOTH invariants (all window bits
     + all window-`j` records `MeasFixed`) — PRESERVES both invariants: every window bit survives (own block via
     `windowBit_survive_own_recordResetBody`, other blocks via disjointness) and every record survives (own
@@ -1242,6 +1336,61 @@ theorem recycleBlock_preserves_invariants (wEmax wMmax cm rest nWin j x : Nat)
     · exact (windowBitRecord_survive_recordResetBody wEmax wMmax cm rest nWin j x i hx hi hne
         ρ (hWρ i hi) (hRρ i hi)).2
 
+/-- **★ 2026-08-02 — the GUARDED block's version of the invariant preservation.**
+
+`windowRecyclePerBit`'s cell is now `Com.meas ctrl (recordResetBody ctrl rec) Com.cskip`
+(`WindowResetDefect` records why).  `c_eval_meas` splits it into two projected branches; on each,
+BOTH invariants still hold — at the MEASURED wire by `measFixed_self_proj_conj`, at every other wire
+by `measFixed_proj_conj_other` — so the unguarded lemma above applies to the `|1⟩` branch and the
+`|0⟩` branch is the projected state itself.  `measFixed_add` recombines. -/
+theorem recycleBlockGuarded_preserves_invariants (wEmax wMmax cm rest nWin j x : Nat)
+    (hj : j < nWin) (hx : x < wEmax)
+    (ρ : DensityMat (interleavedDimFF wEmax wMmax cm rest nWin))
+    (hWρ : ∀ i, i < wEmax → MeasFixed (windowBase wEmax wMmax cm rest + i) ρ)
+    (hRρ : ∀ i, i < wEmax → MeasFixed (recWireFF wEmax wMmax cm rest j i) ρ) :
+    (∀ i, i < wEmax → MeasFixed (windowBase wEmax wMmax cm rest + i)
+        (BaseCom.c_eval (Com.meas (windowBase wEmax wMmax cm rest + x)
+          (recordResetBody (windowBase wEmax wMmax cm rest + x)
+            (recWireFF wEmax wMmax cm rest j x)) Com.cskip) ρ))
+    ∧ (∀ i, i < wEmax → MeasFixed (recWireFF wEmax wMmax cm rest j i)
+        (BaseCom.c_eval (Com.meas (windowBase wEmax wMmax cm rest + x)
+          (recordResetBody (windowBase wEmax wMmax cm rest + x)
+            (recWireFF wEmax wMmax cm rest j x)) Com.cskip) ρ)) := by
+  have hcx : windowBase wEmax wMmax cm rest + x < interleavedDimFF wEmax wMmax cm rest nWin :=
+    windowBit_lt hx
+  -- both invariants survive a single-branch projection of the measured window wire
+  have hprojW : ∀ (b : Bool) (i : Nat), i < wEmax →
+      MeasFixed (windowBase wEmax wMmax cm rest + i)
+        (BaseUCom.proj (windowBase wEmax wMmax cm rest + x)
+            (interleavedDimFF wEmax wMmax cm rest nWin) b * ρ
+          * (BaseUCom.proj (windowBase wEmax wMmax cm rest + x)
+              (interleavedDimFF wEmax wMmax cm rest nWin) b).conjTranspose) := by
+    intro b i hi
+    rcases eq_or_ne i x with heq | hne
+    · subst heq; exact measFixed_self_proj_conj _ b ρ
+    · exact measFixed_proj_conj_other _ _ b hcx (windowBit_lt hi) (by omega) ρ (hWρ i hi)
+  have hprojR : ∀ (b : Bool) (i : Nat), i < wEmax →
+      MeasFixed (recWireFF wEmax wMmax cm rest j i)
+        (BaseUCom.proj (windowBase wEmax wMmax cm rest + x)
+            (interleavedDimFF wEmax wMmax cm rest nWin) b * ρ
+          * (BaseUCom.proj (windowBase wEmax wMmax cm rest + x)
+              (interleavedDimFF wEmax wMmax cm rest nWin) b).conjTranspose) := by
+    intro b i hi
+    exact measFixed_proj_conj_other _ _ b hcx (recWireFF_lt hj hi)
+      (windowBit_ne_recWireFF hx) ρ (hRρ i hi)
+  rw [BaseCom.c_eval_meas]
+  constructor
+  · intro i hi
+    refine FormalRV.QFT.RecycledQFT.Support.RecycledTwoRegCapstone.measFixed_add _ _ _ ?_ ?_
+    · exact (recycleBlock_preserves_invariants wEmax wMmax cm rest nWin j x hj hx _
+        (hprojW true) (hprojR true)).1 i hi
+    · exact hprojW false i hi
+  · intro i hi
+    refine FormalRV.QFT.RecycledQFT.Support.RecycledTwoRegCapstone.measFixed_add _ _ _ ?_ ?_
+    · exact (recycleBlock_preserves_invariants wEmax wMmax cm rest nWin j x hj hx _
+        (hprojW true) (hprojR true)).2 i hi
+    · exact hprojR false i hi
+
 /-- **★ DELIVERABLE (D) — the NEW window-`j` records become `MeasFixed` after `windowRecyclePerBit j`.**  On a
     state `τ` where every window bit `windowBase+i` (`i < wEmax`) and every window-`j` record `recWireFF j i`
     (`i < wEmax`) is already `MeasFixed`, the per-bit recycle leaves EVERY window-`j` record `MeasFixed`.  Fold
@@ -1261,12 +1410,14 @@ theorem measFixed_newRecord_windowRecyclePerBit (wEmax wMmax cm rest nWin j : Na
         (∀ i, i < wEmax → MeasFixed (recWireFF wEmax wMmax cm rest j i) ρ) →
       (∀ i, i < wEmax → MeasFixed (windowBase wEmax wMmax cm rest + i)
           (BaseCom.c_eval (L.foldl (fun c i => Com.useq c
-            (recordResetBody (windowBase wEmax wMmax cm rest + i)
-              (recWireFF wEmax wMmax cm rest j i))) Com.cskip) ρ))
+            (Com.meas (windowBase wEmax wMmax cm rest + i)
+              (recordResetBody (windowBase wEmax wMmax cm rest + i)
+                (recWireFF wEmax wMmax cm rest j i)) Com.cskip)) Com.cskip) ρ))
       ∧ (∀ i, i < wEmax → MeasFixed (recWireFF wEmax wMmax cm rest j i)
           (BaseCom.c_eval (L.foldl (fun c i => Com.useq c
-            (recordResetBody (windowBase wEmax wMmax cm rest + i)
-              (recWireFF wEmax wMmax cm rest j i))) Com.cskip) ρ)) := by
+            (Com.meas (windowBase wEmax wMmax cm rest + i)
+              (recordResetBody (windowBase wEmax wMmax cm rest + i)
+                (recWireFF wEmax wMmax cm rest j i)) Com.cskip)) Com.cskip) ρ)) := by
     intro L
     induction L using List.reverseRecOn with
     | nil =>
@@ -1278,10 +1429,12 @@ theorem measFixed_newRecord_windowRecyclePerBit (wEmax wMmax cm rest nWin j : Na
       have hx : x < wEmax := hmem x (List.mem_append_right _ (List.mem_singleton_self _))
       have hmeml : ∀ i ∈ l, i < wEmax := fun i hi => hmem i (List.mem_append_left _ hi)
       obtain ⟨ihW, ihR⟩ := ih hmeml ρ hWρ hRρ
-      obtain ⟨hWnext, hRnext⟩ := recycleBlock_preserves_invariants wEmax wMmax cm rest nWin j x hj hx
+      obtain ⟨hWnext, hRnext⟩ := recycleBlockGuarded_preserves_invariants
+        wEmax wMmax cm rest nWin j x hj hx
         (BaseCom.c_eval (l.foldl (fun c i => Com.useq c
-          (recordResetBody (windowBase wEmax wMmax cm rest + i)
-            (recWireFF wEmax wMmax cm rest j i))) Com.cskip) ρ) ihW ihR
+          (Com.meas (windowBase wEmax wMmax cm rest + i)
+            (recordResetBody (windowBase wEmax wMmax cm rest + i)
+              (recWireFF wEmax wMmax cm rest j i)) Com.cskip)) Com.cskip) ρ) ihW ihR
       constructor
       · intro i hi
         rw [List.foldl_append, List.foldl_cons, List.foldl_nil, BaseCom.c_eval_useq]
@@ -1673,8 +1826,9 @@ theorem laterRecord_survives_perWindowBodyCoh
         MeasFixed (recWireFF wEmax wMmax cm rest a i') τ →
       MeasFixed (recWireFF wEmax wMmax cm rest a i')
         (BaseCom.c_eval (L.foldl (fun c ii => Com.useq c
-          (recordResetBody (windowBase wEmax wMmax cm rest + ii)
-            (recWireFF wEmax wMmax cm rest j ii))) Com.cskip) τ) := by
+          (Com.meas (windowBase wEmax wMmax cm rest + ii)
+            (recordResetBody (windowBase wEmax wMmax cm rest + ii)
+              (recWireFF wEmax wMmax cm rest j ii)) Com.cskip)) Com.cskip) τ) := by
     intro L
     induction L using List.reverseRecOn with
     | nil => intro _ τ hτ; exact hτ
@@ -1701,15 +1855,9 @@ theorem laterRecord_survives_perWindowBodyCoh
                 _ ≤ a * wEmax := Nat.mul_le_mul_right _ (by omega)
             omega
         omega
-      show MeasFixed _ (BaseCom.c_eval
-        (Com.useq (Com.embedU (BaseUCom.CNOT _ _)) (Com.embedU (BaseUCom.X _)))
-        (BaseCom.c_eval (l.foldl (fun c ii => Com.useq c
-          (recordResetBody (windowBase wEmax wMmax cm rest + ii)
-            (recWireFF wEmax wMmax cm rest j ii))) Com.cskip) τ))
-      rw [BaseCom.c_eval_useq]
-      exact measFixed_of_fresh _ _ _
-        (measFixed_of_fresh _ _ _ (ih (fun ii hii => hmem ii (List.mem_append_left _ hii)) τ hτ)
-          (⟨hneW, hneR⟩ : BaseUCom.is_fresh _ (BaseUCom.CNOT _ _))) hneW
+      exact measFixed_guardedResetCell_of_fresh _ _ _ (windowBit_lt hx) (recWireFF_lt ha hi')
+        (Ne.symm hneW) (Ne.symm hneR)
+        _ (ih (fun ii hii => hmem ii (List.mem_append_left _ hii)) τ hτ)
   exact key (List.range wEmax) (fun ii hii => List.mem_range.mp hii) _ hread
 
 /-- **★ T3.3 — records `j' ≠ j` survive `perWindowBodyCoh j`.**  Any record wire of a window `j' ≠ j`
@@ -1934,6 +2082,21 @@ theorem interleavedFF_eq_coh_fromZero
 #verify_clean FormalRV.Audit.GidneyEkera2021.RecycledEHInterleavedDeferral.measFixed_basis0
 #verify_clean FormalRV.Audit.GidneyEkera2021.RecycledEHInterleavedDeferral.allRecordsMeasFixed_basis0
 #verify_clean FormalRV.Audit.GidneyEkera2021.RecycledEHInterleavedDeferral.interleavedFF_eq_coh_fromZero
+-- Helper lemmas that predated the window-reset repair.
+#verify_clean FormalRV.Audit.GidneyEkera2021.RecycledEHInterleavedDeferral.scStageAt_density_coherent
+#verify_clean FormalRV.Audit.GidneyEkera2021.RecycledEHInterleavedDeferral.countdownAt_leaves_measFixed_aux
+#verify_clean FormalRV.Audit.GidneyEkera2021.RecycledEHInterleavedDeferral.scIQFTAt_leaves_bits_measFixed
+#verify_clean FormalRV.Audit.GidneyEkera2021.RecycledEHInterleavedDeferral.cnot_eq_X_on_ctrl_true
+#verify_clean FormalRV.Audit.GidneyEkera2021.RecycledEHInterleavedDeferral.cnot_eq_id_on_ctrl_false
+#verify_clean FormalRV.Audit.GidneyEkera2021.RecycledEHInterleavedDeferral.measFixed_X_other_wire
+#verify_clean FormalRV.Audit.GidneyEkera2021.RecycledEHInterleavedDeferral.measFixed_target_cnot_of_measFixed_ctrl
+#verify_clean FormalRV.Audit.GidneyEkera2021.RecycledEHInterleavedDeferral.measFixed_target_recordResetBody
+-- 2026-08-02 window-reset repair: the guarded-cell transport lemmas.
+#verify_clean FormalRV.Audit.GidneyEkera2021.RecycledEHInterleavedDeferral.measFixed_proj_conj_other
+#verify_clean FormalRV.Audit.GidneyEkera2021.RecycledEHInterleavedDeferral.measFixed_self_proj_conj
+#verify_clean FormalRV.Audit.GidneyEkera2021.RecycledEHInterleavedDeferral.measFixed_guardedResetCell_of_fresh
+#verify_clean FormalRV.Audit.GidneyEkera2021.RecycledEHInterleavedDeferral.measFixed_recWireFF_guardedResetCell
+#verify_clean FormalRV.Audit.GidneyEkera2021.RecycledEHInterleavedDeferral.recycleBlockGuarded_preserves_invariants
 
 end
 

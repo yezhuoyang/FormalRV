@@ -1,0 +1,424 @@
+% =====================================================================
+%  homology.tex -- the chain-complex / mapping-cone formulation.
+% =====================================================================
+\section{The homological formulation}\label{sec:homology}
+
+Everything in \crefrange{sec:merged}{sec:mu} was matrix algebra. It is all one construction:
+\emph{the merged code is the mapping cone of a chain map, and the measured map is the map that chain
+map induces on homology}. This section says that precisely. It is not decoration: three statements
+that were separate computations become one exact sequence, well-definedness of \(\meas\) becomes
+free, and the note's sharpest negative result --- that locality cannot be an algebraic clause ---
+becomes a two-line proof.
+
+The framework is due to Ide, Gowda, Nadkarni and Dauphinais \cite{IdeEtAl2025}, whose
+\emph{homological measurement} is exactly this cone construction, and it is inherited by
+\cite{ZhengJiangXu2025HighRate,GuEtAl2026QGPU,ZhengEtAl2026CanonicalLP,YuanEtAl2026Parsimonious}.
+
+\subsection{Chain complexes over \texorpdfstring{$\F$}{F2}}
+
+A \emph{chain complex} \(\mathcal{X}\) is a sequence of finite-dimensional \(\F\)-spaces with maps
+\(\dd_{i}:X_{i}\to X_{i-1}\) satisfying \(\dd_{i}\dd_{i+1}=0\); its \emph{homology} is
+\(H_i(\mathcal X)=\Ker\dd_i/\im\dd_{i+1}\), and its \emph{cohomology}
+\(H^i(\mathcal X)=\Ker\dd_{i+1}^{T}/\im\dd_i^{T}\). Over a field these are canonically dual:
+
+\begin{lemma}[Duality]\label{lem:duality}
+The pairing \(H_i(\mathcal X)\times H^i(\mathcal X)\to\F\), \(([x],[y])\mapsto\langle x,y\rangle\), is
+well defined and perfect. In particular \(\dim H_i=\dim H^i\).
+\end{lemma}
+
+\begin{proof}
+Well defined: \(\langle\dd_{i+1}w,y\rangle=\langle w,\dd_{i+1}^{T}y\rangle=0\) for
+\(y\in\Ker\dd_{i+1}^{T}\), and \(\langle x,\dd_i^{T}v\rangle=\langle\dd_ix,v\rangle=0\) for
+\(x\in\Ker\dd_i\). Perfect: with \(B=\im\dd_{i+1}\) we have \(\Ker\dd_{i+1}^{T}=B^{\perp}\); if
+\(x\in\Ker\dd_i\) pairs to zero with all of \(B^{\perp}\) then \(x\in B^{\perp\perp}=B\).
+\end{proof}
+
+We use repeatedly the generalized rank--nullity: for an exact sequence
+\(0\to V_1\to\cdots\to V_r\to0\), \(\sum_i(-1)^i\dim V_i=0\) \cite[main.tex:157--161]{IdeEtAl2025}.
+
+\subsection{A CSS code is a two-term complex}
+
+\begin{definition}[Convention, fixed for the rest of the note]\label{def:convention}
+\[
+  \Qc:\qquad \Qc_2 \xrightarrow{\;\dd_2^{\Qc}=H_X^{T}\;} \Qc_1 \xrightarrow{\;\dd_1^{\Qc}=H_Z\;} \Qc_0,
+  \qquad
+  \Qc_2=\F^{m_X},\;\Qc_1=\F^{n},\;\Qc_0=\F^{m_Z},
+\]
+qubits in the \emph{middle} grading. Then \(\dd_1\dd_2=H_ZH_X^{T}=0\) \emph{is} the CSS condition, and
+\[
+  H_1(\Qc)=\Ker H_Z/\rowsp H_X=\Lc_X,
+  \qquad
+  H^1(\Qc)=\Ker H_X/\rowsp H_Z=\Lc_Z .
+\]
+\end{definition}
+
+This is Ide et al.'s choice \cite[main.tex:229--237]{IdeEtAl2025}, made because it is ``natural for
+measurement of \(X\)-logical operators'' --- which is our case. It also has two consequences worth
+naming:
+
+\begin{proposition}[Every grading has a meaning]\label{prop:gradings}
+\(H_0(\Qc)=\F^{m_Z}/\colsp H_Z\) and \(H^0(\Qc)=\Ker H_Z^{T}\) are the \(Z\)-check
+\emph{redundancies}; \(H_2(\Qc)=\Ker H_X^{T}\) and \(H^2(\Qc)=\F^{m_X}/\colsp H_X^{T}\) are the
+\(X\)-check redundancies. And \(k=\dim H_1=\dim H^1=n-\rank H_X-\rank H_Z\).
+\end{proposition}
+
+A redundancy \(u\in\Ker H^{T}\) is a subset of checks whose product is the identity
+\cite[main.tex:828--834]{GuEtAl2026QGPU}; so degree \(0\) and \(2\) are not padding --- they are where
+the note's clauses about \emph{spectators} will turn out to live.
+
+\begin{warning}[The convention trap]\label{warn:convention}
+The sources disagree, and a Lean development must not silently write ``\(H_1\)'' for both readings.
+\end{warning}
+
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Source & data complex written & \(\Lc_X\) is\\
+\midrule
+\cite{IdeEtAl2025}, \cite{ZhengJiangXu2025HighRate}, \emph{this note}
+  & \(\Qc_2\xrightarrow{H_X^{T}}\Qc_1\xrightarrow{H_Z}\Qc_0\) & \(H_1\)\\
+\cite{YuanEtAl2026Parsimonious}, \cite{CowtanHeWilliamsonYoder2025Parallel},
+\cite{ZhengEtAl2026CanonicalLP}, \cite{GuEtAl2026QGPU}
+  & \(\Qc_2\xrightarrow{H_Z^{T}}\Qc_1\xrightarrow{H_X}\Qc_0\) & \(H^1\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Both name the same subquotient \(\Ker H_Z/\rowsp H_X\) of \(\F^{n}\), reached through opposite
+arrows. Ide et al.\ note the other choice is ``common in the literature''
+\cite[main.tex:237]{IdeEtAl2025}. We adopt the first row because it makes \(\meas\) a map on
+\emph{homology}, hence literally a connecting map of the cone's long exact sequence.
+
+\subsection{Graphs are complexes, and \texorpdfstring{$h=c$}{h=c} is a Betti number}
+
+\begin{proposition}\label{prop:graphhomology}
+For a graph \(G=(V,E)\) with vertex--edge incidence \(B\), the complexes
+\(\F[E]\xrightarrow{B}\F[V]\) and \(\F[V]\xrightarrow{B^{T}}\F[E]\) satisfy
+\[
+  \dim H_0=\dim H^0=c\ (\text{connected components}),
+  \qquad
+  \dim H_1=\dim H^1=\beta_1=|E|-|V|+c\ (\text{independent cycles}),
+\]
+with \(H^0=\Ker B^{T}=\operatorname{span}\{\mathbf 1_{C_1},\dots,\mathbf 1_{C_c}\}\) and
+\(H_1=\Ker B=\) the cycle space.
+\end{proposition}
+
+So \cref{thm:master}(3), \(h=c\), is the statement \(h=\dim H^0(G)=b_0(G)\): \textbf{the number of
+logical bits a merge can extract is the zeroth Betti number of the ancilla graph}, and
+\(t\)-fold parallelism means \(b_0=t\). Computed instances:
+
+\begin{center}\small
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+\(G\) & \(|V|\) & \(|E|\) & \(c\) & \(\beta_1\) & \(\dim H^0\) & \(\dim H_1\)\\
+\midrule
+one edge \(P_2\)            & 2 & 1 & 1 & 0 & 1 & 0\\
+path \(P_3\)                & 3 & 2 & 1 & 0 & 1 & 0\\
+triangle \(C_3\)            & 3 & 3 & 1 & 1 & 1 & 1\\
+\(P_2\sqcup P_2\)           & 4 & 2 & 2 & 0 & \textbf{2} & 0\\
+theta graph                 & 2 & 3 & 1 & 2 & 1 & 2\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The cochain direction \(\F[V]\xrightarrow{B^{T}}\F[E]\) is the classical repetition code
+\cite[prelim.tex:227]{YuanEtAl2026Parsimonious}; its codewords are \(H^0\).
+
+\subsection{The cross condition is a chain-map condition}
+
+Write the ancilla system in the same grading,
+\[
+  \Ac:\qquad \Ac_2=\F[\Vc] \xrightarrow{\;\delta=(H'_X)^{T}\;} \Ac_1=\F[\Ec]
+             \xrightarrow{\;H'_Z\;} \Ac_0=\F[\Cc],
+\]
+and define \(\Gamma_2:=(f'_X)^{T}:\Ac_2\to\Qc_1\) and \(\Gamma_1:=f_Z:\Ac_1\to\Qc_0\).
+
+\begin{theorem}[The three conditions are ``two complexes and one chain map'']\label{thm:chainmap}
+\(\Gamma\) is a chain map \(\Ac\to\Qc[-1]\) --- i.e.\ \(\dd^{\Qc}_{i-1}\Gamma_i=\Gamma_{i-1}\dd^{\Ac}_i\)
+--- if and only if
+\[
+  H_Z(f'_X)^{T}=f_Z(H'_X)^{T},
+\]
+which is the cross condition of \cref{prop:three} transposed. Hence \cref{prop:three} reads: \(\Qc\)
+is a complex, \(\Ac\) is a complex, and \(\Gamma\) is a chain map. There are three conditions and not
+four because \(\Ac\) has nothing in degree \(-1\).
+\end{theorem}
+
+\subsection{The merged code is the mapping cone}
+
+\begin{theorem}[Cone]\label{thm:cone}
+With \(\mathrm{Cone}(\Gamma)_i=\Qc_i\oplus\Ac_{i+1}\) and differential
+\(\begin{psmallmatrix}\dd^{\Qc} & \Gamma\\ 0 & \dd^{\Ac}\end{psmallmatrix}\) --- signs omitted over
+\(\F\) --- we have an equality of \emph{based} complexes
+\[
+  \boxed{\;\widetilde{\Qc}\;=\;\mathrm{Cone}(\Gamma)\;}
+  \qquad\text{with}\qquad
+  \dd_2^{\mathrm{Cone}}=\widetilde H_X^{T}=\begin{pmatrix}H_X^{T} & (f'_X)^{T}\\ 0 & (H'_X)^{T}\end{pmatrix},
+  \quad
+  \dd_1^{\mathrm{Cone}}=\widetilde H_Z=\begin{pmatrix}H_Z & f_Z\\ 0 & H'_Z\end{pmatrix},
+\]
+i.e.\ transposing the first display recovers
+\(\widetilde H_X=\begin{psmallmatrix}H_X & 0\\ f'_X & H'_X\end{psmallmatrix}\) of
+\labelcref{eq:merged-css}.
+\end{theorem}
+
+This is verbatim the construction of \cite[main.tex:256--265]{IdeEtAl2025}, whose cone code matrices
+are
+\(\widetilde H_X=\begin{psmallmatrix}H_X&\\ f_1^{T}&\dd_1^{T}\end{psmallmatrix}\),
+\(\widetilde H_Z=\begin{psmallmatrix}H_Z&f_0\\ &\dd_0\end{psmallmatrix}\)
+under \(f'_X=f_1^{T}\), \(H'_X=\dd_1^{T}\), \(f_Z=f_0\), \(H'_Z=\dd_0\).
+
+\begin{warning}[Three things the cone is \emph{not}]\label{warn:notcone}
+\begin{enumerate}[label=(\alph*),leftmargin=1.8em]
+\item \textbf{The arrow goes ancilla \(\to\) data, with a degree drop.} \(\Gamma:\Ac\to\Qc[-1]\), so
+      \(\Gamma_2:\Ac_2\to\Qc_1\) sends added checks to data qubits. A cone of a map
+      \(\Qc\to\Ac\) would have nonzero blocks exactly where the \textsf{shape} clause forces zeros.
+\item \textbf{It is not a mapping cylinder.} \(\mathrm{cyl}(f)\) is quasi-isomorphic to its target
+      \cite[appendix.tex:72--76]{CowtanHeWilliamsonYoder2025Parallel}, so it \emph{cannot} change
+      \(k\) and therefore cannot measure anything. Cowtan et al.\ use it for \emph{branching},
+      precisely to prove no logical is created or destroyed. A measurement gadget must be a cone.
+\item \textbf{The symplectic frame of \cref{def:gadget-symp} is not a cone at all.} For
+      \(\Ph_1^{(Z)}\neq0\) the merged object is not \(\mathrm{Cone}\) of any chain map of
+      \(\F\)-complexes: \((\Ph_1^{(X)},\Ph_0^{(X)})\) maps into the data \emph{co}chain complex while
+      \((\Ph_1^{(Z)},\Ph_0^{(Z)})\) maps into the chain complex, and the two are glued along the same
+      \(\Qc_1\) \cite[main\_PRX.tex:3402--3432]{ZhengEtAl2026CanonicalLP}. The extra requirement
+      \((\Ph_1^{(X)})^{T}\Ph_1^{(Z)}=(\Ph_1^{(Z)})^{T}\Ph_1^{(X)}\) is a condition on a
+      \emph{bilinear form}, not on any differential, and has no homological expression. \emph{So the
+      cone picture is exactly as general as CSS-type targets, and mixed-type surgery genuinely lives
+      outside it.}
+\end{enumerate}
+\end{warning}
+
+\subsection{\texorpdfstring{$\meas$}{mu} is an induced map, and well-definedness is free}
+
+\begin{theorem}\label{thm:muinduced}
+\(K=H_2(\Ac)\), \(\Lc_X=H_1(\Qc)\), and
+\[
+  \boxed{\;\meas \;=\; H_2(\Gamma)\;:\;H_2(\Ac)\longrightarrow H_1(\Qc).\;}
+\]
+Dually \(\nu=H_1(\Gamma):H_1(\Qc)\to H_0(\Ac)\) is the map of \cref{thm:ranks}, and
+\(r=\rank H_2(\Gamma)\), \(r_Z=\rank H_1(\Gamma)\) are the ranks of the induced maps in
+\emph{adjacent degrees}.
+\end{theorem}
+
+\begin{remark}[A real simplification for Lean]
+\cref{lem:welldef} --- the two-line computation \(H_Z(f'_X)^{T}u=f_Z(H'_X)^{T}u=0\) --- is no longer a
+lemma. It is the \(i=2\) case of ``a chain map induces a map on homology''
+\cite[prelim.tex:94--96]{YuanEtAl2026Parsimonious}. Item 2 of the proof plan
+(\cref{sec:lean}) should therefore be discharged generically, once, rather than for surgery.
+\end{remark}
+
+\subsection{The long exact sequence}
+
+\begin{theorem}[The rank bookkeeping \emph{is} the LES]\label{thm:les}
+The cone gives the short exact sequence \(0\to\Qc_i\to\mathrm{Cone}(\Gamma)_i\to\Ac_{i+1}\to0\), hence
+by the Snake Lemma the exact sequence
+\[
+0\to H_2(\Qc)\to H_2(\widetilde\Qc)\to H_2(\Ac)\xrightarrow{\ \meas\ }
+ H_1(\Qc)\to H_1(\widetilde\Qc)\to H_1(\Ac)\xrightarrow{\ \nu\ }
+ H_0(\Qc)\to H_0(\widetilde\Qc)\to H_0(\Ac)\to0 .
+\]
+Reading off exactness in the three degrees gives, with no hypotheses beyond \cref{thm:chainmap},
+\[
+  \rank\widetilde H_X=\rank H_X+\rank H'_X+r,
+  \qquad
+  \rank\widetilde H_Z=\rank H_Z+\rank H'_Z+r_Z,
+\]
+\[
+  \boxed{\;\widetilde k=\dim H_1(\widetilde\Qc)
+  =\underbrace{\dim\coker\meas}_{k-r}+\underbrace{\dim\Ker\nu}_{k'-r_Z}
+  =k+k'-r-r_Z .\;}
+\]
+\end{theorem}
+
+So \cref{thm:ranks} --- three separate rank computations --- is one exact sequence read in three
+degrees. \emph{They agree exactly}; the matrix version is not an approximation to the homological one.
+
+\begin{theorem}[Our identity is sharper than the literature's bound]\label{thm:sharper}
+\cite[main\_PRX.tex:3477--3479]{ZhengEtAl2026CanonicalLP} prove only
+\(\widetilde k\le k-\dim\Ph_1(\Ker\dd_1)+k(\Gc)\), i.e.\ \(\widetilde k\le k-r+k'\), and remark that
+equality can fail. \cref{thm:les} identifies the exact defect:
+\[
+  (k+k'-r)-\widetilde k \;=\; r_Z \;=\;\rank\bigl(H_1(\Gamma)\bigr)\;\ge\;0 .
+\]
+Their stated sufficient condition for saturation (``\(H_X\) and \(H_Z\) full row rank'') is subsumed:
+\(H_Z\) full row rank \(\Rightarrow H_0(\Qc)=0\Rightarrow r_Z=0\); but \(r_Z=0\) also holds whenever
+\(\rowsp H'_Z=\Ker H'_X\) (a \emph{full} cycle basis) at any rank of \(H_Z\).
+\end{theorem}
+
+A witness where the bound is strict: Steane with one redundant \(Z\)-check and a triangle gadget with
+the cycle check omitted admits solutions \(f_Z\) of the cross condition realising both \(r_Z=0\)
+(giving \(\widetilde k=1\)) and \(r_Z=1\) (giving \(\widetilde k=0\)) --- same \(k,k',r\), different
+\(\widetilde k\).
+
+\subsection{The checker clauses, homologically}
+
+\begin{theorem}[\(\mathsf{exactLogicalImage}\)]\label{thm:exactimage-hom}
+Dualising the LES,
+\[
+  \boxed{\;\im\meas=\Ker\bigl(H_1(\Qc)\longrightarrow H_1(\widetilde\Qc)\bigr).\;}
+\]
+Hence a gadget measures exactly \(\Lb_1,\dots,\Lb_q\) iff \emph{the \(X\)-logicals of the data code
+that become trivial in the merged code are exactly the span of the targets}. If moreover
+\(H_1(\Ac)=0\) (a full cycle basis) then \(H_1(\widetilde\Qc)\cong\coker\meas\).
+\end{theorem}
+
+This is Yuan et al.'s reading: a well-chosen \(g\) makes the target ``\emph{contractible} in \(C\),
+i.e.\ \(\ell^{\star}\) is now a stabilizer in \(C\) and thus can be measured from syndrome
+extraction'' \cite[prelim.tex:163--172]{YuanEtAl2026Parsimonious}. Two things it buys the note:
+it is manifestly independent of which representative \(\Lb_i\) the program named --- the worry of
+\cref{sec:recipe} --- and it explains \cref{rem:shape-role} in one line, since declaring the targets
+as data checks changes \(\Qc\) itself, so \([\Lb]\) is already \(0\) in \(H_1(\Qc)\).
+
+\begin{theorem}[\(\mathsf{kernelFaithful}\)]\label{thm:kernelfaithful-hom}
+The following are equivalent: \(\Ker\meas=0\); \(H_2(\Gamma)\) injective; \(H_1(\Qc)\to H_0(\Ac)\)
+surjective; \(H_2(\Qc)\xrightarrow{\ \sim\ }H_2(\widetilde\Qc)\), i.e.\ \emph{every dependency among
+the merged \(X\)-checks already existed among the data \(X\)-checks}.
+\end{theorem}
+
+So full rate says the ancilla contributes no degree-\(2\) homology: \emph{the merge creates no new
+check redundancy}. The old rank clause of \cref{prop:rankclause} is the numerical shadow of this ---
+and note it is an identity \emph{in degree 2} masquerading as a correctness clause in degree \(1\),
+which is exactly why it never belonged where we first put it.
+
+\subsection{Locality is provably not homological}
+
+\begin{theorem}[The locality clause is extra-homological]\label{thm:locality-extrahom}
+No homological invariant of \((\Qc,\Ac,\Gamma)\) --- no homology group, no induced map, no rank,
+kernel or image, and no invariant of \(\mathrm{Cone}(\Gamma)\) up to chain isomorphism --- can express
+\(\wrow(f'_X)\le1\).
+\end{theorem}
+
+\begin{proof}
+Let \(P\in GL(\Ac_2)\) be a change of basis of the added-check space. Then
+\((f'_X,H'_X)\mapsto(Pf'_X,PH'_X)\) preserves the cross condition, since
+\((Pf'_X)H_Z^{T}=P(H'_Xf_Z^{T})=(PH'_X)f_Z^{T}\); preserves \(\im\meas\) and \(\dim\Ker\meas\), since
+\(\Ker(PH'_X)^{T}=P^{-T}\Ker(H'_X)^{T}\) and \((Pf'_X)^{T}P^{-T}u=(f'_X)^{T}u\); preserves
+\(\rank H'_X\), hence \(k'\); and the two cones differ by the chain isomorphism
+\(\mathrm{id}_{\Qc}\oplus(\mathrm{id}\oplus\mathrm{id}\oplus P)\). But \(\wrow(Pf'_X)\) is arbitrary.
+\end{proof}
+
+\begin{example}[The witness, on Example~1]\label{ex:ptwist}
+Take the \([[4,2,2]]\) gadget of \cref{sec:examples} and \(P=\begin{psmallmatrix}1&0\\1&1\end{psmallmatrix}\):
+\[
+  Pf'_X=\begin{pmatrix}1&0&0&0\\1&1&0&0\end{pmatrix},\qquad
+  PH'_X=\begin{pmatrix}1\\0\end{pmatrix},\qquad f_Z=(1)\ \text{unchanged}.
+\]
+Computed side by side:
+\begin{center}\small
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+ & \(k\) & \(k'\) & \(h\) & \(r\) & \(r_Z\) & \(\widetilde k\) & \(\wrow(f'_X)\)\\
+\midrule
+Example 1            & 2 & 0 & 1 & 1 & 0 & 1 & \(1\)\\
+\(P\)-twisted        & 2 & 0 & 1 & 1 & 0 & 1 & \(\mathbf 2\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+Identical in every algebraic column; different in the last.
+\end{example}
+
+Combined with \cref{thm:rejector}, this is the note's sharpest statement:
+
+\begin{center}\itshape
+The homological layer specifies \textbf{what} a gadget measures, exactly and intrinsically.\\
+It is blind to \textbf{how}. Fault tolerance lives in the choice of basis, which homology forgets.
+\end{center}
+
+Concretely: the fake gadget of \cref{ex:fake} \emph{is} a chain map with \(f_Z=0\), its merged code
+\emph{is} a mapping cone, and there is an explicit quasi-isomorphism
+\(\varphi:\Ac^{\mathrm{fake}}\to\Ac^{\mathrm{path}}\) over \(\Qc\) --- so the two have identical
+homology, identical \(\meas\), and identical long exact sequences. Only \(\wrow(f'_X)\), which is
+\(3=d\) for the fake and \(1\) for the graph gadget, separates them.
+
+\subsection{Worked long exact sequences}
+
+Every dimension and every rank below was computed over \(\F\); ``exact'' was checked term by term.
+
+\paragraph{\(\;[[4,2,2]]\), measuring \(X_0X_1\).}
+\(H_\bullet(\Qc)=(0,2,0)\), \(H_\bullet(\Ac)=(1,0,0)\), \(H_\bullet(\widetilde\Qc)=(0,1,0)\).
+\begin{center}\small
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+term & \(\dim\) & \(\rank(\text{out})\) & \(\dim\Ker(\text{out})\) & \(\rank(\text{in})\) & exact\\
+\midrule
+\(H_2(\Qc)\)&0&0&0&0&\checkmark\\
+\(H_2(\widetilde\Qc)\)&0&0&0&0&\checkmark\\
+\(H_2(\Ac)\)&1&1 \((=\meas)\)&0&0&\checkmark\\
+\(H_1(\Qc)\)&2&1&1&1&\checkmark\\
+\(H_1(\widetilde\Qc)\)&1&0&1&1&\checkmark\\
+\(H_1(\Ac)\)&0&0&0&0&\checkmark\\
+\bottomrule
+\end{tabular}
+\end{center}
+Since \(H_1(\Ac)=0\), exactness gives \(H_1(\widetilde\Qc)=\coker\meas\), so \(\widetilde k=2-1=1\)
+\emph{with no reference to \(\rank\widetilde H_X\) at all}.
+
+\paragraph{Steane: the cycle check kills \(H_1(\Ac)\), and that is the whole story.}
+\begin{center}\small
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+ & \(H_2\Ac\) & \(H_1\Ac=k'\) & \(r\) & \(\Ker\meas\) & \(r_Z\) & \(\widetilde k\)\\
+\midrule
+(a) triangle, \(H'_Z=(1\,1\,1)\) & 1 & 0 & 1 & 0 & 0 & \(\mathbf 0\)\\
+(b) triangle, cycle omitted      & 1 & \(\mathbf 1\) & 1 & 0 & 0 & \(\mathbf 1\)\\
+(c) path                         & 1 & 0 & 1 & 0 & 0 & \(\mathbf 0\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+\(\im\meas\) is \emph{identical} in all three, which is why no clause phrased on \(\meas\) can see the
+difference. In case (b), \(\meas\) is already onto, so \(\coker\meas=0\) and exactness forces
+\(H_1(\widetilde\Qc)\xrightarrow{\ \sim\ }H_1(\Ac)=H^1(C_3)=\F\): \textbf{the spurious logical qubit
+\emph{is} the triangle's cocycle class.} That is a considerably better explanation than
+``\(k'=1\)''.
+
+\paragraph{Parallel \(t=2\) on \(\mathrm{lp}_{15}\).}
+\(H_\bullet(\Ac)=(2,0,0)\), \(H_\bullet(\Qc)=(0,3,0)\), \(H_\bullet(\widetilde\Qc)=(0,1,0)\);
+\(\meas:\F^2\to\F^3\) injective with image \(\operatorname{span}\{[\Xb_0],[\Xb_1]\}\), checked
+\emph{in the quotient}. Then \(\widetilde k=\dim\coker\meas=3-2=1\).
+
+\begin{center}\itshape
+Parallelism is visible in the LES as \(\dim H_2(\Ac)=b_0(G)=2\): one ancilla homology class per
+component, per measured bit.
+\end{center}
+
+\paragraph{The spectator lands one degree too high.}
+Adding a third, unattached component gives \(\dim H_2(\Ac)=3\) but \(\dim\Ker\meas=1\). The head of
+the LES,
+\(0\to H_2(\Qc)\to H_2(\widetilde\Qc)\to H_2(\Ac)\xrightarrow{\meas}H_1(\Qc)\),
+forces \(\dim H_2(\widetilde\Qc)=\dim H_2(\Qc)+\dim\Ker\meas\), so the spectator increases the space
+of \emph{stabilizer redundancies} by one and leaves \(H_1(\widetilde\Qc)\) untouched.
+
+\begin{center}\itshape
+That is the homological reason a spectator costs no logical qubit: \(\Ker\meas\) enters the sequence
+one degree \emph{above} the logical degree. Its true cost is nameable --- one extra dependency among
+the merged \(X\)-checks, i.e.\ one deterministic syndrome bit.
+\end{center}
+
+\paragraph{A generic instance, all nine terms nonzero.}
+Steane with one redundant check in each sector, and an ancilla that is a matched triangle plus an
+unmatched \(4\)-cycle with an overcomplete cycle set, gives \(H_\bullet(\Qc)=(1,1,1)\),
+\(H_\bullet(\Ac)=(2,1,1)\), \(r=1\), \(\dim\Ker\meas=1\), \(r_Z=1\), and
+\(H_\bullet(\widetilde\Qc)=(2,0,1)\). Every one of the nine LES terms is nonzero and every exactness
+condition was checked, so this is the right regression test: it exhibits a spectator, an ancilla
+logical, a nonzero \(r_Z\), an overcomplete cycle set, and data-code redundancies simultaneously.
+
+\subsection{What this buys the formalisation}
+
+\begin{enumerate}[leftmargin=1.9em]
+\item \textbf{Well-definedness of \(\meas\) is generic.} Prove ``a chain map induces a map on
+      homology'' once; \cref{lem:welldef} is an instance.
+\item \textbf{One theorem replaces three.} \cref{thm:ranks} becomes \cref{thm:les}, and the awkward
+      \(r_Z\) term acquires a meaning instead of being an erratum.
+\item \textbf{The clauses become intrinsic.} \(\mathsf{exactLogicalImage}\) as
+      \cref{thm:exactimage-hom} is representative-independent by construction, removing a class of
+      false statements at the source.
+\item \textbf{Composition becomes functorial.} Direct sum, bridging, transport, thickening and
+      puncturing are operations on \(\Gamma\); each should get a lemma of the shape
+      \(H_2(\mathrm{op}(\Gamma))=F(H_2(\Gamma))\), which is how \cref{sec:composition} avoids
+      re-verifying large gadgets.
+\item \textbf{The trusted surface is now visible.} Everything homology sees is \emph{what} is
+      measured. Everything homology forgets --- weights, degrees, locality, soundness --- is
+      \emph{how}, and is exactly the part of the checker that cannot be replaced by an
+      algebraic clause (\cref{thm:locality-extrahom}).
+\end{enumerate}

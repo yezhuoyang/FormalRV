@@ -1,0 +1,311 @@
+% =====================================================================
+%  examples.tex -- worked examples.  Every matrix here was computed.
+% =====================================================================
+\section{Worked examples}\label{sec:examples}
+
+Every matrix, rank and weight in this section was computed over \(\F\), not asserted. Supports are
+\(0\)-indexed. We write \(c\) for the number of connected components of the ancilla graph.
+
+\subsection{The graph-gadget master theorem}\label{sec:master}
+
+All the examples instantiate one theorem, which is worth isolating because it makes every clause of
+\cref{lst:check} hold \emph{by construction} rather than by verification.
+
+\begin{theorem}[Graph gadget]\label{thm:master}
+Let \(G=(V,E)\) be a simple graph with connected components \(C_1,\dots,C_c\), and let
+\(q:V\to\{0,\dots,n-1\}\cup\{*\}\) be a matching of vertices to data qubits (\(*\) means unmatched).
+Put \(n'=|E|\), let \(f'_X\) have row \(v\) equal to \(e_{q(v)}\) (or \(0\) if \(q(v)=*\)), let
+\(H'_X=B\) be the vertex--edge incidence matrix, let \(H'_Z\) be a full cycle basis, and set
+\(L_i:=\sum_{v\in C_i}e_{q(v)}\). Then
+\begin{enumerate}[label=(\arabic*),leftmargin=2em]
+\item \(H'_X{H'_Z}^{T}=0\);
+\item a solution \(f_Z\) of the cross condition exists \emph{iff} \(H_ZL_i=0\) for every \(i\), and is
+      then unique modulo adding a cycle to each row;
+\item \(K=\operatorname{span}\{\mathbf 1_{C_1},\dots,\mathbf 1_{C_c}\}\), so \(h=c\) \emph{exactly};
+\item \(\meas(\mathbf 1_{C_i})=L_i\), hence \(\im\meas=\operatorname{span}\{[L_1],\dots,[L_c]\}\),
+      giving \emph{both} inclusions of \labelcref{eq:exact-image} for free;
+\item \(k'=0\), hence \(\widetilde k=k-r\);
+\item every gadget \(X\)-row has data-weight \(\le1\) and total weight \(1+\deg(v)\); the column weight
+      of data qubit \(q\) is \(\deg_{\mathrm{base}}(q)+s(q)\) with \(s(q)=|q^{-1}(q)|\).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) Every cycle meets each vertex in an even number of incident edges.
+(3) \(u^{T}B=0\) says \(u_v=u_w\) for every edge \(\{v,w\}\), i.e.\ \(u\) is constant on components.
+(4) \(\meas(\mathbf 1_{C_i})=(f'_X)^{T}\mathbf 1_{C_i}=\sum_{v\in C_i}e_{q(v)}=L_i\).
+(2) Row \(j\) of the cross condition reads \(Bx_j=b_j\) with \((b_j)_v=[\,q(v)\in\operatorname{supp}Z_j\,]\);
+solvable iff \(b_j\perp\) the left kernel of \(B\), which by (3) is \(\operatorname{span}\{\mathbf 1_{C_i}\}\),
+and \(\langle\mathbf 1_{C_i},b_j\rangle=|\operatorname{supp}Z_j\cap L_i|\bmod 2=(H_ZL_i)_j\).
+(5) \(k'=|E|-(|V|-c)-(|E|-|V|+c)=0\).
+\end{proof}
+
+\begin{corollary}[Genuineness is half free]\label{cor:genuine}
+Item~(2) says the \emph{cross condition itself} enforces \(L_i\in\Ker H_Z\). The remaining half of
+``\(L_i\) is a genuine logical'' is \(L_i\notin\rowsp H_X\), i.e.\ \([L_i]\neq0\), i.e.\ \(r\ge1\).
+So
+\[
+  \mathsf{genuineXLogical}(L)\;=\;(\text{merged code is CSS})\;\wedge\;(r=q\ge1).
+\]
+\end{corollary}
+
+\subsection{Rank bookkeeping}\label{sec:ranks}
+
+\begin{theorem}[Exact ranks]\label{thm:ranks}
+Assume the CSS conditions. Let \(r=\dim\im\meas\); dually let \(K_Z:=\Ker H_Z^{T}\) and
+\(\nu:K_Z\to\F^{n'}/\rowsp H'_Z\), \(a\mapsto[f_Z^{T}a]\), with \(r_Z=\dim\im\nu\). Then
+\[
+  \rank\widetilde H_X=\rank H_X+\rank H'_X+r,
+  \qquad
+  \rank\widetilde H_Z=\rank H_Z+\rank H'_Z+r_Z,
+\]
+\[
+  \widetilde k=(n+n')-\rank\widetilde H_X-\rank\widetilde H_Z=k+k'-r-r_Z .
+\]
+If \(\rowsp H'_Z=\Ker H'_X\) --- for a graph gadget, ``\(H'_Z\) is a \emph{full} cycle basis'' --- then
+\(k'=0\), \(r_Z=0\) and \(\widetilde k=k-r\).
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+For the \(X\) side, the map \(u\mapsto(u^{T}f'_X \bmod \rowsp H_X,\;u^{T}H'_X)\) has kernel exactly
+\(\Ker\meas\), of dimension \(h-r\); so
+\(\rank\widetilde H_X=\rank H_X+m'_X-(h-r)=\rank H_X+\rank H'_X+r\). The \(Z\) side is symmetric using
+that the bottom-left block of \(\widetilde H_Z\) is \(0\). For the last claim, apply the cross
+condition on the right by \(a\in K_Z\) to get \(H'_X(f_Z^{T}a)=0\), so \(f_Z^{T}a\in\Ker H'_X\); if that
+equals \(\rowsp H'_Z\) then \([f_Z^{T}a]=0\).
+\end{proof}
+
+\begin{remark}
+The \(r_Z\) term is not vacuous: a Steane instance with a redundant \(Z\)-check and a gauge-shifted
+\(f_Z\) gives \(r_Z=1\), \(k=k'=r=1\) and \(\widetilde k=0=k+k'-r-r_Z\), matching a direct
+computation. So one may not simply write \(\widetilde k=k-r\) in general.
+\end{remark}
+
+\subsection{Example 1: the smallest honest surgery, \texorpdfstring{$[[4,2,2]]$}{[[4,2,2]]}}
+
+\(H_X=H_Z=(1\,1\,1\,1)\), \(n=4\), \(k=2\). Measure \(X_0X_1\). One edge \(e\), two vertices matched to
+qubits \(0,1\). Then \(H'_Z\) is empty and the cross condition \emph{forces} \(f_Z=(1)\):
+\[
+\widetilde H_X=\left(\begin{array}{cccc|c}
+1&1&1&1&0\\ 1&0&0&0&1\\ 0&1&0&0&1
+\end{array}\right),
+\qquad
+\widetilde H_Z=\left(\begin{array}{cccc|c} 1&1&1&1&1\end{array}\right).
+\]
+CSS holds. \(K=\operatorname{span}\{(1,1)\}\), \(h=1=c\); \(\meas(1,1)=(1,1,0,0)=X_0X_1\);
+\(\im\meas=\operatorname{span}\{[X_0X_1]\}\), \(r=1\). Ranks: \(3=1+1+1\).
+\(\widetilde k=5-3-1=1=k-r\). Two-witness recipe \((u,v)=((1,1),0)\).
+
+\subsection{Example 2: Steane, and why the cycle basis must be full}
+
+\(H_X=H_Z\) the Steane checks, \(\Xb=\{0,1,2\}\).
+
+\emph{(a) Triangle} on \(v_0,v_1,v_2\) with \(H'_Z=(1\,1\,1)\):
+\(f_Z=\bigl[\begin{smallmatrix}0&0&0\\0&1&0\\1&1&0\end{smallmatrix}\bigr]\),
+\(h=1\), \(\meas=\Xb\), \(r=1\), \(k'=0\), \(\widetilde k=0\).
+
+\emph{(b) Same triangle, cycle check omitted.} \(h\), \(r\) and \(\im\meas\) are \textbf{unchanged} ---
+the gadget still measures correctly --- but \(k'=1\) and \(\widetilde k=1\): a spurious leftover
+logical qubit.
+
+\emph{(c) Path} \(v_0\!-\!v_1\!-\!v_2\): \(h=1\), \(r=1\), \(k'=0\), \(\widetilde k=0\), using
+\(2\) ancillas instead of \(3\).
+
+\begin{remark}[What the cycle basis is really for]
+Cases (a) and (b) have the \emph{same} \(\im\meas\). The measured-space clause cannot see the
+difference; only \(k'\), equivalently \(\rowsp H'_Z=\Ker H'_X\), can. So the cycle basis has (at
+least) two jobs: isotropy, and removing the ancilla's own logical degrees of freedom. This
+sharpens \cref{sec:cyclerole} into a computation.
+\end{remark}
+
+\subsection{Example 3: a parallel \texorpdfstring{$t=2$}{t=2} merge on \texorpdfstring{$\mathrm{lp}_{15}$}{lp15}}
+\label{ex:parallel}
+
+First, the logical data was verified, not assumed: \(H_XH_Z^{T}=0\), \(\rank H_X=\rank H_Z=6\),
+\(k=3\); each \(\Xb_i\in\Ker H_Z\setminus\rowsp H_X\); and the symplectic pairing matrix
+\(\langle\Xb_i,\Zb_j\rangle\) is the \(3\times3\) identity.
+
+Gadget: \(V=\{v_{A1},v_{A2},v_{B1},v_{B2}\}\), edges \(e_A=\{v_{A1},v_{A2}\}\),
+\(e_B=\{v_{B1},v_{B2}\}\), matching \(q=(2,3,0,4)\); \(n'=2\); \(H'_Z\) empty (a forest).
+\[
+ f'_X:\;v_{A1}\!\mapsto\!\{2\},\ v_{A2}\!\mapsto\!\{3\},\ v_{B1}\!\mapsto\!\{0\},\ v_{B2}\!\mapsto\!\{4\};
+ \qquad
+ H'_X=\begin{pmatrix}1&0\\1&0\\0&1\\0&1\end{pmatrix},
+ \qquad
+ f_Z=\begin{pmatrix}0&1\\0&0\\1&0\\0&0\\0&0\\0&0\end{pmatrix}.
+\]
+The deformation is \emph{forced and unique}: qubits \(2,3\) both occur in exactly the \(Z\)-check
+\(\{2,3,14\}\), and qubits \(0,4\) both occur in exactly \(\{0,4,12\}\), so those are the only two
+\(Z\)-checks that absorb an ancilla. CSS holds.
+
+\(K=\operatorname{span}\{(1,1,0,0),(0,0,1,1)\}\), \(h=2=c\);
+\(\meas(1,1,0,0)=\{2,3\}=\Xb_0\), \(\meas(0,0,1,1)=\{0,4\}=\Xb_1\); \(r=2\), \(\Ker\meas=0\);
+\(\im\meas=\operatorname{span}\{[\Xb_0],[\Xb_1]\}\) exactly. Ranks \(10=6+2+2\);
+\(\widetilde k=17-10-6=1=k-2\). Recipes \(((1,1,0,0),0)\) and \(((0,0,1,1),0)\).
+
+\paragraph{The qLDPC price of parallelism.}
+\begin{center}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+& data code & merged code\\
+\midrule
+max \(X\)-row weight & 3 & 3 \quad(unchanged)\\
+max \(Z\)-row weight & 3 & \textbf{4} \quad(the two \(Z\)-checks that absorb an ancilla)\\
+max column weight & 4 & 4 \quad(unchanged)\\
+\midrule
+overhead & --- & \(+2\) qubits, \(+4\) \(X\)-checks, \(+0\) \(Z\)-checks, for \(t=2\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Example 4: the spectator --- correctness versus full rate}\label{ex:spectator}
+
+Take Example~3 and add a third component: one edge \(e_C\) whose two vertices are matched to
+\emph{nothing}. The \(e_C\) column of \(f_Z\) is forced to \(0\). Then
+\[
+  h=3,\qquad \meas(\mathbf 1_{C_3})=0,\qquad \Ker\meas=\operatorname{span}\{\mathbf 1_{C_3}\}\neq0,
+  \qquad r=2,
+\]
+and \(\im\meas=\operatorname{span}\{[\Xb_0],[\Xb_1]\}\) is \textbf{still exactly correct}.
+
+\begin{center}\itshape
+Crucially \(\widetilde k=1\), identical to Example~3, and the rank identity of
+\cref{thm:ranks} still holds (\(11=6+3+2\)).
+\end{center}
+
+So \emph{no} clause phrased as a rank or \(\widetilde k\) identity rejects the spectator; only a clause
+phrased on \(\Ker\meas\) does. This is the example separating \(\mathsf{exactLogicalImage}\) from
+\(\mathsf{kernelFaithful}\), and it shows the cost of a spectator is correctly read as \emph{one wasted
+qubit and two wasted checks}, not as a lost logical qubit. All weights are identical to Example~3.
+
+\subsection{Example 5: the fake gadget, and which clause really rejects it}\label{ex:fake}
+
+Let \(\Qc\) be Steane and \(\Lb=\Xb\). Consider the ``gadget'' whose added rows are
+\([\Xb\mid 0]\) and \([0\mid 1]\) --- i.e.\ write the logical in directly as an added check and bolt on
+a decoupled ancilla. Then, computed:
+
+\begin{center}
+\begin{tabular}{@{}lc@{}}
+\toprule
+clause & verdict on the fake\\
+\midrule
+CSS (\(f_Z=0\)) & \textbf{passes}\\
+shape: \(\widetilde H_X[\text{top-left}]=H_X\), \(\widetilde H_X[\text{top-right}]=0\) & \textbf{passes}\\
+\(\mathsf{exactLogicalImage}\): \(\im\meas=\operatorname{span}\{[\Xb]\}\) & \textbf{passes} \\
+\(\mathsf{kernelFaithful}\): \(\Ker\meas=0\) & \textbf{passes}\\
+rank identity \(\rank\widetilde H_X=\rank H_X+\rank H'_X+r\) & \textbf{passes} (\(5=3+1+1\))\\
+\(\widetilde k=k-r\) & \textbf{passes} (\(0=1-1\))\\
+\midrule
+locality \(\max_v|\text{row}_v f'_X|\le1\) & \textbf{FAILS} (weight \(3\))\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{theorem}[The rejector is locality, not algebra]\label{thm:rejector}
+No clause built from ranks, kernels or images of the six blocks
+\((H_X,H_Z,f'_X,H'_X,f_Z,H'_Z)\) rejects the fake gadget. The rejector must be the
+\emph{graph-gadget normal form}
+\[
+  \wrow(f'_X)\le 1
+  \qquad\text{(each added check touches at most one data qubit)},
+\]
+equivalently \cref{thm:master}(6).
+\end{theorem}
+
+\begin{remark}[This retracts a claim in \cref{sec:verify}]\label{rem:shape-retract}
+We previously asserted that the shape clause rejects the fake gadget. It does not: re-blocking the
+\emph{same} \(\widetilde H_X\) so that the offending rows sit in the gadget block satisfies shape
+exactly. The genuine role of the shape clause is different and equally necessary --- see
+\cref{rem:shape-role}.
+\end{remark}
+
+\begin{remark}[What the shape clause is actually for]\label{rem:shape-role}
+If the logical rows are declared as extra \emph{data} \(X\)-checks, so that the frame's top-left block
+is \([H_X;\Xb]\), then \(\mathsf{exactLogicalImage}\) becomes \textbf{vacuously true}: in that quotient
+\([\Xb]=0\), so \(\im\meas=\{0\}=\operatorname{span}\{[\Xb]\}\). The shape clause is what pins the
+quotient \(\Ker H_Z/\rowsp H_X\) to the \emph{data} code. Without it the semantic clause can be
+satisfied by collapsing the quotient; with it the semantic clause is meaningful --- but still accepts
+the fake. \emph{Both} clauses are needed, for different reasons.
+\end{remark}
+
+\begin{remark}[The frame is not block-invariant]
+Examples 5(a) and 5(c) have the \emph{same} \(\widetilde H_X\) and \(\widetilde H_Z\) and differ only in
+which rows are \emph{declared} to be gadget rows. Therefore the block decomposition is extra data that
+must be part of the Lean structure, and shape and semantics must be stated relative to the same
+declared \(H_X\).
+\end{remark}
+
+\begin{warning}[A tempting clause that is unsound]
+One might instead demand that \(\rowsp\widetilde H_X\) not \emph{factorise} across the data/ancilla
+bipartition, i.e.\ \(\rank W>\dim(W\cap\text{data})+\dim(W\cap\text{anc})\). This separates all our
+fakes from all our genuine gadgets. It is nevertheless \textbf{unsound}: a hybrid on two Steane blocks
+--- one genuine path component measuring \(L_1\), plus one fake row measuring \(L_2\) --- is
+irreducible and passes shape, CSS, \(\mathsf{exactLogicalImage}\), \(\mathsf{kernelFaithful}\), the rank
+identity and \(\widetilde k=k-r\), and is rejected \emph{only} by \(\wrow(f'_X)\le1\). Relatedly, ``no
+ancilla-only \(X\)-stabiliser'' would falsely reject the legitimate overlapping gadget of
+Example~7, which has \(\dim(W\cap\text{anc})=2\).
+\end{warning}
+
+\begin{remark}[Why the literature already has this clause]
+\cite[main.tex:435]{CainXu2026Shor10k} writes: ``we focus on protocols in which \(f_X'^{T}\) has the
+structure that a subset of qubits in \(Q\) is connected one-to-one with a subset of \(X\)-checks in
+\(S_X'\)''. This reads like a scoping convenience. \cref{thm:rejector} shows it is
+\emph{load-bearing for correctness of any checker}: without it, a direct joint logical measurement ---
+the very thing surgery exists to avoid --- satisfies every algebraic condition, including the paper's
+own merging requirement. The same role is played by the column-weight side conditions in
+\cite[main\_PRX.tex:890, 907]{ZhengEtAl2026CanonicalLP}.
+\end{remark}
+
+\begin{remark}[Asymptotics]
+At Steane size the fake's row weight (3) does not even exceed the data code's own (4), so a naive
+LDPC bound does not bite. The separation is asymptotic: a minimum-weight representative of a
+nontrivial logical has weight \(\ge d\), so the fake forces \(\wrow(f'_X)\ge d\), whereas a graph
+gadget has \(\wrow(f'_X)\le1\). This is another instance of \cref{sec:degreebudget}: the family
+statement, not the instance statement, is what carries the content.
+\end{remark}
+
+\subsection{Example 6: a pair with no simultaneous \texorpdfstring{$X$}{X}-ification}
+
+\(X_0X_1\) and \(Z_0Z_1\) commute, but at qubit \(0\) one target carries \(X\) and the other \(Z\), so
+by \cref{prop:qubitwise} no product of single-qubit Cliffords \(X\)-ifies both. The symplectic frame of
+\cref{def:gadget-symp} handles the pair directly by populating \(\Ph_1^{(Z)}\), at the price of the
+symmetry condition \((\Ph_1^{(X)})^{T}\Ph_1^{(Z)}=(\Ph_1^{(Z)})^{T}\Ph_1^{(X)}\).
+
+\subsection{Example 7: overlapping supports, and \texorpdfstring{$\deg_{\mathrm{base}}+s$}{deg+s}}
+\label{ex:overlap}
+
+On \(\mathrm{lp}_{15}\) take \(L_1=\Xb_0=\{2,3\}\) and \(L_2=\Xb_0+\Xb_1=\{0,2,3,4\}\), which share
+qubits \(2,3\). Component \(A\) is one edge on \((2,3)\); component \(B\) is a 4-vertex path on
+\((0,2,3,4)\). Computed: \(h=2=c\), \(r=2\), \(\Ker\meas=0\), and
+\(\im\meas=\operatorname{span}\{[L_1],[L_2]\}=\operatorname{span}\{[\Xb_0],[\Xb_1]\}\) exactly ---
+\emph{overlap costs nothing semantically}. The price is entirely in weight:
+\[
+  \text{column weight of }q:\quad
+  q_0:2\!+\!1=3,\quad q_2:2\!+\!2=4,\quad q_3:2\!+\!2=4,\quad q_4:2\!+\!1=3,
+\]
+exhibiting \(\deg_{\mathrm{base}}(q)+s(q)\) exactly (\cref{prop:degree}), while the max \(Z\)-row weight
+jumps from \(3\) to \(6\) because the check \(\{0,4,12\}\) must absorb three ancillas.
+
+\begin{center}\itshape
+This is the precise sense in which physical overlap is ``not automatically fatal'': it is invisible to
+\(\meas\) and visible only to the degree budget.
+\end{center}
+
+\subsection{Summary of what the examples establish}
+
+\begin{center}
+\begin{tabular}{@{}llp{7.4cm}@{}}
+\toprule
+Example & Role & Establishes\\
+\midrule
+1 & positive & the smallest complete instance; \(f_Z\) forced\\
+2 & positive & the cycle basis removes ancilla logicals, invisible to \(\meas\)\\
+3 & positive & \(t=2\) parallel on a real LP code; \(+2\) qubits for \(2\) bits\\
+4 & separating & \(\mathsf{exactLogicalImage}\) \(\not\Rightarrow\) \(\mathsf{kernelFaithful}\);
+                 no rank/\(\widetilde k\) clause sees a spectator\\
+5 & negative & \emph{no} algebraic clause rejects a fake; locality does\\
+6 & negative & commuting \(\not\Rightarrow\) simultaneously \(X\)-ifiable\\
+7 & positive & overlap is semantically free, and costs exactly \(\deg_{\mathrm{base}}+s\)\\
+\bottomrule
+\end{tabular}
+\end{center}

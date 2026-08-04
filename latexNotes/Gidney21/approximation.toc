@@ -1,0 +1,15 @@
+\contentsline {section}{\numberline {1}The one principle}{1}{section.1}%
+\contentsline {section}{\numberline {2}Two distances --- and the only one that matters}{2}{section.2}%
+\contentsline {section}{\numberline {3}Errors add, not multiply}{3}{section.3}%
+\contentsline {section}{\numberline {4}From state distance to outcomes}{3}{section.4}%
+\contentsline {section}{\numberline {5}The headline: $1/\mathrm {poly}$, not $1/\exp $}{4}{section.5}%
+\contentsline {subsection}{\numberline {5.1}Several runs}{4}{subsection.5.1}%
+\contentsline {section}{\numberline {6}Qubit saving I: oblivious carry runways}{5}{section.6}%
+\contentsline {section}{\numberline {7}Qubit saving II: the coset representation}{5}{section.7}%
+\contentsline {subsection}{\numberline {7.1}The pad threshold}{6}{subsection.7.1}%
+\contentsline {section}{\numberline {8}Qubit saving III: the Eker\r a--H\r astad short exponent}{6}{section.8}%
+\contentsline {section}{\numberline {9}The (approximate) QFT}{7}{section.9}%
+\contentsline {paragraph}{Banded (Coppersmith).}{7}{section*.2}%
+\contentsline {paragraph}{Semi-classical (exact).}{7}{section*.3}%
+\contentsline {section}{\numberline {10}The master list: eight fatal careless steps}{8}{section.10}%
+\contentsline {section}{\numberline {11}So why trust these circuits?}{8}{section.11}%

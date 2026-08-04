@@ -60,10 +60,60 @@ inductive Instr where
   | X   (q : Nat)
   | CX  (a b : Nat)
   | CCX (a b c : Nat)
+  /-- measure-AND-RESET, the repo's `EGate.mz`. -/
   | mz  (q : Nat)
+  /-- a BARE measurement, no reset.  Distinct from `mz` on purpose: `flatC` used to map both to
+      `mz`, so a gadget that merely measured welded successfully against a repo object that
+      measured AND reset, and the difference between the two was invisible to every weld. -/
+  | meas (q : Nat)
+  /-- marker: the instructions that follow were CLASSICALLY CONDITIONED on wire `c`.  `flatC` used
+      to drop `cif` conditions entirely, so `cif c (X q)` and a bare `X q` flattened identically.
+      No repo `Gate`/`EGate` can emit this, so any weld reaching a real `cif` now fails instead of
+      silently matching an unconditional circuit. -/
+  | cifOn (c : Nat)
+  /-- marker: the SINGLE instruction that follows carried a QUANTUM control on wire `c` that could
+      not be raised into a gate this IR has. `Gate.ctrlBy` (GateLang.lean:962) already refuses this
+      case — "a `CCX` would need a 3-control gate, which `Gate` does not have, so the lowering
+      FAILS rather than dropping the control" — but `flatC`'s `ctrl` arm fell through `| i => i`
+      and kept the instruction UNCONTROLLED. Every `Circ.CZ` in the tree therefore flattened to a
+      bare `Rz`, so welds and aliasing checks could not see those controls at all.
+      Same rationale as `cifOn`, one constructor along. -/
+  | ctrlOn (c : Nat)
   | H   (q : Nat)
   | Rz  (q k : Nat)
 deriving Repr, DecidableEq, BEq
+
+/-- The wires an instruction touches, in operand order. -/
+def Instr.operands : Instr → List Nat
+  | .X q      => [q]
+  | .CX a b   => [a, b]
+  | .CCX a b c => [a, b, c]
+  | .mz q     => [q]
+  | .meas q   => [q]
+  | .cifOn c  => [c]
+  | .ctrlOn c => [c]
+  | .H q      => [q]
+  | .Rz q _   => [q]
+
+/-- **No gate names the same wire twice.**
+
+    A `CX a a` or a `CCX` with a repeated operand is not a well-formed gate: the repo's `Gate`
+    semantics assume distinct control(s) and target, and a circuit containing one does not denote
+    the unitary it appears to. This is not hypothetical — an earlier `unaryQROM` hardcoded its
+    control to wire `0`, which at `q = 0` aliased the control onto the first addend data wire, and
+    no cost check or weld could see it. -/
+def Instr.aliasFree : Instr → Bool
+  | .CX a b    => a != b
+  | .CCX a b c => a != b && a != c && b != c
+  | _          => true
+
+/-- The instructions in `l` that name a wire twice — the witnesses, so a failing guard can print
+    the offending gate. -/
+def aliasingInstrs (l : List Instr) : List Instr := l.filter (fun i => !i.aliasFree)
+
+/-- One past the largest wire index any instruction touches. -/
+def instrWireBound (l : List Instr) : Nat :=
+  l.foldl (fun a i => i.operands.foldl (fun b w => max b (w + 1)) a) 0
 
 /-- Flatten a repo `Gate`. -/
 def flatG : Gate → List Instr
@@ -95,15 +145,18 @@ partial def flatC (aenv : ArrEnv) (env : VarEnv) : Circ → List Instr
   | .CCX a b c   => [.CCX (a.eval env aenv) (b.eval env aenv) (c.eval env aenv)]
   | .H q         => [.H (q.eval env aenv)]
   | .Rz q k      => [.Rz (q.eval env aenv) (k.eval env aenv)]
-  | .measure q _ => [.mz (q.eval env aenv)]
-  | .cif _ b     => flatC aenv env b
+  | .measure q _ => [.meas (q.eval env aenv)]
+  | .cif c b     => Instr.cifOn (c.eval env aenv) :: flatC aenv env b
   | .ctrl q b    =>
       -- one control raises the gate class, exactly as `toGate?` does
       let c := q.eval env aenv
-      (flatC aenv env b).map (fun
-        | .X t     => Instr.CX c t
-        | .CX a t  => Instr.CCX c a t
-        | i        => i)
+      -- one control raises the gate class, exactly as `Gate.ctrlBy` does — and where it CANNOT
+      -- (a CCX would need three controls; `Rz`/`H`/`meas` are not in the reversible fragment),
+      -- the control is MARKED rather than dropped.
+      (flatC aenv env b).flatMap (fun
+        | .X t     => [Instr.CX c t]
+        | .CX a t  => [Instr.CCX c a t]
+        | i        => [Instr.ctrlOn c, i])
   | .embed o b   =>
       let d := o.eval env aenv
       (flatC aenv env b).map (fun
@@ -111,6 +164,9 @@ partial def flatC (aenv : ArrEnv) (env : VarEnv) : Circ → List Instr
         | .CX a b   => Instr.CX (d + a) (d + b)
         | .CCX a b c => Instr.CCX (d + a) (d + b) (d + c)
         | .mz q     => Instr.mz (d + q)
+        | .meas q   => Instr.meas (d + q)
+        | .cifOn c  => Instr.cifOn (d + c)
+        | .ctrlOn c => Instr.ctrlOn (d + c)
         | .H q      => Instr.H (d + q)
         | .Rz q k   => Instr.Rz (d + q) k)
   | .ite p a b   => if p.eval env aenv then flatC aenv env a else flatC aenv env b
@@ -148,11 +204,23 @@ def cmp (name : String) (a b : List Instr) : String :=
 def cmp! (name : String) (a b : List Instr) : Bool :=
   if a == b then true else dbg_trace cmp name a b; false
 
+/-- Report a named boolean check, printing on failure like `cmp!` does. -/
+def rep (name : String) (ok : Bool) : Bool :=
+  if ok then true else dbg_trace s!"  ****FAIL**** {name}"; false
+
 private def v (s : String) : GExpr := var s
 private def gc (nm : String) (args : List GExpr) : Circ := Circ.call nm args
 
-/-- The lookup table, shared by our array env and the repo objects. -/
-private def T : Nat → Nat := fun a => (5 * a + 3) % 16
+/-- The lookup table, shared by our array env and the repo objects.
+
+    ⚠ This MUST stay identical to `GidneyPrograms.arrs`'s `"T"`.  The OUR side of every weld below
+    reads `arrs` (via `ours`/`flatC arrs`), while the REPO side is built from this local copy, so
+    the two drifting apart silently breaks the correspondence rather than the fixture: when `arrs`
+    was made aperiodic and this was not, five welds and the QROM fuzz failed at once.
+
+    Aperiodic in the table strides on purpose — see `arrs` for why a 16-periodic table made
+    loop3's per-prime threading and the tail row unobservable. -/
+private def T : Nat → Nat := fun a => (5 * a + 3 + 9 * (a / 16)) % 16
 
 /-- The repo takes a per-window table FAMILY `Tfam j`; our array is the flattened
     family, so `Tfam j v = T (j * 2^w + v)`. -/
@@ -271,13 +339,15 @@ open FormalRV.Audit.Gidney2025.RealModexpLoop1Contig (contigWindowAddStep)
 
 -- GE2021's Bennett read-add-release.
 #guard cmp! "babbushLookupAdd w=3 W=5 bits=5 vs babbushLookupAddAt"
-  (ours [("w",3),("W",5),("bits",5),("addrBase",40),("ancBase",50),("q",0),("cb",0)]
-     (gc "babbushLookupAdd" [v "w", v "W", v "bits", v "addrBase", v "ancBase", v "q", v "cb"]))
+  (ours [("w",3),("W",5),("bits",5),("addrBase",40),("ancBase",50),("q",0),("ctrl",0),("tOff",0),("cb",0)]
+     (gc "babbushLookupAdd"
+        [v "w", v "W", v "bits", v "addrBase", v "ancBase", v "q", v "ctrl", v "tOff", v "cb"]))
   (flatE (babbushLookupAddAt 3 5 T 5 40 50 0))
 
 #guard cmp! "babbushLookupAdd w=4 W=6 bits=6 vs babbushLookupAddAt"
-  (ours [("w",4),("W",6),("bits",6),("addrBase",60),("ancBase",70),("q",0),("cb",0)]
-     (gc "babbushLookupAdd" [v "w", v "W", v "bits", v "addrBase", v "ancBase", v "q", v "cb"]))
+  (ours [("w",4),("W",6),("bits",6),("addrBase",60),("ancBase",70),("q",0),("ctrl",0),("tOff",0),("cb",0)]
+     (gc "babbushLookupAdd"
+        [v "w", v "W", v "bits", v "addrBase", v "ancBase", v "q", v "ctrl", v "tOff", v "cb"]))
   (flatE (babbushLookupAddAt 4 6 T 6 60 70 0))
 
 -- Gidney 2025's modular add with subtract-fixup (loop2 / loop4 body).
@@ -422,13 +492,36 @@ open FormalRV.Shor.WindowedCircuit (expWindowStepOf expWindowPassOf)
   (ours [("w1",3),("w2",2),("base",60)] (gc "oneHotRead" [v "w1", v "w2", v "base"]))
   (flatG (oneHotRead 3 2 60))
 
-#guard cmp! "phaseup w1=2 w2=3 base=40 vs repo splitPhaseLookupSkeleton"
-  (ours [("w1",2),("w2",3),("base",40)] (gc "phaseup" [v "w1", v "w2", v "base"]))
-  (flatG (splitPhaseLookupSkeleton 2 3 40))
+-- ★★ `phaseup` NO LONGER WELDS at a nonzero base, and the repo object is the one at fault.
+--
+-- `splitPhaseLookupSkeleton w1 w2 base` runs `phaseWalkSkeleton w2 0 ulookup_ctrl_idx`, whose
+-- targets are the ABSOLUTE indices `2i+2`.  It ignores `base` entirely: at `base = 40` and at
+-- `base = 70` it emits the very same `X 1`.  So the repo's phaseup writes wires 1, 2, 4, 6, ...
+-- wherever it is placed.  That is not a cosmetic layout choice -- in `GE2021Paper` the product
+-- register sits at `pBase = 0`, so a phaseup inside a lookup-addition silently clobbered the
+-- accumulator; in `Gidney2025Paper` the ROW7 cleanup phaseup at `base = k*128` collided with
+-- ROW1's window-0 block at `k = 0`.
+--
+-- ═══ DELETED 2026-07-27: four #guards on the select-swap `phaseup` gadget ═══
+--
+-- The gadget itself is gone (see GidneyPrograms.lean, where the record was): it is neither
+-- paper's phaseup.  TWO of these four guards asserted `ourT.length == repoT.length && ourT !=
+-- repoT` with the message "phaseup DEVIATES from repo splitPhaseLookupSkeleton" -- a PASSING
+-- guard whose content was a known mismatch.  That is exactly the pattern the standing rule
+-- forbids: "a resource gap is a DEFECT, delete the program; never a caveat in a passing
+-- #guard."  A test that passes BECAUSE the objects differ documents the defect instead of
+-- failing on it.
+--
+-- `splitPhaseLookupSkeleton` itself is untouched -- it is Gidney2019's family and carries real
+-- theorems; only the claim that our DSL record welded to it is gone.
 
-#guard cmp! "phaseup w1=3 w2=3 base=70 vs repo splitPhaseLookupSkeleton"
-  (ours [("w1",3),("w2",3),("base",70)] (gc "phaseup" [v "w1", v "w2", v "base"]))
-  (flatG (splitPhaseLookupSkeleton 3 3 70))
+-- ★ The repo object really is base-INDEPENDENT in its walk: two different bases give terms that
+-- differ ONLY in the one-hot region, and both contain the same absolute `X 1`.
+#guard
+  let a := flatG (splitPhaseLookupSkeleton 2 3 40)
+  let b := flatG (splitPhaseLookupSkeleton 2 3 70)
+  rep s!"repo splitPhaseLookupSkeleton emits an absolute `X 1` at every base: {a.contains (Instr.X 1)} / {b.contains (Instr.X 1)}"
+    (a.contains (Instr.X 1) && b.contains (Instr.X 1))
 
 -- GE2021's exponent-window step and pass (over the Cuccaro adder).
 #guard
@@ -495,9 +588,9 @@ private def roundArr (wE wM bits numWin g ginv : Nat) : ArrEnv :=
   cmp! "expWindowInPlace k=0 vs repo expWindowInPlaceOf cuccaroAdder"
     (flatC aenv [] (Circ.instantiate gidneyGadgets aenv fuel
        [("wE",wE),("wM",wM),("bits",bits),("numWin",numWin),("k",0),
-        ("span",span),("tSize",2^(wE+wM))]
+        ("span",span),("tSize",2^(wE+wM)),("tBase",0)]
        (gc "expWindowInPlace" [v "wE", v "wM", v "bits", v "numWin", v "k",
-                               v "span", v "tSize"])))
+                               v "span", v "tSize", v "tBase"])))
     (flatG (expWindowInPlaceOf cuccaroAdder wE wM bits numWin
               (g ^ (2 ^ wE) ^ 0) (ginv ^ (2 ^ wE) ^ 0) 0))
 
@@ -508,9 +601,9 @@ private def roundArr (wE wM bits numWin g ginv : Nat) : ArrEnv :=
   cmp! "expWindowInPlace k=1 vs repo expWindowInPlaceOf cuccaroAdder"
     (flatC aenv [] (Circ.instantiate gidneyGadgets aenv fuel
        [("wE",wE),("wM",wM),("bits",bits),("numWin",numWin),("k",1),
-        ("span",span),("tSize",2^(wE+wM))]
+        ("span",span),("tSize",2^(wE+wM)),("tBase",0)]
        (gc "expWindowInPlace" [v "wE", v "wM", v "bits", v "numWin", v "k",
-                               v "span", v "tSize"])))
+                               v "span", v "tSize", v "tBase"])))
     (flatG (expWindowInPlaceOf cuccaroAdder wE wM bits numWin
               (g ^ (2 ^ wE) ^ 1) (ginv ^ (2 ^ wE) ^ 1) 1))
 
@@ -523,9 +616,9 @@ private def roundArr (wE wM bits numWin g ginv : Nat) : ArrEnv :=
   cmp! "windowedExpInPlace nE=2 vs repo windowedExpInPlaceQ cuccaroAdder"
     (flatC aenv [] (Circ.instantiate gidneyGadgets aenv fuel
        [("wE",wE),("wM",wM),("bits",bits),("numWin",numWin),("nE",nE),
-        ("span",span),("tSize",2^(wE+wM))]
+        ("span",span),("tSize",2^(wE+wM)),("tBase",0)]
        (gc "windowedExpInPlace" [v "wE", v "wM", v "bits", v "numWin", v "nE",
-                                 v "span", v "tSize"])))
+                                 v "span", v "tSize", v "tBase"])))
     (flatG (windowedExpInPlaceQ cuccaroAdder wE wM bits numWin g ginv nE))
 
 /-! ## 3g. SYNTACTIC WELD -- unloop2, i.e. our `reverse` against the repo's own

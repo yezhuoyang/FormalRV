@@ -221,14 +221,21 @@ def windowPrep (wEmax wMmax cm rest nWin : Nat) : BaseCom (interleavedDim wEmax 
 
 /-- **The window-register RECORD-then-RESET (recycle) on all `wEmax` window wires.**  A left fold of
     `recordResetBody (windowBase+i) (recWire j)`-style bodies — for INC-1 we record the low window wire
-    onto the per-window record wire and X-reset every window wire.  This is the recycling that returns the
+    onto the per-window record wire and reset every window wire.  This is the recycling that returns the
     window register to `|0⟩` for the next window (the outcome having been read by `scIQFTAt` and preserved
-    on the record wire).  We fold `recordResetBody (windowBase+i) (recWire j)` so each window bit is reset;
+    on the record wire).  ⚠ 2026-08-02: each cell is `Com.meas ctrl (recordResetBody …) Com.cskip`, the
+    prototype's GUARD.  It used to fold `recordResetBody` BARE, whose unconditional `X` NEGATES the wire
+    on the `|0⟩` branch instead of resetting it — the same defect fixed in `windowRecyclePerBit`, which
+    this docstring's "returns the window register to `|0⟩`" claim was false under.  We fold so each
+    window bit is reset;
     the record wire `recWire j` is shared across the `wEmax` bits of window `j` (INC-1 records a compressed
     outcome — the full per-bit record fan-out is an INC-2 refinement). -/
 def windowRecycle (wEmax wMmax cm rest nWin j : Nat) : BaseCom (interleavedDim wEmax wMmax cm rest nWin) :=
   (List.range wEmax).foldl
-    (fun c i => Com.useq c (recordResetBody (windowBase wEmax wMmax cm rest + i) (recWire wEmax wMmax cm rest j)))
+    (fun c i => Com.useq c
+      (Com.meas (windowBase wEmax wMmax cm rest + i)
+        (recordResetBody (windowBase wEmax wMmax cm rest + i) (recWire wEmax wMmax cm rest j))
+        Com.cskip))
     Com.cskip
 
 /-- **★★ THE INTERLEAVED PER-WINDOW RECYCLED GE2021 CIRCUIT.**  For each window `j ∈ range nWin`:
@@ -316,7 +323,9 @@ theorem windowRecycle_wellTyped (wEmax wMmax cm rest nWin j : Nat) (hj : j < nWi
   have key : ∀ (L : List Nat), (∀ i ∈ L, i < wEmax) →
       BaseComWellTyped
         ((L.foldl (fun c i => Com.useq c
-            (recordResetBody (windowBase wEmax wMmax cm rest + i) (recWire wEmax wMmax cm rest j)))
+            (Com.meas (windowBase wEmax wMmax cm rest + i)
+              (recordResetBody (windowBase wEmax wMmax cm rest + i) (recWire wEmax wMmax cm rest j))
+              Com.cskip))
           Com.cskip) : BaseCom (interleavedDim wEmax wMmax cm rest nWin)) := by
     intro L
     induction L using List.reverseRecOn with
@@ -326,6 +335,10 @@ theorem windowRecycle_wellTyped (wEmax wMmax cm rest nWin j : Nat) (hj : j < nWi
       rw [List.foldl_append, List.foldl_cons, List.foldl_nil]
       refine ⟨ih (fun i hi => hmem i (List.mem_append_left _ hi)), ?_⟩
       have hx : x < wEmax := hmem x (List.mem_append_right _ (List.mem_singleton_self _))
+      -- `BaseComWellTyped (Com.meas q a b) = q < dim ∧ WellTyped a ∧ WellTyped b`
+      refine ⟨?_, ?_, trivial⟩
+      · show windowBase wEmax wMmax cm rest + x < interleavedDim wEmax wMmax cm rest nWin
+        unfold windowBase interleavedDim wexpW eBase; omega
       refine recordResetBody_wellTyped _ _ ?_ ?_ ?_
       · show windowBase wEmax wMmax cm rest + x < interleavedDim wEmax wMmax cm rest nWin
         unfold windowBase interleavedDim wexpW eBase; omega
@@ -518,14 +531,29 @@ def windowMulUFF (wEmax wMmax cm rest N nWin : Nat) (gSchedule ginvSchedule : �
     (ehWindowInPlaceReducedAtMul wEmax wMmax (cm + rest) (gSchedule j) (ginvSchedule j) N
       (wexpSched wEmax) 0)
 
-/-- **INC-2 PER-BIT record-then-reset (recycle).**  A left fold of `recordResetBody (windowBase+i)
-    (recWireFF j i)` over `i ∈ range wEmax`: each of the window's `wEmax` bits is recorded onto its OWN
-    record wire `recWireFF j i` (not a shared per-window wire) before the window register is reset for the
-    next window.  This is the (1) PER-BIT records fix. -/
+/-- **INC-2 PER-BIT record-then-reset (recycle).**  A left fold over `i ∈ range wEmax`: each of the
+    window's `wEmax` bits is recorded onto its OWN record wire `recWireFF j i` (not a shared
+    per-window wire) before the window register is reset for the next window.  This is the (1)
+    PER-BIT records fix.
+
+    ⚠★★★★★★ **2026-08-02 — THE MEASUREMENT GUARD WAS MISSING AND IS NOW RESTORED.**  Each cell used to
+    be the BARE `recordResetBody (windowBase+i) (recWireFF j i)`, i.e. `CNOT ; X` applied
+    UNCONDITIONALLY.  `recordResetBody`'s own docstring (`RecycledOutcomeRecord.lean:83-86`) and the
+    prototype `recycledStageRec` (`:88-91`) both put it on the `|1⟩` BRANCH of a measurement — on the
+    `|0⟩` branch the `X` must not fire.  Unguarded, it NEGATED the reused window wire instead of
+    resetting it.
+
+    Measured before the fix (`.recycle_design/validate_window_reset_defect.py`, simulator validated
+    first): one stage on a `|0⟩` control left `P(ctrl = |0⟩) = 0` instead of `1`; over three windows
+    with a phase-sensitive body the per-window record marginals were off by **0.375**, while the
+    guarded form matches the analytic `sin²(θ/2)` to **3.3e-16**.  See
+    `Recycled/Interleaved/WindowResetDefect` for the syntactic register. -/
 def windowRecyclePerBit (wEmax wMmax cm rest nWin j : Nat) : BaseCom (interleavedDimFF wEmax wMmax cm rest nWin) :=
   (List.range wEmax).foldl
     (fun c i => Com.useq c
-      (recordResetBody (windowBase wEmax wMmax cm rest + i) (recWireFF wEmax wMmax cm rest j i)))
+      (Com.meas (windowBase wEmax wMmax cm rest + i)
+        (recordResetBody (windowBase wEmax wMmax cm rest + i) (recWireFF wEmax wMmax cm rest j i))
+        Com.cskip))
     Com.cskip
 
 /-- **★★ THE INC-2 COMPLETED INTERLEAVED PER-WINDOW RECYCLED GE2021 CIRCUIT.**  For each window
@@ -689,7 +717,10 @@ theorem windowRecyclePerBit_wellTyped (wEmax wMmax cm rest nWin j : Nat) (hj : j
   have key : ∀ (L : List Nat), (∀ i ∈ L, i < wEmax) →
       BaseComWellTyped
         ((L.foldl (fun c i => Com.useq c
-            (recordResetBody (windowBase wEmax wMmax cm rest + i) (recWireFF wEmax wMmax cm rest j i)))
+            (Com.meas (windowBase wEmax wMmax cm rest + i)
+              (recordResetBody (windowBase wEmax wMmax cm rest + i)
+                (recWireFF wEmax wMmax cm rest j i))
+              Com.cskip))
           Com.cskip) : BaseCom (interleavedDimFF wEmax wMmax cm rest nWin)) := by
     intro L
     induction L using List.reverseRecOn with
@@ -703,6 +734,11 @@ theorem windowRecyclePerBit_wellTyped (wEmax wMmax cm rest nWin j : Nat) (hj : j
         calc j * wEmax + x < j * wEmax + wEmax := by omega
           _ = (j + 1) * wEmax := by ring
           _ ≤ nWin * wEmax := Nat.mul_le_mul_right _ hj
+      -- ⚠ 2026-08-02: the cell is now GUARDED, so `BaseComWellTyped` asks for the measured wire's
+      -- bound as well as the body's (`BaseComResourceVector.lean:580`).
+      refine ⟨?_, ?_, trivial⟩
+      · show windowBase wEmax wMmax cm rest + x < interleavedDimFF wEmax wMmax cm rest nWin
+        unfold windowBase interleavedDimFF wexpW eBase; omega
       refine recordResetBody_wellTyped _ _ ?_ ?_ ?_
       · show windowBase wEmax wMmax cm rest + x < interleavedDimFF wEmax wMmax cm rest nWin
         unfold windowBase interleavedDimFF wexpW eBase; omega

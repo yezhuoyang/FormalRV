@@ -62,3 +62,5 @@ theorem residueGateAt_verified (b w bits numWin pj g N e m : Nat) (ainvs : Nat â
     exact hbase.2
 
 end FormalRV.CFS
+
+#verify_clean FormalRV.CFS.residueGateAt_verified

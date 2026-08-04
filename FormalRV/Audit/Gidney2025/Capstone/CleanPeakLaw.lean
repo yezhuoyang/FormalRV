@@ -376,11 +376,6 @@ theorem ourEH_end_to_end_clean_via_pin_hev_of_marginalIdentity
           (seedIn (x + 2 ^ nx * y) s))
     (hW : 0 < W) (hNq : 0 < N / 2 ^ t) (hS0 : 0 < S)
     (hband : accBase4 + (nn + 1) ≤ dim)
-    (hfa : ∀ x y, x < 2 ^ nx → y < 2 ^ ny →
-      FormalRV.Audit.Gidney2025.RealFullOverlap.ourBIdeal g h N x y + W ≤ N / 2 ^ t)
-    (hfb : ∀ x y, x < 2 ^ nx → y < 2 ^ ny →
-      FormalRV.Audit.Gidney2025.RealFullOverlap.ourBAct P w4 numWin4 trunc accResult Tf yOf d x y + W
-        ≤ N / 2 ^ t)
     (hdist : ∀ x y, x < 2 ^ nx → y < 2 ^ ny →
       Nat.dist (FormalRV.Audit.Gidney2025.RealFullOverlap.ourBIdeal g h N x y)
         (FormalRV.Audit.Gidney2025.RealFullOverlap.ourBAct P w4 numWin4 trunc accResult Tf yOf d x y) ≤ W)
@@ -465,7 +460,7 @@ theorem ourEH_end_to_end_clean_via_pin_hev_of_marginalIdentity
     g h N ell m d tau Delta tE S eps t p q idealFloor hnxy hny
     hell hd0 hdlt htautE hmld hphi hev_phi hnorm
     hnx hnyp hfit hdimpos hdisj_e hdim_e hbwt hbe hbs hpsiOut
-    hW hNq hS0 hband hfa hfb hdist hdistN hmask hQpsi hfitPhi hfitPsi hExpAgree
+    hW hNq hS0 hband hdist hdistN hmask hQpsi hfitPhi hfitPsi hExpAgree
     hbodySwap hdisj hdimEllm e0Of hseed_scratch he0lt hseed_dec hseed_agree
     hfloor_pos hfloor_le hdev_small hd hNpq hp hq
 

@@ -442,3 +442,15 @@ example : cuccaro_target_val 4 20
 #verify_clean combineExp_correct
 
 end FormalRV.CFS
+
+#verify_clean FormalRV.CFS.sum_lowbits
+#verify_clean FormalRV.CFS.ite_bit_eq
+#verify_clean FormalRV.CFS.sqir_prepareMaskedConstRead_commute_update_outside
+#verify_clean FormalRV.CFS.step_workspace
+#verify_clean FormalRV.CFS.strip
+#verify_clean FormalRV.CFS.sqir_conditionalAddConstGate_preserves_outside
+#verify_clean FormalRV.CFS.foldr_upd_nonmem
+#verify_clean FormalRV.CFS.foldr_upd_mem
+#verify_clean FormalRV.CFS.combine_civ_off
+#verify_clean FormalRV.CFS.cuccaro_input_F_zero
+#verify_clean FormalRV.CFS.combineExpUpto_correct

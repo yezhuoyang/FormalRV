@@ -17,6 +17,14 @@ import FormalRV.Audit.CainXu2026.L2_Arithmetic
 import FormalRV.Audit.CainXu2026.L2_ArithmeticFaithful
 import FormalRV.Audit.CainXu2026.L3_PPM
 import FormalRV.Audit.CainXu2026.L4_Code
+import FormalRV.Audit.CainXu2026.LPNeutralAtomLedger
+import FormalRV.Audit.CainXu2026.VanillaShorLPEndToEnd
+import FormalRV.Audit.CainXu2026.VanillaShorOnLP15
+import FormalRV.Audit.CainXu2026.VanillaShorOnLP15Parallel
+import FormalRV.Audit.CainXu2026.TwoToffoliOnLP
+import FormalRV.Audit.CainXu2026.ParallelToffoliGeneric
+import FormalRV.Audit.CainXu2026.VanillaShorLP15Corrected
+import FormalRV.Audit.CainXu2026.VanillaShorLP15Encoding
 import FormalRV.Audit.CainXu2026.EndToEndQPE
 import FormalRV.Audit.CainXu2026.LogicalCircuitCorrectness
 import FormalRV.Audit.CainXu2026.GidneyMeasuredCapstone
@@ -99,5 +107,17 @@ import FormalRV.Audit.CainXu2026.ResourceStructuralAudit
 -- theorem + DECLARED-GAPS record (time-efficient/parallel arch, magic distillation, QEC, decoder).
 import FormalRV.Audit.CainXu2026.ResourceCoverageMap
 import FormalRV.Audit.CainXu2026.PPMEndToEnd
+-- ★★★ THE TIME-EFFICIENT ARCHITECTURE (App. F) — previously a DECLARED GAP in
+-- `ResourceCoverageMap`, now measured.  `Shor/Program/GE2021QCLA` performs App. F's
+-- ripple→carry-lookahead substitution on the frozen GE2021 program (same `Circ` term, one
+-- shadowed `GadgetDef`); this module evaluates it at RSA-2048 and measures the LAYER WIDTHS the
+-- whole time argument rests on.  Headline: the adder's `4 log n` depth claim is CONFIRMED, but
+-- the lookup it sits next to has maximum layer width **1**, capping the kernel speedup at 3.07×
+-- against a proxy of ~427×, while the Toffoli count rises 4.17× and the ancilla budget 2.09×.
+import FormalRV.Audit.CainXu2026.QCLARecompilation
+-- The SAME gap, with every referee objection GRANTED simultaneously: out-of-place adder, one-hot
+-- tree lookup, no runways, and windows re-optimised over (g_exp,g_mul). Still 1.64x the claimed
+-- runtime and 1.84x the inherited Toffoli count, so the gap is not an artefact of our choices.
+import FormalRV.Audit.CainXu2026.QCLACharitableBound
 import FormalRV.Audit.CainXu2026.Verifier
 import FormalRV.Audit.CainXu2026.Codegen

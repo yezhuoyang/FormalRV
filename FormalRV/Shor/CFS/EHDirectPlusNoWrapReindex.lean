@@ -359,3 +359,8 @@ theorem ehWeldedEHConditionalSuccess_directPlusGroupLegB
 #verify_clean ehWeldedEHConditionalSuccess_directPlusGroupLegB
 
 end FormalRV.CFS.EHDirectPlusNoWrapReindex
+
+#verify_clean FormalRV.CFS.EHDirectPlusNoWrapReindex.ehTargetPlus_mem_ehEPlus
+#verify_clean FormalRV.CFS.EHDirectPlusNoWrapReindex.rhoOfPlus_lt
+#verify_clean FormalRV.CFS.EHDirectPlusNoWrapReindex.rhoOfPlus_cast
+#verify_clean FormalRV.CFS.EHDirectPlusNoWrapReindex.ehResidueTargetDirect_eq_rhoOfPlus

@@ -367,3 +367,6 @@ theorem selectTruncEHModexpOf_exp_preserved (P : Nat â†’ Nat) (ainvssOf : Nat â†
 #verify_clean selectTruncEHModexpOf_exp_preserved
 
 end FormalRV.CFS
+
+#verify_clean FormalRV.CFS.selectTruncEHModexpOf_target_eq
+#verify_clean FormalRV.CFS.selectTruncEHModexpOf_readout_seeded

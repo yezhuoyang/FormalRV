@@ -317,3 +317,8 @@ theorem Gidney25A2SuccessTransferEHtau_of_physIdeal_additive
 #verify_clean Gidney25A2SuccessTransferEHtau_of_physIdeal_additive
 
 end FormalRV.CFS
+
+#verify_clean FormalRV.CFS.sum_inner_re_uc_eval_preserved
+#verify_clean FormalRV.CFS.ehWeldedTauPairMap_inj
+#verify_clean FormalRV.CFS.ehWeldedTauPairImage_sum
+#verify_clean FormalRV.CFS.ehWeldedTauPair_marginal_eq_eventProb

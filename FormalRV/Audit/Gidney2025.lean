@@ -68,6 +68,12 @@ import FormalRV.Audit.Gidney2025.Recovery.EHEffOracleMarginalCongr
 -- paper's E(shots)=9.2 -- count on the object itself, NO proxy, NO value-bridge for the count.
 -- NOT yet proven to factor (M2) nor transported to the EH chain (M3).
 import FormalRV.Audit.Gidney2025.Modexp.Assembly.RealModexpCircuit
+-- The COMPOSITION of M1's eight rows into one object, plus its per-shot count.  Landed
+-- 2026-07-25: `gidney2025RealModexp` had been named in eight docstrings (including as an
+-- object whose count was "PROVEN at 736656750") while having no `def` anywhere.  It now
+-- exists, and `toffoli_gidney2025RealModexp = 736656750` is a theorem about that term.
+-- Separate module because `RealModexpCircuit` elaborates near the 8 GB per-process cap.
+import FormalRV.Audit.Gidney2025.Modexp.Assembly.RealModexpComposed
 -- MILESTONE 1.5 (connected topology): `gidney2025RealModexpConnected` reuses M1's real
 -- gadget bodies but on the paper's CONNECTED layout -- a SHARED accumulator (qDlogAcc /
 -- qAccAcc) threaded across windows with per-window exponent addresses. The count CARRIES

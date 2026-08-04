@@ -139,19 +139,12 @@ theorem gidneyTCount_gidneyStepGen (w : Nat) (aIdx cIdx : Nat → Nat) (ctrl n :
 
 /-! ## §3. `adder_input_F` evaluation at the three register classes. -/
 
-theorem adder_input_F_at_read (m a b i : Nat) :
-    adder_input_F m a b (read_idx i) = (decide (i < m) && a.testBit i) := by
-  simp only [adder_input_F, read_idx, show (3 * i) % 3 = 0 from by omega,
-    show (3 * i) / 3 = i from by omega]
-
-theorem adder_input_F_at_target (m a b i : Nat) :
-    adder_input_F m a b (target_idx i) = (decide (i < m) && b.testBit i) := by
-  simp only [adder_input_F, target_idx, show (3 * i + 1) % 3 = 1 from by omega,
-    show (3 * i + 1) / 3 = i from by omega]
-
-theorem adder_input_F_at_carry (m a b i : Nat) :
-    adder_input_F m a b (carry_idx i) = false := by
-  simp only [adder_input_F, carry_idx, show (3 * i + 2) % 3 = 2 from by omega]
+-- ★ THE THREE `adder_input_F` EVALUATION LEMMAS MOVED to their natural home,
+-- `Arithmetic/RippleCarryAdder/ClassicalBridge/InputEval.lean`, beside the conditional forms.
+-- They were facts about `adder_input_F` living in the modular-MULTIPLIER module, which forced
+-- every consumer of them (notably `ModularAdder/GidneyModAddReg.lean`) to import this file's
+-- 346-module closure — including `VerifiedShorTheorem` — for three one-line rewrites.
+-- Still in scope here: `InputEval` is already in this module's transitive imports.
 
 /-! ## §4. The whole-multiplier layout and the per-window step.
 

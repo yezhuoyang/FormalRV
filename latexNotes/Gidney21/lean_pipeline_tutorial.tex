@@ -1,0 +1,742 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[margin=1in]{geometry}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{mdframed}
+\usepackage[colorlinks,linkcolor=blue!50!black]{hyperref}
+
+\theoremstyle{definition}
+\newtheorem{example}{Example}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\newcommand{\ket}[1]{\lvert #1\rangle}
+\newcommand{\bra}[1]{\langle #1\rvert}
+
+%---------------- Lean code listing style ----------------
+\definecolor{leankw}{RGB}{150,20,120}
+\definecolor{leancom}{RGB}{80,130,80}
+\definecolor{leanbg}{RGB}{248,248,250}
+\definecolor{leanrule}{RGB}{200,200,210}
+\lstdefinelanguage{lean}{
+  morekeywords={def,theorem,lemma,by,fun,match,with,if,then,else,let,inductive,
+    structure,abbrev,noncomputable,namespace,end,open,section,show,unfold,rw,simp,
+    exact,apply,intro,intros,induction,omega,decide,rfl,constructor,refine,have,
+    Nat,Bool,Prop,Type,Matrix,Fin,where,do,return},
+  sensitive=true,
+  morecomment=[l]{--},
+  morecomment=[s]{/-}{-/},
+}
+\lstset{
+  language=lean,
+  basicstyle=\ttfamily\small,
+  keywordstyle=\color{leankw}\bfseries,
+  commentstyle=\color{leancom}\itshape,
+  backgroundcolor=\color{leanbg},
+  frame=single,
+  rulecolor=\color{leanrule},
+  framesep=5pt,
+  columns=fullflexible,
+  keepspaces=true,
+  breaklines=true,
+  showstringspaces=false,
+  literate=
+    {→}{{$\to$}}1 {↦}{{$\mapsto$}}1 {⊗}{{$\otimes$}}1 {⊗ₖ}{{$\otimes$}}1
+    {†}{{$^\dagger$}}1 {ℂ}{{$\mathbb{C}$}}1 {ℝ}{{$\mathbb{R}$}}1 {ℕ}{{$\mathbb{N}$}}1
+    {≠}{{$\neq$}}1 {≤}{{$\leq$}}1 {≥}{{$\geq$}}1 {×}{{$\times$}}1 {∘}{{$\circ$}}1
+    {ρ}{{$\rho$}}1 {σ}{{$\sigma$}}1 {ψ}{{$\psi$}}1 {π}{{$\pi$}}1 {θ}{{$\theta$}}1
+    {ϕ}{{$\phi$}}1 {λ}{{$\lambda$}}1 {∣}{{$\mid$}}1 {⟨}{{$\langle$}}1 {⟩}{{$\rangle$}}1
+    {∑}{{$\sum$}}1 {⩮}{{$\simeq$}}1 {≅}{{$\cong$}}1 {∧}{{$\wedge$}}1 {∨}{{$\vee$}}1
+    {∀}{{$\forall$}}1 {∃}{{$\exists$}}1 {∈}{{$\in$}}1 {Iₙ}{{$I$}}1
+    {₀}{{$_0$}}1 {₁}{{$_1$}}1 {₂}{{$_2$}}1 {₃}{{$_3$}}1 {ₖ}{{$_k$}}1
+    {·}{{$\cdot$}}1 {∨}{{$\vee$}}1 {¬}{{$\neg$}}1 {⁻}{{$^-$}}1 {²}{{$^2$}}1
+    {…}{{$\dots$}}1 {ₙ}{{$_n$}}1 {•}{{$\bullet$}}1 {≃}{{$\simeq$}}1 {←}{{$\leftarrow$}}1
+    {✓}{{$\checkmark$}}1 {✗}{{$\times$}}1 {₊}{{$_+$}}1 {ᴴ}{{$^H$}}1,
+}
+
+\newmdenv[linecolor=black!35,backgroundcolor=blue!3,skipabove=6pt,skipbelow=6pt,
+  innertopmargin=5pt,innerbottommargin=5pt,leftmargin=0pt,rightmargin=0pt]{idea}
+
+% ---- worked-example title bar ----
+\newcounter{wex}[section]
+\renewcommand{\thewex}{\thesection.\arabic{wex}}
+\newcommand{\wex}[1]{\par\medskip\refstepcounter{wex}\noindent
+  \colorbox{green!8}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+    \textbf{Worked example \thewex.}\ \textit{#1}}}\par\nobreak\vspace{2pt}}
+
+\title{\bf The FormalRV Lean Pipeline: A Tutorial\\
+       \large How circuits become theorems --- and how to read and extend the proofs}
+\author{}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This is a hands-on tutorial for someone new to the FormalRV codebase (the Lean~4 formalization of
+Shor-type factoring, including Gidney--Eker\aa{} 2021) who knows a little Lean and a little quantum
+computing. It explains (1) how one circuit is given \emph{several} compatible mathematical meanings ---
+unitary, density-matrix, and integer/Boolean --- following the design of SQIR; (2) how parametric gadgets
+are defined and \emph{welded} together at scale; (3) the handful of tactics that appear in almost every
+proof, and how to read a Lean proof as ordinary mathematics; and (4) the practical things a new
+collaborator needs (the axiom-hygiene gate, the file layout, how to build). All code is real code from the
+repository, lightly trimmed for readability.
+\end{abstract}
+
+\tableofcontents
+
+%==================================================================================================
+\section{The big picture: one circuit, several meanings}
+%==================================================================================================
+
+A quantum program in this project is a piece of \emph{syntax} --- an abstract syntax tree (AST) of gates.
+Syntax alone proves nothing; to reason we attach \emph{semantics}: functions that map the syntax to a
+mathematical object we can compute with. The central design idea, inherited from
+SQIR\footnote{SQIR = ``Small Quantum Intermediate Representation'', Hietala et al., the Coq framework this
+project ports and extends.}, is that the \emph{same} AST is given \emph{several} semantics, each suited to
+a different kind of reasoning, and that theorems in one semantics are transported to another:
+
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\hline
+semantic & object & good for \\\hline
+\textbf{Boolean / integer} & a function on bit-strings / integers & \emph{arithmetic} (adders, mod-mul)\\
+\textbf{unitary} & a $2^{\dim}\times 2^{\dim}$ complex matrix & \emph{reversible} quantum circuits\\
+\textbf{density / channel} & a super-operator on density matrices & \emph{measurement} \& mixed states\\
+\hline
+\end{tabular}
+\end{center}
+
+The pipeline is: \emph{write} the circuit as an AST; \emph{prove} its correctness in the cheapest
+semantic that captures the property (usually Boolean, for arithmetic); then \emph{lift} that fact to the
+unitary and density semantics where the physical claim lives. The rest of this tutorial makes each arrow
+concrete.
+
+%==================================================================================================
+\section{Part 1: Connecting the semantics}
+%==================================================================================================
+
+\subsection{The syntax (AST)}
+
+A gate set is an indexed family \lstinline|U : Nat → Type|, where \lstinline|U k| is the type of $k$-qubit
+gates. The base gate set has exactly a general one-qubit rotation and \textsc{cnot}:
+
+\begin{lstlisting}
+inductive BaseUnitary : Nat → Type
+  | R    : ℝ → ℝ → ℝ → BaseUnitary 1   -- R θ ϕ λ : any 1-qubit gate
+  | CNOT : BaseUnitary 2
+\end{lstlisting}
+
+Named gates are just special angles --- e.g.\ \lstinline|def U_H : BaseUnitary 1 := R (π/2) 0 π| is the
+Hadamard. A \emph{circuit} sequences gate applications, recording which qubit indices each gate touches:
+
+\begin{lstlisting}
+inductive UCom (U : Nat → Type) (dim : Nat) : Type
+  | seq  : UCom U dim → UCom U dim → UCom U dim   -- c₁ then c₂
+  | app1 : U 1 → Nat → UCom U dim                 -- 1-qubit gate on wire n
+  | app2 : U 2 → Nat → Nat → UCom U dim           -- 2-qubit gate on wires m,n
+
+abbrev BaseUCom (dim : Nat) := UCom BaseUnitary dim
+\end{lstlisting}
+
+\begin{idea}
+\textbf{Read it as:} a term of type \lstinline|BaseUCom dim| is a tree whose leaves are ``apply this gate
+to these wire indices'', and whose internal nodes are ``do the left subtree, then the right''. The wire
+indices are plain \lstinline|Nat|s --- this is what makes wiring a \emph{parametric} problem (\S3).
+\end{idea}
+
+\subsection{The unitary semantic: \texttt{uc\_eval}}
+
+We interpret a circuit as a matrix. Write $\mathtt{Square}\ \dim$ for the type of $2^{\dim}\times 2^{\dim}$
+complex matrices. The semantic is one recursive function:
+
+\begin{lstlisting}
+noncomputable def uc_eval {dim : Nat} : BaseUCom dim → Square dim
+  | UCom.seq c₁ c₂ => uc_eval c₂ * uc_eval c₁   -- right-to-left matrix order!
+  | UCom.app1 U n  => ueval_r dim n U            -- pad the 1-qubit matrix at wire n
+  | UCom.app2 _ m n => ueval_cnot dim m n
+\end{lstlisting}
+
+Two things to notice. First, \lstinline|seq c₁ c₂| becomes \lstinline|uc_eval c₂ * uc_eval c₁| --- matrix
+multiplication is right-to-left, so ``$c_1$ then $c_2$'' is ``$c_2$ times $c_1$''. Second, a one-qubit gate
+on wire $n$ is \emph{padded} into the full $\dim$-qubit space by tensoring with identities:
+
+\begin{lstlisting}
+noncomputable def pad_u (dim n : Nat) (M : Matrix (Fin 2) (Fin 2) ℂ) : Square dim :=
+  if h : n < dim then
+    -- Iₙ(2^n) ⊗ M ⊗ Iₙ(2^(dim-n-1)), then re-index Fin(2^n · 2 · 2^(dim-n-1)) ≅ Fin(2^dim)
+    Matrix.reindex e e ((Iₙ (2^n) ⊗ₖ M) ⊗ₖ Iₙ (2^(dim-n-1)))
+  else 0
+\end{lstlisting}
+
+The re-index \lstinline|e| rests on the arithmetic identity $2^{n}\cdot 2\cdot 2^{\dim-n-1}=2^{\dim}$.
+Remember this line: it is the single most important --- and most tedious --- piece of the whole framework,
+and \S3 is devoted to it.
+
+\subsection{The density / channel semantic: \texttt{c\_eval}}
+
+Unitaries cannot express \emph{measurement}. For that we use a second AST, \lstinline|BaseCom|, and a
+second semantic \lstinline|c_eval| that maps a program to a super-operator (a map $\rho\mapsto\rho'$ on
+density matrices):
+
+\begin{lstlisting}
+noncomputable def c_eval {dim : Nat} : BaseCom dim → (DensityMat dim → DensityMat dim)
+  | Com.cskip      => fun ρ => ρ
+  | Com.embedU u   => fun ρ => uc_eval u * ρ * (uc_eval u)†          -- lift a unitary
+  | Com.useq c₁ c₂ => fun ρ => c_eval c₂ (c_eval c₁ ρ)              -- compose channels
+  | Com.meas n c₁ c₂ => fun ρ =>                                     -- measure wire n
+      c_eval c₁ (p₁ * ρ * p₁†) + c_eval c₂ (p₀ * ρ * p₀†)           -- p_b = projector |b⟩⟨b| on wire n
+\end{lstlisting}
+
+\begin{idea}
+\textbf{The bridge between the two:} \lstinline|Com.embedU u| \emph{lifts} a unitary circuit \lstinline|u|
+into the channel world as conjugation $\rho\mapsto U\rho U^\dagger$. So every theorem about
+\lstinline|uc_eval u| immediately becomes a theorem about \lstinline|c_eval (Com.embedU u)|. Measurement
+(\lstinline|Com.meas|) is the genuinely new ingredient: it splits into the two projected branches
+$p_1\rho p_1^\dagger$ and $p_0\rho p_0^\dagger$ and runs a (classically-controlled) continuation on each.
+This is exactly the ``measure-and-feed-forward'' of the semi-classical QFT.
+\end{idea}
+
+\wex{measuring $\ket+$ in the $Z$ basis yields the maximally mixed state}
+\noindent The cleanest way to see what \lstinline|c_eval|'s measurement branch \emph{does} is to run it on
+one qubit. ``Measure and forget the outcome'' is \lstinline|Com.meas| with both branches \lstinline|cskip|;
+because \lstinline|cskip| is the identity channel, the two \lstinline|c_eval|'s vanish and the whole thing
+collapses to the bare two-projector sum:
+
+\begin{lstlisting}
+def measure (n : Nat) : BaseCom dim := Com.meas n Com.cskip Com.cskip
+
+theorem c_eval_measure (n : Nat) (ρ : DensityMat dim) :
+    c_eval (measure n) ρ
+      = proj n dim true  * ρ * (proj n dim true)†
+      + proj n dim false * ρ * (proj n dim false)† := rfl   -- holds by definition
+
+-- take ρ = |+⟩⟨+| = (1/2)·!![1,1; 1,1], the state after H on |0⟩:
+theorem measure_plus_is_mixed :
+    c_eval (measure 0) rhoPlus = (1/2 : ℂ) • proj1 + (1/2 : ℂ) • proj0 := by
+  rw [c_eval_measure, proj_dim1_true, proj_dim1_false]   -- proj 0 1 b = the 2×2 |b⟩⟨b|
+  unfold rhoPlus proj0 proj1; ext i j; fin_cases i <;> fin_cases j <;> simp [...]
+\end{lstlisting}
+
+\emph{By hand (all $2\times2$).} With $P_0=\ket0\!\bra0=\begin{psmallmatrix}1&0\\0&0\end{psmallmatrix}$,
+$P_1=\begin{psmallmatrix}0&0\\0&1\end{psmallmatrix}$, and $\rho_+=\tfrac12\begin{psmallmatrix}1&1\\1&1\end{psmallmatrix}$:
+\[
+  P_0\,\rho_+\,P_0 = \tfrac12\begin{psmallmatrix}1&0\\0&0\end{psmallmatrix},\quad
+  P_1\,\rho_+\,P_1 = \tfrac12\begin{psmallmatrix}0&0\\0&1\end{psmallmatrix},\quad
+  \text{sum} = \begin{psmallmatrix}\tfrac12&0\\0&\tfrac12\end{psmallmatrix}=\tfrac12 I.
+\]
+The off-diagonal $\tfrac12$ \emph{coherences} of $\rho_+$ are gone: measuring in the $Z$ basis destroys the
+$\ket0/\ket1$ superposition. (The one-line helpers \lstinline|proj_dim1_true/false|, proving that the
+\emph{padded} projector \lstinline|proj 0 1 b| equals the literal $2\times2$ $\ket b\!\bra b$, are elided.)
+
+\subsection{The Boolean / integer bridge (the key connection)}
+
+This is where quantum semantics meets ordinary arithmetic, and it is the most important idea to internalize.
+A \emph{computational basis state} is encoded by a Boolean function $f:\mathbb N\to\{0,1\}$ (the value of
+wire $i$ is $f(i)$). Two conversions tie it to integers and to vectors:
+
+\begin{lstlisting}
+-- integer j  ↦  its bit function (bit at position n-1-i)
+def nat_to_funbool (n : Nat) (j : Nat) : Nat → Bool :=
+  fun i => (j / 2^(n - 1 - i)) % 2 = 1
+
+-- bit function f  ↦  the basis vector |f⟩ (a column of the identity)
+def f_to_vec (n : Nat) (f : Nat → Bool) : Matrix (Fin (2^n)) (Fin 1) ℂ :=
+  basis_vector (2^n) (funbool_to_nat n f)
+\end{lstlisting}
+
+The reverse conversion \lstinline|funbool_to_nat| and the vector \lstinline|basis_vector| complete the
+dictionary, and two repo theorems say the round-trip is faithful:
+
+\begin{lstlisting}
+-- bit function → integer (big-endian: f 0 is the MSB)
+def funbool_to_nat : Nat → (Nat → Bool) → Nat
+  | 0,   _ => 0
+  | k+1, f => 2 * funbool_to_nat k f + (if f k then 1 else 0)
+
+def basis_vector (n k : Nat) : Matrix (Fin n) (Fin 1) ℂ :=   -- the k-th column of the identity
+  fun i _ => if i.val = k then 1 else 0
+
+theorem funbool_to_nat_nat_to_funbool (n j : Nat) (h : j < 2^n) :   -- round-trip is the identity
+    funbool_to_nat n (nat_to_funbool n j) = j
+theorem basis_vector_eq_f_to_vec_nat (n j : Nat) (h : j < 2^n) :    -- and lands on the right ket
+    basis_vector (2^n) j = f_to_vec n (nat_to_funbool n j)
+\end{lstlisting}
+
+\wex{the integer $5$ as the 3-qubit basis state $\ket{101}=\ket5$}
+\emph{By hand.} Take $n=3$ wires, $j=5$. Wire $i$ reads bit $(n{-}1{-}i)$ via
+$\lfloor j/2^{\,n-1-i}\rfloor \bmod 2$:
+\[
+  i{=}0:\ \lfloor 5/4\rfloor\%2 = 1,\qquad
+  i{=}1:\ \lfloor 5/2\rfloor\%2 = 0,\qquad
+  i{=}2:\ \lfloor 5/1\rfloor\%2 = 1
+  \ \Rightarrow\ \ket{101}\ \text{(MSB-first: wire 0 is the top bit).}
+\]
+Folding back, $\mathtt{funbool\_to\_nat}$ gives $0\to1\to2\to5$, so the round-trip returns $5$
+(\lstinline|funbool_to_nat_nat_to_funbool|). Finally $\mathtt{f\_to\_vec}\ 3 = \mathtt{basis\_vector}\ 8\ 5$
+is the one-hot column $\ket5=(0,0,0,0,0,1,0,0)^{\!\top}$ in dimension $2^3=8$
+(\lstinline|basis_vector_eq_f_to_vec_nat|). Compare the familiar $\ket3=(0,0,0,1)^{\!\top}$ in dimension $4$.
+
+Now the punchline. To say ``the circuit $C$ computes the classical function $g$'', we do not talk about the
+whole matrix; we say \emph{how the matrix acts on every basis state} \lstinline|f_to_vec n f|, and demand
+the result is the basis state of $g(f)$. Here is the actual lemma for \textsc{cnot}:
+
+\begin{lstlisting}
+theorem f_to_vec_CNOT_proved (n i j : Nat) (f : Nat → Bool)
+    (hi : i < n) (hj : j < n) (hij : i ≠ j) :
+    uc_eval (BaseUCom.CNOT i j) * f_to_vec n f
+      = f_to_vec n (update f j (xor (f j) (f i)))
+\end{lstlisting}
+
+Read the conclusion in English: \emph{applying the \textsc{cnot} matrix to the basis state $\ket f$ gives
+the basis state $\ket{f'}$, where $f'$ is $f$ with wire $j$ replaced by $f_j\oplus f_i$}. The right-hand
+side \lstinline|update f j (xor (f j) (f i))| is a \emph{Boolean} function --- pure classical logic. The
+quantum content ($\dim$-qubit matrix) has been reduced to a one-line bit update.
+
+\begin{idea}
+\textbf{The design in one sentence.} A gate's unitary matrix is characterized by its action on basis
+states; that action is a Boolean function; and for arithmetic gadgets that Boolean function \emph{is} the
+integer operation. So ``circuit $\to$ unitary'' and ``circuit $\to$ integer'' are the same statement read at
+two resolutions. All the hard number theory then lives in the Boolean/integer world, where \lstinline|omega|
+and induction --- not matrix algebra --- do the work.
+\end{idea}
+
+For a full arithmetic gadget the ``$g$'' is an integer operation. The Cuccaro ripple-carry adder is verified
+on a classical/reversible layer (\lstinline|Gate.applyNat| acts a reversible circuit on a bit assignment)
+with the conclusion stated directly as integer arithmetic:
+
+\begin{lstlisting}
+theorem cuccaro_adder_correct (bits q_start a b : Nat)
+    (ha : a < 2^bits) (hb : b < 2^bits) :
+    cuccaro_target_val bits q_start
+        (Gate.applyNat (cuccaro_n_bit_adder_full bits q_start)
+                       (cuccaro_input_F q_start false a b))
+      = (a + b) % 2^bits
+\end{lstlisting}
+
+``Run the $\mathtt{bits}$-bit adder on the input holding $a$ (read register) and $b$ (target), and the
+target register decodes to $(a+b)\bmod 2^{\mathtt{bits}}$.'' That is Example~2 of the companion Gidney~21
+notes, now a formal theorem.
+
+\wex{running the adder on numbers: $1+2=3 \pmod 4$}
+\noindent Plug small numerals into the general theorem --- the two side-conditions ($1<4$, $2<4$) are
+discharged by \lstinline|decide|:
+
+\begin{lstlisting}
+example :
+    cuccaro_target_val 2 0
+        (Gate.applyNat (cuccaro_n_bit_adder_full 2 0) (cuccaro_input_F 0 false 1 2))
+      = 3 :=
+  cuccaro_adder_correct 2 0 1 2 (by decide) (by decide)
+\end{lstlisting}
+
+\emph{By hand.} The theorem yields $(1+2)\bmod 2^2$, which reduces \emph{definitionally} to $3$, closing the
+goal \lstinline|= 3|. As bits: $a=1=(01)_2$ on the read register, $b=2=(10)_2$ on the target, and the sum
+$3=(11)_2$ lands in the target while the read register is restored to $1$ and the carry ancilla returns to
+$0$ (the last three facts are the extra conjuncts of \lstinline|cuccaro_adder_correct_full|). Every wire
+value here is a plain \lstinline|Bool|: the adder acts as a \emph{permutation} of computational-basis states,
+so a single numeric run is a complete check of that basis vector.
+
+%==================================================================================================
+\section{Part 2: Defining and welding parametric gadgets}
+%==================================================================================================
+
+Every gadget is a \emph{family} indexed by size and offset parameters (\lstinline|bits|,
+\lstinline|q_start|, \dots). Two operations build big circuits from small ones: \emph{sequencing} and
+\emph{re-placing on different wires}.
+
+\subsection{Sequencing and lifting}
+
+Sequencing is just the \lstinline|seq|/\lstinline|useq| constructor, and its semantics is composition
+(\S2). The key lifting fact is that \lstinline|Com.embedU| turns a unitary theorem into a channel theorem
+for free, so one proves a gadget once (unitarily) and reuses it under measurement.
+
+\subsection{Re-placing a gadget: \texttt{map\_qubits} and the frame cast}
+
+A gadget built for wires $[0,w)$ must be dropped onto wires $[\text{base},\text{base}+w)$ of a bigger
+register. The relabeling is a one-liner --- rename every wire index $n$ to $g(n)$:
+
+\begin{lstlisting}
+def map_qubits {dim dim' : Nat} (g : Nat → Nat) : UCom U dim → UCom U dim'
+  | UCom.seq c₁ c₂  => UCom.seq (map_qubits g c₁) (map_qubits g c₂)
+  | UCom.app1 u n   => UCom.app1 u (g n)          -- e.g. g = (base + ·)
+  | UCom.app2 u m n => UCom.app2 u (g m) (g n)
+\end{lstlisting}
+
+\wex{placing a gadget at an offset: \texttt{map\_qubits}~$(\cdot+2)$ shifts $H_0;\mathrm{CNOT}_{0,1}$ to wires $[2,4)$}
+\begin{lstlisting}
+example :
+    (map_qubits (fun n => n + 2)
+        (UCom.seq (UCom.app1 U_H 0) (UCom.app2 BaseUnitary.CNOT 0 1) : BaseUCom 2)
+      : BaseUCom 4)
+      = UCom.seq (UCom.app1 U_H 2) (UCom.app2 BaseUnitary.CNOT 2 3) := by rfl
+\end{lstlisting}
+
+\emph{By hand.} Unfold the three recursive cases with $g=(\cdot+2)$: the \lstinline|seq| case threads $g$ into
+both children; the \lstinline|app1| case sends $\mathtt{U\_H}\ 0 \mapsto \mathtt{U\_H}\ (0{+}2)=\mathtt{U\_H}\ 2$;
+the \lstinline|app2| case sends $\mathrm{CNOT}\ 0\ 1 \mapsto \mathrm{CNOT}\ (0{+}2)\ (1{+}2)=\mathrm{CNOT}\ 2\ 3$.
+Since $0{+}2$ and $1{+}2$ \emph{compute}, both sides are literally equal, so the proof is a bare
+\lstinline|rfl|. (One real subtlety: \lstinline|map_qubits| has \emph{two} independent dimension parameters
+$\{\dim,\dim'\}$; the ascription \lstinline|: BaseUCom 4| pins only the output $\dim'$, so the \emph{input}
+dimension must be written explicitly --- here \lstinline|: BaseUCom 2|.)
+
+Choosing $g=(\text{base}+\cdot)$ places the whole gadget at an offset. The \emph{syntax} moves trivially;
+the difficulty is entirely in the \emph{semantics}, because of the exponent arithmetic hidden in
+\lstinline|pad_u|. Placing a width-$w$ gadget at offset $a$ in $W$ wires re-reads the state space
+$\mathbb C^{2^{W}}$ as $\mathbb C^{2^{a}}\otimes\mathbb C^{2^{w}}\otimes\mathbb C^{2^{W-a-w}}$, and these
+are equal only because
+\[
+   2^{W}=2^{a}\cdot 2^{w}\cdot 2^{W-a-w}, \qquad\text{i.e.}\qquad W=a+w+(W-a-w).
+\]
+That last equation is \emph{associativity of $+$} --- a theorem, not something Lean sees as automatically
+true (``definitionally''). So the two matrix types differ by a \emph{cast}, and every placement pays it.
+
+\wex{the frame cast at $\dim=3$, wire $1$: $2\cdot2\cdot2 = 8 = 2^3$}
+\noindent The Nat identity that makes \lstinline|pad_u|'s re-index type-check is a three-line proof --- itself
+a nice specimen to read (\S4):
+\begin{lstlisting}
+theorem two_pow_split (dim n : Nat) (h : n < dim) :
+    2 ^ n * 2 * 2 ^ (dim - n - 1) = 2 ^ dim := by
+  have h1 : 2 ^ n * 2 = 2 ^ (n + 1) := by rw [pow_succ]   -- fold the loose 2 into the exponent
+  rw [h1, ← pow_add]                                       -- merge 2^(n+1) · 2^(dim-n-1)
+  congr 1                                                  -- reduce to the exponents being equal
+  omega                                                    -- (n+1) + (dim-n-1) = dim, by arithmetic
+\end{lstlisting}
+
+\emph{By hand.} Place a 1-qubit gate at wire $n=1$ of a $\dim=3$ register. The three tensor factors of
+$(I_{2^n}\otimes M)\otimes I_{2^{\dim-n-1}}$ have dimensions: below $=2^1=2$, the gate $=2$, above
+$=2^{3-1-1}=2^1=2$. Their product $2\cdot2\cdot2=8$ equals $2^3=8$ --- that is \lstinline|two_pow_split 3 1|,
+the cast that lets \lstinline|pad_u| call $I_2\otimes M\otimes I_2$ an $8\times8$ operator of type
+\lstinline|Square 3|. A reader who accepts ``one wire below, the gate, one wire above'' and multiplies
+$2\cdot2\cdot2=8$ has verified the frame cast.
+
+\begin{idea}
+\textbf{The one trick that keeps wiring proofs short.} Instead of stating a gadget lemma at a generic $W$
+and casting, \emph{introduce the leftover width as a fresh parameter}: write $W = a + w + c$ from the start
+(with $c$ a new \lstinline|Nat|). Then $a+w+c$ \emph{is} the width, the associativity holds
+\emph{definitionally} (Lean reduces $a+(w+c)$ and $(a+w)+c$ to the same normal form when you
+\lstinline|obtain ⟨c, rfl⟩| a witness of $W = a+w+c$), and the cast disappears. In the codebase you will
+see this as \lstinline|obtain ⟨n, rfl⟩ : ∃ n, w = a + n := ⟨w - a, by omega⟩| --- after it, the frame cast
+is gone and the gadget lemma applies by a plain \lstinline|exact|.
+\end{idea}
+
+\subsection{The interface contract}
+
+For composition to be sound, a gadget must promise more than ``the output is right''. It must also promise
+that it left the \emph{other} wires and its \emph{ancillas} as it found them. This is the ``interface
+contract'', and in the codebase it is a single bundled theorem. Here is the adder's:
+
+\begin{lstlisting}
+theorem cuccaro_adder_correct_full (bits q_start a b : Nat)
+    (ha : a < 2^bits) (hb : b < 2^bits) :
+    Gate.WellTyped (q_start + (2*bits + 1)) (cuccaro_n_bit_adder_full bits q_start)   -- (i) fits its wires
+    ∧ cuccaro_target_val bits q_start (…) = (a + b) % 2^bits                          -- (ii) value correct
+    ∧ cuccaro_read_val   bits q_start (…) = a                                         -- (iii) read reg preserved
+    ∧ Gate.applyNat (cuccaro_n_bit_adder_full bits q_start) (…) q_start = false       -- (iv) carry ancilla clean
+\end{lstlisting}
+
+Four conjuncts, matching the ``composition is interface matching'' discussion of \S8 of the Gidney~21
+notes exactly: (i) the gadget is \emph{well-typed} on a $2\cdot\mathtt{bits}+1$-qubit budget (its wire
+indices are in range, its offsets don't collide); (ii) the output value; (iii) the input (read) register is \emph{restored}; (iv) the carry
+ancilla comes back to $\ket 0$. Conjuncts (iii)--(iv) are what let the \emph{next} gadget assume a clean
+input --- drop one and the composition falls apart. Proving the ``value'' half is the fun part; proving the
+``preserved / clean'' half is most of the work.
+
+\wex{when is a circuit well-typed? unfolding \texttt{UCom.WellTyped}}
+\noindent The well-typedness side-condition ``(i)'' is itself an inductive predicate with one constructor per
+circuit shape --- exactly mirroring the AST. It bottoms out at the gate leaves; \lstinline|seq| just conjoins
+its children's obligations (implicit binders elided for readability):
+
+\begin{lstlisting}
+inductive UCom.WellTyped : (dim : Nat) → UCom U dim → Prop
+  | seq  : WellTyped dim c₁ → WellTyped dim c₂ → WellTyped dim (UCom.seq c₁ c₂)
+  | app1 : n < dim → WellTyped dim (UCom.app1 u n)                     -- wire in range
+  | app2 : m < dim → n < dim → m ≠ n → WellTyped dim (UCom.app2 u m n) -- both in range AND distinct
+  | app3 : m < dim → n < dim → p < dim → m ≠ n → n ≠ p → m ≠ p →
+             WellTyped dim (UCom.app3 u m n p)
+
+-- a real, fully-closed proof: SWAP m n = CNOT m n ; CNOT n m ; CNOT m n is well-typed
+theorem SWAP_well_typed (m n : Nat) (hm : m < dim) (hn : n < dim) (hmn : m ≠ n) :
+    UCom.WellTyped dim (SWAP m n) := by
+  show UCom.WellTyped dim (UCom.seq (CNOT m n) (UCom.seq (CNOT n m) (CNOT m n)))
+  refine UCom.WellTyped.seq (CNOT_well_typed _ _ hm hn hmn) ?_          -- first CNOT m n
+  refine UCom.WellTyped.seq (CNOT_well_typed _ _ hn hm (Ne.symm hmn)) ?_ -- middle CNOT n m (flipped!)
+  exact CNOT_well_typed _ _ hm hn hmn                                   -- last CNOT m n
+\end{lstlisting}
+
+\emph{By hand.} For \lstinline|WellTyped 4 (seq (app1 U_H 0) (app2 CNOT 1 2))| the constructors reduce the
+goal to $0<4 \wedge 1<4 \wedge 2<4 \wedge 1\neq2$ --- all true. (Had the \textsc{cnot} been on wires $(1,1)$,
+the \lstinline|app2| obligation $1\neq1$ fails: a two-qubit gate physically needs two \emph{distinct} wires.)
+The \lstinline|SWAP| proof just feeds those facts to each of its three \textsc{cnot}s; note the \emph{middle}
+gate is $\mathrm{CNOT}\ n\ m$ with control/target swapped, so it receives \lstinline|hn hm| and
+\lstinline|Ne.symm hmn|. No \lstinline|sorry|, no matrices --- pure structural bookkeeping.
+
+%==================================================================================================
+\section{Part 3: Reading Lean proofs}
+%==================================================================================================
+
+A Lean proof is a sequence of \emph{tactics}, each transforming the current goal. You read it top-to-bottom
+like a paragraph of mathematics: the goal is ``what remains to prove'', and each tactic is one sentence of
+the argument. Here are the tactics that make up the vast majority of proofs in this codebase.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}l l l@{}}
+\hline
+tactic & mathematical meaning & typical use\\\hline
+\lstinline|intro h| & ``assume $h$'' / ``let $x$'' & open a $\forall$ or $\Rightarrow$\\
+\lstinline|exact e| & ``this is exactly $e$'' & finish with a term you have\\
+\lstinline|apply f| & ``by $f$, it suffices to show \dots'' & backward-chain a lemma\\
+\lstinline|rw [h]| & ``substituting $h$'' / ``rewrite by $h$'' & replace equals by equals\\
+\lstinline|simp [..]| & ``simplify using \dots'' & normalize with many rewrites\\
+\lstinline|omega| & ``by (linear) arithmetic'' & \lstinline|Nat|/\lstinline|Int| goals\\
+\lstinline|induction n| & ``by induction on $n$'' & recursion / folds\\
+\lstinline|by_cases h : P| & ``case $P$; case $\neg P$'' & split on a decidable fact\\
+\lstinline|constructor| & ``we prove each conjunct'' & split an $\wedge$ / build a pair\\
+\lstinline|unfold f| / \lstinline|show g| & ``expanding the definition'' & restate a goal in a defeq form\\
+\lstinline|rfl| & ``by definition / reflexivity'' & both sides already equal\\
+\lstinline|have h : P| & ``first establish $P$'' & name an intermediate fact\\
+\lstinline|obtain ⟨..⟩| & ``destructure / take apart'' & unpack an $\wedge$ or $\exists$\\
+\lstinline|cases x| & ``by cases on $x$'' & split on constructors (e.g. \lstinline|Bool|)\\
+\lstinline|refine e ?_| & ``give $e$, leaving hole(s)'' & partial term, defer subgoals\\
+\lstinline|calc| & ``$a \le b = c < d$'' & a chain of (in)equalities\\
+\hline
+\end{tabular}
+\end{center}
+
+\subsection{A worked proof, line by line}
+
+Here is the \textsc{cnot} proof from \S2, with each tactic annotated by the mathematical step it performs.
+The goal starts as $\mathtt{uc\_eval(CNOT\ i\ j)}\cdot\ket f = \ket{f[j\mathbin{{+}{=}}f_i]}$.
+
+\begin{lstlisting}
+theorem f_to_vec_CNOT_proved (n i j : Nat) (f : Nat → Bool)
+    (hi : i < n) (hj : j < n) (hij : i ≠ j) :
+    uc_eval (BaseUCom.CNOT i j) * f_to_vec n f
+      = f_to_vec n (update f j (xor (f j) (f i))) := by
+  show pad_ctrl n i j σx * f_to_vec n f = _   -- (1) unfold uc_eval(CNOT) to its padded matrix
+  unfold pad_ctrl                              -- (2) CNOT = |0⟩⟨0|⊗I + |1⟩⟨1|⊗X on wires i,j
+  rw [Matrix.add_mul, Matrix.mul_assoc]        -- (3) distribute: (A + B·C)·v = A·v + B·(C·v)
+  rw [pad_u_σx_on_f_to_vec n j hj f]           -- (4) X on wire j flips bit j of the basis state
+  rw [pad_u_proj0_on_f_to_vec n i hi f]        -- (5) |0⟩⟨0| on wire i: keep if f i = 0, else kill
+  rw [pad_u_proj1_on_f_to_vec n i hi …]        -- (6) |1⟩⟨1| on wire i: keep if f i = 1, else kill
+  rw [show update f j (!f j) i = f i from      -- (7) flipping wire j didn't change wire i (i ≠ j)
+       update_neq f j i (!f j) hij]
+  by_cases hfi : f i                           -- (8) case analysis on the control bit f i
+  · …                                          --     f i = 1: X fired, output = |f with bit j flipped⟩
+  · …                                          --     f i = 0: X idle, output = |f⟩
+\end{lstlisting}
+
+Compare to how you would write this on paper:
+\begin{quote}
+\emph{``Write \textsc{cnot} as $\ket0\!\bra0_i\otimes I + \ket1\!\bra1_i\otimes X_j$ and distribute over
+$\ket f$. The $X_j$ flips bit $j$; the projectors on wire $i$ keep exactly the branch matching $f_i$
+(they annihilate the other). Since $i\ne j$, flipping $j$ leaves $f_i$ untouched. Case on $f_i$: if $f_i=1$
+the $X$ fires and bit $j$ becomes $f_j\oplus 1$; if $f_i=0$ it does not. Either way the result is
+$\ket{f[j\mathbin{{+}{=}}f_i]}$.''}
+\end{quote}
+Line for line, the Lean proof \emph{is} the paper proof: \lstinline|unfold pad_ctrl| = ``write \textsc{cnot}
+as \dots''; \lstinline|rw [Matrix.add_mul]| = ``distribute''; the three \lstinline|rw [pad_u_…]| = the three
+sentences about $X_j$ and the projectors; \lstinline|rw [update_neq …]| = ``$i\ne j$ so \dots''; and
+\lstinline|by_cases hfi| = ``case on $f_i$''. There is no hidden magic --- reading a proof is reading the
+argument, one tactic per sentence.
+
+\begin{remark}[The two ``pointer'' tactics]
+Two tactics do no mathematics, only bookkeeping, and beginners misread them. \lstinline|show G'| replaces the
+goal by a \emph{definitionally equal} one \lstinline|G'| --- it just re-states, letting later tactics see a
+convenient form. \lstinline|rfl| closes a goal whose two sides are already equal by definition. When a proof
+``ends in \lstinline|rfl|'', it means the work was done by the earlier rewrites and what is left is literally
+the same on both sides.
+\end{remark}
+
+\subsection{A second worked proof: induction}
+
+The \textsc{cnot} proof was a straight-line rewrite. Recursion needs \emph{induction}. Here is the bound
+``$k$ bits fit in a $k$-qubit register'', $\mathtt{funbool\_to\_nat}\ k\ f < 2^k$, proved by induction on the
+bit-count $k$:
+
+\begin{lstlisting}
+theorem funbool_to_nat_lt (k : Nat) (f : Nat → Bool) : funbool_to_nat k f < 2^k := by
+  induction k with
+  | zero => simp [funbool_to_nat]                    -- base: funbool_to_nat 0 f = 0 < 1 = 2^0
+  | succ n ih =>                                     -- ih : funbool_to_nat n f < 2^n
+      simp [funbool_to_nat_succ, pow_succ]           -- goal: 2·(val n) + (if f n then 1 else 0) < 2^n·2
+      cases hf : f n                                 -- split on the new top bit f n
+      · simp; omega                                  -- bit = 0:  2·x     < 2·2^n   from ih
+      · simp; omega                                  -- bit = 1:  2·x + 1 < 2·2^n   from ih
+\end{lstlisting}
+
+On paper this is the textbook argument, and the Lean maps onto it line-for-line:
+\begin{quote}\emph{Base ($k=0$): $\mathtt{funbool\_to\_nat}\ 0\ f = 0 < 1 = 2^0$. Step ($k=n{+}1$): by the
+recurrence the value is $2\cdot v_n + b$ with $v_n<2^n$ (the IH) and $b\in\{0,1\}$; hence
+$2v_n+b \le 2(2^n-1)+1 = 2^{n+1}-1 < 2^{n+1}$.}\end{quote}
+\lstinline|induction k with| opens the \lstinline|zero| and \lstinline|succ n ih| goals (the second carries
+the induction hypothesis \lstinline|ih|); \lstinline|cases hf : f n| is the ``$b\in\{0,1\}$'' split; and in
+each branch \lstinline|omega| finishes the linear inequality from \lstinline|ih|.
+\emph{By hand:} for $k=3$, $f=(1,0,1)$ the fold gives $0\to1\to2\to5$ and $5<8$; the all-ones input
+saturates at $7 = 2^3-1$.
+
+\subsection{A third worked proof: \texttt{omega} and \texttt{calc}}
+
+Number-theoretic side-conditions --- the sizing bounds that make an adder wide enough --- are usually a short
+\lstinline|calc| chain closed by \lstinline|omega|. Here is ``the data register has one bit of head-room'',
+$2N \le 2^{n+1}$, pulled from the Shor parameter bundle \lstinline|BasicSetting|:
+
+\begin{lstlisting}
+theorem BasicSetting_twoN_le_pow_succ (a r N m n : Nat)
+    (h_basic : BasicSetting a r N m n) : 2 * N ≤ 2 ^ (n + 1) := by
+  unfold BasicSetting at h_basic
+  obtain ⟨_, _, _, hN_lt, _⟩ := h_basic          -- keep only  hN_lt : N < 2^n
+  have h2 : 2 * N < 2 ^ (n + 1) := by
+    calc 2 * N < 2 * 2 ^ n     := by omega        -- double the strict inequality N < 2^n
+      _        = 2 ^ (n + 1)   := by rw [Nat.pow_succ]; ring
+  omega                                           -- a strict < gives the ≤ we wanted
+\end{lstlisting}
+
+\emph{Reading it.} \lstinline|unfold| replaces \lstinline|BasicSetting| by its nested conjunction, and
+\lstinline|obtain ⟨_, _, _, hN_lt, _⟩| throws away every part except the one we need, $N<2^n$ (the fourth
+slot). The \lstinline|calc| proves the \emph{strict} bound in two steps --- double it ($2N<2\cdot2^n$, which
+\lstinline|omega| gets by treating $2^n$ as an opaque non-negative unknown), then $2\cdot2^n = 2^{n+1}$ by a
+law of exponents --- and the final \lstinline|omega| weakens $<$ to $\le$.
+\emph{By hand:} $N=5,n=3$ satisfies $5<8\le10$, and indeed $2\cdot5=10 \le 2^4=16$ (with $10<16$). This is
+exactly why the adder is built at width $n{+}1$: a $3$-bit register (max $7$) cannot hold $10$, but a $4$-bit
+one (max $15$) can.
+
+%==================================================================================================
+\section{Part 4: Starting to collaborate}
+%==================================================================================================
+
+\subsection{The axiom-hygiene gate: \texttt{\#verify\_clean}}
+
+The project's soundness discipline is a build-time check. Writing
+\begin{lstlisting}
+#verify_clean FormalRV.Arithmetic.Cuccaro.cuccaro_adder_correct
+\end{lstlisting}
+succeeds \emph{iff} the named theorem is fully proved using only the three sanctioned foundational axioms
+(\lstinline|propext|, \lstinline|Classical.choice|, \lstinline|Quot.sound|) and \emph{no} others. In
+particular it fails on any \lstinline|sorry| (an admitted gap), any \lstinline|native_decide| (which trusts
+the compiler), and any hand-added \lstinline|axiom|. Treat a theorem as ``real'' only once its
+\lstinline|#verify_clean| passes. This is how the project avoids the classic trap of an impressive-looking
+proof that secretly rests on \lstinline|sorry|.
+
+\wex{what \texttt{\#verify\_clean} actually checks (ACCEPT vs REJECT)}
+\noindent The gate is a small custom command. It asks the kernel for the \emph{transitive} axiom set of the
+fully-elaborated proof term and rejects anything outside the allow-list:
+
+\begin{lstlisting}
+def allowedAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]
+
+elab "#verify_clean " name:ident : command => do
+  let declName ← liftCoreM <| realizeGlobalConstNoOverloadWithInfo name
+  let axs ← collectAxioms declName                       -- EVERY axiom the proof depends on, transitively
+  let bad := axs.filter (fun a => !allowedAxioms.contains a)
+  if bad.isEmpty then logInfo m!"verifier ACCEPTS {declName}"
+  else throwError m!"verifier REJECTS {declName}: {bad.toList}"   -- build FAILS
+
+theorem clean_example : 1 + 1 = 2 := rfl
+#verify_clean clean_example          -- ACCEPTS: rfl depends on no axiom
+
+private axiom unproven_fixture : (2 : Nat) + 2 = 4
+#verify_rejects unproven_fixture     -- correctly REJECTED: a real proof is required
+\end{lstlisting}
+
+\emph{By hand.} The whole gate is one predicate: every axiom the proof transitively uses must be one of
+\texttt{propext}, \texttt{Classical.choice}, or \texttt{Quot.sound}.
+Because \lstinline|collectAxioms| is \emph{transitive}, you cannot hide a gap behind a helper lemma. The three
+things that trip it: (a) \lstinline|sorry| injects the axiom \lstinline|sorryAx|; (b) a hand-added
+\lstinline|axiom| contributes its own name; (c) \lstinline|native_decide| trusts compiled code and records a
+generated axiom (on this toolchain, a per-declaration \lstinline|..._native.native_decide.ax_1_1|). Ordinary
+\lstinline|rfl| and \lstinline|decide| add \emph{no} axiom, so \lstinline|clean_example| passes. Note the gate
+never inspects the \emph{statement} --- only that the proof is complete and axiom-clean.
+
+\subsection{Building and checking}
+
+Compile a single file (fast, the normal loop) with
+\begin{center}\lstinline[language=]|lake env lean FormalRV/Arithmetic/Cuccaro/CuccaroAdderCorrectness.lean|\end{center}
+which type-checks the file and runs every \lstinline|#verify_clean| in it. Use \lstinline[language=]|lake build|
+only when you have changed imports (it is much slower). A file that prints no \lstinline|error:| and whose
+\lstinline|#verify_clean| lines all say \lstinline|ACCEPTS| is green.
+
+\subsection{Reading types, and \texttt{noncomputable}}
+
+A few conventions recur:
+\begin{itemize}[nosep,leftmargin=1.4em]
+\item \lstinline|Square dim| is the $2^{\dim}\times2^{\dim}$ complex matrix type; a state vector is
+  \lstinline|Matrix (Fin (2^n)) (Fin 1) ℂ| (one column).
+\item \lstinline|noncomputable| appears everywhere in the semantics because it uses $\pi$ and real
+  rotations, which Lean cannot \emph{run} (they are not algorithms). This is harmless: proofs work fine,
+  we only lose the ability to \lstinline|#eval| a matrix.
+\item hypotheses named \lstinline|hi : i < n|, \lstinline|hij : i ≠ j|, \lstinline|hwf : WellTyped …| are
+  the \emph{support / disjointness} side-conditions of \S3 --- they travel with every gadget lemma and are
+  discharged by \lstinline|omega|.
+\end{itemize}
+
+\subsection{The file layout}
+
+The dependency flows one way, low to high:
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\hline
+\lstinline|FormalRV/Core/| & gate set, \lstinline|uc_eval|, \lstinline|c_eval|, \lstinline|f_to_vec|, padding --- the semantics\\
+\lstinline|FormalRV/Arithmetic/| & adders, modular multiplication --- the Boolean/integer gadgets\\
+\lstinline|FormalRV/Framework/| & cost model, resource bounds, the layered claim structure\\
+\lstinline|FormalRV/Audit/| & the paper-specific end-to-end welds (Gidney--Eker\aa{} 2021, etc.)\\
+\hline
+\end{tabular}
+\end{center}
+When starting, read \lstinline|Core| first (it is small and self-contained), then one arithmetic gadget
+end-to-end (the Cuccaro adder is a good first target), \emph{then} an \lstinline|Audit| file to see how the
+pieces are welded.
+
+\subsection{Reuse over re-derivation: a worked example}
+
+The single most productive habit is to find the lemma that already did the hard work and \emph{apply} it.
+The QPE layer needs to know how its gate \lstinline|controlled_X| acts on a basis state. But
+\lstinline|controlled_X q t| is \emph{defined} to be \lstinline|CNOT q t|, and the \textsc{cnot} action was
+already proved (\S2). So the entire proof is two lines:
+
+\begin{lstlisting}
+theorem controlled_X_acts_on_basis (n q t : Nat) (f : Nat → Bool)
+    (hq : q < n) (ht : t < n) (hqt : q ≠ t) :
+    uc_eval (controlled_X q t : BaseUCom n) * f_to_vec n f
+      = f_to_vec n (update f t (xor (f t) (f q))) := by
+  unfold controlled_X                              -- controlled_X q t  is  CNOT q t
+  exact f_to_vec_CNOT_proved n q t f hq ht hqt     -- reuse the already-proved CNOT lemma
+\end{lstlisting}
+
+\emph{By hand.} After \lstinline|unfold|, the goal is \emph{literally} the conclusion of
+\lstinline|f_to_vec_CNOT_proved| with $(i,j):=(q,t)$, so a single \lstinline|exact| closes it --- no matrix,
+no \lstinline|pad_ctrl|, no $\sigma_x$ is re-derived; all of that lives once inside the \textsc{cnot} lemma.
+(Numeric check: $n=2,q=0,t=1,f=\ket{10}$ gives $\mathtt{update}\ f\ 1\ (\mathtt{xor}\ (f\,1)\,(f\,0)) = \ket{11}$
+--- the target flips because the control is $1$.) When your goal looks like a known lemma up to a definitional unfold, that is
+the whole proof.
+
+\subsection{Practical advice}
+
+\begin{enumerate}[leftmargin=1.6em,itemsep=2pt]
+\item \textbf{Reuse before you build.} Almost every index/commutation fact you need already exists
+  (\lstinline|update_neq|, \lstinline|pad_u_σx_on_f_to_vec|, the \lstinline|f_to_vec_*| family). Grep for it
+  first; the codebase rewards composition over re-derivation.
+\item \textbf{Prove in the cheapest semantic.} If your claim is arithmetic, state and prove it on
+  \lstinline|f_to_vec|/\lstinline|Gate.applyNat| (Boolean world) and \emph{then} lift --- do not fight the
+  full matrix.
+\item \textbf{Keep ancillas clean.} When composing, the load-bearing lemma is almost always ``the scratch
+  returns to $\ket0$'', not the value. Prove it as part of the interface, up front.
+\item \textbf{Watch the frame cast.} If a placement proof balloons, you are probably fighting exponent
+  associativity --- introduce the leftover width as a parameter (\S3) and it collapses.
+\item \textbf{Validate the object, not just the proof.} A kernel-clean proof about the \emph{wrong} circuit
+  is worthless. Sanity-check a new gadget on a tiny instance (does it depend on the inputs it should?)
+  before investing in its correctness proof.
+\end{enumerate}
+
+\begin{idea}
+\textbf{Where to look for each idea in these notes.} Semantics connection: \lstinline|Core/QuantumGate.lean|,
+\lstinline|Core/UnitarySem/|, \lstinline|Core/DensitySem.lean|, \lstinline|Core/QuantumLib.lean|
+(\lstinline|f_to_vec|). Boolean bridge: the \lstinline|f_to_vec_CNOT_proved| family in
+\lstinline|Core/PadAction/|. A full arithmetic gadget with interface contract:
+\lstinline|Arithmetic/Cuccaro/|. The axiom gate: \lstinline|Verifier/ProofGate.lean|.
+\end{idea}
+
+\end{document}

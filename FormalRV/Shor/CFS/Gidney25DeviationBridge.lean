@@ -454,3 +454,18 @@ theorem gidney25TruncModexp_gexpN_deviation_of_dev_bound (P : Nat → Nat) (ainv
 #verify_clean gidney25TruncModexp_gexpN_deviation_of_modulus_dev
 
 end FormalRV.CFS
+
+#verify_clean FormalRV.CFS.add_mod_absorb
+#verify_clean FormalRV.CFS.flatMap_range_map_reindex
+#verify_clean FormalRV.CFS.apprAccM_eq_foldl_range
+#verify_clean FormalRV.CFS.truncSteps_eq_range_map
+#verify_clean FormalRV.CFS.gidney25TruncModexp_readout_apprAccM
+#verify_clean FormalRV.CFS.gidney25TruncModexp_value_deviation
+#verify_clean FormalRV.CFS.exactAccN_eq_foldl_range
+#verify_clean FormalRV.CFS.crtSteps_eq_range_map
+#verify_clean FormalRV.CFS.maskedDotVal_eq_map_sum_mod
+#verify_clean FormalRV.CFS.exactAccN_paperAddend_eq
+#verify_clean FormalRV.CFS.gidney25TruncModexp_gexpN_deviation
+#verify_clean FormalRV.CFS.modDev_add_mul_le
+#verify_clean FormalRV.CFS.list_sum_mod_wrap_le_modulus_dev
+#verify_clean FormalRV.CFS.gidney25TruncModexp_gexpN_deviation_of_dev_bound

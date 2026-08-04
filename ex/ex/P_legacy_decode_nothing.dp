@@ -1,0 +1,4 @@
+DEVICE-PROGRAM 1.0;
+[0,1)us  SYS   request_ancilla    q[100]
+[4,5)us  SYS   decode_syndrome    round=0
+[15,16)us  SYS   pauli_frame_update corr=0

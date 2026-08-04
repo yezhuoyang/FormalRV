@@ -51,3 +51,5 @@ theorem residueFold_crt_correct (P : Nat → Nat) (ainvss : Nat → Nat → Nat)
     (fun i => (hPok i.val i.isLt).1) hco hL
 
 end FormalRV.CFS
+
+#verify_clean FormalRV.CFS.residueFold_crt_correct

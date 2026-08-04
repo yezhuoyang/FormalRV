@@ -402,3 +402,17 @@ theorem selectGate_tcount (eBase scratch m : Nat) (body : Nat → Gate) :
 #verify_clean selectGate_tcount
 
 end FormalRV.CFS
+
+#verify_clean FormalRV.CFS.controlGate_avoids
+#verify_clean FormalRV.CFS.matchGuard_avoids
+#verify_clean FormalRV.CFS.matchGuard_wellTyped
+#verify_clean FormalRV.CFS.matchGuard_tcount
+#verify_clean FormalRV.CFS.guardOn_avoids
+#verify_clean FormalRV.CFS.decodeExp_lt
+#verify_clean FormalRV.CFS.guardOn_applyNat_match
+#verify_clean FormalRV.CFS.expBit_mod_two_pow_succ
+#verify_clean FormalRV.CFS.applyNat_foldl_seq
+#verify_clean FormalRV.CFS.decodeExp_congr
+#verify_clean FormalRV.CFS.foldl_step_collapse
+#verify_clean FormalRV.CFS.foldl_seq_wellTyped
+#verify_clean FormalRV.CFS.foldl_seq_tcount

@@ -146,3 +146,7 @@ unconditional `ehCoherentModexpOracle_seed_bridge` is claimed.
 -/
 
 end FormalRV.CFS
+
+#verify_clean FormalRV.CFS.combineExpUpto_commute_below
+#verify_clean FormalRV.CFS.combineExp_commute_below
+#verify_clean FormalRV.CFS.combineExp_strip_below

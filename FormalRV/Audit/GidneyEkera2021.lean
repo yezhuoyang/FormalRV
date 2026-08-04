@@ -10,6 +10,15 @@
 
   Verify:  `lake build FormalRV.Audit.GidneyEkera2021`
 -/
+-- ★★★★★★ WHAT GE2021 ASSUMES RATHER THAN PROVES, named so it can be USED and FLAGGED.
+-- main.tex:533 — "when we analyze the success probabilities … we assume the use of an ideal QFT
+-- even though the implemented QFT is technically an approximation" — and main.tex:1088-1092
+-- enumerates the retry-risk budget as FOUR sources (topological, approximation from runways+coset
+-- ONLY, distillation, classical post-processing).  The QFT synthesis error is NOT among them, so the
+-- headline 31% at n=2048 excludes it by construction.  §3 additionally PROVES that main.tex:1093's
+-- "assuming independence" combination never exceeds the union bound — i.e. it is the OPTIMISTIC side.
+-- ⚠ Discharges nothing; see GE2021_IDEAL_QFT_GAP_AND_PLAN.md.
+import FormalRV.Audit.GidneyEkera2021.PaperAssumptions
 import FormalRV.Audit.GidneyEkera2021.Infra.Hardware
 -- The coset/runway machine FACTORS (concrete oracle, one composed circuit) — kernel-clean.
 import FormalRV.Audit.GidneyEkera2021.Modexp.Coset.CosetFactoringSucceeds
@@ -189,3 +198,135 @@ import FormalRV.Audit.GidneyEkera2021.Oracle.Babbush.EHSemiClassicalQFTToffoli
 -- + Tier-4 success ≥1/8−ε modulo the ONE named identity RecycledPhiTwinMarginal.  Attached so the main
 -- build continuously verifies it (previously detached — which hid the Tier-4 bugs).
 import FormalRV.Audit.GidneyEkera2021.Recycled.Interleaved.RecycledEHInterleavedTier4
+import FormalRV.Audit.GidneyEkera2021.Recycled.Interleaved.PhiTwinMarginalPort
+import FormalRV.Audit.GidneyEkera2021.Recycled.Interleaved.RecycledDirectSuccess
+import FormalRV.Audit.GidneyEkera2021.Recycled.Interleaved.RecycledFibrePhysicsOnly
+import FormalRV.Audit.GidneyEkera2021.Recycled.Interleaved.RecycledHperReduction
+import FormalRV.Audit.GidneyEkera2021.Recycled.Interleaved.RecycledDiagonalFold
+import FormalRV.Audit.GidneyEkera2021.Recycled.Interleaved.LadderFibreMarginal
+import FormalRV.Audit.GidneyEkera2021.Recycled.Interleaved.RecycledDiagonalFoldInv
+import FormalRV.Audit.GidneyEkera2021.Recycled.Interleaved.RecycledDiagonalRefGuard
+import FormalRV.Audit.GidneyEkera2021.Recycled.Interleaved.RecycledFoldEquality
+import FormalRV.Audit.GidneyEkera2021.Recycled.Interleaved.RecycledRefAdvance
+import FormalRV.Audit.GidneyEkera2021.Recycled.Interleaved.SemiClassicalFibreMarginal
+import FormalRV.Audit.GidneyEkera2021.Recycled.Interleaved.LadderSemiClassicalFibre
+import FormalRV.Audit.GidneyEkera2021.Recycled.Interleaved.RecycledFibreDirect
+-- ★ `hper`'s RIGHT-HAND SIDE, closed exactly: the real semiclassical ladder's control marginal IS
+-- `fibreControlMass` — the same `def` RouteBCapstone's `hper` names, not a lookalike.  §3 states the
+-- residue (one equality of CIRCUITS, recycled vs ladder) as a typed obligation.
+import FormalRV.Audit.GidneyEkera2021.Recycled.Interleaved.LadderFibreControlMass
+import FormalRV.Audit.GidneyEkera2021.Recycled.Interleaved.ApproxPrepTransfer
+-- ⚠ The two repairs to `ApproxPrepTransfer`, proved rather than described: its transfer is stated
+-- over `Finset.univ`, where the conclusion follows from normalisation alone, and the `Good`-set
+-- version it is named for did not exist at the amplitude level.  §3 also REFUTES, as a theorem, the
+-- plan of deriving the agreement hypothesis from a `pmDist` bound — an ℓ² bound constrains the size
+-- of the discrepancy, never its support, so it forces `B = Finset.univ` at any strength.
+import FormalRV.Audit.GidneyEkera2021.Recycled.Interleaved.ApproxPrepGoodSet
+import FormalRV.Audit.GidneyEkera2021.Recycled.Interleaved.BridgeFreeAudit
+import FormalRV.Audit.GidneyEkera2021.Recycled.Interleaved.RecycledFlatBridge
+import FormalRV.Audit.GidneyEkera2021.Recycled.Interleaved.RecycledBandDefect
+-- ⚠★ THE ERROR TERM, BOUNDED.  Every Route-B headline concludes `1/8 − ehWindowError ≤ mass`, and
+-- until now the ONLY theorem mentioning `ehWindowError` bounded it BELOW by 0 — so the floor could be
+-- negative and the conclusion free (vacuity shape (e)).  This gives the general sufficient condition
+-- `2048·M·W² < 2^cm` and instantiates it at `witnessS`, the one setting where `EHNoWrap` is proved,
+-- yielding a STRICTLY POSITIVE floor.  §4 exhibits parameters where the bound fails, so it is real.
+import FormalRV.Audit.GidneyEkera2021.Recycled.Interleaved.WindowErrorBound
+-- ⚠★★★★★ THE BAND DEFECT, NO LONGER CONDITIONAL.  `RecycledBandDefect.read_band_contains_no_record_wire`
+-- is guarded by `kctrl ≤ recBaseFF`, which its own docstring discharged in PROSE.  This discharges it
+-- by computation at the SAME parameters where `WindowErrorBound` puts `EHNoWrap`, `hbits` and a
+-- positive floor: `kctrl witnessS 9 = 12`, `recBaseFF 9 101 40 24 = 423`.  ⇒ `hper`'s LHS is a
+-- WORK-register marginal there, 411 wires below the exponent records.
+import FormalRV.Audit.GidneyEkera2021.Recycled.Interleaved.BandDefectAtWitness
+-- ★★ THE BAND REPAIR, HALF DONE.  `OutputDiagonalAgrees` mentions NO index map, so it transfers to
+-- the record-band observable verbatim: the repair costs NO new physics premise.  What it does cost is
+-- the closed form, because `fibreState` puts its control in the HIGH bits while the record band is the
+-- LOW bits — proved, not asserted.  The residue is ONE named obligation, `RecordFibreClosedForm`.
+import FormalRV.Audit.GidneyEkera2021.Recycled.Interleaved.RecordBandReduction
+-- ★★ THE PREMISE CLASS IS DIMENSIONALLY COHERENT.  `kctrl` does NOT depend on `wEmax`, so the
+-- dimension equation `kctrl = (nWin+1)·wEmax` is solvable — refuting "the reduction can never be
+-- instantiated".  At `(4, 106, 40, 24, 2)`: `EHNoWrap`, `hbits`, `interleavedDimFF = kctrl + eBase`
+-- (426 = 12 + 414) and a positive floor all hold.  ⚠ §3: the band defect survives the match.
+import FormalRV.Audit.GidneyEkera2021.Recycled.Interleaved.DimensionMatchedWitness
+-- ★★★★★ THE BAND REPAIR'S SECOND HALF.  `RecordBandReduction` left `RecordFibreClosedForm` open and
+-- proved `fibreState` cannot satisfy it (control in the HIGH bits).  This builds the mirror reference
+-- — control in the LOW bits — and proves the closed form, so the obligation is INHABITED.  ⇒ every
+-- INDEX fact of the repaired `hper` is discharged; what remains is the physics (diagonal agreement).
+import FormalRV.Audit.GidneyEkera2021.Recycled.Interleaved.RecordFibreClosure
+-- ⚠★★★★★★ THE TWO BAND OBSERVABLES ARE DIFFERENT FUNCTIONS — and it is proved on the SHIPPED one.
+-- `RecycledBandDefect.the_two_indexings_differ` separates the two INDEX MAPS (a `Nat` fact); every
+-- "the observables differ" control until now was the content-free `¬ (∀ x y : ℝ, x = y)`.  §2 proves
+-- by `rfl` that the generic `partialMeasBandMassOf` IS `recycledControlMass`'s body, and §3 exhibits
+-- a density with record-band mass `1` and `partial_meas_index` mass `0` at the same outcome.
+-- ⚠ Simulation (`.recycle_design/validate_record_band_marginal.py`, full density matrices, block-0
+-- validated): the RECYCLED circuit's record-band marginal reproduces the EH fibre mass to 2.8e-16,
+-- while the SHIPPED `partial_meas_index` band is off by 0.25–0.91 — against a 1/8 floor.  Bare reset
+-- and scrambled record order also break it, so the probe is not blind.  ⇒ the repair target is right
+-- and the shipped reading is not a relabelling.  ⚠ Not a circuit claim: no theorem here evaluates
+-- `c_eval` on `interleavedPerWindowRecycledFFCoh`.
+import FormalRV.Audit.GidneyEkera2021.Recycled.Interleaved.RecordBandSeparation
+-- ⚠★★★★★★ CORRECTION to `RecordFibreClosure`.  Its `recordBandMass_eq_fibreMass_of_diag` demands a
+-- POINTWISE diagonal identity — which its own consumer does NOT need (the reference `σ` is a free
+-- parameter, so `σ := c_eval C rho` makes `hdiag` literally `rfl`) and which is plausibly FALSE for
+-- the recycled circuit (its reused window register is RESET, so the output diagonal vanishes where
+-- `recordFibreDensity` does not).  ⇒ the single remaining obligation is BAND-SUMMED, not pointwise.
+import FormalRV.Audit.GidneyEkera2021.Recycled.Interleaved.RecordBandObligationCollapse
+-- ⚠★★★★★★ TWO ERRATA + THE COHERENT TUPLE.  (1) `DimensionMatchedWitness`'s matched tuple does NOT
+-- put the records in the read band: at (4,106,40,24,2) the record band is nWin·wEmax = 8 wires while
+-- kctrl = 12, so the top-kctrl band ALSO covers the 4 reused-window wires; `matched_dimension`'s
+-- `426 = 12 + 414` is a true equation about `eBase`, not `recBaseFF` (which would need 430).  That
+-- tuple is also internally inconsistent — its own `matched_windowError` uses a 4-window schedule
+-- while the dimension clause uses nWin = 2 — so `matched_tuple_meets_four_premises` conjoins four
+-- TRUE clauses describing no single instance.  (3,107,40,24,4) fixes all of it: eBase = 414 still,
+-- record band = 4·3 = 12 = kctrl, D = 429 = 12 + 417, schedule = 4 = nWin, and 3 ∣ 3, 3 ∣ 9.
+-- (2) `RecordBandObligationCollapse.repaired_hper_of_band_summed` is the IDENTITY: its antecedent
+-- `RecordFibreClosedForm … (c_eval c rho) …` UNFOLDS to its own consequent (proved by `Iff.rfl`).
+-- ⇒ it is content-free; the real obligation is still `recordBandMass_eq_fibreMass_of_diag`'s `hdiag`.
+import FormalRV.Audit.GidneyEkera2021.Recycled.Interleaved.RecordBandTopBand
+-- ⚠★★★★★★ DEFECT REGISTER — ✅ FIXED 2026-08-02.  `recordResetBody = CNOT ctrl rec ; X ctrl` carries
+-- an UNCONDITIONAL `X`, and its own docstring says it belongs inside `Com.meas ctrl (…) Com.cskip` —
+-- which the prototype `recycledStageRec` does.  `RecycledEHInterleaved.windowRecyclePerBit` used to
+-- apply it BARE, negating the reused window wire on the |0⟩ branch instead of resetting it.  It now
+-- folds the guarded cell; §2 pins the repaired shape by `rfl`, so a revert breaks the build.
+-- ⚠ It also corrects the MOTIVATION in `RecordBandObligationCollapse` §3 (which said the circuit
+-- "resets" the window); that module's theorem was correctly scoped, its stated mechanism was not.
+import FormalRV.Audit.GidneyEkera2021.Recycled.Interleaved.WindowResetDefect
+-- ✅★★★★★★ THE REPAIR, APPLIED.  `windowRecyclePerBitGuarded` restores the prototype's
+-- `Com.meas ctrl (…) Com.cskip` guard, and §3 proves the SHIPPED recycler IS it, at EVERY `wEmax`.
+-- ⚠ Simulation (`.recycle_design/validate_window_reset_defect.py`): the guarded form matches the
+-- analytic `sin²(θ/2)` to 3.3e-16 while the bare form is off by 0.375 — the guarded one is RIGHT.
+-- The substitution changed `perWindowBodyCoh` → `interleavedPerWindowRecycledFFCoh` →
+-- `recycledControlMass`/`recycledRealGoodMass`; the `MeasFixed` transport was RE-PROVED against the
+-- guarded cell and `interleavedFF_eq_coh_fromZero` still holds.  Nothing was grandfathered.
+import FormalRV.Audit.GidneyEkera2021.Recycled.Interleaved.WindowResetRepair
+-- ★★★★★★ THE RE-INSTANTIATION TARGET.  `SeamInstanceImpossibility` forces `S.bits ≥ 9`; the only
+-- setting available was `witnessS` at `bits = 414`.  `smallS` is a SECOND `EHWeldSetting` — `N = 11`,
+-- `g = 2` (primitive root, `r = 10`), `bits = 63` — meeting ALL FOUR constraints jointly (`EHNoWrap`,
+-- `hbits`, dimension, error bound).  ⚠ The binding constraint is `cm ≥ 17` (the coset register), not
+-- the `≥ 9` floor: `3·17 = 51` of the 63 bits. 6.6× narrower than `witnessS`.
+import FormalRV.Audit.GidneyEkera2021.Recycled.Interleaved.SmallMatchedSetting
+-- ⚠★★★★★★ CORRECTION + THE REAL TARGET.  `smallS` meets the four AUDIT constraints but FAILS the
+-- PROGRAM's window model: the program tiles exponents EXACTLY (`nExp = numMults·wExp`, plus
+-- `nA % wExp = 0`), while the Audit side allows a partial last window — so matching forces
+-- `wEmax ∣ ℓ` and `wEmax ∣ (ℓ+m)`.  `matchedS` (ℓ=m=2, N=55=5·11, g=2 of order 20, bits=63) satisfies
+-- BOTH models, and its exponent structure (nExp=6, numMults=3, wExp=2, nA=4) is the program's
+-- SHIPPED values ⇒ only `bits` (6→63) and `N` (15→55) must change.
+import FormalRV.Audit.GidneyEkera2021.Recycled.Interleaved.MatchedProgramSetting
+
+-- The BUNDLED restatement of the from-|0…0⟩ end-to-end capstone: its 37 flat hypotheses sorted into
+-- ten category-pure, independently-constructible bundles, with the paper's sole analytic gap
+-- (`EHNoWrap`, Assumption 1) hoisted to a standalone top-level binder, and the five-way conclusion
+-- split so a consumer can require ONE conjunct.  Carries the machine-checked NON-WEAKENING obligation
+-- (`nonweakening_signature_identical` : the derived-from-bundles theorem's type is literally the
+-- original capstone's Prop) and 20 `#verify_clean` gates — in the default target ON PURPOSE, since a
+-- gate that no build root reaches never runs.
+import FormalRV.Audit.GidneyEkera2021.Capstone.GE2021CapstoneBundles
+
+-- ★★★ THE ANTI-VACUITY CERTIFICATE for the bundles above.  `#verify_clean` certifies HOW a theorem
+-- was proved, NEVER that its hypotheses can hold AT ONCE — a sibling paper in this repo shipped a
+-- flagship whose hypotheses were jointly contradictory and every gate still passed.  `joint_witness`
+-- exhibits ALL TEN bundles AND the standalone analytic gap `EHNoWrap` SIMULTANEOUSLY at ONE concrete
+-- non-degenerate configuration (N=3599=59·61 odd, composite, not a power of two; s=8; numWin=2;
+-- nX=2 genuine exponent windows), with ZERO hypotheses carried — `EHNoWrap` and the analytic pad
+-- threshold `hcm` are both PROVED.  In the default target ON PURPOSE.
+import FormalRV.Audit.GidneyEkera2021.Capstone.GE2021JointWitness
+import FormalRV.Audit.GidneyEkera2021.Capstone.GE2021MeasuredWitness

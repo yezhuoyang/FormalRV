@@ -138,3 +138,6 @@ theorem coherentResidueVec_eq_shiftResidueFold_seed
 #verify_clean coherentResidueVec_eq_shiftResidueFold_seed
 
 end FormalRV.CFS
+
+#verify_clean FormalRV.CFS.residueFold_wellTyped_local
+#verify_clean FormalRV.CFS.coherentResidueVecUpto_fixes_below

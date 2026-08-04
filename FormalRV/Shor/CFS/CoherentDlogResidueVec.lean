@@ -2030,3 +2030,25 @@ example :
         (dlogEBase 2 2) (Or.inr (And.intro (by omega) (by decide)))))
 
 end FormalRV.CFS
+
+#verify_clean FormalRV.CFS.dlogFootprint_eq_dlogEBase
+#verify_clean FormalRV.CFS.mulInputOf_e_bit
+#verify_clean FormalRV.CFS.applyNat_loadSharedEBlock
+#verify_clean FormalRV.CFS.cxFold_frame
+#verify_clean FormalRV.CFS.cxFold_target
+#verify_clean FormalRV.CFS.sharedInit_local_clean
+#verify_clean FormalRV.CFS.sharedInit_local_src
+#verify_clean FormalRV.CFS.init_eq_sharedInit_above
+#verify_clean FormalRV.CFS.applyNat_dlogEFanout
+#verify_clean FormalRV.CFS.dlogEFanout_upto
+#verify_clean FormalRV.CFS.loadSharedEBlock_fixes
+#verify_clean FormalRV.CFS.dlogEFanout_fixes
+#verify_clean FormalRV.CFS.dlogLoop1_preserves_input
+#verify_clean FormalRV.CFS.coherentDlogResidueVecUpto_preserves_above
+#verify_clean FormalRV.CFS.dlogEFanout_fixes_shared
+#verify_clean FormalRV.CFS.dlogEFanout_fixes_residue
+#verify_clean FormalRV.CFS.dlogEFanout_upto_fixes
+#verify_clean FormalRV.CFS.dlogEFanout_upto_frame
+#verify_clean FormalRV.CFS.dlogEFanout_upto_shared
+#verify_clean FormalRV.CFS.loadSharedEBlock_clears
+#verify_clean FormalRV.CFS.dlogEFanout_clears

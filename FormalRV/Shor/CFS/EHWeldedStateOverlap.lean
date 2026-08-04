@@ -543,3 +543,7 @@ theorem ehWeldedEHConditionalSuccess_of_stateOverlap (P : ℕ → ℕ) (ainvssOf
 #verify_clean ehWeldedEHConditionalSuccess_of_stateOverlap
 
 end FormalRV.CFS
+
+#verify_clean FormalRV.CFS.ehCanonicalXY_fst_lt
+#verify_clean FormalRV.CFS.ehCanonicalXY_snd_lt
+#verify_clean FormalRV.CFS.IdealBornEqLemma7Expr

@@ -22,3 +22,10 @@ import FormalRV.Audit.CainXu2026
 import FormalRV.Audit.Pinnacle
 import FormalRV.Audit.Babbush2026
 import FormalRV.Audit.Xu2024
+import FormalRV.Audit.CainXu2026.ShorLP315Admission
+import FormalRV.Audit.CainXu2026.OracleGateCensus
+import FormalRV.Audit.CainXu2026.ModMultCXCount
+import FormalRV.Audit.CainXu2026.ShorResourceHeadline
+import FormalRV.Audit.CainXu2026.ToffoliBracket
+import FormalRV.Audit.CainXu2026.ShorCompiledHeadline
+import FormalRV.Audit.CainXu2026.FaithfulSchedule

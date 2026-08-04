@@ -90,3 +90,5 @@ theorem rns_recover (l : List ℕ) (hpw : l.Pairwise Nat.Coprime) (V W : ℕ)
 #verify_clean modEq_prod_of_forall
 
 end FormalRV.CFS
+
+#verify_clean FormalRV.CFS.coprime_list_prod

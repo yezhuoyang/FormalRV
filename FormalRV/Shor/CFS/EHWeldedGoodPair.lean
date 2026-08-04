@@ -369,3 +369,7 @@ theorem ehWeldedGoodPairProbPlus_ge_of_smallness (P : ℕ → ℕ) (ainvssOf : �
 #verify_clean ehWeldedGoodPairProbPlus_ge_of_smallness
 
 end FormalRV.CFS
+
+#verify_clean FormalRV.CFS.WeldedGidneyAssumption2Plus
+#verify_clean FormalRV.CFS.WeldedDeviantSmallness
+#verify_clean FormalRV.CFS.WeldedDeviantUpperBound

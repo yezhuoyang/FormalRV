@@ -146,3 +146,8 @@ theorem combineGather_seed_residue_region_transport
 #verify_clean combineGather_seed_residue_region_transport
 
 end FormalRV.CFS
+
+#verify_clean FormalRV.CFS.selectTruncSeedInput_eq_residueVecInitState_on_blocks
+#verify_clean FormalRV.CFS.combineExpUpto_preserves_below
+#verify_clean FormalRV.CFS.combineExp_preserves_below
+#verify_clean FormalRV.CFS.gatherExp_preserves_below_dimBase

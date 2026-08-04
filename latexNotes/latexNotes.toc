@@ -1,0 +1,15 @@
+\contentsline {section}{\numberline {1}Notation (the paper's convention)}{2}{}%
+\contentsline {paragraph}{The number and the reduction.}{2}{}%
+\contentsline {paragraph}{Eker\r a--H\r astad period finding (l.822--867).}{2}{}%
+\contentsline {paragraph}{Approximate period finding and modular deviation (l.432--459).}{2}{}%
+\contentsline {paragraph}{Superposition masking (l.451--494).}{2}{}%
+\contentsline {paragraph}{The two paper assumptions (carried, not proved).}{3}{}%
+\contentsline {section}{\numberline {2}What is already machine-checked (the boundary of the puzzles)}{3}{}%
+\contentsline {section}{Puzzle A --- Masking-to-ideal transfer}{4}{}%
+\contentsline {section}{\numberline {3}Puzzle A --- Masking-to-ideal transfer (the largest gap)}{4}{}%
+\contentsline {section}{Puzzle B --- Deterministic lattice recovery}{5}{}%
+\contentsline {section}{\numberline {4}Puzzle B --- Classical post-processing: deterministic lattice recovery}{5}{}%
+\contentsline {section}{Puzzle C --- Expected number of shots}{7}{}%
+\contentsline {section}{\numberline {5}Puzzle C --- Expected number of shots (the multi-shot law)}{7}{}%
+\contentsline {section}{\numberline {6}How the three compose (the reduction)}{8}{}%
+\contentsline {section}{\numberline {7}References / conventions}{8}{}%

@@ -866,3 +866,10 @@ example (f : Nat -> Bool) :
   routeAccToExp_involution 2 4 (dlogFootprint 2 4 2 + 20) (by decide) f
 
 end FormalRV.CFS
+
+#verify_clean FormalRV.CFS.routeFold_outside
+#verify_clean FormalRV.CFS.routeFold_at_exp
+#verify_clean FormalRV.CFS.routeFold_at_acc
+#verify_clean FormalRV.CFS.grayLookupAddAtOf_cuccaro_wellTyped
+#verify_clean FormalRV.CFS.grayWindowStepTOf_cuccaro_wellTyped
+#verify_clean FormalRV.CFS.augendIdx_lt_shifted_eBase

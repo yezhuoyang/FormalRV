@@ -194,6 +194,125 @@ theorem measANDNUncompute_outer {dim : Nat} (r t c : Nat)
     (measAND_branch0_basis c hc f₂)
     (measANDN_branch1_basis r t c hr ht hc hrt hrc htc f₂ hf₂)
 
+/-! ## ★★★★★ THE ∀-SUPERPOSITION LADDER — added 2026-07-30
+
+  ## Why this section exists
+
+  Until now this file topped out at `measANDNUncompute_outer`: a TWO-BRANCH statement over two
+  hypotheses `f₁ f₂ : Nat → Bool`.  Its sibling `MeasuredANDUncompute` has the full
+  `Finset`-family ladder — `measAND_branch0` / `measAND_branch1` over an arbitrary index type, and
+  `measANDUncompute_perfect`.
+
+  ⚠ **That asymmetry had a consequence, not just an aesthetic cost.**  The QROM read's defective
+  Z-basis release could be replaced by a corrected twin (`GidneyPrograms.unaryQROMSegCoh`) precisely
+  because `measANDUncompute_perfect` existed to back it.  The measured Gidney adder's carry release
+  has the SAME defect and could NOT be corrected, because the negated-input channel had no
+  ∀-superposition theorem to rest on.  This section removes that blocker.
+
+  ## What was actually missing
+
+  Only ONE rung.  Branch 0 needs nothing new — `MeasuredANDUncompute.measAND_branch0` is already
+  generic in the state family and says nothing about the fixup, so it is REUSED verbatim (this file
+  already reuses its basis-level twin, see the note at the top of the branch-1 section).  And the
+  diagonal channel plumbing is subsumed by `measANDNUncompute_pure_step₂`, whose off-diagonal form
+  specialises to `ψ₁ = ψ₂`.
+
+  ⇒ The gap was `measANDN_branch1` — the `Finset`-family lift of `measANDN_branch1_basis` — plus the
+  two headline theorems it unlocks. -/
+
+/-- **★★★★ OUTCOME-1 BRANCH ON A COMPUTED SUPERPOSITION (negated input).**
+
+`(X t ; CZ r t ; X t ; X c) (P₁ (H_c ψ)) = (√2/2) • ψ'` for every finite superposition whose ancilla
+satisfies the ANDN constraint on the support.
+
+Mirrors `MeasuredANDUncompute.measAND_branch1`; the only difference is depth — the negated fixup is a
+four-layer walk (`X t ; CZ r t ; X t ; X c`) where the plain one is two (`CZ a b ; X c`), so the sum
+and scalar distributions run six deep instead of four. -/
+theorem measANDN_branch1 {dim : Nat} {ι : Type*} (r t c : Nat)
+    (hr : r < dim) (ht : t < dim) (hc : c < dim)
+    (hrt : r ≠ t) (hrc : r ≠ c) (htc : t ≠ c)
+    (s : Finset ι) (α : ι → ℂ) (g : ι → Nat → Bool)
+    (hANDN : ∀ i ∈ s, g i c = (g i r && !(g i t))) :
+    uc_eval (BaseUCom.X c : BaseUCom dim)
+        * (uc_eval (BaseUCom.X t : BaseUCom dim)
+          * (uc_eval (BaseUCom.CZ r t : BaseUCom dim)
+            * (uc_eval (BaseUCom.X t : BaseUCom dim)
+              * (proj c dim true * (uc_eval (BaseUCom.H c : BaseUCom dim)
+                  * ∑ i ∈ s, α i • f_to_vec dim (g i))))))
+      = (Real.sqrt 2 / 2 : ℂ) • ∑ i ∈ s, α i • f_to_vec dim (update (g i) c false) := by
+  rw [Matrix.mul_sum, Matrix.mul_sum, Matrix.mul_sum, Matrix.mul_sum, Matrix.mul_sum,
+      Matrix.mul_sum, Finset.smul_sum]
+  refine Finset.sum_congr rfl fun i hi => ?_
+  rw [Matrix.mul_smul, Matrix.mul_smul, Matrix.mul_smul, Matrix.mul_smul, Matrix.mul_smul,
+      Matrix.mul_smul,
+      measANDN_branch1_basis r t c hr ht hc hrt hrc htc (g i) (hANDN i hi)]
+  exact smul_comm _ _ _
+
+/-- **★★★★★ HEADLINE — THE NEGATED-INPUT MEASURED UNCOMPUTE IS PERFECT ON THE COMPUTED FAMILY.**
+
+For every finite superposition `ψ = Σ_{i ∈ s} αᵢ |g i⟩` whose ancilla bit satisfies
+`g i c = g i r ∧ ¬(g i t)` on the support,
+
+    c_eval (measANDNUncompute dim r t c) (ψψᴴ) = ψ'ψ'ᴴ
+
+with `ψ' = Σ αᵢ |g i with bit c cleared⟩`: the data register is untouched (every `αᵢ` intact) and the
+ancilla is released as `|0⟩`, with no Toffoli and no T gate.
+
+⇒ This is the exact negated-input counterpart of `MeasuredANDUncompute.measANDUncompute_perfect`, and
+it is what a CORRECTED measured Gidney adder must rest on — the theorem whose absence is why the
+adder's `Circ.mz` carry release has no repaired twin while the QROM read does. -/
+theorem measANDNUncompute_perfect {dim : Nat} {ι : Type*} (r t c : Nat)
+    (hr : r < dim) (ht : t < dim) (hc : c < dim)
+    (hrt : r ≠ t) (hrc : r ≠ c) (htc : t ≠ c)
+    (s : Finset ι) (α : ι → ℂ) (g : ι → Nat → Bool)
+    (hANDN : ∀ i ∈ s, g i c = (g i r && !(g i t))) :
+    c_eval (measANDNUncompute dim r t c)
+        ((∑ i ∈ s, α i • f_to_vec dim (g i))
+          * (∑ i ∈ s, α i • f_to_vec dim (g i))ᴴ)
+      = (∑ i ∈ s, α i • f_to_vec dim (update (g i) c false))
+          * (∑ i ∈ s, α i • f_to_vec dim (update (g i) c false))ᴴ :=
+  measANDNUncompute_pure_step₂ r t c _ _ _ _
+    (FormalRV.Shor.MeasuredANDUncompute.measAND_branch0 c hc s α g)
+    (measANDN_branch1 r t c hr ht hc hrt hrc htc s α g hANDN)
+    (FormalRV.Shor.MeasuredANDUncompute.measAND_branch0 c hc s α g)
+    (measANDN_branch1 r t c hr ht hc hrt hrc htc s α g hANDN)
+
+/-- **★★★★★ …AND IT PRESERVES COHERENCE BETWEEN TWO DIFFERENT SUPERPOSITIONS.**
+
+The strongest form: two INDEPENDENT computed families, over possibly different index types, with no
+requirement that they agree anywhere — in particular not on the measured ancilla.  The channel carries
+`ψ₁ψ₂ᴴ` to `ψ₁'ψ₂'ᴴ`.
+
+⇒ Off-diagonal preservation is what "the measurement does not decohere the register" actually means,
+and it is the hypothesis shape a composed gadget needs.  `measANDNUncompute_outer` is this at the two
+single-basis-state families; this is the general case. -/
+theorem measANDNUncompute_coherent {dim : Nat} {ι κ : Type*} (r t c : Nat)
+    (hr : r < dim) (ht : t < dim) (hc : c < dim)
+    (hrt : r ≠ t) (hrc : r ≠ c) (htc : t ≠ c)
+    (s : Finset ι) (α : ι → ℂ) (g : ι → Nat → Bool)
+    (u : Finset κ) (β : κ → ℂ) (h : κ → Nat → Bool)
+    (hANDN₁ : ∀ i ∈ s, g i c = (g i r && !(g i t)))
+    (hANDN₂ : ∀ j ∈ u, h j c = (h j r && !(h j t))) :
+    c_eval (measANDNUncompute dim r t c)
+        ((∑ i ∈ s, α i • f_to_vec dim (g i))
+          * (∑ j ∈ u, β j • f_to_vec dim (h j))ᴴ)
+      = (∑ i ∈ s, α i • f_to_vec dim (update (g i) c false))
+          * (∑ j ∈ u, β j • f_to_vec dim (update (h j) c false))ᴴ :=
+  measANDNUncompute_pure_step₂ r t c _ _ _ _
+    (FormalRV.Shor.MeasuredANDUncompute.measAND_branch0 c hc s α g)
+    (measANDN_branch1 r t c hr ht hc hrt hrc htc s α g hANDN₁)
+    (FormalRV.Shor.MeasuredANDUncompute.measAND_branch0 c hc u β h)
+    (measANDN_branch1 r t c hr ht hc hrt hrc htc u β h hANDN₂)
+
+/-- ⚠★★★ **THE CONSTRAINT IS NOT VACUOUS, AND IT IS NOT THE PLAIN AND.**
+
+At `f r = true`, `f t = false` the ANDN constraint forces the ancilla to `true` while the PLAIN AND
+constraint forces it to `false`.  ⇒ The two channels are about genuinely different ancilla contents,
+so `measANDUncompute_perfect` cannot be substituted for `measANDNUncompute_perfect` at a carry site —
+which is exactly the substitution `MeasuredAdderDef.lean:32-45` warns against. -/
+theorem andn_constraint_differs_from_and :
+    ((true && !false) = true) ∧ ((true && false) = false) := ⟨rfl, rfl⟩
+
 end -- noncomputable section
 
 end FormalRV.Shor.MeasuredANDNUncompute
@@ -205,3 +324,9 @@ end FormalRV.Shor.MeasuredANDNUncompute
 --    when the measured carry holds DIFFERENT values on the two branches — the physically correct
 --    model for the measured Gidney adder's `read ∧ ¬target` carry sites:
 #verify_clean FormalRV.Shor.MeasuredANDNUncompute.measANDNUncompute_outer
+-- ✅ ★★★★★ THE ∀-SUPERPOSITION LADDER (2026-07-30) — the rung whose absence blocked any corrected
+--    measured Gidney adder, and the two headline theorems it unlocks:
+#verify_clean FormalRV.Shor.MeasuredANDNUncompute.measANDN_branch1
+#verify_clean FormalRV.Shor.MeasuredANDNUncompute.measANDNUncompute_perfect
+#verify_clean FormalRV.Shor.MeasuredANDNUncompute.measANDNUncompute_coherent
+#verify_clean FormalRV.Shor.MeasuredANDNUncompute.andn_constraint_differs_from_and

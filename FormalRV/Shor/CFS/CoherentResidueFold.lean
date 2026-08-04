@@ -277,3 +277,7 @@ example :
 #verify_clean coherentResidueSeq_decode
 
 end FormalRV.CFS
+
+#verify_clean FormalRV.CFS.residueInitState_exp
+#verify_clean FormalRV.CFS.residueInitState_clean
+#verify_clean FormalRV.CFS.partialProd_lt

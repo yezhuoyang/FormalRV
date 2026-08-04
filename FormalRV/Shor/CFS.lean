@@ -42,12 +42,24 @@
   ## DIRECT-PLUS EH PERIOD-FINDING (Leg B) — current end-to-end status (see `GIDNEY25_MODEXP_AUDIT.md` banner)
 
   For the two-register Ekerå–Håstad period-finding layer (`h = g^d`, target `g^{x+d·y} mod N`), the
-  ★ CANONICAL current theorem is `EHWeldedEndToEndIdeal.gidney25_welded_EH_end_to_end_via_ideal` (cont-77 IDEAL
-  route): the Ekerå Lemma-1/2 obligations live on the IDEAL direct-plus EH distribution `ehCircuitMeasProbPlus`
+  route runs through `EHWeldedEndToEndTau.gidney25_welded_EH_end_to_end_via_ideal_tau_L1L2Lclosed`
+  (cont-86, τ-good route, L1/L2/Leg-A all closed).
+
+  ⚠ ITS FORMER UNCONDITIONAL ENDPOINT IS WITHDRAWN.  `EHWeldedEndToEndUncond`'s
+  `gidney25_welded_EH_end_to_end_unconditional` — which used to discharge the one named
+  assumption here — was deleted on 2026-07-25 as VACUOUS: its `hS`/`hN`/`hfa`/`hmask` are jointly
+  unsatisfiable (mask proportion `S` typed `Nat` with `0 < S` where the paper has a real in
+  `(0,1)`).  The contradiction is now the gated theorem
+  `EHWeldedEndToEndUncond.ehWelded_hypotheses_are_inconsistent`.  Anything below that reads as a
+  Gidney-2025 end-to-end success claim should be treated as OPEN until `S`/`eps` are retyped as
+  `Real` across the mask/deviation spine.  The Ekerå Lemma-1/2 obligations live on the
+  IDEAL direct-plus EH distribution `ehCircuitMeasProbPlus`
   (`EHIdealEkeraDecomposition`, `IdealLemma1Plus`/`IdealLemma2Plus` + `idealPlusEkeraSuccess_ge_of_decomposition`),
   and a Gidney-A2 SUCCESS-EVENT transfer (`Gidney25A2SuccessTransferEH`) moves the ideal success to the actual
   welded circuit — concluding `(1−pDeviant)·(ekeraGoodFactor τ · ekeraBalancedFactor Δ tE τ) ≤ actual welded
   balanced good-mass ∧ factor recovery`.  ⚠ LEGACY/INTERMEDIATE — do NOT cite as canonical:
+  `EHWeldedEndToEndIdeal.gidney25_welded_EH_end_to_end_via_ideal` (cont-77 IDEAL route, superseded by the τ-good
+  route above);
   `EHWeldedEndToEnd.gidney25_welded_EH_end_to_end_under_Assumption2` (cont-74, carried actual
   `WeldedLemma1Plus`/`WeldedLemma2Plus` on the TRUNCATED marginal — wrong long-term shape) and the good-pair-floor
   helper `EHWeldedAssumption2.gidney25_welded_EH_semantic_success_under_Assumption2`
@@ -337,3 +349,11 @@ import FormalRV.Shor.CFS.DiscreteLogReduction
 import FormalRV.Shor.CFS.EHNoWrapInterval
 import FormalRV.Shor.CFS.GroupResidue
 import FormalRV.Shor.CFS.MidRegisterIQFT
+-- ★ The VACUITY SWEEP, build-enforced.  Seven `#verify_clean`-gated theorems in this folder carry a
+-- four-hypothesis bundle that is jointly unsatisfiable, so they are true of nothing; the same defect
+-- got `gidney25_welded_EH_end_to_end_unconditional` withdrawn on 2026-07-25, and the withdrawal note
+-- wrongly recorded this file's char-sum endpoint as unaffected.  `MaskVacuityCertificates` proves
+-- the contradiction per site, and proves the REPAIRED hypothesis shape satisfiable.  Listed here so
+-- the certificates compile in CI: an unbuilt vacuity certificate is worth exactly as much as the
+-- unbuilt `#verify_clean` gates it is about.
+import FormalRV.Shor.CFS.MaskVacuityCertificates

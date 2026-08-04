@@ -136,3 +136,6 @@ example :
 example : modexpProd 3 5 (2 * 2) 3 % 7 = 5 := by decide
 
 end FormalRV.CFS
+
+#verify_clean FormalRV.CFS.bit_eq_testBit
+#verify_clean FormalRV.CFS.bit_window

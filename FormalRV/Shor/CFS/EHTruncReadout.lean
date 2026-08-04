@@ -67,3 +67,5 @@ theorem ehTruncReadout_lt (P : Nat → Nat) (numP g h N bits t x y : Nat) (hQ : 
 #verify_clean ehTruncReadout_lt
 
 end FormalRV.CFS
+
+#verify_clean FormalRV.CFS.ehTruncReadout_def

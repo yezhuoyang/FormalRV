@@ -642,3 +642,11 @@ theorem selectTruncModexp_singleTable_allE_uniform_target_marginal (P : Nat → 
 #verify_clean selectTruncModexp_singleTable_allE_uniform_target_marginal
 
 end FormalRV.CFS
+
+#verify_clean FormalRV.CFS.funbool_to_nat_div_mod
+#verify_clean FormalRV.CFS.bitMSB_funbool_to_nat
+#verify_clean FormalRV.CFS.sum_range_ite_add_eq
+#verify_clean FormalRV.CFS.target_idx_lt_selectModexpDim
+#verify_clean FormalRV.CFS.rawExpVal_funbool
+#verify_clean FormalRV.CFS.natExpVal_lt
+#verify_clean FormalRV.CFS.expMarginalProb_total_eq_normSq

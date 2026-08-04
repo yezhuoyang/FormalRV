@@ -210,3 +210,5 @@ theorem global_fidelity_ge {M d : ℕ} (U V : Fin M → Fin d → ℂ) (c : ℝ)
 #verify_clean global_fidelity_ge
 
 end FormalRV.CFS
+
+#verify_clean FormalRV.CFS.periodic_mul

@@ -20,6 +20,14 @@
   No `sorry`, no `native_decide`, no axioms beyond the prelude.
 -/
 import FormalRV.Arithmetic.ModularAdder.GidneyModAddReg
+-- ★ EXPLICIT, was TRANSITIVE.  This module uses `GidneyRunwayMul` directly (it already carried
+-- `open FormalRV.Shor.GidneyRunwayMul`) — `EGate_applyNat_ge_of_boundedBy`, `adder_input_F_zero`,
+-- and `unaryQROMPos` via it — but never imported it, reaching it only because `GidneyModAddReg`
+-- used to import it for three `adder_input_F` rewrites.  Those rewrites were promoted to
+-- `InputEval` and that import removed, so the dependency this file genuinely has is now stated.
+-- ⚠ This does NOT undo the win: the adder (`GidneyModAddReg`, 61 dependents) is off the multiplier
+-- stack; the MULTIPLIER legitimately stays on it.
+import FormalRV.Shor.GidneyRunwayMul
 import FormalRV.Arithmetic.ModularAdder.GidneySubtractFixup.Resource
 import FormalRV.Arithmetic.Windowed.WindowedArith
 

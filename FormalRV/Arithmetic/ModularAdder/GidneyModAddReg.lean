@@ -19,7 +19,11 @@
   No `sorry`, no `native_decide`, no axioms beyond the prelude.
 -/
 import FormalRV.Arithmetic.ModularAdder.GidneySubtractFixup.Correctness
-import FormalRV.Shor.GidneyRunwayMul
+-- ★ the three `adder_input_F` evaluation lemmas, from their own leaf.  This replaces an import of
+-- `FormalRV.Shor.GidneyRunwayMul` (346 modules, reaches `VerifiedShorTheorem`) with one of 59 that
+-- reaches no correctness capstone — the fix REFACTOR_PLAN_SPEC_DRIVEN §B2 prescribes so that a
+-- gadget's certificates can import typing without importing the whole Shor stack.
+import FormalRV.Arithmetic.RippleCarryAdder.ClassicalBridge.InputEval
 
 namespace FormalRV.Arithmetic.ModularAdder.GidneyModAddReg
 
@@ -29,7 +33,6 @@ open FormalRV.BQAlgo
 open FormalRV.Shor.MeasUncompute
 open FormalRV.Arithmetic.MeasuredAdder
 open FormalRV.Arithmetic.ModularAdder.GidneySubtractFixup
-open FormalRV.Shor.GidneyRunwayMul
 
 /-- **The COST-OPTIMAL register-register measured modular adder.**  `target := (target + b) % p`
     where the read register holds the **biased addend** `2^W − (p − b)` (the lookup writes this,

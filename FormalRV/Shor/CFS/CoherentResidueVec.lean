@@ -132,3 +132,5 @@ example : Avoids 20 (coherentResidueSeq 2 4 5 2 2 9 3 38 60 (fun k => [3, 4, 3].
 #verify_clean coherentResidueSeq_avoids
 
 end FormalRV.CFS
+
+#verify_clean FormalRV.CFS.coherentResidueSeqUpto_avoids

@@ -17,7 +17,8 @@
   boundary would share one qubit; the trim deletes precisely those).
 
   Reuses the existing `CSSCode` / `orthogonal` / `BoolMat` layer; validity
-  is `decide` at `d = 3` and `native_decide` at the distances an audit
+  is `decide` throughout for the COUNTS (see §4); `native_decide` survives only for `valid`, which
+  genuinely inspects every row.  At the distances an audit
   needs (the parametric CSS proof is the geometric even-overlap argument,
   tracked as the remaining step).
 -/
@@ -122,7 +123,26 @@ theorem rotatedSurface5_valid : (rotatedSurface 5).valid = true := by
 theorem rotatedSurface7_valid : (rotatedSurface 7).valid = true := by
   native_decide
 
-/-! ## §4. Syndrome-qubit accounting (footprint-exact). -/
+/-! ## §4. Syndrome-qubit accounting (footprint-exact).
+
+⚠ **WHY THE COUNTS BELOW NO LONGER NEED `native_decide`.**  `hx` is `(colourFaces d _).map suppRow`,
+and each `suppRow` is a `d²`-element Boolean list.  Asking the kernel for `hx.length` DIRECTLY forces
+it to build all of them — at `d = 27` that is 364 × 729 ≈ 265 000 booleans per axis, which is why
+these were `native_decide`.
+
+But `List.length_map` says the length of a map is the length of the underlying list, so the rows are
+never needed: counting `colourFaces 27 _` is a filter over `28² = 784` pairs, which the kernel does
+comfortably.  Rewriting FIRST and deciding SECOND removes `native_decide` from every count here. -/
+
+/-- The X-check count is the count of active X-coloured faces — no rows built. -/
+theorem hx_length_eq_faces (d : Nat) :
+    (rotatedSurface d).hx.length = (colourFaces d true).length := by
+  simp [rotatedSurface, colourChecks]
+
+/-- The Z-check count is the count of active Z-coloured faces. -/
+theorem hz_length_eq_faces (d : Nat) :
+    (rotatedSurface d).hz.length = (colourFaces d false).length := by
+  simp [rotatedSurface, colourChecks]
 
 /-- Total syndrome qubits of the rotated patch: `|hx| + |hz|`. -/
 def rotatedSyndromeQubits (d : Nat) : Nat :=
@@ -136,8 +156,12 @@ def rotatedPhysicalQubits (d : Nat) : Nat :=
 /-- `d = 3`: 9 data + 8 syndrome = 17 physical. -/
 theorem rotated3_physical : rotatedPhysicalQubits 3 = 17 := by decide
 
-/-- `d = 5`: 25 data + 24 syndrome = 49 physical. -/
-theorem rotated5_physical : rotatedPhysicalQubits 5 = 49 := by native_decide
+/-- `d = 5`: 25 data + 24 syndrome = 49 physical.  ⚠ Was `native_decide`; now kernel, via
+`hx_length_eq_faces`. -/
+theorem rotated5_physical : rotatedPhysicalQubits 5 = 49 := by
+  simp only [rotatedPhysicalQubits, rotatedSyndromeQubits, rotatedSurface_n,
+             hx_length_eq_faces, hz_length_eq_faces]
+  decide
 
 /-! ## §5. The GE2021 audit instance: the rotated `[[729, 1, 27]]` patch. -/
 
@@ -146,13 +170,16 @@ uses, VERIFIED valid CSS at distance 27** (`native_decide`, ≈7 s). -/
 theorem rotatedSurface27_valid : (rotatedSurface 27).valid = true := by
   native_decide
 
+set_option maxRecDepth 40000 in
 /-- `d = 27`: 729 data qubits, 364 X-checks + 364 Z-checks = 728 syndrome
-(`= d² − 1`). -/
+(`= d² − 1`).  ⚠ Was `native_decide`; now KERNEL, via `hx_length_eq_faces`. -/
 theorem rotatedSurface27_counts :
     (rotatedSurface 27).n = 729
       ∧ (rotatedSurface 27).hx.length = 364
       ∧ (rotatedSurface 27).hz.length = 364 := by
-  refine ⟨rfl, ?_, ?_⟩ <;> native_decide
+  refine ⟨rfl, ?_, ?_⟩
+  · rw [hx_length_eq_faces]; decide
+  · rw [hz_length_eq_faces]; decide
 
 /-- **The footprint-exact GE2021 patch**: 729 data + 728 syndrome = 1457
 physical qubits per extraction round — the paper's rotated `[[729,1,27]]`

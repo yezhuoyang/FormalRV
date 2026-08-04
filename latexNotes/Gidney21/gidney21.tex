@@ -1,0 +1,966 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{stmaryrd}
+\usepackage[margin=1in]{geometry}
+\usepackage{enumitem}
+\usepackage{mdframed}
+\usepackage{tikz}
+\usepackage{yquant}
+\usepackage{xcolor}
+\usepackage[colorlinks,linkcolor=blue!50!black]{hyperref}
+
+%---------------- theorem environments ----------------
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\newtheorem{example}{Example}
+\newtheorem{trick}{Trick}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+%---------------- notation (no clashes with \ge, \ne, \le) ----------------
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\ZN}{(\Z/N\Z)^\times}
+\newcommand{\ket}[1]{\lvert #1 \rangle}
+\newcommand{\bra}[1]{\langle #1 \rvert}
+\newcommand{\braket}[2]{\langle #1 \,|\, #2 \rangle}
+\newcommand{\devN}{\Delta_N}
+\DeclareMathOperator{\dlog}{dlog}
+\DeclareMathOperator{\dist}{dist}
+\newcommand{\lenexp}{n_e}                 % total exponent length
+\newcommand{\wexp}{g_{\mathrm{exp}}}      % exponentiation window
+\newcommand{\wmul}{g_{\mathrm{mul}}}      % multiplication window
+\newcommand{\wpad}{g_{\mathrm{pad}}}      % coset padding / runway length
+\newcommand{\wsep}{g_{\mathrm{sep}}}      % runway separation
+\newcommand{\hi}[1]{{\color{red!70!black}\textbf{#1}}}
+
+\newmdenv[linecolor=black!30,backgroundcolor=black!4,skipabove=6pt,skipbelow=6pt,%
+          innertopmargin=4pt,innerbottommargin=4pt]{keybox}
+
+\title{\bf How to Factor RSA in 8 Hours: \\
+       The Gidney--Eker\aa{} 2021 Algorithm and Its Resource Count \\[2pt]
+       \large A verification-oriented guide (logical level, no error correction)}
+\author{}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+These notes explain the quantum factoring construction of Gidney and Eker\aa{}
+(\emph{How to factor 2048 bit RSA integers in 8 hours using 20 million noisy qubits},
+arXiv:1905.09749, Quantum 2021) at the level of a reader who has taken one quantum
+computing course. We (i) state correctness as a single \emph{main theorem}, (ii)
+decompose it into a small tree of lemmas with short mathematical proofs, (iii) draw the
+arithmetic gadgets and their measurement-feedback tricks as circuit diagrams, (iv)
+rederive the headline resource counts ($3n$ logical qubits, $\approx 0.3\,n^3$ Toffoli
+gates), and (v) say precisely what remains to be machine-checked for a complete
+logical-level proof. We ignore the surface-code / error-correction layer entirely.
+Everything is written in the notation of mathematics, not of any proof assistant, and is
+grounded in the paper.
+\end{abstract}
+
+\tableofcontents
+
+%==================================================================================================
+\section{The claim, and the shape of the proof}
+%==================================================================================================
+
+Let $N=pq$ be an RSA modulus --- a product of two unknown primes of the same bit-length ---
+and write $n=\lceil\log_2 N\rceil$. The goal is to recover $p$ and $q$.
+
+The paper's headline is a \emph{resource} statement: in the \emph{abstract circuit model}
+(counting logical qubits, Toffoli gates, and measurement depth, and ignoring routing,
+magic-state distillation, and error correction) the construction factors $N$ using
+\begin{equation}\label{eq:headline}
+   \underbrace{3n+0.002\,n\lg n}_{\text{logical qubits}},\qquad
+   \underbrace{0.3\,n^3+0.0005\,n^3\lg n}_{\text{Toffoli gates}},\qquad
+   \underbrace{500\,n^2+n^2\lg n}_{\text{measurement depth}},
+\end{equation}
+with $\lg=\log_2$. For $n=2048$ this is $\approx 6\times10^3$ logical qubits and
+$\approx 2.7\times10^9$ Toffoli gates; after the (out-of-scope) error-correction layer it
+becomes the ``$20$ million physical qubits, $8$ hours'' of the title.
+
+Underneath the resource statement is a \emph{correctness} statement, which is what we
+organize these notes around.
+
+\begin{theorem}[Main theorem: the algorithm factors $N$]\label{thm:main}
+There is a classical polynomial-time procedure that, given $N=pq$, draws $g\in\ZN$
+uniformly, runs a quantum circuit $\widetilde C$ of the size in~\eqref{eq:headline} once,
+measures it, and with probability $\ge 99\%$ outputs a nontrivial factor of $N$. If the run
+fails it is repeated; the expected number of runs is $O(1)$.
+\end{theorem}
+
+The proof factors through five sub-claims, one per section below:
+\[
+\text{Thm.\,\ref{thm:main}}\;\Longleftarrow\;
+\underbrace{\text{Thm.\,\ref{thm:reduction}}}_{\S2:\ \text{factoring}\to d}\ \wedge\
+\underbrace{\text{Thm.\,\ref{thm:ideal}}}_{\S3:\ \text{ideal circuit}}\ \wedge\
+\underbrace{\text{Thm.\,\ref{thm:arith}}}_{\S4\text{--}5:\ \text{gadgets}}\ \wedge\
+\underbrace{\text{Thm.\,\ref{thm:masking}}}_{\S7:\ \text{masking}}\ \wedge\
+\underbrace{\text{Thm.\,\ref{thm:recover}},\,\text{\ref{thm:reps}}}_{\S8:\ \text{post-processing}}.
+\]
+Section~6 is the resource count (it does not enter correctness); Section~9 is the
+machine-checking punch-list.
+
+\begin{keybox}
+\noindent\textbf{One-paragraph summary.}
+Factoring $N$ is reduced to computing one \emph{short} integer $d=p+q$ (a discrete log).
+$d$ is read off from the measurement statistics of a period-finding circuit whose only hard
+part is a long chain of \emph{modular multiplications} $x\mapsto x\cdot k \bmod N$ with $k$ a
+classical constant. Four orthogonal tricks --- the \emph{coset representation},
+\emph{windowed arithmetic}, \emph{oblivious carry runways}, and the \emph{semi-classical QFT
+with qubit recycling} --- shrink that chain from $20\,\lenexp n^2$ Toffoli gates to
+$\approx 0.3\,n^3$, at the price of making the circuit \emph{approximate}. A deviation calculus
+shows the approximation is $\varepsilon\approx10^{-7}$, hence within trace distance
+$2\sqrt\varepsilon\approx0.1\%$ of the ideal circuit, so the measured statistics --- and the
+recovered $d$ --- are essentially unaffected.
+\end{keybox}
+
+%==================================================================================================
+\section{From factoring to a short discrete logarithm}
+%==================================================================================================
+
+The quantum part never factors $N$ directly. Following Eker\aa{} and H\aa stad, it computes a
+single short number.
+
+\begin{theorem}[Reduction to a short discrete log]\label{thm:reduction}
+Let $N=pq$ with $p,q$ prime of the same size, let $g\in\ZN$ have unknown order $r$, and set
+\[
+   y \;=\; g^{\,N+1}\bmod N,\qquad d \;=\; \dlog_g y .
+\]
+If $r>p+q$ (true for random RSA integers with overwhelming probability) then $d=p+q$, and
+$p,q$ are the two roots of
+\begin{equation}\label{eq:quadratic}
+   x^2-dx+N=0 .
+\end{equation}
+Moreover $0<d<2^m$ with $m=\tfrac12 n+O(1)$, so $d$ is ``short'': only $\approx n/2$ bits.
+\end{theorem}
+
+\begin{proof}
+By Euler, $\ZN$ has order $\phi(N)=(p-1)(q-1)$, and $r\mid\phi(N)$. In $\Z/\phi(N)\Z$,
+\[
+   N+1=pq+1\equiv p+q \pmod{\phi(N)},
+\]
+because $pq+1-(p+q)=(p-1)(q-1)=\phi(N)$. Hence $g^{N+1}=g^{p+q}$ in $\ZN$, i.e.
+$\dlog_g y\equiv p+q\pmod r$. If $r>p+q$ the congruence is an equality: $d=p+q$. Finally $p,q$
+are the roots of $(x-p)(x-q)=x^2-(p+q)x+pq=x^2-dx+N$, and since $p,q<\sqrt{2N}$ we have
+$p+q<2\sqrt{2N}<2^{n/2+1}$, so $d$ has $\approx n/2$ bits.
+\end{proof}
+
+\begin{remark}
+Everything after ``the quantum computer returns $d$'' is a two-line classical computation:
+solve one quadratic. All the difficulty --- and all the qubits --- are in \emph{finding} $d$.
+The variant $y=g^{\,N-1}$, $d=p+q-2$, $p(d-p+2)=N$ is equivalent (a shift by $2$); we follow the
+paper's $y=g^{N+1}$.
+\end{remark}
+
+%==================================================================================================
+\section{The ideal period-finding circuit}
+%==================================================================================================
+
+To compute the short discrete log $d$, Eker\aa--H\aa stad use period finding against a
+\emph{two-exponent} function. Fix $m$ with $p+q<2^m$; there are two exponent registers of $2m$
+and $m$ qubits (total exponent length $\lenexp=3m\approx1.5n$), and the function is
+\begin{equation}\label{eq:f}
+   f(e_1,e_2)=g^{\,e_1}\,y^{\,-e_2}\bmod N,
+   \qquad e_1\in\{0,\dots,2^{2m}-1\},\ e_2\in\{0,\dots,2^{m}-1\}.
+\end{equation}
+
+\begin{definition}[Ideal state]\label{def:ideal}
+The ideal circuit initializes both exponent registers to uniform superpositions, computes $f$
+into a product register, applies an (inverse) QFT to each exponent register, and measures. Just
+before the exponent QFTs the joint state is
+\begin{equation}\label{eq:idealstate}
+   \ket{\psi} \;=\; \frac{1}{\sqrt{2^{3m}}}\sum_{e_1=0}^{2^{2m}-1}\sum_{e_2=0}^{2^{m}-1}
+                    \ket{e_1}\ket{e_2}\ket{f(e_1,e_2)} .
+\end{equation}
+\end{definition}
+
+\begin{theorem}[The ideal circuit encodes $d$]\label{thm:ideal}
+Measuring the two exponent registers of $\ket\psi$ (after the QFTs) yields a frequency pair
+$(j_1,j_2)$ that satisfies a short linear relation involving $d$, from which $d=\dlog_g y$ is
+recovered by the lattice post-processing of Theorem~\ref{thm:recover}. A few good pairs suffice.
+\end{theorem}
+
+We do not reprove Eker\aa's number theory here (that is Theorem~\ref{thm:recover}); the point of
+this section is the \emph{state}~\eqref{eq:idealstate}, because that is what the physical circuit
+must approximately prepare. Two standard facts make it cheap.
+
+\begin{trick}[Square-and-multiply]\label{trick:sqmul}
+$g^{e_1}=\prod_{j}\bigl(g^{2^j}\bigr)^{(e_1)_j}$, with $(e_1)_j$ the $j$-th bit of $e_1$. So $f$ is
+a product of \emph{classically known} constants $k_j=g^{\pm 2^j}\bmod N$, each multiplied in
+\emph{controlled} on one exponent qubit. The whole circuit is a chain of $\lenexp$ controlled
+modular multiplications $x\mathrel{{*}{=}} k_j \pmod N$.
+\end{trick}
+
+\begin{trick}[Semi-classical QFT with qubit recycling]\label{trick:scqft}
+The QFT on an exponent register need not be a coherent multi-qubit circuit. By Griffiths--Niu one
+may \emph{interleave} it with the multiplications: process one exponent bit at a time --- apply a
+phase rotation that depends on the \emph{previously measured} bits, then a Hadamard, then
+\emph{measure} the bit. Because a bit is measured as soon as it is used, one physical control
+qubit is \emph{recycled} for the next bit (Mosca--Zalka, Parker--Plenio). The exponent registers
+thus cost only $O(\lg n)$ qubits at any instant, not $3m$.
+\end{trick}
+
+Figure~\ref{fig:scqft} shows Trick~\ref{trick:scqft}. This is the first place to slow down:
+\hi{the $R_z$ rotations are classically controlled by earlier measurement outcomes} --- the QFT
+has become measure-and-feed-forward.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}
+\begin{yquant}[operator/separation=2mm]
+  qubit {$\ket{+}$} c;
+  qubit {register ($n$)} x;
+  box {$R_z(\theta_1)$} c;
+  box {$\times\, g^{2^{a_1}}\!\!\bmod N$} x | c;
+  measure c;
+  output {$b_1$} c;
+  init {$\ket{+}$} c;
+  box {$R_z(\theta_2)$} c;
+  box {$\times\, g^{2^{a_2}}\!\!\bmod N$} x | c;
+  measure c;
+  output {$b_2$} c;
+  init {$\ket{+}$} c;
+  box {$R_z(\theta_3)$} c;
+  box {$\cdots$} c;
+\end{yquant}
+\end{tikzpicture}
+\caption{\textbf{Semi-classical QFT + recycling} (paper Fig.~2). One physical control qubit $c$ is
+reused for every exponent bit. Each rotation $R_z(\theta_j)$ is \hi{controlled by the earlier
+outcomes $b_1,\dots,b_{j-1}$} (feed-forward), replacing the coherent QFT. The heavy boxes are the
+controlled modular multiplications --- the only expensive part.}
+\label{fig:scqft}
+\end{figure}
+
+Two consequences: (a) the success analysis is done \emph{as if} the QFT were ideal (the
+semi-classical implementation is an exponentially-good approximation, absorbed into ``other
+error''); (b) correctness reduces entirely to the controlled modular multiplications, the subject
+of the next two sections.
+
+\begin{example}[The feed-forward, on two qubits]\label{ex:scqft}
+The only entangling gate in a $2$-qubit QFT is the controlled phase
+$\mathrm{c}R_2=\operatorname{diag}(1,1,1,e^{i\pi/2})$ between the high qubit $q_1$ (control) and the low
+qubit $q_0$ (target). ``Deferred measurement'' says: since $q_1$ is measured anyway, measure it
+\emph{first} --- getting a classical bit $b_1\in\{0,1\}$ --- and replace the controlled gate by the
+classical rotation $R_z(\tfrac{\pi}{2}b_1)$, which puts the phase $e^{i\pi/2}$ on $\ket 1$ \emph{iff}
+$b_1=1$. Concretely, for input $\alpha\ket0+\beta\ket1$ on $q_0$:
+\[
+   b_1=0:\ \text{no phase, then }H;\qquad
+   b_1=1:\ \alpha\ket0+\beta\,e^{i\pi/2}\ket1,\ \text{then }H .
+\]
+Both give exactly the amplitudes the coherent $\mathrm{c}R_2$-then-$H$ would produce, conditioned on the
+$q_1$ outcome --- so the \emph{measured distribution} is identical (this is V5 in \S9). \hi{The trap:} the
+phase $e^{i\pi/2}$ only matters because it lands on the $\ket1$ component of $q_0$. If one wired the
+feed-forward onto a qubit still in $\ket0$ (e.g.\ a freshly reset recycled wire, \emph{before} its
+Hadamard), the phase would hit only $\ket0$, do nothing, and the recycled ``QFT'' would silently compute
+no phase at all.
+\end{example}
+
+%==================================================================================================
+\section{The arithmetic, gadget by gadget}
+%==================================================================================================
+
+We build the controlled modular multiplication from the bottom up. All costs are Toffoli counts;
+$n$ is the register width.
+
+\subsection{Reference implementation}
+
+\begin{lemma}[Multiplication from two scaled additions]\label{lem:mult}
+A controlled modular multiplication $x\mathrel{{*}{=}}k\pmod N$ can be done with a scratch register
+$w=\ket 0$ and two controlled ``scaled additions''
+\begin{equation}\label{eq:twoadds}
+   w\mathrel{+}=x\cdot k \bmod N,\qquad\text{then}\qquad x\mathrel{+}=w\cdot(-k^{-1})\bmod N,
+\end{equation}
+followed by swapping $x\leftrightarrow w$. After~\eqref{eq:twoadds}, $w$ holds $xk\bmod N$ and $x$
+has been \emph{cleared} to $\ket0$; the swap moves the result back to $x$.
+\end{lemma}
+\begin{proof}
+After the first line $w=xk$. The second adds $w\cdot(-k^{-1})=-x$ into $x$ (mod $N$), giving
+$x=0$, while $w$ is unchanged. Swapping gives $x=xk$, $w=0$. The ``clears to $\ket0$'' is what
+makes the scratch reusable.
+\end{proof}
+
+A scaled addition $t\mathrel{+}=s\cdot k\pmod N$ is $n$ controlled modular additions (add
+$k2^j\bmod N$ controlled on bit $s_j$), and each modular addition is a handful of \emph{non-modular}
+additions and comparisons. The workhorse is:
+
+\begin{lemma}[Cuccaro / Gidney ripple-carry adder]\label{lem:adder}
+$t\mathrel{+}=s$ for $n$-bit registers can be done in-place with $O(1)$ ancillae using $2n$
+Toffoli gates \emph{(Cuccaro)}; a \emph{controlled} non-modular addition costs $4n$ Toffoli
+\emph{(Gidney)}.
+\end{lemma}
+
+Putting these together, the reference implementation costs
+\begin{equation}\label{eq:refcost}
+   \underbrace{\lenexp}_{\text{mults}}\cdot
+   \underbrace{2n}_{\text{scaled adds/mult}}\cdot
+   \underbrace{5}_{\text{adds/mod-add}}\cdot
+   \underbrace{2n}_{\text{Toffoli/add}}
+   \;=\; 20\,\lenexp\, n^2 \ \text{Toffoli.}
+\end{equation}
+Every optimization below chips at one factor in~\eqref{eq:refcost}.
+
+\begin{example}[A $3$-bit ripple-carry addition, gate by gate]\label{ex:adder}
+Add $s=3=(011)_2$ into $t=2=(010)_2$; the answer is $t=5=(101)_2$. A ripple-carry adder computes,
+LSB first, the carry chain $c_0=0$, $c_{i+1}=\mathrm{MAJ}(s_i,t_i,c_i)$, and the sum bit
+$t_i\leftarrow s_i\oplus t_i\oplus c_i$:
+\[
+\begin{array}{c|ccc|c}
+ i & s_i & t_i & c_i & t_i'=s_i\oplus t_i\oplus c_i\\\hline
+ 0 & 1 & 0 & 0 & 1\\
+ 1 & 1 & 1 & c_1=\mathrm{MAJ}(1,0,0)=0 & 0\\
+ 2 & 0 & 0 & c_2=\mathrm{MAJ}(1,1,0)=1 & 1
+\end{array}
+\qquad\Rightarrow\qquad t'=(101)_2=5.\ \checkmark
+\]
+Each carry $c_{i+1}=\mathrm{MAJ}(s_i,t_i,c_i)=(s_i\wedge t_i)\oplus(s_i\wedge c_i)\oplus(t_i\wedge c_i)$
+costs one Toffoli to compute (into a borrowed ancilla) and one to uncompute; the sum XORs are free
+(CNOTs). For $n$ bits this is $2n$ Toffoli (Cuccaro), matching Lemma~\ref{lem:adder}. Reversibility
+is the point: after the ``UMA'' down-sweep, every carry ancilla is restored to $\ket0$, so the
+adder can be reused --- the property that V1 in \S9 must certify, not just the value $t'=5$.
+\end{example}
+
+\subsection{Trick 1: the coset representation of modular integers (Zalka)}
+
+The expensive word in~\eqref{eq:refcost} is ``\emph{modular}'': a modular adder is $\approx5\times$
+a plain adder because it must compare-and-conditionally-subtract $N$. Zalka's trick removes the
+modular reduction almost entirely.
+
+\begin{definition}[Coset representation]\label{def:coset}
+With $\wpad$ padding qubits appended above the register, the residue $k\bmod N$ is encoded not as
+$\ket k$ but as the period-$N$ superposition
+\begin{equation}\label{eq:coset}
+   \ket{\widehat k} \;=\; \frac{1}{\sqrt{2^{\wpad}}}\sum_{j=0}^{2^{\wpad}-1}\ket{\,jN+k\,}.
+\end{equation}
+\end{definition}
+
+\begin{lemma}[A plain adder acts modularly on~\eqref{eq:coset}]\label{lem:coset}
+Let $A_b:\ket z\mapsto\ket{z+b}$ be the non-modular adder by a constant $b\in[0,N)$. Then
+$A_b\ket{\widehat k}$ equals $\ket{\widehat{\,k+b\bmod N}}$ up to the two ``wrapped'' branches at
+the ends of the register:
+\[
+   A_b\ket{\widehat k}=\ket{\widehat{\,k+b\bmod N}}
+   \;+\;\tfrac{1}{\sqrt{2^{\wpad}}}\ket{2^{\wpad}N+(k{+}b\bmod N)}
+   \;-\;\tfrac{1}{\sqrt{2^{\wpad}}}\ket{(k{+}b\bmod N)},
+\]
+so it differs from ideal modular addition by amplitudes of size $2^{-\wpad/2}$. More padding
+suppresses the error exponentially.
+\end{lemma}
+\begin{proof}
+$A_b$ shifts every branch $jN+k$ to $jN+k+b$. If $k+b<N$ the whole comb shifts by $b$ and is
+exactly the comb for $k+b$. If $k+b\ge N$ each branch $jN+k$ ($j=0,\dots,2^{\wpad}-1$) becomes
+$(j{+}1)N+(k+b-N)$, i.e.\ it lands at slot $j{+}1$ of the comb for $k+b-N=k+b\bmod N$. So the shifted
+state occupies slots $1,\dots,2^{\wpad}$, whereas the ideal comb occupies slots $0,\dots,2^{\wpad}-1$.
+Relative to the ideal comb the result therefore \emph{gains} the extra top branch at slot $2^{\wpad}$,
+namely $\ket{2^{\wpad}N+(k{+}b\bmod N)}$ (the $+$ term), and \emph{loses} the bottom branch at slot $0$,
+namely $\ket{k+b\bmod N}$ (the $-$ term), each of amplitude $2^{-\wpad/2}$.
+\end{proof}
+
+\begin{keybox}
+\noindent\textbf{Payoff.} A controlled \emph{non-modular} add is $4n$ Toffoli instead of the
+$10n$ of a controlled \emph{modular} add. This changes the leading term of~\eqref{eq:refcost} from
+$20\,\lenexp n^2$ to $8\,\lenexp n^2$. The cost is $\wpad=O(\lg n)$ extra qubits and a controllable
+error (Lemma~\ref{lem:coset}), quantified in \S7.
+\end{keybox}
+
+\begin{example}[Coset addition and its one ``wrap'', by hand]\label{ex:coset}
+Take $N=3$ and $\wpad=2$ padding qubits, so a residue is a comb of $2^{\wpad}=4$ branches
+spaced $N=3$ apart. The register must hold the largest branch, so it is $4$ qubits wide (values
+$0$--$15$). Encode $k=2$:
+\[
+   \ket{\widehat 2}=\tfrac12\bigl(\ket{2}+\ket{5}+\ket{8}+\ket{11}\bigr),
+   \qquad \{2,5,8,11\}=\{2+3j:\,j=0,1,2,3\}.
+\]
+Apply the \emph{plain} $+2$ adder ($b=2<N$, so allowed). Every branch shifts by $2$:
+\[
+   A_2\ket{\widehat 2}=\tfrac12\bigl(\ket{4}+\ket{7}+\ket{10}+\ket{13}\bigr).
+\]
+The ideal answer is $\widehat{2+2\bmod 3}=\widehat 1$, whose comb is
+$\{1,4,7,10\}=\{1+3j\}$. Comparing branch by branch:
+\[
+   \underbrace{\{4,7,10\}}_{\text{3 correct}}\subset\{1,4,7,10\},\qquad
+   \underbrace{\ket 1\text{ missing}}_{\text{ran off the bottom}},\qquad
+   \underbrace{\ket{13}\text{ extra}}_{\text{ran off the top }(13=1+4\cdot3)} .
+\]
+So $A_2\ket{\widehat 2}=\ket{\widehat 1}-\tfrac12\ket 1+\tfrac12\ket{13}$: \emph{exactly} the two
+boundary terms of Lemma~\ref{lem:coset}, each of amplitude $2^{-\wpad/2}=\tfrac12$. Three of the
+four branches are right; one wrapped. With $\wpad$ padding qubits the fraction that wraps is
+$2^{-\wpad}$, so the fidelity error shrinks as $2^{-\wpad/2}$ --- add more padding, get less error.
+\end{example}
+
+\subsection{Trick 2: windowed arithmetic and table lookups}
+
+Windowing replaces \emph{several controlled additions} by \emph{one unconditional lookup addition},
+using a classically precomputed table.
+
+\begin{definition}[Lookup / QROM read]\label{def:qrom}
+For a classical table $T[0\,..\,2^w{-}1]$ of $n$-bit values and a $w$-qubit address $\ket a$, the
+lookup unitary is $\ket a\ket0\mapsto\ket a\ket{T[a]}$. By Babbush et al.'s QROM read it costs
+$2^{w}$ Toffoli and negligible ancillae; a \emph{lookup addition} $\ket a\ket t\mapsto\ket a\ket{t+T[a]}$
+composes a lookup, an add (Lemma~\ref{lem:adder}), and an \emph{uncompute} of the lookup.
+\end{definition}
+
+Windowing is applied at two levels. \emph{Multiplication level}: group $\wmul$ factor bits into one
+address, so the $2n$ controlled additions per multiplication become $2n/\wmul$ lookup additions.
+\emph{Exponentiation level}: also put $\wexp$ exponent bits into the address, so the $\lenexp$
+controlled multiplications become $\lenexp/\wexp$ unconditional ones. The lookup servicing both
+windows has address width $\wmul+\wexp$ and Toffoli count $2^{\wmul+\wexp}$.
+
+\begin{lemma}[Windowed Toffoli count]\label{lem:windowcost}
+Windowed modular exponentiation costs, to leading order,
+\begin{equation}\label{eq:windowcost}
+   \frac{2\,\lenexp n}{\wmul\,\wexp}\bigl(2n+2^{\wmul+\wexp}\bigr)\ \text{Toffoli}.
+\end{equation}
+Choosing $\wmul=\wexp=\tfrac12\lg n$ balances ``adds vs.\ lookups'' and gives leading term
+$\dfrac{24\,\lenexp n^2}{\lg^2 n}$.
+\end{lemma}
+\begin{proof}
+There are $\dfrac{\lenexp}{\wexp}\cdot\dfrac{2n}{\wmul}=\dfrac{2\lenexp n}{\wmul\wexp}$ lookup
+additions; each is one $n$-bit add ($2n$) plus one lookup ($2^{\wmul+\wexp}$); uncompute is
+$2\sqrt{2^{\wmul+\wexp}}$, negligible. Setting $2n=2^{\wmul+\wexp}$ balances the two summands;
+symmetric windows give $\wmul=\wexp=\tfrac12\lg n$, and~\eqref{eq:windowcost} becomes
+$\dfrac{2\lenexp n}{(\frac12\lg n)^2}\cdot4n$, whose constant the paper sharpens to $24$ using the
+exact QROM count.
+\end{proof}
+
+The two measurement-feedback tricks \emph{inside} the lookup addition deserve a diagram
+(Figure~\ref{fig:lookupadd}).
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}
+\begin{yquant}[operator/separation=2mm]
+  qubit {address $a$ ($\wmul{+}\wexp$)} a;
+  qubit {target $t$ ($n$)} t;
+  qubit {$\ket0$ scratch $L$} L;
+  box {$\ket{T[a]}$ QROM} L | a;
+  box {$t\mathrel{+}=L$} (t,L);
+  measure L;
+  box {classical uncompute} a | L;
+  discard L;
+  output {$t+T[a]$} t;
+\end{yquant}
+\end{tikzpicture}
+\caption{\textbf{Lookup addition.} The lookup writes $T[a]$ into scratch $L$; a plain adder folds
+it into $t$; then $L$ is \hi{measured} and the lookup is \emph{uncomputed from the outcome} (Berry
+et al.'s measurement-based uncomputation), costing only $O(\sqrt{2^{\wmul+\wexp}})$ instead of a
+second full lookup. Precomputing $T$ classically also lets one \hi{canonicalize every entry into
+$[0,N)$}, exactly what Lemma~\ref{lem:coset} needs.}
+\label{fig:lookupadd}
+\end{figure}
+
+\begin{example}[A windowed scaled addition, with the actual lookup tables]\label{ex:window}
+Compute $t\mathrel{+}=s\cdot k$ with the $4$-bit factor $s=11=(1011)_2$ (so $s_0=1,s_1=1,s_2=0,s_3=1$)
+and classical constant $k=5$; the answer is $t\mathrel{+}=55$.
+
+\emph{Unwindowed} ($\wmul=1$): four controlled additions, one per bit of $s$,
+\[
+   t\mathrel{+}=s_0 k + s_1(2k)+s_2(4k)+s_3(8k)=1\cdot5+1\cdot10+0\cdot20+1\cdot40=55.
+\]
+
+\emph{Windowed} ($\wmul=2$): split $s$ into a low window $(s_1 s_0)_2$ and a high window
+$(s_3 s_2)_2$, and precompute two $4$-entry tables of the value to add:
+\[
+   T_{\mathrm{lo}}[a]=a\cdot k=\{0,5,10,15\},\qquad
+   T_{\mathrm{hi}}[a]=a\cdot 4k=\{0,20,40,60\},\qquad a\in\{0,1,2,3\}.
+\]
+The two windows read $a_{\mathrm{lo}}=(s_1 s_0)_2=(11)_2=3$ and $a_{\mathrm{hi}}=(s_3 s_2)_2=(10)_2=2$, so
+\[
+   t\mathrel{+}=T_{\mathrm{lo}}[3]+T_{\mathrm{hi}}[2]=15+40=55.\ \checkmark
+\]
+Four controlled additions became \emph{two} lookup additions. In general $\wmul$ bits per window turn
+$n$ controlled adds into $n/\wmul$ lookup adds. The classical tables also let us fold the constant
+$k$ and the $\bmod N$ canonicalization in for free.
+\end{example}
+
+\begin{example}[A $2$-bit QROM read, and why it costs $2^w$ Toffoli]\label{ex:qrom}
+Let $w=2$ and $T=[\,3,1,2,0\,]$ (four $2$-bit values). The read is $\ket a\ket{00}\mapsto\ket a\ket{T[a]}$,
+e.g.\ $\ket{10}\ket{00}\mapsto\ket{10}\ket{10}$ since $T[2]=2$. Naively one does, for each address $a$,
+a controlled write of the constant $T[a]$ conditioned on ``address $=a$'' (a $w$-fold \textsc{and}):
+\[
+   \ket a\ket{00}\ \longmapsto\ \ket a\bigl|\textstyle\bigoplus_{a'} [a{=}a']\,T[a']\bigr\rangle .
+\]
+\emph{Unary iteration} (Babbush et al.) computes the $2^w$ address-indicator \textsc{and}s
+incrementally --- reusing the partial product as it sweeps $a=0,1,2,3$ --- so the whole read costs
+exactly $2^{w}=4$ Toffoli and $O(w)$ ancillae (Def.~\ref{def:qrom}). The tiny circuit for one address
+line is a Toffoli whose two controls are the address bits (or their negations) and whose target is the
+output bit dictated by $T[a]$.
+\end{example}
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}
+\begin{yquant}[operator/separation=2mm]
+  qubit {$a_1$} a1;
+  qubit {$a_0$} a0;
+  qubit {$\ket0$ out$_1$} o1;
+  qubit {$\ket0$ out$_0$} o0;
+  % a=00 -> T=3=11 : both output bits, both controls negative (a1=0,a0=0)
+  box {$X$} o1 ~ a1, a0;
+  box {$X$} o0 ~ a1, a0;
+  % a=01 -> T=1=01 : out0, a0 positive, a1 negative
+  box {$X$} o0 | a0 ~ a1;
+  % a=10 -> T=2=10 : out1, a1 positive, a0 negative
+  box {$X$} o1 | a1 ~ a0;
+  % a=11 -> T=0=00 : nothing
+\end{yquant}
+\end{tikzpicture}
+\caption{\textbf{$2$-bit QROM} for $T=[3,1,2,0]$ (written out addressed-controlled, before unary-iteration
+sharing). Each gate writes one bit of $T[a]$ conditioned on the address equalling $a$ (open circles are
+$0$-controls). Reading $a=(a_1a_0)$ activates exactly one address pattern; e.g.\ $a=(10)$ fires only the
+fourth gate, giving out $=(10)=T[2]$. Unary iteration shares the address \textsc{and}s so the whole read
+is $2^w=4$ Toffoli.}
+\label{fig:qrom}
+\end{figure}
+
+\subsection{Trick 3: oblivious carry runways}
+
+Additions are still $O(n)$-\emph{depth} because a carry must ripple across the register. Runways cut
+the depth by letting carries terminate early.
+
+\begin{definition}[Oblivious carry runway]
+Split the register into blocks of width $\wsep$. At the top of each block insert a $\wpad$-qubit
+\emph{runway}; a carry leaving a block is absorbed into its runway instead of propagating. Like the
+coset padding, a runway introduces a small ``unwanted carry'' error, suppressed exponentially in its
+length $\wpad$ (the paper uses the \emph{same} symbol $\wpad$ for both, as the error mechanisms
+coincide).
+\end{definition}
+
+Two feedback tricks make runways cheap:
+
+\begin{trick}[Classical runway removal]
+The last thing done to a register before it is measured or discarded is runway removal, and that
+step is purely classical (Toffoli-only). So one may \hi{measure the register and runway qubits and
+remove the runway in classical post-processing} --- no quantum removal circuit at all.
+\end{trick}
+
+\begin{trick}[Temporary runway folding]
+When a register is used as the \emph{factor} of a multiply-add (so the circuit iterates over all its
+qubits), each runway is temporarily folded back into the main register, reducing it to a
+\emph{single} carry qubit for the duration (Figure~\ref{fig:runway}), keeping the number of lookup
+additions from blowing up.
+\end{trick}
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}
+\begin{yquant}[operator/separation=2mm]
+  qubit {register$_{[0,\wsep)}$} R0;
+  qubit {runway $r_0$} r0;
+  qubit {register$_{[\wsep,\wsep+\wpad)}$} P0;
+  qubit {$\ket0$} z0;
+  box {input $r_0$} r0;
+  box {$+\,r_0$} (P0,z0) | r0;
+  box {multiply-add reads the register here} (R0,r0,P0,z0);
+  box {$-\,r_0$} (P0,z0) | r0;
+  box {input $r_0$} r0;
+\end{yquant}
+\end{tikzpicture}
+\caption{\textbf{Temporary runway folding} (paper Fig.~3). Before a multiply-add that reads the
+register, the runway $r_0$ is added back ($+r_0$) so the block is one register with a lone carry
+qubit; afterwards it is restored ($-r_0$). The carry is \emph{not} propagated across the register
+(that would cost depth) --- hence ``oblivious''.}
+\label{fig:runway}
+\end{figure}
+
+\begin{theorem}[Arithmetic correctness]\label{thm:arith}
+Composing Lemmas~\ref{lem:mult}--\ref{lem:windowcost} with the coset encoding
+(Def.~\ref{def:coset}) and runways, the circuit computes a function $\widetilde f$ that agrees with
+the ideal $f$ of~\eqref{eq:f} \emph{exactly} on the coset-encoded, runway-free ideal, and differs
+from it only by the boundary ``wrap'' terms of Lemma~\ref{lem:coset} and the runway carries ---
+collected quantitatively as the \emph{deviation} of \S7.
+\end{theorem}
+
+%==================================================================================================
+\section{Resource count}
+%==================================================================================================
+
+We now read off~\eqref{eq:headline}, fixing the paper's simple parameters $\wexp=\wmul=5$,
+$\wsep=1024$, $\wpad=2\lg n+\lg\lenexp+10\approx3\lg n+10$.
+
+\paragraph{Qubits.} At any instant the live registers are: the product ($n+O(\lg n)$), the
+multiplication scratch $w$ ($n+O(\lg n)$), the lookup output ($n+O(\lg n)$), and $O(\lg n)$
+exponent/QFT qubits (Trick~\ref{trick:scqft}). Total $3n+O(\lg n)$, matching~\eqref{eq:headline}.
+
+\paragraph{Lookup-addition count.} A multiply-add sweeps the $n$ register qubits, the $O(\lg n)$
+coset-padding qubits, and the $n/\wsep$ folded runway qubits, in groups of $\wmul$; there are $2$
+multiply-adds per multiplication and $\lenexp/\wexp$ multiplications:
+\begin{equation}\label{eq:LAC}
+   \mathrm{LAC}(n,\lenexp)=\frac{2n\lenexp}{\wexp\wmul}\cdot\frac{\wsep+1}{\wsep}
+     +O\!\Big(\frac{\lenexp\lg n}{\wexp\wmul}\Big)
+   \;\xrightarrow{\ \wexp=\wmul=5,\ \wsep=1024\ }\; 0.1\,\lenexp n .
+\end{equation}
+
+\paragraph{Toffoli count.} The cost is essentially $\mathrm{LAC}$ times the cost of one lookup
+addition, $2n+\wpad\,n/\wsep+2^{\wexp+\wpad}$:
+\begin{equation}\label{eq:Toff}
+   \mathrm{Toffoli}(n,\lenexp)\approx \mathrm{LAC}(n,\lenexp)\Big(2n+\wpad\tfrac{n}{\wsep}+2^{\wexp+\wpad}\Big)
+   \approx 0.2\,\lenexp n^2+0.0003\,\lenexp n^2\lg n .
+\end{equation}
+With $\lenexp=1.5n$ this is $0.3\,n^3+0.0005\,n^3\lg n$: the headline Toffoli count.
+
+\paragraph{Measurement depth.} One lookup addition has depth $2\wsep+2\wpad+2^{\wexp+\wmul}$, so
+\begin{equation}\label{eq:depth}
+   \mathrm{Depth}(n,\lenexp)\approx \mathrm{LAC}(n,\lenexp)\big(2\wsep+2\wpad+2^{\wexp+\wmul}\big)
+   \approx 300\,\lenexp n+0.5\,\lenexp n\lg n \;\xrightarrow{\lenexp=1.5n}\; 500\,n^2+n^2\lg n .
+\end{equation}
+
+\begin{example}[$n=2048$]
+$\lenexp=3072$; $\mathrm{LAC}\approx0.1\cdot3072\cdot2048\approx6.3\times10^5$ lookup additions;
+$\mathrm{Toffoli}\approx0.3\cdot2048^3\approx2.6\times10^9$; $3n\approx6.1\times10^3$ logical qubits.
+(The title's ``$20$ million qubits, $8$ hours'' comes from mapping these onto the surface code,
+which these notes deliberately skip.)
+\end{example}
+
+\begin{example}[Counting Toffolis on a toy instance, level by level]\label{ex:count}
+Take $n=8$ (register width), $\lenexp=12$ (exponent length), and windows $\wmul=\wexp=2$ (so the
+lookup address is $w=\wmul+\wexp=4$ bits). Ignore the negligible coset/runway padding. Build up:
+\begin{center}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{l l r}
+\hline
+level & count & Toffoli \\\hline
+one lookup addition & $\;2n+2^{w}+2\sqrt{2^{w}}=16+16+8$ & $40$\\
+one multiply-add ($n/\wmul=8/2=4$ lookup adds) & $4\times40$ & $160$\\
+one multiplication ($=2$ multiply-adds) & $2\times160$ & $320$\\
+modular exponentiation ($\lenexp/\wexp=12/2=6$ mults) & $6\times320$ & $\mathbf{1920}$\\\hline
+\end{tabular}
+\end{center}
+Cross-check against the closed form~\eqref{eq:LAC}: the total lookup-addition count is
+$\dfrac{2n\lenexp}{\wmul\wexp}=\dfrac{2\cdot8\cdot12}{2\cdot2}=48$, and $48\times40=1920$.\ $\checkmark$
+The counting is entirely multiplicative: (adds per multiply-add)$\times$(multiply-adds per mult)$\times$
+(mults per modexp)$\times$(Toffoli per add). Scaling to $n=2048$, $\wmul=\wexp=5$ just changes the
+numbers and adds the $2^{w+\wpad}$ lookup term, giving the $0.3n^3$ of~\eqref{eq:Toff}.
+\end{example}
+
+%==================================================================================================
+\section{Approximation error: the deviation calculus}
+%==================================================================================================
+
+The coset representation and the runways make the circuit \emph{approximate}. The paper controls
+this with a ``deviation'' that behaves like an error budget.
+
+\begin{definition}[Modular deviation and trace distance]
+For $u\in\Z$ let $\devN(u)=\dist(u,N\Z)$ be the distance to the nearest multiple of $N$. An
+approximate encoded permutation has \emph{deviation} $\varepsilon$ if the total weight of its
+``wrong'' (wrapped) amplitudes is at most $\varepsilon$. The measure of distinguishability between
+two states $\rho,\sigma$ is the trace distance $T(\rho,\sigma)=\tfrac12\lVert\rho-\sigma\rVert_1$,
+which upper-bounds the difference in \emph{any} measurement's outcome distribution.
+\end{definition}
+
+\begin{lemma}[Deviation is subadditive and small]\label{lem:deviation}
+Each lookup addition has deviation at most $n/(\wsep\,2^{\wpad})$ (one wrap per block of $\wsep$,
+each of weight $2^{-\wpad}$). Deviation adds under composition, so the whole exponentiation has
+\begin{equation}\label{eq:totaldev}
+   \varepsilon \;\le\; \mathrm{LAC}(n,\lenexp)\cdot\frac{n}{\wsep\,2^{\wpad}}
+   \;\approx\; 0.1\,\lenexp n\cdot\frac{n}{1024\cdot 2^{2\lg n+\lg\lenexp+10}}
+   \;=\;\frac{0.1}{1024\cdot 2^{10}}\;\approx\;10^{-7}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Lemma~\ref{lem:coset} gives one boundary term of weight $2^{-\wpad}$ per block; there are $n/\wsep$
+blocks, so one addition contributes $\le n/(\wsep 2^{\wpad})$. Subadditivity of deviation (Gidney,
+``approximate encoded permutations'') sums this over the $\mathrm{LAC}$ additions. Substituting
+$\wpad=2\lg n+\lg\lenexp+10$ cancels the $n^2\lenexp$, leaving~\eqref{eq:totaldev}.
+\end{proof}
+
+\begin{theorem}[Masking: the actual state is close to ideal]\label{thm:masking}
+Let $\ket{\widetilde\psi}$ be the state the physical circuit actually prepares and $\ket\psi$ the
+ideal state~\eqref{eq:idealstate}. If the circuit has deviation $\varepsilon$ then
+\begin{equation}\label{eq:tracebound}
+   T\big(\ket{\widetilde\psi}\!\bra{\widetilde\psi},\ \ket{\psi}\!\bra{\psi}\big)\;\le\;2\sqrt{\varepsilon}.
+\end{equation}
+With $\varepsilon\approx10^{-7}$ this is $\approx0.1\%$: any measurement statistic of
+$\ket{\widetilde\psi}$ differs from that of $\ket\psi$ by at most $0.1\%$.
+\end{theorem}
+\begin{proof}[Proof sketch]
+Write $\ket{\widetilde\psi}=\ket\psi+\ket{\mathrm{err}}$, where $\ket{\mathrm{err}}$ collects the
+wrapped amplitudes, so $\lVert\ket{\mathrm{err}}\rVert^2\le\varepsilon$ (that is what deviation
+$\varepsilon$ means). For pure states $T=\sqrt{1-|\braket{\psi}{\widetilde\psi}|^2}$ and
+$|\braket{\psi}{\widetilde\psi}|\ge1-\lVert\ket{\mathrm{err}}\rVert$; a subvector dot-product
+estimate then gives $T\le2\sqrt\varepsilon$. This is Problem~A of the companion note: a
+\emph{masking inequality} between two explicit states. The random mask shift $s\in\{0,\dots,W{-}1\}$
+($W=\lceil SN\rceil$) added to the output register spreads the deviation uniformly so it cannot
+concentrate on the measured frequencies.
+\end{proof}
+
+\begin{remark}[Why ``masking'']
+Without the mask, an adversarial input could line up all the wrapped amplitude on a single output
+value and bias one measured frequency by a constant. The mask replaces $\ket{f(e)}$ by a width-$W$
+comb $\sum_{s}\ket{(s+f(e))\bmod N}$; the deviation is then diluted across $W$ values and the
+bound~\eqref{eq:tracebound} holds uniformly. This is the one genuinely analytic step.
+\end{remark}
+
+%==================================================================================================
+\section{Classical post-processing}
+%==================================================================================================
+
+By Theorem~\ref{thm:masking} the measured frequencies are, within $0.1\%$, those of the ideal state.
+Two classical facts finish Theorem~\ref{thm:main}.
+
+\begin{theorem}[Lattice recovery of $d$; Eker\aa]\label{thm:recover}
+There is a classical polynomial-time algorithm (lattice reduction, not requiring $r$) that, from a
+small number $s$ of good measured frequency pairs, recovers the short logarithm $d$ with probability
+$>99\%$. Each good pair $(j_1,j_2)$ gives a near-linear relation
+$j_1+d\,j_2\equiv 0\pmod{2^{L}}$ ($L$ the register size) up to a small error; the short vector $d$ is
+the unique short solution of the resulting lattice, found by LLL / Babai.
+\end{theorem}
+\begin{proof}[Idea]
+The QFT of the ideal state~\eqref{eq:idealstate} concentrates on frequencies with
+$j_1/2^{2m}+d\,(j_2/2^m)$ near an integer (Shor's period relation, in the two-register EH setup).
+Collecting $s$ such relations pins $d$ inside a rank-$O(1)$ lattice whose unique short vector is $d$;
+that $s=O(1)$ good pairs determine $d$ is Eker\aa's $>99\%$ bound. This is Problem~B of the companion
+note (a lattice statement).
+\end{proof}
+
+\begin{theorem}[Expected repetitions]\label{thm:reps}
+Let $\beta$ be the probability that one run yields a good pair and $\alpha=99\%$ the probability that
+the good pairs determine $d$. The expected number of quantum runs before $d$ is recovered is
+$1/(\alpha\beta)=O(1)$; the paper's parameters give a single run in expectation.
+\end{theorem}
+\begin{proof}
+Runs are i.i.d.\ Bernoulli with success $\alpha\beta$; the number until the first success is
+geometric with mean $1/(\alpha\beta)$. This is Problem~C of the companion note (elementary
+probability).
+\end{proof}
+
+\paragraph{Proof of Theorem~\ref{thm:main}.} Combine Theorem~\ref{thm:reduction}
+(factoring $\Leftarrow d$), Theorem~\ref{thm:ideal} (ideal circuit encodes $d$),
+Theorem~\ref{thm:arith} (gadgets compute the intended function up to deviation),
+Theorem~\ref{thm:masking} (deviation $\Rightarrow$ trace distance $0.1\%$, so measured $\approx$
+ideal), Theorem~\ref{thm:recover} (recover $d$ w.p.\ $99\%$), and Theorem~\ref{thm:reps} ($O(1)$
+runs). Solving~\eqref{eq:quadratic} returns $p,q$. \hfill$\square$
+
+%==================================================================================================
+\section{Parametric reasoning: wiring gadgets together at scale}
+%==================================================================================================
+
+The circuit above is not one object; it is a \emph{family} $\{\,C_{n,\lenexp,\wexp,\wmul,\wpad,\wsep}\,\}$
+indexed by the problem size and the window parameters. A machine-checked proof must be a \emph{single}
+statement quantified over all of them, $\forall n\,\forall\lenexp\dots$, not a per-instance check. The
+tedious part is not the algebra of any one gadget but the \emph{wiring}: every adder, ancilla, control
+qubit, lookup table, and QFT wire must be placed at an index that is a \emph{function of the parameters},
+and the placements must fit together for \emph{all} values. This section states the wiring problem
+mathematically and shows, on a $4$-qubit toy, exactly where it bites.
+
+\subsection{Qubits as a coordinate system}
+
+Fix $W$ wires. A computational basis state is an assignment $x:\{0,\dots,W-1\}\to\{0,1\}$, which we identify
+(MSB-first) with the integer $\llbracket x\rrbracket=\sum_{i=0}^{W-1}x_i\,2^{\,W-1-i}\in[0,2^W)$. A ``window''
+is a contiguous block of wires $[a,a+b)$. The key algebraic fact is the \emph{place-value split}: every
+index $n\in[0,2^W)$ factors \emph{uniquely} as
+\begin{equation}\label{eq:split}
+   n \;=\; \underbrace{h}_{[0,a)}\cdot 2^{\,W-a}
+        \;+\; \underbrace{v}_{[a,a+b)}\cdot 2^{\,W-a-b}
+        \;+\; \underbrace{\ell}_{[a+b,W)},
+   \qquad h\in[0,2^{a}),\ v\in[0,2^{b}),\ \ell\in[0,2^{\,W-a-b}).
+\end{equation}
+We write $n=\langle h\mid v\mid \ell\rangle$; the middle coordinate $v$ is ``the value the gadget sees''.
+
+\begin{definition}[Gadget and its interface contract]\label{def:interface}
+A \emph{gadget} of width $b$ is a unitary $U$ on $\C^{2^{b}}$. \emph{Placing} it at offset $a$ inside $W$
+wires gives $U^{(a,W)}=I_{2^{a}}\otimes U\otimes I_{2^{W-a-b}}$, whose action on~\eqref{eq:split} is
+\begin{equation}\label{eq:embed}
+   U^{(a,W)}\ket{\langle h\mid v\mid\ell\rangle}=\ket{\langle h\mid Uv\mid\ell\rangle}\qquad\text{for all }h,\ell .
+\end{equation}
+Its \emph{interface} is a partition of its window into input/output/ancilla wires $(\mathrm{In},\mathrm{Out},\mathrm{Anc})$
+together with a contract of the form
+\[
+   \forall\ \text{params},\ \forall\, x\ \text{on }\mathrm{In}:\quad
+   U\,\ket{x}_{\mathrm{In}}\ket{0}_{\mathrm{Anc}}=\ket{\varphi(x)}_{\mathrm{In}\cup\mathrm{Out}}\ket{0}_{\mathrm{Anc}} .
+\]
+The clause $\ket0_{\mathrm{Anc}}\mapsto\ket0_{\mathrm{Anc}}$ (\emph{ancilla-clean}) is what makes the gadget
+reusable and composable; it is a statement about the \emph{full} unitary, not just the output value.
+\end{definition}
+
+\subsection{Composition is interface matching}
+
+\begin{proposition}[Wiring lemma]\label{prop:wire}
+Let $G_1,G_2$ be gadgets placed at offsets $a_1,a_2$ in $W$ wires. If
+\[
+   \mathrm{Out}(G_1)\supseteq\mathrm{In}(G_2)\quad(\text{data flows }G_1\to G_2),
+   \qquad
+   \mathrm{Anc}(G_1),\mathrm{Anc}(G_2)\ \text{start and end in }\ket 0,
+\]
+and the windows overlap \emph{only} on those shared data wires, then $G_2^{(a_2,W)}G_1^{(a_1,W)}$ satisfies
+the composed contract $x\mapsto\varphi_2(\varphi_1(x))$.
+\end{proposition}
+
+\begin{proof}[Why it is true, and where the work is]
+By~\eqref{eq:embed} each factor acts only on its window's middle coordinate and is the identity on the
+disjoint complement, so the two actions commute except on the shared wires; on the shared wires the output
+of $G_1$ is, by its contract, exactly the input $G_2$ expects; the ancilla-clean clauses guarantee the
+$\ket0_{\mathrm{Anc}}$ hypothesis of $G_2$ holds after $G_1$. The proof is short \emph{once} the three
+side-conditions are in place; producing them for all parameters is the whole game.
+\end{proof}
+
+The three side-conditions are exactly the three difficulties of parametric verification:
+
+\begin{enumerate}[label=(\alph*),leftmargin=2em,itemsep=2pt]
+\item\textbf{Disjointness (a system of inequalities in the parameters).} ``The windows overlap only on the
+  shared wires'' is a conjunction of integer inequalities on the offsets, e.g.\ the accumulator
+  $[0,n)$, the lookup output $[n,2n)$, the address $[2n,2n{+}w)$ must satisfy $n\le 2n\le 2n{+}w\le W$ for
+  \emph{all} $n$. These are discharged by linear-arithmetic (\emph{Presburger}) reasoning, but they must be
+  \emph{carried as hypotheses} on every gadget lemma --- exactly the ``support'' conditions
+  ($g<w$, $\mathrm{rec}\,k\ne 0$, $\mathrm{rec}\,k\ne \mathrm{rec}\,k'$, \dots) that clutter real proofs.
+\item\textbf{Ancilla-clean (an invariant threaded through the whole circuit).} Each gadget must be shown to
+  restore its scratch to $\ket0$ (Example~\ref{ex:adder}); the composed circuit's correctness is an
+  \emph{induction} whose invariant is ``all ancillas are $\ket0$ at each cut''. Miss one dirty ancilla and
+  every downstream $\ket0_{\mathrm{Anc}}$ hypothesis is false --- the single most common way a large
+  reversible-circuit proof silently breaks.
+\item\textbf{The frame cast (a dependent-type / exponent-arithmetic obstruction).} This is the subtle one.
+  The type of an $W$-wire state is $\C^{2^{W}}$, but placing a gadget re-reads it as
+  $\C^{2^{a}}\otimes\C^{2^{b}}\otimes\C^{2^{W-a-b}}$. These are the \emph{same} space only because
+  $2^{W}=2^{a}\cdot2^{b}\cdot2^{W-a-b}$, which rests on $W=a+(b+(W{-}a{-}b))$ --- \emph{associativity of $+$},
+  a \emph{theorem}, not a syntactic identity. So the two types are equal only up to a canonical isomorphism
+  (a ``cast''), and every embedding pays it.
+\end{enumerate}
+
+\subsection{The frame cast, on four qubits}
+
+\begin{example}[Wiring an adder into a lookup, by hand]\label{ex:wire}
+Work in $W=4$ wires, split as address $[0,2)$ and output $[2,4)$: an index $n\in[0,16)$ is
+$n=A\cdot4+B$ with $A=\langle$wires $0,1\rangle\in[0,4)$ (place values $8,4$) and
+$B=\langle$wires $2,3\rangle\in[0,4)$ (place values $2,1$). Put a constant-adder $U_{+s}$ (mod $4$) on the
+address window and the QROM of Example~\ref{ex:qrom} on top:
+\[
+   U_{+s}^{(0,4)}\ket{\langle A\mid B\rangle}=\ket{\langle A{+}s\bmod4\mid B\rangle},\qquad
+   \mathrm{QROM}^{(0,4)}\ket{\langle A\mid 0\rangle}=\ket{\langle A\mid T[A]\rangle}.
+\]
+Wired in sequence, on the ancilla-clean input $B=0$,
+\[
+   \mathrm{QROM}\cdot U_{+s}\ \ket{\langle A\mid 0\rangle}
+   =\ \ket{\langle A{+}s\mid T[A{+}s]\rangle}.
+\]
+For $s=1$, $A=2$, $T=[3,1,2,0]$: adder gives $A'=3$; lookup gives $T[3]=0$; output
+$\langle3\mid0\rangle=3\cdot4+0=12=(1100)_2$. A reader can verify this $4$-qubit computation directly.
+The \emph{interface match} used is $\mathrm{Out}(U_{+s})=\{$wires $0,1\}=\mathrm{In}(\mathrm{QROM})$, and the
+\emph{ancilla-clean} input is $B=\ket{00}$.
+
+Now move both gadgets to offset $a=1$ in a $W=5$-wire register (one control wire on top). The split becomes
+$n=\langle h\mid v\mid\ell\rangle$ with $h\in[0,2^{1})$, $v\in[0,2^{2})$ (still the address),
+$\ell\in[0,2^{2})$. Nothing about the gadgets changed, yet the \emph{type} did:
+$\C^{2^{5}}$ must now be read as $\C^{2^{1}}\!\otimes\C^{2^{2}}\!\otimes\C^{2^{2}}$, using
+$5=1+(2+2)$ versus $(1+2)+2$. That associativity is the frame cast; the gadget's correctness lemma, proved
+at width $2$, is transported to width $5$ by composing it with this cast.
+\end{example}
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}
+\begin{yquant}[operator/separation=2mm]
+  qubit {ctrl (offset $0$)} k;
+  qubit {addr $A$ ($[1,3)$)} a;
+  qubit {out $B=\ket{00}$ ($[3,5)$)} b;
+  box {$U_{+s}$} a;
+  box {QROM $T$} b | a;
+  output {$A+s$} a;
+  output {$T[A+s]$} b;
+\end{yquant}
+\end{tikzpicture}
+\caption{\textbf{Two gadgets wired at offset $1$.} The adder's output wires \emph{are} the QROM's address
+wires (interface match); the output register enters $\ket{00}$ (ancilla-clean). Embedding both at offset $1$
+in the larger register is where the exponent-associativity ``frame cast'' of Prop.~\ref{prop:wire}(c) is paid.}
+\label{fig:wire}
+\end{figure}
+
+\subsection{How a proof assistant tames it}
+
+The three difficulties are handled by three reusable devices, each provable \emph{once} and applied everywhere:
+
+\begin{itemize}[leftmargin=1.4em,itemsep=3pt]
+\item\textbf{A single split/combine lemma} realizing~\eqref{eq:split}: a bijection
+  $[0,2^{a})\times[0,2^{b})\times[0,2^{W-a-b})\to[0,2^{W})$, $\langle h\mid v\mid\ell\rangle$, together with
+  its inverse (the ``bit-slice''). Every embedding~\eqref{eq:embed} is stated through it, so a gadget lemma
+  proved at width $b$ is \emph{transported} to any offset by rewriting along one arithmetic equality
+  $W=a+b+(W{-}a{-}b)$. In practice one avoids brittle dependent-type casts by \emph{substituting}
+  $W:=a+b+c$ from the start (introducing fresh $c=W-a-b$ as a genuine parameter), which turns the
+  associativity into a \emph{definitional} equality and eliminates the cast entirely --- the single most
+  useful trick for keeping the wiring proofs short.
+\item\textbf{Support/commutation lemmas} of the form ``a gate on wire $g$ commutes with a gate on wire
+  $g'\ne g$'' and ``a projector on a $\ket0$-held wire drops through a partial trace''. These discharge the
+  disjointness side-conditions~(a) generically, given the parameter inequalities (proved by
+  \emph{omega}/Presburger). They are the reusable core: one proves ``disjoint wires commute'' once and folds
+  it over the whole gadget.
+\item\textbf{A carried invariant} $\mathsf{Clean}(\text{state})\equiv$ ``every ancilla is $\ket0$'', threaded
+  through the composition induction (b). Each gadget lemma has the shape
+  $\mathsf{Clean}\Rightarrow(\text{value correct}\ \wedge\ \mathsf{Clean})$, so the induction closes.
+\end{itemize}
+
+\begin{keybox}
+\noindent\textbf{The moral.} Individually the gadgets are easy; the difficulty of a machine-checked proof at
+scale is almost entirely \emph{index bookkeeping} --- placing each wire at a parametric offset, proving the
+offsets never collide, transporting each gadget lemma across a frame cast, and never letting an ancilla go
+dirty. The mathematics that makes this tractable is not new physics but a disciplined \emph{coordinate
+algebra}~\eqref{eq:split}--\eqref{eq:embed} plus three reusable lemmas (split/combine, disjoint-commute,
+clean-invariant). The QFT/measurement interface (Example~\ref{ex:scqft}) is the same story with one extra
+wire type: a \emph{classical} bit produced by a measurement, wired forward to control a rotation --- so the
+``clean ancilla'' invariant is joined by a ``this wire is now classical/diagonal'' invariant that must
+likewise be threaded and must land on a $\ket1$-carrying wire (the trap of Example~\ref{ex:scqft}).
+\end{keybox}
+
+%==================================================================================================
+\section{What it takes to machine-check the whole thing (logical level)}
+%==================================================================================================
+
+A complete logical-level formal proof --- ignoring the QEC layer --- must discharge exactly the
+lemmas above. It splits into a \emph{semantic} half (the circuit computes what we claim) and an
+\emph{analytic / number-theoretic} half (the claimed function suffices to factor). Here is the
+checklist, with difficulty, for a proof assistant.
+
+\begin{enumerate}[label=\textbf{V\arabic*.},leftmargin=2.6em]
+\item \textbf{Gadget semantics.} Each arithmetic circuit realizes its stated map on basis states:
+  \begin{itemize}[nosep]
+    \item the ripple-carry adder computes $t\mathrel{+}=s$ (Lemma~\ref{lem:adder}) and
+      \emph{clears its ancillae} --- the load-bearing part is full reversibility, not just the value;
+    \item the QROM lookup computes $\ket a\ket0\mapsto\ket a\ket{T[a]}$ (Def.~\ref{def:qrom}), and
+      the measurement-based uncompute restores $\ket0$;
+    \item the two scaled additions realize controlled modular multiply and \emph{clear} the input
+      register (Lemma~\ref{lem:mult}).
+  \end{itemize}
+  \emph{Difficulty:} bounded but voluminous --- exact reversible-circuit reasoning.
+\item \textbf{Coset correctness.} A non-modular adder acts as modular addition on Def.~\ref{def:coset}
+  up to the boundary terms (Lemma~\ref{lem:coset}). \emph{Difficulty:} a clean induction on the comb.
+\item \textbf{Deviation bound.} Per-addition deviation $\le n/(\wsep 2^{\wpad})$ plus subadditivity
+  give $\varepsilon\approx10^{-7}$ (Lemma~\ref{lem:deviation}). \emph{Difficulty:} an accounting lemma;
+  subadditivity is the reusable core.
+\item \textbf{Masking inequality (Problem~A).} Trace distance $\le2\sqrt\varepsilon$ between the
+  actual and ideal states (Theorem~\ref{thm:masking}). \emph{Difficulty:} the single genuinely
+  analytic step; a subvector-dot-product / fidelity argument.
+\item \textbf{Semi-classical $=$ coherent QFT.} The measure-and-feed-forward QFT
+  (Trick~\ref{trick:scqft}) has the same output distribution as the ideal coherent QFT
+  \emph{(deferred measurement / Griffiths--Niu)}. \emph{Difficulty:} moderate; a disjoint-wire
+  commutation of the measurements past the mixing gates. \hi{Caveat:} model the recycled control wire
+  faithfully --- it must carry the phase-kicked state, \emph{not} be reset to $\ket0$ before the
+  feed-forward phases, or those phases (a controlled-phase on a $\ket0$ target) vanish and the model
+  silently becomes degenerate.
+\item \textbf{Recovery (Problem~B).} The lattice post-processing returns $d$ w.p.\ $>99\%$
+  (Theorem~\ref{thm:recover}). \emph{Difficulty:} a self-contained lattice statement; the efficient
+  LLL step is delegated (as the paper does).
+\item \textbf{Expected repetitions (Problem~C).} $O(1)$ runs (Theorem~\ref{thm:reps}).
+  \emph{Difficulty:} elementary.
+\item \textbf{Resource ledger.} The Toffoli / qubit / depth formulas~\eqref{eq:LAC}--\eqref{eq:depth}
+  equal the \emph{literal} counts of the built circuit --- not a hand-quoted numeral.
+  \emph{Difficulty:} bounded, but must count the real object.
+\end{enumerate}
+
+\begin{keybox}
+\noindent\textbf{Separation of concerns.} V1--V3, V5, V8 are \emph{semantic} (about the circuit);
+V4, V6, V7 are \emph{analytic / number-theoretic} (about why the function suffices). The three
+analytic pieces V4/V6/V7 are exactly Problems A/B/C of the companion note and are independent ---
+solvable in any order. Correctness needs \emph{all} of V1--V7; the \emph{resource} claim
+of~\eqref{eq:headline} needs V8 on top, over the \emph{same} circuit.
+\end{keybox}
+
+\paragraph{Scope note.} These notes stop at the logical (abstract-circuit-model) layer. The
+title's physical numbers additionally require the surface-code spacetime layout, magic-state
+distillation error, and topological error of \S2.10--2.14 of the paper --- an entire second
+verification effort, deliberately out of scope here.
+
+\end{document}

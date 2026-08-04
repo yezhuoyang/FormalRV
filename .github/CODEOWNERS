@@ -1,0 +1,34 @@
+# CODEOWNERS — the out-of-band approval boundary for FormalRV.
+#
+# Purpose (see REFACTOR_PLAN_SPEC_DRIVEN.md B1.3 and ARCHITECTURE.md §3): the
+# anti-cheat guarantee requires that the FROZEN algorithm boundary (program
+# syntax, operation signatures, AST, semantics `denote`, precondition `ShorPre`,
+# success/postcondition `ShorPost`, config validity, and the AlgorithmManifest)
+# can only change with review by a party who is NOT the agent authoring the proof.
+# A digest alone is an audit *trail*, not a *control*; this file is the control.
+#
+# The owner below is the human maintainer — deliberately out-of-band relative to
+# the proving agents. Replace/extend with a dedicated review team if desired, but
+# the reviewer of a frozen-boundary change must never be the same party that wrote
+# the proof PR under review.
+
+# ── Default: everything is reviewable by the maintainer ──────────────────────
+*                                               @yezhuoyang
+
+# ── FROZEN algorithm boundary (greenfield paths, pre-declared) ───────────────
+# Created during Phase 1A; owning them now means they are protected on creation.
+/FormalRV/ShorLanguage/                         @yezhuoyang
+/FormalRV/Shor/Program/                         @yezhuoyang
+/FormalRV/Shor/Specification/                   @yezhuoyang
+
+# ── Existing headline / audit / enforcement surfaces ─────────────────────────
+/FormalRV/Audit/HEADLINES.lean                  @yezhuoyang
+/FormalRV/Verifier/                             @yezhuoyang
+/scripts/check_layering.py                      @yezhuoyang
+
+# ── Governing documents (architecture / plan / vocabulary / claims ledger) ───
+/ARCHITECTURE.md                                @yezhuoyang
+/REFACTOR_PLAN_SPEC_DRIVEN.md                    @yezhuoyang
+/GLOSSARY.md                                    @yezhuoyang
+/claims.yaml                                    @yezhuoyang
+/.github/CODEOWNERS                             @yezhuoyang

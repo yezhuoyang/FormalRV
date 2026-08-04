@@ -397,3 +397,5 @@ theorem gidney25_approx_periodic_normalized_of_witness
 #verify_clean gidney25_approx_periodic_normalized_of_witness
 
 end FormalRV.CFS
+
+#verify_clean FormalRV.CFS.two_mul_le_two_pow_of_lt

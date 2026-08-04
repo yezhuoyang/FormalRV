@@ -192,3 +192,5 @@ theorem short_dlp_prob_bound_of_phase_bounds (m â„“ : Nat) (x_reg y_reg : Nat â†
 #verify_clean short_dlp_prob_bound_of_phase_bounds
 
 end FormalRV.CFS
+
+#verify_clean FormalRV.CFS.qpe_prob_2d_nonneg

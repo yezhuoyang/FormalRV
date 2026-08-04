@@ -166,3 +166,6 @@ example : ∃ ainvss : Nat → Nat → Nat, ∀ j : Fin 1, ∀ k, k < 1 →
 #verify_clean gidney25TruncModexp_normalized_bound_of_assumption_of_residueCoprime
 
 end FormalRV.CFS
+
+#verify_clean FormalRV.CFS.natInvModP_lt
+#verify_clean FormalRV.CFS.natInvModP_mul

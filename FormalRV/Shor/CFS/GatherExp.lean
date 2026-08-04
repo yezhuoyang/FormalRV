@@ -275,3 +275,15 @@ theorem gatherExp_involution (M rBase dimBase : Nat) (hdisj : dimBase + M < rBas
 #verify_clean gatherExp_involution
 
 end FormalRV.CFS
+
+#verify_clean FormalRV.CFS.swap_apply
+#verify_clean FormalRV.CFS.swap_at_a
+#verify_clean FormalRV.CFS.swap_at_b
+#verify_clean FormalRV.CFS.swap_at_other
+#verify_clean FormalRV.CFS.swap_involution
+#verify_clean FormalRV.CFS.swap_wellTyped
+#verify_clean FormalRV.CFS.applyNat_gatherExp
+#verify_clean FormalRV.CFS.swap_pair_ne
+#verify_clean FormalRV.CFS.gatherFold_outside
+#verify_clean FormalRV.CFS.gatherFold_at_dimBase
+#verify_clean FormalRV.CFS.gatherFold_at_rBase

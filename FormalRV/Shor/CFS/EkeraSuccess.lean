@@ -87,6 +87,26 @@ theorem ekeraBalancedFactor_le_one (Δ t τ : ℕ) : ekeraBalancedFactor Δ t τ
   have h : (0 : ℝ) < (2 : ℝ) ^ ((Δ : ℤ) - 2 * ((t : ℤ) - 1) - (τ : ℤ)) := by positivity
   linarith
 
+/-! ### Positivity — what a JOINT WITNESS needs
+
+Both factors are `max 0 (…)`, so `_nonneg` is free and says nothing: a capstone carrying
+`0 < idealFloor` together with `idealFloor ≤ ekeraGoodFactor τ * ekeraBalancedFactor Δ t τ` is
+VACUOUS unless the product is provably positive.  The two lemmas below are exactly what closes that
+gap, and neither existed before 2026-07-29 — the file had `_nonneg`, `_le_one` and
+`ekeraGoodFactor_ge`, none of which give strict positivity.  They are stated at the general
+hypothesis (not at a witness) so both papers can use them. -/
+
+/-- **★ Factor 2 is POSITIVE exactly when the balanced exponent is negative**, i.e.
+`Δ < 2(t−1) + τ`.  That inequality is the Ekerå-2023 Lemma-2 regime condition; below it the lemma
+gives no information and the factor is genuinely `0`, so this is an iff-shaped fact stated in the
+direction a witness needs. -/
+theorem ekeraBalancedFactor_pos (Δ t τ : ℕ)
+    (h : (Δ : ℤ) - 2 * ((t : ℤ) - 1) - (τ : ℤ) < 0) : 0 < ekeraBalancedFactor Δ t τ := by
+  refine lt_of_lt_of_le ?_ (le_max_right 0 _)
+  have h1 : (2 : ℝ) ^ ((Δ : ℤ) - 2 * ((t : ℤ) - 1) - (τ : ℤ)) < 1 :=
+    zpow_lt_one_of_neg₀ (by norm_num) h
+  linarith
+
 /-- **Amplification (Ekerå 2023 Cor 1 / Table 1 spirit).**  Factor 1 converges exponentially to `1`:
     `ekeraGoodFactor τ ≥ 1 − 3/2^τ` for all `τ`.  (The three subtracted trigamma terms are each
     `≤ 1/2^τ`.)  This is why the per-run success can be driven to `1 − 10^{-10}` — the qualitative
@@ -107,6 +127,20 @@ theorem ekeraGoodFactor_ge (τ : ℕ) :
     one_div_le_one_div_of_le hupos (by nlinarith [hu1', hupos, mul_pos hupos hupos])
   have h3 : (3 : ℝ) / u = 1 / u + 1 / u + 1 / u := by ring
   linarith [t1, t2, h3]
+
+/-- **★ Factor 1 is POSITIVE once `τ ≥ 2`.**  Immediate from `ekeraGoodFactor_ge`: the bound
+`1 − 3/2^τ` is already positive at `τ = 2` (`1 − 3/4 = 1/4`).  At `τ = 1` the *bound* is negative
+(`−1/2`) even though the factor itself is `≈ 0.354`, so `τ ≥ 2` is the honest hypothesis for this
+route rather than the sharpest possible one. -/
+theorem ekeraGoodFactor_pos (τ : ℕ) (hτ : 2 ≤ τ) : 0 < ekeraGoodFactor τ := by
+  refine lt_of_lt_of_le ?_ (ekeraGoodFactor_ge τ)
+  have h4 : (4 : ℝ) ≤ (2 : ℝ) ^ τ := by
+    calc (4 : ℝ) = (2 : ℝ) ^ 2 := by norm_num
+      _ ≤ (2 : ℝ) ^ τ := by
+          exact pow_le_pow_right₀ (by norm_num) hτ
+  have hpos : (0 : ℝ) < (2 : ℝ) ^ τ := by positivity
+  rw [sub_pos, div_lt_one hpos]
+  linarith
 
 /-! ## §2. The two-factor combination — the logical core of Ekerå 2023 Theorem 1. -/
 
@@ -225,3 +259,11 @@ theorem ekera_success_to_factors (S : EkeraDLPSuccess) (p q d N : ℕ)
 #verify_clean ekera_success_to_factors
 
 end FormalRV.CFS
+
+#verify_clean FormalRV.CFS.ekeraGoodFactor_nonneg
+#verify_clean FormalRV.CFS.ekeraBalancedFactor_nonneg
+#verify_clean FormalRV.CFS.ekeraGoodFactor_le_one
+#verify_clean FormalRV.CFS.ekeraBalancedFactor_le_one
+#verify_clean FormalRV.CFS.ekeraBalancedFactor_pos
+#verify_clean FormalRV.CFS.ekeraGoodFactor_pos
+#verify_clean FormalRV.CFS.EkeraDLPSuccess

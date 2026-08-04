@@ -1,0 +1,2 @@
+@0cy  decode_syndrome  rounds=ZZZ*QQQ  [q[0]]
+@100cy  measure  basis=0  [q[0]]

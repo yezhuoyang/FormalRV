@@ -353,3 +353,7 @@ theorem weldedSepGoodMass_ge
 #verify_clean weldedSepGoodMass_ge
 
 end FormalRV.CFS
+
+#verify_clean FormalRV.CFS.two_zpow_add_ascii
+#verify_clean FormalRV.CFS.weldedMarginalPlus_nonneg
+#verify_clean FormalRV.CFS.WeldedDirectPlusMaskingA2PerOutcome

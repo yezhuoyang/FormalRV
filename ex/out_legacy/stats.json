@@ -1,0 +1,2911 @@
+{
+  "verdict": "fail",
+  "total_runtime_us": 16,
+  "num_ops": 3,
+  "error_count": 1,
+  "errors_by_kind": {
+    "TokenUnavailable": 1
+  },
+  "resources": [
+    {
+      "id": "data[0]",
+      "kind": "data_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "data[1]",
+      "kind": "data_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "data[2]",
+      "kind": "data_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "data[3]",
+      "kind": "data_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "data[4]",
+      "kind": "data_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "data[5]",
+      "kind": "data_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "data[6]",
+      "kind": "data_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "data[7]",
+      "kind": "data_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "data[8]",
+      "kind": "data_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "data[9]",
+      "kind": "data_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "data[10]",
+      "kind": "data_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "data[11]",
+      "kind": "data_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "data[12]",
+      "kind": "data_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "data[13]",
+      "kind": "data_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "data[14]",
+      "kind": "data_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "data[15]",
+      "kind": "data_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "data[16]",
+      "kind": "data_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "data[17]",
+      "kind": "data_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "data[18]",
+      "kind": "data_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "data[19]",
+      "kind": "data_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "data[20]",
+      "kind": "data_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "data[21]",
+      "kind": "data_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "data[22]",
+      "kind": "data_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "data[23]",
+      "kind": "data_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "data[24]",
+      "kind": "data_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "data[25]",
+      "kind": "data_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "data[26]",
+      "kind": "data_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "data[27]",
+      "kind": "data_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "data[28]",
+      "kind": "data_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "data[29]",
+      "kind": "data_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "data[30]",
+      "kind": "data_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "data[31]",
+      "kind": "data_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "data[32]",
+      "kind": "data_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "data[33]",
+      "kind": "data_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "data[34]",
+      "kind": "data_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "data[35]",
+      "kind": "data_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "data[36]",
+      "kind": "data_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "data[37]",
+      "kind": "data_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "data[38]",
+      "kind": "data_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "data[39]",
+      "kind": "data_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "data[40]",
+      "kind": "data_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "data[41]",
+      "kind": "data_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "data[42]",
+      "kind": "data_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "data[43]",
+      "kind": "data_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "data[44]",
+      "kind": "data_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "data[45]",
+      "kind": "data_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "data[46]",
+      "kind": "data_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "data[47]",
+      "kind": "data_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "data[48]",
+      "kind": "data_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "data[49]",
+      "kind": "data_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "data[50]",
+      "kind": "data_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "data[51]",
+      "kind": "data_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "data[52]",
+      "kind": "data_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "data[53]",
+      "kind": "data_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "data[54]",
+      "kind": "data_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "data[55]",
+      "kind": "data_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "data[56]",
+      "kind": "data_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "data[57]",
+      "kind": "data_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "data[58]",
+      "kind": "data_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "data[59]",
+      "kind": "data_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "data[60]",
+      "kind": "data_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "data[61]",
+      "kind": "data_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "data[62]",
+      "kind": "data_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "data[63]",
+      "kind": "data_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "data[64]",
+      "kind": "data_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "data[65]",
+      "kind": "data_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "data[66]",
+      "kind": "data_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "data[67]",
+      "kind": "data_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "data[68]",
+      "kind": "data_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "data[69]",
+      "kind": "data_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "data[70]",
+      "kind": "data_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "data[71]",
+      "kind": "data_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "data[72]",
+      "kind": "data_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "data[73]",
+      "kind": "data_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "data[74]",
+      "kind": "data_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "data[75]",
+      "kind": "data_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "data[76]",
+      "kind": "data_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "data[77]",
+      "kind": "data_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "data[78]",
+      "kind": "data_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "data[79]",
+      "kind": "data_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "data[80]",
+      "kind": "data_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "data[81]",
+      "kind": "data_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "data[82]",
+      "kind": "data_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "data[83]",
+      "kind": "data_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "data[84]",
+      "kind": "data_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "data[85]",
+      "kind": "data_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "data[86]",
+      "kind": "data_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "data[87]",
+      "kind": "data_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "data[88]",
+      "kind": "data_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "data[89]",
+      "kind": "data_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "data[90]",
+      "kind": "data_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "data[91]",
+      "kind": "data_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "data[92]",
+      "kind": "data_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "data[93]",
+      "kind": "data_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "data[94]",
+      "kind": "data_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "data[95]",
+      "kind": "data_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "data[96]",
+      "kind": "data_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "data[97]",
+      "kind": "data_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "data[98]",
+      "kind": "data_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "data[99]",
+      "kind": "data_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "anc[0]",
+      "kind": "helper_qubit",
+      "capacity": 1,
+      "peak_usage": 1,
+      "utilization": 0.0625
+    },
+    {
+      "id": "anc[1]",
+      "kind": "helper_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "anc[2]",
+      "kind": "helper_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "anc[3]",
+      "kind": "helper_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "anc[4]",
+      "kind": "helper_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "anc[5]",
+      "kind": "helper_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "anc[6]",
+      "kind": "helper_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "anc[7]",
+      "kind": "helper_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "anc[8]",
+      "kind": "helper_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "anc[9]",
+      "kind": "helper_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "anc[10]",
+      "kind": "helper_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "anc[11]",
+      "kind": "helper_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "anc[12]",
+      "kind": "helper_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "anc[13]",
+      "kind": "helper_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "anc[14]",
+      "kind": "helper_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "anc[15]",
+      "kind": "helper_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "anc[16]",
+      "kind": "helper_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "anc[17]",
+      "kind": "helper_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "anc[18]",
+      "kind": "helper_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "anc[19]",
+      "kind": "helper_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "anc[20]",
+      "kind": "helper_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "anc[21]",
+      "kind": "helper_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "anc[22]",
+      "kind": "helper_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "anc[23]",
+      "kind": "helper_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "anc[24]",
+      "kind": "helper_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "anc[25]",
+      "kind": "helper_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "anc[26]",
+      "kind": "helper_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "anc[27]",
+      "kind": "helper_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "anc[28]",
+      "kind": "helper_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "anc[29]",
+      "kind": "helper_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "anc[30]",
+      "kind": "helper_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "anc[31]",
+      "kind": "helper_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "anc[32]",
+      "kind": "helper_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "anc[33]",
+      "kind": "helper_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "anc[34]",
+      "kind": "helper_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "anc[35]",
+      "kind": "helper_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "anc[36]",
+      "kind": "helper_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "anc[37]",
+      "kind": "helper_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "anc[38]",
+      "kind": "helper_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "anc[39]",
+      "kind": "helper_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "anc[40]",
+      "kind": "helper_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "anc[41]",
+      "kind": "helper_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "anc[42]",
+      "kind": "helper_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "anc[43]",
+      "kind": "helper_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "anc[44]",
+      "kind": "helper_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "anc[45]",
+      "kind": "helper_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "anc[46]",
+      "kind": "helper_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "anc[47]",
+      "kind": "helper_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "anc[48]",
+      "kind": "helper_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "anc[49]",
+      "kind": "helper_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "anc[50]",
+      "kind": "helper_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "anc[51]",
+      "kind": "helper_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "anc[52]",
+      "kind": "helper_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "anc[53]",
+      "kind": "helper_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "anc[54]",
+      "kind": "helper_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "anc[55]",
+      "kind": "helper_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "anc[56]",
+      "kind": "helper_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "anc[57]",
+      "kind": "helper_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "anc[58]",
+      "kind": "helper_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "anc[59]",
+      "kind": "helper_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "anc[60]",
+      "kind": "helper_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "anc[61]",
+      "kind": "helper_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "anc[62]",
+      "kind": "helper_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "anc[63]",
+      "kind": "helper_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "anc[64]",
+      "kind": "helper_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "anc[65]",
+      "kind": "helper_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "anc[66]",
+      "kind": "helper_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "anc[67]",
+      "kind": "helper_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "anc[68]",
+      "kind": "helper_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "anc[69]",
+      "kind": "helper_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "anc[70]",
+      "kind": "helper_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "anc[71]",
+      "kind": "helper_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "anc[72]",
+      "kind": "helper_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "anc[73]",
+      "kind": "helper_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "anc[74]",
+      "kind": "helper_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "anc[75]",
+      "kind": "helper_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "anc[76]",
+      "kind": "helper_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "anc[77]",
+      "kind": "helper_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "anc[78]",
+      "kind": "helper_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "anc[79]",
+      "kind": "helper_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "anc[80]",
+      "kind": "helper_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "anc[81]",
+      "kind": "helper_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "anc[82]",
+      "kind": "helper_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "anc[83]",
+      "kind": "helper_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "anc[84]",
+      "kind": "helper_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "anc[85]",
+      "kind": "helper_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "anc[86]",
+      "kind": "helper_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "anc[87]",
+      "kind": "helper_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "anc[88]",
+      "kind": "helper_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "anc[89]",
+      "kind": "helper_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "anc[90]",
+      "kind": "helper_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "anc[91]",
+      "kind": "helper_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "anc[92]",
+      "kind": "helper_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "anc[93]",
+      "kind": "helper_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "anc[94]",
+      "kind": "helper_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "anc[95]",
+      "kind": "helper_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "anc[96]",
+      "kind": "helper_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "anc[97]",
+      "kind": "helper_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "anc[98]",
+      "kind": "helper_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "anc[99]",
+      "kind": "helper_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "factory[0]",
+      "kind": "factory_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "factory[1]",
+      "kind": "factory_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "factory[2]",
+      "kind": "factory_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "factory[3]",
+      "kind": "factory_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "factory[4]",
+      "kind": "factory_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "factory[5]",
+      "kind": "factory_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "factory[6]",
+      "kind": "factory_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "factory[7]",
+      "kind": "factory_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "factory[8]",
+      "kind": "factory_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "factory[9]",
+      "kind": "factory_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "factory[10]",
+      "kind": "factory_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "factory[11]",
+      "kind": "factory_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "factory[12]",
+      "kind": "factory_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "factory[13]",
+      "kind": "factory_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "factory[14]",
+      "kind": "factory_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "factory[15]",
+      "kind": "factory_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "factory[16]",
+      "kind": "factory_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "factory[17]",
+      "kind": "factory_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "factory[18]",
+      "kind": "factory_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "factory[19]",
+      "kind": "factory_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "factory[20]",
+      "kind": "factory_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "factory[21]",
+      "kind": "factory_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "factory[22]",
+      "kind": "factory_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "factory[23]",
+      "kind": "factory_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "factory[24]",
+      "kind": "factory_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "factory[25]",
+      "kind": "factory_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "factory[26]",
+      "kind": "factory_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "factory[27]",
+      "kind": "factory_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "factory[28]",
+      "kind": "factory_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "factory[29]",
+      "kind": "factory_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "factory[30]",
+      "kind": "factory_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "factory[31]",
+      "kind": "factory_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "factory[32]",
+      "kind": "factory_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "factory[33]",
+      "kind": "factory_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "factory[34]",
+      "kind": "factory_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "factory[35]",
+      "kind": "factory_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "factory[36]",
+      "kind": "factory_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "factory[37]",
+      "kind": "factory_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "factory[38]",
+      "kind": "factory_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "factory[39]",
+      "kind": "factory_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "factory[40]",
+      "kind": "factory_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "factory[41]",
+      "kind": "factory_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "factory[42]",
+      "kind": "factory_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "factory[43]",
+      "kind": "factory_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "factory[44]",
+      "kind": "factory_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "factory[45]",
+      "kind": "factory_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "factory[46]",
+      "kind": "factory_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "factory[47]",
+      "kind": "factory_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "factory[48]",
+      "kind": "factory_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "factory[49]",
+      "kind": "factory_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "factory[50]",
+      "kind": "factory_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "factory[51]",
+      "kind": "factory_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "factory[52]",
+      "kind": "factory_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "factory[53]",
+      "kind": "factory_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "factory[54]",
+      "kind": "factory_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "factory[55]",
+      "kind": "factory_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "factory[56]",
+      "kind": "factory_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "factory[57]",
+      "kind": "factory_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "factory[58]",
+      "kind": "factory_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "factory[59]",
+      "kind": "factory_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "factory[60]",
+      "kind": "factory_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "factory[61]",
+      "kind": "factory_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "factory[62]",
+      "kind": "factory_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "factory[63]",
+      "kind": "factory_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "factory[64]",
+      "kind": "factory_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "factory[65]",
+      "kind": "factory_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "factory[66]",
+      "kind": "factory_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "factory[67]",
+      "kind": "factory_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "factory[68]",
+      "kind": "factory_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "factory[69]",
+      "kind": "factory_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "factory[70]",
+      "kind": "factory_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "factory[71]",
+      "kind": "factory_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "factory[72]",
+      "kind": "factory_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "factory[73]",
+      "kind": "factory_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "factory[74]",
+      "kind": "factory_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "factory[75]",
+      "kind": "factory_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "factory[76]",
+      "kind": "factory_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "factory[77]",
+      "kind": "factory_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "factory[78]",
+      "kind": "factory_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "factory[79]",
+      "kind": "factory_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "factory[80]",
+      "kind": "factory_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "factory[81]",
+      "kind": "factory_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "factory[82]",
+      "kind": "factory_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "factory[83]",
+      "kind": "factory_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "factory[84]",
+      "kind": "factory_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "factory[85]",
+      "kind": "factory_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "factory[86]",
+      "kind": "factory_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "factory[87]",
+      "kind": "factory_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "factory[88]",
+      "kind": "factory_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "factory[89]",
+      "kind": "factory_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "factory[90]",
+      "kind": "factory_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "factory[91]",
+      "kind": "factory_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "factory[92]",
+      "kind": "factory_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "factory[93]",
+      "kind": "factory_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "factory[94]",
+      "kind": "factory_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "factory[95]",
+      "kind": "factory_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "factory[96]",
+      "kind": "factory_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "factory[97]",
+      "kind": "factory_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "factory[98]",
+      "kind": "factory_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "factory[99]",
+      "kind": "factory_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "routing[0]",
+      "kind": "routing_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "routing[1]",
+      "kind": "routing_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "routing[2]",
+      "kind": "routing_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "routing[3]",
+      "kind": "routing_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "routing[4]",
+      "kind": "routing_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "routing[5]",
+      "kind": "routing_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "routing[6]",
+      "kind": "routing_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "routing[7]",
+      "kind": "routing_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "routing[8]",
+      "kind": "routing_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "routing[9]",
+      "kind": "routing_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "routing[10]",
+      "kind": "routing_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "routing[11]",
+      "kind": "routing_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "routing[12]",
+      "kind": "routing_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "routing[13]",
+      "kind": "routing_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "routing[14]",
+      "kind": "routing_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "routing[15]",
+      "kind": "routing_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "routing[16]",
+      "kind": "routing_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "routing[17]",
+      "kind": "routing_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "routing[18]",
+      "kind": "routing_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "routing[19]",
+      "kind": "routing_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "routing[20]",
+      "kind": "routing_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "routing[21]",
+      "kind": "routing_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "routing[22]",
+      "kind": "routing_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "routing[23]",
+      "kind": "routing_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "routing[24]",
+      "kind": "routing_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "routing[25]",
+      "kind": "routing_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "routing[26]",
+      "kind": "routing_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "routing[27]",
+      "kind": "routing_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "routing[28]",
+      "kind": "routing_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "routing[29]",
+      "kind": "routing_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "routing[30]",
+      "kind": "routing_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "routing[31]",
+      "kind": "routing_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "routing[32]",
+      "kind": "routing_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "routing[33]",
+      "kind": "routing_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "routing[34]",
+      "kind": "routing_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "routing[35]",
+      "kind": "routing_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "routing[36]",
+      "kind": "routing_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "routing[37]",
+      "kind": "routing_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "routing[38]",
+      "kind": "routing_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "routing[39]",
+      "kind": "routing_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "routing[40]",
+      "kind": "routing_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "routing[41]",
+      "kind": "routing_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "routing[42]",
+      "kind": "routing_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "routing[43]",
+      "kind": "routing_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "routing[44]",
+      "kind": "routing_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "routing[45]",
+      "kind": "routing_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "routing[46]",
+      "kind": "routing_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "routing[47]",
+      "kind": "routing_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "routing[48]",
+      "kind": "routing_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "routing[49]",
+      "kind": "routing_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "routing[50]",
+      "kind": "routing_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "routing[51]",
+      "kind": "routing_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "routing[52]",
+      "kind": "routing_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "routing[53]",
+      "kind": "routing_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "routing[54]",
+      "kind": "routing_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "routing[55]",
+      "kind": "routing_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "routing[56]",
+      "kind": "routing_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "routing[57]",
+      "kind": "routing_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "routing[58]",
+      "kind": "routing_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "routing[59]",
+      "kind": "routing_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "routing[60]",
+      "kind": "routing_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "routing[61]",
+      "kind": "routing_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "routing[62]",
+      "kind": "routing_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "routing[63]",
+      "kind": "routing_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "routing[64]",
+      "kind": "routing_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "routing[65]",
+      "kind": "routing_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "routing[66]",
+      "kind": "routing_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "routing[67]",
+      "kind": "routing_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "routing[68]",
+      "kind": "routing_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "routing[69]",
+      "kind": "routing_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "routing[70]",
+      "kind": "routing_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "routing[71]",
+      "kind": "routing_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "routing[72]",
+      "kind": "routing_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "routing[73]",
+      "kind": "routing_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "routing[74]",
+      "kind": "routing_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "routing[75]",
+      "kind": "routing_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "routing[76]",
+      "kind": "routing_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "routing[77]",
+      "kind": "routing_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "routing[78]",
+      "kind": "routing_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "routing[79]",
+      "kind": "routing_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "routing[80]",
+      "kind": "routing_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "routing[81]",
+      "kind": "routing_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "routing[82]",
+      "kind": "routing_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "routing[83]",
+      "kind": "routing_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "routing[84]",
+      "kind": "routing_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "routing[85]",
+      "kind": "routing_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "routing[86]",
+      "kind": "routing_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "routing[87]",
+      "kind": "routing_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "routing[88]",
+      "kind": "routing_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "routing[89]",
+      "kind": "routing_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "routing[90]",
+      "kind": "routing_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "routing[91]",
+      "kind": "routing_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "routing[92]",
+      "kind": "routing_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "routing[93]",
+      "kind": "routing_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "routing[94]",
+      "kind": "routing_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "routing[95]",
+      "kind": "routing_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "routing[96]",
+      "kind": "routing_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "routing[97]",
+      "kind": "routing_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "routing[98]",
+      "kind": "routing_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "routing[99]",
+      "kind": "routing_qubit",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "gate.CNOT.parallel",
+      "kind": "control_channel",
+      "capacity": 1,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "gate.H.parallel",
+      "kind": "control_channel",
+      "capacity": 4,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "gate.measure.parallel",
+      "kind": "control_channel",
+      "capacity": 4,
+      "peak_usage": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "gate.request_ancilla.parallel",
+      "kind": "control_channel",
+      "capacity": 100,
+      "peak_usage": 1,
+      "utilization": 0.000625
+    }
+  ],
+  "zones": [
+    {
+      "id": "data",
+      "kind": "data_qubit",
+      "count": 100,
+      "peak_busy": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "anc",
+      "kind": "helper_qubit",
+      "count": 100,
+      "peak_busy": 1,
+      "utilization": 0.000625
+    },
+    {
+      "id": "factory",
+      "kind": "factory_qubit",
+      "count": 100,
+      "peak_busy": 0,
+      "utilization": 0.0
+    },
+    {
+      "id": "routing",
+      "kind": "routing_qubit",
+      "count": 100,
+      "peak_busy": 0,
+      "utilization": 0.0
+    }
+  ],
+  "services": [
+    {
+      "id": "decoder_pool",
+      "kind": "service",
+      "workers": 4,
+      "total_jobs": 1,
+      "utilization": 0.015625,
+      "max_queue_length": 0,
+      "queue_capacity": 1000,
+      "peak_busy_workers": 1,
+      "deadline_misses": 0
+    }
+  ],
+  "tokens": [
+    {
+      "kind": "decode0",
+      "initial_inventory": 0,
+      "produced": 1,
+      "consumed": 1,
+      "peak_buffer": 1,
+      "buffer_capacity": null,
+      "leftover": 0
+    }
+  ],
+  "factories": [],
+  "bottlenecks": [
+    {
+      "id": "decoder_pool",
+      "type": "service",
+      "utilization": 0.015625
+    },
+    {
+      "id": "gate.request_ancilla.parallel",
+      "type": "resource",
+      "utilization": 0.000625
+    },
+    {
+      "id": "anc",
+      "type": "zone",
+      "utilization": 0.000625
+    }
+  ]
+}

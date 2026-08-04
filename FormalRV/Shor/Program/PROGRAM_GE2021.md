@@ -4,7 +4,74 @@ Source of truth: [GidneyPrograms.lean](GidneyPrograms.lean), definition `ge2021P
 All listings printed by `Circ.prettyG` from the Lean definitions. Full dump:
 [dump_ge2021.txt](dump_ge2021.txt).
 
-## ⚠ Read this section first — three defects the review turned up
+## DECISION — which program is "GE2021"
+
+Two `Circ` programs answer to that name. This resolves it.
+
+**`ge2021Program` (this document, per exponent BIT) is DEMOTED.** It is not the paper's circuit
+and is welded to nothing. It is retained only as the record of a defect, and no downstream work
+should build on it.
+
+**`GE2021Composed.lean` (per WINDOW) is the GE2021 artefact.** It welds by `rfl` to
+`interleavedPerWindowRecycledFF`.
+
+The repo had already ruled on this and I did not notice I was contradicting it.
+[GE2021StageWeld.lean](GE2021StageWeld.lean) says in its own header: *"this file's target is NOT
+GE2021's circuit … GE2021 Fig-2 is PER-WINDOW … The repo's object for that is
+`interleavedPerWindowRecycledFF`. Treat THAT as the GE2021 weld."* `ehRecycledRegister` — what
+`ge2021Program` folds — is exactly the per-bit shape that header disowns. I wrote that warning
+and then spent a round planning repairs to the shape it warns against.
+
+### My earlier repair plan was wrong, and here is the correction
+
+I proposed swapping in the `expWindowInPlace` / `windowedExpInPlace` family and said it "closes
+D1, D2, D3 and D5 together". It does not:
+
+1. **It keeps the per-bit fold.** The swap replaces the multiplier inside
+   `ehRecycledRegister`; the granularity defect is in the fold around it, which is the actual
+   Fig-2 divergence.
+2. **Neither `expWindowInPlace` nor `windowedExpInPlace` takes a `tBase`.** GE2021 has TWO
+   exponent registers; with no table base they would read the same rows of `T` — reintroducing
+   D2 one level up, which is precisely the bug this whole round was about. Threading a table
+   base is a **signature change to a welded gadget**, so it forces a re-weld against
+   `windowedExpInPlaceQ`.
+
+So it is not a drop-in. The real work is: adopt the per-window fold, thread a table base through
+the multiply family, and re-weld. Scoped, but not small — and it should follow the chain landing
+in CI, not precede it.
+
+---
+
+## Status of the defects (updated 2026-07-25)
+
+| # | defect | status |
+|---|---|---|
+| D1 | `ge2021InterleavedCircuit` = `Com.cskip` | **open** — root cause is D5, not the lowering |
+| D2 | multiplier reads one table (`tOff=0`) for every window and bit | **open** — fixed by the D5 swap |
+| D3 | `ge2021Program` is not the welded circuit | **open** — fixed by the D5 swap |
+| D4 | `scRecycledStage` ends in a bare `measure`, no reset | **FIXED** — now `Circ.mz` |
+| D5 | per-exponent-**bit** with a *quantum-controlled* multiply | **open** — the disease (see below) |
+| D6 | `w = [2,2,3]` but indexed at `off[0]-1 = 3` ⇒ silent width 0 | **FIXED** + build-failing guard |
+| D7 | `Cf` declared, indexed nowhere | **FIXED** — removed from `arrs` |
+
+**D5 is the one that matters, and it reframes D1.** `main.tex:590` says the controlled
+multiplications "become $\ell_{exp}/g_{exp}$ **uncontrolled** multiplications" and `:1015` says
+the exponent qubits are "used as **address** qubits". This program quantum-controls a
+multiplication the paper never controls. So `toBaseCom` returning `none` (→ D1) is the lowering
+correctly refusing a circuit that should not exist; enriching the lowering would faithfully
+preserve the wrong circuit. D2 and D3 fall out of the same choice.
+
+The fix is a swap, not new code: the `expWindowStep` / `expWindowPass` / `expWindowInPlace` /
+`windowedExpInPlace` family already in [GidneyPrograms.lean](GidneyPrograms.lean) is
+per-exponent-**window**, takes the exponent from `eBase` as **address** qubits via
+`copyWindowAt` (no `ctrl`), threads `tOff = tBase + j·tSize`, and gives its forward and
+uncompute passes *different* table offsets (`2k·numWin·tSize` vs `(2k+1)·numWin·tSize`). It is
+welded gate-for-gate to `windowedExpInPlaceQ cuccaroAdder` at 3704 gates. Adopting it closes
+D1, D2, D3 and D5 together. **Not yet done** — it is a rewrite of `ge2021Program`, not an edit.
+
+---
+
+## ⚠ The three defects as originally found
 
 Preparing this document required dumping what `ge2021Program` actually expands to. Three
 things came out of that, and the first is serious.

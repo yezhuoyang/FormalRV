@@ -80,3 +80,6 @@ theorem residueGate_verified (w bits numWin pj g N e m : Nat) (ainvs : Nat → N
         Nat.mul_div_cancel _ (by norm_num)]
 
 end FormalRV.CFS
+
+#verify_clean FormalRV.CFS.residueConst_prod_collapse
+#verify_clean FormalRV.CFS.residueGate_verified

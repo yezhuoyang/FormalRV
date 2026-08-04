@@ -11,8 +11,22 @@ jobs:
 
     steps:
       - uses: actions/checkout@v5
-      - name: Layering check (QEC demand layer never imports System/Shor/Audit)
+      # R1-R3: QEC demand layer never imports System/Shor/Audit.
+      # R10-R11: the Contract L0-L6 hierarchy -- no upward import, L0-L2 outward
+      # purity. Self-tests its own rules first, so a pass means teeth, not silence.
+      - name: Layering check (QEC boundary + Contract hierarchy levels)
         run: python3 scripts/check_layering.py
+      - name: Contract-layer closure purity (obligation/proof boundary, plan B2.4)
+        run: python3 scripts/check_closure.py
+      - name: Claims ledger cross-validation (plan C5)
+        run: python3 scripts/check_claims.py
+      # Every module under FormalRV/System/ is in the AUDITED CLOSURE or on the ledger.
+      # 45 of the 61 outside it re-model a quantity the shipped VM computes AND contradict
+      # it — rival device totals (22,071,129 vs 19,248,768), rival factory counts (1093 vs
+      # 28), rival syndrome loads (1404 vs 728). A reader landing on one gets a number the
+      # engine disagrees with; this check stops the set growing unnoticed.
+      - name: System ledger (audited closure vs superseded models)
+        run: python3 scripts/check_system_ledger.py
       - uses: leanprover/lean-action@v1
         env:
           # Memory arithmetic: lakefile.toml caps each lean worker at 8 GB (-M 8000).

@@ -14,14 +14,38 @@
   reduced exponent supports `p`, which the real seeds satisfy), via the modular-negation
   bijection `e ↦ (ℓ−e) mod ℓ`.
 
-  Remaining toward `liftedProduct_css_condition` (documented continuation): lift the block
-  identity through `liftMat` (`transpose (lift A†) = lift A`), then the ring-level
-  cancellation `A⊗A† + A⊗A† = 0` via `circMul` commutativity.
+  ## ★★★★★★ §10 — WHY THE CANCELLATION NEEDS NO CONVOLUTION MACHINERY
+
+  `css_condition` is `∀ hxrow hzrow, dotBit hxrow hzrow = false`, and `dotBit` is the PARITY of
+  the overlap count.  So the entire condition is one arithmetic fact: **the overlap of two
+  lifted rows is even.**
+
+  §10 proves the decomposition that makes that fact reachable: a lifted row is a concatenation
+  of `ℓ`-wide circulant rows, so the overlap of two lifted rows is the SUM of the
+  per-ring-column overlaps (`overlap_liftRow`).  That moves the statement off `n` GF(2) columns
+  (2610–5278) and onto `rA · nA` RING columns (21, or 15 for the processor seed) — the
+  difference between an obligation algebra can discharge and one it cannot.
+
+  And the cancellation itself is then elementary.  For `Hx = [A ⊗ I | I ⊗ A†]` against
+  `Hz = [I ⊗ A | A† ⊗ I]`, the two halves contribute `A[a][s]·(A[t][u])†` and
+  `(A[t][u])†·A[a][s]` — the SAME ring element, since `circMul` is commutative (§4).  Two equal
+  contributions sum to zero in characteristic 2.  The cancellation is `2x = 0`; no convolution
+  coefficient is ever needed.
+
+  ⚠ **WHAT REMAINS, AS A NAMED OBJECT.**  `LPOverlapEven` (§10) is that per-ring-column sum
+  being even, stated with a type rather than as a sentence in this header.  Discharging it is
+  index bookkeeping through `pKron`/`pHcat` (for which §6's `getElem?_flatMap_uniform` and §7's
+  `liftMat_entry` are the tools) — arithmetic on the seed, not on the code.
+
+  ⚠ NOTHING HERE IS SIZE-DEPENDENT.  Every theorem binds `ℓ` and the seed, so each holds at
+  `n = 5278` exactly as at `n = 15`.  That is the point: `decide` is out of reach at the paper's
+  scale and `native_decide` is forbidden, so the only route is algebra that does not compute.
 
   Needs `Mathlib.Tactic.SplitIfs`.  No `sorry`, no `axiom`, no `native_decide`.
 -/
 
 import FormalRV.QEC.FrontendAlgebraic
+import FormalRV.Verifier.ProofGate
 import Mathlib.Tactic.SplitIfs
 
 namespace FormalRV.QEC.Algebraic
@@ -359,5 +383,289 @@ theorem circulant_rows_zip (ℓ : Nat) (p q : Circ) (r r' : Nat) (hr : r < ℓ) 
         from by rw [List.zip_map'],
       List.countP_map, ← List.countP_eq_length_filter]
   rfl
+
+/-! ## §10. ★★★★★★ THE OVERLAP SPLITS BLOCKWISE — the step §9 was reaching for.
+
+`css_condition` is `∀ hxrow hzrow, dotBit hxrow hzrow = false`, and `dotBit` is the PARITY of the
+overlap count.  So the whole condition follows from one arithmetic fact:
+
+> the overlap of two lifted rows is EVEN.
+
+§10 supplies the decomposition that makes that fact provable at any code size.  A lifted row is the
+concatenation of one `ℓ`-wide circulant row per ring column, so the overlap of two lifted rows is the
+SUM of the per-ring-column overlaps — `overlap_liftRow` below.  Nothing here computes on a matrix:
+the statements are ∀-`ℓ`, ∀-seed, and they hold at `n = 5278` exactly as at `n = 15`.
+
+⚠ **WHY THIS IS THE RIGHT DECOMPOSITION, AND NOT MERELY A CONVENIENT ONE.**  For the lifted product
+the two halves of `Hx = [A ⊗ I | I ⊗ A†]` and `Hz = [I ⊗ A | A† ⊗ I]` contribute the ring elements
+`A[a][s]·(A[t][u])†` and `(A[t][u])†·A[a][s]` respectively — the SAME element, because `circMul` is
+commutative (`circMul_comm`, §4).  Two equal contributions sum to zero in characteristic 2.  So the
+cancellation is `2x = 0` and needs no convolution-coefficient machinery at all; it needs exactly the
+blockwise split proved here, plus the index bookkeeping that identifies the two blocks. -/
+
+/-- An even overlap is an orthogonal pair.  `dotBit` is `decide (overlap % 2 = 1)`, so this is the
+whole bridge from counting to the CSS predicate. -/
+theorem dotBit_eq_false_of_even (a b : BoolVec)
+    (h : ((a.zip b).countP (fun p => p.1 && p.2)) % 2 = 0) : dotBit a b = false := by
+  unfold dotBit; rw [h]; rfl
+
+/-- **★★★★★ ZIPPING TWO BLOCK-CONCATENATIONS SPLITS BLOCKWISE.**  When every block on both sides has
+the same width `ℓ`, the overlap of the concatenations is the sum of the per-block overlaps.
+
+⚠ The uniform-width hypotheses are load-bearing: with ragged blocks `zip` would straddle a block
+boundary and the sum would count the wrong pairs.  Circulant rows are all `ℓ` wide
+(`circulant_row_length`), which is why the lifted product satisfies this. -/
+theorem countP_zip_flatMap_uniform {α : Type} (f g : α → List Bool) (ℓ : Nat)
+    (hf : ∀ x, (f x).length = ℓ) (hg : ∀ x, (g x).length = ℓ) :
+    ∀ (xs ys : List α), xs.length = ys.length →
+      (((xs.flatMap f).zip (ys.flatMap g)).countP (fun p => p.1 && p.2))
+        = ((xs.zip ys).map
+            (fun q => ((f q.1).zip (g q.2)).countP (fun p => p.1 && p.2))).sum := by
+  intro xs
+  induction xs with
+  | nil => intro ys _; simp
+  | cons x xs ih =>
+      intro ys hlen
+      cases ys with
+      | nil => simp at hlen
+      | cons y ys =>
+          have hlen' : xs.length = ys.length := by simpa using hlen
+          simp only [List.flatMap_cons, List.zip_cons_cons, List.map_cons, List.sum_cons]
+          rw [List.zip_append (by rw [hf x, hg y]), List.countP_append, ih ys hlen']
+
+/-- A lifted row is the concatenation of its per-ring-column circulant rows. -/
+theorem liftRow_flatMap (ℓ : Nat) (prow : List Circ) (r : Nat) :
+    (prow.map (fun e => circulant ℓ e)).flatMap (fun blk => blk.getD r [])
+      = prow.flatMap (fun e => (circulant ℓ e).getD r []) := by
+  induction prow with
+  | nil => rfl
+  | cons e t ih => simp only [List.map_cons, List.flatMap_cons, ih]
+
+/-- **★★★★★★ THE OVERLAP OF TWO LIFTED ROWS IS THE SUM OF THE PER-RING-COLUMN OVERLAPS.**
+
+This is the statement §9 was reaching for, and it is the one that scales: it never mentions `n`,
+never builds a matrix, and holds for every `ℓ` and every seed.  With it, `css_condition` reduces to
+showing that sum is even — which for `LP(A, A†)` is the `2x = 0` cancellation described above. -/
+theorem overlap_liftRow (ℓ : Nat) (prow qrow : List Circ) (r r' : Nat)
+    (hr : r < ℓ) (hr' : r' < ℓ) (hlen : prow.length = qrow.length) :
+    (((prow.map (fun e => circulant ℓ e)).flatMap (fun blk => blk.getD r [])).zip
+      ((qrow.map (fun e => circulant ℓ e)).flatMap (fun blk => blk.getD r'
+        []))).countP (fun p => p.1 && p.2)
+      = ((prow.zip qrow).map (fun q =>
+          (((circulant ℓ q.1).getD r []).zip ((circulant ℓ q.2).getD r'
+            [])).countP (fun p => p.1 && p.2))).sum := by
+  rw [liftRow_flatMap ℓ prow r, liftRow_flatMap ℓ qrow r']
+  exact countP_zip_flatMap_uniform _ _ ℓ
+    (fun e => circulant_row_length ℓ e r hr) (fun e => circulant_row_length ℓ e r' hr')
+    prow qrow hlen
+
+/-- **★★★★ THE REMAINING OBLIGATION, NAMED.**  Everything above is unconditional; what closes
+`liftedProduct_css_condition` is exactly this and nothing else: for the lifted product's own row
+pair, that per-ring-column sum is even.
+
+⚠ Stated as a definition rather than proved, so the gap is a NAMED OBJECT with a type, not a
+sentence in a header.  §10's decomposition is what makes it a statement about the SEED (`rA · nA`
+ring columns) instead of about `n` columns of GF(2) — the difference between an obligation that can
+be discharged by algebra and one that cannot be discharged at all. -/
+def LPOverlapEven (ℓ : Nat) (A : List (List Circ)) (rA nA : Nat) : Prop :=
+  ∀ i j r r', r < ℓ → r' < ℓ →
+    ((((pHcat (pKron ℓ A (pIdent nA)) (pKron ℓ (pIdent rA) (pDagger ℓ A))).getD i []).zip
+       ((pHcat (pKron ℓ (pIdent nA) A) (pKron ℓ (pDagger ℓ A) (pIdent rA))).getD j [])).map
+      (fun q => (((circulant ℓ q.1).getD r []).zip
+        ((circulant ℓ q.2).getD r' [])).countP (fun p => p.1 && p.2))).sum % 2 = 0
+
+/-! ## §11. ★★★★★★ STABILIZER WEIGHT — A CONCRETE PROPERTY OF THE REAL CODES, AT FULL SIZE.
+
+The paper's Extended Data Table `tab:all_codes` gives a "Weight" column: 8 for the processor seed,
+10 for all three memory seeds.  It is not decoration — the paper says the stabilizer weight "is
+related to how many entangling gates are needed for stabilizer measurements", and Appendix
+`app:surgery` costs the operation zone by the physical weight of the operators being measured.  So
+it is the number a gadget's cost is charged against.
+
+Proving it at `n = 5278` by `decide` is out of reach and `native_decide` is forbidden.  §10's
+decomposition removes the need for either: a lifted row is a concatenation of circulant rows, so its
+GF(2) weight is the SUM of the per-ring-column weights, and each of those is `1` for a monomial and
+`0` for zero.  The whole statement therefore reduces to **counting the non-zero entries of one ring
+row** — and the ring matrix of a `3×7` seed is `21 × 58` **whatever `ℓ` is**.
+
+⚠ THAT ℓ-INDEPENDENCE IS THE ENTIRE POINT.  `lp16`, `lp20` and `lp24` differ only in `ℓ`
+(45 / 75 / 91), so they share one ring matrix shape and one weight proof; the 2610, 4350 and 5278
+GF(2) columns never appear.  Measured on the real seeds: every ring row of `pHx` and `pHz` has
+exactly `rA + nA` non-zero entries, and every entry is a monomial or zero. -/
+
+/-- The `r`-th row of a MONOMIAL circulant has exactly one set bit — at column `(k + r) mod ℓ`. -/
+theorem circulant_row_weight_monomial (ℓ k r : Nat) (hk : k < ℓ) (hr : r < ℓ) :
+    (((circulant ℓ [k]).getD r []).countP id) = 1 := by
+  have hℓ : 0 < ℓ := by omega
+  have hc : (k + r) % ℓ < ℓ := Nat.mod_lt _ hℓ
+  have hmod : (k + r) % ℓ = if k + r < ℓ then k + r else k + r - ℓ := by
+    by_cases h : k + r < ℓ
+    · rw [if_pos h, Nat.mod_eq_of_lt h]
+    · rw [if_neg h, Nat.mod_eq_sub_mod (by omega), Nat.mod_eq_of_lt (by omega)]
+  rw [circulant_getD_row ℓ [k] r hr, Nat.mod_eq_of_lt hr, List.countP_map]
+  have hpred : ∀ s ∈ List.range ℓ,
+      (id ∘ fun s => List.contains [k] ((s + ℓ - r) % ℓ)) s = decide (s = (k + r) % ℓ) := by
+    intro s hs
+    have hsl : s < ℓ := List.mem_range.mp hs
+    simp only [Function.comp_def, id_eq, List.contains_cons, List.contains_nil, Bool.or_false]
+    rw [subMod s r ℓ hr hsl, hmod]
+    -- ⚠ `==` against `decide` is a Bool equation; `omega` needs the Prop iff.
+    split_ifs <;>
+      (rw [Bool.eq_iff_iff]; simp only [beq_iff_eq, decide_eq_true_eq]; omega)
+  rw [List.countP_congr (fun s hs => by rw [hpred s hs])]
+  -- `range m` lists each value once, so the equality test fires exactly once below `m`.
+  have key : ∀ (m c : Nat), c < m → (List.range m).countP (fun s => decide (s = c)) = 1 := by
+    intro m
+    induction m with
+    | zero => intro c hc; omega
+    | succ p ih =>
+        intro c hc
+        rw [List.range_succ, List.countP_append]
+        by_cases h : c = p
+        · subst h
+          have hz : (List.range c).countP (fun s => decide (s = c)) = 0 := by
+            rw [List.countP_eq_zero]
+            intro x hx
+            have : x < c := List.mem_range.mp hx
+            simp only [decide_eq_true_eq]
+            omega
+          rw [hz]; simp
+        · have hcp : c < p := by omega
+          rw [ih c hcp]
+          have hne : ¬ (p = c) := fun e => h e.symm
+          simp [hne]
+  exact key ℓ ((k + r) % ℓ) hc
+
+/-- The `r`-th row of the ZERO circulant has no set bits. -/
+theorem circulant_row_weight_nil (ℓ r : Nat) (hr : r < ℓ) :
+    (((circulant ℓ []).getD r []).countP id) = 0 := by
+  rw [circulant_getD_row ℓ [] r hr, List.countP_map]
+  simp [Function.comp_def]
+
+/-- **★★★★★ A LIFTED ROW'S WEIGHT IS THE SUM OF ITS PER-RING-COLUMN WEIGHTS.**  This is `overlap_
+liftRow`'s one-sided companion, and it is what takes the weight statement off `n` GF(2) columns. -/
+theorem liftRow_weight (ℓ : Nat) (prow : List Circ) (r : Nat) :
+    (((prow.map (fun e => circulant ℓ e)).flatMap (fun blk => blk.getD r [])).countP id)
+      = (prow.map (fun e => ((circulant ℓ e).getD r []).countP id)).sum := by
+  rw [liftRow_flatMap ℓ prow r, List.countP_flatMap]
+  simp [Function.comp_def]
+
+/-- Every entry of a ring row is a monomial (`[k]`, `k < ℓ`) or zero. -/
+def MonomialRow (ℓ : Nat) (prow : List Circ) : Prop :=
+  ∀ e ∈ prow, e = [] ∨ ∃ k, k < ℓ ∧ e = [k]
+
+/-- **★★★★★★ THE WEIGHT OF A LIFTED ROW IS ITS RING ROW'S NON-ZERO COUNT.**
+
+∀-`ℓ`, ∀-seed, no computation on `n`.  Applied to `lp24` this says: every stabilizer of a
+`[[5278, 1480]]` code has weight exactly the number of non-zero entries in a 58-entry ring row. -/
+theorem liftRow_weight_eq_nonzero_count (ℓ : Nat) (prow : List Circ) (r : Nat) (hr : r < ℓ)
+    (hm : MonomialRow ℓ prow) :
+    (((prow.map (fun e => circulant ℓ e)).flatMap (fun blk => blk.getD r [])).countP id)
+      = prow.countP (fun e => !e.isEmpty) := by
+  rw [liftRow_weight ℓ prow r]
+  induction prow with
+  | nil => rfl
+  | cons e t ih =>
+      have hmt : MonomialRow ℓ t := fun x hx => hm x (List.mem_cons_of_mem _ hx)
+      rcases hm e List.mem_cons_self with rfl | ⟨k, hk, rfl⟩
+      · simp only [List.map_cons, List.sum_cons, List.countP_cons, ih hmt,
+                   circulant_row_weight_nil ℓ r hr]
+        simp
+      · simp only [List.map_cons, List.sum_cons, List.countP_cons, ih hmt,
+                   circulant_row_weight_monomial ℓ k r hk hr, List.isEmpty_cons,
+                   Bool.not_false, if_true]
+        omega
+
+/-- Rows of a lifted matrix are exactly the lifted `(ring row, sub-row)` pairs. -/
+theorem mem_liftMat (ℓ : Nat) (A : List (List Circ)) (row : List Bool) :
+    row ∈ liftMat ℓ A ↔ ∃ prow ∈ A, ∃ r, r < ℓ ∧
+      row = (prow.map (fun e => circulant ℓ e)).flatMap (fun blk => blk.getD r []) := by
+  unfold liftMat
+  simp only [List.mem_flatMap, List.mem_map, List.mem_range]
+  constructor
+  · rintro ⟨prow, hp, r, hr, rfl⟩; exact ⟨prow, hp, r, hr, rfl⟩
+  · rintro ⟨prow, hp, r, hr, rfl⟩; exact ⟨prow, hp, r, hr, rfl⟩
+
+/-- Decidable form of `MonomialRow`, so a concrete seed can discharge it by `decide` at RING size. -/
+def monomialRowB (ℓ : Nat) (prow : List Circ) : Bool :=
+  prow.all (fun e => e.isEmpty || (e.length == 1 && e.all (fun k => decide (k < ℓ))))
+
+theorem monomialRow_of_B (ℓ : Nat) (prow : List Circ) (h : monomialRowB ℓ prow = true) :
+    MonomialRow ℓ prow := by
+  intro e he
+  have := (List.all_eq_true.mp h) e he
+  rcases e with _ | ⟨k, t⟩
+  · exact Or.inl rfl
+  · right
+    simp only [List.isEmpty_cons, Bool.false_or, Bool.and_eq_true,
+               List.length_cons, beq_iff_eq, List.all_cons, decide_eq_true_eq] at this
+    obtain ⟨hlen, hk, _⟩ := this
+    rcases t with _ | ⟨k', t'⟩
+    · exact ⟨k, hk, rfl⟩
+    · simp at hlen
+
+/-- **★★★★★★ EVERY STABILIZER OF A LIFTED-PRODUCT CODE HAS THE RING ROW'S NON-ZERO COUNT.**
+
+∀-`ℓ`, ∀-seed.  The two hypotheses are RING-level and of fixed size — `21 × 58` for a `3×7` seed,
+whatever `ℓ` is — so a concrete code discharges them by `decide` on the seed while the conclusion
+speaks about all `(rA·nA)·ℓ` stabilizers over `n` columns. -/
+theorem liftMat_row_weight_uniform (ℓ w : Nat) (A : List (List Circ))
+    (hm : ∀ prow ∈ A, MonomialRow ℓ prow)
+    (hw : ∀ prow ∈ A, prow.countP (fun e => !e.isEmpty) = w) :
+    ∀ row ∈ liftMat ℓ A, row.countP id = w := by
+  intro row hrow
+  obtain ⟨prow, hp, r, hr, rfl⟩ := (mem_liftMat ℓ A row).1 hrow
+  rw [liftRow_weight_eq_nonzero_count ℓ prow r hr (hm prow hp)]
+  exact hw prow hp
+
+/-- The ring-level side condition, as ONE decidable Bool on the seed. -/
+def ringRowsUniform (ℓ w : Nat) (A : List (List Circ)) : Bool :=
+  A.all (fun prow => monomialRowB ℓ prow && decide (prow.countP (fun e => !e.isEmpty) = w))
+
+/-- **★★★★★ THE FORM A CONCRETE CODE USES.**  One `decide` at ring size discharges the weight of
+every stabilizer of the lifted code. -/
+theorem liftMat_row_weight_of_ringRowsUniform (ℓ w : Nat) (A : List (List Circ))
+    (h : ringRowsUniform ℓ w A = true) : ∀ row ∈ liftMat ℓ A, row.countP id = w := by
+  refine liftMat_row_weight_uniform ℓ w A (fun prow hp => ?_) (fun prow hp => ?_)
+  · exact monomialRow_of_B ℓ prow ((Bool.and_eq_true _ _).mp ((List.all_eq_true.mp h) prow hp)).1
+  · exact of_decide_eq_true ((Bool.and_eq_true _ _).mp ((List.all_eq_true.mp h) prow hp)).2
+
+/-! ## §12. THE GATE.
+
+⚠ THIS FILE WAS UNGATED.  Every theorem in it — including `liftedProduct_well_shaped`, which is
+what gives `lp16`/`lp20`/`lp24`/`lpproc` their well-shapedness at 2610–5278 columns without a
+`decide` — carried no `#verify_clean`.  The header's "no `sorry`, no `axiom`, no `native_decide`"
+was a comment, not a check. -/
+
+#verify_clean subMod
+#verify_clean negMod
+#verify_clean dagger_contains
+#verify_clean circulant_circDagger_eq_transpose
+#verify_clean circMul_comm
+#verify_clean circulant_row_length
+#verify_clean liftRow_length
+#verify_clean liftMat_row_length
+#verify_clean getElem?_flatMap_uniform
+#verify_clean liftMat_entry
+#verify_clean pKron_row_length
+#verify_clean pHcat_row_length
+#verify_clean pIdent_row_length
+#verify_clean pDagger_row_length
+#verify_clean matrix_has_n_cols_of
+#verify_clean liftedProduct_well_shaped
+#verify_clean circulant_getD_row
+#verify_clean circulant_rows_zip
+#verify_clean dotBit_eq_false_of_even
+#verify_clean countP_zip_flatMap_uniform
+#verify_clean liftRow_flatMap
+#verify_clean overlap_liftRow
+#verify_clean circulant_row_weight_monomial
+#verify_clean circulant_row_weight_nil
+#verify_clean liftRow_weight
+#verify_clean liftRow_weight_eq_nonzero_count
+#verify_clean mem_liftMat
+#verify_clean monomialRow_of_B
+#verify_clean liftMat_row_weight_uniform
+#verify_clean liftMat_row_weight_of_ringRowsUniform
 
 end FormalRV.QEC.Algebraic

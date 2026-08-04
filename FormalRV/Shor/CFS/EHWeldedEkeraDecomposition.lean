@@ -401,3 +401,5 @@ theorem ehWeldedCircuit_final_carried_bounds (P : ℕ → ℕ) (ainvssOf : ℕ �
 #verify_clean ehWeldedCircuit_final_carried_bounds
 
 end FormalRV.CFS
+
+#verify_clean FormalRV.CFS.ehWeldedGoodMassPlus_nonneg

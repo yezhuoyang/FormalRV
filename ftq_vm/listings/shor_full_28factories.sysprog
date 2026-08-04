@@ -1,0 +1,18 @@
+# schedule d=27 react=10 factories=28
+# holds gate1q=1 gate2q=27 measure=27 transit=27 request_ancilla=1 request_magic=29 decode_syndrome=27 pauli_frame_update=1
+for j in 0 ..< R every A*(T*312)cy:
+  for a in 0 ..< A every T*312cy:
+    for t in 0 ..< T every 312cy:
+      @0*39cy  request_magic  factory=0  adaptive=1  [q[j], q[R + t], q[R + T + a], q[R + T + A + 0]]
+      @1*39cy  request_magic  factory=1  adaptive=1  [q[j], q[R + t], q[R + T + a], q[R + T + A + 1]]
+      @2*39cy  request_magic  factory=2  adaptive=1  [q[j], q[R + t], q[R + T + a], q[R + T + A + 2]]
+      @3*39cy  request_magic  factory=3  adaptive=1  [q[j], q[R + t], q[R + T + a], q[R + T + A + 3]]
+      @4*39cy  request_magic  factory=4  adaptive=1  [q[j], q[R + t], q[R + T + a], q[R + T + A + 4]]
+      @5*39cy  request_magic  factory=5  adaptive=1  [q[j], q[R + t], q[R + T + a], q[R + T + A + 5]]
+      @6*39cy  request_magic  factory=6  adaptive=1  [q[j], q[R + t], q[R + T + a], q[R + T + A + 6]]
+      @7*39cy  request_magic  factory=7  adaptive=1  [q[j], q[R + t], q[R + T + a], q[R + T + A + 7]]
+      skip
+for i in 0 ..< R every R*(2*R*39)cy:
+  for k in 0 ..< i every 2*R*39cy:
+    for %u in 0 ..< 2*i - 2*k - 2 every 39cy:
+      @R*(A*(T*312))cy  request_magic  factory=0  [q[i], q[R + T + A]]

@@ -258,3 +258,6 @@ theorem cfs_coherentTruncSelect_modexp_weld (P : Nat → Nat) (ainvss : Nat → 
 #verify_clean cfs_coherentTruncSelect_modexp_weld
 
 end FormalRV.CFS
+
+#verify_clean FormalRV.CFS.selectTruncModexpBody_wellTyped
+#verify_clean FormalRV.CFS.selectTruncModexp_target_eq

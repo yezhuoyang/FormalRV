@@ -27,9 +27,16 @@
     * number-theory / regime (the paper's own analytic content):
       `hell hd0 hdlt htautE hmld`, `hid` (the OUR peak law
       `OurPhiUnitMarginalIdentity`), `hNq hS0 hWfit hNquot`, the deviation
-      bounds `hfa hfb hdist hdistN hmask`, `hfitPhi hfitPsi`, `hnw`, the
-      order/fit facts `hsW hsfit`, the floor facts `hfloor_pos hfloor_le
-      hdev_small`, and the RSA facts `hd hNpq hp hq`.
+      bounds `hdist hdistN hmask`, `hfitPhi hfitPsi`, `hnw`, the floor facts
+      `hfloor_pos hfloor_le hdev_small`, and the RSA facts `hd hNpq hp hq`.
+
+      ⚠ UPDATED 2026-07-29.  `hfa`/`hfb` are GONE: they bounded the masked window against
+      `N / 2^t`, the same quantity `hmask` scales, which made this theorem's bundle jointly
+      unsatisfiable (`CleanChainVacuity.cleanChain_bundle_contradictory`).  The ambient dimension
+      is now the accumulator register `2^(nn+1)` and the window fit is DERIVED from
+      `hfitPhi`/`hfitPsi` via `RealFullOverlap.fit_of_seedFit`.  The order/fit facts `hsW hsfit`
+      are also gone — they were DEAD (no proof step consumed them), and a dead hypothesis is
+      vacuity risk with no benefit.
 
     * mechanical-frame (carried, exactly as the parent files carry them): the
       body WellTyped `hbody` + `h0body`, the per-prime step `hstepClean`, the
@@ -114,7 +121,28 @@ theorem ourEH_end_to_end_clean_final
     -- FoldInv internal step params (the same S/eSch threaded by hf/hstepClean):
     (S_fold eSch : Nat)
     -- ==== concrete-config equations ====
-    (hacc4 : accBase4 = dimBody)
+    -- ★★★★★ M4 REPAIR 2026-07-29 — `hacc4 : accBase4 = dimBody` DELETED.
+    --
+    -- It FORCED THE ORACLE TO COMPUTE NOTHING.  `hbody` at `numWin4 ≥ 1` puts
+    -- `Gate.CX (accBase4 + nn) flagPos4` in the term (`Loop4FullRev.lean:337` →
+    -- `ContigReduceFullRev.lean:381`), and `Gate.WellTyped` (`GateToUCom.lean:112`) then demands
+    -- `accBase4 + nn < dimBody`.  With `accBase4 = dimBody` that is `dimBody + nn < dimBody` —
+    -- impossible — so every model had `numWin4 = 0` and `ourReadout ≡ 0`.  Machine-checked in
+    -- `CleanJointWitness.lean` §6 (`contigReduce_wellTyped_forces_acc_lt`,
+    -- `loop4_window_impossible_under_hacc4`, `degenerate_readout_is_zero`).
+    --
+    -- ⚠ AND IT WAS A DEAD BINDER: `hacc4` occurred exactly once in this file — its own
+    -- declaration.  No proof step consumed it, and the three `by omega` side conditions of
+    -- `ourCleanFold_wellTyped_and_avoids` (`dimBody ≤ eBase`, `eBase + ellm ≤ scratch`,
+    -- `scratch + ellm ≤ dim`) are all served by `heBase`/`hscr`/`hdimv`.  Same class as the
+    -- `hsW`/`hsfit` dead binders removed earlier.
+    --
+    -- ★ REPLACED BY THE PROVIDER'S OWN LAYOUT CONDITION.  `CleanBodyWellTyped`'s
+    -- `perPrimeBodyFullRev_wellTyped` supplies `accBase4 + (nn+1) ≤ flagPos4 < dimBody`, so under
+    -- `hacc4` the capstone's own intended provider of `hbody` was INAPPLICABLE.  Carrying the
+    -- provider's shape instead makes the layout consistent with a NONEMPTY loop4.
+    (haccflag : accBase4 + (nn + 1) ≤ flagPos4)
+    (hflagdim : flagPos4 < dimBody)
     (heBase : eBase = dimBody + (nn + 1))
     (hscr : scratch = eBase + (nx + ny))
     (hdimv : dim = scratch + (nx + ny))
@@ -131,9 +159,6 @@ theorem ourEH_end_to_end_clean_final
           (ourCanonSeed eBase (nx + ny) accBase4 nn base0 (x + 2 ^ nx * y) s))
         g h N d ell m W)
     (hW : 0 < W) (hWfit : W ≤ 2 ^ (nn + 1)) (hNq : 0 < N / 2 ^ t) (hS0 : 0 < S)
-    (hfa : ∀ x y, x < 2 ^ nx → y < 2 ^ ny → ourBIdeal g h N x y + W ≤ N / 2 ^ t)
-    (hfb : ∀ x y, x < 2 ^ nx → y < 2 ^ ny →
-      ourBAct P w4 numWin4 trunc 0 Tf yOf d x y + W ≤ N / 2 ^ t)
     (hdist : ∀ x y, x < 2 ^ nx → y < 2 ^ ny →
       Nat.dist (ourBIdeal g h N x y) (ourBAct P w4 numWin4 trunc 0 Tf yOf d x y) ≤ W)
     (hdistN : ∀ x y, x < 2 ^ nx → y < 2 ^ ny →
@@ -151,7 +176,6 @@ theorem ourEH_end_to_end_clean_final
     -- ==== the no-wrap readout fit (per (x,y)) ====
     (hnw : ∀ x y, ourReadout P w4 numWin4 trunc Tf yOf (x + d * y) + W ≤ trunc)
     -- ==== FoldInv value fit / order facts ====
-    (hsW : ∀ s, s < W → s < trunc) (hsfit : ∀ s, s < W → s < 2 ^ (nn + 1))
     -- ==== base0 clean on the scratch band (for hseed_scratch) ====
     (hbase0_scratch : ∀ k, k < nx + ny → base0 (scratch + k) = false)
     -- ==== mechanical-frame: body WellTyped + step + fold-inv witness ====
@@ -349,7 +373,7 @@ theorem ourEH_end_to_end_clean_final
     hell hd0 hdlt htautE hmld hphi hid hnorm
     (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
     hbwt hbe hbs (fun x y s => rfl)
-    hW hNq hS0 (by omega) hfa hfb hdist hdistN hmask hQpsi hfitPhi hfitPsi hExpAgree
+    hW hNq hS0 (by omega) hdist hdistN hmask hQpsi hfitPhi hfitPsi hExpAgree
     hbodySwap (by omega) (by omega) (fun e => e % 2 ^ (nx + ny))
     hseed_scratch he0lt hseed_dec hseed_agree
     hfloor_pos hfloor_le hdev_small hd hNpq hp hq

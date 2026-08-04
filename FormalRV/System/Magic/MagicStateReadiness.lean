@@ -1,4 +1,19 @@
 /-
+  ⚠⚠ SUPERSEDED — AND IT CONTRADICTS THE SHIPPED SEMANTICS.  READ THIS BEFORE QUOTING ANYTHING BELOW.
+
+  This module proves a WAIT LAW: a consumer that fires before delivery completes must wait
+  (`consumeBegin ≥ production_us + routing_latency`).  The shipped engine says the OPPOSITE —
+  `ftq_vm/backend/causality.py`, `check_magic_supply`: "finding the buffer empty is a FAULT, not a
+  wait."  Both are defensible models of the same event; the VM chose fault deliberately, because a
+  schedule that has to stall is not the schedule that was priced.
+
+  AUTHORITY for magic supply is `causality.check_magic_supply` (expander) and
+  `summary._check_magic_supply_symbolic` (summarizer), which agree by differential test.  Nothing
+  here reaches those, and no figure in SYSTEM_MODEL_ASSUMPTIONS.md comes from this file.
+
+  Recorded in `scripts/system_ledger.tsv`, enforced by `scripts/check_system_ledger.py`.
+-/
+/-
   FormalRV.System.MagicStateReadiness — the magic-state system call as a RESOURCE with latency,
   qubit footprint, and routing, plus the "wait if not ready" scheduling dependency.
 

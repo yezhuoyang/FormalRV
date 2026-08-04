@@ -1,4 +1,17 @@
 /-
+  ⚠ SUPERSEDED cost model.  READ THIS BEFORE QUOTING THE RUNTIMES BELOW.
+
+  The 20.25 h / 7.5 h figures here compare a `tauToff = d` cost model against GE2021's
+  reaction-limited one, and the gap theorem is a real and useful explanation of the 2.5x ratio.
+  But the shipped artifact has NO `tauToff`: it derives reaction time from declared classical
+  hardware (`ftq_vm/backend/reaction.py`, 4.72 us at d=27) and charges the dependency separately
+  (`Machine.resolve_extra` -> `ReactionViolation`).  Its runtime figures come from the schedule the
+  VM prices, not from either number here.
+
+  Keep this for the gap explanation; do not quote its runtimes as the artifact's.
+  Recorded in `scripts/system_ledger.tsv`.
+-/
+/-
   FormalRV.System.ReactionLimitedRuntime — d-cycle vs reaction-limited runtime.
 
   `surfaceModel.tauToff = d` charges `d` code cycles (27 µs at d=27, 1 µs cycle)

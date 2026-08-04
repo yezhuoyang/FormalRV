@@ -263,3 +263,9 @@ theorem ehTruncReadout_deviation_of_dev_bound (P : Nat → Nat) (numP g h N bits
 #verify_clean ehTruncReadout_deviation_of_dev_bound
 
 end FormalRV.CFS
+
+#verify_clean FormalRV.CFS.crtRegister_sum_forValue
+#verify_clean FormalRV.CFS.maskedDotVal_crtSteps_mod_forValue
+#verify_clean FormalRV.CFS.exactAccN_paperAddendForValue_eq
+#verify_clean FormalRV.CFS.crtRawSumForValue_wrap_le_modulus_dev
+#verify_clean FormalRV.CFS.paperAddendForValue_wrap_le

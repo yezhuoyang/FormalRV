@@ -6,9 +6,21 @@ The most complete RSA **arithmetic** audit: the CFS residue-arithmetic engine is
 **axiom-clean**; the paper's own conjectures (Assumption 1/2) are stated, never asserted.
 [`Verifier.lean`](Verifier.lean) `#verify_clean`-ACCEPTS the CFS chain + the resource tally.
 
-> **Headline status (build-gated).** The Ekerå–Håstad arc is now welded END-TO-END
-> (`FormalRV.CFS.gidney25_welded_EH_end_to_end_unconditional`, [`../../Shor/CFS/EHWeldedEndToEndUncond.lean`](../../Shor/CFS/EHWeldedEndToEndUncond.lean)),
-> and the efficient oracle FACTORS RSA-2048 while its byte-identical oracle costs the exact Toffoli
+> **⛔ Headline status (build-gated) — CORRECTED 2026-07-26.** There is **NO end-to-end correctness
+> result** for this paper. `gidney25_welded_EH_end_to_end_unconditional` was WITHDRAWN and DELETED on
+> 2026-07-25: its hypotheses are jointly unsatisfiable, so it was true of nothing. The contradiction
+> is preserved as the gated theorem `CFS.ehWelded_hypotheses_are_inconsistent`.
+>
+> The withdrawal was INCOMPLETE. The identical bundle (`0 < S`, `2 ≤ N`, a fit hypothesis on
+> `ehBIdeal`, and `S·(N/2^t) ≤ W`) is still carried by **seven further `#verify_clean`-gated
+> theorems in the default build** — including the A2 endpoint
+> `CFS.ehPhiUnit_A2_transfer_unconditional`, whose docstring calls it "THE A2 ADDITIVE ENDPOINT,
+> UNCONDITIONAL". Each is proved vacuous, per site, in
+> [`../../Shor/CFS/MaskVacuityCertificates.lean`](../../Shor/CFS/MaskVacuityCertificates.lean).
+> Root cause: a window of width `W ≥ S·Q` was required to fit inside a state space of dimension
+> `Q = N/2^t`. `#verify_clean` checks axioms and cannot see vacuity.
+>
+> What DOES hold: the efficient oracle FACTORS RSA-2048 while its byte-identical oracle costs the exact Toffoli
 > vector, in ONE theorem (`gidney25_coherentOracle_claim2_ledger_unified`,
 > [`Recovery/EHEffOracleMarginalCongr.lean`](Recovery/EHEffOracleMarginalCongr.lean)) — both re-gated in
 > [`FormalRV/Audit/HEADLINES.lean`](../HEADLINES.lean). Residual assumptions: Assumption 1 (CRT coprime),

@@ -383,6 +383,20 @@ Falsification checks, all of which **fail the build** as they should:
 |---|---|
 | `Pf ≡ 7` instead of 5 | 2910 vs 2894 gates, first difference at gate 75 (`X 32` vs `X 33`) |
 | our `P = 3` vs repo's 2 | 3900 vs 2600 gates |
+| drop `i` from `tBase3` | the loop3 per-axis guard fails, and only that one |
+
+### The fixture itself was hiding two of the three axes
+
+An aggregate guard ("with all strides live the bodies differ") enforces only *at least one*
+stride threading `i` — dropping the index from any single one leaves it passing. Worse, the
+table `T = (5a+3) % 16` was **16-periodic**, while `tStr3 = 64` and the tail offset
+`tBase1 + P·tStr1 = 16` are both multiples of 16. So loop3's `lookup3a[i,j,k]` and the final
+`loop1(i=len(periods))` were threaded in the AST and changed **not one gate**.
+
+Fixed: `T` is now `(5a + 3 + 9·(a/16)) % 16`, which is aperiodic in the strides, and the
+aggregate guard is split into three per-axis guards (each zeroing the other two strides, at a
+fixed prime) plus a tail guard. Verified by falsification: removing `i` from `tBase3` fails the
+loop3 guard alone.
 
 ★ **The first check initially PASSED with the wrong prime.** At the original `bits=2, nlow=1`,
 loop2's constant `(p−1)·2^(n−nlow)` masked to `n` bits exposes only bits `[0,nlow)` of `p−1` —
@@ -395,13 +409,36 @@ constrains only what the chosen parameters exercise.
 `ourModexpBranchEGate = seqAll ((List.range P).map (fun _ => perPrimeBodyEGate …))` —
 note `fun _ =>`. Every prime runs a **byte-identical** circuit, so `p3` and all three table
 families are fixed across iterations. The paper's loop varies them per prime (`loop3` takes
-`p = periods[i]`; loop1/loop4 read the i-th table).
+`p = periods[i]`; loop1/loop4 read `lookup1[i,j]`, `lookup3a[i,j,k]`, `lookup4[i,j]`).
 
-So the weld holds **only at constant `Pf`**. Our program does vary with `i` (`p=Pf[i]`); the
-repo object does not. This is a gap in the repo's object, and I did not paper over it by
-making our program constant — the array is still indexed.
-`RealModexpOverPrimesFold.lean:347` states the intended index-mapping form in plan text; no
-such definition exists.
+**Correction (2026-07-25).** An earlier version of this section claimed our program "does vary
+with `i`" on the strength of `p = Pf[i]`. That was half true and the half that was false is the
+one that mattered: `perPrimeBodyCall` passed `tBase1`/`tBase3`/`tBase4` **with no `i` at all**,
+so every RNS prime — and the final uncompute — read the *same* lookup rows. That is exactly the
+`tOff=0` failure mode called out for GE2021 in [PROGRAM_GE2021.md](PROGRAM_GE2021.md) §D2, one
+level up, in the program this document had signed off as sound. Credit to the reviewer who
+found it; I had it in front of me in §4.4 and read past it.
+
+Fixed. `perPrimeBodyCall` now passes `tBase* + i·tStr*`, and the final `loop1` uncompute uses
+`tBase1 + P·tStr1` (the paper's `loop1(i=len(periods))`). Two environments make the remaining
+gap a visible parameter choice rather than a missing index:
+
+| environment | `tStr*` | `Pf` | what it is |
+|---|---|---|---|
+| `g2025Env` | positive | `Pf[i]` | the paper: prime `i` reads its own rows |
+| `g2025EnvConstTables` + `arrsConstPrime` | 0 | constant | the repo object's `fun _ =>` |
+
+Three build-failing guards keep this honest, including the sharp one that isolates the table
+axis from the prime axis:
+
+- at **fixed prime**, the paper's strides still make bodies `0` and `1` differ — so the table
+  threading bites on its own, not as a side effect of `Pf[i]`;
+- with **both** pinned, the bodies coincide — which is what `seqAll (… (fun _ => …))` means;
+- the two whole-program instantiations differ.
+
+So the weld still holds only at the degenerate setting, but that is now the repo object's
+limitation alone. `RealModexpOverPrimesFold.lean:347` states the intended index-mapping form in
+plan text; no such definition exists.
 
 ### 5.3 Smaller things
 

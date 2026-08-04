@@ -118,6 +118,96 @@ def _add_run_args(p: argparse.ArgumentParser) -> None:
                         "conservative: every ceil(1/p)-th attempt succeeds")
 
 
+def cmd_sysprog(args: argparse.Namespace) -> int:
+    """Run a parametric listing at fixed parameters.
+
+    This is the VM as a product rather than a test: it consumes the SAME artifact a human auditor
+    reads, binds the parameters on the command line, and either prints the peak resources or names
+    the runtime fault.  Nothing here consults a Lean theorem — that independence is what makes a
+    disagreement between the two informative."""
+    from .diagnose import render as render_diagnosis
+    from .parametric import Machine, VMError, free_names, preset, run
+    from .parse_listing import parse
+    from .summary import Unsupported, summarize
+
+    console = Console()
+    try:
+        text = Path(args.listing).read_text(encoding="utf-8")
+    except OSError as exc:
+        raise LoadError(f"could not read listing {args.listing}: {exc}") from exc
+
+    env: dict[str, int] = {}
+    for binding in args.param:
+        name, sep, value = binding.partition("=")
+        if not sep or not value.strip().isdigit():
+            raise LoadError(f"bad -P {binding!r}: expected NAME=VALUE with a non-negative integer")
+        env[name.strip()] = int(value)
+
+    engine = "?"
+    try:
+        machine = (Machine.from_dict(json.loads(Path(args.machine).read_text(encoding="utf-8")))
+                   if Path(args.machine).is_file() else preset(args.machine))
+        prog = parse(text)
+        # ⚠ AN UNBOUND PARAMETER IS A FAULT, NOT A ZERO.  `Expr.eval` returns 0 for an unbound
+        # name because Lean's `IdxExpr.eval` does, and the two must agree — but a silent 0 in an
+        # index collapses a whole band onto offset 0.  That is not hypothetical: this repo's own
+        # round-trip test bound `N` and not `A`, and the magic band landed on the work band.
+        missing = sorted(free_names(prog) - set(env))
+        if missing and not args.allow_unbound:
+            raise VMError(
+                "UnboundParameter",
+                f"the listing reads {', '.join(missing)} but no -P binding was given; each would "
+                f"silently evaluate to 0 and collapse its band.  Bind them, or pass "
+                f"--allow-unbound to reproduce that behaviour deliberately.")
+        # The summarizer is O(program size); the expander is O(events).  Try the fast one, and
+        # fall back the moment it refuses — a refusal is never an answer.
+        if args.expand:
+            engine, report = "expander", run(prog, machine, env)
+        else:
+            try:
+                report = summarize(prog, machine, env)
+                engine = "summarizer"
+            except Unsupported as why:
+                console.print(f"[dim]summarizer refused ({why.detail}); expanding instead[/]")
+                engine, report = "expander", run(prog, machine, env)
+    except VMError as exc:
+        if args.json:
+            print(json.dumps({"ok": False, "fault": exc.kind, "detail": exc.detail}, indent=2))
+        else:
+            console.print(f"[bold red]RUNTIME FAULT[/] {exc.kind}")
+            console.print(f"  {exc.detail}")
+        return 1
+
+    from .parametric import physical_for
+    physical = physical_for(machine, report.distinct_qubits)  # whole blocks
+    seconds = report.total_cycles * machine.cycle_ns / 1e9
+    if args.json:
+        print(json.dumps({"ok": True, "machine": machine.name, "engine": engine, "params": env,
+                          "physical_qubits": physical, "seconds": seconds,
+                          **report.__dict__}, indent=2))
+        return 0
+
+    console.print(f"[bold]{args.listing}[/]  on  [bold]{machine.name}[/]  [dim]({engine})[/]"
+                  + (f"  at {', '.join(f'{k}={v}' for k, v in sorted(env.items()))}" if env else ""))
+    console.print(f"  events                 {report.events:,}")
+    console.print(f"  syscalls               {report.syscalls:,}")
+    console.print(f"  peak concurrent sites  {report.peak_qubits:,}")
+    console.print(f"  distinct sites         {report.distinct_qubits:,}"
+                  f"   [dim]({physical:,} physical)[/]")
+    console.print(f"  wall clock             {report.total_cycles:,} cycles"
+                  f"   [dim]({seconds:,.3f} s)[/]")
+    def _cap(x):
+        return f"{x:,}" if x is not None else "not declared"
+    console.print(f"  peak syndrome          {report.peak_syndrome_per_cycle:,} checks/cycle"
+                  f"   [dim](link {_cap(machine.syndrome_bandwidth)})[/]")
+    console.print(f"  decoder service        {_cap(machine.decoder_service)} checks/cycle"
+                  f"   [dim](queue {_cap(machine.decoder_queue)})[/]")
+    console.print("[bold green]OK[/] no resource fault")
+    if not args.brief:
+        render_diagnosis(report, machine, env, console)
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="python -m ftq_vm",
@@ -144,6 +234,26 @@ def build_parser() -> argparse.ArgumentParser:
 
     ex_p = sub.add_parser("examples", help="list bundled example files")
     ex_p.set_defaults(func=cmd_examples)
+
+    sp = sub.add_parser(
+        "sysprog",
+        help="run a PARAMETRIC listing (SysProg.pretty output) and report peak resources",
+        description="Execute the printed form of a parametric program at fixed parameters. "
+                    "Reports peak resources, or exits 1 naming the runtime fault.")
+    sp.add_argument("listing", help="a .sysprog listing (as printed by Lean's SysProg.pretty)")
+    sp.add_argument("--machine", default="ge2021-d27",
+                    help="named hardware preset, or a path to a machine JSON")
+    sp.add_argument("-P", "--param", action="append", default=[], metavar="NAME=VALUE",
+                    help="bind a program parameter, e.g. -P T=4095 -P R=8; repeatable")
+    sp.add_argument("--json", action="store_true", help="emit the report as JSON")
+    sp.add_argument("--allow-unbound", action="store_true",
+                    help="permit unbound parameters (they evaluate to 0, as in Lean) instead of "
+                         "reporting an UnboundParameter fault")
+    sp.add_argument("--brief", action="store_true",
+                    help="headline counters only; omit the system-level diagnosis")
+    sp.add_argument("--expand", action="store_true",
+                    help="force the reference expander (slow; the summarizer is used by default)")
+    sp.set_defaults(func=cmd_sysprog)
     return parser
 
 

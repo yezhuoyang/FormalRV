@@ -228,3 +228,7 @@ theorem cfs_coherentSelect_modexp_weld (P : Nat → Nat) (ainvss : Nat → Nat �
 #verify_clean cfs_coherentSelect_modexp_weld
 
 end FormalRV.CFS
+
+#verify_clean FormalRV.CFS.crtSteps_bounded
+#verify_clean FormalRV.CFS.selectModexpBody_wellTyped
+#verify_clean FormalRV.CFS.gidney25Dim_pos

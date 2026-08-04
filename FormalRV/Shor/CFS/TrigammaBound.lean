@@ -40,6 +40,8 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.FieldSimp
+-- `#verify_clean` only; `ProofGate` imports `Lean` alone, so this file stays Mathlib-pure.
+import FormalRV.Verifier.ProofGate
 
 namespace FormalRV.CFS.Trigamma
 
@@ -202,3 +204,15 @@ theorem ekeraGoodFactor_trigamma (τ : ℕ) (_hτ : τ > 0) :
   exact h
 
 end FormalRV.CFS.Trigamma
+
+#verify_clean FormalRV.CFS.Trigamma.nemesH_telescope_identity
+#verify_clean FormalRV.CFS.Trigamma.nemesH_telescope_ge
+#verify_clean FormalRV.CFS.Trigamma.nemesH_telescope_nonneg
+#verify_clean FormalRV.CFS.Trigamma.nemesH_tendsto_zero
+#verify_clean FormalRV.CFS.Trigamma.hasSum_nemesH_telescope
+#verify_clean FormalRV.CFS.Trigamma.summable_nemesH_telescope
+#verify_clean FormalRV.CFS.Trigamma.trigamma_term_le
+#verify_clean FormalRV.CFS.Trigamma.trigamma_summable
+#verify_clean FormalRV.CFS.Trigamma.nemes_trigamma_bound
+#verify_clean FormalRV.CFS.Trigamma.nemes_trigamma_bound_ge_one
+#verify_clean FormalRV.CFS.Trigamma.ekeraGoodFactor_trigamma

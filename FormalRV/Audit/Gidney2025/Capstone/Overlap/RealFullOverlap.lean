@@ -285,11 +285,27 @@ theorem ourQResultSeedAgreement_count
 
 /-- **The abstract pin endpoint** at the OUR bases (bAct := `ourReadout`).  REUSES
     `ehFullSeedOverlap` (the generic seed-swept window overlap) at the product grid
-    `Fin (2^nx * 2^ny)` with the OUR IDEAL / ACTUAL bases.  Target space `N/2^t`. -/
+    `Fin (2^nx * 2^ny)` with the OUR IDEAL / ACTUAL bases.
+
+    ★★★ REPAIRED 2026-07-29 — the target space is the AMBIENT REGISTER `D`, not `N/2^t`.
+
+    This slot used to be hard-coded at `N / 2^t`, the same quantity that the mask condition
+    `hmask : S * (N / 2^t) ≤ W` scales.  Collapsing the two made every downstream hypothesis bundle
+    unsatisfiable: `ourBIdeal … 0 0 = 1`, so the window fit gives `1 + W ≤ N/2^t` while the mask
+    gives `N/2^t ≤ W` (`CleanChainVacuity.cleanChain_bundle_contradictory`).
+
+    `ehFullSeedOverlap D Mexp …` sums over `Fin Mexp × Fin D`, so `D` really is the register
+    dimension and the window must fit inside it — which needs `D ≳ (S+1)·(N/2^t)`, i.e. a PADDED
+    accumulator, exactly as GE2021 keeps `2^(cm+rest)` free.  `t` is deleted from this signature
+    because it occurred nowhere else in it; the arity is unchanged, the slot's MEANING changed.
+    The mask scale stays `N/2^t` wherever it belongs (`hdistN`, `hmask`).
+
+    ★ The VALUE is unaffected: the real part is `Σ_e (W − dist)/W` for every `D` satisfying the
+    fits, so `D` is a well-definedness parameter, never an answer parameter. -/
 noncomputable def ourFullSeedOverlap
     (Pcount w4 numWin4 trunc accResult : Nat) (Tf : Nat → Nat → Nat) (yOf : Nat → Nat)
-    (g h N d t nx ny W : Nat) : Complex :=
-  ehFullSeedOverlap (N / 2 ^ t) (2 ^ nx * 2 ^ ny)
+    (g h N d D nx ny W : Nat) : Complex :=
+  ehFullSeedOverlap D (2 ^ nx * 2 ^ ny)
     (fun e : Fin (2 ^ nx * 2 ^ ny) => ourBIdeal g h N (e.val % 2 ^ nx) (e.val / 2 ^ nx))
     (fun e : Fin (2 ^ nx * 2 ^ ny) =>
       ourBAct Pcount w4 numWin4 trunc accResult Tf yOf d (e.val % 2 ^ nx) (e.val / 2 ^ nx))
@@ -302,19 +318,19 @@ noncomputable def ourFullSeedOverlap
     `ehRealFullOverlap_re_eq_legA`'s ENDPOINT, but at bAct := `ourReadout`. -/
 theorem ourFullSeedOverlap_re_eq_legA
     (Pcount w4 numWin4 trunc accResult : Nat) (Tf : Nat → Nat → Nat) (yOf : Nat → Nat)
-    (g h N d t nx ny W : Nat) (hW : 0 < W)
-    (hfa : ∀ x y, x < 2 ^ nx → y < 2 ^ ny → ourBIdeal g h N x y + W ≤ N / 2 ^ t)
+    (g h N d D nx ny W : Nat) (hW : 0 < W)
+    (hfa : ∀ x y, x < 2 ^ nx → y < 2 ^ ny → ourBIdeal g h N x y + W ≤ D)
     (hfb : ∀ x y, x < 2 ^ nx → y < 2 ^ ny →
-      ourBAct Pcount w4 numWin4 trunc accResult Tf yOf d x y + W ≤ N / 2 ^ t)
+      ourBAct Pcount w4 numWin4 trunc accResult Tf yOf d x y + W ≤ D)
     (hdist : ∀ x y, x < 2 ^ nx → y < 2 ^ ny →
       Nat.dist (ourBIdeal g h N x y) (ourBAct Pcount w4 numWin4 trunc accResult Tf yOf d x y) ≤ W) :
-    (ourFullSeedOverlap Pcount w4 numWin4 trunc accResult Tf yOf g h N d t nx ny W).re
+    (ourFullSeedOverlap Pcount w4 numWin4 trunc accResult Tf yOf g h N d D nx ny W).re
       = Finset.sum Finset.univ (fun e : Fin (2 ^ nx * 2 ^ ny) =>
           ((W - Nat.dist (ourBIdeal g h N (e.val % 2 ^ nx) (e.val / 2 ^ nx))
             (ourBAct Pcount w4 numWin4 trunc accResult Tf yOf d
               (e.val % 2 ^ nx) (e.val / 2 ^ nx)) : Nat) : Real) / W) := by
   unfold ourFullSeedOverlap
-  refine ehFullOverlap_re_eq_legA (N / 2 ^ t) (2 ^ nx * 2 ^ ny) _ _ W hW (fun e => ?_) (fun e => ?_)
+  refine ehFullOverlap_re_eq_legA D (2 ^ nx * 2 ^ ny) _ _ W hW (fun e => ?_) (fun e => ?_)
     (fun e => ?_)
   · exact hfa (e.val % 2 ^ nx) (e.val / 2 ^ nx) (Nat.mod_lt _ (Nat.two_pow_pos nx))
       (Nat.div_lt_of_lt_mul e.isLt)
@@ -331,28 +347,30 @@ theorem ourFullSeedOverlap_re_eq_legA
     with the ACTUAL base PINNED at `ourReadout`. -/
 theorem ourFullSeedOverlap_hov_deficit
     (Pcount w4 numWin4 trunc accResult : Nat) (Tf : Nat → Nat → Nat) (yOf : Nat → Nat)
-    (g h N d t nx ny W S eps : Nat) (hW : 0 < W) (hNq : 0 < N / 2 ^ t) (hS : 0 < S)
-    (hfa : ∀ x y, x < 2 ^ nx → y < 2 ^ ny → ourBIdeal g h N x y + W ≤ N / 2 ^ t)
+    (g h N d D t nx ny W S eps : Nat) (hW : 0 < W) (hNq : 0 < N / 2 ^ t) (hS : 0 < S)
+    (hfa : ∀ x y, x < 2 ^ nx → y < 2 ^ ny → ourBIdeal g h N x y + W ≤ D)
     (hfb : ∀ x y, x < 2 ^ nx → y < 2 ^ ny →
-      ourBAct Pcount w4 numWin4 trunc accResult Tf yOf d x y + W ≤ N / 2 ^ t)
+      ourBAct Pcount w4 numWin4 trunc accResult Tf yOf d x y + W ≤ D)
     (hdist : ∀ x y, x < 2 ^ nx → y < 2 ^ ny →
       Nat.dist (ourBIdeal g h N x y) (ourBAct Pcount w4 numWin4 trunc accResult Tf yOf d x y) ≤ W)
     (hdistN : ∀ x y, x < 2 ^ nx → y < 2 ^ ny →
       Nat.dist (ourBIdeal g h N x y) (ourBAct Pcount w4 numWin4 trunc accResult Tf yOf d x y)
         ≤ (N / 2 ^ t) * eps)
     (hmask : S * (N / 2 ^ t) ≤ W) :
-    1 - (ourFullSeedOverlap Pcount w4 numWin4 trunc accResult Tf yOf g h N d t nx ny W).re
+    1 - (ourFullSeedOverlap Pcount w4 numWin4 trunc accResult Tf yOf g h N d D nx ny W).re
         / (2 ^ nx * 2 ^ ny)
       ≤ (eps : Real) / S := by
   have hMpos : 0 < 2 ^ nx * 2 ^ ny := Nat.mul_pos (Nat.two_pow_pos nx) (Nat.two_pow_pos ny)
   unfold ourFullSeedOverlap
-  rw [ehFullSeedOverlap_eq_globalOverlapGen (N / 2 ^ t) (2 ^ nx * 2 ^ ny)
+  rw [ehFullSeedOverlap_eq_globalOverlapGen D (2 ^ nx * 2 ^ ny)
       (fun e : Fin (2 ^ nx * 2 ^ ny) => ourBIdeal g h N (e.val % 2 ^ nx) (e.val / 2 ^ nx))
       (fun e : Fin (2 ^ nx * 2 ^ ny) =>
         ourBAct Pcount w4 numWin4 trunc accResult Tf yOf d (e.val % 2 ^ nx) (e.val / 2 ^ nx)) W]
   have hMcast : ((2 ^ nx * 2 ^ ny : Nat) : Real) = (2 ^ nx * 2 ^ ny : Real) := by push_cast; ring
   rw [← hMcast]
-  exact ehGlobalLinearDeficit_le (N / 2 ^ t) (2 ^ nx * 2 ^ ny)
+  -- ★ THE DECOUPLING: `D` in the ambient-dimension slot, `N / 2^t` in the SCALE slot.  Both slots
+  -- used to hold `N / 2^t`, which is the entire defect.
+  exact ehGlobalLinearDeficit_le D (2 ^ nx * 2 ^ ny)
     (fun e : Fin (2 ^ nx * 2 ^ ny) => ourBIdeal g h N (e.val % 2 ^ nx) (e.val / 2 ^ nx))
     (fun e : Fin (2 ^ nx * 2 ^ ny) =>
       ourBAct Pcount w4 numWin4 trunc accResult Tf yOf d (e.val % 2 ^ nx) (e.val / 2 ^ nx))
@@ -366,6 +384,102 @@ theorem ourFullSeedOverlap_hov_deficit
     (fun e => hdistN (e.val % 2 ^ nx) (e.val / 2 ^ nx) (Nat.mod_lt _ (Nat.two_pow_pos nx))
       (Nat.div_lt_of_lt_mul e.isLt))
     hmask
+
+/-- **★ A SEED-SWEPT FIT IS A WINDOW FIT.**  `∀ s < W, s + b < 2^(n+1)` is exactly `b + W ≤ 2^(n+1)`.
+
+This is what makes the repaired `hfa`/`hfb` REDUNDANT rather than merely satisfiable: the pin
+builders already carry the seed-swept form (`hfitPhi`/`hfitPsi`) against the accumulator register
+`2^(n+1)`, so once the ambient dimension is that register the window fit is DERIVED, not assumed.
+That is the difference between "the repair is satisfiable if you pick `D` big enough" and "`D` is
+the machine's actual register and the fit follows". -/
+theorem fit_of_seedFit {n W b : Nat} (hW : 0 < W)
+    (hfit : ∀ s, s < W → s + b < 2 ^ (n + 1)) : b + W ≤ 2 ^ (n + 1) := by
+  have h := hfit (W - 1) (by omega)
+  omega
+
+/-- At `nx = ny = 0` the exponent grid is the single branch `(0,0)`, where the ideal base is `1`
+for every modulus `≥ 2` — the nonzero value that made the collapsed bundle contradictory. -/
+theorem ourBIdeal_at_zero (x y : Nat) (hx : x < 2 ^ 0) (hy : y < 2 ^ 0) :
+    ourBIdeal 2 2 15 x y = 1 := by
+  have hx0 : x = 0 := by simpa using hx
+  have hy0 : y = 0 := by simpa using hy
+  subst hx0; subst hy0
+  show (2 ^ 0 * 2 ^ 0) % 15 = 1
+  norm_num
+
+/-- With no coset terms (`Pcount = 0`) and a unit truncation (`trunc = 1`), `ourReadout` is
+identically `0`, so the actual base is the constant `accResult`. -/
+theorem ourBAct_const (x y : Nat) :
+    ourBAct 0 1 1 1 1 (fun _ _ => 0) (fun _ => 0) 0 x y = 1 := by
+  show 1 + ourReadout 0 1 1 1 (fun _ _ => 0) (fun _ => 0) (x + 0 * y) = 1
+  unfold ourReadout
+  rw [Nat.mod_one]
+
+/-! ### ★★★★★ THE REPAIRED BUNDLE IS NON-EMPTY — the point of the repair
+
+`#verify_clean` rejects `sorryAx`; it CANNOT see vacuity.  So decoupling `D` from `N / 2^t` is
+worth exactly nothing until somebody exhibits a parameter tuple satisfying **all eight** hypotheses
+of `ourFullSeedOverlap_hov_deficit` SIMULTANEOUSLY.  That is what this section does, and it is the
+discipline `Capstone/GE2021JointWitness.lean` installs for the other paper.
+
+Before the repair no such tuple existed: `CleanChainVacuity.cleanChain_bundle_contradictory` derives
+`False` from a strict SUBSET of these hypotheses (`hfa`, `hmask`, `0 < S`, RSA).  The two theorems
+below are therefore a matched pair — the old shape refuted, the new shape witnessed — and together
+they are the machine-checked statement that the repair did something.
+
+★ WITNESS: `N = 15 = 3·5` (odd, composite, not a power of two), `t = 0`, `W = 30`, `S = 2`,
+`eps = 1`, ambient `D = 31`.  The mask condition is TIGHT (`S·(N/2^t) = 30 = W`) and the window fit
+is TIGHT (`ourBIdeal + W = 1 + 30 = 31 = D`), so the witness is not bought by slack anywhere.
+`eps < S` is included deliberately: at `eps ≥ S` the conclusion `… ≤ eps/S` is `≤ 1` and holds for
+any overlap, so a witness without it would certify a vacuous BOUND rather than a vacuous bundle. -/
+
+/-- **★★★ ALL EIGHT HYPOTHESES OF THE REPAIRED `ourFullSeedOverlap_hov_deficit`, AT ONCE.**
+
+`Pcount = 0` and `trunc = 1` make `ourReadout` identically `0`, so the actual base is the constant
+`accResult = 1` — which is exactly `ourBIdeal … 0 0`, the value that made the collapsed bundle
+contradictory.  So the witness does NOT dodge the offending branch; it satisfies it. -/
+theorem ourFullSeedOverlap_bundle_nonvacuous :
+    ∃ (Pcount w4 numWin4 trunc accResult : Nat) (Tf : Nat → Nat → Nat) (yOf : Nat → Nat)
+      (g h N d D t nx ny W S eps : Nat),
+      -- non-degeneracy of the modulus
+      N = 3 * 5 ∧ N % 2 = 1 ∧ (∀ k, N ≠ 2 ^ k) ∧
+      -- the deficit bound is not trivially true
+      eps < S ∧
+      -- and the eight hypotheses, verbatim
+      0 < W ∧ 0 < N / 2 ^ t ∧ 0 < S ∧
+      (∀ x y, x < 2 ^ nx → y < 2 ^ ny → ourBIdeal g h N x y + W ≤ D) ∧
+      (∀ x y, x < 2 ^ nx → y < 2 ^ ny →
+        ourBAct Pcount w4 numWin4 trunc accResult Tf yOf d x y + W ≤ D) ∧
+      (∀ x y, x < 2 ^ nx → y < 2 ^ ny →
+        Nat.dist (ourBIdeal g h N x y)
+          (ourBAct Pcount w4 numWin4 trunc accResult Tf yOf d x y) ≤ W) ∧
+      (∀ x y, x < 2 ^ nx → y < 2 ^ ny →
+        Nat.dist (ourBIdeal g h N x y)
+          (ourBAct Pcount w4 numWin4 trunc accResult Tf yOf d x y) ≤ (N / 2 ^ t) * eps) ∧
+      S * (N / 2 ^ t) ≤ W := by
+  refine ⟨0, 1, 1, 1, 1, (fun _ _ => 0), (fun _ => 0), 2, 2, 15, 0, 31, 0, 0, 0, 30, 2, 1,
+    by norm_num, by norm_num, ?_, by norm_num, by norm_num, by norm_num, by norm_num,
+    ?_, ?_, ?_, ?_, by norm_num⟩
+  · -- 15 is not a power of two
+    intro k hk
+    match k with
+    | 0 => simp at hk
+    | (j + 1) =>
+        have h2 : 2 ∣ 2 ^ (j + 1) := dvd_pow_self 2 (Nat.succ_ne_zero j)
+        rw [← hk] at h2
+        norm_num at h2
+  · -- hfa: the window fit is TIGHT — `ourBIdeal + W = 1 + 30 = 31 = D`, closed by `rfl`.
+    intro x y hx hy
+    rw [ourBIdeal_at_zero x y hx hy]
+  · -- hfb: likewise for the actual base, which is the same value `1`.
+    intro x y _ _
+    rw [ourBAct_const x y]
+  · intro x y hx hy
+    rw [ourBIdeal_at_zero x y hx hy, ourBAct_const x y, Nat.dist_self]
+    norm_num
+  · intro x y hx hy
+    rw [ourBIdeal_at_zero x y hx hy, ourBAct_const x y, Nat.dist_self]
+    norm_num
 
 /-============================================================================
   STEP B -- THE NAMED f_to_vec OBLIGATION `RealFullOverlapPin` (honest-stop).
@@ -392,7 +506,7 @@ theorem ourFullSeedOverlap_hov_deficit
 def RealFullOverlapPin
     (dim : Nat) (accBase n : Nat) (psiOut : Nat → Nat → Nat → (Nat → Bool))
     (Pcount w4 numWin4 trunc accResult : Nat) (Tf : Nat → Nat → Nat) (yOf : Nat → Nat)
-    (g h N d t nx ny W : Nat) : Prop :=
+    (g h N d D nx ny W : Nat) : Prop :=
   Finset.sum Finset.univ (fun i : Fin (2 ^ dim) =>
       conj ((Finset.sum Finset.univ (fun x : Fin (2 ^ nx) =>
           Finset.sum Finset.univ (fun y : Fin (2 ^ ny) =>
@@ -404,7 +518,7 @@ def RealFullOverlapPin
             Finset.sum (Finset.range W) (fun s =>
               HSMul.hSMul (ehAmp W)
                 (f_to_vec dim (psiOut x'.val y'.val s))))) i 0))
-    = ourFullSeedOverlap Pcount w4 numWin4 trunc accResult Tf yOf g h N d t nx ny W
+    = ourFullSeedOverlap Pcount w4 numWin4 trunc accResult Tf yOf g h N d D nx ny W
 
 /-- **[STEP B] -- Re(OUR physical overlap) = Leg A, on the ACTUAL circuit states,
     PINNED AT `ourReadout` -- MODULO the named pin.**  Under `RealFullOverlapPin`,
@@ -415,14 +529,14 @@ def RealFullOverlapPin
 theorem ourRealOverlap_re_of_pin
     (dim : Nat) (accBase n : Nat) (psiOut : Nat → Nat → Nat → (Nat → Bool))
     (Pcount w4 numWin4 trunc accResult : Nat) (Tf : Nat → Nat → Nat) (yOf : Nat → Nat)
-    (g h N d t nx ny W : Nat) (hW : 0 < W)
-    (hfa : ∀ x y, x < 2 ^ nx → y < 2 ^ ny → ourBIdeal g h N x y + W ≤ N / 2 ^ t)
+    (g h N d D nx ny W : Nat) (hW : 0 < W)
+    (hfa : ∀ x y, x < 2 ^ nx → y < 2 ^ ny → ourBIdeal g h N x y + W ≤ D)
     (hfb : ∀ x y, x < 2 ^ nx → y < 2 ^ ny →
-      ourBAct Pcount w4 numWin4 trunc accResult Tf yOf d x y + W ≤ N / 2 ^ t)
+      ourBAct Pcount w4 numWin4 trunc accResult Tf yOf d x y + W ≤ D)
     (hdist : ∀ x y, x < 2 ^ nx → y < 2 ^ ny →
       Nat.dist (ourBIdeal g h N x y) (ourBAct Pcount w4 numWin4 trunc accResult Tf yOf d x y) ≤ W)
     (hpin : RealFullOverlapPin dim accBase n psiOut Pcount w4 numWin4 trunc accResult Tf yOf
-        g h N d t nx ny W) :
+        g h N d D nx ny W) :
     (Finset.sum Finset.univ (fun i : Fin (2 ^ dim) =>
         conj ((Finset.sum Finset.univ (fun x : Fin (2 ^ nx) =>
             Finset.sum Finset.univ (fun y : Fin (2 ^ ny) =>
@@ -439,7 +553,7 @@ theorem ourRealOverlap_re_of_pin
             (ourBAct Pcount w4 numWin4 trunc accResult Tf yOf d
               (e.val % 2 ^ nx) (e.val / 2 ^ nx)) : Nat) : Real) / W) := by
   rw [hpin]
-  exact ourFullSeedOverlap_re_eq_legA Pcount w4 numWin4 trunc accResult Tf yOf g h N d t nx ny W
+  exact ourFullSeedOverlap_re_eq_legA Pcount w4 numWin4 trunc accResult Tf yOf g h N d D nx ny W
     hW hfa hfb hdist
 
 /-- **[STEP B] -- the hov DEFICIT on the ACTUAL circuit states, PINNED AT `ourReadout`
@@ -452,10 +566,10 @@ theorem ourRealOverlap_re_of_pin
 theorem ourRealOverlap_hov_deficit_of_pin
     (dim : Nat) (accBase n : Nat) (psiOut : Nat → Nat → Nat → (Nat → Bool))
     (Pcount w4 numWin4 trunc accResult : Nat) (Tf : Nat → Nat → Nat) (yOf : Nat → Nat)
-    (g h N d t nx ny W S eps : Nat) (hW : 0 < W) (hNq : 0 < N / 2 ^ t) (hS : 0 < S)
-    (hfa : ∀ x y, x < 2 ^ nx → y < 2 ^ ny → ourBIdeal g h N x y + W ≤ N / 2 ^ t)
+    (g h N d D t nx ny W S eps : Nat) (hW : 0 < W) (hNq : 0 < N / 2 ^ t) (hS : 0 < S)
+    (hfa : ∀ x y, x < 2 ^ nx → y < 2 ^ ny → ourBIdeal g h N x y + W ≤ D)
     (hfb : ∀ x y, x < 2 ^ nx → y < 2 ^ ny →
-      ourBAct Pcount w4 numWin4 trunc accResult Tf yOf d x y + W ≤ N / 2 ^ t)
+      ourBAct Pcount w4 numWin4 trunc accResult Tf yOf d x y + W ≤ D)
     (hdist : ∀ x y, x < 2 ^ nx → y < 2 ^ ny →
       Nat.dist (ourBIdeal g h N x y) (ourBAct Pcount w4 numWin4 trunc accResult Tf yOf d x y) ≤ W)
     (hdistN : ∀ x y, x < 2 ^ nx → y < 2 ^ ny →
@@ -463,7 +577,7 @@ theorem ourRealOverlap_hov_deficit_of_pin
         ≤ (N / 2 ^ t) * eps)
     (hmask : S * (N / 2 ^ t) ≤ W)
     (hpin : RealFullOverlapPin dim accBase n psiOut Pcount w4 numWin4 trunc accResult Tf yOf
-        g h N d t nx ny W) :
+        g h N d D nx ny W) :
     1 - (Finset.sum Finset.univ (fun i : Fin (2 ^ dim) =>
         conj ((Finset.sum Finset.univ (fun x : Fin (2 ^ nx) =>
             Finset.sum Finset.univ (fun y : Fin (2 ^ ny) =>
@@ -478,7 +592,7 @@ theorem ourRealOverlap_hov_deficit_of_pin
         / (2 ^ nx * 2 ^ ny)
       ≤ (eps : Real) / S := by
   rw [hpin]
-  exact ourFullSeedOverlap_hov_deficit Pcount w4 numWin4 trunc accResult Tf yOf g h N d t nx ny W
+  exact ourFullSeedOverlap_hov_deficit Pcount w4 numWin4 trunc accResult Tf yOf g h N d D t nx ny W
     S eps hW hNq hS hfa hfb hdist hdistN hmask
 
 /-============================================================================
@@ -494,6 +608,12 @@ theorem ourRealOverlap_hov_deficit_of_pin
 #verify_clean FormalRV.Audit.Gidney2025.RealFullOverlap.ourQResultSeedAgreement_count
 #verify_clean FormalRV.Audit.Gidney2025.RealFullOverlap.ourFullSeedOverlap_re_eq_legA
 #verify_clean FormalRV.Audit.Gidney2025.RealFullOverlap.ourFullSeedOverlap_hov_deficit
+-- ★★★ the repair's evidence: the eight-hypothesis bundle is INHABITED at a non-degenerate RSA
+-- modulus.  Paired with `CleanChainVacuity.cleanChain_bundle_contradictory`, which refutes the
+-- pre-repair shape, this is the machine-checked statement that the decoupling did something.
+#verify_clean FormalRV.Audit.Gidney2025.RealFullOverlap.ourBIdeal_at_zero
+#verify_clean FormalRV.Audit.Gidney2025.RealFullOverlap.ourBAct_const
+#verify_clean FormalRV.Audit.Gidney2025.RealFullOverlap.ourFullSeedOverlap_bundle_nonvacuous
 #verify_clean FormalRV.Audit.Gidney2025.RealFullOverlap.ourRealOverlap_re_of_pin
 #verify_clean FormalRV.Audit.Gidney2025.RealFullOverlap.ourRealOverlap_hov_deficit_of_pin
 

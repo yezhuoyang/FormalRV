@@ -627,11 +627,20 @@ def syndromeBurst (rounds cadence : Nat) : List SysCall :=
       { kind := SysCallKind.Measure (16 + p) 0
         begin_us := r * cadence, end_us := r * cadence + 1 }
 
+set_option maxRecDepth 1000000 in
 /-- The syndrome BIT accounting is live: 40 rounds × 16 patches × 64 bits
-    = 40960 bits inside one 1000 µs window EXCEEDS the 4 KB/ms link… -/
+    = 40960 bits inside one 1000 µs window EXCEEDS the 4 KB/ms link…
+
+    ★ KERNEL-CHECKED.  A refusal short-circuits at the first failing
+    invariant, so the kernel can evaluate it; the two acceptance theorems
+    below must evaluate every window over 400–640 syscalls and cannot
+    (measured: `syndrome_paced_accepted` exceeds 2 000 000 heartbeats,
+    `syndrome_flood_ok_without_link_contract` exhausts memory).  Those two
+    are left on `native_decide` with the reason recorded rather than
+    weakened. -/
 theorem syndrome_flood_rejected :
     checkScheduleOn surface_d3_stream (syndromeBurst 40 25) = false := by
-  native_decide
+  decide
 
 /-- …while 25 rounds/ms × 1024 bits = 25600 ≤ 32768 fits the same link —
     and the very same flood is fine on a machine with no link contract. -/

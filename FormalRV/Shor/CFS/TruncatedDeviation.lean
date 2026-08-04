@@ -159,3 +159,12 @@ theorem modDev_apprAccM (s : ℕ → ℕ) (N t : ℕ) (hN : 0 < N) (h2tN : 2 ^ t
         _ = (A + 1) * 2 ^ t := by ring
 
 end FormalRV.CFS
+
+#verify_clean FormalRV.CFS.modDev_mod_left
+#verify_clean FormalRV.CFS.modDev_mod_right
+#verify_clean FormalRV.CFS.modDev_add_period_left
+#verify_clean FormalRV.CFS.modDev_add_sub_le
+#verify_clean FormalRV.CFS.truncStep_dev
+#verify_clean FormalRV.CFS.apprAccM_lt
+#verify_clean FormalRV.CFS.modDev_add_mod
+#verify_clean FormalRV.CFS.modDev_apprAccM

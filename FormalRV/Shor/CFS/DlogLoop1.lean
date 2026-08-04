@@ -218,3 +218,5 @@ example :
   rw [tcount_dlogLoop1_cuccaro]; decide
 
 end FormalRV.CFS
+
+#verify_clean FormalRV.CFS.window_eq_dlogSlice

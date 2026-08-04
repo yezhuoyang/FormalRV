@@ -1,0 +1,328 @@
+/-
+  FormalRV.QEC.Kernel.Syntax
+  ──────────────────────────
+  **THE PARAMETRIC SYSTEM-LEVEL PROGRAM.  DEFINITIONS ONLY (house rule: spec ⟂ proof).**
+
+  `Parametric/Syntax.lean` fixed the parametric program at the PPM/logical level: loops stay loops,
+  parameters stay parameters, and the printed form is bounded independently of every parameter.
+  This module does the same at the SYSTEM/QEC level, which had no such object.
+
+  ## ⚠ WHAT THIS REPLACES, AND WHY
+
+  The first version of this kernel executed `List KOp` — a FLAT list — with the loop supplied as a
+  Lean-level trip count (`runLoop M body s n`).  That is not a parametric program:
+
+  * the loop lives in the META-language, so the program cannot be printed, nested, or composed;
+  * an inner bound depending on an outer index is INEXPRESSIBLE, so the triangular nests that
+    Shor's IQFT ladder actually has cannot be written down at all;
+  * `body` and `n` are separate arguments, so there is no single syntactic object to verify.
+
+  `KProg` below is a pure AST.  Loops are a CONSTRUCTOR carrying symbolic bounds, and — the point
+  the design turns on — **the system calls `request` and `release` are AST nodes too**, not effects
+  performed on the side.  A syscall is part of the program text, so it can be counted, printed and
+  reasoned about exactly like a merge.
+
+  ## THE TWO LAYERS OF INDEX
+
+  `IdxExpr` (`Parametric/Syntax.lean:42`) is the repo's symbolic index type at the QEC layer and is
+  REUSED here rather than duplicated.  A region's tiles are therefore symbolic — a corridor may
+  depend on the loop variable — and `evalRegion` instantiates them.
+
+  ## ★ THE INDEPENDENCE DISCIPLINE
+
+  This module defines syntax and evaluation. Nothing else.  Two SEPARATE consumers import it and
+  NEITHER imports the other:
+
+      Kernel/Resource.lean   — what the program COSTS   (no `Kern`, no `step`, no invariant)
+      Kernel/Exec.lean       — what the program DOES    (no cost function anywhere)
+
+  Resource verification and correctness verification therefore cannot lean on one another, by
+  construction of the import graph rather than by convention.
+-/
+import FormalRV.QEC.Kernel.ResourceKernel
+
+namespace FormalRV.QEC.Kernel
+
+open FormalRV.PPM.Prog
+open FormalRV.QEC.Parametric
+
+/-! ## §1. Symbolic tiles and regions.
+
+A region is symbolic so that a corridor can depend on a loop variable.  Its LENGTH, however, is
+syntactic — `evalRegion` is a `map` — which is why the tile demand of §2's resource walk is
+computable without instantiating any parameter. -/
+
+/-- A floorplan tile with symbolic coordinates. -/
+abbrev CellE := IdxExpr × IdxExpr
+
+/-- A symbolic region: a patch footprint or a routing corridor.
+
+⚠ **`rect` IS WHY THIS IS AN INDUCTIVE AND NOT A `List CellE`.**  A concrete cell list has a
+syntactic length, so no patch and no corridor could have a size that depends on a parameter — a
+register of width `W` was literally not writable, and `Routing.corridor_width_is_not_parametric`
+proved it.  That blocked every parametric statement about the board: "these two logical blocks do not
+share a data qubit" cannot even be stated when a block's footprint must be a numeral.
+
+`rect row col0 width` is the row-`row` span of `width` cells starting at column `col0`, with `width`
+an `IdxExpr`.  The SEMANTIC side is unchanged — `evalRegion` still produces a plain `Region =
+List Cell` — so `disjointAll`, `touches`, `canAlloc`, `Kern` and the whole reference monitor are
+untouched by this change. -/
+inductive RegionE where
+  /-- An explicit list of tiles. -/
+  | cells (cs : List CellE)
+  /-- Row `row`, columns `[col0, col0 + width)` — a footprint whose SIZE is symbolic. -/
+  | rect (row col0 width : IdxExpr)
+  deriving Repr
+
+/-- Environment update: bind `v` to `n`. -/
+def upd (env : String → Nat) (v : String) (n : Nat) : String → Nat :=
+  fun t => if t = v then n else env t
+
+def evalCell (env : String → Nat) (c : CellE) : Cell := (c.1.eval env, c.2.eval env)
+
+/-- `n` consecutive tiles of one row, starting at `col0`. -/
+def rowCells (row col0 : Nat) : Nat → List Cell
+  | 0 => []
+  | n + 1 => (row, col0) :: rowCells row (col0 + 1) n
+
+@[simp] theorem rowCells_length (row col0 n : Nat) : (rowCells row col0 n).length = n := by
+  induction n generalizing col0 with
+  | zero => rfl
+  | succ n ih => simp [rowCells, ih]
+
+def evalRegion (env : String → Nat) : RegionE → Region
+  | .cells cs => cs.map (evalCell env)
+  | .rect row col0 width => rowCells (row.eval env) (col0.eval env) (width.eval env)
+
+/-- **THE SYMBOLIC TILE COUNT.**  A region's size as an `IdxExpr` — a numeral for an explicit cell
+list, and the width itself for a rectangle. -/
+def RegionE.sizeE : RegionE → IdxExpr
+  | .cells cs => .lit cs.length
+  | .rect _ _ w => w
+
+/-- **★★ THE TILE COUNT IS THE SYMBOLIC SIZE, EVALUATED.**  Replaces the old `evalRegion_length`,
+which said a region's length is independent of the environment.  That was true only because no region
+could be parametric; it is now false, and deliberately so — a board that scales with the modulus MUST
+depend on the modulus. -/
+theorem evalRegion_length (env : String → Nat) (r : RegionE) :
+    (evalRegion env r).length = r.sizeE.eval env := by
+  cases r with
+  | cells cs => simp [evalRegion, RegionE.sizeE, IdxExpr.eval]
+  | rect row col0 w => simp [evalRegion, RegionE.sizeE]
+
+/-- **★ AND A REGION'S SIZE REALLY CAN READ A PARAMETER** — the negative control against the property
+this change was made to destroy.  A rectangle of width `W` occupies `W` tiles, at every `W`. -/
+theorem rect_size_reads_the_parameter (env : String → Nat) (w : Nat) (hw : env "W" = w) :
+    (evalRegion env (.rect (.lit 1) (.lit 0) (.var "W"))).length = w := by
+  simp [evalRegion, IdxExpr.eval, hw]
+
+/-! ## §1a. ★ THE MEASURED OPERATOR — the one generalisation the language needs.
+
+A merge measures a logical Pauli PRODUCT.  Naming it takes three pieces per factor, and the shape is
+deliberately the one the layer above already uses: `PPM.Prog.PauliProduct = List PFactor`, with the
+flat qubit index refined into `(patch, logical)` because a code block may hold many logical qubits.
+
+Why each field is necessary, and why there are no others:
+
+* `patch` — WHICH code block.  Present before.
+* `logical` — WHICH logical qubit inside it.  A surface-code patch holds one, so this was
+  recoverable and could be omitted; a `[[4350, 1224, 20]]` block holds 1,224 and it is not.
+* `kind` — the Pauli type of THIS factor.  A single axis for the whole merge cannot express a mixed
+  product, and Cain–Xu's entire instruction set is mixed: every PPM is `Z̄_i P̄` with `P̄` an
+  arbitrary logical Pauli on another block (main.tex:444).  `QEC/Parametric/CssAxis.lean` §5 records
+  the same limitation from the surface-code side ("a MIXED product … is still not expressible").
+
+**Nothing about a code family appears here.**  No distance, no weight, no ancilla law, no rate.  The
+syntax says WHICH logical operator is measured; how much that costs, and whether the merged object
+is fault-tolerant, are verification-side questions parameterised by the code — which is the whole
+point of keeping this layer a Clifford-circuit language. -/
+
+/-- One factor of a logical Pauli product: a Pauli of the given kind on logical qubit `logical` of
+patch `patch`.  Both indices are symbolic, so a factor may depend on a loop variable. -/
+structure LFactor where
+  patch   : IdxExpr
+  logical : IdxExpr
+  kind    : PKind
+  deriving Repr, DecidableEq
+
+/-- Explicit, mirroring `Parametric.Syntax`'s `instance : Inhabited LogicalOp` — `PKind` has no
+derived default, so the repo supplies one at each such structure. -/
+instance : Inhabited LFactor := ⟨⟨.lit 0, .lit 0, PKind.z⟩⟩
+
+/-- The target of a merge: a logical Pauli product. -/
+abbrev LTarget := List LFactor
+
+/-- The patches a target touches, symbolically — what the space-safety monitor needs, and all it
+needs.  The logical indices and Pauli kinds are invisible to it by design. -/
+def LTarget.patches (t : LTarget) : List IdxExpr := t.map LFactor.patch
+
+/-! ## §2. The statement — with SYSTEM CALLS AS AST NODES. -/
+
+/-- One system-level statement.  `request`/`release` are ordinary constructors: the syscall is part
+of the program text, not an effect performed beside it. -/
+inductive KStmt where
+  /-- Bring a logical patch online at a symbolic footprint. -/
+  | alloc (r : RegionE)
+  /-- Retire the most recently allocated patch. -/
+  | free
+  /-- SYSCALL: request a routing corridor, presenting the corridor. -/
+  | request (g : RegionE)
+  /-- Open a seam measuring the logical Pauli product `tgt`. -/
+  | mergeOp (tgt : LTarget)
+  /-- Open a seam whose measured operator is chosen AT RUNTIME by the XOR-parity of the earlier
+  outcome slots `sel` — Litinski's selective destruction.
+
+  This is the one adaptive primitive the π/8 block needs, and it is the source-level constructor
+  `Parametric.QecStmtS.measSel` compiles to.  Without it a `measSel` could only be compiled by
+  discarding one of its branches, which no semantic argument about that statement could survive.
+
+  ⚠ The reference monitor cannot know which branch will run, so `evalStmt` grounds this to a merge
+  over the UNION of both branches' patches.  That is the conservative reading: the corridor the OS
+  grants must reach everything either outcome could touch.  It over-approximates the space demand
+  and never under-approximates it. -/
+  | condMerge (sel : List IdxExpr) (tgtT tgtE : LTarget)
+  /-- **HIGH-RATE SURGERY**: one seam measuring SEVERAL logical Pauli products at once.
+
+  Cain–Xu 2026 App. C.1 (`main.tex:439`): when `dim ker H_X'ᵀ = t > 1` a single gadget measures up
+  to `t` logical operators in parallel, the ancilla system being "a union of disjoint, graph-based
+  ancilla systems".  That is exactly ONE seam over the UNION of the targets' patches — which is why
+  the reference monitor needs no change: `evalStmt` grounds this the same way it already grounds
+  `condMerge`, over a union.
+
+  ⚠ The targets must have pairwise-disjoint LOGICAL support for the batch to be physical.  That is
+  a well-formedness obligation, checked by `Syscall.PPMContract.batchDisjoint`, not by the monitor —
+  the monitor sees only patch indices. -/
+  | mergeBatch (tgts : List LTarget)
+  /-- Run syndrome extraction for a symbolic number of rounds. -/
+  | extract (rounds : IdxExpr)
+  /-- Close the seam. -/
+  | split
+  /-- SYSCALL: hand the corridor back. -/
+  | release
+  /-- SYSCALL: submit `rounds` of syndrome to the decoder.
+
+  The decoder is a system RESOURCE — it has bandwidth (`Device.decoderChecksPerRound`) and
+  latency (the reaction time a feed-forward must wait out), and a schedule that ignores it is
+  reaction-unlimited by fiat.  Making it a node rather than an implicit background service is
+  what lets both be counted, and lets §`decodeBeforeFeedforward` state the discipline that a
+  conditional operation may not run on undecoded syndrome. -/
+  | decode (rounds : IdxExpr)
+  /-- SYSCALL: draw `count` magic states of species `kind` from the factory bank.
+
+  A `|T⟩` or `|CCZ⟩` does not appear from nowhere: a factory occupies qubits and emits at a finite
+  rate, so consuming one is a REQUEST on a system resource exactly as routing is.  Without this node
+  the magic demand of a program is invisible at this layer and no audit can charge it — which was
+  the state of affairs before, recorded in `Audit`'s header and now repaired. -/
+  | magic (kind : MagicKind) (count : IdxExpr)
+  deriving Repr, Inhabited
+
+/-- **THE UNIFORM-AXIS MERGE**, retained with its former signature so every existing program is
+unchanged source.  One factor per patch, logical qubit 0, one shared Pauli kind — exactly the
+surface-code case, where a patch holds a single logical qubit.
+
+It is a DEFINITION, not a constructor: there is one merge node, so the language did not fork. -/
+def KStmt.merge (ax : PKind) (ps : List IdxExpr) : KStmt :=
+  .mergeOp (ps.map (fun p => ⟨p, .lit 0, ax⟩))
+
+/-- The uniform merge touches exactly the patches it names — so the space-safety layer sees the same
+thing it always did. -/
+theorem KStmt.merge_patches (ax : PKind) (ps : List IdxExpr) :
+    LTarget.patches (ps.map (fun p => ⟨p, .lit 0, ax⟩)) = ps := by
+  induction ps with
+  | nil => rfl
+  | cons a t ih => simp only [List.map_cons, LTarget.patches] at *; simp [ih]
+
+/-! ## §3. The program.
+
+`forRange` carries a NAMED loop variable and SYMBOLIC bounds, so its body is written once whatever
+the trip count.  This is the constructor that makes the printed program finite at Shor scale. -/
+
+/-- **THE PARAMETRIC SYSTEM-LEVEL PROGRAM.** -/
+inductive KProg where
+  | skip
+  | stmt (s : KStmt)
+  | seq (a b : KProg)
+  /-- `for v in lo .. hi: body` — the body is ONE block regardless of the trip count. -/
+  | forRange (v : String) (lo hi : IdxExpr) (body : KProg)
+  deriving Repr, Inhabited
+
+namespace KProg
+
+/-- Syntax nodes — the size of the PRINTED program, independent of every parameter. -/
+def nodes : KProg → Nat
+  | .skip => 1
+  | .stmt _ => 1
+  | .seq a b => 1 + nodes a + nodes b
+  | .forRange _ _ _ b => 1 + nodes b
+
+/-- Trip count of a loop at a given environment. -/
+def trips (env : String → Nat) (lo hi : IdxExpr) : Nat := hi.eval env - lo.eval env
+
+end KProg
+
+/-! ## §4. Grounding a statement.
+
+`KStmt` is symbolic syntax; `KOp` (`ResourceKernel.lean`) is its ground instance.  `evalStmt` is the
+only bridge between them, and it is a definition — no theorem in this file. -/
+
+def evalStmt (env : String → Nat) : KStmt → KOp
+  | .alloc r => .alloc (evalRegion env r)
+  | .free => .free
+  | .request g => .request (evalRegion env g)
+  | .mergeOp tgt => .merge ((LTarget.patches tgt).map (fun e => e.eval env))
+  | .condMerge _ tT tE =>
+      .merge ((LTarget.patches tT ++ LTarget.patches tE).map (fun e => e.eval env))
+  | .mergeBatch ts => .merge ((ts.flatMap LTarget.patches).map (fun e => e.eval env))
+  | .extract r => .extract (r.eval env)
+  | .split => .split
+  | .release => .release
+  | .decode r => .decode (r.eval env)
+  | .magic k c => .magic k (c.eval env)
+
+/-! ## §5. Printing — the test of parametricity.
+
+A form you cannot print in a few hundred lines is not parametric, merely compressed.  The printer
+is total and its output size is `O(nodes)`, independent of every parameter. -/
+
+def fmtRegion : RegionE → String
+  | .cells cs =>
+      "{" ++ String.intercalate ", "
+        (cs.map (fun c => "(" ++ c.1.pretty ++ "," ++ c.2.pretty ++ ")")) ++ "}"
+  | .rect row col0 w =>
+      "{row " ++ row.pretty ++ ", cols " ++ col0.pretty ++ " +" ++ w.pretty ++ "}"
+
+/-- A logical Pauli product, printed factor by factor: `Z(patch:logical)`. -/
+def fmtTarget (t : LTarget) : String :=
+  "[" ++ String.intercalate ", "
+    (t.map (fun f =>
+      (match f.kind with | PKind.x => "X" | PKind.z => "Z" | PKind.y => "Y")
+        ++ "(" ++ f.patch.pretty ++ ":" ++ f.logical.pretty ++ ")")) ++ "]"
+
+def KStmt.pretty : KStmt → String
+  | .alloc r => "alloc " ++ fmtRegion r
+  | .free => "free"
+  | .request g => "syscall request " ++ fmtRegion g
+  | .mergeOp tgt => "merge " ++ fmtTarget tgt
+  | .condMerge sel tT tE =>
+      "condMerge on parity[" ++ String.intercalate ", " (sel.map IdxExpr.pretty) ++ "] ? "
+        ++ fmtTarget tT ++ " : " ++ fmtTarget tE
+  | .mergeBatch ts =>
+      "mergeBatch " ++ String.intercalate " & " (ts.map fmtTarget)
+  | .extract r => "extract " ++ r.pretty
+  | .split => "split"
+  | .release => "syscall release"
+  | .decode r => "syscall decode " ++ r.pretty
+  | .magic k c =>
+      "syscall magic " ++ (match k with | .tState => "|T>" | .cczState => "|CCZ>") ++ " x" ++ c.pretty
+
+def indent (n : Nat) : String := String.mk (List.replicate (2 * n) ' ')
+
+def KProg.pretty (ind : Nat) : KProg → String
+  | .skip => indent ind ++ "skip"
+  | .stmt s => indent ind ++ s.pretty
+  | .seq a b => KProg.pretty ind a ++ "\n" ++ KProg.pretty ind b
+  | .forRange v lo hi body =>
+      indent ind ++ "for " ++ v ++ " in " ++ lo.pretty ++ " .. " ++ hi.pretty ++ ":\n"
+        ++ KProg.pretty (ind + 1) body
+
+end FormalRV.QEC.Kernel

@@ -1681,3 +1681,12 @@ example :
 #verify_clean ehCoherentDlogModexpOracle_full_seed_residue_unconditional
 
 end FormalRV.CFS
+
+#verify_clean FormalRV.CFS.shiftedDlogInitState_downshift
+#verify_clean FormalRV.CFS.applyNat_dlogResidueRelayout
+#verify_clean FormalRV.CFS.relayTgt_inj
+#verify_clean FormalRV.CFS.relaySrc_inj
+#verify_clean FormalRV.CFS.relaySrc_ne_relayTgt
+#verify_clean FormalRV.CFS.relayFold_outside
+#verify_clean FormalRV.CFS.relayFold_transport
+#verify_clean FormalRV.CFS.eRoute_pair_ne

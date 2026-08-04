@@ -209,3 +209,11 @@ theorem fixedExpFullWidthExact_weld (P : Nat → Nat) (ainvss : Nat → Nat → 
       (∏ i : Fin numP, P i.val) haccBits (crtSteps P numP bits)
 
 end FormalRV.CFS
+
+#verify_clean FormalRV.CFS.wellTyped_mono
+#verify_clean FormalRV.CFS.residueFold_wellTyped
+#verify_clean FormalRV.CFS.loop4StepRouted_wellTyped
+#verify_clean FormalRV.CFS.loop4Routed_wellTyped
+#verify_clean FormalRV.CFS.gidney25ApproxModexp_wellTyped
+#verify_clean FormalRV.CFS.gidney25Modexp_uc_eval
+#verify_clean FormalRV.CFS.fixedExpFullWidthExact_weld

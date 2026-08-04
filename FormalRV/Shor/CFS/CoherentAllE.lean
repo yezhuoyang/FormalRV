@@ -483,3 +483,6 @@ theorem selectTruncModexpOf_allE_target_marginal_total (P : Nat → Nat)
 #verify_clean selectTruncModexpOf_allE_target_marginal_total
 
 end FormalRV.CFS
+
+#verify_clean FormalRV.CFS.selectTruncModexpBodyOf_wellTyped
+#verify_clean FormalRV.CFS.selectTruncModexpOf_target_eq
