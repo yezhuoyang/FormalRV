@@ -671,6 +671,41 @@ def grover_R_count_symbolic : Prop :=
   ∃ ce : CostExpr, Circ.costSym (Circ.pevalAt groverGenv [] [] 64 groverProg) = some ce
     ∧ groverRcount ce
 
+/-! ### ★★ CALIBRATION FOR `grover_R_count_symbolic` — the closed form AGREES with the symbolic
+walk at eight spread parameter points, now that the walk exists.
+
+⚠ THIS IS NOT THE SPEC AND MUST NOT BE READ AS ONE (`SPEC_NORM.md` rule 1): `groverRcount` demands
+the equality at EVERY `n k s` with `2 ≤ n`, and eight points are eight points.  What they are for is
+calibration — before the widening the symbolic walk was `none`, so there was no `ce` to compare
+anything against and no way to tell a wrong closed form from an unreachable one.  Now there is.
+
+★ THE TWO `n = 2` ROWS ARE THE INTERESTING ONES: there `mcz`'s compile-time `ite (nonzero (n−2))`
+takes the CHAIN-FREE `CZ 0 1` branch, so the Toffoli terms vanish — and `groverCost`'s
+`4·k·(n−2)` vanishes with them.  A parametric proof must case-split exactly there.
+
+⚠ AND THE ARITHMETIC IS ℕ: at `n = 2` the factor `n − 2` is `0` by truncation, not by cancellation,
+which is why `2 ≤ n` is a hypothesis of `groverRcount` and not a convenience. -/
+private def groverRcountAt (n k s : Nat) : Bool :=
+  (Circ.costSym (Circ.pevalAt groverGenv [] [] 64 groverProg)).map
+      (fun ce => CostExpr.eval (groverEnv n k s (n + 1) (2 * n + 2)) [] ce)
+    == some (groverCost n k s)
+
+#guard groverRcountAt 2 1 3
+#guard groverRcountAt 2 2 1
+#guard groverRcountAt 3 1 5
+#guard groverRcountAt 3 2 0
+#guard groverRcountAt 4 1 9
+#guard groverRcountAt 4 3 6
+#guard groverRcountAt 5 1 21
+#guard groverRcountAt 6 2 40
+
+-- ⚠ ATTRIBUTABLE NEGATIVE CONTROL — the guards above are not satisfied by just any closed form.
+-- Shifting the iteration count by one makes the comparison FALSE at a point where the correct form
+-- holds, so the eight `#guard`s are discriminating rather than decorative.
+#guard ((Circ.costSym (Circ.pevalAt groverGenv [] [] 64 groverProg)).map
+          (fun ce => CostExpr.eval (groverEnv 4 1 9 5 10) [] ce)
+        == some (groverCost 4 2 9)) = false
+
 /-- **`grover_R_depth`** — depth equals the Toffoli count; no layer holds two gates. -/
 def grover_R_depth : Prop := groverRdepth
 
