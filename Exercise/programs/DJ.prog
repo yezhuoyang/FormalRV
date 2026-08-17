@@ -6,6 +6,12 @@ params  n, a, rec
 qubits  rec + n
 records 1
 
+# ── WIRE MAPS ────────────────────────────────────────────────────────────────────────────────
+# A map is a parametric function from the CALLEE's local wire index `i` to a wire of THIS unit.
+# Every gadget call carries one; there is no default and no silent identity.
+map id()(i)     = i
+map shift(b)(i) = b + i
+
 gadget djOracle[q: n+1](n, a):
   for 0 <= i < n:
     if bit i of a:
@@ -16,7 +22,7 @@ program:
     H(i)
   X(n)
   H(n)
-  djOracle(n, a)
+  djOracle(n, a) @ id()
   for 0 <= i < n:
     H(i)
   for 0 <= i < n:

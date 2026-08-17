@@ -115,7 +115,15 @@ partial def measuresSelfRecord : Circ → Bool
 private def sameDef (a b : GadgetDef) : Bool :=
   a.name == b.name && a.params == b.params && nSeq a.body == nSeq b.body
 
-private def checkSrc (file src : String) (expected : LegacyCensus) : Except String String :=
+/-- ★ THE PLACEMENT LEDGER, PINNED.  Every call now CARRIES a map — the grammar refuses a bare
+    call — but carrying one and being placed BY one are different things.  `atIdentity` counts the
+    sites where the callee's local wires land where they lie and the placement, if any, rides in a
+    wire-valued PARAMETER instead (`andChain(n, anc)`); `placed` counts the sites where the map
+    does the work.  Pinning both is what stops "every call has a placement" from being read as
+    "every call is placed by its map" — which is the exact overclaim
+    `Exercise/Spec/Placement.lean` was written to correct. -/
+private def checkSrc (file src : String) (expected : LegacyCensus)
+    (expPlaced expId expBlocks : Nat) : Except String String :=
   match parseFile src with
   | .error e => .error s!"{file}: PARSE ERROR — {e}"
   | .ok f =>
@@ -130,8 +138,9 @@ private def checkSrc (file src : String) (expected : LegacyCensus) : Except Stri
       let cen := fileCensus f
       let okCensus := cen == expected
       let okClassical := measuresSelfRecord f.prog && f.gadgets.all (fun d => measuresSelfRecord d.body)
-      if okRT && bad.isEmpty && okCensus && okClassical then
-        .ok s!"  ✓ {file}: round-trips · {f.gadgets.length} gadget(s) match · {rep.decided} wire bound(s) decided, {rep.obligations.length} residual · measure-self-records · legacy {repr cen}"
+      let okPlace := rep.placed == expPlaced && rep.atIdentity == expId && rep.blocks == expBlocks
+      if okRT && bad.isEmpty && okCensus && okClassical && okPlace then
+        .ok s!"  ✓ {file}: round-trips · {f.gadgets.length} gadget(s) · {rep.decided} wire bound(s) decided, {rep.obligations.length} residual · placement {rep.placed} call-by-map / {rep.blocks} block-by-map / {rep.atIdentity} at-identity · measure-self-records · legacy {repr cen}"
       else
         .error <| file ++ ":"
           ++ (if okRT then "" else " text round-trip FAILED;")
@@ -139,6 +148,8 @@ private def checkSrc (file src : String) (expected : LegacyCensus) : Except Stri
           ++ (if okCensus then "" else
                 s!" LEGACY CENSUS MOVED — expected {repr expected}, got {repr cen};")
           ++ (if okClassical then "" else " a `measure` records into a DIFFERENT wire;")
+          ++ (if okPlace then "" else
+                s!" PLACEMENT LEDGER MOVED — expected {expPlaced}/{expBlocks}/{expId}, got                    {rep.placed}/{rep.blocks}/{rep.atIdentity};")
 
 /-! ## ★ THE GATE.  Throws on any mismatch, so a drifting `.prog` is a BUILD ERROR.
 
@@ -148,19 +159,20 @@ A gadget body that grows a `forRangeH`, or a program that reintroduces `embed` o
 the build red.  ★ `prim` is zero EVERYWHERE and has no production at all. -/
 #eval show IO Unit from do
   IO.println "═══ .prog acceptance — one grammar, and the deletions hold ═══"
-  let cases : List (String × String × LegacyCensus) :=
-    [ ("DJ.prog",        djSrc,        {})
-    , ("Grover.prog",    groverSrc,    {})
-    , ("MeasAdder.prog", measAdderSrc, {})
-    , ("Lookup.prog",    lookupSrc,    {})
+  -- (file, source, expected legacy census, calls-by-map, at-identity, blocks-by-map)
+  let cases : List (String × String × LegacyCensus × Nat × Nat × Nat) :=
+    [ ("DJ.prog",        djSrc,        {}, 0, 1, 0)
+    , ("Grover.prog",    groverSrc,    {}, 0, 5, 0)
+    , ("MeasAdder.prog", measAdderSrc, {}, 0, 11, 0)
+    , ("Lookup.prog",    lookupSrc,    {}, 0, 4, 0)
       -- ⚠ Shor's legacy sites, all in gadget bodies shared with the FROZEN Cuccaro/Shor column:
       --   `embed` from `@ shift(bits)` in modMulMCP and `@ shift(m)` in the modexp loop;
       --   `forRangeH` in majChain; `forRangeDown` in umaChainRev and majChainInv.
       --   See Shor.prog's header and DEMOLITION.md M1/M2/M3.
-    , ("Shor.prog",      shorSrc,      { embed := 2, forRangeH := 1, forRangeDown := 2 }) ]
+    , ("Shor.prog",      shorSrc,      { embed := 2, forRangeH := 1, forRangeDown := 2 }, 0, 36, 2) ]
   let mut errs : List String := []
-  for (fl, s, cen) in cases do
-    match checkSrc fl s cen with
+  for (fl, s, cen, ep, ei, eb) in cases do
+    match checkSrc fl s cen ep ei eb with
     | .ok msg  => IO.println msg
     | .error e => errs := errs ++ [e]
   if !errs.isEmpty then

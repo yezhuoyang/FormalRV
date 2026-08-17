@@ -83,11 +83,12 @@
   document once proposed a `s[0] … s[c-1]` namespace disjoint from the wires, and that is
   unimplementable for exactly the reason above: there is ONE index space.
 -/
-import FormalRV.Shor.Program.GateLang
+import Exercise.Core.Normalise
 
 namespace Exercise.Parser
 
 open FormalRV.Shor.Program.GateLang
+open Exercise.Core (normE)
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -266,8 +267,18 @@ private def useMap (maps : List MapDef) (t : String) : Except String MapExpr := 
           else
             -- ⚠ `MapExpr.subst` filters `#i` out of the substitution, so the local index can
             --   never be captured by an argument that happens to be named `#i`.
-            return m.body.subst (m.params.zip args)
+            -- ★ AND THE RESULT IS NORMALISED.  `Exercise.Core.normE` is ℕ-sound
+            --   (`normE_eval`: it changes no value in any environment), and it is what makes
+            --   `@ shift(0)` and `@ id()` the SAME TERM — `0 + #i` folds to `#i`, which is
+            --   `MapExpr.idM` exactly.  Without it a placement at offset zero would be a
+            --   different circuit from no placement at all, which is false and would have
+            --   forced every "placed at 0" call to be written the other way.
+            return normM (m.body.subst (m.params.zip args))
   | _ => throw s!"malformed placement: {t}"
+where
+  normM : MapExpr → MapExpr
+    | .gen e    => .gen (normE e)
+    | .table es => .table (es.map normE)
 
 /-! ## §5 Statements
 
@@ -358,7 +369,9 @@ where
     if t.startsWith "measure " then
       let q ← parseExpr (drp t 8)
       return (Circ.measure q q, rest)
-    -- `g(args) @ map(margs)` — a PLACED CALL.
+    -- `g(args) @ map(margs)` — a PLACED CALL.  ★ THE PLACEMENT IS MANDATORY (see the leaf-form
+    -- refusal at the end of this function): a call with no `@` says nothing about which of the
+    -- caller's wires the callee's local wires land on, which is the whole question a call raises.
     if let some k := (t.splitOn " @ ")[1]? then
       let callPart := ((t.splitOn " @ ")[0]!).trim
       let m ← useMap maps k
@@ -391,8 +404,13 @@ where
             match ← argsOf inside with
             | [q, k] => return (Circ.Rz q k, rest)
             | _ => throw s!"Rz needs 2 arguments (`Rz(q, k)`, phase exp(-iπ/2^k)): {t}"
-          -- anything else is a GADGET CALL at the identity placement.  §6 checks the name resolves.
-          return (Circ.call nm (← argsOf inside) MapExpr.idM, rest)
+          -- ★★★ ANYTHING ELSE IS A GADGET CALL, AND A GADGET CALL WITHOUT A PLACEMENT IS REFUSED.
+          -- A bare `g(args)` does not say which of the caller's wires the callee's local wires
+          -- land on — the one question a call raises — and the old grammar answered it silently
+          -- with the identity.  There is no default: write the map.
+          throw s!"gadget call `{nm}` has no placement — write `{nm}(…) @ <map>(…)`.  \
+                   A call must say where the callee's wires go; if they land where they lie, \
+                   say so with `@ id()`."
       | _ => throw s!"malformed invocation: {t}"
     throw s!"unparseable statement: {t}"
 
@@ -502,6 +520,14 @@ partial def parseFile (src : String) : Except String ProgFile := do
 
 /-! ## §7 THE DECLARATION CHECKS — what makes `q:` / `c:` / call names more than decoration -/
 
+/-- Placed-BLOCK sites (`Circ.embed`, written `@ shift(e):`). -/
+partial def embedSites : Circ → Nat
+  | .embed _ b            => 1 + embedSites b
+  | .seq a b | .ite _ a b => embedSites a + embedSites b
+  | .cif _ b | .ctrl _ b | .inv b => embedSites b
+  | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => embedSites b
+  | _                     => 0
+
 /-- A measurement SITE count.  Loops count once: this is a property of the TEXT, not of a trip. -/
 def measSites : Circ → Nat
   | .measure _ _ => 1
@@ -533,9 +559,9 @@ partial def callsOf : Circ → List String
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => callsOf b
   | _ => []
 
-/-- Calls, with the argument count at each site. -/
-partial def callSites : Circ → List (String × Nat)
-  | .call n args _ => [(n, args.length)]
+/-- Calls, with the argument count and the PLACEMENT at each site. -/
+partial def callSites : Circ → List (String × Nat × MapExpr)
+  | .call n args m => [(n, args.length, m)]
   | .cif _ b | .ctrl _ b | .embed _ b | .inv b => callSites b
   | .seq a b | .ite _ a b => callSites a ++ callSites b
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => callSites b
@@ -559,6 +585,16 @@ structure CheckReport where
   decided    : Nat
   /-- Wire bounds left as obligations, because a side is symbolic. -/
   obligations : List WireObligation
+  /-- ★ THE PLACEMENT LEDGER.  Call sites whose map is NOT the identity — i.e. where the wiring
+      is genuinely carried by the map — against sites at `@ id()`, where the callee's local wires
+      land where they lie and the placement (if any) rides in a wire-valued PARAMETER instead.
+      Reported as a number so the debt is visible and pinnable, not as a silence. -/
+  placed     : Nat
+  atIdentity : Nat
+  /-- Placed BLOCKS (`@ shift(e):`, i.e. `Circ.embed`).  A block placement is carried by a map by
+      construction — there is no parameter to smuggle it through — so this column is the one that
+      is currently non-zero, and it is non-zero only in Shor. -/
+  blocks     : Nat
   deriving Repr, Inhabited
 
 /-- `checkFile` refuses with one of these. -/
@@ -567,6 +603,10 @@ inductive Err where
   | gadgetArity    (site : String) (callee : String) (expected got : Nat)
   | tooManyRecords (gadget : String) (declared sites : Nat)
   | wireOutOfWidth (gadget : String) (wire width : GExpr) (wv wd : Nat)
+  /-- ★ A unit that MEASURES but declares no classical width.  `c:` / `records` defaults to `0`,
+      and a silent `0` on a body that measures is exactly the missing declaration this field
+      exists to make impossible. -/
+  | undeclaredRecords (gadget : String) (sites : Nat)
   deriving Repr, DecidableEq
 
 def Err.pretty : Err → String
@@ -574,6 +614,9 @@ def Err.pretty : Err → String
   | .gadgetArity s c e g => s!"{s}: gadget `{c}` expects {e} argument(s), got {g}"
   | .tooManyRecords g d n =>
       s!"gadget `{g}`: declared `c: {d}` but the body has {n} measurement site(s)"
+  | .undeclaredRecords g n =>
+      s!"`{g}` has {n} measurement site(s) but declares no classical width — write `c: <expr>` \
+         on the gadget, or `records <expr>` on the program"
   | .wireOutOfWidth g w wd wv dv =>
       s!"gadget `{g}`: wire {w.pretty} = {wv} is not below the declared width {wd.pretty} = {dv}"
 
@@ -591,21 +634,30 @@ def checkFile (f : ProgFile) : Except Err CheckReport := do
   let defined := f.gadgets.map (fun d => (d.name, d.params.length))
   let mut decided := 0
   let mut obls : List WireObligation := []
+  let mut placed := 0
+  let mut atId := 0
+  let mut blocks := 0
   -- the program is checked too, under its own `qubits` / `records`
   let units : List (String × GExpr × GExpr × Circ) :=
     (f.gadgets.map (fun d => (d.name, d.width, d.cwidth, d.body)))
       ++ [("program", f.qubits, f.records, f.prog)]
   for (nm, w, cw, body) in units do
-    -- (1) calls
-    for (callee, got) in callSites body do
+    -- (1) calls: the callee must exist, at the right arity, and the PLACEMENT is tallied
+    for (callee, got, m) in callSites body do
       match defined.find? (fun p => p.1 == callee) with
       | none => throw (.unknownGadget nm callee)
       | some (_, expected) =>
           if expected != got then throw (.gadgetArity nm callee expected got)
-    -- (2) records
+      if m.isId then atId := atId + 1 else placed := placed + 1
+    blocks := blocks + embedSites body
+    -- (2) records: a body that measures must DECLARE a classical width, and a closed declaration
+    --     must cover the sites.  `c:` defaults to `0`, so without the first clause a program that
+    --     measures would pass by saying nothing.
+    let sites := measSites body
     if closedE cw then
-      let sites := measSites body
-      if cw.eval [] [] < sites then throw (.tooManyRecords nm (cw.eval [] []) sites)
+      let k := cw.eval [] []
+      if 0 < sites && k == 0 then throw (.undeclaredRecords nm sites)
+      if k < sites then throw (.tooManyRecords nm k sites)
     -- (3) wires
     for wire in wireExprs body do
       if closedE wire && closedE w then
@@ -615,7 +667,8 @@ def checkFile (f : ProgFile) : Except Err CheckReport := do
         else throw (.wireOutOfWidth nm wire w wv dv)
       else
         obls := obls ++ [{ gadget := nm, wire := wire, width := w }]
-  return { decided := decided, obligations := obls }
+  return { decided := decided, obligations := obls, placed := placed, atIdentity := atId
+         , blocks := blocks }
 
 /-- Convenience: parse and check in one step. -/
 def parseChecked (src : String) : Except String ProgFile := do

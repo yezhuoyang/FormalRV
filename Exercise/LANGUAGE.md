@@ -82,8 +82,7 @@ Declaring costs nothing at the term level and buys the refusals of §2.
 | `CX(a,b)` · `CCX(a,b,c)` | the two-and three-wire constructors |
 | `CZ(a,b)` | `ctrl a (Rz b 0)` — spelled as one line, not two |
 | `measure q` | `Circ.measure q q` — ★ there is no second index to write, see §3 |
-| `g(a₁,…)` | `Circ.call "g" [a₁,…] idM` |
-| `g(a₁,…) @ m(e₁,…)` | the same call, PLACED by the named map `m` |
+| `g(a₁,…) @ m(e₁,…)` | `Circ.call "g" [a₁,…] m` — ★ **the placement is MANDATORY**, see §4 |
 
 | block | means |
 |---|---|
@@ -96,7 +95,7 @@ Declaring costs nothing at the term level and buys the refusals of §2.
 | `if p:` … `else:` | `Circ.ite` — **compile-time**, branches on a PARAMETER |
 | `if not p:` | the same, branches swapped; `unless` is gone as a keyword |
 | `inv:` | `Circ.inv` — run the block backwards |
-| `@ m(e₁,…):` | a PLACED BLOCK. Only a shift map is expressible (§4) |
+| `@ m(e₁,…):` | a PLACED BLOCK (`Circ.embed`). Only a shift map is expressible (§4) |
 
 Predicates: `bit i of e`, `e = 0`, `e != 0`, and `not p`.
 
@@ -163,11 +162,26 @@ qubit column and a record column is a different question and needs no language c
 
 ---
 
-## 4. WIRE MAPS
+## 4. WIRE MAPS — ★ MANDATORY ON EVERY CALL
 
-A map takes parameters, then the local index, and returns a global wire. The binder is renamed to
-`GateLang.idxVar` (`#i`) at parse; `#` opens a comment in this grammar, so the local index is
-unforgeable in source.
+A map takes parameters, then the local index, and returns a wire of the CALLING unit. The binder is
+renamed to `GateLang.idxVar` (`#i`) at parse; `#` opens a comment in this grammar, so the local
+index is unforgeable in source.
+
+★★★ **A GADGET CALL WITHOUT A PLACEMENT IS A PARSE ERROR.** A bare `djOracle(n, a)` does not answer
+the one question a call raises — *which of the caller's wires do the callee's wires land on?* — and
+the old grammar answered it silently with the identity, at all 178 sites. There is no default:
+
+```
+djOracle(n, a) @ id()          -- the callee's wires land where they lie: SAID, not assumed
+modMulInPlace(bits, N, a, ainv) @ shift(bits)
+```
+
+⚠ **AND `@ id()` COSTS NOTHING AT THE TERM LEVEL.** `map id()(i) = i` elaborates to
+`.gen (.var idxVar)`, which **is** `MapExpr.idM`; and the resolved map body is run through
+`Exercise.Core.normE` (ℕ-sound, `normE_eval`), so `@ shift(0)` folds to the same term. Mandatory
+placement therefore changed no circuit — which is why it could be turned on for all five programs
+at once.
 
 ```
 map shift(b)(i)      = b + i           -- contiguous placement
@@ -187,11 +201,32 @@ permutation map there is **no `toBaseCom` theorem yet** — and those are exactl
 placement field was introduced for. Also unproved: `place` commuting with `elabAt`, i.e. that a
 placed *call* (not a placed *body*) composes directly with a gadget contract.
 
-⚠ **AND NO SHIPPED PROGRAM USES A NON-IDENTITY CALL PLACEMENT YET.** The five programs still place
-gadgets by passing wire indices as parameters. That is why `Exercise/Spec/GroverIterate.lean` and
-`GroverMcz.lean` thread **68** hand-rolled `hsep`/`hdim`/`hfit`/`hanc` side conditions between
-them, and why `MeasAdder.prog`'s cell gadgets declare widths like `3·i+5` rather than a band. The
-ugly widths are evidence for the design, not against it.
+### ⚠⚠ THE LEDGER — carrying a map and being PLACED by one are different things
+
+`ParserCheck` pins three numbers per file, because "every call has a placement" must not be read as
+"every call is placed by its map":
+
+| file | calls placed BY a map | blocks placed by a map | calls at `@ id()` |
+|---|---:|---:|---:|
+| DJ · Grover · MeasAdder · Lookup | 0 · 0 · 0 · 0 | 0 | 1 · 5 · 11 · 4 |
+| Shor | 0 | **2** | 36 |
+
+**57 of 57 call sites are still at the identity.** The placement is real — it is `Circ.call`'s
+mandatory field and it is now written at every site — but the *wiring* is still smuggled through
+wire-valued PARAMETERS (`andChain(n, anc)`, `qftInv(n, base)`, `cAddModN(…, ctrl, flag)`). That is
+why `Exercise/Spec/GroverIterate.lean` and `GroverMcz.lean` thread **68** hand-rolled
+`hsep`/`hdim`/`hfit`/`hanc` side conditions between them, and why `MeasAdder.prog`'s cell gadgets
+declare widths like `3·i+5` rather than a band `[0,w)`. The ugly widths are evidence for the
+design, not against it.
+
+**What it would take to move a call from the right column to the left**, and why it is not a parser
+change: the callee's body must be rewritten to LOCAL wires (`andChain` writing `CCX(0,1,n)` instead
+of `CCX(0,1,anc)`), which changes the `Circ` term. 34 of the 42 gadget bodies live in
+`FormalRV/Shor/Program/{GidneyPrograms,Gadgets}.lean` — FROZEN, shared with the Shor/GE2021/Gidney
+columns — and the other 8 (`Exercise/Oracles.lean`) are named in the call arguments of
+`Programs.grover` / `Programs.shor`, so moving them changes those terms and re-opens the spec
+column. Add §6.3: for the two-band case (`andChain`'s inputs *and* ancillas) a ports-exactly `rfl`
+provably **cannot** survive. This is the plan's Phase 6, gated on measuring the drop in the 68.
 
 ---
 

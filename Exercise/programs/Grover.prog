@@ -7,21 +7,27 @@ params  n, k, s, anc, rec
 qubits  rec + n
 records 1
 
+# ── WIRE MAPS ────────────────────────────────────────────────────────────────────────────────
+# A map is a parametric function from the CALLEE's local wire index `i` to a wire of THIS unit.
+# Every gadget call carries one; there is no default and no silent identity.
+map id()(i)     = i
+map shift(b)(i) = b + i
+
 gadget groverOracle[q: anc + n - 2](n, s, anc):
   for 0 <= i < n:
     if not bit i of s:
       X(i)
-  mcz(n, anc)
+  mcz(n, anc) @ id()
   for 0 <= i < n:
     if not bit i of s:
       X(i)
 
 gadget mcz[q: anc + n - 2](n, anc):
   if n-2 != 0:
-    andChain(n, anc)
+    andChain(n, anc) @ id()
     CZ(anc+n-3, n-1)
     inv:
-      andChain(n, anc)
+      andChain(n, anc) @ id()
   else:
     CZ(0, 1)
 
@@ -34,12 +40,12 @@ program:
   for 0 <= i < n:
     H(i)
   for 0 <= t < k:
-    groverOracle(n, s, anc)
+    groverOracle(n, s, anc) @ id()
     for 0 <= i < n:
       H(i)
     for 0 <= i < n:
       X(i)
-    mcz(n, anc)
+    mcz(n, anc) @ id()
     for 0 <= i < n:
       X(i)
     for 0 <= i < n:

@@ -33,10 +33,12 @@ private def ind (n : Nat) : String := String.mk (List.replicate (2 * n) ' ')
 /-- The reserved local index of a map body. -/
 private def idxV : GExpr := .var idxVar
 
-/-- Print a placement suffix for a CALL.  The identity prints as nothing, which is what keeps
-    every call that predates the placement field spelled the way it always was. -/
+/-- Print the placement of a CALL.  ★ THERE IS NO EMPTY CASE: the grammar refuses a call without
+    a placement, so the identity must PRINT as `@ id()` or the round-trip fails on its own output.
+    That asymmetry — a mandatory field that prints as nothing — is how the old surface let 178
+    call sites be silently placed at the identity. -/
 private def placeSuffix (m : MapExpr) : String :=
-  if m.isId then ""
+  if m.isId then " @ id()"
   else match m with
     -- `shift(off)` is `#i ↦ off + #i`; the parser writes it that way round, so that is the one
     -- shape with a spelling.  Anything else gets the loud marker rather than a plausible lie.
