@@ -536,20 +536,30 @@ def measSites : Circ → Nat
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => measSites b
   | _ => 0
 
-/-- Every wire-position expression of a term. -/
-partial def wireExprs : Circ → List GExpr
-  | .X q | .H q => [q]
-  | .Rz q _ => [q]
-  | .CX a b => [a, b]
-  | .CCX a b c => [a, b, c]
-  | .measure q c => [q, c]
-  | .cif c b => c :: wireExprs b
-  | .ctrl c b => c :: wireExprs b
-  | .embed _ b | .inv b => wireExprs b
-  | .seq a b | .ite _ a b => wireExprs a ++ wireExprs b
-  | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => wireExprs b
-  | .call _ args _ => args
+/-- Every wire-position expression of a term, **with the loop binders in scope at that position**
+    and their upper bounds.  ⚠ The binders are what makes the `q:` check more than a syntactic
+    comparison: `base+i < base+n` is not a fact about `i`, it is a fact about `i` UNDER `i < n`,
+    and a walk that drops the binder can never discharge it.
+
+    ⚠ `forRangeDown v hi` binds `v` with the same upper bound `hi` (it runs `hi-1 … 0`), so it is
+    treated identically here. -/
+partial def wireExprsB (bs : List (String × GExpr)) : Circ → List (List (String × GExpr) × GExpr)
+  | .X q | .H q => [(bs, q)]
+  | .Rz q _ => [(bs, q)]
+  | .CX a b => [(bs, a), (bs, b)]
+  | .CCX a b c => [(bs, a), (bs, b), (bs, c)]
+  | .measure q c => [(bs, q), (bs, c)]
+  | .cif c b => (bs, c) :: wireExprsB bs b
+  | .ctrl c b => (bs, c) :: wireExprsB bs b
+  | .embed _ b | .inv b => wireExprsB bs b
+  | .seq a b | .ite _ a b => wireExprsB bs a ++ wireExprsB bs b
+  | .forRange v _ hi b | .forRangeH v _ hi b => wireExprsB (bs ++ [(v, hi)]) b
+  | .forRangeDown v hi b => wireExprsB (bs ++ [(v, hi)]) b
+  | .call _ args _ => args.map (fun a => (bs, a))
   | _ => []
+
+/-- Every wire-position expression, binders discarded. -/
+def wireExprs (c : Circ) : List GExpr := (wireExprsB [] c).map Prod.snd
 
 /-- Gadget names a term calls. -/
 partial def callsOf : Circ → List String
@@ -570,14 +580,25 @@ partial def callSites : Circ → List (String × Nat × MapExpr)
 /-- A residual well-formedness obligation the checker could NOT decide.  Returned as DATA, never
     assumed: `holds` is the `Prop` it stands for, so a later lane can discharge it. -/
 structure WireObligation where
-  gadget : String
-  wire   : GExpr
-  width  : GExpr
+  gadget  : String
+  wire    : GExpr
+  width   : GExpr
+  /-- The loop binders in scope, OUTERMOST FIRST, with their upper bounds.  An obligation whose
+      statement drops them is not the obligation the program actually owes. -/
+  binders : List (String × GExpr) := []
   deriving Repr, DecidableEq
 
-/-- What a residual obligation means: at every environment, the wire is inside the declared width. -/
+/-- `∀ x₀ < n₀, ∀ x₁ < n₁, …, wire < W` — the meaning of a residual obligation UNDER its binders.
+    Written out rather than hand-waved: an obligation whose statement is not a `Prop` cannot be
+    discharged by anyone later. -/
+def underBinders (aenv : ArrEnv) : VarEnv → List (String × GExpr) → GExpr → GExpr → Prop
+  | env, [],           wire, w => wire.eval env aenv < w.eval env aenv
+  | env, (v, n) :: bs, wire, w =>
+      ∀ x, x < n.eval env aenv → underBinders aenv ((v, x) :: env) bs wire w
+
+/-- What a residual obligation means. -/
 def WireObligation.holds (o : WireObligation) : Prop :=
-  ∀ env aenv, o.wire.eval env aenv < o.width.eval env aenv
+  ∀ env aenv, underBinders aenv env o.binders o.wire o.width
 
 /-- What the checker found. -/
 structure CheckReport where
@@ -623,6 +644,107 @@ def Err.pretty : Err → String
 /-- Is this expression closed (no variables, no array reads)? -/
 private def closedE (e : GExpr) : Bool := (e.freeVars []).isEmpty && e.arrSyms.isEmpty
 
+/-! ### The AFFINE DISCHARGE — what makes `q:` decide rather than defer
+
+A wire obligation is `wire < W` under the loop binders in scope.  The overwhelmingly common shape
+in real programs is *affine in one binder*: `base + i` under `i < n` against `q: base + n`, or
+`3·i + 1` under `i < n` against `q: 3·n`.  Both are decidable, and deciding them is the whole point
+of writing the width down. -/
+
+/-- Split `e` as `c·v + k` with `k` free of `v`.  `none` if `e` is not affine in `v` (a `sub`,
+    `div`, `mod`, `pow` or `idx` mentioning `v`, or a non-literal coefficient).
+    ⚠ `sub` is REFUSED even when it looks harmless: ℕ truncation makes `a - b + b = a` false, the
+    same trap `Core/PlacementLimit.lean` §3 turns on. -/
+partial def affineIn (v : String) (e : GExpr) : Option (Nat × GExpr) :=
+  if !(e.freeVars []).contains v then some (0, e) else
+  match e with
+  | .var s   => if s == v then some (1, .lit 0) else none
+  | .lit _   => some (0, e)
+  | .add a b => do
+      let (c₁, k₁) ← affineIn v a
+      let (c₂, k₂) ← affineIn v b
+      return (c₁ + c₂, normE (.add k₁ k₂))
+  | .mul a b =>
+      match affineIn v a, affineIn v b with
+      -- one side must be v-free AND a literal, or the product is not affine
+      | some (0, ka), some (cb, kb) =>
+          match ka with
+          | .lit m => some (m * cb, normE (.mul ka kb))
+          | _      => none
+      | some (ca, ka), some (0, kb) =>
+          match kb with
+          | .lit m => some (ca * m, normE (.mul ka kb))
+          | _      => none
+      | _, _ => none
+  | _ => none
+
+/-- ★★ **THE ARITHMETIC OF THE AFFINE DISCHARGE, PROVED.**  `c·v + k < c·b + j` whenever `v < b`,
+    `1 ≤ c` and `k < c + j`.  Every case `dischargeAffine` accepts is an instance: `j := k` (then
+    `k < c + k` is `0 < c`) covers `base + i < base + n`; `k` literal below `c` covers
+    `3·i + 1 < 3·n`.
+
+    ⚠ **WHAT THIS DOES *NOT* PROVE, STATED SO IT IS NOT READ AS MORE THAN IT IS.**  The residual
+    trust is `affineIn`: that when it returns `(c, k)` the expression really denotes `c·v + k` at
+    every environment.  That is a statement about the EXTRACTION, and it is unproved here.  So the
+    discharge is "sound arithmetic over an unverified reading of the syntax" — strictly better than
+    an unexamined `decide`, strictly weaker than a discharged obligation, and the honest place to
+    put the next lane's effort (`affineIn_eval : (affineIn v e = some (c,k)) → ∀ env aenv,
+    e.eval env aenv = c * (env-lookup v) + k.eval env aenv`). -/
+theorem affine_lt {c v k b j : Nat} (hv : v < b) (hc : 1 ≤ c) (hk : k < c + j) :
+    c * v + k < c * b + j := by
+  have h1 : c * v + c ≤ c * b := by
+    have : c * (v + 1) ≤ c * b := Nat.mul_le_mul_left c hv
+    simpa [Nat.mul_add] using this
+  omega
+
+/-- Read `W` as `c·b + j` and return `j`.  Structural: `W` must literally be `c·b`, or a sum with
+    `c·b` on one side.  Anything cleverer would need symbolic ℕ subtraction, which is exactly the
+    unsound direction (`a - b + b = a` is FALSE in ℕ). -/
+private def slackOver (cb W : GExpr) : Option GExpr :=
+  let W' := normE W
+  if W' == cb then some (.lit 0)
+  else match W' with
+    | .add x y => if normE x == cb then some (normE y)
+                  else if normE y == cb then some (normE x)
+                  else none
+    | _ => none
+
+/-- Try to discharge `wire < W` from ONE binder.  An instance of `affine_lt`: read `wire` as
+    `c·v + k`, read `W` as `c·b + j`, and check `k < c + j`.  The three cases below are the ones
+    decidable without an arithmetic decision procedure — `k = j`, both literal, or `k` literal
+    below `c` — and each is `affine_lt` at that `j`. -/
+def dischargeAffine (wire W : GExpr) (v : String) (b : GExpr) : Option String := do
+  let (c, k) ← affineIn v wire
+  if c == 0 then none else
+  let cb := normE (.mul (.lit c) b)
+  let j ← slackOver cb W
+  let ok :=
+    if normE k == j then true                                    -- k < c + k  ⇔  1 ≤ c
+    else match normE k, j with
+      | .lit m, .lit n => m < c + n                              -- both literal: decide
+      | .lit m, _      => m < c                                  -- k < c ≤ c + j
+      | _,      _      => false
+  if ok then
+    some s!"affine: {c}·{v}+{k.pretty} < {c}·{b.pretty}+{j.pretty}, from {v} < {b.pretty}"
+  else none
+
+/-- ★ SOUNDNESS OF THE BINDER-FREE RULE: a wire strictly below the width by a positive literal
+    slack needs no binder at all.  `n < n+1` is the shape (`djOracle`'s target wire against
+    `q: n+1`). -/
+theorem slack_lt {w j : Nat} (hj : 0 < j) : w < w + j := by omega
+
+/-- Try to discharge `wire < W` with no binder: `W` is `wire + j` for a positive literal `j`. -/
+def dischargeSlack (wire W : GExpr) : Option String :=
+  match slackOver (normE wire) W with
+  | some (.lit j) => if 0 < j then some s!"slack: {wire.pretty} + {j} = {W.pretty}" else none
+  | _             => none
+
+/-- Try the binder-free rule, then every binder in scope. -/
+def dischargeWire (bs : List (String × GExpr)) (wire W : GExpr) : Option String :=
+  match dischargeSlack wire W with
+  | some r => some r
+  | none   => bs.findSome? (fun (v, b) => dischargeAffine wire W v b)
+
 /-- ★ THE CHECK.  Returns the residual report, or the first refusal.
 
     Three things are decided here and nothing is assumed:
@@ -658,15 +780,17 @@ def checkFile (f : ProgFile) : Except Err CheckReport := do
       let k := cw.eval [] []
       if 0 < sites && k == 0 then throw (.undeclaredRecords nm sites)
       if k < sites then throw (.tooManyRecords nm k sites)
-    -- (3) wires
-    for wire in wireExprs body do
+    -- (3) wires, UNDER THE BINDERS IN SCOPE
+    for (bs, wire) in wireExprsB [] body do
       if closedE wire && closedE w then
         let wv := wire.eval [] []
         let dv := w.eval [] []
         if wv < dv then decided := decided + 1
         else throw (.wireOutOfWidth nm wire w wv dv)
+      else if (dischargeWire bs wire w).isSome then
+        decided := decided + 1
       else
-        obls := obls ++ [{ gadget := nm, wire := wire, width := w }]
+        obls := obls ++ [{ gadget := nm, wire := wire, width := w, binders := bs }]
   return { decided := decided, obligations := obls, placed := placed, atIdentity := atId
          , blocks := blocks }
 

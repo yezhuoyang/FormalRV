@@ -347,40 +347,62 @@ certifies nothing, and the suite currently has one of each.
 
 ---
 
-### PHASE 6 — `@map` PLACEMENT, PILOTED ON GROVER, MEASURED BEFORE AND AFTER
+### PHASE 6 — `@map` PLACEMENT — ⚠⚠ **ADJUDICATED 2026-08-17: BLOCKED IN THE FROZEN TREE**
 
-This is the paid half. It changes circuit terms. **Gate it on the pilot.**
+**Enforcement LANDED** (`4eb35d83`): a gadget call without `@` is a parse error, `id`/`shift` are
+ordinary declared maps and not primitives, and the ledger is pinned. **Migration is BLOCKED**, and
+each of the three placement shapes is blocked by a different, named thing. This is not a cost
+estimate — it is what the source says.
 
-**Prerequisites (do these first — without them a placed program is less provable, not more):**
-
-| # | theorem | status |
+| shape | example | status |
 |---|---|---|
-| 6.1 | `place_elabAt_comm` — `place` commutes with `elabAt`, so a placed **call** composes with a gadget contract | does not exist |
-| 6.2 | `place_toBaseCom` for **non-translation** maps (`pair`, `table`, permutation) | does not exist; only `MapTranslatesBy` (translations) is covered |
-| 6.3 | re-derive PORTS-EXACTLY **semantically** — `∀ j, 1 ≤ j < n-2 → …` — since `rfl` provably cannot survive band-relative arithmetic | `PlacementLimit.lean` §3 is the refutation; the replacement is unwritten |
+| `shift` at a NONZERO offset | Shor's `@ shift(m):` modexp block | ✅ **the only shape that works AND is proved** (`EmbedMap.place_toBaseCom` at `MapTranslatesBy`; `Spec/Placement.lean:107`). Already used at both sites where it applies. |
+| `shift` at offset ZERO | `nparH(m) @ shift(0)` | ⚪ **moves no number.** `normE` folds `0 + #i` to `#i`, which *is* `MapExpr.idM` — a placement at offset 0 is the identity, correctly. |
+| `table` / permutation | `swapW() @ pair(i, n-1-i)` | ❌ **no transport theorem, and it is not a generalisation.** `MapTranslatesBy` (`EmbedIsAMap.lean:185`) is *translation by `d : VarEnv → Nat`*, and `translates_gen` (:201) **proves a `table` can never satisfy it** — it refuses a non-closed wire at `q := var "z"`. `place_toBaseCom`'s conclusion is `c.toBaseCom … off = b.toBaseCom … (off + d env)`, which has no analogue for a permutation: you would need a **wire-renaming operation on `BaseCom`**, which does not exist. |
+| two-band (inputs + ancillas) | `andChain[q: 2n-2](n) @ ???` | ❌ **not expressible.** The map needs `i ↦ if i < n then i else anc + (i-n)`, and `GExpr` has no conditional. `Core/PlacementLimit.lean` §1 compiles the refutation of the arithmetic encoding: `band_does_not_fold_at_a_loop_index` — the indicator survives at every symbolic index. Needs a **piecewise `MapExpr` constructor**, a change to frozen `GateLang.lean`. |
 
-**The pilot, and its acceptance test:**
+⇒ **The Grover pilot (the 68 side conditions) is refuted, not merely expensive.** Its gadget is the
+two-band case. Two frozen-tree items unblock the two ❌ rows, and they are the honest Phase 6:
 
-Move `andChain` / `mcz` to `gadget andChain[q: 2n-2](n)` with ancillas at local `n … 2n-3`, placed
-by `@ shift(anc)` at the call site. Then:
+  **6a.** a piecewise constructor for `MapExpr` + its `apply`/`comp`/`place` arms (`GateLang.lean`).
+  **6b.** wire renaming on `BaseCom` + `place_toBaseCom` generalised from `MapTranslatesBy` to an
+          arbitrary injective wire function (`EmbedIsAMap.lean`).
 
-    BASELINE, measured 2026-08-16:  Spec/GroverMcz.lean      hsep 16 · hdim 14 · hanc  3   (= 33)
-                                    Spec/GroverIterate.lean  hfit 35                       (= 35)
-    PREDICTED AFTER:                19 eliminated, 49 consolidated to one `off + width ≤ dim` per call site
+Both are ADDITIVE (new constructors/theorems, no existing term changes), so neither breaks a proof
+on the way in. Only after both does migrating a program body become a decision about cost rather
+than about possibility.
 
-**Ship the pilot only if the measured drop is ≥ 15.** The prediction rests on two theorems, one of
-which (`hanc_of_W`) is a tautology and neither of which is consumed by any spec file today — so it
-is a hypothesis about the codebase, and the pilot is the experiment that tests it. If the drop is
-small, **stop**: keep parameter-passed placement, and the language still gains everything from
-Phases 2–4.
+⚠ **AND DO NOT MIGRATE SHOR'S MODEXP CELL TO A CALL PLACEMENT TO MOVE THE LEDGER.**
+`Circ.embed m (call "modMulMCP" … idM)` ⟶ `call "modMulMCP" … (shift m)` is provable
+(`place_shift_is_wireShift`) and would take Shor's legacy `embed` count to 0 — but `ShorSlots.lean`
+proves that cell is the frozen `shorProgram`'s own **character for character**, and that is the
+paper-faithfulness evidence `never-prove-a-paper-unfaithful-program` rests on. Not worth two
+ledger points.
 
-**Cost if it ships:** rewrite `Spec/GroverMcz.lean` (671 lines) and re-prove every acceptance
-theorem in `Core/Programs2,3` semantically.
+### PHASE 6b — WHAT LANDED INSTEAD: the `q:` declaration now DECIDES
 
-**Effort: 2 weeks for the prerequisites, 1 week for the pilot, unbounded for the rollout — hence
-the gate.**
+Wire bounds are obligations `wire < W` under the loop binders in scope. `Parser.wireExprsB` now
+carries the binders (a walk that drops them can never discharge `base+i < base+n`), and
+`dischargeAffine` / `dischargeSlack` decide the affine shapes, backed by `affine_lt` and
+`slack_lt`.
 
----
+    decided / residual     before        after
+    DJ                      0 / 14       10 /  4
+    Grover                  0 / 34       11 / 23
+    MeasAdder              20 / 56       26 / 50
+    Lookup                  0 / 65        0 / 65     ← correctly 0; see below
+    Shor                    0 /158        7 /151
+    TOTAL                  20 /327       54 /293
+
+⚠ **LOOKUP'S ZERO IS CORRECT AND SHOULD NOT BE "FIXED".** Its gadgets are genuinely multi-band
+(`addrBase`, `ancBase`, `posBase` are unrelated), so `ancBase+(d-1) < posBase + posStride·W` is a
+real obligation the declared width does not imply. A checker that "discharged" it would be wrong.
+
+⚠ **AND THE SOUNDNESS IS PARTIAL, BY CONSTRUCTION.** `affine_lt` proves the arithmetic; what is
+NOT proved is that `affineIn` reads the syntax correctly. Named target for the next lane:
+`affineIn_eval`. Until then the discharge is sound arithmetic over an unverified reading —
+better than an unexamined `decide`, weaker than a discharged obligation, and labelled as such in
+the source.
 
 ### PHASE 7 — CLOSE THE THREE OPEN EXERCISES
 
