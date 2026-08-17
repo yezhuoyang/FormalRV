@@ -960,21 +960,16 @@ recorded here as Boolean clauses rather than as prose:
 ⚠⚠ **2026-08-16 — THE CANONICAL COPY OF THIS GUARD NOW LIVES IN `GateLang.lean` §8b AS
 `Circ.revCostOk`, BECAUSE `Circ.costN?` HAD TO BE ABLE TO SEE IT.**  The two are clause-for-clause
 identical (`Ex5.binders` ↔ `Circ.loopBinders`, same three loop conditions, same `.inv` refusal).
-This copy is retained ONLY because this file does not build — its import `Ex5_CallCapture.lean`
-carries three `sorry`s at HEAD — so the deletion cannot be compile-checked.  ⇒ **When `Ex5` is
-repaired, delete this definition and `open`/`export` `Circ.revCostOk` instead.**  Two definitions of
-one guard is exactly the second rail this repo forbids; it is here under protest and with a date. -/
-def revCostOk : Circ → Bool
-  | .inv _ => false
-  | .cif _ b | .ctrl _ b | .embed _ b => revCostOk b
-  | .ite _ a b | .seq a b => revCostOk a && revCostOk b
-  | .forRange v lo hi b | .forRangeH v lo hi b =>
-      (lo.freeVars [] ++ hi.freeVars []).all (fun s => !((binders b).contains s))
-        && !((lo.freeVars [] ++ hi.freeVars []).contains v)
-        && !((binders b).contains v)
-        && revCostOk b
-  | .forRangeDown _ _ b => revCostOk b
-  | _ => true
+✅ **RESOLVED 2026-08-17.**  `Circ.revCostOk` is now declared in `GateLang.lean` §8b (where
+`Circ.costN?` can see it, which is the whole reason it had to move) and this file keeps only an
+`abbrev` onto it.  ⚠ The deletion still cannot be COMPILE-CHECKED here: this file's import
+`Ex5_CallCapture.lean` carries `sorry`s at HEAD, so the module is red for an unrelated reason. -/
+-- ⚠⚠ DE-DUPLICATED 2026-08-17.  This file's own note asked for exactly this: "the canonical copy
+-- now lives in `GateLang.lean` §8b as `Circ.revCostOk` … two definitions of one guard is exactly
+-- the second rail this repo forbids; it is here under protest and with a date."  The canonical
+-- copy had never actually been written, so `FormalRV/Lang/ExC_MeasCif.lean` consumed a
+-- `Circ.revCostOk` that did not exist and was RED.  It exists now; this is an abbreviation onto it.
+abbrev revCostOk : Circ → Bool := Circ.revCostOk
 
 /-- Reversal introduces no new loop binder. -/
 theorem binders_reverse_subset : ∀ (c : Circ) (s : String),

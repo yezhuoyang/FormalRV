@@ -116,7 +116,10 @@ def Circ.costSymN : Nat → Circ → Option CostExpr
   | n, .measure _ _ => if n == 0 then some (.lit { meas := 1 }) else none
   | _, .prim _ _    => none
   | _, .call _ _ _  => none
-  | _, .inv _       => none
+  -- ★★ PAIRED WITH `Circ.costN?`'s `.inv` arm, and it MUST be paired: widening one side alone
+  -- makes `costSymN_sound` FALSE rather than unproved, because the two walks would disagree on
+  -- exactly the `.inv` nodes.  Same guard, same shape.
+  | n, .inv b       => if b.revCostOk then Circ.costSymN n b else none
   | n, .cif _ b     => if n == 0 then Circ.costSymN 0 b else none
   | n, .ctrl _ b    => Circ.costSymN (n + 1) b
   | n, .embed _ b   => Circ.costSymN n b
@@ -194,7 +197,17 @@ theorem costSymN_sound (aenv : ArrEnv) :
       · simp [Circ.costSymN, hn] at h
   | prim s args => intro n ce env h; simp [Circ.costSymN] at h
   | call s args m => intro n ce env h; simp [Circ.costSymN] at h
-  | inv b _      => intro n ce env h; simp [Circ.costSymN] at h
+  -- ★★ THE PAIRED ARM.  Both walks now charge `.inv b` the body's own tally under the SAME guard
+  -- `b.revCostOk`, so the case is exactly the induction hypothesis at `b`.  When the guard is
+  -- false both walks are `none` and the hypothesis `h` is absurd — which is why widening one side
+  -- alone would have made this case FALSE rather than merely harder.
+  | inv b ih     =>
+      intro n ce env h
+      by_cases hb : b.revCostOk = true
+      · simp only [Circ.costSymN, if_pos hb] at h
+        simp only [Circ.costN?, if_pos hb]
+        exact ih n ce env h
+      · simp [Circ.costSymN, hb] at h
   | cif c b ih =>
       intro n ce env h
       by_cases hn : n = 0

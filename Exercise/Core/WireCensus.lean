@@ -64,6 +64,7 @@ def fv : GExpr → List String
   | .lit _ => []
   | .add a b | .sub a b | .mul a b | .div a b | .pow a b | .mod a b => fv a ++ fv b
   | .idx _ i => fv i
+  | .ifLt x y a b => fv x ++ fv y ++ fv a ++ fv b
 
 /-- Wire-position expressions of a body, EXCLUDING call arguments (handled by the fixpoint).
     `Rz`'s angle index `k`, `measure`'s classical slot and `cif`'s condition are NOT wires. -/
@@ -157,6 +158,10 @@ def affOf (x : String) : GExpr → Aff
   | .mod a b => if (fv a ++ fv b).contains x then .non else .cst
   | .pow a b => if (fv a ++ fv b).contains x then .non else .cst
   | .idx _ i => if (fv i).contains x then .non else .cst
+  -- ★ A CONDITIONAL IS NOT AFFINE, and the census must say so rather than approximate it.  `ifLt`
+  --   exists for the multi-band wire map, whose whole point is that it is NOT one affine form.
+  | .ifLt x' y' a b =>
+      if (fv x' ++ fv y' ++ fv a ++ fv b).contains x then .non else .cst
 
 /-- Does `e` leave Presburger arithmetic — `div`, `mod`, `pow`, an array parameter, or a product of
     two non-literals? -/
@@ -165,6 +170,9 @@ def hasNonLin : GExpr → Bool
   | .add a b | .sub a b => hasNonLin a || hasNonLin b
   | .mul a b => hasNonLin a || hasNonLin b || ((asLit a).isNone && (asLit b).isNone)
   | .div _ _ | .pow _ _ | .mod _ _ | .idx _ _ => true
+  -- ⚠ A comparison is not Presburger-linear as a TERM: it is a case split.  Reported as non-linear
+  --   so no downstream decision procedure treats a banded wire as affine.
+  | .ifLt _ _ _ _ => true
 
 /-- Does `e` use `Nat` subtraction anywhere (⟹ a truncation side condition)? -/
 def hasSub : GExpr → Bool
@@ -172,6 +180,7 @@ def hasSub : GExpr → Bool
   | .sub _ _ => true
   | .add a b | .mul a b | .div a b | .pow a b | .mod a b => hasSub a || hasSub b
   | .idx _ i => hasSub i
+  | .ifLt x y a b => hasSub x || hasSub y || hasSub a || hasSub b
 
 /-! ## §4. The walk -/
 

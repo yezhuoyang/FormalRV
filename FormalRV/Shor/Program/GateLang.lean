@@ -49,6 +49,28 @@ inductive GExpr where
   /-- Array-valued parameter, e.g. `P[k]`, `w[j]`, `off[j]` — the GE2021 per-window widths and
       the Gidney-2025 RNS tables have no closed form, so they are supplied by an `ArrEnv`. -/
   | idx (name : String) (i : GExpr)
+  /-- ★★★ `if x < y then a else b` — THE ONE CONDITIONAL, and it exists for exactly one reason:
+      a MULTI-BAND WIRE MAP.
+
+      A gadget that owns both inputs `[0,n)` and ancillas `[n, 2n-2)` is placed by
+      `i ↦ if i < n then i else anc + (i - n)`, and before this constructor that map was **not
+      expressible**: `Exercise/Core/PlacementLimit.lean` §1 compiles the refutation of the
+      arithmetic encoding `[i ≥ n] = (i-(n-1)) - (i-n)` — the indicator folds at literal `0` and at
+      no symbolic index, because folding it is a CASE ANALYSIS on a symbolic comparison and `GExpr`
+      had no way to write one.  So the missing feature was never a `MapExpr` constructor; it was
+      this.
+
+      ⚠ WHY `ifLt` AND NOT `ite (p : GPred)`.  `GPred` mentions `GExpr`, so a predicate-indexed
+      conditional makes the two types MUTUALLY RECURSIVE, and every exhaustive `GExpr` recursion in
+      this tree would have to become a mutual block.  `<` is the only comparison band selection
+      needs.
+
+      ⚠ THIS DOES NOT MAKE A PLACED WIRE EQUAL THE FROZEN ONE.  At symbolic `n` the conditional
+      does not fold — it cannot, that is the point — so a gadget migrated to a banded map has wire
+      expressions that are *correct* and *not syntactically* the ones a placement-by-parameter body
+      writes.  Expressibility is what this buys; `ports-exactly` is still lost, exactly as
+      `PlacementLimit.lean` §3 says. -/
+  | ifLt (x y a b : GExpr)
 deriving Repr, DecidableEq
 
 /-- Evaluate an index expression under a variable environment (and, if the expression mentions
@@ -66,6 +88,8 @@ def GExpr.eval (env : VarEnv) (aenv : ArrEnv := []) : GExpr → Nat
       match aenv.find? (fun p => p.1 == n) with
       | some p => p.2 (i.eval env aenv)
       | none   => 0
+  | .ifLt x y a b =>
+      if x.eval env aenv < y.eval env aenv then a.eval env aenv else b.eval env aenv
 
 /-- Is this node an `add`/`sub`?  Used to parenthesize a RIGHT operand of `+`/`-`. -/
 private def GExpr.isAddSub : GExpr → Bool
@@ -92,6 +116,11 @@ def GExpr.prettyP (paren : Bool) : GExpr → String
   -- `… + 0`.  A printer that hides structure misleads its reader; the extra `+0` is the price.
   | .add a b => (if paren then "(" else "") ++ a.prettyP false ++ "+" ++ b.prettyP b.isAddSub ++ (if paren then ")" else "")
   | .sub a b => (if paren then "(" else "") ++ a.prettyP false ++ "-" ++ b.prettyP b.isAddSub ++ (if paren then ")" else "")
+  -- ⚠ ALWAYS PARENTHESISED: a conditional has the lowest precedence here, so an unbracketed
+  -- `if … then … else …` inside a `+` would re-associate on the way back in.
+  | .ifLt x y a b =>
+      "(if " ++ x.prettyP false ++ " < " ++ y.prettyP false ++ " then " ++ a.prettyP false
+        ++ " else " ++ b.prettyP false ++ ")"
   | .mul a b => (if paren then "(" else "") ++ a.prettyP true ++ "·" ++ b.prettyP true ++ (if paren then ")" else "")
   | .div a b => (if paren then "(" else "") ++ a.prettyP true ++ "/" ++ b.prettyP true ++ (if paren then ")" else "")
   | .pow a b => a.prettyP true ++ "^(" ++ b.prettyP false ++ ")"
@@ -110,12 +139,15 @@ def GExpr.freeVars (bound : List String) : GExpr → List String
   | .add a b | .sub a b | .mul a b | .div a b | .pow a b | .mod a b =>
       a.freeVars bound ++ b.freeVars bound
   | .idx _ i => i.freeVars bound
+  | .ifLt x y a b =>
+      x.freeVars bound ++ y.freeVars bound ++ a.freeVars bound ++ b.freeVars bound
 
 /-- Array parameters referenced by a parameter expression. -/
 def GExpr.arrSyms : GExpr → List String
   | .var _ | .lit _ => []
   | .add a b | .sub a b | .mul a b | .div a b | .pow a b | .mod a b => a.arrSyms ++ b.arrSyms
   | .idx n i => n :: i.arrSyms
+  | .ifLt x y a b => x.arrSyms ++ y.arrSyms ++ a.arrSyms ++ b.arrSyms
 
 namespace GExpr
 /-- Capture-free substitution of parameters in an index expression. -/
@@ -129,6 +161,7 @@ def subst (σ : List (String × GExpr)) : GExpr → GExpr
   | .pow a b => .pow (a.subst σ) (b.subst σ)
   | .mod a b => .mod (a.subst σ) (b.subst σ)
   | .idx n i => .idx n (i.subst σ)
+  | .ifLt x y a b => .ifLt (x.subst σ) (y.subst σ) (a.subst σ) (b.subst σ)
 end GExpr
 
 /-- Predicates over PARAMETERS (not qubit values): the repo's gadget definitions branch on the bits
@@ -192,6 +225,7 @@ def closedE : GExpr → Bool
   | .lit _ => true
   | .add a b | .sub a b | .mul a b | .div a b | .pow a b | .mod a b => closedE a && closedE b
   | .idx _ _ => false
+  | .ifLt x y a b => closedE x && closedE y && closedE a && closedE b
 
 /-- A closed expression means the same thing in every environment. -/
 theorem closedE_eval : ∀ (e : GExpr), closedE e = true →
@@ -225,14 +259,22 @@ theorem closedE_eval : ∀ (e : GExpr), closedE e = true →
       simp only [closedE, Bool.and_eq_true] at h
       simp only [GExpr.eval, iha h.1 env aenv, ihb h.2 env aenv]
   | idx n i ih => intro h; simp [closedE] at h
+  | ifLt x y a b ihx ihy iha ihb =>
+      intro h env aenv
+      simp only [closedE, Bool.and_eq_true] at h
+      obtain ⟨⟨⟨hx, hy⟩, ha⟩, hb⟩ := h
+      simp only [GExpr.eval, ihx hx env aenv, ihy hy env aenv, iha ha env aenv, ihb hb env aenv]
 
 /-- A map BODY, in the bound local index `#i`.
 
     TWO shapes, not three: an affine map like `shift(a)` or `stride(s,a)` is a `gen` whose shape a
     checker RECOGNISES rather than a constructor of its own.
 
-    `table` exists because `pair(x,y)(i) = if i = 0 then x else y` is NOT a `GExpr` — `GExpr` has no
-    conditional, and encoding it as `x·(1-i) + y·i` would rely on `Nat` truncation.  A `table` map
+    ⚠ DOCSTRING CORRECTED 2026-08-17.  This used to say `table` exists "because
+    `pair(x,y)(i) = if i = 0 then x else y` is NOT a `GExpr` — `GExpr` has no conditional".  `GExpr`
+    NOW HAS ONE (`ifLt`), so `pair` is expressible as `gen (ifLt #i 1 x y)`.  `table` is kept
+    because it is the shape the affine checker RECOGNISES and because `apply` on it REFUSES a
+    symbolic index loudly, which a `gen` cannot do.  A `table` map
     may only be applied to a CLOSED index expression; `apply` returns `none` otherwise rather than
     silently selecting entry 0. -/
 inductive MapExpr where
@@ -1435,6 +1477,272 @@ def rzCost (k : Nat) : Cost :=
 def crzCost (k : Nat) : Cost :=
   if k = 0 then { cliff := 3 } else rzCost (k + 1) + rzCost (k + 1) + { cliff := 2 }
 
+/-! ### §8b. LOOP BINDERS AND REVERSAL-SAFETY — the canonical copies
+
+⚠⚠ **BOTH OF THESE WERE DEFINED DOWNSTREAM, IN DUPLICATE, AND `Circ.costN?` COULD NOT SEE EITHER.**
+`loopBinders` existed character-for-character twice (`FormalRV/Descent/CallInv.lean` and
+`FormalRV/Lang/EmbedIsAMap.lean`); `revCostOk` existed once, in `FormalRV/Lang/ExF_CallInvPrim.lean`,
+under a note saying the canonical copy "now lives in `GateLang.lean` §8b" — which it did not, so
+`FormalRV/Lang/ExC_MeasCif.lean` consumed a `Circ.revCostOk` that was never declared and was RED.
+Landed here, once, 2026-08-17. -/
+
+/-- Every loop binder a term introduces. -/
+def Circ.loopBinders : Circ → List String
+  | .cif _ b | .ctrl _ b | .embed _ b | .inv b => Circ.loopBinders b
+  | .ite _ a b | .seq a b => Circ.loopBinders a ++ Circ.loopBinders b
+  | .forRange v _ _ b | .forRangeH v _ _ b => v :: Circ.loopBinders b
+  | .forRangeDown v _ b => v :: Circ.loopBinders b
+  | _ => []
+
+/-- ★★★ **WHEN `.inv b` COSTS EXACTLY WHAT `b` COSTS.**
+
+    `Circ.reverse` is cost-preserving except on three shapes, and this is the decision procedure
+    for "none of them occurs":
+
+    * a NESTED `.inv` — `Circ.reverse (.inv b) = b` PEELS the node, so the two sides differ;
+    * an ASCENDING loop whose bounds READ ITS OWN BINDER, or whose bounds mention a name the body
+      rebinds.  `Circ.reverse` mirrors the trip index by substituting `v ↦ (lo + hi) - 1 - v`, and
+      that expression is evaluated INSIDE the loop, where an inner loop may have rebound one of
+      `lo`/`hi`'s variables.
+
+    ⚠ `forRangeDown` needs NEITHER loop condition — its reverse carries no substitution at all,
+    which is the payoff of keeping the descending constructor.
+
+    ⚠ THIS IS NOT `Circ.reverseOk` (§8 above).  That one asks whether a term is REVERSIBLE AT ALL
+    (it refuses `measure`, `Rz`, `call`, `prim`); this one asks whether reversal preserves the COST
+    TALLY, which is a weaker and different question — `Rz` reverses to a different angle but the
+    same `rot` count. -/
+def Circ.revCostOk : Circ → Bool
+  | .inv _ => false
+  | .cif _ b | .ctrl _ b | .embed _ b => Circ.revCostOk b
+  | .ite _ a b | .seq a b => Circ.revCostOk a && Circ.revCostOk b
+  | .forRange v lo hi b | .forRangeH v lo hi b =>
+      (lo.freeVars [] ++ hi.freeVars []).all (fun s => !((Circ.loopBinders b).contains s))
+        && !((lo.freeVars [] ++ hi.freeVars []).contains v)
+        && !((Circ.loopBinders b).contains v)
+        && Circ.revCostOk b
+  | .forRangeDown _ _ b => Circ.revCostOk b
+  | _ => true
+
+/-- ★ **PLACEMENT PRESERVES THE LOOP BINDERS.**  `Circ.place` maps WIRE expressions and leaves
+    every loop binder and bound untouched ("BOUNDS ARE NOT WIRES; only the body is placed"), so a
+    placed term binds exactly what its source bound.  ⚠ The `embed` arm DROPS its node — `place`
+    composes the shift into the map — and that is still fine here, because
+    `loopBinders (.embed o b) = loopBinders b`. -/
+theorem Circ.loopBinders_place : ∀ (b c : Circ) (m : MapExpr),
+    Circ.place m b = some c → c.loopBinders = b.loopBinders := by
+  intro b
+  induction b with
+  | skip | X _ | H _ | CX _ _ | CCX _ _ _ | Rz _ _ | measure _ _ | prim _ _ | call _ _ _ =>
+      intro c m h
+      simp only [Circ.place] at h
+      -- Every base case yields a LEAF for `c`, so both sides are the leaf value; the three shapes
+      -- are: a constant `some`, an `Option.map`, and a multi-way `match`.
+      first
+        | (cases h; rfl)
+        | (simp only [Option.map_eq_some_iff] at h; obtain ⟨_, _, rfl⟩ := h; rfl)
+        -- ⚠ THE SUCCESS BRANCH MUST BE TRIED FIRST.  `exact absurd h (by simp)` SUCCEEDS
+        -- structurally on the success branch too and leaves `¬ CX a' b' = c` behind, which `first`
+        -- does not backtrack out of.  `simp at h` closes the refusal branches by itself.
+        | (simp at h)
+        | (split at h <;>
+             first
+               | (simp only [Option.some.injEq] at h; subst h;
+                  simp [Circ.loopBinders, Circ.revCostOk])
+               | (simp at h))
+  | cif c0 b ih =>
+      intro c m h
+      simp only [Circ.place] at h
+      cases hq : m.apply c0 with
+      | none => rw [hq] at h; simp at h
+      | some c' =>
+          cases hb : Circ.place m b with
+          | none => rw [hq, hb] at h; simp at h
+          | some b' =>
+              rw [hq, hb] at h
+              simp only [Option.some.injEq] at h
+              subst h
+              simp only [Circ.loopBinders]
+              exact ih b' m hb
+  | ctrl c0 b ih =>
+      intro c m h
+      simp only [Circ.place] at h
+      cases hq : m.apply c0 with
+      | none => rw [hq] at h; simp at h
+      | some c' =>
+          cases hb : Circ.place m b with
+          | none => rw [hq, hb] at h; simp at h
+          | some b' =>
+              rw [hq, hb] at h
+              simp only [Option.some.injEq] at h
+              subst h
+              simp only [Circ.loopBinders]
+              exact ih b' m hb
+  | inv b ih =>
+      intro c m h
+      simp only [Circ.place, Option.map_eq_some_iff] at h
+      obtain ⟨c', hc', rfl⟩ := h
+      simp only [Circ.loopBinders, ih c' m hc']
+  | embed o b ih =>
+      intro c m h
+      simp only [Circ.place] at h
+      cases hm : m.comp (MapExpr.shift o) <;> rw [hm] at h
+      · exact absurd h (by simp)
+      · simp only [Circ.loopBinders, ih c _ h]
+  | ite p a b iha ihb =>
+      intro c m h
+      simp only [Circ.place] at h
+      cases ha : Circ.place m a with
+      | none => rw [ha] at h; simp at h
+      | some a' =>
+          cases hb : Circ.place m b with
+          | none => rw [ha, hb] at h; simp at h
+          | some b' =>
+              rw [ha, hb] at h
+              simp only [Option.some.injEq] at h
+              subst h
+              simp only [Circ.loopBinders]
+              rw [iha a' m ha, ihb b' m hb]
+  | seq a b iha ihb =>
+      intro c m h
+      simp only [Circ.place] at h
+      cases ha : Circ.place m a with
+      | none => rw [ha] at h; simp at h
+      | some a' =>
+          cases hb : Circ.place m b with
+          | none => rw [ha, hb] at h; simp at h
+          | some b' =>
+              rw [ha, hb] at h
+              simp only [Option.some.injEq] at h
+              subst h
+              simp only [Circ.loopBinders]
+              rw [iha a' m ha, ihb b' m hb]
+  | forRange v lo hi b ih =>
+      intro c m h
+      simp only [Circ.place, Option.map_eq_some_iff] at h
+      obtain ⟨c', hc', rfl⟩ := h
+      simp only [Circ.loopBinders, ih c' m hc']
+  | forRangeH v lo hi b ih =>
+      intro c m h
+      simp only [Circ.place, Option.map_eq_some_iff] at h
+      obtain ⟨c', hc', rfl⟩ := h
+      simp only [Circ.loopBinders, ih c' m hc']
+  | forRangeDown v hi b ih =>
+      intro c m h
+      simp only [Circ.place, Option.map_eq_some_iff] at h
+      obtain ⟨c', hc', rfl⟩ := h
+      simp only [Circ.loopBinders, ih c' m hc']
+
+/-- ★★ **PLACEMENT PRESERVES REVERSAL-SAFETY.**  This is the obligation the `.inv` widening
+    CREATES: `Circ.costN?`'s `.inv` arm now reads `revCostOk` of its body, so a theorem relating
+    `costN?` of a PLACED term to `costN?` of its source needs the guard to survive placement.  It
+    does, and for the same reason as `loopBinders_place`: `place` touches wires, and every clause
+    of `revCostOk` reads binders and BOUNDS. -/
+theorem Circ.revCostOk_place : ∀ (b c : Circ) (m : MapExpr),
+    Circ.place m b = some c → c.revCostOk = b.revCostOk := by
+  intro b
+  induction b with
+  | skip | X _ | H _ | CX _ _ | CCX _ _ _ | Rz _ _ | measure _ _ | prim _ _ | call _ _ _ =>
+      intro c m h
+      simp only [Circ.place] at h
+      -- Every base case yields a LEAF for `c`, so both sides are the leaf value; the three shapes
+      -- are: a constant `some`, an `Option.map`, and a multi-way `match`.
+      first
+        | (cases h; rfl)
+        | (simp only [Option.map_eq_some_iff] at h; obtain ⟨_, _, rfl⟩ := h; rfl)
+        -- ⚠ THE SUCCESS BRANCH MUST BE TRIED FIRST.  `exact absurd h (by simp)` SUCCEEDS
+        -- structurally on the success branch too and leaves `¬ CX a' b' = c` behind, which `first`
+        -- does not backtrack out of.  `simp at h` closes the refusal branches by itself.
+        | (simp at h)
+        | (split at h <;>
+             first
+               | (simp only [Option.some.injEq] at h; subst h;
+                  simp [Circ.loopBinders, Circ.revCostOk])
+               | (simp at h))
+  | cif c0 b ih =>
+      intro c m h
+      simp only [Circ.place] at h
+      cases hq : m.apply c0 with
+      | none => rw [hq] at h; simp at h
+      | some c' =>
+          cases hb : Circ.place m b with
+          | none => rw [hq, hb] at h; simp at h
+          | some b' =>
+              rw [hq, hb] at h
+              simp only [Option.some.injEq] at h
+              subst h
+              simp only [Circ.revCostOk]
+              exact ih b' m hb
+  | ctrl c0 b ih =>
+      intro c m h
+      simp only [Circ.place] at h
+      cases hq : m.apply c0 with
+      | none => rw [hq] at h; simp at h
+      | some c' =>
+          cases hb : Circ.place m b with
+          | none => rw [hq, hb] at h; simp at h
+          | some b' =>
+              rw [hq, hb] at h
+              simp only [Option.some.injEq] at h
+              subst h
+              simp only [Circ.revCostOk]
+              exact ih b' m hb
+  | inv b ih =>
+      intro c m h
+      simp only [Circ.place, Option.map_eq_some_iff] at h
+      obtain ⟨c', hc', rfl⟩ := h
+      rfl
+  | embed o b ih =>
+      intro c m h
+      simp only [Circ.place] at h
+      cases hm : m.comp (MapExpr.shift o) <;> rw [hm] at h
+      · exact absurd h (by simp)
+      · simp only [Circ.revCostOk, ih c _ h]
+  | ite p a b iha ihb =>
+      intro c m h
+      simp only [Circ.place] at h
+      cases ha : Circ.place m a with
+      | none => rw [ha] at h; simp at h
+      | some a' =>
+          cases hb : Circ.place m b with
+          | none => rw [ha, hb] at h; simp at h
+          | some b' =>
+              rw [ha, hb] at h
+              simp only [Option.some.injEq] at h
+              subst h
+              simp only [Circ.revCostOk]
+              rw [iha a' m ha, ihb b' m hb]
+  | seq a b iha ihb =>
+      intro c m h
+      simp only [Circ.place] at h
+      cases ha : Circ.place m a with
+      | none => rw [ha] at h; simp at h
+      | some a' =>
+          cases hb : Circ.place m b with
+          | none => rw [ha, hb] at h; simp at h
+          | some b' =>
+              rw [ha, hb] at h
+              simp only [Option.some.injEq] at h
+              subst h
+              simp only [Circ.revCostOk]
+              rw [iha a' m ha, ihb b' m hb]
+  | forRange v lo hi b ih =>
+      intro c m h
+      simp only [Circ.place, Option.map_eq_some_iff] at h
+      obtain ⟨c', hc', rfl⟩ := h
+      simp only [Circ.revCostOk, ih c' m hc', Circ.loopBinders_place b c' m hc']
+  | forRangeH v lo hi b ih =>
+      intro c m h
+      simp only [Circ.place, Option.map_eq_some_iff] at h
+      obtain ⟨c', hc', rfl⟩ := h
+      simp only [Circ.revCostOk, ih c' m hc', Circ.loopBinders_place b c' m hc']
+  | forRangeDown v hi b ih =>
+      intro c m h
+      simp only [Circ.place, Option.map_eq_some_iff] at h
+      obtain ⟨c', hc', rfl⟩ := h
+      simp only [Circ.revCostOk, ih c' m hc']
+
+
 /-- **Cost of a circuit under `n` accumulated quantum controls.**
 
     One function rather than two, because `cost?` and "cost under a control" differ only in `n`,
@@ -1460,7 +1768,13 @@ def Circ.costN? (n : Nat) (env : VarEnv) (aenv : ArrEnv) : Circ → Option Cost
   | .measure _ _ => if n == 0 then some { meas := 1 } else none
   | .prim _ _    => none
   | .call _ _ _    => none
-  | .inv _       => none
+  -- ★★ REVERSAL PRESERVES THE TALLY, so an `.inv` over a reversal-safe body costs its body.  This
+  -- arm used to be `none` outright, which made `Circ.costSym` REFUSE every uncompute — the reason
+  -- `Exercise/Spec/Grover.lean`'s `grover_R_count_symbolic` is open, since `mcz` uncomputes its
+  -- AND-chain with `.inv`.  The guard is not decoration: `revCostOk` is FALSE on a nested `.inv`
+  -- and on a loop whose bounds read a rebound name, and on those `Circ.reverse` really does change
+  -- the tally.
+  | .inv b       => if b.revCostOk then b.costN? n env aenv else none
     -- classical feedback does NOT raise the gate class, but it cannot sit under a quantum control
   | .cif _ b     => if n == 0 then b.costN? 0 env aenv else none
   | .ctrl _ b    => b.costN? (n + 1) env aenv

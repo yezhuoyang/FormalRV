@@ -99,6 +99,10 @@ theorem subst_notFree : ∀ (e : GExpr) (s : String) (q : GExpr),
       intro s q h
       obtain ⟨ha, hb⟩ := split _ _ s h
       simp only [GExpr.subst, iha s q ha, ihb s q hb]
+  | ifLt x y a b ihx ihy iha ihb =>
+      intro s q h
+      simp only [GExpr.freeVars, List.mem_append, not_or] at h
+      simp only [GExpr.subst, ihx s q h.1.1.1, ihy s q h.1.1.2, iha s q h.1.2, ihb s q h.2]
   | pow a b iha ihb =>
       intro s q h
       obtain ⟨ha, hb⟩ := split _ _ s h
@@ -149,6 +153,11 @@ theorem eval_cons_notFree : ∀ (e : GExpr) (s : String) (k : Nat) (env : VarEnv
       intro s k env aenv h
       obtain ⟨ha, hb⟩ := split _ _ s h
       simp only [GExpr.eval, iha s k env aenv ha, ihb s k env aenv hb]
+  | ifLt x y a b ihx ihy iha ihb =>
+      intro s k env aenv h
+      simp only [GExpr.freeVars, List.mem_append, not_or] at h
+      simp only [GExpr.eval, ihx s k env aenv h.1.1.1, ihy s k env aenv h.1.1.2,
+                 iha s k env aenv h.1.2, ihb s k env aenv h.2]
   | idx n i ih =>
       intro s k env aenv h
       simp only [GExpr.eval, ih s k env aenv h]
@@ -171,6 +180,7 @@ theorem subst_subst_single : ∀ (e : GExpr) (s : String) (A q : GExpr),
   | div a b iha ihb => intro s A q; simp only [GExpr.subst, iha, ihb]
   | pow a b iha ihb => intro s A q; simp only [GExpr.subst, iha, ihb]
   | mod a b iha ihb => intro s A q; simp only [GExpr.subst, iha, ihb]
+  | ifLt x y a b ihx ihy iha ihb => intro s A q; simp only [GExpr.subst, ihx, ihy, iha, ihb]
   | idx n i ih => intro s A q; simp only [GExpr.subst, ih]
 
 /-! ## §2. What it means for a map to BE a placement at an offset
@@ -302,12 +312,23 @@ theorem place_costN (aenv : ArrEnv) :
       cases hp : m.comp p <;> rw [Circ.place, hp] at h <;>
         simp only [Option.map_none, Option.map_some, Option.some.injEq] at h <;>
         (first | (exact absurd h (by simp)) | (subst h; rfl))
-  -- `Circ.costN?` refuses every `.inv`, so both sides are `none` and the arm closes like `call`.
+  -- ⚠ THIS ARM USED TO READ "`Circ.costN?` refuses every `.inv`, so both sides are `none`".  Since
+  -- the 2026-08-17 widening it does not: the arm charges the body's tally under `revCostOk`.  So
+  -- the case now needs the guard to SURVIVE PLACEMENT, which is exactly `Circ.revCostOk_place` —
+  -- the obligation the widening creates, discharged once in `GateLang.lean` §8b rather than
+  -- re-argued here.
   | inv b ih =>
       intro m c h n env
-      cases hb : Circ.place m b <;> rw [Circ.place, hb] at h <;>
-        simp only [Option.map_none, Option.map_some, Option.some.injEq] at h <;>
-        (first | (exact absurd h (by simp)) | (subst h; rfl))
+      cases hb : Circ.place m b with
+      | none => rw [Circ.place, hb] at h; simp at h
+      | some b' =>
+          rw [Circ.place, hb] at h
+          simp only [Option.map_some, Option.some.injEq] at h
+          subst h
+          simp only [Circ.costN?, Circ.revCostOk_place b b' m hb]
+          by_cases hr : b.revCostOk = true
+          · simp only [if_pos hr]; exact ih m b' hb n env
+          · simp only [if_neg hr]
   | cif c0 b ih =>
       intro m c h n env
       cases hc : m.apply c0 <;> cases hb : Circ.place m b <;> rw [Circ.place, hc, hb] at h <;>
@@ -399,18 +420,15 @@ can make those disagree, and all three are exhibited by a real program shape:
      shape and nothing else; in particular it ADMITS the frozen Shor stage 2,
      `ctrl j (embed m (call "modMulMCP" …))`, whose placed head is a `call`, not an `Rz`. -/
 
-/-- Every loop binder a program introduces. -/
-def loopBinders : Circ → List String
-  | .cif _ b | .ctrl _ b | .embed _ b | .inv b => loopBinders b
-  | .ite _ a b | .seq a b => loopBinders a ++ loopBinders b
-  | .forRange v _ _ b | .forRangeH v _ _ b => v :: loopBinders b
-  | .forRangeDown v _ b => v :: loopBinders b
-  | _ => []
+-- ⚠⚠ DE-DUPLICATED 2026-08-17.  This was one of TWO character-identical copies, and `Circ.costN?`
+-- could see neither.  The canonical definition is `Circ.loopBinders` (`GateLang.lean` §8b) and
+-- every use below now names it directly — an `abbrev` shim was tried first and REGRESSED four
+-- proofs, because `simp [Circ.loopBinders]` no longer unfolds through it.
 
 /-- Condition (1)+(2): every `embed` offset in the term is capture-free for its own body. -/
 def EmbedsCaptureFree : Circ → Prop
   | .embed o b => idxVar ∉ o.freeVars []
-                  ∧ (∀ v ∈ loopBinders b, v ∉ o.freeVars [])
+                  ∧ (∀ v ∈ Circ.loopBinders b, v ∉ o.freeVars [])
                   ∧ EmbedsCaptureFree b
   | .cif _ b | .ctrl _ b | .inv b => EmbedsCaptureFree b
   | .ite _ a b | .seq a b => EmbedsCaptureFree a ∧ EmbedsCaptureFree b
@@ -552,6 +570,88 @@ theorem translate_eval {aenv : ArrEnv} {m : MapExpr} {d : VarEnv → Nat}
 
 /-! ### ★★★ THE THEOREM -/
 
+/-! ## WIRE RENAMING — the operation `BaseCom` was missing, and why the transport needed it
+
+⚠⚠ `place_toBaseCom` below is stated for `MapTranslatesBy` — a map that is a TRANSLATION by
+`d : VarEnv → Nat` — and `translates_gen` PROVES a `table` map can never satisfy it (it refuses a
+non-closed wire at `q := var "z"`).  So the placement transport covers `shift` and nothing else,
+which is exactly the gap `Exercise/Spec/Placement.lean` records: for a `pair`/`table`/permutation
+map there is no `toBaseCom` theorem, and those are the maps the placement field was introduced for.
+
+The obstruction was never the induction; it was that the CONCLUSION had no shape.  For a
+translation you can say "lowers at a shifted offset"; for a permutation you cannot, because
+`BaseCom` had no wire-renaming operation to state the answer with.  It has one now. -/
+
+namespace FormalRV.Framework
+
+/-- Rename every wire of a unitary circuit.  `UCom` carries its wires as bare `Nat`s, so this is a
+    congruence and nothing more. -/
+def UCom.renameWires {U : Nat → Type} {dim : Nat} (f : Nat → Nat) : UCom U dim → UCom U dim
+  | .seq a b      => .seq (UCom.renameWires f a) (UCom.renameWires f b)
+  | .app1 u n     => .app1 u (f n)
+  | .app2 u m n   => .app2 u (f m) (f n)
+  | .app3 u m n p => .app3 u (f m) (f n) (f p)
+
+/-- Rename every wire of a program, INCLUDING the measured wire of a `meas` node.
+    ⚠ The `meas` wire is not decoration: `Com.meas c` re-measures wire `c`, so a rename that
+    skipped it would silently condition feed-forward on the wrong wire — the same defect class
+    `Circ.classicalOK` exists to exclude. -/
+def Com.renameWires {U : Nat → Type} {dim : Nat} (f : Nat → Nat) : Com U dim → Com U dim
+  | .cskip      => .cskip
+  | .useq a b   => .useq (Com.renameWires f a) (Com.renameWires f b)
+  | .embedU u   => .embedU (UCom.renameWires f u)
+  | .meas c t e => .meas (f c) (Com.renameWires f t) (Com.renameWires f e)
+
+theorem UCom.renameWires_id {U : Nat → Type} {dim : Nat} :
+    ∀ (u : UCom U dim), UCom.renameWires (fun w => w) u = u := by
+  intro u
+  induction u with
+  | seq a b iha ihb => simp only [UCom.renameWires, iha, ihb]
+  | app1 _ _ | app2 _ _ _ | app3 _ _ _ _ => rfl
+
+theorem UCom.renameWires_comp {U : Nat → Type} {dim : Nat} (f g : Nat → Nat) :
+    ∀ (u : UCom U dim),
+      UCom.renameWires f (UCom.renameWires g u) = UCom.renameWires (fun w => f (g w)) u := by
+  intro u
+  induction u with
+  | seq a b iha ihb => simp only [UCom.renameWires, iha, ihb]
+  | app1 _ _ | app2 _ _ _ | app3 _ _ _ _ => rfl
+
+/-- ★ Renaming by the identity is the identity — the sanity check that the traversal visits every
+    wire position and invents none. -/
+theorem Com.renameWires_id {U : Nat → Type} {dim : Nat} :
+    ∀ (c : Com U dim), Com.renameWires (fun w => w) c = c := by
+  intro c
+  induction c with
+  | cskip => rfl
+  | useq a b iha ihb => simp only [Com.renameWires, iha, ihb]
+  | embedU u => simp only [Com.renameWires, UCom.renameWires_id]
+  | meas c t e iht ihe => simp only [Com.renameWires, iht, ihe]
+
+/-- ★ Renaming composes — what makes a NESTED placement collapse to one rename. -/
+theorem Com.renameWires_comp {U : Nat → Type} {dim : Nat} (f g : Nat → Nat) :
+    ∀ (c : Com U dim),
+      Com.renameWires f (Com.renameWires g c) = Com.renameWires (fun w => f (g w)) c := by
+  intro c
+  induction c with
+  | cskip => rfl
+  | useq a b iha ihb => simp only [Com.renameWires, iha, ihb]
+  | embedU u => simp only [Com.renameWires, UCom.renameWires_comp]
+  | meas c t e iht ihe => simp only [Com.renameWires, iht, ihe]
+
+end FormalRV.Framework
+
+/-- **THE GENERAL PLACEMENT CLASS** — `m` realises the wire function `f`.  `MapTranslatesBy aenv m d`
+    is the special case `f = (d env + ·)`, and unlike it this class is INHABITED BY A `table`. -/
+def MapMapsBy (aenv : ArrEnv) (m : MapExpr) (f : VarEnv → Nat → Nat) : Prop :=
+  ∀ (q : GExpr) (env : VarEnv),
+    (m.apply q).map (fun e => e.eval env aenv) = some (f env (q.eval env aenv))
+
+/-- ★ A TRANSLATION IS A WIRE FUNCTION — so the general class subsumes the shipped one and nothing
+    proved against `MapTranslatesBy` is lost when a theorem moves to `MapMapsBy`. -/
+theorem translatesBy_mapsBy {aenv : ArrEnv} {m : MapExpr} {d : VarEnv → Nat}
+    (h : MapTranslatesBy aenv m d) : MapMapsBy aenv m (fun env w => d env + w) := h
+
 /-- ★★★ **A PLACED CIRCUIT LOWERS TO THE ORIGINAL AT THE ACCUMULATED OFFSET.**
 
     Stated for an arbitrary TRANSLATION rather than for `shift o`, because `place`'s own `embed`
@@ -562,7 +662,7 @@ theorem place_toBaseCom (aenv : ArrEnv) (dim : Nat) :
       MapTranslatesBy aenv m d →
       EmbedsCaptureFree b →
       CtrlArmStable b →
-      (∀ v ∈ loopBinders b, ∀ (k : Nat) (env : VarEnv), d ((v, k) :: env) = d env) →
+      (∀ v ∈ Circ.loopBinders b, ∀ (k : Nat) (env : VarEnv), d ((v, k) :: env) = d env) →
       Circ.place m b = some c →
       ∀ (env : VarEnv) (off : Nat),
         c.toBaseCom aenv dim env off = b.toBaseCom aenv dim env (off + d env) := by
@@ -706,7 +806,7 @@ theorem place_toBaseCom (aenv : ArrEnv) (dim : Nat) :
           rw [hmc] at hc2
           have hm'' : m'' = m' := (Option.some.inj hc2).symm
           subst hm''
-          have hd' : ∀ v ∈ loopBinders b, ∀ (k : Nat) (env : VarEnv),
+          have hd' : ∀ v ∈ Circ.loopBinders b, ∀ (k : Nat) (env : VarEnv),
               (fun env => d env + o.eval env aenv) ((v, k) :: env)
                 = (fun env => d env + o.eval env aenv) env := by
             intro v hv k env0
@@ -720,10 +820,10 @@ theorem place_toBaseCom (aenv : ArrEnv) (dim : Nat) :
       intro m d c hm hcf hst hd h env off
       obtain ⟨hcfa, hcfb⟩ := hcf
       obtain ⟨hsta, hstb⟩ := hst
-      have hda : ∀ v ∈ loopBinders a, ∀ (k : Nat) (env : VarEnv), d ((v, k) :: env) = d env :=
-        fun v hv => hd v (by simp only [loopBinders]; exact List.mem_append_left _ hv)
-      have hdb : ∀ v ∈ loopBinders b, ∀ (k : Nat) (env : VarEnv), d ((v, k) :: env) = d env :=
-        fun v hv => hd v (by simp only [loopBinders]; exact List.mem_append_right _ hv)
+      have hda : ∀ v ∈ Circ.loopBinders a, ∀ (k : Nat) (env : VarEnv), d ((v, k) :: env) = d env :=
+        fun v hv => hd v (by simp only [Circ.loopBinders]; exact List.mem_append_left _ hv)
+      have hdb : ∀ v ∈ Circ.loopBinders b, ∀ (k : Nat) (env : VarEnv), d ((v, k) :: env) = d env :=
+        fun v hv => hd v (by simp only [Circ.loopBinders]; exact List.mem_append_right _ hv)
       cases ha : Circ.place m a with
       | none => rw [Circ.place, ha] at h; exact absurd h (by simp)
       | some a' =>
@@ -738,10 +838,10 @@ theorem place_toBaseCom (aenv : ArrEnv) (dim : Nat) :
       intro m d c hm hcf hst hd h env off
       obtain ⟨hcfa, hcfb⟩ := hcf
       obtain ⟨hsta, hstb⟩ := hst
-      have hda : ∀ v ∈ loopBinders a, ∀ (k : Nat) (env : VarEnv), d ((v, k) :: env) = d env :=
-        fun v hv => hd v (by simp only [loopBinders]; exact List.mem_append_left _ hv)
-      have hdb : ∀ v ∈ loopBinders b, ∀ (k : Nat) (env : VarEnv), d ((v, k) :: env) = d env :=
-        fun v hv => hd v (by simp only [loopBinders]; exact List.mem_append_right _ hv)
+      have hda : ∀ v ∈ Circ.loopBinders a, ∀ (k : Nat) (env : VarEnv), d ((v, k) :: env) = d env :=
+        fun v hv => hd v (by simp only [Circ.loopBinders]; exact List.mem_append_left _ hv)
+      have hdb : ∀ v ∈ Circ.loopBinders b, ∀ (k : Nat) (env : VarEnv), d ((v, k) :: env) = d env :=
+        fun v hv => hd v (by simp only [Circ.loopBinders]; exact List.mem_append_right _ hv)
       cases ha : Circ.place m a with
       | none => rw [Circ.place, ha] at h; exact absurd h (by simp)
       | some a' =>
@@ -754,8 +854,8 @@ theorem place_toBaseCom (aenv : ArrEnv) (dim : Nat) :
               ihb m d b' hm hcfb hstb hdb hb env off]
   | forRange v lo hi b ih =>
       intro m d c hm hcf hst hd h env off
-      have hdb : ∀ w ∈ loopBinders b, ∀ (k : Nat) (env : VarEnv), d ((w, k) :: env) = d env :=
-        fun w hw => hd w (by simp only [loopBinders]; exact List.mem_cons_of_mem _ hw)
+      have hdb : ∀ w ∈ Circ.loopBinders b, ∀ (k : Nat) (env : VarEnv), d ((w, k) :: env) = d env :=
+        fun w hw => hd w (by simp only [Circ.loopBinders]; exact List.mem_cons_of_mem _ hw)
       cases hb : Circ.place m b with
       | none => rw [Circ.place, hb] at h; exact absurd h (by simp)
       | some b' =>
@@ -765,11 +865,11 @@ theorem place_toBaseCom (aenv : ArrEnv) (dim : Nat) :
           refine foldl_congr_fn _ _ ?_ _ _
           intro acc k
           rw [ih m d b' hm hcf hst hdb hb ((v, lo.eval env aenv + k) :: env) off,
-              hd v (by simp only [loopBinders]; exact List.mem_cons_self) _ env]
+              hd v (by simp only [Circ.loopBinders]; exact List.mem_cons_self) _ env]
   | forRangeH v lo hi b ih =>
       intro m d c hm hcf hst hd h env off
-      have hdb : ∀ w ∈ loopBinders b, ∀ (k : Nat) (env : VarEnv), d ((w, k) :: env) = d env :=
-        fun w hw => hd w (by simp only [loopBinders]; exact List.mem_cons_of_mem _ hw)
+      have hdb : ∀ w ∈ Circ.loopBinders b, ∀ (k : Nat) (env : VarEnv), d ((w, k) :: env) = d env :=
+        fun w hw => hd w (by simp only [Circ.loopBinders]; exact List.mem_cons_of_mem _ hw)
       cases hb : Circ.place m b with
       | none => rw [Circ.place, hb] at h; exact absurd h (by simp)
       | some b' =>
@@ -779,11 +879,11 @@ theorem place_toBaseCom (aenv : ArrEnv) (dim : Nat) :
           refine foldr_congr_fn _ _ ?_ _ _
           intro k acc
           rw [ih m d b' hm hcf hst hdb hb ((v, lo.eval env aenv + k) :: env) off,
-              hd v (by simp only [loopBinders]; exact List.mem_cons_self) _ env]
+              hd v (by simp only [Circ.loopBinders]; exact List.mem_cons_self) _ env]
   | forRangeDown v hi b ih =>
       intro m d c hm hcf hst hd h env off
-      have hdb : ∀ w ∈ loopBinders b, ∀ (k : Nat) (env : VarEnv), d ((w, k) :: env) = d env :=
-        fun w hw => hd w (by simp only [loopBinders]; exact List.mem_cons_of_mem _ hw)
+      have hdb : ∀ w ∈ Circ.loopBinders b, ∀ (k : Nat) (env : VarEnv), d ((w, k) :: env) = d env :=
+        fun w hw => hd w (by simp only [Circ.loopBinders]; exact List.mem_cons_of_mem _ hw)
       cases hb : Circ.place m b with
       | none => rw [Circ.place, hb] at h; exact absurd h (by simp)
       | some b' =>
@@ -793,7 +893,7 @@ theorem place_toBaseCom (aenv : ArrEnv) (dim : Nat) :
           refine foldl_congr_fn _ _ ?_ _ _
           intro acc k
           rw [ih m d b' hm hcf hst hdb hb ((v, k) :: env) off,
-              hd v (by simp only [loopBinders]; exact List.mem_cons_self) _ env]
+              hd v (by simp only [Circ.loopBinders]; exact List.mem_cons_self) _ env]
 
 /-- ★★★ **`embed` IS A WIRE MAP — the migration theorem, at the shift map.**
 
@@ -802,11 +902,11 @@ theorem place_toBaseCom (aenv : ArrEnv) (dim : Nat) :
     the other: this is not "they agree where both are defined". -/
 theorem embed_is_a_wire_map (aenv : ArrEnv) (dim : Nat) (o : GExpr) (b c : Circ)
     (hidx : idxVar ∉ o.freeVars [])
-    (hbind : ∀ v ∈ loopBinders b, v ∉ o.freeVars [])
+    (hbind : ∀ v ∈ Circ.loopBinders b, v ∉ o.freeVars [])
     (hcf : EmbedsCaptureFree b) (hst : CtrlArmStable b)
     (h : Circ.place (MapExpr.shift o) b = some c) (env : VarEnv) (off : Nat) :
     c.toBaseCom aenv dim env off = (Circ.embed o b).toBaseCom aenv dim env off := by
-  have hd : ∀ v ∈ loopBinders b, ∀ (k : Nat) (env : VarEnv),
+  have hd : ∀ v ∈ Circ.loopBinders b, ∀ (k : Nat) (env : VarEnv),
       (fun env => o.eval env aenv) ((v, k) :: env) = (fun env => o.eval env aenv) env := by
     intro v hv k env0
     exact eval_cons_notFree o v k env0 aenv (hbind v hv)
@@ -864,7 +964,7 @@ theorem canonical_rail_accepts :
 theorem migration_theorem_applies :
     plcRdBody.toBaseCom [] 8 [] 0 = (Circ.embed (GExpr.lit 5) rdBody).toBaseCom [] 8 [] 0 :=
   embed_is_a_wire_map [] 8 (GExpr.lit 5) rdBody plcRdBody
-    (by simp [GExpr.freeVars]) (by intro v hv; simp [rdBody, loopBinders] at hv)
+    (by simp [GExpr.freeVars]) (by intro v hv; simp [rdBody, Circ.loopBinders] at hv)
     (by trivial) (by trivial) place_rdBody [] 0
 
 /-! ### ANTI-VACUITY 4 — the LOOP case, which is the only one that is not `rfl`-shaped
@@ -965,7 +1065,7 @@ theorem embedsCaptureFree_frozen_stage_two :
         (Circ.call "modMulMCP" [GExpr.var "bits", GExpr.var "N"] MapExpr.idM))) := by
   refine ⟨?_, ?_, trivial⟩
   · simp [GExpr.freeVars, idxVar]
-  · intro v hv; simp [loopBinders] at hv
+  · intro v hv; simp [Circ.loopBinders] at hv
 
 /-- ⚠ AND THE CAPTURE CONDITION IS LOAD-BEARING: `embed j (forRange j …)` is REJECTED.  Under
     `embed` the offset `j` is the OUTER `j`; under a placement it is the loop index. -/
@@ -973,7 +1073,7 @@ theorem embedsCaptureFree_rejects_loop_capture :
     ¬ EmbedsCaptureFree (Circ.embed (GExpr.var "j")
         (Circ.forRange "j" (GExpr.lit 0) (GExpr.lit 4) (Circ.X (GExpr.var "j")))) := by
   intro h
-  have h2 := h.2.1 "j" (by simp [loopBinders])
+  have h2 := h.2.1 "j" (by simp [Circ.loopBinders])
   exact h2 (by simp [GExpr.freeVars])
 
 /-! ## §6. WHAT THIS LICENSES — the `embed` census, MEASURED

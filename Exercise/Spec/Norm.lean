@@ -901,23 +901,50 @@ equation.  `circUnitary?` returns `none` on them BY DESIGN (`Unitary.lean:781`, 
 lowers to `Com.meas`).  The `S` field's type admits it (`c_eval` is a channel), but `FormalRV/Lang/`
 ships no probability read-off, so the S-lane must build one AS A MERGE.
 
-**(b) `R` IS BLOCKED ON `§2 GROVER` BY `.inv`.**  `Circ.peval1` PRESERVES `.inv`
-(`GateLang.lean:493`) and `Circ.costSymN` returns `none` on `.inv` (`CostSym.lean:119`).  Grover's
-`mcz` uncomputes its AND chain with `Circ.inv` (`Exercise/Oracles.lean:62`), so
-`Circ.costSym (Circ.pevalAt …) = none` for Grover at every `rknown`/`rfuel`.  The only shipped
-resolver for `.inv` is `Circ.instantiate`, which unrolls the loops.  `§5` proves this is a real gap
-rather than a choice of parameters.
+**(b) ✅ CLOSED 2026-08-17 — `R` IS NO LONGER BLOCKED BY `.inv`.**  This residual used to read:
+*"`Circ.costSymN` returns `none` on `.inv`, so `Circ.costSym (Circ.pevalAt …) = none` for Grover at
+every `rknown`/`rfuel`"* — Grover's `mcz` uncomputes its AND chain with `Circ.inv`
+(`Exercise/Oracles.lean`).  That refusal is GONE: `Circ.costN?`, `Circ.costSymN` and
+`Layering.opSupports` now charge an `.inv` its BODY'S tally, in lockstep, under the single guard
+`Circ.revCostOk` (`GateLang.lean` §8b).  `costSymN_sound` is re-proved through the paired arm, so
+the two walks still agree.
+
+⚠ THE PAIRING IS THE WHOLE POINT: widening one side alone would have made `costSymN_sound` FALSE,
+not merely unproved.  And the guard is load-bearing rather than decorative — a NESTED `.inv` fails
+it (`Circ.reverse` PEELS the node, so the tallies genuinely differ), which
+`nested_inv_still_blocks_the_symbolic_cost` compiles.
+
+⚠ `Circ.peval1` STILL PRESERVES `.inv` (`GateLang.lean:493`), and that is now a feature rather than
+the blocker: the node survives partial evaluation and is COSTED where it stands, instead of having
+to be unrolled by `Circ.instantiate` first.
 
 **(c) ALL FIVE PROGRAMS HAVE `Circ.costSym = none` AS WRITTEN**, because `costSymN` refuses `.call`
 and all five are call-based — which is exactly why `R_holds` is stated on `Circ.pevalAt … prog` and
 not on `prog`. -/
 
-/-- ⚠ **RESIDUAL (b), AS A COMPILED FACT.**  A `.inv` survives partial evaluation and kills the
-symbolic cost.  Kept in the build so the gap cannot quietly close by assertion. -/
-theorem inv_blocks_the_symbolic_cost :
-    Circ.costSym (Circ.inv (Circ.X (.lit 0))) = none
+/-- ★★★ **RESIDUAL (b), AS A COMPILED FACT — AND THE FACT REVERSED, 2026-08-17.**
+
+    This theorem was `inv_blocks_the_symbolic_cost`, and it read
+    `Circ.costSym (Circ.inv (Circ.X (.lit 0))) = none`.  It was TRUE and is now FALSE, by design:
+    the `.inv` arms of `costN?` / `costSymN` / `opSupports` were widened in lockstep to charge the
+    body under `Circ.revCostOk`.  Renamed rather than deleted, because a residual that closes
+    should leave the same name-stem pointing at what replaced it.
+
+    ⚠ The second conjunct is UNCHANGED and still worth carrying: `peval1` preserves the `.inv`
+    node.  Before the widening that was the blocker; now it is the reason the cost can be taken
+    without unrolling the loops. -/
+theorem inv_costs_the_body_symbolically :
+    Circ.costSym (Circ.inv (Circ.X (.lit 0))) = Circ.costSym (Circ.X (.lit 0))
       ∧ Circ.peval1 [] [] [] (Circ.inv (Circ.X (.lit 0))) = Circ.inv (Circ.X (.lit 0)) :=
   ⟨rfl, rfl⟩
+
+/-- ⚠ **ATTRIBUTABLE NEGATIVE CONTROL — the guard is load-bearing, and it names its clause.**
+    A NESTED `.inv` fails `Circ.revCostOk`'s first clause (`Circ.reverse` PEELS an `.inv` node, so
+    the two sides really do have different tallies), and the symbolic cost is still refused there.
+    Without this, "the `.inv` arm now costs the body" would be indistinguishable from "the guard
+    accepts everything". -/
+theorem nested_inv_still_blocks_the_symbolic_cost :
+    Circ.costSym (Circ.inv (Circ.inv (Circ.X (.lit 0)))) = none := rfl
 
 /-- ⚠ **RESIDUAL (c), AS A COMPILED FACT.**  A `.call` has no symbolic cost, so `R` must be stated
 downstream of `pevalAt` — the reason the record carries `rknown` and `rfuel` at all. -/
@@ -959,7 +986,8 @@ theorem call_blocks_the_symbolic_cost :
 #verify_clean Exercise.Spec.GadgetSpec.R_holds_at_every_env
 #verify_clean Exercise.Spec.probeSpec_prog
 #verify_clean Exercise.Spec.probeSpec_guards_are_real
-#verify_clean Exercise.Spec.inv_blocks_the_symbolic_cost
+#verify_clean Exercise.Spec.inv_costs_the_body_symbolically
+#verify_clean Exercise.Spec.nested_inv_still_blocks_the_symbolic_cost
 #verify_clean Exercise.Spec.call_blocks_the_symbolic_cost
 
 end Exercise.Spec

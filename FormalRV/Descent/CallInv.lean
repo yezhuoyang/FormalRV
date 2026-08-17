@@ -243,7 +243,7 @@ and the bound below is proved by induction on the fuel, not asserted. -/
 /-- The gadget names a program calls.  (Nothing in `GateLang` collects these: `badCalls` reports
 only *ill-formed* calls, `hasCall` only their existence.) -/
 def callNames : Circ → List String
-  | .call n _         => [n]
+  | .call n _ _         => [n]
   | .cif _ b | .ctrl _ b | .embed _ b | .inv b => callNames b
   | .ite _ a b | .seq a b => callNames a ++ callNames b
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => callNames b
@@ -311,17 +311,31 @@ theorem expand1_rank {genv : GadgetEnv} {rank : String → Nat}
   | skip | X _ | CX _ _ | CCX _ _ _ | H _ | Rz _ _ | measure _ _ | prim _ _ =>
       intro m _ _
       exact ⟨fun n hn => absurd hn List.not_mem_nil, fun p hp => absurd hp List.not_mem_nil⟩
-  | call n args =>
+  | call n args pm =>
+  -- ⚠⚠ OPEN — THE PLACEMENT BREAKS THIS ARM, AND NOT COSMETICALLY.
+  -- `expand1` on a call is now a THREE-way split (`GateLang.lean:702-710`).  At the identity
+  -- placement it inlines the body, as before.  But when the map is non-trivial and `Circ.place`
+  -- REFUSES, `.getD` hands back `.call n args pm` UNCHANGED — so `callNames` is still `[n]`, the
+  -- rank ceiling does NOT drop, and this theorem is FALSE at that call.  Concretely: gadget
+  -- inlining does not terminate for a placed call whose body contains a `prim` (the arm
+  -- `Circ.place`'s `prim` case refuses, `GateLang.lean:666`).
+  --
+  -- ⇒ The repair is a hypothesis, not a proof tactic: the language needs a `Circ.callsIdM`
+  -- guard (`| .call _ _ m => m.isId`, in-kind with `hasCall` / `noCall` / `classicalOK`), this
+  -- theorem needs it on `c` AND on every `d.body ∈ genv`, and `expand1` needs a preservation
+  -- lemma for it.  Every program in this tree carries `MapExpr.idM` at every call, so every real
+  -- use discharges the hypothesis by `rfl` — but the hypothesis must be STATED, because without
+  -- it the descent argument is not sound.  NOT DONE.
       intro m hd hr
-      have hn : n ∈ callNames (Circ.call n args) := by simp [callNames]
+      have hn : n ∈ callNames (Circ.call n args pm) := by simp [callNames]
       obtain ⟨d, hfd⟩ := Option.isSome_iff_exists.mp (hd n hn)
       obtain ⟨hmem, hname⟩ := find_spec hfd
-      have hE : (Circ.call n args).expand1 genv = d.body.substE (d.params.zip args) := by
+      have hE : (Circ.call n args pm).expand1 genv = d.body.substE (d.params.zip args) := by
         show (match genv.find n with
               | some d => d.body.substE (d.params.zip args)
-              | none => Circ.call n args) = _
+              | none => Circ.call n args pm) = _
         rw [hfd]
-      have hCN : callNames ((Circ.call n args).expand1 genv) = callNames d.body := by
+      have hCN : callNames ((Circ.call n args pm).expand1 genv) = callNames d.body := by
         rw [hE, callNames_substE]
       refine ⟨fun p hp => ?_, fun p hp => ?_⟩
       · rw [hCN] at hp; exact hcl d hmem p hp
@@ -746,7 +760,7 @@ theorem R_Rz (σ env) (q k : GExpr) : SubstAt σ env (.Rz q k) := rfl
 theorem R_Measure (σ env) (q c : GExpr) : SubstAt σ env (.measure q c) := rfl
 theorem R_Cif (σ env) (c : GExpr) (b : Circ) : SubstAt σ env (.cif c b) := rfl
 theorem R_Prim (σ env) (n : String) (args : List GExpr) : SubstAt σ env (.prim n args) := rfl
-theorem R_Call (σ env) (n : String) (args : List GExpr) : SubstAt σ env (.call n args) := rfl
+theorem R_Call (σ env) (n : String) (args : List GExpr) : SubstAt σ env (.call n args MapExpr.idM) := rfl
 theorem R_InvNode (σ env) (b : Circ) : SubstAt σ env (.inv b) := rfl
 
 /-! #### Structural rules — the hypothesis IS the sub-obligation. -/
@@ -897,12 +911,12 @@ identity by design), and it is what lets a gadget be verified ONCE, at its own p
 then used. -/
 theorem beta_call {genv : GadgetEnv} {n : String} {args : List GExpr} {d : GadgetDef}
     (hd : genv.find n = some d) (hg : GroundSub (d.params.zip args) = true) (env : VarEnv) :
-    Circ.applyNat env (Circ.expand1 genv (.call n args))
+    Circ.applyNat env (Circ.expand1 genv (.call n args MapExpr.idM))
       = Circ.applyNat (sigmaEval (d.params.zip args) env ++ env) d.body := by
-  have hE : Circ.expand1 genv (.call n args) = d.body.substE (d.params.zip args) := by
+  have hE : Circ.expand1 genv (.call n args MapExpr.idM) = d.body.substE (d.params.zip args) := by
     show (match genv.find n with
           | some d => d.body.substE (d.params.zip args)
-          | none => Circ.call n args) = _
+          | none => Circ.call n args pm) = _
     rw [hd]
   rw [hE]
   exact substAt d.body _ env hg
@@ -931,12 +945,7 @@ impossible exactly then, and `q + 2·k` is fine as long as the callee does not i
 §2h proves that this suffices, so §2c's rules fire all the way down. -/
 
 /-- Every loop binder a program introduces. -/
-def loopBinders : Circ → List String
-  | .cif _ b | .ctrl _ b | .embed _ b | .inv b => loopBinders b
-  | .ite _ a b | .seq a b => loopBinders a ++ loopBinders b
-  | .forRange v _ _ b | .forRangeH v _ _ b => v :: loopBinders b
-  | .forRangeDown v _ b => v :: loopBinders b
-  | _ => []
+-- ⚠⚠ DE-DUPLICATED 2026-08-17 — canonical definition is `Circ.loopBinders` (`GateLang.lean` §8b).
 
 /-- **CAPTURE-FREEDOM**: no argument mentions any of `vs`. -/
 def AvoidsB (σ : List (String × GExpr)) (vs : List String) : Prop :=
@@ -1019,7 +1028,7 @@ theorem AvoidsB_of_ground {σ : List (String × GExpr)} (hg : GroundSub σ = tru
 the hereditary hypothesis — so the β-rule now fires through NESTED gadget inlining, where the
 arguments mention the caller's own loop index. -/
 theorem substAtA : ∀ (c : Circ) (σ : List (String × GExpr)) (env : VarEnv),
-    AvoidsB σ (loopBinders c) → SubstAt σ env c := by
+    AvoidsB σ (Circ.loopBinders c) → SubstAt σ env c := by
   intro c
   induction c with
   | skip => exact fun σ env _ => R_Skip σ env
@@ -1046,30 +1055,30 @@ theorem substAtA : ∀ (c : Circ) (σ : List (String × GExpr)) (env : VarEnv),
   | forRange v lo hi b ih =>
       intro σ env ha
       refine R_ForRange (stable_of_avoids
-        (fun p hp hv => ha p hp v hv (by simp [loopBinders])) env) (fun k => ih _ _ ?_)
+        (fun p hp hv => ha p hp v hv (by simp [Circ.loopBinders])) env) (fun k => ih _ _ ?_)
       exact (ha.filter _).mono (fun x hx => List.mem_cons_of_mem _ hx)
   | forRangeH v lo hi b ih =>
       intro σ env ha
       refine R_ForRangeH (stable_of_avoids
-        (fun p hp hv => ha p hp v hv (by simp [loopBinders])) env) (fun k => ih _ _ ?_)
+        (fun p hp hv => ha p hp v hv (by simp [Circ.loopBinders])) env) (fun k => ih _ _ ?_)
       exact (ha.filter _).mono (fun x hx => List.mem_cons_of_mem _ hx)
   | forRangeDown v hi b ih =>
       intro σ env ha
       refine R_ForRangeDown (stable_of_avoids
-        (fun p hp hv => ha p hp v hv (by simp [loopBinders])) env) (fun k => ih _ _ ?_)
+        (fun p hp hv => ha p hp v hv (by simp [Circ.loopBinders])) env) (fun k => ih _ _ ?_)
       exact (ha.filter _).mono (fun x hx => List.mem_cons_of_mem _ hx)
 
 /-- **★★ THE β-RULE, COMPOSABLE FORM.**  The side condition is now decidable, hereditary, and
 satisfied by real gadget inlining: no argument may mention a loop binder of the CALLEE. -/
 theorem beta_call_avoids {genv : GadgetEnv} {n : String} {args : List GExpr} {d : GadgetDef}
     (hd : genv.find n = some d)
-    (ha : AvoidsB (d.params.zip args) (loopBinders d.body)) (env : VarEnv) :
-    Circ.applyNat env (Circ.expand1 genv (.call n args))
+    (ha : AvoidsB (d.params.zip args) (Circ.loopBinders d.body)) (env : VarEnv) :
+    Circ.applyNat env (Circ.expand1 genv (.call n args MapExpr.idM))
       = Circ.applyNat (sigmaEval (d.params.zip args) env ++ env) d.body := by
-  have hE : Circ.expand1 genv (.call n args) = d.body.substE (d.params.zip args) := by
+  have hE : Circ.expand1 genv (.call n args MapExpr.idM) = d.body.substE (d.params.zip args) := by
     show (match genv.find n with
           | some d => d.body.substE (d.params.zip args)
-          | none => Circ.call n args) = _
+          | none => Circ.call n args pm) = _
     rw [hd]
   rw [hE]
   exact substAtA d.body _ env ha
@@ -1078,11 +1087,11 @@ theorem beta_call_avoids {genv : GadgetEnv} {n : String} {args : List GExpr} {d 
 makes, no argument mentions a loop binder of the callee.  `shorGadgets` passes — so §2h's β-rule
 fires at every inlining step, which is what `GroundSub` could not deliver. -/
 def calleeSafe (genv : GadgetEnv) : Circ → Bool
-  | .call n args =>
+  | .call n args _ =>
       match genv.find n with
       | some d => ((d.params.zip args).all
                     (fun p => (p.2.freeVars []).all
-                      (fun s => !((loopBinders d.body).contains s))))
+                      (fun s => !((Circ.loopBinders d.body).contains s))))
       | none   => false
   | .cif _ b | .ctrl _ b | .embed _ b | .inv b => calleeSafe genv b
   | .ite _ a b | .seq a b => calleeSafe genv a && calleeSafe genv b
@@ -1095,7 +1104,7 @@ def calleeSafe (genv : GadgetEnv) : Circ → Bool
 #guard calleeSafe
          [{ name := "g", params := ["x"],
             body := .forRange "j" (.lit 0) (.lit 2) (.X (GExpr.var "x")) }]
-         (.call "g" [GExpr.var "j"]) = false
+         (.call "g" [GExpr.var "j"] MapExpr.idM) = false
 
 /-! ### §2f. THE OBSTRUCTION, PROVED — the side condition is not decoration.
 
@@ -1135,25 +1144,25 @@ def demoBody : Circ :=
 def demoGenv : GadgetEnv := [{ name := "flip2", params := ["q"], body := demoBody }]
 
 #guard (List.range 6).all (fun i =>
-  Circ.applyNat [] (Circ.expand1 demoGenv (.call "flip2" [.lit 3])) (fun _ => false) i
+  Circ.applyNat [] (Circ.expand1 demoGenv (.call "flip2" [.lit 3] MapExpr.idM)) (fun _ => false) i
     == Circ.applyNat (sigmaEval [("q", GExpr.lit 3)] [] ++ []) demoBody (fun _ => false) i)
 -- and it is not vacuous: the gadget really does something at wires 3 and 4
-#guard Circ.applyNat [] (Circ.expand1 demoGenv (.call "flip2" [.lit 3])) (fun _ => false) 3 = true
-#guard Circ.applyNat [] (Circ.expand1 demoGenv (.call "flip2" [.lit 3])) (fun _ => false) 4 = true
+#guard Circ.applyNat [] (Circ.expand1 demoGenv (.call "flip2" [.lit 3] MapExpr.idM)) (fun _ => false) 3 = true
+#guard Circ.applyNat [] (Circ.expand1 demoGenv (.call "flip2" [.lit 3] MapExpr.idM)) (fun _ => false) 4 = true
 -- the un-inlined call is the IDENTITY — which is why no preservation theorem can exist
-#guard Circ.applyNat [] (.call "flip2" [.lit 3]) (fun _ => false) 3 = false
+#guard Circ.applyNat [] (.call "flip2" [.lit 3] MapExpr.idM) (fun _ => false) 3 = false
 
 /-- **THE OBSTRUCTION TO "`expand` PRESERVES `applyNat`", PROVED.**  `applyNat` sends an
 un-inlined `call` to the identity (GateLang.lean:249), so inlining CHANGES the denotation — by
 design.  Header point 2 is therefore a theorem, not an excuse: the meaning of a program with
 calls is `applyNat ∘ expand`, and `beta_call` / `beta_call_avoids` say what that meaning is. -/
 theorem expand1_not_applyNat_preserving :
-    Circ.applyNat [] (Circ.expand1 demoGenv (.call "flip2" [.lit 3]))
-      ≠ Circ.applyNat [] (.call "flip2" [.lit 3]) := by
+    Circ.applyNat [] (Circ.expand1 demoGenv (.call "flip2" [.lit 3] MapExpr.idM))
+      ≠ Circ.applyNat [] (.call "flip2" [.lit 3] MapExpr.idM) := by
   intro h
-  have h1 : Circ.applyNat [] (Circ.expand1 demoGenv (.call "flip2" [.lit 3]))
+  have h1 : Circ.applyNat [] (Circ.expand1 demoGenv (.call "flip2" [.lit 3] MapExpr.idM))
               (fun _ => false) 3 = true := by decide
-  have h2 : Circ.applyNat [] (Circ.call "flip2" [.lit 3]) (fun _ => false) 3 = false := by decide
+  have h2 : Circ.applyNat [] (Circ.call "flip2" [.lit 3] MapExpr.idM) (fun _ => false) 3 = false := by decide
   rw [h] at h1
   exact absurd (h1.symm.trans h2) (by decide)
 

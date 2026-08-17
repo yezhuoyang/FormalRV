@@ -290,6 +290,7 @@ def noVar (v : String) : GExpr → Bool
   | .pow a b => noVar v a && noVar v b
   | .mod a b => noVar v a && noVar v b
   | .idx _ i => noVar v i
+  | .ifLt x y a b => noVar v x && noVar v y && noVar v a && noVar v b
 
 /-- Binding a variable that `e` does not mention leaves `e`'s value unchanged. -/
 theorem eval_cons_of_noVar {v : String} {e : GExpr} (h : noVar v e = true)
@@ -320,6 +321,9 @@ theorem eval_cons_of_noVar {v : String} {e : GExpr} (h : noVar v e = true)
   | mod a b iha ihb =>
       simp only [noVar, Bool.and_eq_true] at h
       simp [GExpr.eval, iha h.1, ihb h.2]
+  | ifLt p q a b ihp ihq iha ihb =>
+      simp only [noVar, Bool.and_eq_true] at h
+      simp [GExpr.eval, ihp h.1.1.1, ihq h.1.1.2, iha h.1.2, ihb h.2]
   | idx n i ih =>
       simp only [noVar] at h
       simp [GExpr.eval, ih h]
@@ -817,40 +821,40 @@ MAJ body in `forRange`, whose `toGate` is the left-associated accumulate shape, 
 `cuccaro_maj_chain` recurses head-first. `majChain_toGate` therefore proves the `forRangeH` variant.
 See the note at the end of this file. -/
 
-example : Circ.expand shorGadgets 12 (.call "umaChainRev" [.lit 3, .lit 2])
+example : Circ.expand shorGadgets 12 (.call "umaChainRev" [.lit 3, .lit 2] MapExpr.idM)
         = .forRangeDown "k" (.lit 3) (cUmaBody 2) := by decide
 
-example : Circ.expand shorGadgets 12 (.call "majChainInv" [.lit 3, .lit 2])
+example : Circ.expand shorGadgets 12 (.call "majChainInv" [.lit 3, .lit 2] MapExpr.idM)
         = .forRangeDown "k" (.lit 3) (cMajInvBody 2) := by decide
 
-example : Circ.expand shorGadgets 12 (.call "prepConst" [.lit 3, .lit 2, .lit 5])
+example : Circ.expand shorGadgets 12 (.call "prepConst" [.lit 3, .lit 2, .lit 5] MapExpr.idM)
         = cPrepConst 3 2 5 := by decide
 
-example : Circ.expand shorGadgets 12 (.call "prepMasked" [.lit 3, .lit 2, .lit 5, .lit 1])
+example : Circ.expand shorGadgets 12 (.call "prepMasked" [.lit 3, .lit 2, .lit 5, .lit 1] MapExpr.idM)
         = cPrepMasked 3 2 5 1 := by decide
 
-example : Circ.expand shorGadgets 12 (.call "swapAccMult" [.lit 3]) = cSwapAccMult 3 := by decide
+example : Circ.expand shorGadgets 12 (.call "swapAccMult" [.lit 3] MapExpr.idM) = cSwapAccMult 3 := by decide
 
-example : Circ.expand shorGadgets 12 (.call "encodeAdapter" [.lit 3]) = cEncodeAdapter 3 := by decide
+example : Circ.expand shorGadgets 12 (.call "encodeAdapter" [.lit 3] MapExpr.idM) = cEncodeAdapter 3 := by decide
 
-example : Circ.expand shorGadgets 12 (.call "revRegSwap" [.lit 3, .lit 0, .lit 9])
+example : Circ.expand shorGadgets 12 (.call "revRegSwap" [.lit 3, .lit 0, .lit 9] MapExpr.idM)
         = cRevRegSwapG 3 (.lit 0) (.lit 9) := by decide
 
 /-- `shorGadgets`'s `majChain` now uses `forRangeH`, matching `cuccaro_maj_chain`'s head-first
     `seq` association — the last divergence between the library and this file is closed. -/
-example : Circ.expand shorGadgets 12 (.call "majChain" [.lit 3, .lit 2])
+example : Circ.expand shorGadgets 12 (.call "majChain" [.lit 3, .lit 2] MapExpr.idM)
         = .forRangeH "k" (.lit 0) (.lit 3) (cMajBody 2) := by decide
 
 /-- **The capstone now applies to the LIBRARY program**: expanding the gadget library's own
     `modMulMCP` call yields exactly the term `modMulMCP_toGate` is about (checked at bits = 2,3). -/
-example : Circ.expand shorGadgets 16 (.call "modMulMCP" [.lit 2, .lit 3, .lit 2, .lit 2])
+example : Circ.expand shorGadgets 16 (.call "modMulMCP" [.lit 2, .lit 3, .lit 2, .lit 2] MapExpr.idM)
         = cModMulMCP 2 3 2 2 := by decide
-example : Circ.expand shorGadgets 16 (.call "modMulMCP" [.lit 3, .lit 5, .lit 2, .lit 3])
+example : Circ.expand shorGadgets 16 (.call "modMulMCP" [.lit 3, .lit 5, .lit 2, .lit 3] MapExpr.idM)
         = cModMulMCP 3 5 2 3 := by decide
 
 /-- Composite-gadget anchors (the transcription the capstone rests on). -/
-example : Circ.expand shorGadgets 16 (.call "adder" [.lit 3, .lit 2]) = cAdder 3 2 := by decide
-example : Circ.expand shorGadgets 16 (.call "modMulInPlace" [.lit 2, .lit 3, .lit 2, .lit 2])
+example : Circ.expand shorGadgets 16 (.call "adder" [.lit 3, .lit 2] MapExpr.idM) = cAdder 3 2 := by decide
+example : Circ.expand shorGadgets 16 (.call "modMulInPlace" [.lit 2, .lit 3, .lit 2, .lit 2] MapExpr.idM)
         = cModMulInPlaceG 2 (.lit 3) (.lit 2) (.lit 2) := by decide
 
 /-! ## Status

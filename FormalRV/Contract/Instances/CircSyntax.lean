@@ -619,6 +619,10 @@ theorem eval_subst (σ : List (String × GExpr)) (env : VarEnv) (aenv : ArrEnv) 
   | pow a b iha ihb => simp only [GExpr.subst, eval_pow, iha, ihb]
   | mod a b iha ihb => simp only [GExpr.subst, eval_mod, iha, ihb]
   | idx n i ih => simp only [GExpr.subst, GExpr.eval, ih]
+  -- ★ The conditional transfers like every other node: substitution is a congruence and `eval`
+  --   branches on the two SUBSTITUTED comparands, which the IHs already equate.
+  | ifLt x y a b ihx ihy iha ihb =>
+      simp only [GExpr.subst, GExpr.eval, ihx, ihy, iha, ihb]
 
 /-- The same for predicates, so an `ite` guard transfers too. -/
 theorem eval_subst_pred (σ : List (String × GExpr)) (env : VarEnv) (aenv : ArrEnv) (q : GPred) :
@@ -647,13 +651,13 @@ theorem instantiate_zero (genv : GadgetEnv) (aenv : ArrEnv) (env : VarEnv) (c : 
 
 theorem instantiate_call (genv : GadgetEnv) (aenv : ArrEnv) (fuel : Nat) (env : VarEnv)
     (n : String) (args : List GExpr) (g : GadgetDef) (hg : genv.find n = some g) :
-    Circ.instantiate genv aenv (fuel + 1) env (.call n args)
+    Circ.instantiate genv aenv (fuel + 1) env (.call n args MapExpr.idM)
       = Circ.instantiate genv aenv fuel env
           (g.body.substE (g.params.zip (args.map (fun (e : GExpr) => GExpr.lit (e.eval env aenv))))) := by
   show (match genv.find n with
         | some g => Circ.instantiate genv aenv fuel env
             (g.body.substE (g.params.zip (args.map (fun (e : GExpr) => GExpr.lit (e.eval env aenv)))))
-        | none => Circ.call n args) = _
+        | none => Circ.call n args MapExpr.idM) = _
   rw [hg]
 
 theorem instantiate_seq (genv : GadgetEnv) (aenv : ArrEnv) (fuel : Nat) (env : VarEnv) (a b : Circ) :

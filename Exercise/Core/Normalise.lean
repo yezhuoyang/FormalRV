@@ -65,6 +65,13 @@ def normE : GExpr → GExpr
       | .lit x, .lit y => .lit (x % y)
       | a', b' => .mod a' b'
   | .idx n i => .idx n (normE i)
+  -- ★ THE CONDITIONAL FOLDS ONLY WHEN THE COMPARISON IS CLOSED — the honest half of
+  -- `Core/PlacementLimit.lean` §1: at a symbolic band width it CANNOT fold, and pretending
+  -- otherwise is what that file refutes.  Both sides literal ⇒ the branch is decided.
+  | .ifLt x y a b =>
+      match normE x, normE y with
+      | .lit p, .lit q => if p < q then normE a else normE b
+      | x', y'         => .ifLt x' y' (normE a) (normE b)
 
 /-- ★★★ **SOUNDNESS — `normE` CHANGES NO VALUE, IN ANY ENVIRONMENT.**  This is what lets the
     elaborator normalise a placed wire without changing what the circuit means. -/
@@ -111,5 +118,14 @@ theorem normE_eval : ∀ (e : GExpr) (env : VarEnv) (aenv : ArrEnv),
       rw [← iha env aenv, ← ihb env aenv]
       simp only [normE]
       split <;> simp_all [GExpr.eval]
+  | ifLt x y a b ihx ihy iha ihb =>
+      intro env aenv
+      show (normE (GExpr.ifLt x y a b)).eval env aenv
+            = (if x.eval env aenv < y.eval env aenv then a.eval env aenv else b.eval env aenv)
+      rw [← ihx env aenv, ← ihy env aenv, ← iha env aenv, ← ihb env aenv]
+      simp only [normE]
+      split
+      · next p q hx hy => simp only [hx, hy, GExpr.eval]; split <;> rfl
+      · simp [GExpr.eval]
 
 end Exercise.Core

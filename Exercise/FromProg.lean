@@ -47,6 +47,8 @@ private def gexprToExpr : GExpr → Expr
   | .pow a b => mkApp2 (mkConst ``GExpr.pow) (gexprToExpr a) (gexprToExpr b)
   | .mod a b => mkApp2 (mkConst ``GExpr.mod) (gexprToExpr a) (gexprToExpr b)
   | .idx n i => mkApp2 (mkConst ``GExpr.idx) (toExpr n) (gexprToExpr i)
+  | .ifLt x y a b =>
+      mkApp4 (mkConst ``GExpr.ifLt) (gexprToExpr x) (gexprToExpr y) (gexprToExpr a) (gexprToExpr b)
 
 instance : ToExpr GExpr where
   toExpr := gexprToExpr

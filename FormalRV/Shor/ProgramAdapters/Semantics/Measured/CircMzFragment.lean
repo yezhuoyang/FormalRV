@@ -1308,6 +1308,13 @@ theorem eval_cons_of_avoids {x : String} :
       simp only [AvoidsVar, GExpr.freeVars, List.mem_append, not_or] at h
       show a.eval _ aenv % b.eval _ aenv = a.eval _ aenv % b.eval _ aenv
       rw [iha h.1 env aenv v, ihb h.2 env aenv v]
+  | ifLt p q a b ihp ihq iha ihb =>
+      intro h env aenv v
+      simp only [AvoidsVar, GExpr.freeVars, List.mem_append, not_or] at h
+      show (if p.eval _ aenv < q.eval _ aenv then a.eval _ aenv else b.eval _ aenv)
+          = (if p.eval _ aenv < q.eval _ aenv then a.eval _ aenv else b.eval _ aenv)
+      rw [ihp h.1.1.1 env aenv v, ihq h.1.1.2 env aenv v, iha h.1.2 env aenv v,
+          ihb h.2 env aenv v]
   | idx n i ih =>
       intro h env aenv v
       have hi : AvoidsVar i x := by simpa only [AvoidsVar, GExpr.freeVars] using h
@@ -1383,7 +1390,7 @@ def dSem (aenv : ArrEnv) : Nat → Circ → VarEnv → (Nat → Bool) → (Nat �
   | _, .measure _ _, _, f => f
   | _, .inv _, _, f => f
   | _, .prim _ _, _, f => f
-  | _, .call _ _, _, f => f
+  | _, .call _ _ _, _, f => f
   | off, .ctrl _ b, env, f => dSem aenv off b env f
   | off, .cif c b, env, f =>
       -- ★ THE ARM `EGate` COULD NOT HOLD.  Matches `cif_channel_pureOf`'s conclusion exactly.
@@ -2196,7 +2203,7 @@ A `cif` whose BODY leaves the fragment is still refused, so `dFrag` cannot laund
 `measure`, or an un-inlined `call` by wrapping it in a conditional. -/
 theorem dFrag_refuses_cif_with_bad_body :
     dFrag (Circ.cif (GExpr.lit 5) (Circ.H (GExpr.lit 0))) = false
-    ∧ dFrag (Circ.cif (GExpr.lit 5) (Circ.call "anything" [])) = false
+    ∧ dFrag (Circ.cif (GExpr.lit 5) (Circ.call "anything" [] MapExpr.idM)) = false
     ∧ dFrag (Circ.cif (GExpr.lit 5) (Circ.measure (GExpr.lit 0) (GExpr.lit 0))) = false :=
   ⟨rfl, rfl, rfl⟩
 

@@ -211,6 +211,20 @@ where
   atom (s : String) : Except String GExpr := do
     let s := s.trim
     if s.isEmpty then throw "empty index expression"
+    -- ★ `if x < y then a else b` — the ONE conditional, and it exists for the MULTI-BAND wire map
+    --   (`map bands(n, anc)(i) = if i < n then i else anc + (i - n)`).  Always parenthesised by
+    --   the printer, so this arm sees it already stripped by the bracket rule below.
+    if s.startsWith "if " then
+      match (drp s 3).splitOn " then " with
+      | [cond, rest] =>
+          match cond.splitOn " < " with
+          | [x, y] =>
+              match rest.splitOn " else " with
+              | [a, b] => return .ifLt (← addLevel x.trim) (← addLevel y.trim)
+                                       (← addLevel a.trim) (← addLevel b.trim)
+              | _ => throw s!"conditional has no `else`: {s}"
+          | _ => throw s!"a conditional's test must be `x < y`: {cond}"
+      | _ => throw s!"malformed conditional (expected `if x < y then a else b`): {s}"
     if s.startsWith "(" && s.endsWith ")" then return ← addLevel (drpR (drp s 1) 1)
     if s.endsWith "]" then
       match s.splitOn "[" with
