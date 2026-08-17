@@ -196,10 +196,10 @@ different elaboration than the one the guards measure. -/
 /-- **WHERE `measAdder`'s ONE `call` RESOLVES.**  The minimal environment that resolves it — the
 `Exercise/DJ.lean` house convention (`exerciseGadgets` there, the Gidney library here).
 
-⚠ `Exercise.Emit.fullEnv` is `exerciseGadgets ++ gidneyGadgets ++ shorGadgets`.  `GadgetEnv.find`
+⚠ `Exercise.GadgetLibrary.fullEnv` is `exerciseGadgets ++ gidneyGadgets ++ shorGadgets`.  `GadgetEnv.find`
 takes the FIRST match, so the `shorGadgets` suffix can never shadow, and the `exerciseGadgets`
 prefix defines none of the eleven names in `measAdder`'s closure.  `#guard` §7 checks the two
-elaborations agree, so this is a measured claim rather than an assumed one.  `Exercise.Emit` is not
+elaborations agree, so this is a measured claim rather than an assumed one.  `Exercise.GadgetLibrary` is not
 imported: it writes files at elaboration time and a spec file must have no side effects. -/
 def genv : GadgetEnv := gidneyGadgets
 
@@ -1031,7 +1031,7 @@ private def E (n : Nat) : VarEnv := [("n", n), ("cb", 0)]
 private def sizes : List Nat := [2, 3, 4, 5, 6, 7, 8]
 
 
--- ── the environment: no shadowing, so `genv` and `Exercise.Emit.fullEnv` elaborate the same term ──
+-- ── the environment: no shadowing, so `genv` and `Exercise.GadgetLibrary.fullEnv` elaborate the same term ──
 #guard rep "measAdder: exerciseGadgets prefix does not shadow the Gidney library"
   (elabAt (Exercise.Oracles.exerciseGadgets ++ gidneyGadgets) [] elabFuel (E 4) measAdder
     == elabAt gidneyGadgets [] elabFuel (E 4) measAdder)

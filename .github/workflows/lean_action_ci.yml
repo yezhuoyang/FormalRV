@@ -38,13 +38,13 @@ jobs:
       # means teeth, not silence.
       - name: One-semantics guard (no new `Circ` -> quantum rail)
         run: python3 scripts/check_semantics_rails.py
-      # THE FIVE PARAMETRIC PROGRAMS MAY BE DEFINED ONLY BY THEIR `.qprog` FILES.
-      # `Exercise/Programs.lean` declares each with `qprog_def`; this refuses a hand-written Lean
+      # THE FIVE PARAMETRIC PROGRAMS MAY BE DEFINED ONLY BY THEIR `.prog` FILES.
+      # `Exercise/Programs.lean` declares each with `prog_def`; this refuses a hand-written Lean
       # term creeping back in. It cannot be a Lean theorem — "no Lean definition of `dj` exists" is
       # a statement about the SOURCE TEXT, and a second definition is just a second constant that
       # nothing inside the logic objects to. Self-tests its detector first, so a pass means teeth.
-      - name: .qprog is the sole source of the programs (no Lean-side definition)
-        run: python3 scripts/check_qprog_sole_source.py
+      - name: .prog is the sole source of the programs (no Lean-side definition)
+        run: python3 scripts/check_prog_sole_source.py
       - uses: leanprover/lean-action@v1
         env:
           # Memory arithmetic: lakefile.toml caps each lean worker at 8 GB (-M 8000).
@@ -53,27 +53,34 @@ jobs:
           # at 2 workers (2 x 8 GB) — default (~4 on a 4-vCPU runner) can exceed RAM
           # when several monolith modules build simultaneously.
           LEAN_NUM_THREADS: 2
-      # THE `.qprog` FILES ARE THE AUTHORITATIVE TEXT OF THE FIVE PARAMETRIC PROGRAMS, and this
+      # THE `.prog` FILES ARE THE AUTHORITATIVE TEXT OF THE FIVE PARAMETRIC PROGRAMS, and this
       # is the step that makes that true rather than aspirational: it re-checks that each file
       # still parses to its canonical Lean term AND that every gadget block in it still equals
       # the canonical `GadgetEnv` entry.
       #
       # ⚠⚠ IT MUST BE `lake env lean`, NOT `lake build`, AND THAT IS MEASURED, NOT STYLISTIC.
-      # Lake's dependency tracking follows IMPORTS; a `.qprog` edit does NOT invalidate
+      # Lake's dependency tracking follows IMPORTS; a `.prog` edit does NOT invalidate
       # `Exercise.ParserCheck`'s olean, so `lake build` REPLAYS a stale green. Tested: edit
-      # DJ.qprog so its oracle gadget genuinely differs, `lake build Exercise.ParserCheck` stays
+      # DJ.prog so its oracle gadget genuinely differs, `lake build Exercise.ParserCheck` stays
       # green at 11 jobs. `include_str` does NOT fix this. Direct elaboration has no olean to
       # replay, so it cannot go stale — verified red (exit 1, "GADGET definitions differ") on the
       # drifted file and green on the restored one.
       # ⇒ This step runs AFTER lean-action on purpose: the build populates the deps, this
       #   re-elaborates the one module whose input lake cannot see.
-      - name: .qprog acceptance (the five programs match their Lean terms; cache-proof)
+      - name: .prog acceptance (the five programs match their Lean terms; cache-proof)
         run: lake env lean Exercise/ParserCheck.lean
-      # The `.qprog` files are the SOURCE: `Exercise.ProgramsQ.<p>` is DEFINED by parsing them, and
+      # The `.prog` files are the SOURCE: `Exercise.ProgramsQ.<p>` is DEFINED by parsing them, and
       # its five `rfl`s re-check the hand-written `Exercise.Programs.<p>` against that parse.
       # ⚠ Same reason as above for `lake env lean`: lake's module trace is the source hash plus the
-      # imports' traces, so a `.qprog` edit does not invalidate this module's olean and `lake build`
+      # imports' traces, so a `.prog` edit does not invalidate this module's olean and `lake build`
       # replays it — which for a DEFINITION means a stale definition. Direct elaboration re-reads
-      # the files every time. (Permanent fix: lakefile.lean with the .qprog as `inputFile` targets.)
-      - name: .qprog IS the source (programs defined by parsing; cache-proof)
+      # the files every time. (Permanent fix: lakefile.lean with the .prog as `inputFile` targets.)
+      - name: .prog IS the source (programs defined by parsing; cache-proof)
         run: lake env lean Exercise/ProgramsQ.lean
+      # ★★ ONE GRAMMAR.  `Exercise/Parser.lean` is the only concrete syntax for `Circ`, and the
+      # legacy dialect it replaced (`..<`, `at offset`, `forH`, `for k = n-1 down to 0`,
+      # `if c[q]:`, `measure(q) -> c[k]`, `prims`) has no production left. This step refuses a
+      # reintroduction through the TEXT, which no Lean theorem can see: a `.prog` file cannot
+      # state that some other file does not exist.
+      - name: one grammar (no legacy dialect in Exercise/programs)
+        run: python3 scripts/check_one_grammar.py

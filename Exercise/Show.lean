@@ -1,48 +1,146 @@
 /-
-  Exercise.Show — THE REVIEW VIEW: every program pretty-printed, PARAMETRIC first.
-  The canonical Lean-parseable store is `Exercise/Programs.lean`; this file only displays it.
-  `#eval` output is untrusted display, never evidence.
+  Exercise.Show — THE PRINTER FOR THE ONE SURFACE SYNTAX.  `Circ` ⟶ `.prog` text.
+
+  The partner of `Exercise/Parser.lean`.  Together they define the grammar exactly once: the
+  contract `parse (print c) = c` (up to `seq` association, which no flat text can carry) is what
+  makes the `.prog` file "say what the AST means", and `Exercise/ParserCheck.lean` runs it on all
+  five files at build time.
+
+  ⚠ THIS IS NOT `Circ.render`.  `FormalRV/Shor/Program/GateLang.lean`'s `Circ.render` is the frozen
+  DEBUG printer, and its output is the LEGACY dialect (`for i in 0 ..< n do`, `at offset m:`,
+  `measure(q) → c[k]`).  The old `.qprog` grammar was defined as "whatever `Circ.render` prints",
+  which is precisely why the surface never modernised.  `Circ.render` stays where it is, for the
+  `FormalRV/` column; `.prog` files are printed HERE and nowhere else.
+
+  ★ THREE CONSTRUCTORS ARE PRINTED WITH A LOUD MARKER RATHER THAN A SPELLING, because the grammar
+  has deliberately no production for them: `Circ.prim` (deleted — the canonical lowering refuses
+  it) and a `measure q c` / non-shift placement that the surface cannot express.  The marker does
+  NOT parse, so a term that needs one turns the round-trip red instead of printing something a
+  reader would mistake for legal syntax.
 -/
-import Exercise.Programs
-import Exercise.DJ
+import Exercise.Parser
 
 namespace Exercise.Show
 
 open FormalRV.Shor.Program.GateLang
-open Exercise.Programs
+open Exercise.Parser (MapDef GadgetDecl ProgFile)
 
-private def banner (s : String) : IO Unit := do
-  IO.println ""
-  IO.println ("═══════════ " ++ s ++ " ═══════════")
+set_option autoImplicit false
+set_option relaxedAutoImplicit false
 
-#eval do
-  banner "§1 DEUTSCH–JOZSA — PARAMETRIC (n, rec free; oracle a call)"
-  IO.println (Circ.pretty dj)
-  banner "§2 GROVER — PARAMETRIC (n, k, anc, rec free; oracle a call)"
-  IO.println (Circ.pretty grover)
-  banner "§3 MEASUREMENT-BASED-UNCOMPUTATION ADDER — PARAMETRIC (call to the shipped gadget)"
-  IO.println (Circ.pretty measAdder)
-  banner "§3 …and the gadget's OWN body, one level open (renderG through the library)"
-  IO.println (Circ.prettyG FormalRV.Shor.Program.GidneyPrograms.gidneyGadgets measAdder)
-  banner "§4 LOOKUP / QROM — PARAMETRIC (call to the shipped unaryQROMCoh)"
-  IO.println (Circ.pretty lookup)
-  banner "§5 VANILLA SHOR — PARAMETRIC (the frozen shipped program, aliased)"
-  IO.println (Circ.pretty shor)
+private def ind (n : Nat) : String := String.mk (List.replicate (2 * n) ' ')
 
-#eval do
-  banner "§2 GROVER — INSTANTIATED, n = 3, k = 1, oracle s = 7 (= |111⟩: ctrl 0 (CZ 1 2))"
-  let genv : GadgetEnv :=
-    [ { name := "groverOracle", params := ["n"]
-      , doc := "phase flip on |11…1⟩ — the s = 2^n − 1 demo instance"
-      , body := Circ.ctrl (GExpr.lit 0) (Circ.CZ (GExpr.lit 1) (GExpr.lit 2)) } ]
-  let env : VarEnv := [("n", 3), ("k", 1), ("anc", 3), ("rec", 8)]
-  IO.println (Circ.pretty (Circ.instantiate genv [] 64 env grover))
-  banner "§2 GROVER — INSTANTIATED, n = 2, k = 1 (the ite takes the BARE-CZ branch: no chain)"
-  let genv2 : GadgetEnv :=
-    [ { name := "groverOracle", params := ["n"]
-      , doc := "phase flip on |11⟩"
-      , body := Circ.CZ (GExpr.lit 0) (GExpr.lit 1) } ]
-  let env2 : VarEnv := [("n", 2), ("k", 1), ("anc", 2), ("rec", 6)]
-  IO.println (Circ.pretty (Circ.instantiate genv2 [] 64 env2 grover))
+/-- The reserved local index of a map body. -/
+private def idxV : GExpr := .var idxVar
+
+/-- Print a placement suffix for a CALL.  The identity prints as nothing, which is what keeps
+    every call that predates the placement field spelled the way it always was. -/
+private def placeSuffix (m : MapExpr) : String :=
+  if m.isId then ""
+  else match m with
+    -- `shift(off)` is `#i ↦ off + #i`; the parser writes it that way round, so that is the one
+    -- shape with a spelling.  Anything else gets the loud marker rather than a plausible lie.
+    | .gen (.add off i) => if i == idxV then " @ shift(" ++ off.pretty ++ ")" else " @ <<UNPRINTABLE>>"
+    | .table es         => " @ table[" ++ String.intercalate ", " (es.map GExpr.pretty) ++ "]"
+    | _                 => " @ <<UNPRINTABLE>>"
+
+/-- Print a predicate. -/
+private def predStr : GPred → String
+  | .testBit c n => "bit " ++ n.pretty ++ " of " ++ c.pretty
+  | .isZero e    => e.pretty ++ " = 0"
+  | .nonzero e   => e.pretty ++ " != 0"
+
+/-- Render a circuit as `.prog` lines at indent `k`. -/
+partial def render (k : Nat) : Circ → List String
+  | .skip              => []
+  | .X q               => [ind k ++ "X(" ++ q.pretty ++ ")"]
+  | .H q               => [ind k ++ "H(" ++ q.pretty ++ ")"]
+  | .Rz q e            =>
+      if e == .lit 0 then [ind k ++ "Z(" ++ q.pretty ++ ")"]
+      else [ind k ++ "Rz(" ++ q.pretty ++ ", " ++ e.pretty ++ ")"]
+  | .CX a b            => [ind k ++ "CX(" ++ a.pretty ++ ", " ++ b.pretty ++ ")"]
+  | .CCX a b c         =>
+      [ind k ++ "CCX(" ++ a.pretty ++ ", " ++ b.pretty ++ ", " ++ c.pretty ++ ")"]
+  -- ★ `measure q q` is the ONLY shape the surface can express, and it is the only shape
+  --   `Circ.classicalOK` accepts.  A record at a different address gets the marker.
+  | .measure q c       =>
+      if q == c then [ind k ++ "measure " ++ q.pretty]
+      else [ind k ++ "<<UNPRINTABLE measure " ++ q.pretty ++ " -> " ++ c.pretty ++ ">>"]
+  | .cif c b           => (ind k ++ "when " ++ c.pretty ++ ":") :: render (k + 1) b
+  -- `CZ(a,b)` is `ctrl a (Rz b 0)`; catching it here is what keeps the two-line
+  -- `ctrl a:` / `Z(b)` spelling out of the files.
+  | .ctrl a (.Rz b e)  =>
+      if e == .lit 0 then [ind k ++ "CZ(" ++ a.pretty ++ ", " ++ b.pretty ++ ")"]
+      else (ind k ++ "ctrl " ++ a.pretty ++ ":") :: render (k + 1) (.Rz b e)
+  | .ctrl c b          => (ind k ++ "ctrl " ++ c.pretty ++ ":") :: render (k + 1) b
+  | .embed o b         => (ind k ++ "@ shift(" ++ o.pretty ++ "):") :: render (k + 1) b
+  | .inv b             => (ind k ++ "inv:") :: render (k + 1) b
+  -- `ite p a skip` ⟹ `if p:`;  `ite p skip b` ⟹ `if not p:`;  otherwise `if p:` / `else:`.
+  | .ite p a b         =>
+      if b == .skip then (ind k ++ "if " ++ predStr p ++ ":") :: render (k + 1) a
+      else if a == .skip then (ind k ++ "if not " ++ predStr p ++ ":") :: render (k + 1) b
+      else (ind k ++ "if " ++ predStr p ++ ":") :: render (k + 1) a
+             ++ [ind k ++ "else:"] ++ render (k + 1) b
+  | .seq a b           => render k a ++ render k b
+  | .forRange v lo hi b =>
+      (ind k ++ "for " ++ lo.pretty ++ " <= " ++ v ++ " < " ++ hi.pretty ++ ":")
+        :: render (k + 1) b
+  | .forRangeH v lo hi b =>
+      (ind k ++ "for " ++ lo.pretty ++ " <= " ++ v ++ " < " ++ hi.pretty ++ " headfirst:")
+        :: render (k + 1) b
+  | .forRangeDown v hi b =>
+      (ind k ++ "for " ++ hi.pretty ++ " > " ++ v ++ " >= 0:") :: render (k + 1) b
+  | .call n args m     =>
+      [ind k ++ n ++ "(" ++ String.intercalate ", " (args.map GExpr.pretty) ++ ")"
+        ++ placeSuffix m]
+  -- ⚠ NO PRODUCTION.  `Circ.prim` is deleted from the grammar; the canonical lowering refuses it.
+  | .prim n args       =>
+      [ind k ++ "<<UNPRINTABLE prim " ++ n ++ "("
+        ++ String.intercalate ", " (args.map GExpr.pretty) ++ ")>>"]
+
+/-- A whole gadget block. -/
+def renderGadget (d : GadgetDecl) : List String :=
+  let fields := "q: " ++ d.width.pretty ++ (if d.cwidth == .lit 0 then "" else ", c: " ++ d.cwidth.pretty)
+  ("gadget " ++ d.name ++ "[" ++ fields ++ "]("
+    ++ String.intercalate ", " d.params ++ "):") :: render 1 d.body
+
+/-- A named map definition.
+
+    ⚠ THE LOCAL INDEX IS SUBSTITUTED BACK TO A WRITABLE NAME.  `MapExpr.gen`'s body is a function
+    of `GateLang.idxVar = "#i"`, and `#` opens a COMMENT in this grammar — printing the body raw
+    gives `map shift(b)(i) = b+` on the reparse, which is an empty index expression.  Caught by
+    the Shor round-trip, which is what that check is for. -/
+def renderMap (m : MapDef) : String :=
+  match m.body with
+  | .gen e    =>
+      "map " ++ m.name ++ "(" ++ String.intercalate ", " m.params ++ ")(i) = "
+        ++ (e.subst [(idxVar, .var "i")]).pretty
+  | .table es =>
+      "map " ++ m.name ++ "(" ++ String.intercalate ", " m.params ++ ") = ["
+        ++ String.intercalate ", " (es.map GExpr.pretty) ++ "]"
+
+/-- A whole file, header first.  `header` is the free-form comment block at the top. -/
+def renderFile (hdr : List String) (f : ProgFile) : String :=
+  let hdrLines := hdr.map (fun l => "# " ++ l)
+  let decls :=
+    ["params  " ++ String.intercalate ", " f.params]
+    ++ (if f.arrays.isEmpty then [] else ["arrays  " ++ String.intercalate ", " f.arrays])
+    ++ ["qubits  " ++ f.qubits.pretty]
+    ++ (if f.records == .lit 0 then [] else ["records " ++ f.records.pretty])
+  let mapLines := if f.maps.isEmpty then [] else "" :: f.maps.map renderMap
+  let gadgetLines := f.gadgets.flatMap (fun d => "" :: renderGadget d)
+  String.intercalate "\n"
+    (hdrLines ++ decls ++ mapLines ++ gadgetLines ++ ["", "program:"] ++ render 1 f.prog) ++ "\n"
+
+/-- The round-trip predicate, on TEXT: the file says what the AST means.  Compared under `nSeq`
+    because a flat text cannot carry `seq` association. -/
+def roundTrips (src : String) : Except String Bool := do
+  let f ← Exercise.Parser.parseFile src
+  let f2 ← Exercise.Parser.parseFile (renderFile [] f)
+  return Exercise.Parser.nSeq f.prog == Exercise.Parser.nSeq f2.prog
+    && f.gadgets.length == f2.gadgets.length
+    && (f.gadgets.zip f2.gadgets).all (fun (a, b) =>
+          a.name == b.name && a.params == b.params && a.width == b.width
+          && a.cwidth == b.cwidth && Exercise.Parser.nSeq a.body == Exercise.Parser.nSeq b.body)
 
 end Exercise.Show

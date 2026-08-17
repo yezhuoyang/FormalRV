@@ -1,0 +1,91 @@
+# Gidney's measurement-based-uncomputation adder, parametric in n.
+# Spec: Exercise/SPECS.md §3.  Maths: TUTORIAL.tex §3.
+# Layout: a_i, b_i, and_i at wires 3i, 3i+1, 3i+2.
+# SELF-CONTAINED: the whole gadget tree is inlined below — forward AND pass, then the
+# MEASURED reverse pass (X-basis release + conditional phase fixup).
+#
+# ⚠ NOTE THE WIDTHS.  A cell gadget is parametrised by its CELL INDEX `i`, so its declared width
+# is `3·i+3` or `3·i+5` rather than a band `[0,w)` — placement is smuggled through a parameter.
+# That is exactly the pattern `@map` placement exists to replace; see Exercise/LANGUAGE.md §3.
+params  n, cb
+qubits  3·n
+records 1
+
+gadget gidneyAddMeasured[q: 3·n](n, cb):
+  gidneyForward(n)
+  finalCxCascade(n)
+  gidneyMeasReverse(n, cb)
+
+gadget gidneyForward[q: 3·n](n):
+  gidneyForwardProp(n-1)
+  gidneyLast(n-1)
+
+gadget gidneyForwardProp[q: 3·m+2](m):
+  for 0 <= i < m:
+    if i != 0:
+      gidneyInterior(i)
+    else:
+      gidneyFirst()
+
+gadget gidneyInterior[q: 3·i+5](i):
+  CCX(3·i, 3·i+1, 3·i+2)
+  CX(3·(i-1)+2, 3·i+2)
+  CX(3·i+2, 3·(i+1))
+  CX(3·i+2, 3·(i+1)+1)
+
+gadget gidneyFirst[q: 5]():
+  CCX(0, 1, 2)
+  CX(2, 3)
+  CX(2, 4)
+
+gadget gidneyLast[q: 3·i+3](i):
+  CCX(3·i, 3·i+1, 3·i+2)
+  if i != 0:
+    CX(3·(i-1)+2, 3·i+2)
+
+gadget finalCxCascade[q: 3·n](n):
+  for 0 <= i < n:
+    CX(3·i, 3·i+1)
+
+gadget gidneyMeasReverse[q: 3·n](n, cb):
+  gidneyMeasLastRev(n-1, cb)
+  for 0 <= k < n-2:
+    gidneyMeasInteriorRev(n-2-k, cb)
+  gidneyMeasFirstRev(cb)
+
+gadget gidneyMeasLastRev[q: 3·i+3, c: 1](i, cb):
+  if i != 0:
+    CX(3·(i-1)+2, 3·i+2)
+  H(3·i+2)
+  measure 3·i+2
+  when 3·i+2:
+    X(3·i+1)
+    CZ(3·i, 3·i+1)
+    X(3·i+1)
+    X(3·i+2)
+
+gadget gidneyMeasInteriorRev[q: 3·i+5, c: 1](i, cb):
+  CX(3·i+2, 3·(i+1)+1)
+  CX(3·i+2, 3·(i+1))
+  CX(3·(i-1)+2, 3·i+2)
+  H(3·i+2)
+  measure 3·i+2
+  when 3·i+2:
+    X(3·i+1)
+    CZ(3·i, 3·i+1)
+    X(3·i+1)
+    X(3·i+2)
+
+gadget gidneyMeasFirstRev[q: 5, c: 1](cb):
+  CX(2, 4)
+  CX(2, 3)
+  H(2)
+  measure 2
+  when 2:
+    X(1)
+    CZ(0, 1)
+    X(1)
+    X(2)
+
+program:
+  gidneyAddMeasured(n, cb)

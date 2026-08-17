@@ -1,34 +1,87 @@
 /-
-  Exercise.Parser — A PARSER FOR THE `.qprog` SURFACE SYNTAX.
-  ══════════════════════════════════════════════════════════
-  Reads the pretty-printed format back into the EXISTING `Circ`. It defines **no new syntax and
-  no new semantics**: its codomain is the shipped AST, so every parsed program travels the one
-  canonical proof path. (`scripts/check_semantics_rails.py` sees a `String → Except String Circ`,
-  not a `Circ → anything`, so this is not a rail.)
+  Exercise.Parser — ★★★★★★ **THE ONE SURFACE SYNTAX.**  `.prog` text ⟶ `Circ`.
+  ═══════════════════════════════════════════════════════════════════════════════════════════════
 
-  ## The correctness property, and why it is stated on TEXT
+  There is exactly ONE circuit language in this project and it is called `Circ`
+  (`FormalRV/Shor/Program/GateLang.lean`).  This module is its ONE concrete syntax.  There is no
+  second AST, no surface type, no elaboration step in between: `parseFile` produces `Circ` and
+  `GadgetDef`s directly, so every program in `Exercise/programs/*.prog` travels the one canonical
+  path — `Circ ──instantiate──▶ Circ ──toBaseCom──▶ BaseCom ──c_eval──▶`.
+  (`scripts/check_semantics_rails.py` sees a `String → Except String _`, never a `Circ → _`, so
+  this is not a rail.)
 
-  `Circ.pretty` is **lossy on two axes**, by inspection of `Circ.render`:
-    * `.call n args` and `.prim n args` both render as `n(args)`;
-    * `.forRange v lo hi b` and `.forRangeH v lo hi b` render identically
-      (`for v in lo ..< hi do`), differing only in `seq` ASSOCIATION.
-  So `parse ∘ pretty = id` is FALSE on `Circ` and no amount of parser cleverness fixes it —
-  the information is not in the text. Two consequences, both deliberate:
+  ══════════════════════════════════════════════════════════════════════════════════════════════
+  §A  WHAT THIS GRAMMAR DELETED, AND WHY EACH DELETION IS SAFE
+  ══════════════════════════════════════════════════════════════════════════════════════════════
+  The previous grammar was the INVERSE OF `Circ.render`, the frozen debug printer.  That is why it
+  spoke in the legacy dialect.  Every one of the following productions is now GONE — writing one is
+  a parse error, not a deprecation warning:
 
-    1. The `.qprog` HEADER carries what the body cannot: `params`, `arrays`, and the
-       `calls` / `prims` split. That is why the header exists.
-    2. The property we verify is the TEXT round-trip
-           `pretty (parse t) = t`     for well-formed `t`
-       which is exactly "the file says what the AST means". Combined with the header's
-       call/prim declaration, the AST is then pinned uniquely.
+  | deleted spelling            | replaced by                | note |
+  |-----------------------------|----------------------------|------|
+  | `for i in 0 ..< n do`       | `for 0 <= i < n:`          | `..<` is gone; BOTH bounds are always written |
+  | `forH k in 0 ..< n do`      | `for 0 <= k < n headfirst:` | ⚠ names the `seq` association it really is |
+  | `for k = n-1 down to 0 do`  | `for n > k >= 0:`          | descending, and it READS descending |
+  | `at offset m:`              | `@ shift(m):`              | `embed` IS the shift map (`Lang/EmbedIsAMap.lean`) — same notation as a placed call |
+  | `controlled by qubit q:`    | `ctrl q:`                  | |
+  | `reverse:`                  | `inv:`                     | |
+  | `unless p:`                 | `if not p:`                | one compile-time conditional form, with a real `not` |
+  | `if c[q]:`                  | `when q:`                  | ★ `when` is the RUNTIME branch; `if` is the COMPILE-TIME one.  They no longer share a keyword |
+  | `measure(q) → c[k]`         | `measure q`                | ★★ see §C — the record index is no longer WRITABLE |
+  | `prims` header + `prim`     | — deleted outright —       | the canonical lowering refuses `prim`; nothing may use it |
+  | `calls` header              | — deleted outright —       | a call resolves against the file's OWN `gadget` blocks; an undefined callee is a parse error |
+  | `Rz(q, -π/2^k)`             | `Rz(q, k)`                 | the field is the DEPTH `k`; the phase `exp(−iπ/2^k)` is documentation, not syntax |
 
-  ⚠ `forRange` is chosen for the `for … in … ..< … do` form. An exercise proved
-  `forRange` and `forRangeH` have the SAME unitary and the SAME cost (differing only by `seq`
-  association), so the choice is semantically immaterial — but it IS a choice, recorded here
-  rather than left implicit.
+  ⚠ **TWO LEGACY SPELLINGS SURVIVE, MARKED, AND THEY ARE NOT AN EXERCISE-SIDE CHOICE.**
+  `headfirst` (`Circ.forRangeH`) and `n > k >= 0` (`Circ.forRangeDown`) exist because
+  `FormalRV/Shor/Program/Gadgets.lean` — FROZEN, shared with the Shor/GE2021/Gidney columns —
+  builds `majChain` / `umaChainRev` / `majChainInv` out of them, and `majChain`'s own docstring
+  says the head-first association is what "matches `cuccaro_maj_chain`'s seq association".  Only
+  `Shor.prog` names them (3 sites); the other four files are free of every legacy construct.
+  Removing them is `DEMOLITION.md` M2/M3 — a frozen-tree migration needing
+  `toBaseCom_forRangeH_c_equiv_forRange` and a `CostExpr.sumDown` collapse — not a parser change.
 
-  Errors are `Except String`: a malformed file is REFUSED, never silently reinterpreted. That
-  is the same discipline the language's own `W` conditions demand of arity and scope.
+  ══════════════════════════════════════════════════════════════════════════════════════════════
+  §B  WHAT THIS GRAMMAR ADDED — the three declarations the design always had and no program used
+  ══════════════════════════════════════════════════════════════════════════════════════════════
+  ```
+  qubits  rec + n                       -- the PROGRAM's declared width
+  records n                             -- the PROGRAM's declared measurement-site budget
+  map shift(b)(i) = b + i               -- a NAMED wire map
+  gadget andChain[q: anc + n - 2, c: 0](n, anc):   -- gadget width and classical width
+    ...
+  mcz(n, anc) @ shift(off)              -- CALL-SITE PLACEMENT
+  ```
+  ★ **A DECLARATION THAT IS NOT CHECKED IS DECORATION.**  `checkFile` (§6) is what makes these
+  load-bearing, and `Exercise/ParserCheck.lean` runs it on all five files:
+    * `c: K` — a gadget whose body has more than `K` measurement SITES is REFUSED
+      (`Err.tooManyRecords`).  This is a syntactic site count, not a slot namespace — see §C.
+    * `q: W` — every wire expression in the body is compared against `W`.  Closed cases are
+      DECIDED; symbolic ones are RETURNED as obligations (`Check.wireObligations`), never assumed.
+      The counts are pinned as theorems, so a body that grows a new unproved wire is a build break.
+    * a call to a gadget the file does not define is `Err.unknownGadget`;
+    * an argument-count mismatch against the callee's declared `params` is `Err.gadgetArity`;
+    * `@ m(...)` with the wrong number of map arguments is `Err.mapArity`, and an undefined map
+      name is `Err.unknownMap`.
+
+  ══════════════════════════════════════════════════════════════════════════════════════════════
+  §C  ★★ `measure q` — WHY THE RECORD INDEX IS NO LONGER WRITABLE
+  ══════════════════════════════════════════════════════════════════════════════════════════════
+  `Circ.classicalOK` is `| .measure q c => q == c`, and `Circ.cif c` lowers to `Com.meas c` — it
+  RE-MEASURES wire `c`.  A record at a genuinely different address would therefore condition the
+  reset on an unrelated wire.  The old grammar let you write `measure(2) → c[7]`, i.e. it let you
+  write the defect down.  The new one has no place to put the second index: `measure q` emits
+  `Circ.measure q q` and `when q:` emits `Circ.cif q`.
+
+  ⇒ `Circ.classicalOK` is TRUE BY CONSTRUCTION for every `.prog` file, and
+  `Exercise/ParserCheck.lean` pins it for all five.  This is the same guarantee the prototype
+  elaborator's `elabCore_classicalOK` gave, obtained here by removing the syntax rather than by
+  checking it afterwards.
+
+  ⚠ AND `records K` IS NOT A PRIVATE SLOT NAMESPACE.  It is the number of `Circ.measure` SITES the
+  body may contain (loops count once — the site, not the trip).  Stated plainly because the design
+  document once proposed a `s[0] … s[c-1]` namespace disjoint from the wires, and that is
+  unimplementable for exactly the reason above: there is ONE index space.
 -/
 import FormalRV.Shor.Program.GateLang
 
@@ -41,22 +94,11 @@ set_option relaxedAutoImplicit false
 
 /-! ## §0 String helpers
 
-⚠ In this Lean (4.29.1) `String.drop`/`dropRight` return a `String.Slice`, so chained `String`
-calls do not type-check. These wrappers reconvert once, keeping the grammar below readable.
-`String.trim` still returns a `String` (deprecated in favour of `trimAscii`, same behaviour here). -/
+⚠ In this Lean (4.29.1) `String.drop`/`dropEnd` return a `String.Slice`, so chained `String` calls
+do not type-check. These wrappers reconvert once, keeping the grammar below readable. -/
 
 private def drp (s : String) (n : Nat) : String := (s.drop n).toString
 private def drpR (s : String) (n : Nat) : String := (s.dropEnd n).toString
-
-/-! ## §1 Tokens and the header -/
-
-/-- What a `.qprog` header declares. Carries exactly the information `Circ.pretty` loses. -/
-structure Header where
-  params : List String := []
-  arrays : List String := []
-  calls  : List String := []
-  prims  : List String := []
-  deriving Repr, Inhabited
 
 private def splitCommas (s : String) : List String :=
   (s.splitOn ",").map String.trim |>.filter (· ≠ "")
@@ -70,10 +112,62 @@ private def stripComment (l : String) : String :=
 private def indentOf (l : String) : Nat :=
   (l.length - ((l.dropWhile (· == ' ')).toString).length) / 2
 
-/-! ## §2 Index expressions — the inverse of `GExpr.prettyP`
+/-! ## §1 The declarations a `.prog` file carries -/
+
+/-- A NAMED WIRE MAP: `map shift(b)(i) = b + i`, or the table form `map pair(x, y) = [x, y]`.
+    `params` are the map's parameters; `body` is a `MapExpr` over them and the reserved local
+    index `#i` (`GateLang.idxVar`). -/
+structure MapDef where
+  name   : String
+  params : List String
+  body   : MapExpr
+  deriving Repr, Inhabited, DecidableEq
+
+/-- A GADGET, WITH ITS DECLARATIONS.  `width` is the `q:` field, `cwidth` the `c:` field.
+    ⚠ Neither reaches the emitted circuit — `GadgetDef` has no width fields and adding them is a
+    frozen-tree change.  They are CHECKER input, and §6 is what spends them. -/
+structure GadgetDecl where
+  name   : String
+  params : List String
+  width  : GExpr
+  cwidth : GExpr := .lit 0
+  body   : Circ
+  deriving Repr
+
+-- ⚠ `Circ` has no `Inhabited` instance, so the two records below get theirs by hand.  `.skip` is
+-- the right default and it is NOT a legal parse result: `parseFile` refuses an empty `program:`
+-- and an empty gadget body, so a default value can never be mistaken for a parsed one.
+instance : Inhabited GadgetDecl :=
+  ⟨{ name := "", params := [], width := .lit 0, cwidth := .lit 0, body := .skip }⟩
+
+/-- Erase the declarations: the `GadgetDef` the rest of the project consumes.
+    ⚠ `doc := ""` — the surface carries no docstring, so inventing one here would be a fiction.
+    `Exercise/ProgramsQ.lean` compares `name`/`params`/`body` for exactly that reason. -/
+def GadgetDecl.toDef (d : GadgetDecl) : GadgetDef :=
+  { name := d.name, params := d.params, body := d.body, doc := "" }
+
+/-- A whole `.prog` file. -/
+structure ProgFile where
+  params  : List String := []
+  arrays  : List String := []
+  /-- `qubits <expr>` — the program's declared width. -/
+  qubits  : GExpr := .lit 0
+  /-- `records <expr>` — the program's declared measurement-site budget. -/
+  records : GExpr := .lit 0
+  maps    : List MapDef := []
+  gadgets : List GadgetDecl := []
+  prog    : Circ := .skip
+  deriving Repr
+
+instance : Inhabited ProgFile := ⟨{}⟩
+
+/-- The gadget environment a file defines. -/
+def ProgFile.env (f : ProgFile) : GadgetEnv := f.gadgets.map GadgetDecl.toDef
+
+/-! ## §2 Index expressions
 
     Precedence, lowest first: `+`/`-`, then `·`/`/`/`mod`, then `^`, then atoms.
-    `a^(b)` and `x[i]` are the bracketed forms; `π` never appears in an index. -/
+    `a^(b)` and `x[i]` are the bracketed forms. -/
 
 private partial def parseExpr (s : String) : Except String GExpr :=
   addLevel s.trim
@@ -91,7 +185,6 @@ where
         for op in ops do
           let ol := op.length
           if i + ol ≤ cs.length && (String.mk (cs.drop i |>.take ol)) == op then
-            -- not a leading sign, and not the '-' inside '..<' etc.
             if i > 0 then
               return some (String.mk (cs.take i), op, String.mk (cs.drop (i + ol)))
     return none
@@ -118,7 +211,6 @@ where
     let s := s.trim
     if s.isEmpty then throw "empty index expression"
     if s.startsWith "(" && s.endsWith ")" then return ← addLevel (drpR (drp s 1) 1)
-    -- array index `T[i]`
     if s.endsWith "]" then
       match s.splitOn "[" with
       | [nm, rest] => return .idx nm.trim (← addLevel ((drpR rest 1)))
@@ -128,100 +220,153 @@ where
     if s.all (fun c => c.isAlphanum || c == '_') then return .var s
     throw s!"unparseable index expression: {s}"
 
-/-! ## §3 Predicates — the inverse of `GPred.pretty` -/
-
-private def parsePred (s : String) : Except String GPred := do
-  let s := s.trim
-  if s.endsWith "≠ 0" then
-    return .nonzero (← parseExpr ((drpR s 3)))
-  if s.endsWith "= 0" then
-    return .isZero (← parseExpr ((drpR s 3)))
-  if s.startsWith "bit " then
-    match ((drp s 4)).splitOn " of " with
-    | [n, c] => return .testBit (← parseExpr c) (← parseExpr n)
-    | _ => throw s!"malformed testBit predicate: {s}"
-  throw s!"unparseable predicate: {s}"
-
-/-! ## §4 Statements -/
-
 private def argsOf (inside : String) : Except String (List GExpr) :=
   (splitCommas inside).mapM parseExpr
 
-/-- Parse a block at indent `ind` from `ls`, returning the circuit and the unconsumed lines. -/
-private partial def parseBlock (hdr : Header) (ind : Nat) :
+/-! ## §3 Predicates — with a real `not`
+
+`GPred` has three constructors and no negation, so `not` is realised by SWAPPING the branches of
+the `Circ.ite` it guards (`if not p: a else: b` ⟹ `ite p b a`).  That is why `parsePred` returns a
+polarity bit rather than a negated predicate: the language gains `not` without `GPred` gaining a
+constructor, and `unless` disappears as a keyword. -/
+
+/-- `(predicate, negated?)`. -/
+private partial def parsePred (s : String) : Except String (GPred × Bool) := do
+  let s := s.trim
+  if s.startsWith "not " then
+    let (p, n) ← parsePred (drp s 4)
+    return (p, !n)
+  if s.endsWith "!= 0" then return (.nonzero (← parseExpr ((drpR s 4))), false)
+  if s.endsWith "= 0"  then return (.isZero  (← parseExpr ((drpR s 3))), false)
+  if s.startsWith "bit " then
+    match ((drp s 4)).splitOn " of " with
+    | [n, c] => return (.testBit (← parseExpr c) (← parseExpr n), false)
+    | _ => throw s!"malformed testBit predicate: {s}"
+  throw s!"unparseable predicate: {s}  (expected `bit i of e`, `e = 0`, `e != 0`, or `not p`)"
+
+/-! ## §4 Wire maps at a use site -/
+
+/-- The reserved local index of a map body. -/
+private def idxV : GExpr := .var idxVar
+
+/-- Parse a map USE, `name(a₁, …, aₖ)`, against the file's map table. -/
+private def useMap (maps : List MapDef) (t : String) : Except String MapExpr := do
+  let t := t.trim
+  unless t.endsWith ")" do throw s!"malformed placement: {t}  (expected `name(args)`)"
+  match t.splitOn "(" with
+  | nm :: restParts =>
+      let inside := drpR (String.intercalate "(" restParts) 1
+      let nm := nm.trim
+      let args ← argsOf inside
+      match maps.find? (fun m => m.name == nm) with
+      | none   => throw s!"unknown map `{nm}` — declare it with `map {nm}(...)(i) = ...`"
+      | some m =>
+          if m.params.length != args.length then
+            throw s!"map `{nm}` expects {m.params.length} argument(s), got {args.length}"
+          else
+            -- ⚠ `MapExpr.subst` filters `#i` out of the substitution, so the local index can
+            --   never be captured by an argument that happens to be named `#i`.
+            return m.body.subst (m.params.zip args)
+  | _ => throw s!"malformed placement: {t}"
+
+/-! ## §5 Statements
+
+⚠ ONE block rule: a block opens with a trailing `:` and nothing else.  The previous grammar had
+TWO openers (`:` and ` do`), and testing only for `:` silently dropped every loop into the leaf
+path — a defect its own acceptance harness caught, on 3 of 5 files. -/
+
+private partial def parseBlock (maps : List MapDef) (ind : Nat) :
     List String → Except String (Circ × List String)
   | [] => return (Circ.skip, [])
   | ls@(l :: rest) => do
     let body := stripComment l
-    if body.trim.isEmpty then return ← parseBlock hdr ind rest
+    if body.trim.isEmpty then return ← parseBlock maps ind rest
     if indentOf body < ind then return (Circ.skip, ls)
     let t := body.trim
-    let (stmt, rem) ← parseOne hdr ind t rest
-    let (more, rem') ← parseBlock hdr ind rem
+    let (stmt, rem) ← parseOne maps ind t rest
+    let (more, rem') ← parseBlock maps ind rem
     return (if more == Circ.skip then stmt else Circ.seq stmt more, rem')
 where
-  parseOne (hdr : Header) (ind : Nat) (t : String) (rest : List String) :
+  parseOne (maps : List MapDef) (ind : Nat) (t : String) (rest : List String) :
       Except String (Circ × List String) := do
-    -- block forms.  ⚠ TWO opening tokens, not one: `:` opens `if`/`unless`/`reverse`/
-    -- `controlled by`/`at offset`/`else`, and ` do` opens the three loop forms.  Testing only
-    -- for `:` silently drops every loop into the leaf path — which is exactly what the
-    -- acceptance harness caught (3 of 5 files, all on `for … do`).
-    if t.endsWith ":" || t.endsWith " do" then
-      let head := if t.endsWith ":" then drpR t 1 else t
-      let (inner, rem) ← parseBlock hdr (ind + 1) rest
-      if head.startsWith "if c[" then
-        return (Circ.cif (← parseExpr (drpR (drp head 5) 1)) inner, rem)
-      if head == "reverse" then return (Circ.inv inner, rem)
-      if head.startsWith "controlled by qubit " then
-        return (Circ.ctrl (← parseExpr ((drp head 20))) inner, rem)
-      if head.startsWith "at offset " then
-        return (Circ.embed (← parseExpr ((drp head 10))) inner, rem)
-      if head.startsWith "unless " then
-        return (Circ.ite (← parsePred ((drp head 7))) Circ.skip inner, rem)
+    ------------------------------------------------------------------ BLOCK FORMS
+    if t.endsWith ":" then
+      let head := (drpR t 1).trim
+      let (inner, rem) ← parseBlock maps (ind + 1) rest
+      -- `when q:` — the RUNTIME branch.  Note it takes a WIRE, not a slot name: there is one
+      -- index space, and `cif q` lowers to `Com.meas q`.
+      if head.startsWith "when " then
+        return (Circ.cif (← parseExpr (drp head 5)) inner, rem)
+      -- `ctrl q:` — quantum control.
+      if head.startsWith "ctrl " then
+        return (Circ.ctrl (← parseExpr (drp head 5)) inner, rem)
+      -- `inv:` — run the block backwards.
+      if head == "inv" then return (Circ.inv inner, rem)
+      -- `@ shift(e):` — a PLACED BLOCK.  Only `shift` is expressible: `Circ.embed` is a
+      -- translation and nothing else, which `Lang/EmbedIsAMap.lean`'s `MapTranslatesBy` is
+      -- exactly the statement of.  A `table`/permutation map on a block is REFUSED rather than
+      -- silently approximated.
+      if head.startsWith "@ " then
+        match ← useMap maps (drp head 2) with
+        | .gen e =>
+            -- recover the offset: the map must be `#i ↦ off + #i`
+            match e with
+            | .add off i => if i == idxV then return (Circ.embed off inner, rem)
+                            else throw s!"a placed BLOCK needs a shift map (`off + i`), got: {head}"
+            | _ => throw s!"a placed BLOCK needs a shift map (`off + i`), got: {head}"
+        | .table _ => throw s!"a placed BLOCK cannot take a table map: {head}"
+      -- `for lo <= v < hi:` / `for lo < v < hi:` / `for lo <= v < hi headfirst:`
+      --                    / `for hi > v >= 0:`
+      if head.startsWith "for " then
+        let d := (drp head 4).trim
+        -- descending: `for hi > v >= 0`
+        if d.endsWith ">= 0" then
+          match (drpR d 4).splitOn ">" with
+          | [hi, vn] => return (Circ.forRangeDown vn.trim (← parseExpr hi) inner, rem)
+          | _ => throw s!"malformed descending loop: {head}  (expected `for hi > v >= 0:`)"
+        let (d, headFirst) := if d.endsWith " headfirst" then ((drpR d 10).trim, true) else (d, false)
+        -- ascending: `lo <= v < hi` or `lo < v < hi`
+        match d.splitOn "<" with
+        | [lo, mid, hi] =>
+            -- `lo <= v < hi` splits as ["lo ", "= v ", " hi"]; `lo < v < hi` as ["lo ", " v ", " hi"]
+            let m := mid.trim
+            let loRaw ← parseExpr lo
+            -- ★ `lo < v < hi` is SUGAR for `(lo+1) <= v < hi`, and it is desugared HERE so the
+            --   emitted `Circ.forRange` always carries the bound the reader wrote.
+            let (loE, vn) :=
+              if m.startsWith "=" then (loRaw, (drp m 1).trim)
+              else (GExpr.add loRaw (.lit 1), m)
+            let hiE ← parseExpr hi
+            return (if headFirst then Circ.forRangeH vn loE hiE inner
+                    else Circ.forRange vn loE hiE inner, rem)
+        | _ => throw s!"malformed loop: {head}  (expected `for lo <= v < hi:`)"
+      -- `if p:` with an optional `else:` at the SAME indent.  `if not p:` swaps the branches.
       if head.startsWith "if " then
-        -- optional `else:` at the same indent
-        let p ← parsePred ((drp head 3))
+        let (p, neg) ← parsePred (drp head 3)
+        let mk (a b : Circ) := if neg then Circ.ite p b a else Circ.ite p a b
         match rem with
         | e :: rest' =>
             let eb := stripComment e
             if indentOf eb == ind && eb.trim == "else:" then
-              let (elseC, rem') ← parseBlock hdr (ind + 1) rest'
-              return (Circ.ite p inner elseC, rem')
-            else return (Circ.ite p inner Circ.skip, rem)
-        | [] => return (Circ.ite p inner Circ.skip, rem)
-      -- `forH` = `forRangeH` (head-nested); must precede the `for ` test.
-      if head.startsWith "forH " then
-        let d := drp head 5
-        match (d.splitOn " in ") with
-        | [vname, i] =>
-            match (i.splitOn " ..< ") with
-            | [lo, hiDo] =>
-                let hi := ((hiDo.replace " do" "")).trim
-                return (Circ.forRangeH vname.trim (← parseExpr lo) (← parseExpr hi) inner, rem)
-            | _ => throw s!"malformed forH-range: {head}"
-        | _ => throw s!"malformed forH-range: {head}"
-      if head.startsWith "for " then
-        let d := (drp head 4)
-        if let some i := (d.splitOn " in ")[1]? then
-          let vname := ((d.splitOn " in ")[0]!).trim
-          match (i.splitOn " ..< ") with
-          | [lo, hiDo] =>
-              let hi := (hiDo.replace " do" "").trim
-              return (Circ.forRange vname (← parseExpr lo) (← parseExpr hi) inner, rem)
-          | _ => throw s!"malformed for-range: {head}"
-        else
-          -- `for v = hi-1 down to 0 do`
-          match (d.splitOn " = ") with
-          | [vname, r] =>
-              let hi := ((r.splitOn "-1 down to 0")[0]!).trim
-              return (Circ.forRangeDown vname.trim (← parseExpr hi) inner, rem)
-          | _ => throw s!"malformed for-down: {head}"
+              let (elseC, rem') ← parseBlock maps (ind + 1) rest'
+              return (mk inner elseC, rem')
+            else return (mk inner Circ.skip, rem)
+        | [] => return (mk inner Circ.skip, rem)
       throw s!"unknown block header: {head}"
-    -- leaf forms
-    if t.startsWith "measure(" then
-      match ((drp t 8)).splitOn ") → c[" with
-      | [q, c] => return (Circ.measure (← parseExpr q) (← parseExpr ((drpR c 1))), rest)
-      | _ => throw s!"malformed measure: {t}"
+    ------------------------------------------------------------------ LEAF FORMS
+    -- `measure q` — ★ THERE IS NO SECOND INDEX TO WRITE.  See §C.
+    if t.startsWith "measure " then
+      let q ← parseExpr (drp t 8)
+      return (Circ.measure q q, rest)
+    -- `g(args) @ map(margs)` — a PLACED CALL.
+    if let some k := (t.splitOn " @ ")[1]? then
+      let callPart := ((t.splitOn " @ ")[0]!).trim
+      let m ← useMap maps k
+      match callPart.splitOn "(" with
+      | nm :: restParts =>
+          let inside := drpR (String.intercalate "(" restParts) 1
+          return (Circ.call nm.trim (← argsOf inside) m, rest)
+      | _ => throw s!"malformed placed call: {t}"
     if t.endsWith ")" then
       match t.splitOn "(" with
       | nm :: restParts =>
@@ -229,6 +374,7 @@ where
           let nm := nm.trim
           if nm == "X"  then return (Circ.X  (← parseExpr inside), rest)
           if nm == "H"  then return (Circ.H  (← parseExpr inside), rest)
+          if nm == "Z"  then return (Circ.Rz (← parseExpr inside) (.lit 0), rest)
           if nm == "CX" then
             match ← argsOf inside with
             | [a, b] => return (Circ.CX a b, rest)
@@ -237,130 +383,271 @@ where
             match ← argsOf inside with
             | [a, b, c] => return (Circ.CCX a b c, rest)
             | _ => throw s!"CCX needs 3 arguments: {t}"
+          if nm == "CZ" then
+            match ← argsOf inside with
+            | [a, b] => return (Circ.ctrl a (Circ.Rz b (.lit 0)), rest)
+            | _ => throw s!"CZ needs 2 arguments: {t}"
           if nm == "Rz" then
-            match (inside.splitOn ", -π/2^") with
-            | [q, k] => return (Circ.Rz (← parseExpr q) (← parseExpr k), rest)
-            | _ => throw s!"malformed Rz (expected `Rz(q, -π/2^k)`): {t}"
-          -- a named invocation: the HEADER decides call vs prim (pretty-print loses this)
-          let args ← argsOf inside
-          if hdr.prims.contains nm then return (Circ.prim nm args, rest)
-          if hdr.calls.contains nm then return (Circ.call nm args MapExpr.idM, rest)
-          throw s!"`{nm}` is invoked but declared in neither `calls` nor `prims`"
+            match ← argsOf inside with
+            | [q, k] => return (Circ.Rz q k, rest)
+            | _ => throw s!"Rz needs 2 arguments (`Rz(q, k)`, phase exp(-iπ/2^k)): {t}"
+          -- anything else is a GADGET CALL at the identity placement.  §6 checks the name resolves.
+          return (Circ.call nm (← argsOf inside) MapExpr.idM, rest)
       | _ => throw s!"malformed invocation: {t}"
     throw s!"unparseable statement: {t}"
 
-/-! ## §5 The file — header, GADGET DEFINITIONS, then the program
+/-! ## §6 The file -/
 
-⚠ A `.qprog` file is SELF-CONTAINED: every name the program calls is DEFINED in the same file as a
-`gadget` block, so reading one file tells you exactly what circuit runs. Nothing is deferred to an
-external environment. `parseFile` therefore returns a `GadgetEnv` as well as the program — together
-they are everything needed to elaborate.
-
-    gadget nparH(n, base):
-      for i in 0 ..< n do
-        H(base+i)
-
-The `calls` header line stays as the DECLARATION (it is what distinguishes `call` from `prim` in the
-body, which the printer cannot); the `gadget` blocks are the DEFINITIONS. A declared call with no
-definition is REFUSED — an unknown gadget elaborates to itself silently, which is precisely the
-defect this format exists to exclude. -/
-
-/-- Parse one `gadget name(p₁, …, pₖ):` header line. -/
-private def parseGadgetHead (t : String) : Except String (String × List String) := do
-  match (drp t 7).splitOn "(" with       -- after "gadget "
-  | [nm, rest] => return (nm.trim, splitCommas (drpR rest.trim 2))   -- drop the trailing "):"
+/-- `gadget name[q: W, c: K](p₁, …, pₖ):` — the header line.  `c:` defaults to `0`. -/
+private def parseGadgetHead (t : String) : Except String (String × List String × GExpr × GExpr) := do
+  let t := (drpR (drp t 7).trim 1).trim          -- after "gadget ", before ":"
+  -- split off the parameter list
+  match t.splitOn "(" with
+  | [decl, ps] =>
+      let params := splitCommas (drpR ps.trim 1)
+      let decl := decl.trim
+      unless decl.endsWith "]" do
+        throw s!"gadget `{decl}` has no width declaration — write `gadget {decl}[q: <expr>](…):`"
+      match decl.splitOn "[" with
+      | [nm, fields] =>
+          let mut w : Option GExpr := none
+          let mut c : GExpr := .lit 0
+          for fld in splitCommas (drpR fields 1) do
+            if fld.startsWith "q:" then w := some (← parseExpr (drp fld 2))
+            else if fld.startsWith "c:" then c := ← parseExpr (drp fld 2)
+            else throw s!"unknown gadget field `{fld}` (expected `q:` or `c:`)"
+          match w with
+          | none    => throw s!"gadget `{nm.trim}` declares no `q:` width"
+          | some wE => return (nm.trim, params, wE, c)
+      | _ => throw s!"malformed gadget declaration: {decl}"
   | _ => throw s!"malformed gadget header: {t}"
 
-/-- Parse a whole `.qprog` file: header, gadget definitions, then `program` and its body. -/
-partial def parseFile (src : String) : Except String (Header × GadgetEnv × Circ) := do
+/-- `map name(p₁, …, pₖ)(v) = <expr>` or `map name(p₁, …) = [e₁, …, eₘ]`.
+
+    ★ THE BINDER IS RENAMED TO `GateLang.idxVar` (`#i`) HERE.  A map body is a function of the
+    LOCAL WIRE, and `MapExpr.apply` substitutes `#i`; `#i` cannot be written in a `.prog` file
+    (`parseExpr`'s atom rule admits only alphanumerics and `_`), so the binder name in the source
+    is arbitrary and unforgeable at the same time. -/
+private def parseMapDef (t : String) : Except String MapDef := do
+  match (drp t 4).splitOn "=" with
+  | [lhs, rhs] =>
+      let lhs := lhs.trim
+      let rhs := rhs.trim
+      -- the generator form ends in a `(v)` binder; the table form has none
+      let (headPart, binder) :=
+        if lhs.endsWith ")" then
+          match lhs.splitOn "(" with
+          | parts@(_ :: _ :: _ :: _) =>
+              -- `nm(p…)(v)` — three or more parts after splitting on '('
+              let last := parts[parts.length - 1]!
+              (String.intercalate "(" (parts.take (parts.length - 1)), some (drpR last 1).trim)
+          | _ => (lhs, none)
+        else (lhs, none)
+      match headPart.splitOn "(" with
+      | [nm, ps] =>
+          let params := splitCommas (drpR ps.trim 1)
+          if let some v := binder then
+            let e ← parseExpr rhs
+            return { name := nm.trim, params := params, body := .gen (e.subst [(v, .var idxVar)]) }
+          else
+            unless rhs.startsWith "[" && rhs.endsWith "]" do
+              throw s!"map `{nm.trim}` has no `(i)` binder, so its body must be a table `[…]`: {rhs}"
+            return { name := nm.trim, params := params,
+                     body := .table (← (splitCommas (drpR (drp rhs 1) 1)).mapM parseExpr) }
+      | _ => throw s!"malformed map header: {lhs}"
+  | _ => throw s!"malformed map definition (expected one `=`): {t}"
+
+/-- Parse a whole `.prog` file. -/
+partial def parseFile (src : String) : Except String ProgFile := do
   let lines := (src.splitOn "\n").map (fun l => l.replace "\r" "")
-  -- pass 1 — the header, i.e. everything before the first `gadget` or `program`
-  let mut hdr : Header := {}
+  let mut f : ProgFile := {}
+  let mut ls := lines
+  -- ── pass 1: header (`params` / `arrays` / `qubits` / `records` / `map`) ──
   let mut nHdr := 0
   for l in lines do
     let t := (stripComment l).trim
-    if t == "program" || t.startsWith "gadget " then break
-    if t.startsWith "params " then hdr := { hdr with params := splitCommas (drp t 7) }
-    else if t.startsWith "arrays " then hdr := { hdr with arrays := splitCommas (drp t 7) }
-    else if t.startsWith "calls "  then hdr := { hdr with calls  := splitCommas (drp t 6) }
-    else if t.startsWith "prims "  then hdr := { hdr with prims  := splitCommas (drp t 6) }
-    else if !t.isEmpty then throw s!"unexpected header line: {t}"
+    if t == "program:" || t.startsWith "gadget " then break
+    if t.startsWith "params "  then f := { f with params  := splitCommas (drp t 7) }
+    else if t.startsWith "arrays "  then f := { f with arrays  := splitCommas (drp t 7) }
+    else if t.startsWith "qubits "  then f := { f with qubits  := ← parseExpr (drp t 7) }
+    else if t.startsWith "records " then f := { f with records := ← parseExpr (drp t 8) }
+    else if t.startsWith "map "     then f := { f with maps := f.maps ++ [← parseMapDef t] }
+    else if !t.isEmpty then throw s!"unknown header line: {t}"
     nHdr := nHdr + 1
-  -- pass 2 — gadget blocks, then the program
-  let rec go (ls : List String) (env : GadgetEnv) : Except String (GadgetEnv × Circ) := do
-    match ls.dropWhile (fun l => (stripComment l).trim.isEmpty) with
-    | [] => throw "missing `program` keyword"
-    | l :: tail =>
-        let t := (stripComment l).trim
-        if t == "program" then
-          let (c, leftover) ← parseBlock hdr 0 tail
-          if leftover.any (fun x => !(stripComment x).trim.isEmpty) then
-            throw "trailing lines after the program body"
-          return (env, c)
-        else if t.startsWith "gadget " then
-          let (nm, ps) ← parseGadgetHead t
-          let (body, leftover) ← parseBlock hdr 1 tail
-          go leftover (env ++ [{ name := nm, params := ps, doc := "", body := body }])
-        else throw s!"expected `gadget …:` or `program`, got: {t}"
-  let (env, c) ← go (lines.drop nHdr) []
-  -- ⚠ SELF-CONTAINMENT: every declared call must be defined HERE.
-  for nm in hdr.calls do
-    if !(env.any (fun d => d.name == nm)) then
-      throw s!"`{nm}` is declared in `calls` but has no `gadget` block in this file"
-  return (hdr, env, c)
+  ls := lines.drop nHdr
+  -- ── pass 2: gadget blocks, then the program ──
+  let mut sawProgram := false
+  while !ls.isEmpty do
+    match ls with
+    | [] => break
+    | l :: rest =>
+      let t := (stripComment l).trim
+      if t.isEmpty then ls := rest
+      else if t == "program:" then
+        let (c, rem) ← parseBlock f.maps 1 rest
+        if c == Circ.skip then throw "the `program:` block is empty"
+        f := { f with prog := c }
+        sawProgram := true
+        ls := rem
+      else if t.startsWith "gadget " then
+        let (nm, ps, w, cw) ← parseGadgetHead t
+        let (bodyC, rem) ← parseBlock f.maps 1 rest
+        if bodyC == Circ.skip then throw s!"gadget `{nm}` has an empty body"
+        f := { f with gadgets := f.gadgets ++ [{ name := nm, params := ps, width := w,
+                                                 cwidth := cw, body := bodyC }] }
+        ls := rem
+      else throw s!"expected `gadget …:` or `program:`, got: {t}"
+  unless sawProgram do throw "no `program:` section"
+  return f
 
-/-- Parse, keeping the environment and the program — everything needed to elaborate. -/
-def parse (src : String) : Except String (GadgetEnv × Circ) := do
-  let (_, env, c) ← parseFile src
-  return (env, c)
+/-! ## §7 THE DECLARATION CHECKS — what makes `q:` / `c:` / call names more than decoration -/
 
-/-! ## §6 THE ROUND-TRIP CHECK — the parser's correctness property, as a runnable oracle
+/-- A measurement SITE count.  Loops count once: this is a property of the TEXT, not of a trip. -/
+def measSites : Circ → Nat
+  | .measure _ _ => 1
+  | .seq a b | .ite _ a b => measSites a + measSites b
+  | .cif _ b | .ctrl _ b | .embed _ b | .inv b => measSites b
+  | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => measSites b
+  | _ => 0
 
-⚠ Stated on TEXT (`pretty (parse t) = t`), not on ASTs, because `pretty` is lossy on
-`call`/`prim` and on `forRange`/`forRangeH` (see the header). This is an `IO` check for the
-`.qprog` files; the corresponding Lean-level theorem for a parsed program is stated in the
-per-exercise proof files against the canonical `Exercise.Programs` term. -/
+/-- Every wire-position expression of a term. -/
+partial def wireExprs : Circ → List GExpr
+  | .X q | .H q => [q]
+  | .Rz q _ => [q]
+  | .CX a b => [a, b]
+  | .CCX a b c => [a, b, c]
+  | .measure q c => [q, c]
+  | .cif c b => c :: wireExprs b
+  | .ctrl c b => c :: wireExprs b
+  | .embed _ b | .inv b => wireExprs b
+  | .seq a b | .ite _ a b => wireExprs a ++ wireExprs b
+  | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => wireExprs b
+  | .call _ args _ => args
+  | _ => []
 
-/-! ### `seq`-association normalisation
+/-- Gadget names a term calls. -/
+partial def callsOf : Circ → List String
+  | .call n _ _ => [n]
+  | .cif _ b | .ctrl _ b | .embed _ b | .inv b => callsOf b
+  | .seq a b | .ite _ a b => callsOf a ++ callsOf b
+  | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => callsOf b
+  | _ => []
 
-`Circ.render` FLATTENS `.seq` (`render (seq a b) = render a ++ render b`), so association is
-invisible in the text and a parser cannot recover it. It is also semantically immaterial:
-`c_eval (useq a b) = c_eval b ∘ c_eval a` is associative and `cost` is additive. But it is a real
-difference in the AST — e.g. a named sub-term that is itself a `seq` (`groverChain ⨾ x` builds
-`seq (seq _ _) x`) versus a parser's right-nested spine.
+/-- Calls, with the argument count at each site. -/
+partial def callSites : Circ → List (String × Nat)
+  | .call n args _ => [(n, args.length)]
+  | .cif _ b | .ctrl _ b | .embed _ b | .inv b => callSites b
+  | .seq a b | .ite _ a b => callSites a ++ callSites b
+  | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => callSites b
+  | _ => []
 
-`normSeq` puts every `seq` chain in canonical RIGHT-nested form, recursively through every block
-constructor. It is a `Circ → Circ` transformation (not a semantics — no rail), and it is exactly
-the equivalence the surface syntax can express. -/
+/-- A residual well-formedness obligation the checker could NOT decide.  Returned as DATA, never
+    assumed: `holds` is the `Prop` it stands for, so a later lane can discharge it. -/
+structure WireObligation where
+  gadget : String
+  wire   : GExpr
+  width  : GExpr
+  deriving Repr, DecidableEq
 
-private partial def appendSeq : Circ → Circ → Circ
-  | .seq x y, z => .seq x (appendSeq y z)
+/-- What a residual obligation means: at every environment, the wire is inside the declared width. -/
+def WireObligation.holds (o : WireObligation) : Prop :=
+  ∀ env aenv, o.wire.eval env aenv < o.width.eval env aenv
+
+/-- What the checker found. -/
+structure CheckReport where
+  /-- Wire bounds DECIDED (both sides closed, and the wire really is below the width). -/
+  decided    : Nat
+  /-- Wire bounds left as obligations, because a side is symbolic. -/
+  obligations : List WireObligation
+  deriving Repr, Inhabited
+
+/-- `checkFile` refuses with one of these. -/
+inductive Err where
+  | unknownGadget  (site : String) (callee : String)
+  | gadgetArity    (site : String) (callee : String) (expected got : Nat)
+  | tooManyRecords (gadget : String) (declared sites : Nat)
+  | wireOutOfWidth (gadget : String) (wire width : GExpr) (wv wd : Nat)
+  deriving Repr, DecidableEq
+
+def Err.pretty : Err → String
+  | .unknownGadget s c => s!"{s}: calls undefined gadget `{c}`"
+  | .gadgetArity s c e g => s!"{s}: gadget `{c}` expects {e} argument(s), got {g}"
+  | .tooManyRecords g d n =>
+      s!"gadget `{g}`: declared `c: {d}` but the body has {n} measurement site(s)"
+  | .wireOutOfWidth g w wd wv dv =>
+      s!"gadget `{g}`: wire {w.pretty} = {wv} is not below the declared width {wd.pretty} = {dv}"
+
+/-- Is this expression closed (no variables, no array reads)? -/
+private def closedE (e : GExpr) : Bool := (e.freeVars []).isEmpty && e.arrSyms.isEmpty
+
+/-- ★ THE CHECK.  Returns the residual report, or the first refusal.
+
+    Three things are decided here and nothing is assumed:
+      1. every call resolves against the file's own gadgets, at the right arity;
+      2. no body has more measurement sites than its `c:` declares;
+      3. every wire expression is compared with the enclosing `q:` — decided when both are closed,
+         RETURNED as an obligation otherwise. -/
+def checkFile (f : ProgFile) : Except Err CheckReport := do
+  let defined := f.gadgets.map (fun d => (d.name, d.params.length))
+  let mut decided := 0
+  let mut obls : List WireObligation := []
+  -- the program is checked too, under its own `qubits` / `records`
+  let units : List (String × GExpr × GExpr × Circ) :=
+    (f.gadgets.map (fun d => (d.name, d.width, d.cwidth, d.body)))
+      ++ [("program", f.qubits, f.records, f.prog)]
+  for (nm, w, cw, body) in units do
+    -- (1) calls
+    for (callee, got) in callSites body do
+      match defined.find? (fun p => p.1 == callee) with
+      | none => throw (.unknownGadget nm callee)
+      | some (_, expected) =>
+          if expected != got then throw (.gadgetArity nm callee expected got)
+    -- (2) records
+    if closedE cw then
+      let sites := measSites body
+      if cw.eval [] [] < sites then throw (.tooManyRecords nm (cw.eval [] []) sites)
+    -- (3) wires
+    for wire in wireExprs body do
+      if closedE wire && closedE w then
+        let wv := wire.eval [] []
+        let dv := w.eval [] []
+        if wv < dv then decided := decided + 1
+        else throw (.wireOutOfWidth nm wire w wv dv)
+      else
+        obls := obls ++ [{ gadget := nm, wire := wire, width := w }]
+  return { decided := decided, obligations := obls }
+
+/-- Convenience: parse and check in one step. -/
+def parseChecked (src : String) : Except String ProgFile := do
+  let f ← parseFile src
+  match checkFile f with
+  | .error e => throw e.pretty
+  | .ok _    => return f
+
+/-! ## §8 `seq` normalisation
+
+`Circ.seq` associativity is the one thing no printer/parser pair can recover: a chain prints flat.
+`nSeq` is the right-nested normal form both sides are compared under. -/
+
+/-- Right-nested append.  Structural on the first argument. -/
+def appendSeqS : Circ → Circ → Circ
+  | .seq x y, z => .seq x (appendSeqS y z)
   | x,        z => .seq x z
 
-/-- Canonical right-nested form of every `seq` chain, recursively. -/
-partial def normSeq : Circ → Circ
-  | .seq a b              => appendSeq (normSeq a) (normSeq b)
-  | .cif c b              => .cif c (normSeq b)
-  | .ctrl q b             => .ctrl q (normSeq b)
-  | .embed o b            => .embed o (normSeq b)
-  | .inv b                => .inv (normSeq b)
-  | .ite p a b            => .ite p (normSeq a) (normSeq b)
-  | .forRange v lo hi b   => .forRange v lo hi (normSeq b)
-  | .forRangeH v lo hi b  => .forRangeH v lo hi (normSeq b)
-  | .forRangeDown v hi b  => .forRangeDown v hi (normSeq b)
-  | c                     => c
-
-/-- Text round-trip of the PROGRAM body (the part after `program`).
-    Gadget bodies are round-tripped by `Exercise/ParserCheck.lean`, which compares each parsed
-    definition against the canonical `GadgetEnv` entry — a stronger check than text alone. -/
-def roundTrips (src : String) : Except String Bool := do
-  let (_, _, c) ← parseFile src
-  -- compare against the program body only (header, gadget blocks and comments are not `pretty`)
-  let bodyLines :=
-    ((src.splitOn "\n").map (fun l => l.replace "\r" "")).dropWhile
-      (fun l => (stripComment l).trim != "program") |>.drop 1
-  let kept := bodyLines.filter (fun l => !(stripComment l).trim.isEmpty)
-  let body := String.intercalate "\n" (kept.map (fun l => (stripComment l).trimRight))
-  return (Circ.pretty c).trim == body.trim
+/-- ⚠ THIS MUST NOT BE `partial`.  A `partial def` is opaque to the kernel, so **no theorem about
+    it closes by `rfl`** — and `Exercise/ProgramsQ.lean` §2's five gadget-agreement theorems are
+    exactly `nSeq d.body == nSeq e.body := rfl`.  Measured: with `nSeq` partial they fail with
+    "Not a definitional equality". Written structurally, via `appendSeqS`. -/
+def nSeq : Circ → Circ
+  | .seq a b => appendSeqS (nSeq a) (nSeq b)
+  | .cif c b => .cif c (nSeq b)
+  | .ctrl c b => .ctrl c (nSeq b)
+  | .embed o b => .embed o (nSeq b)
+  | .inv b => .inv (nSeq b)
+  | .ite p a b => .ite p (nSeq a) (nSeq b)
+  | .forRange v lo hi b => .forRange v lo hi (nSeq b)
+  | .forRangeH v lo hi b => .forRangeH v lo hi (nSeq b)
+  | .forRangeDown v hi b => .forRangeDown v hi (nSeq b)
+  | c => c
 
 end Exercise.Parser

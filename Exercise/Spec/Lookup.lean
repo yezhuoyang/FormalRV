@@ -221,7 +221,7 @@ def lookupProg : Circ := Exercise.Programs.lookup
 /-- ★ Where its `call`s resolve.  Closure: `unaryQROM → unaryQROMSeg` (self-recursive), both in the
 Gidney library.  `Exercise.Oracles.exerciseGadgets` is prepended for uniformity with the other four
 lanes; `GadgetEnv.find` takes the first match and the two share no name, so this is the same
-environment `Exercise.Emit.fullEnv` would give — without running `Emit`'s file-writing `#eval`. -/
+environment `Exercise.GadgetLibrary.fullEnv` would give — without running `Emit`'s file-writing `#eval`. -/
 def lookupGenv : GadgetEnv :=
   Exercise.Oracles.exerciseGadgets ++ FormalRV.Shor.Program.GidneyPrograms.gidneyGadgets
 

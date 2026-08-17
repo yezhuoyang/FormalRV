@@ -40,7 +40,7 @@
 import FormalRV.Shor.Program.GidneyPrograms
 import FormalRV.Shor.Program.ShorFull
 import Exercise.Oracles
-import Exercise.FromQProg
+import Exercise.FromProg
 
 namespace Exercise.Programs
 
@@ -62,25 +62,48 @@ def n1 : GExpr := lit 1
 
 /-! ## THE FIVE PROGRAMS, EACH THE PARSE OF ITS FILE
 
-Read the algorithm in the `.qprog` file, not here.  Each file is self-contained: it carries the
+Read the algorithm in the `.prog` file, not here.  Each file is self-contained: it carries the
 transitive closure of every gadget its program calls, so one file tells you exactly what runs.
 
-  §1 Deutsch–Jozsa                 `Exercise/programs/DJ.qprog`
-  §2 Grover, one solution          `Exercise/programs/Grover.qprog`
-  §3 Measurement-uncompute adder   `Exercise/programs/MeasAdder.qprog`
-  §4 Windowed table lookup / QROM  `Exercise/programs/Lookup.qprog`
-  §5 Vanilla Shor                  `Exercise/programs/Shor.qprog`
+  §1 Deutsch–Jozsa                 `Exercise/programs/DJ.prog`
+  §2 Grover, one solution          `Exercise/programs/Grover.prog`
+  §3 Measurement-uncompute adder   `Exercise/programs/MeasAdder.prog`
+  §4 Windowed table lookup / QROM  `Exercise/programs/Lookup.prog`
+  §5 Vanilla Shor                  `Exercise/programs/Shor.prog`
 -/
 
-qprog_def dj        from "programs/DJ.qprog"
-qprog_def grover    from "programs/Grover.qprog"
-qprog_def measAdder from "programs/MeasAdder.qprog"
--- ★ 2026-08-16: `Lookup.qprog` now calls `unaryQROMCoh` / `unaryQROMSegCoh` (Gidney's X-basis
+prog_def dj        from "programs/DJ.prog"
+prog_def grover    from "programs/Grover.prog"
+prog_def measAdder from "programs/MeasAdder.prog"
+-- ★ 2026-08-16: `Lookup.prog` calls `unaryQROMCoh` / `unaryQROMSegCoh` (Gidney's X-basis
 -- measured AND-uncompute release) instead of `unaryQROM` / `unaryQROMSeg` (the Z-basis `Circ.mz`
 -- release, which MEASURES THE ADDRESS BIT and destroys the coherent load).  Same gadget parameter
 -- lists, same recursion, same Toffoli/T/measurement counts; only the release changes.
-qprog_def lookup    from "programs/Lookup.qprog"
-qprog_def shor      from "programs/Shor.qprog"
+prog_def lookup    from "programs/Lookup.prog"
+prog_def shor      from "programs/Shor.prog"
+
+/-! ## ⚠⚠ TRANSITION CHECK — THE GRAMMAR CHANGED AND THE PROGRAMS DID NOT
+
+`Exercise/Parser.lean` was rewritten from the legacy `.qprog` dialect (`for i in 0 ..< n do`,
+`at offset m:`, `if c[q]:`, `measure(q) → c[k]`, `prims`) to the one surface grammar.  The five
+programs were rewritten with it.  **The five `rfl`s below are the proof that no `Circ` term moved**,
+and therefore that not one of the suite's 1900 theorems is about a different circuit than before.
+
+⚠ SCAFFOLDING.  `Exercise/LegacyParser.lean`, the two `legacy_qprog_*` commands and the five
+`.qprog` files exist ONLY for this check and are deleted immediately after it has run green.
+-/
+
+legacy_qprog_def legacyDJ        from "programs/DJ.qprog"
+legacy_qprog_def legacyGrover    from "programs/Grover.qprog"
+legacy_qprog_def legacyMeasAdder from "programs/MeasAdder.qprog"
+legacy_qprog_def legacyLookup    from "programs/Lookup.qprog"
+legacy_qprog_def legacyShor      from "programs/Shor.qprog"
+
+theorem dj_is_unchanged        : dj        = legacyDJ        := rfl
+theorem grover_is_unchanged    : grover    = legacyGrover    := rfl
+theorem measAdder_is_unchanged : measAdder = legacyMeasAdder := rfl
+theorem lookup_is_unchanged    : lookup    = legacyLookup    := rfl
+theorem shor_is_unchanged      : shor      = legacyShor      := rfl
 
 /-! ## THE ONE INLINE SUB-TERM, PINNED TO THE FILE -/
 

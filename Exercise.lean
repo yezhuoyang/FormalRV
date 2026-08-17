@@ -69,15 +69,18 @@ import Exercise.Core.Disjoint
 import Exercise.Core.Ledger
 import Exercise.Oracles
 import Exercise.Programs
+import Exercise.Show
+import Exercise.GadgetLibrary
 import Exercise.Parser
 import Exercise.ParserCheck
 -- ★★★★★★ THE `.qprog` FILES ARE THE SOURCE.  `Exercise.ProgramsQ.<p>` is DEFINED BY PARSING
 -- `Exercise/programs/<P>.qprog` at elaboration time (`qprog_def`, `Exercise/FromQProg.lean`), and
 -- §2 there proves each equals the hand-written `Exercise.Programs.<p>` by `rfl` up to `nSeq`.
-import Exercise.FromQProg
+import Exercise.LegacyParser
+import Exercise.FromProg
 import Exercise.ProgramsQ
 import Exercise.DJ
-import Exercise.Show
+
 -- 2026-08-14, LANE SPEC: the five specs as LEAN RECORDS (`GadgetSpec`), so a missing W/S/A/R/N line
 -- is a TYPE ERROR rather than an invisible omission.
 --

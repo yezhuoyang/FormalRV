@@ -283,7 +283,7 @@ theorem GA_lowers {dim : Nat} (aenv : ArrEnv) {c : Circ} (h : GA c) (env : VarEn
 ⚠ `GadgetDef` carries `doc : String`, so a `genv.find nm = some ⟨…⟩` equation is prose-sensitive
 and a docstring edit breaks the build.  The `∃ d, find = some d ∧ d.params = … ∧ d.body = …` shape
 (`DJ.lean:930`) is the one to use, and this is it.  ★ Each `_defines` is `⟨_, rfl, rfl, rfl⟩`
-against `shorGenv = Exercise.Emit.fullEnv`, so if a gadget body is edited, THIS FILE BREAKS —
+against `shorGenv = Exercise.GadgetLibrary.fullEnv`, so if a gadget body is edited, THIS FILE BREAKS —
 which is the point of transcribing them.
 
 ⚠ THE FUEL BUDGETS COMPOSE: leaves `4`, chains `6`, `adder 8`, `condAdd 11`, `cAddModN 17`,

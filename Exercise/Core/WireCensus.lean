@@ -29,7 +29,7 @@ set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
 /-- Oracles + the Gidney library + the vanilla-Shor gadgets — the environment the five programs
-    resolve against (identical to `Exercise.Emit.fullEnv`, restated to avoid importing the emitter,
+    resolve against (identical to `Exercise.GadgetLibrary.fullEnv`, restated to avoid importing the emitter,
     whose top-level `#eval` rewrites the `.qprog` files). -/
 def fullEnv : GadgetEnv :=
   Exercise.Oracles.exerciseGadgets

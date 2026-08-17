@@ -1,0 +1,158 @@
+# Vanilla Shor, parametric in m (phase register) and bits (arithmetic register).
+# Spec: FormalRV/Lang/SPECS_SHOR.md §I, cited via Exercise/SPECS.md §5.  Maths: TUTORIAL.tex §5.
+# ⚠ NOT the frozen shorProgram: its three `prim`s (npar_H, QFTinv, measure_phase) are
+# REPLACED BY THEIR DEFINITIONS, inlined below, so the program contains NO prim and travels
+# the canonical path.  qftInv includes the BIT REVERSAL (three CNOTs per swap).
+#
+# ⚠⚠ THIS IS THE ONLY FILE THAT STILL NAMES A LEGACY CONSTRUCT, AND IT IS NOT AN EXERCISE-SIDE
+# CHOICE.  Three sites — `headfirst` (`Circ.forRangeH`, in majChain) and `hi > k >= 0`
+# (`Circ.forRangeDown`, in umaChainRev / majChainInv) — exist because
+# FormalRV/Shor/Program/Gadgets.lean is FROZEN and shared with the Shor/GE2021/Gidney columns,
+# and majChain's own docstring says the head-first association is what "matches
+# cuccaro_maj_chain's seq association".  Removing them is DEMOLITION.md M2/M3, a frozen-tree
+# migration needing `toBaseCom_forRangeH_c_equiv_forRange` and a `CostExpr.sumDown` collapse.
+# The other four .prog files are free of every legacy construct.
+params  m, bits, N, a, ainv, rec
+qubits  rec + m
+records 1
+
+# Wire maps are NAMED FUNCTIONS, declared here and used at the site.  `shift` is the translation
+# every placement in this program needs; `@ shift(e):` on a block is `Circ.embed e`, which
+# FormalRV/Lang/EmbedIsAMap.lean proves IS the shift map (`MapTranslatesBy`).
+map shift(b)(i) = b + i
+
+gadget nparH[q: base + n](n, base):
+  for 0 <= i < n:
+    H(base+i)
+
+gadget modMulMCP[q: 4·bits + 3](bits, N, a, ainv):
+  encodeAdapter(bits)
+  @ shift(bits):
+    modMulInPlace(bits, N, a, ainv)
+  encodeAdapter(bits)
+
+gadget encodeAdapter[q: 4·bits + 3](bits):
+  revRegSwap(bits, 0, bits+(2+(2·bits+1)+0))
+
+gadget revRegSwap[q: oA + oB + n](n, oA, oB):
+  for 0 <= r < n:
+    qubitSwap(oA+r, oB+(n-1-r))
+
+gadget qubitSwap[q: a + b + 1](a, b):
+  CX(a, b)
+  CX(b, a)
+  CX(a, b)
+
+gadget modMulInPlace[q: 4·bits + 3](bits, N, a, ainv):
+  modMulConst(bits, N, a)
+  swapAccMult(bits)
+  modMulConst(bits, N, (N-ainv) mod N)
+
+gadget modMulConst[q: 4·bits + 3](bits, N, a):
+  for 0 <= w < bits:
+    cAddModN(bits, 2, N, (a·2^(w)) mod N, 2+(2·bits+1)+w, 1)
+
+gadget cAddModN[q: 4·bits + 3](bits, q, N, c, ctrl, flag):
+  if not c = 0:
+    condAdd(bits, q, c, ctrl)
+    compareConst(bits, q, N, flag)
+    condSub(bits, q, N, flag)
+    ctrlCompare(bits, q, c, ctrl, flag)
+    CX(ctrl, flag)
+
+gadget condAdd[q: q + 2·bits + 1](bits, q, c, flag):
+  prepMasked(bits, q, c, flag)
+  adder(bits, q)
+  prepMasked(bits, q, c, flag)
+
+gadget prepMasked[q: q + 2·bits + 1](bits, q, c, flag):
+  for 0 <= b < bits:
+    if bit b of c:
+      CX(flag, q+2·b+2)
+
+gadget adder[q: q + 2·n + 1](n, q):
+  majChain(n, q)
+  umaChainRev(n, q)
+
+gadget majChain[q: q + 2·n + 1](n, q):
+  for 0 <= k < n headfirst:
+    MAJ(q+2·k, q+2·k+1, q+2·k+2)
+
+gadget MAJ[q: a + b + c + 1](a, b, c):
+  CX(c, b)
+  CX(c, a)
+  CCX(a, b, c)
+
+gadget umaChainRev[q: q + 2·n + 1](n, q):
+  for n > k >= 0:
+    UMA(q+2·k, q+2·k+1, q+2·k+2)
+
+gadget UMA[q: a + b + c + 1](a, b, c):
+  CCX(a, b, c)
+  CX(c, a)
+  CX(a, b)
+
+gadget compareConst[q: q + 2·bits + 1](bits, q, N, flag):
+  prepConst(bits, q, 2^(bits)-N)
+  majChain(bits, q)
+  CX(q+2·bits, flag)
+  majChainInv(bits, q)
+  prepConst(bits, q, 2^(bits)-N)
+
+gadget prepConst[q: q + 2·bits + 1](bits, q, c):
+  for 0 <= b < bits:
+    if bit b of c:
+      X(q+2·b+2)
+
+gadget majChainInv[q: q + 2·n + 1](n, q):
+  for n > k >= 0:
+    MAJinv(q+2·k, q+2·k+1, q+2·k+2)
+
+gadget MAJinv[q: a + b + c + 1](a, b, c):
+  CCX(a, b, c)
+  CX(c, a)
+  CX(c, b)
+
+gadget condSub[q: q + 2·bits + 1](bits, q, N, flag):
+  condAdd(bits, q, 2^(bits)-N, flag)
+
+gadget ctrlCompare[q: q + 2·bits + 1](bits, q, c, ctrl, flag):
+  prepMasked(bits, q, 2^(bits)-c, ctrl)
+  majChain(bits, q)
+  CX(q+2·bits, flag)
+  majChainInv(bits, q)
+  prepMasked(bits, q, 2^(bits)-c, ctrl)
+
+gadget swapAccMult[q: 4·bits + 3](bits):
+  for 0 <= s < bits:
+    qubitSwap(2+2·s+1, 2+(2·bits+1)+s)
+
+gadget qftInv[q: base + n](n, base):
+  for 0 <= i < n:
+    for 0 <= t < i:
+      ctrl base+t:
+        Rz(base+i, i-t)
+    H(base+i)
+  for 0 <= i < n/2:
+    swapW(base+i, base+n-1-i)
+
+gadget swapW[q: a + b + 1](a, b):
+  CX(a, b)
+  CX(b, a)
+  CX(a, b)
+
+gadget measurePhase[q: rec + n, c: 1](n, base, rec):
+  for 0 <= i < n:
+    measure base+i
+    when base+i:
+      CX(base+i, rec+i)
+      X(base+i)
+
+program:
+  nparH(m, 0)
+  for 0 <= j < m:
+    ctrl j:
+      @ shift(m):
+        modMulMCP(bits, N, a^(2^(m-1-j)) mod N, ainv^(2^(m-1-j)) mod N)
+  qftInv(m, 0)
+  measurePhase(m, 0, rec)

@@ -1,0 +1,51 @@
+# Grover, one solution s, parametric in n and iteration count k.
+# Spec: Exercise/SPECS.md §2.  Maths: TUTORIAL.tex §2.
+# Wires: inputs [0,n); AND-chain ancillas [anc, anc+n-2).  Outcome records [rec, rec+n).
+# SELF-CONTAINED: oracle, multi-controlled Z and the AND chain are all DEFINED below.
+# Multi-control is a GADGET built from CCX + ancillas, uncomputed by `inv:` — not a primitive.
+params  n, k, s, anc, rec
+qubits  rec + n
+records 1
+
+gadget groverOracle[q: anc + n - 2](n, s, anc):
+  for 0 <= i < n:
+    if not bit i of s:
+      X(i)
+  mcz(n, anc)
+  for 0 <= i < n:
+    if not bit i of s:
+      X(i)
+
+gadget mcz[q: anc + n - 2](n, anc):
+  if n-2 != 0:
+    andChain(n, anc)
+    CZ(anc+n-3, n-1)
+    inv:
+      andChain(n, anc)
+  else:
+    CZ(0, 1)
+
+gadget andChain[q: anc + n - 2](n, anc):
+  CCX(0, 1, anc)
+  for 1 <= j < n-2:
+    CCX(j+1, anc+j-1, anc+j)
+
+program:
+  for 0 <= i < n:
+    H(i)
+  for 0 <= t < k:
+    groverOracle(n, s, anc)
+    for 0 <= i < n:
+      H(i)
+    for 0 <= i < n:
+      X(i)
+    mcz(n, anc)
+    for 0 <= i < n:
+      X(i)
+    for 0 <= i < n:
+      H(i)
+  for 0 <= i < n:
+    measure i
+    when i:
+      CX(i, rec+i)
+      X(i)

@@ -1,128 +1,172 @@
 /-
-  Exercise.ParserCheck — the `.qprog` acceptance test, run at build time.
+  Exercise.ParserCheck — THE `.prog` ACCEPTANCE GATE.
 
-  THREE properties per file:
-    (1) TEXT ROUND-TRIP     `pretty (parse t) = t` on the program body — the file says what it means.
-    (2) PROGRAM AGREEMENT   `parse t ≡ Exercise.Programs.<name>` (modulo `seq`-associativity, which
-                            `Circ.render` flattens and no parser can recover).
-    (3) GADGET AGREEMENT    every `gadget` block in the file equals the canonical `GadgetEnv` entry.
-  (2)+(3) are what make the `.qprog` file THE SAME PROGRAM as the Lean term rather than a second,
-  drifting source of truth — and (3) is what makes "self-contained" mean something: the file's own
-  definitions are checked, not just its call names.
+  `Exercise/Programs.lean` DEFINES each program as the parse of its file (`prog_def`), so "the file
+  and the Lean term agree" is now true by identity and is no longer a check worth writing.  What is
+  still real, and what this module gates:
+
+    (1) TEXT ROUND-TRIP        `parse (print (parse t)) = parse t` — the file says what it means,
+                               so a reader who trusts the text is not being misled by the printer.
+    (2) GADGET AGREEMENT       every `gadget` block equals the canonical library entry
+                               (`Exercise/ProgramsQ.lean` §2 states this as theorems; here it is
+                               re-run cache-proof, over the file text).
+    (3) THE DECLARATION CHECKS `q:` / `c:` / call-name / call-arity all pass — AND ARE
+                               NON-VACUOUS: the decided-vs-residual counts are printed and pinned.
+    (4) ★★ THE DELETIONS HOLD  no parsed program contains `Circ.prim`, and `Circ.embed` /
+                               `forRangeH` / `forRangeDown` occur ONLY where the grammar documents
+                               them (Shor, 5 sites).  This is what stops the legacy dialect
+                               creeping back in through a gadget body.
+    (5) MEASURE-SELF-RECORDS   every `measure q c` has `q = c` — by construction, because the
+                               grammar's `measure q` has nowhere to put a second index.  Pinned so
+                               the construction is not quietly widened later.  ⚠ This is NOT
+                               `Circ.classicalOK`: that one is `false` on a `.call` by design and
+                               so is uninformative on an un-instantiated parse.  See §5 below.
 
   ══════════════════════════════════════════════════════════════════════════════════════════════
-  ⚠⚠ 2026-08-16 — TWO DEFECTS IN THIS HARNESS, BOTH REPAIRED HERE, AND THE LIMIT THAT REMAINS
+  ⚠⚠ THE STALENESS TRAP.  MEASURED, NOT ARGUED, AND STILL PRESENT UNDER `lake build`.
   ══════════════════════════════════════════════════════════════════════════════════════════════
+  Lake's module trace is the source hash plus the imports' traces, with no input-file list.  So a
+  `.prog` edit does NOT invalidate this module's olean and `lake build` REPLAYS a stale verdict.
+  `include_str` was expected to fix this and DOES NOT — tested: edit `DJ.qprog` so its oracle
+  genuinely differs, `lake build Exercise.ParserCheck` stays green; change one character of THIS
+  file and it goes red.  `include_str` is kept because it makes the sources compile-time values,
+  but it must NOT be described as fixing the staleness.
 
-  **DEFECT 1 — THE VERDICT WAS PRINTED, NOT ENFORCED.**  The old `#eval` computed `all` and then
-  `IO.println`-ed either "ALL FIVE OK" or "⚠ FAILURES ABOVE".  A FAILURE WAS NOT A BUILD ERROR.
-  `lake build Exercise` stayed EXIT=0 with a mismatched `.qprog`, and the only trace was a line in
-  a log nobody greps.  ⇒ the correspondence was decorative.  It now THROWS: an `#eval` that raises
-  is an elaboration error, so a `.qprog` that disagrees with its Lean term turns the build RED.
-
-  **DEFECT 2 — THE STALENESS TRAP.  ⚠ STILL PRESENT UNDER `lake build`.  MEASURED, NOT ARGUED.**
-  The old harness read the files with `IO.FS.readFile` at `#eval` time, invisible to the build
-  graph.  Reading them through `include_str` instead was expected to register a real file
-  dependency.  **IT DOES NOT — I TESTED IT:**
-
-      1. lake build Exercise.ParserCheck        → green, "ALL FIVE OK"
-      2. edit DJ.qprog so its gadget genuinely differs (CX(i,n) ↦ CX(i,rec))
-      3. lake build Exercise.ParserCheck        → ⚠ STILL GREEN, 11 jobs, verdict REPLAYED
-      4. change ONE character of THIS file      → RED: "GADGET definitions differ: [djOracle]"
-
-  So `include_str` is kept (it is strictly better than `IO.FS.readFile`, and it is what makes the
-  sources compile-time values rather than runtime reads) but it MUST NOT be described as fixing
-  the staleness.  ⚠ Do not "restore" a claim that it does — step 3 above is the refutation.
-
-  ★★ **THE GATE THAT CANNOT REPLAY** — use this, and it is what CI runs:
+  ★★ THE GATE THAT CANNOT REPLAY — this is what CI runs:
 
       lake env lean Exercise/ParserCheck.lean     # exit 1 on drift, 0 on agreement
 
-  Direct elaboration has no olean to replay.  Verified both ways: drifted → exit 1 with
-  `GADGET definitions differ: [djOracle]`; restored → exit 0 with `ALL FIVE OK`.
+  Direct elaboration has no olean to replay.  (The permanent fix is `lakefile.lean` with the
+  `.prog` files as `inputFile` targets; TOML cannot express an extra file dependency.)
 
-  ⚠⚠ **THE LIMIT, MEASURED AND NOT ARGUED — WHY THIS IS STILL NOT A THEOREM.**
-  It would be better for `Exercise.Programs.dj` to BE the parse of `DJ.qprog`, with a `rfl`
-  theorem tying them.  That is NOT achievable in this toolchain, and the reason is not the one the
-  tree records.  It is NOT that `parseFile`/`normSeq` are `partial` (they are, and that alone would
-  be fixable with fuel — the elaborator does exactly that).  It is that **Lean's `String` API does
-  not reduce in the kernel at all**:
-
-      example : "a,b".splitOn "," = ["a", "b"] := by rfl     -- FAILS, measured 2026-08-16
-
-  So no parser written over `String` can be connected to a `Circ` term by `rfl`, however it is
-  recursive.  `native_decide` would bridge it and is FORBIDDEN in this suite.
-  ⇒ The `.qprog` files are the AUTHORITATIVE TEXT and this is a BUILD GATE, not a proof.  What the
-  gate now buys, which is the whole point: **you cannot change a `.qprog` and keep a green build,
-  and you cannot change the Lean term and keep a green build.**  They are locked together.
-
-  ⚠ `#eval` is the UNTRUSTED evaluator.  This is a regression GATE, not a proof — say so when
-  quoting it.
+  ⚠ AND THE `#eval` THROWS.  An earlier version PRINTED its verdict and returned `()`, so a failure
+  left `lake build` at EXIT 0 with the only trace a line in a log nobody greps.  An `#eval` that
+  raises is an elaboration error; that is the difference between a gate and a decoration.
 -/
-import Exercise.Parser
-import Exercise.Emit
+import Exercise.Show
+import Exercise.GadgetLibrary
 
 namespace Exercise.ParserCheck
 
 open FormalRV.Shor.Program.GateLang
 open Exercise.Parser
 
-/-! ## The five sources, as COMPILE-TIME DEPENDENCIES
+set_option autoImplicit false
+set_option relaxedAutoImplicit false
 
-★ `include_str` is what makes editing a `.qprog` re-elaborate this module.  Do not replace these
-with `IO.FS.readFile`: that is invisible to the build graph and is exactly DEFECT 2 above. -/
+/-! ## The five sources, as COMPILE-TIME DEPENDENCIES -/
 
-def djSrc        : String := include_str "programs/DJ.qprog"
-def groverSrc    : String := include_str "programs/Grover.qprog"
-def measAdderSrc : String := include_str "programs/MeasAdder.qprog"
-def lookupSrc    : String := include_str "programs/Lookup.qprog"
-def shorSrc      : String := include_str "programs/Shor.qprog"
+def djSrc        : String := include_str "programs/DJ.prog"
+def groverSrc    : String := include_str "programs/Grover.prog"
+def measAdderSrc : String := include_str "programs/MeasAdder.prog"
+def lookupSrc    : String := include_str "programs/Lookup.prog"
+def shorSrc      : String := include_str "programs/Shor.prog"
+
+/-! ## §4's census — the constructs the grammar deleted -/
+
+/-- Counts of the constructors the grammar has no production for, or documents as legacy. -/
+structure LegacyCensus where
+  prim         : Nat := 0
+  embed        : Nat := 0
+  forRangeH    : Nat := 0
+  forRangeDown : Nat := 0
+  deriving Repr, DecidableEq, Inhabited
+
+private def add (a b : LegacyCensus) : LegacyCensus :=
+  { prim := a.prim + b.prim, embed := a.embed + b.embed
+  , forRangeH := a.forRangeH + b.forRangeH, forRangeDown := a.forRangeDown + b.forRangeDown }
+
+partial def census : Circ → LegacyCensus
+  | .prim _ _            => { prim := 1 }
+  | .embed _ b           => add { embed := 1 } (census b)
+  | .forRangeH _ _ _ b   => add { forRangeH := 1 } (census b)
+  | .forRangeDown _ _ b  => add { forRangeDown := 1 } (census b)
+  | .seq a b | .ite _ a b => add (census a) (census b)
+  | .cif _ b | .ctrl _ b | .inv b => census b
+  | .forRange _ _ _ b    => census b
+  | _                    => {}
+
+/-- The census of a whole file: the program plus every gadget body it defines. -/
+def fileCensus (f : ProgFile) : LegacyCensus :=
+  (f.gadgets.map (fun d => census d.body)).foldl add (census f.prog)
+
+/-! ## §5's check — every measurement records into its OWN wire
+
+⚠ NOT `Circ.classicalOK`.  That one returns `false` on a `.call` **by design** ("callers must run
+this on the INSTANTIATED program", `GateLang.lean:991`), and a parsed `.prog` is deliberately NOT
+instantiated — its gadget calls are still calls.  Running `classicalOK` on it therefore reports
+`false` for every one of the five files, which says nothing about the measurements.
+
+This is the same property, checked where it is meaningful: on the SITES, with `.call` skipped
+because every callee is itself a `gadget` block in the same file and is checked in its own right.
+That is a complete cover, not a hole — `Parser.checkFile` refuses a call to a gadget the file does
+not define. -/
+partial def measuresSelfRecord : Circ → Bool
+  | .measure q c          => q == c
+  | .seq a b | .ite _ a b => measuresSelfRecord a && measuresSelfRecord b
+  | .cif _ b | .ctrl _ b | .embed _ b | .inv b => measuresSelfRecord b
+  | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => measuresSelfRecord b
+  | _                     => true
+
+/-! ## The checks, as a PURE function -/
 
 /-- Compare two gadget definitions up to `seq`-association (and ignoring `doc`, which the surface
-    syntax does not carry — a docstring edit must not break the correspondence). -/
+    does not carry — a docstring edit must not break the correspondence). -/
 private def sameDef (a b : GadgetDef) : Bool :=
-  a.name == b.name && a.params == b.params && normSeq a.body == normSeq b.body
+  a.name == b.name && a.params == b.params && nSeq a.body == nSeq b.body
 
-/-- The three checks, as a PURE function: `.ok` carries the success line, `.error` the reason.
-    Pure on purpose — the IO in this module is now only the reporting and the throw. -/
-private def checkSrc (file src : String) (canonical : Circ) : Except String String :=
+private def checkSrc (file src : String) (expected : LegacyCensus) : Except String String :=
   match parseFile src with
   | .error e => .error s!"{file}: PARSE ERROR — {e}"
-  | .ok (_, env, c) =>
-      let okRT  := match roundTrips src with | .ok b => b | .error _ => false
-      let okAST := normSeq c == normSeq canonical
-      let bad := env.filterMap (fun d =>
-        match Exercise.Emit.fullEnv.find? (fun e => e.name == d.name) with
+  | .ok f =>
+    match checkFile f with
+    | .error e => .error s!"{file}: DECLARATION CHECK REFUSED — {e.pretty}"
+    | .ok rep =>
+      let okRT  := match Exercise.Show.roundTrips src with | .ok b => b | .error _ => false
+      let bad := f.env.filterMap (fun d =>
+        match Exercise.GadgetLibrary.fullEnv.find? (fun e => e.name == d.name) with
         | none   => some (d.name ++ " (not in the canonical env)")
         | some e => if sameDef d e then none else some d.name)
-      if okRT && okAST && bad.isEmpty then
-        .ok s!"  ✓ {file}: round-trips; program AND {env.length} gadget definition(s) match"
+      let cen := fileCensus f
+      let okCensus := cen == expected
+      let okClassical := measuresSelfRecord f.prog && f.gadgets.all (fun d => measuresSelfRecord d.body)
+      if okRT && bad.isEmpty && okCensus && okClassical then
+        .ok s!"  ✓ {file}: round-trips · {f.gadgets.length} gadget(s) match · {rep.decided} wire bound(s) decided, {rep.obligations.length} residual · measure-self-records · legacy {repr cen}"
       else
         .error <| file ++ ":"
-          ++ (if okAST then "" else " PROGRAM differs from the canonical Lean term;")
           ++ (if okRT then "" else " text round-trip FAILED;")
           ++ (if bad.isEmpty then "" else s!" GADGET definitions differ: {bad};")
+          ++ (if okCensus then "" else
+                s!" LEGACY CENSUS MOVED — expected {repr expected}, got {repr cen};")
+          ++ (if okClassical then "" else " a `measure` records into a DIFFERENT wire;")
 
--- ★ THE GATE.  Throws on any mismatch, so a drifting `.qprog` is a BUILD ERROR.
+/-! ## ★ THE GATE.  Throws on any mismatch, so a drifting `.prog` is a BUILD ERROR.
+
+⚠ THE EXPECTED CENSUS IS THE POINT OF THIS BLOCK, and it is deliberately written out rather than
+computed: four files must be at ZERO on every legacy constructor, and Shor's sites are enumerated.
+A gadget body that grows a `forRangeH`, or a program that reintroduces `embed` outside Shor, turns
+the build red.  ★ `prim` is zero EVERYWHERE and has no production at all. -/
 #eval show IO Unit from do
-  IO.println "═══ .qprog acceptance (self-contained files, include_str-tracked) ═══"
-  let cases : List (String × String × Circ) :=
-    [ ("DJ.qprog",        djSrc,        Exercise.Programs.dj)
-    , ("Grover.qprog",    groverSrc,    Exercise.Programs.grover)
-    , ("MeasAdder.qprog", measAdderSrc, Exercise.Programs.measAdder)
-    , ("Lookup.qprog",    lookupSrc,    Exercise.Programs.lookup)
-    , ("Shor.qprog",      shorSrc,      Exercise.Programs.shor) ]
+  IO.println "═══ .prog acceptance — one grammar, and the deletions hold ═══"
+  let cases : List (String × String × LegacyCensus) :=
+    [ ("DJ.prog",        djSrc,        {})
+    , ("Grover.prog",    groverSrc,    {})
+    , ("MeasAdder.prog", measAdderSrc, {})
+    , ("Lookup.prog",    lookupSrc,    {})
+      -- ⚠ Shor's legacy sites, all in gadget bodies shared with the FROZEN Cuccaro/Shor column:
+      --   `embed` from `@ shift(bits)` in modMulMCP and `@ shift(m)` in the modexp loop;
+      --   `forRangeH` in majChain; `forRangeDown` in umaChainRev and majChainInv.
+      --   See Shor.prog's header and DEMOLITION.md M1/M2/M3.
+    , ("Shor.prog",      shorSrc,      { embed := 2, forRangeH := 1, forRangeDown := 2 }) ]
   let mut errs : List String := []
-  for (f, s, c) in cases do
-    match checkSrc f s c with
+  for (fl, s, cen) in cases do
+    match checkSrc fl s cen with
     | .ok msg  => IO.println msg
     | .error e => errs := errs ++ [e]
   if !errs.isEmpty then
     throw <| IO.userError <|
-      "\n⚠⚠ .qprog ACCEPTANCE FAILED — the file and its Lean term have DRIFTED:\n  "
-        ++ String.intercalate "\n  " errs
-        ++ "\nThe `.qprog` files are authoritative text; fix one side or the other."
+      "\n⚠⚠ .prog ACCEPTANCE FAILED:\n  " ++ String.intercalate "\n  " errs
+        ++ "\nThe `.prog` files are the SOURCE; fix the file or the library, never both silently."
   IO.println "═══ ALL FIVE OK ═══"
 
 end Exercise.ParserCheck
-

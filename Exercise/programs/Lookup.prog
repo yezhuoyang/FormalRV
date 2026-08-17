@@ -1,0 +1,38 @@
+# Windowed table lookup (QROM), parametric in address width d and word width W.
+# Spec: Exercise/SPECS.md §4.  Maths: TUTORIAL.tex §4.
+# The table is the ARRAY parameter T, read coherently by unary iteration.
+# SELF-CONTAINED: the unary-iteration tree is inlined below.
+#
+# ★ THE RELEASE IS GIDNEY'S X-BASIS MEASURED AND-UNCOMPUTE — `H ; measure ; when …`.  A
+# computational-basis measure-and-reset here would MEASURE THE ADDRESS BIT and make the coherent
+# load FALSE; that is proved both ways in Exercise/Spec/Lookup.lean.
+params  d, W, addrBase, ancBase, posBase, posStride, ctrl, cb
+arrays  T
+qubits  posBase + posStride·W
+records 1
+
+gadget unaryQROMCoh[q: posBase + posStride·W](d, W, addrBase, ancBase, posBase, posStride, ctrl, base, tOff, cb):
+  unaryQROMSegCoh(d, W, addrBase, ancBase, posBase, posStride, W, 0, ctrl, base, tOff, cb)
+
+gadget unaryQROMSegCoh[q: posBase + posStride·W, c: 1](d, W, addrBase, ancBase, posBase, posStride, segLen, segStride, ctrl, base, tOff, cb):
+  if d != 0:
+    CCX(ctrl, addrBase+(d-1), ancBase+(d-1))
+    unaryQROMSegCoh(d-1, W, addrBase, ancBase, posBase, posStride, segLen, segStride, ancBase+(d-1), base+2^(d-1), tOff, cb)
+    CX(ctrl, ancBase+(d-1))
+    unaryQROMSegCoh(d-1, W, addrBase, ancBase, posBase, posStride, segLen, segStride, ancBase+(d-1), base, tOff, cb)
+    CX(ctrl, ancBase+(d-1))
+    H(ancBase+(d-1))
+    measure ancBase+(d-1)
+    when ancBase+(d-1):
+      H(addrBase+(d-1))
+      CX(ctrl, addrBase+(d-1))
+      H(addrBase+(d-1))
+      X(ancBase+(d-1))
+  else:
+    for 0 <= j < W:
+      if bit W-1-j of T[tOff+base]:
+        CX(ctrl, posBase+segStride·((W-1-j)/segLen)+posStride·((W-1-j) mod segLen))
+
+program:
+  X(ctrl)
+  unaryQROMCoh(d, W, addrBase, ancBase, posBase, posStride, ctrl, 0, 0, cb)

@@ -1,57 +1,38 @@
 /-
-  Exercise.FromQProg — ★★★★★ **THE `.qprog` FILE IS THE SOURCE, AND THE LEAN TERM IS ITS PARSE.**
+  Exercise.FromProg — ★★★★★ **THE `.prog` FILE IS THE SOURCE, AND THE LEAN TERM IS ITS PARSE.**
 
-  The owner's rule: the five parametric programs are FIXED in `Exercise/programs/*.qprog`, and Lean
-  may only PARSE them.  This module is what makes that literally true instead of aspirational.
-
-  ══════════════════════════════════════════════════════════════════════════════════════════════
-  WHAT WAS WRONG BEFORE
-  ══════════════════════════════════════════════════════════════════════════════════════════════
-  The dependency ran BACKWARDS.  `Exercise/Emit.lean`'s own header says it "regenerate[s] the
-  `.qprog` files FROM the canonical Lean terms" and calls them "a review surface".  So the Lean
-  term was the source of truth and the `.qprog` was an artefact of it; `Exercise/ParserCheck.lean`
-  then COMPARED the two.  A comparison keeps two copies in step — it does not make one of them the
-  source.
-
-  ══════════════════════════════════════════════════════════════════════════════════════════════
-  WHAT THIS DOES — `qprog_def`
-  ══════════════════════════════════════════════════════════════════════════════════════════════
-  `qprog_def name from "programs/DJ.qprog"` is a COMMAND that, at elaboration time:
-    1. reads the file (`IO.FS.readFile`, at the module's own elaboration),
-    2. runs `Exercise.Parser.parseFile` on it,
+  `prog_def dj from "programs/DJ.prog"` is a COMMAND that, at elaboration time:
+    1. reads the file,
+    2. runs `Exercise.Parser.parseChecked` on it — parse AND the declaration checks of
+       `Parser` §7, so a `q:` / `c:` / call-name violation is a RED BUILD, not a report,
     3. REFLECTS the resulting `Circ` back into a Lean term (`ToExpr`, below), and
     4. DECLARES `name : Circ` to be exactly that term.
-  A parse error is an ELABORATION ERROR, so a malformed `.qprog` is a red build.
 
   ⇒ `name` is not *compared to* the parse of the file — it **IS** the parse of the file.  There is
   no second copy that could drift, and every theorem about `name` is a theorem about what the
-  `.qprog` says.  That is the strongest form the toolchain permits, and it is stronger than the
-  gate it replaces.
+  `.prog` says.
 
-  ══════════════════════════════════════════════════════════════════════════════════════════════
-  ⚠ WHY NOT A `rfl` THEOREM OVER THE PARSER?  MEASURED, SO IT IS NOT RE-ATTEMPTED BLIND
-  ══════════════════════════════════════════════════════════════════════════════════════════════
-  Making `Exercise.Programs.dj = parseFile (include_str …)` a `rfl` theorem would need the KERNEL
-  to run the parser.  It very nearly works and is still not viable:
-    * `String.splitOn` does NOT reduce (`"a,b".splitOn "," = ["a","b"]` fails `rfl`) — that is the
-      UTF-8 positional API.  ⚠ An earlier note concluded from this that "Lean's String API does not
-      reduce", and that conclusion was TOO STRONG;
-    * `"abc".toList = ['a','b','c']` DOES reduce, and so does a structural `List Char` function —
-      so a parser rewritten over `List Char` WOULD be kernel-reducible in principle;
-    * but the COST is prohibitive: `src.toList.length = 592` on `DJ.qprog` alone needs
-      `maxRecDepth 4000000`, `maxHeartbeats 0`, and **~87 s**.  `Shor.qprog` is 6× larger, and that
-      is before parsing anything.
-  ⇒ Reflection at elaboration time (this module) is the right mechanism: the compiler runs the
-  parser once, fast, and the KERNEL only ever sees the finished `Circ` term.
+  ⚠ WHY NOT A `rfl` THEOREM OVER THE PARSER?  MEASURED, so it is not re-attempted blind.  Making
+  `Programs.dj = parseFile (include_str …)` a `rfl` theorem needs the KERNEL to run the parser.
+  `String.splitOn` does not reduce (the UTF-8 positional API); a `List Char` rewrite WOULD reduce,
+  but `src.toList.length = 592` on DJ alone already needs `maxRecDepth 4000000` and ~87 s, and
+  `Shor.prog` is 6× larger.  Reflection at elaboration time is the right mechanism: the compiler
+  runs the parser once, and the KERNEL only ever sees the finished `Circ`.
 
   ⚠ TRUST BOUNDARY, STATED PLAINLY.  What is trusted is `Exercise.Parser` and the `ToExpr`
-  instances below — the same code the old `#eval` gate trusted.  The difference is the DIRECTION:
-  a gate lets both sides exist and checks them; this makes one side the definition.
+  instances below.
+
+  ⚠⚠ TRANSITION ONLY — `legacy_qprog_def` / `legacy_qprog_env` read the SUPERSEDED `.qprog`
+  grammar through `Exercise.LegacyParser`.  They exist for exactly one purpose: to let
+  `Exercise/Programs.lean` prove the new `.prog` files parse to the SAME `Circ` as the old files
+  did, by `rfl`.  Both commands and `Exercise/LegacyParser.lean` are deleted once that check has
+  been run in CI.
 -/
 import Exercise.Parser
+import Exercise.LegacyParser
 import Lean
 
-namespace Exercise.FromQProg
+namespace Exercise.FromProg
 
 open Lean Lean.Elab
 open FormalRV.Shor.Program.GateLang
@@ -135,22 +116,22 @@ instance : ToExpr GadgetDef where
 /-! ## §2. THE COMMANDS -/
 
 open Lean.Elab.Command in
-/-- `qprog_def name from "programs/DJ.qprog"` — declare `name : Circ` AS THE PARSE of that file.
+/-- `prog_def name from "programs/DJ.prog"` — declare `name : Circ` AS THE PARSE of that file.
 
-    A parse error, or a missing file, is an elaboration error. -/
-syntax (name := qprogDef) "qprog_def " ident " from " str : command
+    A parse error, a failed declaration check, or a missing file, is an elaboration error. -/
+syntax (name := progDef) "prog_def " ident " from " str : command
 
 open Lean.Elab.Command in
-@[command_elab qprogDef]
-def elabQProgDef : CommandElab := fun stx => do
+@[command_elab progDef]
+def elabProgDef : CommandElab := fun stx => do
   match stx with
-  | `(qprog_def $nm:ident from $path:str) => do
+  | `(prog_def $nm:ident from $path:str) => do
       let p := path.getString
       let src ← liftM (m := IO) (IO.FS.readFile ("Exercise/" ++ p))
-      match Exercise.Parser.parseFile src with
-      | .error e => throwError s!"qprog_def: {p} FAILED TO PARSE — {e}"
-      | .ok (_, _, c) =>
-          let val := toExpr c
+      match Exercise.Parser.parseChecked src with
+      | .error e => throwError s!"prog_def: {p} REFUSED — {e}"
+      | .ok f =>
+          let val := toExpr f.prog
           liftTermElabM do
             -- ⚠ `addAndCompile`, NOT `addDecl`: `addDecl` installs the definition for the KERNEL
             --   only, with no compiler (LCNF) code.  Downstream `#eval`/`#guard` on these programs
@@ -165,26 +146,26 @@ def elabQProgDef : CommandElab := fun stx => do
               safety      := .safe })
   | _ => throwUnsupportedSyntax
 
-/-- `qprog_env name from "programs/DJ.qprog"` — declare `name : GadgetEnv` as the GADGET BLOCKS of
+/-- `prog_env name from "programs/DJ.prog"` — declare `name : GadgetEnv` as the GADGET BLOCKS of
     that file.
 
-    ★ WHY THIS EXISTS.  `qprog_def` takes only the `program` section and DISCARDS the file's
+    ★ WHY THIS EXISTS.  `prog_def` takes only the `program:` section and DISCARDS the file's
     `gadget` blocks, so on its own it leaves the gadget definitions sourced from Lean.  That gap is
     real and was caught by a negative control: editing `djOracle`'s body inside `DJ.qprog` did NOT
     move `qprog_def`'s output at all.  With both commands the WHOLE file is the source. -/
-syntax (name := qprogEnv) "qprog_env " ident " from " str : command
+syntax (name := progEnv) "prog_env " ident " from " str : command
 
 open Lean.Elab.Command in
-@[command_elab qprogEnv]
-def elabQProgEnv : CommandElab := fun stx => do
+@[command_elab progEnv]
+def elabProgEnv : CommandElab := fun stx => do
   match stx with
-  | `(qprog_env $nm:ident from $path:str) => do
+  | `(prog_env $nm:ident from $path:str) => do
       let p := path.getString
       let src ← liftM (m := IO) (IO.FS.readFile ("Exercise/" ++ p))
-      match Exercise.Parser.parseFile src with
-      | .error e => throwError s!"qprog_env: {p} FAILED TO PARSE — {e}"
-      | .ok (_, env, _) =>
-          let val := toExpr env
+      match Exercise.Parser.parseChecked src with
+      | .error e => throwError s!"prog_env: {p} REFUSED — {e}"
+      | .ok f =>
+          let val := toExpr f.env
           liftTermElabM do
             -- ⚠ `addAndCompile`, NOT `addDecl`: `addDecl` installs the definition for the KERNEL
             --   only, with no compiler (LCNF) code.  Downstream `#eval`/`#guard` on these programs
@@ -201,4 +182,62 @@ def elabQProgEnv : CommandElab := fun stx => do
               safety      := .safe })
   | _ => throwUnsupportedSyntax
 
-end Exercise.FromQProg
+/-! ## §3. ⚠⚠ TRANSITION SCAFFOLDING — the SUPERSEDED `.qprog` grammar
+
+These two commands read `Exercise/LegacyParser.lean`, a verbatim copy of the parser as it stood at
+commit `8f86c35b`.  Their ONLY consumer is `Exercise/Programs.lean` §0, which uses them to prove
+
+    Exercise.Programs.<p> = Exercise.Programs.legacy<P> := rfl
+
+i.e. that rewriting the five programs into the new grammar changed no `Circ` term and therefore
+invalidated no proof.  ⚠ DELETE THIS SECTION, both `.qprog` files and `Exercise/LegacyParser.lean`
+once that check has run green in CI — a transition check kept after the transition is scaffolding
+(`delete-scaffolding-theorems-after-using-them`). -/
+
+syntax (name := legacyQProgDef) "legacy_qprog_def " ident " from " str : command
+
+open Lean.Elab.Command in
+@[command_elab legacyQProgDef]
+def elabLegacyQProgDef : CommandElab := fun stx => do
+  match stx with
+  | `(legacy_qprog_def $nm:ident from $path:str) => do
+      let p := path.getString
+      let src ← liftM (m := IO) (IO.FS.readFile ("Exercise/" ++ p))
+      match Exercise.LegacyParser.parseFile src with
+      | .error e => throwError s!"legacy_qprog_def: {p} FAILED TO PARSE — {e}"
+      | .ok (_, _, c) =>
+          let val := toExpr c
+          liftTermElabM do
+            Lean.addAndCompile (.defnDecl {
+              name        := (← getCurrNamespace) ++ nm.getId
+              levelParams := []
+              type        := mkConst ``Circ
+              value       := val
+              hints       := .abbrev
+              safety      := .safe })
+  | _ => throwUnsupportedSyntax
+
+syntax (name := legacyQProgEnv) "legacy_qprog_env " ident " from " str : command
+
+open Lean.Elab.Command in
+@[command_elab legacyQProgEnv]
+def elabLegacyQProgEnv : CommandElab := fun stx => do
+  match stx with
+  | `(legacy_qprog_env $nm:ident from $path:str) => do
+      let p := path.getString
+      let src ← liftM (m := IO) (IO.FS.readFile ("Exercise/" ++ p))
+      match Exercise.LegacyParser.parseFile src with
+      | .error e => throwError s!"legacy_qprog_env: {p} FAILED TO PARSE — {e}"
+      | .ok (_, env, _) =>
+          let val := toExpr env
+          liftTermElabM do
+            Lean.addAndCompile (.defnDecl {
+              name        := (← getCurrNamespace) ++ nm.getId
+              levelParams := []
+              type        := mkApp (mkConst ``List [levelZero]) (mkConst ``GadgetDef)
+              value       := val
+              hints       := .abbrev
+              safety      := .safe })
+  | _ => throwUnsupportedSyntax
+
+end Exercise.FromProg

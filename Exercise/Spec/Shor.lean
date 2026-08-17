@@ -79,7 +79,7 @@
   exact repair recipe.  `shorSpec` therefore remains uninhabitable — but the blocker has moved from
   the `N` column to the `R` column, and it is now a compiled fact on both.
 -/
-import Exercise.Emit
+import Exercise.GadgetLibrary
 import Exercise.Spec.Norm
 import FormalRV.Shor.VerifiedShor.RelaxedSetting
 
@@ -105,9 +105,9 @@ name evaluates to `0` and silently empties a loop"* is visible in `W`, not hidde
 def look (env : VarEnv) (s : String) : Nat := (GExpr.var s).eval env
 
 /-- Where `Exercise.Programs.shor`'s `call`s resolve.  CITED, not restated:
-`Exercise.Emit.fullEnv` (`Exercise/Emit.lean:63`) is the single environment the `.qprog` emitter,
+`Exercise.GadgetLibrary.fullEnv` (`Exercise/Emit.lean:63`) is the single environment the `.qprog` emitter,
 `ParserCheck` and this spec all use. -/
-def shorGenv : GadgetEnv := Exercise.Emit.fullEnv
+def shorGenv : GadgetEnv := Exercise.GadgetLibrary.fullEnv
 
 /-- No array parameters: vanilla Shor reads no table (contrast `§4 Lookup`). -/
 def shorAenv : ArrEnv := []
@@ -947,7 +947,7 @@ theorem shorSpec_carries_the_circuit
     (hR : shor_R_holds) (hRd : shor_R_depth_holds) (hN : shor_N_moves_holds)
     (hNf : shor_N_refuted) :
     (shorSpec hLow hLoops hS hA hR hRd hN hNf).prog = Exercise.Programs.shor
-      ∧ (shorSpec hLow hLoops hS hA hR hRd hN hNf).genv = Exercise.Emit.fullEnv :=
+      ∧ (shorSpec hLow hLoops hS hA hR hRd hN hNf).genv = Exercise.GadgetLibrary.fullEnv :=
   ⟨rfl, rfl⟩
 
 /-! ════════════════════════════════════════════════════════════════════════════════════════════

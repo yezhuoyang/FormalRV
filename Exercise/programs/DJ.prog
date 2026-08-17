@@ -1,0 +1,26 @@
+# Deutsch-Jozsa, parametric in n.  Spec: Exercise/SPECS.md §1.  Maths: TUTORIAL.tex §1.
+# Wires: inputs [0,n), target n.  Outcome records [rec, rec+n).
+# SELF-CONTAINED: the oracle is DEFINED below.  f_a(x) = a·x mod 2 is a linear functional on
+# F_2^n, hence CONSTANT iff a = 0 and BALANCED iff a != 0.  There is no `prim` and no opaque box.
+params  n, a, rec
+qubits  rec + n
+records 1
+
+gadget djOracle[q: n+1](n, a):
+  for 0 <= i < n:
+    if bit i of a:
+      CX(i, n)
+
+program:
+  for 0 <= i < n:
+    H(i)
+  X(n)
+  H(n)
+  djOracle(n, a)
+  for 0 <= i < n:
+    H(i)
+  for 0 <= i < n:
+    measure i
+    when i:
+      CX(i, rec+i)
+      X(i)
