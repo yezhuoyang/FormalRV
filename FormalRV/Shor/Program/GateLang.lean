@@ -67,14 +67,31 @@ def GExpr.eval (env : VarEnv) (aenv : ArrEnv := []) : GExpr → Nat
       | some p => p.2 (i.eval env aenv)
       | none   => 0
 
-/-- Render, parenthesizing `+`/`-` under a tighter operator. -/
+/-- Is this node an `add`/`sub`?  Used to parenthesize a RIGHT operand of `+`/`-`. -/
+private def GExpr.isAddSub : GExpr → Bool
+  | .add _ _ | .sub _ _ => true
+  | _                   => false
+
+/-- Render, parenthesizing `+`/`-` under a tighter operator.
+
+⚠⚠ THE RIGHT OPERAND OF `+`/`-` MUST BE PARENTHESIZED WHEN IT IS ITSELF `+`/`-`.
+`+`/`-` read LEFT-associatively, so without this `add a (sub b c)` and `sub (add a b) c` BOTH
+printed `a+b-c` — two different trees, one string.  That is not cosmetic: `Nat` subtraction
+TRUNCATES, so at `b = 0` the readings are `a` and `a-1`.  A wire index silently off by one, and
+invisible in the printed circuit.
+
+Found 2026-08-14 by the `Exercise/` round-trip harness, which could not read the shipped library
+back.  The sibling index language already did this correctly — see
+`FormalRV/QEC/Parametric/RenderCheck.lean:185-186`, pinning `A - (t + 1)` against `A - t + 1`. -/
 def GExpr.prettyP (paren : Bool) : GExpr → String
   | .var s   => s
   | .lit n   => toString n
-  | .add (.lit 0) b => b.prettyP paren          -- display-only: drop `0 +`
-  | .add a (.lit 0) => a.prettyP paren          -- display-only: drop `+ 0`
-  | .add a b => (if paren then "(" else "") ++ a.prettyP false ++ "+" ++ b.prettyP false ++ (if paren then ")" else "")
-  | .sub a b => (if paren then "(" else "") ++ a.prettyP false ++ "-" ++ b.prettyP false ++ (if paren then ")" else "")
+  -- ⚠ NO `+ 0` / `0 +` SIMPLIFICATION.  It was display-only and it made `x+0` and `x` print
+  -- identically — harmless arithmetically (0 is a unit) but it broke faithful round-tripping:
+  -- `Exercise/`'s harness could not read `encodeAdapter` back, because its index really is
+  -- `… + 0`.  A printer that hides structure misleads its reader; the extra `+0` is the price.
+  | .add a b => (if paren then "(" else "") ++ a.prettyP false ++ "+" ++ b.prettyP b.isAddSub ++ (if paren then ")" else "")
+  | .sub a b => (if paren then "(" else "") ++ a.prettyP false ++ "-" ++ b.prettyP b.isAddSub ++ (if paren then ")" else "")
   | .mul a b => (if paren then "(" else "") ++ a.prettyP true ++ "·" ++ b.prettyP true ++ (if paren then ")" else "")
   | .div a b => (if paren then "(" else "") ++ a.prettyP true ++ "/" ++ b.prettyP true ++ (if paren then ")" else "")
   | .pow a b => a.prettyP true ++ "^(" ++ b.prettyP false ++ ")"
@@ -99,6 +116,20 @@ def GExpr.arrSyms : GExpr → List String
   | .var _ | .lit _ => []
   | .add a b | .sub a b | .mul a b | .div a b | .pow a b | .mod a b => a.arrSyms ++ b.arrSyms
   | .idx n i => n :: i.arrSyms
+
+namespace GExpr
+/-- Capture-free substitution of parameters in an index expression. -/
+def subst (σ : List (String × GExpr)) : GExpr → GExpr
+  | .var s   => match σ.find? (fun p => p.1 == s) with | some p => p.2 | none => .var s
+  | .lit n   => .lit n
+  | .add a b => .add (a.subst σ) (b.subst σ)
+  | .sub a b => .sub (a.subst σ) (b.subst σ)
+  | .mul a b => .mul (a.subst σ) (b.subst σ)
+  | .div a b => .div (a.subst σ) (b.subst σ)
+  | .pow a b => .pow (a.subst σ) (b.subst σ)
+  | .mod a b => .mod (a.subst σ) (b.subst σ)
+  | .idx n i => .idx n (i.subst σ)
+end GExpr
 
 /-- Predicates over PARAMETERS (not qubit values): the repo's gadget definitions branch on the bits
     of a constant (`cond (c.testBit n) …`) and on `c = 0`, so the language must express that. -/
@@ -133,6 +164,192 @@ def GPred.arrSyms : GPred → List String
   | .testBit c n => c.arrSyms ++ n.arrSyms
   | .isZero e | .nonzero e => e.arrSyms
 
+/-! ## §1b. WIRE MAPS — where a callee's local wires land in the caller's wire space
+
+★★ A PLACEMENT IS A MAP, NOT AN OFFSET.  `Circ.embed` places a circuit at a CONTIGUOUS offset;
+that is ONE map (`MapExpr.shift`) and it cannot express `pair(x,y)` — the bit-reversal swap of the
+inverse QFT — or `stride(s,a)` — the MeasAdder interleave — at all.  So `Circ.call` carries a
+`MapExpr` FIELD (§2): the call site says exactly where the callee's local wires go, and
+`Circ.place` COMPOSES maps instead of re-deriving an offset.  `shift` gets no privileged syntax.
+
+⚠ WHY THE PLACEMENT CANNOT LIVE IN `args`.  A gadget call's arguments are NOT uniformly wire
+indices: `call "MAJ" [q+2k, q+2k+1, q+2k+2]` passes three WIRES while `call "modMulConst"
+[bits, N, a]` passes a width, a modulus and a residue.  Nothing in the argument list distinguishes
+them, so remapping the arguments would corrupt the constants and not remapping them would leave the
+wires unplaced.  With the map on the NODE, `args` is parameters-only and remapping a call is
+composition of two maps with no traversal of `args` at all. -/
+
+/-- The bound LOCAL INDEX of a wire map: `shift(a)` is `gen (add (var a) (var #i))`.  A map body is
+    an ordinary `GExpr`, so map application is `GExpr.subst` and no new expression language exists.
+    `#` cannot occur in a surface identifier, so `#i` is unforgeable from program text. -/
+def idxVar : String := "#i"
+
+/-- **Structurally closed**: no variables, no array parameters.  Conservative on purpose (an `idx`
+    node is rejected outright), and structural so `closedE_eval` is a four-line induction.  A
+    `table` map may only be applied to a closed index expression — see `MapExpr`. -/
+def closedE : GExpr → Bool
+  | .var _ => false
+  | .lit _ => true
+  | .add a b | .sub a b | .mul a b | .div a b | .pow a b | .mod a b => closedE a && closedE b
+  | .idx _ _ => false
+
+/-- A closed expression means the same thing in every environment. -/
+theorem closedE_eval : ∀ (e : GExpr), closedE e = true →
+    ∀ (env : VarEnv) (aenv : ArrEnv), e.eval env aenv = e.eval [] [] := by
+  intro e
+  induction e with
+  | var s => intro h; simp [closedE] at h
+  | lit n => intro _ env aenv; rfl
+  | add a b iha ihb =>
+      intro h env aenv
+      simp only [closedE, Bool.and_eq_true] at h
+      simp only [GExpr.eval, iha h.1 env aenv, ihb h.2 env aenv]
+  | sub a b iha ihb =>
+      intro h env aenv
+      simp only [closedE, Bool.and_eq_true] at h
+      simp only [GExpr.eval, iha h.1 env aenv, ihb h.2 env aenv]
+  | mul a b iha ihb =>
+      intro h env aenv
+      simp only [closedE, Bool.and_eq_true] at h
+      simp only [GExpr.eval, iha h.1 env aenv, ihb h.2 env aenv]
+  | div a b iha ihb =>
+      intro h env aenv
+      simp only [closedE, Bool.and_eq_true] at h
+      simp only [GExpr.eval, iha h.1 env aenv, ihb h.2 env aenv]
+  | pow a b iha ihb =>
+      intro h env aenv
+      simp only [closedE, Bool.and_eq_true] at h
+      simp only [GExpr.eval, iha h.1 env aenv, ihb h.2 env aenv]
+  | mod a b iha ihb =>
+      intro h env aenv
+      simp only [closedE, Bool.and_eq_true] at h
+      simp only [GExpr.eval, iha h.1 env aenv, ihb h.2 env aenv]
+  | idx n i ih => intro h; simp [closedE] at h
+
+/-- A map BODY, in the bound local index `#i`.
+
+    TWO shapes, not three: an affine map like `shift(a)` or `stride(s,a)` is a `gen` whose shape a
+    checker RECOGNISES rather than a constructor of its own.
+
+    `table` exists because `pair(x,y)(i) = if i = 0 then x else y` is NOT a `GExpr` — `GExpr` has no
+    conditional, and encoding it as `x·(1-i) + y·i` would rely on `Nat` truncation.  A `table` map
+    may only be applied to a CLOSED index expression; `apply` returns `none` otherwise rather than
+    silently selecting entry 0. -/
+inductive MapExpr where
+  | gen (e : GExpr)
+  | table (es : List GExpr)
+deriving Repr, DecidableEq, Inhabited
+
+namespace MapExpr
+
+/-- Substitute the map's PARAMETERS (never `#i`, which is a binder here). -/
+def subst (σ : List (String × GExpr)) : MapExpr → MapExpr
+  | .gen e    => .gen (e.subst (σ.filter (fun p => p.1 != idxVar)))
+  | .table es => .table (es.map (fun e => e.subst (σ.filter (fun p => p.1 != idxVar))))
+
+/-- Free variables of a map body (`#i` is bound). -/
+def freeVars (bound : List String) : MapExpr → List String
+  | .gen e    => e.freeVars (idxVar :: bound)
+  | .table es => (es.map (fun e => e.freeVars bound)).flatten
+
+/-- Array parameters a map body references. -/
+def arrSyms : MapExpr → List String
+  | .gen e    => e.arrSyms
+  | .table es => (es.map GExpr.arrSyms).flatten
+
+/-- **Apply the map to a local wire expression** — `GExpr.subst`, reused verbatim for `gen`.
+    `none` means a `table` met a wire expression that is not closed. -/
+def apply : MapExpr → GExpr → Option GExpr
+  | .gen e,    a => some (e.subst [(idxVar, a)])
+  | .table es, a =>
+      if closedE a then
+        match es[a.eval [] []]? with
+        | some e => some e
+        | none   => none
+      else none
+
+/-- Reference meaning of a map: local index ↦ global wire. -/
+def evalAt (env : VarEnv) (aenv : ArrEnv) : MapExpr → Nat → Nat
+  | .gen e,    i => e.eval ((idxVar, i) :: env) aenv
+  | .table es, i => match es[i]? with
+                    | some e => e.eval env aenv
+                    | none   => 0
+
+/-- Render. -/
+def pretty : MapExpr → String
+  | .gen e    => "i ↦ " ++ e.pretty
+  | .table es => "[" ++ String.intercalate ", " (es.map GExpr.pretty) ++ "]"
+
+/-- **THE IDENTITY PLACEMENT** — `i ↦ i`.  Every call that is not deliberately placed carries this,
+    written out: there is no default and no shim, so a call whose placement was never considered is
+    visible in the source rather than absent from it. -/
+protected def idM : MapExpr := .gen (.var idxVar)
+
+/-- `shift(a)(i) = a + i` — the contiguous placement, ONE map among many.  This is exactly what
+    `Circ.embed a` does to a GROUND circuit, and `place_shift_is_wireShift` proves it. -/
+def shift (a : GExpr) : MapExpr := .gen (.add a (.var idxVar))
+
+/-- `pair(x,y)(i) = if i = 0 then x else y` — the bit-reversal swap's placement. -/
+def pair (x y : GExpr) : MapExpr := .table [x, y]
+
+/-- `stride(s,a)(i) = s·i + a` — the interleaved layout. -/
+def stride (s a : GExpr) : MapExpr := .gen (.add (.mul s (.var idxVar)) a)
+
+/-- Is this SYNTACTICALLY the identity `i ↦ #i`?  Deliberately syntactic and not an analysis: it is
+    read on a `rfl` path (`expand1`), and `isId_apply` proves the one fact it is used for. -/
+def isId : MapExpr → Bool
+  | .gen (.var s) => s == idxVar
+  | _             => false
+
+/-- Compose a table entrywise through an outer map. -/
+private def compTable (o : MapExpr) : List GExpr → Option (List GExpr)
+  | []      => some []
+  | e :: es => match o.apply e, compTable o es with
+               | some e', some es' => some (e' :: es')
+               | _,       _        => none
+
+/-- **COMPOSITION, outer-then-inner**: `comp o i` is the map `x ↦ o (i x)`.  This is what makes a
+    placement compose instead of an offset accumulate — it is `apply` on the inner map's BODY with
+    `#i` left free, so there is no new function here. -/
+def comp (o : MapExpr) : MapExpr → Option MapExpr
+  | .gen e    => (o.apply e).map MapExpr.gen
+  | .table es => (compTable o es).map MapExpr.table
+
+/-! ### `comp` through a `gen` outer map is TOTAL
+
+`comp` returns `Option` because a `table` OUTER map has no entry at a symbolic index.  A `gen`
+outer map — and `shift o` is one — never fails, so a normaliser that post-composes a shift needs no
+fallback and therefore cannot silently drop a placement.  That is proved here rather than assumed:
+`Circ.place`'s `embed` arm and `Exercise/Core/Programs2.wireShiftC` both rely on it. -/
+
+private theorem compTable_gen_isSome (e : GExpr) : ∀ (es : List GExpr),
+    (compTable (MapExpr.gen e) es).isSome = true := by
+  intro es
+  induction es with
+  | nil => rfl
+  | cons a as ih =>
+      cases hc : compTable (MapExpr.gen e) as with
+      | none   => rw [hc] at ih; exact absurd ih (by simp)
+      | some l => simp [compTable, apply, hc]
+
+/-- **Composition through a `gen` outer map always succeeds.** -/
+theorem gen_comp_isSome (e : GExpr) : ∀ (m : MapExpr), ((MapExpr.gen e).comp m).isSome = true := by
+  intro m
+  cases m with
+  | gen e' => rfl
+  | table es =>
+      have ih := compTable_gen_isSome e es
+      cases hc : compTable (MapExpr.gen e) es with
+      | none   => rw [hc] at ih; exact absurd ih (by simp)
+      | some l => simp [comp, hc]
+
+/-- **Post-compose a SHIFT, TOTALLY.**  `shift o` is a `gen` map, so `gen_comp_isSome` discharges
+    the `Option` and no fallback exists to drop the placement into. -/
+def shiftAfter (o : GExpr) (m : MapExpr) : MapExpr :=
+  ((MapExpr.shift o).comp m).get (gen_comp_isSome _ m)
+
+end MapExpr
+
 /-- The general parametric quantum-circuit language. Directly recursive ⇒ `Repr` derives.
 
     Eighteen constructors. The reversible leaves (`X`/`CX`/`CCX`) mirror the repo's `Gate` IR
@@ -161,9 +378,20 @@ inductive Circ where
       (`basisDefined`, `reverseOk`, `cost?`, `toGate?`) REFUSES it, so it can never read as a
       silent identity or a silent zero cost. -/
   | prim (name : String) (args : List GExpr)
-  /-- A call to a GADGET defined in the gadget environment (e.g. `call "cAddModN" [bits,q,N,c,…]`).
-      Keeps programs readable at gadget level; `expand` inlines it to elementary gates. -/
-  | call (name : String) (args : List GExpr)
+  /-- A call to a GADGET defined in the gadget environment, WITH ITS PLACEMENT
+      (e.g. `call "cAddModN" [bits,q,N,c,…] MapExpr.idM`).  Keeps programs readable at gadget
+      level; `expand` inlines it to elementary gates, applying `place` to the inlined body.
+
+      ★★ `place` IS MANDATORY AND HAS NO DEFAULT.  A defaulted field or a `def`-shim would keep
+      every existing `.call n args` PATTERN compiling while silently narrowing it to the identity
+      placement — and the tree has catch-all arms (`Circ.noCall`'s `| _ => true`,
+      `Circ.classicalOK`, `Circ.basisDefined`, `Circ.reverseOk`) that would then certify a PLACED
+      call as "fully expanded to primitives".  With no default every stale site is a hard error.
+
+      ★ THIS IS WHAT LETS AN OPAQUE CALL BE PLACED AT ALL.  A map is otherwise realised by
+      SUBSTITUTING into the callee's body; an un-expanded call has no body here, so before this
+      field the only placement an un-expanded call admitted was the identity. -/
+  | call (name : String) (args : List GExpr) (place : MapExpr)
   /-- `body`, all controlled by qubit `control`. -/
   | ctrl (control : GExpr) (body : Circ)
   /-- **Register embedding**: run `body` with every qubit index shifted up by `off`. This is the
@@ -246,7 +474,7 @@ def Circ.applyNat (env : List (String × Nat)) : Circ → (Nat → Bool) → (Na
   | .cif _ _,    f => f   -- ditto
   | .inv _,      f => f   -- no meaning until `instantiate`
   | .prim _ _,   f => f
-  | .call _ _,   f => f   -- a call has no meaning until inlined: semantics = `applyNat ∘ expand`
+  | .call _ _ _,   f => f   -- a call has no meaning until inlined: semantics = `applyNat ∘ expand`
   | .ctrl c b,   f => if f (c.eval env) then b.applyNat env f else f
   | .embed o b,  f =>
       let d := o.eval env
@@ -292,7 +520,7 @@ def Circ.toGate (env : List (String × Nat)) : Circ → FormalRV.Framework.Gate
   | .cif _ _     => .I
   | .inv _       => .I
   | .prim _ _    => .I
-  | .call _ _    => .I
+  | .call _ _ _    => .I
   | .ctrl _ b    => b.toGate env
   | .embed o b   => gateShift (o.eval env) (b.toGate env)
   | .ite p a b   => if p.eval env then a.toGate env else b.toGate env
@@ -314,12 +542,19 @@ def Circ.render (ind : String) : Circ → List String
   | .CX a b      => [ind ++ "CX(" ++ a.pretty ++ ", " ++ b.pretty ++ ")"]
   | .CCX a b c   => [ind ++ "CCX(" ++ a.pretty ++ ", " ++ b.pretty ++ ", " ++ c.pretty ++ ")"]
   | .H q         => [ind ++ "H(" ++ q.pretty ++ ")"]
-  | .Rz q k      => [ind ++ "Rz(" ++ q.pretty ++ ", -π/2^" ++ k.pretty ++ ")"]
+  -- ⚠ `k.prettyP true`, not `k.pretty`: a compound angle index printed bare gives `-π/2^i-t`,
+  -- which reads as `(2^i)-t`.  Same ambiguity class as `GExpr.prettyP`'s right operand.
+  | .Rz q k      => [ind ++ "Rz(" ++ q.pretty ++ ", -π/2^" ++ k.prettyP true ++ ")"]
   | .measure q c => [ind ++ "measure(" ++ q.pretty ++ ") → c[" ++ c.pretty ++ "]"]
   | .cif c b     => (ind ++ "if c[" ++ c.pretty ++ "]:") :: Circ.render (ind ++ "  ") b
   | .inv b       => (ind ++ "reverse:") :: Circ.render (ind ++ "  ") b
   | .prim n args => [ind ++ n ++ "(" ++ String.intercalate ", " (args.map GExpr.pretty) ++ ")"]
-  | .call n args => [ind ++ n ++ "(" ++ String.intercalate ", " (args.map GExpr.pretty) ++ ")"]
+  -- ⚠ THE PLACEMENT PRINTS.  `@ (i ↦ …)` is suppressed ONLY for the identity, which is the
+  -- absence of a placement; every other map is written out, because a printer that hides where a
+  -- gadget was put is the same defect class as `GExpr.prettyP`'s dropped `+ 0`.
+  | .call n args m =>
+      [ind ++ n ++ "(" ++ String.intercalate ", " (args.map GExpr.pretty) ++ ")"
+        ++ (if m.isId then "" else " @ (" ++ m.pretty ++ ")")]
   | .ctrl c b    => (ind ++ "controlled by qubit " ++ c.pretty ++ ":") :: Circ.render (ind ++ "  ") b
   | .embed o b   => (ind ++ "at offset " ++ o.pretty ++ ":") :: Circ.render (ind ++ "  ") b
   | .ite p a .skip => (ind ++ "if " ++ p.pretty ++ ":") :: Circ.render (ind ++ "  ") a
@@ -327,8 +562,12 @@ def Circ.render (ind : String) : Circ → List String
   | .ite p a b   => ((ind ++ "if " ++ p.pretty ++ ":") :: Circ.render (ind ++ "  ") a)
                       ++ ((ind ++ "else:") :: Circ.render (ind ++ "  ") b)
   | .seq a b     => Circ.render ind a ++ Circ.render ind b
+  -- ⚠ `forH`, not `for`: `forRangeH` and `forRange` are DIFFERENT terms (head- vs tail-nested
+  -- `seq`) and printed identically before 2026-08-14, so a printed circuit could not be read back.
+  -- They are semantically equal (same unitary, same cost — proved in `Exercise/`), but a PRINTER
+  -- must still distinguish them or the text is not a faithful record of the term.
   | .forRangeH v lo hi b =>
-      (ind ++ "for " ++ v ++ " in " ++ lo.pretty ++ " ..< " ++ hi.pretty ++ " do")
+      (ind ++ "forH " ++ v ++ " in " ++ lo.pretty ++ " ..< " ++ hi.pretty ++ " do")
         :: Circ.render (ind ++ "  ") b
   | .forRangeDown v hi b =>
       (ind ++ "for " ++ v ++ " = " ++ hi.pretty ++ "-1 down to 0 do")
@@ -345,20 +584,6 @@ def Circ.pretty (c : Circ) : String := String.intercalate "\n" (c.render "")
 A program stays READABLE by calling gadgets (`call "cAddModN" [...]`) while every gadget is
 *defined* in a `GadgetEnv`. `expand` inlines calls down to elementary gates, so the readable
 program and the fully-expanded circuit are the same object by construction. -/
-
-namespace GExpr
-/-- Capture-free substitution of parameters in an index expression. -/
-def subst (σ : List (String × GExpr)) : GExpr → GExpr
-  | .var s   => match σ.find? (fun p => p.1 == s) with | some p => p.2 | none => .var s
-  | .lit n   => .lit n
-  | .add a b => .add (a.subst σ) (b.subst σ)
-  | .sub a b => .sub (a.subst σ) (b.subst σ)
-  | .mul a b => .mul (a.subst σ) (b.subst σ)
-  | .div a b => .div (a.subst σ) (b.subst σ)
-  | .pow a b => .pow (a.subst σ) (b.subst σ)
-  | .mod a b => .mod (a.subst σ) (b.subst σ)
-  | .idx n i => .idx n (i.subst σ)
-end GExpr
 
 namespace GPred
 /-- Substitute parameters in a predicate. -/
@@ -381,7 +606,9 @@ def Circ.substE (σ : List (String × GExpr)) : Circ → Circ
   | .cif c b     => .cif (c.subst σ) (b.substE σ)
   | .inv b       => .inv (b.substE σ)
   | .prim n args => .prim n (args.map (fun e => e.subst σ))
-  | .call n args => .call n (args.map (fun e => e.subst σ))
+  -- ⚠ THE MAP IS SUBSTITUTED TOO: a placement mentions the CALLER's parameters
+  -- (`shift(m)`), so leaving it alone would freeze a stale `m` into the placed call.
+  | .call n args m => .call n (args.map (fun e => e.subst σ)) (m.subst σ)
   | .ctrl c b    => .ctrl (c.subst σ) (b.substE σ)
   | .embed o b   => .embed (o.subst σ) (b.substE σ)
   | .ite p a b   => .ite (p.subst σ) (a.substE σ) (b.substE σ)
@@ -392,6 +619,68 @@ def Circ.substE (σ : List (String × GExpr)) : Circ → Circ
       .forRangeH v (lo.subst σ) (hi.subst σ) (b.substE (σ.filter (fun p => p.1 != v)))
   | .forRangeDown v hi b =>
       .forRangeDown v (hi.subst σ) (b.substE (σ.filter (fun p => p.1 != v)))
+
+/-- **PLACE a circuit through a wire map** — the generalisation of `Circ.embed` from a contiguous
+    offset to an arbitrary `MapExpr`, as a FUNCTION rather than a constructor.
+
+    ⚠ THIS IS NOT `Circ.substE`.  `substE` is SLOT-BLIND: it rewrites every `GExpr` field of every
+    node with the same substitution, so it would remap `Rz q k`'s ANGLE index and `forRange`'s
+    BOUNDS as if they were wires.  `place` touches wire slots only — `Rz`'s `k` and every loop
+    bound and predicate are left alone — which is possible because `Circ` keeps them in separate
+    fields even though it does not distinguish them by type.
+
+    ⚠ IT IS PARTIAL, AND THE TWO REFUSALS ARE THE HONEST ONES:
+      * `prim n args` — a primitive's arguments mix wires with parameters exactly as a call's do,
+        and `prim` has no placement field, so there is nothing to compose into.  Refused rather
+        than remapped (which would corrupt the parameters) or ignored (which would drop the
+        placement — the defect this whole field exists to remove).
+      * a `table` map met by a non-closed wire expression — `MapExpr.apply`'s own refusal.
+    A `call` is NOT a refusal any more: its placement field takes the composition.
+
+    ⚠ `embed` IS CONSUMED, not preserved: `place m (embed o b)` is `place (m ∘ shift o) b`.  An
+    `embed` under a map cannot be kept, because `m` acts on the outer wire space and `embed o` maps
+    inner to outer — keeping both would need `m` to commute with the shift, which no map does in
+    general. -/
+def Circ.place : MapExpr → Circ → Option Circ
+  | _, .skip        => some .skip
+  | m, .X q         => (m.apply q).map Circ.X
+  | m, .H q         => (m.apply q).map Circ.H
+  | m, .CX a b      => match m.apply a, m.apply b with
+                       | some a', some b' => some (.CX a' b')
+                       | _,       _       => none
+  | m, .CCX a b c   => match m.apply a, m.apply b, m.apply c with
+                       | some a', some b', some c' => some (.CCX a' b' c')
+                       | _,       _,       _       => none
+  -- ⚠ `k` IS NOT A WIRE.  The rotation index is a parameter slot; mapping it is the
+  -- `Rz 5 8`-instead-of-`Rz 5 3` corruption a slot-blind traversal produces.
+  | m, .Rz q k      => (m.apply q).map (fun q' => .Rz q' k)
+  | m, .measure q c => match m.apply q, m.apply c with
+                       | some q', some c' => some (.measure q' c')
+                       | _,       _       => none
+  | m, .cif c b     => match m.apply c, Circ.place m b with
+                       | some c', some b' => some (.cif c' b')
+                       | _,       _       => none
+  | m, .ctrl c b    => match m.apply c, Circ.place m b with
+                       | some c', some b' => some (.ctrl c' b')
+                       | _,       _       => none
+  | _, .prim _ _    => none
+  -- ★ THE POINT OF THE FIELD: an OPAQUE call is placed by COMPOSING maps.  No body is needed and
+  -- nothing is dropped, which is what `Circ.embed` over a `call` could not do.
+  | m, .call n args p => (m.comp p).map (fun p' => .call n args p')
+  | m, .embed o b   => match m.comp (MapExpr.shift o) with
+                       | some m' => Circ.place m' b
+                       | none    => none
+  | m, .inv b       => (Circ.place m b).map Circ.inv
+  | m, .ite p a b   => match Circ.place m a, Circ.place m b with
+                       | some a', some b' => some (.ite p a' b')
+                       | _,       _       => none
+  | m, .seq a b     => match Circ.place m a, Circ.place m b with
+                       | some a', some b' => some (.seq a' b')
+                       | _,       _       => none
+  -- ⚠ BOUNDS ARE NOT WIRES; only the body is placed.
+  | m, .forRange v lo hi b  => (Circ.place m b).map (Circ.forRange v lo hi)
+  | m, .forRangeH v lo hi b => (Circ.place m b).map (Circ.forRangeH v lo hi)
+  | m, .forRangeDown v hi b => (Circ.place m b).map (Circ.forRangeDown v hi)
 
 /-- A named gadget: formal parameters + body. -/
 structure GadgetDef where
@@ -410,10 +699,15 @@ def GadgetEnv.find (genv : GadgetEnv) (n : String) : Option GadgetDef :=
 
 /-- Inline every call ONE level, structurally. -/
 def Circ.expand1 (genv : GadgetEnv) : Circ → Circ
-  | .call n args =>
+  | .call n args m =>
       match genv.find n with
-      | some d => d.body.substE (d.params.zip args)
-      | none   => .call n args
+      | some d =>
+          let body := d.body.substE (d.params.zip args)
+          -- ★ THE PLACEMENT IS REALISED HERE, and ONLY here — inlining is what turns a map on a
+          -- call into wire indices.  At the identity the body is returned untouched, so every
+          -- program written before `place` existed expands to exactly the term it always did.
+          if m.isId then body else (Circ.place m body).getD (.call n args m)
+      | none   => .call n args m
   | .ctrl c b    => .ctrl c (b.expand1 genv)
   | .cif c b     => .cif c (b.expand1 genv)
   | .inv b       => .inv (b.expand1 genv)
@@ -438,7 +732,7 @@ def Circ.expand (genv : GadgetEnv) : Nat → Circ → Circ
 /-- Does an un-inlined `call` remain?  (`Circ.noCall` is defined further down this file; the
     partial evaluator needs the test earlier, to stop at its fixpoint.) -/
 def Circ.hasCall : Circ → Bool
-  | .call _ _        => true
+  | .call _ _ _        => true
   | .cif _ b | .ctrl _ b | .embed _ b | .inv b => b.hasCall
   | .ite _ a b | .seq a b => a.hasCall || b.hasCall
   | .forRange _ _ _ b | .forRangeH _ _ _ b => b.hasCall
@@ -458,10 +752,12 @@ def Circ.hasCall : Circ → Bool
     otherwise both branches are kept. Loop binders are NOT added to `known`, so a guard depending
     on the loop index is correctly left symbolic for `CostExpr.iteE` to defer. -/
 def Circ.peval1 (genv : GadgetEnv) (aenv : ArrEnv) (known : VarEnv) : Circ → Circ
-  | .call n args =>
+  | .call n args m =>
       match genv.find n with
-      | some d => d.body.substE (d.params.zip args)
-      | none   => .call n args
+      | some d =>
+          let body := d.body.substE (d.params.zip args)
+          if m.isId then body else (Circ.place m body).getD (.call n args m)
+      | none   => .call n args m
   | .ite p a b   =>
       if (p.freeVars (known.map (·.1))).isEmpty then
         (if p.eval known aenv then a.peval1 genv aenv known else b.peval1 genv aenv known)
@@ -495,17 +791,19 @@ def Circ.renderG (genv : GadgetEnv) (ind : String) : Circ → List String
   | .CX a b      => [ind ++ "CX(" ++ a.pretty ++ ", " ++ b.pretty ++ ")"]
   | .CCX a b c   => [ind ++ "CCX(" ++ a.pretty ++ ", " ++ b.pretty ++ ", " ++ c.pretty ++ ")"]
   | .H q         => [ind ++ "H(" ++ q.pretty ++ ")"]
-  | .Rz q k      => [ind ++ "Rz(" ++ q.pretty ++ ", -π/2^" ++ k.pretty ++ ")"]
+  -- ⚠ `k.prettyP true`, not `k.pretty`: a compound angle index printed bare gives `-π/2^i-t`,
+  -- which reads as `(2^i)-t`.  Same ambiguity class as `GExpr.prettyP`'s right operand.
+  | .Rz q k      => [ind ++ "Rz(" ++ q.pretty ++ ", -π/2^" ++ k.prettyP true ++ ")"]
   | .measure q c => [ind ++ "measure(" ++ q.pretty ++ ") → c[" ++ c.pretty ++ "]"]
   | .cif c b     => (ind ++ "if c[" ++ c.pretty ++ "]:") :: Circ.renderG genv (ind ++ "  ") b
   | .inv b       => (ind ++ "reverse:") :: Circ.renderG genv (ind ++ "  ") b
   | .prim n args => [ind ++ n ++ "(" ++ String.intercalate ", " (args.map GExpr.pretty) ++ ")"]
-  | .call n args =>
+  | .call n args m =>
       let shown := match genv.find n with
         | some d => String.intercalate ", "
             ((d.params.zip args).map (fun pa => pa.1 ++ "=" ++ pa.2.pretty))
         | none   => String.intercalate ", " (args.map GExpr.pretty)
-      [ind ++ n ++ "(" ++ shown ++ ")"]
+      [ind ++ n ++ "(" ++ shown ++ ")" ++ (if m.isId then "" else " @ (" ++ m.pretty ++ ")")]
   | .ctrl c b      => (ind ++ "controlled by qubit " ++ c.pretty ++ ":") :: Circ.renderG genv (ind ++ "  ") b
   | .embed o b     => (ind ++ "at offset " ++ o.pretty ++ ":") :: Circ.renderG genv (ind ++ "  ") b
   | .ite p a .skip => (ind ++ "if " ++ p.pretty ++ ":") :: Circ.renderG genv (ind ++ "  ") a
@@ -513,8 +811,12 @@ def Circ.renderG (genv : GadgetEnv) (ind : String) : Circ → List String
   | .ite p a b     => ((ind ++ "if " ++ p.pretty ++ ":") :: Circ.renderG genv (ind ++ "  ") a)
                         ++ ((ind ++ "else:") :: Circ.renderG genv (ind ++ "  ") b)
   | .seq a b       => Circ.renderG genv ind a ++ Circ.renderG genv ind b
+  -- ⚠ `forH`, not `for`: `forRangeH` and `forRange` are DIFFERENT terms (head- vs tail-nested
+  -- `seq`) and printed identically before 2026-08-14, so a printed circuit could not be read back.
+  -- They are semantically equal (same unitary, same cost — proved in `Exercise/`), but a PRINTER
+  -- must still distinguish them or the text is not a faithful record of the term.
   | .forRangeH v lo hi b =>
-      (ind ++ "for " ++ v ++ " in " ++ lo.pretty ++ " ..< " ++ hi.pretty ++ " do")
+      (ind ++ "forH " ++ v ++ " in " ++ lo.pretty ++ " ..< " ++ hi.pretty ++ " do")
         :: Circ.renderG genv (ind ++ "  ") b
   | .forRangeDown v hi b =>
       (ind ++ "for " ++ v ++ " = " ++ hi.pretty ++ "-1 down to 0 do")
@@ -531,7 +833,7 @@ def Circ.prettyG (genv : GadgetEnv) (c : Circ) : String :=
     expanded to primitives. `prim` is a NAMED unitary, not a call, so it does not block this
     (the guard that refuses `prim` is `basisDefined` / `cost?` / `toGate?`). -/
 def Circ.noCall : Circ → Bool
-  | .call _ _         => false
+  | .call _ _ _         => false
   | .inv _            => false
   | .ctrl _ b         => b.noCall
   | .cif _ b          => b.noCall
@@ -564,7 +866,7 @@ in the order `(env : VarEnv) (aenv : ArrEnv)`. `Circ.instantiate` is the one exc
 /-- Fully inlined and lowerable to a `Gate`: no `call`, no `inv`, no `prim`, no quantum-only
     constructor. (`noCall` is the weaker "no `call`/`inv`" form.) -/
 def Circ.basisDefined : Circ → Bool
-  | .H _ | .call _ _ | .inv _ | .prim _ _ => false
+  | .H _ | .call _ _ _ | .inv _ | .prim _ _ => false
   | .cif _ b | .ctrl _ b | .embed _ b => b.basisDefined
   | .ite _ a b | .seq a b => a.basisDefined && b.basisDefined
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => b.basisDefined
@@ -590,7 +892,7 @@ def Circ.ctrlFree : Circ → Bool
     conjugate phase), no un-expanded `call` (`reverse` cannot descend into one), and no `prim`
     (the inverse of a named unitary is a DIFFERENT named unitary, not the same one). -/
 def Circ.reverseOk : Circ → Bool
-  | .measure _ _ | .Rz _ _ | .call _ _ | .prim _ _ => false
+  | .measure _ _ | .Rz _ _ | .call _ _ _ | .prim _ _ => false
   | .cif _ b | .ctrl _ b | .embed _ b | .inv b => b.reverseOk
   | .ite _ a b | .seq a b => a.reverseOk && b.reverseOk
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => b.reverseOk
@@ -605,7 +907,9 @@ def Circ.freeVars (bound : List String) : Circ → List String
   | .cif c b | .ctrl c b | .embed c b => c.freeVars bound ++ b.freeVars bound
   | .ite p a b       => p.freeVars bound ++ a.freeVars bound ++ b.freeVars bound
   | .seq a b         => a.freeVars bound ++ b.freeVars bound
-  | .prim _ args | .call _ args => (args.map (fun e => e.freeVars bound)).flatten
+  | .prim _ args     => (args.map (fun e => e.freeVars bound)).flatten
+  -- ⚠ THE MAP IS PART OF THE TERM: its free variables are the call's free variables.
+  | .call _ args m   => (args.map (fun e => e.freeVars bound)).flatten ++ m.freeVars bound
   | .inv b           => b.freeVars bound
   | .forRange v lo hi b | .forRangeH v lo hi b =>
       lo.freeVars bound ++ hi.freeVars bound ++ b.freeVars (v :: bound)
@@ -620,7 +924,8 @@ def Circ.arrSyms : Circ → List String
   | .cif c b | .ctrl c b | .embed c b => c.arrSyms ++ b.arrSyms
   | .ite p a b       => p.arrSyms ++ a.arrSyms ++ b.arrSyms
   | .seq a b         => a.arrSyms ++ b.arrSyms
-  | .prim _ args | .call _ args => (args.map GExpr.arrSyms).flatten
+  | .prim _ args     => (args.map GExpr.arrSyms).flatten
+  | .call _ args m   => (args.map GExpr.arrSyms).flatten ++ m.arrSyms
   | .inv b           => b.arrSyms
   | .forRange _ lo hi b | .forRangeH _ lo hi b => lo.arrSyms ++ hi.arrSyms ++ b.arrSyms
   | .forRangeDown _ hi b => hi.arrSyms ++ b.arrSyms
@@ -638,7 +943,7 @@ def Circ.arrSyms : Circ → List String
 
     An arity mismatch is never intentional, so this is a well-formedness check, not a lint. -/
 def Circ.callsWellFormed (genv : GadgetEnv) : Circ → Bool
-  | .call n args => match genv.find n with
+  | .call n args _ => match genv.find n with
       | some d => d.params.length == args.length
       | none   => false
   | .prim _ _ => true
@@ -657,7 +962,7 @@ def GadgetEnv.wellFormed (genv : GadgetEnv) : Bool :=
 /-- The names of gadgets that `c` calls with the wrong number of arguments, or that do not exist,
     reported as `(name, given, expected)` -- `expected = none` means "no such gadget". -/
 def Circ.badCalls (genv : GadgetEnv) : Circ → List (String × Nat × Option Nat)
-  | .call n args => match genv.find n with
+  | .call n args _ => match genv.find n with
       | some d => if d.params.length == args.length then [] else [(n, args.length, some d.params.length)]
       | none   => [(n, args.length, none)]
   | .cif _ b | .ctrl _ b | .embed _ b | .inv b => b.badCalls genv
@@ -687,7 +992,7 @@ def Circ.classicalOK : Circ → Bool
     -- `false` rather than `true`.  Returning `true` made the check VACUOUS on any program that is
     -- a sequence of calls -- which `ge2021FullShor` is, so its guard certified nothing.  Callers
     -- must run this on the INSTANTIATED program.
-  | .call _ _ => false
+  | .call _ _ _ => false
   | .prim _ _ => false
   | .measure q c => q == c
   | .cif _ b | .ctrl _ b | .embed _ b | .inv b => b.classicalOK
@@ -779,9 +1084,48 @@ def Circ.wellTypedWithin (n : Nat) (env : VarEnv) (aenv : ArrEnv) (c : Circ) : B
 def Circ.wiresOutside (lo hi : Nat) (env : VarEnv) (aenv : ArrEnv) (c : Circ) : List Nat :=
   (c.wires env aenv).filter (fun w => w < lo || hi ≤ w) |>.eraseDups
 
-/-- Wires the circuit touches, deduplicated and sorted — the footprint. -/
+/-- Wires the circuit touches, deduplicated and sorted — the footprint.
+
+    ⚠ THIS COUNTS CLASSICAL SLOTS AS WIRES.  `Circ.wires` returns BOTH indices of `.measure q c`
+    and the condition index of `.cif c b` (`:711-712`), but `St` holds `q` and `c` in DISJOINT
+    arrays (`:855-858`).  Over-approximating is the SAFE direction for a bound, which is why
+    `wireBound`/`wellTypedWithin` are built on it — but it means a program that records to a high
+    classical slot reports a footprint far above its true qubit count.  Use `qubitFootprint` when
+    the question is "how many QUBITS", and `slotIndices` when it is "which classical slots". -/
 def Circ.footprint (env : VarEnv) (aenv : ArrEnv) (c : Circ) : List Nat :=
   (c.wires env aenv).eraseDups.mergeSort (· ≤ ·)
+
+/-- The QUBIT indices a circuit touches — `wires` minus the classical slots.  `.measure q c`
+    contributes only `q`; `.cif c b` contributes only `b`'s qubits. -/
+def Circ.qubitWires (env : VarEnv) (aenv : ArrEnv) : Circ → List Nat
+  | .skip => []
+  | .X q => [q.eval env aenv]
+  | .H q => [q.eval env aenv]
+  | .Rz q _ => [q.eval env aenv]
+  | .CX a b => [a.eval env aenv, b.eval env aenv]
+  | .CCX a b c => [a.eval env aenv, b.eval env aenv, c.eval env aenv]
+  | .measure q _ => [q.eval env aenv]
+  | .cif _ b => b.qubitWires env aenv
+  | .seq a b => a.qubitWires env aenv ++ b.qubitWires env aenv
+  | .ite _ a b => a.qubitWires env aenv ++ b.qubitWires env aenv
+  | .ctrl q b => q.eval env aenv :: b.qubitWires env aenv
+  | .embed off b => (b.qubitWires env aenv).map (fun w => off.eval env aenv + w)
+  | .inv b => b.qubitWires env aenv
+  | .forRange x lo hi b =>
+      (List.range (hi.eval env aenv - lo.eval env aenv)).flatMap
+        (fun k => b.qubitWires ((x, lo.eval env aenv + k) :: env) aenv)
+  | .forRangeH x lo hi b =>
+      (List.range (hi.eval env aenv - lo.eval env aenv)).flatMap
+        (fun k => b.qubitWires ((x, lo.eval env aenv + k) :: env) aenv)
+  | .forRangeDown x hi b =>
+      (List.range (hi.eval env aenv)).flatMap
+        (fun k => b.qubitWires ((x, hi.eval env aenv - 1 - k) :: env) aenv)
+  | .prim _ args => args.map (fun a => a.eval env aenv)
+  | .call _ _ _ => []
+
+/-- …deduplicated and sorted. -/
+def Circ.qubitFootprint (env : VarEnv) (aenv : ArrEnv) (c : Circ) : List Nat :=
+  (c.qubitWires env aenv).eraseDups.mergeSort (· ≤ ·)
 
 /-- **Well-scoped**: every variable read is a declared parameter (or loop-bound), and every
     array parameter is supplied. A frozen program MUST satisfy this — otherwise a typo reads
@@ -815,7 +1159,7 @@ def Circ.reverse : Circ → Circ
   | .Rz q k      => .Rz q k
   | .measure q c => .measure q c
   | .prim n args => .prim n args
-  | .call n args => .call n args
+  | .call n args m => .call n args m
   | .inv b       => b
   | .cif c b     => .cif c b.reverse
   | .ctrl q b    => .ctrl q b.reverse
@@ -898,7 +1242,7 @@ def Circ.runAt (env : VarEnv) (aenv : ArrEnv) (off : Nat) : Circ → St → St
       ((List.range (hi.eval env aenv)).reverse).foldl
         (fun acc k => b.runAt ((v, k) :: env) aenv off acc) s
   | .prim _ _,  s => s          -- named unitary: no bit-value meaning (`basisDefined` refuses)
-  | .call _ _,  s => s          -- a call has no meaning until inlined
+  | .call _ _ _,  s => s          -- a call has no meaning until inlined
   | .inv _,     s => s          -- no meaning until instantiated (see `noCall`)
 
 /-- Run on an `nq`-wire register loaded from bit-pattern `x`; returns the qubit wires. -/
@@ -955,15 +1299,21 @@ def Circ.denote (env : VarEnv) (aenv : ArrEnv) :
       ((List.range (hi.eval env aenv)).reverse).foldl
         (fun acc k => b.denote ((v, k) :: env) aenv acc) s
   | .prim _ _,  s => s
-  | .call _ _,  s => s
+  | .call _ _ _,  s => s
   | .inv _,     s => s
 
-/-- Guarded proof-facing denotation: `none` exactly when the circuit has no bit-value meaning.
-    This is the entry point a proof should use; `denote` itself is total and therefore lossy on
-    `H`/`prim`/`call`/`inv`. -/
-def Circ.denote? (env : VarEnv) (aenv : ArrEnv) (c : Circ)
-    (s : (Nat → Bool) × (Nat → Bool)) : Option ((Nat → Bool) × (Nat → Bool)) :=
-  if c.basisDefined then some (c.denote env aenv s) else none
+/-! ⚠ LANE REAP 2026-08-13 — `Circ.denote?` DELETED (was here).  It read
+
+      def Circ.denote? env aenv c s := if c.basisDefined then some (c.denote env aenv s) else none
+
+and advertised itself as "the entry point a proof should use".  Nothing used it: measured
+0 occurrences of the token `denote?` anywhere in the repo outside its own definition and two
+docstrings, against 613 bare `.denote` call sites.  Worse, the guard did not guard what it
+claimed — `basisDefined` ACCEPTS `Rz` (see `basisDefined`, §7 above), so `denote?` returned
+`some` on rotation-carrying circuits whose `denote` erases the rotation.  A guard that admits
+the erased constructor is not a guard; it is a false receipt.  ★ If you need a guarded
+denotation, FIX `basisDefined` first and put the guard at the call site — do not re-add a
+second `denote`-shaped function.  Original in `.autoresearch/ge2021/salvage/lane-reap/`. -/
 
 /-! ## §8. Sound lowering into the repo's `Gate` IR -/
 
@@ -991,7 +1341,7 @@ def Circ.toGate? (env : VarEnv) (aenv : ArrEnv) : Circ → Option FormalRV.Frame
   | .X q         => some (.X (q.eval env aenv))
   | .CX a b      => some (.CX (a.eval env aenv) (b.eval env aenv))
   | .CCX a b c   => some (.CCX (a.eval env aenv) (b.eval env aenv) (c.eval env aenv))
-  | .H _ | .Rz _ _ | .measure _ _ | .cif _ _ | .call _ _ | .prim _ _ => none
+  | .H _ | .Rz _ _ | .measure _ _ | .cif _ _ | .call _ _ _ | .prim _ _ => none
   | .inv _       => none        -- must be eliminated by `instantiate` first
   | .ctrl c b    =>
       match b.toGate? env aenv with
@@ -1028,9 +1378,13 @@ def Circ.toGate? (env : VarEnv) (aenv : ArrEnv) : Circ → Option FormalRV.Frame
           | _, _ => none)
         (some .I)
 
-/-- Total lowering with an explicit default — use only when `toGate?` is known to succeed. -/
-def Circ.toGate! (env : VarEnv) (aenv : ArrEnv) (c : Circ) : FormalRV.Framework.Gate :=
-  (c.toGate? env aenv).getD .I
+-- ⚠ DELETED 2026-08-13 — `Circ.toGate! (env) (aenv) (c) := (c.toGate? env aenv).getD .I`.
+-- A `.getD .I` wrapper is a SILENT-IDENTITY rail: every program `toGate?` refuses (every `H`,
+-- `Rz`, `measure`, `cif`, `prim`, un-expanded `call`, unresolved `inv`, unlowerable control)
+-- came back as `Gate.I`, so a theorem stated on it could not tell "lowers to the identity" from
+-- "does not lower". It had ZERO consumers repo-wide (census 2026-08-13: one hit, its own
+-- definition), and was on the one-semantics allowlist as LEGACY. Use `Circ.toGate?` and match
+-- on the `Option`; that is the CANONICAL-HELPER `Circ.toBaseCom` itself calls.
 
 /-! ## §9. Resource cost, tallied over the program's own AST -/
 
@@ -1105,7 +1459,7 @@ def Circ.costN? (n : Nat) (env : VarEnv) (aenv : ArrEnv) : Circ → Option Cost
       | _ => none
   | .measure _ _ => if n == 0 then some { meas := 1 } else none
   | .prim _ _    => none
-  | .call _ _    => none
+  | .call _ _ _    => none
   | .inv _       => none
     -- classical feedback does NOT raise the gate class, but it cannot sit under a quantum control
   | .cif _ b     => if n == 0 then b.costN? 0 env aenv else none
@@ -1165,12 +1519,14 @@ def Circ.instantiate (genv : GadgetEnv) (aenv : ArrEnv) : Nat → VarEnv → Cir
   | 0,      _,   c => c
   | fuel+1, env, c =>
     match c with
-    | .call n args =>
+    | .call n args m =>
         match genv.find n with
         | some d =>
             let args' := args.map (fun e => GExpr.lit (e.eval env aenv))
-            Circ.instantiate genv aenv fuel env (d.body.substE (d.params.zip args'))
-        | none   => .call n args
+            let body := d.body.substE (d.params.zip args')
+            Circ.instantiate genv aenv fuel env
+              (if m.isId then body else (Circ.place m body).getD (.call n args m))
+        | none   => .call n args m
     | .prim n args => .prim n (args.map (fun e => GExpr.lit (e.eval env aenv)))
     | .ite p a b =>
         if p.eval env aenv then Circ.instantiate genv aenv fuel env a

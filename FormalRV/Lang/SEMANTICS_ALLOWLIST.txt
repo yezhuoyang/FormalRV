@@ -1,0 +1,87 @@
+# ============================================================================
+#  THE `Circ` SEMANTICS ALLOWLIST                    (rule: FormalRV/Lang/NORM.md)
+#  Enforced by: scripts/check_semantics_rails.py  (CI: .github/workflows/lean_action_ci.yml)
+#
+#  ⚠⚠⚠  THIS FILE MAY ONLY EVER SHRINK.  ⚠⚠⚠
+#
+#  Every line below is a function that takes a CIRCUIT and returns a SEMANTIC OBJECT —
+#  a state, a probability, or a rival target IR.  Each one is a place where "what this
+#  program means" can be answered differently from the canonical path.  Two of them are
+#  PROVED to disagree (`dSem` vs `Circ.denote`, see TwoSemanticsBridge.lean
+#  `dSem_denote_diverge_at_cif`), which is why "the program is correct" stopped being
+#  falsifiable: there was always some rail on which it was.
+#
+#  ADDING A LINE HERE IS NOT A FIX FOR A RED BUILD.  It is a decision to accept a
+#  seventeenth semantics, and the checker will not let you take it quietly: the entry
+#  count is separately budgeted by ALLOWLIST_BUDGET in scripts/check_semantics_rails.py,
+#  so growing this file requires editing the checker too — in a diff a reviewer sees.
+#
+#  DELETING a line is always right when the rail is gone; the checker FAILS on a stale
+#  entry, so removing a rail forces removing its line. That is the ratchet.
+#
+#  Format: <module>::<declaration>    <TAG>    # why it exists / what replaces it
+#  Tags:  CANONICAL         — on the canonical path; keep.
+#         CANONICAL-HELPER  — called by the canonical lowering; not a rail of its own.
+#         LEGACY            — a rail that predates the norm. Retire by MERGING what it
+#                             provides into the canonical path, never by adding a rail.
+# ============================================================================
+
+# ── THE CANONICAL PATH ───────────────────────────────────────────────────────
+# Circ --Circ.instantiate--> Circ (ground) --Circ.toBaseCom--> BaseCom --c_eval--> state.
+# `instantiate` is NOT listed here: it is `Circ → Circ`, so it is not a semantics at
+# all — that is exactly why elaboration was put there. See FormalRV/Lang/Elab.lean.
+FormalRV.Shor.Program.GateLangLower::Circ.toBaseCom         CANONICAL         # THE lowering. Only one that covers H/Rz/measure/cif.
+FormalRV.Shor.Program.GateLang::Circ.toGate?                CANONICAL-HELPER  # toBaseCom calls it for the `.ctrl` arm (GateLangLower.lean:112-118).
+FormalRV.Lang.Unitary::circUnitary?                         CANONICAL         # elab ⨟ toBaseCom ⨟ comUnitary, in one call. NOT a new meaning: `circUnitary?_eq` is `rfl` and it is DEFINITIONALLY the composition of the two lines above with `SignedBasis.comUnitary`. Listed only because rule A cannot see through a composition. ⇒ Retires `denoteU` (below): it exists solely because this arrow was missing.
+
+# ── LEGACY: rival lowerings to the same target IR ───────────────────────────
+FormalRV.Shor.ProgramAdapters.Semantics.BaseCom.CircBaseComFF::toBaseComFF  LEGACY  # second BaseCom lowering, with a record band.
+FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.CertInstances::forRangeChannel LEGACY  # loop-specialised BaseCom fold.
+FormalRV.Shor.ProgramAdapters.DenoteU::denoteU              LEGACY  # Circ → BaseUCom. Existed because there was NO `Com → BaseUCom` extractor. ⇒ THAT GAP IS NOW CLOSED (`FormalRV/Lang/Unitary.lean`); this line is RETIRABLE — delete `DenoteU.lean` and this entry together.
+
+# ── LEGACY: basis-state (bit-function) rails ────────────────────────────────
+FormalRV.Shor.Program.GateLang::Circ.applyNat               LEGACY  # reversible-only; predates H/Rz/measure.
+FormalRV.Shor.Program.GateLang::Circ.denote                 LEGACY  # (qubits, classical slots) pair. ERASES five constructors.
+FormalRV.Shor.Program.GateLang::Circ.runAt                  LEGACY  # `St`-threaded run with an explicit offset.
+FormalRV.Shor.Program.GateLang::Circ.runOn                  LEGACY  # runAt wrapper: read back nq wires.
+FormalRV.Shor.Program.GateLang::Circ.runOn?                 LEGACY  # runAt wrapper, partial.
+FormalRV.Shor.Program.GateLang::Circ.runOnC                 LEGACY  # runAt wrapper, qubits+classical.
+FormalRV.Shor.ProgramAdapters.Semantics.Measured.CircMzFragment::dSem  LEGACY  # ⚠ PROVED to disagree with Circ.denote at feed-forward `cif`.
+FormalRV.Shor.ProgramAdapters.Semantics.BaseCom.RecordFragment::dSemR  LEGACY  # dSem lifted to a distribution over states.
+
+# ── LEGACY: gate-IR rails ───────────────────────────────────────────────────
+FormalRV.Shor.Program.GateLang::Circ.toGate                 LEGACY  # total version: maps `.H` to `.I` — a silent erasure. ⚠ NOT RETIRABLE: census 2026-08-13 found 174 CODE uses in 19 live files (`CircGateBridge.applyNat_eq_toGate`, `Descent/CtrlElim`, `ProgramAdapters/Equiv`, the GE2021 Coset/Runway/QROM anchors, `LibraryAnchor`, `SpecTransplant`). Retiring it is a migration, not a deletion.
+FormalRV.Shor.ProgramAdapters.Semantics.Gate.CircEGateBridge::toEGate  LEGACY  # Gate + measurement. Exists because dSem did not fit.
+
+# ── LEGACY: flat instruction listings ───────────────────────────────────────
+FormalRV.Shor.Program.GidneyWeld::flatC                     LEGACY  # weld-only flattener.
+FormalRV.Shor.Program.GidneyWeld::ours                      LEGACY  # weld harness entry point.
+FormalRV.Shor.Program.GE2021Paper::oursG                    LEGACY  # weld harness entry point.
+FormalRV.Shor.Program.Gidney2025Paper::oursP                LEGACY  # weld harness entry point.
+
+# ── LEGACY: probability / value rails ───────────────────────────────────────
+FormalRV.Shor.ProgramAdapters.Denote::denoteShorProgram     LEGACY  # Circ → Option ℝ via a syntactic skeleton match.
+FormalRV.Shor.ProgramAdapters.DenoteU::denoteProbU          LEGACY  # Circ → Option ℝ via denoteU.
+FormalRV.Shor.ProgramAdapters.VanillaFactoring::denoteFactorU LEGACY  # Circ → Option ℝ, factoring-specific.
+FormalRV.Shor.ProgramAdapters.Semantics.Core.CircProgramSeam::progOutcomeDist LEGACY  # outcome distribution; built ON toBaseCom, so this one is closest to canonical.
+
+# ── LEGACY: PPM / lattice-surgery lowerings ─────────────────────────────────
+# Owner: "we only care about LOGIC level semantics, not lowering to PPM." These stay
+# out of the proof path; they are listed so they cannot grow.
+FormalRV.Descent.PPMCompile::Circ.toPPM?                    LEGACY  # base Circ → PPMProg.
+FormalRV.Descent.CallInv::Circ.toPPMI?                      LEGACY  # + `.call`/`.inv`.
+FormalRV.Descent.Prims::Circ.toPPMH?                        LEGACY  # + H/prims.
+FormalRV.Descent.PPMNonVacuous::Circ.toPPMNE?               LEGACY  # non-empty-guarded variant.
+FormalRV.Descent.CoherentPPM::lower                         LEGACY  # coherent-PPM route.
+FormalRV.Descent.CoherentPPM::lowerPooled                   LEGACY  # coherent-PPM route, pooled ancillas.
+FormalRV.Descent.CoherentPPM::oldRoute                      LEGACY  # differential-test wrapper (old compiler).
+FormalRV.Descent.CoherentPPM::newRoute                      LEGACY  # differential-test wrapper (new compiler).
+FormalRV.Descent.PPMCompile::Circ.rots?                     LEGACY  # Circ → List Rot.
+FormalRV.Descent.CallInv::Circ.rotsI?                       LEGACY  # + `.call`/`.inv`.
+FormalRV.Descent.Prims::Circ.rotsH?                         LEGACY  # + H/prims.
+FormalRV.Descent.Parametric::Circ.toPPMSym                  LEGACY  # symbolic PPM.
+FormalRV.Descent.CoherentPPM::Circ.toPPMSymN                LEGACY  # symbolic PPM, named form.
+
+# ── LEGACY: other program IRs ───────────────────────────────────────────────
+FormalRV.System.ShorToQec::lowerCirc                        LEGACY  # Circ → QecProgS (system layer).
+FormalRV.Audit.CainXu2026.CainXuPPMProtocol::circuitToCainXuLProg LEGACY  # Circ → LProg (qLDPC protocol).

@@ -1,0 +1,183 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath, amssymb, amsthm, braket, booktabs, geometry}
+\geometry{margin=1in}
+\newcommand{\Circ}{\textsf{Circ}}
+\newcommand{\elab}{\textsf{elab}}
+\newcommand{\lower}{\textsf{lower}}
+\newcommand{\ceval}{\textsf{c\_eval}}
+\newcommand{\uceval}{\textsf{uc\_eval}}
+\newtheorem{spec}{Specification}
+\newtheorem{prop}{Proposition}
+\title{The Exercise Suite: Five Parametric Algorithms\\
+\large justifying the language syntax, the unique proof path,\\
+the unique semantics, and the unique spec norm}
+\author{FormalRV --- for owner review}
+\date{2026-08-14}
+
+\begin{document}
+\maketitle
+
+\section*{0. The method every exercise follows}
+
+\paragraph{The canonical path.} Every program is a term of the parametric circuit language
+$\Circ$: wire indices are \emph{expressions} over named parameters, loops are syntax
+(\textsf{forRange}), abstraction is a named \textsf{call} resolved by a gadget environment.
+A theorem about a program travels one road only:
+\[
+\Circ \;\xrightarrow{\;\elab\;=\;\textsf{instantiate}\;}\; \Circ_{\mathrm{ground}}
+\;\xrightarrow{\;\lower\;=\;\textsf{toBaseCom}\;}\; \textsf{BaseCom}
+\;\xrightarrow{\;\ceval \,/\, \uceval\;}\; \text{states}.
+\]
+Layer~1 ($\elab$) is \emph{structure only}: loops unroll, calls inline, parameters become
+literals; no quantum object appears. Layer~2 is the target's semantics; $\Circ$ never touches
+states directly. Correctness proofs compose a Layer-1 structural identity with a Layer-2
+linear-algebra fact. \emph{Resource} claims take the independent second road
+($\textsf{costSymN}$, $\textsf{wires}$), which shares nothing with the semantics below
+elaboration --- and deliberately does \emph{not} elaborate, so loop bounds survive symbolically.
+
+\paragraph{The spec norm.} Every gadget carries five obligations, in priority order:
+\textbf{W} (well-formedness: the hypotheses without which the semantic claim is about a
+different operator), \textbf{S} (the state action, $\forall$-parametric), \textbf{A} (ancilla
+cleanliness --- never folded into S, because no value test detects its failure), \textbf{R}
+(count / depth / space), \textbf{N} (non-vacuity: a state moved, and a named configuration
+where the spec is \emph{false}). A missing line is a defect.
+
+\section{Deutsch--Jozsa}
+
+\paragraph{Promise.} $f:\{0,1\}^n\to\{0,1\}$ is either constant or balanced
+($|f^{-1}(1)| = 2^{n-1}$, the ``equal 0s and 1s'' case).
+
+\paragraph{Phase kickback.} With the target prepared in
+$\ket{-}=\tfrac{1}{\sqrt2}(\ket0-\ket1)$, the oracle
+$U_f\ket{x}\ket{b} = \ket{x}\ket{b\oplus f(x)}$ acts as
+\[
+U_f\,\ket{x}\ket{-} \;=\; (-1)^{f(x)}\,\ket{x}\ket{-},
+\]
+so the target \emph{factors out} and the data register acquires the sign $(-1)^{f(x)}$.
+This is why the program's stage (2) is \texttt{X;H} on wire $n$, and why the spec's
+\textbf{A} line honestly reports the target is returned in $\ket-$, not $\ket0$.
+
+\paragraph{The interference argument (the whole proof).} After stage (1),
+$H^{\otimes n}\ket{0^n} = 2^{-n/2}\sum_x \ket{x}$. After the kickback and the second
+$H$-layer, the amplitude of the all-zeros outcome is
+\[
+\alpha_{0^n} \;=\; \frac{1}{2^{n}}\sum_{x\in\{0,1\}^n} (-1)^{f(x)}
+\;=\;
+\begin{cases}
+\pm 1 & f \text{ constant},\\[2pt]
+0 & f \text{ balanced (equal counts of $+1$ and $-1$ cancel exactly).}
+\end{cases}
+\]
+Hence $P(\text{all records read }0) = |\alpha_{0^n}|^2 \in \{1, 0\}$ --- the \textbf{S} line.
+The Layer-1 half of the Lean proof is only: the two $H$-loops elaborate to $H$ on wires
+$0,\dots,n{-}1$ (the loop rule), and the oracle call inlines to whatever gadget the
+environment supplies (the call rule, under its three W-conditions). The Layer-2 half is the
+displayed sum.
+
+\paragraph{What this exercise justifies.} The \textsf{call} mechanism as \emph{oracle
+abstraction}: the program is written against a name; \textbf{W} quantifies over every
+environment realising a phase oracle. The two demo environments (balanced $f(x)=x_0$ = one
+CNOT; constant $f=0$ = \textsf{skip}) are the \textbf{N} witnesses, maximally separated.
+
+\section{Grover, one solution}
+
+\paragraph{The two-dimensional invariant subspace.} Let $s$ be the unique solution,
+$N = 2^n$, and
+\[
+\ket{u} = \frac{1}{\sqrt{N-1}}\sum_{x\neq s}\ket{x}, \qquad
+\ket{\psi_0} = H^{\otimes n}\ket{0^n} = \sin\theta\,\ket{s} + \cos\theta\,\ket{u},
+\qquad \sin\theta = N^{-1/2}.
+\]
+Both the oracle $U_s = I - 2\ket{s}\bra{s}$ and the diffusion
+$D = 2\ket{\psi_0}\bra{\psi_0} - I$ preserve $\mathrm{span}\{\ket{s},\ket{u}\}$, and their
+composite is a \emph{rotation by $2\theta$} in that plane. By induction,
+\[
+(DU_s)^k \ket{\psi_0} \;=\; \sin\big((2k{+}1)\theta\big)\ket{s}
+ + \cos\big((2k{+}1)\theta\big)\ket{u},
+\qquad\Longrightarrow\qquad
+P_k(s) = \sin^2\!\big((2k{+}1)\theta\big).
+\]
+This exact formula is the \textbf{S} line --- no asymptotics. Sharp check (\textbf{N}): at
+$n=2$, $\theta = \pi/6$, so $k=1$ gives $P = \sin^2(\pi/2) = 1$: Grover is \emph{exact} on
+four elements. Falsifier: with \emph{two} solutions the subspace argument collapses and the
+formula is wrong --- hence \textbf{W} demands exactly one.
+
+\paragraph{Multi-control without new syntax.} The diffusion needs an $(n{-}1)$-controlled
+$Z$. The language deliberately has no such primitive; the program \emph{builds} it:
+an AND-chain of $\mathsf{CCX}$ into $n-2$ ancillas
+($a_0 = x_0\wedge x_1$, $a_j = a_{j-1}\wedge x_{j+1}$), one controlled-$Z$ from the top
+ancilla, and the chain \emph{uncomputed by} $\mathsf{inv}$. A compile-time $\mathsf{ite}$
+(on $n-2 \neq 0$) collapses the $n=2$ edge to a bare CZ, so the chain never exists there.
+\textbf{A} is the induction: the ancillas return to $\ket{0}$ after \emph{every} iteration ---
+through a loop, through an \textsf{inv} --- and space is therefore \emph{reused}, not
+multiplied by $k$ (the \textbf{R} space line).
+
+\section{The measurement-based-uncomputation adder}
+
+\paragraph{Gidney's temporary AND.} A Toffoli's target ancilla, once used only as a control,
+need not be uncomputed by a second Toffoli. Measure it in the $X$ basis: outcome $+$ leaves
+the remaining state untouched; outcome $-$ leaves a \emph{phase error} $(-1)^{a\wedge b}$,
+repaired by one conditional $CZ$ on the surviving wires. Formally, for the state
+$\sum_{ab}\lambda_{ab}\ket{ab}\ket{a\wedge b}$:
+\[
+\bra{\pm}_{\!X}\Big(\textstyle\sum_{ab}\lambda_{ab}\ket{ab}\ket{a\wedge b}\Big)
+= \tfrac{1}{\sqrt2}\textstyle\sum_{ab}(\pm1)^{a\wedge b}\lambda_{ab}\ket{ab},
+\]
+so after the $-$-outcome fixup $CZ_{ab}$ both branches equal the clean sum: cleanliness holds
+\emph{through the measured channel} --- per outcome, after its fixup. That sentence is the
+\textbf{A} line, and it is the exercise's reason to exist: \texttt{measure} + \texttt{cif}
+as first-class syntax, priced honestly.
+
+\paragraph{Why it is worth it (R).} The forward pass spends $n-1$ Toffolis; the reverse pass
+spends \emph{measurements and Cliffords only}. Total $n-1$ Toffoli against Cuccaro's $2n$ ---
+the ``halving'' headline. Expected fixup cost: $(n-1)/2$ Cliffords (each outcome is fair).
+
+\paragraph{The killer witness (N).} Drop the phase fixup and the adder still maps every
+\emph{computational-basis} input to the right sum --- it is wrong only on superpositions.
+No value test can see this defect; only the \textbf{A} obligation can. (In-repo echo: the
+\textsf{writeWires} analysis is phase-blind, so the fixup registers as dead code.)
+
+\section{The windowed table lookup (QROM)}
+
+\paragraph{Unary iteration.} To realise $\ket{k}\ket{y}\mapsto\ket{k}\ket{y\oplus T[k]}$
+coherently, walk the address space with a chain of $2^w{-}1$ Toffolis that lights exactly one
+``position'' ancilla per address value, and CNOT the table word $T[k]$ (a \emph{classical}
+array --- the language's \textsf{arr} parameter ``T'') into the target under that position.
+Linearity does the rest: correct on every $\ket{k}$ simultaneously because it is correct on
+each basis address and the map is unitary. \textbf{W} carries the truncation lesson: a table
+of length $\neq 2^w$ is \emph{refused}, never zero-padded.
+
+\paragraph{R.} $2^w - w - 1$ Toffoli (the G2025 closed form), depth $O(2^w)$ --- sequential
+by construction; the R-line makes no parallelism claim, in deliberate contrast to the $H$-layer.
+
+\section{Vanilla Shor (assembly)}
+
+The program is the repo's frozen \textsf{shorProgram}; the spec is
+\textsf{SPECS\_SHOR.md}~\S I, cited, not restated. Mathematically: QPE on
+$U : \ket{y}\mapsto\ket{ay \bmod N}$ whose eigenphases are $j/r$; the inverse QFT
+concentrates the register on approximations of $j/r$; continued fractions recover the order
+$r$; then $\gcd(a^{r/2}\pm1, N)$ factors. The exercise consumes the repo's existing
+relaxed-bundle results through the canonical path and must confront one honest gap:
+three of the four stages are \textsf{prim} names resolved by a dictionary, and the canonical
+lowering currently refuses \textsf{prim} --- the one uncovered constructor.
+
+\section*{6. What the suite demonstrates, per design decision}
+
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+design decision & exercised by & the decisive fact\\
+\midrule
+loops as syntax & DJ, Grover, QROM & one loop rule serves every layer\\
+\textsf{call} as abstraction & DJ, Grover oracles; adder, QROM reuse & W quantifies over environments\\
+\textsf{ctrl} compiled, not primitive & Grover diffusion & multi-control is a gadget\\
+\textsf{measure}+\textsf{cif} first-class & the adder & cleanliness through the channel\\
+compile-time \textsf{ite} & Grover $n=2$ edge & edge cases resolved at elaboration\\
+\textsf{inv} & Grover uncompute & A through a loop through an inv\\
+one proof path & all five & no exercise defines a semantics\\
+spec norm W/S/A/R/N & all five & every A-line is a real obligation\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\end{document}

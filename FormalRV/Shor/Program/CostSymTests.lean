@@ -83,9 +83,16 @@ private def ms  (c : Circ) : Nat := (c.cost E A).meas
   ((ctrl (lit 8) (cif (lit 9) (X (lit 0)))).cost? E A |>.isNone)
 
 -- Opaque forms cost NOTHING, i.e. `none`, never a silent zero.
-#guard rep "call has no cost"  ((Circ.call "f" []).cost? E A |>.isNone)
+#guard rep "call has no cost"  ((Circ.call "f" [] MapExpr.idM).cost? E A |>.isNone)
 #guard rep "prim has no cost"  ((Circ.prim "U" []).cost? E A |>.isNone)
-#guard rep "inv has no cost"   ((Circ.inv (X (lit 0))).cost? E A |>.isNone)
+-- ★ 2026-08-16 — `inv` LEFT this list.  `Circ.costN?`'s `.inv` arm now charges the body's tally
+-- under `Circ.revCostOk`, which `ExF.costN?_reverse` proves is the tally of the circuit `.inv b`
+-- elaborates to.  It is CONDITIONAL: the two clauses of the guard each still refuse.
+#guard rep "inv costs its body"   ((Circ.inv (X (lit 0))).cost? E A == some { cliff := 1 })
+#guard rep "nested inv still refused — `reverse` peels the node"
+  ((Circ.inv (Circ.inv (X (lit 0)))).cost? E A |>.isNone)
+#guard rep "inv over a self-reading ascending loop still refused"
+  ((Circ.inv (Circ.forRange "v" (lit 0) (var "v") (Circ.Rz (lit 0) (var "v")))).cost? E A |>.isNone)
 
 -- Structure: seq adds, embed is cost-neutral, ite picks a branch at COMPILE time.
 #guard rep "seq adds" (tct (CCX (lit 0) (lit 1) (lit 2) ⨾ CCX (lit 3) (lit 4) (lit 5)) == 14)
@@ -145,15 +152,15 @@ private def crossOk (name : String) (c : Circ) : Bool :=
 
 -- ...and on REAL welded gadgets, at several sizes.
 #guard crossOk "cuccaroMAJ"  (inst gidneyGadgets arrs [("a",0),("b",1),("c",2)]
-  (Circ.call "cuccaroMAJ" [var "a", var "b", var "c"]))
+  (Circ.call "cuccaroMAJ" [var "a", var "b", var "c"] MapExpr.idM))
 #guard crossOk "cuccaroAdder n=6"  (inst gidneyGadgets arrs [("n",6),("q",0)]
-  (Circ.call "cuccaroAdder" [var "n", var "q"]))
+  (Circ.call "cuccaroAdder" [var "n", var "q"] MapExpr.idM))
 #guard crossOk "cuccaroAdder n=13" (inst gidneyGadgets arrs [("n",13),("q",7)]
-  (Circ.call "cuccaroAdder" [var "n", var "q"]))
+  (Circ.call "cuccaroAdder" [var "n", var "q"] MapExpr.idM))
 #guard crossOk "relocAdder n=12"   (inst gidneyGadgets arrs [("n",12),("accBase",4),("addBase",40)]
-  (Circ.call "relocAdder" [var "n", var "accBase", var "addBase"]))
+  (Circ.call "relocAdder" [var "n", var "accBase", var "addBase"] MapExpr.idM))
 #guard crossOk "gidneyForward n=12" (inst gidneyGadgets arrs [("n",12)]
-  (Circ.call "gidneyForward" [var "n"]))
+  (Circ.call "gidneyForward" [var "n"] MapExpr.idM))
 
 /-! ## §3. `evalFast` agrees with `eval` — the closed-form shortcut is sound
 

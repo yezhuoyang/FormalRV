@@ -67,6 +67,21 @@ inductive LStmt where
   /-- **★★★ `c<dst>…c<dst+k-1> = MeasurePar [P₁ … Pₖ]`** — `k` Pauli products measured in ONE
   layer.  Well-formedness requires pairwise disjoint support. -/
   | parMeasure (dst : CVar) (Ps : List PauliProduct)
+  /-- **★★★ `c<dst>…c<dst+k-1> = MeasureSelPar [(sel₁,P₁,Q₁) … ]`** — `k` SELECTIVE measurements
+  in ONE layer: entry `i` measures `Pᵢ` if the XOR-parity of `selᵢ` is 1, else `Qᵢ`.
+
+  ⚠ WHY THIS CONSTRUCTOR EXISTS.  `parMeasure` cannot express a layer of CONDITIONAL merges, and a
+  conditional merge is not an exotic case — it is what a Clifford fix-up conditioned on an earlier
+  outcome IS.  Cain–Xu's `CZ` fix-ups (main.tex:762) are exactly that: two layers of `ZZ`/`ZX`
+  merges, each performed only when its teleportation outcome says so.  Without this constructor the
+  protocol has to be written outside the layered IR, which is how a second parallel-PPM language
+  gets created.
+
+  ⚠ AND THE WELL-FORMEDNESS NAMES THE FULL SUPPORT.  Disjointness is required over **both**
+  branches of every entry, because the branch is chosen at run time and either may be performed.
+  A check on one branch only would accept a layer whose other branch collides — the same hazard
+  `PPMBridge` records for `measureSel` (the VM has no Pauli axis, so it cannot see the difference). -/
+  | parMeasureSel (dst : CVar) (items : List (List CVar × PauliProduct × PauliProduct))
   deriving Repr, DecidableEq
 
 /-- A layered PPM program. -/
@@ -76,6 +91,7 @@ abbrev LProg := List LStmt
 def LStmt.binds : LStmt → Nat
   | .seqStmt s => s.binds
   | .parMeasure _ Ps => Ps.length
+  | .parMeasureSel _ items => items.length
 
 /-- **★★★ WELL-FORMEDNESS, WITH THE PHYSICS IN IT.**  A layer must bind the next `k` slots, be
 nonempty, have canonical products, and — the clause that matters — **pairwise disjoint support**. -/
@@ -85,6 +101,14 @@ def LStmt.wfAt (bound : Nat) : LStmt → Bool
       decide (dst = bound) && !Ps.isEmpty
         && Ps.all (fun P => sortedStrict P && !P.isEmpty)
         && pairwiseDisjoint Ps
+  | .parMeasureSel dst items =>
+      decide (dst = bound) && !items.isEmpty
+        && items.all (fun it =>
+            !it.1.isEmpty && it.1.all (fun c => decide (c < bound))
+              && sortedStrict it.2.1 && !it.2.1.isEmpty
+              && sortedStrict it.2.2 && !it.2.2.isEmpty)
+        -- FULL support: both branches of every entry, pairwise disjoint across the layer
+        && pairwiseDisjoint (items.map (fun it => it.2.1 ++ it.2.2))
 
 def LProg.wfFrom : Nat → LProg → Bool
   | _,     []     => true
@@ -97,6 +121,7 @@ degree `t` a surgery provider must exhibit to serve it. -/
 def LStmt.layerWidth : LStmt → Nat
   | .seqStmt _ => 1
   | .parMeasure _ Ps => Ps.length
+  | .parMeasureSel _ items => items.length
 
 /-- The widest layer in a program. -/
 def LProg.maxLayer : LProg → Nat
@@ -114,11 +139,18 @@ def serializeLayer (dst : CVar) : List PauliProduct → PPMProg
   | []      => []
   | P :: Ps => PPMStmt.measure dst P :: serializeLayer (dst + 1) Ps
 
+/-- Measure a selective layer's entries one at a time, from slot `dst`. -/
+def serializeSelLayer (dst : CVar) :
+    List (List CVar × PauliProduct × PauliProduct) → PPMProg
+  | []        => []
+  | it :: its => PPMStmt.measureSel it.1 dst it.2.1 it.2.2 :: serializeSelLayer (dst + 1) its
+
 /-- **THE SERIAL LOWERING.** -/
 def serialize : LProg → PPMProg
-  | []                        => []
-  | .seqStmt s :: p           => s :: serialize p
-  | .parMeasure dst Ps :: p   => serializeLayer dst Ps ++ serialize p
+  | []                         => []
+  | .seqStmt s :: p            => s :: serialize p
+  | .parMeasure dst Ps :: p    => serializeLayer dst Ps ++ serialize p
+  | .parMeasureSel dst its :: p => serializeSelLayer dst its ++ serialize p
 
 /-- Serialising a layer costs one statement per product — so the serial reading spends `k` slots
 and `k` measurements where the parallel reading spends one layer. -/

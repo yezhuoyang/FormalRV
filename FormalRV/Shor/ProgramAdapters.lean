@@ -376,6 +376,10 @@ import FormalRV.Shor.ProgramAdapters.SignedLoopGen
 -- Anti-vacuity for the eight reachable gadgets that carried none.
 import FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.GadgetAntiVacuityArith
 import FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.GadgetAntiVacuityChannel
+-- ★ The SEMANTIC content test for the parameter-only obligations: name a parameter tuple that
+-- FAILS the spec.  Replaces `GadgetSpecLedger` §6's `fun _ => rfl`-closability proxy, which missed
+-- every `∃`-shaped and every `omega`-shaped tautology — including four of the ledger's own repairs.
+import FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.SpecContentTest
 -- The per-block bit-reversal reconciliation, as a classical index map on the record band.
 import FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.ReadIndexMap
 -- ⚠ SCOPE: a whole-program `realizes` against `P_phys` is FALSE, not open.

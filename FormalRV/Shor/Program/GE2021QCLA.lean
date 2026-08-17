@@ -94,7 +94,7 @@ def qclaRunwayShim (lg ancBase : Nat) : GadgetDef :=
   , params := ["bits","gSep","pieceLen","q"]
   , doc    := "QCLA SUBSTITUTION: ⌈bits/gSep⌉ disjoint carry-lookahead adds of width pieceLen"
   , body   := Circ.call "qclaRunwayAdd"
-                [ v "bits", v "gSep", v "pieceLen", lit lg, v "q", lit ancBase ] }
+                [ v "bits", v "gSep", v "pieceLen", lit lg, v "q", lit ancBase ] MapExpr.idM }
 
 /-- The sibling environment: the shim shadows `gRunwayAdd`, the QCLA library supplies what it
     calls, and everything else is the frozen GE2021 environment, unmodified. -/
@@ -134,12 +134,12 @@ def pieceStride (pieceLen : Nat) : Nat := 2 * pieceLen + 1
 /-- The frozen `gRunwayAdd`, instantiated at `q = 0`. -/
 def origRunwayAdd (bits gSep pieceLen : Nat) : Circ :=
   Circ.instantiate GE2021Paper.env arrs 400000 []
-    (Circ.call "gRunwayAdd" [lit bits, lit gSep, lit pieceLen, lit 0])
+    (Circ.call "gRunwayAdd" [lit bits, lit gSep, lit pieceLen, lit 0] MapExpr.idM)
 
 /-- The QCLA shim, instantiated at `q = 0` with the ancilla zone directly above the operand block. -/
 def qclaRunwayAdd (bits gSep pieceLen : Nat) : Circ :=
   Circ.instantiate (qclaEnv (QCLA.lgOf pieceLen) (pieceCount bits gSep * pieceStride pieceLen))
-    arrs 400000 [] (Circ.call "gRunwayAdd" [lit bits, lit gSep, lit pieceLen, lit 0])
+    arrs 400000 [] (Circ.call "gRunwayAdd" [lit bits, lit gSep, lit pieceLen, lit 0] MapExpr.idM)
 
 /-- Operand-block width of a runway addition. -/
 def operandSpan (bits gSep pieceLen : Nat) : Nat := pieceCount bits gSep * pieceStride pieceLen
@@ -147,25 +147,48 @@ def operandSpan (bits gSep pieceLen : Nat) : Nat := pieceCount bits gSep * piece
 /-- Total width the QCLA sibling needs: the operand block plus an equal-sized ancilla zone. -/
 def qclaSpan (bits gSep pieceLen : Nat) : Nat := 2 * operandSpan bits gSep pieceLen
 
-/-- Pack per-piece operand pairs into the interleaved runway layout: piece `p` based at
-    `p·(2·pieceLen+1)`, its carry wire at the base (left clean), `x` at `+2i+1`, `y` at `+2i+2`. -/
+/-! ### The CONTIGUOUS wire map
+
+⚠ These three used to encode the INTERLEAVED layout (piece `p` based at `p·(2·pieceLen+1)`, carry at
+the base, `x` at `+2i+1`, `y` at `+2i+2`).  `gRunwayAdd` has since been relocated onto GE2021's own
+CONTIGUOUS register (`main.tex:541`, `anc/estimate_costs.py:164-166`), and this harness reads the
+frozen adder LIVE out of `GE2021Paper.env` — so a stale map here does not fail loudly, it silently
+probes wires the adder never touches.  It reported `0+0 → ripple=2/3/0`.
+
+The map below is not a re-derivation: it is read off the relocated adder's own measured per-piece
+supports, `piece0 = {0,1,2,3, 8,9,10,11,12}` and `piece1 = {4,5,6,7, 13,14,15,16,17}` at
+`(bits,gSep,pieceLen) = (6,3,4)`.  Note `operandSpan` is UNCHANGED:
+`pc·pieceLen + pc·(pieceLen+1) = pc·(2·pieceLen+1)`. -/
+
+/-- Accumulator wire of piece `p`, bit `i` — the accumulator band is `[0, pc·pieceLen)`, one
+contiguous block per piece.  This band IS GE2021's register (`reg_len`). -/
+def accWire (pieceLen p i : Nat) : Nat := p * pieceLen + i
+
+/-- Addend wire of piece `p`, bit `i` — the addend band sits directly above the accumulator band,
+with one extra slot per piece for that piece's carry-in. -/
+def addWire (pieceLen pc p i : Nat) : Nat := pc * pieceLen + p * (pieceLen + 1) + i
+
+/-- Carry-in wire of piece `p` — the top slot of its addend block.  Per-piece, which is exactly
+what confines carries and makes the pieces independent. -/
+def carryWire (pieceLen pc p : Nat) : Nat := pc * pieceLen + p * (pieceLen + 1) + pieceLen
+
+/-- Pack per-piece operand pairs into the CONTIGUOUS runway layout. -/
 def packRunway (pieceLen : Nat) (ops : List (Nat × Nat)) : Nat :=
+  let pc := ops.length
   (ops.zipIdx).foldl
     (fun acc (op, p) =>
-      let base := p * pieceStride pieceLen
       acc + (List.range pieceLen).foldl
-        (fun a i => a + (if op.1.testBit i then 2 ^ (base + 2 * i + 1) else 0)
-                      + (if op.2.testBit i then 2 ^ (base + 2 * i + 2) else 0)) 0)
+        (fun a i => a + (if op.1.testBit i then 2 ^ (accWire pieceLen p i) else 0)
+                      + (if op.2.testBit i then 2 ^ (addWire pieceLen pc p i) else 0)) 0)
     0
 
 /-- Read piece `p`'s `(sum register, preserved register, carry wire)`. -/
-def readPiece (out : List Bool) (pieceLen p : Nat) : Nat × Nat × Nat :=
-  let base := p * pieceStride pieceLen
+def readPiece (out : List Bool) (pieceLen pc p : Nat) : Nat × Nat × Nat :=
   ( (List.range pieceLen).foldl
-      (fun a i => a + if out.getD (base + 2 * i + 1) false then 2 ^ i else 0) 0
+      (fun a i => a + if out.getD (accWire pieceLen p i) false then 2 ^ i else 0) 0
   , (List.range pieceLen).foldl
-      (fun a i => a + if out.getD (base + 2 * i + 2) false then 2 ^ i else 0) 0
-  , if out.getD base false then 1 else 0 )
+      (fun a i => a + if out.getD (addWire pieceLen pc p i) false then 2 ^ i else 0) 0
+  , if out.getD (carryWire pieceLen pc p) false then 1 else 0 )
 
 /-- Read the QCLA ancilla zone as one number — must be 0 on exit. -/
 def readAnc (out : List Bool) (bits gSep pieceLen : Nat) : Nat :=
@@ -188,8 +211,8 @@ def runwayDiff (bits gSep pieceLen : Nat) (ops : List (Nat × Nat)) : Bool :=
   let qOut := Circ.runOn [] arrs dim st (qclaRunwayAdd bits gSep pieceLen)
   let pcs  := pieceCount bits gSep
   let perPiece := (List.range pcs).all fun p =>
-    let (osum, okeep, oq) := readPiece oOut pieceLen p
-    let (qsum, qkeep, qq) := readPiece qOut pieceLen p
+    let (osum, okeep, oq) := readPiece oOut pieceLen pcs p
+    let (qsum, qkeep, qq) := readPiece qOut pieceLen pcs p
     let (x, y) := ops.getD p (0, 0)
     rep s!"runway piece {p} (bits={bits} gSep={gSep} len={pieceLen}) {x}+{y}: ripple={osum}/{okeep}/{oq} qcla={qsum}/{qkeep}/{qq} want {(x+y) % 2^pieceLen}/{y}/0"
       (osum == (x + y) % 2 ^ pieceLen && okeep == y && oq == 0

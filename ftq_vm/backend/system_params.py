@@ -130,6 +130,31 @@ class SystemParams:
     #: the requirement — the general condition is `r = Theta(d)` and the constant belongs to the
     #: gadget.  Cain-Xu 2026 costs qLDPC surgery at `tau_s ~= 2 d_p/3` = 14 cycles at `d_p = 20`.
     rounds_per_logical_op: int | None = None
+    #: ⚠ **CYCLES A `route` TAKES: THE LATENCY BEFORE A JOINT OPERATION IS PERMITTED.**
+    #:
+    #: One mechanism-free number, deliberately. On neutral atoms and trapped ions it is physical
+    #: transport (AOD rearrangement / QCCD shuttling); on superconducting hardware, where nothing
+    #: moves, it absorbs the entire SWAP network needed to make the operands adjacent. The VM never
+    #: learns which, and it must not: a cost that depends on HOW depends on WHERE, and a
+    #: position-dependent cost cannot be lifted from a loop body to `R` trips — which is the only
+    #: reason the summarizer prices RSA-2048 instead of enumerating 10^11 events.
+    #:
+    #: ⚠ `None` = NOT DECLARED, and that is NOT the same as free. A machine that has not said what
+    #: routing costs makes no claim about it, and `check_colocation` says nothing rather than
+    #: inventing a number — the same rule every capacity in this file follows.
+    #: The affine term. `None` = NOT DECLARED, which is not the same as free.
+    routing_latency_base: int | None = None
+    #: ⚠ THE SLOPE, AND IT IS THE POINT.  Bringing `n` qubits mutually together is not the same job
+    #: as bringing two, so a route costs `base + per_qubit x n`. A flat cost would make
+    #: `route [q0..q99]` as cheap as `route [q0, q1]`. `0` recovers a flat latency, declared rather
+    #: than assumed.
+    routing_latency_per_qubit: int = 0
+    #: ⚠ **WHAT IT COSTS TO MAKE AN ANCILLA FRESH**: `base + per_qubit x n`.  QEC recycles ancilla —
+    #: a syndrome round measures one, destroying its state, and the next round needs it reset and
+    #: back in position — so this is paid once per check per round, more often than anything else in
+    #: the machine.  `None` = NOT DECLARED, and `check_allocation` then enforces nothing.
+    alloc_latency_base: int | None = None
+    alloc_latency_per_qubit: int = 0
     #: Rounds of syndrome a patch may accumulate before a decode is overdue.
     max_undecoded_rounds: int | None = None
 
@@ -420,6 +445,12 @@ def _machine_of(sp: SystemParams):
         checks_per_round=sp.checks_per_round,
         cycle_ns=sp.cycle_ns,
         durations=dict(sp.op_cycles),
+        # ⚠ ROUTE'S DURATION IS NOT IN THE TABLE: it depends on how many qubits the
+        # CALL names, so it is computed per-op by `Machine.dur_of` from these two.
+        routing_latency_base=sp.routing_latency_base,
+        routing_latency_per_qubit=sp.routing_latency_per_qubit,
+        alloc_latency_base=sp.alloc_latency_base,
+        alloc_latency_per_qubit=sp.alloc_latency_per_qubit,
         syndrome_bandwidth=sp.syndrome_bandwidth,
         decoder_service=sp.decoder_service,
         decoder_queue=sp.decoder_queue,
@@ -473,6 +504,22 @@ GENEROUS_DECIDE_NS = 100
 ASSUMED_REACTION_NS = 10_000
 
 
+def _unused_with_route(hold: dict, routing_latency: "int | None") -> dict:
+    """The duration table with `route` DERIVED from the declared routing latency.
+
+    ⚠ THIS IS APPLIED WHERE THE `Machine` IS BUILT, NOT WHERE THE PRESET IS.  Baking it into
+    `op_cycles` at construction stored the same quantity twice: `dataclasses.replace(sp,
+    routing_latency=…)` then moved the declaration while leaving the derived table stale, so the
+    parameter read as INERT.  `test_every_declared_parameter_binds` caught it, which is what that
+    test is for.  One declaration, one derivation.
+
+    Absent when undeclared, so `check_colocation` skips — rather than defaulting to 0, which would
+    be a zero-duration occupancy and exactly the cheat `ZeroDuration` exists to block."""
+    if routing_latency is None:
+        return hold
+    return {**hold, "route": routing_latency}
+
+
 def surface_holds(d: int) -> dict:
     """GE2021's block structure, in cycles — HOLD TIME ONLY, and the ONE definition of it.
 
@@ -515,6 +562,10 @@ def surface_holds(d: int) -> dict:
 
 
 def surface(d: int, name: str, *, factories: int = 1, derive_reaction: bool = False,
+            routing_latency_base: "int | None" = None,
+            routing_latency_per_qubit: int = 0,
+            alloc_latency_base: "int | None" = None,
+            alloc_latency_per_qubit: int = 0,
             board_tiles: int | None = None, declare_plant: bool = True,
             **over) -> SystemParams:
     """A surface-code machine at level-2 distance `d`.
@@ -567,6 +618,10 @@ def surface(d: int, name: str, *, factories: int = 1, derive_reaction: bool = Fa
         name=name,
         cycle_ns=cycle_ns,
         op_cycles=tuple(sorted(hold.items())),
+        routing_latency_base=routing_latency_base,
+        routing_latency_per_qubit=routing_latency_per_qubit,
+        alloc_latency_base=alloc_latency_base,
+        alloc_latency_per_qubit=alloc_latency_per_qubit,
         qubits_per_block=2 * (d + 1) * (d + 1),
         logical_per_block=1,
         checks_per_block=d * d - 1,
@@ -614,7 +669,9 @@ def surface(d: int, name: str, *, factories: int = 1, derive_reaction: bool = Fa
 
 
 def qldpc(name: str, *, n: int, k: int, d: int, rounds: int, cycle_ns: int,
-          **over) -> SystemParams:
+          check_rows: int, routing_latency_base: "int | None" = None,
+          routing_latency_per_qubit: int = 0, alloc_latency_base: "int | None" = None,
+          alloc_latency_per_qubit: int = 0, **over) -> SystemParams:
     """A high-rate qLDPC machine: ONE code block hosting `k` logical qubits in `n` physical.
 
     ⚠ NOTHING HERE IS SURFACE-SPECIFIC, AND THAT IS THE POINT.  Until such a preset existed, a check
@@ -638,9 +695,25 @@ def qldpc(name: str, *, n: int, k: int, d: int, rounds: int, cycle_ns: int,
         name=name,
         cycle_ns=cycle_ns,
         op_cycles=tuple(sorted(hold.items())),
+        routing_latency_base=routing_latency_base,
+        routing_latency_per_qubit=routing_latency_per_qubit,
+        alloc_latency_base=alloc_latency_base,
+        alloc_latency_per_qubit=alloc_latency_per_qubit,
         qubits_per_block=N,
         logical_per_block=k,
-        checks_per_block=n - k,          # every stabiliser generator, measured every round
+        # ⚠ ROWS, NOT RANK.  This read `n - k` with the comment "every stabiliser generator,
+        # measured every round".  `n - k` is the number of INDEPENDENT generators; a lifted product
+        # has REDUNDANT rows, and a redundant check is still measured, still shipped over the
+        # readout link, and still consumed by the decoder — in qLDPC the redundancy is the point
+        # (it is what single-shot / meta-check decoding uses).  So `n - k` is the right number for
+        # counting logical qubits and the WRONG number for the decoder's input.
+        #
+        # `Codes.LiftedProduct.LPCheckCount.patchChecks_liftedProduct` proves the row count of any
+        # lifted product is `2·rA·nA·ℓ`, and instantiates it at the four shipped seeds:
+        # lpproc 990, lp16 1890, lp20 3150, lp24 3822 — against the 974 / 1866 / 3126 / 3798 this
+        # used to declare.  Every qLDPC preset therefore under-declared the decoder's input by
+        # 16 or 24 parities per block per round (1.6% / 1.3%), in the flattering direction.
+        checks_per_block=check_rows,
         distance=d,
         rounds_per_logical_op=rounds,
         max_undecoded_rounds=rounds,
@@ -687,6 +760,41 @@ PRESETS: dict = {
     # paired a 512-qubit tile with a 20M device, a 3.2x slack that disabled `BoardOverflow`.
     "d51-derived": surface(51, "surface d=51, reaction DERIVED (no device declared)", factories=1,
                            derive_reaction=True),
+    # ⚠ A CHECK NO PRESET ENABLES IS A CLAIM, NOT A CHECK.  `routing_latency` is undeclared on
+    # every preset above, because neither source paper states one: GE2021 and Gidney 2025 cost
+    # lattice surgery and never ask what it costs to bring two patches together, and Cain-Xu states
+    # a surgery length but no transport time.  So this preset exists to make `NotColocated`
+    # reachable on a MACHINE rather than only in a directed test.
+    #
+    # ⚠ THE NUMBER IS OURS AND IS LABELLED AS SUCH.  `d` cycles is the ONE defensible choice we can
+    # make without inventing hardware: it says bringing two patches together costs the same as one
+    # logical operation on them.  It is not sourced from either paper and must not be quoted as if
+    # it were.  Move it and every joint operation's earliest legal start moves with it.
+    # ⚠ THE SYSTEM-LATENCY PRESET.  Declares BOTH costs the papers leave silent: what it takes to
+    # bring qubits together, and what it takes to make an ancilla fresh.  Both numbers are OURS and
+    # neither is sourced — GE2021 and Gidney 2025 price lattice surgery and never ask either
+    # question.  `d` cycles is the one defensible anchor available: a reset that carries the code's
+    # distance costs what one logical operation costs.  Move them and every schedule moves.
+    "ge2021-d27-routed": surface(27, "GE2021 d=27, with DECLARED routing and allocation costs (ours)",
+                                 routing_latency_base=27, routing_latency_per_qubit=3,
+                                 alloc_latency_base=27, alloc_latency_per_qubit=1),
+    # ⚠ THE HEADLINE BOARD **WITH** THE LATENCY MODELS DECLARED.  `ge2021-d27-routed` declares
+    # routing and allocation but inherits the bare surface link (100k checks/cy) and one factory;
+    # `ge2021-d27` declares the 20M-qubit board and its 9M-check link but leaves routing and
+    # allocation silent.  So NEITHER could run a listing that emits `alloc_ancilla`/`route` on the
+    # machine the reported figures are for: on the first it overflows the link, on the second it
+    # raises `ZeroDuration`.  This preset is the intersection, and it exists so a COMPLETE
+    # system-call listing has a machine to run on.
+    #
+    # ⚠ THE LATENCY NUMBERS ARE THE REPO'S OWN, carried over verbatim from `ge2021-d27-routed`;
+    # neither GE2021 nor Gidney 2025 states a transport or reset time.  Everything else (board
+    # tiles, physical count, factory geometry, link) is the paper machine.
+    "ge2021-d27-routed-board": surface(
+        27, "GE2021 d=27 headline board, WITH declared routing + allocation costs (ours)",
+        factories=28, board_tiles=12_276, physical_qubits=19_248_768,
+        factory_tiles_each=91, routing_tiles=3_194,
+        routing_latency_base=27, routing_latency_per_qubit=3,
+        alloc_latency_base=27, alloc_latency_per_qubit=1),
     "unconstrained": surface(27, "unconstrained d=27 (no declared capacity)", factories=1,
                              declare_plant=False, factory_count=None),
     # ⚠ THE ONLY NON-SURFACE MACHINE, AND IT EXISTS TO FALSIFY A LAW THE VM USED TO ENFORCE.
@@ -695,7 +803,8 @@ PRESETS: dict = {
     #   surgery gadget tau_s ~= 2 d_p/3 = 14 cycles at d_p = 20    (:279, :489, :586, :766)
     #   stabiliser measurement cycle 1 ms, NOT GE2021's 1 us       (:177)
     "cainxu-lp-d20": qldpc("Cain-Xu 2026 lp_20^{3,5} processor block, d_p=20",
-                           n=1122, k=148, d=20, rounds=14, cycle_ns=1_000_000),
+                           n=1122, k=148, d=20, rounds=14, cycle_ns=1_000_000,
+                           check_rows=990),     # LPCheckCount.patchChecks_lpproc
     # ── THE THREE MEMORY CODES (main.tex:326-370, Extended Data Table `tab:all_codes`) ─────────
     # ⚠ (n, k) ARE NOT TRANSCRIBED HERE — they are DERIVED.  `.recycle_design/
     # validate_cainxu_lp_codes.py` builds LP(A, A†) from the paper's seed matrices, checks
@@ -713,9 +822,12 @@ PRESETS: dict = {
     # trials), not a proved distance.  Nothing in this repo verifies it and nothing may quote it
     # as verified.
     "cainxu-lp-mem-d16": qldpc("Cain-Xu 2026 lp_16^{3,7} small memory block, d=16",
-                               n=2610, k=744, d=16, rounds=11, cycle_ns=1_000_000),
+                               n=2610, k=744, d=16, rounds=11, cycle_ns=1_000_000,
+                               check_rows=1890),   # LPCheckCount.patchChecks_lp16
     "cainxu-lp-mem-d20": qldpc("Cain-Xu 2026 lp_20^{3,7} medium memory block, d=20",
-                               n=4350, k=1224, d=20, rounds=14, cycle_ns=1_000_000),
+                               n=4350, k=1224, d=20, rounds=14, cycle_ns=1_000_000,
+                               check_rows=3150),   # LPCheckCount.patchChecks_lp20
     "cainxu-lp-mem-d24": qldpc("Cain-Xu 2026 lp_24^{3,7} large memory block, d=24",
-                               n=5278, k=1480, d=24, rounds=16, cycle_ns=1_000_000),
+                               n=5278, k=1480, d=24, rounds=16, cycle_ns=1_000_000,
+                               check_rows=3822),   # LPCheckCount.patchChecks_lp24
 }

@@ -983,6 +983,343 @@ theorem programOK_of_stepOK : ∀ (Ss : List (List Nat)) (c : CSSCode), c.well_s
           (fun q hq => hbnd S' (List.mem_cons_of_mem _ hS') q hq)
           (hok S' (List.mem_cons_of_mem _ hS'))
 
+/-! ## §4e. ★★★★★★ THE ANCILLA GRAPH IS A FREE PARAMETER.
+
+§3's construction hardwires a PATH: check `C_i` touches ancillas `a_{i-1}, a_i`.  That was one
+choice, and measurement says it is the WORST one.
+
+The real structure is: VERTICES are the X-checks (one data qubit each), EDGES are the ancillas.  The
+product over all vertices gives every data qubit once and every edge TWICE, so it equals the target
+for ANY connected graph.  What varies is the trade-off
+
+    X-check weight     =  1 + max degree of the graph
+    Z-extension weight =  how many edges repair one check  (for two hits: their distance)
+
+A path minimises the first and maximises the second.  Measured on `lpproc` with a weight-22 target
+(`.recycle_design/validate_lp_tree_ancilla.py`), at a CONSTANT 21 ancillas:
+
+      path (§3)              X 8   Z 24   degree 24
+      2-ary balanced tree    X 8   Z 14   degree 14
+      5-ary balanced tree    X 8   Z 12   degree 12     <- best
+      star                   X 22  Z 10   degree 22
+
+against Ext. Data Table 3's degree 10 for `lpproc`.  So most of the degree gap was the graph, not
+the method.  (The star reaches Z-weight 10 exactly, but pays 22 on the X side.)
+
+This section makes the graph a parameter.  `mergeGraph_css` needs only `BoundarySolves` — the graph
+never appears in the proof — so swapping path for tree is a drop-in change, not a re-derivation. -/
+
+/-- Ancilla row of check `i`: which of the `ne` ancillas it touches. -/
+def ancRowG (ne : Nat) (inc : Nat → Nat → Bool) (i : Nat) : BoolVec := (List.range ne).map (inc i)
+
+/-- A Z-check's ancilla extension, as an indicator over the `ne` ancillas. -/
+def solRow (ne : Nat) (g : Nat → Bool) : BoolVec := (List.range ne).map g
+
+@[simp] theorem ancRowG_length (ne inc i) : (ancRowG ne inc i).length = ne := by simp [ancRowG]
+@[simp] theorem solRow_length (ne g) : (solRow ne g).length = ne := by simp [solRow]
+
+/-- The ancilla-side overlap is the pointwise AND, XORed — for ANY graph. -/
+theorem par_ancRowG_solRow (ne : Nat) (inc : Nat → Nat → Bool) (i : Nat) (g : Nat → Bool) :
+    par (ancRowG ne inc i) (solRow ne g)
+      = xorAll ((List.range ne).map (fun e => inc i e && g e)) :=
+  par_map_range ne (inc i) g
+
+/-- **THE MERGED CODE OVER AN ARBITRARY ANCILLA GRAPH.**  `inc` is the check/ancilla incidence and
+`sol h` is the ancilla set that repairs Z-check `h`.  The path construction of §3 is the instance
+`inc = ancIn`, `sol h = fun e => xAt (hitsOf S h) (e+1)`. -/
+def mergeGraph (c : CSSCode) (S : List Nat) (ne : Nat) (inc : Nat → Nat → Bool)
+    (sol : BoolVec → Nat → Bool) : CSSCode :=
+  { n  := c.n + ne
+    hx := c.hx.map (padF ne)
+            ++ (List.range S.length).map
+                 (fun i => indic c.n (S.getD i 0) ++ ancRowG ne inc i)
+    hz := c.hz.map (fun h => h ++ solRow ne (sol h)) }
+
+/-- **THE BOUNDARY CONDITION.**  `sol h` must have GF(2) boundary equal to `h`'s hit pattern.  On a
+tree this has a unique computable solution; on a path it is the prefix sums.  It is the ONLY thing
+the CSS proof needs about the graph. -/
+def BoundarySolves (S : List Nat) (ne : Nat) (inc : Nat → Nat → Bool)
+    (sol : BoolVec → Nat → Bool) (hz : BoolMat) : Prop :=
+  ∀ h ∈ hz, ∀ i, i < S.length →
+    xor ((hitsOf S h).getD i false)
+        (xorAll ((List.range ne).map (fun e => inc i e && sol h e))) = false
+
+/-- **★★★★★★ THE MERGED CODE IS A CSS CODE, FOR ANY ANCILLA GRAPH.**
+
+The graph enters only through `BoundarySolves`.  A path, a balanced tree and a star are all
+instances, and swapping between them changes no proof — which is what makes the degree a free
+parameter rather than a re-derivation. -/
+theorem mergeGraph_css (c : CSSCode) (S : List Nat) (ne : Nat) (inc : Nat → Nat → Bool)
+    (sol : BoolVec → Nat → Bool)
+    (hws : c.well_shaped = true) (hcss : c.css_condition = true)
+    (hb : BoundarySolves S ne inc sol c.hz) :
+    (mergeGraph c S ne inc sol).css_condition = true := by
+  rw [CSSCode.well_shaped, Bool.and_eq_true, matrix_has_n_cols, matrix_has_n_cols,
+      List.all_eq_true, List.all_eq_true] at hws
+  obtain ⟨hxr, hzr⟩ := hws
+  rw [CSSCode.css_condition, orthogonal, List.all_eq_true] at hcss
+  rw [CSSCode.css_condition, orthogonal, List.all_eq_true]
+  intro a ha
+  rw [List.all_eq_true]
+  intro b hb'
+  simp only [mergeGraph, List.mem_map] at hb'
+  obtain ⟨h, hh, rfl⟩ := hb'
+  have hhlen : h.length = c.n := by have := hzr h hh; rwa [decide_eq_true_eq] at this
+  simp only [mergeGraph, List.mem_append, List.mem_map, List.mem_range] at ha
+  simp only [Bool.not_eq_true']
+  rcases ha with ⟨r, hr, rfl⟩ | ⟨i, hi, rfl⟩
+  · have hrlen : r.length = c.n := by have := hxr r hr; rwa [decide_eq_true_eq] at this
+    have hzero : dotBit r h = false := by
+      have := (List.all_eq_true.mp (hcss r hr)) h hh
+      rwa [Bool.not_eq_true'] at this
+    rw [dotBit_eq_par, padF, par_append r h (by rw [hrlen, hhlen]), par_replicate_false,
+        ← dotBit_eq_par, hzero]
+    rfl
+  · rw [dotBit_eq_par, par_append _ h (by rw [indic_length, hhlen]),
+        par_indic c.n _ h hhlen, par_ancRowG_solRow, ← hitsOf_getD S h i hi]
+    exact hb h hh i hi
+
+/-- **THE PATH CONSTRUCTION OF §3 IS THE PATH INSTANCE OF §4e** — definitionally.  So every theorem
+proved about `mergeForLogical` is a theorem about one choice of ancilla graph, and the tree variants
+measured above are available without touching any proof. -/
+theorem mergeForLogical_eq_mergeGraph (c : CSSCode) (S : List Nat) :
+    mergeForLogical c S
+      = mergeGraph c S (S.length - 1) ancIn (fun h e => xAt (hitsOf S h) (e + 1)) := rfl
+
+/-! ## §4f. ★★★★★★ THE CERTIFICATE IS LINEAR — ARBITRARY MULTI-QUBIT `P̄` IS FREE.
+
+Everything above certifies ONE target.  The paper's processor instruction is an ARBITRARY
+`k_proc`-qubit logical Pauli (main.tex:445), and gate teleportation's measurement is the two-body
+`Z̄_a Z̄_m` — both are PRODUCTS of basis logicals.
+
+The hit COUNT is not additive, but its PARITY is: membership in a symmetric difference is the XOR of
+memberships, so `ringHitsAt` mod 2 adds.  Hence `ringCommutesB` is closed under blockwise XOR, and a
+product of certified logicals is certified with no new computation.
+
+This is what makes mixed-weight, many-qubit targets cost the same as single-qubit ones — the
+certificate is `15 × 33 × 34` membership tests regardless of `|P̄|`, as measured across all four
+codes in `.recycle_design/validate_lp_ring_scale.py`. -/
+
+/-- Parity of a `countP` is additive over XOR of predicates. -/
+theorem countP_xor_parity {α : Type} (p q : α → Bool) : ∀ (l : List α),
+    l.countP (fun c => xor (p c) (q c)) % 2 = (l.countP p + l.countP q) % 2
+  | []     => rfl
+  | a :: t => by
+      rw [List.countP_cons, List.countP_cons, List.countP_cons]
+      have ih := countP_xor_parity p q t
+      cases hp : p a <;> cases hq : q a <;> simp [hp, hq] <;> omega
+
+/-- Blockwise symmetric difference of two ring elements. -/
+def circXor (ℓ : Nat) (p q : Circ) : Circ :=
+  (List.range ℓ).filter (fun e => xor (p.contains e) (q.contains e))
+
+theorem circXor_contains (ℓ : Nat) (p q : Circ) (x : Nat) (hx : x < ℓ) :
+    (circXor ℓ p q).contains x = xor (p.contains x) (q.contains x) := by
+  simp only [circXor, List.contains_eq_mem, List.mem_filter, List.mem_range]
+  simp [hx]
+  cases decide (x ∈ p) <;> cases decide (x ∈ q) <;> rfl
+
+/-- Blockwise XOR of two ring vectors, over `nc` ring columns. -/
+def ringXor (ℓ nc : Nat) (u v : List Circ) : List Circ :=
+  (List.range nc).map (fun c => circXor ℓ (u.getD c []) (v.getD c []))
+
+/-- **★★★★★★ THE RING CERTIFICATE IS LINEAR.**  The hit PARITY of an XOR of targets is the XOR of
+their hit parities — so a product of certified logical operators is certified for free, and an
+ARBITRARY multi-qubit logical Pauli needs no new machinery. -/
+theorem ringHitsAt_xor (ℓ nc : Nat) (e u v : List Circ) (r : Nat) (hℓ : 0 < ℓ)
+    (hu : u.length = nc) (hv : v.length = nc) :
+    ringHitsAt ℓ e (ringXor ℓ nc u v) r % 2
+      = (ringHitsAt ℓ e u r + ringHitsAt ℓ e v r) % 2 := by
+  unfold ringHitsAt
+  rw [show (ringXor ℓ nc u v).length = nc from by simp [ringXor], hu, hv,
+      ← countP_xor_parity]
+  refine congrArg (· % 2) (List.countP_congr ?_)
+  intro c hc
+  have hcn : c < nc := List.mem_range.mp hc
+  have hg : (ringXor ℓ nc u v).getD c [] = circXor ℓ (u.getD c []) (v.getD c []) := by
+    rw [ringXor, List.getD_eq_getElem?_getD, List.getElem?_map, List.getElem?_range hcn]; rfl
+  rw [hg, circXor_contains ℓ _ _ _ (Nat.mod_lt _ hℓ)]
+  cases (e.getD c []).isEmpty <;>
+    cases (u.getD c []).contains (((e.getD c []).headD 0 + r) % ℓ) <;>
+      cases (v.getD c []).contains (((e.getD c []).headD 0 + r) % ℓ) <;> rfl
+
+/-- **★★★★★ HENCE THE CERTIFICATE IS CLOSED UNDER PRODUCTS.**  If two ring targets each commute
+with every check, so does their product — so an ARBITRARY multi-qubit logical Pauli, being a product
+of basis logicals, is certified for free.  This is what makes `Z̄_a Z̄_m` (gate teleportation's
+measurement) and the paper's arbitrary `P̄` cost nothing extra. -/
+theorem ringCommutesB_xor (ℓ nc : Nat) (checks : List (List Circ)) (u v : List Circ) (hℓ : 0 < ℓ)
+    (hu : u.length = nc) (hv : v.length = nc)
+    (h1 : ringCommutesB ℓ checks u = true) (h2 : ringCommutesB ℓ checks v = true) :
+    ringCommutesB ℓ checks (ringXor ℓ nc u v) = true := by
+  rw [ringCommutesB, List.all_eq_true]
+  intro e he
+  rw [List.all_eq_true]
+  intro r hr
+  have a1 := (List.all_eq_true.mp ((List.all_eq_true.mp h1) e he)) r hr
+  have a2 := (List.all_eq_true.mp ((List.all_eq_true.mp h2) e he)) r hr
+  rw [beq_iff_eq] at a1 a2 ⊢
+  rw [ringHitsAt_xor ℓ nc e u v r hℓ hu hv]
+  omega
+
+/-! ## §4g. ★★★★★★ THE CONNECTOR — AN ADDRESS LIST BECOMES A CERTIFIED MEASUREMENT.
+
+The last piece of plumbing.  A PPM statement names a set of logical WIRES; the compiler must turn
+that into a ring target with its obligation discharged.  By §4f the certificate is linear, so the
+product target of any address list is certified with no new computation — including the empty
+product, which is the zero target.
+
+`RingFamily` is SECTOR-GENERIC: pass `lpRingHz` for X-type targets and `lpRingHx` for Z-type ones,
+so one structure serves both sides.  Gate teleportation's `Z̄_a Z̄_m` is the Z-side instance with a
+two-address list. -/
+
+/-- The zero ring vector over `nc` columns. -/
+def zeroRing (nc : Nat) : List Circ := List.replicate nc []
+
+@[simp] theorem zeroRing_length (nc : Nat) : (zeroRing nc).length = nc := by simp [zeroRing]
+
+theorem zeroRing_getD (nc c : Nat) : (zeroRing nc).getD c [] = [] := by
+  rw [zeroRing, List.getD_eq_getElem?_getD]
+  cases h : (List.replicate nc ([] : Circ))[c]? with
+  | none => rfl
+  | some x =>
+      have := List.eq_of_mem_replicate (List.mem_of_getElem? h)
+      simp [this]
+
+theorem zeroRing_getElem (nc c : Nat) : (zeroRing nc)[c]?.getD [] = ([] : Circ) := by
+  rw [zeroRing]
+  cases h : (List.replicate nc ([] : Circ))[c]? with
+  | none => rfl
+  | some x => simp [List.eq_of_mem_replicate (List.mem_of_getElem? h)]
+
+/-- The empty target commutes with everything: it is hit nowhere. -/
+theorem ringCommutesB_zero (ℓ nc : Nat) (checks : List (List Circ)) :
+    ringCommutesB ℓ checks (zeroRing nc) = true := by
+  rw [ringCommutesB, List.all_eq_true]
+  intro e _
+  rw [List.all_eq_true]
+  intro r _
+  have : ringHitsAt ℓ e (zeroRing nc) r = 0 := by
+    rw [ringHitsAt, List.countP_eq_zero]
+    intro c _
+    simp [zeroRing_getElem]
+  rw [this]
+  rfl
+
+@[simp] theorem ringXor_length (ℓ nc u v) : (ringXor ℓ nc u v).length = nc := by simp [ringXor]
+
+/-- The product of a list of ring targets. -/
+def ringXorFold (ℓ nc : Nat) (ts : List (List Circ)) : List Circ :=
+  ts.foldl (fun acc t => ringXor ℓ nc acc t) (zeroRing nc)
+
+/-- **★★★★★★ A PRODUCT OF CERTIFIED TARGETS IS CERTIFIED.**  So a PPM statement naming any set of
+logical qubits compiles with no new computation — this is what turns an ADDRESS LIST into a verified
+measurement. -/
+theorem ringCommutesB_fold (ℓ nc : Nat) (checks : List (List Circ)) (hℓ : 0 < ℓ) :
+    ∀ (ts : List (List Circ)), (∀ t ∈ ts, t.length = nc) →
+      (∀ t ∈ ts, ringCommutesB ℓ checks t = true) →
+      ringCommutesB ℓ checks (ringXorFold ℓ nc ts) = true := by
+  have gen : ∀ (ts : List (List Circ)) (acc : List Circ), acc.length = nc →
+      ringCommutesB ℓ checks acc = true →
+      (∀ t ∈ ts, t.length = nc) → (∀ t ∈ ts, ringCommutesB ℓ checks t = true) →
+      ringCommutesB ℓ checks (ts.foldl (fun a t => ringXor ℓ nc a t) acc) = true := by
+    intro ts
+    induction ts with
+    | nil => intro acc _ hacc _ _; exact hacc
+    | cons t rest ih =>
+        intro acc hal hacc hlen hcert
+        refine ih _ (by simp) ?_ (fun x hx => hlen x (List.mem_cons_of_mem _ hx))
+          (fun x hx => hcert x (List.mem_cons_of_mem _ hx))
+        exact ringCommutesB_xor ℓ nc checks acc t hℓ hal
+          (hlen t (List.mem_cons_self ..)) hacc (hcert t (List.mem_cons_self ..))
+  intro ts hlen hcert
+  exact gen ts (zeroRing nc) (by simp) (ringCommutesB_zero ℓ nc checks) hlen hcert
+
+/-- **A SECTOR-GENERIC CERTIFIED FAMILY.**  `checks` is `lpRingHz` for X-type targets and `lpRingHx`
+for Z-type ones, so one structure serves both sides of the code. -/
+structure RingFamily (ℓ : Nat) (checks : List (List Circ)) (nc : Nat) where
+  targets : List (List Circ)
+  wf   : ∀ u ∈ targets, RingTargetOK ℓ u
+  len  : ∀ u ∈ targets, u.length = nc
+  cert : ∀ u ∈ targets, ringCommutesB ℓ checks u = true
+
+variable {ℓ : Nat} {checks : List (List Circ)} {nc : Nat}
+
+/-- Address → target, with out-of-range addresses reading the zero target. -/
+def RingFamily.at (F : RingFamily ℓ checks nc) (i : Nat) : List Circ :=
+  if i < F.targets.length then F.targets.getD i [] else zeroRing nc
+
+theorem RingFamily.at_len (F : RingFamily ℓ checks nc) (i : Nat) : (F.at i).length = nc := by
+  rw [RingFamily.at]
+  split
+  · rename_i h
+    exact F.len _ (by rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem h]
+                      exact List.getElem_mem h)
+  · simp
+
+theorem RingFamily.at_cert (F : RingFamily ℓ checks nc) (i : Nat) :
+    ringCommutesB ℓ checks (F.at i) = true := by
+  rw [RingFamily.at]
+  split
+  · rename_i h
+    exact F.cert _ (by rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem h]
+                       exact List.getElem_mem h)
+  · exact ringCommutesB_zero ℓ nc checks
+
+/-- **★★★★★★ AN ADDRESS LIST COMPILES TO A CERTIFIED TARGET.**  Give the wires a PPM statement
+names, as addresses into a certified family; the product target is certified. -/
+def RingFamily.compile (F : RingFamily ℓ checks nc) (addrs : List Nat) : List Circ :=
+  ringXorFold ℓ nc (addrs.map F.at)
+
+theorem RingFamily.compile_length {ℓ : Nat} {checks : List (List Circ)} {nc : Nat}
+    (F : RingFamily ℓ checks nc) (addrs : List Nat) : (F.compile addrs).length = nc := by
+  rw [RingFamily.compile, ringXorFold]
+  have gen : ∀ (ts : List (List Circ)) (acc : List Circ), acc.length = nc →
+      (ts.foldl (fun a t => ringXor ℓ nc a t) acc).length = nc := by
+    intro ts
+    induction ts with
+    | nil => intro acc h; exact h
+    | cons t rest ih => intro acc _; exact ih _ (by simp)
+  exact gen _ _ (by simp)
+
+theorem RingFamily.compile_cert (F : RingFamily ℓ checks nc) (hℓ : 0 < ℓ) (addrs : List Nat) :
+    ringCommutesB ℓ checks (F.compile addrs) = true := by
+  refine ringCommutesB_fold ℓ nc checks hℓ _ ?_ ?_ <;>
+    · intro t ht
+      rw [List.mem_map] at ht
+      obtain ⟨i, _, rfl⟩ := ht
+      first | exact F.at_len i | exact F.at_cert i
+
+theorem zeroRing_targetOK (ℓ nc : Nat) : RingTargetOK ℓ (zeroRing nc) := by
+  intro b hb
+  rw [zeroRing] at hb
+  rw [List.eq_of_mem_replicate hb]
+  exact ⟨List.nodup_nil, by simp⟩
+
+/-- A symmetric difference is always a reduced, duplicate-free ring element — it is a filter of
+`range ℓ`. -/
+theorem ringXor_targetOK (ℓ nc : Nat) (u v : List Circ) : RingTargetOK ℓ (ringXor ℓ nc u v) := by
+  intro b hb
+  rw [ringXor, List.mem_map] at hb
+  obtain ⟨c, _, rfl⟩ := hb
+  refine ⟨List.Nodup.filter _ (List.nodup_range), ?_⟩
+  intro x hx
+  rw [circXor, List.mem_filter, List.mem_range] at hx
+  exact hx.1
+
+/-- **★★★★★ A COMPILED ADDRESS LIST IS ALWAYS WELL-FORMED.**  So `RingFamily.compile` carries NO
+side condition: any list of addresses yields a target that is both well-formed and certified. -/
+theorem RingFamily.compile_targetOK {ℓ : Nat} {checks : List (List Circ)} {nc : Nat}
+    (F : RingFamily ℓ checks nc) (addrs : List Nat) :
+    RingTargetOK ℓ (F.compile addrs) := by
+  rw [RingFamily.compile, ringXorFold]
+  have gen : ∀ (ts : List (List Circ)) (acc : List Circ), RingTargetOK ℓ acc →
+      RingTargetOK ℓ (ts.foldl (fun a t => ringXor ℓ nc a t) acc) := by
+    intro ts
+    induction ts with
+    | nil => intro acc h; exact h
+    | cons t rest ih => intro acc _; exact ih _ (ringXor_targetOK ℓ nc acc t)
+  exact gen _ _ (zeroRing_targetOK ℓ nc)
+
 /-! ## §5. INSTANCES - the compiled artifact at a real code. -/
 
 /-- The support of `lpTiny`'s first X-logical: qubits 2 and 3. -/
@@ -1124,6 +1461,27 @@ theorem addressed_program_compiles {ℓ : Nat} {A : List (List Circ)} {rA nA : N
 #verify_clean RingBasis.stepOK
 #verify_clean programOK_of_stepOK
 #verify_clean addressed_program_compiles
+#verify_clean ancRowG_length
+#verify_clean solRow_length
+#verify_clean par_ancRowG_solRow
+#verify_clean mergeGraph_css
+#verify_clean mergeForLogical_eq_mergeGraph
+#verify_clean countP_xor_parity
+#verify_clean circXor_contains
+#verify_clean ringHitsAt_xor
+#verify_clean ringCommutesB_xor
+#verify_clean zeroRing_length
+#verify_clean zeroRing_getElem
+#verify_clean ringCommutesB_zero
+#verify_clean ringXor_length
+#verify_clean ringCommutesB_fold
+#verify_clean RingFamily.at_len
+#verify_clean RingFamily.at_cert
+#verify_clean RingFamily.compile_cert
+#verify_clean RingFamily.compile_length
+#verify_clean zeroRing_targetOK
+#verify_clean ringXor_targetOK
+#verify_clean RingFamily.compile_targetOK
 
 
 #verify_clean xAt_zero

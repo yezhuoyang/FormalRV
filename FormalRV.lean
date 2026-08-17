@@ -1331,6 +1331,13 @@ import FormalRV.Descent.PPMCompile
 --   and `toPPMSym_elab` proves the square commutes: instantiating the parametric compilation
 --   gives exactly the ground one, so every semantic theorem transfers with no new semantics.
 import FormalRV.Descent.Parametric
+-- ★★★★★ THE SAME COMPILER FOR THE **COHERENT** FRAGMENT.  `toPPMSym` refuses `H`, `Rz`,
+--   `ctrl`, `measure` and `cif` — which is every constructor a QFT is made of, and the reason
+--   every shipped PPM listing is of the modular multiplier with the QPE wrapper removed.
+--   `toPPMSymN` compiles all of them, delegating each leaf to an object that was already
+--   validated (`gateRots`, `hRots`, `cpRungRots`, `lowerRotN`'s depth-parametric cascade).
+--   It is what puts GE2021's ideal-QFT program on the surgery-schedule path.
+import FormalRV.Descent.CoherentPPM
 -- ★ CLAIM C: the CIRCUIT-LEVEL approximate-QFT error bound.  `Core/ApproxQFT` proved the
 --   per-rotation drop error and the arithmetic of the dropped tail — both about SCALARS.  The
 --   lift to a bound on the whole compiled circuit did not exist.  `prod_dist_le` is that step
@@ -1657,6 +1664,39 @@ import FormalRV.Shor.ProgramAdapters.Gidney2025.Program.SuperpositionLift
 import FormalRV.Shor.ProgramAdapters.Gidney2025.Program.FrozenGadgetAnchors
 import FormalRV.Shor.ProgramAdapters.Gidney2025.Program.EndToEnd
 import FormalRV.Audit.Gidney2025.MainTheorem
+-- ★★★★★★ THE END-TO-END VALUE COLUMN, COMPOSED: `gApproxModexp`'s prime loop computes
+-- `pyApproxModexp`'s fold at every width, from ONE named per-prime arrow (§3), with the
+-- per-prime residue's side conditions discharged from the spec record (§4).
+import FormalRV.Audit.Gidney2025.EndToEndSemantics
+-- ★★★★★★ M4 STEP 1 — the FIRST theorems relating `dSem` and `Circ.denote`: they AGREE on the
+-- measure-and-reset cell and DIVERGE at a genuine feed-forward `cif` (witness exhibited).
+import FormalRV.Audit.Gidney2025.TwoSemanticsBridge
+-- ★★★★★★ PHASE A OF THE REFACTOR — the Clean end-to-end chain's oracle coupling, REMOVED where it
+-- is removable: of the 6 hypotheses mentioning `RealModexp`, `hQpsi` and `hExpAgree` touch it only
+-- through a lambda that `hpsiOut` identifies with `psiOut`, so ONE `funext` decouples both.
+-- ⚠ §3 names the irreducible remainder (`hbwt`/`hbe`/`hbs`/`hpsiOut`) and why `Gate` cannot reach
+-- the frozen program: `gApproxModexp_not_in_fragment`.
+import FormalRV.Audit.Gidney2025.CleanPsiGeneric
+-- ⚠★★★★★★ THE DEFECT THAT BLOCKS `hQpsi` AT THE FROZEN PROGRAM, MACHINE-CHECKED: `ourReadout`
+-- sums a summand that ignores its binder, so it collapses to `(P * c) % trunc` (§1, a theorem for
+-- ALL `Tf`) — while the frozen `lookup4Val` is genuinely per-prime, and the shipped six primes
+-- give six DISTINCT contributions (§2, `#guard`). ⇒ `ourBAct` is not what the frozen program
+-- computes; the repair is to the SPEC. §3 exhibits the `Pcount := 0` degeneracy that would
+-- "discharge" `hQpsi` without content.
+import FormalRV.Audit.Gidney2025.ReadoutPrimeBlindness
+-- ★★★★★ THE MISSING LOADER — the frozen program MANUFACTURES its seed (the H scatter band) rather
+-- than receiving one, so nothing frozen had the `Nat → Nat → Nat → (Nat → Bool)` shape the Clean
+-- interface's `psiOut` binder needs. `seedLoad` supplies it, and `seedLoad_injective` ties a band
+-- branch to a seed VALUE — the fact the ∃-bound superposition family never gave.
+-- ⚠ §1 also machine-checks that the frozen seed band is STRIDE-3, not the contiguous band the
+-- Clean obligations are phrased over.
+import FormalRV.Audit.Gidney2025.FrozenSeedLoader
+-- ⚠★★★★★★ THE PREREQUISITE SPEC REPAIR — a spec the PROGRAM CAN FALSIFY. `G25Instance` has 39
+-- fields and NOT ONE mentions a circuit, so no edit to the frozen program can violate it. ⚠ The
+-- obvious fix (`body : Circ` + `hFrozen : body = gApproxModexp`) DOES NOT WORK: the witness closes
+-- it by `rfl` and both sides move together under an edit. So `G25ProgramSpec` pins STRUCTURAL
+-- invariants (head/tail factorisation, fragment boundary), each with a FAILING witness (§3).
+import FormalRV.Audit.Gidney2025.ProgramCarryingSpec
 import FormalRV.Audit.Gidney2025.CostArgumentAudit
 import FormalRV.Shor.ProgramAdapters.Gidney2025.Program.LoopLiftKit
 import FormalRV.Shor.ProgramAdapters.Gidney2025.Program.Loop2.CircuitBridge
@@ -1671,3 +1711,9 @@ import FormalRV.Shor.ProgramAdapters.Gidney2025.Program.CapstoneWitness
 import FormalRV.Shor.ProgramAdapters.Gidney2025.Program.DenoteErasureAudit
 import FormalRV.Shor.ProgramAdapters.Gidney2025.Program.PowModBridge
 import FormalRV.Shor.ProgramAdapters.Gidney2025.Program.Capstone
+import FormalRV.Descent.MeasuredPPMGap
+import FormalRV.Audit.Gidney2025.L3_PPM
+import FormalRV.Descent.PPMNonVacuous
+import FormalRV.Descent.ParametricDenote
+import FormalRV.Audit.GidneyEkera2021.ParametricPPMSurgery
+import FormalRV.Audit.GidneyEkera2021.FullSyscallListing

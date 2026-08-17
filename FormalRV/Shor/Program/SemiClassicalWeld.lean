@@ -37,7 +37,7 @@ open FormalRV.QFT.SemiClassical.SemiClassicalTwoRegIQFT
 open GExpr Circ
 
 private def v (s : String) : GExpr := var s
-private def gc (nm : String) (args : List GExpr) : Circ := Circ.call nm args
+private def gc (nm : String) (args : List GExpr) : Circ := Circ.call nm args MapExpr.idM
 
 /-- Gadgets mirroring the repo's semi-classical ladder, association for association.
     `cb` is the classical-slot base; the lowering identifies a slot with the wire it came from,
@@ -69,37 +69,43 @@ private def mk (env : VarEnv) (c : Circ) : Circ := Circ.instantiate scGadgets []
 
 Each statement says: lowering OUR program through `Circ.toBaseCom` yields the repo's term, on
 the nose.  These are `theorem … := by rfl`, so the Lean kernel checks them; nothing here is
-`#eval`-ed, and the real angles are compared as terms. -/
+`#eval`-ed, and the real angles are compared as terms.
+
+⚠ LANE REAP 2026-08-13 — these five were stated through `Circ.toBaseCom!`, i.e.
+`(toBaseCom …).getD Com.cskip`, which turns a lowering FAILURE into a true theorem about the
+IDENTITY circuit.  `toBaseCom!` is now deleted; each statement is against `Circ.toBaseCom`
+directly and carries its own `some`, so TOTALITY of the lowering is part of what is proved
+rather than something the `.getD` silently supplied. -/
 
 /-- One ladder, w = 3, k = 1, base = 0. -/
 theorem scLadder_w3_k1 :
-    Circ.toBaseCom! [] 8 [] (mk [("base",0),("w",3),("k",1),("cb",0)]
-        (gc "scLadderAt" [v "base", v "w", v "k", v "cb"]))
-      = scLadderAt 8 0 3 1 := by rfl
+    Circ.toBaseCom [] 8 (mk [("base",0),("w",3),("k",1),("cb",0)]
+        (gc "scLadderAt" [v "base", v "w", v "k", v "cb"])) [] 0
+      = some (scLadderAt 8 0 3 1) := by rfl
 
 /-- One full stage (ladder + measurement), w = 3, k = 1. -/
 theorem scStage_w3_k1 :
-    Circ.toBaseCom! [] 8 [] (mk [("base",0),("w",3),("k",1),("cb",0)]
-        (gc "scStageAt" [v "base", v "w", v "k", v "cb"]))
-      = scStageAt 8 0 3 1 := by rfl
+    Circ.toBaseCom [] 8 (mk [("base",0),("w",3),("k",1),("cb",0)]
+        (gc "scStageAt" [v "base", v "w", v "k", v "cb"])) [] 0
+      = some (scStageAt 8 0 3 1) := by rfl
 
 /-- **The whole semi-classical inverse-QFT ladder at w = 3.** -/
 theorem scCountdown_w3 :
-    Circ.toBaseCom! [] 8 [] (mk [("base",0),("w",3),("n",3),("cb",0)]
-        (gc "scCountdownAt" [v "base", v "w", v "n", v "cb"]))
-      = semiClassicalCountdownAt 8 0 3 3 := by rfl
+    Circ.toBaseCom [] 8 (mk [("base",0),("w",3),("n",3),("cb",0)]
+        (gc "scCountdownAt" [v "base", v "w", v "n", v "cb"])) [] 0
+      = some (semiClassicalCountdownAt 8 0 3 3) := by rfl
 
 /-- Same at w = 4, and at a nonzero register offset. -/
 theorem scCountdown_w4_base2 :
-    Circ.toBaseCom! [] 12 [] (mk [("base",2),("w",4),("n",4),("cb",2)]
-        (gc "scCountdownAt" [v "base", v "w", v "n", v "cb"]))
-      = semiClassicalCountdownAt 12 2 4 4 := by rfl
+    Circ.toBaseCom [] 12 (mk [("base",2),("w",4),("n",4),("cb",2)]
+        (gc "scCountdownAt" [v "base", v "w", v "n", v "cb"])) [] 0
+      = some (semiClassicalCountdownAt 12 2 4 4) := by rfl
 
 /-- And at w = 5. -/
 theorem scCountdown_w5 :
-    Circ.toBaseCom! [] 16 [] (mk [("base",0),("w",5),("n",5),("cb",0)]
-        (gc "scCountdownAt" [v "base", v "w", v "n", v "cb"]))
-      = semiClassicalCountdownAt 16 0 5 5 := by rfl
+    Circ.toBaseCom [] 16 (mk [("base",0),("w",5),("n",5),("cb",0)]
+        (gc "scCountdownAt" [v "base", v "w", v "n", v "cb"])) [] 0
+      = some (semiClassicalCountdownAt 16 0 5 5) := by rfl
 
 /-! ## Axiom check — these rest on the standard kernel only. -/
 #print axioms scLadder_w3_k1

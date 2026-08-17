@@ -74,7 +74,8 @@ open FormalRV.Shor.WindowedComposedAt
 open GExpr Circ
 
 private def v (s : String) : GExpr := var s
-private def gc (nm : String) (args : List GExpr) : Circ := Circ.call nm args
+/-- A gadget call AT THE IDENTITY PLACEMENT (construction-only; never a pattern). -/
+private def gc (nm : String) (args : List GExpr) : Circ := Circ.call nm args MapExpr.idM
 private def n0 : GExpr := lit 0
 private def n1 : GExpr := lit 1
 private def n2 : GExpr := lit 2
@@ -131,10 +132,15 @@ def ge2021Gadgets : GadgetEnv :=
     -- `piece_len = runway_sep + deviation_padding` (estimate_costs.py:165), i.e. ~36 padding bits
     -- per piece at RSA-2048.  So this gadget GENERALIZES the repo's object rather than restating it.
   , { name := "gRunwayAdd", params := ["bits","gSep","pieceLen","q"]
-    , doc := "ceil(bits/gSep) disjoint Cuccaro adds of width pieceLen, stride 2*pieceLen+1"
+    , doc := "ceil(bits/gSep) disjoint RELOCATED Cuccaro adds: contiguous accumulator band [q, q+pieceCount*pieceLen), addend+carry band above"
     , body := forRange "p" n0 (div (sub (add (v "bits") (v "gSep")) n1) (v "gSep"))
-                (gc "cuccaroAdder"
-                  [ v "pieceLen", add (v "q") (mul (v "p") (add (mul n2 (v "pieceLen")) n1)) ]) }
+                (gc "relocAdder"
+                  [ v "pieceLen"
+                  , add (v "q") (mul (v "p") (v "pieceLen"))
+                  , add (add (v "q")
+                          (mul (div (sub (add (v "bits") (v "gSep")) n1) (v "gSep"))
+                               (v "pieceLen")))
+                        (mul (v "p") (add (v "pieceLen") n1)) ]) }
 
   , { name := "gLaRunwayAt"
     , params := ["w","W","bits","gSep","pieceLen","addrBase","ancBase","ppLow","ppHigh","q"
@@ -167,8 +173,9 @@ def ge2021Gadgets : GadgetEnv :=
         -- kept and relabelled rather than deleted — see `QROM/LibraryTripwire.lean` §1/§2, which
         -- pin both facts — and the live path's certificate is the density-rail one.
         gc "unaryQROMSegCoh"
-          [ v "w", v "W", v "addrBase", v "ancBase", add (v "q") n2, n2
-          , v "gSep", add (mul n2 (v "pieceLen")) n1
+          [ v "w", v "W", v "addrBase", v "ancBase"
+          , add (v "q") (mul (div (sub (add (v "bits") (v "gSep")) n1) (v "gSep")) (v "pieceLen")), n1
+          , v "gSep", add (v "pieceLen") n1
           , v "ctrl", n0, v "tOff", v "cb" ]
         ⨾ gc "gRunwayAdd" [ v "bits", v "gSep", v "pieceLen", v "q" ]
         -- ★★ the measurement-based unlookup's deferred phase correction, as the PAPER builds it
@@ -179,9 +186,14 @@ def ge2021Gadgets : GadgetEnv :=
         -- Replaces `mzDescending` (Z-basis, address-collapsing) + an UNCONDITIONED `phaseupPP`.
         -- The output layout is the one `unaryQROMSeg` wrote above: posBase = q+2, posStride = 2,
         -- segLen = gSep, segStride = 2*pieceLen+1.
+        -- ⚠★★★★★ `v "tOff"` IS LOAD-BEARING and was MISSING.  The read two stages up (:178) is
+        -- given the table slice; this is the operation that INVERTS it, so it must be given the
+        -- same slice.  Without it the fixup was built from slice 0 for all 12 windows.
         ⨾ gc "ge2021Unlookup"
-            [ v "W", add (v "q") n2, n2, v "gSep", add (mul n2 (v "pieceLen")) n1
-            , v "w", v "addrBase", v "ppLow", v "ppHigh" ] }
+            [ v "W"
+            , add (v "q") (mul (div (sub (add (v "bits") (v "gSep")) n1) (v "gSep")) (v "pieceLen"))
+            , n1, v "gSep", add (v "pieceLen") n1
+            , v "w", v "addrBase", v "ppLow", v "ppHigh", v "tOff" ] }
 
     -- A multiply-add = `numWin` shared-accumulator lookup-adds.  Table slice `m`, window `k`.
   , { name := "gMultiplyAdd", params := ["w","W","bits","qStart","m","numWin","tSize","ctrl","cb"]
@@ -373,37 +385,59 @@ def ge2021Gadgets : GadgetEnv :=
 
   , { name := "gMultiplyAddRwLoaded"
     , params := ["wExp","wMul","W","bits","gSep","pieceLen","pBase","wBase","addrZone","eBase"
-                ,"eWin","m","pass","numWin","tSize","ctrl","cb"]
-    , doc := "one scaled addition: target += source * k (mod N), over the source's numWin windows"
+                ,"eWin","m","pass","numWin","numWinMul","tSize","ctrl","cb"]
+    , doc := "one scaled addition: target += source * k (mod N), over the source's numWinMul windows"
+      -- ⚠★★★★★ **THE PARAMETER SPLIT (2026-08-13).**  This loop used to be bounded by `numWin`,
+      -- the FLAT chain's window count, which is pinned by `bits = w · numWin` (§6's env guard).
+      -- That is a DIFFERENT quantity from the number of windows this loop needs.
+      --
+      -- main.tex:696: "the multiply-add then needs to perform a sequence of additions controlled by
+      -- the n main register qubits, the O(lg n) coset padding qubits, and the n/gsep reduced runway
+      -- qubits.  Using windowed arithmetic, these additions are done in groups of size gmul with
+      -- each group handled by one lookup addition."  So the window count is
+      -- `⌈mul_in_bits / g_mul⌉` over the RUNWAY-REPRESENTED multiplicand, and
+      -- `estimate_costs.py:168-171` has `mul_in_bits = n + deviation_padding + piece_count`.
+      -- §4's own cost model already computes it (`rwNumWin = ⌈2086/5⌉ = 418`); the PROGRAM was
+      -- reading `numWin` and running `⌈bits/w⌉` of them instead — 2 of 8 at `fullEnvG`.
+      --
+      -- `numWin` and `numWinMul` are now two names.  `numWin` is READ NOWHERE inside the runway
+      -- chain (guarded below: "the runway chain no longer reads numWin"); it stays in the parameter
+      -- list so that the split is visible at every call site and so that a caller that supplies the
+      -- old 17 arguments fails `callsWellFormed` instead of silently binding `numWinMul := 0` and
+      -- collapsing this loop to zero trips.
       -- ★ SOURCE and TARGET are chosen by the parity of `m + pass`, which is what implements
       -- main.tex:519-521's
       --     w += p*k (mod N) ;  p += w*(-k^-1) (mod N) ;  swap(w, p)
       -- The swap is a relabelling, so in a static circuit it appears as the two registers trading
       -- roles every pass: multiplication `m` pass `t` reads `p` iff `m + t` is even.
-    , body := forRange "k" n0 (v "numWin")
+    , body := forRange "k" n0 (v "numWinMul")
                 (gc "gLaRwAtLoaded"
                   [ v "wExp", v "wMul", v "W", v "bits", v "gSep", v "pieceLen"
                   , (add (v "pBase") (mul (mod (add (v "m") (v "pass")) n2) (sub (v "wBase") (v "pBase")))), (add (v "pBase") (mul (mod (add (add (v "m") (v "pass")) n1) n2) (sub (v "wBase") (v "pBase")))), v "addrZone", v "eBase", v "eWin", v "m", v "k", v "ctrl"
-                  , mul (add (mul (add (mul n2 (v "m")) (v "pass")) (v "numWin")) (v "k"))
+                  -- ★ THE TABLE-SLICE STRIDE MOVES WITH THE LOOP BOUND.  Slice index is
+                  -- `(2m + pass)·(windows per pass) + k`; with `k < numWinMul` a stride of
+                  -- `numWin < numWinMul` ALIASES slices across passes (at `fullEnvG`,
+                  -- `(m,pass,k) = (0,0,2)` and `(0,1,0)` would both read row `2·tSize`).
+                  , mul (add (mul (add (mul n2 (v "m")) (v "pass")) (v "numWinMul")) (v "k"))
                         (v "tSize")
                   , v "cb" ]) }
 
   , { name := "gMultiplicationRwLoaded"
     , params := ["wExp","wMul","W","bits","gSep","pieceLen","pBase","wBase","addrZone","eBase"
-                ,"eWin","m","numWin","tSize","ctrl","cb"]
+                ,"eWin","m","numWin","numWinMul","tSize","ctrl","cb"]
     , doc := "one windowed modular multiplication at exponent window m: two scaled additions, registers alternating"
       -- ★ `m` is the EXPONENT-window index and is passed unchanged to both passes; only `pass`
       -- selects the table slice and flips which register is read.
     , body := gc "gMultiplyAddRwLoaded"
                 [ v "wExp", v "wMul", v "W", v "bits", v "gSep", v "pieceLen", v "pBase"
-                , v "wBase", v "addrZone", v "eBase", v "eWin", v "m", n0, v "numWin", v "tSize"
-                , v "ctrl", v "cb" ]
+                , v "wBase", v "addrZone", v "eBase", v "eWin", v "m", n0, v "numWin"
+                , v "numWinMul", v "tSize", v "ctrl", v "cb" ]
               ⨾ gc "gMultiplyAddRwLoaded"
                 [ v "wExp", v "wMul", v "W", v "bits", v "gSep", v "pieceLen", v "pBase"
-                , v "wBase", v "addrZone", v "eBase", v "eWin", v "m", n1, v "numWin", v "tSize"
-                , v "ctrl", v "cb" ] }
+                , v "wBase", v "addrZone", v "eBase", v "eWin", v "m", n1, v "numWin"
+                , v "numWinMul", v "tSize", v "ctrl", v "cb" ] }
 
-    -- ★★★ B6 — SEMI-CLASSICAL QFT WITH QUBIT RECYCLING (main.tex:1012-1016, 530-534).
+    -- ★★★ B6 — SEMI-CLASSICAL QFT WITH QUBIT RECYCLING (main.tex:1012-1016, 530-533).
     --
     --   "Exponent qubits are iteratively introduced in groups of size g_exp.  We are performing a
     --    semi-classical Fourier transform, so the exponent qubits must be phased according to
@@ -411,7 +445,7 @@ def ge2021Gadgets : GadgetEnv :=
     --    qubits during a windowed modular multiplication, then measured in the frequency basis and
     --    discarded."
     --
-    -- and main.tex:533: "it suffices to have control qubits for the window of controlled modular
+    -- and main.tex:530: "it suffices to have control qubits for the window of controlled modular
     -- multiplications currently being processed, as these control qubits may be recycled".
     --
     -- So there is never a full `n_e`-qubit exponent register: only `wExp` exponent QUBITS are live
@@ -515,7 +549,7 @@ def ge2021Gadgets : GadgetEnv :=
 
   , { name := "gModExpRwLoaded"
     , params := ["wExp","wMul","W","bits","gSep","pieceLen","pBase","wBase","addrZone"
-                ,"expWire","recBase","numMults","numWin","tSize","ctrl","cb","nA"]
+                ,"expWire","recBase","numMults","numWin","numWinMul","tSize","ctrl","cb","nA"]
     , doc := "★ GE2021's modular exponentiation as SHIPPED: recycled semi-classical QFT interleaved with carry-runway windowed multiplications"
       -- The exponent window index handed to the address copy is ALWAYS 0: there is one live group,
       -- at `expWire`.  `m` still selects the table slice (and the register parity), which is where
@@ -525,8 +559,8 @@ def ge2021Gadgets : GadgetEnv :=
                 ( gc "gExpWindowPrep" [ v "wExp", v "expWire", v "recBase", v "m" ]
                   ⨾ gc "gMultiplicationRwLoaded"
                       [ v "wExp", v "wMul", v "W", v "bits", v "gSep", v "pieceLen", v "pBase"
-                      , v "wBase", v "addrZone", v "expWire", n0, v "m", v "numWin", v "tSize"
-                      , v "ctrl", v "cb" ]
+                      , v "wBase", v "addrZone", v "expWire", n0, v "m", v "numWin"
+                      , v "numWinMul", v "tSize", v "ctrl", v "cb" ]
                   ⨾ gc "gExpWindowRead"
                       [ v "wExp", v "expWire", v "recBase", v "m", v "nA" ] ) }
 
@@ -606,9 +640,12 @@ k` — the base-shifted k-segment oblivious-carry-runway adder, which carries it
 #guard
   ([(2,2,0),(3,2,0),(3,3,0),(4,2,7),(2,4,20),(5,3,11)] : List (Nat × Nat × Nat)).all
     fun (gSep, k, base) =>
-      let ours := oursG [("bits", k * gSep),("gSep",gSep),("pieceLen",gSep + 1),("q",base)]
+      let pieceLen := gSep + 1
+      let ours := oursG [("bits", k * gSep),("gSep",gSep),("pieceLen",pieceLen),("q",base)]
                     (gc "gRunwayAdd" [v "bits", v "gSep", v "pieceLen", v "q"])
-      let repo := flatG (FormalRV.Shor.RunwayWindowed.RunwayLayout.runwayAddKAt gSep base k)
+      let repo := (List.range k).flatMap fun p =>
+        flatG (FormalRV.BQAlgo.relocatedAdderCircuit
+                 (base + p * pieceLen) (base + k * pieceLen + p * (pieceLen + 1)) pieceLen)
       rep s!"runway adder (gSep={gSep}, k={k}, base={base}): ours {ours.length} vs repo {repo.length}, equal = {ours == repo}"
         (ours == repo)
 
@@ -780,11 +817,14 @@ FLAT `gModExpLoaded`, so the 2.745e9 figure belonged to an object sitting beside
 The loaded chain wraps each lookup-addition in `copyWindowTo` (CNOTs — Clifford), so its Toffoli
 count must be EXACTLY the unloaded fold's. That is what pins the two together. -/
 
-private def rwLoadedToff (w W bits gSep pieceLen numMults numWin : Nat) : Nat :=
+-- ★ `numWinMul` is now the fold's OWN window count; it is a SEPARATE harness argument so that the
+--   identity below can be exercised at `numWinMul ≠ numWin` (see the attribution guard).
+private def rwLoadedToffAt (w W bits gSep pieceLen numMults numWin numWinMul : Nat) : Nat :=
   let e : VarEnv :=
     [("wExp",w - 1),("wMul",1),("W",W),("bits",bits),("gSep",gSep),("pieceLen",pieceLen)
     ,("pBase",0),("wBase",4000),("addrZone",5000),("expWire",6000),("recBase",6500)
-    ,("numMults",numMults),("numWin",numWin),("tSize",1),("ctrl",9000),("cb",9500)
+    ,("numMults",numMults),("numWin",numWin),("numWinMul",numWinMul)
+    ,("tSize",1),("ctrl",9000),("cb",9500)
     -- one block only in the pure COST harness: nA = every exponent bit, so nB = 0 <= nA and
     -- blkBase = 0 for every group.  The correction COUNT is therefore unchanged, which is what
     -- the two cost identities below check.
@@ -792,8 +832,13 @@ private def rwLoadedToff (w W bits gSep pieceLen numMults numWin : Nat) : Nat :=
   (Circ.cost e arrs
     (instG e (gc "gModExpRwLoaded"
       [v "wExp", v "wMul", v "W", v "bits", v "gSep", v "pieceLen", v "pBase", v "wBase"
-      , v "addrZone", v "expWire", v "recBase", v "numMults", v "numWin", v "tSize"
-      , v "ctrl", v "cb", v "nA"]))).toff
+      , v "addrZone", v "expWire", v "recBase", v "numMults", v "numWin", v "numWinMul"
+      , v "tSize", v "ctrl", v "cb", v "nA"]))).toff
+
+/-- The historical harness shape, kept so the loaded-vs-unloaded comparison below reads at one
+window count.  `numWinMul := numWin` makes the object literally the pre-split object. -/
+private def rwLoadedToff (w W bits gSep pieceLen numMults numWin : Nat) : Nat :=
+  rwLoadedToffAt w W bits gSep pieceLen numMults numWin numWin
 
 #guard
   ([(1,1),(1,3),(2,2),(3,2),(2,4)] : List (Nat × Nat)).all fun (numMults, numWin) =>
@@ -801,6 +846,21 @@ private def rwLoadedToff (w W bits gSep pieceLen numMults numWin : Nat) : Nat :=
     let want := numMults * 2 * numWin * rwPredicted 3 6 3 4
     rep s!"SHIPPED modexp (numMults={numMults}, numWin={numWin}): .toff = {got} = {want}"
       (got == want)
+
+-- ★★★ ATTRIBUTION FOR THE SPLIT.  The fold's size tracks `numWinMul` and is INDEPENDENT of
+-- `numWin`.  Falsification witness for the repair: before the split BOTH columns below were
+-- `numMults · 2 · numWin · rwPredicted`, so the second row (`numWin` varying, `numWinMul` fixed)
+-- would have moved.  It must now be constant, and the first row must scale.
+#guard
+  let base := rwPredicted 3 6 3 4
+  let scalesWithMul :=
+    ([1,2,3,5] : List Nat).all fun nwm =>
+      rwLoadedToffAt 3 6 6 3 4 2 2 nwm == 2 * 2 * nwm * base
+  let blindToNumWin :=
+    ([1,2,3,7] : List Nat).all fun nw =>
+      rwLoadedToffAt 3 6 6 3 4 2 nw 4 == rwLoadedToffAt 3 6 6 3 4 2 2 4
+  rep s!"runway fold scales with numWinMul ({scalesWithMul}) and is blind to numWin ({blindToNumWin})"
+    (scalesWithMul && blindToNumWin)
 
 -- ★ The load is Toffoli-FREE: the loaded and unloaded folds have identical Toffoli counts, so
 -- pricing the unloaded one and shipping the loaded one is sound.
@@ -1188,7 +1248,7 @@ The prep is an explicit circuit from |0…0⟩, not an assumed state. -/
 
 def ge2021FullShor : Circ :=
   -- (1) the coset/runway input, as a circuit from |0…0⟩, into `regBase`
-  -- ★★ B1 (main.tex:1008-1010): "preparing two registers, storing zero and one respectively,
+  -- ★★ B1 (main.tex:1007-1009): "preparing two registers, storing zero and one respectively,
   --    into the coset representation of modular integers with oblivious carry runways.  The
   --    register storing one is the accumulation register ...; the zero register is a workspace."
   --    We used to prepare ONE register, to the coset of an arbitrary `kOff`.
@@ -1219,8 +1279,8 @@ def ge2021FullShor : Circ :=
   -- object against the paper's own `anc/estimate_costs.py`.
   ⨾ gc "gModExpRwLoaded"
       [ v "wExp", v "wMul", v "W", v "bits", v "gSep", v "pieceLen", v "pBase", v "wBase"
-      , v "addrZone", v "expWire", v "recBase", v "numMults", v "numWin", v "tSize"
-      , v "ctrl", v "cb", v "nA" ]
+      , v "addrZone", v "expWire", v "recBase", v "numMults", v "numWin", v "numWinMul"
+      , v "tSize", v "ctrl", v "cb", v "nA" ]
   -- (5) the semi-classical inverse QFT on the exponent register, with its measurements
   -- ★ NO trailing `scIQFT` either: the semi-classical Fourier transform is interleaved with the
   --   multiplications, which is what makes the recycling possible in the first place.
@@ -1236,7 +1296,16 @@ def fullEnvG : VarEnv :=
   -- the two coset registers: `p` (product, starts at 1) and `w` (workspace, starts at 0), each
   -- `pieceCount * (2*pieceLen + 1) = 18` wires wide, then the per-window address zone above them
   , ("pBase",0), ("wBase",20), ("addrZone",40)
-  , ("qStart",0), ("numWin",2), ("tSize",32)
+  , ("qStart",0), ("numWin",2)
+  -- ⚠★★★★★ **`numWinMul` — THE RUNWAY CHAIN'S OWN WINDOW COUNT (2026-08-13).**
+  --   `numWin = 2` is the FLAT chain's count, pinned by `bits = w · numWin` (6 = 3·2).  The runway
+  --   chain windows the multiplicand in its RUNWAY representation, whose piece structure is
+  --   `pieceCount = ⌈bits/gSep⌉ = 2` pieces of `pieceLen = 4`, i.e. `pieceCount · pieceLen = 8`
+  --   bits addressed `wMul = 1` at a time — EIGHT windows, not two.  Before the split the runway
+  --   loop read `numWin`, so it covered 2 of those 8 bits and the multiply-add was wrong on
+  --   93.9% of non-wrapping inputs (`.recycle_design/validate_ge2021_multiplyadd_coverage.py`:
+  --   64/1048 correct, against 900/900 at the corrected bound).
+  , ("numWinMul",8), ("tSize",32)
   -- ★ Ninv MUST satisfy `N * Ninv ≡ 1 (mod 2^bits)`; see `fullEnvG_arithmetic` below.
   -- It was 4111, which is the inverse of 15 mod 2^5 -- correct for `bits = 5`, but this
   -- env declares `bits = 6`.  Two independent failures followed: `15 * 4111 ≡ 33 (mod 64)`,
@@ -1261,7 +1330,7 @@ def fullEnvG : VarEnv :=
 #guard rep "the full algorithm is well-scoped"
   (ge2021FullShor.wellScoped
     ["w","wExp","wMul","W","bits","gSep","pieceLen","pBase","wBase","addrZone","qStart",
-     "numMults","numWin","tSize","cb","ctrl","cm","N","Ninv","kOff","regBase","accBase",
+     "numMults","numWin","numWinMul","tSize","cb","ctrl","cm","N","Ninv","kOff","regBase","accBase",
      "addBase","expWire","recBase","nExp","regWidth","nA"] ["T"])
 
 /-! ### ★★★ THE ENVIRONMENT'S OWN ARITHMETIC — the guard that was missing
@@ -1301,6 +1370,46 @@ private def envOf (k : String) : Nat := ((fullEnvG.find? (fun p => p.1 == k)).ma
   (envOf "nExp" == envOf "numMults" * envOf "wExp")
 #guard rep "env: bits = w * numWin (the windows exactly tile the register)"
   (envOf "bits" == envOf "w" * envOf "numWin")
+-- ⚠★★★★★ **THE RUNWAY WINDOWS COVER THE RUNWAY REGISTER** — the invariant whose ABSENCE was the
+--   defect.  `numWin` tiles `bits` at width `w`; `numWinMul` must tile the RUNWAY multiplicand at
+--   width `wMul`.  Nothing tied the two, and the program used the first for the second's job.
+#guard rep "env: numWinMul * wMul >= pieceCount * pieceLen (the runway windows cover the multiplicand)"
+  (let pieceCount := (envOf "bits" + envOf "gSep" - 1) / envOf "gSep"
+   envOf "numWinMul" * envOf "wMul" ≥ pieceCount * envOf "pieceLen")
+-- ★ ...and it is TIGHT: `numWinMul` is the exact ceiling, not a slack over-count that would price
+--   lookup-additions the paper does not perform.
+#guard rep "env: numWinMul = ceil(pieceCount * pieceLen / wMul), exactly"
+  (let pieceCount := (envOf "bits" + envOf "gSep" - 1) / envOf "gSep"
+   let need := pieceCount * envOf "pieceLen"
+   envOf "numWinMul" == (need + envOf "wMul" - 1) / envOf "wMul")
+-- ★ NEGATIVE CONTROL / attribution: the OLD value fails the covering invariant.  This is what makes
+--   the guard above a repair rather than a restatement — `numWin = 2` is refuted at `fullEnvG`.
+#guard rep "env: NEGATIVE CONTROL — the old binding (numWinMul := numWin) VIOLATES the covering invariant"
+  (let pieceCount := (envOf "bits" + envOf "gSep" - 1) / envOf "gSep"
+   ¬ (envOf "numWin" * envOf "wMul" ≥ pieceCount * envOf "pieceLen"))
+
+/-! ### ★★★ THE ALIASING IS GONE — the runway chain no longer READS `numWin`
+
+The defect was one variable doing two jobs.  The repair is only real if the runway chain has
+actually stopped reading the flat chain's variable, and that is a statement about the EMITTED
+circuit, not about the parameter lists.  `Circ` has `DecidableEq`, so it can be checked exactly:
+re-bind `numWin` to four different values and the instantiated stage-4 term must be *literally the
+same term*; re-bind `numWinMul` and it must change.  Before the split the first row was false. -/
+
+private def rwStage4At (nw nwm : Nat) : Circ :=
+  let e : VarEnv :=
+    (fullEnvG.filter (fun p => p.1 != "numWin" ∧ p.1 != "numWinMul"))
+      ++ [("numWin",nw),("numWinMul",nwm)]
+  instG e (gc "gModExpRwLoaded"
+    [v "wExp", v "wMul", v "W", v "bits", v "gSep", v "pieceLen", v "pBase", v "wBase"
+    , v "addrZone", v "expWire", v "recBase", v "numMults", v "numWin", v "numWinMul"
+    , v "tSize", v "ctrl", v "cb", v "nA"])
+
+#guard
+  let blind := ([1,2,3,7] : List Nat).all (fun nw => rwStage4At nw 8 == rwStage4At 2 8)
+  let moves := ([1,2,3] : List Nat).all (fun nwm => rwStage4At 2 nwm != rwStage4At 2 8)
+  rep s!"stage 4 is blind to numWin ({blind}) and moves with numWinMul ({moves})"
+    (blind && moves)
 #guard rep "env: cm <= bits (the coset runway fits in the register)"
   (envOf "cm" ≤ envOf "bits")
 #guard rep "env: kOff < N (the coset offset is a residue)"
@@ -1381,10 +1490,43 @@ and that construction does not exist in this repo. -/
 -- drops the gates also destroys the evidence, so the defect must be detected at its CAUSE and at
 -- its CONSEQUENCE, not in the emitted AST.
 
--- ★ REPAIRED 2026-07-27.  `Tbar` is now bound in `arrs` to `tbarGE tSrc 1 2`, the paper's EXOR
--- transform of the SAME `tSrc` the QROM reads, so the two cannot drift apart.
+-- ★ REPAIRED 2026-07-27.  `Tbar` is bound in `arrs` to the paper's EXOR transform of the SAME
+-- `tSrc` the QROM reads, so the two cannot drift apart.
+-- ★★★★★ 2026-08-12: the binding is now the SLICE-INDEXED family `tbarFamGE tSrc 1 2 10`, because
+-- the fixup is a function of the table the read used — see `ge2021Unlookup`'s stage (3).
 #guard rep "`Tbar` is BOUND, so the masked phase flips are not silently skipped"
   ((arrs.find? (fun p => p.1 == "Tbar")).isSome)
+
+-- ⚠★★★★★ THE STRIDE TRIPWIRE — a constant that lives in TWO files and can silently diverge.
+--
+-- `ge2021Unlookup` emits `Tbar` row `tOff·(W·2^⌊w/2⌋) + i·2^⌊w/2⌋ + l`, while `arrs`' binding
+-- DECODES the slice as `row / rowsPerSlice` with `rowsPerSlice` a literal in `GidneyPrograms.arrs`.
+-- The two agree only when `rowsPerSlice = W · 2^⌊w/2⌋`, which is a property of `fullEnvG` and of
+-- neither file alone.  It holds here (`W = 5, w = 3 ⇒ 10`) and it does NOT hold at every
+-- configuration — `Fold/Cost.demoEnv` has `W = 6 ⇒ 12`, and its `Tbar` reads are mis-decoded.
+--
+-- The guard reads the BINDING, not the literal, so a change to `W`, to `w`, or to `arrs`'
+-- `rowsPerSlice` fails the build here rather than silently changing which fixup the program applies.
+#guard
+  let W := (v "W").eval fullEnvG arrs
+  let w := (v "w").eval fullEnvG arrs
+  let stride := W * 2 ^ (w / 2)
+  let tbar := fun r => ((arrs.find? (fun p => p.1 == "Tbar")).map (fun p => p.2 r)).getD 0
+  rep s!"`Tbar` decodes slice 1 at the row stride the unlookup emits: W*2^(w/2) = {stride}"
+    ((List.range stride).all (fun r =>
+      tbar (stride + r) == tbarGEAt tSrc (w / 2) (w - w / 2) 1 r))
+
+-- ⚠ NEGATIVE CONTROL for the guard above: it is ATTRIBUTABLE to the stride.  At `stride + 1` the
+-- same check fails, so the guard is pinning the emitted row layout and not merely restating
+-- `tbarFamGE`'s definition (which would pass at any offset).
+#guard
+  let W := (v "W").eval fullEnvG arrs
+  let w := (v "w").eval fullEnvG arrs
+  let stride := W * 2 ^ (w / 2)
+  let tbar := fun r => ((arrs.find? (fun p => p.1 == "Tbar")).map (fun p => p.2 r)).getD 0
+  rep s!"…and NOT at stride {stride + 1} — the check is attributable to the stride"
+    (!((List.range stride).all (fun r =>
+      tbar (stride + 1 + r) == tbarGEAt tSrc (w / 2) (w - w / 2) 1 r)))
 
 -- ...and the consequence, at the shape `gLaRunwayAt` calls (n = w = 3, so kL = 1, kH = 2):
 -- the flips now EMIT.  This was 0 wires / 0 Clifford, i.e. an identity.
@@ -1516,12 +1658,15 @@ the ADDER and UNLOOKUP value behaviour, and that coverage is preserved exactly. 
 private def rwRunBodyLegacy : Circ :=
   instG rwRunEnv
     ( gc "unaryQROMSeg"
-        [ v "w", v "W", v "addrBase", v "ancBase", add (v "q") n2, n2
-        , v "gSep", add (mul n2 (v "pieceLen")) n1, v "ctrl", n0, v "tOff", v "cb" ]
+        [ v "w", v "W", v "addrBase", v "ancBase"
+        , add (v "q") (mul (div (sub (add (v "bits") (v "gSep")) n1) (v "gSep")) (v "pieceLen")), n1
+        , v "gSep", add (v "pieceLen") n1, v "ctrl", n0, v "tOff", v "cb" ]
       ⨾ gc "gRunwayAdd" [ v "bits", v "gSep", v "pieceLen", v "q" ]
       ⨾ gc "ge2021Unlookup"
-          [ v "W", add (v "q") n2, n2, v "gSep", add (mul n2 (v "pieceLen")) n1
-          , v "w", v "addrBase", v "ppLow", v "ppHigh" ] )
+          [ v "W"
+          , add (v "q") (mul (div (sub (add (v "bits") (v "gSep")) n1) (v "gSep")) (v "pieceLen"))
+          , n1, v "gSep", add (v "pieceLen") n1
+          , v "w", v "addrBase", v "ppLow", v "ppHigh", v "tOff" ] )
 
 -- ★★★★★ THE REPOINT, PINNED ON THE VALUE RAIL: the live body and the retired body are DIFFERENT
 -- circuits, and the live one is not classically evaluable.  Restore the old call site and the
@@ -1558,7 +1703,7 @@ private def rwRun (holdCtrl : Bool) (addr : Nat) : List Bool :=
   let ancClean := (List.range 3).all (fun i => held.getD (22 + i) false == false)
   -- piece `p`'s addend data bits: q + p·(2·pieceLen+1) + 2 + 2t, for t < gSep
   let addendClean := ([0,1] : List Nat).all fun p =>
-    ([0,1,2] : List Nat).all fun t => held.getD (p * 9 + 2 + 2 * t) false == false
+    ([0,1,2] : List Nat).all fun t => held.getD (8 + p * 5 + t) false == false
   rep s!"after a FIRING runway lookup-add: AND-ancillas clean = {ancClean}, addend released clean = {addendClean}"
     (ancClean && addendClean)
 
@@ -1595,8 +1740,8 @@ nothing in this file could see it. These guards can. -/
 #guard
   let mxOnly := instG fullEnvG (gc "gModExpRwLoaded"
     [v "wExp", v "wMul", v "W", v "bits", v "gSep", v "pieceLen", v "pBase", v "wBase"
-    , v "addrZone", v "expWire", v "recBase", v "numMults", v "numWin", v "tSize"
-    , v "ctrl", v "cb", v "nA"])
+    , v "addrZone", v "expWire", v "recBase", v "numMults", v "numWin", v "numWinMul"
+    , v "tSize", v "ctrl", v "cb", v "nA"])
   let touched := (Circ.wires fullEnvG arrs mxOnly).eraseDups
   rep s!"the modexp reads the live exponent group [400,402): {(List.range 2).all (fun i => touched.contains (400 + i))}"
     ((List.range 2).all (fun i => touched.contains (400 + i)))
@@ -1608,8 +1753,8 @@ nothing in this file could see it. These guards can. -/
 #guard
   let mxOnly := instG fullEnvG (gc "gModExpRwLoaded"
     [v "wExp", v "wMul", v "W", v "bits", v "gSep", v "pieceLen", v "pBase", v "wBase"
-    , v "addrZone", v "expWire", v "recBase", v "numMults", v "numWin", v "tSize"
-    , v "ctrl", v "cb", v "nA"])
+    , v "addrZone", v "expWire", v "recBase", v "numMults", v "numWin", v "numWinMul"
+    , v "tSize", v "ctrl", v "cb", v "nA"])
   let written := (Circ.writeWires fullEnvG arrs mxOnly).eraseDups
   let recSlots := (written.filter (fun q => 500 ≤ q && q < 600)).mergeSort (· ≤ ·)
   rep s!"each exponent bit gets its OWN outcome slot, none reused: {recSlots}"
@@ -1656,8 +1801,8 @@ the class the exponent-wiring defect belonged to. -/
 -- Before B6 we allocated `n_e` of them up front, so this number grew with `numMults`.
 #guard
   let mxOnly := instG fullEnvG (gc "gModExpRwLoaded" [v "wExp", v "wMul", v "W", v "bits", v "gSep", v "pieceLen", v "pBase", v "wBase"
-    , v "addrZone", v "expWire", v "recBase", v "numMults", v "numWin", v "tSize"
-    , v "ctrl", v "cb", v "nA"])
+    , v "addrZone", v "expWire", v "recBase", v "numMults", v "numWin", v "numWinMul"
+    , v "tSize", v "ctrl", v "cb", v "nA"])
   let touched := (Circ.wires fullEnvG arrs mxOnly).eraseDups
   let expLive := touched.filter (fun q => 400 ≤ q && q < 500)
   rep s!"only wExp = 2 exponent QUBITS are live across 3 multiplications: {expLive.length} ({expLive})"
@@ -1668,8 +1813,8 @@ the class the exponent-wiring defect belonged to. -/
 -- would have nothing to read and the semi-classical QFT would be a fiction.
 #guard
   let mxOnly := instG fullEnvG (gc "gModExpRwLoaded" [v "wExp", v "wMul", v "W", v "bits", v "gSep", v "pieceLen", v "pBase", v "wBase"
-    , v "addrZone", v "expWire", v "recBase", v "numMults", v "numWin", v "tSize"
-    , v "ctrl", v "cb", v "nA"])
+    , v "addrZone", v "expWire", v "recBase", v "numMults", v "numWin", v "numWinMul"
+    , v "tSize", v "ctrl", v "cb", v "nA"])
   let written := (Circ.writeWires fullEnvG arrs mxOnly).eraseDups
   let recSlots := written.filter (fun q => 500 ≤ q && q < 600)
   rep s!"the outcome record grows to numMults*wExp = 6 slots: {recSlots.length} ({recSlots})"
@@ -1741,11 +1886,11 @@ the class the exponent-wiring defect belonged to. -/
     let e : VarEnv :=
       [("wExp",2),("wMul",1),("W",4),("bits",6),("gSep",3),("pieceLen",4)
       ,("pBase",0),("wBase",20),("addrZone",40),("eBase",400),("eWin",0),("m",m),("pass",pass)
-      ,("numWin",2),("tSize",1),("ctrl",900),("cb",950)]
+      ,("numWin",2),("numWinMul",8),("tSize",1),("ctrl",900),("cb",950)]
     Circ.writeWires e arrs (instG e (gc "gMultiplyAddRwLoaded"
       [v "wExp", v "wMul", v "W", v "bits", v "gSep", v "pieceLen", v "pBase", v "wBase"
-      , v "addrZone", v "eBase", v "eWin", v "m", v "pass", v "numWin", v "tSize", v "ctrl"
-      , v "cb"]))
+      , v "addrZone", v "eBase", v "eWin", v "m", v "pass", v "numWin", v "numWinMul"
+      , v "tSize", v "ctrl", v "cb"]))
   let intoW (l : List Nat) : Bool := l.any (fun q => 20 ≤ q && q < 38)
   let intoP (l : List Nat) : Bool := l.any (fun q => q < 18)
   let lo (l : List Nat) : List Nat := (l.filter (fun q => q < 40)).eraseDups.mergeSort (· ≤ ·)
@@ -1760,11 +1905,11 @@ the class the exponent-wiring defect belonged to. -/
     let e : VarEnv :=
       [("wExp",2),("wMul",1),("W",4),("bits",6),("gSep",3),("pieceLen",4)
       ,("pBase",0),("wBase",20),("addrZone",40),("eBase",400),("eWin",0),("m",m),("pass",pass)
-      ,("numWin",2),("tSize",1),("ctrl",900),("cb",950)]
+      ,("numWin",2),("numWinMul",8),("tSize",1),("ctrl",900),("cb",950)]
     Circ.writeWires e arrs (instG e (gc "gMultiplyAddRwLoaded"
       [v "wExp", v "wMul", v "W", v "bits", v "gSep", v "pieceLen", v "pBase", v "wBase"
-      , v "addrZone", v "eBase", v "eWin", v "m", v "pass", v "numWin", v "tSize", v "ctrl"
-      , v "cb"]))
+      , v "addrZone", v "eBase", v "eWin", v "m", v "pass", v "numWin", v "numWinMul"
+      , v "tSize", v "ctrl", v "cb"]))
   let intoW (l : List Nat) : Bool := l.any (fun q => 20 ≤ q && q < 38)
   rep s!"mult 0 pass 0 writes w = {intoW (writesOf 0 0)}, mult 1 pass 0 writes w = {intoW (writesOf 1 0)} (must differ)"
     (intoW (writesOf 0 0) != intoW (writesOf 1 0))
@@ -1865,8 +2010,8 @@ private def fullReads : List Nat :=
   let full := instG fullEnvG ge2021FullShor
   let mx   := instG fullEnvG (gc "gModExpRwLoaded"
                 [v "wExp", v "wMul", v "W", v "bits", v "gSep", v "pieceLen", v "pBase"
-      , v "wBase", v "addrZone", v "expWire", v "recBase", v "numMults", v "numWin", v "tSize"
-      , v "ctrl", v "cb", v "nA"])
+      , v "wBase", v "addrZone", v "expWire", v "recBase", v "numMults", v "numWin", v "numWinMul"
+      , v "tSize", v "ctrl", v "cb", v "nA"])
   -- TWO coset preps now (p <- 1 and w <- 0), so the decomposition carries both.
   let prP  := instG fullEnvG (gc "cosetPrepFromZero"
                 [v "bits", v "cm", v "N", v "Ninv", lit 1, v "pBase", v "accBase", v "addBase"])
@@ -1878,5 +2023,57 @@ private def fullReads : List Nat :=
   let cW := Circ.cost fullEnvG arrs prW
   rep s!"full.toff={cf.toff} = modexp {cm.toff} + prep(p) {cP.toff} + prep(w) {cW.toff}; the QFT and the final measurement contribute 0"
     (cf.toff == cm.toff + cP.toff + cW.toff)
+
+/-! ### ⚠★★★★★ THE FROZEN PROGRAM'S FULL COST RECORD — pinned HERE, where the program lives
+
+The only tripwire on this record used to be `Shor/Program/GE2021QCLA.lean:279-289`, inside a file the
+owner has placed out of scope (its QCLA runway guards are expected to be red).  That is a bad home
+for an IN-SCOPE invariant: treating the whole file as accepted-red silently disarms the cost pin.
+Measured 2026-08-12 the QCLA guard was still asserting `cliff == 2785` while the true value is `2818`,
+and nothing in scope noticed.
+
+⚠ **THE CLIFFORD COUNT MOVED, AND WHY.**  `2785 → 2818` (`+33`).  `t`, `toff`, `rot`, `meas` and
+`wireBound` are UNCHANGED, so no gate was added.  The delta is the measured-unlookup TABLE-SLICE
+REPAIR: `Tbar` was rebound from the single global `tbarGE tSrc 1 2` to the slice-indexed family
+`tbarFamGE tSrc 1 2 10`, and `maskedPhaseFlips` selects its band with a `Circ.ite` on `Tbar`, which
+`Circ.instantiate` resolves at instantiation time — so changing the TABLE DATA changes the emitted
+Clifford sequence.  Independent confirmation that it is not adder-related: the same `+33` appears in
+the QCLA variant (`2977 → 3010`), i.e. it lives in shared unlookup code.
+
+⇒ The repair was a CORRECTNESS fix (9 of 12 windows previously un-read with a fixup built from slice
+0), so a Clifford delta is expected.  What was not acceptable is that the number moved with no live
+guard.  This is that guard.
+
+⚠⚠★★★★★ **THE RECORD MOVED AGAIN — 2026-08-13, THE `numWinMul` PARAMETER SPLIT.**  Measured, both
+sides, at `fullEnvG` (this guard is the measurement; the old line is kept below it):
+
+| field       | before (`numWin` = 2 windows) | after (`numWinMul` = 8 windows) | ratio |
+|-------------|------------------------------:|--------------------------------:|------:|
+| `t`         | 4202                          | 10250                           |       |
+| `toff`      | 600                           | 1464                            |       |
+| `cliff`     | 2818                          | 8833                            |       |
+| `rot`       | 1                             | 1                               | =     |
+| `meas`      | 180                           | 648                             |       |
+| `wireBound` | 901                           | 901                             | =     |
+
+This is NOT a silenced guard: the runway fold now performs `numMults · 2 · numWinMul = 3·2·8 = 48`
+lookup-additions where it performed `3·2·2 = 12`, so the arithmetic content is exactly 4× and the
+deltas are the arithmetic's, not an accounting change.  Attribution, field by field:
+`toff 600 → 1464` is `+864 = 3 × 288`, i.e. the modexp's own 288 Toffolis multiplied by four with
+the two coset preps (312 Toffolis) untouched — the decomposition guard directly above still holds.
+`meas 180 → 648` is `+468 = 3 × 156` on the same reading; `t 4202 → 10250` is `+6048 = 3 × 2016`.
+`rot` is 1 because the semi-classical ladder is per exponent BIT and no exponent bit was added, and
+`wireBound` is unchanged at 901 because `ctrl = 900` dominates and the address zone grew only from
+`[40,64)` to `[40,136)`.
+
+⇒ **The headline resource numbers for this program are now 4× larger at `fullEnvG`, and the
+paper-scale factor is `rwNumWin / (bits/w) = 418 / 2`.**  §4's paper-scale cost model
+(`mulInBits`/`rwNumMults`/`rwNumWin`/`rwLookupAddCount`, `:991-1000`) is UNCHANGED and was already
+computing `418` — it is the program that has been brought up to the cost model, not the reverse. -/
+#guard
+  let c := Circ.cost fullEnvG arrs ge2021FullShorInst
+  let w := Circ.wireBound fullEnvG arrs ge2021FullShorInst
+  rep s!"frozen program cost: t={c.t} toff={c.toff} cliff={c.cliff} rot={c.rot} meas={c.meas}, wireBound={w}"
+    (c.t == 10250 && c.toff == 1464 && c.cliff == 8833 && c.rot == 1 && c.meas == 648 && w == 901)
 
 end FormalRV.Shor.Program.GE2021Paper

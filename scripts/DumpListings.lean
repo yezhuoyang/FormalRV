@@ -22,6 +22,8 @@ import FormalRV.System.PPMListing
 import FormalRV.Descent.Parametric
 import FormalRV.Descent.ShorCapstoneWF
 import FormalRV.Descent.FixedBridgeProof
+import FormalRV.Audit.Gidney2025.L3_PPM
+import FormalRV.Audit.GidneyEkera2021.FullSyscallListing
 
 open FormalRV.System
 
@@ -254,4 +256,60 @@ against groundPPM 3 5 2 3 -- the walker and the ground compiler disagree."
           IO.println s!"LP parametric ORACLE: {segs.length} segments, \
 {PPMListing.loopSegs segs} of them loops, rolling {PPMListing.rolledStmts segs} of \
 {oracle.length} statements ({(100 * PPMListing.rolledStmts segs) / oracle.length}%)"
+  -- ────────────────────────────────────────────────────────────────────────────────────────
+  -- ★★★★★★ THE GIDNEY-2025 LISTINGS.  The first `.sysprog` artifacts in this repo that come
+  -- from the G25 program rather than from vanilla Shor.
+  --
+  -- ⚠ SCOPE, STATED IN THE ARTIFACT ITSELF.  These schedule the two REVERSIBLE leaves of the G25
+  -- density column (`cxCascadeOn`, `ppBuildOn`).  They are NOT the per-prime body: `gOnePrimeOn`
+  -- contains the `mz`/`mx`/`mx_rz` release cells and the phase gates, which `Circ.rots?` refuses
+  -- — proved constructor by constructor in `FormalRV.Descent.MeasuredPPMGap`.  A listing named
+  -- "gidney25" that silently scheduled the empty program would be exactly the vacuity that file
+  -- exists to block, so both objects are guarded below AND pinned by kernel-checked length and
+  -- seam theorems in `Audit/Gidney2025/L3_PPM.lean`.
+  let g25cx := FormalRV.Audit.Gidney2025.L3PPM.cxCascadePPM
+  let g25pp := FormalRV.Audit.Gidney2025.L3PPM.ppBuildPPM
+  if g25cx.isEmpty || g25pp.isEmpty then
+    IO.eprintln "REFUSING to write the G25 listings: a G25 gadget lowered to the EMPTY PPM \
+program -- `.getD []` swallowed a compile failure, so the artifact would be vacuous."
+  else
+    let g25cxSched := PPMListing.greedySchedule 14 (by norm_num) g25cx
+    let g25ppSched := PPMListing.greedySchedule 14 (by norm_num) g25pp
+    IO.FS.writeFile "ftq_vm/listings/gidney25_cxcascade_greedy.sysprog"
+      (PPMListing.listing 20 g25cxSched)
+    IO.FS.writeFile "ftq_vm/listings/gidney25_ppbuild_greedy.sysprog"
+      (PPMListing.listing 20 g25ppSched)
+    IO.println s!"G25 cxCascade: {g25cx.length} PPM statements -> greedy \
+{g25cxSched.layers.length} layers (serial would be {g25cx.length})"
+    IO.println s!"G25 ppBuild:   {g25pp.length} PPM statements -> greedy \
+{g25ppSched.layers.length} layers (serial would be {g25pp.length})"
+  -- ────────────────────────────────────────────────────────────────────────────────────────
+  -- ★★★★★★ THE FULL-SYSCALL LISTING: the T-FACTORY CALL, IN THE ARTIFACT.
+  --
+  -- Every listing above emits `measure` + `decode_syndrome` and nothing else, so the magic-state
+  -- demand never reached the text (`ParametricPPMSurgery.emit_no_magic_syscall` proves it).  This
+  -- one emits `request_magic`, and `FullSyscall.emitFull_magic_count` proves the count in the
+  -- listing equals the count in the program.
+  --
+  -- ⚠ SURFACE machine, d=27 — NOT the LP machine: `cainxu-lp-d20` has `factory_count = None`, so
+  -- the magic bank is unmodelled there and the call would be priced at zero.
+  -- ⚠ `alloc_ancilla` / `route` are NOT emitted: every shipped preset has `alloc_latency_base`
+  -- and `routing_latency_base` = None, so the VM raises `ZeroDuration` on them.
+  let fsPPM := FormalRV.Descent.groundPPM 2 3 2 2
+  if fsPPM.isEmpty then
+    IO.eprintln "REFUSING to write the full-syscall listing: groundPPM 2 3 2 2 = []"
+  else
+    let fsSched := PPMListing.greedySchedule 27 (by norm_num) fsPPM
+    IO.FS.writeFile "ftq_vm/listings/shor_fullsyscall_28factories.sysprog"
+      (FormalRV.Audit.GidneyEkera2021.FullSyscall.listingFull 27 10 28 fsSched)
+    IO.FS.writeFile "ftq_vm/listings/shor_fullsyscall_1factory.sysprog"
+      (FormalRV.Audit.GidneyEkera2021.FullSyscall.listingFull 27 10 1 fsSched)
+    IO.println s!"FULL-SYSCALL: {fsPPM.length} PPM statements -> {fsSched.layers.length} layers, magic requests = {FormalRV.Resource.countMagicT fsPPM + FormalRV.Resource.countMagicCCZ fsPPM}"
+    -- ★★★★★★ AND THE COMPLETE SYSTEM-CALL LISTING: alloc_ancilla + route + request_magic +
+    -- measure + decode_syndrome.  Target machine `ge2021-d27-routed`, the preset that DECLARES
+    -- the allocation and routing cost models (`system_params.py`; the numbers are the repo's own).
+    -- allocSlot = 27 + 1*1400 patches; routeSlot = 27 + 3*4 sites, both from that preset.
+    IO.FS.writeFile "ftq_vm/listings/shor_syscalls_routed.sysprog"
+      (FormalRV.Audit.GidneyEkera2021.FullSyscall.listingSys 27 10 1 1500 40 fsSched)
+    IO.println s!"FULL SYSCALLS (routed): alloc 1 + route/merge/decode {fsPPM.length} each + {FormalRV.Resource.countMagicT fsPPM} magic"
   IO.println "listings regenerated from FormalRV.System.ShorSchedule"

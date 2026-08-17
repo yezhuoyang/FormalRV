@@ -62,6 +62,17 @@ LP_LISTINGS = {
     "shor_lp_qpe_hlayer_flat": "cainxu-lp-d20",
     "shor_lp_oracle_param": "cainxu-lp-d20",
     "shor_lp_oracle_flat": "cainxu-lp-d20",
+    # ★ THE GIDNEY-2025 ARTIFACTS.  ⚠ SCOPE: these schedule the two REVERSIBLE leaves of the G25
+    # density column (cxCascadeOn, ppBuildOn), NOT the per-prime body `gOnePrimeOn` — whose
+    # release cells and phase gates `Circ.rots?` provably refuses (FormalRV.Descent.MeasuredPPMGap).
+    # Sizes are pinned kernel-side in Audit/Gidney2025/L3_PPM.lean: 44->27 and 218->150 layers.
+    "gidney25_cxcascade_greedy": "cainxu-lp-d20",
+    "gidney25_ppbuild_greedy": "cainxu-lp-d20",
+    # ⚠ THE GE2021 COHERENT ARTIFACTS ARE **NOT** REGISTERED HERE, deliberately.  They are LP
+    # listings and would run, but their registration point is `crosscheck_ge2021_ppm.py`, which
+    # additionally checks them against the SURFACE machine, checks the provenance gate in both
+    # directions between the two code families, and checks the coherent-vs-recycled delta.  Two
+    # registries naming one artifact is how a listing ends up half-checked by each.
 }
 
 #: (parametric listing, the flat listing of the SAME program).  ⚠ A parametric listing nobody
@@ -315,6 +326,69 @@ def check_parametric_expands_to_flat() -> int:
     return bad
 
 
+#: Listings that are NOT LP artifacts.  Each must name the machine it was compiled for, so that
+#: `check_every_listing_is_enumerated` can tell "deliberately not LP" from "nobody noticed it".
+_NON_LP_LISTINGS = {
+    "shor_adder_T4", "shor_adder_T200", "shor_adder_symbolic", "shor_modexp",
+    "shor_iqft", "shor_iqft_wide", "shor_full", "shor_full_28factories", "shor_compiled",
+    # ★ THE FULL-SYSCALL ARTIFACTS — the only listings in the repo that carry `request_magic`.
+    # SURFACE machine (d=27): the LP preset has `factory_count = None`, so the magic bank is
+    # unmodelled there.  Registered here rather than in LP_LISTINGS for that reason.
+    "shor_fullsyscall_28factories", "shor_fullsyscall_1factory",
+    # ★ THE COMPLETE SYSTEM-CALL ARTIFACT: alloc_ancilla + route + request_magic + measure +
+    # decode_syndrome.  Runs on `ge2021-d27-routed-board`, the only preset declaring BOTH the
+    # headline board and the routing/allocation cost models.
+    "shor_syscalls_routed",
+}
+
+#: The OTHER registries that own artifacts in `listings/`.  ⚠ The enumerator checks the UNION, so
+#: an artifact is "enumerated" iff some registry names it.  Importing rather than duplicating is
+#: deliberate: two registries naming one stem is how a listing ends up half-checked by each, and a
+#: hand-copied mirror of another module's dict silently rots.
+def _other_registries() -> dict[str, str]:
+    try:
+        from ftq_vm.backend.crosscheck_ge2021_ppm import GE2021_PPM_LISTINGS
+    except Exception:
+        return {}
+    return dict(GE2021_PPM_LISTINGS)
+
+
+def check_every_listing_is_enumerated() -> int:
+    """⚠ THE ENUMERATOR THE REPO DID NOT HAVE.
+
+    Every stem in `listings/` was hardcoded somewhere or nowhere; nothing globbed the directory.
+    A listing could therefore be added, or silently rot, with no check noticing — and at least one
+    (`shor_iqft_wide`) was read by zero Python.  This closes that: the directory is the source of
+    truth, and every file in it must be accounted for by exactly one registry.
+
+    It fails in BOTH directions, which is what makes it a check rather than a comment:
+      * a listing on disk that no registry names  -> unenumerated artifact;
+      * a registry entry with no file on disk     -> stale registry / deleted artifact.
+    """
+    bad = 0
+    on_disk = {p.stem for p in LISTINGS.glob("*.sysprog")}
+    if not on_disk:
+        return _fail(f"no .sysprog artifacts found under {LISTINGS} at all")
+    known = set(LP_LISTINGS) | _NON_LP_LISTINGS | set(_other_registries())
+
+    unenumerated = sorted(on_disk - known)
+    for stem in unenumerated:
+        bad += _fail(f"{stem}.sysprog is on disk but named by NO registry "
+                     f"(add it to LP_LISTINGS, _NON_LP_LISTINGS, or "
+                     f"crosscheck_ge2021_ppm.GE2021_PPM_LISTINGS)")
+
+    missing = sorted(known - on_disk)
+    for stem in missing:
+        bad += _fail(f"{stem} is registered but {stem}.sysprog is NOT on disk "
+                     f"(stale registry, or DumpListings.lean no longer writes it)")
+
+    if bad == 0:
+        print(f"        {len(on_disk)} artifacts on disk, all enumerated "
+              f"({len(LP_LISTINGS)} LP, {len(_NON_LP_LISTINGS)} non-LP, "
+              f"{len(_other_registries())} GE2021-PPM)")
+    return bad
+
+
 def main() -> int:
     print("LP parallel-PPM listings, on the machine they were compiled for")
     print("=" * 78)
@@ -333,6 +407,8 @@ def main() -> int:
     bad += check_parallel_did_not_drop_work()
     print("\n(7) the parametric listing expands to the flat one")
     bad += check_parametric_expands_to_flat()
+    print("\n(8) every artifact on disk is enumerated by a registry")
+    bad += check_every_listing_is_enumerated()
     print("\n" + "=" * 78)
     print("crosscheck_lp OK" if bad == 0 else f"crosscheck_lp FAILED ({bad} problem(s))")
     return 1 if bad else 0

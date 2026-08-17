@@ -110,6 +110,18 @@ The findings are kept because the DEFECT CLASS is the lesson, not the individual
   P5. `gUnloop3Step`'s PASS 2 vent read unloop3's own band rather than the table POPPED from
       loop3 (`phase_table`, pushed at py:202).
 
+  ⚠ P6. **OPEN, AND DELIBERATELY NOT REPAIRED HERE.** py:290 (pass 1) is `if not_phase_wrap:` and
+      py:316 (pass 2) is `if phase_wrap ^ not_phase_wrap:`; `gUnloop3` calls the SAME
+      `gUnloop3Step` for both, so the XOR is ABSENT. A line-by-line diff of py:277-295 against
+      py:302-321 shows the guard is the ONLY unmodelled difference — `tOff`/`ventOff` already
+      carry the table and vent differences (that was P5).
+      ⚠ It is UNREPRESENTABLE at this layout, not merely untranscribed: `phase_wrap` lands in the
+      per-step scratch slot `3(ell+1)+2` and is overwritten `(W3a-2)·W3b` times inside `gLoop3`
+      alone. §6/P6a–P6d measure this at two parameter points and pin the negative control that
+      separates it from the `table.vent` band the `:900-903` hoist DID make absolute.
+      ⇒ A faithful repair needs `(W3a-2)·W3b` fresh record slots — a LAYOUT change, which is a
+      larger edit than the four repairs above and is not made in this pass.
+
 ★ COST was never affected: phases are Toffoli-free, so the resource figures stand unchanged
   through all five fixes.
 ★ THE STANDING OBLIGATION (§6): for any gadget whose contribution is purely a phase, assert
@@ -289,7 +301,7 @@ open FormalRV.Shor.Program.Gidney2025Vocab
 open GExpr Circ
 
 private def v (s : String) : GExpr := var s
-private def gc (nm : String) (args : List GExpr) : Circ := Circ.call nm args
+private def gc (nm : String) (args : List GExpr) : Circ := Circ.call nm args MapExpr.idM
 private def n0 : GExpr := lit 0
 private def n1 : GExpr := lit 1
 private def n2 : GExpr := lit 2
@@ -764,6 +776,15 @@ def baseArrs : ArrEnv :=
 /-- Value wire `k` of a stride-3 register based at `b`. -/
 private def valAt (b k : GExpr) : GExpr := add b (add (mul n3 k) n1)
 
+/-- **`min a b`, in the frozen index language.**  ⚠ `GExpr` has NO `min` constructor
+    (`GateLang.lean:40-52`) and `GPred` has no `lt` (`:105-112`).  It needs neither: `GExpr.eval`
+    returns `Nat` and `.sub` is TRUNCATED `Nat` subtraction (`GateLang.lean:60`), so
+    `a - (a - b) = min a b` exactly.
+    ★ This is what py's truncating slice needs, and being a pure index expression with NO branch it
+    survives `substE`/`expand`/`instantiate`/`peval` — which an `ite` on a still-symbolic window
+    index would not. -/
+private def minE (a b : GExpr) : GExpr := sub a (sub a b)
+
 def directGadgets : GadgetEnv :=
   [
     -- ════════════════════════════════════════════════════════════════════════════════
@@ -774,11 +795,21 @@ def directGadgets : GadgetEnv :=
     --         Q_dlog += table[Q_k]
     -- ════════════════════════════════════════════════════════════════════════════════
     { name := "gLoop1"
-    , params := ["W1","w1","D","expBase","dlogBase","addrBase","ppBase","tOff","cb"]
+    , params := ["W1","w1","m","D","expBase","dlogBase","addrBase","ppBase","tOff","cb"]
     , doc := "loop1: for j < W1, Q_dlog += lookup1[i,j][Q_exponent window j]"
     , body := forRange "j" n0 (v "W1")
         ( -- Q_k = Q_exponent[j*w1 :][: w1]   (contiguous, read-only ⇒ copy into the address reg)
-          gc "cxCascade" [ v "w1", n1, add (v "expBase") (mul (v "j") (v "w1"))
+          -- ★★★★★★ py:123's slice TRUNCATES at the end of the register, and main.tex:1035 makes
+          -- that the NORMAL case: `W₁ = ⌈m/w₁⌉`, so the last window is SHORT whenever `w1 ∤ m`.
+          -- At the paper's OWN n=2048 row (main.tex:1166: w1=6, m=1280) `6 ∤ 1280`, so
+          -- `214·6 = 1284 > 1280`.  The address copy is `min w1 (m − j·w1)` wires, NOT `w1`.
+          -- ⚠ WITHOUT THIS the last window copies DLOG wires into the address register, because
+          -- `layoutD` places the dlog band immediately above the exponent (`dlogB := expB + m`).
+          -- ★ `lookupPP` KEEPS its `w1` address width: the high address wires are clean scratch,
+          -- so the row read is unchanged and the paper's uniform-`w₁` lookup cost row
+          -- (main.tex:1053) is preserved EXACTLY — `cxCascade` is CNOT-only, 0 Toffoli.
+          gc "cxCascade" [ minE (v "w1") (sub (v "m") (mul (v "j") (v "w1")))
+                         , n1, add (v "expBase") (mul (v "j") (v "w1"))
                          , n1, v "addrBase" ]
           -- Q_dlog += table[Q_k]
           ⨾ gc "lookupPP" [ v "w1", v "D", v "addrBase", v "ppBase", v "dlogBase", n3
@@ -791,7 +822,9 @@ def directGadgets : GadgetEnv :=
           -- ⚠ Z-basis here would COLLAPSE THE ADDRESS: after a lookup the output is entangled
           -- with `Q_exponent` (GidneyPrograms.lean:1768-1772 calls exactly this fatal).
           ⨾ gc "mxDescending" [v "D", v "dlogBase", n3]
-          ⨾ gc "cxCascade" [ v "w1", n1, add (v "expBase") (mul (v "j") (v "w1"))
+          -- ★ the uncopy must mirror the copy EXACTLY, same truncated width.
+          ⨾ gc "cxCascade" [ minE (v "w1") (sub (v "m") (mul (v "j") (v "w1")))
+                           , n1, add (v "expBase") (mul (v "j") (v "w1"))
                            , n1, v "addrBase" ] ) }
 
     -- ════════════════════════════════════════════════════════════════════════════════
@@ -885,7 +918,7 @@ def directGadgets : GadgetEnv :=
     --     return Q_result
     -- ════════════════════════════════════════════════════════════════════════════════
   , { name := "gLoop3Step"
-    , params := ["w3","ell","modulus","dlogBase","resBase","addrBase","ppBase","helpBase","j","k","tOff","cb"]
+    , params := ["w3","ell","modulus","dlogBase","resBase","addrBase","ppBase","helpBase","j","k","tOff","rslot","cb"]
     , doc := "Q_l = (Q_dlog window j) ++ (Q_result window k) ; Q_helper -= table[Q_l] ; add-back"
     , body :=
         -- Q_l1 = Q_dlog[j*w3 :][: w3]                → HIGH half of the address
@@ -903,7 +936,11 @@ def directGadgets : GadgetEnv :=
         -- every other embedded adder overwrites. See `gidneyModAddSub`/`gidneyModAddBack`.
         ⨾ Circ.embed (v "helpBase") (gc "gidneyModAddSub" [v "ell", v "cb"])
         ⨾ gc "mxDescending" [add (v "ell") n1, v "helpBase", n3]
-        ⨾ Circ.embed (v "helpBase") (gc "gidneyModAddBack" [v "ell", v "modulus", v "cb"])
+        -- ★★★★★★ py:201-202: the wrap bit is measured AND PUSHED, to be popped by unloop3 pass 2
+        -- (py:305).  It therefore goes to the ABSOLUTE classical slot `rslot`, not to `Circ.mz`'s
+        -- wire-derived slot `3(ell+1)+2` which every later embedded adder overwrites (§6/P6b).
+        ⨾ Circ.embed (v "helpBase")
+            (gc "gidneyModAddBackRec" [v "ell", v "modulus", v "rslot", v "cb"])
         -- uncopy the address
         ⨾ gc "cxCascade" [ v "w3", n3, valAt (v "resBase") (mul (v "k") (v "w3"))
                          , n1, v "addrBase" ]
@@ -911,7 +948,7 @@ def directGadgets : GadgetEnv :=
                          , n1, add (v "addrBase") (v "w3") ] }
 
   , { name := "gLoop3"
-    , params := ["w3","W3a","W3b","ell","modulus","dlogBase","resBase","addrBase","ppBase","helpBase","tOff","cb"]
+    , params := ["w3","W3a","W3b","ell","modulus","dlogBase","resBase","addrBase","ppBase","helpBase","tOff","recBase","cb"]
     , doc := "loop3: startup lookup3c ; rounds j = 2 .. W3a-1, each W3b steps then a swap"
     , body :=
         -- Q_l = Q_dlog[: window3a*2] ; Q_result ^= lookup3c[i][Q_l]
@@ -928,7 +965,10 @@ def directGadgets : GadgetEnv :=
                   , v "ppBase", v "helpBase", v "j", v "k"
                   , add (add (v "tOff") (pow n2 (mul n2 (v "w3"))))
                         (mul (add (mul (v "j") (v "W3b")) (v "k"))
-                             (pow n2 (mul n2 (v "w3")))), v "cb" ])
+                             (pow n2 (mul n2 (v "w3"))))
+                  -- ★ this step's record slot: `j` runs from 2, so `j-2` indexes the band.
+                  , add (v "recBase") (add (mul (sub (v "j") n2) (v "W3b")) (v "k"))
+                  , v "cb" ])
               -- Q_result, Q_helper = Q_helper, Q_result
               ⨾ gc "accYSwapG"
                   [ add (v "ell") n1, add (v "resBase") n1, n3, add (v "helpBase") n1, n3 ]
@@ -1030,7 +1070,7 @@ def directGadgets : GadgetEnv :=
     --   table read (`table1[Q_l]`) and a vent PHASE LOOKUP.
     -- ═══════════════════════════════════════════════════════════════════════════════
   , { name := "gUnloop3Step"
-    , params := ["w3","ell","modulus","dlogBase","resBase","addrBase","ppBase","helpBase","j","k","tOff","ventOff","cb"]
+    , params := ["w3","ell","modulus","dlogBase","resBase","addrBase","ppBase","helpBase","j","k","tOff","ventOff","rslot","xslot","cb"]
       -- ★ `tOff` = this step's OWN table cube (subtract + comparison operands).
       -- ★ `ventOff` = the cube whose deferred phase this step's `phaseupPP` pays. NOT always
       --   `tOff`: pass 1 makes a FRESH vent, pass 2 pops LOOP3's. The caller decides.
@@ -1050,7 +1090,34 @@ def directGadgets : GadgetEnv :=
         ⨾ Circ.embed (v "helpBase") (gc "gidneyModAddBack" [v "ell", v "modulus", v "cb"])
         -- if not_phase_wrap: qpu.z(Q_helper[:-1] < table1[Q_l])
         -- ★ the comparison reads a SECOND TABLE. That read is the paper's 0.5 lookup.
+        -- ⚠⚠⚠ KNOWN DIVERGENCE, MEASURED AND PINNED — §6/P6. This is py:290, pass 1's guard.
+        --   PASS 2's guard is py:316 `if phase_wrap ^ not_phase_wrap:`, and `gUnloop3` calls this
+        --   SAME gadget for both passes, so the XOR is ABSENT. It is not merely untranscribed:
+        --   `phase_wrap` is written by `gidneyModAddBack`'s closing `mz` to slot `3(ell+1)+2`, and
+        --   `Circ.embed` does not shift classical slots, so every caller writes that ONE slot —
+        --   `(W3a-2)·W3b` times in `gLoop3` and `4·(W3a-2)·W3b` more in `gUnloop3` (P6a/P6b).
+        --   Bracketing this `cif` with a read of that slot would XOR `not_phase_wrap` with itself
+        --   and yield an ALWAYS-FALSE guard — the correction deleted. A faithful py:316 needs
+        --   `(W3a-2)·W3b` fresh record slots surviving loop3 → unloop3, i.e. a LAYOUT change.
+        -- ★★★★★★ py:290 (pass 1) `if not_phase_wrap:` and py:316 (pass 2)
+        --   `if phase_wrap ^ not_phase_wrap:` — ONE gadget serves BOTH.
+        -- ★ The flag wire `helpBase + 3(ell+1)+2` is |0⟩ here: `gidneyModAddBackRec` ends
+        --   `H q ⨾ measure ⨾ cif (X q)`, so the wire is reset.  It is free scratch for the XOR.
+        -- ★ PASS 1 is passed an `rslot` NOTHING EVER WRITES, and `rd` on an unwritten slot is
+        --   `false` (`GateLang.lean:861`), so the XOR degenerates to `npw ⊕ 0 = npw` — exactly
+        --   py:290.  PASS 2 is passed LOOP3's recorded slot, giving the genuine py:316 guard.
+        -- ⚠ THIS IS NOT P6b's SELF-XOR.  The two inputs are DIFFERENT slots: `3(ell+1)+2` (this
+        --   step's own `not_phase_wrap`) and the absolute `rslot` (loop3's `phase_wrap`).  XOR-ing
+        --   the wire-derived slot with ITSELF is what would be identically false, and is precisely
+        --   what the record band avoids.
         ⨾ Circ.cif (add (mul n3 (add (v "ell") n1)) n2)
+            (Circ.X (add (v "helpBase") (add (mul n3 (add (v "ell") n1)) n2)))
+        ⨾ Circ.cif (v "rslot")
+            (Circ.X (add (v "helpBase") (add (mul n3 (add (v "ell") n1)) n2)))
+        ⨾ Circ.measure (add (v "helpBase") (add (mul n3 (add (v "ell") n1)) n2)) (v "xslot")
+        ⨾ Circ.cif (v "xslot")
+            (Circ.X (add (v "helpBase") (add (mul n3 (add (v "ell") n1)) n2)))
+        ⨾ Circ.cif (v "xslot")
             ( gc "lookupPP" [ mul n2 (v "w3"), add (v "ell") n1, v "addrBase", v "ppBase"
                             , v "helpBase", n3, add (v "tOff") (pow n2 (mul n2 (v "w3"))) ]
               ⨾ Circ.embed (v "helpBase") (gc "gidneyCompare" [add (v "ell") n1, v "cb"])
@@ -1071,7 +1138,7 @@ def directGadgets : GadgetEnv :=
                          , n1, add (v "addrBase") (v "w3") ] }
 
   , { name := "gUnloop3"
-    , params := ["w3","W3a","W3b","ell","modulus","dlogBase","resBase","addrBase","ppBase","helpBase","tOff","ventC","ventA","cb"]
+    , params := ["w3","W3a","W3b","ell","modulus","dlogBase","resBase","addrBase","ppBase","helpBase","tOff","ventC","ventA","recBase","cb"]
     , doc := "unloop3: rounds j = W3a-1 .. 2 DESCENDING, two k-reversed passes each"
     , body :=
         -- for j in range(2, W3a)[::-1]  — `t` runs W3a-3 .. 0, so `j = t + 2` runs W3a-1 .. 2.
@@ -1091,7 +1158,13 @@ def directGadgets : GadgetEnv :=
                 -- PASS 1 vents on its OWN fresh `lookup3b` table (py:280 `venting_into`)
                 , add (v "tOff")
                       (mul (mul n2 (add (mul (add (v "t") n2) (mul n2 (v "W3b"))) (v "k")))
-                           (pow n2 (mul n2 (v "w3")))), v "cb" ])
+                           (pow n2 (mul n2 (v "w3"))))
+                -- ★ PASS 1 (py:290) has NO `phase_wrap` to XOR against.  This slot is one past the
+                --   end of the record band, so NOTHING EVER WRITES IT, and `rd` on an unwritten
+                --   slot is `false` — the XOR degenerates to `npw ⊕ 0 = npw`, exactly py:290.
+                , add (v "recBase") (mul (sub (v "W3a") n2) (v "W3b"))
+                , add (add (v "recBase") (mul (sub (v "W3a") n2) (v "W3b"))) n1
+                , v "cb" ])
             -- ★ py:297-298, previously omitted:
             --     phase_mask_from_helper_during_compute = qpu.pop_uncompute_info()
             --     qpu.cz(Q_helper, phase_mask_from_helper_during_compute)
@@ -1132,7 +1205,12 @@ def directGadgets : GadgetEnv :=
                   -- `k` both descending, so round `j` step `k` pops loop3's round `j` step `k`.
                   , add (add (v "ventA") (pow n2 (mul n2 (v "w3"))))
                         (mul (add (mul (add (v "t") n2) (v "W3b")) (v "k"))
-                             (pow n2 (mul n2 (v "w3")))), v "cb" ]) )
+                             (pow n2 (mul n2 (v "w3"))))
+                  -- ★★★★★ py:305's POP.  `j = t+2`, so `j-2 = t`: this reads LOOP3's `phase_wrap`
+                  --   for the SAME (j,k), matching the LIFO order (both loops descend).
+                  , add (v "recBase") (add (mul (v "t") (v "W3b")) (v "k"))
+                  , add (add (v "recBase") (mul (sub (v "W3a") n2) (v "W3b"))) n1
+                  , v "cb" ]) )
         -- Q_helper.del_by_equal_to(0)   — ASSERTED zero, so Z-basis is the faithful form
         ⨾ gc "mzDescending" [add (v "ell") n1, add (v "helpBase") n1, n3, v "cb"]
         -- mx = Q_unresult.del_measure_x()
@@ -1313,19 +1391,19 @@ table gives loop1 `(|P| + 1)·W₁` iterations.
 
 /-- The per-prime body: the six calls, in the Python's order. -/
 def gOnePrime (i : GExpr) : Circ :=
-    gc "gLoop1" [ v "W1", v "w1", v "D", v "expBase", v "dlogBase", v "addrBase", v "ppBase"
+    gc "gLoop1" [ v "W1", v "w1", v "m", v "D", v "expBase", v "dlogBase", v "addrBase", v "ppBase"
                 , add (mul i ePrimeStride) eOffL1, v "cb" ]
   ⨾ gc "gLoop2" [v "D", v "cl", idx "Pm1" i, v "dlogBase", v "cb"]
   ⨾ gc "gLoop3" [ v "w3", v "W3a", v "W3b", v "ell", idx "Pmod" i, v "dlogBase", v "resBase"
                  , v "addrBase", v "ppBase", v "helpBase"
-                 , add (mul i ePrimeStride) eOffL3c, v "cb" ]
+                 , add (mul i ePrimeStride) eOffL3c, v "recBase", v "cb" ]
   ⨾ gc "gLoop4" [ v "w4", v "W4", v "f", v "trunc", v "resBase", v "accBase", v "addrBase"
                  , v "ppBase", add (mul i ePrimeStride) eOffL4, v "cb" ]
   ⨾ gc "gUnloop3" [ v "w3", v "W3a", v "W3b", v "ell", idx "Pmod" i, v "dlogBase", v "resBase"
                    , v "addrBase", v "ppBase", v "helpBase"
                    , add (mul i ePrimeStride) eOffL3b
                    , add (mul i ePrimeStride) eOffL3c
-                   , add (mul i ePrimeStride) eOffL3a, v "cb" ]
+                   , add (mul i ePrimeStride) eOffL3a, v "recBase", v "cb" ]
   ⨾ gc "gUnloop2" [v "D", v "cl", idx "Pm1" i, v "dlogBase", v "cb"]
 
 /-- `approx_modexp`, statement for statement. -/
@@ -1344,7 +1422,7 @@ def gApproxModexp : Circ :=
     forRange "b" n0 (v "maskBits") (H (valAt (v "accBase") (v "b")))
   ⨾ forRange "i" n0 (v "P") (gOnePrime (v "i"))
     -- loop1(i = len(conf.periods))  — the uncompute; the `+1` in the paper's loop1 row
-  ⨾ gc "gLoop1" [ v "W1", v "w1", v "D", v "expBase", v "dlogBase", v "addrBase", v "ppBase"
+  ⨾ gc "gLoop1" [ v "W1", v "w1", v "m", v "D", v "expBase", v "dlogBase", v "addrBase", v "ppBase"
                  , add (mul (v "P") ePrimeStride) eOffL1, v "cb" ]
     -- Q_dlog.del_by_equal_to(0)
   ⨾ gc "mzDescending" [v "D", add (v "dlogBase") n1, n3, v "cb"]
@@ -1368,7 +1446,7 @@ def envD : GadgetEnv :=
 #guard
   let bad := envD.filterMap fun gd =>
     let rec chk : Circ → Option (String × String × Nat × Option Nat)
-      | .call nm args =>
+      | .call nm args _ =>
           match envD.find? (fun h => h.name == nm) with
           | none => some (gd.name, nm, args.length, none)
           | some h => if h.params.length == args.length then none
@@ -1386,7 +1464,7 @@ def envD : GadgetEnv :=
 -- `(|P| + 1)·W₁` iterations, and the extra call is py's uncompute.
 #guard
   let rec count (nm : String) : Circ → Nat
-    | .call n' _ => if n' == nm then 1 else 0
+    | .call n' _ _ => if n' == nm then 1 else 0
     | .seq a b => count nm a + count nm b
     | .embed _ b | .cif _ b | .ctrl _ b | .inv b => count nm b
     | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => count nm b
@@ -1399,7 +1477,7 @@ def envD : GadgetEnv :=
 -- ★★★ THE PER-PRIME BODY IS THE PYTHON'S SIX CALLS, IN ORDER.
 #guard
   let rec names : Circ → List String
-    | .call nm _ => [nm]
+    | .call nm _ _ => [nm]
     | .seq a b => names a ++ names b
     | .embed _ b | .cif _ b | .ctrl _ b | .inv b => names b
     | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => names b
@@ -1582,6 +1660,12 @@ def layoutD (m D ell f w1 w3 w4 s : Nat) : VarEnv :=
   let top    := ppB + 2 ^ a + 1
   [ ("expBase", expB), ("dlogBase", dlogB), ("accBase", accB), ("resBase", resB)
   , ("helpBase", helpB), ("addrBase", addrB), ("ppBase", ppB), ("top", top)
+  -- ★★★★★ THE CLASSICAL RECORD BAND for loop3's deferred `phase_wrap` (py:201-202 push → py:305
+  -- pop).  ⚠ NOT A WIRE BAND: these are indices into `St.c`, disjoint from `St.q`
+  -- (`GateLang.lean:855-858`).  Every slot any gadget here writes is either a low embedded index
+  -- (≤ `3(ell+1)+2`) or an absolute wire index (< `top`), so a band based at `top` collides with
+  -- nothing and NO EXISTING BASE MOVES.  Same disjointness argument as the gradient-at-0 note.
+  , ("recBase", top)
   , ("m", m), ("D", D), ("ell", ell), ("f", f)
   , ("w1", w1), ("w3", w3), ("w4", w4), ("cb", 0)
   -- ★ the readout: one shared gradient, and Ekerå–Håstad's TWO exponent registers
@@ -1656,12 +1740,23 @@ def instD (e : VarEnv) (c : Circ) : Circ :=
   rep s!"gApproxModexp instantiates: call-free = {Circ.noCall c}, cost-defined = {c.costDefined smallD arrsD}"
     (Circ.noCall c && c.costDefined smallD arrsD)
 
--- ★★★★ IT STAYS INSIDE ITS LAYOUT. Nothing the program touches may lie above `top`.
+-- ★★★★ IT STAYS INSIDE ITS LAYOUT. No QUBIT the program touches may lie above `top`.
+-- ⚠★★★★★★ THIS GUARD NOW USES `qubitFootprint`, AND THE CHANGE IS LOAD-BEARING.
+-- `Circ.wires` returns BOTH indices of `.measure q c` and the condition index of `.cif c b`
+-- (`GateLang.lean:711-712`), so the old `Circ.footprint` counted CLASSICAL SLOTS AS WIRES.  That
+-- over-approximation is the safe direction for `wireBound`/`wellTypedWithin`, but it cannot answer
+-- "how many QUBITS" — and once loop3 began recording `phase_wrap` to the absolute classical band at
+-- `recBase = top` (py:201-202's push), the old guard reported `max touched = 586` against
+-- `top = 329` and read as a layout escape.  It is not one: `St.q` and `St.c` are DISJOINT arrays
+-- (`GateLang.lean:855-858`), so those 257 indices are slots, not qubits.
+-- ★ THIS IS ALSO WHY THE §6/P6 REGISTER PRICED THE RECORD AS "a LAYOUT change".  The register was
+--   right that the repo's own analysis flagged it, and wrong about why: the obstruction was in
+--   `Circ.wires`, not in the machine.  Both facts are now checked SEPARATELY, below.
 #guard
   let g (k : String) : Nat := (smallD.find? (fun q => q.1 == k)).map (·.2) |>.getD 0
   let c := instD smallD gApproxModexp
-  let fp := Circ.footprint smallD arrsD c
-  rep s!"footprint ⊆ [0, top={g "top"}): max touched = {fp.foldl max 0}, {fp.length} wires"
+  let fp := Circ.qubitFootprint smallD arrsD c
+  rep s!"QUBIT footprint ⊆ [0, top={g "top"}): max touched = {fp.foldl max 0}, {fp.length} wires"
     (fp.foldl max 0 < g "top" && fp.length > 0)
 
 -- ★★★★ `Q_exponent` IS READ-ONLY. py never writes it — it is the algorithm's input, used only as
@@ -1778,16 +1873,16 @@ private def expToffOf2 (e : VarEnv) (ae : ArrEnv) (c : Circ) : Nat :=
   let lenm := D - cl                                  -- len m = (ℓ + len m) - ℓ
   let ba := 2 * w3
   -- OURS
-  let oL1 := toffOf e ae (gc "gLoop1" [ v "W1", v "w1", v "D", v "expBase", v "dlogBase"
+  let oL1 := toffOf e ae (gc "gLoop1" [ v "W1", v "w1", v "m", v "D", v "expBase", v "dlogBase"
                                       , v "addrBase", v "ppBase", n0, v "cb" ])
   let oL2 := toffOf e ae (gc "gLoop2" [v "D", v "cl", lit 35597, v "dlogBase", v "cb"])
   let oU2 := toffOf e ae (gc "gUnloop2" [v "D", v "cl", lit 35597, v "dlogBase", v "cb"])
   let oL3 := toffOf e ae (gc "gLoop3" [ v "w3", v "W3a", v "W3b", v "ell", lit 35597, v "dlogBase"
                                       , v "resBase", v "addrBase", v "ppBase", v "helpBase"
-                                      , n0, v "cb" ])
+                                      , n0, v "recBase", v "cb" ])
   let oU3 := toffOf e ae (gc "gUnloop3" [ v "w3", v "W3a", v "W3b", v "ell", lit 35597, v "dlogBase"
                                         , v "resBase", v "addrBase", v "ppBase", v "helpBase"
-                                        , n0, n0, n0, v "cb" ])
+                                        , n0, n0, n0, v "recBase", v "cb" ])
   let oL4 := toffOf e ae (gc "gLoop4" [ v "w4", v "W4", v "f", v "trunc", v "resBase", v "accBase"
                                       , v "addrBase", v "ppBase", n0, v "cb" ])
   -- THE PAPER, per prime, doubled where the row has halves
@@ -1820,7 +1915,7 @@ private def expToffOf2 (e : VarEnv) (ae : ArrEnv) (c : Circ) : Nat :=
   let expRows : List (String × Nat × Nat) :=
     [ ("unloop3", x2 (gc "gUnloop3" [ v "w3", v "W3a", v "W3b", v "ell", lit 35597, v "dlogBase"
                                     , v "resBase", v "addrBase", v "ppBase", v "helpBase"
-                                    , n0, n0, n0, v "cb" ]) / 2, pU3)
+                                    , n0, n0, n0, v "recBase", v "cb" ]) / 2, pU3)
     , ("loop4",   x2 (gc "gLoop4" [ v "w4", v "W4", v "f", v "trunc", v "resBase", v "accBase"
                                   , v "addrBase", v "ppBase", n0, v "cb" ]) / 2, pL4) ]
   -- ★★★★★ IN THE PAPER'S OWN UNIT the two conditional stages agree to ~2%:
@@ -2162,11 +2257,15 @@ def pyLoop1 (nP mx D w1 W1 i x0 y : Nat) : Nat :=
   let D := 8; let w1 := 2; let W1 := 3; let i := 0
   let mx := 3                                       -- EH: bits 0-2 over g, bits 3-5 over h
   let expB := 0; let dlogB := 8; let addrB := dlogB + 3 * (D + 2); let ppB := addrB + w1 + 1
-  let e : VarEnv := [("D", D), ("w1", w1), ("W1", W1), ("expBase", expB), ("dlogBase", dlogB),
+  -- ★ `m := W1 * w1` — this guard exercises the EXACTLY-TILING case, where the truncation
+  --   `min w1 (m − j·w1)` is the identity, so it still tests what it always tested.
+  --   ⚠ `m` MUST be bound: an unbound `v "m"` evaluates to 0 and collapses every window to width 0.
+  let e : VarEnv := [("D", D), ("w1", w1), ("W1", W1), ("m", W1 * w1),
+                     ("expBase", expB), ("dlogBase", dlogB),
                      ("addrBase", addrB), ("ppBase", ppB), ("tOff", 0), ("cb", 0)]
   let ae := ("Tanf", tableAt 2 mx w1 2 2 W1 4 4 3 D 16 10 733)
               :: baseArrs
-  let c := gc "gLoop1" [ v "W1", v "w1", v "D", v "expBase", v "dlogBase", v "addrBase"
+  let c := gc "gLoop1" [ v "W1", v "w1", v "m", v "D", v "expBase", v "dlogBase", v "addrBase"
                        , v "ppBase", v "tOff", v "cb" ]
   let nq := ppB + 2 ^ w1 + 8
   let got (y : Nat) : Nat :=
@@ -2178,6 +2277,35 @@ def pyLoop1 (nP mx D w1 W1 i x0 y : Nat) : Nat :=
   let bad := (List.range (2 ^ (W1 * w1))).filter fun y => got y != pyLoop1 2 mx D w1 W1 i 0 y
   rep s!"circuit gLoop1 == pyLoop1 over all {2^(W1*w1)} exponents; failures {bad.length}, e.g. {(bad.take 3).map (fun y => (y, got y, pyLoop1 2 mx D w1 W1 i 0 y))}"
     bad.isEmpty
+
+-- ★★★★★ `minE` IS `min` — the truncated-slice width, checked as arithmetic.
+-- At the paper's own n=2048 row (main.tex:1166: w1=6, m=1280, W1=214) the LAST window is SHORT:
+-- windows 0..212 are full width 6, window 213 is width 1280-213*6 = 2.
+#guard
+  let w1 := 6; let m := 1280
+  let width (j : Nat) : Nat :=
+    (minE (v "w1") (sub (v "m") (mul (v "j") (v "w1")))).eval
+      [("w1", w1), ("m", m), ("j", j)] []
+  rep s!"rsaD loop1 widths: j=0 -> {width 0}, j=212 -> {width 212}, j=213 -> {width 213}; sum {(List.range 214).foldl (fun a j => a + width j) 0}"
+    (width 0 == 6 && width 212 == 6 && width 213 == 2
+      && (List.range 214).foldl (fun a j => a + width j) 0 == m)
+
+-- ⚠ ATTRIBUTABLE NEGATIVE CONTROL — the UNTRUNCATED width does NOT sum to `m`; it over-reads by 4.
+-- This is the defect the truncation removes, stated so the guard above cannot be mistaken for a
+-- restatement of `w1`.
+#guard
+  let w1 := 6; let m := 1280; let W1 := 214
+  rep s!"untruncated sum {W1 * w1} vs m {m}; over-read {W1 * w1 - m}"
+    (W1 * w1 == 1284 && W1 * w1 - m == 4 && W1 * w1 != m)
+
+-- ★ …and at an EXACTLY-TILING point the truncation is the identity, so it changes nothing there.
+-- That is why `smallD` (4*3 = 12 = m) could never have exposed this.
+#guard
+  let w1 := 3; let m := 12
+  let width (j : Nat) : Nat :=
+    (minE (v "w1") (sub (v "m") (mul (v "j") (v "w1")))).eval
+      [("w1", w1), ("m", m), ("j", j)] []
+  (List.range 4).all (fun j => width j == 3)
 
 /-! ### Reference model: `loop4`
 
@@ -2427,7 +2555,7 @@ def pyLoop3 (w3 W3a W3b i dlog : Nat) : Nat :=
               :: baseArrs
   let c := gc "gLoop3" [ v "w3", v "W3a", v "W3b", v "ell", v "modulus", v "dlogBase"
                        , v "resBase", v "addrBase", v "ppBase", v "helpBase"
-                       , lit (offL3c w1 w3 W1), v "cb" ]
+                       , lit (offL3c w1 w3 W1), v "recBase", v "cb" ]
   let nq := ppB + 2 ^ (2 * w3) + 8
   let inst := Circ.instantiate envD ae 800000 e c
   let got (d : Nat) : Nat :=
@@ -2460,7 +2588,7 @@ def pyLoop3 (w3 W3a W3b i dlog : Nat) : Nat :=
               :: baseArrs
   let c := gc "gLoop3" [ v "w3", v "W3a", v "W3b", v "ell", v "modulus", v "dlogBase"
                        , v "resBase", v "addrBase", v "ppBase", v "helpBase"
-                       , lit (offL3c w1 w3 W1), v "cb" ]
+                       , lit (offL3c w1 w3 W1), v "recBase", v "cb" ]
   let nq := ppB + 2 ^ (2 * w3) + 8
   let inst := Circ.instantiate envD ae 800000 e c
   let helper (d : Nat) : Nat :=
@@ -2610,7 +2738,7 @@ def pyUnloop3 (w3 W3a W3b i dlog res0 : Nat) : Nat × Nat :=
   let c := gc "gUnloop3" [ v "w3", v "W3a", v "W3b", v "ell", v "modulus", v "dlogBase"
                          , v "resBase", v "addrBase", v "ppBase", v "helpBase"
                          , lit (offL3b w1 w3 W1 W3a W3b)
-                         , lit (offL3c w1 w3 W1), lit (offL3a w1 w3 W1), v "cb" ]
+                         , lit (offL3c w1 w3 W1), lit (offL3a w1 w3 W1), v "recBase", v "cb" ]
   let nq := ppB + 2 ^ (2 * w3) + 8
   let inst := Circ.instantiate envD ae 800000 e c
   let run (d : Nat) : Nat × Nat :=
@@ -2812,7 +2940,7 @@ private def loopFree : Circ → Bool
   | .ite _ t e => loopFree t && loopFree e
   | .cif _ b | .ctrl _ b => loopFree b
   | .forRange _ _ _ _ | .forRangeH _ _ _ _ | .forRangeDown _ _ _ => false
-  | .call _ _ => false
+  | .call _ _ _ => false
   | _ => true
 
 -- ⚠★★★★★★ REPAIRED 2026-08-03.  This traversal had NO `.embed` arm and NO loop arms, so it fell
@@ -3147,13 +3275,13 @@ phases and must never be reported as if it were. -/
   -- what loop3 measured on the helper, per py:207 — the ORACLE
   let l3 := Circ.instantiate envD arrsD 900000 e
     (gc "gLoop3" [ v "w3", v "W3a", v "W3b", v "ell", v "modulus", v "dlogBase", v "resBase"
-                 , v "addrBase", v "ppBase", v "helpBase", n0, v "cb" ])
+                 , v "addrBase", v "ppBase", v "helpBase", n0, v "recBase", v "cb" ])
   let helperSlots := ((measSlots e arrsD l3).filter
     (fun q => helpB ≤ q && q ≤ helpB + 3 * ell + 2)).eraseDups.mergeSort (· ≤ ·)
   -- what the vent emits, as `gUnloop3` calls it
   let u3 := Circ.instantiate envD arrsD 900000 e
     (gc "gUnloop3" [ v "w3", v "W3a", v "W3b", v "ell", v "modulus", v "dlogBase", v "resBase"
-                   , v "addrBase", v "ppBase", v "helpBase", n0, n0, n0, v "cb" ])
+                   , v "addrBase", v "ppBase", v "helpBase", n0, n0, n0, v "recBase", v "cb" ])
   -- ⚠⚠ THE HELPER NOW CARRIES **TWO** DISTINCT PHASE-PAYMENT MECHANISMS, and a guard that does
   -- not separate them reports one as a violation of the other:
   --   py:298 `qpu.cz(Q_helper, phase_mask)`  — pays the HELPER's own py:207 `mx_rz`.
@@ -3181,7 +3309,7 @@ phases and must never be reported as if it were. -/
   let helpB := 120
   let u3 := Circ.instantiate envD arrsD 900000 e
     (gc "gUnloop3" [ v "w3", v "W3a", v "W3b", v "ell", v "modulus", v "dlogBase", v "resBase"
-                   , v "addrBase", v "ppBase", v "helpBase", n0, n0, n0, v "cb" ])
+                   , v "addrBase", v "ppBase", v "helpBase", n0, n0, n0, v "recBase", v "cb" ])
   let addendBand := (List.range (ell + 1)).map (fun b => helpB + 3 * b)
   let valBand := (List.range (ell + 1)).map (fun b => helpB + 3 * b + 1)
   -- ⚠ scoped to phases TARGETING `Q_helper` — `ventPhaseup` legitimately controls off the addend
@@ -3232,7 +3360,7 @@ phases and must never be reported as if it were. -/
   let step (tOff ventOff : Nat) : Circ :=
     Circ.instantiate envD baseArrs 400000 e
       (gc "gUnloop3Step" [ v "w3", v "ell", v "p", v "dlogBase", v "resBase", v "addrBase"
-                         , v "ppBase", v "helpBase", n2, n0, lit tOff, lit ventOff, v "cb" ])
+                         , v "ppBase", v "helpBase", n2, n0, lit tOff, lit ventOff, v "recBase", add (v "recBase") n1, v "cb" ])
   -- ⚠ A SINGLE PAIR IS NOT A TEST. `ventOff = 4096` and `8192` happen to give identical
   -- patterns at `a = 4`, so the first version of this guard "failed" a correct circuit. The
   -- obligation is that `ventOff ↦ circuit` is NON-CONSTANT, which needs a sweep.
@@ -3253,7 +3381,7 @@ phases and must never be reported as if it were. -/
   let run (ventA : Nat) : Circ :=
     Circ.instantiate envD baseArrs 900000 e
       (gc "gUnloop3" [ v "w3", v "W3a", v "W3b", v "ell", v "modulus", v "dlogBase", v "resBase"
-                     , v "addrBase", v "ppBase", v "helpBase", n0, n0, lit ventA, v "cb" ])
+                     , v "addrBase", v "ppBase", v "helpBase", n0, n0, lit ventA, v "recBase", v "cb" ])
   let fp (c : Circ) : Nat :=
     (rzSites e baseArrs c).foldl (fun a p => (a * 31 + p.2 + 7) % 1000003) (rzCount c)
   let fps := (List.range 6).map fun t => fp (run (t * 2 ^ (2 * w3)))
@@ -3275,7 +3403,7 @@ phases and must never be reported as if it were. -/
                      ("helpBase", helpB), ("cb", 0)]
   let inst := Circ.instantiate envD baseArrs 900000 e
     (gc "gUnloop3" [ v "w3", v "W3a", v "W3b", v "ell", v "modulus", v "dlogBase", v "resBase"
-                   , v "addrBase", v "ppBase", v "helpBase", n0, n0, n0, v "cb" ])
+                   , v "addrBase", v "ppBase", v "helpBase", n0, n0, n0, v "recBase", v "cb" ])
   -- ★ the VALUE band: control slot `helpB + 3b + 1`, target wire `helpB + 3b + 1`
   let onHelper := (rzSites e baseArrs inst).filter fun p =>
     match p.1 with
@@ -3291,6 +3419,163 @@ phases and must never be reported as if it were. -/
     | some s => s ≥ helpB && s ≤ helpB + 3 * ell + 2 && (s - helpB) % 3 == 0
   rep s!"vents in gUnloop3: {onHelper.length} ventCorrectAt on the VALUE band (want {(W3a - 2) * (ell + 1)}), {onAddend.length} ventPhaseup off the ADDEND band (want > 0)"
     (onHelper.length == (W3a - 2) * (ell + 1) && !onAddend.isEmpty)
+
+/-! ### P6. ⚠⚠⚠ THE py:316 PASS-2 GUARD IS **UNREPRESENTABLE AT THIS LAYOUT** — measured, not argued
+
+py's two unloop3 passes carry DIFFERENT guards.  Verbatim, from
+`Library/2505.15917/source/assets/gen/detailed_example_code.py`:
+
+    py:288  not_phase_wrap = Q_helper[-1].mx_rz()        # pass 1
+    py:290  if not_phase_wrap:
+    ...
+    py:305  phase_wrap, phase_table = qpu.pop_uncompute_info()      # pass 2
+    py:314  not_phase_wrap = Q_helper[-1].mx_rz()
+    py:316  if phase_wrap ^ not_phase_wrap:
+
+where `phase_wrap` is the bit LOOP3 pushed at py:201-202:
+
+    py:201  phase_wrap = Q_helper[-1].mx_rz()
+    py:202  qpu.push_uncompute_info((phase_wrap, table.vent))
+
+`gUnloop3` calls the SAME `gUnloop3Step` for both passes, whose single `Circ.cif` carries pass 1's
+constant guard.  **The XOR is absent.**  A line-by-line diff of py:277-295 against py:302-321 shows
+the two pass bodies are otherwise statement-for-statement identical: the table identity (py:280 vs
+py:306) and the vent target (py:295 vs py:321) are already carried by the caller's `tOff`/`ventOff`,
+per this gadget's own parameter docs.  So the guard is the ONLY unmodelled difference.
+
+⚠⚠⚠ **AND IT CANNOT BE REPAIRED BY BRACKETING THE `cif`.**  `phase_wrap` is produced by
+`gidneyModAddBack`'s closing `H ⨾ Circ.mz`, whose classical slot is `3(bits+1)+2` — and
+`Circ.embed` shifts QUBIT indices but NOT classical slots (`GateLang.lean:883-885`), so at
+`bits := ell` EVERY caller writes the SAME absolute slot `3(ell+1)+2`.  It is a per-step SCRATCH
+slot, not a record.  P6a–P6d measure exactly that, at two independent parameter points.
+
+★★ THE CLAIM THIS REFUTES, which sat in this repo's notes: *"`phase_wrap` is already on an absolute
+wire — `:900-903` hoisted loop3's release out of the `embed` precisely so `unloop3` can read those
+slots."*  The hoist is real and load-bearing, but it is about py:202's **second** component
+(`table.vent`, the LOOKUP-output mask, band `helpBase + 3k`).  The wrap bit is not in that band —
+P6c is the negative control that separates them.
+
+⇒ A faithful py:316 needs a per-`(j,k)` classical record slot surviving from loop3 to unloop3, i.e.
+`(W3a-2)·W3b` fresh slots.
+
+★★★★★★ **THAT RECORD NOW EXISTS, AND py:316 IS TRANSCRIBED.**  `gidneyModAddBackRec`
+(`Gidney2025Vocab.lean`) writes the wrap bit with `.measure q rslot` — an ABSOLUTE classical index
+that `Circ.embed` does not shift — and `gLoop3` addresses it per `(j,k)` off `recBase`.
+`gUnloop3Step` then builds the genuine `pw ⊕ npw` on the helper flag wire, which
+`gidneyModAddBackRec`'s own conditional `X` has just reset to |0⟩.
+⚠ THE PRICE THE REGISTER QUOTED WAS WRONG IN ONE RESPECT: it is NOT a qubit-layout change.
+`St.q` and `St.c` are DISJOINT arrays (`GateLang.lean:855-858`), so the band costs ZERO QUBITS and
+moves no existing base.  What made it LOOK like a layout change is that `Circ.wires` returns BOTH
+indices of `.measure q c` (`:711-712`), so the repo's own `footprint` counted slots as wires — see
+`Circ.qubitFootprint`, added for exactly this distinction, and the layout guard above.
+★ PASS 1 is handed a slot NOTHING writes, so its XOR degenerates to `npw ⊕ 0 = npw` = py:290; one
+gadget serves both passes without re-running the conditional block twice (which would have undone
+optimization #5, `main.tex:978`). -/
+
+-- ★★★★★★ P6a. **THE WRAP BIT NO LONGER LANDS IN THE PER-STEP SCRATCH.**  `gLoop3Step` now records
+-- it to the ABSOLUTE `rslot`, so its writes to `3(ell+1)+2` are ZERO — where before the repair the
+-- step wrote it once and `gLoop3` `(W3a-2)·W3b` times, overwriting every earlier push.
+-- ⚠ Checked at TWO parameter points: a count that is a FORMULA, not a coincidence.
+-- ★ THE ZERO IS THE POINT: it is what makes pass 2's `pw ⊕ npw` read two DISTINCT slots instead of
+--   XOR-ing one slot with itself (which would be identically false — the deleted-correction trap
+--   this register warned about).
+#guard
+  let slotsFor (w3 W3a W3b ell : Nat) : Nat × Nat :=
+    let e : VarEnv := [("w3", w3), ("W3a", W3a), ("W3b", W3b), ("ell", ell), ("modulus", pAt 0),
+                       ("dlogBase", 0), ("resBase", 60), ("addrBase", 180), ("ppBase", 200),
+                       ("helpBase", 120), ("cb", 0)]
+    let gs := 3 * (ell + 1) + 2
+    let step := Circ.instantiate envD arrsD 900000 e
+      (gc "gLoop3Step" [ v "w3", v "ell", v "modulus", v "dlogBase", v "resBase", v "addrBase"
+                       , v "ppBase", v "helpBase", n2, n0, n0, v "recBase", v "cb" ])
+    let whole := Circ.instantiate envD arrsD 900000 e
+      (gc "gLoop3" [ v "w3", v "W3a", v "W3b", v "ell", v "modulus", v "dlogBase", v "resBase"
+                   , v "addrBase", v "ppBase", v "helpBase", n0, v "recBase", v "cb" ])
+    ((measSlots e arrsD step).countP (· == gs), (measSlots e arrsD whole).countP (· == gs))
+  let a := slotsFor 2 4 2 5
+  let b := slotsFor 3 5 3 8
+  rep s!"P6a scratch-slot writes AFTER the record repair — (w3=2,W3a=4,W3b=2,ell=5): step {a.1} whole {a.2} (want 0, 0); (3,5,3,8): step {b.1} whole {b.2} (want 0, 0)"
+    (a.1 == 0 && a.2 == 0 && b.1 == 0 && b.2 == 0)
+
+-- ★★★★★ P6b. AND `gUnloop3` OVERWRITES IT AGAIN — ONCE PER STEP, from its own `gidneyModAddBack`.
+-- So `2·(W3a-2)·W3b` writes stand between loop3's push and pass 2's read.
+-- ⇒ any `cif` in pass 2 reading `3(ell+1)+2` reads unloop3's OWN `not_phase_wrap`, so an XOR
+--   against it would be `npw ⊕ npw = 0` — an ALWAYS-FALSE guard, i.e. the phase correction
+--   DELETED.  That is strictly worse than the current wrong-but-firing guard.
+--
+-- ⚠★★★★★ THESE COUNTS WERE HALVED BY THE `gidneyCompare` Z-BASIS REPAIR, AND THAT IS A REAL
+-- CROSS-DEFECT INTERACTION, NOT BOOKKEEPING.  This guard previously read `step = 2`,
+-- `whole = 4·(W3a-2)·W3b`, because `gidneyCompare` ended in `Circ.mz (3n+2)` at `n := ell+1` — the
+-- SAME slot.  That release is now a reversible `CX` uncompute (`Gidney2025Vocab.lean`, the
+-- gidneyCompare entry), so the comparator no longer touches this slot at all.
+-- ★ WHAT SURVIVES: `gidneyModAddBack`'s own `Circ.mz (3(bits+1)+2)` still writes it once per step,
+--   so at least one overwrite still stands between the push and the read.  **P6's
+--   UNREPRESENTABILITY CONCLUSION IS UNAFFECTED** — halving 2 to 1 does not make the slot readable.
+-- ⚠ The lesson, recorded because it nearly went unnoticed: repairing one defect CHANGED A MEASURED
+--   FACT underpinning another.  The build caught it only because this guard pins exact counts; a
+--   guard asserting merely "≥ 1 overwrite" would have stayed green and gone stale.
+#guard
+  let cntFor (w3 W3a W3b ell : Nat) : Nat × Nat :=
+    let e : VarEnv := [("w3", w3), ("W3a", W3a), ("W3b", W3b), ("ell", ell), ("modulus", pAt 0),
+                       ("dlogBase", 0), ("resBase", 60), ("addrBase", 180), ("ppBase", 200),
+                       ("helpBase", 120), ("cb", 0)]
+    let gs := 3 * (ell + 1) + 2
+    let step := Circ.instantiate envD arrsD 900000 e
+      (gc "gUnloop3Step" [ v "w3", v "ell", v "modulus", v "dlogBase", v "resBase", v "addrBase"
+                         , v "ppBase", v "helpBase", n2, n0, n0, n0, v "recBase", add (v "recBase") n1, v "cb" ])
+    let whole := Circ.instantiate envD arrsD 900000 e
+      (gc "gUnloop3" [ v "w3", v "W3a", v "W3b", v "ell", v "modulus", v "dlogBase", v "resBase"
+                     , v "addrBase", v "ppBase", v "helpBase", n0, n0, n0, v "recBase", v "cb" ])
+    ((measSlots e arrsD step).countP (· == gs), (measSlots e arrsD whole).countP (· == gs))
+  let a := cntFor 2 4 2 5
+  let b := cntFor 3 5 3 8
+  rep s!"P6b unloop3 rewrites the same slot — (2,4,2,5): step {a.1} whole {a.2} (want 1, {2*(4-2)*2}); (3,5,3,8): step {b.1} whole {b.2} (want 1, {2*(5-2)*3})"
+    (a.1 == 1 && a.2 == 2 * (4 - 2) * 2 && b.1 == 1 && b.2 == 2 * (5 - 2) * 3)
+
+-- ★★★★★ P6c. THE ATTRIBUTABLE NEGATIVE CONTROL — the hoist at `:900-903` fixed a DIFFERENT bit.
+-- It made the LOOKUP-output release (`table.vent`, py:202's second component) land on the absolute
+-- band `helpBase + 3k`, which `ventPhaseup` reads.  The wrap bit's slot `3(ell+1)+2` is NOT in that
+-- band.  If it ever were, the "phase_wrap is already absolute" reading would be correct and this
+-- guard would fail — which is exactly what makes it a control rather than a restatement.
+#guard
+  let w3 := 2; let W3a := 4; let W3b := 2; let ell := 5; let helpB := 120
+  let e : VarEnv := [("w3", w3), ("W3a", W3a), ("W3b", W3b), ("ell", ell), ("modulus", pAt 0),
+                     ("dlogBase", 0), ("resBase", 60), ("addrBase", 180), ("ppBase", 200),
+                     ("helpBase", helpB), ("cb", 0)]
+  let gs := 3 * (ell + 1) + 2
+  let ventBand := (List.range (ell + 1)).map (fun b => helpB + 3 * b)
+  let l3 := Circ.instantiate envD arrsD 900000 e
+    (gc "gLoop3" [ v "w3", v "W3a", v "W3b", v "ell", v "modulus", v "dlogBase", v "resBase"
+                 , v "addrBase", v "ppBase", v "helpBase", n0, v "recBase", v "cb" ])
+  let written := measSlots e arrsD l3
+  -- the vent band IS written (the hoist works) …
+  let ventWrites := ventBand.map (fun s => written.countP (· == s))
+  rep s!"P6c wrap slot {gs} in the hoisted vent band {ventBand}? {ventBand.contains gs}; per-band writes {ventWrites}"
+    -- … and the wrap slot is NOT one of them: two different mechanisms, one fixed and one not.
+    (!ventBand.contains gs && ventWrites.all (fun c => c == (W3a - 2) * W3b))
+
+-- ★★★★ P6d. AND THE GUARDED BODY CLOBBERS ITS OWN GUARD SLOT.  `gidneyCompare (ell+1)` ends with
+-- `Circ.mz (3(ell+1)+2)`, so the `cif`'s body writes the very slot the `cif` branched on.
+-- Harmless for THIS step (`runAt` reads the slot once, before running the body) and fatal for any
+-- later reader — a second reason `3(ell+1)+2` cannot serve as a record.
+#guard
+  let w3 := 2; let ell := 5
+  let e : VarEnv := [("w3", w3), ("ell", ell), ("modulus", pAt 0), ("dlogBase", 0), ("resBase", 60),
+                     ("addrBase", 180), ("ppBase", 200), ("helpBase", 120), ("cb", 0)]
+  let gs := 3 * (ell + 1) + 2
+  let step := Circ.instantiate envD arrsD 900000 e
+    (gc "gUnloop3Step" [ v "w3", v "ell", v "modulus", v "dlogBase", v "resBase", v "addrBase"
+                       , v "ppBase", v "helpBase", n2, n0, n0, n0, v "recBase", add (v "recBase") n1, v "cb" ])
+  let rec bodyOfGuard : Circ → List Nat
+    | .cif c b => if c.eval e arrsD == gs then measSlots e arrsD b else bodyOfGuard b
+    | .seq a b => bodyOfGuard a ++ bodyOfGuard b
+    | .embed _ b | .ctrl _ b | .inv b => bodyOfGuard b
+    | .ite _ a b => bodyOfGuard a ++ bodyOfGuard b
+    | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => bodyOfGuard b
+    | _ => []
+  let inner := bodyOfGuard step
+  rep s!"P6d the cif body writes its own guard slot {gs}: {inner.contains gs} ({inner.countP (· == gs)}x of {inner.length} writes)"
+    (inner.contains gs)
 
 /-! ## §6b. THE MEASUREMENT BASIS — invisible to `runOn`, so guarded on the EMITTED GATES
 
@@ -3340,7 +3625,7 @@ private def xzOn (ws : List Nat) (l : List FormalRV.Shor.Program.GidneyWeld.Inst
                      ("addrBase", addrB), ("ppBase", ppB), ("tOff", 0), ("cb", 0)]
   let l := FormalRV.Shor.Program.GidneyWeld.flatC arrsD e
     (Circ.instantiate envD arrsD 400000 e
-      (gc "gLoop1" [ v "W1", v "w1", v "D", v "expBase", v "dlogBase", v "addrBase"
+      (gc "gLoop1" [ v "W1", v "w1", v "m", v "D", v "expBase", v "dlogBase", v "addrBase"
                    , v "ppBase", v "tOff", v "cb" ]))
   let outBand := (List.range D).map (fun k => dlogB + 3 * k)          -- the lookup wrote these
   let carryBand := (List.range D).map (fun k => dlogB + 3 * k + 2)    -- the adder's own ancillas
@@ -3367,7 +3652,7 @@ private def xzOn (ws : List Nat) (l : List FormalRV.Shor.Program.GidneyWeld.Inst
   let l := FormalRV.Shor.Program.GidneyWeld.flatC arrsD e
     (Circ.instantiate envD arrsD 900000 e
       (gc "gLoop3" [ v "w3", v "W3a", v "W3b", v "ell", v "modulus", v "dlogBase", v "resBase"
-                   , v "addrBase", v "ppBase", v "helpBase", n0, v "cb" ]))
+                   , v "addrBase", v "ppBase", v "helpBase", n0, v "recBase", v "cb" ]))
   let readBand := (List.range (ell + 1)).map (fun k => helpB + 3 * k)
   let valBand := (List.range (ell + 1)).map (fun k => helpB + 3 * k + 1)
   -- ★★★ THE WRAP-BIT FLAG. py:201 `phase_wrap = Q_helper[-1].mx_rz()` is an X-BASIS release too,
@@ -3398,7 +3683,7 @@ private def xzOn (ws : List Nat) (l : List FormalRV.Shor.Program.GidneyWeld.Inst
   let l := FormalRV.Shor.Program.GidneyWeld.flatC arrsD e
     (Circ.instantiate envD arrsD 900000 e
       (gc "gUnloop3" [ v "w3", v "W3a", v "W3b", v "ell", v "modulus", v "dlogBase", v "resBase"
-                     , v "addrBase", v "ppBase", v "helpBase", n0, n0, n0, v "cb" ]))
+                     , v "addrBase", v "ppBase", v "helpBase", n0, n0, n0, v "recBase", v "cb" ]))
   let helpVal := (List.range (ell + 1)).map (fun k => helpB + 3 * k + 1)
   let resVal := (List.range (ell + 1)).map (fun k => resB + 3 * k + 1)
   let hv := xzOn helpVal l

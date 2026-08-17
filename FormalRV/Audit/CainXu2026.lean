@@ -119,5 +119,29 @@ import FormalRV.Audit.CainXu2026.QCLARecompilation
 -- tree lookup, no runways, and windows re-optimised over (g_exp,g_mul). Still 1.64x the claimed
 -- runtime and 1.84x the inherited Toffoli count, so the gap is not an artefact of our choices.
 import FormalRV.Audit.CainXu2026.QCLACharitableBound
+-- CAIN-XU PARALLEL-PPM PROTOCOL, built as App. F specifies it (main.tex:762): one Toffoli layer of
+-- width k -> exactly three PPM layers of width 3k (teleport ZZ, then two CZ fix-up layers) with 3k
+-- fix-up ancillas. Every emitted layer is checked pairwise site-disjoint. Plus the capacity-P
+-- batcher the repo lacked (greedyLayers is width-2), and the CEILING: on vanilla Shor the busiest
+-- logical qubit carries 1464 of 4998 statements, so ANY site-disjoint schedule needs >=1464 layers
+-- -- average width <= 3.41 against P = 1160.
+import FormalRV.Audit.CainXu2026.CainXuPPMProtocol
+-- THE PLUG: every statement of that PPM program, mapped through a wire map, discharges the LP
+-- surgery obligation at n = 1122 via LPProcAddressable.lpproc_address_list_stepOK. Free (the
+-- connector is forall-address-list). Plus the vacuity trap named: out-of-range addresses read
+-- zeroRing, so a careless wire map makes StepOK true for measuring NOTHING.
+import FormalRV.Audit.CainXu2026.CainXuLPLowering
+-- THE SYSTEM LAYER: the same PPM program scheduled into surgery layers (layeringOK discharged as a
+-- PROOF FIELD, not a guard) and emitted as an FTQ-VM SysProg with one decode_syndrome per merge and
+-- a layer period of 2*tau. Measures what the width-2 restriction costs: 212 layers vs 94.
+import FormalRV.Audit.CainXu2026.CainXuSystemLowering
+-- PARAMETRIC layered PPM: `LSym` adds the constructor the concrete IR could not express -- a
+-- Toffoli LAYER whose WIDTH is a parameter (a loop over a symbolic range, GExpr positions). One
+-- symbolic object elaborates at any n, and agrees statement-for-statement with the ground route.
+import FormalRV.Audit.CainXu2026.CainXuPPMSym
+-- THE ALL-LAYER GAP LEDGER: one row per layer, each measured on a built object, including the two
+-- rows that are CORRECTIONS against our own earlier claims (the fix-up deferral rule, and the
+-- ancilla framing). G-SYS-D is the gap only the System layer can see.
+import FormalRV.Audit.CainXu2026.CainXuAllLayerGaps
 import FormalRV.Audit.CainXu2026.Verifier
 import FormalRV.Audit.CainXu2026.Codegen

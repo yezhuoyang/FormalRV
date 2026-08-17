@@ -19,15 +19,15 @@
     technically an approximation."*
   * `main.tex:530` — the implemented QFT **recycles** control qubits: only the window currently
     being processed needs to be live.
-  * `main.tex:78`/`:603` — the reported space, **3n + 0.002 n lg n** logical qubits, therefore
-    EXCLUDES the exponent register.
+  * `main.tex:78`/`:212` — the reported space, **3n + 0.002 n lg n** logical qubits, therefore
+    EXCLUDES the exponent register (`:604-608` is the breakdown; the exponent gets only `O(lg n)`).
   * `main.tex:482` — that register is **n_e = 3m = 1.5n + O(1)** qubits.
 
   ⚠ VERIFIED FIRST-HAND against `Library/1905.09749/source/main.tex`, not inherited: `:533` is
-  verbatim as quoted and is the ONLY occurrence of "ideal QFT" in the paper; `:530` is the recycling
-  sentence; `:531` is the synthesis sentence, and the word "precision" occurs at `:531` AND NOWHERE
-  ELSE in the document — so the paper states no value for the synthesised rotations' error, while
-  asserting "the cost of implementing the QFT is negligible".
+  verbatim and is the ONLY occurrence of "ideal QFT"; `:530` is the recycling sentence; `:531` is the
+  synthesis sentence and the ONLY line carrying "precision", so the paper states no value for the
+  synthesised rotations' error while asserting "the cost of implementing the QFT is negligible"; and
+  `:603` is `3n + O(lg n)`, NOT the `0.002 n lg n` figure — that string occurs only at `:78`/`:212`.
 
   An ideal (coherent) QFT cannot act on qubits that have already been measured and reused.  So the
   costed circuit and the analysed circuit are DIFFERENT OBJECTS.  `GE2021Paper.ge2021FullShor` is
@@ -46,7 +46,7 @@
       def Circ.cphaseC (c b k) : Circ := .cif  c (.Rz b k)   -- control = a MEASURED RECORD SLOT
 
   That is exactly the Griffiths–Niu semi-classical/coherent correspondence.  The shipped read
-  (`GE2021Paper.lean:497-505`, gadget `gExpWindowRead`) and `gIdealIQFTRead` below differ ONLY by:
+  (`GE2021Paper.lean:506-516`, gadget `gExpWindowRead`) and `gIdealIQFTRead` below differ ONLY by:
 
     1. `cphaseC (recBase + t)`  →  `cphase (expWire + t)`     — the QFT change proper;
     2. target `expWire + i`     →  `expWire + (m·wExp + i)`   — the register is no longer recycled,
@@ -57,7 +57,7 @@
 
   ⚠ A docstring at `ProgramAdapters/GE2021/ExpArm/Bodies.lean:53-57` alleges the shipped angle index
   is `((m·wExp + i) − t) + 1`, "the gap PLUS ONE ... a factor-2 phase error".  That allegation is
-  FALSE of the code beneath it: `GE2021Paper.lean:501` computes
+  FALSE of the code beneath it: `GE2021Paper.lean:513` computes
   `sub (add (mul m wExp) i) t` = the gap, with no `+1`.  Measured in
   `.recycle_design/validate_idealqft_swap.py`: the gap convention reproduces the closed-form IQFT
   exactly (0.000e+00 off-target mass at every eigenstate, widths 2–5), while a gap+1 ladder loses
@@ -68,7 +68,7 @@
 
   `gMultiplicationRwLoaded` already takes an exponent-window index `eWin`, and
   `gModExpRwLoaded` pins it to `0` — because with recycling there is only ever ONE live group, at
-  `expWire` (`GE2021Paper.lean:519-524` says so).  `copyWindowTo` (`GidneyPrograms.lean:67-71`)
+  `expWire` (`GE2021Paper.lean:531-532` says so).  `copyWindowTo` (`GidneyPrograms.lean:67-71`)
   reads the address qubits as `CX (eBase + eWin·wExp + i)`, so passing `m` instead of `0` is
   precisely what makes group `m` live at its own wires.  That is the whole of stage (4)'s change.
 
@@ -118,7 +118,7 @@ open GExpr Circ
 set_option autoImplicit false
 
 private def v (s : String) : GExpr := var s
-private def gc (nm : String) (args : List GExpr) : Circ := Circ.call nm args
+private def gc (nm : String) (args : List GExpr) : Circ := Circ.call nm args MapExpr.idM
 private def n0 : GExpr := lit 0
 
 /-- `#guard` reporter, same shape as `GE2021Paper`'s (which is `private` there). -/
@@ -176,20 +176,23 @@ def ge2021IdealQFTGadgets : GadgetEnv :=
 
     -- ★ The modexp with the exponent-window index UNPINNED.
     --
-    -- Identical to `gModExpRwLoaded` (`GE2021Paper.lean:516-531`) except: the per-window
+    -- Identical to `gModExpRwLoaded` (`GE2021Paper.lean:527-542`) except: the per-window
     -- `gExpWindowPrep` / `gExpWindowRead` calls are gone (the QFT is no longer interleaved), and
     -- `eWin` is `m` rather than `0`, so window `m` addresses `expWire + m·wExp + i` instead of the
     -- single recycled slot `expWire + i`.  The parameter list is kept identical to
     -- `gModExpRwLoaded`'s so the two are diffable side by side.
   , { name := "gModExpIdealLoaded"
     , params := ["wExp","wMul","W","bits","gSep","pieceLen","pBase","wBase","addrZone"
-                ,"expWire","recBase","numMults","numWin","tSize","ctrl","cb","nA"]
+                ,"expWire","recBase","numMults","numWin","numWinMul","tSize","ctrl","cb","nA"]
     , doc := "★ GE2021's modular exponentiation against a NON-RECYCLED exponent register"
+      -- ⚠ 2026-08-13: `numWinMul` threaded through with `numWin` — see the parameter-split note on
+      -- `gMultiplyAddRwLoaded` (`GE2021Paper.lean:385`).  The parameter list is still IDENTICAL to
+      -- `gModExpRwLoaded`'s, which is the property that keeps the two diffable side by side.
     , body := forRange "m" n0 (v "numMults")
                 (gc "gMultiplicationRwLoaded"
                   [ v "wExp", v "wMul", v "W", v "bits", v "gSep", v "pieceLen", v "pBase"
-                  , v "wBase", v "addrZone", v "expWire", v "m", v "m", v "numWin", v "tSize"
-                  , v "ctrl", v "cb" ]) }
+                  , v "wBase", v "addrZone", v "expWire", v "m", v "m", v "numWin"
+                  , v "numWinMul", v "tSize", v "ctrl", v "cb" ]) }
   ]
 
 /-- The gadget environment for the ideal-QFT program.
@@ -208,7 +211,7 @@ Stage for stage this is `GE2021Paper.ge2021FullShor`; see the table in the modul
 diff.  Stages (1), (3) and (7) are transcribed unchanged from the frozen program. -/
 def ge2021IdealQFTFullShor : Circ :=
   -- (1) the coset/runway input, as a circuit from |0…0⟩ — IDENTICAL to `ge2021FullShor`.
-  -- main.tex:1008-1010: two registers, storing zero and one, in the coset representation with
+  -- main.tex:1007-1009: two registers, storing zero and one, in the coset representation with
   -- oblivious carry runways.
     gc "cosetPrepFromZero"
       [ v "bits", v "cm", v "N", v "Ninv", lit 1, v "pBase", v "accBase", v "addBase" ]
@@ -225,8 +228,8 @@ def ge2021IdealQFTFullShor : Circ :=
   --     register (`eWin := m`, not `0`).  Same arithmetic, same windows, same table slices.
   ⨾ gc "gModExpIdealLoaded"
       [ v "wExp", v "wMul", v "W", v "bits", v "gSep", v "pieceLen", v "pBase", v "wBase"
-      , v "addrZone", v "expWire", v "recBase", v "numMults", v "numWin", v "tSize"
-      , v "ctrl", v "cb", v "nA" ]
+      , v "addrZone", v "expWire", v "recBase", v "numMults", v "numWin", v "numWinMul"
+      , v "tSize", v "ctrl", v "cb", v "nA" ]
   -- (5) ★ THE IDEAL QFT, PART TWO — the coherent inverse QFT, once, over the full register.
   ⨾ gc "gIdealIQFT" [ v "wExp", v "expWire", v "numMults", v "nA" ]
   -- (6) ★ read the exponent register.  In the recycled program this happened per window.
@@ -272,7 +275,7 @@ degenerates to `skip`, which is the failure mode this repo has shipped before. -
 #guard rep "the ideal-QFT program is well-scoped"
   (ge2021IdealQFTFullShor.wellScoped
     ["w","wExp","wMul","W","bits","gSep","pieceLen","pBase","wBase","addrZone","qStart",
-     "numMults","numWin","tSize","cb","ctrl","cm","N","Ninv","kOff","regBase","accBase",
+     "numMults","numWin","numWinMul","tSize","cb","ctrl","cm","N","Ninv","kOff","regBase","accBase",
      "addBase","expWire","recBase","nExp","regWidth","nA"] ["T"])
 
 -- ⚠ NON-DEGENERACY.  The program must EMIT.  An empty wire set is the signature of a gadget whose

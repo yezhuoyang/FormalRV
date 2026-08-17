@@ -28,6 +28,7 @@ import FormalRV.QPE.QPEAmplitude
 import FormalRV.QPE.PhaseKickback
 import FormalRV.QPE.QPE
 import FormalRV.QPE.ControlledGates
+import FormalRV.QPE.ControlCompileAdequacy
 import FormalRV.QPE.QPEDef
 import FormalRV.QPE.QPECorrectness
 import FormalRV.QPE.QPEResource

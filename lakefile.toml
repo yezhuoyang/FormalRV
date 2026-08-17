@@ -1,6 +1,6 @@
 name = "FormalRV"
 version = "0.1.0"
-defaultTargets = ["FormalRV"]
+defaultTargets = ["FormalRV", "Exercise"]
 
 [[require]]
 name = "mathlib"
@@ -18,4 +18,12 @@ name = "FormalRV"
 #      (2 workers × ≤8 GB). Default (~12 workers on this machine) risks OOM when several
 #      monolith modules build simultaneously. CI (16 GB runner) sets the same cap in
 #      .github/workflows/lean_action_ci.yml.
+moreLeanArgs = ["-M", "8000"]
+
+[[lean_lib]]
+# The OWNER'S EXERCISE SUITE (2026-08-14): five algorithms justifying the language syntax, the
+# unique proof path, the unique semantics and the unique spec norm. Deliberately a SEPARATE
+# library so it cannot disturb the project tree; it IMPORTS FormalRV, never the reverse.
+# In defaultTargets on purpose — the M10 lesson: an unbuilt suite protects nothing.
+name = "Exercise"
 moreLeanArgs = ["-M", "8000"]

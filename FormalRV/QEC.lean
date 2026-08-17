@@ -134,6 +134,8 @@ import FormalRV.QEC.Codes.LiftedProduct.LPRingCss
 import FormalRV.QEC.Codes.LiftedProduct.LPSurgeryAncilla
 -- Address -> ring-certified logical measurement on the real [[1122,148]] processor code.
 import FormalRV.QEC.Codes.LiftedProduct.LPProcAddressable
+-- Parallel PPM layers in the paper's own model: logically disjoint measurements.
+import FormalRV.QEC.Codes.LiftedProduct.LPParallelPPM
 import FormalRV.QEC.Semantics.PauliSymplectic
 import FormalRV.QEC.Semantics.GottesmanAppend
 import FormalRV.QEC.Semantics.PauliEncode

@@ -103,7 +103,7 @@ def opSupports (env : VarEnv) (aenv : ArrEnv) (off : Nat) (ctrls deps : List Nat
       if ctrls.isEmpty then
         some [(false, (off + q.eval env aenv) :: (off + c.eval env aenv) :: deps)] else none
   | .prim _ _    => none
-  | .call _ _    => none
+  | .call _ _ _  => none
   | .inv _       => none
   | .cif c b     =>
       if ctrls.isEmpty then opSupports env aenv off [] ((off + c.eval env aenv) :: deps) b else none
@@ -316,5 +316,71 @@ private def sharedControlLayer (n : Nat) : Circ :=
       && batchCount 1160 [1160] == 1
       && batchCount 1160 [1161] == 2
       && batchCount 1160 [2048, 1535, 767, 383] == 2 + 2 + 1 + 1)
+
+
+/-! ## §5. THE ASAP SCHEDULER, HOISTED FROM `FormalRV/Lang/ExA_Reversible.lean`
+
+⚠ RECONSTRUCTED 2026-08-16 after this section was lost from the working tree (it was uncommitted).
+Every definition below is PINNED BY A PROOF IN `FormalRV/Lang/DepthOne.lean`, which is why this is
+a reconstruction and not a guess:
+
+  * `tickOf` / `readyAfter` — `DepthOne.stepAll_eq` rewrites `ExH.stepAll` into
+    `⟨readyAfter ready s, max d (tickOf ready s)⟩` and its proof unfolds both by name;
+  * `asapFrom` — `DepthOne.exA_dep_eq` proves `ExA.dep st l = asapFrom st l`, and its `show`
+    names the exact unfolding (`DepthOne:54`: *"the two bodies are character-identical"*);
+  * `asapAcc` — `DepthOne.schedAll_eq` steps it to `(max d (tickOf ready s), readyAfter ready s)`;
+  * `asapAcc_fst` / `asapDepth_eq_acc` — `DepthOne.exH_circDepth_eq` consumes them by name.
+
+★ THE RECONSTRUCTION IS SELF-VERIFYING: if any body here were wrong those four proofs would not
+compile.  ⚠ Do not "simplify" these — `asapFrom` and `asapAcc` are two presentations (recursive and
+accumulator) of ONE schedule, and `asapAcc_fst` is the bridge; collapsing them would break `ExH`. -/
+
+/-- The tick at which an operation with support `s` may run, given per-wire ready times. -/
+def tickOf (ready : Nat → Nat) (s : List Nat) : Nat :=
+  1 + s.foldl (fun a r => max a (ready r)) 0
+
+/-- Ready times after running one operation with support `s`. -/
+def readyAfter (ready : Nat → Nat) (s : List Nat) : Nat → Nat :=
+  fun q => if q ∈ s then tickOf ready s else ready q
+
+/-- The ASAP depth of an operation list from given ready times: the largest tick used. -/
+def asapFrom : (Nat → Nat) → List (List Nat) → Nat
+  | _,     []     => 0
+  | ready, s :: r => max (tickOf ready s) (asapFrom (readyAfter ready s) r)
+
+/-- **THE ASAP DEPTH** of an operation list, from an idle machine. -/
+def asapDepth (l : List (List Nat)) : Nat := asapFrom (fun _ => 0) l
+
+/-- The same schedule as an ACCUMULATOR run — the shape `ExH` uses.  `.1` is the running depth,
+    `.2` the ready times. -/
+def asapAcc : Nat × (Nat → Nat) → List (List Nat) → Nat × (Nat → Nat)
+  | p,          []     => p
+  | (d, ready), s :: r => asapAcc (max d (tickOf ready s), readyAfter ready s) r
+
+/-- ★ THE BRIDGE between the two presentations, at an ARBITRARY starting accumulator — which is
+    what makes the induction in `DepthOne.exH_circDepth_eq` go through. -/
+theorem asapAcc_fst : ∀ (l : List (List Nat)) (d : Nat) (ready : Nat → Nat),
+    (asapAcc (d, ready) l).1 = max d (asapFrom ready l) := by
+  intro l
+  induction l with
+  | nil => intro d ready; simp [asapAcc, asapFrom]
+  | cons s r ih =>
+      intro d ready
+      show (asapAcc (max d (tickOf ready s), readyAfter ready s) r).1 = _
+      rw [ih]
+      show _ = max d (max (tickOf ready s) (asapFrom (readyAfter ready s) r))
+      omega
+
+/-- …and at the idle start, the accumulator run IS the ASAP depth. -/
+theorem asapDepth_eq_acc (l : List (List Nat)) :
+    asapDepth l = (asapAcc (0, fun _ => 0) l).1 := by
+  rw [asapAcc_fst, asapDepth]; omega
+
+/-- **THE DEPTH OF A `Circ`** — `none` exactly where `opSupports` refuses (an un-inlined `call`, an
+    unresolved `inv`, a `prim`, or a control pattern `Gate` cannot express).  There is no `getD 0`:
+    a refused program must never report depth `0`. -/
+def circDepth? (env : VarEnv) (aenv : ArrEnv) (c : Circ) : Option Nat :=
+  (opSupports env aenv 0 [] [] c).map (fun sups => asapDepth (sups.map Prod.snd))
+
 
 end FormalRV.Shor.Program.Layering

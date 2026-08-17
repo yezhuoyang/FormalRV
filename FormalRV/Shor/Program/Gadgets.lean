@@ -37,8 +37,8 @@ private def v (s : String) : GExpr := var s
 private def n0 : GExpr := lit 0
 private def n1 : GExpr := lit 1
 private def n2 : GExpr := lit 2
-/-- Call gadget `nm` with `args`. -/
-private def gcall (nm : String) (args : List GExpr) : Circ := Circ.call nm args
+/-- Call gadget `nm` with `args` AT THE IDENTITY PLACEMENT (construction-only; never a pattern). -/
+private def gcall (nm : String) (args : List GExpr) : Circ := Circ.call nm args MapExpr.idM
 
 /-- `mult_control_idx bits j = 2 + (2·bits + 1) + j` (absolute; placement is via `embed`). -/
 private def ctrlIdx (bits j : GExpr) : GExpr := add (add n2 (add (mul n2 bits) n1)) j

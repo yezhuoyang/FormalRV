@@ -115,7 +115,7 @@ def Circ.costSymN : Nat → Circ → Option CostExpr
       | _ => none
   | n, .measure _ _ => if n == 0 then some (.lit { meas := 1 }) else none
   | _, .prim _ _    => none
-  | _, .call _ _    => none
+  | _, .call _ _ _  => none
   | _, .inv _       => none
   | n, .cif _ b     => if n == 0 then Circ.costSymN 0 b else none
   | n, .ctrl _ b    => Circ.costSymN (n + 1) b
@@ -193,7 +193,7 @@ theorem costSymN_sound (aenv : ArrEnv) :
       · subst hn; simp only [Circ.costSymN] at h; cases h; rfl
       · simp [Circ.costSymN, hn] at h
   | prim s args => intro n ce env h; simp [Circ.costSymN] at h
-  | call s args  => intro n ce env h; simp [Circ.costSymN] at h
+  | call s args m => intro n ce env h; simp [Circ.costSymN] at h
   | inv b _      => intro n ce env h; simp [Circ.costSymN] at h
   | cif c b ih =>
       intro n ce env h

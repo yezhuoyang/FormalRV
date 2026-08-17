@@ -20,7 +20,7 @@ open FormalRV.Shor.Program.GidneyPrograms
 open GExpr Circ
 
 private def v (s : String) : GExpr := var s
-private def gc (nm : String) (args : List GExpr) : Circ := Circ.call nm args
+private def gc (nm : String) (args : List GExpr) : Circ := Circ.call nm args MapExpr.idM
 private def n0 : GExpr := lit 0
 private def n1 : GExpr := lit 1
 private def n2 : GExpr := lit 2
@@ -171,6 +171,29 @@ def vocabGadgets : GadgetEnv :=
         ⨾ H (add (mul n3 (add (v "bits") n1)) n2)
         ⨾ Circ.mz (add (mul n3 (add (v "bits") n1)) n2) }
 
+    -- ★★★★★★ py:201 `phase_wrap = Q_helper[-1].mx_rz()` FOLLOWED BY py:202's PUSH.  The outcome must
+    -- SURVIVE to py:305's pop, so it cannot go to `Circ.mz`'s WIRE-DERIVED slot `3(bits+1)+2`, which
+    -- every later embedded adder overwrites (`gUnloop3` rewrites it once per step — §6/P6b).
+    -- ★ THE RECORD COSTS ZERO QUBITS.  `St` has two DISJOINT arrays `q` and `c`
+    -- (`GateLang.lean:855-858`), and `.measure q c` takes an INDEPENDENT classical index, which
+    -- `runAt` does NOT shift through `embed` (`:883-885`) — so `rslot` is ABSOLUTE even though this
+    -- gadget runs under `embed helpBase`.  The paper's `phase_wrap` is itself a classical `int`
+    -- (`main.tex:1291`), so a classical-slot record is the FAITHFUL representation; a qubit record
+    -- band would over-provision.
+    -- ⚠ THE P6 REGISTER PRICED THIS AS "a LAYOUT change" by reading "record slot" as a WIRE
+    -- commitment.  It is not: no wire is added and no existing base moves.
+    -- ★ The conditional `X` still resets the wire, exactly as `Circ.mz` does, so the flag is |0⟩
+    -- afterwards and remains free scratch for `gUnloop3Step`'s XOR.
+  , { name := "gidneyModAddBackRec", params := ["bits","p","rslot","cb"]
+    , doc := "gidneyModAddBack, recording the wrap bit's X-basis outcome to the ABSOLUTE slot `rslot`"
+    , body :=
+        CX (add (mul n3 (v "bits")) n1) (add (mul n3 (add (v "bits") n1)) n2)
+        ⨾ gc "conditionalAddPNC"
+             [ add (v "bits") n1, add (mul n3 (add (v "bits") n1)) n2, v "p", v "cb" ]
+        ⨾ H (add (mul n3 (add (v "bits") n1)) n2)
+        ⨾ Circ.measure (add (mul n3 (add (v "bits") n1)) n2) (v "rslot")
+        ⨾ Circ.cif (v "rslot") (Circ.X (add (mul n3 (add (v "bits") n1)) n2)) }
+
     -- loop3's window step, PAPER-FAITHFUL: one biased lookup + the keystone modular adder.
     -- This is `tbl:subroutine-tallies`' loop3-body row exactly — 1 lookup, 2 additions.
     -- ★ THE CARRY-KEEPING MIRROR, kept SOLELY so the transcription can be welded. This is what
@@ -254,15 +277,44 @@ def vocabGadgets : GadgetEnv :=
     -- 0.5-weighted lookup+comparison the paper charges for it bought nothing. Invisible to
     -- `runOn` (a phase moves no bits) and to every cost guard (`Z` is Clifford, and they count
     -- Toffoli). The `Circ.Z` below is that missing phase flip.
-    -- ⚠ STILL OPEN, AND NOT CLAIMED FIXED: the flag is released by a Z-BASIS `Circ.mz` while it
-    -- is still entangled with the register. py releases it as part of the same measurement-based
-    -- uncompute as the wrap bit; doing that faithfully needs a reversible uncompute of
-    -- `gidneyCompareRaw`'s flag, which this vocabulary does not have. Recorded in the header.
+    -- ★★★★★★ THE Z-BASIS FLAG RELEASE IS REPAIRED — AND IT NEEDED NO NEW GADGET, ONLY ORDERING.
+    -- ⚠ THE NOTE THAT STOOD HERE WAS WRONG. It said a faithful release "needs a reversible
+    -- uncompute of `gidneyCompareRaw`'s flag, which this vocabulary does not have". The uncompute
+    -- is just the SECOND COPY of the same `CX carry → flag`; what blocked it was that
+    -- `gidneyCompareRaw` runs `gidneyMeasReverse` FIRST, releasing the carry before anything could
+    -- use it. Inlining the sweep and putting the phase BETWEEN the two CXs fixes it outright.
+    --
+    -- ★ WHY THIS IS THE PAPER'S OBJECT. py NEVER measures the comparison predicate: py:244/292/318
+    -- are `qpu.z(<pred>)`, and main.tex:1298 defines that as *"phase flip the parts of the
+    -- superposition where"* — a PHASE, with no ancilla in the source language at all. The flag is
+    -- OUR device for realising it, so it must be uncomputed REVERSIBLY (main.tex:1293 requires
+    -- every register and kickback phase uncomputed). The earlier note also mis-identified py:242's
+    -- `mx_rz` as this release: that is the WRAP bit, released by `gidneyModAddBack`.
+    --
+    -- ★ THE ALGEBRA: `CX c t ⨾ Z t ⨾ CX c t = Z t · Z c`, since the net basis phase is
+    -- `(-1)^(t ⊕ c) = (-1)^t (-1)^c`. The flag `t` enters at |0⟩ and returns to |0⟩, so this is
+    -- exactly `Z carry` — the phase flip py asks for, with the ancilla cleanly returned.
+    -- Verified numerically before this edit: on every reachable input (flag = |0⟩) the old and new
+    -- bodies agree on ALL bit values, while the carry's purity goes 0.5 → 1.0 and its coherence
+    -- 0.0 → 0.5. The old `mz` did not change any value; it DESTROYED COHERENCE.
+    --
+    -- ⚠ INVISIBLE TO EVERY VALUE RAIL, WHICH IS HOW IT SURVIVED: `mz` clears the flag and so does
+    -- the second `CX`, so `runOn`/`applyNat`/`denote`/`dSem` cannot tell the two apart, and every
+    -- cost guard counts Toffoli while `Z`/`CX` are Clifford.
+    --
+    -- ★ ORDERING IS LOAD-BEARING: the second `CX` reads the carry wire `3(n-1)+2`, which
+    -- `gidneyMeasReverse` releases, so the reverse sweep MUST come last. `Circ.Z` acts on the flag
+    -- `3n+2`, disjoint from the carry band, so moving it earlier is a commutation.
+    -- ★ `gidneyCompareRaw` is left BYTE-IDENTICAL but is no longer called from here.
+    -- ⚠ NOT closed by this: `gidneyMeasReverse`'s own carry releases are still Z-basis
+    -- (`GidneyPrograms.lean:109-120`) — the separately recorded measured-adder defect.
   , { name := "gidneyCompare", params := ["n","cb"]
-    , doc := "gidneyCompareRaw ; PHASE FLIP the predicate (py's `qpu.z`) ; release the flag"
-    , body := gc "gidneyCompareRaw" [v "n", v "cb"]
+    , doc := "carry sweep ; copy carry to flag ; PHASE FLIP (py's `qpu.z`) ; UNcopy ; measured reverse"
+    , body := gc "gidneyForward" [v "n"]
+              ⨾ CX (add (mul n3 (sub (v "n") n1)) n2) (add (mul n3 (v "n")) n2)
               ⨾ Circ.Z (add (mul n3 (v "n")) n2)
-              ⨾ Circ.mz (add (mul n3 (v "n")) n2) }
+              ⨾ CX (add (mul n3 (sub (v "n") n1)) n2) (add (mul n3 (v "n")) n2)
+              ⨾ gc "gidneyMeasReverse" [v "n", v "cb"] }
 
     -- ★★★ loop4's window, PAPER-FAITHFUL. `contigReduceGate` (GidneyPrograms.lean) spells out
     -- what the reduce is — "copy the borrow bit to the flag ; masked add-back of trunc ; release

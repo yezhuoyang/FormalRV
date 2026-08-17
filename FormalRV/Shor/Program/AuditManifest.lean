@@ -21,7 +21,7 @@ open GExpr Circ
               (call "modMulMCP"
                 [ var "bits", var "N"
                 , mod (pow (var "a")    (pow (lit 2) revIdx)) (var "N")
-                , mod (pow (var "ainv") (pow (lit 2) revIdx)) (var "N") ])))
+                , mod (pow (var "ainv") (pow (lit 2) revIdx)) (var "N") ] MapExpr.idM)))
       ⨾ prim "QFTinv" [var "m"]
       ⨾ prim "measure_phase" [var "m"])
 

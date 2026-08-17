@@ -1,0 +1,2172 @@
+/-
+  Exercise.Spec.Lookup — **`SPECS.md` §4 (WINDOWED TABLE LOOKUP / QROM) AS A LEAN OBJECT.**
+
+  The prose spec cannot be discharged by a proof.  This file turns each of its five lines into a
+  FIELD VALUE of `Exercise.Spec.GadgetSpec` (`Exercise/Spec/Norm.lean:119`), so that a missing line
+  is a TYPE ERROR and the circuit is carried, not cited.
+
+  ## WHAT IS STATED HERE, AND WHAT IS NOT
+
+  Statements only.  Nothing about the program is proved: every obligation is a `Prop`-valued `def`
+  named per `SPEC_NORM.md` §7 (`lookup_W` / `lookup_S` / `lookup_A` / `lookup_R_count` /
+  `lookup_R_depth` / `lookup_N`), and `lookupSpec` (§9) is the ASSEMBLER — it takes those as
+  hypotheses and returns the `GadgetSpec`.  Compiling it with no `sorry` is exactly the check that
+  the statements below have the record's field shapes: a missing, mistyped or mis-quantified line
+  would be a type error there.  ★★ **THAT CHECK HAS NOW RUN, 2026-08-15: `lake build Exercise` is
+  EXIT=0 and this file contributes 19 `#verify_clean` ACCEPTs.**  The previous note here said the
+  opposite — that an in-flight change to `Circ.call`'s arity had `CostSym`, `Lang/Elab`, `Layering`
+  and `GateLangLower` red, that `lake build Exercise.Spec.Lookup` exited `1` without reaching this
+  file, and that every "compiled" / "`#verify_clean`" / "`#guard`" claim below should be read as a
+  claim about the last green build.  That lane has landed; the claims below are about today's tree.
+  §11 item 4 is closed.
+
+  What IS proved here is small and deliberate: the compiled controls of §8, which keep the resource
+  closed form, the fuel choice, the three truncation traps and the two degeneracies honest.
+
+  ## ★★★★★★ THE HEADLINE, AND IT CHANGED ON 2026-08-16 — THE **PROGRAM** WAS WRONG, AND IT IS FIXED
+
+  `SPECS.md` §4's `S` is the COHERENT load: `|k⟩|y⟩ ↦ |k⟩|y ⊕ T[k]⟩` for every address
+  SIMULTANEOUSLY, *"linearity is the content, since a classical loader satisfies the per-`k`
+  statement"*.  That line is stated below, in full strength, as `lookupS` (§4).  **It has never been
+  weakened, and it is not weakened now.**
+
+  ⚠⚠ **THIS SECTION USED TO READ "THE HEADLINE, AND IT IS BAD NEWS — `S` IS FALSE FOR THIS
+  PROGRAM".**  That was true of the program that shipped until 2026-08-16, and §10a-bis still proves
+  it, in full, about that program under its own name (`lookupProgOLD`).  What changed is the
+  program, not the claim.
+
+  ### THE ADJUDICATION: SPEC OR PROGRAM?
+
+  The owner's rule is that a spec FALSE OF A CORRECT PROGRAM is a wrong spec, and a spec
+  TRUE-OF-THE-PAPER but false of a DEFECTIVE program means the program is wrong.  This is the
+  second case, on three independent grounds:
+
+  1. **A QROM read is COHERENT by definition.**  Unary iteration (Babbush et al.; GE2021 §"lookups")
+     exists to load a table into a register whose ADDRESS IS IN SUPERPOSITION; every call site in
+     `Gidney2025Paper.lean` and `GE2021Paper.lean` feeds it a superposed address.  A per-address
+     spec would be satisfied by a loader that measured the address first — the exact behaviour the
+     construction is designed to avoid.  `lookup_S_classical` (§4) is that weaker reading, kept
+     unproved and unused so the substitution cannot be made silently.
+  2. **The Z-basis release is NOT PAPER-FAITHFUL either.**  The AND-uncompute GE2021 cites is
+     Gidney 2018 (arXiv:1709.06648), whose release is an **X-basis** measurement plus a
+     classically-controlled `CZ`.  `Circ.mz` is a computational-basis measure-and-reset, which is a
+     different gadget, not a different rendering of the same one.  So the old program was not "a
+     faithful program failing an over-strong spec"; it was UNFAITHFUL.
+  3. **The repo had already adjudicated the same defect class the same way.**  `measAdder`'s release
+     was corrected from `Circ.mz` to `measANDNRelease` on 2026-08-14 with owner authorisation, and
+     the superseded form survives only as `zBasisReleaseOLD`.  Lookup was the uncorrected instance.
+
+  ### THE REPAIR, AND WHAT IT COST
+
+  `Exercise/programs/Lookup.qprog` — the SOURCE of `Exercise.Programs.lookup` — now calls
+  `unaryQROMCoh` / `unaryQROMSegCoh` instead of `unaryQROM` / `unaryQROMSeg`.  ⚠ **NO FROZEN FILE
+  WAS EDITED.**  Both corrected gadgets already existed in `FormalRV/Shor/Program/GidneyPrograms.lean`
+  (shipped 2026-07-30 for exactly this repair), so the change is the gadget name in the `.qprog`
+  source plus the two surface ports that mirror it (`Exercise/Core/Programs3.lean`,
+  `Exercise/Core/WireCensus.lean`).  `Exercise/ProgramsQ.lean`'s library gate checks the file's
+  gadget blocks against the frozen library, so the two cannot drift.
+
+  ⚠ **AND IT WAS NOT FREE — TWO LINES MOVED, exactly as §11 item 1 predicted for the first and did
+  not predict for the second.**
+  * `cliff`: the release goes from `measure ; cif (X)` (`1` Clifford) to
+    `H ; measure ; cif (H ; CX ; H ; X)` (`5` Clifford), so the per-node tally rises `3 → 7` and
+    `lookupCost.cliff` is now `7(2^d − 1) + 1 + Σ popcount`.  `t`, `toff`, `meas`, `rot`,
+    `toffoliDepth` and `maxLayerWidth ≤ 1` are ALL unchanged — MEASURED at §10b's points, not
+    assumed.
+  * `lookupFuel`: `6d + 7 → 6d + 10`.  The longer release body pushes the `isGround` threshold out;
+    §10b pins the new measured minima (`6, 16, 22, 28` at `d = 0,1,2,3`) from both sides.  ⚠ The old
+    docstring's claim that `6d + 7` is `isGround` would have become FALSE and is corrected rather
+    than deleted.
+
+  ### WHAT IS NOW PROVED, AND WHAT IS NOT
+
+  ★ **PROVED (§10a-ter):** `lookup_S_holds_at_demo : lookupS 1 demoTbl 4 demoEnv demoCom` — the
+  spec of §4, unweakened, holds of the SHIPPED lowering at the file's own admissible configuration,
+  for an ARBITRARY amplitude vector `α` and an arbitrary clean surrounding basis state `f`.
+  `the_release_is_exactly_what_S_separates` states it next to the refutation of the old program:
+  ONE spec, ONE configuration, TWO programs one gadget name apart, and `S` separates them.
+
+  ⚠ **NOT PROVED:** `lookup_S d tbl` in full (∀ `dim`, ∀ layout, ∀ `W`, ∀ `d`), and therefore
+  `LookupObligations` is still NOT inhabited.  The obstruction is structural and is residual (a):
+  `Circ.instantiate` cannot unroll `unaryQROMSegCoh` at symbolic `d`, and unrolls the leaf
+  `forRange "j" 0 W` only at concrete `W`, so `lookupElab` is not a term a ∀-`d`/∀-`W` induction can
+  see.  The shipped route for that is
+  `GE2021/QROM/CoherentReader.qromXCoh_channel_parametric` — a ∀-depth, ∀-layout, ∀-superposition
+  channel theorem for this very gadget — and connecting it to `elabAt` is the open work.  §11 item 1.
+
+  ⚠ Everything about `d ≥ 2`, about other layouts and about other `dim` is therefore UNPROVED on
+  both sides: §10a-bis's refutation is also only at `d = 1` (its own "WHAT IS NOT PROVED" is
+  unchanged).
+
+  ## NINE SHARPENINGS OF THE PROSE — every one of them visible, three of them WEAKENINGS
+
+  `SPECS.md` §4 is the STARTING POINT.
+
+  1. **`W`: "table of length EXACTLY `2^w`" is kept, and it is the load-bearing clause.**  The
+     language's table is an `ArrEnv` = `List (String × (Nat → Nat))` (`GateLang.lean:34`) — a TOTAL
+     function, so it has no intrinsic length and `GExpr.idx` on a missing name returns `0`
+     (`:65-68`).  A `List Nat` supplied through `List.getD` is therefore SILENTLY ZERO-PADDED,
+     exactly the truncation shape the prose warns about.  `lookupAenv` is written as that padding
+     function ON PURPOSE and `LookupW.hlen : tbl.length = 2 ^ d` is what refuses it.
+     ★ COMPILED: `short_table_is_indistinguishable` — `[1,2,3]` and `[1,2,3,0]` elaborate to the
+     SAME TERM at `d = 2`.  So this is a refusal of something the language really cannot see.
+  2. **`W`: a SECOND truncation trap the prose does not mention — the WORD width.**  The leaf emits
+     one `CX` per set bit `i < W` of `T[k]`, so bits at or above `W` are DROPPED.  Without
+     `LookupW.hword : ∀ k < 2^d, T[k] < 2^W` the `S` line would have to read `y ⊕ (T[k] mod 2^W)`.
+     ★ COMPILED: `overwide_word_is_indistinguishable` — `[5,2,3,0]` and `[1,2,3,0]` elaborate to the
+     SAME TERM at `W = 2`.  Adding the clause STRENGTHENS `S`.
+  3. **`W`: `1 ≤ posStride`.**  The word-bit map is `i ↦ posBase + posStride·i`; at `posStride = 0`
+     every word bit XORs onto ONE wire and the load is not a load.  ★ COMPILED:
+     `stride_zero_collides` — at `posStride = 0` the wire `posBase + 1` is never touched.
+  4. **`W`: `1 ≤ d` and `1 ≤ W`, and BOTH degeneracies are demonstrated, not assumed.**  At `d = 0`
+     the elaborate has ZERO Toffoli and ZERO measurement (`d_zero_is_a_real_degeneracy`) — there is
+     one address, so "for every address simultaneously" is a claim about a single branch and the
+     coherence content is empty.  At `W = 0` the elaborate does not depend on the table at all
+     (`W_zero_is_table_blind`).  The repo has four loops that "succeed" vacuously at length 0; these
+     two are shown to be real.
+  5. **`W`: general disjointness ⇒ an ORDERED LAYOUT.**  ⚠ **WEAKENING.**
+     `addrBase + d ≤ ancBase ≤ posBase`, `posBase + posStride·W ≤ ctrl < dim`.  General
+     disjointness admits layouts this refuses (interleaved bands; a strided target whose gaps hold
+     other data — which is precisely what `unaryQROMSeg`'s SEGMENTED layout exists for).  Taken
+     because it is the repo's convention for a band hypothesis (`ExI_Adder`'s
+     `hfit : q + (2*n+1) ≤ dim`, `Grover`'s sharpening 1), and because `SPECS.md` §4 omits the `dim`
+     bound entirely — without it `S`'s projectors are about wires that do not exist.
+  6. **`W`: the INPUT-STATE precondition is stated inside `S`/`A`, not in the `W` field.**
+     ⚠ Visible placement change, not a weakening.  The `d` ancillas and the held control wire must
+     ARRIVE in `|0⟩` (`cleanInput`); `GadgetSpec.W : Nat → VarEnv → Prop` has no state argument, so
+     the clause cannot live there.  It is a hypothesis of every claim it is a precondition of.
+  7. **`A`: the prose is INCOMPLETE and its completion is a NON-claim.**  §4 says only *"unary
+     iteration ancillas returned to `|0⟩`"*.  The program also borrows the held control wire — and
+     `X(ctrl)` is NEVER undone, so `ctrl` ends in `|1⟩`.  `lookupA` states the ancilla clause, the
+     `ctrl = |1⟩` clause, AND that `ctrl` is NOT `|0⟩` (the DJ `A3` pattern: a later hand that
+     "tidies" `A` into a cleanliness claim must DELETE a field to do it).
+  8. **⚠⚠ `R` count: THE PROSE NUMBER IS WRONG FOR THIS PROGRAM.**  §4 says
+     *"`2^w − w − 1` Toffoli (G2025's closed form)"*.  The gadget this program actually calls costs
+     **`2^d − 1`** Toffoli — the repo's own `toffoli_unaryQROMAt = 2 ^ d - 1`
+     (`CainXu2026/L2_ArithmeticFaithful.lean:76`) says the same, and §10b pins it on the elaborate
+     at EIGHT points — ⚠ as `#guard`s, on the compiler's evaluator, NOT as §8 theorems; the earlier
+     wording here said "§8 … twelve parameter points" and was wrong on both counts (adversarial
+     review 2026-08-14).  `2^w − w − 1` belongs to a DIFFERENT construction.  The prose also
+     omits the `2^d − 1` MEASUREMENTS entirely — the count that makes sharpening ⚠★ above visible —
+     and the Clifford count, which is the only place the TABLE enters the cost.
+  9. **`R` depth: `O(2^w)` ⇒ an EXACT claim in the shipped layer model.**  `toffoliDepth = 2^d − 1`
+     (equal to the count) AND `maxLayerWidth ≤ 1`: the schedule extracts NO parallelism at all,
+     which is the strongest form of "sequential by construction".  Same shape as
+     `ExG_NestedShape.nested_R_depth` and `Grover`'s sharpening 5.
+
+  ## ⚠ TWO RESIDUALS THIS LANE INHERITS AND CANNOT CLOSE
+
+  **(a) `GadgetSpec.rknown` MUST CARRY `d`, so the `R` field is not ∀-parametric in the address
+  width.**  ⚠ WEAKENING, and it is structural rather than chosen.  `unaryQROMSeg` RECURSES on `d`
+  through `Circ.call`, and `Circ.costSymN` is `none` on a `.call` (`CostSym.lean:118`) — there is no
+  loop node for the symbolic walk to sum over.  `Circ.pevalAt` can only unfold the recursion if `d`
+  is in `known`.  ★ `Norm.lean:168` anticipated exactly this (*"window widths; `§4 Lookup`'s
+  recursion guard"*), and the LOOP bound `W` is NOT in `rknown`, so `R` stays symbolic in the word
+  width, in the whole layout and in the table.  §8's `rknown_must_carry_d` compiles the necessity.
+  ⇒ `lookupSpec` is a FAMILY indexed by `(d, tbl)`; ∀-parametricity in `d` is recovered by
+  quantifying over the family, and `lookup_R_count_at_every_d` (§10) states that reading.
+
+  **(b) `GadgetSpec.loopsLive` IS VACUOUS — AND ⚠ THE CAUSE IS UNIVERSAL, NOT LOOKUP-SPECIFIC.**
+  This is a THIRD instance of `SPECS.md` (D3).  ⚠ An earlier version of this paragraph blamed
+  `loopsRun`'s catch-all arm returning `true` on `.call` (`Norm.lean:107`).  That explains only the
+  SOURCE-level conjuncts of `lookup_loopsLive_is_vacuous`.  **The field itself is stated on the
+  ELABORATE, and `Circ.instantiate` UNROLLS every `forRange`/`forRangeH`/`forRangeDown` into a
+  `seq` chain — or into `.skip` at zero trips (`GateLang.lean:1539-1550`).  A fully-fuelled
+  elaborate therefore contains NO loop node at all, and `loopsRun aenv env (elabAt …) = true` for
+  EVERY program and EVERY environment.**  `Norm.lean:154` is thus structurally vacuous for all five
+  lanes — DJ and Shor included; what keeps THEIR `D3` note honest is their SOURCE-level guard, not
+  this field.  §8 compiles both readings at both degenerate points.  The guard that carries the
+  load here is `W` (clauses `hd`, `hW`), and the evidence that those clauses are not decoration is
+  §8's two degeneracy theorems.
+-/
+import Exercise.Spec.Norm
+import Exercise.Programs
+import FormalRV.Shor.Program.Layering
+-- `outcomeProb` — the shipped single-wire Born read-off; `N` reads ONE target wire, so no band
+-- generalisation is needed here (contrast `Exercise/Spec/DJ.lean` §3, which had to add one).
+-- Its closure also supplies `CircTwoRailBridge.pureOf`.
+import FormalRV.Shor.ProgramAdapters.Semantics.Measured.CircBornRail
+-- ★ 2026-08-16: the corrected release.  `measANDUncompute_perfect` is the coherence theorem for
+-- Gidney's X-basis measured AND-uncompute; `andRelease_c_equiv_measANDUncompute` is the bridge from
+-- the frozen gadget's own `Circ` release to it.  Both are shipped and neither is edited here.
+import FormalRV.Shor.MeasuredANDUncompute
+import FormalRV.Shor.ProgramAdapters.GE2021.Unlookup.MeasuredRelease
+-- ★ 2026-08-16 (one-rail audit): `RecordedRelease.pureOf_ne_of_bit` is the shipped fact that two
+-- basis LABELS disagreeing on a wire have different density matrices.  §10a-bis needs its
+-- contrapositive so that every statement there can be phrased on `c_eval` alone — see
+-- `pureOf_bit_eq`.  Imported rather than re-proved.
+import FormalRV.Shor.ProgramAdapters.Semantics.BaseCom.RecordedRelease
+
+set_option autoImplicit false
+set_option relaxedAutoImplicit false
+
+namespace Exercise.Spec.Lookup
+
+open FormalRV.Shor.Program.GateLang
+open FormalRV.Framework
+open FormalRV.Framework.BaseCom (c_eval)
+open FormalRV.Framework.BaseUCom (proj)
+open FormalRV.Lang (elabAt)
+open FormalRV.Shor.Program.Layering (toffoliDepth maxLayerWidth opSupports)
+open FormalRV.Shor.ProgramAdapters.CircBornRail (outcomeProb)
+open FormalRV.Shor.ProgramAdapters.CircTwoRailBridge (pureOf)
+open Exercise.Spec (GadgetSpec comOps loopsRun)
+open Matrix
+
+/-! ## §1. THE PROGRAM, ITS ENVIRONMENTS, AND ITS FUEL — the `GadgetSpec` data fields -/
+
+/-- ★ **THE CIRCUIT.**  Not a copy: the canonical term of `Exercise/Programs.lean:81`. -/
+def lookupProg : Circ := Exercise.Programs.lookup
+
+/-- ★ Where its `call`s resolve.  Closure: `unaryQROM → unaryQROMSeg` (self-recursive), both in the
+Gidney library.  `Exercise.Oracles.exerciseGadgets` is prepended for uniformity with the other four
+lanes; `GadgetEnv.find` takes the first match and the two share no name, so this is the same
+environment `Exercise.Emit.fullEnv` would give — without running `Emit`'s file-writing `#eval`. -/
+def lookupGenv : GadgetEnv :=
+  Exercise.Oracles.exerciseGadgets ++ FormalRV.Shor.Program.GidneyPrograms.gidneyGadgets
+
+/-- ★ **THE TABLE, AND THE ZERO-PADDING TRAP MADE EXPLICIT.**
+
+`ArrEnv` is `List (String × (Nat → Nat))` — a TOTAL function, with no length.  A `List Nat` reaches
+the language only through a padding function, and `List.getD` pads with `0`.  Writing it here rather
+than hiding it is the point: `LookupW.hlen` is what makes the padding unreachable, and §8's
+`short_table_is_indistinguishable` shows that without it the language cannot tell a short table from
+a zero-extended one. -/
+def lookupAenv (tbl : List Nat) : ArrEnv := [("T", fun k => tbl.getD k 0)]
+
+/-- The parameter point, as the program's eight names.  ⚠ `cb` is a DEAD parameter: `unaryQROMSeg`
+threads it through every recursive call and never reaches a gate with it, so it is pinned to `0`
+rather than quantified. -/
+def lookupEnv (d W addrBase ancBase posBase posStride ctrl : Nat) : VarEnv :=
+  [("d", d), ("W", W), ("addrBase", addrBase), ("ancBase", ancBase), ("posBase", posBase),
+   ("posStride", posStride), ("ctrl", ctrl), ("cb", 0)]
+
+/-- Elaboration fuel.  ⚠ **NOT A CONSTANT, AND IT CANNOT BE.**  `unaryQROMSeg` recurses on `d` via
+`Circ.call`, and `Circ.instantiate`'s fuel bounds CALL depth — so the fuel is linear in `d` where
+DJ's and Grover's are constant.  `6·d + 10` is the threshold at which the elaborate is `isGround`,
+and it is TIGHT at every `d ≥ 1` — §10b's measured minima are `16, 22, 28` at `d = 1, 2, 3`.
+⚠⚠ **THIS DOCSTRING SAID `6·d + 7`, WHICH IS THE SUPERSEDED PROGRAM'S LAW AND IS FALSE OF THIS
+ONE**; the X-basis release is four fuel deeper (§10a-bis).  ★★ AND THE `isGround` CLAIM IS NO LONGER
+A `#guard`: `Exercise/Spec/LookupStructure.lean`'s `lookupElab_isGround` proves it ∀ `d`, ∀ `W`,
+∀ layout, ∀ table, by INDUCTION on the `unaryQROMSegCoh` recursion — the kernel never has to reduce
+`isGround` on a concrete term.  The law does not depend on `W` or on the layout, and that is now
+proved rather than measured.  ⚠ Fuel is the knob that fails SILENTLY (`elab_fuel_zero`); here it cannot,
+because too little fuel leaves a `.call` and `Circ.toBaseCom` then returns `none` — a FAILED
+`lookup_W`, not a weaker theorem. -/
+def lookupFuel (d : Nat) : VarEnv → Nat := fun _ => 6 * d + 10
+
+/-- The elaborate at a parameter point — the ONE object every obligation below is stated about. -/
+def lookupElab (tbl : List Nat) (d W addrBase ancBase posBase posStride ctrl : Nat) : Circ :=
+  elabAt lookupGenv (lookupAenv tbl) (6 * d + 10)
+    (lookupEnv d W addrBase ancBase posBase posStride ctrl) lookupProg
+
+/-- Its lowering into the repo's quantum IR at width `dim`.  `elab → lower`, the canonical path,
+no third arrow. -/
+noncomputable def lookupLower (tbl : List Nat)
+    (dim d W addrBase ancBase posBase posStride ctrl : Nat) : Option (BaseCom dim) :=
+  (lookupElab tbl d W addrBase ancBase posBase posStride ctrl).toBaseCom
+    (lookupAenv tbl) dim (lookupEnv d W addrBase ancBase posBase posStride ctrl) 0
+
+/-! ## §2. `W` — WELL-FORMEDNESS.  Highest priority: without these the claim is about another
+operator (`SPEC_NORM.md` §1).  The language can state none of them. -/
+
+/-- ★ **THE PRECONDITIONS**, on the NUMBERS and on the TABLE.  Nine clauses; sharpenings 1–5 of the
+header are `hlen`, `hword`, `hstride`, `hd`/`hW` and the four band clauses. -/
+structure LookupW (tbl : List Nat)
+    (dim d W addrBase ancBase posBase posStride ctrl : Nat) : Prop where
+  /-- `1 ≤ d` — at `d = 0` there is ONE address, no ancilla and no measurement, so the coherent
+      claim has no cross-branch content (`d_zero_is_a_real_degeneracy`). -/
+  hd      : 1 ≤ d
+  /-- `1 ≤ W` — at `W = 0` the read writes nothing and the circuit does not depend on the table at
+      all (`W_zero_is_table_blind`). -/
+  hW      : 1 ≤ W
+  /-- ★ **THE ARITY REFUSAL.**  A table of length `≠ 2^d` is REFUSED, not zero-padded. -/
+  hlen    : tbl.length = 2 ^ d
+  /-- ★ **THE WORD-WIDTH REFUSAL.**  Every entry fits the target band; otherwise `S`'s `y ⊕ T[k]`
+      would have to read `y ⊕ (T[k] mod 2^W)`. -/
+  hword   : ∀ k, k < 2 ^ d → tbl.getD k 0 < 2 ^ W
+  /-- ★ The word-bit map `i ↦ posBase + posStride·i` is injective on `[0, W)`. -/
+  hstride : 1 ≤ posStride
+  /-- Address band `[addrBase, addrBase + d)` below the ancillas. -/
+  hanc    : addrBase + d ≤ ancBase
+  /-- Ancilla band `[ancBase, ancBase + d)` below the target. -/
+  hpos    : ancBase + d ≤ posBase
+  /-- The strided target span below the held control wire. -/
+  hctrl   : posBase + posStride * W ≤ ctrl
+  /-- …and everything inside `dim`. -/
+  hdim    : ctrl < dim
+
+/-- `W` in the record's shape, at a FIXED address width `d` and table `tbl` (residual (a)).  Off the
+eight-name shape the predicate is `False`, so no obligation below is ever read at an environment the
+program was not written for. -/
+def lookupW (d : Nat) (tbl : List Nat) (dim : Nat) (env : VarEnv) : Prop :=
+  ∃ W addrBase ancBase posBase posStride ctrl : Nat,
+    env = lookupEnv d W addrBase ancBase posBase posStride ctrl
+      ∧ LookupW tbl dim d W addrBase ancBase posBase posStride ctrl
+
+/-! ## §3. THE CIRCUIT-FREE OBJECT — the ideal coherent load
+
+⚠ `SPEC_NORM.md` rule 2: no spec names a reference CIRCUIT.  Everything below is built from `Nat`
+bit operations and the shipped `f_to_vec`; not one line mentions a second circuit. -/
+
+/-- The wire carrying word bit `i` of the loaded word. -/
+def posAt (posBase posStride i : Nat) : Nat := posBase + posStride * i
+
+/-- `some i` when wire `w` carries word bit `i`, else `none`.  Well-defined as the load's inverse
+only when `posAt` is injective on `[0, W)`, which is `LookupW.hstride`. -/
+def wordBitAt (posBase posStride W w : Nat) : Option Nat :=
+  (List.range W).find? (fun i => posAt posBase posStride i == w)
+
+/-- XOR the low `W` bits of `x` into the target band, leaving every other wire alone. -/
+def xorWord (posBase posStride W x : Nat) (f : Nat → Bool) : Nat → Bool :=
+  fun w =>
+    match wordBitAt posBase posStride W w with
+    | some i => xor (f w) (x.testBit i)
+    | none   => f w
+
+/-- Write address `k` into the contiguous band `[addrBase, addrBase + d)`, LITTLE-ENDIAN: wire
+`addrBase + i` carries bit `i`.  ⚠ The endianness is not a convention here — it is forced: the
+recursion splits on `addrBase + (d−1)` and adds `2^(d−1)` to the covered constant
+(`GidneyPrograms.lean:296-303`). -/
+def writeAddr (addrBase d k : Nat) (f : Nat → Bool) : Nat → Bool :=
+  fun w => if addrBase ≤ w ∧ w < addrBase + d then k.testBit (w - addrBase) else f w
+
+/-- ★ **ONE ADDRESS BRANCH OF THE IDEAL LOAD.**  The address band still reads `k`, the target band
+has been XORed with `T[k]`, the ancillas are untouched, and the held control wire is `|1⟩` — which
+it is, because `X(ctrl)` is never undone (sharpening 7). -/
+def loadAt (tbl : List Nat) (d W addrBase posBase posStride ctrl k : Nat) (f : Nat → Bool) :
+    Nat → Bool :=
+  setBit (xorWord posBase posStride W (tbl.getD k 0) (writeAddr addrBase d k f)) ctrl true
+
+/-- The density operator of a pure state given by an amplitude vector.  ★ NOT a second rail:
+`pureVec_is_pureOf` proves it IS the shipped `CircTwoRailBridge.pureOf` at a basis vector, by
+`rfl`.  It is needed because `pureOf` takes a BASIS STATE, and the whole content of `S` is what
+happens to a SUPERPOSITION. -/
+noncomputable def pureVec (dim : Nat) (ψ : Matrix (Fin (2 ^ dim)) (Fin 1) ℂ) : DensityMat dim :=
+  ψ * ψᴴ
+
+/-- The input: an arbitrary superposition over the `2^d` addresses, on an arbitrary basis state of
+every other wire.  ⚠ No normalisation hypothesis: both sides of `S` are homogeneous of degree two
+in `α`, so the normalised and unnormalised readings are equivalent, and the unnormalised one has no
+`∑ |α k|² = 1` side condition for a proof to lean on. -/
+noncomputable def inVec (dim d addrBase : Nat) (α : Nat → ℂ) (f : Nat → Bool) :
+    Matrix (Fin (2 ^ dim)) (Fin 1) ℂ :=
+  ∑ k ∈ Finset.range (2 ^ d), α k • f_to_vec dim (writeAddr addrBase d k f)
+
+/-- The ideal output: the SAME amplitudes on the loaded branches.  `α` is untouched — that is
+linearity, and it is the content of the line. -/
+noncomputable def outVec (tbl : List Nat) (dim d W addrBase posBase posStride ctrl : Nat)
+    (α : Nat → ℂ) (f : Nat → Bool) : Matrix (Fin (2 ^ dim)) (Fin 1) ℂ :=
+  ∑ k ∈ Finset.range (2 ^ d),
+    α k • f_to_vec dim (loadAt tbl d W addrBase posBase posStride ctrl k f)
+
+/-- **THE INPUT-STATE PRECONDITION** (sharpening 6): the `d` unary ancillas and the held control
+wire arrive in `|0⟩`.  A hypothesis of `S` and `A` because `GadgetSpec.W` has no state argument. -/
+def cleanInput (d ancBase ctrl : Nat) (f : Nat → Bool) : Prop :=
+  (∀ i, i < d → f (ancBase + i) = false) ∧ f ctrl = false
+
+/-- The state is supported in the `b`-eigenspace of wire `q`: `P ρ Pᴴ = ρ`.  The `outcomeProb`
+shape (`CircBornRail.lean:49`), so `A` and the Born read-off speak the same projector. -/
+def SupportedAt (dim q : Nat) (b : Bool) (ρ : DensityMat dim) : Prop :=
+  proj q dim b * ρ * (proj q dim b)ᴴ = ρ
+
+/-! ## §4. `S` — THE SEMANTIC ACTION, ON THE CANONICAL PATH.  ★ PROVED AT THE DEMO POINT
+(§10a-ter); FALSE of the SUPERSEDED program (§10a-bis); OPEN in general.  See the header. -/
+
+/-- ★★★★★★ **`S` — THE COHERENT LOAD.**  For every amplitude vector `α` over the `2^d` addresses
+and every clean surrounding basis state `f`:
+
+    c_eval C ( |ψ⟩⟨ψ| )  =  |φ⟩⟨φ|,    |ψ⟩ = Σ_k α_k |k, y⟩,  |φ⟩ = Σ_k α_k |k, y ⊕ T[k]⟩
+
+∀ `dim`, ∀ the whole layout, ∀ `α`, ∀ `f` — and, through the record's `(d, tbl)` index, ∀ address
+width and ∀ table.
+
+★ **WHY THIS SHAPE AND NOT A PER-`k` ONE.**  Taking `α` supported at a single `k` gives exactly the
+prose's per-address statement, which a CLASSICAL loader also satisfies; the content is the
+off-diagonal terms, and they appear here because the equation is between two RANK-ONE operators.
+A channel that maps this family of pure states to those pure states IS the load unitary — the
+statement pins amplitudes, not just probabilities, so a phase-dependent loader does not satisfy it
+either.
+
+★★ **AND IT IS TRUE OF THE SHIPPED PROGRAM AT THE DEMO POINT** (`lookup_S_holds_at_demo`,
+§10a-ter), and FALSE of the program that shipped until 2026-08-16, whose Z-basis ancilla release
+measured `ctrl ∧ addr_{d−1}` (`lookupS_fails_at_the_old_lowering`, §10a-bis).  ⚠ It was stated at
+full strength while it was refuted — `SPEC_NORM.md` rule 8 — and the change that closed the gap was
+to the PROGRAM, which is what the rule is for.  ⚠ ∀ `dim`/∀ layout/∀ `W`/∀ `d` remains OPEN. -/
+def lookupS (d : Nat) (tbl : List Nat) : ∀ dim : Nat, VarEnv → BaseCom dim → Prop :=
+  fun dim env C =>
+    ∀ W addrBase ancBase posBase posStride ctrl : Nat,
+      env = lookupEnv d W addrBase ancBase posBase posStride ctrl →
+      LookupW tbl dim d W addrBase ancBase posBase posStride ctrl →
+      ∀ (α : Nat → ℂ) (f : Nat → Bool), cleanInput d ancBase ctrl f →
+        c_eval C (pureVec dim (inVec dim d addrBase α f))
+          = pureVec dim (outVec tbl dim d W addrBase posBase posStride ctrl α f)
+
+/-- ⚠ **THE STRICTLY WEAKER PER-ADDRESS READING, STATED SO THAT IT CANNOT BE SUBSTITUTED SILENTLY.**
+
+This is what a basis-state proof delivers, and what a classical loader satisfies.  It follows from
+`lookupS` by taking `α` the indicator of `k`.  It is NOT a field of the record and NOT an
+alternative `S`; it is here so that a later hand proving it cannot present it as §4. -/
+def lookup_S_classical (d : Nat) (tbl : List Nat) : ∀ dim : Nat, VarEnv → BaseCom dim → Prop :=
+  fun dim env C =>
+    ∀ W addrBase ancBase posBase posStride ctrl : Nat,
+      env = lookupEnv d W addrBase ancBase posBase posStride ctrl →
+      LookupW tbl dim d W addrBase ancBase posBase posStride ctrl →
+      ∀ (k : Nat), k < 2 ^ d → ∀ f : Nat → Bool, cleanInput d ancBase ctrl f →
+        c_eval C (pureOf dim (writeAddr addrBase d k f))
+          = pureOf dim (loadAt tbl d W addrBase posBase posStride ctrl k f)
+
+/-! ## §5. `A` — ANCILLA CLEANLINESS.  Its own line, never folded into `S` (`SPEC_NORM.md` §3).
+
+⚠★ THE IRONY WAS THE LESSON, AND IT IS WORTH KEEPING NOW THAT IT NO LONGER BITES.  While the
+release was `Circ.mz`, `A` was expected TRUE precisely BECAUSE of the measurement that made `S`
+FALSE: a Z-basis reset forces the ancilla to `|0⟩` deterministically.  A gadget can be perfectly
+clean and still destroy the interference its caller depends on — which is why `A` is never allowed
+to stand in for `S`.  The corrected X-basis release is clean AND coherent
+(`demoLab5_released_is_the_load` gives both at once), so on the shipped program `A` is once again a
+consequence of `S` rather than an independent guarantee.
+
+⚠ BUT THE CONVERSE DOES NOT HOLD HERE, AND THE NORM'S WORDING WOULD MISLEAD.  `S` DOES stand in for
+`A` on this gadget: `lookupS` logically implies all three `A` clauses (see `lookupA`'s docstring for
+the band argument).  `A` is a separate line because of PLACEMENT — no value proof would detect its
+failure IN GENERAL — not because it is independent of the `S` actually written here.  Its content is
+real only because `S` is not yet proved in general. -/
+
+/-- ★ **`A` — THREE CLAUSES, AND THE THIRD IS THE HONESTY.**
+
+* `A1` — every unary-iteration ancilla `ancBase + i`, `i < d`, is returned to `|0⟩`, for EVERY input
+  of the `S` family (not merely from the all-zero state).
+* `A2` — the borrowed control wire ends in `|1⟩`.
+* `A3` — ⚠ **AND IT IS NOT `|0⟩`.**  `X(ctrl)` is never undone, so the caller gets the wire back
+  DIRTY.  `SPECS.md` §4's `A` line does not mention this wire at all; `A3` is what makes the
+  omission refutable rather than rhetorical.  Its hypothesis `∃ k < 2^d, α k ≠ 0` is not decoration:
+  at `α = 0` the state is the zero matrix and every support claim holds trivially.
+  ⚠ **AND `A3` IS NOT AN INDEPENDENT GUARD** — the same honesty `Exercise/Spec/DJ.lean` records
+  about its own `A3`.  Given `A2` and a non-zero state, `A3` follows (a state cannot be supported in
+  both eigenspaces of one wire).  It is kept for its documentary role — deleting it is what a
+  "tidying" hand would have to do — and must not be counted as a third independent clause.
+
+Support-in-the-eigenspace rather than a partial trace: a state supported in the range of a rank-one
+`P` on one wire IS that wire's pure state tensored with the rest.
+
+⚠★★ **THE `∃ C` CONJUNCT IS NOT DECORATION — IT WAS ADDED 2026-08-14 BY ADVERSARIAL REVIEW.**
+Without it this field is `∀ C, lowering = some C → …`, which is TRUE THE MOMENT THE LOWERING IS
+`none` — `LoweringCert` D1 (`none = none`) re-opened on the `A` line.  Inside the RECORD that hole
+is plugged from outside, by `GadgetSpec.lowers`; but `lookup_A` (§10a) is the object
+`SPEC_NORM.md` §7 names, and it is stated STANDALONE, so it has to carry its own witness the way
+`lookup_W` carries its own.  A guard that only works when read next to another field is not a
+guard.
+
+⚠ **AND `A` IS NOT LOGICALLY INDEPENDENT OF `S` — THE HEADER'S "NEVER FOLDED INTO `S`" IS ABOUT
+PLACEMENT, NOT ABOUT CONTENT.**  Given `LookupW` (`hanc`, `hpos`, `hctrl`) and `cleanInput`, the
+ideal output `loadAt tbl d W addrBase posBase posStride ctrl k f` is `false` at every `ancBase + i`
+(`i < d`) and `true` at `ctrl`, FOR EVERY `k` — `writeAddr` touches only `[addrBase, addrBase+d)`,
+`xorWord` only the strided target band, and `setBit` only `ctrl`, and the layout clauses put those
+three bands strictly below `ancBase`, above `ancBase+d` and at `ctrl` respectively.  So `lookupS`
+IMPLIES `A1`, `A2` and (with a non-zero state) `A3`: a discharge of `S_holds` would give `A_holds`
+for free.  `A` earns its own line here only because `S` is FALSE for this program — which is the
+strongest possible argument for the norm's rule, and the honest way to record it.  Do NOT read the
+three clauses as three independent guarantees. -/
+def lookupA (d : Nat) (tbl : List Nat) (dim : Nat) (env : VarEnv) : Prop :=
+  ∀ W addrBase ancBase posBase posStride ctrl : Nat,
+    env = lookupEnv d W addrBase ancBase posBase posStride ctrl →
+    LookupW tbl dim d W addrBase ancBase posBase posStride ctrl →
+    (∃ C : BaseCom dim,
+        lookupLower tbl dim d W addrBase ancBase posBase posStride ctrl = some C)
+    ∧ (∀ C : BaseCom dim,
+        lookupLower tbl dim d W addrBase ancBase posBase posStride ctrl = some C →
+        ∀ (α : Nat → ℂ) (f : Nat → Bool), cleanInput d ancBase ctrl f →
+          (∀ i, i < d →
+              SupportedAt dim (ancBase + i) false
+                (c_eval C (pureVec dim (inVec dim d addrBase α f))))
+          ∧ SupportedAt dim ctrl true (c_eval C (pureVec dim (inVec dim d addrBase α f)))
+          ∧ ((∃ k, k < 2 ^ d ∧ α k ≠ 0) →
+              ¬ SupportedAt dim ctrl false (c_eval C (pureVec dim (inVec dim d addrBase α f)))))
+
+/-! ## §6. `R` — RESOURCE.  An INDEPENDENT path: nothing in this section mentions `BaseCom`,
+`c_eval` or a matrix, and nothing in §3–§5 mentions `Cost`.  They share `lookupProg` and nothing
+else.
+
+⚠ AND `R` DOES NOT GO THROUGH `elabAt`.  The entry point is `Circ.pevalAt`, which inlines the
+`call` and leaves loops symbolic (`GateLang.lean:782`); `Circ.instantiate` would unroll the leaf
+loop and turn the claim into a measurement at one `W`.
+
+⚠⚠ **AND THAT SENTENCE IS TRUE OF `lookupRcount` ONLY — `lookupRdepth` DOES GO THROUGH `elabAt`.**
+Found by adversarial review 2026-08-14; the paragraph above used to claim it of the whole section
+and was FALSE of half of it.  See `lookupRdepth`'s own docstring for the reason (the shipped layer
+model has no symbolic form) and §11 item 6 for the residual.  It is recorded, not hidden. -/
+
+/-- Compile-time-known parameters for costing.  ⚠ **`d` IS HERE AND `W` IS NOT**, and that split is
+the whole design: `d` is the RECURSION guard (`Norm.lean:168` names this case), `W` is the LOOP
+bound.  `rknown_must_carry_d` (§8) compiles the necessity of the first half; the second half is
+visible in `lookupRcount`, which quantifies over `W`. -/
+def lookupRknown (d : Nat) : VarEnv := [("d", d)]
+
+/-- Call-inlining fuel for `pevalAt`.  Unrelated to `lookupFuel`: that one elaborates, this one does
+not.  Same linear law, same reason (the recursion is a `call`). -/
+def lookupRfuel (d : Nat) : Nat := 6 * d + 10
+
+/-- Set bits of `x` BELOW `W` — the leaf's own `CX` count for one table row. -/
+def wordPop (W x : Nat) : Nat := ((List.range W).filter (fun i => x.testBit i)).length
+
+/-- The table's total set-bit count inside the word window — the ONLY place the cost depends on the
+data, and the reason `R` is not table-blind. -/
+def tablePop (d W : Nat) (tbl : List Nat) : Nat :=
+  ((List.range (2 ^ d)).map (fun k => wordPop W (tbl.getD k 0))).foldl (· + ·) 0
+
+/-- ★ **THE CLOSED FORM**, in the repo's shipped `Cost` vector, and it is NOT the prose's number
+(sharpening 8).
+
+The unary tree has `2^d − 1` internal nodes and `2^d` leaves.  Each internal node is one `CCX`
+(`{t := 7, toff := 1}`), two `CX` and one measure-and-reset (`measure` + `cif (X)`), i.e. `3`
+Clifford and `1` measurement.  Plus the program's own `X(ctrl)`.  Each leaf emits one `CX` per set
+bit of its row inside the window.
+
+⚠ The `2^d − 1` factors are ℕ-truncated ON PURPOSE: at `d = 0` the same expression gives `0`
+Toffoli and `0` measurements, which is exactly the degeneracy `LookupW.hd` excludes — so ONE
+expression covers every `d`.  Pinned in §10b by `#guard` at EIGHT points on `Circ.cost?` of the
+elaborate and FOUR more on the symbolic rail — evaluator-checked, not kernel-checked.  (The
+earlier text said "twelve points in §8"; §8 contains exactly two cost facts,
+`d_zero_is_a_real_degeneracy` and `W_zero_is_table_blind`.) -/
+def lookupCost (d W : Nat) (tbl : List Nat) : Cost :=
+  { t     := 7 * (2 ^ d - 1)
+  , toff  := 2 ^ d - 1
+  , cliff := 7 * (2 ^ d - 1) + 1 + tablePop d W tbl
+  , rot   := 0
+  , meas  := 2 ^ d - 1 }
+
+/-- `R_count` in the record's shape: the predicate the symbolic cost expression must satisfy.
+
+★ ∀-parametric in the WORD WIDTH — one `CostExpr` covering every `W`, not a measurement at one
+size.  ⚠ The ∀ over the LAYOUT is a much weaker thing than it looks: `Circ.costN?`/`costSymN` never
+read a wire index, so no correct `ce` can fail it.  What it actually buys is a REFUSAL — a `ce`
+that read `posBase` or `ctrl` could not satisfy it.  Stated as an achievement in an earlier draft;
+corrected 2026-08-14.  ⚠ NOT in `d`: the environment is `lookupEnv d …`, which binds `"d"` to
+the record's own `d`.  That is not cosmetic — the `CostExpr` produced by `pevalAt` still contains
+free occurrences of `d` inside the table indices, so evaluating it at an environment binding a
+DIFFERENT `d` gives a different and wrong number (`rknown_must_carry_d`, second conjunct).  Residual
+(a); `lookup_R_count_at_every_d` (§10) is the ∀-`d` reading. -/
+def lookupRcount (d : Nat) (tbl : List Nat) (ce : CostExpr) : Prop :=
+  ∀ W addrBase ancBase posBase posStride ctrl : Nat,
+    ce.eval (lookupEnv d W addrBase ancBase posBase posStride ctrl) (lookupAenv tbl)
+      = lookupCost d W tbl
+
+/-- ★ **`R` DEPTH IS A PARALLELISM CLAIM**, and here the claim is that there is NONE (sharpening 9):
+the Toffoli depth EQUALS the Toffoli count and no layer ever holds two gates, because every `CCX` of
+the unary tree is controlled by the ancilla its parent just wrote, and the ancilla at level `j` is
+SHARED by every subtree at that level.  Model: `Layering.toffoliDepth` / `maxLayerWidth` (Cliffords
+propagate ready-times but occupy no layer) — the same pair as `ExG_NestedShape.nested_R_depth`.
+
+⚠⚠ **THIS FIELD GOES THROUGH `elabAt`, AND §6's HEADER USED TO DENY IT.**  `lookupElab` IS
+`elabAt`, i.e. `Circ.instantiate`, which UNROLLS the leaf `forRange "j" 0 W` at each concrete `W`
+(`GateLang.lean:1539-1543`).  So the depth line is a ∀-quantified FAMILY OF MEASUREMENTS on
+instantiated circuits, not a symbolic walk — exactly what `SPEC_NORM.md`'s `R` rule and
+`Norm.lean:38` forbid, and the opposite of what `lookupRcount` does.  It is a WEAKENING, and it is
+structural rather than chosen: `Layering.opSupports` has NO symbolic form — it returns `none` on a
+`.call` and evaluates every loop bound with `hi.eval env aenv`, so there is no shipped object
+between `pevalAt` and a ground circuit for it to consume.  Repointing it at
+`Circ.pevalAt lookupGenv (lookupAenv tbl) (lookupRknown d) (lookupRfuel d) lookupProg` is the
+obvious repair and is UNVERIFIED — do not take it without a build.  §11 item 6.
+
+★★★ **THE `d = 0` CONTENT-FREENESS IS REPAIRED, 2026-08-15 — THE NON-VACUITY CLAUSE IS NOW PART OF
+THE OBLIGATION.**  This paragraph used to end "so `lookup_R_depth 0 tbl` is a true statement with no
+content.  §11 item 7."  The defect was real and is worth restating, because it is the reason for the
+first conjunct below:
+
+`Layering.supportsOf` is `(opSupports …).getD []`, so a FAILED walk yields `layerWidths = []`, hence
+`toffoliDepth = 0` and `maxLayerWidth = 0` — which is EXACTLY the pair this claims at `d = 0`
+(`2^0 − 1 = 0`).  A successful walk and a failed one were indistinguishable there.  At `d ≥ 1` the
+equality conjunct forces the walk to have succeeded; at `d = 0` nothing did, and `lookupRdepth`
+carries no `LookupW` hypothesis to exclude it.
+
+⇒ **`(opSupports … ).isSome = true` is now a conjunct**, exactly as in Grover's `groverRdepth`
+(`Grover.lean:355`) and MeasAdder's `measAdder_R_depth` — ONE spelling of the non-vacuity guard
+across three exercises, which is the point.  ⚠ This STRENGTHENS the obligation: `R_depth_holds` now
+owes more than it did.  That is the permitted direction (`SPEC_NORM.md` rule 8 forbids weakening, not
+strengthening) and it is the only direction that closes the hole.
+
+★ MEASURED, so this is not a guess: the walk SUCCEEDS on the real elaborate at
+`(d,W) ∈ {(1,1),(1,2),(2,1),(2,2),(3,2),(0,2)}` — including `d = 0` — and is REFUSED on the
+unelaborated `lookupProg`.  So the clause is satisfiable AND not free (§10b). -/
+def lookupRdepth (d : Nat) (tbl : List Nat) : Prop :=
+  ∀ W addrBase ancBase posBase posStride ctrl : Nat,
+    (opSupports (lookupEnv d W addrBase ancBase posBase posStride ctrl) (lookupAenv tbl) 0 [] []
+        (lookupElab tbl d W addrBase ancBase posBase posStride ctrl)).isSome = true
+      ∧ toffoliDepth (lookupEnv d W addrBase ancBase posBase posStride ctrl) (lookupAenv tbl)
+          (lookupElab tbl d W addrBase ancBase posBase posStride ctrl) = 2 ^ d - 1
+      ∧ maxLayerWidth (lookupEnv d W addrBase ancBase posBase posStride ctrl) (lookupAenv tbl)
+          (lookupElab tbl d W addrBase ancBase posBase posStride ctrl) ≤ 1
+
+/-! ## §7. `N` — NON-VACUITY.  Guards everything above. -/
+
+/-- The demo table: `d = 1`, `W = 1`, `T[0] = 0`, `T[1] = 1`.  The smallest table on which the read
+is address-DEPENDENT — the two rows differ, so a loader that ignored the address cannot pass. -/
+def demoTbl : List Nat := [0, 1]
+
+/-- The demo layout at `dim = 4`: address `0`, ancilla `1`, target `2`, held control `3`. -/
+def demoEnv : VarEnv := lookupEnv 1 1 0 1 2 1 3
+
+/-- The demo input at address `k`: everything `|0⟩` except the address band. -/
+def demoIn (k : Nat) : Nat → Bool := writeAddr 0 1 k (fun _ => false)
+
+/-- ★ **A STATE THE GADGET MOVES** — and it is an `∃`, so it asserts the lowering EXISTS, and it
+names TWO inputs, so it cannot be discharged by a claim about a single point.
+
+At address `0` the target reads `0` (row `T[0] = 0`); at address `1` it reads `1` (row `T[1] = 1`).
+That is movement AND address dependence in one statement, on the shipped Born read-off. -/
+def lookupNmoves : Prop :=
+  ∃ C : BaseCom 4,
+    lookupLower demoTbl 4 1 1 0 1 2 1 3 = some C
+      ∧ outcomeProb 4 (c_eval C (pureOf 4 (demoIn 0))) 2 true = 0
+      ∧ outcomeProb 4 (c_eval C (pureOf 4 (demoIn 1))) 2 true = 1
+
+/-- ★ **FIVE NAMED CONFIGURATIONS WHERE THE SPEC WOULD BE CONTENT-FREE**, as a DISJUNCTION — so
+`N_refuted` must refute all five, not merely the easiest.
+
+1. **THE CALLS MUST BE RESOLVED.**  `comReady` of the UNELABORATED program says `Circ.toBaseCom`
+   would accept it.  It is false — `lookupProg` is a `.call` tree — which is what makes
+   `lookupFuel` load-bearing rather than decorative.
+2. **★ THE ARITY TRAP.**  `W` accepting the three-row table `[1,2,3]` at `d = 2`.  It must not:
+   `short_table_is_indistinguishable` shows the language CANNOT tell that table from `[1,2,3,0]`,
+   so if `W` admitted it the spec would be provable of the wrong circuit.
+3. **THE STRIDE TRAP.**  `W` accepting `posStride = 0`, where every word bit XORs onto one wire.
+4. **THE WORD TRAP.**  `W` accepting the over-wide row `5` at `W = 2`, whose bit 2 is dropped.
+5. **THE COUNT MUST SEE THE TABLE.**  `lookupCost 1 1 [1,1] = lookupCost 1 1 [0,0]` says the
+   resource line is table-blind.  It is false — the two differ by two Cliffords — which is what
+   stops `R` from being a claim about the tree alone.
+
+★ ATTRIBUTABLE: 2, 3 and 4 use ONE configuration each, differing from an admissible one in exactly
+the clause named (`lookupW_refusals_are_attributable`). -/
+def lookupNfalse : Prop :=
+  lookupProg.comReady = true
+    ∨ LookupW [1, 2, 3] 8 2 2 0 2 4 1 6
+    ∨ LookupW [1, 2, 3, 0] 8 2 2 0 2 4 0 6
+    ∨ LookupW [5, 2, 3, 0] 8 2 2 0 2 4 1 6
+    ∨ lookupCost 1 1 [1, 1] = lookupCost 1 1 [0, 0]
+
+/-! ## §8. THE COMPILED CONTROLS — the only proofs in this file.
+
+Every one is a fact the statements above depend on, compiled so that the resource closed form, the
+fuel law, the three truncation traps, the two degeneracies and the two residuals cannot drift into
+prose.
+
+⚠ The two censuses below are `Nat`-valued SYNTACTIC walks used ONLY by the `#guard`s and by
+`lookup_release_measures_the_address`.  They appear in no obligation, define no semantics and no
+cost model, and evaluate index expressions with EMPTY environments — sound because they are only
+ever applied to a GROUND elaborate (`lookup_fuel_threshold`). -/
+
+/-- Which wires does a ground program MEASURE (computational basis)? -/
+def measuredWires : Circ → List Nat
+  | .measure q _ => [q.eval [] []]
+  | .seq a b     => measuredWires a ++ measuredWires b
+  | .ite _ a b   => measuredWires a ++ measuredWires b
+  | .cif _ b | .ctrl _ b | .embed _ b | .inv b => measuredWires b
+  | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => measuredWires b
+  | _            => []
+
+/-- The control PAIR of every `CCX` whose target is wire `w`, in a ground program. -/
+def ccxControlsOn (w : Nat) : Circ → List (Nat × Nat)
+  | .CCX a b c   => if c.eval [] [] == w then [(a.eval [] [], b.eval [] [])] else []
+  | .seq a b     => ccxControlsOn w a ++ ccxControlsOn w b
+  | .ite _ a b   => ccxControlsOn w a ++ ccxControlsOn w b
+  | .cif _ b | .ctrl _ b | .embed _ b | .inv b => ccxControlsOn w b
+  | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => ccxControlsOn w b
+  | _            => []
+
+/-- **PROVED — `pureVec` IS THE SHIPPED `pureOf`, NOT A SECOND RAIL.**  By `rfl`. -/
+theorem pureVec_is_pureOf (dim : Nat) (f : Nat → Bool) :
+    pureVec dim (f_to_vec dim f) = pureOf dim f := rfl
+
+/-- **PROVED — THE UNELABORATED PROGRAM IS NOT `comReady`** (disjunct 1 of `lookupNfalse`). -/
+theorem lookupProg_is_not_comReady : lookupProg.comReady = false := by rfl
+
+/-- ★ **PROVED — `W` IS SATISFIABLE, AND AT THE POINT `N` USES.**  `LoweringCert`'s lesson: a
+precondition nothing can meet blocks every defect by blocking everything.  This is exactly
+`lookupNmoves`'s configuration. -/
+theorem lookupW_is_inhabited :
+    LookupW demoTbl 4 1 1 0 1 2 1 3 ∧ lookupW 1 demoTbl 4 demoEnv :=
+  have h : LookupW demoTbl 4 1 1 0 1 2 1 3 :=
+    { hd := by omega, hW := by omega, hlen := by norm_num [demoTbl]
+    , hword := by
+        intro k hk
+        interval_cases k <;> norm_num [demoTbl]
+    , hstride := by omega, hanc := by omega, hpos := by omega, hctrl := by omega
+    , hdim := by omega }
+  ⟨h, ⟨1, 0, 1, 2, 1, 3, rfl, h⟩⟩
+
+/-- ★★★ **PROVED — AND THE THREE REFUSALS ARE ATTRIBUTABLE.**  Each configuration differs from an
+admissible one in exactly ONE clause, so `lookupNfalse`'s disjuncts 2–4 are caused by the clause
+named and not by a pile-up.  (`negative-control-must-be-attributable`.) -/
+theorem lookupW_refusals_are_attributable :
+    ¬ LookupW [1, 2, 3] 8 2 2 0 2 4 1 6
+      ∧ ¬ LookupW [1, 2, 3, 0] 8 2 2 0 2 4 0 6
+      ∧ ¬ LookupW [5, 2, 3, 0] 8 2 2 0 2 4 1 6
+      ∧ LookupW [1, 2, 3, 0] 8 2 2 0 2 4 1 6 := by
+  refine ⟨fun h => ?_, fun h => ?_, fun h => ?_, ?_⟩
+  · have := h.hlen; norm_num at this
+  · have := h.hstride; omega
+  · have := h.hword 0 (by norm_num); norm_num at this
+  · exact { hd := by omega, hW := by omega, hlen := by norm_num
+          , hword := by intro k hk; interval_cases k <;> norm_num
+          , hstride := by omega, hanc := by omega, hpos := by omega, hctrl := by omega
+          , hdim := by omega }
+
+/-- ★ **PROVED — THE COUNT SEES THE TABLE** (disjunct 5 of `lookupNfalse`).  Two one-bit tables at
+`d = 1, W = 1` differ by two Cliffords, so no table-blind cost expression can satisfy
+`lookupRcount`. -/
+theorem lookupCost_sees_the_table :
+    (lookupCost 1 1 [1, 1]).cliff = 10 ∧ (lookupCost 1 1 [0, 0]).cliff = 8 := by
+  constructor <;> rfl
+
+/-- ★★★★★ **PROVED — `N_refuted`.  ALL FIVE NAMED CONFIGURATIONS ARE FALSE, AND THIS IS NO LONGER
+AN OBLIGATION.**
+
+⚠★ **THIS THEOREM IS A LEDGER CORRECTION, 2026-08-15.**  `LookupObligations` used to carry
+`N_refuted : ¬ lookupNfalse` as a ninth field, with a docstring saying — correctly — *"THIS FIELD IS
+NOT OWED — IT IS ALREADY PROVED, AND LEAVING IT HERE OVERSTATES THE LEDGER"*, and §11 item 8 repeated
+it.  Both were right, and the situation is the exact mirror of the defect class this file audits
+elsewhere: a record that claims to owe MORE than it does is as inaccurate as one that claims to owe
+less, and it is worse in one respect — it makes `lookupSpec` look further from applicable than it is,
+so a reader cannot tell which obligations are the real blockers.  ⇒ proved here, field DELETED, and
+`lookupSpec` now supplies it itself.  ⚠ **THE BUNDLE IS SEVEN FIELDS.**  This line used to read
+"eight fields, not nine": the DELETION was right and the ARITHMETIC was wrong — count them at §9
+(`lowers`, `loopsLive`, `S_holds`, `A_holds`, `R_holds`, `R_depth_holds`, `N_moves_holds`).
+Corrected 2026-08-16, by the lane that discharged four of the seven
+(`Exercise/Spec/LookupStructure.lean`).
+
+Nothing new is proved: the five disjuncts were already discharged, one theorem each, and this
+assembles them.  That it is four lines is the point — the cost of the overstatement was never the
+proof.
+
+* (1) `lookupProg_is_not_comReady` — the unelaborated program is not `comReady`.
+* (2)(3)(4) `lookupW_refusals_are_attributable` — the arity, stride and word traps, each refused by
+  the one clause it violates.
+* (5) `lookupCost_sees_the_table` — `cliff` `10` vs `8`, so the two `Cost` records differ and no
+  table-blind cost expression can satisfy `lookupRcount`.
+
+★ Note (5) is discharged through `congrArg Cost.cliff`: the disjunct is an equation between `Cost`
+RECORDS and the control gives one FIELD, so the step that refutes it is projection — not `decide` on
+a structure, which is what a `Cost`-level equality invites. -/
+theorem lookup_N_refuted : ¬ lookupNfalse := by
+  rintro (h | h | h | h | h)
+  · rw [lookupProg_is_not_comReady] at h; exact Bool.noConfusion h
+  · exact lookupW_refusals_are_attributable.1 h
+  · exact lookupW_refusals_are_attributable.2.1 h
+  · exact lookupW_refusals_are_attributable.2.2.1 h
+  · have hc := congrArg Cost.cliff h
+    rw [lookupCost_sees_the_table.1, lookupCost_sees_the_table.2] at hc
+    omega
+
+/-- ⚠★★★★★ **PROVED — THE RELEASE MEASURES THE ADDRESS.**  On OUR elaborate, at `d = 1`:
+
+* the program measures exactly one wire, `1` — which is `ancBase`;
+* the only `CCX` writing wire `1` has controls `(3, 0)` — which are `ctrl` and `addrBase`;
+* and `X(ctrl)` holds wire `3` at `|1⟩`.
+
+⇒ the measured wire carries `ctrl ∧ addr₀ = addr₀`.  This is the semantic defect of the header, as a
+fact about the exercise's own circuit rather than about a gadget in another file.  The channel-level
+half is `GE2021QROMReleaseDefect.release_hypothesis_fails` and
+`…any_two_selected_branches_with_different_addr_decohere`. -/
+theorem lookup_release_measures_the_address :
+    measuredWires (lookupElab demoTbl 1 1 0 1 2 1 3) = [1]
+      ∧ ccxControlsOn 1 (lookupElab demoTbl 1 1 0 1 2 1 3) = [(3, 0)] := by
+  constructor <;> rfl
+
+/-- ⚠ **PROVED — RESIDUAL (b): `GadgetSpec.loopsLive` IS VACUOUS, ON THE ELABORATE *AND* ON THE
+SOURCE.**  A third instance of `SPECS.md` (D3).
+
+⚠ **THE TWO CONJUNCTS HAVE DIFFERENT CAUSES, AND ONLY ONE OF THEM IS ABOUT `lookup`.**
+* Conjuncts 1–2 (SOURCE, at `d = 0` and at `W = 0`): `lookup`'s only loop is inside a gadget BODY,
+  and `loopsRun`'s catch-all returns `true` on `.call` — so the source-level repair DJ and Shor use
+  cannot see either degenerate point HERE.  This one is lookup-specific.
+* Conjunct 3 (ELABORATE): ⚠ **this is not about `lookup` at all.**  `Circ.instantiate` unrolls
+  every loop into a `seq` chain, so a fully-fuelled elaborate has no loop node and
+  `loopsRun … (elabAt …)` is `true` for EVERY program — `GadgetSpec.loopsLive` as written can never
+  fail for any lane.  Stating it as a lookup finding would be a category error.
+
+The guard that bites here is `W` (`hd`, `hW`). -/
+theorem lookup_loopsLive_is_vacuous :
+    loopsRun (lookupAenv demoTbl) (lookupEnv 0 0 0 0 0 1 0) lookupProg = true
+      ∧ loopsRun (lookupAenv demoTbl) (lookupEnv 2 0 0 2 4 1 6) lookupProg = true
+      ∧ loopsRun (lookupAenv demoTbl) (lookupEnv 2 0 0 2 4 1 6)
+          (lookupElab demoTbl 2 0 0 2 4 1 6) = true := by
+  refine ⟨by rfl, by rfl, by rfl⟩
+
+/-- ⚠★ **PROVED — `d = 0` IS A REAL DEGENERACY, NOT AN ASSUMED ONE.**  The elaborate has ZERO
+Toffoli and ZERO measurements: no unary tree, no ancilla, no release.  There is ONE address, so `S`
+is a claim about a single branch and its coherence content is empty.  ★ This is why `LookupW.hd` is
+a clause and not a convenience — the standing rule that a zero-trip witness must be SHOWN to
+degenerate. -/
+theorem d_zero_is_a_real_degeneracy :
+    (Circ.cost? (lookupEnv 0 2 0 0 0 1 2) (lookupAenv demoTbl)
+        (lookupElab demoTbl 0 2 0 0 0 1 2)).map (fun c => (c.toff, c.meas)) = some (0, 0) := by
+  rfl
+
+/-- ⚠★ **PROVED — `W = 0` IS A REAL DEGENERACY TOO.**  At `W = 0` the elaborate is the SAME TERM for
+two tables with nothing in common, and the cost agrees: the read writes nothing, so every `S` would
+hold of a circuit that never touched the data.  At `W = 1` the same two tables already cost
+DIFFERENTLY (`24` vs `22` Cliffords), so the degeneracy is exactly at `W = 0` and not a general
+insensitivity.  Hence `LookupW.hW`. -/
+theorem W_zero_is_table_blind :
+    lookupElab [1, 2, 3, 0] 2 0 0 2 4 1 6 = lookupElab [0, 0, 0, 0] 2 0 0 2 4 1 6
+      ∧ (lookupCost 2 0 [1, 2, 3, 0]).cliff = (lookupCost 2 0 [0, 0, 0, 0]).cliff
+      ∧ (lookupCost 2 1 [1, 2, 3, 0]).cliff = 24
+      ∧ (lookupCost 2 1 [0, 0, 0, 0]).cliff = 22 :=
+  ⟨rfl, rfl, rfl, rfl⟩
+
+/-- ⚠★★★★★ **PROVED — SHARPENING 1: THE LANGUAGE CANNOT SEE A SHORT TABLE.**  `[1,2,3]` and
+`[1,2,3,0]` elaborate to the SAME TERM at `d = 2`, because `List.getD` pads with `0`.  So
+`LookupW.hlen` is refusing something that is genuinely invisible downstream — the arity-truncation
+class, on this program. -/
+theorem short_table_is_indistinguishable :
+    lookupElab [1, 2, 3] 2 2 0 2 4 1 6 = lookupElab [1, 2, 3, 0] 2 2 0 2 4 1 6 := by rfl
+
+/-- ⚠★★ **PROVED — SHARPENING 2: THE SECOND TRUNCATION TRAP.**  `T[0] = 5` and `T[0] = 1` elaborate
+to the SAME TERM at `W = 2`: bit 2 of `5` is silently dropped.  Hence `LookupW.hword`. -/
+theorem overwide_word_is_indistinguishable :
+    lookupElab [5, 2, 3, 0] 2 2 0 2 4 1 6 = lookupElab [1, 2, 3, 0] 2 2 0 2 4 1 6 := by rfl
+
+/-- ⚠★ **PROVED — SHARPENING 3: `posStride = 0` COLLAPSES THE TARGET BAND.**  At stride `0` the wire
+`posBase + 1` is never touched, so both word bits land on `posBase` and cancel.  Hence
+`LookupW.hstride`. -/
+theorem stride_zero_collides :
+    ((Circ.wires (lookupEnv 2 2 0 2 4 0 6) (lookupAenv [3, 3, 3, 3])
+        (lookupElab [3, 3, 3, 3] 2 2 0 2 4 0 6)).contains 5 = false)
+      ∧ ((Circ.wires (lookupEnv 2 2 0 2 4 1 6) (lookupAenv [3, 3, 3, 3])
+          (lookupElab [3, 3, 3, 3] 2 2 0 2 4 1 6)).contains 5 = true) := by
+  refine ⟨by rfl, by rfl⟩
+
+/-- ★ **PROVED — THE FUEL IS NOT ARBITRARY, AND IT IS LINEAR IN `d`.**
+
+The threshold `Circ.toBaseCom` actually needs is `comReady` (no `.call`, no `.inv`, no `.prim` —
+`GateLangLower.lean:49`); the elaborate at `6d + 10` is additionally `isGround`, and that stronger
+margin is what `lookupFuel` takes.  Below: at `6d + 3` the program is NOT `comReady` — an
+under-fuelled elaboration would make `lookup_W` FAIL, not weaken it.  (⚠ `6d + 7` here was the
+SUPERSEDED program's number.)
+
+⚠ WHAT THIS THEOREM DOES **NOT** SAY.  It brackets the `comReady` threshold between `6d + 3`
+(insufficient) and `6d + 7` (sufficient) at two widths, and nothing more.  An earlier version of
+this docstring asserted that `comReady` "arrives at `6d + 4`"; NOTHING here or in §10b pins that,
+and it is removed rather than left as an uncompiled number (adversarial review 2026-08-14).
+
+★★★ **SUPERSEDED 2026-08-16 — THE `isGround` HALF IS NOW A THEOREM, AND ∀-PARAMETRIC.**  This
+paragraph used to read *"the `isGround` half is a `#guard` in §10b rather than a theorem: the kernel
+does not reduce `FormalRV.Lang.isGround` on these terms (`rfl` fails)"*.  That diagnosis was right
+about `rfl` and wrong about the conclusion: the route is not REDUCTION but INDUCTION on the
+recursion, and `Exercise/Spec/LookupStructure.lean`'s `segCall_OKb` / `lookupElab_isGround` take it
+at ABSTRACT `d`, `W`, layout and table.  ⚠ This theorem is not thereby obsolete — it is the only
+kernel-checked NEGATIVE control (`comReady` FAILS at `6d + 3`), and `lookupElab_isGround` says
+nothing about insufficiency. -/
+theorem lookup_fuel_threshold :
+    (Circ.instantiate lookupGenv (lookupAenv demoTbl) 3
+        (lookupEnv 0 2 0 0 0 1 2) lookupProg).comReady = false
+      ∧ (lookupElab demoTbl 0 2 0 0 0 1 2).comReady = true
+      ∧ (Circ.instantiate lookupGenv (lookupAenv demoTbl) 9
+          (lookupEnv 1 1 0 1 2 1 3) lookupProg).comReady = false
+      ∧ (lookupElab demoTbl 1 1 0 1 2 1 3).comReady = true := by
+  refine ⟨by rfl, by rfl, by rfl, by rfl⟩
+
+/-- ⚠★★ **PROVED — RESIDUAL (a): `rknown` MUST CARRY `d`, AND `W` MUST NOT BE IN IT.**
+
+* With `rknown = []` the partial evaluation still contains a `.call` (the recursion cannot unfold)
+  and `Circ.costSym` is therefore `none` — `R_holds` would be unsatisfiable.
+* With `rknown = [("d", d)]` it is call-free and the symbolic cost EXISTS.
+* And the resulting `CostExpr` is NOT `d`-independent: evaluated at an environment binding a
+  different `d` it gives a different number.  That is why `lookupRcount` fixes the environment's
+  `"d"` instead of quantifying over it. -/
+theorem rknown_must_carry_d :
+    (Circ.costSym (Circ.pevalAt lookupGenv (lookupAenv demoTbl) [] (lookupRfuel 1) lookupProg)).isNone
+        = true
+      ∧ (Circ.costSym (Circ.pevalAt lookupGenv (lookupAenv demoTbl) (lookupRknown 1)
+          (lookupRfuel 1) lookupProg)).isSome = true := by
+  refine ⟨by rfl, by rfl⟩
+
+/-! ## §9. THE OBLIGATIONS AND THE ASSEMBLER
+
+⚠ The assembler compiles TODAY, with no `sorry`: the obligations are hypotheses, not axioms, and
+their types are the record's field types at Lookup's field values.  A missing or mis-quantified line
+would be a TYPE ERROR here, which is the whole point of turning prose into a record.
+
+⚠ It is still not APPLIED: `S_holds` is the coherent load ∀ `dim`, ∀ layout, ∀ `W`, and only the
+demo point is proved (§10a-ter).  ⚠★ What changed on 2026-08-16 is the KIND of blocker — it used to
+be a REFUTATION (`S` was false of the shipped program) and it is now an OPEN PROOF.  Those are not
+the same ledger entry and the file must not be read as if they were. -/
+
+/-- **THE OBLIGATION BUNDLE** — the honest ledger of what is NOT proved.  One field per PROOF field
+of `GadgetSpec`, and nothing else.  ⚠ There is deliberately NO `loopsLiveSource` field: DJ and Shor
+add one because their source-level guard bites, and §8 proves that here it does not. -/
+structure LookupObligations (d : Nat) (tbl : List Nat) : Prop where
+  /-- `GadgetSpec.lowers` — the program LOWERS at every `W`-admitted point, and does ≥ 1 operation. -/
+  lowers : ∀ (dim : Nat) (env : VarEnv), lookupW d tbl dim env →
+    ∃ C : BaseCom dim,
+      (elabAt lookupGenv (lookupAenv tbl) (lookupFuel d env) env lookupProg).toBaseCom
+        (lookupAenv tbl) dim env 0 = some C ∧ 0 < comOps C
+  /-- `GadgetSpec.loopsLive`.  ⚠ VACUOUS — `lookup_loopsLive_is_vacuous`. -/
+  loopsLive : ∀ (dim : Nat) (env : VarEnv), lookupW d tbl dim env →
+    loopsRun (lookupAenv tbl) env
+      (elabAt lookupGenv (lookupAenv tbl) (lookupFuel d env) env lookupProg) = true
+  /-- `GadgetSpec.S_holds` — §4's coherent load.  ⚠ OPEN (was REFUTED until 2026-08-16); proved at
+      the demo point by `lookup_S_holds_at_demo`.  See the header. -/
+  S_holds : ∀ (dim : Nat) (env : VarEnv), lookupW d tbl dim env → ∀ C : BaseCom dim,
+    (elabAt lookupGenv (lookupAenv tbl) (lookupFuel d env) env lookupProg).toBaseCom
+      (lookupAenv tbl) dim env 0 = some C → lookupS d tbl dim env C
+  /-- `GadgetSpec.A_holds` — §5, all three clauses including the not-clean one. -/
+  A_holds : ∀ (dim : Nat) (env : VarEnv), lookupW d tbl dim env → lookupA d tbl dim env
+  /-- `GadgetSpec.R_holds` — the symbolic cost exists and is §6's closed form.  ★ Unlike Grover and
+      Shor, this one is SATISFIABLE: `rknown_must_carry_d` shows the walk succeeds. -/
+  R_holds : ∃ ce : CostExpr,
+    Circ.costSym (Circ.pevalAt lookupGenv (lookupAenv tbl) (lookupRknown d) (lookupRfuel d)
+      lookupProg) = some ce ∧ lookupRcount d tbl ce
+  /-- `GadgetSpec.R_depth_holds` — §6's no-parallelism claim. -/
+  R_depth_holds : lookupRdepth d tbl
+  /-- `GadgetSpec.N_moves_holds` — §7's address-dependent movement.
+
+  ★ **AND THERE IS NO `N_refuted` FIELD.**  There used to be, carrying `¬ lookupNfalse`, with a
+  docstring saying it was not owed.  It is now the THEOREM `lookup_N_refuted` (§8) and `lookupSpec`
+  supplies it directly, so the bundle is SEVEN fields (⚠ this said EIGHT and was miscounted).
+  ⇒ every remaining field is a real blocker, which is what makes this ledger readable.
+
+  ★★ 2026-08-16 — FOUR OF THE SEVEN ARE DISCHARGED, in `Exercise/Spec/LookupStructure.lean`:
+  `lowers` and `loopsLive` ∀-parametrically (off an induction on the `unaryQROMSegCoh` recursion),
+  `N_moves_holds` outright (which CLOSES `lookup_N`), and `A_holds` GIVEN `S_holds`.  ⚠ `loopsLive`
+  is bookkeeping (§8 proves the field cannot fail) and `A_holds` is a corollary, not an independent
+  proof.  THREE are owed: `S_holds`, `R_holds`, `R_depth_holds`. -/
+  N_moves_holds : lookupNmoves
+
+/-- **★★★★★★ THE DELIVERABLE.**  `Exercise/SPECS.md` §4 as an inhabitant of the spec record —
+modulo exactly the obligations above, and nothing else.  A FAMILY indexed by the address width and
+the table (residual (a)); every one of the five categories is a FIELD. -/
+noncomputable def lookupSpec (d : Nat) (tbl : List Nat) (h : LookupObligations d tbl) :
+    GadgetSpec where
+  name          := "lookup"
+  prog          := lookupProg
+  genv          := lookupGenv
+  aenv          := lookupAenv tbl
+  fuel          := lookupFuel d
+  W             := lookupW d tbl
+  S             := lookupS d tbl
+  lowers        := h.lowers
+  loopsLive     := h.loopsLive
+  S_holds       := h.S_holds
+  A             := lookupA d tbl
+  A_holds       := h.A_holds
+  rknown        := lookupRknown d
+  rfuel         := lookupRfuel d
+  R_count       := lookupRcount d tbl
+  R_holds       := h.R_holds
+  R_depth       := lookupRdepth d tbl
+  R_depth_holds := h.R_depth_holds
+  N_moves       := lookupNmoves
+  N_moves_holds := h.N_moves_holds
+  N_false_at    := lookupNfalse
+  N_refuted     := lookup_N_refuted
+
+/-- **PROVED — THE SPEC CARRIES *THIS* CIRCUIT.**  By `rfl`, so no restatement can drift. -/
+theorem lookupSpec_prog (d : Nat) (tbl : List Nat) (h : LookupObligations d tbl) :
+    (lookupSpec d tbl h).prog = Exercise.Programs.lookup := rfl
+
+/-- **PROVED — AND *THIS* TABLE.**  `aenv` is a field, so the table is part of the spec rather than
+an assumption about an unnamed environment — the field `CircuitCert` has and `LoweringCert` needed
+(`Norm.lean:127`). -/
+theorem lookupSpec_aenv (d : Nat) (tbl : List Nat) (h : LookupObligations d tbl) :
+    (lookupSpec d tbl h).aenv = lookupAenv tbl := rfl
+
+/-- ⚠⚠ **NOT A PAYOFF — A CONDITIONAL WITH AN ANTECEDENT THIS FILE ARGUES IS UNSATISFIABLE.**
+
+At every `W`-admitted point the elaboration of `Exercise.Programs.lookup` lowers, does at least one
+operation, and satisfies `lookupS` — *given* `h : LookupObligations d tbl`.  ⚠ `LookupObligations`
+contains `S_holds`, which is UNPROVED, so `h` cannot be supplied today and this theorem (like
+`lookupSpec_prog` and `lookupSpec_aenv`) says nothing about the program.  It is kept because it
+type-checks the record's field shapes; it is NOT evidence.  ⚠ Three of the `#verify_clean` ACCEPTs
+below are these — a reader counting green marks is counting three vacuous conditionals
+(`bundle-inhabited-but-step-unsatisfiable`).  ⚠★ Until 2026-08-16 the antecedent was worse than
+unproved, it was REFUTED; that is fixed, and the honest word is now "unproved".  Corrected from
+"THE PAYOFF, FOR FREE" by adversarial review 2026-08-14. -/
+theorem lookupSpec_S_on_the_circuit (d : Nat) (tbl : List Nat) (h : LookupObligations d tbl)
+    (dim : Nat) (env : VarEnv) (hw : lookupW d tbl dim env) :
+    ∃ C : BaseCom dim,
+      (elabAt lookupGenv (lookupAenv tbl) (lookupFuel d env) env lookupProg).toBaseCom
+          (lookupAenv tbl) dim env 0 = some C
+        ∧ 0 < comOps C ∧ lookupS d tbl dim env C :=
+  GadgetSpec.S_on_the_circuit (lookupSpec d tbl h) dim env hw
+
+/-! ## §10. THE ∀-`d` READING, AND THE `#guard` SANITY CHECKS
+
+`#guard` at small scale is the sanity check the spec is NOT stated as (`SPEC_NORM.md` rule 1); the
+`def`s of §2–§7 are the claim. -/
+
+/-- ★ **THE ∀-`d` RESOURCE READING, RECOVERED BY QUANTIFYING OVER THE FAMILY.**  Residual (a) fixes
+`d` inside one record; this states what the family says.  ⚠ Its hypothesis is the whole family of
+`R_holds`, so it is not free — it is the shape a ∀-`d` proof must deliver. -/
+def lookup_R_count_at_every_d : Prop :=
+  ∀ (d : Nat) (tbl : List Nat), 1 ≤ d → tbl.length = 2 ^ d →
+    ∃ ce : CostExpr,
+      Circ.costSym (Circ.pevalAt lookupGenv (lookupAenv tbl) (lookupRknown d) (lookupRfuel d)
+        lookupProg) = some ce ∧ lookupRcount d tbl ce
+
+/-! ### §10a. The five obligations, named per `SPEC_NORM.md` §7.
+
+Each is the record's field type at Lookup's field values; a proof lane turns each `def … : Prop`
+into a `theorem` of the same name-stem. -/
+
+/-- **`lookup_W`** — the program lowers and does something at every `W`-admitted point, and no loop
+is empty.  ⚠ The second conjunct is vacuous here (residual (b)). -/
+def lookup_W (d : Nat) (tbl : List Nat) : Prop :=
+  ∀ (dim : Nat) (env : VarEnv), lookupW d tbl dim env →
+    (∃ C : BaseCom dim,
+        (elabAt lookupGenv (lookupAenv tbl) (lookupFuel d env) env lookupProg).toBaseCom
+          (lookupAenv tbl) dim env 0 = some C ∧ 0 < comOps C)
+      ∧ loopsRun (lookupAenv tbl) env
+          (elabAt lookupGenv (lookupAenv tbl) (lookupFuel d env) env lookupProg) = true
+
+/-- **`lookup_S`** — the coherent load, on the program's own lowering.  ⚠ OPEN: proved at the demo
+point (`lookup_S_holds_at_demo`), and FALSE of the superseded program (`lookupOLD_S_false_at_demo`). -/
+def lookup_S (d : Nat) (tbl : List Nat) : Prop :=
+  ∀ (dim : Nat) (env : VarEnv), lookupW d tbl dim env → ∀ C : BaseCom dim,
+    (elabAt lookupGenv (lookupAenv tbl) (lookupFuel d env) env lookupProg).toBaseCom
+      (lookupAenv tbl) dim env 0 = some C → lookupS d tbl dim env C
+
+/-- **`lookup_A`** — the unary ancillas are clean, and the held control wire is honestly NOT. -/
+def lookup_A (d : Nat) (tbl : List Nat) : Prop :=
+  ∀ (dim : Nat) (env : VarEnv), lookupW d tbl dim env → lookupA d tbl dim env
+
+/-- **`lookup_R_count`** — the record's `R_holds` shape: one symbolic expression, the closed form of
+§6 at every word width and every layout. -/
+def lookup_R_count (d : Nat) (tbl : List Nat) : Prop :=
+  ∃ ce : CostExpr,
+    Circ.costSym (Circ.pevalAt lookupGenv (lookupAenv tbl) (lookupRknown d) (lookupRfuel d)
+      lookupProg) = some ce ∧ lookupRcount d tbl ce
+
+/-- **`lookup_R_depth`** — depth equals the Toffoli count; no layer holds two gates. -/
+def lookup_R_depth (d : Nat) (tbl : List Nat) : Prop := lookupRdepth d tbl
+
+/-- **`lookup_N`** — a state the gadget moves, AND all five named configurations are false. -/
+def lookup_N : Prop := lookupNmoves ∧ ¬ lookupNfalse
+
+/-- ★★★ **PROVED — HALF OF `lookup_N` IS CLOSED, AND THE OTHER HALF IS NAMED.**
+
+`lookup_N` is a conjunction and exactly one conjunct is still owed.  Stating that as an `Iff` rather
+than leaving it to be re-derived is what stops the `N` line from reading as one undifferentiated
+obligation: `lookup_N_refuted` (§8) discharges the whole `N_false_at` half outright, so `lookup_N` is
+`lookupNmoves` and nothing else.
+
+⚠ This does NOT make `N` cheap.  `lookupNmoves` is the semantic half — it asserts an `outcomeProb` of
+`0` on one input and `1` on another, on the real lowering — and it is the half that needs `c_eval`.
+The point of the `Iff` is that the two halves have completely different costs and the conjunction hid
+that. -/
+theorem lookup_N_iff_moves : lookup_N ↔ lookupNmoves :=
+  ⟨fun h => h.1, fun h => ⟨h, lookup_N_refuted⟩⟩
+
+/-! ### §10a-bis. ⚠⚠★★★★★★ THE RELEASE REPAIR, AND ITS ATTRIBUTABLE NEGATIVE CONTROL
+
+★★ **THIS SECTION USED TO BE THE REFUTATION OF `lookup_S`.  IT IS NOW THE CONTROL THAT MAKES THE
+REPAIR ATTRIBUTABLE.**  Nothing here is weaker than it was: every theorem the refutation proved is
+still proved, at the same configuration, with the same mechanism — but about
+`lookupProgOLD`, the program `Exercise/programs/Lookup.qprog` shipped until 2026-08-16, rather than
+about the one it ships now.
+
+## WHICH WAS WRONG, THE SPEC OR THE PROGRAM — AND WHY
+
+`lookupS` (§4) is the COHERENT load.  It is the RIGHT specification and it was NOT weakened:
+
+* A QROM read that is only correct per-address is a CLASSICAL table lookup, and the unary-iteration
+  construction of Babbush et al. / GE2021 exists precisely to make the read coherent — the address
+  register is in superposition at every call site in `Gidney2025Paper.lean` and
+  `GE2021Paper.lean`.  A spec that dropped the cross terms would be satisfied by a loader that
+  measured the address first, which is the very thing the construction is designed not to do.
+  `lookup_S_classical` (§4) is that weaker reading, kept unproved and unused so the substitution
+  cannot happen silently.
+* The Z-basis `Circ.mz` release is ALSO not paper-faithful.  The paper GE2021 cites for the
+  AND-uncompute is Gidney 2018 (arXiv:1709.06648), whose release is the **X-basis** measurement plus
+  a classically-controlled `CZ` — exactly `unaryQROMSegCoh`.  So the shipped program was not "a
+  faithful program failing an over-strong spec"; it was an UNFAITHFUL program.
+* The repo had already made the same call once, on the same defect class, with owner authorisation:
+  `measAdder`'s release was corrected from `Circ.mz` to `measANDNRelease` on 2026-08-14, and the
+  superseded Z-basis form survives only as `zBasisReleaseOLD`.  Lookup was the uncorrected instance.
+
+⇒ **THE PROGRAM WAS WRONG.**  `Exercise/programs/Lookup.qprog` now calls `unaryQROMCoh` /
+`unaryQROMSegCoh` — the SAME recursion, the SAME leaf, the SAME twelve parameters, and Gidney's
+X-basis measured AND-uncompute in place of `Circ.mz`.  ⚠ **NO FROZEN FILE WAS EDITED**: both
+gadgets already existed in `FormalRV/Shor/Program/GidneyPrograms.lean`, shipped 2026-07-30 for
+exactly this repair, so the change is one word in the `.qprog` source and its two surface ports.
+
+⚠ **AND ONE RESOURCE LINE DID MOVE, AS §11 item 1 predicted.**  The release goes from
+`measure ; cif (X)` (1 Clifford) to `H ; measure ; cif (H ; CX ; H ; X)` (5 Clifford), so the
+per-node Clifford tally goes `3 → 7` and `lookupCost.cliff` is now `7(2^d − 1) + 1 + Σ popcount`.
+`t`, `toff`, `rot`, `meas`, `toffoliDepth` and `maxLayerWidth ≤ 1` are all UNCHANGED — measured, not
+assumed (§10b).  The elaboration fuel also moved, `6d + 7 → 6d + 10`, because the release body is
+longer; §10b pins the new measured minima (`6, 16, 22, 28`) from both sides.
+
+## WHAT THIS SECTION STILL PROVES, AND WHY IT MUST
+
+A repair that deletes its own evidence is unfalsifiable.  So the old object is KEPT, by name, and
+every step of the old refutation is re-run against it:
+
+1. `demoComOLD_is_the_lowering` (`rfl`) — the OLD canonical path's own output.
+2. `oldRelease_reads_the_address` — its reversible prefix's own `c_eval` leaves wire `1` holding the
+   ADDRESS BIT.  ★ 2026-08-16: restated on `c_eval` (it used to be a bare `dSem` equation); `dSem`
+   now occurs ONLY as the label on the RHS of `demoPreOLD_channel` / `constPreOLD_channel`, which is
+   the sanctioned label-function pattern, so this section asserts no second semantics.
+3. `oldCross_block_dies` — ∀ two labels disagreeing there, the OLD channel sends `|g⟩⟨h|` to `0`.
+4. `oldChannel_is_the_mixture` — ⇒ the OLD program outputs a rank-TWO mixture.
+5. `lookupOLD_S_false_at_demo` / `lookupOLD_S_false_at_a_constant_table` — ⇒ `lookup_S_OLD` is FALSE,
+   at the file's own admissible configuration and at a CONSTANT table, so the defect is the release
+   and not the data.
+
+⇒ Read together with §10a-ter's `lookup_S_holds_at_demo`, this is an ATTRIBUTABLE repair: ONE spec,
+ONE configuration, TWO programs differing in ONE gadget name, and the spec separates them.
+
+⚠ **WHAT IS STILL NOT PROVED.**  `lookup_S d tbl` in full (∀ `dim`, ∀ layout, ∀ `W`, ∀ `d`) is NOT
+proved, and `LookupObligations` is NOT inhabited — see §11 item 1.  The two theorems
+`lookupObligations_false_at_demo` and `lookupObligations_false_at_constant_table` are GONE, because
+they were about the shipped program's `S_holds` and are no longer true of it; what replaces them is
+not a proof of the bundle but the honest statement that the blocker they recorded has been removed.
+-/
+
+section ReleaseControl
+
+open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf dRev_pair_channel
+  mzChan_kills_disagreeing_blocks)
+open FormalRV.Shor.ProgramAdapters.CircMzFragment (dRev dFrag dSem dSafeB dSafe_of_dSafeB
+  dFrag_channel_dSem)
+open FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge (mzChan)
+open FormalRV.Framework.BaseCom (c_eval_add c_eval_smul)
+
+/-- ⚠★★★★★ **THE SUPERSEDED PROGRAM.**  `Exercise.Programs.lookup` exactly as it stood until
+2026-08-16: the same `X(ctrl)` and the same ten arguments, calling the Z-basis-release gadget
+`unaryQROM` instead of `unaryQROMCoh`.  Written out here rather than cited, so the negative control
+below is a theorem about an object that exists in this file. -/
+def lookupProgOLD : Circ :=
+  Circ.seq (Circ.X (GExpr.var "ctrl"))
+    (Circ.call "unaryQROM"
+      [GExpr.var "d", GExpr.var "W", GExpr.var "addrBase", GExpr.var "ancBase",
+       GExpr.var "posBase", GExpr.var "posStride", GExpr.var "ctrl", GExpr.lit 0, GExpr.lit 0,
+       GExpr.var "cb"] MapExpr.idM) 
+
+/-- ★★★ **PROVED — THE TWO PROGRAMS DIFFER IN EXACTLY ONE TOKEN, THE GADGET NAME.**  `rfl` on the
+shipped side, so this is not a description of the repair — it IS the repair, and a drift in
+`Lookup.qprog` breaks it.  ⇒ every difference the theorems below detect is attributable to the
+ancilla release and to nothing else. -/
+theorem lookupProg_is_lookupProgOLD_with_the_coherent_release :
+    lookupProg = Circ.seq (Circ.X (GExpr.var "ctrl"))
+        (Circ.call "unaryQROMCoh"
+          [GExpr.var "d", GExpr.var "W", GExpr.var "addrBase", GExpr.var "ancBase",
+           GExpr.var "posBase", GExpr.var "posStride", GExpr.var "ctrl", GExpr.lit 0, GExpr.lit 0,
+           GExpr.var "cb"] MapExpr.idM)
+      ∧ lookupProgOLD ≠ lookupProg := by
+  refine ⟨rfl, ?_⟩
+  intro h
+  exact absurd (congrArg (fun c => decide (c = lookupProgOLD)) h) (by decide)
+
+/-- The OLD elaborate, at the same fuel law as the shipped one. -/
+def lookupElabOLD (tbl : List Nat) (d W addrBase ancBase posBase posStride ctrl : Nat) : Circ :=
+  elabAt lookupGenv (lookupAenv tbl) (6 * d + 10)
+    (lookupEnv d W addrBase ancBase posBase posStride ctrl) lookupProgOLD
+
+/-- …and its lowering. -/
+noncomputable def lookupLowerOLD (tbl : List Nat)
+    (dim d W addrBase ancBase posBase posStride ctrl : Nat) : Option (BaseCom dim) :=
+  (lookupElabOLD tbl d W addrBase ancBase posBase posStride ctrl).toBaseCom
+    (lookupAenv tbl) dim (lookupEnv d W addrBase ancBase posBase posStride ctrl) 0
+
+/-- **`lookup_S` READ AT THE OLD PROGRAM** — the shipped `def` of §10a with `lookupProg` replaced by
+`lookupProgOLD` and NOTHING else changed.  `lookupS` itself is untouched: the spec is the same
+object on both sides of the control. -/
+def lookup_S_OLD (d : Nat) (tbl : List Nat) : Prop :=
+  ∀ (dim : Nat) (env : VarEnv), lookupW d tbl dim env → ∀ C : BaseCom dim,
+    (elabAt lookupGenv (lookupAenv tbl) (lookupFuel d env) env lookupProgOLD).toBaseCom
+      (lookupAenv tbl) dim env 0 = some C → lookupS d tbl dim env C
+
+
+/-! #### The `d = 1`, `tbl = demoTbl` configuration -/
+
+/-- The demo elaborate's REVERSIBLE PREFIX — everything up to the release's `measure`.  Written out
+rather than cited, and pinned to the elaborator by `demoPreComOLD_is_the_lowering`.  It is the term
+`Exercise/Spec/Lookup.lean`'s own `#eval` of `lookupElabOLD demoTbl 1 1 0 1 2 1 3` prints, minus its
+last two nodes: `X ctrl ; CCX ctrl addr anc ; (skip ; CX anc pos) ; CX ctrl anc ; (skip ; skip) ;
+CX ctrl anc`. -/
+def demoPreOLD : Circ :=
+  Circ.seq (Circ.X (GExpr.lit 3))
+    (Circ.seq (Circ.CCX (GExpr.lit 3) (GExpr.lit 0) (GExpr.lit 1))
+      (Circ.seq (Circ.seq Circ.skip (Circ.CX (GExpr.lit 1) (GExpr.lit 2)))
+        (Circ.seq (Circ.CX (GExpr.lit 3) (GExpr.lit 1))
+          (Circ.seq (Circ.seq Circ.skip Circ.skip)
+            (Circ.CX (GExpr.lit 3) (GExpr.lit 1))))))
+
+/-- Its lowering. -/
+noncomputable def demoPreComOLD : BaseCom 4 :=
+  Com.useq (Com.embedU (BaseUCom.X 3))
+    (Com.useq (Com.embedU (BaseUCom.CCX 3 0 1))
+      (Com.useq (Com.useq Com.cskip (Com.embedU (BaseUCom.CNOT 1 2)))
+        (Com.useq (Com.embedU (BaseUCom.CNOT 3 1))
+          (Com.useq (Com.useq Com.cskip Com.cskip)
+            (Com.embedU (BaseUCom.CNOT 3 1))))))
+
+/-- ★ **THE WHOLE LOWERED PROGRAM AT THE DEMO POINT.**  The last two nodes are the release: a bare
+`Com.meas` (the `Circ.measure`) and a `Com.meas … (X 1) … cskip` (the `Circ.cif`), both on wire
+`1 = ancBase`. -/
+noncomputable def demoComOLD : BaseCom 4 :=
+  Com.useq (Com.embedU (BaseUCom.X 3))
+    (Com.useq (Com.embedU (BaseUCom.CCX 3 0 1))
+      (Com.useq (Com.useq Com.cskip (Com.embedU (BaseUCom.CNOT 1 2)))
+        (Com.useq (Com.embedU (BaseUCom.CNOT 3 1))
+          (Com.useq (Com.useq Com.cskip Com.cskip)
+            (Com.useq (Com.embedU (BaseUCom.CNOT 3 1))
+              (Com.useq (Com.meas 1 Com.cskip Com.cskip)
+                (Com.meas 1 (Com.embedU (BaseUCom.X 1)) Com.cskip)))))))
+
+/-- **PROVED — `demoComOLD` IS THE CANONICAL PATH'S OWN OUTPUT.**  By `rfl` on `elab → lower`, so the
+refutation below is about the shipped lowering and not a transcription of it. -/
+theorem demoComOLD_is_the_lowering : lookupLowerOLD demoTbl 4 1 1 0 1 2 1 3 = some demoComOLD := rfl
+
+/-- **PROVED — and so is the prefix.** -/
+theorem demoPreComOLD_is_the_lowering :
+    demoPreOLD.toBaseCom (lookupAenv demoTbl) 4 demoEnv 0 = some demoPreComOLD := rfl
+
+/-- **PROVED — THE SPLIT IS DEFINITIONAL.**  `c_eval` of a `useq` is composition, so the program's
+channel IS the release cell after the prefix's.  No associativity lemma and no re-bracketing of the
+lowered term: `rfl`. -/
+theorem demoComOLD_splits (ρ : DensityMat 4) :
+    c_eval demoComOLD ρ = c_eval (mzChan 4 1) (c_eval demoPreComOLD ρ) := rfl
+
+/-- ★★ **BIT-LEVEL INJECTIVITY OF `pureOf`, BELOW THE WIDTH.**  The contrapositive of the shipped
+`RecordedRelease.pureOf_ne_of_bit`, which is why it is four lines and not a re-proof.  ⇒ a `c_eval`
+equation `c_eval C (pureOf dim f) = pureOf dim φ` PINS `φ` on every wire the register has, so a
+statement about `φ` is a statement about the channel and not about a label function. -/
+theorem pureOf_bit_eq {dim w : Nat} (hw : w < dim) {φ ψ : Nat → Bool}
+    (h : pureOf dim φ = pureOf dim ψ) : φ w = ψ w := by
+  cases hφ : φ w <;> cases hψ : ψ w
+  · rfl
+  · exact absurd h.symm
+      (FormalRV.Shor.ProgramAdapters.RecordedRelease.pureOf_ne_of_bit dim w hw φ ψ hφ hψ)
+  · exact absurd h
+      (FormalRV.Shor.ProgramAdapters.RecordedRelease.pureOf_ne_of_bit dim w hw ψ φ hψ hφ)
+  · rfl
+
+/-- ★★★ **THE PREFIX'S CHANNEL, WITH ITS OUTPUT LABEL ON THE RIGHT-HAND SIDE.**  `dFrag_channel_dSem`
+instantiated at `demoPreOLD` and transported along `demoPreComOLD_is_the_lowering`.
+
+★ THIS IS THE ONLY PLACE `dSem` MAY APPEAR: as the label function on the RHS of a `c_eval` equation,
+exactly the sanctioned pattern (`applyNat` is used the same way everywhere else in this tree).  Every
+statement below is phrased on `c_eval` and quantifies its label, so no second semantics is asserted
+about the superseded program — the refutation lives entirely on `elabAt → toBaseCom → c_eval`. -/
+theorem demoPreOLD_channel (f : Nat → Bool) :
+    c_eval demoPreComOLD (pureOf 4 f)
+      = pureOf 4 (dSem (lookupAenv demoTbl) 0 demoPreOLD demoEnv f) := by
+  obtain ⟨C, hC, hd⟩ :=
+    dFrag_channel_dSem 4 (by norm_num) demoPreOLD rfl (lookupAenv demoTbl) demoEnv 0
+      (dSafe_of_dSafeB rfl)
+  have hCe : C = demoPreComOLD := Option.some.inj (hC.symm.trans demoPreComOLD_is_the_lowering)
+  subst hCe
+  exact hd f
+
+/-- ⚠★★★★★ **PROVED — THE MEASURED WIRE HOLDS THE ADDRESS BIT, SEMANTICALLY.**
+
+`lookup_release_measures_the_address` (§8) showed the measured wire is the target of a `CCX` whose
+controls are `(ctrl, addrBase)`.  This is the other half: the reversible prefix's own CHANNEL, on the
+two address branches, lands on a basis state whose wire `1` is `false` on `|addr = 0⟩` and `true` on
+`|addr = 1⟩`.  ⇒ what the `Circ.mz` measures is the address.
+
+★ Stated on `c_eval` with the output label EXISTENTIALLY quantified: `pureOf_bit_eq` shows the
+equation pins `φ 1`, so this is neither weaker nor a claim on a second rail.  (It used to read
+`dSem … 1 = false ∧ dSem … 1 = true`, a bare label equation with no `c_eval` in it.) -/
+theorem oldRelease_reads_the_address :
+    (∃ φ : Nat → Bool, c_eval demoPreComOLD (pureOf 4 (demoIn 0)) = pureOf 4 φ ∧ φ 1 = false)
+      ∧ (∃ φ : Nat → Bool,
+            c_eval demoPreComOLD (pureOf 4 (demoIn 1)) = pureOf 4 φ ∧ φ 1 = true) :=
+  ⟨⟨_, demoPreOLD_channel (demoIn 0), rfl⟩, ⟨_, demoPreOLD_channel (demoIn 1), rfl⟩⟩
+
+/-- ★★★★★★ **PROVED — THE PROGRAM ANNIHILATES EVERY CROSS-BRANCH BLOCK THAT DISAGREES ON THE
+RELEASED WIRE.**  ∀ two labels `g`, `h`: if the prefix leaves them differing on wire `1`, the whole
+channel sends `|g⟩⟨h|` to `0`.
+
+★ Assembled from two shipped theorems, no new induction: `dRev_pair_channel` (the prefix is `dRev`,
+so it carries a pair to a pair with a unit phase) and `mzChan_kills_disagreeing_blocks` (the release
+cell kills a disagreeing block).  ⚠ Not vacuous: `oldRelease_reads_the_address` exhibits a pair
+satisfying the hypothesis, and it is the pair the coherent load is about.
+
+★ The disagreement hypothesis is stated on the PREFIX'S OWN `c_eval` EQUATION — `φg`/`φh` are the
+labels that equation produces, and `pureOf_bit_eq` pins them — so the statement never leaves
+`elabAt → toBaseCom → c_eval`.  Equivalent to the old `dSem …  ≠ dSem …` form (`demoPreOLD_channel`
+supplies the two equations for EVERY `g`, `h`), so nothing is weakened. -/
+theorem oldCross_block_dies (g h φg φh : Nat → Bool)
+    (hg : c_eval demoPreComOLD (pureOf 4 g) = pureOf 4 φg)
+    (hh : c_eval demoPreComOLD (pureOf 4 h) = pureOf 4 φh)
+    (hne : φg 1 ≠ φh 1) :
+    c_eval demoComOLD (f_to_vec 4 g * (f_to_vec 4 h)ᴴ) = 0 := by
+  rw [pureOf_bit_eq (dim := 4) (w := 1) (by norm_num) (hg.symm.trans (demoPreOLD_channel g)),
+    pureOf_bit_eq (dim := 4) (w := 1) (by norm_num) (hh.symm.trans (demoPreOLD_channel h))] at hne
+  obtain ⟨Cp, ω, hCp, _hmod, hEq⟩ :=
+    dRev_pair_channel 4 (by norm_num) demoPreOLD rfl (lookupAenv demoTbl) demoEnv 0
+      (dSafe_of_dSafeB rfl)
+  have hCpe : Cp = demoPreComOLD := Option.some.inj (hCp.symm.trans demoPreComOLD_is_the_lowering)
+  subst hCpe
+  show c_eval demoComOLD (outerOf 4 g h) = 0
+  rw [demoComOLD_splits, hEq g h, c_eval_smul,
+    mzChan_kills_disagreeing_blocks 4 1 (by norm_num) _ _ hne, smul_zero]
+
+/-- The ideal load at address `k`, at the demo point — `lookupS`'s own `loadAt`, named. -/
+def demoLoad (k : Nat) : Nat → Bool := loadAt demoTbl 1 1 0 2 1 3 k (fun _ => false)
+
+/-- The two ideal outputs are DIFFERENT basis states — the address band still reads `k`.  (`1` is
+`|0001⟩` = `ctrl` alone; `11` is `|1011⟩` = `addr`, `pos`, `ctrl`.) -/
+theorem demoLoad_indices :
+    funbool_to_nat 4 (demoLoad 0) = 1 ∧ funbool_to_nat 4 (demoLoad 1) = 11 := ⟨rfl, rfl⟩
+
+/-- ★★★★★★ **PROVED — WHAT THE PROGRAM ACTUALLY DOES TO THE TWO-ADDRESS SUPERPOSITION: IT OUTPUTS
+THE MIXTURE.**
+
+On `|0,y⟩ + |1,y⟩` the channel gives `|0, y⊕T[0]⟩⟨0, y⊕T[0]| + |1, y⊕T[1]⟩⟨1, y⊕T[1]|` — the two
+loaded branches with the RIGHT labels and the RIGHT weights, and with the two cross terms GONE.
+
+⇒ The gadget is not wrong about the DATA; it is wrong about the COHERENCE, which is the whole
+content of §4's `S`.  ★ This is the first statement in this file that is about the program's
+semantics rather than about the shape of an obligation (§11 item 5).
+
+★ The diagonal half is `CircMzFragment.dFrag_channel_dSem` (the whole elaborate is `dFrag`, release
+included); the off-diagonal half is `oldCross_block_dies`; linearity is `c_eval_add`. -/
+theorem oldChannel_is_the_mixture :
+    c_eval demoComOLD (pureVec 4 (inVec 4 1 0 (fun _ => (1:ℂ)) (fun _ => false)))
+      = pureOf 4 (demoLoad 0) + pureOf 4 (demoLoad 1) := by
+  obtain ⟨C, hC, hdiag⟩ :=
+    dFrag_channel_dSem 4 (by norm_num) (lookupElabOLD demoTbl 1 1 0 1 2 1 3) rfl
+      (lookupAenv demoTbl) demoEnv 0 (dSafe_of_dSafeB rfl)
+  have hCe : C = demoComOLD := Option.some.inj (hC.symm.trans demoComOLD_is_the_lowering)
+  subst hCe
+  have hin : inVec 4 1 0 (fun _ => (1:ℂ)) (fun _ => false)
+      = f_to_vec 4 (demoIn 0) + f_to_vec 4 (demoIn 1) := by
+    show ∑ k ∈ Finset.range (2 ^ 1), (1:ℂ) • f_to_vec 4 (demoIn k) = _
+    rw [show (2:Nat) ^ 1 = 1 + 1 from rfl, Finset.sum_range_succ, Finset.sum_range_one,
+      one_smul, one_smul]
+  have hexp : pureVec 4 (f_to_vec 4 (demoIn 0) + f_to_vec 4 (demoIn 1))
+      = (f_to_vec 4 (demoIn 0) * (f_to_vec 4 (demoIn 0))ᴴ
+          + f_to_vec 4 (demoIn 0) * (f_to_vec 4 (demoIn 1))ᴴ)
+        + (f_to_vec 4 (demoIn 1) * (f_to_vec 4 (demoIn 0))ᴴ
+          + f_to_vec 4 (demoIn 1) * (f_to_vec 4 (demoIn 1))ᴴ) := by
+    show (f_to_vec 4 (demoIn 0) + f_to_vec 4 (demoIn 1))
+        * (f_to_vec 4 (demoIn 0) + f_to_vec 4 (demoIn 1))ᴴ = _
+    rw [Matrix.conjTranspose_add, Matrix.add_mul, Matrix.mul_add, Matrix.mul_add]
+  have hd0 : c_eval demoComOLD (f_to_vec 4 (demoIn 0) * (f_to_vec 4 (demoIn 0))ᴴ)
+      = pureOf 4 (demoLoad 0) := hdiag (demoIn 0)
+  have hd1 : c_eval demoComOLD (f_to_vec 4 (demoIn 1) * (f_to_vec 4 (demoIn 1))ᴴ)
+      = pureOf 4 (demoLoad 1) := hdiag (demoIn 1)
+  obtain ⟨φ0, hφ0, hb0⟩ := oldRelease_reads_the_address.1
+  obtain ⟨φ1, hφ1, hb1⟩ := oldRelease_reads_the_address.2
+  have hc1 : c_eval demoComOLD (f_to_vec 4 (demoIn 0) * (f_to_vec 4 (demoIn 1))ᴴ) = 0 :=
+    oldCross_block_dies _ _ φ0 φ1 hφ0 hφ1 (by simp [hb0, hb1])
+  have hc2 : c_eval demoComOLD (f_to_vec 4 (demoIn 1) * (f_to_vec 4 (demoIn 0))ᴴ) = 0 :=
+    oldCross_block_dies _ _ φ1 φ0 hφ1 hφ0 (by simp [hb0, hb1])
+  rw [hin, hexp, c_eval_add, c_eval_add, c_eval_add, hd0, hd1, hc1, hc2, add_zero, zero_add]
+
+/-- ⚠⚠★★★★★★ **PROVED — THE SUPERSEDED LOWERING FAILS `lookupS`.**
+
+The shipped `def` of §10a, negated, at the file's own admissible configuration
+(`lookupW_is_inhabited`).  Nothing is weakened: `lookupS` is applied at `α ≡ 1` — the two-address
+superposition — and its right-hand side is `pureVec` of a SUM, a rank-one operator whose `(1, 11)`
+entry is `1`.  `oldChannel_is_the_mixture` says the left-hand side is the mixture, whose `(1, 11)`
+entry is `0`.
+
+⇒ `LookupObligations.S_holds` is not merely undischarged, it is UNDISCHARGEABLE, and `lookupSpec`
+could never have been applied at this `(d, tbl)` while `unaryQROM` was the gadget.  ★ That is the
+negative half of `the_release_is_exactly_what_S_separates`; the positive half is
+`lookup_S_holds_at_demo`. -/
+theorem lookupS_fails_at_the_old_lowering : ¬ lookupS 1 demoTbl 4 demoEnv demoComOLD := by
+  intro hS
+  have hspec := hS 1 0 1 2 1 3 rfl lookupW_is_inhabited.1
+  have hclean : cleanInput 1 1 3 (fun _ => false) := ⟨fun _ _ => rfl, rfl⟩
+  have hout : outVec demoTbl 4 1 1 0 2 1 3 (fun _ => (1:ℂ)) (fun _ => false)
+      = f_to_vec 4 (demoLoad 0) + f_to_vec 4 (demoLoad 1) := by
+    show ∑ k ∈ Finset.range (2 ^ 1), (1:ℂ) • f_to_vec 4 (demoLoad k) = _
+    rw [show (2:Nat) ^ 1 = 1 + 1 from rfl, Finset.sum_range_succ, Finset.sum_range_one,
+      one_smul, one_smul]
+  have e := hspec (fun _ => (1:ℂ)) (fun _ => false) hclean
+  rw [oldChannel_is_the_mixture, hout] at e
+  have hentry := congrFun (congrFun e (⟨1, by norm_num⟩ : Fin (2 ^ 4)))
+    (⟨11, by norm_num⟩ : Fin (2 ^ 4))
+  simp only [pureOf, pureVec, Matrix.add_apply, Matrix.mul_apply, Matrix.conjTranspose_apply,
+    Fin.sum_univ_one, f_to_vec_apply, demoLoad_indices.1, demoLoad_indices.2] at hentry
+  norm_num at hentry
+
+/-- **PROVED — …and therefore the OLD PROGRAM fails `lookup_S`'s own shape.**  One line, because the
+work is in `lookupS_fails_at_the_old_lowering`: the OLD lowering at the demo point is
+`demoComOLD_is_the_lowering`, so the `∀ C` of `lookup_S_OLD` is instantiated at it. -/
+theorem lookupOLD_S_false_at_demo : ¬ lookup_S_OLD 1 demoTbl :=
+  fun hS => lookupS_fails_at_the_old_lowering
+    (hS 4 demoEnv lookupW_is_inhabited.2 demoComOLD rfl)
+
+/-- **PROVED — …and therefore the FAMILY reading is false too.**  Residual (a) makes `lookupSpec` a
+family indexed by `(d, tbl)`; one false member refutes the family. -/
+theorem lookupOLD_S_not_universal :
+    ¬ ∀ (d : Nat) (tbl : List Nat), 1 ≤ d → tbl.length = 2 ^ d → lookup_S_OLD d tbl :=
+  fun h => lookupOLD_S_false_at_demo (h 1 demoTbl (le_refl 1) rfl)
+
+/-! #### ⚠ AND IT IS NOT THE TABLE'S FAULT — the same refutation at a CONSTANT table -/
+
+/-- `T[0] = T[1] = 1`: the loaded WORD does not depend on the address at all. -/
+def constTbl : List Nat := [1, 1]
+
+/-- ★ The constant table is `W`-admissible at the same layout, so the refutation below is not
+reached through a refused configuration. -/
+theorem constW_is_inhabited :
+    LookupW constTbl 4 1 1 0 1 2 1 3 ∧ lookupW 1 constTbl 4 demoEnv :=
+  have h : LookupW constTbl 4 1 1 0 1 2 1 3 :=
+    { hd := by omega, hW := by omega, hlen := by norm_num [constTbl]
+    , hword := by
+        intro k hk
+        interval_cases k <;> norm_num [constTbl]
+    , hstride := by omega, hanc := by omega, hpos := by omega, hctrl := by omega
+    , hdim := by omega }
+  ⟨h, ⟨1, 0, 1, 2, 1, 3, rfl, h⟩⟩
+
+/-- The constant table's prefix — the `k = 0` leaf now emits a `CX` too, and that is the only
+difference from `demoPreOLD`. -/
+def constPreOLD : Circ :=
+  Circ.seq (Circ.X (GExpr.lit 3))
+    (Circ.seq (Circ.CCX (GExpr.lit 3) (GExpr.lit 0) (GExpr.lit 1))
+      (Circ.seq (Circ.seq Circ.skip (Circ.CX (GExpr.lit 1) (GExpr.lit 2)))
+        (Circ.seq (Circ.CX (GExpr.lit 3) (GExpr.lit 1))
+          (Circ.seq (Circ.seq Circ.skip (Circ.CX (GExpr.lit 1) (GExpr.lit 2)))
+            (Circ.CX (GExpr.lit 3) (GExpr.lit 1))))))
+
+noncomputable def constPreComOLD : BaseCom 4 :=
+  Com.useq (Com.embedU (BaseUCom.X 3))
+    (Com.useq (Com.embedU (BaseUCom.CCX 3 0 1))
+      (Com.useq (Com.useq Com.cskip (Com.embedU (BaseUCom.CNOT 1 2)))
+        (Com.useq (Com.embedU (BaseUCom.CNOT 3 1))
+          (Com.useq (Com.useq Com.cskip (Com.embedU (BaseUCom.CNOT 1 2)))
+            (Com.embedU (BaseUCom.CNOT 3 1))))))
+
+noncomputable def constComOLD : BaseCom 4 :=
+  Com.useq (Com.embedU (BaseUCom.X 3))
+    (Com.useq (Com.embedU (BaseUCom.CCX 3 0 1))
+      (Com.useq (Com.useq Com.cskip (Com.embedU (BaseUCom.CNOT 1 2)))
+        (Com.useq (Com.embedU (BaseUCom.CNOT 3 1))
+          (Com.useq (Com.useq Com.cskip (Com.embedU (BaseUCom.CNOT 1 2)))
+            (Com.useq (Com.embedU (BaseUCom.CNOT 3 1))
+              (Com.useq (Com.meas 1 Com.cskip Com.cskip)
+                (Com.meas 1 (Com.embedU (BaseUCom.X 1)) Com.cskip)))))))
+
+theorem constComOLD_is_the_lowering : lookupLowerOLD constTbl 4 1 1 0 1 2 1 3 = some constComOLD := rfl
+
+theorem constPreComOLD_is_the_lowering :
+    constPreOLD.toBaseCom (lookupAenv constTbl) 4 demoEnv 0 = some constPreComOLD := rfl
+
+theorem constComOLD_splits (ρ : DensityMat 4) :
+    c_eval constComOLD ρ = c_eval (mzChan 4 1) (c_eval constPreComOLD ρ) := rfl
+
+/-- The constant-table prefix's channel, with its output label on the RHS — the `constTbl` twin of
+`demoPreOLD_channel`, and the only `dSem` occurrence on this arm. -/
+theorem constPreOLD_channel (f : Nat → Bool) :
+    c_eval constPreComOLD (pureOf 4 f)
+      = pureOf 4 (dSem (lookupAenv constTbl) 0 constPreOLD demoEnv f) := by
+  obtain ⟨C, hC, hd⟩ :=
+    dFrag_channel_dSem 4 (by norm_num) constPreOLD rfl (lookupAenv constTbl) demoEnv 0
+      (dSafe_of_dSafeB rfl)
+  have hCe : C = constPreComOLD := Option.some.inj (hC.symm.trans constPreComOLD_is_the_lowering)
+  subst hCe
+  exact hd f
+
+/-- ⚠★ **THE RELEASE STILL READS THE ADDRESS** — with a constant table the WORD is address-blind and
+the released ANCILLA is not, which is the whole point.  Stated on `c_eval`, as its demo twin. -/
+theorem oldConstRelease_reads_the_address :
+    (∃ φ : Nat → Bool, c_eval constPreComOLD (pureOf 4 (demoIn 0)) = pureOf 4 φ ∧ φ 1 = false)
+      ∧ (∃ φ : Nat → Bool,
+            c_eval constPreComOLD (pureOf 4 (demoIn 1)) = pureOf 4 φ ∧ φ 1 = true) :=
+  ⟨⟨_, constPreOLD_channel (demoIn 0), rfl⟩, ⟨_, constPreOLD_channel (demoIn 1), rfl⟩⟩
+
+theorem oldConstCross_block_dies (g h φg φh : Nat → Bool)
+    (hg : c_eval constPreComOLD (pureOf 4 g) = pureOf 4 φg)
+    (hh : c_eval constPreComOLD (pureOf 4 h) = pureOf 4 φh)
+    (hne : φg 1 ≠ φh 1) :
+    c_eval constComOLD (f_to_vec 4 g * (f_to_vec 4 h)ᴴ) = 0 := by
+  rw [pureOf_bit_eq (dim := 4) (w := 1) (by norm_num) (hg.symm.trans (constPreOLD_channel g)),
+    pureOf_bit_eq (dim := 4) (w := 1) (by norm_num) (hh.symm.trans (constPreOLD_channel h))] at hne
+  obtain ⟨Cp, ω, hCp, _hmod, hEq⟩ :=
+    dRev_pair_channel 4 (by norm_num) constPreOLD rfl (lookupAenv constTbl) demoEnv 0
+      (dSafe_of_dSafeB rfl)
+  have hCpe : Cp = constPreComOLD := Option.some.inj (hCp.symm.trans constPreComOLD_is_the_lowering)
+  subst hCpe
+  show c_eval constComOLD (outerOf 4 g h) = 0
+  rw [constComOLD_splits, hEq g h, c_eval_smul,
+    mzChan_kills_disagreeing_blocks 4 1 (by norm_num) _ _ hne, smul_zero]
+
+def constLoad (k : Nat) : Nat → Bool := loadAt constTbl 1 1 0 2 1 3 k (fun _ => false)
+
+/-- ★ The two ideal outputs STILL differ — at the ADDRESS wire, not at the word wire. -/
+theorem constLoad_indices :
+    funbool_to_nat 4 (constLoad 0) = 3 ∧ funbool_to_nat 4 (constLoad 1) = 11 := ⟨rfl, rfl⟩
+
+theorem oldConstChannel_is_the_mixture :
+    c_eval constComOLD (pureVec 4 (inVec 4 1 0 (fun _ => (1:ℂ)) (fun _ => false)))
+      = pureOf 4 (constLoad 0) + pureOf 4 (constLoad 1) := by
+  obtain ⟨C, hC, hdiag⟩ :=
+    dFrag_channel_dSem 4 (by norm_num) (lookupElabOLD constTbl 1 1 0 1 2 1 3) rfl
+      (lookupAenv constTbl) demoEnv 0 (dSafe_of_dSafeB rfl)
+  have hCe : C = constComOLD := Option.some.inj (hC.symm.trans constComOLD_is_the_lowering)
+  subst hCe
+  have hin : inVec 4 1 0 (fun _ => (1:ℂ)) (fun _ => false)
+      = f_to_vec 4 (demoIn 0) + f_to_vec 4 (demoIn 1) := by
+    show ∑ k ∈ Finset.range (2 ^ 1), (1:ℂ) • f_to_vec 4 (demoIn k) = _
+    rw [show (2:Nat) ^ 1 = 1 + 1 from rfl, Finset.sum_range_succ, Finset.sum_range_one,
+      one_smul, one_smul]
+  have hexp : pureVec 4 (f_to_vec 4 (demoIn 0) + f_to_vec 4 (demoIn 1))
+      = (f_to_vec 4 (demoIn 0) * (f_to_vec 4 (demoIn 0))ᴴ
+          + f_to_vec 4 (demoIn 0) * (f_to_vec 4 (demoIn 1))ᴴ)
+        + (f_to_vec 4 (demoIn 1) * (f_to_vec 4 (demoIn 0))ᴴ
+          + f_to_vec 4 (demoIn 1) * (f_to_vec 4 (demoIn 1))ᴴ) := by
+    show (f_to_vec 4 (demoIn 0) + f_to_vec 4 (demoIn 1))
+        * (f_to_vec 4 (demoIn 0) + f_to_vec 4 (demoIn 1))ᴴ = _
+    rw [Matrix.conjTranspose_add, Matrix.add_mul, Matrix.mul_add, Matrix.mul_add]
+  have hd0 : c_eval constComOLD (f_to_vec 4 (demoIn 0) * (f_to_vec 4 (demoIn 0))ᴴ)
+      = pureOf 4 (constLoad 0) := hdiag (demoIn 0)
+  have hd1 : c_eval constComOLD (f_to_vec 4 (demoIn 1) * (f_to_vec 4 (demoIn 1))ᴴ)
+      = pureOf 4 (constLoad 1) := hdiag (demoIn 1)
+  obtain ⟨φ0, hφ0, hb0⟩ := oldConstRelease_reads_the_address.1
+  obtain ⟨φ1, hφ1, hb1⟩ := oldConstRelease_reads_the_address.2
+  have hc1 : c_eval constComOLD (f_to_vec 4 (demoIn 0) * (f_to_vec 4 (demoIn 1))ᴴ) = 0 :=
+    oldConstCross_block_dies _ _ φ0 φ1 hφ0 hφ1 (by simp [hb0, hb1])
+  have hc2 : c_eval constComOLD (f_to_vec 4 (demoIn 1) * (f_to_vec 4 (demoIn 0))ᴴ) = 0 :=
+    oldConstCross_block_dies _ _ φ1 φ0 hφ1 hφ0 (by simp [hb0, hb1])
+  rw [hin, hexp, c_eval_add, c_eval_add, c_eval_add, hd0, hd1, hc1, hc2, add_zero, zero_add]
+
+/-- ⚠⚠★★★★★ **PROVED — `S` FAILS EVEN WHEN THE TABLE IS CONSTANT.**  `constTbl`'s two rows are
+equal, so the loaded word carries NO address information; the read is still address-DEPENDENT
+because the unary ancilla is, and it is the ancilla that is measured.
+
+⇒ The defect is the Z-basis release, not the data — and `lookupNmoves`' address-dependence is not
+what makes `S` fail. -/
+theorem lookupS_fails_at_the_old_lowering_const :
+    ¬ lookupS 1 constTbl 4 demoEnv constComOLD := by
+  intro hS
+  have hspec := hS 1 0 1 2 1 3 rfl constW_is_inhabited.1
+  have hclean : cleanInput 1 1 3 (fun _ => false) := ⟨fun _ _ => rfl, rfl⟩
+  have hout : outVec constTbl 4 1 1 0 2 1 3 (fun _ => (1:ℂ)) (fun _ => false)
+      = f_to_vec 4 (constLoad 0) + f_to_vec 4 (constLoad 1) := by
+    show ∑ k ∈ Finset.range (2 ^ 1), (1:ℂ) • f_to_vec 4 (constLoad k) = _
+    rw [show (2:Nat) ^ 1 = 1 + 1 from rfl, Finset.sum_range_succ, Finset.sum_range_one,
+      one_smul, one_smul]
+  have e := hspec (fun _ => (1:ℂ)) (fun _ => false) hclean
+  rw [oldConstChannel_is_the_mixture, hout] at e
+  have hentry := congrFun (congrFun e (⟨3, by norm_num⟩ : Fin (2 ^ 4)))
+    (⟨11, by norm_num⟩ : Fin (2 ^ 4))
+  simp only [pureOf, pureVec, Matrix.add_apply, Matrix.mul_apply, Matrix.conjTranspose_apply,
+    Fin.sum_univ_one, f_to_vec_apply, constLoad_indices.1, constLoad_indices.2] at hentry
+  norm_num at hentry
+
+/-- **PROVED — the OLD program fails `lookup_S_OLD` at the CONSTANT table too.** -/
+theorem lookupOLD_S_false_at_a_constant_table : ¬ lookup_S_OLD 1 constTbl :=
+  fun hS => lookupS_fails_at_the_old_lowering_const
+    (hS 4 demoEnv constW_is_inhabited.2 constComOLD rfl)
+
+end ReleaseControl
+
+/-! ### §10a-ter. ★★★★★★ THE REPAIR, PROVED — `lookupS` HOLDS OF THE SHIPPED PROGRAM AT THE
+DEMO POINT
+
+⚠⚠ **THIS IS THE FIRST THEOREM IN THE EXERCISE THAT SAYS THE LOOKUP PROGRAM IS *CORRECT*.**  §10a-bis
+proves the superseded program outputs a rank-TWO MIXTURE on the two-address superposition; this
+proves the shipped program outputs the RANK-ONE coherent load — the same `lookupS`, the same
+configuration, the same `α` and `f`, with nothing weakened and no reference circuit introduced.
+
+## THE MECHANISM, IN THE ORDER THE PROOF USES IT
+
+1. `demoCom_is_the_lowering` (`rfl`) — the canonical path's own output.  Its last three nodes are
+   `H 1`, a bare `measure 1`, and `meas 1 (H 0 ; CNOT 3 0 ; H 0 ; X 1) cskip`: the X-basis release.
+2. `demo_release_is_measStep` (`rfl`) — that release IS
+   `MeasuredRelease.measStep (lit 1) (czBody (lit 3) (lit 0))`, the term the frozen adapter column
+   already reasons about.  ⚠ This is the anti-lookalike anchor: `⨾` is `infixr`, so the
+   parenthesisation is load-bearing and `rfl` is what pins it.
+3. `demoRelease_c_equiv` — ⇒ by the shipped `andRelease_c_equiv_measANDUncompute`, the release is
+   `c_equiv` to `MeasuredANDUncompute.measANDUncompute 4 3 0 1`.  Nothing new is proved about it.
+4. `demoPrefix_transports_the_superposition` — the reversible prefix (`X 3`, `CCX 3 0 1`, the two
+   leaves, the two `CNOT 3 1`) carries `Σ_k α_k |g_k⟩` to `Σ_k α_k |π g_k⟩` with **no phase at all**:
+   each factor is `Com.embedU` of a PERMUTATION, so `f_to_vec_X_uc_eval` / `f_to_vec_CNOT_proved` /
+   `f_to_vec_CCX_proved` apply branch by branch and `conj_outer_product` lifts to the density.
+   ⚠ Deliberately NOT via `CircPairRail.dRev_superposition`: that theorem's per-branch coefficient
+   is an existential unit phase `ω (F x)`, and a phase that differs between the two address branches
+   would break exactly the equation being proved here.  The permutation route has coefficient `1` by
+   construction.
+5. `demoLab5_is_the_AND` — at the release the ancilla really does hold `ctrl ∧ addr` on every
+   branch, which is `measANDUncompute_perfect`'s hypothesis (and the reason the release is legal).
+6. `measANDUncompute_perfect` — ⇒ the ancilla is cleared with **every coefficient and every
+   cross-branch coherence intact**.
+7. `demoLab5_released_is_the_load` — and the resulting label is `loadAt`, §3's circuit-free ideal.
+   ∎
+
+★ Step 4 is where the OLD proof died: there the release was `Circ.mz`, a Z-basis measurement of a
+wire holding the ADDRESS, and `mzChan_kills_disagreeing_blocks` annihilated the cross terms.  Same
+prefix, same labels, same ideal — one gadget name apart.
+-/
+
+section CoherentRelease
+
+open FormalRV.Framework.BaseCom (c_equiv)
+open FormalRV.Shor.MeasuredANDUncompute (measANDUncompute measANDUncompute_perfect
+  conj_outer_product)
+open FormalRV.Shor.ProgramAdapters.GE2021UnlookupMeasuredRelease (measStep czBody
+  andRelease_c_equiv_measANDUncompute)
+
+/-- ★ **THE SHIPPED LOWERING AT THE DEMO POINT.**  Compare `demoComOLD`: the last three nodes are
+`H 1 ; measure 1 ; meas 1 (H 0 ; CNOT 3 0 ; H 0 ; X 1)` where the old one had
+`measure 1 ; meas 1 (X 1)`.  Everything before the release is IDENTICAL — literally
+`demoPreComOLD`. -/
+noncomputable def demoCom : BaseCom 4 :=
+  Com.useq (Com.embedU (BaseUCom.X 3))
+    (Com.useq (Com.embedU (BaseUCom.CCX 3 0 1))
+      (Com.useq (Com.useq Com.cskip (Com.embedU (BaseUCom.CNOT 1 2)))
+        (Com.useq (Com.embedU (BaseUCom.CNOT 3 1))
+          (Com.useq (Com.useq Com.cskip Com.cskip)
+            (Com.useq (Com.embedU (BaseUCom.CNOT 3 1))
+              (Com.useq (Com.embedU (BaseUCom.H 1))
+                (Com.useq (FormalRV.Framework.BaseCom.measure 1)
+                  (Com.meas 1
+                    (Com.useq
+                      (Com.useq (Com.embedU (BaseUCom.H 0))
+                        (Com.useq (Com.embedU (BaseUCom.CNOT 3 0)) (Com.embedU (BaseUCom.H 0))))
+                      (Com.embedU (BaseUCom.X 1)))
+                    Com.cskip))))))))
+
+/-- **PROVED — `demoCom` IS THE CANONICAL PATH'S OWN OUTPUT.**  `rfl` on `elab → lower`. -/
+theorem demoCom_is_the_lowering : lookupLower demoTbl 4 1 1 0 1 2 1 3 = some demoCom := rfl
+
+/-- ⚠★★★★★ **PROVED — THE ANTI-LOOKALIKE ANCHOR.**  The elaborate's release is EXACTLY the term the
+frozen adapter column reasons about, parentheses included.  `MeasuredRelease.lean` §4 records that
+this is the check a previous lane got wrong. -/
+theorem demo_release_is_measStep :
+    lookupElab demoTbl 1 1 0 1 2 1 3
+      = Circ.seq (Circ.X (GExpr.lit 3))
+          (Circ.seq (Circ.CCX (GExpr.lit 3) (GExpr.lit 0) (GExpr.lit 1))
+            (Circ.seq (Circ.seq Circ.skip (Circ.CX (GExpr.lit 1) (GExpr.lit 2)))
+              (Circ.seq (Circ.CX (GExpr.lit 3) (GExpr.lit 1))
+                (Circ.seq (Circ.seq Circ.skip Circ.skip)
+                  (Circ.seq (Circ.CX (GExpr.lit 3) (GExpr.lit 1))
+                    (measStep (GExpr.lit 1) (czBody (GExpr.lit 3) (GExpr.lit 0)))))))) := rfl
+
+/-- The release cell, as a `BaseCom` subterm of `demoCom`. -/
+noncomputable def demoRelease : BaseCom 4 :=
+  Com.useq (Com.embedU (BaseUCom.H 1))
+    (Com.useq (FormalRV.Framework.BaseCom.measure 1)
+      (Com.meas 1
+        (Com.useq
+          (Com.useq (Com.embedU (BaseUCom.H 0))
+            (Com.useq (Com.embedU (BaseUCom.CNOT 3 0)) (Com.embedU (BaseUCom.H 0))))
+          (Com.embedU (BaseUCom.X 1)))
+        Com.cskip))
+
+theorem demoRelease_is_the_lowering :
+    (measStep (GExpr.lit 1) (czBody (GExpr.lit 3) (GExpr.lit 0))).toBaseCom
+      (lookupAenv demoTbl) 4 demoEnv 0 = some demoRelease := rfl
+
+/-- ★★★★★ **PROVED — THE RELEASE IS GIDNEY'S MEASURED AND-UNCOMPUTE.**  Not modelled: the shipped
+`andRelease_c_equiv_measANDUncompute` applied at `(ctrl, addr, anc) = (3, 0, 1)`. -/
+theorem demoRelease_c_equiv : c_equiv demoRelease (measANDUncompute 4 3 0 1) := by
+  obtain ⟨C, hC, hE⟩ :=
+    andRelease_c_equiv_measANDUncompute (lookupAenv demoTbl) 4 demoEnv 0
+      (GExpr.lit 3) (GExpr.lit 0) (GExpr.lit 1)
+  have hCe : C = demoRelease := Option.some.inj (hC.symm.trans demoRelease_is_the_lowering)
+  subst hCe
+  exact hE
+
+/-- **PROVED — THE SPLIT IS DEFINITIONAL**, and the prefix is the OLD one verbatim. -/
+theorem demoCom_splits (ρ : DensityMat 4) :
+    c_eval demoCom ρ = c_eval demoRelease (c_eval demoPreComOLD ρ) := rfl
+
+/-! #### The six branch labels the reversible prefix walks through -/
+
+/-- The input label on address branch `k`. -/
+def demoLab0 (f : Nat → Bool) (k : Nat) : Nat → Bool := writeAddr 0 1 k f
+/-- …after `X 3` (the program's `X(ctrl)`). -/
+def demoLab1 (f : Nat → Bool) (k : Nat) : Nat → Bool :=
+  update (demoLab0 f k) 3 (!(demoLab0 f k) 3)
+/-- …after `CCX 3 0 1` (the unary node). -/
+def demoLab2 (f : Nat → Bool) (k : Nat) : Nat → Bool :=
+  update (demoLab1 f k) 1 (xor (demoLab1 f k 1) (demoLab1 f k 3 && demoLab1 f k 0))
+/-- …after the `T[1] = 1` leaf's `CX 1 2`. -/
+def demoLab3 (f : Nat → Bool) (k : Nat) : Nat → Bool :=
+  update (demoLab2 f k) 2 (xor (demoLab2 f k 2) (demoLab2 f k 1))
+/-- …after the first `CX 3 1`. -/
+def demoLab4 (f : Nat → Bool) (k : Nat) : Nat → Bool :=
+  update (demoLab3 f k) 1 (xor (demoLab3 f k 1) (demoLab3 f k 3))
+/-- …after the second `CX 3 1` — the label the release sees. -/
+def demoLab5 (f : Nat → Bool) (k : Nat) : Nat → Bool :=
+  update (demoLab4 f k) 1 (xor (demoLab4 f k 1) (demoLab4 f k 3))
+
+/-- The two-branch superposition carried by a label family. -/
+noncomputable def demoVec (h : Nat → (Nat → Bool)) (α : Nat → ℂ) :
+    Matrix (Fin (2 ^ 4)) (Fin 1) ℂ :=
+  ∑ k ∈ Finset.range 2, α k • f_to_vec 4 (h k)
+
+/-- A PERMUTATION moves every branch and touches no amplitude. -/
+private theorem demoPush (U : BaseUCom 4) (h h' : Nat → (Nat → Bool)) (α : Nat → ℂ)
+    (hU : ∀ k, uc_eval U * f_to_vec 4 (h k) = f_to_vec 4 (h' k)) :
+    uc_eval U * demoVec h α = demoVec h' α := by
+  show uc_eval U * (∑ k ∈ Finset.range 2, α k • f_to_vec 4 (h k)) = _
+  rw [Matrix.mul_sum]
+  exact Finset.sum_congr rfl (fun k _ => by rw [Matrix.mul_smul, hU k])
+
+/-- …and conjugation by it keeps the state PURE. -/
+private theorem demoStepU (U : BaseUCom 4) (ψ ψ' : Matrix (Fin (2 ^ 4)) (Fin 1) ℂ)
+    (h : uc_eval U * ψ = ψ') :
+    c_eval (Com.embedU U) (ψ * ψᴴ) = ψ' * ψ'ᴴ := by
+  show uc_eval U * (ψ * ψᴴ) * (uc_eval U)ᴴ = _
+  rw [conj_outer_product, h]
+
+/-- ★★★★★ **PROVED — THE REVERSIBLE PREFIX TRANSPORTS THE SUPERPOSITION, WITH ITS AMPLITUDES AND
+WITHOUT A PHASE.**  ⚠ Not `dRev_superposition`: that gives an EXISTENTIAL per-branch unit phase
+`ω (F x)`, and a phase differing between the two address branches would falsify the capstone.  Every
+factor here is `embedU` of a permutation, so the coefficient is `1` by construction. -/
+theorem demoPrefix_transports_the_superposition (α : Nat → ℂ) (f : Nat → Bool) :
+    c_eval demoPreComOLD (demoVec (demoLab0 f) α * (demoVec (demoLab0 f) α)ᴴ)
+      = demoVec (demoLab5 f) α * (demoVec (demoLab5 f) α)ᴴ := by
+  have h1 : uc_eval (BaseUCom.X 3 : BaseUCom 4) * demoVec (demoLab0 f) α
+      = demoVec (demoLab1 f) α :=
+    demoPush _ _ _ _ (fun k => f_to_vec_X_uc_eval 4 3 (by norm_num) _)
+  have h2 : uc_eval (BaseUCom.CCX 3 0 1 : BaseUCom 4) * demoVec (demoLab1 f) α
+      = demoVec (demoLab2 f) α :=
+    demoPush _ _ _ _ (fun k => f_to_vec_CCX_proved 4 3 0 1 (by norm_num) (by norm_num)
+      (by norm_num) (by norm_num) (by norm_num) (by norm_num) _)
+  have h3 : uc_eval (BaseUCom.CNOT 1 2 : BaseUCom 4) * demoVec (demoLab2 f) α
+      = demoVec (demoLab3 f) α :=
+    demoPush _ _ _ _ (fun k => f_to_vec_CNOT_proved 4 1 2 _ (by norm_num) (by norm_num)
+      (by norm_num))
+  have h4 : uc_eval (BaseUCom.CNOT 3 1 : BaseUCom 4) * demoVec (demoLab3 f) α
+      = demoVec (demoLab4 f) α :=
+    demoPush _ _ _ _ (fun k => f_to_vec_CNOT_proved 4 3 1 _ (by norm_num) (by norm_num)
+      (by norm_num))
+  have h5 : uc_eval (BaseUCom.CNOT 3 1 : BaseUCom 4) * demoVec (demoLab4 f) α
+      = demoVec (demoLab5 f) α :=
+    demoPush _ _ _ _ (fun k => f_to_vec_CNOT_proved 4 3 1 _ (by norm_num) (by norm_num)
+      (by norm_num))
+  show c_eval (Com.embedU (BaseUCom.CNOT 3 1))
+      (c_eval (Com.useq Com.cskip Com.cskip)
+        (c_eval (Com.embedU (BaseUCom.CNOT 3 1))
+          (c_eval (Com.useq Com.cskip (Com.embedU (BaseUCom.CNOT 1 2)))
+            (c_eval (Com.embedU (BaseUCom.CCX 3 0 1))
+              (c_eval (Com.embedU (BaseUCom.X 3))
+                (demoVec (demoLab0 f) α * (demoVec (demoLab0 f) α)ᴴ)))))) = _
+  rw [demoStepU _ _ _ h1, demoStepU _ _ _ h2]
+  show c_eval (Com.embedU (BaseUCom.CNOT 3 1))
+      (c_eval (Com.useq Com.cskip Com.cskip)
+        (c_eval (Com.embedU (BaseUCom.CNOT 3 1))
+          (c_eval (Com.embedU (BaseUCom.CNOT 1 2))
+            (demoVec (demoLab2 f) α * (demoVec (demoLab2 f) α)ᴴ)))) = _
+  rw [demoStepU _ _ _ h3]
+  show c_eval (Com.embedU (BaseUCom.CNOT 3 1))
+      (c_eval (Com.embedU (BaseUCom.CNOT 3 1))
+        (demoVec (demoLab3 f) α * (demoVec (demoLab3 f) α)ᴴ)) = _
+  rw [demoStepU _ _ _ h4, demoStepU _ _ _ h5]
+
+/-- ★★ **PROVED — THE RELEASE IS LEGAL: the ancilla holds `ctrl ∧ addr` on EVERY branch.**  This is
+`measANDUncompute_perfect`'s hypothesis, and it is the reason a Z-basis reset was tempting and
+wrong: the wire is a genuine AND of two wires the state is superposed over. -/
+theorem demoLab5_is_the_AND (f : Nat → Bool) (hf1 : f 1 = false) (hf3 : f 3 = false) (k : Nat) :
+    demoLab5 f k 1 = (demoLab5 f k 3 && demoLab5 f k 0) := by
+  simp [demoLab5, demoLab4, demoLab3, demoLab2, demoLab1, demoLab0, writeAddr, update, hf1, hf3]
+
+/-- ★★ **PROVED — AND THE RELEASED LABEL IS §3's CIRCUIT-FREE IDEAL**, on both address branches:
+address band still `k`, target band XORed with `T[k]`, ancilla back to `|0⟩`, held control `|1⟩`. -/
+theorem demoLab5_released_is_the_load (f : Nat → Bool) (hf1 : f 1 = false) (hf3 : f 3 = false)
+    (k : Nat) (hk : k < 2) :
+    update (demoLab5 f k) 1 false = loadAt demoTbl 1 1 0 2 1 3 k f := by
+  interval_cases k <;>
+  · funext w
+    match w with
+    | 0 => simp [demoLab5, demoLab4, demoLab3, demoLab2, demoLab1, demoLab0, writeAddr, update,
+             loadAt, setBit, xorWord, wordBitAt, posAt, demoTbl, hf1, hf3]
+    | 1 => simp [demoLab5, demoLab4, demoLab3, demoLab2, demoLab1, demoLab0, writeAddr, update,
+             loadAt, setBit, xorWord, wordBitAt, posAt, demoTbl, hf1, hf3]
+    | 2 => simp [demoLab5, demoLab4, demoLab3, demoLab2, demoLab1, demoLab0, writeAddr, update,
+             loadAt, setBit, xorWord, wordBitAt, posAt, demoTbl, hf1, hf3]
+    | 3 => simp [demoLab5, demoLab4, demoLab3, demoLab2, demoLab1, demoLab0, writeAddr, update,
+             loadAt, setBit, xorWord, wordBitAt, posAt, demoTbl, hf1, hf3]
+    | (n+4) => simp [demoLab5, demoLab4, demoLab3, demoLab2, demoLab1, demoLab0, writeAddr, update,
+             loadAt, setBit, xorWord, wordBitAt, posAt, demoTbl, hf1, hf3]
+
+/-- ★★★★★★ **PROVED — WHAT THE SHIPPED PROGRAM ACTUALLY DOES TO THE TWO-ADDRESS SUPERPOSITION: IT
+OUTPUTS THE PURE COHERENT LOAD.**
+
+On `Σ_k α_k |k, y⟩` the channel gives `Σ_k α_k |k, y ⊕ T[k]⟩` — **as a rank-one density**, for an
+ARBITRARY amplitude vector `α` and an arbitrary clean surrounding basis state `f`.  This is the
+exact statement `oldChannel_is_the_mixture` denies of the superseded program. -/
+theorem demoChannel_is_the_coherent_load (α : Nat → ℂ) (f : Nat → Bool)
+    (hclean : cleanInput 1 1 3 f) :
+    c_eval demoCom (pureVec 4 (inVec 4 1 0 α f))
+      = pureVec 4 (outVec demoTbl 4 1 1 0 2 1 3 α f) := by
+  obtain ⟨hanc, hctrl⟩ := hclean
+  have hf1 : f 1 = false := hanc 0 (by norm_num)
+  have hf3 : f 3 = false := hctrl
+  have hin : pureVec 4 (inVec 4 1 0 α f)
+      = demoVec (demoLab0 f) α * (demoVec (demoLab0 f) α)ᴴ := rfl
+  rw [hin, demoCom_splits, demoPrefix_transports_the_superposition,
+    show c_eval demoRelease = c_eval (measANDUncompute 4 3 0 1) from demoRelease_c_equiv]
+  have hperf := measANDUncompute_perfect (dim := 4) (ι := Nat) 3 0 1
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (Finset.range 2) α (demoLab5 f) (fun k _ => demoLab5_is_the_AND f hf1 hf3 k)
+  show c_eval (measANDUncompute 4 3 0 1)
+      ((∑ k ∈ Finset.range 2, α k • f_to_vec 4 (demoLab5 f k))
+        * (∑ k ∈ Finset.range 2, α k • f_to_vec 4 (demoLab5 f k))ᴴ) = _
+  rw [hperf]
+  have hsum : (∑ k ∈ Finset.range 2, α k • f_to_vec 4 (update (demoLab5 f k) 1 false))
+      = ∑ k ∈ Finset.range 2, α k • f_to_vec 4 (loadAt demoTbl 1 1 0 2 1 3 k f) :=
+    Finset.sum_congr rfl (fun k hk => by
+      rw [demoLab5_released_is_the_load f hf1 hf3 k (Finset.mem_range.mp hk)])
+  rw [hsum]
+  rfl
+
+/-- ★★★★★★ **PROVED — `lookupS` HOLDS OF THE SHIPPED LOWERING AT THE DEMO POINT.**  The spec of §4,
+unweakened, at the configuration `lookupW_is_inhabited` certifies admissible and `lookupNmoves`
+names — the very configuration at which the superseded program is refuted. -/
+theorem lookup_S_holds_at_demo : lookupS 1 demoTbl 4 demoEnv demoCom := by
+  intro W ab nb pb ps c henv _hW α f hclean
+  have h : (1, W, ab, nb, pb, ps, c)
+      = ((1:Nat), (1:Nat), (0:Nat), (1:Nat), (2:Nat), (1:Nat), (3:Nat)) := by
+    simpa [demoEnv, lookupEnv, List.cons.injEq, Prod.mk.injEq, eq_comm] using henv.symm
+  obtain ⟨-, rfl, rfl, rfl, rfl, rfl, rfl⟩ := Prod.mk.injEq .. ▸ h
+  exact demoChannel_is_the_coherent_load α f hclean
+
+/-- ★★★★★★ **THE ADJUDICATION, AS ONE THEOREM.**  ONE spec (`lookupS`), ONE configuration
+(`d = 1`, `demoTbl`, `dim = 4`, `demoEnv`), TWO programs differing in exactly one gadget name
+(`lookupProg_is_lookupProgOLD_with_the_coherent_release`): the Z-basis release FAILS and the X-basis
+release PASSES.
+
+⇒ The spec was not too strong — it separates a correct QROM read from an incorrect one, which is
+what a spec is for.  **The program was wrong, and it is now right at this point.**  ⚠ "At this
+point": §11 item 1 records what a ∀-`dim`/∀-layout/∀-`d` proof still owes. -/
+theorem the_release_is_exactly_what_S_separates :
+    ¬ lookupS 1 demoTbl 4 demoEnv demoComOLD ∧ lookupS 1 demoTbl 4 demoEnv demoCom :=
+  ⟨lookupS_fails_at_the_old_lowering, lookup_S_holds_at_demo⟩
+
+end CoherentRelease
+
+
+/-! ### §10b. `#guard` — small scale, untrusted evaluator, NEVER the claim -/
+
+-- ★★ `cb` IS DEAD, AND IT IS NOW PINNED RATHER THAN ASSERTED (§11 item 10, closed 2026-08-15).
+-- `lookupEnv` fixes `"cb" ↦ 0`, so the spec is not ∀-parametric in one of the program's eight names.
+-- The old justification — that `cb` is threaded through `unaryQROMSeg`'s recursive calls and never
+-- reaches a gate — was "correct by inspection of `GidneyPrograms.lean:290-345` but nothing compiles
+-- it", and item 10 said the missing control was one `#guard` that "cannot be run today".  It can now.
+-- ⚠ ATTRIBUTABLE, and that is the half an equality guard usually omits: the SECOND guard varies
+-- `ctrl` instead of `cb` and the terms DIFFER, so "the elaborate is unchanged" is a fact about `cb`
+-- and not about an elaborator that ignores its environment.
+private def lookupEnvCb (d W addrBase ancBase posBase posStride ctrl cb : Nat) : VarEnv :=
+  [("d", d), ("W", W), ("addrBase", addrBase), ("ancBase", ancBase), ("posBase", posBase),
+   ("posStride", posStride), ("ctrl", ctrl), ("cb", cb)]
+private def lookupElabCb (tbl : List Nat) (d W ab nb pb ps c cb : Nat) : Circ :=
+  elabAt lookupGenv (lookupAenv tbl) (6 * d + 10) (lookupEnvCb d W ab nb pb ps c cb) lookupProg
+#guard [0, 1, 7, 37].all (fun cb =>
+  lookupElabCb demoTbl 1 1 0 1 2 1 3 cb == lookupElabCb demoTbl 1 1 0 1 2 1 3 0
+    && lookupElabCb [0,1,2,3] 2 2 0 2 4 1 6 cb == lookupElabCb [0,1,2,3] 2 2 0 2 4 1 6 0
+    && lookupElabCb [1,2,3,0,1,2,3,0] 3 2 0 3 6 1 9 cb
+         == lookupElabCb [1,2,3,0,1,2,3,0] 3 2 0 3 6 1 9 0)
+#guard lookupElabCb demoTbl 1 1 0 1 2 1 3 0 != lookupElabCb demoTbl 1 1 0 1 2 1 4 0
+
+-- ★★ `lookupRdepth`'s NEW NON-VACUITY CONJUNCT, pinned from both sides (§11 item 7, closed).
+-- The layering walk SUCCEEDS on the real elaborate at six points INCLUDING `d = 0`, which is the
+-- point at which the old two-conjunct form was content-free (a refused walk and a real one both
+-- report `(toffoliDepth, maxLayerWidth) = (0,0)` there).
+#guard [(1,1,0,1,2,1,4), (1,2,0,1,2,1,5), (2,1,0,2,4,1,6), (2,2,0,2,4,1,7), (3,2,0,3,6,1,9),
+        (0,2,0,0,0,1,3)].all (fun p =>
+  (opSupports (lookupEnv p.1 p.2.1 p.2.2.1 p.2.2.2.1 p.2.2.2.2.1 p.2.2.2.2.2.1 p.2.2.2.2.2.2)
+      (lookupAenv [1,2,3,0,3,1,2,2]) 0 [] []
+      (lookupElab [1,2,3,0,3,1,2,2] p.1 p.2.1 p.2.2.1 p.2.2.2.1 p.2.2.2.2.1 p.2.2.2.2.2.1
+        p.2.2.2.2.2.2)).isSome)
+-- ⚠ AND IT IS NOT FREE: the UNELABORATED program fails it, so the conjunct discriminates.
+#guard !((opSupports (lookupEnv 2 1 0 2 4 1 6) (lookupAenv [1,2,3,0,3,1,2,2]) 0 [] []
+  lookupProg).isSome)
+-- ★ …and where the walk succeeds the other two conjuncts hold, at `d = 0,1,2,3`.
+#guard [(1,1,0,1,2,1,4), (2,1,0,2,4,1,6), (3,2,0,3,6,1,9), (0,2,0,0,0,1,3)].all (fun p =>
+  toffoliDepth (lookupEnv p.1 p.2.1 p.2.2.1 p.2.2.2.1 p.2.2.2.2.1 p.2.2.2.2.2.1 p.2.2.2.2.2.2)
+      (lookupAenv [1,2,3,0,3,1,2,2])
+      (lookupElab [1,2,3,0,3,1,2,2] p.1 p.2.1 p.2.2.1 p.2.2.2.1 p.2.2.2.2.1 p.2.2.2.2.2.1
+        p.2.2.2.2.2.2) == 2 ^ p.1 - 1
+    && maxLayerWidth (lookupEnv p.1 p.2.1 p.2.2.1 p.2.2.2.1 p.2.2.2.2.1 p.2.2.2.2.2.1 p.2.2.2.2.2.2)
+        (lookupAenv [1,2,3,0,3,1,2,2])
+        (lookupElab [1,2,3,0,3,1,2,2] p.1 p.2.1 p.2.2.1 p.2.2.2.1 p.2.2.2.2.1 p.2.2.2.2.2.1
+          p.2.2.2.2.2.2) ≤ 1)
+
+-- ★ THE CLOSED FORM, PINNED ON THE REAL ELABORATE AT EIGHT POINTS:
+--   `(d,W) ∈ {(1,1),(1,2),(1,3),(2,1),(2,2),(2,3),(3,2),(0,2)}`.
+-- ⚠ This is NOT the `d = 0,1,2,3` × `W = 1,2,3` GRID the earlier comment claimed — `(0,1)`,
+-- `(0,3)`, `(2,·)` at other layouts, `(3,1)` and `(3,3)` are NOT covered.  Corrected by adversarial
+-- review 2026-08-14.  The table `[1,2,3,0,3,1,2,2]` has rows with 0, 1 and 2 set bits in the
+-- window, so `tablePop` is exercised in every arm.
+#guard Circ.cost? (lookupEnv 1 1 0 1 2 1 4) (lookupAenv [1,2,3,0,3,1,2,2])
+         (lookupElab [1,2,3,0,3,1,2,2] 1 1 0 1 2 1 4) = some (lookupCost 1 1 [1,2,3,0,3,1,2,2])
+#guard Circ.cost? (lookupEnv 1 2 0 1 2 1 5) (lookupAenv [1,2,3,0,3,1,2,2])
+         (lookupElab [1,2,3,0,3,1,2,2] 1 2 0 1 2 1 5) = some (lookupCost 1 2 [1,2,3,0,3,1,2,2])
+#guard Circ.cost? (lookupEnv 1 3 0 1 2 1 6) (lookupAenv [1,2,3,0,3,1,2,2])
+         (lookupElab [1,2,3,0,3,1,2,2] 1 3 0 1 2 1 6) = some (lookupCost 1 3 [1,2,3,0,3,1,2,2])
+#guard Circ.cost? (lookupEnv 2 1 0 2 4 1 6) (lookupAenv [1,2,3,0,3,1,2,2])
+         (lookupElab [1,2,3,0,3,1,2,2] 2 1 0 2 4 1 6) = some (lookupCost 2 1 [1,2,3,0,3,1,2,2])
+#guard Circ.cost? (lookupEnv 2 2 0 2 4 1 7) (lookupAenv [1,2,3,0,3,1,2,2])
+         (lookupElab [1,2,3,0,3,1,2,2] 2 2 0 2 4 1 7) = some (lookupCost 2 2 [1,2,3,0,3,1,2,2])
+#guard Circ.cost? (lookupEnv 2 3 0 2 4 2 11) (lookupAenv [1,2,3,0,3,1,2,2])
+         (lookupElab [1,2,3,0,3,1,2,2] 2 3 0 2 4 2 11) = some (lookupCost 2 3 [1,2,3,0,3,1,2,2])
+#guard Circ.cost? (lookupEnv 3 2 0 3 6 1 9) (lookupAenv [1,2,3,0,3,1,2,2])
+         (lookupElab [1,2,3,0,3,1,2,2] 3 2 0 3 6 1 9) = some (lookupCost 3 2 [1,2,3,0,3,1,2,2])
+#guard Circ.cost? (lookupEnv 0 2 0 0 0 1 3) (lookupAenv [1,2,3,0,3,1,2,2])
+         (lookupElab [1,2,3,0,3,1,2,2] 0 2 0 0 0 1 3) = some (lookupCost 0 2 [1,2,3,0,3,1,2,2])
+
+-- ★ AND THE SYMBOLIC RAIL AGREES WITH THE CLOSED FORM — `lookupRcount`'s own statement, at four
+-- points.  This is the field the record actually carries (`R_holds`), and unlike Grover's and
+-- Shor's it is SATISFIABLE.
+#guard (Circ.costSym (Circ.pevalAt lookupGenv (lookupAenv [1,2,3,0,3,1,2,2]) (lookupRknown 2)
+         (lookupRfuel 2) lookupProg)).map
+         (fun ce => ce.eval (lookupEnv 2 1 0 2 4 1 6) (lookupAenv [1,2,3,0,3,1,2,2]))
+       = some (lookupCost 2 1 [1,2,3,0,3,1,2,2])
+#guard (Circ.costSym (Circ.pevalAt lookupGenv (lookupAenv [1,2,3,0,3,1,2,2]) (lookupRknown 2)
+         (lookupRfuel 2) lookupProg)).map
+         (fun ce => ce.eval (lookupEnv 2 3 7 30 40 4 99) (lookupAenv [1,2,3,0,3,1,2,2]))
+       = some (lookupCost 2 3 [1,2,3,0,3,1,2,2])
+#guard (Circ.costSym (Circ.pevalAt lookupGenv (lookupAenv [1,2,3,0,3,1,2,2]) (lookupRknown 3)
+         (lookupRfuel 3) lookupProg)).map
+         (fun ce => ce.eval (lookupEnv 3 5 0 3 6 1 12) (lookupAenv [1,2,3,0,3,1,2,2]))
+       = some (lookupCost 3 5 [1,2,3,0,3,1,2,2])
+#guard (Circ.costSym (Circ.pevalAt lookupGenv (lookupAenv [7,0,0,5]) (lookupRknown 2)
+         (lookupRfuel 2) lookupProg)).map
+         (fun ce => ce.eval (lookupEnv 2 3 0 2 4 1 8) (lookupAenv [7,0,0,5]))
+       = some (lookupCost 2 3 [7,0,0,5])
+
+-- ★ THE DEPTH CLAIM, AT THREE WIDTHS: depth = Toffoli count, and no layer holds two gates.
+#guard toffoliDepth (lookupEnv 1 2 0 1 2 1 5) (lookupAenv [1,2,3,0,3,1,2,2])
+         (lookupElab [1,2,3,0,3,1,2,2] 1 2 0 1 2 1 5) = 2 ^ 1 - 1
+#guard maxLayerWidth (lookupEnv 1 2 0 1 2 1 5) (lookupAenv [1,2,3,0,3,1,2,2])
+         (lookupElab [1,2,3,0,3,1,2,2] 1 2 0 1 2 1 5) ≤ 1
+#guard toffoliDepth (lookupEnv 2 2 0 2 4 1 7) (lookupAenv [1,2,3,0,3,1,2,2])
+         (lookupElab [1,2,3,0,3,1,2,2] 2 2 0 2 4 1 7) = 2 ^ 2 - 1
+#guard maxLayerWidth (lookupEnv 2 2 0 2 4 1 7) (lookupAenv [1,2,3,0,3,1,2,2])
+         (lookupElab [1,2,3,0,3,1,2,2] 2 2 0 2 4 1 7) ≤ 1
+#guard toffoliDepth (lookupEnv 3 2 0 3 6 1 9) (lookupAenv [1,2,3,0,3,1,2,2])
+         (lookupElab [1,2,3,0,3,1,2,2] 3 2 0 3 6 1 9) = 2 ^ 3 - 1
+#guard maxLayerWidth (lookupEnv 3 2 0 3 6 1 9) (lookupAenv [1,2,3,0,3,1,2,2])
+         (lookupElab [1,2,3,0,3,1,2,2] 3 2 0 3 6 1 9) ≤ 1
+
+
+-- ★ THE `isGround` HALF OF THE FUEL LAW — evaluator-checked at `d = 0, 1, 2, 3`.
+--
+-- ⚠⚠ **THE PROSE OF THIS BLOCK WAS STALE AND IS CORRECTED 2026-08-16.**  It described the
+-- SUPERSEDED (Z-basis-release) program: *"MEASURED minimum ground fuel is d = 0 → 6, d = 1 → 12,
+-- d = 2 → 19, d = 3 → 25, against `6d + 7`; so the law is LOOSE BY ONE at d ∈ {0,1}"*.  The guards
+-- BELOW it had already been updated for the coherent release and the two disagreed.  The measured
+-- minima of the SHIPPED program are
+--
+--        d = 0 → 6      d = 1 → 16      d = 2 → 22      d = 3 → 28
+--
+-- against `lookupFuel d = 6d + 10 = 10, 16, 22, 28`.  So the law is LOOSE at `d = 0` (where there
+-- is no recursion at all) and EXACT at every `d ≥ 1` — the opposite of what the old text said, and
+-- the reason `Exercise/Spec/LookupStructure.lean`'s induction only closes in its
+-- extra-fuel-quantified form.  ★★ THESE GUARDS ARE NOW THE NEGATIVE HALF ONLY: the POSITIVE half
+-- (`isGround` at `6d + 10`) is the THEOREM `LookupStructure.lookupElab_isGround`, ∀ `d`, ∀ `W`,
+-- ∀ layout, ∀ table.  The `= false` guards below remain evaluation, not proof.
+#guard FormalRV.Lang.isGround (lookupElab demoTbl 0 2 0 0 0 1 2) = true
+#guard FormalRV.Lang.isGround (Circ.instantiate lookupGenv (lookupAenv demoTbl) 6
+         (lookupEnv 0 2 0 0 0 1 2) lookupProg) = true      -- the measured minimum at d = 0
+#guard FormalRV.Lang.isGround (Circ.instantiate lookupGenv (lookupAenv demoTbl) 5
+         (lookupEnv 0 2 0 0 0 1 2) lookupProg) = false     -- …and one below it
+
+#guard FormalRV.Lang.isGround (lookupElab demoTbl 1 1 0 1 2 1 3) = true
+#guard FormalRV.Lang.isGround (Circ.instantiate lookupGenv (lookupAenv demoTbl) 16
+         (lookupEnv 1 1 0 1 2 1 3) lookupProg) = true      -- the measured minimum at d = 1
+#guard FormalRV.Lang.isGround (Circ.instantiate lookupGenv (lookupAenv demoTbl) 15
+         (lookupEnv 1 1 0 1 2 1 3) lookupProg) = false     -- …and one below it
+#guard FormalRV.Lang.isGround (lookupElab [1,2,3,0,3,1,2,2] 2 2 0 2 4 1 7) = true
+#guard FormalRV.Lang.isGround (Circ.instantiate lookupGenv (lookupAenv [1,2,3,0,3,1,2,2]) 22
+         (lookupEnv 2 2 0 2 4 1 7) lookupProg) = true      -- the measured minimum at d = 2
+#guard FormalRV.Lang.isGround (Circ.instantiate lookupGenv (lookupAenv [1,2,3,0,3,1,2,2]) 21
+         (lookupEnv 2 2 0 2 4 1 7) lookupProg) = false
+#guard FormalRV.Lang.isGround (lookupElab [1,2,3,0,3,1,2,2] 3 2 0 3 6 1 9) = true
+#guard FormalRV.Lang.isGround (Circ.instantiate lookupGenv (lookupAenv [1,2,3,0,3,1,2,2]) 28
+         (lookupEnv 3 2 0 3 6 1 9) lookupProg) = true      -- the measured minimum at d = 3
+#guard FormalRV.Lang.isGround (Circ.instantiate lookupGenv (lookupAenv [1,2,3,0,3,1,2,2]) 27
+         (lookupEnv 3 2 0 3 6 1 9) lookupProg) = false
+
+-- ★ THE `d = 2` RELEASE SITES: three measurements, one per internal node, and the TOP one measures
+-- `ancBase + 1`, written by a `CCX` controlled by `(ctrl, addrBase + 1)`.  The defect is not a
+-- `d = 1` artifact.
+#guard measuredWires (lookupElab [1,2,3,0] 2 2 0 2 4 1 6) = [2, 2, 3]
+#guard ccxControlsOn 3 (lookupElab [1,2,3,0] 2 2 0 2 4 1 6) = [(6, 1)]
+
+-- ★ THE TABLE CENSUS, PINNED.  `tablePop` is the only place `R` depends on the data, so a wrong
+-- reading of it would silently shift every Clifford count.
+#guard wordPop 2 3 = 2
+#guard wordPop 2 5 = 1
+#guard wordPop 1 2 = 0
+#guard tablePop 2 2 [1,2,3,0] = 4
+#guard tablePop 2 0 [1,2,3,0] = 0
+#guard tablePop 1 1 [1,1] = 2
+
+-- ★ THE IDEAL LOAD IS THE RIGHT FUNCTION, at the demo point: address 1, row `T[1] = 1`, so the
+-- target wire 2 flips and the control wire 3 is left high.
+#guard (loadAt demoTbl 1 1 0 2 1 3 1 (demoIn 1)) 2 = true
+#guard (loadAt demoTbl 1 1 0 2 1 3 0 (demoIn 0)) 2 = false
+#guard (loadAt demoTbl 1 1 0 2 1 3 1 (demoIn 1)) 3 = true
+#guard (loadAt demoTbl 1 1 0 2 1 3 1 (demoIn 1)) 0 = true
+#guard (loadAt demoTbl 1 1 0 2 1 3 1 (demoIn 1)) 1 = false
+
+/-! ### §10c. VERIFIER GATE — every theorem this file STATES AS PROVED -/
+
+#verify_clean Exercise.Spec.Lookup.lookupProg_is_lookupProgOLD_with_the_coherent_release
+#verify_clean Exercise.Spec.Lookup.demoComOLD_is_the_lowering
+#verify_clean Exercise.Spec.Lookup.demoPreComOLD_is_the_lowering
+#verify_clean Exercise.Spec.Lookup.demoComOLD_splits
+#verify_clean Exercise.Spec.Lookup.pureOf_bit_eq
+#verify_clean Exercise.Spec.Lookup.demoPreOLD_channel
+#verify_clean Exercise.Spec.Lookup.constPreOLD_channel
+#verify_clean Exercise.Spec.Lookup.oldRelease_reads_the_address
+#verify_clean Exercise.Spec.Lookup.oldChannel_is_the_mixture
+#verify_clean Exercise.Spec.Lookup.lookupOLD_S_false_at_demo
+#verify_clean Exercise.Spec.Lookup.lookupOLD_S_false_at_a_constant_table
+#verify_clean Exercise.Spec.Lookup.oldConstChannel_is_the_mixture
+#verify_clean Exercise.Spec.Lookup.demoCom_is_the_lowering
+#verify_clean Exercise.Spec.Lookup.demo_release_is_measStep
+#verify_clean Exercise.Spec.Lookup.demoRelease_c_equiv
+#verify_clean Exercise.Spec.Lookup.demoCom_splits
+#verify_clean Exercise.Spec.Lookup.demoPrefix_transports_the_superposition
+#verify_clean Exercise.Spec.Lookup.demoLab5_is_the_AND
+#verify_clean Exercise.Spec.Lookup.demoLab5_released_is_the_load
+#verify_clean Exercise.Spec.Lookup.demoChannel_is_the_coherent_load
+#verify_clean Exercise.Spec.Lookup.lookup_S_holds_at_demo
+#verify_clean Exercise.Spec.Lookup.the_release_is_exactly_what_S_separates
+#verify_clean Exercise.Spec.Lookup.pureVec_is_pureOf
+#verify_clean Exercise.Spec.Lookup.lookupProg_is_not_comReady
+#verify_clean Exercise.Spec.Lookup.lookupW_is_inhabited
+#verify_clean Exercise.Spec.Lookup.lookupW_refusals_are_attributable
+#verify_clean Exercise.Spec.Lookup.lookupCost_sees_the_table
+#verify_clean Exercise.Spec.Lookup.lookup_N_refuted
+#verify_clean Exercise.Spec.Lookup.lookup_N_iff_moves
+#verify_clean Exercise.Spec.Lookup.lookup_release_measures_the_address
+#verify_clean Exercise.Spec.Lookup.lookup_loopsLive_is_vacuous
+#verify_clean Exercise.Spec.Lookup.d_zero_is_a_real_degeneracy
+#verify_clean Exercise.Spec.Lookup.W_zero_is_table_blind
+#verify_clean Exercise.Spec.Lookup.short_table_is_indistinguishable
+#verify_clean Exercise.Spec.Lookup.overwide_word_is_indistinguishable
+#verify_clean Exercise.Spec.Lookup.stride_zero_collides
+#verify_clean Exercise.Spec.Lookup.lookup_fuel_threshold
+#verify_clean Exercise.Spec.Lookup.rknown_must_carry_d
+#verify_clean Exercise.Spec.Lookup.lookupSpec_prog
+#verify_clean Exercise.Spec.Lookup.lookupSpec_aenv
+#verify_clean Exercise.Spec.Lookup.lookupSpec_S_on_the_circuit
+
+end Exercise.Spec.Lookup
+
+/-! ## §11. ⚠ THE RESIDUAL LEDGER — what a reviewer must not assume is done
+
+1. ★★★★★ **CLOSED-AND-REOPENED-SMALLER 2026-08-16 — `S` IS NO LONGER REFUTED; IT IS UNPROVED IN
+   GENERAL AND PROVED AT THE DEMO POINT.**  This item used to read *"`S` IS EXPECTED FALSE, AND THE
+   FIX IS TO THE PROGRAM, NOT TO THIS FILE … repointing the call is an edit to
+   `Exercise/Programs.lean`, which is not this lane's file; it is recorded rather than taken."*  The
+   repair has now been taken, in `Exercise/programs/Lookup.qprog` (the program's SOURCE since
+   `qprog_def`): `unaryQROM` ⟶ `unaryQROMCoh`.  ⚠ Its two predictions were both right — the
+   Clifford tally moved `3 → 7` per node — and one thing it did NOT predict also moved: the fuel,
+   `6d + 7 → 6d + 10`.
+   ⚠ **WHAT IS STILL OWED IS THE ∀ QUANTIFIERS, AND THEY ARE THE HARD PART.**
+   `lookup_S_holds_at_demo` is `d = 1`, `tbl = demoTbl`, `dim = 4`, one layout — ∀ `α` and ∀ clean
+   `f`, but ONE configuration.  `LookupObligations.S_holds` needs ∀ `dim`, ∀ layout, ∀ `W` and (via
+   the family) ∀ `d`.  The obstruction is residual (a): `Circ.instantiate` cannot unroll
+   `unaryQROMSegCoh` at symbolic `d`, and unrolls the leaf `forRange "j" 0 W` only at concrete `W`,
+   so there is no term for an induction to consume.
+   ★ **AND THE MATHEMATICS FOR THE GENERAL CASE ALREADY EXISTS, ON ANOTHER RAIL.**
+   `FormalRV/Shor/ProgramAdapters/GE2021/QROM/CoherentReader.qromXCoh_channel_parametric` is a
+   ∀-depth, ∀-layout, ∀-superposition channel theorem for THIS gadget (`unaryQROMCoh_is_library`
+   anchors the flat specialisation by `rfl`).  What is missing is the bridge from `elabAt`'s output
+   to the adapter's `qromXCoh` recursion — a statement about the ELABORATOR, not about quantum
+   mechanics.  That is the next lane, and it is a different kind of work from anything in this file.
+   ⚠⚠ AND IT MUST NOT BE CLOSED BY WEAKENING `lookupS` TO `lookup_S_classical` — that is the
+   substitution `SPEC_NORM.md` rule 8 forbids, and it is exactly the substitution that would have
+   made the OLD circuit look correct.
+
+2. **`GadgetSpec.loopsLive` IS VACUOUS AT BOTH LEVELS** (residual (b)) — third instance of
+   `SPECS.md` (D3).  ⚠ REVISED 2026-08-14: the ELABORATE-level vacuity is UNIVERSAL, because
+   `Circ.instantiate` unrolls every loop, so `Norm.lean:154` can never fail for ANY lane.  Moving
+   the field onto `prog` is therefore the necessary half of the repair, and flipping `loopsRun`'s
+   `.call` arm to `false` is what would then make it bite for `lookup`; both are edits to files
+   this lane may not touch.
+
+3. **`R` IS NOT ∀-PARAMETRIC IN `d`** (residual (a)).  `lookup_R_count_at_every_d` states the
+   family reading; nothing proves it.  A structural fix would be a `Circ` node for bounded
+   recursion, which `costSymN` could sum over the way it sums over `forRange`.
+
+4. ★★ **CLOSED 2026-08-15 — THE FILE BUILDS.**  `lake build Exercise` is EXIT=0 and this file
+   contributes 19 `#verify_clean` ACCEPTs.  This item used to read "THE FILE DOES NOT CURRENTLY
+   BUILD": the `Circ.call` placement refactor (`(place : MapExpr)`) had left `CostSym.lean`,
+   `FormalRV/Lang/Elab.lean`, `Layering.lean`, `GateLangLower.lean` and
+   `Contract/Instances/CircSyntax.lean` unmigrated, so every "compiles today", every
+   `#verify_clean` ACCEPT and every `#guard` in this file was UNVERIFIED.  That lane has landed and
+   they have all now been run.  ⚠ Keep the shape of this item in mind rather than deleting it: the
+   file was right to say so, and the same class of note in `Exercise/Spec/MeasAdder.lean` turned out
+   to be hiding three wrong numbers behind it.
+
+5. ★★ **REVISED 2026-08-16 — SOMETHING ABOUT THE PROGRAM'S SEMANTICS IS NOW PROVED HERE.**  This
+   item used to read *"NOTHING ABOUT THE PROGRAM IS PROVED HERE … nothing about the program's
+   SEMANTICS is proved"*.  §10a-ter's `demoChannel_is_the_coherent_load` and
+   `lookup_S_holds_at_demo` are semantic theorems about the shipped lowering, and
+   `the_release_is_exactly_what_S_separates` puts them beside the superseded program's refutation.
+   ⚠ Keep the shape of the old item: the OTHER declarations are still controls on the STATEMENTS
+   (fuel, cost census, traps, degeneracies, refusals), and `lookupSpec_prog`, `lookupSpec_aenv` and
+   `lookupSpec_S_on_the_circuit` are still conditionals on the un-inhabited `LookupObligations` and
+   are NOT evidence.  ⚠ And "proved here" means AT ONE CONFIGURATION — item 1.
+
+6. ⚠ **`lookupRdepth` IS ON `elabAt`, NOT ON `pevalAt`** — half of the `R` column is on the
+   correctness path's entry point, contrary to `SPEC_NORM.md` and to `Norm.lean:38`.  Structural:
+   `Layering.opSupports` has no symbolic form.  Repointing it at `Circ.pevalAt` is the candidate
+   repair and is UNVERIFIED (see item 4 — nothing can be verified right now).
+
+7. ★★ **CLOSED 2026-08-15 — `lookupRdepth` NOW CARRIES THE NON-VACUITY CONJUNCT.**  It used to be
+   content-free at `d = 0`: `Layering.supportsOf` swallows a failed walk with `.getD []`, so
+   `(toffoliDepth, maxLayerWidth) = (0, 0)` was both the true answer at `d = 0` and the failure mode,
+   and `lookupRdepth` carries no `LookupW` to exclude that point the way `LookupW.hd` does on the
+   `S`/`A` path.  ⇒ `(opSupports … ).isSome = true` is now the FIRST conjunct, the same spelling
+   Grover's `groverRdepth` and MeasAdder's `measAdder_R_depth` use — **one non-vacuity guard across
+   three exercises, not three.**  §10b pins it from both sides (succeeds on the elaborate at six
+   points including `d = 0`; refused on the unelaborated program).
+   ⚠ This STRENGTHENED the obligation rather than repairing a proof, which is the only permitted
+   direction; `R_depth_holds` now owes strictly more.
+
+8. ★★★ **CLOSED OUTRIGHT 2026-08-16 — `N` IS DONE, AND THE FIELD COUNT HERE WAS WRONG.**
+   `lookup_N_refuted` (§8) proves `¬ lookupNfalse`; `lookup_N_iff_moves` reduced what remained to
+   `lookupNmoves`; and `LookupStructure.lookup_N_moves_holds` now proves THAT, so
+   `lookup_N_holds : lookup_N` is a theorem.  ⚠ TWO corrections to the old wording of this item:
+   `LookupObligations` has **SEVEN** fields, not the "EIGHT" it claimed (the deletion was right, the
+   arithmetic was not); and `N` is no longer "half-closed" — it is CLOSED.  ⚠ And read the closure
+   narrowly: `lookupNmoves` is a CLOSED proposition naming `demoTbl`, `dim = 4` and ONE layout, so
+   discharging it settles the field at every `(d, tbl)` because of how the field is STATED, not
+   because anything general about the program was proved.
+
+9. ⚠ **`N` HAS NO NEGATIVE CONTROL ON THE `S` LINE.**  All five `lookupNfalse` disjuncts test
+   `comReady`, three `W` clauses and the cost's table-sensitivity.  NOTHING in `N` fires if a later
+   hand swaps `lookupS` for `lookup_S_classical` — the exact substitution the header calls out as
+   the one to prevent (rule 8).  The protection is prose only.  A checkable disjunct would need a
+   channel-level separation of the coherent and per-address readings, which is a proof, not a
+   statement.
+
+10. ★ **CLOSED 2026-08-15 — `cb` IS NOW PINNED DEAD, NOT ASSERTED DEAD.**  §10b's first two guards:
+    the ground elaborate is the SAME TERM at `cb ∈ {0, 1, 7, 37}`, at three `(d, W, table)`
+    configurations, and — the attributability half — varying `ctrl` instead DOES change the term.
+    ⚠ The spec is still not ∀-parametric in `cb` (`lookupEnv` still fixes it to `0`); what changed is
+    that the justification for that being harmless is compiled rather than argued.  This item was
+    blocked on item 4, which is also closed.
+
+11. ★★★★★ **NEW, 2026-08-16 — THE SYNTACTIC HALF OF THE RECURSION IS NOW AN INDUCTION.**
+    `Exercise/Spec/LookupStructure.lean`'s `segCall_OKb` is an induction on `d` over
+    `unaryQROMSegCoh`'s own `Circ.call` recursion, proving `isGround && comReady && ctrlFree` of the
+    elaborate at EVERY `d`, `W`, layout and table.  ⚠ **THIS DOES NOT WEAKEN ITEM 1, AND MUST NOT BE
+    READ AS PROGRESS ON IT.**  Item 1's obstruction is SEMANTIC: at `d ≥ 2` the release cells are
+    INTERLEAVED with the reversible blocks, so §10a-ter's `prefix ; release` split does not exist and
+    the `dFrag` fold rule `CircPairRail` lacks is still what is missing.  What item 11 shows is only
+    that the recursion is not, by itself, an obstacle to a ∀-`d` argument — the SHAPE of the
+    induction exists, and it carried `lowers`, `loopsLive` and (via `S`) `A`.
+    ⚠ The fuel law is TIGHT, not generous: §10b's measured minima `16, 22, 28` at `d = 1,2,3` are
+    exactly `6d + 10`, so the induction only closes in its extra-fuel-quantified form.
+
+★ **FIVE CLOSED OUTRIGHT (4, 7, 8, 10, 11); ONE REPAIRED AND RE-SCOPED (1); ONE REVISED (5); FOUR
+OPEN (2, 3, 6, 9).**  ⚠ Read item 1 carefully rather than as a tick: the DEFECT is gone — `S` is no
+longer FALSE of the shipped program, and that was the thing no amount of ledger hygiene could touch
+— but the OBLIGATION is not discharged, only demoted from "refuted" to "proved at one configuration,
+open in general".  Those are different entries and conflating them would be the exact overclaim this
+file audits elsewhere.
+
+★ Note the two KINDS of closure, because they are not interchangeable.  Items 4 and 10 were closed by
+MEASUREMENT (the build runs; the guard runs).  Items 7 and 8 were closed by PROOF, and in opposite
+directions — 8 by discharging an obligation the record should never have carried, 7 by STRENGTHENING
+one that was too weak to have content.  A ledger that only ever shrinks is not being audited. -/

@@ -206,6 +206,14 @@ structure SysOp where
   /-- Records this instruction CONSUMES.  The decoder's input size is the total `len` of these
   bands: an instruction naming two records transmits two bits, at any code distance. -/
   reads : List RecordBand := []
+  /-- **QUBITS THIS INSTRUCTION DESTROYS**, named.
+
+  ⚠ WHICH OPERAND DIES IS A PROPERTY OF THE PROGRAM, NOT OF THE OPCODE.  A lattice-surgery merge
+  consumes its ANCILLA and leaves its DATA patches intact, and one `measure` does both at once — so
+  a rule keyed on the opcode must either destroy the data (forcing a correct schedule to re-prepare
+  its own register mid-computation) or destroy nothing.  The VM's blanket
+  `ALLOC_CONSUMING = {"measure"}` was the first of those and is retired. -/
+  consumes : List IdxExpr := []
   deriving Repr
 
 /-- **A PARAMETRIC SYSTEM PROGRAM.**
@@ -249,6 +257,7 @@ def SysOp.pretty (o : SysOp) : String :=
     ++ (if o.adaptive then "  adaptive=1" else "") ++ "  " ++ fmtSites o.qubits
     ++ (if o.writes.isEmpty then "" else "  -> " ++ fmtBands o.writes)
     ++ (if o.reads.isEmpty then "" else "  <- " ++ fmtBands o.reads)
+    ++ (if o.consumes.isEmpty then "" else "  consumes " ++ fmtSites o.consumes)
 
 /-- `n` spaces. -/
 def indent : Nat → String
@@ -467,7 +476,7 @@ needs `10⁹` records. -/
 theorem billion_trip_loop_is_cheap (env : String → Nat) (n : Nat) (hn : env "n" = n) :
     progSyscalls env
       (.forRange "i" (.lit 0) (.var "n") ⟨.lit 1, .cycles⟩
-        (.op ⟨.requestAncilla, [.var "i"], ⟨.mul (.var "i") (.lit 1), .cycles⟩, false, [], []⟩)) = n := by
+        (.op ⟨.requestAncilla, [.var "i"], ⟨.mul (.var "i") (.lit 1), .cycles⟩, false, [], [], []⟩)) = n := by
   rw [progSyscalls_forRange_uniform env "i" (.lit 0) (.var "n") ⟨.lit 1, .cycles⟩ _ 1
         (fun _ => rfl)]
   simp [IdxExpr.eval, hn]

@@ -62,5 +62,10 @@ jobs:
         run: python -m ftq_vm.backend.crosscheck_scale
       - name: VM figures vs the Lean figures
         run: python -m ftq_vm.backend.crosscheck_shor
+      # Builds the rotated surface code and counts it, rather than trusting `d*d - 1`.  Checks CSS
+      # orthogonality and data-qubit coverage too, so "the extraction is complete for the code" is
+      # a measured property and not a declaration.
+      - name: The priced check count IS the code's, BOTH families (enumerated, not declared)
+        run: python -m ftq_vm.backend.crosscheck_qec_codes
       - name: Lean prints -> parser -> VM round trip
         run: python -m ftq_vm.backend.roundtrip

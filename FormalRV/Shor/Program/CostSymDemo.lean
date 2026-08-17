@@ -45,7 +45,7 @@ private def v (s : String) : GExpr := .var s
     One expansion round suffices: its body contains no further `call`. -/
 private def cascade : Circ :=
   Circ.expand gidneyGadgets 4
-    (.call "cxCascade" [v "n", v "cStride", v "cBase", v "tStride", v "tBase"])
+    (.call "cxCascade" [v "n", v "cStride", v "cBase", v "tStride", v "tBase"] MapExpr.idM)
 
 private def cascadeEnv (n : Nat) : VarEnv :=
   [("n", n), ("cStride", 1), ("cBase", 0), ("tStride", 1), ("tBase", 10)]

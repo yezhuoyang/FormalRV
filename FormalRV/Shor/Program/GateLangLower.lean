@@ -36,6 +36,7 @@
 -/
 import FormalRV.Shor.Program.GateLang
 import FormalRV.Core.GateToUComDef
+import FormalRV.Core.ControlCompile
 
 namespace FormalRV.Shor.Program.GateLang
 
@@ -46,7 +47,7 @@ open FormalRV.BQAlgo (Gate.toUCom)
     `inv`, or a `prim` (a NAMED unitary has no `BaseCom` body — lowering it would silently
     emit nothing).  (Unlike `toGate?`, `H`/`Rz`/`measure`/`cif` are all in range here.) -/
 def Circ.comReady : Circ → Bool
-  | .call _ _         => false
+  | .call _ _ _       => false
   | .inv _            => false
   | .prim _ _         => false
   | .cif _ b | .ctrl _ b | .embed _ b => b.comReady
@@ -55,9 +56,12 @@ def Circ.comReady : Circ → Bool
   | _                 => true
 
 /-- **Lowering into the repo's `BaseCom`.**  `off` accumulates `embed` shifts, exactly as in
-    `runAt`.  Returns `none` only when the program still contains an un-inlined `call`/`inv`,
-    or a quantum `ctrl` whose body cannot be controlled inside `Gate` (a `CCX` under a control
-    needs an ancilla).
+    `runAt`.  Returns `none` only when the program still contains an un-inlined `call`/`inv`
+    or a `prim`, or a quantum `ctrl` whose body either does not itself lower, LOWERS TO A
+    MEASUREMENT (a controlled measurement is not a controlled unitary — refusing is the
+    correct semantics, not a limitation), or has the control wire inside one of its own
+    gates' wire footprints (where the projector semantics of a control is provably false —
+    `Framework.control_formula_fails_on_support_wire`).
 
     `Rz q k` carries the angle `-π/2^k`, matching the language's documented meaning and the
     repo's own QFT ladder angle `ladderAngleAt`. -/
@@ -108,14 +112,45 @@ noncomputable def Circ.toBaseCom (aenv : ArrEnv) (dim : Nat) :
             (UCom.seq (BaseUCom.Rz (-(lam / 2)) ct)
               (UCom.seq (BaseUCom.CNOT cq ct)
                 (BaseUCom.Rz (lam / 2) ct))))))
-  -- quantum control: lower the body into `Gate`, add the control there, re-embed
+  -- ★ GENERAL QUANTUM CONTROL — REWIRED (2026-08-13) through the Core control compiler.
+  --
+  -- Lower the BODY (recursively, so `H`/`Rz`/nested loops are all in range — the old
+  -- route through `Circ.toGate?` + `Gate.ctrlBy` refused every body outside {I,X,CX}
+  -- because `Gate` has no 3-control gate), then compile the control with
+  -- `Com.control?` (Core/ControlCompile.lean §4): per-`embedU`-leaf `BaseUCom.control`
+  -- — {R, CNOT} is CLOSED under one control (ABC decomposition + the proved CCX tree) —
+  -- guarded per leaf by the adequacy hypothesis `control ∉ leaf.support`, with
+  -- `cskip ↦ cskip` and `meas ↦ none`.
+  --
+  -- ⚠ Deliberately NOT "extract the composite unitary and control it": the extractor
+  -- maps `cskip` to `SKIP = ID 0`, a gate AT WIRE 0, and every unrolled loop lowers
+  -- with a `cskip` seed — the whole-body route is NON-UNITARY at control wire 0 over
+  -- any loop (numerics: .recycle_design/validate_ctrl_arm_rewire.py, check N1a).
+  --
+  -- A MEASURED body under `ctrl` stays `none` (`Com.control?`'s `meas` arm): a
+  -- controlled measurement is not a controlled unitary, and refusing is the correct
+  -- semantics — the caller must restructure, not this arm reinterpret.
+  --
+  -- ⚠⚠ ADEQUACY IS NOT PROVED, AND THE TWO CITATIONS THAT SAID IT WAS DID NOT EXIST.
+  -- This comment used to read: "Adequacy: `FormalRV/Lang/CtrlRewire.lean` (projector
+  -- formula for the compiled term); regression vs the old route:
+  -- `FormalRV.Lang.ExD.ctrl_rewire_regression`."  Checked 2026-08-14: the FILE has never
+  -- existed, and the named regression is declared NOWHERE — the only occurrence of either
+  -- string in the repository was this comment pointing at itself.  So every controlled body
+  -- this arm brings into range has a `BaseCom` term and NO theorem saying that term means
+  -- "controlled".  `Core/ControlCompile.lean:239-242` says the same thing from the other
+  -- side ("Adequacy ... lives downstream where the extractor is visible").
+  --
+  -- WHAT IS ACTUALLY PROVED about this arm, and it is syntax only:
+  --   `FormalRV.Lang.Ex4.toBaseCom_ctrl_arm`                     — what the arm emits
+  --   `FormalRV.Lang.Ex4.toBaseCom_ctrl_{ctrl_Rz,embed_Rz,seq_Rz,X}_lowers`
+  --   `FormalRV.Lang.Ex4.toBaseCom_ctrl_on_own_wire_is_refused`  — the `CX q q` gain
+  -- The SEMANTIC obligation — `c_eval` of the compiled term is the controlled channel — is
+  -- OPEN.  Do not cite this arm as adequate until it is discharged.
   | .ctrl q b,  env, off =>
-      match b.toGate? env aenv with
-      | some g =>
-          match Gate.ctrlBy (q.eval env aenv) g with
-          | some g' => some (Com.embedU (FormalRV.BQAlgo.Gate.toUCom dim (gateShift off g')))
-          | none    => none
-      | none   => none
+      match b.toBaseCom aenv dim env off with
+      | some bc => Com.control? (off + q.eval env aenv) bc
+      | none    => none
   | .embed o b, env, off => b.toBaseCom aenv dim env (off + o.eval env aenv)
   | .ite p a b, env, off =>
       if p.eval env aenv then a.toBaseCom aenv dim env off else b.toBaseCom aenv dim env off
@@ -145,14 +180,26 @@ noncomputable def Circ.toBaseCom (aenv : ArrEnv) (dim : Nat) :
           | some x, some y => some (Com.useq x y)
           | _, _ => none)
         (some Com.cskip)
-  | .call _ _,  _,   _   => none
+  | .call _ _ _, _,  _   => none
   | .inv _,     _,   _   => none
   -- a NAMED unitary has no `BaseCom` body; refuse rather than emit nothing
   | .prim _ _,  _,   _   => none
 
-/-- Total lowering with an explicit default. -/
-noncomputable def Circ.toBaseCom! (aenv : ArrEnv) (dim : Nat) (env : VarEnv) (c : Circ) :
-    BaseCom dim :=
-  (c.toBaseCom aenv dim env 0).getD Com.cskip
+/-! ⚠ LANE REAP 2026-08-13 — `Circ.toBaseCom!` DELETED (was here).  It read
+
+      noncomputable def Circ.toBaseCom! aenv dim env c := (c.toBaseCom aenv dim env 0).getD Com.cskip
+
+and it is a VACUITY GENERATOR, not a convenience.  `.getD Com.cskip` turns a lowering FAILURE
+into a true theorem about the IDENTITY circuit: any weld `toBaseCom! … = X` over a fragment
+this lowering refuses (`.call`, `.inv`, `.prim` — see the three `none` arms above) still
+type-checks the moment `X` happens to be `cskip`, and a specification satisfied by `cskip` is
+satisfied by nothing.  ⚠ The failure is REAL, not hypothetical: the refusal arms are reachable
+from ordinary un-expanded `Circ.call`.
+
+Its only five call sites (`Shor/Program/SemiClassicalWeld.lean`) are migrated to
+`Circ.toBaseCom … = some …`, which is strictly stronger — it proves the lowering TOTAL at that
+point instead of assuming it.  ★ Callers must handle the `Option`.  Do not re-add a total
+wrapper: there is no honest default, because `cskip` is a legitimate program and therefore
+cannot double as "failed". -/
 
 end FormalRV.Shor.Program.GateLang

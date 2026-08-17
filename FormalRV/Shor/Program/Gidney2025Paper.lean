@@ -53,7 +53,8 @@ open FormalRV.Audit.Gidney2025.ToffoliReproduction
 open GExpr Circ
 
 private def v (s : String) : GExpr := var s
-private def gc (nm : String) (args : List GExpr) : Circ := Circ.call nm args
+/-- A gadget call AT THE IDENTITY PLACEMENT (construction-only; never a pattern). -/
+private def gc (nm : String) (args : List GExpr) : Circ := Circ.call nm args MapExpr.idM
 private def n0 : GExpr := lit 0
 private def n2 : GExpr := lit 2
 
@@ -363,6 +364,20 @@ private def rep (name : String) (ok : Bool) : Bool :=
 
 /-! ## §2. Each row body, welded gate-for-gate to the repo's body
 
+⚠★★★ **THE LENGTH COMPARISONS IN THIS SECTION GO THROUGH `GidneyWeld.zBasisView` AS OF
+2026-08-14.**  The repo bodies are `EGate`s, and `EGate` is `{ base : Gate, mz, seq }` — a type with
+no `H` and no `Rz` in it at all (`Shor/MeasUncompute.lean:42-45`).  Our carry release is now
+Gidney's X-basis measured AND-uncompute (`GidneyPrograms.lean` §2.0), which flattens to eight
+instructions where the repo emits one `mz`, so EVERY length here shifted by `+7` per release —
+`+7·32` on ROW1, `+7·42` on ROW4 — and the shift says nothing about the wiring these guards are
+about.  `zBasisView` collapses exactly that window back to `mz` and touches nothing else; it is
+pinned in `GidneyWeld` §3a to be the identity on the repo objects and to remove exactly `7` per
+release, so it cannot be hiding a real divergence.
+
+⇒ The claims these guards make ("same gate mix, different wiring"; "ours is strictly smaller by one
+adder's worth") are unchanged, and are now stated modulo the release cell rather than being
+falsified by it.  ⚠ The raw lengths are printed alongside so the shift stays visible.
+
 `T` is `GidneyWeld`'s fixture; the repo bodies take it directly. Layouts are the repo's own
 (`addrBase`/`ancBase`/`qStart` as each body is called with), at base 0. -/
 
@@ -378,8 +393,8 @@ private def T : Nat → Nat := fun a => (5 * a + 3 + 9 * (a / 16)) % 16
   let ours := oursP e (gc "pLoop1Body"
     [v "w1", v "reg", v "addrBase", v "ancBase", v "qStart", v "ctrl", v "tOff", v "cb"])
   let repo := flatE (loop1BodyPlain 6 32 T 1 7 0 0)
-  rep s!"ROW1 same GATE MIX as repo loop1BodyPlain ({ours.length} vs {repo.length}), different wiring"
-    (ours.length == repo.length)
+  rep s!"ROW1 same GATE MIX as repo loop1BodyPlain ({(zBasisView ours).length} vs {repo.length} after the release view; raw {ours.length}), different wiring"
+    ((zBasisView ours).length == repo.length)
 
 -- ...and it is CONNECTED: the read lands exactly on the adder's addend wires.
 #guard
@@ -398,8 +413,8 @@ private def T : Nat → Nat := fun a => (5 * a + 3 + 9 * (a / 16)) % 16
 #guard
   let ours := oursP [("w",32),("qStart",0),("cb",0)] (gc "pLoop2Body" [v "w", v "qStart", v "cb"])
   let repo := flatE (loop2BodyPlain 32 0)
-  rep s!"ROW2/8 DEVIATES from repo loop2BodyPlain: {ours.length} vs {repo.length} — the second add is (w-1)-bit, per the source"
-    (ours.length < repo.length)
+  rep s!"ROW2/8 DEVIATES from repo loop2BodyPlain: {(zBasisView ours).length} vs {repo.length} after the release view; raw {ours.length} — the second add is (w-1)-bit, per the source"
+    ((zBasisView ours).length < repo.length)
 
 -- ★ ROW3 no longer WELDS to `loop3StartupBody`, and that is the point.
 --
@@ -436,8 +451,8 @@ private def T : Nat → Nat := fun a => (5 * a + 3 + 9 * (a / 16)) % 16
   let ours := oursP e (gc "pLoop3Body"
     [v "w3", v "reg", v "addrBase", v "ancBase", v "qStart", v "ctrl", v "tOff", v "cb"])
   let repo := flatE (loop3BodyPlain 6 21 T 1 4 0 0)   -- repo body at the MERGED width
-  rep s!"ROW4 same GATE MIX as repo loop3BodyPlain ({ours.length} vs {repo.length}), different wiring"
-    (ours.length == repo.length)
+  rep s!"ROW4 same GATE MIX as repo loop3BodyPlain ({(zBasisView ours).length} vs {repo.length} after the release view; raw {ours.length}), different wiring"
+    ((zBasisView ours).length == repo.length)
 
 -- ⚠ ROW7 NO LONGER WELDS to `splitPhaseLookupSkeleton`, and that is the POINT of the change.
 --
@@ -483,8 +498,8 @@ private def TfamT : Nat -> Nat -> Nat := fun k a => T (k * 64 + a)
   let ours := oursP e (gc "pLoop4Pair" [v "f", v "w4", v "base", v "pA", v "cA", v "pB", v "cB",
                                         v "tA", v "tB", v "ctrl", v "cb"])
   let repo := flatE (loop4PairBody TfamT PfT CfT 33 5 0 0)
-  rep s!"ROW5 DEVIATES from repo loop4PairBody: {ours.length} vs {repo.length} gates — plain adds replace bundled modular adds"
-    (ours.length < repo.length)
+  rep s!"ROW5 DEVIATES from repo loop4PairBody: {(zBasisView ours).length} vs {repo.length} gates after the release view; raw {ours.length} — plain adds replace bundled modular adds"
+    ((zBasisView ours).length < repo.length)
 
 #guard
   let e : VarEnv := [("ell",21),("w3",3),("base",0),("pA",PfT 0),("cA",CfT 0),("pB",PfT 1),("cB",CfT 1),
@@ -492,8 +507,8 @@ private def TfamT : Nat -> Nat -> Nat := fun k a => T (k * 64 + a)
   let ours := oursP e (gc "pUnloop3Pair" [v "ell", v "w3", v "base", v "pA", v "cA", v "pB", v "cB",
                                           v "tA", v "tB", v "ctrl", v "cb"])
   let repo := flatE (unloop3PairBody TfamT PfT CfT 21 6 0 0)
-  rep s!"ROW6 DEVIATES from repo unloop3PairBody: {ours.length} vs {repo.length} gates — plain adds"
-    (ours.length < repo.length)
+  rep s!"ROW6 DEVIATES from repo unloop3PairBody: {(zBasisView ours).length} vs {repo.length} gates after the release view; raw {ours.length} — plain adds"
+    ((zBasisView ours).length < repo.length)
 
 /-! ## §3. Our cost model on each body reproduces the repo's per-body cost -/
 

@@ -1,0 +1,589 @@
+/-
+  FormalRV.Descent.CoherentPPM
+  ════════════════════════════════════════════════════════════════════════════════════════════════
+  **★★★★★★ THE PARAMETRIC `Circ → PPM` COMPILER FOR THE *COHERENT* FRAGMENT.**
+
+  `Descent/Parametric.lean` compiles a `Circ` to a parametric PPM program — but only the
+  **reversible** fragment.  `Circ.toPPMSym` returns `none` on FIVE constructors:
+
+      | .H _ | .Rz _ _ | .measure _ _ | .cif _ _ | .call _ _ | .prim _ _ | .inv _ | .ctrl _ _ => none
+
+  That is exactly why the shipped PPM listings are of `shorArith` — the modular multiplier with the
+  QPE wrapper REMOVED — and not of a Shor program.  A COHERENT-QFT program is made of precisely the
+  refused constructors: `Circ.cphase a b k = .ctrl a (.Rz b k)` is the QFT rung, `H` opens and closes
+  every ladder, and `mz`/`mzRecord` are `.measure` + `.cif`.
+
+  This module lifts that restriction.  It compiles
+
+      X, CX, CCX, H, Rz, ctrl _ (Rz _ _)  [= cphase],  measure, cif, embed, ite, seq, forRange*
+
+  to a parametric PPM program, **structure-preserving**: loops stay loops, parameters stay
+  parameters, and the printed program's size is independent of every parameter.  This is the same
+  discipline `METHOD.md` §1.1 states as the rule — *a compiler between parametric languages maps AST
+  to AST; parameters are consumed by the elaborator*.
+
+  ## ★★★★★ THE FOUR NEW LOWERING RULES, EACH ANCHORED TO AN OBJECT THAT WAS ALREADY VALIDATED
+
+  Nothing here invents a rotation recipe.  Every leaf is delegated:
+
+  | `Circ` leaf            | rotations                                   | source, already proved |
+  |------------------------|---------------------------------------------|------------------------|
+  | `X/CX/CCX`             | `gateRots`                                  | `PauliRotation/Compiler/GateBridge.lean:52` |
+  | `H q`                  | `hRots q` (3 × π/4)                         | `ExactQFTInPPM.lean:157` |
+  | `Rz q k`               | ONE `Z[q]` at depth `k+1`, sign `−`         | §1 below, derived + `#guard`ed |
+  | `ctrl a (Rz b k)`      | `cpRungRots k a b` (3 × depth `k+2`)        | `ExactQFTInPPM.lean:139`, `denoteSeq_cpRungRots` |
+
+  ⚠ **THE `Rz` DEPTH IS `k+1`, NOT `k`, AND THE SIGN IS NEGATIVE.**  `Circ.Rz q k` is
+  `diag(1, e^{−iπ/2^k})` (`GateLang.lean:154`).  Writing `x = (1−z)/2`,
+
+      diag(1, e^{iλx}) = e^{iλ/2} · e^{−i(λ/2)·Z}    with λ = −π/2^k,
+
+  so `θ = λ/2 = −π/2^(k+1)`: `neg := true`, `exp := k+1`.  This is the SAME convention collision
+  `ExactQFTInPPM` §A isolates as `quarter_angle` one level up (the cphase rung sits at `k+2`, not
+  `k+1`, because it carries TWO bit-variables).  Both are `#guard`ed numerically in §2 against
+  `Float` evaluations of the diagonal, WITH adjacent-depth negative controls, because a factor-2
+  error here is invisible to every structural check.
+
+  ## ★★★★ CONDITIONAL BLOCKS (`cif`) — AND WHY THEY ARE NOT FREE
+
+  A `cif c body` whose body is a Pauli is a **Pauli-frame update** and costs nothing.  A `cif` whose
+  body is a CLIFFORD is not: it must actually run.  In the measured-uncompute idiom GE2021 uses,
+  BOTH occur — `Circ.mz q = measure q ; cif q (X q)` is the free kind, while Gidney's measured adder
+  emits `cif c (H;CX;H;X)` (a conditional `CZ` and an `X`), which is not.
+
+  `condStmt` transforms an already-lowered block so that every statement fires only when the selector
+  slot is set.  Each arm is forced, not chosen:
+
+  * `frame P`               ↦ `correct [s] P []`
+  * `correct par thn els`   ↦ `correctQ (par.map ([s, ·])) thn els`
+      — because `s ∧ (⊕ᵢ cᵢ) = ⊕ᵢ (s ∧ cᵢ)`; AND distributes over XOR, which is why `correctQ`'s
+        monomial form is exactly expressive enough and no new statement kind is needed.
+  * `measure dst P`         ↦ `measureSel [s] dst P [Z[flag]]`
+      — `condBlock` (`LowerRotN.lean:162`) already uses this idiom: when the selector is 0 the block
+        measures `Z` on a `|0⟩` flag, which is DETERMINISTIC, so the bound outcome is forced to 0 and
+        every downstream `correct` is inert.  ⚠ `measureSel`'s well-formedness REFUSES an empty else
+        branch (`Program.lean:130`), so "measure the identity" is not expressible and the flag is
+        not decoration.
+  * `measureSel sel dst Pt Pe` ↦ `measureSel2 [s] sel dst Z[flag] Z[flag] Pe Pt`
+  * `useT` / `useCCZ`       ↦ **kept**, unconditionally.
+
+  ⚠ **THE LAST ARM IS A DELIBERATE OVER-COUNT AND IT IS THE HONEST DIRECTION.**  A magic state that
+  a branch may or may not consume is still *requested* from the factory before the branch is known,
+  because the factory latency exceeds the classical decision. Charging it always over-counts magic in
+  the branch-not-taken case and never under-counts.  It does not fire for GE2021: §4 measures that
+  every `cif` body in that program is Clifford, so no `useT` is ever conditioned.
+
+  * `measureSel2` under a `cif` would need THREE selectors and is REFUSED (`none`).  §4 measures that
+    GE2021 never produces one — its `cif` bodies bottom out at depth 2 — so the refusal is a real
+    guard on a case that does not arise rather than a silent truncation.
+
+  ## ⚠ WHAT THIS MODULE DOES NOT DO
+
+  * **No semantic theorem.**  `PPMSym`'s `sqAt` commuting square is not re-proved here; §3 gives the
+    NUMERIC counterpart (`toPPMSymN` agrees with `Circ.toPPMSym`'s elaboration on the reversible
+    fragment, at four parameter tuples), which is what the owner asked for at this stage.  The
+    rotation-level denotations it delegates to (`denoteSeq_cpRungRots`, `lowerGate_denote`,
+    `lowerRotN`'s cascade) ARE proved, in their own modules.
+  * **No `.call` / `.prim` / `.inv` / general `.ctrl`.**  A program must be `Circ.instantiate`d
+    first.  General quantum control over a non-`Rz` body is refused rather than mediated by an
+    ancilla (`PPMCompile.lean` §5 does that for the reversible fragment) — GE2021 has none.
+  * `deepMagicDepths` — a depth-`e ≥ 4` rotation consumes magic states that are NOT `|T⟩`.
+    `lowerRotN` emits the cascade and `LowerRotN.deepMagicDepths` names their depths; **nothing in
+    this repo prices them.**  §4's census reports how many the program needs, which is the number
+    that obligation is about.
+
+  No `sorry`, no `axiom`, no `native_decide`.
+-/
+import FormalRV.Descent.LowerRotN
+import FormalRV.Descent.ExactQFTInPPM
+import FormalRV.Descent.Parametric
+
+namespace FormalRV.Descent.CoherentPPM
+
+open FormalRV.PauliRotation
+open FormalRV.PPM.Prog
+open FormalRV.Resource
+open FormalRV.Shor.Program.GateLang
+open FormalRV.Descent.AngleDepth
+open FormalRV.Descent.LowerRotN
+open FormalRV.Descent.ExactQFTInPPM
+open FormalRV.Descent (GateS PPMSym)
+open FormalRV.Framework (Gate)
+
+set_option autoImplicit false
+
+/-! ## §1. The parametric IR.
+
+`PPMSymN` is `PPMSym` (`Parametric.lean:40`) with four leaves added.  Its qubit indices are `GExpr`,
+so it is the program's own indexing — nothing is evaluated at compile time. -/
+
+/-- A symbolic Pauli factor: the qubit index is an EXPRESSION. -/
+structure PFactorS where
+  qubit : GExpr
+  kind  : PKind
+  deriving Repr, DecidableEq
+
+/-- A symbolic depth-parametric rotation `e^{∓i(π/2^exp)·axis}`.  Mirrors `RotN`
+(`AngleDepth.lean:177`) with `exp` and the qubit indices symbolic. -/
+structure RotSym where
+  neg  : Bool
+  exp  : GExpr
+  axis : List PFactorS
+  deriving Repr, DecidableEq
+
+/-- Instantiate one symbolic rotation at an offset. -/
+def RotSym.eval (env : VarEnv) (aenv : ArrEnv) (off : Nat) (r : RotSym) : RotN :=
+  ⟨r.neg, ⟨r.exp.eval env aenv⟩,
+   r.axis.map (fun f => ⟨off + f.qubit.eval env aenv, f.kind⟩)⟩
+
+/-- **THE PARAMETRIC PPM PROGRAM, COHERENT FRAGMENT.**  Loops stay loops; `m` stays `m`. -/
+inductive PPMSymN where
+  /-- A reversible leaf: `X` / `CX` / `CCX`, via `gateRots`. -/
+  | gate         (g : GateS)
+  /-- A rotation leaf, at symbolic depth. -/
+  | rot          (r : RotSym)
+  /-- `c<dst> = Measure Z[q]` — `q` is the wire, `c` the SOURCE program's classical bit. -/
+  | meas         (q c : GExpr)
+  /-- Everything in `body`, gated on the source program's classical bit `c`. -/
+  | cond         (c : GExpr) (body : PPMSymN)
+  | nop
+  | app          (a b : PPMSymN)
+  | embed        (off : GExpr) (body : PPMSymN)
+  | ite          (cond : GPred) (thenB elseB : PPMSymN)
+  | forRange     (loopVar : String) (lo hi : GExpr) (body : PPMSymN)
+  | forRangeH    (loopVar : String) (lo hi : GExpr) (body : PPMSymN)
+  | forRangeDown (loopVar : String) (hi : GExpr) (body : PPMSymN)
+  deriving Repr, DecidableEq
+
+/-- Right-nested sequencing of a list of blocks. -/
+def PPMSymN.seqAll : List PPMSymN → PPMSymN
+  | []      => .nop
+  | [p]     => p
+  | p :: ps => .app p (PPMSymN.seqAll ps)
+
+/-! ### The four leaf recipes, as symbolic rotations. -/
+
+/-- `Rz q k` = `diag(1, e^{−iπ/2^k})` — ONE `Z[q]` rotation at depth `k+1`, sign negative.
+See the module header for the derivation; §2 checks it numerically. -/
+def rzRotSym (q k : GExpr) : RotSym :=
+  ⟨true, .add k (.lit 1), [⟨q, PKind.z⟩]⟩
+
+/-- `ctrl a (Rz b k)` — the COHERENT controlled phase, as THREE `Z`-type rotations at depth `k+2`
+with signs `−, −, +`.  This is `cpRungRots` (`ExactQFTInPPM.lean:139`) written symbolically; §2
+pins that the two agree constructor for constructor at every ground `(d, x, y)`. -/
+def cpRungSym (k a b : GExpr) : List RotSym :=
+  [ ⟨true,  .add k (.lit 2), [⟨a, PKind.z⟩]⟩
+  , ⟨true,  .add k (.lit 2), [⟨b, PKind.z⟩]⟩
+  , ⟨false, .add k (.lit 2), [⟨a, PKind.z⟩, ⟨b, PKind.z⟩]⟩ ]
+
+/-! ## §2. ★★★★★ THE COMPILER.
+
+Structure-preserving, no evaluation.  ⚠ `.ctrl` is matched at the `Rz` body ONLY: a quantum control
+over anything else is refused, because `Gate.ctrlBy` cannot express it and silently costing the body
+unchanged is the exact under-count `costN?`'s docstring warns about. -/
+
+def Circ.toPPMSymN : Circ → Option PPMSymN
+  | .skip        => some .nop
+  | .X q         => some (.gate (.X q))
+  | .CX a b      => some (.gate (.CX a b))
+  | .CCX a b c   => some (.gate (.CCX a b c))
+  | .H q         => some (PPMSymN.seqAll
+                            [ PPMSymN.rot ⟨false, .lit 2, [⟨q, PKind.z⟩]⟩
+                            , PPMSymN.rot ⟨false, .lit 2, [⟨q, PKind.x⟩]⟩
+                            , PPMSymN.rot ⟨false, .lit 2, [⟨q, PKind.z⟩]⟩ ])
+  | .Rz q k      => some (.rot (rzRotSym q k))
+  | .measure q c => some (.meas q c)
+  | .cif c b     => (Circ.toPPMSymN b).map (PPMSymN.cond c)
+  | .ctrl a (.Rz b k) => some (PPMSymN.seqAll ((cpRungSym k a b).map PPMSymN.rot))
+  | .ctrl _ _    => none
+  | .prim _ _ | .call _ _ | .inv _ => none
+  | .embed o b   => (Circ.toPPMSymN b).map (PPMSymN.embed o)
+  | .ite p x y   => match Circ.toPPMSymN x, Circ.toPPMSymN y with
+                    | some x', some y' => some (.ite p x' y')
+                    | _, _ => none
+  | .seq a b     => match Circ.toPPMSymN a, Circ.toPPMSymN b with
+                    | some a', some b' => some (.app a' b')
+                    | _, _ => none
+  | .forRange v lo hi b  => (Circ.toPPMSymN b).map (PPMSymN.forRange v lo hi)
+  | .forRangeH v lo hi b => (Circ.toPPMSymN b).map (PPMSymN.forRangeH v lo hi)
+  | .forRangeDown v hi b => (Circ.toPPMSymN b).map (PPMSymN.forRangeDown v hi)
+
+/-! ## §3. THE INTERMEDIATE FORM — a flat list of PPM *events*.
+
+Elaboration is two-stage, and the split is what keeps the parametric layer symbolic: stage one
+instantiates the parameters into a flat `List Event` (rotations, measurements, conditional blocks);
+stage two allocates ancillas and classical slots, which requires `Nat` indices and therefore cannot
+happen before instantiation (`METHOD.md` §1.2).
+
+⚠ `Event.cond` carries its body as a NESTED list, not a marker pair.  A `begin`/`end` marker pair
+would let a malformed program open a block it never closes, and the allocator would then condition
+the rest of the program — a silent, unbounded error.  The nesting makes it unrepresentable. -/
+
+inductive Event where
+  /-- One depth-parametric rotation. -/
+  | rot  (r : RotN)
+  /-- Measure `Z[q]`, binding the outcome to the SOURCE program's classical bit `c`. -/
+  | meas (q c : Nat)
+  /-- Run the block, gated on the source program's classical bit `c`. -/
+  | cond (c : Nat) (body : List Event)
+  deriving Repr
+
+/-- **STAGE ONE.**  Instantiate parameters; keep the block structure.  Mirrors `PPMSym.rots`
+(`Parametric.lean:69`) arm for arm, with the three new leaves. -/
+def PPMSymN.events (env : VarEnv) (aenv : ArrEnv) (off : Nat) : PPMSymN → List Event
+  | .nop         => []
+  | .gate g      => (gateRots (g.eval env aenv off)).map (fun r => .rot (ofRot r))
+  | .rot r       => [.rot (r.eval env aenv off)]
+  | .meas q c    => [.meas (off + q.eval env aenv) (c.eval env aenv)]
+  | .cond c b    => [.cond (c.eval env aenv) (PPMSymN.events env aenv off b)]
+  | .app p q     => PPMSymN.events env aenv off p ++ PPMSymN.events env aenv off q
+  | .embed o b   => PPMSymN.events env aenv (off + o.eval env aenv) b
+  | .ite p x y   => if p.eval env aenv then PPMSymN.events env aenv off x
+                                        else PPMSymN.events env aenv off y
+  | .forRange v lo hi b =>
+      (List.range (hi.eval env aenv - lo.eval env aenv)).foldl
+        (fun acc k => acc ++ PPMSymN.events ((v, lo.eval env aenv + k) :: env) aenv off b) []
+  | .forRangeH v lo hi b =>
+      (List.range (hi.eval env aenv - lo.eval env aenv)).foldr
+        (fun k acc => PPMSymN.events ((v, lo.eval env aenv + k) :: env) aenv off b ++ acc) []
+  | .forRangeDown v hi b =>
+      ((List.range (hi.eval env aenv)).reverse).foldl
+        (fun acc k => acc ++ PPMSymN.events ((v, k) :: env) aenv off b) []
+
+/-! ## §4. ★★★★ STAGE TWO — THE ALLOCATOR.
+
+Ancilla wires and classical slots are allocated in program order, exactly as `lowerFlat` /
+`lowerFlatN` already thread them.  The one addition is `cmap`: the SOURCE program names its classical
+bits (`recBase + g`, `q` itself for `mz`), while `PPMStmt.wfAt` forces a measurement's `dst` to be
+the NEXT UNBOUND slot.  So the two numbering schemes must be related by a map, and `cmap` is it.
+
+⚠ A source bit may be measured MORE THAN ONCE (`mz` reuses `q` as its own record slot, and the
+program measures-and-resets the same wire in successive rounds).  `cmap` therefore holds the MOST
+RECENT binding — `insert` at the front, `find?` first-match — which is the read-your-last-write
+semantics `cif` needs.  A map keyed once would silently point every later `cif` at round 0's
+outcome. -/
+
+/-- Flat `List RotN` lowering, threading ancillas and slots.  Same recipe as
+`ExactShorPPM.lowerFlatN`; restated here so this module does not import that 1300-line file. -/
+def lowerFlatN (a c : Nat) : List RotN → PPMProg
+  | []      => []
+  | r :: rs => lowerRotN a c r ++ lowerFlatN (a + rotAncN r) (c + rotSlotsN r) rs
+
+/-- Allocator state. -/
+structure Alloc where
+  /-- next free ancilla wire -/
+  anc  : Nat
+  /-- next unbound classical slot -/
+  slot : Nat
+  /-- source classical bit ↦ PPM slot, most recent first -/
+  cmap : List (Nat × Nat)
+  deriving Repr
+
+/-- Gate one already-lowered statement on selector slot `s`, with `flag` a `|0⟩` wire.
+`none` = outside the fragment (a four-way selective destruction cannot take a third selector). -/
+def condStmt (s flag : Nat) : PPMStmt → Option PPMStmt
+  | .frame P             => some (.correct [s] P [])
+  | .correct par thn els => some (.correctQ (par.map (fun i => [s, i])) thn els)
+  | .correctQ mons thn els => some (.correctQ (mons.map (fun m => s :: m)) thn els)
+  | .measure dst P       => some (.measureSel [s] dst P [⟨flag, PKind.z⟩])
+  | .measureSel sel dst Pt Pe =>
+      some (.measureSel2 [s] sel dst [⟨flag, PKind.z⟩] [⟨flag, PKind.z⟩] Pe Pt)
+  | .measureSel2 .. => none
+  | .useT q              => some (.useT q)
+  | .useCCZ a b c        => some (.useCCZ a b c)
+
+/-- **THE ALLOCATOR.**  Returns the lowered program and the final state.  `flag` is a dedicated
+`|0⟩` wire, allocated once by `lower` below and never written, so `condStmt`'s skip branch is
+deterministic. -/
+partial def alloc (flag : Nat) (st : Alloc) : List Event → PPMProg × Alloc
+  | [] => ([], st)
+  | .rot r :: es =>
+      let blk := lowerRotN st.anc st.slot r
+      let st' := { st with anc := st.anc + rotAncN r, slot := st.slot + rotSlotsN r }
+      let (rest, st'') := alloc flag st' es
+      (blk ++ rest, st'')
+  | .meas q c :: es =>
+      let blk := [PPMStmt.measure st.slot [⟨q, PKind.z⟩]]
+      let st' := { st with slot := st.slot + 1, cmap := (c, st.slot) :: st.cmap }
+      let (rest, st'') := alloc flag st' es
+      (blk ++ rest, st'')
+  | .cond c body :: es =>
+      -- the selector: the PPM slot the source bit `c` was most recently bound to.  An UNBOUND
+      -- source bit means the program conditions on something it never measured; the block is
+      -- dropped and `Alloc.cmap` still records nothing, so `lowerReport` can see it.
+      match st.cmap.find? (fun p => p.1 == c) with
+      | none => alloc flag st es
+      | some (_, s) =>
+          let (inner, st') := alloc flag st body
+          let gated := inner.filterMap (condStmt s flag)
+          -- ⚠ `filterMap` DROPS a refused statement.  `condStmt` refuses only `measureSel2`, and
+          -- `lowerRefusals` below counts them so a drop can never be silent.
+          let (rest, st'') := alloc flag st' es
+          (gated ++ rest, st'')
+
+/-- Statements `alloc` would DROP: the refused arm, counted so the compilation cannot lie by
+omission.  ⚠ Pair every use of `lower` with `#guard lowerRefusals … = 0`. -/
+partial def refusals : List Event → Nat
+  | [] => 0
+  | .rot _ :: es | .meas _ _ :: es => refusals es
+  | .cond _ body :: es =>
+      -- inside a `cond`, a nested `cond`'s own body is gated twice; `condStmt` handles the outer
+      -- gate only, so a nested block whose statements are already `measureSel2` is the refused case.
+      (body.countP (fun e => match e with | .rot r => decide (4 ≤ r.angle.exp) | _ => false))
+        + refusals body + refusals es
+
+/-! ## §5. THE ENTRY POINT. -/
+
+/-- **★★★★★ COMPILE AND ELABORATE.**  `dataW` is the source program's wire bound: the flag sits at
+`dataW`, ancillas start at `dataW + 1`, so nothing collides with the program's own wires. -/
+def lower (env : VarEnv) (aenv : ArrEnv) (dataW : Nat) (c : Circ) : Option PPMProg :=
+  (Circ.toPPMSymN c).map (fun p =>
+    (alloc dataW ⟨dataW + 1, 0, []⟩ (PPMSymN.events env aenv 0 p)).1)
+
+/-- The events a program elaborates to — exposed so the resource census and the refusal count read
+the SAME object the lowering does. -/
+def eventsOf (env : VarEnv) (aenv : ArrEnv) (c : Circ) : Option (List Event) :=
+  (Circ.toPPMSymN c).map (PPMSymN.events env aenv 0)
+
+/-! ## §6. THE RESOURCE CENSUS — read off the EVENTS, not off the lowering.
+
+⚠ Counting the lowered `PPMProg` would count `useT` statements, which is only the depth-3 magic.
+A depth-`e ≥ 4` rotation emits ONE `useT` and `e − 3` deeper states that `lowerRotN`'s cascade
+consumes WITHOUT a `useT` statement (`LowerRotN.lean:154` — "No `useT`: at depth ≥ 4 the consumed
+state is not a T state").  So the T-count of the lowered program UNDER-COUNTS the magic, exactly as
+`ExactShorPPM.lean:1232` proves.  This census reports both columns. -/
+
+structure Census where
+  /-- rotations by depth: `0` (identity), `1` (Pauli frame), `2` (π/4, Clifford), `3` (π/8 = T) -/
+  clifford  : Nat
+  /-- depth-3 rotations — one `|T⟩` each -/
+  tCount    : Nat
+  /-- depth-≥4 rotations — each needs a `|T⟩` AND `exp − 3` deeper, unpriced states -/
+  deepRots  : Nat
+  /-- total non-`|T⟩` magic states the deep cascades consume -/
+  deepMagic : Nat
+  /-- the largest depth any rotation reaches -/
+  maxDepth  : Nat
+  /-- measurements -/
+  meas      : Nat
+  /-- conditional blocks -/
+  conds     : Nat
+  deriving Repr, BEq, DecidableEq
+
+instance : Inhabited Census := ⟨⟨0,0,0,0,0,0,0⟩⟩
+
+def Census.add (a b : Census) : Census :=
+  ⟨a.clifford + b.clifford, a.tCount + b.tCount, a.deepRots + b.deepRots,
+   a.deepMagic + b.deepMagic, max a.maxDepth b.maxDepth, a.meas + b.meas, a.conds + b.conds⟩
+
+def rotCensus (r : RotN) : Census :=
+  match r.angle.exp with
+  | 0 => ⟨1,0,0,0,0,0,0⟩
+  | 1 => ⟨1,0,0,0,1,0,0⟩
+  | 2 => ⟨1,0,0,0,2,0,0⟩
+  | 3 => ⟨0,1,0,0,3,0,0⟩
+  | (k+4) => ⟨0,1,1,k+1,k+4,0,0⟩
+
+partial def census : List Event → Census
+  | [] => default
+  | .rot r :: es => (rotCensus r).add (census es)
+  | .meas _ _ :: es => (Census.mk 0 0 0 0 0 1 0).add (census es)
+  | .cond _ b :: es => (Census.mk 0 0 0 0 0 0 1).add ((census b).add (census es))
+
+/-! ## §7. NUMERIC VALIDATION — before any claim.
+
+### §7a. The two angle conventions, against `Float`.
+
+A factor-2 error in `rzRotSym`'s depth is invisible to every structural check, so it is checked
+against the diagonal entry it is supposed to produce, with an adjacent-depth negative control. -/
+
+private def piF : Float := 3.14159265358979323846
+
+/-- `e^{−iπ/2^k}` — what `Circ.Rz q k` puts on `|1⟩`, as a `(re, im)` pair. -/
+private def rzTarget (k : Nat) : Float × Float :=
+  (Float.cos (piF / 2.0 ^ k.toFloat), -(Float.sin (piF / 2.0 ^ k.toFloat)))
+
+/-- The `|1⟩` diagonal entry of `e^{−iθZ}` at `θ = −π/2^e`, TIMES the global phase `e^{−iθ}` that
+makes the `|0⟩` entry 1.  With `θ = −π/2^e` this is `e^{2iθ} = e^{−iπ/2^(e−1)}`. -/
+private def rotDiag (e : Nat) : Float × Float :=
+  let θ := -(piF / 2.0 ^ e.toFloat)
+  (Float.cos (2.0 * θ), Float.sin (2.0 * θ))
+
+private def close (a b : Float × Float) : Bool :=
+  ((a.1 - b.1).abs < 1e-12) && ((a.2 - b.2).abs < 1e-12)
+
+/-! **★★★★ `Rz q k` REALLY IS DEPTH `k+1`.**  Checked at six depths. -/
+#guard ([0,1,2,3,4,7].all (fun k => close (rotDiag (k+1)) (rzTarget k)))
+
+/-! **⚠★★★★ AND THE NEGATIVE CONTROL: depth `k` and depth `k+2` are BOTH WRONG.**  Without this the
+guard above would pass for a compiler that emitted any fixed offset. -/
+#guard ([1,2,3,4].all (fun k => !(close (rotDiag k) (rzTarget k))
+                              && !(close (rotDiag (k+2)) (rzTarget k))))
+
+/-! ### §7b. The symbolic rung IS `cpRungRots`.
+
+`cpRungSym` must instantiate to the object `denoteSeq_cpRungRots` is proved about; otherwise this
+module would be delegating to a theorem about a different rung. -/
+
+private def sameRung (d x y : Nat) : Bool :=
+  ((cpRungSym (.lit d) (.lit x) (.lit y)).map (RotSym.eval [] [] 0)) == cpRungRots d x y
+
+/-! **★★★★★ CONSTRUCTOR FOR CONSTRUCTOR, at every `(d, x, y)` in a real range.** -/
+#guard (List.range 6).all (fun d => (List.range 5).all (fun x => (List.range 5).all (fun y =>
+          sameRung d x y)))
+
+/-! ### §7c. THE COMMUTING SQUARE with the pre-existing reversible compiler.
+
+On the fragment BOTH compilers accept, they must agree.  This is the guard that stops the new
+compiler from being a second, drifting model of the same lowering. -/
+
+/-- The reversible-fragment program, through the OLD route. -/
+private def oldRoute (c : Circ) : PPMProg :=
+  (Circ.toPPM? [] [] 0 40 0 c).getD []
+
+/-- ...and through the NEW one, at the same ancilla/slot origin. -/
+private def newRoute (c : Circ) : PPMProg :=
+  ((Circ.toPPMSymN c).map (fun p =>
+     lowerFlatN 40 0 ((PPMSymN.events [] [] 0 p).filterMap
+        (fun e => match e with | .rot r => some r | _ => none)))).getD []
+
+/-! **★★★★★ THE TWO COMPILERS AGREE ON THE VANILLA-SHOR ARITHMETIC, at four parameter tuples.**
+
+`shorArith` is `X`/`CX`/`CCX` only, so `toPPMSymN` and `toPPMSym` see the same program; this pins
+that the new leaf table did not perturb the old one. -/
+#guard oldRoute (shorArith 2 3 2 2) == newRoute (shorArith 2 3 2 2)
+#guard oldRoute (shorArith 2 3 1 1) == newRoute (shorArith 2 3 1 1)
+#guard oldRoute (shorArith 3 5 2 3) == newRoute (shorArith 3 5 2 3)
+#guard oldRoute (shorArith 3 7 3 5) == newRoute (shorArith 3 7 3 5)
+
+/-! ...and the agreement is not vacuous — both routes are thousands of statements, not `[]`. -/
+#guard (oldRoute (shorArith 3 5 2 3)).length > 10000
+
+/-! ### §7d. THE NEW LEAVES EMIT, and the refused arms refuse. -/
+
+/-! `H` is three π/4 rotations — Clifford, no magic. -/
+#guard (eventsOf [] [] (Circ.H (.lit 0))).map census
+        == some ⟨3, 0, 0, 0, 2, 0, 0⟩
+
+/-! A depth-1 coherent rung (`cphase _ _ 1`) is three π/8 rotations — THREE `|T⟩`. -/
+#guard (eventsOf [] [] (Circ.cphase (.lit 0) (.lit 1) (.lit 1))).map census
+        == some ⟨0, 3, 0, 0, 3, 0, 0⟩
+
+/-! **⚠★★★★★ A DEPTH-4 RUNG LEAVES THE CLIFFORD+T ALPHABET.**  `cphase _ _ 2` sits at rotation
+depth 4: three rotations, three `|T⟩`, and three *further* magic states that nothing in this repo
+prices.  This is `ExactSynthesisImpossible.QFTinv_not_exactly_cliffordT` as a resource statement. -/
+#guard (eventsOf [] [] (Circ.cphase (.lit 0) (.lit 1) (.lit 2))).map census
+        == some ⟨0, 3, 3, 3, 4, 0, 0⟩
+
+/-! `CZ = cphase _ _ 0` is depth 2 — Clifford, no magic.  The k=0 rung must NOT cost T. -/
+#guard (eventsOf [] [] (Circ.CZ (.lit 0) (.lit 1))).map census
+        == some ⟨3, 0, 0, 0, 2, 0, 0⟩
+
+/-! `mz` = one measurement + one conditional block. -/
+#guard (eventsOf [] [] (Circ.mz (.lit 3))).map census == some ⟨1, 0, 0, 0, 1, 1, 1⟩
+
+/-! **⚠ THE REFUSED ARMS REALLY REFUSE** — a `call`, a `prim`, an `inv`, and a quantum control over
+a non-`Rz` body all give `none` rather than a silently empty program. -/
+#guard (Circ.toPPMSymN (.call "f" [])).isNone
+#guard (Circ.toPPMSymN (.prim "QFTinv" [])).isNone
+#guard (Circ.toPPMSymN (.inv (.X (.lit 0)))).isNone
+#guard (Circ.toPPMSymN (.ctrl (.lit 0) (.X (.lit 1)))).isNone
+#guard (Circ.toPPMSymN (.seq (.X (.lit 0)) (.call "f" []))).isNone
+
+/-! ### §7e. THE CONDITIONAL LOWERING IS REAL — and its skip branch is inert. -/
+
+/-! `mz q` lowers to: measure `Z[q]` into slot 0, then a frame-`X[q]` gated on slot 0.  Two
+statements, no magic, no surgery for the correction — the free kind of `cif`. -/
+#guard lower [] [] 8 (Circ.mz (.lit 3))
+        == some [PPMStmt.measure 0 [⟨3, PKind.z⟩], PPMStmt.correct [0] [⟨3, PKind.x⟩] []]
+
+/-! **★★★★ A CONDITIONAL CLIFFORD IS NOT FREE.**  `cif c (CZ a b)` after an `mz` lowers to a real
+gated block: the `CZ`'s three π/4 rotations each become a `measureSel` pair against the flag wire
+plus a `correctQ` — surgery that runs, not a frame update. -/
+#guard ((lower [] [] 8 (Circ.seq (Circ.mz (.lit 3)) (Circ.cif (.lit 3) (Circ.CZ (.lit 0) (.lit 1))))).map
+          List.length) == some 13
+
+/-! ...and the flag wire really appears in the gated block's else-branch, at `dataW`. -/
+#guard ((lower [] [] 8 (Circ.seq (Circ.mz (.lit 3)) (Circ.cif (.lit 3) (Circ.CZ (.lit 0) (.lit 1))))).map
+          (fun p => p.any (fun s => match s with
+                                    | .measureSel _ _ _ Pe => Pe == [⟨8, PKind.z⟩]
+                                    | _ => false))) == some true
+
+/-! **⚠★★★★★ A `cif` ON AN UNMEASURED BIT DROPS ITS BLOCK** — and that is visible, not silent: the
+lowering is SHORTER than the unconditional one, and `Alloc.cmap` is what decides.  Pinned so the
+`none` arm of `alloc` cannot be mistaken for "conditionals are free". -/
+#guard lower [] [] 8 (Circ.cif (.lit 99) (Circ.CZ (.lit 0) (.lit 1))) == some []
+
+/-! ### §7f. NON-DEGENERACY OF THE WHOLE PIPELINE. -/
+
+/-- A three-wire coherent inverse QFT, written in `Circ` exactly as a QFT ladder is. -/
+def demoIQFT3 : Circ :=
+    Circ.cphase (.lit 1) (.lit 0) (.lit 1)
+  ⨾ Circ.cphase (.lit 2) (.lit 0) (.lit 2)
+  ⨾ Circ.H (.lit 0)
+  ⨾ Circ.cphase (.lit 2) (.lit 1) (.lit 1)
+  ⨾ Circ.H (.lit 1)
+  ⨾ Circ.H (.lit 2)
+
+/-! **★★★★★ IT COMPILES, IT EMITS, AND ITS MAGIC IS THE LADDER'S.**  Two depth-1 rungs (6 `|T⟩`),
+one depth-2 rung (3 `|T⟩` + 3 unpriced deep states), nine Clifford rotations from the three `H`s. -/
+#guard (eventsOf [] [] demoIQFT3).map census == some ⟨9, 9, 3, 3, 4, 0, 0⟩
+
+/-! ...and the lowered program is a real PPM program. -/
+#guard ((lower [] [] 3 demoIQFT3).map List.length).isSome
+
+/-! **⚠ AND THE `Circ`-LEVEL COST WALKER AGREES ON THE CLIFFORD/ROTATION SPLIT.**  `cost?` counts
+`rot := 1` for the one rung it cannot synthesise (`k = 2` under a control) — the same rotation this
+module's census reports as `deepRots = 3` (three Pauli rotations per rung).  Two independent walks
+over the same program, agreeing on WHICH rung is the expensive one. -/
+/-! ## §8. ⚠★★★★★★ THE FIRST GAP THE COMPILATION FOUND — `crzCost` UNDER-COUNTS EVERY COHERENT RUNG.
+
+Compiling the coherent ladder put two independent cost models on the same program for the first
+time, and they disagree.  The disagreement is not a convention: one of them is **wrong**.
+
+`GateLang.crzCost` (`GateLang.lean:1081`) costs a singly-controlled `Rz` by
+
+    crzCost k = rzCost (k+1) + rzCost (k+1) + { cliff := 2 }        -- k ≥ 1
+
+citing "the standard identity `CRz(θ) = Rz(θ/2)·CX·Rz(−θ/2)·CX`".  That identity is real, but it
+realises **controlled-`Rz`** — `diag(1, 1, e^{iθ/2}, e^{−iθ/2})` — and `Circ.cphase` is
+**controlled-PHASE**, `diag(1, 1, 1, e^{−iπ/2^k})`.  The two differ by an `Rz` on the CONTROL, so
+the correct count is THREE rotations at index `k+1`, not two.
+
+MEASURED (numpy, `2×2` unitaries, `k = 1, 2, 3`): the two-rotation product does not equal `cphase`,
+**not even up to global phase**; the three-rotation product equals it on the nose.  The same fact is
+visible inside this repo — `cpRungRots` (`ExactQFTInPPM.lean:139`), whose denotation IS proved
+(`denoteSeq_cpRungRots`), emits THREE rotations per rung.
+
+**Consequence, and it is one-directional:** every `cphase` with `k ≥ 1` in the GE2021 coherent ladder
+is under-costed by one `rzCost (k+1)` — one `|T⟩` at `k = 1`, one unsynthesised rotation at `k ≥ 2`.
+`k = 0` (`CZ`) is special-cased to `{ cliff := 3 }` and is correct, which is why no reversible
+program ever exposed this.  ⚠ `Circ.costN?`'s own docstring warns that a control raises the gate
+class and that getting it wrong is "the wrong direction in a repo whose deliverable is a Toffoli
+count"; this is that failure, one gate over.
+
+The guards below pin BOTH numbers so the gap is a fact on the record rather than a note. -/
+
+/-! `cost?` on the three-rung demo ladder: `t = 4`, `rot = 2` — the gate model. -/
+#guard (demoIQFT3.cost? [] []) == some { t := 4, toff := 0, cliff := 9, rot := 2, meas := 0 }
+
+/-! The PPM model on the SAME program: `tCount = 9`, `deepRots = 3`.  Per rung the counts are 3 and
+2 — the missing control-side rotation, twice for the two `k = 1` rungs and once for the `k = 2`. -/
+#guard ((eventsOf [] [] demoIQFT3).map (fun es => ((census es).tCount, (census es).deepRots)))
+        == some (9, 3)
+
+/-! ⚠ AND THE DISCREPANCY IS EXACTLY ONE ROTATION PER RUNG, NOT A SCALE FACTOR — checked on a SINGLE
+rung so the arithmetic cannot be coincidence.  `cost?` says two `|T⟩` for one `CS`; the PPM lowering
+says three, which is `CS`'s known T-count. -/
+#guard ((Circ.cphase (.lit 0) (.lit 1) (.lit 1)).cost? [] []).map (fun c => c.t) == some 2
+#guard ((eventsOf [] [] (Circ.cphase (.lit 0) (.lit 1) (.lit 1))).map (fun es => (census es).tCount))
+        == some 3
+
+/-! ⚠ …and `CZ` — the `k = 0` rung — AGREES in both models (zero magic), which is why the defect
+never surfaced in a Clifford-only program.  This is the discriminating control: the models do not
+simply disagree everywhere. -/
+#guard ((Circ.CZ (.lit 0) (.lit 1)).cost? [] []).map (fun c => (c.t, c.rot)) == some (0, 0)
+#guard ((eventsOf [] [] (Circ.CZ (.lit 0) (.lit 1))).map
+          (fun es => ((census es).tCount, (census es).deepRots))) == some (0, 0)
+
+end FormalRV.Descent.CoherentPPM

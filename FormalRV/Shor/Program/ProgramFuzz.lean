@@ -41,7 +41,8 @@ open FormalRV.Shor.Program.GidneyWeld
 open GExpr Circ
 
 private def v (s : String) : GExpr := var s
-private def gc (nm : String) (args : List GExpr) : Circ := Circ.call nm args
+/-- A gadget call AT THE IDENTITY PLACEMENT (construction-only; never a pattern). -/
+private def gc (nm : String) (args : List GExpr) : Circ := Circ.call nm args MapExpr.idM
 
 private def rep (name : String) (ok : Bool) : Bool :=
   if ok then true else dbg_trace s!"  ****FAIL**** {name}"; false

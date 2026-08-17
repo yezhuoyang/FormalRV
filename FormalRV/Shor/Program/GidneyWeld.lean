@@ -179,7 +179,7 @@ partial def flatC (aenv : ArrEnv) (env : VarEnv) : Circ → List Instr
   | .forRangeDown v hi b =>
       ((List.range (hi.eval env aenv)).reverse).foldl
         (fun acc k => acc ++ flatC aenv ((v, k) :: env) b) []
-  | .call _ _    => []   -- must be instantiated first; `noCall` guards this
+  | .call _ _ _  => []   -- must be instantiated first; `noCall` guards this
   | .prim _ _    => []   -- a NAMED unitary has no flat gate list; `basisDefined` guards this
   | .inv b       => flatC aenv env (Circ.reverse b)  -- only reached pre-instantiation
 
@@ -209,7 +209,8 @@ def rep (name : String) (ok : Bool) : Bool :=
   if ok then true else dbg_trace s!"  ****FAIL**** {name}"; false
 
 private def v (s : String) : GExpr := var s
-private def gc (nm : String) (args : List GExpr) : Circ := Circ.call nm args
+/-- A gadget call AT THE IDENTITY PLACEMENT (construction-only; never a pattern). -/
+private def gc (nm : String) (args : List GExpr) : Circ := Circ.call nm args MapExpr.idM
 
 /-- The lookup table, shared by our array env and the repo objects.
 
@@ -270,17 +271,94 @@ unary-iteration QROM appear in BOTH papers. -/
 open FormalRV.Arithmetic.MeasuredAdder (gidneyAdderMeasured)
 open FormalRV.Shor.MeasUncomputeAt (unaryQROMAt babbushLookupAddAt)
 
-#guard cmp! "gidneyAddMeasured n=6  vs gidneyAdderMeasured 6"
-  (ours [("n",6),("cb",0)] (gc "gidneyAddMeasured" [v "n", v "cb"]))
+/-! ### ⚠⚠★★★★★ §3a. THE MEASURED-ADDER WELD IS **REFUTED**, AND CANNOT BE REPAIRED BY EDITING
+     EITHER PROGRAM — 2026-08-14
+
+These three welds asserted that our `gidneyAddMeasured n` flattens to the SAME instruction list as
+the repo's `Arithmetic.MeasuredAdder.gidneyAdderMeasured n`.  That is now FALSE, and the failure is
+not a bug in either object:
+
+    n=6   ours=90  repo=48   first difference at index 28:  ours = H 17   repo = mz 17
+    n=16  ours=250 repo=138  first difference at index 78:  ours = H 47   repo = mz 47
+    n=32  ours=506 repo=282  first difference at index 158: ours = H 95   repo = mz 95
+
+⚠ **THE REPO SIDE CANNOT EXPRESS THE CORRECTED CELL.**  `gidneyAdderMeasured` is an `EGate`, and
+`EGate` is exactly `{ base : Gate, mz : Nat, seq }` (`Shor/MeasUncompute.lean:42-45`).  `Gate` is
+the reversible classical fragment — `I / X / CX / CCX / seq` — so the type has NO `H`, NO `Rz` and
+NO `CZ` anywhere in it.  Gidney's X-basis measured AND-uncompute is therefore not merely absent
+from that object; it is UNREPRESENTABLE in its type.  `EGate.mz q` is `Function.update f q false`
+(`:52`) — a computational-basis reset, which is the whole content of the defect.
+
+⇒ This is `ProgramAdapters/GE2021/AdderWeldObstruction.lean` arriving, at the SYNTACTIC layer, at
+the conclusion it proves at the semantic one: `no_weld_exists` (`:167`).  The repair is to RE-POINT
+the weld at the physical `BaseCom` object — `Shor/MeasuredAdderCarryPhys.gidneyAdderMeasuredPhys`,
+built from `measANDNUncompute` — which is a different lane's work and a different IR (`flatE` takes
+an `EGate`; that object is a `BaseCom`).  ⚠ IT IS NOT DONE HERE, and the three `#guard`s are NOT
+restored in weakened form: a false equality is replaced by the statements that are TRUE and that
+together say exactly how the two objects now relate.
+
+★ WHY THIS IS STRONGER THAN THE EQUALITY IT REPLACES, not weaker: `zBasisView` erases the
+correction and NOTHING else, so `zBasisView ours = repo` pins that the two programs agree
+instruction-for-instruction everywhere EXCEPT at the release cells, and that each release differs
+by exactly the eight-instruction window below.  Deleting the welds would have pinned nothing. -/
+
+/-- Collapse OUR corrected release cell back to the `Instr.mz` the frozen `EGate` object emits.
+
+    The corrected cell `H c ⨾ measure c c ⨾ cif c ((X t ⨾ CZ r t ⨾ X t) ⨾ X c)` flattens to the
+    eight instructions `H c, meas c, cifOn c, X t, ctrlOn r, Rz t 0, X t, X c` — the `flatC` `mz`
+    peephole does NOT fire on it, because its `cif` body is not a bare `X`.  This rewrites exactly
+    that window, with every wire agreement checked, to `mz c`.  Anything else is left alone, so a
+    divergence anywhere but a release cell still shows up. -/
+partial def zBasisView : List Instr → List Instr
+  | .H c :: .meas cA :: .cifOn cB :: .X t :: .ctrlOn r :: .Rz tA 0 :: .X tB :: .X cC :: rest =>
+      if c == cA && c == cB && c == cC && t == tA && t == tB && r != c && t != c
+      then .mz c :: zBasisView rest
+      else .H c :: zBasisView (.meas cA :: .cifOn cB :: .X t :: .ctrlOn r :: .Rz tA 0
+                                :: .X tB :: .X cC :: rest)
+  | i :: rest => i :: zBasisView rest
+  | [] => []
+
+-- ★★★ (i) THE PROGRAMS DIFFER — stated as a `#guard` so it cannot rot into silence.
+#guard rep "REFUTED: our corrected adder ≠ the frozen EGate object, at every welded width"
+  ([6, 16, 32].all (fun n =>
+    ours [("n",n),("cb",0)] (gc "gidneyAddMeasured" [v "n", v "cb"])
+      != flatE (gidneyAdderMeasured n 0)))
+
+-- ★★★ (ii) …and they differ by EXACTLY the phase fixup: erase it and the weld is restored,
+--     instruction for instruction, at all three widths.
+#guard cmp! "zBasisView(ours) vs gidneyAdderMeasured 6 — differ by the fixup ALONE"
+  (zBasisView (ours [("n",6),("cb",0)] (gc "gidneyAddMeasured" [v "n", v "cb"])))
   (flatE (gidneyAdderMeasured 6 0))
 
-#guard cmp! "gidneyAddMeasured n=16 vs gidneyAdderMeasured 16"
-  (ours [("n",16),("cb",0)] (gc "gidneyAddMeasured" [v "n", v "cb"]))
+#guard cmp! "zBasisView(ours) vs gidneyAdderMeasured 16 — differ by the fixup ALONE"
+  (zBasisView (ours [("n",16),("cb",0)] (gc "gidneyAddMeasured" [v "n", v "cb"])))
   (flatE (gidneyAdderMeasured 16 0))
 
-#guard cmp! "gidneyAddMeasured n=32 vs gidneyAdderMeasured 32"
-  (ours [("n",32),("cb",0)] (gc "gidneyAddMeasured" [v "n", v "cb"]))
+#guard cmp! "zBasisView(ours) vs gidneyAdderMeasured 32 — differ by the fixup ALONE"
+  (zBasisView (ours [("n",32),("cb",0)] (gc "gidneyAddMeasured" [v "n", v "cb"])))
   (flatE (gidneyAdderMeasured 32 0))
+
+-- ⚠ ATTRIBUTION for `zBasisView`: it must not be a blanket normaliser that would also erase a REAL
+--   divergence.  It is the IDENTITY on the frozen object (which contains no `H` at all), and it
+--   removes exactly `7n` instructions from ours — the eight-instruction cell collapsing to one, at
+--   each of the `n` releases.  Without these two, (ii) would be satisfied by a view that deleted
+--   everything it did not understand.
+#guard rep "zBasisView is the IDENTITY on the frozen EGate object (it erases nothing real)"
+  ([6, 16, 32].all (fun n => zBasisView (flatE (gidneyAdderMeasured n 0))
+      == flatE (gidneyAdderMeasured n 0)))
+#guard rep "zBasisView removes exactly 7 instructions per release, and there are n releases"
+  ([6, 16, 32].all (fun n =>
+    let o := ours [("n",n),("cb",0)] (gc "gidneyAddMeasured" [v "n", v "cb"])
+    o.length == (zBasisView o).length + 7 * n))
+
+-- ★★ (iii) THE TOFFOLI COLUMN IS UNTOUCHED — the papers' headline metric.  The `CCX` subsequences
+--    are identical, so the correction bought coherence at the price of Cliffords only.
+#guard rep "the CCX subsequence is IDENTICAL to the frozen object at every welded width"
+  ([6, 16, 32].all (fun n =>
+    (ours [("n",n),("cb",0)] (gc "gidneyAddMeasured" [v "n", v "cb"])).filter
+        (fun i => match i with | .CCX _ _ _ => true | _ => false)
+      == (flatE (gidneyAdderMeasured n 0)).filter
+        (fun i => match i with | .CCX _ _ _ => true | _ => false)))
 
 -- The Babbush QROM.  `T` is our array parameter; the repo takes the same table as a function.
 
@@ -350,16 +428,48 @@ open FormalRV.Audit.Gidney2025.RealModexpLoop1Contig (contigWindowAddStep)
         [v "w", v "W", v "bits", v "addrBase", v "ancBase", v "q", v "ctrl", v "tOff", v "cb"]))
   (flatE (babbushLookupAddAt 4 6 T 6 60 70 0))
 
--- Gidney 2025's modular add with subtract-fixup (loop2 / loop4 body).
-#guard cmp! "gidneyModAddFixup bits=5 p=23 c=7  vs repo gidneyModAddFixup"
+/-! ### ⚠⚠★★★★ Gidney 2025's modular add with subtract-fixup (loop2 / loop4 body) — **REFUTED FOR
+     THE SAME REASON, AND REPAIRED THE SAME WAY** — 2026-08-14
+
+`gidneyModAddFixup` is built out of the measured Gidney adder, so it inherits §3a's refutation
+exactly.  The repo side is again an `EGate` and again cannot carry an `H`:
+
+    bits=5  ours=194 repo=110  first difference at index 30: ours = H 17  repo = mz 17
+    bits=8  ours=298 repo=172  first difference at index 48: ours = H 26  repo = mz 26
+
+`194 − 110 = 84 = 7 × 12` and `298 − 172 = 126 = 7 × 18`, i.e. `7 × (2·bits + 2)` — the mod-add
+runs the adder twice plus the comparison's two extra releases, and every one of them moved from
+the Z-basis reset to the X-basis cell.  ⇒ Same treatment: the false equality is replaced by the
+inequality and by `zBasisView`, which restores the weld exactly. -/
+
+#guard rep "REFUTED: our corrected gidneyModAddFixup ≠ the frozen EGate object"
   (ours [("bits",5),("p",23),("c",7),("cb",0)]
-     (gc "gidneyModAddFixup" [v "bits", v "p", v "c", v "cb"]))
+     (gc "gidneyModAddFixup" [v "bits", v "p", v "c", v "cb"])
+     != flatE (gidneyModAddFixup 5 23 7)
+   && ours [("bits",8),("p",211),("c",94),("cb",0)]
+     (gc "gidneyModAddFixup" [v "bits", v "p", v "c", v "cb"])
+     != flatE (gidneyModAddFixup 8 211 94))
+
+#guard cmp! "zBasisView(ours) vs repo gidneyModAddFixup bits=5 p=23 c=7 — the fixup ALONE"
+  (zBasisView (ours [("bits",5),("p",23),("c",7),("cb",0)]
+     (gc "gidneyModAddFixup" [v "bits", v "p", v "c", v "cb"])))
   (flatE (gidneyModAddFixup 5 23 7))
 
-#guard cmp! "gidneyModAddFixup bits=8 p=211 c=94 vs repo gidneyModAddFixup"
-  (ours [("bits",8),("p",211),("c",94),("cb",0)]
-     (gc "gidneyModAddFixup" [v "bits", v "p", v "c", v "cb"]))
+#guard cmp! "zBasisView(ours) vs repo gidneyModAddFixup bits=8 p=211 c=94 — the fixup ALONE"
+  (zBasisView (ours [("bits",8),("p",211),("c",94),("cb",0)]
+     (gc "gidneyModAddFixup" [v "bits", v "p", v "c", v "cb"])))
   (flatE (gidneyModAddFixup 8 211 94))
+
+-- ⚠ ATTRIBUTION: `2·bits + 2` releases moved, and the `CCX` column did not move at all.
+#guard rep "gidneyModAddFixup: exactly 7·(2·bits+2) instructions erased, CCX subsequence identical"
+  ([(5, 23, 7), (8, 211, 94)].all (fun t =>
+    let bits := t.1; let p := t.2.1; let c := t.2.2
+    let o := ours [("bits",bits),("p",p),("c",c),("cb",0)]
+               (gc "gidneyModAddFixup" [v "bits", v "p", v "c", v "cb"])
+    let r := flatE (gidneyModAddFixup bits p c)
+    o.length == (zBasisView o).length + 7 * (2 * bits + 2)
+      && o.filter (fun i => match i with | .CCX _ _ _ => true | _ => false)
+           == r.filter (fun i => match i with | .CCX _ _ _ => true | _ => false)))
 
 -- Gidney 2025's loop1 window step -- the whole per-window body.
 #guard cmp! "contigWindowAddStep w=3 bits=6 j=2 vs repo contigWindowAddStep"

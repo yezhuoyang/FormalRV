@@ -129,7 +129,51 @@ theorem lpproc_addressed_program_compiles :
   addressed_program_compiles lpprocBasis [0, 2, 1] lpproc_ws lpproc_css_condition
     (by decide) (by decide)
 
-/-! ## §4. Proof gate. -/
+/-! ## §4. ★★★★★★ THE CONNECTOR, INSTANTIATED — AN ADDRESS LIST IS A VERIFIED MEASUREMENT.
+
+This is where the pipeline closes.  A PPM statement names a set of logical wires; `RingFamily`
+turns that address list into a ring target whose obligations are ALL discharged, with no `decide`
+and no side condition — by linearity (§4f) and `compile_targetOK` (§4g).
+
+Gate teleportation's `Z̄_a Z̄_m` is the two-address instance, and the paper's arbitrary
+`k_proc`-qubit `P̄` (main.tex:445) is the many-address one.  They cost the same. -/
+
+/-- The `lpproc` certified family, sector-generic in the checks it was certified against. -/
+def lpprocFamily : RingFamily 33 (lpRingHz 33 A_lpproc 3 5) 34 where
+  targets := lpprocTargets
+  wf   := lpprocTargets_wf
+  len  := by decide
+  cert := lpprocTargets_cert
+
+/-- **★★★★★★ EVERY ADDRESS LIST COMPILES, FOR FREE.**  ∀ addresses — no `decide` per statement, no
+bound on how many wires the statement names, and no well-formedness side condition. -/
+theorem lpproc_address_list_compiles (addrs : List Nat) :
+    ringCommutesB 33 (lpRingHz 33 A_lpproc 3 5) (lpprocFamily.compile addrs) = true
+    ∧ RingTargetOK 33 (lpprocFamily.compile addrs) :=
+  ⟨lpprocFamily.compile_cert (by decide) addrs, lpprocFamily.compile_targetOK addrs⟩
+
+/-- **AND THEREFORE DISCHARGES THE GF(2) OBLIGATION AT n = 1122.**  The full chain, ∀ address list:
+
+    addresses → ring target → certificate → `StepOK` → merged CSS code → extraction circuit. -/
+theorem lpprocRingHz_len : ∀ e ∈ lpRingHz 33 A_lpproc 3 5, 34 ≤ e.length := by decide
+
+theorem lpproc_address_list_stepOK (addrs : List Nat) :
+    StepOK (liftedProduct 33 A_lpproc 3 5)
+      (.xMeas (ringSupport 33 (lpprocFamily.compile addrs))) :=
+  stepOK_of_ringCommutes 33 A_lpproc 3 5 _
+    (lpprocFamily.compile_targetOK addrs) lpprocHz_mono
+    (fun e he => by rw [lpprocFamily.compile_length addrs]; exact lpprocRingHz_len e he)
+    (lpprocFamily.compile_cert (by decide) addrs)
+
+/-- **THE GATE-TELEPORTATION SHAPE.**  `Z̄_a Z̄_m` is a two-address list; the CCZ route emits nothing
+else (`ParallelToffoliGeneric.emitted_products_allZ`), so this single theorem covers every
+measurement a Toffoli produces. -/
+theorem lpproc_teleport_pair_compiles (a m : Nat) :
+    StepOK (liftedProduct 33 A_lpproc 3 5)
+      (.xMeas (ringSupport 33 (lpprocFamily.compile [a, m]))) :=
+  lpproc_address_list_stepOK [a, m]
+
+/-! ## §5. Proof gate. -/
 
 #verify_clean lpprocHz_monomialB
 #verify_clean lpprocHz_mono
@@ -140,5 +184,9 @@ theorem lpproc_addressed_program_compiles :
 #verify_clean lpproc_address_compiles
 #verify_clean lpproc_addresses_are_distinct
 #verify_clean lpproc_addressed_program_compiles
+#verify_clean lpprocRingHz_len
+#verify_clean lpproc_address_list_compiles
+#verify_clean lpproc_address_list_stepOK
+#verify_clean lpproc_teleport_pair_compiles
 
 end FormalRV.QEC.Surgery.LPProcAddr

@@ -162,7 +162,7 @@ private def n0 : GExpr := lit 0
 private def n1 : GExpr := lit 1
 private def n2 : GExpr := lit 2
 private def n3 : GExpr := lit 3
-private def gcall (nm : String) (args : List GExpr) : Circ := Circ.call nm args
+private def gcall (nm : String) (args : List GExpr) : Circ := Circ.call nm args MapExpr.idM
 
 /-- `2^e`. -/
 private def p2 (e : GExpr) : GExpr := pow n2 e

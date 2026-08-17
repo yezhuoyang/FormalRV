@@ -834,6 +834,34 @@ theorem emitSpan_nil (d react F : Nat) :
 enclosing loop context so that it is a constant of the parameters. -/
 def sched (d react F : Nat) (p : QecProgS) : SysProg := schedIn d react F [] p
 
+/-! ### The data register's one-time initialisation.
+
+⚠ WHY THIS IS A SEPARATE WRAPPER AND NOT PART OF `sched`.  Two kinds of wire appear in `shorI`:
+the MAGIC band (`mw k`), which is a true ancilla — consumed by a teleportation and re-prepared for
+the next block that uses it — and the DATA bands (`xw`, `yw`, `ww`), which hold the computation and
+are prepared ONCE.  The recycling reset belongs inside the block; the data reset belongs at the
+front of the program, and emitting it per block would say the schedule re-prepares its own register
+mid-computation, which would destroy the state it is carrying.
+
+`sched` is compositional over statements and has no notion of a register width, so the prologue
+cannot come from inside it.  Wrapping is ADDITIVE: `sched` and every theorem about it are unchanged,
+and `schedInit` is what a listing is emitted from. -/
+
+/-- Allocate the `W` data wires, one per trip.  Each `allocAncilla` names ONE wire, which is the
+arity `opHold` is keyed to. -/
+def initPrologue (d : Nat) (W : IdxExpr) : SysProg :=
+  .forRange "z" (.lit 0) W ⟨.lit (allocHold d 1), .cycles⟩
+    (.op { kind := .allocAncilla, qubits := [.var "z"], startAt := ⟨.lit 0, .cycles⟩ })
+
+/-- Cycles the prologue occupies: `W` resets of one wire each. -/
+def initSpan (d : Nat) (W : IdxExpr) : IdxExpr := .mul W (.lit (allocHold d 1))
+
+/-- **THE COMPILED PROGRAM, WITH ITS DATA REGISTER INITIALISED.**  `W` is the data-band width —
+`ShorIndexed.mBase = R + T + A`, the first index of the magic band. -/
+def schedInit (d react F : Nat) (W : IdxExpr) (p : QecProgS) : SysProg :=
+  .seq (initPrologue d W) (shift (initSpan d W) (sched d react F p))
+
+
 /-! ## §3. ★★ THE COMPILER PRESERVES THE MAGIC COUNT. -/
 
 /-- Pointwise-equal summands sum equally.  Not in `Resource`; proved here once and used twice. -/

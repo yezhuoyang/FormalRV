@@ -294,14 +294,35 @@ what makes the addition constant-depth, and it is GE2021's title result. -/
 /-- The base wire of runway piece `p`. -/
 def runwayPieceBase (q pieceLen p : Nat) : Nat := q + p * (2 * pieceLen + 1)
 
-/-- **★ THE PIECES ARE DISJOINT** — piece `p` occupies `[base p, base p + 2*pieceLen+2)` and the
-next starts at `base (p+1) = base p + 2*pieceLen+1`.
+/-- **★ THE PIECES ARE DISJOINT AND EXACTLY ADJACENT** — piece `p` occupies
+`[base p, base p + 2*pieceLen+1)` and the next starts at `base (p+1) = base p + 2*pieceLen+1`.
 
-⚠ Those bands OVERLAP BY ONE WIRE: `base p + 2*pieceLen+1 = base (p+1)`.  That shared wire is the
-runway's carry hand-off.  A spec asserting strict disjointness would be FALSE, and this obligation
-records the true relation instead. -/
+⚠ **CORRECTED 2026-08-04, MEASURED ON THE SHIPPED OBJECT.**  An earlier revision of this docstring
+said the bands "OVERLAP BY ONE WIRE" and that "a spec asserting strict disjointness would be FALSE".
+Both are false.  `cuccaroAdder n q` touches `q … q+2n` (its chains use the triples
+`(q+2k, q+2k+1, q+2k+2)` for `k < n`, so the top wire is `q+2(n-1)+2 = q+2n`), i.e. `2n+1` wires —
+NOT `2n+2`.  With stride `2*pieceLen+1` the pieces therefore tile the register with no overlap.
+Exported at `pieceLen = 2`: piece 0 covers `[0,1,2,3,4]`, piece 1 covers `[5,6,7,8,9]`, and the
+two-piece `gRunwayAdd` touches exactly 10 distinct wires.
+
+⇒ there is **no carry hand-off between pieces**, and that is the POINT of a carry runway: the
+pieces are independent, which is what makes the addition constant-depth, at the cost of the
+deviation probability GE2021 pads for.  The circuit was always right; the prose was not.
+
+⚠ This obligation states only the STRIDE.  It does not state the SPAN, so it cannot support any
+claim about overlap in either direction — see `RunwayPiecesDoNotOverlap` below, and
+`SpecContentTest` for why the stride statement alone is content-free. -/
 def RunwayPiecesAdjacent (q pieceLen : Nat) : Prop :=
   ∀ p, runwayPieceBase q pieceLen (p + 1) = runwayPieceBase q pieceLen p + (2 * pieceLen + 1)
+
+/-- **★ THE SPAN CLAUSE the stride clause above does not carry** — piece `p`'s top wire
+`base p + 2*pieceLen` lies strictly below piece `p+1`'s base, so the pieces do not overlap.
+
+⚠ Like every parameter-only obligation in this module this is arithmetic, not a constraint on the
+gadget; the circuit-level statement is the `comWires` support computation.  It is written down
+because the clause it replaces asserted the OPPOSITE and was recorded as discharged. -/
+def RunwayPiecesDoNotOverlap (q pieceLen : Nat) : Prop :=
+  ∀ p, runwayPieceBase q pieceLen p + 2 * pieceLen < runwayPieceBase q pieceLen (p + 1)
 
 /-- **★ NON-VACUITY** — at least one piece runs when `bits > 0`. -/
 def RunwayHasAPiece (bits gSep : Nat) : Prop := 0 < gSep → 0 < bits → 0 < (bits + gSep - 1) / gSep

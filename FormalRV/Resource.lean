@@ -69,6 +69,7 @@
 -/
 import FormalRV.Resource.GateCount
 import FormalRV.Resource.UComCount
+import FormalRV.Resource.ControlCount
 import FormalRV.Resource.UComCombinators
 import FormalRV.Resource.Interface
 import FormalRV.Resource.QECCircuitCount
