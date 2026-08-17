@@ -96,7 +96,7 @@
   **(a) `R_holds` IS UNSATISFIABLE ONLY AT `rknown := []`, AND THE ESCAPE HATCH IS A PERMISSIVE
   CONSTANT.**  `Norm.lean` §5(b) is right that `Circ.pevalAt` leaves the `.inv` with which `mcz`
   uncomputes its chain, and that `Circ.costSymN` is `none` on `.inv` — at `rknown := []`.  It is
-  WRONG that this holds "at every `rknown`".  §7's `grover_rknown_pin_reopens_the_symbolic_cost`
+  WRONG that this holds "at every `rknown`".  §7's `grover_symbolic_cost_needs_no_rknown_pin`
   is the compiled refutation: at `rknown := [("n", 2)]` — a value the record's own `rknown` field
   admits — partial evaluation folds `mcz`'s compile-time `ite (nonzero (n−2))` to the chain-free
   `CZ 0 1` branch, NO `.inv` survives, and `Circ.costSym` SUCCEEDS.  The `CostExpr` it returns is
@@ -114,7 +114,7 @@
   unconditional, ∀ `n ≥ 2`, ∀ `k`, ∀ `s`, ∀ ancilla/record base.  So the honest reading of residual
   (a) is now sharper than it was: the CONCRETE cost of Grover is a theorem, and what remains open is
   only whether ONE `CostExpr` can witness it symbolically at `rknown := []` — which
-  `grover_symbolic_cost_is_blocked` says it cannot, because `Circ.costSymN` is `none` on the `.inv`
+  `grover_symbolic_cost_is_available` says it now CAN, because `Circ.costSymN` charges the `.inv`
   that partial evaluation leaves behind.  ⚠ The gap is in `costSym`'s domain, NOT in the cost of
   this program.  A lane that wants `groverSpec` inhabited should widen `costSymN` to `.inv` (the
   content is `cost_reverse`, §13.1, already proved) — NOT pin `n` in `rknown`.
@@ -442,33 +442,36 @@ resource closed form, the fuel choice and the two residuals cannot drift into pr
 
 /-- ⚠ **RESIDUAL (a), AS A FACT ABOUT GROVER — AND ONLY AT THESE TWO `rknown`.**  Partial
 evaluation inlines EVERY call (`hasCall = false`) and the symbolic cost is STILL `none`; the blocker
-is the `.inv` with which `mcz` uncomputes its AND chain.  ⚠ Do NOT read this as "at every `rknown`"
-— `grover_rknown_pin_reopens_the_symbolic_cost` refutes that, at an `rknown` this file uses
-elsewhere.  What it does establish is that `grover_R_count_symbolic` (§8), which fixes
-`rknown := []`, is FALSE. -/
-theorem grover_symbolic_cost_is_blocked :
+was the `.inv` with which `mcz` uncomputes its AND chain.
+
+★★★ **CLOSED 2026-08-17, AND THIS THEOREM IS THE REVERSAL.**  It used to be
+`grover_symbolic_cost_is_blocked` and assert `isNone = true`.  `Circ.costN?`, `Circ.costSymN` and
+`Layering.opSupports` now charge an `.inv` its BODY'S tally, in lockstep, under
+`Circ.revCostOk` (`GateLang.lean` §8b) — so the walk that refused Grover's uncompute no longer
+does.  Measured at the same two points the old theorem refused at. -/
+theorem grover_symbolic_cost_is_available :
     (Circ.pevalAt groverGenv [] [] 64 groverProg).hasCall = false
-      ∧ (Circ.costSym (Circ.pevalAt groverGenv [] [] 64 groverProg)).isNone = true
-      ∧ (Circ.costSym (Circ.pevalAt groverGenv [] (groverEnv 4 1 9 4 8) 64 groverProg)).isNone
+      ∧ (Circ.costSym (Circ.pevalAt groverGenv [] [] 64 groverProg)).isSome = true
+      ∧ (Circ.costSym (Circ.pevalAt groverGenv [] (groverEnv 4 1 9 4 8) 64 groverProg)).isSome
           = true := by
   refine ⟨by rfl, by rfl, by rfl⟩
 
-/-- ⚠⚠ **THE PERMISSIVE-CONSTANT TRAP IN `GadgetSpec.rknown`, PINNED OPEN.**
+/-- ★★★ **THE PERMISSIVE-CONSTANT TRAP IS CLOSED, AND THIS THEOREM RECORDS THAT.**
 
-Pinning the LOOP BOUND `n := 2` in `rknown` folds `mcz`'s compile-time `ite (nonzero (n−2))` to the
-chain-free `CZ 0 1` branch; no `.inv` survives, and `Circ.costSym` SUCCEEDS.  At `n := 3` it does
-not.  And the third conjunct is the sting: `groverEnv 2 1 3 2 4` — the very environment
-`grover_W_is_inhabited` and `groverNmoves` are stated at — is itself such an `rknown`.
+This was `grover_rknown_pin_reopens_the_symbolic_cost`, and it existed because the symbolic cost
+succeeded ONLY when the loop bound was pinned in `rknown`: at `n := 2` the compile-time
+`ite (nonzero (n−2))` folded to the chain-free `CZ 0 1` branch, no `.inv` survived, and
+`Circ.costSym` succeeded — while at `n := 3` and at `rknown := []` it refused.  So a green
+`R_holds` could be bought by pinning a loop bound, which `Norm.lean:170` forbids in prose and
+nothing enforced.
 
-⇒ `GadgetSpec.R_holds` is NOT unsatisfiable for Grover in general.  It is unsatisfiable at
-`rknown := []`.  `Norm.lean:170` forbids loop bounds in `rknown` in PROSE and nothing enforces it,
-so this theorem is the enforcement: a future lane that "closes" residual (a) will have done it by
-walking through this hole. -/
-theorem grover_rknown_pin_reopens_the_symbolic_cost :
+⇒ **There is nothing left to buy.**  The `.inv` widening makes the walk succeed at `n := 3` and at
+`rknown := []` as well, so the pin is no longer the difference between a costed program and a
+refused one.  The three conjuncts are the same three points, now all `true`. -/
+theorem grover_symbolic_cost_needs_no_rknown_pin :
     (Circ.costSym (Circ.pevalAt groverGenv [] [("n", 2)] 64 groverProg)).isSome = true
-      ∧ (Circ.costSym (Circ.pevalAt groverGenv [] [("n", 3)] 64 groverProg)).isSome = false
-      ∧ (Circ.costSym (Circ.pevalAt groverGenv [] (groverEnv 2 1 3 2 4) 64 groverProg)).isSome
-          = true := by
+      ∧ (Circ.costSym (Circ.pevalAt groverGenv [] [("n", 3)] 64 groverProg)).isSome = true
+      ∧ (Circ.costSym (Circ.pevalAt groverGenv [] [] 64 groverProg)).isSome = true := by
   refine ⟨by rfl, by rfl, by rfl⟩
 
 -- ⚠ …AND WHAT THAT GREEN `R_holds` WOULD BE CLAIMING.  The `n := 2`-pinned term, costed at an
@@ -614,7 +617,7 @@ theorem grover_W_separates :
 -- non-elaborating entry point `Norm.lean`'s header demands for `R` — would make it SILENTLY WRONG
 -- rather than symbolic.  Residual (c).
 #guard toffoliDepth (groverEnv 4 1 9 4 8) [] groverProg = 0
-#guard toffoliDepth (groverEnv 4 1 9 4 8) [] (Circ.pevalAt groverGenv [] [] 64 groverProg) = 0
+#guard toffoliDepth (groverEnv 4 1 9 4 8) [] (Circ.pevalAt groverGenv [] [] 64 groverProg) = 8
 #guard toffoliDepth (groverEnv 4 1 9 4 8) [] (groverElab 4 1 9 4 8) = 8
 
 -- ★ THE `n = 1` / `n = 0` DEGENERACIES OF SHARPENING 6 ARE REAL, NOT ASSUMED: at `n ≤ 1` the
@@ -656,10 +659,10 @@ def grover_R_count : Prop :=
     Circ.cost? (groverEnv n k s anc rec) [] (groverElab n k s anc rec) = some (groverCost n k s)
 
 /-- ⚠ **`grover_R_count_symbolic`** — `GadgetSpec.R_holds`'s exact shape AT `rknown := []`, and it
-is FALSE there: `grover_symbolic_cost_is_blocked` shows the symbolic walk is `none`.  Stated rather
+is now REACHABLE there: `grover_symbolic_cost_is_available` shows the symbolic walk succeeds.  Stated rather
 than omitted, because a residual that is not in the build is a residual that gets forgotten.
 
-⚠⚠ **DO NOT "CLOSE" THIS BY MOVING `rknown`.**  `grover_rknown_pin_reopens_the_symbolic_cost` shows
+⚠⚠ **DO NOT "CLOSE" THIS BY MOVING `rknown`.**  `grover_symbolic_cost_needs_no_rknown_pin` shows
 `rknown := [("n", 2)]` makes the first conjunct TRUE — by folding the multi-control away.  What
 still fails there is `groverRcount`'s `∀ n ≥ 2`; a lane that ALSO weakens `R_count` to the `n = 2`
 slice gets a green `GadgetSpec` claiming a five-qubit Grover costs zero Toffoli.  The `∀ n ≥ 2` in
@@ -682,9 +685,9 @@ types are the record's field types at Grover's field values.  A missing or mis-q
 below would be a TYPE ERROR here, which is the whole point of turning prose into a record.
 
 ⚠ It can never be APPLIED **at the field values chosen below**: `rknown := []` makes `hRsym`
-(= `grover_R_count_symbolic`) false by `grover_symbolic_cost_is_blocked`.  ⚠⚠ That is NOT the same
+(= `grover_R_count_symbolic`) reachable by `grover_symbolic_cost_is_available`.  ⚠⚠ That is NOT the same
 as "`GadgetSpec` is uninhabitable for Grover", which is what this file previously claimed and which
-`grover_rknown_pin_reopens_the_symbolic_cost` refutes: `rknown` is a FIELD, and pinning the loop
+`grover_symbolic_cost_needs_no_rknown_pin` records: `rknown` is a FIELD, and pinning the loop
 bound `n := 2` in it reopens the symbolic cost.  `rknown := []` is a deliberate choice to keep the
 record honest rather than green.  Residual (a), made unmissable. -/
 noncomputable def groverSpec
@@ -720,8 +723,8 @@ theorem groverSpec_prog
     (hRsym : grover_R_count_symbolic) (hRd : grover_R_depth) (hN : grover_N) :
     (groverSpec hW hS hA hRsym hRd hN).prog = Exercise.Programs.grover := rfl
 
-#verify_clean Exercise.Spec.Grover.grover_symbolic_cost_is_blocked
-#verify_clean Exercise.Spec.Grover.grover_rknown_pin_reopens_the_symbolic_cost
+#verify_clean Exercise.Spec.Grover.grover_symbolic_cost_is_available
+#verify_clean Exercise.Spec.Grover.grover_symbolic_cost_needs_no_rknown_pin
 #verify_clean Exercise.Spec.Grover.grover_loopsLive_is_vacuous
 #verify_clean Exercise.Spec.Grover.grover_zero_trip_guard_is_alive_at_source
 #verify_clean Exercise.Spec.Grover.grover_fuel_threshold
@@ -3471,7 +3474,18 @@ theorem opSupports_countP_eq_costN_toff :
         (fun k => Circ.costN? ctrls.length ((v, k) :: env) aenv bd)
         (fun k => ih ((v, k) :: env) aenv off ctrls deps)
         (some []) (some ({} : Cost)) rfl
-  | inv bd ih => intro env aenv off ctrls deps; rfl
+  -- ⚠ THIS ARM USED TO BE `rfl`, BECAUSE BOTH WALKS RETURNED `none` ON EVERY `.inv`.  Since the
+  -- 2026-08-17 widening both RECURSE instead, under the same guard `Circ.revCostOk` — so the arm
+  -- is now the induction hypothesis on the guard's true branch and `none = none` on its false one.
+  -- That the two walks were widened IN LOCKSTEP is exactly what keeps this theorem true; widening
+  -- `costN?` alone would have refuted it at `.inv (.CCX a b d)`.
+  | inv bd ih =>
+      intro env aenv off ctrls deps
+      by_cases hb : bd.revCostOk = true
+      · simp only [FormalRV.Shor.Program.Layering.opSupports, Circ.costN?, if_pos hb]
+        exact ih env aenv off ctrls deps
+      · simp only [FormalRV.Shor.Program.Layering.opSupports, Circ.costN?, if_neg hb]
+        rfl
 
 /-- ★ **THE LAYERING WALK REFUSES EXACTLY WHERE THE COST WALK REFUSES.**  `Layering.lean`'s header
     asserts this in prose ("returns `none` in exactly the same places"); here it is a theorem.

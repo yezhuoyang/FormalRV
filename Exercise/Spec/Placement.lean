@@ -107,7 +107,7 @@ theorem place_refuses_a_prim :
 theorem shift_placed_lowers_at_shifted_offset {dim : Nat} (aenv : ArrEnv)
     (b c : Circ) (o : GExpr) (ho : idxVar ∉ o.freeVars [])
     (hcf : EmbedsCaptureFree b) (hcs : CtrlArmStable b)
-    (hloop : ∀ v ∈ loopBinders b, ∀ (k : Nat) (env : VarEnv),
+    (hloop : ∀ v ∈ Circ.loopBinders b, ∀ (k : Nat) (env : VarEnv),
       o.eval ((v, k) :: env) aenv = o.eval env aenv)
     (hp : Circ.place (MapExpr.shift o) b = some c) :
     ∀ (env : VarEnv) (off : Nat),

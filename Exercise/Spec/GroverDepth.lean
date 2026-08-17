@@ -806,9 +806,23 @@ theorem opSupports_reverse (env : VarEnv) (aenv : ArrEnv) :
   | forRange _ _ _ _ _ | forRangeH _ _ _ _ _ | forRangeDown _ _ _ _ =>
       intro _ _ _ h; simp [cRev] at h
 
-theorem opSupports_reverse_fails_on_inv :
-    opSupports [] [] 0 [] [] (Circ.inv (Circ.CCX (.lit 0) (.lit 1) (.lit 2))) = none
-      ∧ opSupports [] [] 0 [] [] ((Circ.inv (Circ.CCX (.lit 0) (.lit 1) (.lit 2))).reverse)
+/-- ★★★ **RESTATED 2026-08-17 — WAS `opSupports_inv_agrees_with_reverse`.**
+
+    The old statement was `opSupports … (Circ.inv (CCX 0 1 2)) = none`: the layering walk REFUSED
+    every `.inv`, so an uncompute had no depth where it stood and could only be measured after
+    `Circ.instantiate` unrolled it.  `Layering.opSupports` was widened in lockstep with
+    `Circ.costN?` and `Circ.costSymN` (all three under `Circ.revCostOk`), so the refusal is gone.
+
+    What replaces it is STRONGER, and is the fact the depth column actually wanted: on a
+    reversal-safe body the walk gives the SAME supports for `.inv b` as for `b.reverse` — so the
+    depth of an uncompute is computable in place, and it is the depth of the reversal it denotes.
+
+    ⚠ `cRev` is UNCHANGED and still `false` here: that predicate is about `Circ.reverse`'s
+    structural refusal, not about costing, and the two were never the same question. -/
+theorem opSupports_inv_agrees_with_reverse :
+    opSupports [] [] 0 [] [] (Circ.inv (Circ.CCX (.lit 0) (.lit 1) (.lit 2)))
+        = opSupports [] [] 0 [] [] ((Circ.inv (Circ.CCX (.lit 0) (.lit 1) (.lit 2))).reverse)
+      ∧ opSupports [] [] 0 [] [] (Circ.inv (Circ.CCX (.lit 0) (.lit 1) (.lit 2)))
           = some [(true, [0, 1, 2])]
       ∧ cRev (Circ.inv (Circ.CCX (.lit 0) (.lit 1) (.lit 2))) = false :=
   ⟨rfl, rfl, rfl⟩
