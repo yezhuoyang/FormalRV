@@ -62,7 +62,7 @@
   ⚠ None of these is "add a normaliser", which is what the brief budgeted.  `normE` is landed and
   sound and is worth having (§2), but it does not buy the 68.
 -/
-import Exercise.Core.Syntax
+import Exercise.Core.Normalise
 import FormalRV.Verifier.ProofGate
 
 namespace Exercise.Core.PlacementLimit

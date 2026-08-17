@@ -22,14 +22,8 @@
   ⚠ TRUST BOUNDARY, STATED PLAINLY.  What is trusted is `Exercise.Parser` and the `ToExpr`
   instances below.
 
-  ⚠⚠ TRANSITION ONLY — `legacy_qprog_def` / `legacy_qprog_env` read the SUPERSEDED `.qprog`
-  grammar through `Exercise.LegacyParser`.  They exist for exactly one purpose: to let
-  `Exercise/Programs.lean` prove the new `.prog` files parse to the SAME `Circ` as the old files
-  did, by `rfl`.  Both commands and `Exercise/LegacyParser.lean` are deleted once that check has
-  been run in CI.
 -/
 import Exercise.Parser
-import Exercise.LegacyParser
 import Lean
 
 namespace Exercise.FromProg
@@ -176,64 +170,6 @@ def elabProgEnv : CommandElab := fun stx => do
               levelParams := []
               -- ⚠ `List` is universe-polymorphic: `mkConst ``List` with no level is a KERNEL
               --   error ("incorrect number of universe levels"), not an elaboration one.
-              type        := mkApp (mkConst ``List [levelZero]) (mkConst ``GadgetDef)
-              value       := val
-              hints       := .abbrev
-              safety      := .safe })
-  | _ => throwUnsupportedSyntax
-
-/-! ## §3. ⚠⚠ TRANSITION SCAFFOLDING — the SUPERSEDED `.qprog` grammar
-
-These two commands read `Exercise/LegacyParser.lean`, a verbatim copy of the parser as it stood at
-commit `8f86c35b`.  Their ONLY consumer is `Exercise/Programs.lean` §0, which uses them to prove
-
-    Exercise.Programs.<p> = Exercise.Programs.legacy<P> := rfl
-
-i.e. that rewriting the five programs into the new grammar changed no `Circ` term and therefore
-invalidated no proof.  ⚠ DELETE THIS SECTION, both `.qprog` files and `Exercise/LegacyParser.lean`
-once that check has run green in CI — a transition check kept after the transition is scaffolding
-(`delete-scaffolding-theorems-after-using-them`). -/
-
-syntax (name := legacyQProgDef) "legacy_qprog_def " ident " from " str : command
-
-open Lean.Elab.Command in
-@[command_elab legacyQProgDef]
-def elabLegacyQProgDef : CommandElab := fun stx => do
-  match stx with
-  | `(legacy_qprog_def $nm:ident from $path:str) => do
-      let p := path.getString
-      let src ← liftM (m := IO) (IO.FS.readFile ("Exercise/" ++ p))
-      match Exercise.LegacyParser.parseFile src with
-      | .error e => throwError s!"legacy_qprog_def: {p} FAILED TO PARSE — {e}"
-      | .ok (_, _, c) =>
-          let val := toExpr c
-          liftTermElabM do
-            Lean.addAndCompile (.defnDecl {
-              name        := (← getCurrNamespace) ++ nm.getId
-              levelParams := []
-              type        := mkConst ``Circ
-              value       := val
-              hints       := .abbrev
-              safety      := .safe })
-  | _ => throwUnsupportedSyntax
-
-syntax (name := legacyQProgEnv) "legacy_qprog_env " ident " from " str : command
-
-open Lean.Elab.Command in
-@[command_elab legacyQProgEnv]
-def elabLegacyQProgEnv : CommandElab := fun stx => do
-  match stx with
-  | `(legacy_qprog_env $nm:ident from $path:str) => do
-      let p := path.getString
-      let src ← liftM (m := IO) (IO.FS.readFile ("Exercise/" ++ p))
-      match Exercise.LegacyParser.parseFile src with
-      | .error e => throwError s!"legacy_qprog_env: {p} FAILED TO PARSE — {e}"
-      | .ok (_, env, _) =>
-          let val := toExpr env
-          liftTermElabM do
-            Lean.addAndCompile (.defnDecl {
-              name        := (← getCurrNamespace) ++ nm.getId
-              levelParams := []
               type        := mkApp (mkConst ``List [levelZero]) (mkConst ``GadgetDef)
               value       := val
               hints       := .abbrev

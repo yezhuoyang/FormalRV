@@ -52,7 +52,6 @@
   `Spec/GroverMcz.lean` (671 lines) and re-deriving `PORTS-EXACTLY` semantically
   (`Core/PlacementLimit.lean` §3 — band-relative and frozen wire arithmetic differ over ℕ at `j=0`).
 -/
-import Exercise.Core.Syntax
 import FormalRV.Verifier.ProofGate
 
 namespace Exercise.Core.DeclaredLayout

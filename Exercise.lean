@@ -21,51 +21,37 @@
   Specs: `Exercise/SPECS.md` (one spec, one place — the Lean files CITE, never restate).
   Tutorial: `Exercise/TUTORIAL.tex` (the mathematics, for owner review).
 -/
--- 2026-08-14, LANE CORE: the minimal surface syntax of `Exercise/LANGUAGE.md` — nine constructors,
--- wire maps, widths, and the elaborator into the EXISTING `Circ`.  Prototype only: it does not
--- touch `FormalRV/`, and the five programs are NOT ported to it yet (that is the next phase).
-import Exercise.Core.Syntax
-import Exercise.Core.Elab
-import Exercise.Core.Smoke
--- 2026-08-16, LANE PLACEMENT: `normE` (the wire normaliser the placement port needs) plus the
--- COMPILED REFUTATION of the recorded plan for removing the 68 hsep/hdim side conditions.
+-- ★★★★★★ ONE SYNTAX.  `Exercise/Parser.lean` is the ONLY concrete syntax for `Circ`, and it
+-- targets `Circ` DIRECTLY — no surface AST, no elaboration step, no second grammar.
+--
+-- ⚠⚠ WHAT WAS DELETED, AND WHY.  `Exercise/Core/Syntax.lean` defined `SCirc`, a SECOND surface
+-- AST, with `Core/Elab.lean` elaborating it into `Circ`; `Core/{Smoke,Programs2,Programs3,WF,
+-- WFDemo}.lean` were its harness, and `Core/{Typed,Linear}.lean` were two FURTHER prototype
+-- syntaxes (`Fin`-indexed widths; linear qubit resources).  Four syntax definitions for one
+-- language, none of which any `.prog` file could be written in — the shape
+-- `one-canonical-proof-path-no-second-rail` forbids, at the syntax level.  All nine modules are
+-- deleted.  Their FINDINGS are kept where findings belong: `Exercise/LANGUAGE.md` §6 (`Fin`
+-- launders range errors into aliasing; linearity dissolves aliasing and gives nothing for
+-- cleanliness), and the two compiled refutations below.  Their MECHANISMS are superseded — the
+-- declared width, the declared classical width and the call-site map are now parsed and checked
+-- by `Exercise/Parser.lean` §7, and `measure q` makes `Circ.classicalOK` true by construction
+-- rather than by a check.
+--
+-- 2026-08-16, LANE PLACEMENT: the COMPILED REFUTATION of the recorded plan for removing the 68
+-- hsep/hdim side conditions, and the honest measurement of what the declared layout DOES buy
+-- (19 of 68, not 62).  `normE` and its soundness are all that survives of `Core/Syntax.lean`.
+import Exercise.Core.Normalise
 import Exercise.Core.PlacementLimit
 import Exercise.Core.DeclaredLayout
--- 2026-08-14, LANE WF: the three wire conditions turned from REPORTS into VERDICTS -- a checker
--- that refuses with a CHECKED WITNESS, plus the honest ledger of what stays residual.
-import Exercise.Core.WF
-import Exercise.Core.WFDemo
--- 2026-08-14, LANE LIN: LEVEL 3 (linear qubit resources) evaluated on the two problems L1/L2 left
--- open.  Aliasing is DISSOLVED (`ctrl q (X q)` has no typing derivation, `#guard_msgs`-checked);
--- ancilla cleanliness is NOT (it is a property of the state, not of the usage count); and the
--- symbolic-width ceiling is measured rather than asserted.  Study only -- nothing depends on it.
-import Exercise.Core.Linear
--- 2026-08-14, LANE FinW: LEVEL 1 (dependent widths) prototyped and GRADED.  `Fin w` wires make an
--- out-of-range index UNREPRESENTABLE only by ALIASING it onto a legal wire (`(3 : Fin 2) = 1`,
--- `(4 : Fin 8) + 5 = 1`), which converts a loud range error into the silent self-control defect.
--- Includes the cheaper alternative it is compared against: `localWire_discharge`, which settles
--- `i < w` from the loop bound with no annotation in the program text.  Study only.
-import Exercise.Core.Typed
-import Exercise.Core.Programs2
--- 2026-08-14, LANE RE-PORT: the five programs re-ported against the CORRECTED surface (explicit
--- loop bounds, a compile-time `if` that folds, an opaque call).  Grover and Lookup were refutations
--- of the old surface and now PORT EXACTLY; Shor gains its inverse-QFT stage; stage 2 stays refuted,
--- with the missing feature named and the refutation attributable to `Circ.embed` alone.
-import Exercise.Core.Programs3
--- 2026-08-14, LANE DECIDE: LEVEL 2 (registers + affine strided layouts) evaluated by CENSUS, not by
--- assertion.  `WireCensus` walks all 251 wire expressions of the five programs and their 1/3/11/2/25
--- gadget closures and `#guard`s the classification (exactly ONE is not affine).  `Disjoint` is the
--- decision procedure the census licenses: disjointness of arithmetic progressions, SOUND, plus an
--- intra-cell aliasing test that is sound AND COMPLETE, plus the ℕ-truncation guard that catches a
--- live `CX(2,2)` in a shipped gadget.  Nine of ten real layouts are decided for EVERY width.
+-- 2026-08-14, LANE DECIDE: LEVEL 2 (registers + affine strided layouts) evaluated by CENSUS, not
+-- by assertion.  `WireCensus` walks every wire expression of the five programs and their gadget
+-- closures and `#guard`s the classification (exactly ONE is not affine).  `Disjoint` is the
+-- decision procedure that census licenses.
 import Exercise.Core.WireCensus
 import Exercise.Core.Disjoint
 -- 2026-08-16, LANE LEDGER: THE ONE STRUCTURAL TRAVERSAL of an elaborated `Circ`.  Eight columns
--- across five files had each re-inducted the same `skip`/`⨾`/`unrollAsc` fold — the ancilla
--- projector fact, the amplitude iterate count, the basis-state map, the support list, the wire
--- list, the qubit-wire list, the record-slot list, the operation count and the `Cost` record.
--- `Exercise.Core.Ledger` derives the walk ONCE from a unit and a binary compose; every one of
--- those is now a one-line instance and no statement changed.
+-- across five files had each re-inducted the same `skip`/`⨾`/`unrollAsc` fold; `Core.Ledger`
+-- derives the walk ONCE from a unit and a binary compose.
 import Exercise.Core.Ledger
 import Exercise.Oracles
 import Exercise.Programs
@@ -73,10 +59,10 @@ import Exercise.Show
 import Exercise.GadgetLibrary
 import Exercise.Parser
 import Exercise.ParserCheck
--- ★★★★★★ THE `.qprog` FILES ARE THE SOURCE.  `Exercise.ProgramsQ.<p>` is DEFINED BY PARSING
--- `Exercise/programs/<P>.qprog` at elaboration time (`qprog_def`, `Exercise/FromQProg.lean`), and
--- §2 there proves each equals the hand-written `Exercise.Programs.<p>` by `rfl` up to `nSeq`.
-import Exercise.LegacyParser
+-- ★★★★★★ THE `.prog` FILES ARE THE SOURCE.  `Exercise.Programs.<p>` IS the parse of
+-- `Exercise/programs/<P>.prog` (`prog_def`, `Exercise/FromProg.lean`) — not a term compared to it.
+-- `Exercise/ProgramsQ.lean` §2 does the other half: every `gadget` block equals its canonical
+-- library entry, so the WHOLE file is the source rather than only its `program:` section.
 import Exercise.FromProg
 import Exercise.ProgramsQ
 import Exercise.DJ

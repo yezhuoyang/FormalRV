@@ -17,10 +17,26 @@ proofs. What used to be the REVIEW GATE at the bottom of this file is now
 [§B WHAT CHANGED SINCE REVIEW](#b-what-changed-since-review) — every spec change from every lane, in
 one place, each marked STRONGER / SHARPENED / CORRECTED / ⚠ WEAKENED / RECORDED.
 
-**Build status: read [§D](#d-build-status--exit-codes-and-wall-clock) before believing any "green"
-claim in any of the six Lean files. `lake build Exercise` is EXIT 0 and is a CACHE REPLAY that
-reaches none of them; all six `Exercise.Spec.*` modules are EXIT 1 today, on a frozen-tree
-breakage.**
+**⚠⚠ BUILD STATUS — §D IS STALE AND ITS REPLACEMENT IS HERE. Measured 2026-08-17:
+`lake build Exercise` is EXIT 0 at **8663 jobs**, ~14 min wall clock (a real build, not a replay),
+0 `error:`, 0 `declaration uses 'sorry'`, 0 verifier REJECTs. The frozen-tree breakage §D/D12
+describes is FIXED and every `Exercise.Spec.*` module now compiles. §D below is kept as history;
+do not plan around it.**
+
+**⚠ AND THE LEDGER BELOW IS STALE IN THE PESSIMISTIC DIRECTION on three rows.** Read the RECORD,
+not this table: an exercise is closed when `GadgetSpec` is an inhabited term with no remaining
+hypotheses. Measured 2026-08-17 — DJ `djSpecProved` **CLOSED**; MeasAdder `measAdderSpecProved`
+**CLOSED (10/10, not 8/10)**; Grover `groverSpec_modulo_R_symbolic` has **one** hypothesis left
+(`grover_R_count_symbolic`) because `grover_S` and `grover_A` are both discharged; Lookup **three**;
+Shor **five**, one of them provably false. Full derivation:
+`.refactor/EXERCISE_CONSOLIDATION_PLAN_2026-08-17.md` §0.3.
+
+**⚠ THE SURFACE SYNTAX CHANGED, 2026-08-17, AND NO `Circ` TERM MOVED.** The programs are now
+`Exercise/programs/*.prog` in the one grammar of `Exercise/LANGUAGE.md` (`..<`, `at offset`,
+`forH`, `if c[q]:`, `measure(q) → c[k]` and `prims` all deleted; declared widths, declared
+classical widths and `@map` placement added). Every `.qprog` citation below should be read as
+`.prog`. The rewrite was proved free by five `rfl`s against the old parser before it was removed,
+so every spec in this file is about the same circuit it always was.
 
 ---
 

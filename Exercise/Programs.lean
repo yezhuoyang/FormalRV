@@ -1,41 +1,45 @@
 /-
   Exercise.Programs — THE FIVE PARAMETRIC PROGRAMS.
   ══════════════════════════════════════════════════════════════════════
-  ★★★★★★ **NO PROGRAM IS DEFINED IN LEAN HERE.  EACH IS THE PARSE OF ITS `.qprog` FILE.**
+  ★★★★★★ **NO PROGRAM IS DEFINED IN LEAN HERE.  EACH IS THE PARSE OF ITS `.prog` FILE.**
 
-  `Exercise/programs/<P>.qprog` is the ONE definition of program `<P>`.  `qprog_def`
-  (`Exercise/FromQProg.lean`) reads the file at elaboration time, runs `Exercise.Parser.parseFile`,
-  reflects the resulting `Circ` into a term, and DECLARES the constant to be exactly that parse.
+  `Exercise/programs/<P>.prog` is the ONE definition of program `<P>`.  `prog_def`
+  (`Exercise/FromProg.lean`) reads the file at elaboration time, runs
+  `Exercise.Parser.parseChecked` — the parse AND the `q:` / `c:` / call-resolution checks — reflects
+  the resulting `Circ` into a term, and DECLARES the constant to be exactly that parse.
+  `scripts/check_prog_sole_source.py` (a CI step) refuses a hand-written Lean term creeping back in.
 
   ⚠⚠ **WHY THIS FILE NO LONGER CONTAINS THE PROGRAMS — READ BEFORE "RESTORING" THEM.**
   It used to hold five hand-written `Circ` terms, and its own header called itself "THE CANONICAL,
-  LEAN-PARSEABLE STORE OF THE PROGRAMS … the source of truth is this file".  The `.qprog` files
-  were then GENERATED FROM those terms by `Exercise/Emit.lean` ("a review surface") and COMPARED
-  back by `Exercise/ParserCheck.lean`.  That is two sources with a comparison between them, and a
-  comparison is exactly what can be satisfied by editing whichever side is inconvenient.
+  LEAN-PARSEABLE STORE OF THE PROGRAMS … the source of truth is this file".  The program files were
+  then GENERATED FROM those terms by `Exercise/Emit.lean` ("a review surface") and COMPARED back by
+  `Exercise/ParserCheck.lean`.  That is two sources with a comparison between them, and a comparison
+  is exactly what can be satisfied by editing whichever side is inconvenient.
   ⇒ The dependency is inverted.  The file is the definition; there is no second copy to reconcile.
+  ⚠ `Exercise/Emit.lean` IS DELETED, not disabled — it survives as `Exercise/GadgetLibrary.lean`,
+  which carries only the environment.  An emitter pointed at the source would destroy the source.
 
-  ★ THE TRANSITION WAS FREE, AND THAT IS CHECKED, NOT ASSUMED.  Before the swap, each parse was
-  proved DEFINITIONALLY EQUAL to the hand-written term it replaces — not merely up to `nSeq`:
+  ★ THE 2026-08-17 GRAMMAR CHANGE WAS FREE, AND THAT WAS CHECKED, NOT ASSUMED.  The whole surface
+  was rewritten (`..<`, `at offset`, `forH`, `if c[q]:`, `measure(q) → c[k]`, `prims` all deleted;
+  widths, classical widths and `@map` added) and the five programs were rewritten with it.  Before
+  the old parser was removed, each new parse was proved DEFINITIONALLY EQUAL to the old one:
 
-      theorem dj_raw : ProgramsQ.dj = Exercise.Programs.dj := rfl     -- and the other four
+      theorem dj_is_unchanged : dj = legacyDJ := rfl     -- and the other four
 
-  so every downstream proof (`Exercise/Spec/*`, `Exercise/Core/Programs2,3`) sees the same term it
-  always saw.  Nothing had to be reproved.
-
-  ⚠ `Exercise/Emit.lean` STILL RUNS THE OTHER WAY (Lean term ⟶ `.qprog`).  It is now a
-  REGENERATOR ONLY, and running it would overwrite the source with a render of the source.  Do not
-  use it to "fix" a `.qprog`; edit the `.qprog`.
+  so every downstream proof (`Exercise/Spec/*`) sees the same term it always saw and nothing had to
+  be reproved.  ⚠ Those five theorems and `Exercise/LegacyParser.lean` were DELETED once they had
+  run green — a transition check kept after the transition is scaffolding.
 
   ⚠ THE ONE THING NOT SOURCED FROM A FILE, AND IT IS PINNED: `groverDiffusion` is INLINE in
-  `Grover.qprog`'s `program` section (it is not a `gadget`), so it cannot be its own `qprog_def`.
+  `Grover.prog`'s `program:` section (it is not a `gadget`), so it cannot be its own `prog_def`.
   It is kept as a named Lean sub-term and `grover_contains_the_diffusion` pins it INSIDE the parsed
   `grover` by `rfl` — so it cannot drift from the file either.
 
-  ⚠ PATH: `qprog_def` reads `Exercise/<path>` relative to the working directory, so builds must be
+  ⚠ PATH: `prog_def` reads `Exercise/<path>` relative to the working directory, so builds must be
   run from the repository root (they are).
 
-  Specs: `Exercise/SPECS.md` §1–§5 (W/S/A/R/N).  Mathematics: `Exercise/TUTORIAL.tex`.
+  Grammar: `Exercise/LANGUAGE.md`.  Specs: `Exercise/SPECS.md` §1–§5 (W/S/A/R/N).
+  Mathematics: `Exercise/TUTORIAL.tex`.
 -/
 import FormalRV.Shor.Program.GidneyPrograms
 import FormalRV.Shor.Program.ShorFull
@@ -81,29 +85,6 @@ prog_def measAdder from "programs/MeasAdder.prog"
 -- lists, same recursion, same Toffoli/T/measurement counts; only the release changes.
 prog_def lookup    from "programs/Lookup.prog"
 prog_def shor      from "programs/Shor.prog"
-
-/-! ## ⚠⚠ TRANSITION CHECK — THE GRAMMAR CHANGED AND THE PROGRAMS DID NOT
-
-`Exercise/Parser.lean` was rewritten from the legacy `.qprog` dialect (`for i in 0 ..< n do`,
-`at offset m:`, `if c[q]:`, `measure(q) → c[k]`, `prims`) to the one surface grammar.  The five
-programs were rewritten with it.  **The five `rfl`s below are the proof that no `Circ` term moved**,
-and therefore that not one of the suite's 1900 theorems is about a different circuit than before.
-
-⚠ SCAFFOLDING.  `Exercise/LegacyParser.lean`, the two `legacy_qprog_*` commands and the five
-`.qprog` files exist ONLY for this check and are deleted immediately after it has run green.
--/
-
-legacy_qprog_def legacyDJ        from "programs/DJ.qprog"
-legacy_qprog_def legacyGrover    from "programs/Grover.qprog"
-legacy_qprog_def legacyMeasAdder from "programs/MeasAdder.qprog"
-legacy_qprog_def legacyLookup    from "programs/Lookup.qprog"
-legacy_qprog_def legacyShor      from "programs/Shor.qprog"
-
-theorem dj_is_unchanged        : dj        = legacyDJ        := rfl
-theorem grover_is_unchanged    : grover    = legacyGrover    := rfl
-theorem measAdder_is_unchanged : measAdder = legacyMeasAdder := rfl
-theorem lookup_is_unchanged    : lookup    = legacyLookup    := rfl
-theorem shor_is_unchanged      : shor      = legacyShor      := rfl
 
 /-! ## THE ONE INLINE SUB-TERM, PINNED TO THE FILE -/
 
