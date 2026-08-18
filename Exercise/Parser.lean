@@ -327,7 +327,7 @@ where
         return (Circ.ctrl (← parseExpr (drp head 5)) inner, rem)
       -- ★★★ `inv:` IS GONE, AND SO IS THE BLOCK FORM.  Reversal is now a property of a CALL
       -- (`uncompute g(...) @ m(...)`, below), for two reasons that are not stylistic:
-      --   (1) `Circ.reverseD` cannot produce the adjoint of an `Rz` — the sign in
+      --   (1) `Circ.reverse` cannot produce the adjoint of an `Rz` — the sign in
       --       `diag(1, e^{−iπ/2^k})` is fixed — so a reversed region must be CHECKED
       --       `reverseOk`.  On a call the checker can do that: it knows the callee and can
       --       close over its body transitively.  On an arbitrary block it could too, but
@@ -682,7 +682,7 @@ inductive Err where
       and a silent `0` on a body that measures is exactly the missing declaration this field
       exists to make impossible. -/
   | undeclaredRecords (gadget : String) (sites : Nat)
-  /-- ★★★ An `uncompute` whose callee is NOT REVERSIBLE.  `Circ.reverseD` leaves an `Rz`
+  /-- ★★★ An `uncompute` whose callee is NOT REVERSIBLE.  `Circ.reverse` leaves an `Rz`
       exactly as it found it, and `Rz q k` denotes `diag(1, e^{−iπ/2^k})` — a FIXED sign whose
       conjugate no `Rz` expresses.  So a reversed region containing one is silently the wrong
       circuit.  This is the obligation the deleted `Circ.inv` node could never discharge: it sat
@@ -835,7 +835,7 @@ def checkFile (f : ProgFile) : Except Err CheckReport := do
       | none => throw (.unknownGadget nm callee)
       | some (_, expected) =>
           if expected != got then throw (.gadgetArity nm callee expected got)
-      -- ★★★ AND THIS IS THE CHECK `Circ.inv` COULD NOT HAVE.  `Circ.reverseD` cannot produce the
+      -- ★★★ AND THIS IS THE CHECK `Circ.inv` COULD NOT HAVE.  `Circ.reverse` cannot produce the
       -- adjoint of an `Rz`: `diag(1, e^{−iπ/2^k})` has a FIXED sign and no `Rz` denotes its
       -- conjugate, so reversing a region containing one silently yields the WRONG circuit.
       -- `Circ.reverseOk` says so, and at a CALL the checker can close over the callee's body

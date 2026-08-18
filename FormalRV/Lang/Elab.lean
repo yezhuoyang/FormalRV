@@ -223,7 +223,7 @@ theorem elab_call {n : String} {d : GadgetDef}
     difference that the reversal is now attached to the thing being reversed, so it cannot be
     separated from it by `substE`, `place`, `peval` or fuel exhaustion.
 
-    ⚠ THE ORDER IS INLINE-THEN-`reverse`, NOT `reverseD`-THEN-INLINE.  Both give the same circuit;
+    ⚠ THE ORDER IS INLINE-THEN-`reverse`, NOT REVERSE-THEN-INLINE.  Both give the same circuit;
     only this one gives the same TERM as the old `.inv` node did, which is what let ~1900 `rfl`s
     downstream survive the migration untouched.  `Circ.reverse` is safe here precisely because
     `elabAt` has already run: no un-expanded call remains for it to silently forward.
@@ -249,8 +249,9 @@ theorem elab_call_rev {n : String} {d : GadgetDef}
     (hr : isRev n = true := by rfl) (hd : isRev (dropRev n) = false := by rfl) :
     elabAt genv aenv (f + 1) env (.call n args MapExpr.idM)
       = Circ.reverse (elabAt genv aenv (f + 1) env (.call (dropRev n) args MapExpr.idM)) := by
+  -- ★ closes outright now: with the place-refusal fallback stripping the marker
+  -- (`GateLang.lean` §9), both sides carry the SAME fallback term, so nothing is left to align.
   simp only [elabAt, Circ.instantiate, hr, hd, if_true, Bool.false_eq_true, if_false, h]
-  rfl
 
 /-- ★★★ **THE FORM CONSUMERS ACTUALLY REWRITE WITH** — `elab_call_rev` phrased on `Circ.callRev`,
     which is how a reversed call is WRITTEN.  Without this the rewrite cannot fire: the goal carries

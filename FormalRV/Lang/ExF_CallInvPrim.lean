@@ -131,7 +131,17 @@ theorem reverseOk_refuses_what_reverse_returns_unchanged
     (Circ.reverseOk (.Rz q k) = false ∧ Circ.reverse (.Rz q k) = .Rz q k)
       ∧ (Circ.reverseOk (.measure q c) = false ∧ Circ.reverse (.measure q c) = .measure q c)
       ∧ (Circ.reverseOk (.prim n args) = false ∧ Circ.reverse (.prim n args) = .prim n args)
-      ∧ (Circ.reverseOk (.call n args MapExpr.idM) = false ∧ Circ.reverse (.call n args MapExpr.idM) = .call n args MapExpr.idM) :=
+      -- ★★★ THE CALL CONJUNCT CHANGED SHAPE ON 2026-08-17, AND THE CHANGE IS THE POINT.
+      -- It used to read `Circ.reverse (.call n args idM) = .call n args idM` — i.e. it PINNED the
+      -- defect that reversing a call silently yields the FORWARD circuit.  There were two reverse
+      -- functions then, and this one was the defective half.  They are merged; the surviving
+      -- `.call` arm FLIPS the callee's direction, so the term is no longer unchanged and this
+      -- conjunct now records the FIX.
+      -- ⚠ `reverseOk` still refuses `.call`, and that is deliberate: it answers "reversible AS IT
+      -- STANDS", and locally nothing here knows the callee.  `Circ.reverseDOk` is the guard that
+      -- admits calls, for the checker that CAN see them.
+      ∧ (Circ.reverseOk (.call n args MapExpr.idM) = false
+          ∧ Circ.reverse (.call n args MapExpr.idM) = .call (flipRev n) args MapExpr.idM) :=
   ⟨⟨rfl, rfl⟩, ⟨rfl, rfl⟩, ⟨rfl, rfl⟩, ⟨rfl, rfl⟩⟩
 
 /-- ⚠ **AND THE GUARD IS TOO WEAK IN THE OTHER DIRECTION**: it ACCEPTS `CX q q`, which is not

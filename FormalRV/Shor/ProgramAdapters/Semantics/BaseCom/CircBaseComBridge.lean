@@ -582,46 +582,12 @@ theorem ctrlRz_place (m : MapExpr) (b b' : Circ) (hp : Circ.place m b = some b')
     ⚠ THE `ctrl` CASE IS THE ONE THAT LOOKS LIKE IT SHOULD FAIL AND DOES NOT.  `lowerReadyUC` on a
     `.ctrl` is `ctrlRz`, which is HEAD-SENSITIVE — it accepts `.Rz _ _` and nothing else — so a
     traversal that reordered the controlled body would break it.  Reversal does not: `Circ.reverse`
-    and `Circ.reverseD` leave `.Rz` EXACTLY unchanged (they cannot negate the angle — `Circ.Rz`'s
+    and `Circ.reverse` leave `.Rz` EXACTLY unchanged (they cannot negate the angle — `Circ.Rz`'s
     sign convention is fixed, which is what `Circ.reverseOk` refuses `.Rz` for), so the head the
     guard inspects survives.
 
     ⚠ `.inv` and `.prim` are VACUOUS here, not handled: `lowerReadyUC` is `false` on both, so the
     hypothesis is unavailable. -/
-theorem lowerReadyUC_reverseD : ∀ (c : Circ),
-    lowerReadyUC c = true → lowerReadyUC (Circ.reverseD c) = true := by
-  intro c
-  induction c with
-  | skip | X _ | CX _ _ | CCX _ _ _ | H _ | Rz _ _ | measure _ _ | call _ _ _ => intro _; rfl
-  | prim _ _ => intro h; exact absurd h (by simp [lowerReadyUC])
-  | cif _ b ih => intro h; exact ih h
-  | embed _ b ih => intro h; exact ih h
-  | ctrl _ b _ =>
-      intro h
-      obtain ⟨t, k, rfl⟩ := ctrlRz_inv b h
-      rfl
-  | ite _ a b iha ihb =>
-      intro h
-      simp only [lowerReadyUC, Bool.and_eq_true] at h
-      show (lowerReadyUC _ && lowerReadyUC _) = true
-      rw [iha h.1, ihb h.2]; rfl
-  | seq a b iha ihb =>
-      intro h
-      simp only [lowerReadyUC, Bool.and_eq_true] at h
-      show (lowerReadyUC _ && lowerReadyUC _) = true
-      rw [iha h.1, ihb h.2]; rfl
-  | forRange _ _ _ b ih =>
-      intro h
-      show lowerReadyUC (Circ.substE _ (Circ.reverseD b)) = true
-      rw [lowerReadyUC_substE]; exact ih h
-  | forRangeH _ _ _ b ih =>
-      intro h
-      show lowerReadyUC (Circ.substE _ (Circ.reverseD b)) = true
-      rw [lowerReadyUC_substE]; exact ih h
-  | forRangeDown _ _ b ih => intro h; exact ih h
-
-/-- …and the same for `Circ.reverse`, which `Circ.instantiate`'s reversed-call arm applies to the
-    FULLY INSTANTIATED body. -/
 theorem lowerReadyUC_reverse : ∀ (c : Circ),
     lowerReadyUC c = true → lowerReadyUC (Circ.reverse c) = true := by
   intro c
@@ -794,7 +760,7 @@ theorem lowerReadyUC_expand1 (genv : GadgetEnv)
       -- written, a real map inlines the PLACED body (`lowerReadyUC_place`), and a REFUSED map
       -- hands back the un-inlined call — which `lowerReadyUC` accepts (`:522`).
       -- ⚠ THE DIRECTION SPLITS THIS ARM TOO, since 2026-08-17: a call whose name `isRev` inlines
-      -- the FORWARD gadget and applies `Circ.reverseD`.  `lowerReadyUC_reverseD` is what carries
+      -- the FORWARD gadget and applies `Circ.reverse`.  `lowerReadyUC_reverse` is what carries
       -- the library's readiness across that — and it is a real obligation, because `lowerReadyUC`
       -- on a `.ctrl` is the HEAD-SENSITIVE `ctrlRz`.
       simp only [Circ.expand1]
@@ -804,16 +770,16 @@ theorem lowerReadyUC_expand1 (genv : GadgetEnv)
             rw [lowerReadyUC_substE]
             exact hlib d (List.mem_of_find?_eq_some hf)
           have hbody : lowerReadyUC
-              (if isRev n then (d.body.substE (d.params.zip args)).reverseD
+              (if isRev n then (d.body.substE (d.params.zip args)).reverse
                else d.body.substE (d.params.zip args)) = true := by
             by_cases hrv : isRev n
-            · simp only [hrv, if_true]; exact lowerReadyUC_reverseD _ hbody0
+            · simp only [hrv, if_true]; exact lowerReadyUC_reverse _ hbody0
             · simp only [hrv, Bool.false_eq_true, if_false]; exact hbody0
           simp only [hf]
           by_cases hm : m.isId = true
           · simpa [hm] using hbody
           · simp only [hm, Bool.false_eq_true, if_false]
-            cases hpl : Circ.place m (if isRev n then (d.body.substE (d.params.zip args)).reverseD
+            cases hpl : Circ.place m (if isRev n then (d.body.substE (d.params.zip args)).reverse
                                       else d.body.substE (d.params.zip args)) with
             | none => rfl
             | some b' => simpa using lowerReadyUC_place _ m b' hpl hbody
@@ -1037,7 +1003,8 @@ theorem lowerReadyUC_instantiate (genv : GadgetEnv) (aenv : ArrEnv)
       | call nm args m =>
           -- ⚠ Same three-way split as `expand1`, PLUS the direction.  Here the reversal is applied
           -- to the FULLY INSTANTIATED body (that is what makes it term-identical to the old `.inv`
-          -- node), so the lemma needed is `lowerReadyUC_reverse`, not `_reverseD`.
+          -- node).  ★ There used to be TWO lemmas here, one per reverse function; the functions
+          -- merged, so this is the same lemma the branch above uses.
           simp only [Circ.instantiate]
           match hf : genv.find (if isRev nm then dropRev nm else nm) with
           | some d =>
@@ -1048,9 +1015,11 @@ theorem lowerReadyUC_instantiate (genv : GadgetEnv) (aenv : ArrEnv)
               have hinner : lowerReadyUC (Circ.instantiate genv aenv n env
                   (if m.isId then
                      d.body.substE (d.params.zip (args.map (fun e => GExpr.lit (e.eval env aenv))))
+                   -- ★ the place-REFUSAL fallback names the FORWARD gadget: `GateLang.lean` §9
+                   -- strips the `!rev!` marker there so the outer flip cannot be applied twice.
                    else (Circ.place m (d.body.substE (d.params.zip
                      (args.map (fun e => GExpr.lit (e.eval env aenv)))))).getD
-                       (Circ.call nm args m))) = true := by
+                       (Circ.call (if isRev nm then dropRev nm else nm) args m))) = true := by
                 refine ih env _ ?_
                 by_cases hm : m.isId = true
                 · simpa [hm] using hbody
@@ -1060,9 +1029,14 @@ theorem lowerReadyUC_instantiate (genv : GadgetEnv) (aenv : ArrEnv)
                   | none => rfl
                   | some b' => simpa using lowerReadyUC_place _ m b' hpl hbody
               simp only [hf]
+              -- ⚠ the direction guard now appears TWICE in the unfolded term — once choosing
+              -- whether to reverse, once inside the place-refusal fallback's NAME — so `hrv` has
+              -- to be pushed through `hinner` as well as through the goal.
               by_cases hrv : isRev nm
-              · simp only [hrv, if_true]; exact lowerReadyUC_reverse _ hinner
-              · simp only [hrv, Bool.false_eq_true, if_false]; exact hinner
+              · simp only [hrv, if_true]
+                exact lowerReadyUC_reverse _ (by simpa only [hrv, if_true] using hinner)
+              · simp only [hrv, Bool.false_eq_true, if_false]
+                simpa only [hrv, Bool.false_eq_true, if_false] using hinner
           | none => simp only [hf]; rfl
       | cif cq b => exact ih env b h
       | ctrl q b => exact ctrlRz_instantiate genv aenv n env b h

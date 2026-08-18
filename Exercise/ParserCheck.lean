@@ -188,7 +188,7 @@ Grover's `uncompute andChain(n, anc) @ id()` is the only reversed call in the su
 A clause seen only at a permissive input is not a tested clause.  These three refutations put it
 at inputs where it must REFUSE, and each names the reason:
 
-  1. `Rz` in the callee            — `reverseD` leaves `Rz q k` alone, but `diag(1, e^{−iπ/2^k})`
+  1. `Rz` in the callee            — `Circ.reverse` leaves `Rz q k` alone, but `diag(1, e^{−iπ/2^k})`
                                      has a fixed sign and its conjugate is not an `Rz`.
   2. `Rz` in something the callee CALLS — the closure is TRANSITIVE, which is the whole content of
                                      `reverseClosureOk`; a one-level check would accept this.

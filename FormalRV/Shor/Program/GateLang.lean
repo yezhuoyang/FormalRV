@@ -761,7 +761,7 @@ there is no window in which a reversal can be applied to something that has not 
 
 ★ THE MARKER IS UNFORGEABLE.  `!` is not admitted in a surface identifier
 (`Exercise/Parser.lean`'s atom rule takes alphanumerics and `_` only), so `!rev!g` cannot be
-written in a `.prog` file and can only arise from `reverseD`. -/
+written in a `.prog` file and can only arise from `Circ.reverse`. -/
 
 /-- The prefix marking a gadget name as "run this gadget backwards", as a `List Char`.
 
@@ -785,7 +785,7 @@ def isRev (n : String) : Bool := revMark.isPrefixOf n.toList
 def dropRev (n : String) : String := String.ofList (n.toList.drop revMark.length)
 
 /-- Flip a gadget name's direction: `g ↔ !rev!g`.  An involution, which is what makes
-    `reverseD (reverseD c) = c` on the call arm and is why a nested reversal needs no special
+    `reverse (reverse c) = c` on the call arm and is why a nested reversal needs no special
     case (the peel `Circ.reverse (.inv b) = b` that `revCostOk` had to refuse). -/
 def flipRev (n : String) : String := if isRev n then dropRev n else revPrefix ++ n
 
@@ -795,16 +795,25 @@ def flipRev (n : String) : String := if isRev n then dropRev n else revPrefix ++
 def Circ.callRev (n : String) (args : List GExpr) (m : MapExpr) : Circ :=
   .call (revPrefix ++ n) args m
 
-/-- **REVERSE, PUSHING DIRECTION THROUGH CALLS.**  Identical to `Circ.reverse` except on `.call`,
-    where instead of giving up it flips the callee's direction.  ⇒ no node has to survive to make
-    the ordering correct.
+/-- **STRUCTURAL REVERSE — AND THERE IS EXACTLY ONE OF THESE.**  `X`/`CX`/`CCX`/`H` are
+    self-inverse; `seq` reverses; a loop runs its cells in the opposite order.
 
-    ⚠ `Rz` IS STILL LEFT ALONE, AND THAT IS STILL WRONG FOR THE ADJOINT — `Circ.Rz q k` is
-    `diag(1, e^{−iπ/2^k})` with a FIXED sign, so its adjoint is not expressible as another `Rz` and
-    no traversal can produce one.  `Circ.reverseOk` is the predicate that says so, and the
-    ENFORCEMENT belongs at the surface (`Exercise/Parser.lean`'s `checkFile`, which can see the
-    gadget bodies and so can check the reversed closure transitively). -/
-def Circ.reverseD : Circ → Circ
+    ★★★ THE `.call` ARM FLIPS THE CALLEE'S DIRECTION, and that one arm is the whole of what used
+    to be a SECOND function.  Until 2026-08-17 this file carried `Circ.reverse` (whose `.call` arm
+    returned the call UNCHANGED — i.e. silently the FORWARD circuit) and `Circ.reverse` (which
+    flipped it), identical on the other 16 arms.  Two functions differing only by a documented
+    DEFECT is not a design, it is a second rail: every consumer had to know which one it had, and
+    `lowerReadyUC` had grown one lemma for each.  The defective arm is deleted, not the function.
+
+    ⚠ `Rz`, `measure` and `prim` are STILL returned unchanged, and that is still not their adjoint
+    — `Rz q k` denotes `diag(1, e^{−iπ/2^k})` with a fixed sign.  `Circ.reverseOk` /
+    `Circ.reverseOk` are the guards that say a term is genuinely reversible; they are NOT
+    duplicates of each other (see their docstrings) and neither is merged here.
+
+    The three loop forms mirror `toGate` exactly. An ASCENDING loop needs the index mirrored
+    (`v ↦ lo+hi-1-v`); a `forRangeDown` does NOT — its reverse is literally
+    `forRange v 0 hi b.reverse`, which is the payoff of keeping the descending constructor. -/
+def Circ.reverse : Circ → Circ
   | .skip        => .skip
   | .X q         => .X q
   | .CX a b      => .CX a b
@@ -813,39 +822,40 @@ def Circ.reverseD : Circ → Circ
   | .Rz q k      => .Rz q k
   | .measure q c => .measure q c
   | .prim n args => .prim n args
-  -- ★ THE ONE ARM THAT DIFFERS FROM `Circ.reverse`.
+  -- ★ THE ONE ARM THAT USED TO NEED A SECOND FUNCTION.
   | .call n args m => .call (flipRev n) args m
-  | .cif c b     => .cif c b.reverseD
-  | .ctrl q b    => .ctrl q b.reverseD
-  | .embed o b   => .embed o b.reverseD
-  | .ite p a b   => .ite p a.reverseD b.reverseD
-  | .seq a b     => .seq b.reverseD a.reverseD
+  | .cif c b     => .cif c b.reverse
+  | .ctrl q b    => .ctrl q b.reverse
+  | .embed o b   => .embed o b.reverse
+  | .ite p a b   => .ite p a.reverse b.reverse
+  | .seq a b     => .seq b.reverse a.reverse
   | .forRange v lo hi b =>
       .forRange v lo hi
-        (b.reverseD.substE
+        (b.reverse.substE
           [(v, GExpr.sub (GExpr.sub (GExpr.add lo hi) (GExpr.lit 1)) (GExpr.var v))])
   | .forRangeH v lo hi b =>
+      -- reversing a HEAD-FIRST tree yields an ACCUMULATE tree
       .forRange v lo hi
-        (b.reverseD.substE
+        (b.reverse.substE
           [(v, GExpr.sub (GExpr.sub (GExpr.add lo hi) (GExpr.lit 1)) (GExpr.var v))])
-  | .forRangeDown v hi b => .forRange v (.lit 0) hi b.reverseD
+  | .forRangeDown v hi b => .forRange v (.lit 0) hi b.reverse
 
 /-- Inline every call ONE level, structurally. -/
 def Circ.expand1 (genv : GadgetEnv) : Circ → Circ
   | .call n args m =>
       -- ★★ ONE-LEVEL expansion of a REVERSED call pushes the direction into the body with
-      -- `reverseD`, which flips any NESTED calls so the next step carries it on.  ⚠ This is NOT
+      -- `Circ.reverse`, which flips any NESTED calls so the next step carries it on.  ⚠ This is NOT
       -- term-identical to full instantiation (see `Circ.instantiate`): reversing before unrolling
       -- puts the loop's `skip` seed at the other end.  `expand1` is a one-level view, not the
       -- elaboration path, so that is the right trade here.
       match genv.find (if isRev n then dropRev n else n) with
       | some d =>
           let body0 := d.body.substE (d.params.zip args)
-          let body := if isRev n then body0.reverseD else body0
+          let body := if isRev n then body0.reverse else body0
           -- ★ THE PLACEMENT IS REALISED HERE, and ONLY here — inlining is what turns a map on a
           -- call into wire indices.  At the identity the body is returned untouched, so every
           -- program written before `place` existed expands to exactly the term it always did.
-          if m.isId then body else (Circ.place m body).getD (.call n args m)
+          if m.isId then body else (Circ.place m body).getD (.call (if isRev n then dropRev n else n) args m)
       | none   => .call n args m
   | .ctrl c b    => .ctrl c (b.expand1 genv)
   | .cif c b     => .cif c (b.expand1 genv)
@@ -893,14 +903,19 @@ def Circ.peval1 (genv : GadgetEnv) (aenv : ArrEnv) (known : VarEnv) : Circ → C
   -- ★★ THE THIRD INLINER, AND IT MUST RESOLVE THE DIRECTION TOO.  ⚠ Unlike `instantiate` this is
   -- a ONE-LEVEL step under a fuel loop, so the body it substitutes may still contain calls and
   -- `Circ.reverse` (which cannot descend into one) would silently hand back the FORWARD circuit.
-  -- `reverseD` is the correct peel here: it flips any nested call's direction so the next step
+  -- `Circ.reverse` is the correct peel here: it flips any nested call's direction so the next step
   -- carries it on — the same trade `Circ.expand1` makes, for the same reason.
   | .call n args m =>
       match genv.find (if isRev n then dropRev n else n) with
       | some d =>
-          let body := d.body.substE (d.params.zip args)
-          let placed := if m.isId then body else (Circ.place m body).getD (.call n args m)
-          if isRev n then placed.reverseD else placed
+          -- ⚠ REVERSE FIRST, THEN PLACE — the order `Circ.expand1` uses, and the order this arm
+          -- got WRONG until 2026-08-17.  Placing first meant that on a REFUSED placement the
+          -- fallback `.call n args m` still carried `!rev!n`, and the reversal below then flipped
+          -- it back to the FORWARD gadget: a silently un-reversed uncompute.  Reversing the
+          -- substituted body first leaves nothing for the fallback to cancel.
+          let body0 := d.body.substE (d.params.zip args)
+          let body := if isRev n then body0.reverse else body0
+          if m.isId then body else (Circ.place m body).getD (.call (if isRev n then dropRev n else n) args m)
       | none   => .call n args m
   | .ite p a b   =>
       if (p.freeVars (known.map (·.1))).isEmpty then
@@ -1039,20 +1054,26 @@ def Circ.reverseOk : Circ → Bool
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => b.reverseOk
   | _ => true
 
-/-- **`Circ.reverseD` really is the inverse here** — the `reverseD` counterpart of
+/-- **`Circ.reverse` really is the inverse here** — the `Circ.reverse` counterpart of
     `Circ.reverseOk`, differing in exactly one arm and for exactly one reason.
 
-    `reverseOk` refuses `.call` because `Circ.reverse` cannot descend into an un-expanded call and
-    would silently hand back the FORWARD circuit.  `reverseD` does not have that defect: it flips
-    the callee's direction on the NAME, so the reversal survives to the inlining site.  A call is
-    therefore admissible HERE and refused THERE, and the difference is not cosmetic — it is the
-    whole reason the `inv` node could be deleted.
+    ★★ THESE TWO GUARDS ARE NOT A SECOND RAIL, AND THE DIFFERENCE IS NOT COSMETIC.  They answer
+    DIFFERENT QUESTIONS, and the `.call` arm is where the questions diverge:
 
-    ⚠ `Rz` IS STILL REFUSED, by both, and no amount of mechanism changes that: `Rz q k` denotes
-    `diag(1, e^{−iπ/2^k})` with a fixed sign and its conjugate is not an `Rz`.  Reversibility of a
-    reversed call is `this predicate on the callee's body` AND `this predicate transitively on
-    everything it calls` — `Exercise/Parser.lean`'s `reverseClosureOk` is that closure, and
-    `checkFile` refuses an `uncompute` that fails it. -/
+      `Circ.reverseOk`   — "is this term its own inverse AS IT STANDS, without inlining?"
+                           REFUSES `.call`: nothing here knows what the callee is.
+      `Circ.reverseDOk`  — "is this term reversible ONCE ITS CALLS ARE RESOLVED?"
+                           ADMITS `.call`, because `Circ.reverse` flips the direction on the NAME
+                           and the reversal survives to the inlining site.
+
+    ⇒ `reverseDOk` is the right guard for an `uncompute` at the SURFACE (the checker can close over
+    the callee transitively — `Exercise/Parser.lean`'s `reverseClosureOk`).  `reverseOk` is the
+    right guard for a walk that must decide LOCALLY, and it is the CONSERVATIVE one: it refuses
+    some terms it could now accept and nothing more.  Widening it would loosen a guard eleven
+    consumer files rely on to exclude calls — the repo's permissive-constant vacuity shape.
+
+    ⚠ `Rz` IS REFUSED BY BOTH, and no mechanism changes that: `Rz q k` denotes
+    `diag(1, e^{−iπ/2^k})` with a fixed sign and its conjugate is not an `Rz`. -/
 def Circ.reverseDOk : Circ → Bool
   | .measure _ _ | .Rz _ _ | .prim _ _ => false
   | .call _ _ _ => true
@@ -1299,43 +1320,6 @@ def Circ.wellScoped (params : List String) (arrNames : List String) (c : Circ) :
     parameters (`applyNat` evaluates index expressions at the EMPTY `ArrEnv`). -/
 def Circ.applyNatDefined (c : Circ) : Bool :=
   c.basisDefined && c.classicalFree && c.arrSyms.isEmpty
-
-/-! ## §6. Structural reverse
-
-`reverse` comes before `instantiate` because `inv` is interpreted through it. -/
-
-/-- Structural reverse. `X`/`CX`/`CCX`/`H` are self-inverse; `seq` reverses; a loop runs its
-    cells in the opposite order. `Rz`, `measure`, `call` and `prim` are returned UNCHANGED —
-    `reverseOk` is the guard that says this really is the inverse.
-
-    The three loop forms mirror `toGate` exactly. An ASCENDING loop needs the index mirrored
-    (`v ↦ lo+hi-1-v`); a `forRangeDown` does NOT — its reverse is literally
-    `forRange v 0 hi b.reverse`, which is the payoff of keeping the descending constructor. -/
-def Circ.reverse : Circ → Circ
-  | .skip        => .skip
-  | .X q         => .X q
-  | .CX a b      => .CX a b
-  | .CCX a b c   => .CCX a b c
-  | .H q         => .H q
-  | .Rz q k      => .Rz q k
-  | .measure q c => .measure q c
-  | .prim n args => .prim n args
-  | .call n args m => .call n args m
-  | .cif c b     => .cif c b.reverse
-  | .ctrl q b    => .ctrl q b.reverse
-  | .embed o b   => .embed o b.reverse
-  | .ite p a b   => .ite p a.reverse b.reverse
-  | .seq a b     => .seq b.reverse a.reverse
-  | .forRange v lo hi b =>
-      .forRange v lo hi
-        (b.reverse.substE
-          [(v, GExpr.sub (GExpr.sub (GExpr.add lo hi) (GExpr.lit 1)) (GExpr.var v))])
-  | .forRangeH v lo hi b =>
-      -- reversing a HEAD-FIRST tree yields an ACCUMULATE tree
-      .forRange v lo hi
-        (b.reverse.substE
-          [(v, GExpr.sub (GExpr.sub (GExpr.add lo hi) (GExpr.lit 1)) (GExpr.var v))])
-  | .forRangeDown v hi b => .forRange v (.lit 0) hi b.reverse
 
 /-! ## §7. Executable and proof-facing bit-value semantics
 
@@ -1937,21 +1921,34 @@ def Circ.instantiate (genv : GadgetEnv) (aenv : ArrEnv) : Nat → VarEnv → Cir
     match c with
     | .call n args m =>
         -- ★★ A REVERSED CALL RESOLVES BY INLINING THE FORWARD GADGET AND REVERSING THE RESULT —
-        -- the ordering, BY CONSTRUCTION.  The body is present before `reverseD` touches it, so the
+        -- the ordering, BY CONSTRUCTION.  The body is present before `Circ.reverse` touches it, so the
         -- case `Circ.reverse` cannot handle (reversing an un-expanded call) never arises, and
-        -- `reverseD` flips any NESTED calls so the direction carries on down.
+        -- `Circ.reverse` flips any NESTED calls so the direction carries on down.
         match genv.find (if isRev n then dropRev n else n) with
         | some d =>
             let args' := args.map (fun e => GExpr.lit (e.eval env aenv))
             let body := d.body.substE (d.params.zip args')
             let inst := Circ.instantiate genv aenv fuel env
-              (if m.isId then body else (Circ.place m body).getD (.call n args m))
-            -- ★★★ INSTANTIATE FULLY, *THEN* `Circ.reverse` — byte-for-byte what the `.inv` node's
-            -- own arm does.  Reversing the INSTANTIATED body rather than the source body is what
+              -- ⚠⚠⚠ THE FALLBACK STRIPS THE MARKER, AND IT MUST.  When `Circ.place` REFUSES, this
+              -- hands the un-inlined call back to the RECURSION.  If it kept the `!rev!` prefix
+              -- the inner step would flip the direction AGAIN, and the outer flip below would
+              -- flip it a third time — so the result would depend on the PARITY OF REMAINING FUEL
+              -- (measured: true,false,true,false,… at fuel 0,1,2,3).  Handing back the FORWARD
+              -- call means the inner recursion adds no reversal of its own and the single outer
+              -- flip applies exactly once.  This is surface-reachable: `Exercise/Parser.lean`
+              -- makes a placement MANDATORY on every `uncompute`.
+              (if m.isId then body else (Circ.place m body).getD (.call (if isRev n then dropRev n else n) args m))
+            -- ★★★ INSTANTIATE FULLY, *THEN* `Circ.reverse` — byte-for-byte what the deleted `.inv`
+            -- node's arm did.  Reversing the INSTANTIATED body rather than the source body is what
             -- makes the migration TERM-PRESERVING; the other order gives the same circuit with the
             -- loop's `skip` seed at the opposite end, and with ~1900 `rfl`s downstream "same
-            -- circuit" is not good enough.  ⚠ No calls remain in `inst` to defeat `Circ.reverse`:
-            -- it is fully instantiated.  That is the ordering, by construction.
+            -- circuit" is not good enough.
+            -- ⚠ CORRECTION 2026-08-17: this comment used to read "no calls remain in `inst`: it is
+            -- fully instantiated".  THAT IS FALSE — `instantiate`'s `| 0, _, c => c` arm returns
+            -- the argument untouched, so at low fuel the raw body reaches `Circ.reverse` with its
+            -- calls intact.  It is no longer a defect only because `reverse`'s `.call` arm now
+            -- FLIPS rather than silently forwarding; before the merge, shipped code was correct by
+            -- luck of the fuel constant (400) against a measured requirement of 13.
             if isRev n then Circ.reverse inst else inst
         | none   => .call n args m
     | .prim n args => .prim n (args.map (fun e => GExpr.lit (e.eval env aenv)))
