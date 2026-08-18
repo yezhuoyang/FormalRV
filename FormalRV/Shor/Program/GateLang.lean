@@ -739,6 +739,68 @@ abbrev GadgetEnv := List GadgetDef
 def GadgetEnv.find (genv : GadgetEnv) (n : String) : Option GadgetDef :=
   genv.find? (fun d => d.name == n)
 
+/-! ### §7c. ★★★ REVERSAL AS A GADGET NAME — the mechanism that lets `Circ.inv` be DELETED
+
+⚠⚠ **THE ORDERING PROBLEM, AND WHY A CONSTRUCTOR WAS THE WRONG ANSWER TO IT.**
+`Circ.reverse` cannot descend into an un-expanded `.call` — its `.call` arm returns the call
+UNCHANGED — so reversing before inlining silently yields the FORWARD circuit.  `Circ.inv` existed
+to defer reversal past inlining: keep a node, let `instantiate` inline first and reverse second.
+
+That works, and it costs a constructor, 150 pattern arms across 97 files, and a permanent side
+condition on every traversal.  It is also the wrong shape: **the reverse of a gadget is a GADGET**,
+not a wrapper around a call to one.  Naming it says so, and makes the ordering true BY
+CONSTRUCTION — the direction travels WITH the call and is resolved where the body arrives, so
+there is no window in which a reversal can be applied to something that has not been inlined yet.
+
+★ THE MARKER IS UNFORGEABLE.  `!` is not admitted in a surface identifier
+(`Exercise/Parser.lean`'s atom rule takes alphanumerics and `_` only), so `!rev!g` cannot be
+written in a `.prog` file and can only arise from `reverseD`. -/
+
+/-- The prefix marking a gadget name as "run this gadget backwards". -/
+def revPrefix : String := "!rev!"
+
+/-- Flip a gadget name's direction: `g ↔ !rev!g`.  An involution, which is what makes
+    `reverseD (reverseD c) = c` on the call arm and is why a nested reversal needs no special
+    case (the peel `Circ.reverse (.inv b) = b` that `revCostOk` had to refuse). -/
+def flipRev (n : String) : String :=
+  if n.startsWith revPrefix then (n.drop revPrefix.length).toString else revPrefix ++ n
+
+/-- **REVERSE, PUSHING DIRECTION THROUGH CALLS.**  Identical to `Circ.reverse` except on `.call`,
+    where instead of giving up it flips the callee's direction.  ⇒ no node has to survive to make
+    the ordering correct.
+
+    ⚠ `Rz` IS STILL LEFT ALONE, AND THAT IS STILL WRONG FOR THE ADJOINT — `Circ.Rz q k` is
+    `diag(1, e^{−iπ/2^k})` with a FIXED sign, so its adjoint is not expressible as another `Rz` and
+    no traversal can produce one.  `Circ.reverseOk` is the predicate that says so, and the
+    ENFORCEMENT belongs at the surface (`Exercise/Parser.lean`'s `checkFile`, which can see the
+    gadget bodies and so can check the reversed closure transitively). -/
+def Circ.reverseD : Circ → Circ
+  | .skip        => .skip
+  | .X q         => .X q
+  | .CX a b      => .CX a b
+  | .CCX a b c   => .CCX a b c
+  | .H q         => .H q
+  | .Rz q k      => .Rz q k
+  | .measure q c => .measure q c
+  | .prim n args => .prim n args
+  -- ★ THE ONE ARM THAT DIFFERS FROM `Circ.reverse`.
+  | .call n args m => .call (flipRev n) args m
+  | .inv b       => b
+  | .cif c b     => .cif c b.reverseD
+  | .ctrl q b    => .ctrl q b.reverseD
+  | .embed o b   => .embed o b.reverseD
+  | .ite p a b   => .ite p a.reverseD b.reverseD
+  | .seq a b     => .seq b.reverseD a.reverseD
+  | .forRange v lo hi b =>
+      .forRange v lo hi
+        (b.reverseD.substE
+          [(v, GExpr.sub (GExpr.sub (GExpr.add lo hi) (GExpr.lit 1)) (GExpr.var v))])
+  | .forRangeH v lo hi b =>
+      .forRange v lo hi
+        (b.reverseD.substE
+          [(v, GExpr.sub (GExpr.sub (GExpr.add lo hi) (GExpr.lit 1)) (GExpr.var v))])
+  | .forRangeDown v hi b => .forRange v (.lit 0) hi b.reverseD
+
 /-- Inline every call ONE level, structurally. -/
 def Circ.expand1 (genv : GadgetEnv) : Circ → Circ
   | .call n args m =>
@@ -1834,6 +1896,10 @@ def Circ.instantiate (genv : GadgetEnv) (aenv : ArrEnv) : Nat → VarEnv → Cir
   | fuel+1, env, c =>
     match c with
     | .call n args m =>
+        -- ★★ A REVERSED CALL RESOLVES BY INLINING THE FORWARD GADGET AND REVERSING THE RESULT —
+        -- the ordering, BY CONSTRUCTION.  The body is present before `reverseD` touches it, so the
+        -- case `Circ.reverse` cannot handle (reversing an un-expanded call) never arises, and
+        -- `reverseD` flips any NESTED calls so the direction carries on down.
         match genv.find n with
         | some d =>
             let args' := args.map (fun e => GExpr.lit (e.eval env aenv))
