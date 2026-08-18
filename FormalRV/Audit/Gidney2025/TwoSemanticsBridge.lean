@@ -99,7 +99,7 @@ theorem denote_dPhase_id (aenv : ArrEnv) :
             exact ih h _ s0
       exact hfold _ s
   | X _ | CX _ _ | CCX _ _ _ | H _ | measure _ _ | cif _ _ | prim _ _ | call _ _
-  | inv _ | embed _ _ | forRangeH _ _ _ _ | forRangeDown _ _ _ =>
+  | embed _ _ | forRangeH _ _ _ _ | forRangeDown _ _ _ =>
       intro h; exact absurd h (by simp [dPhase])
 
 /-! ## §2. ★★★★★★ THEY AGREE ON THE MEASURE-AND-RESET CELL

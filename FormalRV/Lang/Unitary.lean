@@ -377,7 +377,7 @@ reusable here; see `unitaryFrag_stricter_than_cost_measFree` (§6). -/
 def unitaryFrag : Circ → Bool
   | .measure _ _ => false
   | .cif _ _ => false
-  | .ctrl _ b | .embed _ b | .inv b => unitaryFrag b
+  | .ctrl _ b | .embed _ b => unitaryFrag b
   | .ite _ a b | .seq a b => unitaryFrag a && unitaryFrag b
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => unitaryFrag b
   | _ => true
@@ -507,7 +507,6 @@ theorem measFreeB_toBaseCom {dim : Nat} (aenv : ArrEnv) :
   | cif c b _ => intro hf; exact absurd hf (by simp [unitaryFrag])
   | prim n args => intro _ env off C h; exact absurd h (by simp [Circ.toBaseCom])
   | call n args => intro _ env off C h; exact absurd h (by simp [Circ.toBaseCom])
-  | inv b _ => intro _ env off C h; exact absurd h (by simp [Circ.toBaseCom])
   | ctrl q b _ => intro _ env off C h; exact measFreeB_ctrl aenv q b env off C h
   | embed o b ih =>
       intro hf env off C h
@@ -589,7 +588,6 @@ theorem unitaryFrag_substE : ∀ (c : Circ) (σ : List (String × GExpr)),
   | cif _ b _ => intro σ; rfl
   | ctrl _ b ih => intro σ; simp only [Circ.substE, unitaryFrag, ih]
   | embed _ b ih => intro σ; simp only [Circ.substE, unitaryFrag, ih]
-  | inv b ih => intro σ; simp only [Circ.substE, unitaryFrag, ih]
   | ite _ a b iha ihb => intro σ; simp only [Circ.substE, unitaryFrag, iha, ihb]
   | seq a b iha ihb => intro σ; simp only [Circ.substE, unitaryFrag, iha, ihb]
   | forRange _ _ _ b ih => intro σ; simp only [Circ.substE, unitaryFrag, ih]
@@ -605,7 +603,6 @@ theorem unitaryFrag_reverse : ∀ c : Circ, unitaryFrag c = true → unitaryFrag
   | skip | X _ | CX _ _ | CCX _ _ _ | H _ | Rz _ _ | prim _ _ | call _ _ => intro h; exact h
   | measure _ _ => intro h; exact absurd h (by simp [unitaryFrag])
   | cif _ _ _ => intro h; exact absurd h (by simp [unitaryFrag])
-  | inv b _ => intro h; exact h
   | ctrl _ b ih => intro h; exact ih h
   | embed _ b ih => intro h; exact ih h
   | ite _ a b iha ihb =>
@@ -703,14 +700,6 @@ theorem unitaryFrag_place : ∀ (b : Circ) (m : MapExpr) (b' : Circ),
       | some m' =>
           rw [Circ.place, hc] at hp
           exact ih m' _ hp (by simpa [unitaryFrag] using hu)
-  | inv bd ih =>
-      intro m b' hp hu
-      cases hb : Circ.place m bd with
-      | none => rw [Circ.place, hb] at hp; exact absurd hp (by simp)
-      | some bd' =>
-          rw [Circ.place, hb] at hp
-          cases Option.some.inj hp
-          exact ih m bd' hb (by simpa [unitaryFrag] using hu)
   | ite p a c iha ihc =>
       intro m b' hp hu
       have hu' := Bool.and_eq_true_iff.mp hu
@@ -827,7 +816,6 @@ theorem unitaryFrag_elabAt (genv : GadgetEnv) (aenv : ArrEnv)
                       (args.map (fun e => GExpr.lit (e.eval env aenv))))) with
                 | none => rfl
                 | some b' => simpa using unitaryFrag_place _ m b' hpl hbody
-      | inv b => rw [elab_inv]; exact unitaryFrag_reverse _ (ihf env b h)
       | ctrl q b => rw [elab_ctrl]; exact ihf env b h
       | embed o b => rw [elab_embed]; exact ihf env b h
       | ite p a b =>
@@ -958,7 +946,7 @@ remark. ★ The difference from `unitaryFrag` is the single arm `| .cif _ b => �
 def cifBlindMeasFree : Circ → Bool
   | .measure _ _ => false
   | .cif _ b => cifBlindMeasFree b            -- ← THE DIFFERING ARM: recurses THROUGH a `cif`
-  | .ctrl _ b | .embed _ b | .inv b => cifBlindMeasFree b
+  | .ctrl _ b | .embed _ b => cifBlindMeasFree b
   | .ite _ a b | .seq a b => cifBlindMeasFree a && cifBlindMeasFree b
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => cifBlindMeasFree b
   | _ => true

@@ -363,7 +363,7 @@ theorem denote_forRange_invariant_lt_of_idx (env : VarEnv) (aenv : ArrEnv) (v : 
 /-- No `Circ.embed` anywhere.  Required by the classical half of the frame — see the note above. -/
 def embedFree : Circ → Bool
   | .embed _ _ => false
-  | .cif _ b | .ctrl _ b | .inv b => embedFree b
+  | .cif _ b | .ctrl _ b => embedFree b
   | .ite _ a b | .seq a b => embedFree a && embedFree b
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => embedFree b
   | _ => true
@@ -380,7 +380,6 @@ theorem denote_frame : ∀ (c : Circ), embedFree c = true →
   | Rz q k => intro _ _ _ _ _ _; exact ⟨rfl, rfl⟩
   | prim n args => intro _ _ _ _ _ _; exact ⟨rfl, rfl⟩
   | call n args => intro _ _ _ _ _ _; exact ⟨rfl, rfl⟩
-  | inv b _ => intro _ _ _ _ _ _; exact ⟨rfl, rfl⟩
   | embed o b _ => intro he; exact absurd he (by simp [embedFree])
   | X q =>
       intro _ env aenv s p hp
@@ -687,7 +686,7 @@ theorem denote_frame_qubit_of_writeWires : ∀ (c : Circ) (env : VarEnv) (aenv :
       (Circ.denote env aenv c s).1 p = s.1 p := by
   intro c
   induction c with
-  | skip | H _ | Rz _ _ | prim _ _ | call _ _ | inv _ _ => intro _ _ _ _ _; rfl
+  | skip | H _ | Rz _ _ | prim _ _ | call _ _ => intro _ _ _ _ _; rfl
   | measure q c => intro _ _ _ _ _; rfl
   | X q =>
       intro env aenv s p hp
@@ -909,7 +908,6 @@ theorem denote_eq_applyNat :
   | cif c b _ => intro hc _ _; simp [Circ.classicalFree] at hc
   | prim n args => intro _ _ _; rfl
   | call n args => intro _ _ _; rfl
-  | inv b _ => intro _ _ _; rfl
   | ctrl q b ih =>
       intro hc env s
       simp only [Circ.classicalFree] at hc

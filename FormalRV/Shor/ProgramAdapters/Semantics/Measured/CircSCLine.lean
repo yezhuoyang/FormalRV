@@ -151,7 +151,6 @@ theorem scLineC_flattens (aenv : ArrEnv) (dim : Nat) :
   | measure q c => intro _ _ _; exact ⟨_, rfl, rfl⟩
   | prim n as => intro h; simp [scLineC, unitaryLineC] at h
   | call n as => intro h; simp [scLineC, unitaryLineC] at h
-  | inv b _ => intro h; simp [scLineC, unitaryLineC] at h
   | ctrl q b _ =>
       intro h env off
       cases b <;> first

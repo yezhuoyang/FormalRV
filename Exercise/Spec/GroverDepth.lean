@@ -802,30 +802,9 @@ theorem opSupports_reverse (env : VarEnv) (aenv : ArrEnv) :
       cases hA : opSupports env aenv off ctrls deps a <;>
         cases hB : opSupports env aenv off ctrls deps b <;>
         simp [List.reverse_append]
-  | prim _ _ | call _ _ _ | inv _ _ | cif _ _ _ | ctrl _ _ _ | embed _ _ _ | ite _ _ _ _ _
+  | prim _ _ | call _ _ _ | cif _ _ _ | ctrl _ _ _ | embed _ _ _ | ite _ _ _ _ _
   | forRange _ _ _ _ _ | forRangeH _ _ _ _ _ | forRangeDown _ _ _ _ =>
       intro _ _ _ h; simp [cRev] at h
-
-/-- ★★★ **RESTATED 2026-08-17 — WAS `opSupports_inv_agrees_with_reverse`.**
-
-    The old statement was `opSupports … (Circ.inv (CCX 0 1 2)) = none`: the layering walk REFUSED
-    every `.inv`, so an uncompute had no depth where it stood and could only be measured after
-    `Circ.instantiate` unrolled it.  `Layering.opSupports` was widened in lockstep with
-    `Circ.costN?` and `Circ.costSymN` (all three under `Circ.revCostOk`), so the refusal is gone.
-
-    What replaces it is STRONGER, and is the fact the depth column actually wanted: on a
-    reversal-safe body the walk gives the SAME supports for `.inv b` as for `b.reverse` — so the
-    depth of an uncompute is computable in place, and it is the depth of the reversal it denotes.
-
-    ⚠ `cRev` is UNCHANGED and still `false` here: that predicate is about `Circ.reverse`'s
-    structural refusal, not about costing, and the two were never the same question. -/
-theorem opSupports_inv_agrees_with_reverse :
-    opSupports [] [] 0 [] [] (Circ.inv (Circ.CCX (.lit 0) (.lit 1) (.lit 2)))
-        = opSupports [] [] 0 [] [] ((Circ.inv (Circ.CCX (.lit 0) (.lit 1) (.lit 2))).reverse)
-      ∧ opSupports [] [] 0 [] [] (Circ.inv (Circ.CCX (.lit 0) (.lit 1) (.lit 2)))
-          = some [(true, [0, 1, 2])]
-      ∧ cRev (Circ.inv (Circ.CCX (.lit 0) (.lit 1) (.lit 2))) = false :=
-  ⟨rfl, rfl, rfl⟩
 
 /-! ## §23. THE PER-GADGET SUPPORTS LEDGER — BLOCK 1: THE AND CHAIN.  (ANDCHAIN LANE) -/
 
@@ -970,19 +949,6 @@ theorem andChain_lastTagged_mem (bound off n anc : Nat) (deps : List Nat)
     exact ⟨off + anc, List.mem_cons_of_mem _ (List.mem_cons_of_mem _ (List.mem_cons_self ..)),
       by omega⟩
 
-theorem andChain_inv_supports (aenv : ArrEnv) (env : VarEnv) (f : Nat) (nE ancE : GExpr)
-    (off : Nat) (deps : List Nat) :
-    opSupports env aenv off [] deps
-        (elabAt groverGenv aenv (f + 5) env
-          (Circ.inv (Circ.call "andChain" [nE, ancE] MapExpr.idM)))
-      = some (andChainSups off (nE.eval env aenv) (ancE.eval env aenv) deps).reverse := by
-  show opSupports env aenv off [] deps (elabAt groverGenv aenv (f + 4 + 1) env
-    (Circ.inv (Circ.call "andChain" [nE, ancE] MapExpr.idM))) = _
-  rw [FormalRV.Lang.elab_inv,
-    opSupports_reverse env aenv _ off [] deps (andChain_elab_cRev aenv env f nE ancE),
-    andChain_supports aenv env f nE ancE off deps]
-  rfl
-
 theorem andChain_ripple_palindrome (bound off n anc : Nat) (deps : List Nat)
     (hb : off + anc + (n - 2) < bound) (p : Option (List Nat))
     (hp : ∀ l, p = some l → ∃ v, v ∈ l ∧ v ∈ andChainSeed off anc deps ∧ v < bound) :
@@ -1079,12 +1045,6 @@ theorem andChain_supports_3_3_measured :
       = some [(true, [0,1,3])] :=
   (andChain_supports [] [] 0 (.lit 3) (.lit 3) 0 []).trans rfl
 
-theorem andChain_inv_supports_6_6_measured :
-    opSupports [] [] 0 [] []
-        (elabAt groverGenv [] 5 [] (Circ.inv (Circ.call "andChain" [.lit 6, .lit 6] MapExpr.idM)))
-      = some [(true, [4,8,9]), (true, [3,7,8]), (true, [2,6,7]), (true, [0,1,6])] :=
-  (andChain_inv_supports [] [] 0 (.lit 6) (.lit 6) 0 []).trans rfl
-
 /-! ## §13S.4  `mcz`'s SUPPORTS LEDGER.  (MCZ LANE) -/
 
 def mczKickSup (off nv ancv : Nat) (deps : List Nat) : List Nat :=
@@ -1115,8 +1075,8 @@ theorem mcz_supports_pos (aenv : ArrEnv) (env : VarEnv) (f : Nat) (nE ancE : GEx
         ⨾ Circ.ctrl (((GExpr.lit (ancE.eval env aenv)).add
               (GExpr.lit (nE.eval env aenv))).sub (.lit 3))
             (Circ.Z ((GExpr.lit (nE.eval env aenv)).sub (.lit 1)))
-        ⨾ Circ.inv (Circ.call "andChain"
-            [.lit (nE.eval env aenv), .lit (ancE.eval env aenv)] MapExpr.idM))
+        ⨾ Circ.callRev "andChain"
+            [.lit (nE.eval env aenv), .lit (ancE.eval env aenv)] MapExpr.idM)
       (Circ.CZ (.lit 0) (.lit 1)))) = _
   rw [FormalRV.Lang.elab_ite]
   have hb : (GPred.nonzero ((GExpr.lit (nE.eval env aenv)).sub (.lit 2))).eval env aenv = true := by
@@ -1135,11 +1095,14 @@ theorem mcz_supports_pos (aenv : ArrEnv) (env : VarEnv) (f : Nat) (nE ancE : GEx
       = some [(false, mczKickSup off (nE.eval env aenv) (ancE.eval env aenv) deps)] := rfl
   have hC : opSupports env aenv off [] deps
       (elabAt groverGenv aenv (f + 5) env
-        (Circ.inv (Circ.call "andChain"
-          [GExpr.lit (nE.eval env aenv), GExpr.lit (ancE.eval env aenv)] MapExpr.idM)))
+        (Circ.callRev "andChain"
+          [GExpr.lit (nE.eval env aenv), GExpr.lit (ancE.eval env aenv)] MapExpr.idM))
       = some A.reverse := by
-    rw [FormalRV.Lang.elab_inv,
-      opSupports_reverse env aenv _ off [] deps (andChain_elab_cRev aenv env f _ _), hchain f]
+    -- ⚠ FUEL SHIFTED BY ONE: `elab_inv` consumed a level (the node was a node); `elab_callRev`
+    -- peels a NAME and leaves the call at the same fuel, so both helpers move up one.
+    rw [FormalRV.Lang.elab_callRev groverGenv aenv _ env rfl,
+      opSupports_reverse env aenv _ off [] deps (andChain_elab_cRev aenv env (f + 1) _ _),
+      hchain (f + 1)]
     rfl
   exact opSupports_seq_eq env aenv off [] deps _ _ A _ hA
     (opSupports_seq_eq env aenv off [] deps _ _ _ _ hB hC)
@@ -1160,8 +1123,8 @@ theorem mcz_supports_two (aenv : ArrEnv) (env : VarEnv) (f : Nat) (nE ancE : GEx
         ⨾ Circ.ctrl (((GExpr.lit (ancE.eval env aenv)).add
               (GExpr.lit (nE.eval env aenv))).sub (.lit 3))
             (Circ.Z ((GExpr.lit (nE.eval env aenv)).sub (.lit 1)))
-        ⨾ Circ.inv (Circ.call "andChain"
-            [.lit (nE.eval env aenv), .lit (ancE.eval env aenv)] MapExpr.idM))
+        ⨾ Circ.callRev "andChain"
+            [.lit (nE.eval env aenv), .lit (ancE.eval env aenv)] MapExpr.idM)
       (Circ.CZ (.lit 0) (.lit 1)))) = _
   rw [FormalRV.Lang.elab_ite]
   have hb : ¬ (GPred.nonzero ((GExpr.lit (nE.eval env aenv)).sub (.lit 2))).eval env aenv = true := by
@@ -1687,7 +1650,7 @@ theorem opSupports_env_irrel (aenv : ArrEnv) (env env' : VarEnv) : ∀ (c : Circ
       intro h off ctrls deps
       simp only [FormalRV.Lang.isGround, Bool.and_eq_true] at h
       simp only [opSupports, iha h.1, ihb h.2]
-  | call _ _ _ | inv _ _ | ite _ _ _ _ _ | forRange _ _ _ _ _ | forRangeH _ _ _ _ _
+  | call _ _ _ | ite _ _ _ _ _ | forRange _ _ _ _ _ | forRangeH _ _ _ _ _
   | forRangeDown _ _ _ _ => intro h; simp [FormalRV.Lang.isGround] at h
 
 /-! ### §24.2  ★★★ THE MISSING RUNG: EVERY WIRE OF A SUPPORT ENTRY IS A WIRE OF THE CIRCUIT. -/
@@ -1876,7 +1839,7 @@ theorem opSupports_mem_wires (env : VarEnv) (aenv : ArrEnv) : ∀ (c : Circ),
                 · exact Or.inl ⟨z, List.mem_append_right _ hz, rfl⟩
                 · exact Or.inr (Or.inl hc)
                 · exact Or.inr (Or.inr hd)
-  | call _ _ _ | inv _ _ | ite _ _ _ _ _ | forRange _ _ _ _ _ | forRangeH _ _ _ _ _
+  | call _ _ _ | ite _ _ _ _ _ | forRange _ _ _ _ _ | forRangeH _ _ _ _ _
   | forRangeDown _ _ _ _ => intro h; simp [FormalRV.Lang.isGround] at h
 
 /-- ★★ **A SUPPORT WIRE IS BELOW THE BOARD**, at the top of the walk.  This is the rung the four

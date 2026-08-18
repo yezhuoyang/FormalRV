@@ -533,7 +533,7 @@ def aliasFree : Circ → Bool
   | .CX a b    => a.eval [] != b.eval []
   | .seq p q   => aliasFree p && aliasFree q
   | .ite _ p q => aliasFree p && aliasFree q
-  | .ctrl _ b | .cif _ b | .embed _ b | .inv b => aliasFree b
+  | .ctrl _ b | .cif _ b | .embed _ b => aliasFree b
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => aliasFree b
   | _ => true
 

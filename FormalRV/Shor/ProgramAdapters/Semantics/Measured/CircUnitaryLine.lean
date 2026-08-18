@@ -145,7 +145,6 @@ theorem unitaryLineC_lowers_measFree (aenv : ArrEnv) (dim : Nat) :
   | cif c b _ => intro h; simp [unitaryLineC] at h
   | prim n as => intro h; simp [unitaryLineC] at h
   | call n as => intro h; simp [unitaryLineC] at h
-  | inv b _ => intro h; simp [unitaryLineC] at h
   | ctrl q b _ =>
       intro h env off
       cases b <;> first

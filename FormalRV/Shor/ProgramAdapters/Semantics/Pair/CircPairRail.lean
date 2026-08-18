@@ -923,7 +923,7 @@ theorem dPhase_dRev : ∀ c : Circ, dPhase c = true → dRev c = true := by
       rw [ihx h'.1, ihy h'.2]; rfl
   | forRange _ _ _ b ih => intro h; exact ih h
   | X _ | CX _ _ | CCX _ _ _ | H _ | measure _ _ | cif _ _ | prim _ _ | call _ _
-  | inv _ | embed _ _ | forRangeH _ _ _ _ | forRangeDown _ _ _ =>
+  | embed _ _ | forRangeH _ _ _ _ | forRangeDown _ _ _ =>
       intro h; exact absurd h (by simp [dPhase])
 
 /-- **★★★★★★ A PHASE NETWORK ACTS ON A PAIR BY A PHASE — AND THAT IS WHAT THE DIAGONAL CANNOT SEE.**

@@ -212,7 +212,6 @@ theorem toBaseCom_comOK (dim : Nat) (aenv : ArrEnv) :
       refine comOK_foldl _ ((List.range _).reverse) Com.cskip .cskip (fun k hk => ?_)
       exact ih hfb _ off (hw k (List.mem_range.mp (List.mem_reverse.mp hk))) _ (hcell k)
   | call _ _ => intro hlr; exact absurd hlr (by simp [lowerReady])
-  | inv _ _ => intro hlr; exact absurd hlr (by simp [lowerReady])
   | prim _ _ => intro hlr; exact absurd hlr (by simp [lowerReady])
 
 #verify_clean FormalRV.Shor.ProgramAdapters.CircBaseComCPTP.toBaseCom_comOK

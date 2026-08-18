@@ -903,80 +903,6 @@ theorem uncompute_cheaper_than_reverse (b r : Circ) (kb : Cost) (dd aa nn : Nat)
     · simp only [cost_add_eq]
       try omega
 
-/-- ★★ **2026-08-16 — THE REFUSAL THIS CONTROL DOCUMENTED IS GONE; HERE IS WHAT REPLACED IT.**
-
-    `inv_has_no_cost` used to read `Circ.cost? env aenv (Circ.inv b) = none`, and that was the
-    reason `uncompute_cheaper_than_reverse` above quantifies over an equal-cost `r` instead of
-    naming `Circ.reverse b`.  `Circ.costN?`'s `.inv` arm now charges the body's own tally under
-    `Circ.revCostOk` (`GateLang.lean` §8b/§9), so an `inv` over a reversal-safe body has EXACTLY
-    the cost of its body — which is the tally of the circuit `.inv b` elaborates to
-    (`ExF.costN?_reverse`, `ExF.costN?_inv_arm`).  ∀ `b`, ∀ control depth, ∀ env, ∀ aenv.
-
-    ⚠ `uncompute_cheaper_than_reverse` is deliberately NOT restated on `Circ.inv b`: it is a
-    theorem about any circuit `r` costing what `b` costs, and this theorem says `Circ.inv b` is now
-    one such `r` (whenever `b.revCostOk`) rather than the excluded case it used to be. -/
-theorem inv_costs_the_body (b : Circ) (n : Nat) (h : b.revCostOk = true) :
-    Circ.costN? n env aenv (Circ.inv b) = Circ.costN? n env aenv b := by
-  simp only [Circ.costN?, if_pos h]
-
-/-- …at the headline entry point. -/
-theorem inv_cost_eq_body_cost (b : Circ) (h : b.revCostOk = true) :
-    Circ.cost? env aenv (Circ.inv b) = Circ.cost? env aenv b :=
-  inv_costs_the_body env aenv b 0 h
-
-/-- …and the same on the parametric entry point, so the repair is not an artefact of the concrete
-    walk. -/
-theorem circCostSym?_inv_is_the_body (b : Circ) (h : b.revCostOk = true) :
-    circCostSym? (Circ.inv b) env = circCostSym? b env := by
-  show Circ.costSymN 0 (Circ.inv b) = Circ.costSymN 0 b
-  simp only [Circ.costSymN, if_pos h]
-
-/-- ⚠ **THE ATTRIBUTABLE NEGATIVE CONTROL — the guard is load-bearing, and it names its clause.**
-    A NESTED `inv` fails `Circ.revCostOk`'s first clause (`Circ.reverse` PEELS an `.inv` node, so
-    reversing it does not invert it), and both walks still refuse there.  So the widening is
-    conditional, not unconditional: `some` is not handed out for every `inv`. -/
-theorem nested_inv_still_has_no_cost (q : GExpr) :
-    (Circ.inv (Circ.X q)).revCostOk = false
-      ∧ Circ.cost? env aenv (Circ.inv (Circ.inv (Circ.X q))) = none
-      ∧ circCostSym? (Circ.inv (Circ.inv (Circ.X q))) env = none :=
-  ⟨rfl, rfl, rfl⟩
-
-/-- ⚠ **THE SECOND ATTRIBUTABLE CONTROL — the ASCENDING-LOOP clause.**  A loop whose upper bound
-    READS ITS OWN BINDER is the configuration at which reversal genuinely changes the tally
-    (`ExF.loopWit_refutes_unconditional_reverse`: three Cliffords against two Cliffords and a T).
-    `Circ.revCostOk` refuses it, so an `inv` over it has no cost — attributable to that clause and
-    not to the `.inv` one, which this body passes. -/
-theorem inv_over_a_self_reading_loop_has_no_cost :
-    (Circ.forRange "v" (.lit 0) (.var "v") (Circ.Rz (.lit 0) (.var "v"))).revCostOk = false
-      ∧ Circ.cost? env aenv
-          (Circ.inv (Circ.forRange "v" (.lit 0) (.var "v") (Circ.Rz (.lit 0) (.var "v")))) = none :=
-  ⟨rfl, rfl⟩
-
-/-- ⚠⚠⚠ **THE PRICE OF THE WIDENING, COMPILED: `Circ.costN?` IS NO LONGER STABLE UNDER
-    SUBSTITUTION AT `.inv`.**
-
-    `Circ.revCostOk` reads the loop bounds' FREE VARIABLES, and substitution changes those.  Here a
-    loop whose upper bound reads a name its own body rebinds is REFUSED; substituting that name
-    away makes the very same node ACCEPTED.  So `(c[v ↦ e]).costN? env` can be `some` where
-    `c.costN? ((v,e) :: env)` is `none`.
-
-    ⇒ `ExF.costN?_substE_one` (`FormalRV/Lang/ExF_CallInvPrim.lean`) is FALSE at `.inv` as stated;
-    its docstring records the repair (add `v ∉ binders c`) and why it was not taken there (that
-    file does not build).  This theorem is the counterexample, in a file that does.
-
-    ⚠ The failure is ONE-SIDED — the guard only ever becomes more permissive under substitution, so
-    when both sides are `some` they agree, and no cost NUMBER in this tree is wrong because of it.
-    What is lost is a domain equality, not a value. -/
-theorem substE_can_unblock_the_inv_guard :
-    let b : Circ := Circ.forRange "j" (.lit 0) (.var "x")
-                      (Circ.forRange "x" (.lit 0) (.lit 2) (Circ.X (.lit 0)))
-    b.revCostOk = false
-      ∧ (b.substE [("x", GExpr.lit 3)]).revCostOk = true
-      ∧ Circ.costN? 0 [] [] ((Circ.inv b).substE [("x", GExpr.lit 3)]) = some { cliff := 6 }
-      ∧ Circ.costN? 0 [("x", (GExpr.lit 3).eval [] [])] [] (Circ.inv b) = none
-      ∧ (GExpr.lit 3).freeVars [] = [] :=
-  ⟨rfl, rfl, rfl, rfl, rfl⟩
-
 /-- The phase fixup touches the data band and nothing else — in particular it does NOT touch the
     ancilla, which is the second `W` clause ("the correction targets the ancilla, not the data")
     read on the phase half of the correction. -/
@@ -1236,12 +1162,6 @@ end FormalRV.Lang.ExC
 #verify_clean FormalRV.Lang.ExC.gadgetPaper_R_count
 #verify_clean FormalRV.Lang.ExC.gadgetPaper_R_measure_one
 #verify_clean FormalRV.Lang.ExC.uncompute_cheaper_than_reverse
-#verify_clean FormalRV.Lang.ExC.inv_costs_the_body
-#verify_clean FormalRV.Lang.ExC.inv_cost_eq_body_cost
-#verify_clean FormalRV.Lang.ExC.circCostSym?_inv_is_the_body
-#verify_clean FormalRV.Lang.ExC.nested_inv_still_has_no_cost
-#verify_clean FormalRV.Lang.ExC.substE_can_unblock_the_inv_guard
-#verify_clean FormalRV.Lang.ExC.inv_over_a_self_reading_loop_has_no_cost
 #verify_clean FormalRV.Lang.ExC.mem_wires_phaseFixup_iff
 #verify_clean FormalRV.Lang.ExC.gadgetPaper_space
 #verify_clean FormalRV.Lang.ExC.fixup_cells_wire_disjoint

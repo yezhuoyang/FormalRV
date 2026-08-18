@@ -68,17 +68,10 @@ theorem toBaseCom_call_is_none (aenv : ArrEnv) (dim : Nat) (env : VarEnv) (off :
     (name : String) (args : List GExpr) :
     (Circ.call name args MapExpr.idM).toBaseCom aenv dim env off = none := rfl
 
-/-- …and `.inv` and `.prim` likewise, so "call-free" must exclude all three. -/
-theorem toBaseCom_inv_prim_are_none (aenv : ArrEnv) (dim : Nat) (env : VarEnv) (off : Nat)
-    (b : Circ) (name : String) (args : List GExpr) :
-    (Circ.inv b).toBaseCom aenv dim env off = none
-      ∧ (Circ.prim name args).toBaseCom aenv dim env off = none := ⟨rfl, rfl⟩
-
 /-- Decidable: does this body lower to anything at all?  `false` ⇒ `toBaseCom` is `none`, so any
 transport equation about it is `none = none`. -/
 def lowerable : Circ → Bool
   | .call _ _ _ => false
-  | .inv _ => false
   | .prim _ _ => false
   | .seq a b => lowerable a && lowerable b
   | .ite _ a b => lowerable a && lowerable b
@@ -211,7 +204,6 @@ theorem the_callee_it_ignores_really_binds :
       ∧ loopBinders (theDef "gidneyAddNoCarry").body = ["k"] := ⟨rfl, rfl⟩
 
 #verify_clean toBaseCom_call_is_none
-#verify_clean toBaseCom_inv_prim_are_none
 #verify_clean the_six_i_fired_do_not_lower
 #verify_clean gidneyModAddSub_body_lowers_to_none
 #verify_clean the_corrected_count

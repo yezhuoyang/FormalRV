@@ -59,11 +59,11 @@ def exerciseGadgets : GadgetEnv :=
     -- (n−1)-controlled Z on wires [0,n).  THE POINT: multi-control is a GADGET, not a primitive.
     -- The compile-time `ite` collapses the n = 2 edge to a bare CZ, so no chain exists there.
   , { name := "mcz", params := ["n","anc"]
-    , doc := "(n−1)-controlled Z on [0,n) — built from CCX chains + ancillas, uncomputed by inv"
+    , doc := "(n−1)-controlled Z on [0,n) — CCX chains + ancillas, uncomputed by a REVERSED call"
     , body := Circ.ite (GPred.nonzero (sub (v "n") n2))
                 ( gc "andChain" [v "n", v "anc"]
                   ⨾ Circ.ctrl (sub (add (v "anc") (v "n")) n3) (Circ.Z (sub (v "n") n1))
-                  ⨾ Circ.inv (gc "andChain" [v "n", v "anc"]) )
+                  ⨾ Circ.callRev "andChain" [v "n", v "anc"] MapExpr.idM )
                 (Circ.CZ n0 n1) }
 
     -- ── §1 Deutsch–Jozsa oracle ────────────────────────────────────────────────

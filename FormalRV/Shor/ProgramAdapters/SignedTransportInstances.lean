@@ -198,7 +198,7 @@ def callSites : Circ → List (String × List GExpr)
   | .call n a _ => [(n, a)]
   | .seq a b => callSites a ++ callSites b
   | .ite _ a b => callSites a ++ callSites b
-  | .cif _ b | .ctrl _ b | .embed _ b | .inv b => callSites b
+  | .cif _ b | .ctrl _ b | .embed _ b => callSites b
   | .forRange _ _ _ b | .forRangeH _ _ _ b => callSites b
   | .forRangeDown _ _ b => callSites b
   | _ => []

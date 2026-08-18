@@ -2,7 +2,9 @@
 # Spec: Exercise/SPECS.md §2.  Maths: TUTORIAL.tex §2.
 # Wires: inputs [0,n); AND-chain ancillas [anc, anc+n-2).  Outcome records [rec, rec+n).
 # SELF-CONTAINED: oracle, multi-controlled Z and the AND chain are all DEFINED below.
-# Multi-control is a GADGET built from CCX + ancillas, uncomputed by `inv:` — not a primitive.
+# Multi-control is a GADGET built from CCX + ancillas, uncomputed by a REVERSED CALL — not a
+# primitive.  `uncompute g(...) @ m(...)` is the only way to reverse anything: the direction rides
+# on the callee's name, so it survives inlining, placement and partial evaluation.
 params  n, k, s, anc, rec
 qubits  rec + n
 records 1
@@ -26,8 +28,7 @@ gadget mcz[q: anc + n - 2](n, anc):
   if n-2 != 0:
     andChain(n, anc) @ id()
     CZ(anc+n-3, n-1)
-    inv:
-      andChain(n, anc) @ id()
+    uncompute andChain(n, anc) @ id()
   else:
     CZ(0, 1)
 

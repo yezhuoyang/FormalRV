@@ -88,12 +88,6 @@ private def ms  (c : Circ) : Nat := (c.cost E A).meas
 -- ★ 2026-08-16 — `inv` LEFT this list.  `Circ.costN?`'s `.inv` arm now charges the body's tally
 -- under `Circ.revCostOk`, which `ExF.costN?_reverse` proves is the tally of the circuit `.inv b`
 -- elaborates to.  It is CONDITIONAL: the two clauses of the guard each still refuse.
-#guard rep "inv costs its body"   ((Circ.inv (X (lit 0))).cost? E A == some { cliff := 1 })
-#guard rep "nested inv still refused — `reverse` peels the node"
-  ((Circ.inv (Circ.inv (X (lit 0)))).cost? E A |>.isNone)
-#guard rep "inv over a self-reading ascending loop still refused"
-  ((Circ.inv (Circ.forRange "v" (lit 0) (var "v") (Circ.Rz (lit 0) (var "v")))).cost? E A |>.isNone)
-
 -- Structure: seq adds, embed is cost-neutral, ite picks a branch at COMPILE time.
 #guard rep "seq adds" (tct (CCX (lit 0) (lit 1) (lit 2) ⨾ CCX (lit 3) (lit 4) (lit 5)) == 14)
 #guard rep "embed does not change cost"

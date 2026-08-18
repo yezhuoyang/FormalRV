@@ -202,13 +202,6 @@ theorem call_has_no_triple (dim off : Nat) (env : VarEnv) (aenv : ArrEnv)
   rw [show Circ.toBaseCom aenv dim (Circ.call n args MapExpr.idM) env off = none from rfl] at hC
   simp at hC
 
-/-- ★ …and `.inv` likewise, so the discipline is not specific to `call`. -/
-theorem inv_has_no_triple (dim off : Nat) (env : VarEnv) (aenv : ArrEnv) (b : Circ) :
-    ¬ HTriple dim off env aenv (fun _ => True) (Circ.inv b) (fun _ => True) := by
-  rintro ⟨C, hC, -⟩
-  rw [show Circ.toBaseCom aenv dim (Circ.inv b) env off = none from rfl] at hC
-  simp at hC
-
 /-- ★ The judgement IS inhabited where it should be: `skip` carries every predicate. -/
 theorem skip_has_a_triple (dim off : Nat) (env : VarEnv) (aenv : ArrEnv)
     (P : DensityMat dim → Prop) :
@@ -226,7 +219,6 @@ theorem skip_has_a_triple (dim off : Nat) (env : VarEnv) (aenv : ArrEnv)
 #verify_clean htriple_cif
 #verify_clean htriple_of_channel
 #verify_clean call_has_no_triple
-#verify_clean inv_has_no_triple
 #verify_clean skip_has_a_triple
 
 end FormalRV.Shor.ProgramAdapters.Gidney2025.HoareDensity

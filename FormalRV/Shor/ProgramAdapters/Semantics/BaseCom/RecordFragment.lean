@@ -306,7 +306,6 @@ def dSemR (aenv : ArrEnv) (recBase : Nat) : Nat → Circ → VarEnv → (Nat →
       [(1, if f (off + q.eval env aenv)
            then update f (recBase + c.eval env aenv) (! f (recBase + c.eval env aenv))
            else f)]
-  | _, .inv _, _, f => [(1, f)]
   | _, .prim _ _, _, f => [(1, f)]
   | _, .call _ _ _, _, f => [(1, f)]
   | off, .ctrl _ b, env, f => dSemR aenv recBase off b env f
@@ -611,7 +610,7 @@ theorem toBaseComFF_eq_toBaseCom_of_dPhase (aenv : ArrEnv) (dim recBase : Nat) :
         (fun F => List.foldl F (some Com.cskip)
           (List.range (hi.eval env aenv - lo.eval env aenv))) hfun
   | X _ | CX _ _ | CCX _ _ _ | H _ | measure _ _ | cif _ _ | prim _ _ | call _ _
-  | inv _ | embed _ _ | forRangeH _ _ _ _ | forRangeDown _ _ _ =>
+  | embed _ _ | forRangeH _ _ _ _ | forRangeDown _ _ _ =>
       intro hp; exact absurd hp (by simp [dPhase])
 
 /-- ★★★★★ A phase fixup's FF channel FIXES every basis state. -/
@@ -885,7 +884,6 @@ theorem dFragR_channel_dSemR (dim recBase : Nat) (hd : 0 < dim) :
       · simp only [Bool.not_eq_true] at h
         rw [if_neg (by simp [h]), if_neg (by simp [h])]
         exact BaseCom.c_eval_skip _
-  | inv bb ihb => intro hfrag _ _ _ _; exact absurd hfrag (by simp [dFragR])
   | prim n args => intro hfrag _ _ _ _; exact absurd hfrag (by simp [dFragR])
   | call n args => intro hfrag _ _ _ _; exact absurd hfrag (by simp [dFragR])
   | ctrl q bb ihb =>
@@ -1084,7 +1082,6 @@ theorem dSemR_point_of_dDet (aenv : ArrEnv) (recBase : Nat) :
   | H q => intro h; exact absurd h (by simp [dDet])
   | Rz q k => intro _ off env f; rfl
   | measure q c => intro h; exact absurd h (by simp [dDet])
-  | inv bb ihb => intro h; exact absurd h (by simp [dDet])
   | prim n args => intro h; exact absurd h (by simp [dDet])
   | call n args => intro h; exact absurd h (by simp [dDet])
   | ctrl q bb ihb =>
@@ -1369,7 +1366,6 @@ theorem dFrag_le_dFragR : ∀ c : Circ, dFrag c = true → dFragR c = true := by
   | H q => intro h; exact absurd h (by simp [dFrag])
   | Rz q k => intro _; rfl
   | measure q c => intro _; rfl
-  | inv bb ihb => intro h; exact absurd h (by simp [dFrag])
   | prim n args => intro h; exact absurd h (by simp [dFrag])
   | call n args => intro h; exact absurd h (by simp [dFrag])
   | ctrl q bb ihb =>
@@ -1492,7 +1488,6 @@ theorem dSafe_le_dSafeR (dim recBase : Nat) :
   | H q => intro hr; exact absurd hr (by simp [recFree])
   | measure q c => intro hr; exact absurd hr (by simp [recFree])
   | cif cc bb ihb => intro hr; exact absurd hr (by simp [recFree])
-  | inv bb ihb => intro hr; exact absurd hr (by simp [recFree])
   | prim n args => intro hr; exact absurd hr (by simp [recFree])
   | call n args => intro hr; exact absurd hr (by simp [recFree])
   | forRangeH v lo hi bb ihb => intro hr; exact absurd hr (by simp [recFree])
@@ -1665,7 +1660,7 @@ theorem dSafeRB_iff (dim recBase : Nat) :
                           && dSafeRB dim recBase off b env aenv) = true ↔ _
           rw [hrel, dSafeR_seq_none dim recBase env aenv off hrel, Bool.and_eq_true,
             iha off env aenv, ihb off env aenv]
-  | H _ | prim _ _ | call _ _ | inv _ | forRangeH _ _ _ _ =>
+  | H _ | prim _ _ | call _ _ | forRangeH _ _ _ _ =>
       intro off env aenv; simp [dSafeRB, dSafeR]
 
 /-- ★★ The direction a caller uses: evaluate, then lift. -/

@@ -500,11 +500,17 @@ theorem grover_zero_trip_guard_is_alive_at_source :
       ∧ loopsRun [] (groverEnv 3 1 5 3 6) groverProg = true := by
   refine ⟨by rfl, by rfl, by rfl⟩
 
-/-- ★ **THE FUEL IS NOT ARBITRARY.**  `12` leaves a `.call`/`.inv` (so `Circ.toBaseCom` returns
-`none`); `13` is enough; `32` is the value taken. -/
+/-- ★ **THE FUEL IS NOT ARBITRARY.**  `11` leaves a `.call` (so `Circ.toBaseCom` returns `none`);
+`12` is enough; `32` is the value taken.
+
+★★ **THE THRESHOLD FELL FROM 13 TO 12 WHEN `Circ.inv` WAS DELETED, AND THAT IS THE DELETION
+MEASURED.**  `mcz`'s uncompute used to be `.inv (.call "andChain" …)` — TWO nodes, and
+`instantiate` spends one fuel level per node, so the reversal cost a level of its own.  It is now
+`.call "!rev!andChain" …`: ONE node, resolved in one step, because the direction rides on the name
+rather than on a wrapper.  Measured, not argued — `comReady` first holds at 12. -/
 theorem grover_fuel_threshold :
-    (Circ.instantiate groverGenv [] 12 (groverEnv 4 1 9 4 8) groverProg).comReady = false
-      ∧ (Circ.instantiate groverGenv [] 13 (groverEnv 4 1 9 4 8) groverProg).comReady = true
+    (Circ.instantiate groverGenv [] 11 (groverEnv 4 1 9 4 8) groverProg).comReady = false
+      ∧ (Circ.instantiate groverGenv [] 12 (groverEnv 4 1 9 4 8) groverProg).comReady = true
       ∧ (groverElab 4 1 9 4 8).comReady = true := by
   refine ⟨by rfl, by rfl, by rfl⟩
 
@@ -813,7 +819,7 @@ theorem mcz_defines :
           (Circ.call "andChain" [.var "n", .var "anc"] MapExpr.idM
             ⨾ Circ.ctrl (((GExpr.var "anc").add (GExpr.var "n")).sub (.lit 3))
                 (Circ.Z ((GExpr.var "n").sub (.lit 1)))
-            ⨾ Circ.inv (Circ.call "andChain" [.var "n", .var "anc"] MapExpr.idM))
+            ⨾ Circ.callRev "andChain" [.var "n", .var "anc"] MapExpr.idM)
           (Circ.CZ (.lit 0) (.lit 1)) :=
   ⟨_, rfl, rfl, rfl⟩
 
@@ -872,8 +878,8 @@ theorem mcz_elab_isGround (aenv : ArrEnv) (env : VarEnv) (f : Nat) (nE ancE : GE
           ⨾ Circ.ctrl (((GExpr.lit (ancE.eval env aenv)).add
                 (GExpr.lit (nE.eval env aenv))).sub (.lit 3))
               (Circ.Z ((GExpr.lit (nE.eval env aenv)).sub (.lit 1)))
-          ⨾ Circ.inv (Circ.call "andChain"
-              [.lit (nE.eval env aenv), .lit (ancE.eval env aenv)] MapExpr.idM))
+          ⨾ Circ.callRev "andChain"
+              [.lit (nE.eval env aenv), .lit (ancE.eval env aenv)] MapExpr.idM)
         (Circ.CZ (.lit 0) (.lit 1)))) = true
   rw [FormalRV.Lang.elab_ite]
   -- ★ THE COMPILE-TIME BRANCH.  At `n = 2` the chain, the ancillas and the `.inv` all vanish.
@@ -881,8 +887,7 @@ theorem mcz_elab_isGround (aenv : ArrEnv) (env : VarEnv) (f : Nat) (nE ancE : GE
   · rw [if_pos hb]
     show FormalRV.Lang.isGround
       (elabAt groverGenv aenv (f + 5 + 1 + 1) env
-        (Circ.call "andChain" [_, _] MapExpr.idM ⨾ _ ⨾ Circ.inv (Circ.call "andChain" [_, _]
-          MapExpr.idM))) = true
+        (Circ.call "andChain" [_, _] MapExpr.idM ⨾ _ ⨾ Circ.callRev "andChain" [_, _] MapExpr.idM)) = true
     rw [FormalRV.Lang.elab_seq, FormalRV.Lang.elab_seq]
     simp only [FormalRV.Lang.isGround, Bool.and_eq_true]
     refine ⟨andChain_elab_isGround aenv env (f + 1) _ _, ?_, ?_⟩
@@ -893,7 +898,7 @@ theorem mcz_elab_isGround (aenv : ArrEnv) (env : VarEnv) (f : Nat) (nE ancE : GE
       rw [FormalRV.Lang.elab_Rz]
       rfl
     · -- the uncompute: elaborate THEN reverse, and `reverse` keeps a ground term ground
-      rw [FormalRV.Lang.elab_inv]
+      rw [FormalRV.Lang.elab_callRev groverGenv aenv _ env rfl]
       exact FormalRV.Lang.isGround_reverse _ (andChain_elab_isGround aenv env (f + 1) _ _)
   · rw [if_neg hb]
     show FormalRV.Lang.isGround
@@ -1129,7 +1134,7 @@ theorem revOK_reverse : ∀ c : Circ, revOK c = true → revOK c.reverse = true 
       show revOK (Circ.seq b.reverse a.reverse) = true
       simp only [revOK, Bool.and_eq_true]
       exact ⟨ihb h.2, iha h.1⟩
-  | prim _ _ | call _ _ _ | inv _ _ | cif _ _ _ | ctrl _ _ _ | embed _ _ _ | ite _ _ _ _ _
+  | prim _ _ | call _ _ _ | cif _ _ _ | ctrl _ _ _ | embed _ _ _ | ite _ _ _ _ _
   | forRange _ _ _ _ _ | forRangeH _ _ _ _ _ | forRangeDown _ _ _ _ =>
       intro h; simp [revOK] at h
 
@@ -1142,7 +1147,7 @@ theorem lower_revOK {dim : Nat} (aenv : ArrEnv) : ∀ (c : Circ) (env : VarEnv) 
       intro env off h
       simp only [revOK, Bool.and_eq_true] at h
       exact Exercise.Spec.lower_seq aenv (iha env off h.1) (ihb env off h.2)
-  | prim _ _ | call _ _ _ | inv _ _ | cif _ _ _ | ctrl _ _ _ | embed _ _ _ | ite _ _ _ _ _
+  | prim _ _ | call _ _ _ | cif _ _ _ | ctrl _ _ _ | embed _ _ _ | ite _ _ _ _ _
   | forRange _ _ _ _ _ | forRangeH _ _ _ _ _ | forRangeDown _ _ _ _ =>
       intro _ _ h; simp [revOK] at h
 
@@ -1272,15 +1277,14 @@ theorem mcz_lowers {dim : Nat} (aenv : ArrEnv) (env envL : VarEnv) (f off : Nat)
         ⨾ Circ.ctrl (((GExpr.lit (ancE.eval env aenv)).add
               (GExpr.lit (nE.eval env aenv))).sub (.lit 3))
             (Circ.Z ((GExpr.lit (nE.eval env aenv)).sub (.lit 1)))
-        ⨾ Circ.inv (Circ.call "andChain"
-            [.lit (nE.eval env aenv), .lit (ancE.eval env aenv)] MapExpr.idM))
+        ⨾ Circ.callRev "andChain"
+            [.lit (nE.eval env aenv), .lit (ancE.eval env aenv)] MapExpr.idM)
       (Circ.CZ (.lit 0) (.lit 1)))).toBaseCom aenv dim envL off).isSome = true
   rw [FormalRV.Lang.elab_ite]
   by_cases hb : (GPred.nonzero ((GExpr.lit (nE.eval env aenv)).sub (.lit 2))).eval env aenv = true
   · rw [if_pos hb]
     show ((elabAt groverGenv aenv (f + 5 + 1 + 1) env
-      (Circ.call "andChain" [_, _] MapExpr.idM ⨾ _ ⨾ Circ.inv (Circ.call "andChain" [_, _]
-        MapExpr.idM))).toBaseCom aenv dim envL off).isSome = true
+      (Circ.call "andChain" [_, _] MapExpr.idM ⨾ _ ⨾ Circ.callRev "andChain" [_, _] MapExpr.idM)).toBaseCom aenv dim envL off).isSome = true
     rw [FormalRV.Lang.elab_seq, FormalRV.Lang.elab_seq]
     refine Exercise.Spec.lower_seq aenv (andChain_lowers aenv env envL (f + 1) off _ _)
       (Exercise.Spec.lower_seq aenv ?_ ?_)
@@ -1289,7 +1293,7 @@ theorem mcz_lowers {dim : Nat} (aenv : ArrEnv) (env envL : VarEnv) (f off : Nat)
         aenv dim envL off).isSome = true
       rw [FormalRV.Lang.elab_Rz]
       exact lower_ctrl_Rz aenv _ _ _ envL off
-    · rw [FormalRV.Lang.elab_inv]
+    · rw [FormalRV.Lang.elab_callRev groverGenv aenv _ env rfl]
       exact andChain_uncompute_lowers aenv env envL off (f + 1) _ _
   · rw [if_neg hb]
     show ((elabAt groverGenv aenv (f + 6 + 1) env
@@ -1671,7 +1675,7 @@ theorem cost_reverse (env : VarEnv) (aenv : ArrEnv) : ∀ (c : Circ) (n : Nat), 
       rw [iha n h.1, ihb n h.2]
       cases hA : a.costN? n env aenv <;> cases hB : b.costN? n env aenv <;>
         simp [cost_add_comm]
-  | prim _ _ | call _ _ _ | inv _ _ | cif _ _ _ | ctrl _ _ _ | embed _ _ _ | ite _ _ _ _ _
+  | prim _ _ | call _ _ _ | cif _ _ _ | ctrl _ _ _ | embed _ _ _ | ite _ _ _ _ _
   | forRange _ _ _ _ _ | forRangeH _ _ _ _ _ | forRangeDown _ _ _ _ =>
       intro _ h; simp [cRev] at h
 
@@ -1832,8 +1836,8 @@ theorem mcz_cost (aenv : ArrEnv) (env : VarEnv) (f : Nat) (nE ancE : GExpr)
         ⨾ Circ.ctrl (((GExpr.lit (ancE.eval env aenv)).add
               (GExpr.lit (nE.eval env aenv))).sub (.lit 3))
             (Circ.Z ((GExpr.lit (nE.eval env aenv)).sub (.lit 1)))
-        ⨾ Circ.inv (Circ.call "andChain"
-            [.lit (nE.eval env aenv), .lit (ancE.eval env aenv)] MapExpr.idM))
+        ⨾ Circ.callRev "andChain"
+            [.lit (nE.eval env aenv), .lit (ancE.eval env aenv)] MapExpr.idM)
       (Circ.CZ (.lit 0) (.lit 1)))).costN? 0 env aenv = _
   rw [FormalRV.Lang.elab_ite]
   by_cases hb : (GPred.nonzero ((GExpr.lit (nE.eval env aenv)).sub (.lit 2))).eval env aenv = true
@@ -1853,15 +1857,19 @@ theorem mcz_cost (aenv : ArrEnv) (env : VarEnv) (f : Nat) (nE ancE : GExpr)
         (.lit (ancE.eval env aenv)) (by rw [hlit]; exact hn3)
       rw [hlit] at this
       exact this
-    -- the uncompute: `cost_reverse` on the SAME elaborate, one fuel lower
+    -- ★ the uncompute: `cost_reverse` on the elaborate of the FORWARD call, at the SAME fuel.
+    -- ⚠ THE FUEL SHIFTED BY ONE WHEN `.inv` WENT AWAY, and the offsets below record it.  The old
+    -- `elab_inv` was a CONSTRUCTOR step: it consumed a fuel level (`f+1 ↦ f`) because the node was
+    -- a node.  `elab_callRev` peels a NAME, and the call underneath is elaborated at the fuel the
+    -- reversed call had — so both helpers are now instantiated one level higher.
     have hC : (elabAt groverGenv aenv (f + 5) env
-        (Circ.inv (Circ.call "andChain"
-          [GExpr.lit (nE.eval env aenv), GExpr.lit (ancE.eval env aenv)] MapExpr.idM))).costN? 0
+        (Circ.callRev "andChain"
+          [GExpr.lit (nE.eval env aenv), GExpr.lit (ancE.eval env aenv)] MapExpr.idM)).costN? 0
           env aenv
         = some { t := 7 * (nE.eval env aenv - 2), toff := nE.eval env aenv - 2 } := by
-      rw [FormalRV.Lang.elab_inv,
-        cost_reverse env aenv _ 0 (andChain_elab_cRev aenv env f _ _)]
-      have := andChain_cost aenv env f (.lit (nE.eval env aenv))
+      rw [FormalRV.Lang.elab_callRev groverGenv aenv _ env rfl,
+        cost_reverse env aenv _ 0 (andChain_elab_cRev aenv env (f + 1) _ _)]
+      have := andChain_cost aenv env (f + 1) (.lit (nE.eval env aenv))
         (.lit (ancE.eval env aenv)) (by rw [hlit]; exact hn3)
       rw [hlit] at this
       exact this
@@ -2032,7 +2040,7 @@ theorem costN_env_irrel (aenv : ArrEnv) (env env' : VarEnv) : ∀ (c : Circ),
         simp only [FormalRV.Lang.isGround, Bool.and_eq_true] at h; exact h.2
       cases k <;> simp [FormalRV.Lang.isLitE] at hk
       rfl
-  | call _ _ _ | ite _ _ _ _ _ | inv _ _ | forRange _ _ _ _ _ | forRangeH _ _ _ _ _
+  | call _ _ _ | ite _ _ _ _ _ | forRange _ _ _ _ _ | forRangeH _ _ _ _ _
   | forRangeDown _ _ _ _ => intro h; simp [FormalRV.Lang.isGround] at h
   | cif c b ih =>
       intro h n
@@ -3514,13 +3522,6 @@ theorem opSupports_countP_eq_costN_toff :
   -- is now the induction hypothesis on the guard's true branch and `none = none` on its false one.
   -- That the two walks were widened IN LOCKSTEP is exactly what keeps this theorem true; widening
   -- `costN?` alone would have refuted it at `.inv (.CCX a b d)`.
-  | inv bd ih =>
-      intro env aenv off ctrls deps
-      by_cases hb : bd.revCostOk = true
-      · simp only [FormalRV.Shor.Program.Layering.opSupports, Circ.costN?, if_pos hb]
-        exact ih env aenv off ctrls deps
-      · simp only [FormalRV.Shor.Program.Layering.opSupports, Circ.costN?, if_neg hb]
-        rfl
 
 /-- ★ **THE LAYERING WALK REFUSES EXACTLY WHERE THE COST WALK REFUSES.**  `Layering.lean`'s header
     asserts this in prose ("returns `none` in exactly the same places"); here it is a theorem.

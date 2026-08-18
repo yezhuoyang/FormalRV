@@ -436,7 +436,6 @@ theorem straightLine_translates (aenv : ArrEnv) :
   | call _ _ => intro hfrag; exact absurd hfrag (by simp [straightLine])
   | ctrl _ _ _ => intro hfrag; exact absurd hfrag (by simp [straightLine])
   | embed _ _ _ => intro hfrag; exact absurd hfrag (by simp [straightLine])
-  | inv _ _ => intro hfrag; exact absurd hfrag (by simp [straightLine])
 
 /-! ## §2c. THE FRAGMENT LOWERS
 
@@ -515,7 +514,6 @@ theorem straightLine_lowers (dim : Nat) (aenv : ArrEnv) :
   | call _ _ => intro hfrag; exact absurd hfrag (by simp [straightLine])
   | ctrl _ _ _ => intro hfrag; exact absurd hfrag (by simp [straightLine])
   | embed _ _ _ => intro hfrag; exact absurd hfrag (by simp [straightLine])
-  | inv _ _ => intro hfrag; exact absurd hfrag (by simp [straightLine])
 
 /-! ## §3. ★★★★★ THE COLLAPSE
 
@@ -694,7 +692,6 @@ theorem toBaseCom_c_equiv_embedU_toGate (dim : Nat) (hd : 0 < dim) (aenv : ArrEn
   | call _ _ => intro hfrag; exact absurd hfrag (by simp [straightLine])
   | ctrl _ _ _ => intro hfrag; exact absurd hfrag (by simp [straightLine])
   | embed _ _ _ => intro hfrag; exact absurd hfrag (by simp [straightLine])
-  | inv _ _ => intro hfrag; exact absurd hfrag (by simp [straightLine])
 
 /-- **★★★★★ THE USABLE FORM — no hypothesis but membership of the fragment.**
 

@@ -296,7 +296,6 @@ theorem runAt_denote_agree (aenv : ArrEnv) :
   | .Rz _ _, _ => by intro off s; exact ⟨fun _ => rfl, fun _ => rfl, fun _ _ => rfl⟩
   | .prim _ _, _ => by intro off s; exact ⟨fun _ => rfl, fun _ => rfl, fun _ _ => rfl⟩
   | .call _ _ _, _ => by intro off s; exact ⟨fun _ => rfl, fun _ => rfl, fun _ _ => rfl⟩
-  | .inv _, _ => by intro off s; exact ⟨fun _ => rfl, fun _ => rfl, fun _ _ => rfl⟩
   | .measure q c, env => by
       intro off s
       refine ⟨fun _ => rfl, fun j => ?_, fun _ _ => rfl⟩

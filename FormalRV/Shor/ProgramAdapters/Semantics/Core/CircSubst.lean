@@ -72,7 +72,7 @@ theorem wires_congr : ∀ (c : Circ) {e₁ e₂ : VarEnv}, EnvEq e₁ e₂ → �
     c.wires e₁ aenv = c.wires e₂ aenv := by
   intro c
   induction c with
-  | skip | prim _ _ | call _ _ | inv _ _ => intro _ _ _ _; rfl
+  | skip | prim _ _ | call _ _ => intro _ _ _ _; rfl
   | X q => intro _ _ h aenv; simp only [Circ.wires, eval_congr h aenv q]
   | H q => intro _ _ h aenv; simp only [Circ.wires, eval_congr h aenv q]
   | Rz q k => intro _ _ h aenv; simp only [Circ.wires, eval_congr h aenv q]
@@ -180,7 +180,7 @@ theorem wires_substE : ∀ (c : Circ) (σ : List (String × GExpr)) (env : VarEn
     (c.substE σ).wires env aenv = c.wires (sigmaEval σ env ++ env) aenv := by
   intro c
   induction c with
-  | skip | prim _ _ | call _ _ | inv _ _ => intro _ _ _ _ _; rfl
+  | skip | prim _ _ | call _ _ => intro _ _ _ _ _; rfl
   | X q => intro σ env aenv _ ha; simp only [Circ.substE, Circ.wires, eval_subst_sigma σ env aenv ha]
   | H q => intro σ env aenv _ ha; simp only [Circ.substE, Circ.wires, eval_subst_sigma σ env aenv ha]
   | Rz q k =>

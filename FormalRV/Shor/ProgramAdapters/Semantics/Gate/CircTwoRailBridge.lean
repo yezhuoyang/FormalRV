@@ -252,7 +252,7 @@ theorem slFwd_straightLine : ∀ c : Circ, slFwd c = true → straightLine c = t
       simp [straightLine, iha h'.1, ihb h'.2]
   | forRange _ _ _ b ih => intro h; exact ih h
   | forRangeH _ _ _ _ _ | forRangeDown _ _ _ | H _ | Rz _ _ | measure _ _ | cif _ _
-  | prim _ _ | call _ _ | inv _ | ctrl _ _ | embed _ _ =>
+  | prim _ _ | call _ _ | ctrl _ _ | embed _ _ =>
       intro h; exact absurd h (by simp [slFwd])
 
 /-- Once the translating fold fails it stays failed. -/
@@ -343,7 +343,7 @@ theorem toGate?_applyNat : ∀ c : Circ, slFwd c = true →
       show (List.range _).foldl _ f = _
       exact (key (List.range (hi.eval env [] - lo.eval env [])) Gate.I g f hg).symm
   | forRangeH _ _ _ _ _ | forRangeDown _ _ _ | H _ | Rz _ _ | measure _ _ | cif _ _
-  | prim _ _ | call _ _ | inv _ | ctrl _ _ | embed _ _ =>
+  | prim _ _ | call _ _ | ctrl _ _ | embed _ _ =>
       intro hfrag; exact absurd hfrag (by simp [slFwd])
 
 /-- **★★★★★ THE UNIVERSAL BRIDGE.**  For ANY gadget in the forward straight-line fragment, the
@@ -588,7 +588,7 @@ theorem toGate?_wellTyped (dim : Nat) : ∀ (c : Circ), slFwd c = true →
       exact key (List.range (hi.eval env [] - lo.eval env [])) Gate.I g hd
         (fun k hk => hcell k (List.mem_range.mp hk)) hg
   | forRangeH _ _ _ _ _ | forRangeDown _ _ _ | H _ | Rz _ _ | measure _ _ | cif _ _
-  | prim _ _ | call _ _ | inv _ | ctrl _ _ | embed _ _ =>
+  | prim _ _ | call _ _ | ctrl _ _ | embed _ _ =>
       intro hfrag; exact absurd hfrag (by simp [slFwd])
 
 /-- **★★★★★ THE DISCHARGE, PACKAGED.**  The form every consumer of §6 wants: supply wire arithmetic,

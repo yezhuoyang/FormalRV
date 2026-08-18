@@ -147,7 +147,6 @@ theorem circGenerated : ∀ (c : Circ) (ctx : CCtx), Generated circGrammar ctx c
   | cif c b _ => exact fun _ => Generated.leaf trivial
   | prim n args => exact fun _ => Generated.leaf trivial
   | call n args => exact fun _ => Generated.leaf trivial
-  | inv b _ => exact fun _ => Generated.leaf trivial
   | ctrl c b _ => exact fun _ => Generated.leaf trivial
   | embed o b ih => exact fun ctx => Generated.wrap (G := circGrammar) o (ih _)
   | ite p a b iha ihb =>
@@ -188,7 +187,6 @@ theorem circSoundRules : CompilerRules circGrammar SoundOb where
     | cif c b => exact fun _ => S_Cif env aenv off c b
     | prim n args => exact fun _ => S_Prim env aenv off n args
     | call n args => exact fun _ => S_Call env aenv off n args
-    | inv b => exact fun _ => S_Inv env aenv off b
     | ctrl c b => intro hf; simp [Circ.ctrlFree] at hf
     | seq a b => exact hs.elim
     | embed o b => exact hs.elim
@@ -404,7 +402,6 @@ theorem circSqRules : CompilerRules circGrammar SqOb where
     | cif c b => exact P_Cif env aenv off c b
     | prim n args => exact P_Prim env aenv off n args
     | call n args => exact P_Call env aenv off n args
-    | inv b => exact P_Inv env aenv off b
     | ctrl c b => exact P_Ctrl env aenv off c b
     | seq a b => exact hs.elim
     | embed o b => exact hs.elim

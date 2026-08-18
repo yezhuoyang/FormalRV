@@ -146,7 +146,6 @@ theorem denote_congr : ∀ (c : Circ), c.arrSyms = [] →
   | Rz q k => intro _ _ _ _ _; rfl
   | prim n args => intro _ _ _ _ _; rfl
   | call n args => intro _ _ _ _ _; rfl
-  | inv b _ => intro _ _ _ _ _; rfl
   | X q =>
       intro h env x y s
       show (fun j => if j = q.eval env x then !(s.1 (q.eval env x)) else s.1 j, s.2) = _

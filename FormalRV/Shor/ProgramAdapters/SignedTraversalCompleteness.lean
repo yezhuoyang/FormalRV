@@ -71,7 +71,7 @@ def rzCountComplete : Circ → Nat
   | .Rz _ _ => 1
   | .seq a b => rzCountComplete a + rzCountComplete b
   | .ite _ t e => rzCountComplete t + rzCountComplete e
-  | .cif _ b | .ctrl _ b | .embed _ b | .inv b => rzCountComplete b
+  | .cif _ b | .ctrl _ b | .embed _ b => rzCountComplete b
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => rzCountComplete b
   | _ => 0
 
@@ -138,7 +138,6 @@ def hasRzExh : Circ → Bool
   | .cif _ b => hasRzExh b
   | .ctrl _ b => hasRzExh b
   | .embed _ b => hasRzExh b
-  | .inv b => hasRzExh b
   | .ite _ a b => hasRzExh a || hasRzExh b
   | .seq a b => hasRzExh a || hasRzExh b
   | .forRange _ _ _ b => hasRzExh b
@@ -164,7 +163,6 @@ theorem rzCountComplete_is_complete : ∀ c : Circ, hasRzExh c = true → 0 < rz
   | cif _ b ih => intro h; exact ih h
   | ctrl _ b ih => intro h; exact ih h
   | embed _ b ih => intro h; exact ih h
-  | inv b ih => intro h; exact ih h
   | forRange _ _ _ b ih => intro h; exact ih h
   | forRangeH _ _ _ b ih => intro h; exact ih h
   | forRangeDown _ _ b ih => intro h; exact ih h

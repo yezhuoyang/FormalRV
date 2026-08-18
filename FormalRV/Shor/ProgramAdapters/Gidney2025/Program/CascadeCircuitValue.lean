@@ -1108,7 +1108,6 @@ def lookupPPCalls : Circ → List (List GExpr)
   | .cif _ b => lookupPPCalls b
   | .ctrl _ b => lookupPPCalls b
   | .embed _ b => lookupPPCalls b
-  | .inv b => lookupPPCalls b
   | .forRange _ _ _ b => lookupPPCalls b
   | .forRangeH _ _ _ b => lookupPPCalls b
   | .forRangeDown _ _ b => lookupPPCalls b

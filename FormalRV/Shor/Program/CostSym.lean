@@ -119,7 +119,6 @@ def Circ.costSymN : Nat → Circ → Option CostExpr
   -- ★★ PAIRED WITH `Circ.costN?`'s `.inv` arm, and it MUST be paired: widening one side alone
   -- makes `costSymN_sound` FALSE rather than unproved, because the two walks would disagree on
   -- exactly the `.inv` nodes.  Same guard, same shape.
-  | n, .inv b       => if b.revCostOk then Circ.costSymN n b else none
   | n, .cif _ b     => if n == 0 then Circ.costSymN 0 b else none
   | n, .ctrl _ b    => Circ.costSymN (n + 1) b
   | n, .embed _ b   => Circ.costSymN n b
@@ -201,13 +200,6 @@ theorem costSymN_sound (aenv : ArrEnv) :
   -- `b.revCostOk`, so the case is exactly the induction hypothesis at `b`.  When the guard is
   -- false both walks are `none` and the hypothesis `h` is absurd — which is why widening one side
   -- alone would have made this case FALSE rather than merely harder.
-  | inv b ih     =>
-      intro n ce env h
-      by_cases hb : b.revCostOk = true
-      · simp only [Circ.costSymN, if_pos hb] at h
-        simp only [Circ.costN?, if_pos hb]
-        exact ih n ce env h
-      · simp [Circ.costSymN, hb] at h
   | cif c b ih =>
       intro n ce env h
       by_cases hn : n = 0

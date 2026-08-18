@@ -660,7 +660,7 @@ def measuredWires : Circ → List Nat
   | .measure q _ => [q.eval [] []]
   | .seq a b     => measuredWires a ++ measuredWires b
   | .ite _ a b   => measuredWires a ++ measuredWires b
-  | .cif _ b | .ctrl _ b | .embed _ b | .inv b => measuredWires b
+  | .cif _ b | .ctrl _ b | .embed _ b => measuredWires b
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => measuredWires b
   | _            => []
 
@@ -669,7 +669,7 @@ def ccxControlsOn (w : Nat) : Circ → List (Nat × Nat)
   | .CCX a b c   => if c.eval [] [] == w then [(a.eval [] [], b.eval [] [])] else []
   | .seq a b     => ccxControlsOn w a ++ ccxControlsOn w b
   | .ite _ a b   => ccxControlsOn w a ++ ccxControlsOn w b
-  | .cif _ b | .ctrl _ b | .embed _ b | .inv b => ccxControlsOn w b
+  | .cif _ b | .ctrl _ b | .embed _ b => ccxControlsOn w b
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => ccxControlsOn w b
   | _            => []
 

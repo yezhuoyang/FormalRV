@@ -244,7 +244,7 @@ theorem expand1_rank_on {genv : GadgetEnv} {S : List String} {rank : String → 
         rw [hname] at h1
         have h2 : rank n < m + 1 := hr n hn
         omega
-  | cif e b ih | ctrl e b ih | inv b ih | embed e b ih =>
+  | cif e b ih | ctrl e b ih | embed e b ih =>
       intro m hd hS hr; exact ih m hd hS hr
   | ite p a b iha ihb =>
       intro m hd hS hr
@@ -1074,7 +1074,7 @@ theorem denote_congr_env : ∀ (c : Circ) {e₁ e₂ : VarEnv}, EnvEq e₁ e₂ 
     Circ.denote e₁ aenv c = Circ.denote e₂ aenv c := by
   intro c
   induction c with
-  | skip | H _ | Rz _ _ | prim _ _ | call _ _ | inv _ => intro _ _ _ _; rfl
+  | skip | H _ | Rz _ _ | prim _ _ | call _ _ => intro _ _ _ _; rfl
   | X q => intro e₁ e₂ h aenv; funext s; simp only [Circ.denote, eval_congr h aenv q]
   | CX a b => intro e₁ e₂ h aenv; funext s
               simp only [Circ.denote, eval_congr h aenv a, eval_congr h aenv b]
@@ -1126,7 +1126,7 @@ theorem denote_substE_litSub : ∀ (c : Circ) (β : List (String × Nat)) (env :
     Circ.denote env aenv (c.substE (litSub β)) = Circ.denote (β ++ env) aenv c := by
   intro c
   induction c with
-  | skip | H _ | Rz _ _ | prim _ _ | call _ _ | inv _ => intro _ _ _; rfl
+  | skip | H _ | Rz _ _ | prim _ _ | call _ _ => intro _ _ _; rfl
   | X q => intro β env aenv; funext s; simp only [Circ.substE, Circ.denote, eval_subst_lit]
   | CX a b => intro β env aenv; funext s; simp only [Circ.substE, Circ.denote, eval_subst_lit]
   | CCX a b c => intro β env aenv; funext s; simp only [Circ.substE, Circ.denote, eval_subst_lit]
@@ -1205,7 +1205,7 @@ does, so a `denote` value claim about a circuit containing `H` is a claim about 
 its Hadamards deleted. -/
 def hasH : Circ → Bool
   | .H _ => true
-  | .cif _ b | .ctrl _ b | .embed _ b | .inv b => hasH b
+  | .cif _ b | .ctrl _ b | .embed _ b => hasH b
   | .ite _ a b | .seq a b => hasH a || hasH b
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => hasH b
   | _ => false
@@ -2430,7 +2430,7 @@ theorem applyNat_phaseOnly : ∀ (c : Circ), phaseOnly c = true → ∀ (env : V
       intro h env f
       show ((List.range _).reverse).foldl _ f = f
       exact foldl_const_id _ (fun x k => ih h ((v, k) :: env) x) _ f
-  | X _ | CX _ _ | CCX _ _ _ | H _ | measure _ _ | prim _ _ | call _ _ | inv _ | embed _ _ =>
+  | X _ | CX _ _ | CCX _ _ _ | H _ | measure _ _ | prim _ _ | call _ _ | embed _ _ =>
       intro h; exact absurd h (by simp [phaseOnly])
 
 -- ★ the two extracted phase gadgets ARE phase-only …

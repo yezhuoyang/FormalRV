@@ -208,7 +208,7 @@ def Circ.toPPMSymN : Circ → Option PPMSymN
   | .cif c b     => (Circ.toPPMSymN b).map (PPMSymN.cond c)
   | .ctrl a (.Rz b k) => some (PPMSymN.seqAll ((cpRungSym k a b).map PPMSymN.rot))
   | .ctrl _ _    => none
-  | .prim _ _ | .call _ _ _ | .inv _ => none
+  | .prim _ _ | .call _ _ _ => none
   | .embed o b   => (Circ.toPPMSymN b).map (PPMSymN.embed o)
   | .ite p x y   => match Circ.toPPMSymN x, Circ.toPPMSymN y with
                     | some x', some y' => some (.ite p x' y')
@@ -588,7 +588,6 @@ prices.  This is `ExactSynthesisImpossible.QFTinv_not_exactly_cliffordT` as a re
 a non-`Rz` body all give `none` rather than a silently empty program. -/
 #guard (Circ.toPPMSymN (.call "f" [] MapExpr.idM)).isNone
 #guard (Circ.toPPMSymN (.prim "QFTinv" [])).isNone
-#guard (Circ.toPPMSymN (.inv (.X (.lit 0)))).isNone
 #guard (Circ.toPPMSymN (.ctrl (.lit 0) (.X (.lit 1)))).isNone
 #guard (Circ.toPPMSymN (.seq (.X (.lit 0)) (.call "f" [] MapExpr.idM))).isNone
 

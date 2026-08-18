@@ -272,7 +272,7 @@ through `Circ.cost?` or `Circ.hasCall`, which are the repo's. -/
 def astSize : Circ → Nat
   | .skip => 1
   | .X _ | .CX _ _ | .CCX _ _ _ | .H _ | .Rz _ _ | .measure _ _ | .prim _ _ | .call _ _ _ => 1
-  | .cif _ b | .ctrl _ b | .embed _ b | .inv b => 1 + astSize b
+  | .cif _ b | .ctrl _ b | .embed _ b => 1 + astSize b
   | .ite _ a b | .seq a b => 1 + astSize a + astSize b
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => 1 + astSize b
 

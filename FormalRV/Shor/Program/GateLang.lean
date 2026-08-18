@@ -454,13 +454,25 @@ inductive Circ where
       `hi`-independent body (`cell (q+2·k)`) instead of encoding the direction as `hi-1-k`
       arithmetic. Accumulate shape when translated. -/
   | forRangeDown (loopVar : String) (hi : GExpr) (body : Circ)
-  /-- **Run `body` backwards.** This must be a CONSTRUCTOR, not a function: reversal has to
-      happen AFTER a gadget call is inlined, and the structural `Circ.reverse` cannot descend
-      into an un-expanded `call` (it would silently return the FORWARD circuit). Keeping it as
-      syntax lets `instantiate` inline first and reverse second, which is the only correct
-      order. Discovered by welding Gidney-2025's `unloop2`/`unloop3`. -/
-  | inv (body : Circ)
 deriving Repr, DecidableEq
+
+/-! ★★★ **THERE IS NO `inv` CONSTRUCTOR, AND ITS ABSENCE IS THE DESIGN.**
+
+  There used to be one, carrying the docstring *"this must be a CONSTRUCTOR, not a function:
+  reversal has to happen AFTER a gadget call is inlined, and the structural `Circ.reverse` cannot
+  descend into an un-expanded `call`."*  The premise was true; the conclusion did not follow.
+  Reversal does have to outlive inlining — but what has to survive is the DIRECTION OF A CALL, and
+  a call already has a field that survives inlining: its NAME.  `!rev!g` is `g` run backwards, and
+  `Circ.instantiate` resolves the direction exactly where the body arrives.  So the ordering the
+  constructor deferred is now fixed BY CONSTRUCTION, and 122 merged + 192 standalone match arms —
+  every one of them a chance to erase, mis-order, or silently forward a reversal — are simply gone.
+
+  What this bought, concretely: `Circ.denote` used to ERASE `inv`; `toBaseCom` refused it;
+  `lowerReadyUC` refused it; `costN?`/`costSymN`/`opSupports` needed a `revCostOk` guard to refuse
+  the one body (`Rz`) whose adjoint they could not express.  A reversed CALL needs none of that —
+  it is a call, and every walk already handles calls.
+
+  The mechanism is `revMark` / `isRev` / `flipRev` / `Circ.callRev` in §8a below. -/
 
 @[inherit_doc] infixr:25 " ⨾ " => Circ.seq
 
@@ -514,7 +526,6 @@ def Circ.applyNat (env : List (String × Nat)) : Circ → (Nat → Bool) → (Na
   | .Rz _ _,     f => f   -- diagonal: genuinely the identity on bit values
   | .measure _ _, f => f  -- classical bits are not in this state space; use `denote`
   | .cif _ _,    f => f   -- ditto
-  | .inv _,      f => f   -- no meaning until `instantiate`
   | .prim _ _,   f => f
   | .call _ _ _,   f => f   -- a call has no meaning until inlined: semantics = `applyNat ∘ expand`
   | .ctrl c b,   f => if f (c.eval env) then b.applyNat env f else f
@@ -560,7 +571,6 @@ def Circ.toGate (env : List (String × Nat)) : Circ → FormalRV.Framework.Gate
   | .Rz _ _      => .I
   | .measure _ _ => .I
   | .cif _ _     => .I
-  | .inv _       => .I
   | .prim _ _    => .I
   | .call _ _ _    => .I
   | .ctrl _ b    => b.toGate env
@@ -589,7 +599,6 @@ def Circ.render (ind : String) : Circ → List String
   | .Rz q k      => [ind ++ "Rz(" ++ q.pretty ++ ", -π/2^" ++ k.prettyP true ++ ")"]
   | .measure q c => [ind ++ "measure(" ++ q.pretty ++ ") → c[" ++ c.pretty ++ "]"]
   | .cif c b     => (ind ++ "if c[" ++ c.pretty ++ "]:") :: Circ.render (ind ++ "  ") b
-  | .inv b       => (ind ++ "reverse:") :: Circ.render (ind ++ "  ") b
   | .prim n args => [ind ++ n ++ "(" ++ String.intercalate ", " (args.map GExpr.pretty) ++ ")"]
   -- ⚠ THE PLACEMENT PRINTS.  `@ (i ↦ …)` is suppressed ONLY for the identity, which is the
   -- absence of a placement; every other map is written out, because a printer that hides where a
@@ -646,7 +655,6 @@ def Circ.substE (σ : List (String × GExpr)) : Circ → Circ
   | .Rz q k      => .Rz (q.subst σ) (k.subst σ)
   | .measure q c => .measure (q.subst σ) (c.subst σ)
   | .cif c b     => .cif (c.subst σ) (b.substE σ)
-  | .inv b       => .inv (b.substE σ)
   | .prim n args => .prim n (args.map (fun e => e.subst σ))
   -- ⚠ THE MAP IS SUBSTITUTED TOO: a placement mentions the CALLER's parameters
   -- (`shift(m)`), so leaving it alone would freeze a stale `m` into the placed call.
@@ -712,7 +720,6 @@ def Circ.place : MapExpr → Circ → Option Circ
   | m, .embed o b   => match m.comp (MapExpr.shift o) with
                        | some m' => Circ.place m' b
                        | none    => none
-  | m, .inv b       => (Circ.place m b).map Circ.inv
   | m, .ite p a b   => match Circ.place m a, Circ.place m b with
                        | some a', some b' => some (.ite p a' b')
                        | _,       _       => none
@@ -782,6 +789,12 @@ def dropRev (n : String) : String := String.ofList (n.toList.drop revMark.length
     case (the peel `Circ.reverse (.inv b) = b` that `revCostOk` had to refuse). -/
 def flipRev (n : String) : String := if isRev n then dropRev n else revPrefix ++ n
 
+/-- **A gadget call run BACKWARDS** — the replacement for the deleted `Circ.inv` node.  The
+    direction rides on the NAME, so it survives `substE`, `place`, `peval` and fuel exhaustion:
+    the four places an `inv` node could be separated from the body it was meant to reverse. -/
+def Circ.callRev (n : String) (args : List GExpr) (m : MapExpr) : Circ :=
+  .call (revPrefix ++ n) args m
+
 /-- **REVERSE, PUSHING DIRECTION THROUGH CALLS.**  Identical to `Circ.reverse` except on `.call`,
     where instead of giving up it flips the callee's direction.  ⇒ no node has to survive to make
     the ordering correct.
@@ -802,7 +815,6 @@ def Circ.reverseD : Circ → Circ
   | .prim n args => .prim n args
   -- ★ THE ONE ARM THAT DIFFERS FROM `Circ.reverse`.
   | .call n args m => .call (flipRev n) args m
-  | .inv b       => b
   | .cif c b     => .cif c b.reverseD
   | .ctrl q b    => .ctrl q b.reverseD
   | .embed o b   => .embed o b.reverseD
@@ -837,7 +849,6 @@ def Circ.expand1 (genv : GadgetEnv) : Circ → Circ
       | none   => .call n args m
   | .ctrl c b    => .ctrl c (b.expand1 genv)
   | .cif c b     => .cif c (b.expand1 genv)
-  | .inv b       => .inv (b.expand1 genv)
   | .embed o b   => .embed o (b.expand1 genv)
   | .ite p a b   => .ite p (a.expand1 genv) (b.expand1 genv)
   | .seq a b     => .seq (a.expand1 genv) (b.expand1 genv)
@@ -860,7 +871,7 @@ def Circ.expand (genv : GadgetEnv) : Nat → Circ → Circ
     partial evaluator needs the test earlier, to stop at its fixpoint.) -/
 def Circ.hasCall : Circ → Bool
   | .call _ _ _        => true
-  | .cif _ b | .ctrl _ b | .embed _ b | .inv b => b.hasCall
+  | .cif _ b | .ctrl _ b | .embed _ b => b.hasCall
   | .ite _ a b | .seq a b => a.hasCall || b.hasCall
   | .forRange _ _ _ b | .forRangeH _ _ _ b => b.hasCall
   | .forRangeDown _ _ b => b.hasCall
@@ -879,11 +890,17 @@ def Circ.hasCall : Circ → Bool
     otherwise both branches are kept. Loop binders are NOT added to `known`, so a guard depending
     on the loop index is correctly left symbolic for `CostExpr.iteE` to defer. -/
 def Circ.peval1 (genv : GadgetEnv) (aenv : ArrEnv) (known : VarEnv) : Circ → Circ
+  -- ★★ THE THIRD INLINER, AND IT MUST RESOLVE THE DIRECTION TOO.  ⚠ Unlike `instantiate` this is
+  -- a ONE-LEVEL step under a fuel loop, so the body it substitutes may still contain calls and
+  -- `Circ.reverse` (which cannot descend into one) would silently hand back the FORWARD circuit.
+  -- `reverseD` is the correct peel here: it flips any nested call's direction so the next step
+  -- carries it on — the same trade `Circ.expand1` makes, for the same reason.
   | .call n args m =>
-      match genv.find n with
+      match genv.find (if isRev n then dropRev n else n) with
       | some d =>
           let body := d.body.substE (d.params.zip args)
-          if m.isId then body else (Circ.place m body).getD (.call n args m)
+          let placed := if m.isId then body else (Circ.place m body).getD (.call n args m)
+          if isRev n then placed.reverseD else placed
       | none   => .call n args m
   | .ite p a b   =>
       if (p.freeVars (known.map (·.1))).isEmpty then
@@ -891,7 +908,6 @@ def Circ.peval1 (genv : GadgetEnv) (aenv : ArrEnv) (known : VarEnv) : Circ → C
       else .ite p (a.peval1 genv aenv known) (b.peval1 genv aenv known)
   | .ctrl c b    => .ctrl c (b.peval1 genv aenv known)
   | .cif c b     => .cif c (b.peval1 genv aenv known)
-  | .inv b       => .inv (b.peval1 genv aenv known)
   | .embed o b   => .embed o (b.peval1 genv aenv known)
   | .seq a b     => .seq (a.peval1 genv aenv known) (b.peval1 genv aenv known)
   | .forRange v lo hi b  => .forRange v lo hi (b.peval1 genv aenv known)
@@ -923,10 +939,9 @@ def Circ.renderG (genv : GadgetEnv) (ind : String) : Circ → List String
   | .Rz q k      => [ind ++ "Rz(" ++ q.pretty ++ ", -π/2^" ++ k.prettyP true ++ ")"]
   | .measure q c => [ind ++ "measure(" ++ q.pretty ++ ") → c[" ++ c.pretty ++ "]"]
   | .cif c b     => (ind ++ "if c[" ++ c.pretty ++ "]:") :: Circ.renderG genv (ind ++ "  ") b
-  | .inv b       => (ind ++ "reverse:") :: Circ.renderG genv (ind ++ "  ") b
   | .prim n args => [ind ++ n ++ "(" ++ String.intercalate ", " (args.map GExpr.pretty) ++ ")"]
   | .call n args m =>
-      let shown := match genv.find n with
+      let shown := match genv.find (if isRev n then dropRev n else n) with
         | some d => String.intercalate ", "
             ((d.params.zip args).map (fun pa => pa.1 ++ "=" ++ pa.2.pretty))
         | none   => String.intercalate ", " (args.map GExpr.pretty)
@@ -961,7 +976,6 @@ def Circ.prettyG (genv : GadgetEnv) (c : Circ) : String :=
     (the guard that refuses `prim` is `basisDefined` / `cost?` / `toGate?`). -/
 def Circ.noCall : Circ → Bool
   | .call _ _ _         => false
-  | .inv _            => false
   | .ctrl _ b         => b.noCall
   | .cif _ b          => b.noCall
   | .embed _ b        => b.noCall
@@ -993,7 +1007,7 @@ in the order `(env : VarEnv) (aenv : ArrEnv)`. `Circ.instantiate` is the one exc
 /-- Fully inlined and lowerable to a `Gate`: no `call`, no `inv`, no `prim`, no quantum-only
     constructor. (`noCall` is the weaker "no `call`/`inv`" form.) -/
 def Circ.basisDefined : Circ → Bool
-  | .H _ | .call _ _ _ | .inv _ | .prim _ _ => false
+  | .H _ | .call _ _ _ | .prim _ _ => false
   | .cif _ b | .ctrl _ b | .embed _ b => b.basisDefined
   | .ite _ a b | .seq a b => a.basisDefined && b.basisDefined
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => b.basisDefined
@@ -1002,7 +1016,7 @@ def Circ.basisDefined : Circ → Bool
 /-- No classical register is used: no `measure`, no `cif`. -/
 def Circ.classicalFree : Circ → Bool
   | .measure _ _ | .cif _ _ => false
-  | .ctrl _ b | .embed _ b | .inv b => b.classicalFree
+  | .ctrl _ b | .embed _ b => b.classicalFree
   | .ite _ a b | .seq a b => a.classicalFree && b.classicalFree
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => b.classicalFree
   | _ => true
@@ -1010,7 +1024,7 @@ def Circ.classicalFree : Circ → Bool
 /-- No quantum `ctrl` anywhere. -/
 def Circ.ctrlFree : Circ → Bool
   | .ctrl _ _ => false
-  | .cif _ b | .embed _ b | .inv b => b.ctrlFree
+  | .cif _ b | .embed _ b => b.ctrlFree
   | .ite _ a b | .seq a b => a.ctrlFree && b.ctrlFree
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => b.ctrlFree
   | _ => true
@@ -1020,9 +1034,31 @@ def Circ.ctrlFree : Circ → Bool
     (the inverse of a named unitary is a DIFFERENT named unitary, not the same one). -/
 def Circ.reverseOk : Circ → Bool
   | .measure _ _ | .Rz _ _ | .call _ _ _ | .prim _ _ => false
-  | .cif _ b | .ctrl _ b | .embed _ b | .inv b => b.reverseOk
+  | .cif _ b | .ctrl _ b | .embed _ b => b.reverseOk
   | .ite _ a b | .seq a b => a.reverseOk && b.reverseOk
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => b.reverseOk
+  | _ => true
+
+/-- **`Circ.reverseD` really is the inverse here** — the `reverseD` counterpart of
+    `Circ.reverseOk`, differing in exactly one arm and for exactly one reason.
+
+    `reverseOk` refuses `.call` because `Circ.reverse` cannot descend into an un-expanded call and
+    would silently hand back the FORWARD circuit.  `reverseD` does not have that defect: it flips
+    the callee's direction on the NAME, so the reversal survives to the inlining site.  A call is
+    therefore admissible HERE and refused THERE, and the difference is not cosmetic — it is the
+    whole reason the `inv` node could be deleted.
+
+    ⚠ `Rz` IS STILL REFUSED, by both, and no amount of mechanism changes that: `Rz q k` denotes
+    `diag(1, e^{−iπ/2^k})` with a fixed sign and its conjugate is not an `Rz`.  Reversibility of a
+    reversed call is `this predicate on the callee's body` AND `this predicate transitively on
+    everything it calls` — `Exercise/Parser.lean`'s `reverseClosureOk` is that closure, and
+    `checkFile` refuses an `uncompute` that fails it. -/
+def Circ.reverseDOk : Circ → Bool
+  | .measure _ _ | .Rz _ _ | .prim _ _ => false
+  | .call _ _ _ => true
+  | .cif _ b | .ctrl _ b | .embed _ b => b.reverseDOk
+  | .ite _ a b | .seq a b => a.reverseDOk && b.reverseDOk
+  | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => b.reverseDOk
   | _ => true
 
 /-- Free variables of a circuit. -/
@@ -1037,7 +1073,6 @@ def Circ.freeVars (bound : List String) : Circ → List String
   | .prim _ args     => (args.map (fun e => e.freeVars bound)).flatten
   -- ⚠ THE MAP IS PART OF THE TERM: its free variables are the call's free variables.
   | .call _ args m   => (args.map (fun e => e.freeVars bound)).flatten ++ m.freeVars bound
-  | .inv b           => b.freeVars bound
   | .forRange v lo hi b | .forRangeH v lo hi b =>
       lo.freeVars bound ++ hi.freeVars bound ++ b.freeVars (v :: bound)
   | .forRangeDown v hi b => hi.freeVars bound ++ b.freeVars (v :: bound)
@@ -1053,7 +1088,6 @@ def Circ.arrSyms : Circ → List String
   | .seq a b         => a.arrSyms ++ b.arrSyms
   | .prim _ args     => (args.map GExpr.arrSyms).flatten
   | .call _ args m   => (args.map GExpr.arrSyms).flatten ++ m.arrSyms
-  | .inv b           => b.arrSyms
   | .forRange _ lo hi b | .forRangeH _ lo hi b => lo.arrSyms ++ hi.arrSyms ++ b.arrSyms
   | .forRangeDown _ hi b => hi.arrSyms ++ b.arrSyms
 
@@ -1070,11 +1104,12 @@ def Circ.arrSyms : Circ → List String
 
     An arity mismatch is never intentional, so this is a well-formedness check, not a lint. -/
 def Circ.callsWellFormed (genv : GadgetEnv) : Circ → Bool
-  | .call n args _ => match genv.find n with
+  -- ★ a REVERSED call is a call to the same gadget, so it is well-formed on the same terms.
+  | .call n args _ => match genv.find (if isRev n then dropRev n else n) with
       | some d => d.params.length == args.length
       | none   => false
   | .prim _ _ => true
-  | .cif _ b | .ctrl _ b | .embed _ b | .inv b => b.callsWellFormed genv
+  | .cif _ b | .ctrl _ b | .embed _ b => b.callsWellFormed genv
   | .ite _ a b | .seq a b => a.callsWellFormed genv && b.callsWellFormed genv
   | .forRange _ _ _ b | .forRangeH _ _ _ b => b.callsWellFormed genv
   | .forRangeDown _ _ b => b.callsWellFormed genv
@@ -1089,10 +1124,10 @@ def GadgetEnv.wellFormed (genv : GadgetEnv) : Bool :=
 /-- The names of gadgets that `c` calls with the wrong number of arguments, or that do not exist,
     reported as `(name, given, expected)` -- `expected = none` means "no such gadget". -/
 def Circ.badCalls (genv : GadgetEnv) : Circ → List (String × Nat × Option Nat)
-  | .call n args _ => match genv.find n with
+  | .call n args _ => match genv.find (if isRev n then dropRev n else n) with
       | some d => if d.params.length == args.length then [] else [(n, args.length, some d.params.length)]
       | none   => [(n, args.length, none)]
-  | .cif _ b | .ctrl _ b | .embed _ b | .inv b => b.badCalls genv
+  | .cif _ b | .ctrl _ b | .embed _ b => b.badCalls genv
   | .ite _ a b | .seq a b => a.badCalls genv ++ b.badCalls genv
   | .forRange _ _ _ b | .forRangeH _ _ _ b => b.badCalls genv
   | .forRangeDown _ _ b => b.badCalls genv
@@ -1122,7 +1157,7 @@ def Circ.classicalOK : Circ → Bool
   | .call _ _ _ => false
   | .prim _ _ => false
   | .measure q c => q == c
-  | .cif _ b | .ctrl _ b | .embed _ b | .inv b => b.classicalOK
+  | .cif _ b | .ctrl _ b | .embed _ b => b.classicalOK
   | .ite _ a b | .seq a b => a.classicalOK && b.classicalOK
   | .forRange _ _ _ b | .forRangeH _ _ _ b => b.classicalOK
   | .forRangeDown _ _ b => b.classicalOK
@@ -1237,7 +1272,6 @@ def Circ.qubitWires (env : VarEnv) (aenv : ArrEnv) : Circ → List Nat
   | .ite _ a b => a.qubitWires env aenv ++ b.qubitWires env aenv
   | .ctrl q b => q.eval env aenv :: b.qubitWires env aenv
   | .embed off b => (b.qubitWires env aenv).map (fun w => off.eval env aenv + w)
-  | .inv b => b.qubitWires env aenv
   | .forRange x lo hi b =>
       (List.range (hi.eval env aenv - lo.eval env aenv)).flatMap
         (fun k => b.qubitWires ((x, lo.eval env aenv + k) :: env) aenv)
@@ -1287,7 +1321,6 @@ def Circ.reverse : Circ → Circ
   | .measure q c => .measure q c
   | .prim n args => .prim n args
   | .call n args m => .call n args m
-  | .inv b       => b
   | .cif c b     => .cif c b.reverse
   | .ctrl q b    => .ctrl q b.reverse
   | .embed o b   => .embed o b.reverse
@@ -1370,7 +1403,6 @@ def Circ.runAt (env : VarEnv) (aenv : ArrEnv) (off : Nat) : Circ → St → St
         (fun acc k => b.runAt ((v, k) :: env) aenv off acc) s
   | .prim _ _,  s => s          -- named unitary: no bit-value meaning (`basisDefined` refuses)
   | .call _ _ _,  s => s          -- a call has no meaning until inlined
-  | .inv _,     s => s          -- no meaning until instantiated (see `noCall`)
 
 /-- Run on an `nq`-wire register loaded from bit-pattern `x`; returns the qubit wires. -/
 def Circ.runOn (env : VarEnv) (aenv : ArrEnv) (nq x : Nat) (c : Circ) : List Bool :=
@@ -1427,7 +1459,6 @@ def Circ.denote (env : VarEnv) (aenv : ArrEnv) :
         (fun acc k => b.denote ((v, k) :: env) aenv acc) s
   | .prim _ _,  s => s
   | .call _ _ _,  s => s
-  | .inv _,     s => s
 
 /-! ⚠ LANE REAP 2026-08-13 — `Circ.denote?` DELETED (was here).  It read
 
@@ -1469,7 +1500,6 @@ def Circ.toGate? (env : VarEnv) (aenv : ArrEnv) : Circ → Option FormalRV.Frame
   | .CX a b      => some (.CX (a.eval env aenv) (b.eval env aenv))
   | .CCX a b c   => some (.CCX (a.eval env aenv) (b.eval env aenv) (c.eval env aenv))
   | .H _ | .Rz _ _ | .measure _ _ | .cif _ _ | .call _ _ _ | .prim _ _ => none
-  | .inv _       => none        -- must be eliminated by `instantiate` first
   | .ctrl c b    =>
       match b.toGate? env aenv with
       | some g => Gate.ctrlBy (c.eval env aenv) g
@@ -1573,7 +1603,7 @@ Landed here, once, 2026-08-17. -/
 
 /-- Every loop binder a term introduces. -/
 def Circ.loopBinders : Circ → List String
-  | .cif _ b | .ctrl _ b | .embed _ b | .inv b => Circ.loopBinders b
+  | .cif _ b | .ctrl _ b | .embed _ b => Circ.loopBinders b
   | .ite _ a b | .seq a b => Circ.loopBinders a ++ Circ.loopBinders b
   | .forRange v _ _ b | .forRangeH v _ _ b => v :: Circ.loopBinders b
   | .forRangeDown v _ b => v :: Circ.loopBinders b
@@ -1598,7 +1628,6 @@ def Circ.loopBinders : Circ → List String
     TALLY, which is a weaker and different question — `Rz` reverses to a different angle but the
     same `rot` count. -/
 def Circ.revCostOk : Circ → Bool
-  | .inv _ => false
   | .cif _ b | .ctrl _ b | .embed _ b => Circ.revCostOk b
   | .ite _ a b | .seq a b => Circ.revCostOk a && Circ.revCostOk b
   | .forRange v lo hi b | .forRangeH v lo hi b =>
@@ -1663,11 +1692,6 @@ theorem Circ.loopBinders_place : ∀ (b c : Circ) (m : MapExpr),
               subst h
               simp only [Circ.loopBinders]
               exact ih b' m hb
-  | inv b ih =>
-      intro c m h
-      simp only [Circ.place, Option.map_eq_some_iff] at h
-      obtain ⟨c', hc', rfl⟩ := h
-      simp only [Circ.loopBinders, ih c' m hc']
   | embed o b ih =>
       intro c m h
       simp only [Circ.place] at h
@@ -1772,11 +1796,6 @@ theorem Circ.revCostOk_place : ∀ (b c : Circ) (m : MapExpr),
               subst h
               simp only [Circ.revCostOk]
               exact ih b' m hb
-  | inv b ih =>
-      intro c m h
-      simp only [Circ.place, Option.map_eq_some_iff] at h
-      obtain ⟨c', hc', rfl⟩ := h
-      rfl
   | embed o b ih =>
       intro c m h
       simp only [Circ.place] at h
@@ -1859,8 +1878,6 @@ def Circ.costN? (n : Nat) (env : VarEnv) (aenv : ArrEnv) : Circ → Option Cost
   -- AND-chain with `.inv`.  The guard is not decoration: `revCostOk` is FALSE on a nested `.inv`
   -- and on a loop whose bounds read a rebound name, and on those `Circ.reverse` really does change
   -- the tally.
-  | .inv b       => if b.revCostOk then b.costN? n env aenv else none
-    -- classical feedback does NOT raise the gate class, but it cannot sit under a quantum control
   | .cif _ b     => if n == 0 then b.costN? 0 env aenv else none
   | .ctrl _ b    => b.costN? (n + 1) env aenv
   | .embed _ b   => b.costN? n env aenv
@@ -1968,6 +1985,5 @@ def Circ.instantiate (genv : GadgetEnv) (aenv : ArrEnv) : Nat → VarEnv → Cir
     | .skip      => .skip
     -- inline and resolve the body FIRST, reverse the RESULT.  Reversing before inlining
     -- silently yields the forward circuit, because `reverse` cannot enter a `call`.
-    | .inv b     => Circ.reverse (Circ.instantiate genv aenv fuel env b)
 
 end FormalRV.Shor.Program.GateLang

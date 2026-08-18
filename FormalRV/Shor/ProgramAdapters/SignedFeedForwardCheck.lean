@@ -88,7 +88,7 @@ theorem cif_conditions_on_a_wire {dim : Nat} (aenv : ArrEnv) (env : VarEnv) (off
 def measPairs : Circ → List (GExpr × GExpr)
   | .measure q c => [(q, c)]
   | .seq a b | .ite _ a b => measPairs a ++ measPairs b
-  | .cif _ b | .ctrl _ b | .embed _ b | .inv b => measPairs b
+  | .cif _ b | .ctrl _ b | .embed _ b => measPairs b
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => measPairs b
   | _ => []
 
@@ -96,7 +96,7 @@ def measPairs : Circ → List (GExpr × GExpr)
 def cifConds : Circ → List GExpr
   | .cif c b => c :: cifConds b
   | .seq a b | .ite _ a b => cifConds a ++ cifConds b
-  | .ctrl _ b | .embed _ b | .inv b => cifConds b
+  | .ctrl _ b | .embed _ b => cifConds b
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => cifConds b
   | _ => []
 

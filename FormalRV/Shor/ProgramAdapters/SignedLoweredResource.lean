@@ -104,7 +104,7 @@ different recursion and no cost algebra. -/
 def measSyn : Circ → Nat
   | .measure _ _ => 1
   | .seq a b | .ite _ a b => measSyn a + measSyn b
-  | .cif _ b | .ctrl _ b | .embed _ b | .inv b => measSyn b
+  | .cif _ b | .ctrl _ b | .embed _ b => measSyn b
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => measSyn b
   | _ => 0
 

@@ -167,7 +167,6 @@ theorem toGate?_eq_some_toGate :
   | cif c b _ => intro h; simp [FormalRV.Shor.ProgramAdapters.CircBaseComGateFragment.straightLine] at h
   | prim n args => intro h; simp [FormalRV.Shor.ProgramAdapters.CircBaseComGateFragment.straightLine] at h
   | call n args => intro h; simp [FormalRV.Shor.ProgramAdapters.CircBaseComGateFragment.straightLine] at h
-  | inv b _ => intro h; simp [FormalRV.Shor.ProgramAdapters.CircBaseComGateFragment.straightLine] at h
   | ctrl q b _ => intro h; simp [FormalRV.Shor.ProgramAdapters.CircBaseComGateFragment.straightLine] at h
   | embed o b _ => intro h; simp [FormalRV.Shor.ProgramAdapters.CircBaseComGateFragment.straightLine] at h
   | ite p a b iha ihb =>
@@ -271,7 +270,6 @@ theorem toGate?_eq_some_toGate_of_arrFree (aenv : ArrEnv) :
   | cif c b _ => intro h; simp [FormalRV.Shor.ProgramAdapters.CircBaseComGateFragment.straightLine] at h
   | prim n args => intro h; simp [FormalRV.Shor.ProgramAdapters.CircBaseComGateFragment.straightLine] at h
   | call n args => intro h; simp [FormalRV.Shor.ProgramAdapters.CircBaseComGateFragment.straightLine] at h
-  | inv b _ => intro h; simp [FormalRV.Shor.ProgramAdapters.CircBaseComGateFragment.straightLine] at h
   | ctrl q b _ => intro h; simp [FormalRV.Shor.ProgramAdapters.CircBaseComGateFragment.straightLine] at h
   | embed o b _ => intro h; simp [FormalRV.Shor.ProgramAdapters.CircBaseComGateFragment.straightLine] at h
   | ite p a b iha ihb =>

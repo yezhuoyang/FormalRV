@@ -35,7 +35,6 @@ open FormalRV.Shor.Program.GateLang
 #print axioms FormalRV.Lang.ExD.embed_S
 #print axioms FormalRV.Lang.ExD.ite_S
 #print axioms FormalRV.Lang.ExE.forRangeH_same_unitary
-#print axioms FormalRV.Lang.ExF.inv_then_forward_is_identity
 #print axioms FormalRV.Lang.ExF.costN?_reverse
 #print axioms FormalRV.Lang.ExG.nested_S
 #print axioms FormalRV.Lang.ExG.nested_A_program

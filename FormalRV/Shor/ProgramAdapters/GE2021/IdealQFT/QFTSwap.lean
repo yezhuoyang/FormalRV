@@ -182,7 +182,7 @@ Defined here rather than in the program module because it is proof-side machiner
 `Circ.hasCall` (`GateLang.lean:440`) but no classical-control detector. -/
 def hasClassicalCtrl : Circ → Bool
   | .cif _ _ => true
-  | .ctrl _ b | .embed _ b | .inv b => hasClassicalCtrl b
+  | .ctrl _ b | .embed _ b => hasClassicalCtrl b
   | .ite _ a b | .seq a b => hasClassicalCtrl a || hasClassicalCtrl b
   | .forRange _ _ _ b | .forRangeH _ _ _ b => hasClassicalCtrl b
   | .forRangeDown _ _ b => hasClassicalCtrl b

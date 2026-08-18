@@ -210,7 +210,6 @@ def dWhy : Circ → List String
   | .ctrl _ _ => ["ctrl(non-Rz)"]
   | .prim n _ => ["prim:" ++ n]
   | .call n _ _ => ["call:" ++ n]
-  | .inv _ => ["inv"]
   | .forRangeH _ _ _ b => "forRangeH" :: dWhy b
 
 private def causes (c : Circ) : List String :=

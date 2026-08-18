@@ -155,7 +155,6 @@ def Circ.rots? (env : VarEnv) (aenv : ArrEnv) (off : Nat) : Circ → Option (Lis
   | .CCX a b c   => some (gateRots (.CCX (off + a.eval env aenv) (off + b.eval env aenv)
                                           (off + c.eval env aenv)))
   | .H _ | .Rz _ _ | .measure _ _ | .cif _ _ | .call _ _ _ | .prim _ _ => none
-  | .inv _       => none
   | .ctrl _ _    => none
   | .embed o b   => Circ.rots? env aenv (off + o.eval env aenv) b
   | .ite p a b   => if p.eval env aenv then Circ.rots? env aenv off a
@@ -284,8 +283,6 @@ theorem S_Prim (env aenv off) (n : String) (args : List GExpr) :
     SoundAt env aenv off (.prim n args) := rfl
 theorem S_Call (env aenv off) (n : String) (args : List GExpr) :
     SoundAt env aenv off (.call n args MapExpr.idM) := rfl
-theorem S_Inv (env aenv off) (b : Circ) : SoundAt env aenv off (.inv b) := rfl
-
 /-! ### Structural rules.  **Each hypothesis is the sub-obligation** — that is the point. -/
 
 /-- `[S-Seq]`  Assume both subprograms compile correctly; then so does their composition. -/
@@ -375,7 +372,6 @@ theorem soundAt : ∀ (c : Circ), c.ctrlFree = true →
   | cif c b _ => exact fun _ env aenv off => S_Cif env aenv off c b
   | prim n args => exact fun _ env aenv off => S_Prim env aenv off n args
   | call n args => exact fun _ env aenv off => S_Call env aenv off n args
-  | inv b _ => exact fun _ env aenv off => S_Inv env aenv off b
   | ctrl c b _ => intro hf; simp [Circ.ctrlFree] at hf
   | embed o b ih => exact fun hf env aenv off => S_Embed (ih hf env aenv _)
   | ite p a b iha ihb =>

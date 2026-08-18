@@ -113,7 +113,6 @@ def expandPrims : Circ → Circ
   | .prim n args   => (primBody n args).getD (.prim n args)
   | .cif c b       => .cif c (expandPrims b)
   | .ctrl c b      => .ctrl c (expandPrims b)
-  | .inv b         => .inv (expandPrims b)
   | .embed o b     => .embed o (expandPrims b)
   | .ite p a b     => .ite p (expandPrims a) (expandPrims b)
   | .seq a b       => .seq (expandPrims a) (expandPrims b)
@@ -165,7 +164,6 @@ def Circ.rotsH? (env : VarEnv) (aenv : ArrEnv) (off : Nat) : Circ → Option (Li
   -- ★ THE NEW ARM: the exact three-rotation Hadamard of the standard dictionary.
   | .H q         => some ((hGate (off + q.eval env aenv)).flatten)
   | .Rz _ _ | .measure _ _ | .cif _ _ | .call _ _ _ | .prim _ _ => none
-  | .inv _       => none
   | .ctrl _ _    => none
   | .embed o b   => Circ.rotsH? env aenv (off + o.eval env aenv) b
   | .ite p a b   => if p.eval env aenv then Circ.rotsH? env aenv off a
@@ -208,7 +206,7 @@ its two subprograms already agree and concludes for the composite. -/
 /-- No `H` anywhere. -/
 def hFree : Circ → Bool
   | .H _ => false
-  | .cif _ b | .ctrl _ b | .embed _ b | .inv b => hFree b
+  | .cif _ b | .ctrl _ b | .embed _ b => hFree b
   | .ite _ a b | .seq a b => hFree a && hFree b
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => hFree b
   | _ => true
@@ -228,7 +226,6 @@ theorem A_Prim (env aenv off) (n : String) (args : List GExpr) :
     AgreesAt env aenv off (.prim n args) := rfl
 theorem A_Call (env aenv off) (n : String) (args : List GExpr) :
     AgreesAt env aenv off (.call n args MapExpr.idM) := rfl
-theorem A_Inv (env aenv off) (b : Circ) : AgreesAt env aenv off (.inv b) := rfl
 theorem A_Ctrl (env aenv off) (c : GExpr) (b : Circ) : AgreesAt env aenv off (.ctrl c b) := rfl
 
 theorem A_Seq {env aenv off} {a b : Circ}
@@ -283,7 +280,6 @@ theorem agreesAt : ∀ (c : Circ), hFree c = true →
   | cif c b _ => exact fun _ env aenv off => A_Cif env aenv off c b
   | prim n args => exact fun _ env aenv off => A_Prim env aenv off n args
   | call n args => exact fun _ env aenv off => A_Call env aenv off n args
-  | inv b _ => exact fun _ env aenv off => A_Inv env aenv off b
   | ctrl c b _ => exact fun _ env aenv off => A_Ctrl env aenv off c b
   | embed o b ih => exact fun hf env aenv off => A_Embed (ih hf env aenv _)
   | ite p a b iha ihb =>
@@ -1056,7 +1052,6 @@ and paying the proved `2π/2^c` error instead. -/
 #verify_clean FormalRV.Descent.Prims.A_Call
 #verify_clean FormalRV.Descent.Prims.A_Cif
 #verify_clean FormalRV.Descent.Prims.A_Ctrl
-#verify_clean FormalRV.Descent.Prims.A_Inv
 #verify_clean FormalRV.Descent.Prims.A_Measure
 #verify_clean FormalRV.Descent.Prims.A_Prim
 #verify_clean FormalRV.Descent.Prims.A_Rz

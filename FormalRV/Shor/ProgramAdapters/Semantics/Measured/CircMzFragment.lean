@@ -509,7 +509,7 @@ theorem pSafe_channel_id (dim : Nat) :
             (fun k hk g => (hex k (List.mem_range.mp hk)).2 g) Com.cskip f f rfl]
         rw [foldl_const_id]
   | X _ | CX _ _ | CCX _ _ _ | H _ | measure _ _ | cif _ _ | prim _ _ | call _ _
-  | inv _ | embed _ _ | forRangeH _ _ _ _ | forRangeDown _ _ _ =>
+  | embed _ _ | forRangeH _ _ _ _ | forRangeDown _ _ _ =>
       intro hp; exact absurd hp (by simp [dPhase])
 
 /-- ★★★ …and a phase sub-circuit DOES fix any scalar multiple of a basis state, which is what the
@@ -891,7 +891,7 @@ theorem pSafeB_iff (dim : Nat) : ∀ (c : Circ) (off : Nat) (env : VarEnv) (aenv
       · rintro ⟨h1, h2⟩; exact ⟨h1, fun k hk => (ih off _ aenv).mp (h2 k hk)⟩
       · rintro ⟨h1, h2⟩; exact ⟨h1, fun k hk => (ih off _ aenv).mpr (h2 k hk)⟩
   | X _ | CX _ _ | CCX _ _ _ | H _ | measure _ _ | cif _ _ | prim _ _ | call _ _
-  | inv _ | embed _ _ | forRangeH _ _ _ _ | forRangeDown _ _ _ =>
+  | embed _ _ | forRangeH _ _ _ _ | forRangeDown _ _ _ =>
       intro off env aenv; simp [pSafeB, pSafe]
 
 /-- ★★★★★ **THE REFLECTION BRIDGE.**  `dSafeB` decides `dSafe`. -/
@@ -1024,7 +1024,7 @@ theorem dSafeB_iff (dim : Nat) : ∀ (c : Circ) (off : Nat) (env : VarEnv) (aenv
       · rintro ⟨h1, h2⟩; exact ⟨h1, fun k hk => (ih off _ aenv).mp (h2 k hk)⟩
       · rintro ⟨h1, h2⟩; exact ⟨h1, fun k hk => (ih off _ aenv).mpr (h2 k hk)⟩
   | embed o b ih => intro off env aenv; exact ih (off + o.eval env aenv) env aenv
-  | H _ | measure _ _ | prim _ _ | call _ _ | inv _ | forRangeH _ _ _ _ =>
+  | H _ | measure _ _ | prim _ _ | call _ _ | forRangeH _ _ _ _ =>
       intro off env aenv; simp [dSafeB, dSafe]
 
 /-- ★★ The direction a caller uses: evaluate, then lift. -/
@@ -1388,7 +1388,6 @@ def dSem (aenv : ArrEnv) : Nat → Circ → VarEnv → (Nat → Bool) → (Nat �
   | _, .H _, _, f => f
   | _, .Rz _ _, _, f => f
   | _, .measure _ _, _, f => f
-  | _, .inv _, _, f => f
   | _, .prim _ _, _, f => f
   | _, .call _ _ _, _, f => f
   | off, .ctrl _ b, env, f => dSem aenv off b env f
@@ -1722,7 +1721,7 @@ theorem dFrag_channel_dSem (dim : Nat) (hd : 0 < dim) :
       intro hfrag aenv env off hs
       obtain ⟨C, hC, hv⟩ := ih hfrag aenv env (off + o.eval env aenv) hs
       exact ⟨C, hC, fun f => hv f⟩
-  | H _ | measure _ _ | prim _ _ | call _ _ | inv _ | forRangeH _ _ _ _ =>
+  | H _ | measure _ _ | prim _ _ | call _ _ | forRangeH _ _ _ _ =>
       intro hfrag; exact absurd hfrag (by simp [dFrag])
 
 /-! ### §7g. ★★★★★ FULL COHERENCE ON THE REVERSIBLE SUB-FRAGMENT
@@ -1879,7 +1878,7 @@ theorem dRev_channel_is_conjugation (dim : Nat) : ∀ c : Circ, dRev c = true �
   | embed o b ih =>
       intro hrev aenv env off
       exact ih hrev aenv env (off + o.eval env aenv)
-  | H _ | measure _ _ | cif _ _ | prim _ _ | call _ _ | inv _ | forRangeH _ _ _ _ =>
+  | H _ | measure _ _ | cif _ _ | prim _ _ | call _ _ | forRangeH _ _ _ _ =>
       intro hrev; exact absurd hrev (by simp [dRev])
 
 /-- The reversible fragment sits inside the measured one. -/
@@ -1904,7 +1903,7 @@ theorem dRev_dFrag : ∀ c : Circ, dRev c = true → dFrag c = true := by
       show (dFrag x && dFrag y) = true
       rw [ihx h'.1, ihy h'.2]; rfl
   | forRange _ _ _ b ih | forRangeDown _ _ b ih | embed _ b ih => intro h; exact ih h
-  | H _ | measure _ _ | cif _ _ | prim _ _ | call _ _ | inv _ | forRangeH _ _ _ _ =>
+  | H _ | measure _ _ | cif _ _ | prim _ _ | call _ _ | forRangeH _ _ _ _ =>
       intro h; exact absurd h (by simp [dRev])
 
 /-- ⚠★★★★ WHERE THE BOUNDARY ACTUALLY FALLS.  `dRev` refuses the three release cells — AND every
@@ -1961,7 +1960,7 @@ theorem dPhase_dFrag : ∀ c : Circ, dPhase c = true → dFrag c = true := by
       rw [ihx h'.1, ihy h'.2]; rfl
   | forRange _ _ _ b ih => intro h; exact ih h
   | X _ | CX _ _ | CCX _ _ _ | H _ | measure _ _ | cif _ _ | prim _ _ | call _ _
-  | inv _ | embed _ _ | forRangeH _ _ _ _ | forRangeDown _ _ _ =>
+  | embed _ _ | forRangeH _ _ _ _ | forRangeDown _ _ _ =>
       intro h; exact absurd h (by simp [dPhase])
 
 /-- …and its wire conditions are the fragment's. -/
@@ -2020,7 +2019,7 @@ theorem pSafe_dSafe (dim : Nat) : ∀ (c : Circ), dPhase c = true →
       obtain ⟨hd0, hcell⟩ := hs
       exact ⟨hd0, fun k hk => ih hp aenv _ off (hcell k hk)⟩
   | X _ | CX _ _ | CCX _ _ _ | H _ | measure _ _ | cif _ _ | prim _ _ | call _ _
-  | inv _ | embed _ _ | forRangeH _ _ _ _ | forRangeDown _ _ _ =>
+  | embed _ _ | forRangeH _ _ _ _ | forRangeDown _ _ _ =>
       intro hp; exact absurd hp (by simp [dPhase])
 
 /-- `dSem` sends a phase circuit to the identity — it erases every rotation. -/
@@ -2078,7 +2077,7 @@ theorem dPhase_dSem_id : ∀ c : Circ, dPhase c = true →
             rw [hstep k g]; exact ihl g
       exact hall _ _
   | X _ | CX _ _ | CCX _ _ _ | H _ | measure _ _ | cif _ _ | prim _ _ | call _ _
-  | inv _ | embed _ _ | forRangeH _ _ _ _ | forRangeDown _ _ _ =>
+  | embed _ _ | forRangeH _ _ _ _ | forRangeDown _ _ _ =>
       intro h; exact absurd h (by simp [dPhase])
 
 /-- **★★★★★ A PHASE SUB-CIRCUIT'S CHANNEL, VIA THE FRAGMENT.**  The §4c statement recovered as a

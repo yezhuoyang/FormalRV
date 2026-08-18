@@ -76,7 +76,6 @@ def Circ.measSlots : Circ → VarEnv → ArrEnv → List Nat
   -- returns `inner.2` unshifted.  `Circ.wires` (:714) shifts classical indices too; it
   -- over-approximates relative to the semantics it is supposed to describe.)
   | .embed _ b,   env, aenv => b.measSlots env aenv
-  | .inv b,       env, aenv => b.measSlots env aenv
   | .ite p a b,   env, aenv =>
       if p.eval env aenv then a.measSlots env aenv else b.measSlots env aenv
   | .seq a b,     env, aenv => a.measSlots env aenv ++ b.measSlots env aenv
@@ -135,7 +134,6 @@ def Circ.cifRecoheres : Circ → VarEnv → ArrEnv → List Nat
         b.cifRecoheres env aenv
   | .ctrl _ b,    env, aenv => b.cifRecoheres env aenv
   | .embed _ b,   env, aenv => b.cifRecoheres env aenv
-  | .inv b,       env, aenv => b.cifRecoheres env aenv
   | .seq a b,     env, aenv => a.cifRecoheres env aenv ++ b.cifRecoheres env aenv
   | .ite p a b,   env, aenv =>
       if p.eval env aenv then a.cifRecoheres env aenv else b.cifRecoheres env aenv

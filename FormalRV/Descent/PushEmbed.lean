@@ -89,7 +89,6 @@ def Circ.embedFree : Circ → Bool
   | .embed _ _          => false
   | .cif _ b            => b.embedFree
   | .ctrl _ b           => b.embedFree
-  | .inv b              => b.embedFree
   | .ite _ a b          => a.embedFree && b.embedFree
   | .seq a b            => a.embedFree && b.embedFree
   | .forRange _ _ _ b   => b.embedFree
@@ -128,7 +127,6 @@ def Circ.pushEmbed : GExpr → Circ → Circ
   | off, .embed o b     => Circ.pushEmbed (.add off o) b
   | off, .ite p a b     => .ite p (Circ.pushEmbed off a) (Circ.pushEmbed off b)
   | off, .seq a b       => .seq (Circ.pushEmbed off a) (Circ.pushEmbed off b)
-  | off, .inv b         => .inv (Circ.pushEmbed off b)
   | off, .forRange v lo hi b  => .forRange v lo hi (Circ.pushEmbed off b)
   | off, .forRangeH v lo hi b => .forRangeH v lo hi (Circ.pushEmbed off b)
   | off, .forRangeDown v hi b => .forRangeDown v hi (Circ.pushEmbed off b)
@@ -147,7 +145,6 @@ the same extended environment on both sides. -/
 def Circ.pushSafe : GExpr → Circ → Bool
   | off, .cif _ b             => Circ.pushSafe off b
   | off, .ctrl _ b            => Circ.pushSafe off b
-  | off, .inv b               => Circ.pushSafe off b
   | off, .ite _ a b           => Circ.pushSafe off a && Circ.pushSafe off b
   | off, .seq a b             => Circ.pushSafe off a && Circ.pushSafe off b
   | off, .embed o b           => Circ.pushSafe (.add off o) b
@@ -163,7 +160,6 @@ def Circ.hasOpaque : Circ → Bool
   | .cif _ b            => b.hasOpaque
   | .ctrl _ b           => b.hasOpaque
   | .embed _ b          => b.hasOpaque
-  | .inv b              => b.hasOpaque
   | .ite _ a b          => a.hasOpaque || b.hasOpaque
   | .seq a b            => a.hasOpaque || b.hasOpaque
   | .forRange _ _ _ b   => b.hasOpaque
@@ -179,7 +175,6 @@ def Circ.embedOpaqueFree : Circ → Bool
   | .embed _ b          => !b.hasOpaque
   | .cif _ b            => b.embedOpaqueFree
   | .ctrl _ b           => b.embedOpaqueFree
-  | .inv b              => b.embedOpaqueFree
   | .ite _ a b          => a.embedOpaqueFree && b.embedOpaqueFree
   | .seq a b            => a.embedOpaqueFree && b.embedOpaqueFree
   | .forRange _ _ _ b   => b.embedOpaqueFree
@@ -353,8 +348,6 @@ theorem R_Prim (env aenv off) (n : String) (args : List GExpr) :
     PushOK env aenv off (.prim n args) := rfl
 theorem R_Call (env aenv off) (n : String) (args : List GExpr) :
     PushOK env aenv off (.call n args MapExpr.idM) := rfl
-theorem R_Inv (env aenv off) (b : Circ) : PushOK env aenv off (.inv b) := rfl
-
 /-! ### Structural rules.  **Each hypothesis is the sub-obligation** — that is the point. -/
 
 /-- `[R-Seq]`  Assume both subprograms normalise correctly; then so does their composition. -/
@@ -462,7 +455,6 @@ theorem pushEmbed_embedFree : ∀ (c : Circ) (off : GExpr),
   | prim n args | call n args => intro off; rfl
   | cif c b ih => intro off; exact ih off
   | ctrl c b ih => intro off; exact ih off
-  | inv b ih => intro off; exact ih off
   | embed o b ih => intro off; exact ih (.add off o)
   | ite p a b iha ihb => intro off; simp [Circ.pushEmbed, Circ.embedFree, iha, ihb]
   | seq a b iha ihb => intro off; simp [Circ.pushEmbed, Circ.embedFree, iha, ihb]
@@ -481,7 +473,6 @@ theorem pushEmbed_ctrlFree : ∀ (c : Circ) (off : GExpr),
   | prim n args | call n args => intro off _; rfl
   | cif c b ih => intro off h; exact ih off h
   | ctrl c b ih => intro off h; simp [Circ.ctrlFree] at h
-  | inv b ih => intro off h; exact ih off h
   | embed o b ih => intro off h; exact ih (.add off o) h
   | ite p a b iha ihb =>
       intro off h
@@ -503,7 +494,6 @@ theorem pushEmbed_noCall : ∀ (c : Circ) (off : GExpr),
   | skip | X q | CX a b | CCX a b c | H q | Rz q k | measure q c
   | prim n args => intro off _; rfl
   | call n args => intro off h; simp [Circ.noCall] at h
-  | inv b ih => intro off h; simp [Circ.noCall] at h
   | cif c b ih => intro off h; exact ih off h
   | ctrl c b ih => intro off h; exact ih off h
   | embed o b ih => intro off h; exact ih (.add off o) h
@@ -547,7 +537,6 @@ theorem pushEmbed_toGate? : ∀ (c : Circ) (off : GExpr), Circ.pushSafe off c = 
   | cif c b _ => exact fun off _ env aenv => R_Cif env aenv off c b
   | prim n args => exact fun off _ env aenv => R_Prim env aenv off n args
   | call n args => exact fun off _ env aenv => R_Call env aenv off n args
-  | inv b _ => exact fun off _ env aenv => R_Inv env aenv off b
   | ctrl c b ih => exact fun off h env aenv => R_Ctrl (ih off h env aenv)
   | embed o b ih => exact fun off h env aenv => R_Embed (ih (.add off o) h env aenv)
   | ite p a b iha ihb =>
@@ -679,8 +668,6 @@ theorem N_Prim (env off) (n : String) (args : List GExpr) :
     PushNatOK env off (.prim n args) := fun _ _ => rfl
 theorem N_Call (env off) (n : String) (args : List GExpr) :
     PushNatOK env off (.call n args MapExpr.idM) := fun _ _ => rfl
-theorem N_Inv (env off) (b : Circ) : PushNatOK env off (.inv b) := fun _ _ => rfl
-
 /-! ### Structural rules. -/
 
 /-- `[N-Seq]`  **One line** — which is the payoff of stating the invariant as a splice: the
@@ -836,7 +823,6 @@ theorem pushEmbed_applyNat : ∀ (c : Circ) (off : GExpr), Circ.pushSafe off c =
   | cif c b _ => exact fun off _ env => N_Cif env off c b
   | prim n args => exact fun off _ env => N_Prim env off n args
   | call n args => exact fun off _ env => N_Call env off n args
-  | inv b _ => exact fun off _ env => N_Inv env off b
   | ctrl c b ih => exact fun off h env => N_Ctrl (ih off h env)
   | embed o b ih => exact fun off h env => N_Embed (ih (.add off o) h env)
   | ite p a b iha ihb =>
@@ -954,7 +940,7 @@ def allCtors : Circ :=
     ⨾ Circ.forRangeDown "k" (lit 3) (Circ.embed (lit 1) (Circ.X (add (lit 7) (var "k"))))
     ⨾ Circ.ite (GPred.isZero (var "z")) (Circ.X (lit 9)) (Circ.X (lit 10))
     ⨾ Circ.Rz (lit 1) (lit 2) ⨾ Circ.H (lit 2) ⨾ Circ.skip
-    ⨾ Circ.inv (Circ.X (lit 3)) ⨾ Circ.prim "QFTinv" [lit 4] ⨾ Circ.measure (lit 1) (lit 1)
+    ⨾ Circ.prim "QFTinv" [lit 4] ⨾ Circ.measure (lit 1) (lit 1)
 
 -- `bitsOf` is REUSED from `Descent/PPMCompile.lean:514`; only the snapshot window is new.
 private def snap (f : Nat → Bool) : List Bool := (List.range 24).map f
@@ -1059,7 +1045,6 @@ end Obstructions
 #verify_clean FormalRV.Descent.PushEmbed.R_Cif
 #verify_clean FormalRV.Descent.PushEmbed.R_Prim
 #verify_clean FormalRV.Descent.PushEmbed.R_Call
-#verify_clean FormalRV.Descent.PushEmbed.R_Inv
 #verify_clean FormalRV.Descent.PushEmbed.R_Seq
 #verify_clean FormalRV.Descent.PushEmbed.R_Embed
 #verify_clean FormalRV.Descent.PushEmbed.R_Ctrl
@@ -1088,7 +1073,6 @@ end Obstructions
 #verify_clean FormalRV.Descent.PushEmbed.N_Cif
 #verify_clean FormalRV.Descent.PushEmbed.N_Prim
 #verify_clean FormalRV.Descent.PushEmbed.N_Call
-#verify_clean FormalRV.Descent.PushEmbed.N_Inv
 #verify_clean FormalRV.Descent.PushEmbed.N_Seq
 #verify_clean FormalRV.Descent.PushEmbed.N_Embed
 #verify_clean FormalRV.Descent.PushEmbed.N_Ctrl

@@ -206,7 +206,6 @@ def Circ.loopVars : Circ → List String
   | .ctrl _ b           => Circ.loopVars b
   | .cif _ b            => Circ.loopVars b
   | .embed _ b          => Circ.loopVars b
-  | .inv b              => Circ.loopVars b
   | _                   => []
 
 /-- `e` is insensitive to shadowing by any of `vs` — the hygiene condition.  (`GIndep`, not
@@ -267,7 +266,7 @@ def Circ.ctrlOne (anc cw : GExpr) : Circ → Option Circ
   | .forRange v lo hi b  => (Circ.ctrlOne anc cw b).map (Circ.forRange v lo hi)
   | .forRangeH v lo hi b => (Circ.ctrlOne anc cw b).map (Circ.forRangeH v lo hi)
   | .forRangeDown v hi b => (Circ.ctrlOne anc cw b).map (Circ.forRangeDown v hi)
-  | .H _ | .Rz _ _ | .measure _ _ | .cif _ _ | .prim _ _ | .call _ _ _ | .inv _
+  | .H _ | .Rz _ _ | .measure _ _ | .cif _ _ | .prim _ _ | .call _ _ _ 
   | .ctrl _ _ | .embed _ _ => none
 
 /-! ### §2b. NUMERIC VALIDATION, BEFORE ANY PROOF.
@@ -510,7 +509,6 @@ theorem ctrlOne_toGate (anc cw : GExpr) :
   | call n args => intro p h _ _ _; exact absurd h (by simp [Circ.ctrlOne])
   | ctrl c b _ => intro p h _ _ _; exact absurd h (by simp [Circ.ctrlOne])
   | embed o b _ => intro p h _ _ _; exact absurd h (by simp [Circ.ctrlOne])
-  | inv b _ => intro p h _ _ _; exact absurd h (by simp [Circ.ctrlOne])
   | seq x y ihx ihy =>
       intro p h env hc ha
       rw [ctrlOne_seq_eq] at h
@@ -601,7 +599,6 @@ theorem ctrlOne_wf (anc cw : GExpr) :
   | call n args => intro p h; exact absurd h (by simp [Circ.ctrlOne])
   | ctrl c b _ => intro p h; exact absurd h (by simp [Circ.ctrlOne])
   | embed o b _ => intro p h; exact absurd h (by simp [Circ.ctrlOne])
-  | inv b _ => intro p h; exact absurd h (by simp [Circ.ctrlOne])
   | seq x y ihx ihy =>
       intro p h
       rw [ctrlOne_seq_eq] at h
@@ -793,7 +790,6 @@ theorem applyNat_above_toGate : ∀ (c : Circ) (env : VarEnv) (f : Nat → Bool)
   | cif c b _ => intro _ _ _ _; rfl
   | prim n a => intro _ _ _ _; rfl
   | call n a => intro _ _ _ _; rfl
-  | inv b _ => intro _ _ _ _; rfl
   | X q =>
       intro env f i hle; simp only [Circ.toGate, width] at hle
       show setBit f (q.eval env) _ i = f i
@@ -891,7 +887,6 @@ def Circ.elimCtrl (sup : Nat → GExpr) : Nat → Circ → Option Circ
   | d, .forRangeDown v hi b => (Circ.elimCtrl sup d b).map (Circ.forRangeDown v hi)
   | _, .embed o b => if b.ctrlFree then some (.embed o b) else none
   | _, .cif c b   => if b.ctrlFree then some (.cif c b) else none
-  | _, .inv b     => if b.ctrlFree then some (.inv b) else none
   | _, c => some c
 
 /-! ### §6a. NUMERIC VALIDATION of the pass, on `shorProgram`'s exact shape. -/
@@ -982,9 +977,6 @@ theorem elimCtrl_id_of_ctrlFree (sup : Nat → GExpr) :
   | embed o b _ => intro d h; rw [show Circ.elimCtrl sup d (.embed o b)
         = (if b.ctrlFree then some (Circ.embed o b) else none) from rfl,
         if_pos (show b.ctrlFree = true from h)]
-  | inv b _ => intro d h; rw [show Circ.elimCtrl sup d (.inv b)
-        = (if b.ctrlFree then some (Circ.inv b) else none) from rfl,
-        if_pos (show b.ctrlFree = true from h)]
   | seq x y ihx ihy =>
       intro d h; simp only [Circ.ctrlFree, Bool.and_eq_true] at h
       rw [elimCtrl_seq_eq, ihx d h.1, ihy d h.2]
@@ -1035,15 +1027,6 @@ theorem elimCtrl_ctrlFree (sup : Nat → GExpr) :
               from rfl, if_pos hb] at h
         cases Option.some.inj h; exact hb
       · rw [show Circ.elimCtrl sup d (.embed o b) = (if b.ctrlFree then some (Circ.embed o b) else none)
-              from rfl, if_neg hb] at h
-        exact absurd h (by simp)
-  | inv b _ =>
-      intro d p h
-      by_cases hb : b.ctrlFree = true
-      · rw [show Circ.elimCtrl sup d (.inv b) = (if b.ctrlFree then some (Circ.inv b) else none)
-              from rfl, if_pos hb] at h
-        cases Option.some.inj h; exact hb
-      · rw [show Circ.elimCtrl sup d (.inv b) = (if b.ctrlFree then some (Circ.inv b) else none)
               from rfl, if_neg hb] at h
         exact absurd h (by simp)
   | ctrl cw b ih =>
@@ -1344,15 +1327,6 @@ theorem elimCtrl_applyNat (sup : Nat → GExpr) (anc : Nat) :
       · rw [show Circ.elimCtrl sup 0 (.embed o b)
               = (if b.ctrlFree then some (Circ.embed o b) else none) from rfl, if_neg hb] at h
         exact absurd h (by simp)
-  | inv b _ =>
-      intro p h env _
-      by_cases hb : b.ctrlFree = true
-      · rw [show Circ.elimCtrl sup 0 (.inv b)
-              = (if b.ctrlFree then some (Circ.inv b) else none) from rfl, if_pos hb] at h
-        cases Option.some.inj h; exact R_Leaf anc env _
-      · rw [show Circ.elimCtrl sup 0 (.inv b)
-              = (if b.ctrlFree then some (Circ.inv b) else none) from rfl, if_neg hb] at h
-        exact absurd h (by simp)
   | ctrl cw b _ =>
       intro p h env hOK
       have hctf : b.ctrlFree = true := (by rw [ElimOK_ctrl] at hOK; exact hOK.1)
@@ -1476,9 +1450,6 @@ theorem ctrlOne_prim_eq_none (anc cw : GExpr) (n : String) (args : List GExpr) :
     Circ.ctrlOne anc cw (.prim n args) = none := rfl
 theorem ctrlOne_call_eq_none (anc cw : GExpr) (n : String) (args : List GExpr) :
     Circ.ctrlOne anc cw (.call n args MapExpr.idM) = none := rfl
-theorem ctrlOne_inv_eq_none (anc cw : GExpr) (b : Circ) :
-    Circ.ctrlOne anc cw (.inv b) = none := rfl
-
 /-- The whole-program pass refuses an `embed` that still HIDES a control — the precise
 statement of "run `pushEmbed` first". -/
 theorem elimCtrl_embed_eq_none (sup : Nat → GExpr) (d : Nat) (o : GExpr) (b : Circ)
@@ -1549,7 +1520,6 @@ theorem elimCtrl_embed_eq_none (sup : Nat → GExpr) (d : Nat) (o : GExpr) (b : 
 #verify_clean FormalRV.Descent.CtrlElim.ctrlOne_cif_eq_none
 #verify_clean FormalRV.Descent.CtrlElim.ctrlOne_prim_eq_none
 #verify_clean FormalRV.Descent.CtrlElim.ctrlOne_call_eq_none
-#verify_clean FormalRV.Descent.CtrlElim.ctrlOne_inv_eq_none
 #verify_clean FormalRV.Descent.CtrlElim.elimCtrl_embed_eq_none
 
 end FormalRV.Descent.CtrlElim

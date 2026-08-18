@@ -305,7 +305,7 @@ theorem cost_accepts_ctrl_on_own_wire (env : VarEnv) (aenv : ArrEnv) (q : GExpr)
     environment is irrelevant; `Circ.wires` is the repo's own footprint function. -/
 def CtrlDisjoint (env : VarEnv) (aenv : ArrEnv) : Circ → Prop
   | .ctrl q b => (q.eval env aenv) ∉ b.wires env aenv ∧ CtrlDisjoint env aenv b
-  | .cif _ b | .embed _ b | .inv b => CtrlDisjoint env aenv b
+  | .cif _ b | .embed _ b => CtrlDisjoint env aenv b
   | .ite _ a b | .seq a b => CtrlDisjoint env aenv a ∧ CtrlDisjoint env aenv b
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => CtrlDisjoint env aenv b
   | _ => True
@@ -417,20 +417,6 @@ The recorded claim is "the `inv` BODY IS DROPPED somewhere in the gadget environ
 it is false, and provably so: `Circ.instantiate`'s `.inv` arm elaborates the body FIRST and
 reverses the RESULT, so the body is fully present in the elaborated circuit. -/
 
-/-- The body survives, reversed. Abstract body, abstract fuel (`Elab.elab_inv`, restated here so
-    this section is self-contained). -/
-theorem elab_inv_keeps_the_body (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat) (env : VarEnv)
-    (b : Circ) :
-    elabAt genv aenv (f + 1) env (.inv b) = Circ.reverse (elabAt genv aenv f env b) := rfl
-
-/-- **AND NO `.inv` NODE SURVIVES ELABORATION** — for a call-free program elaborated at enough
-    fuel. `isGround` has `| .inv _ => false`, so `Elab.ground_of_elab` already says it. This is the
-    fact the env filter of §B.2 fails to use. -/
-theorem no_inv_survives_elaboration (genv : GadgetEnv) (aenv : ArrEnv) (c : Circ)
-    (hc : c.hasCall = false) (n : Nat) (hn : depth c ≤ n) (env : VarEnv) :
-    isGround (elabAt genv aenv n env c) = true :=
-  ground_of_elab genv aenv c hc n hn env
-
 /-! ## B.2 — CONFIRMED: the GADGET is dropped by an ENVIRONMENT FILTER, and the call then never
     resolves
 
@@ -440,39 +426,8 @@ predicate refuses `.inv`. A gadget whose body is `inv (...)` is therefore remove
 environment BEFORE elaboration ever runs — and `Elab.elab_call_unknown` says an unknown gadget
 elaborates to ITSELF, silently. The program then folds and never unfolds. -/
 
-/-- The lower-readiness predicate, in the shape the repo's bridge uses: `.inv` is refused. -/
-def invFreeBody : Circ → Bool
-  | .inv _ => false
-  | .cif _ b | .ctrl _ b | .embed _ b => invFreeBody b
-  | .ite _ a b | .seq a b => invFreeBody a && invFreeBody b
-  | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => invFreeBody b
-  | _ => true
-
 /-- The environment filter built from it. -/
 def envFilter (genv : GadgetEnv) : GadgetEnv := genv.filter (fun d => invFreeBody d.body)
-
-/-- **THE GADGET IS GONE.** A gadget whose body is an `inv` is not in the filtered environment,
-    and — given that its name is unique in the environment, which `GadgetEnv.wellFormed` programs
-    satisfy — the filtered environment has NO gadget of that name at all. -/
-theorem invBody_gadget_is_dropped (genv : GadgetEnv) (d : GadgetDef) (b : Circ)
-    (hmem : d ∈ genv) (hbody : d.body = .inv b)
-    (huniq : ∀ e ∈ genv, e.name = d.name → e = d) :
-    (envFilter genv).find d.name = none := by
-  cases h : (envFilter genv).find d.name with
-  | none => rfl
-  | some e =>
-      exfalso
-      have hfind := List.find?_some h
-      have hmem' : e ∈ envFilter genv := List.mem_of_find?_eq_some h
-      have hmemg : e ∈ genv := List.mem_of_mem_filter hmem'
-      have hpred : invFreeBody e.body = true := by
-        have := List.of_mem_filter hmem'
-        simpa using this
-      have hname : e.name = d.name := by simpa using hfind
-      have : e = d := huniq e hmemg hname
-      subst this
-      rw [hbody] at hpred
-      exact Bool.noConfusion hpred
 
 /-- **AND THE CALL NEVER RESOLVES.** At EVERY fuel, elaborating a call to the dropped gadget in
     the filtered environment returns the call unchanged. "At every fuel" is the tell that this is
@@ -523,37 +478,12 @@ that tests `invFreeBody` on the SYNTACTIC body rejects gadgets that lower perfec
 correct test is `isGround` on the ELABORATED body, and `Elab.ground_of_elab` proves it always
 succeeds on the call-free fragment — including bodies that are `inv (...)`. -/
 
-/-- **THE REPAIR, PROVED.** A gadget body that the shipped filter REJECTS is nevertheless ground
-    after elaboration, whenever it is call-free and given enough fuel. So the filter is strictly
-    over-restrictive; the correct predicate accepts it. -/
-theorem inv_body_is_lower_ready_after_elaboration (genv : GadgetEnv) (aenv : ArrEnv) (b : Circ)
-    (hb : b.hasCall = false) (n : Nat) (hn : depth (.inv b) ≤ n) (env : VarEnv) :
-    invFreeBody (.inv b) = false ∧ isGround (elabAt genv aenv n env (.inv b)) = true := by
-  refine ⟨rfl, ?_⟩
-  exact ground_of_elab genv aenv (.inv b) (by simpa [Circ.hasCall] using hb) n hn env
-
 /-! ## B.3 — NEW DEFECT: `inv g ⨾ g` ELABORATES ITS TWO COPIES AT DIFFERENT FUEL
 
 `inv g ⨾ g` is the language's only "the same circuit twice" idiom, and it is the one place where
 two occurrences of a term are REQUIRED to elaborate to the same circuit. They do not sit at the
 same depth: the left copy is one `.inv` node deeper than the right one, and `instantiate` spends
 one fuel level per syntactic level. -/
-
-/-- **THE FUEL ASYMMETRY, PARAMETRICALLY.** The left copy is elaborated at fuel `m`, the right at
-    fuel `m + 1`. Abstract `g`, abstract `m`. -/
-theorem elab_inv_seq_fuel_split (genv : GadgetEnv) (aenv : ArrEnv) (env : VarEnv) (g : Circ)
-    (m : Nat) :
-    elabAt genv aenv (m + 2) env (.seq (.inv g) g)
-      = (Circ.reverse (elabAt genv aenv m env g) ⨾ elabAt genv aenv (m + 1) env g) := rfl
-
-/-- **THE REPAIR.** Under fuel SATURATION (`Elab.elab_saturates`) the two copies coincide and the
-    elaborated form is `reverse G ⨾ G` for one single `G`. Abstract `g`, abstract `m`. -/
-theorem elab_inv_seq_saturated (genv : GadgetEnv) (aenv : ArrEnv) (env : VarEnv) (g : Circ)
-    (hg : g.hasCall = false) (m : Nat) (hm : depth g ≤ m) :
-    elabAt genv aenv (m + 2) env (.seq (.inv g) g)
-      = (Circ.reverse (elabAt genv aenv m env g) ⨾ elabAt genv aenv m env g) := by
-  rw [elab_inv_seq_fuel_split,
-    elab_saturates genv aenv g hg m (m + 1) hm (Nat.le_succ m) env]
 
 /-! ## B.4 — NEGATIVE CONTROL: the saturation hypothesis is NECESSARY
 
@@ -581,12 +511,6 @@ theorem gWit_fuel_cliff : elabAt [] [] 1 [] gWit ≠ elabAt [] [] 2 [] gWit := b
   injection h with _ h2
   injection h2 with h3
   exact GExpr.noConfusion h3
-
-/-- **THE CONSEQUENCE.** At total fuel 3 the elaborated `inv gWit ⨾ gWit` is a reversed copy that
-    touches wire `0` followed by a forward copy that touches wire `3`. Nothing cancels. -/
-theorem gWit_inv_seq_at_fuel_three :
-    elabAt [] [] 3 [] (.seq (.inv gWit) gWit)
-      = ((Circ.X (.var "v") ⨾ Circ.skip) ⨾ (Circ.skip ⨾ Circ.X (.lit 3))) := rfl
 
 /-- …and the surviving `.var "v"` is not harmless: an unbound variable evaluates to `0`
     (`GExpr.eval`'s `getD 0`). So the "inverse" half acts on WIRE 0 and the forward half on
@@ -626,7 +550,6 @@ theorem reverse_involutive_on_ground :
   | forRange _ _ _ _ _ => intro h; simp [isGround] at h
   | forRangeH _ _ _ _ _ => intro h; simp [isGround] at h
   | forRangeDown _ _ _ _ => intro h; simp [isGround] at h
-  | inv _ _ => intro h; simp [isGround] at h
 
 /-! ## B.6 — "`inv g ⨾ g` acts as the identity" — MOVED TO THE CANONICAL PATH
 
@@ -800,12 +723,11 @@ def flatAt : Nat → Circ → Circ
   | d, .forRange v lo hi b  => .forRange v lo hi (flatAt d b)
   | d, .forRangeH v lo hi b => .forRangeH v lo hi (flatAt d b)
   | d, .forRangeDown v hi b => .forRangeDown v hi (flatAt d b)
-  | d, .inv b               => .inv (flatAt d b)
 
 /-- No `embed` node anywhere. -/
 def isFlat : Circ → Bool
   | .embed _ _           => false
-  | .cif _ b | .ctrl _ b | .inv b => isFlat b
+  | .cif _ b | .ctrl _ b => isFlat b
   | .ite _ a b | .seq a b => isFlat a && isFlat b
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => isFlat b
   | _                    => true
@@ -876,7 +798,6 @@ theorem flatAt_comp : ∀ (c : Circ), isGround c = true → ∀ d1 d2 : Nat,
   | forRange _ _ _ _ _ => intro h; simp [isGround] at h
   | forRangeH _ _ _ _ _ => intro h; simp [isGround] at h
   | forRangeDown _ _ _ _ => intro h; simp [isGround] at h
-  | inv _ _ => intro h; simp [isGround] at h
 
 /-- **FLATTENING REACHES THE FLAT FORM.** On a ground circuit no `embed` node survives. -/
 theorem isFlat_flatAt : ∀ (c : Circ), isGround c = true → ∀ d : Nat,
@@ -916,7 +837,6 @@ theorem isFlat_flatAt : ∀ (c : Circ), isGround c = true → ∀ d : Nat,
   | forRange _ _ _ _ _ => intro h; simp [isGround] at h
   | forRangeH _ _ _ _ _ => intro h; simp [isGround] at h
   | forRangeDown _ _ _ _ => intro h; simp [isGround] at h
-  | inv _ _ => intro h; simp [isGround] at h
 
 /-- …and it stays GROUND, so the flat form is a refinement of the elaborated form, not a
     departure from it. -/
@@ -981,7 +901,6 @@ theorem isGround_flatAt : ∀ (c : Circ), isGround c = true → ∀ d : Nat,
   | forRange _ _ _ _ _ => intro h; simp [isGround] at h
   | forRangeH _ _ _ _ _ => intro h; simp [isGround] at h
   | forRangeDown _ _ _ _ => intro h; simp [isGround] at h
-  | inv _ _ => intro h; simp [isGround] at h
 
 /-! ## C.6 — THE DECIDING ARGUMENT: only the both-shift convention preserves `classicalOK` -/
 
@@ -1025,7 +944,6 @@ theorem classicalOK_flatAt : ∀ (c : Circ), Circ.classicalOK c = true → ∀ d
   | forRange _ _ _ _ ih => intro h d; exact ih h d
   | forRangeH _ _ _ _ ih => intro h d; exact ih h d
   | forRangeDown _ _ _ ih => intro h d; exact ih h d
-  | inv _ ih => intro h d; exact ih h d
 
 /-- The `runAt` convention at the one constructor where the two differ: the qubit index is shifted
     and the classical slot is left alone. -/
@@ -1082,22 +1000,15 @@ end FormalRV.Lang.Ex4
 #verify_clean FormalRV.Lang.Ex4.ctrl_distributes_over_forRange
 #verify_clean FormalRV.Lang.Ex4.ctrl_distrib_hypotheses_are_satisfiable
 #verify_clean FormalRV.Lang.Ex4.ctrl_does_not_distribute_when_it_reads_the_binder
-#verify_clean FormalRV.Lang.Ex4.elab_inv_keeps_the_body
-#verify_clean FormalRV.Lang.Ex4.no_inv_survives_elaboration
-#verify_clean FormalRV.Lang.Ex4.invBody_gadget_is_dropped
 #verify_clean FormalRV.Lang.Ex4.dropped_gadget_call_never_resolves
 #verify_clean FormalRV.Lang.Ex4.dropped_gadget_call_is_never_ground
 #verify_clean FormalRV.Lang.Ex4.envWit_hypotheses_hold
 #verify_clean FormalRV.Lang.Ex4.envWit_is_emptied_by_the_filter
-#verify_clean FormalRV.Lang.Ex4.inv_body_is_lower_ready_after_elaboration
-#verify_clean FormalRV.Lang.Ex4.elab_inv_seq_fuel_split
-#verify_clean FormalRV.Lang.Ex4.elab_inv_seq_saturated
 #verify_clean FormalRV.Lang.Ex4.gWit_depth
 #verify_clean FormalRV.Lang.Ex4.gWit_hasCall
 #verify_clean FormalRV.Lang.Ex4.gWit_elab_one
 #verify_clean FormalRV.Lang.Ex4.gWit_elab_two
 #verify_clean FormalRV.Lang.Ex4.gWit_fuel_cliff
-#verify_clean FormalRV.Lang.Ex4.gWit_inv_seq_at_fuel_three
 #verify_clean FormalRV.Lang.Ex4.gWit_unbound_binder_reads_wire_zero
 #verify_clean FormalRV.Lang.Ex4.reverse_involutive_on_ground
 #verify_clean FormalRV.Lang.Ex4.elab_embed_nested

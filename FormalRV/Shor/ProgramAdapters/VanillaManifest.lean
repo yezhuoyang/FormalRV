@@ -72,7 +72,6 @@ def circNodes : Circ → Nat
   | .forRange _ lo hi b => 1 + gexprNodes lo + gexprNodes hi + circNodes b
   | .forRangeH _ lo hi b => 1 + gexprNodes lo + gexprNodes hi + circNodes b
   | .forRangeDown _ hi b => 1 + gexprNodes hi + circNodes b
-  | .inv b => 1 + circNodes b
 
 -- The fingerprint of the frozen program.  Build-failing: a structural edit moves it.
 #guard circNodes FormalRV.Shor.Program.shorProgram = 41

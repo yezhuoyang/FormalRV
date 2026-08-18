@@ -510,7 +510,6 @@ theorem measFreeB_eq_false_of_hasMeasNode {dim : Nat} (aenv : ArrEnv) :
   | forRange _ _ _ _ _ => intro _ _ _ h _; exact absurd h (by simp [hasMeasNode])
   | forRangeH _ _ _ _ _ => intro _ _ _ h _; exact absurd h (by simp [hasMeasNode])
   | forRangeDown _ _ _ _ => intro _ _ _ h _; exact absurd h (by simp [hasMeasNode])
-  | inv _ _ => intro _ _ _ h _; exact absurd h (by simp [hasMeasNode])
 
 /-- ⚠★★★★★ **THE MARKER IS NOT CONSTANTLY TRUE — the attributable negative control.**
 
@@ -553,7 +552,6 @@ def gatePrimitivesOnlyB : Circ → Bool
   | .forRange _ _ _ b     => gatePrimitivesOnlyB b
   | .forRangeH _ _ _ b    => gatePrimitivesOnlyB b
   | .forRangeDown _ _ b   => gatePrimitivesOnlyB b
-  | .inv _                => false
 
 #verify_clean
   FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.PhysFactorScope.loweringIsAGateChannel_holds_for_a_reversible_program

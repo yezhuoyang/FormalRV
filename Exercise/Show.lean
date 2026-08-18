@@ -76,7 +76,6 @@ partial def render (k : Nat) : Circ → List String
       else (ind k ++ "ctrl " ++ a.pretty ++ ":") :: render (k + 1) (.Rz b e)
   | .ctrl c b          => (ind k ++ "ctrl " ++ c.pretty ++ ":") :: render (k + 1) b
   | .embed o b         => (ind k ++ "@ shift(" ++ o.pretty ++ "):") :: render (k + 1) b
-  | .inv b             => (ind k ++ "inv:") :: render (k + 1) b
   -- `ite p a skip` ⟹ `if p:`;  `ite p skip b` ⟹ `if not p:`;  otherwise `if p:` / `else:`.
   | .ite p a b         =>
       if b == .skip then (ind k ++ "if " ++ predStr p ++ ":") :: render (k + 1) a
@@ -92,8 +91,12 @@ partial def render (k : Nat) : Circ → List String
         :: render (k + 1) b
   | .forRangeDown v hi b =>
       (ind k ++ "for " ++ hi.pretty ++ " > " ++ v ++ " >= 0:") :: render (k + 1) b
+  -- ★ A REVERSED call prints as `uncompute g(…)`.  The `!rev!` marker is an INTERNAL spelling of
+  -- the direction and must never reach the surface — printing it verbatim would emit a name no
+  -- `gadget` block declares, so the round-trip would fail at the checker rather than the parser.
   | .call n args m     =>
-      [ind k ++ n ++ "(" ++ String.intercalate ", " (args.map GExpr.pretty) ++ ")"
+      [ind k ++ (if isRev n then "uncompute " ++ dropRev n else n)
+        ++ "(" ++ String.intercalate ", " (args.map GExpr.pretty) ++ ")"
         ++ placeSuffix m]
   -- ⚠ NO PRODUCTION.  `Circ.prim` is deleted from the grammar; the canonical lowering refuses it.
   | .prim n args       =>

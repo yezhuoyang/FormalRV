@@ -313,7 +313,6 @@ private def callNamesOf : Circ → List String
   | .cif _ b             => callNamesOf b
   | .ctrl _ b            => callNamesOf b
   | .embed _ b           => callNamesOf b
-  | .inv b               => callNamesOf b
   | .forRange _ _ _ b    => callNamesOf b
   | .forRangeH _ _ _ b   => callNamesOf b
   | .forRangeDown _ _ b  => callNamesOf b

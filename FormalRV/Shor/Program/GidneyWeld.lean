@@ -181,7 +181,6 @@ partial def flatC (aenv : ArrEnv) (env : VarEnv) : Circ → List Instr
         (fun acc k => acc ++ flatC aenv ((v, k) :: env) b) []
   | .call _ _ _  => []   -- must be instantiated first; `noCall` guards this
   | .prim _ _    => []   -- a NAMED unitary has no flat gate list; `basisDefined` guards this
-  | .inv b       => flatC aenv env (Circ.reverse b)  -- only reached pre-instantiation
 
 /-- Flatten one of OUR gadgets at a concrete environment. -/
 def ours (env : VarEnv) (c : Circ) : List Instr :=
@@ -846,12 +845,13 @@ private def loop3Arr (w3 p g_p g_pinv numWin : Nat) : ArrEnv :=
   let w3 := 2; let p := 7; let g_p := 3; let g_pinv := 5
   let bits := 4; let numWin := 2; let numExpWin := 2; let eBase := 60
   let aenv := loop3Arr w3 p g_p g_pinv numWin
-  cmp! "inv(rowLoop3Rev) vs repo unloop3Contig"
+  cmp! "REVERSED CALL rowLoop3Rev vs repo unloop3Contig"
     (flatC aenv [] (Circ.instantiate gidneyGadgets aenv fuel
        [("w3",w3),("p",p),("bits",bits),("numWin",numWin),("numExpWin",numExpWin),
         ("eBase",eBase),("tSize",2^(w3+w3))]
-       (Circ.inv (gc "rowLoop3Rev"
-          [v "w3", v "p", v "bits", v "numWin", v "numExpWin", v "eBase", v "tSize"]))))
+       (Circ.callRev "rowLoop3Rev"
+          [v "w3", v "p", v "bits", v "numWin", v "numExpWin", v "eBase", v "tSize"]
+          MapExpr.idM)))
     (flatG (unloop3Contig w3 p g_p g_pinv bits numWin numExpWin eBase))
 
 /-! ### THE COMPOSITE PER-PRIME BODY

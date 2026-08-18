@@ -59,7 +59,7 @@ set_option autoImplicit false
 /-- The gadget names a circuit calls directly. -/
 def callsOf : Circ → List String
   | .call n _ _ => [n]
-  | .cif _ b | .ctrl _ b | .embed _ b | .inv b => callsOf b
+  | .cif _ b | .ctrl _ b | .embed _ b => callsOf b
   | .ite _ a b | .seq a b => callsOf a ++ callsOf b
   | .forRange _ _ _ b | .forRangeH _ _ _ b => callsOf b
   | .forRangeDown _ _ b => callsOf b
@@ -79,7 +79,7 @@ def isChannelBody : Circ → Bool
   | .H _ => true
   | .measure _ _ => true
   | .cif _ _ => true
-  | .ctrl _ b | .embed _ b | .inv b => isChannelBody b
+  | .ctrl _ b | .embed _ b => isChannelBody b
   | .ite _ a b | .seq a b => isChannelBody a || isChannelBody b
   | .forRange _ _ _ b | .forRangeH _ _ _ b => isChannelBody b
   | .forRangeDown _ _ b => isChannelBody b
@@ -99,7 +99,6 @@ def isChannelDeep (genv : GadgetEnv) : Nat → Circ → Bool
       match genv.find n with | some d => isChannelDeep genv fuel d.body | none => true
   | fuel+1, .ctrl _ b => isChannelDeep genv (fuel+1) b
   | fuel+1, .embed _ b => isChannelDeep genv (fuel+1) b
-  | fuel+1, .inv b => isChannelDeep genv (fuel+1) b
   | fuel+1, .ite _ a b => isChannelDeep genv (fuel+1) a || isChannelDeep genv (fuel+1) b
   | fuel+1, .seq a b => isChannelDeep genv (fuel+1) a || isChannelDeep genv (fuel+1) b
   | fuel+1, .forRange _ _ _ b => isChannelDeep genv (fuel+1) b

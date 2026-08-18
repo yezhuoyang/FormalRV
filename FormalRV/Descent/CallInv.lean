@@ -110,7 +110,6 @@ theorem expand1_id (genv : GadgetEnv) : ∀ (c : Circ), c.hasCall = false → c.
   | call n args => intro h; simp [Circ.hasCall] at h
   | cif c b ih => intro h; simp only [Circ.hasCall] at h; simp [Circ.expand1, ih h]
   | ctrl c b ih => intro h; simp only [Circ.hasCall] at h; simp [Circ.expand1, ih h]
-  | inv b ih => intro h; simp only [Circ.hasCall] at h; simp [Circ.expand1, ih h]
   | embed o b ih => intro h; simp only [Circ.hasCall] at h; simp [Circ.expand1, ih h]
   | ite p a b iha ihb =>
       intro h; simp only [Circ.hasCall, Bool.or_eq_false_iff] at h
@@ -172,7 +171,6 @@ theorem hasCall_false_of_noCall : ∀ (c : Circ), c.noCall = true → c.hasCall 
   induction c with
   | skip | X _ | CX _ _ | CCX _ _ _ | H _ | Rz _ _ | measure _ _ | prim _ _ => intro _; rfl
   | call n args => intro h; simp [Circ.noCall] at h
-  | inv b _ => intro h; simp [Circ.noCall] at h
   | cif c b ih => intro h; simp only [Circ.noCall] at h; simp [Circ.hasCall, ih h]
   | ctrl c b ih => intro h; simp only [Circ.noCall] at h; simp [Circ.hasCall, ih h]
   | embed o b ih => intro h; simp only [Circ.noCall] at h; simp [Circ.hasCall, ih h]
@@ -244,7 +242,7 @@ and the bound below is proved by induction on the fuel, not asserted. -/
 only *ill-formed* calls, `hasCall` only their existence.) -/
 def callNames : Circ → List String
   | .call n _ _         => [n]
-  | .cif _ b | .ctrl _ b | .embed _ b | .inv b => callNames b
+  | .cif _ b | .ctrl _ b | .embed _ b => callNames b
   | .ite _ a b | .seq a b => callNames a ++ callNames b
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => callNames b
   | _                 => []
@@ -255,7 +253,7 @@ theorem hasCall_false_of_callNames_nil : ∀ (c : Circ), callNames c = [] → c.
   induction c with
   | skip | X _ | CX _ _ | CCX _ _ _ | H _ | Rz _ _ | measure _ _ | prim _ _ => intro _; rfl
   | call n args => intro h; simp [callNames] at h
-  | cif _ b ih | ctrl _ b ih | inv b ih | embed _ b ih => intro h; exact ih h
+  | cif _ b ih | ctrl _ b ih | embed _ b ih => intro h; exact ih h
   | ite p a b iha ihb =>
       intro h
       have := List.append_eq_nil_iff.mp h
@@ -272,7 +270,7 @@ theorem callNames_substE (σ : List (String × GExpr)) : ∀ (c : Circ),
   intro c
   induction c generalizing σ with
   | skip | X _ | CX _ _ | CCX _ _ _ | H _ | Rz _ _ | measure _ _ | prim _ _ | call _ _ => rfl
-  | cif _ b ih | ctrl _ b ih | inv b ih | embed _ b ih => exact ih σ
+  | cif _ b ih | ctrl _ b ih | embed _ b ih => exact ih σ
   | ite p a b iha ihb =>
       show callNames (a.substE σ) ++ callNames (b.substE σ) = callNames a ++ callNames b
       rw [iha σ, ihb σ]
@@ -344,7 +342,7 @@ theorem expand1_rank {genv : GadgetEnv} {rank : String → Nat}
         rw [hname] at h1
         have h2 : rank n < m + 1 := hr n hn
         omega
-  | cif e b ih | ctrl e b ih | inv b ih | embed e b ih =>
+  | cif e b ih | ctrl e b ih | embed e b ih =>
       intro m hd hr; exact ih m hd hr
   | ite p a b iha ihb =>
       intro m hd hr
@@ -516,7 +514,6 @@ theorem applyNat_congr : ∀ (c : Circ) {e₁ e₂ : VarEnv}, EnvEq e₁ e₂ �
   induction c with
   | skip | H _ | Rz _ _ | measure _ _ | prim _ _ | call _ _ => intro _ _ _; rfl
   | cif _ _ _ => intro _ _ _; rfl
-  | inv _ _ => intro _ _ _; rfl
   | X q => intro e₁ e₂ h; funext f; simp only [Circ.applyNat, eval_congr h [] q]
   | CX a b => intro e₁ e₂ h; funext f; simp only [Circ.applyNat, eval_congr h [] a, eval_congr h [] b]
   | CCX a b c =>
@@ -761,8 +758,6 @@ theorem R_Measure (σ env) (q c : GExpr) : SubstAt σ env (.measure q c) := rfl
 theorem R_Cif (σ env) (c : GExpr) (b : Circ) : SubstAt σ env (.cif c b) := rfl
 theorem R_Prim (σ env) (n : String) (args : List GExpr) : SubstAt σ env (.prim n args) := rfl
 theorem R_Call (σ env) (n : String) (args : List GExpr) : SubstAt σ env (.call n args MapExpr.idM) := rfl
-theorem R_InvNode (σ env) (b : Circ) : SubstAt σ env (.inv b) := rfl
-
 /-! #### Structural rules — the hypothesis IS the sub-obligation. -/
 
 /-- `[R-Seq]`  Assume both subprograms; conclude the composite. -/
@@ -886,7 +881,6 @@ theorem substAt : ∀ (c : Circ) (σ : List (String × GExpr)) (env : VarEnv),
   | cif c b _ => exact fun σ env _ => R_Cif σ env c b
   | prim n args => exact fun σ env _ => R_Prim σ env n args
   | call n args => exact fun σ env _ => R_Call σ env n args
-  | inv b _ => exact fun σ env _ => R_InvNode σ env b
   | ctrl q b ih => exact fun σ env hg => R_Ctrl (ih σ env hg)
   | embed o b ih => exact fun σ env hg => R_Embed (ih σ env hg)
   | ite p a b iha ihb => exact fun σ env hg => R_Ite (iha σ env hg) (ihb σ env hg)
@@ -1041,7 +1035,6 @@ theorem substAtA : ∀ (c : Circ) (σ : List (String × GExpr)) (env : VarEnv),
   | cif c b _ => exact fun σ env _ => R_Cif σ env c b
   | prim n args => exact fun σ env _ => R_Prim σ env n args
   | call n args => exact fun σ env _ => R_Call σ env n args
-  | inv b _ => exact fun σ env _ => R_InvNode σ env b
   | ctrl q b ih => exact fun σ env ha => R_Ctrl (ih σ env ha)
   | embed o b ih => exact fun σ env ha => R_Embed (ih σ env ha)
   | ite p a b iha ihb =>
@@ -1093,7 +1086,7 @@ def calleeSafe (genv : GadgetEnv) : Circ → Bool
                     (fun p => (p.2.freeVars []).all
                       (fun s => !((Circ.loopBinders d.body).contains s))))
       | none   => false
-  | .cif _ b | .ctrl _ b | .embed _ b | .inv b => calleeSafe genv b
+  | .cif _ b | .ctrl _ b | .embed _ b => calleeSafe genv b
   | .ite _ a b | .seq a b => calleeSafe genv a && calleeSafe genv b
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => calleeSafe genv b
   | _ => true
@@ -1243,12 +1236,6 @@ theorem lowerFlat_magicT_revRots (rs : List Rot) (a c : Nat) :
 
 /-! ### §4c. The DENOTATION — `revRots` really is the inverse operator. -/
 
-/-- One rotation, the other way round: `r⁻¹ · r = 1`.  (`Rot.denote_mul_inv` gives `r · r⁻¹ = 1`;
-this is the same fact at `r.inv`, using the involution.) -/
-theorem Rot_denote_inv_mul (n : Nat) (r : Rot) : Rot.denote n r.inv * Rot.denote n r = 1 := by
-  have := Rot.denote_mul_inv n r.inv
-  rwa [Rot_inv_inv] at this
-
 /-- **★★ `revRots` DENOTES THE INVERSE.**  Running the reversed, sign-flipped sequence after the
 original is the identity — EXACTLY, with no global phase and no approximation, because each
 cancellation is `rotOf θ · rotOf (−θ) = 1` (`rotOf_cancel`, already proved).
@@ -1286,7 +1273,6 @@ structural recursion has to call *itself*.  `rotsI?_eq_rots?` proves the two agr
 `inv` is then one line: **the compiled inverse of a body is `revRots` of the body's compilation.** -/
 
 def Circ.rotsI? (env : VarEnv) (aenv : ArrEnv) (off : Nat) : Circ → Option (List Rot)
-  | .inv b       => (Circ.rotsI? env aenv off b).map revRots
   | .embed o b   => Circ.rotsI? env aenv (off + o.eval env aenv) b
   | .ite p a b   => if p.eval env aenv then Circ.rotsI? env aenv off a
                                         else Circ.rotsI? env aenv off b
@@ -1324,9 +1310,6 @@ def Circ.toPPMI? (env : VarEnv) (aenv : ArrEnv) (off a s : Nat) (c : Circ) : Opt
 
 /-! ### §5a. NUMERIC VALIDATION of the extended compiler, before any proof. -/
 
-/-- A tiny inv-containing program: a Toffoli, then the same Toffoli run backwards. -/
-def demoInvC : Circ := .seq (.CCX (.lit 0) (.lit 1) (.lit 2)) (.inv (.CCX (.lit 0) (.lit 1) (.lit 2)))
-
 -- `rots?` REFUSES it; `rotsI?` compiles it.  That is exactly the gap being closed.
 #guard (Circ.rots? [] [] 0 demoInvC).isNone = true
 #guard (Circ.rotsI? [] [] 0 demoInvC).isSome = true
@@ -1343,11 +1326,6 @@ def demoInvC : Circ := .seq (.CCX (.lit 0) (.lit 1) (.lit 2)) (.inv (.CCX (.lit 
 #guard Circ.rotsI? [] [] 0 (shorArith 2 3 2 2) = Circ.rots? [] [] 0 (shorArith 2 3 2 2)
 #guard (Circ.toPPMI? [] [] 0 40 0 demoInvC).isSome = true
 -- `inv` is handled WHEREVER it occurs, not just at the top: under a loop, and nested.
-#guard (Circ.rotsI? [] [] 0
-          (.forRange "i" (.lit 0) (.lit 3) (.inv (.CX (.var "i") (.lit 9))))).isSome = true
-#guard Circ.rotsI? [] [] 0 (.inv (.inv (.CCX (.lit 0) (.lit 1) (.lit 2))))
-        = Circ.rots? [] [] 0 (.CCX (.lit 0) (.lit 1) (.lit 2))
-
 /-! ### §5b. `rotsI?` is a CONSERVATIVE extension. -/
 
 /-- **`rotsI?` changes nothing where `rots?` already worked.**  `Circ.noCall` is the repo's own
@@ -1360,7 +1338,6 @@ theorem rotsI?_eq_rots? : ∀ (c : Circ), c.noCall = true →
   induction c with
   | skip | X _ | CX _ _ | CCX _ _ _ | H _ | Rz _ _ | measure _ _ | prim _ _
   | call _ _ | cif _ _ _ | ctrl _ _ _ => intro _ _ _ _; rfl
-  | inv b _ => intro h; simp [Circ.noCall] at h
   | embed o b ih =>
       intro h env aenv off; simp only [Circ.noCall] at h
       exact ih h env aenv (off + o.eval env aenv)
@@ -1419,39 +1396,6 @@ would pass the first half and fail the second. -/
 -- exact mutual inverses.  It does NOT connect that to the LANGUAGE's own meaning of `.inv`:
 -- `GateLang.lean:1205` interprets `.inv b` as `Circ.reverse (instantiate .. b)` guarded by
 -- `Circ.reverseOk`, and this file mentions none of `Circ.reverse`, `instantiate`, `reverseOk`.
-theorem R_Inv {env aenv off} {b : Circ} {rs : List Rot}
-    (hb : Circ.rotsI? env aenv off b = some rs) :
-    Circ.rotsI? env aenv off (.inv b) = some (revRots rs) := by
-  show (Circ.rotsI? env aenv off b).map revRots = _
-  rw [hb]; rfl
-
-/-- `[R-Inv]`, semantic half: **what `inv` compiles to IS the inverse.**  Composed with the body's
-own compilation it is the identity matrix — exactly, at every width. -/
-theorem R_Inv_denote {env aenv off} {b : Circ} {rs ss : List Rot}
-    (hb : Circ.rotsI? env aenv off b = some rs)
-    (hi : Circ.rotsI? env aenv off (.inv b) = some ss) (n : Nat) :
-    seqDenote n ss * seqDenote n rs = 1 ∧ seqDenote n rs * seqDenote n ss = 1 := by
-  rw [R_Inv hb] at hi
-  cases hi
-  exact ⟨revRots_denote n rs, revRots_denote' n rs⟩
-
-/-- `[R-Inv]`, resource half: **an uncompute costs what the compute costs.** -/
-theorem R_Inv_magicT {env aenv off} {b : Circ} {rs ss : List Rot}
-    (hb : Circ.rotsI? env aenv off b = some rs)
-    (hi : Circ.rotsI? env aenv off (.inv b) = some ss) :
-    countPi8L ss = countPi8L rs := by
-  rw [R_Inv hb] at hi; cases hi; exact countPi8L_revRots rs
-
-/-- `[R-Inv]` at the PPM level, by reusing `lowerFlat_magicT` — no PPM reasoning is redone. -/
-theorem R_Inv_toPPMI_magicT {env aenv off} {a s : Nat} {b : Circ} {rs : List Rot}
-    (hb : Circ.rotsI? env aenv off b = some rs) (P : PPMProg)
-    (hP : Circ.toPPMI? env aenv off a s (.inv b) = some P) :
-    FormalRV.Resource.countMagicT P = countPi8L rs := by
-  have : Circ.toPPMI? env aenv off a s (.inv b) = some (lowerFlat a s (revRots rs)) := by
-    simp [Circ.toPPMI?, R_Inv hb]
-  rw [this] at hP; cases hP
-  rw [lowerFlat_magicT (revRots rs) a s, countPi8L_revRots]
-
 /-! ### §5d. THE BOUNDARY, named.
 
 `SoundAt` (PPMCompile §2) compares `rots?` with `Circ.toGate?`.  It **cannot be stated for
@@ -1460,14 +1404,6 @@ the equation is FALSE, not unproved.  The honest reference for `inv` is the one 
 matrix inverse — and that is why `R_Inv_denote` is stated against `seqDenote` rather than against
 `toGate?`.  Closing the gap properly means giving `toGate?` an `inv` arm (i.e. a `Gate`-level
 `reverse`), which lives in the module that owns `toGate?`, not here. -/
-
-/-- **THE OBSTRUCTION, PROVED.**  `SoundAt` is FALSE at an `inv` node whose body is in the
-fragment: the left side compiles, the right side is `none`.  A gap named and demonstrated. -/
-theorem soundAt_fails_on_inv :
-    Circ.rotsI? [] [] 0 (.inv (.CCX (.lit 0) (.lit 1) (.lit 2)))
-      ≠ ((Circ.inv (.CCX (.lit 0) (.lit 1) (.lit 2))).toGate? [] []).map
-          (fun g => gateRots (gateShift 0 g)) := by
-  decide
 
 /-! ## §6. AXIOM-CLEANLINESS GATES.
 
@@ -1524,7 +1460,6 @@ result deserves the same scrutiny as a positive one. -/
 #verify_clean FormalRV.Descent.CallInv.R_Cif
 #verify_clean FormalRV.Descent.CallInv.R_Prim
 #verify_clean FormalRV.Descent.CallInv.R_Call
-#verify_clean FormalRV.Descent.CallInv.R_InvNode
 #verify_clean FormalRV.Descent.CallInv.R_Seq
 #verify_clean FormalRV.Descent.CallInv.R_Ctrl
 #verify_clean FormalRV.Descent.CallInv.R_Embed
@@ -1554,15 +1489,9 @@ result deserves the same scrutiny as a positive one. -/
 #verify_clean FormalRV.Descent.CallInv.revRots_append
 #verify_clean FormalRV.Descent.CallInv.countPi8L_revRots
 #verify_clean FormalRV.Descent.CallInv.lowerFlat_magicT_revRots
-#verify_clean FormalRV.Descent.CallInv.Rot_denote_inv_mul
 #verify_clean FormalRV.Descent.CallInv.revRots_denote
 #verify_clean FormalRV.Descent.CallInv.revRots_denote'
 #verify_clean FormalRV.Descent.CallInv.rotsI?_eq_rots?
 #verify_clean FormalRV.Descent.CallInv.rotsI?_eq_toGate?
-#verify_clean FormalRV.Descent.CallInv.R_Inv
-#verify_clean FormalRV.Descent.CallInv.R_Inv_denote
-#verify_clean FormalRV.Descent.CallInv.R_Inv_magicT
-#verify_clean FormalRV.Descent.CallInv.R_Inv_toPPMI_magicT
-#verify_clean FormalRV.Descent.CallInv.soundAt_fails_on_inv
 
 end FormalRV.Descent.CallInv

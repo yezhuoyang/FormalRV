@@ -80,7 +80,6 @@ theorem toGate?_congr : ∀ (c : Circ) {e₁ e₂ : VarEnv}, EnvEq e₁ e₂ →
   | cif _ _ _ => intro _ _ _ _; rfl
   | call _ _ => intro _ _ _ _; rfl
   | prim _ _ => intro _ _ _ _; rfl
-  | inv _ _ => intro _ _ _ _; rfl
   | ctrl q b ih =>
       intro _ _ h aenv
       simp only [Circ.toGate?, ih h aenv, eval_congr h aenv q]
@@ -173,7 +172,6 @@ theorem toBaseCom_congr {dim : Nat} (aenv : ArrEnv) :
   | measure q c => intro _ _ h off; simp only [Circ.toBaseCom, eval_congr h aenv q]
   | call _ _ => intro _ _ _ _; rfl
   | prim _ _ => intro _ _ _ _; rfl
-  | inv _ _ => intro _ _ _ _; rfl
   | cif c b ih =>
       intro _ _ h off
       simp only [Circ.toBaseCom, eval_congr h aenv c, ih h off]
@@ -187,7 +185,7 @@ theorem toBaseCom_congr {dim : Nat} (aenv : ArrEnv) :
       | Rz t k =>
           simp only [Circ.toBaseCom, eval_congr h aenv q, eval_congr h aenv t, eval_congr h aenv k]
       | skip | X _ | CX _ _ | CCX _ _ _ | H _ | measure _ _ | cif _ _ | call _ _ | prim _ _
-      | inv _ | ctrl _ _ | embed _ _ | ite _ _ _ | seq _ _
+      | ctrl _ _ | embed _ _ | ite _ _ _ | seq _ _
       | forRange _ _ _ _ | forRangeH _ _ _ _ | forRangeDown _ _ _ =>
           rw [toBaseCom_ctrl_general aenv q _ e₁ off, toBaseCom_ctrl_general aenv q _ e₂ off,
             hb, eval_congr h aenv q]
@@ -251,7 +249,6 @@ theorem toGate?_substE_litSub : ∀ (c : Circ) (β : List (String × Nat)) (env 
   | cif _ _ _ => intro _ _ _; rfl
   | call _ _ => intro _ _ _; rfl
   | prim _ _ => intro _ _ _; rfl
-  | inv _ _ => intro _ _ _; rfl
   | X q => intro β env aenv; simp only [Circ.substE, Circ.toGate?, eval_subst_lit]
   | CX a b => intro β env aenv; simp only [Circ.substE, Circ.toGate?, eval_subst_lit]
   | CCX a b c => intro β env aenv; simp only [Circ.substE, Circ.toGate?, eval_subst_lit]
@@ -331,7 +328,6 @@ theorem toGate?_substE : ∀ (c : Circ) (σ : List (String × GExpr)) (env : Var
   | cif _ _ _ => intro _ _ _ _ _; rfl
   | call _ _ => intro _ _ _ _ _; rfl
   | prim _ _ => intro _ _ _ _ _; rfl
-  | inv _ _ => intro _ _ _ _ _; rfl
   | X q =>
       intro σ env aenv _ ha
       simp only [Circ.substE, Circ.toGate?, eval_subst_sigma σ env aenv ha]
@@ -439,7 +435,6 @@ theorem toBaseCom_substE {dim : Nat} (aenv : ArrEnv) :
   | skip => intro _ _ _ _ _; rfl
   | call _ _ => intro _ _ _ _ _; rfl
   | prim _ _ => intro _ _ _ _ _; rfl
-  | inv _ _ => intro _ _ _ _ _; rfl
   | X q =>
       intro σ env off _ ha
       simp only [Circ.substE, Circ.toBaseCom, eval_subst_sigma σ env aenv ha]
@@ -475,7 +470,7 @@ theorem toBaseCom_substE {dim : Nat} (aenv : ArrEnv) :
       | Rz t k =>
           simp only [Circ.substE, Circ.toBaseCom, eval_subst_sigma σ env aenv ha]
       | skip | X _ | CX _ _ | CCX _ _ _ | H _ | measure _ _ | cif _ _ | call _ _ | prim _ _
-      | inv _ | ctrl _ _ | embed _ _ | ite _ _ _ | seq _ _
+      | ctrl _ _ | embed _ _ | ite _ _ _ | seq _ _
       | forRange _ _ _ _ | forRangeH _ _ _ _ | forRangeDown _ _ _ =>
           rw [substE_ctrl, toBaseCom_ctrl_general aenv (q.subst σ) _ env off,
             toBaseCom_ctrl_general aenv q _ (sigmaEval σ env ++ env) off, hb,
@@ -589,7 +584,6 @@ theorem toBaseCom_substE_litSub {dim : Nat} (aenv : ArrEnv) :
   | skip => intro _ _ _; rfl
   | call _ _ => intro _ _ _; rfl
   | prim _ _ => intro _ _ _; rfl
-  | inv _ _ => intro _ _ _; rfl
   | X q => intro β env off; simp only [Circ.substE, Circ.toBaseCom, eval_subst_lit]
   | CX a b => intro β env off; simp only [Circ.substE, Circ.toBaseCom, eval_subst_lit]
   | CCX a b c => intro β env off; simp only [Circ.substE, Circ.toBaseCom, eval_subst_lit]
@@ -606,7 +600,7 @@ theorem toBaseCom_substE_litSub {dim : Nat} (aenv : ArrEnv) :
       cases b with
       | Rz t k => simp only [Circ.substE, Circ.toBaseCom, eval_subst_lit]
       | skip | X _ | CX _ _ | CCX _ _ _ | H _ | measure _ _ | cif _ _ | call _ _ | prim _ _
-      | inv _ | ctrl _ _ | embed _ _ | ite _ _ _ | seq _ _
+      | ctrl _ _ | embed _ _ | ite _ _ _ | seq _ _
       | forRange _ _ _ _ | forRangeH _ _ _ _ | forRangeDown _ _ _ =>
           rw [substE_ctrl, toBaseCom_ctrl_general aenv (q.subst (litSub β)) _ env off,
             toBaseCom_ctrl_general aenv q _ (β ++ env) off, hb, eval_subst_lit β env aenv q]

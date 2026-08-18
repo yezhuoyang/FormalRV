@@ -1452,7 +1452,7 @@ def envD : GadgetEnv :=
           | some h => if h.params.length == args.length then none
                       else some (gd.name, nm, args.length, some h.params.length)
       | .seq a b => (chk a).or (chk b)
-      | .embed _ b | .cif _ b | .ctrl _ b | .inv b => chk b
+      | .embed _ b | .cif _ b | .ctrl _ b => chk b
       | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => chk b
       | .ite _ a b => (chk a).or (chk b)
       | _ => none
@@ -1466,7 +1466,7 @@ def envD : GadgetEnv :=
   let rec count (nm : String) : Circ → Nat
     | .call n' _ _ => if n' == nm then 1 else 0
     | .seq a b => count nm a + count nm b
-    | .embed _ b | .cif _ b | .ctrl _ b | .inv b => count nm b
+    | .embed _ b | .cif _ b | .ctrl _ b => count nm b
     | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => count nm b
     | .ite _ a b => count nm a + count nm b
     | _ => 0
@@ -1479,7 +1479,7 @@ def envD : GadgetEnv :=
   let rec names : Circ → List String
     | .call nm _ _ => [nm]
     | .seq a b => names a ++ names b
-    | .embed _ b | .cif _ b | .ctrl _ b | .inv b => names b
+    | .embed _ b | .cif _ b | .ctrl _ b => names b
     | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => names b
     | .ite _ a b => names a ++ names b
     | _ => []
@@ -1838,7 +1838,7 @@ count is what a circuit must be able to execute, the expected count is what the 
 private def toffInCif (e : VarEnv) (ae : ArrEnv) : Circ → Nat
   | .cif _ b => ((b.cost? e ae).getD {}).toff
   | .seq a b => toffInCif e ae a + toffInCif e ae b
-  | .embed _ b | .ctrl _ b | .inv b => toffInCif e ae b
+  | .embed _ b | .ctrl _ b => toffInCif e ae b
   | .forRange x lo hi b =>
       ((List.range (hi.eval e ae - lo.eval e ae)).map
         (fun k => toffInCif ((x, lo.eval e ae + k) :: e) ae b)).foldl (· + ·) 0
@@ -2955,7 +2955,7 @@ private def rzCount : Circ → Nat
   | .Rz _ _ => 1
   | .seq a b => rzCount a + rzCount b
   | .ite _ t e => rzCount t + rzCount e
-  | .cif _ b | .ctrl _ b | .embed _ b | .inv b => rzCount b
+  | .cif _ b | .ctrl _ b | .embed _ b => rzCount b
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => rzCount b
   | _ => 0
 
@@ -2966,7 +2966,7 @@ private def rzAngles (env : VarEnv) (ae : ArrEnv) : Circ → List (Nat × Nat)
   | .Rz q k => [(q.eval env ae, k.eval env ae)]
   | .seq a b => rzAngles env ae a ++ rzAngles env ae b
   | .ite _ t e => rzAngles env ae t ++ rzAngles env ae e
-  | .cif _ b | .ctrl _ b | .inv b => rzAngles env ae b
+  | .cif _ b | .ctrl _ b => rzAngles env ae b
   -- ⚠ REPAIRED 2026-08-03 (see `rzCount`): the loop arms were missing entirely.
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => rzAngles env ae b
   -- ⚠ `.embed o` SHIFTS the wire but not the angle index.
@@ -2977,7 +2977,7 @@ private def rzAngles (env : VarEnv) (ae : ArrEnv) : Circ → List (Nat × Nat)
     but NOT slots (GateLang.lean:883-885), so this deliberately does not shift them either. -/
 private def measSlots (env : VarEnv) (ae : ArrEnv) : Circ → List Nat
   | .measure _ c => [c.eval env ae]
-  | .cif _ b | .ctrl _ b | .embed _ b | .inv b => measSlots env ae b
+  | .cif _ b | .ctrl _ b | .embed _ b => measSlots env ae b
   | .ite _ a b | .seq a b => measSlots env ae a ++ measSlots env ae b
   -- ⚠ REPAIRED 2026-08-03: the loop arms were missing, so slots written inside a `forRange` were
   -- invisible.  The `.embed` arm was already present and deliberately does NOT shift (see docstring).
@@ -2989,7 +2989,7 @@ private def rzSites (env : VarEnv) (ae : ArrEnv) : Circ → List (Option Nat × 
   | .Rz q _ => [(none, q.eval env ae)]
   | .seq a b => rzSites env ae a ++ rzSites env ae b
   | .ite _ t e => rzSites env ae t ++ rzSites env ae e
-  | .ctrl _ b | .inv b => rzSites env ae b
+  | .ctrl _ b => rzSites env ae b
   | .cif c b => (rzSites env ae b).map (fun p => (some (c.eval env ae), p.2))
   -- ⚠ REPAIRED 2026-08-03 (see `rzCount`): the loop arms were missing entirely.
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => rzSites env ae b
@@ -3569,7 +3569,7 @@ optimization #5, `main.tex:978`). -/
   let rec bodyOfGuard : Circ → List Nat
     | .cif c b => if c.eval e arrsD == gs then measSlots e arrsD b else bodyOfGuard b
     | .seq a b => bodyOfGuard a ++ bodyOfGuard b
-    | .embed _ b | .ctrl _ b | .inv b => bodyOfGuard b
+    | .embed _ b | .ctrl _ b => bodyOfGuard b
     | .ite _ a b => bodyOfGuard a ++ bodyOfGuard b
     | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => bodyOfGuard b
     | _ => []
@@ -3724,7 +3724,7 @@ and that the record actually SURVIVES the kickback adders. -/
 -- masked the second defect; `gradKickbackC` (`:1266`) really does wrap the adder in an `embed`.
 private def cifCXSites (env : VarEnv) (ae : ArrEnv) : Circ → List (Nat × Nat)
   | .cif c (.CX _ b) => [(c.eval env ae, b.eval env ae)]
-  | .cif _ b | .ctrl _ b | .inv b => cifCXSites env ae b
+  | .cif _ b | .ctrl _ b => cifCXSites env ae b
   | .ite _ a b | .seq a b => cifCXSites env ae a ++ cifCXSites env ae b
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => cifCXSites env ae b
   -- qubit target shifts; the classical slot follows `runAt`'s convention and does not.
@@ -3824,7 +3824,7 @@ wrong transform all show up as a parity mismatch. -/
 -- while BOTH reported indices are qubit wires.
 private def czPairs (env : VarEnv) (ae : ArrEnv) : Circ → List (Nat × Nat)
   | .ctrl c (.Rz q _) => [(c.eval env ae, q.eval env ae)]
-  | .cif _ b | .ctrl _ b | .inv b => czPairs env ae b
+  | .cif _ b | .ctrl _ b => czPairs env ae b
   | .ite _ a b | .seq a b => czPairs env ae a ++ czPairs env ae b
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => czPairs env ae b
   | .embed o b =>

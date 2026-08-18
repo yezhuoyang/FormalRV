@@ -76,9 +76,6 @@ theorem denote_erases_prim (env : VarEnv) (aenv : ArrEnv) (n : String) (args : L
 theorem denote_erases_call (env : VarEnv) (aenv : ArrEnv) (n : String) (args : List GExpr)
     (s : (Nat → Bool) × (Nat → Bool)) : (Circ.call n args MapExpr.idM).denote env aenv s = s := rfl
 
-theorem denote_erases_inv (env : VarEnv) (aenv : ArrEnv) (b : Circ)
-    (s : (Nat → Bool) × (Nat → Bool)) : (Circ.inv b).denote env aenv s = s := rfl
-
 /-- **★★★★★★ THE COLLAPSE, EXHIBITED.**  An unexpanded call and `skip` have the SAME `denote`, for
     every gadget, every argument list, every state.  This is why call-freeness of the subject must
     be discharged BEFORE any `denote` theorem is read as being about the program. -/
@@ -95,7 +92,6 @@ theorem denote_call_collapses_to_skip (env : VarEnv) (aenv : ArrEnv) (n : String
     reported directly rather than falling into a catch-all. -/
 def denoteBlind : Circ → Bool
   | .H _ | .Rz _ _ | .prim _ _ | .call _ _ _ => true
-  | .inv _ => true
   | .cif _ b | .ctrl _ b | .embed _ b => denoteBlind b
   | .ite _ a b | .seq a b => denoteBlind a || denoteBlind b
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => denoteBlind b
@@ -107,7 +103,10 @@ theorem denoteBlind_fires :
   ∧ denoteBlind (Circ.Rz (.lit 0) (.lit 1)) = true
   ∧ denoteBlind (Circ.prim "QFT" []) = true
   ∧ denoteBlind (Circ.call "f" [] MapExpr.idM) = true
-  ∧ denoteBlind (Circ.inv Circ.skip) = true :=
+  -- ★ A REVERSED call is a call, so it lands in the SAME arm — one of the concrete gains from
+  -- deleting `Circ.inv`: this rail used to need a fifth constructor, and the `inv` arm it needed
+  -- was one `denote` ERASED rather than refused.
+  ∧ denoteBlind (Circ.callRev "f" [] MapExpr.idM) = true :=
   ⟨rfl, rfl, rfl, rfl, rfl⟩
 
 /-- ★ …and does NOT fire on the constructors `denote` handles faithfully, so it is not constantly
@@ -127,7 +126,7 @@ theorem denoteBlind_recurses :
     denoteBlind (Circ.embed (.lit 3) (Circ.seq Circ.skip (Circ.call "f" [] MapExpr.idM))) = true
   ∧ denoteBlind (Circ.forRange "k" (.lit 0) (.lit 4) (Circ.cif (.lit 0) (Circ.Rz (.lit 0) (.lit 1))))
       = true
-  ∧ denoteBlind (Circ.ctrl (.lit 0) (Circ.inv (Circ.X (.lit 1)))) = true :=
+  ∧ denoteBlind (Circ.ctrl (.lit 0) (Circ.callRev "f" [] MapExpr.idM)) = true :=
   ⟨rfl, rfl, rfl⟩
 
 /-! ## §3. ★★★★★★ THE AUDIT — the SUBJECT TERMS of the loop2 `denote` theorems
@@ -209,11 +208,14 @@ exploitable in THIS program. -/
 /-- **★★★★★ `basisDefined` ACCEPTS a phase gate.** -/
 theorem basisDefined_accepts_Rz (q k : GExpr) : (Circ.Rz q k).basisDefined = true := rfl
 
-/-- ★ …and refuses the other four, which is why they cannot slip through. -/
-theorem basisDefined_refuses_the_other_four (q : GExpr) (n : String) (args : List GExpr) (b : Circ) :
+/-- ★ …and refuses the other three, which is why they cannot slip through.
+
+    ★ WAS "the other FOUR" while `Circ.inv` existed.  Deleting that constructor did not weaken
+    this control: a reversed call is a `.call`, so it is still refused, by the arm above. -/
+theorem basisDefined_refuses_the_other_three (q : GExpr) (n : String) (args : List GExpr) :
     (Circ.H q).basisDefined = false
   ∧ (Circ.call n args MapExpr.idM).basisDefined = false
-  ∧ (Circ.inv b).basisDefined = false
+  ∧ (Circ.callRev n args MapExpr.idM).basisDefined = false
   ∧ (Circ.prim n args).basisDefined = false :=
   ⟨rfl, rfl, rfl, rfl⟩
 
@@ -232,7 +234,7 @@ theorem basisDefined_does_not_protect_against_Rz (env : VarEnv) (aenv : ArrEnv)
 /-- Does this circuit carry a phase gate anywhere?  ⚠ The repo has NO such predicate; this is it. -/
 def hasRz : Circ → Bool
   | .Rz _ _ => true
-  | .cif _ b | .ctrl _ b | .embed _ b | .inv b => hasRz b
+  | .cif _ b | .ctrl _ b | .embed _ b => hasRz b
   | .ite _ a b | .seq a b => hasRz a || hasRz b
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => hasRz b
   | _ => false
@@ -412,17 +414,16 @@ theorem no_band_disjointness_shortcut
 #verify_clean denote_erases_Rz
 #verify_clean denote_erases_prim
 #verify_clean denote_erases_call
-#verify_clean denote_erases_inv
 #verify_clean denote_call_collapses_to_skip
 #verify_clean denoteBlind_fires
 #verify_clean denoteBlind_is_not_constant
+#verify_clean basisDefined_refuses_the_other_three
 #verify_clean denoteBlind_recurses
 #verify_clean gLoop2Step_subject_is_gate_complete
 #verify_clean gUnloop2Step_subject_is_gate_complete
 #verify_clean loop2_fuel_bound_is_tight
 #verify_clean denote_separates_the_loop_families
 #verify_clean basisDefined_accepts_Rz
-#verify_clean basisDefined_refuses_the_other_four
 #verify_clean basisDefined_does_not_protect_against_Rz
 #verify_clean hasRz_fires
 #verify_clean H_census_alone_would_clear_a_phase_bearing_gadget

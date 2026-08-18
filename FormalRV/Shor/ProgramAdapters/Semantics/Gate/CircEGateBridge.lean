@@ -135,7 +135,7 @@ def mzOnly : Circ → Bool
   | .measure _ _ => false
   | .cif _ _     => false
   | .seq a b     => (mzPeep? (Circ.seq a b)).isSome || (mzOnly a && mzOnly b)
-  | .ctrl _ b | .embed _ b | .inv b => mzOnly b
+  | .ctrl _ b | .embed _ b => mzOnly b
   | .ite _ a b   => mzOnly a && mzOnly b
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => mzOnly b
   | _ => true
@@ -220,7 +220,6 @@ def toEGate (env : VarEnv) (aenv : ArrEnv) : Circ → EGate
   | .Rz _ _      => .base .I
   | .measure _ _ => .base .I
   | .cif _ _     => .base .I
-  | .inv _       => .base .I
   | .prim _ _    => .base .I
   | .call _ _ _    => .base .I
   | .ctrl _ b    => toEGate env aenv b
@@ -456,7 +455,6 @@ theorem denote_eq_toEGate :
   | cif c b _ => intro _ hm _ _ _ _; simp [mzOnly] at hm
   | prim n args => intro hb _ _ _ _ _; simp [Circ.basisDefined] at hb
   | call n args => intro hb _ _ _ _ _; simp [Circ.basisDefined] at hb
-  | inv b _ => intro hb _ _ _ _ _; simp [Circ.basisDefined] at hb
   | ctrl q b _ => intro _ _ hf _ _ _; simp [Circ.ctrlFree] at hf
   | embed o b ih =>
       intro hbd hm hf env aenv s

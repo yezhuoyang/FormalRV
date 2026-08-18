@@ -104,7 +104,6 @@ def lowerCirc (ctl : IdxExpr) : Circ → QecProgS
   | .forRange v lo hi body => .forRange v (lowerG lo) (lowerG hi) (lowerCirc ctl body)
   | .forRangeH v lo hi body => .forRange v (lowerG lo) (lowerG hi) (lowerCirc ctl body)
   | .forRangeDown v hi body => .forRange v (.lit 0) (lowerG hi) (lowerCirc ctl body)
-  | .inv body => lowerCirc ctl body
 
 /-- **THE SYSTEM-LAYER IMAGE OF THE FROZEN PROGRAM.** -/
 def shorQec : QecProgS := lowerCirc (.lit 0) shorProgram
@@ -122,7 +121,7 @@ that claim did not cover `.embed`: there was no theorem about it.  It is now a t
 private def hasToffoli : Circ → Bool
   | .CCX _ _ _ => true
   | .seq a b | .ite _ a b => hasToffoli a || hasToffoli b
-  | .cif _ b | .ctrl _ b | .embed _ b | .inv b => hasToffoli b
+  | .cif _ b | .ctrl _ b | .embed _ b => hasToffoli b
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => hasToffoli b
   | _ => false
 
@@ -130,7 +129,7 @@ private def hasToffoli : Circ → Bool
 private def embedsOverToffoli : Circ → List GExpr
   | .embed o b => (if hasToffoli b then [o] else []) ++ embedsOverToffoli b
   | .seq a b | .ite _ a b => embedsOverToffoli a ++ embedsOverToffoli b
-  | .cif _ b | .ctrl _ b | .inv b => embedsOverToffoli b
+  | .cif _ b | .ctrl _ b => embedsOverToffoli b
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => embedsOverToffoli b
   | _ => []
 
@@ -150,7 +149,7 @@ theorem no_toffoli_under_an_embed :
 private def allEmbedOffsets : Circ → List GExpr
   | .embed o b => o :: allEmbedOffsets b
   | .seq a b | .ite _ a b => allEmbedOffsets a ++ allEmbedOffsets b
-  | .cif _ b | .ctrl _ b | .inv b => allEmbedOffsets b
+  | .cif _ b | .ctrl _ b => allEmbedOffsets b
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => allEmbedOffsets b
   | _ => []
 

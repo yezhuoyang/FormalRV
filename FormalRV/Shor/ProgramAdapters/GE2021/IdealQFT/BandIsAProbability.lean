@@ -519,7 +519,6 @@ theorem wireOK_mono (d1 d2 : Nat) (hd : d1 ≤ d2) (aenv : ArrEnv) :
       intro env off hw k hk
       exact ih _ off (hw k hk)
   | call _ _ => intro _ _ hw; exact False.elim hw
-  | inv _ _ => intro _ _ hw; exact False.elim hw
   | prim _ _ => intro _ _ hw; exact False.elim hw
 
 /-- ★★★★★ **THE RESIDUE, REDUCED TO ONE DIMENSION.**  A proof of the wire condition at the tight

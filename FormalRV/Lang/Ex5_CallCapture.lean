@@ -239,7 +239,7 @@ theorem cap_diverges (f f' : Nat) :
     `FormalRV.Descent.CallInv.loopBinders`, restated because this directory may not import the
     Descent column; see the header for why the theorem proved about it there is a different one.) -/
 def binders : Circ → List String
-  | .cif _ b | .ctrl _ b | .embed _ b | .inv b => binders b
+  | .cif _ b | .ctrl _ b | .embed _ b => binders b
   | .ite _ a b | .seq a b => binders a ++ binders b
   | .forRange v _ _ b | .forRangeH v _ _ b => v :: binders b
   | .forRangeDown v _ b => v :: binders b
@@ -266,7 +266,7 @@ theorem Avoids.filter {σ : List (String × GExpr)} {vs : List String}
     `callsResolve_of_callsWellFormed` connects the two. -/
 def callsResolve (genv : GadgetEnv) : Circ → Bool
   | .call n _ _ => (genv.find n).isSome
-  | .cif _ b | .ctrl _ b | .embed _ b | .inv b => callsResolve genv b
+  | .cif _ b | .ctrl _ b | .embed _ b => callsResolve genv b
   | .ite _ a b | .seq a b => callsResolve genv a && callsResolve genv b
   | .forRange _ _ _ b | .forRangeH _ _ _ b => callsResolve genv b
   | .forRangeDown _ _ b => callsResolve genv b
@@ -457,12 +457,6 @@ theorem elab_substE_lit (genv : GadgetEnv) (aenv : ArrEnv) :
       obtain ⟨m, rfl⟩ := succ_of_depth_le' hf
       simp only [depth, Nat.add_le_add_iff_right] at hf
       simp only [Circ.substE, elab_embed, eval_subst_litσ aenv env σ o]
-      rw [ih σ hav hres m hf env]
-  | inv b ih =>
-      intro σ hav hres f hf env
-      obtain ⟨m, rfl⟩ := succ_of_depth_le' hf
-      simp only [depth, Nat.add_le_add_iff_right] at hf
-      simp only [Circ.substE, elab_inv]
       rw [ih σ hav hres m hf env]
   | ite p a b iha ihb =>
       intro σ hav hres f hf env
@@ -797,7 +791,7 @@ theorem callsResolve_of_callsWellFormed :
       cases hn : genv.find n with
       | none => rw [hn] at h'; exact absurd h' (by simp)
       | some d => rfl
-  | cif _ b ih | ctrl _ b ih | embed _ b ih | inv b ih => exact ih
+  | cif _ b ih | ctrl _ b ih | embed _ b ih => exact ih
   | forRange _ _ _ b ih | forRangeH _ _ _ b ih | forRangeDown _ _ b ih => exact ih
   | ite _ a b iha ihb | seq a b iha ihb =>
       intro h

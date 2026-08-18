@@ -389,7 +389,6 @@ def lowerReady : Circ → Bool
   | .forRangeH _ _ _ b    => lowerReady b
   | .forRangeDown _ _ b   => lowerReady b
   | .call _ _ _       => false
-  | .inv _          => false
   | .prim _ _       => false
 
 /-- A `cif` lowers when its body does. -/
@@ -469,7 +468,6 @@ theorem lowerReady_sound (dim : Nat) (aenv : ArrEnv) :
         (fun k => (Option.some_get (hs k)).symm)]
       rfl
   | call _ _ => intro hlr; exact absurd hlr (by simp [lowerReady])
-  | inv _ _ => intro hlr; exact absurd hlr (by simp [lowerReady])
   | prim _ _ => intro hlr; exact absurd hlr (by simp [lowerReady])
 
 /-- ⚠★★★ **AND IT IS STRICTLY BETTER THAN `comReady`** — `comReady` says `true` on the witness §2 uses,
@@ -528,7 +526,6 @@ def lowerReadyUC : Circ → Bool
   | .forRange _ _ _ b   => lowerReadyUC b
   | .forRangeH _ _ _ b  => lowerReadyUC b
   | .forRangeDown _ _ b => lowerReadyUC b
-  | .inv _          => false
   | .prim _ _       => false
 
 /-- `ctrlRz` only inspects the head constructor, and `substE` preserves it. -/
@@ -556,7 +553,6 @@ theorem lowerReadyUC_substE :
   | measure _ _ => intro _; rfl
   | call _ _ => intro _; rfl
   | prim _ _ => intro _; rfl
-  | inv _ _ => intro _; rfl
   | cif _ b ih => intro σ; exact ih σ
   | ctrl _ b _ => intro σ; exact ctrlRz_substE σ b
   | embed _ b ih => intro σ; exact ih σ
@@ -598,7 +594,6 @@ theorem lowerReadyUC_reverseD : ∀ (c : Circ),
   induction c with
   | skip | X _ | CX _ _ | CCX _ _ _ | H _ | Rz _ _ | measure _ _ | call _ _ _ => intro _; rfl
   | prim _ _ => intro h; exact absurd h (by simp [lowerReadyUC])
-  | inv _ _  => intro h; exact absurd h (by simp [lowerReadyUC])
   | cif _ b ih => intro h; exact ih h
   | embed _ b ih => intro h; exact ih h
   | ctrl _ b _ =>
@@ -633,7 +628,6 @@ theorem lowerReadyUC_reverse : ∀ (c : Circ),
   induction c with
   | skip | X _ | CX _ _ | CCX _ _ _ | H _ | Rz _ _ | measure _ _ | call _ _ _ => intro _; rfl
   | prim _ _ => intro h; exact absurd h (by simp [lowerReadyUC])
-  | inv b _  => intro h; exact absurd h (by simp [lowerReadyUC])
   | cif _ b ih => intro h; exact ih h
   | embed _ b ih => intro h; exact ih h
   | ctrl _ b _ =>
@@ -699,7 +693,6 @@ theorem lowerReadyUC_place : ∀ (b : Circ) (m : MapExpr) (b' : Circ),
       | none => rw [Circ.place, hc] at hp; exact absurd hp (by simp)
       | some p' => rw [Circ.place, hc] at hp; cases Option.some.inj hp; rfl
   -- ★ REFUSED BY HYPOTHESIS / BY `place` ITSELF, NOT BY A CATCH-ALL.
-  | inv _ _ => intro _ _ _ h; exact absurd h (by simp [lowerReadyUC])
   | prim _ _ => intro _ _ hp _; exact absurd hp (by simp [Circ.place])
   | cif c bd ih =>
       intro m b' hp hu
@@ -826,7 +819,6 @@ theorem lowerReadyUC_expand1 (genv : GadgetEnv)
             | some b' => simpa using lowerReadyUC_place _ m b' hpl hbody
       | none => simp only [hf]; rfl
   | prim _ _ => intro h; exact absurd h (by simp [lowerReadyUC])
-  | inv _ _ => intro h; exact absurd h (by simp [lowerReadyUC])
   | cif _ b ih => intro h; exact ih h
   | ctrl _ b _ => intro h; exact ctrlRz_expand1 genv b h
   | embed _ b ih => intro h; exact ih h
@@ -863,7 +855,6 @@ theorem lowerReady_of_lowerReadyUC :
   | measure _ _ => intro _ _; rfl
   | call _ _ => intro _ hc; exact absurd hc (by simp [Circ.hasCall])
   | prim _ _ => intro h _; exact absurd h (by simp [lowerReadyUC])
-  | inv _ _ => intro h _; exact absurd h (by simp [lowerReadyUC])
   | cif _ b ih => intro h hc; exact ih h hc
   | ctrl _ b _ => intro h _; exact h
   | embed _ b ih => intro h hc; exact ih h hc
@@ -929,9 +920,6 @@ Stated at the shape and ∀-arguments rather than by transcribing the gadget: it
 reordered, and it does not depend on `GPred`'s internals. -/
 theorem ctrl_of_loop_fails_lowerReadyUC (cq : GExpr) (v : String) (lo hi : GExpr) (b : Circ) :
     lowerReadyUC (Circ.ctrl cq (Circ.forRange v lo hi b)) = false := rfl
-
-/-- ⚠★★ **…and so does any `Circ.inv`**, which is the other library failure. -/
-theorem inv_fails_lowerReadyUC (b : Circ) : lowerReadyUC (Circ.inv b) = false := rfl
 
 /-! ### §1f''. ★★★★★ THE LIVE SET, MEASURED — the hypothesis HOLDS where it has to
 
@@ -1046,7 +1034,6 @@ theorem lowerReadyUC_instantiate (genv : GadgetEnv) (aenv : ArrEnv)
       | Rz _ _ => rfl
       | measure _ _ => rfl
       | prim _ _ => exact absurd h (by simp [lowerReadyUC])
-      | inv _ => exact absurd h (by simp [lowerReadyUC])
       | call nm args m =>
           -- ⚠ Same three-way split as `expand1`, PLUS the direction.  Here the reversal is applied
           -- to the FULLY INSTANTIATED body (that is what makes it term-identical to the old `.inv`
@@ -1224,7 +1211,6 @@ end FormalRV.Shor.ProgramAdapters.CircBaseComBridge
 #verify_clean FormalRV.Shor.ProgramAdapters.CircBaseComBridge.lowerReady_of_lowerReadyUC
 #verify_clean FormalRV.Shor.ProgramAdapters.CircBaseComBridge.lowerReadyUC_is_weaker
 #verify_clean FormalRV.Shor.ProgramAdapters.CircBaseComBridge.ctrl_of_loop_fails_lowerReadyUC
-#verify_clean FormalRV.Shor.ProgramAdapters.CircBaseComBridge.inv_fails_lowerReadyUC
 #verify_clean FormalRV.Shor.ProgramAdapters.CircBaseComBridge.ctrl_of_Rz_passes_lowerReadyUC
 #verify_clean FormalRV.Shor.ProgramAdapters.CircBaseComBridge.ctrl_of_Z_passes_lowerReadyUC
 #verify_clean FormalRV.Shor.ProgramAdapters.CircBaseComBridge.lowerReadyUC_foldl_seq

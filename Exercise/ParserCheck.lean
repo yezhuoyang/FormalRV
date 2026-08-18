@@ -82,7 +82,7 @@ partial def census : Circ → LegacyCensus
   | .forRangeH _ _ _ b   => add { forRangeH := 1 } (census b)
   | .forRangeDown _ _ b  => add { forRangeDown := 1 } (census b)
   | .seq a b | .ite _ a b => add (census a) (census b)
-  | .cif _ b | .ctrl _ b | .inv b => census b
+  | .cif _ b | .ctrl _ b => census b
   | .forRange _ _ _ b    => census b
   | _                    => {}
 
@@ -104,7 +104,7 @@ not define. -/
 partial def measuresSelfRecord : Circ → Bool
   | .measure q c          => q == c
   | .seq a b | .ite _ a b => measuresSelfRecord a && measuresSelfRecord b
-  | .cif _ b | .ctrl _ b | .embed _ b | .inv b => measuresSelfRecord b
+  | .cif _ b | .ctrl _ b | .embed _ b => measuresSelfRecord b
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => measuresSelfRecord b
   | _                     => true
 
@@ -180,5 +180,52 @@ the build red.  ★ `prim` is zero EVERYWHERE and has no production at all. -/
       "\n⚠⚠ .prog ACCEPTANCE FAILED:\n  " ++ String.intercalate "\n  " errs
         ++ "\nThe `.prog` files are the SOURCE; fix the file or the library, never both silently."
   IO.println "═══ ALL FIVE OK ═══"
+
+/-! ## §6 ★★★★★ NEGATIVE CONTROLS FOR `uncompute` — the check that `Circ.inv` could not have
+
+Grover's `uncompute andChain(n, anc) @ id()` is the only reversed call in the suite, and
+`andChain` is CCX-only, so `checkFile`'s reversibility clause is exercised only where it PASSES.
+A clause seen only at a permissive input is not a tested clause.  These three refutations put it
+at inputs where it must REFUSE, and each names the reason:
+
+  1. `Rz` in the callee            — `reverseD` leaves `Rz q k` alone, but `diag(1, e^{−iπ/2^k})`
+                                     has a fixed sign and its conjugate is not an `Rz`.
+  2. `Rz` in something the callee CALLS — the closure is TRANSITIVE, which is the whole content of
+                                     `reverseClosureOk`; a one-level check would accept this.
+  3. `measure` in the callee       — irreversible outright.
+
+⚠ (2) IS THE ONE THAT MATTERS.  It is the case an `inv` NODE could never have decided: over an
+arbitrary term at a symbolic `n` the eventual body is unknown, so there was nothing to check.  On
+a call the callee is named, so the closure is finite and decidable HERE. -/
+
+private def revSrc (callee : String) (extra : String) : String :=
+  "params n\nqubits  n + 4\nrecords 4\nmap id()(i) = i\n\n" ++ extra ++
+  "gadget rot[q: n + 4](n):\n  Rz(0, 2)\n\ngadget meas[q: n + 4, c: 1](n):\n  measure 0\n\n" ++
+  "gadget safe[q: n + 4](n):\n  CCX(0, 1, 2)\n\nprogram:\n  uncompute " ++
+  callee ++ "(n) @ id()\n"
+
+-- The three refusals, and the pass that makes them attributable: same file shape, same call,
+-- only the callee differs — so a refusal is caused by the CALLEE'S BODY and nothing else.
+#eval show IO Unit from do
+  let expect (callee body verdict : String) : IO Unit := do
+    let got :=
+      match Exercise.Parser.parseFile (revSrc callee body) with
+      | .error e => s!"parse error: {e}"
+      | .ok f    => match Exercise.Parser.checkFile f with
+                    | .error e => "REFUSED"
+                    | .ok _    => "accepted"
+    if got != verdict then
+      throw <| IO.userError s!"uncompute control `{callee}`: expected {verdict}, got {got}"
+    IO.println s!"  ✓ uncompute {callee}(n) → {got}"
+  -- the callee itself carries an `Rz`
+  expect "rot"  "" "REFUSED"
+  -- …and a callee that merely CALLS one is refused too — the closure is transitive
+  expect "wrap" "gadget wrap[q: n + 4](n):\n  rot(n) @ id()\n\n" "REFUSED"
+  -- …as is an irreversible `measure`
+  expect "meas" "" "REFUSED"
+  -- ★ ATTRIBUTABLE: the identical file with a CCX-only callee is ACCEPTED, so the refusals above
+  -- are caused by the callee's body and not by `uncompute` being rejected wholesale.
+  expect "safe" "" "accepted"
+  IO.println "═══ uncompute: 3 refusals + 1 accept ═══"
 
 end Exercise.ParserCheck

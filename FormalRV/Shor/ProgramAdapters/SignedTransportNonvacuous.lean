@@ -258,10 +258,14 @@ theorem the_coverage_is_fiftyone_of_at_least_onetwentyseven :
   ⟨rfl, rfl, rfl⟩
 
 /-- **⚠ AND `lowerReady = false` IS NOT ONLY "THE CALLEE CALLS FURTHER"** — it is also false on
-`.inv`, `.prim`, and a `.ctrl` whose body is not an `Rz`.  Stated because the 44 are otherwise easy to
-misread as a single uniform obstacle. -/
-theorem lowerReady_fails_for_more_than_calls (b : Circ) (nm : String) (a : List GExpr) :
-    lowerReady (Circ.inv b) = false ∧ lowerReady (Circ.prim nm a) = false :=
+`.prim` and on a `.ctrl` whose body is not an `Rz`.  Stated because the 44 are otherwise easy to
+misread as a single uniform obstacle.
+
+★ `.inv` USED TO HEAD THIS LIST; the constructor is deleted.  A `.ctrl` over a non-`Rz` is now the
+whole of the non-call part, so the control is stated on that. -/
+theorem lowerReady_fails_for_more_than_calls (nm : String) (a : List GExpr) (q : GExpr) :
+    lowerReady (Circ.prim nm a) = false
+      ∧ lowerReady (Circ.ctrl q (Circ.H q)) = false :=
   ⟨rfl, rfl⟩
 
 /-- **⚠ AND THE TOP-LEVEL `.idx` FAILURES ARE UNTOUCHED BY THIS ROUND** — the 12 sites that fail

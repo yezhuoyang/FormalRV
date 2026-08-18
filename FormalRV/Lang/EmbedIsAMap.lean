@@ -317,18 +317,6 @@ theorem place_costN (aenv : ArrEnv) :
   -- the case now needs the guard to SURVIVE PLACEMENT, which is exactly `Circ.revCostOk_place` —
   -- the obligation the widening creates, discharged once in `GateLang.lean` §8b rather than
   -- re-argued here.
-  | inv b ih =>
-      intro m c h n env
-      cases hb : Circ.place m b with
-      | none => rw [Circ.place, hb] at h; simp at h
-      | some b' =>
-          rw [Circ.place, hb] at h
-          simp only [Option.map_some, Option.some.injEq] at h
-          subst h
-          simp only [Circ.costN?, Circ.revCostOk_place b b' m hb]
-          by_cases hr : b.revCostOk = true
-          · simp only [if_pos hr]; exact ih m b' hb n env
-          · simp only [if_neg hr]
   | cif c0 b ih =>
       intro m c h n env
       cases hc : m.apply c0 <;> cases hb : Circ.place m b <;> rw [Circ.place, hc, hb] at h <;>
@@ -430,7 +418,7 @@ def EmbedsCaptureFree : Circ → Prop
   | .embed o b => idxVar ∉ o.freeVars []
                   ∧ (∀ v ∈ Circ.loopBinders b, v ∉ o.freeVars [])
                   ∧ EmbedsCaptureFree b
-  | .cif _ b | .ctrl _ b | .inv b => EmbedsCaptureFree b
+  | .cif _ b | .ctrl _ b => EmbedsCaptureFree b
   | .ite _ a b | .seq a b => EmbedsCaptureFree a ∧ EmbedsCaptureFree b
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => EmbedsCaptureFree b
   | _ => True
@@ -451,7 +439,7 @@ def placedHeadIsRz : Circ → Bool
 /-- Condition (3): no `ctrl` body crosses `toBaseCom`'s controlled-phase arm boundary. -/
 def CtrlArmStable : Circ → Prop
   | .ctrl _ b => placedHeadIsRz b = headIsRz b ∧ CtrlArmStable b
-  | .cif _ b | .embed _ b | .inv b => CtrlArmStable b
+  | .cif _ b | .embed _ b => CtrlArmStable b
   | .ite _ a b | .seq a b => CtrlArmStable a ∧ CtrlArmStable b
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => CtrlArmStable b
   | _ => True
@@ -506,11 +494,6 @@ theorem place_not_Rz : ∀ (b : Circ) (m : MapExpr) (c : Circ), Circ.place m b =
   | call nm as p =>
       intro m c h _
       cases hp : m.comp p <;> rw [Circ.place, hp] at h <;>
-        simp only [Option.map_none, Option.map_some, Option.some.injEq] at h <;>
-        (first | (exact absurd h (by simp)) | (subst h; rfl))
-  | inv b ih =>
-      intro m c h _
-      cases hb : Circ.place m b <;> rw [Circ.place, hb] at h <;>
         simp only [Option.map_none, Option.map_some, Option.some.injEq] at h <;>
         (first | (exact absurd h (by simp)) | (subst h; rfl))
   | cif c0 b ih =>
@@ -742,14 +725,6 @@ theorem place_toBaseCom (aenv : ArrEnv) (dim : Nat) :
       | none => rw [Circ.place, hp] at h; exact absurd h (by simp)
       | some p' =>
           rw [Circ.place, hp] at h
-          simp only [Option.map_some, Option.some.injEq] at h; subst h
-          rfl
-  | inv b ih =>
-      intro m d c _ _ _ _ h env off
-      cases hb : Circ.place m b with
-      | none => rw [Circ.place, hb] at h; exact absurd h (by simp)
-      | some b' =>
-          rw [Circ.place, hb] at h
           simp only [Option.map_some, Option.some.injEq] at h; subst h
           rfl
   | cif c0 b ih =>

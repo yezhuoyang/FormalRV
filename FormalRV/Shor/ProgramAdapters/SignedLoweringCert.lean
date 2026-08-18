@@ -99,7 +99,6 @@ def loopsRun (aenv : ArrEnv) : VarEnv → Circ → Bool
   | env, .cif _ b => loopsRun aenv env b
   | env, .ctrl _ b => loopsRun aenv env b
   | env, .embed _ b => loopsRun aenv env b
-  | env, .inv b => loopsRun aenv env b
   | _, _ => true
 
 /-- **★ THE CHECK DISCRIMINATES** — a zero-trip loop is rejected, a positive one accepted. -/
@@ -156,7 +155,6 @@ def wiresOf (off : Nat) : Circ → List Nat
   | .embed o b => wiresOf (off + eL o) b
   | .cif c b => (off + eL c) :: wiresOf off b
   | .ctrl q b => (off + eL q) :: wiresOf off b
-  | .inv b => wiresOf off b
   | .seq a b => wiresOf off a ++ wiresOf off b
   | .ite _ a b => wiresOf off a ++ wiresOf off b
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => wiresOf off b

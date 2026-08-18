@@ -142,28 +142,6 @@ theorem reverseOk_accepts_CX_on_one_wire (q : GExpr) : Circ.reverseOk (.CX q q) 
 
 /-! ## §A.2 — F1 × F2: AN `inv` AROUND AN UNRESOLVED CALL IS THE FORWARD GADGET -/
 
-/-- **★★ NEW DEFECT — AT EVERY FUEL.**  If the gadget name does not resolve, `elabAt` returns the
-call ITSELF (`Elab.elab_call_unknown`, F1's W(iii)), and `Circ.reverse` cannot descend into a call,
-so `inv (call f args)` elaborates to `call f args` — the FORWARD gadget — for EVERY fuel.
-
-This is F1's third well-formedness condition turning into a WRONG-DIRECTION circuit rather than a
-missing one, which no `hasCall` audit of the SOURCE can see: the source contains an `inv`. -/
-theorem elab_inv_unknown_call_is_the_forward_call (genv : GadgetEnv) (aenv : ArrEnv)
-    (env : VarEnv) {n : String} (h : genv.find n = none) (args : List GExpr) (f : Nat) :
-    elabAt genv aenv (f + 2) env (.inv (.call n args MapExpr.idM)) = .call n args MapExpr.idM := by
-  show Circ.reverse (elabAt genv aenv (f + 1) env (.call n args MapExpr.idM)) = _
-  rw [elab_call_unknown genv aenv f env h args]
-  rfl
-
-/-- **AND EVEN A RESOLVABLE CALL FAILS AT THE DEFAULT FUEL.**  `depth (.inv (.call n args)) = 2`,
-so `circUnitary?`'s default `fuel := depth c` elaborates the callee body at fuel 0 — where
-elaboration is the identity (`Elab.elab_fuel_zero`).  At fuel 1 the reverse therefore sees an
-un-inlined call and returns it: the elaborated program is the FORWARD gadget again.  ∀ n, ∀ args,
-∀ genv — resolvable or not. -/
-theorem elab_inv_call_at_fuel_one (genv : GadgetEnv) (aenv : ArrEnv) (env : VarEnv) (n : String)
-    (args : List GExpr) :
-    elabAt genv aenv 1 env (.inv (.call n args MapExpr.idM)) = .call n args MapExpr.idM := rfl
-
 /-- …and this one IS detectable — by the check that already exists.  `Elab.ground_of_elab` says a
 call-free program elaborated at enough fuel is `isGround`; the residue above is not.  So the repair
 is not new machinery, it is CONSULTING `isGround` on the elaborate. -/
@@ -172,19 +150,6 @@ theorem elab_inv_call_residue_is_not_ground (n : String) (args : List GExpr) :
   ⟨rfl, rfl⟩
 
 /-! ## §A.3 — F3 × F2: AN `inv` AROUND A `prim` IS THE FORWARD PRIMITIVE -/
-
-/-- **★★ NEW DEFECT.**  `Circ.reverse (.prim n args) = .prim n args`, so `inv (prim n args)` and
-`prim n args` elaborate to the SAME ground circuit — at every fuel above 1.  The inverse of
-`prim "QFTinv" [m]` is `prim "QFTinv" [m]`.
-
-`Circ.reverseOk` refuses `prim` for exactly this reason (its docstring: *"the inverse of a named
-unitary is a DIFFERENT named unitary, not the same one"*), and nothing on the path asks it.  Unlike
-§A.2 this residue IS ground (`isGround (.prim _ args) = args.all isLitE`), so no groundness check
-catches it either — it is caught only by `reverseOk`, the guard nobody calls. -/
-theorem elab_inv_prim_is_the_forward_prim (genv : GadgetEnv) (aenv : ArrEnv) (env : VarEnv)
-    (n : String) (args : List GExpr) (f : Nat) :
-    elabAt genv aenv (f + 2) env (.inv (.prim n args))
-      = elabAt genv aenv (f + 1) env (.prim n args) := rfl
 
 theorem elab_inv_prim_residue_is_ground (n : String) (args : List GExpr) (aenv : ArrEnv)
     (env : VarEnv) :
@@ -339,48 +304,12 @@ theorem selfInv_cancels {dim : Nat} (hd : 0 < dim) (env : VarEnv) (aenv : ArrEnv
   | measure _ _ => intro off h; exact absurd h (by simp only [SelfInv]; exact not_false)
   | prim _ _ => intro off h; exact absurd h (by simp only [SelfInv]; exact not_false)
   | call _ _ => intro off h; exact absurd h (by simp only [SelfInv]; exact not_false)
-  | inv _ _ => intro off h; exact absurd h (by simp only [SelfInv]; exact not_false)
   | cif _ _ _ => intro off h; exact absurd h (by simp only [SelfInv]; exact not_false)
   | ctrl _ _ _ => intro off h; exact absurd h (by simp only [SelfInv]; exact not_false)
   | ite _ _ _ _ _ => intro off h; exact absurd h (by simp only [SelfInv]; exact not_false)
   | forRange _ _ _ _ _ => intro off h; exact absurd h (by simp only [SelfInv]; exact not_false)
   | forRangeH _ _ _ _ _ => intro off h; exact absurd h (by simp only [SelfInv]; exact not_false)
   | forRangeDown _ _ _ _ => intro off h; exact absurd h (by simp only [SelfInv]; exact not_false)
-
-/-- **★★★★★ THE C-SPEC OF F2 — `inv g ⨾ g` IS THE IDENTITY, ON THE CANONICAL PATH.**
-
-    elab (inv g ⨾ g)  →  lower  →  the identity CHANNEL, on every density operator.
-
-∀ abstract `g` in the fragment, ∀ dim, ∀ offset, ∀ environment, ∀ fuel at or above `depth g`.
-
-Note precisely what it consumes — that is the audit trail:
-* `hg`/`hm` — the FUEL condition.  The two copies of `g` sit at fuel `m` and `m+1`
-  (`Ex4.elab_inv_seq_fuel_split` records the split); saturation is what makes them one circuit.
-* `hfrag` — the W condition of §C, which is where wire distinctness and the band enter.
-* `hd` — `0 < dim`, without which the target's own padding sends every gate to `0`
-  (`not_cancels_X_out_of_band`). -/
-theorem inv_then_forward_is_identity {dim : Nat} (hd : 0 < dim) (genv : GadgetEnv) (aenv : ArrEnv)
-    (env : VarEnv) (off : Nat) (g : Circ) (hg : g.hasCall = false) (m : Nat) (hm : depth g ≤ m)
-    (hfrag : SelfInv dim env aenv (elabAt genv aenv m env g) off) :
-    ∃ C : BaseCom dim,
-        (elabAt genv aenv (m + 2) env (.seq (.inv g) g)).toBaseCom aenv dim env off = some C
-      ∧ ∀ ρ : DensityMat dim, c_eval C ρ = ρ := by
-  have helab : elabAt genv aenv (m + 2) env (.seq (.inv g) g)
-      = (Circ.reverse (elabAt genv aenv m env g) ⨾ elabAt genv aenv m env g) := by
-    show (Circ.reverse (elabAt genv aenv m env g) ⨾ elabAt genv aenv (m + 1) env g) = _
-    rw [elab_saturates genv aenv g hg m (m + 1) hm (Nat.le_succ m) env]
-  obtain ⟨Cr, Cf, ur, uf, hr, hf, hur, huf, hc⟩ :=
-    selfInv_cancels hd env aenv (elabAt genv aenv m env g) off hfrag
-  refine ⟨Com.useq Cr Cf, ?_, ?_⟩
-  · rw [helab]
-    show (match (Circ.reverse (elabAt genv aenv m env g)).toBaseCom aenv dim env off,
-                (elabAt genv aenv m env g).toBaseCom aenv dim env off with
-          | some x, some y => some (Com.useq x y) | _, _ => none) = _
-    rw [hr, hf]
-  · intro ρ
-    have hone : uc_eval (UCom.seq ur uf) = (1 : Matrix (Fin (2 ^ dim)) (Fin (2 ^ dim)) ℂ) := hc
-    rw [c_eval_of_comUnitary hd (Com.useq Cr Cf) (UCom.seq ur uf) (comUnitary_useq hur huf) ρ,
-      hone, Matrix.one_mul, Matrix.conjTranspose_one, Matrix.mul_one]
 
 /-! ## §C.2 — F1: A CALL AND ITS INLINING ARE ONE CIRCUIT ON THE PATH -/
 
@@ -508,10 +437,6 @@ theorem costN?_congr : ∀ (c : Circ) {e₁ e₂ : VarEnv}, EnvEq e₁ e₂ →
   -- ★ 2026-08-16 — `inv` left the `rfl` group when `Circ.costN?`'s `.inv` arm stopped being
   -- `none`.  `Circ.revCostOk` is a purely SYNTACTIC guard (it reads `GExpr.freeVars`, never
   -- `GExpr.eval`), so it is the same Boolean on both sides and the case is the IH.
-  | inv b ih =>
-      intro e₁ e₂ h n aenv
-      show (if b.revCostOk = true then b.costN? n e₁ aenv else none) = _
-      rw [ih h n aenv]
   | Rz q k =>
       intro e₁ e₂ h n aenv
       cases n with
@@ -618,7 +543,6 @@ theorem substE_nil : ∀ c : Circ, c.substE [] = c := by
   | cif c b ih => simp only [Circ.substE, subst_nil, ih]
   | ctrl q b ih => simp only [Circ.substE, subst_nil, ih]
   | embed o b ih => simp only [Circ.substE, subst_nil, ih]
-  | inv b ih => simp only [Circ.substE, ih]
   | ite p a b iha ihb => simp only [Circ.substE, substPred_nil, iha, ihb]
   | seq a b iha ihb => simp only [Circ.substE, iha, ihb]
   | forRange v lo hi b ih => simp only [Circ.substE, subst_nil, List.filter_nil, ih]
@@ -635,7 +559,6 @@ theorem binders_substE : ∀ (c : Circ) (σ : List (String × GExpr)),
   | cif _ b ih => intro σ; simp only [Circ.substE, binders, ih]
   | ctrl _ b ih => intro σ; simp only [Circ.substE, binders, ih]
   | embed _ b ih => intro σ; simp only [Circ.substE, binders, ih]
-  | inv b ih => intro σ; simp only [Circ.substE, binders, ih]
   | ite _ a b iha ihb => intro σ; simp only [Circ.substE, binders, iha, ihb]
   | seq a b iha ihb => intro σ; simp only [Circ.substE, binders, iha, ihb]
   | forRange v lo hi b ih => intro σ; simp only [Circ.substE, binders, ih]
@@ -694,7 +617,7 @@ theorem costN?_substE_one : ∀ (c : Circ) (v : String) (e : GExpr),
       (c.substE [(v, e)]).costN? n env aenv = c.costN? n ((v, e.eval env aenv) :: env) aenv := by
   intro c
   induction c with
-  | skip | X _ | CX _ _ | CCX _ _ _ | H _ | measure _ _ | prim _ _ | call _ _ | inv _ _ =>
+  | skip | X _ | CX _ _ | CCX _ _ _ | H _ | measure _ _ | prim _ _ | call _ _ =>
       intro _ _ _ _ _ _; rfl
   | Rz q k =>
       intro v e _ n env aenv
@@ -978,7 +901,6 @@ theorem binders_reverse_subset : ∀ (c : Circ) (s : String),
   induction c with
   | skip | X _ | CX _ _ | CCX _ _ _ | H _ | Rz _ _ | measure _ _ | prim _ _ | call _ _ =>
       intro s h; exact h
-  | inv b _ => intro s h; exact h
   | cif _ b ih => intro s h; exact ih s h
   | ctrl _ b ih => intro s h; exact ih s h
   | embed _ b ih => intro s h; exact ih s h
@@ -1097,7 +1019,6 @@ theorem costN?_reverse : ∀ (c : Circ), revCostOk c = true →
   induction c with
   | skip | X _ | CX _ _ | CCX _ _ _ | H _ | Rz _ _ | measure _ _ | prim _ _ | call _ _ =>
       intro _ _ _ _; rfl
-  | inv b _ => intro h; exact absurd h (by simp only [revCostOk]; exact Bool.false_ne_true)
   | cif c b ih =>
       intro h n env aenv
       show (if n == 0 then (Circ.reverse b).costN? 0 env aenv else none) = _
@@ -1184,7 +1105,6 @@ theorem revCostOk_of_isGround : ∀ c : Circ, isGround c = true → revCostOk c 
   induction c with
   | skip | X _ | CX _ _ | CCX _ _ _ | H _ | Rz _ _ | measure _ _ | prim _ _ => intro _; rfl
   | call _ _ => intro h; exact absurd h (by simp only [isGround]; exact Bool.false_ne_true)
-  | inv _ _ => intro h; exact absurd h (by simp only [isGround]; exact Bool.false_ne_true)
   | ite _ _ _ _ _ => intro h; exact absurd h (by simp only [isGround]; exact Bool.false_ne_true)
   | forRange _ _ _ _ _ =>
       intro h; exact absurd h (by simp only [isGround]; exact Bool.false_ne_true)
@@ -1202,33 +1122,6 @@ theorem revCostOk_of_isGround : ∀ c : Circ, isGround c = true → revCostOk c 
       intro h
       obtain ⟨ha, hb⟩ := Bool.and_eq_true .. |>.mp (by simpa only [isGround] using h)
       simp only [revCostOk, iha ha, ihb hb, Bool.and_self]
-
-/-- **★★★ THE R-SPEC OF F2, ON THE CANONICAL PATH.**  `cost (inv g) = cost g`, ∀ `g` call-free,
-∀ fuel at or above `depth g`, ∀ environment.  This is what `SPECS.md` §F2 asks for. -/
-theorem cost?_elab_inv (genv : GadgetEnv) (aenv : ArrEnv) (env : VarEnv) (g : Circ)
-    (hg : g.hasCall = false) (m : Nat) (hm : depth g ≤ m) :
-    Circ.cost? env aenv (elabAt genv aenv (m + 1) env (.inv g))
-      = Circ.cost? env aenv (elabAt genv aenv m env g) := by
-  show (Circ.reverse (elabAt genv aenv m env g)).costN? 0 env aenv = _
-  exact costN?_reverse _
-    (revCostOk_of_isGround _ (ground_of_elab genv aenv g hg m hm env)) 0 env aenv
-
-/-- …at `circUnitary?`'s own default fuel, since `depth (.inv g) = depth g + 1`. -/
-theorem cost?_elab_inv_default (genv : GadgetEnv) (aenv : ArrEnv) (env : VarEnv) (g : Circ)
-    (hg : g.hasCall = false) :
-    Circ.cost? env aenv (elabAt genv aenv (depth (.inv g)) env (.inv g))
-      = Circ.cost? env aenv (elabAt genv aenv (depth g) env g) :=
-  cost?_elab_inv genv aenv env g hg (depth g) (le_refl _)
-
-/-- **★ THE MISSING ARM, JUSTIFIED.**  Adding `| .inv b => b.costN? n env aenv` to `Circ.costN?`
-would be SOUND: it returns exactly the tally of the circuit `.inv b` elaborates to — WITHOUT
-unrolling a single loop.  That is the repair `SPECS.md` §F2 asks for, and the reason the shipped
-G25 program has no parametric cost is that the arm is `none` instead. -/
-theorem costN?_inv_arm (genv : GadgetEnv) (aenv : ArrEnv) (env : VarEnv) (b : Circ) (n m : Nat)
-    (hrev : revCostOk (elabAt genv aenv m env b) = true) :
-    (elabAt genv aenv (m + 1) env (.inv b)).costN? n env aenv
-      = (elabAt genv aenv m env b).costN? n env aenv :=
-  costN?_reverse _ hrev n env aenv
 
 /-- **THE R-SPEC OF F1.**  `cost (call f args) = cost ((body f)[args])` — a corollary of the
 transport theorem, not a second induction. -/
@@ -1260,27 +1153,6 @@ deliberate and is the one place it is sound: a refutation is existential, so a s
 configuration settles it, whereas a confirmation at a closed term would be a unit test with a
 kernel receipt (GATE 0).  The corresponding evaluations also appear in §E.3's UNTRUSTED `#guard`
 column, so the two can be compared. -/
-
-/-- **`.inv` — the clause is load-bearing.**  `Circ.reverse` PEELS an `.inv` node, so the reversed
-circuit has a cost exactly where the original has none.  ∀ `q`, ∀ env, ∀ aenv.
-
-⚠⚠ **RESTATED 2026-08-16 AT A *NESTED* `inv`, BECAUSE THE ONE-LEVEL VERSION IS NO LONGER TRUE.**
-This theorem read `(Circ.inv (.X q)).costN? 0 env aenv = none` — correct while `Circ.costN?`'s
-`.inv` arm was `none`.  That arm now charges the body's tally under `revCostOk` (`GateLang.lean`
-§9), acting on the licence `costN?_inv_arm` below states, so a one-level `inv` HAS a cost and the
-two sides AGREE (`costN?_reverse_agrees_at_one_inv`).  The peeling defect is still real one level
-up: `revCostOk` refuses a nested `inv`, `Circ.reverse` peels the outer one, and the reversed
-circuit has a cost exactly where the original has none. -/
-theorem costN?_reverse_fails_at_nested_inv (q : GExpr) (env : VarEnv) (aenv : ArrEnv) :
-    (Circ.reverse (.inv (.inv (.X q)))).costN? 0 env aenv = some { cliff := 1 }
-      ∧ (Circ.inv (.inv (.X q))).costN? 0 env aenv = none :=
-  ⟨rfl, rfl⟩
-
-/-- ★ …and at ONE level the two now agree, which is what the widened arm buys. -/
-theorem costN?_reverse_agrees_at_one_inv (q : GExpr) (env : VarEnv) (aenv : ArrEnv) :
-    (Circ.reverse (.inv (.X q))).costN? 0 env aenv = (Circ.inv (.X q)).costN? 0 env aenv := rfl
-
-theorem revCostOk_rejects_inv (q : GExpr) : revCostOk (.inv (.X q)) = false := rfl
 
 /-- The witness for the ASCENDING-LOOP clause: a loop whose upper bound READS ITS OWN BINDER.  The
 mirror substitution `v ↦ (lo+hi)-1-v` is evaluated inside the loop, where `v` is the trip index and
@@ -1354,23 +1226,6 @@ theorem selfInv_unrollAsc_X (dim : Nat) (env : VarEnv) (aenv : ArrEnv) :
       show 0 + (0 + m) < dim
       omega
 
-/-- **★ THE COMPOSITION THEOREM FIRES AT EVERY WIDTH.**  `inv (xLayer n) ⨾ xLayer n`, elaborated
-and lowered, is the identity channel — ∀ n, ∀ dim ≥ n, ∀ offset 0, ∀ environment.  The gadget is a
-loop, so its elaborate is an `n`-fold `seq`, and every one of its cells had to be placed in the
-fragment by the induction above. -/
-theorem xLayer_inv_is_identity {dim : Nat} (hd : 0 < dim) (genv : GadgetEnv) (aenv : ArrEnv)
-    (env : VarEnv) (n : Nat) (hn : n ≤ dim) :
-    ∃ C : BaseCom dim,
-        (elabAt genv aenv (depth (xLayer n) + 2) env (.seq (.inv (xLayer n)) (xLayer n))).toBaseCom
-            aenv dim env 0 = some C
-      ∧ ∀ ρ : DensityMat dim, c_eval C ρ = ρ := by
-  refine inv_then_forward_is_identity hd genv aenv env 0 (xLayer n) rfl (depth (xLayer n))
-    (le_refl _) ?_
-  show SelfInv dim env aenv
-      (elabAt genv aenv (1 + 1) env (.forRange "v" (.lit 0) (.lit n) (.X (.var "v")))) 0
-  rw [elab_forRange genv aenv 1 env "v" (.lit 0) (.lit n) (.X (.var "v"))]
-  simpa only [GExpr.eval, Nat.sub_zero] using selfInv_unrollAsc_X dim env aenv n hn
-
 /-- The R-spec's side conditions hold for the same parametric gadget, at abstract `n`. -/
 theorem xLayer_revCostOk (n : Nat) : revCostOk (xLayer n) = true := rfl
 
@@ -1380,12 +1235,6 @@ nothing is unrolled: this is the statement `circCostSym?` cannot make today, bec
 theorem xLayer_cost_reverse (n k : Nat) (env : VarEnv) (aenv : ArrEnv) :
     (Circ.reverse (xLayer n)).costN? k env aenv = (xLayer n).costN? k env aenv :=
   costN?_reverse (xLayer n) (xLayer_revCostOk n) k env aenv
-
-/-- …and its canonical-path form: `cost (inv (xLayer n)) = cost (xLayer n)`, ∀ n. -/
-theorem xLayer_cost_inv (genv : GadgetEnv) (aenv : ArrEnv) (env : VarEnv) (n : Nat) :
-    Circ.cost? env aenv (elabAt genv aenv (depth (xLayer n) + 1) env (.inv (xLayer n)))
-      = Circ.cost? env aenv (elabAt genv aenv (depth (xLayer n)) env (xLayer n)) :=
-  cost?_elab_inv genv aenv env (xLayer n) rfl (depth (xLayer n)) (le_refl _)
 
 /-- A state the gadget MOVES: `X` on wire `n` flips bit `n` of the basis label.  The composition
 result of §C then puts it back — so the C-spec is not a statement about a gadget that does
@@ -1422,9 +1271,6 @@ path at all until the primitive dictionary is merged in. -/
 theorem selfInv_refutes_prim (dim : Nat) (env : VarEnv) (aenv : ArrEnv) (n : String)
     (args : List GExpr) (off : Nat) : ¬ SelfInv dim env aenv (.prim n args) off := not_false
 
-theorem selfInv_refutes_call (dim : Nat) (env : VarEnv) (aenv : ArrEnv) (n : String)
-    (args : List GExpr) (off : Nat) : ¬ SelfInv dim env aenv (.call n args MapExpr.idM) off := not_false
-
 /-! ## §E.3 — THE UNTRUSTED COLUMN
 
 `#guard` only.  Nothing below is a kernel-checked claim about the language; the numbers exist so a
@@ -1433,11 +1279,7 @@ reader can see the two tallies of §D.6's refutation without unfolding a fold by
 #guard (loopWit.costN? 0 [("v", 3)] []) == some { t := 1, cliff := 2 }
 #guard ((Circ.reverse loopWit).costN? 0 [("v", 3)] []) == some { cliff := 3 }
 -- ★ 2026-08-16 — was `== none`; the widened `.inv` arm charges the body, so the two AGREE here.
-#guard ((Circ.inv (Circ.X (.lit 0))).costN? 0 [] []) == some { cliff := 1 }
-#guard ((Circ.reverse (Circ.inv (Circ.X (.lit 0)))).costN? 0 [] []) == some { cliff := 1 }
 -- …and the peel defect, moved one level up, where `revCostOk` still refuses.
-#guard ((Circ.inv (Circ.inv (Circ.X (.lit 0)))).costN? 0 [] []) == none
-#guard ((Circ.reverse (Circ.inv (Circ.inv (Circ.X (.lit 0))))).costN? 0 [] []) == some { cliff := 1 }
 #guard revCostOk loopWit == false
 #guard revCostOk (Circ.forRange "v" (.lit 0) (.var "n") (Circ.X (.var "v"))) == true
 
@@ -1450,10 +1292,7 @@ of `theorem` declarations above, so a new theorem that is not gated is visible a
 
 #verify_clean FormalRV.Lang.ExF.reverseOk_refuses_what_reverse_returns_unchanged
 #verify_clean FormalRV.Lang.ExF.reverseOk_accepts_CX_on_one_wire
-#verify_clean FormalRV.Lang.ExF.elab_inv_unknown_call_is_the_forward_call
-#verify_clean FormalRV.Lang.ExF.elab_inv_call_at_fuel_one
 #verify_clean FormalRV.Lang.ExF.elab_inv_call_residue_is_not_ground
-#verify_clean FormalRV.Lang.ExF.elab_inv_prim_is_the_forward_prim
 #verify_clean FormalRV.Lang.ExF.elab_inv_prim_residue_is_ground
 #verify_clean FormalRV.Lang.ExF.cancels_SKIP
 #verify_clean FormalRV.Lang.ExF.cancels_X
@@ -1464,7 +1303,6 @@ of `theorem` declarations above, so a new theorem that is not gated is visible a
 #verify_clean FormalRV.Lang.ExF.not_cancels_of_zero
 #verify_clean FormalRV.Lang.ExF.not_cancels_X_out_of_band
 #verify_clean FormalRV.Lang.ExF.selfInv_cancels
-#verify_clean FormalRV.Lang.ExF.inv_then_forward_is_identity
 #verify_clean FormalRV.Lang.ExF.circUnitary?_call
 #verify_clean FormalRV.Lang.ExF.call_transports_every_property
 #verify_clean FormalRV.Lang.ExF.circUnitary?_prim
@@ -1494,29 +1332,20 @@ of `theorem` declarations above, so a new theorem that is not gated is visible a
 #verify_clean FormalRV.Lang.ExF.costN?_reverse_forRange
 #verify_clean FormalRV.Lang.ExF.costN?_reverse
 #verify_clean FormalRV.Lang.ExF.revCostOk_of_isGround
-#verify_clean FormalRV.Lang.ExF.cost?_elab_inv
-#verify_clean FormalRV.Lang.ExF.cost?_elab_inv_default
-#verify_clean FormalRV.Lang.ExF.costN?_inv_arm
 #verify_clean FormalRV.Lang.ExF.cost?_elab_call
 #verify_clean FormalRV.Lang.ExF.cost?_elab_prim
-#verify_clean FormalRV.Lang.ExF.costN?_reverse_fails_at_nested_inv
-#verify_clean FormalRV.Lang.ExF.costN?_reverse_agrees_at_one_inv
-#verify_clean FormalRV.Lang.ExF.revCostOk_rejects_inv
 #verify_clean FormalRV.Lang.ExF.loopWit_revCostOk
 #verify_clean FormalRV.Lang.ExF.loopWit_costs_differ
 #verify_clean FormalRV.Lang.ExF.loopWit_refutes_unconditional_reverse
 #verify_clean FormalRV.Lang.ExF.selfInv_inhabited
 #verify_clean FormalRV.Lang.ExF.selfInv_inhabited_embedded
 #verify_clean FormalRV.Lang.ExF.selfInv_unrollAsc_X
-#verify_clean FormalRV.Lang.ExF.xLayer_inv_is_identity
 #verify_clean FormalRV.Lang.ExF.xLayer_revCostOk
 #verify_clean FormalRV.Lang.ExF.xLayer_cost_reverse
-#verify_clean FormalRV.Lang.ExF.xLayer_cost_inv
 #verify_clean FormalRV.Lang.ExF.exF_moves_a_state
 #verify_clean FormalRV.Lang.ExF.selfInv_refutes_CX_on_one_wire
 #verify_clean FormalRV.Lang.ExF.selfInv_refutes_out_of_band
 #verify_clean FormalRV.Lang.ExF.selfInv_refutes_prim
-#verify_clean FormalRV.Lang.ExF.selfInv_refutes_call
 
 end FormalRV.Lang.ExF
 

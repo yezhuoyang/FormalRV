@@ -174,7 +174,6 @@ noncomputable def toBaseComFF (aenv : ArrEnv) (dim : Nat) (recBase : Nat) :
           | _, _ => none)
         (some Com.cskip)
   | .call _ _ _,  _,   _   => none
-  | .inv _,     _,   _   => none
   | .prim _ _,  _,   _   => none
 
 /-! ## §2. ANCHORS — the two changed arms, by `rfl`
@@ -533,7 +532,6 @@ theorem lowerReady_soundFF (aenv : ArrEnv) (dim recBase : Nat) :
         (fun k => (Option.some_get (hs k)).symm)]
       rfl
   | call _ _ => intro hlr; exact absurd hlr (by simp [lowerReady])
-  | inv _ _ => intro hlr; exact absurd hlr (by simp [lowerReady])
   | prim _ _ => intro hlr; exact absurd hlr (by simp [lowerReady])
 
 #verify_clean FormalRV.Shor.ProgramAdapters.CircBaseComFF.lowerReady_soundFF
@@ -645,7 +643,7 @@ adaptive `if …mx_rz(): lookup ; compare ; release` from ordinary measure-and-r
 /-- Does this circuit contain a Toffoli anywhere? -/
 def hasToffoli : Circ → Bool
   | .CCX _ _ _ => true
-  | .cif _ b | .ctrl _ b | .embed _ b | .inv b => hasToffoli b
+  | .cif _ b | .ctrl _ b | .embed _ b => hasToffoli b
   | .ite _ a b | .seq a b => hasToffoli a || hasToffoli b
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => hasToffoli b
   | _ => false
@@ -654,7 +652,7 @@ def hasToffoli : Circ → Bool
     reversible arithmetic (detected by a `CCX`) rather than a correction? -/
 def hasComputeBodiedCif : Circ → Bool
   | .cif _ b => hasToffoli b || hasComputeBodiedCif b
-  | .ctrl _ b | .embed _ b | .inv b => hasComputeBodiedCif b
+  | .ctrl _ b | .embed _ b => hasComputeBodiedCif b
   | .ite _ a b | .seq a b => hasComputeBodiedCif a || hasComputeBodiedCif b
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => hasComputeBodiedCif b
   | _ => false

@@ -71,7 +71,7 @@ def events (off : Nat) : Circ → List Ev
   | .embed o b => events (off + eL o) b
   | .seq a b => events off a ++ events off b
   | .ite _ a b => events off a ++ events off b
-  | .ctrl _ b | .inv b => events off b
+  | .ctrl _ b => events off b
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => events off b
   | _ => []
 
@@ -86,7 +86,7 @@ def embedOffsets : Circ → List GExpr
   | .embed o b => o :: embedOffsets b
   | .seq a b => embedOffsets a ++ embedOffsets b
   | .ite _ a b => embedOffsets a ++ embedOffsets b
-  | .cif _ b | .ctrl _ b | .inv b => embedOffsets b
+  | .cif _ b | .ctrl _ b => embedOffsets b
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => embedOffsets b
   | _ => []
 
@@ -140,7 +140,7 @@ def measAt (off : Nat) : Circ → List (Nat × Nat)
   | .embed o b => measAt (off + eL o) b
   | .seq a b => measAt off a ++ measAt off b
   | .ite _ a b => measAt off a ++ measAt off b
-  | .cif _ b | .ctrl _ b | .inv b => measAt off b
+  | .cif _ b | .ctrl _ b => measAt off b
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => measAt off b
   | _ => []
 

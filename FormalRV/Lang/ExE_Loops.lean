@@ -1117,7 +1117,6 @@ def cellsOf (aenv : ArrEnv) : Circ → VarEnv → Option (List (List Nat))
         (some [])
   | .call _ _ _,    _   => none
   | .prim _ _,    _   => none
-  | .inv _,       _   => none
 
 /-- **THE DEPTH OF A CIRCUIT** — `Circ → Option Nat`.  The R-spec's depth column, on the canonical
 resource path: elaborate first, then schedule. -/

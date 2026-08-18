@@ -24,7 +24,7 @@
   | `for k = n-1 down to 0 do`  | `for n > k >= 0:`          | descending, and it READS descending |
   | `at offset m:`              | `@ shift(m):`              | `embed` IS the shift map (`Lang/EmbedIsAMap.lean`) — same notation as a placed call |
   | `controlled by qubit q:`    | `ctrl q:`                  | |
-  | `reverse:`                  | `inv:`                     | |
+  | `reverse:` / `inv:`         | `uncompute g(…) @ m(…)`    | ★ reversal is a modifier on a CALL, not a block: the direction rides on the callee's NAME and so is resolved where the body arrives |
   | `unless p:`                 | `if not p:`                | one compile-time conditional form, with a real `not` |
   | `if c[q]:`                  | `when q:`                  | ★ `when` is the RUNTIME branch; `if` is the COMPILE-TIME one.  They no longer share a keyword |
   | `measure(q) → c[k]`         | `measure q`                | ★★ see §C — the record index is no longer WRITABLE |
@@ -325,8 +325,17 @@ where
       -- `ctrl q:` — quantum control.
       if head.startsWith "ctrl " then
         return (Circ.ctrl (← parseExpr (drp head 5)) inner, rem)
-      -- `inv:` — run the block backwards.
-      if head == "inv" then return (Circ.inv inner, rem)
+      -- ★★★ `inv:` IS GONE, AND SO IS THE BLOCK FORM.  Reversal is now a property of a CALL
+      -- (`uncompute g(...) @ m(...)`, below), for two reasons that are not stylistic:
+      --   (1) `Circ.reverseD` cannot produce the adjoint of an `Rz` — the sign in
+      --       `diag(1, e^{−iπ/2^k})` is fixed — so a reversed region must be CHECKED
+      --       `reverseOk`.  On a call the checker can do that: it knows the callee and can
+      --       close over its body transitively.  On an arbitrary block it could too, but
+      --       the block form had no need to exist once the call form did.
+      --   (2) an `inv:` block reversed SOURCE; a reversed call reverses the INLINED body,
+      --       which is the only order that gets a nested call's direction right.
+      if head == "inv" then
+        throw "`inv:` is gone — reverse a CALL instead: `uncompute g(args) @ m(args)`"
       -- `@ shift(e):` — a PLACED BLOCK.  Only `shift` is expressible: `Circ.embed` is a
       -- translation and nothing else, which `Lang/EmbedIsAMap.lean`'s `MapTranslatesBy` is
       -- exactly the statement of.  A `table`/permutation map on a block is REFUSED rather than
@@ -389,11 +398,23 @@ where
     if let some k := (t.splitOn " @ ")[1]? then
       let callPart := ((t.splitOn " @ ")[0]!).trim
       let m ← useMap maps k
+      -- ★★★ `uncompute g(args) @ m(args)` — THE CALL, RUN BACKWARDS.  This is the ONLY way to
+      -- reverse anything, and it is a modifier on a CALL rather than a block or a node because
+      -- the direction then rides on the callee's NAME (`!rev!g`) and is resolved where the body
+      -- arrives.  See `GateLang.lean` §7c for why that ordering is the only correct one.
+      let (callPart, rev) :=
+        if callPart.startsWith "uncompute " then ((drp callPart 10).trim, true)
+        else (callPart, false)
       match callPart.splitOn "(" with
       | nm :: restParts =>
           let inside := drpR (String.intercalate "(" restParts) 1
-          return (Circ.call nm.trim (← argsOf inside) m, rest)
+          let nm := nm.trim
+          if rev then return (Circ.callRev nm (← argsOf inside) m, rest)
+          return (Circ.call nm (← argsOf inside) m, rest)
       | _ => throw s!"malformed placed call: {t}"
+    -- `uncompute` without a placement is the same refusal as a bare call, said precisely.
+    if t.startsWith "uncompute " then
+      throw s!"`uncompute` needs a placement too — write `uncompute g(…) @ <map>(…)`: {t}"
     if t.endsWith ")" then
       match t.splitOn "(" with
       | nm :: restParts =>
@@ -538,7 +559,7 @@ partial def parseFile (src : String) : Except String ProgFile := do
 partial def embedSites : Circ → Nat
   | .embed _ b            => 1 + embedSites b
   | .seq a b | .ite _ a b => embedSites a + embedSites b
-  | .cif _ b | .ctrl _ b | .inv b => embedSites b
+  | .cif _ b | .ctrl _ b => embedSites b
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => embedSites b
   | _                     => 0
 
@@ -546,7 +567,7 @@ partial def embedSites : Circ → Nat
 def measSites : Circ → Nat
   | .measure _ _ => 1
   | .seq a b | .ite _ a b => measSites a + measSites b
-  | .cif _ b | .ctrl _ b | .embed _ b | .inv b => measSites b
+  | .cif _ b | .ctrl _ b | .embed _ b => measSites b
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => measSites b
   | _ => 0
 
@@ -565,7 +586,7 @@ partial def wireExprsB (bs : List (String × GExpr)) : Circ → List (List (Stri
   | .measure q c => [(bs, q), (bs, c)]
   | .cif c b => (bs, c) :: wireExprsB bs b
   | .ctrl c b => (bs, c) :: wireExprsB bs b
-  | .embed _ b | .inv b => wireExprsB bs b
+  | .embed _ b => wireExprsB bs b
   | .seq a b | .ite _ a b => wireExprsB bs a ++ wireExprsB bs b
   | .forRange v _ hi b | .forRangeH v _ hi b => wireExprsB (bs ++ [(v, hi)]) b
   | .forRangeDown v hi b => wireExprsB (bs ++ [(v, hi)]) b
@@ -578,7 +599,7 @@ def wireExprs (c : Circ) : List GExpr := (wireExprsB [] c).map Prod.snd
 /-- Gadget names a term calls. -/
 partial def callsOf : Circ → List String
   | .call n _ _ => [n]
-  | .cif _ b | .ctrl _ b | .embed _ b | .inv b => callsOf b
+  | .cif _ b | .ctrl _ b | .embed _ b => callsOf b
   | .seq a b | .ite _ a b => callsOf a ++ callsOf b
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => callsOf b
   | _ => []
@@ -586,10 +607,29 @@ partial def callsOf : Circ → List String
 /-- Calls, with the argument count and the PLACEMENT at each site. -/
 partial def callSites : Circ → List (String × Nat × MapExpr)
   | .call n args m => [(n, args.length, m)]
-  | .cif _ b | .ctrl _ b | .embed _ b | .inv b => callSites b
+  | .cif _ b | .ctrl _ b | .embed _ b => callSites b
   | .seq a b | .ite _ a b => callSites a ++ callSites b
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => callSites b
   | _ => []
+
+/-- ★★★ **IS THIS GADGET REVERSIBLE, TRANSITIVELY?**  `Circ.reverseOk` answers it for one body;
+    a body that CALLS is only as reversible as everything it reaches, so this closes over the
+    call graph.  `fuel` bounds the walk — a cyclic gadget set returns `false` rather than
+    diverging, which is the safe direction (it refuses an `uncompute`, it does not admit one).
+
+    ⚠ THIS IS THE OBLIGATION `Circ.inv` COULD NOT DISCHARGE.  As a node it sat over an arbitrary
+    term; deciding `reverseOk` for it meant deciding what that term would BECOME after
+    instantiation at a symbolic `n`, which no traversal can do.  As a modifier on a CALL the
+    question is finite and local: name the callee, close over the graph, decide. -/
+partial def reverseClosureOk (gs : List GadgetDecl) : Nat → String → Bool
+  | 0, _ => false
+  | fuel + 1, nm =>
+      match gs.find? (fun d => d.name == nm) with
+      | none   => false
+      | some d =>
+          d.body.reverseDOk
+            && (callsOf d.body).all (fun c =>
+                 reverseClosureOk gs fuel (if isRev c then dropRev c else c))
 
 /-- A residual well-formedness obligation the checker could NOT decide.  Returned as DATA, never
     assumed: `holds` is the `Prop` it stands for, so a later lane can discharge it. -/
@@ -642,6 +682,13 @@ inductive Err where
       and a silent `0` on a body that measures is exactly the missing declaration this field
       exists to make impossible. -/
   | undeclaredRecords (gadget : String) (sites : Nat)
+  /-- ★★★ An `uncompute` whose callee is NOT REVERSIBLE.  `Circ.reverseD` leaves an `Rz`
+      exactly as it found it, and `Rz q k` denotes `diag(1, e^{−iπ/2^k})` — a FIXED sign whose
+      conjugate no `Rz` expresses.  So a reversed region containing one is silently the wrong
+      circuit.  This is the obligation the deleted `Circ.inv` node could never discharge: it sat
+      over an arbitrary term whose eventual content was unknown at a symbolic `n`, whereas a
+      reversed CALL names its callee and the closure is decidable HERE. -/
+  | irreversible (site : String) (callee : String)
   deriving Repr, DecidableEq
 
 def Err.pretty : Err → String
@@ -654,6 +701,8 @@ def Err.pretty : Err → String
          on the gadget, or `records <expr>` on the program"
   | .wireOutOfWidth g w wd wv dv =>
       s!"gadget `{g}`: wire {w.pretty} = {wv} is not below the declared width {wd.pretty} = {dv}"
+  | .irreversible s c =>
+      s!"{s}: `uncompute {c}(…)` — `{c}` is not reversible (it, or something it calls, contains          an `Rz`, whose adjoint no `Rz` denotes)"
 
 /-- Is this expression closed (no variables, no array reads)? -/
 private def closedE (e : GExpr) : Bool := (e.freeVars []).isEmpty && e.arrSyms.isEmpty
@@ -779,11 +828,22 @@ def checkFile (f : ProgFile) : Except Err CheckReport := do
       ++ [("program", f.qubits, f.records, f.prog)]
   for (nm, w, cw, body) in units do
     -- (1) calls: the callee must exist, at the right arity, and the PLACEMENT is tallied
-    for (callee, got, m) in callSites body do
+    for (callee0, got, m) in callSites body do
+      -- ★ a REVERSED call (`uncompute g(…)`) names `!rev!g`; it resolves against `g`.
+      let callee := if isRev callee0 then dropRev callee0 else callee0
       match defined.find? (fun p => p.1 == callee) with
       | none => throw (.unknownGadget nm callee)
       | some (_, expected) =>
           if expected != got then throw (.gadgetArity nm callee expected got)
+      -- ★★★ AND THIS IS THE CHECK `Circ.inv` COULD NOT HAVE.  `Circ.reverseD` cannot produce the
+      -- adjoint of an `Rz`: `diag(1, e^{−iπ/2^k})` has a FIXED sign and no `Rz` denotes its
+      -- conjugate, so reversing a region containing one silently yields the WRONG circuit.
+      -- `Circ.reverseOk` says so, and at a CALL the checker can close over the callee's body
+      -- TRANSITIVELY — which is precisely what an `inv` node over an arbitrary term could not do,
+      -- because at a symbolic `n` it could not know what the term would become.
+      if isRev callee0 then
+        if !(reverseClosureOk f.gadgets 32 callee) then
+          throw (.irreversible nm callee)
       if m.isId then atId := atId + 1 else placed := placed + 1
     blocks := blocks + embedSites body
     -- (2) records: a body that measures must DECLARE a classical width, and a closed declaration
@@ -834,7 +894,6 @@ def nSeq : Circ → Circ
   | .cif c b => .cif c (nSeq b)
   | .ctrl c b => .ctrl c (nSeq b)
   | .embed o b => .embed o (nSeq b)
-  | .inv b => .inv (nSeq b)
   | .ite p a b => .ite p (nSeq a) (nSeq b)
   | .forRange v lo hi b => .forRange v lo hi (nSeq b)
   | .forRangeH v lo hi b => .forRangeH v lo hi (nSeq b)

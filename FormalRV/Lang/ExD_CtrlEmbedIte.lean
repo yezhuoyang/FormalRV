@@ -702,7 +702,6 @@ theorem toBaseCom_acts_as_gate {dim : Nat} (hd : 0 < dim) (aenv : ArrEnv) (env :
   | forRange v lo hi b _ => intro off g hgr _ _; exact absurd hgr (by simp [isGround])
   | forRangeH v lo hi b _ => intro off g hgr _ _; exact absurd hgr (by simp [isGround])
   | forRangeDown v hi b _ => intro off g hgr _ _; exact absurd hgr (by simp [isGround])
-  | inv b _ => intro off g hgr _ _; exact absurd hgr (by simp [isGround])
 
 /-- The one-call form of the bridge: `circUnitary?` (the shipped entry point) succeeds and its
 unitary has the `Gate`'s basis action. -/
@@ -1304,7 +1303,6 @@ theorem ctrl_R_depth_shares_the_control (env : VarEnv) (aenv : ArrEnv) :
   | forRange v lo hi b _ => intro off ctrls deps w ops hgr; exact absurd hgr (by simp [isGround])
   | forRangeH v lo hi b _ => intro off ctrls deps w ops hgr; exact absurd hgr (by simp [isGround])
   | forRangeDown v hi b _ => intro off ctrls deps w ops hgr; exact absurd hgr (by simp [isGround])
-  | inv b _ => intro off ctrls deps w ops hgr; exact absurd hgr (by simp [isGround])
 
 /-- **THE HEADLINE FORM.**  Every operation of `ctrl q b` touches wire `off + q` — so a controlled
 block has NO two operations that can share a layer. -/

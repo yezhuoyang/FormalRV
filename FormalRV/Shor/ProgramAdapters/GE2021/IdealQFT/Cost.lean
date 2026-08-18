@@ -236,7 +236,7 @@ schedule and no program -- so any other `Circ` development can reuse them. -/
 /-- No `.measure` node anywhere in the AST. -/
 def measFree : Circ -> Bool
   | .measure _ _ => false
-  | .cif _ b | .ctrl _ b | .embed _ b | .inv b => measFree b
+  | .cif _ b | .ctrl _ b | .embed _ b => measFree b
   | .ite _ a b | .seq a b => measFree a && measFree b
   | .forRange _ _ _ b | .forRangeH _ _ _ b => measFree b
   | .forRangeDown _ _ b => measFree b
@@ -377,7 +377,6 @@ theorem costN_meas_zero : forall (c : Circ), measFree c = true ->
       intro hm n env aenv x h
       exact foldl_meas_zero _ (fun k y hy => ih hm n _ aenv y hy) _ _
         (fun y hy => by injection hy with hy; subst hy; rfl) x h
-  | inv b ih => intro _ _ _ _ _ h; simp [Circ.costN?] at h
 
 /-- The coherent read contains no measurement node. -/
 theorem idealRead_is_measurement_free : measFree idealReadBody = true := rfl

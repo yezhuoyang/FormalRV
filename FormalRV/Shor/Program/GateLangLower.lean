@@ -48,7 +48,6 @@ open FormalRV.BQAlgo (Gate.toUCom)
     emit nothing).  (Unlike `toGate?`, `H`/`Rz`/`measure`/`cif` are all in range here.) -/
 def Circ.comReady : Circ → Bool
   | .call _ _ _       => false
-  | .inv _            => false
   | .prim _ _         => false
   | .cif _ b | .ctrl _ b | .embed _ b => b.comReady
   | .ite _ a b | .seq a b => a.comReady && b.comReady
@@ -181,7 +180,6 @@ noncomputable def Circ.toBaseCom (aenv : ArrEnv) (dim : Nat) :
           | _, _ => none)
         (some Com.cskip)
   | .call _ _ _, _,  _   => none
-  | .inv _,     _,   _   => none
   -- a NAMED unitary has no `BaseCom` body; refuse rather than emit nothing
   | .prim _ _,  _,   _   => none
 

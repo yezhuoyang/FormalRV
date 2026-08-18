@@ -105,7 +105,6 @@ def ground : Circ → Bool
   | .prim _ args                 => args.all isLitE
   | .call _ _ _                    => false
   | .ite _ _ _                   => false
-  | .inv _                       => false
   | .forRange _ _ _ _            => false
   | .forRangeH _ _ _ _           => false
   | .forRangeDown _ _ _          => false
@@ -115,7 +114,7 @@ def ground : Circ → Bool
 def depth : Circ → Nat
   | .skip | .X _ | .CX _ _ | .CCX _ _ _ | .H _ | .Rz _ _ | .measure _ _
   | .prim _ _ | .call _ _ _        => 0
-  | .cif _ b | .ctrl _ b | .embed _ b | .inv b => depth b + 1
+  | .cif _ b | .ctrl _ b | .embed _ b => depth b + 1
   | .ite _ a b | .seq a b        => max (depth a) (depth b) + 1
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => depth b + 1
 
@@ -243,7 +242,6 @@ theorem ground_arrSyms : ∀ (c : Circ), ground c = true → c.arrSyms = [] := b
       exact flatten_arrSyms_nil args h
   | call n args => intro h; simp [ground] at h
   | ite p a b _ _ => intro h; simp [ground] at h
-  | inv b _ => intro h; simp [ground] at h
   | forRange v lo hi b _ => intro h; simp [ground] at h
   | forRangeH v lo hi b _ => intro h; simp [ground] at h
   | forRangeDown v hi b _ => intro h; simp [ground] at h
@@ -309,7 +307,6 @@ theorem ground_freeVars : ∀ (c : Circ), ground c = true →
       exact flatten_freeVars_nil args h bound
   | call n args => intro h; simp [ground] at h
   | ite p a b _ _ => intro h; simp [ground] at h
-  | inv b _ => intro h; simp [ground] at h
   | forRange v lo hi b _ => intro h; simp [ground] at h
   | forRangeH v lo hi b _ => intro h; simp [ground] at h
   | forRangeDown v hi b _ => intro h; simp [ground] at h
@@ -335,7 +332,6 @@ theorem applyNat_env_congr : ∀ (c : Circ), ground c = true →
   | cif c b _ => intro _ _ _ _; rfl
   | prim n args => intro _ _ _ _; rfl
   | call n args => intro _ _ _ _; rfl
-  | inv b _ => intro _ _ _ _; rfl
   | X q =>
       intro h env env' f
       show setBit f (q.eval env) (!(f (q.eval env))) = setBit f (q.eval env') (!(f (q.eval env')))
@@ -420,7 +416,6 @@ theorem ground_reverse : ∀ (c : Circ), ground c = true → ground (Circ.revers
       exact ⟨ihb h.2, iha h.1⟩
   | call n args => intro h; simp [ground] at h
   | ite p a b _ _ => intro h; simp [ground] at h
-  | inv b _ => intro h; simp [ground] at h
   | forRange v lo hi b _ => intro h; simp [ground] at h
   | forRangeH v lo hi b _ => intro h; simp [ground] at h
   | forRangeDown v hi b _ => intro h; simp [ground] at h
@@ -500,10 +495,6 @@ theorem ground_instantiate (genv : GadgetEnv) (aenv : ArrEnv) :
             ground (Circ.instantiate genv aenv n env b)) = true
           simp only [isLitE, Bool.true_and]
           exact ih b hcall hd' env
-      | inv b =>
-          have hd' : depth b < n := Nat.lt_of_succ_lt_succ hd
-          show ground (Circ.reverse (Circ.instantiate genv aenv n env b)) = true
-          exact ground_reverse _ (ih b hcall hd' env)
       | seq a b =>
           simp only [Circ.hasCall, Bool.or_eq_false_iff] at hcall
           have hda : depth a < n :=
@@ -766,7 +757,6 @@ theorem depth_substE : ∀ (c : Circ) (σ : List (String × GExpr)), depth (c.su
   | cif c b ih => intro σ; show depth (b.substE σ) + 1 = depth b + 1; rw [ih]
   | ctrl c b ih => intro σ; show depth (b.substE σ) + 1 = depth b + 1; rw [ih]
   | embed c b ih => intro σ; show depth (b.substE σ) + 1 = depth b + 1; rw [ih]
-  | inv b ih => intro σ; show depth (b.substE σ) + 1 = depth b + 1; rw [ih]
   | seq a b iha ihb =>
       intro σ
       show max (depth (a.substE σ)) (depth (b.substE σ)) + 1 = max (depth a) (depth b) + 1
@@ -810,7 +800,6 @@ theorem basisDefined_hasCall : ∀ (c : Circ), c.basisDefined = true → c.hasCa
   | CCX a b c => intro _; rfl
   | prim n args => intro h; simp [Circ.basisDefined] at h
   | call n args => intro h; simp [Circ.basisDefined] at h
-  | inv b _ => intro h; simp [Circ.basisDefined] at h
   | cif c b ih => intro h; exact ih h
   | ctrl c b ih => intro h; exact ih h
   | embed c b ih => intro h; exact ih h
@@ -847,7 +836,6 @@ theorem applyNat_instantiate_eq (genv : GadgetEnv) (aenv : ArrEnv) :
       | H q => simp [Circ.basisDefined] at hb
       | prim m args => simp [Circ.basisDefined] at hb
       | call m args => simp [Circ.basisDefined] at hb
-      | inv b => simp [Circ.basisDefined] at hb
       | Rz a b => rfl
       | measure a b => rfl
       | cif c b => rfl
@@ -964,7 +952,6 @@ survives `instantiate`, which is what a frame argument about a released band nee
 def inert : Circ → Bool
   | .skip | .H _ | .Rz _ _ | .measure _ _ | .cif _ _ | .prim _ _ => true
   | .call _ _ _ => false
-  | .inv _ => false        -- `instantiate` reverses through `substE`; excluded rather than proved
   | .X _ | .CX _ _ | .CCX _ _ _ => false
   | .ctrl _ b | .embed _ b => inert b
   | .seq a b | .ite _ a b => inert a && inert b
@@ -988,7 +975,6 @@ theorem applyNat_inert : ∀ (c : Circ), inert c = true →
   | measure q c => intro _ _ _; rfl
   | cif c b _ => intro _ _ _; rfl
   | prim n args => intro _ _ _; rfl
-  | inv b _ => intro _ _ _; rfl
   | X q => intro h; simp only [inert] at h; exact absurd h (by simp)
   | CX a b => intro h; simp [inert] at h
   | CCX a b c => intro h; simp [inert] at h
@@ -1079,7 +1065,6 @@ theorem inert_instantiate (genv : GadgetEnv) (aenv : ArrEnv) :
       | embed c b =>
           show (inert (Circ.instantiate genv aenv n env b)) = true
           exact ih b h env
-      | inv b => simp [inert] at h
       | seq a b =>
           simp only [inert, Bool.and_eq_true] at h
           show (inert (Circ.instantiate genv aenv n env a) &&
@@ -1133,7 +1118,6 @@ theorem hasCall_false_of_noCall : ∀ (c : Circ), c.noCall = true → c.hasCall 
   | CCX a b c => intro _; rfl
   | prim n args => intro _; rfl
   | call n args => intro h; simp [Circ.noCall] at h
-  | inv b _ => intro h; simp [Circ.noCall] at h
   | cif c b ih => intro h; exact ih h
   | ctrl c b ih => intro h; exact ih h
   | embed c b ih => intro h; exact ih h
@@ -1163,7 +1147,6 @@ theorem denote_env_congr : ∀ (c : Circ), ground c = true →
   | Rz q k => intro _ _ _ _ _; rfl
   | prim n args => intro _ _ _ _ _; rfl
   | call n args => intro _ _ _ _ _; rfl
-  | inv b _ => intro _ _ _ _ _; rfl
   | X q =>
       intro h env env' aenv s
       show (fun j => if j = q.eval env aenv then !(s.1 (q.eval env aenv)) else s.1 j, s.2) = _
@@ -1250,7 +1233,6 @@ theorem denote_instantiate_eq (genv : GadgetEnv) (aenv : ArrEnv) :
       | CX a b => rfl
       | CCX a b c => rfl
       | call m args => simp [Circ.noCall] at hnc
-      | inv b => simp [Circ.noCall] at hnc
       | cif c b =>
           show (if s.2 ((GExpr.lit (c.eval env aenv)).eval env aenv)
                 then Circ.denote env aenv (Circ.instantiate genv aenv n env b) s else s) = _

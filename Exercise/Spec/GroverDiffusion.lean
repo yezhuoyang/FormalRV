@@ -395,8 +395,8 @@ theorem mcz_chain_arm {dim : Nat} (aenv : ArrEnv) (env envL : VarEnv) (fu off : 
           ⨾ Circ.ctrl (((GExpr.lit (ancE.eval env aenv)).add
                 (GExpr.lit (nE.eval env aenv))).sub (.lit 3))
               (Circ.Z ((GExpr.lit (nE.eval env aenv)).sub (.lit 1)))
-          ⨾ Circ.inv (Circ.call "andChain"
-              [.lit (nE.eval env aenv), .lit (ancE.eval env aenv)] MapExpr.idM))
+          ⨾ Circ.callRev "andChain"
+              [.lit (nE.eval env aenv), .lit (ancE.eval env aenv)] MapExpr.idM)
         (Circ.CZ (.lit 0) (.lit 1)))).toBaseCom aenv dim envL off) = _
     rw [FormalRV.Lang.elab_ite, if_pos hbr]
     show ((elabAt groverGenv aenv (fu + 5 + 1 + 1) env
@@ -404,15 +404,16 @@ theorem mcz_chain_arm {dim : Nat} (aenv : ArrEnv) (env envL : VarEnv) (fu off : 
         ⨾ Circ.ctrl (((GExpr.lit (ancE.eval env aenv)).add
               (GExpr.lit (nE.eval env aenv))).sub (.lit 3))
             (Circ.Z ((GExpr.lit (nE.eval env aenv)).sub (.lit 1)))
-        ⨾ Circ.inv (Circ.call "andChain"
-            [.lit (nE.eval env aenv), .lit (ancE.eval env aenv)] MapExpr.idM))).toBaseCom
+        ⨾ Circ.callRev "andChain"
+            [.lit (nE.eval env aenv), .lit (ancE.eval env aenv)] MapExpr.idM)).toBaseCom
               aenv dim envL off) = _
     rw [FormalRV.Lang.elab_seq, FormalRV.Lang.elab_seq]
     refine Exercise.Spec.lower_seq_eq aenv
       (andChain_lowered_eq aenv env envL (fu + 2) off _ _) ?_
     refine Exercise.Spec.lower_seq_eq aenv hkicklow ?_
-    rw [FormalRV.Lang.elab_inv]
-    exact andChain_reverse_lowered_eq aenv env envL fu off _ _
+    -- ⚠ FUEL SHIFTED BY ONE — see `GroverDepth.mcz_supports_chain`.
+    rw [FormalRV.Lang.elab_callRev groverGenv aenv _ env rfl]
+    exact andChain_reverse_lowered_eq aenv env envL (fu + 1) off _ _
 
 theorem mcz_cz_arm {dim : Nat} (aenv : ArrEnv) (env envL : VarEnv) (fu off : Nat)
     (nE ancE : GExpr) (hn : nE.eval env aenv - 2 = 0) :
@@ -439,8 +440,8 @@ theorem mcz_cz_arm {dim : Nat} (aenv : ArrEnv) (env envL : VarEnv) (fu off : Nat
           ⨾ Circ.ctrl (((GExpr.lit (ancE.eval env aenv)).add
                 (GExpr.lit (nE.eval env aenv))).sub (.lit 3))
               (Circ.Z ((GExpr.lit (nE.eval env aenv)).sub (.lit 1)))
-          ⨾ Circ.inv (Circ.call "andChain"
-              [.lit (nE.eval env aenv), .lit (ancE.eval env aenv)] MapExpr.idM))
+          ⨾ Circ.callRev "andChain"
+              [.lit (nE.eval env aenv), .lit (ancE.eval env aenv)] MapExpr.idM)
         (Circ.CZ (.lit 0) (.lit 1)))).toBaseCom aenv dim envL off) = _
     rw [FormalRV.Lang.elab_ite, if_neg hbr]
     exact kick_lowered_eq (dim := dim) aenv env envL (fu + 5) off (GExpr.lit 0) (GExpr.lit 1)

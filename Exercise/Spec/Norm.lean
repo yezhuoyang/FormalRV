@@ -103,7 +103,6 @@ def loopsRun (aenv : ArrEnv) : VarEnv → Circ → Bool
   | env, .cif _ b => loopsRun aenv env b
   | env, .ctrl _ b => loopsRun aenv env b
   | env, .embed _ b => loopsRun aenv env b
-  | env, .inv b => loopsRun aenv env b
   | _, _ => true
 
 /-- **★ A GROUND CIRCUIT HAS NO LOOP TO RUN.**  `loopsRun` inspects the three `forRange`
@@ -128,7 +127,6 @@ theorem loopsRun_of_isGround :
   | forRange _ _ _ _ _ => intro h; exact absurd h (by simp [FormalRV.Lang.isGround])
   | forRangeH _ _ _ _ _ => intro h; exact absurd h (by simp [FormalRV.Lang.isGround])
   | forRangeDown _ _ _ _ => intro h; exact absurd h (by simp [FormalRV.Lang.isGround])
-  | inv _ _ => intro h; exact absurd h (by simp [FormalRV.Lang.isGround])
   | cif _ b ih =>
       intro h aenv env
       exact ih ((by simpa [FormalRV.Lang.isGround] using h : _ ∧ _).2) aenv env
@@ -175,7 +173,7 @@ is a completion of an existing guard, not a tenth one. -/
 def ctrlFree : Circ → Bool
   | .ctrl _ (.Rz _ _) => true
   | .ctrl _ _ => false
-  | .cif _ b | .embed _ b | .inv b => ctrlFree b
+  | .cif _ b | .embed _ b => ctrlFree b
   | .ite _ a b | .seq a b => ctrlFree a && ctrlFree b
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => ctrlFree b
   | .skip | .X _ | .CX _ _ | .CCX _ _ _ | .H _ | .Rz _ _ | .measure _ _
@@ -259,7 +257,6 @@ theorem toBaseCom_isSome_of_comReady_ctrlFree {dim : Nat} (aenv : ArrEnv) :
   | skip | X _ | CX _ _ | CCX _ _ _ | H _ | Rz _ _ | measure _ _ => intro _ _ _ _; rfl
   -- the three `comReady` refuses, and the one it MISSES: all by hypothesis, none by a catch-all
   | call _ _ _ => intro h; exact absurd h (by simp [Circ.comReady])
-  | inv _ _ => intro h; exact absurd h (by simp [Circ.comReady])
   | prim _ _ => intro h; exact absurd h (by simp [Circ.comReady])
   -- ★ the controlled-PHASE sub-case is now ADMITTED, and it closes by `rfl`: the dedicated
   --   `CRz` arm emits a `Com.embedU` outright.  Every other body is still refused by hypothesis.
@@ -425,8 +422,6 @@ theorem lower_forRangeDown {v : String} {hi : GExpr} {b : Circ} {env : VarEnv} {
     which fails to discharge `lowers` can see WHICH obstruction it hit. -/
 theorem lower_call_never (n : String) (args : List GExpr) (m : MapExpr) (env : VarEnv) (off : Nat) :
     (Circ.call n args m).toBaseCom aenv dim env off = none := rfl
-theorem lower_inv_never (b : Circ) (env : VarEnv) (off : Nat) :
-    (Circ.inv b).toBaseCom aenv dim env off = none := rfl
 theorem lower_prim_never (n : String) (args : List GExpr) (env : VarEnv) (off : Nat) :
     (Circ.prim n args).toBaseCom aenv dim env off = none := rfl
 
@@ -596,7 +591,6 @@ theorem control?_isSome_of_fresh :
   | forRange _ _ _ _ _ => intro h; exact absurd h (by simp [FormalRV.Lang.isGround])
   | forRangeH _ _ _ _ _ => intro h; exact absurd h (by simp [FormalRV.Lang.isGround])
   | forRangeDown _ _ _ _ => intro h; exact absurd h (by simp [FormalRV.Lang.isGround])
-  | inv _ _ => intro h; exact absurd h (by simp [FormalRV.Lang.isGround])
   | embed o b ih =>
       intro hg hu hcf env off C hC w hw
       refine ih (by simpa [FormalRV.Lang.isGround] using
@@ -922,30 +916,6 @@ to be unrolled by `Circ.instantiate` first.
 and all five are call-based — which is exactly why `R_holds` is stated on `Circ.pevalAt … prog` and
 not on `prog`. -/
 
-/-- ★★★ **RESIDUAL (b), AS A COMPILED FACT — AND THE FACT REVERSED, 2026-08-17.**
-
-    This theorem was `inv_blocks_the_symbolic_cost`, and it read
-    `Circ.costSym (Circ.inv (Circ.X (.lit 0))) = none`.  It was TRUE and is now FALSE, by design:
-    the `.inv` arms of `costN?` / `costSymN` / `opSupports` were widened in lockstep to charge the
-    body under `Circ.revCostOk`.  Renamed rather than deleted, because a residual that closes
-    should leave the same name-stem pointing at what replaced it.
-
-    ⚠ The second conjunct is UNCHANGED and still worth carrying: `peval1` preserves the `.inv`
-    node.  Before the widening that was the blocker; now it is the reason the cost can be taken
-    without unrolling the loops. -/
-theorem inv_costs_the_body_symbolically :
-    Circ.costSym (Circ.inv (Circ.X (.lit 0))) = Circ.costSym (Circ.X (.lit 0))
-      ∧ Circ.peval1 [] [] [] (Circ.inv (Circ.X (.lit 0))) = Circ.inv (Circ.X (.lit 0)) :=
-  ⟨rfl, rfl⟩
-
-/-- ⚠ **ATTRIBUTABLE NEGATIVE CONTROL — the guard is load-bearing, and it names its clause.**
-    A NESTED `.inv` fails `Circ.revCostOk`'s first clause (`Circ.reverse` PEELS an `.inv` node, so
-    the two sides really do have different tallies), and the symbolic cost is still refused there.
-    Without this, "the `.inv` arm now costs the body" would be indistinguishable from "the guard
-    accepts everything". -/
-theorem nested_inv_still_blocks_the_symbolic_cost :
-    Circ.costSym (Circ.inv (Circ.inv (Circ.X (.lit 0)))) = none := rfl
-
 /-- ⚠ **RESIDUAL (c), AS A COMPILED FACT.**  A `.call` has no symbolic cost, so `R` must be stated
 downstream of `pevalAt` — the reason the record carries `rknown` and `rfuel` at all. -/
 theorem call_blocks_the_symbolic_cost :
@@ -971,7 +941,6 @@ theorem call_blocks_the_symbolic_cost :
 #verify_clean Exercise.Spec.lower_forRangeH
 #verify_clean Exercise.Spec.lower_forRangeDown
 #verify_clean Exercise.Spec.lower_call_never
-#verify_clean Exercise.Spec.lower_inv_never
 #verify_clean Exercise.Spec.lower_prim_never
 #verify_clean Exercise.Spec.lower_seq_eq
 #verify_clean Exercise.Spec.lower_unrollAsc
@@ -986,8 +955,6 @@ theorem call_blocks_the_symbolic_cost :
 #verify_clean Exercise.Spec.GadgetSpec.R_holds_at_every_env
 #verify_clean Exercise.Spec.probeSpec_prog
 #verify_clean Exercise.Spec.probeSpec_guards_are_real
-#verify_clean Exercise.Spec.inv_costs_the_body_symbolically
-#verify_clean Exercise.Spec.nested_inv_still_blocks_the_symbolic_cost
 #verify_clean Exercise.Spec.call_blocks_the_symbolic_cost
 
 end Exercise.Spec

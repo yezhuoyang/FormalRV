@@ -428,15 +428,19 @@ theorem no_programSeam_at_raw_call (name : String) (args : List GExpr)
   rw [call_does_not_lower name args aenv dim env 0] at h
   exact Bool.false_ne_true h
 
-/-- ★★★ **AND THE OBSTRUCTION IS EXACTLY THE THREE OPAQUE CONSTRUCTORS**, not a general defect of the
-lowering: `.call`, `.inv` and `.prim` are the only arms that refuse outright
-(`GateLangLower.lean:148-151`).  Everything a gadget BODY is made of lowers, which is why the
-environment-relative route is expected to work. -/
+/-- ★★★ **AND THE OBSTRUCTION IS EXACTLY THE TWO OPAQUE CONSTRUCTORS**, not a general defect of the
+lowering: `.call` and `.prim` are the only arms that refuse outright.  Everything a gadget BODY is
+made of lowers, which is why the environment-relative route is expected to work.
+
+★ WAS THREE, and the third was `.inv`.  It is gone — reversal now rides on a call's NAME — so the
+obstruction shrank by a constructor without anything being proved: a reversed call refuses for the
+SAME reason a forward one does, and is discharged by the SAME inlining. -/
 theorem opaque_constructors_are_the_obstruction (aenv : ArrEnv) (dim : Nat) (env : VarEnv)
-    (off : Nat) (name : String) (args : List GExpr) (c : Circ) :
+    (off : Nat) (name : String) (args : List GExpr) :
     ((Circ.call name args MapExpr.idM).toBaseCom aenv dim env off).isSome = false
-    ∧ ((Circ.inv c).toBaseCom aenv dim env off).isSome = false :=
-  ⟨rfl, rfl⟩
+    ∧ ((Circ.callRev name args MapExpr.idM).toBaseCom aenv dim env off).isSome = false
+    ∧ ((Circ.prim name args).toBaseCom aenv dim env off).isSome = false :=
+  ⟨rfl, rfl, rfl⟩
 
 end FormalRV.Shor.ProgramAdapters.CircProgramSeam
 

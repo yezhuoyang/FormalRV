@@ -280,7 +280,6 @@ counts the conditionals that take their ACTIVE branch, traversing exactly as `dS
 def activeItes : Nat → Circ → VarEnv → ArrEnv → Nat
   | off, .cif _ b, env, aenv => activeItes off b env aenv
   | off, .ctrl _ b, env, aenv => activeItes off b env aenv
-  | off, .inv b, env, aenv => activeItes off b env aenv
   | off, .embed o b, env, aenv => activeItes (off + o.eval env aenv) b env aenv
   | off, .ite p a b, env, aenv =>
       if p.eval env aenv then activeItes off a env aenv + 1 else activeItes off b env aenv

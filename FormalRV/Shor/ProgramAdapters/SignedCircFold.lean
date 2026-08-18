@@ -85,7 +85,6 @@ def foldAll {α : Type} (ops : LeafOps α) (evalOff : GExpr → Nat) : Nat → C
   | off, .cif c b => ops.join (ops.atGuard off c) (foldAll ops evalOff off b)
   | off, .ctrl q b => ops.join (ops.atGuard off q) (foldAll ops evalOff off b)
   | off, .embed o b => foldAll ops evalOff (off + evalOff o) b
-  | off, .inv b => foldAll ops evalOff off b
   | off, .seq a b => ops.join (foldAll ops evalOff off a) (foldAll ops evalOff off b)
   | off, .ite _ a b => ops.join (foldAll ops evalOff off a) (foldAll ops evalOff off b)
   | off, .forRange _ _ _ b => foldAll ops evalOff off b
@@ -109,7 +108,6 @@ def leafCount : Circ → Nat
   | .cif _ b => 1 + leafCount b
   | .ctrl _ b => 1 + leafCount b
   | .embed _ b => leafCount b
-  | .inv b => leafCount b
   | .seq a b => leafCount a + leafCount b
   | .ite _ a b => leafCount a + leafCount b
   | .forRange _ _ _ b => leafCount b
@@ -143,7 +141,6 @@ theorem foldAll_is_total (evalOff : GExpr → Nat) :
   | cif _ b ih => intro off; simp only [foldAll, leafCount, ih]; rfl
   | ctrl _ b ih => intro off; simp only [foldAll, leafCount, ih]; rfl
   | embed _ b ih => intro off; simp only [foldAll, leafCount, ih]
-  | inv b ih => intro off; simp only [foldAll, leafCount, ih]
   | seq a b iha ihb => intro off; simp only [foldAll, leafCount, iha, ihb]; rfl
   | ite _ a b iha ihb => intro off; simp only [foldAll, leafCount, iha, ihb]; rfl
   | forRange _ _ _ b ih => intro off; simp only [foldAll, leafCount, ih]

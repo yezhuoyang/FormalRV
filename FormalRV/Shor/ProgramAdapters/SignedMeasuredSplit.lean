@@ -71,7 +71,6 @@ def hasPhase : Circ → Bool
   | .cif _ b => hasPhase b
   | .ctrl _ b => hasPhase b
   | .embed _ b => hasPhase b
-  | .inv b => hasPhase b
   | .seq a b => hasPhase a || hasPhase b
   | .ite _ a b => hasPhase a || hasPhase b
   | .forRange _ _ _ b => hasPhase b
@@ -91,7 +90,6 @@ def hasVent : Circ → Bool
   | .ite _ a b => hasVent a || hasVent b
   | .ctrl _ b => hasVent b
   | .embed _ b => hasVent b
-  | .inv b => hasVent b
   | .forRange _ _ _ b => hasVent b
   | .forRangeH _ _ _ b => hasVent b
   | .forRangeDown _ _ b => hasVent b
@@ -105,7 +103,6 @@ def hasMeasure : Circ → Bool
   | .ite _ a b => hasMeasure a || hasMeasure b
   | .ctrl _ b => hasMeasure b
   | .embed _ b => hasMeasure b
-  | .inv b => hasMeasure b
   | .forRange _ _ _ b => hasMeasure b
   | .forRangeH _ _ _ b => hasMeasure b
   | .forRangeDown _ _ b => hasMeasure b
@@ -134,7 +131,6 @@ def hasCall : Circ → Bool
   | .cif _ b => hasCall b
   | .ctrl _ b => hasCall b
   | .embed _ b => hasCall b
-  | .inv b => hasCall b
   | .seq a b => hasCall a || hasCall b
   | .ite _ a b => hasCall a || hasCall b
   | .forRange _ _ _ b => hasCall b

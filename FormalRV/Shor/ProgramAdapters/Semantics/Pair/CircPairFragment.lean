@@ -348,7 +348,7 @@ theorem dFrag_pair_channel (dim : Nat) (hd : 0 < dim) :
       intro hfrag aenv env off hs
       obtain ⟨C, hC, hp⟩ := ih hfrag aenv env (off + o.eval env aenv) hs
       exact ⟨C, hC, hp⟩
-  | H _ | measure _ _ | prim _ _ | call _ _ | inv _ | forRangeH _ _ _ _ =>
+  | H _ | measure _ _ | prim _ _ | call _ _ | forRangeH _ _ _ _ =>
       intro hfrag; exact absurd hfrag (by simp [dFrag])
 
 /-! ## §4. ★★ THE DIAGONAL IS RECOVERED — so §3 is a strengthening, not a different claim -/
@@ -662,13 +662,6 @@ theorem call_has_no_pair_channel (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (off
   rw [show Circ.toBaseCom aenv dim (Circ.call n args MapExpr.idM) env off = none from rfl] at hC
   simp at hC
 
-/-- ★★★ …and `.inv` likewise. -/
-theorem inv_has_no_pair_channel (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (off : Nat) (b : Circ) :
-    ¬ PairChan dim aenv env off (Circ.inv b) := by
-  rintro ⟨C, hC, -⟩
-  rw [show Circ.toBaseCom aenv dim (Circ.inv b) env off = none from rfl] at hC
-  simp at hC
-
 /-- ★★★ **`κ f f = 1` IS NOT FREE.**  It is what §4 consumes; without it the pair statement would be
     compatible with a channel that scales the diagonal, i.e. would not imply the diagonal column. -/
 theorem diagonal_coefficient_is_pinned (dim : Nat) (C : BaseCom dim)
@@ -696,7 +689,6 @@ theorem diagonal_coefficient_is_pinned (dim : Nat) (C : BaseCom dim)
 #verify_clean forRange_H_toBaseCom
 #verify_clean forRange_H_then_dFrag
 #verify_clean call_has_no_pair_channel
-#verify_clean inv_has_no_pair_channel
 #verify_clean diagonal_coefficient_is_pinned
 
 end FormalRV.Shor.ProgramAdapters.CircPairFragment

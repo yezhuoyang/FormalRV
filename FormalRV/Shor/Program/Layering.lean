@@ -107,7 +107,6 @@ def opSupports (env : VarEnv) (aenv : ArrEnv) (off : Nat) (ctrls deps : List Nat
   -- ★★ PAIRED with the two cost walks: `opSupports_countP_eq_costN_toff`
   -- (`Exercise/Spec/Grover.lean`) relates this to `costN?`, so leaving this at `none` while
   -- `costN?` charges the body would REFUTE that theorem at `.inv (.CCX a b d)`.
-  | .inv b       => if b.revCostOk then opSupports env aenv off ctrls deps b else none
   | .cif c b     =>
       if ctrls.isEmpty then opSupports env aenv off [] ((off + c.eval env aenv) :: deps) b else none
   | .ctrl q b    => opSupports env aenv off ((off + q.eval env aenv) :: ctrls) deps b

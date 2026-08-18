@@ -468,7 +468,7 @@ def gateHasToffoli : Gate → Bool
     than by hoping the trip count is positive. -/
 def hasToffoli : Circ → Bool
   | .CCX _ _ _ => true
-  | .ctrl _ b | .embed _ b | .cif _ b | .inv b => hasToffoli b
+  | .ctrl _ b | .embed _ b | .cif _ b => hasToffoli b
   | .seq a b   => hasToffoli a || hasToffoli b
   | _          => false
 
@@ -523,7 +523,6 @@ theorem gateHasToffoli_of_toGate? :
       intro h; exact absurd h (by simp [hasToffoli])
   | CCX _ _ _ => intro _ env' aenv' g hg; rw [← Option.some.inj hg]; rfl
   | cif _ b _ => intro _ env' aenv' g hg; exact absurd hg (by simp [Circ.toGate?])
-  | inv b _ => intro _ env' aenv' g hg; exact absurd hg (by simp [Circ.toGate?])
   | ite _ a b _ _ => intro h; exact absurd h (by simp [hasToffoli])
   | forRange _ _ _ b _ => intro h; exact absurd h (by simp [hasToffoli])
   | forRangeH _ _ _ b _ => intro h; exact absurd h (by simp [hasToffoli])
@@ -756,13 +755,6 @@ theorem costN?_eq_none_of_hasToffoli :
   -- ★ 2026-08-16 — was `rfl`, because `Circ.costN?` refused every `.inv`.  The arm now charges the
   -- body's tally under `Circ.revCostOk` (`GateLang.lean` §9), so the case is the IH: `hasToffoli`
   -- descends through `.inv` unchanged, and a body with a Toffoli has no cost under a control.
-  | inv b ih =>
-      intro h n env' aenv'
-      have h' : hasToffoli b = true := h
-      show (if b.revCostOk = true then b.costN? (n + 1) env' aenv' else none) = none
-      split
-      · exact ih h' n env' aenv'
-      · rfl
   | cif cc b _ => intro _ n env' aenv'; rfl
   | ctrl q b ih =>
       intro h n env' aenv'

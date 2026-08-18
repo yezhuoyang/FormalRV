@@ -63,7 +63,6 @@ def calleeNames : Circ → List String
   | .cif _ b => calleeNames b
   | .ctrl _ b => calleeNames b
   | .embed _ b => calleeNames b
-  | .inv b => calleeNames b
   | .forRange _ _ _ b => calleeNames b
   | .forRangeH _ _ _ b => calleeNames b
   | .forRangeDown _ _ b => calleeNames b

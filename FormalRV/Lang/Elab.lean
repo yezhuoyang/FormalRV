@@ -183,12 +183,6 @@ theorem elab_ite_false {p : GPred} (hp : p.eval env aenv = false) (a b : Circ) :
     elabAt genv aenv (f + 1) env (.ite p a b) = elabAt genv aenv f env b := by
   rw [elab_ite, hp]; rfl
 
-/-- **INVERSION IS ELABORATE-THEN-REVERSE.** The body is elaborated FIRST and the *result* reversed
-    — the only correct order, because `Circ.reverse` cannot descend into an un-inlined `call`
-    (`GateLang.lean:1242-1244`). -/
-theorem elab_inv (b : Circ) :
-    elabAt genv aenv (f + 1) env (.inv b) = Circ.reverse (elabAt genv aenv f env b) := rfl
-
 /-! ## §4. Calls — inline, substitute, THEN PLACE
 
 Call ARGUMENTS are literalised BEFORE substitution, which is what makes elaboration capture-safe:
@@ -220,6 +214,62 @@ theorem elab_call {n : String} {d : GadgetDef}
           (if m.isId then d.body.substE (d.params.zip (args.map (fun e => GExpr.lit (e.eval env aenv))))
            else (Circ.place m (d.body.substE (d.params.zip (args.map (fun e => GExpr.lit (e.eval env aenv)))))).getD (.call n args m)) := by
   simp only [elabAt, Circ.instantiate, hr, Bool.false_eq_true, if_false, h]
+
+/-- ★★★ **THE REVERSED-CALL STEP** — the replacement for the deleted `elab_inv`, and a strictly
+    better one.
+
+    `elab_inv` said `elabAt (.inv b) = (elabAt b).reverse`: the node was elaborated, then the whole
+    result reversed.  This says the same thing about a call whose NAME points backwards — with the
+    difference that the reversal is now attached to the thing being reversed, so it cannot be
+    separated from it by `substE`, `place`, `peval` or fuel exhaustion.
+
+    ⚠ THE ORDER IS INLINE-THEN-`reverse`, NOT `reverseD`-THEN-INLINE.  Both give the same circuit;
+    only this one gives the same TERM as the old `.inv` node did, which is what let ~1900 `rfl`s
+    downstream survive the migration untouched.  `Circ.reverse` is safe here precisely because
+    `elabAt` has already run: no un-expanded call remains for it to silently forward.
+
+    ★ STATED AS A ONE-STEP PEEL — `elabAt` of the REVERSED call is `reverse` of `elabAt` of the
+    FORWARD call, at the SAME fuel.  That is deliberately the exact shape `elab_inv` had, so a
+    consumer that did `rw [elab_inv]` and then reasoned about `elabAt (.call "g" …)` needs the
+    rewrite swapped and nothing else.
+
+    ⚠⚠ **AND IT IS STATED AT THE IDENTITY PLACEMENT, WHICH IS NOT A CONVENIENCE.**  At a general
+    `m` the peel is FALSE, and the counterexample is one line of the definition: when `Circ.place m`
+    REFUSES, `instantiate` falls back to the un-inlined call `.call n args m` — carrying whichever
+    name it was given.  The reversed side keeps `!rev!g`, the forward side keeps `g`, and after
+    `Circ.reverse` those are different terms.  So the two sides agree exactly when the fallback
+    cannot be reached, i.e. when the placement is the identity.
+
+    That is a limit of the PEEL, not of the mechanism: a placed reversed call still elaborates
+    correctly (`instantiate` inlines it and reverses the result); it just cannot be rewritten to a
+    statement about the forward call without also knowing `place` succeeded. -/
+theorem elab_call_rev {n : String} {d : GadgetDef}
+    (h : genv.find (dropRev n) = some d)
+    (args : List GExpr)
+    (hr : isRev n = true := by rfl) (hd : isRev (dropRev n) = false := by rfl) :
+    elabAt genv aenv (f + 1) env (.call n args MapExpr.idM)
+      = Circ.reverse (elabAt genv aenv (f + 1) env (.call (dropRev n) args MapExpr.idM)) := by
+  simp only [elabAt, Circ.instantiate, hr, hd, if_true, Bool.false_eq_true, if_false, h]
+  rfl
+
+/-- ★★★ **THE FORM CONSUMERS ACTUALLY REWRITE WITH** — `elab_call_rev` phrased on `Circ.callRev`,
+    which is how a reversed call is WRITTEN.  Without this the rewrite cannot fire: the goal carries
+    `Circ.callRev "g" …` and `rw` matches syntactically, so a lemma stated about `.call n …` with
+    `isRev n = true` never sees it.
+
+    The hypothesis is on the FORWARD name (`genv.find n`), which is the one a reader can check
+    against the gadget list — `rfl` discharges it at any literal name.  Result shape is exactly the
+    deleted `elab_inv`'s: `reverse` of the forward elaborate. -/
+theorem elab_callRev {n : String} {d : GadgetDef}
+    (h : genv.find n = some d) (args : List GExpr)
+    (h1 : isRev (revPrefix ++ n) = true := by rfl)
+    (h2 : dropRev (revPrefix ++ n) = n := by rfl)
+    (hd : isRev n = false := by rfl) :
+    elabAt genv aenv (f + 1) env (Circ.callRev n args MapExpr.idM)
+      = Circ.reverse (elabAt genv aenv (f + 1) env (.call n args MapExpr.idM)) := by
+  show elabAt genv aenv (f + 1) env (.call (revPrefix ++ n) args MapExpr.idM) = _
+  rw [elab_call_rev (genv := genv) (aenv := aenv) (f := f) (env := env) (args := args)
+        (h := by rw [h2]; exact h) (hr := h1) (hd := by rw [h2]; exact hd), h2]
 
 /-- **AT THE IDENTITY PLACEMENT** the rule is the one the language had before `place` existed: no
     map is applied, the body is elaborated as written. Every program predating the placement field
@@ -418,7 +468,6 @@ def isGround : Circ → Bool
   | .forRange _ _ _ _    => false
   | .forRangeH _ _ _ _   => false
   | .forRangeDown _ _ _  => false
-  | .inv _               => false
 
 /-- **THE PLACEMENT REFUSAL IS DETECTABLE.** The un-inlined call that
     `elab_call_place_refuses_is_the_identity` (§4) produces fails `isGround`, so the ground
@@ -437,7 +486,7 @@ theorem elab_call_place_refuses_is_not_ground {n : String} {d : GadgetDef}
 def depth : Circ → Nat
   | .skip | .X _ | .CX _ _ | .CCX _ _ _ | .H _ | .Rz _ _ | .measure _ _
   | .prim _ _ | .call _ _ _ => 1
-  | .cif _ b | .ctrl _ b | .embed _ b | .inv b => depth b + 1
+  | .cif _ b | .ctrl _ b | .embed _ b => depth b + 1
   | .ite _ a b | .seq a b => max (depth a) (depth b) + 1
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => depth b + 1
 
@@ -456,7 +505,6 @@ theorem depth_substE : ∀ (c : Circ) (σ : List (String × GExpr)), depth (c.su
   | cif _ b ih => intro σ; simp only [Circ.substE, depth, ih]
   | ctrl _ b ih => intro σ; simp only [Circ.substE, depth, ih]
   | embed _ b ih => intro σ; simp only [Circ.substE, depth, ih]
-  | inv b ih => intro σ; simp only [Circ.substE, depth, ih]
   | ite _ a b iha ihb => intro σ; simp only [Circ.substE, depth, iha, ihb]
   | seq a b iha ihb => intro σ; simp only [Circ.substE, depth, iha, ihb]
   | forRange _ _ _ b ih => intro σ; simp only [Circ.substE, depth, ih]
@@ -546,7 +594,6 @@ theorem elab_id_of_ground :
   | forRange v lo hi b _ => intro h; simp [isGround] at h
   | forRangeH v lo hi b _ => intro h; simp [isGround] at h
   | forRangeDown v hi b _ => intro h; simp [isGround] at h
-  | inv b _ => intro h; simp [isGround] at h
 
 /-! ### Elaboration REACHES the ground form -/
 
@@ -601,7 +648,6 @@ theorem isGround_reverse : ∀ (c : Circ), isGround c = true → isGround c.reve
   | forRange _ _ _ _ _ => intro h; simp [isGround] at h
   | forRangeH _ _ _ _ _ => intro h; simp [isGround] at h
   | forRangeDown _ _ _ _ => intro h; simp [isGround] at h
-  | inv _ _ => intro h; simp [isGround] at h
 
 theorem isLitE_lit (n : Nat) : isLitE (.lit n) = true := rfl
 
@@ -686,12 +732,6 @@ theorem ground_of_elab :
       simp only [depth, Nat.add_le_add_iff_right] at hn
       rw [elab_forRangeDown]
       exact isGround_unrollDown (fun k => ih h m hn _) _
-  | inv b ih =>
-      intro h n hn env
-      obtain ⟨m, rfl⟩ := succ_of_depth_le hn
-      simp only [depth, Nat.add_le_add_iff_right] at hn
-      rw [elab_inv]
-      exact isGround_reverse _ (ih h m hn env)
 
 /-! ## §7. FUEL SATURATION
 
@@ -740,12 +780,6 @@ theorem elab_saturates :
       obtain ⟨m', rfl⟩ := succ_of_depth_le (Nat.le_trans hn hnn')
       simp only [depth, Nat.add_le_add_iff_right] at hn
       rw [elab_embed, elab_embed, ih h m m' hn (by omega) env]
-  | inv b ih =>
-      intro h n n' hn hnn' env
-      obtain ⟨m, rfl⟩ := succ_of_depth_le hn
-      obtain ⟨m', rfl⟩ := succ_of_depth_le (Nat.le_trans hn hnn')
-      simp only [depth, Nat.add_le_add_iff_right] at hn
-      rw [elab_inv, elab_inv, ih h m m' hn (by omega) env]
   | ite p a b iha ihb =>
       intro h n n' hn hnn' env
       obtain ⟨m, rfl⟩ := succ_of_depth_le hn
@@ -818,7 +852,6 @@ end FormalRV.Lang
 #verify_clean FormalRV.Lang.elab_ite
 #verify_clean FormalRV.Lang.elab_ite_true
 #verify_clean FormalRV.Lang.elab_ite_false
-#verify_clean FormalRV.Lang.elab_inv
 #verify_clean FormalRV.Lang.elab_call
 #verify_clean FormalRV.Lang.elab_call_idM
 #verify_clean FormalRV.Lang.elab_call_placed

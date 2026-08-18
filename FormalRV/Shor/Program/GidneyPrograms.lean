@@ -1464,10 +1464,11 @@ def gidneyGadgets : GadgetEnv :=
             , v "qResBase", v "flagPos4", v "trunc", v "numWin4", v "tSize4", v "tBase4"
             , v "cb" ]
         ⨾ gc "copyResidueUp" [mul (v "numWin4") (v "w4"), v "srcBase", v "qResBase"]
-        ⨾ Circ.inv (gc "rowLoop3Rev"
+        ⨾ Circ.callRev "rowLoop3Rev"
             [ v "w3", v "p", v "bits3", v "numWin3", v "numExpWin3", v "eBase3"
-            , v "tSize3", v "tBase3" ])
-        ⨾ Circ.inv (gc "rowLoop2" [v "dlogBase", v "addBase", v "reg", v "nlow", v "p"]) }
+            , v "tSize3", v "tBase3" ] MapExpr.idM
+        ⨾ Circ.callRev "rowLoop2" [v "dlogBase", v "addBase", v "reg", v "nlow", v "p"]
+            MapExpr.idM }
 
   , { name := "copyResidueUp", params := ["W","srcBase","qResBase"]
     , doc := "copyWindowTo W srcBase 0 (qResBase + k) -- lift the residue to the loop4 register"
@@ -1762,7 +1763,7 @@ private partial def aliasingGates : Circ → List String
       (match b with
        | .X t | .H t | .Rz t _ => if q == t then [s!"ctrl({q.pretty}, {t.pretty})"] else []
        | _ => []) ++ aliasingGates b
-  | .cif _ b | .inv b | .embed _ b => aliasingGates b
+  | .cif _ b | .embed _ b => aliasingGates b
   | .ite _ a b | .seq a b => aliasingGates a ++ aliasingGates b
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => aliasingGates b
   | _ => []
@@ -1770,7 +1771,7 @@ private partial def aliasingGates : Circ → List String
 /-- Occurrences of a `CZ`-shaped subterm `ctrl _ (Rz _ 0)` — one per corrected carry release. -/
 private partial def czCount : Circ → Nat
   | .ctrl _ (.Rz _ (.lit 0)) => 1
-  | .ctrl _ b | .cif _ b | .inv b | .embed _ b => czCount b
+  | .ctrl _ b | .cif _ b | .embed _ b => czCount b
   | .ite _ a b | .seq a b => czCount a + czCount b
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => czCount b
   | _ => 0
@@ -1779,7 +1780,7 @@ private partial def czCount : Circ → Nat
     The corrected cell does NOT match: its `cif` body is `seq P (X q)`, not `X q`. -/
 private partial def mzCellCount : Circ → Nat
   | .seq (.measure q _) (.cif _ (.X q')) => if q == q' then 1 else 0
-  | .ctrl _ b | .cif _ b | .inv b | .embed _ b => mzCellCount b
+  | .ctrl _ b | .cif _ b | .embed _ b => mzCellCount b
   | .ite _ a b | .seq a b => mzCellCount a + mzCellCount b
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => mzCellCount b
   | _ => 0
@@ -2217,21 +2218,6 @@ private def loopEnv : VarEnv := [("q", 0)]
 
 -- `inv` really inverts each loop form: instantiate inlines FIRST, then reverses, so the cells
 -- come out in the opposite order and the `seq` tree is the mirror of the forward one.
-#guard chk! "inv (forRange) emits cells 2,1,0 in the mirrored (head-first) tree"
-  (Circ.toGate? loopEnv [] (Circ.instantiate [] [] 20 loopEnv
-      (Circ.inv (forRange "k" n0 (lit 3) loopCell)))
-     == some (.seq (.X 2) (.seq (.X 1) (.seq (.X 0) .I))))
-
-#guard chk! "inv (forRangeH) emits cells 2,1,0 in the mirrored (accumulate) tree"
-  (Circ.toGate? loopEnv [] (Circ.instantiate [] [] 20 loopEnv
-      (Circ.inv (Circ.forRangeH "k" n0 (lit 3) loopCell)))
-     == some (.seq (.seq (.seq .I (.X 2)) (.X 1)) (.X 0)))
-
-#guard chk! "inv (forRangeDown) emits cells 0,1,2 — the ASCENDING order, as it must"
-  (Circ.toGate? loopEnv [] (Circ.instantiate [] [] 20 loopEnv
-      (Circ.inv (Circ.forRangeDown "k" (lit 3) loopCell)))
-     == some (.seq (.X 0) (.seq (.X 1) (.seq (.X 2) .I))))
-
 -- `instantiate` unrolls each form into the matching `seq` tree
 #guard chk! "instantiate unrolls forRangeH head-first and forRangeDown descending"
   (Circ.instantiate [] [] 20 loopEnv (Circ.forRangeH "k" n0 (lit 2) loopCell)
@@ -2405,7 +2391,7 @@ private def unlProbe : Circ :=
 private def measTargets : Circ → List Nat
   | .measure q _ => [q.eval [] arrs]
   | .seq a b => measTargets a ++ measTargets b
-  | .ctrl _ b | .cif _ b | .inv b => measTargets b
+  | .ctrl _ b | .cif _ b => measTargets b
   | .ite _ a b => measTargets a ++ measTargets b
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => measTargets b
   | .embed o b => (measTargets b).map (fun q => q + o.eval [] arrs)

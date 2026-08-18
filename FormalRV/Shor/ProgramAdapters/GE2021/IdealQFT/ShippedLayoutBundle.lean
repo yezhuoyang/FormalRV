@@ -130,7 +130,7 @@ Nothing in this section is asserted.  `mulAccArgVals` collects the argument list
 `GadgetLedger.callsOf`, which is the repo's existing shallow call collector. -/
 def mulAccArgVals (env : VarEnv) : Circ → List (List Nat)
   | .call n args _ => if n = "mulAccConst" then [args.map (fun e => e.eval env [])] else []
-  | .cif _ b | .ctrl _ b | .embed _ b | .inv b => mulAccArgVals env b
+  | .cif _ b | .ctrl _ b | .embed _ b => mulAccArgVals env b
   | .ite _ a b | .seq a b => mulAccArgVals env a ++ mulAccArgVals env b
   | .forRange _ _ _ b | .forRangeH _ _ _ b => mulAccArgVals env b
   | .forRangeDown _ _ b => mulAccArgVals env b

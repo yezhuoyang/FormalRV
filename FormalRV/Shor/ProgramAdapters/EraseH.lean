@@ -52,7 +52,6 @@ def eraseH : Circ → Circ
   | .ctrl q b            => .ctrl q (eraseH b)
   | .embed o b           => .embed o (eraseH b)
   | .ite p a b           => .ite p (eraseH a) (eraseH b)
-  | .inv b               => .inv (eraseH b)
   | .forRange v lo hi b  => .forRange v lo hi (eraseH b)
   | .forRangeH v lo hi b => .forRangeH v lo hi (eraseH b)
   | .forRangeDown v hi b => .forRangeDown v hi (eraseH b)
@@ -84,7 +83,6 @@ theorem denote_eraseH :
   | measure q c => intro env aenv s; rfl
   | prim n args => intro env aenv s; rfl
   | call n args => intro env aenv s; rfl
-  | inv b _ => intro env aenv s; rfl
   | cif c b ih => intro env aenv s; simp only [eraseH, Circ.denote]; split <;> simp [ih]
   | ctrl q b ih => intro env aenv s; simp only [eraseH, Circ.denote]; split <;> simp [ih]
   | embed o b ih => intro env aenv s; simp only [eraseH, Circ.denote, ih]
