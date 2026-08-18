@@ -56,7 +56,7 @@
   Kernel-clean: no `sorry` / `decide` / `native_decide` / new axiom; `#verify_clean` each deliverable.
 -/
 import FormalRV.Audit.GidneyEkera2021.Recycled.Interleaved.RecycledFibrePhysicsOnly
-import FormalRV.Audit.GidneyEkera2021.Oracle.Measured.EHMeasuredUnarySemiClassical
+import FormalRV.Audit.GidneyEkera2021.PartialMeasFibreSum
 import FormalRV.QFT.TwoRegisterQFT.EncodedTargetMarginal
 import FormalRV.QFT.TwoRegisterQFT.CircuitMeasurement
 import FormalRV.Verifier.ProofGate
@@ -67,7 +67,7 @@ open FormalRV.Framework
 open FormalRV.Framework.BaseCom (c_eval)
 open FormalRV.SQIRPort (prob_partial_meas partial_meas_index)
 open FormalRV.Shor.MeasuredQPE (partialMeasDensity pureDensity partialMeasDensity_outer)
-open FormalRV.Audit.GidneyEkera2021.EHMeasuredUnarySemiClassical (partialMeasDensity_eq_fibre_sum)
+open FormalRV.Audit.GidneyEkera2021.PartialMeasFibreSum (partialMeasDensity_eq_fibre_sum)
 open FormalRV.QFT.TwoRegisterQFT (prob_partial_meas_basis_sum_kron_orth_fintype
   target_basis_orthonormal)
 

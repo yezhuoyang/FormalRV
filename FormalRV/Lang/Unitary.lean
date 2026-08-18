@@ -781,14 +781,38 @@ theorem unitaryFrag_elabAt (genv : GadgetEnv) (aenv : ArrEnv)
       | measure _ _ => exact absurd h (by simp [unitaryFrag])
       | cif _ _ => exact absurd h (by simp [unitaryFrag])
       | call n args m =>
+          -- ⚠ THE DIRECTION SPLITS THIS ARM since 2026-08-17.  A call whose name `isRev` inlines
+          -- the FORWARD gadget and reverses the elaborated result, so the fragment must survive
+          -- reversal — which is exactly `unitaryFrag_reverse`, already in this file for the `.inv`
+          -- arm it was written for.
+          by_cases hrv : isRev n
+          · show unitaryFrag (Circ.instantiate genv aenv _ env (Circ.call n args m)) = true
+            simp only [Circ.instantiate, hrv, if_true]
+            cases hfind : genv.find (dropRev n) with
+            | none => simp only [hfind]; rfl
+            | some d =>
+                simp only [hfind]
+                refine unitaryFrag_reverse _ (ihf env _ ?_)
+                have hbody : unitaryFrag
+                    (d.body.substE (d.params.zip
+                      (args.map (fun e => GExpr.lit (e.eval env aenv))))) = true := by
+                  rw [unitaryFrag_substE]; exact hgenv d (List.mem_of_find?_eq_some hfind)
+                by_cases hm : m.isId = true
+                · simpa [hm] using hbody
+                · simp only [hm, Bool.false_eq_true, if_false]
+                  cases hpl : Circ.place m (d.body.substE (d.params.zip
+                      (args.map (fun e => GExpr.lit (e.eval env aenv))))) with
+                  | none => rfl
+                  | some b' => simpa using unitaryFrag_place _ m b' hpl hbody
           cases hfind : genv.find n with
-          | none => rw [elab_call_unknown genv aenv f env hfind]; rfl
+          | none =>
+              rw [elab_call_unknown genv aenv f env (by simpa [hrv] using hfind) args m]; rfl
           | some d =>
               -- ⚠ THE PLACEMENT SPLITS THIS ARM.  At the identity the callee body is inlined as
               -- written; at a real map the PLACED body is (`unitaryFrag_place`); and when `place`
               -- refuses, `GateLang.lean:1528` hands back the un-inlined call, which is in the
               -- fragment because `unitaryFrag`'s catch-all says a `call` is.
-              rw [elab_call genv aenv f env hfind]
+              rw [elab_call genv aenv f env hfind args m (hr := by simpa using hrv)]
               refine ihf env _ ?_
               have hbody : unitaryFrag
                   (d.body.substE (d.params.zip

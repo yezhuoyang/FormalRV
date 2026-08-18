@@ -99,8 +99,12 @@ def wAddrBase : Nat → Nat := fun n => 19 + 12 * n
 /-- Window `n`'s AND-tree ancilla base — `addrBase + w`. -/
 def wAncBase : Nat → Nat := fun n => 22 + 12 * n
 
-/-- The shared output word's five wire positions. -/
-def wPos : Nat → Nat := fun j => [2, 4, 6, 11, 13].getD j 0
+/-- The shared output word's five wire positions.
+
+⚠ **RE-KEYED BY THE CONTIGUOUS RELAYOUT**: was `[2, 4, 6, 11, 13]`, the interleaved family.  The
+shipped read writes `posSeg 8 5 1 3`, i.e. `[8, 9, 10, 13, 14]` — piece 0's three addend payload
+wires at `8,9,10` and piece 1's at `13,14` (`Preservation.shipped_dict_pins_the_seam`). -/
+def wPos : Nat → Nat := fun j => [8, 9, 10, 13, 14].getD j 0
 
 /-- The witness state: every wire `false` except the sub-tree control, which `ctrl_high` needs high.
 
@@ -294,7 +298,7 @@ theorem loaded_window_body_preserves_the_witness (j : Nat) (hj : j < 2) (aenv : 
       (fun _ _ => false)
       (Circ.denote (("k", j) ::
           FormalRV.Shor.ProgramAdapters.GE2021RunwayCertificate.rwEnvOf 6 3 (3 + 1) 0) aenv
-        (FormalRV.Shor.ProgramAdapters.GE2021FoldTwoPass.ldWindowBodyC 2
+        (FormalRV.Shor.ProgramAdapters.GE2021FoldTwoPass.ldWindowBodyC FormalRV.Shor.ProgramAdapters.GE2021FoldPreservation.shipPosBase
           FormalRV.Shor.ProgramAdapters.GE2021FoldTwoPass.ldTOffE) wState) :=
   FormalRV.Shor.ProgramAdapters.GE2021FoldTwoPass.ldWindowBody_step_available_at_every_shipped_window
     j hj aenv (fun _ _ => false) wState loaded_WindowInv
@@ -319,7 +323,7 @@ theorem loaded_fold_preserves_the_witness (aenv : ArrEnv) :
       (Circ.denote (FormalRV.Shor.ProgramAdapters.GE2021RunwayCertificate.rwEnvOf 6 3 (3 + 1) 0)
         aenv
         (FormalRV.Shor.ProgramAdapters.GE2021FoldBodies.mulAddFold (.lit 2)
-          (FormalRV.Shor.ProgramAdapters.GE2021FoldTwoPass.ldWindowBodyC 2
+          (FormalRV.Shor.ProgramAdapters.GE2021FoldTwoPass.ldWindowBodyC FormalRV.Shor.ProgramAdapters.GE2021FoldPreservation.shipPosBase
             FormalRV.Shor.ProgramAdapters.GE2021FoldTwoPass.ldTOffE)) wState) :=
   FormalRV.Shor.ProgramAdapters.GE2021FoldTwoPass.ldMulAddFold_preserves_WindowInv
     aenv (fun _ _ => false) wState loaded_WindowInv
@@ -387,7 +391,7 @@ theorem loaded_fold20_preserves_the_witness (aenv : ArrEnv) :
       (Circ.denote
         (FormalRV.Shor.ProgramAdapters.GE2021RunwayCertificate.rwEnvOf 6 3 (3 + 1) 20) aenv
         (FormalRV.Shor.ProgramAdapters.GE2021FoldBodies.mulAddFold (.lit 2)
-          (FormalRV.Shor.ProgramAdapters.GE2021FoldTwoPass.ldWindowBodyC 22
+          (FormalRV.Shor.ProgramAdapters.GE2021FoldTwoPass.ldWindowBodyC FormalRV.Shor.ProgramAdapters.GE2021FoldTwoPass.ldPosBase20
             FormalRV.Shor.ProgramAdapters.GE2021FoldTwoPass.ldTOffE)) wState) :=
   FormalRV.Shor.ProgramAdapters.GE2021FoldTwoPass.ldMulAddFold20_preserves_WindowInv
     aenv (fun _ _ => false) wState loaded_WindowInv20
@@ -434,8 +438,8 @@ one of them is `false`.  ⇒ At the witness the milestone's conclusion is
 were unconstrained would satisfy the hypothesis and still leave the conclusion an identity in
 disguise. -/
 theorem ldOnePass_witness_accumulator_is_zero :
-    FormalRV.Arithmetic.ObliviousRunwayAdder.RunwayAdderContiguous.contiguousDecode 3 (6 / 3)
-      (fun i => wState.1 (i + 0)) = 0 := rfl
+    FormalRV.Shor.ProgramAdapters.GE2021RunwayCertificate.relocContigDecode (3 + 1) 0 (6 / 3)
+      (wState.1) = 0 := rfl
 
 /-- **★★★★★ THE MILESTONE, AT THE WITNESS.**
 
@@ -452,31 +456,35 @@ theorem ldOnePass_at_the_witness (aenv : ArrEnv) (tOffE : GExpr)
         FormalRV.Shor.ProgramAdapters.GE2021FoldPreservation.shipPos
         FormalRV.Shor.ProgramAdapters.GE2021FoldTwoPass.ldAddrBase
         FormalRV.Shor.ProgramAdapters.GE2021FoldTwoPass.ldAncBase (fun _ _ => false) t →
-      FormalRV.Arithmetic.ObliviousRunwayAdder.RunwayAdderContiguous.contiguousDecode 3 (6 / 3)
-          (fun i => (Circ.denote (("k", 0 + k) ::
+      FormalRV.Shor.ProgramAdapters.GE2021RunwayCertificate.relocContigDecode (3 + 1) 0 (6 / 3)
+          ((Circ.denote (("k", 0 + k) ::
             FormalRV.Shor.ProgramAdapters.GE2021RunwayCertificate.rwEnvOf 6 3 (3 + 1) 0) aenv
             (FormalRV.Shor.ProgramAdapters.GE2021FoldWorkspaceAt.windowBody
-              (FormalRV.Shor.ProgramAdapters.GE2021QROMForallLoweringE.qromXE 5 2 2 3 9
+              (FormalRV.Shor.ProgramAdapters.GE2021QROMForallLoweringE.qromXE 5 FormalRV.Shor.ProgramAdapters.GE2021FoldPreservation.shipPosBase
+                FormalRV.Shor.ProgramAdapters.GE2021FoldPreservation.shipPosStride FormalRV.Shor.ProgramAdapters.GE2021FoldPreservation.shipSegLen FormalRV.Shor.ProgramAdapters.GE2021FoldPreservation.shipSegStride
                 FormalRV.Shor.ProgramAdapters.GE2021FoldTwoPass.ldAddrBaseE
                 FormalRV.Shor.ProgramAdapters.GE2021FoldTwoPass.ldAncBaseE tOffE 3 (.lit 900) 0)
-              (.lit 5) (.lit 2) (.lit 2) (.lit 3) (.lit 9) (.lit 3)
+              (.lit 5) (.lit FormalRV.Shor.ProgramAdapters.GE2021FoldPreservation.shipPosBase) (.lit FormalRV.Shor.ProgramAdapters.GE2021FoldPreservation.shipPosStride)
+              (.lit FormalRV.Shor.ProgramAdapters.GE2021FoldPreservation.shipSegLen) (.lit FormalRV.Shor.ProgramAdapters.GE2021FoldPreservation.shipSegStride) (.lit 3)
               FormalRV.Shor.ProgramAdapters.GE2021FoldTwoPass.ldAddrBaseE
               FormalRV.Shor.ProgramAdapters.GE2021FoldTwoPass.ldPpLowE
-              FormalRV.Shor.ProgramAdapters.GE2021FoldTwoPass.ldPpHighE) t).1 (i + 0))
-        = FormalRV.Arithmetic.ObliviousRunwayAdder.RunwayAdderContiguous.contiguousDecode 3 (6 / 3)
-            (fun i => t.1 (i + 0)) + word k) :
-    FormalRV.Arithmetic.ObliviousRunwayAdder.RunwayAdderContiguous.contiguousDecode 3 (6 / 3)
-        (fun i => (Circ.denote
+              FormalRV.Shor.ProgramAdapters.GE2021FoldTwoPass.ldPpHighE tOffE) t).1)
+        = FormalRV.Shor.ProgramAdapters.GE2021RunwayCertificate.relocContigDecode (3 + 1) 0 (6 / 3)
+            (t.1) + word k) :
+    FormalRV.Shor.ProgramAdapters.GE2021RunwayCertificate.relocContigDecode (3 + 1) 0 (6 / 3)
+        ((Circ.denote
           (FormalRV.Shor.ProgramAdapters.GE2021RunwayCertificate.rwEnvOf 6 3 (3 + 1) 0) aenv
           (FormalRV.Shor.ProgramAdapters.GE2021FoldBodies.mulAddFold (.lit 2)
             (FormalRV.Shor.ProgramAdapters.GE2021FoldWorkspaceAt.windowBody
-              (FormalRV.Shor.ProgramAdapters.GE2021QROMForallLoweringE.qromXE 5 2 2 3 9
+              (FormalRV.Shor.ProgramAdapters.GE2021QROMForallLoweringE.qromXE 5 FormalRV.Shor.ProgramAdapters.GE2021FoldPreservation.shipPosBase
+                FormalRV.Shor.ProgramAdapters.GE2021FoldPreservation.shipPosStride FormalRV.Shor.ProgramAdapters.GE2021FoldPreservation.shipSegLen FormalRV.Shor.ProgramAdapters.GE2021FoldPreservation.shipSegStride
                 FormalRV.Shor.ProgramAdapters.GE2021FoldTwoPass.ldAddrBaseE
                 FormalRV.Shor.ProgramAdapters.GE2021FoldTwoPass.ldAncBaseE tOffE 3 (.lit 900) 0)
-              (.lit 5) (.lit 2) (.lit 2) (.lit 3) (.lit 9) (.lit 3)
+              (.lit 5) (.lit FormalRV.Shor.ProgramAdapters.GE2021FoldPreservation.shipPosBase) (.lit FormalRV.Shor.ProgramAdapters.GE2021FoldPreservation.shipPosStride)
+              (.lit FormalRV.Shor.ProgramAdapters.GE2021FoldPreservation.shipSegLen) (.lit FormalRV.Shor.ProgramAdapters.GE2021FoldPreservation.shipSegStride) (.lit 3)
               FormalRV.Shor.ProgramAdapters.GE2021FoldTwoPass.ldAddrBaseE
               FormalRV.Shor.ProgramAdapters.GE2021FoldTwoPass.ldPpLowE
-              FormalRV.Shor.ProgramAdapters.GE2021FoldTwoPass.ldPpHighE)) wState).1 (i + 0))
+              FormalRV.Shor.ProgramAdapters.GE2021FoldTwoPass.ldPpHighE tOffE)) wState).1)
       = (((List.range 2).map word).sum) := by
   have h := FormalRV.Shor.ProgramAdapters.GE2021FoldPassValue.ldOnePass_accumulates
     aenv tOffE hjt word (fun _ _ => false) hstep wState loaded_WindowInv
@@ -495,10 +503,11 @@ as prose, because it is the difference between a rung and a rung-shaped statemen
 
 whose ONLY antecedent about the state is `WindowInv`.  Enumerate what `WindowInv`'s nine fields
 constrain at these numerals: wire `900` (`ctrl_high`), `40-42`/`52-54` (`addr_pinned`), `43-45`/`55-57`
-(`anc_clean`), the word positions `{2,4,6,11,13}` (`word_clean`), wire `15` (`high_clean`), and the
-carry-in/top-addend wires `{0,8,9,17}` (`iter_ready`).  The ACCUMULATOR's own augend wires —
-`cuccaroAdder.augendIdx (segBase 3 0) i`, which are exactly what `contiguousDecode 3 2` reads — appear
-in NO field.  The ninth field, `no_overflow`, would have been the bound, and the repo already proves it
+(`anc_clean`), the word positions `{8,9,10,13,14}` (`word_clean`), wire `15` (`high_clean`), and the
+carry-in/pad wires `{11,12,16,17}` (`iter_ready`).  The ACCUMULATOR's own register wires —
+`rwAccBase 4 0 m + i`, i.e. `[0,8)`, which are exactly what `relocContigDecode 4 0 2` reads — appear
+in NO field.  (⚠ All four wire sets RE-KEYED by the contiguous relayout; the ARGUMENT is unchanged,
+which is the point — the gap is structural, not a numerology accident.)  The ninth field, `no_overflow`, would have been the bound, and the repo already proves it
 contentless (`Preservation.no_overflow_is_implied`: at the entry state the addend is provably `0`, so
 the inequality is never tested).
 
@@ -515,11 +524,14 @@ condition, at the post-read state, which `Preservation.PostReadNoOverflow` alrea
 `Preservation.postReadNoOverflow_is_refutable` already shows is a real constraint at exactly these
 numbers.  That is the next obligation, and it is analytic, not clerical. -/
 
-/-- The witness state of §2/§4, with segment `0`'s four augend wires additionally SET.
+/-- The witness state of §2/§4, with piece `0`'s four accumulator wires additionally SET.
 
-`cuccaroAdder.augendIdx (segBase 3 0) i` for `i < 4` are wires `1,3,5,7`; `900` is the control. -/
+⚠ **RE-KEYED BY THE CONTIGUOUS RELAYOUT**: piece `0`'s register is `rwAccBase 4 0 0 + i = i` for
+`i < 4`, i.e. wires `0,1,2,3` — CONTIGUOUS.  It was `cuccaroAdder.augendIdx (segBase 3 0) i`, the
+interleaved `1,3,5,7`.  `900` is the control, as before.  The counterexample survives the relayout
+because it is about the register being FULL, not about which wires carry it. -/
 def wStateFullAcc : (Nat → Bool) × (Nat → Bool) :=
-  (fun p => decide (p = 900 ∨ p = 1 ∨ p = 3 ∨ p = 5 ∨ p = 7), fun _ => false)
+  (fun p => decide (p = 900 ∨ p = 0 ∨ p = 1 ∨ p = 2 ∨ p = 3), fun _ => false)
 
 /-- **⚠★★★★★ `WindowInv` ADMITS A FULL ACCUMULATOR.**
 
@@ -534,8 +546,8 @@ theorem windowInv_admits_a_full_accumulator :
         FormalRV.Shor.ProgramAdapters.GE2021FoldTwoPass.ldAddrBase
         FormalRV.Shor.ProgramAdapters.GE2021FoldTwoPass.ldAncBase
         (fun _ _ => false) wStateFullAcc
-    ∧ FormalRV.Arithmetic.ObliviousRunwayAdder.RunwayAdderFunctional.segReg 3 0
-        (fun i => wStateFullAcc.1 (i + 0)) = 15 := by
+    ∧ FormalRV.Shor.ProgramAdapters.GE2021RunwayCertificate.relocSegRegAt (3 + 1) 0 0
+        wStateFullAcc.1 = 15 := by
   refine ⟨?_, by decide⟩
   exact
     { ctrl_high := by decide
@@ -566,10 +578,10 @@ state the adder receives.  At the admitted full accumulator it is `15 + a < 16`,
 ⇒ Together with `windowInv_admits_a_full_accumulator`: a `word` whose low `gSep` bits are nonzero
 cannot satisfy `PassValue.ldOnePass_accumulates`'s `hstep` at every state the hypothesis admits. -/
 theorem full_accumulator_breaks_the_adder_precondition (a : Nat) (ha : 1 ≤ a) :
-    ¬ (FormalRV.Arithmetic.ObliviousRunwayAdder.RunwayAdderFunctional.segReg 3 0
-        (fun i => wStateFullAcc.1 (i + 0)) + a < 2 ^ (3 + 1)) := by
-  have h : FormalRV.Arithmetic.ObliviousRunwayAdder.RunwayAdderFunctional.segReg 3 0
-      (fun i => wStateFullAcc.1 (i + 0)) = 15 := by decide
+    ¬ (FormalRV.Shor.ProgramAdapters.GE2021RunwayCertificate.relocSegRegAt (3 + 1) 0 0
+        wStateFullAcc.1 + a < 2 ^ (3 + 1)) := by
+  have h : FormalRV.Shor.ProgramAdapters.GE2021RunwayCertificate.relocSegRegAt (3 + 1) 0 0
+      wStateFullAcc.1 = 15 := by decide
   rw [h]
   intro hlt
   have : (2 : Nat) ^ (3 + 1) = 16 := by norm_num
@@ -579,10 +591,10 @@ theorem full_accumulator_breaks_the_adder_precondition (a : Nat) (ha : 1 ≤ a) 
 (§6), `wStateFullAcc` does not — so `WindowInv` does not determine the accumulator, which is the
 property a fold-level value invariant would have to have. -/
 theorem windowInv_does_not_determine_the_accumulator :
-    FormalRV.Arithmetic.ObliviousRunwayAdder.RunwayAdderContiguous.contiguousDecode 3 (6 / 3)
-        (fun i => wState.1 (i + 0))
-      ≠ FormalRV.Arithmetic.ObliviousRunwayAdder.RunwayAdderContiguous.contiguousDecode 3 (6 / 3)
-        (fun i => wStateFullAcc.1 (i + 0)) := by decide
+    FormalRV.Shor.ProgramAdapters.GE2021RunwayCertificate.relocContigDecode (3 + 1) 0 (6 / 3)
+        (wState.1)
+      ≠ FormalRV.Shor.ProgramAdapters.GE2021RunwayCertificate.relocContigDecode (3 + 1) 0 (6 / 3)
+        (wStateFullAcc.1) := by decide
 
 /-! ## §8. ★★★★★ THE REPAIR, AND ITS ATTRIBUTABLE CONTROL
 
@@ -610,7 +622,7 @@ theorem shipped_WindowInv_and_RunwayClear :
         FormalRV.Shor.ProgramAdapters.GE2021FoldTwoPass.ldAddrBase
         FormalRV.Shor.ProgramAdapters.GE2021FoldTwoPass.ldAncBase
         (fun _ _ => false) wState
-    ∧ FormalRV.Shor.ProgramAdapters.GE2021FoldRunwayHeadroom.RunwayClearAt 3 0 2 wState := by
+    ∧ FormalRV.Shor.ProgramAdapters.GE2021FoldRunwayHeadroom.RunwayClear 3 0 2 wState.1 := by
   refine ⟨loaded_WindowInv, ?_⟩
   intro m hm
   have h2 : m = 0 ∨ m = 1 := by omega
@@ -621,13 +633,15 @@ theorem shipped_WindowInv_and_RunwayClear :
 /-- **⚠★★★★★ THE CONTROL: `RunwayClear` FAILS AT §7's COUNTEREXAMPLE.**
 
 `wStateFullAcc` is the state that satisfies all nine `WindowInv` fields while leaving the adder's
-precondition broken.  Segment `0`'s runway is `cuccaroAdder.augendIdx (segBase 3 0) 3 = 7`, which that
-state sets — so the new field excludes it, and excludes it for the right reason.
+precondition broken.  Piece `0`'s runway is `rwAccBase 4 0 0 + 3 = 3` — ⚠ RE-KEYED; it was the
+interleaved `cuccaroAdder.augendIdx (segBase 3 0) 3 = 7` — which that state sets, so the new field
+excludes it, and excludes it for the right reason.
 
 ⇒ Paired with `shipped_WindowInv_and_RunwayClear`, this is the evidence that `RunwayClear` is the
 condition the bundle was missing, rather than an arbitrary extra hypothesis that happens to help. -/
 theorem runwayClear_rejects_the_full_accumulator :
-    ¬ FormalRV.Shor.ProgramAdapters.GE2021FoldRunwayHeadroom.RunwayClearAt 3 0 2 wStateFullAcc := by
+    ¬ FormalRV.Shor.ProgramAdapters.GE2021FoldRunwayHeadroom.RunwayClear 3 0 2
+        wStateFullAcc.1 := by
   intro h
   have h0 := h 0 (by decide)
   revert h0
@@ -640,10 +654,11 @@ state, obtained from the runway field rather than assumed.  Contrast
 `Preservation.postReadNoOverflow_is_refutable`: the same predicate is FALSE at the all-high state, so
 this is a real constraint being met, not a tautology. -/
 theorem shipped_PostReadNoOverflow :
-    FormalRV.Shor.ProgramAdapters.GE2021FoldPreservation.PostReadNoOverflow 3 2
-      (fun i => wState.1 (i + 0)) :=
-  FormalRV.Shor.ProgramAdapters.GE2021FoldRunwayHeadroom.postReadNoOverflowAt_of_runwayClearAt
-    3 0 2 wState shipped_WindowInv_and_RunwayClear.2
+    FormalRV.Shor.ProgramAdapters.GE2021FoldPreservation.PostReadNoOverflow (3 + 1) 0
+      (0 + FormalRV.Shor.ProgramAdapters.GE2021RunwayCertificate.pieceCount 6 3 * (3 + 1)) 2 wState.1 :=
+  FormalRV.Shor.ProgramAdapters.GE2021FoldRunwayHeadroom.postReadNoOverflow_of_runwayClear
+    3 0 (0 + FormalRV.Shor.ProgramAdapters.GE2021RunwayCertificate.pieceCount 6 3 * (3 + 1)) 2 wState.1
+    shipped_WindowInv_and_RunwayClear.2
 
 #verify_clean FormalRV.Shor.ProgramAdapters.GE2021FoldWitness.shipped_WindowInv_and_RunwayClear
 #verify_clean FormalRV.Shor.ProgramAdapters.GE2021FoldWitness.runwayClear_rejects_the_full_accumulator

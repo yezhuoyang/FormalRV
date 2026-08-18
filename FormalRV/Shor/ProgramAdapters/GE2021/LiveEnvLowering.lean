@@ -167,7 +167,7 @@ def envLa : VarEnv :=
 def laCallFull : Circ :=
   Circ.call "gLaRunwayAt"
     [.var "w", .var "W", .var "bits", .var "gSep", .var "pieceLen", .var "addrBase",
-     .var "ancBase", .var "ppLow", .var "ppHigh", .var "q", .var "ctrl", .var "tOff", .var "cb"]
+     .var "ancBase", .var "ppLow", .var "ppHigh", .var "q", .var "ctrl", .var "tOff", .var "cb"] MapExpr.idM
 
 /-- **★★★★★ THE REPOINTED LOOKUP-ADD HAS A DENSITY CHANNEL — at every `dim` and every `off`.**
 
@@ -307,7 +307,7 @@ lookup-add family. Those are outside the GE2021 runway path and are recorded, no
 
 /-- Call names a gadget body mentions. -/
 private def callNamesOf : Circ → List String
-  | .call n _            => [n]
+  | .call n _ _            => [n]
   | .seq a b             => callNamesOf a ++ callNamesOf b
   | .ite _ a b           => callNamesOf a ++ callNamesOf b
   | .cif _ b             => callNamesOf b

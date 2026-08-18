@@ -1284,9 +1284,15 @@ theorem relocAdder_is_maj_then_uma :
 theorem cuccaroAdder_is_maj_then_uma :
     bodyCalls "cuccaroAdder" = some ["cuccaroMajChain", "cuccaroUmaChainRev"] := rfl
 
-/-- ★ **`gRunwayAdd` is a fold of `cuccaroAdder`** — pieces, and nothing else. -/
-theorem gRunwayAdd_is_fold_of_cuccaroAdder :
-    bodyCalls "gRunwayAdd" = some ["cuccaroAdder"] := rfl
+/-- ★ **`gRunwayAdd` is a fold of `relocAdder`** — pieces, and nothing else.
+
+⚠ **RE-KEYED BY THE CONTIGUOUS RELAYOUT, and this one is the whole point of the census.**  The
+callee was `cuccaroAdder` — the base-0 adder whose piece `p` had to be reached by an interleaved
+offset.  `GE2021Paper.lean:133-142` now emits `relocAdder [pieceLen, q + p·pieceLen,
+A + p·(pieceLen+1)]`, i.e. the RELOCATED adder with the accumulator and addend bases passed
+explicitly.  A `bodyCalls` theorem is exactly the check that notices a callee swap, and it did. -/
+theorem gRunwayAdd_is_fold_of_relocAdder :
+    bodyCalls "gRunwayAdd" = some ["relocAdder"] := rfl
 
 /-- ★ **`accYSwapG` is THREE cascades** — the three-CNOT swap, not two, not four. -/
 theorem accYSwapG_is_three_cascades :
@@ -1357,7 +1363,7 @@ theorem maskedPhaseFlips_needsPhaseClause : MaskedPhaseFlipsNeedsPhaseClause :=
 #verify_clean FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.CertInstances.mulInPlaceConst_is_mul_swap_unmul
 #verify_clean FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.CertInstances.relocAdder_is_maj_then_uma
 #verify_clean FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.CertInstances.cuccaroAdder_is_maj_then_uma
-#verify_clean FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.CertInstances.gRunwayAdd_is_fold_of_cuccaroAdder
+#verify_clean FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.CertInstances.gRunwayAdd_is_fold_of_relocAdder
 #verify_clean FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.CertInstances.accYSwapG_is_three_cascades
 #verify_clean FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.CertInstances.powerProduct_and_maskedPhaseFlips_are_leaves
 #verify_clean FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.CertInstances.cascade_leaves
@@ -1622,7 +1628,7 @@ theorem cuccaroAdder_value_discharged (env : FormalRV.Shor.Program.GateLang.VarE
     FormalRV.Shor.ProgramAdapters.Equiv.Represents env
       (FormalRV.Shor.Program.GateLang.Circ.expand
         FormalRV.Shor.Program.GidneyPrograms.gidneyGadgets 3
-        (.call "cuccaroAdder" [.lit n, .lit q]))
+        (.call "cuccaroAdder" [.lit n, .lit q] MapExpr.idM))
       (FormalRV.BQAlgo.cuccaro_n_bit_adder_full n q) :=
   FormalRV.Shor.ProgramAdapters.GE2021AdderCertificate.cuccaroAdder_represents env n q
 
@@ -1661,16 +1667,25 @@ theorem relocAdder_workspace_discharged (n accBase addBase : Nat) (f : Nat → B
 /-- ★★★★★★ **`gRunwayAdd` ACTS AS THE REPO'S CARRY-RUNWAY ADDER** — GE2021's title result, at
 arbitrary `bits`, `gSep`, `pieceLen`, `q`.
 
-⚠ `0 < pieceLen` is the gadget's own side condition, not one invented here: at `pieceLen = 0` a
-piece has no data wires. -/
-theorem gRunwayAdd_value_discharged (bits gSep pieceLen q : Nat) (hL : 0 < pieceLen) :
+⚠⚠ **RE-KEYED BY THE CONTIGUOUS RELAYOUT, AND THE CERTIFIED GATE CHANGED.**  This used to certify
+`RunwayLayout.runwayAddKAt (pieceLen - 1) q (pieceCount bits gSep)` — the INTERLEAVED `k`-segment
+adder, whose piece `p` sits at `q + p·(2·gSep+3)`.  `gRunwayAdd` now folds `relocAdder`, and
+`Runway/Functional.gRunwayAdd_represents` proves it acts as
+`relocRunwayAddAt pieceLen q (q + pieceCount·pieceLen) (pieceCount bits gSep)`: accumulator band
+`[q, q + pc·pieceLen)`, addend band above it.  Certifying the old gate would have been certifying a
+circuit the program no longer contains.
+
+⚠ **AND THE SIDE CONDITION `0 < pieceLen` IS GONE** — `gRunwayAdd_represents` no longer needs it.
+The hypothesis is dropped rather than kept unused, so the theorem is strictly stronger. -/
+theorem gRunwayAdd_value_discharged (bits gSep pieceLen q : Nat) :
     FormalRV.Shor.ProgramAdapters.Equiv.Represents
       (FormalRV.Shor.ProgramAdapters.GE2021RunwayCertificate.rwEnvOf bits gSep pieceLen q)
       FormalRV.Shor.ProgramAdapters.GE2021RunwayCertificate.rwAdder
-      (FormalRV.Shor.RunwayWindowed.RunwayLayout.runwayAddKAt (pieceLen - 1) q
+      (FormalRV.Shor.ProgramAdapters.GE2021RunwayCertificate.relocRunwayAddAt pieceLen q
+        (q + FormalRV.Shor.ProgramAdapters.GE2021RunwayCertificate.pieceCount bits gSep * pieceLen)
         (FormalRV.Shor.ProgramAdapters.GE2021RunwayCertificate.pieceCount bits gSep)) :=
   FormalRV.Shor.ProgramAdapters.GE2021RunwayCertificate.gRunwayAdd_represents
-    bits gSep pieceLen q hL
+    bits gSep pieceLen q
 
 /-- ★ **The workspace contract has TEETH** — a gadget dirtying the addend's bit `0` fails clause
 (1).  So the contract is not true of every map. -/
@@ -1937,7 +1952,7 @@ section existed.
 |---|---|---|
 | `accYSwapG` | `AccYSwapRel` (value rail) | three `cxCascade_Rel_discharged` composed |
 | `gExpAllMeasure` | `IsRecordFold` | `rfl` against `idealEnv` |
-| `gModExpIdealLoaded` | `IsUnpinnedMultFold` | `rfl` + the frozen program's pinned counterpart |
+| `gModExpIdealLoaded` | `IsUnpinnedMultFold` | `rfl` + the frozen program's pinned counterpart (⚠ 18 args since the 2026-08-13 `numWinMul` split; the un-pinning clause still reads index 10) |
 | `gIdealIQFT` | `IsIndexedGroupFold` | `rfl` against `idealEnv` |
 | `cosetPrepFromZero` | `IsRunwayPrepSchedule` | `rfl` via `GE2021CosetBodies.cosetPrepBody_is_library` |
 -/
@@ -2056,7 +2071,22 @@ multiplication, with the exponent-window argument left as `m`.
 
 ⇒ Multiplication `m` addresses its OWN exponent group at `expWire + m·wExp + i`.  This is the ideal
 program's defining difference from the frozen one, and §23c exhibits the frozen counterpart pinning
-the same position to the literal `0`. -/
+the same position to the literal `0`.
+
+⚠ **SEVENTEEN ARGUMENTS (2026-08-13 `numWinMul` SPLIT).**  `gMultiplicationRwLoaded`'s parameter
+list is now
+`["wExp","wMul","W","bits","gSep","pieceLen","pBase","wBase","addrZone","eBase","eWin","m",
+"numWin","numWinMul","tSize","ctrl","cb"]` (`GE2021Paper.lean:425-426`), so the inner call carries
+`numWinMul` at index `13`, between `numWin` and `tSize`.  The un-pinning clause reads index `10`
+(`eWin`), which the insertion does not move — the clause is about the same slot before and after.
+
+⚠ **THIS SITE CANNOT MIS-BIND, ONLY FAIL.**  `GadgetDef.params.zip args` truncates silently, but
+that hazard lives at a `.call` the language INSTANTIATES.  Here the argument list is the RHS of an
+`=` against the body read out of the shipped environment, so a stale list is a failed `rfl`, not a
+wrong circuit.  (The two sibling sites of the same shape — `ModexpFactor.lean:431` and
+`GadgetAntiVacuityChannel.lean:911/913/918` — were MEASURED to fail exactly that way this session.)
+The mis-binding hazard for this limb is instead pinned directly, by
+`the_modexp_limb_arities_are_18_18_17_18` below. -/
 theorem gModExpIdealLoaded_meets_unpinnedFold :
     ∃ body : Circ,
       ((FormalRV.Shor.Program.GE2021IdealQFT.idealEnv.find "gModExpIdealLoaded").map (·.body))
@@ -2065,8 +2095,54 @@ theorem gModExpIdealLoaded_meets_unpinnedFold :
           (.var "numMults")
           [ .var "wExp", .var "wMul", .var "W", .var "bits", .var "gSep", .var "pieceLen"
           , .var "pBase", .var "wBase", .var "addrZone", .var "expWire", .var "m", .var "m"
-          , .var "numWin", .var "tSize", .var "ctrl", .var "cb" ] :=
+          , .var "numWin", .var "numWinMul", .var "tSize", .var "ctrl", .var "cb" ] :=
   ⟨_, rfl, rfl, rfl⟩
+
+/-- ⚠★★★★★ **THE GATE-5 ARITY FACT FOR THIS LIMB, IN KERNEL FORM.**  `GadgetDef.params.zip args`
+TRUNCATES rather than errors, so an arity mismatch at a call site is SILENT: a 17-argument call
+against the 18-parameter `gModExpIdealLoaded` binds `numWinMul := tSize`, `tSize := ctrl`,
+`ctrl := cb`, `cb := nA` and leaves `nA` unbound.  Pinning both parameter lists — and the index of
+`numWinMul` in each — makes the arity a theorem of this module rather than an `#eval`.
+
+⚠ The indices DIFFER — `14` in `gMultiplyAddRwLoaded`, `13` in the other three — because
+`gMultiplyAddRwLoaded` carries a `pass` slot that no other limb has, while the two modexps' extra
+`recBase`/`numMults` slots displace `eBase`/`eWin` rather than adding to them.  Stated separately so
+a transcription that copies one limb's index into another limb's site fails here. -/
+theorem the_modexp_limb_param_lists_are_the_split_ones :
+    ((FormalRV.Shor.Program.GE2021IdealQFT.idealEnv.find "gModExpIdealLoaded").map (·.params))
+        = some ["wExp","wMul","W","bits","gSep","pieceLen","pBase","wBase","addrZone"
+               ,"expWire","recBase","numMults","numWin","numWinMul","tSize","ctrl","cb","nA"]
+    ∧ ((FormalRV.Shor.Program.GE2021Paper.ge2021Gadgets.find "gModExpRwLoaded").map (·.params))
+        = some ["wExp","wMul","W","bits","gSep","pieceLen","pBase","wBase","addrZone"
+               ,"expWire","recBase","numMults","numWin","numWinMul","tSize","ctrl","cb","nA"]
+    ∧ ((FormalRV.Shor.Program.GE2021Paper.ge2021Gadgets.find "gMultiplicationRwLoaded").map
+          (·.params))
+        = some ["wExp","wMul","W","bits","gSep","pieceLen","pBase","wBase","addrZone","eBase"
+               ,"eWin","m","numWin","numWinMul","tSize","ctrl","cb"]
+    ∧ ((FormalRV.Shor.Program.GE2021Paper.ge2021Gadgets.find "gMultiplyAddRwLoaded").map
+          (·.params))
+        = some ["wExp","wMul","W","bits","gSep","pieceLen","pBase","wBase","addrZone","eBase"
+               ,"eWin","m","pass","numWin","numWinMul","tSize","ctrl","cb"] :=
+  ⟨rfl, rfl, rfl, rfl⟩
+
+/-- ⚠★★★★★ **AND THE FOUR LENGTHS ARE `18, 18, 17, 18`, WITH `numWinMul` AT `13, 13, 13, 14`.**
+The two facts a truncating `params.zip` destroys, stated as numbers so a re-split cannot satisfy the
+name check while breaking the position.
+
+⚠ REPAIRED 2026-08-13: the first two conjuncts were written with index `14` and were FALSE — at
+`14` the two modexp limbs read `tSize`.  Counting the lists pinned by
+`the_modexp_limb_param_lists_are_the_split_ones` above gives `13`.  The lengths were right; only the
+positions were mis-transcribed, which is the exact failure mode this theorem exists to catch. -/
+theorem the_modexp_limb_arities_are_18_18_17_18 :
+    ((FormalRV.Shor.Program.GE2021IdealQFT.idealEnv.find "gModExpIdealLoaded").map
+        (fun d => (d.params.length, d.params[13]?))) = some (18, some "numWinMul")
+    ∧ ((FormalRV.Shor.Program.GE2021Paper.ge2021Gadgets.find "gModExpRwLoaded").map
+        (fun d => (d.params.length, d.params[13]?))) = some (18, some "numWinMul")
+    ∧ ((FormalRV.Shor.Program.GE2021Paper.ge2021Gadgets.find "gMultiplicationRwLoaded").map
+        (fun d => (d.params.length, d.params[13]?))) = some (17, some "numWinMul")
+    ∧ ((FormalRV.Shor.Program.GE2021Paper.ge2021Gadgets.find "gMultiplyAddRwLoaded").map
+        (fun d => (d.params.length, d.params[14]?))) = some (18, some "numWinMul") :=
+  ⟨rfl, rfl, rfl, rfl⟩
 
 /-! ### §23c. ⚠ THE DISCRIMINATING PAIR — the frozen program pins what the ideal one leaves free -/
 
@@ -2080,14 +2156,14 @@ theorem frozen_modexp_body_pins_the_window :
       = some (Circ.forRange "m" (.lit 0) (.var "numMults")
           (Circ.seq
             (Circ.call "gExpWindowPrep"
-              [.var "wExp", .var "expWire", .var "recBase", .var "m"])
+              [.var "wExp", .var "expWire", .var "recBase", .var "m"] MapExpr.idM)
             (Circ.seq
               (Circ.call "gMultiplicationRwLoaded"
                 [ .var "wExp", .var "wMul", .var "W", .var "bits", .var "gSep", .var "pieceLen"
                 , .var "pBase", .var "wBase", .var "addrZone", .var "expWire", .lit 0, .var "m"
-                , .var "numWin", .var "tSize", .var "ctrl", .var "cb" ])
+                , .var "numWin", .var "numWinMul", .var "tSize", .var "ctrl", .var "cb" ] MapExpr.idM)
               (Circ.call "gExpWindowRead"
-                [.var "wExp", .var "expWire", .var "recBase", .var "m", .var "nA"])))) := rfl
+                [.var "wExp", .var "expWire", .var "recBase", .var "m", .var "nA"] MapExpr.idM)))) := rfl
 
 /-- ⚠★★★★★★ **AND THE SHIPPED FROZEN BODY'S OWN ARGUMENT LIST SATISFIES
 `FrozenModexpPinsTheWindow`** — so the two programs are separated by the spec, not merely by prose.
@@ -2101,10 +2177,10 @@ theorem frozen_modexp_pins_the_window :
         = some (Circ.forRange "m" (.lit 0) (.var "numMults")
             (Circ.seq
               (Circ.call "gExpWindowPrep"
-                [.var "wExp", .var "expWire", .var "recBase", .var "m"])
-              (Circ.seq (Circ.call "gMultiplicationRwLoaded" args)
+                [.var "wExp", .var "expWire", .var "recBase", .var "m"] MapExpr.idM)
+              (Circ.seq (Circ.call "gMultiplicationRwLoaded" args MapExpr.idM)
                 (Circ.call "gExpWindowRead"
-                  [.var "wExp", .var "expWire", .var "recBase", .var "m", .var "nA"]))))
+                  [.var "wExp", .var "expWire", .var "recBase", .var "m", .var "nA"] MapExpr.idM))))
       ∧ FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.Chain.FrozenModexpPinsTheWindow args :=
   ⟨_, rfl, rfl⟩
 
@@ -2135,11 +2211,11 @@ theorem cosetPrepFromZero_meets_prepSchedule :
       ((FormalRV.Shor.Program.GidneyPrograms.gidneyGadgets.find "cosetPrepFromZero").map (·.body))
         = some body
       ∧ FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.Chain.IsRunwayPrepSchedule body
-          (Circ.call "hadamards" [.var "regBase", .var "cm"])
+          (Circ.call "hadamards" [.var "regBase", .var "cm"] MapExpr.idM)
           (Circ.call "mulInPlaceConst"
-            [.var "bits", .var "N", .var "Ninv", .var "regBase", .var "accBase", .var "addBase"])
+            [.var "bits", .var "N", .var "Ninv", .var "regBase", .var "accBase", .var "addBase"] MapExpr.idM)
           (Circ.call "addConstInto"
-            [.var "bits", .var "k", .var "regBase", .var "addBase"]) :=
+            [.var "bits", .var "k", .var "regBase", .var "addBase"] MapExpr.idM) :=
   ⟨_, FormalRV.Shor.ProgramAdapters.GE2021CosetBodies.cosetPrepBody_is_library, rfl⟩
 
 /-- ⚠★★★★★ **AND THE PREP INHERITS THE INVERSE OBLIGATION.**
@@ -2160,10 +2236,10 @@ every guard passing.  Recording WHICH arguments carry the obligation makes it at
 theorem cosetPrep_passes_modulus_and_inverse :
     ∃ mulArgs : List GExpr,
       ((FormalRV.Shor.Program.GidneyPrograms.gidneyGadgets.find "cosetPrepFromZero").map (·.body))
-        = some (Circ.seq (Circ.call "hadamards" [.var "regBase", .var "cm"])
-            (Circ.seq (Circ.call "mulInPlaceConst" mulArgs)
+        = some (Circ.seq (Circ.call "hadamards" [.var "regBase", .var "cm"] MapExpr.idM)
+            (Circ.seq (Circ.call "mulInPlaceConst" mulArgs MapExpr.idM)
               (Circ.call "addConstInto"
-                [.var "bits", .var "k", .var "regBase", .var "addBase"])))
+                [.var "bits", .var "k", .var "regBase", .var "addBase"] MapExpr.idM)))
       ∧ FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.Chain.PrepPassesModulusAndInverse
           mulArgs (.var "N") (.var "Ninv") :=
   ⟨_, rfl, rfl, rfl⟩
@@ -2255,6 +2331,8 @@ theorem controlPreserved_rulesOutFlip (ctrlIdx : Nat) :
 #verify_clean FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.CertInstances.accYSwapG_Rel_discharged
 #verify_clean FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.CertInstances.gExpAllMeasure_meets_recordFold
 #verify_clean FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.CertInstances.gModExpIdealLoaded_meets_unpinnedFold
+#verify_clean FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.CertInstances.the_modexp_limb_param_lists_are_the_split_ones
+#verify_clean FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.CertInstances.the_modexp_limb_arities_are_18_18_17_18
 #verify_clean FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.CertInstances.frozen_modexp_body_pins_the_window
 #verify_clean FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.CertInstances.frozen_modexp_pins_the_window
 #verify_clean FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.CertInstances.gIdealIQFT_meets_indexedGroupFold
@@ -2314,7 +2392,7 @@ layout GE2021's adder runs on.  Hypothesis-free, at arbitrary `n`, `accBase`, `a
 theorem relocMajChain_value_discharged (n accBase addBase : Nat) :
     Represents (rEnv n accBase addBase)
       (Circ.expand FormalRV.Shor.Program.GidneyPrograms.gidneyGadgets 3
-        (.call "relocMajChain" [.var "n", .var "accBase", .var "addBase"]))
+        (.call "relocMajChain" [.var "n", .var "accBase", .var "addBase"] MapExpr.idM))
       (majRec accBase addBase n n accBase) := by
   intro f
   rw [relocMajX_eq]
@@ -2328,7 +2406,7 @@ carries in the wrong order. -/
 theorem relocUmaChainRev_value_discharged (n accBase addBase : Nat) :
     Represents (rEnv n accBase addBase)
       (Circ.expand FormalRV.Shor.Program.GidneyPrograms.gidneyGadgets 3
-        (.call "relocUmaChainRev" [.var "n", .var "accBase", .var "addBase"]))
+        (.call "relocUmaChainRev" [.var "n", .var "accBase", .var "addBase"] MapExpr.idM))
       (umaRec accBase addBase n n accBase) := by
   intro f
   rw [relocUmaX_eq]
@@ -2344,20 +2422,20 @@ computes.  ⚠ `forRangeH`, not `forRange`: the head-first loop is what matches
 `cuccaro_maj_chain`'s recursion. -/
 theorem cuccaroMajChain_expands (n q : Nat) :
     Circ.expand FormalRV.Shor.Program.GidneyPrograms.gidneyGadgets 3
-        (.call "cuccaroMajChain" [.lit n, .lit q])
+        (.call "cuccaroMajChain" [.lit n, .lit q] MapExpr.idM)
       = .forRangeH "k" (.lit 0) (.lit n) (cMajBody q) := rfl
 
 /-- ★ **ANCHOR** — and `cuccaroUmaChainRev` to the `forRangeDown`. -/
 theorem cuccaroUmaChainRev_expands (n q : Nat) :
     Circ.expand FormalRV.Shor.Program.GidneyPrograms.gidneyGadgets 3
-        (.call "cuccaroUmaChainRev" [.lit n, .lit q])
+        (.call "cuccaroUmaChainRev" [.lit n, .lit q] MapExpr.idM)
       = .forRangeDown "k" (.lit n) (cUmaBody q) := rfl
 
 /-- ★★★★★★ **`cuccaroMajChain` ACTS AS `cuccaro_maj_chain`**, at an arbitrary environment. -/
 theorem cuccaroMajChain_value_discharged (env : VarEnv) (n q : Nat) :
     Represents env
       (Circ.expand FormalRV.Shor.Program.GidneyPrograms.gidneyGadgets 3
-        (.call "cuccaroMajChain" [.lit n, .lit q]))
+        (.call "cuccaroMajChain" [.lit n, .lit q] MapExpr.idM))
       (FormalRV.BQAlgo.cuccaro_maj_chain n q) := by
   rw [cuccaroMajChain_expands]
   exact applyNat_eq_of_toGate_eq rfl rfl rfl (majChain_toGate_env env n q)
@@ -2366,7 +2444,7 @@ theorem cuccaroMajChain_value_discharged (env : VarEnv) (n q : Nat) :
 theorem cuccaroUmaChainRev_value_discharged (env : VarEnv) (n q : Nat) :
     Represents env
       (Circ.expand FormalRV.Shor.Program.GidneyPrograms.gidneyGadgets 3
-        (.call "cuccaroUmaChainRev" [.lit n, .lit q]))
+        (.call "cuccaroUmaChainRev" [.lit n, .lit q] MapExpr.idM))
       (FormalRV.BQAlgo.cuccaro_uma_chain_reverse n q) := by
   rw [cuccaroUmaChainRev_expands]
   exact applyNat_eq_of_toGate_eq rfl rfl rfl (umaChainRev_toGate env n q)
@@ -2377,7 +2455,7 @@ theorem cuccaroUmaChainRev_value_discharged (env : VarEnv) (n q : Nat) :
 middle factor literally `relocX` and its ambient environment literally `rEnv`. -/
 def addConstX (c : Nat) : Circ :=
   Circ.expand FormalRV.Shor.Program.GidneyPrograms.gidneyGadgets 5
-    (.call "addConstInto" [.var "n", .lit c, .var "accBase", .var "addBase"])
+    (.call "addConstInto" [.var "n", .lit c, .var "accBase", .var "addBase"] MapExpr.idM)
 
 /-- ★ **ANCHOR** — and it IS the three-factor conjugation, with the SAME loader on both sides. -/
 theorem addConstX_eq (c : Nat) :
@@ -2499,7 +2577,7 @@ open FormalRV.Shor.ProgramAdapters.GE2021CosetWorkspace (relocAdder_frame relocA
 middle factor literally `relocX` and its ambient environment literally `rEnv`. -/
 def ctrlAddX (c ctrlIdx : Nat) : Circ :=
   Circ.expand FormalRV.Shor.Program.GidneyPrograms.gidneyGadgets 5
-    (.call "ctrlAddConst" [.var "n", .lit c, .lit ctrlIdx, .var "accBase", .var "addBase"])
+    (.call "ctrlAddConst" [.var "n", .lit c, .lit ctrlIdx, .var "accBase", .var "addBase"] MapExpr.idM)
 
 /-- ★ **ANCHOR** — it IS the masked conjugation, same loader on both sides. -/
 theorem ctrlAddX_eq (c ctrlIdx : Nat) :
@@ -2657,13 +2735,13 @@ theorem mulInPlaceConst_meets_computeSwapUncompute :
         = some body
       ∧ FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.Chain.IsComputeSwapUncompute body
           (Circ.call "mulAccConst"
-            [.var "bits", .var "c", .var "regBase", .var "accBase", .var "addBase"])
+            [.var "bits", .var "c", .var "regBase", .var "accBase", .var "addBase"] MapExpr.idM)
           (Circ.call "accYSwapG"
-            [.var "bits", .var "regBase", .lit 1, .var "accBase", .lit 1])
+            [.var "bits", .var "regBase", .lit 1, .var "accBase", .lit 1] MapExpr.idM)
           (Circ.call "mulAccConst"
             [ .var "bits"
             , .mod (.sub (.pow (.lit 2) (.var "bits")) (.var "cinv")) (.pow (.lit 2) (.var "bits"))
-            , .var "regBase", .var "accBase", .var "addBase" ]) :=
+            , .var "regBase", .var "accBase", .var "addBase" ] MapExpr.idM) :=
   ⟨_, FormalRV.Shor.ProgramAdapters.GE2021CosetBodies.mulInPlaceBody_is_library, rfl⟩
 
 /-- ★★★★★ **The uncompute stage negates the claimed inverse.** -/
@@ -2687,7 +2765,14 @@ theorem mulInPlace_swapStridesAreOne :
 gadget twice, identical in every argument EXCEPT the pass index, which is `0` then `1`.
 
 ⇒ This is GE2021's `w += p·k (mod N) ; p += w·(−k⁻¹) (mod N) ; swap(w,p)` with the swap absorbed into
-the relabelling.  `rfl` against the frozen library, so it is about the shipped gadget. -/
+the relabelling.  `rfl` against the frozen library, so it is about the shipped gadget.
+
+⚠ **EIGHTEEN ARGUMENTS PER PASS (2026-08-13 `numWinMul` SPLIT).**  Both lists carry `numWinMul` at
+index `14`, immediately after `numWin`; `passPos = 12` is unchanged because the insertion is AFTER
+it.  ⚠ Both passes get the SAME `numWinMul`, which is what makes the second pass mirror the first
+over the same window range — a split that gave the two passes different window counts would leave
+the multiply un-uncomputed, which is the defect `TwoPassRulesOutIdenticalPasses` cannot see and
+this argument-for-argument transcription can. -/
 theorem gMultiplicationRwLoaded_meets_twoPass :
     ∃ body : Circ,
       ((FormalRV.Shor.Program.GE2021Paper.ge2021Gadgets.find "gMultiplicationRwLoaded").map
@@ -2696,10 +2781,10 @@ theorem gMultiplicationRwLoaded_meets_twoPass :
           "gMultiplyAddRwLoaded"
           [ .var "wExp", .var "wMul", .var "W", .var "bits", .var "gSep", .var "pieceLen"
           , .var "pBase", .var "wBase", .var "addrZone", .var "eBase", .var "eWin", .var "m"
-          , .lit 0, .var "numWin", .var "tSize", .var "ctrl", .var "cb" ]
+          , .lit 0, .var "numWin", .var "numWinMul", .var "tSize", .var "ctrl", .var "cb" ]
           [ .var "wExp", .var "wMul", .var "W", .var "bits", .var "gSep", .var "pieceLen"
           , .var "pBase", .var "wBase", .var "addrZone", .var "eBase", .var "eWin", .var "m"
-          , .lit 1, .var "numWin", .var "tSize", .var "ctrl", .var "cb" ]
+          , .lit 1, .var "numWin", .var "numWinMul", .var "tSize", .var "ctrl", .var "cb" ]
           12 :=
   ⟨_, rfl, rfl, rfl, rfl⟩
 
@@ -2710,13 +2795,19 @@ windows whose SOURCE and TARGET are the two registers selected by OPPOSITE parit
 
 ⇒ Source and target are never the same register, so the scaled addition never adds a register to
 itself.  That is what makes the "swap is a relabelling" trick sound: the two registers trade roles
-every pass instead of being physically exchanged. -/
+every pass instead of being physically exchanged.
+
+⚠ **THE FOLD IS OVER `numWinMul`, NOT `numWin` (2026-08-13 SPLIT).**  Two occurrences moved together
+and had to: the loop bound (`GE2021Paper.lean:412`) and the table-slice STRIDE inside argument 14
+(`:420`).  Had only the bound moved, `k < numWinMul` against a stride of `numWin` would ALIAS table
+slices across passes — at `fullEnvG`, `(m,pass,k) = (0,0,2)` and `(0,1,0)` would both address row
+`2·tSize`.  Transcribing them argument-for-argument here is what pins that they moved together. -/
 theorem gMultiplyAddRwLoaded_meets_alternating :
     ∃ body : Circ,
       ((FormalRV.Shor.Program.GE2021Paper.ge2021Gadgets.find "gMultiplyAddRwLoaded").map (·.body))
         = some body
       ∧ FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.Chain.IsAlternatingScaledAddition body
-          (.var "numWin") "gLaRwAtLoaded"
+          (.var "numWinMul") "gLaRwAtLoaded"
           [ .var "wExp", .var "wMul", .var "W", .var "bits", .var "gSep", .var "pieceLen"
           , .add (.var "pBase")
               (.mul (.mod (.add (.var "m") (.var "pass")) (.lit 2))
@@ -2725,7 +2816,7 @@ theorem gMultiplyAddRwLoaded_meets_alternating :
               (.mul (.mod (.add (.add (.var "m") (.var "pass")) (.lit 1)) (.lit 2))
                     (.sub (.var "wBase") (.var "pBase")))
           , .var "addrZone", .var "eBase", .var "eWin", .var "m", .var "k", .var "ctrl"
-          , .mul (.add (.mul (.add (.mul (.lit 2) (.var "m")) (.var "pass")) (.var "numWin"))
+          , .mul (.add (.mul (.add (.mul (.lit 2) (.var "m")) (.var "pass")) (.var "numWinMul"))
                        (.var "k")) (.var "tSize")
           , .var "cb" ]
           6 7
@@ -2991,15 +3082,15 @@ theorem runwayPrep_rulesOutWrongOrder :
     ¬ FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.Chain.IsRunwayPrepSchedule
         (Circ.seq
           (Circ.call "mulInPlaceConst"
-            [.var "bits", .var "N", .var "Ninv", .var "regBase", .var "accBase", .var "addBase"])
-          (Circ.seq (Circ.call "hadamards" [.var "regBase", .var "cm"])
+            [.var "bits", .var "N", .var "Ninv", .var "regBase", .var "accBase", .var "addBase"] MapExpr.idM)
+          (Circ.seq (Circ.call "hadamards" [.var "regBase", .var "cm"] MapExpr.idM)
             (Circ.call "addConstInto"
-              [.var "bits", .var "k", .var "regBase", .var "addBase"])))
-        (Circ.call "hadamards" [.var "regBase", .var "cm"])
+              [.var "bits", .var "k", .var "regBase", .var "addBase"] MapExpr.idM)))
+        (Circ.call "hadamards" [.var "regBase", .var "cm"] MapExpr.idM)
         (Circ.call "mulInPlaceConst"
-          [.var "bits", .var "N", .var "Ninv", .var "regBase", .var "accBase", .var "addBase"])
+          [.var "bits", .var "N", .var "Ninv", .var "regBase", .var "accBase", .var "addBase"] MapExpr.idM)
         (Circ.call "addConstInto"
-          [.var "bits", .var "k", .var "regBase", .var "addBase"]) := by
+          [.var "bits", .var "k", .var "regBase", .var "addBase"] MapExpr.idM) := by
   intro h
   simp [FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.Chain.IsRunwayPrepSchedule] at h
 
@@ -3011,7 +3102,7 @@ a pinned fold could fail it. -/
 theorem unpinnedMultFold_rulesOutPinnedIndex (numMults : GExpr) (args : List GExpr)
     (h : args[10]? = some (GExpr.lit 0)) :
     ¬ FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.Chain.IsUnpinnedMultFold
-        (Circ.forRange "m" (.lit 0) numMults (Circ.call "gMultiplicationRwLoaded" args))
+        (Circ.forRange "m" (.lit 0) numMults (Circ.call "gMultiplicationRwLoaded" args MapExpr.idM))
         numMults args := by
   rintro ⟨-, hidx⟩
   rw [h] at hidx
@@ -3058,7 +3149,7 @@ theorem expand_is_not_capture_safe :
     Circ.expand
         [{ name := "inner", params := ["t"]
          , body := Circ.forRange "i" (.lit 0) (.lit 1) (Circ.X (.var "t")) }] 2
-        (Circ.forRange "i" (.lit 0) (.lit 3) (Circ.call "inner" [.var "i"]))
+        (Circ.forRange "i" (.lit 0) (.lit 3) (Circ.call "inner" [.var "i"] MapExpr.idM))
       = Circ.forRange "i" (.lit 0) (.lit 3)
           (Circ.forRange "i" (.lit 0) (.lit 1) (Circ.X (.var "i"))) := rfl
 
@@ -3069,7 +3160,7 @@ Argument 1 is the shifted constant `c·2^i mod 2^bits` and argument 2 is the con
 theorem mulAccConst_hands_its_binder_to_the_callee :
     ∃ args : List GExpr,
       ((FormalRV.Shor.Program.GidneyPrograms.gidneyGadgets.find "mulAccConst").map (·.body))
-        = some (Circ.forRange "i" (.lit 0) (.var "bits") (Circ.call "ctrlAddConst" args))
+        = some (Circ.forRange "i" (.lit 0) (.var "bits") (Circ.call "ctrlAddConst" args MapExpr.idM))
       ∧ args[1]? = some (.mod (.mul (.var "c") (.pow (.lit 2) (.var "i")))
             (.pow (.lit 2) (.var "bits")))
       ∧ args[2]? = some (.add (.var "srcBase") (.var "i")) :=
@@ -3096,7 +3187,7 @@ theorem cPrepMasked_rebinds_the_same_binder :
 theorem mulAccConst_is_the_capture_shape :
     (∃ args : List GExpr,
       ((FormalRV.Shor.Program.GidneyPrograms.gidneyGadgets.find "mulAccConst").map (·.body))
-        = some (Circ.forRange "i" (.lit 0) (.var "bits") (Circ.call "ctrlAddConst" args))
+        = some (Circ.forRange "i" (.lit 0) (.var "bits") (Circ.call "ctrlAddConst" args MapExpr.idM))
       ∧ args[2]? = some (.add (.var "srcBase") (.var "i")))
     ∧ (∃ body : Circ,
       ((FormalRV.Shor.Program.GidneyPrograms.gidneyGadgets.find "cPrepMasked").map (·.body))
@@ -3113,7 +3204,7 @@ theorem ctrlAddX_arguments_mention_no_binder (c ctrlIdx : Nat) :
     ctrlAddX c ctrlIdx
       = Circ.expand FormalRV.Shor.Program.GidneyPrograms.gidneyGadgets 5
           (.call "ctrlAddConst"
-            [.var "n", .lit c, .lit ctrlIdx, .var "accBase", .var "addBase"]) := rfl
+            [.var "n", .lit c, .lit ctrlIdx, .var "accBase", .var "addBase"] MapExpr.idM) := rfl
 
 #verify_clean FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.CertInstances.expand_is_not_capture_safe
 #verify_clean FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.CertInstances.mulAccConst_hands_its_binder_to_the_callee
@@ -4367,28 +4458,37 @@ SECOND conjunct: `Runway/Functional.gRunwayAdd_represents` proves the SHIPPED `g
 acts as this very `Gate` on every basis state.  So `addsK` is not chosen to fit the proof; it is read
 off the gadget.
 
-⇒ Stage 3a is discharged at the object the program runs, not at a convenient one. -/
+⇒ Stage 3a is discharged at the object the program runs, not at a convenient one.
+
+⚠⚠ **RE-KEYED BY THE CONTIGUOUS RELAYOUT** — for the same reason as
+`gRunwayAdd_value_discharged`: the gate `gRunwayAdd` represents is now
+`relocRunwayAddAt pieceLen q (q + pieceCount·pieceLen) pieceCount`, not the interleaved
+`runwayAddKAt (pieceLen - 1) q pieceCount`.  The `0 < pieceLen` side condition is dropped with it. -/
 theorem adderStageSpec_at_the_shipped_adder {dim : Nat}
-    (bits gSep pieceLen q : Nat) (hL : 0 < pieceLen)
+    (bits gSep pieceLen q : Nat)
     (hwt : FormalRV.BQAlgo.Gate.WellTyped dim
-      (FormalRV.Shor.RunwayWindowed.RunwayLayout.runwayAddKAt (pieceLen - 1) q
+      (FormalRV.Shor.ProgramAdapters.GE2021RunwayCertificate.relocRunwayAddAt pieceLen q
+        (q + FormalRV.Shor.ProgramAdapters.GE2021RunwayCertificate.pieceCount bits gSep * pieceLen)
         (FormalRV.Shor.ProgramAdapters.GE2021RunwayCertificate.pieceCount bits gSep))) :
     FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.Chain.AdderStageSpec
       (FormalRV.BQAlgo.Gate.toUCom dim
-        (FormalRV.Shor.RunwayWindowed.RunwayLayout.runwayAddKAt (pieceLen - 1) q
+        (FormalRV.Shor.ProgramAdapters.GE2021RunwayCertificate.relocRunwayAddAt pieceLen q
+          (q + FormalRV.Shor.ProgramAdapters.GE2021RunwayCertificate.pieceCount bits gSep * pieceLen)
           (FormalRV.Shor.ProgramAdapters.GE2021RunwayCertificate.pieceCount bits gSep)))
       (fun _ => True)
       (fun f h => h = FormalRV.BQAlgo.Gate.applyNat
-        (FormalRV.Shor.RunwayWindowed.RunwayLayout.runwayAddKAt (pieceLen - 1) q
+        (FormalRV.Shor.ProgramAdapters.GE2021RunwayCertificate.relocRunwayAddAt pieceLen q
+          (q + FormalRV.Shor.ProgramAdapters.GE2021RunwayCertificate.pieceCount bits gSep * pieceLen)
           (FormalRV.Shor.ProgramAdapters.GE2021RunwayCertificate.pieceCount bits gSep)) f)
     ∧ FormalRV.Shor.ProgramAdapters.Equiv.Represents
         (FormalRV.Shor.ProgramAdapters.GE2021RunwayCertificate.rwEnvOf bits gSep pieceLen q)
         FormalRV.Shor.ProgramAdapters.GE2021RunwayCertificate.rwAdder
-        (FormalRV.Shor.RunwayWindowed.RunwayLayout.runwayAddKAt (pieceLen - 1) q
+        (FormalRV.Shor.ProgramAdapters.GE2021RunwayCertificate.relocRunwayAddAt pieceLen q
+          (q + FormalRV.Shor.ProgramAdapters.GE2021RunwayCertificate.pieceCount bits gSep * pieceLen)
           (FormalRV.Shor.ProgramAdapters.GE2021RunwayCertificate.pieceCount bits gSep)) :=
   ⟨adderStageSpec_of_gate _ hwt,
    FormalRV.Shor.ProgramAdapters.GE2021RunwayCertificate.gRunwayAdd_represents
-     bits gSep pieceLen q hL⟩
+     bits gSep pieceLen q⟩
 
 #verify_clean FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.CertInstances.phasedBasisAction_of_gate
 #verify_clean FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.CertInstances.adderStageSpec_of_gate
@@ -4742,17 +4842,38 @@ ideal arm, `.lit 0` in the frozen one.  That single position is what makes the e
 `numMults · wExp` wide rather than `wExp`.
 
 ⇒ The resource gap and the feed-forward freedom have the SAME cause — they are not independent
-design choices. -/
+design choices.
+
+⚠⚠ **ERRATUM (2026-08-13, found by the `numWinMul` arity sweep).**  The previous form WROTE both
+16-element argument lists itself and read index 10 off its own literals — a tautology with no
+reference to any environment, and worse, a shape that does not FAIL when the shipped lists change:
+`gMultiplicationRwLoaded` has taken SEVENTEEN arguments since the window-parameter split, and the
+old statement went on type-checking against its own stale 16-element copies.  It could not error,
+because nothing here is a `.call` the language zips — it was a lookalike, and a lookalike is exactly
+what silent drift produces.
+
+⇒ Both lists are now EXISTENTIALLY bound and pinned by `rfl` against the two shipped gadget bodies,
+so the claim is about the shipped programs; and the docstring's "and nowhere else" is now PROVED
+(`ia.eraseIdx 10 = fa.eraseIdx 10`) rather than asserted, which is the clause that makes the
+attribution real. -/
 theorem resource_gap_is_the_unpinned_window :
-    (([ .var "wExp", .var "wMul", .var "W", .var "bits", .var "gSep", .var "pieceLen"
-      , .var "pBase", .var "wBase", .var "addrZone", .var "expWire", .var "m", .var "m"
-      , .var "numWin", .var "tSize", .var "ctrl", .var "cb" ] : List GExpr)[10]?
-        = some (GExpr.var "m"))
-    ∧ (([ .var "wExp", .var "wMul", .var "W", .var "bits", .var "gSep", .var "pieceLen"
-      , .var "pBase", .var "wBase", .var "addrZone", .var "expWire", .lit 0, .var "m"
-      , .var "numWin", .var "tSize", .var "ctrl", .var "cb" ] : List GExpr)[10]?
-        = some (GExpr.lit 0)) :=
-  ⟨rfl, rfl⟩
+    ∃ ia fa : List GExpr,
+      ((FormalRV.Shor.Program.GE2021IdealQFT.idealEnv.find "gModExpIdealLoaded").map (·.body))
+          = some (Circ.forRange "m" (.lit 0) (.var "numMults")
+              (Circ.call "gMultiplicationRwLoaded" ia MapExpr.idM))
+      ∧ ((FormalRV.Shor.Program.GE2021Paper.ge2021Gadgets.find "gModExpRwLoaded").map (·.body))
+          = some (Circ.forRange "m" (.lit 0) (.var "numMults")
+              (Circ.seq
+                (Circ.call "gExpWindowPrep"
+                  [.var "wExp", .var "expWire", .var "recBase", .var "m"] MapExpr.idM)
+                (Circ.seq (Circ.call "gMultiplicationRwLoaded" fa MapExpr.idM)
+                  (Circ.call "gExpWindowRead"
+                    [.var "wExp", .var "expWire", .var "recBase", .var "m", .var "nA"] MapExpr.idM))))
+      ∧ ia[10]? = some (GExpr.var "m")
+      ∧ fa[10]? = some (GExpr.lit 0)
+      ∧ ia.length = 17 ∧ fa.length = 17
+      ∧ ia.eraseIdx 10 = fa.eraseIdx 10 :=
+  ⟨_, _, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
 
 #verify_clean FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.CertInstances.exponent_register_resource_gap
 #verify_clean FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.CertInstances.exponent_register_resource_gap_at_the_shipped_bindings

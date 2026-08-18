@@ -57,7 +57,7 @@ set_option autoImplicit false
 
 /-- The gadget names a body calls directly. -/
 def calleeNames : Circ → List String
-  | .call n _ => [n]
+  | .call n _ _ => [n]
   | .seq a b => calleeNames a ++ calleeNames b
   | .ite _ a b => calleeNames a ++ calleeNames b
   | .cif _ b => calleeNames b
@@ -153,7 +153,7 @@ the cell statement into a loop statement.  This is the same single obligation th
 named; §2's upgrades sharpen WHICH loops it suffices for, not whether it is needed. -/
 theorem the_fold_is_still_required (name : String) (args : List GExpr) (d : GadgetDef)
     (hd : envD.find name = some d) :
-    (Circ.call name args).expand1 envD = d.body.substE (d.params.zip args) :=
+    (Circ.call name args MapExpr.idM).expand1 envD = d.body.substE (d.params.zip args) :=
   ledger_entries_use_variable_arguments name args d hd
 
 /-- **★ THE UPGRADED SET.** -/

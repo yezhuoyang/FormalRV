@@ -45,57 +45,70 @@ namespace FormalRV.Shor.ProgramAdapters.GE2021FoldRunwayHeadroom
 
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Contract.CircIR
-open FormalRV.BQAlgo (decodeReg cuccaroAdder)
-open FormalRV.Arithmetic.ObliviousRunwayAdder.RunwayAdderFunctional (segReg segBase)
+open FormalRV.BQAlgo (decodeReg)
+open FormalRV.Shor.ProgramAdapters.GE2021RunwayCertificate
+  (rwAccBase rwAddBase relocSegRegAt relocSegAddendAt)
 open FormalRV.Shor.ProgramAdapters.GE2021FoldPreservation (PostReadNoOverflow)
 
 set_option autoImplicit false
 
-/-! ## §1. THE FIELD — one wire per segment -/
+/-! ## §1. THE FIELD — one wire per segment
+
+⚠ **RE-KEYED BY THE CONTIGUOUS RELAYOUT.**  Both definitions below used to read the INTERLEAVED
+wires `cuccaroAdder.augendIdx (segBase gSep m) gSep = m·(2·gSep+3) + gSep`
+(`KSegment.lean:34-37`), on a state shifted by `q`.  The shipped adder puts piece `m`'s accumulator
+register at `rwAccBase (gSep+1) q m + i = q + m·(gSep+1) + i` (`Runway/ValueGate.lean:69`), so the
+runway is `rwAccBase (gSep+1) q m + gSep` — absolute, with `q` carried by `rwAccBase` rather than by
+the caller's `fun i => t.1 (i + q)`.  This is the SAME wire `relocKCleanAt`'s middle clause names
+(`Runway/ValueGate.lean:107`), which is the anchor that makes it the adder's own runway rather than
+a wire chosen here. -/
 
 /-- **Every segment still has its runway.**
 
-`segReg gSep m` is a `gSep+1`-bit read of `cuccaroAdder.augendIdx (segBase gSep m)`; its TOP bit,
-index `gSep`, is the runway (`RunwayAdderFunctional.segRunway`).  `RunwayClear` says that bit is
-`false` in each of the `pc` segments — i.e. no segment has yet consumed its carry headroom.
+`relocSegRegAt (gSep+1) q m` is a `gSep+1`-bit read of `fun i => rwAccBase (gSep+1) q m + i`; its
+TOP bit, index `gSep`, is the runway.  `RunwayClear` says that bit is `false` in each of the `pc`
+pieces — i.e. no piece has yet consumed its carry headroom.
 
 Stated on a bare `f : Nat → Bool` rather than a `DState`, because that is the shape
-`PostReadNoOverflow` and `segReg` both take; `RunwayClearAt` below is the offset version. -/
-def RunwayClear (gSep pc : Nat) (f : Nat → Bool) : Prop :=
-  ∀ m, m < pc → f (cuccaroAdder.augendIdx (segBase gSep m) gSep) = false
+`PostReadNoOverflow` and `relocSegRegAt` both take.
 
-/-- The same condition on a `DState`'s qubit map, read at accumulator base `q` — the shape
-`WindowInv`'s other accumulator fields use. -/
-def RunwayClearAt (gSep q pc : Nat) (t : DState) : Prop :=
-  RunwayClear gSep pc (fun i => t.1 (i + q))
+⚠ **`RunwayClearAt` IS DELETED, and its bridge `postReadNoOverflowAt_of_runwayClearAt` with it.**
+Under the interleaved layout the `At` form did real work: it rebased a base-0 `segBase` read onto a
+`q`-shifted state, `RunwayClear gSep pc (fun i => t.1 (i + q))`.  The contiguous `rwAccBase` carries
+`q` itself, so the `At` form degenerates to `RunwayClear gSep q pc t.1` and its bridge lemma to
+`fun h => h` — a content-free theorem behind a proof gate, which the house rules forbid and which
+`Preservation.hno_of_postReadNoOverflow` was already deleted for.  Callers holding a `DState` pass
+`t.1`. -/
+def RunwayClear (gSep q pc : Nat) (f : Nat → Bool) : Prop :=
+  ∀ m, m < pc → f (rwAccBase (gSep + 1) q m + gSep) = false
 
 /-! ## §2. ★★★★★ THE IMPLICATION — the adder's precondition, from the runway bit alone -/
 
 /-- **★★★★★ A CLEAR RUNWAY GIVES THE ADDER ITS NO-OVERFLOW PRECONDITION.**
 
-`PostReadNoOverflow` is exactly the `hno` slot of `Runway/ValueFold.gRunwayAdd_accumulates`
-(`Preservation.hno_of_postReadNoOverflow` is the connection).  This discharges it from one bit per
-segment, at every parameter — no bound on the word, no bound on the number of windows, no analysis.
+`PostReadNoOverflow` is exactly the `hno` slot of `Runway/ValueFold.gRunwayAdd_accumulates` — since
+the contiguous relayout, on the nose, with no bridge lemma in between
+(`Preservation.gRunwayAdd_accumulates_of_postRead`).  This discharges it from one bit per piece, at
+every parameter — no bound on the word, no bound on the number of windows, no analysis.
 
 The two halves: `decodeReg_succ_of_top_false` drops the clear top bit, so the augend is `< 2^gSep`;
-the addend digit is a `gSep`-bit read, so `decodeReg_lt` bounds it by `2^gSep` unconditionally. -/
-theorem postReadNoOverflow_of_runwayClear (gSep pc : Nat) (f : Nat → Bool)
-    (h : RunwayClear gSep pc f) : PostReadNoOverflow gSep pc f := by
+the addend payload is a `gSep`-bit read, so `decodeReg_lt` bounds it by `2^gSep` unconditionally.
+
+★ Note the addend origin `A` is a FREE parameter and the bound does not constrain it: the addend
+half is bounded by its WIDTH alone.  Only the accumulator half uses the hypothesis. -/
+theorem postReadNoOverflow_of_runwayClear (gSep q A pc : Nat) (f : Nat → Bool)
+    (h : RunwayClear gSep q pc f) : PostReadNoOverflow (gSep + 1) q A pc f := by
   intro m hm
-  have haug : segReg gSep m f < 2 ^ gSep := by
-    show decodeReg (cuccaroAdder.augendIdx (segBase gSep m)) (gSep + 1) f < 2 ^ gSep
+  have haug : relocSegRegAt (gSep + 1) q m f < 2 ^ gSep := by
+    show decodeReg (fun i => rwAccBase (gSep + 1) q m + i) (gSep + 1) f < 2 ^ gSep
     rw [FormalRV.Arithmetic.ObliviousRunwayAdder.RunwayAdderFunctional.decodeReg_succ_of_top_false
       _ _ _ (h m hm)]
     exact FormalRV.Arithmetic.ObliviousRunwayAdder.RunwayAdderFunctional.decodeReg_lt _ _ _
-  have hadd : decodeReg (cuccaroAdder.addendIdx (segBase gSep m)) gSep f < 2 ^ gSep :=
-    FormalRV.Arithmetic.ObliviousRunwayAdder.RunwayAdderFunctional.decodeReg_lt _ _ _
+  have hadd : relocSegAddendAt (gSep + 1) A m f < 2 ^ gSep := by
+    show decodeReg (fun i => rwAddBase (gSep + 1) A m + i) gSep f < 2 ^ gSep
+    exact FormalRV.Arithmetic.ObliviousRunwayAdder.RunwayAdderFunctional.decodeReg_lt _ _ _
   have hsplit : 2 ^ gSep + 2 ^ gSep = 2 ^ (gSep + 1) := by rw [pow_succ]; ring
   omega
-
-/-- The offset form, for a caller holding a `DState`. -/
-theorem postReadNoOverflowAt_of_runwayClearAt (gSep q pc : Nat) (t : DState)
-    (h : RunwayClearAt gSep q pc t) : PostReadNoOverflow gSep pc (fun i => t.1 (i + q)) :=
-  postReadNoOverflow_of_runwayClear gSep pc _ h
 
 /-! ## §3. ⚠★★★★★ THE FIELD IS NOT INDUCTIVE — why this is a re-siting, not a closure -/
 
@@ -124,7 +137,6 @@ theorem the_consuming_add_does_not_overflow_the_segment (gSep : Nat) :
   omega
 
 #verify_clean FormalRV.Shor.ProgramAdapters.GE2021FoldRunwayHeadroom.postReadNoOverflow_of_runwayClear
-#verify_clean FormalRV.Shor.ProgramAdapters.GE2021FoldRunwayHeadroom.postReadNoOverflowAt_of_runwayClearAt
 #verify_clean FormalRV.Shor.ProgramAdapters.GE2021FoldRunwayHeadroom.one_add_can_consume_the_runway
 #verify_clean FormalRV.Shor.ProgramAdapters.GE2021FoldRunwayHeadroom.the_consuming_add_does_not_overflow_the_segment
 

@@ -130,7 +130,7 @@ def isReleasePaired (n : String) : Bool :=
 /-! ## §2. THE SPLIT, PINNED -/
 
 def hasCall : Circ → Bool
-  | .call _ _ => true
+  | .call _ _ _ => true
   | .cif _ b => hasCall b
   | .ctrl _ b => hasCall b
   | .embed _ b => hasCall b
@@ -153,10 +153,13 @@ def isVentOnly (n : String) : Bool :=
   let b := bodyOf n
   !hasMeasure b && hasVent b
 
--- ★★★★★ THE SPLIT IS THREE-WAY, AND EXHAUSTIVE.  29 = 18 + 10 + 1.
+-- ★★★★★ THE SPLIT IS THREE-WAY, AND EXHAUSTIVE.  30 = 19 + 10 + 1.
 #guard (g25Reach.filter (fun n => classifyName n == GadgetClass.measured)).all
         (fun n => isReleaseOnly n || isReleasePaired n || isVentOnly n)
-#guard (g25Reach.filter isReleaseOnly).length == 18
+-- ⚠ 18 → 19 WHEN `gidneyModAddBackRec` ENTERED THE REACHABLE SET (41 → 42).  MEASURED, not
+--   assumed: the `isReleasePaired == 10` and `isVentOnly == 1` guards are UNCHANGED and still
+--   pass, and `SignedObligationRegistry` pins the measured class at 30, so 30 − 10 − 1 = 19.
+#guard (g25Reach.filter isReleaseOnly).length == 19
 #guard (g25Reach.filter isReleasePaired).length == 10
 #guard (g25Reach.filter isVentOnly).length == 1
 
@@ -175,15 +178,15 @@ def isVentOnly (n : String) : Bool :=
 #guard (g25Reach.filter isReleasePaired).length > 0
 
 -- ★ NEGATIVE CONTROL — the predicates are not constant, and they disagree on real gadgets.
-#guard hasMeasure (Circ.expand envD 7 (Circ.call "mxDescending" [.lit 3, .lit 0, .lit 1])) == true
+#guard hasMeasure (Circ.expand envD 7 (Circ.call "mxDescending" [.lit 3, .lit 0, .lit 1] MapExpr.idM)) == true
 -- ⚠ the release DOES contain a `cif` (the reset) but NO vent — the distinction the
 -- predicate was rebuilt to make.
-#guard hasVent (Circ.expand envD 7 (Circ.call "mxDescending" [.lit 3, .lit 0, .lit 1])) == false
+#guard hasVent (Circ.expand envD 7 (Circ.call "mxDescending" [.lit 3, .lit 0, .lit 1] MapExpr.idM)) == false
 #guard isReleaseOnly "mxDescending" == true
 #guard isReleasePaired "mxDescending" == false
 
 -- ★ A sign-free gadget has neither — so the predicates track measurement, not mere size.
-#guard hasMeasure (Circ.expand envD 7 (Circ.call "cxCascade" [.lit 3, .lit 1, .lit 0, .lit 1, .lit 1]))
+#guard hasMeasure (Circ.expand envD 7 (Circ.call "cxCascade" [.lit 3, .lit 1, .lit 0, .lit 1, .lit 1] MapExpr.idM))
         == false
 
 /-! ## §3. ★★★★★★ WHY A RELEASE-ONLY GADGET HAS NO CERTIFICATE OF ITS OWN -/

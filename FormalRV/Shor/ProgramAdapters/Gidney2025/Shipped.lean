@@ -61,7 +61,7 @@ set_option maxRecDepth 200000
 /-- **The gadget `Gidney2025Direct` actually calls** — carry-discarding, X-basis releases. -/
 def shippedP (bits p : Nat) : Circ :=
   Circ.instantiate envW arrsW 200000 [("bits", bits), ("p", p), ("cb", 0)]
-    (Circ.call "gidneyModAddRegMeas" [.var "bits", .var "p", .var "cb"])
+    (Circ.call "gidneyModAddRegMeas" [.var "bits", .var "p", .var "cb"] MapExpr.idM)
 
 /-- Its atom list at `bits = 3, p = 5`, after erasing the X-basis `H`s. -/
 def L35 : List (FormalRV.Framework.Gate ⊕ Nat) :=
@@ -101,13 +101,13 @@ def trioP (bits p : Nat) : Circ :=
   Circ.instantiate envW arrsW 200000
     [("bits", bits), ("p", p), ("cb", 0), ("base", 0)]
     (Circ.seq (Circ.embed (GExpr.var "base")
-        (Circ.call "gidneyModAddSub" [GExpr.var "bits", GExpr.var "cb"]))
+        (Circ.call "gidneyModAddSub" [GExpr.var "bits", GExpr.var "cb"] MapExpr.idM))
       (Circ.seq
         (Circ.call "mxDescending"
-          [GExpr.add (GExpr.var "bits") (GExpr.lit 1), GExpr.var "base", GExpr.lit 3])
+          [GExpr.add (GExpr.var "bits") (GExpr.lit 1), GExpr.var "base", GExpr.lit 3] MapExpr.idM)
         (Circ.embed (GExpr.var "base")
           (Circ.call "gidneyModAddBack"
-            [GExpr.var "bits", GExpr.var "p", GExpr.var "cb"]))))
+            [GExpr.var "bits", GExpr.var "p", GExpr.var "cb"] MapExpr.idM))))
 
 /-- **★★★★★ THE PROSE BRIDGE, NOW A THEOREM.**  The module header claimed the split trio is
     "definitionally the carry-DISCARDING `gidneyModAddRegMeas` (checked: identical `eflat`, 62

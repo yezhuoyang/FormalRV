@@ -81,7 +81,7 @@ def foldAll {α : Type} (ops : LeafOps α) (evalOff : GExpr → Nat) : Nat → C
   | off, .Rz q k => ops.atLeaf off (.Rz q k)
   | off, .measure q c => ops.atLeaf off (.measure q c)
   | off, .prim n a => ops.atLeaf off (.prim n a)
-  | off, .call n a => ops.atLeaf off (.call n a)
+  | off, .call n a m => ops.atLeaf off (.call n a m)
   | off, .cif c b => ops.join (ops.atGuard off c) (foldAll ops evalOff off b)
   | off, .ctrl q b => ops.join (ops.atGuard off q) (foldAll ops evalOff off b)
   | off, .embed o b => foldAll ops evalOff (off + evalOff o) b
@@ -105,7 +105,7 @@ def leafCount : Circ → Nat
   | .Rz _ _ => 1
   | .measure _ _ => 1
   | .prim _ _ => 1
-  | .call _ _ => 1
+  | .call _ _ _ => 1
   | .cif _ b => 1 + leafCount b
   | .ctrl _ b => 1 + leafCount b
   | .embed _ b => leafCount b
@@ -199,10 +199,10 @@ Recorded so the fix is understood as removing a latent hazard, not as invalidati
 theorem the_guard_input_is_unaffected :
     rzCountAsShipped (Circ.instantiate envD arrsD 200000
         [("gradBits", 24), ("gradBase", 400)]
-        (Circ.call "gGradientPrep" [.var "gradBits", .var "gradBase"])) = 24
+        (Circ.call "gGradientPrep" [.var "gradBits", .var "gradBase"] MapExpr.idM)) = 24
       ∧ rzCountComplete (Circ.instantiate envD arrsD 200000
         [("gradBits", 24), ("gradBase", 400)]
-        (Circ.call "gGradientPrep" [.var "gradBits", .var "gradBase"])) = 24 := ⟨rfl, rfl⟩
+        (Circ.call "gGradientPrep" [.var "gradBits", .var "gradBase"] MapExpr.idM)) = 24 := ⟨rfl, rfl⟩
 
 #verify_clean foldAll_is_total
 #verify_clean the_shipped_recursion_is_not_total

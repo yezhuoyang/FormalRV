@@ -23,8 +23,11 @@
   even be stated, let alone closed.
 
   ⚠ **The density rail had no such congruence.**  A grep for `toBaseCom`+`congr` returns nothing.
-  This module supplies it, for `toBaseCom` and for `toGate?` (which `toBaseCom`'s quantum-`ctrl` arm
-  routes through, so the two must be proved together).
+  This module supplies it, for `toBaseCom` and for `toGate?`.
+
+  ⚠ 2026-08-13: `toBaseCom`'s quantum-`ctrl` arm USED TO route through `toGate?`, which is why the
+  two were proved together here.  It no longer does — see §1b.  The two rails are now independent;
+  the `toGate?` results (§1, §3, §3b) stand on their own for the reversible rail.
 
   ## The abstraction
 
@@ -53,8 +56,10 @@ set_option autoImplicit false
 
 /-! ## §1. `toGate?` RESPECTS `EnvEq`
 
-`toBaseCom`'s quantum-`ctrl` arm lowers its body through `toGate?` (`GateLangLower.lean:112`), so §2
-cannot be proved without §1. -/
+⚠ This section was originally load-bearing for §2, because `toBaseCom`'s quantum-`ctrl` arm lowered
+its body through `toGate?`.  Since the 2026-08-13 rewiring (§1b) it no longer does, so §1 is now a
+statement about the REVERSIBLE rail alone — it is still what `CircSubst`'s `wires`/`toGate?` clients
+need, and §3/§3b still use `toGate?_congr` at their loop arms. -/
 
 /-- **★★★★ THE REVERSIBLE LOWERING RESPECTS ENVIRONMENT EQUALITY.**
 
@@ -106,6 +111,44 @@ theorem toGate?_congr : ∀ (c : Circ) {e₁ e₂ : VarEnv}, EnvEq e₁ e₂ →
         fun k => ih (FormalRV.Descent.CallInv.EnvEq.cons h v k) aenv
       simp only [Circ.toGate?, eval_congr h aenv hi, hb]
 
+/-! ## §1b. ⚠ THE REWIRED `.ctrl` ARM — ITS ONE-LAYER UNFOLDING
+
+⚠ **2026-08-13 `Circ.toBaseCom`'s general `.ctrl` arm NO LONGER ROUTES THROUGH `Circ.toGate?`.**
+It now lowers the BODY recursively and compiles the control with `Com.control?`
+(`GateLangLower.lean:136-139`, `Core/ControlCompile.lean:274`).  The old route was `toGate?` +
+`Gate.ctrlBy`, and `toGate?` is `none` on `.Rz`, so EVERY controlled phase lowered to `none` and any
+weld over a `CZ` was a theorem about the identity.  ⇒ The rewiring is a vacuity repair and must not
+be undone.
+
+⇒ Consequence for THIS file: every `.ctrl` arm below is closed by the BODY'S OWN INDUCTION
+HYPOTHESIS, not by a `toGate?` bridge.  That is strictly stronger — the IH is available at all
+eighteen constructors, whereas `toGate?` was `none` at `H`/`Rz`/`measure`/`cif`/`call`/`prim`/`inv`,
+so the old arms were discharging seven of their cases by `none = none`.
+
+The one obstacle is that `toBaseCom` matches `.ctrl q (.Rz t k)` SPECIALLY, BEFORE the general arm
+(the controlled-phase ABC decomposition, `GateLangLower.lean:105-114`), so the general equation
+carries the side condition "the body is not an `.Rz`".  `toBaseCom_ctrl_general` states that once;
+each `.ctrl` arm below discharges it by `noConfusion` at its own constructor, and the `.Rz` body
+keeps its own separate arm.  ⚠ The `.ctrl` cases are NOT folded into a catch-all `simp` set: that is
+precisely what let the old arms go stale without anyone noticing. -/
+
+/-- **THE GENERAL `.ctrl` ARM, PEELED ONE LAYER** — for any body that is not an `.Rz`.
+
+⚠ Needed rather than `simp only [Circ.toBaseCom]` because `simp` unfolds the BODY's lowering too,
+after which the body's induction hypothesis no longer matches anything in the goal. -/
+private theorem toBaseCom_ctrl_general {dim : Nat} (aenv : ArrEnv) (q : GExpr) (b : Circ)
+    (env : VarEnv) (off : Nat) (hb : ∀ t k, b ≠ Circ.Rz t k) :
+    (Circ.ctrl q b).toBaseCom aenv dim env off
+      = match b.toBaseCom aenv dim env off with
+        | some bc => FormalRV.Framework.Com.control? (off + q.eval env aenv) bc
+        | none    => none := by
+  cases b <;> first | rfl | exact absurd rfl (hb _ _)
+
+/-- `Circ.substE` is head-constructor preserving, so a `.ctrl` may be peeled ONE LAYER — which is
+what lets the body's IH, stated at `Circ.substE σ b`, match before `simp` reduces it further. -/
+private theorem substE_ctrl (σ : List (String × GExpr)) (q : GExpr) (b : Circ) :
+    Circ.substE σ (Circ.ctrl q b) = Circ.ctrl (q.subst σ) (Circ.substE σ b) := rfl
+
 /-! ## §2. ★★★★★ `toBaseCom` RESPECTS `EnvEq` -/
 
 /-- **★★★★★ THE DENSITY LOWERING RESPECTS ENVIRONMENT EQUALITY.**
@@ -136,13 +179,20 @@ theorem toBaseCom_congr {dim : Nat} (aenv : ArrEnv) :
       simp only [Circ.toBaseCom, eval_congr h aenv c, ih h off]
   | ctrl q b ih =>
       intro e₁ e₂ h off
+      -- ★ TAKEN BEFORE `cases b`, so it survives specialisation to each body constructor.  This
+      -- is the whole content of the general arm: the control wire is `eval_congr`, the body is
+      -- the IH.  (Pre-rewiring this arm went through `toGate?_congr`; see §1b.)
+      have hb := ih h off
       cases b with
       | Rz t k =>
           simp only [Circ.toBaseCom, eval_congr h aenv q, eval_congr h aenv t, eval_congr h aenv k]
       | skip | X _ | CX _ _ | CCX _ _ _ | H _ | measure _ _ | cif _ _ | call _ _ | prim _ _
       | inv _ | ctrl _ _ | embed _ _ | ite _ _ _ | seq _ _
       | forRange _ _ _ _ | forRangeH _ _ _ _ | forRangeDown _ _ _ =>
-          simp only [Circ.toBaseCom, toGate?_congr _ h aenv, eval_congr h aenv q]
+          rw [toBaseCom_ctrl_general aenv q _ e₁ off, toBaseCom_ctrl_general aenv q _ e₂ off,
+            hb, eval_congr h aenv q]
+          -- the two `≠ .Rz` side conditions `rw` left behind, at this alternative's constructor
+          all_goals exact fun _ _ hc => Circ.noConfusion hc
   | embed o b ih =>
       intro _ _ h off
       simp only [Circ.toBaseCom, eval_congr h aenv o, ih h _]
@@ -183,8 +233,10 @@ exactly why the frozen program's `instantiate` is the right driver. -/
 
 /-- **★★★★ SUBSTITUTING LITERALS COMMUTES WITH THE REVERSIBLE LOWERING.**
 
-`toBaseCom`'s quantum-`ctrl` arm routes through `toGate?`, so the density lemma below cannot be
-stated without this one. -/
+⚠ This used to be a PREREQUISITE of the density lemma below, because `toBaseCom`'s quantum-`ctrl`
+arm routed through `toGate?`.  Since the rewiring (§1b) it is not; it is kept because it is the
+`litSub` substitution rule for the reversible rail in its own right, and `toGate?` is the rail every
+numerically-checkable weld runs on (the density rail is noncomputable). -/
 theorem toGate?_substE_litSub : ∀ (c : Circ) (β : List (String × Nat)) (env : VarEnv)
     (aenv : ArrEnv),
     (c.substE (litSub β)).toGate? env aenv = c.toGate? (β ++ env) aenv := by
@@ -261,8 +313,11 @@ open FormalRV.Shor.ProgramAdapters.CircSubst (eval_subst_sigma eval_subst_sigma_
 
     (c.substE σ).toGate? env aenv = c.toGate? (sigmaEval σ env ++ env) aenv
 
-★ The `wires`-rail analogue is `CircSubst.wires_substE`; this is the translation-rail one, and it is
-the rung the density rail needs, since `toBaseCom`'s reversible arm routes through `toGate?`. -/
+★ The `wires`-rail analogue is `CircSubst.wires_substE`; this is the translation-rail one.
+
+⚠ It was ALSO the rung the density rail needed, back when `toBaseCom`'s `.ctrl` arm routed through
+`toGate?`.  Since the rewiring (§1b) `toBaseCom_substE` no longer calls it — it recurses on its own
+induction hypothesis instead. -/
 theorem toGate?_substE : ∀ (c : Circ) (σ : List (String × GExpr)) (env : VarEnv) (aenv : ArrEnv),
     AvoidsB σ (loopBinders c) → (∀ p ∈ σ, p.2.arrSyms = []) →
     (c.substE σ).toGate? env aenv = c.toGate? (sigmaEval σ env ++ env) aenv := by
@@ -370,10 +425,10 @@ frozen leaf — straight-line or measured — transports from its own parameter 
 ⚠ Unlike `toBaseCom_substE_litSub` this carries the two side conditions, because a general argument
 CAN capture a loop binder and CAN read an array.  `CircSubst` §4 proves neither is decoration.
 
-★ The `.ctrl` arm needs `cases b` because `toBaseCom` matches `.ctrl q (.Rz t k)` specially and
-routes every other body through `toGate?`.  Taking the `toGate?_substE` instance BEFORE the `cases`
-lets one equation serve all fourteen remaining bodies — including the three loop ones, which the
-`litSub` version needed hoisted bridges for. -/
+★ The `.ctrl` arm needs `cases b` because `toBaseCom` matches `.ctrl q (.Rz t k)` specially, ahead of
+the general arm (§1b).  Taking the BODY'S OWN induction hypothesis BEFORE the `cases` lets one
+equation serve all seventeen remaining bodies — including the three loop ones, which under the old
+`toGate?` route needed hoisted bridges. -/
 theorem toBaseCom_substE {dim : Nat} (aenv : ArrEnv) :
     ∀ (c : Circ) (σ : List (String × GExpr)) (env : VarEnv) (off : Nat),
       AvoidsB σ (loopBinders c) → (∀ p ∈ σ, p.2.arrSyms = []) →
@@ -409,9 +464,12 @@ theorem toBaseCom_substE {dim : Nat} (aenv : ArrEnv) :
         ih σ env off hA ha]
   | ctrl q b ih =>
       intro σ env off hA ha
-      have hgb := toGate?_substE b σ env aenv hA ha
-      -- ⚠ `cases b` REVERTS the `b`-dependent hypotheses (`hA`, and `hgb` which mentions it) into
-      -- the goal, so each alternative must re-introduce them before using them.
+      -- ★ THE BODY'S OWN IH, taken before `cases b` so it survives specialisation.  Pre-rewiring
+      -- this arm used `toGate?_substE b σ env aenv hA ha`; the rewired arm lowers the body with
+      -- `toBaseCom`, so the `toBaseCom` IH is what it needs — and unlike `toGate?` it is not
+      -- `none` at `H`/`Rz`/`measure`/`cif`.  (`loopBinders (.ctrl q b)` is `loopBinders b`, so
+      -- `hA` types at the body unchanged.)
+      have hb := ih σ env off hA ha
       clear hA
       cases b with
       | Rz t k =>
@@ -419,11 +477,10 @@ theorem toBaseCom_substE {dim : Nat} (aenv : ArrEnv) :
       | skip | X _ | CX _ _ | CCX _ _ _ | H _ | measure _ _ | cif _ _ | call _ _ | prim _ _
       | inv _ | ctrl _ _ | embed _ _ | ite _ _ _ | seq _ _
       | forRange _ _ _ _ | forRangeH _ _ _ _ | forRangeDown _ _ _ =>
-          -- ⚠ normalise `hgb` the same way the goal is about to be normalised: `simp` reduces
-          -- `Circ.substE σ <ctor>` inside the goal, after which `hgb`'s un-reduced LHS no longer
-          -- matches it.
-          simp only [Circ.substE] at hgb
-          simp only [Circ.substE, Circ.toBaseCom, eval_subst_sigma σ env aenv ha, hgb]
+          rw [substE_ctrl, toBaseCom_ctrl_general aenv (q.subst σ) _ env off,
+            toBaseCom_ctrl_general aenv q _ (sigmaEval σ env ++ env) off, hb,
+            eval_subst_sigma σ env aenv ha q]
+          all_goals exact fun _ _ hc => Circ.noConfusion hc
   | embed o b ih =>
       intro σ env off hA ha
       simp only [Circ.substE, Circ.toBaseCom, eval_subst_sigma σ env aenv ha,
@@ -498,38 +555,13 @@ theorem toBaseCom_substE {dim : Nat} (aenv : ArrEnv) :
 
 end GeneralSubstE
 
-/-! ### The three loop-case bridges, HOISTED
+/-! ### ⚠ THE THREE HOISTED LOOP BRIDGES WERE DELETED (2026-08-13)
 
-⚠ These must be top-level, not `have`s inside the `.ctrl` arm below: a multi-line `have … := by`
-inside a `cases` alternative silently swallows the following alternatives ("Alternative `forRangeH`
-has not been provided"), and a `show` restating the `.ctrl` term fails the same way.  Both were tried.
-
-Each says `toGate?_substE_litSub` in the form `simp` leaves after it has reduced `Circ.substE` one
-level.  The folded and unfolded forms are DEFINITIONALLY equal, so `exact` closes them. -/
-
-private theorem hgForRange (β : List (String × Nat)) (env : VarEnv) (aenv : ArrEnv)
-    (v : String) (lo hi : GExpr) (b : Circ) :
-    (Circ.forRange v (lo.subst (litSub β)) (hi.subst (litSub β))
-        (b.substE (litSub (β.filter (fun p => p.1 != v))))).toGate? env aenv
-      = (Circ.forRange v lo hi b).toGate? (β ++ env) aenv := by
-  rw [← litSub_filter v β]
-  exact toGate?_substE_litSub (Circ.forRange v lo hi b) β env aenv
-
-private theorem hgForRangeH (β : List (String × Nat)) (env : VarEnv) (aenv : ArrEnv)
-    (v : String) (lo hi : GExpr) (b : Circ) :
-    (Circ.forRangeH v (lo.subst (litSub β)) (hi.subst (litSub β))
-        (b.substE (litSub (β.filter (fun p => p.1 != v))))).toGate? env aenv
-      = (Circ.forRangeH v lo hi b).toGate? (β ++ env) aenv := by
-  rw [← litSub_filter v β]
-  exact toGate?_substE_litSub (Circ.forRangeH v lo hi b) β env aenv
-
-private theorem hgForRangeDown (β : List (String × Nat)) (env : VarEnv) (aenv : ArrEnv)
-    (v : String) (hi : GExpr) (b : Circ) :
-    (Circ.forRangeDown v (hi.subst (litSub β))
-        (b.substE (litSub (β.filter (fun p => p.1 != v))))).toGate? env aenv
-      = (Circ.forRangeDown v hi b).toGate? (β ++ env) aenv := by
-  rw [← litSub_filter v β]
-  exact toGate?_substE_litSub (Circ.forRangeDown v hi b) β env aenv
+`hgForRange` / `hgForRangeH` / `hgForRangeDown` restated `toGate?_substE_litSub` at a loop body, and
+existed only because `toBaseCom`'s general `.ctrl` arm used to lower its body through `Circ.toGate?`.
+That arm now lowers the body with `toBaseCom` itself (§1b), so the loop sub-cases are discharged by
+the SAME induction hypothesis as the other fifteen, and the bridges had no remaining call site —
+Lean's own linter flagged them dead ("This simp argument is unused") before they were removed. -/
 
 /-- **★★★★★ SUBSTITUTING LITERALS COMMUTES WITH THE DENSITY LOWERING — THE BLOCKER, CLOSED.**
 
@@ -545,8 +577,9 @@ proof.  That is what every composite frozen gadget — `accYSwapG`, `ctrlAddCons
 array, so neither is needed.  §4 checks the capture question numerically rather than assuming it.
 
 ⚠ The `.ctrl` arm is the whole difficulty: `toBaseCom` matches `.ctrl q (.Rz t k)` specially
-(`GateLangLower.lean:101-110`) and routes every other body through `toGate?` (`:112`), so it needs
-`cases b`, and the three loop sub-cases need the hoisted bridges above. -/
+(`GateLangLower.lean:105-114`), ahead of the general arm, so it needs `cases b`.  Since the 2026-08-13
+rewiring the general arm lowers the body with `toBaseCom` (`:136-139`), so all seventeen non-`.Rz`
+bodies — the three loops included — are closed by the body's own induction hypothesis. -/
 theorem toBaseCom_substE_litSub {dim : Nat} (aenv : ArrEnv) :
     ∀ (c : Circ) (β : List (String × Nat)) (env : VarEnv) (off : Nat),
       (c.substE (litSub β)).toBaseCom aenv dim env off
@@ -566,18 +599,18 @@ theorem toBaseCom_substE_litSub {dim : Nat} (aenv : ArrEnv) :
   | cif c b ih => intro β env off; simp only [Circ.substE, Circ.toBaseCom, eval_subst_lit, ih]
   | ctrl q b ih =>
       intro β env off
+      -- ★ As in §3b: the rewired arm lowers the body with `toBaseCom`, so the body's own IH is
+      -- exactly the missing rung — including at the three LOOP bodies, which under the old
+      -- `toGate?` route needed the hoisted bridges this edit deleted.
+      have hb := ih β env off
       cases b with
       | Rz t k => simp only [Circ.substE, Circ.toBaseCom, eval_subst_lit]
       | skip | X _ | CX _ _ | CCX _ _ _ | H _ | measure _ _ | cif _ _ | call _ _ | prim _ _
-      | inv _ | ctrl _ _ | embed _ _ | ite _ _ _ | seq _ _ =>
-          simp only [Circ.substE, Circ.toBaseCom, eval_subst_lit, toGate?_substE_litSub,
-            Circ.toGate?, eval_subst_pred_lit, litSub_filter]
-      | forRange _ _ _ _ =>
-          simp only [Circ.substE, Circ.toBaseCom, eval_subst_lit, litSub_filter, hgForRange]
-      | forRangeH _ _ _ _ =>
-          simp only [Circ.substE, Circ.toBaseCom, eval_subst_lit, litSub_filter, hgForRangeH]
-      | forRangeDown _ _ _ =>
-          simp only [Circ.substE, Circ.toBaseCom, eval_subst_lit, litSub_filter, hgForRangeDown]
+      | inv _ | ctrl _ _ | embed _ _ | ite _ _ _ | seq _ _
+      | forRange _ _ _ _ | forRangeH _ _ _ _ | forRangeDown _ _ _ =>
+          rw [substE_ctrl, toBaseCom_ctrl_general aenv (q.subst (litSub β)) _ env off,
+            toBaseCom_ctrl_general aenv q _ (β ++ env) off, hb, eval_subst_lit β env aenv q]
+          all_goals exact fun _ _ hc => Circ.noConfusion hc
   | embed o b ih => intro β env off; simp only [Circ.substE, Circ.toBaseCom, eval_subst_lit, ih]
   | ite p a b iha ihb =>
       intro β env off
@@ -633,7 +666,7 @@ numerically rather than assuming it. -/
 theorem beta_call_instantiate_toBaseCom {dim : Nat} {genv : GadgetEnv} {n : String}
     {args : List GExpr} {d : GadgetDef} (hd : genv.find n = some d)
     (aenv : ArrEnv) (env : VarEnv) (off : Nat) :
-    (Circ.instantiate genv aenv 1 env (Circ.call n args)).toBaseCom aenv dim env off
+    (Circ.instantiate genv aenv 1 env (Circ.call n args MapExpr.idM)).toBaseCom aenv dim env off
       = d.body.toBaseCom aenv dim
           ((d.params.zip (args.map (fun e => e.eval env aenv))) ++ env) off := by
   rw [FormalRV.Contract.CircIR.instantiate_call genv aenv 0 env n args d hd,

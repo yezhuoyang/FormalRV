@@ -414,7 +414,7 @@ theorem gLoop2_band_invariant_closed
       (Circ.denote env aenv
         (Circ.expand envD 7 (Circ.call "gLoop2"
           [GExpr.var "D", GExpr.var "cl", GExpr.var "modulus",
-           GExpr.var "dlogBase", GExpr.var "cb"])) s)
+           GExpr.var "dlogBase", GExpr.var "cb"] MapExpr.idM)) s)
       (pyLoop2 D cl mm x0) := by
   rw [denote_gLoop2_fold env aenv s, pyLoop2_eq_fold]
   show BandInvB d D cl mm (D - cl)
@@ -455,7 +455,7 @@ theorem gLoop2_least_residue_closed
       (Circ.denote env aenv
         (Circ.expand envD 7 (Circ.call "gLoop2"
           [GExpr.var "D", GExpr.var "cl", GExpr.var "modulus",
-           GExpr.var "dlogBase", GExpr.var "cb"])) s).1 (q + d)
+           GExpr.var "dlogBase", GExpr.var "cb"] MapExpr.idM)) s).1 (q + d)
         = adder_input_F (D - (D - cl)) 0 (pyLoop2 D cl mm x0 % 2 ^ (D - (D - cl))) q)
   ∧ pyLoop2 D cl mm x0 % 2 ^ cl ≡ x0 [MOD mm]
   ∧ pyLoop2 D cl mm x0 % 2 ^ cl < mm := by

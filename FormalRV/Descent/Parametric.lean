@@ -53,7 +53,7 @@ def Circ.toPPMSym : Circ → Option PPMSym
   | .X q         => some (.gate (.X q))
   | .CX a b      => some (.gate (.CX a b))
   | .CCX a b c   => some (.gate (.CCX a b c))
-  | .H _ | .Rz _ _ | .measure _ _ | .cif _ _ | .call _ _ | .prim _ _ | .inv _ | .ctrl _ _ => none
+  | .H _ | .Rz _ _ | .measure _ _ | .cif _ _ | .call _ _ _ | .prim _ _ | .inv _ | .ctrl _ _ => none
   | .embed o b   => (Circ.toPPMSym b).map (PPMSym.embed o)
   | .ite p x y   => match Circ.toPPMSym x, Circ.toPPMSym y with
                     | some x', some y' => some (.ite p x' y')
@@ -159,7 +159,7 @@ theorem P_Rz (env aenv off) (q k) : SqAt env aenv off (.Rz q k) := by intro p hp
 theorem P_Measure (env aenv off) (q c) : SqAt env aenv off (.measure q c) := by intro p hp; cases hp
 theorem P_Cif (env aenv off) (c b) : SqAt env aenv off (.cif c b) := by intro p hp; cases hp
 theorem P_Prim (env aenv off) (n args) : SqAt env aenv off (.prim n args) := by intro p hp; cases hp
-theorem P_Call (env aenv off) (n args) : SqAt env aenv off (.call n args) := by intro p hp; cases hp
+theorem P_Call (env aenv off) (n args) : SqAt env aenv off (.call n args MapExpr.idM) := by intro p hp; cases hp
 theorem P_Inv (env aenv off) (b) : SqAt env aenv off (.inv b) := by intro p hp; cases hp
 theorem P_Ctrl (env aenv off) (c b) : SqAt env aenv off (.ctrl c b) := by intro p hp; cases hp
 

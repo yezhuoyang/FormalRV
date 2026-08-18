@@ -95,7 +95,7 @@ The four `∉ wires` hypotheses are `Unlookup/Workspace`'s, unchanged: they are 
 environment, not of the state, so they survive the read and the add untouched. -/
 theorem laWindow_word_clean (env : VarEnv) (aenv : ArrEnv)
     (W addrBase ancBase posBase posStride segLen segStride tOff d ctrl base : Nat)
-    (WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE : GExpr)
+    (WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE tOffE : GExpr)
     (s : DState) (j : Nat)
     (hj : j < WE.eval env aenv)
     (hinj : ∀ a b, a < WE.eval env aenv → b < WE.eval env aenv →
@@ -111,16 +111,16 @@ theorem laWindow_word_clean (env : VarEnv) (aenv : ArrEnv)
       ∉ (relBody (kHE wE) (hiAddrE wE addrBaseE) ppHighE).wires env aenv) :
     (Circ.denote env aenv
         (laWindow W addrBase ancBase posBase posStride segLen segStride tOff d ctrl base
-          WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE) s).1
+          WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE tOffE) s).1
       (wAt env aenv posBaseE posStrideE segLenE segStrideE j) = false := by
   show (Circ.denote env aenv
-      (unlkAt WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE)
+      (unlkAt WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE tOffE)
       (Circ.denote env aenv rwAdder
         (Circ.denote env aenv
           (qromX W addrBase ancBase posBase posStride segLen segStride tOff d ctrl base) s))).1 _
     = false
   exact unlkAt_clears_word env aenv WE posBaseE posStrideE segLenE segStrideE wE addrBaseE
-    ppLowE ppHighE _ j hj hinj hppL hppH hrelL hrelH
+    ppLowE ppHighE tOffE _ j hj hinj hppL hppH hrelL hrelH
 
 /-! ## §3. THE SHIPPED INSTANCE
 
@@ -139,11 +139,11 @@ theorem shipped_laWindow_word_clean (s : DState) (j : Nat) (hj : j < 5) :
     (Circ.denote envShipped []
         (laWindow 5 19 22 2 2 3 9 0 3 900 0
           (.var "W") (.var "posBase") (.var "posStride") (.var "segLen") (.var "segStride")
-          (.var "w") (.var "addrBase") (.var "ppLow") (.var "ppHigh")) s).1
+          (.var "w") (.var "addrBase") (.var "ppLow") (.var "ppHigh") (.var "tOff")) s).1
       (wAt envShipped [] (.var "posBase") (.var "posStride") (.var "segLen") (.var "segStride") j)
       = false := by
   obtain ⟨h1, h2, h3, h4⟩ := shipped_word_off_powerProducts j hj
-  refine laWindow_word_clean envShipped [] 5 19 22 2 2 3 9 0 3 900 0 _ _ _ _ _ _ _ _ _ s j
+  refine laWindow_word_clean envShipped [] 5 19 22 2 2 3 9 0 3 900 0 _ _ _ _ _ _ _ _ _ _ s j
     (by simpa using hj)
     (fun a b ha hb => shipped_wAt_inj a b (by simpa using ha) (by simpa using hb)) h1 h2 h3 h4
 

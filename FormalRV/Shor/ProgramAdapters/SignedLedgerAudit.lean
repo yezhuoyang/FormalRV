@@ -1,11 +1,17 @@
 import FormalRV.Shor.ProgramAdapters.SignedDischargeLedger8
 
 /-!
-# ⚠★★★★★★ AUDIT OF THE LEDGER — 41/41 COVERED, but only 24/41 SEMANTIC
+# ⚠★★★★★★ AUDIT OF THE LEDGER — 37/42 COVERED, but only 24/42 SEMANTIC
 
 ## The question this answers
 
-"41 of 41" is a coverage count.  It says every frozen gadget has an entry; it does NOT say every
+⚠⚠ **THE OLD HEADLINE WAS "41 of 41 COVERED, 24 of 41 SEMANTIC" AND BOTH NUMBERS MOVED on
+2026-08-13.**  The reachable set gained `gidneyModAddBackRec` (41 -> 42), and its foreign-slot
+X-basis record put the whole L3 column out of the diagonal fragment, so rounds 5-8 WITHDREW
+`gLoop3`, `gLoop3Step`, `gUnloop3` and `gUnloop3Step`.  Five gadgets now have NO entry at all, and
+they get their own tier (F) rather than being quietly dropped from the partition.
+
+"37 of 42" is a coverage count.  It says most frozen gadgets have an entry; it does NOT say every
 entry establishes semantic correctness.  Asked directly whether the specs are *fully* discharged, the
 answer is **no**, and this module makes the shortfall machine-checked instead of editorial.
 
@@ -20,7 +26,7 @@ The adder cells, the cascades, the measured reverses, the releases.  Genuine sem
 state is pinned as a function of the input.  `powerProductRelease` is here and is the strongest of
 them — a DENSITY-layer perfect uncompute on superpositions, phase included.
 
-**Tier C — DIAGONAL CHANNEL (14).**  `c_eval C (pureOf f) = pureOf (dSem …)`.
+**Tier C — DIAGONAL CHANNEL (10).**  ⚠⚠ was 14; the four L3-column entries were withdrawn.  `c_eval C (pureOf f) = pureOf (dSem …)`.
 ⚠ **NOT semantic correctness.**  `dSem` is diagonal, so each of these holds verbatim for the same
 gadget with every phase correction deleted (§2).  What they DO give is totality plus faithfulness of
 the VALUE action — real, and less than it looks.
@@ -31,11 +37,13 @@ because they are phase gadgets and `dSem` cannot see phase.  Only "it lowers" su
 **Tier E — ROLE (1).**  `maskedPhaseFlips` enters as the CORRECTION of a measured uncompute; it has no
 sign-free certificate and provably cannot (`phaseOnly_has_no_sign_free_certificate`).
 
-⇒ **A + B = 24 semantic.  C + D = 16 sub-semantic.  E = 1 structural.**
+⇒ **A + B = 24 semantic.  C + D = 12 sub-semantic.  E = 1 structural.  F = 5 with NO entry.**
 
 ## The three remaining problems, consolidated
 
-1. **PHASE.**  Tiers C and D — 16 gadgets — are phase-blind.  Only `powerProductRelease` has a
+0. **FIVE GADGETS HAVE NO ENTRY** (Tier F) — `gidneyModAddBackRec` and the L3 column.  This is a
+   NEW problem, not a re-labelling: rounds 5-8 previously claimed all four L3 entries.
+1. **PHASE.**  Tiers C and D — 12 gadgets — are phase-blind.  Only `powerProductRelease` has a
    phase-complete statement, via `SignedPPReleaseHP`.
 2. **CALLER OBLIGATIONS.**  Tier A/B entries carry hypotheses (`adder_input_F` shapes, `2 ≤ n`,
    `dSafe` bundles) that NO frozen call site discharges.
@@ -72,8 +80,8 @@ def tierB : List String :=
 
 /-- Tier C — diagonal channel only.  ⚠ NOT semantic correctness. -/
 def tierC : List String :=
-  ["gLoop1", "gLoop2", "gUnloop2", "gLoop3", "gLoop4", "gUnloop3", "gLoop3Step", "gLoop4Step",
-   "gUnloop2Step", "gUnloop3Step", "gidneyModAddSub", "gidneyModAddBack", "gidneyCompareRaw",
+  ["gLoop1", "gLoop2", "gUnloop2", "gLoop4", "gLoop4Step",
+   "gUnloop2Step", "gidneyModAddSub", "gidneyModAddBack", "gidneyCompareRaw",
    "gidneyCompare"]
 
 /-- Tier D — totality only. -/
@@ -81,6 +89,16 @@ def tierD : List String := ["ventPhaseup", "ventCorrectAt"]
 
 /-- Tier E — a role, not a certificate. -/
 def tierE : List String := ["maskedPhaseFlips"]
+
+/-- ⚠★★★★★★ **Tier F — NO ENTRY AT ALL.**  Added 2026-08-13.  `gidneyModAddBackRec` entered the
+reachable set with no discharge, and its foreign-slot X-basis record took `gLoop3Step`,
+`gUnloop3Step`, `gLoop3` and `gUnloop3` out of the diagonal fragment, so rounds 5-8's entries for
+those four were WITHDRAWN rather than weakened.
+
+⚠⚠ This tier exists so the partition stays EXHAUSTIVE.  A gadget with no entry must be visible in
+the classification; silently shrinking the denominator is how a coverage count goes stale. -/
+def tierF : List String :=
+  ["gidneyModAddBackRec", "gLoop3Step", "gUnloop3Step", "gLoop3", "gUnloop3"]
 
 /-- The semantic tiers. -/
 def semanticTiers : List String := tierA ++ tierB
@@ -91,22 +109,31 @@ def subSemanticTiers : List String := tierC ++ tierD
 -- ★ THE COUNTS.
 #guard tierA.length == 6
 #guard tierB.length == 18
-#guard tierC.length == 14
+#guard tierC.length == 10
 #guard tierD.length == 2
 #guard tierE.length == 1
+#guard tierF.length == 5
 #guard semanticTiers.length == 24
-#guard subSemanticTiers.length == 16
+#guard subSemanticTiers.length == 12
 
--- ★ THE TIERS PARTITION THE 41 — every gadget classified exactly once.
-#guard (tierA ++ tierB ++ tierC ++ tierD ++ tierE).length == 41
-#guard (tierA ++ tierB ++ tierC ++ tierD ++ tierE).eraseDups.length == 41
-#guard (tierA ++ tierB ++ tierC ++ tierD ++ tierE).all (fun n => g25Reach.contains n)
-#guard g25Reach.all (fun n => (tierA ++ tierB ++ tierC ++ tierD ++ tierE).contains n)
+-- ★ THE TIERS PARTITION THE 42 — every gadget classified exactly once, Tier F included.
+#guard (tierA ++ tierB ++ tierC ++ tierD ++ tierE ++ tierF).length == 42
+#guard (tierA ++ tierB ++ tierC ++ tierD ++ tierE ++ tierF).eraseDups.length == 42
+#guard (tierA ++ tierB ++ tierC ++ tierD ++ tierE ++ tierF).all (fun n => g25Reach.contains n)
+#guard g25Reach.all (fun n => (tierA ++ tierB ++ tierC ++ tierD ++ tierE ++ tierF).contains n)
+-- ⚠⚠ ...and Tier F is EXACTLY the ledger's own residual, so the two modules cannot drift apart.
+#guard tierF == g25Reach.filter (fun n => !ledgerCovered8.contains n)
 
-/-- **⚠★★★★★★ THE HEADLINE, MACHINE-CHECKED: 24 OF 41, NOT 41 OF 41.** -/
+/-- **⚠★★★★★★ THE HEADLINE, MACHINE-CHECKED: 24 OF 42 — AND 5 OF 42 HAVE NO ENTRY.**
+
+⚠⚠ RESTATED 2026-08-13.  The old form said "24 of 41, not 41 of 41" and pinned
+`subSemanticTiers.length + tierE.length = 17`; the L3 withdrawal moved the sub-semantic count from
+16 to 12.  The semantic count itself is UNCHANGED at 24 — nothing in tiers A or B was affected —
+which is why the withdrawal shows up as a bigger residual rather than a smaller numerator. -/
 theorem only_24_are_semantic :
-    semanticTiers.length = 24 ∧ subSemanticTiers.length + tierE.length = 17 := by
-  refine ⟨rfl, rfl⟩
+    semanticTiers.length = 24 ∧ subSemanticTiers.length + tierE.length = 13
+    ∧ tierF.length = 5 := by
+  refine ⟨rfl, rfl, rfl⟩
 
 /-! ## §2. ⚠ WHY TIER C IS NOT SEMANTIC — the proof, not the assertion -/
 
@@ -151,7 +178,11 @@ A gadget is phase-blind here exactly when it sits in Tier C or D.  Stated as the
 can be enumerated rather than described. -/
 def phaseBlind : List String := subSemanticTiers
 
-theorem sixteen_gadgets_are_phase_blind : phaseBlind.length = 16 := rfl
+/-- ⚠⚠ RENAMED from `sixteen_gadgets_are_phase_blind`: the L3 withdrawal took four gadgets out of
+the phase-blind tiers, not because they gained a phase statement but because they lost their entry
+entirely.  They are in Tier F now, which is strictly worse, so this number going DOWN is not
+progress and the name must not suggest it was. -/
+theorem twelve_gadgets_are_phase_blind : phaseBlind.length = 12 := rfl
 
 /-- **PROBLEM 2 — CALLER OBLIGATIONS, as a real restriction.**
 
@@ -175,24 +206,24 @@ theorem adder_input_shape_is_a_real_restriction :
 callers pass compound expressions, and `Circ.expand1` substitutes them into the body. -/
 theorem problem3_is_real (name : String) (args : List GExpr) (d : GadgetDef)
     (hd : envD.find name = some d) :
-    (Circ.call name args).expand1 envD = d.body.substE (d.params.zip args) :=
+    (Circ.call name args MapExpr.idM).expand1 envD = d.body.substE (d.params.zip args) :=
   ledger_entries_use_variable_arguments name args d hd
 
 /-- **⚠ THE THREE ARE NOT INDEPENDENT.**  Problem 1 is about which RAIL an entry lives on; problems 2
 and 3 are about whether an entry TRANSPORTS to the program.  A gadget could be phase-complete and
 still not compose, or compose and still be phase-blind.
 
-Recorded so "41/41" is never read as any of the three being closed. -/
+Recorded so "37/42" is never read as any of the three being closed. -/
 theorem coverage_implies_none_of_the_three :
-    ledgerCovered8.length = 41 ∧ subSemanticTiers.length = 16 := by
-  refine ⟨rfl, rfl⟩
+    ledgerCovered8.length = 37 ∧ subSemanticTiers.length = 12 ∧ tierF.length = 5 := by
+  refine ⟨rfl, rfl, rfl⟩
 
 #verify_clean only_24_are_semantic
 #verify_clean tierC_cannot_see_a_correction
 #verify_clean tierD_cannot_see_a_Z
 #verify_clean tierB_pins_the_output
 #verify_clean the_one_phase_complete_entry
-#verify_clean sixteen_gadgets_are_phase_blind
+#verify_clean twelve_gadgets_are_phase_blind
 #verify_clean adder_input_shape_is_a_real_restriction
 #verify_clean problem3_is_real
 #verify_clean coverage_implies_none_of_the_three

@@ -657,9 +657,9 @@ The judgement refuses what it should refuse, and its coefficient is not free. -/
     `PairChan` chain cannot smuggle one through. -/
 theorem call_has_no_pair_channel (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (off : Nat)
     (n : String) (args : List GExpr) :
-    ¬ PairChan dim aenv env off (Circ.call n args) := by
+    ¬ PairChan dim aenv env off (Circ.call n args MapExpr.idM) := by
   rintro ⟨C, hC, -⟩
-  rw [show Circ.toBaseCom aenv dim (Circ.call n args) env off = none from rfl] at hC
+  rw [show Circ.toBaseCom aenv dim (Circ.call n args MapExpr.idM) env off = none from rfl] at hC
   simp at hC
 
 /-- ★★★ …and `.inv` likewise. -/

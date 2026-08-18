@@ -20,8 +20,12 @@
 
       ShippedGadgetSuperposition.scatter_band_is_the_frozen_one
         : Circ.expand envD 7 gApproxModexp = Circ.seq scatterBand gApproxModexpTail   -- rfl
-      ShippedGadgetSuperposition.gApproxModexpTail_dFrag : dFrag gApproxModexpTail = true  -- rfl
-      ShippedGadgetSuperposition.tailDSafe_at_witnessEnv : dSafe 109 0 gApproxModexpTail …
+      ⚠ RETRACTED: `gApproxModexpTail_dFrag` and `tailDSafe_at_witnessEnv` are GONE — the tail is
+      NOT in the fragment and its `dSafe` is uninhabited (limb 6 of `gLoop3Step` records its X-basis
+      release to a classical slot).  What survives, and is all this loader needs:
+      ShippedGadgetSuperposition.gApproxModexpTail_not_dFrag : dFrag gApproxModexpTail = false
+      ShippedGadgetSuperposition.tailAfterPrimes_dFrag : dFrag tailAfterPrimes = true       -- rfl
+      ShippedGadgetSuperposition.tailAfterPrimes_dSafe_at_witnessEnv : dSafe 109 0 … -- reflected
 
   so `dSem aenv off gApproxModexpTail env : (Nat → Bool) → (Nat → Bool)` is a total, named,
   one-argument readout for **everything in the modexp except the H seed band** — and the band's job

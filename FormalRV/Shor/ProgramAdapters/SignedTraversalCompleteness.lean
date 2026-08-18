@@ -134,7 +134,7 @@ def hasRzExh : Circ → Bool
   | .Rz _ _ => true
   | .measure _ _ => false
   | .prim _ _ => false
-  | .call _ _ => false
+  | .call _ _ _ => false
   | .cif _ b => hasRzExh b
   | .ctrl _ b => hasRzExh b
   | .embed _ b => hasRzExh b

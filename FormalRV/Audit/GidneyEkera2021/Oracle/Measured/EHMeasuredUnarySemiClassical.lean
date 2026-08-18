@@ -32,6 +32,7 @@
   measured object carries.  NO new assumption from the QFT swap.  NO `sorry`/`native_decide`/new axiom.
 -/
 import FormalRV.Audit.GidneyEkera2021.Oracle.Measured.EHMeasuredUnaryMultiRun
+import FormalRV.Audit.GidneyEkera2021.PartialMeasFibreSum
 import FormalRV.QFT.SemiClassical.SemiClassicalTwoRegIQFT
 import FormalRV.Verifier.ProofGate
 
@@ -44,6 +45,7 @@ open FormalRV.SQIRPort (prob_partial_meas basis_vector map_qubits partial_meas_i
 open FormalRV.Shor.GidneyInPlace.Capstone.RunwayPrepCore (basis0)
 open FormalRV.Shor.GidneyInPlace.ApproxOp (permState)
 open FormalRV.Shor.MeasuredQPE (pureDensity partialMeasDensity partialMeasDensity_outer)
+open FormalRV.Audit.GidneyEkera2021.PartialMeasFibreSum (partialMeasDensity_eq_fibre_sum)
 open FormalRV.QFT.TwoRegisterQFT (liftedTwoRegQFT twoRegQFT)
 open FormalRV.Audit.GidneyEkera2021.CosetFactoringCircuitPrepared
   (colReindex colReindex_eq_cast uc_eval_dimcast_mul)
@@ -81,19 +83,21 @@ noncomputable section
 
 /-! ### §1 — `partialMeasDensity` as the fibre-summed diagonal (the Born-theorem LHS shape). -/
 
-/-- **`partialMeasDensity` IS the fibre-summed diagonal at `partial_meas_index`.**  The density
-    partial-measurement Born probability `partialMeasDensity m s ρ` (when `m ∣ fd`, `s < m`) equals the
-    literal `∑ y, (ρ (partial_meas_index …) (partial_meas_index …)).re` — the EXACT shape of the LHS of
-    `SemiClassicalTwoRegIQFTBornMarginal_lifted`.  A `Finset.sum_congr` collapsing the `Fin.cast`. -/
-theorem partialMeasDensity_eq_fibre_sum {fd : Nat} (m s : Nat)
-    (hdvd : m ∣ fd) (hs : s < m) (ρ : Matrix (Fin fd) (Fin fd) ℂ) :
-    partialMeasDensity m s ρ
-      = ∑ y : Fin (fd / m),
-          (ρ (partial_meas_index hdvd ⟨s, hs⟩ y) (partial_meas_index hdvd ⟨s, hs⟩ y)).re := by
-  unfold partialMeasDensity
-  rw [dif_pos ⟨hdvd, hs⟩]
-  refine Finset.sum_congr rfl (fun y _ => ?_)
-  congr 2
+/-! ⚠★★★★★ **`partialMeasDensity_eq_fibre_sum` LIVED HERE AND WAS RELOCATED (2026-08-12)** to
+`Audit/GidneyEkera2021/PartialMeasFibreSum`, which is imported and `open`ed above — so there is
+exactly ONE copy and §2 below still uses the name unqualified.
+
+Why it moved: the lemma is GENERIC (`{fd} (m s : Nat) (hdvd : m ∣ fd) (hs : s < m) (ρ : Matrix …)`)
+and no measured-unary object occurs in it, yet defining it here made it the SOLE import edge by which
+the frozen-channel seam column reached this end-to-end pipeline —
+
+    Seam.FrozenChannelSeam → Seam.RouteBCapstone → RecycledHperReduction
+      → (this module) → … → EHMeasuredUnaryOracleChannel
+
+eight edges carried by a fact about a matrix diagonal.  `RecycledHperReduction` and
+`Seam/ReadComposition` each opened exactly this one name from here.  After the move, all three of
+`FrozenChannelSeam` / `RouteBCapstone` have measured import closures that do
+NOT contain `EHMeasuredUnaryOracleChannel`, `EHMeasuredUnaryPipeline` or this module. -/
 
 /-! ### §2 — the QFT-lift associativity bridge.
 
@@ -505,7 +509,7 @@ end
 
 /-! ### §8 — Kernel-cleanliness certificates. -/
 
-#verify_clean FormalRV.Audit.GidneyEkera2021.EHMeasuredUnarySemiClassical.partialMeasDensity_eq_fibre_sum
+#verify_clean FormalRV.Audit.GidneyEkera2021.PartialMeasFibreSum.partialMeasDensity_eq_fibre_sum
 #verify_clean FormalRV.Audit.GidneyEkera2021.EHMeasuredUnarySemiClassical.uc_eval_map_qubits_id_lifted
 #verify_clean FormalRV.Audit.GidneyEkera2021.EHMeasuredUnarySemiClassical.uc_eval_lifted_qft_scratch
 #verify_clean FormalRV.Audit.GidneyEkera2021.EHMeasuredUnarySemiClassical.scTwoRegIQFT_partialMeasDensity_eq

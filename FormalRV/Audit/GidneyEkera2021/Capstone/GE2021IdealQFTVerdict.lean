@@ -29,9 +29,11 @@
   ## ⚠ WHAT THIS FILE DOES NOT CLAIM
 
   * It does **NOT** claim the shipped ideal-QFT program computes modular exponentiation.  It cannot:
-    GE2021 `main.tex:681` mandates a stage the program does not have — *"temporarily adding the
+    GE2021 `main.tex:680` mandates a stage the program does not have — *"temporarily adding the
     runways back into the main register before performing a multiply-add where that register is used
-    as one of the factors"* (`\fig{temp-register-fold}`) — and `ge2021Gadgets`' twenty-one entries
+    as one of the factors"* (`\fig{temp-register-fold}` is named at `:681`, the FOLLOWING sentence;
+    `:681` alone was the previous citation and does not carry the mandate) — and `ge2021Gadgets`'
+    twenty-one entries
     contain no such fold (`paper_env_has_no_temp_register_fold`, §6).  Ledger row **B**.
   * It does **NOT** claim `ProgramChannelMatchesMeasuredOracle` is satisfiable.  `MeasuredOracleTarget`'s
     own header warns it may be FALSE AS LITERALLY STATED, because the shipped read stage relates to
@@ -171,9 +173,26 @@ noncomputable def measured_capstone_at_witness (P_deviant : ℝ) :=
 
     On the LITERAL measured count-optimal object at the witness: (i) the 8-run separating quantum
     success mass is at least `(1/2)(1/8)^8 − 8·devW`; (ii) that mass is STRICTLY POSITIVE;
-    (iii) the expected-shots law (GE2021 `main.tex:1124`), parametric in `P_deviant`; (iv) the REAL
+    (iii) the expected-shots law, parametric in `P_deviant`; (iv) the REAL
     classical Ekerå–Håstad lattice recovery returns the true short discrete log on every separating
-    good tuple; (v) the deterministic RSA factor extraction. -/
+    good tuple; (v) the deterministic RSA factor extraction.
+
+    ⚠ CITATION CORRECTED.  (iii) was previously attributed to GE2021 `main.tex:1124`.  That line is
+    a LaTeX column-spec closing brace (`  }`) inside the `tbl:impact-ifp-rsa` preamble and carries no
+    claim.  Nor does `main.tex` state this law anywhere: the closed form
+    `E = (s+1)/((1 − P_deviant)·0.99)` is assembled from two GE2021 facts plus Ekerå's own
+    post-processing bound —
+      * `main.tex:1095-1096` — *"We chose to optimize the quantity s^{1.2}·t/(1 − ε) … The t/(1 − ε)
+        factor is the expected runtime"*, i.e. the `1/(1 − ε)` expected-run factor, echoed at `:1076`
+        (*"the spacetime volume in each run … times the expected number of runs required"*);
+      * `main.tex:490` — *"Ekerå shows in [ekeraa2017pp] that the post-processing algorithm has
+        probability above 99% of recovering d"*, i.e. the `0.99` factor;
+      * the `s+1` good-pair collection count is Ekerå's (`ekeraa2017pp`), NOT a `main.tex` formula —
+        the string `s+1` does not occur in `main.tex`, and the paper's ancillary
+        `anc/estimate_costs.py` has no `shots(s)` routine either.
+    The Lean statement itself is unchanged; only the attribution is.
+    ⚠ The same wrong `main.tex:1124` citation still stands at
+    `FormalRV/Shor/EkeraHastad/EHExpectedShots.lean:90` (outside this lane's write scope). -/
 theorem probability_half_at_the_witness (P_deviant : ℝ) :
     ((1 / 2 : ℝ) * (1 / 8) ^ 8 - (8 : ℝ) * devW
         ≤ ∑ J ∈ sepGoodTuples witnessS.m witnessS.ℓ 8 witnessS.d, ∏ i, P_meas_w (J i))
@@ -411,10 +430,11 @@ theorem circuit_column_control_fires (dim off : Nat) :
 
 /-- ⚠★★★★★ **THE PAPER-MANDATED STAGE IS ABSENT — the anchor for ledger row B.**
 
-    GE2021 `main.tex:681`: *"This issue is partially solved by temporarily adding the runways back
-    into the main register before performing a multiply-add where that register is used as one of
-    the factors (instead of the target).  This temporarily reduces each runway to a single carry
-    qubit (see `\fig{temp-register-fold}`)."*
+    GE2021 `main.tex:680-681` — the mandate is `:680`, the figure reference is `:681`: *"This issue
+    is partially solved by temporarily adding the runways back into the main register before
+    performing a multiply-add where that register is used as one of the factors (instead of the
+    target).  This temporarily reduces each runway to a single carry qubit (see
+    `\fig{temp-register-fold}`)."*
 
     `ge2021Gadgets` has TWENTY-ONE entries and here they are, by name.  None of them is that fold:
     `gRunwayAdd` is the carry-runway ADDER (piece-wise Cuccaro across runway-separated blocks),
@@ -469,7 +489,7 @@ theorem ideal_env_layers_and_the_fold_is_in_none_of_them :
 | # | open arrow | why it is not proved here | who should close it |
 |---|---|---|---|
 | A | the shipped program's lowered channel = the measured pipeline's channel (`ProgramChannelMatchesMeasuredOracle`) | a CIRCUIT IDENTIFICATION, not analysis. Everything downstream of it is CLOSED (`ehMul_measuredUnary_from_zero_factors_end_to_end_FULL`), and the target predicate is inhabited (`seam_target_is_inhabited`) and falsifiable (`seam_is_a_real_constraint`) | carried as the ONE field of `GE2021IdealQFTAssumptions`; blocked in practice by **B** and **C** |
-| B | ⚠ the program computes MODULAR EXPONENTIATION | **NOT CLAIMABLE, and this is a defect in the PROGRAM, not a missing proof.** GE2021 `main.tex:681` mandates the temporary runway fold into the main register before that register is used as a multiply-add FACTOR; `ge2021Gadgets`' twenty-one entries contain no such stage (`paper_env_has_no_temp_register_fold`). A circuit missing a paper-mandated stage cannot be *identified* with the paper's circuit — so **A is not merely unproved at present, it is not expected to hold as literally stated until the program is fixed** | fix the PROGRAM: add the `temp-register-fold` gadget, then re-aim **A** |
+| B | ⚠ the program computes MODULAR EXPONENTIATION | **NOT CLAIMABLE, and this is a defect in the PROGRAM, not a missing proof.** GE2021 `main.tex:680` mandates the temporary runway fold into the main register before that register is used as a multiply-add FACTOR; `ge2021Gadgets`' twenty-one entries contain no such stage (`paper_env_has_no_temp_register_fold`). A circuit missing a paper-mandated stage cannot be *identified* with the paper's circuit — so **A is not merely unproved at present, it is not expected to hold as literally stated until the program is fixed** | fix the PROGRAM: add the `temp-register-fold` gadget, then re-aim **A** |
 | C | the INDEX CONVENTION of the seam | `PhysFactorScope` §4c and `ReadIsTwoRegQFT` record that the shipped read stage relates to `P_phys`'s QFT factor TWO-SIDEDLY (`stage = BR_perblock ∘ (liftedTwoRegQFT ∘ flatControlBitReverse) ∘ BR_joint`), and `ReadIndexMap.readIndexMap` is exactly the residual permutation, non-identity whenever `2 ≤ a ∨ 2 ≤ b`. So the true seam is plausibly `physMarginalOf … C ∘ readIndexMap = P_phys`. **A** is stated un-permuted DELIBERATELY so the choice is visible | FIX THE SPEC FIRST — decide the convention against `.recycle_design/validate_idealqft_reference_unitary.py`, then restate **A** |
 | D | the ANALYSIS column | ✅ **CLOSED, and unconditionally.** `EHNoWrap` (Assumption 1) is a THEOREM at `N = 3599` and TIGHT (`984 ≤ 1740`, the true order); all eleven bundles hold jointly (`GE2021JointWitness.joint_witness`, zero hypotheses); the five-conjunct measured capstone carries none (`probability_half_at_the_witness`) | — |
 

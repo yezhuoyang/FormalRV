@@ -132,8 +132,11 @@ def denoteSequential (env : VarEnv) (aenv : ArrEnv) (inState : Cfg → DState) :
   toSeqOp := seqOp
   run_seq _ _ _ := rfl
 
-/-- The honest static guard for this interpretation.  `Circ.denote?` gates on `basisDefined` ALONE —
-`measure`, `cif` and array reads are inside this semantics' domain, unlike `applyNat`'s. -/
+/-- The honest static guard for this interpretation: `basisDefined` ALONE — `measure`, `cif` and
+array reads are inside this semantics' domain, unlike `applyNat`'s.  ⚠ `basisDefined` is NOT a
+complete guard: its catch-all arm accepts `.Rz`, which `Circ.denote` erases (`.Rz _ _, s => s`).
+The guarded wrapper `Circ.denote?` that used to advertise this was deleted 2026-08-13 as dead
+code; the guard belongs at the call site, where the caller can also rule out `Rz`. -/
 def denoteWellFormed : Cfg → Circ → Prop := fun _ c => c.basisDefined = true
 
 /-! ### §2b. ★ THE LOOP RULE for the workspace column

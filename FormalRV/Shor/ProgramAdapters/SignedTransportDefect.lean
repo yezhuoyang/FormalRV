@@ -28,7 +28,7 @@ repo already records, arrived at again from a new direction.
 
 ## ⚠ DEFECT 2 — "0 of 93 fail" excluded the sites that FAIL
 
-`g25Reach` is the 41 gadgets reachable FROM `gOnePrime`; `gOnePrime`, `gApproxModexp` and `gShor` are
+`g25Reach` is the 42 gadgets reachable FROM `gOnePrime`; `gOnePrime`, `gApproxModexp` and `gShor` are
 plain `Circ` defs, not `GadgetDef`s, so they are in neither `g25Reach` nor `envD`.  `allCallSites`
 never saw them.
 
@@ -38,7 +38,7 @@ argument by construction (`arrCheck_rejects_idx`).
 
 ⇒ the true figure is **12 failures out of 125 sites**, not 0 out of 93.  The clean number came from a
 denominator that excluded exactly the failing sites.  `gGradientPrep` and `gQftMeasure` are further
-`envD` gadgets outside `g25Reach`, so 125 is still a LOWER bound.
+`envD` gadgets outside `g25Reach`, so 127 is still a LOWER bound.
 
 ## What survives
 
@@ -66,7 +66,7 @@ set_option autoImplicit false
 /-- **⚠★★★★★★ `toBaseCom` REFUSES A CALL.**  This one line is the whole of defect 1. -/
 theorem toBaseCom_call_is_none (aenv : ArrEnv) (dim : Nat) (env : VarEnv) (off : Nat)
     (name : String) (args : List GExpr) :
-    (Circ.call name args).toBaseCom aenv dim env off = none := rfl
+    (Circ.call name args MapExpr.idM).toBaseCom aenv dim env off = none := rfl
 
 /-- …and `.inv` and `.prim` likewise, so "call-free" must exclude all three. -/
 theorem toBaseCom_inv_prim_are_none (aenv : ArrEnv) (dim : Nat) (env : VarEnv) (off : Nat)
@@ -77,7 +77,7 @@ theorem toBaseCom_inv_prim_are_none (aenv : ArrEnv) (dim : Nat) (env : VarEnv) (
 /-- Decidable: does this body lower to anything at all?  `false` ⇒ `toBaseCom` is `none`, so any
 transport equation about it is `none = none`. -/
 def lowerable : Circ → Bool
-  | .call _ _ => false
+  | .call _ _ _ => false
   | .inv _ => false
   | .prim _ _ => false
   | .seq a b => lowerable a && lowerable b
@@ -108,10 +108,17 @@ lowering is `none` outright — no induction needed to see the vacuity. -/
 theorem gidneyModAddSub_body_lowers_to_none (aenv : ArrEnv) (dim : Nat) (env : VarEnv) (off : Nat) :
     (theDef "gidneyModAddSub").body.toBaseCom aenv dim env off = none := rfl
 
--- ⚠ ONLY 51 OF THE 93 SITES have a callee that lowers at all.
+-- ⚠ ONLY 51 OF THE 95 SITES have a callee that lowers at all.
+-- ⚠ 93 → 94 and 42 → 43 WHEN THE `gidneyCompare` Z-BASIS RELEASE WAS REPAIRED: the gadget now
+--   calls `gidneyForward` + `gidneyMeasReverse` instead of the single `gidneyCompareRaw`.
+--   `lowerable` itself is UNCHANGED at 51 — the new site's callee does not lower either, so the
+--   repair moved the denominator, not the transport.
 #guard (allCallSites.filter (fun t => lowerable (theDef t.2.1).body)).length == 51
--- ⚠ …i.e. 42 of the 93 are sites where the transport says `none = none`.
-#guard (allCallSites.filter (fun t => !lowerable (theDef t.2.1).body)).length == 42
+-- ⚠ …i.e. 44 of the 95 are sites where the transport says `none = none`.
+-- ⚠ 43 → 44 (MEASURED) WHEN `gLoop3Step` SWAPPED `gidneyModAddBack` FOR `gidneyModAddBackRec`:
+--   the call graph gained one site (94 → 95) and the new callee does not lower either, so
+--   `lowerable` is UNCHANGED at 51 and the whole increment lands on this side.
+#guard (allCallSites.filter (fun t => !lowerable (theDef t.2.1).body)).length == 44
 -- ★ and `lowerable` discriminates — 16 distinct callees DO lower.
 #guard ((allCallSites.map (·.2.1)).eraseDups.filter (fun n => lowerable (theDef n).body)).length == 16
 
@@ -126,6 +133,19 @@ def topLevelSites : List (String × String × List GExpr) :=
 
 -- ⚠ 32 SITES THE HEADLINE NEVER COUNTED.
 #guard topLevelSites.length == 32
+
+-- ★★★★★★ ARITY AT THE TOP LEVEL — THE CHECK THAT WAS MISSING ON THIS SIDE.
+-- `SignedTransportGlobal`'s AUDIT 2 checks `params.length == args.length` for the GADGET sites, but
+-- it runs on `allCallSites`, which excludes the top level (that is this file's whole point).
+-- ⚠ WHY IT MATTERS: `Circ.call` binds parameters POSITIONALLY and does NOT check arity, so a call
+-- left at a stale argument count does not error — it SILENTLY MIS-BINDS every later argument and
+-- the program builds green while describing a different circuit.  Adding a parameter to a gadget
+-- is therefore a change no type-checker catches at its call sites.
+#guard (topLevelSites.filter (fun t => (theDef t.2.1).params.length != t.2.2.length)).isEmpty
+
+-- ⚠ …and the check DISCRIMINATES: a deliberately short argument list is caught.
+#guard ¬ ([("gOnePrime", "gLoop3", ([] : List GExpr))].filter
+    (fun t => (theDef t.2.1).params.length != t.2.2.length)).isEmpty
 -- ⚠⚠ AND 12 OF THEM FAIL — so "0 failures" was an artefact of the denominator.
 #guard (topLevelSites.filter (fun t => !siteOk t)).length == 12
 -- ⚠ the cause is `.idx` arguments, rejected by `arrCheck` exactly as its negative control shows.
@@ -137,10 +157,13 @@ def topLevelSites : List (String × String × List GExpr) :=
 
 /-- **⚠★★★★★★ THE CORRECTED GLOBAL FIGURE.**
 
-125 sites counted, 12 failing — not 0 of 93.  ⚠ And 125 is still a LOWER bound: `gGradientPrep` and
+127 sites counted, 12 failing — not 0 of 95.  ⚠ 126 → 127 and 94 → 95 on 2026-08-13 (MEASURED):
+`gLoop3Step` swapped `gidneyModAddBack` for `gidneyModAddBackRec`, adding a site.  ★ THE FAILING
+COUNT DID NOT MOVE — it is still exactly 12 — so the new site is `siteOk` and the defect this
+module records is unchanged in extent.  ⚠ And 127 is still a LOWER bound: `gGradientPrep` and
 `gQftMeasure` are `envD` gadgets outside `g25Reach`, so their bodies' sites remain uncounted. -/
 theorem the_corrected_count :
-    (allCallSites ++ topLevelSites).length = 125
+    (allCallSites ++ topLevelSites).length = 127
       ∧ ((allCallSites ++ topLevelSites).filter (fun t => !siteOk t)).length = 12 :=
   ⟨rfl, rfl⟩
 
@@ -159,7 +182,7 @@ theorem transport_at_site_some {dim : Nat} (aenv : ArrEnv) (env : VarEnv) (off :
     (hav : avoidsBCheck (d.params.zip args) (loopBinders d.body) = true)
     (harr : arrCheck (d.params.zip args) = true)
     (hsome : d.body.toBaseCom aenv dim (sigmaEval (d.params.zip args) env ++ env) off = some c) :
-    ((Circ.call name args).expand1 envD).toBaseCom aenv dim env off = some c := by
+    ((Circ.call name args MapExpr.idM).expand1 envD).toBaseCom aenv dim env off = some c := by
   rw [transport_at_site aenv env off name args d hd hav harr]
   exact hsome
 
@@ -180,11 +203,11 @@ must run against the binders of the FULLY EXPANDED body.
 So defect 1 is not merely "the theorems say less than claimed" — repairing it changes which `AvoidsB`
 obligation is the right one.  Recorded before the repair, not discovered during it. -/
 theorem loopBinders_sees_nothing_through_a_call (name : String) (args : List GExpr) :
-    loopBinders (Circ.call name args) = [] := rfl
+    loopBinders (Circ.call name args MapExpr.idM) = [] := rfl
 
 /-- **⚠ AND THAT IS NOT A HARMLESS EMPTY LIST** — the callee it names really does bind. -/
 theorem the_callee_it_ignores_really_binds :
-    loopBinders (Circ.call "gidneyAddNoCarry" []) = []
+    loopBinders (Circ.call "gidneyAddNoCarry" [] MapExpr.idM) = []
       ∧ loopBinders (theDef "gidneyAddNoCarry").body = ["k"] := ⟨rfl, rfl⟩
 
 #verify_clean toBaseCom_call_is_none

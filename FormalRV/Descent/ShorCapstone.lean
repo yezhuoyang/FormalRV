@@ -141,7 +141,7 @@ def shorOracleCirc : Circ :=
         (call "modMulMCP"
           [ var "bits", var "N"
           , mod (pow (var "a")    (pow (lit 2) revIdx)) (var "N")
-          , mod (pow (var "ainv") (pow (lit 2) revIdx)) (var "N") ])))
+          , mod (pow (var "ainv") (pow (lit 2) revIdx)) (var "N") ] MapExpr.idM)))
 
 /-- **THE FROZEN PROGRAM IS EXACTLY THESE FOUR STAGES** (by `rfl`, so stage 2 above really is the
 program's own loop and not a copy that drifted). -/

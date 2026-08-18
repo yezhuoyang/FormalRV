@@ -126,7 +126,7 @@ appears here and why the `expand` rail's capture hazard (§29) is absent. -/
 theorem majCall_inst (aenv : ArrEnv) (fuel : Nat) (e1 e2 e3 : GExpr) (env E : VarEnv)
     (f : Nat → Bool) :
     Circ.applyNat E (Circ.instantiate gidneyGadgets aenv (fuel+4) env
-        (.call "cuccaroMAJ" [e1, e2, e3])) f
+        (.call "cuccaroMAJ" [e1, e2, e3] MapExpr.idM)) f
       = Gate.applyNat (cuccaro_MAJ (e1.eval env aenv) (e2.eval env aenv) (e3.eval env aenv)) f := by
   show Circ.applyNat E (Circ.instantiate gidneyGadgets aenv (fuel+3) env
       (majBody (.lit (e1.eval env aenv)) (.lit (e2.eval env aenv)) (.lit (e3.eval env aenv)))) f = _
@@ -140,7 +140,7 @@ theorem majCall_inst (aenv : ArrEnv) (fuel : Nat) (e1 e2 e3 : GExpr) (env E : Va
 theorem umaCall_inst (aenv : ArrEnv) (fuel : Nat) (e1 e2 e3 : GExpr) (env E : VarEnv)
     (f : Nat → Bool) :
     Circ.applyNat E (Circ.instantiate gidneyGadgets aenv (fuel+4) env
-        (.call "cuccaroUMA" [e1, e2, e3])) f
+        (.call "cuccaroUMA" [e1, e2, e3] MapExpr.idM)) f
       = Gate.applyNat (cuccaro_UMA (e1.eval env aenv) (e2.eval env aenv) (e3.eval env aenv)) f := by
   show Circ.applyNat E (Circ.instantiate gidneyGadgets aenv (fuel+3) env
       (umaBody (.lit (e1.eval env aenv)) (.lit (e2.eval env aenv)) (.lit (e3.eval env aenv)))) f = _
@@ -154,7 +154,7 @@ theorem umaCall_inst (aenv : ArrEnv) (fuel : Nat) (e1 e2 e3 : GExpr) (env E : Va
 theorem prepMaskedCall_inst (aenv : ArrEnv) (fuel : Nat) (ctrlE addE cE nE : GExpr)
     (env E : VarEnv) (f : Nat → Bool) :
     Circ.applyNat E (Circ.instantiate gidneyGadgets aenv (fuel+4) env
-        (.call "cPrepMasked" [ctrlE, addE, cE, nE])) f
+        (.call "cPrepMasked" [ctrlE, addE, cE, nE] MapExpr.idM)) f
       = Gate.applyNat (prepMasked (ctrlE.eval env aenv) (addE.eval env aenv) (cE.eval env aenv)
           (nE.eval env aenv)) f := by
   show Circ.applyNat E (Circ.instantiate gidneyGadgets aenv (fuel+3) env
@@ -185,8 +185,8 @@ def majCellL (n a d : Nat) : Circ :=
   Circ.ite (GPred.nonzero (.var "k"))
     (Circ.call "cuccaroMAJ"
       [.add (.lit d) (.sub (.var "k") (.lit 1)), .add (.lit a) (.var "k"),
-       .add (.lit d) (.var "k")])
-    (Circ.call "cuccaroMAJ" [.add (.lit d) (.lit n), .lit a, .lit d])
+       .add (.lit d) (.var "k")] MapExpr.idM)
+    (Circ.call "cuccaroMAJ" [.add (.lit d) (.lit n), .lit a, .lit d] MapExpr.idM)
 
 /-- `relocUmaChainRev`'s cell, likewise. -/
 def umaCellL (n a d : Nat) : Circ :=
@@ -194,8 +194,8 @@ def umaCellL (n a d : Nat) : Circ :=
     (Circ.call "cuccaroUMA"
       [.add (.lit d) (.sub (.sub (.sub (.lit n) (.lit 1)) (.var "k")) (.lit 1)),
        .add (.lit a) (.sub (.sub (.lit n) (.lit 1)) (.var "k")),
-       .add (.lit d) (.sub (.sub (.lit n) (.lit 1)) (.var "k"))])
-    (Circ.call "cuccaroUMA" [.add (.lit d) (.lit n), .lit a, .lit d])
+       .add (.lit d) (.sub (.sub (.lit n) (.lit 1)) (.var "k"))] MapExpr.idM)
+    (Circ.call "cuccaroUMA" [.add (.lit d) (.lit n), .lit a, .lit d] MapExpr.idM)
 
 /-- ★ **ANCHOR** — the two cells above are the SHIPPED bodies at literal parameters, by `rfl`.
 Editing either gadget breaks this line, which is the binding check. -/
@@ -290,7 +290,7 @@ theorem umaCellL_inst_action (aenv : ArrEnv) (n a d k fuel : Nat) (hk : k < n)
 theorem relocMajChain_inst_action (aenv : ArrEnv) (n a d fuel : Nat) (env E : VarEnv)
     (f : Nat → Bool) :
     Circ.applyNat E (Circ.instantiate gidneyGadgets aenv (fuel+7) env
-        (.call "relocMajChain" [.lit n, .lit a, .lit d])) f
+        (.call "relocMajChain" [.lit n, .lit a, .lit d] MapExpr.idM)) f
       = Gate.applyNat (majRec a d n n a) f := by
   show Circ.applyNat E (Circ.instantiate gidneyGadgets aenv (fuel+6) env
       (Circ.forRange "k" (.lit 0) (.lit n) (majCellL n a d))) f = _
@@ -310,7 +310,7 @@ theorem relocMajChain_inst_action (aenv : ArrEnv) (n a d fuel : Nat) (env E : Va
 theorem relocUmaChain_inst_action (aenv : ArrEnv) (n a d fuel : Nat) (env E : VarEnv)
     (f : Nat → Bool) :
     Circ.applyNat E (Circ.instantiate gidneyGadgets aenv (fuel+7) env
-        (.call "relocUmaChainRev" [.lit n, .lit a, .lit d])) f
+        (.call "relocUmaChainRev" [.lit n, .lit a, .lit d] MapExpr.idM)) f
       = Gate.applyNat (umaRec a d n n a) f := by
   show Circ.applyNat E (Circ.instantiate gidneyGadgets aenv (fuel+6) env
       (Circ.forRange "k" (.lit 0) (.lit n) (umaCellL n a d))) f = _
@@ -332,13 +332,13 @@ program at a stroke. -/
 theorem relocAdder_inst_action (aenv : ArrEnv) (n a d fuel : Nat) (env E : VarEnv)
     (f : Nat → Bool) :
     Circ.applyNat E (Circ.instantiate gidneyGadgets aenv (fuel+9) env
-        (.call "relocAdder" [.lit n, .lit a, .lit d])) f
+        (.call "relocAdder" [.lit n, .lit a, .lit d] MapExpr.idM)) f
       = Gate.applyNat (relocatedAdderCircuit a d n) f := by
   rw [relocatedAdderCircuit_split]
   show Circ.applyNat E (Circ.instantiate gidneyGadgets aenv (fuel+7) env
-        (.call "relocUmaChainRev" [.lit n, .lit a, .lit d]))
+        (.call "relocUmaChainRev" [.lit n, .lit a, .lit d] MapExpr.idM))
       (Circ.applyNat E (Circ.instantiate gidneyGadgets aenv (fuel+7) env
-        (.call "relocMajChain" [.lit n, .lit a, .lit d])) f) = _
+        (.call "relocMajChain" [.lit n, .lit a, .lit d] MapExpr.idM)) f) = _
   rw [relocMajChain_inst_action, relocUmaChain_inst_action]
   rfl
 
@@ -351,7 +351,7 @@ that wrong does not produce a false theorem — it produces an unprovable `show`
 theorem ctrlAddConst_inst_action (aenv : ArrEnv) (fuel : Nat) (bE cE ctrlE accE addE : GExpr)
     (env E : VarEnv) (g : Nat → Bool) :
     Circ.applyNat E (Circ.instantiate gidneyGadgets aenv (fuel+12) env
-        (.call "ctrlAddConst" [bE, cE, ctrlE, accE, addE])) g
+        (.call "ctrlAddConst" [bE, cE, ctrlE, accE, addE] MapExpr.idM)) g
       = Gate.applyNat (prepMasked (ctrlE.eval env aenv) (addE.eval env aenv) (cE.eval env aenv)
             (bE.eval env aenv))
           (Gate.applyNat (relocatedAdderCircuit (accE.eval env aenv) (addE.eval env aenv)
@@ -360,13 +360,13 @@ theorem ctrlAddConst_inst_action (aenv : ArrEnv) (fuel : Nat) (bE cE ctrlE accE 
               (cE.eval env aenv) (bE.eval env aenv)) g)) := by
   show Circ.applyNat E (Circ.instantiate gidneyGadgets aenv (fuel+9) env
         (.call "cPrepMasked" [.lit (ctrlE.eval env aenv), .lit (addE.eval env aenv),
-          .lit (cE.eval env aenv), .lit (bE.eval env aenv)]))
+          .lit (cE.eval env aenv), .lit (bE.eval env aenv)] MapExpr.idM))
       (Circ.applyNat E (Circ.instantiate gidneyGadgets aenv (fuel+9) env
         (.call "relocAdder" [.lit (bE.eval env aenv), .lit (accE.eval env aenv),
-          .lit (addE.eval env aenv)]))
+          .lit (addE.eval env aenv)] MapExpr.idM))
         (Circ.applyNat E (Circ.instantiate gidneyGadgets aenv (fuel+10) env
           (.call "cPrepMasked" [.lit (ctrlE.eval env aenv), .lit (addE.eval env aenv),
-            .lit (cE.eval env aenv), .lit (bE.eval env aenv)])) g)) = _
+            .lit (cE.eval env aenv), .lit (bE.eval env aenv)] MapExpr.idM)) g)) = _
   rw [prepMaskedCall_inst aenv (fuel+6), prepMaskedCall_inst aenv (fuel+5),
     relocAdder_inst_action aenv _ _ _ fuel]
   rfl
@@ -409,7 +409,7 @@ theorem mulAccConst_compiled_cell_matches (aenv : ArrEnv) (n a d s c i fuel : Na
     Circ.applyNat E (Circ.instantiate gidneyGadgets aenv (fuel+12) (("i", (0:Nat)+i) :: env)
         (.call "ctrlAddConst"
           [.lit n, .mod (.mul (.lit c) (.pow (.lit 2) (.var "i"))) (.pow (.lit 2) (.lit n)),
-           .add (.lit s) (.var "i"), .lit a, .lit d])) g
+           .add (.lit s) (.var "i"), .lit a, .lit d] MapExpr.idM)) g
       = Circ.applyNat (rEnv n a d) (mulAccCellX n a d s c i) g := by
   rw [ctrlAddConst_inst_action aenv fuel (.lit n)
       (.mod (.mul (.lit c) (.pow (.lit 2) (.var "i"))) (.pow (.lit 2) (.lit n)))
@@ -428,21 +428,21 @@ missing. -/
 theorem mulAccConst_inst_is_the_cell_fold (aenv : ArrEnv) (n a d s c fuel : Nat)
     (env E : VarEnv) (f : Nat → Bool) :
     Circ.applyNat E (Circ.instantiate gidneyGadgets aenv (fuel+14) env
-        (.call "mulAccConst" [.lit n, .lit c, .lit s, .lit a, .lit d])) f
+        (.call "mulAccConst" [.lit n, .lit c, .lit s, .lit a, .lit d] MapExpr.idM)) f
       = (List.range n).foldl
           (fun g i => Circ.applyNat (rEnv n a d) (mulAccCellX n a d s c i) g) f := by
   show Circ.applyNat E (Circ.instantiate gidneyGadgets aenv (fuel+13) env
       (Circ.forRange "i" (.lit 0) (.lit n)
         (Circ.call "ctrlAddConst"
           [.lit n, .mod (.mul (.lit c) (.pow (.lit 2) (.var "i"))) (.pow (.lit 2) (.lit n)),
-           .add (.lit s) (.var "i"), .lit a, .lit d]))) f = _
+           .add (.lit s) (.var "i"), .lit a, .lit d] MapExpr.idM))) f = _
   rw [applyNat_instantiate_forRange]
   show (List.range n).foldl
       (fun st i => Circ.applyNat E (Circ.instantiate gidneyGadgets aenv (fuel+12)
         (("i", (0:Nat)+i) :: env)
         (Circ.call "ctrlAddConst"
           [.lit n, .mod (.mul (.lit c) (.pow (.lit 2) (.var "i"))) (.pow (.lit 2) (.lit n)),
-           .add (.lit s) (.var "i"), .lit a, .lit d])) st) f = _
+           .add (.lit s) (.var "i"), .lit a, .lit d] MapExpr.idM)) st) f = _
   exact foldl_congr_mem (List.range n) _
     (fun g i => Circ.applyNat (rEnv n a d) (mulAccCellX n a d s c i) g) f
     (fun x _ acc => mulAccConst_compiled_cell_matches aenv n a d s c x fuel env E acc)
@@ -491,7 +491,7 @@ theorem mulAccConst_instantiate_multiplies (aenv : ArrEnv) (n a d s c fuel : Nat
     (hclean : ∀ j, j < n → f (d + j) = false) (hcarry : f (d + n) = false) :
     decodeReg (fun j => a + j) n
         (Circ.applyNat E (Circ.instantiate gidneyGadgets aenv (fuel+14) env
-          (.call "mulAccConst" [.lit n, .lit c, .lit s, .lit a, .lit d])) f)
+          (.call "mulAccConst" [.lit n, .lit c, .lit s, .lit a, .lit d] MapExpr.idM)) f)
       = (decodeReg (fun j => a + j) n f + c * decodeReg (fun j => s + j) n f) % 2 ^ n := by
   rw [mulAccConst_inst_is_the_cell_fold]
   exact (mulAccX_partial n a d s c hv hgap hsrc f hclean hcarry n (le_refl n)).1
@@ -504,11 +504,11 @@ theorem mulAccConst_instantiate_workspaceRestored (aenv : ArrEnv) (n a d s c fue
     (hv : a + n ≤ d) (hgap : a + n ≤ s) (hsrc : s + n ≤ d)
     (hclean : ∀ j, j < n → f (d + j) = false) (hcarry : f (d + n) = false) :
     (∀ j, j < n → Circ.applyNat E (Circ.instantiate gidneyGadgets aenv (fuel+14) env
-        (.call "mulAccConst" [.lit n, .lit c, .lit s, .lit a, .lit d])) f (d + j) = false)
+        (.call "mulAccConst" [.lit n, .lit c, .lit s, .lit a, .lit d] MapExpr.idM)) f (d + j) = false)
     ∧ (Circ.applyNat E (Circ.instantiate gidneyGadgets aenv (fuel+14) env
-        (.call "mulAccConst" [.lit n, .lit c, .lit s, .lit a, .lit d])) f (d + n) = false)
+        (.call "mulAccConst" [.lit n, .lit c, .lit s, .lit a, .lit d] MapExpr.idM)) f (d + n) = false)
     ∧ (∀ j, j < n → Circ.applyNat E (Circ.instantiate gidneyGadgets aenv (fuel+14) env
-        (.call "mulAccConst" [.lit n, .lit c, .lit s, .lit a, .lit d])) f (s + j)
+        (.call "mulAccConst" [.lit n, .lit c, .lit s, .lit a, .lit d] MapExpr.idM)) f (s + j)
           = f (s + j)) := by
   obtain ⟨_, h2, h3, h4⟩ := mulAccX_partial n a d s c hv hgap hsrc f hclean hcarry n (le_refl n)
   refine ⟨fun j hj => ?_, ?_, fun j hj => ?_⟩
@@ -528,11 +528,11 @@ arguments and the call at their literalisation compile to the SAME circuit, at t
 step of `instantiate`, stated as an equation. -/
 theorem mulAccConst_call_is_its_literalisation (aenv : ArrEnv) (fuel : Nat) (env : VarEnv)
     (bE cE sE aE dE : GExpr) :
-    Circ.instantiate gidneyGadgets aenv (fuel+1) env (.call "mulAccConst" [bE, cE, sE, aE, dE])
+    Circ.instantiate gidneyGadgets aenv (fuel+1) env (.call "mulAccConst" [bE, cE, sE, aE, dE] MapExpr.idM)
       = Circ.instantiate gidneyGadgets aenv (fuel+1) env
           (.call "mulAccConst"
             [.lit (bE.eval env aenv), .lit (cE.eval env aenv), .lit (sE.eval env aenv),
-             .lit (aE.eval env aenv), .lit (dE.eval env aenv)]) := rfl
+             .lit (aE.eval env aenv), .lit (dE.eval env aenv)] MapExpr.idM) := rfl
 
 /-- ★★★★★★ **THE DISCHARGE AT AN ARBITRARY CALL SITE.**  Same statement as
 `mulAccConst_instantiate_multiplies`, with the five arguments arbitrary `GExpr`s evaluated at the
@@ -546,7 +546,7 @@ theorem mulAccConst_instantiate_multiplies_at_any_arguments (aenv : ArrEnv) (fue
     (hcarry : f (dE.eval env aenv + bE.eval env aenv) = false) :
     decodeReg (fun j => aE.eval env aenv + j) (bE.eval env aenv)
         (Circ.applyNat E (Circ.instantiate gidneyGadgets aenv (fuel+14) env
-          (.call "mulAccConst" [bE, cE, sE, aE, dE])) f)
+          (.call "mulAccConst" [bE, cE, sE, aE, dE] MapExpr.idM)) f)
       = (decodeReg (fun j => aE.eval env aenv + j) (bE.eval env aenv) f
           + cE.eval env aenv
             * decodeReg (fun j => sE.eval env aenv + j) (bE.eval env aenv) f) % 2 ^ bE.eval env aenv := by
@@ -575,7 +575,7 @@ satisfied vacuously at `fuel = 0`, and no gate count would reveal it. -/
 theorem mulAccConst_at_low_fuel_is_the_identity (aenv : ArrEnv) (n a d s c : Nat)
     (env E : VarEnv) (f : Nat → Bool) :
     Circ.applyNat E (Circ.instantiate gidneyGadgets aenv 0 env
-        (.call "mulAccConst" [.lit n, .lit c, .lit s, .lit a, .lit d])) f = f := rfl
+        (.call "mulAccConst" [.lit n, .lit c, .lit s, .lit a, .lit d] MapExpr.idM)) f = f := rfl
 
 /-- ⚠★★★★★ **AND THE DISCHARGED EQUATION IS NOT AN IDENTITY** at the witnessed layout.
 
@@ -586,7 +586,7 @@ statement. -/
 theorem mulAccConst_discharge_is_not_an_identity (aenv : ArrEnv) (fuel : Nat) (env E : VarEnv) :
     decodeReg (fun j => 0 + j) 2
         (Circ.applyNat E (Circ.instantiate gidneyGadgets aenv (fuel+14) env
-          (.call "mulAccConst" [.lit 2, .lit 3, .lit 2, .lit 0, .lit 4]))
+          (.call "mulAccConst" [.lit 2, .lit 3, .lit 2, .lit 0, .lit 4] MapExpr.idM))
           (fun p => decide (p = 2 ∨ p = 3)))
       = 1
     ∧ decodeReg (fun j => 0 + j) 2 (fun p => decide (p = 2 ∨ p = 3)) = 0 := by
@@ -602,14 +602,22 @@ theorem mulAccConst_discharge_is_not_an_identity (aenv : ArrEnv) (fuel : Nat) (e
 The census asked for a semantic discharge of `gModExpIdealLoaded`.  Before writing one, note what
 the gadget's own body does with its parameter list.
 
-`GE2021IdealQFT.lean:184-192` declares seventeen parameters and the body reads fifteen of them.
-`recBase` (position 10) and `nA` (position 16) are **declared and never used** by the body.
+`GE2021IdealQFT.lean:184-195` declares eighteen parameters and the body reads sixteen of them.
+`recBase` (position 10) and `nA` (position 17) are **declared and never used** by the body.
+
+⚠ UPDATED 2026-08-13 (`numWinMul` SPLIT): the list grew from seventeen to eighteen entries, with
+`numWinMul` inserted at index `13` (between `numWin` and `tSize`) — see
+`CertInstances.the_modexp_limb_param_lists_are_the_split_ones` and
+`CertInstances.the_modexp_limb_arities_are_18_18_17_18`, which pin BOTH the names and the index.
+The insertion sits AFTER `recBase` and BEFORE `nA`, so `recBase` stays at `10` while `nA` moves
+from `16` to `17`; the dead-parameter finding below is unchanged in substance, only in index.
 
 ⚠ CORRECTION TO AN EARLIER DRAFT OF THIS NOTE: it said the body "passes `v "m"` where
 `gMultiplicationRwLoaded` expects the record base".  That is FALSE and must not be acted on.
-`gMultiplicationRwLoaded` HAS NO RECORD-BASE PARAMETER — its params (`GE2021Paper.lean:392-393`)
-are `[wExp, wMul, W, bits, gSep, pieceLen, pBase, wBase, addrZone, eBase, eWin, m, numWin, tSize,
-ctrl, cb]`, so slot 10 is `eWin` (the exponent-WINDOW index) and slot 11 is `m`.  The ideal program
+`gMultiplicationRwLoaded` HAS NO RECORD-BASE PARAMETER — its params (`GE2021Paper.lean:425-426`)
+are `[wExp, wMul, W, bits, gSep, pieceLen, pBase, wBase, addrZone, eBase, eWin, m, numWin,
+numWinMul, tSize, ctrl, cb]`, so slot 10 is `eWin` (the exponent-WINDOW index) and slot 11 is `m`
+— the `numWinMul` split inserted at index 13 moves neither.  The ideal program
 passing `expWire, m, m` there rather than the frozen sibling's `expWire, n0, m` is the DOCUMENTED,
 DELIBERATE diff: `GE2021IdealQFT.lean:180-181` states "`eWin` is `m` rather than `0`, so window `m`
 addresses `expWire + m·wExp + i`".  Nothing is misrouted; slot 11 is `m` in both programs.
@@ -631,69 +639,82 @@ theorem gModExpIdealLoaded_body_is_library :
           (Circ.call "gMultiplicationRwLoaded"
             [.var "wExp", .var "wMul", .var "W", .var "bits", .var "gSep", .var "pieceLen",
              .var "pBase", .var "wBase", .var "addrZone", .var "expWire", .var "m", .var "m",
-             .var "numWin", .var "tSize", .var "ctrl", .var "cb"])) := rfl
+             .var "numWin", .var "numWinMul", .var "tSize", .var "ctrl", .var "cb"] MapExpr.idM)) := rfl
 
-/-- ★ …and the declared parameter list, by `rfl`: `recBase` at 10, `nA` at 16. -/
+/-- ★ …and the declared parameter list, by `rfl`: `recBase` at 10, `numWinMul` at 13, `nA` at 17. -/
 theorem gModExpIdealLoaded_params_declare_recBase_and_nA :
     ((FormalRV.Shor.Program.GE2021IdealQFT.idealEnv.find "gModExpIdealLoaded").map (·.params))
       = some ["wExp","wMul","W","bits","gSep","pieceLen","pBase","wBase","addrZone","expWire",
-              "recBase","numMults","numWin","tSize","ctrl","cb","nA"] := rfl
+              "recBase","numMults","numWin","numWinMul","tSize","ctrl","cb","nA"] := rfl
 
 /-- ⚠★★★★★★ **THE COMPILED GADGET IS INDEPENDENT OF `recBase` AND `nA`**, at every fuel,
-environment and array environment: two call sites differing ONLY at positions 10 and 16 compile to
+environment and array environment: two call sites differing ONLY at positions 10 and 17 compile to
 the SAME circuit.
 
 ⇒ A `gModExpIdealLoaded` spec mentioning either parameter cannot be discharged AND cannot be
 refuted by the circuit — it is unconstrained.  This is the honest answer to "discharge
-`gModExpIdealLoaded`": first fix the interface. -/
+`gModExpIdealLoaded`": first fix the interface.
+
+⚠ The argument list is EIGHTEEN long, matching the shipped call site at
+`GE2021IdealQFT.lean:229-232` slot for slot.  That is load-bearing: `GadgetDef.params.zip args`
+TRUNCATES, so a seventeen-argument statement here would silently bind `numWinMul := tSize` and
+`nA₁`/`nA₂` would land on `cb` — making this a theorem about the WRONG parameter. -/
 theorem gModExpIdealLoaded_compiles_independently_of_recBase_and_nA
     (aenv : ArrEnv) (fuel : Nat) (env : VarEnv)
-    (a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a11 a12 a13 a14 a15 : GExpr)
+    (a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a11 a12 a13 a14 a15 a16 : GExpr)
     (rec₁ rec₂ nA₁ nA₂ : GExpr) :
     Circ.instantiate FormalRV.Shor.Program.GE2021IdealQFT.idealEnv aenv (fuel+1) env
         (.call "gModExpIdealLoaded"
-          [a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,rec₁,a11,a12,a13,a14,a15,nA₁])
+          [a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,rec₁,a11,a12,a13,a14,a15,a16,nA₁] MapExpr.idM)
       = Circ.instantiate FormalRV.Shor.Program.GE2021IdealQFT.idealEnv aenv (fuel+1) env
         (.call "gModExpIdealLoaded"
-          [a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,rec₂,a11,a12,a13,a14,a15,nA₂]) := rfl
+          [a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,rec₂,a11,a12,a13,a14,a15,a16,nA₂] MapExpr.idM) := rfl
 
-/-- ⚠★★★★★ **AND THE ATTRIBUTABLE CONTROL** — the compiled term EXHIBITS the other fifteen
+/-- ⚠★★★★★ **AND THE ATTRIBUTABLE CONTROL** — the compiled term EXHIBITS the other sixteen
 arguments, so the independence above is a fact about `recBase`/`nA` and not about `instantiate`
 being blind to everything.
 
 At fuel `1` the compilation is exactly the substituted body.  Read the right-hand side: `w9`
-(`expWire`) is there, `w0`–`w8`, `w11`–`w15` are there, and `w10` (`recBase`) and `w16` (`nA`) do
+(`expWire`) is there, `w0`–`w8`, `w11`–`w16` are there, and `w10` (`recBase`) and `w17` (`nA`) do
 not occur at all.  Positions 10 and 11 of the CALLEE's argument list are `.var "m"` — the loop
 binder.  Slot 10 is the callee's `eWin` and slot 11 its `m`; passing `m` to BOTH is the deliberate
-non-recycled-exponent choice, not a misrouted record base (see §6's correction). -/
-theorem gModExpIdealLoaded_compiled_body_exhibits_the_other_fifteen
+non-recycled-exponent choice, not a misrouted record base (see §6's correction).
+
+⚠ RENAMED FROM `…_exhibits_the_other_fifteen` 2026-08-13: the `numWinMul` split made the caller's
+list eighteen long and the callee's seventeen, so `w13` (`numWinMul`) joined the exhibited
+arguments — sixteen of eighteen, still exactly the two dead slots short. -/
+theorem gModExpIdealLoaded_compiled_body_exhibits_the_other_sixteen
     (aenv : ArrEnv) (env : VarEnv)
-    (w0 w1 w2 w3 w4 w5 w6 w7 w8 w9 w10 w11 w12 w13 w14 w15 w16 : Nat) :
+    (w0 w1 w2 w3 w4 w5 w6 w7 w8 w9 w10 w11 w12 w13 w14 w15 w16 w17 : Nat) :
     Circ.instantiate FormalRV.Shor.Program.GE2021IdealQFT.idealEnv aenv 1 env
         (.call "gModExpIdealLoaded"
           [.lit w0, .lit w1, .lit w2, .lit w3, .lit w4, .lit w5, .lit w6, .lit w7, .lit w8,
-           .lit w9, .lit w10, .lit w11, .lit w12, .lit w13, .lit w14, .lit w15, .lit w16])
+           .lit w9, .lit w10, .lit w11, .lit w12, .lit w13, .lit w14, .lit w15, .lit w16,
+           .lit w17] MapExpr.idM)
       = Circ.forRange "m" (.lit 0) (.lit w11)
           (Circ.call "gMultiplicationRwLoaded"
             [.lit w0, .lit w1, .lit w2, .lit w3, .lit w4, .lit w5, .lit w6, .lit w7, .lit w8,
-             .lit w9, .var "m", .var "m", .lit w12, .lit w13, .lit w14, .lit w15]) := rfl
+             .lit w9, .var "m", .var "m", .lit w12, .lit w13, .lit w14, .lit w15,
+             .lit w16] MapExpr.idM) := rfl
 
 /-- ⚠★★★★★ …and therefore two call sites differing ONLY at `expWire` compile to DIFFERENT
 circuits.  Contrast `gModExpIdealLoaded_compiles_independently_of_recBase_and_nA`: same shape, and
 it holds there. -/
 theorem gModExpIdealLoaded_does_read_expWire (aenv : ArrEnv) (env : VarEnv) (x y : Nat)
     (hxy : x ≠ y)
-    (w0 w1 w2 w3 w4 w5 w6 w7 w8 w10 w11 w12 w13 w14 w15 w16 : Nat) :
+    (w0 w1 w2 w3 w4 w5 w6 w7 w8 w10 w11 w12 w13 w14 w15 w16 w17 : Nat) :
     Circ.instantiate FormalRV.Shor.Program.GE2021IdealQFT.idealEnv aenv 1 env
         (.call "gModExpIdealLoaded"
           [.lit w0, .lit w1, .lit w2, .lit w3, .lit w4, .lit w5, .lit w6, .lit w7, .lit w8,
-           .lit x, .lit w10, .lit w11, .lit w12, .lit w13, .lit w14, .lit w15, .lit w16])
+           .lit x, .lit w10, .lit w11, .lit w12, .lit w13, .lit w14, .lit w15, .lit w16,
+           .lit w17] MapExpr.idM)
       ≠ Circ.instantiate FormalRV.Shor.Program.GE2021IdealQFT.idealEnv aenv 1 env
         (.call "gModExpIdealLoaded"
           [.lit w0, .lit w1, .lit w2, .lit w3, .lit w4, .lit w5, .lit w6, .lit w7, .lit w8,
-           .lit y, .lit w10, .lit w11, .lit w12, .lit w13, .lit w14, .lit w15, .lit w16]) := by
-  rw [gModExpIdealLoaded_compiled_body_exhibits_the_other_fifteen,
-    gModExpIdealLoaded_compiled_body_exhibits_the_other_fifteen]
+           .lit y, .lit w10, .lit w11, .lit w12, .lit w13, .lit w14, .lit w15, .lit w16,
+           .lit w17] MapExpr.idM) := by
+  rw [gModExpIdealLoaded_compiled_body_exhibits_the_other_sixteen,
+    gModExpIdealLoaded_compiled_body_exhibits_the_other_sixteen]
   intro h
   simp only [Circ.forRange.injEq, Circ.call.injEq, List.cons.injEq, GExpr.lit.injEq,
     true_and, and_true] at h
@@ -815,7 +836,7 @@ end FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.ArithSemanticDischarge
 #verify_clean
   FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.ArithSemanticDischarge.gModExpIdealLoaded_compiles_independently_of_recBase_and_nA
 #verify_clean
-  FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.ArithSemanticDischarge.gModExpIdealLoaded_compiled_body_exhibits_the_other_fifteen
+  FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.ArithSemanticDischarge.gModExpIdealLoaded_compiled_body_exhibits_the_other_sixteen
 #verify_clean
   FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.ArithSemanticDischarge.gModExpIdealLoaded_does_read_expWire
 #verify_clean

@@ -155,7 +155,7 @@ Recorded as the concrete fact that expansion is what introduces the phase, which
 the fold must cross. -/
 theorem the_remaining_obligation_is_the_fold (name : String) (args : List GExpr) (d : GadgetDef)
     (hd : envD.find name = some d) :
-    (Circ.call name args).expand1 envD = d.body.substE (d.params.zip args) :=
+    (Circ.call name args MapExpr.idM).expand1 envD = d.body.substE (d.params.zip args) :=
   ledger_entries_use_variable_arguments name args d hd
 
 /-- **★ THE PHASE-ACCOUNTED SET.** -/

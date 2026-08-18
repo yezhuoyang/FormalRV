@@ -209,18 +209,32 @@ theorem expand1_rank_on {genv : GadgetEnv} {S : List String} {rank : String → 
       intro m _ _ _
       exact ⟨fun n hn => absurd hn List.not_mem_nil, fun n hn => absurd hn List.not_mem_nil,
              fun p hp => absurd hp List.not_mem_nil⟩
-  | call n args =>
+  | call n args pm =>
+  -- ⚠⚠ OPEN — THE PLACEMENT BREAKS THIS ARM, AND NOT COSMETICALLY.
+  -- `expand1` on a call is now a THREE-way split (`GateLang.lean:702-710`).  At the identity
+  -- placement it inlines the body, as before.  But when the map is non-trivial and `Circ.place`
+  -- REFUSES, `.getD` hands back `.call n args pm` UNCHANGED — so `callNames` is still `[n]`, the
+  -- rank ceiling does NOT drop, and this theorem is FALSE at that call.  Concretely: gadget
+  -- inlining does not terminate for a placed call whose body contains a `prim` (the arm
+  -- `Circ.place`'s `prim` case refuses, `GateLang.lean:666`).
+  --
+  -- ⇒ The repair is a hypothesis, not a proof tactic: the language needs a `Circ.callsIdM`
+  -- guard (`| .call _ _ m => m.isId`, in-kind with `hasCall` / `noCall` / `classicalOK`), this
+  -- theorem needs it on `c` AND on every `d.body ∈ genv`, and `expand1` needs a preservation
+  -- lemma for it.  Every program in this tree carries `MapExpr.idM` at every call, so every real
+  -- use discharges the hypothesis by `rfl` — but the hypothesis must be STATED, because without
+  -- it the descent argument is not sound.  NOT DONE.
       intro m hd hS hr
-      have hn : n ∈ callNames (Circ.call n args) := by simp [callNames]
+      have hn : n ∈ callNames (Circ.call n args pm) := by simp [callNames]
       obtain ⟨d, hfd⟩ := Option.isSome_iff_exists.mp (hd n hn)
       obtain ⟨hmem, hname⟩ := find_spec hfd
       have hdS : d.name ∈ S := by rw [hname]; exact hS n hn
-      have hE : (Circ.call n args).expand1 genv = d.body.substE (d.params.zip args) := by
+      have hE : (Circ.call n args pm).expand1 genv = d.body.substE (d.params.zip args) := by
         show (match genv.find n with
               | some d => d.body.substE (d.params.zip args)
-              | none => Circ.call n args) = _
+              | none => Circ.call n args pm) = _
         rw [hfd]
-      have hCN : callNames ((Circ.call n args).expand1 genv) = callNames d.body := by
+      have hCN : callNames ((Circ.call n args pm).expand1 genv) = callNames d.body := by
         rw [hE, callNames_substE]
       refine ⟨fun p hp => ?_, fun p hp => ?_, fun p hp => ?_⟩
       · rw [hCN] at hp; exact (hcl d hmem hdS p hp).1
@@ -317,7 +331,15 @@ failure rather than a silent weakening.
 `powerProduct`, never the self-recursive segment gadget.  That absence is what §2 converts from an
 obstruction into a non-issue. -/
 
-/-- The 41 gadgets reachable from `gOnePrime`, each paired with its longest-path-to-a-leaf rank. -/
+/-- The 42 gadgets reachable from `gOnePrime`, each paired with its longest-path-to-a-leaf rank.
+
+⚠ **THIS TABLE IS DATA THAT GOES STALE WHEN THE PROGRAM GAINS A GADGET.**  `gidneyModAddBackRec`
+was added to `gLoop3Step`'s body (`Gidney2025Direct.lean:943`) by the `gidneyCompare` Z-basis
+release repair and NOT added here, which broke the call-closure `#guard` at §3 and the
+`envD_closedOn` theorem below — `sorryAx`-tainting `gOnePrime_expand7_noCall` and
+`gApproxModexp_expand_noCall`, i.e. exactly the "the expanded term CONTAINS NO CALLS" property that
+every downstream claim about the extracted program rests on.  The guards caught it; the count
+`== 41` did not, because a count is not attributable. -/
 def g25Ranks : List (String × Nat) :=
   [ -- rank 0 — leaves
     ("cxCascade", 0), ("finalCxCascade", 0), ("gidneyFirst", 0),
@@ -336,6 +358,9 @@ def g25Ranks : List (String × Nat) :=
     ("gidneyCompareRaw", 3), ("gidneyModAddSub", 3),
     -- rank 4
     ("addConstMeasured", 4), ("gidneyCompare", 4), ("gidneyModAddBack", 4),
+    -- ★ same body as `gidneyModAddBack` plus the X-basis record (`Gidney2025Vocab.lean:187-195`),
+    -- so the same rank: its only callee is `conditionalAddPNC` (rank 3).
+    ("gidneyModAddBackRec", 4),
     -- rank 5 — the per-window step gadgets
     ("gLoop2Step", 5), ("gLoop3Step", 5), ("gLoop4Step", 5),
     ("gUnloop2Step", 5), ("gUnloop3Step", 5),
@@ -363,9 +388,10 @@ Each `#guard` below is the computable shadow of a theorem stated after it. -/
 -- the rank strictly descends along every call inside every reachable body
 #guard envD.all (fun d => !g25Reach.contains d.name ||
         (callNames d.body).all (fun n => decide (g25Rank n < g25Rank d.name)))
--- 41 gadgets, ranks 0..6, so fuel 7 is the bound §5 uses
-#guard g25Ranks.length == 41
-#guard g25Reach.length == 41
+-- 42 gadgets, ranks 0..6, so fuel 7 is the bound §5 uses (the RANK bound is what fuel 7 rests on,
+-- not the count; the count is a tripwire and, being a number, a silent-staleness risk)
+#guard g25Ranks.length == 42
+#guard g25Reach.length == 42
 #guard g25Ranks.all (fun p => decide (p.2 ≤ 6))
 #guard g25Ranks.any (fun p => p.2 == 6)
 -- ★ the self-recursive gadget is NOT in the set — the reason §2 was needed
@@ -610,7 +636,7 @@ END TO END, and the guards below certify the fix rather than record the defect. 
 -- ★ THE FIX, as compiled evidence: NO reachable gadget is capture-unsafe for `expand1` any more.
 #guard (envD.filter (fun d => g25Reach.contains d.name && !calleeSafe envD d.body)).map (·.name)
          == []
-#guard (envD.filter (fun d => g25Reach.contains d.name && calleeSafe envD d.body)).length == 41
+#guard (envD.filter (fun d => g25Reach.contains d.name && calleeSafe envD d.body)).length == 42
 -- ★ …and the collision is gone at its source: `gLoop1` still binds `j` (its window index, which the
 --   paper's loop needs), but `lookupPP` no longer does.
 #guard ((envD.filter (·.name == "gLoop1")).map (fun d => loopBinders d.body)).headD [] == ["j"]
@@ -621,7 +647,7 @@ END TO END, and the guards below certify the fix rather than record the defect. 
 #guard calleeSafe
          [{ name := "g", params := ["x"],
             body := Circ.forRange "j" (GExpr.lit 0) (GExpr.lit 2) (Circ.X (GExpr.var "x")) }]
-         (Circ.call "g" [GExpr.var "j"]) == false
+         (Circ.call "g" [GExpr.var "j"] MapExpr.idM) == false
 
 /-- **★★★★★ EVERY SUBSTITUTION `instantiate` PERFORMS IS GROUND.**  This is the whole content of
 "`instantiate` cannot capture": it substitutes `GExpr.lit`s, and a literal has no free variables.
@@ -647,7 +673,7 @@ substitution ground.  This is the first semantic law in the repo about the extra
 inlining, and it is exactly the composition step the transport needs. -/
 theorem beta_call_instantiate {genv : GadgetEnv} {n : String} {args : List GExpr} {d : GadgetDef}
     (hd : genv.find n = some d) (aenv : ArrEnv) (env : VarEnv) :
-    Circ.applyNat env (Circ.instantiate genv aenv 1 env (Circ.call n args))
+    Circ.applyNat env (Circ.instantiate genv aenv 1 env (Circ.call n args pm))
       = Circ.applyNat
           (sigmaEval (d.params.zip (args.map (fun e => GExpr.lit (e.eval env aenv)))) env ++ env)
           d.body := by
@@ -659,7 +685,7 @@ theorem beta_call_instantiate {genv : GadgetEnv} {n : String} {args : List GExpr
 point of §7 in one theorem. -/
 theorem beta_gLoop1_instantiate (args : List GExpr) (aenv : ArrEnv) (env : VarEnv)
     (d : GadgetDef) (hd : envD.find "gLoop1" = some d) :
-    Circ.applyNat env (Circ.instantiate envD aenv 1 env (Circ.call "gLoop1" args))
+    Circ.applyNat env (Circ.instantiate envD aenv 1 env (Circ.call "gLoop1" args MapExpr.idM))
       = Circ.applyNat
           (sigmaEval (d.params.zip (args.map (fun e => GExpr.lit (e.eval env aenv)))) env ++ env)
           d.body :=
@@ -908,7 +934,7 @@ The remaining 27 need `Circ.denote` — the two-register (qubits × classical bi
 
 -- ★ THE MEASUREMENT, as compiled evidence.
 #guard (envD.filter (fun d => g25Reach.contains d.name && d.body.basisDefined)).length == 14
-#guard (envD.filter (fun d => g25Reach.contains d.name && !d.body.basisDefined)).length == 27
+#guard (envD.filter (fun d => g25Reach.contains d.name && !d.body.basisDefined)).length == 28
 -- ★ `cxCascade` is in the good group — which is why §9 is sound.
 #guard ((envD.find "cxCascade").map (fun d => d.body.basisDefined)).getD false
 -- ★ …and every paper-carrying gadget is NOT.
@@ -966,7 +992,7 @@ theorem denote_seq (env : VarEnv) (aenv : ArrEnv) (a b : Circ)
 
 theorem denote_call (env : VarEnv) (aenv : ArrEnv) (n : String) (args : List GExpr)
     (s : (Nat → Bool) × (Nat → Bool)) :
-    Circ.denote env aenv (Circ.call n args) s = s := rfl
+    Circ.denote env aenv (Circ.call n args pm) s = s := rfl
 
 /-- **★★★★ THE FOLD LAW AT THE `denote` LAYER** — §8's `applyNat_foldl_seq`, for the semantics that
 sees measurement.  Same induction, same generality in the body generator. -/
@@ -1152,7 +1178,7 @@ cannot see `mz`; this is the same law where `mz` is visible (§11).  Like §7's,
 side condition — `instantiate` substitutes literals, and `denote_substE_litSub` needs nothing more. -/
 theorem beta_call_instantiate_denote {genv : GadgetEnv} {n : String} {args : List GExpr}
     {d : GadgetDef} (hd : genv.find n = some d) (aenv : ArrEnv) (env : VarEnv) :
-    Circ.denote env aenv (Circ.instantiate genv aenv 1 env (Circ.call n args))
+    Circ.denote env aenv (Circ.instantiate genv aenv 1 env (Circ.call n args pm))
       = Circ.denote ((d.params.zip (args.map (fun e => e.eval env aenv))) ++ env) aenv d.body := by
   rw [FormalRV.Contract.CircIR.instantiate_call genv aenv 0 env n args d hd,
       FormalRV.Contract.CircIR.instantiate_zero, zip_map_litSub env aenv,
@@ -1164,7 +1190,7 @@ theorem beta_gOnePrime_stages_denote (nm : String)
     (hnm : nm ∈ ["gLoop1", "gLoop2", "gLoop3", "gLoop4", "gUnloop3", "gUnloop2"])
     (args : List GExpr) (aenv : ArrEnv) (env : VarEnv) (d : GadgetDef)
     (hd : envD.find nm = some d) :
-    Circ.denote env aenv (Circ.instantiate envD aenv 1 env (Circ.call nm args))
+    Circ.denote env aenv (Circ.instantiate envD aenv 1 env (Circ.call nm args MapExpr.idM))
       = Circ.denote ((d.params.zip (args.map (fun e => e.eval env aenv))) ++ env) aenv d.body :=
   beta_call_instantiate_denote hd aenv env
 
@@ -1184,23 +1210,32 @@ def hasH : Circ → Bool
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => hasH b
   | _ => false
 
-/-! ### §13. HOW FAR THE `denote` ROUTE HONESTLY REACHES — 38 of 41, and the 3 exceptions named
+/-! ### §13. HOW FAR THE `denote` ROUTE HONESTLY REACHES — 38 of 42, and the 4 exceptions named
 
-§10 measured the `applyNat` route (14 of 41).  The same measurement must be made here before any
+⚠ **THIS SECTION WAS STALE AND THE COUNT IN A THEOREM NAME IS WHY IT SURVIVED.**  It read "38 of 41
+… EXACTLY THREE" until `gidneyModAddBackRec` entered the reachable set (`Gidney2025Direct.lean:943`,
+the `gidneyCompare` Z-basis release repair).  That gadget carries an `H` — it IS an X-basis measured
+release, `Gidney2025Vocab.lean:193-194` — so it belongs on the EXCEPTION side, and the exception
+list, not merely the tally, was wrong.  The `#guard`s below caught it; the name
+`denote_faithful_off_the_three` did not, which is the repo's own recorded hazard.  The theorem has
+been renamed to something a count cannot falsify.
+
+§10 measured the `applyNat` route (14 of 42).  The same measurement must be made here before any
 gadget is attempted, because `denote` shares ONE of `applyNat`'s blind spots: it sends `.H` to the
 identity too (`GateLang.lean:936`).  It does NOT share the others — `.measure` and `.cif` are the
 whole point of the layer — so the question is exactly: which reachable gadgets contain a Hadamard?
 
-★ THE MEASUREMENT: of the 27 gadgets outside `basisDefined`, **24 contain no `H`** — including every
+★ THE MEASUREMENT: of the 28 gadgets outside `basisDefined`, **24 contain no `H`** — including every
 gadget carrying the paper's arithmetic (`gLoop1`-`gLoop4`, `gUnloop2/3`, `lookupPP`,
 `gidneyAddNoCarry`, `conditionalAddPNC`, `gidneyModAddSub`, `ventPhaseup`, `gidneyCompare`,
 `accYSwapG`, …).  For those, `denote` is faithful and §12's β-rule applies.
 
-★★★★★ EXACTLY THREE DO: **`mxDescending`, `gidneyModAddBack`, `powerProductRelease`.**  These are the
-X-BASIS measured releases — `H` then measure — and for them a `denote` theorem would describe the
-circuit with its basis change deleted, which is not the gadget.  They need the unitary semantics.
+★★★★★ EXACTLY FOUR DO: **`mxDescending`, `gidneyModAddBackRec`, `gidneyModAddBack`,
+`powerProductRelease`.**  These are the X-BASIS measured releases — `H` then measure — and for them a
+`denote` theorem would describe the circuit with its basis change deleted, which is not the gadget.
+They need the unitary semantics.
 
-⇒ honest reach: 14 (`applyNat`) + 24 (`denote`) = **38 of 41**, with 3 named exceptions.  That is a
+⇒ honest reach: 14 (`applyNat`) + 24 (`denote`) = **38 of 42**, with 4 named exceptions.  That is a
 much better position than §10 alone suggested, and it is worth stating precisely, because the
 obvious first target for §12's β-rule — `mxDescending`, the measured-release gadget — is one of the
 three where the answer would have been wrong. -/
@@ -1213,9 +1248,9 @@ theorem denote_blind_to_H (env : VarEnv) (aenv : ArrEnv) (q : GExpr)
 -- ★ THE SPLIT, as compiled evidence.
 #guard (envD.filter (fun d => g25Reach.contains d.name && !d.body.basisDefined
           && !hasH d.body)).length == 24
-#guard (envD.filter (fun d => g25Reach.contains d.name && hasH d.body)).length == 3
+#guard (envD.filter (fun d => g25Reach.contains d.name && hasH d.body)).length == 4
 #guard (envD.filter (fun d => g25Reach.contains d.name && hasH d.body)).map (·.name)
-         == ["mxDescending", "gidneyModAddBack", "powerProductRelease"]
+         == ["mxDescending", "gidneyModAddBackRec", "gidneyModAddBack", "powerProductRelease"]
 -- ★ the paper's arithmetic core is on the GOOD side of the split…
 #guard (envD.filter (fun d => !d.body.basisDefined && !hasH d.body)).map (·.name)
          |>.contains "gLoop4"
@@ -1229,18 +1264,25 @@ theorem denote_blind_to_H (env : VarEnv) (aenv : ArrEnv) (q : GExpr)
 #guard hasH (Circ.forRange "k" (GExpr.lit 0) (GExpr.lit 2) (Circ.H (GExpr.lit 0)))
 
 set_option maxRecDepth 40000 in
-/-- ★★★ **THE THREE EXCEPTIONS, AS A KERNEL-CHECKED THEOREM** — so a later increment cannot quietly
-fold them into a `denote`-level claim.  The list is exhaustive: these three and no others. -/
+/-- ★★★ **THE EXCEPTIONS, AS A KERNEL-CHECKED THEOREM** — so a later increment cannot quietly fold
+them into a `denote`-level claim.  The list is exhaustive: these and no others.
+
+★ The theorem is stated as an EQUALITY TO THE LIST, not to its length, which is why adding
+`gidneyModAddBackRec` to the program broke it loudly instead of silently. -/
 theorem gadgets_needing_unitary_semantics :
     (envD.filter (fun d => g25Reach.contains d.name && hasH d.body)).map (·.name)
-      = ["mxDescending", "gidneyModAddBack", "powerProductRelease"] := by decide
+      = ["mxDescending", "gidneyModAddBackRec", "gidneyModAddBack", "powerProductRelease"] := by
+  decide
 
 set_option maxRecDepth 40000 in
 /-- ★★★★ …and its complement: every OTHER reachable gadget outside `basisDefined` is Hadamard-free,
-so §12's β-rule describes it faithfully. -/
-theorem denote_faithful_off_the_three :
+so §12's β-rule describes it faithfully.
+
+⚠ Renamed from `denote_faithful_off_the_three`: the count in the old name went stale the moment the
+program gained a fourth H-carrying reachable gadget, and a name is not something the kernel checks. -/
+theorem denote_faithful_off_the_named_exceptions :
     ∀ d ∈ envD, d.name ∈ g25Reach → d.body.basisDefined = false →
-      d.name ∉ ["mxDescending", "gidneyModAddBack", "powerProductRelease"] →
+      d.name ∉ ["mxDescending", "gidneyModAddBackRec", "gidneyModAddBack", "powerProductRelease"] →
       hasH d.body = false := by decide
 
 /-! ## §14. THE LAST MILE — a VALUE theorem for a measurement-bearing gadget
@@ -1803,21 +1845,21 @@ itself against `envD` — and each is `rfl` at SYMBOLIC width.
 into the frozen gadget library and end at the repo's certified `EGate`. -/
 
 theorem expand_call_fpBody :
-    Circ.expand envD 2 (Circ.call "gidneyForwardProp" [GExpr.var "m"])
+    Circ.expand envD 2 (Circ.call "gidneyForwardProp" [GExpr.var "m"] MapExpr.idM)
       = FormalRV.Shor.ProgramAdapters.Gidney2025Forall.fpBodyX := rfl
 
 theorem expand_call_ancBody :
-    Circ.expand envD 3 (Circ.call "gidneyAddNoCarry" [GExpr.var "n", GExpr.var "cb"])
+    Circ.expand envD 3 (Circ.call "gidneyAddNoCarry" [GExpr.var "n", GExpr.var "cb"] MapExpr.idM)
       = FormalRV.Shor.ProgramAdapters.Gidney2025Forall.ancBodyX (GExpr.var "n") := rfl
 
 theorem expand_call_admBody :
-    Circ.expand envD 4 (Circ.call "gidneyAddMeasured" [GExpr.var "n", GExpr.var "cb"])
+    Circ.expand envD 4 (Circ.call "gidneyAddMeasured" [GExpr.var "n", GExpr.var "cb"] MapExpr.idM)
       = FormalRV.Shor.ProgramAdapters.Gidney2025Forall.admBodyX (GExpr.var "n") := rfl
 
 theorem expand_call_kBody :
     Circ.expand envD 6
         (Circ.call "gidneyModAddRegMeasKeep"
-          [GExpr.var "bits", GExpr.var "p", GExpr.var "cb"])
+          [GExpr.var "bits", GExpr.var "p", GExpr.var "cb"] MapExpr.idM)
       = FormalRV.Shor.ProgramAdapters.Gidney2025Forall.kBodyX
           (GExpr.var "bits") (GExpr.var "p") := rfl
 
@@ -1857,21 +1899,21 @@ a mirror that copied the call's argument order would fail here. -/
 theorem expand_call_kBodyNC :
     Circ.expand envD 6
         (Circ.call "gidneyModAddRegMeas"
-          [GExpr.var "bits", GExpr.var "p", GExpr.var "cb"])
+          [GExpr.var "bits", GExpr.var "p", GExpr.var "cb"] MapExpr.idM)
       = FormalRV.Shor.ProgramAdapters.Gidney2025Forall.kBodyNCX
           (GExpr.var "bits") (GExpr.var "p") := rfl
 
 -- ★ thresholds are exact at the call node too
-#guard (Circ.expand envD 1 (Circ.call "gidneyForwardProp" [GExpr.var "m"])).hasCall == true
-#guard (Circ.expand envD 2 (Circ.call "gidneyAddNoCarry" [GExpr.var "n", GExpr.var "cb"])).hasCall == true
-#guard (Circ.expand envD 3 (Circ.call "gidneyAddMeasured" [GExpr.var "n", GExpr.var "cb"])).hasCall == true
+#guard (Circ.expand envD 1 (Circ.call "gidneyForwardProp" [GExpr.var "m"] MapExpr.idM)).hasCall == true
+#guard (Circ.expand envD 2 (Circ.call "gidneyAddNoCarry" [GExpr.var "n", GExpr.var "cb"] MapExpr.idM)).hasCall == true
+#guard (Circ.expand envD 3 (Circ.call "gidneyAddMeasured" [GExpr.var "n", GExpr.var "cb"] MapExpr.idM)).hasCall == true
 #guard (Circ.expand envD 5 (Circ.call "gidneyModAddRegMeasKeep"
-          [GExpr.var "bits", GExpr.var "p", GExpr.var "cb"])).hasCall == true
+          [GExpr.var "bits", GExpr.var "p", GExpr.var "cb"] MapExpr.idM)).hasCall == true
 
 theorem mzFragment_call_admBody_expanded :
     FormalRV.Shor.ProgramAdapters.CircEGateBridge.mzFragment
       (Circ.expand envD 4 (Circ.call "gidneyAddMeasured"
-        [GExpr.var "n", GExpr.var "cb"])) = true := rfl
+        [GExpr.var "n", GExpr.var "cb"] MapExpr.idM)) = true := rfl
 
 /-- **★★★★★ THE ADDER, FROM THE CALL NODE.**  Take the syntactic node `Circ.call
 "gidneyAddMeasured" [n, cb]` — exactly what the extracted Gidney-2025 program contains — inline it
@@ -1887,7 +1929,7 @@ theorem gidneyAddMeasured_call_computes_sum
     FormalRV.BQAlgo.gidney_target_val (n + 2)
         ((Circ.denote [("n", n + 2), ("cb", cb)] aenv
             (Circ.expand envD 4
-              (Circ.call "gidneyAddMeasured" [GExpr.var "n", GExpr.var "cb"])) s).1)
+              (Circ.call "gidneyAddMeasured" [GExpr.var "n", GExpr.var "cb"] MapExpr.idM)) s).1)
       = (a + b) % 2 ^ (n + 2) := by
   rw [FormalRV.Shor.ProgramAdapters.CircEGateBridge.denote_eq_toEGate_of_mzFragment _
         mzFragment_call_admBody_expanded _ aenv s, expand_call_admBody,
@@ -1903,7 +1945,7 @@ theorem eflat_call_ancBody (env : VarEnv) (aenv : ArrEnv) (n : Nat) (hn : 2 ≤ 
     (hin : ∀ k, (GExpr.var "n").eval (("k", k) :: env) aenv = n) :
     FormalRV.Shor.ProgramAdapters.EGateFlatten.eflat
         (FormalRV.Shor.ProgramAdapters.CircEGateBridge.toEGate env aenv
-          (Circ.expand envD 3 (Circ.call "gidneyAddNoCarry" [GExpr.var "n", GExpr.var "cb"])))
+          (Circ.expand envD 3 (Circ.call "gidneyAddNoCarry" [GExpr.var "n", GExpr.var "cb"] MapExpr.idM)))
       = FormalRV.Shor.ProgramAdapters.EGateFlatten.eflat
           (FormalRV.Shor.ProgramAdapters.Gidney2025Forall.gidneyAdderNoCarryMeasured n) := by
   rw [expand_call_ancBody]
@@ -2041,12 +2083,12 @@ theorem call_denote_eq_object
     {name : String} {args : List GExpr} {fuel : Nat} {mirror : Circ}
     {obj : FormalRV.Shor.MeasUncompute.EGate}
     (env : VarEnv) (aenv : ArrEnv) (s : (Nat → Bool) × (Nat → Bool))
-    (hexp : Circ.expand envD fuel (Circ.call name args) = mirror)
+    (hexp : Circ.expand envD fuel (Circ.call name args MapExpr.idM) = mirror)
     (hmz : FormalRV.Shor.ProgramAdapters.CircEGateBridge.mzFragment mirror = true)
     (hw : FormalRV.Shor.ProgramAdapters.EGateFlatten.eflat
             (FormalRV.Shor.ProgramAdapters.CircEGateBridge.toEGate env aenv mirror)
           = FormalRV.Shor.ProgramAdapters.EGateFlatten.eflat obj) :
-    (Circ.denote env aenv (Circ.expand envD fuel (Circ.call name args)) s).1
+    (Circ.denote env aenv (Circ.expand envD fuel (Circ.call name args MapExpr.idM)) s).1
       = FormalRV.Shor.MeasUncompute.EGate.applyNat obj s.1 := by
   rw [hexp, FormalRV.Shor.ProgramAdapters.CircEGateBridge.denote_eq_toEGate_of_mzFragment
         mirror hmz env aenv s]
@@ -2093,7 +2135,7 @@ theorem gidneyAddMeasured_call_computes_sum'
     FormalRV.BQAlgo.gidney_target_val (n + 2)
         ((Circ.denote [("n", n + 2), ("cb", cb)] aenv
             (Circ.expand envD 4
-              (Circ.call "gidneyAddMeasured" [GExpr.var "n", GExpr.var "cb"])) s).1)
+              (Circ.call "gidneyAddMeasured" [GExpr.var "n", GExpr.var "cb"] MapExpr.idM)) s).1)
       = (a + b) % 2 ^ (n + 2) := by
   rw [call_denote_eq_object _ aenv s expand_call_admBody mzFragment_call_admBody_expanded
         (FormalRV.Shor.ProgramAdapters.Gidney2025Forall.eflat_admBodyX_object
@@ -2116,7 +2158,7 @@ are the arithmetic that the per-prime loops are actually built from:
 theorem mzFragment_call_kBody_expanded :
     FormalRV.Shor.ProgramAdapters.CircEGateBridge.mzFragment
       (Circ.expand envD 6 (Circ.call "gidneyModAddRegMeasKeep"
-        [GExpr.var "bits", GExpr.var "p", GExpr.var "cb"])) = true := rfl
+        [GExpr.var "bits", GExpr.var "p", GExpr.var "cb"] MapExpr.idM)) = true := rfl
 
 /-- **★★★★★ THE KEYSTONE COMPUTES A MODULAR ADD, FROM ITS CALL NODE.**  Take the syntactic node
 `Circ.call "gidneyModAddRegMeasKeep" [bits, p, cb]` in the extracted program, inline it against
@@ -2131,11 +2173,11 @@ theorem keystone_call_modular_add
     FormalRV.BQAlgo.gidney_target_val bits
         ((Circ.denote [("bits", bits), ("p", p), ("cb", 0)] aenv
             (Circ.expand envD 6 (Circ.call "gidneyModAddRegMeasKeep"
-              [GExpr.var "bits", GExpr.var "p", GExpr.var "cb"])) s).1)
+              [GExpr.var "bits", GExpr.var "p", GExpr.var "cb"] MapExpr.idM)) s).1)
       = (x + b) % p := by
   have h : (Circ.denote [("bits", bits), ("p", p), ("cb", 0)] aenv
         (Circ.expand envD 6 (Circ.call "gidneyModAddRegMeasKeep"
-          [GExpr.var "bits", GExpr.var "p", GExpr.var "cb"])) s).1
+          [GExpr.var "bits", GExpr.var "p", GExpr.var "cb"] MapExpr.idM)) s).1
       = FormalRV.Shor.MeasUncompute.EGate.applyNat
           (FormalRV.Arithmetic.ModularAdder.GidneyModAddReg.gidneyModAddRegMeasured bits p) s.1 :=
     call_denote_eq_object _ aenv s expand_call_kBody mzFragment_call_kBody_expanded
@@ -2152,11 +2194,11 @@ theorem keystone_call_releases
     (hs : s.1 = FormalRV.BQAlgo.adder_input_F (bits + 1) (2 ^ (bits + 1) - (p - b)) x) :
     (Circ.denote [("bits", bits), ("p", p), ("cb", 0)] aenv
         (Circ.expand envD 6 (Circ.call "gidneyModAddRegMeasKeep"
-          [GExpr.var "bits", GExpr.var "p", GExpr.var "cb"])) s).1
+          [GExpr.var "bits", GExpr.var "p", GExpr.var "cb"] MapExpr.idM)) s).1
         (FormalRV.BQAlgo.adder_n_qubits (bits + 1)) = false := by
   have h : (Circ.denote [("bits", bits), ("p", p), ("cb", 0)] aenv
         (Circ.expand envD 6 (Circ.call "gidneyModAddRegMeasKeep"
-          [GExpr.var "bits", GExpr.var "p", GExpr.var "cb"])) s).1
+          [GExpr.var "bits", GExpr.var "p", GExpr.var "cb"] MapExpr.idM)) s).1
       = FormalRV.Shor.MeasUncompute.EGate.applyNat
           (FormalRV.Arithmetic.ModularAdder.GidneyModAddReg.gidneyModAddRegMeasured bits p) s.1 :=
     call_denote_eq_object _ aenv s expand_call_kBody mzFragment_call_kBody_expanded
@@ -2178,14 +2220,14 @@ carries an arity/order guard.  The expansion equation below only holds for the c
 
 theorem expand_call_cAddPBody :
     Circ.expand envD 5 (Circ.call "conditionalAddP"
-        [GExpr.var "W", GExpr.var "flag", GExpr.var "p", GExpr.var "cb"])
+        [GExpr.var "W", GExpr.var "flag", GExpr.var "p", GExpr.var "cb"] MapExpr.idM)
       = FormalRV.Shor.ProgramAdapters.Gidney2025Forall.cAddPBodyX
           (GExpr.var "W") (GExpr.var "p") (GExpr.var "flag") := rfl
 
 theorem mzFragment_call_cAddPBody_expanded :
     FormalRV.Shor.ProgramAdapters.CircEGateBridge.mzFragment
       (Circ.expand envD 5 (Circ.call "conditionalAddP"
-        [GExpr.var "W", GExpr.var "flag", GExpr.var "p", GExpr.var "cb"])) = true := rfl
+        [GExpr.var "W", GExpr.var "flag", GExpr.var "p", GExpr.var "cb"] MapExpr.idM)) = true := rfl
 
 /-- **★★★★★ THE EXTRACTED CONDITIONAL ADD COMPUTES `v + (flag ? p : 0)`.**  From the `Circ.call`
 node, inlined against `envD`, on a state whose adder block holds `v`: every target bit is the
@@ -2198,12 +2240,12 @@ theorem conditionalAddP_call_computes
     (hp : p < 2 ^ (n + 2)) (hv : v < 2 ^ (n + 2)) (i : Nat) (hi : i < n + 2) :
     (Circ.denote [("W", n + 2), ("flag", flagIdx), ("p", p), ("cb", cb)] aenv
         (Circ.expand envD 5 (Circ.call "conditionalAddP"
-          [GExpr.var "W", GExpr.var "flag", GExpr.var "p", GExpr.var "cb"])) s).1
+          [GExpr.var "W", GExpr.var "flag", GExpr.var "p", GExpr.var "cb"] MapExpr.idM)) s).1
         (FormalRV.BQAlgo.target_idx i)
       = (v + (if s.1 flagIdx then p else 0)).testBit i := by
   have h : (Circ.denote [("W", n + 2), ("flag", flagIdx), ("p", p), ("cb", cb)] aenv
         (Circ.expand envD 5 (Circ.call "conditionalAddP"
-          [GExpr.var "W", GExpr.var "flag", GExpr.var "p", GExpr.var "cb"])) s).1
+          [GExpr.var "W", GExpr.var "flag", GExpr.var "p", GExpr.var "cb"] MapExpr.idM)) s).1
       = FormalRV.Shor.MeasUncompute.EGate.applyNat
           (FormalRV.Arithmetic.ModularAdder.GidneySubtractFixup.conditionalAddP
             (n + 2) flagIdx p) s.1 :=
@@ -2225,11 +2267,11 @@ theorem conditionalAddP_call_preserves_flag
     (hp : p < 2 ^ (n + 2)) (hv : v < 2 ^ (n + 2)) :
     (Circ.denote [("W", n + 2), ("flag", flagIdx), ("p", p), ("cb", cb)] aenv
         (Circ.expand envD 5 (Circ.call "conditionalAddP"
-          [GExpr.var "W", GExpr.var "flag", GExpr.var "p", GExpr.var "cb"])) s).1 flagIdx
+          [GExpr.var "W", GExpr.var "flag", GExpr.var "p", GExpr.var "cb"] MapExpr.idM)) s).1 flagIdx
       = s.1 flagIdx := by
   have h : (Circ.denote [("W", n + 2), ("flag", flagIdx), ("p", p), ("cb", cb)] aenv
         (Circ.expand envD 5 (Circ.call "conditionalAddP"
-          [GExpr.var "W", GExpr.var "flag", GExpr.var "p", GExpr.var "cb"])) s).1
+          [GExpr.var "W", GExpr.var "flag", GExpr.var "p", GExpr.var "cb"] MapExpr.idM)) s).1
       = FormalRV.Shor.MeasUncompute.EGate.applyNat
           (FormalRV.Arithmetic.ModularAdder.GidneySubtractFixup.conditionalAddP
             (n + 2) flagIdx p) s.1 :=
@@ -2500,13 +2542,13 @@ argument tuple, and the general bridge applies to each without a new induction. 
 def accYSwapGBody : Circ :=
   Circ.seq (Circ.call "cxCascade"
       [GExpr.var "bits", GExpr.var "aStride", GExpr.var "aBase",
-       GExpr.var "yStride", GExpr.var "yBase"])
+       GExpr.var "yStride", GExpr.var "yBase"] MapExpr.idM)
     (Circ.seq (Circ.call "cxCascade"
         [GExpr.var "bits", GExpr.var "yStride", GExpr.var "yBase",
-         GExpr.var "aStride", GExpr.var "aBase"])
+         GExpr.var "aStride", GExpr.var "aBase"] MapExpr.idM)
       (Circ.call "cxCascade"
         [GExpr.var "bits", GExpr.var "aStride", GExpr.var "aBase",
-         GExpr.var "yStride", GExpr.var "yBase"]))
+         GExpr.var "yStride", GExpr.var "yBase"] MapExpr.idM))
 
 theorem accYSwapGBody_is_library :
     (envD.find "accYSwapG").map (·.body) = some accYSwapGBody := rfl
@@ -2596,24 +2638,24 @@ and none is claimed. -/
 
 theorem mzFragment_call_fpBody_expanded :
     FormalRV.Shor.ProgramAdapters.CircEGateBridge.mzFragment
-      (Circ.expand envD 2 (Circ.call "gidneyForwardProp" [GExpr.var "m"])) = true := rfl
+      (Circ.expand envD 2 (Circ.call "gidneyForwardProp" [GExpr.var "m"] MapExpr.idM)) = true := rfl
 
 theorem expand_call_fwdBody :
-    Circ.expand envD 3 (Circ.call "gidneyForward" [GExpr.var "n"])
+    Circ.expand envD 3 (Circ.call "gidneyForward" [GExpr.var "n"] MapExpr.idM)
       = FormalRV.Shor.ProgramAdapters.Gidney2025Forall.fwdBodyX (GExpr.var "n") := rfl
 
 theorem mzFragment_call_fwdBody_expanded :
     FormalRV.Shor.ProgramAdapters.CircEGateBridge.mzFragment
-      (Circ.expand envD 3 (Circ.call "gidneyForward" [GExpr.var "n"])) = true := rfl
+      (Circ.expand envD 3 (Circ.call "gidneyForward" [GExpr.var "n"] MapExpr.idM)) = true := rfl
 
 theorem expand_call_mrevBody :
-    Circ.expand envD 2 (Circ.call "gidneyMeasReverse" [GExpr.var "n", GExpr.var "cb"])
+    Circ.expand envD 2 (Circ.call "gidneyMeasReverse" [GExpr.var "n", GExpr.var "cb"] MapExpr.idM)
       = FormalRV.Shor.ProgramAdapters.Gidney2025Forall.mrevBodyX (GExpr.var "n") := rfl
 
 theorem mzFragment_call_mrevBody_expanded :
     FormalRV.Shor.ProgramAdapters.CircEGateBridge.mzFragment
       (Circ.expand envD 2 (Circ.call "gidneyMeasReverse"
-        [GExpr.var "n", GExpr.var "cb"])) = true := rfl
+        [GExpr.var "n", GExpr.var "cb"] MapExpr.idM)) = true := rfl
 
 /-- §9's `fpBodyX` is the parametric body at `"m"`, so the sharper weld applies. -/
 theorem fpBodyX_eq_At :
@@ -2625,7 +2667,7 @@ inlined against `envD`, its action is exactly `gidney_adder_forward_with_propaga
 theorem gidneyForwardProp_call_action (m : Nat) (aenv : ArrEnv)
     (s : (Nat → Bool) × (Nat → Bool)) :
     (Circ.denote [("m", m)] aenv
-        (Circ.expand envD 2 (Circ.call "gidneyForwardProp" [GExpr.var "m"])) s).1
+        (Circ.expand envD 2 (Circ.call "gidneyForwardProp" [GExpr.var "m"] MapExpr.idM)) s).1
       = Gate.applyNat (FormalRV.BQAlgo.gidney_adder_forward_with_propagation m) s.1 :=
   by
   have hw : FormalRV.Shor.ProgramAdapters.EGateFlatten.eflat
@@ -2649,7 +2691,7 @@ theorem gidneyForwardProp_call_carries (k n a b : Nat) (aenv : ArrEnv)
     (hs : s.1 = FormalRV.BQAlgo.adder_input_F n a b) :
     FormalRV.BQAlgo.Gidney.propagation_step_invariant k n a b
       ((Circ.denote [("m", k)] aenv
-          (Circ.expand envD 2 (Circ.call "gidneyForwardProp" [GExpr.var "m"])) s).1) := by
+          (Circ.expand envD 2 (Circ.call "gidneyForwardProp" [GExpr.var "m"] MapExpr.idM)) s).1) := by
   rw [gidneyForwardProp_call_action k aenv s,
       FormalRV.BQAlgo.gidney_adder_forward_with_propagation_applyNat k s.1, hs]
   exact FormalRV.BQAlgo.Gidney.propagation_step_invariant_holds k n a b hkn hn ha hb
@@ -2658,7 +2700,7 @@ theorem gidneyForwardProp_call_carries (k n a b : Nat) (aenv : ArrEnv)
 theorem gidneyForward_call_action (n : Nat) (hn : 2 ≤ n) (aenv : ArrEnv)
     (s : (Nat → Bool) × (Nat → Bool)) :
     (Circ.denote [("n", n)] aenv
-        (Circ.expand envD 3 (Circ.call "gidneyForward" [GExpr.var "n"])) s).1
+        (Circ.expand envD 3 (Circ.call "gidneyForward" [GExpr.var "n"] MapExpr.idM)) s).1
       = Gate.applyNat (FormalRV.BQAlgo.gidney_adder_forward_faithful_full n) s.1 :=
   by
   have hw : FormalRV.Shor.ProgramAdapters.EGateFlatten.eflat
@@ -2680,7 +2722,7 @@ theorem gidneyMeasReverse_call_action (n : Nat) (hn : 2 ≤ n) (aenv : ArrEnv)
     (s : (Nat → Bool) × (Nat → Bool)) :
     (Circ.denote [("n", n)] aenv
         (Circ.expand envD 2 (Circ.call "gidneyMeasReverse"
-          [GExpr.var "n", GExpr.var "cb"])) s).1
+          [GExpr.var "n", GExpr.var "cb"] MapExpr.idM)) s).1
       = FormalRV.Shor.MeasUncompute.EGate.applyNat
           (FormalRV.Arithmetic.MeasuredAdder.gidneyMeasFullReverse n) s.1 :=
   by
@@ -2890,7 +2932,7 @@ rather than welded to the library one more time:
 
 theorem expand_call_addConstMeasured :
     Circ.expand envD 5 (Circ.call "addConstMeasured"
-        [GExpr.var "W", GExpr.var "d", GExpr.var "cb"])
+        [GExpr.var "W", GExpr.var "d", GExpr.var "cb"] MapExpr.idM)
       = Circ.seq loadConstBody
           (Circ.seq (FormalRV.Shor.ProgramAdapters.Gidney2025Forall.admBodyX (GExpr.var "W"))
             loadConstBody) := rfl
@@ -2904,7 +2946,7 @@ theorem addConstMeasured_call_computes_sum
     FormalRV.BQAlgo.gidney_target_val (n + 2)
         ((Circ.denote [("W", n + 2), ("d", d), ("cb", cb)] aenv
             (Circ.expand envD 5 (Circ.call "addConstMeasured"
-              [GExpr.var "W", GExpr.var "d", GExpr.var "cb"])) s).1)
+              [GExpr.var "W", GExpr.var "d", GExpr.var "cb"] MapExpr.idM)) s).1)
       = (d + v) % 2 ^ (n + 2) := by
   rw [expand_call_addConstMeasured]
   set E : VarEnv := [("W", n + 2), ("d", d), ("cb", cb)] with hE
@@ -3180,14 +3222,14 @@ it: both live sites are `Circ.embed (v "dlogBase") (gc "gidneyAddNoCarry" …)`,
 theorem mzFragment_call_ancBody_expanded :
     FormalRV.Shor.ProgramAdapters.CircEGateBridge.mzFragment
       (Circ.expand envD 3 (Circ.call "gidneyAddNoCarry"
-        [GExpr.var "n", GExpr.var "cb"])) = true := rfl
+        [GExpr.var "n", GExpr.var "cb"] MapExpr.idM)) = true := rfl
 
 /-- **★★★★ THE EXTRACTED NO-CARRY ADDER'S ACTION**, from its call node, at every width `n ≥ 2`. -/
 theorem gidneyAddNoCarry_call_action (n cb : Nat) (hn : 2 ≤ n) (aenv : ArrEnv)
     (s : (Nat → Bool) × (Nat → Bool)) :
     (Circ.denote [("n", n), ("cb", cb)] aenv
         (Circ.expand envD 3 (Circ.call "gidneyAddNoCarry"
-          [GExpr.var "n", GExpr.var "cb"])) s).1
+          [GExpr.var "n", GExpr.var "cb"] MapExpr.idM)) s).1
       = FormalRV.Shor.MeasUncompute.EGate.applyNat
           (FormalRV.Shor.ProgramAdapters.Gidney2025Forall.gidneyAdderNoCarryMeasured n) s.1 :=
   call_denote_eq_object _ aenv s expand_call_ancBody mzFragment_call_ancBody_expanded
@@ -3202,7 +3244,7 @@ theorem gidneyAddNoCarry_call_computes_sum (m a b cb : Nat) (aenv : ArrEnv)
     FormalRV.BQAlgo.gidney_target_val (m + 2)
         ((Circ.denote [("n", m + 2), ("cb", cb)] aenv
             (Circ.expand envD 3 (Circ.call "gidneyAddNoCarry"
-              [GExpr.var "n", GExpr.var "cb"])) s).1)
+              [GExpr.var "n", GExpr.var "cb"] MapExpr.idM)) s).1)
       = (a + b) % 2 ^ (m + 2) := by
   rw [gidneyAddNoCarry_call_action (m + 2) cb (by omega) aenv s, hs]
   exact gidneyAdderNoCarryMeasured_target_val m a b ha hb
@@ -3216,10 +3258,10 @@ theorem gidneyAddNoCarry_embedded_target (m cb d i : Nat) (aenv : ArrEnv)
     (hdE : dE.eval [("n", m + 2), ("cb", cb)] aenv = d) :
     (Circ.denote [("n", m + 2), ("cb", cb)] aenv
         (Circ.embed dE (Circ.expand envD 3 (Circ.call "gidneyAddNoCarry"
-          [GExpr.var "n", GExpr.var "cb"]))) s).1 (d + i)
+          [GExpr.var "n", GExpr.var "cb"] MapExpr.idM))) s).1 (d + i)
       = (Circ.denote [("n", m + 2), ("cb", cb)] aenv
           (Circ.expand envD 3 (Circ.call "gidneyAddNoCarry"
-            [GExpr.var "n", GExpr.var "cb"])) (fun j => s.1 (j + d), s.2)).1 i :=
+            [GExpr.var "n", GExpr.var "cb"] MapExpr.idM)) (fun j => s.1 (j + d), s.2)).1 i :=
   denote_embed_at [("n", m + 2), ("cb", cb)] aenv dE _ s d i hdE
 
 /-- ★★★★★ …so the EMBEDDED extracted adder computes the sum on the shifted register. -/
@@ -3231,14 +3273,14 @@ theorem gidneyAddNoCarry_embedded_computes_sum (m a b cb d : Nat) (aenv : ArrEnv
     FormalRV.BQAlgo.gidney_target_val (m + 2)
         (fun i => (Circ.denote [("n", m + 2), ("cb", cb)] aenv
             (Circ.embed dE (Circ.expand envD 3 (Circ.call "gidneyAddNoCarry"
-              [GExpr.var "n", GExpr.var "cb"]))) s).1 (d + i))
+              [GExpr.var "n", GExpr.var "cb"] MapExpr.idM))) s).1 (d + i))
       = (a + b) % 2 ^ (m + 2) := by
   have hpt : ∀ i, (Circ.denote [("n", m + 2), ("cb", cb)] aenv
         (Circ.embed dE (Circ.expand envD 3 (Circ.call "gidneyAddNoCarry"
-          [GExpr.var "n", GExpr.var "cb"]))) s).1 (d + i)
+          [GExpr.var "n", GExpr.var "cb"] MapExpr.idM))) s).1 (d + i)
       = (Circ.denote [("n", m + 2), ("cb", cb)] aenv
           (Circ.expand envD 3 (Circ.call "gidneyAddNoCarry"
-            [GExpr.var "n", GExpr.var "cb"])) (fun j => s.1 (j + d), s.2)).1 i :=
+            [GExpr.var "n", GExpr.var "cb"] MapExpr.idM)) (fun j => s.1 (j + d), s.2)).1 i :=
     fun i => gidneyAddNoCarry_embedded_target m cb d i aenv s dE hdE
   refine Eq.trans (gidney_target_val_congr (m + 2) _ _ (fun i _ => hpt _)) ?_
   exact gidneyAddNoCarry_call_computes_sum m a b cb aenv (fun j => s.1 (j + d), s.2) ha hb hs
@@ -3380,7 +3422,7 @@ calls — `conditionalAddP` (§23) is the vocabulary sibling the program does NO
 
 theorem expand_call_condAddPNC :
     Circ.expand envD 4 (Circ.call "conditionalAddPNC"
-        [GExpr.var "W", GExpr.var "flag", GExpr.var "p", GExpr.var "cb"])
+        [GExpr.var "W", GExpr.var "flag", GExpr.var "p", GExpr.var "cb"] MapExpr.idM)
       = Circ.seq prepMaskedPBody
           (Circ.seq (FormalRV.Shor.ProgramAdapters.Gidney2025Forall.ancBodyX (GExpr.var "W")) prepMaskedPBody) := rfl
 
@@ -3414,7 +3456,7 @@ theorem conditionalAddPNC_call_computes_sum
     FormalRV.BQAlgo.gidney_target_val (m + 2)
         ((Circ.denote [("W", m + 2), ("flag", flag), ("p", pc), ("cb", cb)] aenv
             (Circ.expand envD 4 (Circ.call "conditionalAddPNC"
-              [GExpr.var "W", GExpr.var "flag", GExpr.var "p", GExpr.var "cb"])) s).1)
+              [GExpr.var "W", GExpr.var "flag", GExpr.var "p", GExpr.var "cb"] MapExpr.idM)) s).1)
       = ((if s.1 flag then pc else 0) + v) % 2 ^ (m + 2) := by
   rw [expand_call_condAddPNC]
   set E : VarEnv := [("W", m + 2), ("flag", flag), ("p", pc), ("cb", cb)] with hE
@@ -3535,7 +3577,7 @@ theorem addConstMeasured_call_target_bit
     (i : Nat) (hi : i < n + 2) :
     (Circ.denote [("W", n + 2), ("d", d), ("cb", cb)] aenv
         (Circ.expand envD 5 (Circ.call "addConstMeasured"
-          [GExpr.var "W", GExpr.var "d", GExpr.var "cb"])) s).1 (FormalRV.BQAlgo.target_idx i)
+          [GExpr.var "W", GExpr.var "d", GExpr.var "cb"] MapExpr.idM)) s).1 (FormalRV.BQAlgo.target_idx i)
       = (d + v).testBit i := by
   rw [expand_call_addConstMeasured]
   set E : VarEnv := [("W", n + 2), ("d", d), ("cb", cb)] with hE
@@ -3715,7 +3757,7 @@ shape at the expressions the program supplies. -/
 theorem expand_call_gLoop2Step :
     Circ.expand envD 6 (Circ.call "gLoop2Step"
         [GExpr.var "n", GExpr.var "cl", GExpr.var "modulus",
-         GExpr.var "dlogBase", GExpr.var "cb"])
+         GExpr.var "dlogBase", GExpr.var "cb"] MapExpr.idM)
       = Circ.seq
           (Circ.embed (GExpr.var "dlogBase")
             (Circ.seq (loadConstBodyG g2WidthHi g2Threshold)
@@ -3730,11 +3772,11 @@ theorem expand_call_gLoop2Step :
 theorem gLoop2Step_expand6_noCall :
     (Circ.expand envD 6 (Circ.call "gLoop2Step"
       [GExpr.var "n", GExpr.var "cl", GExpr.var "modulus",
-       GExpr.var "dlogBase", GExpr.var "cb"])).hasCall = false := rfl
+       GExpr.var "dlogBase", GExpr.var "cb"] MapExpr.idM)).hasCall = false := rfl
 
 #guard (Circ.expand envD 5 (Circ.call "gLoop2Step"
   [GExpr.var "n", GExpr.var "cl", GExpr.var "modulus",
-   GExpr.var "dlogBase", GExpr.var "cb"])).hasCall == true
+   GExpr.var "dlogBase", GExpr.var "cb"] MapExpr.idM)).hasCall == true
 
 /-- **★★★★ THE TWO STAGES COMPOSE, AT THE EMBED OFFSET.**  Reading the extracted step at wire
 `dlogBase + q` is reading stage 2 applied to stage 1, each on the state shifted down by `dlogBase`. -/
@@ -3744,7 +3786,7 @@ theorem gLoop2Step_two_stages (env : VarEnv) (aenv : ArrEnv) (d q : Nat)
     (Circ.denote env aenv
         (Circ.expand envD 6 (Circ.call "gLoop2Step"
           [GExpr.var "n", GExpr.var "cl", GExpr.var "modulus",
-           GExpr.var "dlogBase", GExpr.var "cb"])) s).1 (d + q)
+           GExpr.var "dlogBase", GExpr.var "cb"] MapExpr.idM)) s).1 (d + q)
       = (Circ.denote env aenv
           (Circ.embed (GExpr.var "dlogBase")
             (Circ.seq (prepMaskedPBodyG (GExpr.var "n") g2Modulus g2Flag)
@@ -3788,14 +3830,14 @@ def gLoop2StepInlined (nE clE modE dlogE : GExpr) : Circ :=
 
 /-- **★★★★ §43, PARAMETRIC IN THE CALLER'S ARGUMENTS.** -/
 theorem expand_call_gLoop2Step_G (nE clE modE dlogE cbE : GExpr) :
-    Circ.expand envD 6 (Circ.call "gLoop2Step" [nE, clE, modE, dlogE, cbE])
+    Circ.expand envD 6 (Circ.call "gLoop2Step" [nE, clE, modE, dlogE, cbE] MapExpr.idM)
       = gLoop2StepInlined nE clE modE dlogE := rfl
 
 /-- ★ §43 is the instance at the shipped variable names. -/
 theorem expand_call_gLoop2Step' :
     Circ.expand envD 6 (Circ.call "gLoop2Step"
         [GExpr.var "n", GExpr.var "cl", GExpr.var "modulus",
-         GExpr.var "dlogBase", GExpr.var "cb"])
+         GExpr.var "dlogBase", GExpr.var "cb"] MapExpr.idM)
       = gLoop2StepInlined (GExpr.var "n") (GExpr.var "cl") (GExpr.var "modulus")
           (GExpr.var "dlogBase") :=
   expand_call_gLoop2Step_G _ _ _ _ _
@@ -3805,7 +3847,7 @@ descending index `D - 1 - t` is carried as an expression, not unrolled. -/
 theorem expand_call_gLoop2 :
     Circ.expand envD 7 (Circ.call "gLoop2"
         [GExpr.var "D", GExpr.var "cl", GExpr.var "modulus",
-         GExpr.var "dlogBase", GExpr.var "cb"])
+         GExpr.var "dlogBase", GExpr.var "cb"] MapExpr.idM)
       = Circ.forRange "t" (GExpr.lit 0)
           (GExpr.sub (GExpr.var "D") (GExpr.var "cl"))
           (gLoop2StepInlined
@@ -3815,11 +3857,11 @@ theorem expand_call_gLoop2 :
 theorem gLoop2_expand7_noCall :
     (Circ.expand envD 7 (Circ.call "gLoop2"
       [GExpr.var "D", GExpr.var "cl", GExpr.var "modulus",
-       GExpr.var "dlogBase", GExpr.var "cb"])).hasCall = false := rfl
+       GExpr.var "dlogBase", GExpr.var "cb"] MapExpr.idM)).hasCall = false := rfl
 
 #guard (Circ.expand envD 6 (Circ.call "gLoop2"
   [GExpr.var "D", GExpr.var "cl", GExpr.var "modulus",
-   GExpr.var "dlogBase", GExpr.var "cb"])).hasCall == true
+   GExpr.var "dlogBase", GExpr.var "cb"] MapExpr.idM)).hasCall == true
 
 /-- **★★★★★ …AND ITS MEANING IS THE FOLD OF THE STEP'S MEANINGS**, with `"t"` bound to each index —
 ∀-width in `D` and `cl`.  This is §40's loop law landing on a core loop of the extracted program. -/
@@ -3828,7 +3870,7 @@ theorem denote_gLoop2_fold (env : VarEnv) (aenv : ArrEnv)
     Circ.denote env aenv
         (Circ.expand envD 7 (Circ.call "gLoop2"
           [GExpr.var "D", GExpr.var "cl", GExpr.var "modulus",
-           GExpr.var "dlogBase", GExpr.var "cb"])) s
+           GExpr.var "dlogBase", GExpr.var "cb"] MapExpr.idM)) s
       = (List.range ((GExpr.sub (GExpr.var "D") (GExpr.var "cl")).eval env aenv
             - (GExpr.lit 0).eval env aenv)).foldl
           (fun x k => Circ.denote
@@ -4607,20 +4649,20 @@ theorem lowerReady_accepts_H (q : GExpr) : FormalRV.Shor.ProgramAdapters.CircBas
 
 theorem lowerReady_expand_mxDescending :
     FormalRV.Shor.ProgramAdapters.CircBaseComBridge.lowerReady (Circ.expand envD 1 (Circ.call "mxDescending"
-      [GExpr.var "W", GExpr.var "base", GExpr.var "stride"])) = true := rfl
+      [GExpr.var "W", GExpr.var "base", GExpr.var "stride"] MapExpr.idM)) = true := rfl
 
 theorem lowerReady_expand_gLoop3 :
     FormalRV.Shor.ProgramAdapters.CircBaseComBridge.lowerReady (Circ.expand envD 7 (Circ.call "gLoop3"
       [GExpr.var "w3", GExpr.var "W3a", GExpr.var "W3b", GExpr.var "ell", GExpr.var "modulus",
        GExpr.var "dlogBase", GExpr.var "resBase", GExpr.var "addrBase", GExpr.var "ppBase",
-       GExpr.var "helpBase", GExpr.var "tOff", GExpr.var "cb"])) = true := rfl
+       GExpr.var "helpBase", GExpr.var "tOff", GExpr.var "cb"] MapExpr.idM)) = true := rfl
 
 /-- **★★★★★ THE X-BASIS MEASURED RELEASE LOWERS.**  `mxDescending` is `H ; measure ; cif ; X` — the
 gadget whose `H` put eight others out of reach at the value layers — and its density image exists at
 every width. -/
 theorem mxDescending_lowers (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (off : Nat) :
     ((Circ.expand envD 1 (Circ.call "mxDescending"
-        [GExpr.var "W", GExpr.var "base", GExpr.var "stride"])).toBaseCom aenv dim env off).isSome
+        [GExpr.var "W", GExpr.var "base", GExpr.var "stride"] MapExpr.idM)).toBaseCom aenv dim env off).isSome
       = true :=
   FormalRV.Shor.ProgramAdapters.CircBaseComBridge.lowerReady_sound dim aenv _ lowerReady_expand_mxDescending env off
 
@@ -4630,7 +4672,7 @@ theorem gLoop3_lowers (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (off : Nat) :
         [GExpr.var "w3", GExpr.var "W3a", GExpr.var "W3b", GExpr.var "ell", GExpr.var "modulus",
          GExpr.var "dlogBase", GExpr.var "resBase", GExpr.var "addrBase", GExpr.var "ppBase",
          GExpr.var "helpBase", GExpr.var "tOff",
-         GExpr.var "cb"])).toBaseCom aenv dim env off).isSome = true :=
+         GExpr.var "cb"] MapExpr.idM)).toBaseCom aenv dim env off).isSome = true :=
   FormalRV.Shor.ProgramAdapters.CircBaseComBridge.lowerReady_sound dim aenv _ lowerReady_expand_gLoop3 env off
 
 -- ★ all nine are capture-safe — `expand` is licensed on each, gLoop1 included since the α-rename
@@ -4886,7 +4928,7 @@ end FormalRV.Shor.ProgramAdapters.Gidney2025.Inline
 #verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.Inline.gOnePrime_stages_resolve
 #verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.Inline.denote_blind_to_H
 #verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.Inline.gadgets_needing_unitary_semantics
-#verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.Inline.denote_faithful_off_the_three
+#verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.Inline.denote_faithful_off_the_named_exceptions
 #verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.Inline.denote_mz_frame
 #verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.Inline.denote_mz_preserves_false
 #verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.Inline.foldl_mz_preserves_false

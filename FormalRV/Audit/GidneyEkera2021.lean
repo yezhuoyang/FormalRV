@@ -330,3 +330,18 @@ import FormalRV.Audit.GidneyEkera2021.Capstone.GE2021CapstoneBundles
 -- threshold `hcm` are both PROVED.  In the default target ON PURPOSE.
 import FormalRV.Audit.GidneyEkera2021.Capstone.GE2021JointWitness
 import FormalRV.Audit.GidneyEkera2021.Capstone.GE2021MeasuredWitness
+-- ★ THE IDEAL-QFT VERDICT.  GE2021's algorithm with the coherent (ideal) QFT substituted for the
+-- semi-classical one -- the paper's OWN analysis device (main.tex analyses the ideal QFT), so it is
+-- the single sanctioned divergence.  Carries `GE2021IdealQFTAssumptions` with visible arity, the
+-- non-vacuity controls, and an OPEN-ARROW LEDGER naming what is NOT claimed.
+-- ⚠ WAS OUTSIDE THE BUILD GRAPH until 2026-08-11, so its 14 `#verify_clean` gated NOTHING.
+import FormalRV.Audit.GidneyEkera2021.Capstone.GE2021IdealQFTVerdict
+-- ★★★★★★ SPEC (4d) — THE STAGE-4 EXPONENT FOOTPRINT — DISCHARGED AT THE **SHIPPED** ENVIRONMENT.
+-- `GE2021SpecBackbone` Part E could only close it at `envW 2 1` (a setting where the multiply-add is
+-- under-windowed and its arithmetic wrong): after the 2026-08-13 `numWinMul` repair the instantiated
+-- stage 4 has a 16800-entry `Circ.wires` list and a single `rfl` over it dies with "(kernel)
+-- excessive memory consumption detected".  This module closes it at `numWinMul = 8` itself, via the
+-- parametric `Circ.wires`-over-`forRange` union lemma in `Shor.Program.WiresFootprint`, and adds the
+-- `eWin := 0` refutation AT THE SAME ENVIRONMENT with witness wire 402.  In the default target ON
+-- PURPOSE: a `#verify_clean` gate no build root reaches never runs.
+import FormalRV.Audit.GidneyEkera2021.GE2021Stage4Footprint

@@ -3,7 +3,7 @@
   ═══════════════════════════════════════════════════════
   ★★★★★★ **THE STAGE LEDGER'S `isTheNest` FIELD, DISCHARGED AT THE SHIPPED PROGRAM.**
 
-  `ProgramStageLedger.IdealProgramCertified` has three fields; the first, `isTheNest`, is what makes
+  `GE2021SpecBackbone.IdealProgramCertified` has three fields; the first, `isTheNest`, is what makes
   a ledger about the WRONG circuit impossible.  Until now it had never been instantiated — and it
   could not have been:
 
@@ -27,7 +27,7 @@
   Kernel-clean: no `sorry` / `decide` / `native_decide` / new axiom; `#verify_clean` each deliverable.
 -/
 import FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.QFTSwap
-import FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.ProgramStageLedger
+import FormalRV.Audit.GidneyEkera2021.GE2021SpecBackbone
 import FormalRV.Verifier.ProofGate
 
 namespace FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.StageNest
@@ -35,7 +35,7 @@ namespace FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.StageNest
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Shor.Program.GateLang.GExpr
 open FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.QFTSwap
-open FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.ProgramStageLedger
+open FormalRV.Audit.GidneyEkera2021.GE2021SpecBackbone
 
 set_option autoImplicit false
 
@@ -48,14 +48,14 @@ a continuation transformer rather than as values. -/
 /-- The ideal-QFT program's stages, as data. -/
 def idealStages : List Circ :=
   [ Circ.call "cosetPrepFromZero"
-      [var "bits", var "cm", var "N", var "Ninv", lit 1, var "pBase", var "accBase", var "addBase"]
+      [var "bits", var "cm", var "N", var "Ninv", lit 1, var "pBase", var "accBase", var "addBase"] MapExpr.idM
   , Circ.call "cosetPrepFromZero"
-      [var "bits", var "cm", var "N", var "Ninv", lit 0, var "wBase", var "accBase", var "addBase"]
-  , Circ.call "hadamards" [var "expWire", mul (var "numMults") (var "wExp")]
+      [var "bits", var "cm", var "N", var "Ninv", lit 0, var "wBase", var "accBase", var "addBase"] MapExpr.idM
+  , Circ.call "hadamards" [var "expWire", mul (var "numMults") (var "wExp")] MapExpr.idM
   , Circ.X (var "ctrl")
   , idealModExp
-  , Circ.call "gIdealIQFT" [var "wExp", var "expWire", var "numMults", var "nA"]
-  , Circ.call "gExpAllMeasure" [var "wExp", var "expWire", var "recBase", var "numMults"]
+  , Circ.call "gIdealIQFT" [var "wExp", var "expWire", var "numMults", var "nA"] MapExpr.idM
+  , Circ.call "gExpAllMeasure" [var "wExp", var "expWire", var "recBase", var "numMults"] MapExpr.idM
   , readoutStage ]
 
 /-! ## §2. ★★★★★★ THE DISCHARGE -/

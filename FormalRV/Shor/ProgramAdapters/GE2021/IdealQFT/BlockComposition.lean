@@ -10,7 +10,7 @@
   CONSTANTS `nA = 4`, `wExp = 2`, `numMults = 3`, on the fully unrolled instantiated term.
 
   This module supplies the LAW those two are instances of — **the per-GROUP reference is the wrong
-  unit; the BLOCK is** — and then consumes it: four of `IQFTStageSpec.IdealReadCertified`'s five
+  unit; the BLOCK is** — and then consumes it: four of `FormalRV.Audit.GidneyEkera2021.GE2021SpecBackbone.Stage5_ReadCertified`'s five
   fields, UNCONDITIONALLY, on the SHIPPED instantiated stage `PhysFactorScope.idealQFTStageInst`.
 
   ## What is CLOSED
@@ -52,7 +52,7 @@
 
   §8b `stageU_is_idealReadRef` — UNCONDITIONAL (hypotheses `0 < dim`, `off + 406 ≤ dim` only).
 
-  §9  ★★★★★★ `shipped_stage_realisesRef` — `IQFTStageSpec.IdealReadRealisesRef` holds of
+  §9  ★★★★★★ `shipped_stage_realisesRef` — `FormalRV.Audit.GidneyEkera2021.GE2021SpecBackbone.Stage5_RealisesRef` holds of
       **`PhysFactorScope.idealQFTStageInst` at `arrs` / `idealEnvG`**: the shipped stage (5) of
       `ge2021IdealQFTFullShorInst`, NOT a transcription and NOT a hand-built environment.
       `idealRead_four_fields` bundles it with §7.  `IdealReadCertified` had ZERO instances before.
@@ -84,6 +84,7 @@ import FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.StageComposition
 import FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.MirrorConjugation
 import FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.PinnedSeam
 import FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.IQFTStageSpec
+import FormalRV.Audit.GidneyEkera2021.GE2021SpecBackbone
 import FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.ReadIndexMap
 import FormalRV.QFT.RecycledQFT.Support.RecycledTwoRegFaithful
 import FormalRV.Verifier.ProofGate
@@ -476,21 +477,21 @@ theorem blockB_read_contains_a_CNOT (dim off : Nat) :
     UHas (BaseUCom.CNOT (off + 404) (off + 405) : BaseUCom dim) (readStageU dim (off + 404) 2) :=
   readStageU_contains_CNOT (off + 404) 2 0 1 (by omega) (by omega)
 
-/-! ## §7. `IQFTStageSpec.IdealReadCertified` — THREE OF FIVE FIELDS, at the shipped parameters -/
+/-! ## §7. `FormalRV.Audit.GidneyEkera2021.GE2021SpecBackbone.Stage5_ReadCertified` — THREE OF FIVE FIELDS, at the shipped parameters -/
 
 /-- FIELD `fits` ✅ — `expWire + (a+b) ≤ dim` at `400 + (4+2)`.  ⚠ Load-bearing: without it both
 sides of every `uc_eval` equation are the ZERO matrix
 (`ReadIsTwoRegQFT.readStage_identity_is_vacuous_when_it_does_not_fit`). -/
 theorem shipped_fits {dim : Nat} (hdim : 406 ≤ dim) :
-    IQFTStageSpec.ReadFitsTheRegister dim 400 4 2 := by
+    FormalRV.Audit.GidneyEkera2021.GE2021SpecBackbone.Stage5_Fits dim 400 4 2 := by
   show 400 + (4 + 2) ≤ dim
   omega
 
 /-- FIELD `nonEmpty` ✅ — `a = nA = 4`, `b = nExp − nA = 2`, both positive. -/
-theorem shipped_nonEmpty : IQFTStageSpec.BothBlocksNonEmpty 4 2 := ⟨by omega, by omega⟩
+theorem shipped_nonEmpty : FormalRV.Audit.GidneyEkera2021.GE2021SpecBackbone.Stage5_BothBlocksNonEmpty 4 2 := ⟨by omega, by omega⟩
 
 /-- FIELD `blockRespecting` ✅ — REUSED unchanged from `PinnedSeam` §14 (`wExp ∣ nA`). -/
-theorem shipped_blockRespecting : IQFTStageSpec.IQFTStageBlockRespecting 2 3 4 :=
+theorem shipped_blockRespecting : FormalRV.Audit.GidneyEkera2021.GE2021SpecBackbone.Stage5_BlockRespecting 2 3 4 :=
   PinnedSeam.iqftStage_blockRespecting_of_dvd 2 3 4 (by omega) ⟨2, rfl⟩
 
 /-- ⚠ **ANTI-VACUITY FOR `nonEmpty`, REUSED** — at `(4,2)` the per-block reversal is genuinely NOT
@@ -672,7 +673,7 @@ the sixth `.seq` factor of the whole instantiated program. -/
 
 The spec pins the offset at `0`, so this is `stageU dim 0` against `idealReadRef dim 400 4 2`. -/
 theorem shipped_stage_realisesRef {dim : Nat} (hdim : 0 < dim) (hfit : 406 ≤ dim) :
-    IQFTStageSpec.IdealReadRealisesRef idealQFTStageInst arrs dim idealEnvG 400 4 2 := by
+    FormalRV.Audit.GidneyEkera2021.GE2021SpecBackbone.Stage5_RealisesRef idealQFTStageInst arrs dim idealEnvG 400 4 2 := by
   obtain ⟨C, hC, hu⟩ := lowersToUnitary_split (stage_lowersToUnitary dim 0)
   refine ⟨C, hC, ?_⟩
   funext rho
@@ -699,10 +700,10 @@ theorem shipped_stage_witness_is_not_skip (dim off : Nat) :
 parameters, on the shipped instantiated stage.  `refIsNotIdentity` is the ONE field not supplied —
 see the header for why `PinnedSeam` §16 does NOT reduce it. -/
 theorem idealRead_four_fields {dim : Nat} (hdim : 0 < dim) (hfit : 406 ≤ dim) :
-    IQFTStageSpec.IdealReadRealisesRef idealQFTStageInst arrs dim idealEnvG 400 4 2
-    ∧ IQFTStageSpec.ReadFitsTheRegister dim 400 4 2
-    ∧ IQFTStageSpec.BothBlocksNonEmpty 4 2
-    ∧ IQFTStageSpec.IQFTStageBlockRespecting 2 3 4 :=
+    FormalRV.Audit.GidneyEkera2021.GE2021SpecBackbone.Stage5_RealisesRef idealQFTStageInst arrs dim idealEnvG 400 4 2
+    ∧ FormalRV.Audit.GidneyEkera2021.GE2021SpecBackbone.Stage5_Fits dim 400 4 2
+    ∧ FormalRV.Audit.GidneyEkera2021.GE2021SpecBackbone.Stage5_BothBlocksNonEmpty 4 2
+    ∧ FormalRV.Audit.GidneyEkera2021.GE2021SpecBackbone.Stage5_BlockRespecting 2 3 4 :=
   ⟨shipped_stage_realisesRef hdim hfit, shipped_fits hfit, shipped_nonEmpty,
     shipped_blockRespecting⟩
 
@@ -710,8 +711,8 @@ theorem idealRead_four_fields {dim : Nat} (hdim : 0 < dim) (hfit : 406 ≤ dim) 
 the structure is inhabited at the shipped stage.  Stated as an implication so the remaining gap is a
 single named `Prop`, and so no reader can mistake §9 for the full certificate. -/
 theorem idealRead_certified_of_refNotIdentity {dim : Nat} (hdim : 0 < dim) (hfit : 406 ≤ dim)
-    (hne : IQFTStageSpec.IdealReadRefIsNotIdentity dim 400 4 2) :
-    IQFTStageSpec.IdealReadCertified idealQFTStageInst arrs dim idealEnvG 400 4 2 2 3 4 :=
+    (hne : FormalRV.Audit.GidneyEkera2021.GE2021SpecBackbone.Stage5_RefIsNotIdentity dim 400 4 2) :
+    FormalRV.Audit.GidneyEkera2021.GE2021SpecBackbone.Stage5_ReadCertified idealQFTStageInst arrs dim idealEnvG 400 4 2 2 3 4 :=
   { realisesRef := shipped_stage_realisesRef hdim hfit
     refIsNotIdentity := hne
     fits := shipped_fits hfit
@@ -730,10 +731,10 @@ theorem blockComposition_ledger {dim : Nat} (hdim : 0 < dim) (hfit : 406 ≤ dim
     ∧ ¬ (∀ j, j < 3 → blockLo 2 (0 + j) 4 = 0 * 2)
     ∧ UHas (BaseUCom.CNOT (off + 400) (off + 403) : BaseUCom dim) (readStageU dim (off + 400) 4)
     ∧ (uc_eval (stageU dim 0) : Square dim) = uc_eval (IQFTStageSpec.idealReadRef dim 400 4 2)
-    ∧ IQFTStageSpec.IdealReadRealisesRef idealQFTStageInst arrs dim idealEnvG 400 4 2
-    ∧ IQFTStageSpec.ReadFitsTheRegister dim 400 4 2
-    ∧ IQFTStageSpec.BothBlocksNonEmpty 4 2
-    ∧ IQFTStageSpec.IQFTStageBlockRespecting 2 3 4 :=
+    ∧ FormalRV.Audit.GidneyEkera2021.GE2021SpecBackbone.Stage5_RealisesRef idealQFTStageInst arrs dim idealEnvG 400 4 2
+    ∧ FormalRV.Audit.GidneyEkera2021.GE2021SpecBackbone.Stage5_Fits dim 400 4 2
+    ∧ FormalRV.Audit.GidneyEkera2021.GE2021SpecBackbone.Stage5_BothBlocksNonEmpty 4 2
+    ∧ FormalRV.Audit.GidneyEkera2021.GE2021SpecBackbone.Stage5_BlockRespecting 2 3 4 :=
   ⟨inlinedStageLoop_lowersTo_stageU off, stageU_is_the_two_block_read dim off hdim,
     shipped_three_groups_are_not_one_block, blockA_read_contains_the_cross_group_CNOT dim off,
     stageU_is_idealReadRef hdim 0 (by omega), shipped_stage_realisesRef hdim hfit,
@@ -943,7 +944,7 @@ wires below and above are untouched, so the `0 → 0` amplitude is unchanged.  T
 ill-typed leaves, so this amplitude would be `0` rather than `2^(-(a+b)/2)` — a different, and
 degenerate, reason for the reference to move a state. -/
 theorem idealReadRef_zero_amp (dim expWire a b : Nat) (ha : 0 < a) (hb : 0 < b)
-    (hfit : IQFTStageSpec.ReadFitsTheRegister dim expWire a b) :
+    (hfit : FormalRV.Audit.GidneyEkera2021.GE2021SpecBackbone.Stage5_Fits dim expWire a b) :
     (uc_eval (IQFTStageSpec.idealReadRef dim expWire a b) * basis_vector (2 ^ dim) 0)
         ⟨0, Nat.two_pow_pos dim⟩ 0
       = ((1 : ℂ) / (Real.sqrt ((2 : ℝ) ^ a) : ℂ))
@@ -1018,7 +1019,7 @@ The `idealReadRef` analogue of `PinnedSeam.reference_moves_iff_not_identity`, wh
 `shiftedIQFT` and therefore does not apply here (see the module header). -/
 theorem idealReadRef_moves_iff_not_identity (dim expWire a b : Nat) :
     IQFTStageSpec.IdealReadRefMovesAState dim expWire a b
-      ↔ IQFTStageSpec.IdealReadRefIsNotIdentity dim expWire a b := by
+      ↔ FormalRV.Audit.GidneyEkera2021.GE2021SpecBackbone.Stage5_RefIsNotIdentity dim expWire a b := by
   constructor
   · rintro ⟨rho, h⟩ heq
     exact h (by rw [heq]; simp)
@@ -1034,7 +1035,7 @@ Conjugation by `idealReadRef` sends `|0…0⟩⟨0…0|` to a matrix whose `(0,0
 ⚠ Every hypothesis is a named spec field (`BothBlocksNonEmpty` split into its two halves,
 `ReadFitsTheRegister`), and each is DISCHARGED at the shipped constants below rather than assumed. -/
 theorem idealReadRef_moves_the_zero_state (dim expWire a b : Nat) (ha : 0 < a) (hb : 0 < b)
-    (hfit : IQFTStageSpec.ReadFitsTheRegister dim expWire a b) :
+    (hfit : FormalRV.Audit.GidneyEkera2021.GE2021SpecBackbone.Stage5_Fits dim expWire a b) :
     IQFTStageSpec.IdealReadRefMovesAState dim expWire a b := by
   refine ⟨basis_vector (2 ^ dim) 0 * (basis_vector (2 ^ dim) 0).conjTranspose, ?_⟩
   intro hEq
@@ -1080,15 +1081,15 @@ theorem idealReadRef_moves_the_zero_state (dim expWire a b : Nat) (ha : 0 < a) (
 
 /-- **★★★★★★ THE FIFTH FIELD, PARAMETRIC IN `dim`, `expWire`, `a`, `b`.** -/
 theorem idealReadRef_isNotIdentity (dim expWire a b : Nat) (ha : 0 < a) (hb : 0 < b)
-    (hfit : IQFTStageSpec.ReadFitsTheRegister dim expWire a b) :
-    IQFTStageSpec.IdealReadRefIsNotIdentity dim expWire a b :=
+    (hfit : FormalRV.Audit.GidneyEkera2021.GE2021SpecBackbone.Stage5_Fits dim expWire a b) :
+    FormalRV.Audit.GidneyEkera2021.GE2021SpecBackbone.Stage5_RefIsNotIdentity dim expWire a b :=
   (idealReadRef_moves_iff_not_identity dim expWire a b).mp
     (idealReadRef_moves_the_zero_state dim expWire a b ha hb hfit)
 
 /-- **★★★★★★ …AT THE SHIPPED CONSTANTS**, with `nonEmpty` and `fits` DISCHARGED, not assumed:
 `0 < 4`, `0 < 2`, and `400 + (4 + 2) = 406 ≤ dim`. -/
 theorem shipped_refIsNotIdentity {dim : Nat} (hfit : 406 ≤ dim) :
-    IQFTStageSpec.IdealReadRefIsNotIdentity dim 400 4 2 :=
+    FormalRV.Audit.GidneyEkera2021.GE2021SpecBackbone.Stage5_RefIsNotIdentity dim 400 4 2 :=
   idealReadRef_isNotIdentity dim 400 4 2 (by norm_num) (by norm_num)
     (show 400 + (4 + 2) ≤ dim by omega)
 
@@ -1099,14 +1100,14 @@ All five fields, on `PhysFactorScope.idealQFTStageInst` at `arrs` / `idealEnvG` 
 transcription and NOT a hand-built environment.  §9's `idealRead_certified_of_refNotIdentity` is
 consumed here with the one field it was waiting for. -/
 theorem shipped_idealRead_certified {dim : Nat} (hdim : 0 < dim) (hfit : 406 ≤ dim) :
-    IQFTStageSpec.IdealReadCertified idealQFTStageInst arrs dim idealEnvG 400 4 2 2 3 4 :=
+    FormalRV.Audit.GidneyEkera2021.GE2021SpecBackbone.Stage5_ReadCertified idealQFTStageInst arrs dim idealEnvG 400 4 2 2 3 4 :=
   idealRead_certified_of_refNotIdentity hdim hfit (shipped_refIsNotIdentity hfit)
 
 /-- **★ THE LEDGER, AFTER §10.**  The certificate; the state the reference provably moves; the
 amplitude that backs it (`1/8`, computed, not bounded); and the zero-width control that shows the
 `BothBlocksNonEmpty` field is load-bearing. -/
 theorem blockComposition_ledger_v2 {dim : Nat} (hdim : 0 < dim) (hfit : 406 ≤ dim) :
-    IQFTStageSpec.IdealReadCertified idealQFTStageInst arrs dim idealEnvG 400 4 2 2 3 4
+    FormalRV.Audit.GidneyEkera2021.GE2021SpecBackbone.Stage5_ReadCertified idealQFTStageInst arrs dim idealEnvG 400 4 2 2 3 4
     ∧ IQFTStageSpec.IdealReadRefMovesAState dim 400 4 2
     ∧ (uc_eval (IQFTStageSpec.idealReadRef dim 400 4 2) * basis_vector (2 ^ dim) 0)
         ⟨0, Nat.two_pow_pos dim⟩ 0 = 1 / 8
@@ -1180,10 +1181,10 @@ hypotheses are not decoration, and this is the attributable form of
 `zero_width_amplitude_is_one`, which is only arithmetic on the RHS formula.
 
 ⚠ Read the exact scope: this refutes `a = b = 0` ONLY.  At `a = 0 < b` the reference is a relocated
-`IQFT_b ⨾ BR_b`, which is NOT the identity — so `IQFTStageSpec.BothBlocksNonEmpty`'s doc-string
+`IQFT_b ⨾ BR_b`, which is NOT the identity — so `FormalRV.Audit.GidneyEkera2021.GE2021SpecBackbone.Stage5_BothBlocksNonEmpty`'s doc-string
 ("at `a = 0` or `b = 0` the claim is FALSE") is stronger than what is proved, here or anywhere. -/
 theorem zero_width_ref_is_the_identity_channel (dim expWire : Nat) (h : expWire < dim) :
-    ¬ IQFTStageSpec.IdealReadRefIsNotIdentity dim expWire 0 0 := by
+    ¬ FormalRV.Audit.GidneyEkera2021.GE2021SpecBackbone.Stage5_RefIsNotIdentity dim expWire 0 0 := by
   have hU : uc_eval (IQFTStageSpec.idealReadRef dim expWire 0 0) = (1 : Square dim) := by
     simp [IQFTStageSpec.idealReadRef, IQFTStageSpec.idealReadRefCore,
       IQFTStageSpec.perBlockBitReversal, FormalRV.QFT.TwoRegisterQFT.twoRegQFT,

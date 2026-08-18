@@ -206,31 +206,42 @@ inside a general statement. -/
 
     Stated with the `if` visible, because that `if` is where a placement can be lost. The three
     corollaries below are the readable forms. -/
-theorem elab_call {n : String} {d : GadgetDef} (h : genv.find n = some d)
-    (args : List GExpr) (m : MapExpr) :
+theorem elab_call {n : String} {d : GadgetDef}
+    (h : genv.find n = some d)
+    (args : List GExpr) (m : MapExpr)
+    -- ⚠ AUTO-PARAM, AND LAST, ON PURPOSE.  The direction guard is new; making it a trailing
+    -- `:= by rfl` keeps every existing positional call site compiling unchanged, because
+    -- `isRev` is KERNEL-REDUCIBLE at a literal gadget name (that is what the `List Char`
+    -- marker buys — `String.startsWith` does not reduce).  A caller with a SYMBOLIC name
+    -- still has to supply it, which is correct: the theorem is about forward calls.
+    (hr : isRev n = false := by rfl) :
     elabAt genv aenv (f + 1) env (.call n args m)
       = elabAt genv aenv f env
           (if m.isId then d.body.substE (d.params.zip (args.map (fun e => GExpr.lit (e.eval env aenv))))
            else (Circ.place m (d.body.substE (d.params.zip (args.map (fun e => GExpr.lit (e.eval env aenv)))))).getD (.call n args m)) := by
-  simp only [elabAt, Circ.instantiate, h]
+  simp only [elabAt, Circ.instantiate, hr, Bool.false_eq_true, if_false, h]
 
 /-- **AT THE IDENTITY PLACEMENT** the rule is the one the language had before `place` existed: no
     map is applied, the body is elaborated as written. Every program predating the placement field
     elaborates to exactly the term it always did. -/
-theorem elab_call_idM {n : String} {d : GadgetDef} (h : genv.find n = some d)
-    (args : List GExpr) {m : MapExpr} (hm : m.isId = true) :
+theorem elab_call_idM {n : String} {d : GadgetDef}
+    (h : genv.find n = some d)
+    (args : List GExpr) {m : MapExpr} (hm : m.isId = true)
+    (hr : isRev n = false := by rfl) :
     elabAt genv aenv (f + 1) env (.call n args m)
       = elabAt genv aenv f env (d.body.substE (d.params.zip (args.map (fun e => GExpr.lit (e.eval env aenv))))) := by
-  simp only [elabAt, Circ.instantiate, h, hm, if_true]
+  simp only [elabAt, Circ.instantiate, hr, Bool.false_eq_true, if_false, h, hm, if_true]
 
 /-- **A PLACED CALL INLINES ITS PLACED BODY.** When the map is non-trivial and `Circ.place`
     succeeds, elaboration continues on the placed term — the placement has been REALISED as wire
     indices and no longer exists as a field. -/
-theorem elab_call_placed {n : String} {d : GadgetDef} (h : genv.find n = some d)
+theorem elab_call_placed {n : String} {d : GadgetDef}
+    (h : genv.find n = some d)
     (args : List GExpr) {m : MapExpr} (hm : m.isId = false) {b : Circ}
-    (hp : Circ.place m (d.body.substE (d.params.zip (args.map (fun e => GExpr.lit (e.eval env aenv))))) = some b) :
+    (hp : Circ.place m (d.body.substE (d.params.zip (args.map (fun e => GExpr.lit (e.eval env aenv))))) = some b)
+    (hr : isRev n = false := by rfl) :
     elabAt genv aenv (f + 1) env (.call n args m) = elabAt genv aenv f env b := by
-  simp only [elabAt, Circ.instantiate, h, hm] at hp ⊢
+  simp only [elabAt, Circ.instantiate, hr, Bool.false_eq_true, if_false, h, hm] at hp ⊢
   simp only [Bool.false_eq_true, if_false, hp, Option.getD_some]
 
 /-- **⚠ THE PLACEMENT-REFUSAL DEFECT, STATED RATHER THAN SILENT.**
@@ -246,20 +257,26 @@ theorem elab_call_placed {n : String} {d : GadgetDef} (h : genv.find n = some d)
     companion `elab_call_place_refuses_is_not_ground` says the failure IS detectable. -/
 theorem elab_call_place_refuses_is_the_identity {n : String} {d : GadgetDef}
     (h : genv.find n = some d) (args : List GExpr) {m : MapExpr} (hm : m.isId = false)
-    (hp : Circ.place m (d.body.substE (d.params.zip (args.map (fun e => GExpr.lit (e.eval env aenv))))) = none) :
+    (hp : Circ.place m (d.body.substE (d.params.zip (args.map (fun e => GExpr.lit (e.eval env aenv))))) = none)
+    (hr : isRev n = false := by rfl) :
     ∀ (f : Nat), elabAt genv aenv f env (.call n args m) = .call n args m := by
   intro f
   induction f with
   | zero => rfl
   | succ f ih =>
-      simp only [elabAt, Circ.instantiate, h, hm, Bool.false_eq_true, if_false, hp,
+      simp only [elabAt, Circ.instantiate, hr, Bool.false_eq_true, if_false, h, hm, hp,
         Option.getD_none]
       exact ih
 
 /-- **THE MISSING-GADGET DEFECT.** An unknown gadget name elaborates to ITSELF — silently, and with
     its arguments left un-literalised AND its placement un-realised. Elaboration reports no error;
-    only `isGround`/`hasCall` on the result can detect it. -/
-theorem elab_call_unknown {n : String} (h : genv.find n = none) (args : List GExpr) (m : MapExpr) :
+    only `isGround`/`hasCall` on the result can detect it.
+
+    ⚠ NO DIRECTION HYPOTHESIS, AND THAT IS THE POINT: on an UNRESOLVABLE name
+    `Circ.instantiate`'s `none` branch hands back the call whichever way it was pointing, so this
+    defect is direction-blind.  The hypothesis is stated on the name the lookup actually uses. -/
+theorem elab_call_unknown {n : String}
+    (h : genv.find (if isRev n then dropRev n else n) = none) (args : List GExpr) (m : MapExpr) :
     elabAt genv aenv (f + 1) env (.call n args m) = .call n args m := by
   simp only [elabAt, Circ.instantiate, h]
 
@@ -410,9 +427,10 @@ def isGround : Circ → Bool
     ignores the placement field precisely so that this holds at EVERY map, identity included. -/
 theorem elab_call_place_refuses_is_not_ground {n : String} {d : GadgetDef}
     (h : genv.find n = some d) (args : List GExpr) {m : MapExpr} (hm : m.isId = false)
-    (hp : Circ.place m (d.body.substE (d.params.zip (args.map (fun e => GExpr.lit (e.eval env aenv))))) = none) (f : Nat) :
+    (hp : Circ.place m (d.body.substE (d.params.zip (args.map (fun e => GExpr.lit (e.eval env aenv))))) = none) (f : Nat)
+    (hr : isRev n = false := by rfl) :
     isGround (elabAt genv aenv f env (.call n args m)) = false := by
-  rw [elab_call_place_refuses_is_the_identity genv aenv env h args hm hp f]
+  rw [elab_call_place_refuses_is_the_identity genv aenv env h args hm hp hr f]
   rfl
 
 /-- **SYNTACTIC NESTING DEPTH** — the fuel a call-free program needs. -/

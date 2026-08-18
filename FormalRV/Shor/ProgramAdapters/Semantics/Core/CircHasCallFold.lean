@@ -160,7 +160,7 @@ theorem loop_bounds_do_not_affect_call_freeness (genv : GadgetEnv) (aenv : ArrEn
 `Circ.hasCall` really is `true` on an unresolved `.call`, so a loop whose body still contains one is
 NOT call-free.  Without `hb` the conclusions above are false. -/
 theorem body_hypothesis_is_load_bearing (n : String) (args : List GExpr) :
-    (Circ.call n args).hasCall = true := rfl
+    (Circ.call n args MapExpr.idM).hasCall = true := rfl
 
 #verify_clean
   FormalRV.Shor.ProgramAdapters.CircHasCallFold.body_hypothesis_is_load_bearing
@@ -175,7 +175,7 @@ guarded by an `ite` that depth can still vary with the environment.  Stated so Â
 read as "`hcall` is free". -/
 theorem fuel_must_still_exceed_call_depth (genv : GadgetEnv) (aenv : ArrEnv) (env : VarEnv)
     (n : String) (args : List GExpr) :
-    (Circ.instantiate genv aenv 0 env (Circ.call n args)).hasCall = true := rfl
+    (Circ.instantiate genv aenv 0 env (Circ.call n args MapExpr.idM)).hasCall = true := rfl
 
 #verify_clean
   FormalRV.Shor.ProgramAdapters.CircHasCallFold.fuel_must_still_exceed_call_depth

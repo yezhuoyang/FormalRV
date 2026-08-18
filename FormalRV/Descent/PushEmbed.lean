@@ -123,7 +123,7 @@ def Circ.pushEmbed : GExpr → Circ → Circ
   | off, .measure q c   => .measure (.add off q) (.add off c)
   | off, .cif c b       => .cif (.add off c) (Circ.pushEmbed off b)
   | _,   .prim n args   => .prim n args
-  | _,   .call n args   => .call n args
+  | _,   .call n args m => .call n args m
   | off, .ctrl c b      => .ctrl (.add off c) (Circ.pushEmbed off b)
   | off, .embed o b     => Circ.pushEmbed (.add off o) b
   | off, .ite p a b     => .ite p (Circ.pushEmbed off a) (Circ.pushEmbed off b)
@@ -159,7 +159,7 @@ def Circ.pushSafe : GExpr → Circ → Bool
 /-- `c` contains a `prim` or an un-inlined `call` somewhere. -/
 def Circ.hasOpaque : Circ → Bool
   | .prim _ _           => true
-  | .call _ _           => true
+  | .call _ _ _           => true
   | .cif _ b            => b.hasOpaque
   | .ctrl _ b           => b.hasOpaque
   | .embed _ b          => b.hasOpaque
@@ -352,7 +352,7 @@ theorem R_Cif (env aenv off) (c : GExpr) (b : Circ) : PushOK env aenv off (.cif 
 theorem R_Prim (env aenv off) (n : String) (args : List GExpr) :
     PushOK env aenv off (.prim n args) := rfl
 theorem R_Call (env aenv off) (n : String) (args : List GExpr) :
-    PushOK env aenv off (.call n args) := rfl
+    PushOK env aenv off (.call n args MapExpr.idM) := rfl
 theorem R_Inv (env aenv off) (b : Circ) : PushOK env aenv off (.inv b) := rfl
 
 /-! ### Structural rules.  **Each hypothesis is the sub-obligation** — that is the point. -/
@@ -678,7 +678,7 @@ theorem N_Cif (env off) (c : GExpr) (b : Circ) : PushNatOK env off (.cif c b) :=
 theorem N_Prim (env off) (n : String) (args : List GExpr) :
     PushNatOK env off (.prim n args) := fun _ _ => rfl
 theorem N_Call (env off) (n : String) (args : List GExpr) :
-    PushNatOK env off (.call n args) := fun _ _ => rfl
+    PushNatOK env off (.call n args MapExpr.idM) := fun _ _ => rfl
 theorem N_Inv (env off) (b : Circ) : PushNatOK env off (.inv b) := fun _ _ => rfl
 
 /-! ### Structural rules. -/
@@ -899,7 +899,7 @@ open GExpr
     `encodeAdapter ; embed bits (modMulInPlace) ; encodeAdapter`, so it genuinely contains an
     `embed` under two loop binders. -/
 def modMulExpanded : Circ :=
-  Circ.expand shorGadgets 16 (Circ.call "modMulMCP" [lit 2, lit 3, lit 2, lit 2])
+  Circ.expand shorGadgets 16 (Circ.call "modMulMCP" [lit 2, lit 3, lit 2, lit 2] MapExpr.idM)
 
 -- it is fully inlined, and it DOES contain an embed (otherwise the guards below are vacuous)
 #guard modMulExpanded.hasCall = false
@@ -995,17 +995,17 @@ open GExpr
     modulus and a residue), and the syntax does not distinguish them, so there is no correct way
     to shift them.  The pass therefore declines. -/
 theorem pushEmbed_call (off : GExpr) (n : String) (args : List GExpr) :
-    Circ.pushEmbed off (.call n args) = .call n args := rfl
+    Circ.pushEmbed off (.call n args MapExpr.idM) = .call n args MapExpr.idM := rfl
 
 /-- **Obstruction 1, the CONSEQUENCE, on the real object.**  `embedFree` is not stable under
     later expansion: normalising the UNEXPANDED `modMulMCP` call reports `embedFree = true`, and
     then inlining puts the embeds straight back.  So `pushEmbed` must be run AFTER `Circ.expand`
     — this is the falsification test for that discipline, not an assertion about it. -/
 theorem pushEmbed_call_not_stable :
-    ((Circ.pushEmbed (lit 5) (Circ.call "modMulMCP" [lit 2, lit 3, lit 2, lit 2])).embedFree
+    ((Circ.pushEmbed (lit 5) (Circ.call "modMulMCP" [lit 2, lit 3, lit 2, lit 2] MapExpr.idM)).embedFree
       = true)
     ∧ ((Circ.expand shorGadgets 16
-          (Circ.pushEmbed (lit 5) (Circ.call "modMulMCP" [lit 2, lit 3, lit 2, lit 2]))).embedFree
+          (Circ.pushEmbed (lit 5) (Circ.call "modMulMCP" [lit 2, lit 3, lit 2, lit 2] MapExpr.idM))).embedFree
        = false) := by
   constructor <;> rfl
 

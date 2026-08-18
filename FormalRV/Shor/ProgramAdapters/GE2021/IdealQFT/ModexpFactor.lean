@@ -20,7 +20,7 @@
   |---|---|
   | exponent rungs — COUNT and WIDTHS | ★ AGREE: `numWindows 2 2 + numWindows 4 2 = 3 = numMults`, all windows width `2 = wExp` |
   | exponent rungs — ORDER | ⚠ DIFFER, by the CYCLIC SHIFT `t = (m + nY) % (nY+nX)`; §2 gives it, and §2 also shows it flips the `(m+pass)%2` register alternation of every rung |
-  | multiplicand windows | ⚠ DIFFER: `mulNumWin 17 3 = 6` windows of widths `[3,3,3,3,3,2]` against `numWin = 2` of width `wMul = 1` |
+  | multiplicand windows | ⚠ DIFFER: `mulNumWin 17 3 = 6` windows of widths `[3,3,3,3,3,2]` against the runway chain's `numWinMul = 8` of width `wMul = 1` (the FLAT chain's `numWin = 2` no longer drives this loop — 2026-08-13 split) |
   | lookup ADDRESS layout | ⚠ TRANSPOSED: the audit loads the multiplicand digit LOW, the shipped `gLaRwAtLoaded` loads the exponent digit LOW |
   | lookup TABLE CONTENT | ⚠⚠ **DECISIVE** — §5 |
 
@@ -48,8 +48,10 @@
   * EVERY EH lookup table — forward (`expTableModNMul`) or inverse (`expTableInvModNMul`), at EVERY
     base, modulus, window width, window offset and exponent width — is **ZERO at address 0**
     (multiplicand digit zero: the pass adds nothing);
-  * the shipped table is **NONZERO at the all-zero address of all twelve shipped slices**
-    (`tSrc (32·s) ∈ {3,5,7,9,11,13,15,1,3,5,7,9}` for `s < 12`).
+  * the shipped table is **NONZERO at the all-zero address of every shipped slice** — after the
+    2026-08-13 `numWinMul` split there are `numMults · 2 · numWinMul = 3·2·8 = 48` of them, not the
+    12 this header used to name; and `tSrc (32·s) = (178·s + 3) % 16` is odd for EVERY `s`, so the
+    claim is now proved unbounded rather than re-bounded.
 
   Address `0` is address `0` under either bit order, so this does not depend on the §4
   transposition.  ⇒ the identification fails on ARITHMETIC, before any circuit-shape question.
@@ -58,7 +60,7 @@
   `eh_inv_table_is_not_identically_zero` exhibit nonzero entries of the very same families, so §5's
   "zero at address 0" is a statement about the ADDRESS and not about a degenerate table family; and
   the repo's OWN arithmetic-carrying array `GidneyWeld.roundArr` (`GidneyWeld.lean:572-582`, built
-  from `expTable`/`expTableInv`, sliced at `((2k+h)·numWin + j)·tSize + a` — the program's own
+  from `expTable`/`expTableInv`, sliced at `((2k+h)·numWinMul + j)·tSize + a` — the program's own
   `tOff` formula) shows exactly what a table with arithmetic in it looks like.  The shipped `arrs`
   is not it.
 
@@ -109,10 +111,11 @@ theorem shipped_exponent_constants :
     ∧ (var "nExp").eval idealEnvG arrs = 6
     ∧ (var "nA").eval idealEnvG arrs = 4
     ∧ (var "numWin").eval idealEnvG arrs = 2
+    ∧ (var "numWinMul").eval idealEnvG arrs = 8
     ∧ (var "wMul").eval idealEnvG arrs = 1
     ∧ (var "tSize").eval idealEnvG arrs = 32
     ∧ (var "bits").eval idealEnvG arrs = 6 :=
-  ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
+  ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
 
 /-- ★ **THE PROGRAM'S BLOCK SPLIT IS THE EKERÅ–HÅSTAD REGISTER SPLIT AT `matchedS`.**  The shipped
 `nA = 4` is `ℓ + m` and the remainder `nExp − nA = 2` is `ℓ`.
@@ -337,22 +340,35 @@ theorem the_witness_wExp_constraints_are_satisfiable :
 /-! ## §4. ⚠★★★★ THE MULTIPLICAND COLUMN AND THE ADDRESS ORDER. -/
 
 /-- ⚠★★★★ **THE MULTIPLICAND COLUMN DISAGREES AT `matchedS`.**  Six audit windows of widths
-`[3,3,3,3,3,2]` tiling `cm + rest = 17` exactly, against the program's two windows of width `1`
-tiling `2` bits of a `6`-bit register.  Not a reindexing: different tilings of different registers.
+`[3,3,3,3,3,2]` tiling `cm + rest = 17` exactly, against the program's windows of width
+`wMul = 1`.  Not a reindexing: different tilings of different registers.
 
-⚠ Note the second conjunct especially: `numWin · wMul = 2 ≠ 6 = bits`, so the SHIPPED environment's
-multiplicand column does not even tile the program's OWN accumulator.  That is an internal
-degeneracy of the toy environment, independent of the audit. -/
+⚠ **BOTH PROGRAM COLUMNS ARE NAMED, 2026-08-13.**  Since the `numWinMul` split there are two window
+counts and only ONE of them drives the runway multiply-add: `numWinMul = 8` is the loop bound of
+`gMultiplyAddRwLoaded` (`program_table_slice_index_is_rung_pass_window`), while `numWin = 2` drives
+only the FLAT chain.  The disagreement is asserted against BOTH (`6 ≠ 8` and `6 ≠ 2`) so that the
+claim cannot be read as being about the loop the program no longer runs.
+
+⚠ Note the middle conjuncts especially: `numWin · wMul = 2 ≠ 6 = bits` AND
+`numWinMul · wMul = 8 ≠ 6 = bits`, so the SHIPPED environment's multiplicand column does not tile
+the program's OWN accumulator under either reading — it under-covers on the flat count and
+over-covers on the runway count.  That is an internal degeneracy of the toy environment,
+independent of the audit. -/
 theorem matched_multiplicand_column_disagrees :
     mulNumWin 17 3 = 6
     ∧ prefixW (mulWidths 17 3) (mulNumWin 17 3) = 17
     ∧ (var "numWin").eval idealEnvG arrs * (var "wMul").eval idealEnvG arrs = 2
+    ∧ (var "numWinMul").eval idealEnvG arrs * (var "wMul").eval idealEnvG arrs = 8
     ∧ (var "bits").eval idealEnvG arrs = 6
-    ∧ mulNumWin 17 3 ≠ (var "numWin").eval idealEnvG arrs := by
-  refine ⟨rfl, prefixW_mulWidths 17 3 (by omega), rfl, rfl, ?_⟩
-  have ha : mulNumWin 17 3 = 6 := rfl
-  have hb : (var "numWin").eval idealEnvG arrs = 2 := rfl
-  omega
+    ∧ mulNumWin 17 3 ≠ (var "numWin").eval idealEnvG arrs
+    ∧ mulNumWin 17 3 ≠ (var "numWinMul").eval idealEnvG arrs := by
+  refine ⟨rfl, prefixW_mulWidths 17 3 (by omega), rfl, rfl, rfl, ?_, ?_⟩
+  · have ha : mulNumWin 17 3 = 6 := rfl
+    have hb : (var "numWin").eval idealEnvG arrs = 2 := rfl
+    omega
+  · have ha : mulNumWin 17 3 = 6 := rfl
+    have hb : (var "numWinMul").eval idealEnvG arrs = 8 := rfl
+    omega
 
 /-- The audit's six multiplicand widths, exhibited (the last one is the partial window). -/
 theorem matched_mul_widths_are_3_3_3_3_3_2 :
@@ -381,8 +397,8 @@ the whole of the difference — this is a genuine transposition, not two unrelat
 theorem program_address_puts_the_exponent_digit_low :
     ∃ (A : GExpr) (tail : Circ),
       ((idealEnv.find "gLaRwAtLoaded").map (·.body))
-        = some (Circ.call "copyWindowTo" [var "wExp", var "eBase", var "eWin", A]
-            ⨾ Circ.call "copyWindowTo" [var "wMul", var "srcBase", var "k", add A (var "wExp")]
+        = some (Circ.call "copyWindowTo" [var "wExp", var "eBase", var "eWin", A] MapExpr.idM
+            ⨾ Circ.call "copyWindowTo" [var "wMul", var "srcBase", var "k", add A (var "wExp")] MapExpr.idM
             ⨾ tail) :=
   ⟨_, _, rfl⟩
 
@@ -396,8 +412,8 @@ sibling.  ⇒ the address order is an isolated, locatable difference in ONE gadg
 theorem the_flat_sibling_uses_the_audit_address_order :
     ∃ tail : Circ,
       ((gidneyGadgets.find "expWindowStep").map (·.body))
-        = some (Circ.call "copyWindowAt" [var "wM", var "yBase", var "j", lit 0]
-            ⨾ Circ.call "copyWindowAt" [var "wE", var "eBase", var "k", var "wM"]
+        = some (Circ.call "copyWindowAt" [var "wM", var "yBase", var "j", lit 0] MapExpr.idM
+            ⨾ Circ.call "copyWindowAt" [var "wE", var "eBase", var "k", var "wM"] MapExpr.idM
             ⨾ tail) :=
   ⟨_, rfl⟩
 
@@ -414,35 +430,58 @@ theorem the_flat_sibling_uses_the_audit_address_order :
 
 /-! ## §5. ⚠⚠★★★★★★ THE TABLE — THE DECISIVE OBSTRUCTION. -/
 
-/-- ★ **THE TABLE SLICE INDEX IS `((2m + pass)·numWin + k)·tSize`** — `rfl` against
+/-- ★ **THE TABLE SLICE INDEX IS `((2m + pass)·numWinMul + k)·tSize`** — `rfl` against
 `idealEnv.find "gMultiplyAddRwLoaded"`, argument slot `14` (`tOff`).  So the program's slice
 addressing IS the audit's `(rung, forward/inverse pass, multiplicand window)` triple; the
 correspondence question is about the CONTENT of the slice, not about how slices are indexed.  Slot
-`6` (`srcBase`) is pinned too, so §2's parity claim is anchored to the shipped syntax. -/
+`6` (`srcBase`) is pinned too, so §2's parity claim is anchored to the shipped syntax.
+
+⚠ **RESTATED 2026-08-13 FOR THE `numWinMul` PARAMETER SPLIT.**  Both the loop bound and the slice
+STRIDE were `numWin` before the split and are `numWinMul` after it
+(`GE2021Paper.lean:412`, `:420`).  The stride HAD to move with the bound: with `k < numWinMul` a
+stride of `numWin < numWinMul` aliases slices across passes — at `fullEnvG`, `(m,pass,k) = (0,0,2)`
+and `(0,1,0)` would both address row `2·tSize`.  This module's previous transcription named
+`numWin` in both places and the `rfl` failed (MEASURED: `Application type mismatch … rfl`
+at `:431`), so this site ERRORED rather than mis-binding — there is no `.call` here whose
+`params.zip args` could truncate. -/
 theorem program_table_slice_index_is_rung_pass_window :
     ∃ a : List GExpr,
       ((idealEnv.find "gMultiplyAddRwLoaded").map (·.body))
-          = some (forRange "k" (lit 0) (var "numWin") (Circ.call "gLaRwAtLoaded" a))
-      ∧ a[14]? = some (mul (add (mul (add (mul (lit 2) (var "m")) (var "pass")) (var "numWin"))
+          = some (forRange "k" (lit 0) (var "numWinMul") (Circ.call "gLaRwAtLoaded" a MapExpr.idM))
+      ∧ a[14]? = some (mul (add (mul (add (mul (lit 2) (var "m")) (var "pass")) (var "numWinMul"))
                              (var "k")) (var "tSize"))
       ∧ a[6]? = some (add (var "pBase")
                         (mul (mod (add (var "m") (var "pass")) (lit 2))
                              (sub (var "wBase") (var "pBase")))) :=
   ⟨_, rfl, rfl, rfl⟩
 
-/-- ★★★★ **THE TWELVE SLICE ORIGINS ARE EXACTLY `32·s` FOR `s < 12`.**  Feeding the slice-index
-expression pinned above with the SHIPPED `numWin = 2` and `tSize = 32`, and the shipped loop bounds
-(`numMults = 3` rungs, two passes, `numWin = 2` windows), the all-zero address of slice
-`(m, pass, k)` sits at `32·((2m+pass)·2 + k)` with the index `< 12`.  Without this the "twelve
-shipped slices" in §5's headline would be prose. -/
+/-- ★★★★ **THE FORTY-EIGHT SLICE ORIGINS ARE EXACTLY `32·s` FOR `s < 48`.**  Feeding the slice-index
+expression pinned above with the SHIPPED `numWinMul = 8` and `tSize = 32`, and the shipped loop
+bounds (`numMults = 3` rungs, two passes, `numWinMul = 8` runway windows), the all-zero address of
+slice `(m, pass, k)` sits at `32·((2m+pass)·8 + k)` with the index `< 48`.
+
+⚠ **THE NUMBERS MOVED, THE CLAIM DID NOT.**  Before the `numWinMul` split the loop ran `numWin = 2`
+windows and there were `3·2·2 = 12` slices; the runway chain now runs `numWinMul = 8` and there are
+`3·2·8 = 48`.  The old `< 12` bound is FALSE of the shipped program and is restated here with the
+true count rather than weakened away. -/
 theorem the_shipped_slice_origins_are_32_times_s (m p k : Nat)
-    (hm : m < 3) (hp : p < 2) (hk : k < 2) :
-    ((2 * m + p) * (var "numWin").eval idealEnvG arrs + k) * (var "tSize").eval idealEnvG arrs
-        = 32 * ((2 * m + p) * 2 + k)
-    ∧ (2 * m + p) * 2 + k < 12 := by
-  have h1 : (var "numWin").eval idealEnvG arrs = 2 := rfl
+    (hm : m < 3) (hp : p < 2) (hk : k < 8) :
+    ((2 * m + p) * (var "numWinMul").eval idealEnvG arrs + k) * (var "tSize").eval idealEnvG arrs
+        = 32 * ((2 * m + p) * 8 + k)
+    ∧ (2 * m + p) * 8 + k < 48 := by
+  have h1 : (var "numWinMul").eval idealEnvG arrs = 8 := rfl
   have h2 : (var "tSize").eval idealEnvG arrs = 32 := rfl
   rw [h1, h2]
+  omega
+
+/-- ⚠★★★★ **AND THE OLD TWELVE-SLICE BOUND IS NOW FALSE — a NEGATIVE CONTROL, not a deletion.**
+At the shipped parameters the last rung's last runway window sits at slice index `47`, so the
+`s < 12` this module used to assert is refuted by an explicit witness (`m = 2`, `pass = 1`,
+`k = 7`).  Recorded so the restatement above cannot be mistaken for a cosmetic renaming. -/
+theorem the_old_twelve_slice_bound_is_refuted :
+    ¬ ((2 * 2 + 1) * (var "numWinMul").eval idealEnvG arrs + 7 < 12) := by
+  have h1 : (var "numWinMul").eval idealEnvG arrs = 8 := rfl
+  rw [h1]
   omega
 
 /-- **THE SHIPPED TABLE BINDING.**  `idx "T"` under `arrs` IS `tSrc`, at every index and every
@@ -474,18 +513,29 @@ theorem eh_table_is_not_identically_zero : expTableModNMul 2 5 1 0 1 3 = 2 := rf
 theorem eh_inv_table_is_not_identically_zero : expTableInvModNMul 2 5 1 0 1 3 = 3 := rfl
 
 /-- ⚠★★★★★ **THE SHIPPED TABLE IS NONZERO AT THE ALL-ZERO ADDRESS OF EVERY SHIPPED SLICE.**
-The twelve slices are `tOff = 32·s` for `s < 12` (`numMults = 3`, two passes, `numWin = 2`,
-`tSize = 32`), and `tSrc (32·s) ∈ {3,5,7,9,11,13,15,1,3,5,7,9}` — never `0`. -/
-theorem shipped_table_is_nonzero_at_every_slice_origin (s : Nat) (hs : s < 12) :
+The shipped slices are `tOff = 32·s` for `s < 48` (`numMults = 3`, two passes, `numWinMul = 8`,
+`tSize = 32`).
+
+⚠ **RESTATED 2026-08-13.**  The old form was bounded at `s < 12` and discharged by
+`interval_cases`; after the `numWinMul` split the shipped slice count is `48`, so that bound is
+FALSE of the shipped program (`the_old_twelve_slice_bound_is_refuted`).  Rather than re-bound a
+number that goes stale at the next re-split, the arithmetic is now proved for EVERY `s`:
+`tSrc (32·s) = (5·32·s + 3 + 9·2·s) % 16 = (178·s + 3) % 16`, whose argument is ODD, so it is never
+`0` and in particular never `0` at any of the 48 shipped origins. -/
+theorem shipped_table_is_nonzero_at_every_slice_origin (s : Nat) :
     tSrc (32 * s) ≠ 0 := by
-  interval_cases s <;> norm_num [tSrc]
+  have h : 32 * s / 16 = 2 * s := by omega
+  show (5 * (32 * s) + 3 + 9 * (32 * s / 16)) % 16 ≠ 0
+  rw [h]
+  omega
 
 /-- ★★★★★★ **THE DELIVERABLE — THE SHIPPED LOOKUP TABLE IS NOT AN EKERÅ–HÅSTAD TABLE, AT ANY
 SLICE, FOR ANY PARAMETERS, IN EITHER DIRECTION.**
 
-At the all-zero address of every one of the twelve shipped table slices, the program's table entry
-differs from EVERY entry of the EH lookup families — forward and inverse, at every base, modulus,
-window width, window offset and exponent width.
+At the all-zero address of every one of the forty-eight shipped table slices — and in fact at
+`32·s` for EVERY `s`, see the erratum on the lemma above — the program's table entry differs from
+EVERY entry of the EH lookup families: forward and inverse, at every base, modulus, window width,
+window offset and exponent width.
 
 ⚠ WHY THIS FORM AND NOT ANOTHER.  Address `0` is address `0` under either bit order, so this
 statement is independent of §4's transposition; it quantifies over all EH parameters, so it is
@@ -495,19 +545,21 @@ table.  ⇒ every leaf-wise route to `ModexpFactorMatches` is closed at the ship
 arithmetic grounds, before any circuit-shape question is asked.
 
 ⚠ AND WHAT IT IS NOT.  It is NOT `¬ ModexpFactorMatches`; see §6. -/
-theorem shipped_table_is_not_an_EH_lookup_table (s : Nat) (hs : s < 12)
+theorem shipped_table_is_not_an_EH_lookup_table (s : Nat)
     (g_k N wMj offj wk : Nat) (env : VarEnv) :
     (idx "T" (lit (32 * s))).eval env arrs ≠ expTableModNMul g_k N wMj offj wk 0
     ∧ (idx "T" (lit (32 * s))).eval env arrs ≠ expTableInvModNMul g_k N wMj offj wk 0 := by
   rw [shipped_table_binding_is_tSrc, ehTable_vanishes_at_the_zero_address,
       ehInvTable_vanishes_at_the_zero_address]
-  exact ⟨shipped_table_is_nonzero_at_every_slice_origin s hs,
-         shipped_table_is_nonzero_at_every_slice_origin s hs⟩
+  exact ⟨shipped_table_is_nonzero_at_every_slice_origin s,
+         shipped_table_is_nonzero_at_every_slice_origin s⟩
 
 #verify_clean
   FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.ModexpFactor.program_table_slice_index_is_rung_pass_window
 #verify_clean
   FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.ModexpFactor.the_shipped_slice_origins_are_32_times_s
+#verify_clean
+  FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.ModexpFactor.the_old_twelve_slice_bound_is_refuted
 #verify_clean
   FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.ModexpFactor.shipped_table_binding_is_tSrc
 #verify_clean

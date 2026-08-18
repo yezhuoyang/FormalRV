@@ -49,7 +49,7 @@ open FormalRV.Shor.ProgramAdapters.RecordedRelease (mxAtCell toBaseComFF_mxAtCel
   ff_mxAtCell_records_and_releases)
 open FormalRV.Shor.ProgramAdapters.CircMzFragment (dSem dFrag dSafe leaf_channel rz_channel_pureOf
   cphase_channel_pureOf dPhase pSafe pSafe_channel_id mxRzCell isMz isMx isMxRz isMz_eq_some
-  isMx_eq_some isMxRz_eq_some)
+  isMx_eq_some isMxRz_eq_some pSafeB pSafeB_iff)
 open FormalRV.BQAlgo
 open FormalRV.Arithmetic (shiftGate)
 
@@ -308,7 +308,7 @@ def dSemR (aenv : ArrEnv) (recBase : Nat) : Nat → Circ → VarEnv → (Nat →
            else f)]
   | _, .inv _, _, f => [(1, f)]
   | _, .prim _ _, _, f => [(1, f)]
-  | _, .call _ _, _, f => [(1, f)]
+  | _, .call _ _ _, _, f => [(1, f)]
   | off, .ctrl _ b, env, f => dSemR aenv recBase off b env f
   -- ★ THE RECORD FEEDS BACK: the guard reads the RECORD wire `recBase + c`, not `off + c`.
   | off, .cif c b, env, f =>
@@ -1177,7 +1177,7 @@ theorem dFragR_admits_the_rz_cell (q s : GExpr) (P : Circ) (hP : dPhase P = true
     `toBaseComFF` emits a real Hadamard), a `call`, and every loop (§5 does not cover them). -/
 theorem dFragR_discriminates :
     dFragR (Circ.H (GExpr.lit 0)) = false
-    ∧ dFragR (Circ.call "f" []) = false
+    ∧ dFragR (Circ.call "f" [] MapExpr.idM) = false
     ∧ dFragR (Circ.forRangeH "i" (GExpr.lit 0) (GExpr.lit 4) Circ.skip) = false
     ∧ dFragR (Circ.forRange "i" (GExpr.lit 0) (GExpr.lit 4) (Circ.H (GExpr.lit 0))) = false
     ∧ dFragR (Circ.seq (Circ.H (GExpr.lit 0)) (Circ.X (GExpr.lit 1))) = false :=
@@ -1423,6 +1423,298 @@ theorem dFrag_le_dFragR : ∀ c : Circ, dFrag c = true → dFragR c = true := by
         exact dFragR_seq_of (iha h5.1) (ihb h5.2)
 
 
+/-! ## §9. ★★★★★★ THE `dSafeR` COLUMN — the wire-condition half of `dFragR_channel_dSemR`
+
+`dFragR_channel_dSemR` needs BOTH halves.  §5 and the adapter's `RecordedStepFragment` close the
+SYNTACTIC half ∀ layout; this section builds the WIRE half, and it does so in the only two forms
+that are honest about what is and is not transferable:
+
+* §9a — a CONDITIONAL BRIDGE `dSafe → dSafeR`, gated on a syntactic side condition `recFree`.  ⚠ Its
+  reach was MEASURED, not assumed, and the measurement is the finding: of `gLoop3Step`'s eight
+  limbs only the FOUR `cxCascade`s are `recFree`.  `lookupPP`, `modAddSub`, `mxSweep` and
+  `modAddBackRec` all carry a record and all fall outside it, so the bridge alone cannot assemble
+  the gadget.  It is stated anyway because it IS the whole content of the record-free limbs.
+* §9b — a REFLECTION `dSafeRB`/`dSafeRB_iff`, mirroring `CircMzFragment.dSafeB`/`dSafeB_iff` arm for
+  arm.  This is what carries the four remaining limbs, at a concrete layout, by evaluation.
+
+⚠ WHY THERE IS NO UNCONDITIONAL `dSafe → dSafeR`, restated as a fact rather than as an excuse:
+`dSafe` has no record band at all, so it constrains `off + c.eval` where `dSafeR` constrains
+`recBase + c.eval`, and it says NOTHING about `off + q ≠ recBase + s`.  At `recBase = 0` the second
+of those is FALSE on the shipped gadget (§9c's collision control), so no unconditional bridge can
+exist. -/
+
+/-! ### §9a. THE CHEAP BRIDGE -/
+
+/-- The syntactic side condition under which `dSafe` already says everything `dSafeR` wants: no
+    `.measure`, no `.cif`, and — because every release recogniser demands an `.H` or a `.measure`
+    head — no recognised release either.  ⚠ `.H` is refused as well; `dSafe`'s own catch-all is
+    `False` there, so this loses nothing. -/
+def recFree : Circ → Bool
+  | .skip => true
+  | .X _ => true
+  | .CX _ _ => true
+  | .CCX _ _ _ => true
+  | .Rz _ _ => true
+  | .ctrl _ (.Rz _ _) => true
+  | .seq a b => recFree a && recFree b
+  | .ite _ a b => recFree a && recFree b
+  | .embed _ b => recFree b
+  | .forRange _ _ _ b => recFree b
+  | .forRangeDown _ _ b => recFree b
+  | _ => false
+
+/-- On a `recFree` `.seq` NONE of the five recognisers can fire: all five require the head to be a
+    `.measure` or an `.H`, and `recFree` admits neither. -/
+theorem recognisers_none_of_recFree {a b : Circ} (h : recFree (Circ.seq a b) = true) :
+    isMxAtS (Circ.seq a b) = none
+      ∧ isMxRzAtS (Circ.seq a b) = none
+      ∧ isMz (Circ.seq a b) = none
+      ∧ isMx (Circ.seq a b) = none
+      ∧ isMxRz (Circ.seq a b) = none := by
+  have ha : recFree a = true := ((Bool.and_eq_true _ _).mp h).1
+  cases a
+  case H q => exact absurd ha (by simp [recFree])
+  case measure q c => exact absurd ha (by simp [recFree])
+  all_goals exact ⟨rfl, rfl, rfl, rfl, rfl⟩
+
+/-- ★★★★★ **THE CONDITIONAL BRIDGE.**  Every ∀-layout `_dSafe` lemma the adapter already proved
+    transfers to `dSafeR` — for the record-free limbs, and for those only. -/
+theorem dSafe_le_dSafeR (dim recBase : Nat) :
+    ∀ (c : Circ), recFree c = true → ∀ (off : Nat) (env : VarEnv) (aenv : ArrEnv),
+      dSafe dim off c env aenv → dSafeR dim recBase off c env aenv := by
+  intro c
+  induction c with
+  | skip => intro _ off env aenv h; exact h
+  | X q => intro _ off env aenv h; exact h
+  | CX a b => intro _ off env aenv h; exact h
+  | CCX a b c => intro _ off env aenv h; exact h
+  | Rz q k => intro _ off env aenv h; exact h
+  | H q => intro hr; exact absurd hr (by simp [recFree])
+  | measure q c => intro hr; exact absurd hr (by simp [recFree])
+  | cif cc bb ihb => intro hr; exact absurd hr (by simp [recFree])
+  | inv bb ihb => intro hr; exact absurd hr (by simp [recFree])
+  | prim n args => intro hr; exact absurd hr (by simp [recFree])
+  | call n args => intro hr; exact absurd hr (by simp [recFree])
+  | forRangeH v lo hi bb ihb => intro hr; exact absurd hr (by simp [recFree])
+  | ctrl q bb ihb =>
+      intro hr off env aenv h
+      cases bb
+      case Rz t k => exact h
+      all_goals exact absurd hr (by simp [recFree])
+  | embed o bb ihb => intro hr off env aenv h; exact ihb hr (off + o.eval env aenv) env aenv h
+  | ite p aa bb iha ihb =>
+      intro hr off env aenv h
+      have hr2 := (Bool.and_eq_true _ _).mp hr
+      have h0 : (if p.eval env aenv then dSafe dim off aa env aenv
+                 else dSafe dim off bb env aenv) := h
+      show (if p.eval env aenv then dSafeR dim recBase off aa env aenv
+            else dSafeR dim recBase off bb env aenv)
+      by_cases hp : p.eval env aenv
+      · rw [if_pos hp] at h0 ⊢; exact iha hr2.1 off env aenv h0
+      · rw [if_neg hp] at h0 ⊢; exact ihb hr2.2 off env aenv h0
+  | forRange v lo hi bb ihb =>
+      intro hr off env aenv h
+      obtain ⟨hd, hk⟩ : 0 < dim ∧ ∀ k, k < hi.eval env aenv - lo.eval env aenv →
+          dSafe dim off bb ((v, lo.eval env aenv + k) :: env) aenv := h
+      exact ⟨hd, fun k hkk => ihb hr off _ aenv (hk k hkk)⟩
+  | forRangeDown v hi bb ihb =>
+      intro hr off env aenv h
+      obtain ⟨hd, hk⟩ : 0 < dim ∧ ∀ k, k < hi.eval env aenv →
+          dSafe dim off bb ((v, k) :: env) aenv := h
+      exact ⟨hd, fun k hkk => ihb hr off _ aenv (hk k hkk)⟩
+  | seq aa bb iha ihb =>
+      intro hr off env aenv h
+      obtain ⟨hA, hB, hmz, hmx, hmxrz⟩ := recognisers_none_of_recFree hr
+      have hr2 := (Bool.and_eq_true _ _).mp hr
+      have hsplit : dSafe dim off aa env aenv ∧ dSafe dim off bb env aenv := by
+        have h0 : (match isMz (Circ.seq aa bb) with
+                   | some q => off + q.eval env aenv < dim
+                   | none =>
+                     match isMx (Circ.seq aa bb) with
+                     | some q => off + q.eval env aenv < dim
+                     | none =>
+                       match isMxRz (Circ.seq aa bb) with
+                       | some (q, P) => off + q.eval env aenv < dim ∧ pSafe dim off P env aenv
+                       | none => dSafe dim off aa env aenv ∧ dSafe dim off bb env aenv) := h
+        rw [hmz, hmx, hmxrz] at h0
+        exact h0
+      rw [dSafeR_seq_none dim recBase env aenv off (isReleaseS_none hA hB)]
+      exact ⟨iha hr2.1 off env aenv hsplit.1, ihb hr2.2 off env aenv hsplit.2⟩
+
+/-! ### §9b. ★★★★★ `dSafeR` AS A VERIFIED DECISION PROCEDURE
+
+Exactly `CircMzFragment` §7b's device, re-run for the record-aware conditions.  ⚠ NOT `decide`: the
+`Bool → Prop` bridge is `dSafeRB_iff`, an ordinary induction, and the kernel is asked only to
+evaluate a `Bool`-valued program on closed data.  ★ And the `Iff` is two-way ON PURPOSE — `.mpr` is
+what turns "this layout is too small" and "this record band collides" into THEOREMS (§9c). -/
+
+/-- `Bool` mirror of `dSafeR`, arm for arm.  The fixup's own conditions reuse `pSafeB`. -/
+def dSafeRB (dim recBase : Nat) : Nat → Circ → VarEnv → ArrEnv → Bool
+  | _, .skip, _, _ => 0 < dim
+  | off, .X q, env, aenv => off + q.eval env aenv < dim
+  | off, .CX a b, env, aenv =>
+      (off + a.eval env aenv < dim) && (off + b.eval env aenv < dim)
+        && (a.eval env aenv != b.eval env aenv)
+  | off, .CCX a b c, env, aenv =>
+      (off + a.eval env aenv < dim) && (off + b.eval env aenv < dim)
+        && (off + c.eval env aenv < dim)
+        && (a.eval env aenv != b.eval env aenv) && (a.eval env aenv != c.eval env aenv)
+        && (b.eval env aenv != c.eval env aenv)
+  | off, .Rz q _, env, aenv => off + q.eval env aenv < dim
+  | off, .ctrl q (.Rz t _), env, aenv =>
+      (off + q.eval env aenv < dim) && (off + t.eval env aenv < dim)
+        && (q.eval env aenv != t.eval env aenv)
+  | off, .measure q c, env, aenv =>
+      (off + q.eval env aenv < dim) && (recBase + c.eval env aenv < dim)
+  | off, .cif c b, env, aenv =>
+      (recBase + c.eval env aenv < dim) && dSafeRB dim recBase off b env aenv
+  | off, .ite p a b, env, aenv =>
+      if p.eval env aenv then dSafeRB dim recBase off a env aenv
+      else dSafeRB dim recBase off b env aenv
+  | off, .embed o b, env, aenv => dSafeRB dim recBase (off + o.eval env aenv) b env aenv
+  | off, .seq a b, env, aenv =>
+      match isReleaseS (Circ.seq a b) with
+      | some (q, s) =>
+          (off + q.eval env aenv < dim) && (recBase + s.eval env aenv < dim)
+            && (off + q.eval env aenv != recBase + s.eval env aenv)
+            && pSafeB dim off (releaseBody (Circ.seq a b)) env aenv
+      | none => dSafeRB dim recBase off a env aenv && dSafeRB dim recBase off b env aenv
+  | off, .forRange v lo hi b, env, aenv =>
+      (0 < dim) && (List.range (hi.eval env aenv - lo.eval env aenv)).all
+        (fun k => dSafeRB dim recBase off b ((v, lo.eval env aenv + k) :: env) aenv)
+  | off, .forRangeDown v hi b, env, aenv =>
+      (0 < dim) && (List.range (hi.eval env aenv)).all
+        (fun k => dSafeRB dim recBase off b ((v, k) :: env) aenv)
+  | _, _, _, _ => false
+
+/-- ★★★★★ **THE REFLECTION BRIDGE.**  `dSafeRB` decides `dSafeR`. -/
+theorem dSafeRB_iff (dim recBase : Nat) :
+    ∀ (c : Circ) (off : Nat) (env : VarEnv) (aenv : ArrEnv),
+      dSafeRB dim recBase off c env aenv = true ↔ dSafeR dim recBase off c env aenv := by
+  intro c
+  induction c with
+  | skip => intro off env aenv; simp [dSafeRB, dSafeR]
+  | X _ => intro off env aenv; simp [dSafeRB, dSafeR]
+  | CX _ _ => intro off env aenv; simp [dSafeRB, dSafeR, and_assoc]
+  | CCX _ _ _ => intro off env aenv; simp [dSafeRB, dSafeR, and_assoc]
+  | Rz _ _ => intro off env aenv; simp [dSafeRB, dSafeR]
+  | measure _ _ => intro off env aenv; simp [dSafeRB, dSafeR]
+  | ctrl _ bb ih =>
+      cases bb
+      case Rz _ _ => intro off env aenv; simp [dSafeRB, dSafeR, and_assoc]
+      all_goals intro off env aenv; simp [dSafeRB, dSafeR]
+  | cif cc bb ihb =>
+      intro off env aenv
+      show ((recBase + cc.eval env aenv < dim) && dSafeRB dim recBase off bb env aenv) = true ↔
+        (recBase + cc.eval env aenv < dim ∧ dSafeR dim recBase off bb env aenv)
+      rw [Bool.and_eq_true, ihb off env aenv]; simp
+  | embed o b ih => intro off env aenv; exact ih (off + o.eval env aenv) env aenv
+  | ite p x y ihx ihy =>
+      intro off env aenv
+      show (if p.eval env aenv then dSafeRB dim recBase off x env aenv
+            else dSafeRB dim recBase off y env aenv) = true
+        ↔ (if p.eval env aenv then dSafeR dim recBase off x env aenv
+           else dSafeR dim recBase off y env aenv)
+      by_cases hp : p.eval env aenv = true
+      · rw [if_pos hp, if_pos hp]; exact ihx off env aenv
+      · simp only [Bool.not_eq_true] at hp
+        rw [hp]; simp only [Bool.false_eq_true, if_false]; exact ihy off env aenv
+  | forRange v lo hi b ih =>
+      intro off env aenv
+      show ((0 < dim) && (List.range (hi.eval env aenv - lo.eval env aenv)).all
+              (fun k => dSafeRB dim recBase off b ((v, lo.eval env aenv + k) :: env) aenv)) = true
+        ↔ (0 < dim ∧ ∀ k, k < hi.eval env aenv - lo.eval env aenv →
+              dSafeR dim recBase off b ((v, lo.eval env aenv + k) :: env) aenv)
+      rw [Bool.and_eq_true, List.all_eq_true]
+      simp only [decide_eq_true_eq, List.mem_range]
+      constructor
+      · rintro ⟨h1, h2⟩; exact ⟨h1, fun k hk => (ih off _ aenv).mp (h2 k hk)⟩
+      · rintro ⟨h1, h2⟩; exact ⟨h1, fun k hk => (ih off _ aenv).mpr (h2 k hk)⟩
+  | forRangeDown v hi b ih =>
+      intro off env aenv
+      show ((0 < dim) && (List.range (hi.eval env aenv)).all
+              (fun k => dSafeRB dim recBase off b ((v, k) :: env) aenv)) = true
+        ↔ (0 < dim ∧ ∀ k, k < hi.eval env aenv →
+              dSafeR dim recBase off b ((v, k) :: env) aenv)
+      rw [Bool.and_eq_true, List.all_eq_true]
+      simp only [decide_eq_true_eq, List.mem_range]
+      constructor
+      · rintro ⟨h1, h2⟩; exact ⟨h1, fun k hk => (ih off _ aenv).mp (h2 k hk)⟩
+      · rintro ⟨h1, h2⟩; exact ⟨h1, fun k hk => (ih off _ aenv).mpr (h2 k hk)⟩
+  | seq a b iha ihb =>
+      intro off env aenv
+      cases hrel : isReleaseS (Circ.seq a b) with
+      | some qs =>
+          obtain ⟨q, s⟩ := qs
+          show (match isReleaseS (Circ.seq a b) with
+                | some (r, t) =>
+                    decide (off + r.eval env aenv < dim) && decide (recBase + t.eval env aenv < dim)
+                      && (off + r.eval env aenv != recBase + t.eval env aenv)
+                      && pSafeB dim off (releaseBody (Circ.seq a b)) env aenv
+                | none => _) = true ↔ _
+          rw [hrel, dSafeR_seq_release dim recBase env aenv off hrel,
+            pSafeB_iff dim (releaseBody (Circ.seq a b)) off env aenv |>.symm.trans Iff.rfl]
+          simp [and_assoc, pSafeB_iff dim (releaseBody (Circ.seq a b)) off env aenv]
+      | none =>
+          show (match isReleaseS (Circ.seq a b) with
+                | some (r, t) =>
+                    decide (off + r.eval env aenv < dim) && decide (recBase + t.eval env aenv < dim)
+                      && (off + r.eval env aenv != recBase + t.eval env aenv)
+                      && pSafeB dim off (releaseBody (Circ.seq a b)) env aenv
+                | none => dSafeRB dim recBase off a env aenv
+                          && dSafeRB dim recBase off b env aenv) = true ↔ _
+          rw [hrel, dSafeR_seq_none dim recBase env aenv off hrel, Bool.and_eq_true,
+            iha off env aenv, ihb off env aenv]
+  | H _ | prim _ _ | call _ _ | inv _ | forRangeH _ _ _ _ =>
+      intro off env aenv; simp [dSafeRB, dSafeR]
+
+/-- ★★ The direction a caller uses: evaluate, then lift. -/
+theorem dSafeR_of_dSafeRB {dim recBase off : Nat} {c : Circ} {env : VarEnv} {aenv : ArrEnv}
+    (h : dSafeRB dim recBase off c env aenv = true) : dSafeR dim recBase off c env aenv :=
+  (dSafeRB_iff dim recBase c off env aenv).mp h
+
+/-- ★★ …and the direction the NEGATIVE controls use. -/
+theorem not_dSafeR_of_dSafeRB {dim recBase off : Nat} {c : Circ} {env : VarEnv} {aenv : ArrEnv}
+    (h : dSafeRB dim recBase off c env aenv = false) : ¬ dSafeR dim recBase off c env aenv := by
+  intro hs
+  rw [(dSafeRB_iff dim recBase c off env aenv).mpr hs] at h
+  exact absurd h (by simp)
+
+/-! ### §9c. ⚠★★★★★ THE BRIDGE'S REACH IS BOUNDED — and the bound is a theorem
+
+⚠ A conditional bridge whose side condition held everywhere would be an unconditional bridge; one
+whose side condition held nowhere would be decoration.  Neither: `recFree` accepts the `cxCascade`
+shape and REFUSES every recording limb.  These are the two witnesses, and §9's header records the
+per-limb measurement they generalise. -/
+
+theorem recFree_discriminates :
+    recFree (Circ.CX (GExpr.lit 0) (GExpr.lit 1)) = true
+    ∧ recFree (Circ.seq (Circ.CX (GExpr.lit 0) (GExpr.lit 1))
+        (Circ.CCX (GExpr.lit 0) (GExpr.lit 1) (GExpr.lit 2))) = true
+    ∧ recFree (Circ.measure (GExpr.lit 0) (GExpr.lit 1)) = false
+    ∧ recFree (Circ.cif (GExpr.lit 1) (Circ.X (GExpr.lit 0))) = false
+    ∧ recFree (mxAtCell (GExpr.lit 0) (GExpr.lit 1)) = false
+    ∧ recFree (mxRzAtCell (GExpr.lit 0) (GExpr.lit 1) sampleFixup) = false :=
+  ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
+
+/-- ⚠★★★★★ **THE REFLECTION IS NOT VACUOUS EITHER**, in both directions, on the recorded cell. -/
+theorem dSafeRB_inhabited_and_refutable :
+    dSafeRB 4 2 0 (mxAtCell (GExpr.lit 0) (GExpr.lit 1)) [] [] = true
+    ∧ dSafeRB 2 2 0 (mxAtCell (GExpr.lit 0) (GExpr.lit 1)) [] [] = false
+    ∧ dSafeR 4 2 0 (mxAtCell (GExpr.lit 0) (GExpr.lit 1)) [] []
+    ∧ ¬ dSafeR 2 2 0 (mxAtCell (GExpr.lit 0) (GExpr.lit 1)) [] [] :=
+  ⟨rfl, rfl, dSafeR_of_dSafeRB rfl, not_dSafeR_of_dSafeRB rfl⟩
+
+/-- ⚠★★★★★★ **THE COLLISION CONTROL, IN MINIATURE.**  At `recBase = 0` the record wire of the cell
+    `mxAtCell (lit 0) (lit 0)` IS its data wire, so the release cannot release: `dSafeR`'s third
+    conjunct fails even though `dim` is enormous.  This is why no unconditional `dSafe → dSafeR`
+    can exist — `dSafe` has no record band and therefore cannot see this. -/
+theorem dSafeR_refutes_colliding_record_band :
+    dSafeRB 1000 0 0 (mxAtCell (GExpr.lit 0) (GExpr.lit 0)) [] [] = false
+    ∧ ¬ dSafeR 1000 0 0 (mxAtCell (GExpr.lit 0) (GExpr.lit 0)) [] []
+    ∧ dSafeRB 1000 500 0 (mxAtCell (GExpr.lit 0) (GExpr.lit 0)) [] [] = true :=
+  ⟨rfl, not_dSafeR_of_dSafeRB rfl, rfl⟩
+
 /-! ## §8. VERIFIER GATE — every deliverable, axioms listed -/
 
 #verify_clean FormalRV.Shor.ProgramAdapters.RecordFragment.isMxAtS_mxAtCell
@@ -1456,6 +1748,14 @@ theorem dFrag_le_dFragR : ∀ c : Circ, dFrag c = true → dFragR c = true := by
 #verify_clean FormalRV.Shor.ProgramAdapters.RecordFragment.isMxRzAtS_rejects_moving_body
 #verify_clean FormalRV.Shor.ProgramAdapters.RecordFragment.recognisers_disjoint_measured
 #verify_clean FormalRV.Shor.ProgramAdapters.RecordFragment.dFrag_le_dFragR
+#verify_clean FormalRV.Shor.ProgramAdapters.RecordFragment.recognisers_none_of_recFree
+#verify_clean FormalRV.Shor.ProgramAdapters.RecordFragment.dSafe_le_dSafeR
+#verify_clean FormalRV.Shor.ProgramAdapters.RecordFragment.dSafeRB_iff
+#verify_clean FormalRV.Shor.ProgramAdapters.RecordFragment.dSafeR_of_dSafeRB
+#verify_clean FormalRV.Shor.ProgramAdapters.RecordFragment.not_dSafeR_of_dSafeRB
+#verify_clean FormalRV.Shor.ProgramAdapters.RecordFragment.recFree_discriminates
+#verify_clean FormalRV.Shor.ProgramAdapters.RecordFragment.dSafeRB_inhabited_and_refutable
+#verify_clean FormalRV.Shor.ProgramAdapters.RecordFragment.dSafeR_refutes_colliding_record_band
 
 end
 

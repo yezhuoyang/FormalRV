@@ -121,7 +121,8 @@ set_option maxHeartbeats 1600000
 Every field is the loaded numeral or `TwoPass`'s own address family — nothing hand-typed that §11's
 `ldLayout_is_program_anchored` does not reach. -/
 noncomputable def ldCfg (aenv : ArrEnv) (tOff : Nat) (k : Nat) (st : Nat → Bool) : SegCfg :=
-  cfgOf 5 (ldAddrBase k) (ldAncBase k) 2 2 3 9 tOff aenv 3 900 0 st
+  cfgOf 5 (ldAddrBase k) (ldAncBase k) shipPosBase shipPosStride shipSegLen shipSegStride
+    tOff aenv 3 900 0 st
 
 /-- ★ `windowE` at the loaded arguments IS the fold's body — `windowBody (qromXE …)`, by `rfl`.
 
@@ -129,10 +130,13 @@ noncomputable def ldCfg (aenv : ArrEnv) (tOff : Nat) (k : Nat) (st : Nat → Boo
 `prog ⨾ rwAdder ⨾ unlkAt`, so the two names denote one term.  Recorded because the value theorem is
 stated about the first and the fold rule about the second. -/
 theorem ldWindowE_is_the_fold_body (tOffE : GExpr) :
-    windowE 5 2 2 3 9 ldAddrBaseE ldAncBaseE tOffE (.lit 900) 3 0
-        (.lit 5) (.lit 2) (.lit 2) (.lit 3) (.lit 9) (.lit 3) ldPpLowE ldPpHighE
-      = windowBody (qromXE 5 2 2 3 9 ldAddrBaseE ldAncBaseE tOffE 3 (.lit 900) 0)
-          (.lit 5) (.lit 2) (.lit 2) (.lit 3) (.lit 9) (.lit 3) ldAddrBaseE ldPpLowE ldPpHighE :=
+    windowE 5 shipPosBase shipPosStride shipSegLen shipSegStride ldAddrBaseE ldAncBaseE tOffE
+        (.lit 900) 3 0 (.lit 5) (.lit shipPosBase) (.lit shipPosStride) (.lit shipSegLen)
+        (.lit shipSegStride) (.lit 3) ldPpLowE ldPpHighE
+      = windowBody (qromXE 5 shipPosBase shipPosStride shipSegLen shipSegStride ldAddrBaseE ldAncBaseE
+            tOffE 3 (.lit 900) 0)
+          (.lit 5) (.lit shipPosBase) (.lit shipPosStride) (.lit shipSegLen) (.lit shipSegStride)
+          (.lit 3) ldAddrBaseE ldPpLowE ldPpHighE tOffE :=
   rfl
 
 /-! ## §2. ★★★★★ THE PER-WINDOW VALUE STEP — `hstep`, at the loaded layout
@@ -174,40 +178,41 @@ theorem ldWindow_adds (aenv : ArrEnv) (tOffE : GExpr)
     (hcfg : c = cfgOf 5
         (ldAddrBaseE.eval (("k", 0 + k) :: rwEnvOf 6 3 (3 + 1) 0) aenv)
         (ldAncBaseE.eval (("k", 0 + k) :: rwEnvOf 6 3 (3 + 1) 0) aenv)
-        2 2 3 9 (tOffE.eval (("k", 0 + k) :: rwEnvOf 6 3 (3 + 1) 0) aenv) aenv 3
+        shipPosBase shipPosStride shipSegLen shipSegStride
+        (tOffE.eval (("k", 0 + k) :: rwEnvOf 6 3 (3 + 1) 0) aenv) aenv 3
         ((GExpr.lit 900).eval (("k", 0 + k) :: rwEnvOf 6 3 (3 + 1) 0) aenv) 0 c.st)
     (hs : t.1 = c.st)
-    (HL : LaPre c 6 3 0)
-    (hready : FormalRV.Shor.ProgramAdapters.GE2021RunwayCertificate.IterReadyAt 3 0
-      (pieceCount 6 3) c.st)
+    (HL : LaPre c 6 3 (3 + 1) 0)
+    (hready : FormalRV.Shor.ProgramAdapters.GE2021RunwayCertificate.relocIterReadyAt (3 + 1) 0
+      (0 + pieceCount 6 3 * (3 + 1)) (pieceCount 6 3) c.st)
     (hno : ∀ m, m < pieceCount 6 3 →
-      FormalRV.Arithmetic.ObliviousRunwayAdder.RunwayAdderFunctional.segReg 3 m
-          (fun i => EGate.applyNat c.impl c.st (i + 0))
-        + 1 * decodeReg (cuccaroAdder.addendIdx
-            (FormalRV.Arithmetic.ObliviousRunwayAdder.RunwayAdderFunctional.segBase 3 m)) 3
-            (fun i => EGate.applyNat c.impl c.st (i + 0))
-        < 2 ^ (3 + 1))
+      FormalRV.Shor.ProgramAdapters.GE2021RunwayCertificate.relocSegRegAt (3 + 1) 0 m (EGate.applyNat c.impl c.st)
+          + FormalRV.Shor.ProgramAdapters.GE2021RunwayCertificate.relocSegAddendAt (3 + 1) (0 + pieceCount 6 3 * (3 + 1)) m
+              (EGate.applyNat c.impl c.st)
+          < 2 ^ (3 + 1))
     (haug_lt : ∀ m i', m < pieceCount 6 3 → i' < 3 + 1 →
-      cuccaroAdder.augendIdx
-          (FormalRV.Arithmetic.ObliviousRunwayAdder.RunwayAdderFunctional.segBase 3 m) i' + 0
+      FormalRV.Shor.ProgramAdapters.GE2021RunwayCertificate.rwAccBase (3 + 1) 0 m + i'
         < ldAddrBaseE.eval (("k", 0 + k) :: rwEnvOf 6 3 (3 + 1) 0) [])
     (haug_ne : ∀ m i' j, m < pieceCount 6 3 → i' < 3 + 1 →
       j < (GExpr.lit 5).eval (("k", 0 + k) :: rwEnvOf 6 3 (3 + 1) 0) aenv →
-      cuccaroAdder.augendIdx
-          (FormalRV.Arithmetic.ObliviousRunwayAdder.RunwayAdderFunctional.segBase 3 m) i' + 0
+      FormalRV.Shor.ProgramAdapters.GE2021RunwayCertificate.rwAccBase (3 + 1) 0 m + i'
         ≠ FormalRV.Shor.ProgramAdapters.GE2021UnlookupWorkspace.wAt
-            (("k", 0 + k) :: rwEnvOf 6 3 (3 + 1) 0) aenv (.lit 2) (.lit 2) (.lit 3) (.lit 9) j) :
-    FormalRV.Arithmetic.ObliviousRunwayAdder.RunwayAdderContiguous.contiguousDecode 3
-        (pieceCount 6 3)
-        (fun i => (Circ.denote (("k", 0 + k) :: rwEnvOf 6 3 (3 + 1) 0) aenv
-          (windowBody (qromXE 5 2 2 3 9 ldAddrBaseE ldAncBaseE tOffE 3 (.lit 900) 0)
-            (.lit 5) (.lit 2) (.lit 2) (.lit 3) (.lit 9) (.lit 3) ldAddrBaseE ldPpLowE ldPpHighE)
-          t).1 (i + 0))
-      = FormalRV.Arithmetic.ObliviousRunwayAdder.RunwayAdderContiguous.contiguousDecode 3
-          (pieceCount 6 3) (fun i => c.st (i + 0)) + c.word % 2 ^ c.W := by
+            (("k", 0 + k) :: rwEnvOf 6 3 (3 + 1) 0) aenv (.lit shipPosBase) (.lit shipPosStride)
+            (.lit shipSegLen) (.lit shipSegStride) j) :
+    FormalRV.Shor.ProgramAdapters.GE2021RunwayCertificate.relocContigDecode (3 + 1) 0 (pieceCount 6 3)
+          ((Circ.denote (("k", 0 + k) :: rwEnvOf 6 3 (3 + 1) 0) aenv
+          (windowBody (qromXE 5 shipPosBase shipPosStride shipSegLen shipSegStride ldAddrBaseE
+              ldAncBaseE tOffE 3 (.lit 900) 0)
+            (.lit 5) (.lit shipPosBase) (.lit shipPosStride) (.lit shipSegLen)
+            (.lit shipSegStride) (.lit 3) ldAddrBaseE ldPpLowE ldPpHighE tOffE)
+          t).1)
+      = FormalRV.Shor.ProgramAdapters.GE2021RunwayCertificate.relocContigDecode (3 + 1) 0 (pieceCount 6 3)
+          (c.st) + c.word % 2 ^ c.W := by
   rw [← ldWindowE_is_the_fold_body tOffE]
-  exact windowE_value_at _ aenv 5 2 2 3 9 3 0 ldAddrBaseE ldAncBaseE tOffE (.lit 900)
-    (.lit 5) (.lit 2) (.lit 2) (.lit 3) (.lit 9) (.lit 3) ldPpLowE ldPpHighE
+  exact windowE_value_at _ aenv 5 shipPosBase shipPosStride shipSegLen shipSegStride 3 0
+    ldAddrBaseE ldAncBaseE tOffE (.lit 900)
+    (.lit 5) (.lit shipPosBase) (.lit shipPosStride) (.lit shipSegLen) (.lit shipSegStride)
+    (.lit 3) ldPpLowE ldPpHighE
     6 3 0 c hjt (by decide) (by decide) hcfg HL
     ((ldWindowArgs (0 + k) 0 tOffE hjt).pp) (fun f => rfl) t hs hready hno haug_lt haug_ne
 
@@ -248,25 +253,30 @@ theorem ldOnePass_accumulates (aenv : ArrEnv) (tOffE : GExpr)
     (addrVal : Nat → Nat → Bool)
     (hstep : ∀ (t : DState) (k : Nat), k < 2 →
       WindowInv 5 3 2 6 3 0 18 64 900 shipPos ldAddrBase ldAncBase addrVal t →
-      FormalRV.Arithmetic.ObliviousRunwayAdder.RunwayAdderContiguous.contiguousDecode 3 (6 / 3)
-          (fun i => (Circ.denote (("k", 0 + k) :: rwEnvOf 6 3 (3 + 1) 0) aenv
-            (windowBody (qromXE 5 2 2 3 9 ldAddrBaseE ldAncBaseE tOffE 3 (.lit 900) 0)
-              (.lit 5) (.lit 2) (.lit 2) (.lit 3) (.lit 9) (.lit 3) ldAddrBaseE ldPpLowE ldPpHighE)
-            t).1 (i + 0))
-        = FormalRV.Arithmetic.ObliviousRunwayAdder.RunwayAdderContiguous.contiguousDecode 3 (6 / 3)
-            (fun i => t.1 (i + 0)) + word k) :
+      FormalRV.Shor.ProgramAdapters.GE2021RunwayCertificate.relocContigDecode (3 + 1) 0 (6 / 3)
+          ((Circ.denote (("k", 0 + k) :: rwEnvOf 6 3 (3 + 1) 0) aenv
+            (windowBody (qromXE 5 shipPosBase shipPosStride shipSegLen shipSegStride ldAddrBaseE
+                ldAncBaseE tOffE 3 (.lit 900) 0)
+              (.lit 5) (.lit shipPosBase) (.lit shipPosStride) (.lit shipSegLen)
+              (.lit shipSegStride) (.lit 3) ldAddrBaseE ldPpLowE ldPpHighE tOffE)
+            t).1)
+        = FormalRV.Shor.ProgramAdapters.GE2021RunwayCertificate.relocContigDecode (3 + 1) 0 (6 / 3)
+          (t.1) + word k) :
     ∀ (s : DState),
       WindowInv 5 3 2 6 3 0 18 64 900 shipPos ldAddrBase ldAncBase addrVal s →
-      FormalRV.Arithmetic.ObliviousRunwayAdder.RunwayAdderContiguous.contiguousDecode 3 (6 / 3)
-          (fun i => (Circ.denote (rwEnvOf 6 3 (3 + 1) 0) aenv
+      FormalRV.Shor.ProgramAdapters.GE2021RunwayCertificate.relocContigDecode (3 + 1) 0 (6 / 3)
+          ((Circ.denote (rwEnvOf 6 3 (3 + 1) 0) aenv
             (FormalRV.Shor.ProgramAdapters.GE2021FoldBodies.mulAddFold (.lit 2)
-              (windowBody (qromXE 5 2 2 3 9 ldAddrBaseE ldAncBaseE tOffE 3 (.lit 900) 0)
-                (.lit 5) (.lit 2) (.lit 2) (.lit 3) (.lit 9) (.lit 3) ldAddrBaseE ldPpLowE
-                ldPpHighE)) s).1 (i + 0))
-        = FormalRV.Arithmetic.ObliviousRunwayAdder.RunwayAdderContiguous.contiguousDecode 3 (6 / 3)
-            (fun i => s.1 (i + 0)) + (((List.range 2).map word).sum) :=
-  onePass_accumulates_of_windowInv_lt 6 3 0 5 3 2 6 3 18 64 900 0 aenv (.lit 2) 2 2 3 9
-    (.lit 5) (.lit 2) (.lit 2) (.lit 3) (.lit 9) (.lit 3) ldAddrBaseE ldAncBaseE tOffE ldPpLowE
+              (windowBody (qromXE 5 shipPosBase shipPosStride shipSegLen shipSegStride ldAddrBaseE
+                  ldAncBaseE tOffE 3 (.lit 900) 0)
+                (.lit 5) (.lit shipPosBase) (.lit shipPosStride) (.lit shipSegLen)
+                (.lit shipSegStride) (.lit 3) ldAddrBaseE ldPpLowE ldPpHighE tOffE)) s).1)
+        = FormalRV.Shor.ProgramAdapters.GE2021RunwayCertificate.relocContigDecode (3 + 1) 0 (6 / 3)
+          (s.1) + (((List.range 2).map word).sum) :=
+  onePass_accumulates_of_windowInv_lt 6 3 0 5 3 2 6 3 18 64 900 0 aenv (.lit 2)
+    shipPosBase shipPosStride shipSegLen shipSegStride
+    (.lit 5) (.lit shipPosBase) (.lit shipPosStride) (.lit shipSegLen) (.lit shipSegStride)
+    (.lit 3) ldAddrBaseE ldAncBaseE tOffE ldPpLowE
     ldPpHighE (.lit 900) shipPos ldAddrBase ldAncBase addrVal word
     shipped_WindowDict
     (fun k _ => ldWindowArgs (0 + k) 0 tOffE hjt)
@@ -308,23 +318,33 @@ control misses every window's ancilla block by a modular accident, not by a marg
 
 /-- The word-position family, at the loaded configuration's own numerals.
 
-⚠ Proved by rewriting the three closed atoms rather than by `rfl`: `shipPos` reads its parameters out
+⚠ Proved by rewriting the four closed atoms rather than by `rfl`: `shipPos` reads its parameters out
 of `shipEnv`, and a `GExpr.eval` under a symbolic `j` sits inside `Nat.div`/`Nat.mul`, where the
-unifier does not reduce it — the same trap `PassValueLoaded.ldLoad_is_program_anchored` documents. -/
-theorem shipPos_at (j : Nat) : shipPos j = posSeg 2 9 2 3 j := by
-  have h1 : FormalRV.Shor.ProgramAdapters.GE2021FoldPreservation.shipPosBase = 2 := rfl
-  have h2 : FormalRV.Shor.ProgramAdapters.GE2021FoldPreservation.shipSegStride = 9 := rfl
+unifier does not reduce it — the same trap `PassValueLoaded.ldLoad_is_program_anchored` documents.
+
+⚠⚠ **RE-KEYED BY THE CONTIGUOUS RELAYOUT, AND THIS IS WHERE IT BIT.**  The numerals were
+`posSeg 2 9 2 3` — the INTERLEAVED family `{2,4,6,11,13}` — and the four `have`s below were `rfl`
+against them.  Under the contiguous map `shipPosBase = 8`, `shipSegStride = 5`, `shipPosStride = 1`,
+so the family is `{8,9,10,13,14}` and the old `rfl`s are FALSE.  A fourth atom appears because
+`shipPos` no longer inlines its stride. -/
+theorem shipPos_at (j : Nat) : shipPos j = posSeg 8 5 1 3 j := by
+  have h1 : FormalRV.Shor.ProgramAdapters.GE2021FoldPreservation.shipPosBase = 8 := rfl
+  have h2 : FormalRV.Shor.ProgramAdapters.GE2021FoldPreservation.shipSegStride = 5 := rfl
   have h3 : FormalRV.Shor.ProgramAdapters.GE2021FoldPreservation.shipSegLen = 3 := rfl
-  simp only [FormalRV.Shor.ProgramAdapters.GE2021FoldPreservation.shipPos, h1, h2, h3]
+  have h4 : FormalRV.Shor.ProgramAdapters.GE2021FoldPreservation.shipPosStride = 1 := rfl
+  simp only [FormalRV.Shor.ProgramAdapters.GE2021FoldPreservation.shipPos, h1, h2, h3, h4]
 
 /-- The loaded configuration's word positions, as a closed family.  ⚠ Separated out because `decide`
 refuses a goal mentioning `aenv`/`tOff`/`k`/`st`, even when those cannot affect the value. -/
 theorem ldCfg_pos (aenv : ArrEnv) (tOff : Nat) (k : Nat) (st : Nat → Bool) (j : Nat) :
-    (ldCfg aenv tOff k st).pos j = posSeg 2 9 2 3 j := rfl
+    (ldCfg aenv tOff k st).pos j = posSeg 8 5 1 3 j := rfl
 
-/-- The five word positions top out at `13` — the interval fact every separation field below uses. -/
-theorem ldPos_le (j : Nat) (hj : j < 5) : posSeg 2 9 2 3 j ≤ 13 := by
-  interval_cases j <;> decide
+/-- The five word positions run from `8` to `14` — the interval fact every separation field below
+uses.  ⚠ Two-sided now: under the interleaved map the word register started at `2` and only the upper
+bound mattered; the contiguous one starts at `8`, ABOVE the accumulator band `[0,8)`, and §2c's
+augend separation needs the lower bound. -/
+theorem ldPos_le (j : Nat) (hj : j < 5) : 8 ≤ posSeg 8 5 1 3 j ∧ posSeg 8 5 1 3 j ≤ 14 := by
+  interval_cases j <;> exact ⟨by decide, by decide⟩
 
 /-- **★★★★★ `CfgGeom` AT THE LOADED CONFIGURATION, at EVERY window.**
 
@@ -332,15 +352,15 @@ The thirteen layout obligations of `LaPre`, discharged from the loaded numerals 
 window index bound.  ∀-`k`: unlike `WindowGeom`, no field of `CfgGeom` mentions the sub-tree control's
 position relative to a power-product base, so none of them fails at `k = 71`. -/
 theorem ldCfgGeom (aenv : ArrEnv) (tOff : Nat) (k : Nat) (st : Nat → Bool) :
-    CfgGeom (ldCfg aenv tOff k st) 6 3 0 where
-  layout := by show SegLayoutOK 5 2 3 9; decide
+    CfgGeom (ldCfg aenv tOff k st) 6 3 4 0 where
+  layout := by show SegLayoutOK 5 1 3 5; decide
   anc_out := by
     intro i j hi hj
     have hW : (ldCfg aenv tOff k st).W = 5 := rfl
     have ha : (ldCfg aenv tOff k st).ancBase = 40 + k * 12 + 3 := rfl
     rw [hW] at hj
     rw [ha, ldCfg_pos]
-    have hb := ldPos_le j hj
+    have hb := (ldPos_le j hj).2
     omega
   anc_addr := by
     intro i i' hi hi'
@@ -356,7 +376,7 @@ theorem ldCfgGeom (aenv : ArrEnv) (tOff : Nat) (k : Nat) (st : Nat → Bool) :
     have hb : (ldCfg aenv tOff k st).addrBase = 40 + k * 12 := rfl
     rw [hW] at hj
     rw [hb, ldCfg_pos]
-    have hp := ldPos_le j hj
+    have hp := (ldPos_le j hj).2
     omega
   ctrl_out := by
     intro j hj
@@ -364,7 +384,7 @@ theorem ldCfgGeom (aenv : ArrEnv) (tOff : Nat) (k : Nat) (st : Nat → Bool) :
     have hc : (ldCfg aenv tOff k st).ctrl = 900 := rfl
     rw [hW] at hj
     rw [hc, ldCfg_pos]
-    have hp := ldPos_le j hj
+    have hp := (ldPos_le j hj).2
     omega
   ctrl_anc := by
     -- ★ the modular field: `12k + i = 857` is unsolvable for `i < 3` because `857 % 12 = 5`
@@ -379,16 +399,34 @@ theorem ldCfgGeom (aenv : ArrEnv) (tOff : Nat) (k : Nat) (st : Nat → Bool) :
   seg_stride := rfl
   pos_stride := rfl
   seg_len := rfl
+  seg_fits := by decide
   w_le := by
     show (5 : Nat) ≤ FormalRV.Shor.ProgramAdapters.GE2021RunwayCertificate.pieceCount 6 3 * 3
     decide
+  -- ⚠ RE-KEYED: the accumulator band is `[q, q + pc·pieceLen)`, i.e. `rwAccBase 4 0 mm + o`
+  -- (`{0..7}`), not the interleaved `q + segBase 3 mm + o` (`{0..17}` with holes).
   anc_out_acc := by
     intro i mm o hi mmlt ho
     have hd : (ldCfg aenv tOff k st).d = 3 := rfl
     have ha : (ldCfg aenv tOff k st).ancBase = 40 + k * 12 + 3 := rfl
     have hpc : FormalRV.Shor.ProgramAdapters.GE2021RunwayCertificate.pieceCount 6 3 = 2 := rfl
-    have hsb : FormalRV.Arithmetic.ObliviousRunwayAdder.RunwayAdderFunctional.segBase 3 mm
-        = mm * 9 := rfl
+    have hsb : FormalRV.Shor.ProgramAdapters.GE2021RunwayCertificate.rwAccBase 4 0 mm = mm * 4 := by
+      simp only [FormalRV.Shor.ProgramAdapters.GE2021RunwayCertificate.rwAccBase]; omega
+    rw [hd] at hi
+    rw [hpc] at mmlt
+    rw [ha, hsb]
+    omega
+  -- ★ THE FIELD THE SPLIT ADDED: under the contiguous map the addend band `[A, A + pc·(pieceLen+1))`
+  -- is a SEPARATE interval from the accumulator's, so `LaPre` asks about it separately.
+  anc_out_add := by
+    intro i mm o hi mmlt ho
+    have hd : (ldCfg aenv tOff k st).d = 3 := rfl
+    have ha : (ldCfg aenv tOff k st).ancBase = 40 + k * 12 + 3 := rfl
+    have hpc : FormalRV.Shor.ProgramAdapters.GE2021RunwayCertificate.pieceCount 6 3 = 2 := rfl
+    have hsb : FormalRV.Shor.ProgramAdapters.GE2021RunwayCertificate.rwAddBase 4
+        (0 + FormalRV.Shor.ProgramAdapters.GE2021RunwayCertificate.pieceCount 6 3 * 4) mm
+        = 8 + mm * 5 := by
+      simp only [FormalRV.Shor.ProgramAdapters.GE2021RunwayCertificate.rwAddBase, hpc]
     rw [hd] at hi
     rw [hpc] at mmlt
     rw [ha, hsb]
@@ -419,7 +457,7 @@ state where `Fold/RunwayHeadroom` sites it. -/
 theorem ldLaPre (aenv : ArrEnv) (tOff : Nat) (k : Nat) (t : DState)
     (addrVal : Nat → Nat → Bool) (hk : k < 2)
     (I : WindowInv 5 3 2 6 3 0 18 64 900 shipPos ldAddrBase ldAncBase addrVal t) :
-    LaPre (ldCfg aenv tOff k t.1) 6 3 0 :=
+    LaPre (ldCfg aenv tOff k t.1) 6 3 (3 + 1) 0 :=
   LaPre_of_WindowInv (ldCfg aenv tOff k t.1) 6 3 0 5 3 2 6 k 18 64 900
     shipPos ldAddrBase ldAncBase addrVal t (by decide) hk (by decide)
     (ldCfgGeom aenv tOff k t.1) (ldCfgAt aenv tOff k t) I
@@ -495,32 +533,31 @@ theorem ldWindow_adds_in_hstep_shape (aenv : ArrEnv) (tOffE : GExpr)
     (hk : k < 2)
     (I : WindowInv 5 3 2 6 3 0 18 64 900 shipPos ldAddrBase ldAncBase addrVal t)
     (hno : ∀ m, m < pieceCount 6 3 →
-      FormalRV.Arithmetic.ObliviousRunwayAdder.RunwayAdderFunctional.segReg 3 m
-          (fun i => EGate.applyNat (ldCfgAtWindow aenv tOffE k t).impl
-            (ldCfgAtWindow aenv tOffE k t).st (i + 0))
-        + 1 * decodeReg (cuccaroAdder.addendIdx
-            (FormalRV.Arithmetic.ObliviousRunwayAdder.RunwayAdderFunctional.segBase 3 m)) 3
-            (fun i => EGate.applyNat (ldCfgAtWindow aenv tOffE k t).impl
-              (ldCfgAtWindow aenv tOffE k t).st (i + 0))
+      FormalRV.Shor.ProgramAdapters.GE2021RunwayCertificate.relocSegRegAt (3 + 1) 0 m
+          (EGate.applyNat (ldCfgAtWindow aenv tOffE k t).impl
+              (ldCfgAtWindow aenv tOffE k t).st)
+          + FormalRV.Shor.ProgramAdapters.GE2021RunwayCertificate.relocSegAddendAt (3 + 1) (0 + pieceCount 6 3 * (3 + 1)) m
+              (EGate.applyNat (ldCfgAtWindow aenv tOffE k t).impl
+              (ldCfgAtWindow aenv tOffE k t).st)
         < 2 ^ (3 + 1))
     (haug_lt : ∀ m i', m < pieceCount 6 3 → i' < 3 + 1 →
-      cuccaroAdder.augendIdx
-          (FormalRV.Arithmetic.ObliviousRunwayAdder.RunwayAdderFunctional.segBase 3 m) i' + 0
+      FormalRV.Shor.ProgramAdapters.GE2021RunwayCertificate.rwAccBase (3 + 1) 0 m + i'
         < ldAddrBaseE.eval (("k", 0 + k) :: rwEnvOf 6 3 (3 + 1) 0) [])
     (haug_ne : ∀ m i' j, m < pieceCount 6 3 → i' < 3 + 1 →
       j < (GExpr.lit 5).eval (("k", 0 + k) :: rwEnvOf 6 3 (3 + 1) 0) aenv →
-      cuccaroAdder.augendIdx
-          (FormalRV.Arithmetic.ObliviousRunwayAdder.RunwayAdderFunctional.segBase 3 m) i' + 0
+      FormalRV.Shor.ProgramAdapters.GE2021RunwayCertificate.rwAccBase (3 + 1) 0 m + i'
         ≠ FormalRV.Shor.ProgramAdapters.GE2021UnlookupWorkspace.wAt
-            (("k", 0 + k) :: rwEnvOf 6 3 (3 + 1) 0) aenv (.lit 2) (.lit 2) (.lit 3) (.lit 9) j) :
-    FormalRV.Arithmetic.ObliviousRunwayAdder.RunwayAdderContiguous.contiguousDecode 3
-        (pieceCount 6 3)
-        (fun i => (Circ.denote (("k", 0 + k) :: rwEnvOf 6 3 (3 + 1) 0) aenv
-          (windowBody (qromXE 5 2 2 3 9 ldAddrBaseE ldAncBaseE tOffE 3 (.lit 900) 0)
-            (.lit 5) (.lit 2) (.lit 2) (.lit 3) (.lit 9) (.lit 3) ldAddrBaseE ldPpLowE ldPpHighE)
-          t).1 (i + 0))
-      = FormalRV.Arithmetic.ObliviousRunwayAdder.RunwayAdderContiguous.contiguousDecode 3
-          (pieceCount 6 3) (fun i => t.1 (i + 0))
+            (("k", 0 + k) :: rwEnvOf 6 3 (3 + 1) 0) aenv (.lit shipPosBase) (.lit shipPosStride)
+            (.lit shipSegLen) (.lit shipSegStride) j) :
+    FormalRV.Shor.ProgramAdapters.GE2021RunwayCertificate.relocContigDecode (3 + 1) 0 (pieceCount 6 3)
+          ((Circ.denote (("k", 0 + k) :: rwEnvOf 6 3 (3 + 1) 0) aenv
+          (windowBody (qromXE 5 shipPosBase shipPosStride shipSegLen shipSegStride ldAddrBaseE
+              ldAncBaseE tOffE 3 (.lit 900) 0)
+            (.lit 5) (.lit shipPosBase) (.lit shipPosStride) (.lit shipSegLen)
+            (.lit shipSegStride) (.lit 3) ldAddrBaseE ldPpLowE ldPpHighE tOffE)
+          t).1)
+      = FormalRV.Shor.ProgramAdapters.GE2021RunwayCertificate.relocContigDecode (3 + 1) 0 (pieceCount 6 3)
+          (t.1)
         + ldWordOf aenv (tOffE.eval (("k", 0 + k) :: rwEnvOf 6 3 (3 + 1) 0) aenv) addrVal (0 + k) := by
   have hstep := ldWindow_adds aenv tOffE hjt k t (ldCfgAtWindow aenv tOffE k t) rfl rfl
     (ldLaPre aenv (tOffE.eval (("k", 0 + k) :: rwEnvOf 6 3 (3 + 1) 0) aenv) (0 + k) t addrVal
@@ -534,24 +571,27 @@ theorem ldWindow_adds_in_hstep_shape (aenv : ArrEnv) (tOffE : GExpr)
 /-! ## §2c. THE TWO MECHANICAL RESIDUALS, DISCHARGED — leaving exactly ONE
 
 `haug_lt` and `haug_ne` say the carry-runway adder's AUGEND wires miss the address zone and miss the
-word register.  At the loaded layout the augend wires are `segBase 3 m + 2i' + 1` for `m < 2`,
-`i' < 4` — that is `{1,3,5,7} ∪ {10,12,14,16}` — against an address zone starting at `40` and word
-positions `{2,4,6,11,13}`.  Both are finite checks, and neither is an assumption anyone should carry. -/
+word register.  ⚠ RE-KEYED BY THE CONTIGUOUS RELAYOUT: the augend wires are `rwAccBase 4 0 m + i'`
+for `m < 2`, `i' < 4` — that is `{0,1,2,3} ∪ {4,5,6,7}`, the whole band `[0,8)` — against an address
+zone starting at `40` and word positions `{8,9,10,13,14}`.  They were the interleaved
+`segBase 3 m + 2i' + 1 = {1,3,5,7} ∪ {10,12,14,16}` against `{2,4,6,11,13}`.
+
+★ Note what the relayout did to `haug_ne`: the two families used to INTERLEAVE, so it was a
+parity/exhaustion argument.  Contiguously the augend band ends at `7` and the word register starts at
+`8`, so it is now a half-space fact — the exhaustive check is kept anyway (see the lemma). -/
 
 /-- **★★★ THE AUGEND WIRES ARE BELOW THE ADDRESS ZONE**, at every window.  Interval arithmetic:
 the augend tops out at `16`, the address zone starts at `40 + 12k`. -/
 theorem ldHaugLt (k : Nat) :
     ∀ m i', m < pieceCount 6 3 → i' < 3 + 1 →
-      cuccaroAdder.augendIdx
-          (FormalRV.Arithmetic.ObliviousRunwayAdder.RunwayAdderFunctional.segBase 3 m) i' + 0
+      FormalRV.Shor.ProgramAdapters.GE2021RunwayCertificate.rwAccBase (3 + 1) 0 m + i'
         < ldAddrBaseE.eval (("k", 0 + k) :: rwEnvOf 6 3 (3 + 1) 0) [] := by
   intro m i' hm hi
   have hpc : pieceCount 6 3 = 2 := rfl
   rw [hpc] at hm
   rw [ldAddrBaseE_at (0 + k) (rwEnvOf 6 3 (3 + 1) 0) []]
-  have hidx : cuccaroAdder.augendIdx
-      (FormalRV.Arithmetic.ObliviousRunwayAdder.RunwayAdderFunctional.segBase 3 m) i'
-      = m * 9 + 2 * i' + 1 := rfl
+  have hidx : FormalRV.Shor.ProgramAdapters.GE2021RunwayCertificate.rwAccBase (3 + 1) 0 m + i' = m * 4 + i' := by
+    simp only [FormalRV.Shor.ProgramAdapters.GE2021RunwayCertificate.rwAccBase]; omega
   rw [hidx]
   omega
 
@@ -563,21 +603,23 @@ after the two families are put in closed form rather than `omega`. -/
 theorem ldHaugNe (aenv : ArrEnv) (k : Nat) :
     ∀ m i' j, m < pieceCount 6 3 → i' < 3 + 1 →
       j < (GExpr.lit 5).eval (("k", 0 + k) :: rwEnvOf 6 3 (3 + 1) 0) aenv →
-      cuccaroAdder.augendIdx
-          (FormalRV.Arithmetic.ObliviousRunwayAdder.RunwayAdderFunctional.segBase 3 m) i' + 0
+      FormalRV.Shor.ProgramAdapters.GE2021RunwayCertificate.rwAccBase (3 + 1) 0 m + i'
         ≠ FormalRV.Shor.ProgramAdapters.GE2021UnlookupWorkspace.wAt
-            (("k", 0 + k) :: rwEnvOf 6 3 (3 + 1) 0) aenv (.lit 2) (.lit 2) (.lit 3) (.lit 9) j := by
+            (("k", 0 + k) :: rwEnvOf 6 3 (3 + 1) 0) aenv (.lit shipPosBase) (.lit shipPosStride)
+            (.lit shipSegLen) (.lit shipSegStride) j := by
   intro m i' j hm hi hj
   have hpc : pieceCount 6 3 = 2 := rfl
   rw [hpc] at hm
   have hj5 : j < 5 := hj
   rw [FormalRV.Shor.ProgramAdapters.GE2021LookupAddWorkspace.wAt_eq_posSeg
-    (("k", 0 + k) :: rwEnvOf 6 3 (3 + 1) 0) aenv (.lit 2) (.lit 2) (.lit 3) (.lit 9)
-    2 2 3 9 j rfl rfl rfl rfl]
-  have hidx : cuccaroAdder.augendIdx
-      (FormalRV.Arithmetic.ObliviousRunwayAdder.RunwayAdderFunctional.segBase 3 m) i'
-      = m * 9 + 2 * i' + 1 := rfl
+    (("k", 0 + k) :: rwEnvOf 6 3 (3 + 1) 0) aenv (.lit shipPosBase) (.lit shipPosStride) (.lit shipSegLen)
+    (.lit shipSegStride) shipPosBase shipPosStride shipSegLen shipSegStride j rfl rfl rfl rfl]
+  have hidx : FormalRV.Shor.ProgramAdapters.GE2021RunwayCertificate.rwAccBase (3 + 1) 0 m + i' = m * 4 + i' := by
+    simp only [FormalRV.Shor.ProgramAdapters.GE2021RunwayCertificate.rwAccBase]; omega
   rw [hidx]
+  -- ★ Under the contiguous map this became an INTERVAL fact — the augend band is `{0..7}` and the
+  -- word register starts at `8` — but the exhaustive check is kept: it is the same cost and it does
+  -- not silently start passing for a new reason if the two bands ever move back together.
   interval_cases m <;> interval_cases i' <;> interval_cases j <;> decide
 
 /-- **★★★★★ `hstep` REDUCED TO EXACTLY ONE OBLIGATION.**
@@ -595,22 +637,22 @@ theorem ldWindow_adds_of_windowInv (aenv : ArrEnv) (tOffE : GExpr)
     (hk : k < 2)
     (I : WindowInv 5 3 2 6 3 0 18 64 900 shipPos ldAddrBase ldAncBase addrVal t)
     (hno : ∀ m, m < pieceCount 6 3 →
-      FormalRV.Arithmetic.ObliviousRunwayAdder.RunwayAdderFunctional.segReg 3 m
-          (fun i => EGate.applyNat (ldCfgAtWindow aenv tOffE k t).impl
-            (ldCfgAtWindow aenv tOffE k t).st (i + 0))
-        + 1 * decodeReg (cuccaroAdder.addendIdx
-            (FormalRV.Arithmetic.ObliviousRunwayAdder.RunwayAdderFunctional.segBase 3 m)) 3
-            (fun i => EGate.applyNat (ldCfgAtWindow aenv tOffE k t).impl
-              (ldCfgAtWindow aenv tOffE k t).st (i + 0))
+      FormalRV.Shor.ProgramAdapters.GE2021RunwayCertificate.relocSegRegAt (3 + 1) 0 m
+          (EGate.applyNat (ldCfgAtWindow aenv tOffE k t).impl
+              (ldCfgAtWindow aenv tOffE k t).st)
+          + FormalRV.Shor.ProgramAdapters.GE2021RunwayCertificate.relocSegAddendAt (3 + 1) (0 + pieceCount 6 3 * (3 + 1)) m
+              (EGate.applyNat (ldCfgAtWindow aenv tOffE k t).impl
+              (ldCfgAtWindow aenv tOffE k t).st)
         < 2 ^ (3 + 1)) :
-    FormalRV.Arithmetic.ObliviousRunwayAdder.RunwayAdderContiguous.contiguousDecode 3
-        (pieceCount 6 3)
-        (fun i => (Circ.denote (("k", 0 + k) :: rwEnvOf 6 3 (3 + 1) 0) aenv
-          (windowBody (qromXE 5 2 2 3 9 ldAddrBaseE ldAncBaseE tOffE 3 (.lit 900) 0)
-            (.lit 5) (.lit 2) (.lit 2) (.lit 3) (.lit 9) (.lit 3) ldAddrBaseE ldPpLowE ldPpHighE)
-          t).1 (i + 0))
-      = FormalRV.Arithmetic.ObliviousRunwayAdder.RunwayAdderContiguous.contiguousDecode 3
-          (pieceCount 6 3) (fun i => t.1 (i + 0))
+    FormalRV.Shor.ProgramAdapters.GE2021RunwayCertificate.relocContigDecode (3 + 1) 0 (pieceCount 6 3)
+          ((Circ.denote (("k", 0 + k) :: rwEnvOf 6 3 (3 + 1) 0) aenv
+          (windowBody (qromXE 5 shipPosBase shipPosStride shipSegLen shipSegStride ldAddrBaseE
+              ldAncBaseE tOffE 3 (.lit 900) 0)
+            (.lit 5) (.lit shipPosBase) (.lit shipPosStride) (.lit shipSegLen)
+            (.lit shipSegStride) (.lit 3) ldAddrBaseE ldPpLowE ldPpHighE tOffE)
+          t).1)
+      = FormalRV.Shor.ProgramAdapters.GE2021RunwayCertificate.relocContigDecode (3 + 1) 0 (pieceCount 6 3)
+          (t.1)
         + ldWordOf aenv (tOffE.eval (("k", 0 + k) :: rwEnvOf 6 3 (3 + 1) 0) aenv) addrVal (0 + k) :=
   ldWindow_adds_in_hstep_shape aenv tOffE hjt k t addrVal hk I hno (ldHaugLt k) (ldHaugNe aenv k)
 
@@ -641,24 +683,24 @@ theorem ldOnePass_accumulates_of_hno (aenv : ArrEnv) (tOffE : GExpr)
     (hno : ∀ (t : DState) (k : Nat), k < 2 →
       WindowInv 5 3 2 6 3 0 18 64 900 shipPos ldAddrBase ldAncBase addrVal t →
       ∀ m, m < pieceCount 6 3 →
-        FormalRV.Arithmetic.ObliviousRunwayAdder.RunwayAdderFunctional.segReg 3 m
-            (fun i => EGate.applyNat (ldCfgAtWindow aenv tOffE k t).impl
-              (ldCfgAtWindow aenv tOffE k t).st (i + 0))
-          + 1 * decodeReg (cuccaroAdder.addendIdx
-              (FormalRV.Arithmetic.ObliviousRunwayAdder.RunwayAdderFunctional.segBase 3 m)) 3
-              (fun i => EGate.applyNat (ldCfgAtWindow aenv tOffE k t).impl
-                (ldCfgAtWindow aenv tOffE k t).st (i + 0))
+        FormalRV.Shor.ProgramAdapters.GE2021RunwayCertificate.relocSegRegAt (3 + 1) 0 m
+            (EGate.applyNat (ldCfgAtWindow aenv tOffE k t).impl
+                (ldCfgAtWindow aenv tOffE k t).st)
+            + FormalRV.Shor.ProgramAdapters.GE2021RunwayCertificate.relocSegAddendAt (3 + 1) (0 + pieceCount 6 3 * (3 + 1)) m
+                (EGate.applyNat (ldCfgAtWindow aenv tOffE k t).impl
+                (ldCfgAtWindow aenv tOffE k t).st)
           < 2 ^ (3 + 1)) :
     ∀ (s : DState),
       WindowInv 5 3 2 6 3 0 18 64 900 shipPos ldAddrBase ldAncBase addrVal s →
-      FormalRV.Arithmetic.ObliviousRunwayAdder.RunwayAdderContiguous.contiguousDecode 3 (6 / 3)
-          (fun i => (Circ.denote (rwEnvOf 6 3 (3 + 1) 0) aenv
+      FormalRV.Shor.ProgramAdapters.GE2021RunwayCertificate.relocContigDecode (3 + 1) 0 (6 / 3)
+          ((Circ.denote (rwEnvOf 6 3 (3 + 1) 0) aenv
             (FormalRV.Shor.ProgramAdapters.GE2021FoldBodies.mulAddFold (.lit 2)
-              (windowBody (qromXE 5 2 2 3 9 ldAddrBaseE ldAncBaseE tOffE 3 (.lit 900) 0)
-                (.lit 5) (.lit 2) (.lit 2) (.lit 3) (.lit 9) (.lit 3) ldAddrBaseE ldPpLowE
-                ldPpHighE)) s).1 (i + 0))
-        = FormalRV.Arithmetic.ObliviousRunwayAdder.RunwayAdderContiguous.contiguousDecode 3 (6 / 3)
-            (fun i => s.1 (i + 0))
+              (windowBody (qromXE 5 shipPosBase shipPosStride shipSegLen shipSegStride ldAddrBaseE
+                  ldAncBaseE tOffE 3 (.lit 900) 0)
+                (.lit 5) (.lit shipPosBase) (.lit shipPosStride) (.lit shipSegLen)
+                (.lit shipSegStride) (.lit 3) ldAddrBaseE ldPpLowE ldPpHighE tOffE)) s).1)
+        = FormalRV.Shor.ProgramAdapters.GE2021RunwayCertificate.relocContigDecode (3 + 1) 0 (6 / 3)
+          (s.1)
           + (((List.range 2).map (fun k =>
               ldWordOf aenv (tOffE.eval (("k", 0 + k) :: rwEnvOf 6 3 (3 + 1) 0) aenv)
                 addrVal (0 + k))).sum) :=

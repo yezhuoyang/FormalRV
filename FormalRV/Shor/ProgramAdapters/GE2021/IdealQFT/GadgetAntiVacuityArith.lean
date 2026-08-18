@@ -217,18 +217,66 @@ theorem cAdderB_comOps (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (off : Nat) (n
   show (nE.eval env aenv - (0 : Nat)) * 3 + nE.eval env aenv * 3 = _
   omega
 
+/-! ### The RELOCATED leaf's `comOps`, on a BRANCHING body
+
+The relocated MAJ/UMA cells are `Circ.ite`s, so `toBaseCom` picks a branch.  BOTH branches are
+three gates (`CX;CX;CCX` and `CCX;CX;CX`), so the count is 3 either way and the per-piece total is
+still `6·n`.  `ite_comOps` is the generic rule that makes that argument; `mpfCell_comOps` (§3) is
+the special case for `ite p (CZ a b) skip` and does not generalise. -/
+
+theorem ite_comOps {dim : Nat} (aenv : ArrEnv) (env : VarEnv) (off : Nat)
+    (pe : GPred) (a b : Circ) (m : Nat)
+    (ha : ∃ C : BaseCom dim, a.toBaseCom aenv dim env off = some C ∧ comOps C = m)
+    (hb : ∃ C : BaseCom dim, b.toBaseCom aenv dim env off = some C ∧ comOps C = m) :
+    ∃ C : BaseCom dim, (Circ.ite pe a b).toBaseCom aenv dim env off = some C ∧ comOps C = m := by
+  cases hp : pe.eval env aenv
+  · obtain ⟨C, hC, hm⟩ := hb
+    refine ⟨C, ?_, hm⟩
+    show (if pe.eval env aenv then _ else _) = _
+    rw [hp]; exact hC
+  · obtain ⟨C, hC, hm⟩ := ha
+    refine ⟨C, ?_, hm⟩
+    show (if pe.eval env aenv then _ else _) = _
+    rw [hp]; exact hC
+
+theorem cRelocMajBodyB_comOps (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (off : Nat)
+    (nE accE addE : GExpr) :
+    ∃ C : BaseCom dim, (cRelocMajBodyB nE accE addE).toBaseCom aenv dim env off = some C
+      ∧ comOps C = 3 :=
+  ite_comOps aenv env off _ _ _ 3 ⟨_, rfl, rfl⟩ ⟨_, rfl, rfl⟩
+
+theorem cRelocUmaBodyB_comOps (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (off : Nat)
+    (nE accE addE : GExpr) :
+    ∃ C : BaseCom dim, (cRelocUmaBodyB nE accE addE).toBaseCom aenv dim env off = some C
+      ∧ comOps C = 3 :=
+  ite_comOps aenv env off _ _ _ 3 ⟨_, rfl, rfl⟩ ⟨_, rfl, rfl⟩
+
+theorem cRelocAdderB_comOps (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (off : Nat)
+    (nE accE addE : GExpr) :
+    ∃ C : BaseCom dim, (cRelocAdderB nE accE addE).toBaseCom aenv dim env off = some C
+      ∧ comOps C = 6 * nE.eval env aenv := by
+  have hM := forRange_comOps (dim := dim) aenv env off "k" (.lit 0) nE
+    (cRelocMajBodyB nE accE addE) 3 (fun k => cRelocMajBodyB_comOps dim aenv _ off nE accE addE)
+  have hU := forRange_comOps (dim := dim) aenv env off "k" (.lit 0) nE
+    (cRelocUmaBodyB nE accE addE) 3 (fun k => cRelocUmaBodyB_comOps dim aenv _ off nE accE addE)
+  obtain ⟨C, hres, hm⟩ := seq_comOps aenv env off _ _ _ _ hM hU
+  refine ⟨C, hres, ?_⟩
+  rw [hm]
+  show (nE.eval env aenv - (0 : Nat)) * 3 + (nE.eval env aenv - (0 : Nat)) * 3 = _
+  omega
+
 open FormalRV.Shor.Program.GE2021IdealQFT (idealEnv)
 
 /-- ★★★★★ **THE ANCHOR** — the shipped `cuccaroAdder`, inlined through the ideal-QFT program's own
 gadget environment, IS the base-symbolic Cuccaro adder.  `rfl`, at every argument expression: edit
 either chain and this line fails, and every claim below fails with it. -/
 theorem cuccaroAdder_expands_to_cAdderB (nE qE : GExpr) :
-    Circ.expand idealEnv 3 (.call "cuccaroAdder" [nE, qE]) = cAdderB nE qE := rfl
+    Circ.expand idealEnv 3 (.call "cuccaroAdder" [nE, qE] MapExpr.idM) = cAdderB nE qE := rfl
 
 theorem cuccaroAdder_lowers_comOps (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (off : Nat)
     (nE qE : GExpr) :
     ∃ C : BaseCom dim,
-      (Circ.expand idealEnv 3 (.call "cuccaroAdder" [nE, qE])).toBaseCom aenv dim env off = some C
+      (Circ.expand idealEnv 3 (.call "cuccaroAdder" [nE, qE] MapExpr.idM)).toBaseCom aenv dim env off = some C
         ∧ comOps C = 6 * nE.eval env aenv := by
   rw [cuccaroAdder_expands_to_cAdderB]
   exact cAdderB_comOps dim aenv env off nE qE
@@ -242,7 +290,7 @@ control below shows it is necessary. -/
 theorem cuccaroAdder_rulesOutIdentity (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (off : Nat)
     (nE qE : GExpr) (hn : 0 < nE.eval env aenv) :
     ∃ C : BaseCom dim,
-      (Circ.expand idealEnv 3 (.call "cuccaroAdder" [nE, qE])).toBaseCom aenv dim env off = some C
+      (Circ.expand idealEnv 3 (.call "cuccaroAdder" [nE, qE] MapExpr.idM)).toBaseCom aenv dim env off = some C
         ∧ 0 < comOps C := by
   obtain ⟨C, hC, hm⟩ := cuccaroAdder_lowers_comOps dim aenv env off nE qE
   exact ⟨C, hC, by omega⟩
@@ -253,7 +301,7 @@ gadget has `comOps = 0`.  Stated for an arbitrary lowering `C` so it cannot be d
 different witness. -/
 theorem cuccaroAdder_rulesOutIdentity_fails_at_zero (dim : Nat) (aenv : ArrEnv) (env : VarEnv)
     (off : Nat) (nE qE : GExpr) (hn : nE.eval env aenv = 0) (C : BaseCom dim)
-    (hC : (Circ.expand idealEnv 3 (.call "cuccaroAdder" [nE, qE])).toBaseCom aenv dim env off
+    (hC : (Circ.expand idealEnv 3 (.call "cuccaroAdder" [nE, qE] MapExpr.idM)).toBaseCom aenv dim env off
         = some C) :
     comOps C = 0 := by
   obtain ⟨C', hC', hm⟩ := cuccaroAdder_lowers_comOps dim aenv env off nE qE
@@ -262,48 +310,69 @@ theorem cuccaroAdder_rulesOutIdentity_fails_at_zero (dim : Nat) (aenv : ArrEnv) 
 
 /-! ## §2. ★ `gRunwayAdd` — and the gap `RunwayHasAPiece` leaves open
 
-Body (`GE2021Paper.lean:133-137`):
+Body (`GE2021Paper.lean:133-142`), AFTER the contiguous-encoding repair:
 
     gRunwayAdd bits gSep pieceLen q
-      = forRange p < ⌈(bits+gSep-1)/gSep⌉ (cuccaroAdder pieceLen (q + p·(2·pieceLen+1)))
+      = forRange p < PC (relocAdder pieceLen (q + p·pieceLen)
+                                    (q + PC·pieceLen + p·(pieceLen+1)))
+      with PC = ⌈(bits+gSep-1)/gSep⌉
+
+i.e. `PC` RELOCATED Cuccaro adds whose accumulator bands tile `[q, q + PC·pieceLen)` flush —
+`PC·pieceLen` is `anc/estimate_costs.py:166`'s `reg_len` — and whose addend+carry bands sit
+immediately above.  (Pre-repair it was `cuccaroAdder pieceLen (q + p·(2·pieceLen+1))`, the
+INTERLEAVED layout.)
 
 Two nested vacuity sources, not one: the PIECE loop can be empty, and each PIECE can be empty.
 `GadgetSpecs.RunwayHasAPiece` (discharged as `CertInstances.runway_hasAPiece`) addresses only the
 first. -/
 
 /-- ★★★★★ **THE ANCHOR** — the shipped runway adder, inlined through `idealEnv`, is the piece loop
-over §1's inlined Cuccaro adder.  `rfl`, at every argument expression. -/
+over the RELOCATED Cuccaro adder: contiguous accumulator band, contiguous addend band.  `rfl`, at
+every argument expression, so it keeps its anti-lookalike teeth (edit either shipped chain and the
+line fails).
+
+⚠ THIS IS THE ONLY STATEMENT IN THE MODULE THAT THE REPAIR CHANGES.  The pre-repair right-hand
+side named the interleaved base `qE + p·(2·pieceLen+1)` and the `cuccaroAdder` leaf; both moved.
+Fuel 4 is still exactly sufficient (fuel 3 leaves calls), so `gRunwayAdd_expansion_hasCall_false`
+needs no change. -/
 theorem gRunwayAdd_expands (bitsE gSepE pieceLenE qE : GExpr) :
-    Circ.expand idealEnv 4 (.call "gRunwayAdd" [bitsE, gSepE, pieceLenE, qE])
+    Circ.expand idealEnv 4 (.call "gRunwayAdd" [bitsE, gSepE, pieceLenE, qE] MapExpr.idM)
       = Circ.forRange "p" (.lit 0)
           (.div (.sub (.add bitsE gSepE) (.lit 1)) gSepE)
-          (cAdderB pieceLenE
-            (.add qE (.mul (.var "p") (.add (.mul (.lit 2) pieceLenE) (.lit 1))))) := rfl
+          (cRelocAdderB pieceLenE
+            (.add qE (.mul (.var "p") pieceLenE))
+            (.add (.add qE (.mul (.div (.sub (.add bitsE gSepE) (.lit 1)) gSepE) pieceLenE))
+                  (.mul (.var "p") (.add pieceLenE (.lit 1))))) := rfl
 
 /-- …and it is the SAME OBJECT the existing runway certificate column is about
 (`Runway/Base.rwAdder`), so §2 is not a parallel transcription. -/
 theorem gRunwayAdd_expansion_is_rwAdder :
     Circ.expand idealEnv 4
-        (.call "gRunwayAdd" [.var "bits", .var "gSep", .var "pieceLen", .var "q"]) = rwAdder := rfl
+        (.call "gRunwayAdd" [.var "bits", .var "gSep", .var "pieceLen", .var "q"] MapExpr.idM) = rwAdder := rfl
 
 theorem gRunwayAdd_lowers_comOps (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (off : Nat)
     (bitsE gSepE pieceLenE qE : GExpr) (pieceLen : Nat)
     (hpl : ∀ j, pieceLenE.eval (("p", j) :: env) aenv = pieceLen) :
     ∃ C : BaseCom dim,
       (Circ.expand idealEnv 4
-          (.call "gRunwayAdd" [bitsE, gSepE, pieceLenE, qE])).toBaseCom aenv dim env off = some C
+          (.call "gRunwayAdd" [bitsE, gSepE, pieceLenE, qE] MapExpr.idM)).toBaseCom aenv dim env off = some C
         ∧ comOps C
             = ((bitsE.eval env aenv + gSepE.eval env aenv - 1) / gSepE.eval env aenv)
                 * (6 * pieceLen) := by
   rw [gRunwayAdd_expands]
   have hbody : ∀ k, ∃ C : BaseCom dim,
-      (cAdderB pieceLenE
-          (.add qE (.mul (.var "p") (.add (.mul (.lit 2) pieceLenE) (.lit 1))))).toBaseCom aenv dim
+      (cRelocAdderB pieceLenE
+          (.add qE (.mul (.var "p") pieceLenE))
+          (.add (.add qE (.mul (.div (.sub (.add bitsE gSepE) (.lit 1)) gSepE) pieceLenE))
+                (.mul (.var "p") (.add pieceLenE (.lit 1))))).toBaseCom aenv dim
         (("p", (GExpr.lit 0).eval env aenv + k) :: env) off = some C
         ∧ comOps C = 6 * pieceLen := by
     intro k
-    obtain ⟨C, hC, hm⟩ := cAdderB_comOps dim aenv (("p", (GExpr.lit 0).eval env aenv + k) :: env)
-      off pieceLenE (.add qE (.mul (.var "p") (.add (.mul (.lit 2) pieceLenE) (.lit 1))))
+    obtain ⟨C, hC, hm⟩ := cRelocAdderB_comOps dim aenv
+      (("p", (GExpr.lit 0).eval env aenv + k) :: env) off pieceLenE
+      (.add qE (.mul (.var "p") pieceLenE))
+      (.add (.add qE (.mul (.div (.sub (.add bitsE gSepE) (.lit 1)) gSepE) pieceLenE))
+            (.mul (.var "p") (.add pieceLenE (.lit 1))))
     exact ⟨C, hC, by rw [hm, hpl]⟩
   obtain ⟨C, hC, hm⟩ := forRange_comOps (dim := dim) aenv env off "p" (.lit 0)
     (.div (.sub (.add bitsE gSepE) (.lit 1)) gSepE) _ (6 * pieceLen) hbody
@@ -322,7 +391,7 @@ theorem gRunwayAdd_rulesOutIdentity (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (
     (hlen : 0 < pieceLen) :
     ∃ C : BaseCom dim,
       (Circ.expand idealEnv 4
-          (.call "gRunwayAdd" [bitsE, gSepE, pieceLenE, qE])).toBaseCom aenv dim env off = some C
+          (.call "gRunwayAdd" [bitsE, gSepE, pieceLenE, qE] MapExpr.idM)).toBaseCom aenv dim env off = some C
         ∧ 0 < comOps C := by
   obtain ⟨C, hC, hm⟩ := gRunwayAdd_lowers_comOps dim aenv env off bitsE gSepE pieceLenE qE
     pieceLen hpl
@@ -336,7 +405,7 @@ theorem gRunwayAdd_rulesOutIdentity_fails_at_no_pieces (dim : Nat) (aenv : ArrEn
     (hpieces : (bitsE.eval env aenv + gSepE.eval env aenv - 1) / gSepE.eval env aenv = 0)
     (C : BaseCom dim)
     (hC : (Circ.expand idealEnv 4
-        (.call "gRunwayAdd" [bitsE, gSepE, pieceLenE, qE])).toBaseCom aenv dim env off = some C) :
+        (.call "gRunwayAdd" [bitsE, gSepE, pieceLenE, qE] MapExpr.idM)).toBaseCom aenv dim env off = some C) :
     comOps C = 0 := by
   obtain ⟨C', hC', hm⟩ := gRunwayAdd_lowers_comOps dim aenv env off bitsE gSepE pieceLenE qE
     pieceLen hpl
@@ -347,7 +416,7 @@ theorem gRunwayAdd_rulesOutIdentity_fails_at_no_pieces (dim : Nat) (aenv : ArrEn
 is POSITIVE, and the shipped `gRunwayAdd` still lowers with `comOps = 0`.
 
 ⇒ The existing runway anti-vacuity guards the OUTER loop only.  At `pieceLen = 0` every piece is a
-zero-width Cuccaro adder (§1's control), so the whole runway emits nothing while the loop that is
+zero-width RELOCATED Cuccaro adder (§1's control applies verbatim: both reloc sweeps run zero trips), so the whole runway emits nothing while the loop that is
 supposed to prevent that runs its full trip count.  This is why `gRunwayAdd_rulesOutIdentity` carries
 `0 < pieceLen` as a SEPARATE hypothesis rather than deriving it from the piece count. -/
 theorem gRunwayAdd_pieceCount_alone_does_not_ruleOutIdentity (dim : Nat) (aenv : ArrEnv)
@@ -357,7 +426,7 @@ theorem gRunwayAdd_pieceCount_alone_does_not_ruleOutIdentity (dim : Nat) (aenv :
       ∧ 0 < (bitsE.eval env aenv + gSepE.eval env aenv - 1) / gSepE.eval env aenv
       ∧ ∃ C : BaseCom dim,
           (Circ.expand idealEnv 4
-              (.call "gRunwayAdd" [bitsE, gSepE, .lit 0, qE])).toBaseCom aenv dim env off = some C
+              (.call "gRunwayAdd" [bitsE, gSepE, .lit 0, qE] MapExpr.idM)).toBaseCom aenv dim env off = some C
             ∧ comOps C = 0 := by
   have hpc : 0 < (bitsE.eval env aenv + gSepE.eval env aenv - 1) / gSepE.eval env aenv :=
     Nat.div_pos (by omega) hg
@@ -615,10 +684,10 @@ def mulInPlaceUncomputeConstE (bitsE cinvE : GExpr) : GExpr :=
   .mod (.sub (.pow (.lit 2) bitsE) cinvE) (.pow (.lit 2) bitsE)
 
 def mulInPlaceBodyA (bitsE cE cinvE regBaseE accBaseE addBaseE : GExpr) : Circ :=
-  Circ.seq (Circ.call "mulAccConst" [bitsE, cE, regBaseE, accBaseE, addBaseE])
-    (Circ.seq (Circ.call "accYSwapG" [bitsE, regBaseE, .lit 1, accBaseE, .lit 1])
+  Circ.seq (Circ.call "mulAccConst" [bitsE, cE, regBaseE, accBaseE, addBaseE] MapExpr.idM)
+    (Circ.seq (Circ.call "accYSwapG" [bitsE, regBaseE, .lit 1, accBaseE, .lit 1] MapExpr.idM)
       (Circ.call "mulAccConst"
-        [bitsE, mulInPlaceUncomputeConstE bitsE cinvE, regBaseE, accBaseE, addBaseE]))
+        [bitsE, mulInPlaceUncomputeConstE bitsE cinvE, regBaseE, accBaseE, addBaseE] MapExpr.idM))
 
 /-- ★★★★★ **THE ANCHOR** — the shipped `mulInPlaceConst`, with its uncompute constant NAMED.  `rfl`
 against the ideal-QFT program's own environment. -/
@@ -751,7 +820,7 @@ theorem mulInPlace_zeroUncompute_at_the_shipped_defect :
 DISCHARGEABLE at width `0`, i.e. it would have proved nothing. -/
 theorem cuccaroAdder_at_zero_width_is_a_useq_of_skips (dim : Nat) (aenv : ArrEnv) (env : VarEnv)
     (off : Nat) (qE : GExpr) :
-    (Circ.expand idealEnv 3 (.call "cuccaroAdder" [.lit 0, qE])).toBaseCom aenv dim env off
+    (Circ.expand idealEnv 3 (.call "cuccaroAdder" [.lit 0, qE] MapExpr.idM)).toBaseCom aenv dim env off
       = some (Com.useq Com.cskip Com.cskip) := rfl
 
 theorem cuccaroAdder_at_zero_width_passes_the_retired_shape_tests (dim : Nat) :
@@ -764,7 +833,7 @@ theorem cuccaroAdder_at_zero_width_passes_the_retired_shape_tests (dim : Nat) :
 /-- ★ **V4 — §1's hypotheses are jointly satisfiable**, exhibited at a concrete width. -/
 theorem cuccaroAdder_rulesOutIdentity_hypotheses_inhabited :
     ∃ C : BaseCom 64,
-      (Circ.expand idealEnv 3 (.call "cuccaroAdder" [.lit 3, .lit 0])).toBaseCom [] 64 [] 0
+      (Circ.expand idealEnv 3 (.call "cuccaroAdder" [.lit 3, .lit 0] MapExpr.idM)).toBaseCom [] 64 [] 0
         = some C ∧ 0 < comOps C :=
   cuccaroAdder_rulesOutIdentity 64 [] [] 0 (.lit 3) (.lit 0) (by show (0 : Nat) < 3; omega)
 
@@ -774,7 +843,7 @@ lowers to **48** operations.  A measured number, not a bound. -/
 theorem gRunwayAdd_rulesOutIdentity_at_the_shipped_parameters :
     ∃ C : BaseCom 512,
       (Circ.expand idealEnv 4
-          (.call "gRunwayAdd" [.lit 6, .lit 3, .lit 4, .lit 0])).toBaseCom [] 512 [] 0 = some C
+          (.call "gRunwayAdd" [.lit 6, .lit 3, .lit 4, .lit 0] MapExpr.idM)).toBaseCom [] 512 [] 0 = some C
         ∧ comOps C = 48 := by
   obtain ⟨C, hC, hm⟩ := gRunwayAdd_lowers_comOps 512 [] [] 0 (.lit 6) (.lit 3) (.lit 4) (.lit 0)
     4 (fun _ => rfl)
@@ -786,11 +855,11 @@ theorem gRunwayAdd_rulesOutIdentity_at_the_shipped_parameters :
 every `some C` above unobtainable rather than silently wrong; these record that the fuel is enough. -/
 
 theorem cuccaroAdder_expansion_hasCall_false (nE qE : GExpr) :
-    (Circ.expand idealEnv 3 (.call "cuccaroAdder" [nE, qE])).hasCall = false := rfl
+    (Circ.expand idealEnv 3 (.call "cuccaroAdder" [nE, qE] MapExpr.idM)).hasCall = false := rfl
 
 theorem gRunwayAdd_expansion_hasCall_false (bitsE gSepE pieceLenE qE : GExpr) :
     (Circ.expand idealEnv 4
-      (.call "gRunwayAdd" [bitsE, gSepE, pieceLenE, qE])).hasCall = false := rfl
+      (.call "gRunwayAdd" [bitsE, gSepE, pieceLenE, qE] MapExpr.idM)).hasCall = false := rfl
 
 theorem mpfBody_hasCall_false (kLE kHE ppLowE ppHighE tOffE : GExpr) :
     (mpfBody kLE kHE ppLowE ppHighE tOffE).hasCall = false := rfl
@@ -891,6 +960,14 @@ section
   FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.GadgetAntiVacuityArith.gRunwayAdd_rulesOutIdentity_fails_at_no_pieces
 #verify_clean
   FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.GadgetAntiVacuityArith.gRunwayAdd_pieceCount_alone_does_not_ruleOutIdentity
+#verify_clean
+  FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.GadgetAntiVacuityArith.ite_comOps
+#verify_clean
+  FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.GadgetAntiVacuityArith.cRelocMajBodyB_comOps
+#verify_clean
+  FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.GadgetAntiVacuityArith.cRelocUmaBodyB_comOps
+#verify_clean
+  FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.GadgetAntiVacuityArith.cRelocAdderB_comOps
 
 -- §3 — `maskedPhaseFlips`: anchor, exact phase count, clause, control = the shipped defect.
 #verify_clean

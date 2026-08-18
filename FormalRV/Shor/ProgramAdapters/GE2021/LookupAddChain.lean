@@ -56,20 +56,28 @@ abbrev genv : GadgetEnv := FormalRV.Shor.Program.GE2021Paper.env
 (`rfl`) is what keeps this honest. -/
 def readFactor : Circ :=
   Circ.call "unaryQROMSegCoh"
-    [ .var "w", .var "W", .var "addrBase", .var "ancBase", .add (.var "q") (.lit 2), .lit 2
-    , .var "gSep", .add (.mul (.lit 2) (.var "pieceLen")) (.lit 1)
-    , .var "ctrl", .lit 0, .var "tOff", .var "cb" ]
+    [ .var "w", .var "W", .var "addrBase", .var "ancBase"
+    , .add (.var "q") (.mul (.div (.sub (.add (.var "bits") (.var "gSep")) (.lit 1)) (.var "gSep"))
+                            (.var "pieceLen")), .lit 1
+    , .var "gSep", .add (.var "pieceLen") (.lit 1)
+    , .var "ctrl", .lit 0, .var "tOff", .var "cb" ] MapExpr.idM
 
 /-- The adder factor. -/
 def addFactor : Circ :=
-  Circ.call "gRunwayAdd" [ .var "bits", .var "gSep", .var "pieceLen", .var "q" ]
+  Circ.call "gRunwayAdd" [ .var "bits", .var "gSep", .var "pieceLen", .var "q" ] MapExpr.idM
 
-/-- The measured-unlookup factor. -/
+/-- The measured-unlookup factor.
+
+⚠★★★★★ **`.var "tOff"` (2026-08-12 slice repair).**  `readFactor` above is handed the table slice as
+its argument 10; this factor INVERTS that read, so it takes the same slice as its argument 9.  It did
+not, and the phase fixup was built from slice 0 at every window. -/
 def unlookupFactor : Circ :=
   Circ.call "ge2021Unlookup"
-    [ .var "W", .add (.var "q") (.lit 2), .lit 2, .var "gSep"
-    , .add (.mul (.lit 2) (.var "pieceLen")) (.lit 1)
-    , .var "w", .var "addrBase", .var "ppLow", .var "ppHigh" ]
+    [ .var "W"
+    , .add (.var "q") (.mul (.div (.sub (.add (.var "bits") (.var "gSep")) (.lit 1)) (.var "gSep"))
+                            (.var "pieceLen"))
+    , .lit 1, .var "gSep", .add (.var "pieceLen") (.lit 1)
+    , .var "w", .var "addrBase", .var "ppLow", .var "ppHigh", .var "tOff" ] MapExpr.idM
 
 /-- ⚠★★★★ **THE FROZEN `gLaRunwayAt` IS EXACTLY `read ⨾ add ⨾ unlookup`.**  `rfl` against the paper
 environment, so everything below is about the shipped gadget. -/
@@ -101,8 +109,10 @@ theorem read_leg_beta_steps {dim : Nat} (aenv : ArrEnv) (env : VarEnv) (off : Na
     (Circ.instantiate genv aenv 1 env readFactor).toBaseCom aenv dim env off
       = d.body.toBaseCom aenv dim
           ((d.params.zip
-            ([ GExpr.var "w", .var "W", .var "addrBase", .var "ancBase", .add (.var "q") (.lit 2)
-             , .lit 2, .var "gSep", .add (.mul (.lit 2) (.var "pieceLen")) (.lit 1)
+            ([ GExpr.var "w", .var "W", .var "addrBase", .var "ancBase"
+             , .add (.var "q") (.mul (.div (.sub (.add (.var "bits") (.var "gSep")) (.lit 1))
+                                           (.var "gSep")) (.var "pieceLen"))
+             , .lit 1, .var "gSep", .add (.var "pieceLen") (.lit 1)
              , .var "ctrl", .lit 0, .var "tOff", .var "cb" ].map
               (fun e => e.eval env aenv))) ++ env) off :=
   beta_call_instantiate_toBaseCom hd aenv env off
@@ -126,9 +136,11 @@ theorem unlookup_leg_beta_steps {dim : Nat} (aenv : ArrEnv) (env : VarEnv) (off 
     (Circ.instantiate genv aenv 1 env unlookupFactor).toBaseCom aenv dim env off
       = d.body.toBaseCom aenv dim
           ((d.params.zip
-            ([ GExpr.var "W", .add (.var "q") (.lit 2), .lit 2, .var "gSep"
-             , .add (.mul (.lit 2) (.var "pieceLen")) (.lit 1)
-             , .var "w", .var "addrBase", .var "ppLow", .var "ppHigh" ].map
+            ([ GExpr.var "W"
+             , .add (.var "q") (.mul (.div (.sub (.add (.var "bits") (.var "gSep")) (.lit 1))
+                                           (.var "gSep")) (.var "pieceLen"))
+             , .lit 1, .var "gSep", .add (.var "pieceLen") (.lit 1)
+             , .var "w", .var "addrBase", .var "ppLow", .var "ppHigh", .var "tOff" ].map
               (fun e => e.eval env aenv))) ++ env) off :=
   beta_call_instantiate_toBaseCom hd aenv env off
 
@@ -207,10 +219,24 @@ regions, as `RunwayChain/Bodies.rwAddrBaseE`/`rwPpLowE`/`rwPpHighE` compute them
 ⚠ NOT `QROM/LibraryTripwire.liveOuterEnv`, which carries `ppLow = 31, ppHigh = 33`.  Those two entries
 are arbitrary there — that module's own docstring says they "feed only the third factor, which §2
 discards" — and reading them as the shipped layout is a live trap.  `Unlookup/Workspace.envShipped`
-agrees with the values below. -/
+agrees with the values below.
+
+⚠★★★ `("tOff", 0)` IS EXPLICIT (2026-08-12).  `GExpr.eval` sends an UNBOUND variable to `0`
+(`GateLang.lean:57`), so after the slice repair added `.var "tOff"` to `unlookupFactor` this
+environment would have kept lowering at slice 0 while looking like it had no opinion about the
+slice at all.  Window `k` of multiplication pass `m` runs at `tOff = (m·numWin + k)·tSize`, so `0`
+is genuinely window 0's value — and `envUnlkSlice1` below is the same layout at a NONZERO slice, so
+neither reading is left to an accident of lookup failure. -/
 def envUnlkShipped : VarEnv :=
   [("W", 5), ("q", 0), ("gSep", 3), ("pieceLen", 4),
-   ("w", 3), ("addrBase", 19), ("ppLow", 25), ("ppHigh", 27)]
+   ("w", 3), ("addrBase", 19), ("ppLow", 25), ("ppHigh", 27), ("tOff", 0)]
+
+/-- The same shipped layout at table slice `1` — the case the 2026-08-12 repair CREATED.  Before it,
+every window's fixup was built from slice 0, so this environment and `envUnlkShipped` produced the
+same circuit. -/
+def envUnlkSlice1 : VarEnv :=
+  [("W", 5), ("q", 0), ("gSep", 3), ("pieceLen", 4),
+   ("w", 3), ("addrBase", 19), ("ppLow", 25), ("ppHigh", 27), ("tOff", 1)]
 
 /-- **★★★★★ THE UNLOOKUP LEG LOWERS.**  Fully instantiated at the shipped numerals, the third leg of
 the frozen `gLaRunwayAt` has a genuine `BaseCom` channel.
@@ -235,6 +261,26 @@ theorem unlookup_leg_expansion_has_no_call :
     (Circ.instantiate genv FormalRV.Shor.Program.GidneyPrograms.arrs 32 envUnlkShipped
       unlookupFactor).hasCall = false := rfl
 
+/-- ⚠★★★★★ **THE SLICE REACHES THE EXPANSION** — the leg's fully-instantiated circuit at slice `1`
+is a DIFFERENT term from the one at slice `0`.
+
+This is the control for the 2026-08-12 repair at the point where it can actually be seen: after
+`Circ.instantiate`, which is what resolves the fixup's `Circ.ite` against `Tbar`.  Before the repair
+these two terms were EQUAL — the unlookup never saw a slice — so the whole defect was invisible to
+every structural check in this column. -/
+theorem unlookup_leg_expansion_depends_on_the_slice :
+    Circ.instantiate genv FormalRV.Shor.Program.GidneyPrograms.arrs 32 envUnlkShipped
+        unlookupFactor
+      ≠ Circ.instantiate genv FormalRV.Shor.Program.GidneyPrograms.arrs 32 envUnlkSlice1
+        unlookupFactor := by
+  decide
+
+/-- ★★★ …and the slice-1 leg lowers too, so the repair did not put the new case out of reach. -/
+theorem unlookup_leg_lowers_at_slice_one :
+    ((Circ.instantiate genv FormalRV.Shor.Program.GidneyPrograms.arrs 32 envUnlkSlice1
+      unlookupFactor).toBaseCom FormalRV.Shor.Program.GidneyPrograms.arrs 64
+        envUnlkSlice1 0).isSome = true := rfl
+
 /-- ⚠★★★ **The UN-instantiated chain still does not lower** — `RunwayChain/Bodies`' witnesses stand.
 
 Both facts hold.  ⇒ Read those as "instantiate first", not as "the lookup-add is out of reach"; the
@@ -253,6 +299,8 @@ theorem bare_chain_still_does_not_lower :
 #verify_clean FormalRV.Shor.ProgramAdapters.GE2021LookupAddChain.unlookup_leg_lowers_at_shipped
 #verify_clean FormalRV.Shor.ProgramAdapters.GE2021LookupAddChain.unlookup_leg_expansion_is_not_empty
 #verify_clean FormalRV.Shor.ProgramAdapters.GE2021LookupAddChain.unlookup_leg_expansion_has_no_call
+#verify_clean FormalRV.Shor.ProgramAdapters.GE2021LookupAddChain.unlookup_leg_expansion_depends_on_the_slice
+#verify_clean FormalRV.Shor.ProgramAdapters.GE2021LookupAddChain.unlookup_leg_lowers_at_slice_one
 #verify_clean FormalRV.Shor.ProgramAdapters.GE2021LookupAddChain.bare_chain_still_does_not_lower
 
 end FormalRV.Shor.ProgramAdapters.GE2021LookupAddChain

@@ -221,13 +221,13 @@ theorem gLoop2Step_embedded_implements_spec
         (fun q => (Circ.denote env aenv
           (Circ.expand envD 6 (Circ.call "gLoop2Step"
             [GExpr.var "n", GExpr.var "cl", GExpr.var "modulus",
-             GExpr.var "dlogBase", GExpr.var "cb"])) s).1 (d + q))
+             GExpr.var "dlogBase", GExpr.var "cb"] MapExpr.idM)) s).1 (d + q))
       = loop2StepTwoPhase (m + 2) threshold v := by
   -- peel the two embeds: the band read is the un-embedded composition on the shifted state
   have hpeel : ∀ q, (Circ.denote env aenv
       (Circ.expand envD 6 (Circ.call "gLoop2Step"
         [GExpr.var "n", GExpr.var "cl", GExpr.var "modulus",
-         GExpr.var "dlogBase", GExpr.var "cb"])) s).1 (d + q)
+         GExpr.var "dlogBase", GExpr.var "cb"] MapExpr.idM)) s).1 (d + q)
       = (Circ.denote env aenv
           (Circ.seq (prepMaskedPBodyG (GExpr.var "n") g2Modulus g2Flag)
             (Circ.seq (FormalRV.Shor.ProgramAdapters.Gidney2025Forall.ancBodyX (GExpr.var "n"))
@@ -253,7 +253,7 @@ theorem gLoop2Step_embedded_implements_spec
   rw [show (fun q => (Circ.denote env aenv
       (Circ.expand envD 6 (Circ.call "gLoop2Step"
         [GExpr.var "n", GExpr.var "cl", GExpr.var "modulus",
-         GExpr.var "dlogBase", GExpr.var "cb"])) s).1 (d + q))
+         GExpr.var "dlogBase", GExpr.var "cb"] MapExpr.idM)) s).1 (d + q))
         = (Circ.denote env aenv
             (Circ.seq (prepMaskedPBodyG (GExpr.var "n") g2Modulus g2Flag)
               (Circ.seq (FormalRV.Shor.ProgramAdapters.Gidney2025Forall.ancBodyX (GExpr.var "n"))
@@ -285,7 +285,7 @@ def u2Threshold : GExpr :=
 theorem expand_call_gUnloop2Step :
     Circ.expand envD 6 (Circ.call "gUnloop2Step"
         [GExpr.var "n", GExpr.var "cl", GExpr.var "modulus",
-         GExpr.var "dlogBase", GExpr.var "cb"])
+         GExpr.var "dlogBase", GExpr.var "cb"] MapExpr.idM)
       = Circ.seq
           (Circ.embed (GExpr.var "dlogBase")
             (Circ.seq (prepMaskedPBodyG (GExpr.var "n") u2Threshold g2Flag)
@@ -300,12 +300,12 @@ theorem expand_call_gUnloop2Step :
 theorem gUnloop2Step_expand6_noCall :
     (Circ.expand envD 6 (Circ.call "gUnloop2Step"
       [GExpr.var "n", GExpr.var "cl", GExpr.var "modulus",
-       GExpr.var "dlogBase", GExpr.var "cb"])).hasCall = false := rfl
+       GExpr.var "dlogBase", GExpr.var "cb"] MapExpr.idM)).hasCall = false := rfl
 
 -- ⚠★★ …and fuel 5 does NOT, so the bound is tight rather than generous.
 #guard (Circ.expand envD 5 (Circ.call "gUnloop2Step"
   [GExpr.var "n", GExpr.var "cl", GExpr.var "modulus",
-   GExpr.var "dlogBase", GExpr.var "cb"])).hasCall == true
+   GExpr.var "dlogBase", GExpr.var "cb"] MapExpr.idM)).hasCall == true
 
 /-- **★★★★ THE TWO STAGES, AT THE EMBED OFFSET.**  The inverse step read on the `dlogBase` band is
 the un-embedded composition of its two stages — the same shape §5 uses for `gLoop2Step`, so the
@@ -316,7 +316,7 @@ theorem gUnloop2Step_two_stages (env : VarEnv) (aenv : ArrEnv) (d q : Nat)
     (Circ.denote env aenv
         (Circ.expand envD 6 (Circ.call "gUnloop2Step"
           [GExpr.var "n", GExpr.var "cl", GExpr.var "modulus",
-           GExpr.var "dlogBase", GExpr.var "cb"])) s).1 (d + q)
+           GExpr.var "dlogBase", GExpr.var "cb"] MapExpr.idM)) s).1 (d + q)
       = (Circ.denote env aenv
           (Circ.seq (loadConstBodyG g2WidthHi g2Modulus)
             (Circ.seq (FormalRV.Shor.ProgramAdapters.Gidney2025Forall.admBodyX g2WidthHi)
@@ -1017,12 +1017,12 @@ theorem gUnloop2Step_embedded_implements_spec
         (fun q => (Circ.denote env aenv
           (Circ.expand envD 6 (Circ.call "gUnloop2Step"
             [GExpr.var "n", GExpr.var "cl", GExpr.var "modulus",
-             GExpr.var "dlogBase", GExpr.var "cb"])) s).1 (d + q))
+             GExpr.var "dlogBase", GExpr.var "cb"] MapExpr.idM)) s).1 (d + q))
       = unloop2StepTwoPhase (m + 2) threshold R := by
   have hpeel : ∀ q, (Circ.denote env aenv
       (Circ.expand envD 6 (Circ.call "gUnloop2Step"
         [GExpr.var "n", GExpr.var "cl", GExpr.var "modulus",
-         GExpr.var "dlogBase", GExpr.var "cb"])) s).1 (d + q)
+         GExpr.var "dlogBase", GExpr.var "cb"] MapExpr.idM)) s).1 (d + q)
       = (Circ.denote env aenv
           (Circ.seq (loadConstBodyG g2WidthHi g2Modulus)
             (Circ.seq (FormalRV.Shor.ProgramAdapters.Gidney2025Forall.admBodyX g2WidthHi)
@@ -1037,7 +1037,7 @@ theorem gUnloop2Step_embedded_implements_spec
   rw [show (fun q => (Circ.denote env aenv
         (Circ.expand envD 6 (Circ.call "gUnloop2Step"
           [GExpr.var "n", GExpr.var "cl", GExpr.var "modulus",
-           GExpr.var "dlogBase", GExpr.var "cb"])) s).1 (d + q))
+           GExpr.var "dlogBase", GExpr.var "cb"] MapExpr.idM)) s).1 (d + q))
       = (fun q => (Circ.denote env aenv
           (Circ.seq (loadConstBodyG g2WidthHi g2Modulus)
             (Circ.seq (FormalRV.Shor.ProgramAdapters.Gidney2025Forall.admBodyX g2WidthHi)

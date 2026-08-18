@@ -125,11 +125,11 @@ theorem gLoop2_shipped_call_denote_eq (env : VarEnv) (aenv : ArrEnv) (i : GExpr)
     Circ.denote env aenv
         (Circ.expand envD 7 (Circ.call "gLoop2"
           [GExpr.var "D", GExpr.var "cl", GExpr.idx "Pm1" i,
-           GExpr.var "dlogBase", GExpr.var "cb"])) s
+           GExpr.var "dlogBase", GExpr.var "cb"] MapExpr.idM)) s
       = Circ.denote env aenv
         (Circ.expand envD 7 (Circ.call "gLoop2"
           [GExpr.var "D", GExpr.var "cl", GExpr.var "modulus",
-           GExpr.var "dlogBase", GExpr.var "cb"])) s := by
+           GExpr.var "dlogBase", GExpr.var "cb"] MapExpr.idM)) s := by
   rw [denote_gLoop2_fold_at_program_args env aenv i s, denote_gLoop2_fold env aenv s]
   refine foldl_congr_step _ _ _ (fun k _ a => ?_) s
   exact gLoop2StepInlined_denote_congr (("t", (GExpr.lit 0).eval env aenv + k) :: env) aenv
@@ -165,7 +165,7 @@ theorem gLoop2_least_residue_at_shipped_args
       (Circ.denote env aenv
         (Circ.expand envD 7 (Circ.call "gLoop2"
           [GExpr.var "D", GExpr.var "cl", GExpr.idx "Pm1" i,
-           GExpr.var "dlogBase", GExpr.var "cb"])) s).1 (q + d)
+           GExpr.var "dlogBase", GExpr.var "cb"] MapExpr.idM)) s).1 (q + d)
         = FormalRV.BQAlgo.adder_input_F (D - (D - cl)) 0
             (FormalRV.Shor.Program.Gidney2025Direct.pyLoop2 D cl mm x0 % 2 ^ (D - (D - cl))) q)
   ∧ FormalRV.Shor.Program.Gidney2025Direct.pyLoop2 D cl mm x0 % 2 ^ cl ≡ x0 [MOD mm]

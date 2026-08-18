@@ -50,7 +50,7 @@ This is the form the fold of Step 8 consumes: `Fold/Workspace.mulAddFold_word_cl
 hypothesis is precisely this statement at window `k`. -/
 theorem laWindow_word_clean_at (env : VarEnv) (aenv : ArrEnv)
     (W addrBase ancBase posBase posStride segLen segStride tOff d ctrl base : Nat)
-    (WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE : GExpr)
+    (WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE tOffE : GExpr)
     (H : PPArgsOK env wE addrBaseE ppLowE ppHighE)
     (s : DState) (j : Nat)
     (hj : j < WE.eval env aenv)
@@ -60,11 +60,12 @@ theorem laWindow_word_clean_at (env : VarEnv) (aenv : ArrEnv)
     (hlt : wAt env aenv posBaseE posStrideE segLenE segStrideE j < addrBaseE.eval env []) :
     (Circ.denote env aenv
         (laWindow W addrBase ancBase posBase posStride segLen segStride tOff d ctrl base
-          WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE) s).1
+          WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE tOffE) s).1
       (wAt env aenv posBaseE posStrideE segLenE segStrideE j) = false := by
   obtain ⟨h1, h2, h3, h4⟩ := pp_stages_off env aenv wE addrBaseE ppLowE ppHighE H _ hlt
   exact laWindow_word_clean env aenv W addrBase ancBase posBase posStride segLen segStride tOff
-    d ctrl base WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE s j hj hinj
+    d ctrl base WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE tOffE s j
+    hj hinj
     h1 h2 h3 h4
 
 /-! ## §2. THE SHIPPED INSTANCE, THROUGH THE ∀-PARAMETER ROUTE
@@ -77,10 +78,10 @@ theorem shipped_laWindow_word_clean_at (s : DState) (j : Nat) (hj : j < 5) :
     (Circ.denote FormalRV.Shor.ProgramAdapters.GE2021UnlookupWorkspace.envShipped []
         (laWindow 5 19 22 2 2 3 9 0 3 900 0
           (.var "W") (.var "posBase") (.var "posStride") (.var "segLen") (.var "segStride")
-          (.var "w") (.var "addrBase") (.var "ppLow") (.var "ppHigh")) s).1
+          (.var "w") (.var "addrBase") (.var "ppLow") (.var "ppHigh") (.var "tOff")) s).1
       (wAt FormalRV.Shor.ProgramAdapters.GE2021UnlookupWorkspace.envShipped []
         (.var "posBase") (.var "posStride") (.var "segLen") (.var "segStride") j) = false := by
-  refine laWindow_word_clean_at _ [] 5 19 22 2 2 3 9 0 3 900 0 _ _ _ _ _ _ _ _ _
+  refine laWindow_word_clean_at _ [] 5 19 22 2 2 3 9 0 3 900 0 _ _ _ _ _ _ _ _ _ _
     FormalRV.Shor.ProgramAdapters.GE2021UnlookupWorkspaceAt.shipped_PPArgsOK s j
     (by simpa using hj)
     (fun a b ha hb =>

@@ -154,7 +154,9 @@ def ledgerCovered : List String :=
 
 -- ★ and the ledger covers 7 of the 41; the rest are NOT claimed.
 #guard ledgerCovered.length == 7
-#guard g25Reach.length == 41
+-- ⚠ 41 → 42: `gidneyModAddBackRec` entered the reachable set.  The `ledgerCovered*` lists are
+--   UNCHANGED (no new discharge was written), so every residual below moves by exactly +1.
+#guard g25Reach.length == 42
 
 #verify_clean discharge_gidneyFirst
 #verify_clean discharge_gidneyInterior

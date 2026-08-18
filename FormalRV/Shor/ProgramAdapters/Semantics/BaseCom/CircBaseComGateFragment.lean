@@ -781,7 +781,7 @@ theorem straightLine_still_excludes :
     straightLine (Circ.embed (.lit 4) (Circ.X (.lit 0))) = false
     ∧ straightLine (Circ.H (.lit 0)) = false
     ∧ straightLine (Circ.ctrl (.lit 0) (Circ.X (.lit 1))) = false
-    ∧ straightLine (Circ.call "g" []) = false := by
+    ∧ straightLine (Circ.call "g" [] MapExpr.idM) = false := by
   refine ⟨by decide, by decide, by decide, by decide⟩
 
 /-- ★★★★★ **ALL THREE LOOP CONSTRUCTORS ARE NOW IN** — so the fragment reaches the shipped

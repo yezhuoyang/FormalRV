@@ -56,7 +56,7 @@ def laRwAtInst : Circ :=
     FormalRV.Shor.Program.GidneyPrograms.arrs 60000 foldEnv
     (Circ.call "gLaRwAt"
       [.var "w", .var "W", .var "bits", .var "gSep", .var "pieceLen", .var "qStart",
-       .var "k", .var "ctrl", .var "tOff", .var "cb"])
+       .var "k", .var "ctrl", .var "tOff", .var "cb"] MapExpr.idM)
 
 theorem laRwAtInst_lowerReady : lowerReady laRwAtInst = true := by rfl
 
@@ -72,7 +72,7 @@ def multiplyAddRwInst : Circ :=
     FormalRV.Shor.Program.GidneyPrograms.arrs 60000 foldEnv
     (Circ.call "gMultiplyAddRw"
       [.var "w", .var "W", .var "bits", .var "gSep", .var "pieceLen", .var "qStart",
-       .var "m", .var "numWin", .var "tSize", .var "ctrl", .var "cb"])
+       .var "m", .var "numWin", .var "tSize", .var "ctrl", .var "cb"] MapExpr.idM)
 
 theorem multiplyAddRwInst_lowerReady : lowerReady multiplyAddRwInst = true := by rfl
 
@@ -88,7 +88,7 @@ def modExpRwInst : Circ :=
     FormalRV.Shor.Program.GidneyPrograms.arrs 60000 foldEnv
     (Circ.call "gModExpRw"
       [.var "w", .var "W", .var "bits", .var "gSep", .var "pieceLen", .var "qStart",
-       .var "numMults", .var "numWin", .var "tSize", .var "ctrl", .var "cb"])
+       .var "numMults", .var "numWin", .var "tSize", .var "ctrl", .var "cb"] MapExpr.idM)
 
 theorem modExpRwInst_lowerReady : lowerReady modExpRwInst = true := by rfl
 

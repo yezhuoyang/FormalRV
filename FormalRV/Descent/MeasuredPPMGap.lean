@@ -48,16 +48,25 @@ open FormalRV.Shor.ProgramAdapters.CircMzFragment
   (dFrag dRev isMz isMx isMxRz mxRzCell isMz_eq_some isMx_eq_some isMxRz_eq_some)
 open FormalRV.Shor.ProgramAdapters.Gidney2025.DensityParametric
 
-/-! ## §1. The two facts that make the gap real, on the shipped syntax.
+/-! ## §1. The fact that makes the gap real, on the shipped syntax.
 
-    `dFrag` says the per-prime body IS in the certified measured fragment; `dRev` says it is NOT
-    reversible — i.e. it really does contain at least one release cell.  Both are kernel-checked
-    `#guard`s here (and both are `rfl` theorems upstream: `gOnePrimeOn_dFrag`,
-    `gOnePrimeOn_not_dRev`).  Together they are what force §2-§3's exclusions to bite on the
-    object the capstone certifies. -/
+    ⚠⚠ **RETRACTED, 2026-08-12 — the first guard used to read `dFrag (gOnePrimeOn 0)` and it is
+    now FALSE.**  The frozen per-prime body reaches `gidneyModAddBackRec`, whose X-basis release
+    records to a CLASSICAL slot different from its own wire; `dFrag` refuses that, so
+    `gLoop3Step`/`gUnloop3Step` — and hence `gLoop3`, `gUnloop3`, `gOnePrime` — left the certified
+    measured fragment.  `DensityParametric` §21 records the matching upstream retraction
+    (`gOnePrimeOn_dFrag` / `_dSafe` / `_channel` are GONE, not renamed).
 
--- ★ The shipped per-prime body is in the CERTIFIED fragment.
-#guard dFrag (gOnePrimeOn (GExpr.lit 0))
+    The guard below is the TRUE replacement, and it is not a weakening of this file's thesis: this
+    module's subject is what the existing `Circ → PPM` arrow REFUSES.  A body outside `dFrag` is a
+    fortiori outside the arrow's reach, so §2-§3's exclusions still bite on the object the capstone
+    certifies — they now bite for two independent reasons rather than one.
+
+    `dRev` is unchanged and still says the body is NOT reversible, i.e. it really does contain at
+    least one release cell. -/
+
+-- ⚠ The shipped per-prime body is OUT of the certified diagonal fragment (was: in it).
+#guard ! dFrag (gOnePrimeOn (GExpr.lit 0))
 -- ⚠ …and is NOT reversible: it contains measured release cells.
 #guard ! dRev (gOnePrimeOn (GExpr.lit 0))
 
@@ -187,12 +196,15 @@ theorem gexpr_unbound_var_is_zero (aenv : ArrEnv) (s : String) :
 --   the shipped per-prime body is refused by the existing arrow …
 #eval (Circ.rots? [] arrsD 0 (gOnePrimeOn (GExpr.lit 0))).isSome          -- false
 --   … and `gLoop3On` is the attributable source (refused even at zero trips) …
+-- ⚠ `gLoop3On` GAINED A PARAMETER (`recBase`, the classical record band `gidneyModAddBackRec`
+--   writes into); the call below is the current 13-argument form.
 #eval (Circ.rots? [] arrsD 0 (gLoop3On (GExpr.var "w3") (GExpr.var "W3a") (GExpr.var "W3b")
         (GExpr.var "ell") (GExpr.idx "Pmod" (GExpr.lit 0)) (GExpr.var "dlogBase")
         (GExpr.var "resBase") (GExpr.var "addrBase") (GExpr.var "ppBase")
-        (GExpr.var "helpBase") (GExpr.lit 0) (GExpr.var "cb"))).isSome    -- false
+        (GExpr.var "helpBase") (GExpr.lit 0) (GExpr.var "recBase")
+        (GExpr.var "cb"))).isSome                                          -- false
 --   … while `gLoop1On`'s "success" is the §4 vacuity: length 0.
-#eval ((Circ.rots? [] arrsD 0 (gLoop1On (GExpr.var "W1") (GExpr.var "w1") (GExpr.var "D")
+#eval ((Circ.rots? [] arrsD 0 (gLoop1On (GExpr.var "W1") (GExpr.var "w1") (GExpr.var "m") (GExpr.var "D")
         (GExpr.var "expBase") (GExpr.var "dlogBase") (GExpr.var "addrBase")
         (GExpr.var "ppBase") (GExpr.lit 0) (GExpr.var "cb"))).getD []).length   -- 0
 

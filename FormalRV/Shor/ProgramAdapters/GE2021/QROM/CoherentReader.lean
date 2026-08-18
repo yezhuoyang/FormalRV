@@ -451,7 +451,7 @@ theorem unaryQROMCoh_is_library :
     ((FormalRV.Shor.Program.GidneyPrograms.gidneyGadgets.find "unaryQROMCoh").map (·.body))
       = some (Circ.call "unaryQROMSegCoh"
           [ .var "d", .var "W", .var "addrBase", .var "ancBase", .var "posBase", .var "posStride"
-          , .var "W", .lit 0, .var "ctrl", .var "base", .var "tOff", .var "cb" ]) := rfl
+          , .var "W", .lit 0, .var "ctrl", .var "base", .var "tOff", .var "cb" ] MapExpr.idM) := rfl
 
 /-- ⚠★ **The flat layout really is the segmented one at `segLen = W`, `segStride = 0`** — for every
 in-range bit, `posSeg posBase 0 posStride W j = posBase + posStride * j`.

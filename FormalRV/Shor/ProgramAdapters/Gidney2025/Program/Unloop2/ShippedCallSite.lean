@@ -92,7 +92,7 @@ theorem gUnloop2_shipped_call_denote_eq (env : VarEnv) (aenv : ArrEnv) (i : GExp
     Circ.denote env aenv
         (Circ.expand envD 7 (Circ.call "gUnloop2"
           [GExpr.var "D", GExpr.var "cl", GExpr.idx "Pm1" i,
-           GExpr.var "dlogBase", GExpr.var "cb"])) s
+           GExpr.var "dlogBase", GExpr.var "cb"] MapExpr.idM)) s
       = (List.range ((GExpr.sub (GExpr.var "D") (GExpr.var "cl")).eval env aenv
             - (GExpr.lit 0).eval env aenv)).foldl
           (fun x k => Circ.denote (("t", (GExpr.lit 0).eval env aenv + k) :: env) aenv

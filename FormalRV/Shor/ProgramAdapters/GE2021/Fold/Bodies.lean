@@ -40,7 +40,7 @@ set_option autoImplicit false
 def laCall (wE WE bitsE gSepE pieceLenE qStartE mE numWinE tSizeE ctrlE cbE : GExpr) : Circ :=
   Circ.call "gLaRwAt"
     [wE, WE, bitsE, gSepE, pieceLenE, qStartE, .var "k", ctrlE
-    , .mul (.add (.mul mE numWinE) (.var "k")) tSizeE, cbE]
+    , .mul (.add (.mul mE numWinE) (.var "k")) tSizeE, cbE] MapExpr.idM
 
 /-- **The window fold, with the loop body abstracted.**  `laB` is whatever term the caller holds a
 per-window certificate for; the shipped instance is `laCall …`. -/
@@ -52,7 +52,7 @@ pass, `2m+1` for the multiply pass). -/
 def mulAddCall (wE WE bitsE gSepE pieceLenE qStartE passE numWinE tSizeE ctrlE cbE : GExpr) :
     Circ :=
   Circ.call "gMultiplyAddRw"
-    [wE, WE, bitsE, gSepE, pieceLenE, qStartE, passE, numWinE, tSizeE, ctrlE, cbE]
+    [wE, WE, bitsE, gSepE, pieceLenE, qStartE, passE, numWinE, tSizeE, ctrlE, cbE] MapExpr.idM
 
 /-- **The multiplication, with both passes abstracted.** -/
 def mulSeq (pass0 pass1 : Circ) : Circ := Circ.seq pass0 pass1

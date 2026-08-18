@@ -303,7 +303,7 @@ theorem bandInvB_step_lit
 theorem expand_gLoop2_at_lit (mm : Nat) :
     Circ.expand envD 7 (Circ.call "gLoop2"
         [GExpr.var "D", GExpr.var "cl", GExpr.lit mm,
-         GExpr.var "dlogBase", GExpr.var "cb"])
+         GExpr.var "dlogBase", GExpr.var "cb"] MapExpr.idM)
       = Circ.forRange "t" (GExpr.lit 0) (GExpr.sub (GExpr.var "D") (GExpr.var "cl"))
           (gLoop2StepInlined lvlE (GExpr.var "cl") (GExpr.lit mm) (GExpr.var "dlogBase")) := rfl
 
@@ -313,7 +313,7 @@ theorem denote_gLoop2_fold_at_lit (mm : Nat) (env : VarEnv) (aenv : ArrEnv)
     Circ.denote env aenv
         (Circ.expand envD 7 (Circ.call "gLoop2"
           [GExpr.var "D", GExpr.var "cl", GExpr.lit mm,
-           GExpr.var "dlogBase", GExpr.var "cb"])) s
+           GExpr.var "dlogBase", GExpr.var "cb"] MapExpr.idM)) s
       = (List.range ((GExpr.sub (GExpr.var "D") (GExpr.var "cl")).eval env aenv
             - (GExpr.lit 0).eval env aenv)).foldl
           (fun x k => Circ.denote (("t", (GExpr.lit 0).eval env aenv + k) :: env) aenv
@@ -340,7 +340,7 @@ theorem gLoop2_band_invariant_closed_lit
       (Circ.denote env aenv
         (Circ.expand envD 7 (Circ.call "gLoop2"
           [GExpr.var "D", GExpr.var "cl", GExpr.lit mm,
-           GExpr.var "dlogBase", GExpr.var "cb"])) s)
+           GExpr.var "dlogBase", GExpr.var "cb"] MapExpr.idM)) s)
       (pyLoop2 D cl mm x0) := by
   rw [denote_gLoop2_fold_at_lit mm env aenv s, pyLoop2_eq_fold]
   show BandInvB d D cl mm (D - cl)
@@ -380,7 +380,7 @@ theorem gLoop2_least_residue_closed_lit
       (Circ.denote env aenv
         (Circ.expand envD 7 (Circ.call "gLoop2"
           [GExpr.var "D", GExpr.var "cl", GExpr.lit mm,
-           GExpr.var "dlogBase", GExpr.var "cb"])) s).1 (q + d)
+           GExpr.var "dlogBase", GExpr.var "cb"] MapExpr.idM)) s).1 (q + d)
         = adder_input_F (D - (D - cl)) 0 (pyLoop2 D cl mm x0 % 2 ^ (D - (D - cl))) q)
   ∧ pyLoop2 D cl mm x0 % 2 ^ cl ≡ x0 [MOD mm]
   ∧ pyLoop2 D cl mm x0 % 2 ^ cl < mm := by
@@ -406,11 +406,11 @@ theorem gLoop2_shipped_call_denote_eq_lit (env : VarEnv) (aenv : ArrEnv) (i : GE
     Circ.denote env aenv
         (Circ.expand envD 7 (Circ.call "gLoop2"
           [GExpr.var "D", GExpr.var "cl", GExpr.idx "Pm1" i,
-           GExpr.var "dlogBase", GExpr.var "cb"])) s
+           GExpr.var "dlogBase", GExpr.var "cb"] MapExpr.idM)) s
       = Circ.denote env aenv
         (Circ.expand envD 7 (Circ.call "gLoop2"
           [GExpr.var "D", GExpr.var "cl", GExpr.lit mm,
-           GExpr.var "dlogBase", GExpr.var "cb"])) s := by
+           GExpr.var "dlogBase", GExpr.var "cb"] MapExpr.idM)) s := by
   rw [denote_gLoop2_fold_at_program_args env aenv i s, denote_gLoop2_fold_at_lit mm env aenv s]
   refine foldl_congr_step _ _ _ (fun k _ a => ?_) s
   exact gLoop2StepInlined_denote_congr (("t", (GExpr.lit 0).eval env aenv + k) :: env) aenv
@@ -439,7 +439,7 @@ theorem gLoop2_least_residue_at_shipped_args_lit
       (Circ.denote env aenv
         (Circ.expand envD 7 (Circ.call "gLoop2"
           [GExpr.var "D", GExpr.var "cl", GExpr.idx "Pm1" i,
-           GExpr.var "dlogBase", GExpr.var "cb"])) s).1 (q + d)
+           GExpr.var "dlogBase", GExpr.var "cb"] MapExpr.idM)) s).1 (q + d)
         = adder_input_F (D - (D - cl)) 0 (pyLoop2 D cl mm x0 % 2 ^ (D - (D - cl))) q)
   ∧ pyLoop2 D cl mm x0 % 2 ^ cl ≡ x0 [MOD mm]
   ∧ pyLoop2 D cl mm x0 % 2 ^ cl < mm := by
@@ -474,7 +474,7 @@ theorem gLoop2_least_residue_at_smallD (x0 : Nat) (s : (Nat → Bool) × (Nat �
       (Circ.denote smallD arrsD
         (Circ.expand envD 7 (Circ.call "gLoop2"
           [GExpr.var "D", GExpr.var "cl", GExpr.idx "Pm1" (GExpr.lit 0),
-           GExpr.var "dlogBase", GExpr.var "cb"])) s).1 (q + 88)
+           GExpr.var "dlogBase", GExpr.var "cb"] MapExpr.idM)) s).1 (q + 88)
         = adder_input_F 16 0 (pyLoop2 20 16 35596 x0 % 2 ^ 16) q)
   ∧ pyLoop2 20 16 35596 x0 % 2 ^ 16 ≡ x0 [MOD 35596]
   ∧ pyLoop2 20 16 35596 x0 % 2 ^ 16 < 35596 := by
@@ -533,7 +533,7 @@ theorem gLoop2_least_residue_at_smallD_unconditional :
       (Circ.denote smallD arrsD
         (Circ.expand envD 7 (Circ.call "gLoop2"
           [GExpr.var "D", GExpr.var "cl", GExpr.idx "Pm1" (GExpr.lit 0),
-           GExpr.var "dlogBase", GExpr.var "cb"])) (bandWitness 88 20 100000)).1 (q + 88)
+           GExpr.var "dlogBase", GExpr.var "cb"] MapExpr.idM)) (bandWitness 88 20 100000)).1 (q + 88)
         = adder_input_F 16 0 (pyLoop2 20 16 35596 100000 % 2 ^ 16) q)
   ∧ pyLoop2 20 16 35596 100000 % 2 ^ 16 ≡ 100000 [MOD 35596]
   ∧ pyLoop2 20 16 35596 100000 % 2 ^ 16 < 35596 :=

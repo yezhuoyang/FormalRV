@@ -459,6 +459,288 @@ theorem embedU_X_pair (dim n : Nat) (hn : n < dim) (f g : Nat → Bool) :
   exact conj_outerOf_of_basisAction dim _ _
     (fun h => f_to_vec_X_uc_eval dim n hn h) f g
 
+/-! ### ★★★★★★ THE PHASE LEAF — `Rz` AT PAIR STRENGTH, WITH THE COEFFICIENT **NAMED**
+
+⚠ Every phase rule above this point quantifies its coefficient EXISTENTIALLY: `dPhase_pair` gives
+`∃ ω`, and `IsPair` gives `∃ κ` constrained only on the diagonal.  `κ ≡ 0` off-diagonal (total
+dephasing) satisfies them, so they pin support and populations and say nothing about interference —
+which is where the algorithm's correctness lives.
+
+`embedU_X_pair` above is the permutation leaf (`M · f_to_vec f = f_to_vec (π f)`).  A phase gate is
+the SCALED analogue (`M · f_to_vec f = ω f • f_to_vec f`), and that leaf did not exist anywhere —
+which is what blocked a phase-carrying postcondition for `ventCorrectAt` / `ventPhaseup`.
+
+★ Note `dPhase` has no `.cif` arm (`CircMzFragment.lean:221-228`), so `ventCorrectAt` is **not** a
+phase network and `dPhase_pair` cannot be applied to it whole.  It applies to the `Z` inside each
+guard, and `cif_pair_channel` lifts across the guard.  That is the route taken here. -/
+
+/-- The phase `Rz θ` puts on a basis label's wire value (`GateLang.lean:153`: `exp(−iπ/2^k)` on
+    `|1⟩`, and the lowering sends `Rz q k` to the angle `−π/2^k`). -/
+noncomputable def rzPhase (θ : ℝ) (b : Bool) : ℂ :=
+  if b then Complex.exp ((θ : ℂ) * Complex.I) else 1
+
+/-- ★★★★★ **THE SCALED COUNTERPART OF `conj_outerOf_of_basisAction`.**  A gate that multiplies each
+    basis vector by a scalar conjugates `|f⟩⟨g|` by `ω f · conj (ω g)` — which is `1` exactly on the
+    diagonal, and is the whole content off it. -/
+theorem conj_outerOf_of_scaledBasisAction (dim : Nat) (M : Square dim)
+    (ω : (Nat → Bool) → ℂ)
+    (hM : ∀ f, M * f_to_vec dim f = ω f • f_to_vec dim f) (f g : Nat → Bool) :
+    M * outerOf dim f g * Mᴴ = (ω f * star (ω g)) • outerOf dim f g := by
+  have hsplit : M * outerOf dim f g * Mᴴ
+      = (M * f_to_vec dim f) * (M * f_to_vec dim g)ᴴ := by
+    rw [Matrix.conjTranspose_mul]
+    simp only [outerOf, Matrix.mul_assoc]
+  rw [hsplit, hM f, hM g, Matrix.conjTranspose_smul, Matrix.smul_mul, Matrix.mul_smul,
+    smul_smul]
+  rfl
+
+/-- ★★★★★★ **`Rz`'s PAIR ACTION, PHASE NAMED** — the missing leaf, in the shape
+    `cif_pair_channel` consumes (`π = id`). -/
+theorem embedU_Rz_pair (dim n : Nat) (hn : n < dim) (θ : ℝ) (f g : Nat → Bool) :
+    c_eval (Com.embedU (FormalRV.Framework.BaseUCom.Rz θ n) : BaseCom dim) (outerOf dim f g)
+      = (rzPhase θ (f n) * star (rzPhase θ (g n))) • outerOf dim f g := by
+  show uc_eval (FormalRV.Framework.BaseUCom.Rz θ n : BaseUCom dim) * outerOf dim f g *
+      (uc_eval (FormalRV.Framework.BaseUCom.Rz θ n : BaseUCom dim)).conjTranspose = _
+  exact conj_outerOf_of_scaledBasisAction dim _ (fun h => rzPhase θ (h n))
+    (fun h => f_to_vec_Rz_uc_eval dim n hn θ h) f g
+
+/-- `Circ.Z q = Rz q 0` (`GateLang.lean:200`), which `toBaseCom` sends to the angle `−π`
+    (`GateLangLower.lean:74-76`); that phase is `−1`, i.e. genuinely `Z` and not `Z` up to a
+    global phase. -/
+theorem rzPhase_neg_pi_true : rzPhase (-Real.pi) true = -1 := by
+  show Complex.exp (((-Real.pi : ℝ) : ℂ) * Complex.I) = -1
+  have h : ((-Real.pi : ℝ) : ℂ) * Complex.I = -((Real.pi : ℂ) * Complex.I) := by
+    push_cast; ring
+  rw [h, Complex.exp_neg, Complex.exp_pi_mul_I]
+  norm_num
+
+/-- ★★★ **THE SIGN A PAIR PICKS UP FROM A `Z`**: `+1` when the two labels agree on the target,
+    `−1` otherwise.  Exactly the coefficient a diagonal statement cannot see. -/
+theorem zpair_sign (a b : Bool) :
+    rzPhase (-Real.pi) a * star (rzPhase (-Real.pi) b) = if a = b then 1 else -1 := by
+  cases a <;> cases b <;>
+    simp [rzPhase, Complex.exp_neg, Complex.exp_pi_mul_I]
+
+/-- The coefficient ONE `ventCorrectAt` cell contributes to `|f⟩⟨g|`: a disagreeing guard
+    annihilates the block, an unset guard leaves it alone, and a set guard applies the `Z` sign. -/
+noncomputable def ventCellKappa (mw tw : Nat) (f g : Nat → Bool) : ℂ :=
+  if f mw = g mw then (if f mw then (if f tw = g tw then 1 else -1) else 1) else 0
+
+/-- ★★★★★★ **ONE `ventCorrectAt` CELL AT PAIR STRENGTH.**  `Circ.cif m (Circ.Z t)` — the
+    record-conditioned phase flip that `ventCorrectAt`'s `forRange` repeats — acts on `|f⟩⟨g|` by
+    the NAMED coefficient `ventCellKappa`, leaving both labels unchanged.
+
+    ⇒ This is the postcondition FORM the feed-forward tier was missing: an outcome-conditioned
+    PHASE, stated as an equation rather than an existential. -/
+theorem ventCell_pair (dim mw tw : Nat) (hm : mw < dim) (ht : tw < dim) (f g : Nat → Bool) :
+    c_eval (Com.meas mw
+              (Com.embedU (FormalRV.Framework.BaseUCom.Rz (-Real.pi) tw) : BaseCom dim) Com.cskip)
+            (outerOf dim f g)
+      = ventCellKappa mw tw f g • outerOf dim f g := by
+  have hbody : ∀ f' g' : Nat → Bool,
+      c_eval (Com.embedU (FormalRV.Framework.BaseUCom.Rz (-Real.pi) tw) : BaseCom dim)
+        (outerOf dim f' g')
+        = (rzPhase (-Real.pi) (f' tw) * star (rzPhase (-Real.pi) (g' tw)))
+          • outerOf dim (id f') (id g') :=
+    fun f' g' => embedU_Rz_pair dim tw ht (-Real.pi) f' g'
+  rw [cif_pair_channel dim mw hm _ id _ hbody f g]
+  have hsem : ∀ h : Nat → Bool, cifSem mw id h = h := by
+    intro h; unfold cifSem; by_cases hh : h mw <;> simp [hh]
+  rw [hsem f, hsem g]
+  congr 1
+  unfold cifKappa ventCellKappa
+  simp only [zpair_sign]
+
+/-- ⚠★★★★★ **CONTROL 1 — THE CELL IS NOT THE IDENTITY CHANNEL.**  Guard set on both labels,
+    labels disagreeing on the target: the coefficient is `−1`, not `1`.
+
+    ★ This is the pair-strength form of the check §6/P1 of `Gidney2025Direct.lean` had to make
+    structurally.  `ventCorrectAt` shipped as an EXACT IDENTITY once, and no diagonal statement
+    could see it — a phase theorem whose coefficient could not differ from `1` would be that same
+    defect wearing a proof. -/
+theorem ventCellKappa_is_not_one (mw tw : Nat) (f g : Nat → Bool)
+    (hf : f mw = true) (hg : g mw = true) (ht : f tw ≠ g tw) :
+    ventCellKappa mw tw f g = -1 := by
+  unfold ventCellKappa; simp [hf, hg, ht]
+
+/-- ★★★ **CONTROL 2 — A DISAGREEING GUARD ANNIHILATES THE BLOCK.**  Feed-forward decoherence: the
+    record wire is measured, so coherence across it does not survive. -/
+theorem ventCellKappa_vanishes_off_guard (mw tw : Nat) (f g : Nat → Bool)
+    (h : f mw ≠ g mw) : ventCellKappa mw tw f g = 0 := by
+  unfold ventCellKappa; simp [h]
+
+/-- ★★ …and where it neither vanishes nor signs, it is genuinely trivial: an unset guard leaves the
+    block alone.  The three controls together pin all three branches of `ventCellKappa`. -/
+theorem ventCellKappa_trivial_off (mw tw : Nat) (f g : Nat → Bool)
+    (hf : f mw = false) (hg : g mw = false) : ventCellKappa mw tw f g = 1 := by
+  unfold ventCellKappa; simp [hf, hg]
+
+/-! ### ★★★★★ THE FOLD — `ventCorrectAt`'s whole band, as a PRODUCT of named coefficients -/
+
+/-- The `BaseCom` one `ventCorrectAt` cell lowers to: guard wire `p.1`, `Z` target `p.2`. -/
+noncomputable def ventCellCom (dim : Nat) (p : Nat × Nat) : BaseCom dim :=
+  Com.meas p.1 (Com.embedU (FormalRV.Framework.BaseUCom.Rz (-Real.pi) p.2)) Com.cskip
+
+/-- The ACCUMULATE-shaped chain `toBaseCom` builds for a `Circ.forRange`
+    (`GateLangLower.lean:126-132`: `foldl` of `Com.useq` from `Com.cskip`). -/
+noncomputable def ventChainCom (dim : Nat) (cells : List (Nat × Nat)) (C : BaseCom dim) :
+    BaseCom dim :=
+  cells.foldl (fun acc p => Com.useq acc (ventCellCom dim p)) C
+
+/-- ★★★★★★ **THE CHAIN MULTIPLIES ITS COEFFICIENTS.**  Every cell leaves both labels unchanged, so
+    the whole `forRange` acts on `|f⟩⟨g|` by the PRODUCT of the per-cell `ventCellKappa`s.
+
+    ★ Generalised over the accumulator `C` and its coefficient `κ0` — that is what makes the
+    `foldl` induction go through. -/
+theorem ventChain_pair (dim : Nat) :
+    ∀ (cells : List (Nat × Nat)) (C : BaseCom dim) (κ0 : (Nat → Bool) → (Nat → Bool) → ℂ),
+    (∀ p ∈ cells, p.1 < dim ∧ p.2 < dim) →
+    (∀ f g, c_eval C (outerOf dim f g) = κ0 f g • outerOf dim f g) →
+    ∀ f g, c_eval (ventChainCom dim cells C) (outerOf dim f g)
+      = (κ0 f g * (cells.map (fun p => ventCellKappa p.1 p.2 f g)).prod) • outerOf dim f g := by
+  intro cells
+  induction cells with
+  | nil => intro C κ0 _ hC f g; simp [ventChainCom, hC f g]
+  | cons p ps ih =>
+      intro C κ0 hmem hC f g
+      have hp := hmem p (by simp)
+      have hC' : ∀ f' g' : Nat → Bool,
+          c_eval (Com.useq C (ventCellCom dim p)) (outerOf dim f' g')
+            = (κ0 f' g' * ventCellKappa p.1 p.2 f' g') • outerOf dim f' g' := by
+        intro f' g'
+        rw [c_eval_useq, hC f' g', c_eval_smul, ventCellCom,
+          ventCell_pair dim p.1 p.2 hp.1 hp.2 f' g', smul_smul]
+      have := ih (Com.useq C (ventCellCom dim p))
+        (fun f' g' => κ0 f' g' * ventCellKappa p.1 p.2 f' g')
+        (fun q hq => hmem q (by simp [hq])) hC' f g
+      rw [ventChainCom, List.foldl_cons, ← ventChainCom, this]
+      simp [mul_assoc]
+
+/-- The chain from `Com.cskip` — the shape the `forRange` lowering actually produces. -/
+theorem ventChain_pair_cskip (dim : Nat) (cells : List (Nat × Nat))
+    (h : ∀ p ∈ cells, p.1 < dim ∧ p.2 < dim) (f g : Nat → Bool) :
+    c_eval (ventChainCom dim cells Com.cskip) (outerOf dim f g)
+      = (cells.map (fun p => ventCellKappa p.1 p.2 f g)).prod • outerOf dim f g := by
+  have := ventChain_pair dim cells Com.cskip (fun _ _ => 1) h (fun _ _ => by simp) f g
+  simpa using this
+
+/-- `ventCorrectAt mBase stride width tgtBase tgtStride`'s cell list
+    (`Gidney2025Vocab.lean:293-295`). -/
+def ventCells (mBase stride tgtBase tgtStride width : Nat) : List (Nat × Nat) :=
+  (List.range width).map (fun b => (mBase + stride * b, tgtBase + tgtStride * b))
+
+/-- ★★★★★★ **`ventCorrectAt` AT PAIR STRENGTH** — its band's product, coefficient by coefficient.
+
+    ⇒ The phase-carrying postcondition the feed-forward tier was missing, at the gadget the paper
+    calls optimization #4 (py:297-298 `qpu.cz(Q_helper, phase_mask)`). -/
+theorem ventCorrectAt_pair (dim mBase stride tgtBase tgtStride width : Nat)
+    (h : ∀ b, b < width → mBase + stride * b < dim ∧ tgtBase + tgtStride * b < dim)
+    (f g : Nat → Bool) :
+    c_eval (ventChainCom dim (ventCells mBase stride tgtBase tgtStride width) Com.cskip)
+           (outerOf dim f g)
+      = ((List.range width).map
+           (fun b => ventCellKappa (mBase + stride * b) (tgtBase + tgtStride * b) f g)).prod
+        • outerOf dim f g := by
+  rw [ventChain_pair_cskip dim _ (by
+    intro p hp
+    simp only [ventCells, List.mem_map, List.mem_range] at hp
+    obtain ⟨b, hb, rfl⟩ := hp
+    exact h b hb)]
+  simp [ventCells, Function.comp_def]
+
+/-- ⚠★★★★ **CONTROL — THE CHAIN IS NOT THE IDENTITY.**  One firing cell whose labels disagree on
+    its target gives `−1`, so the vent's phase is observable at pair strength. -/
+theorem ventChain_is_not_one (mw tw : Nat) (f g : Nat → Bool)
+    (hf : f mw = true) (hg : g mw = true) (ht : f tw ≠ g tw) :
+    ([(mw, tw)].map (fun p => ventCellKappa p.1 p.2 f g)).prod = -1 := by
+  simp [ventCellKappa_is_not_one mw tw f g hf hg ht]
+
+/-- ★★★ **AND THE PRODUCT REALLY ACCUMULATES** — the same cell twice is `Z² = I`, coefficient `+1`.
+    A statement whose coefficient SATURATED instead of multiplying would pass the control above and
+    fail this one. -/
+theorem ventChain_squares_to_one (mw tw : Nat) (f g : Nat → Bool)
+    (hf : f mw = true) (hg : g mw = true) (ht : f tw ≠ g tw) :
+    ([(mw, tw), (mw, tw)].map (fun p => ventCellKappa p.1 p.2 f g)).prod = 1 := by
+  simp [ventCellKappa_is_not_one mw tw f g hf hg ht]
+
+/-! ### ★★★★★★ THE LOWERING — from `ventCorrectAt`'s OWN SYNTAX to the chain
+
+The three rungs above are about `BaseCom` terms.  This one connects them to the `Circ` the gadget is
+actually written in (`Gidney2025Vocab.lean:293-295`:
+`forRange b 0 width (cif (mBase + stride·b) (Z (tgtBase + tgtStride·b)))`), so the phase claim is
+about the SHIPPED object rather than a lookalike. -/
+
+/-- One `ventCorrectAt` cell, as SYNTAX. -/
+def ventCellCirc (mE tE : GExpr) : Circ := Circ.cif mE (Circ.Z tE)
+
+/-- The cell lowers to exactly `ventCellCom`.  ★ `Circ.Z` is `Rz _ 0`, which the lowering sends to
+    the angle `−π/2^0`; the `norm_num` is what identifies that with `−π`. -/
+theorem ventCellCirc_toBaseCom (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (off : Nat)
+    (mE tE : GExpr) :
+    (ventCellCirc mE tE).toBaseCom aenv dim env off
+      = some (ventCellCom dim (off + mE.eval env aenv, off + tE.eval env aenv)) := by
+  show (match (Circ.Z tE).toBaseCom aenv dim env off with
+        | some b' => some (Com.meas (off + mE.eval env aenv) b' Com.cskip)
+        | none => none) = _
+  have hz : (Circ.Z tE).toBaseCom aenv dim env off
+      = some (Com.embedU (FormalRV.Framework.BaseUCom.Rz (-Real.pi) (off + tE.eval env aenv))) := by
+    show some (Com.embedU (FormalRV.Framework.BaseUCom.Rz
+      (-(Real.pi / (2 : ℝ) ^ ((GExpr.lit 0).eval env aenv))) (off + tE.eval env aenv))) = _
+    norm_num [GExpr.eval]
+  rw [hz]
+  rfl
+
+/-- ★★★★★ **THE LOOP LOWERS TO THE CHAIN**, via `toBaseCom_forRange_foldl_mem`. -/
+theorem ventLoop_toBaseCom (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (off : Nat)
+    (vb : String) (hiE mE tE : GExpr) :
+    (Circ.forRange vb (.lit 0) hiE (ventCellCirc mE tE)).toBaseCom aenv dim env off
+      = some (ventChainCom dim
+          ((List.range (hiE.eval env aenv)).map
+            (fun k => (off + mE.eval ((vb, 0 + k) :: env) aenv,
+                       off + tE.eval ((vb, 0 + k) :: env) aenv)))
+          Com.cskip) := by
+  have h := toBaseCom_forRange_foldl_mem dim aenv env off vb (.lit 0) hiE (ventCellCirc mE tE)
+    (fun k => ventCellCom dim (off + mE.eval ((vb, (0:Nat) + k) :: env) aenv,
+                               off + tE.eval ((vb, (0:Nat) + k) :: env) aenv))
+    (fun k _ => ventCellCirc_toBaseCom dim aenv _ off mE tE)
+  rw [h]
+  congr 1
+  rw [ventChainCom, List.foldl_map]
+  simp [GExpr.eval]
+
+/-- ★★★★★★ **`ventCorrectAt` AT PAIR STRENGTH, ON THE SHIPPED SYNTAX.**  Whatever `toBaseCom`
+    produces for the gadget's own `Circ.forRange`, its action on `|f⟩⟨g|` is the PRODUCT of the
+    per-cell coefficients — an EQUATION with a named κ, not an existential.
+
+    ⇒ This is the feed-forward tier's missing postcondition form, delivered at the gadget the paper
+    calls optimization #4 (py:297-298 `qpu.cz(Q_helper, phase_mask)`). -/
+theorem ventLoop_pair (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (off : Nat)
+    (vb : String) (hiE mE tE : GExpr)
+    (hwire : ∀ k, k < hiE.eval env aenv →
+       off + mE.eval ((vb, 0 + k) :: env) aenv < dim
+       ∧ off + tE.eval ((vb, 0 + k) :: env) aenv < dim)
+    (C : BaseCom dim)
+    (hC : (Circ.forRange vb (.lit 0) hiE (ventCellCirc mE tE)).toBaseCom aenv dim env off = some C)
+    (f g : Nat → Bool) :
+    c_eval C (outerOf dim f g)
+      = ((List.range (hiE.eval env aenv)).map (fun k =>
+           ventCellKappa (off + mE.eval ((vb, 0 + k) :: env) aenv)
+                         (off + tE.eval ((vb, 0 + k) :: env) aenv) f g)).prod
+        • outerOf dim f g := by
+  rw [ventLoop_toBaseCom dim aenv env off vb hiE mE tE] at hC
+  have hCeq : C = ventChainCom dim
+      ((List.range (hiE.eval env aenv)).map
+        (fun k => (off + mE.eval ((vb, 0 + k) :: env) aenv,
+                   off + tE.eval ((vb, 0 + k) :: env) aenv))) Com.cskip :=
+    Option.some_inj.mp hC.symm
+  subst hCeq
+  rw [ventChain_pair_cskip dim _ (by
+    intro p hp
+    simp only [List.mem_map, List.mem_range] at hp
+    obtain ⟨k, hk, rfl⟩ := hp
+    exact hwire k hk)]
+  simp [Function.comp_def]
+
 /-- Clearing a wire that is already clear is a no-op.  (`update_self` is stated at `f j`; this is
     the form the case split below produces.) -/
 theorem update_false_of_false (f : Nat → Bool) (j : Nat) (h : f j = false) :
@@ -852,6 +1134,22 @@ theorem dRev_excludes_H (q : GExpr) : dRev (Circ.H q) = false := rfl
 #verify_clean conj_outerOf_of_basisAction
 #verify_clean measure_pair
 #verify_clean embedU_X_pair
+#verify_clean conj_outerOf_of_scaledBasisAction
+#verify_clean embedU_Rz_pair
+#verify_clean rzPhase_neg_pi_true
+#verify_clean zpair_sign
+#verify_clean ventCell_pair
+#verify_clean ventCellKappa_is_not_one
+#verify_clean ventCellKappa_vanishes_off_guard
+#verify_clean ventCellKappa_trivial_off
+#verify_clean ventChain_pair
+#verify_clean ventChain_pair_cskip
+#verify_clean ventCorrectAt_pair
+#verify_clean ventChain_is_not_one
+#verify_clean ventChain_squares_to_one
+#verify_clean ventCellCirc_toBaseCom
+#verify_clean ventLoop_toBaseCom
+#verify_clean ventLoop_pair
 #verify_clean update_false_of_false
 #verify_clean mzChan_pair
 #verify_clean mzChan_kills_disagreeing_blocks

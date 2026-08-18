@@ -50,11 +50,11 @@ open FormalRV.Shor.ProgramAdapters.GE2021UnlookupWorkspaceAt
 open FormalRV.Shor.ProgramAdapters.GE2021UnlookupWorkspace (wAt)
 open FormalRV.Shor.ProgramAdapters.GE2021LookupAddFunctional (LaPre windowGen_value)
 open FormalRV.Shor.ProgramAdapters.GE2021RunwayCertificate
-  (rwAdder rwEnvOf pieceCount IterReadyAt)
+  (rwAdder rwEnvOf pieceCount relocIterReadyAt rwAccBase relocSegRegAt relocSegAddendAt
+   relocContigDecode)
 open FormalRV.Shor.ProgramAdapters.GE2021FoldBodies (mulAddFold)
 open FormalRV.Shor.ProgramAdapters.GE2021FoldFunctional (mulAddFold_accumulates)
-open FormalRV.Arithmetic.ObliviousRunwayAdder.RunwayAdderContiguous (contiguousDecode)
-open FormalRV.Arithmetic.ObliviousRunwayAdder.RunwayAdderFunctional (segBase segReg)
+
 
 set_option autoImplicit false
 set_option maxRecDepth 100000
@@ -64,13 +64,18 @@ set_option maxRecDepth 100000
 The read, the add and the release, with every region a `GExpr` — so the whole body follows the
 window index.  Contrast `Fold/WorkspaceAt.windowBody`, which had to leave the read abstract. -/
 
-/-- One window, read included, at `GExpr` regions. -/
+/-- One window, read included, at `GExpr` regions.
+
+★★★★★ **THE SLICE PAIRING IS STRUCTURAL HERE** (2026-08-12): `tOffK` is the table slice `qromXE`
+reads, and it is now also the slice `unlkAt` inverts — ONE parameter feeding both halves, so this
+schema cannot express the defect that was repaired.  Every other spelling of the window in this
+column takes the two slices as separate arguments and has to be checked. -/
 def windowE (W posBase posStride segLen segStride : Nat)
     (addrBaseK ancBaseK tOffK ctrlE : GExpr) (d base : Nat)
     (WE posBaseE posStrideE segLenE segStrideE wE ppLowK ppHighK : GExpr) : Circ :=
   Circ.seq (qromXE W posBase posStride segLen segStride addrBaseK ancBaseK tOffK d ctrlE base)
     (Circ.seq rwAdder
-      (unlkAt WE posBaseE posStrideE segLenE segStrideE wE addrBaseK ppLowK ppHighK))
+      (unlkAt WE posBaseE posStrideE segLenE segStrideE wE addrBaseK ppLowK ppHighK tOffK))
 
 /-! ## §2. ★★ THE PER-WINDOW VALUE, AT `GExpr` REGIONS
 
@@ -94,7 +99,7 @@ theorem windowE_value_at
     (hjc : "j" ∉ ctrlE.freeVars [])
     (hcfg : c = cfgOf W (addrBaseK.eval env aenv) (ancBaseK.eval env aenv) posBase posStride
         segLen segStride (tOffK.eval env aenv) aenv d (ctrlE.eval env aenv) base c.st)
-    (HL : LaPre c bits gSep q) (HP : PPArgsOK env wE addrBaseK ppLowK ppHighK)
+    (HL : LaPre c bits gSep (gSep + 1) q) (HP : PPArgsOK env wE addrBaseK ppLowK ppHighK)
     -- ★★★ WEAKENED 2026-07-29: was `env = rwEnvOf bits gSep (gSep + 1) q`, a LIST equality.  That
     -- made this theorem uninstantiable at the window fold, which runs its body at
     -- `("k", 0 + k) :: env` — and `("k", j) :: L = L` is impossible for any `j` (length).  The value
@@ -105,26 +110,27 @@ theorem windowE_value_at
     (henv : ∀ f, Circ.applyNat env rwAdder f
       = Circ.applyNat (rwEnvOf bits gSep (gSep + 1) q) rwAdder f)
     (s : DState) (hs : s.1 = c.st)
-    (hready : IterReadyAt gSep q (pieceCount bits gSep) c.st)
+    (hready : relocIterReadyAt (gSep + 1) q (q + pieceCount bits gSep * (gSep + 1))
+                (pieceCount bits gSep) c.st)
     (hno : ∀ m, m < pieceCount bits gSep →
-      segReg gSep m (fun i => EGate.applyNat c.impl c.st (i + q))
-        + 1 * decodeReg (cuccaroAdder.addendIdx (segBase gSep m)) gSep
-            (fun i => EGate.applyNat c.impl c.st (i + q))
+      relocSegRegAt (gSep + 1) q m (EGate.applyNat c.impl c.st)
+        + relocSegAddendAt (gSep + 1) (q + pieceCount bits gSep * (gSep + 1)) m
+            (EGate.applyNat c.impl c.st)
         < 2 ^ (gSep + 1))
     (haug_lt : ∀ m i', m < pieceCount bits gSep → i' < gSep + 1 →
-      cuccaroAdder.augendIdx (segBase gSep m) i' + q < addrBaseK.eval env [])
+      rwAccBase (gSep + 1) q m + i' < addrBaseK.eval env [])
     (haug_ne : ∀ m i' k, m < pieceCount bits gSep → i' < gSep + 1 → k < WE.eval env aenv →
-      cuccaroAdder.augendIdx (segBase gSep m) i' + q
+      rwAccBase (gSep + 1) q m + i'
         ≠ wAt env aenv posBaseE posStrideE segLenE segStrideE k) :
-    contiguousDecode gSep (pieceCount bits gSep)
-        (fun i => (Circ.denote env aenv
+    relocContigDecode (gSep + 1) q (pieceCount bits gSep)
+        (Circ.denote env aenv
           (windowE W posBase posStride segLen segStride addrBaseK ancBaseK tOffK ctrlE d base
-            WE posBaseE posStrideE segLenE segStrideE wE ppLowK ppHighK) s).1 (i + q))
-      = contiguousDecode gSep (pieceCount bits gSep) (fun i => c.st (i + q))
+            WE posBaseE posStrideE segLenE segStrideE wE ppLowK ppHighK) s).1
+      = relocContigDecode (gSep + 1) q (pieceCount bits gSep) c.st
         + c.word % 2 ^ c.W :=
   windowGen_value env aenv c bits gSep q
     (qromXE W posBase posStride segLen segStride addrBaseK ancBaseK tOffK d ctrlE base)
-    WE posBaseE posStrideE segLenE segStrideE wE addrBaseK ppLowK ppHighK HL
+    WE posBaseE posStrideE segLenE segStrideE wE addrBaseK ppLowK ppHighK tOffK HL
     (qromXE_mzFragment W posBase posStride segLen segStride addrBaseK ancBaseK tOffK d ctrlE base)
     (by rw [hcfg]
         exact qromXE_lowersToReader W posBase posStride segLen segStride addrBaseK ancBaseK tOffK

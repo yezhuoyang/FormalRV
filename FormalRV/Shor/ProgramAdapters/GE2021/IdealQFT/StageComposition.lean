@@ -117,7 +117,7 @@ attack. -/
 def idealIQFTBody : Circ :=
   Circ.forRange "m" (GExpr.lit 0) (GExpr.var "numMults")
     (Circ.call "gIdealIQFTRead"
-      [GExpr.var "wExp", GExpr.var "expWire", GExpr.var "m", GExpr.var "nA"])
+      [GExpr.var "wExp", GExpr.var "expWire", GExpr.var "m", GExpr.var "nA"] MapExpr.idM)
 
 /-- ⚠ **THE ANCHOR (V5).**  The subject term is read out of the shipped gadget library by
 `GadgetEnv.find`, not transcribed. -/
@@ -128,7 +128,7 @@ theorem idealIQFTBody_is_library :
 `ReadIsTwoRegQFT.call_does_not_lower` so this module's §1 is self-contained.) -/
 theorem call_does_not_lower {dim : Nat} (aenv : ArrEnv) (env : VarEnv) (off : Nat)
     (nm : String) (args : List GExpr) :
-    (Circ.call nm args).toBaseCom aenv dim env off = (none : Option (BaseCom dim)) := rfl
+    (Circ.call nm args MapExpr.idM).toBaseCom aenv dim env off = (none : Option (BaseCom dim)) := rfl
 
 /-- **★★★★★ THE REASON, AT THE SHIPPED BODY.**  At the shipped bindings the loop runs three times,
 each trip is a `.call`, and the whole `forRange` fold collapses to `none`.  So no amount of loop

@@ -57,6 +57,7 @@
   Kernel-clean: no `sorry` / `decide` / `native_decide` / new axiom; `#verify_clean` each deliverable.
 -/
 import FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.IQFTStageSpec
+import FormalRV.Audit.GidneyEkera2021.GE2021SpecBackbone
 import FormalRV.Shor.Program.GE2021IdealQFT
 import FormalRV.Verifier.ProofGate
 
@@ -282,12 +283,12 @@ reversal, while `P_phys` carries a JOINT one, and the two are not the same relab
 
 /-- **★★★★★★ THE EXACT CONDITION.**  The per-block reversal differs from the joint reversal
 `q ↦ a + b - 1 - q` somewhere on the band **iff** both blocks are non-empty — i.e. exactly
-`IQFTStageSpec.BothBlocksNonEmpty`, the degeneracy field the repaired aggregate already carries.
+`FormalRV.Audit.GidneyEkera2021.GE2021SpecBackbone.Stage5_BothBlocksNonEmpty`, the degeneracy field the repaired aggregate already carries.
 
 Witness for the forward direction is always wire `0`: joint sends it to `a + b - 1`, per-block sends
 it to `a - 1`, and those differ precisely when `b ≠ 0` (given `a ≠ 0`). -/
 theorem readIndexIsNotTheJointReversal_iff (a b : Nat) :
-    IQFTStageSpec.ReadIndexIsNotTheJointReversal a b ↔ IQFTStageSpec.BothBlocksNonEmpty a b := by
+    IQFTStageSpec.ReadIndexIsNotTheJointReversal a b ↔ FormalRV.Audit.GidneyEkera2021.GE2021SpecBackbone.Stage5_BothBlocksNonEmpty a b := by
   constructor
   · intro h
     refine ⟨?_, ?_⟩

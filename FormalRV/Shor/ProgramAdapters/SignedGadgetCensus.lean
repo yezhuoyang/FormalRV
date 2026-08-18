@@ -1,33 +1,33 @@
 import FormalRV.Shor.ProgramAdapters.SignedGateValue
 
 /-!
-# ★★★★★★ HOW MANY OF THE 41 `hval` OBLIGATIONS THE `Gate` ROUTE CAN CLOSE — measured, not estimated
+# ★★★★★★ HOW MANY OF THE 42 `hval` OBLIGATIONS THE `Gate` ROUTE CAN CLOSE — measured, not estimated
 
 `SignedGateValue.preparesMaskedState_of_gate` discharges `hclean` outright and reduces `hval` to a
-`Gate.applyNat` statement.  The obvious next question is: **for how many of the 41 reachable gadgets
+`Gate.applyNat` statement.  The obvious next question is: **for how many of the 42 reachable gadgets
 is that route available at all?**
 
 This module answers it by computation over the frozen environment rather than by inspection, and
 pins the answer with `#guard` so it cannot rot.
 
-## THE ANSWER: 8 of 41 — and the other 33 are not a matter of effort
+## THE ANSWER: 8 of 42 — and the other 34 are not a matter of effort
 
-    straightLine bodies                     8 / 41
-    applyNatDefined bodies                  8 / 41   (the same eight)
-    basisDefined bodies                    14 / 41
-    classicalFree bodies                   29 / 41
+    straightLine bodies                     8 / 42
+    applyNatDefined bodies                  8 / 42   (the same eight)
+    basisDefined bodies                    14 / 42
+    classicalFree bodies                   30 / 42
 
 The eight are `cxCascade`, `gidneyFirst`, `gidneyInterior`, `gidneyLast`, `finalCxCascade`,
 `powerProduct`, `loadConst`, `prepMaskedP`.
 
 `Gate` is `{I, X, CX, CCX, seq}`.  It has no `H`, no `measure`, no `cif`, no `call` and no table
-read.  The remaining 33 gadget bodies contain at least one of those — that is what carries the
+read.  The remaining 34 gadget bodies contain at least one of those — that is what carries the
 paper's content — so **no amount of work makes the `Gate` route reach them.**  Closing their `hval`
 requires a value statement on a rail that sees measurement, which is what `SignedRelease` and
 `SignedReleaseKraus` are for; those are per-outcome-branch statements, not `Gate.applyNat` ones.
 
 ⚠ This CORRECTS an earlier claim in this repo's own notes that `applyNatDefined` holds for "exactly
-two" of the 41 (`loadConstBody`, `prepMaskedPBody`).  The computed answer is **eight**.  The earlier
+two" of the 42 (`loadConstBody`, `prepMaskedPBody`).  The computed answer is **eight**.  The earlier
 number came from counting the two sites where `applyNatDefined` is *used* as `rfl`, not from
 evaluating it across `envD`.
 
@@ -55,7 +55,7 @@ Computed over `envD`, the frozen gadget environment.  Each `#guard` is the compi
 sentence in the header; if a gadget body changes, the build breaks rather than the prose going
 stale. -/
 
--- ★ THE CEILING on the `Gate` route: 8 of the 41 reachable bodies are straight-line.
+-- ★ THE CEILING on the `Gate` route: 8 of the 42 reachable bodies are straight-line.
 #guard (envD.filter (fun d => g25Reach.contains d.name && straightLine d.body)).length == 8
 -- ★ …and exactly those eight are `applyNatDefined`, so the two fragments coincide here.
 #guard (envD.filter (fun d => g25Reach.contains d.name && d.body.applyNatDefined)).length == 8
@@ -63,12 +63,22 @@ stale. -/
 #guard (envD.filter (fun d => g25Reach.contains d.name && straightLine d.body)).map (·.name)
         == ["cxCascade", "gidneyFirst", "gidneyInterior", "gidneyLast", "finalCxCascade",
             "powerProduct", "loadConst", "prepMaskedP"]
--- ★ THE OTHER THIRTY-THREE are outside it, and the totals agree with `Inline`'s own count of 41.
-#guard (envD.filter (fun d => g25Reach.contains d.name && !straightLine d.body)).length == 33
+-- ★ THE OTHER THIRTY-FOUR are outside it, and the totals agree with `Inline`'s own count of 42.
+-- ⚠ 33 → 34 WHEN `gidneyModAddBackRec` ENTERED THE REACHABLE SET (41 → 42).  MEASURED, not
+--   assumed: the `== 8` guard above still holds, so the new gadget is NOT straight-line, and
+--   42 − 8 = 34.  The `basisDefined` (14) and `classicalFree` (30) guards below also still hold
+--   unchanged, so the new gadget is in none of those fragments either.
+#guard (envD.filter (fun d => g25Reach.contains d.name && !straightLine d.body)).length == 34
 -- ★ CONTEXT: the wider fragments, for comparison.  `basisDefined` does NOT reject measure/cif,
 --   which is why it is larger than the honest `applyNatDefined` set.
 #guard (envD.filter (fun d => g25Reach.contains d.name && d.body.basisDefined)).length == 14
-#guard (envD.filter (fun d => g25Reach.contains d.name && d.body.classicalFree)).length == 29
+-- ⚠★★★★★ 29 → 30 WHEN THE `gidneyCompare` Z-BASIS RELEASE WAS REPAIRED.  `classicalFree` is a
+--   SYNTACTIC test on `d.body`, and `gidneyCompare`'s body previously contained a literal
+--   `Circ.mz` (= `.measure ⨾ .cif`).  That is now a reversible `CX` uncompute, so the gadget
+--   newly qualifies.  ⚠ It is NOT measurement-free in effect — it still CALLS `gidneyMeasReverse`,
+--   whose own carry releases remain Z-basis (the separately recorded measured-adder defect).
+--   The census measures the body, not the call graph; do not read this 30 as "30 clean gadgets".
+#guard (envD.filter (fun d => g25Reach.contains d.name && d.body.classicalFree)).length == 30
 -- ★ NEGATIVE CONTROL — the census is not vacuously empty or vacuously full: a named gadget that
 --   carries the paper's content is OUT, and a named leaf is IN.
 #guard !(((envD.filter (fun d => straightLine d.body)).map (·.name)).contains "lookupPP")
@@ -113,9 +123,9 @@ theorem straightLine_preparesMaskedState (dim : Nat) (aenv : ArrEnv) (c : Circ)
   exact ⟨g, hg,
     preparesMaskedState_of_gate dim (gateShift off g) (hwt g hg) enc E W M V cc (hval g hg)⟩
 
-/-! ## §3. THE OBSTRUCTION FOR THE OTHER 33, AS A THEOREM
+/-! ## §3. THE OBSTRUCTION FOR THE OTHER 34, AS A THEOREM
 
-The census says 33 bodies are not straight-line.  Here is why that is structural rather than
+The census says 34 bodies are not straight-line.  Here is why that is structural rather than
 incidental: `Gate` cannot express a Hadamard, and `lookupPP` — the gadget every windowed lookup in
 the paper goes through — contains one after inlining. -/
 
@@ -124,7 +134,7 @@ one.  (`GateLang.lean`'s `Gate` is `{I, X, CX, CCX, seq}`.) -/
 theorem toGate_refuses_H (q : GExpr) (env : VarEnv) (aenv : ArrEnv) :
     (Circ.H q).toGate? env aenv = none := rfl
 
-/-- …and `straightLine` refuses it too, so the census's 33 really are outside §2 and not merely
+/-- …and `straightLine` refuses it too, so the census's 34 really are outside §2 and not merely
 unproved. -/
 theorem straightLine_refuses_H (q : GExpr) : straightLine (Circ.H q) = false := rfl
 

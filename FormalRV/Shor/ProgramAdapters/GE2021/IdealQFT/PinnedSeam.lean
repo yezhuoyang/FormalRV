@@ -104,7 +104,7 @@ import FormalRV.Shor.ProgramAdapters.Semantics.Core.CircProgramSeam
 import FormalRV.Shor.Program.GE2021IdealQFT
 import FormalRV.Shor.ProgramAdapters.GE2021.Seam.RecordBandSeam
 import FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.IQFTStageSpec
-import FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.ProgramStageLedger
+import FormalRV.Audit.GidneyEkera2021.GE2021SpecBackbone
 import FormalRV.Verifier.ProofGate
 
 namespace FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.PinnedSeam
@@ -661,7 +661,7 @@ theorem gIdealIQFT_body_is_the_shipped_one :
     (FormalRV.Shor.Program.GE2021IdealQFT.idealEnv.find "gIdealIQFT").map (·.body)
       = some (Circ.forRange "m" (.lit 0) (.var "numMults")
           (Circ.call "gIdealIQFTRead"
-            [.var "wExp", .var "expWire", .var "m", .var "nA"])) := rfl
+            [.var "wExp", .var "expWire", .var "m", .var "nA"] MapExpr.idM)) := rfl
 
 /-- ★★★★ **AND THE SPEC IS ABOUT A STAGE WITH QUANTUM CONTROL, NOT FEED-FORWARD.**
 
@@ -711,7 +711,7 @@ ladder can never reach a wire belonging to the other Ekerå–Håstad register. 
 as the exponent group width divides the first register's width. -/
 theorem iqftStage_blockRespecting_of_dvd (wExp numMults nA : Nat)
     (hw : 0 < wExp) (hdvd : wExp ∣ nA) :
-    FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.IQFTStageSpec.IQFTStageBlockRespecting
+    FormalRV.Audit.GidneyEkera2021.GE2021SpecBackbone.Stage5_BlockRespecting
       wExp numMults nA := by
   intro m i t _hm hi hL ht
   rcases Nat.eq_zero_or_pos nA with hnA | hnA
@@ -753,7 +753,7 @@ theorem iqftStage_blockRespecting_at_the_shipped_bindings :
     ((GExpr.var "wExp").eval FormalRV.Shor.Program.GE2021Paper.fullEnvG [] = 2)
     ∧ ((GExpr.var "nA").eval FormalRV.Shor.Program.GE2021Paper.fullEnvG [] = 4)
     ∧ ((GExpr.var "numMults").eval FormalRV.Shor.Program.GE2021Paper.fullEnvG [] = 3)
-    ∧ FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.IQFTStageSpec.IQFTStageBlockRespecting 2 3 4 :=
+    ∧ FormalRV.Audit.GidneyEkera2021.GE2021SpecBackbone.Stage5_BlockRespecting 2 3 4 :=
   ⟨rfl, rfl, rfl, iqftStage_blockRespecting_of_dvd 2 3 4 (by omega) ⟨2, rfl⟩⟩
 
 /-- ⚠★★★★★ **AND THE HYPOTHESIS IS LOAD-BEARING** — drop `wExp ∣ nA` and the field is FALSE.
@@ -765,7 +765,7 @@ its target bit `3` is in block `1`.
 ⇒ The condition is not bookkeeping: without it the coherent read genuinely crosses from `e2` into
 `e1`, which is the same cross-block defect the recycled arm had to repair. -/
 theorem iqftStage_blockRespecting_needs_the_divisibility :
-    ¬ FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.IQFTStageSpec.IQFTStageBlockRespecting 2 2 3 := by
+    ¬ FormalRV.Audit.GidneyEkera2021.GE2021SpecBackbone.Stage5_BlockRespecting 2 2 3 := by
   intro h
   have hbad := h 1 1 0 (by omega) (by omega) (by norm_num) (by norm_num)
   norm_num at hbad
@@ -977,9 +977,9 @@ If every stage of the nest lowers, the whole nest lowers.  By induction on the s
 `toBaseCom_seq` (§5) — no per-program reasoning, so it applies to the frozen arm unchanged. -/
 theorem seqAll_lowers (aenv : ArrEnv) (dim : Nat) (env : VarEnv) :
     ∀ stages : List Circ,
-      FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.ProgramStageLedger.AllStagesLower
+      FormalRV.Audit.GidneyEkera2021.GE2021SpecBackbone.AllStagesLower
         stages aenv dim env →
-      (((FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.ProgramStageLedger.seqAll
+      (((FormalRV.Audit.GidneyEkera2021.GE2021SpecBackbone.seqAll
           stages).toBaseCom aenv dim env 0).isSome = true) := by
   intro stages
   induction stages with
@@ -993,12 +993,12 @@ theorem seqAll_lowers (aenv : ArrEnv) (dim : Nat) (env : VarEnv) :
       cases t with
       | nil => exact ha
       | cons b t' =>
-          have ht : ((FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.ProgramStageLedger.seqAll
+          have ht : ((FormalRV.Audit.GidneyEkera2021.GE2021SpecBackbone.seqAll
               (b :: t')).toBaseCom aenv dim env 0).isSome = true :=
             ih (fun s hs => h s (by simp [hs]))
           obtain ⟨x, hx⟩ := Option.isSome_iff_exists.mp ha
           obtain ⟨y, hy⟩ := Option.isSome_iff_exists.mp ht
-          show ((Circ.seq a (FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.ProgramStageLedger.seqAll
+          show ((Circ.seq a (FormalRV.Audit.GidneyEkera2021.GE2021SpecBackbone.seqAll
             (b :: t'))).toBaseCom aenv dim env 0).isSome = true
           rw [toBaseCom_seq a _ aenv dim env 0 x y hx hy]
           rfl
@@ -1010,7 +1010,7 @@ program has to be checked directly. -/
 theorem certified_program_lowers
     (prog : Circ) (stages : List Circ) (aenv : ArrEnv) (dim : Nat)
     (refs : List (BaseCom dim)) (env : VarEnv)
-    (hcert : FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.ProgramStageLedger.IdealProgramCertified
+    (hcert : FormalRV.Audit.GidneyEkera2021.GE2021SpecBackbone.IdealProgramCertified
       prog stages aenv dim refs env) :
     (prog.toBaseCom aenv dim env 0).isSome = true := by
   rw [hcert.isTheNest]
@@ -1020,7 +1020,7 @@ theorem certified_program_lowers
 theorem certified_program_has_a_channel
     (prog : Circ) (stages : List Circ) (aenv : ArrEnv) (dim : Nat)
     (refs : List (BaseCom dim)) (env : VarEnv)
-    (hcert : FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.ProgramStageLedger.IdealProgramCertified
+    (hcert : FormalRV.Audit.GidneyEkera2021.GE2021SpecBackbone.IdealProgramCertified
       prog stages aenv dim refs env) :
     ∃ c : BaseCom dim, prog.toBaseCom aenv dim env 0 = some c :=
   Option.isSome_iff_exists.mp (certified_program_lowers prog stages aenv dim refs env hcert)
@@ -1034,9 +1034,9 @@ from being mistaken for a statement about the shipped program: it forces the lis
 ⇒ Recorded because "every stage lowers ⇒ the program lowers" reads as content-free until you notice
 the ledger has to name the right stages. -/
 theorem empty_ledger_says_only_that_skip_lowers (aenv : ArrEnv) (dim : Nat) (env : VarEnv) :
-    FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.ProgramStageLedger.AllStagesLower
+    FormalRV.Audit.GidneyEkera2021.GE2021SpecBackbone.AllStagesLower
       [] aenv dim env
-    ∧ FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.ProgramStageLedger.seqAll [] = Circ.skip :=
+    ∧ FormalRV.Audit.GidneyEkera2021.GE2021SpecBackbone.seqAll [] = Circ.skip :=
   ⟨fun _ hs => absurd hs (by simp), rfl⟩
 
 /-! ### ⚠ THE END-TO-END POSITION, EXACTLY

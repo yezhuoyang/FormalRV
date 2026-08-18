@@ -157,10 +157,10 @@ Hadamards, and the control hold.  Program stages (1)–(4).  Written as a contin
 because `⨾` is `infixr:25`, so a leading stage is a PREFIX and not a subterm. -/
 def prepBlock (rest : Circ) : Circ :=
   Circ.call "cosetPrepFromZero"
-      [var "bits", var "cm", var "N", var "Ninv", lit 1, var "pBase", var "accBase", var "addBase"]
+      [var "bits", var "cm", var "N", var "Ninv", lit 1, var "pBase", var "accBase", var "addBase"] MapExpr.idM
   ⨾ Circ.call "cosetPrepFromZero"
-      [var "bits", var "cm", var "N", var "Ninv", lit 0, var "wBase", var "accBase", var "addBase"]
-  ⨾ Circ.call "hadamards" [var "expWire", mul (var "numMults") (var "wExp")]
+      [var "bits", var "cm", var "N", var "Ninv", lit 0, var "wBase", var "accBase", var "addBase"] MapExpr.idM
+  ⨾ Circ.call "hadamards" [var "expWire", mul (var "numMults") (var "wExp")] MapExpr.idM
   ⨾ Circ.X (var "ctrl")
   ⨾ rest
 
@@ -170,7 +170,7 @@ Program stages (7)–(8).
 ⚠ **THIS BLOCK HAS NO COUNTERPART IN `measuredUnaryPipeline`.**  That is the arity mismatch §1
 exists to record. -/
 def readBlock : Circ :=
-  Circ.call "gExpAllMeasure" [var "wExp", var "expWire", var "recBase", var "numMults"]
+  Circ.call "gExpAllMeasure" [var "wExp", var "expWire", var "recBase", var "numMults"] MapExpr.idM
   ⨾ FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.QFTSwap.readoutStage
 
 /-- ★★★★★ **THE PROGRAM IS FOUR BLOCKS** — `prep ⨾ modexp ⨾ idealIQFT ⨾ readout`, by `rfl` against
@@ -179,7 +179,7 @@ pipeline's oracle and `U_post`; blocks I and IV are the ones that do not line up
 theorem program_is_four_blocks :
     ge2021IdealQFTFullShor
       = prepBlock (FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.QFTSwap.idealModExp
-          ⨾ Circ.call "gIdealIQFT" [var "wExp", var "expWire", var "numMults", var "nA"]
+          ⨾ Circ.call "gIdealIQFT" [var "wExp", var "expWire", var "numMults", var "nA"] MapExpr.idM
           ⨾ readBlock) := rfl
 
 /-- The read block AS THE SHIPPED PROGRAM INSTANTIATES IT.  `Circ.instantiate` spends one fuel unit
@@ -500,7 +500,7 @@ theorem hadamard_factor_is_not_empty (dim : Nat) (aenv : ArrEnv) (env : VarEnv) 
 /-- Stage (3) AS THE SHIPPED PROGRAM INSTANTIATES IT.  Three `.seq` levels down from `60000`. -/
 noncomputable def hadamardStageInst : Circ :=
   Circ.instantiate idealEnv arrs 59997 idealEnvG
-    (Circ.call "hadamards" [var "expWire", mul (var "numMults") (var "wExp")])
+    (Circ.call "hadamards" [var "expWire", mul (var "numMults") (var "wExp")] MapExpr.idM)
 
 /-- ⚠★★★★★ **THE ANCHOR (V5) — the subject is the SHIPPED gadget, the SHIPPED call site, AND the
 SHIPPED INSTANTIATION.**  Four checked facts, so §4's headline cannot be about a lookalike:
@@ -523,7 +523,7 @@ theorem hadamard_factor_subject_is_shipped :
     ∧ (∃ p1 p2 tail : Circ,
         ge2021IdealQFTFullShor
           = Circ.seq p1 (Circ.seq p2 (Circ.seq
-              (Circ.call "hadamards" [var "expWire", mul (var "numMults") (var "wExp")]) tail)))
+              (Circ.call "hadamards" [var "expWire", mul (var "numMults") (var "wExp")] MapExpr.idM) tail)))
     ∧ (∃ p1 p2 tail : Circ,
         ge2021IdealQFTFullShorInst
           = Circ.seq p1 (Circ.seq p2 (Circ.seq hadamardStageInst tail))) :=
@@ -754,7 +754,7 @@ theorem program_modexp_is_a_numMults_fold :
           (Circ.call "gMultiplicationRwLoaded"
             [ var "wExp", var "wMul", var "W", var "bits", var "gSep", var "pieceLen", var "pBase"
             , var "wBase", var "addrZone", var "expWire", var "m", var "m", var "numWin"
-            , var "tSize", var "ctrl", var "cb" ])) := rfl
+            , var "numWinMul", var "tSize", var "ctrl", var "cb" ] MapExpr.idM)) := rfl
 
 /-- ⚠★★★★ **ONE PROGRAM RUNG IS TWO SCALED-ADDITION PASSES.**  Body-level `rfl`.  Put beside the
 audit's `ehWindowInPlaceReducedAtMulMeasuredUnary = fwd ⨾ accYSwap ⨾ inv`, this is mismatch (2):
@@ -763,7 +763,7 @@ passes' `(m + pass) % 2` source/target expressions. -/
 theorem program_rung_is_two_passes :
     ∃ a1 a2 : List GExpr,
       ((idealEnv.find "gMultiplicationRwLoaded").map (·.body))
-        = some (Circ.call "gMultiplyAddRwLoaded" a1 ⨾ Circ.call "gMultiplyAddRwLoaded" a2) :=
+        = some (Circ.call "gMultiplyAddRwLoaded" a1 MapExpr.idM ⨾ Circ.call "gMultiplyAddRwLoaded" a2 MapExpr.idM) :=
   ⟨_, _, rfl⟩
 
 /-- ⚠★★★★★ **THE PROGRAM'S LOOKUP-ADD LEAF IS THREE GADGETS: READ, RUNWAY ADD, UNLOOKUP.**
@@ -774,9 +774,9 @@ against `sharedWordRelease`. -/
 theorem program_lookupAdd_leaf_is_read_add_unlookup :
     ∃ a1 a2 a3 : List GExpr,
       ((idealEnv.find "gLaRunwayAt").map (·.body))
-        = some (Circ.call "unaryQROMSegCoh" a1
-            ⨾ Circ.call "gRunwayAdd" a2
-            ⨾ Circ.call "ge2021Unlookup" a3) :=
+        = some (Circ.call "unaryQROMSegCoh" a1 MapExpr.idM
+            ⨾ Circ.call "gRunwayAdd" a2 MapExpr.idM
+            ⨾ Circ.call "ge2021Unlookup" a3 MapExpr.idM) :=
   ⟨_, _, _, rfl⟩
 
 /-- ⚠★★★★★ **THE AUDIT ORACLE IS A `nY + nX`-RUNG TWO-BASE FOLD.**  `rfl` against

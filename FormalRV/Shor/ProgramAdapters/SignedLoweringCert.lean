@@ -172,7 +172,7 @@ theorem the_embed_offset_changes_the_wires :
 
 /-- A frozen call site with concrete arguments — `cxCascade` at width 1, the gadget whose lowering was
 pinned to a named `CNOT` in `SignedTransportGateWitness`. -/
-def cxSrc : Circ := Circ.call "cxCascade" [.lit 1, .lit 1, .lit 4, .lit 1, .lit 9]
+def cxSrc : Circ := Circ.call "cxCascade" [.lit 1, .lit 1, .lit 4, .lit 1, .lit 9] MapExpr.idM
 
 /-- **★★★★★★ THE SIX FIELDS ARE ALL DISCHARGED BY `rfl` ON A REAL FROZEN GADGET.**
 

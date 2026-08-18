@@ -57,7 +57,7 @@ theorem discharge_addConstMeasured (n d v cb : Nat) (aenv : ArrEnv)
     FormalRV.BQAlgo.gidney_target_val (n + 2)
         ((Circ.denote [("W", n + 2), ("d", d), ("cb", cb)] aenv
             (Circ.expand envD 5 (Circ.call "addConstMeasured"
-              [GExpr.var "W", GExpr.var "d", GExpr.var "cb"])) s).1)
+              [GExpr.var "W", GExpr.var "d", GExpr.var "cb"] MapExpr.idM)) s).1)
       = (d + v) % 2 ^ (n + 2) :=
   addConstMeasured_call_computes_sum n d v cb aenv s hd hv hs
 
@@ -76,7 +76,7 @@ theorem discharge_conditionalAddPNC (m pc flag v cb : Nat) (aenv : ArrEnv)
     FormalRV.BQAlgo.gidney_target_val (m + 2)
         ((Circ.denote [("W", m + 2), ("flag", flag), ("p", pc), ("cb", cb)] aenv
             (Circ.expand envD 4 (Circ.call "conditionalAddPNC"
-              [GExpr.var "W", GExpr.var "flag", GExpr.var "p", GExpr.var "cb"])) s).1)
+              [GExpr.var "W", GExpr.var "flag", GExpr.var "p", GExpr.var "cb"] MapExpr.idM)) s).1)
       = ((if s.1 flag then pc else 0) + v) % 2 ^ (m + 2) :=
   conditionalAddPNC_call_computes_sum m pc flag v cb aenv s hflag hp hv hag
 
@@ -89,7 +89,9 @@ def ledgerCovered4 : List String :=
 #guard ledgerCovered4.all (fun n => g25Reach.contains n)
 #guard ledgerCovered4.eraseDups.length == ledgerCovered4.length
 #guard ledgerCovered4.length == 22
-#guard g25Reach.length == 41
+-- ⚠ 41 → 42: `gidneyModAddBackRec` entered the reachable set.  The `ledgerCovered*` lists are
+--   UNCHANGED (no new discharge was written), so every residual below moves by exactly +1.
+#guard g25Reach.length == 42
 
 /-! ## §3. ⚠★★★★★★ GADGET-LEVEL IS NOT PROGRAM-LEVEL -/
 
@@ -107,7 +109,7 @@ This theorem records the two facts that make the distinction concrete: the argum
 ledger, and the fact that `expand1` substitutes. -/
 theorem ledger_entries_use_variable_arguments (name : String) (args : List GExpr) (d : GadgetDef)
     (hd : envD.find name = some d) :
-    (Circ.call name args).expand1 envD = d.body.substE (d.params.zip args) := by
+    (Circ.call name args MapExpr.idM).expand1 envD = d.body.substE (d.params.zip args) := by
   simp only [Circ.expand1, hd]
 
 /-- …and a compound argument really is a different `GExpr` from a variable, so §3 is not a
@@ -125,7 +127,7 @@ theorem the_compound_callers_are_reachable :
   refine ⟨rfl, rfl⟩
 
 /-- **⚠ AND THE RESIDUAL IS NINETEEN.** -/
-theorem residual_is_nineteen : g25Reach.length - ledgerCovered4.length = 19 := by
+theorem residual_is_twenty : g25Reach.length - ledgerCovered4.length = 20 := by
   rfl
 
 #verify_clean discharge_addConstMeasured
@@ -133,6 +135,6 @@ theorem residual_is_nineteen : g25Reach.length - ledgerCovered4.length = 19 := b
 #verify_clean ledger_entries_use_variable_arguments
 #verify_clean compound_argument_differs_from_variable
 #verify_clean the_compound_callers_are_reachable
-#verify_clean residual_is_nineteen
+#verify_clean residual_is_twenty
 
 end FormalRV.Shor.ProgramAdapters.SignedBasis

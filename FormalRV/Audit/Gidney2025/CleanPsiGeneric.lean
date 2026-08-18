@@ -134,26 +134,47 @@ theorem psi_of_hQpsi
   rw [hpsi x y s]
   exact hQ x y s i hx hy hs hi
 
-/-! ## §3. ⚠ THE IRREDUCIBLE SURFACE
+/-! ## §3. ⚠ THE REMAINING SURFACE IS **NOT** IRREDUCIBLE — IT IS ONE `psiOut`-LEVEL OBLIGATION
 
-`hbwt`, `hbe`, `hbs` are properties of a `Gate`; `hpsiOut` produces `psiOut` by applying one.  All
-four therefore require the modular-exponentiation stage to BE a `Gate`.
+An earlier draft of this file recorded `hbwt`/`hbe`/`hbs`/`hpsiOut` as an irreducible `Gate`-level
+residue.  ⚠ **That was wrong, and the refutation is by construction.**  Reading
+`ourClean_hdef_from_pin`'s proof body (`CleanEndToEndViaPin.lean`) shows every use of the ELEVEN
+oracle-facing binders
 
-`Gate` (`Core/Gate.lean:28`) has five constructors — `I`, `X`, `CX`, `CCX`, `seq` — so it is a
-reversible classical permutation language: no measurement, no classical feed-forward, no
-Hadamard-then-measure release.  The frozen parametric program's modexp stage has all three, and the
-adapter column checks the consequence rather than asserting it:
+    hbodySwap  hbwt  hbe  hbs  hdisj  hdim  e0Of  hseed_scratch  he0lt  hseed_dec  hseed_agree
+
+sits inside a single block, the one that calls `ourCleanP_psiSeedSwap_offQBand` to produce
+
+    hswap : RealFullOverlapDischarge.OurPsiSeedSwapOffQBand accBase4 nn psiOut nx ny W
+
+— which is a statement about `psiOut` ALONE.  Everything downstream (the pin
+`our_realFullOverlap_pin_holds_clean`, its consumer `ourRealOverlap_hov_deficit_of_pin`, and the
+`ourRealFullOverlap` bridge) reads only `psiOut`-level facts.
+
+⇒ Taking `hswap` as a hypothesis retires all eleven at once.  That factorisation is now landed as
+
+    CleanEndToEndViaPin.ourClean_hdef_from_pin_of_psi
+
+in which **no `Gate` occurs at all** — not in a binder, not in the conclusion — and the original
+`ourClean_hdef_from_pin` is re-derived from it, so nothing downstream moves.
+
+★ **THE INTERFACE, NAMED.**  To reach the Clean end-to-end overlap-deficit bound a circuit must
+exhibit an output family `psiOut` and prove exactly: `hswap`, `hQpsi`, `hExpAgree`, `hfitPhi`,
+`hfitPsi`, `hdist`, `hdistN` (plus the numeric `hW`/`hband`/`hmask`/`hNq`/`hS`).  None of these
+mentions how `psiOut` was produced.
+
+⚠ What this does NOT settle: whether the frozen parametric program can DISCHARGE that interface.
+`Gate` (`Core/Gate.lean:28`) has five constructors — `I`, `X`, `CX`, `CCX`, `seq` — a reversible
+classical permutation language with no measurement, no feed-forward and no Hadamard-then-measure
+release, whereas the frozen modexp stage has all three; the adapter column checks the consequence
+rather than asserting it:
 
     DensityParametric.gApproxModexp_not_in_fragment
       : dFrag (Circ.expand envD 7 gApproxModexp) = false          -- DensityParametric.lean:4382
 
-⇒ There is no instantiation of `hbwt`/`hbe`/`hbs`/`hpsiOut` at the frozen program, and the obstacle
-is expressive, not clerical.  Phase B replaces `Gate.applyNat`-on-a-basis-state with a CHANNEL-level
-interface on `BaseCom`, where measurement, feed-forward and phase all denote, and supplies it from
-the frozen program's own channel column.
-
-⚠ This section is a design consequence recorded in prose, with its one load-bearing claim delegated
-to a `rfl`-checked theorem in another module.  It asserts nothing new itself. -/
+So the frozen program cannot supply a `psiOut` by BEING a `Gate`.  It must supply one from its own
+channel column, and the obligations above must be proved there.  That is Phase B, and §3 now states
+a genuine interface for it instead of a false impossibility. -/
 
 /-! ## §4. Verifier gate -/
 

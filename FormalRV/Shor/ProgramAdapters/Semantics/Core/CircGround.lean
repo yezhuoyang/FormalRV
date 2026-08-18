@@ -103,7 +103,7 @@ def ground : Circ → Bool
   | .embed c b                   => isLitE c && ground b
   | .seq a b                     => ground a && ground b
   | .prim _ args                 => args.all isLitE
-  | .call _ _                    => false
+  | .call _ _ _                    => false
   | .ite _ _ _                   => false
   | .inv _                       => false
   | .forRange _ _ _ _            => false
@@ -114,7 +114,7 @@ def ground : Circ → Bool
     `instantiate` does not descend through a `prim`, and a `call` is excluded by hypothesis. -/
 def depth : Circ → Nat
   | .skip | .X _ | .CX _ _ | .CCX _ _ _ | .H _ | .Rz _ _ | .measure _ _
-  | .prim _ _ | .call _ _        => 0
+  | .prim _ _ | .call _ _ _        => 0
   | .cif _ b | .ctrl _ b | .embed _ b | .inv b => depth b + 1
   | .ite _ a b | .seq a b        => max (depth a) (depth b) + 1
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => depth b + 1
@@ -963,7 +963,7 @@ survives `instantiate`, which is what a frame argument about a released band nee
 `call` — which `instantiate` would inline into something visible. -/
 def inert : Circ → Bool
   | .skip | .H _ | .Rz _ _ | .measure _ _ | .cif _ _ | .prim _ _ => true
-  | .call _ _ => false
+  | .call _ _ _ => false
   | .inv _ => false        -- `instantiate` reverses through `substE`; excluded rather than proved
   | .X _ | .CX _ _ | .CCX _ _ _ => false
   | .ctrl _ b | .embed _ b => inert b
@@ -1394,7 +1394,7 @@ theorem fuel_zero_is_not_ground :
 /-- **The `hasCall` hypothesis is load-bearing**: a call to a gadget missing from `genv` survives
 `instantiate` verbatim and is not ground. -/
 theorem missing_gadget_is_not_ground :
-    ground (Circ.instantiate [] [] 8 [] (Circ.call "nosuch" [.lit 1])) = false := rfl
+    ground (Circ.instantiate [] [] 8 [] (Circ.call "nosuch" [.lit 1] MapExpr.idM)) = false := rfl
 
 /-- **`applyNat` really can differ between two variable environments on a NON-ground circuit** —
 so §2 is not vacuous. -/
@@ -1430,8 +1430,8 @@ theorem the_excluded_table_read :
 while `instantiate` inlines the gadget and the gate fires. -/
 theorem instantiate_changes_meaning_on_a_call :
     Circ.applyNat [] (Circ.instantiate [{ name := "g", params := [], body := Circ.X (.lit 3) }]
-        [] 2 [] (Circ.call "g" [])) (fun _ => false) 3 = true
-      ∧ Circ.applyNat [] (Circ.call "g" []) (fun _ => false) 3 = false := ⟨rfl, rfl⟩
+        [] 2 [] (Circ.call "g" [] MapExpr.idM)) (fun _ => false) 3 = true
+      ∧ Circ.applyNat [] (Circ.call "g" [] MapExpr.idM) (fun _ => false) 3 = false := ⟨rfl, rfl⟩
 
 /-- **`ground` is STRICTLY stronger than `wellScoped [] []`**, so `ground_wellScoped` is a genuine
 one-way refinement and must not be quoted as a characterisation.  `X (1 + 2)` is closed — no free

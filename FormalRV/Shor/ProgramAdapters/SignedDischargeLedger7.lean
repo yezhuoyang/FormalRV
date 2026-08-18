@@ -1,11 +1,13 @@
 import FormalRV.Shor.ProgramAdapters.SignedDischargeLedger6
 
 /-!
-# ★★★★★★ LEDGER ROUND 7 — five more (37 of 41), and one of them is APPLIED, not quoted
+# ★★★★★★ LEDGER ROUND 7 — four more (34 of 42), and one of them is APPLIED, not quoted
+
+⚠⚠ **THIS ROUND WAS FIVE AND IS NOW FOUR.**  `gUnloop3Step` was withdrawn on 2026-08-13 (§1).
 
 ## The five
 
-    gUnloop3Step      gUnloop3StepOn_channel    (:2569)
+    ⚠ gUnloop3Step    WITHDRAWN 2026-08-13      out of the fragment; see §1
     gidneyModAddSub   modAddSubOn_channel       (:1331)
     gidneyModAddBack  modAddBackOn_channel      (:1464)
     gUnloop2Step      dFrag_channel_dSem applied to gUnloop2StepOn_dFrag/_dSafe   ← see below
@@ -77,21 +79,25 @@ theorem discharge_gidneyModAddBack (dim off B : Nat) (bitsE pE cbE : GExpr)
           = pureOf dim (dSem aenv off (modAddBackOn bitsE pE cbE) env f) :=
   modAddBackOn_channel dim off B bitsE pE cbE env aenv hbv hbb hbk hd hband f
 
-/-- **`gUnloop3Step`** — the per-round uncompute.  ⚠ `ventE` is one of its arguments; see §3. -/
-theorem discharge_gUnloop3Step (dim off : Nat) (hd : 0 < dim)
-    (w3E ellE modE dlogE resE addrE ppE helpE jE kE tOffE ventE cbE : GExpr)
-    (env : VarEnv) (aenv : ArrEnv)
-    (hsafe : dSafe dim off
-      (gUnloop3StepOn w3E ellE modE dlogE resE addrE ppE helpE jE kE tOffE ventE cbE) env aenv) :
-    ∃ C : BaseCom dim,
-      (gUnloop3StepOn w3E ellE modE dlogE resE addrE ppE helpE jE kE tOffE ventE cbE).toBaseCom
-          aenv dim env off = some C
-      ∧ ∀ f : Nat → Bool, BaseCom.c_eval C (pureOf dim f)
-          = pureOf dim (dSem aenv off
-              (gUnloop3StepOn w3E ellE modE dlogE resE addrE ppE helpE jE kE tOffE ventE cbE)
-              env f) :=
-  gUnloop3StepOn_channel dim off hd w3E ellE modE dlogE resE addrE ppE helpE jE kE tOffE ventE cbE
-    env aenv hsafe
+/-! ⚠⚠★★★★★★ **`discharge_gUnloop3Step` IS DELETED - 2026-08-13, AND `gUnloop3Step` LEAVES THIS LEDGER.**
+
+It claimed: `gUnloop3Step`'s density channel agrees with `dSem` - the per-round uncompute, whose entry
+this ledger already recorded as BLIND to the vent it carries.
+
+It is gone for two independent reasons, either of which is fatal:
+
+* `DensityParametric.gUnloop3StepOn_channel` no longer exists.  `DensityParametric` retracted it when the frozen program's
+  `gidneyModAddBackRec` limb began recording an X-basis outcome into a CLASSICAL slot that is not
+  its own wire - `isMx` does not match that shape, so `dFrag` falls through to its bare-`.measure`
+  arm and the gadget left the diagonal fragment.
+* ⚠⚠ **AND THE HYPOTHESIS `hsafe : dSafe ... gUnloop3StepOn ...` IS NOW UNSATISFIABLE.**  `dSafe`'s
+  catch-all arm is `False` (`CircMzFragment.lean:783`) and the same bare `.measure` lands in it, so
+  the statement is VACUOUSLY provable at every `dim`/`off`/`env`/`aenv`.  Re-deriving it that way
+  would keep a ledger row that asserts nothing about the frozen gadget - the exact failure mode
+  round 7's guard weakness was about.
+
+⇒ `gUnloop3Step` is REMOVED from `ledgerCovered7`, not merely left unproved, and this round's
+headline count moves with it. -/
 
 /-! ## §2. ★ THE FIFTH — the general theorem, APPLIED at a new instance -/
 
@@ -150,23 +156,26 @@ theorem modadd_band_condition_is_real (off B dim : Nat)
 
 /-! ## §4. THE UPDATED BOUNDARY -/
 
-/-- Rounds 1–6's thirty-two, plus round 7's five. -/
+/-- Rounds 1–6's thirty, plus round 7's four.  ⚠ `gUnloop3Step` was here and was WITHDRAWN. -/
 def ledgerCovered7 : List String :=
   ledgerCovered6 ++
-  ["gidneyModAddSub", "gidneyModAddBack", "gUnloop3Step", "gUnloop2Step", "gidneyCompareRaw"]
+  ["gidneyModAddSub", "gidneyModAddBack", "gUnloop2Step", "gidneyCompareRaw"]
 
 #guard ledgerCovered7.all (fun n => g25Reach.contains n)
 #guard ledgerCovered7.eraseDups.length == ledgerCovered7.length
-#guard ledgerCovered7.length == 37
-#guard g25Reach.length == 41
+#guard ledgerCovered7.length == 34
+-- ⚠ 41 → 42: `gidneyModAddBackRec` entered the reachable set, and it is NOT discharged here.
+--   ⚠⚠ AND THIS ROUND'S COVERED LIST SHRANK on 2026-08-13 (the L3 withdrawal above), so the
+--   residual below moves by MORE than the +1 the reachable set alone would give.
+#guard g25Reach.length == 42
 
-/-- **⚠ RESIDUAL: FOUR.**  `gLoop3Step`, `gidneyCompare`, `ventPhaseup`, `ventCorrectAt`.
+/-- **⚠ RESIDUAL: EIGHT** — was five.  `gLoop3Step`, `gidneyCompare`, `ventPhaseup`, `ventCorrectAt`.
 
 `gLoop3Step` has `gLoop3StepOn_channel` (`:1674`) but with 30+ layout hypotheses to transcribe;
 `gidneyCompare` has `dFrag`/`dSafe` (`:2108`, `:2091`) so §2's move applies to it directly.  `ventPhaseup` and `ventCorrectAt` are the PHASE gadgets — and for
 those a `dSem`-based entry would be the emptiest possible statement, since `dSem` is exactly what
 cannot see them.  They need the phase rail, not this one. -/
-theorem residual_is_four : g25Reach.length - ledgerCovered7.length = 4 := by
+theorem residual_is_eight : g25Reach.length - ledgerCovered7.length = 8 := by
   rfl
 
 /-- **⚠★★★★★ AND THE LAST TWO CANNOT BE CLOSED ON THIS RAIL AT ALL.**
@@ -183,12 +192,11 @@ theorem the_last_two_need_the_phase_rail (aenv : ArrEnv) (off : Nat) (env : VarE
 
 #verify_clean discharge_gidneyModAddSub
 #verify_clean discharge_gidneyModAddBack
-#verify_clean discharge_gUnloop3Step
 #verify_clean discharge_gUnloop2Step
 #verify_clean discharge_gidneyCompareRaw
 #verify_clean round7_is_blind_to_the_vent
 #verify_clean modadd_band_condition_is_real
-#verify_clean residual_is_four
+#verify_clean residual_is_eight
 #verify_clean the_last_two_need_the_phase_rail
 
 end FormalRV.Shor.ProgramAdapters.SignedBasis

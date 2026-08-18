@@ -1,8 +1,12 @@
 /-
   FormalRV.Audit.Gidney2025.Capstone.CleanWiringCharSum
   ==============================================================================
-  SCAFFOLD (bodies = `sorry`) for the KEYSTONE lemmas that DISCHARGE the carried
-  char-sum obligation `OurWiringPartCSubgoal` (CleanWiring.lean:416).
+  The KEYSTONE lemmas that DISCHARGE the carried char-sum obligation
+  `OurWiringPartCSubgoal` (CleanWiring.lean:416).
+
+  ⚠ THIS HEADER USED TO READ "SCAFFOLD (bodies = `sorry`)".  That was STALE, and stale in the
+  UNDERSTATING direction: most bodies had since been proved.  As of the correction there is no
+  `sorry` in this file at all — see the corrected status note below before relying on that.
 
   ## Purpose / honest status
 
@@ -20,7 +24,20 @@
   forward EHNoWrap determination + the image-reindex assembly) is oracle-INDEPENDENT and
   reused from the EH engine.
 
-  ## Every body is `sorry`.  This file is a TYPE-CHECKED SCAFFOLD ONLY; NO proof is claimed.
+  ## ⚠ CORRECTED STATUS — read this before citing anything in this file.
+
+  The old claim "every body is `sorry`" is FALSE and has been removed.  The accurate position:
+
+  * There is **no `sorry` in this file**.  The last one (`contigBranchFunbool_resBit`, :118) was
+    closed — but ⚠ **that lemma is CONTENT-FREE: its conclusion IS its hypothesis `hresRead`,
+    instantiated.**  Closing it removed a `sorry`; it did not prove anything.  See the comment on
+    its body.
+  * ⚠ `hside : True` appears as a binder at :164, :413 and :540, described in prose as "the
+    clean-CRT residue-inverse side condition".  `True` carries no mathematical content, so every
+    statement here that "carries the side condition" carries nothing.
+  * ⇒ The genuine obligations of this file — `hresRead` (the clean residue-read contract) and the
+    real content behind `hside` — remain **assumed at every call site**, discharged against no
+    circuit.  A `sorry`-free file is not a proved file.
 
   Honest named assumptions carried as EXPLICIT hypotheses (NOT proven here):
     * `hD`      -- the classical dlog-table contract (`g_pj^(D k) % pj = Mconst g N k % pj`
@@ -114,8 +131,22 @@ theorem contigBranchFunbool_resBit
         = (modexpProd g N MConstWin (x + d * y) % pj j).testBit i)
     (x y s : Nat) (j i : Nat) (hj : j < numP) (hi : i < bits) :
     ourPhiBodyOut accBase n g h N d psiOut x y s (residIdx j i)
-      = (modexpProd g N MConstWin (x + d * y) % pj j).testBit i := by
-  sorry
+      = (modexpProd g N MConstWin (x + d * y) % pj j).testBit i :=
+  -- ⚠⚠ THIS THEOREM IS CONTENT-FREE: ITS CONCLUSION *IS* ITS HYPOTHESIS `hresRead`,
+  -- INSTANTIATED.  Compare the binder at :112-115 with the goal at :117-118 — they are the same
+  -- proposition, up to specialising the four leading binders that `hj`/`hi` already supply.
+  --
+  -- The `sorry` that stood here was therefore never a mathematical gap; it was an unfinished
+  -- restatement, and this one-liner discharges it.  ★ Closing it removes the repo's LAST `sorry`,
+  -- but it PROVES NOTHING — per the project's own rule that a guard must not restate its input
+  -- (`guard-oracle-must-not-restate-input`).  Anyone reaching for this lemma as evidence that the
+  -- clean residue-read contract HOLDS is misreading it: the contract is still assumed, by
+  -- `hresRead`, at every call site.
+  --
+  -- ⇒ The real obligation is to DISCHARGE `hresRead` against an actual circuit.  Nothing in this
+  -- file does that, and the file's `hside : True` binders (:164, :413, :540) are content-free in
+  -- the same way.
+  hresRead x y s j i hj hi
 
 /-============================================================================
   LEMMA 2 -- `contigCfsTarget_eq_of_branchIdx_eq` (the CRT converse).

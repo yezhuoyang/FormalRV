@@ -756,14 +756,31 @@ there is no window in which a reversal can be applied to something that has not 
 (`Exercise/Parser.lean`'s atom rule takes alphanumerics and `_` only), so `!rev!g` cannot be
 written in a `.prog` file and can only arise from `reverseD`. -/
 
-/-- The prefix marking a gadget name as "run this gadget backwards". -/
-def revPrefix : String := "!rev!"
+/-- The prefix marking a gadget name as "run this gadget backwards", as a `List Char`.
+
+    ⚠⚠ **`List Char`, NOT `String.startsWith`, AND THAT IS LOAD-BEARING RATHER THAN STYLISTIC.**
+    `String.startsWith` is the UTF-8 POSITIONAL API and DOES NOT REDUCE IN THE KERNEL — measured:
+    neither `rfl` nor `decide` closes `"andChain".startsWith "!rev!" = false`.  Branching
+    `Circ.instantiate` on it would leave the guard STUCK at every call, so every `rfl` about an
+    elaborated program would break — far more than the direction hypothesis itself costs.
+    `"abc".toList` DOES reduce and a structural `List Char` function reduces with it, so
+    `isRev`/`dropRev` below close by `rfl` at any literal name.  (Same trap the repo already
+    recorded for `String.splitOn`.) -/
+def revMark : List Char := ['!', 'r', 'e', 'v', '!']
+
+/-- The marker, as a `String`, for constructing names. -/
+def revPrefix : String := String.ofList revMark
+
+/-- Is this gadget name reversed?  KERNEL-REDUCIBLE — see `revMark`. -/
+def isRev (n : String) : Bool := revMark.isPrefixOf n.toList
+
+/-- Strip the marker.  KERNEL-REDUCIBLE. -/
+def dropRev (n : String) : String := String.ofList (n.toList.drop revMark.length)
 
 /-- Flip a gadget name's direction: `g ↔ !rev!g`.  An involution, which is what makes
     `reverseD (reverseD c) = c` on the call arm and is why a nested reversal needs no special
     case (the peel `Circ.reverse (.inv b) = b` that `revCostOk` had to refuse). -/
-def flipRev (n : String) : String :=
-  if n.startsWith revPrefix then (n.drop revPrefix.length).toString else revPrefix ++ n
+def flipRev (n : String) : String := if isRev n then dropRev n else revPrefix ++ n
 
 /-- **REVERSE, PUSHING DIRECTION THROUGH CALLS.**  Identical to `Circ.reverse` except on `.call`,
     where instead of giving up it flips the callee's direction.  ⇒ no node has to survive to make
@@ -804,9 +821,15 @@ def Circ.reverseD : Circ → Circ
 /-- Inline every call ONE level, structurally. -/
 def Circ.expand1 (genv : GadgetEnv) : Circ → Circ
   | .call n args m =>
-      match genv.find n with
+      -- ★★ ONE-LEVEL expansion of a REVERSED call pushes the direction into the body with
+      -- `reverseD`, which flips any NESTED calls so the next step carries it on.  ⚠ This is NOT
+      -- term-identical to full instantiation (see `Circ.instantiate`): reversing before unrolling
+      -- puts the loop's `skip` seed at the other end.  `expand1` is a one-level view, not the
+      -- elaboration path, so that is the right trade here.
+      match genv.find (if isRev n then dropRev n else n) with
       | some d =>
-          let body := d.body.substE (d.params.zip args)
+          let body0 := d.body.substE (d.params.zip args)
+          let body := if isRev n then body0.reverseD else body0
           -- ★ THE PLACEMENT IS REALISED HERE, and ONLY here — inlining is what turns a map on a
           -- call into wire indices.  At the identity the body is returned untouched, so every
           -- program written before `place` existed expands to exactly the term it always did.
@@ -1900,12 +1923,19 @@ def Circ.instantiate (genv : GadgetEnv) (aenv : ArrEnv) : Nat → VarEnv → Cir
         -- the ordering, BY CONSTRUCTION.  The body is present before `reverseD` touches it, so the
         -- case `Circ.reverse` cannot handle (reversing an un-expanded call) never arises, and
         -- `reverseD` flips any NESTED calls so the direction carries on down.
-        match genv.find n with
+        match genv.find (if isRev n then dropRev n else n) with
         | some d =>
             let args' := args.map (fun e => GExpr.lit (e.eval env aenv))
             let body := d.body.substE (d.params.zip args')
-            Circ.instantiate genv aenv fuel env
+            let inst := Circ.instantiate genv aenv fuel env
               (if m.isId then body else (Circ.place m body).getD (.call n args m))
+            -- ★★★ INSTANTIATE FULLY, *THEN* `Circ.reverse` — byte-for-byte what the `.inv` node's
+            -- own arm does.  Reversing the INSTANTIATED body rather than the source body is what
+            -- makes the migration TERM-PRESERVING; the other order gives the same circuit with the
+            -- loop's `skip` seed at the opposite end, and with ~1900 `rfl`s downstream "same
+            -- circuit" is not good enough.  ⚠ No calls remain in `inst` to defeat `Circ.reverse`:
+            -- it is fully instantiated.  That is the ordering, by construction.
+            if isRev n then Circ.reverse inst else inst
         | none   => .call n args m
     | .prim n args => .prim n (args.map (fun e => GExpr.lit (e.eval env aenv)))
     | .ite p a b =>

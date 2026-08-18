@@ -71,7 +71,9 @@ set_option maxRecDepth 100000
 
 /-- The window-0 read as the `Forall` column writes it — the term `qromX_eflat` and everything above
 it is stated about. -/
-def qromLive : Circ := qromX 5 19 22 2 2 3 9 0 3 900 0
+-- ⚠ args are (W addrBase ancBase posBase posStride segLen segStride tOff d ctrl base).
+-- posBase/posStride/segStride = (8,1,5) is the CONTIGUOUS configuration `gLaRunwayAt` calls.
+def qromLive : Circ := qromX 5 19 22 8 1 3 5 0 3 900 0
 
 /-- **⚠★★★★★ THE TRIPWIRE.**
 
@@ -85,7 +87,10 @@ theorem qromLive_eflat_eq_progLive :
     eflat (toEGate liveEnv arrs qromLive)
       = eflat (toEGate liveEnv arrs progLive) := by
   rw [live_eflat_eq]
-  exact qromX_eflat 5 19 22 2 2 3 9 0 liveEnv arrs 3 900 0
+  -- ⚠ posBase/posStride/segStride are the CONTIGUOUS args (8,1,5), matching `liveEnv` and
+  -- `cfgLive`.  All THREE copies of this configuration must move together; leaving this one at
+  -- the interleaved (2,2,9) does not fail cleanly, it makes `whnf` grind to a heartbeat timeout.
+  exact qromX_eflat 5 19 22 8 1 3 5 0 liveEnv arrs 3 900 0
 
 /-- ⚠★★ **The tripwire is not vacuous: both sides are a 43-atom program, not `[]`.**
 
@@ -154,7 +159,7 @@ def liveQromStage : Circ :=
       (.call "gLaRunwayAt"
         [.var "w", .var "W", .var "bits", .var "gSep", .var "pieceLen", .var "addrBase",
          .var "ancBase", .var "ppLow", .var "ppHigh", .var "q", .var "ctrl", .var "tOff",
-         .var "cb"]) with
+         .var "cb"] MapExpr.idM) with
   | .seq qb _ => qb
   | c         => c
 
@@ -184,8 +189,8 @@ fuel `progLive` uses. -/
 def progLiveCoh : Circ :=
   Circ.instantiate gidneyGadgets arrs 23 []
     (Circ.call "unaryQROMSegCoh"
-      [.lit 3, .lit 5, .lit 19, .lit 22, .lit 2, .lit 2, .lit 3, .lit 9, .lit 900, .lit 0,
-       .lit 0, .lit 0])
+      [.lit 3, .lit 5, .lit 19, .lit 22, .lit 8, .lit 1, .lit 3, .lit 5, .lit 900, .lit 0,
+       .lit 0, .lit 0] MapExpr.idM)
 
 /-- **⚠★★★★★ THE REPOINT TRIPWIRE, RE-AIMED — the live path calls the COHERENT reader.**
 

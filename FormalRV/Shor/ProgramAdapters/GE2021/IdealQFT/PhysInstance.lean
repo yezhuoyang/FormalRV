@@ -13,6 +13,60 @@
   `m10_seam_at_idealPhysEnv`'s `∃ c` half, recording that the cost of discharging it is UNMEASURED.
   This module measures it.  Two things came out of the measurement that were not in the plan.
 
+  ## ⚠⚠★★★★★★ RE-MEASURED 2026-08-13 — EVERY §2 LITERAL MOVED, AND TWO OF THEM WERE **ALREADY
+  ##            WRONG BEFORE ANYTHING IN THIS SESSION TOUCHED THE PROGRAM.**
+
+  `GE2021Paper.lean` split the runway chain's window count out of the flat chain's: the multiply-add
+  loop is now bounded by `numWinMul = ⌈pieceCount·pieceLen / wMul⌉ = 8` at `fullEnvG`, not by
+  `numWin = 2` (it covered 2 of the 8 weight-carrying multiplicand qubits, main.tex:696).  The
+  instantiated program is ~3× larger and EVERY literal below changed.  Re-derived here by `#eval`
+  on the compiled evaluator at the CURRENT tree (`lake env lean`, 27 s), NOT copied from a report:
+
+      at `idealEnvG` (= `fullEnvG`)          fuel 37      fuel 38    saturated (= `…FullShorInst`)
+      ─────────────────────────────────────────────────────────────────────────────────────────────
+      `Circ.cost?` .cliff                      8 843        8 723        8 843
+      `astSize`                               30 338       31 154       30 674
+      (the whole record is `{t 10256, toff 1464, cliff …, rot 6, meas 648}` at all three)
+
+  ⇒ the under-fuelled lowering now loses **120** Cliffords, not 29.  The STRUCTURE of Finding 1 is
+  untouched — `hasCall` is still `true` at 36 and `false` at 37/38, saturation is still fuel 43, the
+  fuel-37 cost record is still IDENTICAL to the saturated one while the terms differ — so the
+  theorems are RESTATED, not deleted, and `underfuelled_lowering_loses_29_cliffords` is RENAMED
+  `underfuelled_lowering_loses_120_cliffords` because its name asserted the number.
+
+  ### ⚠★★★★★★ AND THE OLD LITERALS DID NOT DESCRIBE THE OLD PROGRAM EITHER — +33 / +11.
+
+  Revert ONLY the split (`preSplitWindowEnvG` = `idealEnvG` with `numWinMul := numWin = 2`) and the
+  program is the pre-split one; its measured numbers are STILL not the ones this file pinned:
+
+      pinned here (2026-08-04)      re-measured at `numWinMul := 2` (2026-08-13)      delta
+      cliff 2 766 (fuel 38)                     2 799                                  +33
+      cliff 2 795 (fuel 37 / sat)               2 828                                  +33
+      astSize 9 842 / 10 046 / 9 926            9 853 / 10 057 / 9 937                 +11 each
+
+  ⇒ **these pins were stale before the 2026-08-13 split**, by a constant +33 Cliffords and +11 AST
+  nodes at every fuel.  That is a finding about the REPO — some earlier edit to the gadget column
+  moved the program and no guard fired — and it must not be absorbed into the split's numbers.  This
+  file does NOT attribute the +33/+11 to a named edit: the working tree also carries an uncommitted
+  relocated-runway-adder repair and an unlookup table-slice (`tOff`) repair, and separating them
+  needs the pre-repair tree, which this session did not rebuild.  §2's
+  `pre_split_window_count_still_misses_the_pinned_literals` pins the +33/+11 half in the kernel.
+
+  ### ⚠★★★★★★ THE SPLIT ALSO LEFT `numWinMul` UNBOUND IN THIS FILE'S TWO LOCAL ENVIRONMENTS.
+
+  `idealPhysEnvG9` and `wMul3EnvG` predate `numWinMul`, so `physEnvOf … "numWinMul" = 0` and the
+  runway multiply-add became a ZERO-TRIP loop — the entire modular exponentiation deleted.  Measured
+  at `idealEnvG` with the binding removed: `toff` falls `1464 → 312` (the two coset preps and
+  nothing else), `astSize` `30 674 → 3 026`, and **`hasCall` stays `false`** — no existing guard in
+  this file detected it.  It also FALSIFIED `idealPhysInst9_fuel_48_is_not_enough` (48 became
+  `false`).  Both environments now bind `numWinMul` (`4` at `bits = 9`, `8` in the `wMul` probe so
+  that it still differs from `idealEnvG` in ONE entry), the bracket `48 → true / 55 → false` is
+  restored, and §2's `unbound_numWinMul_silently_deletes_the_arithmetic` pins the collapse as a
+  theorem so the hole cannot reopen silently.
+
+  ⚠ NOT RE-MEASURED, and therefore NOT restated: `F_low` (the `toBaseCom`-shaped traversal) and
+  every number below at `bits = 63`, which is still out of kernel reach (Finding 2).
+
   ## ⚠★★★★★★ FINDING 1 — `hasCall = false` IS **NOT** THE RIGHT FUEL, AND THE SHIPPED PROGRAM
   ##             DEMONSTRATES IT.  §2 PROVES THIS.
 
@@ -30,19 +84,32 @@
       idealPhysEnvG9 (bits= 9, numWin= 3, wMul=3)      49     52     55        37 095     152
       idealPhysEnvG  (bits=63, numWin=21, wMul=3)      49     52     55       594 137     980
 
+  ⚠ THAT TABLE IS THE 2026-08-04 MEASUREMENT.  Re-measured 2026-08-13 at the CURRENT tree, with
+  `numWinMul` bound (`8` at `idealEnvG`, `4` at `idealPhysEnvG9`):
+
+      environment                                   F_call  F_low  F_fix   AST nodes   wires
+      idealEnvG      (numWinMul= 8)                    37    n/m     43        30 674     158
+      idealPhysEnvG9 (numWinMul= 4)                    49    n/m     55        46 816     174
+
+  **F_call and F_fix did not move.**  `n/m` = not re-measured (see below).  `bits = 63` was not
+  re-measured either: `matchedEnvG` still leaves `numWinMul` unbound, and that environment is not
+  this file's to edit.
+
   (`F_low` is measured on a `toBaseCom`-shaped traversal — same arms, same `forRange` binder pushes
-  — returning the flat gate list, since `toBaseCom` itself is noncomputable.)
+  — returning the flat gate list, since `toBaseCom` itself is noncomputable.  It was NOT re-measured
+  on 2026-08-13, so the `40` / `52` above are the 2026-08-04 values and nothing here rests on them.)
 
   ⇒ **A fuel that satisfies the shipped `hcall` guard can lower to a DIFFERENT CIRCUIT.**  At
   `idealEnvG`, fuel `38` passes `hasCall = false` and its `Circ.cost?` is
-  `cliff := 2766` against the saturated `cliff := 2795` — **29 Clifford gates silently absent**.
-  §2 proves that pair by `rfl`, on the repo's OWN cost function, against the repo's OWN
-  `ge2021IdealQFTFullShorInst`.
+  `cliff := 8723` against the saturated `cliff := 8843` — **120 Clifford gates silently absent**
+  (2026-08-13; it was 29 against 2766/2795 when this file was written, and see the re-measurement
+  block above for why BOTH of those pinned numbers were already wrong).  §2 states that pair by
+  `rfl`, on the repo's OWN cost function, against the repo's OWN `ge2021IdealQFTFullShorInst`.
 
   ⚠ AND THE COST CHECK IS **BLIND ONE FUEL LOWER**: at fuel `37` the whole `Cost` record is
-  IDENTICAL to the saturated one while the terms differ (9 842 vs 9 926 AST nodes).  So a
-  count-based non-vacuity check would have passed at 37 and failed to fire.  §2 proves that too —
-  it is the negative control on the negative control.
+  IDENTICAL to the saturated one while the terms differ (30 338 vs 30 674 AST nodes; it was
+  9 842 vs 9 926).  So a count-based non-vacuity check would have passed at 37 and failed to fire.
+  §2 states that too — it is the negative control on the negative control.
 
   ⚠ NOTHING SHIPPED IS BROKEN BY THIS.  `Semantics.idealQFT_hcall_is_satisfiable` and
   `ge2021IdealQFTFullShorInst` both use fuel `60000 ≫ 43`.  What is refuted is the IDEA that the
@@ -80,6 +147,11 @@
   ≈ 18.5 GB peak), the `∃ c` half of M10 is DISCHARGED rather than hypothesised, and fuel `48` is
   exhibited with `hasCall = true` so the constant is shown LOAD-BEARING rather than picked.
 
+  ⚠ 2026-08-13: that term is now **46 816** AST nodes (`numWinMul := 4` bound; see §3), the two fuel
+  constants `49 / 55` are unchanged, and the elaboration/type-checking cost above was NOT retaken —
+  at ≈ 18.5 GB peak for 37 095 nodes and a per-module budget of 8 GB, this `rfl` is BEYOND the wall,
+  not near it.  See the build-status note at the end of this docstring.
+
   ## ★★★★★ WHY 55 IS THE RIGHT CONSTANT AT `bits = 63` TOO — §4
 
   The fuel constants are a function of **`wMul` ALONE**, among the environment's 27 entries.
@@ -101,9 +173,9 @@
      instances are different obligations; only the first is met here.
   3. **SATURATION at `bits = 9` is MEASURED, NOT PROVED.**  `idealPhysInst9_is_call_free` is exactly
      `hasCall = false` at fuel `55`; that fuel `55` is also `F_fix` there is an `#eval` measurement
-     recorded in §3's docstring, not a theorem — proving it needs an equality of two 37 095-node
-     terms, roughly twice the cost of the theorem that IS here.  Given Finding 1, this distinction
-     is exactly the one that must not be blurred.
+     recorded in §3's docstring, not a theorem — proving it needs an equality of two 46 816-node
+     terms (37 095 before 2026-08-13), roughly twice the cost of the theorem that IS here.  Given
+     Finding 1, this distinction is exactly the one that must not be blurred.
   4. **NOTHING HERE ASSERTS THE SEAM.**  §3's M10 is an implication whose antecedent is Task A's
      channel identification, carried and never claimed — as in `PhysLayoutEnv` §6.
   5. §2's `astSize` is this module's own AST-node counter, used ONLY to separate two `Circ` terms.
@@ -116,6 +188,48 @@
 
   Kernel-clean: no `sorry` / `admit` / `decide` / `native_decide` / new axiom; `#verify_clean` on
   every deliverable.
+
+  ## ⚠⚠★★★★★★ BUILD STATUS 2026-08-13 — THE RESTATED LITERALS ARE MEASURED, **NOT KERNEL-CHECKED**.
+
+  This module is not in the build graph (`ProgramAdapters.lean:422`), and as of 2026-08-13 it cannot
+  be put there even to check §2, because its transitive dependency
+  `IdealQFT/Semantics.lean` is RED.  Measured first-hand, not inferred:
+
+      lake build FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.Semantics
+      ✖ [3818/3818] Building … Semantics (231 s)          wall clock 3 m 57.8 s
+      (kernel) excessive memory consumption detected  ×4   at :142 :146 :166 :210
+      ✗ verifier REJECTS ×6                                 lean -M 8000
+
+  The four kernel failures are exactly the whole-program `rfl`s at the saturated instantiation —
+  `lowerReady`, `hasCall`, `classicalOK`, `hcall_is_satisfiable` — i.e. the SAME 30 674-node terms
+  that §2 below reduces.
+
+  ⚠ SO EACH RESTATED `rfl` WAS RE-CHECKED **OUTSIDE** THIS MODULE, one declaration at a time, in a
+  standalone file with the same imports, `lean -M 8000` (the lakefile's setting).  Measured:
+
+      declaration (isolated)                                        kernel      wall
+      §2b  preSplit… + unbound… + reverts_only… (all three)          ACCEPTS     36.2 s
+      §2   `underfuelled_lowering_loses_120_cliffords`.1  (fuel 38)  ACCEPTS     88.7 s
+      §2   `underfuelled_lowering_loses_120_cliffords`.2  (sat.)     ACCEPTS     89.3 s
+      §2   `cost_at_fuel_37`                                         ACCEPTS    113.1 s
+      §2   `shipped_ast_sizes`          (THREE traversals in one)    OOM        106.1 s
+      §2   `shipped_hasCall_false_…`    (TWO traversals in one)      OOM         98.2 s
+      §3/4 the environment theorems (no instantiation)               ACCEPTS     14.0 s
+
+  ⚠⚠ AND THE WALL IS PER-MODULE, NOT PER-DECLARATION.  Put the two ACCEPTING single-traversal cost
+  theorems in ONE file and BOTH fail: `(kernel) excessive memory consumption` ×2, 131.5 s.  Lean
+  checks declarations in parallel and they share the process budget.  So no arrangement of §2 builds
+  at `-M 8000`; the options are raising `-M` for this module or stopping proving whole-program facts
+  by kernel reduction.  That is also the true diagnosis for `Semantics.lean`, whose header currently
+  blames "capacity" without naming the parallel-budget mechanism.
+
+  ⇒ every literal restated on 2026-08-13 is an `#eval` MEASUREMENT on the compiled evaluator
+  (`lake env lean`, four scripts, 27 s / 21 s / 43 s / 21 s), CONFIRMED by an isolated kernel run
+  where the table above says ACCEPTS — but the MODULE was never built, so nothing here is
+  `#verify_clean`-attested this session.  `shipped_ast_sizes` and `shipped_hasCall_false_below_saturation`
+  are measured only; their `rfl`s have never been kernel-checked at the new program size.
+  (`#guard` was not used: it is the untrusted evaluator too, and the point of §2 is a kernel-checked
+  cost record.)
 -/
 import FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.PhysLayoutEnv
 import FormalRV.Verifier.ProofGate
@@ -157,16 +271,22 @@ distinguish (§2); it makes no semantic claim, and every semantic statement in t
 through `Circ.cost?` or `Circ.hasCall`, which are the repo's. -/
 def astSize : Circ → Nat
   | .skip => 1
-  | .X _ | .CX _ _ | .CCX _ _ _ | .H _ | .Rz _ _ | .measure _ _ | .prim _ _ | .call _ _ => 1
+  | .X _ | .CX _ _ | .CCX _ _ _ | .H _ | .Rz _ _ | .measure _ _ | .prim _ _ | .call _ _ _ => 1
   | .cif _ b | .ctrl _ b | .embed _ b | .inv b => 1 + astSize b
   | .ite _ a b | .seq a b => 1 + astSize a + astSize b
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => 1 + astSize b
 
 /-! ## §2. ⚠★★★★★★ `hasCall = false` IS NOT SATURATION — PROVED ON THE SHIPPED PROGRAM.
 
-Every statement in §2 lives at `idealEnvG` (`bits = 6`, 9 926 nodes), where the kernel can do the
-whole job.  That is deliberate: the point is a property of `Circ.instantiate`'s fuel discipline,
-and it is cheapest to demonstrate exactly where the repo already demonstrates everything else. -/
+Every statement in §2 lives at `idealEnvG` (`bits = 6`, 9 926 nodes — **30 674 since 2026-08-13**),
+where the kernel could once do the whole job.  That is deliberate: the point is a property of
+`Circ.instantiate`'s fuel discipline, and it is cheapest to demonstrate exactly where the repo
+already demonstrates everything else.
+
+⚠ "Cheapest" is no longer "cheap": at 30 674 nodes a single traversal is ≈ 90–115 s of kernel time
+and more than half the module's 8 GB, and §2 asks the kernel for NINE of them (2 + 3 + 2 + 1 full
+reductions, plus the short-circuiting one at fuel 36).  The build-status note in the module header
+has the per-declaration measurements. -/
 
 /-! ### ⚠ ONE THING §2 DOES NOT PROVE, AND WHY — a third kernel-capacity data point.
 
@@ -193,18 +313,22 @@ reporting a property of every fuel. -/
 theorem shipped_hasCall_true_at_36 :
     (Circ.instantiate idealEnvLive arrs 36 idealEnvG ge2021IdealQFTFullShor).hasCall = true := rfl
 
-/-- The three AST-node counts, by `rfl`. -/
+/-- The three AST-node counts, by `rfl`.
+
+⚠ RESTATED 2026-08-13.  Was `9842 / 10046 / 9926`.  The `numWinMul` split tripled the program; the
+ORDERING that the rest of §2 uses (`fuel 37 < saturated < fuel 38`) is unchanged.  Measured by
+`#eval` at the current tree; see the build-status note in the module header before quoting. -/
 theorem shipped_ast_sizes :
-    astSize (Circ.instantiate idealEnvLive arrs 37 idealEnvG ge2021IdealQFTFullShor) = 9842
-    ∧ astSize (Circ.instantiate idealEnvLive arrs 38 idealEnvG ge2021IdealQFTFullShor) = 10046
-    ∧ astSize ge2021IdealQFTFullShorInst = 9926 :=
+    astSize (Circ.instantiate idealEnvLive arrs 37 idealEnvG ge2021IdealQFTFullShor) = 30338
+    ∧ astSize (Circ.instantiate idealEnvLive arrs 38 idealEnvG ge2021IdealQFTFullShor) = 31154
+    ∧ astSize ge2021IdealQFTFullShorInst = 30674 :=
   ⟨rfl, rfl, rfl⟩
 
 /-- ⚠★★★★★★ **THE `hcall` GUARD DOES NOT PIN THE CIRCUIT.**
 
 Fuel `37` passes `hasCall = false` and is NOT the shipped instantiation; fuel `38` likewise, in the
-other direction (its term is LARGER, 10 046 nodes, because an un-instantiated subtree keeps
-structure the saturated form has already resolved away).
+other direction (its term is LARGER, 31 154 nodes against 30 674, because an un-instantiated subtree
+keeps structure the saturated form has already resolved away).
 
 ⇒ any theorem of the form "∀ fuel, `hasCall = false` → …" is a theorem about a FAMILY of circuits,
 not about `ge2021IdealQFTFullShorInst`.  That family is exactly what
@@ -220,44 +344,60 @@ theorem hasCall_false_does_not_pin_the_circuit :
           shipped_hasCall_false_below_saturation.2, ?_⟩
   · intro h
     have h1 : astSize (Circ.instantiate idealEnvLive arrs 37 idealEnvG ge2021IdealQFTFullShor)
-        = 9842 := shipped_ast_sizes.1
+        = 30338 := shipped_ast_sizes.1
     rw [h, shipped_ast_sizes.2.2] at h1
     exact absurd h1 (by norm_num)
   · intro h
     have h1 : astSize (Circ.instantiate idealEnvLive arrs 38 idealEnvG ge2021IdealQFTFullShor)
-        = 10046 := shipped_ast_sizes.2.1
+        = 31154 := shipped_ast_sizes.2.1
     rw [h, shipped_ast_sizes.2.2] at h1
     exact absurd h1 (by norm_num)
 
-/-- ⚠★★★★★★ **AND THE DIFFERENCE IS SEMANTIC — 29 CLIFFORD GATES, ON THE REPO'S OWN COST FUNCTION.**
+/-- ⚠★★★★★★ **AND THE DIFFERENCE IS SEMANTIC — 120 CLIFFORD GATES, ON THE REPO'S OWN COST FUNCTION.**
 
-`Circ.cost?` is the honest, all-or-nothing form (`GateLang.lean:1142`): it is `none` on any surviving
+`Circ.cost?` is the honest, all-or-nothing form (`GateLang.lean:1181`): it is `none` on any surviving
 `prim` / `call` / `inv`, so `some` here is itself a non-vacuity witness.  Both tallies are `some`.
-They differ in `cliff` by `2795 - 2766 = 29`.
+They differ in `cliff` by `8843 - 8723 = 120`.
 
-⇒ the fuel-`38` circuit — which PASSES the `hcall` guard — has twenty-nine fewer Clifford gates than
-the shipped one.  This is the failure mode the guard was supposed to exclude. -/
-theorem underfuelled_lowering_loses_29_cliffords :
+⇒ the fuel-`38` circuit — which PASSES the `hcall` guard — has a hundred and twenty fewer Clifford
+gates than the shipped one.  This is the failure mode the guard was supposed to exclude.
+
+⚠★★★★★★ **RESTATED AND RENAMED 2026-08-13.**  This theorem was
+`underfuelled_lowering_loses_29_cliffords` and pinned `{t 4208, toff 600, cliff 2766/2795, rot 6,
+meas 180}`.  Both records are now `{t 10256, toff 1464, cliff 8723/8843, rot 6, meas 648}` — the
+`numWinMul` split (`GE2021Paper.lean`, the runway chain's own window count, `8` not `2`) roughly
+tripled the program.  The name asserted the number, so the name moved with it.
+
+⚠ TWO THINGS THAT DID **NOT** CHANGE, and they are the whole content: the fuel-38 tally is still
+STRICTLY SMALLER in `cliff` than the saturated one while `hasCall` is already `false` at 38, and
+every other field still agrees.  The claim is structural; only the constant moved.
+
+⚠ AND THE OLD CONSTANTS WERE ALREADY WRONG — `pre_split_window_count_still_misses_the_pinned_literals`
+below shows the pre-split program's `cliff` was `2799 / 2828`, not `2766 / 2795`.  So `29` was a
+correct DIFFERENCE of two stale absolutes.  Both facts are recorded; neither is absorbed. -/
+theorem underfuelled_lowering_loses_120_cliffords :
     (Circ.instantiate idealEnvLive arrs 38 idealEnvG ge2021IdealQFTFullShor).cost? idealEnvG arrs
-      = some { t := 4208, toff := 600, cliff := 2766, rot := 6, meas := 180 }
+      = some { t := 10256, toff := 1464, cliff := 8723, rot := 6, meas := 648 }
     ∧ ge2021IdealQFTFullShorInst.cost? idealEnvG arrs
-      = some { t := 4208, toff := 600, cliff := 2795, rot := 6, meas := 180 } :=
+      = some { t := 10256, toff := 1464, cliff := 8843, rot := 6, meas := 648 } :=
   ⟨rfl, rfl⟩
 
 /-- …stated as the disagreement it is, so nobody has to read two records side by side. -/
 theorem underfuelled_cost_differs :
     (Circ.instantiate idealEnvLive arrs 38 idealEnvG ge2021IdealQFTFullShor).cost? idealEnvG arrs
       ≠ ge2021IdealQFTFullShorInst.cost? idealEnvG arrs := by
-  rw [underfuelled_lowering_loses_29_cliffords.1, underfuelled_lowering_loses_29_cliffords.2]
+  rw [underfuelled_lowering_loses_120_cliffords.1, underfuelled_lowering_loses_120_cliffords.2]
   intro h
-  have : (2766 : Nat) = 2795 := congrArg (fun o => (o.getD {}).cliff) h
+  have : (8723 : Nat) = 8843 := congrArg (fun o => (o.getD {}).cliff) h
   exact absurd this (by norm_num)
 
 /-- The fuel-`37` tally, on its own — ONE traversal, so this is cheap where a direct comparison of
-two traversals is not. -/
+two traversals is not.
+
+⚠ RESTATED 2026-08-13; was `{t 4208, toff 600, cliff 2795, rot 6, meas 180}`. -/
 theorem cost_at_fuel_37 :
     (Circ.instantiate idealEnvLive arrs 37 idealEnvG ge2021IdealQFTFullShor).cost? idealEnvG arrs
-      = some { t := 4208, toff := 600, cliff := 2795, rot := 6, meas := 180 } := rfl
+      = some { t := 10256, toff := 1464, cliff := 8843, rot := 6, meas := 648 } := rfl
 
 /-- ⚠★★★★★★ **THE CONTROL ON THE CONTROL — A COST CHECK IS BLIND ONE FUEL LOWER.**
 
@@ -273,7 +413,74 @@ kernel-capacity note above. -/
 theorem cost_is_blind_at_fuel_37 :
     (Circ.instantiate idealEnvLive arrs 37 idealEnvG ge2021IdealQFTFullShor).cost? idealEnvG arrs
       = ge2021IdealQFTFullShorInst.cost? idealEnvG arrs :=
-  cost_at_fuel_37.trans underfuelled_lowering_loses_29_cliffords.2.symm
+  cost_at_fuel_37.trans underfuelled_lowering_loses_120_cliffords.2.symm
+
+/-! ### ⚠★★★★★★ §2b.  THE TWO FINDINGS THE RESTATEMENT MUST NOT ABSORB (2026-08-13).
+
+Restating a stale literal destroys the evidence that it was stale.  These three theorems are the
+evidence, kept separately from the numbers above.  Both objects they measure are ≈ 10 000 and
+≈ 3 000 nodes, so — unlike the rest of §2 — they are cheap: all three were kernel-checked in
+isolation on 2026-08-13 (36.2 s, `lean -M 8000`). -/
+
+/-- `idealEnvG` with the runway chain's window count reverted to the FLAT chain's — i.e. the object
+the 2026-08-13 `numWinMul` split replaced, and NOTHING else about the tree changed. -/
+def preSplitWindowEnvG : VarEnv :=
+  (idealEnvG.filter (fun p => p.1 != "numWinMul")) ++ [("numWinMul", 2)]
+
+/-- **THE REVERT IS EXACTLY THE SPLIT** — one entry, and it is the one the split introduced. -/
+theorem preSplitWindowEnvG_reverts_only_the_split :
+    physEnvOf preSplitWindowEnvG "numWinMul" = 2
+    ∧ physEnvOf idealEnvG "numWinMul" = 8
+    ∧ physEnvOf preSplitWindowEnvG "numWin" = physEnvOf idealEnvG "numWin"
+    ∧ physEnvOf preSplitWindowEnvG "wMul" = physEnvOf idealEnvG "wMul"
+    ∧ physEnvOf preSplitWindowEnvG "bits" = physEnvOf idealEnvG "bits" :=
+  ⟨rfl, rfl, rfl, rfl, rfl⟩
+
+/-- ⚠★★★★★★ **THE PINNED LITERALS WERE STALE BEFORE THE SPLIT — BY +33 CLIFFORD AND +11 NODES.**
+
+This file pinned `cliff := 2766` at fuel 38 and `astSize = 10046`.  Run the SAME two measurements on
+the program with the split reverted — the pre-split object — and they are `2799` and `10057`.  The
+same `+33 / +11` appears at fuel 37 (`2795 → 2828`, `9842 → 9853`) and at saturation
+(`2795 → 2828`, `9926 → 9937`).
+
+⇒ the 2026-08-13 split accounts for the move from `2799` to `8723`; it does NOT account for the move
+from `2766` to `2799`.  Something earlier changed the program and no guard fired.  Recorded as a
+theorem so that restating §2's constants cannot quietly swallow a pre-existing defect.
+
+⚠ THIS FILE DOES NOT NAME THE CAUSE.  The working tree also carries an uncommitted
+relocated-runway-adder repair (`gRunwayAdd` now calls `relocAdder`) and an unlookup table-slice
+repair (`ge2021Unlookup` gained `tOff`); either could produce a constant Clifford delta, and
+separating them needs a build of the pre-repair tree, which was not done. -/
+theorem pre_split_window_count_still_misses_the_pinned_literals :
+    (Circ.instantiate idealEnvLive arrs 38 preSplitWindowEnvG ge2021IdealQFTFullShor).cost?
+        preSplitWindowEnvG arrs
+      = some { t := 4208, toff := 600, cliff := 2799, rot := 6, meas := 180 }
+    ∧ astSize (Circ.instantiate idealEnvLive arrs 38 preSplitWindowEnvG ge2021IdealQFTFullShor)
+      = 10057 :=
+  ⟨rfl, rfl⟩
+
+/-- `idealEnvG` with `numWinMul` simply ABSENT — the state every environment that predates the split
+was left in, including this file's own two until 2026-08-13. -/
+def unboundWindowEnvG : VarEnv := idealEnvG.filter (fun p => p.1 != "numWinMul")
+
+/-- ⚠★★★★★★ **AN UNBOUND `numWinMul` DELETES THE ARITHMETIC AND `hasCall` DOES NOT NOTICE.**
+
+`physEnvOf … "numWinMul" = 0` makes the runway multiply-add a ZERO-TRIP loop, so `Circ.instantiate`
+emits `.skip` for the whole modular exponentiation.  What is left is the two coset preparations:
+`toff` falls `1464 → 312`, `astSize` `30 674 → 3 026` — and the term is call-free, so the guard that
+§2 spends its whole length criticising does not fire here EITHER.
+
+⇒ this is the `rots? = some []` vacuity shape at program scale: a missing binding reads as success.
+It is pinned here because two environments in this very file had it, and because nothing else in the
+repo would have caught it. -/
+theorem unbound_numWinMul_silently_deletes_the_arithmetic :
+    (Circ.instantiate idealEnvLive arrs 43 unboundWindowEnvG ge2021IdealQFTFullShor).hasCall = false
+    ∧ (Circ.instantiate idealEnvLive arrs 43 unboundWindowEnvG ge2021IdealQFTFullShor).cost?
+        unboundWindowEnvG arrs
+      = some { t := 2192, toff := 312, cliff := 827, rot := 6, meas := 24 }
+    ∧ physEnvOf unboundWindowEnvG "numWinMul" = 0
+    ∧ physEnvOf idealEnvG "numWinMul" = 8 :=
+  ⟨rfl, rfl, rfl, rfl⟩
 
 #verify_clean
   FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.PhysInstance.shipped_hasCall_false_below_saturation
@@ -283,12 +490,18 @@ theorem cost_is_blind_at_fuel_37 :
 #verify_clean
   FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.PhysInstance.hasCall_false_does_not_pin_the_circuit
 #verify_clean
-  FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.PhysInstance.underfuelled_lowering_loses_29_cliffords
+  FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.PhysInstance.underfuelled_lowering_loses_120_cliffords
 #verify_clean
   FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.PhysInstance.underfuelled_cost_differs
 #verify_clean FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.PhysInstance.cost_at_fuel_37
 #verify_clean
   FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.PhysInstance.cost_is_blind_at_fuel_37
+#verify_clean
+  FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.PhysInstance.preSplitWindowEnvG_reverts_only_the_split
+#verify_clean
+  FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.PhysInstance.pre_split_window_count_still_misses_the_pinned_literals
+#verify_clean
+  FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.PhysInstance.unbound_numWinMul_silently_deletes_the_arithmetic
 
 /-! ## §3. ★★★★★★ THE WIDEST INSTANTIATION THE KERNEL CAN DO — `bits = 9`.
 
@@ -309,15 +522,27 @@ and what makes `idealPhysArrs`'s `(kL, kH) = (2, 3)` `Tbar` fork the correct one
 (`PhysLayoutEnv.masked_phase_flip_shape`: the shape is `((wExp+wMul)/2, …)`, and `wExp + wMul = 5`
 at both environments).
 
-MEASURED at `(idealPhysEnvG9, idealPhysArrs)` by `#eval` — recorded, not claimed:
-`F_call = 49`, `F_low = 52`, `F_fix = 55`; 37 095 AST nodes; 152 distinct wires; `wireBound = 1401`;
-`lowerReady = true`, `classicalOK = true`, `callsWellFormed idealEnvLive = true` at fuel 55. -/
+MEASURED at `(idealPhysEnvG9, idealPhysArrs)` by `#eval` — recorded, not claimed.
 
-/-- **★★★★★ THE KERNEL-REACHABLE PHYS-LAYOUT ENVIRONMENT.**  `matchedEnvG` re-tiled at `bits = 9`. -/
+⚠ RE-MEASURED 2026-08-13 with `numWinMul := 4` bound (see the environment's docstring):
+`F_call = 49`, `F_fix = 55` — BOTH UNCHANGED — with 46 816 AST nodes (was 37 095), 174 distinct
+wires (was 152), `wireBound = 1401` (unchanged), `lowerReady = true`, `classicalOK = true`,
+`callsWellFormed idealEnvLive = true`, and `Circ.cost? = some {t 14876, toff 2124, cliff 11135,
+rot 6, meas 1017}` at fuel 55.  `F_low = 52` is the 2026-08-04 value and was NOT re-measured. -/
+
+/-- **★★★★★ THE KERNEL-REACHABLE PHYS-LAYOUT ENVIRONMENT.**  `matchedEnvG` re-tiled at `bits = 9`.
+
+⚠★★★★★★ **`numWinMul` ADDED 2026-08-13 — WITHOUT IT THIS ENVIRONMENT HAD NO ARITHMETIC.**  The
+`numWinMul` split gave the runway multiply-add its own window count; this environment predated it,
+so `physEnvOf … "numWinMul"` was `0`, the loop was zero-trip, and `idealPhysInst9` collapsed from
+46 816 AST nodes to 6 207 with the whole modular exponentiation gone — while `hasCall` stayed
+`false` (§2's `unbound_numWinMul_silently_deletes_the_arithmetic` pins that shape at `idealEnvG`).
+It also made `idealPhysInst9_fuel_48_is_not_enough` FALSE (`48` became `false`).  The value `4` is
+the same ceiling `fullEnvG` uses: `⌈pieceCount·pieceLen / wMul⌉ = ⌈3·4 / 3⌉ = 4`. -/
 def idealPhysEnvG9 : VarEnv :=
   [ ("w", 3), ("wExp", 2), ("wMul", 3), ("W", 5), ("bits", 9), ("gSep", 3), ("pieceLen", 4)
   , ("pBase", 0), ("wBase", 200), ("addrZone", 400)
-  , ("qStart", 0), ("numWin", 3), ("tSize", 32)
+  , ("qStart", 0), ("numWin", 3), ("numWinMul", 4), ("tSize", 32)
   , ("cb", 0), ("ctrl", 1400), ("cm", 9), ("N", 55), ("Ninv", 391), ("kOff", 7)
   , ("regBase", 900), ("accBase", 1000), ("addBase", 1100)
   , ("expWire", 1200), ("recBase", 1300), ("numMults", 3), ("nExp", 6), ("nA", 4) ]
@@ -353,7 +578,13 @@ theorem idealPhysEnv9_arithmetic :
 
 /-- **THE EIGHT LAYOUT-DISJOINTNESS CONJUNCTS**, mirroring
 `MatchedEnvLayout.matchedEnv_layout_disjoint`.  `cosetRegisterWidth 9 3 4 = 27` (against `189` at
-`bits = 63`) and `addrZoneWidth 3 2 3 = 66`, so the inherited base layout has room to spare. -/
+`bits = 63`) and `addrZoneWidth 4 2 3 = 88`, so the inherited base layout has room to spare.
+
+⚠★★★★★ **THE ZONE IS SIZED BY `numWinMul` (2026-08-13), NOT `numWin`** — the loop that indexes it is
+`forRange "k" 0 (v "numWinMul")` (`GE2021Paper.lean:412`).  At THIS environment the correction is
+harmless (`numWinMul = 4` against `numWin = 3`, so `400 + 88 = 488 ≤ 900`); at `matchedEnvG` it was
+not, and forced a re-spacing (`MatchedEnvLayout` §3, §5e).  ⚠ This module is NOT in the build root
+(`ProgramAdapters.lean:422`), so this edit is UNVERIFIED by a `lake build`. -/
 theorem idealPhysEnv9_layout_disjoint :
     (physEnvOf idealPhysEnvG9 "pBase"
         + cosetRegisterWidth (physEnvOf idealPhysEnvG9 "bits") (physEnvOf idealPhysEnvG9 "gSep")
@@ -364,7 +595,7 @@ theorem idealPhysEnv9_layout_disjoint :
             (physEnvOf idealPhysEnvG9 "pieceLen")
         ≤ physEnvOf idealPhysEnvG9 "addrZone")
     ∧ (physEnvOf idealPhysEnvG9 "addrZone"
-        + addrZoneWidth (physEnvOf idealPhysEnvG9 "numWin") (physEnvOf idealPhysEnvG9 "wExp")
+        + addrZoneWidth (physEnvOf idealPhysEnvG9 "numWinMul") (physEnvOf idealPhysEnvG9 "wExp")
             (physEnvOf idealPhysEnvG9 "wMul")
         ≤ physEnvOf idealPhysEnvG9 "regBase")
     ∧ (physEnvOf idealPhysEnvG9 "regBase" + physEnvOf idealPhysEnvG9 "bits"
@@ -380,7 +611,7 @@ theorem idealPhysEnv9_layout_disjoint :
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · show (0 : Nat) + cosetRegisterWidth 9 3 4 ≤ 200; norm_num [cosetRegisterWidth]
   · show (200 : Nat) + cosetRegisterWidth 9 3 4 ≤ 400; norm_num [cosetRegisterWidth]
-  · show (400 : Nat) + addrZoneWidth 3 2 3 ≤ 900; norm_num [addrZoneWidth, addrWindowStride]
+  · show (400 : Nat) + addrZoneWidth 4 2 3 ≤ 900; norm_num [addrZoneWidth, addrWindowStride]
   · show (900 : Nat) + 9 ≤ 1000; norm_num
   · show (1000 : Nat) + 9 ≤ 1100; norm_num
   · show (1100 : Nat) + 9 ≤ 1200; norm_num
@@ -418,21 +649,52 @@ theorem idealPhysEnv9_clears_the_width_floor :
   · show (9 : Nat) ≤ 9; norm_num
   · show ¬ ((9 : Nat) ≤ 6); norm_num
 
+/-- ⚠★★★★★ **THE RUNWAY WINDOWS COVER THE RUNWAY MULTIPLICAND** (added 2026-08-13).
+
+`GE2021Paper`'s `fullEnvG` guards this by `#guard`; at `bits = 9` it is a theorem.  `numWin` tiles
+`bits` at width `w`; `numWinMul` must tile the RUNWAY representation — `pieceCount = ⌈bits/gSep⌉ = 3`
+pieces of `pieceLen = 4` — at width `wMul`.  The second conjunct is TIGHTNESS: `4` is the exact
+ceiling, not a slack over-count that would price lookup-additions the paper does not perform.
+
+⚠ The THIRD conjunct is why this theorem exists rather than a comment: at this environment
+`numWin ≠ numWinMul`, so the pre-split program (which used `numWin` for both jobs) was covering
+`3 · 3 = 9` of the `12` multiplicand bits here. -/
+theorem idealPhysEnv9_runway_windows_cover_the_multiplicand :
+    (physEnvOf idealPhysEnvG9 "bits" + physEnvOf idealPhysEnvG9 "gSep" - 1)
+        / physEnvOf idealPhysEnvG9 "gSep" * physEnvOf idealPhysEnvG9 "pieceLen"
+      ≤ physEnvOf idealPhysEnvG9 "numWinMul" * physEnvOf idealPhysEnvG9 "wMul"
+    ∧ physEnvOf idealPhysEnvG9 "numWinMul"
+      = ((physEnvOf idealPhysEnvG9 "bits" + physEnvOf idealPhysEnvG9 "gSep" - 1)
+            / physEnvOf idealPhysEnvG9 "gSep" * physEnvOf idealPhysEnvG9 "pieceLen"
+          + physEnvOf idealPhysEnvG9 "wMul" - 1) / physEnvOf idealPhysEnvG9 "wMul"
+    ∧ physEnvOf idealPhysEnvG9 "numWinMul" ≠ physEnvOf idealPhysEnvG9 "numWin" := by
+  refine ⟨?_, ?_, ?_⟩
+  · show (9 + 3 - 1) / 3 * 4 ≤ 4 * 3; norm_num
+  · show (4 : Nat) = ((9 + 3 - 1) / 3 * 4 + 3 - 1) / 3; norm_num
+  · show (4 : Nat) ≠ 3; norm_num
+
 /-- ⚠★★★★★ **EVERY LOOP BOUND THE EMPTY ENVIRONMENT WOULD ZERO IS POSITIVE HERE** — `PhysLayoutEnv`
 §5's non-degeneracy block, re-established at this environment, and `idealPhysEnvG9 ≠ []` derived
-from it rather than asserted. -/
+from it rather than asserted.
+
+⚠★★★★★★ `numWinMul` WAS MISSING FROM THIS LIST UNTIL 2026-08-13, and that is exactly the loop bound
+that went to zero when the split introduced it — a non-degeneracy block that did not cover the one
+variable that degenerated.  It is the FOURTH conjunct now.  The lesson generalises: this list must
+be regenerated from the program's read set, not maintained by hand. -/
 theorem idealPhysEnv9_is_non_degenerate :
     0 < physEnvOf idealPhysEnvG9 "numMults"
     ∧ 0 < physEnvOf idealPhysEnvG9 "wExp"
     ∧ 0 < physEnvOf idealPhysEnvG9 "wMul"
+    ∧ 0 < physEnvOf idealPhysEnvG9 "numWinMul"
     ∧ 0 < physEnvOf idealPhysEnvG9 "numWin"
     ∧ 0 < physEnvOf idealPhysEnvG9 "nA"
     ∧ 0 < physEnvOf idealPhysEnvG9 "nExp"
     ∧ idealPhysEnvG9 ≠ [] := by
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · show (0 : Nat) < 3; norm_num
   · show (0 : Nat) < 2; norm_num
   · show (0 : Nat) < 3; norm_num
+  · show (0 : Nat) < 4; norm_num
   · show (0 : Nat) < 3; norm_num
   · show (0 : Nat) < 4; norm_num
   · show (0 : Nat) < 6; norm_num
@@ -472,7 +734,10 @@ set_option maxRecDepth 20000 in
 set_option maxHeartbeats 0 in
 /-- ★★★★★★ **G5 — `hasCall = false` AT `bits = 9`, BY `rfl`.**
 
-37 095 AST nodes.  Measured cost: ≈ 158 s elaboration + 122 s type-checking, ≈ 18.5 GB peak.
+⚠ **46 816 AST nodes as of 2026-08-13** (was 37 095 before `numWinMul` was bound).  The 2026-08-04
+cost measurement — ≈ 158 s elaboration + 122 s type-checking, ≈ 18.5 GB peak — was taken on the
+37 095-node term and has NOT been retaken; at 1.26× the nodes it is a floor, not an estimate, and
+the module header's build-status note explains why no `rfl` here could be re-checked this session.
 ⚠ That is why `maxHeartbeats` is lifted here, and it is the whole reason Finding 2 exists: the
 same shape at `idealPhysEnvG` is 594 137 nodes and does not finish at all. -/
 theorem idealPhysInst9_is_call_free : idealPhysInst9.hasCall = false := rfl
@@ -481,7 +746,14 @@ theorem idealPhysInst9_is_call_free : idealPhysInst9.hasCall = false := rfl
 
 At fuel `48` a `.call` survives, so the instantiation does not lower at all.  Together with
 `idealPhysInst9_is_call_free` this brackets the threshold; and it is the SAME bracket as at
-`idealPhysEnvG` (`48 → true`, `49 → false`), which §4 explains. -/
+`idealPhysEnvG` (`48 → true`, `49 → false`), which §4 explains.
+
+⚠★★★★★★ **THIS THEOREM WAS FALSIFIED BY THE `numWinMul` SPLIT AND IS RESTORED, NOT RESTATED.**
+While `numWinMul` was unbound the runway loop was zero-trip, every `.call` inside it vanished with
+it, and `hasCall` at fuel `48` measured `false` — the bracket collapsed and the tightness control
+became a false statement.  Binding `numWinMul := 4` restores `48 → true` / `55 → false` exactly
+(re-measured 2026-08-13 over fuels 45…56).  The theorem's TEXT is unchanged because the true value
+came back; what moved is the environment, and that move is recorded on `idealPhysEnvG9`. -/
 theorem idealPhysInst9_fuel_48_is_not_enough :
     (idealProgAt idealEnvLive idealPhysEnvG9 idealPhysArrs 48).hasCall = true := rfl
 
@@ -530,6 +802,8 @@ theorem m10_existential_is_real_at_idealPhysEnv9 (S : EHWeldSetting)
 
 #verify_clean FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.PhysInstance.idealPhysEnv9_arithmetic
 #verify_clean
+  FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.PhysInstance.idealPhysEnv9_runway_windows_cover_the_multiplicand
+#verify_clean
   FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.PhysInstance.idealPhysEnv9_layout_disjoint
 #verify_clean
   FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.PhysInstance.idealPhysEnv9_read_tiling_and_exponent_zone
@@ -565,22 +839,47 @@ Moving each of `bits`, `numWin`, `cm`, `W`, `tSize`, `numMults`, `N` one at a ti
 `idealPhysArrs` and gives the same two answers, so the forked `Tbar` — which `maskedPhaseFlips`
 reads through an `ite` and which therefore COULD have moved the threshold — is not the cause.
 
-§4 proves the attribution at a NAMED FUEL, at `bits = 6` where the terms are 10 000 nodes. -/
+§4 proves the attribution at a NAMED FUEL, at `bits = 6` where the terms are 30 000 nodes.
+
+⚠★★★★★ **THE ONE-AT-A-TIME SWEEP ABOVE IS THE 2026-08-04 SWEEP AND DOES NOT COVER `numWinMul`.**
+That entry did not exist when it was run.  What IS re-measured (2026-08-13) is that `numWinMul` does
+NOT move `F_call` at `wMul = 1`: at `idealEnvG` the threshold is `36 → true`, `37 → false` at
+`numWinMul = 8` and at `numWinMul = 2` alike, and `F_fix` is `43` at both.  So `numWinMul` changes
+the SIZE of the term by 3× without changing either fuel constant — consistent with §4's conclusion,
+and measured rather than assumed.  A full re-run of the one-at-a-time sweep is NOT done here. -/
 
 /-- `idealEnvG` with `wMul` changed from `1` to `3` and NOTHING else.  Its tiling guards still hold:
-`bits = 6 = w·numWin = 3·2 = wMul·numWin`. -/
+`bits = 6 = w·numWin = 3·2 = wMul·numWin`.
+
+⚠★★★★★★ **`numWinMul := 8` ADDED 2026-08-13, AND `8` IS THE ONLY DEFENSIBLE VALUE HERE.**  This
+environment predated the split, so `numWinMul` was `0`, the runway loop was zero-trip, and BOTH
+"`hasCall = true` at fuel 48" conjuncts of `fuel_threshold_moves_with_wMul_alone` measured `false` —
+the attribution theorem was FALSE, and silently so.  `8` is `idealEnvG`'s value: this environment
+exists ONLY to differ from `idealEnvG` in one entry, so it must copy `numWinMul` rather than
+re-derive it (the tight ceiling at `wMul = 3` would be `3`, which is a SECOND difference and would
+destroy the attribution).  With `8` bound, fuel 48 measures `true` under both `ArrEnv`s again and
+the threshold sits at `49`, exactly as before the split. -/
 def wMul3EnvG : VarEnv :=
   [ ("w",3), ("wExp",2), ("wMul",3), ("W",5), ("bits",6), ("gSep",3), ("pieceLen",4)
   , ("pBase",0), ("wBase",20), ("addrZone",40)
-  , ("qStart",0), ("numWin",2), ("tSize",32)
+  , ("qStart",0), ("numWin",2), ("numWinMul",8), ("tSize",32)
   , ("cb",0), ("ctrl",900), ("cm",2), ("N",15), ("Ninv",47), ("kOff",7)
   , ("regBase",300), ("accBase",320), ("addBase",340)
   , ("expWire",400), ("recBase",500), ("numMults",3), ("nExp",6), ("nA",4) ]
 
 /-- **THE TWO ENVIRONMENTS DIFFER IN EXACTLY ONE ENTRY.**  Every name the program reads agrees
-except `wMul`.  Without this the next theorem would not be attributable. -/
+except `wMul`.  Without this the next theorem would not be attributable.
+
+⚠★★★★★★ **THIS LIST WAS INCOMPLETE FROM 2026-08-13 UNTIL IT WAS FIXED THE SAME DAY, AND THE GAP WAS
+INVISIBLE.**  When the split added `numWinMul` to the program's read set, the two environments began
+to differ in `wMul` AND in `numWinMul` (`0` here against `8` there) — but every conjunct below was
+still true by `rfl`, because `numWinMul` was not among them.  A "differs only in X" theorem stated as
+a finite list of agreements does not become false when a new name appears; it just stops meaning what
+it says.  `numWinMul` is now the third conjunct.  Any future parameter must be added here too, and
+the honest form of this theorem is a comparison of the two lists, which is left as a defect. -/
 theorem wMul3EnvG_differs_only_in_wMul :
     physEnvOf wMul3EnvG "wMul" = 3 ∧ physEnvOf idealEnvG "wMul" = 1
+    ∧ physEnvOf wMul3EnvG "numWinMul" = physEnvOf idealEnvG "numWinMul"
     ∧ physEnvOf wMul3EnvG "bits" = physEnvOf idealEnvG "bits"
     ∧ physEnvOf wMul3EnvG "w" = physEnvOf idealEnvG "w"
     ∧ physEnvOf wMul3EnvG "numWin" = physEnvOf idealEnvG "numWin"
@@ -591,7 +890,7 @@ theorem wMul3EnvG_differs_only_in_wMul :
     ∧ physEnvOf wMul3EnvG "N" = physEnvOf idealEnvG "N"
     ∧ physEnvOf wMul3EnvG "nExp" = physEnvOf idealEnvG "nExp"
     ∧ physEnvOf wMul3EnvG "nA" = physEnvOf idealEnvG "nA" :=
-  ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
+  ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
 
 set_option maxHeartbeats 1600000 in
 /-- ★★★★★★ **AND THAT ONE ENTRY MOVES THE FUEL THRESHOLD — WITH THE `ArrEnv` HELD FIXED.**
@@ -607,7 +906,16 @@ NOT the cause either.  Without (iii)–(iv) the comparison would confound `wMul`
 
 ⇒ the extra twelve units of fuel `idealPhysEnvG` needs are bought by `wMul`, not by `bits`,
 `numWin`, the layout or the `ArrEnv` — which is why `55` transfers from `bits = 9` to `bits = 63`
-unchanged. -/
+unchanged.
+
+⚠★★★★★★ **CONJUNCTS (ii) AND (iv) WERE BOTH FALSE ON 2026-08-13 AND ARE RESTORED, NOT RESTATED.**
+With `numWinMul` unbound in `wMul3EnvG` the runway loop was zero-trip, so every `.call` under it
+disappeared and both measured `false` at fuel 48.  The failure is instructive: an under-fuelling
+probe reports "already lowered" for a program that has been DELETED, so this theorem could be
+falsified by making the program smaller — which is why §2b now pins that collapse separately.
+With `numWinMul := 8` bound (matching `idealEnvG`, so the one-entry difference survives) the
+threshold is back at `49`: re-measured 2026-08-13 over fuels 44…51, `true` through 48 and `false`
+from 49, under `arrs`; and `true` at 48 under `idealPhysArrs`. -/
 theorem fuel_threshold_moves_with_wMul_alone :
     (idealProgAt idealEnvLive idealEnvG arrs 48).hasCall = false
     ∧ (idealProgAt idealEnvLive wMul3EnvG arrs 48).hasCall = true

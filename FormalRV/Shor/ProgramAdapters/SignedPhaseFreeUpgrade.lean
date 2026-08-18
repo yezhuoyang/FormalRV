@@ -145,9 +145,15 @@ def phaseFreeUpgraded : List String :=
 #guard phaseFreeUpgraded.all (fun n => tierC.contains n)
 #guard phaseFreeUpgraded.all (fun n => g25Reach.contains n)
 
-/-- **⚠ TIER C DROPS FROM 14 TO 9** — and `gidneyCompareRaw` is a sixth candidate deliberately not
-claimed this round, so the count moves by exactly what was proved. -/
-theorem tierC_drops_to_nine : tierC.length - phaseFreeUpgraded.length = 9 := rfl
+/-- **⚠ TIER C DROPS FROM 10 TO 5** — and `gidneyCompareRaw` is a sixth candidate deliberately not
+claimed this round, so the count moves by exactly what was proved.
+
+⚠⚠ RENAMED from `tierC_drops_to_nine` on 2026-08-13, and the ARITHMETIC moved for a reason that has
+nothing to do with this module's upgrade: Tier C itself went 14 → 10 when the L3 column
+(`gLoop3`, `gLoop3Step`, `gUnloop3`, `gUnloop3Step`) was WITHDRAWN from the ledger and moved to
+`SignedLedgerAudit.tierF`.  ★ THIS MODULE'S OWN CONTRIBUTION IS UNCHANGED AT FIVE — all five
+`phaseFreeUpgraded` names are still in Tier C, which the `#guard` above still checks. -/
+theorem tierC_drops_to_five : tierC.length - phaseFreeUpgraded.length = 5 := rfl
 
 #verify_clean hasPhase_Rz
 #verify_clean hasPhase_Z
@@ -162,6 +168,6 @@ theorem tierC_drops_to_nine : tierC.length - phaseFreeUpgraded.length = 9 := rfl
 #verify_clean phase_free_means_nothing_dropped
 #verify_clean gLoop2_upgrade
 #verify_clean basis_column_does_not_determine_the_channel
-#verify_clean tierC_drops_to_nine
+#verify_clean tierC_drops_to_five
 
 end FormalRV.Shor.ProgramAdapters.SignedBasis

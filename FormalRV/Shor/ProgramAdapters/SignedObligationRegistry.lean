@@ -1,7 +1,7 @@
 import FormalRV.Shor.ProgramAdapters.SignedVentClosure
 
 /-!
-# ★★★★★★ THE OBLIGATION REGISTRY — all 41 gadgets, their class, their spec, their status
+# ★★★★★★ THE OBLIGATION REGISTRY — all 42 gadgets, their class, their spec, their status
 
 ## Why a registry, and why machine-checked
 
@@ -79,11 +79,14 @@ def classifyName (n : String) : GadgetClass :=
   | some d => classifyBody (Circ.expand envD 7 d.body)
   | none => GadgetClass.measured
 
--- ★ THE PARTITION, PINNED.  41 = 11 + 1 + 29.
+-- ★ THE PARTITION, PINNED.  42 = 11 + 1 + 30.
 #guard (g25Reach.filter (fun n => classifyName n == GadgetClass.signFree)).length == 11
 #guard (g25Reach.filter (fun n => classifyName n == GadgetClass.phaseOnly)).length == 1
-#guard (g25Reach.filter (fun n => classifyName n == GadgetClass.measured)).length == 29
-#guard g25Reach.length == 41
+-- ⚠ 29 → 30 and 41 → 42 WHEN `gidneyModAddBackRec` ENTERED THE REACHABLE SET.  MEASURED: the
+--   `signFree == 11` and `phaseOnly == 1` guards above still hold unchanged, so the new gadget
+--   classifies as `measured`, and 11 + 1 + 30 = 42 still partitions the set.
+#guard (g25Reach.filter (fun n => classifyName n == GadgetClass.measured)).length == 30
+#guard g25Reach.length == 42
 
 -- ★ THE NAMES, PINNED — so a reader need not recompute them.
 #guard (g25Reach.filter (fun n => classifyName n == GadgetClass.signFree))

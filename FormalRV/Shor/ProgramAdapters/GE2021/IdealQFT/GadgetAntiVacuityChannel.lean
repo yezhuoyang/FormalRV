@@ -31,16 +31,27 @@
   | 1 | `hadamards` | `comOps = n` H-leaves, ∀ `dim`/`off`/`env` | `n = 0` ⇒ lowering IS `Com.cskip`, `comOps = 0` |
   | 2 | `unaryQROMSegCoh` | release factor: `comOps = 7`, `comMeasCount = 2` ⇒ NOT unitary | `d = 0` ⇒ whole gadget is measurement-free AND `comUnitary` succeeds; and even at `d = 0`, `W > 0`, an all-zero table word gives `comOps = 0` |
   | 3 | `ge2021Unlookup` | measure sweep `comOps = 2W`, `comMeasCount = W`; reset sweep the same | `W = 0` ⇒ both sweeps are `Com.cskip` and `comUnitary` succeeds |
-  | 4 | `gMultiplyAddRwLoaded` | count through one `instantiate` step, `comOps = Σ` per window | `numWin = 0` ⇒ `comOps = 0`; **and the RAW body admits no non-vacuous statement at all** (§4b) |
+  | 4 | `gMultiplyAddRwLoaded` | count through one `instantiate` step, `comOps = Σ` per window | `numWinMul = 0` ⇒ `comOps = 0`; **and the RAW body admits no non-vacuous statement at all** (§4b) |
 
   ## ⚠ THE REFUTATION (§4b)
 
-  `gMultiplyAddRwLoaded`'s shipped body is `forRange "k" 0 numWin (call "gLaRwAtLoaded" …)`.
+  `gMultiplyAddRwLoaded`'s shipped body is `forRange "k" 0 numWinMul (call "gLaRwAtLoaded" …)`.
   `Circ.toBaseCom` REFUSES `.call`, and the `forRange` arm folds seeded at `some Com.cskip`.  So the
-  raw body's lowering is **`some Com.cskip` exactly when `numWin = 0` and `none` otherwise** — there
-  is no parameter at which a raw `toBaseCom` statement about this gadget is both defined and
+  raw body's lowering is **`some Com.cskip` exactly when `numWinMul = 0` and `none` otherwise** —
+  there is no parameter at which a raw `toBaseCom` statement about this gadget is both defined and
   non-empty.  That is vacuity mode V2 realised, not merely risked, and it is why §4c routes through
   `Circ.instantiate`.
+
+  ## ⚠⚠ RESTATED 2026-08-13 — THE `numWinMul` PARAMETER SPLIT
+
+  Every claim in §4 used to name `numWin` as this gadget's loop bound and as its degenerate
+  parameter.  After the split (`GE2021Paper.lean:385-412`) `gMultiplyAddRwLoaded` takes EIGHTEEN
+  parameters and its loop is bounded by `numWinMul`; `numWin` is read nowhere in the runway chain.
+  So the old §4 named a parameter this gadget does not consult — at `fullEnvG` it runs 8 trips, not
+  2.  The correction is a restatement with the true name and the true count, plus two new controls:
+  `gma_params_length_is_eighteen` (the gate-5 arity fact, in kernel form) and
+  `gma_raw_is_blind_to_numWin` (`numWin = 0` does NOT degenerate the loop), so the rename cannot be
+  mistaken for cosmetics.
 
   ## ⚠ WHAT IS OWED, STATED AS A FIELD
 
@@ -363,7 +374,7 @@ Used by §3 and §4 to state — rather than to hide — the fact that a body co
 
 theorem call_toBaseCom_none {dim : Nat} (aenv : ArrEnv) (env : VarEnv) (off : Nat)
     (n : String) (args : List GExpr) :
-    (Circ.call n args).toBaseCom aenv dim env off = none := rfl
+    (Circ.call n args MapExpr.idM).toBaseCom aenv dim env off = none := rfl
 
 theorem seq_toBaseCom_left_none {dim : Nat} (aenv : ArrEnv) (env : VarEnv) (off : Nat)
     (a b : Circ) (ha : a.toBaseCom aenv dim env off = none) :
@@ -417,7 +428,7 @@ theorem unlk_factors_are_the_ideal_program_s :
         (.var "W") (.var "posBase") (.var "posStride") (.var "segLen") (.var "segStride")
     ∧ unlkFactor7 = FormalRV.Shor.ProgramAdapters.GE2021UnlookupMeasuredRelease.unlkResetAll
         (.var "W") (.var "posBase") (.var "posStride") (.var "segLen") (.var "segStride")
-    ∧ (∃ args, unlkRest = Circ.seq (Circ.call "powerProduct" args) (match unlkRest with
+    ∧ (∃ args, unlkRest = Circ.seq (Circ.call "powerProduct" args MapExpr.idM) (match unlkRest with
         | .seq _ b => b | c => c)) :=
   ⟨rfl, rfl, rfl, _, rfl⟩
 
@@ -426,19 +437,25 @@ theorem unlk_factors_are_the_ideal_program_s :
 theorem unlk_params_are_the_shipped_ones :
     ((FormalRV.Shor.Program.GE2021IdealQFT.idealEnv.find "ge2021Unlookup").map (·.params))
       = some ["W", "posBase", "posStride", "segLen", "segStride", "w", "addrBase", "ppLow",
-              "ppHigh"] := rfl
+              "ppHigh", "tOff"] := rfl
 
 /-- The call environment, in the shipped parameter order, over an ARBITRARY outer scope.
 
 ⚠ `rest` is what makes this the environment a real `.call` produces:
 `beta_call_instantiate_toBaseCom` binds `d.params.zip (args.map eval) ++ env`, and every theorem
 below is ∀-`rest`.  A version pinned at `rest = []` would be a theorem about a call made from an
-empty scope, which no call site in the program is. -/
-def unlkEnv (W posBase posStride segLen segStride w addrBase ppLow ppHigh : Nat)
+empty scope, which no call site in the program is.
+
+⚠★★★ `tOff` IS THE TENTH ENTRY (2026-08-12).  The gadget gained a table-slice parameter, and this
+environment claims to be "the environment a `.call` really produces" — so it has to bind all ten.
+Leaving it out would not have broken a single theorem below (they are all ∀-`rest`, and the slice
+would simply have come from `rest` or defaulted to `0`), which is exactly why it has to be checked
+against `unlk_params_are_the_shipped_ones` rather than by whether the file compiles. -/
+def unlkEnv (W posBase posStride segLen segStride w addrBase ppLow ppHigh tOff : Nat)
     (rest : VarEnv) : VarEnv :=
   [("W", W), ("posBase", posBase), ("posStride", posStride), ("segLen", segLen),
    ("segStride", segStride), ("w", w), ("addrBase", addrBase), ("ppLow", ppLow),
-   ("ppHigh", ppHigh)] ++ rest
+   ("ppHigh", ppHigh), ("tOff", tOff)] ++ rest
 
 /-- The output wire of bit `k`, segment-major, as the shipped gadget spells it. -/
 def unlkWirePos (posBase posStride segLen segStride k : Nat) : Nat :=
@@ -458,17 +475,17 @@ noncomputable def unlkResetCell (dim off posBase posStride segLen segStride : Na
     Com.cskip
 
 theorem unlkFactor1_toBaseCom (dim : Nat) (aenv : ArrEnv) (off : Nat)
-    (W posBase posStride segLen segStride w addrBase ppLow ppHigh : Nat) (rest : VarEnv) :
+    (W posBase posStride segLen segStride w addrBase ppLow ppHigh tOff : Nat) (rest : VarEnv) :
     unlkFactor1.toBaseCom aenv dim
-        (unlkEnv W posBase posStride segLen segStride w addrBase ppLow ppHigh rest) off
+        (unlkEnv W posBase posStride segLen segStride w addrBase ppLow ppHigh tOff rest) off
       = some (blockProd (unlkMeasCell dim off posBase posStride segLen segStride)
           (List.range W)) :=
   toBaseCom_forRange_blockProd aenv _ off "i" (.lit 0) (.var "W") _ _ (fun _ => rfl)
 
 theorem unlkFactor7_toBaseCom (dim : Nat) (aenv : ArrEnv) (off : Nat)
-    (W posBase posStride segLen segStride w addrBase ppLow ppHigh : Nat) (rest : VarEnv) :
+    (W posBase posStride segLen segStride w addrBase ppLow ppHigh tOff : Nat) (rest : VarEnv) :
     unlkFactor7.toBaseCom aenv dim
-        (unlkEnv W posBase posStride segLen segStride w addrBase ppLow ppHigh rest) off
+        (unlkEnv W posBase posStride segLen segStride w addrBase ppLow ppHigh tOff rest) off
       = some (blockProd (unlkResetCell dim off posBase posStride segLen segStride)
           (List.range W)) :=
   toBaseCom_forRange_blockProd aenv _ off "i" (.lit 0) (.var "W") _ _ (fun _ => rfl)
@@ -483,14 +500,14 @@ reset sweep does the same.
 is the clause the density rail exists to carry and that no `applyNat` / `toGate` statement about this
 gadget could ever express. -/
 theorem unlookup_sweeps_are_genuinely_measured (dim : Nat) (aenv : ArrEnv) (off : Nat)
-    (W posBase posStride segLen segStride w addrBase ppLow ppHigh : Nat) (rest : VarEnv) :
+    (W posBase posStride segLen segStride w addrBase ppLow ppHigh tOff : Nat) (rest : VarEnv) :
     (∃ C : BaseCom dim,
       unlkFactor1.toBaseCom aenv dim
-          (unlkEnv W posBase posStride segLen segStride w addrBase ppLow ppHigh rest) off = some C
+          (unlkEnv W posBase posStride segLen segStride w addrBase ppLow ppHigh tOff rest) off = some C
       ∧ comOps C = 2 * W ∧ comMeasCount C = W ∧ (0 < W → comUnitary C = none))
     ∧ (∃ C : BaseCom dim,
       unlkFactor7.toBaseCom aenv dim
-          (unlkEnv W posBase posStride segLen segStride w addrBase ppLow ppHigh rest) off = some C
+          (unlkEnv W posBase posStride segLen segStride w addrBase ppLow ppHigh tOff rest) off = some C
       ∧ comOps C = 2 * W ∧ comMeasCount C = W ∧ (0 < W → comUnitary C = none)) := by
   have hops2 : ∀ (f : Nat → BaseCom dim), (∀ k, comOps (f k) = 2) →
       comOps (blockProd f (List.range W)) = 2 * W := by
@@ -508,12 +525,12 @@ theorem unlookup_sweeps_are_genuinely_measured (dim : Nat) (aenv : ArrEnv) (off 
     omega
   constructor
   · refine ⟨_, unlkFactor1_toBaseCom dim aenv off W posBase posStride segLen segStride w
-      addrBase ppLow ppHigh rest, hops2 _ (fun _ => rfl), ?_, ?_⟩
+      addrBase ppLow ppHigh tOff rest, hops2 _ (fun _ => rfl), ?_, ?_⟩
     · exact hms1 _ (fun _ => rfl)
     · intro hW
       exact comUnitary_eq_none_of_measCount _ (by rw [hms1 _ (fun _ => rfl)]; exact hW)
   · refine ⟨_, unlkFactor7_toBaseCom dim aenv off W posBase posStride segLen segStride w
-      addrBase ppLow ppHigh rest, hops2 _ (fun _ => rfl), ?_, ?_⟩
+      addrBase ppLow ppHigh tOff rest, hops2 _ (fun _ => rfl), ?_, ?_⟩
     · exact hms1 _ (fun _ => rfl)
     · intro hW
       exact comUnitary_eq_none_of_measCount _ (by rw [hms1 _ (fun _ => rfl)]; exact hW)
@@ -524,17 +541,17 @@ TO A UNITARY.**
 Both sweeps become `Com.cskip`, whose `comMeasCount` is 0 and whose `comUnitary` SUCCEEDS with
 `BaseUCom.SKIP`.  So a statement of the form "the unlookup's lowering is a channel" is content-free at
 zero output width, and the parameter responsible is the output width alone — nothing else in the
-nine-parameter layout can produce it (`unlookup_sweeps_are_genuinely_measured` gives `comMeasCount = W`
+ten-parameter layout can produce it (`unlookup_sweeps_are_genuinely_measured` gives `comMeasCount = W`
 for every layout).
 
 ⇒ The control FAILS for the stated reason, which is what makes it attributable. -/
 theorem unlookup_at_zero_width_lowers_to_a_unitary (dim : Nat) (aenv : ArrEnv) (off : Nat)
-    (posBase posStride segLen segStride w addrBase ppLow ppHigh : Nat) (rest : VarEnv) :
+    (posBase posStride segLen segStride w addrBase ppLow ppHigh tOff : Nat) (rest : VarEnv) :
     unlkFactor1.toBaseCom aenv dim
-        (unlkEnv 0 posBase posStride segLen segStride w addrBase ppLow ppHigh rest) off
+        (unlkEnv 0 posBase posStride segLen segStride w addrBase ppLow ppHigh tOff rest) off
       = some (Com.cskip : BaseCom dim)
     ∧ unlkFactor7.toBaseCom aenv dim
-        (unlkEnv 0 posBase posStride segLen segStride w addrBase ppLow ppHigh rest) off
+        (unlkEnv 0 posBase posStride segLen segStride w addrBase ppLow ppHigh tOff rest) off
       = some (Com.cskip : BaseCom dim)
     ∧ comMeasCount (Com.cskip : BaseCom dim) = 0
     ∧ comUnitary (Com.cskip : BaseCom dim) = some BaseUCom.SKIP := ⟨rfl, rfl, rfl, rfl⟩
@@ -553,7 +570,7 @@ theorem unlookup_whole_body_does_not_lower (dim : Nat) (aenv : ArrEnv) (env : Va
   show (Circ.seq unlkFactor1 unlkRest).toBaseCom aenv dim env off = none
   refine seq_toBaseCom_right_none aenv env off _ _ ?_
   show (Circ.seq (Circ.call "powerProduct"
-      [.div (.var "w") (.lit 2), .var "addrBase", .var "ppLow"])
+      [.div (.var "w") (.lit 2), .var "addrBase", .var "ppLow"] MapExpr.idM)
     (match unlkRest with | .seq _ b => b | c => c)).toBaseCom aenv dim env off = none
   exact seq_toBaseCom_left_none aenv env off _ _ rfl
 
@@ -612,7 +629,7 @@ theorem qrom_is_the_ideal_program_s :
     qromShippedBody = Circ.ite (GPred.nonzero (.var "d")) qromThen qromElse
     ∧ qromThen = Circ.seq qromThenHead qromThenRest
     ∧ qromThenRest = Circ.seq qromThenCall qromThenTail
-    ∧ (∃ args, qromThenCall = Circ.call "unaryQROMSegCoh" args)
+    ∧ (∃ args, qromThenCall = Circ.call "unaryQROMSegCoh" args MapExpr.idM)
     ∧ qromRelease = FormalRV.Shor.ProgramAdapters.GE2021UnlookupMeasuredRelease.measStep
         (.add (.var "ancBase") (.sub (.var "d") (.lit 1)))
         (FormalRV.Shor.ProgramAdapters.GE2021UnlookupMeasuredRelease.czBody (.var "ctrl")
@@ -899,23 +916,53 @@ def gmaShippedBody : Circ :=
 /-- Its loop body — one scaled-addition pass. -/
 def gmaPassCall : Circ := match gmaShippedBody with | .forRange _ _ _ b => b | c => c
 
-/-- ⚠★★★ **THE ANCHOR** — the shipped gadget IS a `numWin`-loop whose entire body is a gadget CALL. -/
-theorem gma_is_the_ideal_program_s :
-    gmaShippedBody = Circ.forRange "k" (.lit 0) (.var "numWin") gmaPassCall
-    ∧ (∃ args, gmaPassCall = Circ.call "gLaRwAtLoaded" args) := ⟨rfl, _, rfl⟩
+/-- ⚠★★★ **THE ANCHOR** — the shipped gadget IS a `numWinMul`-loop whose entire body is a gadget
+CALL.
 
-/-- ⚠★★ **`numWin` IS A GADGET PARAMETER**, so the loop bound in §4b/§4c is bound by the caller and
-is not a prover-chosen free variable (vacuity mode V3). -/
+⚠ **RESTATED 2026-08-13 FOR THE `numWinMul` PARAMETER SPLIT.**  The loop bound was `numWin` before
+the split and is `numWinMul` after it (`GE2021Paper.lean:412`).  `numWin` is now READ NOWHERE inside
+the runway chain, so every claim in §4 that named it as the degenerate parameter named the WRONG
+one: at `fullEnvG` this loop runs `numWinMul = 8` trips, not `numWin = 2`.  The old transcription
+did NOT mis-bind — there is no `.call` here whose `params.zip args` could truncate; it ERRORED, and
+MEASURED it errored three ways at once (`Application type mismatch` at `:911`,
+`Not a definitional equality` at `:913`, `Type mismatch` at `:918`). -/
+theorem gma_is_the_ideal_program_s :
+    gmaShippedBody = Circ.forRange "k" (.lit 0) (.var "numWinMul") gmaPassCall
+    ∧ (∃ args, gmaPassCall = Circ.call "gLaRwAtLoaded" args MapExpr.idM) := ⟨rfl, _, rfl⟩
+
+/-- ⚠★★ **`numWinMul` IS A GADGET PARAMETER**, so the loop bound in §4b/§4c is bound by the caller
+and is not a prover-chosen free variable (vacuity mode V3).
+
+⚠ **AND THE PARAMETER LIST IS EIGHTEEN LONG, NOT SEVENTEEN.**  This `rfl` is the gate-5 probe in
+kernel form: `GadgetDef.params.zip args` TRUNCATES rather than errors, so a caller that still hands
+this gadget seventeen arguments binds `numWinMul := tSize`, `tSize := ctrl`, `ctrl := cb`, and drops
+`cb` — a plausible-looking but wrong circuit with no complaint.  Pinning the list here makes the
+17-vs-18 question a kernel fact of this module rather than an `#eval`. -/
 theorem gma_params_are_the_shipped_ones :
     ((FormalRV.Shor.Program.GE2021IdealQFT.idealEnv.find "gMultiplyAddRwLoaded").map (·.params))
       = some ["wExp", "wMul", "W", "bits", "gSep", "pieceLen", "pBase", "wBase", "addrZone",
-              "eBase", "eWin", "m", "pass", "numWin", "tSize", "ctrl", "cb"] := rfl
+              "eBase", "eWin", "m", "pass", "numWin", "numWinMul", "tSize", "ctrl", "cb"] := rfl
+
+/-- ⚠★★★★★ **AND THE PARAMETER LIST'S LENGTH IS `18`, WITH `numWinMul` AT INDEX `14`** — the two
+facts a truncating `params.zip` destroys, stated separately so a future re-split cannot satisfy one
+while breaking the other. -/
+theorem gma_params_length_is_eighteen :
+    ((FormalRV.Shor.Program.GE2021IdealQFT.idealEnv.find "gMultiplyAddRwLoaded").map
+        (·.params.length)) = some 18
+    ∧ ((FormalRV.Shor.Program.GE2021IdealQFT.idealEnv.find "gMultiplyAddRwLoaded").map
+        (·.params[14]?)) = some (some "numWinMul") :=
+  ⟨rfl, rfl⟩
 
 /-- ⚠★★★★★★ **THE REFUTATION.**  For EVERY `dim`, `aenv`, `env` and `off`, the raw shipped body's
 lowering is
 
-* `some Com.cskip` — the EMPTY program, `comOps = 0` — exactly when `numWin = 0`, and
+* `some Com.cskip` — the EMPTY program, `comOps = 0` — exactly when `numWinMul = 0`, and
 * `none` otherwise.
+
+⚠ **THE DEGENERATE PARAMETER IS `numWinMul`, NOT `numWin` (2026-08-13).**  Before the parameter
+split this theorem named `numWin`.  That is now the FLAT chain's window count and this loop does not
+read it; a caller could set `numWin := 0` and the runway loop would still run its `numWinMul` trips.
+Naming the wrong parameter would have made the attributable control below unattributable.
 
 ⇒ **There is no parameter at which a raw `Circ.toBaseCom` statement about `gMultiplyAddRwLoaded` is
 both defined and non-empty.**  Vacuity modes V1 (a spec that `Circ.skip` satisfies) and V2 (the
@@ -926,25 +973,40 @@ outcomes.
 all, and §4c's route through `Circ.instantiate` is forced rather than chosen. -/
 theorem gma_raw_lowering_is_cskip_or_none (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (off : Nat) :
     gmaShippedBody.toBaseCom aenv dim env off
-      = if (GExpr.var "numWin").eval env aenv = 0 then some (Com.cskip : BaseCom dim) else none := by
+      = if (GExpr.var "numWinMul").eval env aenv = 0 then some (Com.cskip : BaseCom dim)
+        else none := by
   obtain ⟨hbody, args, hargs⟩ := gma_is_the_ideal_program_s
   rw [hbody]
-  have h := forRange_toBaseCom_of_body_none (dim := dim) aenv env off "k" (.lit 0) (.var "numWin")
-    gmaPassCall (fun e => by rw [hargs]; rfl)
+  have h := forRange_toBaseCom_of_body_none (dim := dim) aenv env off "k" (.lit 0)
+    (.var "numWinMul") gmaPassCall (fun e => by rw [hargs]; rfl)
   rw [h]
-  show (if (GExpr.var "numWin").eval env aenv - 0 = 0 then _ else _) = _
+  show (if (GExpr.var "numWinMul").eval env aenv - 0 = 0 then _ else _) = _
   rw [Nat.sub_zero]
 
-/-- ⚠★★★★★ **THE ATTRIBUTABLE CONTROL, AS A COROLLARY.**  The `numWin = 0` branch is a real branch:
-the lowering EXISTS there and is the empty program, so an existence-shaped claim
+/-- ⚠★★★★★ **THE ATTRIBUTABLE CONTROL, AS A COROLLARY.**  The `numWinMul = 0` branch is a real
+branch: the lowering EXISTS there and is the empty program, so an existence-shaped claim
 (`∃ C, … = some C`) about the raw gadget is satisfiable and worthless.  Which is exactly the shape
 `comOps` was introduced to defeat. -/
 theorem gma_raw_at_zero_windows_is_the_empty_program (dim : Nat) (aenv : ArrEnv) (env : VarEnv)
-    (off : Nat) (h0 : (GExpr.var "numWin").eval env aenv = 0) :
+    (off : Nat) (h0 : (GExpr.var "numWinMul").eval env aenv = 0) :
     gmaShippedBody.toBaseCom aenv dim env off = some (Com.cskip : BaseCom dim)
       ∧ comOps (Com.cskip : BaseCom dim) = 0 := by
   refine ⟨?_, rfl⟩
   rw [gma_raw_lowering_is_cskip_or_none dim aenv env off, h0, if_pos rfl]
+
+/-- ⚠★★★★★ **AND THE CONTROL IS ATTRIBUTABLE TO `numWinMul` ALONE — `numWin = 0` DOES NOT
+DEGENERATE IT.**  Setting the FLAT chain's window count to zero while the runway count stays
+positive leaves the lowering at the `none` branch, i.e. the loop is still there.  Without this the
+restatement above would be a rename rather than a correction: it is what shows the two names are
+genuinely two parameters at this gadget.
+
+⚠ `_hflat` is DELIBERATELY UNUSED — that is the content.  The proof never consults the flat window
+count because the shipped loop never mentions it. -/
+theorem gma_raw_is_blind_to_numWin (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (off : Nat)
+    (_hflat : (GExpr.var "numWin").eval env aenv = 0)
+    (hrun : (GExpr.var "numWinMul").eval env aenv ≠ 0) :
+    gmaShippedBody.toBaseCom aenv dim env off = none := by
+  rw [gma_raw_lowering_is_cskip_or_none dim aenv env off, if_neg hrun]
 
 /-! ### §4c. THE ROUTE THAT WORKS — one `instantiate` step, then a count -/
 
@@ -989,8 +1051,12 @@ theorem forRange_instantiated_count {dim : Nat} (genv : GadgetEnv) (aenv : ArrEn
   exact toBaseCom_seq_chain aenv env off _ cell hcell _ Circ.skip Com.cskip rfl
 
 /-- **★★★★★ THE SHIPPED GADGET, THROUGH THE RULE.**  One `instantiate` step turns the shipped loop
-into `numWin` copies of the scaled-addition pass, and the lowering's op count is the SUM of the
+into `numWinMul` copies of the scaled-addition pass, and the lowering's op count is the SUM of the
 per-window counts.
+
+⚠ **`numWinMul`, NOT `numWin` (2026-08-13 split).**  At `fullEnvG` that is `8` copies where the
+pre-split statement said `2` — a 4× count, which is exactly the program-size ratio the split
+produced.
 
 ⚠ `hpass` — "the instantiated pass lowers" — is an OPEN OBLIGATION, stated as a hypothesis rather
 than assumed silently.  Discharging it needs `gLaRwAtLoaded → gLaRunwayAt → {read, add, unlookup}`
@@ -1005,28 +1071,30 @@ theorem gma_instantiated_count (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (off f
     ∃ C : BaseCom dim,
       (Circ.instantiate FormalRV.Shor.Program.GE2021IdealQFT.idealEnv aenv (fuel + 1) env
           gmaShippedBody).toBaseCom aenv dim env off = some C
-      ∧ comOps C = ((List.range ((GExpr.var "numWin").eval env aenv)).map
+      ∧ comOps C = ((List.range ((GExpr.var "numWinMul").eval env aenv)).map
           (fun k => comOps (cell k))).sum := by
   obtain ⟨hbody, -⟩ := gma_is_the_ideal_program_s
   rw [hbody]
   obtain ⟨C, hC, hops⟩ := forRange_instantiated_count
     (dim := dim) FormalRV.Shor.Program.GE2021IdealQFT.idealEnv aenv env off fuel "k"
-    (.lit 0) (.var "numWin") gmaPassCall cell hpass
+    (.lit 0) (.var "numWinMul") gmaPassCall cell hpass
   refine ⟨C, hC, ?_⟩
   rw [hops]
-  show ((List.range ((GExpr.var "numWin").eval env aenv - 0)).map _).sum = _
+  show ((List.range ((GExpr.var "numWinMul").eval env aenv - 0)).map _).sum = _
   rw [Nat.sub_zero]
 
-/-- ⚠★★★★★ **THE ATTRIBUTABLE CONTROL FOR §4c — V2 AGAIN, at `numWin = 0`.**
+/-- ⚠★★★★★ **THE ATTRIBUTABLE CONTROL FOR §4c — V2 AGAIN, at `numWinMul = 0`.**
 
-Even with `hpass` fully discharged, the count collapses to 0 when the window count is 0, because the
-instantiated loop is `List.range 0`'s fold — i.e. `Circ.skip`.  So the degenerate parameter for the
-INSTANTIATED gadget is the same one as for the raw gadget, and it is the window count alone. -/
+Even with `hpass` fully discharged, the count collapses to 0 when the RUNWAY window count is 0,
+because the instantiated loop is `List.range 0`'s fold — i.e. `Circ.skip`.  So the degenerate
+parameter for the INSTANTIATED gadget is the same one as for the raw gadget, and after the
+2026-08-13 split that parameter is `numWinMul` — the flat `numWin` degenerates neither
+(`gma_raw_is_blind_to_numWin`). -/
 theorem gma_instantiated_at_zero_windows_is_empty (dim : Nat) (aenv : ArrEnv) (env : VarEnv)
     (off fuel : Nat) (cell : Nat → BaseCom dim)
     (hpass : ∀ k, (Circ.instantiate FormalRV.Shor.Program.GE2021IdealQFT.idealEnv aenv fuel
         (("k", 0 + k) :: env) gmaPassCall).toBaseCom aenv dim env off = some (cell k))
-    (h0 : (GExpr.var "numWin").eval env aenv = 0) :
+    (h0 : (GExpr.var "numWinMul").eval env aenv = 0) :
     ∃ C : BaseCom dim,
       (Circ.instantiate FormalRV.Shor.Program.GE2021IdealQFT.idealEnv aenv (fuel + 1) env
           gmaShippedBody).toBaseCom aenv dim env off = some C
@@ -1045,7 +1113,7 @@ obligation and not an unsatisfiable one (vacuity mode V4). -/
 theorem instantiated_hadamards_pass_lowers (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (off : Nat)
     (k : Nat) :
     (Circ.instantiate FormalRV.Shor.Program.GE2021IdealQFT.idealEnv aenv 3
-        (("k", 0 + k) :: env) (Circ.call "hadamards" [.lit 5, .lit 3])).toBaseCom aenv dim env off
+        (("k", 0 + k) :: env) (Circ.call "hadamards" [.lit 5, .lit 3] MapExpr.idM)).toBaseCom aenv dim env off
       = some (Com.useq (Com.useq (Com.useq Com.cskip
           (Com.embedU (BaseUCom.H (off + 5))))
           (Com.embedU (BaseUCom.H (off + 6))))
@@ -1058,11 +1126,11 @@ theorem forRange_instantiated_count_is_inhabited (dim : Nat) (aenv : ArrEnv) (en
     ∃ C : BaseCom dim,
       (Circ.instantiate FormalRV.Shor.Program.GE2021IdealQFT.idealEnv aenv 4 env
           (Circ.forRange "k" (.lit 0) (.lit numWin)
-            (Circ.call "hadamards" [.lit 5, .lit 3]))).toBaseCom aenv dim env off = some C
+            (Circ.call "hadamards" [.lit 5, .lit 3] MapExpr.idM))).toBaseCom aenv dim env off = some C
       ∧ comOps C = numWin * 3 := by
   obtain ⟨C, hC, hops⟩ := forRange_instantiated_count (dim := dim)
     FormalRV.Shor.Program.GE2021IdealQFT.idealEnv aenv env off 3 "k" (.lit 0) (.lit numWin)
-    (Circ.call "hadamards" [.lit 5, .lit 3])
+    (Circ.call "hadamards" [.lit 5, .lit 3] MapExpr.idM)
     (fun _ => Com.useq (Com.useq (Com.useq Com.cskip (Com.embedU (BaseUCom.H (off + 5))))
       (Com.embedU (BaseUCom.H (off + 6)))) (Com.embedU (BaseUCom.H (off + 7))))
     (fun k => instantiated_hadamards_pass_lowers dim aenv env off k)
@@ -1076,8 +1144,10 @@ theorem forRange_instantiated_count_is_inhabited (dim : Nat) (aenv : ArrEnv) (en
 #verify_clean FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.GadgetAntiVacuityChannel.forRange_toBaseCom_of_body_none
 #verify_clean FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.GadgetAntiVacuityChannel.gma_is_the_ideal_program_s
 #verify_clean FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.GadgetAntiVacuityChannel.gma_params_are_the_shipped_ones
+#verify_clean FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.GadgetAntiVacuityChannel.gma_params_length_is_eighteen
 #verify_clean FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.GadgetAntiVacuityChannel.gma_raw_lowering_is_cskip_or_none
 #verify_clean FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.GadgetAntiVacuityChannel.gma_raw_at_zero_windows_is_the_empty_program
+#verify_clean FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.GadgetAntiVacuityChannel.gma_raw_is_blind_to_numWin
 #verify_clean FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.GadgetAntiVacuityChannel.toBaseCom_seq_chain
 #verify_clean FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.GadgetAntiVacuityChannel.forRange_instantiated_count
 #verify_clean FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.GadgetAntiVacuityChannel.gma_instantiated_count
@@ -1097,8 +1167,10 @@ control naming the parameter that makes the count vanish:
   EMPTY whenever the addressed table word is 0, at every output width;
 * `ge2021Unlookup` — the measure and reset sweeps each have `comMeasCount = W`, so `comUnitary`
   refuses them for `0 < W`; at `W = 0` both are `Com.cskip` and `comUnitary` succeeds;
-* `gMultiplyAddRwLoaded` — the raw body's lowering is `some Com.cskip` at `numWin = 0` and `none`
-  otherwise; through one `instantiate` step the count is the sum over windows, zero at `numWin = 0`.
+* `gMultiplyAddRwLoaded` — the raw body's lowering is `some Com.cskip` at `numWinMul = 0` and `none`
+  otherwise; through one `instantiate` step the count is the sum over the RUNWAY windows, zero at
+  `numWinMul = 0`.  ⚠ The degenerate parameter is `numWinMul`, not the flat `numWin`, and
+  `gma_raw_is_blind_to_numWin` proves the distinction is real.
 
 **NOT claimed.**
 

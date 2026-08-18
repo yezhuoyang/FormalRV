@@ -78,7 +78,7 @@ Not a caveat: a load-bearing fact about which object a `denote` value theorem ma
 /-- **`Circ.denote` sends an un-inlined call to the identity.**  `rfl` — it is the ninth-from-last arm
 of the definition. -/
 theorem denote_call_is_identity (env : VarEnv) (aenv : ArrEnv) (n : String) (args : List GExpr)
-    (s : DState) : Circ.denote env aenv (Circ.call n args) s = s := rfl
+    (s : DState) : Circ.denote env aenv (Circ.call n args MapExpr.idM) s = s := rfl
 
 /-- **★★★ THE FROZEN PASS BODY DENOTES AS THE IDENTITY.**
 
@@ -86,7 +86,7 @@ theorem denote_call_is_identity (env : VarEnv) (aenv : ArrEnv) (n : String) (arg
 Under `Circ.denote` every one of the five factors is the identity, so the composite is too. -/
 theorem frozen_loadUnload_denotes_as_identity (env : VarEnv) (aenv : ArrEnv)
     (n₁ n₂ n₃ : String) (a₁ a₂ a₃ : List GExpr) (s : DState) :
-    Circ.denote env aenv (loadUnload (Circ.call n₁ a₁) (Circ.call n₂ a₂) (Circ.call n₃ a₃)) s
+    Circ.denote env aenv (loadUnload (Circ.call n₁ a₁ MapExpr.idM) (Circ.call n₂ a₂ MapExpr.idM) (Circ.call n₃ a₃ MapExpr.idM)) s
       = s := rfl
 
 /-- **⚠★★★★★ A VALUE THEOREM ON THE FROZEN BODY FORCES A ZERO INCREMENT.**
@@ -101,7 +101,7 @@ theorem value_on_the_frozen_body_forces_zero (env : VarEnv) (aenv : ArrEnv)
     (n₁ n₂ n₃ : String) (a₁ a₂ a₃ : List GExpr) (gSep pc q v : Nat) (t : DState)
     (h : contiguousDecode gSep pc
           (fun i => (Circ.denote env aenv
-            (loadUnload (Circ.call n₁ a₁) (Circ.call n₂ a₂) (Circ.call n₃ a₃)) t).1 (i + q))
+            (loadUnload (Circ.call n₁ a₁ MapExpr.idM) (Circ.call n₂ a₂ MapExpr.idM) (Circ.call n₃ a₃ MapExpr.idM)) t).1 (i + q))
         = contiguousDecode gSep pc (fun i => t.1 (i + q)) + v) :
     v = 0 := by
   rw [frozen_loadUnload_denotes_as_identity] at h
@@ -138,30 +138,41 @@ theorem loadUnload_accumulates (env : VarEnv) (aenv : ArrEnv) (c₁ c₂ inner :
       (Circ.denote env aenv c₁ x).1 (i + q) = x.1 (i + q))
     (h₂ : ∀ (x : DState) (i : Nat), i < segBase gSep pc →
       (Circ.denote env aenv c₂ x).1 (i + q) = x.1 (i + q))
-    (hinner : contiguousDecode gSep pc
-        (fun i => (Circ.denote env aenv inner
-          (Circ.denote env aenv c₂ (Circ.denote env aenv c₁ t))).1 (i + q))
-      = contiguousDecode gSep pc
-          (fun i => (Circ.denote env aenv c₂ (Circ.denote env aenv c₁ t)).1 (i + q)) + v) :
-    contiguousDecode gSep pc
-        (fun i => (Circ.denote env aenv (loadUnload c₁ c₂ inner) t).1 (i + q))
-      = contiguousDecode gSep pc (fun i => t.1 (i + q)) + v := by
-  have hpost : contiguousDecode gSep pc
-      (fun i => (Circ.denote env aenv (loadUnload c₁ c₂ inner) t).1 (i + q))
-    = contiguousDecode gSep pc
-        (fun i => (Circ.denote env aenv inner
-          (Circ.denote env aenv c₂ (Circ.denote env aenv c₁ t))).1 (i + q) ) := by
-    refine contiguousDecode_congr gSep pc _ _ (fun p hp => ?_)
+    (hinner : GE2021RunwayCertificate.relocContigDecode (gSep + 1) q pc
+        (Circ.denote env aenv inner
+          (Circ.denote env aenv c₂ (Circ.denote env aenv c₁ t))).1
+      = GE2021RunwayCertificate.relocContigDecode (gSep + 1) q pc
+          (Circ.denote env aenv c₂ (Circ.denote env aenv c₁ t)).1 + v) :
+    GE2021RunwayCertificate.relocContigDecode (gSep + 1) q pc
+        (Circ.denote env aenv (loadUnload c₁ c₂ inner) t).1
+      = GE2021RunwayCertificate.relocContigDecode (gSep + 1) q pc t.1 + v := by
+  -- * the frame bound `segBase gSep pc = pc*(2*gSep+3)` is UNCHANGED by the relayout: the
+  -- contiguous workspace is `pc*(2*pieceLen+1)` and `pieceLen = gSep+1` makes those the same
+  -- formula.  The decoder needs only the first `pc*(gSep+1)` of it, hence `hspan`.
+  have hspan : forall p, p < pc * (gSep + 1) -> p < segBase gSep pc := by
+    intro p hp
+    have h : segBase gSep pc = pc * (2 * gSep + 3) := rfl
+    have hle : pc * (gSep + 1) <= pc * (2 * gSep + 3) :=
+      Nat.mul_le_mul_left pc (by omega)
+    omega
+  have hpost : GE2021RunwayCertificate.relocContigDecode (gSep + 1) q pc
+      (Circ.denote env aenv (loadUnload c₁ c₂ inner) t).1
+    = GE2021RunwayCertificate.relocContigDecode (gSep + 1) q pc
+        (Circ.denote env aenv inner
+          (Circ.denote env aenv c₂ (Circ.denote env aenv c₁ t))).1 := by
+    refine GE2021RunwayCertificate.relocContigDecode_congr (gSep + 1) q pc _ _ (fun p hp => ?_)
+    have hp' := hspan p hp
     show (Circ.denote env aenv (loadUnload c₁ c₂ inner) t).1 (p + q)
       = (Circ.denote env aenv inner
           (Circ.denote env aenv c₂ (Circ.denote env aenv c₁ t))).1 (p + q)
-    rw [loadUnload_visits_four_intermediate_states, h₁ _ p hp, h₂ _ p hp]
-  have hpre : contiguousDecode gSep pc
-      (fun i => (Circ.denote env aenv c₂ (Circ.denote env aenv c₁ t)).1 (i + q))
-    = contiguousDecode gSep pc (fun i => t.1 (i + q)) := by
-    refine contiguousDecode_congr gSep pc _ _ (fun p hp => ?_)
+    rw [loadUnload_visits_four_intermediate_states, h₁ _ p hp', h₂ _ p hp']
+  have hpre : GE2021RunwayCertificate.relocContigDecode (gSep + 1) q pc
+      (Circ.denote env aenv c₂ (Circ.denote env aenv c₁ t)).1
+    = GE2021RunwayCertificate.relocContigDecode (gSep + 1) q pc t.1 := by
+    refine GE2021RunwayCertificate.relocContigDecode_congr (gSep + 1) q pc _ _ (fun p hp => ?_)
+    have hp' := hspan p hp
     show (Circ.denote env aenv c₂ (Circ.denote env aenv c₁ t)).1 (p + q) = t.1 (p + q)
-    rw [h₂ _ p hp, h₁ _ p hp]
+    rw [h₂ _ p hp', h₁ _ p hp']
   rw [hpost, hinner, hpre]
 
 /-! ## §3. THE SHIPPED LOADS — numeralized, ANCHORED, and their frames discharged
@@ -269,17 +280,17 @@ structure LoadedWindowStep (env : VarEnv) (aenv : ArrEnv) (c₁ c₂ inner : Cir
     invIn (Circ.denote env aenv c₂ (Circ.denote env aenv c₁ t))
   /-- ★ **The inner lookup-add adds `v`** whenever the inner invariant holds. -/
   inner_adds : ∀ t : DState, invIn t →
-    contiguousDecode gSep pc (fun i => (Circ.denote env aenv inner t).1 (i + q))
-      = contiguousDecode gSep pc (fun i => t.1 (i + q)) + v
+    GE2021RunwayCertificate.relocContigDecode (gSep + 1) q pc (Circ.denote env aenv inner t).1
+      = GE2021RunwayCertificate.relocContigDecode (gSep + 1) q pc t.1 + v
 
 /-- **★★★★★ ONE LOADED WINDOW — the FIVE-factor body — ADDS `v`.** -/
 theorem loadedWindow_adds (env : VarEnv) (aenv : ArrEnv) (c₁ c₂ inner : Circ)
     (gSep pc q : Nat) (invOut invIn : DState → Prop) (v : Nat)
     (H : LoadedWindowStep env aenv c₁ c₂ inner gSep pc q invOut invIn v)
     (t : DState) (ht : invOut t) :
-    contiguousDecode gSep pc
-        (fun i => (Circ.denote env aenv (loadUnload c₁ c₂ inner) t).1 (i + q))
-      = contiguousDecode gSep pc (fun i => t.1 (i + q)) + v :=
+    GE2021RunwayCertificate.relocContigDecode (gSep + 1) q pc
+        (Circ.denote env aenv (loadUnload c₁ c₂ inner) t).1
+      = GE2021RunwayCertificate.relocContigDecode (gSep + 1) q pc t.1 + v :=
   loadUnload_accumulates env aenv c₁ c₂ inner gSep pc q v t H.frame_load₁ H.frame_load₂
     (H.inner_adds _ (H.loads_establish t ht))
 
@@ -302,9 +313,9 @@ theorem loadedPass_accumulates (env : VarEnv) (aenv : ArrEnv) (numWinE : GExpr)
       LoadedWindowStep (("k", (0 : Nat) + k) :: env) aenv c₁ c₂ inner gSep pc q invOut (invIn k)
         (word k)) :
     ∀ (s : DState), invOut s →
-      contiguousDecode gSep pc
-          (fun i => (Circ.denote env aenv (mulAddFold numWinE (loadUnload c₁ c₂ inner)) s).1 (i + q))
-        = contiguousDecode gSep pc (fun i => s.1 (i + q))
+      GE2021RunwayCertificate.relocContigDecode (gSep + 1) q pc
+          (Circ.denote env aenv (mulAddFold numWinE (loadUnload c₁ c₂ inner)) s).1
+        = GE2021RunwayCertificate.relocContigDecode (gSep + 1) q pc s.1
           + (((List.range (numWinE.eval env aenv)).map word).sum) :=
   GE2021FoldFunctional.mulAddFold_accumulates_inv_lt env aenv numWinE (loadUnload c₁ c₂ inner)
     gSep pc q word invOut hpres
@@ -343,8 +354,8 @@ theorem shipped_LoadedWindowStep (E : VarEnv) (A : ArrEnv) (j : Nat) (inner : Ci
       invIn (Circ.denote (("k", j) :: E) A ldLoadMul
         (Circ.denote (("k", j) :: E) A ldLoadExp t)))
     (hadds : ∀ t : DState, invIn t →
-      contiguousDecode 3 2 (fun i => (Circ.denote (("k", j) :: E) A inner t).1 (i + 0))
-        = contiguousDecode 3 2 (fun i => t.1 (i + 0)) + v) :
+      FormalRV.Shor.ProgramAdapters.GE2021RunwayCertificate.relocContigDecode (3 + 1) 0 2 (Circ.denote (("k", j) :: E) A inner t).1
+        = FormalRV.Shor.ProgramAdapters.GE2021RunwayCertificate.relocContigDecode (3 + 1) 0 2 t.1 + v) :
     LoadedWindowStep (("k", j) :: E) A ldLoadExp ldLoadMul inner 3 2 0 invOut invIn v where
   frame_load₁ := fun x i hi => ldLoadExp_frames E A j i hi x
   frame_load₂ := fun x i hi => ldLoadMul_frames E A j i hi x
@@ -421,46 +432,45 @@ theorem ldLoads_preserve_all_but_addr_pinned (E : VarEnv) (A : ArrEnv) (j : Nat)
     exact I.anc_clean n i hn hi
   word_clean := by
     intro jj hjj
-    have hp : shipPos jj ≤ 13 := by
+    have hp : shipPos jj ≤ 14 := by
       rw [FormalRV.Shor.ProgramAdapters.GE2021FoldPassValue.shipPos_at]
-      exact FormalRV.Shor.ProgramAdapters.GE2021FoldPassValue.ldPos_le jj hjj
+      exact (FormalRV.Shor.ProgramAdapters.GE2021FoldPassValue.ldPos_le jj hjj).2
     rw [ldLoads_frame E A j (shipPos jj) (fun i' hi' => by omega) t]
     exact I.word_clean jj hjj
   high_clean := by
     intro x hx hx'
-    have hw : FormalRV.Shor.RunwayWindowed.RunwayLayout.runwayAddendIdx 3 0 x = 15 := by
+    -- RE-KEYED: the seam wire is now spelt `rwAddIdx 4 8 3 5`; the VALUE `15` is unchanged.
+    have hw : FormalRV.Shor.ProgramAdapters.GE2021RunwayCertificate.rwAddBase (3 + 1) (0 + 6 / 3 * (3 + 1)) (x / 3) + x % 3 = 15 := by
       interval_cases x <;> rfl
     rw [hw, ldLoads_frame E A j 15 (fun i' hi' => by omega) t]
     have hI := I.high_clean x hx hx'
     rw [hw] at hI
     exact hI
+  -- RE-KEYED: the guarded wires are the addend block's carry-in `8 + 5m + 4` and pad `8 + 5m + 3`
+  -- (`{11,12,16,17}`), not the interleaved `segBase 3 m` / `addendIdx (segBase 3 m) 3` pair.
   iter_ready := by
     rw [FormalRV.Shor.ProgramAdapters.GE2021RunwayCertificate.iterReadyAt_iff]
-    have hI := (FormalRV.Shor.ProgramAdapters.GE2021RunwayCertificate.iterReadyAt_iff 3 0 2 t.1).mp
-      I.iter_ready
+    have hI := (FormalRV.Shor.ProgramAdapters.GE2021RunwayCertificate.iterReadyAt_iff (3 + 1) 0 (0 + 6 / 3 * (3 + 1)) (6 / 3) t.1).mp I.iter_ready
     intro m hm
-    have hs : FormalRV.Arithmetic.ObliviousRunwayAdder.RunwayAdderFunctional.segBase 3 m
-        = m * 9 := rfl
-    have ha : cuccaroAdder.addendIdx
-        (FormalRV.Arithmetic.ObliviousRunwayAdder.RunwayAdderFunctional.segBase 3 m) 3
-        = m * 9 + 8 := rfl
+    have hs : (0 : Nat) + 6 / 3 * (3 + 1) + m * (3 + 1 + 1) + (3 + 1) = 8 + m * 5 + 4 := by omega
+    have ha : (0 : Nat) + 6 / 3 * (3 + 1) + m * (3 + 1 + 1) + (3 + 1 - 1) = 8 + m * 5 + 3 := by
+      omega
+    have hm2 : m < 2 := hm
     refine ⟨?_, ?_⟩
-    · rw [ldLoads_frame E A j
-        (FormalRV.Arithmetic.ObliviousRunwayAdder.RunwayAdderFunctional.segBase 3 m + 0)
+    · rw [ldLoads_frame E A j (0 + 6 / 3 * (3 + 1) + m * (3 + 1 + 1) + (3 + 1))
         (fun i' hi' => by rw [hs]; omega) t]
       exact (hI m hm).1
-    · rw [ldLoads_frame E A j
-        (cuccaroAdder.addendIdx
-          (FormalRV.Arithmetic.ObliviousRunwayAdder.RunwayAdderFunctional.segBase 3 m) 3 + 0)
+    · rw [ldLoads_frame E A j (0 + 6 / 3 * (3 + 1) + m * (3 + 1 + 1) + (3 + 1 - 1))
         (fun i' hi' => by rw [ha]; omega) t]
       exact (hI m hm).2
   no_overflow := by
-    refine FormalRV.Shor.ProgramAdapters.GE2021FoldPreservation.no_overflow_is_implied 3 0 2
+    refine FormalRV.Shor.ProgramAdapters.GE2021FoldPreservation.no_overflow_is_implied 3 0 (0 + 6 / 3 * (3 + 1)) (6 / 3)
       (by decide) _ ?_
     intro x hx
-    have hle : FormalRV.Shor.RunwayWindowed.RunwayLayout.runwayAddendIdx 3 0 x ≤ 15 := by
+    have hx' : x < 6 := hx
+    have hle : FormalRV.Shor.ProgramAdapters.GE2021LookupAddFunctional.rwAddIdx (3 + 1) (0 + 6 / 3 * (3 + 1)) 3 x ≤ 15 := by
       interval_cases x <;> decide
-    rw [ldLoads_frame E A j (FormalRV.Shor.RunwayWindowed.RunwayLayout.runwayAddendIdx 3 0 x)
+    rw [ldLoads_frame E A j (FormalRV.Shor.ProgramAdapters.GE2021LookupAddFunctional.rwAddIdx (3 + 1) (0 + 6 / 3 * (3 + 1)) 3 x)
       (fun i' hi' => by omega) t]
     interval_cases x
     · exact I.word_clean 0 (by decide)

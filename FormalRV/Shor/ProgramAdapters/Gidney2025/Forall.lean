@@ -286,7 +286,7 @@ theorem fpInterior_is_library :
 def fpBody : Circ :=
   Circ.forRange "i" (.lit 0) (.var "m")
     (Circ.ite (GPred.nonzero (.var "i"))
-      (Circ.call "gidneyInterior" [.var "i"]) (Circ.call "gidneyFirst" []))
+      (Circ.call "gidneyInterior" [.var "i"] MapExpr.idM) (Circ.call "gidneyFirst" [] MapExpr.idM))
 
 theorem fpBody_is_library :
     ((FormalRV.Shor.Program.GidneyPrograms.gidneyGadgets.find "gidneyForwardProp").map (·.body))
@@ -340,7 +340,7 @@ theorem eflat_fpBodyX (aenv : ArrEnv) (m : Nat) :
 /-- The real thing: the library call, instantiated. -/
 def fpProg (m : Nat) : Circ :=
   Circ.instantiate FormalRV.Shor.Program.GidneyPrograms.gidneyGadgets [] 200000 [("m", m)]
-    (Circ.call "gidneyForwardProp" [.var "m"])
+    (Circ.call "gidneyForwardProp" [.var "m"] MapExpr.idM)
 
 /-- **BRIDGE at m = 4** — inlining-then-lowering agrees with instantiating the real call. -/
 theorem fpMirror_4 : eflat (toEGate [] [] (fpProg 4)) = eflat (toEGate [("m", 4)] [] fpBodyX) := by
@@ -651,13 +651,13 @@ theorem eflat_miRevLoop (env : VarEnv) (aenv : ArrEnv) (nE : GExpr) (n : Nat)
 
 /-- `gidneyAddNoCarry`'s body as the vocabulary ships it — WITH its four calls. -/
 def ancBody : Circ :=
-  Circ.seq (Circ.call "gidneyForwardProp" [.sub (.var "n") (.lit 1)])
-    (Circ.seq (Circ.call "finalCxCascade" [.var "n"])
+  Circ.seq (Circ.call "gidneyForwardProp" [.sub (.var "n") (.lit 1)] MapExpr.idM)
+    (Circ.seq (Circ.call "finalCxCascade" [.var "n"] MapExpr.idM)
       (Circ.seq
         (Circ.forRange "k" (.lit 0) (.sub (.var "n") (.lit 2))
           (Circ.call "gidneyMeasInteriorRev"
-            [.sub (.sub (.var "n") (.lit 2)) (.var "k"), .var "cb"]))
-        (Circ.call "gidneyMeasFirstRev" [.var "cb"])))
+            [.sub (.sub (.var "n") (.lit 2)) (.var "k"), .var "cb"] MapExpr.idM))
+        (Circ.call "gidneyMeasFirstRev" [.var "cb"] MapExpr.idM)))
 
 theorem ancBody_is_library :
     ((FormalRV.Shor.Program.Gidney2025Vocab.vocabGadgets.find "gidneyAddNoCarry").map (·.body))
@@ -752,7 +752,7 @@ def ancProg (n : Nat) : Circ :=
   Circ.instantiate
     (FormalRV.Shor.Program.Gidney2025Vocab.vocabGadgets
       ++ FormalRV.Shor.Program.Gidney2025Paper.env) [] 200000 [("n", n), ("cb", 0)]
-    (Circ.call "gidneyAddNoCarry" [.var "n", .var "cb"])
+    (Circ.call "gidneyAddNoCarry" [.var "n", .var "cb"] MapExpr.idM)
 
 /-- **BRIDGE at n = 4.** -/
 theorem ancMirror_4 : eflat (toEGate [] [] (ancProg 4))
@@ -1114,9 +1114,9 @@ theorem eflat_pmpBodyAt (env : VarEnv) (aenv : ArrEnv) (WE pE flagE : GExpr) (W 
 
 /-- `conditionalAddPNC`'s body as the vocabulary ships it: masked load, no-carry add, unload. -/
 def cAddBody : Circ :=
-  Circ.seq (Circ.call "prepMaskedP" [.var "W", .var "p", .var "flag"])
-    (Circ.seq (Circ.call "gidneyAddNoCarry" [.var "W", .var "cb"])
-      (Circ.call "prepMaskedP" [.var "W", .var "p", .var "flag"]))
+  Circ.seq (Circ.call "prepMaskedP" [.var "W", .var "p", .var "flag"] MapExpr.idM)
+    (Circ.seq (Circ.call "gidneyAddNoCarry" [.var "W", .var "cb"] MapExpr.idM)
+      (Circ.call "prepMaskedP" [.var "W", .var "p", .var "flag"] MapExpr.idM))
 
 theorem cAddBody_is_library :
     ((FormalRV.Shor.Program.Gidney2025Vocab.vocabGadgets.find "conditionalAddPNC").map (·.body))
@@ -1308,9 +1308,9 @@ theorem mrevCells_eq (n : Nat) (hn : 2 ≤ n) :
 
 /-- `gidneyAddMeasured`'s body as the library ships it. -/
 def admBody : Circ :=
-  Circ.seq (Circ.call "gidneyForward" [.var "n"])
-    (Circ.seq (Circ.call "finalCxCascade" [.var "n"])
-      (Circ.call "gidneyMeasReverse" [.var "n", .var "cb"]))
+  Circ.seq (Circ.call "gidneyForward" [.var "n"] MapExpr.idM)
+    (Circ.seq (Circ.call "finalCxCascade" [.var "n"] MapExpr.idM)
+      (Circ.call "gidneyMeasReverse" [.var "n", .var "cb"] MapExpr.idM))
 
 theorem admBody_is_library :
     ((FormalRV.Shor.Program.GidneyPrograms.gidneyGadgets.find "gidneyAddMeasured").map (·.body))
@@ -1394,9 +1394,9 @@ theorem mxCells_eq_mzCells (base stride W : Nat) :
 
 /-- `conditionalAddP`'s body as the library ships it. -/
 def cAddPBody : Circ :=
-  Circ.seq (Circ.call "prepMaskedP" [.var "W", .var "p", .var "flag"])
-    (Circ.seq (Circ.call "gidneyAddMeasured" [.var "W", .var "cb"])
-      (Circ.call "prepMaskedP" [.var "W", .var "p", .var "flag"]))
+  Circ.seq (Circ.call "prepMaskedP" [.var "W", .var "p", .var "flag"] MapExpr.idM)
+    (Circ.seq (Circ.call "gidneyAddMeasured" [.var "W", .var "cb"] MapExpr.idM)
+      (Circ.call "prepMaskedP" [.var "W", .var "p", .var "flag"] MapExpr.idM))
 
 theorem cAddPBody_is_library :
     ((FormalRV.Shor.Program.GidneyPrograms.gidneyGadgets.find "conditionalAddP").map (·.body))
@@ -1537,15 +1537,15 @@ library's 40+ ∀-width theorems attach to. -/
 
 /-- `gidneyModAddRegMeasKeep`'s body as the vocabulary ships it. -/
 def kBody : Circ :=
-  Circ.seq (Circ.call "gidneyAddMeasured" [.add (.var "bits") (.lit 1), .var "cb"])
+  Circ.seq (Circ.call "gidneyAddMeasured" [.add (.var "bits") (.lit 1), .var "cb"] MapExpr.idM)
     (Circ.seq (Circ.call "mzDescending"
-        [.add (.var "bits") (.lit 1), .lit 0, .lit 3, .var "cb"])
+        [.add (.var "bits") (.lit 1), .lit 0, .lit 3, .var "cb"] MapExpr.idM)
       (Circ.seq (Circ.CX (.add (.mul (.lit 3) (.var "bits")) (.lit 1))
             (.add (.mul (.lit 3) (.add (.var "bits") (.lit 1))) (.lit 2)))
         (Circ.seq (Circ.call "conditionalAddP"
               [ .add (.var "bits") (.lit 1)
               , .add (.mul (.lit 3) (.add (.var "bits") (.lit 1))) (.lit 2)
-              , .var "p", .var "cb" ])
+              , .var "p", .var "cb" ] MapExpr.idM)
           (Circ.mz (.add (.mul (.lit 3) (.add (.var "bits") (.lit 1))) (.lit 2))))))
 
 theorem kBody_is_library :

@@ -330,20 +330,20 @@ never instantiates, while seeing through the one constructor that currently bloc
 /-- ★★★★★ **`lowerReady` REFUSES EVERY CALL.**  The predicate is structural and a `Circ.call` is an
 opaque name, so it cannot see the callee's body. -/
 theorem lowerReady_call_false (name : String) (args : List GExpr) :
-    FormalRV.Shor.ProgramAdapters.CircBaseComBridge.lowerReady (Circ.call name args) = false := rfl
+    FormalRV.Shor.ProgramAdapters.CircBaseComBridge.lowerReady (Circ.call name args MapExpr.idM) = false := rfl
 
 /-- ★★★★ …and a refusal POISONS ANY SEQUENCE containing it, since the `seq` arm is a conjunction.  So a
 program with even one un-inlined gadget call is rejected wholesale. -/
 theorem lowerReady_seq_call_false (name : String) (args : List GExpr) (c : Circ) :
     FormalRV.Shor.ProgramAdapters.CircBaseComBridge.lowerReady
-      (Circ.seq (Circ.call name args) c) = false := by
+      (Circ.seq (Circ.call name args MapExpr.idM) c) = false := by
   simp [FormalRV.Shor.ProgramAdapters.CircBaseComBridge.lowerReady]
 
 /-- ★★★ …and likewise under a loop, which is how the frozen program wraps its per-prime body. -/
 theorem lowerReady_forRange_call_false (v : String) (lo hi : GExpr)
     (name : String) (args : List GExpr) :
     FormalRV.Shor.ProgramAdapters.CircBaseComBridge.lowerReady
-      (Circ.forRange v lo hi (Circ.call name args)) = false := rfl
+      (Circ.forRange v lo hi (Circ.call name args MapExpr.idM)) = false := rfl
 
 /-- ★★★★★ **SO THE COMPOSITIONAL ROUTE CANNOT DISCHARGE `lowers` FOR A CALL-BASED PROGRAM**, stated as
 the implication that fails: `lowerReady_sound` is vacuous exactly where the frozen programs live.
@@ -352,7 +352,7 @@ the implication that fails: `lowerReady_sound` is vacuous exactly where the froz
 EXISTING sufficient condition is unavailable, so the seam's `lowers` field needs either an
 environment-relative predicate or an evaluation the kernel cannot perform. -/
 theorem lowerReady_sound_is_vacuous_on_calls (name : String) (args : List GExpr) :
-    ¬ (FormalRV.Shor.ProgramAdapters.CircBaseComBridge.lowerReady (Circ.call name args) = true) := by
+    ¬ (FormalRV.Shor.ProgramAdapters.CircBaseComBridge.lowerReady (Circ.call name args MapExpr.idM) = true) := by
   simp [lowerReady_call_false]
 
 /-- ★★★★ **AND THE PREDICATE IS NOT MERELY CONSERVATIVE ABOUT CALLS — it is right to be, for the
@@ -400,19 +400,19 @@ papers. -/
 /-- ★★★★★ **`toBaseCom` REFUSES A CALL.**  Not the predicate being conservative — the lowering itself. -/
 theorem toBaseCom_call_none (name : String) (args : List GExpr)
     (aenv : ArrEnv) (dim : Nat) (env : VarEnv) (off : Nat) :
-    (Circ.call name args).toBaseCom aenv dim env off = none := rfl
+    (Circ.call name args MapExpr.idM).toBaseCom aenv dim env off = none := rfl
 
 /-- ★★★★ …so a raw call does not lower. -/
 theorem call_does_not_lower (name : String) (args : List GExpr)
     (aenv : ArrEnv) (dim : Nat) (env : VarEnv) (off : Nat) :
-    ((Circ.call name args).toBaseCom aenv dim env off).isSome = false := rfl
+    ((Circ.call name args MapExpr.idM).toBaseCom aenv dim env off).isSome = false := rfl
 
 /-- ★★★★★ **HENCE NO SEAM EXISTS AT A RAW CALL-BASED PROGRAM.**  `ProgramDensitySeam`'s `lowers` field
 is unsatisfiable there, so §6's transport is not merely unproven for such a program — it is
 inapplicable.  This is why the seam must be stated at the instantiated object. -/
 theorem no_densitySeam_at_raw_call (name : String) (args : List GExpr)
     (env : VarEnv) (aenv : ArrEnv) (dim : Nat) (rho0 rhoRef : DensityMat dim) :
-    ¬ ProgramDensitySeam (Circ.call name args) env aenv dim rho0 rhoRef := by
+    ¬ ProgramDensitySeam (Circ.call name args MapExpr.idM) env aenv dim rho0 rhoRef := by
   intro seam
   have h := seam.lowers
   rw [call_does_not_lower name args aenv dim env 0] at h
@@ -422,7 +422,7 @@ theorem no_densitySeam_at_raw_call (name : String) (args : List GExpr)
 theorem no_programSeam_at_raw_call (name : String) (args : List GExpr)
     (env : VarEnv) (aenv : ArrEnv) (dim kctrl : Nat) (rho : DensityMat dim)
     (Pref : Fin (2 ^ kctrl) → ℝ) :
-    ¬ ProgramSeam (Circ.call name args) env aenv dim kctrl rho Pref := by
+    ¬ ProgramSeam (Circ.call name args MapExpr.idM) env aenv dim kctrl rho Pref := by
   intro seam
   have h := seam.lowers
   rw [call_does_not_lower name args aenv dim env 0] at h
@@ -434,7 +434,7 @@ lowering: `.call`, `.inv` and `.prim` are the only arms that refuse outright
 environment-relative route is expected to work. -/
 theorem opaque_constructors_are_the_obstruction (aenv : ArrEnv) (dim : Nat) (env : VarEnv)
     (off : Nat) (name : String) (args : List GExpr) (c : Circ) :
-    ((Circ.call name args).toBaseCom aenv dim env off).isSome = false
+    ((Circ.call name args MapExpr.idM).toBaseCom aenv dim env off).isSome = false
     ∧ ((Circ.inv c).toBaseCom aenv dim env off).isSome = false :=
   ⟨rfl, rfl⟩
 

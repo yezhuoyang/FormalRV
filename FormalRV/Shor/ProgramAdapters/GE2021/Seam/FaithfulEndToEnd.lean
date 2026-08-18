@@ -467,6 +467,80 @@ theorem the_relabelling_is_load_bearing :
 
 #verify_clean FormalRV.Shor.ProgramAdapters.GE2021SeamFaithful.the_relabelling_is_load_bearing
 
+/-! ### §6f. ⚠★★★★★★ THE RELABELLING MUST BE PINNED, NOT MERELY "LOAD-BEARING"
+
+`bitRevFin_involutive`'s docstring (`:362`) already says a collapsing map "could hide a collapsing map
+that makes §6b vacuous", and `bitRevFin_injective` (`:370`) proves the NAMED map is not one.  But §6b
+takes `σ` as a free parameter and never asks for injectivity, so the proved fact guards nothing at the
+use site — a register, not a gate.  §6f closes that at the DEFINITION level rather than by adding an
+unused hypothesis to §6b (whose proof genuinely does not need injectivity). -/
+
+/-- ⚠★★★★★★ **WITHOUT INJECTIVITY, "AGREES UP TO RELABELLING" DOES NOT EVEN PRESERVE TOTAL MASS.**
+
+Witness: `σ` collapses both outcomes onto `0`, `P = (1,0)`, `Q = (1,1)`.  Then `P (σ x) = Q x` for
+every `x`, yet `∑ P = 1` and `∑ Q = 2` — so `Q` is not a relabelling of `P` in any sense, and the
+predicate has been satisfied by a map that merges outcomes.
+
+⇒ `MarginalAgreesUpToPerm` at an unconstrained `σ` is not a statement that the program reproduces the
+reference.  Compare `the_relabelling_is_load_bearing`, which shows `σ` CHANGES the demand; this shows
+it can also EMPTY it. -/
+theorem a_collapsing_relabelling_breaks_the_mass :
+    ∃ (P Q : Fin 2 → ℝ) (σ : Fin 2 → Fin 2),
+      (∀ x, P (σ x) = Q x)
+      ∧ ¬ Function.Injective σ
+      ∧ (∑ x, P x) ≠ (∑ x, Q x) := by
+  refine ⟨![1, 0], ![1, 1], ![0, 0], ?_, ?_, ?_⟩
+  · intro x; fin_cases x <;> norm_num
+  · intro hinj
+    have : (0 : Fin 2) = 1 := hinj (by norm_num)
+    exact absurd this (by norm_num)
+  · norm_num [Fin.sum_univ_two]
+
+#verify_clean
+  FormalRV.Shor.ProgramAdapters.GE2021SeamFaithful.a_collapsing_relabelling_breaks_the_mass
+
+/-- **★★★★★★ THE SEAM AT THE NAMED RELABELLING — `σ` is a `def`, not a parameter.**
+
+The numerics use bit reversal; this names that choice, so a consumer of the paper-faithful seam
+cannot supply a collapsing map.  §6b remains available as the general (correctly-parametric) lemma,
+but the obligation the capstone should quote is THIS one. -/
+def MarginalAgreesAtBitRev (V : VarEnv) (aenv : ArrEnv) (fuel dim kctrl : Nat)
+    (rho : DensityMat dim) (Pref : Fin (2 ^ kctrl) → ℝ) : Prop :=
+  MarginalAgreesUpToPerm V aenv fuel dim kctrl rho (bitRevFin kctrl) Pref
+
+/-- **★★★★★ THE PINNED SEAM IS A GENUINE RELABELLING** — it feeds §6b, and the map it feeds it is
+provably bijective, so `a_collapsing_relabelling_breaks_the_mass` cannot apply to it.
+
+⇒ This is the gate the injectivity proof was missing: to use the pinned seam you get bijectivity for
+free, and to use §6b directly you must now explain why your `σ` is not a collapse. -/
+theorem marginalAgreesAtBitRev_is_a_bijective_relabelling (V : VarEnv) (aenv : ArrEnv)
+    (fuel dim kctrl : Nat) (rho : DensityMat dim) (Pref : Fin (2 ^ kctrl) → ℝ)
+    (h : MarginalAgreesAtBitRev V aenv fuel dim kctrl rho Pref) :
+    MarginalAgreesUpToPerm V aenv fuel dim kctrl rho (bitRevFin kctrl) Pref
+    ∧ Function.Bijective (bitRevFin kctrl) :=
+  ⟨h, Function.Involutive.bijective (bitRevFin_involutive kctrl)⟩
+
+#verify_clean
+  FormalRV.Shor.ProgramAdapters.GE2021SeamFaithful.marginalAgreesAtBitRev_is_a_bijective_relabelling
+
+/-- ★★★ **AND THE PINNED SEAM PRESERVES TOTAL MASS** — the failure mode
+`a_collapsing_relabelling_breaks_the_mass` exhibits is impossible at `bitRevFin`. -/
+theorem marginalAgreesAtBitRev_preserves_mass (V : VarEnv) (aenv : ArrEnv)
+    (fuel dim kctrl : Nat) (rho : DensityMat dim) (Pref : Fin (2 ^ kctrl) → ℝ)
+    (h : MarginalAgreesAtBitRev V aenv fuel dim kctrl rho Pref) :
+    (∑ x, progOutcomeDist (progAt V aenv fuel) V aenv dim kctrl rho x) = ∑ x, Pref x := by
+  classical
+  have hb : Function.Bijective (bitRevFin kctrl) :=
+    Function.Involutive.bijective (bitRevFin_involutive kctrl)
+  have := Fintype.sum_bijective (bitRevFin kctrl) hb _
+    (fun x => progOutcomeDist (progAt V aenv fuel) V aenv dim kctrl rho x)
+    (fun x => rfl)
+  rw [← this]
+  exact Finset.sum_congr rfl (fun x _ => h x)
+
+#verify_clean
+  FormalRV.Shor.ProgramAdapters.GE2021SeamFaithful.marginalAgreesAtBitRev_preserves_mass
+
 /-! ## §7. ⚠★★★★★ THE SEAM WAS READING THE WRONG REGISTER — CORRECTED HERE
 
 `progOutcomeDist` (`CircProgramSeam.lean:60-63`) is `partialMeasDensity (2^kctrl) x.val …`, and

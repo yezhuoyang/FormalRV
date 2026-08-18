@@ -84,14 +84,14 @@ that `DensityParametric` defines and proves `dFrag` for.  Nothing here is a look
 
 /-- ★★★★★ **`gLoop1` — the exponent-window loop.** -/
 theorem gLoop1On_triple (dim off : Nat) (hd : 0 < dim)
-    (bigW1E w1E dE expE dlogE addrE ppE tOffE cbE : GExpr) (env : VarEnv) (aenv : ArrEnv)
-    (hsafe : dSafe dim off (gLoop1On bigW1E w1E dE expE dlogE addrE ppE tOffE cbE) env aenv)
+    (bigW1E w1E mE dE expE dlogE addrE ppE tOffE cbE : GExpr) (env : VarEnv) (aenv : ArrEnv)
+    (hsafe : dSafe dim off (gLoop1On bigW1E w1E mE dE expE dlogE addrE ppE tOffE cbE) env aenv)
     (φ : (Nat → Bool) → Prop) :
     HTriple dim off env aenv (BasisPred dim φ)
-      (gLoop1On bigW1E w1E dE expE dlogE addrE ppE tOffE cbE)
+      (gLoop1On bigW1E w1E mE dE expE dlogE addrE ppE tOffE cbE)
       (BasisPred dim (fun g => ∃ f, φ f ∧ g = dSem aenv off
-        (gLoop1On bigW1E w1E dE expE dlogE addrE ppE tOffE cbE) env f)) :=
-  htriple_of_dFrag dim off hd _ (gLoop1On_dFrag _ _ _ _ _ _ _ _ _) env aenv hsafe φ
+        (gLoop1On bigW1E w1E mE dE expE dlogE addrE ppE tOffE cbE) env f)) :=
+  htriple_of_dFrag dim off hd _ (gLoop1On_dFrag _ _ _ _ _ _ _ _ _ _) env aenv hsafe φ
 
 /-- ★★★★★ **`gLoop2` — the dlog-accumulation loop.** -/
 theorem gLoop2On_triple (dim off : Nat) (hd : 0 < dim) (dE clE modE dlogE cbE : GExpr)
@@ -111,32 +111,20 @@ theorem gUnloop2On_triple (dim off : Nat) (hd : 0 < dim) (dE clE modE dlogE cbE 
         g = dSem aenv off (gUnloop2On dE clE modE dlogE cbE) env f)) :=
   htriple_of_dFrag dim off hd _ (gUnloop2On_dFrag _ _ _ _ _) env aenv hsafe φ
 
-/-- ★★★★★ **`gLoop3` — the residue loop.** -/
-theorem gLoop3On_triple (dim off : Nat) (hd : 0 < dim)
-    (w3E aE bE ellE modE dlogE resE addrE ppE helpE tOffE cbE : GExpr)
-    (env : VarEnv) (aenv : ArrEnv)
-    (hsafe : dSafe dim off
-      (gLoop3On w3E aE bE ellE modE dlogE resE addrE ppE helpE tOffE cbE) env aenv)
-    (φ : (Nat → Bool) → Prop) :
-    HTriple dim off env aenv (BasisPred dim φ)
-      (gLoop3On w3E aE bE ellE modE dlogE resE addrE ppE helpE tOffE cbE)
-      (BasisPred dim (fun g => ∃ f, φ f ∧ g = dSem aenv off
-        (gLoop3On w3E aE bE ellE modE dlogE resE addrE ppE helpE tOffE cbE) env f)) :=
-  htriple_of_dFrag dim off hd _ (gLoop3On_dFrag _ _ _ _ _ _ _ _ _ _ _ _) env aenv hsafe φ
+/-! ⚠⚠★★★★★★ **`gLoop3On_triple` AND `gUnloop3On_triple` ARE DELETED — 2026-08-13.**
 
-/-- ★★★★★ **`gUnloop3` — its uncompute, with the vent.** -/
-theorem gUnloop3On_triple (dim off : Nat) (hd : 0 < dim)
-    (w3E aE bE ellE modE dlogE resE addrE ppE helpE tOffE ventCE ventAE cbE : GExpr)
-    (env : VarEnv) (aenv : ArrEnv)
-    (hsafe : dSafe dim off
-      (gUnloop3On w3E aE bE ellE modE dlogE resE addrE ppE helpE tOffE ventCE ventAE cbE) env aenv)
-    (φ : (Nat → Bool) → Prop) :
-    HTriple dim off env aenv (BasisPred dim φ)
-      (gUnloop3On w3E aE bE ellE modE dlogE resE addrE ppE helpE tOffE ventCE ventAE cbE)
-      (BasisPred dim (fun g => ∃ f, φ f ∧ g = dSem aenv off
-        (gUnloop3On w3E aE bE ellE modE dlogE resE addrE ppE helpE tOffE ventCE ventAE cbE)
-        env f)) :=
-  htriple_of_dFrag dim off hd _ (gUnloop3On_dFrag _ _ _ _ _ _ _ _ _ _ _ _ _ _) env aenv hsafe φ
+Both were `htriple_of_dFrag` applied to `gLoop3On_dFrag` / `gUnloop3On_dFrag`, and
+`DensityParametric` §16/§17 retracted those: the loops reach `gidneyModAddBackRec`, whose X-basis
+release records into a CLASSICAL slot that is not its own wire, so `isMx` misses it and `dFrag`
+falls through to its bare-`.measure` arm.
+
+⚠⚠ **AND THEY ARE NOT RE-DERIVED, BECAUSE THEY WOULD NOW PROVE THEMSELVES.**  Both took
+`hsafe : dSafe dim off (gLoop3On …) env aenv`.  `dSafe`'s catch-all arm is `False`, and the same
+bare `.measure` lands in it, so that hypothesis is UNSATISFIABLE at every `dim`/`off`/`env`/`aenv`
+— a vacuous re-proof would keep two ★★★★★ names and say nothing about either loop.
+
+★ The FOUR loops that remain — `gLoop1`, `gLoop2`, `gUnloop2`, `gLoop4` — are untouched: their
+`…_dFrag` theorems survive, so §1's master rule still delivers real triples for them. -/
 
 /-- ★★★★★ **`gLoop4` — the accumulator loop.** -/
 theorem gLoop4On_triple (dim off : Nat) (hd : 0 < dim)
@@ -168,11 +156,11 @@ theorem cxCascadeOn_triple (dim off : Nat) (hd : 0 < dim) (nE csE cbE tsE tbE : 
 /-- ★★★★ **`lookup`** — the QROM read. -/
 theorem lookupOn_triple (dim off : Nat) (hd : 0 < dim)
     (aE WE addrE ppE posE strideE tOffE : GExpr) (env : VarEnv) (aenv : ArrEnv)
-    (hsafe : dSafe dim off (Circ.expand envD 2 (Circ.call "lookupPP" [aE, WE, addrE, ppE, posE, strideE, tOffE])) env aenv)
+    (hsafe : dSafe dim off (Circ.expand envD 2 (Circ.call "lookupPP" [aE, WE, addrE, ppE, posE, strideE, tOffE] MapExpr.idM)) env aenv)
     (φ : (Nat → Bool) → Prop) :
-    HTriple dim off env aenv (BasisPred dim φ) (Circ.expand envD 2 (Circ.call "lookupPP" [aE, WE, addrE, ppE, posE, strideE, tOffE]))
+    HTriple dim off env aenv (BasisPred dim φ) (Circ.expand envD 2 (Circ.call "lookupPP" [aE, WE, addrE, ppE, posE, strideE, tOffE] MapExpr.idM))
       (BasisPred dim (fun g => ∃ f, φ f ∧
-        g = dSem aenv off (Circ.expand envD 2 (Circ.call "lookupPP" [aE, WE, addrE, ppE, posE, strideE, tOffE])) env f)) :=
+        g = dSem aenv off (Circ.expand envD 2 (Circ.call "lookupPP" [aE, WE, addrE, ppE, posE, strideE, tOffE] MapExpr.idM)) env f)) :=
   htriple_of_dFrag dim off hd _ (lookupOn_dFrag aE WE addrE ppE posE strideE tOffE) env aenv hsafe φ
 
 /-- ★★★★ **`mxSweep`** — the X-basis release band.  This is the gadget `ReleaseTriple` handles at
@@ -236,13 +224,13 @@ theorem cascade_then_lookup_triple (dim off : Nat) (hd : 0 < dim)
     (nE csE cbE tsE tbE aE WE addrE ppE posE strideE tOffE : GExpr)
     (env : VarEnv) (aenv : ArrEnv)
     (h1 : dSafe dim off (cxCascadeOn nE csE cbE tsE tbE) env aenv)
-    (h2 : dSafe dim off (Circ.expand envD 2 (Circ.call "lookupPP" [aE, WE, addrE, ppE, posE, strideE, tOffE])) env aenv)
+    (h2 : dSafe dim off (Circ.expand envD 2 (Circ.call "lookupPP" [aE, WE, addrE, ppE, posE, strideE, tOffE] MapExpr.idM)) env aenv)
     (φ : (Nat → Bool) → Prop) :
     HTriple dim off env aenv (BasisPred dim φ)
-      (Circ.seq (cxCascadeOn nE csE cbE tsE tbE) (Circ.expand envD 2 (Circ.call "lookupPP" [aE, WE, addrE, ppE, posE, strideE, tOffE])))
+      (Circ.seq (cxCascadeOn nE csE cbE tsE tbE) (Circ.expand envD 2 (Circ.call "lookupPP" [aE, WE, addrE, ppE, posE, strideE, tOffE] MapExpr.idM)))
       (BasisPred dim (fun g => ∃ f', (∃ f, φ f ∧
           f' = dSem aenv off (cxCascadeOn nE csE cbE tsE tbE) env f) ∧
-        g = dSem aenv off (Circ.expand envD 2 (Circ.call "lookupPP" [aE, WE, addrE, ppE, posE, strideE, tOffE])) env f')) :=
+        g = dSem aenv off (Circ.expand envD 2 (Circ.call "lookupPP" [aE, WE, addrE, ppE, posE, strideE, tOffE] MapExpr.idM)) env f')) :=
   FormalRV.Shor.ProgramAdapters.Gidney2025.HoareDensity.htriple_seq dim off env aenv _ _ _ _ _
     (cxCascadeOn_triple dim off hd nE csE cbE tsE tbE env aenv h1 φ)
     (lookupOn_triple dim off hd aE WE addrE ppE posE strideE tOffE env aenv h2 _)
@@ -262,18 +250,26 @@ theorem dFrag_rejects_H (q : GExpr) : dFrag (Circ.H q) = false := rfl
 /-- ★★★ **`dFrag` REJECTS A `call`.**  Combined with `HoareDensity.call_has_no_triple`, an
     unexpanded gadget can enter neither the master rule nor a `htriple_seq` chain. -/
 theorem dFrag_rejects_call (n : String) (args : List GExpr) :
-    dFrag (Circ.call n args) = false := rfl
+    dFrag (Circ.call n args MapExpr.idM) = false := rfl
 
-/-- ★★★ **AND IT ACCEPTS THE SHIPPED PER-PRIME BODY** — so §1 is not vacuous on the object that
-    matters: every gadget in §2 lives inside this one. -/
-theorem dFrag_accepts_the_shipped_body (iE : GExpr) : dFrag (gOnePrimeOn iE) = true :=
-  gOnePrimeOn_dFrag iE
+/-! ⚠⚠★★★★★★ **`dFrag_accepts_the_shipped_body` IS DELETED — IT SAID `dFrag (gOnePrimeOn iE) = true`.**  `gOnePrimeOn_dFrag` was
+    retracted in `DensityParametric` §21, so the anti-vacuity anchor this file used to lean on is
+    gone: the shipped per-prime body is NO LONGER in the fragment.
+
+    ⚠ It is not replaced by `= false` here, because at a SYMBOLIC `iE` the `GExpr.idx "Pmod" iE`
+    inside a loop bound leaves kernel reduction stuck (the repo's recorded `#eval`-succeeds /
+    `rfl`-times-out boundary); `Descent.MeasuredPPMGap` §1 pins the refutation by `#guard` at
+    `iE := lit 0` instead.  What §1's rule still applies to non-vacuously are the FOUR surviving
+    loops and the leaf gadgets of §2. -/
 
 /-! ## §5. ⚠ WHERE THIS LEAVES (a) AND (b)
 
-**(a) is closed.**  Every `dFrag` gadget — the ~40 certified in `DensityParametric`, including all
-six shipped loops and the whole per-prime body — has a Hoare triple, from one theorem.  The rules
-compose on them (§3), and the judgement still refuses unexpanded calls (§4).
+⚠⚠ **(a) IS NO LONGER CLOSED — RETRACTED 2026-08-13.**  It used to read "every `dFrag` gadget —
+including all six shipped loops and the whole per-prime body — has a Hoare triple".  Since the
+`gidneyModAddBackRec` retraction that is FALSE for `gLoop3`, `gUnloop3` and `gOnePrime`.  What holds
+is: every gadget whose `…_dFrag` theorem SURVIVES has a triple from one theorem — that is `gLoop1`,
+`gLoop2`, `gUnloop2`, `gLoop4` and §2's leaves.  The rules still compose on them (§3), and the
+judgement still refuses unexpanded calls (§4).
 
 **(b) is what remains**, and §4's `dFrag_rejects_H` says precisely why: the rail is closed under
 everything the per-prime body does and closed OUT of the Hadamard band that creates the algorithm's
@@ -288,8 +284,6 @@ slice of that statement. -/
 #verify_clean gLoop1On_triple
 #verify_clean gLoop2On_triple
 #verify_clean gUnloop2On_triple
-#verify_clean gLoop3On_triple
-#verify_clean gUnloop3On_triple
 #verify_clean gLoop4On_triple
 #verify_clean cxCascadeOn_triple
 #verify_clean lookupOn_triple
@@ -301,6 +295,5 @@ slice of that statement. -/
 #verify_clean cascade_then_lookup_triple
 #verify_clean dFrag_rejects_H
 #verify_clean dFrag_rejects_call
-#verify_clean dFrag_accepts_the_shipped_body
 
 end FormalRV.Shor.ProgramAdapters.Gidney2025.GadgetTriples

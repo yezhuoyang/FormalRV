@@ -650,15 +650,13 @@ theorem instantiate_zero (genv : GadgetEnv) (aenv : ArrEnv) (env : VarEnv) (c : 
     Circ.instantiate genv aenv 0 env c = c := rfl
 
 theorem instantiate_call (genv : GadgetEnv) (aenv : ArrEnv) (fuel : Nat) (env : VarEnv)
-    (n : String) (args : List GExpr) (g : GadgetDef) (hg : genv.find n = some g) :
+    (n : String) (args : List GExpr) (g : GadgetDef) (hg : genv.find n = some g)
+    (hr : isRev n = false := by rfl) :
     Circ.instantiate genv aenv (fuel + 1) env (.call n args MapExpr.idM)
       = Circ.instantiate genv aenv fuel env
           (g.body.substE (g.params.zip (args.map (fun (e : GExpr) => GExpr.lit (e.eval env aenv))))) := by
-  show (match genv.find n with
-        | some g => Circ.instantiate genv aenv fuel env
-            (g.body.substE (g.params.zip (args.map (fun (e : GExpr) => GExpr.lit (e.eval env aenv)))))
-        | none => Circ.call n args MapExpr.idM) = _
-  rw [hg]
+  simp only [Circ.instantiate, hr, Bool.false_eq_true, if_false, hg]
+  rfl
 
 theorem instantiate_seq (genv : GadgetEnv) (aenv : ArrEnv) (fuel : Nat) (env : VarEnv) (a b : Circ) :
     Circ.instantiate genv aenv (fuel + 1) env (.seq a b)

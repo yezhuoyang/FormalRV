@@ -73,15 +73,22 @@ def rwEnv6 : VarEnv := [("bits",6),("gSep",3),("pieceLen",4),("q",0)]
 
 def rwAdder6 : Circ :=
   Circ.expand FormalRV.Shor.Program.GE2021Paper.env 6
-    (.call "gRunwayAdd" [.var "bits", .var "gSep", .var "pieceLen", .var "q"])
+    (.call "gRunwayAdd" [.var "bits", .var "gSep", .var "pieceLen", .var "q"] MapExpr.idM)
 
-/-- **The carry-runway adder IS two repo Cuccaro adders**, at bases `0` and `9` — as a `Gate` TERM,
-association included.  This is the equation the `#guard` weld in `GE2021Paper` §2b asserts with the
-untrusted evaluator; here it is a kernel-checked `Prop`. -/
+/-- Piece `p`'s RELOCATED Cuccaro adder as a `Gate`, taken from the shipped `relocAdder` gadget.
+
+⚠ It is NOT syntactically `FormalRV.BQAlgo.relocatedAdderCircuit`: that object associates its two
+chains differently, so the two agree only after FLATTENING -- which is exactly the level at which
+`GidneyWeld.lean:329-338` already welds `relocAdder` to it. -/
+def relocPiece6 (accB addB : Nat) : Gate :=
+  Circ.toGate [] (Circ.expand FormalRV.Shor.Program.GE2021Paper.env 6
+    (.call "relocAdder" [.lit 4, .lit accB, .lit addB] MapExpr.idM))
+
+/-- **The carry-runway adder IS two RELOCATED repo Cuccaro adders**, accumulator bands `[0,4)` and
+`[4,8)`, addend+carry bands `[8,13)` and `[13,18)` — as a `Gate` TERM, association included. -/
 theorem rwAdder6_toGate :
     Circ.toGate rwEnv6 rwAdder6
-      = Gate.seq (Gate.seq Gate.I (cuccaro_n_bit_adder_full 4 0))
-                 (cuccaro_n_bit_adder_full 4 9) := by decide
+      = Gate.seq (Gate.seq Gate.I (relocPiece6 0 8)) (relocPiece6 4 13) := by decide
 
 theorem rwAdder6_basisDefined : rwAdder6.basisDefined = true := by decide
 theorem rwAdder6_classicalFree : rwAdder6.classicalFree = true := by decide
@@ -95,8 +102,7 @@ certificates now apply to the pieces, with the piece footprints (`[0,9)` and `[9
 disjointness that makes the second adder's frame condition discharge the first's output. -/
 theorem rwAdder6_represents :
     Represents rwEnv6 rwAdder6
-      (Gate.seq (Gate.seq Gate.I (cuccaro_n_bit_adder_full 4 0))
-                (cuccaro_n_bit_adder_full 4 9)) :=
+      (Gate.seq (Gate.seq Gate.I (relocPiece6 0 8)) (relocPiece6 4 13)) :=
   applyNat_eq_of_toGate_eq rwAdder6_basisDefined rwAdder6_classicalFree rwAdder6_ctrlFree
     rwAdder6_toGate
 

@@ -77,7 +77,7 @@ theorem ge2021FullShorInst_classicalSlotsOK :
 and `classicalOK` REFUTES the un-instantiated program, so the two theorems above are about
 genuinely different terms and the instantiated one really passed. -/
 theorem ge2021FullShor_uninstantiated_classicalOK_false :
-    (Circ.call "ge2021FullShor" []).classicalOK = false := rfl
+    (Circ.call "ge2021FullShor" [] MapExpr.idM).classicalOK = false := rfl
 
 /-! ## §3. Well-scopedness of the runway modexp
 
@@ -90,7 +90,7 @@ it; this does. -/
 theorem gModExpRw_wellScoped :
     (Circ.call "gModExpRw"
       [.var "w", .var "W", .var "bits", .var "gSep", .var "pieceLen", .var "qStart"
-      , .var "numMults", .var "numWin", .var "tSize", .var "ctrl", .var "cb"]).wellScoped
+      , .var "numMults", .var "numWin", .var "tSize", .var "ctrl", .var "cb"] MapExpr.idM).wellScoped
       ["w","W","bits","gSep","pieceLen","qStart","numMults","numWin","tSize","ctrl","cb"] ["T"]
       = true := rfl
 
@@ -100,7 +100,7 @@ undeclared array read inside a callee's body is invisible to it.  Exhibited: a c
 undeclared parameter IS caught, so the check is not vacuous — but the scope is the argument list,
 not the program. -/
 theorem wellScoped_rejects_undeclared :
-    (Circ.call "gModExpRw" [.var "notAParam"]).wellScoped ["w"] ["T"] = false := rfl
+    (Circ.call "gModExpRw" [.var "notAParam"] MapExpr.idM).wellScoped ["w"] ["T"] = false := rfl
 
 end FormalRV.Shor.ProgramAdapters.GE2021FullProgramLayout
 

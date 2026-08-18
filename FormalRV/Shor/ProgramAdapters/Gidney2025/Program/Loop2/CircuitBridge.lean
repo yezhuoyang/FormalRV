@@ -164,7 +164,7 @@ theorem gLoop2_computes_pyLoop2
     r (Circ.denote env aenv
         (Circ.expand envD 7 (Circ.call "gLoop2"
           [GExpr.var "D", GExpr.var "cl", GExpr.var "modulus",
-           GExpr.var "dlogBase", GExpr.var "cb"])) s)
+           GExpr.var "dlogBase", GExpr.var "cb"] MapExpr.idM)) s)
       = pyLoop2 D cl m x0 := by
   rw [denote_gLoop2_fold env aenv s, pyLoop2_eq_fold]
   show r ((List.range ((GExpr.sub (GExpr.var "D") (GExpr.var "cl")).eval env aenv
@@ -236,7 +236,7 @@ theorem gLoop2_computes_pyLoop2_mod
     r (Circ.denote env aenv
         (Circ.expand envD 7 (Circ.call "gLoop2"
           [GExpr.var "D", GExpr.var "cl", GExpr.var "modulus",
-           GExpr.var "dlogBase", GExpr.var "cb"])) s)
+           GExpr.var "dlogBase", GExpr.var "cb"] MapExpr.idM)) s)
       ≡ pyLoop2 D cl m x0 [MOD 2 ^ (D - (D - cl))] := by
   rw [denote_gLoop2_fold env aenv s, pyLoop2_eq_fold]
   show r ((List.range ((GExpr.sub (GExpr.var "D") (GExpr.var "cl")).eval env aenv
@@ -267,11 +267,11 @@ theorem gLoop2_leaves_the_least_residue
     (r (Circ.denote env aenv
         (Circ.expand envD 7 (Circ.call "gLoop2"
           [GExpr.var "D", GExpr.var "cl", GExpr.var "modulus",
-           GExpr.var "dlogBase", GExpr.var "cb"])) s)) % 2 ^ cl ≡ x0 [MOD m]
+           GExpr.var "dlogBase", GExpr.var "cb"] MapExpr.idM)) s)) % 2 ^ cl ≡ x0 [MOD m]
   ∧ (r (Circ.denote env aenv
         (Circ.expand envD 7 (Circ.call "gLoop2"
           [GExpr.var "D", GExpr.var "cl", GExpr.var "modulus",
-           GExpr.var "dlogBase", GExpr.var "cb"])) s)) % 2 ^ cl < m := by
+           GExpr.var "dlogBase", GExpr.var "cb"] MapExpr.idM)) s)) % 2 ^ cl < m := by
   have hmod := gLoop2_computes_pyLoop2_mod env aenv D cl m x0 r s hDcl hs0 hstep
   have hlvl : D - (D - cl) = cl := by omega
   rw [hlvl] at hmod
@@ -454,12 +454,12 @@ theorem gLoop2Step_embedded_implements_spec_of_agrees
         (fun q => (Circ.denote env aenv
           (Circ.expand envD 6 (Circ.call "gLoop2Step"
             [GExpr.var "n", GExpr.var "cl", GExpr.var "modulus",
-             GExpr.var "dlogBase", GExpr.var "cb"])) s).1 (d + q))
+             GExpr.var "dlogBase", GExpr.var "cb"] MapExpr.idM)) s).1 (d + q))
       = loop2StepTwoPhase (m + 2) threshold v := by
   have hpeel : ∀ q, (Circ.denote env aenv
       (Circ.expand envD 6 (Circ.call "gLoop2Step"
         [GExpr.var "n", GExpr.var "cl", GExpr.var "modulus",
-         GExpr.var "dlogBase", GExpr.var "cb"])) s).1 (d + q)
+         GExpr.var "dlogBase", GExpr.var "cb"] MapExpr.idM)) s).1 (d + q)
       = (Circ.denote env aenv
           (Circ.seq (prepMaskedPBodyG (GExpr.var "n") g2Modulus g2Flag)
             (Circ.seq (FormalRV.Shor.ProgramAdapters.Gidney2025Forall.ancBodyX (GExpr.var "n"))
@@ -484,7 +484,7 @@ theorem gLoop2Step_embedded_implements_spec_of_agrees
   rw [show (fun q => (Circ.denote env aenv
       (Circ.expand envD 6 (Circ.call "gLoop2Step"
         [GExpr.var "n", GExpr.var "cl", GExpr.var "modulus",
-         GExpr.var "dlogBase", GExpr.var "cb"])) s).1 (d + q))
+         GExpr.var "dlogBase", GExpr.var "cb"] MapExpr.idM)) s).1 (d + q))
         = (Circ.denote env aenv
             (Circ.seq (prepMaskedPBodyG (GExpr.var "n") g2Modulus g2Flag)
               (Circ.seq (FormalRV.Shor.ProgramAdapters.Gidney2025Forall.ancBodyX (GExpr.var "n"))
@@ -715,7 +715,7 @@ call rather than to a convenient variable. -/
 theorem expand_gLoop2_at_program_args (i : GExpr) :
     Circ.expand envD 7 (Circ.call "gLoop2"
         [GExpr.var "D", GExpr.var "cl", GExpr.idx "Pm1" i,
-         GExpr.var "dlogBase", GExpr.var "cb"])
+         GExpr.var "dlogBase", GExpr.var "cb"] MapExpr.idM)
       = Circ.forRange "t" (GExpr.lit 0) (GExpr.sub (GExpr.var "D") (GExpr.var "cl"))
           (gLoop2StepInlined
             (GExpr.sub (GExpr.sub (GExpr.var "D") (GExpr.lit 1)) (GExpr.var "t"))
@@ -728,7 +728,7 @@ theorem denote_gLoop2_fold_at_program_args (env : VarEnv) (aenv : ArrEnv) (i : G
     Circ.denote env aenv
         (Circ.expand envD 7 (Circ.call "gLoop2"
           [GExpr.var "D", GExpr.var "cl", GExpr.idx "Pm1" i,
-           GExpr.var "dlogBase", GExpr.var "cb"])) s
+           GExpr.var "dlogBase", GExpr.var "cb"] MapExpr.idM)) s
       = (List.range ((GExpr.sub (GExpr.var "D") (GExpr.var "cl")).eval env aenv
             - (GExpr.lit 0).eval env aenv)).foldl
           (fun x k => Circ.denote (("t", (GExpr.lit 0).eval env aenv + k) :: env) aenv
@@ -744,7 +744,7 @@ theorem denote_gLoop2_fold_at_program_args (env : VarEnv) (aenv : ArrEnv) (i : G
 theorem program_modulus_arg_avoids_the_loop_binder :
     Circ.expand envD 7 (Circ.call "gLoop2"
         [GExpr.var "D", GExpr.var "cl", GExpr.idx "Pm1" (GExpr.var "i"),
-         GExpr.var "dlogBase", GExpr.var "cb"])
+         GExpr.var "dlogBase", GExpr.var "cb"] MapExpr.idM)
       = Circ.forRange "t" (GExpr.lit 0) (GExpr.sub (GExpr.var "D") (GExpr.var "cl"))
           (gLoop2StepInlined
             (GExpr.sub (GExpr.sub (GExpr.var "D") (GExpr.lit 1)) (GExpr.var "t"))
@@ -987,7 +987,7 @@ theorem gLoop2_band_invariant
       (Circ.denote env aenv
         (Circ.expand envD 7 (Circ.call "gLoop2"
           [GExpr.var "D", GExpr.var "cl", GExpr.var "modulus",
-           GExpr.var "dlogBase", GExpr.var "cb"])) s)
+           GExpr.var "dlogBase", GExpr.var "cb"] MapExpr.idM)) s)
       (pyLoop2 D cl m x0) := by
   rw [denote_gLoop2_fold env aenv s, pyLoop2_eq_fold]
   show BandInv d D cl (D - cl)
@@ -1018,7 +1018,7 @@ theorem gLoop2_band_is_the_least_residue
       (Circ.denote env aenv
         (Circ.expand envD 7 (Circ.call "gLoop2"
           [GExpr.var "D", GExpr.var "cl", GExpr.var "modulus",
-           GExpr.var "dlogBase", GExpr.var "cb"])) s).1 (q + d)
+           GExpr.var "dlogBase", GExpr.var "cb"] MapExpr.idM)) s).1 (q + d)
         = adder_input_F (D - (D - cl)) 0 (pyLoop2 D cl m x0 % 2 ^ (D - (D - cl))) q := by
   exact gLoop2_band_invariant env aenv D cl m x0 d s hDcl hs0 hstep (Nat.le_refl _)
 

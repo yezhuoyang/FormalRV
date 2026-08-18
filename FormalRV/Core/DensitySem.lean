@@ -6,8 +6,18 @@
   the deterministic density-matrix semantics: each `Com` is interpreted as
   a `Superoperator` (a function on density matrices).
 
-  Status: scaffolding — types and signatures in place, key proofs sorried
-  for partial-trace / measurement reasoning.
+  ⚠ LANE REAP 2026-08-13.  39 `c_equiv_*` gate-cancellation lemmas were deleted
+  (every `_niter_*`, every involution/inverse-pair lift, both `SKIP` identities,
+  both Hadamard-interchange identities, the `Rz` family, and the `_right`
+  congruence).  Each was measured to have ZERO occurrences anywhere in the repo
+  outside its own declaration line — they were a catalogue nobody ever cited.
+  The original is `.autoresearch/ge2021/salvage/lane-reap/DensitySem.lean`.
+
+  What survives is exactly what has consumers: `c_eval` itself, the four `simp`
+  lemmas, `c_equiv` + `refl`/`sym`/`trans`, the `c_equiv_of_uc_equiv` bridge, the
+  `useq_embedU_embedU` merge (35 external sites — the one everybody uses), and
+  `_left` / `_ID_l` / `_X_X`.  ★ Do NOT re-grow the catalogue: add a `c_equiv_*`
+  lemma only when a caller already needs it, and delete it if the caller goes.
 -/
 import FormalRV.Core.UnitaryOps
 import FormalRV.Core.PadAction
@@ -128,20 +138,6 @@ theorem c_equiv_useq_embedU_left {dim : Nat} (c : BaseCom dim)
     c_equiv (Com.useq (Com.embedU u₁) c) (Com.useq (Com.embedU u₂) c) :=
   c_useq_congr _ _ _ _ (c_equiv_of_uc_equiv h) (c_equiv_refl c)
 
-/-- Right-position bridge composition: symmetric to `c_equiv_useq_embedU_left`. -/
-theorem c_equiv_useq_embedU_right {dim : Nat} (c : BaseCom dim)
-    {u₁ u₂ : BaseUCom dim} (h : UCom.equiv u₁ u₂) :
-    c_equiv (Com.useq c (Com.embedU u₁)) (Com.useq c (Com.embedU u₂)) :=
-  c_useq_congr _ _ _ _ (c_equiv_refl c) (c_equiv_of_uc_equiv h)
-
-/-- Lifting `invert_invert` through `embedU`: `embedU(invert(invert c)) ⩮
-    embedU(c)`. Direct consequence of the syntactic equality
-    `invert (invert c) = c`. -/
-theorem c_equiv_embedU_invert_invert {dim : Nat} (c : BaseUCom dim) :
-    c_equiv (Com.embedU (invert (invert c))) (Com.embedU c) := by
-  rw [invert_invert]
-  exact c_equiv_refl _
-
 /-- `embedU(ID q)` is a left-identity of `useq` at the density layer
     (when `q < dim`). The identity unitary acts as the identity on
     density matrices: `1 ρ 1† = ρ`. -/
@@ -150,16 +146,6 @@ theorem c_equiv_useq_embedU_ID_l {dim : Nat} (q : Nat) (hq : q < dim)
     c_equiv (Com.useq (Com.embedU (BaseUCom.ID q)) c) c := by
   funext ρ
   show c_eval c (uc_eval (BaseUCom.ID q) * ρ * (uc_eval (BaseUCom.ID q)).conjTranspose)
-        = c_eval c ρ
-  rw [uc_eval_ID_eq_one hq, Matrix.conjTranspose_one, Matrix.one_mul, Matrix.mul_one]
-
-/-- `embedU(ID q)` is also a right-identity of `useq` at the density layer.
-    Symmetric companion of `c_equiv_useq_embedU_ID_l`. -/
-theorem c_equiv_useq_embedU_ID_r {dim : Nat} (q : Nat) (hq : q < dim)
-    (c : BaseCom dim) :
-    c_equiv (Com.useq c (Com.embedU (BaseUCom.ID q))) c := by
-  funext ρ
-  show uc_eval (BaseUCom.ID q) * (c_eval c ρ) * (uc_eval (BaseUCom.ID q)).conjTranspose
         = c_eval c ρ
   rw [uc_eval_ID_eq_one hq, Matrix.conjTranspose_one, Matrix.one_mul, Matrix.mul_one]
 
@@ -177,283 +163,12 @@ theorem c_equiv_useq_embedU_embedU {dim : Nat} (u₁ u₂ : BaseUCom dim) :
   rw [Matrix.conjTranspose_mul]
   simp [Matrix.mul_assoc]
 
-/-- Application of the seq-merge identity + bridge:
-    `useq (embedU(T q)) (embedU(TDAG q)) ⩮ embedU(ID q)`. Demonstrates the
-    seq-merge → bridge composition chain — converts a density-layer
-    seq of two embedUs into a unitary identity. -/
-theorem c_equiv_useq_embedU_T_TDAG {dim : Nat} (q : Nat) :
-    c_equiv (Com.useq (Com.embedU (BaseUCom.T q : BaseUCom dim))
-                      (Com.embedU (BaseUCom.TDAG q)))
-            (Com.embedU (BaseUCom.ID q)) :=
-  (c_equiv_useq_embedU_embedU _ _).trans (c_equiv_of_uc_equiv (T_TDAG_id q))
-
 /-- Pauli-X involution via seq-merge + bridge. -/
 theorem c_equiv_useq_embedU_X_X {dim : Nat} (q : Nat) :
     c_equiv (Com.useq (Com.embedU (BaseUCom.X q : BaseUCom dim))
                       (Com.embedU (BaseUCom.X q)))
             (Com.embedU (BaseUCom.ID q)) :=
   (c_equiv_useq_embedU_embedU _ _).trans (c_equiv_of_uc_equiv (X_X_id q))
-
-/-- Pauli-Y involution via seq-merge + bridge. -/
-theorem c_equiv_useq_embedU_Y_Y {dim : Nat} (q : Nat) :
-    c_equiv (Com.useq (Com.embedU (BaseUCom.Y q : BaseUCom dim))
-                      (Com.embedU (BaseUCom.Y q)))
-            (Com.embedU (BaseUCom.ID q)) :=
-  (c_equiv_useq_embedU_embedU _ _).trans (c_equiv_of_uc_equiv (Y_Y_id q))
-
-/-- Pauli-Z involution via seq-merge + bridge. -/
-theorem c_equiv_useq_embedU_Z_Z {dim : Nat} (q : Nat) :
-    c_equiv (Com.useq (Com.embedU (BaseUCom.Z q : BaseUCom dim))
-                      (Com.embedU (BaseUCom.Z q)))
-            (Com.embedU (BaseUCom.ID q)) :=
-  (c_equiv_useq_embedU_embedU _ _).trans (c_equiv_of_uc_equiv (Z_Z_id q))
-
-/-- Hadamard involution via seq-merge + bridge. -/
-theorem c_equiv_useq_embedU_H_H {dim : Nat} (q : Nat) :
-    c_equiv (Com.useq (Com.embedU (BaseUCom.H q : BaseUCom dim))
-                      (Com.embedU (BaseUCom.H q)))
-            (Com.embedU (BaseUCom.ID q)) :=
-  (c_equiv_useq_embedU_embedU _ _).trans (c_equiv_of_uc_equiv (H_H_id q))
-
-/-- Toffoli involution via seq-merge + bridge: at the density layer,
-    `useq (embedU (CCX a b c)) (embedU (CCX a b c)) ⩮ embedU (ID 0)`
-    when `dim ≥ 1`. Mirrors `c_equiv_useq_embedU_X_X` for the 3-qubit
-    Toffoli case. -/
-theorem c_equiv_useq_embedU_CCX_CCX {dim : Nat} (a b c : Nat) (h0 : 0 < dim)
-    (ha : a < dim) (hb : b < dim) (hc : c < dim)
-    (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c) :
-    c_equiv (Com.useq (Com.embedU (BaseUCom.CCX a b c : BaseUCom dim))
-                      (Com.embedU (BaseUCom.CCX a b c)))
-            (Com.embedU (BaseUCom.ID 0)) :=
-  (c_equiv_useq_embedU_embedU _ _).trans
-    (c_equiv_of_uc_equiv (CCX_CCX_id a b c h0 ha hb hc hab hac hbc))
-
-/-- T†·T inverse pair via seq-merge + bridge. -/
-theorem c_equiv_useq_embedU_TDAG_T {dim : Nat} (q : Nat) :
-    c_equiv (Com.useq (Com.embedU (BaseUCom.TDAG q : BaseUCom dim))
-                      (Com.embedU (BaseUCom.T q)))
-            (Com.embedU (BaseUCom.ID q)) :=
-  (c_equiv_useq_embedU_embedU _ _).trans (c_equiv_of_uc_equiv (TDAG_T_id q))
-
-/-- S·S† inverse pair via seq-merge + bridge. -/
-theorem c_equiv_useq_embedU_S_SDAG {dim : Nat} (q : Nat) :
-    c_equiv (Com.useq (Com.embedU (BaseUCom.S q : BaseUCom dim))
-                      (Com.embedU (BaseUCom.SDAG q)))
-            (Com.embedU (BaseUCom.ID q)) :=
-  (c_equiv_useq_embedU_embedU _ _).trans (c_equiv_of_uc_equiv (S_SDAG_id q))
-
-/-- S†·S inverse pair via seq-merge + bridge. -/
-theorem c_equiv_useq_embedU_SDAG_S {dim : Nat} (q : Nat) :
-    c_equiv (Com.useq (Com.embedU (BaseUCom.SDAG q : BaseUCom dim))
-                      (Com.embedU (BaseUCom.S q)))
-            (Com.embedU (BaseUCom.ID q)) :=
-  (c_equiv_useq_embedU_embedU _ _).trans (c_equiv_of_uc_equiv (SDAG_S_id q))
-
-/-- Hadamard interchange identity at the density layer:
-    `useq (embedU H) (embedU Z) ⩮ useq (embedU X) (embedU H)`. Lifts
-    `H_comm_Z` via the seq-merge → bridge → seq-merge⁻¹ chain. -/
-theorem c_equiv_useq_embedU_H_Z_eq_X_H {dim : Nat} (q : Nat) :
-    c_equiv (Com.useq (Com.embedU (BaseUCom.H q : BaseUCom dim))
-                      (Com.embedU (BaseUCom.Z q)))
-            (Com.useq (Com.embedU (BaseUCom.X q))
-                      (Com.embedU (BaseUCom.H q))) :=
-  ((c_equiv_useq_embedU_embedU _ _).trans
-    (c_equiv_of_uc_equiv (H_comm_Z q))).trans
-    (c_equiv_useq_embedU_embedU _ _).symm
-
-/-- Dual Hadamard interchange at the density layer:
-    `useq (embedU H) (embedU X) ⩮ useq (embedU Z) (embedU H)`. Lifts
-    `H_comm_X` via the same seq-merge chain. -/
-theorem c_equiv_useq_embedU_H_X_eq_Z_H {dim : Nat} (q : Nat) :
-    c_equiv (Com.useq (Com.embedU (BaseUCom.H q : BaseUCom dim))
-                      (Com.embedU (BaseUCom.X q)))
-            (Com.useq (Com.embedU (BaseUCom.Z q))
-                      (Com.embedU (BaseUCom.H q))) :=
-  ((c_equiv_useq_embedU_embedU _ _).trans
-    (c_equiv_of_uc_equiv (H_comm_X q))).trans
-    (c_equiv_useq_embedU_embedU _ _).symm
-
-/-- Z-rotation composition lifted to density semantics:
-    `useq (embedU(Rz θ)) (embedU(Rz θ')) ⩮ embedU(Rz (θ+θ'))`.
-    Lifts `Rz_Rz_add` via seq-merge + bridge. -/
-theorem c_equiv_useq_embedU_Rz_Rz_add {dim : Nat} (θ θ' : ℝ) (q : Nat) :
-    c_equiv (Com.useq (Com.embedU (BaseUCom.Rz θ q : BaseUCom dim))
-                      (Com.embedU (BaseUCom.Rz θ' q)))
-            (Com.embedU (BaseUCom.Rz (θ + θ') q)) :=
-  (c_equiv_useq_embedU_embedU _ _).trans (c_equiv_of_uc_equiv (Rz_Rz_add q θ θ'))
-
-/-- Parametric Z-rotation cancellation lifted to density:
-    `useq (embedU(Rz θ)) (embedU(Rz (-θ))) ⩮ embedU(ID q)`. Generalizes
-    the T·T† and S·S† inverse-pair lifts to arbitrary θ. -/
-theorem c_equiv_useq_embedU_Rz_neg_id {dim : Nat} (θ : ℝ) (q : Nat) :
-    c_equiv (Com.useq (Com.embedU (BaseUCom.Rz θ q : BaseUCom dim))
-                      (Com.embedU (BaseUCom.Rz (-θ) q)))
-            (Com.embedU (BaseUCom.ID q)) :=
-  (c_equiv_useq_embedU_embedU _ _).trans (c_equiv_of_uc_equiv (Rz_neg_id q θ))
-
-/-- Trivial Z-rotation = ID at density: `embedU(Rz 0 q) ⩮ embedU(ID q)`.
-    Direct bridge lift of `Rz_0_id`. Useful for eliminating
-    zero-angle rotations from circuits. -/
-theorem c_equiv_embedU_Rz_zero_eq_ID {dim : Nat} (q : Nat) :
-    c_equiv (Com.embedU (BaseUCom.Rz 0 q : BaseUCom dim))
-            (Com.embedU (BaseUCom.ID q)) :=
-  c_equiv_of_uc_equiv (Rz_0_id q)
-
-/-- T·T = S lifted to density: `useq (embedU(T q)) (embedU(T q)) ⩮
-    embedU(S q)`. Useful T-count reduction primitive. -/
-theorem c_equiv_useq_embedU_T_T_eq_S {dim : Nat} (q : Nat) :
-    c_equiv (Com.useq (Com.embedU (BaseUCom.T q : BaseUCom dim))
-                      (Com.embedU (BaseUCom.T q)))
-            (Com.embedU (BaseUCom.S q)) :=
-  (c_equiv_useq_embedU_embedU _ _).trans (c_equiv_of_uc_equiv (T_T_eq_S q))
-
-/-- S·S = Z lifted to density. Same Rz-composition pattern with θ = π/2. -/
-theorem c_equiv_useq_embedU_S_S_eq_Z {dim : Nat} (q : Nat) :
-    c_equiv (Com.useq (Com.embedU (BaseUCom.S q : BaseUCom dim))
-                      (Com.embedU (BaseUCom.S q)))
-            (Com.embedU (BaseUCom.Z q)) :=
-  (c_equiv_useq_embedU_embedU _ _).trans (c_equiv_of_uc_equiv (S_S_eq_Z q))
-
-/-- SKIP-as-left-identity lifted to density: `useq (embedU SKIP) (embedU c)
-    ⩮ embedU c`. Lifts `useq_SKIP_l` via seq-merge + bridge. -/
-theorem c_equiv_useq_embedU_SKIP_l {dim : Nat} (hd : 0 < dim) (c : BaseUCom dim) :
-    c_equiv (Com.useq (Com.embedU (BaseUCom.SKIP : BaseUCom dim)) (Com.embedU c))
-            (Com.embedU c) :=
-  (c_equiv_useq_embedU_embedU _ _).trans (c_equiv_of_uc_equiv (useq_SKIP_l hd c))
-
-/-- SKIP-as-right-identity lifted to density. -/
-theorem c_equiv_useq_embedU_SKIP_r {dim : Nat} (hd : 0 < dim) (c : BaseUCom dim) :
-    c_equiv (Com.useq (Com.embedU c) (Com.embedU (BaseUCom.SKIP : BaseUCom dim)))
-            (Com.embedU c) :=
-  (c_equiv_useq_embedU_embedU _ _).trans (c_equiv_of_uc_equiv (useq_SKIP_r hd c))
-
-/-- Demo of the `c_equiv_of_uc_equiv` bridge: the embedded T·T† circuit
-    is density-equivalent to the embedded ID. 1-line application of
-    the bridge to `T_TDAG_id`. Same pattern works with any of the rich
-    UnitaryOps equivalences (involution-pair identities, niter periodics,
-    etc.). -/
-theorem c_equiv_embedU_T_TDAG_id {dim : Nat} (q : Nat) :
-    c_equiv (Com.embedU (UCom.seq (BaseUCom.T q : BaseUCom dim) (BaseUCom.TDAG q)))
-            (Com.embedU (BaseUCom.ID q)) :=
-  c_equiv_of_uc_equiv (T_TDAG_id q)
-
-/-- Pauli-X involution lifted to density semantics: `embedU(X q ; X q) ⩮
-    embedU(ID q)`. 1-line application of the bridge to `X_X_id`. -/
-theorem c_equiv_embedU_X_X_id {dim : Nat} (q : Nat) :
-    c_equiv (Com.embedU (UCom.seq (BaseUCom.X q : BaseUCom dim) (BaseUCom.X q)))
-            (Com.embedU (BaseUCom.ID q)) :=
-  c_equiv_of_uc_equiv (X_X_id q)
-
-/-- Pauli-Y involution lifted to density semantics. -/
-theorem c_equiv_embedU_Y_Y_id {dim : Nat} (q : Nat) :
-    c_equiv (Com.embedU (UCom.seq (BaseUCom.Y q : BaseUCom dim) (BaseUCom.Y q)))
-            (Com.embedU (BaseUCom.ID q)) :=
-  c_equiv_of_uc_equiv (Y_Y_id q)
-
-/-- Pauli-Z involution lifted to density semantics. -/
-theorem c_equiv_embedU_Z_Z_id {dim : Nat} (q : Nat) :
-    c_equiv (Com.embedU (UCom.seq (BaseUCom.Z q : BaseUCom dim) (BaseUCom.Z q)))
-            (Com.embedU (BaseUCom.ID q)) :=
-  c_equiv_of_uc_equiv (Z_Z_id q)
-
-/-- Hadamard involution lifted to density semantics. -/
-theorem c_equiv_embedU_H_H_id {dim : Nat} (q : Nat) :
-    c_equiv (Com.embedU (UCom.seq (BaseUCom.H q : BaseUCom dim) (BaseUCom.H q)))
-            (Com.embedU (BaseUCom.ID q)) :=
-  c_equiv_of_uc_equiv (H_H_id q)
-
-/-- Toffoli involution lifted to density semantics: at the density layer,
-    `embedU(CCX a b c ; CCX a b c) ⩮ embedU(ID 0)` for any `dim ≥ 1`.
-    1-line application of `c_equiv_of_uc_equiv` to the unitary-level
-    `CCX_CCX_id` in `Framework.PadAction`. -/
-theorem c_equiv_embedU_CCX_CCX_id {dim : Nat} (a b c : Nat) (h0 : 0 < dim)
-    (ha : a < dim) (hb : b < dim) (hc : c < dim)
-    (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c) :
-    c_equiv (Com.embedU (UCom.seq (BaseUCom.CCX a b c : BaseUCom dim)
-                                  (BaseUCom.CCX a b c)))
-            (Com.embedU (BaseUCom.ID 0)) :=
-  c_equiv_of_uc_equiv (CCX_CCX_id a b c h0 ha hb hc hab hac hbc)
-
-/-- Toffoli control symmetry lifted to density semantics: at the
-    density layer, `embedU (CCX a b c) ⩮ embedU (CCX b a c)`. 1-line
-    application of `c_equiv_of_uc_equiv` to `CCX_control_symm_equiv`. -/
-theorem c_equiv_embedU_CCX_control_symm {dim : Nat} (a b c : Nat)
-    (ha : a < dim) (hb : b < dim) (hc : c < dim)
-    (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c) :
-    c_equiv (Com.embedU (BaseUCom.CCX a b c : BaseUCom dim))
-            (Com.embedU (BaseUCom.CCX b a c)) :=
-  c_equiv_of_uc_equiv (CCX_control_symm_equiv a b c ha hb hc hab hac hbc)
-
-/-- T†·T inverse-pair lifted to density semantics. -/
-theorem c_equiv_embedU_TDAG_T_id {dim : Nat} (q : Nat) :
-    c_equiv (Com.embedU (UCom.seq (BaseUCom.TDAG q : BaseUCom dim) (BaseUCom.T q)))
-            (Com.embedU (BaseUCom.ID q)) :=
-  c_equiv_of_uc_equiv (TDAG_T_id q)
-
-/-- S·S† inverse-pair lifted to density semantics. -/
-theorem c_equiv_embedU_S_SDAG_id {dim : Nat} (q : Nat) :
-    c_equiv (Com.embedU (UCom.seq (BaseUCom.S q : BaseUCom dim) (BaseUCom.SDAG q)))
-            (Com.embedU (BaseUCom.ID q)) :=
-  c_equiv_of_uc_equiv (S_SDAG_id q)
-
-/-- S†·S inverse-pair lifted to density semantics. -/
-theorem c_equiv_embedU_SDAG_S_id {dim : Nat} (q : Nat) :
-    c_equiv (Com.embedU (UCom.seq (BaseUCom.SDAG q : BaseUCom dim) (BaseUCom.S q)))
-            (Com.embedU (BaseUCom.ID q)) :=
-  c_equiv_of_uc_equiv (SDAG_S_id q)
-
-/-- niter T period-8 lifted to density semantics: `embedU(T⁸) ⩮ embedU(ID)`.
-    1-line application of the bridge to `niter_eight_T_eq_ID`. Demonstrates
-    that the niter periodic identities (not just inverse-pair compositions)
-    also lift cleanly through the density bridge. -/
-theorem c_equiv_embedU_niter_eight_T_eq_ID {dim : Nat} (q : Nat) (hq : q < dim) :
-    c_equiv (Com.embedU (niter 8 (BaseUCom.T q : BaseUCom dim)))
-            (Com.embedU (BaseUCom.ID q)) :=
-  c_equiv_of_uc_equiv (niter_eight_T_eq_ID q hq)
-
-/-- niter T† period-8 lifted to density semantics: `embedU(T†⁸) ⩮ embedU(ID)`. -/
-theorem c_equiv_embedU_niter_eight_TDAG_eq_ID {dim : Nat} (q : Nat) (hq : q < dim) :
-    c_equiv (Com.embedU (niter 8 (BaseUCom.TDAG q : BaseUCom dim)))
-            (Com.embedU (BaseUCom.ID q)) :=
-  c_equiv_of_uc_equiv (niter_eight_TDAG_eq_ID q hq)
-
-/-- niter S period-4 lifted to density semantics: `embedU(S⁴) ⩮ embedU(ID)`. -/
-theorem c_equiv_embedU_niter_four_S_eq_ID {dim : Nat} (q : Nat) (hq : q < dim) :
-    c_equiv (Com.embedU (niter 4 (BaseUCom.S q : BaseUCom dim)))
-            (Com.embedU (BaseUCom.ID q)) :=
-  c_equiv_of_uc_equiv (niter_four_S_eq_ID q hq)
-
-/-- niter S† period-4 lifted to density semantics: `embedU(S†⁴) ⩮ embedU(ID)`. -/
-theorem c_equiv_embedU_niter_four_SDAG_eq_ID {dim : Nat} (q : Nat) (hq : q < dim) :
-    c_equiv (Com.embedU (niter 4 (BaseUCom.SDAG q : BaseUCom dim)))
-            (Com.embedU (BaseUCom.ID q)) :=
-  c_equiv_of_uc_equiv (niter_four_SDAG_eq_ID q hq)
-
-/-- niter X involution period-2 lifted to density semantics:
-    `embedU(X²) ⩮ embedU(ID)`. First Pauli niter lift. -/
-theorem c_equiv_embedU_niter_two_X_eq_ID {dim : Nat} (q : Nat) (hq : q < dim) :
-    c_equiv (Com.embedU (niter 2 (BaseUCom.X q : BaseUCom dim)))
-            (Com.embedU (BaseUCom.ID q)) :=
-  c_equiv_of_uc_equiv (niter_two_X_eq_ID q hq)
-
-/-- niter Y involution period-2 lifted to density semantics. -/
-theorem c_equiv_embedU_niter_two_Y_eq_ID {dim : Nat} (q : Nat) (hq : q < dim) :
-    c_equiv (Com.embedU (niter 2 (BaseUCom.Y q : BaseUCom dim)))
-            (Com.embedU (BaseUCom.ID q)) :=
-  c_equiv_of_uc_equiv (niter_two_Y_eq_ID q hq)
-
-/-- niter Z involution period-2 lifted to density semantics. -/
-theorem c_equiv_embedU_niter_two_Z_eq_ID {dim : Nat} (q : Nat) (hq : q < dim) :
-    c_equiv (Com.embedU (niter 2 (BaseUCom.Z q : BaseUCom dim)))
-            (Com.embedU (BaseUCom.ID q)) :=
-  c_equiv_of_uc_equiv (niter_two_Z_eq_ID q hq)
-
-/-- niter H involution period-2 lifted to density semantics.
-    Completes the Pauli/H period-2 density lift set. -/
-theorem c_equiv_embedU_niter_two_H_eq_ID {dim : Nat} (q : Nat) (hq : q < dim) :
-    c_equiv (Com.embedU (niter 2 (BaseUCom.H q : BaseUCom dim)))
-            (Com.embedU (BaseUCom.ID q)) :=
-  c_equiv_of_uc_equiv (niter_two_H_eq_ID q hq)
 
 /-- `c_eval` of skip is identity. -/
 @[simp] theorem c_eval_skip {dim : Nat} (ρ : DensityMat dim) :
@@ -571,17 +286,6 @@ theorem c_eval_meas_same {dim : Nat} (n : Nat) (c : BaseCom dim)
                   + proj n dim false * ρ * (proj n dim false).conjTranspose) := by
   show c_eval c _ + c_eval c _ = c_eval c (_ + _)
   exact (c_eval_add c _ _).symm
-
-/-- Operational refactoring: `meas n c c ⩮ measure n ; c`. When both
-    measurement branches are the same command, the measurement can be
-    extracted as a separate prefix and then `c` applied to the result.
-    Direct chain of `c_eval_meas_same` with the definitional unfolding
-    of useq. -/
-theorem c_equiv_meas_same_eq_measure_useq {dim : Nat} (n : Nat) (c : BaseCom dim) :
-    c_equiv (Com.meas n c c) (Com.useq (measure n) c) := by
-  funext ρ
-  rw [c_eval_meas_same]
-  rfl
 
 end BaseCom
 end FormalRV.Framework

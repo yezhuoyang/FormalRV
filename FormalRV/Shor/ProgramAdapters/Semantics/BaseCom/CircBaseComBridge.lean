@@ -388,7 +388,7 @@ def lowerReady : Circ → Bool
   | .forRange _ _ _ b     => lowerReady b
   | .forRangeH _ _ _ b    => lowerReady b
   | .forRangeDown _ _ b   => lowerReady b
-  | .call _ _       => false
+  | .call _ _ _       => false
   | .inv _          => false
   | .prim _ _       => false
 
@@ -519,7 +519,7 @@ def lowerReadyUC : Circ → Bool
   | .H _            => true
   | .Rz _ _         => true
   | .measure _ _    => true
-  | .call _ _       => true
+  | .call _ _ _       => true
   | .cif _ b        => lowerReadyUC b
   | .ctrl _ b       => ctrlRz b
   | .embed _ b      => lowerReadyUC b
@@ -572,6 +572,212 @@ theorem lowerReadyUC_substE :
   | forRangeH _ _ _ b ih => intro σ; exact ih _
   | forRangeDown _ _ b ih => intro σ; exact ih _
 
+/-- `ctrlRz` survives placement: the only body it accepts is an `.Rz`, and `place` maps an `.Rz`
+to an `.Rz` (it moves the WIRE and leaves the angle index alone, `GateLang.lean:656`). -/
+theorem ctrlRz_place (m : MapExpr) (b b' : Circ) (hp : Circ.place m b = some b')
+    (h : ctrlRz b = true) : ctrlRz b' = true := by
+  obtain ⟨t, k, rfl⟩ := ctrlRz_inv b h
+  cases ht : m.apply t with
+  | none => rw [Circ.place, ht] at hp; exact absurd hp (by simp)
+  | some t' => rw [Circ.place, ht] at hp; cases Option.some.inj hp; rfl
+
+/-- ★★ **REVERSAL PRESERVES LOWERING-READINESS**, for both reversal functions.
+
+    ⚠ THE `ctrl` CASE IS THE ONE THAT LOOKS LIKE IT SHOULD FAIL AND DOES NOT.  `lowerReadyUC` on a
+    `.ctrl` is `ctrlRz`, which is HEAD-SENSITIVE — it accepts `.Rz _ _` and nothing else — so a
+    traversal that reordered the controlled body would break it.  Reversal does not: `Circ.reverse`
+    and `Circ.reverseD` leave `.Rz` EXACTLY unchanged (they cannot negate the angle — `Circ.Rz`'s
+    sign convention is fixed, which is what `Circ.reverseOk` refuses `.Rz` for), so the head the
+    guard inspects survives.
+
+    ⚠ `.inv` and `.prim` are VACUOUS here, not handled: `lowerReadyUC` is `false` on both, so the
+    hypothesis is unavailable. -/
+theorem lowerReadyUC_reverseD : ∀ (c : Circ),
+    lowerReadyUC c = true → lowerReadyUC (Circ.reverseD c) = true := by
+  intro c
+  induction c with
+  | skip | X _ | CX _ _ | CCX _ _ _ | H _ | Rz _ _ | measure _ _ | call _ _ _ => intro _; rfl
+  | prim _ _ => intro h; exact absurd h (by simp [lowerReadyUC])
+  | inv _ _  => intro h; exact absurd h (by simp [lowerReadyUC])
+  | cif _ b ih => intro h; exact ih h
+  | embed _ b ih => intro h; exact ih h
+  | ctrl _ b _ =>
+      intro h
+      obtain ⟨t, k, rfl⟩ := ctrlRz_inv b h
+      rfl
+  | ite _ a b iha ihb =>
+      intro h
+      simp only [lowerReadyUC, Bool.and_eq_true] at h
+      show (lowerReadyUC _ && lowerReadyUC _) = true
+      rw [iha h.1, ihb h.2]; rfl
+  | seq a b iha ihb =>
+      intro h
+      simp only [lowerReadyUC, Bool.and_eq_true] at h
+      show (lowerReadyUC _ && lowerReadyUC _) = true
+      rw [iha h.1, ihb h.2]; rfl
+  | forRange _ _ _ b ih =>
+      intro h
+      show lowerReadyUC (Circ.substE _ (Circ.reverseD b)) = true
+      rw [lowerReadyUC_substE]; exact ih h
+  | forRangeH _ _ _ b ih =>
+      intro h
+      show lowerReadyUC (Circ.substE _ (Circ.reverseD b)) = true
+      rw [lowerReadyUC_substE]; exact ih h
+  | forRangeDown _ _ b ih => intro h; exact ih h
+
+/-- …and the same for `Circ.reverse`, which `Circ.instantiate`'s reversed-call arm applies to the
+    FULLY INSTANTIATED body. -/
+theorem lowerReadyUC_reverse : ∀ (c : Circ),
+    lowerReadyUC c = true → lowerReadyUC (Circ.reverse c) = true := by
+  intro c
+  induction c with
+  | skip | X _ | CX _ _ | CCX _ _ _ | H _ | Rz _ _ | measure _ _ | call _ _ _ => intro _; rfl
+  | prim _ _ => intro h; exact absurd h (by simp [lowerReadyUC])
+  | inv b _  => intro h; exact absurd h (by simp [lowerReadyUC])
+  | cif _ b ih => intro h; exact ih h
+  | embed _ b ih => intro h; exact ih h
+  | ctrl _ b _ =>
+      intro h
+      obtain ⟨t, k, rfl⟩ := ctrlRz_inv b h
+      rfl
+  | ite _ a b iha ihb =>
+      intro h
+      simp only [lowerReadyUC, Bool.and_eq_true] at h
+      show (lowerReadyUC _ && lowerReadyUC _) = true
+      rw [iha h.1, ihb h.2]; rfl
+  | seq a b iha ihb =>
+      intro h
+      simp only [lowerReadyUC, Bool.and_eq_true] at h
+      show (lowerReadyUC _ && lowerReadyUC _) = true
+      rw [iha h.1, ihb h.2]; rfl
+  | forRange _ _ _ b ih =>
+      intro h
+      show lowerReadyUC (Circ.substE _ (Circ.reverse b)) = true
+      rw [lowerReadyUC_substE]; exact ih h
+  | forRangeH _ _ _ b ih =>
+      intro h
+      show lowerReadyUC (Circ.substE _ (Circ.reverse b)) = true
+      rw [lowerReadyUC_substE]; exact ih h
+  | forRangeDown _ _ b ih => intro h; exact ih h
+
+/-- **★ PLACEMENT PRESERVES `lowerReadyUC`.**  ∀ body, ∀ map, ∀ result.
+
+⚠ Required by the `.call` arms below and new with the placement field: a call whose map is not the
+identity inlines its PLACED body, so `expand1`/`instantiate` now reach `Circ.place m (callee body)`
+and the preservation has to be a theorem rather than an accident.  The two arms `lowerReadyUC`
+REFUSES — `.inv` and `.prim` — are discharged by the hypothesis and by `place`'s own `prim`
+refusal respectively, not by a catch-all. -/
+theorem lowerReadyUC_place : ∀ (b : Circ) (m : MapExpr) (b' : Circ),
+    Circ.place m b = some b' → lowerReadyUC b = true → lowerReadyUC b' = true := by
+  intro b
+  induction b with
+  | skip => intro m b' hp _; cases Option.some.inj hp; rfl
+  | X q => intro m b' hp _
+           cases hq : m.apply q with
+           | none => rw [Circ.place, hq] at hp; exact absurd hp (by simp)
+           | some q' => rw [Circ.place, hq] at hp; cases Option.some.inj hp; rfl
+  | H q => intro m b' hp _
+           cases hq : m.apply q with
+           | none => rw [Circ.place, hq] at hp; exact absurd hp (by simp)
+           | some q' => rw [Circ.place, hq] at hp; cases Option.some.inj hp; rfl
+  | Rz q k => intro m b' hp _
+              cases hq : m.apply q with
+              | none => rw [Circ.place, hq] at hp; exact absurd hp (by simp)
+              | some q' => rw [Circ.place, hq] at hp; cases Option.some.inj hp; rfl
+  | CX a c => intro m b' hp _
+              cases h1 : m.apply a <;> cases h2 : m.apply c <;>
+                simp_all [Circ.place, lowerReadyUC] <;> subst hp <;> rfl
+  | CCX a c d => intro m b' hp _
+                 cases h1 : m.apply a <;> cases h2 : m.apply c <;> cases h3 : m.apply d <;>
+                   simp_all [Circ.place, lowerReadyUC] <;> subst hp <;> rfl
+  | measure q c => intro m b' hp _
+                   cases h1 : m.apply q <;> cases h2 : m.apply c <;>
+                     simp_all [Circ.place, lowerReadyUC] <;> subst hp <;> rfl
+  | call n args p =>
+      intro m b' hp _
+      cases hc : m.comp p with
+      | none => rw [Circ.place, hc] at hp; exact absurd hp (by simp)
+      | some p' => rw [Circ.place, hc] at hp; cases Option.some.inj hp; rfl
+  -- ★ REFUSED BY HYPOTHESIS / BY `place` ITSELF, NOT BY A CATCH-ALL.
+  | inv _ _ => intro _ _ _ h; exact absurd h (by simp [lowerReadyUC])
+  | prim _ _ => intro _ _ hp _; exact absurd hp (by simp [Circ.place])
+  | cif c bd ih =>
+      intro m b' hp hu
+      have hu' : lowerReadyUC bd = true := by simpa [lowerReadyUC] using hu
+      cases h1 : m.apply c with
+      | none => simp [Circ.place, h1] at hp
+      | some c' =>
+          cases hb : Circ.place m bd with
+          | none => simp [Circ.place, h1, hb] at hp
+          | some bd' =>
+              simp only [Circ.place, h1, hb, Option.some.injEq] at hp
+              subst hp
+              simpa [lowerReadyUC] using ih m bd' hb hu'
+  | ctrl c bd _ =>
+      intro m b' hp hu
+      have hu' : ctrlRz bd = true := by simpa [lowerReadyUC] using hu
+      cases h1 : m.apply c with
+      | none => simp [Circ.place, h1] at hp
+      | some c' =>
+          cases hb : Circ.place m bd with
+          | none => simp [Circ.place, h1, hb] at hp
+          | some bd' =>
+              simp only [Circ.place, h1, hb, Option.some.injEq] at hp
+              subst hp
+              simpa [lowerReadyUC] using ctrlRz_place m bd bd' hb hu'
+  | embed o bd ih =>
+      intro m b' hp hu
+      cases hc : m.comp (MapExpr.shift o) with
+      | none => rw [Circ.place, hc] at hp; exact absurd hp (by simp)
+      | some m' =>
+          rw [Circ.place, hc] at hp
+          exact ih m' _ hp (by simpa [lowerReadyUC] using hu)
+  | ite p a c iha ihc =>
+      intro m b' hp hu
+      have hu' := Bool.and_eq_true_iff.mp hu
+      cases ha : Circ.place m a with
+      | none => simp [Circ.place, ha] at hp
+      | some a' =>
+          cases hc : Circ.place m c with
+          | none => simp [Circ.place, ha, hc] at hp
+          | some c' =>
+              simp only [Circ.place, ha, hc, Option.some.injEq] at hp
+              subst hp
+              exact Bool.and_eq_true_iff.mpr ⟨iha m a' ha hu'.1, ihc m c' hc hu'.2⟩
+  | seq a c iha ihc =>
+      intro m b' hp hu
+      have hu' := Bool.and_eq_true_iff.mp hu
+      cases ha : Circ.place m a with
+      | none => simp [Circ.place, ha] at hp
+      | some a' =>
+          cases hc : Circ.place m c with
+          | none => simp [Circ.place, ha, hc] at hp
+          | some c' =>
+              simp only [Circ.place, ha, hc, Option.some.injEq] at hp
+              subst hp
+              exact Bool.and_eq_true_iff.mpr ⟨iha m a' ha hu'.1, ihc m c' hc hu'.2⟩
+  | forRange v lo hi bd ih =>
+      intro m b' hp hu
+      cases hb : Circ.place m bd with
+      | none => rw [Circ.place, hb] at hp; exact absurd hp (by simp)
+      | some bd' =>
+          rw [Circ.place, hb] at hp; cases Option.some.inj hp
+          exact ih m bd' hb (by simpa [lowerReadyUC] using hu)
+  | forRangeH v lo hi bd ih =>
+      intro m b' hp hu
+      cases hb : Circ.place m bd with
+      | none => rw [Circ.place, hb] at hp; exact absurd hp (by simp)
+      | some bd' =>
+          rw [Circ.place, hb] at hp; cases Option.some.inj hp
+          exact ih m bd' hb (by simpa [lowerReadyUC] using hu)
+  | forRangeDown v hi bd ih =>
+      intro m b' hp hu
+      cases hb : Circ.place m bd with
+      | none => rw [Circ.place, hb] at hp; exact absurd hp (by simp)
+      | some bd' =>
+          rw [Circ.place, hb] at hp; cases Option.some.inj hp
+          exact ih m bd' hb (by simpa [lowerReadyUC] using hu)
+
 /-- **★★★★★ ONE INLINING STEP PRESERVES `lowerReadyUC`**, provided every gadget body in the library is
 itself `lowerReadyUC`.
 
@@ -589,16 +795,36 @@ theorem lowerReadyUC_expand1 (genv : GadgetEnv)
   | H _ => intro _; rfl
   | Rz _ _ => intro _; rfl
   | measure _ _ => intro _; rfl
-  | call n args =>
+  | call n args m =>
       intro _
-      show lowerReadyUC (match genv.find n with
-                          | some d => d.body.substE (d.params.zip args)
-                          | none => Circ.call n args) = true
-      match hf : genv.find n with
+      -- ⚠ THE PLACEMENT SPLITS THIS ARM (`GateLang.lean:702-710`): identity inlines the body as
+      -- written, a real map inlines the PLACED body (`lowerReadyUC_place`), and a REFUSED map
+      -- hands back the un-inlined call — which `lowerReadyUC` accepts (`:522`).
+      -- ⚠ THE DIRECTION SPLITS THIS ARM TOO, since 2026-08-17: a call whose name `isRev` inlines
+      -- the FORWARD gadget and applies `Circ.reverseD`.  `lowerReadyUC_reverseD` is what carries
+      -- the library's readiness across that — and it is a real obligation, because `lowerReadyUC`
+      -- on a `.ctrl` is the HEAD-SENSITIVE `ctrlRz`.
+      simp only [Circ.expand1]
+      match hf : genv.find (if isRev n then dropRev n else n) with
       | some d =>
-          rw [lowerReadyUC_substE]
-          exact hlib d (List.mem_of_find?_eq_some hf)
-      | none => rfl
+          have hbody0 : lowerReadyUC (d.body.substE (d.params.zip args)) = true := by
+            rw [lowerReadyUC_substE]
+            exact hlib d (List.mem_of_find?_eq_some hf)
+          have hbody : lowerReadyUC
+              (if isRev n then (d.body.substE (d.params.zip args)).reverseD
+               else d.body.substE (d.params.zip args)) = true := by
+            by_cases hrv : isRev n
+            · simp only [hrv, if_true]; exact lowerReadyUC_reverseD _ hbody0
+            · simp only [hrv, Bool.false_eq_true, if_false]; exact hbody0
+          simp only [hf]
+          by_cases hm : m.isId = true
+          · simpa [hm] using hbody
+          · simp only [hm, Bool.false_eq_true, if_false]
+            cases hpl : Circ.place m (if isRev n then (d.body.substE (d.params.zip args)).reverseD
+                                      else d.body.substE (d.params.zip args)) with
+            | none => rfl
+            | some b' => simpa using lowerReadyUC_place _ m b' hpl hbody
+      | none => simp only [hf]; rfl
   | prim _ _ => intro h; exact absurd h (by simp [lowerReadyUC])
   | inv _ _ => intro h; exact absurd h (by simp [lowerReadyUC])
   | cif _ b ih => intro h; exact ih h
@@ -664,7 +890,7 @@ theorem lowerReady_of_lowerReadyUC :
 /-- ⚠★★ **The two predicates are NOT the same** — `lowerReadyUC` permits a call and `lowerReady` does
 not, so `lowerReady_of_lowerReadyUC`'s `hasCall` hypothesis is load-bearing rather than bookkeeping. -/
 theorem lowerReadyUC_is_weaker :
-    lowerReadyUC (Circ.call "g" []) = true ∧ lowerReady (Circ.call "g" []) = false := by
+    lowerReadyUC (Circ.call "g" [] MapExpr.idM) = true ∧ lowerReady (Circ.call "g" [] MapExpr.idM) = false := by
   refine ⟨by decide, by decide⟩
 
 /-! ### §1f'. ⚠⚠⚠⚠⚠ THE LIBRARY HYPOTHESIS IS **NOT** SATISFIED BY THE FULL SHIPPED LIBRARY
@@ -821,18 +1047,36 @@ theorem lowerReadyUC_instantiate (genv : GadgetEnv) (aenv : ArrEnv)
       | measure _ _ => rfl
       | prim _ _ => exact absurd h (by simp [lowerReadyUC])
       | inv _ => exact absurd h (by simp [lowerReadyUC])
-      | call nm args =>
-          show lowerReadyUC (match genv.find nm with
-                              | some d => Circ.instantiate genv aenv n env
-                                  (d.body.substE (d.params.zip (args.map (fun e =>
-                                    GExpr.lit (e.eval env aenv)))))
-                              | none => Circ.call nm args) = true
-          match hf : genv.find nm with
+      | call nm args m =>
+          -- ⚠ Same three-way split as `expand1`, PLUS the direction.  Here the reversal is applied
+          -- to the FULLY INSTANTIATED body (that is what makes it term-identical to the old `.inv`
+          -- node), so the lemma needed is `lowerReadyUC_reverse`, not `_reverseD`.
+          simp only [Circ.instantiate]
+          match hf : genv.find (if isRev nm then dropRev nm else nm) with
           | some d =>
-              refine ih env _ ?_
-              rw [lowerReadyUC_substE]
-              exact hlib d (List.mem_of_find?_eq_some hf)
-          | none => rfl
+              have hbody : lowerReadyUC (d.body.substE (d.params.zip
+                  (args.map (fun e => GExpr.lit (e.eval env aenv))))) = true := by
+                rw [lowerReadyUC_substE]
+                exact hlib d (List.mem_of_find?_eq_some hf)
+              have hinner : lowerReadyUC (Circ.instantiate genv aenv n env
+                  (if m.isId then
+                     d.body.substE (d.params.zip (args.map (fun e => GExpr.lit (e.eval env aenv))))
+                   else (Circ.place m (d.body.substE (d.params.zip
+                     (args.map (fun e => GExpr.lit (e.eval env aenv)))))).getD
+                       (Circ.call nm args m))) = true := by
+                refine ih env _ ?_
+                by_cases hm : m.isId = true
+                · simpa [hm] using hbody
+                · simp only [hm, Bool.false_eq_true, if_false]
+                  cases hpl : Circ.place m (d.body.substE (d.params.zip
+                      (args.map (fun e => GExpr.lit (e.eval env aenv))))) with
+                  | none => rfl
+                  | some b' => simpa using lowerReadyUC_place _ m b' hpl hbody
+              simp only [hf]
+              by_cases hrv : isRev nm
+              · simp only [hrv, if_true]; exact lowerReadyUC_reverse _ hinner
+              · simp only [hrv, Bool.false_eq_true, if_false]; exact hinner
+          | none => simp only [hf]; rfl
       | cif cq b => exact ih env b h
       | ctrl q b => exact ctrlRz_instantiate genv aenv n env b h
       | embed o b => exact ih env b h
@@ -894,39 +1138,63 @@ theorem instantiated_program_lowers (genv : GadgetEnv) (aenv : ArrEnv) (dim : Na
 
 /-! ## §2. ⚠ `comReady` IS STILL NOT A SOUND TOTALITY GUARD
 
-The repair above fixes the `.Rz` body, which is the one the GE2021 and Gidney2025 programs actually
-contain.  It does NOT make `comReady` sound in general: the guard's `.ctrl` arm inspects only the
-body's own `comReady`, while `toBaseCom` additionally demands the body lie in the `Gate` fragment.
-`.ctrl _ (.H _)` is the witness — `comReady` says `true`, the lowering says `none`.
+⚠ **UPDATED 2026-08-13 — the `.ctrl` arm of `toBaseCom` was REWIRED through the Core control
+compiler** (`Com.control?`, Core/ControlCompile.lean §4; the arm change is in
+`GateLangLower.lean`).  The OLD witness here was `.ctrl _ (.H _)`: the old arm routed the body
+through `Circ.toGate?`, which refuses `H`, so `comReady` said `true` while the lowering said
+`none`.  That witness is DEAD — a controlled `H` now lowers (`ctrlH_toBaseCom_isSome` below
+pins the flip) — but the GUARD IS STILL UNSOUND, because the rewired arm still refuses a body
+whose lowering carries a MEASUREMENT (a controlled measurement is not a controlled unitary),
+and `comReady`'s `.ctrl` arm accepts `.measure` bodies.  The witness below is that program.
 
 This is proved rather than commented because the same gap, uncommented, is what made every `CZ`
-weld vacuous.  Anyone using `toBaseCom!` must pair it with an `isSome` fact about the ACTUAL
-program, not with `comReady`. -/
+weld vacuous.  Anyone lowering must pair an `isSome` fact about the ACTUAL program, not
+`comReady`. -/
 
-/-- The witness body: a Hadamard under a quantum control. -/
+/-- The OLD witness body: a Hadamard under a quantum control. -/
 private def ctrlH : Circ := .ctrl (.lit 0) (.H (.lit 1))
 
 /-- **`comReady` accepts it.** -/
 theorem ctrlH_comReady : ctrlH.comReady = true := rfl
 
-/-- **…but the lowering REFUSES it.** -/
-theorem ctrlH_toBaseCom_none (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (off : Nat) :
-    ctrlH.toBaseCom aenv dim env off = none := rfl
+/-- **…and since the 2026-08-13 `.ctrl`-arm rewire the lowering accepts it too** — the old
+    refusal (`ctrlH_toBaseCom_none`, deleted) is the defect the control compiler closed.  The
+    guard `0 ∉ support(H 1)` is discharged definitionally at offset 0. -/
+theorem ctrlH_toBaseCom_isSome (dim : Nat) (aenv : ArrEnv) (env : VarEnv) :
+    (ctrlH.toBaseCom aenv dim env 0).isSome = true := rfl
+
+/-- The LIVE witness body: a MEASUREMENT under a quantum control.  `comReady`'s `.ctrl` arm
+    only asks `b.comReady`, and `.measure` is `comReady`; but the rewired lowering refuses a
+    measured body under a control (`Com.control?`'s `meas` arm is `none`). -/
+private def ctrlMeas : Circ := .ctrl (.lit 0) (.measure (.lit 1) (.lit 1))
+
+/-- **`comReady` accepts it.** -/
+theorem ctrlMeas_comReady : ctrlMeas.comReady = true := rfl
+
+/-- **…but the lowering REFUSES it** — controlled measurement is not a controlled unitary. -/
+theorem ctrlMeas_toBaseCom_none (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (off : Nat) :
+    ctrlMeas.toBaseCom aenv dim env off = none := rfl
 
 /-- **★★★ THE FALSIFICATION, in the kernel: `comReady` does not imply the lowering succeeds.**
-So `comReady` must never be used to justify `toBaseCom!`. -/
+So `comReady` must never be used to justify a total lowering. -/
 theorem comReady_not_sound :
     ¬ (∀ (c : Circ) (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (off : Nat),
         c.comReady = true → (c.toBaseCom aenv dim env off).isSome = true) := by
   intro h
-  have := h ctrlH 4 [] [] 0 ctrlH_comReady
-  rw [ctrlH_toBaseCom_none 4 [] [] 0] at this
+  have := h ctrlMeas 4 [] [] 0 ctrlMeas_comReady
+  rw [ctrlMeas_toBaseCom_none 4 [] [] 0] at this
   exact absurd this (by decide)
 
-/-- **★ And the consequence, made explicit**: on that program `toBaseCom!` IS the identity, so any
-theorem proved through it says nothing. -/
-theorem ctrlH_toBaseCom_bang_is_cskip (dim : Nat) (aenv : ArrEnv) (env : VarEnv) :
-    ctrlH.toBaseCom! aenv dim env = Com.cskip := rfl
+/-! ⚠ LANE REAP 2026-08-13 — the companion `ctrlH_toBaseCom_bang_is_cskip` used to sit here,
+proving `ctrlH.toBaseCom! aenv dim env = Com.cskip` — "on that program the total lowering IS the
+identity, so any theorem proved through it says nothing".  `Circ.toBaseCom!` has now been DELETED
+outright (`Shor/Program/GateLangLower.lean`), which is the stronger fix: the trap cannot be walked
+into if the function does not exist.  `comReady_not_sound` above carries the whole remaining content —
+`comReady` still does NOT imply the lowering succeeds (witness: a MEASURED body under `ctrl` is
+still refused, correctly, by the rewired arm), and that is the fact every caller of
+`Circ.toBaseCom` needs.  (`ctrlH_toBaseCom_none` is GONE because the 2026-08-13 `.ctrl`-arm rewire
+through `Com.control?` made it FALSE: a controlled `H` now lowers via the ABC decomposition — that
+refusal was the defect the control compiler closed.) -/
 
 end FormalRV.Shor.ProgramAdapters.CircBaseComBridge
 
@@ -937,9 +1205,7 @@ end FormalRV.Shor.ProgramAdapters.CircBaseComBridge
 #verify_clean FormalRV.Shor.ProgramAdapters.CircBaseComBridge.cphaseC_toBaseCom_isSome
 #verify_clean FormalRV.Shor.ProgramAdapters.CircBaseComBridge.cphaseC_toBaseCom
 #verify_clean FormalRV.Shor.ProgramAdapters.CircBaseComBridge.ctrlH_comReady
-#verify_clean FormalRV.Shor.ProgramAdapters.CircBaseComBridge.ctrlH_toBaseCom_none
 #verify_clean FormalRV.Shor.ProgramAdapters.CircBaseComBridge.comReady_not_sound
-#verify_clean FormalRV.Shor.ProgramAdapters.CircBaseComBridge.ctrlH_toBaseCom_bang_is_cskip
 #verify_clean FormalRV.Shor.ProgramAdapters.CircBaseComBridge.mzRecord_toBaseCom
 #verify_clean FormalRV.Shor.ProgramAdapters.CircBaseComBridge.mzRecord_toBaseCom_isSome
 #verify_clean FormalRV.Shor.ProgramAdapters.CircBaseComBridge.toBaseCom_seq

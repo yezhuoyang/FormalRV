@@ -110,21 +110,21 @@ parameters and therefore lives in the caller's environment.
 (`Circ.expand1`, `GateLang.lean:413-415`), so all atoms of one program share one environment and
 `CircuitCert.comp`'s `henv` becomes trivially satisfiable. -/
 def callSiteBody (name : String) (args : List GExpr) (k : Nat) : Circ :=
-  Circ.expand envD k (Circ.call name args)
+  Circ.expand envD k (Circ.call name args MapExpr.idM)
 
 /-- **★ AT `k = 0` IT IS STILL A `call`** — expansion is the identity at zero fuel
 (`GateLang.lean:435`), so a repaired atom must use `k ≥ 1`.  Recorded because `⟨0, rfl⟩` discharges
 the current `inlined` field, and that witness would be exactly wrong here. -/
 theorem callSiteBody_zero_is_unexpanded (name : String) (args : List GExpr) :
-    callSiteBody name args 0 = Circ.call name args := rfl
+    callSiteBody name args 0 = Circ.call name args MapExpr.idM := rfl
 
 /-- **★ AND ONE STEP OF EXPANSION SUBSTITUTES THE ARGUMENTS** — the property that removes the
 parameters, and hence the per-gadget environment. -/
 theorem callSiteBody_one_substitutes (name : String) (args : List GExpr) (d : GadgetDef)
     (hd : envD.find name = some d) :
     callSiteBody name args 1 = d.body.substE (d.params.zip args) := by
-  show Circ.expand envD 0 ((Circ.call name args).expand1 envD) = _
-  show (Circ.call name args).expand1 envD = _
+  show Circ.expand envD 0 ((Circ.call name args MapExpr.idM).expand1 envD) = _
+  show (Circ.call name args MapExpr.idM).expand1 envD = _
   simp only [Circ.expand1, hd]
 
 #verify_clean shared_env_forces_equal_param

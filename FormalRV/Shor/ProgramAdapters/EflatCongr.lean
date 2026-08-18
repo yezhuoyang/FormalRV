@@ -104,7 +104,7 @@ theorem denote_eq_eapply_of_eflat_eq (env : VarEnv) (aenv : ArrEnv) (c : Circ)
     so a caller cannot skip the inlining step and apply §2 to a gadget-level term.  Without this the
     transport would appear to apply to programs whose atom list is not their behaviour. -/
 theorem fragment_guard_rejects_call (name : String) (args : List GExpr) :
-    mzFragment (eraseH (Circ.call name args)) = false := rfl
+    mzFragment (eraseH (Circ.call name args MapExpr.idM)) = false := rfl
 
 #verify_clean FormalRV.Shor.ProgramAdapters.EflatCongr.fragment_guard_rejects_call
 

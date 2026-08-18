@@ -55,9 +55,9 @@ this is `rfl` and holds for every parameter tuple.  It is the honest form of the
 every existing weld against `unaryQROM` transfers to the segmented reader unchanged. -/
 theorem unaryQROM_is_unaryQROMSeg (d W addrBase ancBase posBase posStride ctrl base tOff cb : GExpr) :
     Circ.expand FormalRV.Shor.Program.GE2021Paper.env 1
-        (.call "unaryQROM" [d, W, addrBase, ancBase, posBase, posStride, ctrl, base, tOff, cb])
+        (.call "unaryQROM" [d, W, addrBase, ancBase, posBase, posStride, ctrl, base, tOff, cb] MapExpr.idM)
       = .call "unaryQROMSeg"
-          [d, W, addrBase, ancBase, posBase, posStride, W, .lit 0, ctrl, base, tOff, cb] := rfl
+          [d, W, addrBase, ancBase, posBase, posStride, W, .lit 0, ctrl, base, tOff, cb] MapExpr.idM := rfl
 
 /-! ## §2. The segment-major read, measured then proved -/
 
@@ -77,7 +77,7 @@ def segProg : Circ :=
   Circ.instantiate FormalRV.Shor.Program.GE2021Paper.env arrs 60000 eSeg
     (.call "unaryQROMSeg"
       [.var "d", .var "W", .var "addrBase", .var "ancBase", .var "posBase", .var "posStride",
-       .var "segLen", .var "segStride", .var "ctrl", .var "base", .var "tOff", .var "cb"])
+       .var "segLen", .var "segStride", .var "ctrl", .var "base", .var "tOff", .var "cb"] MapExpr.idM)
 
 /-- Run at address `a`, control held. -/
 def runSeg (a : Nat) : List Bool :=

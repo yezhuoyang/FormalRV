@@ -426,7 +426,7 @@ theorem lookupOn_dSafeR (dim recBase off K W A P Q sigma : Nat)
     (hrecpp : recBase + P + 2 ^ K ≤ dim)
     (hne : off ≠ recBase) :
     dSafeR dim recBase off
-      (Circ.expand envD 2 (Circ.call "lookupPP" [aE, WE, addrE, ppE, posE, strideE, tOffE]))
+      (Circ.expand envD 2 (Circ.call "lookupPP" [aE, WE, addrE, ppE, posE, strideE, tOffE] MapExpr.idM))
       env aenv := by
   have hall := lookupOn_dSafe dim off K W A P Q sigma aE WE addrE ppE posE strideE tOffE env aenv
     hav hWv haddrv hppv hposv hstv hai has hpi hps hpj hWs hqs hqj hss hsj hd hK hpp haddr hdisj

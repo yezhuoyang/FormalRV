@@ -62,7 +62,7 @@ open GExpr
 /-- The gadget-library expansion of the frozen program's oracle call — the term every `Descent`
 pass actually starts from. -/
 def compilerOracleCirc (bits N a ainv : Nat) : Circ :=
-  Circ.expand shorGadgets 9 (.call "modMulMCP" [lit bits, lit N, lit a, lit ainv])
+  Circ.expand shorGadgets 9 (.call "modMulMCP" [lit bits, lit N, lit a, lit ainv] MapExpr.idM)
 
 /-- **★★ THE COMPILER AND THE SPEC CONSUME THE SAME TERM.**  Fuel 9 is the least that reaches it
 (measured before proving). -/

@@ -68,15 +68,15 @@ set_option maxRecDepth 100000
 /-- **The unlookup contains no `Circ.embed`**, at every argument tuple — so the classical half of
 the generic frame applies to it.  `embedFree` never evaluates a `GExpr`, hence `rfl`. -/
 theorem unlkAt_embedFree (WE posBaseE posStrideE segLenE segStrideE wE addrBaseE
-    ppLowE ppHighE : GExpr) :
-    embedFree (unlkAt WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE)
+    ppLowE ppHighE tOffE : GExpr) :
+    embedFree (unlkAt WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE tOffE)
       = true := rfl
 
 /-- Each stage separately, for the per-stage frame applications below. -/
-theorem stages_embedFree (WE posBaseE posStrideE segLenE segStrideE wE ppLowE ppHighE
+theorem stages_embedFree (WE posBaseE posStrideE segLenE segStrideE wE ppLowE ppHighE tOffE
     kE addrBaseE ppBaseE : GExpr) :
     embedFree (measStage WE posBaseE posStrideE segLenE segStrideE) = true
-    ∧ embedFree (flipStage WE posBaseE posStrideE segLenE segStrideE wE ppLowE ppHighE) = true
+    ∧ embedFree (flipStage WE posBaseE posStrideE segLenE segStrideE wE ppLowE ppHighE tOffE) = true
     ∧ embedFree (resetStage WE posBaseE posStrideE segLenE segStrideE) = true
     ∧ embedFree (ppBody kE addrBaseE ppBaseE) = true
     ∧ embedFree (relBody kE addrBaseE ppBaseE) = true :=
@@ -120,8 +120,8 @@ theorem mpfBody_denote (env : VarEnv) (aenv : ArrEnv) (kLE kHE ppLowE ppHighE tO
 /-- **★★ Stage (3) of the unlookup is the IDENTITY on `Circ.denote`** — both components, every
 parameter tuple, every state. -/
 theorem flipStage_denote (env : VarEnv) (aenv : ArrEnv)
-    (WE posBaseE posStrideE segLenE segStrideE wE ppLowE ppHighE : GExpr) (s : DState) :
-    Circ.denote env aenv (flipStage WE posBaseE posStrideE segLenE segStrideE wE ppLowE ppHighE) s
+    (WE posBaseE posStrideE segLenE segStrideE wE ppLowE ppHighE tOffE : GExpr) (s : DState) :
+    Circ.denote env aenv (flipStage WE posBaseE posStrideE segLenE segStrideE wE ppLowE ppHighE tOffE) s
       = s := by
   refine denote_forRange_invariant env aenv "i" (.lit 0) WE _ (fun t => t = s) ?_ s rfl
   intro t k ht
@@ -134,8 +134,8 @@ theorem flipStage_denote (env : VarEnv) (aenv : ArrEnv)
 wires, so §2 is a fact about the phase layer's invisibility on this rail, not about a loop that
 never runs. -/
 theorem flipStage_is_not_empty :
-    (flipStage (.lit 2) (.lit 0) (.lit 1) (.lit 1) (.lit 1) (.lit 2) (.lit 40) (.lit 50)).wires
-      [] [] ≠ [] := by decide
+    (flipStage (.lit 2) (.lit 0) (.lit 1) (.lit 1) (.lit 1) (.lit 2) (.lit 40) (.lit 50)
+        (.lit 0)).wires [] [] ≠ [] := by decide
 
 /-! ## §3. ★ THE RECORD — stage (1) leaves the qubits alone
 
@@ -353,7 +353,7 @@ Every word wire ends at `false`, so window `k+1`'s `SegPre.word_clean` holds —
 window fold consumes.  Stated on `Circ.denote`, the only rail open to this gadget, and claiming
 NOTHING about the phase. -/
 theorem unlkAt_clears_word (env : VarEnv) (aenv : ArrEnv)
-    (WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE : GExpr)
+    (WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE tOffE : GExpr)
     (s : DState) (j : Nat)
     (hj : j < WE.eval env aenv)
     (hinj : ∀ a b, a < WE.eval env aenv → b < WE.eval env aenv →
@@ -368,7 +368,7 @@ theorem unlkAt_clears_word (env : VarEnv) (aenv : ArrEnv)
     (hrelH : wAt env aenv posBaseE posStrideE segLenE segStrideE j
       ∉ (relBody (kHE wE) (hiAddrE wE addrBaseE) ppHighE).wires env aenv) :
     (Circ.denote env aenv
-        (unlkAt WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE) s).1
+        (unlkAt WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE tOffE) s).1
       (wAt env aenv posBaseE posStrideE segLenE segStrideE j) = false := by
   set P := wAt env aenv posBaseE posStrideE segLenE segStrideE j with hP
   set s1 := Circ.denote env aenv (measStage WE posBaseE posStrideE segLenE segStrideE) s with hs1
@@ -392,13 +392,13 @@ theorem unlkAt_clears_word (env : VarEnv) (aenv : ArrEnv)
   have hc6 : s6.2 P = s5.2 P := denote_frame_classical env aenv _ rfl s5 P hrelH
   -- stage (3) is the identity, so it drops out of both chains
   have hflip : Circ.denote env aenv
-      (flipStage WE posBaseE posStrideE segLenE segStrideE wE ppLowE ppHighE) s3 = s3 :=
-    flipStage_denote env aenv WE posBaseE posStrideE segLenE segStrideE wE ppLowE ppHighE s3
+      (flipStage WE posBaseE posStrideE segLenE segStrideE wE ppLowE ppHighE tOffE) s3 = s3 :=
+    flipStage_denote env aenv WE posBaseE posStrideE segLenE segStrideE wE ppLowE ppHighE tOffE s3
   show (Circ.denote env aenv (resetStage WE posBaseE posStrideE segLenE segStrideE)
       (Circ.denote env aenv (relBody (kHE wE) (hiAddrE wE addrBaseE) ppHighE)
         (Circ.denote env aenv (relBody (kLE wE) addrBaseE ppLowE)
           (Circ.denote env aenv
-            (flipStage WE posBaseE posStrideE segLenE segStrideE wE ppLowE ppHighE) s3)))).1 P
+            (flipStage WE posBaseE posStrideE segLenE segStrideE wE ppLowE ppHighE tOffE) s3)))).1 P
     = false
   rw [hflip, ← hs5, ← hs6]
   exact resetStage_clears env aenv WE posBaseE posStrideE segLenE segStrideE s6 j hj hinj
@@ -417,7 +417,7 @@ contribute one each.
 evaluates the predicate, and `flipStage`'s leaf tests `idx "Tbar" …`, so at an unbound `"Tbar"` its
 footprint collapses to `[]` and a frame routed through it would be trivially satisfiable. -/
 theorem unlkAt_frame (env : VarEnv) (aenv : ArrEnv)
-    (WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE : GExpr)
+    (WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE tOffE : GExpr)
     (s : DState) (p : Nat)
     (hppL : p ∉ (ppBody (kLE wE) addrBaseE ppLowE).wires env aenv)
     (hppH : p ∉ (ppBody (kHE wE) (hiAddrE wE addrBaseE) ppHighE).wires env aenv)
@@ -425,7 +425,7 @@ theorem unlkAt_frame (env : VarEnv) (aenv : ArrEnv)
     (hrelH : p ∉ (relBody (kHE wE) (hiAddrE wE addrBaseE) ppHighE).wires env aenv)
     (hres : p ∉ (resetStage WE posBaseE posStrideE segLenE segStrideE).wires env aenv) :
     (Circ.denote env aenv
-        (unlkAt WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE) s).1 p
+        (unlkAt WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE tOffE) s).1 p
       = s.1 p := by
   set s1 := Circ.denote env aenv (measStage WE posBaseE posStrideE segLenE segStrideE) s with hs1
   set s2 := Circ.denote env aenv (ppBody (kLE wE) addrBaseE ppLowE) s1 with hs2
@@ -439,13 +439,13 @@ theorem unlkAt_frame (env : VarEnv) (aenv : ArrEnv)
   have h5 : s5.1 p = s3.1 p := denote_frame_qubit env aenv _ rfl s3 p hrelL
   have h6 : s6.1 p = s5.1 p := denote_frame_qubit env aenv _ rfl s5 p hrelH
   have hflip : Circ.denote env aenv
-      (flipStage WE posBaseE posStrideE segLenE segStrideE wE ppLowE ppHighE) s3 = s3 :=
-    flipStage_denote env aenv WE posBaseE posStrideE segLenE segStrideE wE ppLowE ppHighE s3
+      (flipStage WE posBaseE posStrideE segLenE segStrideE wE ppLowE ppHighE tOffE) s3 = s3 :=
+    flipStage_denote env aenv WE posBaseE posStrideE segLenE segStrideE wE ppLowE ppHighE tOffE s3
   show (Circ.denote env aenv (resetStage WE posBaseE posStrideE segLenE segStrideE)
       (Circ.denote env aenv (relBody (kHE wE) (hiAddrE wE addrBaseE) ppHighE)
         (Circ.denote env aenv (relBody (kLE wE) addrBaseE ppLowE)
           (Circ.denote env aenv
-            (flipStage WE posBaseE posStrideE segLenE segStrideE wE ppLowE ppHighE) s3)))).1 p
+            (flipStage WE posBaseE posStrideE segLenE segStrideE wE ppLowE ppHighE tOffE) s3)))).1 p
     = s.1 p
   rw [hflip, ← hs5, ← hs6, denote_frame_qubit env aenv _ rfl s6 p hres, h6, h5, h3, h2, h1]
 
@@ -511,11 +511,11 @@ So §6 fires, and `word_clean` is re-established for window 1. -/
 theorem shipped_unlkAt_clears_word (s : DState) (j : Nat) (hj : j < 5) :
     (Circ.denote envShipped []
         (unlkAt (.var "W") (.var "posBase") (.var "posStride") (.var "segLen") (.var "segStride")
-          (.var "w") (.var "addrBase") (.var "ppLow") (.var "ppHigh")) s).1
+          (.var "w") (.var "addrBase") (.var "ppLow") (.var "ppHigh") (.var "tOff")) s).1
       (wAt envShipped [] (.var "posBase") (.var "posStride") (.var "segLen") (.var "segStride") j)
       = false := by
   obtain ⟨h1, h2, h3, h4⟩ := shipped_word_off_powerProducts j hj
-  refine unlkAt_clears_word envShipped [] _ _ _ _ _ _ _ _ _ s j (by simpa using hj)
+  refine unlkAt_clears_word envShipped [] _ _ _ _ _ _ _ _ _ _ s j (by simpa using hj)
     (fun a b ha hb => shipped_wAt_inj a b (by simpa using ha) (by simpa using hb)) h1 h2 h3 h4
 
 /-- **★ …and the claim is not vacuous through an empty word register.**  At the shipped width the

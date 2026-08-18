@@ -110,7 +110,7 @@ def lookupPPBody : Circ :=
 theorem lookupPPBody_factors :
     lookupPPBody =
       Circ.seq
-        (Circ.call "powerProduct" [GExpr.var "a", GExpr.var "addrBase", GExpr.var "ppBase"])
+        (Circ.call "powerProduct" [GExpr.var "a", GExpr.var "addrBase", GExpr.var "ppBase"] MapExpr.idM)
         (Circ.seq
           (Circ.forRange "S" (GExpr.lit 0) (GExpr.pow (GExpr.lit 2) (GExpr.var "a"))
             (Circ.forRange "jOut" (GExpr.lit 0) (GExpr.var "W")
@@ -122,7 +122,7 @@ theorem lookupPPBody_factors :
                     (GExpr.mul (GExpr.var "posStride") (GExpr.var "jOut"))))
                 Circ.skip)))
           (Circ.call "powerProductRelease"
-            [GExpr.var "a", GExpr.var "addrBase", GExpr.var "ppBase"])) := rfl
+            [GExpr.var "a", GExpr.var "addrBase", GExpr.var "ppBase"] MapExpr.idM)) := rfl
 
 #verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.LookupValue.lookupPPBody_factors
 

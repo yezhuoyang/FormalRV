@@ -260,7 +260,7 @@ theorem cif_with_measuring_body_is_rejected (c q r : GExpr) :
 /-- ⚠★★★ **AND `call` IS STILL REJECTED** — it lowers to `none` (`GateLangLower.lean:148`), so the
     fragment cannot silently swallow an unexpanded gadget. -/
 theorem call_is_rejected (n : String) (as : List GExpr) :
-    scLineC (Circ.call n as) = false := rfl
+    scLineC (Circ.call n as MapExpr.idM) = false := rfl
 
 #verify_clean FormalRV.Shor.ProgramAdapters.CircSCLine.call_is_rejected
 

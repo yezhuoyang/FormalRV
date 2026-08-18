@@ -73,8 +73,13 @@ theorem instantiate_fuel_is_structural (genv : GadgetEnv) (aenv : ArrEnv) (fuel 
 
 ⚠ Zero widths would make the whole measurement vacuous by the empty-loop route this thread has already
 been bitten by; the values are chosen to avoid exactly that. -/
+-- ⚠★★★★★ `("m", 1)` IS LOAD-BEARING.  `gLoop1` now truncates its address copy to
+--   `min w1 (m − j·w1)` (py:123's slice).  `GExpr.eval` returns 0 for an UNBOUND variable, so
+--   omitting `m` collapses every window to width 0, the cascade vanishes, and the cost silently
+--   DROPS — a spurious saving that would look like a real one.  `W1·w1 = 1·1 = 1`, so `m := 1` is
+--   the exactly-tiling value and the truncation is the identity here, preserving these counts.
 def tinyEnv : VarEnv :=
-  [("W1",1),("w1",1),("D",1),("expBase",0),("dlogBase",3),("addrBase",6),("ppBase",9),
+  [("W1",1),("w1",1),("m",1),("D",1),("expBase",0),("dlogBase",3),("addrBase",6),("ppBase",9),
    ("cb",40),("cl",1),("w3",1),("W3a",1),("W3b",1),("ell",1),("resBase",12),("helpBase",15),
    ("w4",1),("W4",1),("f",1),("trunc",1),("accBase",18),("modulus",5),("n",1),("bits",1),("a",1)]
 
@@ -140,10 +145,19 @@ theorem no_frozen_call_site_captures :
       !avoidsBCheck ((theDef t.2.1).params.zip t.2.2)
         (loopBinders (theDef t.2.1).body))).length = 0 := rfl
 
-/-- **★ AND THE CHECK IS OVER ALL 125 SITES**, i.e. the gadget sites AND the top-level ones the earlier
-rounds found `g25Reach` was missing. -/
+/-- **★ AND THE CHECK IS OVER ALL 127 SITES**, i.e. the gadget sites AND the top-level ones the earlier
+rounds found `g25Reach` was missing.
+
+⚠ 126 → 127 ON 2026-08-13 (MEASURED): `gLoop3Step` swapped `gidneyModAddBack` for
+`gidneyModAddBackRec`, adding one call site.  ★ `no_frozen_call_site_captures` is UNAFFECTED and
+still `= 0`, so again the denominator moved and the check did not weaken.
+
+Before that, 125 → 126 WHEN THE `gidneyCompare` Z-BASIS RELEASE WAS REPAIRED: the gadget now calls
+`gidneyForward` + `gidneyMeasReverse` in place of the single `gidneyCompareRaw`, so `allCallSites`
+gained one site.  ★ `no_frozen_call_site_captures` above is UNAFFECTED and still `= 0` — the new
+site captures nothing, so the repair widened the denominator without weakening the check. -/
 theorem the_capture_check_covers_everything :
-    (allCallSites ++ topLevelSites).length = 125 := rfl
+    (allCallSites ++ topLevelSites).length = 127 := rfl
 
 /-! ## §5. ⚠ WHAT THIS DOES AND DOES NOT SETTLE -/
 

@@ -99,6 +99,57 @@ theorem instance_dlog_tables_are_correct (h : dTablesOK 6 16 = true) :
     ∧ powMod (gpAt i) ((dTableH.getD i []).getD k 0) (pAt i) = powMod hBase (2 ^ k) N % pAt i :=
   dTablesOK_sound h
 
+/-! ## §2b. ★★★★★★ THE TABLE **BOUND** — every entry lies below `p − 1`
+
+This is the missing input to `res_value`'s last hand-supplied side condition
+`hfit : dlog1 < (p − 1) · 2^(D − cl)`.  The argument (`g25-four-loops-value-chain-closed`) is that
+`pyLoop1` accumulates at most `m` table entries, each `< p_i − 1`, so with the spec's
+`hDlogFits : m < 2^(D − cl)` the unreduced sum is below `(p − 1) · 2^(D − cl)`.
+
+★ **REUSES §2's pattern exactly**, because §2's own docstring already settled the design question:
+`rfl`/`decide` cannot reduce `dTable` inside a proof term (`dlogsOf` is an `O(p)` search at six
+16-bit primes), but `#guard` evaluation handles it fine.  So the split is the same — the Bool→Prop
+step is a THEOREM, the instance value of the Bool is a CHECKED FACT.
+
+⚠ NUMERICAL CONFIDENCE FIRST: measured per-prime maxima
+`(24933, 39813, 41472, 41372, 53823, 62788)` against `p − 1`
+`(35596, 44070, 46102, 53718, 55818, 65170)` — every entry strictly below, all six primes. -/
+
+/-- Entry `(i, k)` of BOTH tables lies below `p_i − 1`. -/
+def dTableBoundAt (i k : Nat) : Bool :=
+  ((dTable.getD i []).getD k 0 < pAt i - 1) && ((dTableH.getD i []).getD k 0 < pAt i - 1)
+
+/-- Both tables are bounded by `p − 1` at every entry, over `nP` primes and `w` exponent bits. -/
+def dTableBoundOK (nP w : Nat) : Bool :=
+  (List.range nP).all (fun i => (List.range w).all (fun k => dTableBoundAt i k))
+
+-- ★★★ THE CHECK, at the validated instance: the same 192 entries §2 checks.
+#guard dTableBoundOK 6 16
+
+-- ⚠★★★ ATTRIBUTABLE CONTROL — the bound is NOT trivially true.  A tighter budget of `25000`
+-- FAILS (the largest entry is 62788), so `dTableBoundOK` is measuring the tables rather than
+-- restating their shape.
+#guard ¬ ((List.range 6).all (fun i =>
+  (List.range 16).all (fun k => (dTable.getD i []).getD k 0 < 25000)))
+
+/-- **★★★★★ THE TABLE BOUND, as a theorem.**  From the decidable check to the arithmetic fact the
+    loop1 accumulation argument needs. -/
+theorem dTableBoundOK_sound {nP w : Nat} (h : dTableBoundOK nP w = true) :
+    ∀ i, i < nP → ∀ k, k < w →
+      (dTable.getD i []).getD k 0 < pAt i - 1
+    ∧ (dTableH.getD i []).getD k 0 < pAt i - 1 := by
+  intro i hi k hk
+  simp only [dTableBoundOK, dTableBoundAt, List.all_eq_true, List.mem_range,
+    Bool.and_eq_true, decide_eq_true_eq] at h
+  exact h i hi k hk
+
+/-- ★ **The instance form**, conditional on the `#guard`ed Bool for the reason §2 gives. -/
+theorem instance_dlog_entries_below_p_minus_one (h : dTableBoundOK 6 16 = true) :
+    ∀ i, i < 6 → ∀ k, k < 16 →
+      (dTable.getD i []).getD k 0 < pAt i - 1
+    ∧ (dTableH.getD i []).getD k 0 < pAt i - 1 :=
+  dTableBoundOK_sound h
+
 /-! ## §3. ★★ THE CHECK DISCRIMINATES — a wrong entry is REJECTED
 
 Without §3 the check could be one that accepts anything, and §2 would say nothing. -/
@@ -121,6 +172,8 @@ Without §3 the check could be one that accepts anything, and §2 would say noth
 #verify_clean dlogOK_sound
 #verify_clean dlogOK_complete
 #verify_clean dTablesOK_sound
+#verify_clean dTableBoundOK_sound
+#verify_clean instance_dlog_entries_below_p_minus_one
 #verify_clean instance_dlog_tables_are_correct
 
 end FormalRV.Shor.ProgramAdapters.Gidney2025.DlogTable

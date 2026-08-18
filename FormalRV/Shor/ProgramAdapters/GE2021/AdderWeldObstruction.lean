@@ -1,8 +1,28 @@
 /-
   FormalRV.Shor.ProgramAdapters.GE2021.AdderWeldObstruction
   ═════════════════════════════════════════════════════════
-  CERTIFICATE tier.  ⚠★★★★★ **THE FROZEN MEASURED ADDER CANNOT BE WELDED TO THE PHYSICAL ONE —
-  AND HERE IS THE PROOF, NOT THE PROSE.**
+  CERTIFICATE tier.  ★★★★★ **THE RECORD OF WHY THE MEASURED ADDER'S RELEASE HAD TO CHANGE.**
+
+  ## ✅ STATUS 2026-08-14 — THIS MODULE NOW DESCRIBES A **SUPERSEDED** PROGRAM
+
+  The program HAS BEEN CORRECTED.  `GidneyPrograms.lean` §2's three release cells —
+  `gidneyMeasLastRev` / `gidneyMeasInteriorRev` / `gidneyMeasFirstRev` — no longer end in
+  `Circ.mz (3i+2)`.  They now end in `measANDNRelease (3i) (3i+1) (3i+2)` (`GidneyPrograms.lean`
+  §2.0), which is `MeasuredANDNUncompute.measANDNUncompute` written in `GateLang`: an X-BASIS
+  measurement (`H` then `measure`) followed by the conditional Clifford phase fixup
+  `X t ⨾ CZ r t ⨾ X t` and the reset `X c`.
+
+  ⚠ **NOTHING BELOW IS DELETED, AND NOTHING BELOW IS STALE.**  Every theorem in this file is stated
+  about an ARBITRARY `Com.meas q A B` at abstract `dim` — it never mentioned `GidneyPrograms` and
+  does not depend on it.  What changed is the module's ROLE:
+
+    · it WAS a live obstruction — "the shipped program cannot be welded to the physical circuit";
+    · it IS a **proved negative control** — the permanent record of what the superseded Z-basis
+      release did, and therefore of what the correction bought.  §3 exhibits an admissible pair the
+      OLD cell destroyed and the SHIPPED cell keeps.
+
+  A correction whose necessity nobody can still check is a correction on trust.  These theorems are
+  that check, and they must stay green.
 
   ## Why this module exists
 
@@ -11,11 +31,15 @@
   about `gidneyAdderMeasuredPhys` — a PHYSICAL `BaseCom` circuit whose carry release is
   `MeasuredANDNUncompute.measANDNUncompute`: an X-BASIS measurement with a `X t; CZ r t; X t` fixup.
 
-  The FROZEN program releases its carries with `Circ.mz` (`GidneyPrograms.lean` ~:110/:117/:120),
-  which is `measure q q ⨾ cif q (X q)` (`GateLang.lean:209`) — a COMPUTATIONAL-BASIS measure-and-reset.
+  The program USED TO release its carries with `Circ.mz`, which is `measure q q ⨾ cif q (X q)`
+  (`GateLang.lean:226`) — a COMPUTATIONAL-BASIS measure-and-reset, with no `H`, no `CZ` and no phase
+  fixup at all.  A weld between the two — "the frozen program's density channel equals the physical
+  circuit's" — would have closed the biggest structural gap in the semantic column.
+  **It is FALSE, and §3 proves it.**
 
-  A weld between them — "the frozen program's density channel equals the physical circuit's" — would
-  close the biggest structural gap in the semantic column.  **It is FALSE, and §3 proves it.**
+  ⚠ The old cell computed `a+b` correctly on every COMPUTATIONAL-BASIS input and was wrong only on
+  superpositions, so no value test, fuzz corpus or gate-count guard could ever have seen it.  That
+  is what made a THEOREM necessary here, and what makes this file worth keeping after the fix.
 
   ## The proof, in one line
 
@@ -23,22 +47,26 @@
   wire (§1).  Two admissible carry-fire branches CAN disagree there (§2).  The physical release maps
   that same pair to a NONZERO outer product (`measANDNUncompute_outer`).  ⇒ different channels (§3).
 
-  ## What this means for the programme
+  ## What this meant for the programme — and what was done about it
 
-  ⚠ It is NOT a licence to ignore the frozen program.  It says the structural gap cannot be closed by
-  proving a weld; it must be closed by **shipping a corrected release** — exactly as the QROM read
-  was handled (`unaryQROMSegCoh`, backed by `measANDUncompute_perfect`).  The ∀-superposition ladder
-  that a corrected adder release needs now exists
-  (`MeasuredANDNUncompute.measANDNUncompute_perfect` / `_coherent`), so the blocker is gone.
-
-  ⚠ Nothing here changes the frozen program.  This module only establishes what is true.
+  It was NOT a licence to ignore the frozen program.  It said the structural gap could not be closed
+  by proving a weld; it had to be closed by **shipping a corrected release** — exactly as the QROM
+  read was handled (`unaryQROMSegCoh`, backed by `measANDUncompute_perfect`).  The ∀-superposition
+  ladder a corrected adder release needs already existed
+  (`MeasuredANDNUncompute.measANDNUncompute_perfect` / `_coherent`), so the blocker was gone.
+  ⇒ 2026-08-14, under explicit owner authorisation to CORRECT THE PROGRAM rather than weaken the
+  spec, the three cells were replaced.  `GidneyPrograms.lean`'s regression pins (§5, "REGRESSION PINS
+  FOR THE CORRECTED CARRY RELEASE") make the change detectable: the fixup is present at every width,
+  no Z-basis `mz` cell survives in the adder, and each counter is shown to fire on the cell it is
+  meant to detect.
 
   ## Relation to the QROM finding
 
   This is the exact analogue of `QROM/ReleaseDefect.release_hypothesis_fails`, for the adder.  The
   QROM read got a 32-line in-file warning and a corrected twin; the adder got neither, and its defect
   was recorded in prose only (`Arithmetic/MeasuredAdder/MeasuredAdderDef.lean:32-45` states the
-  correct physics and says `EGate.mz` is "only the Boolean model").  §3 turns that into a theorem.
+  correct physics and says `EGate.mz` is "only the Boolean model").  §3 turned that into a theorem,
+  and the theorem is what forced the program change.
 -/
 import FormalRV.Shor.MeasuredANDNUncompute
 import FormalRV.Verifier.ProofGate
@@ -116,15 +144,19 @@ theorem branches_admissible_and_disagree (r t c : Nat)
 
 /-! ## §3. ⚠★★★★★ THE OBSTRUCTION -/
 
-/-- **⚠★★★★★ THE FROZEN Z-BASIS RELEASE AND THE PHYSICAL X-BASIS RELEASE ARE DIFFERENT CHANNELS.**
+/-- **⚠★★★★★ THE SUPERSEDED Z-BASIS RELEASE AND THE PHYSICAL X-BASIS RELEASE ARE DIFFERENT
+CHANNELS.**  (Name kept for the citations in `Exercise/Spec/MeasAdder.lean:44` and
+`Seam/MeasuredEndToEnd.lean:311`; "frozen" here means the release the program carried BEFORE
+2026-08-14, not the one it ships now.)
 
-On the admissible pair of §2 the frozen release — whose lowering begins with `Com.meas` on the carry
-wire — gives `0`, while the physical `measANDNUncompute` gives the (nonzero) outer product of the two
+On the admissible pair of §2 that release — whose lowering begins with `Com.meas` on the carry wire —
+gives `0`, while the physical `measANDNUncompute` gives the (nonzero) outer product of the two
 cleaned branches.
 
-⇒ **No weld from the frozen measured adder to `gidneyAdderMeasuredPhys` exists**, on the density rail
-or any other faithful rail.  The structural gap cannot be closed by proving an equivalence; it must be
-closed by shipping a corrected release, the way `unaryQROMSegCoh` was shipped for the QROM read.
+⇒ **No weld from the OLD measured adder to `gidneyAdderMeasuredPhys` existed**, on the density rail
+or any other faithful rail.  The structural gap could not be closed by proving an equivalence; it had
+to be closed by shipping a corrected release, the way `unaryQROMSegCoh` was shipped for the QROM
+read — and as of 2026-08-14 that is what the program does.
 
 ⚠ Note what is and is not shown: this exhibits ONE pair on which the two channels differ.  That is
 exactly what refutes a weld — a weld would have to hold on every state. -/
@@ -158,12 +190,13 @@ theorem basis_outer_ne_zero (dim : Nat) (g₁ g₂ : Nat → Bool) :
     f_to_vec_apply_eq dim g₂ ⟨funbool_to_nat dim g₂, funbool_to_nat_lt dim g₂⟩ 0 rfl] at hk
   simp at hk
 
-/-- **⚠★★★★★ THEREFORE NO WELD EXISTS.**
+/-- **⚠★★★★★ THEREFORE NO WELD EXISTS** — for the SUPERSEDED release.
 
-If the frozen release's channel equalled the physical one, the admissible pair of §2 would force a
-nonzero basis outer product to be `0`.  ⇒ The structural gap between the frozen measured adder and
-`gidneyAdderMeasuredPhys` is not a missing proof: it is a genuine difference between two circuits, and
-it can only be closed by CHANGING the program. -/
+If the old release's channel equalled the physical one, the admissible pair of §2 would force a
+nonzero basis outer product to be `0`.  ⇒ The structural gap between the Z-basis measured adder and
+`gidneyAdderMeasuredPhys` was not a missing proof: it was a genuine difference between two circuits,
+closable only by CHANGING the program — which is what was done on 2026-08-14
+(`GidneyPrograms.lean` §2.0 `measANDNRelease`).  This theorem is the record of why. -/
 theorem no_weld_exists (dim r t c : Nat)
     (hr : r < dim) (ht : t < dim) (hc : c < dim)
     (hrt : r ≠ t) (hrc : r ≠ c) (htc : t ≠ c) (A B : BaseCom dim)

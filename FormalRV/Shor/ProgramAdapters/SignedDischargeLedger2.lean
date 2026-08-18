@@ -101,7 +101,7 @@ Discharged in `Inline.lean:2623`; restated here so the ledger cites it. -/
 theorem discharge_gidneyForwardProp (m : Nat) (aenv : ArrEnv)
     (s : (Nat → Bool) × (Nat → Bool)) :
     (Circ.denote [("m", m)] aenv
-        (Circ.expand envD 2 (Circ.call "gidneyForwardProp" [GExpr.var "m"])) s).1
+        (Circ.expand envD 2 (Circ.call "gidneyForwardProp" [GExpr.var "m"] MapExpr.idM)) s).1
       = Gate.applyNat (FormalRV.BQAlgo.gidney_adder_forward_with_propagation m) s.1 :=
   gidneyForwardProp_call_action m aenv s
 
@@ -112,7 +112,7 @@ destroys the carry.  The existing theorem already carries it. -/
 theorem discharge_gidneyForward (n : Nat) (hn : 2 ≤ n) (aenv : ArrEnv)
     (s : (Nat → Bool) × (Nat → Bool)) :
     (Circ.denote [("n", n)] aenv
-        (Circ.expand envD 3 (Circ.call "gidneyForward" [GExpr.var "n"])) s).1
+        (Circ.expand envD 3 (Circ.call "gidneyForward" [GExpr.var "n"] MapExpr.idM)) s).1
       = Gate.applyNat (FormalRV.BQAlgo.gidney_adder_forward_faithful_full n) s.1 :=
   gidneyForward_call_action n hn aenv s
 
@@ -150,7 +150,9 @@ def ledgerCovered2 : List String :=
 #guard ledgerCovered2.all (fun n => g25Reach.contains n)
 #guard ledgerCovered2.eraseDups.length == ledgerCovered2.length
 #guard ledgerCovered2.length == 16
-#guard g25Reach.length == 41
+-- ⚠ 41 → 42: `gidneyModAddBackRec` entered the reachable set.  The `ledgerCovered*` lists are
+--   UNCHANGED (no new discharge was written), so every residual below moves by exactly +1.
+#guard g25Reach.length == 42
 
 /-- **⚠ `gLoop2Step` IS BRIDGEABLE, NOT DISCHARGED.**
 

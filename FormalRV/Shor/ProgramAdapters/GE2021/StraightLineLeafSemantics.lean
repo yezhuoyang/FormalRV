@@ -67,14 +67,28 @@ def gidneyInteriorL : Circ :=
     (Circ.CX (.add (.mul (.lit 3) (.var "i")) (.lit 2))
       (.add (.mul (.lit 3) (.add (.var "i") (.lit 1))) (.lit 1)))
 
-/-- `gidneyLast` — the final carry cell (nothing left to propagate into). -/
+/-- `gidneyLast` — the final carry cell (nothing left to propagate into).
+
+⚠★ RE-SYNCED 2026-08-14 with the library body's TRUNCATION GUARD.  The chained-carry `CX` reads
+`3·(i-1)+2`, which is `Nat` subtraction: at `i = 0` it truncates to `2`, the SAME wire as `3·i+2`,
+so the unguarded cell emitted `CX(2,2)` — a CNOT controlled by its own target — and this gadget IS
+reached at `i = 0` (`gidneyForward 1` calls `gidneyLast 0`).  The library now wraps that `CX` in
+`ite (nonzero i)`, because at `i = 0` there is genuinely no incoming carry (`c₀ = 0`).  This copy
+tracks it; `the_four_are_library` below is the `rfl` that makes divergence a BUILD ERROR, and it is
+the reason this edit was forced rather than optional.
+
+The guard does NOT leave the fragment: `straightLine` accepts `.ite` (`CircBaseComGateFragment
+:174`), and both arms here are straight-line, so `the_four_are_straight_line` and
+`gidneyLast_channel` below are unaffected in statement and in strength. -/
 def gidneyLastL : Circ :=
   Circ.seq
     (Circ.CCX (.mul (.lit 3) (.var "i"))
       (.add (.mul (.lit 3) (.var "i")) (.lit 1))
       (.add (.mul (.lit 3) (.var "i")) (.lit 2)))
-    (Circ.CX (.add (.mul (.lit 3) (.sub (.var "i") (.lit 1))) (.lit 2))
-      (.add (.mul (.lit 3) (.var "i")) (.lit 2)))
+    (Circ.ite (GPred.nonzero (.var "i"))
+      (Circ.CX (.add (.mul (.lit 3) (.sub (.var "i") (.lit 1))) (.lit 2))
+        (.add (.mul (.lit 3) (.var "i")) (.lit 2)))
+      Circ.skip)
 
 /-- `powerProduct` — builds `pp[S] = ∏_{i ∈ S} addr[i]` for every subset `S` of the `k` address bits.
 This is the register `powerProductRelease` later measures away. -/

@@ -220,4 +220,208 @@ theorem witness_wire_mem_support : 0 ∈ (Z 0 : BaseUCom 1).support := by
 
 end FalsificationWitness
 
+/-! ## §4 — the `Com`-level control compile `Com.control?` (the `.ctrl`-arm engine)
+
+`Circ.toBaseCom` lowers into `BaseCom = Com BaseUnitary`, whose measurement-free part
+is trees of `cskip` / `embedU` / `useq`.  The general `.ctrl` arm therefore needs a
+control compile at the `Com` level.  ⚠ It is deliberately NOT "extract the composite
+unitary, control it, re-embed": the shipped extractor maps `Com.cskip` to `SKIP = ID 0`
+— a GATE AT WIRE 0 (QuantumGate.lean:138) — and every unrolled loop lowers with a
+`cskip` seed, so the whole-body route puts a phantom wire-0 into every loop's support
+and `control 0 SKIP` contains the degenerate `CNOT 0 0` (the §3 witness's non-unitary
+matrix).  Validated numerically: `.recycle_design/validate_ctrl_arm_rewire.py` (N1a/N1b:
+the whole-body route is NON-UNITARY at control wire 0 over any `cskip`-carrying body and
+agrees with the per-leaf compile everywhere else).
+
+So the compile is HOMOMORPHIC: `cskip ↦ cskip` (controlled nothing is nothing), each
+`embedU` payload goes through `BaseUCom.control` GUARDED by the adequacy hypothesis
+`c ∉ u.support` made syntactic (§3 exhibits the formula's failure on a support wire, so
+the guard is load-bearing, not defensive), `useq` maps through, and `meas` is REFUSED —
+a controlled measurement is not a controlled unitary.
+
+⚠⚠ ADEQUACY IS OPEN, AND THE FILE THIS USED TO CITE DOES NOT EXIST.  The sentence here read
+"Adequacy (the projector formula for the compiled term) lives downstream where the extractor
+is visible (`FormalRV/Lang/CtrlRewire.lean`)".  Checked 2026-08-14: **`FormalRV/Lang/CtrlRewire.lean`
+has never existed**, and neither does the regression `FormalRV.Lang.ExD.ctrl_rewire_regression`
+that `GateLangLower.lean:134-135` cited beside it — the two strings occurred nowhere but in the
+two comments, each pointing at the other's subject.  This section is the compiler and its
+syntax-level lemmas, and that is ALL that is proved: no theorem anywhere says the term
+`Com.control? c C` MEANS the controlled channel of `C`.  Do not cite this compile as adequate. -/
+
+/-- Wire footprint of the `embedU` LEAVES of a `Com` (the wires a control compile must
+    avoid).  ⚠ Unlike the extracted unitary's support, a `cskip` contributes NOTHING —
+    that is the whole point (no phantom wire 0 from the extractor's `cskip ↦ SKIP`). -/
+def Com.leafWires {dim : Nat} : BaseCom dim → List Nat
+  | Com.cskip => []
+  | Com.embedU u => u.support
+  | Com.useq a b => a.leafWires ++ b.leafWires
+  | Com.meas _ a b => a.leafWires ++ b.leafWires
+
+@[simp] theorem Com.leafWires_cskip {dim : Nat} :
+    (Com.cskip : BaseCom dim).leafWires = [] := rfl
+
+@[simp] theorem Com.leafWires_embedU {dim : Nat} (u : BaseUCom dim) :
+    (Com.embedU u).leafWires = u.support := rfl
+
+@[simp] theorem Com.leafWires_useq {dim : Nat} (a b : BaseCom dim) :
+    (Com.useq a b).leafWires = a.leafWires ++ b.leafWires := rfl
+
+/-- Every `embedU` payload is well-typed.  The per-leaf hypothesis the compiled term's
+    adequacy consumes (`UCom.WellTyped` per leaf; `cskip` demands nothing). -/
+def Com.LeafWT {dim : Nat} : BaseCom dim → Prop
+  | Com.cskip => True
+  | Com.embedU u => UCom.WellTyped dim u
+  | Com.useq a b => a.LeafWT ∧ b.LeafWT
+  | Com.meas _ a b => a.LeafWT ∧ b.LeafWT
+
+/-- **THE `Com`-LEVEL CONTROL COMPILE.**  Per-leaf `BaseUCom.control`, guarded per leaf
+    by the adequacy hypothesis `c ∉ u.support`; `cskip ↦ cskip`; `meas ↦ none`
+    (controlled measurement is not a controlled unitary — refusing is the semantics). -/
+noncomputable def Com.control? {dim : Nat} (c : Nat) : BaseCom dim → Option (BaseCom dim)
+  | Com.cskip => some Com.cskip
+  | Com.embedU u =>
+      if c ∈ u.support then none else some (Com.embedU (control c u))
+  | Com.useq a b =>
+      match Com.control? c a, Com.control? c b with
+      | some a', some b' => some (Com.useq a' b')
+      | _, _ => none
+  | Com.meas _ _ _ => none
+
+@[simp] theorem Com.control?_cskip {dim : Nat} (c : Nat) :
+    Com.control? c (Com.cskip : BaseCom dim) = some Com.cskip := rfl
+
+@[simp] theorem Com.control?_meas {dim : Nat} (c n : Nat) (a b : BaseCom dim) :
+    Com.control? c (Com.meas n a b) = none := rfl
+
+theorem Com.control?_embedU_of_not_mem {dim : Nat} (c : Nat) (u : BaseUCom dim)
+    (h : c ∉ u.support) :
+    Com.control? c (Com.embedU u) = some (Com.embedU (control c u)) := by
+  simp [Com.control?, h]
+
+theorem Com.control?_embedU_of_mem {dim : Nat} (c : Nat) (u : BaseUCom dim)
+    (h : c ∈ u.support) : Com.control? c (Com.embedU u) = none := by
+  simp [Com.control?, h]
+
+theorem Com.control?_useq {dim : Nat} (c : Nat) {a b a' b' : BaseCom dim}
+    (ha : Com.control? c a = some a') (hb : Com.control? c b = some b') :
+    Com.control? c (Com.useq a b) = some (Com.useq a' b') := by
+  show (match Com.control? c a, Com.control? c b with
+        | some x, some y => some (Com.useq x y)
+        | _, _ => none) = _
+  rw [ha, hb]
+
+theorem Com.control?_useq_inv {dim : Nat} (c : Nat) {a b : BaseCom dim} {C : BaseCom dim}
+    (h : Com.control? c (Com.useq a b) = some C) :
+    ∃ a' b', Com.control? c a = some a' ∧ Com.control? c b = some b'
+      ∧ C = Com.useq a' b' := by
+  have h' : (match Com.control? c a, Com.control? c b with
+             | some x, some y => some (Com.useq x y)
+             | _, _ => none) = some C := h
+  cases ha : Com.control? c a with
+  | none => rw [ha] at h'; exact absurd h' (by simp)
+  | some a' =>
+    cases hb : Com.control? c b with
+    | none => rw [ha, hb] at h'; exact absurd h' (by simp)
+    | some b' =>
+      rw [ha, hb] at h'
+      exact ⟨a', b', rfl, rfl, (Option.some.inj h').symm⟩
+
+/-! ### §4.1 The support algebra of the compiled term -/
+
+/-- A `UCom`'s support is never empty — every constructor names a wire.  (This is why a
+    compiled leaf that contributes `c` to the footprint certifies the SOURCE had a leaf.) -/
+theorem UCom.support_ne_nil {U : Nat → Type} {dim : Nat} :
+    ∀ u : UCom U dim, u.support ≠ [] := by
+  intro u
+  induction u with
+  | seq a b iha _ =>
+      intro h
+      rcases List.append_eq_nil_iff.mp h with ⟨h1, _⟩
+      exact iha h1
+  | app1 _ _ => intro h; cases h
+  | app2 _ _ _ => intro h; cases h
+  | app3 _ _ _ _ => intro h; cases h
+
+/-- The shipped 15-gate `CCX` tree touches only its three named wires. -/
+theorem mem_support_CCX {dim : Nat} (a b c w : Nat)
+    (hw : w ∈ (CCX a b c : BaseUCom dim).support) : w = a ∨ w = b ∨ w = c := by
+  simp only [BaseUCom.CCX, BaseUCom.H, BaseUCom.CNOT, BaseUCom.T, BaseUCom.TDAG,
+    UCom.support, List.mem_append, List.mem_cons, List.not_mem_nil, or_false] at hw
+  tauto
+
+/-- **The compiler adds only the control wire**: the support of `control c u` is inside
+    `c :: u.support`.  (R-arm: `controlled_R c t …` touches `{c, t}`; CNOT-arm: the CCX
+    tree touches `{c, m, n}`; `seq` distributes.) -/
+theorem support_control_subset {dim : Nat} (c : Nat) :
+    ∀ (u : BaseUCom dim) (w : Nat), w ∈ (control c u).support → w = c ∨ w ∈ u.support := by
+  intro u
+  induction u with
+  | seq a b iha ihb =>
+      intro w hw
+      rw [control_seq] at hw
+      rcases List.mem_append.mp hw with h | h
+      · rcases iha w h with h' | h'
+        · exact Or.inl h'
+        · exact Or.inr (List.mem_append_left _ h')
+      · rcases ihb w h with h' | h'
+        · exact Or.inl h'
+        · exact Or.inr (List.mem_append_right _ h')
+  | app1 u t =>
+      cases u with
+      | R θ φ lam =>
+        intro w hw
+        rw [control_app1_R] at hw
+        simp only [controlled_R, BaseUCom.Rz, BaseUCom.U_Rz, BaseUCom.CNOT, UCom.support,
+          List.mem_append, List.mem_cons, List.not_mem_nil, or_false] at hw
+        simp only [UCom.support_app1, List.mem_singleton]
+        tauto
+  | app2 u m n =>
+      cases u
+      intro w hw
+      have hw' : w ∈ (CCX c m n : BaseUCom dim).support := hw
+      rcases mem_support_CCX c m n w hw' with h | h | h
+      · exact Or.inl h
+      · exact Or.inr (by simp [BaseUCom.CNOT, UCom.support, h])
+      · exact Or.inr (by simp [BaseUCom.CNOT, UCom.support, h])
+  | app3 u _ _ _ => intro w hw; cases u
+
+/-- **The compiled term's leaf footprint** is inside `c ::` the input's — and a compiled
+    leaf carrying `c` certifies the INPUT had a leaf (so `c` cannot appear out of thin
+    air over a leafless, i.e. gate-free, body). -/
+theorem Com.leafWires_control? {dim : Nat} (c : Nat) :
+    ∀ (C C' : BaseCom dim), Com.control? c C = some C' →
+      ∀ w ∈ C'.leafWires, (w = c ∧ C.leafWires ≠ []) ∨ w ∈ C.leafWires := by
+  intro C
+  induction C with
+  | cskip =>
+      intro C' h w hw
+      have : C' = Com.cskip := (Option.some.inj h).symm
+      subst this
+      exact absurd hw (by simp)
+  | embedU u =>
+      intro C' h w hw
+      by_cases hm : c ∈ u.support
+      · rw [Com.control?_embedU_of_mem c u hm] at h; exact absurd h (by simp)
+      · rw [Com.control?_embedU_of_not_mem c u hm] at h
+        have : C' = Com.embedU (control c u) := (Option.some.inj h).symm
+        subst this
+        rcases support_control_subset c u w hw with h' | h'
+        · exact Or.inl ⟨h', by simpa using UCom.support_ne_nil u⟩
+        · exact Or.inr (by simpa using h')
+  | useq a b iha ihb =>
+      intro C' h w hw
+      obtain ⟨a', b', ha, hb, rfl⟩ := Com.control?_useq_inv c h
+      rcases List.mem_append.mp (by simpa using hw) with h' | h'
+      · rcases iha a' ha w h' with ⟨rfl, hne⟩ | hmem
+        · refine Or.inl ⟨rfl, ?_⟩
+          intro hnil
+          exact hne (List.append_eq_nil_iff.mp (by simpa using hnil)).1
+        · exact Or.inr (by simp [hmem])
+      · rcases ihb b' hb w h' with ⟨rfl, hne⟩ | hmem
+        · refine Or.inl ⟨rfl, ?_⟩
+          intro hnil
+          exact hne (List.append_eq_nil_iff.mp (by simpa using hnil)).2
+        · exact Or.inr (by simp [hmem])
+  | meas n a b _ _ => intro C' h; exact absurd h (by simp)
+
 end FormalRV.Framework

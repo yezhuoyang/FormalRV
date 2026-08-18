@@ -48,11 +48,11 @@ open FormalRV.Shor.Program.Gidney2025Direct (envD)
     gadget, and it is why the library's `W`-independent-`phaseup` form is not this object. -/
 def ventPhaseupBodyR : Circ :=
   Circ.call "powerProduct"
-      [GExpr.div (GExpr.var "n") (GExpr.lit 2), GExpr.var "addrBase", GExpr.var "ppLow"]
+      [GExpr.div (GExpr.var "n") (GExpr.lit 2), GExpr.var "addrBase", GExpr.var "ppLow"] MapExpr.idM
   ⨾ Circ.call "powerProduct"
       [GExpr.sub (GExpr.var "n") (GExpr.div (GExpr.var "n") (GExpr.lit 2)),
        GExpr.add (GExpr.var "addrBase") (GExpr.div (GExpr.var "n") (GExpr.lit 2)),
-       GExpr.var "ppHigh"]
+       GExpr.var "ppHigh"] MapExpr.idM
   ⨾ Circ.forRange "b" (GExpr.lit 0) (GExpr.var "W")
       (Circ.cif (GExpr.add (GExpr.var "mBase")
           (GExpr.mul (GExpr.var "mStride") (GExpr.var "b")))
@@ -62,13 +62,13 @@ def ventPhaseupBodyR : Circ :=
           , GExpr.var "ppLow", GExpr.var "ppHigh"
           , GExpr.add (GExpr.var "tOff")
               (GExpr.mul (GExpr.var "b")
-                (GExpr.pow (GExpr.lit 2) (GExpr.div (GExpr.var "n") (GExpr.lit 2))))]))
+                (GExpr.pow (GExpr.lit 2) (GExpr.div (GExpr.var "n") (GExpr.lit 2))))] MapExpr.idM))
   ⨾ Circ.call "powerProductRelease"
-      [GExpr.div (GExpr.var "n") (GExpr.lit 2), GExpr.var "addrBase", GExpr.var "ppLow"]
+      [GExpr.div (GExpr.var "n") (GExpr.lit 2), GExpr.var "addrBase", GExpr.var "ppLow"] MapExpr.idM
   ⨾ Circ.call "powerProductRelease"
       [GExpr.sub (GExpr.var "n") (GExpr.div (GExpr.var "n") (GExpr.lit 2)),
        GExpr.add (GExpr.var "addrBase") (GExpr.div (GExpr.var "n") (GExpr.lit 2)),
-       GExpr.var "ppHigh"]
+       GExpr.var "ppHigh"] MapExpr.idM
 
 /-- **★★★★★★ IT IS THE SHIPPED BODY** — by `rfl` against `envD`, so a wrong transcription fails the
     build rather than propagating into every theorem downstream.

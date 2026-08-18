@@ -84,10 +84,10 @@ def cascadeCirc : Circ :=
 theorem cascadeCirc_is_the_frozen_middle_factor :
     lookupPPBody =
       Circ.seq
-        (Circ.call "powerProduct" [GExpr.var "a", GExpr.var "addrBase", GExpr.var "ppBase"])
+        (Circ.call "powerProduct" [GExpr.var "a", GExpr.var "addrBase", GExpr.var "ppBase"] MapExpr.idM)
         (Circ.seq cascadeCirc
           (Circ.call "powerProductRelease"
-            [GExpr.var "a", GExpr.var "addrBase", GExpr.var "ppBase"])) := rfl
+            [GExpr.var "a", GExpr.var "addrBase", GExpr.var "ppBase"] MapExpr.idM)) := rfl
 
 /-- **The cascade, parameterised by `GExpr`** — the idiom `Unlookup/Bodies.lean:108-111` adopted for
 `ppBody`/`relBody`, for exactly the reason that matters here: `Circ.instantiate`'s `.call` arm
@@ -119,10 +119,10 @@ theorem lookupPPBody_substE_literals (a W addrBase ppBase posBase posStride tOff
     lookupPPBody.substE (["a", "W", "addrBase", "ppBase", "posBase", "posStride", "tOff"].zip
       [GExpr.lit a, .lit W, .lit addrBase, .lit ppBase, .lit posBase, .lit posStride, .lit tOff])
       = Circ.seq
-          (Circ.call "powerProduct" [.lit a, .lit addrBase, .lit ppBase])
+          (Circ.call "powerProduct" [.lit a, .lit addrBase, .lit ppBase] MapExpr.idM)
           (Circ.seq (cascadeCircE (.lit a) (.lit W) (.lit ppBase) (.lit posBase) (.lit posStride)
               (.lit tOff))
-            (Circ.call "powerProductRelease" [.lit a, .lit addrBase, .lit ppBase])) := rfl
+            (Circ.call "powerProductRelease" [.lit a, .lit addrBase, .lit ppBase] MapExpr.idM)) := rfl
 
 /-- The gadget's own parameter binding, in its own declared order. -/
 def lpEnv (a W addrBase ppBase posBase posStride tOff : Nat) : VarEnv :=
@@ -652,7 +652,7 @@ running the parametric body at the evaluated arguments. -/
 theorem applyNat_instantiate_powerProduct (aenv : ArrEnv) (fuel : Nat) (env : VarEnv)
     (kE aE pE : GExpr) (f : Nat → Bool) (hfuel : 5 < fuel) :
     Circ.applyNat env (Circ.instantiate envD aenv (fuel + 1) env
-        (Circ.call "powerProduct" [kE, aE, pE])) f
+        (Circ.call "powerProduct" [kE, aE, pE] MapExpr.idM)) f
       = Circ.applyNat env (ppBody (.lit (kE.eval env aenv)) (.lit (aE.eval env aenv))
           (.lit (pE.eval env aenv))) f := by
   obtain ⟨g, hg, hp, hb⟩ := envD_powerProduct_spec
@@ -673,7 +673,7 @@ theorem hpp_after_powerProduct (aenv : ArrEnv) (fuel : Nat) (env : VarEnv)
     (hclean : ∀ S, S < 2 ^ kE.eval env aenv → f (pE.eval env aenv + S) = false) :
     ∀ S, S < 2 ^ kE.eval env aenv →
       Circ.applyNat env (Circ.instantiate envD aenv (fuel + 1) env
-          (Circ.call "powerProduct" [kE, aE, pE])) f (pE.eval env aenv + S)
+          (Circ.call "powerProduct" [kE, aE, pE] MapExpr.idM)) f (pE.eval env aenv + S)
         = ppAt (kE.eval env aenv) (fun j => f (aE.eval env aenv + j)) S := by
   intro S hS
   rw [applyNat_instantiate_powerProduct aenv fuel env kE aE pE f hfuel]
@@ -870,12 +870,12 @@ theorem lookupPPBody_reads_logical_table (L : Nat → Nat)
   -- FACTOR 1 : the pp band carries the power products, and the output band is untouched
   have hpp : ∀ S, S < 2 ^ a →
       Circ.applyNat env (Circ.instantiate envD aenv (m + 6 + 1) env
-        (Circ.call "powerProduct" [GExpr.var "a", GExpr.var "addrBase", GExpr.var "ppBase"])) fst
+        (Circ.call "powerProduct" [GExpr.var "a", GExpr.var "addrBase", GExpr.var "ppBase"] MapExpr.idM)) fst
           (ppBase + S) = ppAt a (fun j => fst (addrBase + j)) S :=
     hpp_after_powerProduct aenv (m + 6) env (.var "a") (.var "addrBase") (.var "ppBase")
       fst (by omega) hk hband hclean
   have hF : Circ.applyNat env (Circ.instantiate envD aenv (m + 6 + 1) env
-      (Circ.call "powerProduct" [GExpr.var "a", GExpr.var "addrBase", GExpr.var "ppBase"])) fst w
+      (Circ.call "powerProduct" [GExpr.var "a", GExpr.var "addrBase", GExpr.var "ppBase"] MapExpr.idM)) fst w
       = fst w := by
     rw [applyNat_instantiate_powerProduct aenv (m + 6) env (.var "a") (.var "addrBase")
       (.var "ppBase") fst (by omega)]
@@ -883,15 +883,15 @@ theorem lookupPPBody_reads_logical_table (L : Nat → Nat)
       (fun S hS => hdisj S jOut hS hjW)
   -- decompose the three factors
   show Circ.applyNat env (Circ.instantiate envD aenv (m + 8) env
-    (Circ.seq (Circ.call "powerProduct" [GExpr.var "a", GExpr.var "addrBase", GExpr.var "ppBase"])
+    (Circ.seq (Circ.call "powerProduct" [GExpr.var "a", GExpr.var "addrBase", GExpr.var "ppBase"] MapExpr.idM)
       (Circ.seq cascadeCirc
         (Circ.call "powerProductRelease"
-          [GExpr.var "a", GExpr.var "addrBase", GExpr.var "ppBase"])))) fst w = _
+          [GExpr.var "a", GExpr.var "addrBase", GExpr.var "ppBase"] MapExpr.idM)))) fst w = _
   rw [FormalRV.Shor.ProgramAdapters.Gidney2025.Inline.applyNat_instantiate_seq,
     FormalRV.Shor.ProgramAdapters.Gidney2025.Inline.applyNat_instantiate_seq]
   -- FACTOR 3 : the release does not touch the output band
   rw [show Circ.instantiate envD aenv (m + 6) env
-        (Circ.call "powerProductRelease" [GExpr.var "a", GExpr.var "addrBase", GExpr.var "ppBase"])
+        (Circ.call "powerProductRelease" [GExpr.var "a", GExpr.var "addrBase", GExpr.var "ppBase"] MapExpr.idM)
       = Circ.instantiate envD aenv (m + 5) env
         (relBody (.lit a) (.lit addrBase) (.lit ppBase)) from by
       obtain ⟨g, hg, hp, hb⟩ := envD_powerProductRelease_spec
@@ -979,7 +979,7 @@ theorem lookupPP_call_reads_logical_table (L : Nat → Nat)
     Circ.applyNat env
         (Circ.instantiate envD (lpArr (moebiusBlock a L)) (m + 9) env
           (Circ.call "lookupPP"
-            [aE, WE, addrBaseE, ppBaseE, posBaseE, posStrideE, tOffE])) fst
+            [aE, WE, addrBaseE, ppBaseE, posBaseE, posStrideE, tOffE] MapExpr.idM)) fst
         (posBase + posStride * jOut)
       = xor (fst (posBase + posStride * jOut))
           ((L (tOff + addrNat a (fun j => fst (addrBase + j)))).testBit jOut) := by
@@ -992,12 +992,12 @@ theorem lookupPP_call_reads_logical_table (L : Nat → Nat)
   -- FACTOR 1
   have hpp : ∀ S, S < 2 ^ a →
       Circ.applyNat env (Circ.instantiate envD aenv (m + 6 + 1) env
-        (Circ.call "powerProduct" [GExpr.lit a, .lit addrBase, .lit ppBase])) fst
+        (Circ.call "powerProduct" [GExpr.lit a, .lit addrBase, .lit ppBase] MapExpr.idM)) fst
           (ppBase + S) = ppAt a (fun j => fst (addrBase + j)) S :=
     hpp_after_powerProduct aenv (m + 6) env (.lit a) (.lit addrBase) (.lit ppBase)
       fst (by omega) hk hband hclean
   have hF : Circ.applyNat env (Circ.instantiate envD aenv (m + 6 + 1) env
-      (Circ.call "powerProduct" [GExpr.lit a, .lit addrBase, .lit ppBase])) fst w = fst w := by
+      (Circ.call "powerProduct" [GExpr.lit a, .lit addrBase, .lit ppBase] MapExpr.idM)) fst w = fst w := by
     rw [applyNat_instantiate_powerProduct aenv (m + 6) env (.lit a) (.lit addrBase)
       (.lit ppBase) fst (by omega)]
     exact ppBody_frame_within env a addrBase ppBase hk fst w (fun S hS => hdisj S jOut hS hjW)
@@ -1012,7 +1012,7 @@ theorem lookupPP_call_reads_logical_table (L : Nat → Nat)
     FormalRV.Shor.ProgramAdapters.Gidney2025.Inline.applyNat_instantiate_seq]
   -- FACTOR 3
   rw [show Circ.instantiate envD aenv (m + 6) env
-        (Circ.call "powerProductRelease" [GExpr.lit a, .lit addrBase, .lit ppBase])
+        (Circ.call "powerProductRelease" [GExpr.lit a, .lit addrBase, .lit ppBase] MapExpr.idM)
       = Circ.instantiate envD aenv (m + 5) env
         (relBody (.lit a) (.lit addrBase) (.lit ppBase)) from by
       obtain ⟨g', hg', hp', hb'⟩ := envD_powerProductRelease_spec
@@ -1031,24 +1031,29 @@ writes — including its COMPOUND row index `tOff + j·2^w1`, which is why §5h 
 arbitrary `GExpr` arguments rather than literals. -/
 
 /-- ★★★ **THE CALL-SITE ANCHOR.**  `gLoop1`'s frozen body, quoted.  `rfl`, so if the transcription
-changes the corollary below fails rather than silently describing a different call. -/
+changes the corollary below fails rather than silently describing a different call.
+
+★ IT DID ITS JOB: this anchor broke when `gLoop1`'s address copy was narrowed to py:123's
+TRUNCATED slice, `min w1 (m − j·w1)` — written `w1 − (w1 − (m − j·w1))` because `GExpr` has no
+`min` and `.sub` is truncated `Nat` subtraction.  Both cascades carry the narrowed width; the
+`lookupPP` address width stays `w1` (the high address wires are clean scratch). -/
 theorem gLoop1_body_is_frozen :
     ((envD.filter (·.name == "gLoop1")).map (·.body)).headD Circ.skip
       = Circ.forRange "j" (.lit 0) (.var "W1")
           (Circ.seq
-            (Circ.call "cxCascade" [.var "w1", .lit 1,
-              .add (.var "expBase") (.mul (.var "j") (.var "w1")), .lit 1, .var "addrBase"])
+            (Circ.call "cxCascade" [.sub (.var "w1") (.sub (.var "w1") (.sub (.var "m") (.mul (.var "j") (.var "w1")))), .lit 1,
+              .add (.var "expBase") (.mul (.var "j") (.var "w1")), .lit 1, .var "addrBase"] MapExpr.idM)
             (Circ.seq
               (Circ.call "lookupPP"
                 [.var "w1", .var "D", .var "addrBase", .var "ppBase", .var "dlogBase", .lit 3,
-                 .add (.var "tOff") (.mul (.var "j") (.pow (.lit 2) (.var "w1")))])
+                 .add (.var "tOff") (.mul (.var "j") (.pow (.lit 2) (.var "w1")))] MapExpr.idM)
               (Circ.seq
-                (Circ.embed (.var "dlogBase") (Circ.call "gidneyAddNoCarry" [.var "D", .var "cb"]))
+                (Circ.embed (.var "dlogBase") (Circ.call "gidneyAddNoCarry" [.var "D", .var "cb"] MapExpr.idM))
                 (Circ.seq
-                  (Circ.call "mxDescending" [.var "D", .var "dlogBase", .lit 3])
-                  (Circ.call "cxCascade" [.var "w1", .lit 1,
+                  (Circ.call "mxDescending" [.var "D", .var "dlogBase", .lit 3] MapExpr.idM)
+                  (Circ.call "cxCascade" [.sub (.var "w1") (.sub (.var "w1") (.sub (.var "m") (.mul (.var "j") (.var "w1")))), .lit 1,
                     .add (.var "expBase") (.mul (.var "j") (.var "w1")), .lit 1,
-                    .var "addrBase"]))))) := rfl
+                    .var "addrBase"] MapExpr.idM))))) := rfl
 
 /-- `gLoop1`'s variable environment, at the names its own body reads. -/
 def gLoop1Env (w1 D addrBase ppBase dlogBase tOff j : Nat) : VarEnv :=
@@ -1076,7 +1081,7 @@ theorem gLoop1_lookupPP_reads_logical_table (L : Nat → Nat)
           (gLoop1Env w1 D addrBase ppBase dlogBase tOff j)
           (Circ.call "lookupPP"
             [.var "w1", .var "D", .var "addrBase", .var "ppBase", .var "dlogBase", .lit 3,
-             .add (.var "tOff") (.mul (.var "j") (.pow (.lit 2) (.var "w1")))])) fst
+             .add (.var "tOff") (.mul (.var "j") (.pow (.lit 2) (.var "w1")))] MapExpr.idM)) fst
         (dlogBase + 3 * jOut)
       = xor (fst (dlogBase + 3 * jOut))
           ((L (tOff + j * 2 ^ w1 + addrNat w1 (fun i => fst (addrBase + i)))).testBit jOut) :=
@@ -1097,7 +1102,7 @@ is a tripwire that fails if a site is added or removed. -/
 
 /-- Every `lookupPP` argument list a body contains, in order. -/
 def lookupPPCalls : Circ → List (List GExpr)
-  | .call n args => if n == "lookupPP" then [args] else []
+  | .call n args _ => if n == "lookupPP" then [args] else []
   | .seq a b => lookupPPCalls a ++ lookupPPCalls b
   | .ite _ a b => lookupPPCalls a ++ lookupPPCalls b
   | .cif _ b => lookupPPCalls b
@@ -1158,7 +1163,7 @@ theorem gLoop3Step_lookupPP_reads_logical_table (L : Nat → Nat)
           (gLoop3StepEnv w3 ell addrBase ppBase helpBase tOff)
           (Circ.call "lookupPP"
             [.mul (.lit 2) (.var "w3"), .add (.var "ell") (.lit 1), .var "addrBase", .var "ppBase",
-             .var "helpBase", .lit 3, .var "tOff"])) fst (helpBase + 3 * jOut)
+             .var "helpBase", .lit 3, .var "tOff"] MapExpr.idM)) fst (helpBase + 3 * jOut)
       = xor (fst (helpBase + 3 * jOut))
           ((L (tOff + addrNat (2 * w3) (fun i => fst (addrBase + i)))).testBit jOut) :=
   lookupPP_call_reads_logical_table L (2 * w3) (ell + 1) addrBase ppBase helpBase 3 tOff
@@ -1194,7 +1199,7 @@ theorem gLoop3_lookupPP_reads_logical_table (L : Nat → Nat)
           (gLoop3Env w3 ell addrBase ppBase resBase tOff)
           (Circ.call "lookupPP"
             [.mul (.lit 2) (.var "w3"), .add (.var "ell") (.lit 1), .var "addrBase", .var "ppBase",
-             .add (.var "resBase") (.lit 1), .lit 3, .var "tOff"])) fst (resBase + 1 + 3 * jOut)
+             .add (.var "resBase") (.lit 1), .lit 3, .var "tOff"] MapExpr.idM)) fst (resBase + 1 + 3 * jOut)
       = xor (fst (resBase + 1 + 3 * jOut))
           ((L (tOff + addrNat (2 * w3) (fun i => fst (addrBase + i)))).testBit jOut) :=
   lookupPP_call_reads_logical_table L (2 * w3) (ell + 1) addrBase ppBase (resBase + 1) 3 tOff
@@ -1237,7 +1242,7 @@ theorem gLoop4Step_lookupPP_reads_logical_table (L : Nat → Nat)
           (gLoop4StepEnv w4 fw addrBase ppBase accBase tOff)
           (Circ.call "lookupPP"
             [.var "w4", .add (.var "f") (.lit 1), .var "addrBase", .var "ppBase", .var "accBase",
-             .lit 3, .var "tOff"])) fst (accBase + 3 * jOut)
+             .lit 3, .var "tOff"] MapExpr.idM)) fst (accBase + 3 * jOut)
       = xor (fst (accBase + 3 * jOut))
           ((L (tOff + addrNat w4 (fun i => fst (addrBase + i)))).testBit jOut) :=
   lookupPP_call_reads_logical_table L w4 (fw + 1) addrBase ppBase accBase 3 tOff
@@ -1309,7 +1314,7 @@ so `Inline.cxCascadeBody_target_value` and `_frame` apply to it unchanged. -/
 theorem applyNat_instantiate_cxCascade (aenv : ArrEnv) (fuel : Nat) (env : VarEnv)
     (nE cSE cBE tSE tBE : GExpr) (f : Nat → Bool) (hfuel : 1 < fuel) :
     Circ.applyNat env (Circ.instantiate envD aenv (fuel + 1) env
-        (Circ.call "cxCascade" [nE, cSE, cBE, tSE, tBE])) f
+        (Circ.call "cxCascade" [nE, cSE, cBE, tSE, tBE] MapExpr.idM)) f
       = Circ.applyNat
           [("n", nE.eval env aenv), ("cStride", cSE.eval env aenv), ("cBase", cBE.eval env aenv),
            ("tStride", tSE.eval env aenv), ("tBase", tBE.eval env aenv)]
@@ -1329,7 +1334,7 @@ theorem gLoop1_cxCascade_loads_window (aenv : ArrEnv) (fuel : Nat) (env : VarEnv
     (i : Nat) (hi : i < w1) :
     Circ.applyNat env (Circ.instantiate envD aenv (fuel + 1) env
         (Circ.call "cxCascade"
-          [.lit w1, .lit 1, .lit (expBase + j * w1), .lit 1, .lit addrBase])) f (addrBase + 1 * i)
+          [.lit w1, .lit 1, .lit (expBase + j * w1), .lit 1, .lit addrBase] MapExpr.idM)) f (addrBase + 1 * i)
       = xor (f (addrBase + 1 * i)) (f (expBase + j * w1 + 1 * i)) := by
   rw [applyNat_instantiate_cxCascade aenv fuel env _ _ _ _ _ f hfuel]
   exact FormalRV.Shor.ProgramAdapters.Gidney2025.Inline.cxCascadeBody_target_value
@@ -1342,7 +1347,7 @@ theorem gLoop1_cxCascade_frame (aenv : ArrEnv) (fuel : Nat) (env : VarEnv)
     (p : Nat) (hp : ∀ i, i < w1 → p ≠ addrBase + 1 * i) :
     Circ.applyNat env (Circ.instantiate envD aenv (fuel + 1) env
         (Circ.call "cxCascade"
-          [.lit w1, .lit 1, .lit (expBase + j * w1), .lit 1, .lit addrBase])) f p = f p := by
+          [.lit w1, .lit 1, .lit (expBase + j * w1), .lit 1, .lit addrBase] MapExpr.idM)) f p = f p := by
   rw [applyNat_instantiate_cxCascade aenv fuel env _ _ _ _ _ f hfuel]
   exact FormalRV.Shor.ProgramAdapters.Gidney2025.Inline.cxCascadeBody_frame
     w1 1 (expBase + j * w1) 1 addrBase f p hp
@@ -1373,7 +1378,7 @@ theorem gLoop1_addr_bits_are_window (aenv : ArrEnv) (fuel : Nat) (env : VarEnv)
     (i : Nat) (hi : i < w1) :
     Circ.applyNat env (Circ.instantiate envD aenv (fuel + 1) env
         (Circ.call "cxCascade"
-          [.lit w1, .lit 1, .lit (expBase + j * w1), .lit 1, .lit addrBase])) f (addrBase + 1 * i)
+          [.lit w1, .lit 1, .lit (expBase + j * w1), .lit 1, .lit addrBase] MapExpr.idM)) f (addrBase + 1 * i)
       = (FormalRV.Shor.WindowedArith.window w1 e j).testBit i := by
   rw [gLoop1_cxCascade_loads_window aenv fuel env w1 expBase addrBase j f hfuel hdisj i hi,
     hclean i hi, Bool.false_xor,
@@ -1393,7 +1398,7 @@ theorem gLoop1_addr_decodes_to_window (aenv : ArrEnv) (fuel : Nat) (env : VarEnv
     addrNat w1 (fun i =>
         Circ.applyNat env (Circ.instantiate envD aenv (fuel + 1) env
           (Circ.call "cxCascade"
-            [.lit w1, .lit 1, .lit (expBase + j * w1), .lit 1, .lit addrBase])) f
+            [.lit w1, .lit 1, .lit (expBase + j * w1), .lit 1, .lit addrBase] MapExpr.idM)) f
           (addrBase + 1 * i))
       = FormalRV.Shor.WindowedArith.window w1 e j := by
   show FormalRV.BQAlgo.decodeReg (fun i => i) w1 _ = _
@@ -1454,17 +1459,17 @@ theorem cxCascade_lookupPP_prefix_reads_exponent_window (L : Nat → Nat)
     Circ.applyNat env (Circ.instantiate envD (lpArr (moebiusBlock w1 L)) (m + 10) env
         (Circ.seq
           (Circ.call "cxCascade"
-            [.lit w1, .lit 1, .lit (expBase + j * w1), .lit 1, .lit addrBase])
+            [.lit w1, .lit 1, .lit (expBase + j * w1), .lit 1, .lit addrBase] MapExpr.idM)
           (Circ.call "lookupPP"
             [.lit w1, .lit D, .lit addrBase, .lit ppBase, .lit dlogBase, .lit 3,
-             .lit (tOff + j * 2 ^ w1)]))) fst (dlogBase + 3 * jOut)
+             .lit (tOff + j * 2 ^ w1)] MapExpr.idM))) fst (dlogBase + 3 * jOut)
       = xor (fst (dlogBase + 3 * jOut))
           ((L (tOff + j * 2 ^ w1 + FormalRV.Shor.WindowedArith.window w1 e j)).testBit jOut) := by
   set aenv := lpArr (moebiusBlock w1 L) with haenv
   rw [FormalRV.Shor.ProgramAdapters.Gidney2025.Inline.applyNat_instantiate_seq]
   set f1 := Circ.applyNat env (Circ.instantiate envD aenv (m + 9) env
     (Circ.call "cxCascade"
-      [GExpr.lit w1, .lit 1, .lit (expBase + j * w1), .lit 1, .lit addrBase])) fst with hf1
+      [GExpr.lit w1, .lit 1, .lit (expBase + j * w1), .lit 1, .lit addrBase] MapExpr.idM)) fst with hf1
   -- the address load leaves the pp band clean …
   have hppClean1 : ∀ S, S < 2 ^ w1 → f1 (ppBase + S) = false := by
     intro S hS
@@ -1540,7 +1545,7 @@ for `stride > 0`).  That lemma does not exist yet and is NOT claimed here — se
 theorem denote_instantiate_mxDescending_clears_one (aenv : ArrEnv) (fuel : Nat) (env : VarEnv)
     (base stride : Nat) (s : (Nat → Bool) × (Nat → Bool)) :
     (Circ.denote env aenv (Circ.instantiate envD aenv (fuel + 6) env
-      (Circ.call "mxDescending" [.lit 1, .lit base, .lit stride])) s).1 base = false := by
+      (Circ.call "mxDescending" [.lit 1, .lit base, .lit stride] MapExpr.idM)) s).1 base = false := by
   obtain ⟨g, hg, hp, hb⟩ : ∃ g, envD.find "mxDescending" = some g
       ∧ g.params = ["W", "base", "stride"] ∧ g.body = bodyOf "mxDescending" := ⟨_, rfl, rfl, rfl⟩
   rw [FormalRV.Contract.CircIR.instantiate_call envD aenv (fuel + 5) env _ _ g hg, hp, hb,
@@ -1558,7 +1563,7 @@ def MxDescendingClearsBand : Prop :=
   ∀ (aenv : ArrEnv) (fuel : Nat) (env : VarEnv) (W base stride : Nat)
     (s : (Nat → Bool) × (Nat → Bool)), 0 < stride → ∀ t, t < W →
       (Circ.denote env aenv (Circ.instantiate envD aenv (fuel + 6) env
-        (Circ.call "mxDescending" [.lit W, .lit base, .lit stride])) s).1 (base + stride * t)
+        (Circ.call "mxDescending" [.lit W, .lit base, .lit stride] MapExpr.idM)) s).1 (base + stride * t)
         = false
 
 
@@ -1715,12 +1720,12 @@ release's write set contains `100`, `103`, `106` — precisely the wires §5m's 
 (`Circ.writeWires` names the MEASURED qubit, which is what disturbs a classical readout.) -/
 theorem gLoop1_release_writes_the_prefix_output :
     ((Circ.instantiate envD [] 6 []
-        (Circ.call "mxDescending" [.lit 3, .lit 100, .lit 3])).writeWires [] []).contains 100 = true
+        (Circ.call "mxDescending" [.lit 3, .lit 100, .lit 3] MapExpr.idM)).writeWires [] []).contains 100 = true
       ∧ ((Circ.instantiate envD [] 6 []
-          (Circ.call "mxDescending" [.lit 3, .lit 100, .lit 3])).writeWires [] []).contains 103
+          (Circ.call "mxDescending" [.lit 3, .lit 100, .lit 3] MapExpr.idM)).writeWires [] []).contains 103
             = true
       ∧ ((Circ.instantiate envD [] 6 []
-          (Circ.call "mxDescending" [.lit 3, .lit 100, .lit 3])).writeWires [] []).contains 106
+          (Circ.call "mxDescending" [.lit 3, .lit 100, .lit 3] MapExpr.idM)).writeWires [] []).contains 106
             = true := ⟨rfl, rfl, rfl⟩
 
 /-- **The paper's ACCUMULATOR lives on a DIFFERENT wire.**  On the stride-3 Gidney frame the read

@@ -113,8 +113,13 @@ theorem step_register_core (P Q thr v q : Nat) (hPQ : P = 2 * Q) (hQ : 0 < Q)
     omega
 
 /-- **★★★★ FOLD TRANSFER.**  If a readout intertwines a state-fold with a value-fold step by step,
-    it intertwines them wholesale. -/
-theorem foldl_transfer {S : Type} (F : S → Nat → S) (G : Nat → Nat → Nat) (r : S → Nat) :
+    it intertwines them wholesale.
+
+    ★ GENERALISED 2026-08-11 over the readout's CODOMAIN (`β`, was `Nat`).  The prime-loop lift in
+    `Audit/Gidney2025/EndToEndSemantics.lean` reads a PAIR `(Q_dlog, Q_result)`, so a `Nat`-valued
+    readout could not express it and a near-duplicate would have been added.  Every existing
+    consumer instantiates `β := Nat` and is unaffected. -/
+theorem foldl_transfer {S β : Type} (F : S → Nat → S) (G : β → Nat → β) (r : S → β) :
     ∀ (k : Nat), (∀ t s, t < k → r (F s t) = G (r s) t) →
       ∀ s, r ((List.range k).foldl F s) = (List.range k).foldl G (r s) := by
   intro k

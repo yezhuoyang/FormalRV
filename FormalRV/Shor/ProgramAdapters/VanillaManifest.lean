@@ -64,7 +64,7 @@ def circNodes : Circ → Nat
   | .measure q c => 1 + gexprNodes q + gexprNodes c
   | .cif c b => 1 + gexprNodes c + circNodes b
   | .prim _ args => 1 + (args.map gexprNodes).sum
-  | .call _ args => 1 + (args.map gexprNodes).sum
+  | .call _ args _ => 1 + (args.map gexprNodes).sum
   | .ctrl q b => 1 + gexprNodes q + circNodes b
   | .embed o b => 1 + gexprNodes o + circNodes b
   | .ite p a b => 1 + gpredNodes p + circNodes a + circNodes b
@@ -92,7 +92,7 @@ theorem shorProgram_pinned :
                         (GExpr.pow (GExpr.lit 2) FormalRV.Shor.Program.revIdx)) (GExpr.var "N")
                     , GExpr.mod (GExpr.pow (GExpr.var "ainv")
                         (GExpr.pow (GExpr.lit 2) FormalRV.Shor.Program.revIdx))
-                        (GExpr.var "N") ])))
+                        (GExpr.var "N") ] MapExpr.idM)))
           ⨾ Circ.prim "QFTinv" [GExpr.var "m"]
           ⨾ Circ.prim "measure_phase" [GExpr.var "m"]) := rfl
 

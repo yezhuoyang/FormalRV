@@ -71,8 +71,9 @@ open FormalRV.Shor.ProgramAdapters.CircGateBridge (applyNat_eq_of_toGate_eq)
 open FormalRV.Audit.Gidney2025.RealModexpPerWindow
   (copyWindowTo copyWindowTo_loads copyWindowTo_involutive)
 open FormalRV.Shor.ProgramAdapters.GE2021QROMForall (SegCfg SegPre SegLayoutOK)
-open FormalRV.Shor.ProgramAdapters.GE2021LookupAddFunctional (LaPre)
-open FormalRV.Shor.ProgramAdapters.GE2021RunwayCertificate (pieceCount)
+open FormalRV.Shor.ProgramAdapters.GE2021LookupAddFunctional (LaPre rwAddIdx)
+open FormalRV.Shor.ProgramAdapters.GE2021RunwayCertificate
+  (pieceCount rwAccBase rwAddBase relocContigDecode)
 open FormalRV.Arithmetic.ObliviousRunwayAdder.RunwayAdderFunctional (segBase)
 open FormalRV.Shor.RunwayWindowed.RunwayLayout (runwayAddendIdx)
 -- §11c's geometry vocabulary: the workspace bounds, the word-position family, and the LIBRARY bridge
@@ -229,22 +230,21 @@ theorem onePass_accumulates_of_windowInv
       ppHighE ctrlE base ctrl pos addrBase ancBase)
     (hstep : ∀ (t : DState) (k : Nat),
       WindowInv W d numWin pcg gSep q accTop ppTop ctrl pos addrBase ancBase addrVal t →
-      contiguousDecode gSep (pcg / gSep)
-          (fun i => (Circ.denote (("k", (0 : Nat) + k) :: rwEnvOf bits gSep (gSep + 1) q) aenv
+      relocContigDecode (gSep + 1) q (pcg / gSep)
+          (Circ.denote (("k", (0 : Nat) + k) :: rwEnvOf bits gSep (gSep + 1) q) aenv
             (windowBody
               (qromXE W posBase posStride segLen segStride addrBaseE ancBaseE tOffE dd ctrlE base)
-              WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE) t).1 (i + q))
-        = contiguousDecode gSep (pcg / gSep) (fun i => t.1 (i + q)) + word k) :
+              WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE tOffE) t).1
+        = relocContigDecode (gSep + 1) q (pcg / gSep) t.1 + word k) :
     ∀ (s : DState),
       WindowInv W d numWin pcg gSep q accTop ppTop ctrl pos addrBase ancBase addrVal s →
-      contiguousDecode gSep (pcg / gSep)
-          (fun i => (Circ.denote (rwEnvOf bits gSep (gSep + 1) q) aenv
+      relocContigDecode (gSep + 1) q (pcg / gSep)
+          (Circ.denote (rwEnvOf bits gSep (gSep + 1) q) aenv
             (mulAddFold numWinE
               (windowBody
                 (qromXE W posBase posStride segLen segStride addrBaseE ancBaseE tOffE dd ctrlE base)
-                WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE)) s).1
-            (i + q))
-        = contiguousDecode gSep (pcg / gSep) (fun i => s.1 (i + q))
+                WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE tOffE)) s).1
+        = relocContigDecode (gSep + 1) q (pcg / gSep) s.1
           + (((List.range (numWinE.eval (rwEnvOf bits gSep (gSep + 1) q) aenv)).map word).sum) :=
   mulAddFold_accumulates_inv (rwEnvOf bits gSep (gSep + 1) q) aenv numWinE _ gSep (pcg / gSep) q
     word (WindowInv W d numWin pcg gSep q accTop ppTop ctrl pos addrBase ancBase addrVal)
@@ -289,22 +289,21 @@ theorem onePass_accumulates_of_windowInv_lt
     (hstep : ∀ (t : DState) (k : Nat),
       k < numWinE.eval (rwEnvOf bits gSep (gSep + 1) q) aenv →
       WindowInv W d numWin pcg gSep q accTop ppTop ctrl pos addrBase ancBase addrVal t →
-      contiguousDecode gSep (pcg / gSep)
-          (fun i => (Circ.denote (("k", (0 : Nat) + k) :: rwEnvOf bits gSep (gSep + 1) q) aenv
+      relocContigDecode (gSep + 1) q (pcg / gSep)
+          (Circ.denote (("k", (0 : Nat) + k) :: rwEnvOf bits gSep (gSep + 1) q) aenv
             (windowBody
               (qromXE W posBase posStride segLen segStride addrBaseE ancBaseE tOffE dd ctrlE base)
-              WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE) t).1 (i + q))
-        = contiguousDecode gSep (pcg / gSep) (fun i => t.1 (i + q)) + word k) :
+              WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE tOffE) t).1
+        = relocContigDecode (gSep + 1) q (pcg / gSep) t.1 + word k) :
     ∀ (s : DState),
       WindowInv W d numWin pcg gSep q accTop ppTop ctrl pos addrBase ancBase addrVal s →
-      contiguousDecode gSep (pcg / gSep)
-          (fun i => (Circ.denote (rwEnvOf bits gSep (gSep + 1) q) aenv
+      relocContigDecode (gSep + 1) q (pcg / gSep)
+          (Circ.denote (rwEnvOf bits gSep (gSep + 1) q) aenv
             (mulAddFold numWinE
               (windowBody
                 (qromXE W posBase posStride segLen segStride addrBaseE ancBaseE tOffE dd ctrlE base)
-                WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE)) s).1
-            (i + q))
-        = contiguousDecode gSep (pcg / gSep) (fun i => s.1 (i + q))
+                WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE tOffE)) s).1
+        = relocContigDecode (gSep + 1) q (pcg / gSep) s.1
           + (((List.range (numWinE.eval (rwEnvOf bits gSep (gSep + 1) q) aenv)).map word).sum) :=
   GE2021FoldFunctional.mulAddFold_accumulates_inv_lt (rwEnvOf bits gSep (gSep + 1) q) aenv numWinE _
     gSep (pcg / gSep) q word
@@ -398,14 +397,18 @@ theorem increment_needs_addr_pinned :
 
 /-! ## §6. ★★★★★ THE LAYER BRIDGE — `LaPre` = LAYOUT ⊕ STATE, and `WindowInv` is the state half
 
-`hstep` needs `LaPre c bits gSep q` at every state the fold visits.  `LaPre` has TEN fields, one of
-which (`seg`) is `SegPre`'s eight — **17 leaf obligations** — and the useful observation is that they
-split cleanly in two:
+`hstep` needs `LaPre c bits gSep pieceLen q` at every state the fold visits.  `LaPre` has TWELVE
+fields, one of which (`seg`) is `SegPre`'s eight — **19 leaf obligations** — and the useful
+observation is that they split cleanly in two:
 
 | kind | fields |
 |---|---|
-| **LAYOUT** (13) — no `c.st` occurs | `gSep_pos`, `SegPre.{layout, anc_out, anc_addr, addr_out, ctrl_out, ctrl_anc}`, `pos_base`, `seg_stride`, `pos_stride`, `seg_len`, `w_le`, `anc_out_acc` |
+| **LAYOUT** (15) — no `c.st` occurs | `gSep_pos`, `SegPre.{layout, anc_out, anc_addr, addr_out, ctrl_out, ctrl_anc}`, `pos_base`, `seg_stride`, `pos_stride`, `seg_len`, `seg_fits`, `w_le`, `anc_out_acc`, `anc_out_add` |
 | **STATE** (4) — reads `c.st` | `SegPre.anc_clean`, `SegPre.word_clean`, `ctrl_set`, `high_clean` |
+
+⚠ The counts moved with the contiguous relayout (`LaPre` gained `seg_fits` and `anc_out_add`); the
+STATE half did not, which is the point — **the partition is stable under a layout change even though
+the layout half is not.**
 
 ★★★ **`WindowInv` supplies exactly the four state fields** — as `anc_clean`, `word_clean`,
 `ctrl_high`, `high_clean`.  That is not a coincidence: the fold invariant exists precisely to carry the
@@ -416,21 +419,40 @@ identification of the config with the invariant's parameters) ⇒ `LaPre`.  **Th
 two obligation layers is a partition of `LaPre`'s fields**, which is a much sharper statement of the
 relationship than "the fold needs the window's preconditions". -/
 
-/-- `LaPre` MINUS its four state fields — everything about the configuration's LAYOUT. -/
-structure CfgGeom (c : SegCfg) (bits gSep q : Nat) : Prop where
+/-- `LaPre` MINUS its four state fields — everything about the configuration's LAYOUT.
+
+⚠ **RE-KEYED BY THE CONTIGUOUS RELAYOUT, AND IT GREW A PARAMETER AND A FIELD.**  Four of the
+layout fields were the INTERLEAVED ones and are now the program's:
+
+| field | interleaved | contiguous |
+|---|---|---|
+| `pos_base` | `q + 2` | `q + pieceCount·pieceLen` (`estimate_costs.py:166`'s `reg_len`) |
+| `seg_stride` | `2·(gSep+1) + 1` | `pieceLen + 1` |
+| `pos_stride` | `2` | `1` — addend bits within a piece are ADJACENT |
+| `anc_out_acc` | `q + segBase gSep mm + o`, `o < 2·gSep+3` | `rwAccBase pieceLen q mm + o`, `o < pieceLen` |
+
+`pieceLen` is now a parameter (it was implicit in the `2·(gSep+1)+1` spelling), and `LaPre` split
+the old single accumulator-disjointness into TWO — the accumulator band `anc_out_acc` and the
+addend band `anc_out_add`, which under the interleaved layout were the same interval and under the
+contiguous one are `[q, q+pc·pieceLen)` and `[A, A+pc·(pieceLen+1))`.  `seg_fits` is `LaPre`'s
+replacement for the old hard-wired `pieceLen = gSep + 1`. -/
+structure CfgGeom (c : SegCfg) (bits gSep pieceLen q : Nat) : Prop where
   layout : SegLayoutOK c.W c.posStride c.segLen c.segStride
   anc_out : ∀ i j, i < c.d → j < c.W → c.ancBase + i ≠ c.pos j
   anc_addr : ∀ i i', i < c.d → i' < c.d → c.ancBase + i ≠ c.addrBase + i'
   addr_out : ∀ i j, i < c.d → j < c.W → c.addrBase + i ≠ c.pos j
   ctrl_out : ∀ j, j < c.W → c.ctrl ≠ c.pos j
   ctrl_anc : ∀ i, i < c.d → c.ctrl ≠ c.ancBase + i
-  pos_base : c.posBase = q + 2
-  seg_stride : c.segStride = 2 * (gSep + 1) + 1
-  pos_stride : c.posStride = 2
+  pos_base : c.posBase = q + pieceCount bits gSep * pieceLen
+  seg_stride : c.segStride = pieceLen + 1
+  pos_stride : c.posStride = 1
   seg_len : c.segLen = gSep
+  seg_fits : gSep + 1 ≤ pieceLen
   w_le : c.W ≤ pieceCount bits gSep * gSep
-  anc_out_acc : ∀ i mm o, i < c.d → mm < pieceCount bits gSep → o < 2 * gSep + 3 →
-    c.ancBase + i ≠ q + segBase gSep mm + o
+  anc_out_acc : ∀ i mm o, i < c.d → mm < pieceCount bits gSep → o < pieceLen →
+    c.ancBase + i ≠ rwAccBase pieceLen q mm + o
+  anc_out_add : ∀ i mm o, i < c.d → mm < pieceCount bits gSep → o ≤ pieceLen →
+    c.ancBase + i ≠ rwAddBase pieceLen (q + pieceCount bits gSep * pieceLen) mm + o
 
 /-- The identification of a window-`m` configuration with the fold invariant's parameters. -/
 structure CfgAt (c : SegCfg) (W d m ctrl : Nat) (pos : Nat → Nat)
@@ -455,13 +477,19 @@ structure CfgAt (c : SegCfg) (W d m ctrl : Nat) (pos : Nat → Nat)
 /-- **★★★★★ `WindowInv` SUPPLIES `LaPre`'s STATE HALF.**
 
 Layout in, invariant in, `LaPre` out.  This is the theorem `hstep` was blocked on, and it is the exact
-statement of how the fold-level and window-level obligation layers relate. -/
+statement of how the fold-level and window-level obligation layers relate.
+
+⚠ **STATED AT `pieceLen = gSep + 1`, and that is forced, not chosen.**  `WindowInv.high_clean` and
+`WindowInv.iter_ready` are themselves keyed at `gSep + 1` (`Fold/Invariant.lean:172-181`), so the
+state half this theorem transports simply does not exist at any other piece length.  `CfgGeom` is
+left parametric in `pieceLen` because its LAYOUT half does generalise — the asymmetry is real and is
+where the paper's `gpad > 1` would enter. -/
 theorem LaPre_of_WindowInv (c : SegCfg) (bits gSep q W d numWin pcg m accTop ppTop ctrl : Nat)
     (pos : Nat → Nat) (addrBase ancBase : Nat → Nat) (addrVal : Nat → Nat → Bool) (t : DState)
     (hg : 0 < gSep) (hm : m < numWin) (hpcg : pcg = pieceCount bits gSep * gSep)
-    (L : CfgGeom c bits gSep q) (K : CfgAt c W d m ctrl pos addrBase ancBase t)
+    (L : CfgGeom c bits gSep (gSep + 1) q) (K : CfgAt c W d m ctrl pos addrBase ancBase t)
     (I : WindowInv W d numWin pcg gSep q accTop ppTop ctrl pos addrBase ancBase addrVal t) :
-    LaPre c bits gSep q where
+    LaPre c bits gSep (gSep + 1) q where
   gSep_pos := hg
   seg :=
     { layout := L.layout
@@ -486,12 +514,19 @@ theorem LaPre_of_WindowInv (c : SegCfg) (bits gSep q W d numWin pcg m accTop ppT
   seg_stride := L.seg_stride
   pos_stride := L.pos_stride
   seg_len := L.seg_len
+  seg_fits := L.seg_fits
   w_le := L.w_le
   high_clean := by
     intro x hx hx2
     rw [K.st_eq]
+    -- ★ the SAME identification `WindowDict.pcg_div` makes elsewhere, here derived from `hpcg`
+    have hdiv : pcg / gSep = pieceCount bits gSep := pcg_div_of_pcg_eq bits gSep pcg hg hpcg
+    show t.1 (rwAddBase (gSep + 1) (q + pieceCount bits gSep * (gSep + 1)) (x / gSep) + x % gSep)
+      = false
+    rw [← hdiv]
     exact I.high_clean x (by rw [← K.W_eq]; exact hx) (by rw [hpcg]; exact hx2)
   anc_out_acc := L.anc_out_acc
+  anc_out_add := L.anc_out_add
 
 /-! ⚠ A theorem `laPre_state_fields_are_four : (4:Nat) = 4 ∧ (15:Nat) = 6 + 9` stood here and has been
 DELETED.  It mentioned neither `LaPre`, `SegPre` nor `WindowInv`, so it could not fail when a field
@@ -547,7 +582,7 @@ By `rfl`, so it also certifies that `srcBase`/`tgtBase` are the program's own su
 transcription of them. -/
 theorem mulAddFoldLoaded_is_library :
     ((FormalRV.Shor.Program.GE2021Paper.ge2021Gadgets.find "gMultiplyAddRwLoaded").map (·.body))
-      = some (mulAddFold (.var "numWin")
+      = some (mulAddFold (.var "numWinMul")
           (Circ.call "gLaRwAtLoaded"
             [ .var "wExp", .var "wMul", .var "W", .var "bits", .var "gSep", .var "pieceLen"
             , .add (.var "pBase")
@@ -557,9 +592,9 @@ theorem mulAddFoldLoaded_is_library :
                 (.mul (.mod (.add (.add (.var "m") (.var "pass")) (.lit 1)) (.lit 2))
                   (.sub (.var "wBase") (.var "pBase")))
             , .var "addrZone", .var "eBase", .var "eWin", .var "m", .var "k", .var "ctrl"
-            , .mul (.add (.mul (.add (.mul (.lit 2) (.var "m")) (.var "pass")) (.var "numWin"))
+            , .mul (.add (.mul (.add (.mul (.lit 2) (.var "m")) (.var "pass")) (.var "numWinMul"))
                 (.var "k")) (.var "tSize")
-            , .var "cb" ])) := rfl
+            , .var "cb" ] MapExpr.idM)) := rfl
 
 /-- ⚠★★★ **THE TWO ENCODINGS ARE *NOT* KNOWN TO CORRESPOND — and an earlier version of this section
 claimed they did.**
@@ -650,11 +685,11 @@ theorem gLaRwAtLoaded_is_loadUnload :
       = some (loadUnload
           (Circ.call "copyWindowTo"
             [ .var "wExp", .var "eBase", .var "eWin"
-            , loadedAddrE (.var "wExp") (.var "wMul") (.var "addrZone") (.var "k") ])
+            , loadedAddrE (.var "wExp") (.var "wMul") (.var "addrZone") (.var "k") ] MapExpr.idM)
           (Circ.call "copyWindowTo"
             [ .var "wMul", .var "srcBase", .var "k"
             , .add (loadedAddrE (.var "wExp") (.var "wMul") (.var "addrZone") (.var "k"))
-                (.var "wExp") ])
+                (.var "wExp") ] MapExpr.idM)
           (Circ.call "gLaRunwayAt"
             [ .add (.var "wExp") (.var "wMul"), .var "W", .var "bits", .var "gSep", .var "pieceLen"
             , loadedAddrE (.var "wExp") (.var "wMul") (.var "addrZone") (.var "k")
@@ -666,7 +701,7 @@ theorem gLaRwAtLoaded_is_loadUnload :
                   (.mul (.lit 2) (.add (.var "wExp") (.var "wMul"))))
                 (.pow (.lit 2) (.div (.add (.var "wExp") (.var "wMul")) (.lit 2)))
             -- ★ position 10: the accumulator base IS the pass target
-            , .var "tgtBase", .var "ctrl", .var "tOff", .var "cb" ])) := rfl
+            , .var "tgtBase", .var "ctrl", .var "tOff", .var "cb" ] MapExpr.idM)) := rfl
 
 /-- **★★★ THE LINK §4 WAS MISSING: the inner accumulator base is the pass TARGET.**
 
@@ -684,7 +719,7 @@ exhibited as non-`skip`. -/
 theorem loaded_wrapper_is_not_skip :
     (Circ.call "copyWindowTo"
       [ .var "wExp", .var "eBase", .var "eWin"
-      , loadedAddrE (.var "wExp") (.var "wMul") (.var "addrZone") (.var "k") ]) ≠ Circ.skip := by
+      , loadedAddrE (.var "wExp") (.var "wMul") (.var "addrZone") (.var "k") ] MapExpr.idM) ≠ Circ.skip := by
   intro h
   exact absurd h (by decide)
 
@@ -1047,14 +1082,21 @@ theorem ldLayout_works_at_both_passes :
 
 /-- **★★★ AND `iter_lt` — the obligation D3 showed FAILS at `19` — holds at `40`, at both passes.**
 
-`WindowGeom.iter_lt` asks `segBase gSep mm + q < addrBase` and
-`addendIdx (segBase gSep mm) gSep + q < addrBase` for every piece.  At `gSep = 3` the wires are
-`{0,9}` and `{8,17}` relative to `q`, so the largest is `q + 17`: `17 < 40` and `37 < 40`. -/
+`WindowGeom.iter_lt` asks that piece `mm`'s addend-block CARRY-IN
+`rwAddBase (gSep+1) A mm + (gSep+1)` and PAD `… + (gSep+1-1)` lie below `addrBase`, with
+`A = q + pieceCount·pieceLen`.  At `gSep = 3, q = 0` that is `A = 8` and the wires are
+`{11,12}` and `{16,17}`, so the largest is `17 < 40`; at `q = 20`, `A = 28` and the largest is
+`37 < 40`.
+
+⚠ **RE-KEYED BY THE CONTIGUOUS RELAYOUT.**  Was `segBase 3 mm + q` and
+`cuccaroAdder.addendIdx (segBase 3 mm) 3 + q` — the interleaved `{0,9}`/`{8,17}` families.  The
+second pass is still the binding one and still has the same two-wire slack, so
+`ldLayout_second_pass_slack_is_two` below is unaffected. -/
 theorem ldLayout_iter_lt_holds_at_both_passes :
-    (∀ mm < 2, segBase 3 mm + 0 < ldAddrBase 0
-      ∧ cuccaroAdder.addendIdx (segBase 3 mm) 3 + 0 < ldAddrBase 0)
-    ∧ (∀ mm < 2, segBase 3 mm + 20 < ldAddrBase 0
-      ∧ cuccaroAdder.addendIdx (segBase 3 mm) 3 + 20 < ldAddrBase 0) := by
+    (∀ mm < 2, rwAddBase (3 + 1) (0 + pieceCount 6 3 * (3 + 1)) mm + (3 + 1) < ldAddrBase 0
+      ∧ rwAddBase (3 + 1) (0 + pieceCount 6 3 * (3 + 1)) mm + (3 + 1 - 1) < ldAddrBase 0)
+    ∧ (∀ mm < 2, rwAddBase (3 + 1) (20 + pieceCount 6 3 * (3 + 1)) mm + (3 + 1) < ldAddrBase 0
+      ∧ rwAddBase (3 + 1) (20 + pieceCount 6 3 * (3 + 1)) mm + (3 + 1 - 1) < ldAddrBase 0) := by
   refine ⟨by decide, by decide⟩
 
 /-- ⚠★★ **AND IT IS TIGHT AT THE SECOND PASS.**  `accTop = 38` against `addrBase 0 = 40`: two wires.
@@ -1228,32 +1270,35 @@ theorem ldPpTop_abuts_next (j : Nat) (E : VarEnv) :
   omega
 
 /-- The word register lives entirely BELOW the address zone.  One fact, and it discharges
-`off_read_word` and `off_word` for every address-zone wire at every window. -/
-theorem ld_word_lt_addrZone_at (q : Nat) (hq : q ≤ 20) (jj : Nat) (h : jj < 5) :
-    posSeg (q + 2) 9 2 3 jj < 40 := by
-  -- ★★ REUSED at BOTH passes.  `pos_lt_addrBase` is stated at an arbitrary accumulator base, so the
-  -- second pass (`q = 20`) costs nothing extra: the word register ends at `q + 19 ≤ 39`, and the
-  -- loaded address zone starts at `40`.  This is exactly the two-wire slack
-  -- `ldLayout_second_pass_slack_is_two` records from the layout side.
-  have h19 : posSeg (q + 2) 9 2 3 jj < q + 19 :=
-    GE2021RunwayChainLayout.pos_lt_addrBase 5 3 4 q 2 jj (by decide) (by decide) (by decide) h
-  omega
+`off_read_word` and `off_word` for every address-zone wire at every window.
 
-/-- The first pass, as an instance — `q = 0`. -/
-theorem ld_word_lt_addrZone (jj : Nat) (h : jj < 5) : posSeg 2 9 2 3 jj < 40 := by
-  -- ★ REUSED, not re-proved.  `RunwayChain/Layout.pos_lt_addrBase` is this fact ∀-parameter and
-  -- `decide`-free, at the SHARPER bound `< 19` (the accumulator's top plus the guard wire); `19 ≤ 40`
-  -- is the only arithmetic left.  An audit found the `interval_cases` version was a fifth statement of
-  -- a lemma that already existed — and the reuse also removes the `w = 3` coincidence, since
-  -- `pos_lt_addrBase`'s hypotheses are about `gSep`/`pieceLen`, which the loaded family does carry.
-  have h19 : posSeg 2 9 2 3 jj < 19 :=
-    GE2021RunwayChainLayout.pos_lt_addrBase 5 3 4 0 2 jj (by decide) (by decide) (by decide) h
-  omega
+⚠ **RE-KEYED BY THE CONTIGUOUS RELAYOUT.**  The word family was `posSeg (q+2) 9 2 3`, i.e. the
+INTERLEAVED `{q+2, q+4, q+6, q+11, q+13}`; the shipped read writes `posSeg (q + pieceCount·pieceLen)
+(pieceLen+1) 1 gSep`, i.e. `{q+8, q+9, q+10, q+13, q+14}` at `q = 0`.  Both are below `40`, so the
+CONCLUSION is unchanged — which is exactly why this lemma kept passing about the wrong register.
+
+⚠ `RunwayChain/Layout.pos_lt_addrBase` can no longer be cited: it is itself stated at the
+interleaved `posSeg (qStart + 2) (2·pieceLen + 1) 2 gSep` and is now stale.  Left alone (it is
+outside this repair's blast radius) and REPORTED; the four-case arithmetic is done directly here. -/
+theorem ld_word_lt_addrZone_at (q : Nat) (hq : q ≤ 20) (jj : Nat) (h : jj < 5) :
+    posSeg (q + pieceCount 6 3 * 4) shipSegStride shipPosStride shipSegLen jj < 40 := by
+  show posSeg (q + 2 * 4) 5 1 3 jj < 40
+  simp only [posSeg]
+  interval_cases jj <;> omega
+
+/-- The first pass, as an instance — `q = 0`.  ★ This IS `shipPos`, definitionally: §0's word family
+is the loaded chain's word family, which is the point of there being no `ldPos`. -/
+theorem ld_word_lt_addrZone (jj : Nat) (h : jj < 5) :
+    posSeg shipPosBase shipSegStride shipPosStride shipSegLen jj < 40 := by
+  have := ld_word_lt_addrZone_at 0 (by omega) jj h
+  show posSeg shipPosBase shipSegStride shipPosStride shipSegLen jj < 40
+  exact this
 
 /-- The literal-argument instance of the LIBRARY bridge `wAt_eq_posSeg` — reused, not reproved. -/
 theorem ld_wAt_at (env : VarEnv) (aenv : ArrEnv) (a : Nat) (jj : Nat) :
-    wAt env aenv (.lit a) (.lit 2) (.lit 3) (.lit 9) jj = posSeg a 9 2 3 jj :=
-  wAt_eq_posSeg env aenv _ _ _ _ a 2 3 9 jj rfl rfl rfl rfl
+    wAt env aenv (.lit a) (.lit shipPosStride) (.lit shipSegLen) (.lit shipSegStride) jj
+      = posSeg a shipSegStride shipPosStride shipSegLen jj :=
+  wAt_eq_posSeg env aenv _ _ _ _ a shipPosStride shipSegLen shipSegStride jj rfl rfl rfl rfl
 
 /-- The accumulator's span, as a numeral `omega` can use: `pieceCount 6 3 * (2·4+1) = 18`. -/
 theorem ld_acc_span : pieceCount 6 3 * (2 * 4 + 1) = 18 := shipped_adder_bound.1
@@ -1265,8 +1310,9 @@ condition.  The release's two routes split on `n ≤ j` versus `n > j`, and `ldP
 upper route has no slack to lose: window `j`'s workspace stops exactly at `ldAddrBase (j+1)`. -/
 theorem ldWireFramed_addr (j n i : Nat) (hi : i < 3) (q : Nat) (hq : q ≤ 20) (aenv : ArrEnv)
     (tOffE : GExpr) :
-    WireFramed j 6 3 4 q aenv 5 (q + 2) 2 3 9
-      (.lit 5) (.lit (q + 2)) (.lit 2) (.lit 3) (.lit 9)
+    WireFramed j 6 3 4 q aenv 5 (q + pieceCount 6 3 * 4) shipPosStride shipSegLen shipSegStride
+      (.lit 5) (.lit (q + pieceCount 6 3 * 4)) (.lit shipPosStride) (.lit shipSegLen)
+      (.lit shipSegStride)
       (.lit 3) ldAddrBaseE ldAncBaseE tOffE ldPpLowE ldPpHighE 3 (.lit 900) 0
       (ldAddrBase n + i) where
   off_read_word := by
@@ -1302,8 +1348,9 @@ frame is FALSE there and the running window's ancillas go through §17's value r
 (`windowBody_preserves_own_anc_clean`).  `ld_own_ancilla_is_not_framed` records that. -/
 theorem ldWireFramed_anc (j n i : Nat) (hne : n ≠ j) (hi : i < 3) (q : Nat) (hq : q ≤ 20)
     (aenv : ArrEnv) (tOffE : GExpr) :
-    WireFramed j 6 3 4 q aenv 5 (q + 2) 2 3 9
-      (.lit 5) (.lit (q + 2)) (.lit 2) (.lit 3) (.lit 9)
+    WireFramed j 6 3 4 q aenv 5 (q + pieceCount 6 3 * 4) shipPosStride shipSegLen shipSegStride
+      (.lit 5) (.lit (q + pieceCount 6 3 * 4)) (.lit shipPosStride) (.lit shipSegLen)
+      (.lit shipSegStride)
       (.lit 3) ldAddrBaseE ldAncBaseE tOffE ldPpLowE ldPpHighE 3 (.lit 900) 0
       (ldAncBase n + i) where
   off_read_word := by
@@ -1347,8 +1394,9 @@ GENERALISATION from it ("so it fails for all large `j`") was invented, and the t
 propagated into three downstream statements before an audit asked. -/
 theorem ldWireFramed_ctrl (j : Nat) (hj : j ≠ 71) (q : Nat) (hq : q ≤ 20) (aenv : ArrEnv)
     (tOffE : GExpr) :
-    WireFramed j 6 3 4 q aenv 5 (q + 2) 2 3 9
-      (.lit 5) (.lit (q + 2)) (.lit 2) (.lit 3) (.lit 9)
+    WireFramed j 6 3 4 q aenv 5 (q + pieceCount 6 3 * 4) shipPosStride shipSegLen shipSegStride
+      (.lit 5) (.lit (q + pieceCount 6 3 * 4)) (.lit shipPosStride) (.lit shipSegLen)
+      (.lit shipSegStride)
       (.lit 3) ldAddrBaseE ldAncBaseE tOffE ldPpLowE ldPpHighE 3 (.lit 900) 0 900 where
   off_read_word := by
     intro jj hjj
@@ -1440,8 +1488,13 @@ three citations.  **That is the payoff of having factored `WireFramed` out**: at
 `decide`; at symbolic `j` they are the only fields that need a real argument, and they were already
 done once. -/
 
-/-- The addend region's one out-of-word index, as a numeral: `runwayAddendIdx 3 0 5 = 15`. -/
-theorem ld_addend_idx : runwayAddendIdx 3 0 5 = 15 := shipped_high_clean_wire.1
+/-- The addend region's one out-of-word index, as a numeral.
+
+⚠ **RE-KEYED**: was `runwayAddendIdx 3 0 5 = 15`, the interleaved spelling.  The value `15` is
+UNCHANGED — the seam wire is the same qubit under both maps — so this is a case where only the
+spelling was stale, and `shipped_high_clean_wire` still supplies it verbatim. -/
+theorem ld_addend_idx : rwAddIdx (3 + 1) (0 + pieceCount 6 3 * (3 + 1)) 3 5 = 15 :=
+  shipped_high_clean_wire.1
 
 /-- The accumulator span in `WindowGeom`'s spelling (`2·(gSep+1)+1`) rather than `WireFramed`'s
 (`2·pieceLen+1`).  ⚠ The two are the same number by different routes and `rw` does not identify them —
@@ -1452,9 +1505,12 @@ theorem ld_acc_span' : pieceCount 6 3 * (2 * (3 + 1) + 1) = 18 := by decide
 shape as `ld_word_lt_addrZone`, and together those two lemmas are the entire content of `iter_anc`,
 `iter_lt` and `word_lt`: **one half-space separates the arithmetic registers from the lookup tree.** -/
 theorem ld_seg_lt_addrZone (mm : Nat) (hmm : mm < 2) :
-    segBase 3 mm + 0 < 40 ∧ cuccaroAdder.addendIdx (segBase 3 mm) 3 + 0 < 40 :=
+    rwAddBase (3 + 1) (0 + pieceCount 6 3 * (3 + 1)) mm + (3 + 1) < 40
+    ∧ rwAddBase (3 + 1) (0 + pieceCount 6 3 * (3 + 1)) mm + (3 + 1 - 1) < 40 :=
   -- ★ REUSED: this is `ldLayout_iter_lt_holds_at_both_passes`'s FIRST pass, 340 lines above, at
   -- `ldAddrBase 0 = 40`.  An audit found the `interval_cases` version was a duplicate of it.
+  -- ⚠ RE-KEYED with it: the guarded wires are the addend block's carry-in and pad
+  -- (`{11,12,16,17}`), not the interleaved `segBase`/`addendIdx` pair (`{0,9}` and `{8,17}`).
   ldLayout_iter_lt_holds_at_both_passes.1 mm hmm
 
 /-! ★★ **No `ldPos`.**  The loaded chain moves only the ADDRESS ZONE (`19 → 40`); the word register and
@@ -1463,10 +1519,16 @@ family and `shipped_WindowDict` transfers verbatim.  Minting a second copy would
 dictionary witness for a function that is definitionally the first one. -/
 
 /-- **★★★★ `AddendFramed` AT EVERY WINDOW.**  Only `x = 5` is in range (`Wc = 5 ≤ x < pcg = 6`), and
-`runwayAddendIdx 3 0 5 = 15` sits inside the accumulator — below every window's workspace. -/
+`rwAddIdx 4 8 3 5 = 15` sits inside the accumulator — below every window's workspace.
+
+⚠ **RE-KEYED BY THE CONTIGUOUS RELAYOUT — this was a SIXTH copy of the read's output layout.**
+The four layout arguments were the interleaved `posBase = 2, posStride = 2, segLen = 3,
+segStride = 9`; they are now §0's named `shipPosBase/shipPosStride/shipSegLen/shipSegStride`
+(`= 8, 1, 3, 5`), which is what `gLaRunwayAt` actually passes.  Named rather than retyped so that a
+seventh copy cannot drift. -/
 theorem ldAddendFramed (j : Nat) (aenv : ArrEnv) :
-    AddendFramed 6 3 0 5 6 aenv 5 2 2 3 9
-      (.lit 5) (.lit 2) (.lit 2) (.lit 3) (.lit 9)
+    AddendFramed 6 3 0 5 6 aenv 5 shipPosBase shipPosStride shipSegLen shipSegStride
+      (.lit 5) (.lit shipPosBase) (.lit shipPosStride) (.lit shipSegLen) (.lit shipSegStride)
       ldAncBaseE ldPpLowE ldPpHighE (("k", j) :: rwEnvOf 6 3 4 0) 3 where
   pcg_eq := by decide
   read_pos := by decide
@@ -1506,8 +1568,8 @@ geometry that is not ∀-window, it excludes exactly one index, and
 So the table offset is inert in the geometry *as a theorem*, not as my reading of the definitions —
 which is a better form of the same claim, and the reason the generalisation over `tOffE` was free. -/
 theorem ldWindowGeom (j : Nat) (hj : j ≠ 71) (aenv : ArrEnv) (tOffE : GExpr) :
-    WindowGeom j 6 3 0 5 3 2 6 j 3 aenv 2 2 3 9
-      (.lit 5) (.lit 2) (.lit 2) (.lit 3) (.lit 9)
+    WindowGeom j 6 3 0 5 3 2 6 j 3 aenv shipPosBase shipPosStride shipSegLen shipSegStride
+      (.lit 5) (.lit shipPosBase) (.lit shipPosStride) (.lit shipSegLen) (.lit shipSegStride)
       (.lit 3) ldAddrBaseE ldAncBaseE tOffE ldPpLowE ldPpHighE (.lit 900) 0 900
       shipPos ldAddrBase ldAncBase where
   W_at := rfl
@@ -1623,16 +1685,19 @@ geometry**: `WireFramed` never mentions it, and `WindowArgs`'s only condition on
 `aenv`-independent.  So §11c–§11g are now stated ∀ `aenv` and ∀ `tOffE` satisfying that one condition —
 strictly more general than the `.lit 0`/`[]` version, at the cost of threading two parameters. -/
 
-/-- The program's own table-slice offset for the loaded chain: `((2m + pass)·numWin + k)·tSize`. -/
+/-- The program's own table-slice offset for the loaded chain: `((2m + pass)·numWinMul + k)·tSize`.
+⚠ 2026-08-13: the stride is `numWinMul`, not `numWin` — see the parameter-split note at
+`GE2021Paper.lean:385`.  With `k < numWinMul` a stride of `numWin < numWinMul` ALIASES table slices
+across passes, so the stride had to move with the loop bound. -/
 def ldTOffE : GExpr :=
-  .mul (.add (.mul (.add (.mul (.lit 2) (.var "m")) (.var "pass")) (.var "numWin")) (.var "k"))
+  .mul (.add (.mul (.add (.mul (.lit 2) (.var "m")) (.var "pass")) (.var "numWinMul")) (.var "k"))
        (.var "tSize")
 
 /-- **★★★ …and it IS the frozen program's subterm, by `rfl`** — §7's anchor with the offset named, so
 `ldTOffE` is not a transcription of the program's expression but the expression itself. -/
 theorem ldTOffE_is_the_program_offset :
     ((FormalRV.Shor.Program.GE2021Paper.ge2021Gadgets.find "gMultiplyAddRwLoaded").map (·.body))
-      = some (mulAddFold (.var "numWin")
+      = some (mulAddFold (.var "numWinMul")
           (Circ.call "gLaRwAtLoaded"
             [ .var "wExp", .var "wMul", .var "W", .var "bits", .var "gSep", .var "pieceLen"
             , .add (.var "pBase")
@@ -1642,7 +1707,7 @@ theorem ldTOffE_is_the_program_offset :
                 (.mul (.mod (.add (.add (.var "m") (.var "pass")) (.lit 1)) (.lit 2))
                   (.sub (.var "wBase") (.var "pBase")))
             , .var "addrZone", .var "eBase", .var "eWin", .var "m", .var "k", .var "ctrl"
-            , ldTOffE, .var "cb" ])) := rfl
+            , ldTOffE, .var "cb" ] MapExpr.idM)) := rfl
 
 /-- ⚠★★★ **The offset really does move with the window** — it mentions `"k"`.  This is what `.lit 0`
 did not, and it is the sharpest form of D3's objection: the read's table SLICE, not just its address
@@ -1663,8 +1728,10 @@ theorem lit_zero_offset_is_window_independent :
 four statements is four chances to mistype one; naming it also makes the fold in §11g readable. -/
 def ldWindowBodyC (posBase : Nat) (tOffE : GExpr) : Circ :=
   windowBody
-    (qromXE 5 posBase 2 3 9 ldAddrBaseE ldAncBaseE tOffE 3 (.lit 900) 0)
-    (.lit 5) (.lit posBase) (.lit 2) (.lit 3) (.lit 9) (.lit 3) ldAddrBaseE ldPpLowE ldPpHighE
+    (qromXE 5 posBase shipPosStride shipSegLen shipSegStride ldAddrBaseE ldAncBaseE tOffE 3
+      (.lit 900) 0)
+    (.lit 5) (.lit posBase) (.lit shipPosStride) (.lit shipSegLen) (.lit shipSegStride)
+    (.lit 3) ldAddrBaseE ldPpLowE ldPpHighE tOffE
 
 /-- The loaded chain's per-window invariant, named once for the same reason. -/
 abbrev LdInv (addrVal : Nat → Nat → Bool) (s : DState) : Prop :=
@@ -1674,9 +1741,11 @@ theorem ldWindowBody_preserves_WindowInv (j : Nat) (hj : j ≠ 71) (aenv : ArrEn
     (hjt : "j" ∉ tOffE.freeVars []) (addrVal : Nat → Nat → Bool) (s : DState)
     (I : LdInv addrVal s) :
     LdInv addrVal
-      (Circ.denote (("k", j) :: rwEnvOf 6 3 (3 + 1) 0) aenv (ldWindowBodyC 2 tOffE) s) :=
-  windowBody_preserves_WindowInv j 6 3 0 5 3 2 6 j 3 18 64 900 0 aenv 2 2 3 9
-    (.lit 5) (.lit 2) (.lit 2) (.lit 3) (.lit 9) (.lit 3) ldAddrBaseE ldAncBaseE tOffE
+      (Circ.denote (("k", j) :: rwEnvOf 6 3 (3 + 1) 0) aenv (ldWindowBodyC shipPosBase tOffE) s) :=
+  windowBody_preserves_WindowInv j 6 3 0 5 3 2 6 j 3 18 64 900 0 aenv
+    shipPosBase shipPosStride shipSegLen shipSegStride
+    (.lit 5) (.lit shipPosBase) (.lit shipPosStride) (.lit shipSegLen) (.lit shipSegStride)
+    (.lit 3) ldAddrBaseE ldAncBaseE tOffE
     ldPpLowE ldPpHighE (.lit 900) shipPos ldAddrBase ldAncBase addrVal
     shipped_WindowDict (ldWindowArgs j 0 tOffE hjt) (ldWindowGeom j hj aenv tOffE) s I
 
@@ -1686,7 +1755,7 @@ theorem ldWindowBody_preserves_WindowInv (j : Nat) (hj : j ≠ 71) (aenv : ArrEn
 theorem ldWindowBody_preserves_WindowInv_at_program_offset (j : Nat) (hj : j ≠ 71) (aenv : ArrEnv)
     (addrVal : Nat → Nat → Bool) (s : DState) (I : LdInv addrVal s) :
     LdInv addrVal
-      (Circ.denote (("k", j) :: rwEnvOf 6 3 (3 + 1) 0) aenv (ldWindowBodyC 2 ldTOffE) s) :=
+      (Circ.denote (("k", j) :: rwEnvOf 6 3 (3 + 1) 0) aenv (ldWindowBodyC shipPosBase ldTOffE) s) :=
   ldWindowBody_preserves_WindowInv j hj aenv ldTOffE ldTOffE_is_j_free addrVal s I
 
 /-- ★ **And it applies at both windows the program runs.**  `numWin = 2`, so `ld_ctrl_bound_holds_at_shipped`
@@ -1695,7 +1764,7 @@ address blocks `ldWindowGeom_instances_are_disjoint` shows are distinct. -/
 theorem ldWindowBody_step_available_at_every_shipped_window (j : Nat) (hj : j < 2) (aenv : ArrEnv)
     (addrVal : Nat → Nat → Bool) (s : DState) (I : LdInv addrVal s) :
     LdInv addrVal
-      (Circ.denote (("k", j) :: rwEnvOf 6 3 (3 + 1) 0) aenv (ldWindowBodyC 2 ldTOffE) s) :=
+      (Circ.denote (("k", j) :: rwEnvOf 6 3 (3 + 1) 0) aenv (ldWindowBodyC shipPosBase ldTOffE) s) :=
   ldWindowBody_preserves_WindowInv_at_program_offset j
     (ld_ctrl_bound_holds_at_shipped j hj) aenv addrVal s I
 
@@ -1717,8 +1786,8 @@ theorem ldMulAddFold_preserves_WindowInv (aenv : ArrEnv) (addrVal : Nat → Nat 
     ∀ s, LdInv addrVal s →
       LdInv addrVal
         (Circ.denote (rwEnvOf 6 3 (3 + 1) 0) aenv
-          (mulAddFold (.lit 2) (ldWindowBodyC 2 ldTOffE)) s) := by
-  refine GE2021FoldWorkspace.mulAddFold_preserves_lt _ aenv (.lit 2) (ldWindowBodyC 2 ldTOffE) _ ?_
+          (mulAddFold (.lit 2) (ldWindowBodyC shipPosBase ldTOffE)) s) := by
+  refine GE2021FoldWorkspace.mulAddFold_preserves_lt _ aenv (.lit 2) (ldWindowBodyC shipPosBase ldTOffE) _ ?_
   intro s k hk hs
   have hk' : k < 2 := hk
   exact ldWindowBody_preserves_WindowInv_at_program_offset (0 + k) (by omega) aenv addrVal s hs
@@ -1758,17 +1827,28 @@ zone's `40`, and `off_acc` would be FALSE for every address wire.  `ld_second_pa
 records that the shipped `20` leaves exactly two wires of slack — the same two
 `ldLayout_second_pass_slack_is_two` found from the layout side. -/
 
-/-- Pass 1's word family: the read's own addend indices at the second accumulator, so `WindowDict`'s
-`pos_eq` is `rfl` rather than a `decide` over a transcribed list. -/
-def ldPos20 : Nat → Nat := fun j => runwayAddendIdx 3 20 j
+/-- Pass 1's addend-band origin, `A = q + pieceCount·pieceLen` at `q = 20`: `28`.
 
-/-- Pass 1's out-of-word addend index. -/
-theorem ld_addend_idx20 : runwayAddendIdx 3 20 5 = 35 := by decide
+⚠ **RE-KEYED BY THE CONTIGUOUS RELAYOUT** — was the interleaved `q + 2 = 22`. -/
+def ldPosBase20 : Nat := 20 + pieceCount 6 3 * 4
+
+/-- Pass 1's word family: the READ's own `posSeg` at pass 1's layout parameters, so `WindowDict`'s
+`pos_eq` is a real check on the layout rather than a definition unfolded.
+
+⚠ **RE-KEYED**: was `fun j => runwayAddendIdx 3 20 j`, which is both the interleaved family AND the
+`pos_eq` right-hand side written out — so `pos_eq` was `rfl` and checked nothing.  Deriving it from
+`posSeg` instead is the discipline §18 states for `shipPos`, and it now has to be PROVED. -/
+def ldPos20 : Nat → Nat :=
+  fun j => posSeg ldPosBase20 shipSegStride shipPosStride shipSegLen j
+
+/-- Pass 1's out-of-word addend index.  ⚠ RE-KEYED; the VALUE `35` is unchanged. -/
+theorem ld_addend_idx20 : rwAddIdx (3 + 1) (20 + pieceCount 6 3 * (3 + 1)) 3 5 = 35 := by decide
 
 /-- Pass 1's accumulator wires, below the address zone — `ld_seg_lt_addrZone`'s second-pass twin, and
 again `ldLayout_iter_lt_holds_at_both_passes` already had it. -/
 theorem ld_seg_lt_addrZone20 (mm : Nat) (hmm : mm < 2) :
-    segBase 3 mm + 20 < 40 ∧ cuccaroAdder.addendIdx (segBase 3 mm) 3 + 20 < 40 :=
+    rwAddBase (3 + 1) (20 + pieceCount 6 3 * (3 + 1)) mm + (3 + 1) < 40
+    ∧ rwAddBase (3 + 1) (20 + pieceCount 6 3 * (3 + 1)) mm + (3 + 1 - 1) < 40 :=
   ldLayout_iter_lt_holds_at_both_passes.2 mm hmm
 
 /-- ⚠★★ **`q ≤ 20` is TIGHT.**  At `q = 20` the accumulator ends at `38` against the address zone's
@@ -1777,20 +1857,24 @@ theorem ld_second_pass_bound_is_tight :
     20 + 18 < 40 ∧ ¬ (23 + 18 < 40) ∧ 40 - (20 + 18) = 2 := by
   refine ⟨by decide, by decide, by decide⟩
 
-/-- **★★★ THE DICTIONARY AT PASS 1.**  `accTop = 20 + 18 = 38`; `pos_eq` is `rfl` by construction. -/
+/-- **★★★ THE DICTIONARY AT PASS 1.**  `accTop = 20 + 18 = 38`.
+
+⚠ `pos_eq` was `fun _ _ => rfl` and is now a `decide`: `ldPos20` used to BE the right-hand side, so
+the field held by construction and checked nothing.  It now relates two independently-defined
+families — the read's `posSeg 28 5 1 3` and the adder's `rwAddIdx 4 28 3` — and can fail. -/
 theorem ldWindowDict20 : WindowDict 5 6 3 20 38 ldPos20 6 4 where
   gSep_pos := by decide
   pieceLen_eq := by decide
   pcg_eq := by decide
   pcg_div := by decide
-  pos_eq := fun _ _ => rfl
+  pos_eq := by decide
   accTop_eq := by decide
 
 /-- **★★★★ `AddendFramed` AT PASS 1.**  Only `x = 5` is in range, and `runwayAddendIdx 3 20 5 = 35`
 sits inside pass 1's accumulator `[20, 38)` — below every window's workspace. -/
 theorem ldAddendFramed20 (j : Nat) (aenv : ArrEnv) :
-    AddendFramed 6 3 20 5 6 aenv 5 22 2 3 9
-      (.lit 5) (.lit 22) (.lit 2) (.lit 3) (.lit 9)
+    AddendFramed 6 3 20 5 6 aenv 5 ldPosBase20 shipPosStride shipSegLen shipSegStride
+      (.lit 5) (.lit ldPosBase20) (.lit shipPosStride) (.lit shipSegLen) (.lit shipSegStride)
       ldAncBaseE ldPpLowE ldPpHighE (("k", j) :: rwEnvOf 6 3 4 20) 3 where
   pcg_eq := by decide
   read_pos := by decide
@@ -1817,8 +1901,8 @@ theorem ldAddendFramed20 (j : Nat) (aenv : ArrEnv) :
 /-- **★★★★★ THE WHOLE GEOMETRY BUNDLE AT PASS 1.**  Seventeen fields at `q = 20`, with the three
 `WireFramed` families cited from §11c at `q := 20` — unchanged, because they are now ∀-`q`. -/
 theorem ldWindowGeom20 (j : Nat) (hj : j ≠ 71) (aenv : ArrEnv) (tOffE : GExpr) :
-    WindowGeom j 6 3 20 5 3 2 6 j 3 aenv 22 2 3 9
-      (.lit 5) (.lit 22) (.lit 2) (.lit 3) (.lit 9)
+    WindowGeom j 6 3 20 5 3 2 6 j 3 aenv ldPosBase20 shipPosStride shipSegLen shipSegStride
+      (.lit 5) (.lit ldPosBase20) (.lit shipPosStride) (.lit shipSegLen) (.lit shipSegStride)
       (.lit 3) ldAddrBaseE ldAncBaseE tOffE ldPpLowE ldPpHighE (.lit 900) 0 900
       ldPos20 ldAddrBase ldAncBase where
   W_at := rfl
@@ -1855,7 +1939,8 @@ theorem ldWindowGeom20 (j : Nat) (hj : j ≠ 71) (aenv : ArrEnv) (tOffE : GExpr)
     -- ⚠ ASCRIBED: `ld_word_lt_addrZone_at 20` concludes about `posSeg (20 + 2) …`, and `ld_wAt_at`
     -- produces `posSeg 22 …`.  Defeq, NOT syntactically equal, so `omega` sees two atoms — the same
     -- trap as `gSep + 1` versus `4`.  The ascription unifies them.
-    have hw : posSeg 22 9 2 3 kk < 40 := ld_word_lt_addrZone_at 20 (by decide) kk hkk'
+    have hw : posSeg ldPosBase20 shipSegStride shipPosStride shipSegLen kk < 40 :=
+      ld_word_lt_addrZone_at 20 (by decide) kk hkk'
     omega
   addend := ldAddendFramed20 j aenv
   iter_word := by decide
@@ -1887,7 +1972,8 @@ theorem ldWindowGeom20 (j : Nat) (hj : j ≠ 71) (aenv : ArrEnv) (tOffE : GExpr)
     intro jj hjj
     have hjj' : jj < 5 := hjj
     rw [ld_wAt_at, ldAddrBaseE_at]
-    have hw : posSeg 22 9 2 3 jj < 40 := ld_word_lt_addrZone_at 20 (by decide) jj hjj'
+    have hw : posSeg ldPosBase20 shipSegStride shipPosStride shipSegLen jj < 40 :=
+      ld_word_lt_addrZone_at 20 (by decide) jj hjj'
     omega
   word_eqs := fun _ => ⟨rfl, rfl, rfl, rfl⟩
 
@@ -1901,9 +1987,11 @@ multiplication — the gap `ldLayout_works_at_both_passes` had left on the prese
 theorem ldWindowBody20_preserves_WindowInv (j : Nat) (hj : j ≠ 71) (aenv : ArrEnv)
     (addrVal : Nat → Nat → Bool) (s : DState) (I : LdInv20 addrVal s) :
     LdInv20 addrVal
-      (Circ.denote (("k", j) :: rwEnvOf 6 3 (3 + 1) 20) aenv (ldWindowBodyC 22 ldTOffE) s) :=
-  windowBody_preserves_WindowInv j 6 3 20 5 3 2 6 j 3 38 64 900 0 aenv 22 2 3 9
-    (.lit 5) (.lit 22) (.lit 2) (.lit 3) (.lit 9) (.lit 3) ldAddrBaseE ldAncBaseE ldTOffE
+      (Circ.denote (("k", j) :: rwEnvOf 6 3 (3 + 1) 20) aenv (ldWindowBodyC ldPosBase20 ldTOffE) s) :=
+  windowBody_preserves_WindowInv j 6 3 20 5 3 2 6 j 3 38 64 900 0 aenv
+    ldPosBase20 shipPosStride shipSegLen shipSegStride
+    (.lit 5) (.lit ldPosBase20) (.lit shipPosStride) (.lit shipSegLen) (.lit shipSegStride)
+    (.lit 3) ldAddrBaseE ldAncBaseE ldTOffE
     ldPpLowE ldPpHighE (.lit 900) ldPos20 ldAddrBase ldAncBase addrVal
     ldWindowDict20 (ldWindowArgs j 20 ldTOffE ldTOffE_is_j_free)
     (ldWindowGeom20 j hj aenv ldTOffE) s I
@@ -1913,8 +2001,8 @@ theorem ldMulAddFold20_preserves_WindowInv (aenv : ArrEnv) (addrVal : Nat → Na
     ∀ s, LdInv20 addrVal s →
       LdInv20 addrVal
         (Circ.denote (rwEnvOf 6 3 (3 + 1) 20) aenv
-          (mulAddFold (.lit 2) (ldWindowBodyC 22 ldTOffE)) s) := by
-  refine GE2021FoldWorkspace.mulAddFold_preserves_lt _ aenv (.lit 2) (ldWindowBodyC 22 ldTOffE) _ ?_
+          (mulAddFold (.lit 2) (ldWindowBodyC ldPosBase20 ldTOffE)) s) := by
+  refine GE2021FoldWorkspace.mulAddFold_preserves_lt _ aenv (.lit 2) (ldWindowBodyC ldPosBase20 ldTOffE) _ ?_
   intro s k hk hs
   have hk' : k < 2 := hk
   exact ldWindowBody20_preserves_WindowInv (0 + k) (by omega) aenv addrVal s hs

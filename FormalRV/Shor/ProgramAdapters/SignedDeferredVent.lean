@@ -221,7 +221,10 @@ theorem interval_sign_is_load_bearing (m : Nat) (f : Nat → Bool) (hf : f m = t
 #guard g25Reach.filter isReleasePaired
         == ["powerProductRelease", "lookupPP", "ventPhaseup", "gLoop1", "gLoop3Step", "gLoop4Step",
             "gUnloop3Step", "gLoop3", "gLoop4", "gUnloop3"]
-#guard (g25Reach.filter isReleaseOnly).length == 18
+-- ⚠ 18 → 19 WHEN `gidneyModAddBackRec` ENTERED THE REACHABLE SET (41 → 42).  MEASURED, not
+--   assumed: the `isReleasePaired == 10` and `isVentOnly == 1` guards are UNCHANGED and still
+--   pass, and `SignedObligationRegistry` pins the measured class at 30, so 30 − 10 − 1 = 19.
+#guard (g25Reach.filter isReleaseOnly).length == 19
 
 #verify_clean DeferredVent.sign_cancels
 #verify_clean DeferredVent.cert_rel_determines

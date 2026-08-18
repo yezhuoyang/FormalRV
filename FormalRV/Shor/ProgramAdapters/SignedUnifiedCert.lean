@@ -163,7 +163,7 @@ structure GadgetObligation (dim : Nat) where
   /-- The certificate: circuit, operator, map, spec, and their proofs. -/
   cert : UCert dim
   /-- ★ the certified body IS the expanded CALL SITE — the object the program contains. -/
-  isCallSite : cert.body = Circ.expand envD fuel (Circ.call name args)
+  isCallSite : cert.body = Circ.expand envD fuel (Circ.call name args MapExpr.idM)
   /-- ★ ANTI-VACUITY: the spec is not about the empty set. -/
   preInhabited : ∃ f, cert.Pre f
   /-- ★ ANTI-VACUITY: the guarantee pins the output. -/
@@ -178,7 +178,7 @@ map, the guarantee holds and pins the output, the phase vanishes, and none of it
 theorem gadgetObligation_closes {dim : Nat} (G : GadgetObligation dim) :
     (∃ f, G.cert.Pre f)
       ∧ (∃ C : BaseCom dim,
-          (Circ.expand envD G.fuel (Circ.call G.name G.args)).toBaseCom [] dim G.cert.env 0 = some C
+          (Circ.expand envD G.fuel (Circ.call G.name G.args MapExpr.idM)).toBaseCom [] dim G.cert.env 0 = some C
             ∧ BranchOp C G.cert.A)
       ∧ BranchAction G.cert.A G.cert.s G.cert.map
       ∧ (∀ f, G.cert.Pre f → G.cert.Rel f (G.cert.map.pm f) ∧ G.cert.map.sg f = false) := by

@@ -139,6 +139,12 @@ reachable at all. -/
 noncomputable def idealReadRef (dim expWire a b : Nat) : BaseUCom dim :=
   FormalRV.SQIRPort.map_qubits (fun q => expWire + q) (idealReadRefCore a b)
 
+/-! ⚠★★★★★ **MOVED 2026-08-12 — the stage-5 SPECS now live in the single backbone file**
+`Audit/GidneyEkera2021/GE2021SpecBackbone` (Part A, stage 5): `Stage5_RealisesRef`,
+`Stage5_RefIsNotIdentity`, `Stage5_Fits`, `Stage5_BothBlocksNonEmpty`, `Stage5_BlockRespecting`
+and the aggregate `Stage5_ReadCertified`.  Only the reference UNITARY `idealReadRef` stays here —
+it is an OBJECT, not a spec.  ⇒ There is exactly one place to read a GE2021 spec. -/
+
 /-! ## §1c. THE FIT CONDITIONS — fields, not side remarks
 
 ⚠ `Circ.toBaseCom` emits gates with NO `< dim` check, and `uc_eval` is the ZERO MATRIX on an
@@ -146,12 +152,10 @@ ill-typed leaf.  So at an undersized `dim` BOTH sides of any `uc_eval` equation 
 and the statement says nothing.  The fit condition is therefore load-bearing and is carried as a
 field of every spec below. -/
 
-/-- The exponent register `[expWire, expWire + a + b)` fits inside the machine. -/
-def ReadFitsTheRegister (dim expWire a b : Nat) : Prop := expWire + (a + b) ≤ dim
+/-! The exponent register `[expWire, expWire + a + b)` fits inside the machine. -/
 
-/-- Both exponent blocks are non-empty.  ⚠ At `a = 0` or `b = 0` the inverse QFT on that block is
+/-! Both exponent blocks are non-empty.  ⚠ At `a = 0` or `b = 0` the inverse QFT on that block is
 the identity and the whole reference degenerates — the same `nExp = 0` trap `§2` records. -/
-def BothBlocksNonEmpty (a b : Nat) : Prop := 0 < a ∧ 0 < b
 
 /-! ## §1d. ⚠ THE RECONCILIATION WITH `P_phys`, NAMED RATHER THAN BURIED
 
@@ -235,15 +239,11 @@ def IQFTReferenceMovesAState (dim expWire nExp : Nat) : Prop :=
   ∃ rho : DensityMat dim,
     BaseCom.c_eval (Com.embedU (shiftedIQFT dim expWire nExp)) rho ≠ rho
 
-/-- **SPEC — THE LADDER NEVER CROSSES THE `nA` REGISTER BOUNDARY.**
+/-! **SPEC — THE LADDER NEVER CROSSES THE `nA` REGISTER BOUNDARY.**
 
 Group `m`'s ladder starts at `(m·wExp / nA)·nA`, so every phase it applies has both wires inside the
 same `nA`-block.  Stated on the SCHEDULE (pure arithmetic), so it survives any change to how the
 unitary identification is carried out. -/
-def IQFTStageBlockRespecting (wExp numMults nA : Nat) : Prop :=
-  ∀ m i t, m < numMults → i < wExp →
-    (m * wExp / nA) * nA ≤ t → t < m * wExp + i →
-      t / nA = (m * wExp + i) / nA
 
 /-- **SPEC (anti-vacuity, for the REFUTED syntactic form).**
 
@@ -254,54 +254,50 @@ def IQFTStageRulesOutIdentity (aenv : ArrEnv) (dim : Nat) (env : VarEnv)
     (expWire nExp : Nat) : Prop :=
   ¬ IQFTStageIsInverseQFT Circ.skip aenv dim env expWire nExp
 
-/-- ⚠ **SUPERSEDED AGGREGATE.**  Its `realisesInverseQFT` field is FALSE at the shipped stage
-(`§1b`), so this structure is UNINHABITED there.  Retained as the erratum's subject; new work must
-use `IdealReadCertified` below. -/
-structure IQFTStageCertified (stage : Circ) (aenv : ArrEnv) (dim : Nat) (env : VarEnv)
-    (expWire nExp wExp numMults nA : Nat) : Prop where
-  /-- the stage's CHANNEL is the inverse QFT's (the repaired, semantic form) -/
-  realisesInverseQFT : IQFTStageRealisesInverseQFT stage aenv dim env expWire nExp
-  /-- …and that reference is not the identity, so the field is not free -/
-  referenceMoves : IQFTReferenceIsNotIdentity dim expWire nExp
-  /-- and its ladder respects the `e1`/`e2` block boundary -/
-  blockRespecting : IQFTStageBlockRespecting wExp numMults nA
+/-! ⚠★★★★★ **`IQFTStageCertified` WAS DELETED (2026-08-12).**  It was UNINHABITED at the shipped
+stage — its `realisesInverseQFT` field is the refuted spec above — and the repo already redirected
+new work to `IdealReadCertified`.  A dead aggregate that a reader might mistake for the live one is
+exactly the confusion the single spec backbone
+(`Audit/GidneyEkera2021/GE2021SpecBackbone`) exists to remove.  The erratum it was the subject of is
+preserved: `IQFTStageIsInverseQFT` and `IQFTStageRealisesInverseQFT` above are still here, still
+refuted, still cited by `GadgetSpecLedger`. -/
 
 /-! ## §4. ★★★★★★ THE REPAIRED SPEC, against the reference the stage ACTUALLY realises -/
 
-/-- **SPEC — THE COHERENT READ STAGE REALISES `idealReadRef`.**
+/-! **SPEC — THE COHERENT READ STAGE REALISES `idealReadRef`.**
 
 Same semantic shape as `IQFTStageRealisesInverseQFT`, with the one thing that was wrong replaced:
 the reference is `(BR_a ⊗ BR_b) ∘ twoRegQFT a b`, relocated to `expWire`.  Both sides are still
 determined — the left by the shipped program, the right by a named unitary. -/
-def IdealReadRealisesRef (stage : Circ) (aenv : ArrEnv) (dim : Nat) (env : VarEnv)
-    (expWire a b : Nat) : Prop :=
-  ∃ c : BaseCom dim,
-    stage.toBaseCom aenv dim env 0 = some c
-    ∧ BaseCom.c_eval c = BaseCom.c_eval (Com.embedU (idealReadRef dim expWire a b))
 
-/-- **SPEC (anti-vacuity) — the corrected reference is not the identity channel.**
+/-! **SPEC (anti-vacuity) — the corrected reference is not the identity channel.**
 
 ⚠ Carries the SAME cost the first repair did, and for the same reason: `Circ.skip` lowers to
 `Com.cskip`, whose channel is `id`.  `BothBlocksNonEmpty` is what makes it discharge­able —
 at `a = 0` or `b = 0` the claim is FALSE, not merely open. -/
-def IdealReadRefIsNotIdentity (dim expWire a b : Nat) : Prop :=
-  BaseCom.c_eval (Com.embedU (idealReadRef dim expWire a b))
-    ≠ BaseCom.c_eval (Com.cskip : BaseCom dim)
 
-/-- **★ THE REPAIRED AGGREGATE.**  One field per obligation; every parameter pinned; every
+/-- **SPEC (consolidated) — THE CORRECTED REFERENCE MOVES AT LEAST ONE STATE.**
+
+The pointwise form of `IdealReadRefIsNotIdentity`, exactly as `IQFTReferenceMovesAState` (§2) is the
+pointwise form of `IQFTReferenceIsNotIdentity`.
+
+⚠ `PinnedSeam.reference_moves_iff_not_identity` does **not** cover this.  That theorem is stated
+about `shiftedIQFT` — the reference §1b REFUTES — not about `idealReadRef`.  The analogue for the
+repaired reference is `BlockComposition.idealReadRef_moves_iff_not_identity`.
+
+⚠ This obligation needs `BothBlocksNonEmpty`.  At `a = b = 0` the whole reference collapses to six
+`ID expWire` gates, so its channel IS the identity and this `Prop` is **FALSE**, not merely open —
+`BlockComposition.zero_width_ref_is_the_identity_channel` proves it, and
+`BlockComposition.zero_width_amplitude_is_one` records that the `(0,0)` route degenerates there too.
+
+⚠ The degeneracy is about `a + b = 0`, NOT about either block alone: at `a = 0 < b` the reference is
+a relocated `IQFT_b ⨾ BR_b`, which is not the identity.  The `0 < a` / `0 < b` the discharge carries
+come from `uc_eval_twoRegQFT_kron` and `bit_reversal_swaps_well_typed`, not from the arithmetic. -/
+def IdealReadRefMovesAState (dim expWire a b : Nat) : Prop :=
+  ∃ rho : DensityMat dim,
+    BaseCom.c_eval (Com.embedU (idealReadRef dim expWire a b)) rho ≠ rho
+
+/-! **★ THE REPAIRED AGGREGATE.**  One field per obligation; every parameter pinned; every
 degeneracy the numerics exposed carried as a field rather than a remark. -/
-structure IdealReadCertified (stage : Circ) (aenv : ArrEnv) (dim : Nat) (env : VarEnv)
-    (expWire a b wExp numMults nA : Nat) : Prop where
-  /-- the stage's CHANNEL is the CORRECTED reference's -/
-  realisesRef : IdealReadRealisesRef stage aenv dim env expWire a b
-  /-- …and that reference is not the identity channel -/
-  refIsNotIdentity : IdealReadRefIsNotIdentity dim expWire a b
-  /-- the exponent register fits — without this both sides can be the zero matrix -/
-  fits : ReadFitsTheRegister dim expWire a b
-  /-- both blocks are non-empty — without this the reference degenerates to the identity -/
-  nonEmpty : BothBlocksNonEmpty a b
-  /-- and its ladder respects the `e1`/`e2` block boundary, which is WHY the reference is
-      block-split rather than a single-register IQFT -/
-  blockRespecting : IQFTStageBlockRespecting wExp numMults nA
 
 end FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.IQFTStageSpec

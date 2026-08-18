@@ -21,7 +21,7 @@
   rewrite decides everything:
 
   * ⚠ **UNSATISFIABLE at `matchedS`** — at both named environments, because `matchedS.bits = 63` is
-    smaller than either program exponent base (`400` at `idealEnvG`, `1200` at `idealPhysEnvG`), and
+    smaller than either program exponent base (`400` at `idealEnvG`, `1400` at `idealPhysEnvG`), and
     `off` is a `Nat` (a lowering offset can only push the program's wires UP).
   * ★ **SATISFIABLE at `witnessS`** (`bits = 414`) against `idealEnvG`, and the offset is FORCED:
     `off = 414 − 400 = 14`.  §4 therefore ships
@@ -37,16 +37,19 @@
 
   ## WHY A SINGLE `off` CANNOT BE THE WIRE MAP
 
-  The program's layout is SPARSE (literal bases `0 / 200 / 400 / 900 / 1000 / 1100 / 1200 / 1300 /
-  1400`; the band widths §2 proves sum to `1036` live quantum wires at `idealPhysEnvG` — that TOTAL
-  is the validator's arithmetic, not a theorem here).  The pipeline's is PACKED:
+  The program's layout is SPARSE (literal bases `0 / 200 / 400 / 1100 / 1200 / 1300 / 1400 / 1500 /
+  1600`; the band widths §2 proves sum to `1190` live quantum wires at `idealPhysEnvG` — that TOTAL
+  is the validator's arithmetic, not a theorem here.  ⚠ Both lists moved on 2026-08-13: the address
+  zone is `numWinMul` strides, not `numWin`, so it is `616` wide and the upper bases had to clear
+  `400 + 616 = 1016`.)  The pipeline's is PACKED:
   `ctrl | addr | adder | y | exp | scratch` tiling `[0, fullDimM)` contiguously (§1, PROVED at every
   parameter point), with `fullDimM ≤ 107` at `matchedS` (validator).  A `toBaseCom` offset is a
   TRANSLATION; the required map is a PACKING.  §3 builds the packing as a named `wireMap` and proves
   the two places it must collapse:
 
   * the program's TWO coset registers (`pBase`, `wBase`) share the pipeline's ONE `y` register, and
-  * the program's `numWin` per-window address zones share the pipeline's ONE `2(wEmax+wMmax)` zone,
+  * the program's `numWinMul` per-window address zones share the pipeline's ONE `2(wEmax+wMmax)`
+    zone,
 
   hence `wireMap` is **NOT injective** (§3, exhibited on named wires), and that non-injectivity is
   the register-level content of the gap.  ⚠ That theorem is about the map §3 builds; the statement
@@ -172,9 +175,26 @@ three scratch blocks, `numMults · wExp` for the coherent exponent register. -/
 def progCosetWidth (V : VarEnv) : Nat :=
   cosetRegisterWidth (physEnvOf V "bits") (physEnvOf V "gSep") (physEnvOf V "pieceLen")
 
-/-- The program's address-zone width at `V` — `numWin` strides, one per window. -/
+/-- The program's address-zone width at `V` — one stride per window the CIRCUIT indexes.
+
+⚠★★★★★★ **THIS READ `numWin` UNTIL 2026-08-13, AND THAT WAS WRONG AT THE SHIPPED ENVIRONMENT.**
+
+The window index that reaches the address expression is the bound variable of
+`gMultiplyAddRwLoaded`'s body, `forRange "k" 0 (v "numWinMul")` (`GE2021Paper.lean:412`), passed as
+`gLaRwAtLoaded`'s `k` (`GE2021Paper.lean:415`); `gLaRwAtLoaded` bases window `k` at
+`addrZone + k · addrWindowStride` (`GE2021Paper.lean:376-383`).  So the emitted zone is `numWinMul`
+strides.  `numWin` is not merely a different number — `MatchedEnvLayout` §5b proves the runway chain
+never reads it at all, so a width computed from `numWin` is computed from a variable the emitted
+circuit does not contain.
+
+⚠ MEASURED at `idealEnvG`, the SHIPPED environment (`Circ.wires` of
+`ge2021IdealQFTFullShorInst`): the instance touches `[40, 136)` — `numWinMul · stride = 8 · 12 = 96`
+wires — while the old `numWin`-sized width declared `[40, 64)`.  The 72 wires `64 … 135` therefore
+missed EVERY arm of `wireMap` below and fell through to the `pipeCtrlBase` fallback, i.e. they were
+identified with the program's `ctrl` wire `900`.  That is a mis-classification of real address
+qubits, not an instance of the documented `recBase`/`regBase` lossiness. -/
 def progAddrWidth (V : VarEnv) : Nat :=
-  addrZoneWidth (physEnvOf V "numWin") (physEnvOf V "wExp") (physEnvOf V "wMul")
+  addrZoneWidth (physEnvOf V "numWinMul") (physEnvOf V "wExp") (physEnvOf V "wMul")
 
 /-- The IDEAL-QFT program's exponent-register width at `V`: `numMults · wExp` (coherent, not
 recycled — `PhysLayoutEnv.idealPhysEnv_coherent_exponent_zone`). -/
@@ -185,27 +205,71 @@ checkable against them by hand. -/
 theorem shipped_program_bands :
     physEnvOf idealEnvG "pBase" = 0 ∧ progCosetWidth idealEnvG = 18
     ∧ physEnvOf idealEnvG "wBase" = 20
-    ∧ physEnvOf idealEnvG "addrZone" = 40 ∧ progAddrWidth idealEnvG = 24
+    ∧ physEnvOf idealEnvG "addrZone" = 40 ∧ progAddrWidth idealEnvG = 96
     ∧ physEnvOf idealEnvG "accBase" = 320 ∧ physEnvOf idealEnvG "addBase" = 340
     ∧ physEnvOf idealEnvG "expWire" = 400 ∧ progExpWidth idealEnvG = 6
     ∧ physEnvOf idealEnvG "recBase" = 500 ∧ physEnvOf idealEnvG "ctrl" = 900 := by
   refine ⟨rfl, ?_, rfl, rfl, ?_, rfl, rfl, rfl, rfl, rfl, rfl⟩
   · show cosetRegisterWidth 6 3 4 = 18; norm_num [cosetRegisterWidth]
+  · show addrZoneWidth 8 2 1 = 96; norm_num [addrZoneWidth, addrWindowStride]
+
+/-- ⚠★★★★★★ **THE SHIPPED ADDRESS BAND WAS A FOUR-FOLD UNDER-COUNT — AND THE LAYOUT SURVIVED IT
+ONLY BY HEADROOM.**  The negative control for the `numWin → numWinMul` repair above, stated at the
+shipped environment's own numbers.
+
+* the width the band USED to report, `addrZoneWidth numWin  = addrZoneWidth 2 2 1 = 24`;
+* the width the circuit EMITS,        `addrZoneWidth numWinMul = addrZoneWidth 8 2 1 = 96`;
+* they differ, so the old `progAddrWidth` was not a conservative bound but a wrong one;
+* the emitted zone `[40, 136)` nevertheless clears every LIVE band at `idealEnvG` —
+  `accBase = 320`, `addBase = 340`, `expWire = 400` — with `184` wires of slack.  ⇒ the shipped
+  PROGRAM has no wire collision; only the shipped WIRE MAP was wrong.
+* ⚠ ATTRIBUTION: the old `numWin`-sized guard cannot see a collision at all.  At the counterfactual
+  `numWinMul = 22` (same `addrZone`, same stride) the emitted zone reaches `304 > 300 = regBase`,
+  yet `addrZone + addrZoneWidth numWin … = 64 ≤ 300` still holds.  A guard that passes on both
+  sides of a collision is measuring the wrong variable. -/
+theorem shipped_address_band_was_undercounted_but_the_layout_has_headroom :
+    addrZoneWidth (physEnvOf idealEnvG "numWin") 2 1 = 24
+    ∧ addrZoneWidth (physEnvOf idealEnvG "numWinMul") 2 1 = 96
+    ∧ addrZoneWidth (physEnvOf idealEnvG "numWin") 2 1
+        ≠ addrZoneWidth (physEnvOf idealEnvG "numWinMul") 2 1
+    ∧ physEnvOf idealEnvG "addrZone" + progAddrWidth idealEnvG ≤ physEnvOf idealEnvG "accBase"
+    ∧ physEnvOf idealEnvG "addrZone" + progAddrWidth idealEnvG ≤ physEnvOf idealEnvG "addBase"
+    ∧ physEnvOf idealEnvG "addrZone" + progAddrWidth idealEnvG ≤ physEnvOf idealEnvG "expWire"
+    -- the attributable negative control: a counterfactual window count the OLD guard cannot see
+    ∧ ¬ (40 + addrZoneWidth 22 2 1 ≤ 300)
+    ∧ 40 + addrZoneWidth (physEnvOf idealEnvG "numWin") 2 1 ≤ 300 := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · show addrZoneWidth 2 2 1 = 24; norm_num [addrZoneWidth, addrWindowStride]
+  · show addrZoneWidth 8 2 1 = 96; norm_num [addrZoneWidth, addrWindowStride]
+  · show addrZoneWidth 2 2 1 ≠ addrZoneWidth 8 2 1
+    norm_num [addrZoneWidth, addrWindowStride]
+  · show (40 : Nat) + addrZoneWidth 8 2 1 ≤ 320; norm_num [addrZoneWidth, addrWindowStride]
+  · show (40 : Nat) + addrZoneWidth 8 2 1 ≤ 340; norm_num [addrZoneWidth, addrWindowStride]
+  · show (40 : Nat) + addrZoneWidth 8 2 1 ≤ 400; norm_num [addrZoneWidth, addrWindowStride]
+  · show ¬ ((40 : Nat) + addrZoneWidth 22 2 1 ≤ 300)
+    norm_num [addrZoneWidth, addrWindowStride]
+  · show (40 : Nat) + addrZoneWidth 2 2 1 ≤ 300; norm_num [addrZoneWidth, addrWindowStride]
 
 /-- **THE MATCHED ENVIRONMENT'S BANDS, AS LITERALS.**  The coset registers are `189` wires and the
-address zone `462`, so the live quantum footprint is `1036` wires — the number §3's width
-obstruction is about. -/
+address zone `616`, so the live quantum footprint is `1190` wires — the number §3's width
+obstruction is about.
+
+⚠★★★★★★ **RE-STATED 2026-08-13 WITH TRUE NUMBERS.**  The address zone was recorded as `462`
+(`numWin = 21` strides) and the upper bases as `900 / 1000 / 1100 / 1200 / 1300 / 1400`.  Both were
+wrong together: the emitted zone is `numWinMul = 28` strides — `616` wires, reaching `1016` — which
+overflowed the old `regBase = 900` by `116` wires and the old LIVE `accBase = 1000` by `16`.
+`Seam/MatchedEnvLayout` §3 re-spaced the upper bases (`1100 / 1200 / 1300 / 1400 / 1500 / 1600`) and
+records the old numbers as an attributable refutation; this theorem follows the environment. -/
 theorem matched_program_bands :
     physEnvOf idealPhysEnvG "pBase" = 0 ∧ progCosetWidth idealPhysEnvG = 189
     ∧ physEnvOf idealPhysEnvG "wBase" = 200
-    ∧ physEnvOf idealPhysEnvG "addrZone" = 400 ∧ progAddrWidth idealPhysEnvG = 462
-    ∧ physEnvOf idealPhysEnvG "accBase" = 1000 ∧ physEnvOf idealPhysEnvG "addBase" = 1100
-    ∧ physEnvOf idealPhysEnvG "expWire" = 1200 ∧ progExpWidth idealPhysEnvG = 6
-    ∧ physEnvOf idealPhysEnvG "recBase" = 1300 ∧ physEnvOf idealPhysEnvG "ctrl" = 1400 := by
+    ∧ physEnvOf idealPhysEnvG "addrZone" = 400 ∧ progAddrWidth idealPhysEnvG = 616
+    ∧ physEnvOf idealPhysEnvG "accBase" = 1200 ∧ physEnvOf idealPhysEnvG "addBase" = 1300
+    ∧ physEnvOf idealPhysEnvG "expWire" = 1400 ∧ progExpWidth idealPhysEnvG = 6
+    ∧ physEnvOf idealPhysEnvG "recBase" = 1500 ∧ physEnvOf idealPhysEnvG "ctrl" = 1600 := by
   refine ⟨rfl, ?_, rfl, rfl, ?_, rfl, rfl, rfl, rfl, rfl, rfl⟩
   · show cosetRegisterWidth 63 3 4 = 189; norm_num [cosetRegisterWidth]
-  · show addrZoneWidth 21 2 3 = 462; norm_num [addrZoneWidth, addrWindowStride]
+  · show addrZoneWidth 28 2 3 = 616; norm_num [addrZoneWidth, addrWindowStride]
 
 /-- **THE PROGRAM'S BANDS ARE PAIRWISE DISJOINT — REUSED, NOT RE-DERIVED.**
 
@@ -231,6 +295,8 @@ theorem matched_program_bands_disjoint :
    idealPhysEnv_layout_disjoint.2.2.2.2.2.1, idealPhysEnv_coherent_exponent_zone.1⟩
 
 #verify_clean FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.WireMap.shipped_program_bands
+#verify_clean
+  FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.WireMap.shipped_address_band_was_undercounted_but_the_layout_has_headroom
 #verify_clean FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.WireMap.matched_program_bands
 #verify_clean FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.WireMap.matched_program_bands_disjoint
 
@@ -457,9 +523,10 @@ theorem fit_is_unsatisfiable_at_matchedS_shipped_env
 
 /-- ⚠★★★★★★ **AND AT THE MATCHED ENVIRONMENT, WHERE IT IS WORSE.**
 
-`idealPhysEnvG`'s exponent base is `1200`, so re-basing the program to `bits = 63` makes the gap
-`1137` wires WIDER, not narrower.  ⇒ moving to `idealPhysEnvG` — the fix for the WIDTH FLOOR
-(`PhysLayoutEnv` §3c) — does NOT fix the wire map. -/
+`idealPhysEnvG`'s exponent base is `1400` (it was `1200` before the 2026-08-13 address-zone
+re-spacing), so re-basing the program to `bits = 63` makes the gap `1337` wires WIDER, not narrower.
+⇒ moving to `idealPhysEnvG` — the fix for the WIDTH FLOOR (`PhysLayoutEnv` §3c) — does NOT fix the
+wire map. -/
 theorem fit_is_unsatisfiable_at_matchedS_matched_env
     (wEmax wMmax cm rest ginv y_inv_inv off : Nat)
     (params : EHMulConcreteSideConditions matchedS wEmax wMmax cm rest ginv y_inv_inv) :
@@ -467,7 +534,7 @@ theorem fit_is_unsatisfiable_at_matchedS_matched_env
   intro hfit
   have h := (fit_forces_the_offset matchedS wEmax wMmax cm rest ginv y_inv_inv off _ params
     hfit).2.2
-  have he : physEnvOf idealPhysEnvG "expWire" = 1200 := rfl
+  have he : physEnvOf idealPhysEnvG "expWire" = 1400 := rfl
   have hb : matchedS.bits = 63 := rfl
   omega
 

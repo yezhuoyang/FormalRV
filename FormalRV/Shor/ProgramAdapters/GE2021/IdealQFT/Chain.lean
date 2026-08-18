@@ -362,7 +362,7 @@ ideal arm's inverse QFT is not interleaved.  (2) the exponent-window argument, p
 program recycle a single exponent slot; leaving it as `m` gives multiplication `m` its own group at
 `expWire + m·wExp + i`.  A spec omitting it would be satisfied by the recycled program. -/
 def IsUnpinnedMultFold (body : FormalRV.Shor.Program.GateLang.Circ) (numMults : FormalRV.Shor.Program.GateLang.GExpr) (args : List FormalRV.Shor.Program.GateLang.GExpr) : Prop :=
-  body = FormalRV.Shor.Program.GateLang.Circ.forRange "m" (.lit 0) numMults (FormalRV.Shor.Program.GateLang.Circ.call "gMultiplicationRwLoaded" args)
+  body = FormalRV.Shor.Program.GateLang.Circ.forRange "m" (.lit 0) numMults (FormalRV.Shor.Program.GateLang.Circ.call "gMultiplicationRwLoaded" args MapExpr.idM)
   ∧ args[10]? = some (FormalRV.Shor.Program.GateLang.GExpr.var "m")
 
 /-- **★ THE DISCRIMINATING CLAUSE** — the frozen modexp pins the same position to the literal `0`.
@@ -385,7 +385,7 @@ object was a cost ledger wearing an algorithm's name.  A fold spec that omits it
 apart. -/
 def IsIndexedGroupFold (body : FormalRV.Shor.Program.GateLang.Circ) (numGroups : FormalRV.Shor.Program.GateLang.GExpr) (callee : String)
     (args : List FormalRV.Shor.Program.GateLang.GExpr) (idxPos : Nat) : Prop :=
-  body = FormalRV.Shor.Program.GateLang.Circ.forRange "m" (.lit 0) numGroups (FormalRV.Shor.Program.GateLang.Circ.call callee args)
+  body = FormalRV.Shor.Program.GateLang.Circ.forRange "m" (.lit 0) numGroups (FormalRV.Shor.Program.GateLang.Circ.call callee args MapExpr.idM)
   ∧ args[idxPos]? = some (FormalRV.Shor.Program.GateLang.GExpr.var "m")
 
 /-- **★ NON-VACUITY** — a fold whose callee gets a LITERAL group index fails the index clause, and
@@ -393,7 +393,7 @@ that is exactly the degenerate object above. -/
 def IndexedGroupFoldRulesOutConstantIndex (numGroups : FormalRV.Shor.Program.GateLang.GExpr) (callee : String)
     (args : List FormalRV.Shor.Program.GateLang.GExpr) (idxPos : Nat) : Prop :=
   args[idxPos]? = some (FormalRV.Shor.Program.GateLang.GExpr.lit 0) →
-    ¬ IsIndexedGroupFold (FormalRV.Shor.Program.GateLang.Circ.forRange "m" (.lit 0) numGroups (FormalRV.Shor.Program.GateLang.Circ.call callee args))
+    ¬ IsIndexedGroupFold (FormalRV.Shor.Program.GateLang.Circ.forRange "m" (.lit 0) numGroups (FormalRV.Shor.Program.GateLang.Circ.call callee args MapExpr.idM))
         numGroups callee args idxPos
 
 /-- **SPEC — THE RUNWAY PREP'S THREE-STAGE SCHEDULE.**
@@ -438,7 +438,7 @@ def IsShiftAndAddFold (body : FormalRV.Shor.Program.GateLang.Circ) (bitsE cE src
   body = FormalRV.Shor.Program.GateLang.Circ.forRange "i" (.lit 0) bitsE
     (FormalRV.Shor.Program.GateLang.Circ.call "ctrlAddConst"
       [bitsE, .mod (.mul cE (.pow (.lit 2) (.var "i"))) (.pow (.lit 2) bitsE),
-       .add srcBaseE (.var "i"), accBaseE, addBaseE])
+       .add srcBaseE (.var "i"), accBaseE, addBaseE] MapExpr.idM)
 
 /-- **★ NON-VACUITY** — a fold whose control does NOT move with the loop fails it.  That degenerate
 shape would gate every partial product on the same wire, i.e. multiply by `0` or by `2^bits − 1`. -/
@@ -447,7 +447,7 @@ def ShiftAndAddRulesOutFixedControl (bitsE cE accBaseE addBaseE : FormalRV.Shor.
       (FormalRV.Shor.Program.GateLang.Circ.forRange "i" (.lit 0) bitsE
         (FormalRV.Shor.Program.GateLang.Circ.call "ctrlAddConst"
           [bitsE, .mod (.mul cE (.pow (.lit 2) (.var "i"))) (.pow (.lit 2) bitsE),
-           .var "srcBase", accBaseE, addBaseE]))
+           .var "srcBase", accBaseE, addBaseE] MapExpr.idM))
       bitsE cE (.var "srcBase") accBaseE addBaseE
 
 /-- **SPEC — COMPUTE ; SWAP ; UNCOMPUTE.** -/
@@ -479,14 +479,14 @@ This is GE2021's `w += p·k (mod N) ; p += w·(−k⁻¹) (mod N) ; swap(w,p)` w
 the relabelling. -/
 def IsTwoPassMultiplication (body : FormalRV.Shor.Program.GateLang.Circ) (callee : String) (args0 args1 : List FormalRV.Shor.Program.GateLang.GExpr)
     (passPos : Nat) : Prop :=
-  body = FormalRV.Shor.Program.GateLang.Circ.seq (FormalRV.Shor.Program.GateLang.Circ.call callee args0) (FormalRV.Shor.Program.GateLang.Circ.call callee args1)
+  body = FormalRV.Shor.Program.GateLang.Circ.seq (FormalRV.Shor.Program.GateLang.Circ.call callee args0 MapExpr.idM) (FormalRV.Shor.Program.GateLang.Circ.call callee args1 MapExpr.idM)
   ∧ args0[passPos]? = some (FormalRV.Shor.Program.GateLang.GExpr.lit 0) ∧ args1[passPos]? = some (FormalRV.Shor.Program.GateLang.GExpr.lit 1)
 
 /-- **★ NON-VACUITY** — two IDENTICAL passes fail it.  That degenerate shape would run the same
 scaled addition twice on the same register pair instead of trading them, so the second pass would
 not uncompute the first. -/
 def TwoPassRulesOutIdenticalPasses (callee : String) (args : List FormalRV.Shor.Program.GateLang.GExpr) (passPos : Nat) : Prop :=
-  ¬ IsTwoPassMultiplication (FormalRV.Shor.Program.GateLang.Circ.seq (FormalRV.Shor.Program.GateLang.Circ.call callee args) (FormalRV.Shor.Program.GateLang.Circ.call callee args))
+  ¬ IsTwoPassMultiplication (FormalRV.Shor.Program.GateLang.Circ.seq (FormalRV.Shor.Program.GateLang.Circ.call callee args MapExpr.idM) (FormalRV.Shor.Program.GateLang.Circ.call callee args MapExpr.idM))
       callee args args passPos
 
 /-- **SPEC — AN ALTERNATING SCALED ADDITION.**  A fold over the source's windows whose SOURCE and
@@ -497,7 +497,7 @@ adds a register to itself.  `SelectorsAreComplementary` is what makes that a sem
 than a syntactic coincidence. -/
 def IsAlternatingScaledAddition (body : FormalRV.Shor.Program.GateLang.Circ) (numWinE : FormalRV.Shor.Program.GateLang.GExpr) (callee : String)
     (args : List FormalRV.Shor.Program.GateLang.GExpr) (srcPos tgtPos : Nat) (parityE lowE spanE : FormalRV.Shor.Program.GateLang.GExpr) : Prop :=
-  body = FormalRV.Shor.Program.GateLang.Circ.forRange "k" (.lit 0) numWinE (FormalRV.Shor.Program.GateLang.Circ.call callee args)
+  body = FormalRV.Shor.Program.GateLang.Circ.forRange "k" (.lit 0) numWinE (FormalRV.Shor.Program.GateLang.Circ.call callee args MapExpr.idM)
   ∧ args[srcPos]? = some (.add lowE (.mul (.mod parityE (.lit 2)) spanE))
   ∧ args[tgtPos]? = some (.add lowE (.mul (.mod (.add parityE (.lit 1)) (.lit 2)) spanE))
 

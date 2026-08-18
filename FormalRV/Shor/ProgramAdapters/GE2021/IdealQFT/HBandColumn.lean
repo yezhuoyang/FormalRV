@@ -94,7 +94,7 @@ def cp : Circ :=
   Circ.instantiate GE2021IdealQFT.idealEnv GidneyPrograms.arrs 40 cpE
     (Circ.call "cosetPrepFromZero"
       [.var "bits", .var "cm", .var "N", .var "Ninv", .lit 1,
-       .var "regBase", .var "accBase", .var "addBase"])
+       .var "regBase", .var "accBase", .var "addBase"] MapExpr.idM)
 
 /-- The `H` band. -/ def cpHead : Circ := match cp with | .seq a _ => a | c => c
 /-- The `dFrag` body. -/ def cpTail : Circ := match cp with | .seq _ b => b | c => c
@@ -157,7 +157,7 @@ theorem cp_lowers : ∃ D : BaseCom 64, cp.toBaseCom GidneyPrograms.arrs 64 [] 0
 
 -- ⚠ THE EXPORT IS REAL. At fuel 0 `Circ.instantiate` is the identity and `cp` would still be a
 -- `.call`, which `toBaseCom` REFUSES — every claim above would then be about `none`.
-#guard match cp with | .call _ _ => false | _ => true
+#guard match cp with | .call _ _ _ => false | _ => true
 
 -- ⚠ THE BODY IS NOT `skip`. A width-0 or empty body would make the transport trivial.
 #guard cpTail ≠ Circ.skip
@@ -189,7 +189,7 @@ def cp0 : Circ :=
   Circ.instantiate GE2021IdealQFT.idealEnv GidneyPrograms.arrs 40 cpE
     (Circ.call "cosetPrepFromZero"
       [.var "bits", .var "cm", .var "N", .var "Ninv", .lit 0,
-       .var "regBase", .var "accBase", .var "addBase"])
+       .var "regBase", .var "accBase", .var "addBase"] MapExpr.idM)
 /-- Its `H` band. -/ def cp0Head : Circ := match cp0 with | .seq a _ => a | c => c
 /-- Its `dFrag` body. -/ def cp0Tail : Circ := match cp0 with | .seq _ b => b | c => c
 
@@ -231,7 +231,7 @@ def E34 : VarEnv := [("expWire",30),("numMults",2),("wExp",2),("ctrl",50)]
 /-- Stage 3: the exponent Hadamard band — `numMults·wExp = 4` wires. -/
 def s34Head : Circ :=
   Circ.instantiate GE2021IdealQFT.idealEnv GidneyPrograms.arrs 40 E34
-    (Circ.call "hadamards" [.var "expWire", .mul (.var "numMults") (.var "wExp")])
+    (Circ.call "hadamards" [.var "expWire", .mul (.var "numMults") (.var "wExp")] MapExpr.idM)
 /-- Stage 4: `X` on the control wire — a fragment leaf. -/
 def s34Tail : Circ := Circ.X (.var "ctrl")
 
@@ -266,7 +266,7 @@ theorem expBand_then_ctrlX_transports (f : Nat → Bool) :
 /-! ### §4c. ⚠ ANTI-VACUITY for §4 -/
 
 -- the stage-2 export is real, its body non-trivial, its band non-empty
-#guard match cp0 with | .call _ _ => false | _ => true
+#guard match cp0 with | .call _ _ _ => false | _ => true
 #guard cp0Tail ≠ Circ.skip
 #guard dFrag cp0Head = false
 -- the stage-3 band is FOUR wires, and the stage-4 leaf is not `skip`

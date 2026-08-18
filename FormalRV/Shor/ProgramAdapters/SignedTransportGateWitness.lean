@@ -141,7 +141,7 @@ argument `lookupPP` actually passes (`.var "ppBase"`), not at a wire of my choos
 theorem transport_powerProductRelease_carries_an_X_gate {dim : Nat}
     (aenv : ArrEnv) (env : VarEnv) (off : Nat) :
     ∃ x y : BaseCom dim,
-      ((Circ.call "powerProductRelease" powerProductRelease_at_lookupPP_args).expand1
+      ((Circ.call "powerProductRelease" powerProductRelease_at_lookupPP_args MapExpr.idM).expand1
           envD).toBaseCom aenv dim env off
         = some (Com.useq x (Com.useq y
             (Com.embedU (BaseUCom.X

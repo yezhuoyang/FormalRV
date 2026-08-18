@@ -70,7 +70,7 @@ That is why `basisDefined` / `classicalFree` / `ctrlFree` / `hasCall` are ∀-pa
 /-- GE2021's carry-runway adder, as the program actually ships it. -/
 def rwAdder : Circ :=
   Circ.expand FormalRV.Shor.Program.GE2021Paper.env 6
-    (.call "gRunwayAdd" [.var "bits", .var "gSep", .var "pieceLen", .var "q"])
+    (.call "gRunwayAdd" [.var "bits", .var "gSep", .var "pieceLen", .var "q"] MapExpr.idM)
 
 /-- The environment carrying the four parameters. -/
 def rwEnvOf (bits gSep pieceLen q : Nat) : VarEnv :=
@@ -79,18 +79,54 @@ def rwEnvOf (bits gSep pieceLen q : Nat) : VarEnv :=
 /-- `⌈bits / gSep⌉` — the number of carry-runway pieces. -/
 def pieceCount (bits gSep : Nat) : Nat := (bits + gSep - 1) / gSep
 
-/-- Piece `p`'s base expression, `q + p·(2·pieceLen+1)`. -/
-def rwBaseE : GExpr :=
-  .add (.var "q") (.mul (.var "p") (.add (.mul (.lit 2) (.var "pieceLen")) (.lit 1)))
-
-/-- The piece-loop bound expression, `(bits + gSep - 1) / gSep`. -/
+/-- The piece-loop bound expression, `(bits + gSep - 1) / gSep` — the piece COUNT. -/
 def rwHiE : GExpr :=
   .div (.sub (.add (.var "bits") (.var "gSep")) (.lit 1)) (.var "gSep")
 
-/-- **The shipped loop body IS the base-symbolic adder** — syntactically, at symbolic parameters.
-This is the step that `Equiv.cAdder` could not take. -/
+/-- Piece `p`'s ACCUMULATOR base, `q + p·pieceLen` — the contiguous band `[q, q+pieceCount·pieceLen)`
+is exactly `anc/estimate_costs.py:166`'s `reg_len`. -/
+def rwAccBaseE : GExpr :=
+  .add (.var "q") (.mul (.var "p") (.var "pieceLen"))
+
+/-- Piece `p`'s ADDEND base, `q + pieceCount·pieceLen + p·(pieceLen+1)`; its carry-in is the extra
+slot at `+pieceLen`. -/
+def rwAddBaseE : GExpr :=
+  .add (.add (.var "q") (.mul rwHiE (.var "pieceLen")))
+       (.mul (.var "p") (.add (.var "pieceLen") (.lit 1)))
+
+/-- AST `relocMajChain` body at SYMBOLIC width / accumulator / addend expressions. -/
+def cRelocMajBodyB (nE accE addE : GExpr) : Circ :=
+  .ite (.nonzero (.var "k"))
+    (.seq (.CX (.add addE (.var "k")) (.add accE (.var "k")))
+      (.seq (.CX (.add addE (.var "k")) (.add addE (.sub (.var "k") (.lit 1))))
+        (.CCX (.add addE (.sub (.var "k") (.lit 1))) (.add accE (.var "k"))
+              (.add addE (.var "k")))))
+    (.seq (.CX addE accE)
+      (.seq (.CX addE (.add addE nE)) (.CCX (.add addE nE) accE addE)))
+
+/-- AST `relocUmaChainRev` body at SYMBOLIC width / accumulator / addend expressions. -/
+def cRelocUmaBodyB (nE accE addE : GExpr) : Circ :=
+  .ite (.nonzero (.sub (.sub nE (.lit 1)) (.var "k")))
+    (.seq (.CCX (.add addE (.sub (.sub (.sub nE (.lit 1)) (.var "k")) (.lit 1)))
+                (.add accE (.sub (.sub nE (.lit 1)) (.var "k")))
+                (.add addE (.sub (.sub nE (.lit 1)) (.var "k"))))
+      (.seq (.CX (.add addE (.sub (.sub nE (.lit 1)) (.var "k")))
+                 (.add addE (.sub (.sub (.sub nE (.lit 1)) (.var "k")) (.lit 1))))
+        (.CX (.add addE (.sub (.sub (.sub nE (.lit 1)) (.var "k")) (.lit 1)))
+             (.add accE (.sub (.sub nE (.lit 1)) (.var "k"))))))
+    (.seq (.CCX (.add addE nE) accE addE)
+      (.seq (.CX addE (.add addE nE)) (.CX (.add addE nE) accE)))
+
+/-- **The base-symbolic RELOCATED Cuccaro adder**: contiguous accumulator, contiguous addend. -/
+def cRelocAdderB (nE accE addE : GExpr) : Circ :=
+  .forRange "k" (.lit 0) nE (cRelocMajBodyB nE accE addE)
+    ⨾ .forRange "k" (.lit 0) nE (cRelocUmaBodyB nE accE addE)
+
+/-- **The shipped loop body IS the base-symbolic RELOCATED adder** — syntactically, at symbolic
+parameters.  This is the step that `Equiv.cAdder` could not take. -/
 theorem rwAdder_eq :
-    rwAdder = .forRange "p" (.lit 0) rwHiE (cAdderB (.var "pieceLen") rwBaseE) := rfl
+    rwAdder = .forRange "p" (.lit 0) rwHiE
+                (cRelocAdderB (.var "pieceLen") rwAccBaseE rwAddBaseE) := rfl
 
 theorem rwHiE_eval (bits gSep pieceLen q : Nat) :
     rwHiE.eval (rwEnvOf bits gSep pieceLen q) = pieceCount bits gSep := rfl

@@ -60,17 +60,49 @@ theorem cAdderB_cost (env : VarEnv) (aenv : ArrEnv) (nE qE : GExpr) :
     (cost_forRangeH_const env aenv "k" (.lit 0) nE (cMajBodyB qE) cMajCost (fun _ => rfl))
     (cost_forRangeDown_const env aenv "k" nE (cUmaBodyB qE) cMajCost (fun _ => rfl))
 
-/-- **★ THE EXACT COST, AT EVERY PARAMETER.** -/
+/-! ## §2. THE RELOCATED LEAF — same count, on a branching body
+
+⚠ The three lemmas above are still TRUE and are still used by `cuccaroAdder` (live via
+`gLaAt` / `babbushLookupAdd`), but after the contiguous repair they no longer feed the runway.
+The runway's leaf is `cRelocAdderB`, whose MAJ/UMA bodies are `Circ.ite`s.
+
+★ WHY THE COUNT IS UNCHANGED, and it is a fact rather than a coincidence: BOTH branches of each
+`.ite` are `CX ; CX ; CCX`, and `Circ.costN?` on `.ite` (`GateLang.lean:1114`) picks a branch — so
+the per-trip cost is `cMajCost` in EVERY environment.  The trip counts also match: the interleaved
+pair was `forRangeH n` + `forRangeDown n`, the relocated pair is `forRange n` + `forRange n`, both
+`2n`.  Hence `rwPieceCost` survives verbatim and so do `gRunwayAdd_toff` / `gRunwayAdd_cliff`,
+statements AND proofs. -/
+
+theorem cRelocMajBodyB_cost (env : VarEnv) (aenv : ArrEnv) (nE accE addE : GExpr) :
+    (cRelocMajBodyB nE accE addE).costN? 0 env aenv = some cMajCost := by
+  show (if (GPred.nonzero (.var "k")).eval env aenv then _ else _) = _
+  cases (GPred.nonzero (GExpr.var "k")).eval env aenv <;> rfl
+
+theorem cRelocUmaBodyB_cost (env : VarEnv) (aenv : ArrEnv) (nE accE addE : GExpr) :
+    (cRelocUmaBodyB nE accE addE).costN? 0 env aenv = some cMajCost := by
+  show (if (GPred.nonzero (.sub (.sub nE (.lit 1)) (.var "k"))).eval env aenv then _ else _) = _
+  cases (GPred.nonzero (GExpr.sub (GExpr.sub nE (.lit 1)) (.var "k"))).eval env aenv <;> rfl
+
+theorem cRelocAdderB_cost (env : VarEnv) (aenv : ArrEnv) (nE accE addE : GExpr) :
+    (cRelocAdderB nE accE addE).costN? 0 env aenv = some (rwPieceCost (nE.eval env aenv)) :=
+  cost_seq env aenv _ _ _ _
+    (cost_forRange_const env aenv "k" (.lit 0) nE (cRelocMajBodyB nE accE addE) cMajCost
+      (fun k => cRelocMajBodyB_cost _ aenv nE accE addE))
+    (cost_forRange_const env aenv "k" (.lit 0) nE (cRelocUmaBodyB nE accE addE) cMajCost
+      (fun k => cRelocUmaBodyB_cost _ aenv nE accE addE))
+
+/-- **★ THE EXACT COST, AT EVERY PARAMETER.**  Statement UNCHANGED by the contiguous repair —
+only the leaf the proof descends into moved. -/
 theorem gRunwayAdd_cost (bits gSep pieceLen q : Nat) (aenv : ArrEnv) :
     rwAdder.cost? (rwEnvOf bits gSep pieceLen q) aenv
       = some (costScale (pieceCount bits gSep) (rwPieceCost pieceLen)) := by
   show rwAdder.costN? 0 _ _ = _
   rw [rwAdder_eq]
-  have hb : ∀ k, (cAdderB (.var "pieceLen") rwBaseE).costN? 0
+  have hb : ∀ k, (cRelocAdderB (.var "pieceLen") rwAccBaseE rwAddBaseE).costN? 0
       (("p", (GExpr.lit 0).eval (rwEnvOf bits gSep pieceLen q) aenv + k)
         :: rwEnvOf bits gSep pieceLen q) aenv = some (rwPieceCost pieceLen) := by
     intro k
-    rw [cAdderB_cost]
+    rw [cRelocAdderB_cost]
     rfl
   rw [cost_forRange_const _ aenv "p" (.lit 0) rwHiE _ (rwPieceCost pieceLen) hb]
   rfl
@@ -101,6 +133,9 @@ end FormalRV.Shor.ProgramAdapters.GE2021RunwayCertificate
 #verify_clean FormalRV.Shor.ProgramAdapters.GE2021RunwayCertificate.cMajBodyB_cost
 #verify_clean FormalRV.Shor.ProgramAdapters.GE2021RunwayCertificate.cUmaBodyB_cost
 #verify_clean FormalRV.Shor.ProgramAdapters.GE2021RunwayCertificate.cAdderB_cost
+#verify_clean FormalRV.Shor.ProgramAdapters.GE2021RunwayCertificate.cRelocMajBodyB_cost
+#verify_clean FormalRV.Shor.ProgramAdapters.GE2021RunwayCertificate.cRelocUmaBodyB_cost
+#verify_clean FormalRV.Shor.ProgramAdapters.GE2021RunwayCertificate.cRelocAdderB_cost
 #verify_clean FormalRV.Shor.ProgramAdapters.GE2021RunwayCertificate.gRunwayAdd_cost
 #verify_clean FormalRV.Shor.ProgramAdapters.GE2021RunwayCertificate.gRunwayAdd_toff
 #verify_clean FormalRV.Shor.ProgramAdapters.GE2021RunwayCertificate.gRunwayAdd_cliff

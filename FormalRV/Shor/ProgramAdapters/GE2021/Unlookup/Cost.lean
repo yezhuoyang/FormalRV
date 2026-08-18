@@ -435,22 +435,22 @@ theorem resetStage_toffFree (env : VarEnv) (aenv : ArrEnv)
         { cliff := 1 } (fun _ => rfl), by simp [costScale]⟩
 
 theorem flipStage_toffFree (env : VarEnv) (aenv : ArrEnv)
-    (WE posBaseE posStrideE segLenE segStrideE wE ppLowE ppHighE : GExpr) :
-    ToffFree env aenv (flipStage WE posBaseE posStrideE segLenE segStrideE wE ppLowE ppHighE) :=
+    (WE posBaseE posStrideE segLenE segStrideE wE ppLowE ppHighE tOffE : GExpr) :
+    ToffFree env aenv (flipStage WE posBaseE posStrideE segLenE segStrideE wE ppLowE ppHighE tOffE) :=
   toffFree_forRange env aenv "i" (.lit 0) WE _
     (fun k => toffFree_of_toff_zero (mpfBody_toff _ aenv _ _ _ _ _))
 
 /-- **★★★ THE COMPOSITE COUNT.**  `ge2021Unlookup` costs exactly its two power products'
 Toffolis; every other stage contributes none. -/
 theorem unlkAt_toff (env : VarEnv) (aenv : ArrEnv)
-    (WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE : GExpr) :
-    (((unlkAt WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE).costN?
+    (WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE tOffE : GExpr) :
+    (((unlkAt WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE tOffE).costN?
         0 env aenv).map (·.toff))
       = some ((2 ^ ((kLE wE).eval env aenv) - (kLE wE).eval env aenv - 1)
             + (2 ^ ((kHE wE).eval env aenv) - (kHE wE).eval env aenv - 1)) := by
   obtain ⟨m, hm, hm0⟩ := measStage_toffFree env aenv WE posBaseE posStrideE segLenE segStrideE
   obtain ⟨f, hf, hf0⟩ :=
-    flipStage_toffFree env aenv WE posBaseE posStrideE segLenE segStrideE wE ppLowE ppHighE
+    flipStage_toffFree env aenv WE posBaseE posStrideE segLenE segStrideE wE ppLowE ppHighE tOffE
   obtain ⟨r1, hr1, hr10⟩ := relBody_toffFree env aenv (kLE wE) addrBaseE ppLowE
   obtain ⟨r2, hr2, hr20⟩ := relBody_toffFree env aenv (kHE wE) (hiAddrE wE addrBaseE) ppHighE
   obtain ⟨z, hz, hz0⟩ := resetStage_toffFree env aenv WE posBaseE posStrideE segLenE segStrideE
@@ -478,9 +478,9 @@ theorem unlkAt_toff (env : VarEnv) (aenv : ArrEnv)
 /-- **★★★ THE REPO'S OWN `phaseupToff` FORMULA, PROVED** — previously a `#guard` at EIGHT tuples
 (`GE2021Paper.lean:617-623`), now a theorem at every `w`, on the shipped program. -/
 theorem unlkAt_toff_eq_phaseupToff (env : VarEnv) (aenv : ArrEnv)
-    (WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE : GExpr) (w : Nat)
+    (WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE tOffE : GExpr) (w : Nat)
     (hw : wE.eval env aenv = w) :
-    (((unlkAt WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE).costN?
+    (((unlkAt WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE tOffE).costN?
         0 env aenv).map (·.toff))
       = some (FormalRV.Shor.Program.GE2021Paper.phaseupToff w) := by
   rw [unlkAt_toff]

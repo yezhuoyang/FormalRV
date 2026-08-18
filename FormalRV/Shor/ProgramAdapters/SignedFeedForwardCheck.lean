@@ -101,11 +101,15 @@ def cifConds : Circ → List GExpr
   | _ => []
 
 -- ★★★★★★ TRIGGER 1 — the frozen program NEVER records to a slot other than the measured wire.
-#guard (measPairs unrolledGOnePrime).length == 19
+-- ⚠ 19 → 18 and 24 → 23 FROM THE `gidneyCompare` Z-BASIS REPAIR.  `Circ.mz q` is
+--   `measure q q ⨾ cif q (X q)`, so deleting one contributes BOTH a measurement and a `cif`.
+--   ★ The two TRIGGER checks below are unaffected and still empty — the repair removed a
+--   well-formed measure/cif pair, it did not introduce a slot/wire separation.
+#guard (measPairs unrolledGOnePrime).length == 18
 #guard ((measPairs unrolledGOnePrime).filter (fun p => p.1 != p.2)).isEmpty
 
 -- ★★★★★★ TRIGGER 2 — every `cif` reads a wire that IS measured somewhere.
-#guard (cifConds unrolledGOnePrime).length == 24
+#guard (cifConds unrolledGOnePrime).length == 23
 #guard ((cifConds unrolledGOnePrime).filter
     (fun c => !((measPairs unrolledGOnePrime).map (·.1)).contains c)).isEmpty
 
@@ -129,15 +133,19 @@ theorem the_checks_catch_a_separated_slot :
 
 /-! ## §3. ★ A THIRD RAIL ON THE MEASUREMENT COUNT -/
 
-/-- **★★★★★ THREE INDEPENDENT COUNTS AGREE ON 19.**
+/-- **★★★★★ THREE INDEPENDENT COUNTS AGREE ON 18.**
 
 `Circ.costN?`'s cost algebra, the previous module's `measSyn`, and this module's `measPairs` — three
-traversals written for different purposes — all give 19 measurements for the frozen program. -/
-theorem three_rails_agree_on_nineteen :
-    (measPairs unrolledGOnePrime).length = 19
-      ∧ measSyn unrolledGOnePrime = 19
+traversals written for different purposes — all give 18 measurements for the frozen program.
+
+⚠ All three moved together from 19 when the `gidneyCompare` Z-basis release was repaired.  That they
+agreed BEFORE and agree AFTER is the point: a single edit to a vocabulary gadget propagated through
+three independently-written traversals without desynchronising them. -/
+theorem three_rails_agree_on_eighteen :
+    (measPairs unrolledGOnePrime).length = 18
+      ∧ measSyn unrolledGOnePrime = 18
       ∧ ((Circ.expand envReady 7 (gOnePrime (GExpr.lit 0))).cost? tinyEnv tinyA).map Cost.meas
-        = some 19 := ⟨rfl, rfl, rfl⟩
+        = some 18 := ⟨rfl, rfl, rfl⟩
 
 /-! ## §4. ⚠ WHAT IS AND IS NOT ESTABLISHED -/
 
@@ -171,7 +179,7 @@ theorem still_no_contract :
 #verify_clean cif_conditions_on_a_wire
 #verify_clean neither_feedforward_trigger_fires
 #verify_clean the_checks_catch_a_separated_slot
-#verify_clean three_rails_agree_on_nineteen
+#verify_clean three_rails_agree_on_eighteen
 #verify_clean order_is_not_checked
 #verify_clean still_no_contract
 

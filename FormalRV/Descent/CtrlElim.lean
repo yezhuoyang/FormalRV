@@ -267,7 +267,7 @@ def Circ.ctrlOne (anc cw : GExpr) : Circ → Option Circ
   | .forRange v lo hi b  => (Circ.ctrlOne anc cw b).map (Circ.forRange v lo hi)
   | .forRangeH v lo hi b => (Circ.ctrlOne anc cw b).map (Circ.forRangeH v lo hi)
   | .forRangeDown v hi b => (Circ.ctrlOne anc cw b).map (Circ.forRangeDown v hi)
-  | .H _ | .Rz _ _ | .measure _ _ | .cif _ _ | .prim _ _ | .call _ _ | .inv _
+  | .H _ | .Rz _ _ | .measure _ _ | .cif _ _ | .prim _ _ | .call _ _ _ | .inv _
   | .ctrl _ _ | .embed _ _ => none
 
 /-! ### §2b. NUMERIC VALIDATION, BEFORE ANY PROOF.
@@ -1475,7 +1475,7 @@ theorem ctrlOne_cif_eq_none (anc cw c : GExpr) (b : Circ) :
 theorem ctrlOne_prim_eq_none (anc cw : GExpr) (n : String) (args : List GExpr) :
     Circ.ctrlOne anc cw (.prim n args) = none := rfl
 theorem ctrlOne_call_eq_none (anc cw : GExpr) (n : String) (args : List GExpr) :
-    Circ.ctrlOne anc cw (.call n args) = none := rfl
+    Circ.ctrlOne anc cw (.call n args MapExpr.idM) = none := rfl
 theorem ctrlOne_inv_eq_none (anc cw : GExpr) (b : Circ) :
     Circ.ctrlOne anc cw (.inv b) = none := rfl
 

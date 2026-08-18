@@ -74,7 +74,7 @@ theorem denote_erases_prim (env : VarEnv) (aenv : ArrEnv) (n : String) (args : L
 /-- **★★★★★★ THE WORST ONE.**  `denote` of an UNEXPANDED gadget call is the identity — so a theorem
     about `denote (call "gLoop2" args)` is a theorem about `skip`, whatever the gadget does. -/
 theorem denote_erases_call (env : VarEnv) (aenv : ArrEnv) (n : String) (args : List GExpr)
-    (s : (Nat → Bool) × (Nat → Bool)) : (Circ.call n args).denote env aenv s = s := rfl
+    (s : (Nat → Bool) × (Nat → Bool)) : (Circ.call n args MapExpr.idM).denote env aenv s = s := rfl
 
 theorem denote_erases_inv (env : VarEnv) (aenv : ArrEnv) (b : Circ)
     (s : (Nat → Bool) × (Nat → Bool)) : (Circ.inv b).denote env aenv s = s := rfl
@@ -84,7 +84,7 @@ theorem denote_erases_inv (env : VarEnv) (aenv : ArrEnv) (b : Circ)
     be discharged BEFORE any `denote` theorem is read as being about the program. -/
 theorem denote_call_collapses_to_skip (env : VarEnv) (aenv : ArrEnv) (n : String)
     (args : List GExpr) (s : (Nat → Bool) × (Nat → Bool)) :
-    (Circ.call n args).denote env aenv s = Circ.skip.denote env aenv s := rfl
+    (Circ.call n args MapExpr.idM).denote env aenv s = Circ.skip.denote env aenv s := rfl
 
 /-! ## §2. `denoteBlind` — all five, with FULL recursion -/
 
@@ -94,7 +94,7 @@ theorem denote_call_collapses_to_skip (env : VarEnv) (aenv : ArrEnv) (n : String
     ⚠ Unlike `Inline.hasH`, this does NOT rely on the circuit having been expanded first: `.call` is
     reported directly rather than falling into a catch-all. -/
 def denoteBlind : Circ → Bool
-  | .H _ | .Rz _ _ | .prim _ _ | .call _ _ => true
+  | .H _ | .Rz _ _ | .prim _ _ | .call _ _ _ => true
   | .inv _ => true
   | .cif _ b | .ctrl _ b | .embed _ b => denoteBlind b
   | .ite _ a b | .seq a b => denoteBlind a || denoteBlind b
@@ -106,7 +106,7 @@ theorem denoteBlind_fires :
     denoteBlind (Circ.H (.lit 0)) = true
   ∧ denoteBlind (Circ.Rz (.lit 0) (.lit 1)) = true
   ∧ denoteBlind (Circ.prim "QFT" []) = true
-  ∧ denoteBlind (Circ.call "f" []) = true
+  ∧ denoteBlind (Circ.call "f" [] MapExpr.idM) = true
   ∧ denoteBlind (Circ.inv Circ.skip) = true :=
   ⟨rfl, rfl, rfl, rfl, rfl⟩
 
@@ -124,7 +124,7 @@ theorem denoteBlind_is_not_constant :
 /-- ★★ **RECURSION IS REAL.**  A blind constructor buried under `embed`/`seq`/`forRange`/`cif` is
     still found — the failure mode `hasH`'s catch-all would have. -/
 theorem denoteBlind_recurses :
-    denoteBlind (Circ.embed (.lit 3) (Circ.seq Circ.skip (Circ.call "f" []))) = true
+    denoteBlind (Circ.embed (.lit 3) (Circ.seq Circ.skip (Circ.call "f" [] MapExpr.idM))) = true
   ∧ denoteBlind (Circ.forRange "k" (.lit 0) (.lit 4) (Circ.cif (.lit 0) (Circ.Rz (.lit 0) (.lit 1))))
       = true
   ∧ denoteBlind (Circ.ctrl (.lit 0) (Circ.inv (Circ.X (.lit 1)))) = true :=
@@ -145,23 +145,23 @@ def g2Args : List GExpr :=
 
     ⇒ `gLoop2Step_embedded_implements_spec` is about the circuit the program actually contains. -/
 theorem gLoop2Step_subject_is_gate_complete :
-    denoteBlind (Circ.expand envD 6 (Circ.call "gLoop2Step" g2Args)) = false := rfl
+    denoteBlind (Circ.expand envD 6 (Circ.call "gLoop2Step" g2Args MapExpr.idM)) = false := rfl
 
 /-- **★★★★★★ …and the same for the inverse step.** -/
 theorem gUnloop2Step_subject_is_gate_complete :
-    denoteBlind (Circ.expand envD 6 (Circ.call "gUnloop2Step" g2Args)) = false := rfl
+    denoteBlind (Circ.expand envD 6 (Circ.call "gUnloop2Step" g2Args MapExpr.idM)) = false := rfl
 
 -- ★★ THE THRESHOLD CONTROL.  At fuel 5 the expansion is NOT complete — residual calls remain, and
 -- `denote` would silently delete them.  So fuel 6 is doing real work, and the audit is not
 -- reporting `false` because the term is trivial.
-#guard denoteBlind (Circ.expand envD 5 (Circ.call "gLoop2Step" g2Args)) == true
-#guard denoteBlind (Circ.expand envD 5 (Circ.call "gUnloop2Step" g2Args)) == true
+#guard denoteBlind (Circ.expand envD 5 (Circ.call "gLoop2Step" g2Args MapExpr.idM)) == true
+#guard denoteBlind (Circ.expand envD 5 (Circ.call "gUnloop2Step" g2Args MapExpr.idM)) == true
 
 /-- ★★ **THE FUEL BOUND IS TIGHT.**  One less and the subject carries an unexpanded `call`, which
     `denote` erases.  ⚠ Two `rfl` value equations rather than a `decide` on the disequality. -/
 theorem loop2_fuel_bound_is_tight :
-    denoteBlind (Circ.expand envD 5 (Circ.call "gLoop2Step" g2Args)) = true
-  ∧ denoteBlind (Circ.expand envD 6 (Circ.call "gLoop2Step" g2Args)) = false :=
+    denoteBlind (Circ.expand envD 5 (Circ.call "gLoop2Step" g2Args MapExpr.idM)) = true
+  ∧ denoteBlind (Circ.expand envD 6 (Circ.call "gLoop2Step" g2Args MapExpr.idM)) = false :=
   ⟨rfl, rfl⟩
 
 /-! ## §4. ★★★★★ THE NEGATIVE SIDE — the loops that are NOT gate-complete under `denote`
@@ -189,7 +189,7 @@ the two families, and they are the mechanical form of `CircuitLiftBoundary`'s cl
     ⚠ `Gidney2025Direct.lean:3115` already notes the phase half of this: *"`Circ.runOn` is a
     BIT-VALUE semantics. A phase gate moves NO BITS, so `runOn` cannot distinguish…"* -/
 theorem denote_separates_the_loop_families :
-    denoteBlind (Circ.expand envD 6 (Circ.call "gLoop2Step" g2Args)) = false
+    denoteBlind (Circ.expand envD 6 (Circ.call "gLoop2Step" g2Args MapExpr.idM)) = false
   ∧ denoteBlind (Circ.expand envD 9 (gOnePrime (GExpr.lit 0))) = true
   ∧ denoteBlind (Circ.expand envD 9 gApproxModexp) = true :=
   ⟨rfl, rfl, rfl⟩
@@ -212,7 +212,7 @@ theorem basisDefined_accepts_Rz (q k : GExpr) : (Circ.Rz q k).basisDefined = tru
 /-- ★ …and refuses the other four, which is why they cannot slip through. -/
 theorem basisDefined_refuses_the_other_four (q : GExpr) (n : String) (args : List GExpr) (b : Circ) :
     (Circ.H q).basisDefined = false
-  ∧ (Circ.call n args).basisDefined = false
+  ∧ (Circ.call n args MapExpr.idM).basisDefined = false
   ∧ (Circ.inv b).basisDefined = false
   ∧ (Circ.prim n args).basisDefined = false :=
   ⟨rfl, rfl, rfl, rfl⟩
@@ -310,14 +310,27 @@ def nRz : Nat := (flatShor.filter (fun x => match x with | .Rz _ _ => true | _ =
 def nMz : Nat := (flatShor.filter (fun x => match x with | .mz _ => true | _ => false)).length
 
 -- ★★★★★★ THE PRICE OF THE Z-BASIS EVIDENCE, MEASURED.
-#guard nInstr == 57443
+-- ⚠★★★★ 57443 → 57667 (+224) WHEN `gidneyModAddBackRec` ENTERED `gLoop3Step`
+-- (`Gidney2025Direct.lean:943`).  ★ THE INFORMATIVE PART IS THAT THE OTHER THREE DID NOT MOVE:
+-- `nH`, `nRz` and `nMz` are unchanged, so the added instructions are the outcome-RECORDING
+-- structure (the leading `CX` and the `measure`-to-an-absolute-slot with its `cif` reset), not a
+-- new Hadamard, rotation or recognised measured release.  That is exactly why the value guards
+-- could not see the change and why `dFrag` could: the release IDIOM changed, not the gate census.
+#guard nInstr == 57667
 #guard nH  == 2967
 #guard nRz == 4527
-#guard nMz == 5068
--- ⇒ `denote`/`runOn` are blind to `nH + nRz = 7494` of the program's 57443 instructions — 13%.
+-- ⚠★★★★★ 5068 → 5030 WHEN THE `gidneyCompare` Z-BASIS RELEASE WAS REPAIRED.  The drop of exactly
+-- 38 is the number of `gidneyCompare` instances in the end-to-end program: each one's closing
+-- `Circ.mz (3n+2)` became a reversible `CX` uncompute (`Gidney2025Vocab.lean`).
+-- ★ THE OTHER THREE COUNTS DID NOT MOVE, and that is the useful part: `nInstr` is unchanged
+--   because the `CX` replaced the `mz` one-for-one, and `nH`/`nRz` are unchanged because the
+--   phase flip `Circ.Z` was already there.  ⇒ the repair removed 38 measurements and added 38
+--   Cliffords, changing no value and no `denote`-blind gate.
+#guard nMz == 5030
+-- ⇒ `denote`/`runOn` are blind to `nH + nRz = 7494` of the program's 57667 instructions — 13%.
 #guard nH + nRz == 7494
 
-/-- **★★★★★★ THE SEVEN VALUE GUARDS IGNORE 7494 OF 57443 GATES.**  The `#guard`s at
+/-- **★★★★★★ THE SEVEN VALUE GUARDS IGNORE 7494 OF 57667 GATES.**  The `#guard`s at
     `Gidney2025Direct.lean:2161, 2201, 2294, 2413, 2446, 2595, 3005` run `Circ.runOn`, which sends
     `H` and `Rz` to the identity.  On the end-to-end subject that is 2967 Hadamards and 4527 phase
     gates — 13% of the circuit — semantically absent from the evidence.
@@ -326,11 +339,18 @@ def nMz : Nat := (flatShor.filter (fun x => match x with | .mz _ => true | _ => 
     are not evidence about the program's quantum action, and this theorem is the exact size of the
     gap rather than a hedge.
 
-    ⚠ Stated CONDITIONAL on the `#guard`ed counts rather than recomputing a 57443-element flatten
-    inside a proof term. -/
-theorem value_guards_ignore_7494_of_57443_gates
-    (h1 : nInstr = 57443) (h2 : nH = 2967) (h3 : nRz = 4527) :
-    nH + nRz = 7494 ∧ nInstr = 57443 := by
+    ⚠ Stated CONDITIONAL on the `#guard`ed counts rather than recomputing a 57667-element flatten
+    inside a proof term.
+
+    ⚠⚠ **AND THAT CONDITIONAL FORM IS A VACUITY HAZARD, DEMONSTRATED.**  The previous version took
+    `h1 : nInstr = 57443`.  When `gidneyModAddBackRec` entered `gLoop3Step` the true count became
+    57667, so `h1` became UNSATISFIABLE and this theorem went silently vacuous — it kept building,
+    kept passing `#verify_clean`, and proved nothing.  The `#guard` above is what failed loudly.
+    ⇒ The count belongs in a `#guard`, and the theorem's job is only to add the two counts; the old
+    name embedded BOTH numbers and so could not survive either changing. -/
+theorem value_guards_ignore_the_H_and_Rz_gates
+    (h1 : nInstr = 57667) (h2 : nH = 2967) (h3 : nRz = 4527) :
+    nH + nRz = 7494 ∧ nInstr = 57667 := by
   rw [h1, h2, h3]
   exact ⟨rfl, rfl⟩
 
@@ -357,9 +377,12 @@ ones come from `lookupPP`, which is itself in the nine (`Inline.lean:2710`) and 
 ⇒ The shortcut does not exist.  A value claim about `gLoop1`'s accumulator cannot avoid the
 Hadamards by band-disjointness, and the amplitude rail is genuinely required. -/
 
+-- ⚠ `.var "m"` IS REQUIRED: `gLoop1` gained it when its address copy was narrowed to py:123's
+-- truncated slice.  `Circ.call` binds params POSITIONALLY, so omitting it silently shifts every
+-- later argument (`D` would bind to `m`, `expBase` to `D`, …) and the wire classes below go wrong.
 def gL1 : Circ := Circ.call "gLoop1"
-  [.var "W1", .var "w1", .var "D", .var "expBase", .var "dlogBase", .var "addrBase",
-   .var "ppBase", .lit 0, .var "cb"]
+  [.var "W1", .var "w1", .var "m", .var "D", .var "expBase", .var "dlogBase", .var "addrBase",
+   .var "ppBase", .lit 0, .var "cb"] MapExpr.idM
 def flatL1 : List Instr := flatC arrsD smallD (Circ.instantiate envD arrsD 400000 smallD gL1)
 def hL1 : List Nat := flatL1.filterMap (fun x => match x with | .H w => some w | _ => none)
 def dlogB : Nat := (smallD.find? (fun q => q.1 == "dlogBase")).map (·.2) |>.getD 0
@@ -403,7 +426,7 @@ theorem no_band_disjointness_shortcut
 #verify_clean basisDefined_does_not_protect_against_Rz
 #verify_clean hasRz_fires
 #verify_clean H_census_alone_would_clear_a_phase_bearing_gadget
-#verify_clean value_guards_ignore_7494_of_57443_gates
+#verify_clean value_guards_ignore_the_H_and_Rz_gates
 #verify_clean hadamard_count_detects_the_zbasis_regression
 #verify_clean no_band_disjointness_shortcut
 

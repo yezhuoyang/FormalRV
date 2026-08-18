@@ -206,7 +206,7 @@ theorem pp_stages_off_between (env : VarEnv) (aenv : ArrEnv)
 /-- **★★★ The unlookup returns every word wire to `|0⟩`** — now with the footprint obligation
 replaced by the layout fact that the word lies below the address zone. -/
 theorem unlkAt_clears_word_at (env : VarEnv) (aenv : ArrEnv)
-    (WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE : GExpr)
+    (WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE tOffE : GExpr)
     (H : PPArgsOK env wE addrBaseE ppLowE ppHighE)
     (s : DState) (j : Nat)
     (hj : j < WE.eval env aenv)
@@ -215,11 +215,11 @@ theorem unlkAt_clears_word_at (env : VarEnv) (aenv : ArrEnv)
         = wAt env aenv posBaseE posStrideE segLenE segStrideE b → a = b)
     (hlt : wAt env aenv posBaseE posStrideE segLenE segStrideE j < addrBaseE.eval env []) :
     (Circ.denote env aenv
-        (unlkAt WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE) s).1
+        (unlkAt WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE tOffE) s).1
       (wAt env aenv posBaseE posStrideE segLenE segStrideE j) = false := by
   obtain ⟨h1, h2, h3, h4⟩ := pp_stages_off env aenv wE addrBaseE ppLowE ppHighE H _ hlt
   exact unlkAt_clears_word env aenv WE posBaseE posStrideE segLenE segStrideE wE addrBaseE
-    ppLowE ppHighE s j hj hinj h1 h2 h3 h4
+    ppLowE ppHighE tOffE s j hj hinj h1 h2 h3 h4
 
 /-- **★★★ The unlookup leaves every other wire below the address zone untouched** — the frame the
 accumulator's augend register needs, with the same single layout hypothesis.
@@ -228,52 +228,52 @@ The `resetStage` obligation stays explicit: unlike the four power-product stages
 register, so no layout inequality can discharge it — a caller frames past it by knowing `p` is not
 one of the `W` output wires (for the accumulator's augend positions, by parity). -/
 theorem unlkAt_frame_at (env : VarEnv) (aenv : ArrEnv)
-    (WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE : GExpr)
+    (WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE tOffE : GExpr)
     (H : PPArgsOK env wE addrBaseE ppLowE ppHighE)
     (s : DState) (p : Nat)
     (hlt : p < addrBaseE.eval env [])
     (hres : p ∉ (resetStage WE posBaseE posStrideE segLenE segStrideE).wires env aenv) :
     (Circ.denote env aenv
-        (unlkAt WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE) s).1 p
+        (unlkAt WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE tOffE) s).1 p
       = s.1 p := by
   obtain ⟨h1, h2, h3, h4⟩ := pp_stages_off env aenv wE addrBaseE ppLowE ppHighE H p hlt
   exact unlkAt_frame env aenv WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE
-    ppHighE s p h1 h2 h3 h4 hres
+    ppHighE tOffE s p h1 h2 h3 h4 hres
 
 /-- **★★★ The unlookup leaves every wire ABOVE the power-product zone untouched.**
 
 The companion `addr_pinned` actually needs: at window `m`, this is what pins window `n`'s address
 register for every `n > m`.  `unlkAt_frame_at` covers `n ≤ m`; together they cover all `n`. -/
 theorem unlkAt_frame_above (env : VarEnv) (aenv : ArrEnv)
-    (WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE : GExpr)
+    (WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE tOffE : GExpr)
     (H : PPArgsOK env wE addrBaseE ppLowE ppHighE)
     (s : DState) (p : Nat)
     (hgt : ppTop env wE addrBaseE ppLowE ppHighE ≤ p)
     (hres : p ∉ (resetStage WE posBaseE posStrideE segLenE segStrideE).wires env aenv) :
     (Circ.denote env aenv
-        (unlkAt WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE) s).1 p
+        (unlkAt WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE tOffE) s).1 p
       = s.1 p := by
   obtain ⟨h1, h2, h3, h4⟩ := pp_stages_off_above env aenv wE addrBaseE ppLowE ppHighE H p hgt
   exact unlkAt_frame env aenv WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE
-    ppHighE s p h1 h2 h3 h4 hres
+    ppHighE tOffE s p h1 h2 h3 h4 hres
 
 /-- **★★★ The unlookup leaves the GAP untouched** — `WindowInv.anc_clean`'s running-window leg.
 
 With `unlkAt_frame_at` (`n < m`) and `unlkAt_frame_above` (`n > m`), this completes the unlookup's
 side of `anc_clean` for EVERY window. -/
 theorem unlkAt_frame_between (env : VarEnv) (aenv : ArrEnv)
-    (WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE : GExpr)
+    (WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE tOffE : GExpr)
     (H : PPArgsOK env wE addrBaseE ppLowE ppHighE)
     (s : DState) (p : Nat)
     (hlo : ppAddrTop env wE addrBaseE ≤ p) (hhi : p < ppBlockLo env ppLowE ppHighE)
     (hres : p ∉ (resetStage WE posBaseE posStrideE segLenE segStrideE).wires env aenv) :
     (Circ.denote env aenv
-        (unlkAt WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE) s).1 p
+        (unlkAt WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE tOffE) s).1 p
       = s.1 p := by
   obtain ⟨h1, h2, h3, h4⟩ :=
     pp_stages_off_between env aenv wE addrBaseE ppLowE ppHighE H p hlo hhi
   exact unlkAt_frame env aenv WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE
-    ppHighE s p h1 h2 h3 h4 hres
+    ppHighE tOffE s p h1 h2 h3 h4 hres
 
 /-! ### ★★★ The three regions TILE — at the shipped numbers, exactly
 
@@ -371,10 +371,10 @@ theorem shipped_PPArgsOK :
 theorem shipped_clears_word_at (s : DState) (j : Nat) (hj : j < 5) :
     (Circ.denote envShipped []
         (unlkAt (.var "W") (.var "posBase") (.var "posStride") (.var "segLen") (.var "segStride")
-          (.var "w") (.var "addrBase") (.var "ppLow") (.var "ppHigh")) s).1
+          (.var "w") (.var "addrBase") (.var "ppLow") (.var "ppHigh") (.var "tOff")) s).1
       (wAt envShipped [] (.var "posBase") (.var "posStride") (.var "segLen") (.var "segStride") j)
       = false := by
-  refine unlkAt_clears_word_at envShipped [] _ _ _ _ _ _ _ _ _ shipped_PPArgsOK s j
+  refine unlkAt_clears_word_at envShipped [] _ _ _ _ _ _ _ _ _ _ shipped_PPArgsOK s j
     (by simpa using hj)
     (fun a b ha hb => shipped_wAt_inj a b (by simpa using ha) (by simpa using hb)) ?_
   interval_cases j <;> decide

@@ -67,8 +67,8 @@ open FormalRV.Shor.ProgramAdapters.GE2021QROMForall (posSeg)
 open FormalRV.Shor.ProgramAdapters.GE2021QROMForallLowering (bitIdxE posE)
 open FormalRV.Shor.ProgramAdapters.GE2021UnlookupBodies
 open FormalRV.Shor.ProgramAdapters.GE2021UnlookupWriteSet (pp_stages_notMem_writeWires)
-open FormalRV.Shor.ProgramAdapters.GE2021RunwayCertificate (IterReadyAt pieceCount)
-open FormalRV.Shor.RunwayWindowed.RunwayLayout (runwayAddendIdx)
+open FormalRV.Shor.ProgramAdapters.GE2021RunwayCertificate
+  (relocIterReadyAt rwAddBase pieceCount relocSegRegAt relocSegAddendAt)
 
 set_option autoImplicit false
 set_option maxRecDepth 100000
@@ -160,45 +160,60 @@ structure WindowInv (W d numWin pcg : Nat) (gSep q accTop ppTop : Nat)
   (`Runway/Workspace.lean`, imported by this file), from the base-0 `Gate`-rail
   `runwayAddK_fixes_addend_bit` via `runwayAddKAt_downshift` + `gRunwayAdd_represents`.
 
-  ⚠ One junction is still open and is NOT closed by that transport: the index families are not
-  `rfl`-equal.  This field is keyed on `runwayAddendIdx gSep q x`
-  (`= addendIdx (q + segBase gSep (x/gSep)) (x%gSep)`), the transport on
-  `addendIdx (segBase (gS pieceLen) m) i' + q`.  They agree at the shipped `pieceLen = gSep + 1`
-  but need a `q`-commutation and a `pieceLen - 1` rewrite.  Legs (a) and (c) are supplied
-  (`qromXE_writeWires`; `unlkAt_frame_at` + `resetStage_notMem_wires`). -/
-  high_clean : ∀ x, W ≤ x → x < pcg → t.1 (runwayAddendIdx gSep q x) = false
+  ✅ AND THE INDEX JUNCTION IS NOW CLOSED BY THE CONTIGUOUS REPAIR.  This field used to be keyed on
+  the INTERLEAVED `runwayAddendIdx gSep q x = addendIdx (q + segBase gSep (x/gSep)) (x%gSep)`, while
+  the transport was on `addendIdx (segBase (gS pieceLen) m) i' + q` — they agreed only at the
+  shipped `pieceLen = gSep + 1` and needed a `q`-commutation plus a `pieceLen - 1` rewrite.  Under
+  the repair BOTH are `rwAddBase pieceLen A m + i`, on the nose, and
+  `LookupAdd/Anchor.posSeg_eq_addendIdx` proves the QROM writes exactly there — unconditionally.
+
+  ⚠ THE SPELLING `pieceLen = gSep + 1` IS NOT A NEW ASSUMPTION.  The pre-repair field carried it
+  implicitly through `segStride gSep = 2·gSep + 3 = 2·(gSep+1) + 1`; here it is on the page.  It is
+  the paper's `piece_len = gsep + gpad` at `gpad = 1` (`anc/estimate_costs.py:165`). -/
+  high_clean : ∀ x, W ≤ x → x < pcg →
+    t.1 (rwAddBase (gSep + 1) (q + (pcg / gSep) * (gSep + 1)) (x / gSep) + x % gSep) = false
   /-- **The accumulator is iteration-ready.**  What `gRunwayAdd_accumulates` asks of its entry state;
-  `runwayAddKAt_preserves_IterReadyAt` re-establishes it. -/
-  iter_ready : IterReadyAt gSep q (pcg / gSep) t.1
+  `relocRunwayAddAt_preserves_IterReadyAt` re-establishes it.
+
+  ⚠ RESTATED BY THE CONTIGUOUS REPAIR: the guarded wires are the addend block's carry-in
+  `A + m·(pieceLen+1) + pieceLen` and pad `A + m·(pieceLen+1) + (pieceLen-1)`, with
+  `A = q + pieceCount·pieceLen`, not the interleaved `segBase gSep m + q` pair. -/
+  iter_ready :
+    relocIterReadyAt (gSep + 1) q (q + (pcg / gSep) * (gSep + 1)) (pcg / gSep) t.1
   /-- ⚠⚠ **No piece overflows — AND THIS FIELD IS STATED AT THE WRONG STATE.  DO NOT CITE IT YET.**
 
   Intent: the carry-runway deviation bound.  It is the one field that is NOT a footprint fact — it
   bounds the RUNNING ACCUMULATOR VALUE, which grows as windows accumulate, so no frame can supply
   it, and it is a named field so that the numeric residual stays visible.
 
-  Defect, found by audit 2026-07-29 and recorded here rather than silently kept:
+  ⚠⚠ **RE-KEYED BY THE CONTIGUOUS RELAYOUT — AND IT WAS THE FIELD THE RELAYOUT MISSED.**
+  `high_clean` and `iter_ready` above were both moved onto `rwAddBase`/`relocIterReadyAt`; this
+  field was left reading `RunwayAdderFunctional.segReg gSep m (fun i => t.1 (i + q))` and
+  `decodeReg (cuccaroAdder.addendIdx (segBase gSep m)) gSep (fun i => t.1 (i + q))` — the
+  INTERLEAVED wires `q + m·(2·gSep+3) + i` (`KSegment.lean:34-37,49-50`).  The contiguous program
+  puts piece `m`'s accumulator at `q + m·(gSep+1) + i` and its addend at
+  `A + m·(gSep+2) + i`, `A = q + (pcg/gSep)·(gSep+1)` — so as it stood the field constrained wires
+  the shipped circuit never touches, and `Preservation.no_overflow_is_implied` (whose conclusion is
+  in `relocSegRegAt`/`relocSegAddendAt`) could not discharge it at all.  Same duplicated-layout
+  failure mode as the QROM live configuration and `shipPosStride`.
 
-  * it reads the accumulator at `fun i => t.1 (i + q)`, while EVERY consumer needs it at
-    `fun i => EGate.applyNat c.impl c.st (i + q)` — `gRunwayAdd_accumulates`
+  Standing defect, found by audit 2026-07-29 and NOT closed by the relayout:
+
+  * it reads the accumulator at the ENTRY state `t.1`, while EVERY consumer needs it at
+    `fun i => EGate.applyNat c.impl c.st i` — `gRunwayAdd_accumulates`
     (`Runway/ValueFold.lean:131-135`) and `windowE_value_at` (`Fold/FunctionalAt.lean:101-105`);
-  * consumers also write `+ 1 * decodeReg …` where this says `+ decodeReg …`;
-  * and at `t.1` the bound is DEGENERATE once instantiated: `segReg` is
-    `decodeReg … (gSep+1)` (`RunwayAdderFunctional/KSegment.lean:49-50`), so
-    `decodeReg_lt_two_pow` bounds the first summand unconditionally, and the second is `0` under
-    `word_clean` + `high_clean` — via `LaPre.pos_eq` and `runwayAddendIdx_pair`, neither of which
-    this structure carries.
+  * and at `t.1` the bound is DEGENERATE: `relocSegRegAt … (gSep+1)`
+    (`Runway/ValueGate.lean:91-92`) is a `(gSep+1)`-bit `decodeReg`, so `decodeReg_lt_two_pow`
+    bounds the first summand unconditionally, and the second is `0` under `word_clean` +
+    `high_clean`.  `Preservation.no_overflow_is_implied` now PROVES that degeneracy rather than
+    asserting it.
 
-  So as written this field is satisfied for free at any instantiation anyone would build, i.e. it
-  asserts nothing.  `#verify_clean` cannot see that; the repo's own standing rule is to require a
-  non-degenerate joint witness, and there is none.  Fixing it means re-siting the bound on the
-  EGate rail, which changes the structure's parameters — deliberately not done in the same edit that
-  discovered it. -/
+  So this field is satisfied for free at any instantiation anyone would build, i.e. it asserts
+  nothing.  `#verify_clean` cannot see that.  The non-degenerate bound is re-sited as
+  `Preservation.PostReadNoOverflow`, at the post-read state where it actually bites. -/
   no_overflow : ∀ m, m < pcg / gSep →
-    FormalRV.Arithmetic.ObliviousRunwayAdder.RunwayAdderFunctional.segReg gSep m
-        (fun i => t.1 (i + q))
-      + decodeReg (cuccaroAdder.addendIdx
-          (FormalRV.Arithmetic.ObliviousRunwayAdder.RunwayAdderFunctional.segBase gSep m)) gSep
-          (fun i => t.1 (i + q))
+    relocSegRegAt (gSep + 1) q m t.1
+      + relocSegAddendAt (gSep + 1) (q + (pcg / gSep) * (gSep + 1)) m t.1
       < 2 ^ (gSep + 1)
 
 /-! ## §2. ★★★ THE WRITE SETS — what each window stage actually DRIVES
@@ -308,15 +323,15 @@ theorem mpfBody_writeWires_notMem : ∀ (env : VarEnv) (aenv : ArrEnv)
   simp at h3
 
 theorem flipStage_writeWires_notMem (env : VarEnv) (aenv : ArrEnv)
-    (WE posBaseE posStrideE segLenE segStrideE wE ppLowE ppHighE : GExpr) (p : Nat) :
-    p ∉ (flipStage WE posBaseE posStrideE segLenE segStrideE wE ppLowE ppHighE).writeWires
+    (WE posBaseE posStrideE segLenE segStrideE wE ppLowE ppHighE tOffE : GExpr) (p : Nat) :
+    p ∉ (flipStage WE posBaseE posStrideE segLenE segStrideE wE ppLowE ppHighE tOffE).writeWires
           env aenv := by
   intro hmem
   obtain ⟨k, _, h1⟩ :=
     (mem_writeWires_forRange env aenv "i" (.lit 0) WE
       (Circ.cif (wireE posBaseE posStrideE segLenE segStrideE)
         (mpfBody (kLE wE) (kHE wE) ppLowE ppHighE
-          (.mul (.var "i") (.pow (.lit 2) (kLE wE))))) p).mp hmem
+          (flipRowBase WE wE tOffE))) p).mp hmem
   exact mpfBody_writeWires_notMem _ aenv _ _ _ _ _ p h1
 
 /-! ### The two stages that DO drive the word
@@ -411,7 +426,7 @@ pair `m = 0, n = 1, i = 0` asks for `31 < 25`, which is unsatisfiable.  Window `
 are covered by `Unlookup/WorkspaceAt.unlkAt_frame_above` instead, whose hypothesis points the other
 way.  Neither alone is the whole obligation; see `no_single_bound_covers_addr_pinned` below. -/
 theorem unlkAt_writeWires_notMem (env : VarEnv) (aenv : ArrEnv)
-    (WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE : GExpr) (p : Nat)
+    (WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE tOffE : GExpr) (p : Nat)
     (hlowI : "i" ∉ ppLowE.freeVars []) (hlowS : "S" ∉ ppLowE.freeVars [])
     (hhighI : "i" ∉ ppHighE.freeVars []) (hhighS : "S" ∉ ppHighE.freeVars [])
     (hword : ∀ k, k < WE.eval env aenv →
@@ -419,7 +434,7 @@ theorem unlkAt_writeWires_notMem (env : VarEnv) (aenv : ArrEnv)
             segLenE segStrideE k)
     (hlow : p < ppLowE.eval env aenv) (hhigh : p < ppHighE.eval env aenv) :
     p ∉ (unlkAt WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE
-          ppHighE).writeWires env aenv := by
+          ppHighE tOffE).writeWires env aenv := by
   intro hmem
   simp only [unlkAt, writeWires_seq, List.mem_append] at hmem
   rcases hmem with h | h | h | h | h | h | h
@@ -427,7 +442,7 @@ theorem unlkAt_writeWires_notMem (env : VarEnv) (aenv : ArrEnv)
   · exact (ppWritesConfined_of_avoids env aenv (kLE wE) addrBaseE ppLowE hlowI hlowS p hlow).1 h
   · exact (ppWritesConfined_of_avoids env aenv (kHE wE) (hiAddrE wE addrBaseE) ppHighE
       hhighI hhighS p hhigh).1 h
-  · exact flipStage_writeWires_notMem env aenv _ _ _ _ _ _ _ _ p h
+  · exact flipStage_writeWires_notMem env aenv _ _ _ _ _ _ _ _ _ p h
   · exact (ppWritesConfined_of_avoids env aenv (kLE wE) addrBaseE ppLowE hlowI hlowS p hlow).2 h
   · exact (ppWritesConfined_of_avoids env aenv (kHE wE) (hiAddrE wE addrBaseE) ppHighE
       hhighI hhighS p hhigh).2 h
@@ -461,7 +476,7 @@ failure mode `flipStage` genuinely HAS, and which is fine for one stage but woul
 seven. -/
 theorem unlkAt_really_writes :
     (25 : Nat) ∈ (unlkAt (.lit 5) (.lit 2) (.lit 2) (.lit 3) (.lit 9) (.lit 3) (.lit 19)
-      (.lit 25) (.lit 27)).writeWires [] [] := by decide
+      (.lit 25) (.lit 27) (.lit 0)).writeWires [] [] := by decide
 
 end FormalRV.Shor.ProgramAdapters.GE2021FoldInvariant
 

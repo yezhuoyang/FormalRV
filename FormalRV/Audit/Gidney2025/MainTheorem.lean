@@ -14,11 +14,16 @@
   offset and environment, on the shipped `Circ` expanded from `envD`:
 
     * basis states, Hoare-composable — `GadgetTriples.htriple_of_dFrag` and its 13 instantiations;
-    * ARBITRARY SUPERPOSITIONS through the whole per-prime body —
-      `CircPairFragment.dFrag_pair_channel` / `dFrag_superposition`, with every measured leaf
-      (`.cif`, `mz`, `mx`, `mx_rz`) computed rather than assumed;
-    * the Hadamard band that creates the superposition — `CircPairFragment.forRange_H_then_dFrag`,
-      stated on the frozen syntax;
+    * ARBITRARY SUPERPOSITIONS through `gLoop1`, `gLoop2`, `gUnloop2`, `gLoop4`, the release sweep,
+      and the whole tail after the prime loop — `CircPairFragment.dFrag_pair_channel` /
+      `dFrag_superposition`, with every measured leaf (`.cif`, `mz`, `mx`, `mx_rz`) computed rather
+      than assumed.
+      ⚠⚠ RETRACTED FROM "the whole per-prime body": `gLoop3`, `gUnloop3` and hence `gOnePrime` left
+      the fragment when limb 6 became `gidneyModAddBackRec`, whose X-basis release records to a
+      classical slot.  See `ShippedGadgetSuperposition` §5/§6a for the localisation;
+    * ⚠⚠ RETRACTED — "the Hadamard band that creates the superposition, stated on the frozen syntax"
+      (`CircPairFragment.forRange_H_then_dFrag`).  That instantiation needed `dFrag` of the whole
+      tail, which is now FALSE;
     * `gLoop2` to the least residue AT THE SHIPPED CALL SITE —
       `Loop2ShippedCallSite.gLoop2_least_residue_at_shipped_args` (`Gidney2025Direct.lean:1318`);
     * `gUnloop2`'s step — `Unloop2StepShape.u2_step_post_agrees_of_stage1`;
@@ -66,7 +71,8 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.Shor.ProgramAdapters.CircMzFragment (dSafe)
 open FormalRV.Shor.ProgramAdapters.CircPairFragment (PairChan)
 open FormalRV.Shor.ProgramAdapters.Gidney2025.DensityParametric (gOnePrimeOn)
-open FormalRV.Shor.ProgramAdapters.Gidney2025.ShippedGadgetSuperposition (gOnePrimeOn_pair_channel)
+open FormalRV.Shor.ProgramAdapters.Gidney2025.ShippedGadgetSuperposition
+  (tailAfterPrimes tailAfterPrimes_pair_channel_at_witnessEnv witnessEnv)
 open FormalRV.Shor.Program.Gidney2025Direct (envD pyLoop2)
 open FormalRV.Shor.ProgramAdapters.Gidney2025.Loop2CircuitBridge (BandInv)
 open FormalRV.BQAlgo (adder_input_F)
@@ -144,7 +150,7 @@ def ShippedCircuitComputesTheModel : Prop :=
       (Circ.denote env aenv
         (Circ.expand envD 7 (Circ.call "gLoop2"
           [GExpr.var "D", GExpr.var "cl", GExpr.idx "Pm1" i,
-           GExpr.var "dlogBase", GExpr.var "cb"])) s).1 (q + d)
+           GExpr.var "dlogBase", GExpr.var "cb"] MapExpr.idM)) s).1 (q + d)
         = adder_input_F (D - (D - cl)) 0 (pyLoop2 D cl mm x0 % 2 ^ (D - (D - cl))) q)
   ∧ pyLoop2 D cl mm x0 % 2 ^ cl ≡ x0 [MOD mm]
   ∧ pyLoop2 D cl mm x0 % 2 ^ cl < mm
@@ -198,7 +204,7 @@ theorem shipped_circuit_reaches_the_modexp
       (Circ.denote env aenv
         (Circ.expand envD 7 (Circ.call "gLoop2"
           [GExpr.var "D", GExpr.var "cl", GExpr.idx "Pm1" i,
-           GExpr.var "dlogBase", GExpr.var "cb"])) s).1 (q + d)
+           GExpr.var "dlogBase", GExpr.var "cb"] MapExpr.idM)) s).1 (q + d)
         = adder_input_F (D - (D - cl)) 0
             (pyLoop2 D cl (pAt ip - 1) x0 % 2 ^ (D - (D - cl))) q)
   ∧ pyLoop3 w3 W3a W3b ip (pyLoop2 D cl (pAt ip - 1) x0 % 2 ^ cl) = gpAt ip ^ x0 % pAt ip :=
@@ -229,15 +235,30 @@ theorem about the shipped `Circ`, so `Verdict` cannot compile without the circui
     already witnessed at `N = 765770679491`.  The probability half is exactly assumption (2), whose
     bound is `ge2021_ekera_hastad_amplified` — reused, not re-proved.
 
-    ⇒ Read the two halves separately.  That separation is the result. -/
+    ⇒ Read the two halves separately.  That separation is the result.
+
+    ⚠⚠★★★★★★ **CONJUNCT (3) RESTATED — AND THE OLD FORM WOULD NOW HAVE BEEN A VACUITY.**
+
+    It was `∀ dim off iE env aenv, dSafe (gOnePrimeOn iE) → PairChan (gOnePrimeOn iE)`, discharged
+    by `ShippedGadgetSuperposition.gOnePrimeOn_pair_channel`.  That lemma is RETRACTED: the frozen
+    `gLoop3Step`'s limb 6 records its X-basis release to a CLASSICAL slot, so `gOnePrimeOn` is no
+    longer `dFrag` and the pair channel is FALSE for it.
+
+    ⚠ Note carefully WHY the old conjunct could not simply be kept: `dSafe (gOnePrimeOn iE)` now
+    reduces to `False` at every layout whose loop-3 rounds run, so the implication is VACUOUSLY
+    provable.  Keeping it would have left the capstone with a circuit conjunct that consumes nothing
+    — exactly the "looks like assembly while being none" failure §2's header records.
+
+    ★ THE REPLACEMENT IS UNCONDITIONAL AND NON-VACUOUS: `PairChan` on `tailAfterPrimes`, the portion
+    of the frozen `gApproxModexp` after the prime loop (`gLoop1` uncompute ⨾ `Q_dlog` deallocation ⨾
+    closing vent), at a concrete instance with NO hypothesis.  It is smaller than the old subject and
+    the name says so.  ⇒ `Verdict` still cannot compile without the circuit column. -/
 theorem gidney25_succeeds (S : EkeraDLPSuccess) (A : G25Assumptions S) :
     (ehFactor validatedE2E.d validated.N ∣ validated.N
       ∧ 1 < ehFactor validatedE2E.d validated.N
       ∧ ehFactor validatedE2E.d validated.N < validated.N)
   ∧ (1 - 3 / (2 : ℝ) ^ S.τ) * ekeraBalancedFactor S.Δ S.t S.τ ≤ S.successProb
-  ∧ (∀ (dim off : Nat), 0 < dim → ∀ (iE : GExpr) (env : VarEnv) (aenv : ArrEnv),
-        dSafe dim off (gOnePrimeOn iE) env aenv →
-        PairChan dim aenv env off (gOnePrimeOn iE))
+  ∧ PairChan 109 [] witnessEnv 0 tailAfterPrimes
   ∧ ShippedCircuitComputesTheModel
   ∧ (dTablesOK 6 16 = true →
        ∀ i, i < 6 → ∀ k, k < 16 →
@@ -245,7 +266,7 @@ theorem gidney25_succeeds (S : EkeraDLPSuccess) (A : G25Assumptions S) :
        ∧ powMod (gpAt i) ((dTableH.getD i []).getD k 0) (pAt i)
            = powMod hBase (2 ^ k) N % pAt i) :=
   ⟨FormalRV.Shor.ProgramAdapters.Gidney2025.EndToEnd.arithmetic_chain_factors, A.hQuantum,
-   (fun dim off hd iE env aenv hsafe => gOnePrimeOn_pair_channel dim off hd iE env aenv hsafe),
+   tailAfterPrimes_pair_channel_at_witnessEnv,
    shipped_circuit_computes_the_model,
    instance_dlog_tables_are_correct⟩
 
@@ -307,8 +328,153 @@ Ekerå-2023 Theorem 1 and the Born-rule bridge — plus one bookkeeping obligati
 
 ⇒ That is the honest verdict on the resource estimate, and producing it is what the project is for. -/
 
+/-! ## §4b. ⚠⚠⚠ **FOURTH SELF-AUDIT CORRECTION — THE ASSUMPTION BUNDLE CARRIES NOTHING**
+
+§1 says `G25Assumptions` is "THE COMPLETE LIST OF WHAT IS NOT PROVED" and that `hQuantum` is "the
+ONLY assumption this structure can carry as a real proposition".  **Both are false, and §4b proves
+it rather than asserting it.**
+
+`hQuantum`'s proposition is `(1 − 3/2^τ) · ekeraBalancedFactor Δ t τ ≤ S.successProb`.  That is
+exactly what `probability_half_is_the_ekera_bound` proves — from `S` alone, for EVERY `S`, 24 lines
+above.  So the bundle is inhabited everywhere and constrains nothing.
+
+⇒ This is the same disease the file already deleted twice (`hProgram : True`, `hBorn : True`), one
+step subtler: not a `True` decoration but a PROVABLE one.  The earlier self-audits caught fields
+that carried nothing *syntactically*; this one carried nothing *mathematically*, which is harder to
+see and is why it survived two passes.
+
+⚠ Left in place rather than deleted so no consumer breaks — but no reader should now mistake it for
+an assumption. -/
+
+/-- ⚠★★★★★★ **THE BUNDLE IS INHABITED FOR EVERY `S`.**  One line, and it settles the arity: the
+    "one formal assumption" is a theorem. -/
+theorem g25Assumptions_inhabited (S : EkeraDLPSuccess) : G25Assumptions S :=
+  ⟨probability_half_is_the_ekera_bound S⟩
+
+/-- ★★★★★★ **HENCE THE CAPSTONE HOLDS WITH NO ASSUMPTION AT ALL.**  Same five conjuncts as
+    `gidney25_succeeds`, with the `A` binder discharged — so `A` was never doing work.
+
+    ⇒ The honest reading of §2: the circuit and arithmetic content is real, and the *advertised
+    assumption arity of one is actually zero*.  What the headline claim rests on lies OUTSIDE this
+    structure — Gidney's Assumption 2 (formalised nowhere), the Born bridge
+    (`CircBornRail.outcomeProb` exists, no consumer), and `Capstone.hProgram`. -/
+example (S : EkeraDLPSuccess) := gidney25_succeeds S (g25Assumptions_inhabited S)
+
+/-! ## §4c. ★★★★★★ THE SPEC REACHES THE PROGRAM — the use-site hypotheses become consequences
+
+Until now every register-width side condition in §1c (`hmmcl : pAt ip − 1 < 2 ^ cl`,
+`hpell : pAt ip ≤ 2 ^ ell`) was a bare hypothesis the PROVER supplied.  Nothing checked that any
+instance satisfied them, and nothing stopped two theorems assuming incompatible versions.
+
+`InstanceSpec.G25Instance` now carries them as fields (`hCl`, `hEll`).  §4c closes the last gap —
+that the primes the PROGRAM indexes are the primes the SPEC constrains — and then discharges both
+side conditions from the spec record.
+
+⇒ This is the first place in the development where a spec obligation implies something the circuit
+proofs consume. -/
+
+/-- ★★★★ **THE SPEC'S PRIME LIST IS THE PROGRAM'S**, by `rfl`. -/
+theorem validated_P_is_the_program_list :
+    validated.P = FormalRV.Shor.Program.Gidney2025Residue.P := rfl
+
+/-- ★★★★★ **EVERY PRIME THE PROGRAM INDEXES IS ONE THE SPEC CONSTRAINS.**  `pAt` reduces its index
+    mod the list length, so it can only ever return an element of the list. -/
+theorem pAt_mem_validated (i : Nat) : pAt i ∈ validated.P := by
+  have h : i % 6 < 6 := Nat.mod_lt _ (by norm_num)
+  show FormalRV.Shor.Program.Gidney2025Residue.P.getD
+      (i % FormalRV.Shor.Program.Gidney2025Residue.P.length) 35597 ∈ validated.P
+  simp only [show FormalRV.Shor.Program.Gidney2025Residue.P.length = 6 from rfl]
+  interval_cases hi : (i % 6) <;>
+    simp [FormalRV.Shor.Program.Gidney2025Residue.P, validated]
+
+/-- ★★★★★★ **`hmmcl` IS NOW A THEOREM, FROM THE SPEC.** -/
+theorem hmmcl_from_spec (i : Nat) : pAt i - 1 < 2 ^ validated.cl :=
+  validated.hCl _ (pAt_mem_validated i)
+
+/-- ★★★★★★ **AND SO IS `hpell`.** -/
+theorem hpell_from_spec (i : Nat) : pAt i ≤ 2 ^ validated.ell :=
+  validated.hEll _ (pAt_mem_validated i)
+
+/-- ★★★★★★ **`hp : 2 ≤ pAt i` NEEDS NO NEW FIELD AT ALL.**  The spec already says the residue system
+    is prime; primality gives `2 ≤ p`.  Combined with §4c's membership fact that discharges the
+    third use-site side condition for free.
+
+    ★ This is the spec PAYING OFF rather than growing: an obligation that was already there, now
+    reaching the circuit proofs because the vocabulary gap is closed. -/
+theorem hp_from_spec (i : Nat) : 2 ≤ pAt i :=
+  (validated.hPrime _ (pAt_mem_validated i)).two_le
+
+/-- ★★★★★★ **`hord` IS FERMAT'S LITTLE THEOREM — not an assumption.**
+
+    `shipped_circuit_reaches_the_modexp` takes
+    `hord : gpAt ip ^ (pAt ip − 1) % pAt ip = 1 % pAt ip` as a bare hypothesis.  That is exactly
+    `gpAt ip ^ (p − 1) ≡ 1 [MOD p]` for prime `p`, i.e. Euler/Fermat — so it should be DERIVED from
+    the spec's `hPrime`, never assumed.
+
+    ⇒ What remains is only that the primitive root is coprime to its prime, which is a property of
+    the root table rather than a fact about the algorithm.  So the opaque hypothesis reduces to a
+    checkable side condition. -/
+theorem hord_from_spec (i : Nat) (hcop : Nat.Coprime (gpAt i) (pAt i)) :
+    gpAt i ^ (pAt i - 1) % pAt i = 1 % pAt i := by
+  have hp : Nat.Prime (pAt i) := validated.hPrime _ (pAt_mem_validated i)
+  have h := Nat.ModEq.pow_totient hcop
+  rwa [Nat.totient_prime hp] at h
+
+/-- ★★★★★ **AND THE COPRIMALITY REDUCES TO TWO ELEMENTARY BOUNDS.**  For a PRIME modulus, a
+    nonzero residue strictly below it is automatically coprime — no gcd computation needed.
+
+    ★ Why this closes the gap in practice: `Gidney2025Vocab.primRootOf` searches `g ∈ [2, 49]`
+    (`(List.range 48).map (· + 2)`), and every prime in the validated system is ≥ 35597.  So
+    `gpAt i ≠ 0` and `gpAt i < pAt i` hold by construction of the root table, and `hord` becomes
+    unconditional on any instance whose primes exceed the search range. -/
+theorem coprime_of_root_bounds (i : Nat) (h0 : gpAt i ≠ 0) (hlt : gpAt i < pAt i) :
+    Nat.Coprime (gpAt i) (pAt i) := by
+  have hp : Nat.Prime (pAt i) := validated.hPrime _ (pAt_mem_validated i)
+  rw [Nat.coprime_comm]
+  refine (Nat.Prime.coprime_iff_not_dvd hp).mpr (fun hdvd => ?_)
+  have := Nat.le_of_dvd (Nat.pos_of_ne_zero h0) hdvd
+  omega
+
+/-- ★★★★★★ **`hord`, FROM THE ROOT BOUNDS ALONE.**  Composing the two: no coprimality hypothesis
+    survives — only "the tabulated root is nonzero and below its prime". -/
+theorem hord_of_root_bounds (i : Nat) (h0 : gpAt i ≠ 0) (hlt : gpAt i < pAt i) :
+    gpAt i ^ (pAt i - 1) % pAt i = 1 % pAt i :=
+  hord_from_spec i (coprime_of_root_bounds i h0 hlt)
+
+/-- ★★★★★★ **AND `hcovDlog` IS A THEOREM TOO — the fifth, and the one that LOOKED runtime-dependent.**
+
+    `shipped_circuit_reaches_the_modexp` takes
+
+        hcovDlog : pyLoop2 D cl (pAt ip − 1) x₀ % 2 ^ cl < 2 ^ (W3a · w3)
+
+    and `ApproxModexpValue.lean:307` records it as one of the hypotheses that *"depend on the RUNTIME
+    value `dlog1`"*.  **It does not.**  `y % 2 ^ cl < 2 ^ cl` holds for every `y` whatsoever, so the
+    only content is `cl ≤ W3a · w3` — loop3's OUTER window schedule covering the dlog register,
+    which is now the spec field `hCovDlog`.
+
+    ★ Note the statement quantifies over `D` and `x₀` and never inspects either: the reduction is to
+    a PARAMETER obligation, and `InstanceSpec.five_outer_windows_do_not_cover_the_dlog` shows that
+    obligation excludes schedules rather than holding for all of them.
+
+    ⇒ Five of the use-site side conditions are now theorems: `hmmcl`, `hpell`, `hp`, `hord`, and
+    this one.  The remaining prover-supplied hypotheses are the two `hfuel` bounds. -/
+theorem hcovDlog_from_spec (D x0 ip : Nat) :
+    pyLoop2 D validated.cl (pAt ip - 1) x0 % 2 ^ validated.cl
+      < 2 ^ (validated.W3a * validated.w3) :=
+  FormalRV.Shor.ProgramAdapters.Gidney2025.InstanceSpec.covDlog_of_spec validated _
+
 /-! ## §5. Verifier gate -/
 
+#verify_clean g25Assumptions_inhabited
+#verify_clean validated_P_is_the_program_list
+#verify_clean pAt_mem_validated
+#verify_clean hmmcl_from_spec
+#verify_clean hpell_from_spec
+#verify_clean hp_from_spec
+#verify_clean hord_from_spec
+#verify_clean coprime_of_root_bounds
+#verify_clean hord_of_root_bounds
+#verify_clean hcovDlog_from_spec
 #verify_clean gidney25_succeeds
 #verify_clean gidney25_recovers_the_prime
 #verify_clean factoring_half_is_unconditional

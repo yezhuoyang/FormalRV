@@ -53,7 +53,7 @@ set_option autoImplicit false
 
 /-- A shipped gadget, fully inlined from the frozen environment. -/
 def inl (nm : String) (args : List GExpr) (fuel : Nat) : Circ :=
-  Circ.expand envD fuel (Circ.call nm args)
+  Circ.expand envD fuel (Circ.call nm args MapExpr.idM)
 
 private def L (n : Nat) : GExpr := GExpr.lit n
 
@@ -69,6 +69,40 @@ private def L (n : Nat) : GExpr := GExpr.lit n
 #guard dFrag (inl "gidneyModAddSub" [L 3, L 0] 16)
 #guard dFrag (inl "gidneyModAddBack" [L 3, L 5, L 0] 16)
 #guard dFrag (inl "gidneyCompare" [L 3, L 0] 16)
+
+/-! ⚠★★★★★★ **THE REGRESSION, ATTRIBUTED AT THE GADGET** — `gidneyModAddBackRec` is OUT.
+
+`gidneyModAddBack` (above) is IN the fragment; its recording twin is not, and the pair below is the
+whole diagnosis in two lines.  `gidneyModAddBackRec` (`Gidney2025Vocab.lean:187-195`) ends with
+
+    H q  ⨾  Circ.measure q rslot  ⨾  Circ.cif rslot (Circ.X q)
+
+an X-basis release whose outcome goes to an ABSOLUTE CLASSICAL SLOT `rslot ≠ q`.
+
+★★ **AND IT CANNOT BE ADMITTED BY ADDING A RECOGNISER.**  This is a refutation, not a gap.
+`Circ.toBaseCom` DISCARDS the `measure` slot (`GateLangLower.lean:78`) and lowers `cif c` to
+`Com.meas (off + c.eval)` — a measurement of the *quantum wire* `c` (`:80-83`).  After `H q ⨾
+measure q _` the state is the ½/½ mixture (`CircMzFragment.mxOnBranch`), and that mixture
+RECOMBINES only because the guard reads the SAME wire.  With the guard on `rslot ≠ q` both branches
+survive: the output has rank 2, while `dFrag_channel_dSem`'s conclusion is `pureOf → pureOf`, rank 1.
+⇒ A fourth `dFrag` disjunct would make that theorem FALSE.
+
+★ Physically honest: this gadget deliberately KEEPS a random classical bit alive — that is what
+`rslot` is for (`gUnloop3Step` reads it, `Gidney2025Direct.lean:1115-1116`).  A pure input must
+therefore map to a MIXED output, so `pureOf → pureOf` is structurally unavailable for ANY recorded
+release, not just this one.
+
+★ The module already said so: `CircMzFragment.dFrag_refuses_crossed_peephole` — its own *"sharpest
+control"* — pins exactly this circuit MINUS the `H` as refused, for exactly this reason.  Prefixing
+the `H` makes it strictly worse.
+
+⇒ The repair is the FEED-FORWARD rail (`CircBaseComFF.toBaseComFF`), whose `.measure q c` writes and
+whose `.cif c` reads the SAME index `recBase + c.eval`.  That is a separate increment; it is named
+here so the gap is not mistaken for an oversight. -/
+#guard !dFrag (inl "gidneyModAddBackRec" [L 3, L 5, L 200, L 0] 16)
+-- ★ CONTROL: the non-recording twin, same arithmetic, IS in the fragment (pinned at :70). So the
+--   discriminator is the RECORD, not the modular add-back.  §4's `causes` attributes the refusal
+--   to the two responsible constructs.
 
 /-! ## §2. ★★★★★ THE THREE THIS SESSION UNLOCKED
 
@@ -113,11 +147,23 @@ network — the arm added for it.  ⚠ `dPhase` on that body is `true` ONLY beca
 #guard dFrag (inl "gLoop2Step" [L 3, L 1, L 5, L 0, L 0] 20)
 #guard dFrag (inl "gUnloop2Step" [L 3, L 1, L 5, L 0, L 0] 20)
 
-/-! ★★★★★ **`gLoop3Step` IS IN THE FRAGMENT.**  The headline of this increment: the first of the
-three open step gadgets to be admitted, and it is admitted structurally — no gadget-specific
-argument, only the `forRangeDown` and `isMxRz` arms. -/
-#guard dFrag (inl "gLoop3Step"
-  [L 1, L 3, L 5, L 0, L 10, L 20, L 24, L 40, L 2, L 0, L 0, L 0] 20)
+/-! ⚠★★★★★★ **RETRACTED: `gLoop3Step` IS NO LONGER IN THE FRAGMENT.**
+
+This section's headline was *"the first of the three open step gadgets to be admitted"*.  That was
+true of the gadget as it stood; it is not true of the gadget the program now ships, which calls
+`gidneyModAddBackRec` (`Gidney2025Direct.lean:943`).  §1's attribution above is the cause.
+
+⚠⚠ **AND THE OLD GUARD WAS MEASURING THE WRONG CIRCUIT ANYWAY.**  It passed **12** arguments to a
+**13**-parameter gadget (`Gidney2025Direct.lean:921` — the list gained `rslot`).  `Circ.substE` zips
+`d.params.zip args` and `List.zip` TRUNCATES, so `rslot` bound the intended `cb` and `cb` was left
+free — and a free `GExpr.var` evaluates to `0` silently.  Every reading taken from the old guard was
+about a different circuit.  ★ This is the positional-arity hazard the program layer records; it is
+the reason the arity is now written out with the parameter names beside it. -/
+--                w3    ell  modulus dlogBase resBase addrBase
+#guard !dFrag (inl "gLoop3Step"
+  [ L 1,  L 3,  L 5,  L 0,  L 10, L 20
+  -- ppBase addrBase-scratch  j     k     tOff  rslot  cb   ← 13, matching `:921`
+  , L 24, L 40, L 2,  L 0,  L 0,  L 200, L 0] 20)
 
 /-! ## §4. ★★★★★ THE LAST TWO — and the carrier change that admitted them
 
@@ -130,9 +176,24 @@ a conditional arm — and both gadgets came in.
 ⚠ The density rail was never the obstruction: `CircMeasuredRailBridge.cif_channel_pureOf` already
 handled a universally quantified body.  The obstruction was the TARGET. -/
 
+-- ★ `gLoop4Step` is UNAFFECTED, and that is informative: it calls `gidneyModAddBack`, not the
+--   recording twin (`Gidney2025Direct.lean:1019`). So the regression is not "loop steps in general".
 #guard dFrag (inl "gLoop4Step" [L 2, L 3, L 5, L 0, L 10, L 20, L 24, L 1, L 0, L 0] 20)
-#guard dFrag (inl "gUnloop3Step"
-  [L 1, L 3, L 5, L 0, L 10, L 20, L 24, L 40, L 2, L 0, L 0, L 0] 20)
+
+/-! ⚠★★★★★ **RETRACTED FOR `gUnloop3Step` TOO — but for a DIFFERENT construct.**
+
+Its new cell is `Circ.measure (helpBase + 3(ell+1)+2) (v "xslot")` followed by two
+`Circ.cif (v "xslot") …` (`Gidney2025Direct.lean:1117-1122`).  ⚠ There is **no Hadamard**, and
+because `⨾` is `infixr` the cell sits MID-CHAIN — so no two-element `.seq` recogniser could match it
+even in principle.  §4's `causes` separates the two cases: `gLoop3Step` reports
+`["H(bare)", "measure(bare)"]`, `gUnloop3Step` reports `["measure(bare)"]` alone.
+
+⚠ The old guard passed **12** arguments to a **15**-parameter gadget (`:1072` gained `ventOff`,
+`rslot`, `xslot`) — THREE short. -/
+#guard !dFrag (inl "gUnloop3Step"
+  [ L 1, L 3, L 5, L 0, L 10, L 20, L 24, L 40, L 2, L 0, L 0
+  -- ventOff  rslot  xslot  cb   ← 15, matching `:1072`
+  , L 0,      L 200, L 201, L 0] 20)
 
 /-- The FIRST sub-term `dFrag` refuses, reported by constructor.  Mirrors `dFrag` arm for arm, so a
 refusal is ATTRIBUTABLE to a node rather than inferred from a `false`. -/
@@ -148,26 +209,43 @@ def dWhy : Circ → List String
   | .measure _ _ => ["measure(bare)"]
   | .ctrl _ _ => ["ctrl(non-Rz)"]
   | .prim n _ => ["prim:" ++ n]
-  | .call n _ => ["call:" ++ n]
+  | .call n _ _ => ["call:" ++ n]
   | .inv _ => ["inv"]
   | .forRangeH _ _ _ b => "forRangeH" :: dWhy b
 
 private def causes (c : Circ) : List String :=
   (dWhy c).foldl (fun acc s => if acc.contains s then acc else acc ++ [s]) []
 
-/-! ★★★★★ **THE GAP IS CLOSED.**  Every one of the three step gadgets has an EMPTY cause list — no
-residue of `H`, bare `measure`, `forRangeH`, `ctrl`, `prim`, `inv` or un-inlined `call`. -/
+/-! ⚠★★★★★★ **RETRACTED: THE GAP IS NOT CLOSED, AND `causes` NAMES EXACTLY WHERE.**
+
+This read *"THE GAP IS CLOSED.  Every one of the three step gadgets has an EMPTY cause list"*.  Two
+of the three now report, and the two reports DIFFER — which is the point of having an attributable
+reporter rather than a `false`:
+
+  * `gLoop3Step`   → `["H(bare)", "measure(bare)"]`  — the X-basis recorded release in
+                     `gidneyModAddBackRec`;
+  * `gUnloop3Step` → `["measure(bare)"]`             — a Z-basis recorded measurement, no `H`;
+  * `gLoop4Step`   → `[]`                            — still clean, and the control that shows the
+                     other two are not failing for a shared, generic reason.
+
+★ These lists are pinned as EQUALITIES, not as `≠ []`, so that repairing one construct cannot make
+the guard pass while the other is still open. -/
 #guard causes (inl "gLoop3Step"
-  [L 1, L 3, L 5, L 0, L 10, L 20, L 24, L 40, L 2, L 0, L 0, L 0] 20) == []
+  [L 1, L 3, L 5, L 0, L 10, L 20, L 24, L 40, L 2, L 0, L 0, L 200, L 0] 20)
+    == ["H(bare)", "measure(bare)"]
 #guard causes (inl "gLoop4Step" [L 2, L 3, L 5, L 0, L 10, L 20, L 24, L 1, L 0, L 0] 20) == []
 #guard causes (inl "gUnloop3Step"
-  [L 1, L 3, L 5, L 0, L 10, L 20, L 24, L 40, L 2, L 0, L 0, L 0] 20) == []
+  [L 1, L 3, L 5, L 0, L 10, L 20, L 24, L 40, L 2, L 0, L 0, L 0, L 200, L 201, L 0] 20)
+    == ["measure(bare)"]
+-- ⚠ …and the refusal is attributable AT THE GADGET, not 3000 gates up (§1's pair).
+#guard causes (inl "gidneyModAddBackRec" [L 3, L 5, L 200, L 0] 16) == ["H(bare)", "measure(bare)"]
+#guard causes (inl "gidneyModAddBack" [L 3, L 5, L 0] 16) == []
 
 /-! ⚠★★★★ AND `dWhy` IS NOT VACUOUSLY EMPTY — the negative control, without which "all empty"
 would be indistinguishable from a broken reporter.  `dFrag` still refuses a bare `H`, a bare
 `measure`, a `forRangeH` and an un-inlined `call`, and `dWhy` names each. -/
 #guard causes (Circ.seq (Circ.H (L 0)) (Circ.X (L 1))) == ["H(bare)"]
-#guard causes (Circ.forRangeH "k" (L 0) (L 3) (Circ.call "nope" [])) == ["forRangeH", "call:nope"]
+#guard causes (Circ.forRangeH "k" (L 0) (L 3) (Circ.call "nope" [] MapExpr.idM)) == ["forRangeH", "call:nope"]
 #guard !dFrag (Circ.seq (Circ.H (L 0)) (Circ.X (L 1)))
 #guard !dFrag (Circ.forRangeH "k" (L 0) (L 3) (Circ.X (L 0)))
 
@@ -291,20 +369,39 @@ width (`Spec.lean:423` `def hi`, `:450` `def footprint`, `:452` `mem_lt_hi`) and
 has none.  Build that analogue, then discharge `dSafe` structurally per limb from `Valid` plus
 `help.hi ≤ dim`. -/
 
+/-- ⚠ THIRTEEN arguments (`Gidney2025Direct.lean:921`).  The previous version passed TWELVE, so
+`rslot` bound the intended `cb` and `cb` was left free at `0`; every `dSafeB` reading below was
+about a different circuit. -/
 def g3 (j k : Nat) : Circ :=
   inl "gLoop3Step"
     [ L cfg3.w3, L cfg3.ell, L 13, L cfg3.dlog.base, L cfg3.res.base, L cfg3.addr.base
-    , L cfg3.pp.base, L cfg3.help.base, L j, L k, L cfg3.tOff, L 0 ] 20
+    , L cfg3.pp.base, L cfg3.help.base, L j, L k, L cfg3.tOff, L 0, L 0 ] 20
 
 /-- The saturated table: every `ite` takes the ON branch, so every emitted CX is examined. -/
 def satAenv : ArrEnv := [("Tanf", fun _ => 2 ^ 70 - 1)]
 
 #guard cfg3.help.hi == 129
-#guard dSafeB cfg3.help.hi 0 (g3 2 0) [] satAenv
-#guard dSafeB cfg3.help.hi 0 (g3 2 1) [] satAenv
+
+/-! ⚠★★★★★ **RETRACTED: `gLoop3Step`'s WIRE CONDITIONS NO LONGER HOLD AT ANY `dim`.**
+
+These four guards asserted `dSafeB` at `cfg3.help.hi` and its refusal one below.  `dSafe`'s
+catch-all is `False` on a bare `.H` and a bare `.measure` (`CircMzFragment.lean:783`), and §3 has
+just shown `gLoop3Step` now contains both outside any recognised cell.  So `dSafeB` is now `false`
+at EVERY `dim`, and the old "129 is exactly `cfg3.help.hi`" reading is gone with it.
+
+⚠ THE TIGHTNESS CLAIM IS WHAT WAS LOST, and it is worth being explicit: the pair
+`dSafeB hi = true` / `dSafeB (hi-1) = false` was evidence that the bound was EXACT.  A pair of
+`false`s is not evidence of anything about the width — it is only evidence that the guard refuses.
+That is why the `dim`-independence is pinned below rather than a single `!dSafeB` at one width. -/
+#guard !dSafeB cfg3.help.hi 0 (g3 2 0) [] satAenv
+#guard !dSafeB cfg3.help.hi 0 (g3 2 1) [] satAenv
 #guard !dSafeB 128 0 (g3 2 0) [] satAenv
-#guard dSafeB cfg3.help.hi 0 (g3 2 0) [] []
+#guard !dSafeB cfg3.help.hi 0 (g3 2 0) [] []
 #guard !dSafeB 128 0 (g3 2 0) [] []
+-- ⚠ …and the refusal is NOT a width failure: it does not come back at any larger `dim`.
+#guard !dSafeB 4096 0 (g3 2 0) [] satAenv
+-- ★ CONTROL: `dSafeB` still ACCEPTS a gadget that is in the fragment, so it has not simply broken.
+#guard dSafeB 64 0 (inl "gidneyModAddBack" [L 3, L 5, L 0] 16) [] []
 
 /-! ### §5.5 ⚠ WHAT IS STILL OPEN
 

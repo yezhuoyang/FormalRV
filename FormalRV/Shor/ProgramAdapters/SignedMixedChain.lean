@@ -79,7 +79,7 @@ are expansions of `Circ.call`.  This is the same guarantee at the object that co
 inductive UFrozen : Circ → Prop where
   /-- A leaf: the expansion of a call to a named gadget. -/
   | atom {body : Circ} {name : String} {args : List GExpr} {k : Nat}
-      (h : body = Circ.expand envD k (Circ.call name args)) : UFrozen body
+      (h : body = Circ.expand envD k (Circ.call name args MapExpr.idM)) : UFrozen body
   /-- Sequencing. -/
   | seq {a b : Circ} (ha : UFrozen a) (hb : UFrozen b) : UFrozen (Circ.seq a b)
 
@@ -91,7 +91,7 @@ structure UAtom (dim : Nat) extends UCert dim where
   /-- At which arguments. -/
   args : List GExpr
   /-- ★ the body IS the expanded call site. -/
-  isCallSite : ∃ k, toUCert.body = Circ.expand envD k (Circ.call name args)
+  isCallSite : ∃ k, toUCert.body = Circ.expand envD k (Circ.call name args MapExpr.idM)
   /-- ★ ANTI-VACUITY: the spec is not about the empty set. -/
   preInhabited : ∃ f, toUCert.Pre f
   /-- ★ ANTI-VACUITY: the guarantee pins the output. -/

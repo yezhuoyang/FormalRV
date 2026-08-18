@@ -3,7 +3,7 @@
   ══════════════════════════════════════════════════════════════════════════════
   ★★★★★★ **TIER 0 — A REFERENCE CHANNEL FOR EVERY STAGE.  ZERO THEOREMS.**
 
-  `ProgramStageLedger.StageChannelIs stage … ref` is a SLOT: it takes the reference channel as an
+  `GE2021SpecBackbone.StageChannelIs stage … ref` is a SLOT: it takes the reference channel as an
   argument.  `IQFTStageSpec` filled the slot for the coherent read.  This module fills the other six,
   so every leaf of the ledger is statable.
 
@@ -77,11 +77,28 @@ def holdCtrlAction (ctrlWire : Nat) (bodyAction : Nat → Nat) (f : Nat → Bool
 /-- **STAGE 4 — `idealModExp`.**  The exponent-indexed modular multiplication: with the exponent
 register holding `e`, the product register ends holding `g^e · x mod N`.
 
-⚠ This is the stage the whole algorithm is about, and its reference is the ONLY one here that the
-value rail cannot express even in principle: `applyNat` is a basis-state map, while this stage must
-act correctly on a SUPERPOSITION of exponents — the off-diagonal blocks `|e⟩⟨e'|` are what carry the
-period. The repo's density rail is diagonal-only, so this slot is named but not yet expressible as a
-channel equation. -/
+⚠ This is the stage the whole algorithm is about.  The VALUE rail cannot express it even in
+principle: `applyNat` is a basis-state map, while this stage must act correctly on a SUPERPOSITION
+of exponents — the off-diagonal blocks `|e⟩⟨e'|` are what carry the period.
+
+⚠★★★★★★ **CORRECTED 2026-08-11.**  An earlier revision continued: *"The repo's density rail is
+diagonal-only, so this slot is named but not yet expressible as a channel equation."*  **That is
+STALE.**  The PAIR rail expresses precisely this, and has since `CircPairFragment` landed:
+
+    IsPair dim C π := ∃ κ, (∀ f, κ f f = 1)
+                      ∧ ∀ f g, c_eval C (outerOf dim f g) = κ f g • outerOf dim (π f) (π g)
+
+with `outerOf dim f g = f_to_vec dim f * (f_to_vec dim g)ᴴ`, i.e. `|f⟩⟨g|`.  The quantifier is
+`∀ f g` — **including `f ≠ g`** — so the off-diagonal blocks ARE constrained: the channel is pinned
+to send `|e⟩⟨e'|` to `κ e e' • |π e⟩⟨π e'|`.  That is exactly the "permutation + relative phase"
+shape a reversible arithmetic stage has, and `κ f f = 1` is its anti-vacuity anchor.
+
+⇒ the slot is EXPRESSIBLE; what is missing is the DISCHARGE, not the language.  The route is the
+one `HBandColumn` already uses for stages 1-4: this stage decomposes as
+`gExpWindowPrep` (an `H` band) ⨾ `gMultiplicationRwLoaded` (fragment) ⨾ `gExpWindowRead` (channel),
+so `CircPairFragment.Hband_then_dFrag` covers the first two and
+`HoareDensity.htriple_seq` — which composes across the fragment boundary — chains all three.
+⚠ Do not re-derive a new rail for this slot; two sessions have now been spent on that mistake. -/
 def modExpAction (N g : Nat) (e x : Nat) : Nat := (x * g ^ e) % N
 
 /-! ## §2. THE TWO MEASURING STAGES — `Com.meas`-shaped, not `embedU` -/
@@ -118,7 +135,7 @@ def readoutRef (dim : Nat) : Nat → Nat → BaseCom dim
 | 6 | `gExpAllMeasure` | `expAllMeasureRef` | `Com.meas` chain |
 | 7 | `readoutStage` | `readoutRef` | `Com.meas` chain |
 
-⇒ Every slot of `ProgramStageLedger.IdealProgramCertified` can now be instantiated.  **None of them
+⇒ Every slot of `GE2021SpecBackbone.IdealProgramCertified` can now be instantiated.  **None of them
 is discharged.**  Two (1, 3) reuse targets the column already proves things about on the value rail;
 one (5) is blocked on the `map_qubits` bridge; one (4) is blocked on the density rail being
 diagonal-only; three are newly statable. -/

@@ -504,17 +504,17 @@ limb-by-limb assembly needs and what the name-pinned form could not provide. -/
 
 /-- `powerProduct`'s body at ARBITRARY argument expressions. -/
 def ppBuildOn (kE aE pE : GExpr) : Circ :=
-  Circ.expand envD 1 (Circ.call "powerProduct" [kE, aE, pE])
+  Circ.expand envD 1 (Circ.call "powerProduct" [kE, aE, pE] MapExpr.idM)
 
 /-- `powerProductRelease`'s body at ARBITRARY argument expressions. -/
 def ppReleaseOn (kE aE pE : GExpr) : Circ :=
-  Circ.expand envD 1 (Circ.call "powerProductRelease" [kE, aE, pE])
+  Circ.expand envD 1 (Circ.call "powerProductRelease" [kE, aE, pE] MapExpr.idM)
 
 /-- ★★★★★ **THE COMPOSITION EQUATION.**  The shipped `lookupPP`, inlined two levels, factors
 through its two sub-gadgets at the arguments it passes them.  ⚠ This is the theorem the whole
 redesign exists for: with the name-PINNED form it is not even statable. -/
 theorem lookup_factors (aE WE addrE ppE posE strideE tOffE : GExpr) :
-    Circ.expand envD 2 (Circ.call "lookupPP" [aE, WE, addrE, ppE, posE, strideE, tOffE])
+    Circ.expand envD 2 (Circ.call "lookupPP" [aE, WE, addrE, ppE, posE, strideE, tOffE] MapExpr.idM)
       = Circ.seq (ppBuildOn aE addrE ppE)
           (Circ.seq
             (Circ.forRange "S" (GExpr.lit 0) (GExpr.pow (GExpr.lit 2) aE)
@@ -716,7 +716,7 @@ theorem lookupOn_dSafe (dim off K W A P Q sigma : Nat)
     (hout : ∀ j, j < W → off + (Q + sigma * j) < dim)
     (hsep : ∀ S j, S < 2 ^ K → j < W → P + S ≠ Q + sigma * j) :
     dSafe dim off
-      (Circ.expand envD 2 (Circ.call "lookupPP" [aE, WE, addrE, ppE, posE, strideE, tOffE]))
+      (Circ.expand envD 2 (Circ.call "lookupPP" [aE, WE, addrE, ppE, posE, strideE, tOffE] MapExpr.idM))
       env aenv := by
   rw [lookup_factors]
   have hP1S : ∀ u : Nat, ppE.eval (("S", u) :: env) aenv = P := by
@@ -787,7 +787,7 @@ theorem ppReleaseOn_dFrag (kE aE pE : GExpr) : dFrag (ppReleaseOn kE aE pE) = tr
 
 theorem lookupOn_dFrag (aE WE addrE ppE posE strideE tOffE : GExpr) :
     dFrag (Circ.expand envD 2
-      (Circ.call "lookupPP" [aE, WE, addrE, ppE, posE, strideE, tOffE])) = true := by
+      (Circ.call "lookupPP" [aE, WE, addrE, ppE, posE, strideE, tOffE] MapExpr.idM)) = true := by
   rw [lookup_factors]
   refine dFrag_seq_of rfl rfl rfl (ppBuildOn_dFrag aE addrE ppE)
     (dFrag_seq_of rfl rfl rfl ?_ (ppReleaseOn_dFrag aE addrE ppE))
@@ -821,12 +821,12 @@ theorem lookupOn_channel (dim off K W A P Q sigma : Nat)
     (f : Nat → Bool) :
     ∃ C : BaseCom dim,
       (Circ.expand envD 2
-          (Circ.call "lookupPP" [aE, WE, addrE, ppE, posE, strideE, tOffE])).toBaseCom
+          (Circ.call "lookupPP" [aE, WE, addrE, ppE, posE, strideE, tOffE] MapExpr.idM)).toBaseCom
           aenv dim env off = some C
       ∧ c_eval C (pureOf dim f)
         = pureOf dim (dSem aenv off
             (Circ.expand envD 2
-              (Circ.call "lookupPP" [aE, WE, addrE, ppE, posE, strideE, tOffE])) env f) := by
+              (Circ.call "lookupPP" [aE, WE, addrE, ppE, posE, strideE, tOffE] MapExpr.idM)) env f) := by
   obtain ⟨C, hC, hv⟩ :=
     dFrag_channel_dSem dim hd _ (lookupOn_dFrag aE WE addrE ppE posE strideE tOffE) aenv env off
       (lookupOn_dSafe dim off K W A P Q sigma aE WE addrE ppE posE strideE tOffE env aenv
@@ -844,7 +844,7 @@ and one BOUNDED per-index band hypothesis. -/
 /-- `cxCascade` at ARBITRARY argument expressions.  `gLoop3Step` calls it four times, at two
 different (source, target) register pairs. -/
 def cxCascadeOn (nE csE cbE tsE tbE : GExpr) : Circ :=
-  Circ.expand envD 1 (Circ.call "cxCascade" [nE, csE, cbE, tsE, tbE])
+  Circ.expand envD 1 (Circ.call "cxCascade" [nE, csE, cbE, tsE, tbE] MapExpr.idM)
 
 theorem cxCascadeOn_shape (nE csE cbE tsE tbE : GExpr) :
     cxCascadeOn nE csE cbE tsE tbE =
@@ -917,7 +917,7 @@ theorem cxCascadeOn_channel (dim off N CS CB TS TB : Nat) (nE csE cbE tsE tbE : 
 
 /-- `mxDescending` at ARBITRARY argument expressions. -/
 def mxSweepOn (WE bE sE : GExpr) : Circ :=
-  Circ.expand envD 1 (Circ.call "mxDescending" [WE, bE, sE])
+  Circ.expand envD 1 (Circ.call "mxDescending" [WE, bE, sE] MapExpr.idM)
 
 /-- ⚠ A `forRange` with a DESCENDING INDEX EXPRESSION `base + stride·((W−1)−k)`, not a
 `forRangeDown`.  The anchor is what catches that. -/
@@ -1007,7 +1007,7 @@ therefore a real precondition, and it is exactly why the shipped `gidneyForwardP
 interior step with `ite (nz i)`.  `gidneyInteriorOn_aliases_at_zero` is the control. -/
 
 /-- `gidneyFirst` — the `i = 0` step.  No parameters, so no `AvoidsVar` obligations. -/
-def gidneyFirstOn : Circ := Circ.expand envD 1 (Circ.call "gidneyFirst" [])
+def gidneyFirstOn : Circ := Circ.expand envD 1 (Circ.call "gidneyFirst" [] MapExpr.idM)
 
 theorem gidneyFirstOn_shape :
     gidneyFirstOn =
@@ -1029,7 +1029,7 @@ theorem gidneyFirstOn_dFrag : dFrag gidneyFirstOn = true := by
 
 /-- `gidneyInterior` at an ARBITRARY index expression. -/
 def gidneyInteriorOn (iE : GExpr) : Circ :=
-  Circ.expand envD 1 (Circ.call "gidneyInterior" [iE])
+  Circ.expand envD 1 (Circ.call "gidneyInterior" [iE] MapExpr.idM)
 
 theorem gidneyInteriorOn_shape (iE : GExpr) :
     gidneyInteriorOn iE =
@@ -1074,7 +1074,7 @@ theorem gidneyInteriorOn_aliases_at_zero :
 
 /-- `finalCxCascade` at an arbitrary width. -/
 def finalCxCascadeOn (nE : GExpr) : Circ :=
-  Circ.expand envD 1 (Circ.call "finalCxCascade" [nE])
+  Circ.expand envD 1 (Circ.call "finalCxCascade" [nE] MapExpr.idM)
 
 theorem finalCxCascadeOn_shape (nE : GExpr) :
     finalCxCascadeOn nE =
@@ -1101,7 +1101,7 @@ theorem finalCxCascadeOn_dFrag (nE : GExpr) : dFrag (finalCxCascadeOn nE) = true
 
 /-- `gidneyMeasFirstRev` — three fixed wires plus a release. -/
 def gidneyMeasFirstRevOn (cbE : GExpr) : Circ :=
-  Circ.expand envD 1 (Circ.call "gidneyMeasFirstRev" [cbE])
+  Circ.expand envD 1 (Circ.call "gidneyMeasFirstRev" [cbE] MapExpr.idM)
 
 theorem gidneyMeasFirstRevOn_shape (cbE : GExpr) :
     gidneyMeasFirstRevOn cbE =
@@ -1123,7 +1123,7 @@ theorem gidneyMeasFirstRevOn_dFrag (cbE : GExpr) : dFrag (gidneyMeasFirstRevOn c
 
 /-- `gidneyMeasInteriorRev` at an arbitrary index expression. -/
 def gidneyMeasInteriorRevOn (iE cbE : GExpr) : Circ :=
-  Circ.expand envD 1 (Circ.call "gidneyMeasInteriorRev" [iE, cbE])
+  Circ.expand envD 1 (Circ.call "gidneyMeasInteriorRev" [iE, cbE] MapExpr.idM)
 
 theorem gidneyMeasInteriorRevOn_shape (iE cbE : GExpr) :
     gidneyMeasInteriorRevOn iE cbE =
@@ -1175,7 +1175,7 @@ other branch the circuit is `gidneyFirst`, which has no alias.
 is load-bearing, and the fragment sees that. -/
 
 def fwdPropOn (mE : GExpr) : Circ :=
-  Circ.expand envD 2 (Circ.call "gidneyForwardProp" [mE])
+  Circ.expand envD 2 (Circ.call "gidneyForwardProp" [mE] MapExpr.idM)
 
 theorem fwdPropOn_shape (mE : GExpr) :
     fwdPropOn mE =
@@ -1244,7 +1244,7 @@ the family is `3·i + c` with `c ≤ 2`:
 is `N − 2 − k`, so the width expression is evaluated UNDER the loop's own binder. -/
 
 def addNoCarryOn (nE cbE : GExpr) : Circ :=
-  Circ.expand envD 3 (Circ.call "gidneyAddNoCarry" [nE, cbE])
+  Circ.expand envD 3 (Circ.call "gidneyAddNoCarry" [nE, cbE] MapExpr.idM)
 
 theorem addNoCarryOn_shape (nE cbE : GExpr) :
     addNoCarryOn nE cbE =
@@ -1306,7 +1306,7 @@ theorem addNoCarryOn_dFrag (nE cbE : GExpr) : dFrag (addNoCarryOn nE cbE) = true
 /-- `gidneyModAddSub` — the keystone's first half, which `gLoop3Step` calls as limb 4 under
 `embed helpBase`. -/
 def modAddSubOn (bitsE cbE : GExpr) : Circ :=
-  Circ.expand envD 4 (Circ.call "gidneyModAddSub" [bitsE, cbE])
+  Circ.expand envD 4 (Circ.call "gidneyModAddSub" [bitsE, cbE] MapExpr.idM)
 
 theorem modAddSubOn_shape (bitsE cbE : GExpr) :
     modAddSubOn bitsE cbE = addNoCarryOn (GExpr.add bitsE (GExpr.lit 1)) cbE := rfl
@@ -1351,7 +1351,7 @@ predicate reads the table constant `p`, which no layout hypothesis constrains.  
 `ite` rules of §7d exist for exactly this distinction. -/
 
 def prepMaskedPOn (WE pE flagE : GExpr) : Circ :=
-  Circ.expand envD 1 (Circ.call "prepMaskedP" [WE, pE, flagE])
+  Circ.expand envD 1 (Circ.call "prepMaskedP" [WE, pE, flagE] MapExpr.idM)
 
 theorem prepMaskedPOn_shape (WE pE flagE : GExpr) :
     prepMaskedPOn WE pE flagE =
@@ -1384,7 +1384,7 @@ theorem prepMaskedPOn_dFrag (WE pE flagE : GExpr) :
   exact dFrag_ite_of _ (dFrag_CX _ _) dFrag_skip
 
 def condAddPNCOn (WE flagE pE cbE : GExpr) : Circ :=
-  Circ.expand envD 4 (Circ.call "conditionalAddPNC" [WE, flagE, pE, cbE])
+  Circ.expand envD 4 (Circ.call "conditionalAddPNC" [WE, flagE, pE, cbE] MapExpr.idM)
 
 theorem condAddPNCOn_shape (WE flagE pE cbE : GExpr) :
     condAddPNCOn WE flagE pE cbE =
@@ -1414,7 +1414,7 @@ theorem condAddPNCOn_dFrag (WE flagE pE cbE : GExpr) :
 
 /-- `gidneyModAddBack` — `gLoop3Step` limb 6. -/
 def modAddBackOn (bitsE pE cbE : GExpr) : Circ :=
-  Circ.expand envD 5 (Circ.call "gidneyModAddBack" [bitsE, pE, cbE])
+  Circ.expand envD 5 (Circ.call "gidneyModAddBack" [bitsE, pE, cbE] MapExpr.idM)
 
 theorem modAddBackOn_shape (bitsE pE cbE : GExpr) :
     modAddBackOn bitsE pE cbE =
@@ -1430,6 +1430,76 @@ theorem modAddBackOn_shape (bitsE pE cbE : GExpr) :
               (GExpr.lit 2)))
             (Circ.mz (GExpr.add (GExpr.mul (GExpr.lit 3) (GExpr.add bitsE (GExpr.lit 1)))
               (GExpr.lit 2))))) := rfl
+
+/-- ⚠★★★★★★ **`gLoop3Step` LIMB 6 AS THE PROGRAM NOW SHIPS IT** — `gidneyModAddBackRec`, the
+RECORDING twin (`Gidney2025Vocab.lean:187-195`).  Its tail is
+
+    H q  ⨾  Circ.measure q rslot  ⨾  Circ.cif rslot (Circ.X q)
+
+with `rslot ≠ q`: the X-basis outcome is kept, because `gUnloop3Step`'s XOR guard reads it
+(`Gidney2025Direct.lean:1115-1116`) — that XOR *is* the paper's fifth optimization, so the record is
+load-bearing, not incidental.
+
+★★ **AND IT IS OUTSIDE `dFrag`, IRREDUCIBLY.**  This is a refutation, not a missing lemma:
+
+  * `Circ.toBaseCom` DISCARDS the `measure` slot (`GateLangLower.lean:78`) and lowers `cif c` to
+    `Com.meas (off + c.eval)` — a measurement of the *quantum wire* `c` (`:80-83`).  After
+    `H q ⨾ measure q _` the state is the ½/½ mixture (`CircMzFragment.mxOnBranch`), and it
+    RECOMBINES only when the guard reads the SAME wire.  At `rslot ≠ q` both branches survive, so
+    the channel output has rank 2 while `dFrag_channel_dSem` concludes `pureOf → pureOf`, rank 1.
+  * ⇒ No recogniser can admit this cell without making `dFrag_channel_dSem` FALSE.
+
+★ **AND NO REWRITING OF THE GADGET FIXES IT**, which is the part worth recording.  `Circ.denote`
+writes and reads the CLASSICAL component (`.measure q c` → `s.2` at `c`; `.cif c` → `s.2 c`,
+`GateLang.lean:977-980`), so the shipped form is CORRECT on the value rail.  The sanctioned
+alternative `Circ.mzRecord` (`:222`) records onto a *wire* via `CX`, which `toBaseCom` handles — but
+then `cif rslot` on the denote rail reads a classical slot nothing ever wrote.  **Neither form
+satisfies both rails.**  The obstruction is in the LOWERING, not in the program, and the rail that
+can hold it already exists: `CircBaseComFF.toBaseComFF`, whose `.measure q c` writes and whose
+`.cif c` reads the SAME index `recBase + c.eval`.
+
+⇒ `Circ.classicalOK` (`GateLang.lean:692`, `measure q c => q == c`) is therefore FALSE on this
+gadget and on everything containing it.  That guard is the `toBaseCom` lowering's precondition
+(`GateLangLower.lean:26`: *"Programs must therefore use `measure q q`"*), so its failure is
+rail-scoped — it is not a claim that the program is wrong. -/
+def modAddBackRecOn (bitsE pE rslotE cbE : GExpr) : Circ :=
+  Circ.expand envD 5 (Circ.call "gidneyModAddBackRec" [bitsE, pE, rslotE, cbE] MapExpr.idM)
+
+/-- The shipped limb-6 body, inlined — `rfl`, so this is the frozen AST.  Compare
+`modAddBackOn_shape`: the ONLY difference is the last two lines, where `Circ.mz q` (which is
+`measure q q ⨾ cif q (X q)`) becomes `measure q rslotE ⨾ cif rslotE (X q)`. -/
+theorem modAddBackRecOn_shape (bitsE pE rslotE cbE : GExpr) :
+    modAddBackRecOn bitsE pE rslotE cbE =
+      (Circ.CX (GExpr.add (GExpr.mul (GExpr.lit 3) bitsE) (GExpr.lit 1))
+          (GExpr.add (GExpr.mul (GExpr.lit 3) (GExpr.add bitsE (GExpr.lit 1))) (GExpr.lit 2))
+        ⨾ condAddPNCOn (GExpr.add bitsE (GExpr.lit 1))
+            (GExpr.add (GExpr.mul (GExpr.lit 3) (GExpr.add bitsE (GExpr.lit 1))) (GExpr.lit 2))
+            pE cbE
+        ⨾ Circ.H (GExpr.add (GExpr.mul (GExpr.lit 3) (GExpr.add bitsE (GExpr.lit 1)))
+            (GExpr.lit 2))
+        ⨾ Circ.measure
+            (GExpr.add (GExpr.mul (GExpr.lit 3) (GExpr.add bitsE (GExpr.lit 1))) (GExpr.lit 2))
+            rslotE
+        ⨾ Circ.cif rslotE
+            (Circ.X (GExpr.add (GExpr.mul (GExpr.lit 3) (GExpr.add bitsE (GExpr.lit 1)))
+              (GExpr.lit 2)))) := rfl
+
+/-- ⚠★★★★★ **LIMB 6 IS OUT OF THE FRAGMENT** — at a CONCRETE record slot, machine-checked.
+
+⚠⚠ **RETRACTED FROM THE ∀-FORM, AND THE REASON MATTERS.**  This was stated as
+`∀ bitsE pE rslotE cbE, dFrag (modAddBackRecOn …) = false := rfl`.  That statement is FALSE and the
+`rfl` does not typecheck, for one reason: `isMx` decides a `Circ` EQUALITY
+(`CircMzFragment.lean:124-126`, `if b = Circ.mz q then …`), so at `rslotE` SYNTACTICALLY equal to
+the flag expression `3(bits+1)+2` the tail IS `Circ.mz q` and the cell is back IN the fragment.
+At symbolic arguments the decision procedure is simply STUCK, which is why `rfl` failed rather
+than the claim being merely unproved.
+
+★ So the honest general statement needs `rslotE ≠ 3·(bitsE+1)+2` as a HYPOTHESIS; that version is
+not yet proved.  What is machine-checked here is the shipped-shaped instance: any literal record
+slot differs from the flag expression at the head constructor, so the decision procedure reduces. -/
+theorem modAddBackRecOn_not_dFrag_at_lit :
+    dFrag (modAddBackRecOn (GExpr.lit 4) (GExpr.lit 13) (GExpr.lit 120) (GExpr.lit 0))
+      = false := rfl
 
 /-- ★★★★★ **`gLoop3Step` LIMB 6's WIRE CONDITIONS, ∀ LAYOUT.** -/
 theorem modAddBackOn_dSafe (dim off B : Nat) (bitsE pE cbE : GExpr)
@@ -1460,6 +1530,19 @@ theorem modAddBackOn_dFrag (bitsE pE cbE : GExpr) :
   exact dFrag_seq_of rfl rfl rfl (dFrag_CX _ _)
     (dFrag_seq_of rfl rfl rfl (condAddPNCOn_dFrag _ _ _ _) (dFrag_mx _))
 
+/-- ⚠★★★★ **THE DISCRIMINATOR IS THE RECORD, NOT THE ARITHMETIC.**  The non-recording twin — same
+modular add-back, same widths, same `condAddPNCOn` — IS in the fragment; the shipped recording one
+is not.  So `dFrag` is not refusing `gidneyModAddBack`-shaped circuits generically, and the
+regression is attributable to the ONE construct the `gidneyCompare` repair introduced.
+
+⚠ RETRACTED FROM THE ∀-FORM in the same way as `modAddBackRecOn_not_dFrag_at_lit` — the second
+conjunct is false at `rslotE = 3(bits+1)+2`.  The first conjunct is still ∀. -/
+theorem modAddBack_vs_Rec_differ_at_lit :
+    dFrag (modAddBackOn (GExpr.lit 4) (GExpr.lit 13) (GExpr.lit 0)) = true
+      ∧ dFrag (modAddBackRecOn (GExpr.lit 4) (GExpr.lit 13) (GExpr.lit 120) (GExpr.lit 0))
+        = false :=
+  ⟨modAddBackOn_dFrag _ _ _, modAddBackRecOn_not_dFrag_at_lit⟩
+
 /-- ★★★★★ **LIMB 6's CHANNEL, ∀ LAYOUT.** -/
 theorem modAddBackOn_channel (dim off B : Nat) (bitsE pE cbE : GExpr)
     (env : VarEnv) (aenv : ArrEnv)
@@ -1489,17 +1572,24 @@ assembled: the shipped `gLoop3Step`, inlined, factors through them at the argume
 def valAtE (b k : GExpr) : GExpr :=
   GExpr.add b (GExpr.add (GExpr.mul (GExpr.lit 3) k) (GExpr.lit 1))
 
-/-- `gLoop3Step` at ARBITRARY argument expressions. -/
-def gLoop3StepOn (w3E ellE modE dlogE resE addrE ppE helpE jE kE tOffE cbE : GExpr) : Circ :=
+/-- `gLoop3Step` at ARBITRARY argument expressions.
+
+⚠ **THIRTEEN arguments.**  The shipped parameter list gained `rslot`
+(`Gidney2025Direct.lean:921`); this definition passed TWELVE, and `Circ.substE` zips
+`d.params.zip args` with `List.zip`, which TRUNCATES — so `rslot` bound the intended `cb` and `cb`
+was left free, evaluating to `0` silently.  Every ∀-layout result below was about a different
+circuit until this was corrected. -/
+def gLoop3StepOn (w3E ellE modE dlogE resE addrE ppE helpE jE kE tOffE rslotE cbE : GExpr) : Circ :=
   Circ.expand envD 6
     (Circ.call "gLoop3Step"
-      [w3E, ellE, modE, dlogE, resE, addrE, ppE, helpE, jE, kE, tOffE, cbE])
+      [w3E, ellE, modE, dlogE, resE, addrE, ppE, helpE, jE, kE, tOffE, rslotE, cbE] MapExpr.idM)
 
 /-- ★★★★★ **THE FACTORS EQUATION.**  The shipped step gadget IS the composition of its eight
 limbs, at the arguments it passes them — by `rfl`, so this is the frozen AST and not a
 re-assembly of it. -/
-theorem gLoop3Step_factors (w3E ellE modE dlogE resE addrE ppE helpE jE kE tOffE cbE : GExpr) :
-    gLoop3StepOn w3E ellE modE dlogE resE addrE ppE helpE jE kE tOffE cbE =
+theorem gLoop3Step_factors
+    (w3E ellE modE dlogE resE addrE ppE helpE jE kE tOffE rslotE cbE : GExpr) :
+    gLoop3StepOn w3E ellE modE dlogE resE addrE ppE helpE jE kE tOffE rslotE cbE =
       Circ.seq
         (cxCascadeOn w3E (GExpr.lit 3) (valAtE dlogE (GExpr.mul jE w3E)) (GExpr.lit 1)
           (GExpr.add addrE w3E))
@@ -1509,13 +1599,15 @@ theorem gLoop3Step_factors (w3E ellE modE dlogE resE addrE ppE helpE jE kE tOffE
             (Circ.expand envD 2
               (Circ.call "lookupPP"
                 [GExpr.mul (GExpr.lit 2) w3E, GExpr.add ellE (GExpr.lit 1), addrE, ppE, helpE,
-                 GExpr.lit 3, tOffE]))
+                 GExpr.lit 3, tOffE] MapExpr.idM))
             (Circ.seq
               (Circ.embed helpE (modAddSubOn ellE cbE))
               (Circ.seq
                 (mxSweepOn (GExpr.add ellE (GExpr.lit 1)) helpE (GExpr.lit 3))
                 (Circ.seq
-                  (Circ.embed helpE (modAddBackOn ellE modE cbE))
+                  -- ⚠ LIMB 6 IS NOW THE RECORDING TWIN.  This one edit is what moved the whole
+                  -- gadget out of `dFrag`; see `modAddBackRecOn` for the refutation.
+                  (Circ.embed helpE (modAddBackRecOn ellE modE rslotE cbE))
                   (Circ.seq
                     (cxCascadeOn w3E (GExpr.lit 3) (valAtE resE (GExpr.mul kE w3E))
                       (GExpr.lit 1) addrE)
@@ -1524,107 +1616,82 @@ theorem gLoop3Step_factors (w3E ellE modE dlogE resE addrE ppE helpE jE kE tOffE
       := rfl
 
 
-/-! ### §10b. ★★★★★ `gLoop3Step`, ∀ LAYOUT — the capstone
+/-! ### §10b. ⚠⚠★★★★★★ RETRACTED — `gLoop3StepOn_dSafe`, THE ∀-LAYOUT CAPSTONE
 
-Eight limbs, one theorem.  The hypothesis list is long because it is HONEST: every band the gadget
-touches gets its own bounded condition, and every argument expression that crosses a callee's binder
-carries its `AvoidsVar` obligation.  Nothing is bundled away.
+`gLoop3StepOn_dSafe : dSafe dim off (gLoop3StepOn …) env aenv` is REMOVED because it is FALSE, and
+for a reason independent of `dFrag`: limb 6's tail is `H q ⨾ measure q rslot ⨾ cif rslot (X q)`,
+which NO `dSafe` recogniser matches once `rslot ≠ q` (`isMz` wants `measure q q`, `isMx` wants the
+whole tail to be `Circ.mz q`).  The `.seq` arm therefore falls through to `dSafe (H q) ∧ …`, and
+`dSafe`'s catch-all on a bare `.H` is `False` (`CircMzFragment.lean:783`).  So `dSafe` is not merely
+unprovable here — it reduces to `False`, and the hypothesis bundle was known satisfiable
+(`gLoop3StepOn_dSafe_at_cfg3` instantiated it), so the ∀-statement was genuinely false.
 
-★ The proof is pure assembly — `gLoop3Step_factors` splits the shipped body and each limb's own
-∀-layout lemma discharges one piece.  No gadget-specific reasoning appears here at all. -/
+⚠ Its two consumers go with it: `gLoop3StepOn_dSafe_at_cfg3` and `gLoop3StepOn_channel` (§10c), and
+through them `gLoop3On_dSafe`/`_channel` and `gOnePrimeOn_dSafe`/`_channel`.
+★ Every LIMB lemma survives untouched, and `gLoop3Step_factors` still splits the shipped gadget into
+them, so the assembly re-closes as soon as limb 6 has a rail that can hold a recorded release
+(`CircBaseComFF.toBaseComFF`). -/
 
-theorem gLoop3StepOn_dSafe
-    (dim off W3 L AD PP HP : Nat)
-    (w3E ellE modE dlogE resE addrE ppE helpE jE kE tOffE cbE : GExpr)
-    (env : VarEnv) (aenv : ArrEnv)
-    -- values
-    (hw3 : w3E.eval env aenv = W3) (hell : ellE.eval env aenv = L)
-    (hadr : addrE.eval env aenv = AD) (hpp : ppE.eval env aenv = PP)
-    (hhelp : helpE.eval env aenv = HP)
-    -- non-capture, for every argument that crosses a callee binder
-    (hw3i : AvoidsVar w3E "i") (hw3S : AvoidsVar w3E "S") (hw3k : AvoidsVar w3E "k")
-    (helli : AvoidsVar ellE "b") (hellk : AvoidsVar ellE "k")
-    (hellS : AvoidsVar ellE "S")
-    (hadri : AvoidsVar addrE "i") (hadrS : AvoidsVar addrE "S")
-    (hppi : AvoidsVar ppE "i") (hppS : AvoidsVar ppE "S") (hppj : AvoidsVar ppE "jOut")
-    (hhelpS : AvoidsVar helpE "S") (hhelpj : AvoidsVar helpE "jOut")
-    (hhelpk : AvoidsVar helpE "k")
-    -- the address / product bands (the lookup column)
-    (hd : 0 < dim) (hW3 : 0 < 2 * W3)
-    (hppcap : off + PP + 2 ^ (2 * W3) ≤ dim)
-    (hadcap : off + AD + 2 * W3 ≤ dim)
-    (hdisj : PP + 2 ^ (2 * W3) ≤ AD ∨ AD + 2 * W3 ≤ PP)
-    (hout : ∀ j, j < L + 1 → off + (HP + 3 * j) < dim)
-    (hsep : ∀ S j, S < 2 ^ (2 * W3) → j < L + 1 → PP + S ≠ HP + 3 * j)
-    -- the helper band (the keystone adder, at offset `off + HP`)
-    (hhelpband : ∀ i, i ≤ L + 1 → off + HP + (3 * i + 2) < dim)
-    -- the two address-copy cascades
-    (hcas1 : ∀ i, i < W3 →
-      off + (dlogE.eval env aenv + (3 * (jE.eval env aenv * W3) + 1) + 3 * i) < dim
-      ∧ off + (AD + W3 + 1 * i) < dim
-      ∧ dlogE.eval env aenv + (3 * (jE.eval env aenv * W3) + 1) + 3 * i ≠ AD + W3 + 1 * i)
-    (hcas2 : ∀ i, i < W3 →
-      off + (resE.eval env aenv + (3 * (kE.eval env aenv * W3) + 1) + 3 * i) < dim
-      ∧ off + (AD + 1 * i) < dim
-      ∧ resE.eval env aenv + (3 * (kE.eval env aenv * W3) + 1) + 3 * i ≠ AD + 1 * i)
-    (hcasA1 : AvoidsVar (valAtE dlogE (GExpr.mul jE w3E)) "i")
-    (hcasA2 : AvoidsVar (valAtE resE (GExpr.mul kE w3E)) "i") :
-    dSafe dim off
-      (gLoop3StepOn w3E ellE modE dlogE resE addrE ppE helpE jE kE tOffE cbE) env aenv := by
-  rw [gLoop3Step_factors]
-  -- the four cascades, twice each
-  have hc1 : dSafe dim off
-      (cxCascadeOn w3E (GExpr.lit 3) (valAtE dlogE (GExpr.mul jE w3E)) (GExpr.lit 1)
-        (GExpr.add addrE w3E)) env aenv :=
-    cxCascadeOn_dSafe dim off W3 3
-      (dlogE.eval env aenv + (3 * (jE.eval env aenv * W3) + 1)) 1 (AD + W3)
-      w3E (GExpr.lit 3) (valAtE dlogE (GExpr.mul jE w3E)) (GExpr.lit 1) (GExpr.add addrE w3E)
-      env aenv hw3 rfl
-      (by simp [valAtE, GExpr.eval, hw3]) rfl (by simp [GExpr.eval, hadr, hw3])
-      (by simp [AvoidsVar, GExpr.freeVars]) hcasA1 (by simp [AvoidsVar, GExpr.freeVars])
-      (by simpa [AvoidsVar, GExpr.freeVars] using ⟨hadri, hw3i⟩) hd hcas1
-  have hc2 : dSafe dim off
-      (cxCascadeOn w3E (GExpr.lit 3) (valAtE resE (GExpr.mul kE w3E)) (GExpr.lit 1) addrE)
-      env aenv :=
-    cxCascadeOn_dSafe dim off W3 3
-      (resE.eval env aenv + (3 * (kE.eval env aenv * W3) + 1)) 1 AD
-      w3E (GExpr.lit 3) (valAtE resE (GExpr.mul kE w3E)) (GExpr.lit 1) addrE
-      env aenv hw3 rfl
-      (by simp [valAtE, GExpr.eval, hw3]) rfl hadr
-      (by simp [AvoidsVar, GExpr.freeVars]) hcasA2 (by simp [AvoidsVar, GExpr.freeVars])
-      hadri hd hcas2
-  refine dSafe_seq_of rfl rfl rfl hc1 (dSafe_seq_of rfl rfl rfl hc2
-    (dSafe_seq_of rfl rfl rfl ?_ (dSafe_seq_of rfl rfl rfl ?_
-      (dSafe_seq_of rfl rfl rfl ?_ (dSafe_seq_of rfl rfl rfl ?_
-        (dSafe_seq_of rfl rfl rfl hc2 hc1))))))
-  · -- limb 3, the lookup
-    exact lookupOn_dSafe dim off (2 * W3) (L + 1) AD PP HP 3
-      (GExpr.mul (GExpr.lit 2) w3E) (GExpr.add ellE (GExpr.lit 1)) addrE ppE helpE
-      (GExpr.lit 3) tOffE env aenv
-      (by simp [GExpr.eval, hw3]) (by simp [GExpr.eval, hell]) hadr hpp hhelp rfl
-      hadri hadrS hppi hppS hppj
-      (by simpa [AvoidsVar, GExpr.freeVars] using hellS)
-      hhelpS hhelpj (by simp [AvoidsVar, GExpr.freeVars]) (by simp [AvoidsVar, GExpr.freeVars])
-      hd hW3 hppcap hadcap hdisj (by simpa using hout) (by simpa using hsep)
-  · -- limb 4, the keystone's subtract half, at the helper offset
-    show dSafe dim (off + helpE.eval env aenv) (modAddSubOn ellE cbE) env aenv
-    rw [hhelp]
-    exact modAddSubOn_dSafe dim (off + HP) L ellE cbE env aenv hell hellk hd
-      (fun i hi => by have := hhelpband i hi; omega)
-  · -- limb 5, the X-basis release sweep
-    exact mxSweepOn_dSafe dim off (L + 1) HP 3 _ helpE (GExpr.lit 3) env aenv
-      (by simp [GExpr.eval, hell]) hhelp rfl
-      (by simpa [AvoidsVar, GExpr.freeVars] using hellk) hhelpk
-      (by simp [AvoidsVar, GExpr.freeVars]) hd hout
-  · -- limb 6, the gated add-back, at the helper offset
-    show dSafe dim (off + helpE.eval env aenv) (modAddBackOn ellE modE cbE) env aenv
-    rw [hhelp]
-    exact modAddBackOn_dSafe dim (off + HP) L ellE modE cbE env aenv hell helli hellk hd
-      (fun i hi => by have := hhelpband i hi; omega)
+/-- ⚠⚠★★★★★★ **RETRACTED: `gLoop3Step` IS NO LONGER IN THE FRAGMENT.**
 
-theorem gLoop3StepOn_dFrag (w3E ellE modE dlogE resE addrE ppE helpE jE kE tOffE cbE : GExpr) :
-    dFrag (gLoop3StepOn w3E ellE modE dlogE resE addrE ppE helpE jE kE tOffE cbE) = true := by
-  rw [gLoop3Step_factors]
+This theorem asserted `dFrag (gLoop3StepOn …) = true` and was the load-bearing step of the
+∀-layout DENSITY channel for the per-prime body.  It is now FALSE, for one reason: limb 6 became
+`gidneyModAddBackRec` (`Gidney2025Direct.lean:943`), whose X-basis release records to a classical
+slot.  See `modAddBackRecOn` above for why no recogniser can repair that without falsifying
+`dFrag_channel_dSem`.
+
+⚠ **WHAT THIS COSTS, STATED PLAINLY RATHER THAN LEFT TO BE INFERRED.**  Everything that consumed
+it goes with it: `gLoop3StepOn_channel`, `gLoop3On_dFrag`, and hence the per-prime
+`gOnePrimeOn_pair_channel` chain.  ⇒ **The "∀-layout channel result for the per-prime body" is no
+longer available for `gLoop3`/`gUnloop3`.**  That result is one of the four pieces the project
+handoff lists as reusable toward the phase-carrying semantics, so its loss is a real setback and
+must not be described as a formality.
+
+★ WHAT SURVIVES, and it is not nothing: every OTHER limb's ∀-layout `dFrag`/`dSafe`/channel lemma
+is untouched (`cxCascadeOn`, `lookupOn`, `modAddSubOn`, `mxSweepOn`, `modAddBackOn`,
+`accYSwapGOn`, `ventOn`, …), and `gLoop3Step_factors` still splits the shipped gadget into them.
+So the assembly is intact and re-closes the moment limb 6 has a rail that can hold it.
+
+★ THE NAMED REPAIR: `CircBaseComFF.toBaseComFF`, whose `.measure q c` writes and whose `.cif c`
+reads the SAME index `recBase + c.eval`.  That is the rail a recorded release belongs on. -/
+theorem gLoop3StepOn_not_dFrag_at_lit :
+    dFrag
+        (gLoop3StepOn (GExpr.lit 3) (GExpr.lit 4) (GExpr.lit 13) (GExpr.lit 0) (GExpr.lit 25)
+          (GExpr.lit 41) (GExpr.lit 47) (GExpr.lit 111) (GExpr.lit 2) (GExpr.lit 0)
+          (GExpr.lit 0) (GExpr.lit 120) (GExpr.lit 0))
+      = false := rfl
+
+/-- ⚠★★★★ **AND THE REFUSAL IS ATTRIBUTABLE TO LIMB 6 ALONE, NOT TO THE ASSEMBLY.**  Replacing the
+recording twin by the non-recording one — changing nothing else — puts the gadget back IN.
+
+★ This is the control that makes the retraction a diagnosis rather than a shrug: it localises the
+loss to one construct, and it is what a future FF-rail repair has to move. -/
+theorem gLoop3Step_nonShipped_nonRec_variant_dFrag
+    (w3E ellE modE dlogE resE addrE ppE helpE jE kE tOffE cbE : GExpr) :
+    dFrag
+          (Circ.seq
+            (cxCascadeOn w3E (GExpr.lit 3) (valAtE dlogE (GExpr.mul jE w3E)) (GExpr.lit 1)
+              (GExpr.add addrE w3E))
+            (Circ.seq
+              (cxCascadeOn w3E (GExpr.lit 3) (valAtE resE (GExpr.mul kE w3E)) (GExpr.lit 1) addrE)
+              (Circ.seq
+                (Circ.expand envD 2
+                  (Circ.call "lookupPP"
+                    [GExpr.mul (GExpr.lit 2) w3E, GExpr.add ellE (GExpr.lit 1), addrE, ppE, helpE,
+                     GExpr.lit 3, tOffE] MapExpr.idM))
+                (Circ.seq
+                  (Circ.embed helpE (modAddSubOn ellE cbE))
+                  (Circ.seq
+                    (mxSweepOn (GExpr.add ellE (GExpr.lit 1)) helpE (GExpr.lit 3))
+                    (Circ.seq
+                      -- ← the ONLY difference: the non-recording twin
+                      (Circ.embed helpE (modAddBackOn ellE modE cbE))
+                      (Circ.seq
+                        (cxCascadeOn w3E (GExpr.lit 3) (valAtE resE (GExpr.mul kE w3E))
+                          (GExpr.lit 1) addrE)
+                        (cxCascadeOn w3E (GExpr.lit 3) (valAtE dlogE (GExpr.mul jE w3E))
+                          (GExpr.lit 1) (GExpr.add addrE w3E)))))))))
+          = true := by
   refine dFrag_seq_of rfl rfl rfl (cxCascadeOn_dFrag _ _ _ _ _)
     (dFrag_seq_of rfl rfl rfl (cxCascadeOn_dFrag _ _ _ _ _)
       (dFrag_seq_of rfl rfl rfl (lookupOn_dFrag _ _ _ _ _ _ _)
@@ -1637,86 +1704,12 @@ theorem gLoop3StepOn_dFrag (w3E ellE modE dlogE resE addrE ppE helpE jE kE tOffE
   · rw [dFrag_embed_iff]; exact modAddBackOn_dFrag _ _ _
 
 
-/-! ### §10c. ★★★★★ THE CAPSTONE, INSTANTIATED — the hypothesis bundle IS satisfiable
+/-! ### §10c. ⚠⚠★★★★★ RETRACTED — the instantiation and the channel
 
-⚠ A theorem with twenty hypotheses and no witness is the shape this repo has been burned by: an
-INHABITED-looking bundle whose clauses are jointly unsatisfiable passes `#verify_clean` exactly like
-a real one.  §10c discharges every hypothesis of §10b at the SHIPPED layout `Layout.cfg3`, so the
-capstone is known non-vacuous.
-
-At `cfg3`: `w3 = 3`, `ell = 4`, `dlog = ⟨0,9,3⟩`, `res = ⟨25,6,3⟩`, `addr = ⟨41,6,1⟩`,
-`pp = ⟨47,64,1⟩`, `help = ⟨111,18,1⟩`; `j = 2`, `k = 0`; device `129 = cfg3.help.hi`. -/
-
-theorem gLoop3StepOn_dSafe_at_cfg3 (aenv : ArrEnv) :
-    dSafe 129 0
-      (gLoop3StepOn (GExpr.lit 3) (GExpr.lit 4) (GExpr.lit 13) (GExpr.lit 0) (GExpr.lit 25)
-        (GExpr.lit 41) (GExpr.lit 47) (GExpr.lit 111) (GExpr.lit 2) (GExpr.lit 0)
-        (GExpr.lit 0) (GExpr.lit 0)) [] aenv := by
-  refine gLoop3StepOn_dSafe 129 0 3 4 41 47 111
-    (GExpr.lit 3) (GExpr.lit 4) (GExpr.lit 13) (GExpr.lit 0) (GExpr.lit 25) (GExpr.lit 41)
-    (GExpr.lit 47) (GExpr.lit 111) (GExpr.lit 2) (GExpr.lit 0) (GExpr.lit 0) (GExpr.lit 0)
-    [] aenv rfl rfl rfl rfl rfl
-    ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_
-    (by omega) (by omega) (by norm_num) (by omega) (by norm_num)
-    ?_ ?_ ?_ ?_ ?_ ?_ ?_
-  -- ⚠ every alternative below must CLOSE its goal: `first` commits to the first branch that merely
-  -- makes progress, so a non-closing `simp` placed early silently leaves goals behind.
-  all_goals first
-    | (intro S j hS hj; omega)
-    | (intro i hi; refine ⟨?_, ?_, ?_⟩ <;> (try simp [GExpr.eval]) <;> omega)
-    | (intro i hi; omega)
-    | (simp [AvoidsVar, GExpr.freeVars, valAtE]; done)
-    | (simp [GExpr.eval]; omega)
-    | omega
-
-/-- ★★★★★ **`gLoop3Step`'s DENSITY CHANNEL, ∀ LAYOUT** — the whole step gadget, assembled from its
-eight limbs, with nothing gadget-specific in the proof. -/
-theorem gLoop3StepOn_channel
-    (dim off W3 L AD PP HP : Nat)
-    (w3E ellE modE dlogE resE addrE ppE helpE jE kE tOffE cbE : GExpr)
-    (env : VarEnv) (aenv : ArrEnv)
-    (hw3 : w3E.eval env aenv = W3) (hell : ellE.eval env aenv = L)
-    (hadr : addrE.eval env aenv = AD) (hpp : ppE.eval env aenv = PP)
-    (hhelp : helpE.eval env aenv = HP)
-    (hw3i : AvoidsVar w3E "i") (hw3S : AvoidsVar w3E "S") (hw3k : AvoidsVar w3E "k")
-    (helli : AvoidsVar ellE "b") (hellk : AvoidsVar ellE "k")
-    (hellS : AvoidsVar ellE "S")
-    (hadri : AvoidsVar addrE "i") (hadrS : AvoidsVar addrE "S")
-    (hppi : AvoidsVar ppE "i") (hppS : AvoidsVar ppE "S") (hppj : AvoidsVar ppE "jOut")
-    (hhelpS : AvoidsVar helpE "S") (hhelpj : AvoidsVar helpE "jOut")
-    (hhelpk : AvoidsVar helpE "k")
-    (hd : 0 < dim) (hW3 : 0 < 2 * W3)
-    (hppcap : off + PP + 2 ^ (2 * W3) ≤ dim) (hadcap : off + AD + 2 * W3 ≤ dim)
-    (hdisj : PP + 2 ^ (2 * W3) ≤ AD ∨ AD + 2 * W3 ≤ PP)
-    (hout : ∀ j, j < L + 1 → off + (HP + 3 * j) < dim)
-    (hsep : ∀ S j, S < 2 ^ (2 * W3) → j < L + 1 → PP + S ≠ HP + 3 * j)
-    (hhelpband : ∀ i, i ≤ L + 1 → off + HP + (3 * i + 2) < dim)
-    (hcas1 : ∀ i, i < W3 →
-      off + (dlogE.eval env aenv + (3 * (jE.eval env aenv * W3) + 1) + 3 * i) < dim
-      ∧ off + (AD + W3 + 1 * i) < dim
-      ∧ dlogE.eval env aenv + (3 * (jE.eval env aenv * W3) + 1) + 3 * i ≠ AD + W3 + 1 * i)
-    (hcas2 : ∀ i, i < W3 →
-      off + (resE.eval env aenv + (3 * (kE.eval env aenv * W3) + 1) + 3 * i) < dim
-      ∧ off + (AD + 1 * i) < dim
-      ∧ resE.eval env aenv + (3 * (kE.eval env aenv * W3) + 1) + 3 * i ≠ AD + 1 * i)
-    (hcasA1 : AvoidsVar (valAtE dlogE (GExpr.mul jE w3E)) "i")
-    (hcasA2 : AvoidsVar (valAtE resE (GExpr.mul kE w3E)) "i")
-    (f : Nat → Bool) :
-    ∃ C : BaseCom dim,
-      (gLoop3StepOn w3E ellE modE dlogE resE addrE ppE helpE jE kE tOffE cbE).toBaseCom
-          aenv dim env off = some C
-      ∧ c_eval C (pureOf dim f)
-        = pureOf dim (dSem aenv off
-            (gLoop3StepOn w3E ellE modE dlogE resE addrE ppE helpE jE kE tOffE cbE) env f) := by
-  obtain ⟨C, hC, hv⟩ :=
-    dFrag_channel_dSem dim hd _
-      (gLoop3StepOn_dFrag w3E ellE modE dlogE resE addrE ppE helpE jE kE tOffE cbE) aenv env off
-      (gLoop3StepOn_dSafe dim off W3 L AD PP HP w3E ellE modE dlogE resE addrE ppE helpE jE kE
-        tOffE cbE env aenv hw3 hell hadr hpp hhelp hw3i hw3S hw3k helli hellk hellS hadri hadrS
-        hppi hppS hppj hhelpS hhelpj hhelpk hd hW3 hppcap hadcap hdisj hout hsep hhelpband
-        hcas1 hcas2 hcasA1 hcasA2)
-  exact ⟨C, hC, hv f⟩
-
+`gLoop3StepOn_dSafe_at_cfg3` and `gLoop3StepOn_channel` are REMOVED: both concluded from
+`gLoop3StepOn_dSafe`, retracted in §10b, and `gLoop3StepOn_channel` additionally needed
+`dFrag (gLoop3StepOn …) = true`, which `gLoop3StepOn_not_dFrag_at_lit` refutes at the shipped
+shape.  Nothing here is weakened-but-kept; the claims are gone. -/
 
 /-! ## §11. ★★★★★ THE VENT COLUMN, ∀ LAYOUT — shared by `gLoop4Step` and `gUnloop3Step`
 
@@ -1730,7 +1723,7 @@ theorem says the vent moves no probability mass — NOT that its phase correctio
 exists to fix a PHASE, and that is precisely what `pureOf → pureOf` cannot see. -/
 
 def maskedPhaseFlipsOn (kLE kHE plE phE tOffE : GExpr) : Circ :=
-  Circ.expand envD 1 (Circ.call "maskedPhaseFlips" [kLE, kHE, plE, phE, tOffE])
+  Circ.expand envD 1 (Circ.call "maskedPhaseFlips" [kLE, kHE, plE, phE, tOffE] MapExpr.idM)
 
 theorem maskedPhaseFlipsOn_shape (kLE kHE plE phE tOffE : GExpr) :
     maskedPhaseFlipsOn kLE kHE plE phE tOffE =
@@ -1790,7 +1783,7 @@ theorem maskedPhaseFlipsOn_dFrag (kLE kHE plE phE tOffE : GExpr) :
 
 def ventOn (nE WE addrE plE phE tOffE mbE msE : GExpr) : Circ :=
   Circ.expand envD 2
-    (Circ.call "ventPhaseup" [nE, WE, addrE, plE, phE, tOffE, mbE, msE])
+    (Circ.call "ventPhaseup" [nE, WE, addrE, plE, phE, tOffE, mbE, msE] MapExpr.idM)
 
 theorem ventOn_shape (nE WE addrE plE phE tOffE mbE msE : GExpr) :
     ventOn nE WE addrE plE phE tOffE mbE msE =
@@ -1918,7 +1911,7 @@ PHASE FLIP and the flag's release.
 `CX (3(i−1)+2) (3i+2)`, which at `i = 0` is `CX 2 2` under truncated subtraction.  Here the guard is
 not an `ite` — `gidneyForward` calls it at index `n − 1`, so the precondition surfaces as `2 ≤ N`. -/
 
-def gidneyLastOn (iE : GExpr) : Circ := Circ.expand envD 1 (Circ.call "gidneyLast" [iE])
+def gidneyLastOn (iE : GExpr) : Circ := Circ.expand envD 1 (Circ.call "gidneyLast" [iE] MapExpr.idM)
 
 theorem gidneyLastOn_shape (iE : GExpr) :
     gidneyLastOn iE =
@@ -1942,7 +1935,7 @@ theorem gidneyLastOn_dFrag (iE : GExpr) : dFrag (gidneyLastOn iE) = true := by
   exact dFrag_seq_of rfl rfl rfl (dFrag_CCX _ _ _) (dFrag_CX _ _)
 
 def gidneyMeasLastRevOn (iE cbE : GExpr) : Circ :=
-  Circ.expand envD 1 (Circ.call "gidneyMeasLastRev" [iE, cbE])
+  Circ.expand envD 1 (Circ.call "gidneyMeasLastRev" [iE, cbE] MapExpr.idM)
 
 theorem gidneyMeasLastRevOn_shape (iE cbE : GExpr) :
     gidneyMeasLastRevOn iE cbE =
@@ -1968,7 +1961,7 @@ theorem gidneyMeasLastRevOn_dFrag (iE cbE : GExpr) :
 
 /-! ### §12b. The two sweeps -/
 
-def gidneyForwardOn (nE : GExpr) : Circ := Circ.expand envD 3 (Circ.call "gidneyForward" [nE])
+def gidneyForwardOn (nE : GExpr) : Circ := Circ.expand envD 3 (Circ.call "gidneyForward" [nE] MapExpr.idM)
 
 theorem gidneyForwardOn_shape (nE : GExpr) :
     gidneyForwardOn nE =
@@ -1994,7 +1987,7 @@ theorem gidneyForwardOn_dFrag (nE : GExpr) : dFrag (gidneyForwardOn nE) = true :
   exact dFrag_seq_of rfl rfl rfl (fwdPropOn_dFrag _) (gidneyLastOn_dFrag _)
 
 def gidneyMeasReverseOn (nE cbE : GExpr) : Circ :=
-  Circ.expand envD 2 (Circ.call "gidneyMeasReverse" [nE, cbE])
+  Circ.expand envD 2 (Circ.call "gidneyMeasReverse" [nE, cbE] MapExpr.idM)
 
 theorem gidneyMeasReverseOn_shape (nE cbE : GExpr) :
     gidneyMeasReverseOn nE cbE =
@@ -2043,7 +2036,7 @@ theorem gidneyMeasReverseOn_dFrag (nE cbE : GExpr) :
 /-! ### §12c. The comparison itself -/
 
 def gidneyCompareRawOn (nE cbE : GExpr) : Circ :=
-  Circ.expand envD 4 (Circ.call "gidneyCompareRaw" [nE, cbE])
+  Circ.expand envD 4 (Circ.call "gidneyCompareRaw" [nE, cbE] MapExpr.idM)
 
 theorem gidneyCompareRawOn_shape (nE cbE : GExpr) :
     gidneyCompareRawOn nE cbE =
@@ -2079,13 +2072,21 @@ theorem gidneyCompareRawOn_dFrag (nE cbE : GExpr) :
 release.  ⚠ The `Z ⨾ mz` tail is NOT an `isMx` cell (`Z` is `Rz _ 0`, not `H`), so it goes through
 the structural `.seq` arm — the recognisers correctly decline it. -/
 def gidneyCompareOn (nE cbE : GExpr) : Circ :=
-  Circ.expand envD 5 (Circ.call "gidneyCompare" [nE, cbE])
+  Circ.expand envD 5 (Circ.call "gidneyCompare" [nE, cbE] MapExpr.idM)
 
 theorem gidneyCompareOn_shape (nE cbE : GExpr) :
     gidneyCompareOn nE cbE =
-      Circ.seq (gidneyCompareRawOn nE cbE)
-        (Circ.seq (Circ.Z (GExpr.add (GExpr.mul (GExpr.lit 3) nE) (GExpr.lit 2)))
-          (Circ.mz (GExpr.add (GExpr.mul (GExpr.lit 3) nE) (GExpr.lit 2)))) := rfl
+      Circ.seq (gidneyForwardOn nE)
+        (Circ.seq
+          (Circ.CX
+            (GExpr.add (GExpr.mul (GExpr.lit 3) (GExpr.sub nE (GExpr.lit 1))) (GExpr.lit 2))
+            (GExpr.add (GExpr.mul (GExpr.lit 3) nE) (GExpr.lit 2)))
+          (Circ.seq (Circ.Z (GExpr.add (GExpr.mul (GExpr.lit 3) nE) (GExpr.lit 2)))
+            (Circ.seq
+              (Circ.CX
+                (GExpr.add (GExpr.mul (GExpr.lit 3) (GExpr.sub nE (GExpr.lit 1))) (GExpr.lit 2))
+                (GExpr.add (GExpr.mul (GExpr.lit 3) nE) (GExpr.lit 2)))
+              (gidneyMeasReverseOn nE cbE)))) := rfl
 
 /-- ★★★★★ **THE COMPARISON'S WIRE CONDITIONS, ∀ LAYOUT.** -/
 theorem gidneyCompareOn_dSafe (dim off N : Nat) (nE cbE : GExpr) (env : VarEnv) (aenv : ArrEnv)
@@ -2094,21 +2095,26 @@ theorem gidneyCompareOn_dSafe (dim off N : Nat) (nE cbE : GExpr) (env : VarEnv) 
     (hband : ∀ i, i ≤ N → off + (3 * i + 2) < dim) :
     dSafe dim off (gidneyCompareOn nE cbE) env aenv := by
   rw [gidneyCompareOn_shape]
+  have h1 := hband (N - 1) (by omega)
   have hN2 := hband N (by omega)
   refine dSafe_seq_of rfl rfl rfl
-    (gidneyCompareRawOn_dSafe dim off N nE cbE env aenv hnv hnk hd hN hband)
-    (dSafe_seq_of rfl rfl rfl ?_ ?_)
+    (gidneyForwardOn_dSafe dim off N nE env aenv hnv hd hN hband)
+    (dSafe_seq_of rfl rfl rfl ?_
+      (dSafe_seq_of rfl rfl rfl ?_
+        (dSafe_seq_of rfl rfl rfl ?_
+          (gidneyMeasReverseOn_dSafe dim off N nE cbE env aenv hnv hnk hd hN hband))))
+  · refine ⟨?_, ?_, ?_⟩ <;> (try simp [GExpr.eval, hnv]) <;> omega
   · show off + (GExpr.add (GExpr.mul (GExpr.lit 3) nE) (GExpr.lit 2)).eval env aenv < dim
     simp [GExpr.eval, hnv]
     omega
-  · refine dSafe_mz dim off _ _ _ ?_
-    simp [GExpr.eval, hnv]
-    omega
+  · refine ⟨?_, ?_, ?_⟩ <;> (try simp [GExpr.eval, hnv]) <;> omega
 
 theorem gidneyCompareOn_dFrag (nE cbE : GExpr) : dFrag (gidneyCompareOn nE cbE) = true := by
   rw [gidneyCompareOn_shape]
-  exact dFrag_seq_of rfl rfl rfl (gidneyCompareRawOn_dFrag _ _)
-    (dFrag_seq_of rfl rfl rfl (dFrag_Rz _ _) (dFrag_mz _))
+  exact dFrag_seq_of rfl rfl rfl (gidneyForwardOn_dFrag _)
+    (dFrag_seq_of rfl rfl rfl (dFrag_CX _ _)
+      (dFrag_seq_of rfl rfl rfl (dFrag_Rz _ _)
+        (dFrag_seq_of rfl rfl rfl (dFrag_CX _ _) (gidneyMeasReverseOn_dFrag _ _))))
 
 
 /-! ## §13. ★★★★★ `gLoop4Step` AND `gUnloop3Step` — the last two step gadgets
@@ -2126,7 +2132,7 @@ validating the paper's conditional lookup/comparison. -/
 
 def gLoop4StepOn (w4E fE truncE resE accE addrE ppE jE tOffE cbE : GExpr) : Circ :=
   Circ.expand envD 6
-    (Circ.call "gLoop4Step" [w4E, fE, truncE, resE, accE, addrE, ppE, jE, tOffE, cbE])
+    (Circ.call "gLoop4Step" [w4E, fE, truncE, resE, accE, addrE, ppE, jE, tOffE, cbE] MapExpr.idM)
 
 /-- ★★★★★ **THE FACTORS EQUATION for `gLoop4Step`** — by `rfl`, so this is the frozen AST. -/
 theorem gLoop4Step_factors (w4E fE truncE resE accE addrE ppE jE tOffE cbE : GExpr) :
@@ -2136,7 +2142,7 @@ theorem gLoop4Step_factors (w4E fE truncE resE accE addrE ppE jE tOffE cbE : GEx
         (Circ.seq
           (Circ.expand envD 2
             (Circ.call "lookupPP"
-              [w4E, GExpr.add fE (GExpr.lit 1), addrE, ppE, accE, GExpr.lit 3, tOffE]))
+              [w4E, GExpr.add fE (GExpr.lit 1), addrE, ppE, accE, GExpr.lit 3, tOffE] MapExpr.idM))
           (Circ.seq
             (Circ.embed accE (modAddSubOn fE cbE))
             (Circ.seq
@@ -2151,7 +2157,7 @@ theorem gLoop4Step_factors (w4E fE truncE resE accE addrE ppE jE tOffE cbE : GEx
                       (Circ.expand envD 2
                         (Circ.call "lookupPP"
                           [w4E, GExpr.add fE (GExpr.lit 1), addrE, ppE, accE, GExpr.lit 3,
-                           GExpr.add tOffE (GExpr.pow (GExpr.lit 2) w4E)]))
+                           GExpr.add tOffE (GExpr.pow (GExpr.lit 2) w4E)] MapExpr.idM))
                       (Circ.seq
                         (Circ.embed accE (gidneyCompareOn (GExpr.add fE (GExpr.lit 1)) cbE))
                         (mxSweepOn (GExpr.add fE (GExpr.lit 1)) accE (GExpr.lit 3)))))
@@ -2163,57 +2169,77 @@ theorem gLoop4Step_factors (w4E fE truncE resE accE addrE ppE jE tOffE cbE : GEx
                     (cxCascadeOn w4E (GExpr.lit 3) (valAtE resE (GExpr.mul jE w4E))
                       (GExpr.lit 1) addrE))))))) := rfl
 
+/-- `gUnloop3Step` at ARBITRARY argument expressions.
+
+⚠ **FIFTEEN arguments.**  The shipped parameter list is
+`w3,ell,modulus,dlogBase,resBase,addrBase,ppBase,helpBase,j,k,tOff,ventOff,rslot,xslot,cb`
+(`Gidney2025Direct.lean:1073`).  This definition passed THIRTEEN, and `Circ.substE` zips
+`d.params.zip args` with `List.zip`, which TRUNCATES — so `ventE` bound `ventOff`, `cbE` bound
+`rslot`, and `xslot`/`cb` were left FREE, evaluating to `0` silently.  Every result below was about
+a different circuit until this was corrected. -/
 def gUnloop3StepOn
-    (w3E ellE modE dlogE resE addrE ppE helpE jE kE tOffE ventE cbE : GExpr) : Circ :=
+    (w3E ellE modE dlogE resE addrE ppE helpE jE kE tOffE ventE rslotE xslotE cbE : GExpr) :
+    Circ :=
   Circ.expand envD 6
     (Circ.call "gUnloop3Step"
-      [w3E, ellE, modE, dlogE, resE, addrE, ppE, helpE, jE, kE, tOffE, ventE, cbE])
+      [w3E, ellE, modE, dlogE, resE, addrE, ppE, helpE, jE, kE, tOffE, ventE, rslotE, xslotE, cbE] MapExpr.idM)
 
-/-- ★★★★★ **THE FACTORS EQUATION for `gUnloop3Step`** — by `rfl`. -/
+/-- ★★★★★ **THE FACTORS EQUATION for `gUnloop3Step`** — by `rfl`.
+
+⚠ **THE XOR BLOCK IS NOW PRESENT.**  The previous RHS jumped straight from the add-back to the
+conditional lookup and guarded it with the wire-derived slot `3(ell+1)+2`.  The shipped body
+(`Gidney2025Direct.lean:1113-1120`) instead XORs that slot with the ABSOLUTE `rslot` onto the flag
+wire, MEASURES the flag to `xslot`, resets it, and guards the conditional lookup with `xslot` —
+that XOR is the paper's fifth optimization (py:316), so dropping it from the RHS was dropping the
+part under audit. -/
 theorem gUnloop3Step_factors
-    (w3E ellE modE dlogE resE addrE ppE helpE jE kE tOffE ventE cbE : GExpr) :
-    gUnloop3StepOn w3E ellE modE dlogE resE addrE ppE helpE jE kE tOffE ventE cbE =
-      Circ.seq
-        (cxCascadeOn w3E (GExpr.lit 3) (valAtE dlogE (GExpr.mul jE w3E)) (GExpr.lit 1)
-          (GExpr.add addrE w3E))
-        (Circ.seq
-          (cxCascadeOn w3E (GExpr.lit 3) (valAtE resE (GExpr.mul kE w3E)) (GExpr.lit 1) addrE)
-          (Circ.seq
+    (w3E ellE modE dlogE resE addrE ppE helpE jE kE tOffE ventE rslotE xslotE cbE : GExpr) :
+    gUnloop3StepOn w3E ellE modE dlogE resE addrE ppE helpE jE kE tOffE ventE rslotE xslotE cbE =
+      (cxCascadeOn w3E (GExpr.lit 3) (valAtE dlogE (GExpr.mul jE w3E)) (GExpr.lit 1)
+          (GExpr.add addrE w3E)
+        ⨾ cxCascadeOn w3E (GExpr.lit 3) (valAtE resE (GExpr.mul kE w3E)) (GExpr.lit 1) addrE
+        ⨾ Circ.expand envD 2
+            (Circ.call "lookupPP"
+              [GExpr.mul (GExpr.lit 2) w3E, GExpr.add ellE (GExpr.lit 1), addrE, ppE, helpE,
+               GExpr.lit 3, tOffE] MapExpr.idM)
+        ⨾ Circ.embed helpE (modAddSubOn ellE cbE)
+        ⨾ mxSweepOn (GExpr.add ellE (GExpr.lit 1)) helpE (GExpr.lit 3)
+        ⨾ Circ.embed helpE (modAddBackOn ellE modE cbE)
+        -- ★ the XOR: this step's own `not_phase_wrap` (the wire-derived slot) …
+        ⨾ Circ.cif
+            (GExpr.add (GExpr.mul (GExpr.lit 3) (GExpr.add ellE (GExpr.lit 1))) (GExpr.lit 2))
+            (Circ.X (GExpr.add helpE
+              (GExpr.add (GExpr.mul (GExpr.lit 3) (GExpr.add ellE (GExpr.lit 1)))
+                (GExpr.lit 2))))
+        -- … XOR-ed with loop3's ABSOLUTE record slot (py:316's `phase_wrap`)
+        ⨾ Circ.cif rslotE
+            (Circ.X (GExpr.add helpE
+              (GExpr.add (GExpr.mul (GExpr.lit 3) (GExpr.add ellE (GExpr.lit 1)))
+                (GExpr.lit 2))))
+        -- ⚠ a BARE `Circ.measure` onto `xslot ≠ q` — this is what puts the gadget out of `dFrag`
+        ⨾ Circ.measure
+            (GExpr.add helpE
+              (GExpr.add (GExpr.mul (GExpr.lit 3) (GExpr.add ellE (GExpr.lit 1)))
+                (GExpr.lit 2)))
+            xslotE
+        ⨾ Circ.cif xslotE
+            (Circ.X (GExpr.add helpE
+              (GExpr.add (GExpr.mul (GExpr.lit 3) (GExpr.add ellE (GExpr.lit 1)))
+                (GExpr.lit 2))))
+        ⨾ Circ.cif xslotE
             (Circ.expand envD 2
-              (Circ.call "lookupPP"
-                [GExpr.mul (GExpr.lit 2) w3E, GExpr.add ellE (GExpr.lit 1), addrE, ppE, helpE,
-                 GExpr.lit 3, tOffE]))
-            (Circ.seq
-              (Circ.embed helpE (modAddSubOn ellE cbE))
-              (Circ.seq
-                (mxSweepOn (GExpr.add ellE (GExpr.lit 1)) helpE (GExpr.lit 3))
-                (Circ.seq
-                  (Circ.embed helpE (modAddBackOn ellE modE cbE))
-                  (Circ.seq
-                    (Circ.cif
-                      (GExpr.add (GExpr.mul (GExpr.lit 3) (GExpr.add ellE (GExpr.lit 1)))
-                        (GExpr.lit 2))
-                      (Circ.seq
-                        (Circ.expand envD 2
-                          (Circ.call "lookupPP"
-                            [GExpr.mul (GExpr.lit 2) w3E, GExpr.add ellE (GExpr.lit 1), addrE,
-                             ppE, helpE, GExpr.lit 3,
-                             GExpr.add tOffE (GExpr.pow (GExpr.lit 2)
-                               (GExpr.mul (GExpr.lit 2) w3E))]))
-                        (Circ.seq
-                          (Circ.embed helpE
-                            (gidneyCompareOn (GExpr.add ellE (GExpr.lit 1)) cbE))
-                          (mxSweepOn (GExpr.add ellE (GExpr.lit 1)) helpE (GExpr.lit 3)))))
-                    (Circ.seq
-                      (ventOn (GExpr.mul (GExpr.lit 2) w3E) (GExpr.add ellE (GExpr.lit 1))
-                        addrE ppE
-                        (GExpr.add ppE (GExpr.pow (GExpr.lit 2) w3E))
-                        (GExpr.mul ventE (GExpr.lit 4096)) helpE (GExpr.lit 3))
-                      (Circ.seq
-                        (cxCascadeOn w3E (GExpr.lit 3) (valAtE resE (GExpr.mul kE w3E))
-                          (GExpr.lit 1) addrE)
-                        (cxCascadeOn w3E (GExpr.lit 3) (valAtE dlogE (GExpr.mul jE w3E))
-                          (GExpr.lit 1) (GExpr.add addrE w3E)))))))))) := rfl
+                (Circ.call "lookupPP"
+                  [GExpr.mul (GExpr.lit 2) w3E, GExpr.add ellE (GExpr.lit 1), addrE,
+                   ppE, helpE, GExpr.lit 3,
+                   GExpr.add tOffE (GExpr.pow (GExpr.lit 2) (GExpr.mul (GExpr.lit 2) w3E))] MapExpr.idM)
+              ⨾ Circ.embed helpE (gidneyCompareOn (GExpr.add ellE (GExpr.lit 1)) cbE)
+              ⨾ mxSweepOn (GExpr.add ellE (GExpr.lit 1)) helpE (GExpr.lit 3))
+        ⨾ ventOn (GExpr.mul (GExpr.lit 2) w3E) (GExpr.add ellE (GExpr.lit 1)) addrE ppE
+            (GExpr.add ppE (GExpr.pow (GExpr.lit 2) w3E))
+            (GExpr.mul ventE (GExpr.lit 4096)) helpE (GExpr.lit 3)
+        ⨾ cxCascadeOn w3E (GExpr.lit 3) (valAtE resE (GExpr.mul kE w3E)) (GExpr.lit 1) addrE
+        ⨾ cxCascadeOn w3E (GExpr.lit 3) (valAtE dlogE (GExpr.mul jE w3E)) (GExpr.lit 1)
+            (GExpr.add addrE w3E)) := rfl
 
 
 /-! ### §13b. ★★★★★ BOTH GADGETS ARE IN THE FRAGMENT, ∀ ARGUMENTS
@@ -2240,28 +2266,16 @@ theorem gLoop4StepOn_dFrag (w4E fE truncE resE accE addrE ppE jE tOffE cbE : GEx
       (dFrag_seq_of rfl rfl rfl ?_ (mxSweepOn_dFrag _ _ _))
     rw [dFrag_embed_iff]; exact gidneyCompareOn_dFrag _ _
 
-theorem gUnloop3StepOn_dFrag
-    (w3E ellE modE dlogE resE addrE ppE helpE jE kE tOffE ventE cbE : GExpr) :
-    dFrag (gUnloop3StepOn w3E ellE modE dlogE resE addrE ppE helpE jE kE tOffE ventE cbE)
-      = true := by
-  rw [gUnloop3Step_factors]
-  refine dFrag_seq_of rfl rfl rfl (cxCascadeOn_dFrag _ _ _ _ _)
-    (dFrag_seq_of rfl rfl rfl (cxCascadeOn_dFrag _ _ _ _ _)
-      (dFrag_seq_of rfl rfl rfl (lookupOn_dFrag _ _ _ _ _ _ _)
-        (dFrag_seq_of rfl rfl rfl ?_
-          (dFrag_seq_of rfl rfl rfl (mxSweepOn_dFrag _ _ _)
-            (dFrag_seq_of rfl rfl rfl ?_
-              (dFrag_seq_of rfl rfl rfl ?_
-                (dFrag_seq_of rfl rfl rfl (ventOn_dFrag _ _ _ _ _ _ _ _)
-                  (dFrag_seq_of rfl rfl rfl (cxCascadeOn_dFrag _ _ _ _ _)
-                    (cxCascadeOn_dFrag _ _ _ _ _)))))))))
-  · rw [dFrag_embed_iff]; exact modAddSubOn_dFrag _ _
-  · rw [dFrag_embed_iff]; exact modAddBackOn_dFrag _ _ _
-  · rw [dFrag_cif_iff]
-    refine dFrag_seq_of rfl rfl rfl (lookupOn_dFrag _ _ _ _ _ _ _)
-      (dFrag_seq_of rfl rfl rfl ?_ (mxSweepOn_dFrag _ _ _))
-    rw [dFrag_embed_iff]; exact gidneyCompareOn_dFrag _ _
+/-! ⚠⚠★★★★★★ **RETRACTED — `gUnloop3StepOn_dFrag` WAS `= true` AND IS NOW FALSE.**
 
+Two independent causes, both invisible before the arity was corrected:
+  * the gadget was being built with THIRTEEN of its FIFTEEN arguments, so `xslot`/`cb` were left
+    free and the object under audit was not the shipped one;
+  * the shipped body contains a BARE `Circ.measure q xslot` with `xslot ≠ q`
+    (`Gidney2025Direct.lean:1117`), which no `dFrag` recogniser matches, so `dFrag`'s catch-all
+    applies (`CircMzFragment.lean:747`).
+⇒ `gUnloop3StepOn_dSafe`, `gUnloop3StepOn_channel` and `gUnloop3StepOn_channel_of_bands` are
+retracted with it. -/
 
 /-! ### §13c. ★★★★★ `gLoop4Step`'s WIRE CONDITIONS, ∀ LAYOUT
 
@@ -2342,7 +2356,7 @@ theorem gLoop4StepOn_dSafe
       dSafe dim off
         (Circ.expand envD 2
           (Circ.call "lookupPP"
-            [w4E, GExpr.add fE (GExpr.lit 1), addrE, ppE, accE, GExpr.lit 3, tE])) env aenv :=
+            [w4E, GExpr.add fE (GExpr.lit 1), addrE, ppE, accE, GExpr.lit 3, tE] MapExpr.idM)) env aenv :=
     fun tE => lookupOn_dSafe dim off W4 (F + 1) AD PP AC 3
       w4E (GExpr.add fE (GExpr.lit 1)) addrE ppE accE (GExpr.lit 3) tE env aenv
       hw4 (by simp [GExpr.eval, hf]) hadr hpp hacc rfl
@@ -2386,160 +2400,6 @@ theorem gLoop4StepOn_dSafe
       hphi hphS hphb hphL hphH haccb (by simp [AvoidsVar, GExpr.freeVars])
       hd hNlo hNhi hvplcap hvphcap hvadrlo hvadrhi hvdlo hvdhi hout hvflip
 
-/-! ### §13d. ★★★★★ `gUnloop3Step`'s WIRE CONDITIONS, ∀ LAYOUT
-
-Ten limbs — `gLoop4Step`'s eight plus a second cascade pair: one on the `dlog` register (outermost)
-and one on `res`.  The lookup and the vent run at address width `2·w3`, so the vent's two halves are
-`2^(2·w3/2) = 2^w3` and `2^(2·w3 − 2·w3/2) = 2^w3` wide.  The band hypotheses are stated in `W3` and
-converted at the call site, so a caller never has to reason about `2 * W3 / 2`. -/
-
-theorem gUnloop3StepOn_dSafe
-    (dim off W3 L AD PP HP : Nat)
-    (w3E ellE modE dlogE resE addrE ppE helpE jE kE tOffE ventE cbE : GExpr)
-    (env : VarEnv) (aenv : ArrEnv)
-    (hw3 : w3E.eval env aenv = W3) (hell : ellE.eval env aenv = L)
-    (hadr : addrE.eval env aenv = AD) (hpp : ppE.eval env aenv = PP)
-    (hhelp : helpE.eval env aenv = HP)
-    -- non-capture
-    (hw3b : AvoidsVar w3E "b") (hw3i : AvoidsVar w3E "i") (hw3S : AvoidsVar w3E "S")
-    (hw3mL : AvoidsVar w3E "mL") (hw3mH : AvoidsVar w3E "mH")
-    (hadri : AvoidsVar addrE "i") (hadrS : AvoidsVar addrE "S")
-    (hppi : AvoidsVar ppE "i") (hppS : AvoidsVar ppE "S") (hppj : AvoidsVar ppE "jOut")
-    (hppb : AvoidsVar ppE "b") (hppmL : AvoidsVar ppE "mL") (hppmH : AvoidsVar ppE "mH")
-    (hellS : AvoidsVar ellE "S") (hellk : AvoidsVar ellE "k") (hellb : AvoidsVar ellE "b")
-    (hhS : AvoidsVar helpE "S") (hhj : AvoidsVar helpE "jOut") (hhk : AvoidsVar helpE "k")
-    (hhb : AvoidsVar helpE "b")
-    (hcasA1 : AvoidsVar (valAtE dlogE (GExpr.mul jE w3E)) "i")
-    (hcasA2 : AvoidsVar (valAtE resE (GExpr.mul kE w3E)) "i")
-    -- bands
-    (hd : 0 < dim) (hW3 : 0 < W3) (hL : 1 ≤ L)
-    (hppcap : off + PP + 2 ^ (2 * W3) ≤ dim) (hadcap : off + AD + 2 * W3 ≤ dim)
-    (hdisj : PP + 2 ^ (2 * W3) ≤ AD ∨ AD + 2 * W3 ≤ PP)
-    (hout : ∀ j, j < L + 1 → off + (HP + 3 * j) < dim)
-    (hsep : ∀ S j, S < 2 ^ (2 * W3) → j < L + 1 → PP + S ≠ HP + 3 * j)
-    (hhelpband : ∀ i, i ≤ L + 1 → off + HP + (3 * i + 2) < dim)
-    (hcifg : off + (3 * (L + 1) + 2) < dim)
-    (hcas1 : ∀ i, i < W3 →
-      off + (dlogE.eval env aenv + (3 * (jE.eval env aenv * W3) + 1) + 3 * i) < dim
-      ∧ off + (AD + W3 + 1 * i) < dim
-      ∧ dlogE.eval env aenv + (3 * (jE.eval env aenv * W3) + 1) + 3 * i ≠ AD + W3 + 1 * i)
-    (hcas2 : ∀ i, i < W3 →
-      off + (resE.eval env aenv + (3 * (kE.eval env aenv * W3) + 1) + 3 * i) < dim
-      ∧ off + (AD + 1 * i) < dim
-      ∧ resE.eval env aenv + (3 * (kE.eval env aenv * W3) + 1) + 3 * i ≠ AD + 1 * i)
-    -- the vent's bands, at half-width `W3`
-    (hvplcap : off + PP + 2 ^ W3 ≤ dim)
-    (hvphcap : off + (PP + 2 ^ W3) + 2 ^ W3 ≤ dim)
-    (hvadrlo : off + AD + W3 ≤ dim) (hvadrhi : off + (AD + W3) + W3 ≤ dim)
-    (hvdlo : PP + 2 ^ W3 ≤ AD ∨ AD + W3 ≤ PP)
-    (hvdhi : (PP + 2 ^ W3) + 2 ^ W3 ≤ AD + W3 ∨ (AD + W3) + W3 ≤ PP + 2 ^ W3)
-    (hvflip : ∀ mL mH, mL < 2 ^ W3 → mH < 2 ^ W3 →
-      off + (PP + mL) < dim ∧ off + ((PP + 2 ^ W3) + mH) < dim
-      ∧ PP + mL ≠ (PP + 2 ^ W3) + mH) :
-    dSafe dim off
-      (gUnloop3StepOn w3E ellE modE dlogE resE addrE ppE helpE jE kE tOffE ventE cbE)
-      env aenv := by
-  rw [gUnloop3Step_factors]
-  -- the two half-width identities the vent is stated at
-  have e1 : 2 * W3 / 2 = W3 := by omega
-  have e2 : 2 * W3 - 2 * W3 / 2 = W3 := by omega
-  -- derived non-capture facts for the composite argument expressions
-  have hL1S : AvoidsVar (GExpr.add ellE (GExpr.lit 1)) "S" := by
-    simpa [AvoidsVar, GExpr.freeVars] using hellS
-  have hL1k : AvoidsVar (GExpr.add ellE (GExpr.lit 1)) "k" := by
-    simpa [AvoidsVar, GExpr.freeVars] using hellk
-  have hphi : AvoidsVar (GExpr.add ppE (GExpr.pow (GExpr.lit 2) w3E)) "i" := by
-    simpa [AvoidsVar, GExpr.freeVars] using ⟨hppi, hw3i⟩
-  have hphS : AvoidsVar (GExpr.add ppE (GExpr.pow (GExpr.lit 2) w3E)) "S" := by
-    simpa [AvoidsVar, GExpr.freeVars] using ⟨hppS, hw3S⟩
-  have hphb : AvoidsVar (GExpr.add ppE (GExpr.pow (GExpr.lit 2) w3E)) "b" := by
-    simpa [AvoidsVar, GExpr.freeVars] using ⟨hppb, hw3b⟩
-  have hphL : AvoidsVar (GExpr.add ppE (GExpr.pow (GExpr.lit 2) w3E)) "mL" := by
-    simpa [AvoidsVar, GExpr.freeVars] using ⟨hppmL, hw3mL⟩
-  have hphH : AvoidsVar (GExpr.add ppE (GExpr.pow (GExpr.lit 2) w3E)) "mH" := by
-    simpa [AvoidsVar, GExpr.freeVars] using ⟨hppmH, hw3mH⟩
-  -- the `dlog`-side cascade (outermost pair) and the `res`-side cascade (inner pair)
-  have hc1 : dSafe dim off
-      (cxCascadeOn w3E (GExpr.lit 3) (valAtE dlogE (GExpr.mul jE w3E)) (GExpr.lit 1)
-        (GExpr.add addrE w3E)) env aenv :=
-    cxCascadeOn_dSafe dim off W3 3
-      (dlogE.eval env aenv + (3 * (jE.eval env aenv * W3) + 1)) 1 (AD + W3)
-      w3E (GExpr.lit 3) (valAtE dlogE (GExpr.mul jE w3E)) (GExpr.lit 1) (GExpr.add addrE w3E)
-      env aenv hw3 rfl (by simp [valAtE, GExpr.eval, hw3]) rfl
-      (by simp [GExpr.eval, hadr, hw3])
-      (by simp [AvoidsVar, GExpr.freeVars]) hcasA1 (by simp [AvoidsVar, GExpr.freeVars])
-      (by simpa [AvoidsVar, GExpr.freeVars] using ⟨hadri, hw3i⟩) hd hcas1
-  have hc2 : dSafe dim off
-      (cxCascadeOn w3E (GExpr.lit 3) (valAtE resE (GExpr.mul kE w3E)) (GExpr.lit 1) addrE)
-      env aenv :=
-    cxCascadeOn_dSafe dim off W3 3
-      (resE.eval env aenv + (3 * (kE.eval env aenv * W3) + 1)) 1 AD
-      w3E (GExpr.lit 3) (valAtE resE (GExpr.mul kE w3E)) (GExpr.lit 1) addrE env aenv
-      hw3 rfl (by simp [valAtE, GExpr.eval, hw3]) rfl hadr
-      (by simp [AvoidsVar, GExpr.freeVars]) hcasA2 (by simp [AvoidsVar, GExpr.freeVars])
-      hadri hd hcas2
-  -- the lookup, at either table offset — address width `2·W3`
-  have hlk : ∀ tE : GExpr,
-      dSafe dim off
-        (Circ.expand envD 2
-          (Circ.call "lookupPP"
-            [GExpr.mul (GExpr.lit 2) w3E, GExpr.add ellE (GExpr.lit 1), addrE, ppE, helpE,
-             GExpr.lit 3, tE])) env aenv :=
-    fun tE => lookupOn_dSafe dim off (2 * W3) (L + 1) AD PP HP 3
-      (GExpr.mul (GExpr.lit 2) w3E) (GExpr.add ellE (GExpr.lit 1)) addrE ppE helpE
-      (GExpr.lit 3) tE env aenv
-      (by simp [GExpr.eval, hw3]) (by simp [GExpr.eval, hell]) hadr hpp hhelp rfl
-      hadri hadrS hppi hppS hppj hL1S hhS hhj
-      (by simp [AvoidsVar, GExpr.freeVars]) (by simp [AvoidsVar, GExpr.freeVars])
-      hd (by omega) hppcap hadcap hdisj hout hsep
-  -- the release sweep
-  have hmx : dSafe dim off
-      (mxSweepOn (GExpr.add ellE (GExpr.lit 1)) helpE (GExpr.lit 3)) env aenv :=
-    mxSweepOn_dSafe dim off (L + 1) HP 3 _ helpE (GExpr.lit 3) env aenv
-      (by simp [GExpr.eval, hell]) hhelp rfl hL1k hhk
-      (by simp [AvoidsVar, GExpr.freeVars]) hd hout
-  refine dSafe_seq_of rfl rfl rfl hc1 (dSafe_seq_of rfl rfl rfl hc2
-    (dSafe_seq_of rfl rfl rfl (hlk _) (dSafe_seq_of rfl rfl rfl ?_
-      (dSafe_seq_of rfl rfl rfl hmx (dSafe_seq_of rfl rfl rfl ?_
-        (dSafe_seq_of rfl rfl rfl ?_ (dSafe_seq_of rfl rfl rfl ?_
-          (dSafe_seq_of rfl rfl rfl hc2 hc1))))))))
-  · show dSafe dim (off + helpE.eval env aenv) (modAddSubOn ellE cbE) env aenv
-    rw [hhelp]
-    exact modAddSubOn_dSafe dim (off + HP) L ellE cbE env aenv hell hellk hd
-      (fun i hi => by have := hhelpband i hi; omega)
-  · show dSafe dim (off + helpE.eval env aenv) (modAddBackOn ellE modE cbE) env aenv
-    rw [hhelp]
-    exact modAddBackOn_dSafe dim (off + HP) L ellE modE cbE env aenv hell hellb hellk hd
-      (fun i hi => by have := hhelpband i hi; omega)
-  · -- the conditional comparison
-    refine ⟨?_, ?_⟩
-    · simp only [GExpr.eval, hell]; omega
-    · refine dSafe_seq_of rfl rfl rfl (hlk _) (dSafe_seq_of rfl rfl rfl ?_ hmx)
-      show dSafe dim (off + helpE.eval env aenv)
-        (gidneyCompareOn (GExpr.add ellE (GExpr.lit 1)) cbE) env aenv
-      rw [hhelp]
-      exact gidneyCompareOn_dSafe dim (off + HP) (L + 1) _ cbE env aenv
-        (by simp [GExpr.eval, hell]) hL1k hd (by omega)
-        (fun i hi => by have := hhelpband i hi; omega)
-  · -- the vent
-    exact ventOn_dSafe dim off (2 * W3) (L + 1) AD PP (PP + 2 ^ W3) HP 3
-      (GExpr.mul (GExpr.lit 2) w3E) (GExpr.add ellE (GExpr.lit 1)) addrE ppE
-      (GExpr.add ppE (GExpr.pow (GExpr.lit 2) w3E))
-      (GExpr.mul ventE (GExpr.lit 4096)) helpE (GExpr.lit 3) env aenv
-      (by simp [GExpr.eval, hw3]) (by simp [GExpr.eval, hell]) hadr hpp
-      (by simp [GExpr.eval, hpp, hw3]) hhelp rfl
-      (by simpa [AvoidsVar, GExpr.freeVars] using hw3b)
-      (by simpa [AvoidsVar, GExpr.freeVars] using hw3i)
-      (by simpa [AvoidsVar, GExpr.freeVars] using hw3S)
-      (by simpa [AvoidsVar, GExpr.freeVars] using hw3mL)
-      hadri hadrS hppi hppS hppb hppmL hppmH
-      hphi hphS hphb hphL hphH hhb (by simp [AvoidsVar, GExpr.freeVars])
-      hd (by omega) (by omega)
-      (by rw [e1]; exact hvplcap) (by rw [e2]; exact hvphcap)
-      (by rw [e1]; exact hvadrlo) (by rw [e2, e1]; exact hvadrhi)
-      (by rw [e1]; exact hvdlo) (by rw [e2, e1]; exact hvdhi)
-      hout (by rw [e2, e1]; exact hvflip)
-
 /-! ### §13e. ★★★★★ THE TWO CHANNELS, ∀ LAYOUT
 
 `dFrag` (§13b) says the gadget is in the fragment; `dSafe` (§13c/§13d) says every wire it touches is
@@ -2566,22 +2426,6 @@ theorem gLoop4StepOn_channel (dim off : Nat) (hd : 0 < dim)
               (gLoop4StepOn w4E fE truncE resE accE addrE ppE jE tOffE cbE) env f) :=
   dFrag_channel_dSem dim hd _ (gLoop4StepOn_dFrag _ _ _ _ _ _ _ _ _ _) aenv env off hsafe
 
-theorem gUnloop3StepOn_channel (dim off : Nat) (hd : 0 < dim)
-    (w3E ellE modE dlogE resE addrE ppE helpE jE kE tOffE ventE cbE : GExpr)
-    (env : VarEnv) (aenv : ArrEnv)
-    (hsafe : dSafe dim off
-      (gUnloop3StepOn w3E ellE modE dlogE resE addrE ppE helpE jE kE tOffE ventE cbE) env aenv) :
-    ∃ C : BaseCom dim,
-      (gUnloop3StepOn w3E ellE modE dlogE resE addrE ppE helpE jE kE tOffE ventE cbE).toBaseCom
-          aenv dim env off = some C
-      ∧ ∀ f : Nat → Bool, c_eval C (pureOf dim f)
-          = pureOf dim (dSem aenv off
-              (gUnloop3StepOn w3E ellE modE dlogE resE addrE ppE helpE jE kE tOffE ventE cbE)
-              env f) :=
-  dFrag_channel_dSem dim hd _ (gUnloop3StepOn_dFrag _ _ _ _ _ _ _ _ _ _ _ _ _) aenv env off hsafe
-
-/-- ★★★★★ **`gLoop4Step`'s CHANNEL FROM THE BANDS ALONE** — `dSafe` never appears in the statement,
-so a caller supplies register positions and range facts and gets the lowering back. -/
 theorem gLoop4StepOn_channel_of_bands
     (dim off W4 F AD PP AC : Nat)
     (w4E fE truncE resE accE addrE ppE jE tOffE cbE : GExpr)
@@ -2632,62 +2476,6 @@ theorem gLoop4StepOn_channel_of_bands
       hppmH hfS hfk hfb haccS haccj hacck haccb hcasA hd hW4 hF hppcap hadcap hdisj hout hsep
       haccband hcifg hcas hNlo hNhi hvplcap hvphcap hvadrlo hvadrhi hvdlo hvdhi hvflip)
 
-/-- ★★★★★ **`gUnloop3Step`'s CHANNEL FROM THE BANDS ALONE.** -/
-theorem gUnloop3StepOn_channel_of_bands
-    (dim off W3 L AD PP HP : Nat)
-    (w3E ellE modE dlogE resE addrE ppE helpE jE kE tOffE ventE cbE : GExpr)
-    (env : VarEnv) (aenv : ArrEnv)
-    (hw3 : w3E.eval env aenv = W3) (hell : ellE.eval env aenv = L)
-    (hadr : addrE.eval env aenv = AD) (hpp : ppE.eval env aenv = PP)
-    (hhelp : helpE.eval env aenv = HP)
-    (hw3b : AvoidsVar w3E "b") (hw3i : AvoidsVar w3E "i") (hw3S : AvoidsVar w3E "S")
-    (hw3mL : AvoidsVar w3E "mL") (hw3mH : AvoidsVar w3E "mH")
-    (hadri : AvoidsVar addrE "i") (hadrS : AvoidsVar addrE "S")
-    (hppi : AvoidsVar ppE "i") (hppS : AvoidsVar ppE "S") (hppj : AvoidsVar ppE "jOut")
-    (hppb : AvoidsVar ppE "b") (hppmL : AvoidsVar ppE "mL") (hppmH : AvoidsVar ppE "mH")
-    (hellS : AvoidsVar ellE "S") (hellk : AvoidsVar ellE "k") (hellb : AvoidsVar ellE "b")
-    (hhS : AvoidsVar helpE "S") (hhj : AvoidsVar helpE "jOut") (hhk : AvoidsVar helpE "k")
-    (hhb : AvoidsVar helpE "b")
-    (hcasA1 : AvoidsVar (valAtE dlogE (GExpr.mul jE w3E)) "i")
-    (hcasA2 : AvoidsVar (valAtE resE (GExpr.mul kE w3E)) "i")
-    (hd : 0 < dim) (hW3 : 0 < W3) (hL : 1 ≤ L)
-    (hppcap : off + PP + 2 ^ (2 * W3) ≤ dim) (hadcap : off + AD + 2 * W3 ≤ dim)
-    (hdisj : PP + 2 ^ (2 * W3) ≤ AD ∨ AD + 2 * W3 ≤ PP)
-    (hout : ∀ j, j < L + 1 → off + (HP + 3 * j) < dim)
-    (hsep : ∀ S j, S < 2 ^ (2 * W3) → j < L + 1 → PP + S ≠ HP + 3 * j)
-    (hhelpband : ∀ i, i ≤ L + 1 → off + HP + (3 * i + 2) < dim)
-    (hcifg : off + (3 * (L + 1) + 2) < dim)
-    (hcas1 : ∀ i, i < W3 →
-      off + (dlogE.eval env aenv + (3 * (jE.eval env aenv * W3) + 1) + 3 * i) < dim
-      ∧ off + (AD + W3 + 1 * i) < dim
-      ∧ dlogE.eval env aenv + (3 * (jE.eval env aenv * W3) + 1) + 3 * i ≠ AD + W3 + 1 * i)
-    (hcas2 : ∀ i, i < W3 →
-      off + (resE.eval env aenv + (3 * (kE.eval env aenv * W3) + 1) + 3 * i) < dim
-      ∧ off + (AD + 1 * i) < dim
-      ∧ resE.eval env aenv + (3 * (kE.eval env aenv * W3) + 1) + 3 * i ≠ AD + 1 * i)
-    (hvplcap : off + PP + 2 ^ W3 ≤ dim)
-    (hvphcap : off + (PP + 2 ^ W3) + 2 ^ W3 ≤ dim)
-    (hvadrlo : off + AD + W3 ≤ dim) (hvadrhi : off + (AD + W3) + W3 ≤ dim)
-    (hvdlo : PP + 2 ^ W3 ≤ AD ∨ AD + W3 ≤ PP)
-    (hvdhi : (PP + 2 ^ W3) + 2 ^ W3 ≤ AD + W3 ∨ (AD + W3) + W3 ≤ PP + 2 ^ W3)
-    (hvflip : ∀ mL mH, mL < 2 ^ W3 → mH < 2 ^ W3 →
-      off + (PP + mL) < dim ∧ off + ((PP + 2 ^ W3) + mH) < dim
-      ∧ PP + mL ≠ (PP + 2 ^ W3) + mH) :
-    ∃ C : BaseCom dim,
-      (gUnloop3StepOn w3E ellE modE dlogE resE addrE ppE helpE jE kE tOffE ventE cbE).toBaseCom
-          aenv dim env off = some C
-      ∧ ∀ f : Nat → Bool, c_eval C (pureOf dim f)
-          = pureOf dim (dSem aenv off
-              (gUnloop3StepOn w3E ellE modE dlogE resE addrE ppE helpE jE kE tOffE ventE cbE)
-              env f) :=
-  gUnloop3StepOn_channel dim off hd w3E ellE modE dlogE resE addrE ppE helpE jE kE tOffE ventE cbE
-    env aenv
-    (gUnloop3StepOn_dSafe dim off W3 L AD PP HP w3E ellE modE dlogE resE addrE ppE helpE jE kE
-      tOffE ventE cbE env aenv hw3 hell hadr hpp hhelp hw3b hw3i hw3S hw3mL hw3mH hadri hadrS
-      hppi hppS hppj hppb hppmL hppmH hellS hellk hellb hhS hhj hhk hhb hcasA1 hcasA2 hd hW3 hL
-      hppcap hadcap hdisj hout hsep hhelpband hcifg hcas1 hcas2 hvplcap hvphcap hvadrlo hvadrhi
-      hvdlo hvdhi hvflip)
-
 /-! ## §14. ★★★★★ THE LOOP LAYER — `gLoop4`, ∀ LAYOUT
 
 `gLoop4`'s FROZEN body (`Gidney2025Direct.lean:999`) is EXACTLY one `forRange`, with no prologue and
@@ -2713,7 +2501,7 @@ did not arise at the step layer because a step has no binder of its own. -/
 
 def gLoop4On (w4E bigW4E fE truncE resE accE addrE ppE tOffE cbE : GExpr) : Circ :=
   Circ.expand envD 7
-    (Circ.call "gLoop4" [w4E, bigW4E, fE, truncE, resE, accE, addrE, ppE, tOffE, cbE])
+    (Circ.call "gLoop4" [w4E, bigW4E, fE, truncE, resE, accE, addrE, ppE, tOffE, cbE] MapExpr.idM)
 
 /-- ★★★★★ **THE FACTORS EQUATION FOR THE LOOP** — by `rfl`, so this is the frozen AST, and the
 per-iteration table offset `tOff + j·2^(w4+1)` is the one the program actually passes. -/
@@ -2966,7 +2754,7 @@ does not merge them. -/
 
 /-- `mzDescending`'s body at arbitrary arguments — the Z-BASIS release sweep. -/
 def mzSweepOn (WE bE sE cbE : GExpr) : Circ :=
-  Circ.expand envD 1 (Circ.call "mzDescending" [WE, bE, sE, cbE])
+  Circ.expand envD 1 (Circ.call "mzDescending" [WE, bE, sE, cbE] MapExpr.idM)
 
 theorem mzSweepOn_shape (WE bE sE cbE : GExpr) :
     mzSweepOn WE bE sE cbE =
@@ -3003,7 +2791,7 @@ theorem mzSweepOn_dFrag (WE bE sE cbE : GExpr) : dFrag (mzSweepOn WE bE sE cbE) 
 
 /-- `accYSwapG`'s body at arbitrary arguments — the three-cascade transposition. -/
 def accYSwapGOn (bitsE aBaseE aStrideE yBaseE yStrideE : GExpr) : Circ :=
-  Circ.expand envD 2 (Circ.call "accYSwapG" [bitsE, aBaseE, aStrideE, yBaseE, yStrideE])
+  Circ.expand envD 2 (Circ.call "accYSwapG" [bitsE, aBaseE, aStrideE, yBaseE, yStrideE] MapExpr.idM)
 
 theorem accYSwapGOn_shape (bitsE aBaseE aStrideE yBaseE yStrideE : GExpr) :
     accYSwapGOn bitsE aBaseE aStrideE yBaseE yStrideE =
@@ -3049,7 +2837,7 @@ records at `Gidney2025Direct.lean:1104-1110` (a mask base one wire off made the 
 exact identity, and no membership or span check could see it). -/
 def ventCorrectAtOn (mBaseE strideE widthE tgtBaseE tgtStrideE : GExpr) : Circ :=
   Circ.expand envD 1
-    (Circ.call "ventCorrectAt" [mBaseE, strideE, widthE, tgtBaseE, tgtStrideE])
+    (Circ.call "ventCorrectAt" [mBaseE, strideE, widthE, tgtBaseE, tgtStrideE] MapExpr.idM)
 
 theorem ventCorrectAtOn_shape (mBaseE strideE widthE tgtBaseE tgtStrideE : GExpr) :
     ventCorrectAtOn mBaseE strideE widthE tgtBaseE tgtStrideE =
@@ -3119,15 +2907,17 @@ so `gLoop3StepOn_dSafe`'s two cascade bands become `∀ kj < W3A − 2, ∀ ki <
 index shifted by the loop's own `lo = 2`.
 ★ Fuel 7, same as `gLoop4`: the deepest call is `gLoop3Step` (6), introduced on pass 1. -/
 
-def gLoop3On (w3E aE bE ellE modE dlogE resE addrE ppE helpE tOffE cbE : GExpr) : Circ :=
+def gLoop3On (w3E aE bE ellE modE dlogE resE addrE ppE helpE tOffE recBaseE cbE : GExpr) :
+    Circ :=
   Circ.expand envD 7
     (Circ.call "gLoop3"
-      [w3E, aE, bE, ellE, modE, dlogE, resE, addrE, ppE, helpE, tOffE, cbE])
+      [w3E, aE, bE, ellE, modE, dlogE, resE, addrE, ppE, helpE, tOffE, recBaseE, cbE] MapExpr.idM)
 
 /-- ★★★★★ **THE FACTORS EQUATION FOR `gLoop3`** — by `rfl`.  Every limb on the right is a gadget
 this file has already closed ∀-layout; nothing here is transcribed. -/
-theorem gLoop3_factors (w3E aE bE ellE modE dlogE resE addrE ppE helpE tOffE cbE : GExpr) :
-    gLoop3On w3E aE bE ellE modE dlogE resE addrE ppE helpE tOffE cbE =
+theorem gLoop3_factors
+    (w3E aE bE ellE modE dlogE resE addrE ppE helpE tOffE recBaseE cbE : GExpr) :
+    gLoop3On w3E aE bE ellE modE dlogE resE addrE ppE helpE tOffE recBaseE cbE =
       Circ.seq
         (cxCascadeOn (GExpr.mul (GExpr.lit 2) w3E) (GExpr.lit 3) (valAtE dlogE (GExpr.lit 0))
           (GExpr.lit 1) addrE)
@@ -3135,7 +2925,7 @@ theorem gLoop3_factors (w3E aE bE ellE modE dlogE resE addrE ppE helpE tOffE cbE
           (Circ.expand envD 2
             (Circ.call "lookupPP"
               [GExpr.mul (GExpr.lit 2) w3E, GExpr.add ellE (GExpr.lit 1), addrE, ppE,
-               GExpr.add resE (GExpr.lit 1), GExpr.lit 3, tOffE]))
+               GExpr.add resE (GExpr.lit 1), GExpr.lit 3, tOffE] MapExpr.idM))
           (Circ.seq
             (cxCascadeOn (GExpr.mul (GExpr.lit 2) w3E) (GExpr.lit 3) (valAtE dlogE (GExpr.lit 0))
               (GExpr.lit 1) addrE)
@@ -3154,6 +2944,9 @@ theorem gLoop3_factors (w3E aE bE ellE modE dlogE resE addrE ppE helpE tOffE cbE
                         (GExpr.mul
                           (GExpr.add (GExpr.mul (GExpr.var "j") bE) (GExpr.var "k"))
                           (GExpr.pow (GExpr.lit 2) (GExpr.mul (GExpr.lit 2) w3E))))
+                      (GExpr.add recBaseE
+                        (GExpr.add (GExpr.mul (GExpr.sub (GExpr.var "j") (GExpr.lit 2)) bE)
+                          (GExpr.var "k")))
                       cbE))
                   (Circ.seq
                     (accYSwapGOn (GExpr.add ellE (GExpr.lit 1))
@@ -3164,190 +2957,9 @@ theorem gLoop3_factors (w3E aE bE ellE modE dlogE resE addrE ppE helpE tOffE cbE
               (mzSweepOn (GExpr.add ellE (GExpr.lit 1)) (GExpr.add helpE (GExpr.lit 1))
                 (GExpr.lit 3) cbE)))) := rfl
 
-theorem gLoop3On_dFrag (w3E aE bE ellE modE dlogE resE addrE ppE helpE tOffE cbE : GExpr) :
-    dFrag (gLoop3On w3E aE bE ellE modE dlogE resE addrE ppE helpE tOffE cbE) = true := by
-  rw [gLoop3_factors]
-  refine dFrag_seq_of rfl rfl rfl (cxCascadeOn_dFrag _ _ _ _ _)
-    (dFrag_seq_of rfl rfl rfl (lookupOn_dFrag _ _ _ _ _ _ _)
-      (dFrag_seq_of rfl rfl rfl (cxCascadeOn_dFrag _ _ _ _ _)
-        (dFrag_seq_of rfl rfl rfl ?_ (mzSweepOn_dFrag _ _ _ _))))
-  rw [dFrag_forRange_iff]
-  refine dFrag_seq_of rfl rfl rfl ?_
-    (dFrag_seq_of rfl rfl rfl (accYSwapGOn_dFrag _ _ _ _ _) (mxSweepOn_dFrag _ _ _))
-  rw [dFrag_forRange_iff]
-  exact gLoop3StepOn_dFrag _ _ _ _ _ _ _ _ _ _ _ _
-
-/-- ★★★★★ **`gLoop3`'s WIRE CONDITIONS, ∀ LAYOUT.**
-
-Two binders and five limbs.  The bands that mention a loop index become bounded `∀`s — `hcas1` over
-the OUTER round `2 ≤ jj < A3` (the loop's own `lo = 2`, so rounds 0 and 1 are never claimed) and
-`hcas2` over the INNER step `kk < B3`.  Everything else is index-independent and carries over. -/
-theorem gLoop3On_dSafe
-    (dim off W3 A3 B3 L DL RS AD PP HP : Nat)
-    (w3E aE bE ellE modE dlogE resE addrE ppE helpE tOffE cbE : GExpr)
-    (env : VarEnv) (aenv : ArrEnv)
-    (hw3 : w3E.eval env aenv = W3) (ha : aE.eval env aenv = A3) (hb : bE.eval env aenv = B3)
-    (hell : ellE.eval env aenv = L) (hdlog : dlogE.eval env aenv = DL)
-    (hres : resE.eval env aenv = RS) (hadr : addrE.eval env aenv = AD)
-    (hpp : ppE.eval env aenv = PP) (hhelp : helpE.eval env aenv = HP)
-    -- ⚠ non-capture w.r.t. the TWO loop binders
-    (hw3Lj : AvoidsVar w3E "j") (hellLj : AvoidsVar ellE "j") (hdlogLj : AvoidsVar dlogE "j")
-    (hresLj : AvoidsVar resE "j") (hadrLj : AvoidsVar addrE "j") (hppLj : AvoidsVar ppE "j")
-    (hhelpLj : AvoidsVar helpE "j") (hbLj : AvoidsVar bE "j")
-    (hdlogLk : AvoidsVar dlogE "k") (hresLk : AvoidsVar resE "k")
-    (hadrLk : AvoidsVar addrE "k") (hppLk : AvoidsVar ppE "k")
-    -- the step's own non-capture list
-    (hw3i : AvoidsVar w3E "i") (hw3S : AvoidsVar w3E "S") (hw3k : AvoidsVar w3E "k")
-    (helli : AvoidsVar ellE "b") (hellk : AvoidsVar ellE "k") (hellS : AvoidsVar ellE "S")
-    (hadri : AvoidsVar addrE "i") (hadrS : AvoidsVar addrE "S")
-    (hppi : AvoidsVar ppE "i") (hppS : AvoidsVar ppE "S") (hppjO : AvoidsVar ppE "jOut")
-    (hhelpS : AvoidsVar helpE "S") (hhelpjO : AvoidsVar helpE "jOut")
-    (hhelpk : AvoidsVar helpE "k") (hhelpi : AvoidsVar helpE "i")
-    (hdlogi : AvoidsVar dlogE "i") (hresi : AvoidsVar resE "i")
-    (hresS : AvoidsVar resE "S") (hresjO : AvoidsVar resE "jOut")
-    -- bands
-    (hd : 0 < dim) (hW3 : 0 < 2 * W3)
-    (hppcap : off + PP + 2 ^ (2 * W3) ≤ dim) (hadcap : off + AD + 2 * W3 ≤ dim)
-    (hdisj : PP + 2 ^ (2 * W3) ≤ AD ∨ AD + 2 * W3 ≤ PP)
-    (hres1 : ∀ jj, jj < L + 1 → off + (RS + 1 + 3 * jj) < dim)
-    (hsepR : ∀ S jj, S < 2 ^ (2 * W3) → jj < L + 1 → PP + S ≠ RS + 1 + 3 * jj)
-    (hout : ∀ jj, jj < L + 1 → off + (HP + 3 * jj) < dim)
-    (hsep : ∀ S jj, S < 2 ^ (2 * W3) → jj < L + 1 → PP + S ≠ HP + 3 * jj)
-    (hhelpband : ∀ i, i ≤ L + 1 → off + HP + (3 * i + 2) < dim)
-    (hresHelp : RS ≠ HP)
-    (hpro : ∀ i, i < 2 * W3 → off + (DL + 1 + 3 * i) < dim ∧ off + (AD + 1 * i) < dim
-              ∧ DL + 1 + 3 * i ≠ AD + 1 * i)
-    (hcas1 : ∀ jj, 2 ≤ jj → jj < A3 → ∀ i, i < W3 →
-      off + (DL + (3 * (jj * W3) + 1) + 3 * i) < dim
-      ∧ off + (AD + W3 + 1 * i) < dim
-      ∧ DL + (3 * (jj * W3) + 1) + 3 * i ≠ AD + W3 + 1 * i)
-    (hcas2 : ∀ kk, kk < B3 → ∀ i, i < W3 →
-      off + (RS + (3 * (kk * W3) + 1) + 3 * i) < dim
-      ∧ off + (AD + 1 * i) < dim
-      ∧ RS + (3 * (kk * W3) + 1) + 3 * i ≠ AD + 1 * i) :
-    dSafe dim off (gLoop3On w3E aE bE ellE modE dlogE resE addrE ppE helpE tOffE cbE)
-      env aenv := by
-  rw [gLoop3_factors]
-  -- derived non-capture facts for the composite arguments
-  have hL1S : AvoidsVar (GExpr.add ellE (GExpr.lit 1)) "S" := by
-    simpa [AvoidsVar, GExpr.freeVars] using hellS
-  have hL1k : AvoidsVar (GExpr.add ellE (GExpr.lit 1)) "k" := by
-    simpa [AvoidsVar, GExpr.freeVars] using hellk
-  have hR1S : AvoidsVar (GExpr.add resE (GExpr.lit 1)) "S" := by
-    simpa [AvoidsVar, GExpr.freeVars] using hresS
-  have hR1j : AvoidsVar (GExpr.add resE (GExpr.lit 1)) "jOut" := by
-    simpa [AvoidsVar, GExpr.freeVars] using hresjO
-  have hR1i : AvoidsVar (GExpr.add resE (GExpr.lit 1)) "i" := by
-    simpa [AvoidsVar, GExpr.freeVars] using hresi
-  have hH1k : AvoidsVar (GExpr.add helpE (GExpr.lit 1)) "k" := by
-    simpa [AvoidsVar, GExpr.freeVars] using hhelpk
-  have hH1i : AvoidsVar (GExpr.add helpE (GExpr.lit 1)) "i" := by
-    simpa [AvoidsVar, GExpr.freeVars] using hhelpi
-  -- the two identical prologue cascades
-  have hcx : dSafe dim off
-      (cxCascadeOn (GExpr.mul (GExpr.lit 2) w3E) (GExpr.lit 3) (valAtE dlogE (GExpr.lit 0))
-        (GExpr.lit 1) addrE) env aenv :=
-    cxCascadeOn_dSafe dim off (2 * W3) 3 (DL + 1) 1 AD
-      (GExpr.mul (GExpr.lit 2) w3E) (GExpr.lit 3) (valAtE dlogE (GExpr.lit 0)) (GExpr.lit 1)
-      addrE env aenv (by simp [GExpr.eval, hw3]) rfl (by simp [valAtE, GExpr.eval, hdlog]) rfl
-      hadr (by simp [AvoidsVar, GExpr.freeVars])
-      (by simpa [AvoidsVar, GExpr.freeVars, valAtE] using hdlogi)
-      (by simp [AvoidsVar, GExpr.freeVars]) hadri hd hpro
-  refine dSafe_seq_of rfl rfl rfl hcx (dSafe_seq_of rfl rfl rfl ?_
-    (dSafe_seq_of rfl rfl rfl hcx (dSafe_seq_of rfl rfl rfl ?_ ?_)))
-  · -- the startup `lookup3c`, writing `Q_result`'s VALUE wires at `resBase + 1`
-    exact lookupOn_dSafe dim off (2 * W3) (L + 1) AD PP (RS + 1) 3
-      (GExpr.mul (GExpr.lit 2) w3E) (GExpr.add ellE (GExpr.lit 1)) addrE ppE
-      (GExpr.add resE (GExpr.lit 1)) (GExpr.lit 3) tOffE env aenv
-      (by simp [GExpr.eval, hw3]) (by simp [GExpr.eval, hell]) hadr hpp
-      (by simp [GExpr.eval, hres]) rfl
-      hadri hadrS hppi hppS hppjO hL1S hR1S hR1j
-      (by simp [AvoidsVar, GExpr.freeVars]) (by simp [AvoidsVar, GExpr.freeVars])
-      hd hW3 hppcap hadcap hdisj hres1 hsepR
-  · -- ★ THE NESTED LOOP
-    refine dSafe_forRange_of hd (fun kj hkj => ?_)
-    have hjb : 2 + kj < A3 := by
-      have h0 : kj < GExpr.eval env aenv aE - GExpr.eval env aenv (GExpr.lit 2) := hkj
-      simp only [GExpr.eval, ha] at h0
-      omega
-    -- values under the OUTER binder
-    have e1ell : ellE.eval (("j", (2 : Nat) + kj) :: env) aenv = L := by
-      rw [eval_cons_of_avoids ellE hellLj env aenv ((2 : Nat) + kj), hell]
-    have e1res : resE.eval (("j", (2 : Nat) + kj) :: env) aenv = RS := by
-      rw [eval_cons_of_avoids resE hresLj env aenv ((2 : Nat) + kj), hres]
-    have e1help : helpE.eval (("j", (2 : Nat) + kj) :: env) aenv = HP := by
-      rw [eval_cons_of_avoids helpE hhelpLj env aenv ((2 : Nat) + kj), hhelp]
-    have e1b : bE.eval (("j", (2 : Nat) + kj) :: env) aenv = B3 := by
-      rw [eval_cons_of_avoids bE hbLj env aenv ((2 : Nat) + kj), hb]
-    refine dSafe_seq_of rfl rfl rfl ?_ (dSafe_seq_of rfl rfl rfl ?_ ?_)
-    · -- the INNER loop over `k`
-      refine dSafe_forRange_of hd (fun ki hki => ?_)
-      have hkb : ki < B3 := by
-        have h0 : ki < GExpr.eval (("j", (2 : Nat) + kj) :: env) aenv bE
-            - GExpr.eval (("j", (2 : Nat) + kj) :: env) aenv (GExpr.lit 0) := hki
-        simp only [GExpr.eval, e1b] at h0
-        omega
-      have ejv : (GExpr.var "j").eval
-          (("k", (0 : Nat) + ki) :: ("j", (2 : Nat) + kj) :: env) aenv = 2 + kj := by
-        simp [GExpr.eval]
-      have ekv : (GExpr.var "k").eval
-          (("k", (0 : Nat) + ki) :: ("j", (2 : Nat) + kj) :: env) aenv = ki := by
-        simp [GExpr.eval]
-      exact gLoop3StepOn_dSafe dim off W3 L AD PP HP w3E ellE modE dlogE resE addrE ppE helpE
-        (GExpr.var "j") (GExpr.var "k")
-        (GExpr.add (GExpr.add tOffE (GExpr.pow (GExpr.lit 2) (GExpr.mul (GExpr.lit 2) w3E)))
-          (GExpr.mul (GExpr.add (GExpr.mul (GExpr.var "j") bE) (GExpr.var "k"))
-            (GExpr.pow (GExpr.lit 2) (GExpr.mul (GExpr.lit 2) w3E)))) cbE
-        (("k", (0 : Nat) + ki) :: ("j", (2 : Nat) + kj) :: env) aenv
-        (by rw [eval_cons2_of_avoids w3E hw3Lj hw3k env aenv _ _, hw3])
-        (by rw [eval_cons2_of_avoids ellE hellLj hellk env aenv _ _, hell])
-        (by rw [eval_cons2_of_avoids addrE hadrLj hadrLk env aenv _ _, hadr])
-        (by rw [eval_cons2_of_avoids ppE hppLj hppLk env aenv _ _, hpp])
-        (by rw [eval_cons2_of_avoids helpE hhelpLj hhelpk env aenv _ _, hhelp])
-        hw3i hw3S hw3k helli hellk hellS hadri hadrS hppi hppS hppjO hhelpS hhelpjO hhelpk
-        hd hW3 hppcap hadcap hdisj hout hsep hhelpband
-        (fun i hi => by
-          rw [eval_cons2_of_avoids dlogE hdlogLj hdlogLk env aenv _ _, hdlog, ejv]
-          exact hcas1 (2 + kj) (by omega) hjb i hi)
-        (fun i hi => by
-          rw [eval_cons2_of_avoids resE hresLj hresLk env aenv _ _, hres, ekv]
-          exact hcas2 ki hkb i hi)
-        (by simpa [AvoidsVar, GExpr.freeVars, valAtE] using ⟨hdlogi, hw3i⟩)
-        (by simpa [AvoidsVar, GExpr.freeVars, valAtE] using ⟨hresi, hw3i⟩)
-    · -- the once-per-round SWAP
-      exact accYSwapGOn_dSafe dim off (L + 1) (RS + 1) 3 (HP + 1) 3
-        (GExpr.add ellE (GExpr.lit 1)) (GExpr.add resE (GExpr.lit 1)) (GExpr.lit 3)
-        (GExpr.add helpE (GExpr.lit 1)) (GExpr.lit 3) _ aenv
-        (by simp [GExpr.eval, e1ell]) (by simp [GExpr.eval, e1res]) rfl
-        (by simp [GExpr.eval, e1help]) rfl
-        hR1i (by simp [AvoidsVar, GExpr.freeVars]) hH1i (by simp [AvoidsVar, GExpr.freeVars])
-        hd (fun i hi => ⟨hres1 i hi, by have := hhelpband i (by omega); omega, by omega⟩)
-    · -- the once-per-round X-BASIS release of the swapped-out helper
-      exact mxSweepOn_dSafe dim off (L + 1) (HP + 1) 3
-        (GExpr.add ellE (GExpr.lit 1)) (GExpr.add helpE (GExpr.lit 1)) (GExpr.lit 3) _ aenv
-        (by simp [GExpr.eval, e1ell]) (by simp [GExpr.eval, e1help]) rfl
-        hL1k hH1k (by simp [AvoidsVar, GExpr.freeVars]) hd
-        (fun m hm => by have := hhelpband m (by omega); omega)
-  · -- the Z-BASIS deallocation of the helper, asserted zero
-    exact mzSweepOn_dSafe dim off (L + 1) (HP + 1) 3
-      (GExpr.add ellE (GExpr.lit 1)) (GExpr.add helpE (GExpr.lit 1)) (GExpr.lit 3) cbE env aenv
-      (by simp [GExpr.eval, hell]) (by simp [GExpr.eval, hhelp]) rfl
-      hL1k hH1k (by simp [AvoidsVar, GExpr.freeVars]) hd
-      (fun m hm => by have := hhelpband m (by omega); omega)
-
-/-- ★★★★★ **`gLoop3`'s DENSITY CHANNEL, ∀ LAYOUT.** -/
-theorem gLoop3On_channel (dim off : Nat) (hd : 0 < dim)
-    (w3E aE bE ellE modE dlogE resE addrE ppE helpE tOffE cbE : GExpr)
-    (env : VarEnv) (aenv : ArrEnv)
-    (hsafe : dSafe dim off
-      (gLoop3On w3E aE bE ellE modE dlogE resE addrE ppE helpE tOffE cbE) env aenv) :
-    ∃ C : BaseCom dim,
-      (gLoop3On w3E aE bE ellE modE dlogE resE addrE ppE helpE tOffE cbE).toBaseCom
-          aenv dim env off = some C
-      ∧ ∀ f : Nat → Bool, c_eval C (pureOf dim f)
-          = pureOf dim (dSem aenv off
-              (gLoop3On w3E aE bE ellE modE dlogE resE addrE ppE helpE tOffE cbE) env f) :=
-  dFrag_channel_dSem dim hd _ (gLoop3On_dFrag _ _ _ _ _ _ _ _ _ _ _ _) aenv env off hsafe
+/-! ⚠⚠★★★★★★ **RETRACTED — `gLoop3On_dFrag`, `gLoop3On_dSafe`, `gLoop3On_channel`.**
+All three concluded through `gLoop3StepOn`, whose `dFrag` and `dSafe` results are retracted above.
+`gLoop3_factors` is KEPT: the assembly is what re-closes once limb 6 has a feed-forward rail. -/
 
 /-! ## §17. ★★★★★ THE L3 UNLOOP LAYER — `gUnloop3`
 
@@ -3369,16 +2981,18 @@ equation below.
 way.  This layer therefore does NOT certify that the uncomputation runs in the reverse order of the
 computation — only that every wire it touches is in range. -/
 
-def gUnloop3On (w3E aE bE ellE modE dlogE resE addrE ppE helpE tOffE ventCE ventAE cbE : GExpr) :
+def gUnloop3On
+    (w3E aE bE ellE modE dlogE resE addrE ppE helpE tOffE ventCE ventAE recBaseE cbE : GExpr) :
     Circ :=
   Circ.expand envD 7
     (Circ.call "gUnloop3"
-      [w3E, aE, bE, ellE, modE, dlogE, resE, addrE, ppE, helpE, tOffE, ventCE, ventAE, cbE])
+      [w3E, aE, bE, ellE, modE, dlogE, resE, addrE, ppE, helpE, tOffE, ventCE, ventAE, recBaseE,
+       cbE] MapExpr.idM)
 
 /-- ★★★★★ **THE FACTORS EQUATION FOR `gUnloop3`** — by `rfl`. -/
 theorem gUnloop3_factors
-    (w3E aE bE ellE modE dlogE resE addrE ppE helpE tOffE ventCE ventAE cbE : GExpr) :
-    gUnloop3On w3E aE bE ellE modE dlogE resE addrE ppE helpE tOffE ventCE ventAE cbE =
+    (w3E aE bE ellE modE dlogE resE addrE ppE helpE tOffE ventCE ventAE recBaseE cbE : GExpr) :
+    gUnloop3On w3E aE bE ellE modE dlogE resE addrE ppE helpE tOffE ventCE ventAE recBaseE cbE =
       Circ.seq
         (Circ.forRangeDown "t" (GExpr.sub aE (GExpr.lit 2))
           (Circ.seq
@@ -3401,6 +3015,9 @@ theorem gUnloop3_factors
                           (GExpr.mul (GExpr.lit 2) bE))
                         (GExpr.var "k")))
                     (GExpr.pow (GExpr.lit 2) (GExpr.mul (GExpr.lit 2) w3E))))
+                (GExpr.add recBaseE (GExpr.mul (GExpr.sub aE (GExpr.lit 2)) bE))
+                (GExpr.add (GExpr.add recBaseE (GExpr.mul (GExpr.sub aE (GExpr.lit 2)) bE))
+                  (GExpr.lit 1))
                 cbE))
             (Circ.seq
               (ventCorrectAtOn (GExpr.add helpE (GExpr.lit 1)) (GExpr.lit 3)
@@ -3429,6 +3046,10 @@ theorem gUnloop3_factors
                           (GExpr.mul (GExpr.add (GExpr.var "t") (GExpr.lit 2)) bE)
                           (GExpr.var "k"))
                         (GExpr.pow (GExpr.lit 2) (GExpr.mul (GExpr.lit 2) w3E))))
+                    (GExpr.add recBaseE
+                      (GExpr.add (GExpr.mul (GExpr.var "t") bE) (GExpr.var "k")))
+                    (GExpr.add (GExpr.add recBaseE (GExpr.mul (GExpr.sub aE (GExpr.lit 2)) bE))
+                      (GExpr.lit 1))
                     cbE))))))
         (Circ.seq
           (mzSweepOn (GExpr.add ellE (GExpr.lit 1)) (GExpr.add helpE (GExpr.lit 1))
@@ -3447,244 +3068,8 @@ theorem gUnloop3_factors
                 (cxCascadeOn (GExpr.mul (GExpr.lit 2) w3E) (GExpr.lit 3)
                   (valAtE dlogE (GExpr.lit 0)) (GExpr.lit 1) addrE))))) := rfl
 
-theorem gUnloop3On_dFrag
-    (w3E aE bE ellE modE dlogE resE addrE ppE helpE tOffE ventCE ventAE cbE : GExpr) :
-    dFrag (gUnloop3On w3E aE bE ellE modE dlogE resE addrE ppE helpE tOffE ventCE ventAE cbE)
-      = true := by
-  rw [gUnloop3_factors]
-  refine dFrag_seq_of rfl rfl rfl ?_
-    (dFrag_seq_of rfl rfl rfl (mzSweepOn_dFrag _ _ _ _)
-      (dFrag_seq_of rfl rfl rfl (mxSweepOn_dFrag _ _ _)
-        (dFrag_seq_of rfl rfl rfl (cxCascadeOn_dFrag _ _ _ _ _)
-          (dFrag_seq_of rfl rfl rfl (ventOn_dFrag _ _ _ _ _ _ _ _)
-            (cxCascadeOn_dFrag _ _ _ _ _)))))
-  rw [dFrag_forRangeDown_iff]
-  refine dFrag_seq_of rfl rfl rfl ?_
-    (dFrag_seq_of rfl rfl rfl (ventCorrectAtOn_dFrag _ _ _ _ _)
-      (dFrag_seq_of rfl rfl rfl (accYSwapGOn_dFrag _ _ _ _ _) ?_))
-  · rw [dFrag_forRangeDown_iff]; exact gUnloop3StepOn_dFrag _ _ _ _ _ _ _ _ _ _ _ _ _
-  · rw [dFrag_forRangeDown_iff]; exact gUnloop3StepOn_dFrag _ _ _ _ _ _ _ _ _ _ _ _ _
-
-/-- ★★★★★ **`gUnloop3`'s WIRE CONDITIONS, ∀ LAYOUT.**
-
-Nine limbs across two nesting levels.  `hcas1` is bounded by `2 ≤ jj < A3` — the re-indexed round,
-NOT `t` — which is what records that the `+2` in `forRangeDown "t" (W3a − 2)` is load-bearing. -/
-theorem gUnloop3On_dSafe
-    (dim off W3 A3 B3 L DL RS AD PP HP : Nat)
-    (w3E aE bE ellE modE dlogE resE addrE ppE helpE tOffE ventCE ventAE cbE : GExpr)
-    (env : VarEnv) (aenv : ArrEnv)
-    (hw3 : w3E.eval env aenv = W3) (ha : aE.eval env aenv = A3) (hb : bE.eval env aenv = B3)
-    (hell : ellE.eval env aenv = L) (hdlog : dlogE.eval env aenv = DL)
-    (hres : resE.eval env aenv = RS) (hadr : addrE.eval env aenv = AD)
-    (hpp : ppE.eval env aenv = PP) (hhelp : helpE.eval env aenv = HP)
-    -- ⚠ non-capture w.r.t. the loop binders `"t"` and `"k"`
-    (hw3Lt : AvoidsVar w3E "t") (hellLt : AvoidsVar ellE "t") (hdlogLt : AvoidsVar dlogE "t")
-    (hresLt : AvoidsVar resE "t") (hadrLt : AvoidsVar addrE "t") (hppLt : AvoidsVar ppE "t")
-    (hhelpLt : AvoidsVar helpE "t") (hbLt : AvoidsVar bE "t")
-    (hw3Lk : AvoidsVar w3E "k") (hdlogLk : AvoidsVar dlogE "k") (hresLk : AvoidsVar resE "k")
-    (hadrLk : AvoidsVar addrE "k") (hppLk : AvoidsVar ppE "k")
-    -- the step's own non-capture list
-    (hw3b : AvoidsVar w3E "b") (hw3i : AvoidsVar w3E "i") (hw3S : AvoidsVar w3E "S")
-    (hw3mL : AvoidsVar w3E "mL") (hw3mH : AvoidsVar w3E "mH")
-    (hadri : AvoidsVar addrE "i") (hadrS : AvoidsVar addrE "S")
-    (hppi : AvoidsVar ppE "i") (hppS : AvoidsVar ppE "S") (hppjO : AvoidsVar ppE "jOut")
-    (hppb : AvoidsVar ppE "b") (hppmL : AvoidsVar ppE "mL") (hppmH : AvoidsVar ppE "mH")
-    (hellS : AvoidsVar ellE "S") (hellk : AvoidsVar ellE "k") (hellb : AvoidsVar ellE "b")
-    (hhS : AvoidsVar helpE "S") (hhj : AvoidsVar helpE "jOut") (hhk : AvoidsVar helpE "k")
-    (hhb : AvoidsVar helpE "b") (hhelpi : AvoidsVar helpE "i")
-    (hdlogi : AvoidsVar dlogE "i") (hresi : AvoidsVar resE "i") (hresb : AvoidsVar resE "b")
-    -- bands
-    (hd : 0 < dim) (hW3 : 0 < W3) (hL : 1 ≤ L)
-    (hppcap : off + PP + 2 ^ (2 * W3) ≤ dim) (hadcap : off + AD + 2 * W3 ≤ dim)
-    (hdisj : PP + 2 ^ (2 * W3) ≤ AD ∨ AD + 2 * W3 ≤ PP)
-    (hout : ∀ jj, jj < L + 1 → off + (HP + 3 * jj) < dim)
-    (hsep : ∀ S jj, S < 2 ^ (2 * W3) → jj < L + 1 → PP + S ≠ HP + 3 * jj)
-    (hhelpband : ∀ i, i ≤ L + 1 → off + HP + (3 * i + 2) < dim)
-    (hcifg : off + (3 * (L + 1) + 2) < dim)
-    (hres1 : ∀ jj, jj < L + 1 → off + (RS + 1 + 3 * jj) < dim)
-    (hresHelp : RS ≠ HP)
-    (hpro : ∀ i, i < 2 * W3 → off + (DL + 1 + 3 * i) < dim ∧ off + (AD + 1 * i) < dim
-              ∧ DL + 1 + 3 * i ≠ AD + 1 * i)
-    (hcas1 : ∀ jj, 2 ≤ jj → jj < A3 → ∀ i, i < W3 →
-      off + (DL + (3 * (jj * W3) + 1) + 3 * i) < dim
-      ∧ off + (AD + W3 + 1 * i) < dim
-      ∧ DL + (3 * (jj * W3) + 1) + 3 * i ≠ AD + W3 + 1 * i)
-    (hcas2 : ∀ kk, kk < B3 → ∀ i, i < W3 →
-      off + (RS + (3 * (kk * W3) + 1) + 3 * i) < dim
-      ∧ off + (AD + 1 * i) < dim
-      ∧ RS + (3 * (kk * W3) + 1) + 3 * i ≠ AD + 1 * i)
-    (hvplcap : off + PP + 2 ^ W3 ≤ dim)
-    (hvphcap : off + (PP + 2 ^ W3) + 2 ^ W3 ≤ dim)
-    (hvadrlo : off + AD + W3 ≤ dim) (hvadrhi : off + (AD + W3) + W3 ≤ dim)
-    (hvdlo : PP + 2 ^ W3 ≤ AD ∨ AD + W3 ≤ PP)
-    (hvdhi : (PP + 2 ^ W3) + 2 ^ W3 ≤ AD + W3 ∨ (AD + W3) + W3 ≤ PP + 2 ^ W3)
-    (hvflip : ∀ mL mH, mL < 2 ^ W3 → mH < 2 ^ W3 →
-      off + (PP + mL) < dim ∧ off + ((PP + 2 ^ W3) + mH) < dim
-      ∧ PP + mL ≠ (PP + 2 ^ W3) + mH) :
-    dSafe dim off
-      (gUnloop3On w3E aE bE ellE modE dlogE resE addrE ppE helpE tOffE ventCE ventAE cbE)
-      env aenv := by
-  rw [gUnloop3_factors]
-  have e1 : 2 * W3 / 2 = W3 := by omega
-  have e2 : 2 * W3 - 2 * W3 / 2 = W3 := by omega
-  -- derived non-capture facts
-  have hL1S : AvoidsVar (GExpr.add ellE (GExpr.lit 1)) "S" := by
-    simpa [AvoidsVar, GExpr.freeVars] using hellS
-  have hL1k : AvoidsVar (GExpr.add ellE (GExpr.lit 1)) "k" := by
-    simpa [AvoidsVar, GExpr.freeVars] using hellk
-  have hR1i : AvoidsVar (GExpr.add resE (GExpr.lit 1)) "i" := by
-    simpa [AvoidsVar, GExpr.freeVars] using hresi
-  have hR1k : AvoidsVar (GExpr.add resE (GExpr.lit 1)) "k" := by
-    simpa [AvoidsVar, GExpr.freeVars] using hresLk
-  have hR1b : AvoidsVar (GExpr.add resE (GExpr.lit 1)) "b" := by
-    simpa [AvoidsVar, GExpr.freeVars] using hresb
-  have hH1k : AvoidsVar (GExpr.add helpE (GExpr.lit 1)) "k" := by
-    simpa [AvoidsVar, GExpr.freeVars] using hhk
-  have hH1i : AvoidsVar (GExpr.add helpE (GExpr.lit 1)) "i" := by
-    simpa [AvoidsVar, GExpr.freeVars] using hhelpi
-  have hH1b : AvoidsVar (GExpr.add helpE (GExpr.lit 1)) "b" := by
-    simpa [AvoidsVar, GExpr.freeVars] using hhb
-  have hphi : AvoidsVar (GExpr.add ppE (GExpr.pow (GExpr.lit 2) w3E)) "i" := by
-    simpa [AvoidsVar, GExpr.freeVars] using ⟨hppi, hw3i⟩
-  have hphS : AvoidsVar (GExpr.add ppE (GExpr.pow (GExpr.lit 2) w3E)) "S" := by
-    simpa [AvoidsVar, GExpr.freeVars] using ⟨hppS, hw3S⟩
-  have hphb : AvoidsVar (GExpr.add ppE (GExpr.pow (GExpr.lit 2) w3E)) "b" := by
-    simpa [AvoidsVar, GExpr.freeVars] using ⟨hppb, hw3b⟩
-  have hphL : AvoidsVar (GExpr.add ppE (GExpr.pow (GExpr.lit 2) w3E)) "mL" := by
-    simpa [AvoidsVar, GExpr.freeVars] using ⟨hppmL, hw3mL⟩
-  have hphH : AvoidsVar (GExpr.add ppE (GExpr.pow (GExpr.lit 2) w3E)) "mH" := by
-    simpa [AvoidsVar, GExpr.freeVars] using ⟨hppmH, hw3mH⟩
-  have hcx : dSafe dim off
-      (cxCascadeOn (GExpr.mul (GExpr.lit 2) w3E) (GExpr.lit 3) (valAtE dlogE (GExpr.lit 0))
-        (GExpr.lit 1) addrE) env aenv :=
-    cxCascadeOn_dSafe dim off (2 * W3) 3 (DL + 1) 1 AD
-      (GExpr.mul (GExpr.lit 2) w3E) (GExpr.lit 3) (valAtE dlogE (GExpr.lit 0)) (GExpr.lit 1)
-      addrE env aenv (by simp [GExpr.eval, hw3]) rfl (by simp [valAtE, GExpr.eval, hdlog]) rfl
-      hadr (by simp [AvoidsVar, GExpr.freeVars])
-      (by simpa [AvoidsVar, GExpr.freeVars, valAtE] using hdlogi)
-      (by simp [AvoidsVar, GExpr.freeVars]) hadri hd hpro
-  refine dSafe_seq_of rfl rfl rfl ?_
-    (dSafe_seq_of rfl rfl rfl ?_
-      (dSafe_seq_of rfl rfl rfl ?_
-        (dSafe_seq_of rfl rfl rfl hcx (dSafe_seq_of rfl rfl rfl ?_ hcx))))
-  · -- ★ THE DESCENDING ROUND LOOP
-    refine dSafe_forRangeDown_of hd (fun kt hkt => ?_)
-    have htb : kt + 2 < A3 := by
-      have h0 : kt < GExpr.eval env aenv (GExpr.sub aE (GExpr.lit 2)) := hkt
-      simp only [GExpr.eval, ha] at h0
-      omega
-    have e1ell : ellE.eval (("t", kt) :: env) aenv = L := by
-      rw [eval_cons_of_avoids ellE hellLt env aenv kt, hell]
-    have e1res : resE.eval (("t", kt) :: env) aenv = RS := by
-      rw [eval_cons_of_avoids resE hresLt env aenv kt, hres]
-    have e1help : helpE.eval (("t", kt) :: env) aenv = HP := by
-      rw [eval_cons_of_avoids helpE hhelpLt env aenv kt, hhelp]
-    have e1b : bE.eval (("t", kt) :: env) aenv = B3 := by
-      rw [eval_cons_of_avoids bE hbLt env aenv kt, hb]
-    -- ★ BOTH PASSES ARE THE SAME OBLIGATION: only the table/vent offsets differ, and `dSafe`
-    -- constrains neither.  So one `have` serves pass 1 and pass 2.
-    have hpass : ∀ tE vE : GExpr,
-        dSafe dim off
-          (Circ.forRangeDown "k" bE
-            (gUnloop3StepOn w3E ellE modE dlogE resE addrE ppE helpE
-              (GExpr.add (GExpr.var "t") (GExpr.lit 2)) (GExpr.var "k") tE vE cbE))
-          (("t", kt) :: env) aenv := by
-      intro tE vE
-      refine dSafe_forRangeDown_of hd (fun ki hki => ?_)
-      have hkb : ki < B3 := by
-        have h0 : ki < GExpr.eval (("t", kt) :: env) aenv bE := hki
-        simp only [e1b] at h0
-        omega
-      have ejv : (GExpr.add (GExpr.var "t") (GExpr.lit 2)).eval
-          (("k", ki) :: ("t", kt) :: env) aenv = kt + 2 := by simp [GExpr.eval]
-      have ekv : (GExpr.var "k").eval (("k", ki) :: ("t", kt) :: env) aenv = ki := by
-        simp [GExpr.eval]
-      exact gUnloop3StepOn_dSafe dim off W3 L AD PP HP w3E ellE modE dlogE resE addrE ppE helpE
-        (GExpr.add (GExpr.var "t") (GExpr.lit 2)) (GExpr.var "k") tE vE cbE
-        (("k", ki) :: ("t", kt) :: env) aenv
-        (by rw [eval_cons2_of_avoids w3E hw3Lt hw3Lk env aenv _ _, hw3])
-        (by rw [eval_cons2_of_avoids ellE hellLt hellk env aenv _ _, hell])
-        (by rw [eval_cons2_of_avoids addrE hadrLt hadrLk env aenv _ _, hadr])
-        (by rw [eval_cons2_of_avoids ppE hppLt hppLk env aenv _ _, hpp])
-        (by rw [eval_cons2_of_avoids helpE hhelpLt hhk env aenv _ _, hhelp])
-        hw3b hw3i hw3S hw3mL hw3mH hadri hadrS hppi hppS hppjO hppb hppmL hppmH
-        hellS hellk hellb hhS hhj hhk hhb
-        (by simpa [AvoidsVar, GExpr.freeVars, valAtE] using ⟨hdlogi, hw3i⟩)
-        (by simpa [AvoidsVar, GExpr.freeVars, valAtE] using ⟨hresi, hw3i⟩)
-        hd hW3 hL hppcap hadcap hdisj hout hsep hhelpband hcifg
-        (fun i hi => by
-          rw [eval_cons2_of_avoids dlogE hdlogLt hdlogLk env aenv _ _, hdlog, ejv]
-          exact hcas1 (kt + 2) (by omega) htb i hi)
-        (fun i hi => by
-          rw [eval_cons2_of_avoids resE hresLt hresLk env aenv _ _, hres, ekv]
-          exact hcas2 ki hkb i hi)
-        hvplcap hvphcap hvadrlo hvadrhi hvdlo hvdhi hvflip
-    refine dSafe_seq_of rfl rfl rfl (hpass _ _)
-      (dSafe_seq_of rfl rfl rfl ?_ (dSafe_seq_of rfl rfl rfl ?_ (hpass _ _)))
-    · -- the deferred-phase correction loop3 pushed
-      exact ventCorrectAtOn_dSafe dim off (HP + 1) 3 (L + 1) (HP + 1) 3
-        (GExpr.add helpE (GExpr.lit 1)) (GExpr.lit 3) (GExpr.add ellE (GExpr.lit 1))
-        (GExpr.add helpE (GExpr.lit 1)) (GExpr.lit 3) _ aenv
-        (by simp [GExpr.eval, e1help]) rfl (by simp [GExpr.eval, e1ell])
-        (by simp [GExpr.eval, e1help]) rfl
-        hH1b (by simp [AvoidsVar, GExpr.freeVars]) hH1b (by simp [AvoidsVar, GExpr.freeVars])
-        hd (fun b hbW => ⟨by have := hhelpband b (by omega); omega,
-                          by have := hhelpband b (by omega); omega⟩)
-    · -- the per-round swap
-      exact accYSwapGOn_dSafe dim off (L + 1) (RS + 1) 3 (HP + 1) 3
-        (GExpr.add ellE (GExpr.lit 1)) (GExpr.add resE (GExpr.lit 1)) (GExpr.lit 3)
-        (GExpr.add helpE (GExpr.lit 1)) (GExpr.lit 3) _ aenv
-        (by simp [GExpr.eval, e1ell]) (by simp [GExpr.eval, e1res]) rfl
-        (by simp [GExpr.eval, e1help]) rfl
-        hR1i (by simp [AvoidsVar, GExpr.freeVars]) hH1i (by simp [AvoidsVar, GExpr.freeVars])
-        hd (fun i hi => ⟨hres1 i hi, by have := hhelpband i (by omega); omega, by omega⟩)
-  · -- epilogue: Z-basis deallocation of the helper
-    exact mzSweepOn_dSafe dim off (L + 1) (HP + 1) 3
-      (GExpr.add ellE (GExpr.lit 1)) (GExpr.add helpE (GExpr.lit 1)) (GExpr.lit 3) cbE env aenv
-      (by simp [GExpr.eval, hell]) (by simp [GExpr.eval, hhelp]) rfl
-      hL1k hH1k (by simp [AvoidsVar, GExpr.freeVars]) hd
-      (fun m hm => by have := hhelpband m (by omega); omega)
-  · -- epilogue: X-basis release of `Q_unresult`
-    exact mxSweepOn_dSafe dim off (L + 1) (RS + 1) 3
-      (GExpr.add ellE (GExpr.lit 1)) (GExpr.add resE (GExpr.lit 1)) (GExpr.lit 3) env aenv
-      (by simp [GExpr.eval, hell]) (by simp [GExpr.eval, hres]) rfl
-      hL1k hR1k (by simp [AvoidsVar, GExpr.freeVars]) hd
-      (fun m hm => by have := hres1 m hm; omega)
-  · -- epilogue: the startup vent's deferred phase, paid on `Q_dlog`'s address
-    exact ventOn_dSafe dim off (2 * W3) (L + 1) AD PP (PP + 2 ^ W3) (RS + 1) 3
-      (GExpr.mul (GExpr.lit 2) w3E) (GExpr.add ellE (GExpr.lit 1)) addrE ppE
-      (GExpr.add ppE (GExpr.pow (GExpr.lit 2) w3E))
-      (GExpr.mul ventCE (GExpr.lit 4096)) (GExpr.add resE (GExpr.lit 1)) (GExpr.lit 3) env aenv
-      (by simp [GExpr.eval, hw3]) (by simp [GExpr.eval, hell]) hadr hpp
-      (by simp [GExpr.eval, hpp, hw3]) (by simp [GExpr.eval, hres]) rfl
-      (by simpa [AvoidsVar, GExpr.freeVars] using hw3b)
-      (by simpa [AvoidsVar, GExpr.freeVars] using hw3i)
-      (by simpa [AvoidsVar, GExpr.freeVars] using hw3S)
-      (by simpa [AvoidsVar, GExpr.freeVars] using hw3mL)
-      hadri hadrS hppi hppS hppb hppmL hppmH
-      hphi hphS hphb hphL hphH hR1b (by simp [AvoidsVar, GExpr.freeVars])
-      hd (by omega) (by omega)
-      (by rw [e1]; exact hvplcap) (by rw [e2]; exact hvphcap)
-      (by rw [e1]; exact hvadrlo) (by rw [e2, e1]; exact hvadrhi)
-      (by rw [e1]; exact hvdlo) (by rw [e2, e1]; exact hvdhi)
-      (fun b hbW => by have := hres1 b hbW; omega)
-      (by rw [e2, e1]; exact hvflip)
-
-/-- ★★★★★ **`gUnloop3`'s DENSITY CHANNEL, ∀ LAYOUT.** -/
-theorem gUnloop3On_channel (dim off : Nat) (hd : 0 < dim)
-    (w3E aE bE ellE modE dlogE resE addrE ppE helpE tOffE ventCE ventAE cbE : GExpr)
-    (env : VarEnv) (aenv : ArrEnv)
-    (hsafe : dSafe dim off
-      (gUnloop3On w3E aE bE ellE modE dlogE resE addrE ppE helpE tOffE ventCE ventAE cbE)
-      env aenv) :
-    ∃ C : BaseCom dim,
-      (gUnloop3On w3E aE bE ellE modE dlogE resE addrE ppE helpE tOffE ventCE ventAE cbE).toBaseCom
-          aenv dim env off = some C
-      ∧ ∀ f : Nat → Bool, c_eval C (pureOf dim f)
-          = pureOf dim (dSem aenv off
-              (gUnloop3On w3E aE bE ellE modE dlogE resE addrE ppE helpE tOffE ventCE ventAE cbE)
-              env f) :=
-  dFrag_channel_dSem dim hd _ (gUnloop3On_dFrag _ _ _ _ _ _ _ _ _ _ _ _ _ _) aenv env off hsafe
+/-! ⚠⚠★★★★★★ **RETRACTED — `gUnloop3On_dFrag`, `gUnloop3On_dSafe`, `gUnloop3On_channel`.**
+Same cause as §16, plus `gUnloop3Step`'s own bare `measure`. -/
 
 /-! ## §18. THE LOOP-2 COLUMN'S THREE MISSING LIMBS
 
@@ -3702,7 +3087,7 @@ same `forRange`+`ite` shape, one hypothesis lighter (no flag wire). -/
 ⚠ `dSafe`'s `.ite` arm constrains only the branch TAKEN, so this is proved for BOTH branches via
 `dSafe_ite_of`; the constant `d` is therefore irrelevant to the wire conditions, as it should be. -/
 def loadConstOn (WE dE : GExpr) : Circ :=
-  Circ.expand envD 1 (Circ.call "loadConst" [WE, dE])
+  Circ.expand envD 1 (Circ.call "loadConst" [WE, dE] MapExpr.idM)
 
 theorem loadConstOn_shape (WE dE : GExpr) :
     loadConstOn WE dE =
@@ -3731,7 +3116,7 @@ theorem loadConstOn_dFrag (WE dE : GExpr) : dFrag (loadConstOn WE dE) = true := 
 
 /-- `gidneyAddMeasured` — THE measured Gidney adder.  Three limbs, all already ∀-layout. -/
 def gidneyAddMeasuredOn (nE cbE : GExpr) : Circ :=
-  Circ.expand envD 4 (Circ.call "gidneyAddMeasured" [nE, cbE])
+  Circ.expand envD 4 (Circ.call "gidneyAddMeasured" [nE, cbE] MapExpr.idM)
 
 theorem gidneyAddMeasuredOn_shape (nE cbE : GExpr) :
     gidneyAddMeasuredOn nE cbE =
@@ -3759,7 +3144,7 @@ theorem gidneyAddMeasuredOn_dFrag (nE cbE : GExpr) :
 
 /-- `addConstMeasured` — load the constant, run the measured adder, unload. -/
 def addConstMeasuredOn (WE dE cbE : GExpr) : Circ :=
-  Circ.expand envD 5 (Circ.call "addConstMeasured" [WE, dE, cbE])
+  Circ.expand envD 5 (Circ.call "addConstMeasured" [WE, dE, cbE] MapExpr.idM)
 
 theorem addConstMeasuredOn_shape (WE dE cbE : GExpr) :
     addConstMeasuredOn WE dE cbE =
@@ -3794,31 +3179,31 @@ mxDescending ⨾ cxCascade` — every one of which was already ∀-layout.
 ★ FUEL 4, not 7: `g25Rank "gLoop1" = 3` (`Inline.lean:340`) because `gLoop1` has NO step gadget —
 its deepest callee is `gidneyAddNoCarry` at rank 2.  Fuel = rank + 1 throughout. -/
 
-def gLoop1On (bigW1E w1E dE expE dlogE addrE ppE tOffE cbE : GExpr) : Circ :=
+def gLoop1On (bigW1E w1E mE dE expE dlogE addrE ppE tOffE cbE : GExpr) : Circ :=
   Circ.expand envD 4
-    (Circ.call "gLoop1" [bigW1E, w1E, dE, expE, dlogE, addrE, ppE, tOffE, cbE])
+    (Circ.call "gLoop1" [bigW1E, w1E, mE, dE, expE, dlogE, addrE, ppE, tOffE, cbE] MapExpr.idM)
 
 /-- ★★★★★ **THE FACTORS EQUATION FOR `gLoop1`** — by `rfl`. -/
-theorem gLoop1_factors (bigW1E w1E dE expE dlogE addrE ppE tOffE cbE : GExpr) :
-    gLoop1On bigW1E w1E dE expE dlogE addrE ppE tOffE cbE =
+theorem gLoop1_factors (bigW1E w1E mE dE expE dlogE addrE ppE tOffE cbE : GExpr) :
+    gLoop1On bigW1E w1E mE dE expE dlogE addrE ppE tOffE cbE =
       Circ.forRange "j" (GExpr.lit 0) bigW1E
         (Circ.seq
-          (cxCascadeOn w1E (GExpr.lit 1)
+          (cxCascadeOn (GExpr.sub w1E (GExpr.sub w1E (GExpr.sub mE (GExpr.mul (GExpr.var "j") w1E)))) (GExpr.lit 1)
             (GExpr.add expE (GExpr.mul (GExpr.var "j") w1E)) (GExpr.lit 1) addrE)
           (Circ.seq
             (Circ.expand envD 2
               (Circ.call "lookupPP"
                 [w1E, dE, addrE, ppE, dlogE, GExpr.lit 3,
                  GExpr.add tOffE
-                   (GExpr.mul (GExpr.var "j") (GExpr.pow (GExpr.lit 2) w1E))]))
+                   (GExpr.mul (GExpr.var "j") (GExpr.pow (GExpr.lit 2) w1E))] MapExpr.idM))
             (Circ.seq (Circ.embed dlogE (addNoCarryOn dE cbE))
               (Circ.seq (mxSweepOn dE dlogE (GExpr.lit 3))
-                (cxCascadeOn w1E (GExpr.lit 1)
+                (cxCascadeOn (GExpr.sub w1E (GExpr.sub w1E (GExpr.sub mE (GExpr.mul (GExpr.var "j") w1E)))) (GExpr.lit 1)
                   (GExpr.add expE (GExpr.mul (GExpr.var "j") w1E)) (GExpr.lit 1) addrE))))) :=
   rfl
 
-theorem gLoop1On_dFrag (bigW1E w1E dE expE dlogE addrE ppE tOffE cbE : GExpr) :
-    dFrag (gLoop1On bigW1E w1E dE expE dlogE addrE ppE tOffE cbE) = true := by
+theorem gLoop1On_dFrag (bigW1E w1E mE dE expE dlogE addrE ppE tOffE cbE : GExpr) :
+    dFrag (gLoop1On bigW1E w1E mE dE expE dlogE addrE ppE tOffE cbE) = true := by
   rw [gLoop1_factors, dFrag_forRange_iff]
   refine dFrag_seq_of rfl rfl rfl (cxCascadeOn_dFrag _ _ _ _ _)
     (dFrag_seq_of rfl rfl rfl (lookupOn_dFrag _ _ _ _ _ _ _)
@@ -3830,18 +3215,20 @@ theorem gLoop1On_dFrag (bigW1E w1E dE expE dlogE addrE ppE tOffE cbE : GExpr) :
 /-- ★★★★★ **`gLoop1`'s WIRE CONDITIONS, ∀ LAYOUT.**  One binder; the only per-iteration band is the
 exponent-window cascade, since window `j` reads a different slice of `Q_exponent` each round. -/
 theorem gLoop1On_dSafe
-    (dim off NW WW D EXP DL AD PP : Nat)
-    (bigW1E w1E dE expE dlogE addrE ppE tOffE cbE : GExpr)
+    (dim off NW WW M D EXP DL AD PP : Nat)
+    (bigW1E w1E mE dE expE dlogE addrE ppE tOffE cbE : GExpr)
     (env : VarEnv) (aenv : ArrEnv)
     (hbw : bigW1E.eval env aenv = NW) (hw1 : w1E.eval env aenv = WW)
+    (hm : mE.eval env aenv = M)
     (hdv : dE.eval env aenv = D) (hexp : expE.eval env aenv = EXP)
     (hdlog : dlogE.eval env aenv = DL) (hadr : addrE.eval env aenv = AD)
     (hpp : ppE.eval env aenv = PP)
     -- ⚠ non-capture w.r.t. the loop binder
-    (hw1Lj : AvoidsVar w1E "j") (hdLj : AvoidsVar dE "j") (hexpLj : AvoidsVar expE "j")
+    (hw1Lj : AvoidsVar w1E "j") (hmLj : AvoidsVar mE "j")
+    (hdLj : AvoidsVar dE "j") (hexpLj : AvoidsVar expE "j")
     (hdlogLj : AvoidsVar dlogE "j") (hadrLj : AvoidsVar addrE "j") (hppLj : AvoidsVar ppE "j")
     -- the callees' binders
-    (hw1i : AvoidsVar w1E "i") (hexpi : AvoidsVar expE "i")
+    (hw1i : AvoidsVar w1E "i") (hmi : AvoidsVar mE "i") (hexpi : AvoidsVar expE "i")
     (hadri : AvoidsVar addrE "i") (hadrS : AvoidsVar addrE "S")
     (hppi : AvoidsVar ppE "i") (hppS : AvoidsVar ppE "S") (hppjO : AvoidsVar ppE "jOut")
     (hdS : AvoidsVar dE "S") (hdk : AvoidsVar dE "k")
@@ -3857,7 +3244,7 @@ theorem gLoop1On_dSafe
     (hcas : ∀ jj, jj < NW → ∀ i, i < WW →
       off + (EXP + jj * WW + 1 * i) < dim ∧ off + (AD + 1 * i) < dim
       ∧ EXP + jj * WW + 1 * i ≠ AD + 1 * i) :
-    dSafe dim off (gLoop1On bigW1E w1E dE expE dlogE addrE ppE tOffE cbE) env aenv := by
+    dSafe dim off (gLoop1On bigW1E w1E mE dE expE dlogE addrE ppE tOffE cbE) env aenv := by
   rw [gLoop1_factors]
   refine dSafe_forRange_of hd (fun kj hkj => ?_)
   have hjb : kj < NW := by
@@ -3866,6 +3253,8 @@ theorem gLoop1On_dSafe
     omega
   have e1w1 : w1E.eval (("j", (0 : Nat) + kj) :: env) aenv = WW := by
     rw [eval_cons_of_avoids w1E hw1Lj env aenv ((0 : Nat) + kj), hw1]
+  have e1m : mE.eval (("j", (0 : Nat) + kj) :: env) aenv = M := by
+    rw [eval_cons_of_avoids mE hmLj env aenv ((0 : Nat) + kj), hm]
   have e1d : dE.eval (("j", (0 : Nat) + kj) :: env) aenv = D := by
     rw [eval_cons_of_avoids dE hdLj env aenv ((0 : Nat) + kj), hdv]
   have e1exp : expE.eval (("j", (0 : Nat) + kj) :: env) aenv = EXP := by
@@ -3886,15 +3275,27 @@ theorem gLoop1On_dSafe
         + (GExpr.var "j").eval (("j", (0 : Nat) + kj) :: env) aenv
           * w1E.eval (("j", (0 : Nat) + kj) :: env) aenv = EXP + kj * WW
     rw [e1exp, e1w1, hjv]
+  -- ★ THE TRUNCATED WINDOW WIDTH.  py:123's slice stops at the end of the exponent register, so
+  -- the emitted cascade is `min WW (M - kj*WW)` wires wide, written `WW - (WW - (M - kj*WW))`
+  -- because `GExpr` has no `min` and `.sub` is truncated `Nat` subtraction.
+  have e1min : (GExpr.sub w1E (GExpr.sub w1E (GExpr.sub mE (GExpr.mul (GExpr.var "j") w1E)))).eval (("j", (0 : Nat) + kj) :: env) aenv
+      = WW - (WW - (M - kj * WW)) := by
+    have hj' := hjv
+    simp only [GExpr.eval] at hj' ⊢
+    rw [e1w1, e1m, hj']
   have hcx : dSafe dim off
-      (cxCascadeOn w1E (GExpr.lit 1) (GExpr.add expE (GExpr.mul (GExpr.var "j") w1E))
+      (cxCascadeOn (GExpr.sub w1E (GExpr.sub w1E (GExpr.sub mE (GExpr.mul (GExpr.var "j") w1E)))) (GExpr.lit 1) (GExpr.add expE (GExpr.mul (GExpr.var "j") w1E))
         (GExpr.lit 1) addrE) (("j", (0 : Nat) + kj) :: env) aenv :=
-    cxCascadeOn_dSafe dim off WW 1 (EXP + kj * WW) 1 AD w1E (GExpr.lit 1)
+    cxCascadeOn_dSafe dim off (WW - (WW - (M - kj * WW))) 1 (EXP + kj * WW) 1 AD
+      (GExpr.sub w1E (GExpr.sub w1E (GExpr.sub mE (GExpr.mul (GExpr.var "j") w1E)))) (GExpr.lit 1)
       (GExpr.add expE (GExpr.mul (GExpr.var "j") w1E)) (GExpr.lit 1) addrE _ aenv
-      e1w1 rfl ecb rfl e1adr
-      (by simp [AvoidsVar, GExpr.freeVars])
+      e1min rfl ecb rfl e1adr
+      (by simpa [AvoidsVar, GExpr.freeVars] using ⟨hw1i, hmi⟩)
       (by simpa [AvoidsVar, GExpr.freeVars] using ⟨hexpi, hw1i⟩)
-      (by simp [AvoidsVar, GExpr.freeVars]) hadri hd (hcas kj hjb)
+      (by simp [AvoidsVar, GExpr.freeVars]) hadri hd
+      -- ★ the narrowed cascade's wires are a SUBSET of the full-width one, so the band condition
+      --   the caller already supplies still discharges it.
+      (fun i hi => hcas kj hjb i (by omega))
   refine dSafe_seq_of rfl rfl rfl hcx (dSafe_seq_of rfl rfl rfl ?_
     (dSafe_seq_of rfl rfl rfl ?_ (dSafe_seq_of rfl rfl rfl ?_ hcx)))
   · exact lookupOn_dSafe dim off WW D AD PP DL 3 w1E dE addrE ppE dlogE (GExpr.lit 3) _ _ aenv
@@ -3912,14 +3313,15 @@ theorem gLoop1On_dSafe
 
 /-- ★★★★★ **`gLoop1`'s DENSITY CHANNEL, ∀ LAYOUT.** -/
 theorem gLoop1On_channel (dim off : Nat) (hd : 0 < dim)
-    (bigW1E w1E dE expE dlogE addrE ppE tOffE cbE : GExpr) (env : VarEnv) (aenv : ArrEnv)
-    (hsafe : dSafe dim off (gLoop1On bigW1E w1E dE expE dlogE addrE ppE tOffE cbE) env aenv) :
+    (bigW1E w1E mE dE expE dlogE addrE ppE tOffE cbE : GExpr) (env : VarEnv) (aenv : ArrEnv)
+    (hsafe : dSafe dim off (gLoop1On bigW1E w1E mE dE expE dlogE addrE ppE tOffE cbE) env aenv) :
     ∃ C : BaseCom dim,
-      (gLoop1On bigW1E w1E dE expE dlogE addrE ppE tOffE cbE).toBaseCom aenv dim env off = some C
+      (gLoop1On bigW1E w1E mE dE expE dlogE addrE ppE tOffE cbE).toBaseCom aenv dim env off
+        = some C
       ∧ ∀ f : Nat → Bool, c_eval C (pureOf dim f)
           = pureOf dim (dSem aenv off
-              (gLoop1On bigW1E w1E dE expE dlogE addrE ppE tOffE cbE) env f) :=
-  dFrag_channel_dSem dim hd _ (gLoop1On_dFrag _ _ _ _ _ _ _ _ _) aenv env off hsafe
+              (gLoop1On bigW1E w1E mE dE expE dlogE addrE ppE tOffE cbE) env f) :=
+  dFrag_channel_dSem dim hd _ (gLoop1On_dFrag _ _ _ _ _ _ _ _ _ _) aenv env off hsafe
 
 /-! ## §20. ★★★★★ THE L2 LAYER — `gLoop2Step` / `gLoop2` AND `gUnloop2Step` / `gUnloop2`
 
@@ -3933,7 +3335,7 @@ ASCENDS (`cl + t`) where `gLoop2`'s DESCENDS (`(D−1) − t`).  The frozen file
 are what keep that honest. -/
 
 def gLoop2StepOn (nE clE modE dlogE cbE : GExpr) : Circ :=
-  Circ.expand envD 6 (Circ.call "gLoop2Step" [nE, clE, modE, dlogE, cbE])
+  Circ.expand envD 6 (Circ.call "gLoop2Step" [nE, clE, modE, dlogE, cbE] MapExpr.idM)
 
 theorem gLoop2Step_factors (nE clE modE dlogE cbE : GExpr) :
     gLoop2StepOn nE clE modE dlogE cbE =
@@ -3954,7 +3356,7 @@ theorem gLoop2StepOn_dFrag (nE clE modE dlogE cbE : GExpr) :
   · rw [dFrag_embed_iff]; exact condAddPNCOn_dFrag _ _ _ _
 
 def gUnloop2StepOn (nE clE modE dlogE cbE : GExpr) : Circ :=
-  Circ.expand envD 6 (Circ.call "gUnloop2Step" [nE, clE, modE, dlogE, cbE])
+  Circ.expand envD 6 (Circ.call "gUnloop2Step" [nE, clE, modE, dlogE, cbE] MapExpr.idM)
 
 theorem gUnloop2Step_factors (nE clE modE dlogE cbE : GExpr) :
     gUnloop2StepOn nE clE modE dlogE cbE =
@@ -3975,7 +3377,7 @@ theorem gUnloop2StepOn_dFrag (nE clE modE dlogE cbE : GExpr) :
   · rw [dFrag_embed_iff]; exact addConstMeasuredOn_dFrag _ _ _
 
 def gLoop2On (dE clE modE dlogE cbE : GExpr) : Circ :=
-  Circ.expand envD 7 (Circ.call "gLoop2" [dE, clE, modE, dlogE, cbE])
+  Circ.expand envD 7 (Circ.call "gLoop2" [dE, clE, modE, dlogE, cbE] MapExpr.idM)
 
 /-- ★ `n` DESCENDS: the body is called at `(D − 1) − t`. -/
 theorem gLoop2_factors (dE clE modE dlogE cbE : GExpr) :
@@ -3990,7 +3392,7 @@ theorem gLoop2On_dFrag (dE clE modE dlogE cbE : GExpr) :
   exact gLoop2StepOn_dFrag _ _ _ _ _
 
 def gUnloop2On (dE clE modE dlogE cbE : GExpr) : Circ :=
-  Circ.expand envD 7 (Circ.call "gUnloop2" [dE, clE, modE, dlogE, cbE])
+  Circ.expand envD 7 (Circ.call "gUnloop2" [dE, clE, modE, dlogE, cbE] MapExpr.idM)
 
 /-- ★ `n` ASCENDS: the body is called at `cl + t`. -/
 theorem gUnloop2_factors (dE clE modE dlogE cbE : GExpr) :
@@ -4162,7 +3564,8 @@ theorem gOnePrime_factors (iE : GExpr) :
     ∃ t1 t3c t4 t3b t3a : GExpr,
       gOnePrimeOn iE =
         Circ.seq
-          (gLoop1On (GExpr.var "W1") (GExpr.var "w1") (GExpr.var "D") (GExpr.var "expBase")
+          (gLoop1On (GExpr.var "W1") (GExpr.var "w1") (GExpr.var "m") (GExpr.var "D")
+            (GExpr.var "expBase")
             (GExpr.var "dlogBase") (GExpr.var "addrBase") (GExpr.var "ppBase") t1
             (GExpr.var "cb"))
           (Circ.seq
@@ -4172,7 +3575,7 @@ theorem gOnePrime_factors (iE : GExpr) :
               (gLoop3On (GExpr.var "w3") (GExpr.var "W3a") (GExpr.var "W3b") (GExpr.var "ell")
                 (GExpr.idx "Pmod" iE) (GExpr.var "dlogBase") (GExpr.var "resBase")
                 (GExpr.var "addrBase") (GExpr.var "ppBase") (GExpr.var "helpBase") t3c
-                (GExpr.var "cb"))
+                (GExpr.var "recBase") (GExpr.var "cb"))
               (Circ.seq
                 (gLoop4On (GExpr.var "w4") (GExpr.var "W4") (GExpr.var "f") (GExpr.var "trunc")
                   (GExpr.var "resBase") (GExpr.var "accBase") (GExpr.var "addrBase")
@@ -4181,173 +3584,14 @@ theorem gOnePrime_factors (iE : GExpr) :
                   (gUnloop3On (GExpr.var "w3") (GExpr.var "W3a") (GExpr.var "W3b")
                     (GExpr.var "ell") (GExpr.idx "Pmod" iE) (GExpr.var "dlogBase")
                     (GExpr.var "resBase") (GExpr.var "addrBase") (GExpr.var "ppBase")
-                    (GExpr.var "helpBase") t3b t3c t3a (GExpr.var "cb"))
+                    (GExpr.var "helpBase") t3b t3c t3a (GExpr.var "recBase") (GExpr.var "cb"))
                   (gUnloop2On (GExpr.var "D") (GExpr.var "cl") (GExpr.idx "Pm1" iE)
                     (GExpr.var "dlogBase") (GExpr.var "cb")))))) :=
   ⟨_, _, _, _, _, rfl⟩
 
-/-- ★★★★★ **THE WHOLE PER-PRIME BODY IS IN THE DIAGONAL FRAGMENT** — all six loops at once. -/
-theorem gOnePrimeOn_dFrag (iE : GExpr) : dFrag (gOnePrimeOn iE) = true := by
-  obtain ⟨t1, t3c, t4, t3b, t3a, h⟩ := gOnePrime_factors iE
-  rw [h]
-  exact dFrag_seq_of rfl rfl rfl (gLoop1On_dFrag _ _ _ _ _ _ _ _ _)
-    (dFrag_seq_of rfl rfl rfl (gLoop2On_dFrag _ _ _ _ _)
-      (dFrag_seq_of rfl rfl rfl (gLoop3On_dFrag _ _ _ _ _ _ _ _ _ _ _ _)
-        (dFrag_seq_of rfl rfl rfl (gLoop4On_dFrag _ _ _ _ _ _ _ _ _ _)
-          (dFrag_seq_of rfl rfl rfl (gUnloop3On_dFrag _ _ _ _ _ _ _ _ _ _ _ _ _ _)
-            (gUnloop2On_dFrag _ _ _ _ _)))))
-
-/-- ★★★★★ **THE PER-PRIME BODY'S WIRE CONDITIONS — ALL SIX LOOPS AT ONCE, ∀ LAYOUT.**
-
-The union of the six loops' bundles.  ★ Every `AvoidsVar` obligation discharges automatically here:
-`gOnePrime` instantiates each loop at a DISTINCT variable name (`"w3"`, `"dlogBase"`, …), and none
-of those names is a callee binder (`i`, `j`, `k`, `t`, `b`, `S`, `mL`, `mH`, `jOut`).  So the whole
-non-capture side of five layers collapses to `simp [AvoidsVar, GExpr.freeVars]`, and what is left is
-exactly the LAYOUT: the register bases, their bands, and the two per-window cascade conditions.
-
-⚠ Some hypotheses below are derivable from others (e.g. `hout1` from `hdlband`); they are stated
-separately so each cites the band its own callee names, rather than making the caller re-derive. -/
-theorem gOnePrimeOn_dSafe
-    (dim off NW1 WW1 D EXP DL AD PP CL W3 A3 B3 L RS HP W4 BW4 F AC : Nat)
-    (iE : GExpr) (env : VarEnv) (aenv : ArrEnv)
-    -- values of the twenty top-level parameter names
-    (vW1 : (GExpr.var "W1").eval env aenv = NW1)
-    (vw1 : (GExpr.var "w1").eval env aenv = WW1)
-    (vD : (GExpr.var "D").eval env aenv = D)
-    (vexp : (GExpr.var "expBase").eval env aenv = EXP)
-    (vdlog : (GExpr.var "dlogBase").eval env aenv = DL)
-    (vaddr : (GExpr.var "addrBase").eval env aenv = AD)
-    (vpp : (GExpr.var "ppBase").eval env aenv = PP)
-    (vcl : (GExpr.var "cl").eval env aenv = CL)
-    (vw3 : (GExpr.var "w3").eval env aenv = W3)
-    (vW3a : (GExpr.var "W3a").eval env aenv = A3)
-    (vW3b : (GExpr.var "W3b").eval env aenv = B3)
-    (vell : (GExpr.var "ell").eval env aenv = L)
-    (vres : (GExpr.var "resBase").eval env aenv = RS)
-    (vhelp : (GExpr.var "helpBase").eval env aenv = HP)
-    (vw4 : (GExpr.var "w4").eval env aenv = W4)
-    (vW4 : (GExpr.var "W4").eval env aenv = BW4)
-    (vf : (GExpr.var "f").eval env aenv = F)
-    (vacc : (GExpr.var "accBase").eval env aenv = AC)
-    -- global
-    (hd : 0 < dim) (hW3pos : 0 < W3) (hW4pos : 0 < W4) (hWW1pos : 0 < WW1)
-    (hD : 1 ≤ D) (hCL : 1 ≤ CL) (hL : 1 ≤ L) (hF : 1 ≤ F)
-    (hresHelp : RS ≠ HP)
-    -- the `Q_dlog` band (loop1's lookup output, loop2/unloop2's long-division frame)
-    (hdlband : ∀ i, i ≤ D → off + DL + (3 * i + 2) < dim)
-    (hout1 : ∀ j, j < D → off + (DL + 3 * j) < dim)
-    -- loop1's address/product bands, at window width `w1`
-    (hppcap1 : off + PP + 2 ^ WW1 ≤ dim) (hadcap1 : off + AD + WW1 ≤ dim)
-    (hdisj1 : PP + 2 ^ WW1 ≤ AD ∨ AD + WW1 ≤ PP)
-    (hsep1 : ∀ S j, S < 2 ^ WW1 → j < D → PP + S ≠ DL + 3 * j)
-    (hcasE : ∀ jj, jj < NW1 → ∀ i, i < WW1 →
-      off + (EXP + jj * WW1 + 1 * i) < dim ∧ off + (AD + 1 * i) < dim
-      ∧ EXP + jj * WW1 + 1 * i ≠ AD + 1 * i)
-    -- the loop3 / unloop3 column, at address width `2·w3`
-    (hppcap3 : off + PP + 2 ^ (2 * W3) ≤ dim) (hadcap3 : off + AD + 2 * W3 ≤ dim)
-    (hdisj3 : PP + 2 ^ (2 * W3) ≤ AD ∨ AD + 2 * W3 ≤ PP)
-    (hres1 : ∀ jj, jj < L + 1 → off + (RS + 1 + 3 * jj) < dim)
-    (hsepR : ∀ S jj, S < 2 ^ (2 * W3) → jj < L + 1 → PP + S ≠ RS + 1 + 3 * jj)
-    (hout3 : ∀ jj, jj < L + 1 → off + (HP + 3 * jj) < dim)
-    (hsep3 : ∀ S jj, S < 2 ^ (2 * W3) → jj < L + 1 → PP + S ≠ HP + 3 * jj)
-    (hhelpband : ∀ i, i ≤ L + 1 → off + HP + (3 * i + 2) < dim)
-    (hcifg3 : off + (3 * (L + 1) + 2) < dim)
-    (hpro : ∀ i, i < 2 * W3 → off + (DL + 1 + 3 * i) < dim ∧ off + (AD + 1 * i) < dim
-              ∧ DL + 1 + 3 * i ≠ AD + 1 * i)
-    (hcasD : ∀ jj, 2 ≤ jj → jj < A3 → ∀ i, i < W3 →
-      off + (DL + (3 * (jj * W3) + 1) + 3 * i) < dim
-      ∧ off + (AD + W3 + 1 * i) < dim
-      ∧ DL + (3 * (jj * W3) + 1) + 3 * i ≠ AD + W3 + 1 * i)
-    (hcasR : ∀ kk, kk < B3 → ∀ i, i < W3 →
-      off + (RS + (3 * (kk * W3) + 1) + 3 * i) < dim
-      ∧ off + (AD + 1 * i) < dim
-      ∧ RS + (3 * (kk * W3) + 1) + 3 * i ≠ AD + 1 * i)
-    -- unloop3's vent, at half-width `w3`
-    (hvplcap3 : off + PP + 2 ^ W3 ≤ dim)
-    (hvphcap3 : off + (PP + 2 ^ W3) + 2 ^ W3 ≤ dim)
-    (hvadrlo3 : off + AD + W3 ≤ dim) (hvadrhi3 : off + (AD + W3) + W3 ≤ dim)
-    (hvdlo3 : PP + 2 ^ W3 ≤ AD ∨ AD + W3 ≤ PP)
-    (hvdhi3 : (PP + 2 ^ W3) + 2 ^ W3 ≤ AD + W3 ∨ (AD + W3) + W3 ≤ PP + 2 ^ W3)
-    (hvflip3 : ∀ mL mH, mL < 2 ^ W3 → mH < 2 ^ W3 →
-      off + (PP + mL) < dim ∧ off + ((PP + 2 ^ W3) + mH) < dim
-      ∧ PP + mL ≠ (PP + 2 ^ W3) + mH)
-    -- the loop4 column, at window width `w4`
-    (hppcap4 : off + PP + 2 ^ W4 ≤ dim) (hadcap4 : off + AD + W4 ≤ dim)
-    (hdisj4 : PP + 2 ^ W4 ≤ AD ∨ AD + W4 ≤ PP)
-    (hout4 : ∀ j, j < F + 1 → off + (AC + 3 * j) < dim)
-    (hsep4 : ∀ S j, S < 2 ^ W4 → j < F + 1 → PP + S ≠ AC + 3 * j)
-    (haccband : ∀ i, i ≤ F + 1 → off + AC + (3 * i + 2) < dim)
-    (hcifg4 : off + (3 * (F + 1) + 2) < dim)
-    (hcasR4 : ∀ k, k < BW4 → ∀ i, i < W4 →
-      off + (RS + (3 * (k * W4) + 1) + 3 * i) < dim
-      ∧ off + (AD + 1 * i) < dim
-      ∧ RS + (3 * (k * W4) + 1) + 3 * i ≠ AD + 1 * i)
-    (hNlo4 : 0 < W4 / 2) (hNhi4 : 0 < W4 - W4 / 2)
-    (hvplcap4 : off + PP + 2 ^ (W4 / 2) ≤ dim)
-    (hvphcap4 : off + (PP + 2 ^ (W4 / 2)) + 2 ^ (W4 - W4 / 2) ≤ dim)
-    (hvadrlo4 : off + AD + W4 / 2 ≤ dim)
-    (hvadrhi4 : off + (AD + W4 / 2) + (W4 - W4 / 2) ≤ dim)
-    (hvdlo4 : PP + 2 ^ (W4 / 2) ≤ AD ∨ AD + W4 / 2 ≤ PP)
-    (hvdhi4 : (PP + 2 ^ (W4 / 2)) + 2 ^ (W4 - W4 / 2) ≤ AD + W4 / 2
-      ∨ (AD + W4 / 2) + (W4 - W4 / 2) ≤ PP + 2 ^ (W4 / 2))
-    (hvflip4 : ∀ mL mH, mL < 2 ^ (W4 / 2) → mH < 2 ^ (W4 - W4 / 2) →
-      off + (PP + mL) < dim ∧ off + ((PP + 2 ^ (W4 / 2)) + mH) < dim
-      ∧ PP + mL ≠ (PP + 2 ^ (W4 / 2)) + mH) :
-    dSafe dim off (gOnePrimeOn iE) env aenv := by
-  obtain ⟨t1, t3c, t4, t3b, t3a, hfac⟩ := gOnePrime_factors iE
-  rw [hfac]
-  refine dSafe_seq_of rfl rfl rfl ?_ (dSafe_seq_of rfl rfl rfl ?_
-    (dSafe_seq_of rfl rfl rfl ?_ (dSafe_seq_of rfl rfl rfl ?_
-      (dSafe_seq_of rfl rfl rfl ?_ ?_))))
-  · apply gLoop1On_dSafe dim off NW1 WW1 D EXP DL AD PP
-    all_goals first
-      | assumption
-      | (simp [AvoidsVar, GExpr.freeVars]; done)
-      | omega
-  · apply gLoop2On_dSafe dim off D CL DL
-    all_goals first
-      | assumption
-      | (simp [AvoidsVar, GExpr.freeVars]; done)
-      | omega
-  · apply gLoop3On_dSafe dim off W3 A3 B3 L DL RS AD PP HP
-    all_goals first
-      | assumption
-      | (simp [AvoidsVar, GExpr.freeVars]; done)
-      | omega
-  · apply gLoop4On_dSafe dim off W4 BW4 F RS AD PP AC
-    all_goals first
-      | assumption
-      | (simp [AvoidsVar, GExpr.freeVars]; done)
-      | omega
-  · apply gUnloop3On_dSafe dim off W3 A3 B3 L DL RS AD PP HP
-    all_goals first
-      | assumption
-      | (simp [AvoidsVar, GExpr.freeVars]; done)
-      | omega
-  · apply gUnloop2On_dSafe dim off D CL DL
-    all_goals first
-      | assumption
-      | (simp [AvoidsVar, GExpr.freeVars]; done)
-      | omega
-
-/-- ★★★★★★ **THE PER-PRIME BODY'S DENSITY CHANNEL, ∀ LAYOUT.**
-
-This is the deepest rung the diagonal fragment reaches: the frozen `gOnePrime` — `loop1 ; loop2 ;
-loop3 ; loop4 ; unloop3 ; unloop2`, every loop fully inlined from `envD`, at arbitrary device width,
-offset, register placement and window schedule — LOWERS to a `BaseCom`, and its channel on any
-computational basis state is exactly its `dSem` semantics.
-
-⚠ READ THE SCOPE BEFORE QUOTING IT.  This says what the channel IS.  It does NOT say
-(i) that the body computes a modular product — no VALUE claim is made anywhere in this column;
-(ii) anything off the diagonal — `dSem_cannot_see_phase` (§5) proves the statement is blind to every
-phase, and the vent exists to fix a phase;
-(iii) anything about the enclosing algorithm, which is provably OUTSIDE this fragment (§22). -/
-theorem gOnePrimeOn_channel (dim off : Nat) (hd : 0 < dim) (iE : GExpr)
-    (env : VarEnv) (aenv : ArrEnv) (hsafe : dSafe dim off (gOnePrimeOn iE) env aenv) :
-    ∃ C : BaseCom dim, (gOnePrimeOn iE).toBaseCom aenv dim env off = some C
-      ∧ ∀ f : Nat → Bool,
-          c_eval C (pureOf dim f) = pureOf dim (dSem aenv off (gOnePrimeOn iE) env f) :=
-  dFrag_channel_dSem dim hd _ (gOnePrimeOn_dFrag iE) aenv env off hsafe
+/-! ⚠⚠★★★★★★ **RETRACTED — `gOnePrimeOn_dFrag`, `gOnePrimeOn_dSafe`, `gOnePrimeOn_channel`.**
+The per-prime body contains `gLoop3` and `gUnloop3`; both are out of the fragment, so the
+"whole per-prime body is in the diagonal fragment" claim is FALSE, not merely unproved. -/
 
 /-! ## §22. ⚠⚠★★★★★ THE TOP LEVEL — AND WHY NO CHANNEL THEOREM CAN EXIST FOR IT
 
@@ -4370,11 +3614,15 @@ this whole column is honest about not seeing (§5), not a gap in the assembly.
 scatter band and a tail, the band is out of the fragment, and **the ENTIRE REST OF THE ALGORITHM —
 every prime, all six loops, the uncompute, the deallocation and the closing vent — IS in it.** -/
 
-theorem gApproxModexp_splits :
+/-- ⚠⚠★★★★★★ **RESTATED, AND THE OLD FORM WAS THE STRONGER CLAIM.**  This said
+`dFrag tail = true` — "the ENTIRE REST OF THE ALGORITHM is in the fragment".  That is now FALSE:
+the tail contains `gOnePrime`, hence `gLoop3Step`'s recording release and `gUnloop3Step`'s bare
+`measure`.  Only the SPLIT and the scatter band's refusal survive. -/
+theorem gApproxModexp_splits_scatter_out :
     ∃ scatter tail : Circ,
       Circ.expand envD 7 gApproxModexp = Circ.seq scatter tail
       ∧ dFrag scatter = false
-      ∧ dFrag tail = true :=
+      ∧ dFrag tail = false :=
   ⟨_, _, rfl, rfl, rfl⟩
 
 /-- ⚠★★★★★ …hence the top level itself is NOT in the fragment.  Stated so nobody looks for a
@@ -4516,10 +3764,6 @@ end FormalRV.Shor.ProgramAdapters.Gidney2025.DensityParametric
 #verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.DensityParametric.modAddBackOn_dFrag
 #verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.DensityParametric.modAddBackOn_channel
 #verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.DensityParametric.gLoop3Step_factors
-#verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.DensityParametric.gLoop3StepOn_dSafe
-#verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.DensityParametric.gLoop3StepOn_dFrag
-#verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.DensityParametric.gLoop3StepOn_dSafe_at_cfg3
-#verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.DensityParametric.gLoop3StepOn_channel
 #verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.DensityParametric.maskedPhaseFlipsOn_shape
 #verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.DensityParametric.maskedPhaseFlipsOn_dSafe
 #verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.DensityParametric.maskedPhaseFlipsOn_dFrag
@@ -4547,13 +3791,9 @@ end FormalRV.Shor.ProgramAdapters.Gidney2025.DensityParametric
 #verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.DensityParametric.gLoop4Step_factors
 #verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.DensityParametric.gUnloop3Step_factors
 #verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.DensityParametric.gLoop4StepOn_dFrag
-#verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.DensityParametric.gUnloop3StepOn_dFrag
 #verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.DensityParametric.gLoop4StepOn_dSafe
-#verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.DensityParametric.gUnloop3StepOn_dSafe
 #verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.DensityParametric.gLoop4StepOn_channel
-#verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.DensityParametric.gUnloop3StepOn_channel
 #verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.DensityParametric.gLoop4StepOn_channel_of_bands
-#verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.DensityParametric.gUnloop3StepOn_channel_of_bands
 #verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.DensityParametric.gLoop4_factors
 #verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.DensityParametric.gLoop4On_dFrag
 #verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.DensityParametric.gLoop4On_dSafe
@@ -4570,13 +3810,7 @@ end FormalRV.Shor.ProgramAdapters.Gidney2025.DensityParametric
 #verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.DensityParametric.ventCorrectAtOn_dSafe
 #verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.DensityParametric.ventCorrectAtOn_dFrag
 #verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.DensityParametric.gLoop3_factors
-#verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.DensityParametric.gLoop3On_dFrag
-#verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.DensityParametric.gLoop3On_dSafe
-#verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.DensityParametric.gLoop3On_channel
 #verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.DensityParametric.gUnloop3_factors
-#verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.DensityParametric.gUnloop3On_dFrag
-#verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.DensityParametric.gUnloop3On_dSafe
-#verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.DensityParametric.gUnloop3On_channel
 #verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.DensityParametric.loadConstOn_dSafe
 #verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.DensityParametric.loadConstOn_dFrag
 #verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.DensityParametric.gidneyAddMeasuredOn_shape
@@ -4604,8 +3838,11 @@ end FormalRV.Shor.ProgramAdapters.Gidney2025.DensityParametric
 #verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.DensityParametric.gLoop2On_channel
 #verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.DensityParametric.gUnloop2On_channel
 #verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.DensityParametric.gOnePrime_factors
-#verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.DensityParametric.gOnePrimeOn_dFrag
-#verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.DensityParametric.gApproxModexp_splits
 #verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.DensityParametric.gApproxModexp_not_in_fragment
-#verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.DensityParametric.gOnePrimeOn_dSafe
-#verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.DensityParametric.gOnePrimeOn_channel
+#verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.DensityParametric.modAddBackRecOn_shape
+#verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.DensityParametric.modAddBackRecOn_not_dFrag_at_lit
+#verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.DensityParametric.modAddBack_vs_Rec_differ_at_lit
+#verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.DensityParametric.gLoop3StepOn_not_dFrag_at_lit
+#verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.DensityParametric.gLoop3Step_nonShipped_nonRec_variant_dFrag
+#verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.DensityParametric.gUnloop3Step_factors
+#verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.DensityParametric.gApproxModexp_splits_scatter_out

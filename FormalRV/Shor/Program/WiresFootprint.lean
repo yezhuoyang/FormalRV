@@ -211,16 +211,16 @@ theorem Circ.instantiate_forRangeDown (genv : GadgetEnv) (aenv : ArrEnv) (fuel :
 cannot be applied to a gadget the environment does not resolve — which is the failure mode that
 makes `Circ.wires` report `[]` and every footprint claim vacuous. -/
 theorem Circ.instantiate_call_eq (genv : GadgetEnv) (aenv : ArrEnv) (fuel : Nat) (env : VarEnv)
-    (n : String) (args : List GExpr) (d : GadgetDef) (hfind : genv.find n = some d) :
+    (n : String) (args : List GExpr) (d : GadgetDef) (hfind : genv.find n = some d)
+    (hr : isRev n = false := by rfl) :
     Circ.instantiate genv aenv (fuel + 1) env (Circ.call n args MapExpr.idM)
       = Circ.instantiate genv aenv fuel env
           (d.body.substE (d.params.zip (args.map (fun e => GExpr.lit (e.eval env aenv))))) := by
-  show (match genv.find n with
-        | some g =>
-            Circ.instantiate genv aenv fuel env
-              (g.body.substE (g.params.zip (args.map (fun e : GExpr => GExpr.lit (e.eval env aenv)))))
-        | none => Circ.call n args MapExpr.idM) = _
-  rw [hfind]
+  -- ⚠ THE ARM NOW CARRIES A DIRECTION.  `isRev n = false` is `rfl` at any literal gadget name
+  -- (the marker is a `List Char` precisely so it reduces — `String.startsWith` does not), so this
+  -- hypothesis costs a caller nothing while making the FORWARD reading explicit.
+  simp only [Circ.instantiate, hr, Bool.false_eq_true, if_false, hfind]
+  rfl
 
 /-! ## §5. The membership transfer lemmas — the peel steps. -/
 
@@ -302,11 +302,11 @@ theorem Circ.mem_wires_instantiate_seq_right {x : Nat} (genv : GadgetEnv) (aenv 
 /-- ★ The peel step across a gadget call. -/
 theorem Circ.mem_wires_instantiate_call {x : Nat} (genv : GadgetEnv) (aenv : ArrEnv) (fuel : Nat)
     (env wenv : VarEnv) (n : String) (args : List GExpr) (d : GadgetDef)
-    (hfind : genv.find n = some d)
+    (hfind : genv.find n = some d) (hr : isRev n = false := by rfl)
     (h : x ∈ Circ.wires wenv aenv (Circ.instantiate genv aenv fuel env
           (d.body.substE (d.params.zip (args.map (fun e : GExpr => GExpr.lit (e.eval env aenv))))))) :
     x ∈ Circ.wires wenv aenv (Circ.instantiate genv aenv (fuel + 1) env (Circ.call n args MapExpr.idM)) := by
-  rw [Circ.instantiate_call_eq genv aenv fuel env n args d hfind]; exact h
+  rw [Circ.instantiate_call_eq genv aenv fuel env n args d hfind hr]; exact h
 
 /-- ⚠ `.embed` SHIFTS: the body's wire `w` appears as `o + w`.  Stated so a footprint claim under an
 embed cannot silently drop the offset. -/
@@ -355,11 +355,11 @@ theorem Circ.not_mem_wires_instantiate_seq {x : Nat} (genv : GadgetEnv) (aenv : 
 
 theorem Circ.not_mem_wires_instantiate_call {x : Nat} (genv : GadgetEnv) (aenv : ArrEnv)
     (fuel : Nat) (env wenv : VarEnv) (n : String) (args : List GExpr) (d : GadgetDef)
-    (hfind : genv.find n = some d)
+    (hfind : genv.find n = some d) (hr : isRev n = false := by rfl)
     (h : x ∉ Circ.wires wenv aenv (Circ.instantiate genv aenv fuel env
           (d.body.substE (d.params.zip (args.map (fun e : GExpr => GExpr.lit (e.eval env aenv))))))) :
     x ∉ Circ.wires wenv aenv (Circ.instantiate genv aenv (fuel + 1) env (Circ.call n args MapExpr.idM)) := by
-  rw [Circ.instantiate_call_eq genv aenv fuel env n args d hfind]; exact h
+  rw [Circ.instantiate_call_eq genv aenv fuel env n args d hfind hr]; exact h
 
 /-- ★ **CONFINEMENT ACROSS A LOOP** — every trip must miss the wire.  The converse direction of
 `Circ.mem_wires_instantiate_forRange_at`, and the one that makes a refutation attributable. -/

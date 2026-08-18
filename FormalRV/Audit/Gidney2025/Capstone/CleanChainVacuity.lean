@@ -124,8 +124,24 @@ theorem cleanChain_without_hmask_satisfiable :
 /-- **★★ THE EXACT DEGENERACY.**  For the two sites that omit the RSA hypotheses, the bundle does
 not prove `False` — it proves `N ≤ 1`.  Combined with `hNq : 0 < N / 2 ^ t` that forces `N = 1`.
 
-So `ourClean_hdef_from_pin` and `ourFullSeedOverlap_hov_deficit` are not empty, they are worse than
-empty: they are statements about the modulus `1`. -/
+⚠ **STALE NAMING, CORRECTED.**  The sentence that used to stand here — "so `ourClean_hdef_from_pin`
+and `ourFullSeedOverlap_hov_deficit` are statements about the modulus `1`" — no longer describes
+either theorem, and the theorem below is unaffected (it is a statement about ITS OWN hypotheses,
+which remains true).
+
+The degeneracy bites only when the fit bound is instantiated at `D := N / 2 ^ t`, the same quantity
+`hmask` scales.  As the code now stands:
+
+  * `ourFullSeedOverlap_hov_deficit` (`Overlap/RealFullOverlap.lean:348`) takes `hfa : … ≤ D` with
+    `D` a VARIABLE — it is degenerate only at that one instantiation, not in general;
+  * `ourClean_hdef_from_pin` / `ourClean_hdef_from_pin_of_psi`
+    (`CleanEndToEndViaPin.lean`) carry NO `hfa` at all.  They DERIVE the window fits (`hfaD`/`hfbD`)
+    from the seed-swept fits `hfitPhi`/`hfitPsi`, whose bound is the accumulator register
+    `2 ^ (nn + 1)` — so they instantiate `D := 2 ^ (nn + 1)` and the bundle below never applies.
+
+⇒ The repair that removed the degeneracy is the change of fit bound from `N / 2 ^ t` to
+`2 ^ (nn + 1)`.  This theorem is retained as the RECORD of what that repair avoided, and as a live
+guard: reinstating an `hfa` bounded by `N / 2 ^ t` at any call site re-creates the collapse. -/
 theorem cleanChain_bundle_forces_N_le_one
     (g h N t nx ny W S : Nat) (hS0 : 0 < S)
     (hfa : ∀ x y, x < 2 ^ nx → y < 2 ^ ny → ourBIdeal g h N x y + W ≤ N / 2 ^ t)

@@ -30,7 +30,7 @@ now stronger than "search first": **assume the piece exists and go find it.**
 
 What was never measured is the library hypothesis.  §2 measures it on the frozen program:
 
-    envD                                      139 gadgets, 2 FAIL: cosetPrep, perPrimeBody
+    envD                                      140 gadgets, 2 FAIL: cosetPrep, perPrimeBody
     gadgets reachable from the TOP LEVEL       46 gadgets, 0 FAIL
     gOnePrime / gApproxModexp / gShor          all lowerReadyUC
 
@@ -64,7 +64,7 @@ level and this one at the call level; the content is the same. -/
 theorem beta_call_transport {dim : Nat} {genv : GadgetEnv} {n : String}
     {args : List GExpr} {d : GadgetDef} (hd : genv.find n = some d)
     (aenv : ArrEnv) (env : VarEnv) (off : Nat) :
-    (Circ.instantiate genv aenv 1 env (Circ.call n args)).toBaseCom aenv dim env off
+    (Circ.instantiate genv aenv 1 env (Circ.call n args MapExpr.idM)).toBaseCom aenv dim env off
       = d.body.toBaseCom aenv dim
           ((d.params.zip (args.map (fun e => e.eval env aenv))) ++ env) off :=
   FormalRV.Shor.ProgramAdapters.CircBaseComCongr.beta_call_instantiate_toBaseCom hd aenv env off
@@ -77,11 +77,23 @@ def topReach : List String :=
   callClosure 12 ((callSites (gOnePrime (GExpr.var "i")) ++ callSites gApproxModexp
                    ++ callSites gShor).map (·.1))
 
--- ⚠ 2 OF 139 `envD` GADGETS FAIL THE LIBRARY HYPOTHESIS.
-#guard envD.length == 139
+-- ⚠ 2 OF 140 `envD` GADGETS FAIL THE LIBRARY HYPOTHESIS.
+-- ⚠ +1 ACROSS THE BOARD on 2026-08-13 (MEASURED): the frozen environment gained
+--   `gidneyModAddBackRec`, which is reachable from the top level.
+#guard envD.length == 140
 #guard (envD.filter (fun d => !lowerReadyUC d.body)).map (·.name) == ["cosetPrep", "perPrimeBody"]
 
 -- ★★★★★ BUT NEITHER IS REACHABLE FROM THE FROZEN PROGRAM, AND ALL 46 REACHED GADGETS PASS.
+-- ⚠ 45 → 46 WHEN `gidneyModAddBackRec` ENTERED THE PROGRAM (2026-08-13); before that,
+--   46 → 45 WHEN THE `gidneyCompare` Z-BASIS RELEASE WAS REPAIRED.  `gidneyCompare` was
+--   `gidneyCompareRaw`'s ONLY caller, and the repair inlined the sweep (the phase has to land
+--   BETWEEN the two `CX`s), so `gidneyCompareRaw` is no longer reachable from the frozen program.
+-- ★ The gadget is deliberately RETAINED in `envD`, byte-identical, because
+--   `DensityParametric.gidneyCompareRawOn_{shape,dSafe,dFrag}` still certify it — it is now an
+--   unreached library gadget, not dead code with no contract.
+-- ⚠ So this count DROPPING is the expected signature of the repair.  It is not coverage loss:
+--   `gidneyForward` and `gidneyMeasReverse` were already reached THROUGH `gidneyCompareRaw`, and
+--   are now reached directly.
 #guard topReach.length == 46
 #guard !topReach.contains "cosetPrep" && !topReach.contains "perPrimeBody"
 #guard (topReach.filter (fun n => !lowerReadyUC (ownBody n))).isEmpty
@@ -112,7 +124,7 @@ theorem envReady_all_lowerReadyUC : ∀ d ∈ envReady, lowerReadyUC d.body = tr
 
 -- ⚠ AND THE RESTRICTION LOSES NOTHING THE PROGRAM USES: all 46 reached gadgets survive.
 #guard topReach.all (fun n => (envReady.find n).isSome)
-#guard envReady.length == 137
+#guard envReady.length == 138
 -- ★ the discarded pair is exactly the two blockers, so the filter is not over-broad.
 #guard (envD.filter (fun d => !lowerReadyUC d.body)).length == 2
 
@@ -163,7 +175,7 @@ rejects, so without `hfuel` the conclusion is unavailable, not merely unproved.
 ⚠ REUSE: this is `lowerReadyUC_is_weaker` (`CircBaseComBridge.lean:666`), quoted rather than restated,
 so the gap is measured by the repo's own discriminating pair. -/
 theorem the_fuel_hypothesis_is_load_bearing :
-    lowerReadyUC (Circ.call "g" []) = true ∧ lowerReady (Circ.call "g" []) = false :=
+    lowerReadyUC (Circ.call "g" [] MapExpr.idM) = true ∧ lowerReady (Circ.call "g" [] MapExpr.idM) = false :=
   lowerReadyUC_is_weaker
 
 /-- **⚠ THE HONEST POSITION.**
@@ -180,13 +192,13 @@ every circuit, saying nothing.  Written while documenting a thread about vacuity
 the witness below, which shows the antecedent is actually SATISFIABLE on a frozen gadget. -/
 theorem the_fuel_hypothesis_is_satisfiable (aenv : ArrEnv) (env : VarEnv) :
     (Circ.instantiate envReady aenv 2 env
-      (Circ.call "cxCascade" [.lit 2, .lit 1, .lit 0, .lit 1, .lit 8])).hasCall = false := rfl
+      (Circ.call "cxCascade" [.lit 2, .lit 1, .lit 0, .lit 1, .lit 8] MapExpr.idM)).hasCall = false := rfl
 
 /-- **★ AND AT FUEL 0 IT FAILS** — so the fuel really is what discharges it, and the witness above is
 not true for some unrelated reason. -/
 theorem at_zero_fuel_the_call_remains (aenv : ArrEnv) (env : VarEnv) :
     (Circ.instantiate envReady aenv 0 env
-      (Circ.call "cxCascade" [.lit 2, .lit 1, .lit 0, .lit 1, .lit 8])).hasCall = true := rfl
+      (Circ.call "cxCascade" [.lit 2, .lit 1, .lit 0, .lit 1, .lit 8] MapExpr.idM)).hasCall = true := rfl
 
 /-- **★★★★★★ SO A FROZEN GADGET REALLY DOES LOWER, END TO END.**
 
@@ -195,7 +207,7 @@ actually fires rather than remaining an implication. -/
 theorem cxCascade_call_lowers {dim : Nat} (aenv : ArrEnv) (env : VarEnv) (off : Nat) :
     ∃ c : BaseCom dim,
       (Circ.instantiate envReady aenv 2 env
-        (Circ.call "cxCascade" [.lit 2, .lit 1, .lit 0, .lit 1, .lit 8])).toBaseCom
+        (Circ.call "cxCascade" [.lit 2, .lit 1, .lit 0, .lit 1, .lit 8] MapExpr.idM)).toBaseCom
           aenv dim env off = some c := by
   refine Option.isSome_iff_exists.mp (lowerReady_sound dim aenv _ ?_ env off)
   exact lowerReady_of_lowerReadyUC _

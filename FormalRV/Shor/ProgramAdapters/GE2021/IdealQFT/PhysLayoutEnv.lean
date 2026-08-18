@@ -358,7 +358,7 @@ theorem idealPhysEnv_layout_disjoint :
             (physEnvOf idealPhysEnvG "pieceLen")
         ≤ physEnvOf idealPhysEnvG "addrZone")
     ∧ (physEnvOf idealPhysEnvG "addrZone"
-        + addrZoneWidth (physEnvOf idealPhysEnvG "numWin") (physEnvOf idealPhysEnvG "wExp")
+        + addrZoneWidth (physEnvOf idealPhysEnvG "numWinMul") (physEnvOf idealPhysEnvG "wExp")
             (physEnvOf idealPhysEnvG "wMul")
         ≤ physEnvOf idealPhysEnvG "regBase")
     ∧ (physEnvOf idealPhysEnvG "regBase" + physEnvOf idealPhysEnvG "bits"
@@ -395,7 +395,7 @@ theorem idealPhysEnv_real_multiplicand_tiling :
 /-! ### §3b. ★★★★★★ THE GUARD THAT IS **NEW** — the coherent exponent zone.
 
 `MatchedEnvLayout.matchedEnv_layout_disjoint`'s seventh conjunct is `expWire + wExp ≤ recBase`,
-i.e. `1200 + 2 ≤ 1300`.  That is the RECYCLED program's exponent zone: `wExp` qubits, reused by every
+i.e. `1400 + 2 ≤ 1500`.  That is the RECYCLED program's exponent zone: `wExp` qubits, reused by every
 multiplication.
 
 The ideal-QFT program does not recycle.  Stage (2) is `hadamards [expWire, numMults·wExp]`,
@@ -430,8 +430,8 @@ theorem idealPhysEnv_coherent_exponent_zone :
     ∧ physEnvOf idealPhysEnvG "wExp"
       < physEnvOf idealPhysEnvG "numMults" * physEnvOf idealPhysEnvG "wExp" := by
   refine ⟨?_, ?_, ?_⟩
-  · show (1200 : Nat) + 3 * 2 ≤ 1300; norm_num
-  · show (1300 : Nat) + 3 * 2 ≤ 1400; norm_num
+  · show (1400 : Nat) + 3 * 2 ≤ 1500; norm_num
+  · show (1500 : Nat) + 3 * 2 ≤ 1600; norm_num
   · show (2 : Nat) < 3 * 2; norm_num
 
 /-- ⚠★★★★★ **THE SHIPPED ENVIRONMENT ALSO SATISFIES §3b — so §3b is NOT the reason M9 is needed.**
@@ -623,7 +623,7 @@ place in the file where `[]` appears in a live position; `masked_phase_flip_shap
 that `(2, 3)` is the shape `idealPhysEnvG` actually asks for. -/
 def maskedFlipsAtMatchedShape (aenv : ArrEnv) : Circ :=
   Circ.instantiate idealEnv aenv 60000 []
-    (Circ.call "maskedPhaseFlips" [.lit 2, .lit 3, .lit 100, .lit 200, .lit 0])
+    (Circ.call "maskedPhaseFlips" [.lit 2, .lit 3, .lit 100, .lit 200, .lit 0] MapExpr.idM)
 
 /-- ⚠★★★★★★ **THE FORK IS NECESSARY, PROVED AT A NAMED WIRE — NOT BY A COUNT AND NOT BY A SHAPE.**
 
@@ -839,16 +839,17 @@ theorem m10_realiser_inherits_the_floor (genv : GadgetEnv) (fuel : Nat) (S : EHW
 this environment: not `wellScoped`, not `callsWellFormed`, not `hasCall = false`, not
 `wellTypedWithin`.  And every seam theorem pinned to `fullEnvG`'s record band `[500, 506)` — which
 `Seam/RecordBandSeam` fixes by `rfl` — is aimed at the SHIPPED environment and must be restated
-here, where the band is `[1300, 1306)`.
+here, where the band is `[1500, 1506)` (it was `[1300, 1306)` before the 2026-08-13 address-zone
+re-spacing — see `MatchedEnvLayout` §3).
 
 Stated as a theorem, in `MatchedEnvLayout` §6's discipline, so §3 is not read as "the matched
 program exists". -/
 theorem idealPhysEnv_is_not_an_instantiated_program :
     physEnvOf idealPhysEnvG "recBase" ≠ 500
-    ∧ physEnvOf idealPhysEnvG "recBase" = 1300
+    ∧ physEnvOf idealPhysEnvG "recBase" = 1500
     ∧ physEnvOf idealPhysEnvG "bits" ≠ physEnvOf idealEnvG "bits" := by
   refine ⟨?_, rfl, ?_⟩
-  · show (1300 : Nat) ≠ 500; norm_num
+  · show (1500 : Nat) ≠ 500; norm_num
   · show (63 : Nat) ≠ 6; norm_num
 
 /-- ⚠★★★★★★ **CLEARING THE FLOOR IS NOT PROVING THE SEAM.**

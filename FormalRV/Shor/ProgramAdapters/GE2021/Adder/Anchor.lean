@@ -52,7 +52,7 @@ It holds only because `cuccaroMajChain` uses `forRangeH` and `cuccaroUmaChainRev
 `forRangeDown`; with both as `forRange` the `Gate.seq` associations diverge from the repo's
 recursions and `Equiv.adder_toGate` does not apply. -/
 theorem cuccaroAdder_expands (n q : Nat) :
-    Circ.expand gidneyGadgets 3 (.call "cuccaroAdder" [.lit n, .lit q]) = cAdder n q := rfl
+    Circ.expand gidneyGadgets 3 (.call "cuccaroAdder" [.lit n, .lit q] MapExpr.idM) = cAdder n q := rfl
 
 /-- The three side conditions of the bridge, all structural — they do not depend on `n` or `q`,
 because those appear only inside index expressions. -/
@@ -68,7 +68,7 @@ at every width, base, environment and basis state.
 This is the statement the 63 `#guard` welds were reaching for. It is a `Prop`, it is ∀-quantified,
 and it never mentions `flatC`. -/
 theorem cuccaroAdder_represents (env : VarEnv) (n q : Nat) :
-    Represents env (Circ.expand gidneyGadgets 3 (.call "cuccaroAdder" [.lit n, .lit q]))
+    Represents env (Circ.expand gidneyGadgets 3 (.call "cuccaroAdder" [.lit n, .lit q] MapExpr.idM))
       (cuccaro_n_bit_adder_full n q) := by
   rw [cuccaroAdder_expands]
   exact applyNat_eq_of_toGate_eq (cAdder_basisDefined n q) (cAdder_classicalFree n q)
@@ -76,7 +76,7 @@ theorem cuccaroAdder_represents (env : VarEnv) (n q : Nat) :
 
 /-- The GE2021 library's adder as an implementation indexed by the adder call site. -/
 def libAdder : AddSite → Circ :=
-  fun c => Circ.expand gidneyGadgets 3 (.call "cuccaroAdder" [.lit c.n, .lit c.q])
+  fun c => Circ.expand gidneyGadgets 3 (.call "cuccaroAdder" [.lit c.n, .lit c.q] MapExpr.idM)
 
 /-- The action agreement in the shape `Contract.SameAction` wants. -/
 theorem libAdder_sameAction (env : VarEnv) :

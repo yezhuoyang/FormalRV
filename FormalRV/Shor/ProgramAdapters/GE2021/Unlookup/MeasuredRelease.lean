@@ -270,7 +270,7 @@ theorem qromSegCohBody_is_library :
                 , .var "posStride", .var "segLen", .var "segStride"
                 , .add (.var "ancBase") (.sub (.var "d") (.lit 1))
                 , .add (.var "base") (.pow (.lit 2) (.sub (.var "d") (.lit 1)))
-                , .var "tOff", .var "cb" ])
+                , .var "tOff", .var "cb" ] MapExpr.idM)
               (Circ.seq
                 (Circ.CX (.var "ctrl") (.add (.var "ancBase") (.sub (.var "d") (.lit 1))))
                 (Circ.seq
@@ -278,7 +278,7 @@ theorem qromSegCohBody_is_library :
                     [ .sub (.var "d") (.lit 1), .var "W", .var "addrBase", .var "ancBase"
                     , .var "posBase", .var "posStride", .var "segLen", .var "segStride"
                     , .add (.var "ancBase") (.sub (.var "d") (.lit 1)), .var "base"
-                    , .var "tOff", .var "cb" ])
+                    , .var "tOff", .var "cb" ] MapExpr.idM)
                   (Circ.seq
                     (Circ.CX (.var "ctrl") (.add (.var "ancBase") (.sub (.var "d") (.lit 1))))
                     -- ★ THE RELEASE, as `measStep` of `czBody` — the whole point of this anchor
@@ -350,6 +350,22 @@ def unlkResetAll (WE posBaseE posStrideE segLenE segStrideE : GExpr) : Circ :=
     (Circ.cif (unlkPos posBaseE posStrideE segLenE segStrideE)
       (Circ.X (unlkPos posBaseE posStrideE segLenE segStrideE)))
 
+/-- The `Tbar` ROW BASE the fixup reads at outcome bit `i`: `tOff·(W·2^⌊w/2⌋) + i·2^⌊w/2⌋`.
+
+⚠★★★★★ **THE `tOff` TERM IS THE 2026-08-12 MEASURED-UNLOOKUP SLICE REPAIR** — the fixup is a
+function of THE TABLE THAT WAS READ, and this expression used to be `i·2^⌊w/2⌋` alone, i.e. slice 0
+for every window.
+
+⚠ THIS EXPRESSION EXISTS TWICE in the column — here and as `Unlookup/Bodies.flipRowBase`, which
+`Bodies` needs because it expands `maskedPhaseFlips` one level further.  The two modules do not
+import each other, so nothing states their equality directly; what keeps them together is that BOTH
+are `rfl` against the same frozen `ge2021Unlookup` body (`ge2021Unlookup_shape` here,
+`unlkAt_is_expansion` there).  Change the program and both break; change one copy and it breaks
+alone.  Do not add a third. -/
+def unlkRowBase (WE wE tOffE : GExpr) : GExpr :=
+  .add (.mul tOffE (.mul WE (.pow (.lit 2) (.div wE (.lit 2)))))
+       (.mul (.var "i") (.pow (.lit 2) (.div wE (.lit 2))))
+
 /-- **★★★★ THE SHIPPED UNLOOKUP'S SHAPE, PINNED BY `rfl`.**
 
 Its first factor is `unlkMeasureAll` and its last is `unlkResetAll` — so §5b's characterisations are
@@ -364,11 +380,11 @@ theorem ge2021Unlookup_shape :
             (.var "segStride"))
           (Circ.seq
             (Circ.call "powerProduct"
-              [.div (.var "w") (.lit 2), .var "addrBase", .var "ppLow"])
+              [.div (.var "w") (.lit 2), .var "addrBase", .var "ppLow"] MapExpr.idM)
             (Circ.seq
               (Circ.call "powerProduct"
                 [.sub (.var "w") (.div (.var "w") (.lit 2)),
-                 .add (.var "addrBase") (.div (.var "w") (.lit 2)), .var "ppHigh"])
+                 .add (.var "addrBase") (.div (.var "w") (.lit 2)), .var "ppHigh"] MapExpr.idM)
               (Circ.seq
                 (Circ.forRange "i" (.lit 0) (.var "W")
                   (Circ.cif (unlkPos (.var "posBase") (.var "posStride") (.var "segLen")
@@ -376,14 +392,14 @@ theorem ge2021Unlookup_shape :
                     (Circ.call "maskedPhaseFlips"
                       [.div (.var "w") (.lit 2), .sub (.var "w") (.div (.var "w") (.lit 2)),
                        .var "ppLow", .var "ppHigh",
-                       .mul (.var "i") (.pow (.lit 2) (.div (.var "w") (.lit 2)))])))
+                       unlkRowBase (.var "W") (.var "w") (.var "tOff")] MapExpr.idM)))
                 (Circ.seq
                   (Circ.call "powerProductRelease"
-                    [.div (.var "w") (.lit 2), .var "addrBase", .var "ppLow"])
+                    [.div (.var "w") (.lit 2), .var "addrBase", .var "ppLow"] MapExpr.idM)
                   (Circ.seq
                     (Circ.call "powerProductRelease"
                       [.sub (.var "w") (.div (.var "w") (.lit 2)),
-                       .add (.var "addrBase") (.div (.var "w") (.lit 2)), .var "ppHigh"])
+                       .add (.var "addrBase") (.div (.var "w") (.lit 2)), .var "ppHigh"] MapExpr.idM)
                     (unlkResetAll (.var "W") (.var "posBase") (.var "posStride") (.var "segLen")
                       (.var "segStride")))))))) := rfl
 
@@ -400,7 +416,7 @@ as "these factors are out of reach".**  `CircBaseComCongr.beta_call_instantiate_
 it is still TRUE of the un-instantiated call — both facts hold at once. -/
 theorem unlk_middle_needs_expansion :
     ((Circ.call "powerProduct"
-      [.div (.var "w") (.lit 2), .var "addrBase", .var "ppLow"]).toBaseCom [] 8 [] 0).isNone
+      [.div (.var "w") (.lit 2), .var "addrBase", .var "ppLow"] MapExpr.idM).toBaseCom [] 8 [] 0).isNone
       = true := rfl
 
 /-! ### §5b. THE TWO PURE STAGES, ON THE DENSITY RAIL

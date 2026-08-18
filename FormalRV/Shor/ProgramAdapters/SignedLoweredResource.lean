@@ -61,14 +61,21 @@ theorem unexpanded_gOnePrime_has_no_cost :
 
 /-- **★★★★★★ THE FROZEN PER-PRIME PROGRAM, EXPANDED, HAS A CONCRETE COST.**
 
-35 T, 5 Toffoli, 120 Clifford, 0 rotations, 19 measurements — computed from the circuit, not
+35 T, 5 Toffoli, 120 Clifford, 0 rotations, 18 measurements — computed from the circuit, not
 transcribed from a ledger or a paper.
+
+⚠★★★★★ `meas` WAS 19 BEFORE THE `gidneyCompare` Z-BASIS REPAIR.  This is the RESOURCE consequence
+of that fix, and it is the expected one: the gadget's bare `Circ.mz` became a reversible `CX`
+uncompute, so the program spends one fewer MEASUREMENT.
+★ AND `cliff` DID NOT MOVE (120 → 120), which is the confirming detail: `Circ.mz q` is
+`measure q q ⨾ cif q (X q)`, so deleting it removed one `X` while the new `CX` added one back.
+`t`, `toff` and `rot` are likewise untouched — the repair costs no T and no Toffoli.
 
 ⚠ At `tinyEnv`/`tinyA` and `i = 0`.  These are not the paper's parameters; the point is that the object
 now HAS a cost the resource system can compute. -/
 theorem expanded_gOnePrime_cost :
     (Circ.expand envReady 7 (gOnePrime (GExpr.lit 0))).cost? tinyEnv tinyA
-      = some { t := 35, toff := 5, cliff := 120, rot := 0, meas := 19 } := rfl
+      = some { t := 35, toff := 5, cliff := 120, rot := 0, meas := 18 } := rfl
 
 /-- **★ AND IT IS NOT A COUNT OF AN EMPTY PROGRAM** — every axis the circuit should exercise is
 non-zero.  ⚠ `rot = 0` is CORRECT, not a gap: the program's only rotations are `Circ.Z`/`Circ.CZ`,
@@ -80,7 +87,7 @@ theorem the_cost_is_nontrivial :
         ≠ some 0 := by
   refine ⟨?_, ?_⟩
   · rw [show ((Circ.expand envReady 7 (gOnePrime (GExpr.lit 0))).cost? tinyEnv tinyA).map Cost.meas
-          = some 19 from rfl]
+          = some 18 from rfl]
     simp
   · rw [show ((Circ.expand envReady 7 (gOnePrime (GExpr.lit 0))).cost? tinyEnv tinyA).map Cost.t
           = some 35 from rfl]
@@ -113,12 +120,12 @@ unrolling.
 
 ⚠ This is the kind of check that has found defects in this repo before; here it passes. -/
 theorem the_two_measurement_rails_agree :
-    measSyn unrolledGOnePrime = 19
+    measSyn unrolledGOnePrime = 18
       ∧ ((Circ.expand envReady 7 (gOnePrime (GExpr.lit 0))).cost? tinyEnv tinyA).map Cost.meas
-        = some 19 := ⟨rfl, rfl⟩
+        = some 18 := ⟨rfl, rfl⟩
 
 /-- **★ AND THE COUNTER DISCRIMINATES** — it is not a constant, so §3 is a real agreement rather than
-two functions that both return 19 regardless. -/
+two functions that both return 18 regardless. -/
 theorem measSyn_discriminates :
     measSyn (Circ.measure (.lit 0) (.lit 0)) = 1
       ∧ measSyn (Circ.X (.lit 0)) = 0

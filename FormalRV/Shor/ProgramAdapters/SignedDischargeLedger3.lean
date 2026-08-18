@@ -50,7 +50,7 @@ theorem discharge_gidneyMeasReverse (n : Nat) (hn : 2 ≤ n) (aenv : ArrEnv)
     (s : (Nat → Bool) × (Nat → Bool)) :
     (Circ.denote [("n", n)] aenv
         (Circ.expand envD 2 (Circ.call "gidneyMeasReverse"
-          [GExpr.var "n", GExpr.var "cb"])) s).1
+          [GExpr.var "n", GExpr.var "cb"] MapExpr.idM)) s).1
       = FormalRV.Shor.MeasUncompute.EGate.applyNat
           (FormalRV.Arithmetic.MeasuredAdder.gidneyMeasFullReverse n) s.1 :=
   gidneyMeasReverse_call_action n hn aenv s
@@ -68,7 +68,7 @@ theorem discharge_gidneyAddMeasured (n a b cb : Nat) (aenv : ArrEnv)
     FormalRV.BQAlgo.gidney_target_val (n + 2)
         ((Circ.denote [("n", n + 2), ("cb", cb)] aenv
             (Circ.expand envD 4
-              (Circ.call "gidneyAddMeasured" [GExpr.var "n", GExpr.var "cb"])) s).1)
+              (Circ.call "gidneyAddMeasured" [GExpr.var "n", GExpr.var "cb"] MapExpr.idM)) s).1)
       = (a + b) % 2 ^ (n + 2) :=
   gidneyAddMeasured_call_computes_sum n a b cb aenv s ha hb hs
 
@@ -80,7 +80,7 @@ theorem discharge_gidneyAddNoCarry (m a b cb : Nat) (aenv : ArrEnv)
     FormalRV.BQAlgo.gidney_target_val (m + 2)
         ((Circ.denote [("n", m + 2), ("cb", cb)] aenv
             (Circ.expand envD 3 (Circ.call "gidneyAddNoCarry"
-              [GExpr.var "n", GExpr.var "cb"])) s).1)
+              [GExpr.var "n", GExpr.var "cb"] MapExpr.idM)) s).1)
       = (a + b) % 2 ^ (m + 2) :=
   gidneyAddNoCarry_call_computes_sum m a b cb aenv s ha hb hs
 
@@ -112,7 +112,9 @@ def ledgerCovered3 : List String :=
 #guard ledgerCovered3.all (fun n => g25Reach.contains n)
 #guard ledgerCovered3.eraseDups.length == ledgerCovered3.length
 #guard ledgerCovered3.length == 20
-#guard g25Reach.length == 41
+-- ⚠ 41 → 42: `gidneyModAddBackRec` entered the reachable set.  The `ledgerCovered*` lists are
+--   UNCHANGED (no new discharge was written), so every residual below moves by exactly +1.
+#guard g25Reach.length == 42
 
 /-- **⚠ AND THE RESIDUAL IS TWENTY-ONE.**  Stated as a `#guard`-checked count so it cannot be quietly
 shrunk.  Three gadgets were CLAIMED discharged by the survey and DOWNGRADED to bridgeable on
@@ -122,13 +124,13 @@ adversarial verification (`mzDescending`, `conditionalAddPNC`, `gLoop2Step`), so
 (`keystone_call_modular_add`) is real — but it is NOT one of the 41 reachable gadgets, appearing in
 neither the release-only nor the release-paired partition.  `ledgerCovered3.all (· ∈ g25Reach)`
 rejected it.  A discharge of a gadget the program never calls is not progress on the program. -/
-theorem residual_is_twentyone : g25Reach.length - ledgerCovered3.length = 21 := by
+theorem residual_is_twentytwo : g25Reach.length - ledgerCovered3.length = 22 := by
   rfl
 
 #verify_clean discharge_gidneyMeasReverse
 #verify_clean discharge_gidneyAddMeasured
 #verify_clean discharge_gidneyAddNoCarry
 #verify_clean addMeasured_preconditions_are_caller_obligations
-#verify_clean residual_is_twentyone
+#verify_clean residual_is_twentytwo
 
 end FormalRV.Shor.ProgramAdapters.SignedBasis

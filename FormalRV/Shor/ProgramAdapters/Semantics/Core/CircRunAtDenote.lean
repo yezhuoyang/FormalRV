@@ -295,7 +295,7 @@ theorem runAt_denote_agree (aenv : ArrEnv) :
   | .H _, _ => by intro off s; exact ⟨fun _ => rfl, fun _ => rfl, fun _ _ => rfl⟩
   | .Rz _ _, _ => by intro off s; exact ⟨fun _ => rfl, fun _ => rfl, fun _ _ => rfl⟩
   | .prim _ _, _ => by intro off s; exact ⟨fun _ => rfl, fun _ => rfl, fun _ _ => rfl⟩
-  | .call _ _, _ => by intro off s; exact ⟨fun _ => rfl, fun _ => rfl, fun _ _ => rfl⟩
+  | .call _ _ _, _ => by intro off s; exact ⟨fun _ => rfl, fun _ => rfl, fun _ _ => rfl⟩
   | .inv _, _ => by intro off s; exact ⟨fun _ => rfl, fun _ => rfl, fun _ _ => rfl⟩
   | .measure q c, env => by
       intro off s
@@ -447,8 +447,8 @@ theorem offset_is_load_bearing :
     the identity on both sides), and nothing about an un-expanded `call`. -/
 theorem call_and_prim_are_identity_on_both_rails (env : VarEnv) (aenv : ArrEnv) (n : String)
     (args : List GExpr) (off : Nat) (s : St) (fs : (Nat → Bool) × (Nat → Bool)) :
-    (Circ.call n args).runAt env aenv off s = s
-  ∧ (Circ.call n args).denote env aenv fs = fs
+    (Circ.call n args MapExpr.idM).runAt env aenv off s = s
+  ∧ (Circ.call n args MapExpr.idM).denote env aenv fs = fs
   ∧ (Circ.prim n args).runAt env aenv off s = s
   ∧ (Circ.prim n args).denote env aenv fs = fs :=
   ⟨rfl, rfl, rfl, rfl⟩

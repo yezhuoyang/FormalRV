@@ -128,11 +128,11 @@ open GExpr
 
 /-- **ANCHOR (A).**  The `npar_H` body is the repo's own `hadamards` gadget, not a new definition. -/
 theorem nparHAt_eq_gadget (base n : GExpr) :
-    Circ.expand1 gidneyGadgets (.call "hadamards" [base, n]) = nparHAt base n := rfl
+    Circ.expand1 gidneyGadgets (.call "hadamards" [base, n] MapExpr.idM) = nparHAt base n := rfl
 
 /-- **ANCHOR (B).**  The bare `measure_phase` body is the repo's own `measureAll` gadget. -/
 theorem measurePhaseBareAt_eq_gadget (base n cb : GExpr) :
-    Circ.expand1 gidneyGadgets (.call "measureAll" [base, n, cb]) = measurePhaseBareAt base n :=
+    Circ.expand1 gidneyGadgets (.call "measureAll" [base, n, cb] MapExpr.idM) = measurePhaseBareAt base n :=
   rfl
 
 end Anchors
@@ -164,7 +164,7 @@ def Circ.rotsH? (env : VarEnv) (aenv : ArrEnv) (off : Nat) : Circ → Option (Li
                                           (off + c.eval env aenv)))
   -- ★ THE NEW ARM: the exact three-rotation Hadamard of the standard dictionary.
   | .H q         => some ((hGate (off + q.eval env aenv)).flatten)
-  | .Rz _ _ | .measure _ _ | .cif _ _ | .call _ _ | .prim _ _ => none
+  | .Rz _ _ | .measure _ _ | .cif _ _ | .call _ _ _ | .prim _ _ => none
   | .inv _       => none
   | .ctrl _ _    => none
   | .embed o b   => Circ.rotsH? env aenv (off + o.eval env aenv) b
@@ -227,7 +227,7 @@ theorem A_Cif (env aenv off) (c : GExpr) (b : Circ) : AgreesAt env aenv off (.ci
 theorem A_Prim (env aenv off) (n : String) (args : List GExpr) :
     AgreesAt env aenv off (.prim n args) := rfl
 theorem A_Call (env aenv off) (n : String) (args : List GExpr) :
-    AgreesAt env aenv off (.call n args) := rfl
+    AgreesAt env aenv off (.call n args MapExpr.idM) := rfl
 theorem A_Inv (env aenv off) (b : Circ) : AgreesAt env aenv off (.inv b) := rfl
 theorem A_Ctrl (env aenv off) (c : GExpr) (b : Circ) : AgreesAt env aenv off (.ctrl c b) := rfl
 
@@ -924,7 +924,7 @@ theorem shorProgram_expandPrims :
                   (Circ.call "modMulMCP"
                     [ var "bits", var "N"
                     , mod (pow (var "a")    (pow (lit 2) revIdx)) (var "N")
-                    , mod (pow (var "ainv") (pow (lit 2) revIdx)) (var "N") ])))
+                    , mod (pow (var "ainv") (pow (lit 2) revIdx)) (var "N") ] MapExpr.idM)))
           ⨾ Circ.prim "QFTinv" [var "m"]
           ⨾ measurePhase (var "m")) := rfl
 

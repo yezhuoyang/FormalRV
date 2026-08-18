@@ -131,10 +131,22 @@ structure RotSym where
   axis : List PFactorS
   deriving Repr, DecidableEq
 
-/-- Instantiate one symbolic rotation at an offset. -/
+/-- **Instantiate one symbolic rotation at an offset — AND CANONICALISE ITS AXIS.**
+
+⚠ **THE SORT IS LOAD-BEARING AND IT CANNOT LIVE IN THE PARAMETRIC LAYER.**  `PauliProduct`'s
+canonical form is strictly increasing qubit indices (`sortedStrict`, `Program.lean:48`), and
+`PPMStmt.wfAt` REFUSES anything else.  A symbolic axis cannot be sorted: `GExpr` indices are not
+comparable until an environment exists.  This is `METHOD.md` §1.2 verbatim — *any operation in your
+target that inspects a value must happen at elaboration* — and it is not hypothetical here: GE2021's
+measured-uncompute emits `CZ(49, 42)`, control above target, so the unsorted form produced a program
+whose 25 184th statement `PPMProg.wf` rejected.
+
+Sorting is pure canonicalisation, not a rewrite: the factors of a sparse Pauli product act on
+DISTINCT qubits, so they are tensor factors and commute. -/
 def RotSym.eval (env : VarEnv) (aenv : ArrEnv) (off : Nat) (r : RotSym) : RotN :=
   ⟨r.neg, ⟨r.exp.eval env aenv⟩,
-   r.axis.map (fun f => ⟨off + f.qubit.eval env aenv, f.kind⟩)⟩
+   (r.axis.map (fun f => (⟨off + f.qubit.eval env aenv, f.kind⟩ : PFactor))).mergeSort
+     (fun a b => a.qubit ≤ b.qubit)⟩
 
 /-- **THE PARAMETRIC PPM PROGRAM, COHERENT FRAGMENT.**  Loops stay loops; `m` stays `m`. -/
 inductive PPMSymN where
@@ -196,7 +208,7 @@ def Circ.toPPMSymN : Circ → Option PPMSymN
   | .cif c b     => (Circ.toPPMSymN b).map (PPMSymN.cond c)
   | .ctrl a (.Rz b k) => some (PPMSymN.seqAll ((cpRungSym k a b).map PPMSymN.rot))
   | .ctrl _ _    => none
-  | .prim _ _ | .call _ _ | .inv _ => none
+  | .prim _ _ | .call _ _ _ | .inv _ => none
   | .embed o b   => (Circ.toPPMSymN b).map (PPMSymN.embed o)
   | .ite p x y   => match Circ.toPPMSymN x, Circ.toPPMSymN y with
                     | some x', some y' => some (.ite p x' y')
@@ -332,6 +344,73 @@ partial def refusals : List Event → Nat
       (body.countP (fun e => match e with | .rot r => decide (4 ≤ r.angle.exp) | _ => false))
         + refusals body + refusals es
 
+/-! ## §4b. ⚠★★★★★★ THE POOLED ALLOCATOR — AND THE MEASUREMENT THAT FORCED IT.
+
+`alloc` above is MONOTONE: every rotation gets a fresh ancilla wire and no wire is ever reused.  That
+is what `lowerFlat` / `lowerFlatN` have always done, and for a rotation-list semantics it is the right
+choice — the denotation theorems (`lowerGate_denote`, `lowerRotN`'s cascade) are stated over an
+ancilla region that is written once.
+
+**It is not a machine.**  Measured on the GE2021 coherent program at the toy environment: 13 344
+rotations ⇒ **14 557 ancilla wires**, against 901 data wires.  Fed to the FTQ VM's `ge2021-d27`
+device that is 14 643 logical patches = **31 963 680 physical qubits**, and the machine GE2021
+reports has 19 248 768 — so the schedule is refused with `BoardOverflow`, at `N = 15`.  The paper's
+own architecture recycles: a magic patch is consumed by one injection and re-requested for the next.
+
+`allocPool` is that machine.  Ancillas are drawn round-robin from a fixed window
+`[poolBase, poolBase + poolSize)`, so the ancilla footprint is a DECLARED CONSTANT rather than a
+function of the program length.
+
+## ⚠ WHY REUSE IS SCHEDULE-SOUND HERE, AND WHERE THE OBLIGATION MOVES TO
+
+Reuse is sound exactly when two blocks sharing a wire never overlap in time.  Two things make that
+hold, and neither is an assumption:
+
+1. `PPMListing.emit` gives layer `i` the window `[i·2τ, (i+1)·2τ)` — merge then decode — so distinct
+   layers are disjoint in time by construction.
+2. Within ONE layer, the greedy scheduler pairs only `sitesDisjoint` statements
+   (`PPMListing` §7), and two blocks drawn from the same pool slot SHARE that site.  So the scheduler
+   refuses to pair them — automatically, with no extra check.
+
+⚠ **WHAT DOES NOT TRANSFER, STATED PLAINLY.**  A reused patch is not a fresh `|0⟩`: the previous
+block left it in an `X` or `Y` eigenstate.  The physical machine re-prepares it (`request_ancilla`),
+and the emitted listing does NOT currently carry that syscall — `PPMListing.mergeOp` emits `measure`
+and `decodeSyndrome` only.  So the pooled listing prices the SPACE honestly and omits the
+re-preparation TIME, which is the one-directional error to be aware of.  The monotone lowering is
+kept, unchanged, for every semantic theorem; the pool is for the schedule. -/
+
+/-- Round-robin ancilla base for a block needing `k` wires, from the window
+`[poolBase, poolBase + poolSize)`.  A block that would run past the end restarts at the base, so the
+window is never exceeded — which is what makes the footprint a declared constant. -/
+def poolTake (poolBase poolSize cur k : Nat) : Nat × Nat :=
+  if cur + k ≤ poolSize then (poolBase + cur, cur + k) else (poolBase, min k poolSize)
+
+/-- **THE POOLED ALLOCATOR.**  Identical to `alloc` except that ancilla wires are drawn from the
+window rather than from an ever-rising counter.  Classical slots are still monotone — an outcome slot
+is classical memory, it is not a patch, and `PPMStmt.wfAt` forces `dst` to be the next unbound one. -/
+partial def allocPool (flag poolBase poolSize : Nat) (cur : Nat) (st : Alloc) :
+    List Event → PPMProg × Alloc × Nat
+  | [] => ([], st, cur)
+  | .rot r :: es =>
+      let (a, cur') := poolTake poolBase poolSize cur (rotAncN r)
+      let blk := lowerRotN a st.slot r
+      let st' := { st with slot := st.slot + rotSlotsN r }
+      let (rest, st'', cur'') := allocPool flag poolBase poolSize cur' st' es
+      (blk ++ rest, st'', cur'')
+  | .meas q c :: es =>
+      let blk := [PPMStmt.measure st.slot [⟨q, PKind.z⟩]]
+      let st' := { st with slot := st.slot + 1, cmap := (c, st.slot) :: st.cmap }
+      let (rest, st'', cur'') := allocPool flag poolBase poolSize cur st' es
+      (blk ++ rest, st'', cur'')
+  | .cond c body :: es =>
+      match st.cmap.find? (fun p => p.1 == c) with
+      | none => allocPool flag poolBase poolSize cur st es
+      | some (_, s) =>
+          let (inner, st', cur') := allocPool flag poolBase poolSize cur st body
+          let gated := inner.filterMap (condStmt s flag)
+          let (rest, st'', cur'') := allocPool flag poolBase poolSize cur' st' es
+          (gated ++ rest, st'', cur'')
+
 /-! ## §5. THE ENTRY POINT. -/
 
 /-- **★★★★★ COMPILE AND ELABORATE.**  `dataW` is the source program's wire bound: the flag sits at
@@ -339,6 +418,13 @@ partial def refusals : List Event → Nat
 def lower (env : VarEnv) (aenv : ArrEnv) (dataW : Nat) (c : Circ) : Option PPMProg :=
   (Circ.toPPMSymN c).map (fun p =>
     (alloc dataW ⟨dataW + 1, 0, []⟩ (PPMSymN.events env aenv 0 p)).1)
+
+/-- **★★★★★ COMPILE AND ELABORATE WITH A BOUNDED ANCILLA FOOTPRINT.**  Same program, ancillas drawn
+from `[dataW+1, dataW+1+poolSize)`.  The total wire footprint is then `dataW + 1 + poolSize`,
+independent of the program's length — which is what a device has. -/
+def lowerPooled (env : VarEnv) (aenv : ArrEnv) (dataW poolSize : Nat) (c : Circ) : Option PPMProg :=
+  (Circ.toPPMSymN c).map (fun p =>
+    (allocPool dataW (dataW + 1) poolSize 0 ⟨dataW + 1, 0, []⟩ (PPMSymN.events env aenv 0 p)).1)
 
 /-- The events a program elaborates to — exposed so the resource census and the refusal count read
 the SAME object the lowering does. -/
@@ -428,9 +514,25 @@ module would be delegating to a theorem about a different rung. -/
 private def sameRung (d x y : Nat) : Bool :=
   ((cpRungSym (.lit d) (.lit x) (.lit y)).map (RotSym.eval [] [] 0)) == cpRungRots d x y
 
-/-! **★★★★★ CONSTRUCTOR FOR CONSTRUCTOR, at every `(d, x, y)` in a real range.** -/
+/-! **★★★★★ CONSTRUCTOR FOR CONSTRUCTOR, at every `(d, x, y)` with `x < y`.**
+
+⚠ `x < y` is not a convenience: `denoteSeq_cpRungRots` carries `hxy : x < y` as a HYPOTHESIS
+(`ExactQFTInPPM.lean:314`), because `cpRungRots` writes its two-qubit axis as `[Z[x], Z[y]]` and
+that is canonical only in that order.  So the theorem this module delegates to says nothing at
+`x > y`, and the guard must not either. -/
 #guard (List.range 6).all (fun d => (List.range 5).all (fun x => (List.range 5).all (fun y =>
-          sameRung d x y)))
+          !decide (x < y) || sameRung d x y)))
+
+/-! **⚠★★★★★ AND AT `x > y` THE TWO DELIBERATELY DIFFER — `RotSym.eval` CANONICALISES.**
+
+This is the discriminating control on the sort: `cpRungRots 1 3 1` leaves `[Z[3], Z[1]]`, which
+`sortedStrict` refuses; `cpRungSym` instantiated gives `[Z[1], Z[3]]`, which it accepts.  Same
+denotation (the factors commute), different representative — and only one of them is a legal
+`PauliProduct`.  Pinned so the sort cannot be removed as "cosmetic". -/
+#guard !(sameRung 1 3 1)
+#guard ((cpRungSym (.lit 1) (.lit 3) (.lit 1)).map (RotSym.eval [] [] 0)).all
+         (fun r => FormalRV.PPM.Prog.sortedStrict r.axis)
+#guard !((cpRungRots 1 3 1).all (fun r => FormalRV.PPM.Prog.sortedStrict r.axis))
 
 /-! ### §7c. THE COMMUTING SQUARE with the pre-existing reversible compiler.
 
@@ -484,11 +586,11 @@ prices.  This is `ExactSynthesisImpossible.QFTinv_not_exactly_cliffordT` as a re
 
 /-! **⚠ THE REFUSED ARMS REALLY REFUSE** — a `call`, a `prim`, an `inv`, and a quantum control over
 a non-`Rz` body all give `none` rather than a silently empty program. -/
-#guard (Circ.toPPMSymN (.call "f" [])).isNone
+#guard (Circ.toPPMSymN (.call "f" [] MapExpr.idM)).isNone
 #guard (Circ.toPPMSymN (.prim "QFTinv" [])).isNone
 #guard (Circ.toPPMSymN (.inv (.X (.lit 0)))).isNone
 #guard (Circ.toPPMSymN (.ctrl (.lit 0) (.X (.lit 1)))).isNone
-#guard (Circ.toPPMSymN (.seq (.X (.lit 0)) (.call "f" []))).isNone
+#guard (Circ.toPPMSymN (.seq (.X (.lit 0)) (.call "f" [] MapExpr.idM))).isNone
 
 /-! ### §7e. THE CONDITIONAL LOWERING IS REAL — and its skip branch is inert. -/
 
@@ -536,6 +638,45 @@ one depth-2 rung (3 `|T⟩` + 3 unpriced deep states), nine Clifford rotations f
 `rot := 1` for the one rung it cannot synthesise (`k = 2` under a control) — the same rotation this
 module's census reports as `deepRots = 3` (three Pauli rotations per rung).  Two independent walks
 over the same program, agreeing on WHICH rung is the expensive one. -/
+/-! ### §7g. ⚠★★★★★ THE POOL REALLY BOUNDS THE FOOTPRINT — and the monotone lowering really does not.
+
+`demoIQFT3` has 21 rotations.  Monotone allocation walks the ancilla counter up past every one of
+them; pooled allocation stays inside its window.  Checked as an inequality on the MAXIMUM WIRE INDEX
+the emitted program names, which is the number a device has to supply. -/
+
+/-! The highest wire index any statement of a PPM program touches, plus one.  ⚠ Every branch of
+every constructor, so a wire hidden in an else-axis cannot escape the bound. -/
+private def stmtTop : PPMStmt → Nat
+  | .measure _ P => P.width
+  | .measureSel _ _ a b => max a.width b.width
+  | .measureSel2 _ _ _ a b c d => max (max a.width b.width) (max c.width d.width)
+  | .frame P => P.width
+  | .correct _ a b => max a.width b.width
+  | .correctQ _ a b => max a.width b.width
+  | .useT q => q + 1
+  | .useCCZ a b c => max (a + 1) (max (b + 1) (c + 1))
+
+private def wireTop (p : PPMProg) : Nat := p.foldl (fun m s => max m (stmtTop s)) 0
+
+/-! Monotone: the footprint GROWS past the data region. -/
+#guard ((lower [] [] 3 demoIQFT3).map wireTop).getD 0 > 3 + 8
+
+/-! ⚠ …and pooled at 8 slots, it does NOT: every wire the program names is a data wire, the flag, or
+one of the eight pool slots. -/
+#guard ((lowerPooled [] [] 3 8 demoIQFT3).map wireTop).getD 999 ≤ 3 + 1 + 8
+
+/-! ⚠ THE DISCRIMINATING CONTROL — the pooled program is NOT a shorter program.  Same statement count
+as the monotone one, so the bound comes from reusing wires and not from dropping work. -/
+#guard (lower [] [] 3 demoIQFT3).map List.length == (lowerPooled [] [] 3 8 demoIQFT3).map List.length
+
+/-! ⚠ AND ITS MAGIC BUDGET IS UNCHANGED — pooling wires must not pool magic states. -/
+#guard ((lower [] [] 3 demoIQFT3).map countMagicT) == ((lowerPooled [] [] 3 8 demoIQFT3).map countMagicT)
+
+/-! `poolTake` never leaves the window, at every cursor and every block size up to it. -/
+#guard (List.range 9).all (fun cur => (List.range 9).all (fun k =>
+          let r := poolTake 100 8 cur k
+          decide (100 ≤ r.1) && decide (r.1 + min k 8 ≤ 108) && decide (r.2 ≤ 8)))
+
 /-! ## §8. ⚠★★★★★★ THE FIRST GAP THE COMPILATION FOUND — `crzCost` UNDER-COUNTS EVERY COHERENT RUNG.
 
 Compiling the coherent ladder put two independent cost models on the same program for the first

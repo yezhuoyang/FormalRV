@@ -52,20 +52,27 @@ set_option autoImplicit false
 ★ REPOINTED 2026-07-31 to the COHERENT reader, tracking `GE2021Paper.lean`'s own repoint. The
 `rfl` anchor `laRunwayBody_is_library` below is what forces the two to agree, and is precisely the
 tripwire that would fire if only one of them were changed. -/
-def qromCall (wE WE gSepE pieceLenE addrBaseE ancBaseE qE ctrlE tOffE cbE : GExpr) : Circ :=
+def qromCall (bitsE wE WE gSepE pieceLenE addrBaseE ancBaseE qE ctrlE tOffE cbE : GExpr) : Circ :=
   Circ.call "unaryQROMSegCoh"
-    [wE, WE, addrBaseE, ancBaseE, .add qE (.lit 2), .lit 2, gSepE,
-     .add (.mul (.lit 2) pieceLenE) (.lit 1), ctrlE, .lit 0, tOffE, cbE]
+    [wE, WE, addrBaseE, ancBaseE,
+     .add qE (.mul (.div (.sub (.add bitsE gSepE) (.lit 1)) gSepE) pieceLenE), .lit 1, gSepE,
+     .add pieceLenE (.lit 1), ctrlE, .lit 0, tOffE, cbE] MapExpr.idM
 
 /-- The carry-runway addition, as `gLaRunwayAt` calls it. -/
 def rwAddCall (bitsE gSepE pieceLenE qE : GExpr) : Circ :=
-  Circ.call "gRunwayAdd" [bitsE, gSepE, pieceLenE, qE]
+  Circ.call "gRunwayAdd" [bitsE, gSepE, pieceLenE, qE] MapExpr.idM
 
-/-- The measured unlookup with its deferred phase correction, as `gLaRunwayAt` calls it. -/
-def unlookCall (WE gSepE pieceLenE qE wE addrBaseE ppLowE ppHighE : GExpr) : Circ :=
+/-- The measured unlookup with its deferred phase correction, as `gLaRunwayAt` calls it.
+
+⚠★★★★★ **`tOffE` IS THE 2026-08-12 SLICE REPAIR, AND IT IS LOAD-BEARING.**  `qromCall` above is
+handed the table slice; this is the operation that INVERTS that read, so it must be handed the same
+slice.  It was not, and the fixup was built from slice 0 for every window.  `unlookCall_reads_the_
+same_slice_as_the_read` (§3) is the control that fires if a future edit drops it again. -/
+def unlookCall (bitsE WE gSepE pieceLenE qE wE addrBaseE ppLowE ppHighE tOffE : GExpr) : Circ :=
   Circ.call "ge2021Unlookup"
-    [WE, .add qE (.lit 2), .lit 2, gSepE, .add (.mul (.lit 2) pieceLenE) (.lit 1),
-     wE, addrBaseE, ppLowE, ppHighE]
+    [WE, .add qE (.mul (.div (.sub (.add bitsE gSepE) (.lit 1)) gSepE) pieceLenE), .lit 1, gSepE,
+     .add pieceLenE (.lit 1),
+     wE, addrBaseE, ppLowE, ppHighE, tOffE] MapExpr.idM
 
 /-- **The lookup-add, with all three stages abstracted.**  Read, add, release. -/
 def laRunwayBody (qromB rwB unlookB : Circ) : Circ := Circ.seq qromB (Circ.seq rwB unlookB)
@@ -107,7 +114,43 @@ def laRunwayCall (wE WE bitsE gSepE pieceLenE qStartE kE ctrlE tOffE cbE : GExpr
      rwAncBaseE bitsE gSepE pieceLenE qStartE wE kE,
      rwPpLowE bitsE gSepE pieceLenE qStartE wE kE,
      rwPpHighE bitsE gSepE pieceLenE qStartE wE kE,
-     qStartE, ctrlE, tOffE, cbE]
+     qStartE, ctrlE, tOffE, cbE] MapExpr.idM
+
+/-! ## §2b. ⚠★★★★★ THE SLICE PAIRING — the read and its inverse must be given the SAME table
+
+The defect repaired on 2026-08-12 was exactly a broken pairing: `qromCall` received the table slice
+and `unlookCall` did not, so the phase fixup was built from slice 0 for every window.  §2b states the
+pairing as a theorem instead of a comment, so it cannot be lost again silently. -/
+
+/-- Argument `i` of a `Circ.call`, or `none` if the term is not a call / the index is out of range. -/
+def callArgOf : Circ → Nat → Option GExpr
+  | .call _ as _, i => as[i]?
+  | _, _ => none
+
+/-- **★★★★★ THE READ AND ITS INVERSE ARE HANDED THE SAME SLICE EXPRESSION.**
+
+`unaryQROMSegCoh`'s slice parameter is argument 10 and `ge2021Unlookup`'s is argument 9; both are
+`tOffE`, for every instantiation.  ⚠ Stated as `= some tOffE` on BOTH sides rather than as
+`readSlice = unlookSlice`, because the latter is satisfied by `none = none` — which is what it would
+degenerate to if either call were re-spelled with fewer arguments. -/
+theorem read_and_unlookup_share_the_slice
+    (bitsE wE WE gSepE pieceLenE addrBaseE ancBaseE qE ctrlE tOffE cbE ppLowE ppHighE : GExpr) :
+    callArgOf (qromCall bitsE wE WE gSepE pieceLenE addrBaseE ancBaseE qE ctrlE tOffE cbE) 10
+        = some tOffE
+      ∧ callArgOf (unlookCall bitsE WE gSepE pieceLenE qE wE addrBaseE ppLowE ppHighE tOffE) 9
+        = some tOffE :=
+  ⟨rfl, rfl⟩
+
+/-- ⚠★★★ **…and the slice is not decoration: it changes the term.**  Concrete witness at the shipped
+window shape — `tOff = 0` and `tOff = 1` are different unlookups.  Without this, a schema that
+accepted `tOffE` and dropped it would still satisfy the equation above only if the argument list
+kept it, and this is what makes the argument list's presence observable in the emitted circuit. -/
+theorem unlookCall_slice_changes_the_call :
+    unlookCall (.lit 5) (.lit 5) (.lit 3) (.lit 4) (.lit 0) (.lit 3) (.lit 19) (.lit 25) (.lit 27)
+        (.lit 0)
+      ≠ unlookCall (.lit 5) (.lit 5) (.lit 3) (.lit 4) (.lit 0) (.lit 3) (.lit 19) (.lit 25)
+        (.lit 27) (.lit 1) := by
+  decide
 
 /-! ## §3. ★ THE ANCHORS — the schemas, at the bare parameter names, ARE the frozen program -/
 
@@ -115,11 +158,11 @@ def laRunwayCall (wE WE bitsE gSepE pieceLenE qStartE kE ctrlE tOffE cbE : GExpr
 theorem laRunwayBody_is_library :
     ((FormalRV.Shor.Program.GE2021Paper.ge2021Gadgets.find "gLaRunwayAt").map (·.body))
       = some (laRunwayBody
-          (qromCall (.var "w") (.var "W") (.var "gSep") (.var "pieceLen") (.var "addrBase")
+          (qromCall (.var "bits") (.var "w") (.var "W") (.var "gSep") (.var "pieceLen") (.var "addrBase")
             (.var "ancBase") (.var "q") (.var "ctrl") (.var "tOff") (.var "cb"))
           (rwAddCall (.var "bits") (.var "gSep") (.var "pieceLen") (.var "q"))
-          (unlookCall (.var "W") (.var "gSep") (.var "pieceLen") (.var "q") (.var "w")
-            (.var "addrBase") (.var "ppLow") (.var "ppHigh"))) := rfl
+          (unlookCall (.var "bits") (.var "W") (.var "gSep") (.var "pieceLen") (.var "q") (.var "w")
+            (.var "addrBase") (.var "ppLow") (.var "ppHigh") (.var "tOff"))) := rfl
 
 /-- **★ `gLaRwAt` IS `laRunwayCall` at the bare parameter names** — so the four address
 expressions in §2, `readoutWidth` included, are the shipped ones and not a re-derivation. -/
@@ -153,11 +196,11 @@ theorem laRunwayCall_cost_none :
 why the lookup-add's obligations must be stated on the EXPANDED stages, never on this term. -/
 theorem laRunwayBody_of_calls_wires_nil :
     (laRunwayBody
-      (qromCall (.var "w") (.var "W") (.var "gSep") (.var "pieceLen") (.var "addrBase")
+      (qromCall (.var "bits") (.var "w") (.var "W") (.var "gSep") (.var "pieceLen") (.var "addrBase")
         (.var "ancBase") (.var "q") (.var "ctrl") (.var "tOff") (.var "cb"))
       (rwAddCall (.var "bits") (.var "gSep") (.var "pieceLen") (.var "q"))
-      (unlookCall (.var "W") (.var "gSep") (.var "pieceLen") (.var "q") (.var "w")
-        (.var "addrBase") (.var "ppLow") (.var "ppHigh"))).wires [] [] = [] := rfl
+      (unlookCall (.var "bits") (.var "W") (.var "gSep") (.var "pieceLen") (.var "q") (.var "w")
+        (.var "addrBase") (.var "ppLow") (.var "ppHigh") (.var "tOff"))).wires [] [] = [] := rfl
 
 /-- **The schema itself is NOT degenerate** — fed real stages it emits real wires, so §4's zeros
 are a fact about `.call`, not about `laRunwayBody`. -/
@@ -167,6 +210,8 @@ theorem laRunwayBody_of_real_stages_emits :
 
 end FormalRV.Shor.ProgramAdapters.GE2021RunwayChainBodies
 
+#verify_clean FormalRV.Shor.ProgramAdapters.GE2021RunwayChainBodies.read_and_unlookup_share_the_slice
+#verify_clean FormalRV.Shor.ProgramAdapters.GE2021RunwayChainBodies.unlookCall_slice_changes_the_call
 #verify_clean FormalRV.Shor.ProgramAdapters.GE2021RunwayChainBodies.laRunwayBody_is_library
 #verify_clean FormalRV.Shor.ProgramAdapters.GE2021RunwayChainBodies.laRunwayCall_is_library
 #verify_clean FormalRV.Shor.ProgramAdapters.GE2021RunwayChainBodies.laRunwayCall_hasCall

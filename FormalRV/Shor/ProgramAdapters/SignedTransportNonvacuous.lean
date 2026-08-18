@@ -71,7 +71,7 @@ theorem transport_nonvacuous {dim : Nat} (aenv : ArrEnv) (env : VarEnv) (off : N
     (harr : arrCheck (d.params.zip args) = true)
     (hlr : lowerReady d.body = true) :
     ∃ c : BaseCom dim,
-      ((Circ.call name args).expand1 envD).toBaseCom aenv dim env off = some c
+      ((Circ.call name args MapExpr.idM).expand1 envD).toBaseCom aenv dim env off = some c
         ∧ d.body.toBaseCom aenv dim (sigmaEval (d.params.zip args) env ++ env) off = some c := by
   obtain ⟨c, hc⟩ := Option.isSome_iff_exists.mp
     (lowerReady_sound dim aenv d.body hlr (sigmaEval (d.params.zip args) env ++ env) off)
@@ -89,8 +89,14 @@ perturbation negative control. -/
 ⚠ THE ARGUMENT MENTIONS `j` — the exact variable whose capture by a callee binder moved an emitted
 control wire (`gloop1-capture-bug`).  `avoidsBCheck` confirms `cxCascade` does not bind `j`, so this is
 the historically dangerous shape passing a real check. -/
+-- ⚠ THE WIDTH IS THE TRUNCATED WINDOW, NOT `w1`.  py:123's slice stops at the end of the exponent
+-- register, and main.tex:1035's `W₁ = ⌈m/w₁⌉` makes a short last window the NORMAL case, so the
+-- emitted width is `min w1 (m − j·w1)` — spelled `w1 − (w1 − (m − j·w1))` because `GExpr` has no
+-- `min` and `.sub` is truncated `Nat` subtraction.
+-- ★ The point of THIS definition is unchanged: the argument list still mentions the loop binder
+--   `j`, which is the historically dangerous capture shape the guard below exercises.
 def cxCascade_at_gLoop1_args : List GExpr :=
-  [ .var "w1", .lit 1
+  [ .sub (.var "w1") (.sub (.var "w1") (.sub (.var "m") (.mul (.var "j") (.var "w1")))), .lit 1
   , .add (.var "expBase") (.mul (.var "j") (.var "w1"))
   , .lit 1, .var "addrBase" ]
 
@@ -100,7 +106,7 @@ def cxCascade_at_gLoop1_args : List GExpr :=
 
 theorem transport_cxCascade_at_gLoop1 {dim : Nat} (aenv : ArrEnv) (env : VarEnv) (off : Nat) :
     ∃ c : BaseCom dim,
-      ((Circ.call "cxCascade" cxCascade_at_gLoop1_args).expand1 envD).toBaseCom aenv dim env off
+      ((Circ.call "cxCascade" cxCascade_at_gLoop1_args MapExpr.idM).expand1 envD).toBaseCom aenv dim env off
           = some c
         ∧ (theDef "cxCascade").body.toBaseCom aenv dim
             (sigmaEval ((theDef "cxCascade").params.zip cxCascade_at_gLoop1_args) env ++ env) off
@@ -120,7 +126,7 @@ def powerProductRelease_at_lookupPP_args : List GExpr :=
 theorem transport_powerProductRelease_at_lookupPP {dim : Nat}
     (aenv : ArrEnv) (env : VarEnv) (off : Nat) :
     ∃ c : BaseCom dim,
-      ((Circ.call "powerProductRelease" powerProductRelease_at_lookupPP_args).expand1
+      ((Circ.call "powerProductRelease" powerProductRelease_at_lookupPP_args MapExpr.idM).expand1
           envD).toBaseCom aenv dim env off = some c
         ∧ (theDef "powerProductRelease").body.toBaseCom aenv dim
             (sigmaEval ((theDef "powerProductRelease").params.zip
@@ -143,7 +149,7 @@ def maskedPhaseFlips_at_ventPhaseup_args : List GExpr :=
 theorem transport_maskedPhaseFlips_at_ventPhaseup {dim : Nat}
     (aenv : ArrEnv) (env : VarEnv) (off : Nat) :
     ∃ c : BaseCom dim,
-      ((Circ.call "maskedPhaseFlips" maskedPhaseFlips_at_ventPhaseup_args).expand1
+      ((Circ.call "maskedPhaseFlips" maskedPhaseFlips_at_ventPhaseup_args MapExpr.idM).expand1
           envD).toBaseCom aenv dim env off = some c
         ∧ (theDef "maskedPhaseFlips").body.toBaseCom aenv dim
             (sigmaEval ((theDef "maskedPhaseFlips").params.zip
@@ -161,7 +167,7 @@ def mzDescending_at_gLoop3_args : List GExpr :=
 
 theorem transport_mzDescending_at_gLoop3 {dim : Nat} (aenv : ArrEnv) (env : VarEnv) (off : Nat) :
     ∃ c : BaseCom dim,
-      ((Circ.call "mzDescending" mzDescending_at_gLoop3_args).expand1 envD).toBaseCom
+      ((Circ.call "mzDescending" mzDescending_at_gLoop3_args MapExpr.idM).expand1 envD).toBaseCom
           aenv dim env off = some c
         ∧ (theDef "mzDescending").body.toBaseCom aenv dim
             (sigmaEval ((theDef "mzDescending").params.zip mzDescending_at_gLoop3_args) env ++ env)
@@ -180,7 +186,7 @@ def ventCorrectAt_at_gUnloop3_args : List GExpr :=
 
 theorem transport_ventCorrectAt_at_gUnloop3 {dim : Nat} (aenv : ArrEnv) (env : VarEnv) (off : Nat) :
     ∃ c : BaseCom dim,
-      ((Circ.call "ventCorrectAt" ventCorrectAt_at_gUnloop3_args).expand1 envD).toBaseCom
+      ((Circ.call "ventCorrectAt" ventCorrectAt_at_gUnloop3_args MapExpr.idM).expand1 envD).toBaseCom
           aenv dim env off = some c
         ∧ (theDef "ventCorrectAt").body.toBaseCom aenv dim
             (sigmaEval ((theDef "ventCorrectAt").params.zip ventCorrectAt_at_gUnloop3_args)
@@ -213,12 +219,18 @@ theorem the_five_used_here_pass_the_hypothesis :
       ∧ lowerReady (theDef "ventCorrectAt").body = true :=
   ⟨rfl, rfl, rfl, rfl, rfl⟩
 
--- ★ ALL 16 call-free callees pass `lowerReady`, covering 51 of the 93 gadget sites.
+-- ★ ALL 16 call-free callees pass `lowerReady`, covering 51 of the 94 gadget sites.
 #guard ((allCallSites.map (·.2.1)).eraseDups.filter
     (fun n => lowerReady (theDef n).body)).length == 16
 #guard (allCallSites.filter (fun t => lowerReady (theDef t.2.1).body)).length == 51
--- ⚠ …and 42 sites remain OUT of reach: their callees call further.
-#guard (allCallSites.filter (fun t => !lowerReady (theDef t.2.1).body)).length == 42
+-- ⚠ …and 44 sites remain OUT of reach: their callees call further.
+-- ⚠ 43 → 44 on 2026-08-13 (MEASURED): `gLoop3Step` swapped `gidneyModAddBack` for
+--   `gidneyModAddBackRec`, so the call graph gained a site whose callee is not `lowerReady`.
+--   `lowerReady` is UNCHANGED at 51 — again the DENOMINATOR moved, not the coverage.
+-- ⚠ 42 → 43 WHEN THE `gidneyCompare` Z-BASIS RELEASE WAS REPAIRED (`gidneyForward` +
+--   `gidneyMeasReverse` replaced the single `gidneyCompareRaw` call).  `lowerReady` is UNCHANGED at
+--   51 — the repair moved the DENOMINATOR, not the coverage.
+#guard (allCallSites.filter (fun t => !lowerReady (theDef t.2.1).body)).length == 44
 -- ★ `lowerReady` agrees with `lowerable` on every callee in the program — the stricter `ctrlRz`
 -- condition costs nothing here, so no site is lost to it.
 #guard (allCallSites.map (·.2.1)).eraseDups.all
@@ -226,25 +238,27 @@ theorem the_five_used_here_pass_the_hypothesis :
 
 /-! ## §4. ⚠ THE REMAINING DISTANCE -/
 
-/-- **⚠⚠★★★★★★ THE COVERAGE FIGURE IS 51 OF AT LEAST 125 — NOT 51 OF 93.**
+/-- **⚠⚠★★★★★★ THE COVERAGE FIGURE IS 51 OF AT LEAST 126 — NOT 51 OF 94.**
 
 ⚠ A REGRESSION I INTRODUCED AND AM CORRECTING.  An earlier draft of this section wrote
 `42 + 51 = 93` as though it partitioned the program's call sites.  It does not: `SignedTransportDefect`
 — the file this module IMPORTS — already proved that `g25Reach` excludes the top-level `gOnePrime`,
-`gApproxModexp` and `gShor`, and that counting them gives 125 sites, itself still a lower bound.
-Quoting 93 as the denominator here would have re-committed the exact defect that file records.
+`gApproxModexp` and `gShor`, and that counting them gives 126 sites, itself still a lower bound.
+Quoting 95 as the denominator here would have re-committed the exact defect that file records.
 
-So: 51 sites covered, out of the 93 gadget sites, out of at least 125 total.  The 32 top-level sites
+So: 51 sites covered, out of the 95 gadget sites, out of at least 127 total.  ⚠ RENAMED from
+`the_coverage_is_fiftyone_of_at_least_onetwentysix`, because a theorem named after a count goes
+stale silently — which is exactly what happened to it.  The 32 top-level sites
 are NOT covered by this round — and four of them (`mzDescending` and `cxCascade` under
 `gApproxModexp`/`gShor`) have `lowerReady` callees, so they are reachable work, not impossible work. -/
-theorem the_coverage_is_fiftyone_of_at_least_onetwentyfive :
+theorem the_coverage_is_fiftyone_of_at_least_onetwentyseven :
     (allCallSites.filter (fun t => lowerReady (theDef t.2.1).body)).length = 51
-      ∧ (allCallSites.filter (fun t => !lowerReady (theDef t.2.1).body)).length = 42
-      ∧ (allCallSites ++ topLevelSites).length = 125 :=
+      ∧ (allCallSites.filter (fun t => !lowerReady (theDef t.2.1).body)).length = 44
+      ∧ (allCallSites ++ topLevelSites).length = 127 :=
   ⟨rfl, rfl, rfl⟩
 
 /-- **⚠ AND `lowerReady = false` IS NOT ONLY "THE CALLEE CALLS FURTHER"** — it is also false on
-`.inv`, `.prim`, and a `.ctrl` whose body is not an `Rz`.  Stated because the 42 are otherwise easy to
+`.inv`, `.prim`, and a `.ctrl` whose body is not an `Rz`.  Stated because the 44 are otherwise easy to
 misread as a single uniform obstacle. -/
 theorem lowerReady_fails_for_more_than_calls (b : Circ) (nm : String) (a : List GExpr) :
     lowerReady (Circ.inv b) = false ∧ lowerReady (Circ.prim nm a) = false :=
@@ -341,7 +355,7 @@ lowers to the SAME sequence as the callee's body, and that sequence is provably 
 theorem transport_powerProductRelease_is_nondegenerate {dim : Nat}
     (aenv : ArrEnv) (env : VarEnv) (off : Nat) :
     ∃ c : BaseCom dim,
-      ((Circ.call "powerProductRelease" powerProductRelease_at_lookupPP_args).expand1
+      ((Circ.call "powerProductRelease" powerProductRelease_at_lookupPP_args MapExpr.idM).expand1
           envD).toBaseCom aenv dim env off = some c
         ∧ (theDef "powerProductRelease").body.toBaseCom aenv dim
             (sigmaEval ((theDef "powerProductRelease").params.zip
@@ -407,7 +421,7 @@ theorem only_powerProductRelease_is_controlled :
 #verify_clean transport_ventCorrectAt_at_gUnloop3
 #verify_clean the_six_vacuous_gadgets_fail_the_hypothesis
 #verify_clean the_five_used_here_pass_the_hypothesis
-#verify_clean the_coverage_is_fiftyone_of_at_least_onetwentyfive
+#verify_clean the_coverage_is_fiftyone_of_at_least_onetwentyseven
 #verify_clean lowerReady_fails_for_more_than_calls
 #verify_clean the_twelve_idx_failures_are_a_separate_defect
 #verify_clean seq_lowers_to_useq

@@ -282,9 +282,9 @@ how this formulation was found. -/
 /-- Stage 1 — the two coset/runway preparations from |0…0⟩ (`main.tex:1008-1010`). -/
 def cosetStage (rest : Circ) : Circ :=
   Circ.call "cosetPrepFromZero"
-      [var "bits", var "cm", var "N", var "Ninv", lit 1, var "pBase", var "accBase", var "addBase"]
+      [var "bits", var "cm", var "N", var "Ninv", lit 1, var "pBase", var "accBase", var "addBase"] MapExpr.idM
   ⨾ Circ.call "cosetPrepFromZero"
-      [var "bits", var "cm", var "N", var "Ninv", lit 0, var "wBase", var "accBase", var "addBase"]
+      [var "bits", var "cm", var "N", var "Ninv", lit 0, var "wBase", var "accBase", var "addBase"] MapExpr.idM
   ⨾ rest
 
 /-- Stage 3 — hold the lookup control at |1⟩. -/
@@ -306,14 +306,14 @@ def frozenModExp : Circ :=
   Circ.call "gModExpRwLoaded"
     [var "wExp", var "wMul", var "W", var "bits", var "gSep", var "pieceLen", var "pBase",
      var "wBase", var "addrZone", var "expWire", var "recBase", var "numMults", var "numWin",
-     var "tSize", var "ctrl", var "cb", var "nA"]
+     var "numWinMul", var "tSize", var "ctrl", var "cb", var "nA"] MapExpr.idM
 
-/-- The ideal program's modexp call — same 17 arguments, no interleaved QFT, `eWin := m`. -/
+/-- The ideal program's modexp call — same 18 arguments, no interleaved QFT, `eWin := m`. -/
 def idealModExp : Circ :=
   Circ.call "gModExpIdealLoaded"
     [var "wExp", var "wMul", var "W", var "bits", var "gSep", var "pieceLen", var "pBase",
      var "wBase", var "addrZone", var "expWire", var "recBase", var "numMults", var "numWin",
-     var "tSize", var "ctrl", var "cb", var "nA"]
+     var "numWinMul", var "tSize", var "ctrl", var "cb", var "nA"] MapExpr.idM
 
 /-- **The FROZEN program, decomposed.**  Three shared stages plus its own modexp. -/
 theorem frozen_program_decomposes :
@@ -330,12 +330,12 @@ precise content of "GE2021's algorithm with only the QFT changed". -/
 theorem ideal_program_decomposes :
     FormalRV.Shor.Program.GE2021IdealQFT.ge2021IdealQFTFullShor
       = cosetStage
-          (Circ.call "hadamards" [var "expWire", mul (var "numMults") (var "wExp")]
+          (Circ.call "hadamards" [var "expWire", mul (var "numMults") (var "wExp")] MapExpr.idM
            ⨾ holdCtrlStage
                (idealModExp
-                ⨾ Circ.call "gIdealIQFT" [var "wExp", var "expWire", var "numMults", var "nA"]
+                ⨾ Circ.call "gIdealIQFT" [var "wExp", var "expWire", var "numMults", var "nA"] MapExpr.idM
                 ⨾ Circ.call "gExpAllMeasure"
-                    [var "wExp", var "expWire", var "recBase", var "numMults"]
+                    [var "wExp", var "expWire", var "recBase", var "numMults"] MapExpr.idM
                 ⨾ readoutStage)) := rfl
 
 #verify_clean FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.QFTSwap.frozen_program_decomposes

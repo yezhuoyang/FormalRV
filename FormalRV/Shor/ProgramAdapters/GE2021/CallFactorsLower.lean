@@ -40,7 +40,7 @@ only the `rfl`/`decide` that the name resolves. -/
 theorem frozen_call_lowers {dim : Nat} (aenv : ArrEnv) (env : VarEnv) (off : Nat)
     (n : String) (args : List GExpr) (d : GadgetDef)
     (hd : gidneyGadgets.find n = some d) :
-    (Circ.instantiate gidneyGadgets aenv 1 env (Circ.call n args)).toBaseCom aenv dim env off
+    (Circ.instantiate gidneyGadgets aenv 1 env (Circ.call n args MapExpr.idM)).toBaseCom aenv dim env off
       = d.body.toBaseCom aenv dim
           ((d.params.zip (args.map (fun e => e.eval env aenv))) ++ env) off :=
   beta_call_instantiate_toBaseCom hd aenv env off
@@ -65,7 +65,7 @@ theorem unlk_powerProduct_low_lowers {dim : Nat} (aenv : ArrEnv) (env : VarEnv) 
     (d : GadgetDef) (hd : gidneyGadgets.find "powerProduct" = some d) :
     (Circ.instantiate gidneyGadgets aenv 1 env
         (Circ.call "powerProduct"
-          [.div (.var "w") (.lit 2), .var "addrBase", .var "ppLow"])).toBaseCom aenv dim env off
+          [.div (.var "w") (.lit 2), .var "addrBase", .var "ppLow"] MapExpr.idM)).toBaseCom aenv dim env off
       = d.body.toBaseCom aenv dim
           ((d.params.zip
             ([GExpr.div (.var "w") (.lit 2), GExpr.var "addrBase", GExpr.var "ppLow"].map
@@ -77,7 +77,7 @@ theorem unlk_powerProduct_low_lowers {dim : Nat} (aenv : ArrEnv) (env : VarEnv) 
 theorem unlk_maskedPhaseFlips_lowers {dim : Nat} (aenv : ArrEnv) (env : VarEnv) (off : Nat)
     (args : List GExpr) (d : GadgetDef) (hd : gidneyGadgets.find "maskedPhaseFlips" = some d) :
     (Circ.instantiate gidneyGadgets aenv 1 env
-        (Circ.call "maskedPhaseFlips" args)).toBaseCom aenv dim env off
+        (Circ.call "maskedPhaseFlips" args MapExpr.idM)).toBaseCom aenv dim env off
       = d.body.toBaseCom aenv dim
           ((d.params.zip (args.map (fun e => e.eval env aenv))) ++ env) off :=
   frozen_call_lowers aenv env off _ _ d hd
@@ -100,7 +100,7 @@ theorem unlk_powerProductRelease_lowers {dim : Nat} (aenv : ArrEnv) (env : VarEn
     (args : List GExpr) (d : GadgetDef)
     (hd : gidneyGadgets.find "powerProductRelease" = some d) :
     (Circ.instantiate gidneyGadgets aenv 1 env
-        (Circ.call "powerProductRelease" args)).toBaseCom aenv dim env off
+        (Circ.call "powerProductRelease" args MapExpr.idM)).toBaseCom aenv dim env off
       = d.body.toBaseCom aenv dim
           ((d.params.zip (args.map (fun e => e.eval env aenv))) ++ env) off :=
   frozen_call_lowers aenv env off _ _ d hd
@@ -114,7 +114,7 @@ callee body.  ⇒ The correct reading of `unlk_middle_needs_expansion` is "expan
 gadget is out of reach".  It was the latter until §2. -/
 theorem bare_call_still_does_not_lower :
     ((Circ.call "powerProduct"
-      [.div (.var "w") (.lit 2), .var "addrBase", .var "ppLow"]).toBaseCom [] 8 [] 0).isNone
+      [.div (.var "w") (.lit 2), .var "addrBase", .var "ppLow"] MapExpr.idM).toBaseCom [] 8 [] 0).isNone
       = true := rfl
 
 /-- ⚠★★ **…and the instantiated one is genuinely different**: at the shipped low-half arguments it is
@@ -122,7 +122,7 @@ theorem bare_call_still_does_not_lower :
 theorem instantiated_call_is_some :
     ((Circ.instantiate gidneyGadgets [] 1 [("w", 4), ("addrBase", 19), ("ppLow", 31)]
         (Circ.call "powerProduct"
-          [.div (.var "w") (.lit 2), .var "addrBase", .var "ppLow"])).toBaseCom [] 64
+          [.div (.var "w") (.lit 2), .var "addrBase", .var "ppLow"] MapExpr.idM)).toBaseCom [] 64
         [("w", 4), ("addrBase", 19), ("ppLow", 31)] 0).isSome = true := by decide
 
 #verify_clean FormalRV.Shor.ProgramAdapters.GE2021CallFactorsLower.frozen_call_lowers

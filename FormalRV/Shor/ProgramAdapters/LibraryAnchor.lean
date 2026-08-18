@@ -63,7 +63,7 @@ Decidable, because `Circ` has `DecidableEq` and `Circ.expand` is computable — 
 is a `by decide`, and a drifted library body fails the build. -/
 def LibraryFaithfulAt (bits N a ainv : Nat) : Prop :=
   Circ.expand shorGadgets 16
-      (.call "modMulMCP" [.lit bits, .lit N, .lit a, .lit ainv])
+      (.call "modMulMCP" [.lit bits, .lit N, .lit a, .lit ainv] MapExpr.idM)
     = cModMulMCP bits N a ainv
 
 instance (bits N a ainv : Nat) : Decidable (LibraryFaithfulAt bits N a ainv) := by
@@ -93,7 +93,7 @@ noncomputable def libraryModMulFamily (a ainv N bits : Nat) :
         (Circ.expand shorGadgets 16
           (.call "modMulMCP"
             [ .lit bits, .lit N
-            , .lit ((a ^ (2 ^ i)) % N), .lit ((ainv ^ (2 ^ i)) % N) ])))
+            , .lit ((a ^ (2 ^ i)) % N), .lit ((ainv ^ (2 ^ i)) % N) ] MapExpr.idM)))
 
 /-! ## §3. The library becomes load-bearing -/
 
@@ -157,14 +157,14 @@ one multiplier constant does NOT equal `cModMulMCP` at a different one.  A `deci
 succeeded would be indistinguishable from one that checks something; this is the check that it
 checks something. -/
 theorem libraryFaithful_is_sensitive :
-    Circ.expand shorGadgets 16 (.call "modMulMCP" [.lit 2, .lit 3, .lit 2, .lit 2])
+    Circ.expand shorGadgets 16 (.call "modMulMCP" [.lit 2, .lit 3, .lit 2, .lit 2] MapExpr.idM)
       ≠ cModMulMCP 2 3 2 1 := by decide
 
 /-- The library's gadget for the capstone's own witness parameters is not vacuous: expanding it
 leaves no un-inlined call. -/
 theorem libraryFaithful_witness15_noCall :
     (Circ.expand shorGadgets 16
-      (.call "modMulMCP" [.lit 5, .lit 15, .lit 2, .lit 8])).noCall = true := by decide
+      (.call "modMulMCP" [.lit 5, .lit 15, .lit 2, .lit 8] MapExpr.idM)).noCall = true := by decide
 
 end FormalRV.Shor.ProgramAdapters
 

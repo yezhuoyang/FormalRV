@@ -97,7 +97,15 @@ open scoped BigOperators ComplexConjugate
   `ourRealFullOverlap_eq_pin_lhs`.
 ============================================================================-/
 
-/-- **[(1) -- the deficit DISCHARGED from the pin].**  For the LITERAL CLEAN oracle
+/-! ### (1) -- the deficit DISCHARGED from the pin.
+
+⚠ REFACTOR NOTE (Phase A): this block describes the ORIGINAL single theorem.  Steps `hpin` /
+`ourRealOverlap_hov_deficit_of_pin` / `ourRealFullOverlap_eq_pin_lhs` below mention `psiOut` and
+nothing else about the circuit, so they now live in the ORACLE-FREE core
+`ourClean_hdef_from_pin_of_psi`.  Only the `hswap` step is still done at the literal oracle, in
+`ourClean_hdef_from_pin`, which is otherwise that core instantiated.
+
+**[(1) -- the deficit DISCHARGED from the pin].**  For the LITERAL CLEAN oracle
     output `psiOut x y s = Gate.applyNat (ourSelectEHModexpFullRevFoldOf ...)
     (seedIn (x + 2^nx*y) s)`, the reconciled headline's deficit
       `1 - (ourRealFullOverlap ...).re / ((2:Real)^nx*(2:Real)^ny) <= eps/S`
@@ -117,6 +125,82 @@ open scoped BigOperators ComplexConjugate
     `hQpsi` (bit-level Q_result read-off) and `hExpAgree` (exponent extractor) are
     CARRIED -- the honest readout / injectivity obligations (see header).  General
     `w4`, general `P`. -/
+/-- ★★★★★★ **(1a) THE ORACLE-FREE CORE — PHASE A OF THE SPEC/PROGRAM/PROOF REFACTOR.**
+
+    This is `ourClean_hdef_from_pin` with the `RealModexp` oracle REMOVED FROM THE STATEMENT.
+    The output family `psiOut` is a bare variable, and **no `Gate` appears anywhere** — not in a
+    hypothesis, not in the conclusion.
+
+    ★ Why the split is possible, established by reading the original proof rather than assumed:
+    of the eleven oracle-facing binders `hbodySwap`/`hbwt`/`hbe`/`hbs`/`hdisj`/`hdim`/`e0Of`/
+    `hseed_scratch`/`he0lt`/`hseed_dec`/`hseed_agree`, EVERY use in the proof body sits in the
+    single `hswap` block that calls `ourCleanP_psiSeedSwap_offQBand`.  Downstream — the pin
+    (`our_realFullOverlap_pin_holds_clean`) and its consumer
+    (`ourRealOverlap_hov_deficit_of_pin`) — reads only `psiOut`-level facts.  So taking the
+    seed-swap conclusion `hswap` as a hypothesis retires all eleven at once.
+
+    ⇒ **The interface a circuit must hit to reach the Clean end-to-end deficit bound is therefore
+    `psiOut`-level, not `Gate`-level**: exhibit an output family and prove `hswap`, `hQpsi`,
+    `hExpAgree`, `hfitPhi`, `hfitPsi`, `hdist`, `hdistN`.  That is the interface the frozen
+    parametric program must supply, and it is stated here without reference to how `psiOut` was
+    produced.
+
+    ⚠ NOT claimed: that the frozen program satisfies these.  This is a factorisation of an existing
+    proof, and `ourClean_hdef_from_pin` below is re-derived from it so nothing downstream moves. -/
+theorem ourClean_hdef_from_pin_of_psi
+    (dim : Nat)
+    (nn accBase4 : Nat)
+    (w4 : Nat) (Tf : Nat → Nat → Nat) (trunc numWin4 : Nat)
+    (Pcount : Nat)
+    (accResult : Nat) (yOf : Nat → Nat)
+    (g h N d t nx ny W S eps : Nat) (hW : 0 < W)
+    (hNq : 0 < N / 2 ^ t) (hS : 0 < S)
+    (hband : accBase4 + (nn + 1) ≤ dim)
+    (psiOut : Nat → Nat → Nat → (Nat → Bool))
+    (hdist : ∀ x y, x < 2 ^ nx → y < 2 ^ ny →
+      Nat.dist (ourBIdeal g h N x y)
+        (ourBAct Pcount w4 numWin4 trunc accResult Tf yOf d x y) ≤ W)
+    (hdistN : ∀ x y, x < 2 ^ nx → y < 2 ^ ny →
+      Nat.dist (ourBIdeal g h N x y)
+        (ourBAct Pcount w4 numWin4 trunc accResult Tf yOf d x y) ≤ (N / 2 ^ t) * eps)
+    (hmask : S * (N / 2 ^ t) ≤ W)
+    (hQpsi : ∀ x y s i, x < 2 ^ nx → y < 2 ^ ny → s < W → i < nn + 1 →
+      psiOut x y s (accBase4 + i)
+        = (s + ourBAct Pcount w4 numWin4 trunc accResult Tf yOf d x y).testBit i)
+    (hfitPhi : ∀ x y s', x < 2 ^ nx → y < 2 ^ ny → s' < W →
+      s' + ourBIdeal g h N x y < 2 ^ (nn + 1))
+    (hfitPsi : ∀ x y s, x < 2 ^ nx → y < 2 ^ ny → s < W →
+      s + ourBAct Pcount w4 numWin4 trunc accResult Tf yOf d x y < 2 ^ (nn + 1))
+    (hExpAgree : ∀ x y x' y' s' s, x < 2 ^ nx → y < 2 ^ ny → x' < 2 ^ nx → y' < 2 ^ ny →
+      (∀ p, p < dim →
+          RealFullOverlap.ourPhiBodyOut accBase4 nn g h N d psiOut x y s' p
+        = psiOut x' y' s p) →
+      x + 2 ^ nx * y = x' + 2 ^ nx * y')
+    (hswap : RealFullOverlapDischarge.OurPsiSeedSwapOffQBand accBase4 nn psiOut nx ny W) :
+    1 - (ourRealFullOverlap dim accBase4 nn psiOut g h N d nx ny W).re
+        / ((2 : Real) ^ nx * (2 : Real) ^ ny)
+      ≤ (eps : Real) / S := by
+  have hfaD : ∀ x y, x < 2 ^ nx → y < 2 ^ ny → ourBIdeal g h N x y + W ≤ 2 ^ (nn + 1) :=
+    fun x y hx hy => RealFullOverlap.fit_of_seedFit hW (fun s hs => hfitPhi x y s hx hy hs)
+  have hfbD : ∀ x y, x < 2 ^ nx → y < 2 ^ ny →
+      ourBAct Pcount w4 numWin4 trunc accResult Tf yOf d x y + W ≤ 2 ^ (nn + 1) :=
+    fun x y hx hy => RealFullOverlap.fit_of_seedFit hW (fun s hs => hfitPsi x y s hx hy hs)
+  have hpin : RealFullOverlap.RealFullOverlapPin dim accBase4 nn psiOut
+      Pcount w4 numWin4 trunc accResult Tf yOf g h N d (2 ^ (nn + 1)) nx ny W :=
+    our_realFullOverlap_pin_holds_clean dim accBase4 nn psiOut
+      Pcount w4 numWin4 trunc accResult Tf yOf g h N d nx ny W hW hband hdist
+      hQpsi hfitPhi hfitPsi hswap hExpAgree
+  have hdefRaw := ourRealOverlap_hov_deficit_of_pin dim accBase4 nn psiOut
+    Pcount w4 numWin4 trunc accResult Tf yOf g h N d (2 ^ (nn + 1)) t nx ny W S eps
+    hW hNq hS hfaD hfbD hdist hdistN hmask hpin
+  rw [ourRealFullOverlap_eq_pin_lhs dim accBase4 nn psiOut g h N d nx ny W]
+  exact hdefRaw
+
+/-- **(1) THE DEFICIT DISCHARGED FROM THE PIN, AT THE LITERAL CLEAN ORACLE.**
+
+    Unchanged signature and conclusion; see the section comment above for the architecture.
+    ★ Phase A: the body is now `ourClean_hdef_from_pin_of_psi` INSTANTIATED at the oracle's output
+    family, with the eleven oracle-facing binders spent solely on discharging `hswap`. -/
 theorem ourClean_hdef_from_pin
     (eBase scratch ellm dim : Nat)
     (w bits dlogBase addBase ancBase addrBase yBase : Nat) (Tfam : Nat → Nat → Nat)
@@ -224,28 +308,20 @@ theorem ourClean_hdef_from_pin
       tPos cmpBase cadBase tancBase Tf trunc numWin4 w3 Pcount
       seedIn nx ny W hbodySwap hbwt hbe hbs hdisj hdim
       e0Of hseed_scratch he0lt hseed_dec hseed_agree
-  -- ==== (b) BUILD the UNCONDITIONAL pin (hswap DISCHARGED, no seed-swap hypothesis). ====
-  -- ★ THE AMBIENT DIMENSION IS THE ACCUMULATOR REGISTER `2^(nn+1)`, and the window fits are
-  -- DERIVED from the seed-swept fits the signature already carried -- so `hfa`/`hfb` are no longer
-  -- hypotheses at all.  Before the repair they were bounded by `N / 2^t`, the same quantity
-  -- `hmask` scales, which made the whole bundle unsatisfiable.
-  have hfaD : ∀ x y, x < 2 ^ nx → y < 2 ^ ny → ourBIdeal g h N x y + W ≤ 2 ^ (nn + 1) :=
-    fun x y hx hy => RealFullOverlap.fit_of_seedFit hW (fun s hs => hfitPhi x y s hx hy hs)
-  have hfbD : ∀ x y, x < 2 ^ nx → y < 2 ^ ny →
-      ourBAct Pcount w4 numWin4 trunc accResult Tf yOf d x y + W ≤ 2 ^ (nn + 1) :=
-    fun x y hx hy => RealFullOverlap.fit_of_seedFit hW (fun s hs => hfitPsi x y s hx hy hs)
-  have hpin : RealFullOverlap.RealFullOverlapPin dim accBase4 nn psiOut
-      Pcount w4 numWin4 trunc accResult Tf yOf g h N d (2 ^ (nn + 1)) nx ny W :=
-    our_realFullOverlap_pin_holds_clean dim accBase4 nn psiOut
-      Pcount w4 numWin4 trunc accResult Tf yOf g h N d nx ny W hW hband hdist
-      hQpsi hfitPhi hfitPsi hswap hExpAgree
-  -- ==== (c) CONSUME the pin -> the deficit on the raw double-superposition overlap. ====
-  have hdefRaw := ourRealOverlap_hov_deficit_of_pin dim accBase4 nn psiOut
-    Pcount w4 numWin4 trunc accResult Tf yOf g h N d (2 ^ (nn + 1)) t nx ny W S eps
-    hW hNq hS hfaD hfbD hdist hdistN hmask hpin
-  -- ==== (d) bridge the pin's raw-sum LHS to `ourRealFullOverlap` (a rfl). ====
-  rw [ourRealFullOverlap_eq_pin_lhs dim accBase4 nn psiOut g h N d nx ny W]
-  exact hdefRaw
+  -- ==== (b) DELEGATE to the ORACLE-FREE CORE. ====
+  -- ★ REFACTOR (Phase A): steps (b)-(d) -- build the unconditional pin, consume it, bridge the
+  -- pin's raw-sum LHS to `ourRealFullOverlap` -- mention `psiOut` and NOTHING ELSE about the
+  -- circuit.  They now live in `ourClean_hdef_from_pin_of_psi`, and this theorem is that core
+  -- INSTANTIATED at the literal Clean oracle output.  The oracle-facing binders
+  -- (`hbodySwap`/`hbwt`/`hbe`/`hbs`/`hdisj`/`hdim`/`e0Of`/`hseed_*`/`he0lt`) survive here for one
+  -- reason only: they discharge `hswap` in step (a) above.
+  exact ourClean_hdef_from_pin_of_psi (dim := dim) (nn := nn) (accBase4 := accBase4)
+    (w4 := w4) (Tf := Tf) (trunc := trunc) (numWin4 := numWin4) (Pcount := Pcount)
+    (accResult := accResult) (yOf := yOf)
+    (g := g) (h := h) (N := N) (d := d) (t := t) (nx := nx) (ny := ny) (W := W) (S := S)
+    (eps := eps) (hW := hW) (hNq := hNq) (hS := hS) (hband := hband) (psiOut := psiOut)
+    (hdist := hdist) (hdistN := hdistN) (hmask := hmask) (hQpsi := hQpsi)
+    (hfitPhi := hfitPhi) (hfitPsi := hfitPsi) (hExpAgree := hExpAgree) (hswap := hswap)
 
 /-============================================================================
   (2) -- THE HEADLINE with `hdef` DISCHARGED by the pin.
@@ -435,6 +511,8 @@ theorem ourEH_end_to_end_clean_via_pin
   VERIFICATION GATES.
 ============================================================================-/
 
+-- ★★★★★★ PHASE A: the ORACLE-FREE core `ourClean_hdef_from_pin` is now re-derived from.
+#verify_clean FormalRV.Audit.Gidney2025.CleanEndToEndViaPin.ourClean_hdef_from_pin_of_psi
 #verify_clean FormalRV.Audit.Gidney2025.CleanEndToEndViaPin.ourClean_hdef_from_pin
 #verify_clean FormalRV.Audit.Gidney2025.CleanEndToEndViaPin.ourEH_end_to_end_clean_via_pin
 

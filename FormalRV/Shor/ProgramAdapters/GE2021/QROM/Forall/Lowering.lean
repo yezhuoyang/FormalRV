@@ -109,13 +109,13 @@ def qromSegBody : Circ :=
           [.sub (.var "d") (.lit 1), .var "W", .var "addrBase", .var "ancBase", .var "posBase",
            .var "posStride", .var "segLen", .var "segStride",
            .add (.var "ancBase") (.sub (.var "d") (.lit 1)),
-           .add (.var "base") (.pow (.lit 2) (.sub (.var "d") (.lit 1))), .var "tOff", .var "cb"])
+           .add (.var "base") (.pow (.lit 2) (.sub (.var "d") (.lit 1))), .var "tOff", .var "cb"] MapExpr.idM)
         (Circ.seq (Circ.CX (.var "ctrl") (.add (.var "ancBase") (.sub (.var "d") (.lit 1))))
           (Circ.seq (Circ.call "unaryQROMSeg"
               [.sub (.var "d") (.lit 1), .var "W", .var "addrBase", .var "ancBase", .var "posBase",
                .var "posStride", .var "segLen", .var "segStride",
                .add (.var "ancBase") (.sub (.var "d") (.lit 1)), .var "base", .var "tOff",
-               .var "cb"])
+               .var "cb"] MapExpr.idM)
             (Circ.seq (Circ.CX (.var "ctrl") (.add (.var "ancBase") (.sub (.var "d") (.lit 1))))
               (Circ.mz (.add (.var "ancBase") (.sub (.var "d") (.lit 1)))))))))
     (Circ.forRange "j" (.lit 0) (.var "W")

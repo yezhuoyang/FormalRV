@@ -89,8 +89,8 @@ def relocMajBody (nE accBaseE addBaseE : GExpr) : Circ :=
     (Circ.ite (GPred.nonzero (.var "k"))
       (Circ.call "cuccaroMAJ"
         [.add addBaseE (.sub (.var "k") (.lit 1)), .add accBaseE (.var "k"),
-         .add addBaseE (.var "k")])
-      (Circ.call "cuccaroMAJ" [.add addBaseE nE, accBaseE, addBaseE]))
+         .add addBaseE (.var "k")] MapExpr.idM)
+      (Circ.call "cuccaroMAJ" [.add addBaseE nE, accBaseE, addBaseE] MapExpr.idM))
 
 /-- `relocUmaChainRev n accBase addBase` — descent HAND-ENCODED as `n-1-k` over a plain `forRange`.
 
@@ -103,13 +103,13 @@ def relocUmaBody (nE accBaseE addBaseE : GExpr) : Circ :=
       (Circ.call "cuccaroUMA"
         [.add addBaseE (.sub (.sub (.sub nE (.lit 1)) (.var "k")) (.lit 1)),
          .add accBaseE (.sub (.sub nE (.lit 1)) (.var "k")),
-         .add addBaseE (.sub (.sub nE (.lit 1)) (.var "k"))])
-      (Circ.call "cuccaroUMA" [.add addBaseE nE, accBaseE, addBaseE]))
+         .add addBaseE (.sub (.sub nE (.lit 1)) (.var "k"))] MapExpr.idM)
+      (Circ.call "cuccaroUMA" [.add addBaseE nE, accBaseE, addBaseE] MapExpr.idM))
 
 /-- `relocAdder n accBase addBase`. -/
 def relocAdderBody (nE accBaseE addBaseE : GExpr) : Circ :=
-  Circ.seq (Circ.call "relocMajChain" [nE, accBaseE, addBaseE])
-           (Circ.call "relocUmaChainRev" [nE, accBaseE, addBaseE])
+  Circ.seq (Circ.call "relocMajChain" [nE, accBaseE, addBaseE] MapExpr.idM)
+           (Circ.call "relocUmaChainRev" [nE, accBaseE, addBaseE] MapExpr.idM)
 
 /-! ### The INTERLEAVED Cuccaro family
 
@@ -132,7 +132,7 @@ def cuccaroMajChainBody (nE qE : GExpr) : Circ :=
     (Circ.call "cuccaroMAJ"
       [ .add qE (.mul (.lit 2) (.var "k"))
       , .add (.add qE (.mul (.lit 2) (.var "k"))) (.lit 1)
-      , .add (.add qE (.mul (.lit 2) (.var "k"))) (.lit 2) ])
+      , .add (.add qE (.mul (.lit 2) (.var "k"))) (.lit 2) ] MapExpr.idM)
 
 /-- `cuccaroUmaChainRev n q` — UMA on the same triples, DESCENDING `k` via `forRangeDown`. -/
 def cuccaroUmaChainRevBody (nE qE : GExpr) : Circ :=
@@ -140,51 +140,51 @@ def cuccaroUmaChainRevBody (nE qE : GExpr) : Circ :=
     (Circ.call "cuccaroUMA"
       [ .add qE (.mul (.lit 2) (.var "k"))
       , .add (.add qE (.mul (.lit 2) (.var "k"))) (.lit 1)
-      , .add (.add qE (.mul (.lit 2) (.var "k"))) (.lit 2) ])
+      , .add (.add qE (.mul (.lit 2) (.var "k"))) (.lit 2) ] MapExpr.idM)
 
 /-- `cuccaroAdder n q` — forward MAJ chain, then reverse UMA chain. -/
 def cuccaroAdderBody (nE qE : GExpr) : Circ :=
-  Circ.seq (Circ.call "cuccaroMajChain" [nE, qE])
-           (Circ.call "cuccaroUmaChainRev" [nE, qE])
+  Circ.seq (Circ.call "cuccaroMajChain" [nE, qE] MapExpr.idM)
+           (Circ.call "cuccaroUmaChainRev" [nE, qE] MapExpr.idM)
 
 /-- `accYSwapG bits aBase aStride yBase yStride` — three CX cascades transposing two registers. -/
 def accYSwapBody (bitsE aBaseE aStrideE yBaseE yStrideE : GExpr) : Circ :=
-  Circ.seq (Circ.call "cxCascade" [bitsE, aStrideE, aBaseE, yStrideE, yBaseE])
-    (Circ.seq (Circ.call "cxCascade" [bitsE, yStrideE, yBaseE, aStrideE, aBaseE])
-      (Circ.call "cxCascade" [bitsE, aStrideE, aBaseE, yStrideE, yBaseE]))
+  Circ.seq (Circ.call "cxCascade" [bitsE, aStrideE, aBaseE, yStrideE, yBaseE] MapExpr.idM)
+    (Circ.seq (Circ.call "cxCascade" [bitsE, yStrideE, yBaseE, aStrideE, aBaseE] MapExpr.idM)
+      (Circ.call "cxCascade" [bitsE, aStrideE, aBaseE, yStrideE, yBaseE] MapExpr.idM))
 
 /-- `addConstInto bits c accBase addBase` — load ; relocated add ; unload. -/
 def addConstIntoBody (bitsE cE accBaseE addBaseE : GExpr) : Circ :=
-  Circ.seq (Circ.call "cPrepConst" [addBaseE, cE, bitsE])
-    (Circ.seq (Circ.call "relocAdder" [bitsE, accBaseE, addBaseE])
-      (Circ.call "cPrepConst" [addBaseE, cE, bitsE]))
+  Circ.seq (Circ.call "cPrepConst" [addBaseE, cE, bitsE] MapExpr.idM)
+    (Circ.seq (Circ.call "relocAdder" [bitsE, accBaseE, addBaseE] MapExpr.idM)
+      (Circ.call "cPrepConst" [addBaseE, cE, bitsE] MapExpr.idM))
 
 /-- `ctrlAddConst bits c ctrlIdx accBase addBase` — the masked twin. -/
 def ctrlAddConstBody (bitsE cE ctrlIdxE accBaseE addBaseE : GExpr) : Circ :=
-  Circ.seq (Circ.call "cPrepMasked" [ctrlIdxE, addBaseE, cE, bitsE])
-    (Circ.seq (Circ.call "relocAdder" [bitsE, accBaseE, addBaseE])
-      (Circ.call "cPrepMasked" [ctrlIdxE, addBaseE, cE, bitsE]))
+  Circ.seq (Circ.call "cPrepMasked" [ctrlIdxE, addBaseE, cE, bitsE] MapExpr.idM)
+    (Circ.seq (Circ.call "relocAdder" [bitsE, accBaseE, addBaseE] MapExpr.idM)
+      (Circ.call "cPrepMasked" [ctrlIdxE, addBaseE, cE, bitsE] MapExpr.idM))
 
 /-- `mulAccConst bits c srcBase accBase addBase` — shift-and-add over the source bits. -/
 def mulAccConstBody (bitsE cE srcBaseE accBaseE addBaseE : GExpr) : Circ :=
   Circ.forRange "i" (.lit 0) bitsE
     (Circ.call "ctrlAddConst"
       [bitsE, .mod (.mul cE (.pow (.lit 2) (.var "i"))) (.pow (.lit 2) bitsE),
-       .add srcBaseE (.var "i"), accBaseE, addBaseE])
+       .add srcBaseE (.var "i"), accBaseE, addBaseE] MapExpr.idM)
 
 /-- `mulInPlaceConst bits c cinv regBase accBase addBase` — compute ; swap ; uncompute. -/
 def mulInPlaceBody (bitsE cE cinvE regBaseE accBaseE addBaseE : GExpr) : Circ :=
-  Circ.seq (Circ.call "mulAccConst" [bitsE, cE, regBaseE, accBaseE, addBaseE])
-    (Circ.seq (Circ.call "accYSwapG" [bitsE, regBaseE, .lit 1, accBaseE, .lit 1])
+  Circ.seq (Circ.call "mulAccConst" [bitsE, cE, regBaseE, accBaseE, addBaseE] MapExpr.idM)
+    (Circ.seq (Circ.call "accYSwapG" [bitsE, regBaseE, .lit 1, accBaseE, .lit 1] MapExpr.idM)
       (Circ.call "mulAccConst"
         [bitsE, .mod (.sub (.pow (.lit 2) bitsE) cinvE) (.pow (.lit 2) bitsE),
-         regBaseE, accBaseE, addBaseE]))
+         regBaseE, accBaseE, addBaseE] MapExpr.idM))
 
 /-- `cosetPrepFromZero bits cm N Ninv k regBase accBase addBase` — the arm's capstone gadget. -/
 def cosetPrepBody (bitsE cmE nE ninvE kE regBaseE accBaseE addBaseE : GExpr) : Circ :=
-  Circ.seq (Circ.call "hadamards" [regBaseE, cmE])
-    (Circ.seq (Circ.call "mulInPlaceConst" [bitsE, nE, ninvE, regBaseE, accBaseE, addBaseE])
-      (Circ.call "addConstInto" [bitsE, kE, regBaseE, addBaseE]))
+  Circ.seq (Circ.call "hadamards" [regBaseE, cmE] MapExpr.idM)
+    (Circ.seq (Circ.call "mulInPlaceConst" [bitsE, nE, ninvE, regBaseE, accBaseE, addBaseE] MapExpr.idM)
+      (Circ.call "addConstInto" [bitsE, kE, regBaseE, addBaseE] MapExpr.idM))
 
 /-! ## §3. ★ THE ANCHORS — each body, at the bare parameter names, IS the frozen library's entry
 
@@ -343,7 +343,7 @@ theorem cuccaroMajChainBody_is_not_plain_forRange (nE qE : GExpr) :
           (Circ.call "cuccaroMAJ"
             [ .add qE (.mul (.lit 2) (.var "k"))
             , .add (.add qE (.mul (.lit 2) (.var "k"))) (.lit 1)
-            , .add (.add qE (.mul (.lit 2) (.var "k"))) (.lit 2) ]) :=
+            , .add (.add qE (.mul (.lit 2) (.var "k"))) (.lit 2) ] MapExpr.idM) :=
   fun h => Circ.noConfusion h
 
 theorem cuccaroUmaChainRevBody_is_not_plain_forRange (nE qE : GExpr) :
@@ -352,7 +352,7 @@ theorem cuccaroUmaChainRevBody_is_not_plain_forRange (nE qE : GExpr) :
           (Circ.call "cuccaroUMA"
             [ .add qE (.mul (.lit 2) (.var "k"))
             , .add (.add qE (.mul (.lit 2) (.var "k"))) (.lit 1)
-            , .add (.add qE (.mul (.lit 2) (.var "k"))) (.lit 2) ]) :=
+            , .add (.add qE (.mul (.lit 2) (.var "k"))) (.lit 2) ] MapExpr.idM) :=
   fun h => Circ.noConfusion h
 
 /-- …and the two chains are not each other's loop shape: the MAJ chain is head-first, the UMA chain

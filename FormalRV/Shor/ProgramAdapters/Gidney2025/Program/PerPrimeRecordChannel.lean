@@ -329,9 +329,9 @@ nothing.  ⚠ The two refusals below are the ones that BITE on this program: a `
 
 theorem dFragR_still_refuses_at_loop_scale :
     dFragR (Circ.forRangeH "i" (GExpr.lit 0) (GExpr.lit 4) (Circ.X (GExpr.lit 0))) = false
-    ∧ dFragR (Circ.call "gOnePrime" [GExpr.lit 0]) = false
+    ∧ dFragR (Circ.call "gOnePrime" [GExpr.lit 0] MapExpr.idM) = false
     ∧ dFragR (Circ.forRange "i" (GExpr.lit 0) (GExpr.lit 4)
-        (Circ.call "gLoop3" [GExpr.lit 0])) = false
+        (Circ.call "gLoop3" [GExpr.lit 0] MapExpr.idM)) = false
     ∧ dFragR (Circ.forRangeDown "t" (GExpr.lit 4) (Circ.H (GExpr.lit 0))) = false :=
   ⟨rfl, rfl, rfl, rfl⟩
 

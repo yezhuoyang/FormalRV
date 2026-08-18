@@ -116,6 +116,7 @@ open FormalRV.Shor.Program.GE2021IdealQFT
   (ge2021IdealQFTFullShor ge2021IdealQFTFullShorInst idealEnv idealEnvG)
 open FormalRV.Shor.ProgramAdapters.CircBaseComMeasFragment
   (measFree measFreeB flattenU measFree_collapses measFree_of_measFreeB)
+open FormalRV.Shor.ProgramAdapters.CircBaseComBridge (lowerReady lowerReady_sound)
 open FormalRV.Shor.ProgramAdapters.SignedTopLevel (comOps)
 
 set_option autoImplicit false
@@ -399,6 +400,127 @@ theorem loweringIsAGateChannel_seq_inv {aenv : ArrEnv} {env : VarEnv} {dim off :
   obtain ⟨g1, g2, e1, e2⟩ := gateCom_useq_inv e
   exact ⟨⟨g1, by rw [hx, e1]⟩, ⟨g2, by rw [hy, e2]⟩⟩
 
+/-! ### §2a. ⚠★★★★★★ THE SOURCE-SIDE MEASUREMENT MARKER — how a 27661-NODE STAGE IS REACHED
+WITHOUT A WHOLE-STAGE KERNEL REDUCTION
+
+`Option.map measFreeB (c.toBaseCom …) = some false` is not short-circuitable: the `Option.map`
+forces `toBaseCom` to whnf `some _`, and `toBaseCom (.seq a b)` matches on BOTH halves, so proving
+it by `rfl` visits every node of `c` and builds the whole `BaseCom`.  After the `numWinMul`
+parameter split that is 27661 of the instantiated program's 30674 `Circ` nodes for stage (4) alone,
+and the `rfl` dies with `(kernel) excessive memory consumption detected` inside this module.
+
+⚠ MEASURED, not inferred (2026-08-13, three separate runs):
+
+* at the DEFAULT 200000 heartbeats the ELABORATOR times out at `whnf`;
+* at `maxHeartbeats 2000000`, IN THIS FILE, `-M 8000`: `(kernel) excessive memory consumption
+  detected` — so the budget was never the binding constraint;
+* the SAME `rfl`, at `maxHeartbeats 4000000`, ALONE IN A FRESH PROCESS (`lake env lean -M 8000` on
+  a file containing only it): **EXIT 0, 91 s wall including imports**.
+
+⇒ It is a CAPACITY wall, not a budget wall, and a bigger number is not the repair — the same
+diagnosis `Semantics.lean:67-85` records for its whole-program reductions.
+
+The repair is the same shape as `Semantics.lean` §2.0 — factor the one expensive reduction into
+parts the kernel can afford, changing NO statement:
+
+* `lowerReady` supplies "it lowers" WITHOUT evaluating `toBaseCom` at all, and this module does not
+  even pay for that: `Semantics.idealStage5_sane` already proved it, per stage, for the SAME term;
+* `hasMeasNode` supplies "and it measures" by a SHORT-CIRCUITING `Bool` traversal that stops at the
+  first `.measure`/`.cif` node in program order;
+* `measFreeB_eq_false_of_hasMeasNode` glues them, by structural induction at ABSTRACT circuits.
+
+⚠ NOTHING IS WEAKENED.  `modexpStage_lowering_is_not_measFree` keeps its exact statement — one
+equation that still asserts BOTH that the stage lowers (V1: no `Com.cskip` default anywhere) and
+that its channel carries a `Com.meas`. -/
+
+/-- "This circuit has a MEASUREMENT NODE that `toBaseCom` must turn into a `Com.meas`."
+
+⚠ DELIBERATELY CONSERVATIVE, and that is what makes it usable.  It descends ONLY through `.seq` and
+`.embed` — the two constructors `toBaseCom` sends to a transparent `Com.useq` / offset shift — and
+is `false` on `.ctrl`, `.ite` and all three loop formers even when their bodies measure.  So it can
+never fire on a node `toBaseCom` would swallow (a `.ctrl` body goes through `toGate?` into ONE
+`Com.embedU`) nor on a ZERO-TRIP loop, which is this repo's standard vacuity trap
+(`rots? = some []`).  Being conservative it is one-directional: `= true` is a certificate, `= false`
+is not a refutation. -/
+def hasMeasNode : Circ → Bool
+  | .measure _ _ => true
+  | .cif _ _     => true
+  | .seq a b     => hasMeasNode a || hasMeasNode b
+  | .embed _ b   => hasMeasNode b
+  | _            => false
+
+/-- **★★★★★★ THE TRANSFER, AT ABSTRACT CIRCUITS.**  A measurement node in the SOURCE forces the
+lowered channel to be non-measurement-free — at every `dim`, `aenv`, `env` and `off`.
+
+Structural induction over all eighteen `Circ` constructors; no program is evaluated, so this costs
+the kernel nothing at shipped scale.  The `.seq` case is where the work is: `measFreeB` of a
+`Com.useq` is the `&&` of its halves, and the induction hypothesis kills whichever half the marker
+fired on. -/
+theorem measFreeB_eq_false_of_hasMeasNode {dim : Nat} (aenv : ArrEnv) :
+    ∀ (c : Circ) (env : VarEnv) (off : Nat) (b : BaseCom dim),
+      hasMeasNode c = true → c.toBaseCom aenv dim env off = some b → measFreeB b = false := by
+  intro c
+  induction c with
+  | skip => intro _ _ _ h _; exact absurd h (by simp [hasMeasNode])
+  | X _ => intro _ _ _ h _; exact absurd h (by simp [hasMeasNode])
+  | CX _ _ => intro _ _ _ h _; exact absurd h (by simp [hasMeasNode])
+  | CCX _ _ _ => intro _ _ _ h _; exact absurd h (by simp [hasMeasNode])
+  | H _ => intro _ _ _ h _; exact absurd h (by simp [hasMeasNode])
+  | Rz _ _ => intro _ _ _ h _; exact absurd h (by simp [hasMeasNode])
+  | measure q cc =>
+      intro env off b _ hb
+      have h0 : (Circ.measure q cc).toBaseCom aenv dim env off
+          = some (Com.meas (off + q.eval env aenv) Com.cskip Com.cskip) := rfl
+      rw [h0] at hb
+      rw [← Option.some.inj hb]
+      rfl
+  | cif cc body _ =>
+      intro env off b _ hb
+      have h0 : (Circ.cif cc body).toBaseCom aenv dim env off
+          = (match body.toBaseCom aenv dim env off with
+             | some b' => some (Com.meas (off + cc.eval env aenv) b' Com.cskip)
+             | none    => none) := rfl
+      rw [h0] at hb
+      cases hbody : body.toBaseCom aenv dim env off with
+      | none => rw [hbody] at hb; exact absurd hb (by simp)
+      | some b' =>
+          rw [hbody] at hb
+          rw [← Option.some.inj hb]
+          rfl
+  | prim _ _ => intro _ _ _ h _; exact absurd h (by simp [hasMeasNode])
+  | call _ _ => intro _ _ _ h _; exact absurd h (by simp [hasMeasNode])
+  | ctrl _ _ _ => intro _ _ _ h _; exact absurd h (by simp [hasMeasNode])
+  | embed o body ih =>
+      intro env off b h hb
+      have h0 : (Circ.embed o body).toBaseCom aenv dim env off
+          = body.toBaseCom aenv dim env (off + o.eval env aenv) := rfl
+      rw [h0] at hb
+      exact ih env (off + o.eval env aenv) b (by simpa [hasMeasNode] using h) hb
+  | ite _ _ _ _ _ => intro _ _ _ h _; exact absurd h (by simp [hasMeasNode])
+  | seq a b iha ihb =>
+      intro env off c0 h hc
+      obtain ⟨x, y, ha, hb, rfl⟩ := seq_lower_inv hc
+      have hsplit : hasMeasNode a = true ∨ hasMeasNode b = true := by
+        have hor : (hasMeasNode a || hasMeasNode b) = true := by simpa [hasMeasNode] using h
+        exact Bool.or_eq_true_iff.mp hor
+      show (measFreeB x && measFreeB y) = false
+      rcases hsplit with h1 | h1
+      · rw [iha env off x h1 ha]; rfl
+      · rw [ihb env off y h1 hb]; exact Bool.and_false _
+  | forRange _ _ _ _ _ => intro _ _ _ h _; exact absurd h (by simp [hasMeasNode])
+  | forRangeH _ _ _ _ _ => intro _ _ _ h _; exact absurd h (by simp [hasMeasNode])
+  | forRangeDown _ _ _ _ => intro _ _ _ h _; exact absurd h (by simp [hasMeasNode])
+  | inv _ _ => intro _ _ _ h _; exact absurd h (by simp [hasMeasNode])
+
+/-- ⚠★★★★★ **THE MARKER IS NOT CONSTANTLY TRUE — the attributable negative control.**
+
+`hasMeasNode` is `false` on a genuinely composite, genuinely non-trivial circuit: the two-gate
+reversible program of `loweringIsAGateChannel_holds_for_a_reversible_program`.  A marker that fired
+everywhere would make `modexpStage_has_a_measure_node` content-free.  The SHIPPED-scale companion
+is `idealQFTStage_has_no_measure_node` (§4c). -/
+theorem hasMeasNode_is_false_on_a_reversible_program (a b c : GExpr) :
+    hasMeasNode (Circ.seq (Circ.X a) (Circ.CX b c)) = false := rfl
+
 /-- **THE SOURCE-SIDE AXIS MARKER.**  `true` iff every gate PRIMITIVE the program mentions is one
 `Gate` has: `skip`/`X`/`CX`/`CCX` (and the structural formers, plus `measure`/`cif`).
 
@@ -423,7 +545,7 @@ def gatePrimitivesOnlyB : Circ → Bool
   | .measure _ _          => true
   | .cif _ b              => gatePrimitivesOnlyB b
   | .prim _ _             => false
-  | .call _ _             => false
+  | .call _ _ _             => false
   | .ctrl _ b             => gatePrimitivesOnlyB b
   | .embed _ b            => gatePrimitivesOnlyB b
   | .ite _ a b            => gatePrimitivesOnlyB a && gatePrimitivesOnlyB b
@@ -438,6 +560,10 @@ def gatePrimitivesOnlyB : Circ → Bool
 #verify_clean FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.PhysFactorScope.seq_lower_inv
 #verify_clean
   FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.PhysFactorScope.loweringIsAGateChannel_seq_inv
+#verify_clean
+  FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.PhysFactorScope.measFreeB_eq_false_of_hasMeasNode
+#verify_clean
+  FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.PhysFactorScope.hasMeasNode_is_false_on_a_reversible_program
 
 /-! ## §3. ★★★★★★ THE TWO AXES, SEPARATED AT MINIMAL SCALE
 
@@ -584,13 +710,36 @@ does occupy the slot `P_phys` fills with a `Gate`.  But it FAILS the QFT-axis-ab
 (`modexpStage_has_a_non_gate_primitive`), so it certifies nothing about which axis is responsible.
 §4b and §4c do. -/
 
-/-- The program's stage-(4) call, transcribed from `GE2021IdealQFT.lean:226-229`. -/
+/-- The program's stage-(4) call, transcribed from `GE2021IdealQFT.lean:229-232`.
+
+⚠ **EIGHTEEN ARGUMENTS.**  `gModExpIdealLoaded`'s parameter list is
+`["wExp","wMul","W","bits","gSep","pieceLen","pBase","wBase","addrZone","expWire","recBase",
+"numMults","numWin","numWinMul","tSize","ctrl","cb","nA"]` (`GE2021IdealQFT.lean:185-186`), and
+`numWinMul` — the 2026-08-13 window-parameter SPLIT that drives the RUNWAY chain — sits BETWEEN
+`numWin` and `tSize`.  A revision of this module transcribed the call with SEVENTEEN arguments,
+omitting exactly that one.  `GadgetDef.params.zip args` TRUNCATES rather than errors
+(`GateLang.lean`), so the omission does not fail loudly at the call: it silently re-binds the
+remaining five parameters one slot to the left (`numWinMul := tSize`, `tSize := ctrl`,
+`ctrl := cb`, `cb := nA`, `nA` unbound).  What DID fail was the anchor `rfl` below, and the two
+whole-stage reductions after it, by heartbeat timeout — see the module's git history.
+
+⇒ The list is written out in full here so it is readable in place, and
+`modexpStageCall_is_the_shared_ideal_modexp` pins it to `QFTSwap.idealModExp` by `rfl` so it can
+never drift from the definition `Semantics.idealStage5` uses. -/
 def modexpStageCall : Circ :=
   Circ.call "gModExpIdealLoaded"
     [ GExpr.var "wExp", GExpr.var "wMul", GExpr.var "W", GExpr.var "bits", GExpr.var "gSep"
     , GExpr.var "pieceLen", GExpr.var "pBase", GExpr.var "wBase", GExpr.var "addrZone"
     , GExpr.var "expWire", GExpr.var "recBase", GExpr.var "numMults", GExpr.var "numWin"
-    , GExpr.var "tSize", GExpr.var "ctrl", GExpr.var "cb", GExpr.var "nA" ]
+    , GExpr.var "numWinMul", GExpr.var "tSize", GExpr.var "ctrl", GExpr.var "cb"
+    , GExpr.var "nA" ] MapExpr.idM
+
+/-- ★★★★★ **THE ANTI-DRIFT ANCHOR (V5), AT ZERO KERNEL COST.**  This module's transcription is the
+SAME TERM as `QFTSwap.idealModExp`, which `Semantics.idealStage5` is defined to be.  So the three
+modules cannot disagree about stage (4)'s argument list: a re-split of the window parameters that
+touches one of them breaks this `rfl`. -/
+theorem modexpStageCall_is_the_shared_ideal_modexp :
+    modexpStageCall = FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.QFTSwap.idealModExp := rfl
 
 /-- ★ **THE TRANSCRIPTION, CHECKED AGAINST THE FROZEN (UNINSTANTIATED) PROGRAM.** -/
 theorem modexpStageCall_is_stage_four :
@@ -598,6 +747,23 @@ theorem modexpStageCall_is_stage_four :
       ge2021IdealQFTFullShor
         = Circ.seq p1 (Circ.seq p2 (Circ.seq p3 (Circ.seq p4 (Circ.seq modexpStageCall tail)))) :=
   ⟨_, _, _, _, _, rfl⟩
+
+/-! ⚠★★★★★ **THE GATE-4 ARITY PROBES — AN `#eval`/`#guard` COLUMN, NOT A PROOF COLUMN.**
+
+`#guard` runs Lean's UNTRUSTED compiled evaluator and creates no declaration; it is invisible to
+`#verify_clean`.  It is here because it catches the ONE failure mode the `rfl`s above catch only
+expensively: `GadgetDef.params.zip args` TRUNCATES, so a short argument list re-binds the tail of
+the parameter list one slot to the left instead of failing.  MEASURED on the 17-argument list that
+used to be here: the pairing became `("numWinMul","tSize"), ("tSize","ctrl"), ("ctrl","cb"),
+("cb","nA")` with the 18th parameter `nA` dropped entirely — and `Circ.callsWellFormed` reports
+`false` on it, which is exactly the check this module never ran on its own transcription.
+
+⇒ These three lines make that impossible to land silently again. -/
+
+#guard modexpStageCall.callsWellFormed idealEnv
+#guard (match idealEnv.find "gModExpIdealLoaded", modexpStageCall with
+        | some d, .call _ a _ => d.params.length == a.length
+        | _, _ => false)
 
 /-- The modexp stage AS THE SHIPPED PROGRAM INSTANTIATES IT.  `Circ.instantiate` decrements fuel at
 every `.seq`, and stage (4) sits five `.seq` levels down from `60000`, hence `59995`. -/
@@ -612,12 +778,46 @@ theorem idealQFTInst_reaches_the_modexp_stage :
         = Circ.seq p1 (Circ.seq p2 (Circ.seq p3 (Circ.seq p4 (Circ.seq modexpStageInst tail)))) :=
   ⟨_, _, _, _, _, rfl⟩
 
+/-- ★ **THE STAGE LOWERS — AT NO KERNEL COST IN THIS MODULE.**
+
+`Semantics.idealStage5_sane` is the per-stage `lowerReady && !hasCall && classicalOK` reduction for
+`Circ.instantiate idealEnv arrs 59995 idealEnvG Semantics.idealStage5`, and `idealStage5` IS
+`QFTSwap.idealModExp` IS `modexpStageCall`
+(`modexpStageCall_is_the_shared_ideal_modexp`) — so the term is literally the same one and the
+`lowerReady` projection transfers by `rfl` on the definitions, without re-reducing the stage. -/
+theorem modexpStage_lowerReady : lowerReady modexpStageInst = true :=
+  ((FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.Semantics.sane_iff _).mp
+    FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.Semantics.idealStage5_sane).1
+
+/-- ★★★★★ **AND IT MEASURES — by a SHORT-CIRCUITING traversal, not a whole-stage reduction.**
+
+`hasMeasNode` stops at the first `.measure`/`.cif` node in program order, so the kernel visits a
+prefix of the stage rather than all 27661 nodes.  ⚠ This is a certificate, not a shape test: the
+marker never descends into `.ctrl`, `.ite` or any loop former, so it cannot fire on a node
+`toBaseCom` would swallow into one `Com.embedU`, nor on a zero-trip loop. -/
+theorem modexpStage_has_a_measure_node : hasMeasNode modexpStageInst = true := rfl
+
 /-- **THE MODEXP STAGE'S LOWERING CARRIES A `Com.meas`.**
 
 `.map measFreeB = some false` — one equation stating BOTH that the stage lowers (so this is not a
-theorem about `Com.cskip`, V1) and that its channel is not measurement-free. -/
+theorem about `Com.cskip`, V1) and that its channel is not measurement-free.
+
+⚠ PROOF ROUTE CHANGED 2026-08-13, STATEMENT UNCHANGED.  This used to be one `rfl`.  After the
+`numWinMul` parameter split that `rfl` is a 27661-node whole-stage reduction which dies with
+`(kernel) excessive memory consumption detected` in this module (MEASURED; the same `rfl` still
+succeeds ALONE IN A FRESH PROCESS in 91 s, so it is a capacity wall and a bigger heartbeat budget
+is the wrong repair — see §2a).  It is now composed from `modexpStage_lowerReady` (free) and
+`modexpStage_has_a_measure_node` (a short-circuiting prefix traversal) through
+`measFreeB_eq_false_of_hasMeasNode`. -/
 theorem modexpStage_lowering_is_not_measFree (dim off : Nat) :
-    ((modexpStageInst.toBaseCom arrs dim idealEnvG off).map measFreeB) = some false := rfl
+    ((modexpStageInst.toBaseCom arrs dim idealEnvG off).map measFreeB) = some false := by
+  obtain ⟨b, hb⟩ :=
+    Option.isSome_iff_exists.mp
+      (lowerReady_sound dim arrs _ modexpStage_lowerReady idealEnvG off)
+  rw [hb, Option.map_some]
+  exact congrArg some
+    (measFreeB_eq_false_of_hasMeasNode arrs modexpStageInst idealEnvG off b
+      modexpStage_has_a_measure_node hb)
 
 /-- ⚠★★★★★★ **THE LOST ATTRIBUTION, AS A THEOREM.**  Stage (4) FAILS the QFT-axis-absence marker.
 
@@ -670,9 +870,15 @@ theorem idealPhysInst_lowering_map_is_not_measFree (dim off : Nat) :
   exact congrArg some (idealPhysInst_lowering_is_not_measFree off c hc)
 
 #verify_clean
+  FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.PhysFactorScope.modexpStageCall_is_the_shared_ideal_modexp
+#verify_clean
   FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.PhysFactorScope.modexpStageCall_is_stage_four
 #verify_clean
   FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.PhysFactorScope.idealQFTInst_reaches_the_modexp_stage
+#verify_clean
+  FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.PhysFactorScope.modexpStage_lowerReady
+#verify_clean
+  FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.PhysFactorScope.modexpStage_has_a_measure_node
 #verify_clean
   FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.PhysFactorScope.modexpStage_lowering_is_not_measFree
 #verify_clean
@@ -698,7 +904,7 @@ would be `none`, not `some false`) and that it measures. -/
 /-- GE2021's measured √-unlookup release at `k = 2`, resolved through `idealEnv.find`. -/
 noncomputable def powerProductReleaseInst : Circ :=
   Circ.instantiate idealEnv arrs 40 idealEnvG
-    (Circ.call "powerProductRelease" [GExpr.lit 2, GExpr.lit 0, GExpr.lit 8])
+    (Circ.call "powerProductRelease" [GExpr.lit 2, GExpr.lit 0, GExpr.lit 8] MapExpr.idM)
 
 /-- **★★★★★ THE NAMED GADGET MEASURES.**  `some false` — so it resolves (no residual `.call`), it
 lowers, and its channel carries a `Com.meas`. -/
@@ -713,7 +919,7 @@ channel.
 ⇒ §4a′'s witness is attributable to a NON-EMPTY range, not to the gadget's name. -/
 theorem powerProductRelease_at_k_one_is_measFree (dim off : Nat) :
     (((Circ.instantiate idealEnv arrs 40 idealEnvG
-        (Circ.call "powerProductRelease" [GExpr.lit 1, GExpr.lit 0, GExpr.lit 8])).toBaseCom
+        (Circ.call "powerProductRelease" [GExpr.lit 1, GExpr.lit 0, GExpr.lit 8] MapExpr.idM)).toBaseCom
       arrs dim idealEnvG off).map measFreeB) = some true := rfl
 
 #verify_clean
@@ -735,7 +941,7 @@ fuel. -/
 noncomputable def expReadStageInst : Circ :=
   Circ.instantiate idealEnv arrs 59993 idealEnvG
     (Circ.call "gExpAllMeasure"
-      [ GExpr.var "wExp", GExpr.var "expWire", GExpr.var "recBase", GExpr.var "numMults" ])
+      [ GExpr.var "wExp", GExpr.var "expWire", GExpr.var "recBase", GExpr.var "numMults" ] MapExpr.idM)
 
 /-- The anchor for stage (6) — seven `.seq` levels down. -/
 theorem idealQFTInst_reaches_the_exponent_read :
@@ -789,7 +995,7 @@ untouched by §4c. -/
 /-- Stage (5): the coherent inverse QFT call (`GE2021IdealQFT.lean:231`). -/
 def idealQFTStageCall : Circ :=
   Circ.call "gIdealIQFT"
-    [ GExpr.var "wExp", GExpr.var "expWire", GExpr.var "numMults", GExpr.var "nA" ]
+    [ GExpr.var "wExp", GExpr.var "expWire", GExpr.var "numMults", GExpr.var "nA" ] MapExpr.idM
 
 /-- ★ The same uninstantiated transcription check as for stage (4). -/
 theorem idealQFTStageCall_is_stage_five :
@@ -798,6 +1004,12 @@ theorem idealQFTStageCall_is_stage_five :
         = Circ.seq p1 (Circ.seq p2 (Circ.seq p3 (Circ.seq p4 (Circ.seq p5
             (Circ.seq idealQFTStageCall tail))))) :=
   ⟨_, _, _, _, _, _, rfl⟩
+
+-- ⚠ the same untrusted arity probe for stage (5); `gIdealIQFT` takes FOUR parameters.
+#guard idealQFTStageCall.callsWellFormed idealEnv
+#guard (match idealEnv.find "gIdealIQFT", idealQFTStageCall with
+        | some d, .call _ a _ => d.params.length == a.length
+        | _, _ => false)
 
 /-- Stage (5) at its shipped fuel. -/
 noncomputable def idealQFTStageInst : Circ :=
@@ -836,6 +1048,17 @@ theorem idealQFTStage_lowering_has_thirteen_ops (dim off : Nat) :
 /-- The stage carries `Circ.H`/`Circ.Rz` nodes — the source-side marker of the QFT axis. -/
 theorem idealQFTStage_has_a_non_gate_primitive :
     gatePrimitivesOnlyB idealQFTStageInst = false := rfl
+
+/-- ⚠★★★★★ **THE SHIPPED-SCALE NEGATIVE CONTROL FOR §2a's MARKER, AND IT FIRES.**
+
+`hasMeasNode` is `false` on stage (5) — a SHIPPED, 13-operation, non-degenerate stage of the same
+program, resolved through the same `idealEnv` at the same `idealEnvG`.  So
+`modexpStage_has_a_measure_node` is a real discrimination between two stages of one program and not
+a marker that is true of everything `Circ.instantiate` produces.
+
+⇒ Read together with `idealQFTStage_lowering_is_measFree`: the marker agrees with the semantic
+predicate on the stage where the semantic predicate is affordable to compute. -/
+theorem idealQFTStage_has_no_measure_node : hasMeasNode idealQFTStageInst = false := rfl
 
 /-- **★★★★★★ THE BARE HADAMARD, LOCATED IN THE SHIPPED LOWERING.**
 
@@ -880,6 +1103,8 @@ theorem idealQFTStage_collapses {dim : Nat} (hd : 0 < dim) (off : Nat) (c : Base
   FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.PhysFactorScope.idealQFTStage_lowering_has_thirteen_ops
 #verify_clean
   FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.PhysFactorScope.idealQFTStage_has_a_non_gate_primitive
+#verify_clean
+  FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.PhysFactorScope.idealQFTStage_has_no_measure_node
 #verify_clean
   FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.PhysFactorScope.idealQFTStage_lowering_hasH
 #verify_clean

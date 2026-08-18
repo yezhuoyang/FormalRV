@@ -111,7 +111,7 @@ def shorPrefix : Circ :=
             (call "modMulMCP"
               [ var "bits", var "N"
               , mod (pow (var "a")    (pow (lit 2) revIdx)) (var "N")
-              , mod (pow (var "ainv") (pow (lit 2) revIdx)) (var "N") ])))
+              , mod (pow (var "ainv") (pow (lit 2) revIdx)) (var "N") ] MapExpr.idM)))
     ⨾ prim "QFTinv" [var "m"]
 
 /-- The split of the FROZEN program is exactly `shorPrefix` plus a `measure_phase` on `m`. -/
@@ -149,7 +149,7 @@ noncomputable def denoteU (env : List (String × Nat)) (mv jv : String) (bitsE :
   | .forRange jv' (.lit 0) (.var mv')
       (.ctrl (.var jv1)
         (.embed (.var mv1)
-          (.call "modMulMCP" [bE, nE, aArg, ainvArg]))) =>
+          (.call "modMulMCP" [bE, nE, aArg, ainvArg] _))) =>
       if jv' = jv ∧ jv1 = jv ∧ mv' = mv ∧ mv1 = mv ∧ bE = bitsE then
         some (FormalRV.Framework.BaseUCom.npar ((GExpr.var mv).eval env) (fun i =>
           FormalRV.Framework.BaseUCom.control i
@@ -385,7 +385,7 @@ theorem denoteU_loop_lo_nonzero (cfg : ShorCfg) :
               (call "modMulMCP"
                 [ var "bits", var "N"
                 , mod (pow (var "a")    (pow (lit 2) revIdx)) (var "N")
-                , mod (pow (var "ainv") (pow (lit 2) revIdx)) (var "N") ])))) = none := rfl
+                , mod (pow (var "ainv") (pow (lit 2) revIdx)) (var "N") ] MapExpr.idM)))) = none := rfl
 
 /-- A loop whose body is controlled by a qubit OTHER than the loop index denotes nothing. -/
 theorem denoteU_wrong_control (cfg : ShorCfg) :
@@ -396,7 +396,7 @@ theorem denoteU_wrong_control (cfg : ShorCfg) :
               (call "modMulMCP"
                 [ var "bits", var "N"
                 , mod (pow (var "a")    (pow (lit 2) revIdx)) (var "N")
-                , mod (pow (var "ainv") (pow (lit 2) revIdx)) (var "N") ])))) = none := rfl
+                , mod (pow (var "ainv") (pow (lit 2) revIdx)) (var "N") ] MapExpr.idM)))) = none := rfl
 
 /-- A loop whose oracle is embedded at the WRONG offset denotes nothing (the data register must
     start immediately above the precision register). -/
@@ -408,7 +408,7 @@ theorem denoteU_wrong_offset (cfg : ShorCfg) :
               (call "modMulMCP"
                 [ var "bits", var "N"
                 , mod (pow (var "a")    (pow (lit 2) revIdx)) (var "N")
-                , mod (pow (var "ainv") (pow (lit 2) revIdx)) (var "N") ])))) = none := rfl
+                , mod (pow (var "ainv") (pow (lit 2) revIdx)) (var "N") ] MapExpr.idM)))) = none := rfl
 
 /-- **The EXPONENT is read from the text, not hard-coded.** Feed the loop the MSB-first exponent
     `2^j` instead of the frozen `2^(m-1-j)` and the denotation hands stage `i` the oracle
@@ -424,7 +424,7 @@ theorem denoteU_msb_exponent_reads_the_text (cfg : ShorCfg) :
               (call "modMulMCP"
                 [ var "bits", var "N"
                 , mod (pow (var "a")    (pow (lit 2) (var "j"))) (var "N")
-                , mod (pow (var "ainv") (pow (lit 2) (var "j"))) (var "N") ]))))
+                , mod (pow (var "ainv") (pow (lit 2) (var "j"))) (var "N") ] MapExpr.idM))))
       = some (FormalRV.Framework.BaseUCom.npar cfg.m (fun i =>
                 FormalRV.Framework.BaseUCom.control i
                   (map_qubits (fun q => cfg.m + q)
@@ -442,7 +442,7 @@ theorem denoteU_swapped_stages (cfg : ShorCfg) :
                   (call "modMulMCP"
                     [ var "bits", var "N"
                     , mod (pow (var "a")    (pow (lit 2) revIdx)) (var "N")
-                    , mod (pow (var "ainv") (pow (lit 2) revIdx)) (var "N") ])))
+                    , mod (pow (var "ainv") (pow (lit 2) revIdx)) (var "N") ] MapExpr.idM)))
           ⨾ prim "npar_H" [var "m"])
       = some (FormalRV.Framework.UCom.seq (FormalRV.Framework.BaseUCom.QFTinv cfg.m)
                 (FormalRV.Framework.UCom.seq

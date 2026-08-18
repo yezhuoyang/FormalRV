@@ -197,9 +197,9 @@ These pin both directions. -/
     property that makes these triples safe to compose. -/
 theorem call_has_no_triple (dim off : Nat) (env : VarEnv) (aenv : ArrEnv)
     (n : String) (args : List GExpr) :
-    ¬ HTriple dim off env aenv (fun _ => True) (Circ.call n args) (fun _ => True) := by
+    ¬ HTriple dim off env aenv (fun _ => True) (Circ.call n args MapExpr.idM) (fun _ => True) := by
   rintro ⟨C, hC, -⟩
-  rw [show Circ.toBaseCom aenv dim (Circ.call n args) env off = none from rfl] at hC
+  rw [show Circ.toBaseCom aenv dim (Circ.call n args MapExpr.idM) env off = none from rfl] at hC
   simp at hC
 
 /-- ★ …and `.inv` likewise, so the discipline is not specific to `call`. -/

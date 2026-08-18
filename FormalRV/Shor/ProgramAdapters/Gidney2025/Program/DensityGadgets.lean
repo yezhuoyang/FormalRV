@@ -172,7 +172,7 @@ bookkeeping around what this computes.
 (`DecideWitnesses/ForwardInvariant.lean:59`). -/
 
 /-- The inlined forward sweep, as the caller invokes it. -/
-def fwdInlined : Circ := Circ.expand envD 3 (Circ.call "gidneyForward" [GExpr.var "n"])
+def fwdInlined : Circ := Circ.expand envD 3 (Circ.call "gidneyForward" [GExpr.var "n"] MapExpr.idM)
 
 theorem fwd_slFwd : slFwd fwdInlined = true := rfl
 
@@ -219,7 +219,7 @@ theorem gidneyForward_channel_computes_carries (dim : Nat) (hd : 0 < dim)
       have h := gidneyForward_call_action n hn []
         (FormalRV.BQAlgo.adder_input_F n a b, fun _ => false)
       rw [FormalRV.Contract.CircIR.denote_eq_applyNat
-        (Circ.expand envD 3 (Circ.call "gidneyForward" [GExpr.var "n"]))
+        (Circ.expand envD 3 (Circ.call "gidneyForward" [GExpr.var "n"] MapExpr.idM))
         fwd_classicalFree [("n", n)]
         (FormalRV.BQAlgo.adder_input_F n a b, fun _ => false)] at h
       exact h

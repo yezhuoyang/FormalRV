@@ -896,7 +896,8 @@ formal dimension-mismatch theorem.
       adder "skeleton" + T-count theorems. No semantic correctness
       proved for the n-bit adder.
     * `BQAlgo/CuccaroCorrectness.lean` only proves single-cell
-      semantic correctness (MAJ_then_UMA_writes_sum etc.) — no n-bit
+      semantic correctness (`cuccaro_UMA_undo_MAJ_b` etc.; the older
+      `MAJ_then_UMA_writes_sum` form was reaped 2026-08-13) — no n-bit
       adder semantics, no modular reduction, no modular multiplier.
   **Verdict**: no existing exact-budget skeleton can be completed
   in one tick.

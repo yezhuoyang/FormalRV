@@ -109,12 +109,23 @@ theorem grades_are_distinct :
 /-- **⚠★★★★★★ THE `List String` LEDGER COULD NOT EXPRESS THIS.**
 
 `ledgerCovered8` is a list of names.  Membership in it is the same proposition whatever the strength
-of the theorem behind the name — which is why 14 diagonal entries sat beside 6 arithmetic ones,
-indistinguishably, until `SignedLedgerAudit` classified them BY HAND.
+of the theorem behind the name — which is why 10 diagonal entries sit beside 6 arithmetic ones,
+indistinguishably, until `SignedLedgerAudit` classifies them BY HAND.
+
+⚠⚠ AND THE 2026-08-13 WITHDRAWAL MADE THE POINT SHARPER, NOT WEAKER: when the L3 column left the
+fragment its names simply DISAPPEARED from the list, with nothing in the list's type to record that
+four entries had been retracted rather than never written.
 
 Under §1 that classification is carried by the term. -/
 theorem the_name_list_cannot_express_strength :
-    ledgerCovered8.contains "gLoop2Step" = ledgerCovered8.contains "gLoop3" := by
+    ledgerCovered8.contains "gLoop2Step" = ledgerCovered8.contains "gLoop4" := by
+  rfl
+
+/-- ⚠★★★★★★ **AND THE COMPLEMENTARY FAILURE, ALSO MACHINE-CHECKED.**  `gLoop3` is absent from the list
+for a completely different reason from `unaryQROM`: the first had an entry that was RETRACTED, the
+second was never reachable at all.  The list cannot tell them apart either — both are just `false`. -/
+theorem the_name_list_cannot_express_withdrawal :
+    ledgerCovered8.contains "gLoop3" = ledgerCovered8.contains "unaryQROM" := by
   rfl
 
 /-! ## §3. ★★★★★ CLOSING TWO GAPS — the phase gadgets get their real statement
@@ -164,26 +175,39 @@ def tierPhase : List String := tierE ++ ["ventPhaseup", "ventCorrectAt"]
 
 #guard tierD'.length == 0
 #guard tierPhase.length == 3
-#guard (tierA ++ tierB ++ tierC ++ tierPhase).length == 41
-#guard (tierA ++ tierB ++ tierC ++ tierPhase).eraseDups.length == 41
+-- ⚠⚠ 41 -> 42 AND THE PARTITION NEEDS `tierF`: five gadgets have no entry at all after the
+--    2026-08-13 L3 withdrawal, so a four-tier cover is no longer exhaustive.
+#guard (tierA ++ tierB ++ tierC ++ tierPhase ++ tierF).length == 42
+#guard (tierA ++ tierB ++ tierC ++ tierPhase ++ tierF).eraseDups.length == 42
 
-/-- **⚠★★★★★ THE REMAINING GAP IS EXACTLY TIER C — FOURTEEN GADGETS.**
+/-- **⚠★★★★★★ THE PHASE GAP IS EXACTLY TIER C — TEN GADGETS — AND TIER F IS A SECOND, WORSE GAP.**
 
-Not two, not seventeen.  `maskedPhaseFlips`, `ventPhaseup` and `ventCorrectAt` now have phase-visible
-statements; the 14 diagonal-channel entries do not, and cannot get one by reclassification: each needs
-a theorem on a rail that distinguishes `CZ` from `skip`, which for the loop gadgets means composing
-their release cells' vents the way `SignedPPReleaseHP` does for `powerProductRelease`.
+⚠⚠ RENAMED AND RESTATED from `the_remaining_gap_is_fourteen`.  Two things changed on 2026-08-13
+and only one of them is an improvement:
 
-That is the whole remaining gadget gap, and it is mathematics. -/
-theorem the_remaining_gap_is_fourteen : tierC.length = 14 := rfl
+* Tier C went 14 -> 10, but NOT because four gadgets got a phase statement.  The L3 column was
+  withdrawn from the ledger entirely; those four moved to Tier F, which is strictly worse than
+  Tier C.  A shrinking Tier C read as progress would be exactly backwards.
+* So "the remaining gap" is no longer a single number.  It is Tier C (10, phase-blind but present)
+  PLUS Tier F (5, absent).
+
+`maskedPhaseFlips`, `ventPhaseup` and `ventCorrectAt` do have phase-visible statements; the 10
+diagonal-channel entries do not, and cannot get one by reclassification: each needs a theorem on a
+rail that distinguishes `CZ` from `skip`, which for the loop gadgets means composing their release
+cells' vents the way `SignedPPReleaseHP` does for `powerProductRelease`.  Tier F needs something
+else first — a rail that does not go through `dFrag` at all. -/
+theorem the_phase_gap_is_ten_and_tier_F_is_five :
+    tierC.length = 10 ∧ tierF.length = 5 := by
+  refine ⟨rfl, rfl⟩
 
 #verify_clean diagonal_is_not_semantic
 #verify_clean totality_is_not_semantic
 #verify_clean grades_are_distinct
 #verify_clean the_name_list_cannot_express_strength
+#verify_clean the_name_list_cannot_express_withdrawal
 #verify_clean ventCorrectAt_realises_its_diagonal
 #verify_clean ventPhaseup_correction_realises_its_diagonal
 #verify_clean the_upgrade_is_not_relabelling
-#verify_clean the_remaining_gap_is_fourteen
+#verify_clean the_phase_gap_is_ten_and_tier_F_is_five
 
 end FormalRV.Shor.ProgramAdapters.SignedBasis

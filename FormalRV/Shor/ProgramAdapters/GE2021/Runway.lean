@@ -34,3 +34,10 @@ import FormalRV.Shor.ProgramAdapters.GE2021.Runway.Workspace
 import FormalRV.Shor.ProgramAdapters.GE2021.Runway.ValueFold
 import FormalRV.Shor.ProgramAdapters.GE2021.Runway.Config6
 import FormalRV.Shor.ProgramAdapters.GE2021.Runway.Witness
+-- ⚠★★★★★★ NON-VACUITY for the RUNWAY MULTIPLY-ADD's window loop (2026-08-13).  `GExpr.eval` sends
+-- an unbound `.var` to `0`, so at any environment that predates the `numWinMul` split the loop
+-- `forRange "k" 0 (v "numWinMul") …` is ZERO-TRIP and the whole modular exponentiation is deleted
+-- while `hasCall` stays `false`.  This module is the guard `hasCall` lacks: a strictly-positive
+-- Toffoli floor on the instantiated multiply-add, with the unbound environment as its attributable
+-- negative control.
+import FormalRV.Shor.ProgramAdapters.GE2021.Runway.NonVacuity

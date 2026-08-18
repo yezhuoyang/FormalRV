@@ -95,8 +95,8 @@ def lowerCirc (ctl : IdxExpr) : Circ → QecProgS
   | .cif _ _ => .skip
   | .prim "QFTinv" _ => iqftI
   | .prim _ _ => .skip
-  | .call "modMulMCP" _ => modMulAt ctl
-  | .call _ _ => .skip
+  | .call "modMulMCP" _ _ => modMulAt ctl
+  | .call _ _ _ => .skip
   | .ctrl c body => lowerCirc (lowerG c) body
   | .embed _ body => lowerCirc ctl body
   | .ite _ thenB _ => lowerCirc ctl thenB

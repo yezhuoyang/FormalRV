@@ -514,7 +514,9 @@ generic 3-position version here. -/
 
 /-- **Algebraic UMA-after-MAJ identity (a-wire).**  Applying UMA to the
 state after a MAJ on the same triple restores the original `a` value at
-the a-wire.  This is the symbolic version of `MAJ_then_UMA_restores_a`. -/
+the a-wire.  ★ This is now the ONLY version: the closed 3-bit `decide` counterpart
+`MAJ_then_UMA_restores_a` was deleted 2026-08-13 along with the duplicate `Fin n → Bool` gate
+semantics it was stated in (see the reap note in `CuccaroCorrectness.lean`). -/
 theorem cuccaro_UMA_undo_MAJ_a
     (a b c : Nat) (h_ab : a ≠ b) (h_ac : a ≠ c) (h_bc : b ≠ c) (f : Nat → Bool) :
     Gate.applyNat (cuccaro_UMA a b c)

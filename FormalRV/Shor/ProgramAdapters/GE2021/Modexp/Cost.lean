@@ -62,21 +62,21 @@ def modexpFold (numMultsE : GExpr) (prepB multB measB : Circ) : Circ :=
 
 /-- The shipped per-iteration call terms. -/
 def prepCall (wExpE expWireE recBaseE : GExpr) : Circ :=
-  Circ.call "gExpWindowPrep" [wExpE, expWireE, recBaseE, .var "m"]
+  Circ.call "gExpWindowPrep" [wExpE, expWireE, recBaseE, .var "m"] MapExpr.idM
 
 def measCall (wExpE expWireE recBaseE : GExpr) : Circ :=
-  Circ.call "gExpWindowMeasure" [wExpE, expWireE, recBaseE, .var "m"]
+  Circ.call "gExpWindowMeasure" [wExpE, expWireE, recBaseE, .var "m"] MapExpr.idM
 
 /-- The READ stage call — ★ ADDED by the 2026-07-31 QPE ordering repair; this is the fold's third
 factor now, replacing `measCall`. -/
 def readCall (wExpE expWireE recBaseE nAE : GExpr) : Circ :=
-  Circ.call "gExpWindowRead" [wExpE, expWireE, recBaseE, .var "m", nAE]
+  Circ.call "gExpWindowRead" [wExpE, expWireE, recBaseE, .var "m", nAE] MapExpr.idM
 
 def multCall (wExpE wMulE WE bitsE gSepE pieceLenE pBaseE wBaseE addrZoneE expWireE
-    numWinE tSizeE ctrlE cbE : GExpr) : Circ :=
+    numWinE numWinMulE tSizeE ctrlE cbE : GExpr) : Circ :=
   Circ.call "gMultiplicationRwLoaded"
     [wExpE, wMulE, WE, bitsE, gSepE, pieceLenE, pBaseE, wBaseE, addrZoneE, expWireE, .lit 0
-    , .var "m", numWinE, tSizeE, ctrlE, cbE]
+    , .var "m", numWinE, numWinMulE, tSizeE, ctrlE, cbE] MapExpr.idM
 
 /-- **★ The schema, at the bare parameter names, IS the frozen program's `gModExpRwLoaded`.** -/
 theorem modexpFold_is_library :
@@ -85,7 +85,7 @@ theorem modexpFold_is_library :
           (prepCall (.var "wExp") (.var "expWire") (.var "recBase"))
           (multCall (.var "wExp") (.var "wMul") (.var "W") (.var "bits") (.var "gSep")
             (.var "pieceLen") (.var "pBase") (.var "wBase") (.var "addrZone") (.var "expWire")
-            (.var "numWin") (.var "tSize") (.var "ctrl") (.var "cb"))
+            (.var "numWin") (.var "numWinMul") (.var "tSize") (.var "ctrl") (.var "cb"))
           (readCall (.var "wExp") (.var "expWire") (.var "recBase") (.var "nA"))) := rfl
 
 /-- The `.call` trap, at this level too: all three shipped stages cost `none`. -/

@@ -22,6 +22,11 @@ import FormalRV.Lang.Elab
 -- The canonical `Circ → Option (BaseUCom …)` extractor: elab ⨟ toBaseCom ⨟ comUnitary, with
 -- `circUnitary?_sound`.  Retires `ProgramAdapters.DenoteU`.
 import FormalRV.Lang.Unitary
+-- MIGRATION THEOREM 1 of 4 for the `Circ.call`-carries-a-`MapExpr` refactor: `Circ.embed o b`
+-- lowers exactly as `Circ.place (MapExpr.shift o) b`, in COST (unconditionally) and in
+-- `toBaseCom` (under three stated side conditions) — plus the proved refutation on the `runAt`
+-- and `denote` rails, which is the reason `embed` cannot simply be deleted everywhere.
+import FormalRV.Lang.EmbedIsAMap
 
 -- ── The worked exercises (16) ────────────────────────────────────────────────
 import FormalRV.Lang.Ex1_ParallelH
@@ -40,3 +45,6 @@ import FormalRV.Lang.ExG_NestedShape
 import FormalRV.Lang.ExH_QFT
 import FormalRV.Lang.ExI_Adder
 import FormalRV.Lang.ExJK_ModExp
+-- ★ The depth merge: `ExA.circDepth?`, `ExB.gateDepth` and `ExH.circDepth` are ONE function,
+-- proved equal to `Layering.circDepth?`.  Must be in the build, or the merge is a claim.
+import FormalRV.Lang.DepthOne

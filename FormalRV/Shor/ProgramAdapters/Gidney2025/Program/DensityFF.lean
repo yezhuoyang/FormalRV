@@ -164,9 +164,18 @@ theorem gLoop4Step_orphan_guard :
 
 #verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.DensityFF.gLoop4Step_orphan_guard
 
-/-- ⚠⚠⚠★★★★★ …and so does `gUnloop3Step`, at both indices its loop runs. -/
+/-- ⚠⚠⚠★★★★★ …and so does `gUnloop3Step`, at both indices its loop runs.
+
+⚠ **RESTATED FROM `= [17]` TO `= [17, 0, 0, 0]` — MEASURED, not adjusted to fit.**  `gUnloop3Step`
+gained the `rslot` / `xslot` classical slots that `gidneyModAddBackRec`'s X-basis record needs, and
+`DensityStepChannels.u3` must now pass values for them.  `cfg3` (`LoopThreeStepCfg`) models QUBIT
+registers only and has no band for classical slots, so `u3` passes `0` — and those three extra
+guards at `0` are that placeholder showing through, NOT three new orphan guards in the paper's
+design.  ★ The finding this theorem exists for is unchanged and is the FIRST entry: wire `17`, the
+live accumulator datum, is still branched on without being measured. -/
 theorem gUnloop3Step_orphan_guard :
-    orphanGuards satAenv (u3 2 0) [] 0 = [17] ∧ orphanGuards satAenv (u3 2 1) [] 0 = [17] :=
+    orphanGuards satAenv (u3 2 0) [] 0 = [17, 0, 0, 0]
+    ∧ orphanGuards satAenv (u3 2 1) [] 0 = [17, 0, 0, 0] :=
   ⟨rfl, rfl⟩
 
 #verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.DensityFF.gUnloop3Step_orphan_guard

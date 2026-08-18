@@ -47,6 +47,13 @@ open FormalRV.Shor.ProgramAdapters.CircBaseComBridge (lowerReady lowerReady_soun
 
 set_option autoImplicit false
 set_option maxRecDepth 4000000
+-- ⚠ 2026-08-13, THE `numWinMul` PARAMETER SPLIT (`GE2021Paper.lean:385`).  The instantiated frozen
+-- program grew 4× (3645 → 11135 emitted instructions) because the runway multiply-add now runs its
+-- OWN window count.  Every theorem here is `by rfl` over that whole term, so the DEFAULT 200000
+-- heartbeats no longer suffice — three of them timed out at `whnf`.  This raises the elaborator's
+-- budget and NOTHING else: no statement is weakened, no `decide` is introduced, and the kernel still
+-- checks the same equations (`#verify_clean` below is the tripwire).
+set_option maxHeartbeats 2000000
 
 /-- **★★★★★ THE FROZEN GE2021 PROGRAM IS DENSITY-RAIL READY.**
 

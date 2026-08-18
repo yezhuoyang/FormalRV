@@ -196,6 +196,10 @@ import FormalRV.Shor.ProgramAdapters.GE2021.Seam.SeamEnvPin
 -- parameter tuple.  The frozen program's `bits` is `6`.  ⇒ the FROZEN PROGRAM must be re-instantiated
 -- at `bits ≥ 9` — a change to the object, not a proof anyone can write.
 import FormalRV.Shor.ProgramAdapters.GE2021.Seam.SeamInstanceImpossibility
+-- ★★★★★ THE ANALYTIC FLOOR, PROGRAM-AGNOSTIC.  `any P whose good-control values are fibreControlMass
+-- clears 1/8` — `fibreControlMass` is CIRCUIT-FREE, so this survives the retirement of the
+-- semi-classical program unchanged and applies verbatim to the coherent one.
+import FormalRV.Shor.ProgramAdapters.GE2021.Seam.FibreFloorTransfer
 -- ★★★★★ THE MATCHED ENVIRONMENT'S ARITHMETIC, VERIFIED — `bits = 63`, `N = 55`,
 -- `Ninv = 8049488323073258887` with `55·Ninv ≡ 1 (mod 2^63)`, plus the uncompute-constant and shape
 -- invariants.  This is the half where `fullEnvG` was once WRONG (an `Ninv` at the wrong width, which
@@ -360,13 +364,18 @@ import FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.GriffithsNiu
 import FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.IQFTStageSpec
 -- TIER 0, ZERO THEOREMS: the whole-program STAGE LEDGER — end-to-end correctness as a finite
 -- list of per-stage obligations plus a composition, instead of one opaque seam.
-import FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.ProgramStageLedger
 -- TIER 0, ZERO THEOREMS: a named reference channel for each of the SIX remaining stages, so every
 -- leaf of the ledger is statable.  Measuring stages get `Com.meas` references, not `embedU`.
 import FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.StageReferences
 -- The stage ledger's `isTheNest` field, discharged at the shipped program (previously
 -- unsatisfiable for every stage list — see the module header).
 import FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.StageNest
+-- ⚠ THE SAME LEDGER, MOVED ONTO THE OBJECT THAT ACTUALLY LOWERS.  `StageNest` discharges
+-- `isTheNest` at the RAW program, where `stagesLower` is UNSATISFIABLE: six of the eight stages
+-- are `Circ.call` leaves and `toBaseCom` sends `.call` to `none`, so `IdealProgramCertified` is
+-- uninhabited there for EVERY stage list (`no_stage_list_certifies_the_raw_program`).  This module
+-- re-states the ledger at `Circ.instantiate … 60000 …` and discharges `stagesLower` there.
+import FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.StageNestInst
 -- `Circ.cphase` IS the repo's `controlled_Rz` — the cell-level bridge from the program
 -- language's controlled phase to the proved controlled-phase theory.
 import FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.ReadCellLowering
@@ -392,6 +401,13 @@ import FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.ReadIsTwoRegQFT
 import FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.MeasuredOracleTarget
 import FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.MirrorConjugation
 import FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.StageComposition
+-- ★★★ THE READ STAGE, PER BLOCK, ON THE SHIPPED TERM.  `realisesRef` is UNCONDITIONAL: the residue
+-- `DisjointWindowCommute` turned out to be a REUSE MISS -- RecycledTwoRegFaithful.mapShift_comm_pad /
+-- _padctrl are already generic in the ambient dim and in register B, so only the A-side base shift
+-- was missing.  4 of IdealReadCertified's 5 fields discharged; refIsNotIdentity remains OPEN, and
+-- `idealRead_certified_of_refNotIdentity` builds the certificate FROM that one field so this cannot
+-- be misread as the certificate itself.
+import FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.BlockComposition
 import FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.BandIsAProbability
 import FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.ArithSemanticDischarge
 import FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.ChannelIdentification
@@ -412,3 +428,16 @@ import FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.UnlookupChannel
 import FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.ShippedLayoutBundle
 import FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.PhysLayoutEnv
 import FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.PinnedSeam
+-- ★★★★★★ THE CIRCUIT COLUMN: `PairChan` for the ideal-QFT program's readout tail, the two
+-- structural rules it needed (`pairChan_seq` / `pairChan_forRange`), `Circ.mzRecord` at pair
+-- strength (OUTSIDE `dFrag`), and the MEASURED boundary — a Hadamard has no pair channel, so the
+-- whole-program form of G25's conjunct (3) is FALSE rather than open.
+import FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.PairChannelColumn
+-- ★ THE COLUMN ON THE RAIL THAT ADMITS `H`.  `PairChan` forces basis-to-basis, which a Hadamard
+-- provably violates, so it can never be the ideal-QFT column; `Hband_then_dFrag` gives the
+-- superposition form instead.  Lands it on the SHIPPED, INSTANTIATED coset prep, hypothesis-free.
+import FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.HBandColumn
+-- ★ maskedPhaseFlips' ACTION, discharged at shipped parameters -- the FIRST instantiation of
+-- `mpfBody_channel_npar`, which had ZERO consumers, so its eight hypotheses had never been shown
+-- jointly satisfiable.  Carries its own mask-discriminates non-vacuity.
+import FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.MaskedPhaseDischarge

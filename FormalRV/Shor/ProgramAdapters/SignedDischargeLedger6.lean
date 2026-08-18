@@ -1,19 +1,22 @@
 import FormalRV.Shor.ProgramAdapters.SignedDischargeLedger5
 
 /-!
-# ★★★★★★ LEDGER ROUND 6 — the five TOP-LEVEL LOOPS, on the density channel
+# ★★★★★★ LEDGER ROUND 6 — the FOUR remaining TOP-LEVEL LOOPS, on the density channel
+
+⚠⚠ **THIS ROUND WAS FIVE AND IS NOW FOUR.**  `gUnloop3` was withdrawn on 2026-08-13 (§1); the
+count, the list below and the residual all move with it.
 
 ## What this round is, stated plainly
 
-`gLoop1`, `gLoop2`, `gUnloop2`, `gLoop4`, `gUnloop3` — every remaining top-level loop of
-`approx_modexp` — each discharged against the SAME fixed spec shape that rounds 5 used for `gLoop3`
-and `gLoop4Step`:
+`gLoop1`, `gLoop2`, `gUnloop2`, `gLoop4` — the top-level loops of `approx_modexp` that remain in
+the diagonal fragment — each discharged against the SAME fixed spec shape round 5 used for
+`gLoop4Step`:
 
     ∃ C, (<gadget>On …).toBaseCom aenv dim env off = some C
        ∧ ∀ f, c_eval C (pureOf dim f) = pureOf dim (dSem aenv off (<gadget>On …) env f)
 
-⚠ THIS IS ONE FAMILY, NOT FIVE INDEPENDENT RESULTS.  All five are `dFrag_channel_dSem` applied to the
-gadget's own `dFrag` witness.  Counting them as five ledger rows is honest — each is a distinct frozen
+⚠ THIS IS ONE FAMILY, NOT FOUR INDEPENDENT RESULTS.  All four are `dFrag_channel_dSem` applied to the
+gadget's own `dFrag` witness.  Counting them as four ledger rows is honest — each is a distinct frozen
 gadget with its own `dFrag`/`dSafe` obligations — but the MATHEMATICS is one theorem, instantiated.
 Saying otherwise would inflate the round.
 
@@ -56,14 +59,15 @@ set_option autoImplicit false
 
 /-- **`gLoop1`** — the windowed dlog-lookup loop. -/
 theorem discharge_gLoop1 (dim off : Nat) (hd : 0 < dim)
-    (bigW1E w1E dE expE dlogE addrE ppE tOffE cbE : GExpr) (env : VarEnv) (aenv : ArrEnv)
-    (hsafe : dSafe dim off (gLoop1On bigW1E w1E dE expE dlogE addrE ppE tOffE cbE) env aenv) :
+    (bigW1E w1E mE dE expE dlogE addrE ppE tOffE cbE : GExpr) (env : VarEnv) (aenv : ArrEnv)
+    (hsafe : dSafe dim off (gLoop1On bigW1E w1E mE dE expE dlogE addrE ppE tOffE cbE) env aenv) :
     ∃ C : BaseCom dim,
-      (gLoop1On bigW1E w1E dE expE dlogE addrE ppE tOffE cbE).toBaseCom aenv dim env off = some C
+      (gLoop1On bigW1E w1E mE dE expE dlogE addrE ppE tOffE cbE).toBaseCom aenv dim env off
+        = some C
       ∧ ∀ f : Nat → Bool, BaseCom.c_eval C (pureOf dim f)
           = pureOf dim (dSem aenv off
-              (gLoop1On bigW1E w1E dE expE dlogE addrE ppE tOffE cbE) env f) :=
-  gLoop1On_channel dim off hd bigW1E w1E dE expE dlogE addrE ppE tOffE cbE env aenv hsafe
+              (gLoop1On bigW1E w1E mE dE expE dlogE addrE ppE tOffE cbE) env f) :=
+  gLoop1On_channel dim off hd bigW1E w1E mE dE expE dlogE addrE ppE tOffE cbE env aenv hsafe
 
 /-- **`gLoop2`** — the compression loop mod `p−1`. -/
 theorem discharge_gLoop2 (dim off : Nat) (hd : 0 < dim) (dE clE modE dlogE cbE : GExpr)
@@ -96,23 +100,25 @@ theorem discharge_gLoop4 (dim off : Nat) (hd : 0 < dim)
               (gLoop4On w4E bigW4E fE truncE resE accE addrE ppE tOffE cbE) env f) :=
   gLoop4On_channel dim off hd w4E bigW4E fE truncE resE accE addrE ppE tOffE cbE env aenv hsafe
 
-/-- **`gUnloop3`** — the windowed-exponentiation uncompute, and the gadget that CARRIES
-`ventCorrectAt`.  ⚠ Precisely the case where the phase-blindness below bites hardest. -/
-theorem discharge_gUnloop3 (dim off : Nat) (hd : 0 < dim)
-    (w3E aE bE ellE modE dlogE resE addrE ppE helpE tOffE ventCE ventAE cbE : GExpr)
-    (env : VarEnv) (aenv : ArrEnv)
-    (hsafe : dSafe dim off
-      (gUnloop3On w3E aE bE ellE modE dlogE resE addrE ppE helpE tOffE ventCE ventAE cbE)
-      env aenv) :
-    ∃ C : BaseCom dim,
-      (gUnloop3On w3E aE bE ellE modE dlogE resE addrE ppE helpE tOffE ventCE ventAE cbE).toBaseCom
-          aenv dim env off = some C
-      ∧ ∀ f : Nat → Bool, BaseCom.c_eval C (pureOf dim f)
-          = pureOf dim (dSem aenv off
-              (gUnloop3On w3E aE bE ellE modE dlogE resE addrE ppE helpE tOffE ventCE ventAE cbE)
-              env f) :=
-  gUnloop3On_channel dim off hd w3E aE bE ellE modE dlogE resE addrE ppE helpE tOffE ventCE ventAE
-    cbE env aenv hsafe
+/-! ⚠⚠★★★★★★ **`discharge_gUnloop3` IS DELETED - 2026-08-13, AND `gUnloop3` LEAVES THIS LEDGER.**
+
+It claimed: `gUnloop3`'s density channel agrees with `dSem` on the pure-basis column - the loop that
+CARRIES `ventCorrectAt`, and the case where this round's phase-blindness bit hardest.
+
+It is gone for two independent reasons, either of which is fatal:
+
+* `DensityParametric.gUnloop3On_channel` no longer exists.  `DensityParametric` retracted it when the frozen program's
+  `gidneyModAddBackRec` limb began recording an X-basis outcome into a CLASSICAL slot that is not
+  its own wire - `isMx` does not match that shape, so `dFrag` falls through to its bare-`.measure`
+  arm and the gadget left the diagonal fragment.
+* ⚠⚠ **AND THE HYPOTHESIS `hsafe : dSafe ... gUnloop3On ...` IS NOW UNSATISFIABLE.**  `dSafe`'s
+  catch-all arm is `False` (`CircMzFragment.lean:783`) and the same bare `.measure` lands in it, so
+  the statement is VACUOUSLY provable at every `dim`/`off`/`env`/`aenv`.  Re-deriving it that way
+  would keep a ledger row that asserts nothing about the frozen gadget - the exact failure mode
+  round 7's guard weakness was about.
+
+⇒ `gUnloop3` is REMOVED from `ledgerCovered6`, not merely left unproved, and this round's
+headline count moves with it. -/
 
 /-! ## §2. ⚠ WHAT THIS ROUND DOES NOT ESTABLISH -/
 
@@ -143,32 +149,34 @@ theorem round6_also_gives_totality (dim off : Nat) (hd : 0 < dim)
 
 /-! ## §3. THE UPDATED BOUNDARY -/
 
-/-- Rounds 1–5's twenty-seven, plus round 6's five. -/
+/-- Rounds 1–5's twenty-six, plus round 6's four.  ⚠ `gUnloop3` was here and was WITHDRAWN. -/
 def ledgerCovered6 : List String :=
-  ledgerCovered5 ++ ["gLoop1", "gLoop2", "gUnloop2", "gLoop4", "gUnloop3"]
+  ledgerCovered5 ++ ["gLoop1", "gLoop2", "gUnloop2", "gLoop4"]
 
 #guard ledgerCovered6.all (fun n => g25Reach.contains n)
 #guard ledgerCovered6.eraseDups.length == ledgerCovered6.length
-#guard ledgerCovered6.length == 32
-#guard g25Reach.length == 41
+#guard ledgerCovered6.length == 30
+-- ⚠ 41 → 42: `gidneyModAddBackRec` entered the reachable set, and it is NOT discharged here.
+--   ⚠⚠ AND THIS ROUND'S COVERED LIST SHRANK on 2026-08-13 (the L3 withdrawal above), so the
+--   residual below moves by MORE than the +1 the reachable set alone would give.
+#guard g25Reach.length == 42
 
-/-- **⚠ RESIDUAL: NINE.**  `gLoop3Step`, `gUnloop2Step`, `gUnloop3Step`, `gidneyCompare`,
+/-- **⚠ RESIDUAL: TWELVE** — was ten; `gLoop3` and `gUnloop3` came back.  `gLoop3Step`, `gUnloop2Step`, `gUnloop3Step`, `gidneyCompare`,
 `gidneyCompareRaw`, `gidneyModAddSub`, `gidneyModAddBack`, `ventPhaseup`, `ventCorrectAt`.
 
 ⚠ Several of these DO have `*On_channel` theorems too (`gLoop3StepOn_channel`,
 `gUnloop3StepOn_channel`, `modAddSubOn_channel`, `modAddBackOn_channel`).  They are NOT claimed here:
 this round already takes five rows from one theorem family, and adding four more of the same shape
 would misrepresent breadth as depth.  They are the obvious next round, and they are cheap. -/
-theorem residual_is_nine : g25Reach.length - ledgerCovered6.length = 9 := by
+theorem residual_is_twelve : g25Reach.length - ledgerCovered6.length = 12 := by
   rfl
 
 #verify_clean discharge_gLoop1
 #verify_clean discharge_gLoop2
 #verify_clean discharge_gUnloop2
 #verify_clean discharge_gLoop4
-#verify_clean discharge_gUnloop3
 #verify_clean round6_is_blind_to_the_vent
 #verify_clean round6_also_gives_totality
-#verify_clean residual_is_nine
+#verify_clean residual_is_twelve
 
 end FormalRV.Shor.ProgramAdapters.SignedBasis

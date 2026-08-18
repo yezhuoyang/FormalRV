@@ -145,7 +145,7 @@ def matchShorProgram : Circ → Option ShorSkeleton
                 , .mod (.pow aE
                     (.pow (.lit 2) (.sub (.sub (.var mv3) (.lit 1)) (.var jv2)))) nEa
                 , .mod (.pow ainvE
-                    (.pow (.lit 2) (.sub (.sub (.var mv4) (.lit 1)) (.var jv3)))) nEb ]))))
+                    (.pow (.lit 2) (.sub (.sub (.var mv4) (.lit 1)) (.var jv3)))) nEb ] _))))
         (.seq (.prim "QFTinv" [.var mv5]) (.prim "measure_phase" [.var mv6]))) =>
       if mv0 = mv1 ∧ mv1 = mv2 ∧ mv2 = mv3 ∧ mv3 = mv4 ∧ mv4 = mv5 ∧ mv5 = mv6 ∧
          jv = jv1 ∧ jv1 = jv2 ∧ jv2 = jv3 ∧ nE = nEa ∧ nEa = nEb then
@@ -264,7 +264,7 @@ def progNoMeasure : Circ :=
             (call "modMulMCP"
               [ var "bits", var "N"
               , mod (pow (var "a")    (pow (lit 2) revIdx)) (var "N")
-              , mod (pow (var "ainv") (pow (lit 2) revIdx)) (var "N") ])))
+              , mod (pow (var "ainv") (pow (lit 2) revIdx)) (var "N") ] MapExpr.idM)))
     ⨾ prim "QFTinv" [var "m"]
 
 #guard (matchShorProgram progNoMeasure).isNone
@@ -280,7 +280,7 @@ def progMSBExponent : Circ :=
             (call "modMulMCP"
               [ var "bits", var "N"
               , mod (pow (var "a")    (pow (lit 2) (var "j"))) (var "N")
-              , mod (pow (var "ainv") (pow (lit 2) (var "j"))) (var "N") ])))
+              , mod (pow (var "ainv") (pow (lit 2) (var "j"))) (var "N") ] MapExpr.idM)))
     ⨾ prim "QFTinv" [var "m"]
     ⨾ prim "measure_phase" [var "m"]
 
@@ -297,7 +297,7 @@ def progWrongGadget : Circ :=
             (call "modAddMCP"
               [ var "bits", var "N"
               , mod (pow (var "a")    (pow (lit 2) revIdx)) (var "N")
-              , mod (pow (var "ainv") (pow (lit 2) revIdx)) (var "N") ])))
+              , mod (pow (var "ainv") (pow (lit 2) revIdx)) (var "N") ] MapExpr.idM)))
     ⨾ prim "QFTinv" [var "m"]
     ⨾ prim "measure_phase" [var "m"]
 
@@ -311,7 +311,7 @@ def progUncontrolled : Circ :=
           (call "modMulMCP"
             [ var "bits", var "N"
             , mod (pow (var "a")    (pow (lit 2) revIdx)) (var "N")
-            , mod (pow (var "ainv") (pow (lit 2) revIdx)) (var "N") ]))
+            , mod (pow (var "ainv") (pow (lit 2) revIdx)) (var "N") ] MapExpr.idM))
     ⨾ prim "QFTinv" [var "m"]
     ⨾ prim "measure_phase" [var "m"]
 
@@ -325,7 +325,7 @@ def progNoEmbed : Circ :=
           (call "modMulMCP"
             [ var "bits", var "N"
             , mod (pow (var "a")    (pow (lit 2) revIdx)) (var "N")
-            , mod (pow (var "ainv") (pow (lit 2) revIdx)) (var "N") ]))
+            , mod (pow (var "ainv") (pow (lit 2) revIdx)) (var "N") ] MapExpr.idM))
     ⨾ prim "QFTinv" [var "m"]
     ⨾ prim "measure_phase" [var "m"]
 
@@ -339,7 +339,7 @@ def progNoEmbed : Circ :=
             (call "modMulMCP"
               [ var "bits", var "N"
               , mod (pow (var "a")    (pow (lit 2) revIdx)) (var "N")
-              , mod (pow (var "ainv") (pow (lit 2) revIdx)) (var "N") ])))
+              , mod (pow (var "ainv") (pow (lit 2) revIdx)) (var "N") ] MapExpr.idM)))
     ⨾ prim "QFTinv" [var "m"]
     ⨾ prim "measure_phase" [var "m"])).isNone
 
@@ -355,7 +355,7 @@ def progSwapped : Circ :=
             (call "modMulMCP"
               [ var "bits", var "N"
               , mod (pow (var "ainv") (pow (lit 2) revIdx)) (var "N")
-              , mod (pow (var "a")    (pow (lit 2) revIdx)) (var "N") ])))
+              , mod (pow (var "a")    (pow (lit 2) revIdx)) (var "N") ] MapExpr.idM)))
     ⨾ prim "QFTinv" [var "m"]
     ⨾ prim "measure_phase" [var "m"]
 
@@ -379,7 +379,7 @@ def progWidthM : Circ :=
             (call "modMulMCP"
               [ var "m", var "N"
               , mod (pow (var "a")    (pow (lit 2) revIdx)) (var "N")
-              , mod (pow (var "ainv") (pow (lit 2) revIdx)) (var "N") ])))
+              , mod (pow (var "ainv") (pow (lit 2) revIdx)) (var "N") ] MapExpr.idM)))
     ⨾ prim "QFTinv" [var "m"]
     ⨾ prim "measure_phase" [var "m"]
 

@@ -51,15 +51,23 @@ set_option maxRecDepth 100000
 
 /-- The parameter environment at the REAL call site (`fullEnvG`, window `k = 0`). -/
 def liveEnv : VarEnv :=
-  [("d",3),("W",5),("addrBase",19),("ancBase",22),("posBase",2),("posStride",2)
-  ,("segLen",3),("segStride",9),("ctrl",900),("base",0),("tOff",0),("cb",0)]
+  -- ★ RE-ARMED for the CONTIGUOUS layout.  These MUST track the args `gLaRunwayAt` actually
+  -- passes; they were left at the INTERLEAVED `(posBase 2, posStride 2, segStride 9)` by the
+  -- relayout, which silently disarmed `LibraryTripwire.progLive_is_no_longer_the_reader_…`:
+  -- with a stale `progLive`, that guard would still PASS after a repoint back to the defective
+  -- reader — i.e. the module that exists because "the column was certified at the WRONG
+  -- configuration" had regressed to exactly that defect.
+  -- posBase = q + pieceCount*pieceLen = 8 (the addend band base), posStride = 1,
+  -- segStride = pieceLen + 1 = 5.
+  [("d",3),("W",5),("addrBase",19),("ancBase",22),("posBase",8),("posStride",1)
+  ,("segLen",3),("segStride",5),("ctrl",900),("base",0),("tOff",0),("cb",0)]
 
 /-- The shipped gadget at that environment, instantiated at fuel `6·d + 5 = 23`. -/
 def progLive : Circ :=
   Circ.instantiate gidneyGadgets arrs 23 liveEnv
     (.call "unaryQROMSeg"
       [.var "d", .var "W", .var "addrBase", .var "ancBase", .var "posBase", .var "posStride",
-       .var "segLen", .var "segStride", .var "ctrl", .var "base", .var "tOff", .var "cb"])
+       .var "segLen", .var "segStride", .var "ctrl", .var "base", .var "tOff", .var "cb"] MapExpr.idM)
 
 /-- **The paired fuel obligation.**  Without it a residual `.call` would read as the IDENTITY under
 both `Circ.denote` and `EGate.applyNat`, and every statement below would be about a no-op. -/
@@ -67,8 +75,8 @@ theorem progLive_hasCall : progLive.hasCall = false := by decide
 
 /-- The reader that configuration denotes. -/
 def cfgLive (f : Nat → Bool) : SegCfg :=
-  { d := 3, W := 5, addrBase := 19, ancBase := 22, posBase := 2, posStride := 2,
-    segLen := 3, segStride := 9, ctrl := 900, base := 0, tOff := 0, tbl := tblT, st := f }
+  { d := 3, W := 5, addrBase := 19, ancBase := 22, posBase := 8, posStride := 1,
+    segLen := 3, segStride := 5, ctrl := 900, base := 0, tOff := 0, tbl := tblT, st := f }
 
 /-- `impl` does not read the entry state, so the reader is one term. -/
 def readerLive : EGate := (cfgLive (fun _ => false)).impl

@@ -50,7 +50,7 @@ def toffoliCountAt (e : VarEnv) (ae : ArrEnv) (c : Circ) : Nat :=
 
 /-- `gLoop2` at an arbitrary modulus expression. -/
 def gLoop2CallAt (mE : GExpr) : Circ :=
-  Circ.call "gLoop2" [GExpr.var "D", GExpr.var "cl", mE, GExpr.var "dlogBase", GExpr.var "cb"]
+  Circ.call "gLoop2" [GExpr.var "D", GExpr.var "cl", mE, GExpr.var "dlogBase", GExpr.var "cb"] MapExpr.idM
 
 /-! ## §1. The measurement
 

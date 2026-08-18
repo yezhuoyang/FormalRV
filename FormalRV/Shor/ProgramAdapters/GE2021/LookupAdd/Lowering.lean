@@ -94,9 +94,9 @@ def laPrefix (W addrBase ancBase posBase posStride segLen segStride tOff d ctrl 
 
 /-- **The whole window**, at the frozen program's own right-nested association. -/
 def laWindow (W addrBase ancBase posBase posStride segLen segStride tOff d ctrl base : Nat)
-    (WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE : GExpr) : Circ :=
+    (WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE tOffE : GExpr) : Circ :=
   Circ.seq (qromX W addrBase ancBase posBase posStride segLen segStride tOff d ctrl base)
-    (Circ.seq rwAdder (unlkAt WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE))
+    (Circ.seq rwAdder (unlkAt WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE tOffE))
 
 /-! ## §2. The ADDER half is in the fragment
 
@@ -185,19 +185,19 @@ the unlookup's — which is the precise sense in which a prefix theorem is a the
 `gLaRunwayAt`. -/
 theorem laWindow_eflat_split (env : VarEnv) (aenv : ArrEnv)
     (W addrBase ancBase posBase posStride segLen segStride tOff : Nat) (d ctrl base : Nat)
-    (WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE : GExpr) :
+    (WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE tOffE : GExpr) :
     eflat (toEGate env aenv
         (laWindow W addrBase ancBase posBase posStride segLen segStride tOff d ctrl base
-          WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE))
+          WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE tOffE))
       = eflat (toEGate env aenv
           (laPrefix W addrBase ancBase posBase posStride segLen segStride tOff d ctrl base))
         ++ eflat (toEGate env aenv
-          (unlkAt WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE)) := by
+          (unlkAt WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE tOffE)) := by
   rw [show laWindow W addrBase ancBase posBase posStride segLen segStride tOff d ctrl base
-          WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE
+          WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE tOffE
         = Circ.seq (qromX W addrBase ancBase posBase posStride segLen segStride tOff d ctrl base)
             (Circ.seq rwAdder
-              (unlkAt WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE))
+              (unlkAt WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE tOffE))
       from rfl,
     laPrefix_eflat_reassoc env aenv W addrBase ancBase posBase posStride segLen segStride tOff
       d ctrl base _,
@@ -218,8 +218,8 @@ All three hold ∀ `GExpr` argument tuple, because none of the three flags evalu
 which has no basis-state meaning at all.  This is the deepest of the three: it is not a translation
 limitation but the statement that the unlookup's content is a PHASE, and no basis rail carries it. -/
 theorem unlkAt_not_basisDefined (WE posBaseE posStrideE segLenE segStrideE wE addrBaseE
-    ppLowE ppHighE : GExpr) :
-    (unlkAt WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE).basisDefined
+    ppLowE ppHighE tOffE : GExpr) :
+    (unlkAt WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE tOffE).basisDefined
       = false := rfl
 
 /-- **★ Reason 2 — the quantum control.**  Stage (3)'s phase fixup is `maskedPhaseFlips`, whose leaf
@@ -227,8 +227,8 @@ is `Circ.ctrl (ppLow+mL) (Z (ppHigh+mH))`.  `EGate` has no controlled-block cons
 `toEGate` would DROP that control and the gadget would fire unconditionally —
 `CircEGateBridge.ctrl_is_load_bearing` exhibits a state where that changes the answer. -/
 theorem unlkAt_not_ctrlFree (WE posBaseE posStrideE segLenE segStrideE wE addrBaseE
-    ppLowE ppHighE : GExpr) :
-    (unlkAt WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE).ctrlFree
+    ppLowE ppHighE tOffE : GExpr) :
+    (unlkAt WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE tOffE).ctrlFree
       = false := rfl
 
 /-- **★ Reason 3 — the split peephole.**  `mzOnly` admits `measure`/`cif` only as the two adjacent
@@ -236,14 +236,14 @@ halves of `measure q c ⨾ cif c (X q)`.  Here the `measure` is stage (1) and it
 stage (5), with the two power products, the phase fixup and both releases in between — five stages
 apart, so `mzPeep?` cannot bind them and neither classical operation is licensed. -/
 theorem unlkAt_not_mzOnly (WE posBaseE posStrideE segLenE segStrideE wE addrBaseE
-    ppLowE ppHighE : GExpr) :
-    mzOnly (unlkAt WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE)
+    ppLowE ppHighE tOffE : GExpr) :
+    mzOnly (unlkAt WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE tOffE)
       = false := rfl
 
 /-- The unlookup is outside the fragment. -/
 theorem unlkAt_not_mzFragment (WE posBaseE posStrideE segLenE segStrideE wE addrBaseE
-    ppLowE ppHighE : GExpr) :
-    mzFragment (unlkAt WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE)
+    ppLowE ppHighE tOffE : GExpr) :
+    mzFragment (unlkAt WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE tOffE)
       = false := rfl
 
 /-- **★★★ …and therefore the WHOLE WINDOW is outside it**, whatever the QROM's parameters.
@@ -254,14 +254,14 @@ that a `seq` can be in the fragment while both halves are out).  So this refutat
 defeated by a cleverer `toEGate`. -/
 theorem laWindow_not_mzFragment
     (W addrBase ancBase posBase posStride segLen segStride tOff : Nat) (d ctrl base : Nat)
-    (WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE : GExpr) :
+    (WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE tOffE : GExpr) :
     mzFragment (laWindow W addrBase ancBase posBase posStride segLen segStride tOff d ctrl base
-        WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE)
+        WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE tOffE)
       = false :=
   mzFragment_seq_false_of_right (by
     show (rwAdder.basisDefined
             && (unlkAt WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE
-                  ppHighE).basisDefined) = false
+                  ppHighE tOffE).basisDefined) = false
     rw [unlkAt_not_basisDefined]
     exact Bool.and_false _)
 
@@ -338,9 +338,9 @@ theorem empty_env_empties_the_adder :
 at these parameters: replace the adder by the unlookup and the SAME shape is refuted.  So §3 is a
 fact about `gRunwayAdd`, not about `Circ.seq`. -/
 theorem prefix_membership_is_not_automatic
-    (WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE : GExpr) :
+    (WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE tOffE : GExpr) :
     mzFragment (Circ.seq qromShipped
-        (unlkAt WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE)) = false
+        (unlkAt WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE tOffE)) = false
     ∧ mzFragment (laPrefix 5 19 22 2 2 3 9 0 3 900 0) = true :=
   ⟨mzFragment_seq_false_of_right (unlkAt_not_basisDefined ..),
    laPrefix_mzFragment 5 19 22 2 2 3 9 0 3 900 0⟩

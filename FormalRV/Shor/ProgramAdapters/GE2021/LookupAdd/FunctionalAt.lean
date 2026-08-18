@@ -47,9 +47,8 @@ open FormalRV.Shor.ProgramAdapters.GE2021UnlookupWorkspaceAt
 open FormalRV.Shor.ProgramAdapters.GE2021LookupAddLowering (laWindow)
 open FormalRV.Shor.ProgramAdapters.GE2021LookupAddFunctional (LaPre laWindow_value)
 open FormalRV.Shor.ProgramAdapters.GE2021RunwayCertificate
-  (rwEnvOf pieceCount IterReadyAt)
-open FormalRV.Arithmetic.ObliviousRunwayAdder.RunwayAdderContiguous (contiguousDecode)
-open FormalRV.Arithmetic.ObliviousRunwayAdder.RunwayAdderFunctional (segBase segReg)
+  (rwEnvOf pieceCount relocIterReadyAt rwAccBase relocSegRegAt relocSegAddendAt
+   relocContigDecode)
 
 set_option autoImplicit false
 set_option maxRecDepth 100000
@@ -64,8 +63,8 @@ mentions `wires`, so a caller reasons about the LAYOUT rather than about term fo
 theorem laWindow_value_at
     (env : VarEnv) (aenv : ArrEnv) (c : SegCfg) (bits gSep q : Nat)
     (W addrBase ancBase posBase posStride segLen segStride tOff d ctrl base : Nat)
-    (WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE : GExpr)
-    (H : LaPre c bits gSep q)
+    (WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE tOffE : GExpr)
+    (H : LaPre c bits gSep (gSep + 1) q)
     (HP : PPArgsOK env wE addrBaseE ppLowE ppHighE)
     (hfrag : mzFragment (qromX W addrBase ancBase posBase posStride segLen segStride tOff
       d ctrl base) = true)
@@ -77,27 +76,28 @@ theorem laWindow_value_at
     (henv : ∀ f, Circ.applyNat env GE2021RunwayCertificate.rwAdder f
       = Circ.applyNat (rwEnvOf bits gSep (gSep + 1) q) GE2021RunwayCertificate.rwAdder f)
     (s : (Nat → Bool) × (Nat → Bool)) (hs : s.1 = c.st)
-    (hready : IterReadyAt gSep q (pieceCount bits gSep) c.st)
+    (hready : relocIterReadyAt (gSep + 1) q (q + pieceCount bits gSep * (gSep + 1))
+                (pieceCount bits gSep) c.st)
     (hno : ∀ m, m < pieceCount bits gSep →
-      segReg gSep m (fun i => EGate.applyNat c.impl c.st (i + q))
-        + 1 * decodeReg (cuccaroAdder.addendIdx (segBase gSep m)) gSep
-            (fun i => EGate.applyNat c.impl c.st (i + q))
+      relocSegRegAt (gSep + 1) q m (EGate.applyNat c.impl c.st)
+        + relocSegAddendAt (gSep + 1) (q + pieceCount bits gSep * (gSep + 1)) m
+            (EGate.applyNat c.impl c.st)
         < 2 ^ (gSep + 1))
     -- ★ the two LAYOUT facts that replace the five `∉ wires` families
     (haug_lt : ∀ m i', m < pieceCount bits gSep → i' < gSep + 1 →
-      cuccaroAdder.augendIdx (segBase gSep m) i' + q < addrBaseE.eval env [])
+      rwAccBase (gSep + 1) q m + i' < addrBaseE.eval env [])
     (haug_ne : ∀ m i' k, m < pieceCount bits gSep → i' < gSep + 1 → k < WE.eval env aenv →
-      cuccaroAdder.augendIdx (segBase gSep m) i' + q
+      rwAccBase (gSep + 1) q m + i'
         ≠ wAt env aenv posBaseE posStrideE segLenE segStrideE k) :
-    contiguousDecode gSep (pieceCount bits gSep)
-        (fun i => (Circ.denote env aenv
+    relocContigDecode (gSep + 1) q (pieceCount bits gSep)
+        (Circ.denote env aenv
           (laWindow W addrBase ancBase posBase posStride segLen segStride tOff d ctrl base
-            WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE) s).1 (i + q))
-      = contiguousDecode gSep (pieceCount bits gSep) (fun i => c.st (i + q))
+            WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE tOffE) s).1
+      = relocContigDecode (gSep + 1) q (pieceCount bits gSep) c.st
         + c.word % 2 ^ c.W := by
   refine laWindow_value env aenv c bits gSep q W addrBase ancBase posBase posStride segLen
     segStride tOff d ctrl base WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE
-    ppHighE H hfrag hlow henv s hs hready hno
+    ppHighE tOffE H hfrag hlow henv s hs hready hno
     (fun m i' hm hi => (pp_stages_off env aenv wE addrBaseE ppLowE ppHighE HP _
       (haug_lt m i' hm hi)).1)
     (fun m i' hm hi => (pp_stages_off env aenv wE addrBaseE ppLowE ppHighE HP _
@@ -115,20 +115,25 @@ Both are consequences of facts the tree already carries, and §2 records the rou
 re-deriving it — the point of the refactor is that a caller now reasons here instead of about
 `Circ.wires`. -/
 
-/-- **★ The augend/word disjointness is PARITY.**  Augend bit `i` of segment `m` sits at
-within-segment offset `2i+1` (odd); every output wire sits at `2i'+2` (even).  At the shipped
-widths: augend wires `{1,3,5,7} ∪ {10,12,14,16}`, word wires `{2,4,6,11,13}` — disjoint. -/
+/-- **★ The accumulator/word disjointness is now BAND SEPARATION, not parity.**  Under the
+contiguous layout the accumulator is the flush band `[q, q + pieceCount·pieceLen)` and every written
+wire is at or above `q + pieceCount·pieceLen`.  At the shipped widths: accumulator wires
+`{0,1,2,3} ∪ {4,5,6,7}`, word wires `{8,9,10,13,14}` — disjoint, and the separation is an INTERVAL
+fact rather than a parity coincidence.
+
+⚠ The pre-repair version of this theorem read `{1,3,5,7} ∪ {10,12,14,16}` against `{2,4,6,11,13}`,
+i.e. the INTERLEAVED wires; it was true of a layout the program no longer has. -/
 theorem shipped_augend_word_disjoint :
-    ((List.range 2).flatMap (fun m => (List.range 4).map (fun i => 9 * m + 2 * i + 1)))
-      = [1, 3, 5, 7, 10, 12, 14, 16]
-    ∧ (((List.range 2).flatMap (fun m => (List.range 4).map (fun i => 9 * m + 2 * i + 1))).all
-        (fun a => !([2, 4, 6, 11, 13].contains a))) = true := by
+    ((List.range 2).flatMap (fun m => (List.range 4).map (fun i => 4 * m + i)))
+      = [0, 1, 2, 3, 4, 5, 6, 7]
+    ∧ (((List.range 2).flatMap (fun m => (List.range 4).map (fun i => 4 * m + i))).all
+        (fun a => !([8, 9, 10, 13, 14].contains a))) = true := by
   constructor <;> decide
 
-/-- **★ …and every augend wire is below the address zone**, which is `haug_lt` at the shipped
-numbers: the accumulator tops out at `18` and `addrBase = 19`. -/
+/-- **★ …and every accumulator wire is below the address zone**, which is `haug_lt` at the shipped
+numbers: the accumulator tops out at `7` and `addrBase = 19`. -/
 theorem shipped_augend_below_addrBase :
-    (((List.range 2).flatMap (fun m => (List.range 4).map (fun i => 9 * m + 2 * i + 1))).all
+    (((List.range 2).flatMap (fun m => (List.range 4).map (fun i => 4 * m + i))).all
       (fun a => a < 19)) = true := by decide
 
 end FormalRV.Shor.ProgramAdapters.GE2021LookupAddFunctionalAt

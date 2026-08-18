@@ -1,18 +1,17 @@
 /-
   FormalRV.BQAlgo.CuccaroCorrectness — semantic correctness of the
-  Cuccaro MAJ and UMA gadgets, proved against the Framework's RCIR-level
-  bit-vector semantics.
+  Cuccaro MAJ and UMA gadgets, proved against `Gate.applyNat`, the repo's
+  ONE basis-state semantics for the `Gate` IR.
 
-  This is the SQIR analogue of `Lemma MAJ_correct` in `RCIR.v` — but
-  Lean-native, computable, and small enough that `decide` discharges
-  every case.
+  This is the SQIR analogue of `Lemma MAJ_correct` in `RCIR.v`, but stated
+  parametrically: arbitrary distinct wires `a b c : Nat` and an arbitrary
+  state `f : Nat → Bool`, discharged by rewriting.
 
   The key correctness fact: applied to bits (a, b, c), the MAJ gate
   writes the **majority** of a, b, c into bit c, while transforming
   bit a → a ⊕ c and bit b → b ⊕ c (so MAJ is reversible: UMA undoes it).
 -/
 import FormalRV.Core.Gate
-import FormalRV.Core.Semantics
 import FormalRV.Core.Boolean
 import FormalRV.Arithmetic.Cuccaro.Cuccaro
 import FormalRV.Arithmetic.Correctness
@@ -24,52 +23,34 @@ open FormalRV.Framework
 open FormalRV.Framework.Gate
 open FormalRV.Framework.Boolean
 
-/-! ## Correctness of `cuccaro_MAJ` on qubits (0, 1, 2) of a 3-bit state -/
+/-! ⚠ LANE REAP 2026-08-13 — SIX THEOREMS AND A WHOLE SEMANTICS DELETED FROM HERE.
 
-/-- After MAJ a b c, bit `a` becomes `a ⊕ c` (XOR with the original c). -/
-theorem cuccaro_MAJ_writes_xor_a (a b c : Bool) :
-    apply (cuccaro_MAJ 0 1 2) (mkState3 a b c) 0 = xor a c := by
-  cases a <;> cases b <;> cases c <;> decide
+`FormalRV/Core/Semantics.lean` defined a SECOND basis-state semantics on the `Gate` IR —
+`State n := Fin n → Bool` with `Gate.apply`, `State.getBit`, `State.flipBit`, `mkState3`,
+`implements` — alongside the one everybody actually uses, `Gate.applyNat : Gate → (Nat → Bool) →
+(Nat → Bool)`.  Two basis-state semantics on one IR is exactly the disease: "the gadget is
+correct" becomes unfalsifiable because there is always a rail on which it is.
 
-/-- After MAJ a b c, bit `b` becomes `b ⊕ c`. -/
-theorem cuccaro_MAJ_writes_xor_b (a b c : Bool) :
-    apply (cuccaro_MAJ 0 1 2) (mkState3 a b c) 1 = xor b c := by
-  cases a <;> cases b <;> cases c <;> decide
+That whole module had EXACTLY six consumers, all of them here, all closed 3-bit statements at the
+fixed qubits (0,1,2) discharged by `decide`:
 
-/-- After MAJ a b c, bit `c` becomes the **majority** of (a, b, c). -/
-theorem cuccaro_MAJ_writes_majority (a b c : Bool) :
-    apply (cuccaro_MAJ 0 1 2) (mkState3 a b c) 2 = majority a b c := by
-  cases a <;> cases b <;> cases c <;> decide
+  cuccaro_MAJ_writes_xor_a / _xor_b / _majority,  MAJ_then_UMA_restores_a / _writes_sum / _restores_c
 
-/-! ## Correctness of `cuccaro_UMA`: it inverts MAJ and adds.
+Every one is a CONSTANT INSTANCE of a parametric theorem that already exists and is the one the
+rest of the repo cites:
 
-    Specifically, applied AFTER MAJ on the same qubits, UMA restores
-    the original (a, b, c) and adds the majority into b. The two
-    gadgets together implement a single full-adder bit. -/
+  cuccaro_MAJ_writes_xor_a   ⊑ `cuccaro_MAJ_at_a`      (below, 15 external sites)
+  cuccaro_MAJ_writes_xor_b   ⊑ `cuccaro_MAJ_at_b`      (below, 14 external sites)
+  cuccaro_MAJ_writes_majority⊑ `cuccaro_MAJ_at_c`      (below, 13 external sites)
+  MAJ_then_UMA_restores_a    ⊑ `cuccaro_UMA_undo_MAJ_a` (`CuccaroFull.lean`)
+  MAJ_then_UMA_writes_sum    ⊑ `cuccaro_UMA_undo_MAJ_b` (`CuccaroFull.lean`)
+  MAJ_then_UMA_restores_c    ⊑ `cuccaro_UMA_undo_MAJ_c` (`CuccaroFull.lean`)
 
-/-- UMA after MAJ on the same triple restores bit 0 (a ⊕ c → a). -/
-theorem MAJ_then_UMA_restores_a (a b c : Bool) :
-    apply (seq (cuccaro_MAJ 0 1 2) (cuccaro_UMA 0 1 2)) (mkState3 a b c) 0 = a := by
-  cases a <;> cases b <;> cases c <;> decide
-
-/-- UMA after MAJ writes the **sum bit** `a ⊕ b ⊕ c` into qubit 1.
-    This is the per-bit output of a full adder. -/
-theorem MAJ_then_UMA_writes_sum (a b c : Bool) :
-    apply (seq (cuccaro_MAJ 0 1 2) (cuccaro_UMA 0 1 2)) (mkState3 a b c) 1
-      = xor (xor a b) c := by
-  cases a <;> cases b <;> cases c <;> decide
-
-/-- UMA after MAJ restores bit 2 (the carry-in). -/
-theorem MAJ_then_UMA_restores_c (a b c : Bool) :
-    apply (seq (cuccaro_MAJ 0 1 2) (cuccaro_UMA 0 1 2)) (mkState3 a b c) 2 = c := by
-  cases a <;> cases b <;> cases c <;> decide
-
-/-! ## Headline: framework-verified algorithm correctness
-
-    These three theorems together establish that **the Cuccaro MAJ gadget
-    correctly computes the majority function**, formally, by case analysis
-    over all 8 input bit patterns. Any future review can grep
-    `cuccaro_MAJ_writes_majority` and trust the claim. -/
+The survivors are strictly stronger: arbitrary distinct wires `a b c : Nat`, arbitrary state
+`f : Nat → Bool`, proved by rewriting rather than by enumerating 8 bit patterns.  So the deletion
+loses no fact — it removes a duplicate rail plus six `decide` proofs.  ★ Do NOT reintroduce a
+`Fin n → Bool` gate semantics: state new gadget facts against `Gate.applyNat`, parametrically.
+Original module saved at `.autoresearch/ge2021/salvage/lane-reap/Semantics.lean`. -/
 
 /-! ## Tick 41 — Gate.applyNat-level local semantics for Cuccaro MAJ/UMA.
 

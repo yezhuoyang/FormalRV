@@ -65,7 +65,7 @@ theorem idealIQFT_is_library :
     ((ge2021IdealQFTGadgets.find "gIdealIQFT").map (·.body))
       = some (forRange "m" (lit 0) (var "numMults")
                 (Circ.call "gIdealIQFTRead"
-                  [var "wExp", var "expWire", var "m", var "nA"])) := rfl
+                  [var "wExp", var "expWire", var "m", var "nA"] MapExpr.idM)) := rfl
 
 #verify_clean
   FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.Bodies.idealReadBody_is_library

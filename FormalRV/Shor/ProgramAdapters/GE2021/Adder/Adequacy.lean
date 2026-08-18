@@ -86,12 +86,12 @@ set_option maxRecDepth 40000
 ⚠ That expansion identity is exactly what the GE2021 window layer does NOT have for its own leaves
 (`unaryQROMSeg` recurses, so `expand` runs out of fuel there). -/
 def progAdder (n q : Nat) : Circ :=
-  Circ.expand gidneyGadgets 3 (.call "cuccaroAdder" [.lit n, .lit q])
+  Circ.expand gidneyGadgets 3 (.call "cuccaroAdder" [.lit n, .lit q] MapExpr.idM)
 
 /-- The program's adder is the repo's verified Cuccaro circuit, as a `Gate`. -/
 theorem progAdder_toGate (env : VarEnv) (n q : Nat) :
     Circ.toGate env (progAdder n q) = cuccaro_n_bit_adder_full n q := by
-  show Circ.toGate env (Circ.expand gidneyGadgets 3 (.call "cuccaroAdder" [.lit n, .lit q])) = _
+  show Circ.toGate env (Circ.expand gidneyGadgets 3 (.call "cuccaroAdder" [.lit n, .lit q] MapExpr.idM)) = _
   rw [cuccaroAdder_expands n q]
   exact adder_toGate env n q
 
@@ -123,7 +123,7 @@ theorem progAdder_unitary_acts_as_addition (env : VarEnv) (n q : Nat) (f : Nat �
           + decodeReg (fun i => q + 2 * i + 2) n f) % 2 ^ n := by
   have hrep : Circ.applyNat env (progAdder n q) f
       = Gate.applyNat (cuccaro_n_bit_adder_full n q) f := by
-    show Circ.applyNat env (Circ.expand gidneyGadgets 3 (.call "cuccaroAdder" [.lit n, .lit q])) f = _
+    show Circ.applyNat env (Circ.expand gidneyGadgets 3 (.call "cuccaroAdder" [.lit n, .lit q] MapExpr.idM)) f = _
     exact cuccaroAdder_represents env n q f
   refine ⟨?_, ?_⟩
   · rw [progAdder_toGate env n q, hrep]

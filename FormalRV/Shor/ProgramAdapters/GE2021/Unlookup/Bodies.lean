@@ -127,12 +127,21 @@ def measStage (WE posBaseE posStrideE segLenE segStrideE : GExpr) : Circ :=
       (Circ.measure (wireE posBaseE posStrideE segLenE segStrideE)
                     (wireE posBaseE posStrideE segLenE segStrideE)))
 
-/-- Stage (3): the outcome-conditioned phase fixup. -/
-def flipStage (WE posBaseE posStrideE segLenE segStrideE wE ppLowE ppHighE : GExpr) : Circ :=
+/-- The `Tbar` ROW BASE outcome bit `i` reads: `tOff·(W·2^⌊w/2⌋) + i·2^⌊w/2⌋`.
+
+⚠★★★★★ **THE `tOff` TERM IS THE 2026-08-12 MEASURED-UNLOOKUP REPAIR.**  The residual phase after an
+X-basis release of a lookup of table `T` at slice `tOff` is `(-1)^(m · T[tOff + a])` — a function of
+THE TABLE THAT WAS READ.  This schema used to emit `i·2^⌊w/2⌋` alone, i.e. slice 0 for every window.
+Naming the row base once is what stops the two `#guard`-free copies of it (here and
+`MeasuredRelease.ge2021Unlookup_shape`) drifting apart again. -/
+def flipRowBase (WE wE tOffE : GExpr) : GExpr :=
+  .add (.mul tOffE (.mul WE (.pow (.lit 2) (kLE wE)))) (.mul (.var "i") (.pow (.lit 2) (kLE wE)))
+
+/-- Stage (3): the outcome-conditioned phase fixup, AT THE TABLE SLICE `tOffE` THE READ USED. -/
+def flipStage (WE posBaseE posStrideE segLenE segStrideE wE ppLowE ppHighE tOffE : GExpr) : Circ :=
   Circ.forRange "i" (.lit 0) WE
     (Circ.cif (wireE posBaseE posStrideE segLenE segStrideE)
-      (mpfBody (kLE wE) (kHE wE) ppLowE ppHighE
-        (.mul (.var "i") (.pow (.lit 2) (kLE wE)))))
+      (mpfBody (kLE wE) (kHE wE) ppLowE ppHighE (flipRowBase WE wE tOffE)))
 
 /-- Stage (5): return the measured output wires to `|0⟩`. -/
 def resetStage (WE posBaseE posStrideE segLenE segStrideE : GExpr) : Circ :=
@@ -140,12 +149,19 @@ def resetStage (WE posBaseE posStrideE segLenE segStrideE : GExpr) : Circ :=
     (Circ.cif (wireE posBaseE posStrideE segLenE segStrideE)
       (Circ.X (wireE posBaseE posStrideE segLenE segStrideE)))
 
-/-- The composite, as a `seq` of the certified leaves. -/
-def unlkAt (WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE : GExpr) : Circ :=
+/-- The composite, as a `seq` of the certified leaves.
+
+⚠ TENTH PARAMETER `tOffE` (2026-08-12): the gadget's parameter list gained `"tOff"` last, and it is
+consumed by `flipStage` — NOT merely carried in the `.call` argument list.  A version of this schema
+that took the parameter and dropped it on the floor would still satisfy `unlkAt_is_expansion`'s
+ARITY and fail its `rfl`; `unlkAt_reads_its_slice` below is the control that makes the consumption
+observable. -/
+def unlkAt (WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE tOffE : GExpr) :
+    Circ :=
   Circ.seq (measStage WE posBaseE posStrideE segLenE segStrideE)
     (Circ.seq (ppBody (kLE wE) addrBaseE ppLowE)
       (Circ.seq (ppBody (kHE wE) (hiAddrE wE addrBaseE) ppHighE)
-        (Circ.seq (flipStage WE posBaseE posStrideE segLenE segStrideE wE ppLowE ppHighE)
+        (Circ.seq (flipStage WE posBaseE posStrideE segLenE segStrideE wE ppLowE ppHighE tOffE)
           (Circ.seq (relBody (kLE wE) addrBaseE ppLowE)
             (Circ.seq (relBody (kHE wE) (hiAddrE wE addrBaseE) ppHighE)
               (resetStage WE posBaseE posStrideE segLenE segStrideE))))))
@@ -156,17 +172,30 @@ theorem unlkAt_is_expansion :
     Circ.expand FormalRV.Shor.Program.GE2021Paper.env 2
       (.call "ge2021Unlookup"
         [.var "W", .var "posBase", .var "posStride", .var "segLen", .var "segStride",
-         .var "w", .var "addrBase", .var "ppLow", .var "ppHigh"])
+         .var "w", .var "addrBase", .var "ppLow", .var "ppHigh", .var "tOff"] MapExpr.idM)
       = unlkAt (.var "W") (.var "posBase") (.var "posStride") (.var "segLen") (.var "segStride")
-          (.var "w") (.var "addrBase") (.var "ppLow") (.var "ppHigh") := rfl
+          (.var "w") (.var "addrBase") (.var "ppLow") (.var "ppHigh") (.var "tOff") := rfl
+
+/-- ⚠★★★★ **THE SLICE IS CONSUMED, NOT CARRIED** — the negative control for the tenth parameter.
+
+Two different `tOff` arguments give two different circuits.  Without this, a schema that accepted
+`tOffE` and never used it would pass every other check in this file: the arity would be right, the
+`rfl` anchor would be re-provable against a program that had ALSO dropped it, and the whole repair
+would be re-lost silently.  This is exactly the shape of the defect being repaired. -/
+theorem unlkAt_reads_its_slice :
+    unlkAt (.lit 4) (.lit 2) (.lit 2) (.lit 2) (.lit 7) (.lit 3) (.lit 40) (.lit 100) (.lit 200)
+        (.lit 0)
+      ≠ unlkAt (.lit 4) (.lit 2) (.lit 2) (.lit 2) (.lit 7) (.lit 3) (.lit 40) (.lit 100) (.lit 200)
+        (.lit 1) := by
+  decide
 
 /-- **The anchor is not vacuous through an unresolved `call`.**  At fuel 2 the expansion is fully
 inlined, so `unlkAt` is the whole gadget and not a stub with the body still behind a `.call` — which
 would make every structural claim about it a claim about the identity circuit (the `.call` trap,
 `RunwayChain/Bodies.lean` §4). -/
 theorem unlkAt_hasCall_false (WE posBaseE posStrideE segLenE segStrideE wE addrBaseE
-    ppLowE ppHighE : GExpr) :
-    (unlkAt WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE).hasCall
+    ppLowE ppHighE tOffE : GExpr) :
+    (unlkAt WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE tOffE).hasCall
       = false := rfl
 
 end FormalRV.Shor.ProgramAdapters.GE2021UnlookupBodies
@@ -175,4 +204,5 @@ end FormalRV.Shor.ProgramAdapters.GE2021UnlookupBodies
 #verify_clean FormalRV.Shor.ProgramAdapters.GE2021UnlookupBodies.relBody_is_library
 #verify_clean FormalRV.Shor.ProgramAdapters.GE2021UnlookupBodies.mpfBody_is_library
 #verify_clean FormalRV.Shor.ProgramAdapters.GE2021UnlookupBodies.unlkAt_is_expansion
+#verify_clean FormalRV.Shor.ProgramAdapters.GE2021UnlookupBodies.unlkAt_reads_its_slice
 #verify_clean FormalRV.Shor.ProgramAdapters.GE2021UnlookupBodies.unlkAt_hasCall_false

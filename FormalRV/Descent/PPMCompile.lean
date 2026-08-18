@@ -154,7 +154,7 @@ def Circ.rots? (env : VarEnv) (aenv : ArrEnv) (off : Nat) : Circ → Option (Lis
   | .CX a b      => some (gateRots (.CX (off + a.eval env aenv) (off + b.eval env aenv)))
   | .CCX a b c   => some (gateRots (.CCX (off + a.eval env aenv) (off + b.eval env aenv)
                                           (off + c.eval env aenv)))
-  | .H _ | .Rz _ _ | .measure _ _ | .cif _ _ | .call _ _ | .prim _ _ => none
+  | .H _ | .Rz _ _ | .measure _ _ | .cif _ _ | .call _ _ _ | .prim _ _ => none
   | .inv _       => none
   | .ctrl _ _    => none
   | .embed o b   => Circ.rots? env aenv (off + o.eval env aenv) b
@@ -283,7 +283,7 @@ theorem S_Cif (env aenv off) (c : GExpr) (b : Circ) : SoundAt env aenv off (.cif
 theorem S_Prim (env aenv off) (n : String) (args : List GExpr) :
     SoundAt env aenv off (.prim n args) := rfl
 theorem S_Call (env aenv off) (n : String) (args : List GExpr) :
-    SoundAt env aenv off (.call n args) := rfl
+    SoundAt env aenv off (.call n args MapExpr.idM) := rfl
 theorem S_Inv (env aenv off) (b : Circ) : SoundAt env aenv off (.inv b) := rfl
 
 /-! ### Structural rules.  **Each hypothesis is the sub-obligation** — that is the point. -/
@@ -467,7 +467,7 @@ open FormalRV.Shor.Program.Gadgets (shorGadgets)
 This is `shorProgram`'s loop body with the QPE `ctrl` wrapper removed — see §5. -/
 def shorArith (bits N a ainv : Nat) : Circ :=
   Circ.expand shorGadgets 16
-    (.call "modMulMCP" [.lit bits, .lit N, .lit a, .lit ainv])
+    (.call "modMulMCP" [.lit bits, .lit N, .lit a, .lit ainv] MapExpr.idM)
 
 /-- Its PPM compilation at data width `W`. -/
 def shorArithPPM (bits N a ainv W : Nat) : Option PPMProg :=

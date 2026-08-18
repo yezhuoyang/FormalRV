@@ -59,7 +59,7 @@ parameters.  `gidneyModAddRegMeasKeep` is the CARRY-KEEPING mirror — the one w
 to the repo object; the shipped `gidneyModAddRegMeas` differs from it by the dropped carry pair. -/
 def progW (bits p : Nat) : Circ :=
   Circ.instantiate envW arrsW 200000 [("bits", bits), ("p", p), ("cb", 0)]
-    (Circ.call "gidneyModAddRegMeasKeep" [.var "bits", .var "p", .var "cb"])
+    (Circ.call "gidneyModAddRegMeasKeep" [.var "bits", .var "p", .var "cb"] MapExpr.idM)
 
 /-! ## §2. The weld, by kernel `decide`
 

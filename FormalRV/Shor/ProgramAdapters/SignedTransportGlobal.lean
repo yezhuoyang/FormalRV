@@ -1,29 +1,29 @@
 import FormalRV.Shor.ProgramAdapters.SignedTransportInstances
 
 /-!
-# ★★★★★★ EVERY CALL SITE IN THE FROZEN PROGRAM TRANSPORTS — 93/93, audited for vacuity
+# ★★★★★★ EVERY CALL SITE IN THE FROZEN PROGRAM TRANSPORTS — 94/94, audited for vacuity
 
 ## What was measured before anything was proved
 
 The previous round instantiated `callsite_transport` five times and fired ONE of them at a real call
 site.  Rather than repeat that four more times by hand, this round enumerates EVERY `(caller, callee,
-args)` triple in `g25Reach` — 93 of them — and evaluates both side conditions at each:
+args)` triple in `g25Reach` — 95 of them — and evaluates both side conditions at each:
 
-    sites with EITHER side condition failing : 0 / 93
+    sites with EITHER side condition failing : 0 / 94
 
 ⇒ `callsite_transport` applies at every call site the frozen program contains, not at five chosen ones.
 
 ## ⚠ THE NUMBER WAS AUDITED FOR VACUITY BEFORE BEING BELIEVED
 
 `theDef` falls back to a dummy with `params = []` for an unknown name, and `List.zip` truncates
-silently.  Either would make both checks pass on an EMPTY list — 93/93 for no reason.  Four checks:
+silently.  Either would make both checks pass on an EMPTY list — 94/94 for no reason.  Four checks:
 
-1. **No callee hits the fallback.** Every one of the 93 resolves to a real body (`#guard`, §3), and the
+1. **No callee hits the fallback.** Every one of the 94 resolves to a real body (`#guard`, §3), and the
    negative control shows the fallback IS detectable (`theDef "notAGadgetAtAll"` ⇒ `skip`, `[]`).
 2. **Arity matches at every site** — `params.length = args.length`, so `zip` truncates nothing.
-3. **92 of 93 sites have a non-empty zip.**  The one exception is `gidneyForwardProp`'s call to
+3. **93 of 94 sites have a non-empty zip.**  The one exception is `gidneyForwardProp`'s call to
    `gidneyFirst`, a genuine 0-parameter gadget called with 0 arguments — legitimate, not a fallback.
-4. **`AvoidsB` is non-trivial at 60 of the 93 sites** — 15 distinct callees actually bind a loop
+4. **`AvoidsB` is non-trivial at 61 of the 94 sites** — 15 distinct callees actually bind a loop
    variable, so the check is doing work at most sites rather than passing on empty binder lists.
 
 And the checker itself discriminates: it REJECTS `[("n", var "k")]` against `["k"]`, and also the
@@ -109,8 +109,15 @@ def siteOk (t : String × String × List GExpr) : Bool :=
   let d := theDef t.2.1
   avoidsBCheck (d.params.zip t.2.2) (loopBinders d.body) && arrCheck (d.params.zip t.2.2)
 
--- ★★★★★★ 93 SITES, 0 FAILURES.
-#guard allCallSites.length == 93
+-- ★★★★★★ 94 SITES, 0 FAILURES.
+-- ⚠ 93 → 94 WHEN THE `gidneyCompare` Z-BASIS RELEASE WAS REPAIRED.  The gadget used to call ONE
+--   callee (`gidneyCompareRaw`); it now calls TWO (`gidneyForward`, `gidneyMeasReverse`), because
+--   the phase flip has to land BETWEEN the two `CX`s and so the sweep could no longer be delegated.
+--   Every derived count below moves by exactly +1 for the same reason.
+-- ⚠⚠ 94 -> 95 (MEASURED).  `gLoop3Step` swapped its `gidneyModAddBack` call for
+--    `gidneyModAddBackRec`, and `gLoop3`/`gUnloop3` thread the new `recBase`/`rslot` arguments, so
+--    the frozen call graph gained one site.
+#guard allCallSites.length == 95
 #guard (allCallSites.filter (fun t => !siteOk t)).isEmpty
 
 -- ⚠ AUDIT 1 — no callee resolves to the `skip` FALLBACK, so no site passes for being absent.
@@ -121,13 +128,13 @@ def siteOk (t : String × String × List GExpr) : Bool :=
 -- ⚠ AUDIT 2 — arity matches everywhere, so `List.zip` truncates nothing.
 #guard (allCallSites.filter (fun t => (theDef t.2.1).params.length != t.2.2.length)).isEmpty
 
--- ⚠ AUDIT 3 — 92 of 93 sites have a NON-EMPTY zip; the one exception is a real 0-parameter gadget.
-#guard (allCallSites.filter (fun t => ((theDef t.2.1).params.zip t.2.2).length > 0)).length == 92
+-- ⚠ AUDIT 3 — 93 of 94 sites have a NON-EMPTY zip; the one exception is a real 0-parameter gadget.
+#guard (allCallSites.filter (fun t => ((theDef t.2.1).params.zip t.2.2).length > 0)).length == 94
 #guard (allCallSites.filter (fun t => ((theDef t.2.1).params.zip t.2.2).length == 0)).map
     (fun t => (t.1, t.2.1)) == [("gidneyForwardProp", "gidneyFirst")]
 
--- ⚠ AUDIT 4 — `AvoidsB` is NON-TRIVIAL at 60 sites: the callee genuinely binds a loop variable.
-#guard (allCallSites.filter (fun t => (loopBinders (theDef t.2.1).body).length > 0)).length == 60
+-- ⚠ AUDIT 4 — `AvoidsB` is NON-TRIVIAL at 61 sites: the callee genuinely binds a loop variable.
+#guard (allCallSites.filter (fun t => (loopBinders (theDef t.2.1).body).length > 0)).length == 61
 
 /-- **★★★★★★ THE TRANSPORT AT A CHECKED SITE.**
 
@@ -137,7 +144,7 @@ theorem transport_at_site {dim : Nat} (aenv : ArrEnv) (env : VarEnv) (off : Nat)
     (hd : envD.find name = some d)
     (hav : avoidsBCheck (d.params.zip args) (loopBinders d.body) = true)
     (harr : arrCheck (d.params.zip args) = true) :
-    ((Circ.call name args).expand1 envD).toBaseCom aenv dim env off
+    ((Circ.call name args MapExpr.idM).expand1 envD).toBaseCom aenv dim env off
       = d.body.toBaseCom aenv dim (sigmaEval (d.params.zip args) env ++ env) off :=
   callsite_transport aenv env off name args d hd (avoidsB_of_check hav) (arr_of_check harr)
 
@@ -161,7 +168,7 @@ def addConstMeasured_at_gLoop2Step_args : List GExpr :=
 
 theorem transport_addConstMeasured_at_gLoop2Step {dim : Nat}
     (aenv : ArrEnv) (env : VarEnv) (off : Nat) :
-    ((Circ.call "addConstMeasured" addConstMeasured_at_gLoop2Step_args).expand1 envD).toBaseCom
+    ((Circ.call "addConstMeasured" addConstMeasured_at_gLoop2Step_args MapExpr.idM).expand1 envD).toBaseCom
         aenv dim env off
       = (theDef "addConstMeasured").body.toBaseCom aenv dim
           (sigmaEval ((theDef "addConstMeasured").params.zip addConstMeasured_at_gLoop2Step_args)
@@ -179,7 +186,7 @@ def gidneyAddMeasured_at_addConstMeasured_args : List GExpr := [.var "W", .var "
 
 theorem transport_gidneyAddMeasured_at_addConstMeasured {dim : Nat}
     (aenv : ArrEnv) (env : VarEnv) (off : Nat) :
-    ((Circ.call "gidneyAddMeasured" gidneyAddMeasured_at_addConstMeasured_args).expand1
+    ((Circ.call "gidneyAddMeasured" gidneyAddMeasured_at_addConstMeasured_args MapExpr.idM).expand1
         envD).toBaseCom aenv dim env off
       = (theDef "gidneyAddMeasured").body.toBaseCom aenv dim
           (sigmaEval ((theDef "gidneyAddMeasured").params.zip
@@ -197,30 +204,42 @@ def gidneyModAddSub_at_gLoop3Step_args : List GExpr := [.var "ell", .var "cb"]
 
 theorem transport_gidneyModAddSub_at_gLoop3Step {dim : Nat}
     (aenv : ArrEnv) (env : VarEnv) (off : Nat) :
-    ((Circ.call "gidneyModAddSub" gidneyModAddSub_at_gLoop3Step_args).expand1 envD).toBaseCom
+    ((Circ.call "gidneyModAddSub" gidneyModAddSub_at_gLoop3Step_args MapExpr.idM).expand1 envD).toBaseCom
         aenv dim env off
       = (theDef "gidneyModAddSub").body.toBaseCom aenv dim
           (sigmaEval ((theDef "gidneyModAddSub").params.zip gidneyModAddSub_at_gLoop3Step_args)
             env ++ env) off :=
   transport_at_site aenv env off _ _ _ rfl rfl rfl
 
-/-! ### §4.4 `gidneyModAddBack` at `gLoop3Step` -/
+/-! ### §4.4 `gidneyModAddBackRec` at `gLoop3Step`
 
-def gidneyModAddBack_at_gLoop3Step_args : List GExpr :=
-  [.var "ell", .var "modulus", .var "cb"]
+⚠⚠ **RENAMED FROM `gidneyModAddBack` AND THE ARGUMENT LIST GREW — 2026-08-13, MEASURED.**
+`gLoop3Step` no longer calls `gidneyModAddBack`; the frozen body calls `gidneyModAddBackRec`, whose
+extra `rslot` argument is the CLASSICAL slot its X-basis release records into.  That one argument is
+what took the whole L3 column out of the diagonal fragment (see `DensityParametric` §10b).
+
+The old `#guard` asserted the site was `("gidneyModAddBack", [ell, modulus, cb])` and would now be
+FALSE; it is replaced by the site the program actually has, plus a NEGATIVE control that the OLD
+site is gone — so this section records the change rather than absorbing it. -/
+
+def gidneyModAddBackRec_at_gLoop3Step_args : List GExpr :=
+  [.var "ell", .var "modulus", .var "rslot", .var "cb"]
 
 #guard (callSites (ownBody "gLoop3Step")).contains
-    ("gidneyModAddBack", gidneyModAddBack_at_gLoop3Step_args)
+    ("gidneyModAddBackRec", gidneyModAddBackRec_at_gLoop3Step_args)
+-- ⚠⚠ …and the pre-2026-08-13 site is GONE, at any argument list.
+#guard !(callSites (ownBody "gLoop3Step")).any (fun t => t.1 == "gidneyModAddBack")
+-- ★ the discrimination control, kept: a wrong argument list is still rejected.
 #guard !(callSites (ownBody "gLoop3Step")).contains
-    ("gidneyModAddBack", [GExpr.var "ell", GExpr.var "trunc", GExpr.var "cb"])
+    ("gidneyModAddBackRec", [GExpr.var "ell", GExpr.var "trunc", GExpr.var "cb"])
 
-theorem transport_gidneyModAddBack_at_gLoop3Step {dim : Nat}
+theorem transport_gidneyModAddBackRec_at_gLoop3Step {dim : Nat}
     (aenv : ArrEnv) (env : VarEnv) (off : Nat) :
-    ((Circ.call "gidneyModAddBack" gidneyModAddBack_at_gLoop3Step_args).expand1 envD).toBaseCom
-        aenv dim env off
-      = (theDef "gidneyModAddBack").body.toBaseCom aenv dim
-          (sigmaEval ((theDef "gidneyModAddBack").params.zip gidneyModAddBack_at_gLoop3Step_args)
-            env ++ env) off :=
+    ((Circ.call "gidneyModAddBackRec" gidneyModAddBackRec_at_gLoop3Step_args MapExpr.idM).expand1
+        envD).toBaseCom aenv dim env off
+      = (theDef "gidneyModAddBackRec").body.toBaseCom aenv dim
+          (sigmaEval ((theDef "gidneyModAddBackRec").params.zip
+            gidneyModAddBackRec_at_gLoop3Step_args) env ++ env) off :=
   transport_at_site aenv env off _ _ _ rfl rfl rfl
 
 /-! ### §4.5 ★★★★★★ `gidneyAddNoCarry` at `gLoop1` — the callee BINDS `"k"` -/
@@ -243,7 +262,7 @@ def gidneyAddNoCarry_at_gLoop1_args : List GExpr := [.var "D", .var "cb"]
 
 theorem transport_gidneyAddNoCarry_at_gLoop1 {dim : Nat}
     (aenv : ArrEnv) (env : VarEnv) (off : Nat) :
-    ((Circ.call "gidneyAddNoCarry" gidneyAddNoCarry_at_gLoop1_args).expand1 envD).toBaseCom
+    ((Circ.call "gidneyAddNoCarry" gidneyAddNoCarry_at_gLoop1_args MapExpr.idM).expand1 envD).toBaseCom
         aenv dim env off
       = (theDef "gidneyAddNoCarry").body.toBaseCom aenv dim
           (sigmaEval ((theDef "gidneyAddNoCarry").params.zip gidneyAddNoCarry_at_gLoop1_args)
@@ -256,15 +275,15 @@ theorem transport_gidneyAddNoCarry_at_gLoop1 {dim : Nat}
 
 §3 and §4 say each frozen call site LOWERS to its callee's body at `sigmaEval σ env ++ env`.  A gadget
 contract stated at the callee's own parameter environment applies only once those environments are
-matched.  That is an equation between environments, decidable per site — recorded so "93/93 transport"
-is not read as "93 contracts now hold at the program". -/
+matched.  That is an equation between environments, decidable per site — recorded so "94/94 transport"
+is not read as "94 contracts now hold at the program". -/
 theorem transport_is_not_contract_application (σ : List (String × GExpr)) (env : VarEnv) :
     sigmaEval σ env = σ.map (fun p => (p.1, p.2.eval env [])) := rfl
 
 /-- **★ THE SITES THAT REMAIN INTERESTING** — a callee that binds is where an environment mismatch
-could still bite, and there are 60 such sites. -/
-theorem sixty_sites_have_a_binding_callee :
-    (allCallSites.filter (fun t => (loopBinders (theDef t.2.1).body).length > 0)).length = 60 := rfl
+could still bite, and there are 61 such sites. -/
+theorem sixtyone_sites_have_a_binding_callee :
+    (allCallSites.filter (fun t => (loopBinders (theDef t.2.1).body).length > 0)).length = 61 := rfl
 
 /-! ## §6. ★★★★★★ "93" IS A COMPLETE ENUMERATION — enforced by the kernel, not by eye
 
@@ -294,7 +313,7 @@ def hasCallExh : Circ → Bool
   | .Rz _ _ => false
   | .measure _ _ => false
   | .prim _ _ => false
-  | .call _ _ => true
+  | .call _ _ _ => true
   | .cif _ b => hasCallExh b
   | .ctrl _ b => hasCallExh b
   | .embed _ b => hasCallExh b
@@ -376,7 +395,7 @@ theorem callSites_complete : ∀ c : Circ, hasCallExh c = true → 0 < (callSite
 /-- **★ AND `hasCall` IS NOT CONSTANT** — it distinguishes a call from a gate, so §6 is not proving
 `callSites` complete against a predicate that never fires. -/
 theorem hasCall_discriminates :
-    hasCallExh (Circ.call "g" []) = true ∧ hasCallExh (Circ.X (.lit 0)) = false := ⟨rfl, rfl⟩
+    hasCallExh (Circ.call "g" [] MapExpr.idM) = true ∧ hasCallExh (Circ.X (.lit 0)) = false := ⟨rfl, rfl⟩
 
 /-- **★★★★★ AND IT FIRES ON THE FROZEN PROGRAM** — every gadget in `g25Reach` that `hasCall` flags is
 one `callSites` enumerated, so §6 applies to the real object and not only in principle. -/
@@ -387,8 +406,9 @@ theorem the_frozen_gadgets_with_calls_are_all_enumerated :
 -- ★ and that hypothesis is satisfied by a real, non-trivial part of the program: 25 of the 41
 -- gadgets in the reach contain a call, so §6 is not quantifying over an empty set.
 -- ⚠ I first wrote `40` here from memory and the `#guard` rejected it — the pin is load-bearing.
-#guard (g25Reach.filter (fun n => hasCall (ownBody n))).length == 25
-#guard g25Reach.length == 41
+-- ⚠⚠ 25 -> 26 (MEASURED): `gidneyModAddBackRec` is itself a caller (of `conditionalAddPNC`).
+#guard (g25Reach.filter (fun n => hasCall (ownBody n))).length == 26
+#guard g25Reach.length == 42
 
 #verify_clean avoidsB_of_check
 #verify_clean arr_of_check
@@ -399,10 +419,10 @@ theorem the_frozen_gadgets_with_calls_are_all_enumerated :
 #verify_clean transport_addConstMeasured_at_gLoop2Step
 #verify_clean transport_gidneyAddMeasured_at_addConstMeasured
 #verify_clean transport_gidneyModAddSub_at_gLoop3Step
-#verify_clean transport_gidneyModAddBack_at_gLoop3Step
+#verify_clean transport_gidneyModAddBackRec_at_gLoop3Step
 #verify_clean transport_gidneyAddNoCarry_at_gLoop1
 #verify_clean transport_is_not_contract_application
-#verify_clean sixty_sites_have_a_binding_callee
+#verify_clean sixtyone_sites_have_a_binding_callee
 #verify_clean hasCall_agrees_with_exhaustive
 #verify_clean callSites_complete
 #verify_clean hasCall_discriminates

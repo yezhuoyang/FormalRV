@@ -141,10 +141,10 @@ theorem interior_is_guarded_but_last_is_not :
     (envD.find "gidneyForwardProp").map (·.body)
       = some (Circ.forRange "i" (.lit 0) (.var "m")
           (Circ.ite (GPred.nonzero (.var "i"))
-            (Circ.call "gidneyInterior" [.var "i"]) (Circ.call "gidneyFirst" [])))
+            (Circ.call "gidneyInterior" [.var "i"] MapExpr.idM) (Circ.call "gidneyFirst" [] MapExpr.idM)))
     ∧ (envD.find "gidneyForward").map (·.body)
-      = some (Circ.seq (Circ.call "gidneyForwardProp" [.sub (.var "n") (.lit 1)])
-          (Circ.call "gidneyLast" [.sub (.var "n") (.lit 1)])) := by
+      = some (Circ.seq (Circ.call "gidneyForwardProp" [.sub (.var "n") (.lit 1)] MapExpr.idM)
+          (Circ.call "gidneyLast" [.sub (.var "n") (.lit 1)] MapExpr.idM)) := by
   refine ⟨rfl, rfl⟩
 
 /-! ## §4. NON-VACUITY -/

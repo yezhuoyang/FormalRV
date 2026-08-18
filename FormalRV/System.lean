@@ -76,6 +76,11 @@ import FormalRV.System.VM
 import FormalRV.System.Compile
 import FormalRV.System.PPMBridge
 import FormalRV.System.PPMListing
+-- ★ THE SURFACE-CODE header for a PPM surgery schedule.  `PPMListing` prints an LP one, and
+--   `check_provenance` compares every hold entry for equality, so an LP listing is (correctly)
+--   refused on a surface machine.  This supplies the missing table, READ FROM `Compile.opHold`
+--   so it cannot drift from the span arithmetic the schedule was built with.
+import FormalRV.System.SurfacePPMListing
 import FormalRV.System.Schedule
 import FormalRV.System.ShorSchedule
 

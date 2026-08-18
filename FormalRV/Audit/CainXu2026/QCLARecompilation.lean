@@ -138,13 +138,17 @@ that for the ripple program; the substitution must not change it, and this check
 private def modexpEnv (w bits gSep pieceLen numMults numWin : Nat) : VarEnv :=
   [("wExp",w - 1),("wMul",1),("W",bits),("bits",bits),("gSep",gSep),("pieceLen",pieceLen)
   ,("pBase",0),("wBase",40000),("addrZone",50000),("expWire",60000),("recBase",65000)
-  ,("numMults",numMults),("numWin",numWin),("tSize",1),("ctrl",90000),("cb",95000)
+  -- ⚠ 2026-08-13 numWinMul is the runway chain's OWN window count (GE2021Paper.lean:385).  This
+  -- harness holds it EQUAL to `numWin`, i.e. at the pre-split parameter point, so every QCLA number
+  -- below is unchanged.  The QCLA column has NOT been re-costed against the corrected fold.
+  ,("numMults",numMults),("numWin",numWin),("numWinMul",numWin)
+  ,("tSize",1),("ctrl",90000),("cb",95000)
   ,("nA",numMults * (w - 1))]
 
 private def modexpCall : Circ := Circ.call "gModExpRwLoaded"
   [v "wExp", v "wMul", v "W", v "bits", v "gSep", v "pieceLen", v "pBase", v "wBase"
-  , v "addrZone", v "expWire", v "recBase", v "numMults", v "numWin", v "tSize"
-  , v "ctrl", v "cb", v "nA"]
+  , v "addrZone", v "expWire", v "recBase", v "numMults", v "numWin", v "numWinMul"
+  , v "tSize", v "ctrl", v "cb", v "nA"]
   where v (s : String) : GExpr := var s
 
 /-- Toffolis in the QCLA modexp fold at small parameters. -/
@@ -289,7 +293,7 @@ widths.  §3 measures them on the instantiated circuits at the actual RSA-2048 r
 
 /-- One Cuccaro runway piece, instantiated. -/
 def ripplePiece (n : Nat) : Circ :=
-  Circ.instantiate GE2021Paper.env arrs 400000 [] (Circ.call "cuccaroAdder" [lit n, lit 0])
+  Circ.instantiate GE2021Paper.env arrs 400000 [] (Circ.call "cuccaroAdder" [lit n, lit 0] MapExpr.idM)
 
 /-- The unary lookup `gLaRunwayAt` uses, instantiated. -/
 def lookupOnly (w W gSep pieceLen : Nat) : Circ :=
@@ -299,7 +303,7 @@ def lookupOnly (w W gSep pieceLen : Nat) : Circ :=
   Circ.instantiate GE2021Paper.env arrs 400000 e (Circ.call "unaryQROMSegCoh"
     [var "w", var "W", var "addrBase", var "ancBase", lit 2, lit 2
     , var "gSep", add (mul (lit 2) (var "pieceLen")) (lit 1)
-    , var "ctrl", lit 0, var "tOff", var "cb"])
+    , var "ctrl", lit 0, var "tOff", var "cb"] MapExpr.idM)
 
 -- ★★★★ T3 — **THE LOOKUP HAS NO PARALLELISM AT ALL.  MAXIMUM LAYER WIDTH = 1.**
 --

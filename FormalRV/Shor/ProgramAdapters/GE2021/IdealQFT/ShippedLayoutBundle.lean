@@ -129,7 +129,7 @@ Nothing in this section is asserted.  `mulAccArgVals` collects the argument list
 /-- The evaluated argument lists of every `mulAccConst` call in a circuit.  Same recursion shape as
 `GadgetLedger.callsOf`, which is the repo's existing shallow call collector. -/
 def mulAccArgVals (env : VarEnv) : Circ → List (List Nat)
-  | .call n args => if n = "mulAccConst" then [args.map (fun e => e.eval env [])] else []
+  | .call n args _ => if n = "mulAccConst" then [args.map (fun e => e.eval env [])] else []
   | .cif _ b | .ctrl _ b | .embed _ b | .inv b => mulAccArgVals env b
   | .ite _ a b | .seq a b => mulAccArgVals env a ++ mulAccArgVals env b
   | .forRange _ _ _ b | .forRangeH _ _ _ b => mulAccArgVals env b
@@ -148,10 +148,10 @@ theorem shipped_stages_one_and_two :
     (spine ge2021IdealQFTFullShor).take 2
       = [ Circ.call "cosetPrepFromZero"
             [.var "bits", .var "cm", .var "N", .var "Ninv", .lit 1, .var "pBase",
-             .var "accBase", .var "addBase"]
+             .var "accBase", .var "addBase"] MapExpr.idM
         , Circ.call "cosetPrepFromZero"
             [.var "bits", .var "cm", .var "N", .var "Ninv", .lit 0, .var "wBase",
-             .var "accBase", .var "addBase"] ] := rfl
+             .var "accBase", .var "addBase"] MapExpr.idM ] := rfl
 
 /-- ★★★★★★ **THE COMPILER'S OWN ANSWER.**  Inlining stage (1) three levels
 (`cosetPrepFromZero → mulInPlaceConst → mulAccConst`) produces two `mulAccConst` calls, and their
@@ -166,13 +166,13 @@ theorem shipped_prep_inlines_to_mulAccConst :
         (Circ.instantiate idealEnv arrs 4 idealEnvG
           (.call "cosetPrepFromZero"
             [.var "bits", .var "cm", .var "N", .var "Ninv", .lit 1, .var "pBase",
-             .var "accBase", .var "addBase"]))
+             .var "accBase", .var "addBase"] MapExpr.idM))
       = [[6, 15, 0, 320, 340], [6, 17, 0, 320, 340]]
     ∧ mulAccArgVals idealEnvG
         (Circ.instantiate idealEnv arrs 4 idealEnvG
           (.call "cosetPrepFromZero"
             [.var "bits", .var "cm", .var "N", .var "Ninv", .lit 0, .var "wBase",
-             .var "accBase", .var "addBase"]))
+             .var "accBase", .var "addBase"] MapExpr.idM))
       = [[6, 15, 20, 320, 340], [6, 17, 20, 320, 340]] := ⟨rfl, rfl⟩
 
 /-- ⚠★★★★★★ **`hgap` IS FALSE AT BOTH SHIPPED PREP CALLS** — and the other two hypotheses hold.
@@ -444,7 +444,7 @@ theorem mulAccConst_instantiate_multiplies_at_shipped_layout
     (hclean : ∀ j, j < n → f (d + j) = false) (hcarry : f (d + n) = false) :
     decodeReg (fun j => a + j) n
         (Circ.applyNat E (Circ.instantiate gidneyGadgets aenv (fuel + 14) env
-          (.call "mulAccConst" [.lit n, .lit c, .lit s, .lit a, .lit d])) f)
+          (.call "mulAccConst" [.lit n, .lit c, .lit s, .lit a, .lit d] MapExpr.idM)) f)
       = (decodeReg (fun j => a + j) n f + c * decodeReg (fun j => s + j) n f) % 2 ^ n := by
   rw [ArithSemanticDischarge.mulAccConst_inst_is_the_cell_fold]
   exact (mulAccX_partial_framed n a d s c hv (by omega)
@@ -457,11 +457,11 @@ theorem mulAccConst_instantiate_workspaceRestored_at_shipped_layout
     (hv : a + n ≤ d) (hbelow : s + n ≤ a)
     (hclean : ∀ j, j < n → f (d + j) = false) (hcarry : f (d + n) = false) :
     (∀ j, j < n → Circ.applyNat E (Circ.instantiate gidneyGadgets aenv (fuel + 14) env
-        (.call "mulAccConst" [.lit n, .lit c, .lit s, .lit a, .lit d])) f (d + j) = false)
+        (.call "mulAccConst" [.lit n, .lit c, .lit s, .lit a, .lit d] MapExpr.idM)) f (d + j) = false)
     ∧ (Circ.applyNat E (Circ.instantiate gidneyGadgets aenv (fuel + 14) env
-        (.call "mulAccConst" [.lit n, .lit c, .lit s, .lit a, .lit d])) f (d + n) = false)
+        (.call "mulAccConst" [.lit n, .lit c, .lit s, .lit a, .lit d] MapExpr.idM)) f (d + n) = false)
     ∧ (∀ j, j < n → Circ.applyNat E (Circ.instantiate gidneyGadgets aenv (fuel + 14) env
-        (.call "mulAccConst" [.lit n, .lit c, .lit s, .lit a, .lit d])) f (s + j) = f (s + j)) := by
+        (.call "mulAccConst" [.lit n, .lit c, .lit s, .lit a, .lit d] MapExpr.idM)) f (s + j) = f (s + j)) := by
   obtain ⟨_, h2, h3, h4⟩ := mulAccX_partial_framed n a d s c hv (by omega)
     (srcFramed_of_below n a d s hv hbelow) f hclean hcarry n (le_refl n)
   refine ⟨fun j hj => ?_, ?_, fun j hj => ?_⟩
@@ -480,7 +480,7 @@ theorem mulAccConst_instantiate_multiplies_at_shipped_layout_at_any_arguments
     (hcarry : f (dE.eval env aenv + bE.eval env aenv) = false) :
     decodeReg (fun j => aE.eval env aenv + j) (bE.eval env aenv)
         (Circ.applyNat E (Circ.instantiate gidneyGadgets aenv (fuel + 14) env
-          (.call "mulAccConst" [bE, cE, sE, aE, dE])) f)
+          (.call "mulAccConst" [bE, cE, sE, aE, dE] MapExpr.idM)) f)
       = (decodeReg (fun j => aE.eval env aenv + j) (bE.eval env aenv) f
           + cE.eval env aenv
             * decodeReg (fun j => sE.eval env aenv + j) (bE.eval env aenv) f)
@@ -503,7 +503,7 @@ theorem mulAccConst_multiplies_at_the_shipped_prep_p
     (hclean : ∀ j, j < 6 → f (340 + j) = false) (hcarry : f (340 + 6) = false) :
     decodeReg (fun j => 320 + j) 6
         (Circ.applyNat E (Circ.instantiate gidneyGadgets aenv (fuel + 14) env
-          (.call "mulAccConst" [.lit 6, .lit 15, .lit 0, .lit 320, .lit 340])) f)
+          (.call "mulAccConst" [.lit 6, .lit 15, .lit 0, .lit 320, .lit 340] MapExpr.idM)) f)
       = (decodeReg (fun j => 320 + j) 6 f + 15 * decodeReg (fun j => 0 + j) 6 f) % 2 ^ 6 :=
   mulAccConst_instantiate_multiplies_at_shipped_layout aenv 6 320 340 0 15 fuel env E f
     (by omega) (by omega) hclean hcarry
@@ -515,7 +515,7 @@ theorem mulAccConst_uncomputes_at_the_shipped_prep_p
     (hclean : ∀ j, j < 6 → f (340 + j) = false) (hcarry : f (340 + 6) = false) :
     decodeReg (fun j => 320 + j) 6
         (Circ.applyNat E (Circ.instantiate gidneyGadgets aenv (fuel + 14) env
-          (.call "mulAccConst" [.lit 6, .lit 17, .lit 0, .lit 320, .lit 340])) f)
+          (.call "mulAccConst" [.lit 6, .lit 17, .lit 0, .lit 320, .lit 340] MapExpr.idM)) f)
       = (decodeReg (fun j => 320 + j) 6 f + 17 * decodeReg (fun j => 0 + j) 6 f) % 2 ^ 6 :=
   mulAccConst_instantiate_multiplies_at_shipped_layout aenv 6 320 340 0 17 fuel env E f
     (by omega) (by omega) hclean hcarry
@@ -526,11 +526,11 @@ theorem mulAccConst_multiplies_at_the_shipped_prep_w
     (hclean : ∀ j, j < 6 → f (340 + j) = false) (hcarry : f (340 + 6) = false) :
     decodeReg (fun j => 320 + j) 6
         (Circ.applyNat E (Circ.instantiate gidneyGadgets aenv (fuel + 14) env
-          (.call "mulAccConst" [.lit 6, .lit 15, .lit 20, .lit 320, .lit 340])) f)
+          (.call "mulAccConst" [.lit 6, .lit 15, .lit 20, .lit 320, .lit 340] MapExpr.idM)) f)
       = (decodeReg (fun j => 320 + j) 6 f + 15 * decodeReg (fun j => 20 + j) 6 f) % 2 ^ 6
     ∧ decodeReg (fun j => 320 + j) 6
         (Circ.applyNat E (Circ.instantiate gidneyGadgets aenv (fuel + 14) env
-          (.call "mulAccConst" [.lit 6, .lit 17, .lit 20, .lit 320, .lit 340])) f)
+          (.call "mulAccConst" [.lit 6, .lit 17, .lit 20, .lit 320, .lit 340] MapExpr.idM)) f)
       = (decodeReg (fun j => 320 + j) 6 f + 17 * decodeReg (fun j => 20 + j) 6 f) % 2 ^ 6 :=
   ⟨mulAccConst_instantiate_multiplies_at_shipped_layout aenv 6 320 340 20 15 fuel env E f
       (by omega) (by omega) hclean hcarry,
@@ -548,7 +548,7 @@ careless one. -/
 theorem shipped_discharge_is_not_an_identity (aenv : ArrEnv) (fuel : Nat) (env E : VarEnv) :
     decodeReg (fun j => 320 + j) 6
         (Circ.applyNat E (Circ.instantiate gidneyGadgets aenv (fuel + 14) env
-          (.call "mulAccConst" [.lit 6, .lit 15, .lit 0, .lit 320, .lit 340]))
+          (.call "mulAccConst" [.lit 6, .lit 15, .lit 0, .lit 320, .lit 340] MapExpr.idM))
           (fun p => decide (p = 0 ∨ p = 1)))
       = 45
     ∧ decodeReg (fun j => 320 + j) 6 (fun p => decide (p = 0 ∨ p = 1)) = 0 := by

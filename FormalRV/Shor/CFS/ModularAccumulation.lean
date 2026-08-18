@@ -88,10 +88,46 @@ theorem accumulation_is_not_an_equality :
   ∧ (([0, 1, 2] : List Nat).map (fun _ => 7)).sum = 21 :=
   ⟨rfl, rfl⟩
 
+/-! ## §2b. ★★★★★ THE **INEQUALITY** COMPANION — the family's missing member
+
+`accumulation_is_not_an_equality` shows the congruence cannot be an equality.  But one direction
+IS unconditional: `(x + v) % M ≤ x + v` for every `M`, so the fold is bounded ABOVE by the plain
+sum with no side condition at all.
+
+★ Why it earns its place next to the congruence: the congruence needs the caller to reason modulo
+`M`, while a value proof usually wants a plain bound (e.g. "the accumulated dlog is below the
+register budget").  `foldl_mod_add_congr` cannot supply that and this can, so the family was
+incomplete without it. -/
+
+/-- **★★★ THE ACCUMULATION BOUND.**  No hypothesis on `M` — in particular no "the modulus never
+    wraps" side condition, which is what makes this usable against `pyLoop1`'s `% 2^D` at every
+    step. -/
+theorem foldl_mod_add_le (M : Nat) (f : Nat → Nat) :
+    ∀ (L : List Nat) (a : Nat),
+      L.foldl (fun acc t => (acc + f t) % M) a ≤ a + (L.map f).sum := by
+  intro L
+  induction L with
+  | nil => intro a; simp
+  | cons t L' ih =>
+      intro a
+      rw [List.foldl_cons, List.map_cons, List.sum_cons]
+      exact le_trans (ih ((a + f t) % M)) (by
+        have h : (a + f t) % M ≤ a + f t := Nat.mod_le _ _
+        omega)
+
+/-- ⚠★★ **AND THE BOUND IS STRICT IN GENERAL** — at the same witness the congruence uses, the fold
+    gives `1` while the sum gives `21`, so `foldl_mod_add_le` is not secretly an equality. -/
+theorem accumulation_bound_is_strict :
+    ([0, 1, 2] : List Nat).foldl (fun acc _ => (acc + 7) % 10) 0 = 1
+  ∧ 0 + (([0, 1, 2] : List Nat).map (fun _ => 7)).sum = 21 :=
+  ⟨rfl, rfl⟩
+
 /-! ## §3. Verifier gate -/
 
 #verify_clean foldl_mod_add_congr
 #verify_clean foldl_mod_add_congr_guarded
 #verify_clean accumulation_is_not_an_equality
+#verify_clean foldl_mod_add_le
+#verify_clean accumulation_bound_is_strict
 
 end FormalRV.CFS

@@ -161,9 +161,9 @@ theorem callsite_transport {dim : Nat} (aenv : ArrEnv) (env : VarEnv) (off : Nat
     (hd : envD.find name = some d)
     (hav : AvoidsB (d.params.zip args) (loopBinders d.body))
     (harr : ∀ p ∈ d.params.zip args, p.2.arrSyms = []) :
-    ((Circ.call name args).expand1 envD).toBaseCom aenv dim env off
+    ((Circ.call name args MapExpr.idM).expand1 envD).toBaseCom aenv dim env off
       = d.body.toBaseCom aenv dim (sigmaEval (d.params.zip args) env ++ env) off := by
-  rw [show (Circ.call name args).expand1 envD = d.body.substE (d.params.zip args) from by
+  rw [show (Circ.call name args MapExpr.idM).expand1 envD = d.body.substE (d.params.zip args) from by
         simp only [Circ.expand1, hd]]
   exact toBaseCom_substE aenv d.body (d.params.zip args) env off hav harr
 
@@ -174,7 +174,7 @@ theorem callsite_transport_at_fuel_one {dim : Nat} (aenv : ArrEnv) (env : VarEnv
     (hd : envD.find name = some d)
     (hav : AvoidsB (d.params.zip args) (loopBinders d.body))
     (harr : ∀ p ∈ d.params.zip args, p.2.arrSyms = []) :
-    (Circ.expand envD 1 (Circ.call name args)).toBaseCom aenv dim env off
+    (Circ.expand envD 1 (Circ.call name args MapExpr.idM)).toBaseCom aenv dim env off
       = d.body.toBaseCom aenv dim (sigmaEval (d.params.zip args) env ++ env) off :=
   callsite_transport aenv env off name args d hd hav harr
 

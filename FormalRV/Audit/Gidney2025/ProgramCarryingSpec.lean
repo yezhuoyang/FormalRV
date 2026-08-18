@@ -61,10 +61,24 @@ structure G25ProgramSpec where
   /-- **HEAD LAW.**  The program factors as the Hadamard seed-scatter band followed by the tail.
       An edit that moved, removed or reordered the scatter band would break this. -/
   hHead : body = Circ.seq scatterBand gApproxModexpTail
-  /-- **FRAGMENT LAW.**  The tail lies in the diagonal fragment, which is what makes the channel
-      column's induction apply to it.  An edit introducing a non-fragment gate into the tail would
-      break this. -/
-  hTailFrag : dFrag gApproxModexpTail = true
+  /-- ⚠⚠★★★★★★ **FRAGMENT LAW — RESTATED.  THE OLD FIELD WAS `hTailFrag : dFrag
+      gApproxModexpTail = true`, AND IT IS NOW UNSATISFIABLE.**
+
+      A structure with a field no witness can supply is a VACUITY — strictly worse than a missing
+      law — so the FIELD changed rather than the witness.  Cause: the frozen `gLoop3Step` gained
+      limb 6 `gidneyModAddBackRec`, whose X-basis release records to a CLASSICAL slot, so the tail's
+      FIRST limb (the prime loop) left the fragment.
+
+      ★ The replacement is the strongest law that is still TRUE and still discriminating: the tail
+      factors as the prime loop followed by `tailAfterPrimes`, and THAT lies in the fragment.  An
+      edit introducing a non-fragment gate into the `gLoop1` uncompute, the `Q_dlog` deallocation or
+      the closing vent still breaks it. -/
+  hTailSplit : gApproxModexpTail = Circ.seq tailPrimeLoop tailAfterPrimes
+  /-- **FRAGMENT LAW, on the part that is still in the fragment.** -/
+  hAfterPrimesFrag : dFrag tailAfterPrimes = true
+  /-- ⚠ **AND THE PRIME LOOP IS NOT** — kept as a FIELD, not a comment, so that a future repair of
+      limb 6 must visibly change this spec rather than silently satisfy it. -/
+  hPrimeLoopNotFrag : dFrag tailPrimeLoop = false
   /-- **BAND LAW.**  The scatter band itself is NOT in the fragment — so the head/tail split is
       forced, and is not an arbitrary cut. -/
   hBandNotFrag : dFrag scatterBand = false
@@ -72,11 +86,14 @@ structure G25ProgramSpec where
 /-! ## §2. THE WITNESS, AT THE FROZEN PROGRAM -/
 
 /-- ★★★★★ **THE FROZEN PROGRAM SATISFIES THE SPEC.**  All three laws are `rfl`, resting on
-    `scatter_band_is_the_frozen_one`, `gApproxModexpTail_dFrag` and `scatterBand_not_dFrag`. -/
+    `scatter_band_is_the_frozen_one`, `gApproxModexpTail_split_at_primes`, `tailAfterPrimes_dFrag`,
+    `tailPrimeLoop_not_dFrag` and `scatterBand_not_dFrag`. -/
 def frozenSpec : G25ProgramSpec where
   body := Circ.expand envD 7 gApproxModexp
   hHead := scatter_band_is_the_frozen_one
-  hTailFrag := gApproxModexpTail_dFrag
+  hTailSplit := gApproxModexpTail_split_at_primes
+  hAfterPrimesFrag := tailAfterPrimes_dFrag
+  hPrimeLoopNotFrag := tailPrimeLoop_not_dFrag
   hBandNotFrag := scatterBand_not_dFrag
 
 /-- …and the witness really is the frozen program, not a lookalike. -/
@@ -94,17 +111,24 @@ theorem hHead_can_fail :
     ¬ (Circ.skip = Circ.seq scatterBand gApproxModexpTail) := by
   intro h; exact Circ.noConfusion h
 
-/-- ⚠ **CONTROL FOR `hHead`, SHARPER: the TAIL ALONE fails it.**  A near-miss, not a strawman — the
-    tail is a real sub-term of the program, and dropping the scatter band is exactly the edit the
-    head law exists to catch. -/
-theorem hHead_can_fail_on_a_near_miss :
-    ¬ (gApproxModexpTail = Circ.seq scatterBand gApproxModexpTail) := by
+/-- ⚠ **CONTROL FOR `hHead`, SHARPER — RESTATED from `gApproxModexpTail` to `tailAfterPrimes`.**
+
+    The old control read `¬ (gApproxModexpTail = Circ.seq scatterBand gApproxModexpTail)` and proved
+    it from `dFrag gApproxModexpTail = true`, which is now FALSE.  ⚠ It is not re-provable by the
+    same argument at all: both sides are now OUT of the fragment, so `dFrag` no longer separates
+    them.  Restated onto the sub-term that `dFrag` still separates.
+
+    ★ It is still a near-miss and not a strawman: `tailAfterPrimes` is a real sub-term of the frozen
+    program, and prefixing it with the scatter band is exactly the mis-cut the head law catches. -/
+theorem hHead_can_fail_on_a_near_miss_after_primes :
+    ¬ (tailAfterPrimes = Circ.seq scatterBand tailAfterPrimes) := by
   intro h
-  -- the tail IS in the fragment; the head/tail seq is the whole program, which is NOT.
-  have h1 : dFrag gApproxModexpTail = true := gApproxModexpTail_dFrag
-  have h2 : dFrag (Circ.seq scatterBand gApproxModexpTail) = false := by
-    rw [← scatter_band_is_the_frozen_one]
-    exact FormalRV.Shor.ProgramAdapters.Gidney2025.DensityParametric.gApproxModexp_not_in_fragment
+  -- `tailAfterPrimes` IS in the fragment; prefixing the Hadamard band takes it out.
+  have h1 : dFrag tailAfterPrimes = true := tailAfterPrimes_dFrag
+  have h2 : dFrag (Circ.seq scatterBand tailAfterPrimes) = false := by
+    rw [dFrag]
+    rw [scatterBand_not_dFrag]
+    rfl
   rw [h] at h1
   rw [h1] at h2
   exact Bool.noConfusion h2
@@ -112,8 +136,8 @@ theorem hHead_can_fail_on_a_near_miss :
 /-- ⚠ **CONTROL FOR `hTailFrag` / `hBandNotFrag`: the two laws are NOT the same law.**  `dFrag`
     genuinely separates the band from the tail, so the pair is not a restatement. -/
 theorem frag_laws_are_independent :
-    dFrag gApproxModexpTail ≠ dFrag scatterBand := by
-  rw [gApproxModexpTail_dFrag, scatterBand_not_dFrag]
+    dFrag tailAfterPrimes ≠ dFrag scatterBand := by
+  rw [tailAfterPrimes_dFrag, scatterBand_not_dFrag]
   exact Bool.noConfusion
 
 /-- ⚠ **AND THE WHOLE PROGRAM IS OUTSIDE THE FRAGMENT**, which is why the split is needed at all.
@@ -144,7 +168,7 @@ remains unfalsifiable by the program.  That ordering is the reason this file exi
 
 #verify_clean frozenSpec_body
 #verify_clean hHead_can_fail
-#verify_clean hHead_can_fail_on_a_near_miss
+#verify_clean hHead_can_fail_on_a_near_miss_after_primes
 #verify_clean frag_laws_are_independent
 #verify_clean whole_program_not_in_fragment
 

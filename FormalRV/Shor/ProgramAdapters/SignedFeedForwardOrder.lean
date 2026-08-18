@@ -98,8 +98,13 @@ theorem the_program_has_nonzero_embeds :
 /-! ## §2. ⚠ THE DEGENERATE MEASUREMENT POINT -/
 
 /-- Non-degenerate parameters: `bits = 3, n = 3, D = 2`, so no loop is empty. -/
+-- ⚠★★★★★ `("m", 1)` IS LOAD-BEARING.  `gLoop1` now truncates its address copy to
+--   `min w1 (m − j·w1)` (py:123's slice).  `GExpr.eval` returns 0 for an UNBOUND variable, so
+--   omitting `m` collapses every window to width 0, the cascade vanishes, and the cost silently
+--   DROPS — a spurious saving that would look like a real one.  `W1·w1 = 1·1 = 1`, so `m := 1` is
+--   the exactly-tiling value and the truncation is the identity here, preserving these counts.
 def goodEnv : VarEnv :=
-  [("W1",1),("w1",1),("D",2),("expBase",0),("dlogBase",3),("addrBase",6),("ppBase",9),
+  [("W1",1),("w1",1),("m",1),("D",2),("expBase",0),("dlogBase",3),("addrBase",6),("ppBase",9),
    ("cb",40),("cl",1),("w3",1),("W3a",1),("W3b",1),("ell",1),("resBase",12),("helpBase",15),
    ("w4",1),("W4",1),("f",1),("trunc",1),("accBase",18),("modulus",5),("n",3),("bits",3),("a",1)]
 
@@ -155,7 +160,7 @@ theorem all_three_feedforward_checks_are_clean :
 /-- **★ AND THE SCAN IS NOT VACUOUS** — it examines a real event stream, and it DOES fire on a program
 that conditions before measuring. -/
 theorem the_order_scan_discriminates :
-    (measAt 0 goodUnrolled).length = 26
+    (measAt 0 goodUnrolled).length = 25
       ∧ scanOrder [] (events 0 (Circ.seq (Circ.cif (.lit 3) Circ.skip)
           (Circ.measure (.lit 3) (.lit 3)))) = [3] := ⟨rfl, rfl⟩
 
@@ -163,22 +168,28 @@ theorem the_order_scan_discriminates :
 
 /-- **⚠★★★★★ `SignedLoweredResource`'s NUMBERS WERE AT THE DEGENERATE POINT.**
 
-`t = 35, toff = 5, cliff = 120, meas = 19` are counts at `bits = n = D = 1`.  At non-degenerate
-parameters the frozen program costs `t = 70, toff = 10, cliff = 161, rot = 0, meas = 26`.
+`t = 35, toff = 5, cliff = 120, meas = 18` are counts at `bits = n = D = 1`.  At non-degenerate
+parameters the frozen program costs `t = 70, toff = 10, cliff = 161, rot = 0, meas = 25`.
+
+⚠ `meas` WAS 19 / 26 BEFORE THE `gidneyCompare` Z-BASIS REPAIR.  At BOTH parameter points the drop
+is exactly ONE — one `gidneyCompare` instance per `gOnePrime` — and `t`/`toff`/`cliff`/`rot` are
+IDENTICAL at both.  ⇒ the repair's resource signature is parameter-independent: it costs one
+measurement and nothing else.  In particular the Toffoli count, which is the currency the paper's
+cost model is denominated in, does not move.
 
 ★ What SURVIVES unchanged is the cross-check: `costN?`'s `meas` and the independent syntactic counter
-agree at the new parameters too (26 = 26).  The agreement was the claim; the specific numbers were
+agree at the new parameters too (25 = 25).  The agreement was the claim; the specific numbers were
 always parameter-relative, and one of the parameter points was badly chosen. -/
 theorem the_corrected_cost :
     (Circ.expand envReady 7 (gOnePrime (GExpr.lit 0))).cost? goodEnv tinyA
-      = some { t := 70, toff := 10, cliff := 161, rot := 0, meas := 26 } := rfl
+      = some { t := 70, toff := 10, cliff := 161, rot := 0, meas := 25 } := rfl
 
-/-- **★★★★★ AND THE TWO RAILS STILL AGREE AT THE CORRECTED POINT** — 26 from the cost algebra, 26 from
+/-- **★★★★★ AND THE TWO RAILS STILL AGREE AT THE CORRECTED POINT** — 25 from the cost algebra, 25 from
 the syntactic counter. -/
 theorem the_rails_still_agree_at_good_parameters :
-    measSyn goodUnrolled = 26
+    measSyn goodUnrolled = 25
       ∧ ((Circ.expand envReady 7 (gOnePrime (GExpr.lit 0))).cost? goodEnv tinyA).map Cost.meas
-        = some 26 := ⟨rfl, rfl⟩
+        = some 25 := ⟨rfl, rfl⟩
 
 /-! ## §5. ⚠ SCOPE -/
 

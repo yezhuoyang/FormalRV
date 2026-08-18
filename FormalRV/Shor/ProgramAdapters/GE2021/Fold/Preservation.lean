@@ -75,6 +75,11 @@ import FormalRV.Shor.ProgramAdapters.GE2021.LookupAdd.Functional
 import FormalRV.Shor.ProgramAdapters.GE2021.LookupAdd.Workspace
 import FormalRV.Shor.ProgramAdapters.GE2021.RunwayChain.Bodies
 import FormalRV.Shor.ProgramAdapters.GE2021.Runway.ValueFold
+-- ★ the CONTIGUOUS workspace column (`rwAdder_fixes_addend_bit`,
+-- `rwAdder_preserves_IterReadyAt`, `rwAdder_frame`).  It arrived here only transitively through
+-- `Fold.IterReady` before the relayout, which is why the `open` on line 101 named declarations the
+-- file did not import.
+import FormalRV.Shor.ProgramAdapters.GE2021.Runway.Workspace
 import FormalRV.Shor.ProgramAdapters.GE2021.QROM.Forall.WorkspaceE
 import FormalRV.Verifier.ProofGate
 
@@ -95,17 +100,14 @@ open FormalRV.Shor.ProgramAdapters.GE2021RunwayCertificate
 open FormalRV.Shor.ProgramAdapters.ArrEnvIrrelevance (denote_eq_applyNat_of_applyNatDefined)
 open FormalRV.Shor.ProgramAdapters.GE2021FoldWorkspaceAt (windowBody windowBody_word_clean_at)
 open FormalRV.Shor.ProgramAdapters.GE2021LookupAddWorkspace (wAt_eq_posSeg)
-open FormalRV.Shor.ProgramAdapters.GE2021LookupAddFunctional (posSeg_eq_runwayAddendIdx)
+open FormalRV.Shor.ProgramAdapters.GE2021LookupAddFunctional (posSeg_eq_rwAddIdx)
 open FormalRV.Shor.ProgramAdapters.GE2021RunwayChainBodies
   (windowStrideE rwAddrBaseE rwAncBaseE rwPpLowE rwPpHighE)
 open FormalRV.Shor.ProgramAdapters.GE2021RunwayCertificate
-  (IterReadyAt iterReadyAt_iff rwAdder_fixes_addend_bit rwAdder_preserves_IterReadyAt
-   gRunwayAdd_accumulates)
-open FormalRV.Shor.ProgramAdapters.GE2021LookupAddFunctional (runwayAddendIdx_pair)
-open FormalRV.Shor.RunwayWindowed.RunwayLayout (runwayAddendIdx)
+  (rwAddBase rwAccBase relocIterReadyAt relocSegRegAt relocSegAddendAt relocContigDecode
+   relocContigAddend rwAdder_fixes_addend_bit rwAdder_preserves_IterReadyAt gRunwayAdd_accumulates)
+open FormalRV.Shor.ProgramAdapters.GE2021LookupAddFunctional (rwAddIdx rwAddIdx_pair)
 open FormalRV.Arithmetic.ObliviousRunwayAdder.RunwayAdderFunctional (segBase)
-open FormalRV.Arithmetic.ObliviousRunwayAdder.RunwayAdderContiguous
-  (contiguousDecode contiguousAddend)
 
 set_option autoImplicit false
 set_option maxRecDepth 100000
@@ -158,17 +160,42 @@ def shipPpHigh (k : Nat) : Nat := (rwPpHighE vb vg vp vq vw (.lit k)).eval shipE
 def shipStride : Nat := (windowStrideE vw).eval shipEnv []
 
 /-- The address-half width `w`, and the four `gLaRunwayAt` output-layout parameters, read out of
-`shipEnv` rather than retyped. -/
+`shipEnv` rather than retyped.
+
+⚠⚠ **A FIFTH COPY OF THE READ'S OUTPUT LAYOUT, AND THE CONTIGUOUS RELAYOUT MISSED IT.**  Until this
+edit `shipPosBase` was `qStart + 2`, `shipSegStride` was `2·pieceLen + 1`, and the `posStride` was
+the numeral `2` typed inline in `shipPos` — the INTERLEAVED parameters.  `gLaRunwayAt`
+(`GE2021Paper.lean:169-172`) passes
+
+    posBase = q + pieceCount·pieceLen,  posStride = 1,  segLen = gSep,  segStride = pieceLen + 1
+
+so every `shipPos`-keyed witness in this file, in `Fold/Witness.lean`, in `Fold/TwoPass.lean` and in
+`Fold/PassValue*.lean` was describing a word register the program no longer writes — and every one of
+them kept passing, because they are `decide`s about a self-consistent set of wrong numerals.  Same
+failure mode as the QROM live configuration, which the relayout updated in one of its FOUR copies.
+`posStride` is now a NAMED definition precisely so that a sixth inline `2` cannot reappear. -/
 def shipW : Nat := (GExpr.var "w").eval shipEnv []
 def shipWW : Nat := (GExpr.var "W").eval shipEnv []
-def shipPosBase : Nat := (GExpr.var "qStart").eval shipEnv [] + 2
+
+/-- The addend band's origin `A = q + pieceCount·pieceLen`, which is what the read takes as its
+`posBase`. -/
+def shipPosBase : Nat :=
+  (GExpr.var "qStart").eval shipEnv []
+    + pieceCount ((GExpr.var "bits").eval shipEnv []) ((GExpr.var "gSep").eval shipEnv [])
+        * (GExpr.var "pieceLen").eval shipEnv []
+
+/-- The read's `posStride`.  `1`: within a piece the addend bits are CONTIGUOUS. -/
+def shipPosStride : Nat := 1
+
 def shipSegLen : Nat := (GExpr.var "gSep").eval shipEnv []
-def shipSegStride : Nat := 2 * (GExpr.var "pieceLen").eval shipEnv [] + 1
+
+/-- The read's `segStride`: `pieceLen + 1` — payload + pad, plus the piece's carry-in slot. -/
+def shipSegStride : Nat := (GExpr.var "pieceLen").eval shipEnv [] + 1
 
 /-- The word register's position family, DERIVED from the layout parameters — the read's own
 `posSeg`, not a literal list.  Used by `shipped_WindowDict.pos_eq`, so that identification is a real
 check on the layout rather than a definition unfolded. -/
-def shipPos : Nat → Nat := fun j => posSeg shipPosBase shipSegStride 2 shipSegLen j
+def shipPos : Nat → Nat := fun j => posSeg shipPosBase shipSegStride shipPosStride shipSegLen j
 
 
 /-- ★★★ The sub-tree control wire, read out of the FROZEN PROGRAM'S OWN environment rather than
@@ -192,9 +219,10 @@ theorem shipped_layout_numerals :
     ∧ shipAncBase 0 = 22 ∧ shipAncBase 1 = 34
     ∧ shipPpLow 0 = 25 ∧ shipPpHigh 0 = 27
     ∧ shipCtrl = 900
-    ∧ shipW = 3 ∧ shipWW = 5 ∧ shipPosBase = 2 ∧ shipSegLen = 3 ∧ shipSegStride = 9 := by
+    ∧ shipW = 3 ∧ shipWW = 5
+    ∧ shipPosBase = 8 ∧ shipPosStride = 1 ∧ shipSegLen = 3 ∧ shipSegStride = 5 := by
   refine ⟨by decide, by decide, by decide, by decide, by decide, by decide, by decide, by decide,
-    by decide, by decide, by decide, by decide, by decide⟩
+    by decide, by decide, by decide, by decide, by decide, by decide⟩
 
 /-- ★ **The stride really is what separates consecutive windows** — so `shipAddrBase` is an affine
 family and not six unrelated numbers. -/
@@ -223,7 +251,7 @@ repo** — the whole `writeWires` column was syntactic list-membership facts wit
 Everything strictly below both power-product bases, and not a word position, is untouched.  This is
 the route that reaches the RUNNING window's own address block, which no `wires`-keyed bound can. -/
 theorem unlkAt_denote_frame_below (env : VarEnv) (aenv : ArrEnv)
-    (WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE : GExpr)
+    (WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE tOffE : GExpr)
     (p : Nat)
     (hlowI : "i" ∉ ppLowE.freeVars []) (hlowS : "S" ∉ ppLowE.freeVars [])
     (hhighI : "i" ∉ ppHighE.freeVars []) (hhighS : "S" ∉ ppHighE.freeVars [])
@@ -232,26 +260,26 @@ theorem unlkAt_denote_frame_below (env : VarEnv) (aenv : ArrEnv)
     (hlow : p < ppLowE.eval env aenv) (hhigh : p < ppHighE.eval env aenv)
     (s : DState) :
     (Circ.denote env aenv
-        (unlkAt WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE) s).1 p
+        (unlkAt WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE tOffE) s).1 p
       = s.1 p :=
   denote_frame_qubit_of_writeWires _ env aenv s p
     (unlkAt_writeWires_notMem env aenv WE posBaseE posStrideE segLenE segStrideE wE addrBaseE
-      ppLowE ppHighE p hlowI hlowS hhighI hhighS hword hlow hhigh)
+      ppLowE ppHighE tOffE p hlowI hlowS hhighI hhighS hword hlow hhigh)
 
 /-- **★★ §1b — the `wires` route, packaged.**  Everything at or above the whole zone, and not a word
 position.  `unlkAt_frame_above` with its reset obligation pre-discharged. -/
 theorem unlkAt_denote_frame_above (env : VarEnv) (aenv : ArrEnv)
-    (WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE : GExpr)
+    (WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE tOffE : GExpr)
     (H : PPArgsOK env wE addrBaseE ppLowE ppHighE) (p : Nat)
     (hgt : ppTop env wE addrBaseE ppLowE ppHighE ≤ p)
     (hword : ∀ j, j < WE.eval env aenv →
       p ≠ wAt env aenv posBaseE posStrideE segLenE segStrideE j)
     (s : DState) :
     (Circ.denote env aenv
-        (unlkAt WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE) s).1 p
+        (unlkAt WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE tOffE) s).1 p
       = s.1 p :=
   unlkAt_frame_above env aenv WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE
-    ppHighE H s p hgt
+    ppHighE tOffE H s p hgt
     (resetStage_notMem_wires env aenv WE posBaseE posStrideE segLenE segStrideE p hword)
 
 /-! ## §2. ★★★ THE FIELD PRESERVATIONS
@@ -280,7 +308,7 @@ any of the nine at any of the three gadgets. -/
 the generic transfer.  Note the proof: no `intro`, no `rw`, no restatement — the frame and the field
 hypothesis meet in `denote_preserves_family` and nothing else happens. -/
 theorem unlkAt_preserves_family_example (env : VarEnv) (aenv : ArrEnv)
-    (WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE : GExpr)
+    (WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE tOffE : GExpr)
     (hlowI : "i" ∉ ppLowE.freeVars []) (hlowS : "S" ∉ ppLowE.freeVars [])
     (hhighI : "i" ∉ ppHighE.freeVars []) (hhighS : "S" ∉ ppHighE.freeVars [])
     (dom : Nat × Nat → Prop) (addrBase : Nat → Nat) (addrVal : Nat → Nat → Bool)
@@ -292,12 +320,12 @@ theorem unlkAt_preserves_family_example (env : VarEnv) (aenv : ArrEnv)
     (h : ∀ p, dom p → s.1 (addrBase p.1 + p.2) = addrVal p.1 p.2) :
     ∀ p, dom p →
       (Circ.denote env aenv
-        (unlkAt WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE) s).1
+        (unlkAt WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE tOffE) s).1
         (addrBase p.1 + p.2) = addrVal p.1 p.2 :=
   denote_preserves_family _ env aenv s (fun p => addrBase p.1 + p.2) dom
     (fun p => addrVal p.1 p.2)
     (fun p hp => unlkAt_denote_frame_below env aenv WE posBaseE posStrideE segLenE segStrideE wE
-      addrBaseE ppLowE ppHighE _ hlowI hlowS hhighI hhighS (hword p hp) (hlow p hp).1
+      addrBaseE ppLowE ppHighE tOffE _ hlowI hlowS hhighI hhighS (hword p hp) (hlow p hp).1
       (hlow p hp).2 s) h
 
 /-! ## §3. ★ THE SPLIT IS SATISFIABLE AT THE SHIPPED LAYOUT
@@ -436,14 +464,19 @@ theorem old_henv_pin_is_unsatisfiable (j bits gSep q : Nat) :
 /-- **★★ §6b — the adder's frame at the FOLD's environment**, on `Circ.denote`.
 
 `rwAdder.applyNatDefined = rfl`, so the denote/applyNat bridge is free; the footprint bound is
-`rwAdder_frame`'s, unchanged. -/
-theorem rwAdder_denote_frame_k (j bits gSep pieceLen q : Nat) (hL : 0 < pieceLen)
+`rwAdder_frame`'s, unchanged.
+
+⚠ The `0 < pieceLen` hypothesis is GONE, and that is a strengthening rather than a convenience: the
+contiguous `rwAdder_frame` (`Runway/Workspace.lean:143`) states its bound literally as
+`q + pieceCount·(2·pieceLen+1)` instead of through the interleaved `segStride (pieceLen-1)`, where
+truncated subtraction turned width 0 / stride 1 into width 1 / stride 3 at `pieceLen = 0`. -/
+theorem rwAdder_denote_frame_k (j bits gSep pieceLen q : Nat)
     (aenv : ArrEnv) (s : DState) (p : Nat)
     (hp : p < q ∨ q + pieceCount bits gSep * (2 * pieceLen + 1) ≤ p) :
     (Circ.denote (("k", j) :: rwEnvOf bits gSep pieceLen q) aenv rwAdder s).1 p = s.1 p := by
   rw [denote_eq_applyNat_of_applyNatDefined rwAdder rfl _ aenv s]
   rw [rwAdder_applyNat_cons_k j bits gSep pieceLen q]
-  exact rwAdder_frame bits gSep pieceLen q hL s.1 p hp
+  exact rwAdder_frame bits gSep pieceLen q s.1 p hp
 
 /-! ## §7. ★ THE ADDER'S BOUND AT THE SHIPPED LAYOUT
 
@@ -528,16 +561,16 @@ theorem windowBody_denote_frame (j bits gSep pieceLen q : Nat) (hL : 0 < pieceLe
     (Circ.denote (("k", j) :: rwEnvOf bits gSep pieceLen q) aenv
         (windowBody
           (qromXE W posBase posStride segLen segStride addrBaseE ancBaseE tOffE dd ctrlE base)
-          WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE) s).1 p
+          WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE tOffE) s).1 p
       = s.1 p := by
   show (Circ.denote _ aenv
       (Circ.seq rwAdder (unlkAt WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE
-        ppHighE))
+        ppHighE tOffE))
       (Circ.denote _ aenv
         (qromXE W posBase posStride segLen segStride addrBaseE ancBaseE tOffE dd ctrlE base)
         s)).1 p = s.1 p
   show (Circ.denote _ aenv
-      (unlkAt WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE)
+      (unlkAt WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE tOffE)
       (Circ.denote _ aenv rwAdder
         (Circ.denote _ aenv
           (qromXE W posBase posStride segLen segStride addrBaseE ancBaseE tOffE dd ctrlE base)
@@ -545,13 +578,13 @@ theorem windowBody_denote_frame (j bits gSep pieceLen q : Nat) (hL : 0 < pieceLe
   -- release, then adder, then read — each peeled by its own frame
   rcases F.off_release with ⟨hl, hh⟩ | hgt
   · rw [unlkAt_denote_frame_below _ aenv WE posBaseE posStrideE segLenE segStrideE wE addrBaseE
-      ppLowE ppHighE p hlowI hlowS hhighI hhighS F.off_word hl hh _,
-      rwAdder_denote_frame_k j bits gSep pieceLen q hL aenv _ p F.off_acc,
+      ppLowE ppHighE tOffE p hlowI hlowS hhighI hhighS F.off_word hl hh _,
+      rwAdder_denote_frame_k j bits gSep pieceLen q aenv _ p F.off_acc,
       qromXE_denote_frame W posBase posStride segLen segStride addrBaseE ancBaseE tOffE _ aenv p
         hja F.off_read_word dd ctrlE base F.off_read_anc s]
   · rw [unlkAt_denote_frame_above _ aenv WE posBaseE posStrideE segLenE segStrideE wE addrBaseE
-      ppLowE ppHighE H p hgt F.off_word _,
-      rwAdder_denote_frame_k j bits gSep pieceLen q hL aenv _ p F.off_acc,
+      ppLowE ppHighE tOffE H p hgt F.off_word _,
+      rwAdder_denote_frame_k j bits gSep pieceLen q aenv _ p F.off_acc,
       qromXE_denote_frame W posBase posStride segLen segStride addrBaseE ancBaseE tOffE _ aenv p
         hja F.off_read_word dd ctrlE base F.off_read_anc s]
 
@@ -584,7 +617,7 @@ theorem windowBody_preserves_addr_pinned (j bits gSep pieceLen q : Nat) (hL : 0 
       (Circ.denote (("k", j) :: rwEnvOf bits gSep pieceLen q) aenv
         (windowBody
           (qromXE W posBase posStride segLen segStride addrBaseE ancBaseE tOffE dd ctrlE base)
-          WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE) s).1
+          WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE tOffE) s).1
         (addrBase n + i) = addrVal n i := by
   intro n i hn hi
   rw [windowBody_denote_frame j bits gSep pieceLen q hL aenv W posBase posStride segLen segStride
@@ -616,7 +649,7 @@ theorem windowBody_preserves_other_anc_clean (j bits gSep pieceLen q : Nat) (hL 
       (Circ.denote (("k", j) :: rwEnvOf bits gSep pieceLen q) aenv
         (windowBody
           (qromXE W posBase posStride segLen segStride addrBaseE ancBaseE tOffE dd ctrlE base)
-          WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE) s).1
+          WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE tOffE) s).1
         (ancBase n + i) = false := by
   intro n i hn hnm hi
   rw [windowBody_denote_frame j bits gSep pieceLen q hL aenv W posBase posStride segLen segStride
@@ -641,7 +674,7 @@ theorem windowBody_preserves_ctrl_high (j bits gSep pieceLen q : Nat) (hL : 0 < 
     (Circ.denote (("k", j) :: rwEnvOf bits gSep pieceLen q) aenv
       (windowBody
         (qromXE W posBase posStride segLen segStride addrBaseE ancBaseE tOffE dd ctrlE base)
-        WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE) s).1 ctrl = true := by
+        WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE tOffE) s).1 ctrl = true := by
   rw [windowBody_denote_frame j bits gSep pieceLen q hL aenv W posBase posStride segLen segStride
     WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ancBaseE tOffE ppLowE ppHighE H hja
     hlowI hlowS hhighI hhighS dd ctrlE base ctrl F s]
@@ -661,8 +694,8 @@ and NOTHING ELSE, so a `.var "addrBase"` would silently evaluate to `0` — the 
 
 /-- ★★★ **Window 0's own address wire survives** — via the release's LOWER route (`19 < 25`). -/
 theorem shipped_WireFramed_own_addr :
-    WireFramed 0 6 3 4 0 [] shipWW shipPosBase 2 shipSegLen shipSegStride
-      (.lit shipWW) (.lit shipPosBase) (.lit 2) (.lit shipSegLen) (.lit shipSegStride)
+    WireFramed 0 6 3 4 0 [] shipWW shipPosBase shipPosStride shipSegLen shipSegStride
+      (.lit shipWW) (.lit shipPosBase) (.lit shipPosStride) (.lit shipSegLen) (.lit shipSegStride)
       (.lit shipW) (.lit (shipAddrBase 0)) (.lit (shipAncBase 0)) (.lit 0)
       (.lit (shipPpLow 0)) (.lit (shipPpHigh 0)) 3 (.lit shipCtrl) 0 (shipAddrBase 0) where
   off_read_word := by decide
@@ -675,8 +708,8 @@ theorem shipped_WireFramed_own_addr :
 (`ppTop = 31 = addrBase 1`).  Both disjuncts of `off_release` are therefore exercised by the pair,
 which a single witness could not do. -/
 theorem shipped_WireFramed_next_addr :
-    WireFramed 0 6 3 4 0 [] shipWW shipPosBase 2 shipSegLen shipSegStride
-      (.lit shipWW) (.lit shipPosBase) (.lit 2) (.lit shipSegLen) (.lit shipSegStride)
+    WireFramed 0 6 3 4 0 [] shipWW shipPosBase shipPosStride shipSegLen shipSegStride
+      (.lit shipWW) (.lit shipPosBase) (.lit shipPosStride) (.lit shipSegLen) (.lit shipSegStride)
       (.lit shipW) (.lit (shipAddrBase 0)) (.lit (shipAncBase 0)) (.lit 0)
       (.lit (shipPpLow 0)) (.lit (shipPpHigh 0)) 3 (.lit shipCtrl) 0 (shipAddrBase 1) where
   off_read_word := by decide
@@ -689,8 +722,8 @@ theorem shipped_WireFramed_next_addr :
 position obligation the bundle briefly got backwards (`ctrl < addrBase 0`); the witness is now a
 standing check that the replacement is satisfiable at the real value. -/
 theorem shipped_WireFramed_ctrl :
-    WireFramed 0 6 3 4 0 [] shipWW shipPosBase 2 shipSegLen shipSegStride
-      (.lit shipWW) (.lit shipPosBase) (.lit 2) (.lit shipSegLen) (.lit shipSegStride)
+    WireFramed 0 6 3 4 0 [] shipWW shipPosBase shipPosStride shipSegLen shipSegStride
+      (.lit shipWW) (.lit shipPosBase) (.lit shipPosStride) (.lit shipSegLen) (.lit shipSegStride)
       (.lit shipW) (.lit (shipAddrBase 0)) (.lit (shipAncBase 0)) (.lit 0)
       (.lit (shipPpLow 0)) (.lit (shipPpHigh 0)) 3 (.lit shipCtrl) 0 shipCtrl where
   off_read_word := by decide
@@ -769,69 +802,80 @@ theorem shipped_off_acc_implies_off_word :
 Every field above is a frame: the gadget does not touch the wire.  `high_clean` is not.  The adder
 DOES touch its addend register — that is what an adder is — and the obligation is that it puts back
 what it found.  `rwAdder_frame` is therefore not merely unavailable but provably inapplicable: its
-hypothesis is *outside the accumulator*, and `runwayAddendIdx_lt` places every addend wire *inside*.
+hypothesis is *outside* `[q, q + pieceCount·(2·pieceLen+1))`, and every addend wire
+`rwAddBase pieceLen A m + i` is provably *inside* it.
 
-## The junction, and why it was reported as open
+## ⚠ WHAT THE CONTIGUOUS RELAYOUT CHANGED HERE — TWO THINGS, AND ONE RETRACTS A CLAIM
 
-The audit named this as the one unclosed link: `high_clean` is keyed on
-`runwayAddendIdx gSep q x = addendIdx (q + segBase gSep (x/gSep)) (x % gSep)`, while
-`rwAdder_fixes_addend_bit` is keyed on `addendIdx (segBase gSep m) i' + q`.  The `q +` sits on the
-wrong side, and `Nat.add` recurses on its second argument, so the two are NOT defeq.
+1. **The index junction has DISSOLVED.**  Pre-relayout this field was keyed on the INTERLEAVED
+   `runwayAddendIdx gSep q x = addendIdx (q + segBase gSep (x/gSep)) (x % gSep)` while
+   `rwAdder_fixes_addend_bit` was keyed on `addendIdx (segBase gSep m) i' + q`, and the whole of §10
+   was the `q`-re-association between them (`runwayAddendIdx_pair`).  Under the contiguous map BOTH
+   sides are `rwAddBase pieceLen A (x/gSep) + x % gSep`, on the nose, so nothing has to be
+   re-associated and `hidx` is gone.
 
-★ The bridge already existed: `LookupAdd/Functional.runwayAddendIdx_pair` (`:124-135`) is exactly
-that re-association, `omega`-proved, and it had simply never been pointed at this field.  Third time
-this session a "missing" link turned out to be a lemma nobody had connected. -/
+2. **⚠★★★ `high_clean` NO LONGER CONSUMES `iter_ready`, and the withdrawal of "independently
+   dischargeable" is RETRACTED for this field.**  The interleaved `rwAdder_fixes_addend_bit` needed
+   `IterReadyAt` of the entry state; the contiguous one is UNCONDITIONAL (`Runway/Workspace.lean:106-110`,
+   "there is NO `IterReadyAt` hypothesis at all — the restore is unconditional"), because the
+   relocated per-piece adders have DISJOINT supports and each restores its own addend block from any
+   state whatsoever.  The `hready` hypothesis is therefore gone from this theorem and from §14, and
+   **no state field of `WindowInv` now depends on another.**  §14's header is corrected to match.
+
+   ⚠ This is a STRENGTHENING (a hypothesis removed), not a weakening — the conclusion is unchanged. -/
 
 /-- **★★★ The adder preserves `high_clean`.**
 
-`hpcg` ties the addend-region width to the piece count; `hready` is `WindowInv.iter_ready`, which is
-what `rwAdder_fixes_addend_bit` asks of the entry state.  So this field's preservation CONSUMES
-another field — the concrete instance of why "independently dischargeable" was withdrawn. -/
+`hpcg` ties the addend-region width to the piece count, which is what places `x / gSep` inside the
+piece range.  There is no state hypothesis besides `h` itself — see the section header. -/
 theorem rwAdder_preserves_high_clean (j bits gSep q : Nat) (hg : 0 < gSep)
     (aenv : ArrEnv) (W pcg : Nat) (hpcg : pcg = pieceCount bits gSep * gSep)
-    (s : DState) (hready : IterReadyAt gSep q (pieceCount bits gSep) s.1)
-    (h : ∀ x, W ≤ x → x < pcg → s.1 (runwayAddendIdx gSep q x) = false) :
+    (s : DState)
+    (h : ∀ x, W ≤ x → x < pcg →
+      s.1 (rwAddIdx (gSep + 1) (q + pieceCount bits gSep * (gSep + 1)) gSep x) = false) :
     ∀ x, W ≤ x → x < pcg →
       (Circ.denote (("k", j) :: rwEnvOf bits gSep (gSep + 1) q) aenv rwAdder s).1
-        (runwayAddendIdx gSep q x) = false := by
+        (rwAddIdx (gSep + 1) (q + pieceCount bits gSep * (gSep + 1)) gSep x) = false := by
   intro x hW hx
   have hmod : x % gSep < gSep := Nat.mod_lt _ hg
   have hdiv : x / gSep < pieceCount bits gSep := by
     rw [hpcg] at hx
     exact Nat.div_lt_of_lt_mul (by rwa [Nat.mul_comm] at hx)
-  have hidx : runwayAddendIdx gSep q x
-      = cuccaroAdder.addendIdx (segBase gSep (x / gSep)) (x % gSep) + q := by
-    conv_lhs => rw [← Nat.div_add_mod' x gSep]
-    exact runwayAddendIdx_pair q gSep (x / gSep) (x % gSep) hg hmod
-  -- ★ the ascription is load-bearing: `rwAdder_fixes_addend_bit` states its index at
-  -- `segBase (gS (gSep+1)) …`, and `gS (gSep+1) = (gSep+1)-1` is DEFEQ to `gSep` but not
-  -- syntactically equal, so `rw` cannot find the pattern while `exact` unifies it.
   have hfix : Circ.applyNat (rwEnvOf bits gSep (gSep + 1) q) rwAdder s.1
-        (cuccaroAdder.addendIdx (segBase gSep (x / gSep)) (x % gSep) + q)
-      = s.1 (cuccaroAdder.addendIdx (segBase gSep (x / gSep)) (x % gSep) + q) :=
-    rwAdder_fixes_addend_bit bits gSep (gSep + 1) q (Nat.succ_pos gSep) s.1 hready
-      (x / gSep) hdiv (x % gSep) hmod
-  rw [hidx, denote_eq_applyNat_of_applyNatDefined rwAdder rfl _ aenv s]
-  -- the bridge returns a PAIR; `rw` will not see through `(·, ·).1`, so name the projection
+        (rwAddBase (gSep + 1) (q + pieceCount bits gSep * (gSep + 1)) (x / gSep) + x % gSep)
+      = s.1 (rwAddBase (gSep + 1) (q + pieceCount bits gSep * (gSep + 1)) (x / gSep) + x % gSep) :=
+    rwAdder_fixes_addend_bit bits gSep (gSep + 1) q s.1 (x / gSep) hdiv (x % gSep) (by omega)
+  rw [denote_eq_applyNat_of_applyNatDefined rwAdder rfl _ aenv s]
+  -- the bridge returns a PAIR; `rw` will not see through `(·, ·).1`, so name the projection — and
+  -- `rwAddIdx` delta-unfolds into exactly the `rwAddBase … + …` shape `hfix` speaks about
   show Circ.applyNat (("k", j) :: rwEnvOf bits gSep (gSep + 1) q) rwAdder s.1
-      (cuccaroAdder.addendIdx (segBase gSep (x / gSep)) (x % gSep) + q) = false
-  rw [rwAdder_applyNat_cons_k j bits gSep (gSep + 1) q, hfix, ← hidx]
+      (rwAddBase (gSep + 1) (q + pieceCount bits gSep * (gSep + 1)) (x / gSep) + x % gSep) = false
+  rw [rwAdder_applyNat_cons_k j bits gSep (gSep + 1) q, hfix]
   exact h x hW hx
 
 /-! ### ★ The width identity the field rests on
 
-`gS pieceLen = pieceLen - 1`, so `rwAdder_fixes_addend_bit` at `pieceLen := gSep + 1` speaks about
-width `gSep` — and `(gSep + 1) - 1` reduces to `gSep` DEFINITIONALLY, because `Nat.sub` recurses on
-its second argument and `1` is a literal.  Recorded because the sibling trap (`m + 1 - (k + 1)` is
-NOT defeq to `m - k`) has cost this repo a build cycle before. -/
+`rwAdder_fixes_addend_bit` bounds its offset by the FULL piece width `pieceLen`, and this field's
+offset is `x % gSep`, so the instantiation needs `gSep < gSep + 1` and nothing else.
 
-/-- ★ The instantiation is exact, not approximate. -/
-theorem shipped_pieceLen_width : (3 : Nat) + 1 - 1 = 3 ∧ pieceCount 6 3 * 3 = 6 := by decide
+⚠ The `gS pieceLen = pieceLen - 1` re-parameterisation, and the defeq trap its docstring warned
+about, are GONE with the interleaved layout: the relocated adder's addend block is `pieceLen` wide
+and no truncated subtraction is crossed at a call site. -/
+
+/-- ★ The instantiation is exact, not approximate: the offset bound is strict, and the addend
+region's width really is `pieceCount · gSep`. -/
+theorem shipped_pieceLen_width : (3 : Nat) < 3 + 1 ∧ pieceCount 6 3 * 3 = 6 := by decide
 
 /-- ⚠★ **`high_clean`'s range must be non-empty for §10 to say anything.**  At the shipped
-`W = 5`, `pcg = 6` it contains exactly `x = 5`, i.e. ONE wire — `runwayAddendIdx 3 0 5 = 15`.  A
-one-element range is easy to mistake for an empty one, so it is exhibited. -/
-theorem shipped_high_clean_wire : runwayAddendIdx 3 0 5 = 15 ∧ (∀ x, 5 ≤ x → x < 6 → x = 5) := by
+`W = 5`, `pcg = 6` it contains exactly `x = 5`, i.e. ONE wire — `rwAddIdx 4 8 3 5 = 15`.  A
+one-element range is easy to mistake for an empty one, so it is exhibited.
+
+⚠ The WIRE NUMBER survives the relayout (`15` before and after) and the INDEX does not: `15` used to
+be `runwayAddendIdx 3 0 5`, an interleaved slot two apart from its neighbours inside piece 1's
+register; it is now `rwAddBase 4 8 1 + 2`, piece 1's addend-block payload bit 2.  A witness that
+checked only the numeral would not have moved — which is why §0's layout defs are checked too. -/
+theorem shipped_high_clean_wire :
+    rwAddIdx 4 8 3 5 = 15 ∧ (∀ x, 5 ≤ x → x < 6 → x = 5) := by
   refine ⟨by decide, ?_⟩
   intro x h1 h2; omega
 
@@ -842,37 +886,42 @@ supplier: `LookupAdd/Functional.iterReady_after_read` is conditioned on `LaPre`,
 fields include four other `WindowInv` fields.  That is what forced the withdrawal of the bundle
 header's "independently dischargeable" claim.
 
-★ **It does not have to be a value theorem.**  `iterReadyAt_iff` is `Iff.rfl`, so `IterReadyAt` is
-literally a conjunction over `m < k` of two wire readings — `segBase gSep m + q` (the carry-in
-ancilla) and `addendIdx (segBase gSep m) gSep + q` (the addend top bit).  Neither is a QROM ancilla
-and neither is a word position.  So the read FRAMES them, and the frame is ∀-state.
+★ **It does not have to be a value theorem.**  `relocIterReadyAt` is literally a conjunction over
+`m < k` of two wire readings — `rwAddBase pieceLen A m + pieceLen` (piece `m`'s carry-in ancilla) and
+`rwAddBase pieceLen A m + (pieceLen - 1)` (its addend PAD bit).  Neither is a QROM ancilla and
+neither is a word position.  So the read FRAMES them, and the frame is ∀-state.
 
-At the shipped layout the wires are `{0, 9}` and `{8, 17}`, against word positions `{2,4,6,11,13}`
-and ancillas `[22,25)` — disjoint with room to spare.
+⚠ RESTATED BY THE CONTIGUOUS RELAYOUT.  The pre-relayout wires were `segBase gSep m + q` and
+`cuccaroAdder.addendIdx (segBase gSep m) gSep + q` — under the paper's layout these are not the
+adder's carry-in and pad at all, and at the shipped parameters they are `{0,9}`/`{8,17}`, i.e. two
+ACCUMULATOR bits and two wires that belong to different pieces' blocks.  The proof shape is
+unchanged, which is the point: the reduction is a property of the predicate being POINTWISE.
+
+At the shipped layout (`pieceLen = 4`, `A = 8`, `k = 2`) the wires are the carry-ins `{12, 17}` and
+the pads `{11, 16}`, against word positions `{8,9,10,13,14}` and ancillas `[22,25)` — disjoint.
 
 This is the same reduction `Fold/IterReady.lean` made for the release, and it generalises: **a
 pointwise predicate is frame-reducible on any gadget whose write set misses its wires, regardless of
 what the gadget computes.** -/
 
-/-- **★★★ The read preserves `IterReadyAt`, from ANY state.**
+/-- **★★★ The read preserves `relocIterReadyAt`, from ANY state.**
 
 Replaces the `LaPre`-conditioned route entirely for this field. -/
 theorem qromXE_preserves_IterReadyAt (W posBase posStride segLen segStride : Nat)
     (addrBaseE ancBaseE tOffE : GExpr) (env : VarEnv) (aenv : ArrEnv)
     (hja : "j" ∉ ancBaseE.freeVars [])
-    (gSep q k dd : Nat) (ctrlE : GExpr) (base : Nat)
+    (pieceLen q A k dd : Nat) (ctrlE : GExpr) (base : Nat)
     (hword : ∀ m, m < k → ∀ jj, jj < W →
-      segBase gSep m + q ≠ posSeg posBase segStride posStride segLen jj
-      ∧ cuccaroAdder.addendIdx (segBase gSep m) gSep + q
+      rwAddBase pieceLen A m + pieceLen ≠ posSeg posBase segStride posStride segLen jj
+      ∧ rwAddBase pieceLen A m + (pieceLen - 1)
           ≠ posSeg posBase segStride posStride segLen jj)
     (hanc : ∀ m, m < k → ∀ i, i < dd →
-      segBase gSep m + q ≠ ancBaseE.eval env aenv + i
-      ∧ cuccaroAdder.addendIdx (segBase gSep m) gSep + q ≠ ancBaseE.eval env aenv + i)
-    (s : DState) (h : IterReadyAt gSep q k s.1) :
-    IterReadyAt gSep q k
+      rwAddBase pieceLen A m + pieceLen ≠ ancBaseE.eval env aenv + i
+      ∧ rwAddBase pieceLen A m + (pieceLen - 1) ≠ ancBaseE.eval env aenv + i)
+    (s : DState) (h : relocIterReadyAt pieceLen q A k s.1) :
+    relocIterReadyAt pieceLen q A k
       (Circ.denote env aenv
         (qromXE W posBase posStride segLen segStride addrBaseE ancBaseE tOffE dd ctrlE base) s).1 := by
-  rw [iterReadyAt_iff] at h ⊢
   intro m hm
   obtain ⟨hc, ha⟩ := h m hm
   refine ⟨?_, ?_⟩
@@ -887,29 +936,33 @@ theorem qromXE_preserves_IterReadyAt (W posBase posStride segLen segStride : Nat
 
 /-! ### ★ The disjointness, at the shipped numbers
 
-`gSep = 3, q = 0` gives carry-in wires `segBase 3 m + 0 = {0, 9}` and addend-top wires
-`addendIdx (segBase 3 m) 3 + 0 = {8, 17}` for `m < 2`.  Word positions are `{2,4,6,11,13}`;
-window 0's ancillas are `[22,25)`. -/
+`pieceLen = 4`, `A = q + pieceCount 6 3 * 4 = 8`, `k = 2` give carry-in wires
+`rwAddBase 4 8 m + 4 = {12, 17}` and addend PAD wires `rwAddBase 4 8 m + 3 = {11, 16}` for `m < 2`.
+Word positions are `{8,9,10,13,14}`; window 0's ancillas are `[22,25)`. -/
 
-/-- ★ The four `IterReadyAt` wires, computed — and disjoint from both families. -/
+/-- ★ The four `relocIterReadyAt` wires, computed — and disjoint from both families.
+
+⚠ NAMED THROUGH `rwAddBase`, not as numerals, so a layout change moves them.  The interleaved
+predecessors were `{0,9}`/`{8,17}`; only `17` survives, and it survives by coincidence. -/
 theorem shipped_iterReady_wires :
-    segBase 3 0 + 0 = 0 ∧ segBase 3 1 + 0 = 9
-    ∧ cuccaroAdder.addendIdx (segBase 3 0) 3 + 0 = 8
-    ∧ cuccaroAdder.addendIdx (segBase 3 1) 3 + 0 = 17 := by decide
+    rwAddBase 4 8 0 + 4 = 12 ∧ rwAddBase 4 8 1 + 4 = 17
+    ∧ rwAddBase 4 8 0 + (4 - 1) = 11
+    ∧ rwAddBase 4 8 1 + (4 - 1) = 16 := by decide
 
 /-- ★ …and none of them is a word position or a window-0 ancilla. -/
 theorem shipped_iterReady_disjoint :
-    (∀ p ∈ [0, 9, 8, 17], p ∉ [2, 4, 6, 11, 13])
-    ∧ (∀ p ∈ [0, 9, 8, 17], ∀ i < 3, p ≠ shipAncBase 0 + i) := by
+    (∀ p ∈ [12, 17, 11, 16], p ∉ [8, 9, 10, 13, 14])
+    ∧ (∀ p ∈ [12, 17, 11, 16], ∀ i < 3, p ≠ shipAncBase 0 + i) := by
   refine ⟨by decide, by decide⟩
 
-/-- **★★ The adder preserves `IterReadyAt` on the `denote` rail**, at the fold's environment. -/
+/-- **★★ The adder preserves `relocIterReadyAt` on the `denote` rail**, at the fold's environment. -/
 theorem rwAdder_preserves_IterReadyAt_denote (j bits gSep q : Nat) (aenv : ArrEnv) (s : DState)
-    (h : IterReadyAt gSep q (pieceCount bits gSep) s.1) :
-    IterReadyAt gSep q (pieceCount bits gSep)
+    (h : relocIterReadyAt (gSep + 1) q (q + pieceCount bits gSep * (gSep + 1))
+          (pieceCount bits gSep) s.1) :
+    relocIterReadyAt (gSep + 1) q (q + pieceCount bits gSep * (gSep + 1)) (pieceCount bits gSep)
       (Circ.denote (("k", j) :: rwEnvOf bits gSep (gSep + 1) q) aenv rwAdder s).1 := by
   rw [denote_eq_applyNat_of_applyNatDefined rwAdder rfl _ aenv s]
-  show IterReadyAt gSep q (pieceCount bits gSep)
+  show relocIterReadyAt (gSep + 1) q (q + pieceCount bits gSep * (gSep + 1)) (pieceCount bits gSep)
     (Circ.applyNat (("k", j) :: rwEnvOf bits gSep (gSep + 1) q) rwAdder s.1)
   rw [rwAdder_applyNat_cons_k j bits gSep (gSep + 1) q]
   exact rwAdder_preserves_IterReadyAt bits gSep (gSep + 1) q (Nat.succ_pos gSep) s.1 h
@@ -921,9 +974,12 @@ chain.  The obstruction on record — that the read leg needs `LaPre`, hence fou
 artefact of which supplier was reached for, not of the mathematics: §11 supplies the same conclusion
 as a frame.
 
-Consequence for the bundle: `iter_ready` IS independently dischargeable after all.  The withdrawal of
-that claim stands for the bundle as a whole (`high_clean` genuinely consumes `iter_ready`, §10), but
-it does not apply to this field. -/
+Consequence for the bundle: `iter_ready` IS independently dischargeable after all.
+
+⚠ **AND SO IS EVERY OTHER STATE FIELD, AFTER THE CONTIGUOUS RELAYOUT.**  The withdrawal of that
+claim for the bundle AS A WHOLE rested on one instance — `high_clean` needing `iter_ready` — and §10
+now shows the relocated adder restores its addend UNCONDITIONALLY.  The caveat is withdrawn; see
+§10's header. -/
 theorem windowBody_preserves_IterReadyAt (j bits gSep q : Nat)
     (aenv : ArrEnv) (W posBase posStride segLen segStride : Nat)
     (WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ancBaseE tOffE ppLowE ppHighE : GExpr)
@@ -931,46 +987,50 @@ theorem windowBody_preserves_IterReadyAt (j bits gSep q : Nat)
     (hja : "j" ∉ ancBaseE.freeVars [])
     (dd : Nat) (ctrlE : GExpr) (base : Nat)
     (hword : ∀ m, m < pieceCount bits gSep → ∀ jj, jj < W →
-      segBase gSep m + q ≠ posSeg posBase segStride posStride segLen jj
-      ∧ cuccaroAdder.addendIdx (segBase gSep m) gSep + q
+      rwAddBase (gSep + 1) (q + pieceCount bits gSep * (gSep + 1)) m + (gSep + 1)
+          ≠ posSeg posBase segStride posStride segLen jj
+      ∧ rwAddBase (gSep + 1) (q + pieceCount bits gSep * (gSep + 1)) m + (gSep + 1 - 1)
           ≠ posSeg posBase segStride posStride segLen jj)
     (hanc : ∀ m, m < pieceCount bits gSep → ∀ i, i < dd →
-      segBase gSep m + q
+      rwAddBase (gSep + 1) (q + pieceCount bits gSep * (gSep + 1)) m + (gSep + 1)
           ≠ ancBaseE.eval (("k", j) :: rwEnvOf bits gSep (gSep + 1) q) aenv + i
-      ∧ cuccaroAdder.addendIdx (segBase gSep m) gSep + q
+      ∧ rwAddBase (gSep + 1) (q + pieceCount bits gSep * (gSep + 1)) m + (gSep + 1 - 1)
           ≠ ancBaseE.eval (("k", j) :: rwEnvOf bits gSep (gSep + 1) q) aenv + i)
     (hlt : ∀ m, m < pieceCount bits gSep →
-      segBase gSep m + q
+      rwAddBase (gSep + 1) (q + pieceCount bits gSep * (gSep + 1)) m + (gSep + 1)
           < addrBaseE.eval (("k", j) :: rwEnvOf bits gSep (gSep + 1) q) []
-      ∧ cuccaroAdder.addendIdx (segBase gSep m) gSep + q
+      ∧ rwAddBase (gSep + 1) (q + pieceCount bits gSep * (gSep + 1)) m + (gSep + 1 - 1)
           < addrBaseE.eval (("k", j) :: rwEnvOf bits gSep (gSep + 1) q) [])
     (hrelword : ∀ m, m < pieceCount bits gSep →
       ∀ jj, jj < WE.eval (("k", j) :: rwEnvOf bits gSep (gSep + 1) q) aenv →
-      segBase gSep m + q
+      rwAddBase (gSep + 1) (q + pieceCount bits gSep * (gSep + 1)) m + (gSep + 1)
           ≠ wAt (("k", j) :: rwEnvOf bits gSep (gSep + 1) q) aenv posBaseE posStrideE segLenE
               segStrideE jj
-      ∧ cuccaroAdder.addendIdx (segBase gSep m) gSep + q
+      ∧ rwAddBase (gSep + 1) (q + pieceCount bits gSep * (gSep + 1)) m + (gSep + 1 - 1)
           ≠ wAt (("k", j) :: rwEnvOf bits gSep (gSep + 1) q) aenv posBaseE posStrideE segLenE
               segStrideE jj)
-    (s : DState) (h : IterReadyAt gSep q (pieceCount bits gSep) s.1) :
-    IterReadyAt gSep q (pieceCount bits gSep)
+    (s : DState)
+    (h : relocIterReadyAt (gSep + 1) q (q + pieceCount bits gSep * (gSep + 1))
+          (pieceCount bits gSep) s.1) :
+    relocIterReadyAt (gSep + 1) q (q + pieceCount bits gSep * (gSep + 1)) (pieceCount bits gSep)
       (Circ.denote (("k", j) :: rwEnvOf bits gSep (gSep + 1) q) aenv
         (windowBody
           (qromXE W posBase posStride segLen segStride addrBaseE ancBaseE tOffE dd ctrlE base)
-          WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE) s).1 := by
-  show IterReadyAt gSep q (pieceCount bits gSep)
+          WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE tOffE) s).1 := by
+  show relocIterReadyAt (gSep + 1) q (q + pieceCount bits gSep * (gSep + 1)) (pieceCount bits gSep)
     (Circ.denote _ aenv
-      (unlkAt WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE)
+      (unlkAt WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE tOffE)
       (Circ.denote _ aenv rwAdder
         (Circ.denote _ aenv
           (qromXE W posBase posStride segLen segStride addrBaseE ancBaseE tOffE dd ctrlE base)
           s))).1
   refine FormalRV.Shor.ProgramAdapters.GE2021FoldIterReady.unlkAt_preserves_IterReadyAt
-    _ aenv WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE H
-    gSep q (pieceCount bits gSep) _ hlt hrelword ?_
+    _ aenv WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE tOffE H
+    (gSep + 1) q (q + pieceCount bits gSep * (gSep + 1)) (pieceCount bits gSep) _ hlt hrelword ?_
   exact rwAdder_preserves_IterReadyAt_denote j bits gSep q aenv _
     (qromXE_preserves_IterReadyAt W posBase posStride segLen segStride addrBaseE ancBaseE tOffE
-      _ aenv hja gSep q (pieceCount bits gSep) dd ctrlE base hword hanc s h)
+      _ aenv hja (gSep + 1) q (q + pieceCount bits gSep * (gSep + 1)) (pieceCount bits gSep)
+      dd ctrlE base hword hanc s h)
 
 /-! ## §13. `high_clean` THROUGH THE READ AND THE RELEASE — frames, unlike the adder
 
@@ -979,56 +1039,59 @@ restores it).  The other two factors do not touch the addend region at all, so t
 — and the asymmetry is the point: **the same field is a value obligation on one factor and a frame on
 the other two.**  A bundle field's KIND is a property of the field-gadget pair, not of the field.
 
-At the shipped layout the addend family is `runwayAddendIdx 3 0 x` for `x < 6`, i.e.
-`{2, 4, 6, 11, 13, 15}`.  The first five (`x < W = 5`) are exactly the word positions — that is
+At the shipped layout the addend family is `rwAddIdx 4 8 3 x` for `x < 6`, i.e.
+`{8, 9, 10, 13, 14, 15}`.  The first five (`x < W = 5`) are exactly the word positions — that is
 `LaPre.pos_eq` — and `high_clean` is about `x ≥ W`, so the only wire in range is `15`.  It is below
 the address zone (`19`), outside the ancilla block (`[22,25)`), and below both power-product bases. -/
 
 /-- **★★ The read leaves the high addend bits alone.**  `hpos` is where the content sits: it says the
-wire is not a word position, which for `x ≥ W` is an INJECTIVITY fact about `runwayAddendIdx` rather
-than a region inequality — the addend family and the word family are the SAME family, separated only
-by the index bound. -/
+wire is not a word position, which for `x ≥ W` is an INJECTIVITY fact about `rwAddIdx` rather than a
+region inequality — the addend family and the word family are the SAME family, separated only by the
+index bound.
+
+`pieceLen`/`A` are free here: nothing in this frame needs them to be the fold's values, and stating
+them abstractly is what lets §14 instantiate at `(gSep+1, q + pieceCount·(gSep+1))`. -/
 theorem qromXE_preserves_high_clean (W posBase posStride segLen segStride : Nat)
     (addrBaseE ancBaseE tOffE : GExpr) (env : VarEnv) (aenv : ArrEnv)
     (hja : "j" ∉ ancBaseE.freeVars [])
-    (gSep q Wc pcg dd : Nat) (ctrlE : GExpr) (base : Nat)
+    (pieceLen A gSep Wc pcg dd : Nat) (ctrlE : GExpr) (base : Nat)
     (hpos : ∀ x, Wc ≤ x → x < pcg → ∀ jj, jj < W →
-      runwayAddendIdx gSep q x ≠ posSeg posBase segStride posStride segLen jj)
+      rwAddIdx pieceLen A gSep x ≠ posSeg posBase segStride posStride segLen jj)
     (hanc : ∀ x, Wc ≤ x → x < pcg → ∀ i, i < dd →
-      runwayAddendIdx gSep q x ≠ ancBaseE.eval env aenv + i)
+      rwAddIdx pieceLen A gSep x ≠ ancBaseE.eval env aenv + i)
     (s : DState)
-    (h : ∀ x, Wc ≤ x → x < pcg → s.1 (runwayAddendIdx gSep q x) = false) :
+    (h : ∀ x, Wc ≤ x → x < pcg → s.1 (rwAddIdx pieceLen A gSep x) = false) :
     ∀ x, Wc ≤ x → x < pcg →
       (Circ.denote env aenv
         (qromXE W posBase posStride segLen segStride addrBaseE ancBaseE tOffE dd ctrlE base) s).1
-        (runwayAddendIdx gSep q x) = false := by
+        (rwAddIdx pieceLen A gSep x) = false := by
   intro x hW hx
   rw [qromXE_denote_frame W posBase posStride segLen segStride addrBaseE ancBaseE tOffE env aenv _
     hja (fun jj hjj => hpos x hW hx jj hjj) dd ctrlE base (fun i hi => hanc x hW hx i hi) s]
   exact h x hW hx
 
-/-- **★★ The release leaves the high addend bits alone.**  The addend region is inside the
-accumulator, hence below both power-product bases, so the `writeWires` half-space route applies. -/
+/-- **★★ The release leaves the high addend bits alone.**  The addend region is inside the adder's
+declared block, hence below both power-product bases, so the `writeWires` half-space route applies. -/
 theorem unlkAt_preserves_high_clean (env : VarEnv) (aenv : ArrEnv)
-    (WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE : GExpr)
+    (WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE tOffE : GExpr)
     (hlowI : "i" ∉ ppLowE.freeVars []) (hlowS : "S" ∉ ppLowE.freeVars [])
     (hhighI : "i" ∉ ppHighE.freeVars []) (hhighS : "S" ∉ ppHighE.freeVars [])
-    (gSep q Wc pcg : Nat)
+    (pieceLen A gSep Wc pcg : Nat)
     (hword : ∀ x, Wc ≤ x → x < pcg → ∀ jj, jj < WE.eval env aenv →
-      runwayAddendIdx gSep q x ≠ wAt env aenv posBaseE posStrideE segLenE segStrideE jj)
+      rwAddIdx pieceLen A gSep x ≠ wAt env aenv posBaseE posStrideE segLenE segStrideE jj)
     (hbelow : ∀ x, Wc ≤ x → x < pcg →
-      runwayAddendIdx gSep q x < ppLowE.eval env aenv
-      ∧ runwayAddendIdx gSep q x < ppHighE.eval env aenv)
+      rwAddIdx pieceLen A gSep x < ppLowE.eval env aenv
+      ∧ rwAddIdx pieceLen A gSep x < ppHighE.eval env aenv)
     (s : DState)
-    (h : ∀ x, Wc ≤ x → x < pcg → s.1 (runwayAddendIdx gSep q x) = false) :
+    (h : ∀ x, Wc ≤ x → x < pcg → s.1 (rwAddIdx pieceLen A gSep x) = false) :
     ∀ x, Wc ≤ x → x < pcg →
       (Circ.denote env aenv
-        (unlkAt WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE) s).1
-        (runwayAddendIdx gSep q x) = false := by
+        (unlkAt WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE tOffE) s).1
+        (rwAddIdx pieceLen A gSep x) = false := by
   intro x hW hx
   obtain ⟨hl, hh⟩ := hbelow x hW hx
   rw [unlkAt_denote_frame_below env aenv WE posBaseE posStrideE segLenE segStrideE wE addrBaseE
-    ppLowE ppHighE _ hlowI hlowS hhighI hhighS (fun jj hjj => hword x hW hx jj hjj) hl hh s]
+    ppLowE ppHighE tOffE _ hlowI hlowS hhighI hhighS (fun jj hjj => hword x hW hx jj hjj) hl hh s]
   exact h x hW hx
 
 /-! ### ★ The addend family at the shipped numbers, computed
@@ -1037,10 +1100,13 @@ This is the check that matters, because the addend family and the word family ar
 at different index ranges — a region argument cannot separate them, and an off-by-one in `W` would
 silently move a live wire from one to the other. -/
 
-/-- ★ `runwayAddendIdx 3 0 x` for `x < 6`, computed: `{2,4,6,11,13,15}`. The first FIVE are the word
-positions (`W = 5`), so `high_clean`'s range `5 ≤ x < 6` picks out exactly `15`. -/
+/-- ★ `rwAddIdx 4 8 3 x` for `x < 6`, computed: `{8,9,10,13,14,15}`. The first FIVE are the word
+positions (`W = 5`), so `high_clean`'s range `5 ≤ x < 6` picks out exactly `15`.
+
+⚠ The interleaved family was `{2,4,6,11,13,15}` — same CARDINALITY, same top element, five different
+wires.  The three-bit payload is now contiguous inside each piece's addend block. -/
 theorem shipped_addend_family :
-    (List.range 6).map (runwayAddendIdx 3 0) = [2, 4, 6, 11, 13, 15] := by decide
+    (List.range 6).map (rwAddIdx 4 8 3) = [8, 9, 10, 13, 14, 15] := by decide
 
 /-- ★ …and `15` clears every region the two frame legs need: below the address zone `19`, outside the
 ancilla block `[22,25)`, below `ppLow = 25` and `ppHigh = 27`, and NOT one of the five word
@@ -1048,7 +1114,7 @@ positions. -/
 theorem shipped_high_addend_is_clear :
     (15 : Nat) < shipAddrBase 0 ∧ (∀ i < 3, (15 : Nat) ≠ shipAncBase 0 + i)
     ∧ (15 : Nat) < shipPpLow 0 ∧ (15 : Nat) < shipPpHigh 0
-    ∧ (15 : Nat) ∉ [2, 4, 6, 11, 13] := by
+    ∧ (15 : Nat) ∉ [8, 9, 10, 13, 14] := by
   refine ⟨by decide, by decide, by decide, by decide, by decide⟩
 
 /-! ## §18. ★★★ THE PARAMETER DICTIONARY — the identifications nothing asserted
@@ -1056,13 +1122,12 @@ theorem shipped_high_addend_is_clear :
 `WindowInv` takes its parameters ABSTRACTLY: `pcg`, `accTop`, `ppTop`, `pos : Nat → Nat`,
 `addrBase`/`ancBase : Nat → Nat`.  Every theorem in §§1–17 is about the PROGRAM's versions of those —
 `pieceCount bits gSep * gSep`, `q + pieceCount·(2·pieceLen+1)`, `Unlookup.ppTop …`,
-`runwayAddendIdx gSep q`, `rwAddrBaseE`/`rwAncBaseE`.  Nothing tied the two together.
+`rwAddIdx pieceLen A gSep`, `rwAddrBaseE`/`rwAncBaseE`.  Nothing tied the two together.
 
-A skeptic pass found the sharpest instance: **`WindowInv.iter_ready` reads
-`IterReadyAt gSep q (pcg / gSep)` while §12 concludes at `IterReadyAt gSep q (pieceCount bits gSep)`,
-and `pcg / gSep = pieceCount bits gSep` is asserted NOWHERE.**  So §12 did not literally discharge the
-field it was advertised as discharging — not because the mathematics was wrong, but because the
-dictionary was in my head.
+A skeptic pass found the sharpest instance: **`WindowInv.iter_ready` reads its piece count as
+`pcg / gSep` while §12 concludes at `pieceCount bits gSep`, and `pcg / gSep = pieceCount bits gSep`
+is asserted NOWHERE.**  So §12 did not literally discharge the field it was advertised as
+discharging — not because the mathematics was wrong, but because the dictionary was in my head.
 
 `WindowDict` is that dictionary, as a bundle with one field per identification.  It is the object that
 makes "the nine fields are resolved" a mechanical claim rather than a prose one: without it the
@@ -1073,7 +1138,7 @@ makes "the nine fields are resolved" a mechanical claim rather than a prose one:
 Six fields, each individually checkable at a call site, and each one a place the assembly can fail
 independently. -/
 structure WindowDict (W pcg gSep q accTop : Nat) (pos : Nat → Nat) (bits pieceLen : Nat) : Prop where
-  /-- The separation is non-degenerate.  Needed by `runwayAddendIdx_pair` and by §16. -/
+  /-- The separation is non-degenerate.  Needed by `rwAddIdx_pair` and by §16. -/
   gSep_pos : 0 < gSep
   /-- The shipped adder runs at `pieceLen = gSep + 1`; every `rwAdder` result in §6/§10 is stated
   there, and `gS pieceLen = pieceLen - 1` is `gSep` definitionally at that value. -/
@@ -1086,15 +1151,19 @@ structure WindowDict (W pcg gSep q accTop : Nat) (pos : Nat → Nat) (bits piece
   pcg_div : pcg / gSep = pieceCount bits gSep
   /-- ★ **The word register IS the low end of the addend family** — `LaPre.pos_eq`, and the fact §15
   turned into the `word_clean`/`high_clean` seam at `x = W`.  `WindowInv` carries `pos` abstractly, so
-  without this field §16's degeneracy argument cannot reach `word_clean`. -/
-  pos_eq : ∀ j, j < W → pos j = runwayAddendIdx gSep q j
+  without this field §16's degeneracy argument cannot reach `word_clean`.
+
+  ⚠ RE-KEYED BY THE CONTIGUOUS RELAYOUT onto `rwAddIdx pieceLen A gSep`, `A = q + pieceCount·pieceLen`
+  — the wires the QROM now writes (`LookupAdd/Anchor.posSeg_eq_addendIdx`, unconditionally). -/
+  pos_eq : ∀ j, j < W →
+    pos j = rwAddIdx pieceLen (q + pieceCount bits gSep * pieceLen) gSep j
   /-- The accumulator's exclusive top is `rwAdder_frame`'s bound. -/
   accTop_eq : accTop = q + pieceCount bits gSep * (2 * pieceLen + 1)
 
 /-- **★★★ THE DICTIONARY IS SATISFIED AT THE SHIPPED PARAMETERS.**
 
 `W = 5, pcg = 6, gSep = 3, q = 0, accTop = 18, bits = 6, pieceLen = 4`, with `pos = shipPos` — the
-READ's own `posSeg` family at the derived layout parameters, `{2,4,6,11,13}`, not `runwayAddendIdx`
+READ's own `posSeg` family at the derived layout parameters, `{8,9,10,13,14}`, not `rwAddIdx`
 restated.  So `pos_eq` is a real check on the layout rather than a definition unfolded.
 
 ⚠ `pos` is deliberately NOT taken from `Fold/Witness.lean`: that module is COMPOSITION tier and this
@@ -1117,12 +1186,17 @@ theorem pcg_div_of_pcg_eq (bits gSep pcg : Nat) (hg : 0 < gSep)
   rw [h]; exact Nat.mul_div_cancel _ hg
 
 /-- ★ **And the dictionary is not vacuous**: at the shipped values it forces `pos` to the real word
-family, which a wrong layout would fail.  `shipPos 0 = 2 = runwayAddendIdx 3 0 0` and
-`shipPos 4 = 13 = runwayAddendIdx 3 0 4`, while `runwayAddendIdx 3 0 5 = 15` is OUTSIDE the word family —
-the seam §15 identified. -/
+family, which a wrong layout would fail.  `shipPos 0 = 8 = rwAddIdx 4 8 3 0` and
+`shipPos 4 = 14 = rwAddIdx 4 8 3 4`, while `rwAddIdx 4 8 3 5 = 15` is OUTSIDE the word family — the
+seam §15 identified.
+
+⚠ THIS IS THE THEOREM THE STALE `shipPos` WOULD HAVE FAILED.  Before §0's layout defs were re-pointed
+at the contiguous arguments, `shipPos 0 = 2` while the QROM writes `8`; the pair only agreed because
+BOTH sides were interleaved.  Now `shipPos` comes from `posSeg 8 5 1 3` and the right-hand side from
+`rwAddBase`, so the two sides have independent provenance. -/
 theorem shipped_dict_pins_the_seam :
-    shipPos 0 = runwayAddendIdx 3 0 0 ∧ shipPos 4 = runwayAddendIdx 3 0 4
-    ∧ runwayAddendIdx 3 0 5 = 15 ∧ (15 : Nat) ∉ [2, 4, 6, 11, 13] := by
+    shipPos 0 = rwAddIdx 4 8 3 0 ∧ shipPos 4 = rwAddIdx 4 8 3 4
+    ∧ rwAddIdx 4 8 3 5 = 15 ∧ (15 : Nat) ∉ [8, 9, 10, 13, 14] := by
   refine ⟨by decide, by decide, by decide, by decide⟩
 
 /-! ## §17. ★★★ `anc_clean` AT THE RUNNING WINDOW — the leg that was missing
@@ -1178,19 +1252,19 @@ theorem windowBody_preserves_own_anc_clean (j bits gSep q : Nat)
       (Circ.denote (("k", j) :: rwEnvOf bits gSep (gSep + 1) q) aenv
         (windowBody
           (qromXE W posBase posStride segLen segStride addrBaseE ancBaseE tOffE dd ctrlE base)
-          WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE) s).1
+          WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE tOffE) s).1
         (ancBaseE.eval (("k", j) :: rwEnvOf bits gSep (gSep + 1) q) aenv + i) = false := by
   intro i hi
   show (Circ.denote _ aenv
-      (unlkAt WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE)
+      (unlkAt WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE tOffE)
       (Circ.denote _ aenv rwAdder
         (Circ.denote _ aenv
           (qromXE W posBase posStride segLen segStride addrBaseE ancBaseE tOffE dd ctrlE base)
           s))).1 _ = false
   obtain ⟨hlo, hhi⟩ := hgap i hi
   rw [unlkAt_frame_between _ aenv WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE
-      ppHighE H _ _ hlo hhi (hres i hi),
-    rwAdder_denote_frame_k j bits gSep (gSep + 1) q (Nat.succ_pos gSep) aenv _ _ (hacc i hi)]
+      ppHighE tOffE H _ _ hlo hhi (hres i hi),
+    rwAdder_denote_frame_k j bits gSep (gSep + 1) q aenv _ _ (hacc i hi)]
   exact qromXE_anc_cleared W posBase posStride segLen segStride addrBaseE ancBaseE tOffE _ aenv
     hjt hja dd ctrlE hjc base s i hi
 
@@ -1212,14 +1286,16 @@ Three factors, and — unlike every earlier composition — **not three of the s
 | adder `rwAdder` | ★ **VALUE** (restores its addend) | §10 `rwAdder_preserves_high_clean` |
 | release `unlkAt` | FRAME | §13 `unlkAt_preserves_high_clean` |
 
-★★★ **And this composition is where "field consumes field" stops being a caveat and becomes a proof
-obligation.**  The adder's leg needs `IterReadyAt` of the state it receives — which is the state AFTER
-the read.  So the chain cannot be built from `high_clean` alone: it needs `iter_ready` at the entry
-state and §11 to carry it across the read.  `WindowInv` therefore has a genuine internal dependency
-`high_clean ← iter_ready`, and the withdrawal of "independently dischargeable" is discharged HERE,
-concretely, rather than as a note. -/
+⚠★★★ **RETRACTED BY THE CONTIGUOUS RELAYOUT.**  This header used to say that the composition is
+"where 'field consumes field' stops being a caveat and becomes a proof obligation", because the
+interleaved adder's addend-restore needed `IterReadyAt` of the post-read state.  The relocated
+restore is UNCONDITIONAL (§10), so the chain IS built from `high_clean` alone: the `hready`
+hypothesis and the `iter_ready`-across-the-read step are both gone.  `WindowInv` has no internal
+state-field dependency left. -/
 
-/-- The addend family's frame conditions, one field per factor-side obligation. -/
+/-- The addend family's frame conditions, one field per factor-side obligation.
+
+⚠ RE-KEYED onto `rwAddIdx (gSep+1) (q + pieceCount·(gSep+1)) gSep` by the contiguous relayout. -/
 structure AddendFramed (bits gSep q Wc pcg : Nat) (aenv : ArrEnv)
     (W posBase posStride segLen segStride : Nat)
     (WE posBaseE posStrideE segLenE segStrideE ancBaseE ppLowE ppHighE : GExpr)
@@ -1230,22 +1306,25 @@ structure AddendFramed (bits gSep q Wc pcg : Nat) (aenv : ArrEnv)
   /-- ★ NOT a word position.  For `x ≥ Wc` this is an INJECTIVITY fact, not a region one: the addend
   family and the word family are the same function separated only by the index bound. -/
   read_pos : ∀ x, Wc ≤ x → x < pcg → ∀ jj, jj < W →
-    runwayAddendIdx gSep q x ≠ posSeg posBase segStride posStride segLen jj
+    rwAddIdx (gSep + 1) (q + pieceCount bits gSep * (gSep + 1)) gSep x
+      ≠ posSeg posBase segStride posStride segLen jj
   /-- Not a QROM ancilla. -/
   read_anc : ∀ x, Wc ≤ x → x < pcg → ∀ i, i < dd →
-    runwayAddendIdx gSep q x ≠ ancBaseE.eval env aenv + i
+    rwAddIdx (gSep + 1) (q + pieceCount bits gSep * (gSep + 1)) gSep x
+      ≠ ancBaseE.eval env aenv + i
   /-- Not one of the release's word slots. -/
   rel_word : ∀ x, Wc ≤ x → x < pcg → ∀ jj, jj < WE.eval env aenv →
-    runwayAddendIdx gSep q x ≠ wAt env aenv posBaseE posStrideE segLenE segStrideE jj
-  /-- Below both power-product bases — true because the addend region is inside the accumulator. -/
+    rwAddIdx (gSep + 1) (q + pieceCount bits gSep * (gSep + 1)) gSep x
+      ≠ wAt env aenv posBaseE posStrideE segLenE segStrideE jj
+  /-- Below both power-product bases — true because the addend band is inside the adder's block. -/
   rel_below : ∀ x, Wc ≤ x → x < pcg →
-    runwayAddendIdx gSep q x < ppLowE.eval env aenv
-    ∧ runwayAddendIdx gSep q x < ppHighE.eval env aenv
+    rwAddIdx (gSep + 1) (q + pieceCount bits gSep * (gSep + 1)) gSep x < ppLowE.eval env aenv
+    ∧ rwAddIdx (gSep + 1) (q + pieceCount bits gSep * (gSep + 1)) gSep x < ppHighE.eval env aenv
 
 /-- **★★★ `high_clean` in, `high_clean` out, across `qromXE ⨾ rwAdder ⨾ unlkAt`.**
 
-⚠ Note the hypothesis `hready`: this theorem CONSUMES `WindowInv.iter_ready`.  That is not
-incidental — see the section header. -/
+⚠ The `hready : IterReadyAt …` hypothesis this theorem used to carry is GONE — see the section
+header and §10.  It is a hypothesis REMOVED, so the theorem is strictly stronger. -/
 theorem windowBody_preserves_high_clean (j bits gSep q : Nat) (hg : 0 < gSep)
     (aenv : ArrEnv) (W posBase posStride segLen segStride : Nat)
     (WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ancBaseE tOffE ppLowE ppHighE : GExpr)
@@ -1256,42 +1335,32 @@ theorem windowBody_preserves_high_clean (j bits gSep q : Nat) (hg : 0 < gSep)
     (A : AddendFramed bits gSep q Wc pcg aenv W posBase posStride segLen segStride
           WE posBaseE posStrideE segLenE segStrideE ancBaseE ppLowE ppHighE
           (("k", j) :: rwEnvOf bits gSep (gSep + 1) q) dd)
-    (hiword : ∀ m, m < pieceCount bits gSep → ∀ jj, jj < W →
-      segBase gSep m + q ≠ posSeg posBase segStride posStride segLen jj
-      ∧ cuccaroAdder.addendIdx (segBase gSep m) gSep + q
-          ≠ posSeg posBase segStride posStride segLen jj)
-    (hianc : ∀ m, m < pieceCount bits gSep → ∀ i, i < dd →
-      segBase gSep m + q
-          ≠ ancBaseE.eval (("k", j) :: rwEnvOf bits gSep (gSep + 1) q) aenv + i
-      ∧ cuccaroAdder.addendIdx (segBase gSep m) gSep + q
-          ≠ ancBaseE.eval (("k", j) :: rwEnvOf bits gSep (gSep + 1) q) aenv + i)
     (s : DState)
-    (hready : IterReadyAt gSep q (pieceCount bits gSep) s.1)
-    (h : ∀ x, Wc ≤ x → x < pcg → s.1 (runwayAddendIdx gSep q x) = false) :
+    (h : ∀ x, Wc ≤ x → x < pcg →
+      s.1 (rwAddIdx (gSep + 1) (q + pieceCount bits gSep * (gSep + 1)) gSep x) = false) :
     ∀ x, Wc ≤ x → x < pcg →
       (Circ.denote (("k", j) :: rwEnvOf bits gSep (gSep + 1) q) aenv
         (windowBody
           (qromXE W posBase posStride segLen segStride addrBaseE ancBaseE tOffE dd ctrlE base)
-          WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE) s).1
-        (runwayAddendIdx gSep q x) = false := by
+          WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE tOffE) s).1
+        (rwAddIdx (gSep + 1) (q + pieceCount bits gSep * (gSep + 1)) gSep x) = false := by
   show ∀ x, Wc ≤ x → x < pcg →
     (Circ.denote _ aenv (unlkAt WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE
-        ppHighE)
+        ppHighE tOffE)
       (Circ.denote _ aenv rwAdder
         (Circ.denote _ aenv
           (qromXE W posBase posStride segLen segStride addrBaseE ancBaseE tOffE dd ctrlE base)
-          s))).1 (runwayAddendIdx gSep q x) = false
+          s))).1 (rwAddIdx (gSep + 1) (q + pieceCount bits gSep * (gSep + 1)) gSep x) = false
   -- (1) the read FRAMES the addend region
   have hread := qromXE_preserves_high_clean W posBase posStride segLen segStride addrBaseE ancBaseE
-    tOffE _ aenv hja gSep q Wc pcg dd ctrlE base A.read_pos A.read_anc s h
-  -- (1') …and carries `iter_ready` across, which the adder's leg needs
-  have hrdy := qromXE_preserves_IterReadyAt W posBase posStride segLen segStride addrBaseE ancBaseE
-    tOffE _ aenv hja gSep q (pieceCount bits gSep) dd ctrlE base hiword hianc s hready
-  -- (2) the adder RESTORES it
-  have hadd := rwAdder_preserves_high_clean j bits gSep q hg aenv Wc pcg A.pcg_eq _ hrdy hread
+    tOffE _ aenv hja (gSep + 1) (q + pieceCount bits gSep * (gSep + 1)) gSep Wc pcg dd ctrlE base
+    A.read_pos A.read_anc s h
+  -- (2) the adder RESTORES it — unconditionally
+  have hadd := rwAdder_preserves_high_clean j bits gSep q hg aenv Wc pcg A.pcg_eq _ hread
   -- (3) the release FRAMES it
   exact unlkAt_preserves_high_clean _ aenv WE posBaseE posStrideE segLenE segStrideE wE addrBaseE
-    ppLowE ppHighE hlowI hlowS hhighI hhighS gSep q Wc pcg A.rel_word A.rel_below _ hadd
+    ppLowE ppHighE tOffE hlowI hlowS hhighI hhighS (gSep + 1)
+    (q + pieceCount bits gSep * (gSep + 1)) gSep Wc pcg A.rel_word A.rel_below _ hadd
 
 /-! ## §15. ★★★ `word_clean` — and the THREE-VOCABULARY IDENTIFICATION that unifies it with §14
 
@@ -1299,16 +1368,20 @@ theorem windowBody_preserves_high_clean (j bits gSep q : Nat) (hg : 0 < gSep)
 the whole window body leaves every word wire at `0`, from an arbitrary entry state.  What was missing
 is that it says so in the RELEASE's vocabulary (`wAt`, over `GExpr` layout arguments) while
 `WindowInv.pos` is in the READ's (`posSeg`, over `Nat` layout parameters) and the accumulator's
-obligations are in a THIRD (`runwayAddendIdx`).
+obligations are in a THIRD (`rwAddIdx`).
 
 ★★★ All three are the same map:
 
     wAt env aenv posBaseE posStrideE segLenE segStrideE j        -- release  (GExpr)
-      = posSeg posBase segStride posStride segLen j              -- read     (Nat)      [wAt_eq_posSeg]
-      = runwayAddendIdx gSep q j                                 -- addend   (layout)   [posSeg_eq_runwayAddendIdx]
+      = posSeg posBase segStride posStride segLen j              -- read     (Nat)     [wAt_eq_posSeg]
+      = rwAddIdx pieceLen (q + pc*pieceLen) gSep j               -- addend   (layout)  [posSeg_eq_rwAddIdx]
+
+⚠ The third identification is now UNCONDITIONAL.  Its interleaved predecessor
+(`posSeg_eq_runwayAddendIdx`) held only under `0 < pieceLen` and `gSep = pieceLen − 1`;
+`posSeg_eq_rwAddIdx` (`LookupAdd/Functional.lean:123`) holds at every parameter.
 
 and that closes the observation §14 stopped at.  `word_clean` and `high_clean` are not two fields
-about two registers; they are **one statement about `runwayAddendIdx gSep q x`, split at `x = W`**:
+about two registers; they are **one statement about `rwAddIdx pieceLen A gSep x`, split at `x = W`**:
 
 | range | field | how it holds |
 |---|---|---|
@@ -1323,7 +1396,7 @@ rather than a frame: the two halves of one register are governed by opposite mec
 The four `h*` hypotheses are the layout equations `wAt_eq_posSeg` needs — decidable at any call site,
 and about the argument EXPRESSIONS, not the state. -/
 theorem windowBody_word_clean_posSeg (env : VarEnv) (aenv : ArrEnv) (prog : Circ)
-    (WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE : GExpr)
+    (WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE tOffE : GExpr)
     (H : PPArgsOK env wE addrBaseE ppLowE ppHighE)
     (posBase posStride segLen segStride : Nat) (s : DState) (j : Nat)
     (hj : j < WE.eval env aenv)
@@ -1336,51 +1409,54 @@ theorem windowBody_word_clean_posSeg (env : VarEnv) (aenv : ArrEnv) (prog : Circ
     (hl : segLenE.eval (("i", j) :: env) aenv = segLen)
     (hr : segStrideE.eval (("i", j) :: env) aenv = segStride) :
     (Circ.denote env aenv
-        (windowBody prog WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE)
+        (windowBody prog WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE tOffE)
         s).1 (posSeg posBase segStride posStride segLen j) = false := by
   rw [← wAt_eq_posSeg env aenv posBaseE posStrideE segLenE segStrideE posBase posStride segLen
     segStride j hb hs hl hr]
   exact windowBody_word_clean_at env aenv prog WE posBaseE posStrideE segLenE segStrideE wE
-    addrBaseE ppLowE ppHighE H s j hj hinj hlt
+    addrBaseE ppLowE ppHighE tOffE H s j hj hinj hlt
 
 /-- **★★★ …and in the ADDEND's vocabulary — the form that makes `word_clean` and `high_clean` one
 statement.**
 
-At the shipped layout parameters (`posBase = q+2`, `segStride = 2(gSep+1)+1`, `posStride = 2`,
-`segLen = gSep` — i.e. `LaPre`'s four layout equations) the word wire `j` IS `runwayAddendIdx gSep q j`.
+At the shipped layout parameters (`posBase = q + pc·pieceLen`, `posStride = 1`, `segLen = gSep`,
+`segStride = pieceLen + 1` — i.e. `LaPre`'s four layout equations, as `gLaRunwayAt` passes them at
+`GE2021Paper.lean:169-172`) the word wire `j` IS `rwAddIdx pieceLen (q + pc·pieceLen) gSep j`.
 Compare `windowBody_preserves_high_clean` (§14), which is the same index family at `W ≤ x`. -/
 theorem windowBody_word_clean_addend (env : VarEnv) (aenv : ArrEnv) (prog : Circ)
-    (WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE : GExpr)
+    (WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE tOffE : GExpr)
     (H : PPArgsOK env wE addrBaseE ppLowE ppHighE)
-    (gSep q : Nat) (s : DState) (j : Nat)
+    (q pc pieceLen gSep : Nat) (s : DState) (j : Nat)
     (hj : j < WE.eval env aenv)
     (hinj : ∀ a b, a < WE.eval env aenv → b < WE.eval env aenv →
       wAt env aenv posBaseE posStrideE segLenE segStrideE a
         = wAt env aenv posBaseE posStrideE segLenE segStrideE b → a = b)
     (hlt : wAt env aenv posBaseE posStrideE segLenE segStrideE j < addrBaseE.eval env [])
-    (hb : posBaseE.eval (("i", j) :: env) aenv = q + 2)
-    (hs : posStrideE.eval (("i", j) :: env) aenv = 2)
+    (hb : posBaseE.eval (("i", j) :: env) aenv = q + pc * pieceLen)
+    (hs : posStrideE.eval (("i", j) :: env) aenv = 1)
     (hl : segLenE.eval (("i", j) :: env) aenv = gSep)
-    (hr : segStrideE.eval (("i", j) :: env) aenv = 2 * (gSep + 1) + 1) :
+    (hr : segStrideE.eval (("i", j) :: env) aenv = pieceLen + 1) :
     (Circ.denote env aenv
-        (windowBody prog WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE)
-        s).1 (runwayAddendIdx gSep q j) = false := by
-  rw [← posSeg_eq_runwayAddendIdx q gSep j]
+        (windowBody prog WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE tOffE)
+        s).1 (rwAddIdx pieceLen (q + pc * pieceLen) gSep j) = false := by
+  rw [← posSeg_eq_rwAddIdx q pc pieceLen gSep j]
   exact windowBody_word_clean_posSeg env aenv prog WE posBaseE posStrideE segLenE segStrideE wE
-    addrBaseE ppLowE ppHighE H (q + 2) 2 gSep (2 * (gSep + 1) + 1) s j hj hinj hlt hb hs hl hr
+    addrBaseE ppLowE ppHighE tOffE H (q + pc * pieceLen) 1 gSep (pieceLen + 1) s j hj hinj hlt
+    hb hs hl hr
 
 /-! ### ★★ THE UNIFICATION, at the shipped numbers
 
-`gSep = 3, q = 0, W = 5, pcg = 6`.  One index family, split at `x = 5`. -/
+`gSep = 3, pieceLen = 4, q = 0, pc = 2, A = 8, W = 5, pcg = 6`.  One index family, split at
+`x = 5`. -/
 
-/-- ★★ **`word_clean` and `high_clean` partition ONE register.**  `runwayAddendIdx 3 0 x` for `x < 6`
-is `{2,4,6,11,13,15}`; `x < 5` is the word (`{2,4,6,11,13}`, re-established by the release) and
+/-- ★★ **`word_clean` and `high_clean` partition ONE register.**  `rwAddIdx 4 8 3 x` for `x < 6`
+is `{8,9,10,13,14,15}`; `x < 5` is the word (`{8,9,10,13,14}`, re-established by the release) and
 `x = 5` is the high addend (`15`, restored by the adder).  Disjoint, and together exhaustive over
 `x < pcg`. -/
 theorem shipped_word_and_high_partition :
-    ((List.range 5).map (runwayAddendIdx 3 0) = [2, 4, 6, 11, 13])
-    ∧ runwayAddendIdx 3 0 5 = 15
-    ∧ (15 : Nat) ∉ [2, 4, 6, 11, 13] := by
+    ((List.range 5).map (rwAddIdx 4 8 3) = [8, 9, 10, 13, 14])
+    ∧ rwAddIdx 4 8 3 5 = 15
+    ∧ (15 : Nat) ∉ [8, 9, 10, 13, 14] := by
   refine ⟨by decide, by decide, by decide⟩
 
 /-! ## §16. ⚠⚠★★★ `no_overflow` IS DEGENERATE — now a THEOREM, not a docstring
@@ -1391,14 +1467,22 @@ alone**, at every parameter, with no numeric content of its own.
 
 The mechanism, and it is entirely structural:
 
-* `segReg gSep m f` IS `decodeReg (augendIdx (segBase gSep m)) (gSep+1) f`
-  (`RunwayAdderFunctional/KSegment.lean:49-50`), a `gSep+1`-bit read — so
-  `decodeReg_lt_two_pow` bounds it by `2^(gSep+1)` **unconditionally**;
-* the addend summand reads exactly `runwayAddendIdx gSep q (m·gSep + i)` (via `runwayAddendIdx_pair`),
-  and §15 established that those wires ARE the word/high-addend family — which `word_clean` and
-  `high_clean` force to `false`, so `decodeReg_eq_zero` makes the summand `0`.
+* `relocSegRegAt (gSep+1) q m f` IS `decodeReg (fun i => rwAccBase (gSep+1) q m + i) (gSep+1) f`
+  (`Runway/ValueGate.lean:91`), a `gSep+1`-bit read — so `decodeReg_lt_two_pow` bounds it by
+  `2^(gSep+1)` **unconditionally**;
+* `relocSegAddendAt (gSep+1) A m f` reads exactly `rwAddIdx (gSep+1) A gSep (m·gSep + i)` for
+  `i < gSep` (via `rwAddIdx_pair`), and §15 established that those wires ARE the word/high-addend
+  family — which `word_clean` and `high_clean` force to `false`, so `decodeReg_eq_zero` makes the
+  summand `0`.
 
 Sum = (something `< 2^(gSep+1)`) + `0`.  The inequality is never tested.
+
+⚠ RE-KEYED BY THE CONTIGUOUS RELAYOUT, and the re-keying was FORCED, not cosmetic.  Stated at the
+interleaved `segReg`/`addendIdx (segBase gSep m)` the field is no longer even *derivable*: those
+wires are `{2,4,6}`/`{11,13,15}` at the shipped parameters, which under the contiguous map are three
+ACCUMULATOR bits plus three unrelated slots, and neither `word_clean` nor `high_clean` says anything
+about them.  A relayout that left this field alone would have turned a contentless field into an
+UNDISCHARGEABLE one.
 
 ## ★★★ The design conclusion: the field is in the WRONG BUNDLE
 
@@ -1419,29 +1503,25 @@ deriving it rather than by reading it. -/
 
 /-- **⚠★★★ THE DEGENERACY, PROVED.**  `no_overflow` at the entry state is implied by the other two
 addend-family fields, at every parameter.  It is `#verify_clean`-gated and contentless. -/
-theorem no_overflow_is_implied (gSep q pc : Nat) (hg : 0 < gSep) (t : DState)
-    (hclean : ∀ x, x < pc * gSep → t.1 (runwayAddendIdx gSep q x) = false) :
+theorem no_overflow_is_implied (gSep q A pc : Nat) (hg : 0 < gSep) (t : DState)
+    (hclean : ∀ x, x < pc * gSep → t.1 (rwAddIdx (gSep + 1) A gSep x) = false) :
     ∀ m, m < pc →
-      FormalRV.Arithmetic.ObliviousRunwayAdder.RunwayAdderFunctional.segReg gSep m
-          (fun i => t.1 (i + q))
-        + decodeReg (cuccaroAdder.addendIdx
-            (FormalRV.Arithmetic.ObliviousRunwayAdder.RunwayAdderFunctional.segBase gSep m)) gSep
-            (fun i => t.1 (i + q))
+      relocSegRegAt (gSep + 1) q m t.1 + relocSegAddendAt (gSep + 1) A m t.1
         < 2 ^ (gSep + 1) := by
   intro m hm
-  have hz : decodeReg (cuccaroAdder.addendIdx (segBase gSep m)) gSep (fun i => t.1 (i + q)) = 0 := by
+  have hz : relocSegAddendAt (gSep + 1) A m t.1 = 0 := by
+    show decodeReg (fun i => rwAddBase (gSep + 1) A m + i) gSep t.1 = 0
     refine FormalRV.BQAlgo.BabbushQROM.decodeReg_eq_zero _ _ _ ?_
     intro i hi
-    show t.1 (cuccaroAdder.addendIdx (segBase gSep m) i + q) = false
-    rw [← runwayAddendIdx_pair q gSep m i hg hi]
+    show t.1 (rwAddBase (gSep + 1) A m + i) = false
+    rw [← rwAddIdx_pair (gSep + 1) A gSep m i hg hi]
     refine hclean _ ?_
     -- `m·gSep + i < pc·gSep`: omega cannot multiply variables, so the product step is explicit
     have hle : (m + 1) * gSep ≤ pc * gSep := Nat.mul_le_mul_right gSep (by omega)
     have hsucc : (m + 1) * gSep = m * gSep + gSep := Nat.succ_mul m gSep
     omega
-  show FormalRV.Arithmetic.ObliviousRunwayAdder.RunwayAdderFunctional.segReg gSep m _ + _ < _
   rw [hz, Nat.add_zero]
-  show decodeReg (cuccaroAdder.augendIdx (segBase gSep m)) (gSep + 1) _ < 2 ^ (gSep + 1)
+  show decodeReg (fun i => rwAccBase (gSep + 1) q m + i) (gSep + 1) t.1 < 2 ^ (gSep + 1)
   exact FormalRV.BQAlgo.BabbushQROM.decodeReg_lt_two_pow _ _ _
 
 /-- **★★★ The obligation that is NOT degenerate**, named at the state where it bites.
@@ -1449,69 +1529,52 @@ theorem no_overflow_is_implied (gSep q pc : Nat) (hg : 0 < gSep) (t : DState)
 `f` is the post-read accumulator reading — the state the adder receives, at which the addend holds the
 table entry rather than zero.  Stated as a predicate so the numeric residual is a first-class object
 the adder's value theorem can consume, and so nobody re-adds it to `WindowInv`, where §16 shows it
-would say nothing. -/
-def PostReadNoOverflow (gSep pc : Nat) (f : Nat → Bool) : Prop :=
-  ∀ m, m < pc →
-    FormalRV.Arithmetic.ObliviousRunwayAdder.RunwayAdderFunctional.segReg gSep m f
-      + decodeReg (cuccaroAdder.addendIdx
-          (FormalRV.Arithmetic.ObliviousRunwayAdder.RunwayAdderFunctional.segBase gSep m)) gSep f
-      < 2 ^ (gSep + 1)
+would say nothing.
+
+⚠ RE-KEYED, and the parameters CHANGED SHAPE: it is now stated at `(pieceLen, q, A, pc)` on a state
+read at ABSOLUTE wires, where the interleaved form took `(gSep, pc)` on a state read at `+ q`.  The
+offset lived in the caller before; it lives in `q`/`A` now. -/
+def PostReadNoOverflow (pieceLen q A pc : Nat) (f : Nat → Bool) : Prop :=
+  ∀ m, m < pc → relocSegRegAt pieceLen q m f + relocSegAddendAt pieceLen A m f < 2 ^ pieceLen
 
 /-! ### ★★★ …AND IT IS CONSUMED — the re-siting closes the loop
 
-A re-sited obligation nobody consumes is just a relocated gap.  The two theorems below discharge
+A re-sited obligation nobody consumes is just a relocated gap.  §16b discharges
 `gRunwayAdd_accumulates`'s `hno` slot from `PostReadNoOverflow`, so the field that §16 proved
-contentless at the entry state now does real work at the state where it belongs.
+contentless at the entry state does real work at the state where it belongs.
 
-Two spelling mismatches had to be crossed, both flagged by the earlier audit and both trivial once
-named:
-
-* `hno` writes `+ 1 * decodeReg …` where `PostReadNoOverflow` writes `+ decodeReg …`.  `1 * x` is NOT
-  defeq to `x` for a variable `x` (`Nat.mul` recurses on its SECOND argument), so this needs
-  `Nat.one_mul` — the trap the trap-register lists as (c).
-* `hno` is stated at width `pieceLen - 1`; at `pieceLen := gSep + 1` that IS `gSep`, definitionally,
-  because `1` is a literal.  Contrast the sibling trap where `m + 1 - (k + 1)` is *not* defeq to
-  `m - k`. -/
-
-/-- **★★ `PostReadNoOverflow` supplies `gRunwayAdd_accumulates`'s `hno`.** -/
-theorem hno_of_postReadNoOverflow (bits gSep q : Nat) (f : Nat → Bool)
-    (h : PostReadNoOverflow gSep (pieceCount bits gSep) (fun j => f (j + q))) :
-    ∀ m, m < pieceCount bits gSep →
-      FormalRV.Arithmetic.ObliviousRunwayAdder.RunwayAdderFunctional.segReg (gSep + 1 - 1) m
-          (fun j => f (j + q))
-        + 1 * decodeReg (cuccaroAdder.addendIdx
-            (FormalRV.Arithmetic.ObliviousRunwayAdder.RunwayAdderFunctional.segBase
-              (gSep + 1 - 1) m)) (gSep + 1 - 1) (fun j => f (j + q))
-        < 2 ^ ((gSep + 1 - 1) + 1) := by
-  intro m hm
-  have hx := h m hm
-  rw [Nat.one_mul]
-  exact hx
+⚠ **THE BRIDGE LEMMA `hno_of_postReadNoOverflow` IS DELETED, and its `#verify_clean` gate with it.**
+It existed to cross two spelling mismatches between the interleaved `hno` and this predicate — the
+`+ 1 * decodeReg …` vs `+ decodeReg …` (`Nat.one_mul`) and the width `pieceLen - 1` vs `gSep` — and
+the contiguous `gRunwayAdd_accumulates` (`Runway/ValueFold.lean:99-113`) has NEITHER: its `hno` is
+literally `relocSegRegAt pieceLen q m f + relocSegAddendAt pieceLen A m f < 2 ^ pieceLen`.  Keeping
+the lemma would mean shipping `fun h => h` behind a proof gate, which is exactly the content-free
+theorem the house rules forbid.  It is obsolete, not merely inconvenient. -/
 
 /-- **★★★ THE ADDER ACCUMULATES, from the re-sited obligation.**
 
-This is what `no_overflow` was always for, now stated where it is not vacuous: `IterReadyAt` and
-`PostReadNoOverflow` in, the accumulation identity out.  §16 + this pair replace one degenerate
-`WindowInv` field with a real hypothesis on a real consumer. -/
+This is what `no_overflow` was always for, now stated where it is not vacuous: `relocIterReadyAt`
+and `PostReadNoOverflow` in, the accumulation identity out. -/
 theorem gRunwayAdd_accumulates_of_postRead (bits gSep q : Nat) (f : Nat → Bool)
-    (hready : IterReadyAt gSep q (pieceCount bits gSep) f)
-    (hno : PostReadNoOverflow gSep (pieceCount bits gSep) (fun j => f (j + q))) :
-    contiguousDecode gSep (pieceCount bits gSep)
-        (fun j => Circ.applyNat (rwEnvOf bits gSep (gSep + 1) q) rwAdder f (j + q))
-      = contiguousDecode gSep (pieceCount bits gSep) (fun j => f (j + q))
-        + contiguousAddend gSep (pieceCount bits gSep) (fun j => f (j + q)) :=
-  gRunwayAdd_accumulates bits gSep (gSep + 1) q (Nat.succ_pos gSep) f hready
-    (hno_of_postReadNoOverflow bits gSep q f hno)
+    (hready : relocIterReadyAt (gSep + 1) q (q + pieceCount bits gSep * (gSep + 1))
+                (pieceCount bits gSep) f)
+    (hno : PostReadNoOverflow (gSep + 1) q (q + pieceCount bits gSep * (gSep + 1))
+             (pieceCount bits gSep) f) :
+    relocContigDecode (gSep + 1) q (pieceCount bits gSep)
+        (Circ.applyNat (rwEnvOf bits gSep (gSep + 1) q) rwAdder f)
+      = relocContigDecode (gSep + 1) q (pieceCount bits gSep) f
+        + relocContigAddend (gSep + 1) (q + pieceCount bits gSep * (gSep + 1))
+            (pieceCount bits gSep) f :=
+  gRunwayAdd_accumulates bits gSep (gSep + 1) q (Nat.succ_pos gSep) f hready hno
 
 /-- ★★ **And it is NOT vacuous**: a state whose addend digit and augend are both maximal VIOLATES it.
 So `PostReadNoOverflow` is a genuine constraint, unlike the entry-state form §16 refutes.
 
 ⚠ **CORRECTED 2026-07-29:** first stated at `gSep = 1, pc = 1`, which forces `bits = 1` — parameters
-the program never builds.  That is the R5 anti-pattern in a control written one section after R5 was
-documented.  Now at the shipped `gSep = 3, pc = pieceCount 6 3 = 2`: all bits high gives
-`segReg = 15` and addend `= 7`, and `22 ≥ 16 = 2^(3+1)`. -/
+the program never builds.  Now at the shipped `pieceLen = 4, q = 0, A = 8, pc = pieceCount 6 3 = 2`:
+all bits high gives `relocSegRegAt = 15` and `relocSegAddendAt = 7`, and `22 ≥ 16 = 2^4`. -/
 theorem postReadNoOverflow_is_refutable :
-    ¬ PostReadNoOverflow 3 (pieceCount 6 3) (fun _ => true) := by
+    ¬ PostReadNoOverflow 4 0 8 (pieceCount 6 3) (fun _ => true) := by
   intro h
   have := h 0 (by decide)
   revert this
@@ -1531,8 +1594,8 @@ configuration. -/
 /-- ★★ **`AddendFramed` at the shipped layout.**  Five fields, `x = 5` the only index in range, wire
 `15` the only wire — and it clears the word family, the ancilla block, and both power-product bases. -/
 theorem shipped_AddendFramed :
-    AddendFramed 6 3 0 shipWW 6 [] shipWW shipPosBase 2 shipSegLen shipSegStride
-      (.lit shipWW) (.lit shipPosBase) (.lit 2) (.lit shipSegLen) (.lit shipSegStride)
+    AddendFramed 6 3 0 shipWW 6 [] shipWW shipPosBase shipPosStride shipSegLen shipSegStride
+      (.lit shipWW) (.lit shipPosBase) (.lit shipPosStride) (.lit shipSegLen) (.lit shipSegStride)
       (.lit (shipAncBase 0)) (.lit (shipPpLow 0)) (.lit (shipPpHigh 0))
       (("k", 0) :: rwEnvOf 6 3 4 0) 3 where
   pcg_eq := by decide
@@ -1543,21 +1606,23 @@ theorem shipped_AddendFramed :
 
 /-- ★★ **§15's four layout equations at the shipped layout** — the `wAt_eq_posSeg` side conditions,
 which say the RELEASE's `GExpr` output-layout arguments evaluate to the READ's `Nat` parameters.
-`posBase = q + 2 = 2`, `posStride = 2`, `segLen = gSep = 3`, `segStride = 2(gSep+1)+1 = 9`. -/
+`posBase = q + pc·pieceLen = 8`, `posStride = 1`, `segLen = gSep = 3`, `segStride = pieceLen+1 = 5`. -/
 theorem shipped_word_clean_layout_eqs (j : Nat) :
-    (GExpr.lit shipPosBase).eval (("i", j) :: ("k", 0) :: rwEnvOf 6 3 4 0) [] = 0 + 2
-    ∧ (GExpr.lit 2).eval (("i", j) :: ("k", 0) :: rwEnvOf 6 3 4 0) [] = 2
+    (GExpr.lit shipPosBase).eval (("i", j) :: ("k", 0) :: rwEnvOf 6 3 4 0) []
+        = 0 + pieceCount 6 3 * 4
+    ∧ (GExpr.lit shipPosStride).eval (("i", j) :: ("k", 0) :: rwEnvOf 6 3 4 0) [] = 1
     ∧ (GExpr.lit shipSegLen).eval (("i", j) :: ("k", 0) :: rwEnvOf 6 3 4 0) [] = 3
-    ∧ (GExpr.lit shipSegStride).eval (("i", j) :: ("k", 0) :: rwEnvOf 6 3 4 0) []
-        = 2 * (3 + 1) + 1 := by
+    ∧ (GExpr.lit shipSegStride).eval (("i", j) :: ("k", 0) :: rwEnvOf 6 3 4 0) [] = 4 + 1 := by
   refine ⟨rfl, rfl, rfl, rfl⟩
 
 /-- ★ …and they are not vacuous: the four values are DISTINCT, so the four equations are four
-constraints rather than one repeated.  (`posBase = 2`, `posStride = 2` coincide numerically — the
-control is that `segLen = 3` and `segStride = 9` do not.) -/
+constraints rather than one repeated.  At the contiguous layout `posBase = 8`, `posStride = 1`,
+`segLen = 3`, `segStride = 5` are pairwise different — the interleaved layout had `posBase = 2` and
+`posStride = 2` coinciding, so this control is now strictly sharper. -/
 theorem shipped_layout_eqs_are_distinct :
-    shipSegLen ≠ shipSegStride ∧ shipPosBase ≠ shipSegStride := by
-  refine ⟨by decide, by decide⟩
+    shipSegLen ≠ shipSegStride ∧ shipPosBase ≠ shipSegStride
+    ∧ shipPosStride ≠ shipSegLen ∧ shipPosBase ≠ shipPosStride := by
+  refine ⟨by decide, by decide, by decide, by decide⟩
 
 /-! ## §20. ★★★ THE ARGUMENT-SIDE CONDITIONS, FACTORED ONCE
 
@@ -1698,26 +1763,31 @@ structure WindowGeom (j bits gSep q W d numWin pcg m dd : Nat) (aenv : ArrEnv)
   addend : AddendFramed bits gSep q W pcg aenv W posBase posStride segLen segStride
     WE posBaseE posStrideE segLenE segStrideE ancBaseE ppLowE ppHighE
     (("k", j) :: rwEnvOf bits gSep (gSep + 1) q) dd
-  /-- `iter_ready`'s two disjointness families (carry-in and addend-top wires). -/
+  /-- `iter_ready`'s two disjointness families — piece `mm`'s CARRY-IN ancilla
+  `rwAddBase (gSep+1) A mm + (gSep+1)` and its addend PAD bit `rwAddBase (gSep+1) A mm + gSep`,
+  with `A = q + pieceCount·(gSep+1)`.  (Interleaved predecessors: `segBase gSep mm + q` and
+  `cuccaroAdder.addendIdx (segBase gSep mm) gSep + q`.) -/
   iter_word : ∀ mm, mm < pieceCount bits gSep → ∀ jj, jj < W →
-    segBase gSep mm + q ≠ posSeg posBase segStride posStride segLen jj
-    ∧ cuccaroAdder.addendIdx (segBase gSep mm) gSep + q
+    rwAddBase (gSep + 1) (q + pieceCount bits gSep * (gSep + 1)) mm + (gSep + 1)
+        ≠ posSeg posBase segStride posStride segLen jj
+    ∧ rwAddBase (gSep + 1) (q + pieceCount bits gSep * (gSep + 1)) mm + (gSep + 1 - 1)
         ≠ posSeg posBase segStride posStride segLen jj
   iter_anc : ∀ mm, mm < pieceCount bits gSep → ∀ i, i < dd →
-    segBase gSep mm + q
+    rwAddBase (gSep + 1) (q + pieceCount bits gSep * (gSep + 1)) mm + (gSep + 1)
         ≠ ancBaseE.eval (("k", j) :: rwEnvOf bits gSep (gSep + 1) q) aenv + i
-    ∧ cuccaroAdder.addendIdx (segBase gSep mm) gSep + q
+    ∧ rwAddBase (gSep + 1) (q + pieceCount bits gSep * (gSep + 1)) mm + (gSep + 1 - 1)
         ≠ ancBaseE.eval (("k", j) :: rwEnvOf bits gSep (gSep + 1) q) aenv + i
   iter_lt : ∀ mm, mm < pieceCount bits gSep →
-    segBase gSep mm + q < addrBaseE.eval (("k", j) :: rwEnvOf bits gSep (gSep + 1) q) []
-    ∧ cuccaroAdder.addendIdx (segBase gSep mm) gSep + q
+    rwAddBase (gSep + 1) (q + pieceCount bits gSep * (gSep + 1)) mm + (gSep + 1)
+        < addrBaseE.eval (("k", j) :: rwEnvOf bits gSep (gSep + 1) q) []
+    ∧ rwAddBase (gSep + 1) (q + pieceCount bits gSep * (gSep + 1)) mm + (gSep + 1 - 1)
         < addrBaseE.eval (("k", j) :: rwEnvOf bits gSep (gSep + 1) q) []
   iter_relword : ∀ mm, mm < pieceCount bits gSep →
     ∀ jj, jj < WE.eval (("k", j) :: rwEnvOf bits gSep (gSep + 1) q) aenv →
-    segBase gSep mm + q
+    rwAddBase (gSep + 1) (q + pieceCount bits gSep * (gSep + 1)) mm + (gSep + 1)
         ≠ wAt (("k", j) :: rwEnvOf bits gSep (gSep + 1) q) aenv posBaseE posStrideE segLenE
             segStrideE jj
-    ∧ cuccaroAdder.addendIdx (segBase gSep mm) gSep + q
+    ∧ rwAddBase (gSep + 1) (q + pieceCount bits gSep * (gSep + 1)) mm + (gSep + 1 - 1)
         ≠ wAt (("k", j) :: rwEnvOf bits gSep (gSep + 1) q) aenv posBaseE posStrideE segLenE
             segStrideE jj
   /-- `word_clean`'s geometry: the word wires are injective, below the address zone, and the
@@ -1731,11 +1801,12 @@ structure WindowGeom (j bits gSep q W d numWin pcg m dd : Nat) (aenv : ArrEnv)
     wAt (("k", j) :: rwEnvOf bits gSep (gSep + 1) q) aenv posBaseE posStrideE segLenE segStrideE jj
       < addrBaseE.eval (("k", j) :: rwEnvOf bits gSep (gSep + 1) q) []
   word_eqs : ∀ jj,
-    posBaseE.eval (("i", jj) :: ("k", j) :: rwEnvOf bits gSep (gSep + 1) q) aenv = q + 2
-    ∧ posStrideE.eval (("i", jj) :: ("k", j) :: rwEnvOf bits gSep (gSep + 1) q) aenv = 2
+    posBaseE.eval (("i", jj) :: ("k", j) :: rwEnvOf bits gSep (gSep + 1) q) aenv
+        = q + pieceCount bits gSep * (gSep + 1)
+    ∧ posStrideE.eval (("i", jj) :: ("k", j) :: rwEnvOf bits gSep (gSep + 1) q) aenv = 1
     ∧ segLenE.eval (("i", jj) :: ("k", j) :: rwEnvOf bits gSep (gSep + 1) q) aenv = gSep
     ∧ segStrideE.eval (("i", jj) :: ("k", j) :: rwEnvOf bits gSep (gSep + 1) q) aenv
-        = 2 * (gSep + 1) + 1
+        = (gSep + 1) + 1
 
 /-- **★★★★★ ONE WINDOW BODY PRESERVES `WindowInv`.**
 
@@ -1775,34 +1846,40 @@ theorem windowBody_preserves_WindowInv
       (Circ.denote (("k", j) :: rwEnvOf bits gSep (gSep + 1) q) aenv
         (windowBody
           (qromXE W posBase posStride segLen segStride addrBaseE ancBaseE tOffE dd ctrlE base)
-          WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE) s) := by
+          WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE tOffE) s) := by
   have hL : 0 < gSep + 1 := Nat.succ_pos gSep
   -- ★ the dictionary's `pcg_div` is what lets §12's conclusion meet the field's statement
-  have hrdy : IterReadyAt gSep q (pieceCount bits gSep) s.1 := by
+  have hrdy : relocIterReadyAt (gSep + 1) q (q + pieceCount bits gSep * (gSep + 1))
+      (pieceCount bits gSep) s.1 := by
     rw [← D.pcg_div]; exact I.iter_ready
+  -- ★ …and the SAME identification is what lets `high_clean`'s addend origin meet it
+  have hhc : ∀ x, W ≤ x → x < pcg →
+      s.1 (rwAddIdx (gSep + 1) (q + pieceCount bits gSep * (gSep + 1)) gSep x) = false := by
+    rw [← D.pcg_div]; exact I.high_clean
   -- word_clean at the exit state, in the ADDEND vocabulary (§15's identification)
   have hword : ∀ x, x < W →
       (Circ.denote (("k", j) :: rwEnvOf bits gSep (gSep + 1) q) aenv
         (windowBody
           (qromXE W posBase posStride segLen segStride addrBaseE ancBaseE tOffE dd ctrlE base)
-          WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE) s).1
-        (runwayAddendIdx gSep q x) = false := by
+          WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE tOffE) s).1
+        (rwAddIdx (gSep + 1) (q + pieceCount bits gSep * (gSep + 1)) gSep x) = false := by
     intro x hx
     have hx' : x < WE.eval (("k", j) :: rwEnvOf bits gSep (gSep + 1) q) aenv := by
       rw [← G.W_at]; exact hx
     obtain ⟨hb, hs2, hl2, hr2⟩ := G.word_eqs x
     exact windowBody_word_clean_addend _ aenv
       (qromXE W posBase posStride segLen segStride addrBaseE ancBaseE tOffE dd ctrlE base)
-      WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE A.pp gSep q s x hx'
-      G.word_inj (G.word_lt x hx') hb hs2 hl2 hr2
+      WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE tOffE A.pp q
+      (pieceCount bits gSep) (gSep + 1) gSep s x hx' G.word_inj (G.word_lt x hx') hb hs2 hl2 hr2
   -- high_clean at the exit state
   have hhigh := windowBody_preserves_high_clean j bits gSep q D.gSep_pos aenv W posBase posStride
     segLen segStride WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ancBaseE tOffE ppLowE
-    ppHighE A.ja A.lowI A.lowS A.highI A.highS dd ctrlE base W pcg G.addend G.iter_word G.iter_anc
-    s hrdy I.high_clean
+    ppHighE A.ja A.lowI A.lowS A.highI A.highS dd ctrlE base W pcg G.addend s hhc
   -- field order: ctrl_high, ctrl_off_pp, ctrl_off_acc, addr_pinned, anc_clean, word_clean,
   -- high_clean, iter_ready, no_overflow
-  refine ⟨?_, I.ctrl_off_pp, I.ctrl_off_acc, ?_, ?_, ?_, hhigh, ?_, ?_⟩
+  -- ★ `high_clean` needs the dictionary's `pcg_div` to meet the field's `pcg / gSep` spelling,
+  -- exactly as `iter_ready` and `no_overflow` do below.
+  refine ⟨?_, I.ctrl_off_pp, I.ctrl_off_acc, ?_, ?_, ?_, (by rw [D.pcg_div]; exact hhigh), ?_, ?_⟩
   · exact windowBody_preserves_ctrl_high j bits gSep (gSep + 1) q hL aenv W posBase posStride
       segLen segStride WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ancBaseE tOffE
       ppLowE ppHighE A.pp A.ja A.lowI A.lowS A.highI A.highS dd ctrlE base ctrl G.ctrl_wire s
@@ -1833,7 +1910,8 @@ theorem windowBody_preserves_WindowInv
       A.ja dd ctrlE base G.iter_word G.iter_anc G.iter_lt G.iter_relword s hrdy
   · -- ★ §16: the field is DERIVED from the two above; it carries nothing of its own
     rw [D.pcg_div]
-    refine no_overflow_is_implied gSep q (pieceCount bits gSep) D.gSep_pos _ (fun x hx => ?_)
+    refine no_overflow_is_implied gSep q (q + pieceCount bits gSep * (gSep + 1))
+      (pieceCount bits gSep) D.gSep_pos _ (fun x hx => ?_)
     rcases Nat.lt_or_ge x W with hw | hw
     · exact hword x hw
     · exact hhigh x hw (by rw [D.pcg_eq]; exact hx)
@@ -1852,8 +1930,8 @@ what §9's two-disjunct requirement is about. -/
 
 /-- **★★★★★ THE SEVENTEEN OBLIGATIONS, SATISFIED AT THE SHIPPED LAYOUT.** -/
 theorem shipped_WindowGeom :
-    WindowGeom 0 6 3 0 shipWW 3 2 6 0 3 [] shipPosBase 2 shipSegLen shipSegStride
-      (.lit shipWW) (.lit shipPosBase) (.lit 2) (.lit shipSegLen) (.lit shipSegStride)
+    WindowGeom 0 6 3 0 shipWW 3 2 6 0 3 [] shipPosBase shipPosStride shipSegLen shipSegStride
+      (.lit shipWW) (.lit shipPosBase) (.lit shipPosStride) (.lit shipSegLen) (.lit shipSegStride)
       (.lit shipW) (.lit (shipAddrBase 0)) (.lit (shipAncBase 0)) (.lit 0)
       (.lit (shipPpLow 0)) (.lit (shipPpHigh 0)) (.lit shipCtrl) 0 shipCtrl
       shipPos shipAddrBase shipAncBase where
@@ -1964,7 +2042,6 @@ theorem shipped_addr_wires_split_both_ways :
 #verify_clean FormalRV.Shor.ProgramAdapters.GE2021FoldPreservation.windowBody_word_clean_addend
 #verify_clean FormalRV.Shor.ProgramAdapters.GE2021FoldPreservation.shipped_word_and_high_partition
 #verify_clean FormalRV.Shor.ProgramAdapters.GE2021FoldPreservation.no_overflow_is_implied
-#verify_clean FormalRV.Shor.ProgramAdapters.GE2021FoldPreservation.hno_of_postReadNoOverflow
 #verify_clean FormalRV.Shor.ProgramAdapters.GE2021FoldPreservation.gRunwayAdd_accumulates_of_postRead
 #verify_clean FormalRV.Shor.ProgramAdapters.GE2021FoldPreservation.postReadNoOverflow_is_refutable
 

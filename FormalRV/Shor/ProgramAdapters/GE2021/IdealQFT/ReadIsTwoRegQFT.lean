@@ -800,7 +800,7 @@ twoRegQFT a b`) is about — is NOT reachable from `toBaseCom` on the gadget bod
 inlined first.  Stated as a `rfl` fact so the boundary is checkable rather than asserted. -/
 theorem call_does_not_lower {dim : Nat} (aenv : ArrEnv) (env : VarEnv) (off : Nat)
     (nm : String) (args : List GExpr) :
-    (Circ.call nm args).toBaseCom aenv dim env off = (none : Option (BaseCom dim)) := rfl
+    (Circ.call nm args MapExpr.idM).toBaseCom aenv dim env off = (none : Option (BaseCom dim)) := rfl
 
 /-- ⚠ …and at the SHIPPED schedule R2 really bites: `nA = 4` but `wExp = 2`, so a block is TWO
 groups.  Group `0`'s read (§6a) is a complete ladder over wires `400, 401` only; block A's width-4

@@ -271,7 +271,7 @@ def majCellX : Circ :=
         (Circ.CCX (.add (.var "addBase") (.var "n")) (.var "accBase") (.var "addBase"))))
 
 theorem relocMajX_eq :
-    Circ.expand gidneyGadgets 3 (.call "relocMajChain" [.var "n", .var "accBase", .var "addBase"])
+    Circ.expand gidneyGadgets 3 (.call "relocMajChain" [.var "n", .var "accBase", .var "addBase"] MapExpr.idM)
       = Circ.forRange "k" (.lit 0) (.var "n") majCellX := rfl
 
 def rEnv (n accBase addBase : Nat) : VarEnv :=
@@ -376,7 +376,7 @@ def umaCellX : Circ :=
 
 theorem relocUmaX_eq :
     Circ.expand gidneyGadgets 3
-        (.call "relocUmaChainRev" [.var "n", .var "accBase", .var "addBase"])
+        (.call "relocUmaChainRev" [.var "n", .var "accBase", .var "addBase"] MapExpr.idM)
       = Circ.forRange "k" (.lit 0) (.var "n") umaCellX := rfl
 
 noncomputable def umaCell (accBase addBase n q : Nat) : Gate :=
@@ -483,7 +483,7 @@ theorem relocUma_action (n accBase addBase : Nat) (f : Nat → Bool) :
 
 def relocX : Circ :=
   Circ.expand gidneyGadgets 4
-    (.call "relocAdder" [.var "n", .var "accBase", .var "addBase"])
+    (.call "relocAdder" [.var "n", .var "accBase", .var "addBase"] MapExpr.idM)
 
 theorem relocX_hasCall : relocX.hasCall = false := by decide
 
@@ -499,9 +499,9 @@ theorem relocAdder_represents (n accBase addBase : Nat) :
   intro f
   rw [relocatedAdderCircuit_split]
   show Circ.applyNat _ (Circ.expand gidneyGadgets 3
-        (.call "relocUmaChainRev" [.var "n", .var "accBase", .var "addBase"]))
+        (.call "relocUmaChainRev" [.var "n", .var "accBase", .var "addBase"] MapExpr.idM))
       (Circ.applyNat _ (Circ.expand gidneyGadgets 3
-        (.call "relocMajChain" [.var "n", .var "accBase", .var "addBase"])) f) = _
+        (.call "relocMajChain" [.var "n", .var "accBase", .var "addBase"] MapExpr.idM)) f) = _
   rw [relocMajX_eq, relocUmaX_eq, relocMaj_action, relocUma_action]
   rfl
 

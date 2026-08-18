@@ -66,7 +66,7 @@ theorem transport_of_no_loop_binder {dim : Nat} (aenv : ArrEnv) (env : VarEnv) (
     (hd : envD.find name = some d)
     (hnb : loopBinders d.body = [])
     (harr : ∀ p ∈ d.params.zip args, p.2.arrSyms = []) :
-    ((Circ.call name args).expand1 envD).toBaseCom aenv dim env off
+    ((Circ.call name args MapExpr.idM).expand1 envD).toBaseCom aenv dim env off
       = d.body.toBaseCom aenv dim (sigmaEval (d.params.zip args) env ++ env) off :=
   callsite_transport aenv env off name args d hd (by rw [hnb]; exact avoidsB_nil _) harr
 
@@ -92,7 +92,7 @@ def theDef (n : String) : GadgetDef :=
 theorem transport_conditionalAddPNC {dim : Nat} (aenv : ArrEnv) (env : VarEnv) (off : Nat)
     (args : List GExpr)
     (harr : ∀ p ∈ (theDef "conditionalAddPNC").params.zip args, p.2.arrSyms = []) :
-    ((Circ.call "conditionalAddPNC" args).expand1 envD).toBaseCom aenv dim env off
+    ((Circ.call "conditionalAddPNC" args MapExpr.idM).expand1 envD).toBaseCom aenv dim env off
       = (theDef "conditionalAddPNC").body.toBaseCom aenv dim
           (sigmaEval ((theDef "conditionalAddPNC").params.zip args) env ++ env) off :=
   transport_of_no_loop_binder aenv env off _ args _ rfl rfl harr
@@ -100,7 +100,7 @@ theorem transport_conditionalAddPNC {dim : Nat} (aenv : ArrEnv) (env : VarEnv) (
 theorem transport_addConstMeasured {dim : Nat} (aenv : ArrEnv) (env : VarEnv) (off : Nat)
     (args : List GExpr)
     (harr : ∀ p ∈ (theDef "addConstMeasured").params.zip args, p.2.arrSyms = []) :
-    ((Circ.call "addConstMeasured" args).expand1 envD).toBaseCom aenv dim env off
+    ((Circ.call "addConstMeasured" args MapExpr.idM).expand1 envD).toBaseCom aenv dim env off
       = (theDef "addConstMeasured").body.toBaseCom aenv dim
           (sigmaEval ((theDef "addConstMeasured").params.zip args) env ++ env) off :=
   transport_of_no_loop_binder aenv env off _ args _ rfl rfl harr
@@ -108,7 +108,7 @@ theorem transport_addConstMeasured {dim : Nat} (aenv : ArrEnv) (env : VarEnv) (o
 theorem transport_gidneyAddMeasured {dim : Nat} (aenv : ArrEnv) (env : VarEnv) (off : Nat)
     (args : List GExpr)
     (harr : ∀ p ∈ (theDef "gidneyAddMeasured").params.zip args, p.2.arrSyms = []) :
-    ((Circ.call "gidneyAddMeasured" args).expand1 envD).toBaseCom aenv dim env off
+    ((Circ.call "gidneyAddMeasured" args MapExpr.idM).expand1 envD).toBaseCom aenv dim env off
       = (theDef "gidneyAddMeasured").body.toBaseCom aenv dim
           (sigmaEval ((theDef "gidneyAddMeasured").params.zip args) env ++ env) off :=
   transport_of_no_loop_binder aenv env off _ args _ rfl rfl harr
@@ -116,7 +116,7 @@ theorem transport_gidneyAddMeasured {dim : Nat} (aenv : ArrEnv) (env : VarEnv) (
 theorem transport_gidneyModAddSub {dim : Nat} (aenv : ArrEnv) (env : VarEnv) (off : Nat)
     (args : List GExpr)
     (harr : ∀ p ∈ (theDef "gidneyModAddSub").params.zip args, p.2.arrSyms = []) :
-    ((Circ.call "gidneyModAddSub" args).expand1 envD).toBaseCom aenv dim env off
+    ((Circ.call "gidneyModAddSub" args MapExpr.idM).expand1 envD).toBaseCom aenv dim env off
       = (theDef "gidneyModAddSub").body.toBaseCom aenv dim
           (sigmaEval ((theDef "gidneyModAddSub").params.zip args) env ++ env) off :=
   transport_of_no_loop_binder aenv env off _ args _ rfl rfl harr
@@ -124,7 +124,7 @@ theorem transport_gidneyModAddSub {dim : Nat} (aenv : ArrEnv) (env : VarEnv) (of
 theorem transport_gidneyModAddBack {dim : Nat} (aenv : ArrEnv) (env : VarEnv) (off : Nat)
     (args : List GExpr)
     (harr : ∀ p ∈ (theDef "gidneyModAddBack").params.zip args, p.2.arrSyms = []) :
-    ((Circ.call "gidneyModAddBack" args).expand1 envD).toBaseCom aenv dim env off
+    ((Circ.call "gidneyModAddBack" args MapExpr.idM).expand1 envD).toBaseCom aenv dim env off
       = (theDef "gidneyModAddBack").body.toBaseCom aenv dim
           (sigmaEval ((theDef "gidneyModAddBack").params.zip args) env ++ env) off :=
   transport_of_no_loop_binder aenv env off _ args _ rfl rfl harr
@@ -195,7 +195,7 @@ def gLoop2StepArgs : List GExpr :=
 
 /-- The `(callee, args)` pairs a body issues, so §5.2 can check against the frozen source. -/
 def callSites : Circ → List (String × List GExpr)
-  | .call n a => [(n, a)]
+  | .call n a _ => [(n, a)]
   | .seq a b => callSites a ++ callSites b
   | .ite _ a b => callSites a ++ callSites b
   | .cif _ b | .ctrl _ b | .embed _ b | .inv b => callSites b
@@ -233,7 +233,7 @@ This is what §2's five were for; one of them is now discharged end-to-end rathe
 The other four await their own call sites' argument lists. -/
 theorem transport_conditionalAddPNC_at_gLoop2Step {dim : Nat}
     (aenv : ArrEnv) (env : VarEnv) (off : Nat) :
-    ((Circ.call "conditionalAddPNC" gLoop2StepArgs).expand1 envD).toBaseCom aenv dim env off
+    ((Circ.call "conditionalAddPNC" gLoop2StepArgs MapExpr.idM).expand1 envD).toBaseCom aenv dim env off
       = (theDef "conditionalAddPNC").body.toBaseCom aenv dim
           (sigmaEval ((theDef "conditionalAddPNC").params.zip gLoop2StepArgs) env ++ env) off :=
   transport_conditionalAddPNC aenv env off gLoop2StepArgs gLoop2Step_args_are_clean

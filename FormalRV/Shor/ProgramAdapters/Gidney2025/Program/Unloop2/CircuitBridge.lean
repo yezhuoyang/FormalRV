@@ -73,17 +73,17 @@ def gUnloop2StepInlined (nE clE modE dlogE : GExpr) : Circ :=
 /-- **★★★★★ THE INLINED STEP IS WHAT `expand` PRODUCES** — parametric in the caller's arguments, by
     `rfl` on the shipped `envD`. -/
 theorem expand_call_gUnloop2Step_G (nE clE modE dlogE cbE : GExpr) :
-    Circ.expand envD 6 (Circ.call "gUnloop2Step" [nE, clE, modE, dlogE, cbE])
+    Circ.expand envD 6 (Circ.call "gUnloop2Step" [nE, clE, modE, dlogE, cbE] MapExpr.idM)
       = gUnloop2StepInlined nE clE modE dlogE := rfl
 
 /-- ★★ Fuel 6 fully inlines it, and fuel 5 does not — so the bound is tight rather than generous. -/
 theorem gUnloop2StepInlined_noCall (nE clE modE dlogE cbE : GExpr) :
-    (Circ.expand envD 6 (Circ.call "gUnloop2Step" [nE, clE, modE, dlogE, cbE])).hasCall = false :=
+    (Circ.expand envD 6 (Circ.call "gUnloop2Step" [nE, clE, modE, dlogE, cbE] MapExpr.idM)).hasCall = false :=
   rfl
 
 #guard (Circ.expand envD 5 (Circ.call "gUnloop2Step"
   [GExpr.var "n", GExpr.var "cl", GExpr.var "modulus",
-   GExpr.var "dlogBase", GExpr.var "cb"])).hasCall == true
+   GExpr.var "dlogBase", GExpr.var "cb"] MapExpr.idM)).hasCall == true
 
 /-! ## §2. ★★★★★★ THE PROGRAM'S OWN `gUnloop2` CALL
 
@@ -93,7 +93,7 @@ theorem gUnloop2StepInlined_noCall (nE clE modE dlogE cbE : GExpr) :
 theorem expand_gUnloop2_at_program_args (i : GExpr) :
     Circ.expand envD 7 (Circ.call "gUnloop2"
         [GExpr.var "D", GExpr.var "cl", GExpr.idx "Pm1" i,
-         GExpr.var "dlogBase", GExpr.var "cb"])
+         GExpr.var "dlogBase", GExpr.var "cb"] MapExpr.idM)
       = Circ.forRange "t" (GExpr.lit 0) (GExpr.sub (GExpr.var "D") (GExpr.var "cl"))
           (gUnloop2StepInlined
             (GExpr.add (GExpr.var "cl") (GExpr.var "t"))
@@ -106,7 +106,7 @@ theorem denote_gUnloop2_fold_at_program_args (env : VarEnv) (aenv : ArrEnv) (i :
     Circ.denote env aenv
         (Circ.expand envD 7 (Circ.call "gUnloop2"
           [GExpr.var "D", GExpr.var "cl", GExpr.idx "Pm1" i,
-           GExpr.var "dlogBase", GExpr.var "cb"])) s
+           GExpr.var "dlogBase", GExpr.var "cb"] MapExpr.idM)) s
       = (List.range ((GExpr.sub (GExpr.var "D") (GExpr.var "cl")).eval env aenv
             - (GExpr.lit 0).eval env aenv)).foldl
           (fun x k => Circ.denote (("t", (GExpr.lit 0).eval env aenv + k) :: env) aenv
@@ -155,7 +155,7 @@ theorem unloop2_differs_from_loop2 :
 #guard FormalRV.Shor.ProgramAdapters.Gidney2025.DenoteErasureAudit.denoteBlind
   (Circ.expand envD 6 (Circ.call "gUnloop2Step"
     [GExpr.var "n", GExpr.var "cl", GExpr.var "modulus",
-     GExpr.var "dlogBase", GExpr.var "cb"])) == false
+     GExpr.var "dlogBase", GExpr.var "cb"] MapExpr.idM)) == false
 
 /-! ## §5. Verifier gate -/
 

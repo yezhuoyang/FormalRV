@@ -50,7 +50,7 @@
   Kernel-clean: no `sorry` / `decide` / `native_decide` / new axiom; `#verify_clean` each deliverable.
 -/
 import FormalRV.Shor.ProgramAdapters.GE2021.Seam.ReadFrameTransport
-import FormalRV.Audit.GidneyEkera2021.Oracle.Measured.EHMeasuredUnarySemiClassical
+import FormalRV.Audit.GidneyEkera2021.PartialMeasFibreSum
 import FormalRV.Verifier.ProofGate
 
 namespace FormalRV.Shor.ProgramAdapters.GE2021SeamReadComposition
@@ -60,7 +60,7 @@ open FormalRV.Framework.BaseCom (c_eval)
 open FormalRV.SQIRPort (partial_meas_index)
 open FormalRV.Shor.MeasuredQPE (partialMeasDensity pureDensity)
 open FormalRV.QFT.SemiClassical.SemiClassicalTwoRegIQFT (scTwoRegIQFT)
-open FormalRV.Audit.GidneyEkera2021.EHMeasuredUnarySemiClassical (partialMeasDensity_eq_fibre_sum)
+open FormalRV.Audit.GidneyEkera2021.PartialMeasFibreSum (partialMeasDensity_eq_fibre_sum)
 open FormalRV.Shor.ProgramAdapters.BandMarginal (partialMeasDensityAt)
 open FormalRV.Shor.ProgramAdapters.GE2021SeamRead
   (protoMarginal protoVec protoMarginal_eq_scTwoReg ReadMatchesPrototype)

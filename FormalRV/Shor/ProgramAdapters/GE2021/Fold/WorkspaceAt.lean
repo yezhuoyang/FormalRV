@@ -53,13 +53,14 @@ Abstracting the prefix is what lets the fold body be a real `k`-dependent term d
 
 /-- One window: an arbitrary prefix, the carry-runway add, and the measured release. -/
 def windowBody (prog : Circ)
-    (WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE : GExpr) : Circ :=
+    (WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE tOffE : GExpr) : Circ :=
   Circ.seq prog
-    (Circ.seq rwAdder (unlkAt WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE))
+    (Circ.seq rwAdder
+      (unlkAt WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE tOffE))
 
 /-- **★★ One window clears the word register, whatever ran before the release.** -/
 theorem windowBody_word_clean_at (env : VarEnv) (aenv : ArrEnv) (prog : Circ)
-    (WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE : GExpr)
+    (WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE tOffE : GExpr)
     (H : PPArgsOK env wE addrBaseE ppLowE ppHighE)
     (s : DState) (j : Nat)
     (hj : j < WE.eval env aenv)
@@ -68,13 +69,13 @@ theorem windowBody_word_clean_at (env : VarEnv) (aenv : ArrEnv) (prog : Circ)
         = wAt env aenv posBaseE posStrideE segLenE segStrideE b → a = b)
     (hlt : wAt env aenv posBaseE posStrideE segLenE segStrideE j < addrBaseE.eval env []) :
     (Circ.denote env aenv
-        (windowBody prog WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE)
+        (windowBody prog WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE tOffE)
         s).1 (wAt env aenv posBaseE posStrideE segLenE segStrideE j) = false := by
   show (Circ.denote env aenv
-      (unlkAt WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE)
+      (unlkAt WE posBaseE posStrideE segLenE segStrideE wE addrBaseE ppLowE ppHighE tOffE)
       (Circ.denote env aenv rwAdder (Circ.denote env aenv prog s))).1 _ = false
   exact unlkAt_clears_word_at env aenv WE posBaseE posStrideE segLenE segStrideE wE addrBaseE
-    ppLowE ppHighE H _ j hj hinj hlt
+    ppLowE ppHighE tOffE H _ j hj hinj hlt
 
 /-! ## §2. ★★★ THE FOLD
 
@@ -92,7 +93,7 @@ one output register**.  That is exactly why `word_clean` has to be an invariant 
 frame — each window dirties the shared register and the release cleans it again. -/
 theorem foldWindow_word_clean (env : VarEnv) (aenv : ArrEnv) (numWinE : GExpr) (prog : Circ)
     (WE posBaseE posStrideE segLenE segStrideE wE : GExpr)
-    (addrBaseK ppLowK ppHighK : GExpr) (pos : Nat → Nat) (W : Nat)
+    (addrBaseK ppLowK ppHighK tOffK : GExpr) (pos : Nat → Nat) (W : Nat)
     (hW : ∀ n, WE.eval (("k", n) :: env) aenv = W)
     (hpos : ∀ n j, wAt (("k", n) :: env) aenv posBaseE posStrideE segLenE segStrideE j = pos j)
     (HP : ∀ n, PPArgsOK (("k", n) :: env) wE addrBaseK ppLowK ppHighK)
@@ -101,12 +102,13 @@ theorem foldWindow_word_clean (env : VarEnv) (aenv : ArrEnv) (numWinE : GExpr) (
     ∀ s, (∀ j, j < W → s.1 (pos j) = false) →
       ∀ j, j < W →
         (Circ.denote env aenv (mulAddFold numWinE
-          (windowBody prog WE posBaseE posStrideE segLenE segStrideE wE addrBaseK ppLowK ppHighK))
+          (windowBody prog WE posBaseE posStrideE segLenE segStrideE wE addrBaseK ppLowK ppHighK
+            tOffK))
           s).1 (pos j) = false := by
   refine mulAddFold_word_clean env aenv numWinE _ pos W (fun t k j hj => ?_)
   have hjW : j < WE.eval (("k", (0 : Nat) + k) :: env) aenv := by rw [hW]; exact hj
   have := windowBody_word_clean_at (("k", (0 : Nat) + k) :: env) aenv prog WE posBaseE posStrideE
-    segLenE segStrideE wE addrBaseK ppLowK ppHighK (HP _) t j hjW
+    segLenE segStrideE wE addrBaseK ppLowK ppHighK tOffK (HP _) t j hjW
     (fun a b ha hb hab => by
       refine hinj a b ?_ ?_ ?_
       · rw [hW] at ha; exact ha

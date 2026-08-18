@@ -3,7 +3,10 @@ import FormalRV.Shor.ProgramAdapters.Gidney2025.Program.Loop2.Core
 import FormalRV.Shor.ProgramAdapters.Gidney2025.Program.DensityParametric
 
 /-!
-# ★★★★★★ LEDGER ROUND 5 — five more (27 of 41), including a LOOP STEP that computes its round
+# ★★★★★★ LEDGER ROUND 5 — four more (26 of 42), including a LOOP STEP that computes its round
+
+⚠⚠ **THIS ROUND WAS FIVE AND IS NOW FOUR.**  `gLoop3` was withdrawn on 2026-08-13 (see the
+retraction note in §3); the count, the table below and the residual all move with it.
 
 ## The five, and what each actually says
 
@@ -12,8 +15,8 @@ import FormalRV.Shor.ProgramAdapters.Gidney2025.Program.DensityParametric
     gLoop2Step          Circ.denote (value)        the round's ARITHMETIC: loop2StepTwoPhase
     gidneyMeasLastRev   EGate.applyNat (Boolean)   reverse post-state + carry clear
     mzDescending        Circ.denote (value)        the whole released band comes back CLEAR
-    gLoop3              c_eval vs dSem (density)   ⚠ the channel is DIAGONAL-faithful
     gLoop4Step          c_eval vs dSem (density)   ⚠ the channel is DIAGONAL-faithful
+    ⚠ gLoop3            WITHDRAWN 2026-08-13       out of the fragment; see §3
 
 `gLoop2Step` is the strongest thing in the ledger so far: on the FROZEN
 `Circ.expand envD 6 (Circ.call "gLoop2Step" …)`, the `dlogBase` band's value after the round is
@@ -21,7 +24,8 @@ import FormalRV.Shor.ProgramAdapters.Gidney2025.Program.DensityParametric
 
 ## ⚠⚠ WHAT THE TWO CHANNEL ENTRIES DO **NOT** SAY
 
-`gLoop3On_channel` and `gLoop4StepOn_channel` conclude
+⚠ `gLoop3On_channel` is RETRACTED; what follows now describes `gLoop4StepOn_channel` alone,
+which concludes
 
     c_eval C (pureOf dim f) = pureOf dim (dSem aenv off … env f)
 
@@ -94,7 +98,7 @@ theorem discharge_gLoop2Step
         (fun q => (Circ.denote env aenv
           (Circ.expand envD 6 (Circ.call "gLoop2Step"
             [GExpr.var "n", GExpr.var "cl", GExpr.var "modulus",
-             GExpr.var "dlogBase", GExpr.var "cb"])) s).1 (d + q))
+             GExpr.var "dlogBase", GExpr.var "cb"] MapExpr.idM)) s).1 (d + q))
       = loop2StepTwoPhase (m + 2) threshold v :=
   gLoop2Step_embedded_implements_spec env aenv m threshold v d s hd hW1a hW1 hd1 hW1k
     hAND1 hmz1 hW2a hW2 hp2 hf2 hW2k hAND2 hmz2 hthr hthrlt hvlt hs
@@ -119,23 +123,25 @@ theorem discharge_mzDescending (W base stride cb : Nat) (aenv : ArrEnv)
 
 /-! ## §3. ⚠ THE TWO CHANNEL ENTRIES — DIAGONAL-FAITHFUL, PHASE-BLIND -/
 
-/-- **`gLoop3`** — its density channel agrees with `dSem` on the pure-basis column, at every layout
-satisfying `dSafe`.
+/-! ⚠⚠★★★★★★ **`discharge_gLoop3` IS DELETED - 2026-08-13, AND `gLoop3` LEAVES THIS LEDGER.**
 
-⚠ `dSem` IS DIAGONAL (§3's control below), so this is a VALUE statement.  `gLoop3` contains phase
-corrections that `dSem` cannot see. -/
-theorem discharge_gLoop3 (dim off : Nat) (hd : 0 < dim)
-    (w3E aE bE ellE modE dlogE resE addrE ppE helpE tOffE cbE : GExpr)
-    (env : VarEnv) (aenv : ArrEnv)
-    (hsafe : dSafe dim off
-      (gLoop3On w3E aE bE ellE modE dlogE resE addrE ppE helpE tOffE cbE) env aenv) :
-    ∃ C : BaseCom dim,
-      (gLoop3On w3E aE bE ellE modE dlogE resE addrE ppE helpE tOffE cbE).toBaseCom
-          aenv dim env off = some C
-      ∧ ∀ f : Nat → Bool, BaseCom.c_eval C (pureOf dim f)
-          = pureOf dim (dSem aenv off
-              (gLoop3On w3E aE bE ellE modE dlogE resE addrE ppE helpE tOffE cbE) env f) :=
-  gLoop3On_channel dim off hd w3E aE bE ellE modE dlogE resE addrE ppE helpE tOffE cbE env aenv hsafe
+It claimed: `gLoop3`'s density channel agrees with `dSem` on the pure-basis column, at every layout
+satisfying `dSafe` - a DIAGONAL, phase-blind value statement.
+
+It is gone for two independent reasons, either of which is fatal:
+
+* `DensityParametric.gLoop3On_channel` no longer exists.  `DensityParametric` retracted it when the frozen program's
+  `gidneyModAddBackRec` limb began recording an X-basis outcome into a CLASSICAL slot that is not
+  its own wire - `isMx` does not match that shape, so `dFrag` falls through to its bare-`.measure`
+  arm and the gadget left the diagonal fragment.
+* ⚠⚠ **AND THE HYPOTHESIS `hsafe : dSafe ... gLoop3On ...` IS NOW UNSATISFIABLE.**  `dSafe`'s
+  catch-all arm is `False` (`CircMzFragment.lean:783`) and the same bare `.measure` lands in it, so
+  the statement is VACUOUSLY provable at every `dim`/`off`/`env`/`aenv`.  Re-deriving it that way
+  would keep a ledger row that asserts nothing about the frozen gadget - the exact failure mode
+  round 7's guard weakness was about.
+
+⇒ `gLoop3` is REMOVED from `ledgerCovered5`, not merely left unproved, and this round's
+headline count moves with it. -/
 
 /-- **`gLoop4Step`** — same shape, same caveat. -/
 theorem discharge_gLoop4Step (dim off : Nat) (hd : 0 < dim)
@@ -162,27 +168,29 @@ theorem dSem_cannot_see_a_CZ (aenv : ArrEnv) (off : Nat) (a b : GExpr) (env : Va
 
 /-! ## §4. THE UPDATED BOUNDARY -/
 
-/-- Rounds 1–4's twenty-two, plus round 5's five. -/
+/-- Rounds 1–4's twenty-two, plus round 5's four.  ⚠ `gLoop3` was here and was WITHDRAWN. -/
 def ledgerCovered5 : List String :=
-  ledgerCovered4 ++ ["gLoop2Step", "gidneyMeasLastRev", "mzDescending", "gLoop3", "gLoop4Step"]
+  ledgerCovered4 ++ ["gLoop2Step", "gidneyMeasLastRev", "mzDescending", "gLoop4Step"]
 
 #guard ledgerCovered5.all (fun n => g25Reach.contains n)
 #guard ledgerCovered5.eraseDups.length == ledgerCovered5.length
-#guard ledgerCovered5.length == 27
-#guard g25Reach.length == 41
+#guard ledgerCovered5.length == 26
+-- ⚠ 41 → 42: `gidneyModAddBackRec` entered the reachable set, and it is NOT discharged here.
+--   ⚠⚠ AND THIS ROUND'S COVERED LIST SHRANK on 2026-08-13 (the L3 withdrawal above), so the
+--   residual below moves by MORE than the +1 the reachable set alone would give.
+#guard g25Reach.length == 42
 
-/-- **⚠ RESIDUAL: FOURTEEN.**  Three candidates were CLAIMED discharged by the sweep and downgraded on
+/-- **⚠ RESIDUAL: SIXTEEN** — was fifteen; `gLoop3`'s withdrawal put it back.  Three candidates were CLAIMED discharged by the sweep and downgraded on
 adversarial verification: `gUnloop2Step` and `gLoop1` to bridgeable, `gLoop3Step` to OPEN (no fixed
 spec at all).  They are not here. -/
-theorem residual_is_fourteen : g25Reach.length - ledgerCovered5.length = 14 := by
+theorem residual_is_sixteen : g25Reach.length - ledgerCovered5.length = 16 := by
   rfl
 
 #verify_clean discharge_gLoop2Step
 #verify_clean discharge_gidneyMeasLastRev
 #verify_clean discharge_mzDescending
-#verify_clean discharge_gLoop3
 #verify_clean discharge_gLoop4Step
 #verify_clean dSem_cannot_see_a_CZ
-#verify_clean residual_is_fourteen
+#verify_clean residual_is_sixteen
 
 end FormalRV.Shor.ProgramAdapters.SignedBasis

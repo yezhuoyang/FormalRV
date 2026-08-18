@@ -138,13 +138,13 @@ theorem gModExpRwLoaded_is_modExpFold :
     ((FormalRV.Shor.Program.GE2021Paper.ge2021Gadgets.find "gModExpRwLoaded").map (·.body))
       = some (modExpFold (.var "numMults")
           (Circ.call "gExpWindowPrep"
-            [.var "wExp", .var "expWire", .var "recBase", .var "m"])
+            [.var "wExp", .var "expWire", .var "recBase", .var "m"] MapExpr.idM)
           (Circ.call "gMultiplicationRwLoaded"
             [ .var "wExp", .var "wMul", .var "W", .var "bits", .var "gSep", .var "pieceLen"
             , .var "pBase", .var "wBase", .var "addrZone", .var "expWire", .lit 0, .var "m"
-            , .var "numWin", .var "tSize", .var "ctrl", .var "cb" ])
+            , .var "numWin", .var "numWinMul", .var "tSize", .var "ctrl", .var "cb" ] MapExpr.idM)
           (Circ.call "gExpWindowRead"
-            [.var "wExp", .var "expWire", .var "recBase", .var "m", .var "nA"])) := rfl
+            [.var "wExp", .var "expWire", .var "recBase", .var "m", .var "nA"] MapExpr.idM)) := rfl
 
 /-- ⚠★★★ **THE EXPONENT WINDOW INDEX IS HARD-WIRED TO `0`.**
 
@@ -618,9 +618,9 @@ obligation is visible rather than assumed away; the trap here is loud rather tha
 conditions.  ⇒ This theorem remains TRUE of the un-instantiated fold and is no longer a dead end. -/
 theorem modexp_call_factors_do_not_lower (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (off : Nat) :
     (Circ.call "gExpWindowPrep"
-        [.var "wExp", .var "expWire", .var "recBase", .var "m"]).toBaseCom aenv dim env off = none
+        [.var "wExp", .var "expWire", .var "recBase", .var "m"] MapExpr.idM).toBaseCom aenv dim env off = none
     ∧ (Circ.call "gExpWindowMeasure"
-        [.var "wExp", .var "expWire", .var "recBase", .var "m"]).toBaseCom aenv dim env off
+        [.var "wExp", .var "expWire", .var "recBase", .var "m"] MapExpr.idM).toBaseCom aenv dim env off
         = none := by
   refine ⟨rfl, rfl⟩
 
@@ -764,7 +764,7 @@ theorem cuccaro_tower_is_in_the_fragment :
         (Circ.forRangeDown "k" (.var "n")
           (Circ.seq (Circ.CCX (.lit 0) (.lit 1) (.lit 2))
             (Circ.seq (Circ.CX (.lit 2) (.lit 0)) (Circ.CX (.lit 0) (.lit 1))))) = true
-    ∧ CircBaseComGateFragment.straightLine (Circ.call "cuccaroMAJ" []) = false := by
+    ∧ CircBaseComGateFragment.straightLine (Circ.call "cuccaroMAJ" [] MapExpr.idM) = false := by
   refine ⟨by decide, rfl, rfl, by decide⟩
 
 /-- ⚠★★ **…and the power-product release stays out, because it is a PHASE gadget.**  Its body contains

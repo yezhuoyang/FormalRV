@@ -81,17 +81,23 @@ def satAenv : ArrEnv := [("Tanf", fun _ => 2 ^ 70 - 1), ("Tbar", fun _ => 2 ^ 70
 The only values not carried by the layouts are the modulus/truncated-modulus constant (`13`, odd and
 `ell`-bit) and the classical base `cb := 0`. -/
 
-/-- `gLoop3Step` at `cfg3`. `gLoop3` runs `j ∈ [2, numWinA) = {2}`, `k ∈ [0, numWinB) = {0,1}`. -/
+/-- `gLoop3Step` at `cfg3`. `gLoop3` runs `j ∈ [2, numWinA) = {2}`, `k ∈ [0, numWinB) = {0,1}`.
+
+⚠ THE ARGUMENT LISTS GAINED SLOTS.  `gLoop3Step` now takes a `rslot` (the classical record slot
+`gidneyModAddBackRec` writes its X-basis outcome into) and `gUnloop3Step` takes `rslot` and `xslot`.
+`cfg3` has NO band for those slots — they are CLASSICAL, and `LoopThreeStepCfg` models qubit
+registers only — so `0` is passed and that absence is a real, recorded gap in the layout model, not
+a choice made here. -/
 def g3 (j k : Nat) : Circ :=
   inl "gLoop3Step"
     [ L cfg3.w3, L cfg3.ell, L 13, L cfg3.dlog.base, L cfg3.res.base, L cfg3.addr.base
-    , L cfg3.pp.base, L cfg3.help.base, L j, L k, L cfg3.tOff, L 0 ] 6
+    , L cfg3.pp.base, L cfg3.help.base, L j, L k, L cfg3.tOff, L 0, L 0 ] 6
 
 /-- `gUnloop3Step` at `cfg3` — the same register family, plus the deferred vent's cube `ventOff`. -/
 def u3 (j k : Nat) : Circ :=
   inl "gUnloop3Step"
     [ L cfg3.w3, L cfg3.ell, L 13, L cfg3.dlog.base, L cfg3.res.base, L cfg3.addr.base
-    , L cfg3.pp.base, L cfg3.help.base, L j, L k, L cfg3.tOff, L 0, L 0 ] 6
+    , L cfg3.pp.base, L cfg3.help.base, L j, L k, L cfg3.tOff, L 0, L 0, L 0, L 0 ] 6
 
 /-- `gLoop4Step` at `cfg4`.  `gLoop4` runs `j ∈ [0, numWin) = {0,1}`. -/
 def g4 (j : Nat) : Circ :=
@@ -115,19 +121,35 @@ theorem dim4_pos : 0 < dim4 := by rw [dim4_eq]; omega
 ⚠ Each of these ALSO certifies that fuel 6 fully inlined the gadget: `dFrag (.call _ _) = false`, so
 a surviving `Circ.call` would make these `false`. -/
 
-theorem g3_dFrag_k0 : dFrag (g3 2 0) = true := by rfl
-theorem g3_dFrag_k1 : dFrag (g3 2 1) = true := by rfl
-theorem u3_dFrag_k0 : dFrag (u3 2 0) = true := by rfl
-theorem u3_dFrag_k1 : dFrag (u3 2 1) = true := by rfl
+/-- ⚠⚠★★★★★★ **RETRACTED AND REVERSED — `g3_dFrag_k0/k1` AND `u3_dFrag_k0/k1` SAID `= true`.**
+
+The frozen `gLoop3Step` / `gUnloop3Step` bodies reach `gidneyModAddBackRec`, whose X-basis release
+records its outcome into a CLASSICAL slot that is not its own wire.  `isMx` matches only the
+same-slot cell, so the term falls through to `dFrag`'s bare-`.measure` arm and the whole step is
+`false`.  These are the same theorems, with the truth value the frozen AST actually has — they are
+REFUTATIONS now, and every consumer that took `= true` is retracted with them. -/
+theorem g3_not_dFrag_k0 : dFrag (g3 2 0) = false := by rfl
+theorem g3_not_dFrag_k1 : dFrag (g3 2 1) = false := by rfl
+theorem u3_not_dFrag_k0 : dFrag (u3 2 0) = false := by rfl
+theorem u3_not_dFrag_k1 : dFrag (u3 2 1) = false := by rfl
 theorem g4_dFrag_j0 : dFrag (g4 0) = true := by rfl
 theorem g4_dFrag_j1 : dFrag (g4 1) = true := by rfl
 
-/-! ## §3. THE WIRE CONDITIONS -/
+/-! ## §3. THE WIRE CONDITIONS
 
-theorem g3_dSafe_k0 : dSafe dim3 0 (g3 2 0) [] satAenv := dSafe_of_dSafeB (by rfl)
-theorem g3_dSafe_k1 : dSafe dim3 0 (g3 2 1) [] satAenv := dSafe_of_dSafeB (by rfl)
-theorem u3_dSafe_k0 : dSafe dim3 0 (u3 2 0) [] satAenv := dSafe_of_dSafeB (by rfl)
-theorem u3_dSafe_k1 : dSafe dim3 0 (u3 2 1) [] satAenv := dSafe_of_dSafeB (by rfl)
+⚠⚠★★★★★★ **`g3_dSafe_k0/k1` AND `u3_dSafe_k0/k1` ARE RETRACTED AND REVERSED TOO — AND THIS IS THE
+VACUITY HAZARD OF THE WHOLE RETRACTION.**  `dSafe`'s catch-all arm is `False`
+(`CircMzFragment.lean:783`), and the bare `.measure` above lands in exactly that arm.  So `dSafe` is
+now FALSE on `g3`/`u3` at EVERY width — not merely unproved at `dim3`.
+
+⇒ **Any theorem of the shape `dSafe dim off (g3 …) … → P` is now VACUOUSLY provable.**  Nothing
+below discharges an obligation that way; §5's channel theorems for `g3`/`u3` are DELETED rather than
+re-derived from an unsatisfiable hypothesis. -/
+
+theorem g3_not_dSafe_k0 : ¬ dSafe dim3 0 (g3 2 0) [] satAenv := not_dSafe_of_dSafeB (by rfl)
+theorem g3_not_dSafe_k1 : ¬ dSafe dim3 0 (g3 2 1) [] satAenv := not_dSafe_of_dSafeB (by rfl)
+theorem u3_not_dSafe_k0 : ¬ dSafe dim3 0 (u3 2 0) [] satAenv := not_dSafe_of_dSafeB (by rfl)
+theorem u3_not_dSafe_k1 : ¬ dSafe dim3 0 (u3 2 1) [] satAenv := not_dSafe_of_dSafeB (by rfl)
 theorem g4_dSafe_j0 : dSafe dim4 0 (g4 0) [] satAenv := dSafe_of_dSafeB (by rfl)
 theorem g4_dSafe_j1 : dSafe dim4 0 (g4 1) [] satAenv := dSafe_of_dSafeB (by rfl)
 
@@ -137,11 +159,16 @@ theorem g4_dSafe_j1 : dSafe dim4 0 (g4 1) [] satAenv := dSafe_of_dSafeB (by rfl)
 for each of the three gadgets at its own layout.  So neither width is slack, and §3 is not
 certifying a hypothesis every device satisfies.
 
-★ These are REFUTATIONS, not failed proofs — only possible because `dSafeB_iff` is an `Iff`. -/
-theorem g3_dSafe_refuses_128 : ¬ dSafe 128 0 (g3 2 0) [] satAenv := not_dSafe_of_dSafeB (by rfl)
+★ These are REFUTATIONS, not failed proofs — only possible because `dSafeB_iff` is an `Iff`.
 
-theorem u3_dSafe_refuses_128 : ¬ dSafe 128 0 (u3 2 0) [] satAenv := not_dSafe_of_dSafeB (by rfl)
-
+⚠⚠ **AND FOR `g3` / `u3` THE ATTRIBUTION IS NOW GONE, SO THEIR CONTROLS ARE DELETED.**
+`g3_dSafe_refuses_128` and `u3_dSafe_refuses_128` were still TRUE after the retraction — but
+vacuously so: §3 shows `dSafe` is false on `g3`/`u3` at `dim3 = 129` as well, so "one qubit fewer
+refutes" no longer attributes anything to the band.  A negative control that fires at every width
+is not a control.  Keeping them under their old names and star ratings would be exactly the
+"negative control must be ATTRIBUTABLE" failure this repo already records, so they are removed.
+`g4`'s control is untouched: `g4_dSafe_j0` still HOLDS at `dim4 = 45`, so its refutation at 44 is
+still attributable to the band. -/
 theorem g4_dSafe_refuses_44 : ¬ dSafe 44 0 (g4 0) [] satAenv := not_dSafe_of_dSafeB (by rfl)
 
 /-- ⚠★★★★ THE SATURATION IS NOT COSMETIC — the table predicate genuinely flips, so at `aenv = []`
@@ -154,7 +181,10 @@ theorem table_predicate_flips :
 /-! ⚠ …and closing that gap does not move the width: the saturated table needs exactly what the
 empty one did.  So the discharge is not an artefact of a degenerate table — it is the same bound,
 now for the right reason. -/
-#guard dSafeB dim3 0 (g3 2 0) [] [] && dSafeB dim3 0 (g3 2 0) [] satAenv
+-- ⚠⚠ REVERSED BY THE RETRACTION: `g3`'s wire conditions are now false at BOTH tables and at BOTH
+--    widths, because the refusal is a FRAGMENT refusal (bare `.measure`), not a width one.  The
+--    guard is kept in reversed form so the table-independence it recorded is still pinned.
+#guard !dSafeB dim3 0 (g3 2 0) [] [] && !dSafeB dim3 0 (g3 2 0) [] satAenv
 #guard !dSafeB 128 0 (g3 2 0) [] [] && !dSafeB 128 0 (g3 2 0) [] satAenv
 
 /-- ⚠★★★ THE WIDTHS ARE THE LAYOUTS' OWN FOOTPRINT TOPS.  Not an accident and not a coincidence
@@ -169,33 +199,17 @@ theorem widths_are_layout_tops :
 
 /-! ## §5. ★★★★★ THE CHANNELS -/
 
-/-- ★★★★★ **`gLoop3Step`'s DENSITY CHANNEL, ON THE FROZEN AST, AT THE SHIPPED LAYOUT.** -/
-theorem g3_channel_k0 (f : Nat → Bool) :
-    ∃ C : BaseCom dim3, (g3 2 0).toBaseCom satAenv dim3 [] 0 = some C
-      ∧ c_eval C (pureOf dim3 f) = pureOf dim3 (dSem satAenv 0 (g3 2 0) [] f) := by
-  obtain ⟨C, hC, hv⟩ :=
-    dFrag_channel_dSem dim3 dim3_pos (g3 2 0) g3_dFrag_k0 satAenv [] 0 g3_dSafe_k0
-  exact ⟨C, hC, hv f⟩
+/-! ⚠⚠★★★★★★ **`g3_channel_k0`, `g3_channel_k1`, `u3_channel_k0`, `u3_channel_k1` ARE DELETED.**
 
-/-- …and at the loop's other index; `{0,1}` is the whole shipped inner loop at `cfg3`. -/
-theorem g3_channel_k1 (f : Nat → Bool) :
-    ∃ C : BaseCom dim3, (g3 2 1).toBaseCom satAenv dim3 [] 0 = some C
-      ∧ c_eval C (pureOf dim3 f) = pureOf dim3 (dSem satAenv 0 (g3 2 1) [] f) := by
-  obtain ⟨C, hC, hv⟩ :=
-    dFrag_channel_dSem dim3 dim3_pos (g3 2 1) g3_dFrag_k1 satAenv [] 0 g3_dSafe_k1
-  exact ⟨C, hC, hv f⟩
+Each was `dFrag_channel_dSem` applied to the step's `dFrag` and `dSafe` facts; §2 and §3 now prove
+both are FALSE.  ⚠ They are *deleted*, not re-proved: `dSafe` is unsatisfiable on `g3`/`u3`, so the
+old statements could be re-derived vacuously from an impossible hypothesis, and the resulting
+theorems would carry the same names, the same stars and no content.  What survives for these two
+gadgets is §2/§3's refutations. -/
 
-/-- ★★★★★ **`gUnloop3Step`'s DENSITY CHANNEL.**  ⚠ This gadget carries a `Circ.cif` whose body is a
+/-- ★★★★★ **`gLoop4Step`'s DENSITY CHANNEL.**  ⚠ This gadget carries a `Circ.cif` whose body is a
 COMPUTE block, so this statement is not merely unproved but UNSTATEABLE on any `EGate`-valued
 carrier — see `CircMzFragment` §7c. -/
-theorem u3_channel_k0 (f : Nat → Bool) :
-    ∃ C : BaseCom dim3, (u3 2 0).toBaseCom satAenv dim3 [] 0 = some C
-      ∧ c_eval C (pureOf dim3 f) = pureOf dim3 (dSem satAenv 0 (u3 2 0) [] f) := by
-  obtain ⟨C, hC, hv⟩ :=
-    dFrag_channel_dSem dim3 dim3_pos (u3 2 0) u3_dFrag_k0 satAenv [] 0 u3_dSafe_k0
-  exact ⟨C, hC, hv f⟩
-
-/-- ★★★★★ **`gLoop4Step`'s DENSITY CHANNEL.**  Same remark as `u3_channel_k0`. -/
 theorem g4_channel_j0 (f : Nat → Bool) :
     ∃ C : BaseCom dim4, (g4 0).toBaseCom satAenv dim4 [] 0 = some C
       ∧ c_eval C (pureOf dim4 f) = pureOf dim4 (dSem satAenv 0 (g4 0) [] f) := by
@@ -203,17 +217,10 @@ theorem g4_channel_j0 (f : Nat → Bool) :
     dFrag_channel_dSem dim4 dim4_pos (g4 0) g4_dFrag_j0 satAenv [] 0 g4_dSafe_j0
   exact ⟨C, hC, hv f⟩
 
-/-- …and `gUnloop3Step` at the loop's other index. -/
-theorem u3_channel_k1 (f : Nat → Bool) :
-    ∃ C : BaseCom dim3, (u3 2 1).toBaseCom satAenv dim3 [] 0 = some C
-      ∧ c_eval C (pureOf dim3 f) = pureOf dim3 (dSem satAenv 0 (u3 2 1) [] f) := by
-  obtain ⟨C, hC, hv⟩ :=
-    dFrag_channel_dSem dim3 dim3_pos (u3 2 1) u3_dFrag_k1 satAenv [] 0 u3_dSafe_k1
-  exact ⟨C, hC, hv f⟩
-
-/-- …and `gLoop4Step` at the loop's other index.  ★ With this, EVERY index the three shipped loops
-actually run at `cfg3`/`cfg4` has a channel theorem: `gLoop3` runs `j=2, k∈{0,1}`; `gUnloop3` the
-same; `gLoop4` runs `j∈{0,1}`. -/
+/-- …and `gLoop4Step` at the loop's other index.  ⚠ THE COVERAGE CLAIM THAT USED TO BE HERE
+("EVERY index the three shipped loops actually run has a channel theorem") IS RETRACTED: after the
+`gidneyModAddBackRec` retraction only `gLoop4`'s two indices have one.  `gLoop3` and `gUnloop3` have
+refutations instead. -/
 theorem g4_channel_j1 (f : Nat → Bool) :
     ∃ C : BaseCom dim4, (g4 1).toBaseCom satAenv dim4 [] 0 = some C
       ∧ c_eval C (pureOf dim4 f) = pureOf dim4 (dSem satAenv 0 (g4 1) [] f) := by
@@ -432,7 +439,7 @@ open FormalRV.Shor.ProgramAdapters.Gidney2025.DensityParametric
 
 theorem u3_is_gUnloop3StepOn (j k : Nat) :
     u3 j k = gUnloop3StepOn (L 3) (L 4) (L 13) (L 0) (L 25) (L 41) (L 47) (L 111)
-      (L j) (L k) (L 0) (L 0) (L 0) := rfl
+      (L j) (L k) (L 0) (L 0) (L 0) (L 0) (L 0) := rfl
 
 theorem g4_is_gLoop4StepOn (j : Nat) :
     g4 j = gLoop4StepOn (L 3) (L 4) (L 13) (L 0) (L 16) (L 34) (L 37) (L j) (L 0) (L 0) := rfl
@@ -456,29 +463,16 @@ theorem g4_dSafe_from_forall_layout (j : Nat) (hj : j < 2) : dSafe dim4 0 (g4 j)
       | (intro a b ha hb; refine ⟨?_, ?_, ?_⟩ <;> (norm_num [L, GExpr.eval] at *; omega))
       | (norm_num [L, GExpr.eval]; done)
 
-/-- ★★★★★ **`gUnloop3StepOn_dSafe` INSTANTIATES at `cfg3`** — for both indices `gUnloop3` runs at. -/
-theorem u3_dSafe_from_forall_layout (k : Nat) (hk : k < 2) : dSafe dim3 0 (u3 2 k) [] satAenv := by
-  rw [u3_is_gUnloop3StepOn, dim3_eq]
-  apply gUnloop3StepOn_dSafe 129 0 3 4 41 47 111
-    (L 3) (L 4) (L 13) (L 0) (L 25) (L 41) (L 47) (L 111) (L 2) (L k) (L 0) (L 0) (L 0) [] satAenv
-  all_goals
-    first
-      | rfl
-      | omega
-      | (simp [AvoidsVar, GExpr.freeVars, L, valAtE]; done)
-      | (simp only [L, GExpr.eval]; omega)
-      | (intro a ha; refine ⟨?_, ?_, ?_⟩ <;> (simp only [L, GExpr.eval]; omega))
-      | (intro a ha; simp only [L, GExpr.eval] at *; omega)
-      | (intro a b ha hb; simp only [L, GExpr.eval] at *; omega)
-      | (intro a ha; norm_num [L, GExpr.eval] at *; omega)
-      | (intro a b ha hb; norm_num [L, GExpr.eval] at *; omega)
-      | (intro a b ha hb; refine ⟨?_, ?_, ?_⟩ <;> (norm_num [L, GExpr.eval] at *; omega))
-      | (norm_num [L, GExpr.eval]; done)
+/-! ⚠⚠★★★★★★ **`u3_dSafe_from_forall_layout` IS DELETED, BECAUSE ITS PREMISE THEOREM IS.**
+`DensityParametric.gUnloop3StepOn_dSafe` no longer exists — §10b/§10c there retracted the whole
+`gUnloop3Step` ∀-layout column when the gadget left the fragment.  There is nothing to instantiate.
+`u3_is_gUnloop3StepOn` above SURVIVES and is still `rfl`: the anchoring identity between this
+module's witness and the parametric form is unaffected by the retraction, only the property is.
 
-/-- ★★★ …and the two routes agree, stated rather than assumed. -/
-theorem forall_layout_agrees_with_kernel_route :
-    dSafe dim4 0 (g4 0) [] satAenv ∧ dSafe dim3 0 (u3 2 0) [] satAenv :=
-  ⟨g4_dSafe_from_forall_layout 0 (by omega), u3_dSafe_from_forall_layout 0 (by omega)⟩
+⚠ AND `forall_layout_agrees_with_kernel_route` IS DELETED WITH IT.  Its `g4` conjunct is still
+true (`g4_dSafe_from_forall_layout`), but its `u3` conjunct is now FALSE (`u3_not_dSafe_k0`), so the
+conjunction cannot be preserved — and "two routes agree" is not a claim that survives one route
+being refuted.  The `g4` half is already stated on its own directly above. -/
 
 /-! ## §9. ★★★★★ THE WHOLE LOOP — `gLoop4` AT `cfg4`, BOTH ROUTES
 
@@ -553,76 +547,47 @@ Trip counts are `cfg3` FIELDS, so these run exactly as many times as the program
 def l3 : Circ :=
   inl "gLoop3"
     [ L cfg3.w3, L cfg3.numWinA, L cfg3.numWinB, L cfg3.ell, L 13, L cfg3.dlog.base
-    , L cfg3.res.base, L cfg3.addr.base, L cfg3.pp.base, L cfg3.help.base, L cfg3.tOff, L 0 ] 7
+    , L cfg3.res.base, L cfg3.addr.base, L cfg3.pp.base, L cfg3.help.base, L cfg3.tOff
+    , L 0, L 0 ] 7
 
 def u3L : Circ :=
   inl "gUnloop3"
     [ L cfg3.w3, L cfg3.numWinA, L cfg3.numWinB, L cfg3.ell, L 13, L cfg3.dlog.base
     , L cfg3.res.base, L cfg3.addr.base, L cfg3.pp.base, L cfg3.help.base, L cfg3.tOff
-    , L 0, L 0, L 0 ] 7
+    , L 0, L 0, L 0, L 0 ] 7
 
 theorem l3_is_gLoop3On :
     l3 = gLoop3On (L 3) (L 3) (L 2) (L 4) (L 13) (L 0) (L 25) (L 41) (L 47) (L 111)
-      (L 0) (L 0) := rfl
+      (L 0) (L 0) (L 0) := rfl
 
 theorem u3L_is_gUnloop3On :
     u3L = gUnloop3On (L 3) (L 3) (L 2) (L 4) (L 13) (L 0) (L 25) (L 41) (L 47) (L 111)
-      (L 0) (L 0) (L 0) (L 0) := rfl
+      (L 0) (L 0) (L 0) (L 0) (L 0) := rfl
 
-/-- ⚠ Self-certifying that fuel 7 fully inlined BOTH nesting levels: `dFrag (.call _ _) = false`. -/
-theorem l3_dFrag : dFrag l3 = true := by rfl
-theorem u3L_dFrag : dFrag u3L = true := by rfl
+/-- ⚠⚠★★★★★★ **RETRACTED AND REVERSED — `l3_dFrag` / `u3L_dFrag` SAID `= true`.**  Both loops carry
+the retracted step (§2), so both loops are out of the fragment.  ★ These are still self-certifying
+that fuel 7 fully inlined BOTH nesting levels — `dFrag (.call _ _)` is also `false`, so `= false`
+alone would not distinguish "refused construct" from "unexpanded call"; §10's `l3_is_gLoop3On`
+`rfl` and `DensityParametric`'s own step-level refutations are what pin the cause. -/
+theorem l3_not_dFrag : dFrag l3 = false := by rfl
+theorem u3L_not_dFrag : dFrag u3L = false := by rfl
 
-/-- ★★★★★ **THE PARAMETRIC ROUTE AT THE SHIPPED LAYOUT** — `gLoop3On_dSafe`'s bundle, including
-`hcas1` over the round `2 ≤ jj < 3` and `hcas2` over the step `kk < 2`, is SATISFIABLE at `cfg3`. -/
-theorem l3_dSafe : dSafe dim3 0 l3 [] satAenv := by
-  rw [l3_is_gLoop3On, dim3_eq]
-  apply gLoop3On_dSafe 129 0 3 3 2 4 0 25 41 47 111
-    (L 3) (L 3) (L 2) (L 4) (L 13) (L 0) (L 25) (L 41) (L 47) (L 111) (L 0) (L 0) [] satAenv
-  all_goals
-    first
-      | rfl
-      | omega
-      | (simp [AvoidsVar, GExpr.freeVars, L, valAtE]; done)
-      | (intro a ha b hb c hc; refine ⟨?_, ?_, ?_⟩ <;> (norm_num [L, GExpr.eval] at *; omega))
-      | (intro a ha b hb; refine ⟨?_, ?_, ?_⟩ <;> (norm_num [L, GExpr.eval] at *; omega))
-      | (intro a ha; refine ⟨?_, ?_, ?_⟩ <;> (norm_num [L, GExpr.eval] at *; omega))
-      | (intro a b ha hb; norm_num [L, GExpr.eval] at *; omega)
-      | (intro a ha; norm_num [L, GExpr.eval] at *; omega)
-      | (norm_num [L, GExpr.eval]; done)
+/-! ⚠⚠★★★★★★ **`l3_dSafe`, `u3L_dSafe`, `l3_channel`, `u3L_channel` ARE DELETED.**
 
-/-- ★★★★★ …and the same for `gUnloop3`, both passes of the round. -/
-theorem u3L_dSafe : dSafe dim3 0 u3L [] satAenv := by
-  rw [u3L_is_gUnloop3On, dim3_eq]
-  apply gUnloop3On_dSafe 129 0 3 3 2 4 0 25 41 47 111
-    (L 3) (L 3) (L 2) (L 4) (L 13) (L 0) (L 25) (L 41) (L 47) (L 111) (L 0) (L 0) (L 0) (L 0)
-    [] satAenv
-  all_goals
-    first
-      | rfl
-      | omega
-      | (simp [AvoidsVar, GExpr.freeVars, L, valAtE]; done)
-      | (intro a ha b hb c hc; refine ⟨?_, ?_, ?_⟩ <;> (norm_num [L, GExpr.eval] at *; omega))
-      | (intro a ha b hb; refine ⟨?_, ?_, ?_⟩ <;> (norm_num [L, GExpr.eval] at *; omega))
-      | (intro a ha; refine ⟨?_, ?_, ?_⟩ <;> (norm_num [L, GExpr.eval] at *; omega))
-      | (intro a b ha hb; refine ⟨?_, ?_, ?_⟩ <;> (norm_num [L, GExpr.eval] at *; omega))
-      | (intro a b ha hb; norm_num [L, GExpr.eval] at *; omega)
-      | (intro a ha; norm_num [L, GExpr.eval] at *; omega)
-      | (norm_num [L, GExpr.eval]; done)
+`l3_dSafe` / `u3L_dSafe` were instantiations of `DensityParametric.gLoop3On_dSafe` /
+`gUnloop3On_dSafe`; §16/§17 there retracted BOTH, so there is no bundle left to satisfy.  The two
+channel theorems were `dFrag_channel_dSem` applied to them and to `l3_dFrag` / `u3L_dFrag`, all four
+of which are now false or gone.
 
-/-- ★★★★★ **THE WHOLE L3 LOOPS' DENSITY CHANNELS AT `cfg3`.**  ⚠ `gUnloop3`'s carries §7's caveat
-via its step; and neither says anything about the DESCENDING order — see §17's header. -/
-theorem l3_channel (f : Nat → Bool) :
-    ∃ C : BaseCom dim3, l3.toBaseCom satAenv dim3 [] 0 = some C
-      ∧ c_eval C (pureOf dim3 f) = pureOf dim3 (dSem satAenv 0 l3 [] f) := by
-  obtain ⟨C, hC, hv⟩ := dFrag_channel_dSem dim3 dim3_pos l3 l3_dFrag satAenv [] 0 l3_dSafe
-  exact ⟨C, hC, hv f⟩
+⚠ THEY ARE NOT RE-DERIVED VACUOUSLY.  `dSafe` is `False` on `l3` and `u3L` (the bare `.measure` arm),
+so `dSafe … → channel` would prove itself; that would keep four ★★★★★ names while asserting nothing
+about the frozen loops.  What is kept is `l3_is_gLoop3On` / `u3L_is_gUnloop3On` (still `rfl`, still
+anchoring these witnesses to the parametric forms) and `l3_not_dFrag` / `u3L_not_dFrag`.
 
-theorem u3L_channel (f : Nat → Bool) :
-    ∃ C : BaseCom dim3, u3L.toBaseCom satAenv dim3 [] 0 = some C
-      ∧ c_eval C (pureOf dim3 f) = pureOf dim3 (dSem satAenv 0 u3L [] f) := by
-  obtain ⟨C, hC, hv⟩ := dFrag_channel_dSem dim3 dim3_pos u3L u3L_dFrag satAenv [] 0 u3L_dSafe
-  exact ⟨C, hC, hv f⟩
+★ `gLoop4`'s loop layer above is UNAFFECTED: `l4_dFrag`, `l4_dSafe`, `l4_dSafe_from_forall_layout`
+and `l4_channel` all still hold, so §9 is intact and this retraction is attributable to the L3
+column specifically rather than to the method. -/
+
 
 /-! ## §11. ⚠⚠★★★★★ A LAYOUT FINDING THE WIRE CONDITIONS PROVABLY CANNOT SEE
 
@@ -727,35 +692,20 @@ theorem demoEnv_is_cfgPP :
 /-- ★ …and the device width is the config's own footprint top, not a number I chose. -/
 theorem ppDim_eq : cfgPP.hi = 109 := cfgPP_hi
 
-/-- ★★★★★★ **THE PER-PRIME BUNDLE IS SATISFIABLE, AT A `Valid` CONFIG'S OWN FOOTPRINT** — so
-`gOnePrimeOn_dSafe` is not vacuous, and neither is `gOnePrimeOn_channel` that rests on it. -/
-theorem gOnePrimeOn_dSafe_witness (iE : GExpr) (aenv : ArrEnv) :
-    dSafe cfgPP.hi 0 (gOnePrimeOn iE) demoEnv aenv := by
-  rw [ppDim_eq]
-  apply gOnePrimeOn_dSafe 109 0 1 1 2 0 40 10 20 1 1 3 1 1 60 80 2 1 1 100 iE demoEnv aenv
-  all_goals
-    first
-      | rfl
-      | ((try norm_num) <;> omega)
-      | (intro a ha; ((try norm_num at *) <;> omega))
-      | (intro a ha; refine ⟨?_, ?_, ?_⟩ <;> ((try norm_num at *) <;> omega))
-      | (intro a b ha hb; ((try norm_num at *) <;> omega))
-      | (intro a b ha hb; refine ⟨?_, ?_, ?_⟩ <;> ((try norm_num at *) <;> omega))
-      | (intro a ha b hb; refine ⟨?_, ?_, ?_⟩ <;> ((try norm_num at *) <;> omega))
-      | (intro a ha b hb c hc; refine ⟨?_, ?_, ?_⟩ <;> ((try norm_num at *) <;> omega))
+/-! ⚠⚠★★★★★★ **`gOnePrimeOn_dSafe_witness` AND `gOnePrimeOn_channel_witness` ARE DELETED.**
 
-/-- ★★★★★★ **AND HENCE THE CHANNEL, ON A CONCRETE DEVICE.**  The frozen six-loop modexp body lowers
-and its channel is its `dSem` semantics — with every hypothesis discharged, nothing quantified away.
+They said "the per-prime bundle is SATISFIABLE, so `gOnePrimeOn_dSafe` is not vacuous, and neither
+is `gOnePrimeOn_channel`".  All three of `gOnePrimeOn_dFrag`, `gOnePrimeOn_dSafe` and
+`gOnePrimeOn_channel` were retracted in `DensityParametric` §21, so the witnesses have nothing to
+witness — and the sentence they existed to support is now FALSE in the opposite direction: on the
+frozen per-prime body `dSafe` is not merely hard to satisfy, it is `False`, because
+`gidneyModAddBackRec`'s foreign-slot X-basis record reaches `dSafe`'s catch-all arm.
 
-⚠ Scope, unchanged: this is the computational-basis DIAGONAL of the channel.  It makes no claim that
-the body computes a modular product, and none about phase. -/
-theorem gOnePrimeOn_channel_witness (iE : GExpr) (aenv : ArrEnv) (f : Nat → Bool) :
-    ∃ C : BaseCom 109, (gOnePrimeOn iE).toBaseCom aenv 109 demoEnv 0 = some C
-      ∧ c_eval C (pureOf 109 f) = pureOf 109 (dSem aenv 0 (gOnePrimeOn iE) demoEnv f) := by
-  have hs : dSafe 109 0 (gOnePrimeOn iE) demoEnv aenv := by
-    have := gOnePrimeOn_dSafe_witness iE aenv; rwa [ppDim_eq] at this
-  obtain ⟨C, hC, hv⟩ := gOnePrimeOn_channel 109 0 (by omega) iE demoEnv aenv hs
-  exact ⟨C, hC, hv f⟩
+★ WHAT SURVIVES AND IS STILL WORTH READING: `cfgPP`, `demoEnv`, `demoEnv_is_cfgPP` and `ppDim_eq`.
+The per-prime CONFIG is real, `Valid`, and is still the only object in this development that can
+state the register sharing `cfg3`/`cfg4` provably cannot
+(`cfg3_cfg4_cannot_co_describe_one_prime`, below).  Its existence was never contingent on the
+fragment claim. -/
 
 /-- ⚠★★★★ THE INCOMPATIBILITY, AS A THEOREM rather than a remark: `cfg3` and `cfg4` disagree on all
 three registers `gOnePrime` shares between `gLoop3` and `gLoop4`. -/
@@ -819,28 +769,22 @@ end FormalRV.Shor.ProgramAdapters.Gidney2025.DensityStepChannels
 
 #verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.DensityStepChannels.dim3_eq
 #verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.DensityStepChannels.dim4_eq
-#verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.DensityStepChannels.g3_dFrag_k0
-#verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.DensityStepChannels.g3_dFrag_k1
-#verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.DensityStepChannels.u3_dFrag_k0
+#verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.DensityStepChannels.g3_not_dFrag_k0
+#verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.DensityStepChannels.g3_not_dFrag_k1
+#verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.DensityStepChannels.u3_not_dFrag_k0
 #verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.DensityStepChannels.g4_dFrag_j0
-#verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.DensityStepChannels.g3_dSafe_k0
-#verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.DensityStepChannels.g3_dSafe_k1
-#verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.DensityStepChannels.u3_dSafe_k0
+#verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.DensityStepChannels.g3_not_dSafe_k0
+#verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.DensityStepChannels.g3_not_dSafe_k1
+#verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.DensityStepChannels.u3_not_dSafe_k0
 #verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.DensityStepChannels.g4_dSafe_j0
-#verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.DensityStepChannels.g3_dSafe_refuses_128
-#verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.DensityStepChannels.u3_dSafe_refuses_128
 #verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.DensityStepChannels.g4_dSafe_refuses_44
 #verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.DensityStepChannels.table_predicate_flips
 #verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.DensityStepChannels.widths_are_layout_tops
-#verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.DensityStepChannels.g3_channel_k0
-#verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.DensityStepChannels.g3_channel_k1
-#verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.DensityStepChannels.u3_channel_k0
 #verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.DensityStepChannels.g4_channel_j0
-#verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.DensityStepChannels.u3_dFrag_k1
+#verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.DensityStepChannels.u3_not_dFrag_k1
 #verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.DensityStepChannels.g4_dFrag_j1
-#verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.DensityStepChannels.u3_dSafe_k1
+#verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.DensityStepChannels.u3_not_dSafe_k1
 #verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.DensityStepChannels.g4_dSafe_j1
-#verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.DensityStepChannels.u3_channel_k1
 #verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.DensityStepChannels.g4_channel_j1
 #verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.DensityStepChannels.g4_guard_wire_ne_flag_wire
 #verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.DensityStepChannels.g4_guard_wire_is_live_acc_data
@@ -854,8 +798,6 @@ end FormalRV.Shor.ProgramAdapters.Gidney2025.DensityStepChannels
 #verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.DensityStepChannels.u3_is_gUnloop3StepOn
 #verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.DensityStepChannels.g4_is_gLoop4StepOn
 #verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.DensityStepChannels.g4_dSafe_from_forall_layout
-#verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.DensityStepChannels.u3_dSafe_from_forall_layout
-#verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.DensityStepChannels.forall_layout_agrees_with_kernel_route
 #verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.DensityStepChannels.l4_is_gLoop4On
 #verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.DensityStepChannels.l4_dFrag
 #verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.DensityStepChannels.l4_dSafe
@@ -864,18 +806,12 @@ end FormalRV.Shor.ProgramAdapters.Gidney2025.DensityStepChannels
 #verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.DensityStepChannels.l4_channel
 #verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.DensityStepChannels.l3_is_gLoop3On
 #verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.DensityStepChannels.u3L_is_gUnloop3On
-#verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.DensityStepChannels.l3_dFrag
-#verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.DensityStepChannels.u3L_dFrag
-#verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.DensityStepChannels.l3_dSafe
-#verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.DensityStepChannels.u3L_dSafe
-#verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.DensityStepChannels.l3_channel
-#verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.DensityStepChannels.u3L_channel
+#verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.DensityStepChannels.l3_not_dFrag
+#verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.DensityStepChannels.u3L_not_dFrag
 #verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.DensityStepChannels.cfg4_top_residue_read_is_accBase
 #verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.DensityStepChannels.cfg3_top_residue_read_is_addrBase
 #verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.DensityStepChannels.window_model_is_one_below_the_read_wire
 #verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.DensityStepChannels.dSafe_cannot_pose_the_question
-#verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.DensityStepChannels.gOnePrimeOn_dSafe_witness
-#verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.DensityStepChannels.gOnePrimeOn_channel_witness
 #verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.DensityStepChannels.cfg3_cfg4_cannot_co_describe_one_prime
 #verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.DensityStepChannels.demoEnv_is_cfgPP
 #verify_clean FormalRV.Shor.ProgramAdapters.Gidney2025.Spec.LoopPerPrimeCfg.cfgPP_valid

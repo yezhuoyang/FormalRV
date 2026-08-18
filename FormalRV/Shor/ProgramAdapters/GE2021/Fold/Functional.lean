@@ -40,7 +40,7 @@
 -/
 import FormalRV.Shor.ProgramAdapters.GE2021.Fold.Bodies
 import FormalRV.Contract.Instances.CircIR
-import FormalRV.Arithmetic.ObliviousRunwayAdder.RunwayAdderContiguous
+import FormalRV.Shor.ProgramAdapters.GE2021.Runway.ValueGate
 import FormalRV.Verifier.ProofGate
 
 namespace FormalRV.Shor.ProgramAdapters.GE2021FoldFunctional
@@ -48,7 +48,7 @@ namespace FormalRV.Shor.ProgramAdapters.GE2021FoldFunctional
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Contract.CircIR
 open FormalRV.Shor.ProgramAdapters.GE2021FoldBodies
-open FormalRV.Arithmetic.ObliviousRunwayAdder.RunwayAdderContiguous (contiguousDecode)
+open FormalRV.Shor.ProgramAdapters.GE2021RunwayCertificate (relocContigDecode)
 
 set_option autoImplicit false
 set_option maxRecDepth 100000
@@ -62,32 +62,32 @@ table — only that each window moves the contiguous decode up by some `word k`.
 theorem mulAddFold_accumulates (env : VarEnv) (aenv : ArrEnv) (numWinE : GExpr) (laB : Circ)
     (gSep pc q : Nat) (word : Nat → Nat)
     (hstep : ∀ (t : DState) (k : Nat),
-      contiguousDecode gSep pc
-          (fun i => (Circ.denote (("k", (0 : Nat) + k) :: env) aenv laB t).1 (i + q))
-        = contiguousDecode gSep pc (fun i => t.1 (i + q)) + word k) :
+      relocContigDecode (gSep + 1) q pc
+          ((Circ.denote (("k", (0 : Nat) + k) :: env) aenv laB t)).1
+        = relocContigDecode (gSep + 1) q pc t.1 + word k) :
     ∀ (s : DState),
-      contiguousDecode gSep pc
-          (fun i => (Circ.denote env aenv (mulAddFold numWinE laB) s).1 (i + q))
-        = contiguousDecode gSep pc (fun i => s.1 (i + q))
+      relocContigDecode (gSep + 1) q pc
+          ((Circ.denote env aenv (mulAddFold numWinE laB) s)).1
+        = relocContigDecode (gSep + 1) q pc s.1
           + (((List.range (numWinE.eval env aenv)).map word).sum) := by
   -- ★ ONE CITATION, no induction.  `Contract.Transfer` §4b's `accumulates_foldRun_trivial` is this
   -- statement with the circuit, the decoder and the environment abstracted away.
   have go : ∀ (ks : List Nat) (t : DState),
-      contiguousDecode gSep pc
-          (fun i => (ks.foldl (fun acc k =>
-            Circ.denote (("k", (0 : Nat) + k) :: env) aenv laB acc) t).1 (i + q))
-        = contiguousDecode gSep pc (fun i => t.1 (i + q)) + ((ks.map word).sum) :=
+      relocContigDecode (gSep + 1) q pc
+          ((ks.foldl (fun acc k =>
+            Circ.denote (("k", (0 : Nat) + k) :: env) aenv laB acc) t)).1
+        = relocContigDecode (gSep + 1) q pc t.1 + ((ks.map word).sum) :=
     FormalRV.Contract.accumulates_foldRun_trivial
       (step := fun k acc => Circ.denote (("k", (0 : Nat) + k) :: env) aenv laB acc)
-      (d := fun t : DState => contiguousDecode gSep pc (fun i => t.1 (i + q)))
+      (d := fun t : DState => relocContigDecode (gSep + 1) q pc t.1)
       (word := word) (fun k t => hstep t k)
   intro s
-  show contiguousDecode gSep pc
-      (fun i => ((List.range (numWinE.eval env aenv - (GExpr.lit 0).eval env aenv)).foldl
-        (fun acc k => Circ.denote (("k", (0 : Nat) + k) :: env) aenv laB acc) s).1 (i + q)) = _
-  show contiguousDecode gSep pc
-      (fun i => ((List.range (numWinE.eval env aenv - 0)).foldl
-        (fun acc k => Circ.denote (("k", (0 : Nat) + k) :: env) aenv laB acc) s).1 (i + q)) = _
+  show relocContigDecode (gSep + 1) q pc
+      (((List.range (numWinE.eval env aenv - (GExpr.lit 0).eval env aenv)).foldl
+        (fun acc k => Circ.denote (("k", (0 : Nat) + k) :: env) aenv laB acc) s)).1 = _
+  show relocContigDecode (gSep + 1) q pc
+      (((List.range (numWinE.eval env aenv - 0)).foldl
+        (fun acc k => Circ.denote (("k", (0 : Nat) + k) :: env) aenv laB acc) s)).1 = _
   rw [Nat.sub_zero]
   exact go _ s
 
@@ -120,33 +120,33 @@ theorem mulAddFold_accumulates_inv (env : VarEnv) (aenv : ArrEnv) (numWinE : GEx
     (hpres : ∀ (t : DState) (k : Nat), inv t →
       inv (Circ.denote (("k", (0 : Nat) + k) :: env) aenv laB t))
     (hstep : ∀ (t : DState) (k : Nat), inv t →
-      contiguousDecode gSep pc
-          (fun i => (Circ.denote (("k", (0 : Nat) + k) :: env) aenv laB t).1 (i + q))
-        = contiguousDecode gSep pc (fun i => t.1 (i + q)) + word k) :
+      relocContigDecode (gSep + 1) q pc
+          ((Circ.denote (("k", (0 : Nat) + k) :: env) aenv laB t)).1
+        = relocContigDecode (gSep + 1) q pc t.1 + word k) :
     ∀ (s : DState), inv s →
-      contiguousDecode gSep pc
-          (fun i => (Circ.denote env aenv (mulAddFold numWinE laB) s).1 (i + q))
-        = contiguousDecode gSep pc (fun i => s.1 (i + q))
+      relocContigDecode (gSep + 1) q pc
+          ((Circ.denote env aenv (mulAddFold numWinE laB) s)).1
+        = relocContigDecode (gSep + 1) q pc s.1
           + (((List.range (numWinE.eval env aenv)).map word).sum) := by
   -- ★ ONE CITATION, no induction — `Contract.Transfer` §4b's invariant-carrying accumulation rule,
   -- which is the shape this module's own header argues is the only usable one.
   have go : ∀ (ks : List Nat) (t : DState), inv t →
-      contiguousDecode gSep pc
-          (fun i => (ks.foldl (fun acc k =>
-            Circ.denote (("k", (0 : Nat) + k) :: env) aenv laB acc) t).1 (i + q))
-        = contiguousDecode gSep pc (fun i => t.1 (i + q)) + ((ks.map word).sum) :=
+      relocContigDecode (gSep + 1) q pc
+          ((ks.foldl (fun acc k =>
+            Circ.denote (("k", (0 : Nat) + k) :: env) aenv laB acc) t)).1
+        = relocContigDecode (gSep + 1) q pc t.1 + ((ks.map word).sum) :=
     FormalRV.Contract.accumulates_foldRun
       (step := fun k acc => Circ.denote (("k", (0 : Nat) + k) :: env) aenv laB acc)
       (inv := inv)
-      (d := fun t : DState => contiguousDecode gSep pc (fun i => t.1 (i + q)))
+      (d := fun t : DState => relocContigDecode (gSep + 1) q pc t.1)
       (word := word) (fun k t ht => hpres t k ht) (fun k t ht => hstep t k ht)
   intro s hs
-  show contiguousDecode gSep pc
-      (fun i => ((List.range (numWinE.eval env aenv - (GExpr.lit 0).eval env aenv)).foldl
-        (fun acc k => Circ.denote (("k", (0 : Nat) + k) :: env) aenv laB acc) s).1 (i + q)) = _
-  show contiguousDecode gSep pc
-      (fun i => ((List.range (numWinE.eval env aenv - 0)).foldl
-        (fun acc k => Circ.denote (("k", (0 : Nat) + k) :: env) aenv laB acc) s).1 (i + q)) = _
+  show relocContigDecode (gSep + 1) q pc
+      (((List.range (numWinE.eval env aenv - (GExpr.lit 0).eval env aenv)).foldl
+        (fun acc k => Circ.denote (("k", (0 : Nat) + k) :: env) aenv laB acc) s)).1 = _
+  show relocContigDecode (gSep + 1) q pc
+      (((List.range (numWinE.eval env aenv - 0)).foldl
+        (fun acc k => Circ.denote (("k", (0 : Nat) + k) :: env) aenv laB acc) s)).1 = _
   rw [Nat.sub_zero]
   exact go _ s hs
 
@@ -165,38 +165,38 @@ theorem mulAddFold_accumulates_inv_lt (env : VarEnv) (aenv : ArrEnv) (numWinE : 
     (hpres : ∀ (t : DState) (k : Nat), k < numWinE.eval env aenv → inv t →
       inv (Circ.denote (("k", (0 : Nat) + k) :: env) aenv laB t))
     (hstep : ∀ (t : DState) (k : Nat), k < numWinE.eval env aenv → inv t →
-      contiguousDecode gSep pc
-          (fun i => (Circ.denote (("k", (0 : Nat) + k) :: env) aenv laB t).1 (i + q))
-        = contiguousDecode gSep pc (fun i => t.1 (i + q)) + word k) :
+      relocContigDecode (gSep + 1) q pc
+          ((Circ.denote (("k", (0 : Nat) + k) :: env) aenv laB t)).1
+        = relocContigDecode (gSep + 1) q pc t.1 + word k) :
     ∀ (s : DState), inv s →
-      contiguousDecode gSep pc
-          (fun i => (Circ.denote env aenv (mulAddFold numWinE laB) s).1 (i + q))
-        = contiguousDecode gSep pc (fun i => s.1 (i + q))
+      relocContigDecode (gSep + 1) q pc
+          ((Circ.denote env aenv (mulAddFold numWinE laB) s)).1
+        = relocContigDecode (gSep + 1) q pc s.1
           + (((List.range (numWinE.eval env aenv)).map word).sum) := by
   have go : ∀ (ks : List Nat),
       (∀ k, k ∈ ks → ∀ t : DState, inv t →
         inv (Circ.denote (("k", (0 : Nat) + k) :: env) aenv laB t)) →
       (∀ k, k ∈ ks → ∀ t : DState, inv t →
-        contiguousDecode gSep pc
-            (fun i => (Circ.denote (("k", (0 : Nat) + k) :: env) aenv laB t).1 (i + q))
-          = contiguousDecode gSep pc (fun i => t.1 (i + q)) + word k) →
+        relocContigDecode (gSep + 1) q pc
+            ((Circ.denote (("k", (0 : Nat) + k) :: env) aenv laB t)).1
+          = relocContigDecode (gSep + 1) q pc t.1 + word k) →
       ∀ (t : DState), inv t →
-        contiguousDecode gSep pc
-            (fun i => (ks.foldl (fun acc k =>
-              Circ.denote (("k", (0 : Nat) + k) :: env) aenv laB acc) t).1 (i + q))
-          = contiguousDecode gSep pc (fun i => t.1 (i + q)) + ((ks.map word).sum) :=
+        relocContigDecode (gSep + 1) q pc
+            ((ks.foldl (fun acc k =>
+              Circ.denote (("k", (0 : Nat) + k) :: env) aenv laB acc) t)).1
+          = relocContigDecode (gSep + 1) q pc t.1 + ((ks.map word).sum) :=
     FormalRV.Contract.accumulates_foldRun_mem
       (step := fun k acc => Circ.denote (("k", (0 : Nat) + k) :: env) aenv laB acc)
       (inv := inv)
-      (d := fun t : DState => contiguousDecode gSep pc (fun i => t.1 (i + q)))
+      (d := fun t : DState => relocContigDecode (gSep + 1) q pc t.1)
       (word := word)
   intro s hs
-  show contiguousDecode gSep pc
-      (fun i => ((List.range (numWinE.eval env aenv - (GExpr.lit 0).eval env aenv)).foldl
-        (fun acc k => Circ.denote (("k", (0 : Nat) + k) :: env) aenv laB acc) s).1 (i + q)) = _
-  show contiguousDecode gSep pc
-      (fun i => ((List.range (numWinE.eval env aenv - 0)).foldl
-        (fun acc k => Circ.denote (("k", (0 : Nat) + k) :: env) aenv laB acc) s).1 (i + q)) = _
+  show relocContigDecode (gSep + 1) q pc
+      (((List.range (numWinE.eval env aenv - (GExpr.lit 0).eval env aenv)).foldl
+        (fun acc k => Circ.denote (("k", (0 : Nat) + k) :: env) aenv laB acc) s)).1 = _
+  show relocContigDecode (gSep + 1) q pc
+      (((List.range (numWinE.eval env aenv - 0)).foldl
+        (fun acc k => Circ.denote (("k", (0 : Nat) + k) :: env) aenv laB acc) s)).1 = _
   rw [Nat.sub_zero]
   exact go _ (fun k hk t ht => hpres t k (List.mem_range.mp hk) ht)
     (fun k hk t ht => hstep t k (List.mem_range.mp hk) ht) s hs
@@ -207,13 +207,13 @@ needs a precondition. -/
 theorem accumulates_is_the_trivial_invariant (env : VarEnv) (aenv : ArrEnv) (numWinE : GExpr)
     (laB : Circ) (gSep pc q : Nat) (word : Nat → Nat)
     (hstep : ∀ (t : DState) (k : Nat),
-      contiguousDecode gSep pc
-          (fun i => (Circ.denote (("k", (0 : Nat) + k) :: env) aenv laB t).1 (i + q))
-        = contiguousDecode gSep pc (fun i => t.1 (i + q)) + word k) :
+      relocContigDecode (gSep + 1) q pc
+          ((Circ.denote (("k", (0 : Nat) + k) :: env) aenv laB t)).1
+        = relocContigDecode (gSep + 1) q pc t.1 + word k) :
     ∀ (s : DState),
-      contiguousDecode gSep pc
-          (fun i => (Circ.denote env aenv (mulAddFold numWinE laB) s).1 (i + q))
-        = contiguousDecode gSep pc (fun i => s.1 (i + q))
+      relocContigDecode (gSep + 1) q pc
+          ((Circ.denote env aenv (mulAddFold numWinE laB) s)).1
+        = relocContigDecode (gSep + 1) q pc s.1
           + (((List.range (numWinE.eval env aenv)).map word).sum) :=
   fun s => mulAddFold_accumulates_inv env aenv numWinE laB gSep pc q word (fun _ => True)
     (fun _ _ _ => trivial) (fun t k _ => hstep t k) s trivial
@@ -222,13 +222,13 @@ theorem accumulates_is_the_trivial_invariant (env : VarEnv) (aenv : ArrEnv) (num
 theorem mulAddFold_accumulates_range (env : VarEnv) (aenv : ArrEnv) (numWinE : GExpr) (laB : Circ)
     (gSep pc q n : Nat) (word : Nat → Nat) (hn : numWinE.eval env aenv = n)
     (hstep : ∀ (t : DState) (k : Nat),
-      contiguousDecode gSep pc
-          (fun i => (Circ.denote (("k", (0 : Nat) + k) :: env) aenv laB t).1 (i + q))
-        = contiguousDecode gSep pc (fun i => t.1 (i + q)) + word k) :
+      relocContigDecode (gSep + 1) q pc
+          ((Circ.denote (("k", (0 : Nat) + k) :: env) aenv laB t)).1
+        = relocContigDecode (gSep + 1) q pc t.1 + word k) :
     ∀ (s : DState),
-      contiguousDecode gSep pc
-          (fun i => (Circ.denote env aenv (mulAddFold numWinE laB) s).1 (i + q))
-        = contiguousDecode gSep pc (fun i => s.1 (i + q))
+      relocContigDecode (gSep + 1) q pc
+          ((Circ.denote env aenv (mulAddFold numWinE laB) s)).1
+        = relocContigDecode (gSep + 1) q pc s.1
           + (((List.range n).map word).sum) := by
   intro s
   rw [mulAddFold_accumulates env aenv numWinE laB gSep pc q word hstep s, hn]
@@ -245,23 +245,26 @@ nothing.  Any non-vacuous instance must expand the body first. -/
 theorem shipped_fold_accumulates_zero (env : VarEnv) (aenv : ArrEnv) (numWinE : GExpr)
     (wE WE bitsE gSepE pieceLenE qStartE mE tSizeE ctrlE cbE : GExpr) (gSep pc q : Nat) :
     ∀ (s : DState),
-      contiguousDecode gSep pc
-          (fun i => (Circ.denote env aenv (mulAddFold numWinE
-            (laCall wE WE bitsE gSepE pieceLenE qStartE mE numWinE tSizeE ctrlE cbE)) s).1 (i + q))
-        = contiguousDecode gSep pc (fun i => s.1 (i + q))
+      relocContigDecode (gSep + 1) q pc
+          ((Circ.denote env aenv (mulAddFold numWinE
+            (laCall wE WE bitsE gSepE pieceLenE qStartE mE numWinE tSizeE ctrlE cbE)) s)).1
+        = relocContigDecode (gSep + 1) q pc s.1
           + (((List.range (numWinE.eval env aenv)).map (fun _ => 0)).sum) := by
   refine mulAddFold_accumulates env aenv numWinE _ gSep pc q (fun _ => 0) (fun t k => ?_)
-  show contiguousDecode gSep pc (fun i => t.1 (i + q))
-    = contiguousDecode gSep pc (fun i => t.1 (i + q)) + 0
+  show relocContigDecode (gSep + 1) q pc t.1
+    = relocContigDecode (gSep + 1) q pc t.1 + 0
   omega
 
 /-- **★ …and with a REAL body the rule fires and the sum is non-zero.**  One window that sets the
-low segment's augend bit moves the contiguous decode from `0` to `1`, so `word` is not forced to be
-the zero function and §1 is not an equation between two copies of the same number. -/
+low piece's accumulator low bit moves the contiguous decode from `0` to `1`, so `word` is not forced
+to be the zero function and §1 is not an equation between two copies of the same number.
+
+⚠ RE-AIMED BY THE CONTIGUOUS REPAIR: the moved wire is now `q + 0·pieceLen + 0 = 0` (piece 0's
+accumulator bit 0), not the interleaved `augendIdx 0 0 = 1`. -/
 theorem accumulates_fires_on_a_real_body :
-    contiguousDecode 1 1
-        (fun i => (Circ.denote [] [] (Circ.X (.lit 1)) (fun _ => false, fun _ => false)).1 (i + 0))
-      = contiguousDecode 1 1 (fun i => (fun _ : Nat => false) (i + 0)) + 1 := by decide
+    relocContigDecode 2 0 1
+        (Circ.denote [] [] (Circ.X (.lit 0)) (fun _ => false, fun _ => false)).1
+      = relocContigDecode 2 0 1 (fun _ : Nat => false) + 1 := by decide
 
 end FormalRV.Shor.ProgramAdapters.GE2021FoldFunctional
 

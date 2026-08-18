@@ -222,7 +222,7 @@ def toEGate (env : VarEnv) (aenv : ArrEnv) : Circ → EGate
   | .cif _ _     => .base .I
   | .inv _       => .base .I
   | .prim _ _    => .base .I
-  | .call _ _    => .base .I
+  | .call _ _ _    => .base .I
   | .ctrl _ b    => toEGate env aenv b
   | .embed o b   => shiftEGate (o.eval env aenv) (toEGate env aenv b)
   | .ite p a b   => if p.eval env aenv then toEGate env aenv a else toEGate env aenv b
@@ -661,7 +661,7 @@ use must be paired with a `hasCall = false` obligation (plan §8.1).  Here the t
 over an un-inlined call has the SAME action as `skip`. -/
 theorem toEGate_forRange_call_is_identity (f : Nat → Bool) :
     EGate.applyNat
-        (toEGate [] [] (Circ.forRange "k" (.lit 0) (.lit 2) (Circ.call "unaryQROMSeg" []))) f
+        (toEGate [] [] (Circ.forRange "k" (.lit 0) (.lit 2) (Circ.call "unaryQROMSeg" [] MapExpr.idM))) f
       = EGate.applyNat (toEGate [] [] Circ.skip) f := by
   rfl
 
@@ -679,7 +679,7 @@ theorem basisDefined_is_load_bearing :
     ∃ (c : Circ) (s : (Nat → Bool) × (Nat → Bool)),
       c.basisDefined = false ∧
         (Circ.denote [] [] c s).1 = s.1 ∧ EGate.applyNat (toEGate [] [] c) s.1 = s.1 := by
-  refine ⟨Circ.call "unaryQROMSeg" [], (fun _ => false, fun _ => false), rfl, rfl, rfl⟩
+  refine ⟨Circ.call "unaryQROMSeg" [] MapExpr.idM, (fun _ => false, fun _ => false), rfl, rfl, rfl⟩
 
 /-! ### The peephole is EXACT — near-misses are refused
 
@@ -726,7 +726,7 @@ def segProg : Circ :=
   Circ.instantiate gidneyGadgets arrs 23 segEnv
     (.call "unaryQROMSeg"
       [.var "d", .var "W", .var "addrBase", .var "ancBase", .var "posBase", .var "posStride",
-       .var "segLen", .var "segStride", .var "ctrl", .var "base", .var "tOff", .var "cb"])
+       .var "segLen", .var "segStride", .var "ctrl", .var "base", .var "tOff", .var "cb"] MapExpr.idM)
 
 /-- The paired fuel obligation.  Without it the residual `.call` would read as the IDENTITY under
 both `Circ.denote` and `EGate.applyNat`, and every statement below would be about a no-op. -/

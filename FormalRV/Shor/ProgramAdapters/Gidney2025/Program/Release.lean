@@ -862,7 +862,7 @@ theorem calleeSafe_refuses_capture :
     FormalRV.Descent.CallInv.calleeSafe
       [{ name := "g", params := ["x"],
          body := Circ.forRange "j" (GExpr.lit 0) (GExpr.lit 2) (Circ.X (GExpr.var "x")) }]
-      (Circ.call "g" [GExpr.var "j"]) = false := rfl
+      (Circ.call "g" [GExpr.var "j"] MapExpr.idM) = false := rfl
 
 /-- **★★★★ `gLoop1` LOWERS.**  Its `expand` is now the right circuit, and that circuit has a density
 image — which is what `mxDescending` inside it needed §2 for. -/
@@ -940,7 +940,7 @@ theorem gidneyModAddBackBody_tail :
           (Circ.seq
             (Circ.call "conditionalAddPNC"
               [GExpr.add (GExpr.var "bits") (GExpr.lit 1), flagWire,
-               GExpr.var "p", GExpr.var "cb"])
+               GExpr.var "p", GExpr.var "cb"] MapExpr.idM)
             (mxCell flagWire)) := rfl
 
 /-- **★★★★ …so the keystone's flag release has the same channel**, at ∀ width and ∀ offset.  The
