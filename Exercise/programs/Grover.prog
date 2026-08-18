@@ -52,7 +52,7 @@ program:
     for 0 <= i < n:
       H(i)
   for 0 <= i < n:
-    measure i
-    when i:
+    measure i -> c[i]
+    when c[i]:
       CX(i, rec+i)
       X(i)

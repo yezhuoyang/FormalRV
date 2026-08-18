@@ -28,8 +28,8 @@ gadget unaryQROMSegCoh[q: posBase + posStride·W, c: 1](d, W, addrBase, ancBase,
     unaryQROMSegCoh(d-1, W, addrBase, ancBase, posBase, posStride, segLen, segStride, ancBase+(d-1), base, tOff, cb) @ id()
     CX(ctrl, ancBase+(d-1))
     H(ancBase+(d-1))
-    measure ancBase+(d-1)
-    when ancBase+(d-1):
+    measure ancBase+(d-1) -> c[ancBase+(d-1)]
+    when c[ancBase+(d-1)]:
       H(addrBase+(d-1))
       CX(ctrl, addrBase+(d-1))
       H(addrBase+(d-1))

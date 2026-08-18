@@ -12,9 +12,9 @@
   which is precisely why the surface never modernised.  `Circ.render` stays where it is, for the
   `FormalRV/` column; `.prog` files are printed HERE and nowhere else.
 
-  ★ THREE CONSTRUCTORS ARE PRINTED WITH A LOUD MARKER RATHER THAN A SPELLING, because the grammar
+  ★ TWO CONSTRUCTORS ARE PRINTED WITH A LOUD MARKER RATHER THAN A SPELLING, because the grammar
   has deliberately no production for them: `Circ.prim` (deleted — the canonical lowering refuses
-  it) and a `measure q c` / non-shift placement that the surface cannot express.  The marker does
+  it) and a non-shift placement that the surface cannot express.  The marker does
   NOT parse, so a term that needs one turns the round-trip red instead of printing something a
   reader would mistake for legal syntax.
 -/
@@ -63,12 +63,13 @@ partial def render (k : Nat) : Circ → List String
   | .CX a b            => [ind k ++ "CX(" ++ a.pretty ++ ", " ++ b.pretty ++ ")"]
   | .CCX a b c         =>
       [ind k ++ "CCX(" ++ a.pretty ++ ", " ++ b.pretty ++ ", " ++ c.pretty ++ ")"]
-  -- ★ `measure q q` is the ONLY shape the surface can express, and it is the only shape
-  --   `Circ.classicalOK` accepts.  A record at a different address gets the marker.
-  | .measure q c       =>
-      if q == c then [ind k ++ "measure " ++ q.pretty]
-      else [ind k ++ "<<UNPRINTABLE measure " ++ q.pretty ++ " -> " ++ c.pretty ++ ">>"]
-  | .cif c b           => (ind k ++ "when " ++ c.pretty ++ ":") :: render (k + 1) b
+  -- ★★★ BOTH INDICES PRINT.  There is no longer a shape the surface cannot express here: the
+  -- qubit and the classical slot are separate fields of `Circ.measure` and the grammar has a
+  -- position for each.  (This case used to emit `<<UNPRINTABLE>>` whenever `q ≠ c`, which is
+  -- exactly the disjoint record the language supports on `runAt` and the surface could not write.)
+  | .measure q c       => [ind k ++ "measure " ++ q.pretty ++ " -> c[" ++ c.pretty ++ "]"]
+  -- ★ the READ names the same register slot the write named.
+  | .cif c b           => (ind k ++ "when c[" ++ c.pretty ++ "]:") :: render (k + 1) b
   -- `CZ(a,b)` is `ctrl a (Rz b 0)`; catching it here is what keeps the two-line
   -- `ctrl a:` / `Z(b)` spelling out of the files.
   | .ctrl a (.Rz b e)  =>

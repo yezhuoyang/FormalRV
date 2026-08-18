@@ -200,7 +200,7 @@ a call the callee is named, so the closure is finite and decidable HERE. -/
 
 private def revSrc (callee : String) (extra : String) : String :=
   "params n\nqubits  n + 4\nrecords 4\nmap id()(i) = i\n\n" ++ extra ++
-  "gadget rot[q: n + 4](n):\n  Rz(0, 2)\n\ngadget meas[q: n + 4, c: 1](n):\n  measure 0\n\n" ++
+  "gadget rot[q: n + 4](n):\n  Rz(0, 2)\n\ngadget meas[q: n + 4, c: 1](n):\n  measure 0 -> c[0]\n\n" ++
   "gadget safe[q: n + 4](n):\n  CCX(0, 1, 2)\n\nprogram:\n  uncompute " ++
   callee ++ "(n) @ id()\n"
 

@@ -144,8 +144,8 @@ gadget swapW[q: a + b + 1](a, b):
 
 gadget measurePhase[q: rec + n, c: 1](n, base, rec):
   for 0 <= i < n:
-    measure base+i
-    when base+i:
+    measure base+i -> c[base+i]
+    when c[base+i]:
       CX(base+i, rec+i)
       X(base+i)
 

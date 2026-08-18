@@ -172,6 +172,10 @@ def ProgFile.env (f : ProgFile) : GadgetEnv := f.gadgets.map GadgetDecl.toDef
 
 private partial def parseExpr (s : String) : Except String GExpr :=
   addLevel s.trim
+
+
+
+
 where
   /-- Split on the LAST top-level occurrence of any operator in `ops` (left-assoc). -/
   splitTop (s : String) (ops : List String) : Option (String × String × String) := Id.run do
@@ -234,6 +238,24 @@ where
       return .lit s.toNat!
     if s.all (fun c => c.isAlphanum || c == '_') then return .var s
     throw s!"unparseable index expression: {s}"
+
+/-- ★★★ **A CLASSICAL REGISTER SLOT: `c[k]`.**  The one place the surface may name the classical
+    index space, and the only form accepted after `measure … ->` and after `when`.
+
+    ⚠ THE BRACKET IS NOT AN ARRAY READ.  `parseExpr` turns any `nm[i]` into `GExpr.idx nm i`, the
+    array-parameter form (`Lookup.prog` uses a genuine one).  Parsing slots HERE, positionally,
+    rather than through `parseExpr` is what keeps the two apart: `c[k]` is a register address in
+    exactly two syntactic positions and an ordinary array read nowhere.
+
+    The emitted `GExpr` is the SLOT INDEX ITSELF, because `Circ.measure q c` already stores into a
+    classical array (`St.c`) disjoint from the qubit array (`St.q`), and `Circ.cif c` already reads
+    it.  There is no band arithmetic and no encoding: the second index of `Circ.measure` has always
+    BEEN a register address — the surface simply had no way to write it. -/
+private def parseSlot (s : String) : Except String GExpr := do
+  let t := s.trim
+  if !(t.startsWith "c[" && t.endsWith "]") then
+    throw s!"expected a classical register slot `c[k]`, got `{t}`"
+  parseExpr (drpR (drp t 2) 1)
 
 private def argsOf (inside : String) : Except String (List GExpr) :=
   (splitCommas inside).mapM parseExpr
@@ -318,10 +340,17 @@ where
     if t.endsWith ":" then
       let head := (drpR t 1).trim
       let (inner, rem) ← parseBlock maps (ind + 1) rest
-      -- `when q:` — the RUNTIME branch.  Note it takes a WIRE, not a slot name: there is one
-      -- index space, and `cif q` lowers to `Com.meas q`.
+      -- ★★★ `when c[k]:` — THE RUNTIME BRANCH, ON A NAMED CLASSICAL REGISTER SLOT.
+      -- It used to be `when q:`, taking a WIRE, with a header comment explaining that the record
+      -- and the qubit are the same index.  That was true of the rail but it made the surface
+      -- SILENT about the thing a reader most needs to know: which stored bit is being tested.
+      -- `Circ.cif` reads `St.c` — the CLASSICAL array, disjoint from `St.q` (`GateLang.lean`
+      -- §`runAt`) — so the slot really is a register index, and now it is written as one.
       if head.startsWith "when " then
-        return (Circ.cif (← parseExpr (drp head 5)) inner, rem)
+        return (Circ.cif (← parseSlot (drp head 5)) inner, rem)
+      -- the old spelling is a parse error that names its replacement
+      if head.startsWith "when" && !(head.startsWith "when c[") then
+        throw s!"`when` reads a CLASSICAL REGISTER SLOT — write `when c[k]:`, not `{head}`"
       -- `ctrl q:` — quantum control.
       if head.startsWith "ctrl " then
         return (Circ.ctrl (← parseExpr (drp head 5)) inner, rem)
@@ -388,10 +417,14 @@ where
         | [] => return (mk inner Circ.skip, rem)
       throw s!"unknown block header: {head}"
     ------------------------------------------------------------------ LEAF FORMS
-    -- `measure q` — ★ THERE IS NO SECOND INDEX TO WRITE.  See §C.
+    -- ★★★ `measure q -> c[k]` — BOTH INDICES ARE WRITTEN.  Which qubit is measured, and which
+    -- classical register slot stores the outcome.  Neither is inferred and neither is optional.
     if t.startsWith "measure " then
-      let q ← parseExpr (drp t 8)
-      return (Circ.measure q q, rest)
+      let body := (drp t 8).trim
+      match body.splitOn "->" with
+      | [qs, cs] => return (Circ.measure (← parseExpr qs.trim) (← parseSlot cs.trim), rest)
+      | _ =>
+        throw s!"`measure` must say where the outcome goes — write `measure {body} -> c[k]`.                   The qubit and the classical slot are different indices and the program must                  name both."
     -- `g(args) @ map(margs)` — a PLACED CALL.  ★ THE PLACEMENT IS MANDATORY (see the leaf-form
     -- refusal at the end of this function): a call with no `@` says nothing about which of the
     -- caller's wires the callee's local wires land on, which is the whole question a call raises.
