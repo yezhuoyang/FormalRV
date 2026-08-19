@@ -10,6 +10,46 @@
   supersedes §R5b's one-point `n = 2` measurement, and the "kernel cannot reduce `elabProg` at
   `n ≥ 3`" cap no longer applies — the ledger REWRITES THROUGH the elaborate rather than reducing it.
 
+  ## ★★★★★★ 2026-08-19 — TWO PROGRAM-LAYER CHANGES LANDED, AND THIS FILE CARRIES BOTH
+
+  **(1) `cb` LEFT `params`; THE RECORD BASE IS `3n`.**  `MeasAdder.prog` is `params n` /
+  `program[q: 3·n, c: n]:` with body `gidneyAddMeasured(n, 3·n) @ id()`, so the shipped term is
+  `Circ.call "gidneyAddMeasured" [.var "n", .mul (.lit 3) (.var "n")] MapExpr.idM` and
+  `MeasAdder.cbOf env = (mul (lit 3) (var "n")).eval env []`.  The three whole-program ledger
+  theorems (`measAdderProg_elab_wl` / `_ql` / `_sl`) named `GExpr.var "cb"` in their `show` and
+  therefore stopped being about the program — they FAILED TO COMPILE, which is the loud failure the
+  root asked for.  They now name the expression the program passes, and their `hcb` hypothesis is
+  `(GExpr.mul (GExpr.lit 3) (GExpr.var "n")).eval eenv aenv = cb`, discharged by `rfl` against
+  `cbOf` at the one call site.
+  ⇒ `MeasAdderSpace.encodes_one_one` LOST ITS `hcb` ARGUMENT: `3 * nOf env ≤ cbOf env` is
+  `MeasAdder.measAdder_recSep`, an unconditional theorem, so carrying it as a hypothesis would be
+  the "clause never instantiated" shape the root deleted from `measAdder_W`.  `measAdder_N_moves_of_S`
+  used to feed it `hw.2.2.1`; `W`'s arity is 3 now and that projection is a DIFFERENT conjunct
+  (`cbOf env + nOf env ≤ dim`) — it too failed loudly and is now `measAdder_recSep env`.
+  ⇒ `adder_input_F_above_band` is now a ONE-LINE BRIDGE to `MeasAdder.adder_input_F_eq_false_of_band_le`.
+  The root landed that theorem upstream with the identical statement; keeping a second proof here
+  would be a second rail.  The NAME is kept because `MeasAdderAncilla.lean:870` consumes it.
+
+  **(2) THE RELEASE-TO-SLOT MAP REVERSED, AND THIS FILE IS THE ONE THAT SEES IT.**
+  `gidneyMeasReverse` allocates slots in TIME order now
+  (`GidneyPrograms.lean`: `Last[n-1, cb]`, interior trip `k` at `[n-2-k, cb+1+k]`,
+  `First[(cb+n)-1]`), and each release cell writes the slot `v "cb"` it is HANDED rather than
+  `cb + i` with `i` its own index.  ⇒ **slot `cb + k` is written by cell `n − 1 − k`**, the reverse
+  of before, and `Circ.measSlots` is ASCENDING where it was DESCENDING.
+  * `wMLast` / `wMInt` / `wMFirst` and `sMLast` / `sMInt` / `sMFirst` take the SLOT, not a base and
+    a cell index; `wRevSeg` / `sRevSeg` supply `cb+1+m` at trip `m`; `wAll` / `sAll` end in
+    `wMFirst (cb+j+1)` / `sMFirst (cb+j+1)`.  The SET and the LENGTH are unchanged, which is why
+    `measAdder_R_space_holds` and `measAdder_R_space_split_holds` are unmoved in content.
+  * ★ **AND THE ORDER IS NOW PINNED, WHICH IT WAS NOT BEFORE.**  `sAll_eq_map_range` gives
+    `sAll cb j = (List.range (j+2)).map (cb + ·)` and `measAdder_measSlots_ascending` lifts it to
+    the program.  The root recorded that "nothing in §1–§6 pins which carry lands in which slot";
+    this is that clause, and it lives in the SPACE column where the record ledger is.
+    `sAll_is_not_the_old_descending_order` refutes the pre-reversal list at the program's own base.
+  * ⚠ The QUBIT column did NOT move: `Circ.qubitWires` drops `.measure`'s record index, so `qRel`,
+    `qMLast`, `qMInt`, `qMFirst`, `qRevSeg`, `qAll` are byte-identical and every §Q1–§Q5 theorem is
+    unchanged.  Only the three `_ql` elaboration rungs that had to name the loop's new argument
+    expressions moved.
+
   ## ⚠⚠ 2026-08-18 — THE RECORD INDEX IS HONOURED, AND THREE CLAIMS IN THIS FILE CHANGED CONTENT
 
   `GateLangLower` no longer discards `Circ.measure`'s second index, so the release cell is
@@ -89,7 +129,13 @@ BOTH indices of `.measure` and the condition index of `.cif` (`GateLang.lean:123
 third, fourth and fifth entries of `wRel` used to be `3i+2` only because the slot ALIASED the carry.
 They are `s` now.  Everything downstream of the release — `wMLast`, `wMInt`, `wMFirst`, `wRevSeg`,
 `wAll` — therefore carries `cb`.  The forward pass and the cascade measure nothing and are
-UNCHANGED. -/
+UNCHANGED.
+
+⚠⚠ **2026-08-19 — AND THE SLOT IS NO LONGER A FUNCTION OF THE CELL INDEX.**  `gidneyMeasReverse`
+hands each cell the slot it is to write (`Last ← cb`, interior trip `m ← cb+1+m`, `First ← cb+n-1`)
+and the cell records into the `v "cb"` it receives.  `wMLast` / `wMInt` / `wMFirst` therefore take
+the SLOT `s` and the cell index `i` as INDEPENDENT arguments — writing `wRel (cb+i) i` again would
+re-assert the allocation the program-layer fix reversed. -/
 
 def wRel (s i : Nat) : List Nat :=
   [3*i+2, 3*i+2, s, s, 3*i+1, 3*i, 3*i+1, 3*i+1, 3*i+2]
@@ -109,19 +155,24 @@ def wCas : Nat → List Nat
   | 0 => []
   | m+1 => wCas m ++ [3*m, 3*m+1]
 
-def wMLast (cb i : Nat) : List Nat := [3*(i-1)+2, 3*i+2] ++ wRel (cb+i) i
+/-- `s` is the slot the cell is HANDED; `i` is the cell index.  At the shipped allocation this cell
+runs FIRST in the reverse pass (`i = n-1`) and is handed the BOTTOM slot `s = cb`. -/
+def wMLast (s i : Nat) : List Nat := [3*(i-1)+2, 3*i+2] ++ wRel s i
 
-def wMInt (cb i : Nat) : List Nat :=
-  [3*i+2, 3*(i+1)+1, 3*i+2, 3*(i+1), 3*(i-1)+2, 3*i+2] ++ wRel (cb+i) i
+/-- Trip `m` of the reverse loop: cell `j - m`, slot `cb + 1 + m`. -/
+def wMInt (s i : Nat) : List Nat :=
+  [3*i+2, 3*(i+1)+1, 3*i+2, 3*(i+1), 3*(i-1)+2, 3*i+2] ++ wRel s i
 
-def wMFirst (cb : Nat) : List Nat := [2, 4, 2, 3] ++ wRel cb 0
+/-- Cell `0`, which runs LAST and is handed the TOP slot `cb + n - 1`. -/
+def wMFirst (s : Nat) : List Nat := [2, 4, 2, 3] ++ wRel s 0
 
 def wRevSeg (cb j : Nat) : Nat → List Nat
   | 0 => []
-  | m+1 => wRevSeg cb j m ++ wMInt cb (j - m)
+  | m+1 => wRevSeg cb j m ++ wMInt (cb+1+m) (j - m)
 
 def wAll (cb j : Nat) : List Nat :=
-  (wFwd j ++ wLast (j+1)) ++ (wCas (j+2) ++ (wMLast cb (j+1) ++ (wRevSeg cb j j ++ wMFirst cb)))
+  (wFwd j ++ wLast (j+1))
+    ++ (wCas (j+2) ++ (wMLast cb (j+1) ++ (wRevSeg cb j j ++ wMFirst (cb+j+1))))
 
 /-! ## §W2. THE COMPOSITION RULES -/
 
@@ -242,58 +293,62 @@ theorem release_elab_wl {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) (r t c s 
     FormalRV.Lang.elab_ctrl, FormalRV.Lang.elab_Rz]
   and_intros <;> rfl
 
+/-- ⚠ 2026-08-19 — the second argument is a SLOT, not a base: the cell records into the `v "cb"`
+it is handed, so the conclusion is `wMLast s i` with `s` and `i` INDEPENDENT.  It used to be
+`wMLast cb i` = `… ++ wRel (cb+i) i`, which asserted the cell-index allocation. -/
 theorem gidneyMeasLastRev_elab_wl {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
-    (iE cbE : GExpr) (mp : MapExpr) (hm : mp.isId = true) (i cb : Nat)
-    (hi : iE.eval eenv aenv = i) (hcb : cbE.eval eenv aenv = cb) (hi0 : i ≠ 0) :
-    WirL lenv aenv (elabAt genv aenv (f + 10) eenv (Circ.call "gidneyMeasLastRev" [iE, cbE] mp))
-      (wMLast cb i) := by
+    (iE sE : GExpr) (mp : MapExpr) (hm : mp.isId = true) (i s : Nat)
+    (hi : iE.eval eenv aenv = i) (hs : sE.eval eenv aenv = s) (hi0 : i ≠ 0) :
+    WirL lenv aenv (elabAt genv aenv (f + 10) eenv (Circ.call "gidneyMeasLastRev" [iE, sE] mp))
+      (wMLast s i) := by
   obtain ⟨d, hfind, hparams, hbody⟩ := gidneyMeasLastRev_defines
   show WirL lenv aenv
-    (elabAt genv aenv (f + 9 + 1) eenv (Circ.call "gidneyMeasLastRev" [iE, cbE] mp)) (wMLast cb i)
-  rw [FormalRV.Lang.elab_call_idM genv aenv (f + 9) eenv hfind [iE, cbE] hm, hparams, hbody]
+    (elabAt genv aenv (f + 9 + 1) eenv (Circ.call "gidneyMeasLastRev" [iE, sE] mp)) (wMLast s i)
+  rw [FormalRV.Lang.elab_call_idM genv aenv (f + 9) eenv hfind [iE, sE] hm, hparams, hbody]
   simp only [List.map_cons, List.map_nil]
-  rw [hi, hcb, show f + 9 = f+8+1 from rfl]
-  refine WirL_seq (La := [3*(i-1)+2, 3*i+2]) (Lb := wRel (cb+i) i)
+  rw [hi, hs, show f + 9 = f+8+1 from rfl]
+  refine WirL_seq (La := [3*(i-1)+2, 3*i+2]) (Lb := wRel s i)
     (wl_elab_ite_pos eenv lenv (f+7) _ _ _ ?_ rfl)
-    (release_elab_wl eenv lenv f _ _ _ _ i (cb+i) rfl rfl rfl rfl)
+    (release_elab_wl eenv lenv f _ _ _ _ i s rfl rfl rfl rfl)
   show (i != 0) = true
   simp [hi0]
 
 theorem gidneyMeasInteriorRev_elab_wl {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
-    (iE cbE : GExpr) (mp : MapExpr) (hm : mp.isId = true) (i cb : Nat)
-    (hi : iE.eval eenv aenv = i) (hcb : cbE.eval eenv aenv = cb) :
+    (iE sE : GExpr) (mp : MapExpr) (hm : mp.isId = true) (i s : Nat)
+    (hi : iE.eval eenv aenv = i) (hs : sE.eval eenv aenv = s) :
     WirL lenv aenv
-      (elabAt genv aenv (f + 12) eenv (Circ.call "gidneyMeasInteriorRev" [iE, cbE] mp))
-      (wMInt cb i) := by
+      (elabAt genv aenv (f + 12) eenv (Circ.call "gidneyMeasInteriorRev" [iE, sE] mp))
+      (wMInt s i) := by
   obtain ⟨d, hfind, hparams, hbody⟩ := gidneyMeasInteriorRev_defines
   show WirL lenv aenv
-    (elabAt genv aenv (f + 11 + 1) eenv (Circ.call "gidneyMeasInteriorRev" [iE, cbE] mp))
-    (wMInt cb i)
-  rw [FormalRV.Lang.elab_call_idM genv aenv (f + 11) eenv hfind [iE, cbE] hm, hparams, hbody]
+    (elabAt genv aenv (f + 11 + 1) eenv (Circ.call "gidneyMeasInteriorRev" [iE, sE] mp))
+    (wMInt s i)
+  rw [FormalRV.Lang.elab_call_idM genv aenv (f + 11) eenv hfind [iE, sE] hm, hparams, hbody]
   simp only [List.map_cons, List.map_nil]
-  rw [hi, hcb, show f + 11 = f+8+1+1+1 from rfl]
+  rw [hi, hs, show f + 11 = f+8+1+1+1 from rfl]
   exact WirL_seq (La := [3*i+2, 3*(i+1)+1]) rfl
     (WirL_seq (La := [3*i+2, 3*(i+1)]) rfl
       (WirL_seq (La := [3*(i-1)+2, 3*i+2]) rfl
-        (release_elab_wl eenv lenv f _ _ _ _ i (cb+i) rfl rfl rfl rfl)))
+        (release_elab_wl eenv lenv f _ _ _ _ i s rfl rfl rfl rfl)))
 
 /-- ⚠ 2026-08-18 — this used to be stated at an ARBITRARY argument list, because `cb` was a
 parameter the body never mentioned.  The body mentions it now (`measANDNRelease n0 n1 n2 (v "cb")`),
-so the statement has to say WHICH argument is passed. -/
+so the statement has to say WHICH argument is passed.  ⚠ 2026-08-19 — and that argument is the TOP
+slot `cb + n − 1`, not the base: this cell runs LAST in the reverse pass. -/
 theorem gidneyMeasFirstRev_elab_wl {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
-    (cbE : GExpr) (mp : MapExpr) (hm : mp.isId = true) (cb : Nat)
-    (hcb : cbE.eval eenv aenv = cb) :
-    WirL lenv aenv (elabAt genv aenv (f + 11) eenv (Circ.call "gidneyMeasFirstRev" [cbE] mp))
-      (wMFirst cb) := by
+    (sE : GExpr) (mp : MapExpr) (hm : mp.isId = true) (s : Nat)
+    (hs : sE.eval eenv aenv = s) :
+    WirL lenv aenv (elabAt genv aenv (f + 11) eenv (Circ.call "gidneyMeasFirstRev" [sE] mp))
+      (wMFirst s) := by
   obtain ⟨d, hfind, hparams, hbody⟩ := gidneyMeasFirstRev_defines
   show WirL lenv aenv
-    (elabAt genv aenv (f + 10 + 1) eenv (Circ.call "gidneyMeasFirstRev" [cbE] mp)) (wMFirst cb)
-  rw [FormalRV.Lang.elab_call_idM genv aenv (f + 10) eenv hfind [cbE] hm, hparams, hbody]
+    (elabAt genv aenv (f + 10 + 1) eenv (Circ.call "gidneyMeasFirstRev" [sE] mp)) (wMFirst s)
+  rw [FormalRV.Lang.elab_call_idM genv aenv (f + 10) eenv hfind [sE] hm, hparams, hbody]
   simp only [List.map_cons, List.map_nil]
-  rw [hcb, show f + 10 = f+8+1+1 from rfl]
+  rw [hs, show f + 10 = f+8+1+1 from rfl]
   exact WirL_seq (La := [2, 4]) rfl
     (WirL_seq (La := [2, 3]) rfl
-      (release_elab_wl eenv lenv f _ _ _ _ 0 cb rfl rfl rfl rfl))
+      (release_elab_wl eenv lenv f _ _ _ _ 0 s rfl rfl rfl rfl))
 
 theorem gidneyForwardProp_elab_wl {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) (mE : GExpr)
     (mp : MapExpr) (hm : mp.isId = true) (j : Nat) (hmE : mE.eval eenv aenv = j + 1) :
@@ -338,15 +393,20 @@ theorem gidneyForward_elab_wl {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) (nE
   · show nE.eval eenv aenv - 1 = j + 1
     rw [hnE]; omega
 
+/-- ⚠⚠ **2026-08-19 — THE LOOP'S SECOND ARGUMENT IS NO LONGER `cb`.**  `gidneyMeasReverse` hands
+trip `k` the slot `cb+1+k` and hands `gidneyMeasFirstRev` the slot `(cb+n)-1`; only
+`gidneyMeasLastRev` still receives the bare base, and that is now the BOTTOM slot rather than an
+origin the callee offsets from.  The `show`s below name those three expressions, so a further
+re-allocation cannot pass silently. -/
 theorem gidneyMeasReverse_elab_wl {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (nE cbE : GExpr) (mp : MapExpr) (hm : mp.isId = true) (j cb : Nat)
     (hnE : nE.eval eenv aenv = j + 2) (hcb : cbE.eval eenv aenv = cb) :
     WirL lenv aenv (elabAt genv aenv (f + 16) eenv (Circ.call "gidneyMeasReverse" [nE, cbE] mp))
-      (wMLast cb (j+1) ++ (wRevSeg cb j j ++ wMFirst cb)) := by
+      (wMLast cb (j+1) ++ (wRevSeg cb j j ++ wMFirst (cb+j+1))) := by
   obtain ⟨d, hfind, hparams, hbody⟩ := gidneyMeasReverse_defines
   show WirL lenv aenv
     (elabAt genv aenv (f + 15 + 1) eenv (Circ.call "gidneyMeasReverse" [nE, cbE] mp))
-    (wMLast cb (j+1) ++ (wRevSeg cb j j ++ wMFirst cb))
+    (wMLast cb (j+1) ++ (wRevSeg cb j j ++ wMFirst (cb+j+1)))
   rw [FormalRV.Lang.elab_call_idM genv aenv (f + 15) eenv hfind [nE, cbE] hm, hparams, hbody,
     show f + 15 = f+14+1 from rfl]
   have hloop :
@@ -355,39 +415,51 @@ theorem gidneyMeasReverse_elab_wl {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
           (Circ.forRange "k" (.lit 0) (GExpr.sub (.lit (nE.eval eenv aenv)) (.lit 2))
             (Circ.call "gidneyMeasInteriorRev"
               [GExpr.sub (GExpr.sub (.lit (nE.eval eenv aenv)) (.lit 2)) (.var "k"),
-               .lit (cbE.eval eenv aenv)] MapExpr.idM))) (wRevSeg cb j j) := by
+               GExpr.add (GExpr.add (.lit (cbE.eval eenv aenv)) (.lit 1)) (.var "k")]
+              MapExpr.idM))) (wRevSeg cb j j) := by
     rw [show f + 13 = f+12+1 from rfl, FormalRV.Lang.elab_forRange, hnE, hcb]
     show WirL lenv aenv (FormalRV.Lang.unrollAsc
         (fun k => elabAt genv aenv (f+12) (("k", (0:Nat) + k) :: eenv)
           (Circ.call "gidneyMeasInteriorRev"
             [GExpr.sub (GExpr.sub (.lit (j+2)) (.lit 2)) (.var "k"),
-             .lit cb] MapExpr.idM))
+             GExpr.add (GExpr.add (.lit cb) (.lit 1)) (.var "k")] MapExpr.idM))
         (j + 2 - 2 - 0)) (wRevSeg cb j j)
     rw [show j + 2 - 2 - 0 = j from by omega]
-    refine WirL_unrollAsc lenv aenv (fun k => wMInt cb (j - k)) (fun k => ?_)
+    refine WirL_unrollAsc lenv aenv (fun k => wMInt (cb+1+k) (j - k)) (fun k => ?_)
       (wRevSeg cb j) rfl (fun _ => rfl) j
-    refine gidneyMeasInteriorRev_elab_wl _ lenv f _ _ _ rfl (j - k) cb ?_ rfl
-    show j + 2 - 2 - (0 + k) = j - k
-    omega
+    refine gidneyMeasInteriorRev_elab_wl _ lenv f _ _ _ rfl (j - k) (cb+1+k) ?_ ?_
+    · show j + 2 - 2 - (0 + k) = j - k
+      omega
+    · show cb + 1 + (0 + k) = cb + 1 + k
+      omega
   refine WirL_seq (gidneyMeasLastRev_elab_wl eenv lenv (f+4) _ _ _ rfl (j+1) cb ?_ hcb (by omega))
-    (WirL_seq hloop (gidneyMeasFirstRev_elab_wl eenv lenv (f+2) _ _ rfl cb hcb))
-  show nE.eval eenv aenv - 1 = j + 1
-  rw [hnE]; omega
+    (WirL_seq hloop (gidneyMeasFirstRev_elab_wl eenv lenv (f+2) _ _ rfl (cb+j+1) ?_))
+  · show nE.eval eenv aenv - 1 = j + 1
+    rw [hnE]; omega
+  · show cbE.eval eenv aenv + nE.eval eenv aenv - 1 = cb + j + 1
+    rw [hnE, hcb]; omega
 
+/-- ⚠⚠ **2026-08-19 — THE `show` NAMES THE ARGUMENT LIST THE PROGRAM ACTUALLY PASSES.**
+`MeasAdder.prog`'s `params` lost `cb`, so `measAdder` is
+`Circ.call "gidneyAddMeasured" [.var "n", .mul (.lit 3) (.var "n")] MapExpr.idM`.  The old `show`
+named `GExpr.var "cb"` and stopped type-checking the moment the program moved — which is exactly the
+loud failure a PIN is for.  `hcb` names the same expression, so `measAdder_elab_wires` discharges it
+by `rfl` against `MeasAdder.cbOf`. -/
 theorem measAdderProg_elab_wl {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) (j cb : Nat)
     (hn : (GExpr.var "n").eval eenv aenv = j + 2)
-    (hcb : (GExpr.var "cb").eval eenv aenv = cb) :
+    (hcb : (GExpr.mul (GExpr.lit 3) (GExpr.var "n")).eval eenv aenv = cb) :
     WirL lenv aenv (elabAt genv aenv (f + 19) eenv measAdder) (wAll cb j) := by
   obtain ⟨d, hfind, hparams, hbody⟩ := gidneyAddMeasured_defines
   show WirL lenv aenv (elabAt genv aenv (f + 18 + 1) eenv
-    (Circ.call "gidneyAddMeasured" [GExpr.var "n", GExpr.var "cb"] MapExpr.idM)) (wAll cb j)
+    (Circ.call "gidneyAddMeasured" [GExpr.var "n", GExpr.mul (GExpr.lit 3) (GExpr.var "n")]
+      MapExpr.idM)) (wAll cb j)
   rw [FormalRV.Lang.elab_call_idM genv aenv (f + 18) eenv hfind
-        [GExpr.var "n", GExpr.var "cb"] rfl, hparams, hbody,
+        [GExpr.var "n", GExpr.mul (GExpr.lit 3) (GExpr.var "n")] rfl, hparams, hbody,
     show f + 18 = f+17+1 from rfl]
   exact WirL_seq (gidneyForward_elab_wl eenv lenv (f+7) (GExpr.var "n") MapExpr.idM rfl j hn)
     (WirL_seq (finalCxCascade_elab_wl eenv lenv (f+13) (GExpr.var "n") MapExpr.idM rfl (j+2) hn)
-      (gidneyMeasReverse_elab_wl eenv lenv f (GExpr.var "n") (GExpr.var "cb") MapExpr.idM rfl
-        j cb hn hcb))
+      (gidneyMeasReverse_elab_wl eenv lenv f (GExpr.var "n")
+        (GExpr.mul (GExpr.lit 3) (GExpr.var "n")) MapExpr.idM rfl j cb hn hcb))
 
 theorem measAdder_elab_wires (env : VarEnv) (j : Nat) (hj : nOf env = j + 2) :
     Circ.wires env [] (elabProg env) = wAll (cbOf env) j :=
@@ -424,14 +496,14 @@ theorem wInt_bnd (i B : Nat) (h : 3*i+4 < B) : WBnd (wInt i) B := by
 theorem wLast_bnd (i B : Nat) (h : 3*i+2 < B) : WBnd (wLast i) B := by
   intro w hw; simp [wLast] at hw; omega
 
-theorem wMLast_bnd (cb i B : Nat) (h : 3*i+2 < B) (hs : cb+i < B) : WBnd (wMLast cb i) B :=
-  WBnd_append (by intro w hw; simp [] at hw; omega) (wRel_bnd (cb+i) i B h hs)
+theorem wMLast_bnd (s i B : Nat) (h : 3*i+2 < B) (hs : s < B) : WBnd (wMLast s i) B :=
+  WBnd_append (by intro w hw; simp [] at hw; omega) (wRel_bnd s i B h hs)
 
-theorem wMInt_bnd (cb i B : Nat) (h : 3*i+4 < B) (hs : cb+i < B) : WBnd (wMInt cb i) B :=
-  WBnd_append (by intro w hw; simp [] at hw; omega) (wRel_bnd (cb+i) i B (by omega) hs)
+theorem wMInt_bnd (s i B : Nat) (h : 3*i+4 < B) (hs : s < B) : WBnd (wMInt s i) B :=
+  WBnd_append (by intro w hw; simp [] at hw; omega) (wRel_bnd s i B (by omega) hs)
 
-theorem wMFirst_bnd (cb B : Nat) (h : 4 < B) (hs : cb < B) : WBnd (wMFirst cb) B :=
-  WBnd_append (by intro w hw; simp [] at hw; omega) (wRel_bnd cb 0 B (by omega) hs)
+theorem wMFirst_bnd (s B : Nat) (h : 4 < B) (hs : s < B) : WBnd (wMFirst s) B :=
+  WBnd_append (by intro w hw; simp [] at hw; omega) (wRel_bnd s 0 B (by omega) hs)
 
 theorem wFwd_bnd : ∀ (m B : Nat), 3*m+4 < B → WBnd (wFwd m) B := by
   intro m
@@ -453,14 +525,18 @@ theorem wCas_bnd : ∀ (m B : Nat), (∀ k, k < m → 3*k+1 < B) → WBnd (wCas 
       have := h k (by omega)
       omega
 
-theorem wRevSeg_bnd (cb j : Nat) : ∀ (m B : Nat), 3*j+4 < B → cb + j < B →
+/-- ⚠ 2026-08-19 — `m ≤ j` IS A NEW HYPOTHESIS AND IT IS LOAD-BEARING.  Trip `m` writes slot
+`cb+1+m`, which GROWS with `m`; under the old cell-index allocation the slot was `cb+(j-m)`, capped
+by `cb+j` at every `m`, so no bound on `m` was needed.  The segment is only ever used at `m = j`. -/
+theorem wRevSeg_bnd (cb j : Nat) : ∀ (m B : Nat), m ≤ j → 3*j+4 < B → cb + j < B →
     WBnd (wRevSeg cb j m) B := by
   intro m
   induction m with
-  | zero => intro B _ _ w hw; exact absurd hw (by simp [wRevSeg])
+  | zero => intro B _ _ _ w hw; exact absurd hw (by simp [wRevSeg])
   | succ k ih =>
-      intro B h hs
-      exact WBnd_append (ih B h hs) (wMInt_bnd cb (j - k) B (by omega) (by omega))
+      intro B hm h hs
+      exact WBnd_append (ih B (by omega) h hs)
+        (wMInt_bnd (cb+1+k) (j - k) B (by omega) (by omega))
 
 /-- ★ The two-column bound.  `hq` controls the QUBIT column (`[0, 3n)`) and `hs` the RECORD column
 (`[cb, cb+n)`); `Circ.wires` merges them, so a single number can only be an upper bound of both. -/
@@ -470,14 +546,25 @@ theorem wAll_bnd (cb j B : Nat) (hq : 3 * (j+2) ≤ B) (hs : cb + (j+2) ≤ B) :
     (WBnd_append (wFwd_bnd j _ (by omega)) (wLast_bnd (j+1) _ (by omega)))
     (WBnd_append (wCas_bnd (j+2) _ (fun k hk => by omega))
       (WBnd_append (wMLast_bnd cb (j+1) _ (by omega) (by omega))
-        (WBnd_append (wRevSeg_bnd cb j j _ (by omega) (by omega))
-          (wMFirst_bnd cb _ (by omega) (by omega)))))
+        (WBnd_append (wRevSeg_bnd cb j j _ (Nat.le_refl j) (by omega) (by omega))
+          (wMFirst_bnd (cb+j+1) _ (by omega) (by omega)))))
 
 /-- …and the shape the OLD `wAll_bnd` claimed, now correctly conditioned: it holds exactly when the
-record band fits under the qubit band, e.g. at `cb = 0`. -/
+record band fits under the qubit band, e.g. at `cb = 0`.
+
+⚠⚠ **2026-08-19 — AND THE SHIPPED PROGRAM IS NEVER IN THAT HYPOTHESIS.**  `cbOf env = 3 * nOf env`
+since `cb` left `params`, so the hypothesis reads `3(j+2) + (j+2) ≤ 3(j+2)` and is FALSE at every
+`j`.  This is therefore a fact about the LIST FUNCTION `wAll` at a base the program cannot have —
+it is kept because it records what the old, false `wAll_bnd` was true of, and it is labelled here
+rather than left to look like a statement about `measAdder`.  The unreachability is COMPILED, not
+asserted, at `wAll_bnd_of_cb_small_excludes_the_program`. -/
 theorem wAll_bnd_of_cb_small (cb j : Nat) (h : cb + (j+2) ≤ 3 * (j+2)) :
     WBnd (wAll cb j) (3 * (j+2)) :=
   wAll_bnd cb j _ (Nat.le_refl _) h
+
+/-- ⚠ The hypothesis of `wAll_bnd_of_cb_small` at the program's OWN record base `cb = 3n`. -/
+theorem wAll_bnd_of_cb_small_excludes_the_program (j : Nat) :
+    ¬ (3 * (j+2) + (j+2) ≤ 3 * (j+2)) := by omega
 
 /-! ## §W5. THE LOWER BOUND — every `w < 3(j+2)` IS touched -/
 
@@ -492,14 +579,14 @@ theorem mem_wCas : ∀ (m k : Nat), k < m → 3*k ∈ wCas m ∧ 3*k+1 ∈ wCas 
       · exact ⟨List.mem_append_left _ (ih k h).1, List.mem_append_left _ (ih k h).2⟩
       · exact ⟨List.mem_append_right _ (by simp), List.mem_append_right _ (by simp)⟩
 
-theorem mem_wRevSeg (cb j : Nat) : ∀ (m t : Nat), t < m → ∀ w, w ∈ wMInt cb (j - t) →
+theorem mem_wRevSeg (cb j : Nat) : ∀ (m t : Nat), t < m → ∀ w, w ∈ wMInt (cb+1+t) (j - t) →
     w ∈ wRevSeg cb j m := by
   intro m
   induction m with
   | zero => intro t ht; exact absurd ht (Nat.not_lt_zero t)
   | succ s ih =>
       intro t ht w hw
-      show w ∈ wRevSeg cb j s ++ wMInt cb (j - s)
+      show w ∈ wRevSeg cb j s ++ wMInt (cb+1+s) (j - s)
       rcases Nat.lt_succ_iff_lt_or_eq.mp ht with h | rfl
       · exact List.mem_append_left _ (ih t h w hw)
       · exact List.mem_append_right _ hw
@@ -512,7 +599,7 @@ outcome somewhere else. -/
 theorem wAll_lower (cb j : Nat) : ∀ w, w < 3 * (j+2) → w ∈ wAll cb j := by
   intro w hw
   show w ∈ (wFwd j ++ wLast (j+1)) ++
-    (wCas (j+2) ++ (wMLast cb (j+1) ++ (wRevSeg cb j j ++ wMFirst cb)))
+    (wCas (j+2) ++ (wMLast cb (j+1) ++ (wRevSeg cb j j ++ wMFirst (cb+j+1))))
   refine List.mem_append_right _ ?_
   have hr3 : w % 3 = 0 ∨ w % 3 = 1 ∨ w % 3 = 2 := by omega
   rcases hr3 with hr | hr | hr
@@ -538,27 +625,38 @@ theorem wAll_lower (cb j : Nat) : ∀ w, w < 3 * (j+2) → w ∈ wAll cb j := by
     by_cases h0 : k = 0
     · -- the first carry, released by `gidneyMeasFirstRev`
       refine List.mem_append_right _ (List.mem_append_right _ ?_)
-      show w ∈ [2, 4, 2, 3] ++ wRel cb 0
+      show w ∈ [2, 4, 2, 3] ++ wRel (cb+j+1) 0
       refine List.mem_append_right _ ?_
       have : w = 3 * 0 + 2 := by omega
-      rw [this]; exact carry_mem_wRel cb 0
+      rw [this]; exact carry_mem_wRel (cb+j+1) 0
     · by_cases h1 : k = j + 1
       · -- the last carry, released by `gidneyMeasLastRev`
         refine List.mem_append_left _ ?_
-        show w ∈ [3*(j+1-1)+2, 3*(j+1)+2] ++ wRel (cb+(j+1)) (j+1)
+        show w ∈ [3*(j+1-1)+2, 3*(j+1)+2] ++ wRel cb (j+1)
         refine List.mem_append_right _ ?_
         have : w = 3 * (j+1) + 2 := by omega
-        rw [this]; exact carry_mem_wRel (cb+(j+1)) (j+1)
+        rw [this]; exact carry_mem_wRel cb (j+1)
       · -- an interior carry, released inside the descending reverse loop
         refine List.mem_append_right _ (List.mem_append_left _ ?_)
         refine mem_wRevSeg cb j j (j - k) (by omega) w ?_
         show w ∈ [3*(j-(j-k))+2, 3*(j-(j-k)+1)+1, 3*(j-(j-k))+2, 3*(j-(j-k)+1),
-                  3*(j-(j-k)-1)+2, 3*(j-(j-k))+2] ++ wRel (cb+(j-(j-k))) (j-(j-k))
+                  3*(j-(j-k)-1)+2, 3*(j-(j-k))+2] ++ wRel (cb+1+(j-k)) (j-(j-k))
         refine List.mem_append_right _ ?_
         have he : j - (j - k) = k := by omega
         rw [he]
         have : w = 3 * k + 2 := by omega
-        rw [this]; exact carry_mem_wRel (cb+k) k
+        rw [this]; exact carry_mem_wRel (cb+1+(j-k)) k
+
+/-- ★★ **THE RECORD BASE ITSELF IS IN `Circ.wires`, AT EVERY `cb` AND EVERY WIDTH.**  The cell that
+runs FIRST in the reverse pass (`gidneyMeasLastRev`, index `j+1`) is handed the BOTTOM slot `cb`, so
+`cb` appears in `wRel cb (j+1)`.  This is the parametric engine of §Q10's negative control: it needs
+no named `cb` and no named width. -/
+theorem cb_mem_wAll (cb j : Nat) : cb ∈ wAll cb j := by
+  show cb ∈ (wFwd j ++ wLast (j+1)) ++
+    (wCas (j+2) ++ (wMLast cb (j+1) ++ (wRevSeg cb j j ++ wMFirst (cb+j+1))))
+  refine List.mem_append_right _ (List.mem_append_right _ (List.mem_append_left _ ?_))
+  show cb ∈ [3*(j+1-1)+2, 3*(j+1)+2] ++ wRel cb (j+1)
+  exact List.mem_append_right _ (by simp [wRel])
 
 /-! ## §W6. `hRspace` — DISCHARGED, BUT NOT HERE ANY MORE
 
@@ -576,22 +674,30 @@ columns.  It is not weakened and nothing about it is deferred: only its position
 /-! ## §N0. `hNmoves` — AN INSTANCE OF `hS`, AS A DERIVATION -/
 
 /-- ★ **THE ENCODER IS `false` ABOVE ITS OWN BAND.**  At `k ≥ 3n` the `decide (k/3 < n)` guard is
-`false` in both non-carry arms, so nothing outside `[0, 3n)` is set.  ⇒ under `measAdder_W`'s
-separation clause `3n ≤ cb` the encoder satisfies the RECORD contract for free, which is what makes
-`Encodes`'s sixth clause a real hypothesis rather than one that excludes the canonical input. -/
+`false` in both non-carry arms, so nothing outside `[0, 3n)` is set.  ⇒ since `3n ≤ cbOf env`
+(`MeasAdder.measAdder_recSep`) the encoder satisfies the RECORD contract for free, which is what
+makes `Encodes`'s sixth clause a real hypothesis rather than one that excludes the canonical input.
+
+⚠⚠ **2026-08-19 — THE PROOF IS DELETED; THIS IS NOW A ONE-LINE BRIDGE.**  The root landed
+`MeasAdder.adder_input_F_eq_false_of_band_le` with the IDENTICAL statement (it needs the same fact
+for `measAdder_Encodes_at_the_encoder`), so re-proving it here would be a second rail on a fact
+about `RippleCarryAdderSpec`'s encoder.  The NAME is kept because `MeasAdderAncilla.lean:870`
+consumes it; the CONTENT is now upstream's, by definition identical. -/
 theorem adder_input_F_above_band (n a b k : Nat) (hk : 3 * n ≤ k) :
-    adder_input_F n a b k = false := by
-  unfold FormalRV.BQAlgo.adder_input_F
-  rcases h_mod : k % 3 with _ | _ | _
-  · simp [show ¬(k/3 < n) from by omega]
-  · simp [show ¬(k/3 < n) from by omega]
-  · rfl
+    adder_input_F n a b k = false :=
+  adder_input_F_eq_false_of_band_le n a b k hk
 
 /-- The `1 + 1` input satisfies the spec's own precondition, at every `W`-admitted width.
-⚠ 2026-08-18: `Encodes` grew the record contract, so this now needs the record base as well as the
-width — `hcb : 3n ≤ cb`, exactly `measAdder_W`'s separation clause. -/
-theorem encodes_one_one (env : VarEnv) (hn : 2 ≤ nOf env) (hcb : 3 * nOf env ≤ cbOf env) :
+⚠ 2026-08-18: `Encodes` grew the record contract, so this needed the record base as well as the
+width — `hcb : 3n ≤ cb`, then `measAdder_W`'s separation clause.
+⚠⚠ **2026-08-19 — `hcb` IS DELETED, NOT SILENTLY DISCHARGED.**  `cb` left `params` and the base is
+`3n`, so `3 * nOf env ≤ cbOf env` is `MeasAdder.measAdder_recSep`: an unconditional theorem, true at
+EVERY environment.  Carrying it as a hypothesis would be a clause no caller can violate — the shape
+the root deleted from `measAdder_W` — so it is obtained from the theorem inside the proof instead.
+⚠ The arity change is deliberate: a caller that still passes a separation proof fails LOUDLY. -/
+theorem encodes_one_one (env : VarEnv) (hn : 2 ≤ nOf env) :
     Encodes env 1 1 (adder_input_F (nOf env) 1 1) := by
+  have hcb : 3 * nOf env ≤ cbOf env := measAdder_recSep env
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
   · calc (1:Nat) < 2 ^ 1 := by omega
       _ ≤ 2 ^ nOf env := Nat.pow_le_pow_right (by omega) (by omega)
@@ -612,8 +718,12 @@ theorem measAdder_N_moves_of_S
   intro dim env hw
   obtain ⟨C, hC, _⟩ := measAdder_lowers_holds dim env hw
   have hn : 2 ≤ nOf env := hw.1
+  -- ⚠ 2026-08-19: this used to read `encodes_one_one env hn hw.2.2.1`.  `measAdder_W`'s arity went
+  -- 4 → 3 when the separation conjunct became `measAdder_recSep`, so `hw.2.2.1` is now a DIFFERENT
+  -- conjunct (`cbOf env + nOf env ≤ dim`) and the old call failed to type-check — the loud failure
+  -- the arity change was made for.  `encodes_one_one` no longer takes the separation at all.
   obtain ⟨g, hg1, hg2, _, _⟩ :=
-    hS dim env hw C hC 1 1 (adder_input_F (nOf env) 1 1) (encodes_one_one env hn hw.2.2.1)
+    hS dim env hw C hC 1 1 (adder_input_F (nOf env) 1 1) (encodes_one_one env hn)
   have hpow : 4 ≤ 2 ^ nOf env := by
     calc (4:Nat) = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ nOf env := Nat.pow_le_pow_right (by omega) hn
@@ -965,13 +1075,14 @@ theorem gidneyMeasReverse_elab_ql {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
           (Circ.forRange "k" (.lit 0) (GExpr.sub (.lit (nE.eval eenv aenv)) (.lit 2))
             (Circ.call "gidneyMeasInteriorRev"
               [GExpr.sub (GExpr.sub (.lit (nE.eval eenv aenv)) (.lit 2)) (.var "k"),
-               .lit (cbE.eval eenv aenv)] MapExpr.idM))) (qRevSeg j j) := by
+               GExpr.add (GExpr.add (.lit (cbE.eval eenv aenv)) (.lit 1)) (.var "k")]
+              MapExpr.idM))) (qRevSeg j j) := by
     rw [show f + 13 = f+12+1 from rfl, FormalRV.Lang.elab_forRange, hnE]
     show QubL lenv aenv (FormalRV.Lang.unrollAsc
         (fun k => elabAt genv aenv (f+12) (("k", (0:Nat) + k) :: eenv)
           (Circ.call "gidneyMeasInteriorRev"
             [GExpr.sub (GExpr.sub (.lit (j+2)) (.lit 2)) (.var "k"),
-             .lit (cbE.eval eenv aenv)] MapExpr.idM))
+             GExpr.add (GExpr.add (.lit (cbE.eval eenv aenv)) (.lit 1)) (.var "k")] MapExpr.idM))
         (j + 2 - 2 - 0)) (qRevSeg j j)
     rw [show j + 2 - 2 - 0 = j from by omega]
     refine QubL_unrollAsc lenv aenv (fun k => qMInt (j - k)) (fun k => ?_)
@@ -984,19 +1095,24 @@ theorem gidneyMeasReverse_elab_ql {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
   show nE.eval eenv aenv - 1 = j + 1
   rw [hnE]; omega
 
+/-- ★ **THE QUBIT COLUMN IS BLIND TO THE RECORD BASE, AND THIS IS WHERE THAT IS VISIBLE.**  The
+`show` had to move with the program (`[.var "n", .mul (.lit 3) (.var "n")]`), but `qAll j` did NOT
+gain a `cb`: `Circ.qubitWires` drops `.measure`'s record index and `.cif`'s condition, so the whole
+§Q1–§Q5 ledger is byte-identical before and after both 2026-08-19 program changes. -/
 theorem measAdderProg_elab_ql {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) (j : Nat)
     (hn : (GExpr.var "n").eval eenv aenv = j + 2) :
     QubL lenv aenv (elabAt genv aenv (f + 19) eenv measAdder) (qAll j) := by
   obtain ⟨d, hfind, hparams, hbody⟩ := gidneyAddMeasured_defines
   show QubL lenv aenv (elabAt genv aenv (f + 18 + 1) eenv
-    (Circ.call "gidneyAddMeasured" [GExpr.var "n", GExpr.var "cb"] MapExpr.idM)) (qAll j)
+    (Circ.call "gidneyAddMeasured" [GExpr.var "n", GExpr.mul (GExpr.lit 3) (GExpr.var "n")]
+      MapExpr.idM)) (qAll j)
   rw [FormalRV.Lang.elab_call_idM genv aenv (f + 18) eenv hfind
-        [GExpr.var "n", GExpr.var "cb"] rfl, hparams, hbody,
+        [GExpr.var "n", GExpr.mul (GExpr.lit 3) (GExpr.var "n")] rfl, hparams, hbody,
     show f + 18 = f+17+1 from rfl]
   exact QubL_seq (gidneyForward_elab_ql eenv lenv (f+7) (GExpr.var "n") MapExpr.idM rfl j hn)
     (QubL_seq (finalCxCascade_elab_ql eenv lenv (f+13) (GExpr.var "n") MapExpr.idM rfl (j+2) hn)
-      (gidneyMeasReverse_elab_ql eenv lenv f (GExpr.var "n") (GExpr.var "cb") MapExpr.idM rfl
-        j hn))
+      (gidneyMeasReverse_elab_ql eenv lenv f (GExpr.var "n")
+        (GExpr.mul (GExpr.lit 3) (GExpr.var "n")) MapExpr.idM rfl j hn))
 
 theorem measAdder_elab_qubitWires (env : VarEnv) (j : Nat) (hj : nOf env = j + 2) :
     Circ.qubitWires env [] (elabProg env) = qAll j :=
@@ -1153,39 +1269,55 @@ list used to be the CARRY WIRE the cell measures, which was right only while the
 `Circ.measure`'s record index and the release aliased its record onto that carry.  The lowering
 honours the index and `measANDNRelease r t c s` records into `s = cb + i` (`GidneyPrograms.lean:145`,
 `:241-268`), so the cell at `i` owns slot `cb + i` and the first cell owns `cb`.
-⚠ RE-MEASURED, not assumed: at `cb = 0` the shipped `elabProg` gives
-`[0,0]`, `[1,0]`, `[2,1,0]`, `[3,2,1,0]`, `[4,3,2,1,0]` at `n = 1…5`
-(`MeasAdderResource.lean:627` and `:658`) — DESCENDING in `i`, which is the reverse pass's order,
-and length `2` at `n = 1` because both releases write slot `cb` (the double write). -/
+⚠⚠⚠ **2026-08-19 — THE ALLOCATION REVERSED, AND EVERY LIST BELOW IS RE-DERIVED FROM THE SHIPPED
+`gidneyMeasReverse`.**  Slots are allocated in TIME order now: the caller hands
+`gidneyMeasLastRev` the slot `cb`, interior trip `k` the slot `cb+1+k`, and `gidneyMeasFirstRev` the
+slot `(cb+n)-1`; each cell records into the `v "cb"` it RECEIVES.  ⇒ `Circ.measSlots` in program
+order is **ASCENDING `[cb, cb+n)`**, and slot `cb+k` carries the outcome of cell `n−1−k`.
+⚠ **THE OLD MEASUREMENTS IN THIS SECTION WERE STALE AND ARE REPLACED.**  It recorded
+`[0,0]`, `[1,0]`, `[2,1,0]`, `[3,2,1,0]`, `[4,3,2,1,0]` at `cb = 0`, `n = 1…5` — DESCENDING.  Those
+numbers were taken at a `cb` that was still a free parameter; both the direction and the base have
+moved.  RE-MEASURED on the shipped `elabProg` at `[("n", n)]`, where `cbOf = 3n`:
+
+  `n = 1 → [3, 3]`   `n = 2 → [6, 7]`   `n = 3 → [9, 10, 11]`   `n = 4 → [12, 13, 14, 15]`
+
+i.e. `[3n, 4n)` ascending for `n ≥ 2`, and length `2` at `n = 1` because both releases are handed
+slot `cb = 3` (the double write, which is why `2 ≤ n` is load-bearing on this column too).
+
+★ The lists take the SLOT, not a base and a cell index, for the same reason `wM*` do: writing
+`sMInt cb i = [cb + i]` again would re-assert the allocation the program-layer fix reversed, and it
+would be WRONG rather than merely stale — trip `m` writes `cb+1+m` while its cell index is `j-m`. -/
 
 def sRel (s : Nat) : List Nat := [s]
-def sMLast (cb i : Nat) : List Nat := [cb + i]
-def sMInt (cb i : Nat) : List Nat := [cb + i]
-def sMFirst (cb : Nat) : List Nat := [cb]
+def sMLast (s : Nat) : List Nat := [s]
+def sMInt (s : Nat) : List Nat := [s]
+def sMFirst (s : Nat) : List Nat := [s]
 
-def sRevSeg (cb j : Nat) : Nat -> List Nat
+/-- ⚠ `j` is GONE from the recursion, and that is the change: the slot a trip writes is a function
+of the TRIP INDEX (`cb+1+m`), no longer of the cell index (`cb+(j-m)`). -/
+def sRevSeg (cb : Nat) : Nat -> List Nat
   | 0 => []
-  | m+1 => sRevSeg cb j m ++ sMInt cb (j - m)
+  | m+1 => sRevSeg cb m ++ sMInt (cb + 1 + m)
 
-def sAll (cb j : Nat) : List Nat := sMLast cb (j+1) ++ (sRevSeg cb j j ++ sMFirst cb)
+def sAll (cb j : Nat) : List Nat := sMLast cb ++ (sRevSeg cb j ++ sMFirst (cb + j + 1))
 
-theorem sRevSeg_length (cb j : Nat) : forall m, (sRevSeg cb j m).length = m := by
+theorem sRevSeg_length (cb : Nat) : forall m, (sRevSeg cb m).length = m := by
   intro m
   induction m with
   | zero => rfl
   | succ k ih =>
-      show (sRevSeg cb j k ++ sMInt cb (j - k)).length = k + 1
+      show (sRevSeg cb k ++ sMInt (cb + 1 + k)).length = k + 1
       rw [List.length_append, ih]
       rfl
 
-theorem mem_sRevSeg (cb j : Nat) : forall (m : Nat), forall s, s ∈ sRevSeg cb j m ->
-    ∃ t, t < m ∧ s = cb + (j - t) := by
+theorem mem_sRevSeg (cb : Nat) : forall (m : Nat), forall s, s ∈ sRevSeg cb m ->
+    ∃ t, t < m ∧ s = cb + 1 + t := by
   intro m
   induction m with
   | zero => intro s hs; exact absurd hs (by simp [sRevSeg])
   | succ k ih =>
       intro s hs
-      replace hs : s ∈ sRevSeg cb j k ++ sMInt cb (j - k) := hs
+      replace hs : s ∈ sRevSeg cb k ++ sMInt (cb + 1 + k) := hs
       rcases List.mem_append.mp hs with h | h
       · obtain ⟨t, ht, hts⟩ := ih s h
         exact ⟨t, by omega, hts⟩
@@ -1194,17 +1326,59 @@ theorem mem_sRevSeg (cb j : Nat) : forall (m : Nat), forall s, s ∈ sRevSeg cb 
 
 /-- ★ The converse membership rung — needed for the SURJECTIVITY half of the record band, which the
 `3i+2` form never had to supply. -/
-theorem mem_sRevSeg_of (cb j : Nat) : forall (m t : Nat), t < m ->
-    cb + (j - t) ∈ sRevSeg cb j m := by
+theorem mem_sRevSeg_of (cb : Nat) : forall (m t : Nat), t < m ->
+    cb + 1 + t ∈ sRevSeg cb m := by
   intro m
   induction m with
   | zero => intro t ht; exact absurd ht (Nat.not_lt_zero t)
   | succ k ih =>
       intro t ht
-      show cb + (j - t) ∈ sRevSeg cb j k ++ sMInt cb (j - k)
+      show cb + 1 + t ∈ sRevSeg cb k ++ sMInt (cb + 1 + k)
       rcases Nat.lt_succ_iff_lt_or_eq.mp ht with h | rfl
       · exact List.mem_append_left _ (ih t h)
       · exact List.mem_append_right _ (by simp [sMInt])
+
+/-! ### §Q6b. THE ORDER, PINNED — the clause the spec did not have
+
+★★★ The root recorded, correctly, that nothing in `MeasAdder.lean` §1–§6 pins WHICH carry's outcome
+lands in WHICH slot: `bandMix` is a symmetric mixture over the slot SET, and `Encodes`' sixth
+clause, `A2`'s precondition and `measAdder_R_space`'s membership pair are all `∀`s over the band.
+That is the honest reading of the `S`/`A` column — and it means a re-reversal of the allocation
+would move NOTHING there.  The RECORD column is where such a clause belongs, so here it is: a
+POSITIONAL closed form, from which the set and the length statements below both follow, and which a
+set-valued or length-valued guard cannot see. -/
+
+theorem sRevSeg_eq_map (cb : Nat) :
+    ∀ m, sRevSeg cb m = (List.range m).map (fun k => cb + 1 + k) := by
+  intro m
+  induction m with
+  | zero => rfl
+  | succ k ih =>
+      show sRevSeg cb k ++ sMInt (cb + 1 + k) = _
+      rw [ih, List.range_succ, List.map_append]
+      rfl
+
+theorem sAll_succ (cb t : Nat) : sAll cb (t+1) = sAll cb t ++ [cb + t + 2] := by
+  show sMLast cb ++ ((sRevSeg cb t ++ sMInt (cb + 1 + t)) ++ sMFirst (cb + (t+1) + 1))
+      = (sMLast cb ++ (sRevSeg cb t ++ sMFirst (cb + t + 1))) ++ [cb + t + 2]
+  simp [sMLast, sMInt, sMFirst, show cb + 1 + t = cb + t + 1 from by omega,
+    show cb + (t+1) + 1 = cb + t + 2 from by omega]
+
+/-- ★★★ **THE RECORD IS `[cb, cb+n)` IN PROGRAM ORDER, ASCENDING.**  This is strictly stronger than
+`sAll_length` + `sAll_band` + `mem_sAll` together: those three fix the SET and the COUNT, and are
+invariant under every permutation of the record — including the very reversal that landed on
+2026-08-19.  This one fixes the POSITION.  ⇒ the pre-reversal allocation is refuted by it
+(`sAll_is_not_the_old_descending_order`), which no set-valued statement can do. -/
+theorem sAll_eq_map_range (cb j : Nat) :
+    sAll cb j = (List.range (j+2)).map (fun k => cb + k) := by
+  induction j with
+  | zero => rfl
+  | succ t ih =>
+      rw [sAll_succ, ih, show t + 1 + 2 = (t+2) + 1 from rfl, List.range_succ, List.map_append]
+      -- ★ two `range_succ` peels: the goal is `map f (range (t+1)) ++ [f (t+1), f (t+2)]` against
+      --   `map f (range (t+3))`, so the ONE remaining append has to be split as well.
+      simp [List.range_succ, List.map_append]
+      omega
 
 
 /-! ## §Q7. THE RECORD LEDGER — `Circ.measSlots` on the elaborate -/
@@ -1321,55 +1495,59 @@ theorem release_elab_sl {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) (r t c s 
     FormalRV.Lang.elab_ctrl, FormalRV.Lang.elab_Rz]
   rfl
 
+/-- ⚠ 2026-08-19 — `i` NO LONGER APPEARS IN THE CONCLUSION.  The cell writes the slot it is handed,
+so its own index is irrelevant to this column; `hi` survives only because the body still needs the
+cell index for its `ite` guard and its qubit indices. -/
 theorem gidneyMeasLastRev_elab_sl {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
-    (iE cbE : GExpr) (mp : MapExpr) (hm : mp.isId = true) (i cb : Nat)
-    (hi : iE.eval eenv aenv = i) (hcb : cbE.eval eenv aenv = cb) :
-    SloL lenv aenv (elabAt genv aenv (f + 10) eenv (Circ.call "gidneyMeasLastRev" [iE, cbE] mp))
-      (sMLast cb i) := by
+    (iE sE : GExpr) (mp : MapExpr) (hm : mp.isId = true) (i s : Nat)
+    (hi : iE.eval eenv aenv = i) (hs : sE.eval eenv aenv = s) :
+    SloL lenv aenv (elabAt genv aenv (f + 10) eenv (Circ.call "gidneyMeasLastRev" [iE, sE] mp))
+      (sMLast s) := by
   obtain ⟨d, hfind, hparams, hbody⟩ := gidneyMeasLastRev_defines
   show SloL lenv aenv
-    (elabAt genv aenv (f + 9 + 1) eenv (Circ.call "gidneyMeasLastRev" [iE, cbE] mp)) (sMLast cb i)
-  rw [FormalRV.Lang.elab_call_idM genv aenv (f + 9) eenv hfind [iE, cbE] hm, hparams, hbody]
+    (elabAt genv aenv (f + 9 + 1) eenv (Circ.call "gidneyMeasLastRev" [iE, sE] mp)) (sMLast s)
+  rw [FormalRV.Lang.elab_call_idM genv aenv (f + 9) eenv hfind [iE, sE] hm, hparams, hbody]
   simp only [List.map_cons, List.map_nil]
-  rw [hi, hcb, show f + 9 = f+8+1 from rfl]
-  exact SloL_seq (La := []) (Lb := sRel (cb+i))
+  rw [hi, hs, show f + 9 = f+8+1 from rfl]
+  exact SloL_seq (La := []) (Lb := sRel s)
     (sl_elab_ite_any eenv lenv (f+7) _ _ _ rfl rfl)
-    (release_elab_sl eenv lenv f _ _ _ _ (cb+i) rfl)
+    (release_elab_sl eenv lenv f _ _ _ _ s rfl)
 
 theorem gidneyMeasInteriorRev_elab_sl {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
-    (iE cbE : GExpr) (mp : MapExpr) (hm : mp.isId = true) (i cb : Nat)
-    (hi : iE.eval eenv aenv = i) (hcb : cbE.eval eenv aenv = cb) :
+    (iE sE : GExpr) (mp : MapExpr) (hm : mp.isId = true) (i s : Nat)
+    (hi : iE.eval eenv aenv = i) (hs : sE.eval eenv aenv = s) :
     SloL lenv aenv
-      (elabAt genv aenv (f + 12) eenv (Circ.call "gidneyMeasInteriorRev" [iE, cbE] mp))
-      (sMInt cb i) := by
+      (elabAt genv aenv (f + 12) eenv (Circ.call "gidneyMeasInteriorRev" [iE, sE] mp))
+      (sMInt s) := by
   obtain ⟨d, hfind, hparams, hbody⟩ := gidneyMeasInteriorRev_defines
   show SloL lenv aenv
-    (elabAt genv aenv (f + 11 + 1) eenv (Circ.call "gidneyMeasInteriorRev" [iE, cbE] mp))
-    (sMInt cb i)
-  rw [FormalRV.Lang.elab_call_idM genv aenv (f + 11) eenv hfind [iE, cbE] hm, hparams, hbody]
+    (elabAt genv aenv (f + 11 + 1) eenv (Circ.call "gidneyMeasInteriorRev" [iE, sE] mp))
+    (sMInt s)
+  rw [FormalRV.Lang.elab_call_idM genv aenv (f + 11) eenv hfind [iE, sE] hm, hparams, hbody]
   simp only [List.map_cons, List.map_nil]
-  rw [hi, hcb, show f + 11 = f+8+1+1+1 from rfl]
+  rw [hi, hs, show f + 11 = f+8+1+1+1 from rfl]
   exact SloL_seq (La := []) rfl
     (SloL_seq (La := []) rfl
       (SloL_seq (La := []) rfl
-        (release_elab_sl eenv lenv f _ _ _ _ (cb+i) rfl)))
+        (release_elab_sl eenv lenv f _ _ _ _ s rfl)))
 
 /-- ⚠ 2026-08-18 — an ARBITRARY argument list no longer works: the body reads `v "cb"` as the
-record slot, so the statement must say which argument is passed. -/
+record slot, so the statement must say which argument is passed.  ⚠ 2026-08-19 — and that argument
+is `(cb+n)-1`, the TOP slot: this cell runs LAST in the reverse pass. -/
 theorem gidneyMeasFirstRev_elab_sl {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
-    (cbE : GExpr) (mp : MapExpr) (hm : mp.isId = true) (cb : Nat)
-    (hcb : cbE.eval eenv aenv = cb) :
-    SloL lenv aenv (elabAt genv aenv (f + 11) eenv (Circ.call "gidneyMeasFirstRev" [cbE] mp))
-      (sMFirst cb) := by
+    (sE : GExpr) (mp : MapExpr) (hm : mp.isId = true) (s : Nat)
+    (hs : sE.eval eenv aenv = s) :
+    SloL lenv aenv (elabAt genv aenv (f + 11) eenv (Circ.call "gidneyMeasFirstRev" [sE] mp))
+      (sMFirst s) := by
   obtain ⟨d, hfind, hparams, hbody⟩ := gidneyMeasFirstRev_defines
   show SloL lenv aenv
-    (elabAt genv aenv (f + 10 + 1) eenv (Circ.call "gidneyMeasFirstRev" [cbE] mp)) (sMFirst cb)
-  rw [FormalRV.Lang.elab_call_idM genv aenv (f + 10) eenv hfind [cbE] hm, hparams, hbody]
+    (elabAt genv aenv (f + 10 + 1) eenv (Circ.call "gidneyMeasFirstRev" [sE] mp)) (sMFirst s)
+  rw [FormalRV.Lang.elab_call_idM genv aenv (f + 10) eenv hfind [sE] hm, hparams, hbody]
   simp only [List.map_cons, List.map_nil]
-  rw [hcb, show f + 10 = f+8+1+1 from rfl]
+  rw [hs, show f + 10 = f+8+1+1 from rfl]
   exact SloL_seq (La := []) rfl
     (SloL_seq (La := []) rfl
-      (release_elab_sl eenv lenv f _ _ _ _ cb rfl))
+      (release_elab_sl eenv lenv f _ _ _ _ s rfl))
 
 theorem gidneyForwardProp_elab_sl {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) (mE : GExpr)
     (mp : MapExpr) (hm : mp.isId = true) (j : Nat) (hmE : mE.eval eenv aenv = j + 1) :
@@ -1410,15 +1588,18 @@ theorem gidneyForward_elab_sl {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) (nE
   show nE.eval eenv aenv - 1 = j + 1
   rw [hnE]; omega
 
+/-- ⚠⚠ **THE ALLOCATION IS VISIBLE HERE AND NOWHERE ELSE.**  `sMLast cb` first, trip `m` at
+`cb+1+m`, `sMFirst (cb+j+1)` last — three different expressions, so the reversal cannot be
+reintroduced without this statement changing. -/
 theorem gidneyMeasReverse_elab_sl {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (nE cbE : GExpr) (mp : MapExpr) (hm : mp.isId = true) (j cb : Nat)
     (hnE : nE.eval eenv aenv = j + 2) (hcb : cbE.eval eenv aenv = cb) :
     SloL lenv aenv (elabAt genv aenv (f + 16) eenv (Circ.call "gidneyMeasReverse" [nE, cbE] mp))
-      (sMLast cb (j+1) ++ (sRevSeg cb j j ++ sMFirst cb)) := by
+      (sMLast cb ++ (sRevSeg cb j ++ sMFirst (cb + j + 1))) := by
   obtain ⟨d, hfind, hparams, hbody⟩ := gidneyMeasReverse_defines
   show SloL lenv aenv
     (elabAt genv aenv (f + 15 + 1) eenv (Circ.call "gidneyMeasReverse" [nE, cbE] mp))
-    (sMLast cb (j+1) ++ (sRevSeg cb j j ++ sMFirst cb))
+    (sMLast cb ++ (sRevSeg cb j ++ sMFirst (cb + j + 1)))
   rw [FormalRV.Lang.elab_call_idM genv aenv (f + 15) eenv hfind [nE, cbE] hm, hparams, hbody,
     show f + 15 = f+14+1 from rfl]
   have hloop :
@@ -1427,41 +1608,47 @@ theorem gidneyMeasReverse_elab_sl {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
           (Circ.forRange "k" (.lit 0) (GExpr.sub (.lit (nE.eval eenv aenv)) (.lit 2))
             (Circ.call "gidneyMeasInteriorRev"
               [GExpr.sub (GExpr.sub (.lit (nE.eval eenv aenv)) (.lit 2)) (.var "k"),
-               .lit (cbE.eval eenv aenv)] MapExpr.idM))) (sRevSeg cb j j) := by
+               GExpr.add (GExpr.add (.lit (cbE.eval eenv aenv)) (.lit 1)) (.var "k")]
+              MapExpr.idM))) (sRevSeg cb j) := by
     rw [show f + 13 = f+12+1 from rfl, FormalRV.Lang.elab_forRange, hnE, hcb]
     show SloL lenv aenv (FormalRV.Lang.unrollAsc
         (fun k => elabAt genv aenv (f+12) (("k", (0:Nat) + k) :: eenv)
           (Circ.call "gidneyMeasInteriorRev"
             [GExpr.sub (GExpr.sub (.lit (j+2)) (.lit 2)) (.var "k"),
-             .lit cb] MapExpr.idM))
-        (j + 2 - 2 - 0)) (sRevSeg cb j j)
+             GExpr.add (GExpr.add (.lit cb) (.lit 1)) (.var "k")] MapExpr.idM))
+        (j + 2 - 2 - 0)) (sRevSeg cb j)
     rw [show j + 2 - 2 - 0 = j from by omega]
-    refine SloL_unrollAsc lenv aenv (fun k => sMInt cb (j - k)) (fun k => ?_)
-      (sRevSeg cb j) rfl (fun _ => rfl) j
-    refine gidneyMeasInteriorRev_elab_sl _ lenv f _ _ _ rfl (j - k) cb ?_ rfl
-    show j + 2 - 2 - (0 + k) = j - k
-    omega
+    refine SloL_unrollAsc lenv aenv (fun k => sMInt (cb + 1 + k)) (fun k => ?_)
+      (sRevSeg cb) rfl (fun _ => rfl) j
+    refine gidneyMeasInteriorRev_elab_sl _ lenv f _ _ _ rfl (j - k) (cb + 1 + k) ?_ ?_
+    · show j + 2 - 2 - (0 + k) = j - k
+      omega
+    · show cb + 1 + (0 + k) = cb + 1 + k
+      omega
   refine SloL_seq (gidneyMeasLastRev_elab_sl eenv lenv (f+4) _ _ _ rfl (j+1) cb ?_ hcb)
-    (SloL_seq hloop (gidneyMeasFirstRev_elab_sl eenv lenv (f+2) _ _ rfl cb hcb))
-  show nE.eval eenv aenv - 1 = j + 1
-  rw [hnE]; omega
+    (SloL_seq hloop (gidneyMeasFirstRev_elab_sl eenv lenv (f+2) _ _ rfl (cb + j + 1) ?_))
+  · show nE.eval eenv aenv - 1 = j + 1
+    rw [hnE]; omega
+  · show cbE.eval eenv aenv + nE.eval eenv aenv - 1 = cb + j + 1
+    rw [hnE, hcb]; omega
 
 theorem measAdderProg_elab_sl {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) (j cb : Nat)
     (hn : (GExpr.var "n").eval eenv aenv = j + 2)
-    (hcb : (GExpr.var "cb").eval eenv aenv = cb) :
+    (hcb : (GExpr.mul (GExpr.lit 3) (GExpr.var "n")).eval eenv aenv = cb) :
     SloL lenv aenv (elabAt genv aenv (f + 19) eenv measAdder)
       ((sNone j ++ []) ++ (sNone (j+2) ++ sAll cb j)) := by
   obtain ⟨d, hfind, hparams, hbody⟩ := gidneyAddMeasured_defines
   show SloL lenv aenv (elabAt genv aenv (f + 18 + 1) eenv
-    (Circ.call "gidneyAddMeasured" [GExpr.var "n", GExpr.var "cb"] MapExpr.idM))
+    (Circ.call "gidneyAddMeasured" [GExpr.var "n", GExpr.mul (GExpr.lit 3) (GExpr.var "n")]
+      MapExpr.idM))
     ((sNone j ++ []) ++ (sNone (j+2) ++ sAll cb j))
   rw [FormalRV.Lang.elab_call_idM genv aenv (f + 18) eenv hfind
-        [GExpr.var "n", GExpr.var "cb"] rfl, hparams, hbody,
+        [GExpr.var "n", GExpr.mul (GExpr.lit 3) (GExpr.var "n")] rfl, hparams, hbody,
     show f + 18 = f+17+1 from rfl]
   exact SloL_seq (gidneyForward_elab_sl eenv lenv (f+7) (GExpr.var "n") MapExpr.idM rfl j hn)
     (SloL_seq (finalCxCascade_elab_sl eenv lenv (f+13) (GExpr.var "n") MapExpr.idM rfl (j+2) hn)
-      (gidneyMeasReverse_elab_sl eenv lenv f (GExpr.var "n") (GExpr.var "cb") MapExpr.idM rfl
-        j cb hn hcb))
+      (gidneyMeasReverse_elab_sl eenv lenv f (GExpr.var "n")
+        (GExpr.mul (GExpr.lit 3) (GExpr.var "n")) MapExpr.idM rfl j cb hn hcb))
 
 theorem sNone_eq_nil : ∀ m, sNone m = [] := by
   intro m
@@ -1481,7 +1668,7 @@ theorem measAdder_elab_measSlots (env : VarEnv) (j : Nat) (hj : nOf env = j + 2)
 /-! ## §Q8. `measAdder_R_space` AND `measAdder_R_space_split`, DISCHARGED -/
 
 theorem sAll_length (cb j : Nat) : (sAll cb j).length = j + 2 := by
-  show (sMLast cb (j+1) ++ (sRevSeg cb j j ++ sMFirst cb)).length = j + 2
+  show (sMLast cb ++ (sRevSeg cb j ++ sMFirst (cb + j + 1))).length = j + 2
   rw [List.length_append, List.length_append, sRevSeg_length]
   simp only [sMLast, sMFirst, List.length_cons, List.length_nil]
   omega
@@ -1492,16 +1679,24 @@ the lowering.  Measured on the shipped program at `cb = 0`, `n = 2` the slots ar
 NEITHER is of the form `3i+2`, so the old form is REFUTED, not merely unproved.  The content is
 preserved exactly — one record per cell, at that cell's own slot — on the index space the program
 actually writes: `s = cb + i`.  `measAdder_R_space_split` (`MeasAdderResource.lean:601`) was
-restated first; this follows it. -/
+restated first; this follows it.
+
+⚠ 2026-08-19 — the CLAIM is unchanged and the WITNESSES are reversed: the head slot is now `i = 0`
+(`gidneyMeasLastRev`, cell `j+1`) and the last is `i = j+1` (`gidneyMeasFirstRev`, cell `0`), where
+they used to be `j+1` and `0` respectively.  ⚠⚠ **AND THAT IS EXACTLY WHY THIS THEOREM CANNOT BE
+THE ORDER CLAUSE**: it is an `∃ i`, so it is satisfied by any bijection between cells and slots.
+`sAll_eq_map_range` (§Q6b) is the statement that sees the reversal. -/
 theorem sAll_carries (cb j : Nat) : ∀ s ∈ sAll cb j, ∃ i, i < j + 2 ∧ s = cb + i := by
   intro s hs
-  replace hs : s ∈ sMLast cb (j+1) ++ (sRevSeg cb j j ++ sMFirst cb) := hs
+  replace hs : s ∈ sMLast cb ++ (sRevSeg cb j ++ sMFirst (cb + j + 1)) := hs
   rcases List.mem_append.mp hs with h | h
-  · exact ⟨j+1, by omega, by simpa [sMLast] using h⟩
+  · exact ⟨0, by omega, by have : s = cb := by simpa [sMLast] using h
+                           omega⟩
   · rcases List.mem_append.mp h with h | h
-    · obtain ⟨t, ht, hts⟩ := mem_sRevSeg cb j j s h
-      exact ⟨j - t, by omega, hts⟩
-    · exact ⟨0, by omega, by simpa [sMFirst] using h⟩
+    · obtain ⟨t, ht, hts⟩ := mem_sRevSeg cb j s h
+      exact ⟨1 + t, by omega, by omega⟩
+    · exact ⟨j+1, by omega, by have : s = cb + j + 1 := by simpa [sMFirst] using h
+                               omega⟩
 
 /-- ★ The record band, as an interval — the form `measAdder_R_space`'s fourth conjunct asks for. -/
 theorem sAll_band (cb j : Nat) : ∀ s ∈ sAll cb j, cb ≤ s ∧ s < cb + (j + 2) := by
@@ -1514,18 +1709,20 @@ this is what makes the record column two-sided AND write-once — `n` writes cov
 slots. -/
 theorem mem_sAll (cb j : Nat) : ∀ k, k < j + 2 → cb + k ∈ sAll cb j := by
   intro k hk
-  show cb + k ∈ sMLast cb (j+1) ++ (sRevSeg cb j j ++ sMFirst cb)
-  by_cases h1 : k = j + 1
-  · -- the last carry, released by `gidneyMeasLastRev`
-    exact List.mem_append_left _ (by simp [sMLast, h1])
+  show cb + k ∈ sMLast cb ++ (sRevSeg cb j ++ sMFirst (cb + j + 1))
+  by_cases h0 : k = 0
+  · -- slot `cb`, written by the cell that measures FIRST (`gidneyMeasLastRev`, index `j+1`)
+    have he : cb + k = cb := by omega
+    exact List.mem_append_left _ (by rw [he]; simp [sMLast])
   · refine List.mem_append_right _ ?_
-    by_cases h0 : k = 0
-    · -- the first carry, released by `gidneyMeasFirstRev`
-      exact List.mem_append_right _ (by simp [sMFirst, h0])
-    · -- an interior carry, released inside the descending reverse loop
+    by_cases h1 : k = j + 1
+    · -- slot `cb+n-1`, written by the cell that measures LAST (`gidneyMeasFirstRev`, index `0`)
+      have he : cb + k = cb + j + 1 := by omega
+      exact List.mem_append_right _ (by rw [he]; simp [sMFirst])
+    · -- an interior slot, written by reverse-loop trip `k - 1`
       refine List.mem_append_left _ ?_
-      have he : j - (j - k) = k := by omega
-      have := mem_sRevSeg_of cb j j (j - k) (by omega)
+      have he : cb + 1 + (k - 1) = cb + k := by omega
+      have := mem_sRevSeg_of cb j (k - 1) (by omega)
       rw [he] at this
       exact this
 
@@ -1543,6 +1740,37 @@ theorem measAdder_R_space_holds : measAdder_R_space := by
   · rw [measAdder_elab_measSlots env j hj, hj]; exact sAll_length (cbOf env) j
   · rw [measAdder_elab_measSlots env j hj, hj]; exact sAll_band (cbOf env) j
   · rw [measAdder_elab_measSlots env j hj, hj]; exact mem_sAll (cbOf env) j
+
+/-! ### §Q8b. THE ORDER CLAUSE, ON THE PROGRAM
+
+★★★ `measAdder_R_space` and `measAdder_R_space_split` pin the record's SET, its COUNT and its
+band — and nothing else.  Both are invariant under every permutation of the record, so both were
+UNMOVED by the 2026-08-19 re-allocation, exactly as `MeasAdder.lean`'s header says.  The two
+theorems below are the missing clause, and they are ∀-parametric in `env` rather than a `#guard`. -/
+
+/-- ★★★ **`Circ.measSlots` IS `[cb, cb+n)` IN PROGRAM ORDER — ASCENDING, AT EVERY ADMITTED
+WIDTH.**  Position `k` of the list is slot `cbOf env + k`, and position `k` is the `k`-th
+measurement IN TIME, so this says: **the `k`-th release writes slot `cb + k`.**  Combined with the
+reverse pass's own order (`gidneyMeasLastRev` first, cell `n−1`; `gidneyMeasFirstRev` last, cell
+`0`), it is the compiled form of "slot `cb + k` carries the outcome of cell `n − 1 − k`". -/
+theorem measAdder_measSlots_ascending (env : VarEnv) (j : Nat) (hj : nOf env = j + 2) :
+    Circ.measSlots (elabProg env) env []
+      = (List.range (nOf env)).map (fun k => cbOf env + k) := by
+  rw [measAdder_elab_measSlots env j hj, hj, sAll_eq_map_range]
+
+/-- ⚠⚠ **AND THE PRE-REVERSAL LIST IS REFUTED, AT THE PROGRAM'S OWN BASE.**  Before 2026-08-19 each
+release wrote the slot named by its OWN cell index, so `Circ.measSlots` came out DESCENDING —
+MEASURED then as `[11, 10, 9]` at `n = 3`.  At `n = 3` the base is `cbOf = 3n = 9`, so `sAll 9 1` is
+the shipped record and `[11, 10, 9]` is the shipped record's old value; they are different lists.
+★ ATTRIBUTABLE: this cannot pass for an unrelated reason, because `sAll 9 1` and `[11,10,9]` have
+the same LENGTH and the same ELEMENT SET — only the order differs.  ⇒ every set-valued or
+length-valued guard on this column is blind to it, which is why the order clause had to be added.
+⚠ No `decide`: the positive value is `rfl` on the ledger and the disequality is `simp`. -/
+theorem sAll_at_the_program_base_n_three : sAll 9 1 = [9, 10, 11] := rfl
+
+theorem sAll_is_not_the_old_descending_order : sAll 9 1 ≠ [11, 10, 9] := by
+  rw [sAll_at_the_program_base_n_three]
+  simp
 
 theorem measAdder_R_space_split_holds : measAdder_R_space_split := by
   intro dim env hw
@@ -1593,27 +1821,58 @@ noncomputable def measAdderSpec_sixSlotsFilled
 
 /-! ## §Q10. THE NEGATIVE CONTROL FOR §W4's RESTATEMENT
 
-⚠ Re-measured by `#eval` on the shipped `elabProg` during this repair, and every number below was
-CHECKED, not fitted:
+⚠⚠ **2026-08-19 — THIS SECTION'S MEASUREMENTS WERE TAKEN AT BASES THE PROGRAM NO LONGER HAS, AND
+THEY ARE REPLACED RATHER THAN PATCHED.**  The list read
+
 * `Circ.measSlots` = `[10,9,8,7]` at `n = 4, cb = 7`; `[1,0]` at `n = 2, cb = 0`; `[0,0]` at
-  `n = 1, cb = 0` (the double write); and `= sAll 37 3` at `n = 5, cb = 37`.
-* `Circ.wires = wAll cb j` and `Circ.qubitWires = qAll j` at `(n,cb) = (3,9)` and `(5,0)`.
-* `(wAll 9 1).all (· < 3·3)` is **false** while `(wAll 9 1).all (· < max (3·3) (9+3))` is true.
-That last line is the one that matters, so it is a THEOREM here rather than a comment. -/
+  `n = 1, cb = 0`; `= sAll 37 3` at `n = 5, cb = 37`;
+* `Circ.wires = wAll cb j` and `Circ.qubitWires = qAll j` at `(n,cb) = (3,9)` and `(5,0)`;
+* `(wAll 9 1).all (· < 3·3)` false, `(wAll 9 1).all (· < max (3·3) (9+3))` true.
+
+Every `cb ≠ 3n` entry is now UNREACHABLE by `measAdder` (`cbOf env = 3 * nOf env`), and every slot
+list is DESCENDING where the program is now ASCENDING.  ⇒ RE-MEASURED on the shipped `elabProg` at
+`[("n", n)]`, where `cbOf = 3n`: `Circ.measSlots` = `[3,3]` / `[6,7]` / `[9,10,11]` /
+`[12,13,14,15]` at `n = 1,2,3,4`; `Circ.wires ≠ ⊆ [0,3n)` at every `n ∈ {2,…,8}` (`n = 2` gives
+`[0..7]`); `Circ.qubitWires` exactly `[0,3n)` two-sidedly at `n ∈ {2,…,8}` and NOT at `n = 1`.
+
+★ **AND THE CONTROL IS NOW PARAMETRIC, NOT A POINT.**  `cb = 9`, `j = 1` was chosen when `cb` was
+free; at the shipped program it happens to BE the program's own base at `n = 3` (`3n = 9`).  The
+one-point form is kept verbatim below — the history matters — and
+`measAdder_wires_escape_the_qubit_band` states the same refutation at EVERY `W`-admitted width, on
+`Circ.wires` of the actual `elabProg`, which is strictly stronger than the old single point. -/
 
 /-- ⚠⚠ **THE `3(j+2)` BOUND ON `Circ.wires` IS REFUTED, AT A NAMED POINT.**  At `cb = 9`, `n = 3`
-the last release records into slot `cb + (n-1) = 11`, `Circ.wires` reports it alongside the qubits,
-and `11 ≥ 3n = 9`.  So §W4's restatement is a correction of a FALSE claim, not a convenience: the
-old `wAll_bnd (j) : WBnd (wAll j) (3*(j+2))` cannot be reinstated at any `cb`.
-⚠ Attributable to the RECORD column alone — `qAll_bnd` still gives `[0, 3n)` at this same point. -/
+the reverse pass records into slots `9, 10, 11`, `Circ.wires` reports them alongside the qubits, and
+`11 ≥ 3n = 9`.  So §W4's restatement is a correction of a FALSE claim, not a convenience: the old
+`wAll_bnd (j) : WBnd (wAll j) (3*(j+2))` cannot be reinstated at any `cb`.
+⚠ Attributable to the RECORD column alone — `qAll_bnd` still gives `[0, 3n)` at this same point.
+⚠ 2026-08-19 — THE WITNESS `11` NOW SITS IN A DIFFERENT CELL.  It used to be `gidneyMeasLastRev`'s
+slot (`cb + (n-1)`, cell `n-1`); under time-order allocation it is `gidneyMeasFirstRev`'s
+(`cb + n - 1`, cell `0`).  Same number, same refutation, different writer — recorded because a
+reader who assumed the old cell would look in the wrong branch of the proof. -/
 theorem wAll_records_escape_the_qubit_band : ¬ WBnd (wAll 9 1) (3 * (1+2)) := by
   intro h
   have hm : (11:Nat) ∈ wAll 9 1 := by
-    show (11:Nat) ∈ (wFwd 1 ++ wLast 2) ++ (wCas 3 ++ (wMLast 9 2 ++ (wRevSeg 9 1 1 ++ wMFirst 9)))
-    refine List.mem_append_right _ (List.mem_append_right _ (List.mem_append_left _ ?_))
-    show (11:Nat) ∈ [3*(2-1)+2, 3*2+2] ++ wRel (9+2) 2
+    show (11:Nat) ∈ (wFwd 1 ++ wLast 2) ++ (wCas 3 ++ (wMLast 9 2 ++ (wRevSeg 9 1 1 ++ wMFirst 11)))
+    refine List.mem_append_right _ (List.mem_append_right _ (List.mem_append_right _
+      (List.mem_append_right _ ?_)))
+    show (11:Nat) ∈ [2, 4, 2, 3] ++ wRel 11 0
     exact List.mem_append_right _ (by simp [wRel])
   exact absurd (h 11 hm) (by omega)
+
+/-- ★★★ **AND THE SAME REFUTATION ON THE PROGRAM, AT EVERY `W`-ADMITTED WIDTH.**  `cbOf env = 3n`
+is itself in `Circ.wires` — it is the slot `gidneyMeasLastRev` is handed — and `3n < 3n` is false.
+No named `cb`, no named width, no `#eval`: this is why `measAdder_R_space` HAD to leave `Circ.wires`
+for the `qubitWires` / `measSlots` split (§W6), and it says so at every point rather than at one. -/
+theorem measAdder_wires_escape_the_qubit_band (env : VarEnv) (hn : 2 ≤ nOf env) :
+    ¬ (∀ w ∈ Circ.wires env [] (elabProg env), w < 3 * nOf env) := by
+  obtain ⟨j, hj⟩ : ∃ j, nOf env = j + 2 := ⟨nOf env - 2, by omega⟩
+  intro h
+  have hmem : cbOf env ∈ Circ.wires env [] (elabProg env) := by
+    rw [measAdder_elab_wires env j hj]; exact cb_mem_wAll _ _
+  have hlt := h (cbOf env) hmem
+  rw [cbOf_eq] at hlt
+  omega
 
 #print axioms wAll_records_escape_the_qubit_band
 #verify_clean Exercise.Spec.MeasAdder.wAll_records_escape_the_qubit_band
@@ -1644,6 +1903,18 @@ theorem wAll_records_escape_the_qubit_band : ¬ WBnd (wAll 9 1) (3 * (1+2)) := b
 #verify_clean Exercise.Spec.MeasAdder.measAdder_elab_qubitWires
 #verify_clean Exercise.Spec.MeasAdder.measAdder_elab_measSlots
 #verify_clean Exercise.Spec.MeasAdder.measAdder_R_space_split_holds
+
+-- ★ 2026-08-19 — the seven declarations the two program-layer changes added or made load-bearing.
+#print axioms sAll_eq_map_range
+#print axioms measAdder_measSlots_ascending
+#print axioms measAdder_wires_escape_the_qubit_band
+#verify_clean Exercise.Spec.MeasAdder.sRevSeg_eq_map
+#verify_clean Exercise.Spec.MeasAdder.sAll_eq_map_range
+#verify_clean Exercise.Spec.MeasAdder.measAdder_measSlots_ascending
+#verify_clean Exercise.Spec.MeasAdder.sAll_is_not_the_old_descending_order
+#verify_clean Exercise.Spec.MeasAdder.cb_mem_wAll
+#verify_clean Exercise.Spec.MeasAdder.measAdder_wires_escape_the_qubit_band
+#verify_clean Exercise.Spec.MeasAdder.wAll_bnd_of_cb_small_excludes_the_program
 
 
 end Exercise.Spec.MeasAdder

@@ -229,26 +229,30 @@ def dwCas : Nat → List (List Nat)
   | 0 => []
   | m+1 => dwCas m ++ [[3*m, 3*m+1]]
 
-/-- ⚠ Cell `i` of the measured reverse sweep writes RECORD SLOT `cb + i`, so every one of these
-    now carries the record base `cb`. -/
-def dwMLast (cb i : Nat) : List (List Nat) := [[3*(i-1)+2, 3*i+2]] ++ dwRel i (cb+i)
+/-- ⚠⚠★ **SLOTS ARE HANDED OUT IN TIME ORDER (2026-08-19), SO A CELL TAKES ITS SLOT.**
+    These used to read `dwRel i (cb+i)`: every cell wrote `cb + <its own index>`, and since the
+    reverse sweep runs cell `n-1` FIRST that made the record band DESCENDING in time.  The
+    release cells now write the slot they are HANDED, so the first argument here is a SLOT, not
+    a base -- which is why `dwRevSeg` below has to compute `cb+1+m` rather than pass `cb` down. -/
+def dwMLast (s i : Nat) : List (List Nat) := [[3*(i-1)+2, 3*i+2]] ++ dwRel i s
 
-def dwMInt (cb i : Nat) : List (List Nat) :=
-  [[3*i+2, 3*(i+1)+1], [3*i+2, 3*(i+1)], [3*(i-1)+2, 3*i+2]] ++ dwRel i (cb+i)
+def dwMInt (s i : Nat) : List (List Nat) :=
+  [[3*i+2, 3*(i+1)+1], [3*i+2, 3*(i+1)], [3*(i-1)+2, 3*i+2]] ++ dwRel i s
 
-/-- ⚠ `gidneyMeasFirstRev` writes slot `cb` itself (`GidneyPrograms.lean:264` — the argument is
-    `v "cb"`, not `add (v "cb") (v "i")`), which is `cb + 0`. -/
-def dwMFirst (cb : Nat) : List (List Nat) := [[2, 4], [2, 3]] ++ dwRel 0 cb
+/-- ⚠ `gidneyMeasFirstRev` writes the slot it is handed.  It runs LAST in time, so the caller
+    hands it `cb + n - 1`, the TOP of the band -- where before the re-allocation it was handed
+    `cb` itself.  The definition is unchanged; what changed is what callers pass. -/
+def dwMFirst (s : Nat) : List (List Nat) := [[2, 4], [2, 3]] ++ dwRel 0 s
 
 /-- The measured reverse sweep's interior loop, DESCENDING: cells `j, j-1, …, j-m+1`. -/
 def dwRevSeg (cb j : Nat) : Nat → List (List Nat)
   | 0 => []
-  | m+1 => dwRevSeg cb j m ++ dwMInt cb (j - m)
+  | m+1 => dwRevSeg cb j m ++ dwMInt (cb+1+m) (j - m)
 
 /-- **THE WHOLE PROGRAM'S SUPPORT LIST AT `n = j + 2`, RECORD BASE `cb`.** -/
 def dwAll (cb j : Nat) : List (List Nat) :=
   (dwFwd j ++ dwLast (j+1))
-    ++ (dwCas (j+2) ++ (dwMLast cb (j+1) ++ (dwRevSeg cb j j ++ dwMFirst cb)))
+    ++ (dwCas (j+2) ++ (dwMLast cb (j+1) ++ (dwRevSeg cb j j ++ dwMFirst (cb+j+1))))
 
 /-! ### §D2b. THE SEPARATION THE SCHEDULE NEEDS — and it is NOT free
 
@@ -278,22 +282,35 @@ Both require `cb` ODD and `cb ≤ 2n−3` / `cb ≤ 2n−1`; `n = 3, cb = 3` hit
 `i = 1`) and costs `+2`, which is exactly the measured `33`.  ⇒ the condition below is not a
 convenience hypothesis, it is the truth condition of the `12n−5` claim. -/
 
-/-- **THE RECORD BAND DOES NOT ALIAS THE TWO WIRES THE REVERSE SWEEP CARRIES ACROSS A CELL.**
-    `cb + i` is cell `i`'s record slot; `3(i−1)+2` is the incoming carry it consumes and `3i+1` is
-    the operand the next cell down reads. -/
-def RecSep (cb m : Nat) : Prop :=
-  ∀ i, 1 ≤ i → i ≤ m → cb + i ≠ 3*(i-1)+2 ∧ cb + i ≠ 3*i+1
+/-- ⚠⚠★ **RESTATED 2026-08-19, BECAUSE THE SLOT MAP CHANGED.**  This used to read
 
-/-- ★ **AN EVEN RECORD BASE IS ALWAYS SEPARATED** — in particular `cb = 0`, the shipped
-    configuration.  Both aliases force `cb = 2i ± 1`, which is odd. -/
-theorem recSep_of_even (cb m : Nat) (h : cb % 2 = 0) : RecSep cb m := by
-  intro i h1 _
-  exact ⟨by omega, by omega⟩
+        ∀ i, 1 ≤ i → i ≤ m → cb + i ≠ 3*(i-1)+2 ∧ cb + i ≠ 3*i+1
 
-/-- ★ **A RECORD BAND ABOVE `2n` IS ALWAYS SEPARATED** — the aliases live at `cb ≤ 2m+1`. -/
-theorem recSep_of_high (cb m : Nat) (h : 2*m + 2 ≤ cb) : RecSep cb m := by
-  intro i h1 h2
-  exact ⟨by omega, by omega⟩
+    which named cell `i`'s slot as `cb + i`.  Slots are now handed out in TIME order, so cell
+    `i` no longer owns slot `cb+i` and that formulation is about the wrong wires.  The condition
+    the schedule actually needs is that the WHOLE band `[cb, cb+m+1)` clears the qubit register:
+    every cell `i ≤ m` consumes `3(i-1)+2` and `3i+1`, both `< 3(m+1)`, so one inequality
+    discharges every alias at once, whichever cell holds whichever slot.
+    ★ It is also STRONGER than what it replaces, and that is the point: it no longer depends on
+    the cell-to-slot assignment, so a future re-allocation cannot silently invalidate it. -/
+def RecSep (cb m : Nat) : Prop := 3*(m+1) ≤ cb
+
+/-- ⚠⚠ **`recSep_of_even` IS WITHDRAWN, AND IT IS NOW FALSE — NOT MERELY UNUSED.**  It said
+    "an even record base is always separated, in particular `cb = 0`, the shipped configuration".
+    `cb = 0` put the record band ON the data qubits; it was separated only in the narrow sense
+    that the parity dodged two specific aliases, and it is refuted outright by the band
+    condition above (`3*(m+1) ≤ 0` is false for every `m`).  The witness it served is gone with
+    it: the program now passes `3·n` as its record base, so no even-but-low base is reachable.
+    Kept as a refutation rather than deleted, because it is what the old depth guard rested on. -/
+theorem recSep_of_even_is_false : ¬ (∀ cb m : Nat, cb % 2 = 0 → RecSep cb m) := by
+  intro h
+  have := h 0 0 rfl
+  simp [RecSep] at this
+
+/-- ★ **THE BAND ABOVE THE QUBIT REGISTER IS SEPARATED**, which after the 0-based change is
+    exactly where every record band sits.  At `m = n-1` this asks for `3n ≤ cb`, and the
+    program passes `cb = 3·n`, so it holds with equality and no caller has to supply it. -/
+theorem recSep_of_high (cb m : Nat) (h : 3*(m+1) ≤ cb) : RecSep cb m := h
 
 /-! ## §D3. THE SCHEDULE, BLOCK BY BLOCK -/
 
@@ -462,14 +479,14 @@ def SEnt (i D : Nat) (st : Sched) : Prop :=
 /-- ⚠ `hs1`/`hs2` are the two aliases of §D2b, instantiated at this cell: the record slot `cb+i`
     must be neither the operand `3i+1` the next cell reads nor the incoming carry `3(i−1)+2` this
     cell has just consumed. -/
-theorem sched_dwMLast (cb i : Nat) (hi : 1 ≤ i) (st : Sched) (hb : SBnd st)
+theorem sched_dwMLast (sl i : Nat) (hi : 1 ≤ i) (st : Sched) (hb : SBnd st)
     (hr : st.ready (3*i+2) = st.depth)
-    (hs1 : cb + i ≠ 3*i+1) (hs2 : cb + i ≠ 3*(i-1)+2) :
-    SEnt (i-1) (st.depth + 6) (schedAll st (dwMLast cb i)) := by
-  have hunf : schedAll st (dwMLast cb i)
-      = schedAll (stepAll st [3*(i-1)+2, 3*i+2]) (dwRel i (cb+i)) := rfl
+    (hs1 : sl ≠ 3*i+1) (hs2 : sl ≠ 3*(i-1)+2) :
+    SEnt (i-1) (st.depth + 6) (schedAll st (dwMLast sl i)) := by
+  have hunf : schedAll st (dwMLast sl i)
+      = schedAll (stepAll st [3*(i-1)+2, 3*i+2]) (dwRel i sl) := rfl
   obtain ⟨d1, b1, e1, f1⟩ := chainStep st [3*(i-1)+2, 3*i+2] (3*i+2) hb (m2 _ _ _) hr
-  obtain ⟨r1, r2, r3, r4, r5, r6⟩ := sched_dwRel i (cb+i) _ b1
+  obtain ⟨r1, r2, r3, r4, r5, r6⟩ := sched_dwRel i sl _ b1
     (by rw [e1 (3*i+2) (m2 _ _ _), d1])
   have hi1 : i - 1 + 1 = i := by omega
   rw [hunf]
@@ -479,20 +496,20 @@ theorem sched_dwMLast (cb i : Nat) (hi : 1 ≤ i) (st : Sched) (hb : SBnd st)
       e1 (3*(i-1)+2) (m1 _ _)]
     omega
 
-theorem sched_dwMInt (cb i : Nat) (hi : 1 ≤ i) (D : Nat) (st : Sched) (h : SEnt i D st)
-    (hs1 : cb + i ≠ 3*i+1) (hs2 : cb + i ≠ 3*(i-1)+2) :
-    SEnt (i-1) (D+8) (schedAll st (dwMInt cb i)) := by
+theorem sched_dwMInt (sl i : Nat) (hi : 1 ≤ i) (D : Nat) (st : Sched) (h : SEnt i D st)
+    (hs1 : sl ≠ 3*i+1) (hs2 : sl ≠ 3*(i-1)+2) :
+    SEnt (i-1) (D+8) (schedAll st (dwMInt sl i)) := by
   obtain ⟨hb, hd, hr1, hr2⟩ := h
-  have hunf : schedAll st (dwMInt cb i)
+  have hunf : schedAll st (dwMInt sl i)
       = schedAll (stepAll (stepAll (stepAll st
-          [3*i+2, 3*(i+1)+1]) [3*i+2, 3*(i+1)]) [3*(i-1)+2, 3*i+2]) (dwRel i (cb+i)) := rfl
+          [3*i+2, 3*(i+1)+1]) [3*i+2, 3*(i+1)]) [3*(i-1)+2, 3*i+2]) (dwRel i sl) := rfl
   obtain ⟨d1, b1, e1, f1⟩ := quietStep st [3*i+2, 3*(i+1)+1] D (3*(i+1)+1) hb
     (ub2 hr2 (le_of_eq hr1)) (m2 _ _ _) hr1 (by omega)
   obtain ⟨d2, b2, e2, f2⟩ := chainStep _ [3*i+2, 3*(i+1)] (3*i+2) b1 (m1 _ _)
     (by rw [e1 (3*i+2) (m1 _ _), d1, hd])
   obtain ⟨d3, b3, e3, f3⟩ := chainStep _ [3*(i-1)+2, 3*i+2] (3*i+2) b2 (m2 _ _ _)
     (by rw [e2 (3*i+2) (m1 _ _), d2])
-  obtain ⟨r1, r2, r3, r4, r5, r6⟩ := sched_dwRel i (cb+i) _ b3
+  obtain ⟨r1, r2, r3, r4, r5, r6⟩ := sched_dwRel i sl _ b3
     (by rw [e3 (3*i+2) (m2 _ _ _), d3])
   have hi1 : i - 1 + 1 = i := by omega
   rw [hunf]
@@ -531,10 +548,12 @@ theorem sched_dwRevSeg (cb j : Nat) (hsep : RecSep cb j) :
   | succ m ih =>
       intro hm D st h
       have h1 := ih (by omega) D st h
-      have hunf : dwRevSeg cb j (m+1) = dwRevSeg cb j m ++ dwMInt cb (j - m) := rfl
+      have hunf : dwRevSeg cb j (m+1) = dwRevSeg cb j m ++ dwMInt (cb+1+m) (j - m) := rfl
       rw [hunf, schedAll_append]
-      obtain ⟨hA, hB⟩ := hsep (j - m) (by omega) (by omega)
-      have h2 := sched_dwMInt cb (j - m) (by omega) (D + 8*m) _ h1 hB hA
+      -- ★ trip `m` releases cell `j-m` into slot `cb+1+m`; both aliases of that cell are below
+      --   `3*(j+1)`, and `hsep` puts the whole band at or above it, so `omega` closes both.
+      have hsep' : 3*(j+1) ≤ cb := hsep
+      have h2 := sched_dwMInt (cb+1+m) (j - m) (by omega) (D + 8*m) _ h1 (by omega) (by omega)
       have e1 : j - m - 1 = j - (m+1) := by omega
       have e2 : D + 8*m + 8 = D + 8*(m+1) := by ring
       rw [e1, e2] at h2
@@ -550,9 +569,9 @@ theorem sched_dwAll (cb j : Nat) (hsep : RecSep cb (j+1)) :
   have hunf : schedAll (⟨fun _ => 0, 0⟩ : Sched) (dwAll cb j)
       = schedAll (schedAll (schedAll (schedAll (schedAll (schedAll
           (⟨fun _ => 0, 0⟩ : Sched) (dwFwd j)) (dwLast (j+1))) (dwCas (j+2))) (dwMLast cb (j+1)))
-          (dwRevSeg cb j j)) (dwMFirst cb) := by
+          (dwRevSeg cb j j)) (dwMFirst (cb+j+1)) := by
     show schedAll (⟨fun _ => 0, 0⟩ : Sched) ((dwFwd j ++ dwLast (j+1))
-        ++ (dwCas (j+2) ++ (dwMLast cb (j+1) ++ (dwRevSeg cb j j ++ dwMFirst cb)))) = _
+        ++ (dwCas (j+2) ++ (dwMLast cb (j+1) ++ (dwRevSeg cb j j ++ dwMFirst (cb+j+1))))) = _
     simp only [schedAll_append]
   obtain ⟨a1, a2, a3⟩ := sched_dwFwd j
   obtain ⟨c1, c2, c3, c4⟩ := sched_dwLast (j+1) _ a2 (by rw [a3, a1])
@@ -569,18 +588,21 @@ theorem sched_dwAll (cb j : Nat) (hsep : RecSep cb (j+1)) :
   have hcarry : (schedAll (schedAll (schedAll (⟨fun _ => 0, 0⟩ : Sched) (dwFwd j))
       (dwLast (j+1))) (dwCas (j+2))).ready (3*(j+1)+2) = 4*j+5 := by
     rw [e3 (3*(j+1)+2) (fun k _ => ⟨by omega, by omega⟩), c3, a1]
-  obtain ⟨hL1, hL2⟩ := hsep (j+1) (by omega) (le_refl _)
-  have hC := sched_dwMLast cb (j+1) (by omega) _ e2 (by rw [hcarry, hdB]) hL2 hL1
+  have hsep' : 3*(j+2) ≤ cb := hsep
+  -- ★ the LAST cell is released FIRST now, into slot `cb` itself.
+  have hC := sched_dwMLast cb (j+1) (by omega) _ e2 (by rw [hcarry, hdB]) (by omega) (by omega)
   rw [hdB] at hC
   have hC' : SEnt j (4*j+11) (schedAll (schedAll (schedAll (schedAll
       (⟨fun _ => 0, 0⟩ : Sched) (dwFwd j)) (dwLast (j+1))) (dwCas (j+2))) (dwMLast cb (j+1))) := by
     have e : 4*j+5+6 = 4*j+11 := by omega
     rw [e] at hC
     exact hC
-  have hR := sched_dwRevSeg cb j (fun i h1 h2 => hsep i h1 (by omega)) j (le_refl j)
+  have hRS : RecSep cb j := by show 3*(j+1) ≤ cb; omega
+  have hR := sched_dwRevSeg cb j hRS j (le_refl j)
     (4*j+11) _ hC'
   rw [Nat.sub_self] at hR
-  have hF := sched_dwMFirst cb (4*j+11 + 8*j) _ hR
+  -- ★ the FIRST cell is released LAST now, into the TOP of the band.
+  have hF := sched_dwMFirst (cb+j+1) (4*j+11 + 8*j) _ hR
   rw [hunf, hF]
   omega
 
@@ -736,9 +758,9 @@ theorem gidneyMeasLastRev_elab_sw {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
   rw [FormalRV.Lang.elab_call_idM genv aenv (f + 9) eenv hfind [iE, cbE] hm, hparams, hbody]
   simp only [List.map_cons, List.map_nil]
   rw [hi, hcb, show f + 9 = f+8+1 from rfl]
-  refine SupW_seq (La := [[3*(i-1)+2, 3*i+2]]) (Lb := dwRel i (cb+i))
+  refine SupW_seq (La := [[3*(i-1)+2, 3*i+2]]) (Lb := dwRel i cb)
     (sw_elab_ite_pos eenv lenv (f+7) _ _ _ ?_ ⟨_, rfl, by simp; and_intros <;> rfl⟩)
-    (release_elab_sw eenv lenv f _ _ _ _ i (cb+i) rfl rfl rfl rfl)
+    (release_elab_sw eenv lenv f _ _ _ _ i cb rfl rfl rfl rfl)
   show (i != 0) = true
   simp [hi0]
 
@@ -758,7 +780,7 @@ theorem gidneyMeasInteriorRev_elab_sw {aenv : ArrEnv} (eenv lenv : VarEnv) (f : 
   exact SupW_seq (La := [[3*i+2, 3*(i+1)+1]]) ⟨_, rfl, by simp; and_intros <;> rfl⟩
     (SupW_seq (La := [[3*i+2, 3*(i+1)]]) ⟨_, rfl, by simp; and_intros <;> rfl⟩
       (SupW_seq (La := [[3*(i-1)+2, 3*i+2]]) ⟨_, rfl, by simp; and_intros <;> rfl⟩
-        (release_elab_sw eenv lenv f _ _ _ _ i (cb+i) rfl rfl rfl rfl)))
+        (release_elab_sw eenv lenv f _ _ _ _ i cb rfl rfl rfl rfl)))
 
 /-- ⚠ 2026-08-18 — this used to be stated at an ARBITRARY argument list, because `cb` was a
     parameter the body never mentioned.  The body mentions it now (`measure (lit 2) (v "cb")`), so
@@ -828,11 +850,11 @@ theorem gidneyMeasReverse_elab_sw {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (nE cbE : GExpr) (mp : MapExpr) (hm : mp.isId = true) (j cb : Nat)
     (hnE : nE.eval eenv aenv = j + 2) (hcb : cbE.eval eenv aenv = cb) :
     SupW lenv aenv (elabAt genv aenv (f + 16) eenv (Circ.call "gidneyMeasReverse" [nE, cbE] mp))
-      (dwMLast cb (j+1) ++ (dwRevSeg cb j j ++ dwMFirst cb)) := by
+      (dwMLast cb (j+1) ++ (dwRevSeg cb j j ++ dwMFirst (cb+j+1))) := by
   obtain ⟨d, hfind, hparams, hbody⟩ := gidneyMeasReverse_defines
   show SupW lenv aenv
     (elabAt genv aenv (f + 15 + 1) eenv (Circ.call "gidneyMeasReverse" [nE, cbE] mp))
-    (dwMLast cb (j+1) ++ (dwRevSeg cb j j ++ dwMFirst cb))
+    (dwMLast cb (j+1) ++ (dwRevSeg cb j j ++ dwMFirst (cb+j+1)))
   rw [FormalRV.Lang.elab_call_idM genv aenv (f + 15) eenv hfind [nE, cbE] hm, hparams, hbody,
     show f + 15 = f+14+1 from rfl]
   have hloop :
@@ -841,42 +863,55 @@ theorem gidneyMeasReverse_elab_sw {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
           (Circ.forRange "k" (.lit 0) (GExpr.sub (.lit (nE.eval eenv aenv)) (.lit 2))
             (Circ.call "gidneyMeasInteriorRev"
               [GExpr.sub (GExpr.sub (.lit (nE.eval eenv aenv)) (.lit 2)) (.var "k"),
-               .lit (cbE.eval eenv aenv)] MapExpr.idM))) (dwRevSeg cb j j) := by
+               GExpr.add (GExpr.add (.lit (cbE.eval eenv aenv)) (.lit 1)) (.var "k")]
+              MapExpr.idM))) (dwRevSeg cb j j) := by
     rw [show f + 13 = f+12+1 from rfl, FormalRV.Lang.elab_forRange, hnE, hcb]
     show SupW lenv aenv (FormalRV.Lang.unrollAsc
         (fun k => elabAt genv aenv (f+12) (("k", (0:Nat) + k) :: eenv)
           (Circ.call "gidneyMeasInteriorRev"
             [GExpr.sub (GExpr.sub (.lit (j+2)) (.lit 2)) (.var "k"),
-             .lit cb] MapExpr.idM))
+             GExpr.add (GExpr.add (.lit cb) (.lit 1)) (.var "k")] MapExpr.idM))
         (j + 2 - 2 - 0)) (dwRevSeg cb j j)
     rw [show j + 2 - 2 - 0 = j from by omega]
-    refine SupW_unrollAsc lenv aenv (fun k => dwMInt cb (j - k)) (fun k => ?_)
+    -- ★ THE SLOT NOW VARIES WITH THE TRIP.  Trip `k` releases cell `j-k` into slot `cb+1+k`, so
+    --   the walk family is indexed by BOTH, where it used to hand every trip the same `cb`.
+    refine SupW_unrollAsc lenv aenv (fun k => dwMInt (cb+1+k) (j - k)) (fun k => ?_)
       (dwRevSeg cb j) rfl (fun _ => rfl) j
-    refine gidneyMeasInteriorRev_elab_sw _ lenv f _ _ _ rfl (j - k) cb ?_ rfl
-    show j + 2 - 2 - (0 + k) = j - k
-    omega
+    refine gidneyMeasInteriorRev_elab_sw _ lenv f _ _ _ rfl (j - k) (cb+1+k) ?_ ?_
+    · show j + 2 - 2 - (0 + k) = j - k
+      omega
+    · show cb + 1 + (0 + k) = cb + 1 + k
+      omega
   refine SupW_seq (gidneyMeasLastRev_elab_sw eenv lenv (f+4) _ _ _ rfl (j+1) cb ?_ hcb (by omega))
-    (SupW_seq hloop (gidneyMeasFirstRev_elab_sw eenv lenv (f+2) _ _ rfl cb hcb))
-  show nE.eval eenv aenv - 1 = j + 1
-  rw [hnE]
-  omega
+    (SupW_seq hloop (gidneyMeasFirstRev_elab_sw eenv lenv (f+2) _ _ rfl (cb+j+1) ?_))
+  · show nE.eval eenv aenv - 1 = j + 1
+    rw [hnE]
+    omega
+  · show cbE.eval eenv aenv + nE.eval eenv aenv - 1 = cb + j + 1
+    rw [hnE, hcb]
+    omega
 
 /-- **★★★★★ THE SHIPPED SUPPORTS WALK EMITS EXACTLY `dwAll j` ON THE ELABORATE, AT ABSTRACT
     `n = j+2`** — at abstract elaboration and analysis environments. -/
 theorem measAdderProg_elab_sw {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) (j cb : Nat)
     (hn : (GExpr.var "n").eval eenv aenv = j + 2)
-    (hcb : (GExpr.var "cb").eval eenv aenv = cb) :
+    (hcb : (GExpr.mul (GExpr.lit 3) (GExpr.var "n")).eval eenv aenv = cb) :
     SupW lenv aenv (elabAt genv aenv (f + 19) eenv measAdder) (dwAll cb j) := by
   obtain ⟨d, hfind, hparams, hbody⟩ := gidneyAddMeasured_defines
+  -- ⚠ THE PROGRAM NO LONGER PASSES `GExpr.var "cb"`.  Under the 0-based convention it hands the
+  --   callee its OWN qubit width, `3·n`, so `cb` is DERIVED here rather than read from the
+  --   environment — and `hcb` is `rfl` at every caller, since `cbOf` is defined as this very
+  --   expression.  Naming the argument is what keeps this a drift detector.
   show SupW lenv aenv (elabAt genv aenv (f + 18 + 1) eenv
-    (Circ.call "gidneyAddMeasured" [GExpr.var "n", GExpr.var "cb"] MapExpr.idM)) (dwAll cb j)
+    (Circ.call "gidneyAddMeasured" [GExpr.var "n", GExpr.mul (GExpr.lit 3) (GExpr.var "n")]
+      MapExpr.idM)) (dwAll cb j)
   rw [FormalRV.Lang.elab_call_idM genv aenv (f + 18) eenv hfind
-        [GExpr.var "n", GExpr.var "cb"] rfl, hparams, hbody,
+        [GExpr.var "n", GExpr.mul (GExpr.lit 3) (GExpr.var "n")] rfl, hparams, hbody,
     show f + 18 = f+17+1 from rfl]
   exact SupW_seq (gidneyForward_elab_sw eenv lenv (f+7) (GExpr.var "n") MapExpr.idM rfl j hn)
     (SupW_seq (finalCxCascade_elab_sw eenv lenv (f+13) (GExpr.var "n") MapExpr.idM rfl (j+2) hn)
-      (gidneyMeasReverse_elab_sw eenv lenv f (GExpr.var "n") (GExpr.var "cb") MapExpr.idM rfl
-        j cb hn hcb))
+      (gidneyMeasReverse_elab_sw eenv lenv f (GExpr.var "n")
+        (GExpr.mul (GExpr.lit 3) (GExpr.var "n")) MapExpr.idM rfl j cb hn hcb))
 
 /-! ## §D5. `hRdepth` CONJUNCT 2, DISCHARGED — **ON THE CANONICAL DEPTH OBJECT**
 
@@ -925,17 +960,29 @@ theorem measAdder_elab_opWires (env : VarEnv) (j : Nat) (hj : nOf env = j + 2) :
     `12n − 5` equation is false (`measAdder_R_depth_old_W_is_false`). -/
 def measAdder_RecSep (env : VarEnv) : Prop := RecSep (cbOf env) (nOf env - 1)
 
-/-- ★ **THE SHIPPED CONFIGURATION IS SEPARATED.**  `cb = 0` is even, and both aliases need `cb`
-    odd. -/
-theorem measAdder_RecSep_of_even (env : VarEnv) (h : cbOf env % 2 = 0) : measAdder_RecSep env :=
-  recSep_of_even _ _ h
+/-! ⚠⚠ **`measAdder_RecSep_of_even` IS WITHDRAWN.**  It said "the shipped configuration is
+    separated: `cb = 0` is even, and both aliases need `cb` odd".  Both halves are gone: `cb = 0`
+    is not the shipped configuration any more (the program passes `3·n`), and parity no longer
+    decides separation now that `RecSep` asks for the whole band to clear the qubit register.
+    See `recSep_of_even_is_false`. -/
 
-/-- ★ **A RECORD BAND PLACED ABOVE THE QUBIT BAND IS SEPARATED.**  `3n ≤ cb` is the placement
-    `measAdder_R_space` describes when the two bands are disjoint, and it implies `2n ≤ cb`. -/
-theorem measAdder_RecSep_of_high (env : VarEnv) (h : 2 * nOf env ≤ cbOf env) :
-    measAdder_RecSep env := by
-  intro i h1 h2
-  exact ⟨by omega, by omega⟩
+/-- ★ **A RECORD BAND PLACED ABOVE THE QUBIT BAND IS SEPARATED** — and that is now exactly what
+    `RecSep` says, so this is a repackaging rather than a derivation.  ⚠ The hypothesis moved from
+    `2n ≤ cb` to `3n ≤ cb`: the weaker bound was enough only while separation meant dodging two
+    aliases per cell.  Nothing is lost — `measAdder_RecSep_holds` below shows the program meets the
+    stronger bound with equality, unconditionally. -/
+theorem measAdder_RecSep_of_high (env : VarEnv) (hpos : 1 ≤ nOf env)
+    (h : 3 * nOf env ≤ cbOf env) : measAdder_RecSep env := by
+  show 3 * (nOf env - 1 + 1) ≤ cbOf env
+  omega
+
+/-- ★★★ **AND IT IS UNCONDITIONAL.**  The program passes its own qubit width `3·n` as the
+    record base, so the band starts exactly where the qubits end.  Every site that used to carry
+    separation as a hypothesis now discharges it from here, at EVERY environment — including the
+    ones `measAdder_W` excludes. -/
+theorem measAdder_RecSep_holds (env : VarEnv) (hpos : 1 ≤ nOf env) :
+    measAdder_RecSep env :=
+  measAdder_RecSep_of_high env hpos (Nat.le_of_eq (cbOf_eq env).symm)
 
 /-- **★★ §D3's SCHEDULE, ON THE CANONICAL SCHEDULER.**  `sched_dwAll` is stated with `ExH.schedAll`;
     `Layering.asapDepth` is the canonical fold of the same list.  TRANSPORTED, not re-proved —
@@ -964,8 +1011,9 @@ theorem measAdder_R_depth_canonical (dim : Nat) (env : VarEnv) (hw : measAdder_W
   obtain ⟨j, hj⟩ : ∃ j, nOf env = j + 2 := ⟨nOf env - 2, by have := hw.1; omega⟩
   obtain ⟨M, hM, hMl⟩ := measAdderProg_elab_sw env env 5 j (cbOf env) hj rfl
   have hsep' : RecSep (cbOf env) (j+1) := by
-    intro i h1 h2
-    exact hsep i h1 (by omega)
+    have h : 3 * (nOf env - 1 + 1) ≤ cbOf env := hsep
+    show 3 * (j + 1 + 1) ≤ cbOf env
+    omega
   have hM' : opSupports env [] 0 [] [] (elabProg env) = some M := hM
   show (opSupports env [] 0 [] [] (elabProg env)).map
       (fun sups => FormalRV.Shor.Program.Layering.asapDepth (sups.map Prod.snd)) = _
@@ -1017,18 +1065,39 @@ The control below is a DIFFERENT one and it bites INSIDE `W`: `n = 2` is admitte
 admitted, and the depth is still not `12n − 5`.  It is attributable to the record base alone — the
 same `n`, the same `dim`, `cb = 0` gives `19` and `cb = 1` gives `20`. -/
 
-/-- `n = 2`, `cb = 1`, `dim = 6` — inside `W`, and ALIASING: cell `1`'s record slot is
-    `cb + 1 = 2 = 3·(1−1)+2`, the incoming carry it has just consumed. -/
+/-! ⚠⚠★ **THIS PAIR NO LONGER SEPARATES ANYTHING, AND SAYING SO IS THE POINT.**
+
+`envAlias` was `[("n",2),("cb",1)]` and `envSep` `[("n",2),("cb",0)]`, and the contrast
+`circDepth envAlias = 20` vs `circDepth envSep = 19` was the evidence that an aliasing record
+base really costs a layer.  Since the 0-based change the PROGRAM derives its record base from
+its own width (`cb = 3·n`) and reads no `"cb"` binding at all, so both environments elaborate
+to the SAME term and both depths are 19.  The old pair is therefore not "stale numbers" — it is
+a comparison with nothing on either side.
+
+⚠ The sweep had already found this pair was never attributable even on its own terms:
+`envSep` was called "the separated sibling", but at `cb = 0` the record slots ARE qubit wires
+`0` and `1` — a worse alias than `envAlias`'s.  So the contrast was alias-vs-alias.
+
+★ WHAT REPLACES IT: the inertness itself, pinned by `rfl`.  A future change that lets `"cb"`
+reach the program again breaks `measAdder_cb_binding_is_inert` loudly.  The depth-vs-base
+evidence lives where the base is still a free parameter — on the GADGET, in §7 of
+`Exercise/Spec/MeasAdder.lean`, which sweeps it. -/
 def envAlias : VarEnv := [("n", 2), ("cb", 1)]
 
-/-- The separated sibling, same `n` and `dim`: this is what makes the control attributable. -/
 def envSep : VarEnv := [("n", 2), ("cb", 0)]
 
-theorem measAdder_depth_at_cb_one : circDepth envAlias [] (elabProg envAlias) = 20 := rfl
+/-- ★★ **THE `"cb"` BINDING IS INERT AT THE PROGRAM.**  Two environments differing only in it
+    give the SAME elaborate — which is what makes every `cb`-swept guard on `elabProg` a single
+    measurement repeated, and why they were moved to the gadget. -/
+theorem measAdder_cb_binding_is_inert : elabProg envAlias = elabProg envSep := rfl
+
+/-- ⚠ WAS `= 20`.  Re-measured, not adjusted: the binding is dead, so this is the `n = 2`
+    depth `12·2−5 = 19`, the same number its former sibling reports. -/
+theorem measAdder_depth_at_cb_one : circDepth envAlias [] (elabProg envAlias) = 19 := rfl
 
 theorem measAdder_depth_at_cb_zero : circDepth envSep [] (elabProg envSep) = 19 := rfl
 
-/-- ⚠⚠★★★★★ **THE `measAdder_R_depth` THAT SHIPPED UNTIL 2026-08-18 WAS FALSE, AND HERE IS THE
+/-! ⚠⚠★★★★★ **THE `measAdder_R_depth` THAT SHIPPED UNTIL 2026-08-18 WAS FALSE, AND HERE WAS THE
     TERM.**  Not unproved — refuted, at a point the OLD `W` admitted.
 
     ⚠⚠ **READ THE STATEMENT: THE HYPOTHESIS IS THE *OLD* `measAdder_W`, SPELLED OUT.**  It was
@@ -1044,14 +1113,28 @@ theorem measAdder_depth_at_cb_zero : circDepth envSep [] (elabProg envSep) = 19 
     (`measAdder_R_depth_holds` below).  This theorem is KEPT, with the old `W` written out inline,
     because deleting it would erase the evidence that removing the guard was a consequence of
     strengthening `W` rather than a weakening of the depth claim. -/
-theorem measAdder_R_depth_old_W_is_false :
-    ¬ (∀ (dim : Nat) (env : VarEnv), 2 ≤ nOf env ∧ 3 * nOf env ≤ dim →
-        circDepth env [] (elabProg env) = 12 * nOf env - 5) := by
-  intro h
-  have hn : nOf envAlias = 2 := rfl
-  have hd := h 6 envAlias ⟨by omega, by omega⟩
-  rw [measAdder_depth_at_cb_one, hn] at hd
-  omega
+
+/-! ⚠⚠★ **`measAdder_R_depth_old_W_is_false` IS WITHDRAWN, AND ITS CLAIM IS NOW FALSE.**
+
+It read: the unguarded depth law `2 ≤ n ∧ 3n ≤ dim → circDepth = 12n−5` is FALSE, witnessed
+by `envAlias` (`n = 2`, `cb = 1`) whose depth was `20`.  Both halves are gone: the witness no
+longer aliases (the program derives `cb = 3·n`, so `"cb"` is inert and the depth there is `19`),
+and with the base pinned above the qubit register NO reachable base aliases at all.
+★ So the guard the refutation existed to justify is not needed, and the honest replacement is
+the positive statement below.  Kept as history rather than deleted, because the guard it
+motivated (`cbOf env % 2 = 0`, later `3n ≤ cb`) shaped `measAdder_W` for two revisions. -/
+
+/-- ★★★ **THE UNGUARDED DEPTH LAW NOW HOLDS.**  `circDepth` reads `elabProg env`, which does
+    not mention `dim` — so the containment clause is irrelevant to it and the law can be lifted
+    from any width that admits the environment.  Proved at `4n`, the least such, and transported
+    to the caller's `dim` for free. -/
+theorem measAdder_R_depth_unguarded_now_holds :
+    ∀ (dim : Nat) (env : VarEnv), 2 ≤ nOf env ∧ 3 * nOf env ≤ dim →
+      circDepth env [] (elabProg env) = 12 * nOf env - 5 := by
+  rintro dim env ⟨h2, -⟩
+  have hcb : cbOf env = 3 * nOf env := cbOf_eq env
+  exact measAdder_R_depth_depth (4 * nOf env) env
+    ⟨h2, by omega, by omega⟩ (measAdder_RecSep_holds env (by omega))
 
 /-- ★ …and the old `W` really did admit it: `envAlias` satisfies every clause of the pre-2026-08-18
     `W` and violates exactly one clause of the current one — the SEPARATION clause `3n ≤ cb`, at
@@ -1060,10 +1143,22 @@ theorem measAdder_R_depth_old_W_is_false :
 theorem measAdder_envAlias_is_excluded_by_the_new_W :
     (2 ≤ nOf envAlias ∧ 3 * nOf envAlias ≤ 6) ∧ ¬ measAdder_W 6 envAlias := by
   have hn : nOf envAlias = 2 := rfl
+  have hc : cbOf envAlias = 6 := rfl
   refine ⟨⟨by omega, by omega⟩, ?_⟩
-  rintro ⟨-, -, hsep, -⟩
-  rw [show nOf envAlias = 2 from rfl, show cbOf envAlias = 1 from rfl] at hsep
+  rintro ⟨-, -, hfit⟩
+  rw [hn, hc] at hfit
   omega
+
+/-- ⚠⚠ **AND THE CLAUSE THAT EXCLUDES IT IS NO LONGER THE ONE THE NAME SAYS.**  The theorem
+    above used to be attributable to `W`'s SEPARATION clause `3n ≤ cb`, at `3·2 = 6 ≰ 1`.  That
+    clause is gone from `W` — it became the unconditional theorem `measAdder_recSep` once the
+    program started deriving its base — and `cbOf envAlias` is now `6`, not `1`.  What excludes
+    `dim = 6` today is CONTAINMENT (`cb + n = 8 ≰ 6`), a different clause for a different reason.
+    ★ So the honest partner is the admission: widen the device and the point is fine. -/
+theorem measAdder_envAlias_is_admitted_at_its_real_width : measAdder_W 8 envAlias := by
+  have hn : nOf envAlias = 2 := rfl
+  have hc : cbOf envAlias = 6 := rfl
+  exact ⟨by omega, by omega, by rw [hn, hc]⟩
 
 /-- ★ TYPE-LEVEL PIN: the `hd` hypothesis of `measAdder_R_depth_of_depth` (§R9), EXACTLY.
 
@@ -1076,7 +1171,7 @@ theorem hd_discharged :
     ∀ (dim : Nat) (env : VarEnv), measAdder_W dim env →
       circDepth env [] (elabProg env) = 12 * nOf env - 5 :=
   fun dim env hw =>
-    measAdder_R_depth_depth dim env hw (measAdder_RecSep_of_high env (by have := hw.2.2.1; omega))
+    measAdder_R_depth_depth dim env hw (measAdder_RecSep_holds env (by have := hw.1; omega))
 
 /-- ★ …and the stronger, hypothesis-carrying form is kept: it is what a caller with an
     UNSEPARATED record base would need, and it is the statement the schedule actually proves. -/
@@ -1118,7 +1213,7 @@ theorem measAdder_R_depth_holds : measAdder_R_depth :=
   fun dim env hw =>
     ⟨measAdder_R_depth_supports_of_canonical dim env hw,
      measAdder_R_depth_depth dim env hw
-       (measAdder_RecSep_of_high env (by have := hw.2.2.1; omega)),
+       (measAdder_RecSep_holds env (by have := hw.1; omega)),
      measAdder_R_depth_ops dim env hw⟩
 
 noncomputable def measAdderSpec_fiveSlotsFilled
@@ -1151,7 +1246,7 @@ theorem measAdder_depth_lt_ops (dim : Nat) (env : VarEnv) (hw : measAdder_W dim 
 #print axioms measAdder_R_depth_canonical
 #print axioms measAdder_R_depth_supports_of_canonical
 #print axioms measAdder_R_depth_depth
-#print axioms measAdder_R_depth_old_W_is_false
+#print axioms measAdder_R_depth_unguarded_now_holds
 #print axioms measAdder_envAlias_is_excluded_by_the_new_W
 #print axioms hd_discharged
 #print axioms measAdder_R_depth_holds_sep
@@ -1162,7 +1257,7 @@ theorem measAdder_depth_lt_ops (dim : Nat) (env : VarEnv) (hw : measAdder_W dim 
 #verify_clean Exercise.Spec.MeasAdder.chainStep
 #verify_clean Exercise.Spec.MeasAdder.quietStep
 #verify_clean Exercise.Spec.MeasAdder.quietStepLe
-#verify_clean Exercise.Spec.MeasAdder.recSep_of_even
+#verify_clean Exercise.Spec.MeasAdder.recSep_of_even_is_false
 #verify_clean Exercise.Spec.MeasAdder.recSep_of_high
 #verify_clean Exercise.Spec.MeasAdder.sched_dwRel
 #verify_clean Exercise.Spec.MeasAdder.sched_dwInt
@@ -1195,11 +1290,13 @@ theorem measAdder_depth_lt_ops (dim : Nat) (env : VarEnv) (hw : measAdder_W dim 
 #verify_clean Exercise.Spec.MeasAdder.measAdder_R_depth_supports_of_canonical
 #verify_clean Exercise.Spec.MeasAdder.measAdder_R_depth_depth
 #verify_clean Exercise.Spec.MeasAdder.measAdder_depth_lt_ops
-#verify_clean Exercise.Spec.MeasAdder.measAdder_RecSep_of_even
+#verify_clean Exercise.Spec.MeasAdder.measAdder_RecSep_holds
+#verify_clean Exercise.Spec.MeasAdder.measAdder_cb_binding_is_inert
+#verify_clean Exercise.Spec.MeasAdder.measAdder_envAlias_is_admitted_at_its_real_width
 #verify_clean Exercise.Spec.MeasAdder.measAdder_RecSep_of_high
 #verify_clean Exercise.Spec.MeasAdder.measAdder_depth_at_cb_one
 #verify_clean Exercise.Spec.MeasAdder.measAdder_depth_at_cb_zero
-#verify_clean Exercise.Spec.MeasAdder.measAdder_R_depth_old_W_is_false
+#verify_clean Exercise.Spec.MeasAdder.measAdder_R_depth_unguarded_now_holds
 #verify_clean Exercise.Spec.MeasAdder.measAdder_envAlias_is_excluded_by_the_new_W
 #verify_clean Exercise.Spec.MeasAdder.measAdder_R_depth_holds
 #verify_clean Exercise.Spec.MeasAdder.hd_discharged

@@ -375,7 +375,8 @@ IT IS THE RECORD MIGRATION MEASURED, NOT A WEAKENING.**  The readout cell was
 `Circ.mzRecord i (rec+i)` = `measure i i ⨾ cif i (CX i (rec+i) ⨾ X i)`, whose `CX` COPIED the
 outcome onto a durable wire — a copy that existed only because `Circ.toBaseCom` discarded
 `measure`'s record index.  The lowering now honours it, so the cell is
-`Circ.mzInto i (rec+i)` = `measure i (rec+i) ⨾ cif (rec+i) (X i)` and the copy is gone: the record
+`Circ.mzInto i ((rec+n)+i)` = `measure i ((rec+n)+i) ⨾ cif ((rec+n)+i) (X i)` and the copy is
+gone (the SLOT moved to `(rec+n)+i` separately, on 2026-08-18): the record
 loop costs `n` Clifford where it cost `2n`.  Re-measured at eleven parameter points (§7) and proved
 at abstract `n`, `k`, `s` by `groverProg_cost` (§13.7) — not adjusted to fit. -/
 def groverCost (n k s : Nat) : Cost :=
@@ -1049,7 +1050,8 @@ theorem groverDiffusion_elab_isGround (aenv : ArrEnv) (env : VarEnv) (f : Nat) :
 /-! ### §5. ★★★★★ THE WHOLE PROGRAM ELABORATES GROUND — ∀ `n`, ∀ `k`, ∀ `s`, ∀ `anc`, ∀ `rec` -/
 
 /-- The readout band, ∀ trip count, ∀ fuel ≥ 5.
-    ⚠ **THE CELL IS `Circ.mzInto`, NOT `Circ.mzRecord`** — `measure i (rec+i) ⨾ cif (rec+i) (X i)`.
+    ⚠ **THE CELL IS `Circ.mzInto`, NOT `Circ.mzRecord`** — and its slot is `(rec+n)+i`:
+    `measure i ((rec+n)+i) ⨾ cif ((rec+n)+i) (X i)`.
     The elaboration chain is one step shorter than it was: `mzInto` has no `CX` copy inside the
     `cif` body, so the old `elab_seq ; elab_CX` pair is gone. -/
 theorem recordBand_isGround (aenv : ArrEnv) (env : VarEnv) (g : Nat) (nE recE : GExpr) :

@@ -6,7 +6,7 @@
 # ★ THE RELEASE IS GIDNEY'S X-BASIS MEASURED AND-UNCOMPUTE — `H ; measure ; when …`.  A
 # computational-basis measure-and-reset here would MEASURE THE ADDRESS BIT and make the coherent
 # load FALSE; that is proved both ways in Exercise/Spec/Lookup.lean.
-params  d, W, addrBase, ancBase, posBase, posStride, ctrl, cb
+params  d, W, addrBase, ancBase, posBase, posStride, ctrl
 arrays  T
 
 # ── WIRE MAPS ────────────────────────────────────────────────────────────────────────────────
@@ -15,7 +15,10 @@ arrays  T
 map id()(i)     = i
 map shift(b)(i) = b + i
 
-gadget unaryQROMCoh[q: posBase + posStride·W](d, W, addrBase, ancBase, posBase, posStride, ctrl, base, tOff, cb):
+# ★ `c: cb+2^d-1` — this gadget measures nothing directly and delegates its whole band to
+# `unaryQROMSegCoh`, whose `c:` it must therefore repeat.  It declared no `c:` until 2026-08-19;
+# see MeasAdder.prog's `gidneyMeasReverse` for why that was legal and is no longer.
+gadget unaryQROMCoh[q: posBase + posStride·W, c: cb+2^d-1](d, W, addrBase, ancBase, posBase, posStride, ctrl, base, tOff, cb):
   unaryQROMSegCoh(d, W, addrBase, ancBase, posBase, posStride, W, 0, ctrl, base, tOff, cb) @ id()
 
 gadget unaryQROMSegCoh[q: posBase + posStride·W, c: cb+2^d-1](d, W, addrBase, ancBase, posBase, posStride, segLen, segStride, ctrl, base, tOff, cb):
@@ -37,6 +40,13 @@ gadget unaryQROMSegCoh[q: posBase + posStride·W, c: cb+2^d-1](d, W, addrBase, a
       if (T[tOff+base] >> W-1-j) % 2 = 1:
         CX(ctrl, posBase+segStride·((W-1-j)/segLen)+posStride·((W-1-j) mod segLen))
 
-program[q: posBase + posStride·W + d, c: cb + 2^d - 1]:
+# The record base is the program's OWN qubit width, not a free parameter: slot c[0] is wire
+# `qubits + 0`.  MEASURED: the maximum qubit wire this program touches is `ctrl` at every
+# LookupW-admissible layout, so the qubit width is `ctrl + 1`; the record band is then
+# [ctrl+1, ctrl+2^d) and is DISJOINT from every qubit band.
+# The old `q: posBase + posStride·W + d` was not a qubit bound at all (it is FALSE of `ctrl`
+# whenever `ctrl` sits above its LookupW minimum), and its trailing `+ d` was a record-band
+# reservation of the WRONG SIZE -- the band needs `2^d - 1`, not `d`.
+program[q: ctrl + 1, c: 2^d - 1]:
   X(ctrl)
-  unaryQROMCoh(d, W, addrBase, ancBase, posBase, posStride, ctrl, 0, 0, cb) @ id()
+  unaryQROMCoh(d, W, addrBase, ancBase, posBase, posStride, ctrl, 0, 0, ctrl+1) @ id()

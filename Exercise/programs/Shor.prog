@@ -140,7 +140,11 @@ gadget swapW[q: a + b + 1](a, b):
   CX(b, a)
   CX(a, b)
 
-gadget measurePhase[q: rec + n, c: n](n, base, rec, cb):
+# c: cb + n, not c: n.  This gadget writes slots [cb, cb+n), so the TOP of its range is cb+n.
+# Declaring the bare count made `checkFile` compare `cb+i < n`, which at the shipped call site
+# (cb = rec+m = 43, n = 3) is 43 < 3 -- FALSE.  It did not refuse only because `c: n` is
+# symbolic, so the violation was filed as a residual obligation nobody could ever discharge.
+gadget measurePhase[q: rec + n, c: cb + n](n, base, rec, cb):
   for 0 <= i < n:
     measure base+i -> c[cb+i]
     when c[cb+i]:

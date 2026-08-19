@@ -247,7 +247,7 @@ def gidneyGadgets : GadgetEnv :=
     , body := ite (nz (v "i"))
                   (CX (add (mul n3 (sub (v "i") n1)) n2) (add (mul n3 (v "i")) n2)) skip
                 ⨾ measANDNRelease (mul n3 (v "i")) (add (mul n3 (v "i")) n1)
-                    (add (mul n3 (v "i")) n2) (add (v "cb") (v "i")) }
+                    (add (mul n3 (v "i")) n2) (v "cb") }
 
   , { name := "gidneyMeasInteriorRev", params := ["i","cb"]
       -- the caller (`gidneyMeasReverse`'s loop, `i = n-2-k` with `k < n-2`) keeps `i ≥ 1`, so the
@@ -256,7 +256,7 @@ def gidneyGadgets : GadgetEnv :=
                 ⨾ CX (add (mul n3 (v "i")) n2) (mul n3 (add (v "i") n1))
                 ⨾ CX (add (mul n3 (sub (v "i") n1)) n2) (add (mul n3 (v "i")) n2)
                 ⨾ measANDNRelease (mul n3 (v "i")) (add (mul n3 (v "i")) n1)
-                    (add (mul n3 (v "i")) n2) (add (v "cb") (v "i")) }
+                    (add (mul n3 (v "i")) n2) (v "cb") }
 
   , { name := "gidneyMeasFirstRev", params := ["cb"]
       -- `i = 0`: read `0`, target `1`, carry `2`.  `c₀ = 0`, so the first carry fires with
@@ -265,10 +265,19 @@ def gidneyGadgets : GadgetEnv :=
 
   , { name := "gidneyMeasReverse", params := ["n","cb"]
     , doc := "Last(n-1) ; Interior(n-2..1) descending ; First — Toffoli-free"
+      -- ⚠⚠★ **SLOTS ARE ALLOCATED IN TIME ORDER, NOT BY CELL INDEX** (2026-08-19).  The
+      -- reverse pass runs cell `n-1` FIRST and cell `0` LAST, but every cell used to write
+      -- `cb + i` with `i` its OWN index -- so the first measurement in time wrote the LAST
+      -- slot and `Circ.measSlots` came out DESCENDING (measured: `[11,10,9]` at n = 3).
+      -- The owner's rule is that the index grows 0,1,2 in TIME order, first come first serve,
+      -- so the caller now hands each cell the slot it is to write and the cells take a SLOT
+      -- rather than a base.  Slot k is written by cell `n-1-k`: Last gets `cb`, the interior
+      -- trip `k` gets `cb+1+k`, First gets `cb+n-1`.
     , body := gc "gidneyMeasLastRev" [sub (v "n") n1, v "cb"]
                 ⨾ forRange "k" n0 (sub (v "n") n2)
-                    (gc "gidneyMeasInteriorRev" [sub (sub (v "n") n2) (v "k"), v "cb"])
-                ⨾ gc "gidneyMeasFirstRev" [v "cb"] }
+                    (gc "gidneyMeasInteriorRev"
+                       [sub (sub (v "n") n2) (v "k"), add (add (v "cb") n1) (v "k")])
+                ⨾ gc "gidneyMeasFirstRev" [sub (add (v "cb") (v "n")) n1] }
 
   , { name := "gidneyAddMeasured", params := ["n","cb"]
     , doc := "THE measured Gidney adder: forward ; finalCx ; measured reverse (n Toffoli)"

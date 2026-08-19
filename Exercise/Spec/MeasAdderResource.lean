@@ -9,6 +9,47 @@
   `Circ.pevalAt`, `Circ.wires`, `Layering.opSupports` and `ExH.circDepth`/`opWires`.
   (`measAdderSpec_resourceSlotsFilled` names `BaseCom` only because `measAdderSpec`'s OTHER
   hypotheses do — it supplies none of them.)
+
+  ## ★★★★★★ 2026-08-19 — `cb` LEFT `params`, AND THE RECORD REVERSED.  WHAT MOVED IN THIS FILE.
+
+  Two program-layer changes landed together; `Exercise/Spec/MeasAdder.lean`'s header states both.
+  Read this list as the RESOURCE column's answer to "did any number move?" — and the answer is
+  **no number moved, and four statements did**.
+
+  **(1) THE RECORD BASE IS DERIVED.**  `MeasAdder.prog` is `params n` / `program[q: 3·n, c: n]:`
+  with body `gidneyAddMeasured(n, 3·n)`, so the shipped term is
+  `Circ.call "gidneyAddMeasured" [.var "n", .mul (.lit 3) (.var "n")] MapExpr.idM` (MEASURED by
+  `repr`) and `cbOf env = 3 * nOf env`.  Consequences here:
+  * `measAdderProg_elab_cost`, `measAdderProg_elab_sups`, `measAdderProg_elab_len` each PIN the
+    argument list in a `show`/`rw`, so all three FAILED LOUDLY and are re-transcribed.  They are
+    still written literally, not as `_`: that is what made this change visible instead of silent.
+  * `measAdder_R_holds` lost its `∀ cb` — upstream's `measAdder_R_count` did, because the binding
+    is dead and the quantifier ranged over nothing the program reads.
+  * `measAdder_R_space_split_measured` moved off `[("n",2),("cb",0)]`, a point the OLD
+    `measAdder_W` EXCLUDED (`3n ≤ cb` reads `6 ≤ 0`), onto `[("n",2)]`, which is PROVED admitted.
+  * `measAdder_record_column_follows_cb` became **FALSE** and is split into
+    `gadget_record_column_follows_cb` (the original content, on the gadget, where `cb` is still a
+    real parameter) and `measAdder_record_column_is_derived_not_declared` (what is true instead).
+    ⚠ Its old witness `[38, 37]` cannot be kept verbatim anywhere — see (2).
+
+  **(2) THE RELEASE-TO-SLOT MAP REVERSED.**  `gidneyMeasReverse` allocates in TIME order: the cell
+  that runs FIRST gets slot `cb`, the loop's trip `k` gets `cb + 1 + k`, the cell that runs LAST
+  gets `cb + n − 1`.  `Circ.measSlots` is therefore ASCENDING `[3n, 4n)` where it was DESCENDING.
+  Consequences here:
+  * the two `hloop` pins (in `gidneyMeasReverse_elab_cost` and `_elab_len`) transcribe the interior
+    cell's second argument and had to follow it from `cb` to `cb + 1 + k`.
+  * **AND NOTHING ELSE**, which is a fact about the cost model rather than luck: `Circ.costN?`
+    prices by CONSTRUCTOR and `Layering.opSupports` emits one entry per NODE, so neither can see a
+    permutation of the record band.  RE-MEASURED on both `R`-side objects at `n ∈ {2,…,8}`:
+    `{ t := 7n, toff := n, cliff := 14n−6, rot := 0, meas := n }`, `opWires.length = 14n−6`,
+    `circDepth = 12n−5` (19 / 31 / 43 at `n = 2,3,4`).  Not one figure in this file changed.
+
+  ⚠ **AND THE ANTI-VACUITY OBLIGATION IS DISCHARGED HERE TOO** (§R4b).  Every claim in this file is
+  `∀ dim env, measAdder_W dim env → …`; had `cbOf` been left reading `"cb"` out of an environment
+  that no longer binds it, `W` would have had NO INHABITANT and all of it would have been vacuously
+  true with the build green.  `measAdder_R_same_object_at_the_admitted_point` and
+  `measAdder_R_count_at_the_admitted_point` spend `measAdder_W_inhabited` so the file cannot be
+  read as evidence for a hypothesis nothing satisfies.
 -/
 -- ⚠ `MeasAdderStructure`, NOT `MeasAdder`: the eleven `*_defines` this file used to carry in a
 -- §R0 of its own are ONE copy now, declared there.  The two lanes ran concurrently and each had
@@ -290,12 +331,22 @@ theorem gidneyMeasReverse_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Na
     (Circ.call "gidneyMeasReverse" [nE, cbE] m)).costN? 0 lenv aenv = _
   rw [FormalRV.Lang.elab_call_idM genv aenv (f + 15) eenv hfind [nE, cbE] hm, hparams, hbody,
     show f + 15 = f+14+1 from rfl]
+  -- ⚠⚠ 2026-08-19 — THE INTERIOR CELL'S SECOND ARGUMENT IS NOW `cb + 1 + k`, NOT `cb`.
+  -- `gidneyMeasReverse` allocates its record slots in TIME order: the cell that runs FIRST
+  -- (`gidneyMeasLastRev`, on cell `n−1`) is handed slot `cb`, the loop's trip `k` is handed
+  -- `cb + 1 + k`, and `gidneyMeasFirstRev` (on cell `0`, running LAST) is handed `cb + n − 1`
+  -- (`GidneyPrograms.lean:265-281`).  This `have` PINS the loop body, so the reallocation had to
+  -- be transcribed here rather than absorbed — which is why it is written out and not `_`.
+  -- ★ THE COST IS UNMOVED, and that is the content: `Circ.costN?` charges `measure`/`cif` by
+  -- CONSTRUCTOR and never by index (`release_elab_cost`), so a permutation of the record band
+  -- cannot move `{ cliff := 10 * j, meas := j }`.  Re-measured, not assumed.
   have hloop :
       (elabAt genv aenv (f + 13) eenv
         (Circ.forRange "k" (.lit 0) (GExpr.sub (.lit (nE.eval eenv aenv)) (.lit 2))
           (Circ.call "gidneyMeasInteriorRev"
             [GExpr.sub (GExpr.sub (.lit (nE.eval eenv aenv)) (.lit 2)) (.var "k"),
-             .lit (cbE.eval eenv aenv)] MapExpr.idM))).costN? 0 lenv aenv
+             GExpr.add (GExpr.add (.lit (cbE.eval eenv aenv)) (.lit 1))
+                       (.var "k")] MapExpr.idM))).costN? 0 lenv aenv
         = some { cliff := 10 * j, meas := j } := by
     rw [show f + 13 = f+12+1 from rfl, FormalRV.Lang.elab_forRange]
     show (FormalRV.Lang.unrollAsc
@@ -319,17 +370,30 @@ theorem gidneyMeasReverse_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Na
 
 /-- **★★★★★ THE MEASURED ADDER'S COST, ON THE ELABORATE, AT ABSTRACT `n ≥ 2`.**
     `{ t := 7n, toff := n, cliff := 14n−6, rot := 0, meas := n }` — the vector `MeasAdder.lean` §4
-    states, now a THEOREM at every width rather than a `#guard` at seven of them. -/
+    states, now a THEOREM at every width rather than a `#guard` at seven of them.
+
+    ⚠⚠ **2026-08-19 — THE SECOND ARGUMENT OF THE ONE `call` MOVED, AND THIS PROOF PINS IT.**
+    `cb` left `MeasAdder.prog`'s `params` (a program's slot `c[j]` IS record wire `qubits + j`, so
+    the base it hands its callee must be its OWN declared qubit width), and MEASURED (`repr` of the
+    shipped `Exercise.Programs.measAdder`) the term is now
+
+      `Circ.call "gidneyAddMeasured" [.var "n", .mul (.lit 3) (.var "n")] MapExpr.idM`.
+
+    The `show`/`rw` below carry that list LITERALLY rather than as `_`, so a future change to the
+    record base fails HERE, loudly, instead of being absorbed by unification.  ★ The cost vector
+    did not move — `Circ.costN?` prices by constructor, never by index — and that is measured on
+    both `R`-side objects, not argued (`measAdder_costSym_eq`, `measAdder_peval_costN`). -/
 theorem measAdderProg_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) (j : Nat)
     (hn : (GExpr.var "n").eval eenv aenv = j + 2) :
     (elabAt genv aenv (f + 19) eenv measAdder).costN? 0 lenv aenv
       = some { t := 7 * (j+2), toff := j+2, cliff := 14 * (j+2) - 6, rot := 0, meas := j+2 } := by
   obtain ⟨d, hfind, hparams, hbody⟩ := gidneyAddMeasured_defines
   show (elabAt genv aenv (f + 18 + 1) eenv
-    (Circ.call "gidneyAddMeasured" [GExpr.var "n", GExpr.var "cb"] MapExpr.idM)).costN? 0
+    (Circ.call "gidneyAddMeasured"
+      [GExpr.var "n", GExpr.mul (GExpr.lit 3) (GExpr.var "n")] MapExpr.idM)).costN? 0
       lenv aenv = _
   rw [FormalRV.Lang.elab_call_idM genv aenv (f + 18) eenv hfind
-        [GExpr.var "n", GExpr.var "cb"] rfl, hparams, hbody,
+        [GExpr.var "n", GExpr.mul (GExpr.lit 3) (GExpr.var "n")] rfl, hparams, hbody,
     show f + 18 = f+17+1 from rfl]
   refine Eq.trans (Exercise.Spec.Grover.cost_seq
     (gidneyForward_elab_cost eenv lenv (f+7) _ _ rfl j hn)
@@ -451,16 +515,28 @@ theorem measAdder_peval_costN (env : VarEnv) (hn : 2 ≤ nOf env) :
 /-! ## §R4. `hR` AND `hRsame` -/
 
 /-- **★★★★★ DISCHARGED — `measAdderSpec`'s `hR`.**  The symbolic cost of the loops-symbolic object
-    EXISTS and is `{ t := 7n, toff := n, cliff := 14n−6, rot := 0, meas := n }` at every `n ≥ 2` and
-    EVERY `cb`.  ⚠ Nothing in this proof mentions `BaseCom`, `c_eval`, `pureOf` or a matrix. -/
+    EXISTS and is `{ t := 7n, toff := n, cliff := 14n−6, rot := 0, meas := n }` at every `n ≥ 2`.
+    ⚠ Nothing in this proof mentions `BaseCom`, `c_eval`, `pureOf` or a matrix.
+
+    ⚠⚠ **2026-08-19 — THE `∀ cb` IS GONE, AND ITS DEPARTURE IS UPSTREAM'S, NOT MINE.**
+    `measAdder_R_count` (`MeasAdder.lean`) now reads `∀ n, 2 ≤ n → ce.eval [("n", n)] [] = …`:
+    `cb` left `MeasAdder.prog`'s `params`, so a binding `("cb", cb)` in the environment is DEAD
+    (measured: the elaborate is bit-identical with and without it) and the quantifier ranged over
+    a variable the program does not read.  This proof follows the definition — `intro n hn`, one
+    environment — rather than keeping a `cb` it could no longer use.
+    ★ **NOTHING IS LOST, BECAUSE `cb` WAS NEVER WHAT MADE THIS TRUE.**  The cost-independence
+    evidence lives where `cb` is still a real caller-supplied parameter: on the GADGET, in
+    `MeasAdder.lean` §7's `cb ∈ {0,1,5,37}` sweeps and in `gadget_record_column_follows_cb` (§R5b)
+    here.  ⚠ It is NOT re-derivable from this theorem, which is exactly why it had to move rather
+    than be dropped. -/
 theorem measAdder_R_holds :
     ∃ ce : CostExpr,
       Circ.costSym (Circ.pevalAt genv [] [] rFuel measAdder) = some ce ∧ measAdder_R_count ce := by
   refine ⟨_, measAdder_costSym_eq, ?_⟩
-  intro n cb hn
+  intro n hn
   have hsound := FormalRV.Shor.Program.GateLang.costSymN_sound []
-    (Circ.pevalAt genv [] [] rFuel measAdder) 0 _ [("n", n), ("cb", cb)] measAdder_costSym_eq
-  have hdirect := measAdder_peval_costN [("n", n), ("cb", cb)] (by exact hn)
+    (Circ.pevalAt genv [] [] rFuel measAdder) 0 _ [("n", n)] measAdder_costSym_eq
+  have hdirect := measAdder_peval_costN [("n", n)] (by exact hn)
   exact Option.some.inj (hsound.symm.trans hdirect)
 
 /-- **★★★★★ DISCHARGED — `measAdderSpec`'s `hRsame`.**  The object the COUNT is proved on
@@ -473,6 +549,41 @@ theorem measAdder_R_holds :
 theorem measAdder_R_same_object_holds : measAdder_R_same_object := by
   intro _ env hw
   exact (measAdder_elab_costN env hw.1).trans (measAdder_peval_costN env hw.1).symm
+
+/-! ### §R4b. ★★★★★★ THE ANTI-VACUITY OBLIGATION FOR THIS COLUMN, DISCHARGED
+
+⚠⚠ **EVERY THEOREM ABOVE IS `∀ dim env, measAdder_W dim env → …`, SO AN UNINHABITED `W` WOULD MAKE
+THIS ENTIRE FILE VACUOUSLY TRUE WITH THE BUILD GREEN.**  That is not hypothetical: `cbOf` used to
+read `(GExpr.var "cb").eval env []`, and `GExpr.eval`'s var arm returns `0` for an UNBOUND variable
+(`GateLang.lean:79`), so leaving that definition in place after `cb` left `params` would have given
+`cbOf env = 0` at every environment and turned `measAdder_W`'s old separation conjunct into
+`3n ≤ 0` — contradicting its own `2 ≤ n`.  No `sorry`, no error, no `#guard` failure: just seven
+files of theorems about nothing.
+
+`MeasAdder.measAdder_W_inhabited` closes that upstream.  The two theorems below spend it, so that
+the discharge is visible HERE as well — a `W`-hypothesised theorem is only worth what its
+hypothesis is worth, and the reader of the resource column should not have to go and check. -/
+
+/-- ★ `hRsame` AT A POINT, WITH THE `W` WITNESS SUPPLIED — the count object and the depth object
+    really do agree somewhere, not merely wherever `W` holds. -/
+theorem measAdder_R_same_object_at_the_admitted_point :
+    Circ.costN? 0 [("n", 2)] [] (elabProg [("n", 2)])
+      = Circ.costN? 0 [("n", 2)] [] (Circ.pevalAt genv [] [] rFuel measAdder) :=
+  measAdder_R_same_object_holds 8 [("n", 2)] measAdder_W_inhabited
+
+/-- ★ …and the vector it agrees on is the one `measAdder_R_count` names, at `n = 2`:
+    `{ t := 14, toff := 2, cliff := 22, rot := 0, meas := 2 }`.  ⚠ Stated with the numerals rather
+    than as `7 * nOf env` so that a change in `nOf`'s reading cannot make this pass by moving both
+    sides together. -/
+theorem measAdder_R_count_at_the_admitted_point :
+    Circ.costN? 0 [("n", 2)] [] (Circ.pevalAt genv [] [] rFuel measAdder)
+      = some { t := 14, toff := 2, cliff := 22, rot := 0, meas := 2 } :=
+  measAdder_peval_costN [("n", 2)] (Nat.le_refl 2)
+
+#print axioms measAdder_R_same_object_at_the_admitted_point
+#print axioms measAdder_R_count_at_the_admitted_point
+#verify_clean Exercise.Spec.MeasAdder.measAdder_R_same_object_at_the_admitted_point
+#verify_clean Exercise.Spec.MeasAdder.measAdder_R_count_at_the_admitted_point
 
 /-! ## §R5. NEGATIVE CONTROLS, TYPE-LEVEL PINS, AND THE RECORD
 
@@ -562,23 +673,44 @@ repo (`Gidney2025Direct.lean:1758`).
 ⇒ The two independently checkable numbers are `q: 3n` and `c: n`, and the measurement below is
 what makes that a fact rather than an aspiration.
 
+★★★★★★ **2026-08-19 — AND THOSE TWO NUMBERS ARE NOW THE PROGRAM'S OWN DECLARATION.**
+`MeasAdder.prog` reads `params n` / `program[q: 3·n, c: n]:` with body `gidneyAddMeasured(n, 3·n)`,
+because a program's slot `c[j]` IS record wire `qubits + j` — so the base it hands its callee must
+be its OWN declared qubit width and can no longer be a free parameter.  MEASURED (`repr` of the
+shipped `Exercise.Programs.measAdder`): the term is
+`Circ.call "gidneyAddMeasured" [.var "n", .mul (.lit 3) (.var "n")] MapExpr.idM`.
+⇒ this section's `q: 3n` / `c: n` and the `.prog` header's `q:` / `c:` are the SAME two numbers, and
+`cbOf env = 3 * nOf env` (`MeasAdder.cbOf_eq`, `rfl`) is the bridge.
+⚠ **WHAT THAT COSTS THIS SECTION, STATED PLAINLY: `cb` IS NO LONGER FREE ON THE PROGRAM**, so every
+`cb`-sweep here had to move to the GADGET `gidneyAddMeasured n cb` or be restated.  See
+`gadget_record_column_follows_cb` and `measAdder_record_column_is_derived_not_declared` below —
+one of them is the OLD control, relocated; the other is what replaced its content.
+
 ⚠⚠ **2026-08-18 — THIS SECTION USED TO SAY THE SPLIT WAS UNNECESSARY IN PRACTICE, AND THAT WAS THE
 DEFECT.**  It read: "the claim `[0,3n)` is right only because `elabCore` aliases the record onto its
 own measured qubit", i.e. `Circ.wires`-based `R_space` survived only by the accident that
 `measure q q` wrote the record AT the qubit.  `GateLangLower` now HONOURS `Circ.measure`'s record
-index and the release cell writes slot `cb + i` (`GidneyPrograms.lean:145`, `:249-250/258-259/264`),
+index and the release cells write a real slot (`GidneyPrograms.lean:145`, `:249-250/258-259/264`),
 so the accident is GONE and the aliasing sentence is false.  ⇒ `measAdder_R_space` itself has been
-restated onto the pair (`MeasAdder.lean:586`), two-sided on BOTH columns: qubits exactly `[0, 3n)`,
-records exactly `[cb, cb+n)`.  At `cb = 37`, `n = 2` the slots `37, 38` escape `[0, 3n)` and refute
-the old `Circ.wires` form outright — the split is not stylistic, the old line was FALSE.
+restated onto the pair (`MeasAdder.lean`), two-sided on BOTH columns: qubits exactly `[0, 3n)`,
+records exactly `[cb, cb+n)`.  The split is not stylistic; the old line was FALSE.
+⚠ **ITS COUNTEREXAMPLE HAS BEEN REPLACED, NOT LOST.**  The refutation used to be "at `cb = 37`,
+`n = 2` the slots `37, 38` escape `[0, 3n)`", and there is no `cb = 37` instance of `measAdder` any
+more.  It did not have to be weakened: at `cb = 3n` the record band is `[3n, 4n)`, which is
+DISJOINT FROM `[0, 3n)` BY CONSTRUCTION, so the merged form is refuted at EVERY admitted width
+rather than at one contrived base — MEASURED, `Circ.wires` at `n = 2` is exactly `[0, 8) = [0, 4n)`
+and reaches `7 ≥ 6`.  `measAdder_wires_merged_form_is_still_false` is that `rfl`.
 
 ⚠⚠ **AND THE SPLIT STILL TURNS THE `n = 1` DEGENERACY INTO A NUMBER — now in the record column
-rather than the qubit one.**  At `n = 1` `gidneyMeasLastRev 0` writes `cb + 0` and
-`gidneyMeasFirstRev` writes `cb`: ONE slot, TWO writes, so `measSlots = [cb, cb]` has length `2`
-against `nOf env = 1`.  Records start at `0` and a write is an XOR, so a slot written twice is a
-defect and not an inefficiency.  `measAdder_slots_at_width_one` (`MeasAdder.lean:891`) is that
-`rfl`, and it is LOAD-BEARING there: it is limb 5 of the repaired `measAdder_N_false_at`.  The
-aggregated `Circ.wires` count cannot see it — records and qubits are summed into one list.
+rather than the qubit one.**  At `n = 1` the reverse pass's first and last cells are the same cell,
+and BOTH are handed slot `cb`: ONE slot, TWO writes, so `measSlots = [cb, cb]` has length `2`
+against `nOf env = 1`.  MEASURED on the gadget at `cb ∈ {0,1,5,37}`: `[0,0]`, `[1,1]`, `[5,5]`,
+`[37,37]` — the double write is a property of the cell allocation, not of a particular base.
+Records start at `0` and a write is an XOR, so a slot written twice is a defect and not an
+inefficiency.  `measAdder_slots_at_width_one` (`MeasAdder.lean` §5c, now `measSlots … = [3, 3]`
+because `cbOf envOne = 3`) is that `rfl`, and it is LOAD-BEARING there: it is limb 5 of the
+repaired `measAdder_N_false_at`.  The aggregated `Circ.wires` count cannot see it — records and
+qubits are summed into one list.
 ⚠ `measAdder_W` requires `2 ≤ n`, so `n = 1` is OUT of the admitted set, which is exactly why the
 degeneracy has to be visible somewhere it is NOT quantified away. -/
 
@@ -588,11 +720,21 @@ degeneracy has to be visible somewhere it is NOT quantified away. -/
     ⚠⚠ **2026-08-18 — THE RECORD CLAUSE WAS FALSE AND IS RESTATED, NOT WEAKENED.**  It used to read
     `∃ i, i < nOf env ∧ s = 3 * i + 2` — "each record sits AT its own carry wire" — which was true
     only while the lowering discarded `Circ.measure`'s record index and the release aliased the
-    record onto the carry it was about to reset.  The lowering now honours the index and the cell
-    writes `cb + i`, so at `cb = 0`, `n = 2` the slots are `[1, 0]` and NEITHER is of the form
-    `3i+2`.  The clause is now `s = cbOf env + i`: the same "one record per cell, at its own
-    cell's slot" content, on the index space the program actually uses.  ⇒ still two-sided with
-    the length clause, still strictly more than a `Circ.wires` count.
+    record onto the carry it was about to reset.  The lowering now honours the index and the cells
+    write into the record band, so at `cb = 0`, `n = 2` the slots are `[0, 1]` (MEASURED on the
+    gadget) and NEITHER is of the form `3i+2`.  The clause is now `s = cbOf env + i`: "one record
+    per cell, somewhere in that cell-indexed band", on the index space the program actually uses.
+    ⇒ still two-sided with the length clause, still strictly more than a `Circ.wires` count.
+
+    ⚠⚠ **2026-08-19 — READ THE `∃ i` HONESTLY: IT IS A BAND MEMBERSHIP, NOT AN ADDRESS.**  The
+    reverse pass now allocates slots in TIME order, so slot `cbOf env + k` carries the outcome of
+    cell `n − 1 − k`, not of cell `k` (MEASURED: `measSlots` is ASCENDING `[3n, 4n)` where it used
+    to be DESCENDING — `[9,10,11]` at `n = 3`, formerly `[11,10,9]`).  This clause SURVIVES the
+    reversal untouched, and the reason is that its `∃ i, i < nOf env ∧ s = cbOf env + i` never said
+    WHICH cell wrote `s`: it is a `∀ s ∈ …, ∃ i` over the band with no positional content, exactly
+    like `measAdder_R_space`'s membership pair.  ⇒ nothing in the space column pins the
+    release-to-slot map.  That is a limitation of this Prop, recorded here rather than left to be
+    discovered; `MeasAdder.lean` §7 carries the three `#guard`s that pin the allocation.
 
     ⚠ NOT DISCHARGED HERE.  The discharge is `measAdder_R_space_split_holds`
     (`Exercise/Spec/MeasAdderSpace.lean` §Q8); its `sAll_carries` rung still names the old `3i+2`
@@ -617,48 +759,129 @@ def measAdder_R_space_split : Prop :=
     (`.refactor/HANDOFF_2026-08-15b.md` §5): `n ≤ 4` in seconds, `n = 5` not in ten minutes.
 
     MEASURED BY `#eval` DURING DEVELOPMENT, recorded here because the kernel cannot carry it —
-    treat as evidence about the shape, NOT as a proof.  ⚠ **RE-MEASURED 2026-08-18**, at `cb = 0`:
-    `qubitFootprint = [0,3n)` at `n ∈ {2,3,4,5}` (and FALSE at `n = 1`), and
-    `measSlots` = `[0,0]`,`[1,0]`,`[2,1,0]`,`[3,2,1,0]`,`[4,3,2,1,0]` at `n = 1..5`
-    — i.e. length `n` for `n ≥ 2`, and length `2` at `n = 1`.
-    ⚠ The slot list MOVED: it used to be `[2]`,`[5,2]`,`[8,5,2]`,… — the CARRY WIRES `3i+2`, because
-    the release aliased its record onto the qubit it measured.  It is now `cb + i`, descending in
-    `i`, which is the reverse pass's order. -/
+    treat as evidence about the shape, NOT as a proof.  ⚠⚠ **RE-MEASURED 2026-08-19, ON THE
+    PROGRAM'S OWN ENVIRONMENT `[("n", n)]`** (the previous table was taken at a dead `("cb", 0)`
+    binding and its slot lists are STALE in two ways at once — wrong base AND wrong order):
+    `qubitWires`, deduplicated and sorted, is exactly `[0, 3n)` at `n ∈ {2,3,4,5}` and is
+    `[0,1,2,3,4]` at `n = 1` (which escapes `[0, 3)` — the `n = 1` qubit degeneracy), and
+    `measSlots` is `[3,3]`, `[6,7]`, `[9,10,11]`, `[12,13,14,15]`, `[15,16,17,18,19]` at `n = 1..5`
+    — i.e. exactly `[3n, 4n)` ASCENDING, length `n` for `n ≥ 2`, and length `2` at `n = 1`.
+    ⚠ The slot list has MOVED TWICE.  It was `[2]`,`[5,2]`,`[8,5,2]`,… — the CARRY WIRES `3i+2` —
+    while the lowering discarded the record index; then `[0,0]`,`[1,0]`,`[2,1,0]`,… (base `cb`,
+    DESCENDING) while each cell wrote the slot named by its own index; it is now `[3n, 4n)`
+    ASCENDING, because the base is derived (`cbOf = 3n`) and the reverse pass allocates in TIME
+    order.  Neither move touched the two NUMBERS this theorem checks.
+
+    ★★★★★★ **2026-08-19 — THE ENVIRONMENT IS NOW ONE `measAdder_W` ADMITS, AND THAT IS A REPAIR,
+    NOT A RENAME.**  It was `[("n", 2), ("cb", 0)]`, and the old `measAdder_W` carried
+    `3 * nOf env ≤ cbOf env`, i.e. `6 ≤ 0` — **FALSE**.  So this theorem was an instantiation at a
+    point the spec EXCLUDED: evidence about a configuration no obligation here quantifies over,
+    which is the objection `MeasAdder.lean` already makes about `#guard`s at excluded points, left
+    unapplied to a theorem.  At `[("n", 2)]` the point is admitted and PROVED admitted —
+    `MeasAdder.measAdder_W_inhabited : measAdder_W 8 [("n", 2)]` — so the instantiation is now
+    evidence about the shape `measAdder_R_space_split` actually claims.
+    `measAdder_R_space_split_at_the_admitted_point` below carries that link as a TYPE. -/
 theorem measAdder_R_space_split_measured :
     -- SIX distinct qubits, and all of them below `3n = 6` ⇒ the qubit column is exactly `[0,6)`.
     -- (Stated via `eraseDups` rather than `qubitFootprint`: the latter's `mergeSort` does not
     --  reduce under `rfl`, and `decide` is not permitted in a theorem in this suite.)
-    (Circ.qubitWires [("n", 2), ("cb", 0)] [] (elabProg [("n", 2), ("cb", 0)])).eraseDups.length
-        = 6
-      ∧ (Circ.qubitWires [("n", 2), ("cb", 0)] [] (elabProg [("n", 2), ("cb", 0)])).all
+    (Circ.qubitWires [("n", 2)] [] (elabProg [("n", 2)])).eraseDups.length = 6
+      ∧ (Circ.qubitWires [("n", 2)] [] (elabProg [("n", 2)])).all
           (fun w => Nat.blt w 6) = true
     -- …and TWO records, one per carry — the second, independent number.
-      ∧ (Circ.measSlots (elabProg [("n", 2), ("cb", 0)]) [("n", 2), ("cb", 0)] []).length = 2 :=
-  ⟨rfl, rfl, rfl⟩
+      ∧ (Circ.measSlots (elabProg [("n", 2)]) [("n", 2)] []).length = 2
+    -- …at `[3n, 4n) = [6, 8)`, ASCENDING.  ★ THE POSITIONS, not just the count: a length clause
+    -- cannot see the base and a set-valued clause cannot see the order, and both moved in 2026-08.
+      ∧ Circ.measSlots (elabProg [("n", 2)]) [("n", 2)] [] = [6, 7] :=
+  ⟨rfl, rfl, rfl, rfl⟩
 
-/-- ⚠⚠ **THE ATTRIBUTABLE CONTROL FOR THE ALIASING ITSELF** — and it is the one thing the `n = 1`
-    control could never show, because at `cb = 0` the record slots and the low qubit indices
-    coincide numerically.
+/-- ★ **AND THE POINT IT IS MEASURED AT IS ONE THE SPEC ADMITS — AS A TYPE, NOT AS A COMMENT.**
+    `measAdder_W_inhabited` is `measAdder_W 8 [("n", 2)]`; this theorem is nothing but the pair
+    "the environment above" / "that witness", so the two cannot drift apart silently.  ⚠ Without it
+    the repair of `measAdder_R_space_split_measured`'s environment is a claim in a docstring. -/
+theorem measAdder_R_space_split_at_the_admitted_point : measAdder_W 8 [("n", 2)] :=
+  measAdder_W_inhabited
 
-    At `cb = 37`, `n = 2` the record column is `[38, 37]` — it FOLLOWS `cb`.  Under the lowering
-    that discarded `Circ.measure`'s record index this same `#eval` returned `[5, 2]`, the CARRY
-    WIRES, at every `cb`.  So this `rfl` is attributable to the record index being honoured and to
-    nothing else, and it is simultaneously the counterexample that refuted the old `Circ.wires`
-    form of `measAdder_R_space`: `37, 38 ∉ [0, 3n) = [0, 6)`.
+/-- ⚠⚠⚠ **RESTATED 2026-08-19 — THE THEOREM THAT SAT HERE IS NOW FALSE, ON TWO INDEPENDENT COUNTS,
+    AND BOTH ARE RECORDED RATHER THAN REPOINTED.**
 
-    ⚠ **THE `n = 1` DOUBLE-WRITE CONTROL THAT USED TO SIT HERE HAS MOVED, NOT VANISHED.**
-    `measAdder_n_one_measures_one_wire_twice` (`measSlots … = [2, 2]`) is now
-    `measAdder_slots_at_width_one` (`measSlots (elabProg envOne) … = [0, 0]`,
-    `Exercise/Spec/MeasAdder.lean:891`) — same `rfl`, same environment (`envOne = [("n",1),("cb",0)]`),
-    corrected RHS, and LOAD-BEARING there as limb 5 of the repaired `measAdder_N_false_at`.  Keeping
-    a second copy under a name that says "wire" would be a second rail with a now-wrong noun. -/
-theorem measAdder_record_column_follows_cb :
-    Circ.measSlots (elabProg [("n", 2), ("cb", 37)]) [("n", 2), ("cb", 37)] [] = [38, 37] := rfl
+    It read `Circ.measSlots (elabProg [("n",2),("cb",37)]) … = [38, 37]`, and its job was to be the
+    ATTRIBUTABLE control for the record index being honoured: at `cb = 37` the record column FOLLOWS
+    `cb`, where under the lowering that discarded `Circ.measure`'s record index the same `#eval`
+    returned `[5, 2]`, the CARRY WIRES, at every `cb`.  What broke it:
+
+    1. **THE OBJECT.**  `cb` left `MeasAdder.prog`'s `params`, so `("cb", 37)` is a DEAD binding and
+       `elabProg` no longer reads it.  MEASURED: `measSlots` at `[("n",2),("cb",37)]` is `[6, 7]` —
+       the same list as at `[("n", 2)]`.  There is no `cb = 37` instance of `measAdder` to be about.
+    2. **THE ORDER.**  Even on an object with a free base the witness would not be `[38, 37]` any
+       more: `gidneyMeasReverse` allocates in TIME order since 2026-08-19, so the column is
+       ASCENDING.  MEASURED on the gadget: `gidneyAddMeasured 2 37` gives `[37, 38]`.
+
+    ⚠ Note (2) means the original witness cannot be kept verbatim anywhere, and I am not pretending
+    otherwise — the handoff report for this change predicted `[7, 6]` for the program, which was
+    measured BEFORE the time-order fix and is stale in the same direction.
+
+    ⇒ THE CONTROL IS SPLIT IN TWO, and neither half is the other's restatement:
+    * `gadget_record_column_follows_cb` keeps the ORIGINAL CONTENT — "the release address is not a
+      hard-coded constant" — on the GADGET, the only object with a free record base left, at TWO
+      different literal bases so the dependence is exhibited rather than asserted;
+    * `measAdder_record_column_is_derived_not_declared` states what is TRUE of the program and is
+      the exact negation of the old theorem's premise: its column does NOT follow the environment.
+      ⚠ That is NEW content, not a weakening — it is the fact that the base is derived. -/
+theorem gadget_record_column_follows_cb :
+    Circ.measSlots
+        (FormalRV.Lang.elabAt genv [] elabFuel []
+          (Circ.call "gidneyAddMeasured" [GExpr.lit 2, GExpr.lit 37] MapExpr.idM)) [] []
+      = [37, 38]
+  ∧ Circ.measSlots
+        (FormalRV.Lang.elabAt genv [] elabFuel []
+          (Circ.call "gidneyAddMeasured" [GExpr.lit 2, GExpr.lit 0] MapExpr.idM)) [] []
+      = [0, 1] :=
+  ⟨rfl, rfl⟩
+
+/-- ⚠⚠ **THE PROGRAM'S RECORD COLUMN IGNORES THE ENVIRONMENT — SAME LIST AT `cb = 37` AS AT NO
+    `cb` AT ALL.**  This is the half of the old control that is genuinely new: the base is DERIVED
+    from the program's own declared qubit width (`cbOf env = 3 * nOf env`, `MeasAdder.cbOf_eq`), so
+    a caller cannot move it and a stale `("cb", _)` binding cannot make the spec look like it is
+    about a different configuration than it is.
+
+    ★ ATTRIBUTABLE: `37` is the base the OLD control used, so if the program ever re-acquires a free
+    record base this `rfl` fails rather than passing for a new reason.  The pairing with
+    `gadget_record_column_follows_cb` is what makes it a control and not a tautology: the SAME
+    gadget, called at `37`, DOES move to `[37, 38]`, so `[6, 7]` here is attributable to the
+    program's argument being `3·n` and to nothing else. -/
+theorem measAdder_record_column_is_derived_not_declared :
+    Circ.measSlots (elabProg [("n", 2), ("cb", 37)]) [("n", 2), ("cb", 37)] [] = [6, 7]
+  ∧ Circ.measSlots (elabProg [("n", 2)]) [("n", 2)] [] = [6, 7] :=
+  ⟨rfl, rfl⟩
+
+/-- ⚠⚠ **THE OLD `Circ.wires` FORM OF `measAdder_R_space` IS STILL REFUTED — AND NO LONGER NEEDS A
+    CONTRIVED BASE.**  Its first conjunct was `∀ w ∈ Circ.wires env [] (elabProg env), w < 3 * nOf
+    env`, and `Circ.wires` MERGES qubit indices with record slots.  The refutation used to be
+    "at `cb = 37` the slots `37, 38` escape `[0, 6)`", which is unstateable now (see
+    `gadget_record_column_follows_cb`).
+
+    It did not have to be weakened.  `cbOf env = 3 * nOf env` puts the record band at `[3n, 4n)`,
+    DISJOINT FROM the qubit band `[0, 3n)` BY CONSTRUCTION — so the merged list runs to `4n` at
+    EVERY admitted width and the old form is false everywhere rather than at one point.  MEASURED:
+    `Circ.wires` at `[("n", 2)]`, deduplicated and sorted, is exactly `[0, 8)`, and `7 ≥ 6`.
+    ⇒ strictly stronger evidence than the `cb = 37` witness it replaces, and it is evidence the old
+    aliasing base could not have produced. -/
+theorem measAdder_wires_merged_form_is_still_false :
+    (Circ.wires [("n", 2)] [] (elabProg [("n", 2)])).all (fun w => Nat.blt w 6) = false
+  ∧ (Circ.wires [("n", 2)] [] (elabProg [("n", 2)])).all (fun w => Nat.blt w 8) = true :=
+  ⟨rfl, rfl⟩
 
 #print axioms measAdder_R_space_split_measured
-#print axioms measAdder_record_column_follows_cb
+#print axioms measAdder_R_space_split_at_the_admitted_point
+#print axioms gadget_record_column_follows_cb
+#print axioms measAdder_record_column_is_derived_not_declared
+#print axioms measAdder_wires_merged_form_is_still_false
 #verify_clean Exercise.Spec.MeasAdder.measAdder_R_space_split_measured
-#verify_clean Exercise.Spec.MeasAdder.measAdder_record_column_follows_cb
+#verify_clean Exercise.Spec.MeasAdder.measAdder_R_space_split_at_the_admitted_point
+#verify_clean Exercise.Spec.MeasAdder.gadget_record_column_follows_cb
+#verify_clean Exercise.Spec.MeasAdder.measAdder_record_column_is_derived_not_declared
+#verify_clean Exercise.Spec.MeasAdder.measAdder_wires_merged_form_is_still_false
 
 /-! ## §R6. TOWARD `hRspace` — THE TWO LOOP-MEMBERSHIP RUNGS
 
@@ -908,9 +1131,10 @@ theorem measAdderProg_elab_sups {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) (
   obtain ⟨d, hfind, hparams, hbody⟩ := gidneyAddMeasured_defines
   show (opSupports lenv aenv off [] deps
     (elabAt genv aenv (f + 18 + 1) eenv
-      (Circ.call "gidneyAddMeasured" [GExpr.var "n", GExpr.var "cb"] MapExpr.idM))).isSome = true
+      (Circ.call "gidneyAddMeasured"
+        [GExpr.var "n", GExpr.mul (GExpr.lit 3) (GExpr.var "n")] MapExpr.idM))).isSome = true
   rw [FormalRV.Lang.elab_call_idM genv aenv (f + 18) eenv hfind
-        [GExpr.var "n", GExpr.var "cb"] rfl, hparams, hbody,
+        [GExpr.var "n", GExpr.mul (GExpr.lit 3) (GExpr.var "n")] rfl, hparams, hbody,
     show f + 18 = f+17+1 from rfl]
   exact opSupports_seq_isSome lenv aenv off [] deps _ _
     (gidneyForward_elab_sups eenv lenv (f+7) _ _ rfl off deps)
@@ -1261,13 +1485,17 @@ theorem gidneyMeasReverse_elab_len {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat
     (elabAt genv aenv (f + 15 + 1) eenv (Circ.call "gidneyMeasReverse" [nE, cbE] m)) (7 + (j*9+8))
   rw [FormalRV.Lang.elab_call_idM genv aenv (f + 15) eenv hfind [nE, cbE] hm, hparams, hbody,
     show f + 15 = f+14+1 from rfl]
+  -- ⚠ Same TIME-ORDER slot reallocation as `gidneyMeasReverse_elab_cost`'s `hloop` (§R2): the
+  -- interior cell is handed `cb + 1 + k`, not `cb`.  The operation COUNT is index-blind
+  -- (`opSupports` emits one entry per NODE), so `j * 9` is unmoved — measured, not argued.
   have hloop :
       SupLen lenv aenv off [] deps
         (elabAt genv aenv (f + 13) eenv
           (Circ.forRange "k" (.lit 0) (GExpr.sub (.lit (nE.eval eenv aenv)) (.lit 2))
             (Circ.call "gidneyMeasInteriorRev"
               [GExpr.sub (GExpr.sub (.lit (nE.eval eenv aenv)) (.lit 2)) (.var "k"),
-               .lit (cbE.eval eenv aenv)] MapExpr.idM))) (j * 9) := by
+               GExpr.add (GExpr.add (.lit (cbE.eval eenv aenv)) (.lit 1))
+                         (.var "k")] MapExpr.idM))) (j * 9) := by
     rw [show f + 13 = f+12+1 from rfl, FormalRV.Lang.elab_forRange]
     show SupLen lenv aenv off [] deps (FormalRV.Lang.unrollAsc
         (fun k => elabAt genv aenv (f+12) (("k", (0:Nat) + k) :: eenv) _)
@@ -1294,17 +1522,18 @@ theorem measAdderProg_elab_len {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) (j
   obtain ⟨d, hfind, hparams, hbody⟩ := gidneyAddMeasured_defines
   show SupLen lenv aenv off [] deps
     (elabAt genv aenv (f + 18 + 1) eenv
-      (Circ.call "gidneyAddMeasured" [GExpr.var "n", GExpr.var "cb"] MapExpr.idM))
+      (Circ.call "gidneyAddMeasured"
+        [GExpr.var "n", GExpr.mul (GExpr.lit 3) (GExpr.var "n")] MapExpr.idM))
     (14 * (j + 2) - 6)
   rw [FormalRV.Lang.elab_call_idM genv aenv (f + 18) eenv hfind
-        [GExpr.var "n", GExpr.var "cb"] rfl, hparams, hbody,
+        [GExpr.var "n", GExpr.mul (GExpr.lit 3) (GExpr.var "n")] rfl, hparams, hbody,
     show f + 18 = f+17+1 from rfl]
   have h := SupLen_seq (ka := 3 + j * 4 + 2) (kb := (j + 2) * 1 + (7 + (j * 9 + 8)))
     (gidneyForward_elab_len eenv lenv (f+7) (GExpr.var "n") MapExpr.idM rfl j hn off deps)
     (SupLen_seq (ka := (j + 2) * 1) (kb := 7 + (j * 9 + 8))
       (finalCxCascade_elab_len eenv lenv (f+13) (GExpr.var "n") MapExpr.idM rfl (j+2) hn off deps)
-      (gidneyMeasReverse_elab_len eenv lenv f (GExpr.var "n") (GExpr.var "cb") MapExpr.idM rfl
-        j hn off deps))
+      (gidneyMeasReverse_elab_len eenv lenv f (GExpr.var "n")
+        (GExpr.mul (GExpr.lit 3) (GExpr.var "n")) MapExpr.idM rfl j hn off deps))
   have e : 3 + j * 4 + 2 + ((j + 2) * 1 + (7 + (j * 9 + 8))) = 14 * (j + 2) - 6 := by omega
   exact e ▸ h
 
@@ -1341,6 +1570,14 @@ theorem ho_discharged :
       (opWires env [] (elabProg env)).length = 14 * nOf env - 6 :=
   measAdder_R_depth_ops
 
+/-- ★ **AND `ho` IS NOT VACUOUS EITHER** — spent at the `W` witness, with the numeral written out.
+    `14 · 2 − 6 = 22`, MEASURED (`opWires.length` is 16 / 22 / 36 / 50 / 64 at `n = 1..5`, so `22`
+    is the `n = 2` entry and the `n = 1` entry is NOT `14 · 1 − 6 = 8` — which is limb 3 of
+    `measAdder_N_false_at`, and the reason `2 ≤ n` is load-bearing on this column).  See §R4b. -/
+theorem measAdder_R_depth_ops_at_the_admitted_point :
+    (opWires [("n", 2)] [] (elabProg [("n", 2)])).length = 22 :=
+  measAdder_R_depth_ops 8 [("n", 2)] measAdder_W_inhabited
+
 /-- **★★★ WHAT REMAINS OF `hRdepth` AFTER §R7 AND §R9: ONE EQUATION.**  Conjunct 1 (the `isSome`
     non-vacuity guard) is `measAdder_R_depth_supports`; conjunct 3 (the `14n − 6` operation count)
     is `measAdder_R_depth_ops`.  The ASAP depth `12n − 5` is the only thing left. -/
@@ -1373,6 +1610,8 @@ noncomputable def measAdderSpec_ofDepthEq
 #print axioms measAdder_elab_supports_len
 #print axioms measAdder_R_depth_ops
 #print axioms ho_discharged
+#print axioms measAdder_R_depth_ops_at_the_admitted_point
+#verify_clean Exercise.Spec.MeasAdder.measAdder_R_depth_ops_at_the_admitted_point
 #print axioms measAdder_R_depth_of_depth
 #print axioms measAdderSpec_ofDepthEq
 

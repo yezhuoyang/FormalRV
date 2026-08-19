@@ -552,7 +552,7 @@ def dj_R_count (ce : CostExpr) : Prop :=
     formula would be false; `SPECS.md` §1's `4 + depth(U_f) + 1` does exactly that.
 
     ⚠⚠ **THIS FIELD WAS `p + 6` / `5` AND THAT CLAIM IS NOW FALSE.**  It is not weakened here, it is
-    CORRECTED: the readout cell is `Circ.mzInto i (rec+i)` — `measure i (rec+i) ⨾ cif (rec+i) (X i)`
+    CORRECTED: the readout cell is `Circ.mzInto i ((rec+n)+i)` — `measure i ((rec+n)+i) ⨾ cif ((rec+n)+i) (X i)`
     — which lowers to TWO operations on `{i, rec+i}`, where `Circ.mzRecord` lowered to three
     (collapse, `CX` copy, reset).  The band contributes exactly one layer fewer.  Re-measured by the
     §R `#guard` at twelve parameter points and proved at abstract `n`, `a`, `rec` by `dj_depth_eq`.
@@ -1093,7 +1093,8 @@ theorem hBand_elab_isGround (aenv : ArrEnv) (env : VarEnv) (g : Nat) (nE : GExpr
 
 /-- **★ THE JOINT READOUT BAND ELABORATES GROUND**, ∀ trip count, ∀ fuel ≥ 5.
 
-    `forRange i 0 n (mzInto (b+i) (rec+i))` is literally the last line of `dj`, the last line of
+    `forRange i 0 n (mzInto (b+i) (base+i))` -- with `base` the unit's OWN record base, which
+    for a program is its declared `q:` width -- is literally the last line of `dj`, the last of
     `grover`, and the whole body of `measurePhase` — the handoff's "single biggest shared missing
     object", at its Layer-1 half.  ⚠ FIVE fuel levels, and they are all forced: `forRange`, the
     `seq`, the `cif`, the `seq` inside it, and the leaf. -/

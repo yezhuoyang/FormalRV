@@ -869,37 +869,35 @@ point: `measAdder_Encodes_forces_dirty_record` now says that at `cb = 0` the `En
 is CONTRADICTORY (it demands `f (cb+0) = false` and `f (read_idx 0) = a.testBit 0`, and `cb+0` IS
 `read_idx 0`), which is the sharpest possible statement that `cb = 0` had to go. -/
 
-/-- **★★★★★ THE RECORD BAND AND THE DATA BAND COLLIDE AT THE SHIPPED ENVIRONMENT.**  `cb = 0` puts
-record slot `cb+0` on `read_idx 0` and `cb+1` on `target_idx 0`. -/
-theorem measAdder_record_band_collides_at_env2 :
-    cbOf env2 + 0 = FormalRV.BQAlgo.read_idx 0 ∧ cbOf env2 + 1 = FormalRV.BQAlgo.target_idx 0 :=
-  ⟨rfl, rfl⟩
+/-! ⚠⚠★ **THE COLLISION IS GONE, AND THESE THREE THEOREMS ARE WITHDRAWN AS FACTS AND KEPT AS
+HISTORY (2026-08-19).**
 
-/-- **★★★★★★ AND THEREFORE `S`'s OWN PRECONDITION CONTRADICTS THE `|0⟩`-RECORD CONTRACT.**  At
-`env2`, any input `Encodes env2 a b f` with `a` odd has `f (cb+0) = true`: the slot the first
-release writes is already set, the write XORs to `0`, the `cif` guard reads `false`, and the reset
-of carry `0` NEVER FIRES (§X3's `hf` is exactly what forbids this state).  ⇒ `hS` is not merely
-unproved at `env2` — its own hypotheses put the program in the branch where the release is wrong. -/
-theorem measAdder_Encodes_forces_dirty_record (a b : Nat) (f : Nat → Bool)
-    (h : Encodes env2 a b f) (ha : a.testBit 0 = true) :
-    f (cbOf env2 + 0) = true := by
-  obtain ⟨-, -, hread, -, -, -⟩ := h
-  have hr := hread 0 (by rw [show nOf env2 = 2 from rfl]; omega)
-  show f (FormalRV.BQAlgo.read_idx 0) = true
-  rw [hr, ha]
+`measAdder_record_band_collides_at_env2` said `cbOf env2 + 0 = read_idx 0` and
+`cbOf env2 + 1 = target_idx 0` — true when `env2` bound `("cb", 0)` and the record band sat ON the
+data band.  `measAdder_Encodes_forces_dirty_record` and `measAdder_Encodes_unsatisfiable_at_env2`
+were its consequences: at that base the `Encodes` precondition demanded `f (cb+0) = false` and
+`f (read_idx 0) = a.testBit 0` of the SAME wire.
 
-/-- ★★ **AND SINCE 2026-08-18 THAT MAKES `Encodes env2` OUTRIGHT UNSATISFIABLE FOR ODD `a`.**
-`Encodes`'s sixth clause is the record contract `f (cb+i) = false`; its third pins
-`f (read_idx 0) = a.testBit 0`; and `measAdder_record_band_collides_at_env2` says those are the
-SAME wire at `cb = 0`.  ⇒ the aliasing configuration is not merely a place where the proof is hard,
-it is a place where the spec's own precondition is contradictory — which is what a `W` clause is
-for.  ⚠ This is a statement about `env2` ONLY; `measAdder_W` no longer admits it. -/
-theorem measAdder_Encodes_unsatisfiable_at_env2 (a b : Nat) (f : Nat → Bool)
-    (h : Encodes env2 a b f) (ha : a.testBit 0 = true) : False := by
-  have h1 : f (cbOf env2 + 0) = true := measAdder_Encodes_forces_dirty_record a b f h ha
-  have h2 : f (cbOf env2 + 0) = false := h.2.2.2.2.2 0 (by rw [show nOf env2 = 2 from rfl]; omega)
-  rw [h1] at h2
-  exact Bool.noConfusion h2
+★ All three are now FALSE, and that is the repair landing rather than a regression: the program
+derives its record base from its own qubit width, so `cbOf env2 = 6` while `read_idx 0 = 0` and
+`target_idx 0 = 1`.  There is no `cb` a caller can choose to recreate the overlap.  What replaces
+them is the disjointness itself, pinned by `rfl` so that a base that ever descends into the data
+band breaks this file loudly. -/
+
+/-- ★★ **THE BANDS ARE DISJOINT AT `env2`** — the three numbers, measured. -/
+theorem measAdder_record_band_is_disjoint_at_env2 :
+    cbOf env2 = 6 ∧ FormalRV.BQAlgo.read_idx 0 = 0 ∧ FormalRV.BQAlgo.target_idx 0 = 1 :=
+  ⟨rfl, rfl, rfl⟩
+
+/-- ★★ **AND THEREFORE `Encodes env2` IS SATISFIABLE AGAIN.**  The contradiction the two
+    withdrawn theorems derived was that `Encodes`'s sixth clause (`f (cb+i) = false`, the
+    |0>-record contract) and its third (`f (read_idx 0) = a.testBit 0`) constrained the SAME
+    wire at `cb = 0`.  They are different wires now, and this is the one-line reason:
+    the record base clears the data band by construction. -/
+theorem measAdder_Encodes_record_and_read_are_different_wires :
+    cbOf env2 + 0 ≠ FormalRV.BQAlgo.read_idx 0 := by
+  rw [show cbOf env2 = 6 from rfl, show FormalRV.BQAlgo.read_idx 0 = 0 from rfl]
+  omega
 
 /-! ## §M. ★★★★★★ THE MIXTURE LEDGER — THE COMPOSITION OVER `n` RELEASES, CLOSED
 
@@ -914,11 +912,19 @@ so a cell running after a release neither reads nor writes that release's slot. 
 that statement, one predicate for both halves (`Frames_fixes` derives "does not read" from "does
 not write" by instantiating the written value at the value already there).
 
-★★ **THE PEEL ORDERS AGREE, AND THAT IS NOT A COINCIDENCE.**  `bandMix dim cb (m+1)` peels the TOP
-slot `cb + m`; the reverse sweep releases `gidneyMeasLastRev (n−1)` FIRST (slot `cb + n − 1`),
-then the interior cells descending, then `gidneyMeasFirstRev` (slot `cb`).  So the temporal order
-of the releases is the outer-to-inner order of the mixture, and `MxL_seq` — "a writes the top `k`
-slots, b writes the bottom `m`" — is the shape the program actually has. -/
+⚠⚠★★★★★★ **THE PEEL ORDERS DO *NOT* AGREE, AND THIS PARAGRAPH USED TO CLAIM THEY DID.**  It read:
+"`bandMix dim cb (m+1)` peels the TOP slot `cb + m`; the reverse sweep releases
+`gidneyMeasLastRev (n−1)` FIRST (slot `cb + n − 1`) … then `gidneyMeasFirstRev` (slot `cb`), so the
+temporal order of the releases is the outer-to-inner order of the mixture and `MxL_seq` is the
+shape the program actually has."  **THAT WAS WRITTEN FOR THE PRE-2026-08-19 ALLOCATION AND IS NOW
+FALSE.**  Since slots are allocated in TIME order, `gidneyMeasLastRev` runs first and writes the
+BOTTOM slot `cb`; `gidneyMeasFirstRev` runs last and writes the TOP slot `cb + n − 1`.  The
+temporal order is now the INNER-TO-OUTER order of the mixture, which is the OPPOSITE of what
+`MxL_seq` composes.  ⇒ `MxL_seq` is still true, but its hypotheses are UNSATISFIABLE at the shipped
+program — a green-and-dead rule.  What the program satisfies is `MxL_seq'` below ("a runs first and
+writes the BOTTOM `m` slots"), and it exists because `bandMix_succ_low` lets the band be peeled
+from the bottom at every width.  ★ Both rules have the SAME conclusion; that is the order-blindness,
+and it is now a theorem rather than this paragraph's assertion. -/
 
 /-- **`F` IS BLIND AT AND ABOVE `B`.**  It neither writes nor reads any wire `≥ B`.  ★ ONE
 predicate for both halves: `Frames_fixes` below gets "does not read" out of "does not write" by
@@ -1137,8 +1143,86 @@ theorem MxL_seq {dim : Nat} {lenv : VarEnv} {aenv : ArrEnv} (B base m k : Nat)
         rw [Frames_fixes hFa f (base + i) (by omega)]
         exact hf i (by omega))
 
+/-- **★★★★★★ THE ASCENDING PUSH — THE ONE THE SHIPPED PROGRAM NEEDS.**  Push a channel `B` that
+writes the TOP `k` slots `[T, T+k)` through a mixture already spread over the BOTTOM `m` slots
+`[base, base+m)`, where `base + m = T`.
+
+⚠ **THIS IS NOT `MxL_push` WITH THE ARGUMENTS SWAPPED, AND THREE INDUCTIONS FAIL BEFORE THIS ONE.**
+`bandMix` is defined peeling the TOP slot, so pushing through a BOTTOM-indexed mixture cannot
+peel where the definition does.  Inducting on `m` peeling the top of the lower band leaves an
+INTERIOR hole; inducting on `k` changes `hB`'s shape because `hB` is indexed by `k` and the circuit
+`B` is fixed.  What works is `bandMix_succ_low` (`MeasAdder.lean`): peel the BOTTOM slot `base`,
+re-base the residual band to `base+1`, and induct on `m` with the TOP base `T` HELD FIXED — the
+step goes `(base, m+1) → (base+1, m)` and `(base+1) + m = base + (m+1) = T`, so `hB` never moves.
+★ `hFb` is spent exactly once, to commute `Fb` past the bottom-slot write; that is where
+`measAdder_W`'s `3n ≤ cb` is cashed. -/
+theorem MxL_push' {dim : Nat} (Bw T k : Nat) (Bc : BaseCom dim)
+    (Fb : (Nat → Bool) → (Nat → Bool))
+    (hB : ∀ h : Nat → Bool, (∀ i, i < k → h (T + i) = false) →
+        c_eval Bc (pureOf dim h) = bandMix dim T k (Fb h))
+    (hFb : Frames Bw Fb) :
+    ∀ (m base : Nat), base + m = T → Bw ≤ base →
+      ∀ g : Nat → Bool, (∀ i, i < k → g (T + i) = false) →
+        c_eval Bc (bandMix dim base m g) = bandMix dim base (m + k) (Fb g) := by
+  intro m
+  induction m with
+  | zero =>
+      intro base hT _ g hg
+      have hbT : base = T := by omega
+      subst hbT
+      show c_eval Bc (pureOf dim g) = bandMix dim base (0 + k) (Fb g)
+      rw [Nat.zero_add]
+      exact hB g hg
+  | succ m ih =>
+      intro base hT hBw g hg
+      have hg' : ∀ i, i < k → update g base true (T + i) = false := fun i hi => by
+        rw [update_neq g base (T + i) true (by omega)]; exact hg i hi
+      rw [bandMix_succ_low dim base m g, c_eval_smul, c_eval_add,
+        ih (base + 1) (by omega) (by omega) g hg,
+        ih (base + 1) (by omega) (by omega) (update g base true) hg',
+        hFb g base true (by omega),
+        show m + 1 + k = (m + k) + 1 from by omega,
+        bandMix_succ_low dim base (m + k) (Fb g)]
+
+/-- **★★★★★★ THE ASCENDING COMPOSITION RULE — WHAT `gidneyMeasReverse` ACTUALLY SATISFIES.**  `a`
+runs FIRST and writes the BOTTOM `m` slots `[base, base+m)`; `b` runs SECOND and writes the TOP `k`
+slots `[base+m, base+m+k)`.  Exactly `MxL_seq`'s conclusion, exactly the opposite slot convention.
+
+⚠ `MxL_seq` is not wrong — it is UNINSTANTIABLE at the shipped program (see §M2's header), because
+the reverse sweep allocates its record slots in TIME order.  Keeping both, with the same
+conclusion, is what makes "the mixture does not see the release order" a checkable statement rather
+than a docstring.
+
+★ `N` is a separate argument with `hN : m + k = N` rather than a literal `m + k` because the use
+sites need the total in the form `j+2`, and `1 + (j+1)` is not DEFEQ to `j+2` (`Nat.add` recurses
+on the right).  Threading the equation is the difference between a rule that applies and one that
+needs a `rw` on the goal at every call. -/
+theorem MxL_seq' {dim : Nat} {lenv : VarEnv} {aenv : ArrEnv} (Bw base m k N : Nat)
+    {a b : Circ} (Fa Fb : (Nat → Bool) → (Nat → Bool))
+    (hBw : Bw ≤ base) (hN : m + k = N)
+    (ha : MxL dim lenv aenv base m a Fa)
+    (hb : MxL dim lenv aenv (base + m) k b Fb)
+    (hFa : Frames Bw Fa) (hFb : Frames Bw Fb) :
+    MxL dim lenv aenv base N (a ⨾ b) (fun f => Fb (Fa f)) := by
+  subst hN
+  obtain ⟨A, hA, hAv⟩ := ha
+  obtain ⟨Bc, hBc, hBv⟩ := hb
+  refine ⟨Com.useq A Bc, ?_, fun f hf => ?_⟩
+  · show (match a.toBaseCom aenv dim lenv 0, b.toBaseCom aenv dim lenv 0 with
+      | some x, some y => some (Com.useq x y) | _, _ => none) = _
+    rw [hA, hBc]
+  · show c_eval Bc (c_eval A (pureOf dim f)) = _
+    rw [hAv f (fun i hi => hf i (by omega))]
+    exact MxL_push' Bw (base + m) k Bc Fb hBv hFb m base rfl hBw (Fa f)
+      (fun i hi => by
+        rw [Frames_fixes hFa f (base + m + i) (by omega),
+          show base + m + i = base + (m + i) from by omega]
+        exact hf (m + i) (by omega))
+
 /-- ★ The specialisation the program uses everywhere a MEASUREMENT-FREE prefix meets a measured
-tail: `a` writes no slot at all. -/
+tail: `a` writes no slot at all.  ⚠ Built from `MxL_seq` at `k = 0`, where the two conventions
+COINCIDE — the top band `[base+m, base+m)` is empty, so there is nothing for the order to be
+wrong about. -/
 theorem MxL_pure_seq {dim : Nat} {lenv : VarEnv} {aenv : ArrEnv} (B base m : Nat)
     {a b : Circ} (Fa Fb : (Nat → Bool) → (Nat → Bool))
     (hB : B ≤ base)
@@ -1174,47 +1258,47 @@ theorem MxL_release {dim : Nat} {aenv : ArrEnv} (eenv lenv : VarEnv) (fu : Nat)
 theorem MxL_gidneyMeasLastRev {dim : Nat} {aenv : ArrEnv} (eenv lenv : VarEnv) (fu : Nat)
     (iE cbE : GExpr) (mp : MapExpr) (hm : mp.isId = true) (i cb : Nat)
     (hi : iE.eval eenv aenv = i) (hcb : cbE.eval eenv aenv = cb) (hi0 : i ≠ 0)
-    (hbnd : 3*i+2 < cb) (hd : 3*i+2 < dim) (hsd : cb + i < dim) :
-    MxL dim lenv aenv (cb + i) 1
+    (hbnd : 3*i+2 < cb) (hd : 3*i+2 < dim) (hsd : cb < dim) :
+    MxL dim lenv aenv cb 1
       (elabAt genv aenv (fu + 10) eenv (Circ.call "gidneyMeasLastRev" [iE, cbE] mp))
       (vMLast i) := by
   obtain ⟨d, hfind, hparams, hbody⟩ := gidneyMeasLastRev_defines
-  show MxL dim lenv aenv (cb + i) 1
+  show MxL dim lenv aenv cb 1
     (elabAt genv aenv (fu + 9 + 1) eenv (Circ.call "gidneyMeasLastRev" [iE, cbE] mp)) _
   rw [FormalRV.Lang.elab_call_idM genv aenv (fu + 9) eenv hfind [iE, cbE] hm, hparams, hbody]
   simp only [List.map_cons, List.map_nil]
   rw [hi, hcb, show fu + 9 = fu+8+1 from rfl]
-  exact MxL_pure_seq cb (cb + i) 1 (cxA (3*(i-1)+2) (3*i+2)) (relA (3*i+2)) (by omega)
+  exact MxL_pure_seq cb cb 1 (cxA (3*(i-1)+2) (3*i+2)) (relA (3*i+2)) (by omega)
     (sl_elab_ite_pos eenv lenv (fu+7) _ _ _
       (show (GPred.nonzero (GExpr.lit i)).eval eenv aenv = true by
         show (i != 0) = true; simp [hi0])
       (StL_CX _ _ (3*(i-1)+2) (3*i+2) rfl rfl (by omega) (by omega) (by omega)))
-    (MxL_release eenv lenv fu _ _ _ _ i (cb + i) rfl rfl rfl rfl hd hsd (by omega))
+    (MxL_release eenv lenv fu _ _ _ _ i cb rfl rfl rfl rfl hd hsd (by omega))
     (Frames_cxA cb (3*(i-1)+2) (3*i+2) (by omega) (by omega))
     (Frames_relA cb (3*i+2) (by omega))
 
 theorem MxL_gidneyMeasInteriorRev {dim : Nat} {aenv : ArrEnv} (eenv lenv : VarEnv) (fu : Nat)
     (iE cbE : GExpr) (mp : MapExpr) (hm : mp.isId = true) (i cb : Nat)
     (hi : iE.eval eenv aenv = i) (hcb : cbE.eval eenv aenv = cb) (hi0 : i ≠ 0)
-    (hbnd : 3*i+4 < cb) (hd : 3*i+4 < dim) (hsd : cb + i < dim) :
-    MxL dim lenv aenv (cb + i) 1
+    (hbnd : 3*i+4 < cb) (hd : 3*i+4 < dim) (hsd : cb < dim) :
+    MxL dim lenv aenv cb 1
       (elabAt genv aenv (fu + 12) eenv (Circ.call "gidneyMeasInteriorRev" [iE, cbE] mp))
       (vMInt i) := by
   obtain ⟨d, hfind, hparams, hbody⟩ := gidneyMeasInteriorRev_defines
-  show MxL dim lenv aenv (cb + i) 1
+  show MxL dim lenv aenv cb 1
     (elabAt genv aenv (fu + 11 + 1) eenv (Circ.call "gidneyMeasInteriorRev" [iE, cbE] mp)) _
   rw [FormalRV.Lang.elab_call_idM genv aenv (fu + 11) eenv hfind [iE, cbE] hm, hparams, hbody]
   simp only [List.map_cons, List.map_nil]
   rw [hi, hcb, show fu + 11 = fu+8+1+1+1 from rfl]
-  exact MxL_pure_seq cb (cb + i) 1 (cxA (3*i+2) (3*(i+1)+1))
+  exact MxL_pure_seq cb cb 1 (cxA (3*i+2) (3*(i+1)+1))
       (fun f => relA (3*i+2) (cxA (3*(i-1)+2) (3*i+2) (cxA (3*i+2) (3*(i+1)) f))) (by omega)
     (StL_CX _ _ (3*i+2) (3*(i+1)+1) rfl rfl (by omega) (by omega) (by omega))
-    (MxL_pure_seq cb (cb + i) 1 (cxA (3*i+2) (3*(i+1)))
+    (MxL_pure_seq cb cb 1 (cxA (3*i+2) (3*(i+1)))
         (fun f => relA (3*i+2) (cxA (3*(i-1)+2) (3*i+2) f)) (by omega)
       (StL_CX _ _ (3*i+2) (3*(i+1)) rfl rfl (by omega) (by omega) (by omega))
-      (MxL_pure_seq cb (cb + i) 1 (cxA (3*(i-1)+2) (3*i+2)) (relA (3*i+2)) (by omega)
+      (MxL_pure_seq cb cb 1 (cxA (3*(i-1)+2) (3*i+2)) (relA (3*i+2)) (by omega)
         (StL_CX _ _ (3*(i-1)+2) (3*i+2) rfl rfl (by omega) (by omega) (by omega))
-        (MxL_release eenv lenv fu _ _ _ _ i (cb + i) rfl rfl rfl rfl (by omega) hsd (by omega))
+        (MxL_release eenv lenv fu _ _ _ _ i cb rfl rfl rfl rfl (by omega) hsd (by omega))
         (Frames_cxA cb (3*(i-1)+2) (3*i+2) (by omega) (by omega))
         (Frames_relA cb (3*i+2) (by omega)))
       (Frames_cxA cb (3*i+2) (3*(i+1)) (by omega) (by omega))
@@ -1250,33 +1334,36 @@ theorem MxL_gidneyMeasFirstRev {dim : Nat} {aenv : ArrEnv} (eenv lenv : VarEnv) 
     (Frames_comp cb (cxA 2 3) (relA 2)
       (Frames_cxA cb 2 3 (by omega) (by omega)) (Frames_relA cb 2 (by omega)))
 
-/-! ### §M4. THE DESCENDING INTERIOR LOOP -/
+/-! ### §M4. THE INTERIOR LOOP — ASCENDING IN BOTH THE CELL AND THE SLOT -/
 
-/-- **★★ THE LOOP, AS A MIXTURE.**  `unrollAsc` peels at the TAIL and the tail cell is the one that
-writes the LOWEST slot, so the induction runs exactly along `MxL_seq`'s "a on top, b on the
-bottom" shape.  ⚠ `m ≤ j` is load-bearing: the band's base is `cb + 1 + (j − m)` and Nat
-subtraction would lie above `j`. -/
+/-- **★★★★★★ THE LOOP, AS A MIXTURE.**  Trip `k` of `for 0 ≤ k < n−2` runs cell `j − k` and writes
+slot `cb + 1 + k`: the CELL index descends, the SLOT index ASCENDS.  `unrollAsc` peels at the TAIL,
+and the tail trip is the one that writes the HIGHEST slot, so the induction runs exactly along
+`MxL_seq'`'s "a on the bottom, b on top" shape — with the loop's band base `cb + 1` FIXED across
+the whole induction.
+
+⚠⚠ **THIS THEOREM WAS GREEN AND DEAD.**  It used to demand `hcell k : MxL … (cb + (j − k)) 1 …` —
+a DESCENDING slot tiling with a base that moves with `k`, and a conclusion over the band
+`[cb + 1 + (j − m), …)`.  It compiled, `#verify_clean` accepted it, and every statement in it was
+true; but the shipped loop writes slot `cb + 1 + k`, so `cb + (j − k) = cb + 1 + k` holds at ONE
+value of `k` and `hcell` was UNSATISFIABLE at the real program for `j ≥ 2`.  The lane proved
+nothing, and nothing failed — it surfaced only because `MxL_gidneyMeasReverse`, its consumer, would
+not typecheck.  ⇒ the `m ≤ j` hypothesis and the Nat-subtraction gymnastics it guarded are GONE
+with the descending tiling; `m ≤ j` survives only where `hcell` needs `k < j`. -/
 theorem MxL_revLoop {dim : Nat} {lenv : VarEnv} {aenv : ArrEnv} {g : Nat → Circ}
     (cb j : Nat) (hcbn : 3*j+4 < cb)
-    (hcell : ∀ k, k < j → MxL dim lenv aenv (cb + (j - k)) 1 (g k) (vMInt (j - k))) :
-    ∀ m, m ≤ j → MxL dim lenv aenv (cb + 1 + (j - m)) m
+    (hcell : ∀ k, k < j → MxL dim lenv aenv (cb + 1 + k) 1 (g k) (vMInt (j - k))) :
+    ∀ m, m ≤ j → MxL dim lenv aenv (cb + 1) m
         (FormalRV.Lang.unrollAsc g m) (vRevSeg j m) := by
   intro m
   induction m with
   | zero => intro _; exact MxL_of_StL _ StL_skip
   | succ m ih =>
       intro hm
-      have hprev := ih (by omega)
-      have hstep := hcell m (by omega)
-      have key := MxL_seq (dim := dim) (lenv := lenv) (aenv := aenv) cb (cb + (j - m)) 1 m
-        (vRevSeg j m) (vMInt (j - m))
-        (by omega)
-        (by rw [show cb + (j - m) + 1 = cb + 1 + (j - m) from by omega]; exact hprev)
-        hstep (Frames_vRevSeg cb j (by omega) m) (Frames_vMInt cb (j - m) (by omega))
-      rw [show (1:Nat) + m = m + 1 from by omega] at key
-      rw [FormalRV.Lang.unrollAsc_succ,
-        show cb + 1 + (j - (m+1)) = cb + (j - m) from by omega]
-      exact key
+      rw [FormalRV.Lang.unrollAsc_succ]
+      exact MxL_seq' (dim := dim) (lenv := lenv) (aenv := aenv) cb (cb + 1) m 1 (m + 1)
+        (vRevSeg j m) (vMInt (j - m)) (by omega) rfl (ih (by omega)) (hcell m (by omega))
+        (Frames_vRevSeg cb j (by omega) m) (Frames_vMInt cb (j - m) (by omega))
 
 /-! ### §M5. THE REVERSE SWEEP AND THE WHOLE PROGRAM -/
 
@@ -1297,64 +1384,72 @@ theorem MxL_gidneyMeasReverse {dim : Nat} {aenv : ArrEnv} (eenv lenv : VarEnv) (
         (Circ.forRange "k" (.lit 0) (GExpr.sub (.lit (nE.eval eenv aenv)) (.lit 2))
           (Circ.call "gidneyMeasInteriorRev"
             [GExpr.sub (GExpr.sub (.lit (nE.eval eenv aenv)) (.lit 2)) (.var "k"),
-             .lit (cbE.eval eenv aenv)] MapExpr.idM))) (vRevSeg j j) := by
-    rw [show fu + 13 = fu+12+1 from rfl, FormalRV.Lang.elab_forRange, hnE]
+             GExpr.add (GExpr.add (.lit (cbE.eval eenv aenv)) (.lit 1)) (.var "k")]
+            MapExpr.idM))) (vRevSeg j j) := by
+    rw [show fu + 13 = fu+12+1 from rfl, FormalRV.Lang.elab_forRange, hnE, hcb]
     show MxL dim lenv aenv (cb + 1) j (FormalRV.Lang.unrollAsc
         (fun k => elabAt genv aenv (fu+12) (("k", (0:Nat) + k) :: eenv)
           (Circ.call "gidneyMeasInteriorRev"
             [GExpr.sub (GExpr.sub (.lit (j+2)) (.lit 2)) (.var "k"),
-             .lit (cbE.eval eenv aenv)] MapExpr.idM))
+             GExpr.add (GExpr.add (.lit cb) (.lit 1)) (.var "k")] MapExpr.idM))
         (j + 2 - 2 - 0)) (vRevSeg j j)
     rw [show j + 2 - 2 - 0 = j from by omega]
-    have hcell : ∀ k, k < j → MxL dim lenv aenv (cb + (j - k)) 1
+    -- ★ THE SLOT ASCENDS WITH THE TRIP INDEX AND THE CELL DESCENDS.  Trip `k` is cell `j − k`
+    -- writing slot `cb + 1 + k`; the two indices run in OPPOSITE directions and that is the whole
+    -- content of "slots are allocated in time order".
+    have hcell : ∀ k, k < j → MxL dim lenv aenv (cb + 1 + k) 1
         (elabAt genv aenv (fu+12) (("k", (0:Nat) + k) :: eenv)
           (Circ.call "gidneyMeasInteriorRev"
             [GExpr.sub (GExpr.sub (.lit (j+2)) (.lit 2)) (.var "k"),
-             .lit (cbE.eval eenv aenv)] MapExpr.idM))
+             GExpr.add (GExpr.add (.lit cb) (.lit 1)) (.var "k")] MapExpr.idM))
         (vMInt (j - k)) := by
       intro k hk
       refine MxL_gidneyMeasInteriorRev (("k", (0:Nat) + k) :: eenv) lenv fu
         (GExpr.sub (GExpr.sub (.lit (j+2)) (.lit 2)) (.var "k"))
-        (GExpr.lit (cbE.eval eenv aenv)) MapExpr.idM rfl (j - k) cb ?_ hcb (by omega)
-        (by omega) (by omega) (by omega)
-      show j + 2 - 2 - (0 + k) = j - k
-      omega
-    have hall := MxL_revLoop (dim := dim) (lenv := lenv) (aenv := aenv) (g := _) cb j (by omega)
+        (GExpr.add (GExpr.add (.lit cb) (.lit 1)) (.var "k")) MapExpr.idM rfl
+        (j - k) (cb + 1 + k) ?_ ?_ (by omega) (by omega) (by omega) (by omega)
+      · show j + 2 - 2 - (0 + k) = j - k
+        omega
+      · show cb + 1 + (0 + k) = cb + 1 + k
+        omega
+    exact MxL_revLoop (dim := dim) (lenv := lenv) (aenv := aenv) (g := _) cb j (by omega)
       hcell j (by omega)
-    rw [show cb + 1 + (j - j) = cb + 1 from by omega] at hall
-    exact hall
-  refine MxL_seq (dim := dim) (lenv := lenv) (aenv := aenv) cb cb (j+1) 1
-    (vMLast (j+1)) (fun f => vMFirst (vRevSeg j j f)) (by omega) ?_ ?_
+  -- ★ `lastRev` writes the BOTTOM slot `cb` and runs FIRST; `loop ⨾ firstRev` writes the TOP
+  -- `j+1` slots and runs SECOND.  That is `MxL_seq'`, not `MxL_seq`.
+  refine MxL_seq' (dim := dim) (lenv := lenv) (aenv := aenv) cb cb 1 (j+1) (j+2)
+    (vMLast (j+1)) (fun f => vMFirst (vRevSeg j j f)) (by omega) (by omega) ?_ ?_
     (Frames_vMLast cb (j+1) (by omega))
     (Frames_comp cb (vRevSeg j j) vMFirst
       (Frames_vRevSeg cb j (by omega) j) (Frames_vMFirst cb (by omega)))
-  · refine MxL_gidneyMeasLastRev eenv lenv (fu+4)
+  · exact MxL_gidneyMeasLastRev eenv lenv (fu+4)
       (GExpr.sub (.lit (nE.eval eenv aenv)) (.lit 1)) (GExpr.lit (cbE.eval eenv aenv))
-      MapExpr.idM rfl (j+1) cb ?_ hcb (by omega) (by omega) (by omega) (by omega)
-    show nE.eval eenv aenv - 1 = j + 1
-    rw [hnE]; omega
-  · have h := MxL_seq (dim := dim) (lenv := lenv) (aenv := aenv) cb cb 1 j
-      (vRevSeg j j) vMFirst (by omega)
-      hloop
-      (MxL_gidneyMeasFirstRev eenv lenv (fu+2) (GExpr.lit (cbE.eval eenv aenv)) MapExpr.idM rfl
-        cb hcb (by omega) (by omega) (by omega))
+      MapExpr.idM rfl (j+1) cb (by rw [hnE]; show j + 2 - 1 = j + 1; omega) hcb
+      (by omega) (by omega) (by omega) (by omega)
+  · -- ★ `gidneyMeasFirstRev` is handed `cb+n-1`, which the surface parses LEFT-ASSOCIATIVELY as
+    -- `(cb+n)-1`; at `n = j+2` that is the TOP slot `cb+1+j`, the last one written in time.
+    exact MxL_seq' (dim := dim) (lenv := lenv) (aenv := aenv) cb (cb + 1) j 1 (j+1)
+      (vRevSeg j j) vMFirst (by omega) rfl hloop
+      (MxL_gidneyMeasFirstRev eenv lenv (fu+2)
+        (GExpr.sub (GExpr.add (.lit (cbE.eval eenv aenv)) (.lit (nE.eval eenv aenv))) (.lit 1))
+        MapExpr.idM rfl (cb + 1 + j)
+        (by rw [hcb, hnE]; show cb + (j + 2) - 1 = cb + 1 + j; omega)
+        (by omega) (by omega) (by omega))
       (Frames_vRevSeg cb j (by omega) j) (Frames_vMFirst cb (by omega))
-    rw [show (1:Nat) + j = j + 1 from by omega] at h
-    exact h
 
 /-- **★★★★★★ THE WHOLE ELABORATE'S DENSITY CHANNEL, IN CLOSED FORM, AT EVERY WIDTH.**  The
 measurement-free prefix (`StL_measAdder_prefix`) meets the measured reverse sweep, and the value is
 the mixture over the whole record band with the single qubit content `vAll j`. -/
 theorem MxL_measAdderProg {dim : Nat} {aenv : ArrEnv} (eenv lenv : VarEnv) (fu : Nat) (j cb : Nat)
     (hn : (GExpr.var "n").eval eenv aenv = j + 2)
-    (hcb : (GExpr.var "cb").eval eenv aenv = cb)
+    (hcb : (GExpr.mul (GExpr.lit 3) (GExpr.var "n")).eval eenv aenv = cb)
     (hdim : 3*j+6 ≤ dim) (hcbn : 3*j+6 ≤ cb) (hcbd : cb + (j+2) ≤ dim) :
     MxL dim lenv aenv cb (j+2) (elabAt genv aenv (fu + 19) eenv measAdder) (vAll j) := by
   obtain ⟨d, hfind, hparams, hbody⟩ := gidneyAddMeasured_defines
   show MxL dim lenv aenv cb (j+2) (elabAt genv aenv (fu + 18 + 1) eenv
-    (Circ.call "gidneyAddMeasured" [GExpr.var "n", GExpr.var "cb"] MapExpr.idM)) _
+    (Circ.call "gidneyAddMeasured"
+      [GExpr.var "n", GExpr.mul (GExpr.lit 3) (GExpr.var "n")] MapExpr.idM)) _
   rw [FormalRV.Lang.elab_call_idM genv aenv (fu + 18) eenv hfind
-        [GExpr.var "n", GExpr.var "cb"] rfl, hparams, hbody,
+        [GExpr.var "n", GExpr.mul (GExpr.lit 3) (GExpr.var "n")] rfl, hparams, hbody,
     show fu + 18 = fu+17+1 from rfl]
   exact MxL_pure_seq cb cb (j+2) (fun f => vLast (j+1) (vFwd j f))
       (fun f => vRev j (vCas (j+2) f)) (by omega)
@@ -1362,7 +1457,11 @@ theorem MxL_measAdderProg {dim : Nat} {aenv : ArrEnv} (eenv lenv : VarEnv) (fu :
     (MxL_pure_seq cb cb (j+2) (vCas (j+2)) (vRev j) (by omega)
       (StL_finalCxCascade eenv lenv (fu+13) (GExpr.var "n") MapExpr.idM rfl (j+2) hn
         (fun k hk => by omega))
-      (MxL_gidneyMeasReverse eenv lenv fu (GExpr.var "n") (GExpr.var "cb") MapExpr.idM rfl
+      -- ⚠ THE RECORD BASE IS `3·n`, NOT A FREE `cb`.  The program has no `cb` parameter any more,
+      -- so `GExpr.var "cb"` would evaluate to `0` under `GExpr.eval`'s unbound-variable rule and
+      -- `hcb` would be the FALSE `0 = cb` — the vacuity trap, caught here by the type checker.
+      (MxL_gidneyMeasReverse eenv lenv fu (GExpr.var "n")
+        (GExpr.mul (GExpr.lit 3) (GExpr.var "n")) MapExpr.idM rfl
         j cb hn hcb hdim hcbn hcbd)
       (Frames_vCas cb (j+2) (by omega))
       (Frames_vRev cb j (by omega)))
@@ -1421,7 +1520,8 @@ theorem measAdder_hS_of_classical (hcl : ∀ j, measAdder_classical_S j) :
       ∀ C : BaseCom dim, lowerProg dim env = some C → measAdder_S dim env C := by
   intro dim env hw C hC a b f henc
   obtain ⟨ha, hb, hread, htgt, hcar, hrec⟩ := henc
-  obtain ⟨hn2, hband, hsep, hcont⟩ := hw
+  obtain ⟨hn2, hband, hcont⟩ := hw
+  have hsep : 3 * nOf env ≤ cbOf env := measAdder_recSep env
   obtain ⟨j, hj⟩ : ∃ j, nOf env = j + 2 := ⟨nOf env - 2, by omega⟩
   refine ⟨vAll j f,
     measAdder_lowering_channel_mixture dim env j hj hband hsep hcont C hC f hrec, ?_⟩
@@ -1500,9 +1600,8 @@ below lists only what is PROVED. -/
 #verify_clean Exercise.Spec.MeasAdder.StL_release_refuted
 #verify_clean Exercise.Spec.MeasAdder.StL_measAdder_prefix
 #verify_clean Exercise.Spec.MeasAdder.bandMix_one_is_the_release
-#verify_clean Exercise.Spec.MeasAdder.measAdder_record_band_collides_at_env2
-#verify_clean Exercise.Spec.MeasAdder.measAdder_Encodes_forces_dirty_record
-#verify_clean Exercise.Spec.MeasAdder.measAdder_Encodes_unsatisfiable_at_env2
+#verify_clean Exercise.Spec.MeasAdder.measAdder_record_band_is_disjoint_at_env2
+#verify_clean Exercise.Spec.MeasAdder.measAdder_Encodes_record_and_read_are_different_wires
 -- ★★★★★★ the mixture ledger and the composition it closes
 #print axioms MxL_push
 #print axioms MxL_seq
@@ -1513,6 +1612,11 @@ below lists only what is PROVED. -/
 #verify_clean Exercise.Spec.MeasAdder.Frames_vAll
 #verify_clean Exercise.Spec.MeasAdder.MxL_push
 #verify_clean Exercise.Spec.MeasAdder.MxL_seq
+-- ★★★★★★ the ASCENDING pair — the rules the shipped program actually instantiates.  `MxL_seq` is
+-- kept above only because its conclusion is the same one; its hypotheses are unsatisfiable at
+-- `gidneyMeasReverse` since the 2026-08-19 time-order slot allocation.
+#verify_clean Exercise.Spec.MeasAdder.MxL_push'
+#verify_clean Exercise.Spec.MeasAdder.MxL_seq'
 #verify_clean Exercise.Spec.MeasAdder.MxL_release
 #verify_clean Exercise.Spec.MeasAdder.MxL_gidneyMeasLastRev
 #verify_clean Exercise.Spec.MeasAdder.MxL_gidneyMeasInteriorRev

@@ -7,7 +7,7 @@
 # ⚠ NOTE THE WIDTHS.  A cell gadget is parametrised by its CELL INDEX `i`, so its declared width
 # is `3·i+3` or `3·i+5` rather than a band `[0,w)` — placement is smuggled through a parameter.
 # That is exactly the pattern `@map` placement exists to replace; see Exercise/LANGUAGE.md §3.
-params  n, cb
+params  n
 
 # ── WIRE MAPS ────────────────────────────────────────────────────────────────────────────────
 # A map is a parametric function from the CALLEE's local wire index `i` to a wire of THIS unit.
@@ -15,7 +15,7 @@ params  n, cb
 map id()(i)     = i
 map shift(b)(i) = b + i
 
-gadget gidneyAddMeasured[q: 3·n](n, cb):
+gadget gidneyAddMeasured[q: 3·n, c: cb+n](n, cb):
   gidneyForward(n) @ id()
   finalCxCascade(n) @ id()
   gidneyMeasReverse(n, cb) @ id()
@@ -51,30 +51,38 @@ gadget finalCxCascade[q: 3·n](n):
   for 0 <= i < n:
     CX(3·i, 3·i+1)
 
-gadget gidneyMeasReverse[q: 3·n](n, cb):
+# ⚠⚠★ SLOTS IN TIME ORDER: the reverse pass runs cell n-1 first and cell 0 last, so the
+# k-th measurement in TIME writes slot cb+k.  Allocating by cell index instead made
+# `Circ.measSlots` come out DESCENDING.
+# ★ `c: cb+n` — this gadget MEASURES NOTHING DIRECTLY and is responsible for all n slots
+# through its three callees.  It declared no `c:` at all until 2026-08-19, and that was legal:
+# `c:` defaults to 0 and `Err.undeclaredRecords` was reachable only through `measSites`, which
+# has no `.call` arm.  Clause (1d-0) now counts record ORIGINS, so a delegating unit must say
+# how wide its band is.
+gadget gidneyMeasReverse[q: 3·n, c: cb+n](n, cb):
   gidneyMeasLastRev(n-1, cb) @ id()
   for 0 <= k < n-2:
-    gidneyMeasInteriorRev(n-2-k, cb) @ id()
-  gidneyMeasFirstRev(cb) @ id()
+    gidneyMeasInteriorRev(n-2-k, cb+1+k) @ id()
+  gidneyMeasFirstRev(cb+n-1) @ id()
 
-gadget gidneyMeasLastRev[q: 3·i+3, c: cb+i+1](i, cb):
+gadget gidneyMeasLastRev[q: 3·i+3, c: cb+1](i, cb):
   if i != 0:
     CX(3·(i-1)+2, 3·i+2)
   H(3·i+2)
-  measure 3·i+2 -> c[cb+i]
-  when c[cb+i]:
+  measure 3·i+2 -> c[cb]
+  when c[cb]:
     X(3·i+1)
     CZ(3·i, 3·i+1)
     X(3·i+1)
     X(3·i+2)
 
-gadget gidneyMeasInteriorRev[q: 3·i+5, c: cb+i+1](i, cb):
+gadget gidneyMeasInteriorRev[q: 3·i+5, c: cb+1](i, cb):
   CX(3·i+2, 3·(i+1)+1)
   CX(3·i+2, 3·(i+1))
   CX(3·(i-1)+2, 3·i+2)
   H(3·i+2)
-  measure 3·i+2 -> c[cb+i]
-  when c[cb+i]:
+  measure 3·i+2 -> c[cb]
+  when c[cb]:
     X(3·i+1)
     CZ(3·i, 3·i+1)
     X(3·i+1)
@@ -91,5 +99,10 @@ gadget gidneyMeasFirstRev[q: 5, c: cb+1](cb):
     X(1)
     X(2)
 
-program[q: 3·n + n, c: cb + n]:
-  gidneyAddMeasured(n, cb) @ id()
+# `q:` is the QUBIT width and nothing else -- MEASURED, `Circ.qubitWires` of the elaborate is
+# exactly [0, 3n) for n >= 2.  The record band therefore sits at [3n, 4n) and the base the
+# program hands its callee is its OWN width, `3·n`, not a free parameter: that is what makes
+# slot c[0] the first slot written.  The old `q: 3·n + n` was the merged qubit+record total
+# and the old `c: cb + n` left slots [0, cb) dead.
+program[q: 3·n, c: n]:
+  gidneyAddMeasured(n, 3·n) @ id()

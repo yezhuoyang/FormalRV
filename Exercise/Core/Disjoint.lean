@@ -582,7 +582,13 @@ theorem lookup_addr_anc (addrBase ancBase d : Nat) (h : addrBase + d ≤ ancBase
   have h3 : (0 : Int) ≤ (j : Int) := Int.natCast_nonneg j
   linarith
 
-/-! ### §8.7 DJ — inputs `[0,n)`, target `n`, records `[rec, rec+n)`
+/-! ### §8.7 DJ — inputs `[0,n)`, target `n`, records `[rec+n, rec+2n)`
+
+    ⚠ THE BAND MOVED (2026-08-18) and this heading said `[rec, rec+n)`.  Under the 0-based
+    private-record convention a program's slot `c[j]` is record wire `qubits + j`, and `dj`
+    declares `q: rec + n`.  `dj_records` below is PARAMETRIC in the base, so instantiating it
+    at `rec := rec + n` is the right statement and the LEMMA does not move -- only this
+    heading and the ledger row were wrong.
 
 The target is a stride-`0` register: `X(n)`, `H(n)`, `CX(i, n)`.  Stride `0` needs no special code
 in either arm. -/
@@ -622,7 +628,7 @@ theorem dj_bad_target : AP.disjoint ⟨0, 1, 8⟩ ⟨7, 0, 1⟩ = false := rfl
 | Lookup addr vs anc | `lookup_addr_anc` | box | **yes** | `addrBase+d ≤ ancBase` |
 | Lookup output register | `lookup_output_decided_…` | box | **NO** | `posStride` concrete |
 | DJ inputs vs target | `dj_inputs_target` | box | **yes** | none |
-| DJ target vs records | `dj_records` | box | **yes** | `rec > n` |
+| DJ target vs records | `dj_records` | box | **yes** | `rec > n`, at base `rec+n` |
 
 Three things are worth reading off this table.
 

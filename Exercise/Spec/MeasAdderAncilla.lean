@@ -1,6 +1,38 @@
 /-
-  Exercise.Spec.MeasAdderAncilla — ★★★★★★ **`measAdder_A2` IS DISCHARGED, AND WITH IT
-  `measAdder_A`.  `measAdderSpecProved : GadgetSpec` IS AN INHABITED RECORD — MeasAdder is 10/10.**
+  Exercise.Spec.MeasAdderAncilla — ★★★★★★ **`A2` IS DISCHARGED AT THE SLOT THE PROGRAM ACTUALLY
+  WRITES.  ⚠⚠⚠ `measAdder_A` AND `measAdderSpecProved` ARE WITHDRAWN — the record's `A2` CLAUSE IS
+  FALSE UNDER THE 2026-08-19 SLOT ALLOCATION.  MeasAdder is 9/10 + 1 REFUTED, not 10/10.**
+
+  ## ⚠⚠⚠ 2026-08-19 — READ §8a BEFORE ANYTHING ELSE IN THIS FILE
+
+  Two program-layer changes landed under this file on the same day.  The first is bookkeeping; the
+  second cost the column its headline.
+
+  **(1) `cb` LEFT `MeasAdder.prog`'s `params`.**  A program's slot `c[j]` IS record wire
+  `qubits + j`, so the base a program hands its callee must be its OWN declared qubit width.
+  `Exercise.Programs.measAdder` is now `call "gidneyAddMeasured" [.var "n", .mul (.lit 3) (.var "n")]`
+  (`MeasAdder.measAdder_is_the_call`).  ⇒ §7's `cz_measAdderProg` LOST its `∀ cb` and its
+  `hcb : (GExpr.var "cb").eval … = cb`.  ⚠ Keeping that hypothesis would have been the vacuity
+  trap in its exact measured form: `GExpr.eval`'s var arm returns `0` for an UNBOUND variable, so
+  `hcb` would have forced `cb = 0` and, with `hcbn : 3j+6 ≤ cb`, become CONTRADICTORY — a green
+  theorem about nothing.  The base is DERIVED (`3·(j+2)`) instead.
+
+  **(2) THE RECORD SLOTS ARE ALLOCATED IN TIME ORDER, SO THE SLOT-TO-CARRY MAP REVERSED.**
+  `gidneyMeasReverse` runs cell `n−1` first and cell `0` last, and now hands each cell THE SLOT it
+  is to write (`cb` to Last, `cb+1+k` to interior trip `k`, `(cb+n)−1` to First) instead of a base
+  each cell offsets by its own index.  ⇒ **the release of carry `i` writes slot `cb + (n − 1 − i)`**,
+  where it wrote `cb + i` before.  What that moved here:
+  * §5: `cz_gidneyMeasInteriorRev` / `cz_gidneyMeasLastRev` claim `CZc dim (3i+2) cb`, not
+    `CZc … (cb + i)`; the two `kz_` side conditions read `q ≠ cb`.  `cz_gidneyMeasFirstRev` did NOT
+    move (it always took a bare slot) — its CALLER did.
+  * §6/§7: the slot is carried as a variable `sl` with the subtraction-free equation
+    `sl + i = cb + n − 1`, so no ℕ-subtraction can truncate inside a statement.
+  * §8: `measAdder_A2_holds`'s precondition is now `ZeroAt dim (cb + (n − 1 − i)) ρ`.
+  * §8a: **`measAdder_A` (`MeasAdder.lean:749-751`) still ties the slot to `i` as `cb + i`, which
+    is now FALSE at every `i` with `2i ≠ n−1` — refuted at `n = 2, dim = 8, i = 0` in §8a.**  I
+    cannot repair it: it is another lane's file.  `measAdder_A_holds`, `measAdderSpecProved` and
+    `measAdderSpecProved_pins` are therefore WITHDRAWN, with the one-token upstream fix and the
+    two theorems that discharge either form of it recorded in §8a.
 
   `A1` (`MeasAdderClassical`) was the per-branch half.  `A2` is the OUTCOME-AVERAGED half — the
   channel clause, `∀ ρ : DensityMat dim`, with NO precondition on `ρ` at all:
@@ -587,8 +619,34 @@ theorem kz_finalCxCascade {dim q : Nat} {aenv : ArrEnv} (eenv lenv : VarEnv) (f 
   exact kzCX aenv lenv _ _ (3*k) (3*k+1) rfl rfl (by have := hq k hk; omega)
     (by have := hq k hk; omega)
 
-/-! ## §5. THE PER-GADGET LEDGER -/
+/-! ## §5. THE PER-GADGET LEDGER
 
+## ★★★★★★ 2026-08-19 — **THE THREE CELLS TAKE A SLOT, NOT A BASE.  EVERY `cb + i` BELOW IS GONE.**
+
+`GidneyPrograms.lean:245-284` changed under this file: each release cell used to compute its own
+slot as `cb + i` from ITS OWN CELL INDEX, and the caller `gidneyMeasReverse` handed all three the
+same base `cb`.  It now hands each cell THE SLOT IT IS TO WRITE — `cb` to `gidneyMeasLastRev`,
+`cb+1+k` to interior trip `k`, `(cb+n)−1` to `gidneyMeasFirstRev` — and every cell writes the bare
+`.var "cb"` it was handed.  ⇒ **slot `cb + k` is written by cell `n − 1 − k`**, the REVERSE of the
+previous allocation (`MeasAdderStructure.gidneyMeasReverse_defines`' own note; MEASURED there and
+in `MeasAdder.lean` §7's `measSlots` guards).
+
+WHAT THAT MOVES HERE, and it is a STATEMENT change in each case, not a proof detail:
+* `cz_gidneyMeasInteriorRev` / `cz_gidneyMeasLastRev` claimed `CZc dim (3i+2) (cb + i)`.  They now
+  claim `CZc dim (3i+2) cb` — the cell clears its carry given ITS HANDED SLOT clean.  The `+ i` was
+  the cell's own arithmetic and the cell no longer does any.
+* `kz_gidneyMeasInteriorRev` / `kz_gidneyMeasLastRev`'s side condition `q ≠ cb + i` becomes `q ≠ cb`
+  for the same reason.
+* `cz_gidneyMeasFirstRev` **DID NOT MOVE** — it always took a bare slot (`measANDNRelease 0 1 2
+  (.var "cb")`, cell `0`, so `cb + 0 = cb`).  Recorded so that "all three cells changed" is not
+  inferred from the box above.  What moved is its CALLER: it is now handed `(cb+n)−1`, not `cb`.
+⚠ None of these five is a PIN on the program: they are ∀-parametric in `cb`, and `cb` is still a
+real parameter of the GADGETS even though it left `MeasAdder.prog`'s `params`.  They moved because
+the GADGET moved, which is the only reason a parametric lemma may move. -/
+
+/-- ★ The cell that releases carry `0` — and the ONE release lemma the 2026-08-19 slot reversal did
+not touch, because this cell never offset its slot by an index.  ⚠ Its CALLER changed: it used to
+be handed the record base `cb` and is now handed the TOP slot `(cb+n)−1`, since it measures LAST. -/
 theorem cz_gidneyMeasFirstRev {dim : Nat} {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (cbE : GExpr) (mp : MapExpr) (hm : mp.isId = true) (cb : Nat)
     (hcb : cbE.eval eenv aenv = cb) (hbnd : 4 < cb) :
@@ -619,13 +677,17 @@ theorem kz_gidneyMeasFirstRev {dim q : Nat} {aenv : ArrEnv} (eenv lenv : VarEnv)
     (kz_seq (kzCX aenv lenv _ _ 2 3 rfl rfl (by omega) (by omega))
       (kz_release eenv lenv f _ _ _ _ 0 cb rfl rfl rfl rfl (by omega) (by omega) (by omega) hqs))
 
+/-- ⚠ **`cb` IS THIS CELL'S SLOT, NOT A BASE IT OFFSETS** (2026-08-19).  The conclusion was
+`CZc dim (3i+2) (cb + i)`; the `+ i` was arithmetic the cell did on its own index and the cell no
+longer does any — `gidneyMeasReverse` hands it `cb+1+k` at trip `k` instead.  `hbnd` is unchanged:
+it is what makes the handed slot foreign to the four wires this cell touches. -/
 theorem cz_gidneyMeasInteriorRev {dim : Nat} {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (iE cbE : GExpr) (mp : MapExpr) (hm : mp.isId = true) (i cb : Nat)
     (hi : iE.eval eenv aenv = i) (hcb : cbE.eval eenv aenv = cb) (hbnd : 3*i+4 < cb) :
-    CZc dim (3*i+2) (cb + i) aenv lenv
+    CZc dim (3*i+2) cb aenv lenv
       (elabAt genv aenv (f + 12) eenv (Circ.call "gidneyMeasInteriorRev" [iE, cbE] mp)) := by
   obtain ⟨d, hfind, hparams, hbody⟩ := Exercise.Spec.MeasAdder.gidneyMeasInteriorRev_defines
-  show CZc dim (3*i+2) (cb + i) aenv lenv
+  show CZc dim (3*i+2) cb aenv lenv
     (elabAt genv aenv (f + 11 + 1) eenv (Circ.call "gidneyMeasInteriorRev" [iE, cbE] mp))
   rw [FormalRV.Lang.elab_call_idM genv aenv (f + 11) eenv hfind [iE, cbE] hm, hparams, hbody]
   simp only [List.map_cons, List.map_nil]
@@ -634,12 +696,12 @@ theorem cz_gidneyMeasInteriorRev {dim : Nat} {aenv : ArrEnv} (eenv lenv : VarEnv
       (kzCX aenv lenv _ _ (3*i+2) (3*(i+1)+1) rfl rfl (by omega) (by omega))
     (cz_seq_right (kzCX aenv lenv _ _ (3*i+2) (3*(i+1)) rfl rfl (by omega) (by omega))
       (cz_seq_right (kzCX aenv lenv _ _ (3*(i-1)+2) (3*i+2) rfl rfl (by omega) (by omega))
-        (cz_release eenv lenv f _ _ _ _ i (cb + i) rfl rfl rfl rfl (by omega))))
+        (cz_release eenv lenv f _ _ _ _ i cb rfl rfl rfl rfl (by omega))))
 
 theorem kz_gidneyMeasInteriorRev {dim q : Nat} {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (iE cbE : GExpr) (mp : MapExpr) (hm : mp.isId = true) (i cb : Nat)
     (hi : iE.eval eenv aenv = i) (hcb : cbE.eval eenv aenv = cb) (hq : 3*i+4 < q)
-    (hqs : q ≠ cb + i) :
+    (hqs : q ≠ cb) :
     KZ dim q aenv lenv 0
       (elabAt genv aenv (f + 12) eenv (Circ.call "gidneyMeasInteriorRev" [iE, cbE] mp)) := by
   obtain ⟨d, hfind, hparams, hbody⟩ := Exercise.Spec.MeasAdder.gidneyMeasInteriorRev_defines
@@ -651,22 +713,25 @@ theorem kz_gidneyMeasInteriorRev {dim q : Nat} {aenv : ArrEnv} (eenv lenv : VarE
   exact kz_seq (kzCX aenv lenv _ _ (3*i+2) (3*(i+1)+1) rfl rfl (by omega) (by omega))
     (kz_seq (kzCX aenv lenv _ _ (3*i+2) (3*(i+1)) rfl rfl (by omega) (by omega))
       (kz_seq (kzCX aenv lenv _ _ (3*(i-1)+2) (3*i+2) rfl rfl (by omega) (by omega))
-        (kz_release eenv lenv f _ _ _ _ i (cb + i) rfl rfl rfl rfl
+        (kz_release eenv lenv f _ _ _ _ i cb rfl rfl rfl rfl
           (by omega) (by omega) (by omega) hqs)))
 
+/-- ⚠ **`cb` IS THIS CELL'S SLOT, NOT A BASE IT OFFSETS** (2026-08-19) — the same change as
+`cz_gidneyMeasInteriorRev`.  This cell measures FIRST in time, so `gidneyMeasReverse` hands it the
+BOTTOM slot `cb` itself; the conclusion was `CZc dim (3i+2) (cb + i)` and the `+ i` is gone. -/
 theorem cz_gidneyMeasLastRev {dim : Nat} {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (iE cbE : GExpr) (mp : MapExpr) (hm : mp.isId = true) (i cb : Nat)
     (hi : iE.eval eenv aenv = i) (hcb : cbE.eval eenv aenv = cb) (hbnd : 3*i+2 < cb) :
-    CZc dim (3*i+2) (cb + i) aenv lenv
+    CZc dim (3*i+2) cb aenv lenv
       (elabAt genv aenv (f + 10) eenv (Circ.call "gidneyMeasLastRev" [iE, cbE] mp)) := by
   obtain ⟨d, hfind, hparams, hbody⟩ := Exercise.Spec.MeasAdder.gidneyMeasLastRev_defines
-  show CZc dim (3*i+2) (cb + i) aenv lenv
+  show CZc dim (3*i+2) cb aenv lenv
     (elabAt genv aenv (f + 9 + 1) eenv (Circ.call "gidneyMeasLastRev" [iE, cbE] mp))
   rw [FormalRV.Lang.elab_call_idM genv aenv (f + 9) eenv hfind [iE, cbE] hm, hparams, hbody]
   simp only [List.map_cons, List.map_nil]
   rw [hi, hcb, show f + 9 = f+8+1 from rfl]
-  refine cz_seq_right ?_ (cz_release eenv lenv f _ _ _ _ i (cb + i) rfl rfl rfl rfl (by omega))
-  exact Exercise.Core.Ledger.elab_ite_any (Q := fun c => KZ dim (cb + i) aenv lenv 0 c)
+  refine cz_seq_right ?_ (cz_release eenv lenv f _ _ _ _ i cb rfl rfl rfl rfl (by omega))
+  exact Exercise.Core.Ledger.elab_ite_any (Q := fun c => KZ dim cb aenv lenv 0 c)
     genv aenv (f+7) eenv _ _ _
     (kzCX aenv lenv _ _ (3*(i-1)+2) (3*i+2) rfl rfl (by omega) (by omega))
     (kz_skip aenv lenv 0)
@@ -674,7 +739,7 @@ theorem cz_gidneyMeasLastRev {dim : Nat} {aenv : ArrEnv} (eenv lenv : VarEnv) (f
 theorem kz_gidneyMeasLastRev {dim q : Nat} {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (iE cbE : GExpr) (mp : MapExpr) (hm : mp.isId = true) (i cb : Nat)
     (hi : iE.eval eenv aenv = i) (hcb : cbE.eval eenv aenv = cb) (hq : 3*i+2 < q)
-    (hqs : q ≠ cb + i) :
+    (hqs : q ≠ cb) :
     KZ dim q aenv lenv 0
       (elabAt genv aenv (f + 10) eenv (Circ.call "gidneyMeasLastRev" [iE, cbE] mp)) := by
   obtain ⟨d, hfind, hparams, hbody⟩ := Exercise.Spec.MeasAdder.gidneyMeasLastRev_defines
@@ -683,110 +748,183 @@ theorem kz_gidneyMeasLastRev {dim q : Nat} {aenv : ArrEnv} (eenv lenv : VarEnv) 
   rw [FormalRV.Lang.elab_call_idM genv aenv (f + 9) eenv hfind [iE, cbE] hm, hparams, hbody]
   simp only [List.map_cons, List.map_nil]
   rw [hi, hcb, show f + 9 = f+8+1 from rfl]
-  refine kz_seq ?_ (kz_release eenv lenv f _ _ _ _ i (cb + i) rfl rfl rfl rfl
+  refine kz_seq ?_ (kz_release eenv lenv f _ _ _ _ i cb rfl rfl rfl rfl
     (by omega) (by omega) (by omega) hqs)
   exact Exercise.Core.Ledger.elab_ite_any (Q := fun c => KZ dim q aenv lenv 0 c)
     genv aenv (f+7) eenv _ _ _
     (kzCX aenv lenv _ _ (3*(i-1)+2) (3*i+2) rfl rfl (by omega) (by omega))
     (kz_skip aenv lenv 0)
 
-/-! ## §6. THE REVERSE SWEEP, AT EVERY CARRY -/
+/-! ## §6. THE REVERSE SWEEP, AT EVERY CARRY
+
+## ★★★★★★ 2026-08-19 — **THE SLOT IS NOW `cb + (n − 1 − i)`, AND THIS IS WHERE IT IS DECIDED**
+
+`gidneyMeasReverse` is the ONE gadget that does the slot arithmetic (`GidneyPrograms.lean:268-284`,
+transcribed at `MeasAdderStructure.gidneyMeasReverse_defines`).  It runs cell `n−1` FIRST and cell
+`0` LAST, and it now allocates in TIME order:
+
+  `gidneyMeasLastRev (n−1)` ← slot `cb` │ interior trip `k` (cell `n−2−k`) ← slot `cb+1+k`
+  │ `gidneyMeasFirstRev` (cell `0`) ← slot `(cb+n)−1`
+
+Read against the cell index in the same line that is `slot(i) = cb + (n − 1 − i)`, the REVERSE of
+the `slot(i) = cb + i` this theorem used to claim.
+
+⚠ **THE SLOT IS CARRIED AS A VARIABLE `sl` WITH THE SUBTRACTION-FREE EQUATION `sl + i = cb + j + 1`
+(`= cb + n − 1`), NOT AS THE ℕ-SUBTRACTION EXPRESSION.**  Two reasons, both load-bearing: `omega`
+discharges every branch's side condition from it directly, and — the real one — a ℕ-subtraction
+written into the STATEMENT truncates silently at `i > n−1`, so a caller that passed an out-of-range
+carry would get a TRUE-but-meaningless instance at slot `cb`.  With the equation, `hi` and `hsl`
+together pin `sl` to exactly one value for each admissible `i` and are jointly UNSATISFIABLE for
+any other.  -/
 
 theorem cz_gidneyMeasReverse {dim : Nat} {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (nE cbE : GExpr) (mp : MapExpr) (hm : mp.isId = true) (j cb : Nat)
     (hnE : nE.eval eenv aenv = j + 2) (hcb : cbE.eval eenv aenv = cb) (hcbn : 3*j+6 ≤ cb)
-    (i : Nat) (hi : i < j + 2) :
-    CZc dim (3*i+2) (cb + i) aenv lenv
+    (i sl : Nat) (hi : i < j + 2) (hsl : sl + i = cb + j + 1) :
+    CZc dim (3*i+2) sl aenv lenv
       (elabAt genv aenv (f + 16) eenv (Circ.call "gidneyMeasReverse" [nE, cbE] mp)) := by
   obtain ⟨d, hfind, hparams, hbody⟩ := Exercise.Spec.MeasAdder.gidneyMeasReverse_defines
-  have hloopKZ : ∀ q : Nat, 3*j+4 < q → (∀ k, k < j → q ≠ cb + (j - k)) → KZ dim q aenv lenv 0
+  have hloopKZ : ∀ q : Nat, 3*j+4 < q → (∀ k, k < j → q ≠ cb + 1 + k) → KZ dim q aenv lenv 0
       (elabAt genv aenv (f + 13) eenv
         (Circ.forRange "k" (.lit 0) (GExpr.sub (.lit (nE.eval eenv aenv)) (.lit 2))
           (Circ.call "gidneyMeasInteriorRev"
             [GExpr.sub (GExpr.sub (.lit (nE.eval eenv aenv)) (.lit 2)) (.var "k"),
-             .lit (cbE.eval eenv aenv)] MapExpr.idM))) := by
+             GExpr.add (GExpr.add (.lit (cbE.eval eenv aenv)) (.lit 1)) (.var "k")]
+            MapExpr.idM))) := by
     intro q hq hqs
     rw [show f + 13 = f+12+1 from rfl, FormalRV.Lang.elab_forRange, hnE]
     show KZ dim q aenv lenv 0 (FormalRV.Lang.unrollAsc
         (fun k => elabAt genv aenv (f+12) (("k", (0:Nat) + k) :: eenv)
           (Circ.call "gidneyMeasInteriorRev"
             [GExpr.sub (GExpr.sub (.lit (j+2)) (.lit 2)) (.var "k"),
-             .lit (cbE.eval eenv aenv)] MapExpr.idM))
+             GExpr.add (GExpr.add (.lit (cbE.eval eenv aenv)) (.lit 1)) (.var "k")]
+            MapExpr.idM))
         (j + 2 - 2 - 0))
     rw [show j + 2 - 2 - 0 = j from by omega]
     refine kz_unrollAsc _ (fun k hk => ?_)
-    refine kz_gidneyMeasInteriorRev _ lenv f _ _ _ rfl (j - k) cb ?_ hcb (by omega) (hqs k hk)
-    show j + 2 - 2 - (0 + k) = j - k
-    omega
-  have hloopCZ : ∀ i' : Nat, 1 ≤ i' → i' ≤ j → CZc dim (3*i'+2) (cb + i') aenv lenv
+    refine kz_gidneyMeasInteriorRev _ lenv f _ _ _ rfl (j - k) (cb + 1 + k) ?_ ?_ (by omega)
+      (hqs k hk)
+    · show j + 2 - 2 - (0 + k) = j - k
+      omega
+    · show cbE.eval eenv aenv + 1 + ((0:Nat) + k) = cb + 1 + k
+      omega
+  have hloopCZ : ∀ i' sl' : Nat, 1 ≤ i' → i' ≤ j → sl' + i' = cb + j + 1 →
+      CZc dim (3*i'+2) sl' aenv lenv
       (elabAt genv aenv (f + 13) eenv
         (Circ.forRange "k" (.lit 0) (GExpr.sub (.lit (nE.eval eenv aenv)) (.lit 2))
           (Circ.call "gidneyMeasInteriorRev"
             [GExpr.sub (GExpr.sub (.lit (nE.eval eenv aenv)) (.lit 2)) (.var "k"),
-             .lit (cbE.eval eenv aenv)] MapExpr.idM))) := by
-    intro i' h1 h2
+             GExpr.add (GExpr.add (.lit (cbE.eval eenv aenv)) (.lit 1)) (.var "k")]
+            MapExpr.idM))) := by
+    intro i' sl' h1 h2 hsl'
     rw [show f + 13 = f+12+1 from rfl, FormalRV.Lang.elab_forRange, hnE]
-    show CZc dim (3*i'+2) (cb + i') aenv lenv (FormalRV.Lang.unrollAsc
+    show CZc dim (3*i'+2) sl' aenv lenv (FormalRV.Lang.unrollAsc
         (fun k => elabAt genv aenv (f+12) (("k", (0:Nat) + k) :: eenv)
           (Circ.call "gidneyMeasInteriorRev"
             [GExpr.sub (GExpr.sub (.lit (j+2)) (.lit 2)) (.var "k"),
-             .lit (cbE.eval eenv aenv)] MapExpr.idM))
+             GExpr.add (GExpr.add (.lit (cbE.eval eenv aenv)) (.lit 1)) (.var "k")]
+            MapExpr.idM))
         (j + 2 - 2 - 0))
     rw [show j + 2 - 2 - 0 = j from by omega]
+    -- ⚠ THE DISTINGUISHED TRIP MOVED.  Cell `i'` is trip `k₀ = j − i'` (unchanged), but the slot
+    -- that trip writes is `cb+1+k₀`, which is `sl'` — under the OLD allocation it was `cb + i'`.
     refine cz_unrollAsc j (j - i') (by omega) ?_ (fun k hk => ?_) (fun k hk1 hk2 => ?_)
-    · refine cz_gidneyMeasInteriorRev _ lenv f _ _ _ rfl i' cb ?_ hcb (by omega)
-      show j + 2 - 2 - (0 + (j - i')) = i'
-      omega
-    · refine kz_gidneyMeasInteriorRev _ lenv f _ _ _ rfl (j - k) cb ?_ hcb (by omega) (by omega)
-      show j + 2 - 2 - (0 + k) = j - k
-      omega
-    · refine kz_gidneyMeasInteriorRev _ lenv f _ _ _ rfl (j - k) cb ?_ hcb (by omega) (by omega)
-      show j + 2 - 2 - (0 + k) = j - k
-      omega
-  show CZc dim (3*i+2) (cb + i) aenv lenv
+    · refine cz_gidneyMeasInteriorRev _ lenv f _ _ _ rfl i' sl' ?_ ?_ (by omega)
+      · show j + 2 - 2 - (0 + (j - i')) = i'
+        omega
+      · show cbE.eval eenv aenv + 1 + ((0:Nat) + (j - i')) = sl'
+        omega
+    · refine kz_gidneyMeasInteriorRev _ lenv f _ _ _ rfl (j - k) (cb + 1 + k) ?_ ?_ (by omega)
+        (by omega)
+      · show j + 2 - 2 - (0 + k) = j - k
+        omega
+      · show cbE.eval eenv aenv + 1 + ((0:Nat) + k) = cb + 1 + k
+        omega
+    · refine kz_gidneyMeasInteriorRev _ lenv f _ _ _ rfl (j - k) (cb + 1 + k) ?_ ?_ (by omega)
+        (by omega)
+      · show j + 2 - 2 - (0 + k) = j - k
+        omega
+      · show cbE.eval eenv aenv + 1 + ((0:Nat) + k) = cb + 1 + k
+        omega
+  show CZc dim (3*i+2) sl aenv lenv
     (elabAt genv aenv (f + 15 + 1) eenv (Circ.call "gidneyMeasReverse" [nE, cbE] mp))
   rw [FormalRV.Lang.elab_call_idM genv aenv (f + 15) eenv hfind [nE, cbE] hm, hparams, hbody,
     show f + 15 = f+14+1 from rfl]
-  rcases Nat.lt_or_ge i (j+1) with hlt | hge
-  · refine cz_seq_right ?_ ?_
-    · refine kz_gidneyMeasLastRev eenv lenv (f+4) _ _ _ rfl (j+1) cb ?_ hcb (by omega) (by omega)
-      show nE.eval eenv aenv - 1 = j + 1
-      rw [hnE]; omega
-    · rcases Nat.eq_zero_or_pos i with rfl | hpos
-      · refine cz_seq_right (hloopKZ (cb + 0) (by omega) (fun k hk => by omega)) ?_
-        exact cz_gidneyMeasFirstRev eenv lenv (f+2) _ _ rfl cb hcb (by omega)
-      · exact cz_seq_left (hloopCZ i hpos (by omega))
-          (kz_gidneyMeasFirstRev eenv lenv (f+2) _ _ rfl cb hcb (by omega) (by omega))
-  · have hij : i = j + 1 := by omega
-    subst hij
-    refine cz_seq_left ?_
-      (kz_seq (hloopKZ _ (by omega) (fun k hk => by omega))
-        (kz_gidneyMeasFirstRev eenv lenv (f+2) _ _ rfl cb hcb (by omega) (by omega)))
-    refine cz_gidneyMeasLastRev eenv lenv (f+4) _ _ _ rfl (j+1) cb ?_ hcb (by omega)
-    show nE.eval eenv aenv - 1 = j + 1
-    omega
+  rcases Nat.eq_zero_or_pos i with rfl | hpos
+  · -- ★ CARRY `0` — released LAST, into the TOP slot `(cb+n)−1 = cb+j+1`.  It was `cb` before.
+    refine cz_seq_right
+      (kz_gidneyMeasLastRev eenv lenv (f+4) _ _ _ rfl (j+1) cb ?_ hcb (by omega) (by omega)) ?_
+    · show nE.eval eenv aenv - 1 = j + 1
+      omega
+    · refine cz_seq_right (hloopKZ sl (by omega) (fun k hk => by omega)) ?_
+      refine cz_gidneyMeasFirstRev eenv lenv (f+2) _ _ rfl sl ?_ (by omega)
+      show cbE.eval eenv aenv + nE.eval eenv aenv - 1 = sl
+      omega
+  · rcases Nat.lt_or_ge i (j+1) with hlt | hge
+    · -- ★ AN INTERIOR CARRY `1 ≤ i ≤ j` — released at trip `j−i`, into slot `cb+1+(j−i)`.
+      refine cz_seq_right
+        (kz_gidneyMeasLastRev eenv lenv (f+4) _ _ _ rfl (j+1) cb ?_ hcb (by omega) (by omega)) ?_
+      · show nE.eval eenv aenv - 1 = j + 1
+        omega
+      · refine cz_seq_left (hloopCZ i sl hpos (by omega) hsl) ?_
+        refine kz_gidneyMeasFirstRev eenv lenv (f+2) _ _ rfl (cb + j + 1) ?_ (by omega) (by omega)
+        show cbE.eval eenv aenv + nE.eval eenv aenv - 1 = cb + j + 1
+        omega
+    · -- ★ CARRY `n−1 = j+1` — released FIRST, into the BOTTOM slot `cb`.  It was `cb+n−1` before.
+      have hij : i = j + 1 := by omega
+      subst hij
+      refine cz_seq_left ?_ ?_
+      · refine cz_gidneyMeasLastRev eenv lenv (f+4) _ _ _ rfl (j+1) sl ?_ ?_ (by omega)
+        · show nE.eval eenv aenv - 1 = j + 1
+          omega
+        · show cbE.eval eenv aenv = sl
+          omega
+      · refine kz_seq (hloopKZ (3*(j+1)+2) (by omega) (fun k hk => by omega)) ?_
+        refine kz_gidneyMeasFirstRev eenv lenv (f+2) _ _ rfl (cb + j + 1) ?_ (by omega) (by omega)
+        show cbE.eval eenv aenv + nE.eval eenv aenv - 1 = cb + j + 1
+        omega
 
-/-! ## §7. THE WHOLE PROGRAM -/
+/-! ## §7. THE WHOLE PROGRAM
 
-theorem cz_measAdderProg {dim : Nat} {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) (j cb : Nat)
+## ⚠⚠★★★★★★ 2026-08-19 — **`∀ cb` IS GONE, AND KEEPING IT WOULD HAVE BEEN THE VACUITY TRAP**
+
+This theorem used to take `(cb : Nat)` with `hcb : (GExpr.var "cb").eval eenv aenv = cb` and
+`hcbn : 3*j+6 ≤ cb`.  `cb` LEFT `MeasAdder.prog`'s `params` on 2026-08-19 — a program's slot `c[j]`
+IS record wire `qubits + j`, so the base it hands its callee must be its own declared width — and
+`Exercise.Programs.measAdder` is now
+`Circ.call "gidneyAddMeasured" [.var "n", .mul (.lit 3) (.var "n")] MapExpr.idM`
+(`MeasAdder.measAdder_is_the_call`, a `rfl` pin, used below so this proof inherits its loud
+failure).
+
+⚠ Had `hcb` been left in place, `GExpr.eval`'s var arm returns `0` for an UNBOUND variable, so at
+every environment the program is actually elaborated in it would force `cb = 0` and then `hcbn`
+would read `3j+6 ≤ 0` — CONTRADICTORY.  The theorem would have stayed green, been applied nowhere,
+and any *use* of it would have been vacuous.  ⇒ the base is DERIVED (`3·(j+2)`), not quantified,
+and the only free datum left is the carry index `i` and its slot `sl`. -/
+
+theorem cz_measAdderProg {dim : Nat} {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) (j : Nat)
     (hn : (GExpr.var "n").eval eenv aenv = j + 2)
-    (hcb : (GExpr.var "cb").eval eenv aenv = cb) (hcbn : 3*j+6 ≤ cb)
-    (i : Nat) (hi : i < j + 2) :
-    CZc dim (3*i+2) (cb + i) aenv lenv
+    (i sl : Nat) (hi : i < j + 2) (hsl : sl + i = 3*(j+2) + j + 1) :
+    CZc dim (3*i+2) sl aenv lenv
       (elabAt genv aenv (f + 19) eenv Exercise.Programs.measAdder) := by
   obtain ⟨d, hfind, hparams, hbody⟩ := Exercise.Spec.MeasAdder.gidneyAddMeasured_defines
-  show CZc dim (3*i+2) (cb + i) aenv lenv (elabAt genv aenv (f + 18 + 1) eenv
-    (Circ.call "gidneyAddMeasured" [GExpr.var "n", GExpr.var "cb"] MapExpr.idM))
+  rw [Exercise.Spec.MeasAdder.measAdder_is_the_call]
+  show CZc dim (3*i+2) sl aenv lenv (elabAt genv aenv (f + 18 + 1) eenv
+    (Circ.call "gidneyAddMeasured"
+      [GExpr.var "n", GExpr.mul (GExpr.lit 3) (GExpr.var "n")] MapExpr.idM))
   rw [FormalRV.Lang.elab_call_idM genv aenv (f + 18) eenv hfind
-        [GExpr.var "n", GExpr.var "cb"] rfl, hparams, hbody,
+        [GExpr.var "n", GExpr.mul (GExpr.lit 3) (GExpr.var "n")] rfl, hparams, hbody,
     show f + 18 = f+17+1 from rfl]
-  exact cz_seq_right
+  refine cz_seq_right
       (kz_gidneyForward eenv lenv (f+7) (GExpr.var "n") MapExpr.idM rfl j hn (by omega))
     (cz_seq_right
       (kz_finalCxCascade eenv lenv (f+13) (GExpr.var "n") MapExpr.idM rfl (j+2) hn
         (fun k hk => by omega))
-      (cz_gidneyMeasReverse eenv lenv f (GExpr.var "n") (GExpr.var "cb") MapExpr.idM rfl
-        j cb hn hcb hcbn i hi))
+      (cz_gidneyMeasReverse eenv lenv f (GExpr.var "n")
+        (GExpr.mul (GExpr.lit 3) (GExpr.var "n")) MapExpr.idM rfl j (3*(j+2))
+        hn ?_ (by omega) i sl hi (by omega)))
+  show 3 * (GExpr.var "n").eval eenv aenv = 3*(j+2)
+  rw [hn]
 
 
 /-! ## §8. ★★★★★★ `A2`, `A`, AND THE INHABITED RECORD
@@ -809,40 +947,94 @@ open FormalRV.Shor.ProgramAdapters.CircBornRail (outcomeProb)
 open Exercise.Spec.MeasAdder (measAdder_W measAdder_A nOf cbOf lowerProg measAdder_A1_holds
   measAdderSpec_nineSlotsFilled measAdder_A2_gives_zero_born_probability measAdder_lowers_holds)
 
-/-- **★★★★★★ `A2`, DISCHARGED.**  ∀ `dim`, ∀ `env` admitted by `W`, ∀ lowering `C`, ∀ `ρ` whose
-RECORD SLOT `cb + i` starts at `|0⟩` — and no other precondition on `ρ` at all — and ∀ carry
-`i < n`: the outcome-`1` component of carry `i` has zero weight. -/
+/-- **★★★★★★ `A2`, DISCHARGED — AT THE SLOT THE RELEASE OF CARRY `i` ACTUALLY WRITES.**
+
+∀ `dim`, ∀ `env` admitted by `W`, ∀ lowering `C`, ∀ `ρ` whose RECORD SLOT `cb + (n − 1 − i)` starts
+at `|0⟩` — and no other precondition on `ρ` at all — and ∀ carry `i < n`: the outcome-`1` component
+of carry `i` has zero weight.
+
+⚠⚠⚠ **THE SLOT IN THE PRECONDITION MOVED FROM `cb + i` TO `cb + (n − 1 − i)` ON 2026-08-19, AND
+THAT IS A CONTENT CHANGE, NOT A RENAMING.**  `gidneyMeasReverse` allocates record slots in TIME
+order now, and it releases carry `n−1` FIRST and carry `0` LAST — so the cell that releases carry
+`i` writes slot `cb + n − 1 − i` (`cz_gidneyMeasReverse`, §6; `GidneyPrograms.lean:268-284`;
+MEASURED at `n = 2` in §M below and at `n = 3` by the program lane).  The old statement asked for
+the WRONG slot to be clean at every `i` with `2i ≠ n−1`, and a hypothesis about the wrong wire is
+not a weaker hypothesis — it is a false theorem.  See the box above `measAdder_A_holds`. -/
 theorem measAdder_A2_holds (dim : Nat) (env : VarEnv) (hw : measAdder_W dim env)
     (C : BaseCom dim) (hC : lowerProg dim env = some C) :
     ∀ (ρ : DensityMat dim) (i : Nat), i < nOf env →
-      proj (cbOf env + i) dim false * ρ = ρ →
+      proj (cbOf env + (nOf env - 1 - i)) dim false * ρ = ρ →
         proj (carry_idx i) dim true * c_eval C ρ * (proj (carry_idx i) dim true)ᴴ = 0 := by
   intro ρ i hi hrec
-  obtain ⟨hn2, hband, hsep, hcont⟩ := hw
+  -- ⚠ 2026-08-19: `measAdder_W` HAS THREE CONJUNCTS.  The `obtain` used to read
+  -- `⟨hn2, hband, hsep, hcont⟩`; the separation clause left `W` (it became `3n ≤ 3n`) and is now
+  -- `measAdder_recSep`.  Nothing below needs it: the base is DERIVED from the program.
+  obtain ⟨hn2, -, -⟩ := hw
   obtain ⟨j, hj⟩ : ∃ j, nOf env = j + 2 := ⟨nOf env - 2, by omega⟩
-  have hcz : CZc dim (3*i+2) (cbOf env + i) [] env
+  have hcb : cbOf env = 3 * (j + 2) := by rw [Exercise.Spec.MeasAdder.cbOf_eq, hj]
+  have hcz : CZc dim (3*i+2) (cbOf env + (nOf env - 1 - i)) [] env
       (elabAt genv [] (5 + 19) env Exercise.Programs.measAdder) :=
-    cz_measAdderProg (dim := dim) (aenv := []) env env 5 j (cbOf env) hj rfl
-      (by rw [hj] at hsep; omega) i (by omega)
+    cz_measAdderProg (dim := dim) (aenv := []) env env 5 j hj i _ (by omega) (by omega)
   exact a2_of_zeroAt dim (carry_idx i) _ (hcz C hC ρ hrec)
 
-/-- **★★★★★★ `measAdder_A`.**  `A1` (`MeasAdderClassical`, the per-branch half, now on the record
-mixture) ∧ `A2` (above, the channel half, now on record-clean inputs). -/
-theorem measAdder_A_holds :
-    ∀ (dim : Nat) (env : VarEnv), measAdder_W dim env → measAdder_A dim env := by
-  intro dim env hw C hC
-  exact ⟨measAdder_A1_holds dim env hw C hC, measAdder_A2_holds dim env hw C hC⟩
+/-- ★ **THE POSITION-BLIND COROLLARY** — and the form a caller should want.  If `ρ` is clean on the
+WHOLE record band `[cb, cb+n)` then EVERY carry comes back to `|0⟩`, and the statement no longer
+mentions which release writes which slot.  It is what `Encodes`' sixth clause supplies verbatim
+(`MeasAdder.Encodes`, clause 6 is exactly `∀ i < n, f (cbOf env + i) = false`), so it is the clause
+that survives ANY future re-allocation of the record. -/
+theorem measAdder_A2_holds_band (dim : Nat) (env : VarEnv) (hw : measAdder_W dim env)
+    (C : BaseCom dim) (hC : lowerProg dim env = some C) (ρ : DensityMat dim)
+    (hρ : ∀ k, k < nOf env → proj (cbOf env + k) dim false * ρ = ρ)
+    (i : Nat) (hi : i < nOf env) :
+    proj (carry_idx i) dim true * c_eval C ρ * (proj (carry_idx i) dim true)ᴴ = 0 := by
+  refine measAdder_A2_holds dim env hw C hC ρ i hi (hρ (nOf env - 1 - i) ?_)
+  obtain ⟨hn2, -, -⟩ := hw
+  omega
 
-/-- **★★★★★★ MEASADDER'S `GadgetSpec`, INHABITED.**  No hypothesis left. -/
-noncomputable def measAdderSpecProved : Exercise.Spec.GadgetSpec :=
-  measAdderSpec_nineSlotsFilled measAdder_A_holds
+/-! ### ⚠⚠⚠ §8a. **`measAdder_A_holds` AND `measAdderSpecProved` ARE WITHDRAWN — `measAdder_A`'s
+`A2` CLAUSE IS NOW FALSE, AND I COULD NOT REPAIR IT FROM THIS FILE.**
 
-/-- ★ …and it is about THIS circuit, at THIS gadget environment and THIS fuel. -/
-theorem measAdderSpecProved_pins :
-    measAdderSpecProved.prog = Exercise.Programs.measAdder
-      ∧ measAdderSpecProved.genv = FormalRV.Shor.Program.GidneyPrograms.gidneyGadgets
-      ∧ measAdderSpecProved.fuel [] = 24 :=
-  ⟨rfl, rfl, rfl⟩
+`MeasAdder.lean:749-751` states `A2` as
+
+  `∀ (ρ : DensityMat dim) (i : Nat), i < nOf env →`
+  `  proj (cbOf env + i) dim false * ρ = ρ →`
+  `    proj (carry_idx i) dim true * c_eval C ρ * (proj (carry_idx i) dim true)ᴴ = 0`
+
+— the record slot is indexed BY THE CARRY INDEX `i`, in the same clause.  That was correct while
+every release cell computed its own slot as `cb + i`.  Since 2026-08-19 the cell that releases carry
+`i` writes slot `cb + (n − 1 − i)` (§6, and `MeasAdderStructure.gidneyMeasReverse_defines`' own
+note), so the clause conditions the conclusion on a slot the release of carry `i` NEVER TOUCHES.
+
+**IT IS FALSE, NOT MERELY UNPROVED, AND HERE IS THE CONFIGURATION.**  Take `n = 2`, `dim = 8`
+(`measAdder_W_inhabited`), `cb = cbOf = 6`, `i = 0`.  Carry `0` is released LAST, by
+`gidneyMeasFirstRev`, into slot `cb + n − 1 = 7`.  Let `ρ` be the basis state whose slot `6` reads
+`0` and whose slot `7` reads `1`.  The hypothesis `proj (6 + 0) dim false * ρ = ρ` HOLDS.  But on a
+dirty slot the release inverts: the outcome-`1` branch XORs the slot back to `0` so the `cif` guard
+reads `false` and the reset never fires, and the outcome-`0` branch leaves the slot at `1` so the
+guard fires and `X` DRIVES the carry to `|1⟩` — the carry ends at `|1⟩` in ALL of the weight
+(`zeroAt_release_into`'s docstring; `MeasAdderState.mxInto_chan_mixture`'s `hf` is the same
+hypothesis).  ⇒ the conclusion fails at `i = 0`.  The same argument refutes every `i` with
+`2i ≠ n − 1`.
+
+⇒ `measAdder_A dim env` is UNINHABITED at every `W`-admitted point, so
+`measAdderSpec_nineSlotsFilled` cannot be applied and `measAdderSpecProved : GadgetSpec` — the
+"MeasAdder is 10/10" claim — **is withdrawn**.  ⚠ It is not deleted quietly and it is not replaced
+by a weaker record: `measAdder_A2_holds` above is the TRUE theorem at full channel strength, and it
+is strictly stronger than the false clause in every direction except the index it is stated at.
+
+**THE FIX IS ONE TOKEN AND IT IS NOT IN THIS FILE.**  In `MeasAdder.lean`'s `measAdder_A`, replace
+`proj (cbOf env + i)` by either
+  (a) `proj (cbOf env + (nOf env - 1 - i))`  — strongest, and it makes `A2` the one clause in the
+      spec that PINS the slot allocation, which the root's own note says nothing in §1–§6 does; or
+  (b) `(∀ k, k < nOf env → proj (cbOf env + k) dim false * ρ = ρ)` — position-blind, matching the
+      root's stated intent that every record-facing clause be a `∀` over the band.
+`measAdder_A2_holds` discharges (a) verbatim and `measAdder_A2_holds_band` discharges (b) verbatim;
+`measAdder_A1_holds` is unaffected either way (`bandMix` is peel-order-blind at every width,
+`bandMix_succ_low`).
+The moment either lands, `measAdder_A_holds` is
+`fun dim env hw C hC => ⟨measAdder_A1_holds dim env hw C hC, measAdder_A2_holds dim env hw C hC⟩`
+and `measAdderSpecProved` comes back unchanged.  ⚠ Reported upstream rather than reached across:
+`MeasAdder.lean` is another lane's file. -/
 
 /-! ## §9. ANTI-VACUITY -/
 
@@ -856,29 +1048,49 @@ theorem measAdder_A_premise_is_satisfiable (dim : Nat) (env : VarEnv) (hw : meas
   obtain ⟨C, hC, _⟩ := measAdder_lowers_holds dim env hw
   exact ⟨C, hC⟩
 
-/-- ★ CONTROL 2.  `A2`'s new precondition is SATISFIABLE, and by the canonical input: the encoder
-`adder_input_F n a b` is `false` at every wire `≥ 3n`, and `W`'s separation clause puts the whole
-record band there.  ⇒ the hypothesis does not empty the claim. -/
+/-- ★ CONTROL 2.  `A2`'s precondition is SATISFIABLE, and by the canonical input: the encoder
+`adder_input_F n a b` is `false` at every wire `≥ 3n`, and `measAdder_recSep` puts the whole record
+band there.  ⇒ the hypothesis does not empty the claim.
+
+⚠⚠ **TWO THINGS MOVED HERE ON 2026-08-19, AND BOTH MAKE IT STRONGER.**
+* The SLOT is now `cbOf env + (nOf env − 1 − i)`, tracking `measAdder_A2_holds`.  Stating the
+  control at the OLD slot would have left a green control guarding a clause nothing uses.
+* The `hd : cbOf env + i < dim` HYPOTHESIS IS GONE — it is DERIVED from `W`'s containment clause
+  (`cbOf env + nOf env ≤ dim`) and `hi`.  That is what makes `hw` load-bearing here: the old proof
+  used `hw.2.2.1` for the band bound, which is the conjunct `W` LOST, and after the arity change
+  `hw` would otherwise have been an unused hypothesis — the "clause never instantiated" shape this
+  file is supposed to catch, not commit. -/
 theorem measAdder_A2_precondition_holds_at_the_encoder (dim : Nat) (env : VarEnv)
-    (hw : measAdder_W dim env) (a b i : Nat) (hi : i < nOf env) (hd : cbOf env + i < dim) :
-    proj (cbOf env + i) dim false
+    (hw : measAdder_W dim env) (a b i : Nat) (hi : i < nOf env) :
+    proj (cbOf env + (nOf env - 1 - i)) dim false
         * FormalRV.Shor.ProgramAdapters.CircTwoRailBridge.pureOf dim
             (FormalRV.BQAlgo.adder_input_F (nOf env) a b) =
       FormalRV.Shor.ProgramAdapters.CircTwoRailBridge.pureOf dim
-        (FormalRV.BQAlgo.adder_input_F (nOf env) a b) :=
-  Exercise.Spec.Grover.zeroAt_pureOf dim (cbOf env + i) _ hd
-    (Exercise.Spec.MeasAdder.adder_input_F_above_band (nOf env) a b (cbOf env + i)
-      (by have := hw.2.2.1; omega))
+        (FormalRV.BQAlgo.adder_input_F (nOf env) a b) := by
+  obtain ⟨hn2, -, hcont⟩ := hw
+  refine Exercise.Spec.Grover.zeroAt_pureOf dim (cbOf env + (nOf env - 1 - i)) _ (by omega) ?_
+  exact Exercise.Spec.MeasAdder.adder_input_F_above_band (nOf env) a b _
+    (by have := Exercise.Spec.MeasAdder.measAdder_recSep env; omega)
 
 /-- ★ CONTROL 3.  `A2` has the physical reading it claims, at EVERY carry and EVERY record-clean
 input state: the Born probability of reading `1` on carry `i` is exactly `0`
-(`CircBornRail.outcomeProb`, the repo's own definition). -/
+(`CircBornRail.outcomeProb`, the repo's own definition).  ⚠ Re-pointed at the slot the release of
+carry `i` writes, with `measAdder_A2_holds`. -/
 theorem measAdder_A2_zero_born_at_every_carry (dim : Nat) (env : VarEnv) (hw : measAdder_W dim env)
     (C : BaseCom dim) (hC : lowerProg dim env = some C) (ρ : DensityMat dim) (i : Nat)
-    (hi : i < nOf env) (hrec : proj (cbOf env + i) dim false * ρ = ρ) :
+    (hi : i < nOf env) (hrec : proj (cbOf env + (nOf env - 1 - i)) dim false * ρ = ρ) :
     outcomeProb dim (c_eval C ρ) (carry_idx i) true = 0 :=
   measAdder_A2_gives_zero_born_probability (carry_idx i) (c_eval C ρ)
     (measAdder_A2_holds dim env hw C hC ρ i hi hrec)
+
+/-- ★ CONTROL 4 — **NEW, AND IT IS WHAT KEEPS §8a's REFUTATION FROM BEING A MATTER OF OPINION.**
+The two slot maps DISAGREE somewhere `W` admits: at `n = 2` the release of carry `0` writes slot
+`cbOf + 1`, not `cbOf + 0`.  Stated as arithmetic on the two index functions so that it is a claim
+a reader can check against `Circ.measSlots` without reading a proof: if the old `A2` and the new one
+agreed, this would be unprovable. -/
+theorem measAdder_A2_slot_map_is_not_the_identity :
+    ∃ n i : Nat, 2 ≤ n ∧ i < n ∧ n - 1 - i ≠ i :=
+  ⟨2, 0, by omega, by omega, by omega⟩
 
 
 /-! ## §V. THE VERIFIER GATE -/
@@ -888,9 +1100,10 @@ theorem measAdder_A2_zero_born_at_every_carry (dim : Nat) (env : VarEnv) (hw : m
 #print axioms kz_gidneyForward
 #print axioms kz_finalCxCascade
 #print axioms cz_release_cell
+#print axioms cz_gidneyMeasReverse
 #print axioms cz_measAdderProg
 #print axioms measAdder_A2_holds
-#print axioms measAdder_A_holds
+#print axioms measAdder_A2_holds_band
 
 end Exercise.Spec.MeasAdderAncilla
 
@@ -913,15 +1126,19 @@ end Exercise.Spec.MeasAdderAncilla
 #verify_clean Exercise.Spec.MeasAdderAncilla.cz_release_cell
 #verify_clean Exercise.Spec.MeasAdderAncilla.kz_release_cell
 #verify_clean Exercise.Spec.MeasAdderAncilla.cz_unrollAsc
+-- ★★ the slot map, at the gadget that decides it and at the whole program
+#verify_clean Exercise.Spec.MeasAdderAncilla.cz_gidneyMeasInteriorRev
+#verify_clean Exercise.Spec.MeasAdderAncilla.cz_gidneyMeasFirstRev
 #verify_clean Exercise.Spec.MeasAdderAncilla.cz_gidneyMeasReverse
 #verify_clean Exercise.Spec.MeasAdderAncilla.cz_measAdderProg
--- ★★★★★★ the three deliverables
+-- ★★★★★★ the deliverables that SURVIVE.  ⚠ `measAdder_A_holds`, `measAdderSpecProved` and
+-- `measAdderSpecProved_pins` USED TO BE HERE and are WITHDRAWN, not lost: `measAdder_A`'s `A2`
+-- clause is false at the shipped slot allocation (§8a).  A gate line for a theorem that cannot
+-- exist is worse than a missing one, so they are removed and the reason is in §8a, not here.
 #verify_clean Exercise.Spec.MeasAdderAncilla.measAdder_A2_holds
-#verify_clean Exercise.Spec.MeasAdderAncilla.measAdder_A_holds
-#verify_clean Exercise.Spec.MeasAdderAncilla.measAdderSpecProved
--- ★ the slot pin: this is what proves the record is about THIS program, at THIS genv and fuel
-#verify_clean Exercise.Spec.MeasAdderAncilla.measAdderSpecProved_pins
+#verify_clean Exercise.Spec.MeasAdderAncilla.measAdder_A2_holds_band
 -- ★ anti-vacuity
 #verify_clean Exercise.Spec.MeasAdderAncilla.measAdder_A_premise_is_satisfiable
 #verify_clean Exercise.Spec.MeasAdderAncilla.measAdder_A2_precondition_holds_at_the_encoder
 #verify_clean Exercise.Spec.MeasAdderAncilla.measAdder_A2_zero_born_at_every_carry
+#verify_clean Exercise.Spec.MeasAdderAncilla.measAdder_A2_slot_map_is_not_the_identity

@@ -785,23 +785,36 @@ def measSites : Circ → Nat
 
     ⚠ `forRangeDown v hi` binds `v` with the same upper bound `hi` (it runs `hi-1 … 0`), so it is
     treated identically here. -/
-partial def wireExprsB (bs : List (String × GExpr)) : Circ → List (List (String × GExpr) × GExpr)
+partial def wireExprsB (rb : String → Option Nat) (bs : List (String × GExpr)) :
+    Circ → List (List (String × GExpr) × GExpr)
   | .X q | .H q => [(bs, q)]
   | .Rz q _ => [(bs, q)]
   | .CX a b => [(bs, a), (bs, b)]
   | .CCX a b c => [(bs, a), (bs, b), (bs, c)]
-  | .measure q c => [(bs, q), (bs, c)]
-  | .cif c b => (bs, c) :: wireExprsB bs b
-  | .ctrl c b => (bs, c) :: wireExprsB bs b
-  | .embed _ b => wireExprsB bs b
-  | .seq a b | .ite _ a b => wireExprsB bs a ++ wireExprsB bs b
-  | .forRange v _ hi b | .forRangeH v _ hi b => wireExprsB (bs ++ [(v, hi)]) b
-  | .forRangeDown v hi b => wireExprsB (bs ++ [(v, hi)]) b
-  | .call _ args _ => args.map (fun a => (bs, a))
+  -- ⚠⚠★ **A RECORD INDEX IS NOT A WIRE POSITION**, and treating it as one MANUFACTURED
+  -- OBLIGATIONS NOBODY COULD EVER DISCHARGE.  `Circ.wires` does merge the two index spaces, but the
+  -- declared `q:` is the top of the QUBIT band and records sit AT OR ABOVE it by construction — so
+  -- `slot < q:` is false the moment the convention holds.  Measured before this fix: 22 such
+  -- obligations across the five `.prog` files, including the hard-false `rec+m < rec+m` on Shor
+  -- (no binders, so not even a parameter point could rescue it).  `Exercise/Core/WireCensus.lean:87`
+  -- has always made this exclusion (`| .measure q _ => [q]`); `wireExprsB` never got it.
+  | .measure q _ => [(bs, q)]
+  | .cif _ b => wireExprsB rb bs b
+  | .ctrl c b => (bs, c) :: wireExprsB rb bs b
+  | .embed _ b => wireExprsB rb bs b
+  | .seq a b | .ite _ a b => wireExprsB rb bs a ++ wireExprsB rb bs b
+  | .forRange v _ hi b | .forRangeH v _ hi b => wireExprsB rb (bs ++ [(v, hi)]) b
+  | .forRangeDown v hi b => wireExprsB rb (bs ++ [(v, hi)]) b
+  -- ★ …and the same exclusion at a CALL: the argument sitting at the callee's record-base
+  -- position is a SLOT base, not a wire.  This is the one that made Shor's `rec+m < rec+m`.
+  | .call n args _ =>
+      let bad := rb (if isRev n then dropRev n else n)
+      (args.zipIdx).filterMap (fun (a, i) =>
+        if bad == some i then none else some (bs, a))
   | _ => []
 
 /-- Every wire-position expression, binders discarded. -/
-def wireExprs (c : Circ) : List GExpr := (wireExprsB [] c).map Prod.snd
+def wireExprs (c : Circ) : List GExpr := (wireExprsB (fun _ => none) [] c).map Prod.snd
 
 /-- Gadget names a term calls. -/
 partial def callsOf : Circ → List String
@@ -916,6 +929,51 @@ inductive Err where
       FROM ZERO; `slotOutOfOrder` only made them CONSECUTIVE, so a unit could legally start at 8 and
       leave `c[0..7]` dead.  That is what `measurePhase` did with `c[rec+i]`. -/
   | slotsDoNotStartAtZero (gadget : String) (first : GExpr)
+  /-- ★★★ A RECORD ORIGIN AT A FOREIGN BASE.  Every slot a unit is RESPONSIBLE for -- written
+      directly, or written by a CALLEE at the base this unit hands it -- lives in ONE band: the
+      program's starts at its declared `q:` width, a gadget's at its record-base PARAMETER.  An
+      origin based anywhere else re-bases the register mid-flight, which is exactly how
+      `MeasAdder.prog` and `Lookup.prog` shipped with a free `cb` and slots `[0, cb)` dead. -/
+  | recBaseNotOwn (gadget : String) (origin base : GExpr)
+  /-- ★★★ THE FIRST RECORD WRITE IS NOT AT THE UNIT'S OWN BASE.  `slotsDoNotStartAtZero` says
+      this of slots a unit writes DIRECTLY, and only when the offset is CLOSED.  This says it of
+      the first write the unit is RESPONSIBLE for -- direct or through a callee -- with every
+      enclosing loop binder at its FIRST-TRIP value, which is what makes it a claim about TIME. -/
+  | recBaseDoesNotStartAtBase (gadget : String) (first base : GExpr)
+  /-- ★★ ORIGINS THAT DISAGREE ON THEIR BASE VARIABLE: the unit has no single record base, so
+      a caller has nothing to thread and the band is not one band. -/
+  | recBaseAmbiguous (gadget : String)
+  /-- ★★★★★★ A RECORD ORIGIN UNDER A LOOP THAT DOES NOT MENTION THAT LOOP'S BINDER — 2026-08-19.
+
+      `recWrites`' own docstring says a slot inside a loop "is one write, not one per trip", and
+      `slotsInOrder`' says "trip `i` is the `i`-th measurement and writes slot `i`".  The second
+      sentence is only true when the slot expression NAMES `i`, and until now nothing checked it:
+      `for 0 <= i < n: measure i -> c[0]` passed every clause — one syntactic write site, one
+      slot expression, starting at the base — while writing the SAME record bit `n` times.  Since
+      a write is an XOR into a zero slot, `n` trips leave the outcome scrambled and any `when` on
+      it reads a bit that is `0` whenever `n` is even.
+
+      ⚠ It is the SAME defect for a delegated origin: `for 0 <= k < m: g(cb)` hands every trip the
+      same base.  ⚠ And it is direction-blind — `forRangeDown` has exactly the same hole, which is
+      why the descending arm could not be called "safe" merely because its FIRST-TRIP index fails
+      to normalise. -/
+  | recOriginLoopInvariant (gadget binder : String) (origin : GExpr)
+  /-- ★★★★★ TWO RECORD ORIGINS THAT CAN BOTH RUN AND NAME THE SAME SLOT — 2026-08-19.
+
+      `program: g(4) @ id(); g(4) @ id()` was ACCEPTED: `recWrites`, `slotsInOrder`, `measSites`
+      and `slotExprsB` all lack a `.call` arm, so nothing between the checker and the callee's
+      `measure` could see that both instances open at record wire `4`.  ⚠ Origins in the two arms
+      of a compile-time `.ite` are ALTERNATIVES and are NOT compared (`sameBranch`).
+
+      ⚠⚠ THIS IS THE COLLISION HALF OF THE SIBLING-CALL HOLE AND NOT THE WHOLE OF IT.  It fires on
+      origins that are SYNTACTICALLY the same slot after `normE`; it says nothing about siblings
+      that merely OVERLAP or leave a GAP (`g(cb)` then `g2(cb+500)`).  Partitioning needs a
+      symbolic slot COUNT per callee, and `c: K` is a base-relative TOP OF RANGE — three
+      record-carrying gadgets declare no `c:` at all, `normE` has no ℕ-subtraction rules, and the
+      partition identities the shipped programs satisfy (`cb+1+(n-2) = cb+n-1`) are FALSE without
+      an `n ≥ 2` side condition the header grammar cannot express.  Stated here rather than left
+      to be discovered. -/
+  | recOriginsCollide (gadget : String) (slot : GExpr)
   deriving Repr, DecidableEq
 
 def Err.pretty : Err → String
@@ -934,6 +992,23 @@ def Err.pretty : Err → String
       s!"gadget `{g}`: `when c[{k.pretty}]:` reads a slot no `measure` writes — records start at          0, so that branch can never be taken"
   | .slotOutOfWidth g k cw sv dv =>
       s!"gadget `{g}`: classical slot c[{k.pretty}] = {sv} is not below the declared width          `c: {cw.pretty}` = {dv}"
+  | .recBaseNotOwn g o b =>
+      s!"`{g}`: record origin c[{o.pretty}] is not in this unit's own record band, which \
+         starts at `{b.pretty}` -- a callee's base is the caller's base plus an offset, never \
+         a fresh variable"
+  | .recBaseDoesNotStartAtBase g e b =>
+      s!"`{g}`: the first record slot this unit is responsible for is c[{e.pretty}], not \
+         c[{b.pretty}] -- slots are handed out FROM THE UNIT'S OWN BASE, in TIME order.  For \
+         the PROGRAM that base is its declared `q:` width; for a GADGET, its record-base param"
+  | .recBaseAmbiguous g =>
+      s!"`{g}`: its record origins are based at different variables, so it has no record base"
+  | .recOriginLoopInvariant g v o =>
+      s!"`{g}`: the record origin c[{o.pretty}] sits inside the loop over `{v}` but does not \
+         mention `{v}`, so every trip writes the SAME slot -- a record write is an XOR into a \
+         slot that starts at 0, so the trips cancel.  Index the slot by the binder"
+  | .recOriginsCollide g k =>
+      s!"`{g}`: two record origins both open at c[{k.pretty}] -- they can both run and they \
+         collide.  Slots are handed out first-come-first-serve; give the second one its own base"
   | .slotsDoNotStartAtZero g e =>
       s!"gadget `{g}`: the first classical slot written is c[{e.pretty}], not c[0] — slots are          handed out from ZERO, in time order"
   | .slotOutOfOrder g e g' =>
@@ -1045,6 +1120,199 @@ def dischargeWire (bs : List (String × GExpr)) (wire W : GExpr) : Option String
   | some r => some r
   | none   => bs.findSome? (fun (v, b) => dischargeAffine wire W v b)
 
+/-! ## §7b. THE RECORD BASE, ACROSS CALLS
+
+`slotsInOrder` has NO `.call` arm, so a unit that measures nothing and delegates everything showed
+an EMPTY slot list and the whole classical block was a no-op on it.  That is exactly the shape of
+`MeasAdder.prog`'s and `Lookup.prog`'s top-level program, and it is why a free `cb` survived every
+check.  ★ **A CALL IS A RECORD ORIGIN**, and its origin is the argument sitting at the callee's
+record-base parameter.
+
+★★★★★★ **2026-08-19 — WHAT (1d) NOW DECIDES, AND WHAT IT STILL DOES NOT.**  The 2026-08-18 clause
+anchored ONE origin: the head of a flattened traversal had to equal the unit's base, and every
+other origin had to lie on that base's `+`/`-` spine.  Four things it accepted are now refused,
+each with a fixture in `ParserCheck` §11–§12 that used to pass:
+
+  (1d-0) a unit that OWNS records and declares no `c:` — `Err.undeclaredRecords` was reachable
+         only through `measSites`, which has no `.call` arm, so every DELEGATING unit was exempt;
+  (1d-i) a record origin under a loop that does not MENTION the loop's binder — the same slot on
+         every trip, invisible to `slotWrittenTwice` because `recWrites` counts a loop body once;
+  (1d-ii) two origins that can both run and open at the same slot;
+  (1d-iii) a compile-time `if` whose ELSE arm opens the register somewhere else — the old
+         traversal flattened `.ite` into `.seq`, so the head was always the THEN arm's.
+
+⚠ **AND WHAT REMAINS OPEN, SAID PLAINLY RATHER THAN LEFT TO BE FOUND.**  (1d) anchors and
+de-duplicates the band; it does not PARTITION it.  `g(cb)` followed by `g2(cb+500)` is still
+accepted, with 499 dead slots, because deciding it needs a symbolic slot COUNT per callee:
+`c: K` is a base-relative TOP OF RANGE, `normE` has no ℕ-subtraction rules, and the partition
+identity `MeasAdder` satisfies (`cb+1+(n-2) = cb+n-1`) is FALSE without an `n ≥ 2` side condition
+the header grammar has no production for.  A check that could not fire on a symbolic base would be
+this clause restated, not a stronger one. -/
+
+/-- The variable an offset expression is based at -- the LEFT SPINE of `+`/`-`.
+    ⚠ `sub` is on the spine because the OFFSET may itself be a subtraction: `Lookup.prog` really
+    writes `c[cb+2^d-2]`, whose head node is a `.sub`.  In ℕ every offset is ≥ 0, so there is no
+    non-negativity left to test; what needs testing is the BASE. -/
+partial def baseVarOf : GExpr → Option String
+  | .var v   => some v
+  | .add a _ => baseVarOf a
+  | .sub a _ => baseVarOf a
+  | _        => none
+
+/-- Is `e` based at the already-normalised `b`? -/
+partial def basedAt (b : GExpr) (e : GExpr) : Bool :=
+  if normE e == b then true
+  else match e with
+       | .add a _ => basedAt b a
+       | .sub a _ => basedAt b a
+       | _        => false
+
+/-- Calls WITH THEIR ARGUMENTS.  `callSites` keeps only the arity, which is all the arity check
+    needed; a record base lives in an ARGUMENT, so this needs the arguments. -/
+partial def callArgSites : Circ → List (String × List GExpr)
+  | .call n args _ => [(n, args)]
+  | .cif _ b | .ctrl _ b | .embed _ b => callArgSites b
+  | .seq a b | .ite _ a b => callArgSites a ++ callArgSites b
+  | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => callArgSites b
+  | _ => []
+
+/-- A RECORD ORIGIN, with everything clause (1d) needs in order to judge it.
+
+    * `bs`    — the enclosing loop binders at their FIRST-TRIP value (`lo` ascending, `hi-1`
+                descending).  ⚠ NOT the upper bound as in `slotExprsB`/`wireExprsB`: the question
+                here is where the FIRST write lands, which is about TIME, not about range.
+    * `loops` — the same binders as NAMES.  An origin that does not mention them writes the SAME
+                slot on every trip; see `Err.recOriginLoopInvariant`.
+    * `path`  — the `.ite` branch trail, outermost first.  A compile-time `if` picks ONE arm, so
+                two origins whose paths DISAGREE are ALTERNATIVES and must not be compared with
+                each other.  ⚠ The pre-2026-08-19 traversal flattened `.ite` exactly like `.seq`
+                and therefore had no way to say this. -/
+structure RecOrigin where
+  bs    : List (String × GExpr)
+  loops : List String
+  path  : List Bool
+  e     : GExpr
+  deriving Repr, DecidableEq
+
+-- ⚠ `GExpr` has no `Inhabited`, so the `deriving` above cannot produce one and `partial def`
+-- needs it.  Written out rather than dropped: the traversals below are `partial`.
+instance : Inhabited RecOrigin := ⟨⟨[], [], [], .lit 0⟩⟩
+
+/-- Can two origins BOTH run?  Only if their `.ite` trails agree wherever both are defined. -/
+def sameBranch : List Bool → List Bool → Bool
+  | [], _ => true
+  | _, [] => true
+  | a :: p, b :: q => a == b && sameBranch p q
+
+/-- ★★★ EVERY RECORD ORIGIN OF A UNIT, IN EXECUTION ORDER, WITH ITS LOOP AND BRANCH CONTEXT. -/
+partial def recOriginsX (rb : String → Option Nat) (bs : List (String × GExpr))
+    (loops : List String) (path : List Bool) : Circ → List RecOrigin
+  | .measure _ c => [⟨bs, loops, path, c⟩]
+  | .call n args _ =>
+      (match rb (if isRev n then dropRev n else n) with
+       | some p => (match args[p]? with | some a => [⟨bs, loops, path, a⟩] | none => [])
+       | none   => [])
+  | .cif _ b | .ctrl _ b | .embed _ b => recOriginsX rb bs loops path b
+  | .seq a b => recOriginsX rb bs loops path a ++ recOriginsX rb bs loops path b
+  | .ite _ a b =>
+      recOriginsX rb bs loops (path ++ [true]) a ++ recOriginsX rb bs loops (path ++ [false]) b
+  | .forRange v lo _ b | .forRangeH v lo _ b => recOriginsX rb ((v, lo) :: bs) (v :: loops) path b
+  | .forRangeDown v hi b => recOriginsX rb ((v, .sub hi (.lit 1)) :: bs) (v :: loops) path b
+  | _ => []
+
+/-- Does this term produce a record origin on EVERY path through it?  Conservative: `.cif` and
+    `.ctrl` are runtime-conditional and a loop may run zero trips, so none of them counts.  Used
+    only to decide whether `firstOriginsX` must keep looking past a `.seq`'s left half — being
+    too pessimistic here makes the head check STRICTER, never weaker. -/
+partial def surelyOrigin (rb : String → Option Nat) : Circ → Bool
+  | .measure _ _ => true
+  | .call n args _ =>
+      (match rb (if isRev n then dropRev n else n) with
+       | some p => (args[p]?).isSome
+       | none   => false)
+  | .seq a b => surelyOrigin rb a || surelyOrigin rb b
+  | .ite _ a b => surelyOrigin rb a && surelyOrigin rb b
+  | .embed _ b => surelyOrigin rb b
+  | _ => false
+
+/-- ★★★★★ THE ORIGINS THAT COULD BE **FIRST IN TIME** — one per executable branch.
+
+    ⚠⚠ **THIS IS HOLE (c), CLOSED.**  Clause (1d) used to test `recOriginsB`'s HEAD, and the head
+    of a flattened `.ite` is always the THEN arm's.  A compile-time `if` whose ELSE arm opened the
+    register at a different offset was therefore never checked against the unit's base — the
+    `basedAt` sweep passed it, because `basedAt` walks the left spine of `+`/`-` and cannot see an
+    offset.  Here the two arms are ALTERNATIVES: both contribute a possible first origin and
+    (1d) tests every one of them.
+
+    `.seq` keeps first-wins, so a straight-line body yields the same singleton it always did; it
+    only looks past `a` when `a` might produce no origin at all. -/
+partial def firstOriginsX (rb : String → Option Nat) (bs : List (String × GExpr))
+    (loops : List String) : Circ → List RecOrigin
+  | .measure _ c => [⟨bs, loops, [], c⟩]
+  | .call n args _ =>
+      (match rb (if isRev n then dropRev n else n) with
+       | some p => (match args[p]? with | some a => [⟨bs, loops, [], a⟩] | none => [])
+       | none   => [])
+  | .cif _ b | .ctrl _ b | .embed _ b => firstOriginsX rb bs loops b
+  | .seq a b =>
+      let fa := firstOriginsX rb bs loops a
+      if surelyOrigin rb a then fa else fa ++ firstOriginsX rb bs loops b
+  | .ite _ a b => firstOriginsX rb bs loops a ++ firstOriginsX rb bs loops b
+  | .forRange v lo _ b | .forRangeH v lo _ b => firstOriginsX rb ((v, lo) :: bs) (v :: loops) b
+  | .forRangeDown v hi b => firstOriginsX rb ((v, .sub hi (.lit 1)) :: bs) (v :: loops) b
+  | _ => []
+
+/-- The origins alone, for the base-variable inference below, which has no use for the context. -/
+def recOriginsB (rb : String → Option Nat) (bs : List (String × GExpr)) (c : Circ) :
+    List (List (String × GExpr) × GExpr) :=
+  (recOriginsX rb bs [] [] c).map (fun o => (o.bs, o.e))
+
+/-- The base variable of every origin of a gadget, READS INCLUDED: a `when c[k]:` at a foreign
+    base is the same defect as a write at one. -/
+def recBaseVarsOf (rb : String → Option Nat) (d : GadgetDecl) : List (Option String) :=
+  let es := (recWrites d.body ++ recReads d.body)
+            ++ (callArgSites d.body).filterMap (fun q =>
+                 match rb (if isRev q.1 then dropRev q.1 else q.1) with
+                 | some p => q.2[p]?
+                 | none   => none)
+  es.map (fun e => (baseVarOf (normE e)).filter (fun v => d.params.contains v))
+
+def recBaseRound (gs : List GadgetDecl) (rb : String → Option Nat) : String → Option Nat :=
+  fun nm => match gs.find? (fun d => d.name == nm) with
+    | none   => none
+    | some d => match recBaseVarsOf rb d with
+      | []       => none
+      | v0 :: vs =>
+          if vs.all (fun x => x == v0) then v0.bind (fun v => d.params.findIdx? (fun y => y == v))
+          else none
+
+/-- ⚠ A FIXPOINT, NOT A PASS.  `unaryQROMSegCoh` calls ITSELF, and `gidneyAddMeasured` inherits
+    its base from a gadget declared eight blocks LATER -- so neither declaration order nor a
+    single pass is enough.  Fuel is `gs.length + 1`; running out leaves `none`, which REFUSES the
+    caller rather than admitting it. -/
+def recBaseIter (gs : List GadgetDecl) : Nat → (String → Option Nat) → (String → Option Nat)
+  | 0,     t => t
+  | k + 1, t => recBaseIter gs k (recBaseRound gs t)
+
+def recBaseTable (gs : List GadgetDecl) : String → Option Nat :=
+  recBaseIter gs (gs.length + 1) (fun _ => none)
+
+/-- A unit's own record base as the checker sees it.  The program and a gadget genuinely differ
+    (`#rec` is SUBSTITUTED for one and STRIPPED for the other, `parseFile` above), so the union is
+    written down rather than papered over. -/
+inductive RecBase where
+  | at (b : GExpr)
+  | literal
+  | ambiguous
+  deriving Repr, DecidableEq
+
+def recBaseOf (rb : String → Option Nat) (d : GadgetDecl) : RecBase :=
+  match rb d.name with
+  | some p => (match d.params[p]? with | some v => .at (.var v) | none => .ambiguous)
+  | none   => (match recBaseVarsOf rb d with
+               | []       => .literal
+               | v0 :: vs => if vs.all (fun x => x == v0) then .literal else .ambiguous)
+
 /-- ★ THE CHECK.  Returns the residual report, or the first refusal.
 
     Three things are decided here and nothing is assumed:
@@ -1060,10 +1328,11 @@ def checkFile (f : ProgFile) : Except Err CheckReport := do
   let mut atId := 0
   let mut blocks := 0
   -- the program is checked too, under its own `qubits` / `records`
-  let units : List (String × GExpr × GExpr × Circ) :=
-    (f.gadgets.map (fun d => (d.name, d.width, d.cwidth, d.body)))
-      ++ [("program", f.qubits, f.records, f.prog)]
-  for (nm, w, cw, body) in units do
+  let recBase := recBaseTable f.gadgets
+  let units : List (String × GExpr × GExpr × Circ × RecBase) :=
+    (f.gadgets.map (fun d => (d.name, d.width, d.cwidth, d.body, recBaseOf recBase d)))
+      ++ [("program", f.qubits, f.records, f.prog, RecBase.at f.qubits)]
+  for (nm, w, cw, body, ownBase) in units do
     -- (1) calls: the callee must exist, at the right arity, and the PLACEMENT is tallied
     for (callee0, got, m) in callSites body do
       -- ★ a REVERSED call (`uncompute g(…)`) names `!rev!g`; it resolves against `g`.
@@ -1108,6 +1377,60 @@ def checkFile (f : ProgFile) : Except Err CheckReport := do
     for (a, b) in ordered.zip (ordered.drop 1) do
       let want := normE (.add a (.lit 1))
       if normE b != want then throw (.slotOutOfOrder nm want b)
+    -- (1d) ★★★ THE RECORD BASE IS ANCHORED, ACROSS CALLS -- which (1c) structurally COULD NOT
+    --      do, because `slotsInOrder` has no `.call` arm.  Ordered AFTER (1c) so that §9's
+    --      control stays attributable to `slotsDoNotStartAtZero`: on an input both clauses can
+    --      see, the older and narrower one must be the one that fires.
+    let origs := recOriginsX recBase [] [] [] body
+    -- (1d-0) ★★★★★ A UNIT THAT OWNS RECORDS MUST DECLARE A CLASSICAL WIDTH — 2026-08-19.
+    --        `Err.undeclaredRecords` existed but was reachable only through `measSites`, which
+    --        has no `.call` arm; so `gidneyMeasReverse[q: 3·n](n, cb)` — responsible for all `n`
+    --        record slots and declaring NO `c:` at all — passed.  `c:` DEFAULTS to `0`
+    --        (`parseGadgetHead`), so omission was legal by construction for every DELEGATING
+    --        unit.  ⚠ The test is SYNTACTIC (`cw == .lit 0`) rather than `closedE`-guarded,
+    --        because the honest declarations here are symbolic (`c: cb+n`) and a value test
+    --        would skip exactly the units that need it.
+    unless origs.isEmpty do
+      if cw == .lit 0 then throw (.undeclaredRecords nm (measSites body + origs.length))
+    -- (1d-i) ★★★★★★ AN ORIGIN UNDER A LOOP MUST BE INDEXED BY THAT LOOP.  `for 0 <= i < n:
+    --        measure i -> c[0]` used to pass EVERY clause — `recWrites` sees one site, so
+    --        `slotWrittenTwice` cannot fire — while writing one record bit `n` times.  This is
+    --        the clause that makes `slotsInOrder`'s "trip `i` writes slot `i`" a checked fact
+    --        instead of an assumption, and it closes the SAME hole under `forRangeDown`.
+    for o in origs do
+      for v in o.loops do
+        unless (o.e.freeVars []).contains v do
+          throw (.recOriginLoopInvariant nm v o.e)
+    -- (1d-ii) ★★★★★ TWO ORIGINS THAT CAN BOTH RUN AND NAME THE SAME SLOT COLLIDE.  Compared on
+    --        `normE` of the UNSUBSTITUTED expression, so `g(cb+k)` twice inside one loop counts;
+    --        skipped across `.ite` arms, which are alternatives.  ⚠ Collisions only — see
+    --        `Err.recOriginsCollide` for why the partition itself is out of reach.
+    for i in List.range origs.length do
+      for j in List.range origs.length do
+        if i < j then
+          match origs[i]?, origs[j]? with
+          | some o, some o' =>
+              if sameBranch o.path o'.path && normE o.e == normE o'.e then
+                throw (.recOriginsCollide nm (normE o.e))
+          | _, _ => pure ()
+    -- (1d-iii) THE BASE ITSELF.  ★ `firstOriginsX` yields one candidate per executable branch, so
+    --        a compile-time `if` no longer hides its else-arm's opening slot behind the then-arm's.
+    match origs with
+    | [] => pure ()
+    | _ =>
+        match ownBase with
+        | .ambiguous => throw (.recBaseAmbiguous nm)
+        | .literal =>
+            for o in firstOriginsX recBase [] [] body do
+              let first := normE (o.e.subst o.bs)
+              unless first == .lit 0 do throw (.recBaseDoesNotStartAtBase nm first (.lit 0))
+        | .at b0 =>
+            let b := normE b0
+            for o in origs do
+              unless basedAt b o.e do throw (.recBaseNotOwn nm o.e b)
+            for o in firstOriginsX recBase [] [] body do
+              let first := normE (o.e.subst o.bs)
+              unless first == b do throw (.recBaseDoesNotStartAtBase nm first b)
     blocks := blocks + embedSites body
     -- (2) records: a body that measures must DECLARE a classical width, and a closed declaration
     --     must cover the sites.  `c:` defaults to `0`, so without the first clause a program that
@@ -1141,7 +1464,7 @@ def checkFile (f : ProgFile) : Except Err CheckReport := do
       else
         obls := obls ++ [{ gadget := nm, wire := slot, width := cw, binders := bs }]
     -- (3) wires, UNDER THE BINDERS IN SCOPE
-    for (bs, wire) in wireExprsB [] body do
+    for (bs, wire) in wireExprsB recBase [] body do
       if closedE wire && closedE w then
         let wv := wire.eval [] []
         let dv := w.eval [] []

@@ -91,15 +91,34 @@
      while `lookupS` demands a rank-ONE density.  The bridge the proof used,
      `GE2021UnlookupMeasuredRelease.andRelease_c_equiv_measANDUncompute`, was DELETED UPSTREAM FOR
      CAUSE.  `lookupS_recorded` (§4-bis) is the record-sliced reading a recording release can meet.
-  2. At the demo layout the record base `cb = 0` ALIASES the address band, so the release records
-     into and then measures the ADDRESS wire (`demoRelease_records_into_the_address_band`).
+  2. At the demo layout the record base `cb = 0` ALIASED the address band, so the release recorded
+     into and then measured the ADDRESS wire.
+
+  ⚠⚠★★★★★★ **AND REASON 2 IS FIXED, 2026-08-19 — REASON 1 IS NOT, AND THAT IS THE WHOLE POINT.**
+  The record base is no longer a free parameter pinned to `0`: a program's slot `c[j]` IS record
+  wire `qubits + j`, so `Exercise/programs/Lookup.prog` passes its own declared qubit width
+  `ctrl + 1` and `lookupEnv` lost its `("cb", 0)` binding.  MEASURED: the record band is
+  `[ctrl+1, ctrl+2^d)`, disjoint from every qubit band; `LookupW.hdim` was STRENGTHENED to
+  `ctrl + 2^d ≤ dim` to keep it inside the register, and `cleanInput` gained a clause putting it in
+  `|0⟩`.  Consequences, each compiled:
+  * `demoRelease_records_into_a_private_slot` REPLACES `demoRelease_records_into_the_address_band`,
+    which is refuted; `LookupW_constrains_the_record_band` REPLACES
+    `LookupW_says_nothing_about_the_record_band`, whose three conjuncts are all now false.
+  * `LookupStructure.demoRelease_cleans_the_ancilla` REPLACES
+    `demoRelease_leaves_the_ancilla_dirty` — the correction now fires on the right branch.
+  * ⚠ **AND A PROVED RESULT WAS LOST, NOT UPGRADED**: `LookupStructure.lookup_A_fails_at_demo` is
+    WITHDRAWN.  `A` at the demo point is now OPEN, where it was REFUTED.
+  * ★ `lookupS_holds_is_refuted_at_demoTbl` SURVIVES, re-proved from reason 1 alone
+    (`lookupS_fails_at_the_shipped_lowering`) instead of from the aliasing — a strictly better
+    reason, because moving wires cannot close it.
 
   ⇒ `demoChannel_is_the_coherent_load`, `lookup_S_holds_at_demo` and
-  `the_release_is_exactly_what_S_separates` are WITHDRAWN at §10a-ter-bis, which states each of them
-  in full and gives the four-step route back.  `lookup_S_stands_open` is what the file claims now.
+  `the_release_is_exactly_what_S_separates` remain WITHDRAWN at §10a-ter-bis, which states each of
+  them in full.  `lookup_S_stands_open` is what the file claims now.
 
   ★ **STILL PROVED, AND UNCHANGED:** the refutation of the SUPERSEDED program (§10a-bis) — one spec,
-  one configuration, and a Z-basis release that collapses the address.
+  one configuration, and a Z-basis release that collapses the address.  (Its width index moved
+  `4 → 5` with `hdim`; the CIRCUIT is byte-identical, because `cb` is dead in `unaryQROM`.)
 
   ⚠ **NOT PROVED:** `lookup_S d tbl` in full (∀ `dim`, ∀ layout, ∀ `W`, ∀ `d`), and therefore
   `LookupObligations` is still NOT inhabited.  The obstruction is structural and is residual (a):
@@ -258,24 +277,35 @@ than hiding it is the point: `LookupW.hlen` is what makes the padding unreachabl
 a zero-extended one. -/
 def lookupAenv (tbl : List Nat) : ArrEnv := [("T", fun k => tbl.getD k 0)]
 
-/-- The parameter point, as the program's eight names.
+/-- The parameter point, as the program's SEVEN names.
 
-⚠⚠⚠★★★★★ **THIS DOCSTRING SAID "`cb` IS A DEAD PARAMETER … so it is pinned to `0` rather than
-quantified", AND SINCE 2026-08-17 THAT IS FALSE.**  It was true of the ALIASED lowering, which
-discarded `Circ.measure`'s record index; `Circ.toBaseCom` honours it now, so `unaryQROMSegCoh`'s
-`measure`/`cif` really do name slot `cb + 2^d − 2` and `cb` REACHES THE LOWERED TERM.  MEASURED, at
-§10b: the elaborate DIFFERS between `cb = 0` and `cb = 7`, and `Circ.measSlots` of it is exactly
-`[cb, cb+1, …, cb + 2^d − 2]` at `d = 1, 2, 3`.  `cb` remains DEAD in the COST column only
-(`Circ.costN?` is `cb`-blind, measured at `cb ∈ {0, 7, 37}`).
+⚠⚠⚠★★★★★★ **RESTATED 2026-08-19 — THE ENVIRONMENT LOST ITS EIGHTH BINDING, AND THE REPAIR THIS
+DOCSTRING USED TO PRESCRIBE WAS IN THE WRONG DIRECTION.**
 
-⚠ **AND THE PIN IS THEREFORE A LOAD-BEARING CHOICE, NOT A HARMLESS ONE.**  `"cb" ↦ 0` puts the
-record band at `[0, 2^d − 1)`, which at every layout with `addrBase = 0` OVERLAPS THE ADDRESS BAND —
-so the release records into and then measures an address wire (§10a-ter-bis).  Making `cb` an
-explicit ninth parameter is the right repair; it is not made here because `lookupEnv`'s arity is
-read by `Exercise/Spec/LookupStructure.lean` too, and this lane edits one file. -/
+It said, correctly, that `"cb" ↦ 0` had stopped being a harmless pin: *"`cb` IS A DEAD PARAMETER …
+so it is pinned to `0` rather than quantified"* was true of the ALIASED lowering, which discarded
+`Circ.measure`'s record index; `Circ.toBaseCom` honours it now, so `unaryQROMSegCoh`'s
+`measure`/`cif` really do name slot `cb + 2^d − 2` and `cb` REACHES THE LOWERED TERM.  It then said
+*"Making `cb` an explicit NINTH PARAMETER is the right repair"*.  ⚠ **THAT IS THE OPPOSITE OF THE
+CONVENTION THAT LANDED.**  A program's slot `c[j]` IS record wire `qubits + j`, so the record base a
+program hands its callee is its OWN declared `q:` width and cannot be a free parameter at all.
+`Exercise/programs/Lookup.prog` now declares `program[q: ctrl + 1, c: 2^d - 1]` and passes the
+LITERAL `ctrl+1`; `cb` is bound by INSTANTIATION inside `unaryQROMCoh`, not by this environment.
+⇒ the arity went 8 → **7**, not 8 → 9.
+
+⚠⚠ **AND LEAVING `("cb", 0)` HERE WOULD HAVE BEEN SILENT.**  `GExpr.eval`'s var arm is
+`((env.find? …).map (·.2)).getD 0` (`GateLang.lean:79`), so an unbound `"cb"` evaluates to `0` and
+a stale binding evaluates to `0` — NOTHING errors either way.  The binding is removed because it
+names a parameter the program does not have, not because the build would complain.
+
+★ WHAT THE OLD PIN COST, MEASURED, and it is why the convention changed: with `cb := 0` at
+`d = 4, ctrl = 12` the record band was `[0 .. 14]` while the qubit footprint was `[0 .. 12]` — the
+records SWALLOWED THE ENTIRE QUBIT REGISTER.  At the demo layout it was smaller and just as fatal:
+one record slot, at wire `0 = addrBase`.  Under `cb := ctrl + 1` the band is `[ctrl+1, ctrl+2^d)`
+and is disjoint from every qubit band (§10b re-measures this at the new base). -/
 def lookupEnv (d W addrBase ancBase posBase posStride ctrl : Nat) : VarEnv :=
   [("d", d), ("W", W), ("addrBase", addrBase), ("ancBase", ancBase), ("posBase", posBase),
-   ("posStride", posStride), ("ctrl", ctrl), ("cb", 0)]
+   ("posStride", posStride), ("ctrl", ctrl)]
 
 /-- Elaboration fuel.  ⚠ **NOT A CONSTANT, AND IT CANNOT BE.**  `unaryQROMSeg` recurses on `d` via
 `Circ.call`, and `Circ.instantiate`'s fuel bounds CALL depth — so the fuel is linear in `d` where
@@ -329,8 +359,26 @@ structure LookupW (tbl : List Nat)
   hpos    : ancBase + d ≤ posBase
   /-- The strided target span below the held control wire. -/
   hctrl   : posBase + posStride * W ≤ ctrl
-  /-- …and everything inside `dim`. -/
-  hdim    : ctrl < dim
+  /-- ★★★★★★ **…and everything — QUBITS *AND* RECORDS — inside `dim`.**
+
+      ⚠⚠ **STRENGTHENED 2026-08-19.  THIS CLAUSE READ `ctrl < dim`, AND THAT WAS THE GAP
+      `LookupW_says_nothing_about_the_record_band` used to assert.**  `Circ` keeps record slots and
+      qubit wires in ONE index space, the program's record base is its own qubit width `ctrl + 1`
+      (`lookupEnv`), and the release writes `2^d − 1` slots — so the band is `[ctrl+1, ctrl+2^d)`
+      and the register must reach `ctrl + 2^d`.  MEASURED at seven layouts, `d = 1..4`: the
+      required width is exactly `dim ≥ ctrl + 2^d`, and at each the record band is DISJOINT from
+      every qubit band.
+
+      ⚠ **NOTHING ELSE CAN CATCH AN UNDERSIZED `dim`.**  `Circ.toBaseCom`'s `.measure` arm
+      (`GateLangLower.lean:108-110`) emits `Com.meas (off + q.eval …) …` with NO comparison against
+      `dim`, so a record slot above the width does not make the lowering `none` — it silently names
+      an out-of-range wire.  This clause is the only refusal.
+
+      ⚠ It is a STRENGTHENING, and it costs: the whole demo column moved from `dim = 4` to
+      `dim = 5` (`3 + 2^1 = 5`), and `lookupNfalse`'s three refused configurations from `dim = 8` to
+      `dim = 10` (`6 + 2^2 = 10`), because at the old widths `LookupW` is no longer inhabited and
+      every `lookupS`-shaped negative control would have been VACUOUSLY true. -/
+  hdim    : ctrl + 2 ^ d ≤ dim
 
 /-- `W` in the record's shape, at a FIXED address width `d` and table `tbl` (residual (a)).  Off the
 eight-name shape the predicate is `False`, so no obligation below is ever read at an environment the
@@ -396,10 +444,27 @@ noncomputable def outVec (tbl : List Nat) (dim d W addrBase posBase posStride ct
   ∑ k ∈ Finset.range (2 ^ d),
     α k • f_to_vec dim (loadAt tbl d W addrBase posBase posStride ctrl k f)
 
-/-- **THE INPUT-STATE PRECONDITION** (sharpening 6): the `d` unary ancillas and the held control
-wire arrive in `|0⟩`.  A hypothesis of `S` and `A` because `GadgetSpec.W` has no state argument. -/
+/-- **THE INPUT-STATE PRECONDITION** (sharpening 6): the `d` unary ancillas, the held control wire
+AND the `2^d − 1` record slots arrive in `|0⟩`.  A hypothesis of `S` and `A` because `GadgetSpec.W`
+has no state argument.
+
+⚠⚠★★★★★ **THE THIRD CLAUSE IS NEW, 2026-08-19, AND IT IS A WEAKENING OF `S` AND `A` — SAID
+PLAINLY.**  Adding a precondition makes `lookupS`/`lookupS_recorded`/`lookupA` ask for LESS, and
+none of the three is proved, so this is not "a proof repaired" — it is an obligation narrowed.  The
+reason it is nevertheless right, and not a convenience: the X-basis measured AND-uncompute XORs its
+outcome INTO the record slot, so a slot that does not start at `|0⟩` carries the wrong outcome and
+the `cif` correction fires on the wrong branch.  That is exactly the `hclear` hypothesis of the
+shipped `RecordedRelease.ff_mxAtCell_records_and_releases`, whose docstring marks it LOAD-BEARING.
+Without it `S` is FALSE rather than open, so the un-narrowed reading was unsatisfiable for a reason
+that has nothing to do with the algorithm.
+
+★ The band is `[ctrl+1, ctrl+2^d)` because `lookupEnv` no longer carries a free `cb`: the record
+base IS the program's qubit width `ctrl + 1`.  `LookupW.hdim` is what puts that band inside `dim`;
+this clause is what puts it in `|0⟩`.  ⚠ The two are independent and BOTH are needed — `hdim`
+alone leaves the slots defined but arbitrary. -/
 def cleanInput (d ancBase ctrl : Nat) (f : Nat → Bool) : Prop :=
   (∀ i, i < d → f (ancBase + i) = false) ∧ f ctrl = false
+    ∧ (∀ j, j < 2 ^ d - 1 → f (ctrl + 1 + j) = false)
 
 /-- The state is supported in the `b`-eigenspace of wire `q`: `P ρ Pᴴ = ρ`.  The `outcomeProb`
 shape (`CircBornRail.lean:49`), so `A` and the Born read-off speak the same projector. -/
@@ -454,8 +519,8 @@ def lookupS (d : Nat) (tbl : List Nat) : ∀ dim : Nat, VarEnv → BaseCom dim �
 
 New on 2026-08-18, and it exists because `lookupS` above became unsatisfiable, not because it was
 inconvenient.  The X-basis measured AND-uncompute performs `2^d − 1` measurements (one per node of
-the unary-iteration tree — MEASURED: `Circ.measSlots` of the elaborate is `[cb, cb+1, …, cb+2^d−2]`
-at `d = 1, 2, 3`, §10b), and each one leaves its outcome on a wire of the SAME register.  So the
+the unary-iteration tree — MEASURED: `Circ.measSlots` of the elaborate is
+`[ctrl+1, ctrl+2, …, ctrl+2^d−1]` at `d = 1, 2, 3` and, at the old base, at `d = 4` too; §10b), and each one leaves its outcome on a wire of the SAME register.  So the
 output is not `pureVec (outVec …)`; it is the SUM over the `2^(2^d−1)` record patterns of the
 coherent load carrying that pattern, each at weight `2^{−(2^d−1)}`.
 
@@ -473,15 +538,26 @@ weight `½` outright.  At `d ≥ 2` the `2^d − 1` X-basis measurements sit on 
 the claim that every record pattern carries `2^{−(2^d−1)}` is the natural reading, stated here so a
 later proof has to hit it — it is NOT evidence and no `#guard` below checks it.
 
-⚠ **WHAT IT STILL DOES NOT SAY, AND MUST BEFORE IT IS PROVABLE.**  The record band is written at
-`cb`, and `lookupEnv` pins `cb := 0`; `LookupW` constrains nothing about it
-(`LookupW_says_nothing_about_the_record_band`, §10a-ter-bis).  At the shipped demo layout the band
-overlaps the ADDRESS band and this statement is false there too.  ⇒ It becomes provable only
-together with the two missing well-formedness clauses named in §10a-ter-bis: the record band must be
-disjoint from the qubit bands, and `cleanInput` must put it in `|0⟩`
-(`RecordedRelease.ff_mxAtCell_records_and_releases`'s `hne` and `hclear`, both marked LOAD-BEARING
-there).  Those clauses are NOT added here because `lookupW`/`cleanInput` are read by
-`Exercise/Spec/LookupStructure.lean` as well. -/
+⚠⚠⚠★★★★★★ **THIS BLOCK USED TO SAY THE TWO MISSING WELL-FORMEDNESS CLAUSES WERE OWED, AND IT
+CARRIED A DEFECT IN THE STATEMENT ITSELF.  BOTH ARE FIXED, 2026-08-19.**
+
+It read: *"The record band is written at `cb`, and `lookupEnv` pins `cb := 0`; `LookupW` constrains
+nothing about it.  At the shipped demo layout the band overlaps the ADDRESS band and this statement
+is false there too.  ⇒ It becomes provable only together with the two missing well-formedness
+clauses …: the record band must be disjoint from the qubit bands, and `cleanInput` must put it in
+`|0⟩` … Those clauses are NOT added here because `lookupW`/`cleanInput` are read by
+`Exercise/Spec/LookupStructure.lean` as well."*  Both clauses are now IN: disjointness is
+STRUCTURAL (the record base IS the program's qubit width `ctrl + 1`, so no layout can overlap) plus
+`LookupW.hdim`'s `ctrl + 2^d ≤ dim`; cleanliness is `cleanInput`'s third clause.
+
+⚠⚠ **AND THE DEFECT WAS IN THE `writeAddr` ARGUMENT, WHICH THE OLD PROSE DID NOT NOTICE.**  The
+record-pattern write below read `writeAddr 0 (2^d − 1) r f` — it placed the pattern at wire `0`,
+which was correct ONLY because `cb` happened to be pinned to `0`, i.e. it hard-coded the very
+aliasing the surrounding paragraph was complaining about.  It is now
+`writeAddr (ctrl + 1) (2^d − 1) r f`.  ⇒ this `def` used to be false at every layout with
+`addrBase = 0` for a reason unrelated to the program; it is now stated at the band the release
+actually writes (MEASURED `[ctrl+1, ctrl+2^d)`, §10b).  ⚠ It is still UNPROVED and no `#guard`
+below checks the uniform weight. -/
 def lookupS_recorded (d : Nat) (tbl : List Nat) : ∀ dim : Nat, VarEnv → BaseCom dim → Prop :=
   fun dim env C =>
     ∀ W addrBase ancBase posBase posStride ctrl : Nat,
@@ -492,7 +568,7 @@ def lookupS_recorded (d : Nat) (tbl : List Nat) : ∀ dim : Nat, VarEnv → Base
           = ∑ r ∈ Finset.range (2 ^ (2 ^ d - 1)),
               ((1 : ℂ) / 2 ^ (2 ^ d - 1)) •
                 pureVec dim (outVec tbl dim d W addrBase posBase posStride ctrl α
-                  (writeAddr 0 (2 ^ d - 1) r f))
+                  (writeAddr (ctrl + 1) (2 ^ d - 1) r f))
 
 /-- ⚠ **THE STRICTLY WEAKER PER-ADDRESS READING, STATED SO THAT IT CANNOT BE SUBSTITUTED SILENTLY.**
 
@@ -695,7 +771,10 @@ def lookupRdepth (d : Nat) (tbl : List Nat) : Prop :=
 is address-DEPENDENT — the two rows differ, so a loader that ignored the address cannot pass. -/
 def demoTbl : List Nat := [0, 1]
 
-/-- The demo layout at `dim = 4`: address `0`, ancilla `1`, target `2`, held control `3`. -/
+/-- The demo layout at `dim = 5`: address `0`, ancilla `1`, target `2`, held control `3`, and the
+RECORD slot `4 = ctrl + 1`.  ⚠ It was `dim = 4` until 2026-08-19, when `LookupW.hdim` became
+`ctrl + 2^d ≤ dim`; the fifth wire is the record, not a qubit, and `Circ` keeps both in one index
+space. -/
 def demoEnv : VarEnv := lookupEnv 1 1 0 1 2 1 3
 
 /-- The demo input at address `k`: everything `|0⟩` except the address band. -/
@@ -707,10 +786,10 @@ names TWO inputs, so it cannot be discharged by a claim about a single point.
 At address `0` the target reads `0` (row `T[0] = 0`); at address `1` it reads `1` (row `T[1] = 1`).
 That is movement AND address dependence in one statement, on the shipped Born read-off. -/
 def lookupNmoves : Prop :=
-  ∃ C : BaseCom 4,
-    lookupLower demoTbl 4 1 1 0 1 2 1 3 = some C
-      ∧ outcomeProb 4 (c_eval C (pureOf 4 (demoIn 0))) 2 true = 0
-      ∧ outcomeProb 4 (c_eval C (pureOf 4 (demoIn 1))) 2 true = 1
+  ∃ C : BaseCom 5,
+    lookupLower demoTbl 5 1 1 0 1 2 1 3 = some C
+      ∧ outcomeProb 5 (c_eval C (pureOf 5 (demoIn 0))) 2 true = 0
+      ∧ outcomeProb 5 (c_eval C (pureOf 5 (demoIn 1))) 2 true = 1
 
 /-- ★ **FIVE NAMED CONFIGURATIONS WHERE THE SPEC WOULD BE CONTENT-FREE**, as a DISJUNCTION — so
 `N_refuted` must refute all five, not merely the easiest.
@@ -731,9 +810,9 @@ def lookupNmoves : Prop :=
 the clause named (`lookupW_refusals_are_attributable`). -/
 def lookupNfalse : Prop :=
   lookupProg.comReady = true
-    ∨ LookupW [1, 2, 3] 8 2 2 0 2 4 1 6
-    ∨ LookupW [1, 2, 3, 0] 8 2 2 0 2 4 0 6
-    ∨ LookupW [5, 2, 3, 0] 8 2 2 0 2 4 1 6
+    ∨ LookupW [1, 2, 3] 10 2 2 0 2 4 1 6
+    ∨ LookupW [1, 2, 3, 0] 10 2 2 0 2 4 0 6
+    ∨ LookupW [5, 2, 3, 0] 10 2 2 0 2 4 1 6
     ∨ lookupCost 1 1 [1, 1] = lookupCost 1 1 [0, 0]
 
 /-! ## §8. THE COMPILED CONTROLS — the only proofs in this file.
@@ -776,24 +855,24 @@ theorem lookupProg_is_not_comReady : lookupProg.comReady = false := by rfl
 precondition nothing can meet blocks every defect by blocking everything.  This is exactly
 `lookupNmoves`'s configuration. -/
 theorem lookupW_is_inhabited :
-    LookupW demoTbl 4 1 1 0 1 2 1 3 ∧ lookupW 1 demoTbl 4 demoEnv :=
-  have h : LookupW demoTbl 4 1 1 0 1 2 1 3 :=
+    LookupW demoTbl 5 1 1 0 1 2 1 3 ∧ lookupW 1 demoTbl 5 demoEnv :=
+  have h : LookupW demoTbl 5 1 1 0 1 2 1 3 :=
     { hd := by omega, hW := by omega, hlen := by norm_num [demoTbl]
     , hword := by
         intro k hk
         interval_cases k <;> norm_num [demoTbl]
     , hstride := by omega, hanc := by omega, hpos := by omega, hctrl := by omega
-    , hdim := by omega }
+    , hdim := by norm_num }
   ⟨h, ⟨1, 0, 1, 2, 1, 3, rfl, h⟩⟩
 
 /-- ★★★ **PROVED — AND THE THREE REFUSALS ARE ATTRIBUTABLE.**  Each configuration differs from an
 admissible one in exactly ONE clause, so `lookupNfalse`'s disjuncts 2–4 are caused by the clause
 named and not by a pile-up.  (`negative-control-must-be-attributable`.) -/
 theorem lookupW_refusals_are_attributable :
-    ¬ LookupW [1, 2, 3] 8 2 2 0 2 4 1 6
-      ∧ ¬ LookupW [1, 2, 3, 0] 8 2 2 0 2 4 0 6
-      ∧ ¬ LookupW [5, 2, 3, 0] 8 2 2 0 2 4 1 6
-      ∧ LookupW [1, 2, 3, 0] 8 2 2 0 2 4 1 6 := by
+    ¬ LookupW [1, 2, 3] 10 2 2 0 2 4 1 6
+      ∧ ¬ LookupW [1, 2, 3, 0] 10 2 2 0 2 4 0 6
+      ∧ ¬ LookupW [5, 2, 3, 0] 10 2 2 0 2 4 1 6
+      ∧ LookupW [1, 2, 3, 0] 10 2 2 0 2 4 1 6 := by
   refine ⟨fun h => ?_, fun h => ?_, fun h => ?_, ?_⟩
   · have := h.hlen; norm_num at this
   · have := h.hstride; omega
@@ -801,7 +880,7 @@ theorem lookupW_refusals_are_attributable :
   · exact { hd := by omega, hW := by omega, hlen := by norm_num
           , hword := by intro k hk; interval_cases k <;> norm_num
           , hstride := by omega, hanc := by omega, hpos := by omega, hctrl := by omega
-          , hdim := by omega }
+          , hdim := by norm_num }
 
 /-- ★ **PROVED — THE COUNT SEES THE TABLE** (disjunct 5 of `lookupNfalse`).  Two one-bit tables at
 `d = 1, W = 1` differ by two Cliffords, so no table-blind cost expression can satisfy
@@ -1237,24 +1316,39 @@ open FormalRV.Framework.BaseCom (c_eval_add c_eval_smul)
 /-- ⚠★★★★★ **THE SUPERSEDED PROGRAM.**  `Exercise.Programs.lookup` exactly as it stood until
 2026-08-16: the same `X(ctrl)` and the same ten arguments, calling the Z-basis-release gadget
 `unaryQROM` instead of `unaryQROMCoh`.  Written out here rather than cited, so the negative control
-below is a theorem about an object that exists in this file. -/
+below is a theorem about an object that exists in this file.
+
+⚠ **ITS LAST ARGUMENT MOVED WITH THE SHIPPED PROGRAM'S, 2026-08-19: `GExpr.var "cb"` ⟶
+`GExpr.add (GExpr.var "ctrl") (GExpr.lit 1)`.**  That is NOT a change of the historical object's
+meaning: MEASURED, `cb` is DEAD in `unaryQROM` (the Z-basis release's record slot IS the measured
+wire), so `lookupElabOLD` is the same term at every record base and the whole §10a-bis circuit
+column is untouched.  The edit exists only so that
+`lookupProg_is_lookupProgOLD_with_the_coherent_release`'s "differ in EXACTLY ONE TOKEN" stays
+literally true — otherwise the control would differ in two places and stop being attributable to
+the release. -/
 def lookupProgOLD : Circ :=
   Circ.seq (Circ.X (GExpr.var "ctrl"))
     (Circ.call "unaryQROM"
       [GExpr.var "d", GExpr.var "W", GExpr.var "addrBase", GExpr.var "ancBase",
        GExpr.var "posBase", GExpr.var "posStride", GExpr.var "ctrl", GExpr.lit 0, GExpr.lit 0,
-       GExpr.var "cb"] MapExpr.idM) 
+       GExpr.add (GExpr.var "ctrl") (GExpr.lit 1)] MapExpr.idM)
 
 /-- ★★★ **PROVED — THE TWO PROGRAMS DIFFER IN EXACTLY ONE TOKEN, THE GADGET NAME.**  `rfl` on the
 shipped side, so this is not a description of the repair — it IS the repair, and a drift in
-`Lookup.qprog` breaks it.  ⇒ every difference the theorems below detect is attributable to the
-ancilla release and to nothing else. -/
+`Lookup.prog` breaks it.  ⇒ every difference the theorems below detect is attributable to the
+ancilla release and to nothing else.
+
+⚠★★ **AND IT IS ALSO THE FILE'S PIN ON THE RECORD BASE, SINCE 2026-08-19.**  The tenth argument is
+now the LITERAL `ctrl + 1` — the program's own declared qubit width — where it used to be
+`GExpr.var "cb"`, a free parameter `lookupEnv` pinned to `0`.  This `rfl` is the one site that
+fails LOUDLY if `Exercise/programs/Lookup.prog` and this file disagree about that; every other
+consequence of a mismatch is silent, because an unbound `GExpr.var` evaluates to `0`. -/
 theorem lookupProg_is_lookupProgOLD_with_the_coherent_release :
     lookupProg = Circ.seq (Circ.X (GExpr.var "ctrl"))
         (Circ.call "unaryQROMCoh"
           [GExpr.var "d", GExpr.var "W", GExpr.var "addrBase", GExpr.var "ancBase",
            GExpr.var "posBase", GExpr.var "posStride", GExpr.var "ctrl", GExpr.lit 0, GExpr.lit 0,
-           GExpr.var "cb"] MapExpr.idM)
+           GExpr.add (GExpr.var "ctrl") (GExpr.lit 1)] MapExpr.idM)
       ∧ lookupProgOLD ≠ lookupProg := by
   refine ⟨rfl, ?_⟩
   intro h
@@ -1296,7 +1390,7 @@ def demoPreOLD : Circ :=
             (Circ.CX (GExpr.lit 3) (GExpr.lit 1))))))
 
 /-- Its lowering. -/
-noncomputable def demoPreComOLD : BaseCom 4 :=
+noncomputable def demoPreComOLD : BaseCom 5 :=
   Com.useq (Com.embedU (BaseUCom.X 3))
     (Com.useq (Com.embedU (BaseUCom.CCX 3 0 1))
       (Com.useq (Com.useq Com.cskip (Com.embedU (BaseUCom.CNOT 1 2)))
@@ -1313,9 +1407,9 @@ RECORD INDEX AWAY and emitted a bare collapse.  The lowering now honours the slo
 (`GateLangLower.lean:108`) and emits `Com.meas q (embedU (X c)) cskip` — measure the qubit, XOR the
 outcome into record slot `c`.  ⚠ THE SUPERSEDED PROGRAM IS UNAFFECTED IN MEANING: its release is
 `Circ.mz (ancBase)` = `measure 1 1 ⨾ cif 1 (X 1)`, whose record slot IS the measured wire, so both
-nodes are `CircMeasuredRailBridge.resetCell 4 1` and the pair is exactly `mzChan 4 1` — the same
+nodes are `CircMeasuredRailBridge.resetCell 5 1` and the pair is exactly `mzChan 5 1` — the same
 channel the refutation below was always about.  Only the SPELLING of the first node moved. -/
-noncomputable def demoComOLD : BaseCom 4 :=
+noncomputable def demoComOLD : BaseCom 5 :=
   Com.useq (Com.embedU (BaseUCom.X 3))
     (Com.useq (Com.embedU (BaseUCom.CCX 3 0 1))
       (Com.useq (Com.useq Com.cskip (Com.embedU (BaseUCom.CNOT 1 2)))
@@ -1327,17 +1421,17 @@ noncomputable def demoComOLD : BaseCom 4 :=
 
 /-- **PROVED — `demoComOLD` IS THE CANONICAL PATH'S OWN OUTPUT.**  By `rfl` on `elab → lower`, so the
 refutation below is about the shipped lowering and not a transcription of it. -/
-theorem demoComOLD_is_the_lowering : lookupLowerOLD demoTbl 4 1 1 0 1 2 1 3 = some demoComOLD := rfl
+theorem demoComOLD_is_the_lowering : lookupLowerOLD demoTbl 5 1 1 0 1 2 1 3 = some demoComOLD := rfl
 
 /-- **PROVED — and so is the prefix.** -/
 theorem demoPreComOLD_is_the_lowering :
-    demoPreOLD.toBaseCom (lookupAenv demoTbl) 4 demoEnv 0 = some demoPreComOLD := rfl
+    demoPreOLD.toBaseCom (lookupAenv demoTbl) 5 demoEnv 0 = some demoPreComOLD := rfl
 
 /-- **PROVED — THE SPLIT IS DEFINITIONAL.**  `c_eval` of a `useq` is composition, so the program's
 channel IS the release cell after the prefix's.  No associativity lemma and no re-bracketing of the
 lowered term: `rfl`. -/
-theorem demoComOLD_splits (ρ : DensityMat 4) :
-    c_eval demoComOLD ρ = c_eval (mzChan 4 1) (c_eval demoPreComOLD ρ) := rfl
+theorem demoComOLD_splits (ρ : DensityMat 5) :
+    c_eval demoComOLD ρ = c_eval (mzChan 5 1) (c_eval demoPreComOLD ρ) := rfl
 
 /-- ★★ **BIT-LEVEL INJECTIVITY OF `pureOf`, BELOW THE WIDTH.**  The contrapositive of the shipped
 `RecordedRelease.pureOf_ne_of_bit`, which is why it is four lines and not a re-proof.  ⇒ a `c_eval`
@@ -1361,10 +1455,10 @@ exactly the sanctioned pattern (`applyNat` is used the same way everywhere else 
 statement below is phrased on `c_eval` and quantifies its label, so no second semantics is asserted
 about the superseded program — the refutation lives entirely on `elabAt → toBaseCom → c_eval`. -/
 theorem demoPreOLD_channel (f : Nat → Bool) :
-    c_eval demoPreComOLD (pureOf 4 f)
-      = pureOf 4 (dSem (lookupAenv demoTbl) 0 demoPreOLD demoEnv f) := by
+    c_eval demoPreComOLD (pureOf 5 f)
+      = pureOf 5 (dSem (lookupAenv demoTbl) 0 demoPreOLD demoEnv f) := by
   obtain ⟨C, hC, hd⟩ :=
-    dFrag_channel_dSem 4 (by norm_num) demoPreOLD rfl (lookupAenv demoTbl) demoEnv 0
+    dFrag_channel_dSem 5 (by norm_num) demoPreOLD rfl (lookupAenv demoTbl) demoEnv 0
       (dSafe_of_dSafeB rfl)
   have hCe : C = demoPreComOLD := Option.some.inj (hC.symm.trans demoPreComOLD_is_the_lowering)
   subst hCe
@@ -1381,9 +1475,9 @@ two address branches, lands on a basis state whose wire `1` is `false` on `|addr
 equation pins `φ 1`, so this is neither weaker nor a claim on a second rail.  (It used to read
 `dSem … 1 = false ∧ dSem … 1 = true`, a bare label equation with no `c_eval` in it.) -/
 theorem oldRelease_reads_the_address :
-    (∃ φ : Nat → Bool, c_eval demoPreComOLD (pureOf 4 (demoIn 0)) = pureOf 4 φ ∧ φ 1 = false)
+    (∃ φ : Nat → Bool, c_eval demoPreComOLD (pureOf 5 (demoIn 0)) = pureOf 5 φ ∧ φ 1 = false)
       ∧ (∃ φ : Nat → Bool,
-            c_eval demoPreComOLD (pureOf 4 (demoIn 1)) = pureOf 4 φ ∧ φ 1 = true) :=
+            c_eval demoPreComOLD (pureOf 5 (demoIn 1)) = pureOf 5 φ ∧ φ 1 = true) :=
   ⟨⟨_, demoPreOLD_channel (demoIn 0), rfl⟩, ⟨_, demoPreOLD_channel (demoIn 1), rfl⟩⟩
 
 /-- ★★★★★★ **PROVED — THE PROGRAM ANNIHILATES EVERY CROSS-BRANCH BLOCK THAT DISAGREES ON THE
@@ -1400,28 +1494,31 @@ labels that equation produces, and `pureOf_bit_eq` pins them — so the statemen
 `elabAt → toBaseCom → c_eval`.  Equivalent to the old `dSem …  ≠ dSem …` form (`demoPreOLD_channel`
 supplies the two equations for EVERY `g`, `h`), so nothing is weakened. -/
 theorem oldCross_block_dies (g h φg φh : Nat → Bool)
-    (hg : c_eval demoPreComOLD (pureOf 4 g) = pureOf 4 φg)
-    (hh : c_eval demoPreComOLD (pureOf 4 h) = pureOf 4 φh)
+    (hg : c_eval demoPreComOLD (pureOf 5 g) = pureOf 5 φg)
+    (hh : c_eval demoPreComOLD (pureOf 5 h) = pureOf 5 φh)
     (hne : φg 1 ≠ φh 1) :
-    c_eval demoComOLD (f_to_vec 4 g * (f_to_vec 4 h)ᴴ) = 0 := by
-  rw [pureOf_bit_eq (dim := 4) (w := 1) (by norm_num) (hg.symm.trans (demoPreOLD_channel g)),
-    pureOf_bit_eq (dim := 4) (w := 1) (by norm_num) (hh.symm.trans (demoPreOLD_channel h))] at hne
+    c_eval demoComOLD (f_to_vec 5 g * (f_to_vec 5 h)ᴴ) = 0 := by
+  rw [pureOf_bit_eq (dim := 5) (w := 1) (by norm_num) (hg.symm.trans (demoPreOLD_channel g)),
+    pureOf_bit_eq (dim := 5) (w := 1) (by norm_num) (hh.symm.trans (demoPreOLD_channel h))] at hne
   obtain ⟨Cp, ω, hCp, _hmod, hEq⟩ :=
-    dRev_pair_channel 4 (by norm_num) demoPreOLD rfl (lookupAenv demoTbl) demoEnv 0
+    dRev_pair_channel 5 (by norm_num) demoPreOLD rfl (lookupAenv demoTbl) demoEnv 0
       (dSafe_of_dSafeB rfl)
   have hCpe : Cp = demoPreComOLD := Option.some.inj (hCp.symm.trans demoPreComOLD_is_the_lowering)
   subst hCpe
-  show c_eval demoComOLD (outerOf 4 g h) = 0
+  show c_eval demoComOLD (outerOf 5 g h) = 0
   rw [demoComOLD_splits, hEq g h, c_eval_smul,
-    mzChan_kills_disagreeing_blocks 4 1 (by norm_num) _ _ hne, smul_zero]
+    mzChan_kills_disagreeing_blocks 5 1 (by norm_num) _ _ hne, smul_zero]
 
 /-- The ideal load at address `k`, at the demo point — `lookupS`'s own `loadAt`, named. -/
 def demoLoad (k : Nat) : Nat → Bool := loadAt demoTbl 1 1 0 2 1 3 k (fun _ => false)
 
-/-- The two ideal outputs are DIFFERENT basis states — the address band still reads `k`.  (`1` is
-`|0001⟩` = `ctrl` alone; `11` is `|1011⟩` = `addr`, `pos`, `ctrl`.) -/
+/-- The two ideal outputs are DIFFERENT basis states — the address band still reads `k`.  MEASURED
+at `dim = 5` (`funbool_to_nat` is BIG-ENDIAN, wire `0` most significant): `2` is `|00010⟩` = `ctrl`
+alone; `22` is `|10110⟩` = `addr`, `pos`, `ctrl`.  ⚠ They were `1` and `11` at `dim = 4`; the
+labels did not change, the WIDTH did, and every index doubles because the record wire `4` joins the
+register at the least-significant end reading `false`. -/
 theorem demoLoad_indices :
-    funbool_to_nat 4 (demoLoad 0) = 1 ∧ funbool_to_nat 4 (demoLoad 1) = 11 := ⟨rfl, rfl⟩
+    funbool_to_nat 5 (demoLoad 0) = 2 ∧ funbool_to_nat 5 (demoLoad 1) = 22 := ⟨rfl, rfl⟩
 
 /-- ★★★★★★ **PROVED — WHAT THE PROGRAM ACTUALLY DOES TO THE TWO-ADDRESS SUPERPOSITION: IT OUTPUTS
 THE MIXTURE.**
@@ -1436,35 +1533,35 @@ semantics rather than about the shape of an obligation (§11 item 5).
 ★ The diagonal half is `CircMzFragment.dFrag_channel_dSem` (the whole elaborate is `dFrag`, release
 included); the off-diagonal half is `oldCross_block_dies`; linearity is `c_eval_add`. -/
 theorem oldChannel_is_the_mixture :
-    c_eval demoComOLD (pureVec 4 (inVec 4 1 0 (fun _ => (1:ℂ)) (fun _ => false)))
-      = pureOf 4 (demoLoad 0) + pureOf 4 (demoLoad 1) := by
+    c_eval demoComOLD (pureVec 5 (inVec 5 1 0 (fun _ => (1:ℂ)) (fun _ => false)))
+      = pureOf 5 (demoLoad 0) + pureOf 5 (demoLoad 1) := by
   obtain ⟨C, hC, hdiag⟩ :=
-    dFrag_channel_dSem 4 (by norm_num) (lookupElabOLD demoTbl 1 1 0 1 2 1 3) rfl
+    dFrag_channel_dSem 5 (by norm_num) (lookupElabOLD demoTbl 1 1 0 1 2 1 3) rfl
       (lookupAenv demoTbl) demoEnv 0 (dSafe_of_dSafeB rfl)
   have hCe : C = demoComOLD := Option.some.inj (hC.symm.trans demoComOLD_is_the_lowering)
   subst hCe
-  have hin : inVec 4 1 0 (fun _ => (1:ℂ)) (fun _ => false)
-      = f_to_vec 4 (demoIn 0) + f_to_vec 4 (demoIn 1) := by
-    show ∑ k ∈ Finset.range (2 ^ 1), (1:ℂ) • f_to_vec 4 (demoIn k) = _
+  have hin : inVec 5 1 0 (fun _ => (1:ℂ)) (fun _ => false)
+      = f_to_vec 5 (demoIn 0) + f_to_vec 5 (demoIn 1) := by
+    show ∑ k ∈ Finset.range (2 ^ 1), (1:ℂ) • f_to_vec 5 (demoIn k) = _
     rw [show (2:Nat) ^ 1 = 1 + 1 from rfl, Finset.sum_range_succ, Finset.sum_range_one,
       one_smul, one_smul]
-  have hexp : pureVec 4 (f_to_vec 4 (demoIn 0) + f_to_vec 4 (demoIn 1))
-      = (f_to_vec 4 (demoIn 0) * (f_to_vec 4 (demoIn 0))ᴴ
-          + f_to_vec 4 (demoIn 0) * (f_to_vec 4 (demoIn 1))ᴴ)
-        + (f_to_vec 4 (demoIn 1) * (f_to_vec 4 (demoIn 0))ᴴ
-          + f_to_vec 4 (demoIn 1) * (f_to_vec 4 (demoIn 1))ᴴ) := by
-    show (f_to_vec 4 (demoIn 0) + f_to_vec 4 (demoIn 1))
-        * (f_to_vec 4 (demoIn 0) + f_to_vec 4 (demoIn 1))ᴴ = _
+  have hexp : pureVec 5 (f_to_vec 5 (demoIn 0) + f_to_vec 5 (demoIn 1))
+      = (f_to_vec 5 (demoIn 0) * (f_to_vec 5 (demoIn 0))ᴴ
+          + f_to_vec 5 (demoIn 0) * (f_to_vec 5 (demoIn 1))ᴴ)
+        + (f_to_vec 5 (demoIn 1) * (f_to_vec 5 (demoIn 0))ᴴ
+          + f_to_vec 5 (demoIn 1) * (f_to_vec 5 (demoIn 1))ᴴ) := by
+    show (f_to_vec 5 (demoIn 0) + f_to_vec 5 (demoIn 1))
+        * (f_to_vec 5 (demoIn 0) + f_to_vec 5 (demoIn 1))ᴴ = _
     rw [Matrix.conjTranspose_add, Matrix.add_mul, Matrix.mul_add, Matrix.mul_add]
-  have hd0 : c_eval demoComOLD (f_to_vec 4 (demoIn 0) * (f_to_vec 4 (demoIn 0))ᴴ)
-      = pureOf 4 (demoLoad 0) := hdiag (demoIn 0)
-  have hd1 : c_eval demoComOLD (f_to_vec 4 (demoIn 1) * (f_to_vec 4 (demoIn 1))ᴴ)
-      = pureOf 4 (demoLoad 1) := hdiag (demoIn 1)
+  have hd0 : c_eval demoComOLD (f_to_vec 5 (demoIn 0) * (f_to_vec 5 (demoIn 0))ᴴ)
+      = pureOf 5 (demoLoad 0) := hdiag (demoIn 0)
+  have hd1 : c_eval demoComOLD (f_to_vec 5 (demoIn 1) * (f_to_vec 5 (demoIn 1))ᴴ)
+      = pureOf 5 (demoLoad 1) := hdiag (demoIn 1)
   obtain ⟨φ0, hφ0, hb0⟩ := oldRelease_reads_the_address.1
   obtain ⟨φ1, hφ1, hb1⟩ := oldRelease_reads_the_address.2
-  have hc1 : c_eval demoComOLD (f_to_vec 4 (demoIn 0) * (f_to_vec 4 (demoIn 1))ᴴ) = 0 :=
+  have hc1 : c_eval demoComOLD (f_to_vec 5 (demoIn 0) * (f_to_vec 5 (demoIn 1))ᴴ) = 0 :=
     oldCross_block_dies _ _ φ0 φ1 hφ0 hφ1 (by simp [hb0, hb1])
-  have hc2 : c_eval demoComOLD (f_to_vec 4 (demoIn 1) * (f_to_vec 4 (demoIn 0))ᴴ) = 0 :=
+  have hc2 : c_eval demoComOLD (f_to_vec 5 (demoIn 1) * (f_to_vec 5 (demoIn 0))ᴴ) = 0 :=
     oldCross_block_dies _ _ φ1 φ0 hφ1 hφ0 (by simp [hb0, hb1])
   rw [hin, hexp, c_eval_add, c_eval_add, c_eval_add, hd0, hd1, hc1, hc2, add_zero, zero_add]
 
@@ -1481,19 +1578,19 @@ could never have been applied at this `(d, tbl)` while `unaryQROM` was the gadge
 this used to be *"the negative half of `the_release_is_exactly_what_S_separates`; the positive half
 is `lookup_S_holds_at_demo`"* — there is no positive half any more (§10a-ter-bis).  `lookup_S_stands_open`
 carries this refutation on its own. -/
-theorem lookupS_fails_at_the_old_lowering : ¬ lookupS 1 demoTbl 4 demoEnv demoComOLD := by
+theorem lookupS_fails_at_the_old_lowering : ¬ lookupS 1 demoTbl 5 demoEnv demoComOLD := by
   intro hS
   have hspec := hS 1 0 1 2 1 3 rfl lookupW_is_inhabited.1
-  have hclean : cleanInput 1 1 3 (fun _ => false) := ⟨fun _ _ => rfl, rfl⟩
-  have hout : outVec demoTbl 4 1 1 0 2 1 3 (fun _ => (1:ℂ)) (fun _ => false)
-      = f_to_vec 4 (demoLoad 0) + f_to_vec 4 (demoLoad 1) := by
-    show ∑ k ∈ Finset.range (2 ^ 1), (1:ℂ) • f_to_vec 4 (demoLoad k) = _
+  have hclean : cleanInput 1 1 3 (fun _ => false) := ⟨fun _ _ => rfl, rfl, fun _ _ => rfl⟩
+  have hout : outVec demoTbl 5 1 1 0 2 1 3 (fun _ => (1:ℂ)) (fun _ => false)
+      = f_to_vec 5 (demoLoad 0) + f_to_vec 5 (demoLoad 1) := by
+    show ∑ k ∈ Finset.range (2 ^ 1), (1:ℂ) • f_to_vec 5 (demoLoad k) = _
     rw [show (2:Nat) ^ 1 = 1 + 1 from rfl, Finset.sum_range_succ, Finset.sum_range_one,
       one_smul, one_smul]
   have e := hspec (fun _ => (1:ℂ)) (fun _ => false) hclean
   rw [oldChannel_is_the_mixture, hout] at e
-  have hentry := congrFun (congrFun e (⟨1, by norm_num⟩ : Fin (2 ^ 4)))
-    (⟨11, by norm_num⟩ : Fin (2 ^ 4))
+  have hentry := congrFun (congrFun e (⟨2, by norm_num⟩ : Fin (2 ^ 5)))
+    (⟨22, by norm_num⟩ : Fin (2 ^ 5))
   simp only [pureOf, pureVec, Matrix.add_apply, Matrix.mul_apply, Matrix.conjTranspose_apply,
     Fin.sum_univ_one, f_to_vec_apply, demoLoad_indices.1, demoLoad_indices.2] at hentry
   norm_num at hentry
@@ -1503,7 +1600,7 @@ work is in `lookupS_fails_at_the_old_lowering`: the OLD lowering at the demo poi
 `demoComOLD_is_the_lowering`, so the `∀ C` of `lookup_S_OLD` is instantiated at it. -/
 theorem lookupOLD_S_false_at_demo : ¬ lookup_S_OLD 1 demoTbl :=
   fun hS => lookupS_fails_at_the_old_lowering
-    (hS 4 demoEnv lookupW_is_inhabited.2 demoComOLD rfl)
+    (hS 5 demoEnv lookupW_is_inhabited.2 demoComOLD rfl)
 
 /-- **PROVED — …and therefore the FAMILY reading is false too.**  Residual (a) makes `lookupSpec` a
 family indexed by `(d, tbl)`; one false member refutes the family. -/
@@ -1519,14 +1616,14 @@ def constTbl : List Nat := [1, 1]
 /-- ★ The constant table is `W`-admissible at the same layout, so the refutation below is not
 reached through a refused configuration. -/
 theorem constW_is_inhabited :
-    LookupW constTbl 4 1 1 0 1 2 1 3 ∧ lookupW 1 constTbl 4 demoEnv :=
-  have h : LookupW constTbl 4 1 1 0 1 2 1 3 :=
+    LookupW constTbl 5 1 1 0 1 2 1 3 ∧ lookupW 1 constTbl 5 demoEnv :=
+  have h : LookupW constTbl 5 1 1 0 1 2 1 3 :=
     { hd := by omega, hW := by omega, hlen := by norm_num [constTbl]
     , hword := by
         intro k hk
         interval_cases k <;> norm_num [constTbl]
     , hstride := by omega, hanc := by omega, hpos := by omega, hctrl := by omega
-    , hdim := by omega }
+    , hdim := by norm_num }
   ⟨h, ⟨1, 0, 1, 2, 1, 3, rfl, h⟩⟩
 
 /-- The constant table's prefix — the `k = 0` leaf now emits a `CX` too, and that is the only
@@ -1539,7 +1636,7 @@ def constPreOLD : Circ :=
           (Circ.seq (Circ.seq Circ.skip (Circ.CX (GExpr.lit 1) (GExpr.lit 2)))
             (Circ.CX (GExpr.lit 3) (GExpr.lit 1))))))
 
-noncomputable def constPreComOLD : BaseCom 4 :=
+noncomputable def constPreComOLD : BaseCom 5 :=
   Com.useq (Com.embedU (BaseUCom.X 3))
     (Com.useq (Com.embedU (BaseUCom.CCX 3 0 1))
       (Com.useq (Com.useq Com.cskip (Com.embedU (BaseUCom.CNOT 1 2)))
@@ -1547,7 +1644,7 @@ noncomputable def constPreComOLD : BaseCom 4 :=
           (Com.useq (Com.useq Com.cskip (Com.embedU (BaseUCom.CNOT 1 2)))
             (Com.embedU (BaseUCom.CNOT 3 1))))))
 
-noncomputable def constComOLD : BaseCom 4 :=
+noncomputable def constComOLD : BaseCom 5 :=
   Com.useq (Com.embedU (BaseUCom.X 3))
     (Com.useq (Com.embedU (BaseUCom.CCX 3 0 1))
       (Com.useq (Com.useq Com.cskip (Com.embedU (BaseUCom.CNOT 1 2)))
@@ -1555,25 +1652,25 @@ noncomputable def constComOLD : BaseCom 4 :=
           (Com.useq (Com.useq Com.cskip (Com.embedU (BaseUCom.CNOT 1 2)))
             (Com.useq (Com.embedU (BaseUCom.CNOT 3 1))
               -- ★ same restatement as `demoComOLD`: the first release node is now
-              -- `Com.meas 1 (embedU (X 1)) cskip`, i.e. `resetCell 4 1`, not a bare collapse.
+              -- `Com.meas 1 (embedU (X 1)) cskip`, i.e. `resetCell 5 1`, not a bare collapse.
               (Com.useq (Com.meas 1 (Com.embedU (BaseUCom.X 1)) Com.cskip)
                 (Com.meas 1 (Com.embedU (BaseUCom.X 1)) Com.cskip)))))))
 
-theorem constComOLD_is_the_lowering : lookupLowerOLD constTbl 4 1 1 0 1 2 1 3 = some constComOLD := rfl
+theorem constComOLD_is_the_lowering : lookupLowerOLD constTbl 5 1 1 0 1 2 1 3 = some constComOLD := rfl
 
 theorem constPreComOLD_is_the_lowering :
-    constPreOLD.toBaseCom (lookupAenv constTbl) 4 demoEnv 0 = some constPreComOLD := rfl
+    constPreOLD.toBaseCom (lookupAenv constTbl) 5 demoEnv 0 = some constPreComOLD := rfl
 
-theorem constComOLD_splits (ρ : DensityMat 4) :
-    c_eval constComOLD ρ = c_eval (mzChan 4 1) (c_eval constPreComOLD ρ) := rfl
+theorem constComOLD_splits (ρ : DensityMat 5) :
+    c_eval constComOLD ρ = c_eval (mzChan 5 1) (c_eval constPreComOLD ρ) := rfl
 
 /-- The constant-table prefix's channel, with its output label on the RHS — the `constTbl` twin of
 `demoPreOLD_channel`, and the only `dSem` occurrence on this arm. -/
 theorem constPreOLD_channel (f : Nat → Bool) :
-    c_eval constPreComOLD (pureOf 4 f)
-      = pureOf 4 (dSem (lookupAenv constTbl) 0 constPreOLD demoEnv f) := by
+    c_eval constPreComOLD (pureOf 5 f)
+      = pureOf 5 (dSem (lookupAenv constTbl) 0 constPreOLD demoEnv f) := by
   obtain ⟨C, hC, hd⟩ :=
-    dFrag_channel_dSem 4 (by norm_num) constPreOLD rfl (lookupAenv constTbl) demoEnv 0
+    dFrag_channel_dSem 5 (by norm_num) constPreOLD rfl (lookupAenv constTbl) demoEnv 0
       (dSafe_of_dSafeB rfl)
   have hCe : C = constPreComOLD := Option.some.inj (hC.symm.trans constPreComOLD_is_the_lowering)
   subst hCe
@@ -1582,63 +1679,64 @@ theorem constPreOLD_channel (f : Nat → Bool) :
 /-- ⚠★ **THE RELEASE STILL READS THE ADDRESS** — with a constant table the WORD is address-blind and
 the released ANCILLA is not, which is the whole point.  Stated on `c_eval`, as its demo twin. -/
 theorem oldConstRelease_reads_the_address :
-    (∃ φ : Nat → Bool, c_eval constPreComOLD (pureOf 4 (demoIn 0)) = pureOf 4 φ ∧ φ 1 = false)
+    (∃ φ : Nat → Bool, c_eval constPreComOLD (pureOf 5 (demoIn 0)) = pureOf 5 φ ∧ φ 1 = false)
       ∧ (∃ φ : Nat → Bool,
-            c_eval constPreComOLD (pureOf 4 (demoIn 1)) = pureOf 4 φ ∧ φ 1 = true) :=
+            c_eval constPreComOLD (pureOf 5 (demoIn 1)) = pureOf 5 φ ∧ φ 1 = true) :=
   ⟨⟨_, constPreOLD_channel (demoIn 0), rfl⟩, ⟨_, constPreOLD_channel (demoIn 1), rfl⟩⟩
 
 theorem oldConstCross_block_dies (g h φg φh : Nat → Bool)
-    (hg : c_eval constPreComOLD (pureOf 4 g) = pureOf 4 φg)
-    (hh : c_eval constPreComOLD (pureOf 4 h) = pureOf 4 φh)
+    (hg : c_eval constPreComOLD (pureOf 5 g) = pureOf 5 φg)
+    (hh : c_eval constPreComOLD (pureOf 5 h) = pureOf 5 φh)
     (hne : φg 1 ≠ φh 1) :
-    c_eval constComOLD (f_to_vec 4 g * (f_to_vec 4 h)ᴴ) = 0 := by
-  rw [pureOf_bit_eq (dim := 4) (w := 1) (by norm_num) (hg.symm.trans (constPreOLD_channel g)),
-    pureOf_bit_eq (dim := 4) (w := 1) (by norm_num) (hh.symm.trans (constPreOLD_channel h))] at hne
+    c_eval constComOLD (f_to_vec 5 g * (f_to_vec 5 h)ᴴ) = 0 := by
+  rw [pureOf_bit_eq (dim := 5) (w := 1) (by norm_num) (hg.symm.trans (constPreOLD_channel g)),
+    pureOf_bit_eq (dim := 5) (w := 1) (by norm_num) (hh.symm.trans (constPreOLD_channel h))] at hne
   obtain ⟨Cp, ω, hCp, _hmod, hEq⟩ :=
-    dRev_pair_channel 4 (by norm_num) constPreOLD rfl (lookupAenv constTbl) demoEnv 0
+    dRev_pair_channel 5 (by norm_num) constPreOLD rfl (lookupAenv constTbl) demoEnv 0
       (dSafe_of_dSafeB rfl)
   have hCpe : Cp = constPreComOLD := Option.some.inj (hCp.symm.trans constPreComOLD_is_the_lowering)
   subst hCpe
-  show c_eval constComOLD (outerOf 4 g h) = 0
+  show c_eval constComOLD (outerOf 5 g h) = 0
   rw [constComOLD_splits, hEq g h, c_eval_smul,
-    mzChan_kills_disagreeing_blocks 4 1 (by norm_num) _ _ hne, smul_zero]
+    mzChan_kills_disagreeing_blocks 5 1 (by norm_num) _ _ hne, smul_zero]
 
 def constLoad (k : Nat) : Nat → Bool := loadAt constTbl 1 1 0 2 1 3 k (fun _ => false)
 
-/-- ★ The two ideal outputs STILL differ — at the ADDRESS wire, not at the word wire. -/
+/-- ★ The two ideal outputs STILL differ — at the ADDRESS wire, not at the word wire.  MEASURED at
+`dim = 5`: `6` and `22` (they were `3` and `11` at `dim = 4`). -/
 theorem constLoad_indices :
-    funbool_to_nat 4 (constLoad 0) = 3 ∧ funbool_to_nat 4 (constLoad 1) = 11 := ⟨rfl, rfl⟩
+    funbool_to_nat 5 (constLoad 0) = 6 ∧ funbool_to_nat 5 (constLoad 1) = 22 := ⟨rfl, rfl⟩
 
 theorem oldConstChannel_is_the_mixture :
-    c_eval constComOLD (pureVec 4 (inVec 4 1 0 (fun _ => (1:ℂ)) (fun _ => false)))
-      = pureOf 4 (constLoad 0) + pureOf 4 (constLoad 1) := by
+    c_eval constComOLD (pureVec 5 (inVec 5 1 0 (fun _ => (1:ℂ)) (fun _ => false)))
+      = pureOf 5 (constLoad 0) + pureOf 5 (constLoad 1) := by
   obtain ⟨C, hC, hdiag⟩ :=
-    dFrag_channel_dSem 4 (by norm_num) (lookupElabOLD constTbl 1 1 0 1 2 1 3) rfl
+    dFrag_channel_dSem 5 (by norm_num) (lookupElabOLD constTbl 1 1 0 1 2 1 3) rfl
       (lookupAenv constTbl) demoEnv 0 (dSafe_of_dSafeB rfl)
   have hCe : C = constComOLD := Option.some.inj (hC.symm.trans constComOLD_is_the_lowering)
   subst hCe
-  have hin : inVec 4 1 0 (fun _ => (1:ℂ)) (fun _ => false)
-      = f_to_vec 4 (demoIn 0) + f_to_vec 4 (demoIn 1) := by
-    show ∑ k ∈ Finset.range (2 ^ 1), (1:ℂ) • f_to_vec 4 (demoIn k) = _
+  have hin : inVec 5 1 0 (fun _ => (1:ℂ)) (fun _ => false)
+      = f_to_vec 5 (demoIn 0) + f_to_vec 5 (demoIn 1) := by
+    show ∑ k ∈ Finset.range (2 ^ 1), (1:ℂ) • f_to_vec 5 (demoIn k) = _
     rw [show (2:Nat) ^ 1 = 1 + 1 from rfl, Finset.sum_range_succ, Finset.sum_range_one,
       one_smul, one_smul]
-  have hexp : pureVec 4 (f_to_vec 4 (demoIn 0) + f_to_vec 4 (demoIn 1))
-      = (f_to_vec 4 (demoIn 0) * (f_to_vec 4 (demoIn 0))ᴴ
-          + f_to_vec 4 (demoIn 0) * (f_to_vec 4 (demoIn 1))ᴴ)
-        + (f_to_vec 4 (demoIn 1) * (f_to_vec 4 (demoIn 0))ᴴ
-          + f_to_vec 4 (demoIn 1) * (f_to_vec 4 (demoIn 1))ᴴ) := by
-    show (f_to_vec 4 (demoIn 0) + f_to_vec 4 (demoIn 1))
-        * (f_to_vec 4 (demoIn 0) + f_to_vec 4 (demoIn 1))ᴴ = _
+  have hexp : pureVec 5 (f_to_vec 5 (demoIn 0) + f_to_vec 5 (demoIn 1))
+      = (f_to_vec 5 (demoIn 0) * (f_to_vec 5 (demoIn 0))ᴴ
+          + f_to_vec 5 (demoIn 0) * (f_to_vec 5 (demoIn 1))ᴴ)
+        + (f_to_vec 5 (demoIn 1) * (f_to_vec 5 (demoIn 0))ᴴ
+          + f_to_vec 5 (demoIn 1) * (f_to_vec 5 (demoIn 1))ᴴ) := by
+    show (f_to_vec 5 (demoIn 0) + f_to_vec 5 (demoIn 1))
+        * (f_to_vec 5 (demoIn 0) + f_to_vec 5 (demoIn 1))ᴴ = _
     rw [Matrix.conjTranspose_add, Matrix.add_mul, Matrix.mul_add, Matrix.mul_add]
-  have hd0 : c_eval constComOLD (f_to_vec 4 (demoIn 0) * (f_to_vec 4 (demoIn 0))ᴴ)
-      = pureOf 4 (constLoad 0) := hdiag (demoIn 0)
-  have hd1 : c_eval constComOLD (f_to_vec 4 (demoIn 1) * (f_to_vec 4 (demoIn 1))ᴴ)
-      = pureOf 4 (constLoad 1) := hdiag (demoIn 1)
+  have hd0 : c_eval constComOLD (f_to_vec 5 (demoIn 0) * (f_to_vec 5 (demoIn 0))ᴴ)
+      = pureOf 5 (constLoad 0) := hdiag (demoIn 0)
+  have hd1 : c_eval constComOLD (f_to_vec 5 (demoIn 1) * (f_to_vec 5 (demoIn 1))ᴴ)
+      = pureOf 5 (constLoad 1) := hdiag (demoIn 1)
   obtain ⟨φ0, hφ0, hb0⟩ := oldConstRelease_reads_the_address.1
   obtain ⟨φ1, hφ1, hb1⟩ := oldConstRelease_reads_the_address.2
-  have hc1 : c_eval constComOLD (f_to_vec 4 (demoIn 0) * (f_to_vec 4 (demoIn 1))ᴴ) = 0 :=
+  have hc1 : c_eval constComOLD (f_to_vec 5 (demoIn 0) * (f_to_vec 5 (demoIn 1))ᴴ) = 0 :=
     oldConstCross_block_dies _ _ φ0 φ1 hφ0 hφ1 (by simp [hb0, hb1])
-  have hc2 : c_eval constComOLD (f_to_vec 4 (demoIn 1) * (f_to_vec 4 (demoIn 0))ᴴ) = 0 :=
+  have hc2 : c_eval constComOLD (f_to_vec 5 (demoIn 1) * (f_to_vec 5 (demoIn 0))ᴴ) = 0 :=
     oldConstCross_block_dies _ _ φ1 φ0 hφ1 hφ0 (by simp [hb0, hb1])
   rw [hin, hexp, c_eval_add, c_eval_add, c_eval_add, hd0, hd1, hc1, hc2, add_zero, zero_add]
 
@@ -1649,19 +1747,19 @@ because the unary ancilla is, and it is the ancilla that is measured.
 ⇒ The defect is the Z-basis release, not the data — and `lookupNmoves`' address-dependence is not
 what makes `S` fail. -/
 theorem lookupS_fails_at_the_old_lowering_const :
-    ¬ lookupS 1 constTbl 4 demoEnv constComOLD := by
+    ¬ lookupS 1 constTbl 5 demoEnv constComOLD := by
   intro hS
   have hspec := hS 1 0 1 2 1 3 rfl constW_is_inhabited.1
-  have hclean : cleanInput 1 1 3 (fun _ => false) := ⟨fun _ _ => rfl, rfl⟩
-  have hout : outVec constTbl 4 1 1 0 2 1 3 (fun _ => (1:ℂ)) (fun _ => false)
-      = f_to_vec 4 (constLoad 0) + f_to_vec 4 (constLoad 1) := by
-    show ∑ k ∈ Finset.range (2 ^ 1), (1:ℂ) • f_to_vec 4 (constLoad k) = _
+  have hclean : cleanInput 1 1 3 (fun _ => false) := ⟨fun _ _ => rfl, rfl, fun _ _ => rfl⟩
+  have hout : outVec constTbl 5 1 1 0 2 1 3 (fun _ => (1:ℂ)) (fun _ => false)
+      = f_to_vec 5 (constLoad 0) + f_to_vec 5 (constLoad 1) := by
+    show ∑ k ∈ Finset.range (2 ^ 1), (1:ℂ) • f_to_vec 5 (constLoad k) = _
     rw [show (2:Nat) ^ 1 = 1 + 1 from rfl, Finset.sum_range_succ, Finset.sum_range_one,
       one_smul, one_smul]
   have e := hspec (fun _ => (1:ℂ)) (fun _ => false) hclean
   rw [oldConstChannel_is_the_mixture, hout] at e
-  have hentry := congrFun (congrFun e (⟨3, by norm_num⟩ : Fin (2 ^ 4)))
-    (⟨11, by norm_num⟩ : Fin (2 ^ 4))
+  have hentry := congrFun (congrFun e (⟨6, by norm_num⟩ : Fin (2 ^ 5)))
+    (⟨22, by norm_num⟩ : Fin (2 ^ 5))
   simp only [pureOf, pureVec, Matrix.add_apply, Matrix.mul_apply, Matrix.conjTranspose_apply,
     Fin.sum_univ_one, f_to_vec_apply, constLoad_indices.1, constLoad_indices.2] at hentry
   norm_num at hentry
@@ -1669,7 +1767,7 @@ theorem lookupS_fails_at_the_old_lowering_const :
 /-- **PROVED — the OLD program fails `lookup_S_OLD` at the CONSTANT table too.** -/
 theorem lookupOLD_S_false_at_a_constant_table : ¬ lookup_S_OLD 1 constTbl :=
   fun hS => lookupS_fails_at_the_old_lowering_const
-    (hS 4 demoEnv constW_is_inhabited.2 constComOLD rfl)
+    (hS 5 demoEnv constW_is_inhabited.2 constComOLD rfl)
 
 end ReleaseControl
 
@@ -1707,28 +1805,38 @@ a rank-2 cq state.  A postcondition of the form `BranchOnRecord …` is therefor
 wire reads `f`'s value.  No recording release can satisfy it.  The record-sliced reading that CAN be
 satisfied is written down, as a spec and not as prose, at `lookupS_recorded` (§4-bis).
 
-**(2) AT THE SHIPPED DEMO CONFIGURATION THE RECORD SLOT ALIASES THE ADDRESS BAND.**  `lookupEnv`
-pins `cb := 0` (it was a dead parameter and is not one any more, §10b), the gadget's top-level
-release records into `cb + 2^d − 2`, and at `d = 1` that is slot `0` — which at the demo layout IS
-`addrBase`.  So at this point the release's recording `X` flips the ADDRESS wire and its `cif`
-guard MEASURES the address: the very defect §10a-bis refutes the superseded program for, arriving
-by a different door.  `demoRelease_records_into_the_address_band` states it, on the elaborate, by
-`rfl`.  ⇒ Even the corrected `lookupS_recorded` is FALSE here; a proof of it needs a layout whose
-record band `[cb, cb + 2^d − 1)` is disjoint from the qubit bands, which `LookupW` does not yet
-demand (`LookupW_says_nothing_about_the_record_band`, §10a-ter-bis).
+**(2) ⚠⚠ THIS REASON IS REPAIRED, 2026-08-19 — REASON (1) IS NOT.**  It read:
+*"AT THE SHIPPED DEMO CONFIGURATION THE RECORD SLOT ALIASES THE ADDRESS BAND.  `lookupEnv` pins
+`cb := 0` …, the gadget's top-level release records into `cb + 2^d − 2`, and at `d = 1` that is
+slot `0` — which at the demo layout IS `addrBase`.  So at this point the release's recording `X`
+flips the ADDRESS wire and its `cif` guard MEASURES the address … ⇒ Even the corrected
+`lookupS_recorded` is FALSE here; a proof of it needs a layout whose record band is disjoint from
+the qubit bands, which `LookupW` does not yet demand."*
+
+Every clause of that was true, and none of it is any more.  The record base is the program's own
+qubit width `ctrl + 1 = 4`; the recording `X` targets wire `4` and the guard measures wire `4`,
+both above the qubit footprint `[0,3]`; `LookupW.hdim` now demands `ctrl + 2^d ≤ dim` and
+`cleanInput` puts the band in `|0⟩`.  `demoRelease_records_into_a_private_slot` states the repaired
+shape on the elaborate by `rfl`, and `LookupW_constrains_the_record_band` states the clause.
+⇒ `lookupS_recorded` is no longer refuted at the demo point by a LAYOUT defect.  It is still
+UNPROVED, and reason (1) is untouched: `lookupS` itself remains unsatisfiable by any recording
+release, at every layout, and that is a fact about the spec.
 
 ## WHAT SURVIVES, AND IT IS MOST OF THE SECTION
 
 Steps 1, 2, 4, 5 and 7 of the old mechanism are untouched and still proved:
 
 1. `demoCom_is_the_lowering` (`rfl`) — the canonical path's own output.  Its last three nodes are
-   `H 1`, `meas 1 (X 0) cskip` (the recording measurement) and
-   `meas 0 (H 0 ; CNOT 3 0 ; H 0 ; X 1) cskip` (the guard, on the RECORD slot).
+   `H 1`, `meas 1 (X 4) cskip` (the recording measurement) and
+   `meas 4 (H 0 ; CNOT 3 0 ; H 0 ; X 1) cskip` (the guard, on the RECORD slot).  ⚠ Those two
+   indices read `0` until 2026-08-19 — that was defect (2), and it is what moved.
 2. `demo_release_is_measStep` (`rfl`) — that release IS
-   `MeasuredRelease.measStep (lit 1) (lit 0) (czBody (lit 3) (lit 0))`, the term the frozen adapter
+   `MeasuredRelease.measStep (lit 1) (lit 4) (czBody (lit 3) (lit 0))`, the term the frozen adapter
    column reasons about, RECORD SLOT INCLUDED.  ⚠ This is the anti-lookalike anchor: `⨾` is
-   `infixr`, so the parenthesisation is load-bearing and `rfl` is what pins it.  It now also pins
-   the slot, which is how defect (2) became visible at all.
+   `infixr`, so the parenthesisation is load-bearing and `rfl` is what pins it.  It also pins the
+   slot, which is how defect (2) became visible at all — and, now, how the repair is pinned.
+   ⚠ `czBody`'s `lit 0` is `addrBase` and did NOT move; the old coincidence between it and
+   `measStep`'s second argument WAS the aliasing.
 4. `demoPrefix_transports_the_superposition` — the reversible prefix (`X 3`, `CCX 3 0 1`, the two
    leaves, the two `CNOT 3 1`) carries `Σ_k α_k |g_k⟩` to `Σ_k α_k |π g_k⟩` with **no phase at all**:
    each factor is `Com.embedU` of a PERMUTATION, so `f_to_vec_X_uc_eval` / `f_to_vec_CNOT_proved` /
@@ -1756,21 +1864,31 @@ open FormalRV.Shor.MeasuredANDUncompute (conj_outer_product)
 open FormalRV.Shor.ProgramAdapters.GE2021UnlookupMeasuredRelease (measStep czBody)
 
 /-- ★ **THE SHIPPED LOWERING AT THE DEMO POINT.**  Compare `demoComOLD`: the last three nodes are
-`H 1 ; meas 1 (X 0) cskip ; meas 0 (H 0 ; CNOT 3 0 ; H 0 ; X 1) cskip` where the old one had two
+`H 1 ; meas 1 (X 4) cskip ; meas 4 (H 0 ; CNOT 3 0 ; H 0 ; X 1) cskip` where the old one had two
 `resetCell`s on wire `1`.  Everything before the release is IDENTICAL — literally `demoPreComOLD`.
 
-⚠⚠★★★★★ **RESTATED 2026-08-18, AND THE NEW INDICES ARE THE FINDING.**  This used to read
-`… ; H 1 ; BaseCom.measure 1 ; meas 1 (…) cskip` — a bare collapse of wire `1` followed by a
-re-measurement of wire `1`, because `Circ.toBaseCom` discarded `Circ.measure`'s record index.  The
-lowering honours it now, and at this configuration THE RECORD SLOT IS `0`:
+⚠⚠★★★★★★ **RESTATED TWICE, AND THE SECOND RESTATEMENT IS THE REPAIR.**
 
-* the recording node is `Com.meas 1 (embedU (X 0)) cskip` — it flips **wire 0** on outcome `1`;
-* the guard node is `Com.meas 0 … cskip` — it measures **wire 0**.
+(2026-08-18) It first read `… ; H 1 ; BaseCom.measure 1 ; meas 1 (…) cskip` — a bare collapse of
+wire `1` followed by a re-measurement of wire `1`, because `Circ.toBaseCom` discarded
+`Circ.measure`'s record index.  The lowering honours it now.
 
-Wire `0` is `addrBase`.  ⇒ At the demo point the release records into, and then measures, THE
-ADDRESS WIRE.  `demoRelease_records_into_the_address_band` states this from the elaborate, and
-§10a-ter's header explains why the two capstones below are withdrawn rather than repaired. -/
-noncomputable def demoCom : BaseCom 4 :=
+(2026-08-18, second form) With `lookupEnv` pinning `cb := 0` the record slot was **wire `0`**, and
+wire `0` is `addrBase` — so the release recorded into, and then measured, THE ADDRESS WIRE.  That
+was the defect, and `demoRelease_records_into_the_address_band` stated it.
+
+(2026-08-19, this form) The record base is no longer a free parameter: it is the program's own
+qubit width `ctrl + 1 = 4`.  So
+
+* the recording node is `Com.meas 1 (embedU (X 4)) cskip` — it flips **wire 4**, a private record
+  slot, on outcome `1`;
+* the guard node is `Com.meas 4 … cskip` — it measures **wire 4**;
+* the correction body is UNCHANGED: `H 0 ; CNOT 3 0 ; H 0` is `czBody (lit 3) (lit 0)`, whose `0`
+  is `addrBase` and always was.  The old coincidence between that `0` and the record index WAS the
+  aliasing.
+
+⇒ `demoRelease_records_into_a_private_slot` states the repaired shape from the elaborate. -/
+noncomputable def demoCom : BaseCom 5 :=
   Com.useq (Com.embedU (BaseUCom.X 3))
     (Com.useq (Com.embedU (BaseUCom.CCX 3 0 1))
       (Com.useq (Com.useq Com.cskip (Com.embedU (BaseUCom.CNOT 1 2)))
@@ -1778,8 +1896,8 @@ noncomputable def demoCom : BaseCom 4 :=
           (Com.useq (Com.useq Com.cskip Com.cskip)
             (Com.useq (Com.embedU (BaseUCom.CNOT 3 1))
               (Com.useq (Com.embedU (BaseUCom.H 1))
-                (Com.useq (Com.meas 1 (Com.embedU (BaseUCom.X 0)) Com.cskip)
-                  (Com.meas 0
+                (Com.useq (Com.meas 1 (Com.embedU (BaseUCom.X 4)) Com.cskip)
+                  (Com.meas 4
                     (Com.useq
                       (Com.useq (Com.embedU (BaseUCom.H 0))
                         (Com.useq (Com.embedU (BaseUCom.CNOT 3 0)) (Com.embedU (BaseUCom.H 0))))
@@ -1787,7 +1905,7 @@ noncomputable def demoCom : BaseCom 4 :=
                     Com.cskip))))))))
 
 /-- **PROVED — `demoCom` IS THE CANONICAL PATH'S OWN OUTPUT.**  `rfl` on `elab → lower`. -/
-theorem demoCom_is_the_lowering : lookupLower demoTbl 4 1 1 0 1 2 1 3 = some demoCom := rfl
+theorem demoCom_is_the_lowering : lookupLower demoTbl 5 1 1 0 1 2 1 3 = some demoCom := rfl
 
 /-- ⚠★★★★★ **PROVED — THE ANTI-LOOKALIKE ANCHOR.**  The elaborate's release is EXACTLY the term the
 frozen adapter column reasons about, parentheses included.  `MeasuredRelease.lean` §4 records that
@@ -1800,14 +1918,14 @@ theorem demo_release_is_measStep :
               (Circ.seq (Circ.CX (GExpr.lit 3) (GExpr.lit 1))
                 (Circ.seq (Circ.seq Circ.skip Circ.skip)
                   (Circ.seq (Circ.CX (GExpr.lit 3) (GExpr.lit 1))
-                    (measStep (GExpr.lit 1) (GExpr.lit 0)
+                    (measStep (GExpr.lit 1) (GExpr.lit 4)
                       (czBody (GExpr.lit 3) (GExpr.lit 0)))))))) := rfl
 
 /-- The release cell, as a `BaseCom` subterm of `demoCom`. -/
-noncomputable def demoRelease : BaseCom 4 :=
+noncomputable def demoRelease : BaseCom 5 :=
   Com.useq (Com.embedU (BaseUCom.H 1))
-    (Com.useq (Com.meas 1 (Com.embedU (BaseUCom.X 0)) Com.cskip)
-      (Com.meas 0
+    (Com.useq (Com.meas 1 (Com.embedU (BaseUCom.X 4)) Com.cskip)
+      (Com.meas 4
         (Com.useq
           (Com.useq (Com.embedU (BaseUCom.H 0))
             (Com.useq (Com.embedU (BaseUCom.CNOT 3 0)) (Com.embedU (BaseUCom.H 0))))
@@ -1815,26 +1933,39 @@ noncomputable def demoRelease : BaseCom 4 :=
         Com.cskip))
 
 theorem demoRelease_is_the_lowering :
-    (measStep (GExpr.lit 1) (GExpr.lit 0) (czBody (GExpr.lit 3) (GExpr.lit 0))).toBaseCom
-      (lookupAenv demoTbl) 4 demoEnv 0 = some demoRelease := rfl
+    (measStep (GExpr.lit 1) (GExpr.lit 4) (czBody (GExpr.lit 3) (GExpr.lit 0))).toBaseCom
+      (lookupAenv demoTbl) 5 demoEnv 0 = some demoRelease := rfl
 
-/-- ⚠★★★★★★ **PROVED — AT THE SHIPPED DEMO CONFIGURATION THE RELEASE RECORDS INTO, AND THEN
-MEASURES, THE ADDRESS WIRE.**
+/-- ★★★★★★ **PROVED — AT THE SHIPPED DEMO CONFIGURATION THE RELEASE RECORDS INTO A PRIVATE SLOT,
+ABOVE EVERY QUBIT BAND.**
 
-Three `rfl`s and one arithmetic line, all on the canonical path's own output:
+⚠⚠⚠ **THIS THEOREM WAS `demoRelease_records_into_the_address_band`, AND IT IS NOT MERELY RENAMED —
+IT IS REFUTED BY THE REPAIR.**  It read, and PROVED, this conjunction:
 
-* the elaborate's release names record slot `0` (`demo_release_is_measStep`, whose `measStep`'s
-  second argument is `GExpr.lit 0`);
-* `0` lies in the address band `[addrBase, addrBase + d) = [0, 1)` at this configuration;
-* consequently the lowered recording node is `Com.meas 1 (embedU (X 0)) cskip` — its correction
-  targets wire `0` — and the guard node is `Com.meas 0 … cskip` — it measures wire `0`.
+    lookupElab demoTbl 1 1 0 1 2 1 3 = … (measStep (lit 1) (lit 0) (czBody (lit 3) (lit 0))) …
+      ∧ (0 ≤ 0 ∧ (0:Nat) < 0 + 1)                       -- slot `0` is in the address band [0,1)
+      ∧ demoRelease = … (meas 1 (embedU (X 0))) ; (meas 0 …) …
 
-⚠ This is NOT a defect of the gadget.  `unaryQROMSegCoh` records into `cb + 2^d − 2`, which is
-correct relative to a record base `cb` that does not overlap the qubit bands; the demo point
-inherits `cb = 0` from `lookupEnv`, where it was pinned BECAUSE IT USED TO BE DEAD.  ⇒ The repair
-that this exercise still owes is a well-formedness clause (§10a-ter-bis) plus a demo layout that
-satisfies it — not an edit to a frozen gadget. -/
-theorem demoRelease_records_into_the_address_band :
+Its second conjunct said the record slot lay INSIDE the address band, and its third exhibited the
+lowered nodes that flipped and then measured wire `0` = `addrBase`.  Both are now FALSE: the record
+base is `ctrl + 1 = 4` and `measStep`'s second argument is `GExpr.lit 4`.  The statement is
+therefore replaced, in place, by the fact that the aliasing is GONE — same three-part shape, so the
+two can be diffed:
+
+* the elaborate's release names record slot `4` (`demo_release_is_measStep`, whose `measStep`'s
+  second argument is `GExpr.lit 4`);
+* `4` is ABOVE the whole qubit footprint `[0, ctrl] = [0, 3]` — that is the arithmetic conjunct,
+  and it is what the old one denied;
+* consequently the lowered recording node is `Com.meas 1 (embedU (X 4)) cskip` and the guard node
+  is `Com.meas 4 … cskip`.  The correction body still names wire `0`, because that `0` is
+  `addrBase` and always was.
+
+⚠ It never WAS a defect of the gadget.  `unaryQROMSegCoh` records into `cb + 2^d − 2`, correct
+relative to a record base that misses the qubit bands; the demo point used to inherit `cb = 0` from
+`lookupEnv`, where it was pinned BECAUSE IT USED TO BE DEAD.  The repair was to the record-base
+CONVENTION (`c[j]` is wire `qubits + j`), not to a frozen gadget — exactly as the old docstring
+predicted. -/
+theorem demoRelease_records_into_a_private_slot :
     lookupElab demoTbl 1 1 0 1 2 1 3
         = Circ.seq (Circ.X (GExpr.lit 3))
             (Circ.seq (Circ.CCX (GExpr.lit 3) (GExpr.lit 0) (GExpr.lit 1))
@@ -1842,41 +1973,59 @@ theorem demoRelease_records_into_the_address_band :
                 (Circ.seq (Circ.CX (GExpr.lit 3) (GExpr.lit 1))
                   (Circ.seq (Circ.seq Circ.skip Circ.skip)
                     (Circ.seq (Circ.CX (GExpr.lit 3) (GExpr.lit 1))
-                      (measStep (GExpr.lit 1) (GExpr.lit 0)
+                      (measStep (GExpr.lit 1) (GExpr.lit 4)
                         (czBody (GExpr.lit 3) (GExpr.lit 0))))))))
-      ∧ (0 ≤ 0 ∧ (0:Nat) < 0 + 1)
+      ∧ ¬ (0 ≤ 4 ∧ (4:Nat) < 0 + 1)
+      ∧ (3 : Nat) < 4
       ∧ demoRelease
           = Com.useq (Com.embedU (BaseUCom.H 1))
-              (Com.useq (Com.meas 1 (Com.embedU (BaseUCom.X 0)) Com.cskip)
-                (Com.meas 0
+              (Com.useq (Com.meas 1 (Com.embedU (BaseUCom.X 4)) Com.cskip)
+                (Com.meas 4
                   (Com.useq
                     (Com.useq (Com.embedU (BaseUCom.H 0))
                       (Com.useq (Com.embedU (BaseUCom.CNOT 3 0)) (Com.embedU (BaseUCom.H 0))))
                     (Com.embedU (BaseUCom.X 1)))
                   Com.cskip)) :=
-  ⟨demo_release_is_measStep, ⟨Nat.le_refl 0, Nat.zero_lt_one⟩, rfl⟩
+  ⟨demo_release_is_measStep, by omega, by omega, rfl⟩
 
-/-- ⚠★★★★★ **PROVED — `LookupW` SAYS NOTHING ABOUT THE RECORD BAND, AND THAT IS THE GAP.**
+/-- ★★★★★★ **PROVED — `LookupW` NOW CONSTRAINS THE RECORD BAND, AND THE GAP IS CLOSED.**
 
-The nine clauses of §2 order `addrBase < ancBase < posBase < ctrl < dim`; not one of them mentions
-`cb`, which is why the aliasing above is admissible.  Stated as an inhabitation: the demo
-configuration IS `LookupW`-well-formed and its record slot `0` IS inside the address band, so the
-two are jointly satisfiable and the missing clause is real rather than hypothetical.
+⚠⚠⚠ **THIS THEOREM WAS `LookupW_says_nothing_about_the_record_band`, AND IT ASSERTED A GAP.**  It
+read, and PROVED,
 
-⇒ The clause `S` needs is `posBase + posStride·W + 1 ≤ cb`-style disjointness of
-`[cb, cb + 2^d − 1)` from `[0, ctrl]`, together with a `cleanInput` clause putting the record band
-in `|0⟩` (`RecordedRelease.ff_mxAtCell_records_and_releases`'s `hclear`, which that theorem's
-docstring marks LOAD-BEARING).  Adding either would change `lookupW`/`cleanInput`, which
-`Exercise/Spec/LookupStructure.lean` also reads; it is therefore recorded here and deferred, NOT
-silently applied. -/
-theorem LookupW_says_nothing_about_the_record_band :
     LookupW demoTbl 4 1 1 0 1 2 1 3
       ∧ Circ.measSlots (lookupElab demoTbl 1 1 0 1 2 1 3) demoEnv (lookupAenv demoTbl) = [0]
-      ∧ (0 ≤ 0 ∧ (0:Nat) < 0 + 1) :=
-  ⟨lookupW_is_inhabited.1, rfl, ⟨Nat.le_refl 0, Nat.zero_lt_one⟩⟩
+      ∧ (0 ≤ 0 ∧ (0:Nat) < 0 + 1)
+
+— *"the demo configuration IS `LookupW`-well-formed and its record slot `0` IS inside the address
+band, so the two are jointly satisfiable and the missing clause is real rather than
+hypothetical"*.  Its docstring proposed a `posBase + posStride·W + 1 ≤ cb`-style disjointness
+clause and deferred it, because `lookupW`/`cleanInput` are read by
+`Exercise/Spec/LookupStructure.lean` too.
+
+**ALL THREE CONJUNCTS ARE NOW FALSE, and each for a different reason** — which is why this is a
+restatement and not a repoint:
+1. `LookupW demoTbl 4 …` is false: `hdim` now demands `ctrl + 2^d = 3 + 2 ≤ dim`, so the demo
+   width is `5`.
+2. `measSlots … = [0]` is false: MEASURED, it is `[4]` — the record base is `ctrl + 1`.
+3. `0 ≤ 0 ∧ 0 < 1` is still true of `0`, but `0` is no longer the slot.
+
+What replaces it is the CLOSURE, in the same inhabitation shape: the demo point is admissible, its
+record band is exactly the singleton `[4]`, that slot is above the qubit footprint, and `hdim`
+is what forces the register to be wide enough to hold it.  ⚠ The disjointness the old docstring
+asked for is now STRUCTURAL, not a hypothesis: the record base IS the qubit width, so no layout can
+produce an overlap.  What `LookupW` still has to SAY is only that `dim` reaches the top of the
+band — and that is `hdim`. -/
+theorem LookupW_constrains_the_record_band :
+    LookupW demoTbl 5 1 1 0 1 2 1 3
+      ∧ Circ.measSlots (lookupElab demoTbl 1 1 0 1 2 1 3) demoEnv (lookupAenv demoTbl) = [4]
+      ∧ ¬ (0 ≤ 4 ∧ (4:Nat) < 0 + 1)
+      ∧ (∀ (tbl : List Nat) (dim d W ab nb pb ps ctrl : Nat),
+          LookupW tbl dim d W ab nb pb ps ctrl → ctrl + 2 ^ d ≤ dim) :=
+  ⟨lookupW_is_inhabited.1, rfl, by omega, fun _ _ _ _ _ _ _ _ _ h => h.hdim⟩
 
 /-- **PROVED — THE SPLIT IS DEFINITIONAL**, and the prefix is the OLD one verbatim. -/
-theorem demoCom_splits (ρ : DensityMat 4) :
+theorem demoCom_splits (ρ : DensityMat 5) :
     c_eval demoCom ρ = c_eval demoRelease (c_eval demoPreComOLD ρ) := rfl
 
 /-! #### The six branch labels the reversible prefix walks through -/
@@ -1901,19 +2050,19 @@ def demoLab5 (f : Nat → Bool) (k : Nat) : Nat → Bool :=
 
 /-- The two-branch superposition carried by a label family. -/
 noncomputable def demoVec (h : Nat → (Nat → Bool)) (α : Nat → ℂ) :
-    Matrix (Fin (2 ^ 4)) (Fin 1) ℂ :=
-  ∑ k ∈ Finset.range 2, α k • f_to_vec 4 (h k)
+    Matrix (Fin (2 ^ 5)) (Fin 1) ℂ :=
+  ∑ k ∈ Finset.range 2, α k • f_to_vec 5 (h k)
 
 /-- A PERMUTATION moves every branch and touches no amplitude. -/
-private theorem demoPush (U : BaseUCom 4) (h h' : Nat → (Nat → Bool)) (α : Nat → ℂ)
-    (hU : ∀ k, uc_eval U * f_to_vec 4 (h k) = f_to_vec 4 (h' k)) :
+private theorem demoPush (U : BaseUCom 5) (h h' : Nat → (Nat → Bool)) (α : Nat → ℂ)
+    (hU : ∀ k, uc_eval U * f_to_vec 5 (h k) = f_to_vec 5 (h' k)) :
     uc_eval U * demoVec h α = demoVec h' α := by
-  show uc_eval U * (∑ k ∈ Finset.range 2, α k • f_to_vec 4 (h k)) = _
+  show uc_eval U * (∑ k ∈ Finset.range 2, α k • f_to_vec 5 (h k)) = _
   rw [Matrix.mul_sum]
   exact Finset.sum_congr rfl (fun k _ => by rw [Matrix.mul_smul, hU k])
 
 /-- …and conjugation by it keeps the state PURE. -/
-private theorem demoStepU (U : BaseUCom 4) (ψ ψ' : Matrix (Fin (2 ^ 4)) (Fin 1) ℂ)
+private theorem demoStepU (U : BaseUCom 5) (ψ ψ' : Matrix (Fin (2 ^ 5)) (Fin 1) ℂ)
     (h : uc_eval U * ψ = ψ') :
     c_eval (Com.embedU U) (ψ * ψᴴ) = ψ' * ψ'ᴴ := by
   show uc_eval U * (ψ * ψᴴ) * (uc_eval U)ᴴ = _
@@ -1926,24 +2075,24 @@ factor here is `embedU` of a permutation, so the coefficient is `1` by construct
 theorem demoPrefix_transports_the_superposition (α : Nat → ℂ) (f : Nat → Bool) :
     c_eval demoPreComOLD (demoVec (demoLab0 f) α * (demoVec (demoLab0 f) α)ᴴ)
       = demoVec (demoLab5 f) α * (demoVec (demoLab5 f) α)ᴴ := by
-  have h1 : uc_eval (BaseUCom.X 3 : BaseUCom 4) * demoVec (demoLab0 f) α
+  have h1 : uc_eval (BaseUCom.X 3 : BaseUCom 5) * demoVec (demoLab0 f) α
       = demoVec (demoLab1 f) α :=
-    demoPush _ _ _ _ (fun k => f_to_vec_X_uc_eval 4 3 (by norm_num) _)
-  have h2 : uc_eval (BaseUCom.CCX 3 0 1 : BaseUCom 4) * demoVec (demoLab1 f) α
+    demoPush _ _ _ _ (fun k => f_to_vec_X_uc_eval 5 3 (by norm_num) _)
+  have h2 : uc_eval (BaseUCom.CCX 3 0 1 : BaseUCom 5) * demoVec (demoLab1 f) α
       = demoVec (demoLab2 f) α :=
-    demoPush _ _ _ _ (fun k => f_to_vec_CCX_proved 4 3 0 1 (by norm_num) (by norm_num)
+    demoPush _ _ _ _ (fun k => f_to_vec_CCX_proved 5 3 0 1 (by norm_num) (by norm_num)
       (by norm_num) (by norm_num) (by norm_num) (by norm_num) _)
-  have h3 : uc_eval (BaseUCom.CNOT 1 2 : BaseUCom 4) * demoVec (demoLab2 f) α
+  have h3 : uc_eval (BaseUCom.CNOT 1 2 : BaseUCom 5) * demoVec (demoLab2 f) α
       = demoVec (demoLab3 f) α :=
-    demoPush _ _ _ _ (fun k => f_to_vec_CNOT_proved 4 1 2 _ (by norm_num) (by norm_num)
+    demoPush _ _ _ _ (fun k => f_to_vec_CNOT_proved 5 1 2 _ (by norm_num) (by norm_num)
       (by norm_num))
-  have h4 : uc_eval (BaseUCom.CNOT 3 1 : BaseUCom 4) * demoVec (demoLab3 f) α
+  have h4 : uc_eval (BaseUCom.CNOT 3 1 : BaseUCom 5) * demoVec (demoLab3 f) α
       = demoVec (demoLab4 f) α :=
-    demoPush _ _ _ _ (fun k => f_to_vec_CNOT_proved 4 3 1 _ (by norm_num) (by norm_num)
+    demoPush _ _ _ _ (fun k => f_to_vec_CNOT_proved 5 3 1 _ (by norm_num) (by norm_num)
       (by norm_num))
-  have h5 : uc_eval (BaseUCom.CNOT 3 1 : BaseUCom 4) * demoVec (demoLab4 f) α
+  have h5 : uc_eval (BaseUCom.CNOT 3 1 : BaseUCom 5) * demoVec (demoLab4 f) α
       = demoVec (demoLab5 f) α :=
-    demoPush _ _ _ _ (fun k => f_to_vec_CNOT_proved 4 3 1 _ (by norm_num) (by norm_num)
+    demoPush _ _ _ _ (fun k => f_to_vec_CNOT_proved 5 3 1 _ (by norm_num) (by norm_num)
       (by norm_num))
   show c_eval (Com.embedU (BaseUCom.CNOT 3 1))
       (c_eval (Com.useq Com.cskip Com.cskip)
@@ -1995,7 +2144,7 @@ theorem demoLab5_released_is_the_load (f : Nat → Bool) (hf1 : f 1 = false) (hf
 
 /-! #### ⚠⚠⚠ §10a-ter-bis. THE TWO WITHDRAWN CAPSTONES, AND WHAT REPLACES THEM
 
-**`demoChannel_is_the_coherent_load : c_eval demoCom (pureVec 4 (inVec …)) = pureVec 4 (outVec …)`**
+**`demoChannel_is_the_coherent_load : c_eval demoCom (pureVec 5 (inVec …)) = pureVec 5 (outVec …)`**
 and **`lookup_S_holds_at_demo : lookupS 1 demoTbl 4 demoEnv demoCom`** STOOD HERE AND ARE WITHDRAWN
 ON 2026-08-18.  They are not weakened, not renamed and not re-proved with a hypothesis added; they
 are stated here, in full, as claims this file no longer makes, with the reason each fails:
@@ -2014,27 +2163,40 @@ are stated here, in full, as claims this file no longer makes, with the reason e
   data label, differing exactly on the record wire), while `lookupS` demands the rank-one
   `pureVec (outVec …)` in which that wire reads `f`'s value.  `lookupS_recorded` (§4-bis) is the
   record-sliced reading that a recording release CAN satisfy.
-  (ii) At THIS configuration the record slot is `0 = addrBase`
-  (`demoRelease_records_into_the_address_band`, `LookupW_says_nothing_about_the_record_band`), so
-  the recording `X` flips the ADDRESS and the guard MEASURES it — the same collapse §10a-bis
-  refutes the superseded program for.  Even `lookupS_recorded` is false here.
+  (ii) ⚠⚠ **THIS SECOND REASON IS RETIRED, 2026-08-19.**  It read: *"At THIS configuration the
+  record slot is `0 = addrBase` (`demoRelease_records_into_the_address_band`,
+  `LookupW_says_nothing_about_the_record_band`), so the recording `X` flips the ADDRESS and the
+  guard MEASURES it — the same collapse §10a-bis refutes the superseded program for.  Even
+  `lookupS_recorded` is false here."*  The record base is now the program's own qubit width
+  `ctrl + 1 = 4`, above every qubit band; both cited theorems are refuted and replaced
+  (`demoRelease_records_into_a_private_slot`, `LookupW_constrains_the_record_band`).
+  ⇒ the two capstones stay WITHDRAWN on reason (i) ALONE, which is the structural one and the only
+  one that was ever about the algorithm.
 
 ⇒ **WHAT THE FILE NOW CLAIMS ABOUT `S` AT THE DEMO POINT:** the refutation of the superseded program
-(§10a-bis) stands unchanged and is proved; the positive half does not exist.  `lookup_S_stands_open`
-below records that as a theorem-shaped statement rather than as prose, so no reader can mistake the
-gap for an omission.  ⚠ `Exercise/Spec/LookupStructure.lean` consumes both withdrawn names (its
-`lookupA_at_demo` and its Born read-off); that file must be repaired in the same lane and is NOT
-edited here.
+(§10a-bis) stands unchanged and is proved; the SHIPPED program is refuted too, by
+`LookupStructure.lookupS_fails_at_the_shipped_lowering` — on reason (i), the record, not on the
+layout; the positive half does not exist.  `lookup_S_stands_open` below records that as a
+theorem-shaped statement rather than as prose, so no reader can mistake the gap for an omission.
 
-★ THE ROUTE BACK, and it is short, in this order:
-1. add the record-band clause to `LookupW` and the record-clean clause to `cleanInput`
-   (`RecordedRelease.ff_mxAtCell_records_and_releases`'s `hclear`/`hne`, both marked LOAD-BEARING);
-2. move the demo layout so `[cb, cb + 2^d − 1)` misses the qubit bands (`d = 1` needs one slot, so
-   `addrBase = 1, ancBase = 2, posBase = 3, ctrl = 4, dim = 5` with `cb = 0` suffices);
-3. prove the recorded release's channel from scratch on the two-branch superposition, following
-   `RecordedRelease` §3–§5 (`h_branch_density`, then `recSlice`), with `czBody_c_equiv_embedU_CZ`
-   collapsing the `H ; CX ; H` correction to one `embedU (CZ 3 0)`;
-4. conclude `lookupS_recorded`, not `lookupS`. -/
+★ THE ROUTE BACK — **STEPS 1 AND 2 ARE TAKEN; 3 AND 4 ARE NOT.**
+1. ✅ TAKEN 2026-08-19.  The record-band clause is in `LookupW` (`hdim : ctrl + 2^d ≤ dim`) and the
+   record-clean clause is in `cleanInput` (third conjunct)
+   (`RecordedRelease.ff_mxAtCell_records_and_releases`'s `hclear`/`hne`, both marked LOAD-BEARING).
+   ⚠ `hne` is not a hypothesis here but STRUCTURAL: the record base IS the qubit width.
+2. ✅ TAKEN 2026-08-19, but NOT the way this step proposed.  It said *"move the demo layout so
+   `[cb, cb + 2^d − 1)` misses the qubit bands (`d = 1` needs one slot, so `addrBase = 1,
+   ancBase = 2, posBase = 3, ctrl = 4, dim = 5` with `cb = 0` suffices)"* — i.e. push the QUBITS up
+   and leave the records at `0`.  The convention that landed does the opposite and needs no layout
+   choice at all: the records go ABOVE the qubits, at `ctrl + 1`.  The demo LAYOUT is unchanged
+   (`addrBase = 0, ancBase = 1, posBase = 2, ctrl = 3`); only `dim` moved `4 → 5`, forced by `hdim`.
+3. ⬜ OPEN.  Prove the recorded release's channel from scratch on the two-branch superposition,
+   following `RecordedRelease` §3–§5 (`h_branch_density`, then `recSlice`), with
+   `czBody_c_equiv_embedU_CZ` collapsing the `H ; CX ; H` correction to one `embedU (CZ 3 0)`.
+   ★ The `d = 1` half of this now EXISTS as `LookupStructure.demoRelease_on_basis`, and it has the
+   shape `ff_mxAtCell_records_and_releases` wants — the two branches share their data label and
+   differ only on wire `4`.  What is missing is the SUPERPOSITION version and every `d ≥ 2`.
+4. ⬜ OPEN.  Conclude `lookupS_recorded`, not `lookupS`. -/
 
 /-- ⚠★★★★★ **THE `S` COLUMN AT THE DEMO POINT, AS IT NOW STANDS: ONE PROVED REFUTATION AND NO
 POSITIVE HALF.**
@@ -2045,9 +2207,17 @@ still proved; the second conjunct here is the honest substitute — the two lowe
 objects, so the refutation of the old one is not automatically a statement about the new one.
 
 ⚠ Read what this does NOT say: it does not say the shipped program is wrong.  It says the file no
-longer carries a proof that it is right, and §10a-ter-bis says why. -/
+longer carries a proof that it is right, and §10a-ter-bis says why.
+
+⚠⚠ **AND SINCE 2026-08-19 THE FILE CARRIES MORE THAN "OPEN" — THE NAME UNDERSTATES IT.**
+`Exercise/Spec/LookupStructure.lean`'s `lookupS_fails_at_the_shipped_lowering` REFUTES
+`lookupS 1 demoTbl 5 demoEnv demoCom` outright, and `lookupS_holds_is_refuted_at_demoTbl` reads
+`¬ S_holds` off it.  The name is kept because the theorem below is unchanged and because the
+refutation lives downstream; do not read "stands open" as "no verdict".  ⚠ The verdict is about
+`lookupS`, the rank-one reading.  `lookupS_recorded` (§4-bis) is neither proved nor refuted at any
+point. -/
 theorem lookup_S_stands_open :
-    ¬ lookupS 1 demoTbl 4 demoEnv demoComOLD ∧ demoCom ≠ demoComOLD :=
+    ¬ lookupS 1 demoTbl 5 demoEnv demoComOLD ∧ demoCom ≠ demoComOLD :=
   ⟨lookupS_fails_at_the_old_lowering, by simp [demoCom, demoComOLD]⟩
 
 end CoherentRelease
@@ -2055,56 +2225,99 @@ end CoherentRelease
 
 /-! ### §10b. `#guard` — small scale, untrusted evaluator, NEVER the claim -/
 
--- ⚠⚠⚠★★★★★★ **`cb` IS NOT DEAD ANY MORE, AND THE GUARD THAT SAID SO IS REFUTED.**
+-- ⚠⚠⚠★★★★★★ **THE RECORD BASE IS NOT A PARAMETER ANY MORE — AND BOTH OF THIS BLOCK'S PREVIOUS
+-- FORMS ARE REFUTED.  READ THE HISTORY, IT IS THE POINT.**
 --
--- THIS BLOCK USED TO ASSERT, AND CHECK, THAT THE ELABORATE IS `cb`-INDEPENDENT:
+-- FORM 1 (until 2026-08-17) asserted, and checked, that the elaborate is `cb`-INDEPENDENT:
 --
 --   #guard [0, 1, 7, 37].all (fun cb =>
 --     lookupElabCb demoTbl 1 1 0 1 2 1 3 cb == lookupElabCb demoTbl 1 1 0 1 2 1 3 0 && …)
 --
--- It PASSED until 2026-08-17 and it FAILS now — MEASURED, not inferred: at `d = 1` the two terms
--- differ, because `Circ.toBaseCom` honours `Circ.measure`'s record index and `unaryQROMSegCoh`
--- therefore names a real slot `cb + 2^d − 2` in its `measure` and its `cif`.  The old justification
--- ("threaded through the recursive calls and never reaches a gate") was true of the ALIASED
--- lowering and is false of this one.  ⇒ `lookupEnv`'s `"cb" ↦ 0` is no longer a harmless pin: it is
--- a CHOICE OF RECORD BASE, and at the demo layout it is an ALIASING one (§10a-ter-bis).
+-- It PASSED, then FAILED, because `Circ.toBaseCom` began honouring `Circ.measure`'s record index
+-- and `unaryQROMSegCoh` names a real slot `cb + 2^d − 2` in its `measure` and its `cif`.
 --
--- WHAT IS TRUE, AND IS CHECKED HERE INSTEAD — the same split `Exercise/Spec/MeasAdder*.lean` had to
--- make on 2026-08-17:
---   * `cb` is LIVE in the SPACE column.  `Circ.measSlots` (deliberately NOT deduplicated, so a
---     double write would be visible) is EXACTLY `[cb, cb+1, …, cb + 2^d − 2]` — `2^d − 1` slots,
---     each written ONCE, which is the write-once discipline the lowering's arm depends on and the
---     reason `unaryQROMSegCoh`'s second sub-call takes base `cb + 2^(d−1) − 1`.
---   * `cb` is DEAD in the COST column.  `Circ.costN?` of the elaborate is unchanged across
---     `cb ∈ {0, 7, 37}` — measured at `d = 1` and `d = 2` below.
--- ⚠ ATTRIBUTABLE, and that is the half an equality guard usually omits: the last guard varies
--- `ctrl` instead of `cb`, and the terms DIFFER — so the `cb`-blindness of the COST is a fact about
--- `cb` and not about an evaluator that ignores its environment.
+-- FORM 2 (2026-08-17 to 2026-08-18) replaced it with the NEGATION, kept as a permanent control:
+--
+--   #guard lookupElabCb demoTbl 1 1 0 1 2 1 3 7 != lookupElabCb demoTbl 1 1 0 1 2 1 3 0
+--   #guard lookupSlotsCb demoTbl 1 1 0 1 2 1 3 0 == [0]        -- …and five more like it
+--
+-- ⚠ **FORM 2 IS NOW FALSE, AND NOT BECAUSE THE SEMANTICS MOVED BACK.**  `cb` has LEFT the
+-- program's parameter list: `Exercise/programs/Lookup.prog` passes the LITERAL `ctrl+1` (the
+-- program's own declared qubit width, since slot `c[j]` IS wire `qubits + j`), and `lookupEnv`
+-- dropped `("cb", 0)`.  So the environment's `"cb"` entry is now UNREAD, the two elaborates in
+-- Form 2's first guard are EQUAL, and its slot guards name the wrong base.  ⇒ `cb`-blindness of
+-- the ELABORATE is true again, for the opposite reason: not "the parameter never reaches a gate"
+-- but "there is no such parameter".
+--
+-- ⚠⚠ **AND THE HAZARD THAT MAKES THIS BLOCK WORTH KEEPING IS THE SILENCE.**  `GExpr.eval`'s var
+-- arm returns `0` for an UNBOUND name, so a stale `("cb", v)` binding and a missing one are
+-- indistinguishable to the evaluator.  Nothing fails loudly except
+-- `lookupProg_is_lookupProgOLD_with_the_coherent_release`'s `rfl`.  The first guard below is the
+-- compiled statement of that blindness; the second is its ATTRIBUTABILITY control.
+--
+-- WHAT IS TRUE AND IS CHECKED HERE, all MEASURED at the new base:
+--   * THE SPACE COLUMN.  `Circ.measSlots` (deliberately NOT deduplicated, so a double write would
+--     be visible) is EXACTLY `[ctrl+1, ctrl+2, …, ctrl + 2^d − 1]` — `2^d − 1` slots, each written
+--     ONCE.  That is the write-once discipline the lowering's arm depends on, and the reason
+--     `unaryQROMSegCoh`'s second sub-call takes record base `cb + 2^(d−1) − 1`.  ⚠ THIS CLAIM IS
+--     INHERITED, NOT NEW: Form 2 checked it at `d = 1,2,3` from two bases and it was independently
+--     re-confirmed at `d = 4`.  Only the BASE moved, `cb ⟶ ctrl + 1`.
+--   * THE BAND IS DISJOINT FROM THE QUBITS.  `Circ.qubitFootprint ∩ measSlots = []`, and the
+--     footprint's maximum is `ctrl` — which is what makes `ctrl + 1` the right base and
+--     `LookupW.hdim`'s `ctrl + 2^d ≤ dim` the right width.
+--     ⚠ CONTRAST, MEASURED under the old pin: at `d = 4, ctrl = 12, cb = 0` the slots were
+--     `[0 .. 14]` and the footprint `[0 .. 12]` — total overlap.
+--   * THE COST COLUMN IS RECORD-BLIND, still.  `Circ.costN?` does not move with `ctrl`'s record
+--     band; the eight `Circ.cost?` guards further down are the closed-form check.
 private def lookupEnvCb (d W addrBase ancBase posBase posStride ctrl cb : Nat) : VarEnv :=
   [("d", d), ("W", W), ("addrBase", addrBase), ("ancBase", ancBase), ("posBase", posBase),
    ("posStride", posStride), ("ctrl", ctrl), ("cb", cb)]
 private def lookupElabCb (tbl : List Nat) (d W ab nb pb ps c cb : Nat) : Circ :=
   elabAt lookupGenv (lookupAenv tbl) (6 * d + 10) (lookupEnvCb d W ab nb pb ps c cb) lookupProg
-private def lookupSlotsCb (tbl : List Nat) (d W ab nb pb ps c cb : Nat) : List Nat :=
-  Circ.measSlots (lookupElabCb tbl d W ab nb pb ps c cb) (lookupEnvCb d W ab nb pb ps c cb)
-    (lookupAenv tbl)
-private def lookupCostCb (tbl : List Nat) (d W ab nb pb ps c cb : Nat) : Option Cost :=
-  Circ.costN? 0 (lookupEnvCb d W ab nb pb ps c cb) (lookupAenv tbl)
-    (lookupElabCb tbl d W ab nb pb ps c cb)
--- ⚠ THE REFUTATION OF THE OLD GUARD, kept as a permanent negative control.
-#guard lookupElabCb demoTbl 1 1 0 1 2 1 3 7 != lookupElabCb demoTbl 1 1 0 1 2 1 3 0
--- THE SPACE COLUMN: exactly `2^d − 1` slots, contiguous from `cb`, no repeats.  Both sides.
-#guard lookupSlotsCb demoTbl 1 1 0 1 2 1 3 0 == [0]
-#guard lookupSlotsCb demoTbl 1 1 0 1 2 1 3 7 == [7]
-#guard lookupSlotsCb [0,1,2,3] 2 2 0 2 4 1 6 0 == [0, 1, 2]
-#guard lookupSlotsCb [0,1,2,3] 2 2 0 2 4 1 6 7 == [7, 8, 9]
-#guard lookupSlotsCb [1,2,3,0,1,2,3,0] 3 2 0 3 6 1 9 0 == [0, 1, 2, 3, 4, 5, 6]
-#guard lookupSlotsCb [1,2,3,0,1,2,3,0] 3 2 0 3 6 1 9 7 == [7, 8, 9, 10, 11, 12, 13]
--- THE COST COLUMN: `cb`-blind, at two depths and three bases.
-#guard [0, 7, 37].all (fun cb =>
-  lookupCostCb demoTbl 1 1 0 1 2 1 3 cb == lookupCostCb demoTbl 1 1 0 1 2 1 3 0
-    && lookupCostCb [0,1,2,3] 2 2 0 2 4 1 6 cb == lookupCostCb [0,1,2,3] 2 2 0 2 4 1 6 0)
+private def lookupSlots (tbl : List Nat) (d W ab nb pb ps c : Nat) : List Nat :=
+  Circ.measSlots (lookupElab tbl d W ab nb pb ps c) (lookupEnv d W ab nb pb ps c) (lookupAenv tbl)
+private def lookupFootprint (tbl : List Nat) (d W ab nb pb ps c : Nat) : List Nat :=
+  Circ.qubitFootprint (lookupEnv d W ab nb pb ps c) (lookupAenv tbl)
+    (lookupElab tbl d W ab nb pb ps c)
+-- ★ THE ELABORATE IS BLIND TO A STALE `"cb"` BINDING — Form 2's first guard, NEGATED.
+#guard lookupElabCb demoTbl 1 1 0 1 2 1 3 7 == lookupElabCb demoTbl 1 1 0 1 2 1 3 0
+#guard lookupElabCb [0,1,2,3] 2 2 0 2 4 1 6 37 == lookupElabCb [0,1,2,3] 2 2 0 2 4 1 6 0
+-- ⚠ ATTRIBUTABLE, and that is the half an equality guard usually omits: varying `ctrl` instead
+-- DOES move the term, so the blindness above is a fact about `"cb"` and not about an evaluator
+-- that ignores its environment.
 #guard lookupElabCb demoTbl 1 1 0 1 2 1 3 0 != lookupElabCb demoTbl 1 1 0 1 2 1 4 0
+-- ★ THE SPACE COLUMN, AT THE NEW BASE: exactly `2^d − 1` slots, contiguous from `ctrl + 1`,
+-- no repeats, and MOVING WITH `ctrl` (two `ctrl`s per depth, so the base is pinned from both
+-- sides rather than fitted at one point).
+#guard lookupSlots demoTbl 1 1 0 1 2 1 3 == [4]
+#guard lookupSlots demoTbl 1 1 0 1 2 1 9 == [10]
+#guard lookupSlots [0,1,2,3] 2 2 0 2 4 1 6 == [7, 8, 9]
+#guard lookupSlots [0,1,2,3] 2 2 0 2 4 1 11 == [12, 13, 14]
+#guard lookupSlots [1,2,3,0,1,2,3,0] 3 2 0 3 6 1 9 == [10, 11, 12, 13, 14, 15, 16]
+#guard lookupSlots [1,2,3,0,1,2,3,0] 3 2 0 3 6 1 11 == [12, 13, 14, 15, 16, 17, 18]
+-- ★ …and the count is `2^d − 1` with no repeat, checked as such rather than read off the lists.
+#guard [(1,1,0,1,2,1,3), (2,2,0,2,4,1,6), (3,2,0,3,6,1,9)].all (fun p =>
+  let s := lookupSlots [1,2,3,0,1,2,3,0] p.1 p.2.1 p.2.2.1 p.2.2.2.1 p.2.2.2.2.1 p.2.2.2.2.2.1
+             p.2.2.2.2.2.2
+  s.length == 2 ^ p.1 - 1 && s.eraseDups.length == s.length)
+-- ★★ THE RECORD BAND MISSES EVERY QUBIT BAND, and the footprint tops out at `ctrl`.
+#guard [(1,1,0,1,2,1,3), (1,2,0,1,2,1,4), (2,2,0,2,4,1,6), (2,2,0,2,4,1,11), (3,2,0,3,6,1,9),
+        (3,3,2,5,8,1,11)].all (fun p =>
+  let e := lookupElab [1,2,3,0,1,2,3,0] p.1 p.2.1 p.2.2.1 p.2.2.2.1 p.2.2.2.2.1 p.2.2.2.2.2.1
+             p.2.2.2.2.2.2
+  let v := lookupEnv p.1 p.2.1 p.2.2.1 p.2.2.2.1 p.2.2.2.2.1 p.2.2.2.2.2.1 p.2.2.2.2.2.2
+  let s := Circ.measSlots e v (lookupAenv [1,2,3,0,1,2,3,0])
+  let q := Circ.qubitFootprint v (lookupAenv [1,2,3,0,1,2,3,0]) e
+  q.all (fun w => !(s.contains w)) && q.all (fun w => w ≤ p.2.2.2.2.2.2))
+-- ⚠ NOT FREE: the footprint is NON-EMPTY and does reach `ctrl`, so the bound above is tight and
+-- not satisfied by refusal.
+#guard (lookupFootprint [1,2,3,0,1,2,3,0] 2 2 0 2 4 1 6).contains 6
+
+-- ★ THE FOOTPRINT'S MAXIMUM IS `ctrl`, PINNED FROM BOTH SIDES.  MEASURED (`Circ.qubitFootprint`,
+-- the record-blind walk): `d=2 W=2 ab=0 nb=2 pb=4 ps=1 ctrl=6 ⟶ [0,1,2,3,4,5,6]`;
+-- `d=3 W=3 ab=2 nb=5 pb=8 ps=1 ctrl=11 ⟶ [2,3,4,5,6,7,8,9,11]`;
+-- `d=1 W=2 ab=0 nb=1 pb=2 ps=1 ctrl=4 ⟶ [0,1,2,3,4]`.  ⇒ qubit width `ctrl + 1`, which is what the
+-- program declares and therefore what its record base is.
 
 -- ★★ `lookupRdepth`'s NEW NON-VACUITY CONJUNCT, pinned from both sides (§11 item 7, closed).
 -- The layering walk SUCCEEDS on the real elaborate at six points INCLUDING `d = 0`, which is the
@@ -2266,8 +2479,8 @@ private def lookupCostCb (tbl : List Nat) (d W ab nb pb ps c cb : Nat) : Option 
 #verify_clean Exercise.Spec.Lookup.demoCom_is_the_lowering
 #verify_clean Exercise.Spec.Lookup.demo_release_is_measStep
 #verify_clean Exercise.Spec.Lookup.demoRelease_is_the_lowering
-#verify_clean Exercise.Spec.Lookup.demoRelease_records_into_the_address_band
-#verify_clean Exercise.Spec.Lookup.LookupW_says_nothing_about_the_record_band
+#verify_clean Exercise.Spec.Lookup.demoRelease_records_into_a_private_slot
+#verify_clean Exercise.Spec.Lookup.LookupW_constrains_the_record_band
 #verify_clean Exercise.Spec.Lookup.demoCom_splits
 #verify_clean Exercise.Spec.Lookup.demoPrefix_transports_the_superposition
 #verify_clean Exercise.Spec.Lookup.demoLab5_is_the_AND
@@ -2312,8 +2525,14 @@ end Exercise.Spec.Lookup
    ⚠ **WHAT IS STILL OWED IS THE ∀ QUANTIFIERS, AND THEY ARE THE HARD PART.**
    this used to say *"`lookup_S_holds_at_demo` is `d = 1`, `tbl = demoTbl`, `dim = 4`, one layout —
    ∀ `α` and ∀ clean `f`, but ONE configuration"*.  Since 2026-08-18 not even that one configuration
-   is proved (§10a-ter-bis), and two well-formedness clauses are owed BEFORE the ∀s can be attacked:
-   the record band must be disjoint from the qubit bands and must start clean.
+   is proved (§10a-ter-bis).  It then said *"two well-formedness clauses are owed BEFORE the ∀s can
+   be attacked: the record band must be disjoint from the qubit bands and must start clean"*.
+   ✅ **BOTH LANDED 2026-08-19** — `LookupW.hdim : ctrl + 2^d ≤ dim` and `cleanInput`'s third
+   conjunct, with disjointness made STRUCTURAL by the record-base convention rather than
+   hypothesised.  ⚠⚠ AND THAT DID NOT MOVE THIS ITEM: `lookupS` is refuted at the demo point EITHER
+   WAY (`LookupStructure.lookupS_fails_at_the_shipped_lowering`), now on the structural reason — a
+   RECORDING release cannot meet a rank-one postcondition — which no layout clause can repair.  The
+   target for a positive result is `lookupS_recorded`, and it is untouched.
    `LookupObligations.S_holds` needs ∀ `dim`, ∀ layout, ∀ `W` and (via the family) ∀ `d`.  The obstruction is residual (a): `Circ.instantiate` cannot unroll
    `unaryQROMSegCoh` at symbolic `d`, and unrolls the leaf `forRange "j" 0 W` only at concrete `W`,
    so there is no term for an induction to consume.
@@ -2356,8 +2575,16 @@ end Exercise.Spec.Lookup
    three are withdrawn (§10a-ter-bis).  What remains semantic and proved is §10a-bis about the
    SUPERSEDED lowering (`oldChannel_is_the_mixture`, `lookupOLD_S_false_at_demo`), plus
    §10a-ter's structural facts about the shipped one (`demoCom_is_the_lowering`,
-   `demo_release_is_measStep`, `demoRelease_records_into_the_address_band`,
+   `demo_release_is_measStep`, `demoRelease_records_into_a_private_slot`,
    `demoPrefix_transports_the_superposition`).
+   ⚠⚠ **REVISED ONCE MORE 2026-08-19, AND THE LEDGER MOVED IN BOTH DIRECTIONS.**  GAINED: the
+   shipped lowering's own channel at the demo point is now computed
+   (`LookupStructure.demoRelease_on_basis`, `demoCom_on_branch`), and `lookupS` is REFUTED of it
+   (`lookupS_fails_at_the_shipped_lowering`) on the structural reason rather than on a layout
+   defect.  LOST: `LookupStructure.lookup_A_fails_at_demo` and its two supports
+   (`demoRelease_leaves_the_ancilla_dirty`, `demoCom_ancilla_false_slice_is_zero`) are WITHDRAWN and
+   REFUTED — the ancilla is clean now — so `A` at the demo point went from REFUTED to OPEN.  That is
+   a proved result removed, and no substitute is claimed.
    ⚠ Keep the shape of the old item: the OTHER declarations are still controls on the STATEMENTS
    (fuel, cost census, traps, degeneracies, refusals), and `lookupSpec_prog`, `lookupSpec_aenv` and
    `lookupSpec_S_on_the_circuit` are still conditionals on the un-inhabited `LookupObligations` and
@@ -2385,7 +2612,8 @@ end Exercise.Spec.Lookup
    `lookup_N_holds : lookup_N` is a theorem.  ⚠ TWO corrections to the old wording of this item:
    `LookupObligations` has **SEVEN** fields, not the "EIGHT" it claimed (the deletion was right, the
    arithmetic was not); and `N` is no longer "half-closed" — it is CLOSED.  ⚠ And read the closure
-   narrowly: `lookupNmoves` is a CLOSED proposition naming `demoTbl`, `dim = 4` and ONE layout, so
+   narrowly: `lookupNmoves` is a CLOSED proposition naming `demoTbl`, `dim = 5` (`dim = 4` before
+   `hdim` was strengthened) and ONE layout, so
    discharging it settles the field at every `(d, tbl)` because of how the field is STATED, not
    because anything general about the program was proved.
 
@@ -2396,19 +2624,47 @@ end Exercise.Spec.Lookup
    channel-level separation of the coherent and per-address readings, which is a proof, not a
    statement.
 
-10. ⚠⚠⚠ **REOPENED 2026-08-18, AND THE 2026-08-15 CLOSURE WAS REFUTED BY EVALUATION.**  This item
-    read *"CLOSED — `cb` IS NOW PINNED DEAD, NOT ASSERTED DEAD.  §10b's first two guards: the ground
-    elaborate is the SAME TERM at `cb ∈ {0, 1, 7, 37}` … the justification for that being harmless is
-    compiled rather than argued."*  That guard now FAILS: `Circ.toBaseCom` honours `Circ.measure`'s
-    record index, `unaryQROMSegCoh` names slot `cb + 2^d − 2`, and the elaborate at `cb = 7` DIFFERS
-    from the one at `cb = 0` (§10b, measured).  ⇒ `cb` is LIVE in the SPACE column
-    (`Circ.measSlots` = `[cb, …, cb + 2^d − 2]`, checked at `d = 1, 2, 3` from both sides) and DEAD
-    only in the COST column (`Circ.costN?` is `cb`-blind at `cb ∈ {0, 7, 37}`).
-    ⚠ **AND THE PIN IS NOW A DEFECT, NOT A CONVENIENCE.**  `lookupEnv`'s `"cb" ↦ 0` places the
-    record band at `[0, 2^d − 1)`, which overlaps the ADDRESS band at every layout with
-    `addrBase = 0` — including the demo point, where it costs the file its `S` capstone
-    (§10a-ter-bis).  The repair is a ninth parameter on `lookupEnv` plus a record-band clause on
-    `LookupW`; both touch `Exercise/Spec/LookupStructure.lean` and are recorded, not taken, here.
+10. ★★★★★★ **CLOSED AGAIN 2026-08-19 — BY DELETING THE PARAMETER, WHICH IS THE OPPOSITE OF WHAT
+    THIS ITEM PRESCRIBED.**
+
+    ⚠ READ THE TWO SUPERSEDED FORMS, because the second one gave the WRONG REPAIR and a later hand
+    would otherwise take it.
+    * (2026-08-15) *"CLOSED — `cb` IS NOW PINNED DEAD, NOT ASSERTED DEAD.  §10b's first two guards:
+      the ground elaborate is the SAME TERM at `cb ∈ {0, 1, 7, 37}` … the justification for that
+      being harmless is compiled rather than argued."*
+    * (2026-08-18) *"REOPENED … That guard now FAILS: `Circ.toBaseCom` honours `Circ.measure`'s
+      record index, `unaryQROMSegCoh` names slot `cb + 2^d − 2`, and the elaborate at `cb = 7`
+      DIFFERS from the one at `cb = 0`.  ⇒ `cb` is LIVE in the SPACE column … ⚠ AND THE PIN IS NOW
+      A DEFECT, NOT A CONVENIENCE.  `lookupEnv`'s `"cb" ↦ 0` places the record band at
+      `[0, 2^d − 1)`, which overlaps the ADDRESS band at every layout with `addrBase = 0` …
+      **The repair is a NINTH PARAMETER on `lookupEnv`** plus a record-band clause on `LookupW`."*
+
+    ⚠⚠ **THE DIAGNOSIS WAS RIGHT AND THE PRESCRIPTION WAS BACKWARDS.**  A ninth parameter would
+    have made the record base a free choice that every caller and every proof has to carry, and
+    nothing would have stopped the next hand from choosing `0` again.  The convention that landed
+    removes the choice: a program's slot `c[j]` IS record wire `qubits + j`, so the base a program
+    hands its callee is its OWN declared `q:` width.  `Exercise/programs/Lookup.prog` declares
+    `program[q: ctrl + 1, c: 2^d - 1]` and passes the literal `ctrl+1`; `lookupEnv` went from EIGHT
+    bindings to **SEVEN**, not to nine.
+
+    ★ WHAT IS TRUE NOW, all re-measured at the new base (§10b):
+    * `Circ.measSlots` of the elaborate is `[ctrl+1, …, ctrl + 2^d − 1]` — `2^d − 1` slots,
+      contiguous, each written ONCE.  ⚠ The SHAPE of this claim is INHERITED from the 2026-08-18
+      form and was independently re-confirmed; only the BASE moved.
+    * the band is DISJOINT from `Circ.qubitFootprint`, whose maximum is `ctrl`, so `ctrl + 1` is
+      forced rather than chosen;
+    * `LookupW.hdim` was STRENGTHENED to `ctrl + 2^d ≤ dim` and `cleanInput` gained a record-clean
+      clause — the two clauses this item asked for, and the reason the demo column moved `dim 4 → 5`
+      and `lookupNfalse`'s refused configurations `dim 8 → 10`;
+    * the ELABORATE is now blind to a stale `"cb"` binding again — for the opposite reason to 2015's
+      "it never reaches a gate": THERE IS NO SUCH PARAMETER.  §10b checks that and its
+      attributability control (varying `ctrl` DOES move the term).
+
+    ⚠⚠ **AND THE SILENT-FAILURE HAZARD IS PERMANENT, SO IT IS RECORDED RATHER THAN CLOSED.**
+    `GExpr.eval`'s var arm returns `0` for an unbound name (`GateLang.lean:79`).  A stale binding
+    and a missing one are indistinguishable to the evaluator; if `Lookup.prog` and this file ever
+    disagree about the record base, the ONLY loud failure is
+    `lookupProg_is_lookupProgOLD_with_the_coherent_release`'s `rfl`.  Do not delete that theorem.
 
 11. ★★★★★ **NEW, 2026-08-16 — THE SYNTACTIC HALF OF THE RECURSION IS NOW AN INDUCTION.**
     `Exercise/Spec/LookupStructure.lean`'s `segCall_OKb` is an induction on `d` over
@@ -2423,13 +2679,23 @@ end Exercise.Spec.Lookup
     exactly `6d + 10`, so the induction only closes in its extra-fuel-quantified form.
 
 ★ **FIVE CLOSED OUTRIGHT (4, 7, 8, 10, 11); ONE REPAIRED AND RE-SCOPED (1); ONE REVISED (5); FOUR
-OPEN (2, 3, 6, 9).**  ⚠ Read item 1 carefully rather than as a tick: the DEFECT is gone — `S` is no
-longer FALSE of the shipped program, and that was the thing no amount of ledger hygiene could touch
-— but the OBLIGATION is not discharged, only demoted from "refuted" to "proved at one configuration,
-open in general".  Those are different entries and conflating them would be the exact overclaim this
-file audits elsewhere.
+OPEN (2, 3, 6, 9).**  ⚠ Read item 1 carefully rather than as a tick: the ALIASING defect is gone,
+and that was the thing no amount of ledger hygiene could touch — but the OBLIGATION is not
+discharged.  `lookupS` is still REFUTED at the demo point, now for the structural reason (a
+recording release cannot meet a rank-one postcondition), and the positive target is
+`lookupS_recorded`, which is unproved at every point.  Those are different entries and conflating
+them would be the exact overclaim this file audits elsewhere.
 
-★ Note the two KINDS of closure, because they are not interchangeable.  Items 4 and 10 were closed by
+⚠⚠ **AND THE 2026-08-19 LANE COST THE FILE A PROVED RESULT.  SAY IT IN THE SUMMARY, NOT ONLY IN
+ITEM 5.**  `LookupStructure.lookup_A_fails_at_demo` — `A` REFUTED at the demo point — is WITHDRAWN,
+because its two supports are themselves refuted by the repair (the ancilla comes back CLEAN now).
+`A` there is OPEN, not proved.  A repair that removes a refutation is still a repair, but the
+ledger has to show the debit.
+
+★ Note the THREE KINDS of closure, because they are not interchangeable.  Item 4 was closed by
 MEASUREMENT (the build runs; the guard runs).  Items 7 and 8 were closed by PROOF, and in opposite
 directions — 8 by discharging an obligation the record should never have carried, 7 by STRENGTHENING
-one that was too weak to have content.  A ledger that only ever shrinks is not being audited. -/
+one that was too weak to have content.  Item 10 was closed by DELETING THE DEGREE OF FREEDOM — the
+parameter it was about no longer exists — which is the only kind that cannot regress, and it is the
+kind its own prescription would have missed.  A ledger that only ever shrinks is not being
+audited. -/
