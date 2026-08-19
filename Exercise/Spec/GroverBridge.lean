@@ -396,7 +396,14 @@ theorem grover_iterate_lowering_is_the_L1_product
 /-! ## §7. CONTROLS -/
 
 /-- ★ CONTROL 1 — **THE OBJECT IS THE PROGRAM'S OWN LOOP BODY.**  `rfl` against the PARSED
-    `Exercise.Programs.grover`, so the term §6 is about is not a lookalike written here. -/
+    `Exercise.Programs.grover`, so the term §6 is about is not a lookalike written here.
+
+    ⚠ **THE READOUT CELL IS `Circ.mzInto`, NOT `Circ.mzRecord`.**  The tail band is now
+    `Circ.mzInto i (rec+i)` = `measure i (rec+i) ⨾ cif (rec+i) (X i)` — the measurement writes
+    the RECORD slot directly, so the `CX i (rec+i)` copy `Circ.mzRecord` needed is gone.  This
+    control is `rfl`, so it is exactly what changed on the `.prog` side; §6 is untouched by the
+    swap because §6 is about the ITERATE (`groverOracle ⨾ groverDiffusion`), which contains no
+    measurement and is therefore the same term before and after. -/
 theorem control_iterate_is_the_program_loop_body :
     Exercise.Programs.grover
       = (Circ.forRange "i" (.lit 0) (.var "n") (Circ.H (.var "i"))
@@ -404,7 +411,7 @@ theorem control_iterate_is_the_program_loop_body :
               (Circ.call "groverOracle" [.var "n", .var "s", .var "anc"] MapExpr.idM
                 ⨾ Exercise.Programs.groverDiffusion)
           ⨾ Circ.forRange "i" (.lit 0) (.var "n")
-              (Circ.mzRecord (.var "i") ((GExpr.var "rec").add (.var "i")))) := rfl
+              (Circ.mzInto (.var "i") ((GExpr.var "rec").add (.var "i")))) := rfl
 
 /-- ★ CONTROL 2 — **NOT REFUSAL-SATISFIABLE, AND NOT ONLY AT `n = 2`.**  `dim = 20`, `base = 0`,
     `n = 6`, `anc = 7`, `s = 5`: the `mcz` takes its AND-CHAIN arm with `m = 3` genuine trips, the

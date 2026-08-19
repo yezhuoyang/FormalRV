@@ -8,8 +8,8 @@
 # load FALSE; that is proved both ways in Exercise/Spec/Lookup.lean.
 params  d, W, addrBase, ancBase, posBase, posStride, ctrl, cb
 arrays  T
-qubits  posBase + posStride·W
-records 1
+qubits  posBase + posStride·W + d
+records d
 
 # ── WIRE MAPS ────────────────────────────────────────────────────────────────────────────────
 # A map is a parametric function from the CALLEE's local wire index `i` to a wire of THIS unit.
@@ -25,11 +25,11 @@ gadget unaryQROMSegCoh[q: posBase + posStride·W, c: 1](d, W, addrBase, ancBase,
     CCX(ctrl, addrBase+(d-1), ancBase+(d-1))
     unaryQROMSegCoh(d-1, W, addrBase, ancBase, posBase, posStride, segLen, segStride, ancBase+(d-1), base+2^(d-1), tOff, cb) @ id()
     CX(ctrl, ancBase+(d-1))
-    unaryQROMSegCoh(d-1, W, addrBase, ancBase, posBase, posStride, segLen, segStride, ancBase+(d-1), base, tOff, cb) @ id()
+    unaryQROMSegCoh(d-1, W, addrBase, ancBase, posBase, posStride, segLen, segStride, ancBase+(d-1), base, tOff, cb+2^(d-1)-1) @ id()
     CX(ctrl, ancBase+(d-1))
     H(ancBase+(d-1))
-    measure ancBase+(d-1) -> c[ancBase+(d-1)]
-    when c[ancBase+(d-1)]:
+    measure ancBase+(d-1) -> c[cb+2^d-2]
+    when c[cb+2^d-2]:
       H(addrBase+(d-1))
       CX(ctrl, addrBase+(d-1))
       H(addrBase+(d-1))

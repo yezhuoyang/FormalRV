@@ -1012,10 +1012,16 @@ private def elabAtC (m bits : Nat) (c : Circ) : Circ :=
 #guard (List.range 8).all (fun m =>
   ((Circ.cost? (cenv m 4) [] (elabAtC m 4 (Circ.call "qftInv" [GExpr.var "m", GExpr.lit 0] MapExpr.idM)))
      == some { t := iqftT m, toff := 0, cliff := iqftCliff m, rot := iqftRot m, meas := 0 }))
+-- ★★ `cliff` FELL FROM `2·m` TO `m` — ONE CLIFFORD PER MEASUREMENT SITE, and it is the record
+-- migration measured.  `measurePhase` released each phase wire with `Circ.mzRecord`, whose
+-- `CX q (rec+i)` COPIED the outcome to a durable wire; that copy existed only because
+-- `Circ.toBaseCom` discarded `measure`'s record index.  The lowering now writes the record
+-- directly, so the copy is gone and the cell is `Circ.mzInto` — measure into the slot, reset.
+-- Re-measured, not adjusted to fit: `#eval` gave cliff = 0,1,2,3 at m = 0,1,2,3.
 #guard (List.range 8).all (fun m =>
   ((Circ.cost? (cenv m 4) []
       (elabAtC m 4 (Circ.call "measurePhase" [GExpr.var "m", GExpr.lit 0, GExpr.var "rec"] MapExpr.idM)))
-     == some { t := 0, toff := 0, cliff := 2 * m, rot := 0, meas := m }))
+     == some { t := 0, toff := 0, cliff := m, rot := 0, meas := m }))
 
 -- ── §7 witness 1  the strict bundle really is uninhabitable at the repo's own N = 15 ──────────
 #guard ¬ ((2 : Nat) ^ 8 ≤ 2 * 15)

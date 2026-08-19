@@ -93,7 +93,24 @@ and a docstring edit breaks the build.  The `∃ d, find = some d ∧ d.params =
 `FormalRV.Shor.Program.GidneyPrograms`, so the bodies are spelled out here in raw constructors.
 `Circ.CZ r t` is written as `Circ.ctrl r (Circ.Rz t (.lit 0))` — its definition
 (`GateLang.lean:429`) — because that is the shape `Norm.lean`'s `ctrlFree` refuses and
-`lower_ctrl_Rz` accepts. -/
+`lower_ctrl_Rz` accepts.
+
+⚠⚠ **2026-08-18 — THE THREE REVERSE-PASS TRANSCRIPTIONS CARRY A RECORD SLOT NOW, AND THAT IS A
+CONTENT CHANGE, NOT A RE-INDENT.**  `GateLangLower` used to DISCARD `Circ.measure`'s second index,
+so `measANDNRelease r t c` measured the carry INTO ITSELF and the three bodies below read
+`measure (3i+2) (3i+2) ⨾ cif (3i+2) …` (and `measure 2 2 ⨾ cif 2 …` in the first cell).  The
+lowering now honours the index and the cell is `measANDNRelease r t c s`
+(`GidneyPrograms.lean:145`) with `s = cb + i` for the last/interior cells and `s = cb` for the
+first (`GidneyPrograms.lean:249-250/258-259/264`).  So the bodies below are
+`measure (3i+2) (cb+i) ⨾ cif (cb+i) …` and `measure 2 cb ⨾ cif cb …`.
+★ These are `rfl` equations against the SHIPPED `genv`, so they cannot be adjusted to fit: a
+transcription that named the old slot is exactly what failed to compile, and the three failures
+were the whole of the breakage on this lane.
+★ NOTHING ELSE MOVED.  The fuel budgets (`+4`/`+5`/`+8`/`+10`/`+11`/`+12`/`+16`/`+19`) are
+unchanged, because `measure q s` and `measure q q` have the same constructor DEPTH; the negative
+control `measAdder_elab_is_not_ground_at_18` still holds by `rfl`, so `19` is still the measured
+floor and not slack.  `cb` is a `.var`, so §S2/§S4 remain ∀-parametric in it — no `cb` is
+evaluated anywhere in this file. -/
 
 theorem gidneyFirst_defines :
     ∃ d : GadgetDef, genv.find "gidneyFirst" = some d
@@ -168,8 +185,8 @@ theorem gidneyMeasLastRev_defines :
               Circ.skip
             ⨾ (Circ.H (GExpr.add (GExpr.mul (.lit 3) (.var "i")) (.lit 2))
                ⨾ (Circ.measure (GExpr.add (GExpr.mul (.lit 3) (.var "i")) (.lit 2))
-                               (GExpr.add (GExpr.mul (.lit 3) (.var "i")) (.lit 2))
-                  ⨾ Circ.cif (GExpr.add (GExpr.mul (.lit 3) (.var "i")) (.lit 2))
+                               (GExpr.add (.var "cb") (.var "i"))
+                  ⨾ Circ.cif (GExpr.add (.var "cb") (.var "i"))
                       ((Circ.X (GExpr.add (GExpr.mul (.lit 3) (.var "i")) (.lit 1))
                           ⨾ (Circ.ctrl (GExpr.mul (.lit 3) (.var "i"))
                                (Circ.Rz (GExpr.add (GExpr.mul (.lit 3) (.var "i")) (.lit 1))
@@ -190,8 +207,8 @@ theorem gidneyMeasInteriorRev_defines :
                           (GExpr.add (GExpr.mul (.lit 3) (.var "i")) (.lit 2))
                   ⨾ (Circ.H (GExpr.add (GExpr.mul (.lit 3) (.var "i")) (.lit 2))
                      ⨾ (Circ.measure (GExpr.add (GExpr.mul (.lit 3) (.var "i")) (.lit 2))
-                                     (GExpr.add (GExpr.mul (.lit 3) (.var "i")) (.lit 2))
-                        ⨾ Circ.cif (GExpr.add (GExpr.mul (.lit 3) (.var "i")) (.lit 2))
+                                     (GExpr.add (.var "cb") (.var "i"))
+                        ⨾ Circ.cif (GExpr.add (.var "cb") (.var "i"))
                             ((Circ.X (GExpr.add (GExpr.mul (.lit 3) (.var "i")) (.lit 1))
                                 ⨾ (Circ.ctrl (GExpr.mul (.lit 3) (.var "i"))
                                      (Circ.Rz (GExpr.add (GExpr.mul (.lit 3) (.var "i")) (.lit 1))
@@ -207,8 +224,8 @@ theorem gidneyMeasFirstRev_defines :
           (Circ.CX (.lit 2) (.lit 4)
             ⨾ (Circ.CX (.lit 2) (.lit 3)
                ⨾ (Circ.H (.lit 2)
-                  ⨾ (Circ.measure (.lit 2) (.lit 2)
-                     ⨾ Circ.cif (.lit 2)
+                  ⨾ (Circ.measure (.lit 2) (.var "cb")
+                     ⨾ Circ.cif (.var "cb")
                          ((Circ.X (.lit 1)
                              ⨾ (Circ.ctrl (.lit 0) (Circ.Rz (.lit 1) (.lit 0))
                                 ⨾ Circ.X (.lit 1)))
@@ -537,15 +554,23 @@ theorem finalCxCascade_elab_lowers {dim : Nat} (aenv : ArrEnv) (eenv lenv : VarE
   simp only [FormalRV.Lang.elab_CX]
   exact lower_CX aenv _ _ lenv off
 
-/-- **★ THE X-BASIS MEASURED AND-UNCOMPUTE RELEASE LOWERS**, ∀ `r`, `t`, `c`, ∀ offset,
+/-- **★ THE X-BASIS MEASURED AND-UNCOMPUTE RELEASE LOWERS**, ∀ `r`, `t`, `c`, `s`, ∀ offset,
     ∀ fuel ≥ 8 — the cell shared by all three reverse-pass gadgets.
+
+    ⚠ 2026-08-18 — **THE CELL GAINED A RECORD SLOT AND THIS STATEMENT FOLLOWED IT.**  It used to be
+    stated on `measure c c ⨾ cif c …`, i.e. the release measuring the carry INTO ITSELF, because
+    `GateLangLower` discarded `Circ.measure`'s second index.  The lowering now honours that index and
+    `GidneyPrograms.measANDNRelease r t c s` writes RECORD SLOT `s` (`GidneyPrograms.lean:145`), so
+    the circuit this theorem is about is `measure c s ⨾ cif s …` with `s` ABSTRACT and INDEPENDENT of
+    `c`.  ⇒ strictly more general than the statement it replaces (the old one is the `s := c`
+    instance), and the proof is unchanged: `lower_measure`/`lower_cif` never look at the index.
 
     ⚠ THIS IS THE `ctrlFree` OBSTRUCTION, DISCHARGED: the fifth rule below is `lower_ctrl_Rz`,
     which fires on `Circ.CZ r t` — the node `ctrlFree` refuses and the lowering always accepts. -/
 theorem release_elab_lowers {dim : Nat} (aenv : ArrEnv) (eenv lenv : VarEnv) (f : Nat)
-    (r t c : GExpr) (off : Nat) :
+    (r t c s : GExpr) (off : Nat) :
     ((elabAt genv aenv (f + 8) eenv
-        (Circ.H c ⨾ (Circ.measure c c ⨾ Circ.cif c
+        (Circ.H c ⨾ (Circ.measure c s ⨾ Circ.cif s
           ((Circ.X t ⨾ (Circ.ctrl r (Circ.Rz t (.lit 0)) ⨾ Circ.X t))
             ⨾ Circ.X c)))).toBaseCom aenv dim lenv off).isSome = true := by
   rw [show f + 8 = f+1+1+1+1+1+1+1+1 from rfl]
@@ -569,7 +594,7 @@ theorem gidneyMeasLastRev_elab_lowers {dim : Nat} (aenv : ArrEnv) (eenv lenv : V
   rw [FormalRV.Lang.elab_call_idM genv aenv (f + 9) eenv hfind args hm, hbody,
     show f + 9 = f+1+1+1+1+1+1+1+1+1 from rfl]
   simp only [Circ.substE, FormalRV.Lang.elab_seq]
-  refine lower_seq aenv ?_ (release_elab_lowers aenv eenv lenv f _ _ _ off)
+  refine lower_seq aenv ?_ (release_elab_lowers aenv eenv lenv f _ _ _ _ off)
   simp only [FormalRV.Lang.elab_ite, FormalRV.Lang.elab_CX, FormalRV.Lang.elab_skip]
   exact ite_lower (lower_CX aenv _ _ lenv off) (lower_skip aenv lenv off)
 
@@ -586,7 +611,7 @@ theorem gidneyMeasInteriorRev_elab_lowers {dim : Nat} (aenv : ArrEnv) (eenv lenv
   exact lower_seq aenv (lower_CX aenv _ _ lenv off)
     (lower_seq aenv (lower_CX aenv _ _ lenv off)
       (lower_seq aenv (lower_CX aenv _ _ lenv off)
-        (release_elab_lowers aenv eenv lenv f _ _ _ off)))
+        (release_elab_lowers aenv eenv lenv f _ _ _ _ off)))
 
 theorem gidneyMeasFirstRev_elab_lowers {dim : Nat} (aenv : ArrEnv) (eenv lenv : VarEnv) (f : Nat)
     (args : List GExpr) (m : MapExpr) (hm : m.isId = true) (off : Nat) :
@@ -600,7 +625,7 @@ theorem gidneyMeasFirstRev_elab_lowers {dim : Nat} (aenv : ArrEnv) (eenv lenv : 
   simp only [Circ.substE, FormalRV.Lang.elab_seq, FormalRV.Lang.elab_CX]
   exact lower_seq aenv (lower_CX aenv _ _ lenv off)
     (lower_seq aenv (lower_CX aenv _ _ lenv off)
-      (release_elab_lowers aenv eenv lenv f _ _ _ off))
+      (release_elab_lowers aenv eenv lenv f _ _ _ _ off))
 
 theorem gidneyForwardProp_elab_lowers {dim : Nat} (aenv : ArrEnv) (eenv lenv : VarEnv) (f : Nat)
     (mE : GExpr) (m : MapExpr) (hm : m.isId = true) (off : Nat) :

@@ -4,10 +4,22 @@
   ⚠ Produced in parallel with `GroverInit.lean`, which reduces `grover_S` to a SINGLE hypothesis;
   this module's `grover_S_of_pieces` takes two.  Both are kept: they are independent reductions of
   the same obligation, and having two makes the residual checkable from either side.
+
+  ⚠⚠ **THE READOUT CELL MIGRATED AND `gR` MOVED WITH IT.**  `Circ.toBaseCom` now honours
+  `Circ.measure`'s RECORD index, so the program's own readout cell is
+  `Circ.mzInto i r = measure i r ⨾ cif r (X i)` where it was
+  `Circ.mzRecord i r = measure i i ⨾ cif i (CX i r ⨾ X i)` — the `CX` copy is gone.  `gR` (§1) is
+  pinned to `groverProg` by `rfl`, so it is written at the new cell.  ⚠ NOTHING ELSE HERE MOVED:
+  the fuel split is still 32 → 31/30/30, and `Read.grover_readsProb_of_premeasurement` is still
+  applied at `g = 25` (its `g + 5` binder), so no claim in this file changed CONTENT.
 -/
 
 /-
-  SCRATCH — `grover_S` ASSEMBLY.  Contains a deliberate SENTINEL that MUST error.
+  LANE: Grover — the `grover_S` assembly.
+  ⚠ This block used to read "SCRATCH — `grover_S` ASSEMBLY.  Contains a deliberate SENTINEL that
+  MUST error."  That claim is FALSE and is corrected rather than deleted: there is no sentinel in
+  this file, the module compiles clean, and what states its standing is the five `#verify_clean`
+  lines at the foot.
 -/
 import Exercise.Spec.GroverL2
 import Exercise.Spec.GroverRead
@@ -40,8 +52,14 @@ def gH : Circ := Circ.forRange "i" n0 (v "n") (Circ.H (v "i"))
 def gK : Circ := Circ.forRange "t" n0 (v "k")
   (gc "groverOracle" [v "n", v "s", v "anc"] ⨾ groverDiffusion)
 
-/-- The record band. -/
-def gR : Circ := Circ.forRange "i" n0 (v "n") (Circ.mzRecord (v "i") (GExpr.add (v "rec") (v "i")))
+/-- The record band.
+
+    ⚠ **THE CELL MIGRATED — `Circ.mzRecord` → `Circ.mzInto`.**  The lowering now honours
+    `Circ.measure`'s record index, so the program's own readout cell is
+    `mzInto i r = measure i r ⨾ cif r (X i)` in place of
+    `mzRecord i r = measure i i ⨾ cif i (CX i r ⨾ X i)`; the `CX` copy is gone.  This `def` is
+    pinned to the program by `groverProg_split`'s `rfl`, so it had to move with it. -/
+def gR : Circ := Circ.forRange "i" n0 (v "n") (Circ.mzInto (v "i") (GExpr.add (v "rec") (v "i")))
 
 /-- ★ NOT A SECOND PROGRAM: the three blocks ARE `groverProg`, by `rfl`. -/
 theorem groverProg_split : groverProg = (gH ⨾ (gK ⨾ gR)) := rfl

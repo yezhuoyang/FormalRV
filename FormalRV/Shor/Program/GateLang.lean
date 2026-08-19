@@ -504,6 +504,24 @@ def Circ.mz (q : GExpr) : Circ := .seq (.measure q q) (.cif q (.X q))
 def Circ.mzRecord (q rec : GExpr) : Circ :=
   .seq (.measure q q) (.cif q (.seq (.CX q rec) (.X q)))
 
+/-- ★★★ **MEASURE `q` INTO RECORD `rec`, AND RESET `q`** — what `Circ.mzRecord` was trying to be.
+
+    Compare:
+      `mzRecord q rec` = `measure q q ⨾ cif q (CX q rec ⨾ X q)`   -- measure into ITSELF, then COPY
+      `mzInto   q rec` = `measure q rec ⨾ cif rec (X q)`          -- measure into the RECORD
+
+    The `CX q rec` in the older form exists ONLY because the record was aliased to the qubit: the
+    outcome landed on `q`, so it had to be copied somewhere durable before `q` was reset.  Now that
+    `Circ.measure`'s second index is honoured by the lowering, the measurement writes `rec`
+    directly and the copy is redundant — one fewer Clifford per released qubit, and the
+    `rec = 0` degeneracy where `mzRecord` emitted the self-controlled `CX(0,0)` cannot arise.
+
+    ⚠ THE RECORD MUST START AT |0>, and must not be written twice: a write is
+    `rec := rec XOR outcome` (`GateLangLower.lean`, `.measure` arm), so one write assigns and two
+    cancel.  `Exercise/Parser.lean`'s `checkFile` refuses a double write. -/
+def Circ.mzInto (q rec : GExpr) : Circ :=
+  .seq (.measure q rec) (.cif rec (.X q))
+
 /-- Update a basis state at one qubit (core-only; keeps this module Mathlib-free). -/
 def setBit (f : Nat → Bool) (q : Nat) (b : Bool) : Nat → Bool := fun i => if i = q then b else f i
 
@@ -1158,31 +1176,52 @@ def Circ.badCalls (genv : GadgetEnv) : Circ → List (String × Nat × Option Na
 def GadgetEnv.badCalls (genv : GadgetEnv) : List (String × String × Nat × Option Nat) :=
   genv.flatMap (fun d => (d.body.badCalls genv).map (fun b => (d.name, b.1, b.2.1, b.2.2)))
 
-/-- **Every `measure q c` stores into the slot named by its own wire, `c = q`.**
+/-- Record slots a term WRITES.  A `measure q c` writes `c`; a loop body counts ONCE, because a
+    slot indexed by the loop variable is one SITE, not one write per trip. -/
+def Circ.recWrites : Circ → List GExpr
+  | .measure _ c => [c]
+  | .cif _ b | .ctrl _ b | .embed _ b => b.recWrites
+  | .ite _ a b | .seq a b => a.recWrites ++ b.recWrites
+  | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => b.recWrites
+  | _ => []
 
-    `GateLangLower` states this as a precondition and nothing enforced it, so every measurement
-    site in the library violated it: `mz q (cb+i)`, `measure (base+k) (cb+k)`, and so on. The
-    breach is not cosmetic. `cif c b` lowers to `Com.meas c b cskip` — it MEASURES WIRE `c`. With
-    `c ≠ q` the reset conditions on an unrelated wire (typically a coset-register data wire), and
-    the same aliasing corrupts the semi-classical feed-forward, not just the reset.
+/-- **IS EVERY `cif` READING A SLOT SOMETHING ALREADY WROTE?**  Walked in EXECUTION ORDER, carrying
+    the slots written so far.  A loop body sees its own writes, because a later trip may legitimately
+    read what an earlier trip stored. -/
+def Circ.recReadOK : List GExpr → Circ → Bool
+  -- ⚠ `.call` / `.prim` stay OPAQUE and therefore FALSE, exactly as the old `classicalOK` did.
+  -- Returning `true` would make this vacuous on a program that is a sequence of calls — which
+  -- `ge2021FullShor` is, so its guard would certify nothing.  Run it on the INSTANTIATED program.
+  | _,  .call _ _ _ | _, .prim _ _ => false
+  | _,  .measure _ _ => true
+  | wr, .cif c b     => wr.contains c && Circ.recReadOK wr b
+  | wr, .ctrl _ b | wr, .embed _ b => Circ.recReadOK wr b
+  | wr, .seq a b     => Circ.recReadOK wr a && Circ.recReadOK (wr ++ a.recWrites) b
+  | wr, .ite _ a b   => Circ.recReadOK wr a && Circ.recReadOK wr b
+  | wr, .forRange _ _ _ b | wr, .forRangeH _ _ _ b | wr, .forRangeDown _ _ b =>
+      Circ.recReadOK (wr ++ b.recWrites) b
+  | _,  _ => true
 
-    Syntactic and conservative: it compares the two `GExpr`s structurally, so `cb + k` and
-    `base + k` are rejected even when `cb` and `base` happen to be equal at some instantiation.
-    A gadget that wants the slot to be a different wire must say so with `mzRecord`, which
-    performs the copy that makes the later read meaningful. -/
-def Circ.classicalOK : Circ → Bool
-    -- ⚠ A `call` is OPAQUE here: this cannot see inside an un-inlined gadget body, so it returns
-    -- `false` rather than `true`.  Returning `true` made the check VACUOUS on any program that is
-    -- a sequence of calls -- which `ge2021FullShor` is, so its guard certified nothing.  Callers
-    -- must run this on the INSTANTIATED program.
-  | .call _ _ _ => false
-  | .prim _ _ => false
-  | .measure q c => q == c
-  | .cif _ b | .ctrl _ b | .embed _ b => b.classicalOK
-  | .ite _ a b | .seq a b => a.classicalOK && b.classicalOK
-  | .forRange _ _ _ b | .forRangeH _ _ _ b => b.classicalOK
-  | .forRangeDown _ _ b => b.classicalOK
-  | _ => true
+/-- ★★★ **THE CLASSICAL-REGISTER DISCIPLINE.**  Two clauses, and neither is the old one.
+
+    THIS USED TO BE `| .measure q c => q == c` — "every measurement records into its own wire".
+    That was not a discipline, it was an ALIAS, and it was forced: `Circ.toBaseCom` DISCARDED the
+    record index (`| .measure q _ => Com.meas (off + q) …`) and `cif c` RE-MEASURED wire `c`, so an
+    outcome survived only while it sat on the qubit it came from.  A record at a genuinely
+    different address conditioned the reset on an unrelated wire — hence the alias.
+
+    The lowering now HONOURS the second index (measure the qubit, flip the record wire), so a
+    record is a real, separate location and the question changes from "is the record the qubit?"
+    to the two things that can actually go wrong with a register that starts at 0 and has no
+    clear instruction:
+
+      WRITE-ONCE   a write is `rec := rec XOR outcome`, so ONE write assigns and TWO cancel;
+      READ-AFTER-WRITE  records start at 0, so a `when` on an unwritten slot is a dead branch.
+
+    ⚠ Both are properties the ALIAS could not even express — with `c = q` every read trivially
+    "followed" its write, and a second measurement of the same qubit was invisible. -/
+def Circ.classicalOK (c : Circ) : Bool :=
+  c.recWrites.eraseDups.length == c.recWrites.length && Circ.recReadOK [] c
 
 /-- **Every qubit wire a circuit TOUCHES**, as a list (duplicates kept; callers dedupe).
 

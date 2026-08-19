@@ -139,8 +139,11 @@ at `:268-274` below. -/
     `CircMzFragment.mxRzCell`'s (`X c` LAST, at the top `seq`), which is what `isMxRz` recognises
     and what `Unlookup/MeasuredRelease.measStep` builds.  All Clifford: no `T`, no Toffoli, no `Z`
     — so no resource claim moves. -/
-private def measANDNRelease (r t c : GExpr) : Circ :=
-  H c ⨾ measure c c ⨾ cif c ((X t ⨾ Circ.CZ r t ⨾ X t) ⨾ X c)
+-- ★ `s` is the CLASSICAL RECORD SLOT the outcome is written to, and it is a real slot now: the
+-- lowering honours `Circ.measure`'s second index, so the release no longer has to alias the record
+-- to the ancilla it is about to reset.  `s` must start at 0 and be written once (`checkFile`).
+private def measANDNRelease (r t c s : GExpr) : Circ :=
+  H c ⨾ measure c s ⨾ cif s ((X t ⨾ Circ.CZ r t ⨾ X t) ⨾ X c)
 
 /-- ⚠ NEGATIVE CONTROL 1 — the SUPERSEDED release: a COMPUTATIONAL-BASIS measure-and-reset with no
     `H` and no fixup at all.  `Circ.mz c` unfolds to `measure c c ⨾ cif c (X c)`
@@ -244,7 +247,7 @@ def gidneyGadgets : GadgetEnv :=
     , body := ite (nz (v "i"))
                   (CX (add (mul n3 (sub (v "i") n1)) n2) (add (mul n3 (v "i")) n2)) skip
                 ⨾ measANDNRelease (mul n3 (v "i")) (add (mul n3 (v "i")) n1)
-                    (add (mul n3 (v "i")) n2) }
+                    (add (mul n3 (v "i")) n2) (add (v "cb") (v "i")) }
 
   , { name := "gidneyMeasInteriorRev", params := ["i","cb"]
       -- the caller (`gidneyMeasReverse`'s loop, `i = n-2-k` with `k < n-2`) keeps `i ≥ 1`, so the
@@ -253,12 +256,12 @@ def gidneyGadgets : GadgetEnv :=
                 ⨾ CX (add (mul n3 (v "i")) n2) (mul n3 (add (v "i") n1))
                 ⨾ CX (add (mul n3 (sub (v "i") n1)) n2) (add (mul n3 (v "i")) n2)
                 ⨾ measANDNRelease (mul n3 (v "i")) (add (mul n3 (v "i")) n1)
-                    (add (mul n3 (v "i")) n2) }
+                    (add (mul n3 (v "i")) n2) (add (v "cb") (v "i")) }
 
   , { name := "gidneyMeasFirstRev", params := ["cb"]
       -- `i = 0`: read `0`, target `1`, carry `2`.  `c₀ = 0`, so the first carry fires with
       -- `a₀ ∧ b₀`, which on the post-finalCx wires is `read₀ ∧ ¬target₀` — the same ANDN cell.
-    , body := CX n2 (lit 4) ⨾ CX n2 n3 ⨾ measANDNRelease n0 n1 n2 }
+    , body := CX n2 (lit 4) ⨾ CX n2 n3 ⨾ measANDNRelease n0 n1 n2 (v "cb") }
 
   , { name := "gidneyMeasReverse", params := ["n","cb"]
     , doc := "Last(n-1) ; Interior(n-2..1) descending ; First — Toffoli-free"
@@ -390,15 +393,26 @@ def gidneyGadgets : GadgetEnv :=
                 , add (v "ancBase") (sub (v "d") n1)
                 , add (v "base") (pow n2 (sub (v "d") n1)), v "tOff", v "cb" ]
             ⨾ CX (v "ctrl") (add (v "ancBase") (sub (v "d") n1))
+            -- ★★★ SECOND SUBTREE GETS A DISJOINT SLOT RANGE.  Level `d` performs
+            -- `T(d) = 2·T(d-1) + 1 = 2^d - 1` measurements, so subtree 1 occupies
+            -- `[cb, cb + 2^(d-1) - 1)` and subtree 2 must start where it ends.
+            -- ⚠ WITHOUT THIS both sub-calls write the SAME slot: a record write is
+            -- `rec := rec XOR outcome`, so slot `cb+j` would end up holding the PARITY of a whole
+            -- subtree's outcomes and the X-basis fixup would fire on the wrong condition.
             ⨾ gc "unaryQROMSegCoh"
                 [ sub (v "d") n1, v "W", v "addrBase", v "ancBase", v "posBase", v "posStride"
                 , v "segLen", v "segStride"
-                , add (v "ancBase") (sub (v "d") n1), v "base", v "tOff", v "cb" ]
+                , add (v "ancBase") (sub (v "d") n1), v "base", v "tOff"
+                , sub (add (v "cb") (pow n2 (sub (v "d") n1))) n1 ]
             ⨾ CX (v "ctrl") (add (v "ancBase") (sub (v "d") n1))
             -- ★ the repair, in place of `Circ.mz`
             ⨾ H (add (v "ancBase") (sub (v "d") n1))
+            -- ★★ RECORDS INTO A REAL SLOT (2026-08-18).  This used to measure into its OWN wire,
+            -- because the lowering discarded the record index.  The slot is `cb + (d-1)`, and it
+            -- is the RIGHT index under first-come-first-serve: the recursion descends BEFORE this
+            -- release, so level `d` is the `(d-1)`-th measurement to run.
             ⨾ measure (add (v "ancBase") (sub (v "d") n1))
-                        (add (v "ancBase") (sub (v "d") n1))
+                        (sub (add (v "cb") (pow n2 (v "d"))) n2)
             -- ★ the CZ correction, written as the framework's OWN definition of CZ
             --   (`Core/QuantumGate.lean:171`: `CZ m n := H n ; CNOT m n ; H n`), NOT as
             --   `Circ.CZ = ctrl (Rz 0)`.  Both are the same operator, but `Circ.CZ` lowers through
@@ -413,7 +427,7 @@ def gidneyGadgets : GadgetEnv :=
             --   and a `c_equiv` proof about the adapter's shape would have been a proof about a
             --   LOOKALIKE.  Found 2026-07-30 after exactly that mistake was made and reported.
             --   `Unlookup/MeasuredRelease.qromSegCohRelease_is_measStep` pins this by `rfl`.
-            ⨾ cif (add (v "ancBase") (sub (v "d") n1))
+            ⨾ cif (sub (add (v "cb") (pow n2 (v "d"))) n2)
                   ( ( H (add (v "addrBase") (sub (v "d") n1))
                       ⨾ CX (v "ctrl") (add (v "addrBase") (sub (v "d") n1))
                       ⨾ H (add (v "addrBase") (sub (v "d") n1)) )
@@ -455,11 +469,20 @@ def gidneyGadgets : GadgetEnv :=
     -- This is the REAL thing: measure each wire, then feed the outcome forward as a classical
     -- control on the remaining rotations.  Only expressible because `measure`/`cif` exist.
   , { name := "scStage", params := ["base","w","k","cb"]
-    , doc := "classically-controlled phase rungs into base+k, then H, then measure"
+    , doc := "classically-controlled phase rungs into base+k, then H, then measure into slot cb+k"
+      -- ★★★ DEFECT FOUND AND FIXED 2026-08-18, by the record discipline replacing the alias.
+      -- The measurement used to record into `base+k` — ITS OWN WIRE — while the phase rungs
+      -- control on `cb+j` (`cphaseC c b k = cif c (Rz b k)`, a CLASSICAL control).  Read band and
+      -- write band therefore DID NOT MEET: every stage of the semi-classical IQFT controlled on
+      -- slots that nothing had ever written.  Under the old aliased lowering that was invisible,
+      -- because `cif c` re-measured wire `c` and a never-written wire simply read 0 — so the
+      -- phase rungs silently did NOTHING and the guard could not see it.
+      -- Stage `k` now writes `cb+k`; stages run k = w-1 .. 0 (`scIQFT`), and stage `k` reads
+      -- `cb+j` for j > k, which the EARLIER stages wrote.  Read and write now meet.
     , body := forRange "j" (add (v "k") n1) (v "w")
                 (Circ.cphaseC (add (v "cb") (v "j")) (add (v "base") (v "k")) (sub (v "j") (v "k")))
                 ⨾ H (add (v "base") (v "k"))
-                ⨾ measure (add (v "base") (v "k")) (add (v "base") (v "k")) }
+                ⨾ measure (add (v "base") (v "k")) (add (v "cb") (v "k")) }
 
   , { name := "scIQFT", params := ["base","w","cb"]
     , doc := "semi-classical inverse QFT on [base, base+w): stages k = w-1 .. 0"
@@ -1719,19 +1742,28 @@ def arrs : ArrEnv :=
 
 -- ★ Every measurement in the library stores into its OWN wire's slot (`c = q`).
 --
--- `GateLangLower` documents this as a precondition and nothing checked it, so EVERY measurement
--- site violated it — `mz q (cb+i)`, `measure (base+k) (cb+k)`, and so on. It is not cosmetic:
--- `cif c b` lowers to `Com.meas c b cskip`, which measures WIRE `c`, so with `c ≠ q` the reset
--- fires off an unrelated data wire and the semi-classical feed-forward reads garbage.
--- Deferred reads (a recycled wire's earlier outcomes) must go through `mzRecord`, which copies
--- the bit to a real record wire first.
+-- ★★ REWRITTEN 2026-08-18.  This pin used to read `measure q c ⇒ c = q` and the note above it
+-- explained why the ALIAS was mandatory: `toBaseCom` discarded the record index and `cif c`
+-- re-measured wire `c`, so an outcome survived only on the qubit it came from.  The lowering now
+-- HONOURS the second index, so the alias is gone and `classicalOK` checks the two things that can
+-- actually go wrong with a register that starts at 0 and cannot be cleared:
+--   WRITE-ONCE        a write is `rec := rec XOR outcome` — one assigns, two cancel;
+--   READ-AFTER-WRITE  a `when` on an unwritten slot is a branch that can never be taken.
+-- The release cells now record into a real slot (`measANDNRelease … s`), so they PASS the new
+-- check for a reason, not by aliasing.
 #guard
   -- ⚠ `classicalOK` is opaque on `call`, so a gadget whose body is calls would be REJECTED, not
   -- silently passed.  Filter on the LEAF gadgets (those whose bodies contain no call), which is
   -- where every `measure` actually lives.
+  -- ⚠ ONLY THE WRITE-ONCE HALF IS CHECKABLE LEAF-BY-LEAF.  Read-after-write is a property of a
+  -- COMPOSED program: `scPhaseFromPrior` legitimately reads `recBase + j`, a slot its CALLER wrote
+  -- with `mzRecord`, and a leaf-local check cannot see that write.  Checking the whole discipline
+  -- here would flag a correct gadget, so this pin makes the weaker claim it can actually support
+  -- and says which half it is.  (`Circ.classicalOK` is the full predicate, for whole programs.)
   let leaves := gidneyGadgets.filter (fun d => Circ.noCall d.body)
-  let bad := leaves.filter (fun d => !d.body.classicalOK)
-  chk! s!"all {leaves.length} leaf gadgets (of {gidneyGadgets.length}) satisfy `measure q c ⇒ c = q` (offenders: {bad.map (·.name)})"
+  let bad := leaves.filter (fun d =>
+    !(d.body.recWrites.eraseDups.length == d.body.recWrites.length))
+  chk! s!"all {leaves.length} leaf gadgets (of {gidneyGadgets.length}) write each record slot AT MOST ONCE (offenders: {bad.map (·.name)})"
     bad.isEmpty
 
 /-! ### ★★★ REGRESSION PINS FOR THE CORRECTED CARRY RELEASE (2026-08-14)
@@ -1820,8 +1852,8 @@ private def truncatedChainCxOLD (i : GExpr) : Circ :=
 -- superseded Z-basis `Circ.mz`.
 #guard
   chk! "release cell ≠ (same cell with the phase fixup deleted) ≠ (superseded Z-basis `mz`)"
-    (measANDNRelease n0 n1 n2 != measNoFixupRelease n2
-      && measANDNRelease n0 n1 n2 != zBasisReleaseOLD n2
+    (measANDNRelease n0 n1 n2 (lit 3) != measNoFixupRelease n2
+      && measANDNRelease n0 n1 n2 (lit 3) != zBasisReleaseOLD n2
       && measNoFixupRelease n2 != zBasisReleaseOLD n2)
 
 -- ★ PIN (2b) — THE ASSOCIATION.  `⨾` is `infixr:25`, so this pins that the `cif` body is
@@ -1831,9 +1863,11 @@ private def truncatedChainCxOLD (i : GExpr) : Circ :=
 -- lookalike (the mistake recorded at §2 `:268-274`).
 #guard
   chk! "release cell = mxRzCell c (X t ⨾ CZ r t ⨾ X t) — `X c` LAST, at the TOP seq"
-    (measANDNRelease n0 n1 n2
-      == Circ.seq (H n2) (Circ.seq (measure n2 n2)
-           (cif n2 (Circ.seq (X n1 ⨾ Circ.CZ n0 n1 ⨾ X n1) (X n2)))))
+    (measANDNRelease n0 n1 n2 (lit 3)
+      -- ★ the measurement now names a RECORD SLOT (here `3`), and the `cif` reads that slot
+      -- rather than re-measuring the carry wire it is about to reset.
+      == Circ.seq (H n2) (Circ.seq (measure n2 (lit 3))
+           (cif (lit 3) (Circ.seq (X n1 ⨾ Circ.CZ n0 n1 ⨾ X n1) (X n2)))))
 
 -- ★★ PIN (2c) — THE CORRECTION REACHES THE SHIPPED PROGRAM, at every width.  `gidneyAddMeasured n`
 -- releases exactly `n` carries for `n ≥ 2` (last, `n-2` interiors, first), so it must carry exactly
@@ -1854,8 +1888,8 @@ private def truncatedChainCxOLD (i : GExpr) : Circ :=
 -- detect and is silent on the other.  Without this, `mzCellCount … == 0` would be satisfied by a
 -- counter that counts nothing.
 #guard
-  chk! s!"ATTRIBUTION: cz/mz counters on the three cells — shipped ({czCount (measANDNRelease n0 n1 n2)},{mzCellCount (measANDNRelease n0 n1 n2)}), no-fixup ({czCount (measNoFixupRelease n2)},{mzCellCount (measNoFixupRelease n2)}), Z-basis ({czCount (zBasisReleaseOLD n2)},{mzCellCount (zBasisReleaseOLD n2)})"
-    (czCount (measANDNRelease n0 n1 n2) == 1 && mzCellCount (measANDNRelease n0 n1 n2) == 0
+  chk! s!"ATTRIBUTION: cz/mz counters on the three cells — shipped ({czCount (measANDNRelease n0 n1 n2 (lit 3))},{mzCellCount (measANDNRelease n0 n1 n2 (lit 3))}), no-fixup ({czCount (measNoFixupRelease n2)},{mzCellCount (measNoFixupRelease n2)}), Z-basis ({czCount (zBasisReleaseOLD n2)},{mzCellCount (zBasisReleaseOLD n2)})"
+    (czCount (measANDNRelease n0 n1 n2 (lit 3)) == 1 && mzCellCount (measANDNRelease n0 n1 n2 (lit 3)) == 0
       && czCount (measNoFixupRelease n2) == 0 && mzCellCount (measNoFixupRelease n2) == 0
       && czCount (zBasisReleaseOLD n2) == 0 && mzCellCount (zBasisReleaseOLD n2) == 1)
 
@@ -2057,7 +2091,7 @@ private def measAdderCost (n : Nat) : Cost :=
 -- the single cell's own tally is `+6` against the superseded `Circ.mz`, and the fixup-deleted
 -- control sits between them at `+1` (the bare `H`).
 #guard
-  let shipped := (measANDNRelease n0 n1 n2).cost [] []
+  let shipped := (measANDNRelease n0 n1 n2 (lit 3)).cost [] []
   let nofix   := (measNoFixupRelease n2).cost [] []
   let zbasis  := (zBasisReleaseOLD n2).cost [] []
   chk! s!"per-cell Clifford: shipped={shipped.cliff}, no-fixup={nofix.cliff}, Z-basis={zbasis.cliff}; meas {shipped.meas}/{nofix.meas}/{zbasis.meas}; toff {shipped.toff}/{nofix.toff}/{zbasis.toff}"

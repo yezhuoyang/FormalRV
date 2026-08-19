@@ -87,55 +87,117 @@ outcome 1.  They lower to different things (`embedU` of a 5-gate decomposition v
 `Com.meas`), and the semi-classical QFT arm of the GE2021 program is built from the SECOND.
 
 The lowered term below is **definitionally** `QFT.SemiClassical.SemiClassicalQFT.scCPhase`
-(`SemiClassicalQFT.lean:49`) at `ctrl := off + c`, `tgt := off + b`, `θ := -(π/2^k)` — the object
+(`SemiClassicalQFT.lean:49`) at `ctrl := c`, `tgt := off + b`, `θ := -(π/2^k)` — the object
 the repo's whole deferred-measurement theory is stated about.  That identification is `rfl` and is
 made in `CircRecordChannel.lean`, which already carries the heavy closure; here the term is written
-out in raw `Com` constructors so THIS module keeps its two-import closure. -/
+out in raw `Com` constructors so THIS module keeps its two-import closure.
+
+⚠⚠ **RESTATED 2026-08-17 — the guard index is `c`, NOT `off + c`.**  The `.cif` arm of
+`Circ.toBaseCom` used to emit `Com.meas (off + c.eval env aenv) …`, re-MEASURING the source qubit,
+because `.measure q c` discarded its record index `c` and the outcome only survived on the wire it
+came from.  The arm now reads a REAL record slot, and record slots are not shifted by `off` — the
+reference semantics `Circ.runAt` never shifted them either (`rd s.c (c.eval env aenv)` against
+`rd s.q (off + …)`).  So the CLAIM changed: what was `off + c` is now `c`.  At `off = 0` — where
+every existing consumer sits — the two agree, which is why nothing downstream moves. -/
 
 /-- **★ The classically-controlled phase lowers**, at every angle index. -/
 theorem cphaseC_toBaseCom_isSome (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (off : Nat)
     (c b k : GExpr) :
     ((Circ.cphaseC c b k).toBaseCom aenv dim env off).isSome = true := rfl
 
-/-- **★ The explicit lowered channel** — a two-branch measurement on the control wire, with
-`Rz (-(π/2^k))` fed forward on the `|1⟩` branch and nothing on the `|0⟩` branch. -/
+/-- **★ The explicit lowered channel** — a two-branch measurement on the RECORD SLOT `c`, with
+`Rz (-(π/2^k))` fed forward on the `|1⟩` branch and nothing on the `|0⟩` branch.
+
+⚠ CLAIM CHANGED (see the note above): the measured index is `c.eval env aenv`, where it used to be
+`off + c.eval env aenv`.  The TARGET is still offset-shifted — it is a qubit. -/
 theorem cphaseC_toBaseCom (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (off : Nat)
     (c b k : GExpr) :
     (Circ.cphaseC c b k).toBaseCom aenv dim env off
-      = some (Com.meas (off + c.eval env aenv)
+      = some (Com.meas (c.eval env aenv)
           (Com.embedU
             (BaseUCom.Rz (-(Real.pi / (2 : ℝ) ^ (k.eval env aenv))) (off + b.eval env aenv)))
           Com.cskip) := rfl
 
-/-! ## §1b. ★★★ `mzRecord` LOWERS — the hinge for the measured/feed-forward transplant
+/-! ## §1b. ★★★ THE RECORDING CONSTRUCTORS LOWER — the hinge for the measured/feed-forward transplant
 
 `Circ.mzRecord q rec = .seq (.measure q q) (.cif q (.seq (.CX q rec) (.X q)))`
-(`GateLang.lean:222`) is the constructor a previous audit called "outside every bridge, therefore
+(`GateLang.lean:504`) is the constructor a previous audit called "outside every bridge, therefore
 without semantics".  That conflated two things.  It IS outside `toEGate`'s fragment — necessarily,
 since `EGate.mz` DISCARDS the bit it measures and `Gate` has no classical register.  But it lowers
 here without trouble, because `BaseCom` has a real `Com.meas` with two branches.
 
-The right-hand side below is **definitionally `recordResetBody (off+q) (off+rec)`** wrapped in the
-outer measurement — see `RecycledQFT/Support/RecycledOutcomeRecord.lean:80`, whose ~27 gated
-theorems (`recordMeas_ctrl_reset`, `cnot_records_bit`, `record_reset_factorization`,
-`recycledIterMeasRec_factorization`) are all stated about exactly this shape.  Stating it in raw
-`Com` constructors keeps THIS module's import closure small; the identification with
-`recordResetBody` is `rfl` and belongs in a module that already carries that 284-module closure. -/
+⚠⚠⚠ **RESTATED 2026-08-17 — AND WHAT `mzRecord` LOWERS TO IS NO LONGER THE SHAPE THE PROSE BELOW
+NAMED.**  The `.measure q c` arm used to DISCARD `c` and emit `Com.meas (off+q) cskip cskip`, a bare
+collapse; `mzRecord` then recovered the bit by RE-measuring `q` under the `cif` and copying it out
+with `CX q rec`.  The arm now WRITES the outcome: `Com.meas (off+q) (embedU (X c)) cskip`.  So
+`mzRecord`'s first arm — whose record index is `q` ITSELF, the alias `Circ.classicalOK` used to
+demand — emits `X` ON THE MEASURED QUBIT.  The equation below states exactly that, and it is what
+the emitted term is; I am not weakening it to hide the shape.
 
-/-- **★★★ The measured-and-recorded reset lowers to a genuine two-branch channel.** -/
+★ **The old claim's citation is now FALSE and is withdrawn.**  This block used to assert the RHS was
+"definitionally `recordResetBody (off+q) (off+rec)`" (`RecycledQFT/Support/RecycledOutcomeRecord.lean:80`),
+with the ~27 gated theorems there — `recordMeas_ctrl_reset`, `cnot_records_bit`,
+`record_reset_factorization`, `recycledIterMeasRec_factorization` — stated about that shape.  The
+outer measurement is no longer `Com.meas _ cskip cskip`, so that `rfl` does not hold any more and the
+identification is NOT re-asserted here.  Whether those theorems still apply is a question for the
+module that carries that 284-module closure, not for this one.
+
+★★★ **`Circ.mzInto` is the constructor that now does the job**, and its lowering (below) IS the
+clean two-slot shape: measure the qubit and write the outcome to the record slot, then feed the
+record back to reset the qubit.  It needs no `CX` copy, because the record write is no longer a
+no-op.  New consumers should reach for `mzInto`, not `mzRecord`. -/
+
+/-- **★★★ The measured-and-recorded reset lowers to a genuine two-branch channel.**
+
+⚠ CLAIM CHANGED, twice over, and both changes are forced by the new `measure`/`cif` arms:
+  * the OUTER measurement's `|1⟩` branch is no longer `Com.cskip` — it is `embedU (X q)`, the record
+    write, and `mzRecord`'s record slot IS `q` (it measures `q` into itself);
+  * the INNER `cif`'s guard index is `q.eval env aenv`, not `off + q.eval env aenv` — record slots
+    are not offset-shifted, matching `Circ.runAt`'s `rd s.c`.
+Note the two indices in the `Com.meas` heads therefore DIFFER at `off ≠ 0`: the outer one is a qubit
+(`off + q`), the inner one a record slot (`q`).  That asymmetry is the alias convention `mzRecord`
+was built on showing through; `mzInto` below does not have it. -/
 theorem mzRecord_toBaseCom (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (off : Nat) (q rec : GExpr) :
     (Circ.mzRecord q rec).toBaseCom aenv dim env off
       = some (Com.useq
-          (Com.meas (off + q.eval env aenv) Com.cskip Com.cskip)
           (Com.meas (off + q.eval env aenv)
+            (Com.embedU (BaseUCom.X (q.eval env aenv))) Com.cskip)
+          (Com.meas (q.eval env aenv)
             (Com.useq
               (Com.embedU (BaseUCom.CNOT (off + q.eval env aenv) (off + rec.eval env aenv)))
               (Com.embedU (BaseUCom.X (off + q.eval env aenv))))
             Com.cskip)) := rfl
 
-/-- **★ …hence it lowers at all** — the fact `toBaseCom!` needs and `comReady` cannot supply. -/
+/-- **★ …hence it lowers at all** — the fact a consumer needs and `comReady` cannot supply. -/
 theorem mzRecord_toBaseCom_isSome (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (off : Nat)
     (q rec : GExpr) : ((Circ.mzRecord q rec).toBaseCom aenv dim env off).isSome = true := rfl
+
+/-- **★★★ NEW — `Circ.mzInto q rec` lowers to the honest measure-into-a-record channel.**
+
+`mzInto q rec = .seq (.measure q rec) (.cif rec (.X q))` (`GateLang.lean:522`).  The two `Com.meas`
+heads read DIFFERENT things and that is the point: the first measures the QUBIT `off + q` and writes
+its outcome to the RECORD slot `rec`; the second reads that RECORD slot `rec` and resets the qubit.
+No `CX` copy, and the record keeps holding the outcome after `q` is reset and reused — which is what
+`mzRecord` could not do while `.measure`'s record index was discarded. -/
+theorem mzInto_toBaseCom (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (off : Nat) (q rec : GExpr) :
+    (Circ.mzInto q rec).toBaseCom aenv dim env off
+      = some (Com.useq
+          (Com.meas (off + q.eval env aenv)
+            (Com.embedU (BaseUCom.X (rec.eval env aenv))) Com.cskip)
+          (Com.meas (rec.eval env aenv)
+            (Com.embedU (BaseUCom.X (off + q.eval env aenv)))
+            Com.cskip)) := rfl
+
+/-- **★ …and it lowers at all.** -/
+theorem mzInto_toBaseCom_isSome (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (off : Nat)
+    (q rec : GExpr) : ((Circ.mzInto q rec).toBaseCom aenv dim env off).isSome = true := rfl
+
+/-- **★★ THE BARE `measure` ARM, stated** — the equation everything in §1b factors through, and the
+one that changed.  The record index is NOT shifted by `off`; the qubit index is. -/
+theorem measure_toBaseCom (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (off : Nat) (q c : GExpr) :
+    (Circ.measure q c).toBaseCom aenv dim env off
+      = some (Com.meas (off + q.eval env aenv)
+          (Com.embedU (BaseUCom.X (c.eval env aenv))) Com.cskip) := rfl
 
 /-! ## §1c. ★★★ THE LOOP RULE for the H-FAITHFUL rail
 
@@ -391,16 +453,32 @@ def lowerReady : Circ → Bool
   | .call _ _ _       => false
   | .prim _ _       => false
 
-/-- A `cif` lowers when its body does. -/
+/-- A `cif` lowers when its body does.
+
+⚠ The `show` pattern was `Com.meas (off + c.eval env aenv) x Com.cskip` and is now
+`Com.meas (c.eval env aenv) x Com.cskip`: a `cif` reads a RECORD SLOT, which `toBaseCom` no longer
+offset-shifts (records are not qubits, and `Circ.runAt` never shifted them).  The CLAIM — "a `cif`
+lowers when its body does" — is unchanged; only the term the proof has to match moved. -/
 theorem cif_toBaseCom_isSome (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (off : Nat)
     (c : GExpr) (b : Circ) (hb : (b.toBaseCom aenv dim env off).isSome = true) :
     ((Circ.cif c b).toBaseCom aenv dim env off).isSome = true := by
   obtain ⟨b', hb'⟩ := Option.isSome_iff_exists.mp hb
   show (match b.toBaseCom aenv dim env off with
-        | some x => some (Com.meas (off + c.eval env aenv) x Com.cskip)
+        | some x => some (Com.meas (c.eval env aenv) x Com.cskip)
         | none => none).isSome = true
   rw [hb']
   rfl
+
+/-- **★ …and the explicit `cif` equation**, which is what a weld wants.  Recorded because §1b's
+constructors are all built from it and the guard index moved. -/
+theorem cif_toBaseCom (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (off : Nat)
+    (c : GExpr) (b : Circ) (b' : BaseCom dim) (hb : b.toBaseCom aenv dim env off = some b') :
+    (Circ.cif c b).toBaseCom aenv dim env off
+      = some (Com.meas (c.eval env aenv) b' Com.cskip) := by
+  show (match b.toBaseCom aenv dim env off with
+        | some x => some (Com.meas (c.eval env aenv) x Com.cskip)
+        | none => none) = _
+  rw [hb]
 
 /-- **★★★★★ `lowerReady` IS SOUND** — it implies the lowering succeeds, at every environment and offset.
 
@@ -486,8 +564,9 @@ theorem lowerReady_accepts_the_phase_layer :
     ∧ lowerReady (Circ.measure (.lit 0) (.lit 0)) = true
     ∧ lowerReady (Circ.cphaseC (.lit 5) (.lit 0) (.lit 2)) = true
     ∧ lowerReady (Circ.mzRecord (.lit 0) (.lit 9)) = true
+    ∧ lowerReady (Circ.mzInto (.lit 0) (.lit 9)) = true
     ∧ lowerReady (Circ.CZ (.lit 0) (.lit 1)) = true := by
-  refine ⟨by decide, by decide, by decide, by decide, by decide, by decide⟩
+  refine ⟨by decide, by decide, by decide, by decide, by decide, by decide, by decide⟩
 
 /-! ## §1f. ★★★★★ INLINING PRESERVES LOWERABILITY — the route to `lowers` for a real program
 
@@ -1169,6 +1248,9 @@ end FormalRV.Shor.ProgramAdapters.CircBaseComBridge
 #verify_clean FormalRV.Shor.ProgramAdapters.CircBaseComBridge.comReady_not_sound
 #verify_clean FormalRV.Shor.ProgramAdapters.CircBaseComBridge.mzRecord_toBaseCom
 #verify_clean FormalRV.Shor.ProgramAdapters.CircBaseComBridge.mzRecord_toBaseCom_isSome
+#verify_clean FormalRV.Shor.ProgramAdapters.CircBaseComBridge.mzInto_toBaseCom
+#verify_clean FormalRV.Shor.ProgramAdapters.CircBaseComBridge.mzInto_toBaseCom_isSome
+#verify_clean FormalRV.Shor.ProgramAdapters.CircBaseComBridge.measure_toBaseCom
 #verify_clean FormalRV.Shor.ProgramAdapters.CircBaseComBridge.toBaseCom_seq
 #verify_clean FormalRV.Shor.ProgramAdapters.CircBaseComBridge.toBaseCom_forRange_foldl
 #verify_clean FormalRV.Shor.ProgramAdapters.CircBaseComBridge.toBaseCom_forRange_fixed
@@ -1177,6 +1259,7 @@ end FormalRV.Shor.ProgramAdapters.CircBaseComBridge
 #verify_clean FormalRV.Shor.ProgramAdapters.CircBaseComBridge.toBaseCom_forRangeH_foldr
 #verify_clean FormalRV.Shor.ProgramAdapters.CircBaseComBridge.ctrlRz_inv
 #verify_clean FormalRV.Shor.ProgramAdapters.CircBaseComBridge.cif_toBaseCom_isSome
+#verify_clean FormalRV.Shor.ProgramAdapters.CircBaseComBridge.cif_toBaseCom
 #verify_clean FormalRV.Shor.ProgramAdapters.CircBaseComBridge.lowerReady_sound
 #verify_clean FormalRV.Shor.ProgramAdapters.CircBaseComBridge.ctrlRz_substE
 #verify_clean FormalRV.Shor.ProgramAdapters.CircBaseComBridge.ctrlRz_expand1

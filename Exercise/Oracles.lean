@@ -115,7 +115,7 @@ def exerciseGadgets : GadgetEnv :=
   , { name := "measurePhase", params := ["n","base","rec"]
     , doc := "measure [base, base+n) into records [rec, rec+n) — the frozen `prim measure_phase`"
     , body := forRange "i" n0 (v "n")
-                (Circ.mzRecord (add (v "base") (v "i")) (add (v "rec") (v "i"))) }
+                (Circ.mzInto (add (v "base") (v "i")) (add (v "rec") (v "i"))) }
   ]
 
 end Exercise.Oracles

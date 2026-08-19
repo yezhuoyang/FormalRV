@@ -8,8 +8,8 @@
 # is `3·i+3` or `3·i+5` rather than a band `[0,w)` — placement is smuggled through a parameter.
 # That is exactly the pattern `@map` placement exists to replace; see Exercise/LANGUAGE.md §3.
 params  n, cb
-qubits  3·n
-records 1
+qubits  3·n + n
+records n
 
 # ── WIRE MAPS ────────────────────────────────────────────────────────────────────────────────
 # A map is a parametric function from the CALLEE's local wire index `i` to a wire of THIS unit.
@@ -63,8 +63,8 @@ gadget gidneyMeasLastRev[q: 3·i+3, c: 1](i, cb):
   if i != 0:
     CX(3·(i-1)+2, 3·i+2)
   H(3·i+2)
-  measure 3·i+2 -> c[3·i+2]
-  when c[3·i+2]:
+  measure 3·i+2 -> c[cb+i]
+  when c[cb+i]:
     X(3·i+1)
     CZ(3·i, 3·i+1)
     X(3·i+1)
@@ -75,8 +75,8 @@ gadget gidneyMeasInteriorRev[q: 3·i+5, c: 1](i, cb):
   CX(3·i+2, 3·(i+1))
   CX(3·(i-1)+2, 3·i+2)
   H(3·i+2)
-  measure 3·i+2 -> c[3·i+2]
-  when c[3·i+2]:
+  measure 3·i+2 -> c[cb+i]
+  when c[cb+i]:
     X(3·i+1)
     CZ(3·i, 3·i+1)
     X(3·i+1)
@@ -86,8 +86,8 @@ gadget gidneyMeasFirstRev[q: 5, c: 1](cb):
   CX(2, 4)
   CX(2, 3)
   H(2)
-  measure 2 -> c[2]
-  when c[2]:
+  measure 2 -> c[cb]
+  when c[cb]:
     X(1)
     CZ(0, 1)
     X(1)

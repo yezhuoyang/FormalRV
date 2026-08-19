@@ -3,11 +3,31 @@
 
   `groverS` concludes `readsProb dim rec n s (c_eval C |0…0⟩) = groverProb n k`.  Every other level
   produces a `superOf` with known amplitudes; this connects that to the Born read-off
-  `tr(recProj · ρ)` through the record band that `mzRecord` writes.
+  `tr(recProj · ρ)` through the record band that `mzInto` writes.
+
+  ⚠⚠ **THE READOUT CELL MIGRATED, AND EVERY OBJECT IN §1 MOVED WITH IT.**  The lowering now honours
+  `Circ.measure`'s record index, so the program's cell is `Circ.mzInto i r` =
+  `measure i r ⨾ cif r (X i)` in place of `Circ.mzRecord i r` =
+  `measure i i ⨾ cif i (CX i r ⨾ X i)`.  Consequences here, all of them CONTENT changes and none of
+  them a weakening:
+    * `recCell` is `meas q (X r) cskip ⨾ meas r (X q) cskip` — one `Com.embedU` fewer;
+    * `recCell_outer` GAINED three hypotheses (`hr`, `hqr`, and `proj r dim true * · = 0` on both
+      legs).  The second measurement now guards on the RECORD, not on a wire the first one already
+      projected, so the branch is no longer decided by algebra alone.  This is the
+      record-starts-at-`|0⟩` / write-once contract appearing as the side condition it always was
+      (`Exercise/Parser.lean`'s `checkFile` enforces it syntactically);
+    * the record index is NOT shifted by the lowering's `off` (the qubit index is), so
+      `recordBand_lowers_eq` names `recE.eval … + (0 + k)` where it named `off + (…)`.  At the
+      program's own `off = 0` the two coincide, so `grover_recordBand_is_recLoop` is unchanged in
+      content.
+  `cell_on_outerOf`, `recLoop_outerOf` and everything downstream of them keep their statements.
 -/
 /-
   LANE: Grover — `readsProb` of the final state, the LAST link of `grover_S`.
-  SCRATCH FILE.  Contains a deliberate SENTINEL that MUST error.
+  ⚠ This block used to read "SCRATCH FILE.  Contains a deliberate SENTINEL that MUST error."  That
+  claim is FALSE and is corrected rather than deleted: there is no sentinel in this file and there
+  has not been one for some time — the module compiles clean, and the five `#verify_clean` lines at
+  the foot are what state its standing.
 -/
 import Exercise.Spec.Grover
 import FormalRV.Verifier.ProofGate
@@ -25,13 +45,18 @@ open FormalRV.Lang.Ex1 (bandAssign)
 open Matrix
 
 
-/-! ## §1. The lowered `mzRecord` cell, and its label action -/
+/-! ## §1. The lowered `mzInto` cell, and its label action -/
 
-/-- The `BaseCom` that `Circ.mzRecord q r` lowers to (see `Grover.gN_lower`). -/
+/-- The `BaseCom` that `Circ.mzInto q r` lowers to (see `Grover.gN_lower`).
+
+    ⚠ It was the lowering of `Circ.mzRecord q r`,
+    `meas q cskip cskip ⨾ meas q (CNOT q r ⨾ X q) cskip` — a bare collapse of `q`, then a
+    RE-MEASUREMENT of the same wire guarding a `CNOT` that copied the outcome onto `r`.  That copy
+    existed only because `Circ.toBaseCom` discarded `measure`'s record index; the measurement now
+    writes `r` itself and the second `Com.meas` guards on `r`. -/
 noncomputable def recCell (dim q r : Nat) : BaseCom dim :=
-  Com.useq (Com.meas q Com.cskip Com.cskip)
-    (Com.meas q (Com.useq (Com.embedU (BaseUCom.CNOT q r)) (Com.embedU (BaseUCom.X q)))
-      Com.cskip)
+  Com.useq (Com.meas q (Com.embedU (BaseUCom.X r)) Com.cskip)
+    (Com.meas r (Com.embedU (BaseUCom.X q)) Com.cskip)
 
 /-- The label action of one cell on a basis state whose record wire `r` reads `0`:
     wire `q` is reset to `0` and its old value is deposited at `r`. -/
@@ -54,55 +79,88 @@ theorem embedU_outer {dim : Nat} (u : BaseUCom dim) (x y : Matrix (Fin (2 ^ dim)
   rw [FormalRV.Framework.BaseCom.c_eval_embedU]; exact conjOuter _ _ _
 
 /-- ★ THE CELL, ON AN ARBITRARY OUTER PRODUCT — the bipartite generalisation of
-    `Grover.gN_recCell_pure` (which is the `u = v` slice). -/
-theorem recCell_outer {dim : Nat} (q r : Nat) (u v : Matrix (Fin (2 ^ dim)) (Fin 1) ℂ) :
+    `Grover.gN_recCell_pure` (which is the `u = v` slice).
+
+    ⚠⚠ **THE STATEMENT CHANGED AND SO DID ITS HYPOTHESES, BECAUSE THE CELL DID.**  It used to be
+    stated at `Circ.mzRecord`'s lowering and took NO hypotheses: the second measurement re-read `q`,
+    which the first had already projected, so the branch was decided by algebra alone.  The cell is
+    now `meas q (X r) cskip ⨾ meas r (X q) cskip`, whose second measurement guards on the RECORD, so
+    three side conditions become real:
+
+      * `hu` / `hv` : `proj r dim true * · = 0` — **THE RECORD-STARTS-AT-`|0⟩` CONTRACT.**  A write
+        is `r := r XOR outcome` (`GateLangLower.lean`, `.measure` arm), so on a state where `r` is
+        already set the two cancel, the guard reads `false`, the reset never fires and the cell does
+        NOT release `q`.  This is a genuine precondition the old shape hid, not a convenience.
+        (Same contract `Exercise/Parser.lean`'s `checkFile` enforces syntactically as write-once.)
+      * `hr : r < dim` and `hqr : q ≠ r` — the record exists and is a different wire.
+
+    The `CNOT q r` in the conclusion is likewise replaced by `X r`: the measurement deposits the
+    outcome on `r` directly, so the copy is gone. -/
+theorem recCell_outer {dim : Nat} (q r : Nat) (hr : r < dim) (hqr : q ≠ r)
+    (u v : Matrix (Fin (2 ^ dim)) (Fin 1) ℂ)
+    (hu : proj r dim true * u = 0) (hv : proj r dim true * v = 0) :
     c_eval (recCell dim q r) (u * vᴴ)
       = (uc_eval (BaseUCom.X q : BaseUCom dim)
-            * (uc_eval (BaseUCom.CNOT q r : BaseUCom dim) * (proj q dim true * u)))
+            * (uc_eval (BaseUCom.X r : BaseUCom dim) * (proj q dim true * u)))
           * (uc_eval (BaseUCom.X q : BaseUCom dim)
-            * (uc_eval (BaseUCom.CNOT q r : BaseUCom dim) * (proj q dim true * v)))ᴴ
+            * (uc_eval (BaseUCom.X r : BaseUCom dim) * (proj q dim true * v)))ᴴ
         + (proj q dim false * u) * (proj q dim false * v)ᴴ := by
-  have hpp1 : ∀ w : Matrix (Fin (2 ^ dim)) (Fin 1) ℂ,
-      proj q dim true * (proj q dim true * w) = proj q dim true * w := by
-    intro w; rw [← Matrix.mul_assoc, BaseUCom.proj_mul_proj]
-  have hpp0 : ∀ w : Matrix (Fin (2 ^ dim)) (Fin 1) ℂ,
-      proj q dim false * (proj q dim false * w) = proj q dim false * w := by
-    intro w; rw [← Matrix.mul_assoc, BaseUCom.proj_mul_proj]
-  have h01 : ∀ w : Matrix (Fin (2 ^ dim)) (Fin 1) ℂ,
-      proj q dim false * (proj q dim true * w) = 0 := by
-    intro w
-    rw [← Matrix.mul_assoc, BaseUCom.proj_mul_proj_ne q dim false true (by simp), Matrix.zero_mul]
-  have h10 : ∀ w : Matrix (Fin (2 ^ dim)) (Fin 1) ℂ,
-      proj q dim true * (proj q dim false * w) = 0 := by
-    intro w
-    rw [← Matrix.mul_assoc, BaseUCom.proj_mul_proj_ne q dim true false (by simp), Matrix.zero_mul]
-  show c_eval (Com.meas q _ Com.cskip) (c_eval (Com.meas q Com.cskip Com.cskip) (u * vᴴ)) = _
-  rw [meas_outer]
-  show c_eval (Com.meas q _ Com.cskip)
-      ((proj q dim true * u) * (proj q dim true * v)ᴴ
-        + (proj q dim false * u) * (proj q dim false * v)ᴴ) = _
-  rw [FormalRV.Framework.BaseCom.c_eval_add, meas_outer, meas_outer,
-    hpp1, hpp1, hpp0, hpp0, h01, h01, h10, h10]
-  simp only [Matrix.conjTranspose_zero, Matrix.mul_zero, Matrix.zero_mul,
-    FormalRV.Framework.BaseCom.c_eval_zero, add_zero, zero_add]
-  show c_eval (Com.embedU (BaseUCom.X q)) (c_eval (Com.embedU (BaseUCom.CNOT q r))
-      ((proj q dim true * u) * (proj q dim true * v)ᴴ)) + _ = _
-  rw [embedU_outer, embedU_outer]
-  rfl
+  -- `r` reads `0`, so `proj r false` is the identity on both legs.
+  have hcomp : ∀ w : Matrix (Fin (2 ^ dim)) (Fin 1) ℂ, proj r dim true * w = 0 →
+      proj r dim false * w = w := by
+    intro w hw
+    conv_rhs => rw [← Matrix.one_mul w, ← BaseUCom.proj_true_add_proj_false r dim hr]
+    rw [Matrix.add_mul, hw, zero_add]
+  -- outcome 1 on `q`: the measurement wrote `r`, so the record guard fires.
+  have hA1 : ∀ w : Matrix (Fin (2 ^ dim)) (Fin 1) ℂ, proj r dim true * w = 0 →
+      proj r dim true * (uc_eval (BaseUCom.X r : BaseUCom dim) * (proj q dim true * w))
+        = uc_eval (BaseUCom.X r : BaseUCom dim) * (proj q dim true * w) := by
+    intro w hw
+    rw [← Matrix.mul_assoc, proj_X_swap, Matrix.mul_assoc]
+    show uc_eval (BaseUCom.X r : BaseUCom dim) * (proj r dim false * (proj q dim true * w)) = _
+    rw [proj_pair_comm dim q r hqr, hcomp w hw]
+  have hA0 : ∀ w : Matrix (Fin (2 ^ dim)) (Fin 1) ℂ, proj r dim true * w = 0 →
+      proj r dim false * (uc_eval (BaseUCom.X r : BaseUCom dim) * (proj q dim true * w)) = 0 := by
+    intro w hw
+    rw [← Matrix.mul_assoc, proj_X_swap, Matrix.mul_assoc]
+    show uc_eval (BaseUCom.X r : BaseUCom dim) * (proj r dim true * (proj q dim true * w)) = _
+    rw [proj_pair_comm dim q r hqr, hw]
+    simp
+  -- outcome 0 on `q`: nothing was written, so the record guard does not fire.
+  have hB1 : ∀ w : Matrix (Fin (2 ^ dim)) (Fin 1) ℂ, proj r dim true * w = 0 →
+      proj r dim true * (proj q dim false * w) = 0 := by
+    intro w hw; rw [proj_pair_comm dim q r hqr, hw]; simp
+  have hB0 : ∀ w : Matrix (Fin (2 ^ dim)) (Fin 1) ℂ, proj r dim true * w = 0 →
+      proj r dim false * (proj q dim false * w) = proj q dim false * w := by
+    intro w hw; rw [proj_pair_comm dim q r hqr, hcomp w hw]
+  show c_eval (Com.meas r _ Com.cskip) (c_eval (Com.meas q _ Com.cskip) (u * vᴴ)) = _
+  rw [meas_outer, embedU_outer, FormalRV.Framework.BaseCom.c_eval_skip,
+    FormalRV.Framework.BaseCom.c_eval_add, meas_outer, meas_outer,
+    hA1 u hu, hA1 v hv, hA0 u hu, hA0 v hv, hB1 u hu, hB1 v hv, hB0 u hu, hB0 v hv]
+  simp only [Matrix.conjTranspose_zero, Matrix.mul_zero,
+    FormalRV.Framework.BaseCom.c_eval_zero, FormalRV.Framework.BaseCom.c_eval_skip,
+    add_zero, zero_add]
+  rw [embedU_outer]
 
 /-- ★ ONE CELL ON A BASIS OUTER PRODUCT.  ⚠ It DEPHASES: the `f q ≠ g q` off-diagonal dies. -/
 theorem cell_on_outerOf (dim q r : Nat) (hq : q < dim) (hr : r < dim) (hqr : q ≠ r)
     (f g : Nat → Bool) (hfr : f r = false) (hgr : g r = false) :
     c_eval (recCell dim q r) (outerOf dim f g)
       = if f q = g q then outerOf dim (mvR q r f) (mvR q r g) else 0 := by
+  have hzero : ∀ h : Nat → Bool, h r = false → proj r dim true * f_to_vec dim h = 0 := by
+    intro h hhr
+    rw [proj_true_on_f_to_vec dim r hr h, hhr]
+    simp
+  -- ⚠ `X r` where the old cell had `CNOT q r`: the deposit is unconditional inside the
+  -- `proj q true` branch, and `h r = false` is what makes it land on `h q`.
   have hXC : ∀ h : Nat → Bool, h r = false →
       uc_eval (BaseUCom.X q : BaseUCom dim)
-        * (uc_eval (BaseUCom.CNOT q r : BaseUCom dim) * (proj q dim true * f_to_vec dim h))
+        * (uc_eval (BaseUCom.X r : BaseUCom dim) * (proj q dim true * f_to_vec dim h))
         = if h q then f_to_vec dim (mvR q r h) else 0 := by
     intro h hhr
     rw [proj_true_on_f_to_vec dim q hq h]
     by_cases hhq : h q = true
-    · rw [if_pos hhq, if_pos hhq, f_to_vec_CNOT_proved dim q r h hq hr hqr,
+    · rw [if_pos hhq, if_pos hhq, f_to_vec_X_uc_eval dim r hr h,
         f_to_vec_X_uc_eval dim q hq]
       congr 1
       funext j
@@ -111,7 +169,7 @@ theorem cell_on_outerOf (dim q r : Nat) (hq : q < dim) (hr : r < dim) (hqr : q �
         simp [update, mvR, hqr, hhq]
       · by_cases hjr : j = r
         · subst hjr
-          simp [update, mvR, hjq, hhr, hhq, Ne.symm hqr]
+          simp [update, mvR, hjq, hhr, hhq]
         · simp [update, mvR, hjq, hjr]
     · rw [if_neg hhq, if_neg hhq, Matrix.mul_zero, Matrix.mul_zero]
   have hP0 : ∀ h : Nat → Bool, h r = false →
@@ -129,7 +187,8 @@ theorem cell_on_outerOf (dim q r : Nat) (hq : q < dim) (hr : r < dim) (hqr : q �
         · subst hjr; simp [mvR, hjq, hhr, hhq]
         · simp [mvR, hjq, hjr]
   show c_eval (recCell dim q r) (f_to_vec dim f * (f_to_vec dim g)ᴴ) = _
-  rw [recCell_outer, hXC f hfr, hXC g hgr, hP0 f hfr, hP0 g hgr]
+  rw [recCell_outer q r hr hqr _ _ (hzero f hfr) (hzero g hgr),
+    hXC f hfr, hXC g hgr, hP0 f hfr, hP0 g hgr]
   show _ = if f q = g q then f_to_vec dim (mvR q r f) * (f_to_vec dim (mvR q r g))ᴴ else 0
   by_cases hf : f q = true <;> by_cases hg : g q = true <;>
     simp [hf, hg, Matrix.mul_zero, Matrix.zero_mul]
@@ -428,35 +487,48 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.Lang (elabAt)
 
 /-- ★★ THE ELABORATED RECORD BAND LOWERS TO A FOLD OF `recCell`s — the EQUATIONAL companion of
-    `Grover.recordBand_lowers`, which only says `isSome`. -/
+    `Grover.recordBand_lowers`, which only says `isSome`.
+
+    ⚠⚠ **THE RECORD INDEX IS NO LONGER SHIFTED BY `off`, AND THE TERM NAMED HERE CHANGED WITH IT.**
+    It used to read `off + (recE.eval … + (0 + k))`; `Circ.toBaseCom`'s `.measure` / `.cif` arms
+    shift the QUBIT index by `off` and leave the RECORD index alone, matching `Circ.runAt`
+    (`rd s.c (c.eval env aenv)` against `rd s.q (off + …)`).  Writing `off +` on the record would
+    simply not be the emitted term.  ⚠ At `off = 0` — the only offset the Grover program uses — old
+    and new coincide, so nothing downstream weakened.
+
+    The elaboration chain is one step shorter than it was: `mzInto`'s `cif` body is a bare `X`, so
+    the old `elab_seq ; elab_CX` pair is gone. -/
 theorem recordBand_lowers_eq {dim : Nat} (aenv : ArrEnv) (env envL : VarEnv) (g off : Nat)
     (nE recE : GExpr) :
     (elabAt groverGenv aenv (g + 5) env
         (Circ.forRange "i" (.lit 0) nE
-          (Circ.mzRecord (.var "i") (recE.add (.var "i"))))).toBaseCom aenv dim envL off
+          (Circ.mzInto (.var "i") (recE.add (.var "i"))))).toBaseCom aenv dim envL off
       = some ((List.range (nE.eval env aenv - 0)).foldl
           (fun acc k => Com.useq acc
             (recCell dim (off + (0 + k))
-              (off + (recE.eval (("i", 0 + k) :: env) aenv + (0 + k))))) Com.cskip) := by
+              (recE.eval (("i", 0 + k) :: env) aenv + (0 + k)))) Com.cskip) := by
   rw [FormalRV.Lang.elab_forRange]
   exact Exercise.Spec.Grover.lower_unrollAsc_eq (fun k => by
-    rw [Circ.mzRecord, FormalRV.Lang.elab_seq, FormalRV.Lang.elab_measure,
-      FormalRV.Lang.elab_cif, FormalRV.Lang.elab_seq, FormalRV.Lang.elab_CX,
-      FormalRV.Lang.elab_X]
+    rw [Circ.mzInto, FormalRV.Lang.elab_seq, FormalRV.Lang.elab_measure,
+      FormalRV.Lang.elab_cif, FormalRV.Lang.elab_X]
     rfl) _
 
-/-- ★★★ AT GROVER'S OWN ENVIRONMENT the record band IS `recLoop dim rec n`. -/
+/-- ★★★ AT GROVER'S OWN ENVIRONMENT the record band IS `recLoop dim rec n`.
+
+    ⚠ The `rfl`-level drift detector: it names the program's OWN cell, `Circ.mzInto`.  The record
+    index carries no `off` any more (`off = 0` here, so the equation's CONTENT is unchanged — the
+    band is still exactly `recLoop dim rec n`). -/
 theorem grover_recordBand_is_recLoop (dim n k s anc rec : Nat) (g : Nat) :
     (elabAt groverGenv [] (g + 5) (groverEnv n k s anc rec)
         (Circ.forRange "i" (.lit 0) (.var "n")
-          (Circ.mzRecord (.var "i") ((GExpr.var "rec").add (.var "i"))))).toBaseCom [] dim
+          (Circ.mzInto (.var "i") ((GExpr.var "rec").add (.var "i"))))).toBaseCom [] dim
         (groverEnv n k s anc rec) 0
       = some (recLoop dim rec n) := by
   rw [recordBand_lowers_eq [] (groverEnv n k s anc rec) (groverEnv n k s anc rec) g 0
     (.var "n") (GExpr.var "rec"), recLoop_eq_foldl]
   congr 1
   show (List.range (n - 0)).foldl
-      (fun acc j => Com.useq acc (recCell dim (0 + (0 + j)) (0 + (rec + (0 + j))))) Com.cskip
+      (fun acc j => Com.useq acc (recCell dim (0 + (0 + j)) (rec + (0 + j)))) Com.cskip
     = (List.range n).foldl (fun acc j => Com.useq acc (recCell dim j (rec + j))) Com.cskip
   simp only [Nat.sub_zero, Nat.zero_add]
 
@@ -467,7 +539,7 @@ theorem grover_readsProb_of_premeasurement
     (α : Nat → ℂ) (Crec : BaseCom dim)
     (hC : (elabAt groverGenv [] (g + 5) (groverEnv n k s anc rec)
             (Circ.forRange "i" (.lit 0) (.var "n")
-              (Circ.mzRecord (.var "i") ((GExpr.var "rec").add (.var "i"))))).toBaseCom []
+              (Circ.mzInto (.var "i") ((GExpr.var "rec").add (.var "i"))))).toBaseCom []
             dim (groverEnv n k s anc rec) 0 = some Crec) :
     readsProb dim rec n s
         (c_eval Crec (superOf dim (Finset.range (2 ^ n)) α (bandAssign 0 n)))
@@ -478,17 +550,20 @@ theorem grover_readsProb_of_premeasurement
   exact readsProb_recLoop_superOf dim n rec s hnr hfit hs α
 
 /-- ⚠ NON-VACUITY ANCHOR: `recLoop 6 4 2` is LITERALLY the record-band subterm of
-    `Grover.gN_lower` (`Exercise/Spec/Grover.lean`), by `rfl`. -/
+    `Grover.gN_lower` (`Exercise/Spec/Grover.lean`), by `rfl`.
+
+    ⚠ **THE TERM CHANGED WITH THE CELL, AND IT WAS RE-READ OFF `gN_lower`, NOT GUESSED.**  Each
+    cell was `meas q cskip cskip ⨾ meas q (CNOT q r ⨾ X q) cskip`; it is now
+    `meas q (X r) cskip ⨾ meas r (X q) cskip`.  Two `Com.meas` per released qubit as before, but ONE
+    `Com.embedU` where there were two — the Clifford `groverCost` lost. -/
 theorem recLoop_matches_gN_lower :
     recLoop 6 4 2 =
       Com.useq
         (Com.useq Com.cskip
-          (Com.useq (Com.meas 0 Com.cskip Com.cskip)
-            (Com.meas 0 (Com.useq (Com.embedU (BaseUCom.CNOT 0 4)) (Com.embedU (BaseUCom.X 0)))
-              Com.cskip)))
-        (Com.useq (Com.meas 1 Com.cskip Com.cskip)
-          (Com.meas 1 (Com.useq (Com.embedU (BaseUCom.CNOT 1 5)) (Com.embedU (BaseUCom.X 1)))
-            Com.cskip)) := rfl
+          (Com.useq (Com.meas 0 (Com.embedU (BaseUCom.X 4)) Com.cskip)
+            (Com.meas 4 (Com.embedU (BaseUCom.X 0)) Com.cskip)))
+        (Com.useq (Com.meas 1 (Com.embedU (BaseUCom.X 5)) Com.cskip)
+          (Com.meas 5 (Com.embedU (BaseUCom.X 1)) Com.cskip)) := rfl
 
 #print axioms readsProb_recLoop_superOf
 #print axioms readsProb_recLoop_superOf_normSq

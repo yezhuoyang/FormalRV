@@ -2,6 +2,7 @@
   Exercise.Spec.GroverDepth — ★★★★★ **`grover_R_depth` IS DISCHARGED.**
   ══════════════════════════════════════════════════════════════════════════════════════════
   ★ LANDED 2026-08-15.  `lake build Exercise.Spec.GroverDepth`, EXIT=0.
+  ★ RE-LANDED 2026-08-17 on the `Circ.mzInto` readout cell — see "THE READOUT CELL CHANGED" below.
 
   `grover_R_depth_holds : grover_R_depth` — the SHIPPED field (`Grover.lean:669` → `groverRdepth`,
   `:355`), verbatim and unweakened:
@@ -43,7 +44,8 @@
      NEUTRALISED twice over — `groverRdepthFixed`'s FIRST conjunct is `exists sups, opSupports … = some sups`
      (the shipped `grover_R_depth_sups`), and the assembly's own `grover_supports_value` proves the
      walk's value — and the audit confirmed computationally that the walk really succeeds
-     (`(opSupports … (groverElab 4 1 9 0 0)).isSome = true`).  ⇒ the COMPOSITE is not vacuous, but
+     (`(opSupports … (groverElab 4 1 9 0 0)).isSome = true`; RE-MEASURED under `Circ.mzInto`, still
+     `true`).  ⇒ the COMPOSITE is not vacuous, but
      `grover_hrip` must never be quoted on its own as evidence that the schedule was analysed.
   2. **The `n = 2` and `k = 0` slices are CONTENT-FREE, and that is disclosed by construction.**
      At `n = 2` `mcz`'s compile-time `ite` erases the chain; at `k = 0` the loop has no trips.  In
@@ -63,12 +65,34 @@
      surface, no padded ACCEPT count".  They are KEPT (they are honest environment-projection facts
      and deleting history is not the house style) and the overclaim is withdrawn here instead.
 
+  ## ⚠ THE READOUT CELL CHANGED (2026-08-17) — AND *NO* DEPTH CONSTANT MOVED.  RE-MEASURED.
+
+  Grover's readout band is now `Circ.mzInto i (rec+i)` = `measure i (rec+i) ⨾ cif (rec+i) (X i)`,
+  not `Circ.mzRecord i (rec+i)` = `measure i i ⨾ cif i (CX i (rec+i) ⨾ X i)`; the canonical lowering
+  honours the record index, so the `CX` copy is redundant.  What that does to THIS file:
+
+  * **THE CELL IS TWO SUPPORT ENTRIES, NOT THREE** — `[(false, [i, rec+i]), (false, [i, rec+i])]`
+    where it was `[[i,i], [i, rec+i, i], [i,i]]` (`mzInto_cell_supports`, §20).  Measured: the whole
+    walk at `(3,1,3,3,6)` is 29 entries, was 32 — exactly `n = 3` fewer.
+  * **NO DEPTH OR WIDTH CONSTANT MOVES, and that is a fact about the METRIC.**  `groverRdepth` is
+    `Layering.toffoliDepth` / `maxLayerWidth` — TOFFOLI-layer readings, which see only `true`-tagged
+    entries.  Both the deleted `CX` and the two surviving readout entries are `false`-tagged
+    Cliffords, so they propagate ready-times and occupy no layer.  Re-measured at all nine
+    instantiation points below: every triple is byte-identical to the pre-change measurement.
+    ⚠ Do not transplant DJ's `p+6/5 -> p+5/4` here: that is `circDepth` — the ALL-GATE ASAP reading,
+    which is NOT blind to the Clifford.  §24.10 explains why Grover has no such number to move.
+  * `Circ.wires` of the cell is the same set `{i, rec+i}` either way, so `Circ.wireBound` is
+    unchanged and §24.7's discharge is untouched.  Re-measured: at `(3,0,5,100,0)` `wireBound = 3`
+    against `anc+(n-2) = 101` (so the `1 <= k` hypothesis is still load-bearing), and at
+    `(3,1,3,3,6)` `wireBound = 9` against `anc+(n-2) = 4`.
+
   ## INSTANTIATION — evidence, never the claim
 
   `(n,k,anc,rec) -> (toffoliDepth, 4k(n-2), maxLayerWidth)` at nine points:
   `(4,1,4,8)->(8,8,1)`, `(5,2,5,10)->(24,24,1)`, `(6,1,6,12)->(16,16,1)`, `(4,1,0,0)->(8,8,1)`,
   `(3,1,3,6)->(4,4,1)`, `(7,2,7,14)->(40,40,1)`, `(6,2,0,0)->(32,32,1)`, `(2,3,2,4)->(0,0,0)`,
   `(5,0,5,10)->(0,0,0)`.  The last two are the disclosed content-free slices.
+  ★ All nine RE-MEASURED under `Circ.mzInto`; all nine unchanged.
 
   ## VERIFIED BY THE ORCHESTRATOR, NOT TAKEN ON REPORT
 
@@ -1392,25 +1416,34 @@ theorem xMask_supports (aenv : ArrEnv) (env : VarEnv) (f off : Nat) (deps : List
     exact ⟨[(false, (off + ((GExpr.lit 0).eval env aenv + k)) :: deps)], rfl,
       CliffOnly_singleton _⟩
 
-theorem mzRecord_cell_supports (aenv : ArrEnv) (env : VarEnv) (f off : Nat) (deps : List Nat)
+/-- ⚠ **THE CELL IS `Circ.mzInto`, NOT `Circ.mzRecord`, AND IT IS TWO OPS, NOT THREE.**
+
+    `mzRecord q r` = `measure q q ⨾ cif q (CX q r ⨾ X q)` walked as THREE support entries — the
+    self-measurement `[q, q]`, the copy `[q, r, q]` (the extra `q` is the `cif` guard, which
+    `opSupports` pushes onto `deps`), and the reset `[q, q]`.
+
+    `mzInto q r` = `measure q r ⨾ cif r (X q)` walks as TWO, both `[q, r] ++ deps`: the measurement
+    writes the record slot directly (`GateLangLower.lean`'s `.measure` arm honours the record
+    index) so the `CX` copy is gone.  One fewer Clifford per released qubit; the ENTRY SHAPE is
+    otherwise unchanged, both entries are still `false`-tagged, and the `Circ.wires` set of the
+    cell is the same `{q, r}` — which is why nothing downstream of `CliffOnly` moves. -/
+theorem mzInto_cell_supports (aenv : ArrEnv) (env : VarEnv) (f off : Nat) (deps : List Nat)
     (qE rE : GExpr) :
     ∃ S, opSupports env aenv off [] deps
-        (elabAt groverGenv aenv (f + 4) env (Circ.mzRecord qE rE)) = some S ∧ CliffOnly S := by
-  refine ⟨[(false, (off + qE.eval env aenv) :: (off + qE.eval env aenv) :: deps),
-           (false, (off + qE.eval env aenv) :: (off + rE.eval env aenv)
-                     :: (off + qE.eval env aenv) :: deps),
-           (false, (off + qE.eval env aenv) :: (off + qE.eval env aenv) :: deps)], rfl, ?_⟩
-  exact CliffOnly_cons (CliffOnly_cons (CliffOnly_singleton _))
+        (elabAt groverGenv aenv (f + 4) env (Circ.mzInto qE rE)) = some S ∧ CliffOnly S := by
+  refine ⟨[(false, (off + qE.eval env aenv) :: (off + rE.eval env aenv) :: deps),
+           (false, (off + qE.eval env aenv) :: (off + rE.eval env aenv) :: deps)], rfl, ?_⟩
+  exact CliffOnly_cons (CliffOnly_singleton _)
 
 theorem recordBand_supports (aenv : ArrEnv) (env : VarEnv) (f off : Nat) (deps : List Nat)
     (nE recE : GExpr) :
     ∃ S, opSupports env aenv off [] deps
         (elabAt groverGenv aenv (f + 5) env
-          (Circ.forRange "i" (.lit 0) nE (Circ.mzRecord (.var "i") (recE.add (.var "i")))))
+          (Circ.forRange "i" (.lit 0) nE (Circ.mzInto (.var "i") (recE.add (.var "i")))))
       = some S ∧ CliffOnly S := by
   rw [FormalRV.Lang.elab_forRange]
   refine cliffBand_supports env aenv off [] deps _ _ (fun k _ => ?_)
-  exact mzRecord_cell_supports aenv (("i", (GExpr.lit 0).eval env aenv + k) :: env) f off deps
+  exact mzInto_cell_supports aenv (("i", (GExpr.lit 0).eval env aenv + k) :: env) f off deps
     (.var "i") (recE.add (.var "i"))
 
 theorem groverOracle_supports (aenv : ArrEnv) (env : VarEnv) (f off : Nat) (deps : List Nat)
@@ -1525,7 +1558,7 @@ theorem groverProg_kLoop_eq :
     groverProg = (Circ.forRange "i" (.lit 0) (.var "n") (Circ.H (.var "i"))
       ⨾ Circ.forRange "t" (.lit 0) (.var "k") groverIterBody
       ⨾ Circ.forRange "i" (.lit 0) (.var "n")
-          (Circ.mzRecord (.var "i") ((GExpr.var "rec").add (.var "i")))) := rfl
+          (Circ.mzInto (.var "i") ((GExpr.var "rec").add (.var "i")))) := rfl
 
 theorem kLoop_ripple (bound : Nat) (aenv : ArrEnv) (env : VarEnv) (f off : Nat)
     (ctrls deps : List Nat) (B : List (Bool × List Nat))
@@ -2078,7 +2111,7 @@ theorem grover_supports_value (n k s anc rec : Nat) (h3 : 3 ≤ n) :
       (Circ.forRange "i" (.lit 0) (.var "n") (Circ.H (.var "i"))
         ⨾ Circ.forRange "t" (.lit 0) (.var "k") groverIterBody
         ⨾ Circ.forRange "i" (.lit 0) (.var "n")
-            (Circ.mzRecord (.var "i") ((GExpr.var "rec").add (.var "i"))))) = _
+            (Circ.mzInto (.var "i") ((GExpr.var "rec").add (.var "i"))))) = _
   rw [FormalRV.Lang.elab_seq, FormalRV.Lang.elab_seq]
   exact opSupports_seq_eq _ [] 0 [] [] _ _ H _ hHval
     (opSupports_seq_eq _ [] 0 [] [] _ _ _ R (grover_kLoop_value n k s anc rec h3) hRval)
@@ -2283,3 +2316,4 @@ end Exercise.Spec.Grover
 #verify_clean Exercise.Spec.Grover.grover_supportsOf_is_the_accepted_walk
 #verify_clean Exercise.Spec.Grover.grover_circDepth_canonical
 #verify_clean Exercise.Spec.Grover.grover_R_depth_on_the_accepted_walk
+

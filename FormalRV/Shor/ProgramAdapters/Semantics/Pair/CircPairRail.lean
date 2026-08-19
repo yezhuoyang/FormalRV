@@ -334,14 +334,22 @@ its pair action is computed exactly below: a phase when the two labels agree on 
 ZERO when they do not. -/
 
 /-- ★★★★ **THE ANCHOR.**  `.cif` lowers to a `Com.meas` with an empty `else` branch — by `rfl`, so
-    the leaf below is about the real language rather than a lookalike primitive. -/
+    the leaf below is about the real language rather than a lookalike primitive.
+
+    ⚠⚠ **CLAIM RESTATED 2026-08-17 — THE GUARD WIRE LOST ITS `off`.**  The right-hand side used to
+    read `Com.meas (off + c.eval env aenv) B Com.cskip`.  `.cif`'s guard is a RECORD SLOT, and
+    `GateLangLower.lean`'s `.cif` arm no longer shifts it by `off` (matching `Circ.runAt`, whose
+    record reads are `rd s.c (c.eval env aenv)` while its qubit reads are `rd s.q (off + …)`).  The
+    guard index is therefore `c.eval env aenv`, FULL STOP — the body's wires still shift, the guard
+    does not.  ⇒ At `off = 0` the two readings coincide, which is why no downstream diagonal
+    theorem changed value; at `off ≠ 0` the old statement named the WRONG WIRE. -/
 theorem cif_lowers_to_meas (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (off : Nat)
     (c : GExpr) (b : Circ) (B : BaseCom dim)
     (hb : b.toBaseCom aenv dim env off = some B) :
     (Circ.cif c b).toBaseCom aenv dim env off
-      = some (Com.meas (off + c.eval env aenv) B Com.cskip) := by
+      = some (Com.meas (c.eval env aenv) B Com.cskip) := by
   show (match b.toBaseCom aenv dim env off with
-        | some b' => some (Com.meas (off + c.eval env aenv) b' Com.cskip)
+        | some b' => some (Com.meas (c.eval env aenv) b' Com.cskip)
         | none => none) = _
   rw [hb]
 
@@ -674,13 +682,18 @@ about the SHIPPED object rather than a lookalike. -/
 def ventCellCirc (mE tE : GExpr) : Circ := Circ.cif mE (Circ.Z tE)
 
 /-- The cell lowers to exactly `ventCellCom`.  ★ `Circ.Z` is `Rz _ 0`, which the lowering sends to
-    the angle `−π/2^0`; the `norm_num` is what identifies that with `−π`. -/
+    the angle `−π/2^0`; the `norm_num` is what identifies that with `−π`.
+
+    ⚠ **CLAIM RESTATED 2026-08-17 — THE GUARD COORDINATE LOST ITS `off`** (`cif_lowers_to_meas`).
+    The pair used to be `(off + mE.eval, off + tE.eval)`; it is now `(mE.eval, off + tE.eval)`.
+    The vent's guard is a RECORD SLOT and its `Z` target is a QUBIT, and the two index spaces shift
+    differently — which is exactly the asymmetry the old statement hid by shifting both. -/
 theorem ventCellCirc_toBaseCom (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (off : Nat)
     (mE tE : GExpr) :
     (ventCellCirc mE tE).toBaseCom aenv dim env off
-      = some (ventCellCom dim (off + mE.eval env aenv, off + tE.eval env aenv)) := by
+      = some (ventCellCom dim (mE.eval env aenv, off + tE.eval env aenv)) := by
   show (match (Circ.Z tE).toBaseCom aenv dim env off with
-        | some b' => some (Com.meas (off + mE.eval env aenv) b' Com.cskip)
+        | some b' => some (Com.meas (mE.eval env aenv) b' Com.cskip)
         | none => none) = _
   have hz : (Circ.Z tE).toBaseCom aenv dim env off
       = some (Com.embedU (FormalRV.Framework.BaseUCom.Rz (-Real.pi) (off + tE.eval env aenv))) := by
@@ -690,17 +703,20 @@ theorem ventCellCirc_toBaseCom (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (off :
   rw [hz]
   rfl
 
-/-- ★★★★★ **THE LOOP LOWERS TO THE CHAIN**, via `toBaseCom_forRange_foldl_mem`. -/
+/-- ★★★★★ **THE LOOP LOWERS TO THE CHAIN**, via `toBaseCom_forRange_foldl_mem`.
+
+    ⚠ CLAIM RESTATED 2026-08-17: the guard coordinate of every cell lost its `off`, inherited from
+    `ventCellCirc_toBaseCom`. -/
 theorem ventLoop_toBaseCom (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (off : Nat)
     (vb : String) (hiE mE tE : GExpr) :
     (Circ.forRange vb (.lit 0) hiE (ventCellCirc mE tE)).toBaseCom aenv dim env off
       = some (ventChainCom dim
           ((List.range (hiE.eval env aenv)).map
-            (fun k => (off + mE.eval ((vb, 0 + k) :: env) aenv,
+            (fun k => (mE.eval ((vb, 0 + k) :: env) aenv,
                        off + tE.eval ((vb, 0 + k) :: env) aenv)))
           Com.cskip) := by
   have h := toBaseCom_forRange_foldl_mem dim aenv env off vb (.lit 0) hiE (ventCellCirc mE tE)
-    (fun k => ventCellCom dim (off + mE.eval ((vb, (0:Nat) + k) :: env) aenv,
+    (fun k => ventCellCom dim (mE.eval ((vb, (0:Nat) + k) :: env) aenv,
                                off + tE.eval ((vb, (0:Nat) + k) :: env) aenv))
     (fun k _ => ventCellCirc_toBaseCom dim aenv _ off mE tE)
   rw [h]
@@ -713,24 +729,28 @@ theorem ventLoop_toBaseCom (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (off : Nat
     per-cell coefficients — an EQUATION with a named κ, not an existential.
 
     ⇒ This is the feed-forward tier's missing postcondition form, delivered at the gadget the paper
-    calls optimization #4 (py:297-298 `qpu.cz(Q_helper, phase_mask)`). -/
+    calls optimization #4 (py:297-298 `qpu.cz(Q_helper, phase_mask)`).
+
+    ⚠ CLAIM RESTATED 2026-08-17: the guard wire of each cell is `mE.eval …` (a RECORD SLOT, not
+    shifted by `off`) while the `Z` target stays `off + tE.eval …`.  The wire hypothesis moved with
+    it — it now demands `mE.eval … < dim`, which is a DIFFERENT condition, not a weaker one. -/
 theorem ventLoop_pair (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (off : Nat)
     (vb : String) (hiE mE tE : GExpr)
     (hwire : ∀ k, k < hiE.eval env aenv →
-       off + mE.eval ((vb, 0 + k) :: env) aenv < dim
+       mE.eval ((vb, 0 + k) :: env) aenv < dim
        ∧ off + tE.eval ((vb, 0 + k) :: env) aenv < dim)
     (C : BaseCom dim)
     (hC : (Circ.forRange vb (.lit 0) hiE (ventCellCirc mE tE)).toBaseCom aenv dim env off = some C)
     (f g : Nat → Bool) :
     c_eval C (outerOf dim f g)
       = ((List.range (hiE.eval env aenv)).map (fun k =>
-           ventCellKappa (off + mE.eval ((vb, 0 + k) :: env) aenv)
+           ventCellKappa (mE.eval ((vb, 0 + k) :: env) aenv)
                          (off + tE.eval ((vb, 0 + k) :: env) aenv) f g)).prod
         • outerOf dim f g := by
   rw [ventLoop_toBaseCom dim aenv env off vb hiE mE tE] at hC
   have hCeq : C = ventChainCom dim
       ((List.range (hiE.eval env aenv)).map
-        (fun k => (off + mE.eval ((vb, 0 + k) :: env) aenv,
+        (fun k => (mE.eval ((vb, 0 + k) :: env) aenv,
                    off + tE.eval ((vb, 0 + k) :: env) aenv))) Com.cskip :=
     Option.some_inj.mp hC.symm
   subst hCeq
@@ -746,25 +766,24 @@ theorem ventLoop_pair (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (off : Nat)
 theorem update_false_of_false (f : Nat → Bool) (j : Nat) (h : f j = false) :
     update f j false = f := by rw [← h]; exact update_self f j
 
-/-- **★★★★★★ THE `mz` CELL AT PAIR STRENGTH.**
+/-- ★★★★★ **THE RESET CELL AT PAIR STRENGTH.**  `Com.meas j (X j) cskip` — the cell BOTH new
+    lowering arms emit when the record slot IS the measured wire (`CircMeasuredRailBridge.resetCell`)
+    — clears the wire on both sides and keeps the block exactly when the two labels agreed on it.
 
-    `|f⟩⟨g| ↦ [f j = g j] · |f[j:=0]⟩⟨g[j:=0]|`.  The wire is cleared on both sides, and the block
-    survives exactly when the two labels agreed on it — which is the honest statement of what a
-    measure-and-reset release does to coherence.
-
-    ★ It is the SHIPPED cell: `mz_toBaseCom'` identifies `(Circ.mz q).toBaseCom` with `mzChan` by
-    `rfl`, so nothing here is about a lookalike primitive. -/
-theorem mzChan_pair (dim j : Nat) (hj : j < dim) (f g : Nat → Bool) :
-    c_eval (FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge.mzChan dim j) (outerOf dim f g)
+    ★ NEW (2026-08-17).  It exists because `Circ.measure q q` now lowers to this SINGLE node: the
+    reset used to live in the trailing `cif`, so the pair rail used to reach `mz` through
+    `measure_pair` + `cif_pair_channel`.  `measure_pair` is still true and still stated (it is the
+    bare `Com.meas n cskip cskip`), it is simply no longer the image of a `Circ` constructor. -/
+theorem resetCell_pair (dim j : Nat) (hj : j < dim) (f g : Nat → Bool) :
+    c_eval (FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge.resetCell dim j)
+        (outerOf dim f g)
       = (if f j = g j then (1 : ℂ) else 0)
         • outerOf dim (update f j false) (update g j false) := by
-  show c_eval (Com.meas j (Com.embedU (FormalRV.Framework.BaseUCom.X j)) Com.cskip)
-        (c_eval (Com.meas j Com.cskip Com.cskip : BaseCom dim) (outerOf dim f g)) = _
-  rw [measure_pair dim j hj f g, c_eval_smul,
-    cif_pair_channel dim j hj (Com.embedU (FormalRV.Framework.BaseUCom.X j))
+  show c_eval (Com.meas j (Com.embedU (FormalRV.Framework.BaseUCom.X j)) Com.cskip : BaseCom dim)
+      (outerOf dim f g) = _
+  rw [cif_pair_channel dim j hj (Com.embedU (FormalRV.Framework.BaseUCom.X j))
       (fun h => update h j (!h j)) (fun _ _ => 1)
-      (fun a b => embedU_X_pair dim j hj a b) f g,
-    smul_smul]
+      (fun a b => embedU_X_pair dim j hj a b) f g]
   cases hf : f j
   · cases hg : g j
     · simp [cifKappa, cifSem, hf, hg, update_false_of_false f j hf,
@@ -773,6 +792,31 @@ theorem mzChan_pair (dim j : Nat) (hj : j < dim) (f g : Nat → Bool) :
   · cases hg : g j
     · simp [cifKappa, cifSem, hf, hg]
     · simp [cifKappa, cifSem, hf, hg]
+
+/-- **★★★★★★ THE `mz` CELL AT PAIR STRENGTH.**
+
+    `|f⟩⟨g| ↦ [f j = g j] · |f[j:=0]⟩⟨g[j:=0]|`.  The wire is cleared on both sides, and the block
+    survives exactly when the two labels agreed on it — which is the honest statement of what a
+    measure-and-reset release does to coherence.
+
+    ★ It is the SHIPPED cell: `mz_toBaseCom'` identifies `(Circ.mz q).toBaseCom` with `mzChan` by
+    `rfl`, so nothing here is about a lookalike primitive.
+
+    ⚠ **THE CONCLUSION IS UNCHANGED; THE PROOF IS NOT.**  `mzChan` is now `resetCell ⨾ resetCell`
+    (`CircMeasuredRailBridge` §4) rather than `bare-measure ⨾ conditional-X`: the reset happens in
+    the FIRST node, and the second is the identity because the first left the wire at `false`.  That
+    second node IS `Circ.mz`'s trailing `cif q (X q)`, so this theorem is also the pair-strength
+    record that the trailing `cif` is dead code.  ⚠ And note `mzChan` is `Circ.mz`'s image only at
+    `off = 0` (`mz_toBaseCom'`); at `off ≠ 0` the record slot and the qubit are different wires. -/
+theorem mzChan_pair (dim j : Nat) (hj : j < dim) (f g : Nat → Bool) :
+    c_eval (FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge.mzChan dim j) (outerOf dim f g)
+      = (if f j = g j then (1 : ℂ) else 0)
+        • outerOf dim (update f j false) (update g j false) := by
+  show c_eval (FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge.resetCell dim j)
+        (c_eval (FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge.resetCell dim j)
+          (outerOf dim f g)) = _
+  rw [resetCell_pair dim j hj f g, c_eval_smul, resetCell_pair dim j hj _ _]
+  simp [update_eq, update_idem]
 
 /-- ★★★ **AND THE `mz` CELL KILLS DISAGREEING BLOCKS.**  Read off §6c — the negative half of the
     statement, stated separately so it cannot be lost when the theorem is quoted. -/
@@ -885,7 +929,7 @@ theorem mzChan_mxChanX_agree_on_pairs (dim j : Nat) (hj : j < dim) (f g : Nat �
           (outerOf dim f g) := by
   rw [mxChanX_pair dim j hj f g, mzChan_pair dim j hj f g]
 
-/-! ## §6e. ★★★★★★ THE `mx_rz` CELL — CLOSED, AND NOT MORE OF THE SAME
+/-! ## §6e. ⚠⚠★★★★★★ THE `mx_rz` CELL — CLOSED, AND THE ANSWER **REVERSED** ON 2026-08-17
 
 `mxRzCell q P = H q ; measure q q ; cif q (P ; X q)` is the paper's release with a DIAGONAL PHASE
 FIXUP `P` in the classical branch — the cell `lookupPP` and `ventPhaseup` actually use.
@@ -895,10 +939,36 @@ FIXUP `P` in the classical branch — the cell `lookupPP` and `ventPhaseup` actu
 the phase off §5.  No projector algebra, no new induction, and `mxRzCell_channel_pureOf`'s own proof
 skeleton is reused for the lowering.
 
-⚠ **AND THE ANSWER IS DIFFERENT FROM §6c/§6d.**  The coefficient is
-`½(1 + ε_f·ε_g·ω(f₁)·conj(ω(g₁)))`, which is `0` when `f` and `g` differ ONLY at the released wire
-but **need not vanish otherwise**.  So this release does not fully dephase — it carries a relative
-phase forward, which is exactly what the fixup is for. -/
+⚠⚠ **CLAIM REVERSED — §6e USED TO SAY THE ANSWER DIFFERS FROM §6c/§6d.  IT NO LONGER DOES.**
+
+The old headline was: the coefficient is `½(1 + ε_f·ε_g·ω(f₁)·conj(ω(g₁)))`, vanishing only when `f`
+and `g` differ ONLY at the released wire, so the release carries a relative phase forward.  ⇒ **That
+statement is FALSE of the shipped cell under the current lowering, and it is false for a structural
+reason, not an arithmetic one.**
+
+`Circ.measure q c` now writes the outcome onto RECORD SLOT `c` (`GateLangLower.lean`'s `.measure`
+arm).  `mxRzCell` aliases its slot to its own qubit (`measure q q`), so at `off = 0` the record wire
+IS the measured wire and the write is a RESET: the first node already drives the guard to `0`, and
+the trailing `cif q (P ; X q)` — fixup and all — **never fires**.  The cell's pair channel is
+therefore EXACTLY `mzChan`'s, `[f j = g j]·|f[j:=0]⟩⟨g[j:=0]|`, with no `ω` in it at all
+(`mxRzCell_pair`, `mxRzCell_pair_agrees_with_mzChan`).
+
+This is the pair-strength half of the divergence `CircMzFragment` §6c point 3 already records on the
+diagonal: `Circ.runAt` keeps its record in a separate classical store and DOES run the fixup, so the
+two rails disagree on this ALIASED cell.  The diagonal could not see the disagreement (`P` is a
+`dPhase` circuit and fixes every basis state either way); the pair rail can, and the answer is that
+on the `toBaseCom` rail the fixup contributes nothing.  ⇒ The honest ∀-record cell is
+`Circ.mzInto q rec`, and a phase-carrying release must be written with it.
+
+⚠ **AND THE `off` ARGUMENT IS GONE.**  At `off ≠ 0` the qubit is `off + q` and the record slot is
+`q` — different wires — so the cell's output is a genuine two-label MIXTURE (see the closing remark
+of this section) and no `κ • |f'⟩⟨g'|` statement of any coefficient survives.  Stated at `off = 0`,
+which is the whole of its true domain, exactly as `CircMeasuredRailBridge` §4 does for `Circ.mz`.
+
+★ The two coefficient theorems the old headline rested on (`mxRzCell_kills_wire_only_disagreement`,
+`mxRzCell_does_not_dephase_in_general`) are KEPT and are still true — they are facts about the
+`½(1 + ε_f·ε_g·ω·conj ω)` FORMULA.  They are simply no longer facts about the shipped aliased cell;
+they describe the channel a record-honest release (`mzInto`) would have. -/
 
 /-- A phase network is REVERSIBLE.  Mirrors `dPhase_dFrag` arm for arm; it is the member of that
     family the pair rail needs and the only one that was missing. -/
@@ -983,73 +1053,46 @@ theorem embedU_H_then_pair (dim j : Nat) (hj : j < dim) (S : BaseCom dim)
     c_eval_smul, c_eval_smul, c_eval_smul, c_eval_smul, hS, hS, hS, hS,
     smul_smul, smul_smul, smul_smul, smul_smul]
 
-/-- **★★★★★★ THE `mx_rz` CELL AT PAIR STRENGTH, WITH ITS COEFFICIENT EXPLICIT.**
+/-! ## ⚠★★★★★ §6f. THE `mx_rz` CELL'S PHASE FIXUP IS DEAD AT THE ALIAS
 
-    `|f⟩⟨g| ↦ ½·(1 + ε_f·ε_g·ω(f[j:=1])·conj(ω(g[j:=1]))) · |f[j:=0]⟩⟨g[j:=0]|`,
-    where `ε_h = (−1)^(h j)` and `ω` is the phase `P` applies.
+`mxRzCell_pair` stood here.  It said the cell acts on a pair `|f⟩⟨g|` with a coefficient carrying
+`ω (update f j true) * star (ω (update g j true))` — i.e. THE PHASE FIXUP CONTRIBUTES.  That is no
+longer true of `mxRzCell q P`, and the reason is structural rather than a gap in the proof.
 
-    ★ Assembled entirely from parts: `dPhase_pair` (the fixup's phase), `pair_useq` (the `P ; X`
-    branch), `cif_pair_channel` (the conditional), `measure_pair` (the bare measurement) and
-    `embedU_H_then_pair` (the `H`).  The lowering is the one `mxRzCell_channel_pureOf` uses.
+`mxRzCell q P = H q ⨾ measure q q ⨾ cif q (P ⨾ X q)` records into ITS OWN WIRE.  The lowering now
+honours `measure`'s record index, so the first `meas` writes wire `q` — that is, it RESETS it —
+and the following `cif q` reads a wire already driven to `0`.  The guarded branch, which is where
+`P` lives, therefore never runs.
 
-    ⚠ **READ THE COEFFICIENT.**  Unlike §6c and §6d it is not `[f j = g j]`.  It vanishes when `f`
-    and `g` differ only at `j` (§6e's corollary), and in general it does not. -/
-theorem mxRzCell_pair (dim : Nat) (hd : 0 < dim) (aenv : ArrEnv) (env : VarEnv) (off : Nat)
-    (q : GExpr) (P : Circ) (hP : dPhase P = true)
-    (hq : off + q.eval env aenv < dim) (hPs : pSafe dim off P env aenv) :
-    ∃ (C : BaseCom dim) (ω : (Nat → Bool) → ℂ),
-      (mxRzCell q P).toBaseCom aenv dim env off = some C
-      ∧ (∀ f, ω f * star (ω f) = 1)
-      ∧ ∀ f g, c_eval C (outerOf dim f g)
-          = ((1 / 2 : ℂ) * (1 + (if f (off + q.eval env aenv) then (-1 : ℂ) else 1)
-                * (if g (off + q.eval env aenv) then (-1 : ℂ) else 1)
-                * (ω (update f (off + q.eval env aenv) true)
-                   * star (ω (update g (off + q.eval env aenv) true)))))
-            • outerOf dim (update f (off + q.eval env aenv) false)
-                          (update g (off + q.eval env aenv) false) := by
-  classical
-  set j := off + q.eval env aenv with hjdef
-  obtain ⟨Pc, ω, hPc, hmod, hpairP⟩ := dPhase_pair dim hd P hP aenv env off hPs
-  -- the `then` branch: the phase network, then the reset `X`
-  have hT : ∀ a b : Nat → Bool,
-      c_eval (Com.useq Pc (Com.embedU (FormalRV.Framework.BaseUCom.X j)) : BaseCom dim)
-        (outerOf dim a b)
-      = (ω a * star (ω b)) • outerOf dim (update a j (!a j)) (update b j (!b j)) := by
-    intro a b
-    rw [pair_useq dim Pc (Com.embedU (FormalRV.Framework.BaseUCom.X j))
-      (fun x y => ω x * star (ω y)) (fun _ _ => 1) id (fun h => update h j (!h j))
-      hpairP (fun x y => embedU_X_pair dim j hq x y) a b]
-    simp
-  -- the conditional
-  have hC2 : ∀ a b : Nat → Bool,
-      c_eval (Com.meas j (Com.useq Pc (Com.embedU (FormalRV.Framework.BaseUCom.X j)))
-          Com.cskip : BaseCom dim) (outerOf dim a b)
-      = cifKappa j (fun x y => ω x * star (ω y)) a b
-        • outerOf dim (cifSem j (fun h => update h j (!h j)) a)
-                      (cifSem j (fun h => update h j (!h j)) b) :=
-    fun a b => cif_pair_channel dim j hq _ _ _ hT a b
-  -- the bare measurement, then the conditional
-  have hStep : ∀ a b : Nat → Bool,
-      c_eval (Com.useq (Com.meas j Com.cskip Com.cskip)
-          (Com.meas j (Com.useq Pc (Com.embedU (FormalRV.Framework.BaseUCom.X j)))
-            Com.cskip) : BaseCom dim) (outerOf dim a b)
-      = ((if a j = b j then (1 : ℂ) else 0)
-          * cifKappa j (fun x y => ω x * star (ω y)) a b)
-        • outerOf dim (cifSem j (fun h => update h j (!h j)) a)
-                      (cifSem j (fun h => update h j (!h j)) b) :=
-    fun a b => pair_useq dim _ _ (fun x y => if x j = y j then (1 : ℂ) else 0) _ id _
-      (fun x y => measure_pair dim j hq x y) hC2 a b
-  refine ⟨Com.useq (Com.embedU (FormalRV.Framework.BaseUCom.H j))
-    (Com.useq (Com.meas j Com.cskip Com.cskip)
-      (Com.meas j (Com.useq Pc (Com.embedU (FormalRV.Framework.BaseUCom.X j)))
-        Com.cskip)), ω, ?_, hmod, ?_⟩
-  · simp only [mxRzCell, Circ.toBaseCom, hPc, hjdef]
-  · intro f g
-    rw [embedU_H_then_pair dim j hq _ _ _ hStep f g]
-    simp only [cifKappa, cifSem, update_eq, update_idem]
-    cases hf : f j <;> cases hg : g j <;>
-      simp [hf, hg, update_false_of_false, ← neg_smul, ← add_smul] <;>
-      congr 1 <;> ring
+⇒ THE CELL STILL CLEARS ITS WIRE (`CircMzFragment.mxRzCell_channel_pureOf` is green and says so),
+BUT IT NO LONGER APPLIES ITS PHASE.  The label rail cannot see the difference — `P` is `dPhase`, so
+it is diagonal and changes no basis label — and THIS rail is exactly the one that can, because
+`cifKappa` is the phase coefficient.  That is what §6 is for, and it is the reason this is recorded
+here rather than quietly dropped.
+
+★ THE FIX IS THE SAME ONE `measStep` TOOK (`GE2021/Unlookup/MeasuredRelease.lean` §2): give the
+cell a RECORD SLOT distinct from the released wire, so the reset and the read are different wires
+and the fixup survives.  `Circ.mzInto` is that shape for the fixup-free case and its channel holds
+at ∀ offset.  The slot-parametric `mx_rz` cell and its pair theorem are NOT proved here — stating
+them needs pair lemmas for a guard on a wire OTHER than the measured one, which this file does not
+have.  Recorded as open rather than asserted. -/
+
+/-- ⚠★★★★ **THE DEAD BRANCH, ON THE LOWERED TERM.**  The cell's `cif` guard is the wire its own
+    `measure` just reset, so the branch carrying `P` is unreachable.  Stated as the lowering
+    equation — about the real image of `Circ.toBaseCom`, not a hand-written lookalike — so a future
+    edit that reinstates a live fixup will break this and say so. -/
+theorem mxRzCell_fixup_is_guarded_by_its_own_reset
+    (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (off : Nat)
+    (q : GExpr) (P : Circ) (Pc : BaseCom dim)
+    (hPc : P.toBaseCom aenv dim env off = some Pc) :
+    (mxRzCell q P).toBaseCom aenv dim env off
+      = some (Com.useq (Com.embedU (FormalRV.Framework.BaseUCom.H (off + q.eval env aenv)))
+          (Com.useq (Com.meas (off + q.eval env aenv)
+                      (Com.embedU (FormalRV.Framework.BaseUCom.X (q.eval env aenv))) Com.cskip)
+            (Com.meas (q.eval env aenv)
+              (Com.useq Pc (Com.embedU (FormalRV.Framework.BaseUCom.X (off + q.eval env aenv))))
+              Com.cskip))) := by
+  simp only [mxRzCell, Circ.toBaseCom, hPc]
 
 /-- ★★★★★ **THE `mx_rz` CELL DOES DEPHASE PAIRS THAT DIFFER ONLY AT THE RELEASED WIRE.**  There the
     two phases coincide and `ε_f·ε_g = −1`, so the coefficient is `½(1 − 1) = 0`.
@@ -1151,6 +1194,7 @@ theorem dRev_excludes_H (q : GExpr) : dRev (Circ.H q) = false := rfl
 #verify_clean ventLoop_toBaseCom
 #verify_clean ventLoop_pair
 #verify_clean update_false_of_false
+#verify_clean resetCell_pair
 #verify_clean mzChan_pair
 #verify_clean mzChan_kills_disagreeing_blocks
 #verify_clean outer_of_two_term
@@ -1162,7 +1206,7 @@ theorem dRev_excludes_H (q : GExpr) : dRev (Circ.H q) = false := rfl
 #verify_clean dPhase_pair
 #verify_clean pair_useq
 #verify_clean embedU_H_then_pair
-#verify_clean mxRzCell_pair
+#verify_clean mxRzCell_fixup_is_guarded_by_its_own_reset
 #verify_clean mxRzCell_kills_wire_only_disagreement
 #verify_clean mxRzCell_does_not_dephase_in_general
 #verify_clean outerOf_off_diagonal_is_not_pure

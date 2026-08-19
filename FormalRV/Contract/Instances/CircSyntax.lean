@@ -110,11 +110,21 @@ right thing to print in a failing `#guard`, since it names the escaping wire. -/
 def confinedTo (env : VarEnv) (aenv : ArrEnv) (lo hi : Cfg → Nat) : Cfg → Circ → Prop :=
   fun c p => ∀ w ∈ p.wires env aenv, lo c ≤ w ∧ w < hi c
 
-/-- **`classicalSlotsOK`** — every `measure q c` stores into the slot named by its
-own wire.  `GateLangLower` states this as a precondition; violating it makes a
-later `cif` measure an unrelated data wire.  Note `Circ.classicalOK` returns
-`false` on an un-inlined `call`, so this must be applied to an INSTANTIATED
-program — which is exactly the honest reading, not a limitation. -/
+/-- **`classicalSlotsOK`** — the record file is used legally: every slot is written
+AT MOST ONCE, and every `cif` reads a slot something already wrote.
+
+⚠ **This docstring used to say "every `measure q c` stores into the slot named by
+its own wire".**  That was the ALIAS `q == c`, and it was forced by a lowering that
+DISCARDED the record index, so an outcome survived only while it sat on its own
+qubit.  `GateLangLower` now records for real (measure the qubit, flip the record
+wire), so `Circ.classicalOK` is the two-clause discipline above instead.  The
+predicate here is unchanged — `p.classicalOK = true` — but what it CLAIMS is
+different, and strictly stronger: the alias made every read trivially follow its
+write and made a double measurement of one qubit invisible.
+
+Note `Circ.classicalOK` returns `false` on an un-inlined `call` (its `recReadOK`
+arm is explicitly `false`), so this must be applied to an INSTANTIATED program —
+which is exactly the honest reading, not a limitation. -/
 def classicalSlotsOK : Cfg → Circ → Prop := fun _ p => p.classicalOK = true
 
 /-- **The width function for `SpaceBound`** — one more than the largest wire
@@ -157,8 +167,59 @@ theorem wires_seq (env : VarEnv) (aenv : ArrEnv) (a b : Circ) :
 
 theorem hasCall_seq (a b : Circ) : (Circ.seq a b).hasCall = (a.hasCall || b.hasCall) := rfl
 
+/-! ### ⚠ `classicalOK` NO LONGER SPLITS OVER `seq` — and that is not a proof gap
+
+The claim that used to sit here was
+
+    theorem classicalOK_seq (a b : Circ) :
+        (Circ.seq a b).classicalOK = (a.classicalOK && b.classicalOK) := rfl
+
+and it was `rfl` for a reason that has evaporated.  `Circ.classicalOK` was the per-`measure` ALIAS
+test `q == c` — a POINTWISE structural predicate, and every pointwise predicate is a homomorphism
+on `seq` for free.
+
+It is now a WHOLE-PROGRAM discipline over a real record file (`recWrites` write-once, `recReadOK`
+read-after-write in EXECUTION ORDER), and **neither clause splits — in either direction**:
+
+* **`←` fails.**  `a` and `b` may each be write-once and still write the SAME slot, and a record
+  write is an XOR, so the second one cancels the first.  `a.classicalOK && b.classicalOK` is then
+  `true` and `(a ⨾ b).classicalOK` is `false`.
+* **`→` fails.**  `Circ.recReadOK` threads the accumulated write set, so `b`'s `cif` may legally
+  read a slot `a` wrote.  `(a ⨾ b).classicalOK` is then `true` while `b.classicalOK`, which checks
+  `b` against the EMPTY write set, is `false` — a dead branch on an unwritten slot.
+
+The claim is therefore restated to what is true: the exact unfolding.  The composition RULE that
+survives is `classicalSlotsOK_seq` below, which now carries the two side conditions the merge
+actually needs; nothing here is weakened to compile, the old equation was simply false. -/
+
+/-- Record-slot writes are additive over `seq`. -/
+theorem recWrites_seq (a b : Circ) :
+    (Circ.seq a b).recWrites = a.recWrites ++ b.recWrites := rfl
+
+/-- **The write set is THREADED, not reset.**  This one line is the whole reason `classicalOK` is
+not a homomorphism on `seq`: `b` is checked against `wr ++ a.recWrites`, never against `wr`. -/
+theorem recReadOK_seq (wr : List GExpr) (a b : Circ) :
+    Circ.recReadOK wr (Circ.seq a b)
+      = (Circ.recReadOK wr a && Circ.recReadOK (wr ++ a.recWrites) b) := rfl
+
+/-- **`classicalOK` of a sequence, unfolded** — the honest replacement for the old homomorphism.
+Note the asymmetry: `a` is checked at `[]`, `b` at `a.recWrites`. -/
 theorem classicalOK_seq (a b : Circ) :
-    (Circ.seq a b).classicalOK = (a.classicalOK && b.classicalOK) := rfl
+    (Circ.seq a b).classicalOK
+      = (((a.recWrites ++ b.recWrites).eraseDups.length
+            == (a.recWrites ++ b.recWrites).length)
+          && (Circ.recReadOK [] a && Circ.recReadOK a.recWrites b)) := rfl
+
+/-- The write-once half of `classicalOK`, projected. -/
+theorem recWrites_writeOnce_of_classicalOK {x : Circ} (h : x.classicalOK = true) :
+    (x.recWrites.eraseDups.length == x.recWrites.length) = true :=
+  ((Bool.and_eq_true _ _).mp h).1
+
+/-- The read-after-write half of `classicalOK`, projected — stated at the EMPTY write set, which is
+all a standalone certificate can claim. -/
+theorem recReadOK_nil_of_classicalOK {x : Circ} (h : x.classicalOK = true) :
+    Circ.recReadOK [] x = true :=
+  ((Bool.and_eq_true _ _).mp h).2
 
 /-- `wireBound`'s fold, characterised: the bound is `≤ n` exactly when every wire
 touched is `< n`.  Everything in this section reduces to this plus
@@ -210,11 +271,30 @@ theorem confinedTo_seq (env : VarEnv) (aenv : ArrEnv) (lo hi : Cfg → Nat)
   · exact ha w h
   · exact hb w h
 
+/-- **The record discipline composes — with the two side conditions it actually needs.**
+
+⚠ This used to be `(ha : classicalSlotsOK c a) (hb : classicalSlotsOK c b) → classicalSlotsOK c
+(a ⨾ b)`, discharged from the old homomorphism.  That hypothesis pair is now BOTH too weak and the
+wrong shape (see `classicalOK_seq`), so the rule is restated:
+
+* `hdisj` — the merged write list is duplicate-free.  Per-half write-once does NOT give this: two
+  halves recording into one slot XOR each other away, and that is precisely the bug the write-once
+  clause exists to catch, so it cannot be assumed away here.
+* `hb` is stated at `a.recWrites`, not at `[]`.  This is a WEAKENING of the old `classicalSlotsOK c
+  b`, deliberately: it is what lets `b` read what `a` recorded, which is the entire point of the
+  record file being a real, separate location.
+
+`ha` is unchanged in strength — `classicalSlotsOK c a` is exactly right for the first half, since
+nothing precedes it. -/
 theorem classicalSlotsOK_seq (c : Cfg) (a b : Circ)
-    (ha : classicalSlotsOK c a) (hb : classicalSlotsOK c b) :
+    (hdisj : ((a.recWrites ++ b.recWrites).eraseDups.length
+                == (a.recWrites ++ b.recWrites).length) = true)
+    (ha : classicalSlotsOK c a)
+    (hb : Circ.recReadOK a.recWrites b = true) :
     classicalSlotsOK c (Circ.seq a b) := by
   unfold classicalSlotsOK at *
-  rw [classicalOK_seq, ha, hb]; rfl
+  rw [classicalOK_seq, hdisj, recReadOK_nil_of_classicalOK ha, hb]
+  rfl
 
 theorem width_seq_le (env : VarEnv) (aenv : ArrEnv) (a b : Circ) (q : Nat)
     (ha : Circ.wireBound env aenv a ≤ q) (hb : Circ.wireBound env aenv b ≤ q) :
@@ -859,10 +939,18 @@ theorem layoutSafe_seq_confined (env : VarEnv) (aenv : ArrEnv) (lo hi : Cfg → 
     LayoutSafe (confinedTo env aenv lo hi) Pre (fun c => Circ.seq (i₁ c) (i₂ c)) :=
   fun c hc => confinedTo_seq env aenv lo hi c _ _ (h₁ c hc) (h₂ c hc)
 
+/-- ⚠ **Restated with `classicalSlotsOK_seq`'s new side conditions.**  It used to take two plain
+`LayoutSafe classicalSlotsOK` certificates; that is no longer sufficient (the two halves may collide
+in the record file) nor necessary (the second half may legally read the first's records).  `h₂` is
+correspondingly stated pointwise at `i₁ c`'s write set rather than as a standalone certificate. -/
 theorem layoutSafe_seq_classical (Pre : Cfg → Prop) (i₁ i₂ : Cfg → Circ)
-    (h₁ : LayoutSafe classicalSlotsOK Pre i₁) (h₂ : LayoutSafe classicalSlotsOK Pre i₂) :
+    (hdisj : ∀ c, Pre c →
+      ((((i₁ c).recWrites ++ (i₂ c).recWrites).eraseDups.length
+          == ((i₁ c).recWrites ++ (i₂ c).recWrites).length) = true))
+    (h₁ : LayoutSafe classicalSlotsOK Pre i₁)
+    (h₂ : ∀ c, Pre c → Circ.recReadOK ((i₁ c).recWrites) (i₂ c) = true) :
     LayoutSafe classicalSlotsOK Pre (fun c => Circ.seq (i₁ c) (i₂ c)) :=
-  fun c hc => classicalSlotsOK_seq c _ _ (h₁ c hc) (h₂ c hc)
+  fun c hc => classicalSlotsOK_seq c _ _ (hdisj c hc) (h₁ c hc) (h₂ c hc)
 
 theorem spaceBound_seq (env : VarEnv) (aenv : ArrEnv) (Pre : Cfg → Prop)
     (i₁ i₂ : Cfg → Circ) (q : Nat)

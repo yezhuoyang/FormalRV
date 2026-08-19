@@ -79,7 +79,7 @@
 
   7. **⚠ `A` IS NOT LITERALLY "AFTER EVERY DIFFUSION"** — it is "after `t` diffusions AND a full
      record readout", read off the program run at `k := t`.  The two are not the same statement.
-     The direction is safe, and that is why the encoding is taken: `mzRecord` measures an INPUT
+     The direction is safe, and that is why the encoding is taken: `mzInto` measures an INPUT
      wire and writes a RECORD wire, and a computational-basis measurement on those bands cannot
      move ancilla population from `|1⟩` to `|0⟩`, so "clean at the end of the `k := t` run" IMPLIES
      "clean after the `t`-th diffusion".  The stated `A` is therefore ≥ the prose `A`.  ⚠ That
@@ -330,17 +330,26 @@ def zeroBits (s n : Nat) : Nat := ((List.range n).filter (fun i => ! s.testBit i
 
 /-- ★ **THE CLOSED FORM**, in the repo's shipped `Cost` vector.
 
-`3n` Clifford for the opening H-layer plus the record loop's `n·(CX ⨾ X)`; per iteration `4n`
+`2n` Clifford for the opening H-layer plus the record loop's `n·X`; per iteration `4n`
 (two H-layers and two X-layers of the diffusion) `+ 2·zeroBits(s,n)` (the oracle's two X-masks)
 `+ 6` (two controlled-`Z`s at `crzCost 0 = {cliff := 3}` — one in the oracle's `mcz`, one in the
 diffusion's); `4(n−2)` Toffoli per iteration at `7` T each; `n` measurements.
 
 The `(n−2)` factors are ℕ-truncated ON PURPOSE: at `n = 2` `mcz` has no AND chain and the same
-formula gives `0` Toffoli, so ONE expression covers `n ≥ 2`.  Pinned at five points in §7. -/
+formula gives `0` Toffoli, so ONE expression covers `n ≥ 2`.  Pinned at five points in §7.
+
+⚠⚠ **`cliff` FELL FROM `3n + k·(…)` TO `2n + k·(…)` — EXACTLY ONE CLIFFORD PER RELEASED QUBIT, AND
+IT IS THE RECORD MIGRATION MEASURED, NOT A WEAKENING.**  The readout cell was
+`Circ.mzRecord i (rec+i)` = `measure i i ⨾ cif i (CX i (rec+i) ⨾ X i)`, whose `CX` COPIED the
+outcome onto a durable wire — a copy that existed only because `Circ.toBaseCom` discarded
+`measure`'s record index.  The lowering now honours it, so the cell is
+`Circ.mzInto i (rec+i)` = `measure i (rec+i) ⨾ cif (rec+i) (X i)` and the copy is gone: the record
+loop costs `n` Clifford where it cost `2n`.  Re-measured at eleven parameter points (§7) and proved
+at abstract `n`, `k`, `s` by `groverProg_cost` (§13.7) — not adjusted to fit. -/
 def groverCost (n k s : Nat) : Cost :=
   { t     := 28 * k * (n - 2)
   , toff  := 4 * k * (n - 2)
-  , cliff := 3 * n + k * (4 * n + 2 * zeroBits s n + 6)
+  , cliff := 2 * n + k * (4 * n + 2 * zeroBits s n + 6)
   , rot   := 0
   , meas  := n }
 
@@ -477,9 +486,11 @@ theorem grover_symbolic_cost_needs_no_rknown_pin :
 -- ⚠ …AND WHAT THAT GREEN `R_holds` WOULD BE CLAIMING.  The `n := 2`-pinned term, costed at an
 -- environment that says `n = 5`: FIVE measurements, ZERO Toffoli.  A five-qubit Grover whose
 -- multi-control is free.  This is the content-free object the hole above hands out.
+-- ★ `cliff` FELL FROM `45` TO `40` — the five released qubits each lost the `CX` copy-out that
+--   `Circ.mzRecord` needed and `Circ.mzInto` does not.  Re-measured, not adjusted.
 #guard Circ.costN? 0 (groverEnv 5 1 21 5 10) []
          (Circ.pevalAt groverGenv [] [("n", 2)] 64 groverProg)
-       = some { t := 0, toff := 0, cliff := 45, rot := 0, meas := 5 }
+       = some { t := 0, toff := 0, cliff := 40, rot := 0, meas := 5 }
 
 /-- ⚠ **RESIDUAL (b), AS A FACT ABOUT GROVER.**  `GadgetSpec.loopsLive` cannot see `k = 0`: the
 elaborate has no `forRange` node left, so `loopsRun` is `true` at `k = 0` exactly as at `k = 1`.
@@ -1000,14 +1011,18 @@ theorem groverDiffusion_elab_isGround (aenv : ArrEnv) (env : VarEnv) (f : Nat) :
 
 /-! ### §5. ★★★★★ THE WHOLE PROGRAM ELABORATES GROUND — ∀ `n`, ∀ `k`, ∀ `s`, ∀ `anc`, ∀ `rec` -/
 
+/-- The readout band, ∀ trip count, ∀ fuel ≥ 5.
+    ⚠ **THE CELL IS `Circ.mzInto`, NOT `Circ.mzRecord`** — `measure i (rec+i) ⨾ cif (rec+i) (X i)`.
+    The elaboration chain is one step shorter than it was: `mzInto` has no `CX` copy inside the
+    `cif` body, so the old `elab_seq ; elab_CX` pair is gone. -/
 theorem recordBand_isGround (aenv : ArrEnv) (env : VarEnv) (g : Nat) (nE recE : GExpr) :
     FormalRV.Lang.isGround
       (elabAt groverGenv aenv (g + 5) env
-        (Circ.forRange "i" (.lit 0) nE (Circ.mzRecord (.var "i") (recE.add (.var "i"))))) = true := by
+        (Circ.forRange "i" (.lit 0) nE (Circ.mzInto (.var "i") (recE.add (.var "i"))))) = true := by
   rw [FormalRV.Lang.elab_forRange]
   refine FormalRV.Lang.isGround_unrollAsc (fun k => ?_) _
-  rw [Circ.mzRecord, FormalRV.Lang.elab_seq, FormalRV.Lang.elab_measure, FormalRV.Lang.elab_cif,
-    FormalRV.Lang.elab_seq, FormalRV.Lang.elab_CX, FormalRV.Lang.elab_X]
+  rw [Circ.mzInto, FormalRV.Lang.elab_seq, FormalRV.Lang.elab_measure, FormalRV.Lang.elab_cif,
+    FormalRV.Lang.elab_X]
   rfl
 
 theorem groverProg_elab_isGround (env : VarEnv) (f : Nat) :
@@ -1019,7 +1034,7 @@ theorem groverProg_elab_isGround (env : VarEnv) (f : Nat) :
             (Circ.call "groverOracle" [.var "n", .var "s", .var "anc"] MapExpr.idM
               ⨾ Exercise.Programs.groverDiffusion)
         ⨾ Circ.forRange "i" (.lit 0) (.var "n")
-            (Circ.mzRecord (.var "i") ((GExpr.var "rec").add (.var "i"))))) = true
+            (Circ.mzInto (.var "i") ((GExpr.var "rec").add (.var "i"))))) = true
   rw [FormalRV.Lang.elab_seq, FormalRV.Lang.elab_seq]
   simp only [FormalRV.Lang.isGround, Bool.and_eq_true]
   refine ⟨hBand_isGround [] env (f + 13) _, ?_, recordBand_isGround [] env (f + 10) _ _⟩
@@ -1346,20 +1361,20 @@ theorem groverDiffusion_lowers {dim : Nat} (aenv : ArrEnv) (env envL : VarEnv) (
         (Exercise.Spec.lower_seq aenv (xBand_lowers aenv env envL (f + 10) off _)
           (hBand_lowers aenv env envL (f + 10) off _))))
 
+/-- ⚠ The cell is `Circ.mzInto`: no `CX` leg any more, because the measurement writes the record
+    slot itself, so the `cif` body is a single `X` rather than a `seq`. -/
 theorem recordBand_lowers {dim : Nat} (aenv : ArrEnv) (env envL : VarEnv) (g off : Nat)
     (nE recE : GExpr) :
     ((elabAt groverGenv aenv (g + 5) env
         (Circ.forRange "i" (.lit 0) nE
-          (Circ.mzRecord (.var "i") (recE.add (.var "i"))))).toBaseCom aenv dim envL off).isSome
+          (Circ.mzInto (.var "i") (recE.add (.var "i"))))).toBaseCom aenv dim envL off).isSome
       = true := by
   rw [FormalRV.Lang.elab_forRange]
   refine Exercise.Spec.lower_unrollAsc aenv (fun k => ?_) _
-  rw [Circ.mzRecord, FormalRV.Lang.elab_seq, FormalRV.Lang.elab_measure, FormalRV.Lang.elab_cif,
-    FormalRV.Lang.elab_seq, FormalRV.Lang.elab_CX, FormalRV.Lang.elab_X]
+  rw [Circ.mzInto, FormalRV.Lang.elab_seq, FormalRV.Lang.elab_measure, FormalRV.Lang.elab_cif,
+    FormalRV.Lang.elab_X]
   exact Exercise.Spec.lower_seq aenv (Exercise.Spec.lower_measure aenv _ _ envL off)
-    (Exercise.Spec.lower_cif aenv
-      (Exercise.Spec.lower_seq aenv (Exercise.Spec.lower_CX aenv _ _ envL off)
-        (Exercise.Spec.lower_X aenv _ envL off)))
+    (Exercise.Spec.lower_cif aenv (Exercise.Spec.lower_X aenv _ envL off))
 
 /-! ### §5. ★★★★★ `grover_W` — the program LOWERS, does something, and no loop is empty -/
 
@@ -1402,7 +1417,7 @@ theorem grover_W_holds : grover_W := by
               (Circ.call "groverOracle" [.var "n", .var "s", .var "anc"] MapExpr.idM
                 ⨾ Exercise.Programs.groverDiffusion)
           ⨾ Circ.forRange "i" (.lit 0) (.var "n")
-              (Circ.mzRecord (.var "i") ((GExpr.var "rec").add (.var "i"))))).toBaseCom [] dim
+              (Circ.mzInto (.var "i") ((GExpr.var "rec").add (.var "i"))))).toBaseCom [] dim
         (groverEnv n k s anc rec) 0 = some C ∧ 0 < comOps C
     rw [FormalRV.Lang.elab_seq, FormalRV.Lang.elab_seq]
     obtain ⟨C2, h2⟩ := Option.isSome_iff_exists.mp
@@ -2121,20 +2136,25 @@ theorem kLoop_cost (aenv : ArrEnv) (env : VarEnv) (f : Nat)
       (fun j => iter_cost aenv (("t", (GExpr.lit 0).eval env aenv + j) :: env) env f hn)]
   simp [GExpr.eval]
 
-/-- ★ **THE RECORD BAND** — `n` measurements and `2n` Clifford (each cell is
-    `measure ⨾ cif (CX ⨾ X)`, and classical feedback does not raise the gate class). -/
+/-- ★ **THE RECORD BAND** — `n` measurements and `n` Clifford (each cell is `measure ⨾ cif (X)`,
+    and classical feedback does not raise the gate class).
+
+    ⚠⚠ **THE CLIFFORD FIGURE FELL FROM `2n` TO `n`, AND THAT IS THE CELL, NOT A RELAXED CLAIM.**
+    `Circ.mzRecord q r` was `measure q q ⨾ cif q (CX q r ⨾ X q)` — TWO Cliffords per released qubit,
+    the `CX` copying the outcome onto a durable wire.  `Circ.mzInto q r` is
+    `measure q r ⨾ cif r (X q)`: the measurement writes `r` itself, so only the reset remains. -/
 theorem recordBand_cost (aenv : ArrEnv) (env : VarEnv) (f : Nat) (nE recE : GExpr) :
     (elabAt groverGenv aenv (f + 5) env
         (Circ.forRange "i" (.lit 0) nE
-          (Circ.mzRecord (.var "i") (recE.add (.var "i"))))).costN? 0 env aenv
-      = some { cliff := 2 * nE.eval env aenv, meas := nE.eval env aenv } := by
+          (Circ.mzInto (.var "i") (recE.add (.var "i"))))).costN? 0 env aenv
+      = some { cliff := nE.eval env aenv, meas := nE.eval env aenv } := by
   rw [FormalRV.Lang.elab_forRange,
-    cost_unrollAsc_const env aenv 0 ({ cliff := 2, meas := 1 } : Cost)
+    cost_unrollAsc_const env aenv 0 ({ cliff := 1, meas := 1 } : Cost)
       (g := fun k => elabAt groverGenv aenv (f + 4)
         (("i", (GExpr.lit 0).eval env aenv + k) :: env)
-        (Circ.mzRecord (.var "i") (recE.add (.var "i"))))
+        (Circ.mzInto (.var "i") (recE.add (.var "i"))))
       (fun k => rfl)]
-  simp [GExpr.eval, Nat.mul_comm]
+  simp [GExpr.eval]
 
 /-- ★★★★ **THE WHOLE PROGRAM'S COST, AT ABSTRACT `n`, `k` AND `s`** — the opening `H`-layer, the
     `k`-loop, the record band. -/
@@ -2143,7 +2163,7 @@ theorem groverProg_cost (aenv : ArrEnv) (env : VarEnv) (f : Nat)
     (elabAt groverGenv aenv (f + 17) env groverProg).costN? 0 env aenv
       = some { t := 28 * (GExpr.var "k").eval env aenv * ((GExpr.var "n").eval env aenv - 2),
                toff := 4 * (GExpr.var "k").eval env aenv * ((GExpr.var "n").eval env aenv - 2),
-               cliff := 3 * (GExpr.var "n").eval env aenv
+               cliff := 2 * (GExpr.var "n").eval env aenv
                  + (GExpr.var "k").eval env aenv
                      * (4 * (GExpr.var "n").eval env aenv
                          + 2 * zeroBits ((GExpr.var "s").eval env aenv)
@@ -2155,7 +2175,7 @@ theorem groverProg_cost (aenv : ArrEnv) (env : VarEnv) (f : Nat)
           (Circ.call "groverOracle" [.var "n", .var "s", .var "anc"] MapExpr.idM
             ⨾ Exercise.Programs.groverDiffusion)
       ⨾ Circ.forRange "i" (.lit 0) (.var "n")
-          (Circ.mzRecord (.var "i") ((GExpr.var "rec").add (.var "i"))))).costN? 0 env aenv = _
+          (Circ.mzInto (.var "i") ((GExpr.var "rec").add (.var "i"))))).costN? 0 env aenv = _
   rw [FormalRV.Lang.elab_seq, FormalRV.Lang.elab_seq,
     cost_seq (hBand_cost aenv env (f + 14) (.var "n"))
       (cost_seq (kLoop_cost aenv env f hn)
@@ -2308,7 +2328,7 @@ theorem groverNfalse_reduces_to_the_two_circuit_disjuncts :
 
 ⚠ `grover_N` IS NOT DISCHARGED, AND NEITHER IS `groverNfalse_S_shifted`'s REFUTATION.  What is
 landed below is (a) five ∀-parametric pure-state lemmas for the two `BaseCom` leaves and the whole
-`mzRecord` cell, (b) the EXPLICIT `k = 0` lowering, (c) both existence facts, (d) the
+`mzInto` cell, (b) the EXPLICIT `k = 0` lowering, (c) both existence facts, (d) the
 `ZeroAt ⇒ readsProb = 0` bridge, and (e) the reduction of `grover_N` to TWO record-band marginals.
 
 ★ `gN_recCell_pure` matches the real circuit: `gN_lower` shows the `k = 0` record band is exactly
@@ -2337,53 +2357,108 @@ theorem gN_embedU_pure {dim : Nat} (u : BaseUCom dim) (v : Matrix (Fin (2 ^ dim)
     c_eval (Com.embedU u) (v * vᴴ) = (uc_eval u * v) * (uc_eval u * v)ᴴ := by
   rw [FormalRV.Framework.BaseCom.c_eval_embedU]; exact gN_conj_pure _ _
 
-/-- A whole `mzRecord` cell — measure, copy to `r`, reset `q` — on a PURE state, at arbitrary
-`dim`, `q`, `r`.  This is the shape `Circ.mzRecord` actually lowers to (GateLang.lean:450 →
-GateLangLower.lean `.measure` / `.cif` / `.seq` arms). -/
-theorem gN_recCell_pure {dim : Nat} (q r : Nat) (v : Matrix (Fin (2 ^ dim)) (Fin 1) ℂ) :
-    c_eval (Com.useq (Com.meas q Com.cskip Com.cskip)
-        (Com.meas q (Com.useq (Com.embedU (BaseUCom.CNOT q r)) (Com.embedU (BaseUCom.X q)))
-          Com.cskip) : BaseCom dim) (v * vᴴ)
+/-- ★ `P_r(b) · X_r = X_r · P_r(¬b)` — the ONE new algebraic fact the migrated readout cell needs.
+    The record wire is now MEASURED, so the second `Com.meas` guards on `r` and the branch has to be
+    pushed past the `X` that wrote it.  (`Circ.mzRecord`'s cell re-measured `q`, so this fact was
+    never required.) -/
+theorem proj_X_swap (dim r : Nat) (b : Bool) :
+    proj r dim b * uc_eval (BaseUCom.X r : BaseUCom dim)
+      = uc_eval (BaseUCom.X r : BaseUCom dim) * proj r dim (!b) := by
+  show pad_u dim r (BaseUCom.bool_to_matrix b) * pad_u dim r (rotation Real.pi 0 Real.pi)
+      = pad_u dim r (rotation Real.pi 0 Real.pi) * pad_u dim r (BaseUCom.bool_to_matrix (!b))
+  rw [rotation_X, pad_u_mul_pad_u, pad_u_mul_pad_u]
+  congr 1
+  cases b <;> (ext i j; fin_cases i <;> fin_cases j <;>
+    simp [BaseUCom.bool_to_matrix, proj0, proj1, σx, Matrix.mul_apply, Fin.sum_univ_two])
+
+/-- Projectors at DISTINCT wires commute — the `Matrix.mul_assoc`-free shape the cell proof uses. -/
+theorem proj_pair_comm (dim q r : Nat) (hqr : q ≠ r) (b b' : Bool)
+    (w : Matrix (Fin (2 ^ dim)) (Fin 1) ℂ) :
+    proj r dim b * (proj q dim b' * w) = proj q dim b' * (proj r dim b * w) := by
+  rw [← Matrix.mul_assoc, ← Matrix.mul_assoc]
+  congr 1
+  exact pad_u_disjoint_comm' dim r q _ _ (Ne.symm hqr)
+
+/-- A whole readout cell — measure `q` INTO `r`, then reset `q` on the record's value — on a PURE
+state, at arbitrary `dim`, `q`, `r`.  This is the shape `Circ.mzInto` actually lowers to
+(`GateLang.lean` `Circ.mzInto` → `GateLangLower.lean`'s `.measure` / `.cif` / `.seq` arms).
+
+⚠⚠ **THE STATEMENT CHANGED, AND SO DID ITS HYPOTHESES — BOTH BECAUSE THE CELL DID.**  It used to be
+stated at `Circ.mzRecord`'s lowering, `meas q cskip cskip ⨾ meas q (CNOT q r ⨾ X q) cskip`, and took
+NO hypotheses: the second measurement re-read `q`, which the first had already projected, so the
+branch was decided by algebra alone.  The cell is now `meas q (X r) cskip ⨾ meas r (X q) cskip` and
+the second measurement guards on the RECORD, so:
+
+  * `hv : proj r dim true * v = 0` — **THE RECORD-STARTS-AT-|0⟩ CONTRACT, AS A HYPOTHESIS.**  A write
+    is `r := r XOR outcome` (`GateLangLower.lean`, `.measure` arm), so on a state where `r` is
+    already set the two cancel: the guard reads `false` on a SET qubit, the reset never fires, and
+    the cell does NOT release `q`.  This is a real precondition of the cell that the old shape hid,
+    not a convenience added to make a proof go through.  (It is the same contract
+    `Exercise/Parser.lean`'s `checkFile` enforces syntactically as write-once.)
+  * `hqr : q ≠ r` and `hr : r < dim` — the two wires are distinct and the record exists.  `W`'s
+    band layout (`n ≤ anc`, `anc + (n−2) ≤ rec`, `rec + n ≤ dim`) gives both. -/
+theorem gN_recCell_pure {dim : Nat} (q r : Nat) (hr : r < dim) (hqr : q ≠ r)
+    (v : Matrix (Fin (2 ^ dim)) (Fin 1) ℂ) (hv : proj r dim true * v = 0) :
+    c_eval (Com.useq (Com.meas q (Com.embedU (BaseUCom.X r)) Com.cskip)
+        (Com.meas r (Com.embedU (BaseUCom.X q)) Com.cskip) : BaseCom dim) (v * vᴴ)
       = (uc_eval (BaseUCom.X q : BaseUCom dim)
-            * (uc_eval (BaseUCom.CNOT q r : BaseUCom dim) * (proj q dim true * v)))
+            * (uc_eval (BaseUCom.X r : BaseUCom dim) * (proj q dim true * v)))
           * (uc_eval (BaseUCom.X q : BaseUCom dim)
-            * (uc_eval (BaseUCom.CNOT q r : BaseUCom dim) * (proj q dim true * v)))ᴴ
+            * (uc_eval (BaseUCom.X r : BaseUCom dim) * (proj q dim true * v)))ᴴ
         + (proj q dim false * v) * (proj q dim false * v)ᴴ := by
-  have hpp1 : proj q dim true * (proj q dim true * v) = proj q dim true * v := by
-    rw [← Matrix.mul_assoc, BaseUCom.proj_mul_proj]
-  have hpp0 : proj q dim false * (proj q dim false * v) = proj q dim false * v := by
-    rw [← Matrix.mul_assoc, BaseUCom.proj_mul_proj]
-  have h01 : proj q dim false * (proj q dim true * v) = 0 := by
-    rw [← Matrix.mul_assoc, BaseUCom.proj_mul_proj_ne q dim false true (by simp), Matrix.zero_mul]
-  have h10 : proj q dim true * (proj q dim false * v) = 0 := by
-    rw [← Matrix.mul_assoc, BaseUCom.proj_mul_proj_ne q dim true false (by simp), Matrix.zero_mul]
-  show c_eval (Com.meas q _ Com.cskip) (c_eval (Com.meas q Com.cskip Com.cskip) (v * vᴴ)) = _
-  rw [gN_meas_pure]
-  show c_eval (Com.meas q _ Com.cskip)
-      ((proj q dim true * v) * (proj q dim true * v)ᴴ
+  have hv0 : proj r dim false * v = v := by
+    conv_rhs => rw [← Matrix.one_mul v, ← BaseUCom.proj_true_add_proj_false r dim hr]
+    rw [Matrix.add_mul, hv, zero_add]
+  -- outcome 1: the measurement wrote `r`, so the record guard fires and the reset runs
+  have hA1 : proj r dim true
+      * (uc_eval (BaseUCom.X r : BaseUCom dim) * (proj q dim true * v))
+      = uc_eval (BaseUCom.X r : BaseUCom dim) * (proj q dim true * v) := by
+    rw [← Matrix.mul_assoc, proj_X_swap, Matrix.mul_assoc]
+    show uc_eval (BaseUCom.X r : BaseUCom dim) * (proj r dim false * (proj q dim true * v)) = _
+    rw [proj_pair_comm dim q r hqr, hv0]
+  have hA0 : proj r dim false
+      * (uc_eval (BaseUCom.X r : BaseUCom dim) * (proj q dim true * v)) = 0 := by
+    rw [← Matrix.mul_assoc, proj_X_swap, Matrix.mul_assoc]
+    show uc_eval (BaseUCom.X r : BaseUCom dim) * (proj r dim true * (proj q dim true * v)) = _
+    rw [proj_pair_comm dim q r hqr, hv]
+    simp
+  -- outcome 0: nothing was written, so the record guard does not fire — and this is exactly the
+  -- branch `hv` is needed for.
+  have hB1 : proj r dim true * (proj q dim false * v) = 0 := by
+    rw [proj_pair_comm dim q r hqr, hv]; simp
+  have hB0 : proj r dim false * (proj q dim false * v) = proj q dim false * v := by
+    rw [proj_pair_comm dim q r hqr, hv0]
+  show c_eval (Com.meas r _ Com.cskip) (c_eval (Com.meas q _ Com.cskip) (v * vᴴ)) = _
+  rw [gN_meas_pure, gN_embedU_pure]
+  show c_eval (Com.meas r _ Com.cskip)
+      ((uc_eval (BaseUCom.X r : BaseUCom dim) * (proj q dim true * v))
+          * (uc_eval (BaseUCom.X r : BaseUCom dim) * (proj q dim true * v))ᴴ
         + (proj q dim false * v) * (proj q dim false * v)ᴴ) = _
-  rw [FormalRV.Framework.BaseCom.c_eval_add, gN_meas_pure, gN_meas_pure, hpp1, hpp0, h01, h10,
-    gN_pure_zero, FormalRV.Framework.BaseCom.c_eval_zero,
-    FormalRV.Framework.BaseCom.c_eval_zero, add_zero, zero_add]
-  show c_eval (Com.embedU (BaseUCom.X q)) (c_eval (Com.embedU (BaseUCom.CNOT q r))
-      ((proj q dim true * v) * (proj q dim true * v)ᴴ)) + _ = _
-  rw [gN_embedU_pure, gN_embedU_pure]
-  rfl
+  rw [FormalRV.Framework.BaseCom.c_eval_add, gN_meas_pure, gN_meas_pure,
+    hA1, hA0, hB1, hB0, gN_pure_zero,
+    FormalRV.Framework.BaseCom.c_eval_zero, FormalRV.Framework.BaseCom.c_eval_zero,
+    gN_embedU_pure, FormalRV.Framework.BaseCom.c_eval_skip]
+  simp
 
 /-- ★ THE `k = 0` LOWERING, EXPLICITLY.  The `k`-loop makes zero trips and is literally `cskip`:
-no oracle, no diffusion, no `CZ`.  The record band is two `gN_recCell_pure` instances. -/
+no oracle, no diffusion, no `CZ`.  The record band is two `gN_recCell_pure` instances.
+
+⚠ **THE TERM CHANGED WITH THE READOUT CELL.**  Each cell used to be
+`meas q cskip cskip ⨾ meas q (CNOT q r ⨾ X q) cskip` — a bare collapse of the qubit, then a
+RE-MEASUREMENT of the same wire guarding a `CNOT` that copied the outcome to the record.  The
+lowering now honours `measure`'s record index, so the measurement writes `r` itself and the second
+`Com.meas` guards on `r`: `meas q (X r) cskip ⨾ meas r (X q) cskip`.  Still two `Com.meas` per
+released qubit, but ONE `Com.embedU` where there were two — that is the Clifford `groverCost` lost. -/
 theorem gN_lower : groverLower 6 2 0 3 2 4 = some
     (Com.useq
       (Com.useq (Com.useq Com.cskip (Com.embedU (BaseUCom.H 0))) (Com.embedU (BaseUCom.H 1)))
       (Com.useq Com.cskip
         (Com.useq
           (Com.useq Com.cskip
-            (Com.useq (Com.meas 0 Com.cskip Com.cskip)
-              (Com.meas 0 (Com.useq (Com.embedU (BaseUCom.CNOT 0 4)) (Com.embedU (BaseUCom.X 0)))
-                Com.cskip)))
-          (Com.useq (Com.meas 1 Com.cskip Com.cskip)
-            (Com.meas 1 (Com.useq (Com.embedU (BaseUCom.CNOT 1 5)) (Com.embedU (BaseUCom.X 1)))
-              Com.cskip))))) := by rfl
+            (Com.useq (Com.meas 0 (Com.embedU (BaseUCom.X 4)) Com.cskip)
+              (Com.meas 4 (Com.embedU (BaseUCom.X 0)) Com.cskip)))
+          (Com.useq (Com.meas 1 (Com.embedU (BaseUCom.X 5)) Com.cskip)
+            (Com.meas 5 (Com.embedU (BaseUCom.X 1)) Com.cskip))))) := by rfl
 
 /-- ⚠ NON-VACUITY GUARD: neither lowering is `none`, so no `∀ C, … = some C → …` obligation below
 is discharged for free. -/
@@ -2436,6 +2511,9 @@ theorem grover_N_of_k0_and_k1
 #verify_clean Exercise.Spec.Grover.gN_pure_zero
 #verify_clean Exercise.Spec.Grover.gN_meas_pure
 #verify_clean Exercise.Spec.Grover.gN_embedU_pure
+-- ★ the two algebraic facts the migrated readout cell added
+#verify_clean Exercise.Spec.Grover.proj_X_swap
+#verify_clean Exercise.Spec.Grover.proj_pair_comm
 #verify_clean Exercise.Spec.Grover.gN_recCell_pure
 #verify_clean Exercise.Spec.Grover.gN_lower
 #verify_clean Exercise.Spec.Grover.gN_k0_exists
@@ -2530,9 +2608,14 @@ theorem zeroAt_add :
   rw [Matrix.mul_add, h1, h2]
 
 /-- ★★★★★ **THE MEASUREMENT LEAF RULE.**  `Com.meas` at a wire off the band preserves `ZeroAt`.
-    This is what carries `A` through the record loop: `Circ.mzRecord q rec` is
-    `.seq (.measure q q) (.cif q (.CX q rec ⨾ .X q))` (`GateLang.lean:450`) and BOTH lower to
-    `Com.meas` (`GateLangLower.lean:81/84`), at an INPUT wire `q < n ≤ anc`. -/
+    This is what carries `A` through the record loop: `Circ.mzInto q rec` is
+    `.seq (.measure q rec) (.cif rec (.X q))` (`GateLang.lean`, `Circ.mzInto`) and BOTH lower to
+    `Com.meas` (`GateLangLower.lean`'s `.measure` / `.cif` arms).
+    ⚠ **THE TWO MEASURED WIRES ARE NO LONGER THE SAME WIRE.**  Under `Circ.mzRecord` both were the
+    INPUT wire `q < n ≤ anc`; the migrated cell measures `q` and then the RECORD wire `rec`, and it
+    is `W`'s `anc + (n−2) ≤ rec` that keeps the second one off the ancilla band too.  Both
+    instantiations of `m` therefore still satisfy `q ≠ m` for `q` in `A`'s band — but that now takes
+    two clauses of `W`, not one, and the honest statement of the reason is this one. -/
 theorem zeroAt_meas :
     ∀ (d q m : Nat) (c1 c2 : BaseCom d), q ≠ m →
       (∀ ρ : DensityMat d, ZeroAt d q ρ → ZeroAt d q (c_eval c1 ρ)) →
@@ -2616,7 +2699,7 @@ own configuration and satisfies `GroverW` (its five fields are `k`-independent; 
 `grover_W_is_inhabited` at `k = 1`).  It is nevertheless thin in two directions the file already
 flags: at `n = 2` the AND chain, the `.inv` and every Toffoli are compiled away, and at `k = 0`
 the Grover loop makes ZERO trips.  What is verified is exactly `H 0 ⨾ H 1` followed by the two
-`mzRecord` cells at `(0,4)` and `(1,5)` — the uniform distribution copied into the record band.
+`mzInto` cells at `(0,4)` and `(1,5)` — the uniform distribution measured into the record band.
 That IS `hk0`, and it does refute `groverNfalse_S_shifted` (`1/4 ≠ 1 = groverProb 2 1`), but it
 consumes NO oracle, NO diffusion and NO `mcz`.  All of those live in the surviving obligation
 `hk1` (the `k = 1` marginal `= 1`), which is untouched.
@@ -2678,12 +2761,13 @@ private theorem gRt : (((Real.sqrt 2 : ℝ) : ℂ) / 2) * (((Real.sqrt 2 : ℝ) 
   field_simp
   linear_combination h
 
--- The `mzRecord` cell as the term `gN_lower` actually emits; definitionally equal to the shape
+-- The `mzInto` cell as the term `gN_lower` actually emits; definitionally equal to the shape
 -- `gN_recCell_pure` (§15) is stated at, so `unfold gCell` feeds that lemma directly.
+-- ★ It was `meas q cskip cskip ⨾ meas q (CNOT q r ⨾ X q) cskip`; the `CNOT` copy-out is gone
+--   because the measurement writes the record slot itself.
 private noncomputable def gCell (q r : Nat) : BaseCom 6 :=
-  Com.useq (Com.meas q Com.cskip Com.cskip)
-    (Com.meas q (Com.useq (Com.embedU (BaseUCom.CNOT q r)) (Com.embedU (BaseUCom.X q)))
-      Com.cskip)
+  Com.useq (Com.meas q (Com.embedU (BaseUCom.X r)) Com.cskip)
+    (Com.meas r (Com.embedU (BaseUCom.X q)) Com.cskip)
 
 -- `gN_lower` with the two record cells named.  NOT a second lowering: the proof is literally
 -- `gN_lower`, accepted at a definitionally equal type.
@@ -2711,9 +2795,10 @@ private theorem gHband :
   simp only [smul_smul, gRt]
 
 -- ### §17.2 The first record cell, at `(q, r) = (0, 4)`.
--- The `1`-outcome branch: project wire `0` onto `|1⟩`, copy to record `4`, reset wire `0` with `X`.
+-- The `1`-outcome branch: project wire `0` onto `|1⟩`, WRITE record `4` (the measurement's own
+-- `X r`, where there used to be a `CNOT 0 4` copy), then reset wire `0` with `X`.
 private theorem gVA :
-    uc_eval (BaseUCom.X 0 : BaseUCom 6) * (uc_eval (BaseUCom.CNOT 0 4 : BaseUCom 6)
+    uc_eval (BaseUCom.X 0 : BaseUCom 6) * (uc_eval (BaseUCom.X 4 : BaseUCom 6)
         * (proj 0 6 true *
             (((((1/2 : ℂ) • f_to_vec 6 (gF false false false false))
                 + ((1/2 : ℂ) • f_to_vec 6 (gF false true false false)))
@@ -2721,15 +2806,26 @@ private theorem gVA :
                 + ((1/2 : ℂ) • f_to_vec 6 (gF true true false false)))))))
       = ((1/2 : ℂ) • f_to_vec 6 (gF false false true false))
           + ((1/2 : ℂ) • f_to_vec 6 (gF false true true false)) := by
-  have hcn : ∀ f : Nat → Bool, uc_eval (BaseUCom.CNOT 0 4 : BaseUCom 6) * f_to_vec 6 f
-      = f_to_vec 6 (update f 4 (xor (f 4) (f 0))) :=
-    fun f => f_to_vec_CNOT_proved 6 0 4 f (by norm_num) (by norm_num) (by norm_num)
+  have hx4 : ∀ f : Nat → Bool, uc_eval (BaseUCom.X 4 : BaseUCom 6) * f_to_vec 6 f
+      = f_to_vec 6 (update f 4 (!(f 4))) :=
+    fun f => f_to_vec_X_uc_eval 6 4 (by norm_num) f
   have hx : ∀ f : Nat → Bool, uc_eval (BaseUCom.X 0 : BaseUCom 6) * f_to_vec 6 f
       = f_to_vec 6 (update f 0 (!(f 0))) :=
     fun f => f_to_vec_X_uc_eval 6 0 (by norm_num) f
   simp only [Matrix.mul_add, Matrix.mul_smul, proj_true_on_f_to_vec 6 0 (by norm_num), gF0]
   norm_num
-  simp only [hcn, hx, gF0, gF4, gU0, gU4]
+  simp only [hx4, hx, gF0, gF4, gU0, gU4]
+  norm_num
+
+-- The record slot `4` is still `|0⟩` when cell `(0,4)` runs — `gN_recCell_pure`'s
+-- record-starts-at-|0⟩ contract, discharged at this state rather than assumed.
+private theorem gVR :
+    proj 4 6 true *
+        (((((1/2 : ℂ) • f_to_vec 6 (gF false false false false))
+            + ((1/2 : ℂ) • f_to_vec 6 (gF false true false false)))
+          + (((1/2 : ℂ) • f_to_vec 6 (gF true false false false))
+            + ((1/2 : ℂ) • f_to_vec 6 (gF true true false false))))) = 0 := by
+  simp only [Matrix.mul_add, Matrix.mul_smul, proj_true_on_f_to_vec 6 4 (by norm_num), gF4]
   norm_num
 
 -- The `0`-outcome branch of cell `(0,4)`: nothing happens, the other two labels survive.
@@ -2765,25 +2861,34 @@ private theorem gCellA :
           * (((1/2 : ℂ) • f_to_vec 6 (gF false false false false))
             + ((1/2 : ℂ) • f_to_vec 6 (gF false true false false)))ᴴ := by
   unfold gCell
-  rw [gN_recCell_pure, gVA, gVB]
+  rw [gN_recCell_pure 0 4 (by norm_num) (by norm_num) _ gVR, gVA, gVB]
 
 -- ### §17.3 The second record cell, at `(q, r) = (1, 5)` — ∀-parametric in the record-4 bit `c`,
 -- so one lemma serves both branches the first cell produced.
 private theorem gStep2 (c : Bool) :
-    uc_eval (BaseUCom.X 1 : BaseUCom 6) * (uc_eval (BaseUCom.CNOT 1 5 : BaseUCom 6)
+    uc_eval (BaseUCom.X 1 : BaseUCom 6) * (uc_eval (BaseUCom.X 5 : BaseUCom 6)
         * (proj 1 6 true *
             (((1/2 : ℂ) • f_to_vec 6 (gF false false c false))
               + ((1/2 : ℂ) • f_to_vec 6 (gF false true c false)))))
       = (1/2 : ℂ) • f_to_vec 6 (gF false false c true) := by
-  have hcn : ∀ f : Nat → Bool, uc_eval (BaseUCom.CNOT 1 5 : BaseUCom 6) * f_to_vec 6 f
-      = f_to_vec 6 (update f 5 (xor (f 5) (f 1))) :=
-    fun f => f_to_vec_CNOT_proved 6 1 5 f (by norm_num) (by norm_num) (by norm_num)
+  have hx5 : ∀ f : Nat → Bool, uc_eval (BaseUCom.X 5 : BaseUCom 6) * f_to_vec 6 f
+      = f_to_vec 6 (update f 5 (!(f 5))) :=
+    fun f => f_to_vec_X_uc_eval 6 5 (by norm_num) f
   have hx : ∀ f : Nat → Bool, uc_eval (BaseUCom.X 1 : BaseUCom 6) * f_to_vec 6 f
       = f_to_vec 6 (update f 1 (!(f 1))) :=
     fun f => f_to_vec_X_uc_eval 6 1 (by norm_num) f
   simp only [Matrix.mul_add, Matrix.mul_smul, proj_true_on_f_to_vec 6 1 (by norm_num), gF1]
   norm_num
-  simp only [hcn, hx, gF1, gF5, gU1, gU5]
+  simp only [hx5, hx, gF1, gF5, gU1, gU5]
+  norm_num
+
+-- Record slot `5` is still `|0⟩` when cell `(1,5)` runs — the same contract, on either branch the
+-- first cell produced (`c` is the record-4 bit and is irrelevant here).
+private theorem gStep2R (c : Bool) :
+    proj 5 6 true *
+        (((1/2 : ℂ) • f_to_vec 6 (gF false false c false))
+          + ((1/2 : ℂ) • f_to_vec 6 (gF false true c false))) = 0 := by
+  simp only [Matrix.mul_add, Matrix.mul_smul, proj_true_on_f_to_vec 6 5 (by norm_num), gF5]
   norm_num
 
 -- The `0`-outcome branch of cell `(1,5)`.
@@ -2808,7 +2913,7 @@ private theorem gCell2 (c : Bool) :
         + ((1/2 : ℂ) • f_to_vec 6 (gF false false c false))
             * ((1/2 : ℂ) • f_to_vec 6 (gF false false c false))ᴴ := by
   unfold gCell
-  rw [gN_recCell_pure, gStep2, gStep2']
+  rw [gN_recCell_pure 1 5 (by norm_num) (by norm_num) _ (gStep2R c), gStep2, gStep2']
 
 -- ### §17.4 The whole `k = 0` run, as one equation.  An equal mixture of four computational basis
 -- states; the record band `(4,5)` carries a faithful copy of the (measured) input band.  This is
@@ -3169,11 +3274,11 @@ noncomputable def gN_k1_diff : BaseCom 6 :=
 noncomputable def gN_k1_kloop : BaseCom 6 :=
   Com.useq Com.cskip (Com.useq gN_k1_oracle gN_k1_diff)
 
-/-- One `Circ.mzRecord q r` cell, lowered — the shape §15's `gN_recCell_pure` is stated at. -/
+/-- One `Circ.mzInto q r` cell, lowered — the shape §15's `gN_recCell_pure` is stated at.
+    ⚠ It was `meas q cskip cskip ⨾ meas q (CNOT q r ⨾ X q) cskip`, the `Circ.mzRecord` shape. -/
 noncomputable def gN_k1_reccell (q r : Nat) : BaseCom 6 :=
-  Com.useq (Com.meas q Com.cskip Com.cskip)
-    (Com.meas q (Com.useq (Com.embedU (BaseUCom.CNOT q r)) (Com.embedU (BaseUCom.X q)))
-      Com.cskip)
+  Com.useq (Com.meas q (Com.embedU (BaseUCom.X r)) Com.cskip)
+    (Com.meas r (Com.embedU (BaseUCom.X q)) Com.cskip)
 
 noncomputable def gN_k1_recband : BaseCom 6 :=
   Com.useq (Com.useq Com.cskip (gN_k1_reccell 0 4)) (gN_k1_reccell 1 5)
@@ -3203,15 +3308,15 @@ theorem gN_k1_cell0 :
         (f_to_vec 6 (gk1_gb true true) * (f_to_vec 6 (gk1_gb true true))ᴴ)
       = f_to_vec 6 gk1_g1 * (f_to_vec 6 gk1_g1)ᴴ := by
   simp only [gN_k1_reccell]
-  rw [gN_recCell_pure 0 4 (f_to_vec 6 (gk1_gb true true)),
+  -- ★ the record slot `4` is clear on this state, which is `gN_recCell_pure`'s new hypothesis.
+  rw [gN_recCell_pure 0 4 (by norm_num) (by norm_num) (f_to_vec 6 (gk1_gb true true))
+        (f_to_vec_proj_neq 6 4 (by norm_num) true (gk1_gb true true) (by simp [gk1_gb])),
     f_to_vec_proj_eq 6 0 (by norm_num) true (gk1_gb true true) rfl,
     f_to_vec_proj_neq 6 0 (by norm_num) false (gk1_gb true true) (by simp [gk1_gb]),
-    f_to_vec_CNOT_proved 6 0 4 (gk1_gb true true) (by norm_num) (by norm_num) (by norm_num),
+    f_to_vec_X_uc_eval 6 4 (by norm_num),
     f_to_vec_X_uc_eval 6 0 (by norm_num)]
-  have hu : update (update (gk1_gb true true) 4
-        (xor ((gk1_gb true true) 4) ((gk1_gb true true) 0))) 0
-      (!((update (gk1_gb true true) 4
-        (xor ((gk1_gb true true) 4) ((gk1_gb true true) 0))) 0)) = gk1_g1 := by
+  have hu : update (update (gk1_gb true true) 4 (!((gk1_gb true true) 4))) 0
+      (!((update (gk1_gb true true) 4 (!((gk1_gb true true) 4))) 0)) = gk1_g1 := by
     funext i
     by_cases h0 : i = 0
     · subst h0; simp [update, gk1_gb, gk1_g1]
@@ -3225,13 +3330,14 @@ theorem gN_k1_cell1 :
     c_eval (gN_k1_reccell 1 5) (f_to_vec 6 gk1_g1 * (f_to_vec 6 gk1_g1)ᴴ)
       = f_to_vec 6 gk1_g2 * (f_to_vec 6 gk1_g2)ᴴ := by
   simp only [gN_k1_reccell]
-  rw [gN_recCell_pure 1 5 (f_to_vec 6 gk1_g1),
+  rw [gN_recCell_pure 1 5 (by norm_num) (by norm_num) (f_to_vec 6 gk1_g1)
+        (f_to_vec_proj_neq 6 5 (by norm_num) true gk1_g1 (by simp [gk1_g1])),
     f_to_vec_proj_eq 6 1 (by norm_num) true gk1_g1 rfl,
     f_to_vec_proj_neq 6 1 (by norm_num) false gk1_g1 (by simp [gk1_g1]),
-    f_to_vec_CNOT_proved 6 1 5 gk1_g1 (by norm_num) (by norm_num) (by norm_num),
+    f_to_vec_X_uc_eval 6 5 (by norm_num),
     f_to_vec_X_uc_eval 6 1 (by norm_num)]
-  have hu : update (update gk1_g1 5 (xor (gk1_g1 5) (gk1_g1 1))) 1
-      (!((update gk1_g1 5 (xor (gk1_g1 5) (gk1_g1 1))) 1)) = gk1_g2 := by
+  have hu : update (update gk1_g1 5 (!(gk1_g1 5))) 1
+      (!((update gk1_g1 5 (!(gk1_g1 5))) 1)) = gk1_g2 := by
     funext i
     by_cases h1 : i = 1
     · subst h1; simp [update, gk1_g1, gk1_g2]

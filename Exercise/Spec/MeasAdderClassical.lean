@@ -411,10 +411,19 @@ theorem measAdder_classical_S_holds (j : Nat) : measAdder_classical_S j := by
 rides the same equation, because the shipped `gidneyMeasFullReverse_carry_clear` says every carry
 comes back to `0` on the value column. -/
 
-/-- **★★★★★★ `hS`, DISCHARGED.**  ∀ `dim`, ∀ `env` with `2 ≤ n` and `3n ≤ dim`, ∀ lowering `C`,
-∀ operands `a b` and ∀ encoding state `f`: the canonical path's channel carries `|f⟩⟨f|` to a PURE
-basis state whose target register holds `(a+b) mod 2ⁿ`, whose read register still holds `a`, and
-which agrees with `f` on every wire outside the band. -/
+/-- **★★★★★★ `hS`, DISCHARGED — ON THE MIXTURE, NOT ON A PURE STATE.**  ∀ `dim`, ∀ `env` admitted
+by `measAdder_W` (`2 ≤ n`, `3n ≤ dim`, **and** the two record-band clauses `3n ≤ cb`,
+`cb + n ≤ dim`), ∀ lowering `C`, ∀ operands `a b` and ∀ encoding state `f`: the canonical path's
+channel carries `|f⟩⟨f|` to `bandMix dim cb n g` — the uniform mixture over the record band with
+ONE qubit content `g` — whose target register holds `(a+b) mod 2ⁿ`, whose read register still
+holds `a`, and which agrees with `f` on every wire outside the band.
+
+⚠⚠ **THIS DOCSTRING SAID "to a PURE basis state" UNTIL 2026-08-18, AND THAT WAS FALSE OF THE
+SHIPPED PROGRAM.**  `MeasAdderState` §X3/§X4 compute the release cell's channel and prove no
+`pureOf` equals it: the outcome is written to a real record slot now and nothing clears it.  ★ The
+mixture form is STRICTLY STRONGER, not a retreat — it asserts the SAME `g` describes the qubits in
+every one of the `2^n` measurement branches, where the pure form could only ever have spoken about
+one.  `bandMix dim cb 0 = pureOf dim`, so the old reading is literally its `n = 0` instance. -/
 theorem measAdder_hS_holds :
     ∀ (dim : Nat) (env : VarEnv), measAdder_W dim env →
       ∀ C : BaseCom dim, lowerProg dim env = some C → measAdder_S dim env C :=
@@ -433,8 +442,16 @@ theorem vAll_clears_carries (j : Nat) (f : Nat → Bool) (i : Nat) (hi : i < j+2
   exact gidneyMeasFullReverse_carry_clear j _ i hi
 
 /-- **★★★★★ `A1`, DISCHARGED** — the PER-BRANCH half of `measAdder_A`, verbatim as it appears in
-the record's own definition.  The output density is PURE (so exactly one measurement outcome
-carries weight) and that branch has every carry at `|0⟩`.
+the record's own definition.  The output density is `bandMix dim cb n g`: the `2^n` measurement
+branches differ ONLY in the record slots and share the single qubit content `g`, whose every carry
+is at `|0⟩`.
+
+⚠⚠ **RE-PROVED 2026-08-18 ON THE MIXTURE FORM.**  It used to read `c_eval C (pureOf dim f) =
+pureOf dim g` and be discharged by `measAdder_lowering_channel`, which `MeasAdderState` §X4
+REFUTES for the shipped release: the outcome is recorded now, so the output is classical-quantum.
+The new form is strictly stronger — it does not assume one branch carries all the weight, it says
+the carry is clean in EVERY branch — and its proof is `measAdder_lowering_channel_mixture`, the
+same `vAll` witness through a mixture-valued ledger.
 
 ⚠ This is `A1` ONLY.  `measAdder_A` is a CONJUNCTION, and its second conjunct `A2` — the
 outcome-averaged channel clause, `∀ ρ`, with no precondition on `ρ` at all — is NOT proved here
@@ -444,12 +461,14 @@ that no reader can mistake the half for the whole. -/
 theorem measAdder_A1_holds (dim : Nat) (env : VarEnv) (hw : measAdder_W dim env)
     (C : BaseCom dim) (hC : lowerProg dim env = some C) :
     ∀ (a b : Nat) (f : Nat → Bool), Encodes env a b f →
-      ∃ g : Nat → Bool, c_eval C (pureOf dim f) = pureOf dim g
+      ∃ g : Nat → Bool, c_eval C (pureOf dim f) = bandMix dim (cbOf env) (nOf env) g
         ∧ ∀ i, i < nOf env → g (carry_idx i) = false := by
-  intro a b f _
-  obtain ⟨hn2, hband⟩ := hw
+  intro a b f henc
+  obtain ⟨hn2, hband, hsep, hcont⟩ := hw
   obtain ⟨j, hj⟩ : ∃ j, nOf env = j + 2 := ⟨nOf env - 2, by omega⟩
-  refine ⟨vAll j f, measAdder_lowering_channel dim env j hj hband C hC f, fun i hi => ?_⟩
+  refine ⟨vAll j f,
+    measAdder_lowering_channel_mixture dim env j hj hband hsep hcont C hC f henc.2.2.2.2.2,
+    fun i hi => ?_⟩
   exact vAll_clears_carries j f i (by omega)
 
 /-- **★★★★★★ MeasAdder, NINE SLOTS FILLED.**  `hA` is the only hypothesis left — and only its `A2`

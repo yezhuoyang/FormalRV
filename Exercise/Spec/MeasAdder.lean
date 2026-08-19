@@ -35,12 +35,34 @@
 
   ⚠⚠⚠ **AND THE PROGRAM HAS SINCE BEEN CORRECTED OUT FROM UNDER THAT PARAGRAPH.**  The three
   release cells are no longer `Circ.mz`; they are Gidney's X-basis measured AND-uncompute
-  `H c ⨾ measure c c ⨾ cif c ((X t ⨾ CZ r t ⨾ X t) ⨾ X c)` — the fixup IS in the program.  So the
+  `H c ⨾ measure c s ⨾ cif s ((X t ⨾ CZ r t ⨾ X t) ⨾ X c)` — the fixup IS in the program.  So the
   configuration above is believed TRUE of the shipped gadget, not false, and it is RETIRED to
   `measAdder_coherence_at_n2` (§5a).  Everything from "⇒ §3's `N` line" up to here is kept as the
   RECORD of a defect that was real when it was written and has been fixed; the LIVE `N` line is
   §5b's `measAdder_N_false_at`, re-derived at `n = 1` on the `R` column, and it is DISCHARGED
   (`measAdder_N_refuted_holds`, §5c).
+
+  ## ★★ 2026-08-17 — THE RECORD INDEX IS NOW HONOURED, AND THIS SPEC GREW A COLUMN
+
+  `GateLangLower` used to DISCARD `Circ.measure`'s second index, so `measANDNRelease r t c` had to
+  measure the carry INTO ITSELF and every outcome was aliased onto the wire it was about to reset.
+  The lowering now honours it and the cell is `measANDNRelease r t c s` with `s = cb + i`
+  (`GidneyPrograms.lean:145/241-268`, `Exercise/programs/MeasAdder.prog:66/78/89`).  What that
+  moved HERE, all of it measured, none of it a weakening:
+  * **`cb` became a LIVE parameter of the SPACE column** — it was threaded and unused.  `cbOf`.
+  * **`measAdder_R_space` WAS FALSE and is RESTATED.**  It was written on `Circ.wires`, which
+    merges qubit indices and record slots; at `cb = 37`, `n = 2` the slots `37, 38` escape
+    `[0, 3n)` and refuted it.  It is now split across `Circ.qubitWires` (exactly `[0, 3n)`) and
+    `Circ.measSlots` (exactly `[cb, cb+n)`, `n` writes).  ⇒ STRICTLY MORE, on two index spaces.
+  * **`measAdder_N_false_at` GREW A FIFTH LIMB** (`_width_one_slots`), refuted in §5c: at `n = 1`
+    both releases write slot `cb`, so the record write-once discipline fails.  `N` got harder.
+  * **the `n = 1` term and the `n = 2` record-read `#guard` were re-transcribed** —
+    `measure 2 0` / `cif 0` in place of `measure 2 2` / `cif 2`, and record slot `cb + i = 1` in
+    place of `carry_idx 1 = 5`.
+  * **NOTHING IN THE COST OR DEPTH COLUMN MOVED.**  `R_count` is still
+    `{t := 7n, toff := n, cliff := 14n−6, rot := 0, meas := n}`, depth still `12n−5` against
+    `14n−6` operations, `elabFuel` still `24` with the same two-sided pins, and the `n = 1` cost
+    is still `{t := 7, toff := 1, cliff := 17, meas := 2}` — re-measured, not assumed.
 
   Consequences for the spec, each recorded as a deliberate, visible decision:
   * `measAdder_S` is stated on COMPUTATIONAL-BASIS inputs.  It is **not** weakened to hide the
@@ -111,8 +133,11 @@
      the draft put the `(0,0)` branch — which reads `0` on the measured carry — on the KET side.
      ⇒ operands swapped, so the cited mechanism applies verbatim rather than after an adjoint.
   5. **`R_count` FIXED `cb := 0`**, a permissive constant in a spec that is otherwise ∀-parametric.
-     ⇒ `∀ n cb`.  (`cb` is threaded into the release cells and used by none of them, so this costs
-     nothing and closes the smell.)
+     ⇒ `∀ n cb`.  (`cb` was threaded into the release cells and used by none of them, so this
+     cost nothing and closed the smell.  ⚠ SINCE 2026-08-17 `cb` IS USED — it is the base of the
+     classical record — but not by the COST, which prices by constructor; re-measured at
+     `cb ∈ {0,1,5,37}`, so the `∀ cb` is still free and is now a real fact about the cost model
+     rather than a restatement of "unused".)
 
   NOT repaired, and why:
   * ⚠ **`GadgetSpec.loopsLive` IS STRUCTURALLY VACUOUS FOR THIS PROGRAM.**  `elabAt` unrolls every
@@ -163,6 +188,12 @@
 -/
 import Exercise.Spec.Norm
 import Exercise.Programs
+-- ★ 2026-08-17: for `Circ.measSlots` — the RECORD-slot analysis.  It became load-bearing the day
+-- the lowering started honouring `Circ.measure`'s second index: `Circ.wires` merges qubit indices
+-- and record slots into one list, so once the release writes slot `cb + i` instead of aliasing the
+-- carry wire, a `Circ.wires`-based space line is a claim about two different index spaces at once.
+-- See `measAdder_R_space`.
+import FormalRV.Shor.Program.Elaborate
 import FormalRV.Arithmetic.RippleCarryAdder.RippleCarryAdderSpec
 import FormalRV.Shor.ProgramAdapters.Semantics.Measured.CircBornRail
 import FormalRV.Lang.ExH_QFT
@@ -250,6 +281,17 @@ def rFuel : Nat := 8
 /-- The width parameter, read out of the environment exactly as the program reads it. -/
 def nOf (env : VarEnv) : Nat := (GExpr.var "n").eval env []
 
+/-- The RECORD BASE, read out of the environment exactly as the program reads it.
+
+★ NEW 2026-08-17, AND IT IS NOT COSMETIC.  `cb` used to be a parameter the three release cells
+threaded and none of them used — the file said so, twice, and quantified `R_count` over it on the
+strength of that.  It is now the base of the classical record: the lowering honours
+`Circ.measure`'s second index, so `measANDNRelease r t c (cb+i)` writes carry `i`'s outcome to
+RECORD SLOT `cb + i` instead of aliasing it onto the carry wire.  ⇒ `cb` is live in the SPACE
+column (it is not live in the COST column — `#guard` §7 still measures cost-independence of `cb`,
+and that guard is now a real fact rather than a restatement of "unused"). -/
+def cbOf (env : VarEnv) : Nat := (GExpr.var "cb").eval env []
+
 /-- The elaborated program — the canonical path's first arrow, at a fixed fuel. -/
 def elabProg (env : VarEnv) : Circ := elabAt genv [] elabFuel env measAdder
 
@@ -281,24 +323,104 @@ the witness that needs no import.
 a THIRD degeneracy at `n = 1`, on top of the two self-controlled CNOTs and the doubled release.
 
 ⚠ **WHAT `W` CANNOT SAY.**  `W`'s type is `Nat → VarEnv → Prop`: it sees the parameters, never the
-state.  The input-state precondition (carries start `|0⟩`) therefore lives inside `S` and `A`, as
-`Encodes`.  This is a limitation of the record, recorded here rather than left to be noticed. -/
+state.  The input-state precondition (carries start `|0⟩`, records start `|0⟩`) therefore lives
+inside `S` and `A`, as `Encodes`.  This is a limitation of the record, recorded here rather than
+left to be noticed.
+
+## ★★★★★★ 2026-08-18 — `W` GREW THE RECORD-BAND CLAUSES, AND EVERY ONE OF THEM IS LOAD-BEARING
+
+`W` used to be `2 ≤ n ∧ 3n ≤ dim` and said NOTHING about `cb`.  That was survivable only while the
+lowering DISCARDED `Circ.measure`'s record index; since it honours it, `cb` is the base of a real
+`n`-slot classical register and an unconstrained `cb` makes THREE separate obligations false:
+
+* **`measAdder_R_depth` WAS REFUTED** at `n = 2, cb = 1, dim = 6` — all three inside the old `W`.
+  `Layering.opSupports` puts qubits and record slots in ONE index space, so an aliasing slot
+  serialises a cell and the ASAP depth is `20`, not `12n − 5 = 19`
+  (`MeasAdderDepth.measAdder_R_depth_old_W_is_false`).
+* **`measAdder_S` AND `measAdder_A`'s `A1` WERE UNSATISFIABLE.**  At `cb = 0` the record band
+  `[0, n)` sits ON the data band: slot `0` IS `read_idx 0`.  `MeasAdderState`'s
+  `measAdder_record_band_collides_at_env2` proves the collision and
+  `measAdder_Encodes_forces_dirty_record` proves that `S`'s own encoding precondition then puts a
+  `1` in the slot the first release writes — where the write XORs back to `0`, the `cif` guard reads
+  `false`, and the reset NEVER FIRES.
+* **THE CHANNEL ITSELF NEEDS `cb + n ≤ dim`** — a release into a slot `≥ dim` is not a wire.
+
+⇒ `3n ≤ cb` (SEPARATION: the record band sits strictly above the qubit band `[0, 3n)`) and
+`cb + n ≤ dim` (CONTAINMENT: the whole band is inside the register).  Both are ordinary
+well-formedness of a DECLARED classical register, which is exactly what `W` is for.
+
+★ **SEPARATION SUBSUMES THE OLD DEPTH GUARD.**  `measAdder_R_depth`'s depth conjunct used to be
+guarded by `cbOf env % 2 = 0`, a parity condition that happens to exclude the two aliasing bases.
+`3n ≤ cb` gives `2n ≤ cb`, which is `MeasAdderDepth.measAdder_RecSep_of_high` — the separation the
+schedule actually needs — outright.  ⇒ the guard is REMOVED rather than left as a second mechanism
+for the same fact. -/
 def measAdder_W (dim : Nat) (env : VarEnv) : Prop :=
   2 ≤ nOf env ∧ 3 * nOf env ≤ dim
+    ∧ 3 * nOf env ≤ cbOf env ∧ cbOf env + nOf env ≤ dim
 
 /-- **THE INPUT ENCODING**, shared by `S` and `A` as a PRECONDITION (not as an obligation — it is
 not restated, it is assumed).  `|a⟩` on the read wires, `|b⟩` on the target wires, `|0⟩` on the
 carries; `f` is otherwise arbitrary, which is what makes `S`'s frame clause meaningful.
 
 Deliberately stated per-wire rather than as `f = adder_input_F n a b`: the gadget must be usable
-INSIDE a larger register, and pinning `f` outside the band would silently forbid that. -/
+INSIDE a larger register, and pinning `f` outside the band would silently forbid that.
+
+★★ **THE SIXTH CLAUSE IS THE RECORD CONTRACT, ADDED 2026-08-18.**  `RECORDS DEFAULT TO 0` is one of
+the three rules that make the classical register tame, and it is a statement about the STATE, so
+`W` cannot carry it (`W : Nat → VarEnv → Prop`).  It is load-bearing and not tidiness: a record
+write is `r := r XOR outcome`, so on a slot that already holds `1` the write cancels, the `cif`
+guard reads `false`, and the release's reset never fires —
+`MeasAdderState.mxInto_chan_mixture`'s `hf` is exactly this hypothesis and
+`measAdder_Encodes_forces_dirty_record` is the configuration that violates it. -/
 def Encodes (env : VarEnv) (a b : Nat) (f : Nat → Bool) : Prop :=
   a < 2 ^ nOf env ∧ b < 2 ^ nOf env
     ∧ (∀ i, i < nOf env → f (read_idx i) = a.testBit i)
     ∧ (∀ i, i < nOf env → f (target_idx i) = b.testBit i)
     ∧ (∀ i, i < nOf env → f (carry_idx i) = false)
+    ∧ (∀ i, i < nOf env → f (cbOf env + i) = false)
 
-/-! ## §2. `S` — SEMANTIC ACTION, on the canonical path, ∀-parametric -/
+/-! ## §2. `S` — SEMANTIC ACTION, on the canonical path, ∀-parametric
+
+## ★★★★★★ 2026-08-18 — THE OUTPUT OF A MEASURED-UNCOMPUTE ADDER IS CLASSICAL-QUANTUM
+
+`measAdder_S` demanded `c_eval C (pureOf dim f) = pureOf dim g`, a PURE output.  That was
+satisfiable only because the old lowering DISCARDED the record: the release measured the carry into
+ITSELF and then reset it, so the outcome was destroyed and the channel really was pure.  Keeping
+the outcome — the entire point of a classical register — makes the state CLASSICAL-QUANTUM, and
+`Exercise/Spec/MeasAdderState.lean` PROVES it: one release gives
+`½ • pureOf (update (relA c f) s true) + ½ • pureOf (relA c f)` (`release_channel`) and
+`mxInto_output_not_pureOf` shows NO `pureOf` equals it.  ⇒ the pure-state `S` was an UNSATISFIABLE
+obligation of `measAdderSpec`, not merely an unproved one.
+
+★★★ **AND THE HONEST STATEMENT IS STRICTLY STRONGER THAN THE ONE IT REPLACES.**  The two branches
+of a release differ in the RECORD SLOT ONLY — the qubit content is identical in both.  Under
+write-once, records-start-`0` and explicit slots (and `W`'s new `3n ≤ cb`, which puts the whole
+record band above the qubit band), the whole `n`-release program's output is the UNIFORM MIXTURE
+over the record band `[cb, cb+n)` with ONE qubit content, and that content is the answer.  So `S`
+now says: the channel output IS `bandMix dim cb n g` — "the qubits hold `a+b` in EVERY branch, and
+the record holds the outcomes" — where the old form could only ever have spoken about one branch.
+`bandMix dim cb 0` IS `pureOf dim`, so the old statement is literally the `n = 0` special case of
+the new one. -/
+
+/-- **THE UNIFORM MIXTURE OVER THE RECORD BAND `[cb, cb+m)`, WITH ONE QUBIT CONTENT `g`.**
+
+The honest output shape of a program whose only measurements are `m` X-basis releases writing `m`
+distinct, initially-`|0⟩` record slots: `2^m` equally weighted branches that differ ONLY in which
+slots read `1`.  The peel is at the TOP slot `cb + m − 1`, which is the order the program's reverse
+sweep releases in (`gidneyMeasLastRev` first, `gidneyMeasFirstRev` last) — see
+`MeasAdderState.MxL_seq`.
+
+★ **IT IS NOT A GUESS ABOUT THE SHAPE.**  `bandMix dim cb 1` is EXACTLY the proved channel of the
+shipped release cell, slot and all (`MeasAdderState.bandMix_one_is_the_release` +
+`release_channel`).  ⚠ Moved here from `MeasAdderState.lean` on 2026-08-18 because `measAdder_S`
+is stated with it and the spec file is upstream of the proof file. -/
+noncomputable def bandMix (dim cb : Nat) : Nat → (Nat → Bool) → DensityMat dim
+  | 0,   g => pureOf dim g
+  | m+1, g => ((1 : ℂ) / 2) • (bandMix dim cb m g + bandMix dim cb m (update g (cb + m) true))
+
+/-- ★ At zero releases the mixture IS the pure state — so the pre-2026-08-18 `S` is the `m = 0`
+instance of the new one, and nothing has been traded away. -/
+theorem bandMix_zero (dim cb : Nat) (g : Nat → Bool) : bandMix dim cb 0 g = pureOf dim g := rfl
 
 /-- **★★★★★★ `S`: `|a⟩|b⟩ ↦ |a⟩|(a+b) mod 2ⁿ⟩`, ON THE CANONICAL PATH, ∀ n ≥ 2, ∀ a, b, ∀ dim.**
 
@@ -308,12 +430,17 @@ identity IS §3's point: same `S`, different `A` and `R`.  Shaped after `ExI.add
 `gidney_read_val` / `gidney_target_val` (`RippleCarryAdderSpec.lean:77`) rather than new ones.
 
 Four clauses, and the last two are why this is not `adder_S`:
-* the output density is `pureOf dim g` — a PURE basis state, so the measured channel leaves NO
-  mixture on a basis input (every outcome but one has zero weight);
+* the output density is `bandMix dim cb n g` — the uniform mixture over the record band with ONE
+  qubit content `g`.  ⚠⚠ **THIS CLAUSE WAS `pureOf dim g` AND THAT WAS UNSATISFIABLE** (§2's
+  header): the release keeps its outcome, so the output is classical-quantum.  What the mixture
+  form says, and the pure form could not, is that the SAME `g` describes the qubits in EVERY
+  measurement branch — i.e. the algorithm is correct whatever the `2^n` outcomes turn out to be,
+  which is the whole content of "measured uncomputation";
 * `gidney_target_val n g = (a+b) % 2^n` — the deliverable;
 * `gidney_read_val n g = a` — the addend survives;
 * `∀ k ≥ 3n, g k = f k` — the FRAME: nothing outside the band moves, which is what lets this
-  gadget be called from inside a bigger circuit.
+  gadget be called from inside a bigger circuit.  ★ It covers the record band too (`3n ≤ cb`), and
+  there it says the QUBIT content leaves the slots alone; the slots' own contents are the mixture.
 
 ⚠ **THIS IS THE BASIS-STATE READING, AND THAT IS A DELIBERATE, VISIBLE LIMIT.**  The
 superposition-strength reading is `measAdder_N_false_at`, and it is FALSE for this program.  `S` is
@@ -324,7 +451,7 @@ independent: `A2` below is true at channel strength while `S` fails there. -/
 def measAdder_S (dim : Nat) (env : VarEnv) (C : BaseCom dim) : Prop :=
   ∀ (a b : Nat) (f : Nat → Bool), Encodes env a b f →
     ∃ g : Nat → Bool,
-      c_eval C (pureOf dim f) = pureOf dim g
+      c_eval C (pureOf dim f) = bandMix dim (cbOf env) (nOf env) g
         ∧ gidney_target_val (nOf env) g = (a + b) % 2 ^ nOf env
         ∧ gidney_read_val (nOf env) g = a
         ∧ ∀ k, 3 * nOf env ≤ k → g k = f k
@@ -336,15 +463,34 @@ def measAdder_S (dim : Nat) (env : VarEnv) (C : BaseCom dim) : Prop :=
 `SPECS.md` §3's `A` line demands BOTH readings — per-branch on a basis input, and outcome-averaged
 as a channel.  Both are stated here, as `A1` and `A2`, and neither implies the other.
 
-**`A1` — PER BRANCH, AFTER ITS FIXUP.**  On a basis input the output density is `pureOf dim g`, a
-PURE state: a mixture over two distinct measurement outcomes could not be pure, so purity is
-precisely the statement that one branch carries all the weight and the claim `g (carry i) = false`
-is that branch's post-fixup state.  This is the `n`-fold release, all of it: `∀ i < n`.
+**`A1` — PER BRANCH, AFTER ITS FIXUP.**  On a basis input the output density is
+`bandMix dim cb n g`: the `2^n` measurement branches differ ONLY in the record slots, they share
+the single qubit content `g`, and `g (carry i) = false` is therefore the carry's state in EVERY ONE
+of them.  This is the `n`-fold release, all of it: `∀ i < n`.
 
-**`A2` — OUTCOME-AVERAGED, i.e. THE CHANNEL.**  ∀ `ρ`.  No precondition on `ρ` at all — not a basis
-state, not clean carries, not even normalisation — because `mz` forces its wire to `|0⟩` whatever
-arrives, and no later gate touches `carry i` after its own release (checked cell by cell:
-`gidneyMeasInteriorRev (i−1)` reads `carry (i−1)` and writes wires `3i`, `3i+1`, never `carry i`).
+⚠⚠ **THIS CLAUSE SAID `pureOf dim g` UNTIL 2026-08-18, AND THAT WAS UNSATISFIABLE.**  The old
+reading of "per branch" was "the output is pure, therefore exactly one branch carries weight" —
+which is a fact about the OLD lowering, where the release destroyed its own outcome
+(`MeasAdderState` §X4 refutes it for the shipped one).  ★ The mixture form is STRICTLY STRONGER:
+it does not need the branches to collapse to one, it asserts the carry is clean in ALL of them.
+That is what "the ancilla is returned" has to mean for a measured release.
+
+**`A2` — OUTCOME-AVERAGED, i.e. THE CHANNEL.**  ∀ `ρ` whose RECORD SLOT `cb + i` starts at `|0⟩`,
+written as `proj (cb+i) dim false * ρ = ρ`.  ★ `ρ` is otherwise arbitrary — not a basis state, not
+a pure state, not even normalised — so this is a genuine channel claim and remains strictly
+stronger than `A1`.
+
+⚠⚠⚠ **THE `∀ ρ` WITH *NO* PRECONDITION IS FALSE OF THE SHIPPED PROGRAM, 2026-08-18.**  It was true
+while the lowering DISCARDED `Circ.measure`'s record index: the release measured the carry INTO
+ITSELF, so its reset was conditioned on the very wire it reset and nothing about the input could
+matter.  With a real record slot the reset is conditioned on the SLOT, and on a state whose slot
+already reads `1` the write XORs back to `0`, the `cif` guard selects the OTHER branch, and the
+carry ends at `|1⟩` in ALL of the weight — `MeasAdderAncilla.zeroAt_release_into`'s docstring is
+the mechanism.  ⇒ the unguarded clause was an UNSATISFIABLE obligation of `measAdderSpec`, exactly
+like the pure-state `S` and the unguarded depth line, and it is repaired the same way: by writing
+down the language's own contract (RECORDS DEFAULT TO 0) instead of assuming it away.
+`MeasAdderAncilla.measAdder_A2_precondition_holds_at_the_encoder` shows the hypothesis does not
+empty the claim — the canonical input satisfies it at every `W`-admitted point.
 
 ★★★ **`A2` IS TRUE AND `S` AT THE SAME STRENGTH IS FALSE.**  A Z-basis measure-and-reset cleans the
 wire perfectly and destroys the coherence perfectly.  So a proof of `A` — at ANY strength — is not
@@ -356,13 +502,14 @@ projector): the outcome-1 component has zero weight.  `measAdder_A2_gives_zero_b
 below turns that into the Born-rule reading, so the form cannot be dismissed as bookkeeping. -/
 def measAdder_A (dim : Nat) (env : VarEnv) : Prop :=
   ∀ C : BaseCom dim, lowerProg dim env = some C →
-    -- A1: per branch (pure state, per outcome, after its fixup)
+    -- A1: per branch (one qubit content across every measurement outcome, after its fixup)
     (∀ (a b : Nat) (f : Nat → Bool), Encodes env a b f →
-        ∃ g : Nat → Bool, c_eval C (pureOf dim f) = pureOf dim g
+        ∃ g : Nat → Bool, c_eval C (pureOf dim f) = bandMix dim (cbOf env) (nOf env) g
           ∧ ∀ i, i < nOf env → g (carry_idx i) = false)
-    -- A2: outcome-averaged (the channel), for EVERY input state
+    -- A2: outcome-averaged (the channel), for EVERY RECORD-CLEAN input state
     ∧ (∀ (ρ : DensityMat dim) (i : Nat), i < nOf env →
-        proj (carry_idx i) dim true * c_eval C ρ * (proj (carry_idx i) dim true)ᴴ = 0)
+        proj (cbOf env + i) dim false * ρ = ρ →
+          proj (carry_idx i) dim true * c_eval C ρ * (proj (carry_idx i) dim true)ᴴ = 0)
 
 /-- **`A2` HAS THE PHYSICAL READING IT CLAIMS.**  From the projector clause, the Born probability of
 reading `1` on carry `i` is exactly `0` — `CircBornRail.outcomeProb`, the repo's own definition, so
@@ -380,9 +527,15 @@ theorem measAdder_A2_gives_zero_born_probability {dim : Nat} (q : Nat) (ρ' : De
 ⚠★★ **`8n−6` → `14n−6` ON 2026-08-14 — A COST THAT LEGITIMATELY MOVED, NOT A WEAKENING.**  The
 owner authorised correcting the PROGRAM: each carry release was a computational-basis `Circ.mz`
 (`measure c c ⨾ cif c (X c)` — `meas 1`, `cliff 1`) and is now Gidney's X-basis measured
-AND-uncompute `H c ⨾ measure c c ⨾ cif c ((X t ⨾ CZ r t ⨾ X t) ⨾ X c)` (`meas 1`, `cliff 7`;
+AND-uncompute `H c ⨾ measure c s ⨾ cif s ((X t ⨾ CZ r t ⨾ X t) ⨾ X c)` (`meas 1`, `cliff 7`;
 `crzCost 0 = {cliff := 3}` because `CZ` is `H·CX·H`).  That is `+6` Clifford per cell and the
 adder releases `n` carries, hence `+6n`.
+
+★ **THE 2026-08-17 RECORD-SLOT CHANGE (`s = cb + i` instead of `s = c`) COSTS NOTHING**, and that
+is measured, not argued: `Circ.costN?` prices `measure` and `cif` by constructor, not by index, so
+all five columns are byte-identical before and after at `n ∈ {2,…,8}` and at
+`cb ∈ {0,1,5,37}` (`#guard` §7).  ⇒ `R_count`'s `∀ cb` is still free — but for a NEW reason: `cb`
+is now genuinely used by the program (it is the record base), it is just not used by the COST.
 
 ★ THE FOUR OTHER COLUMNS DO NOT MOVE: `t = 7n`, `toff = n`, `rot = 0`, `meas = n`.  The correction
 is Clifford-only, so the papers' Toffoli headline is untouched — which is the check that the fix
@@ -429,9 +582,15 @@ this delivers `Circ.costN?` at every environment, from `costSymN_sound`, with no
 
 ⚠ **∀ `cb`, NOT `cb := 0`.**  The first draft pinned `cb := 0`, which is the "clause only ever
 instantiated at a permissive constant" smell: `cb` is a real parameter of the program
-(`call "gidneyAddMeasured" [n, cb]`), it is threaded into all three release cells, and none of them
-uses it — so quantifying costs nothing and a spec that pins it hides that fact instead of stating
-it.  `W` never constrains `cb` either, so `S`/`A`/`N` were already ∀-`cb`; only `R` was not. -/
+(`call "gidneyAddMeasured" [n, cb]`), it is threaded into all three release cells, and — until
+2026-08-17 — none of them used it, so quantifying cost nothing and a spec that pins it hides that
+fact instead of stating it.  `W` never constrains `cb` either, so `S`/`A`/`N` were already ∀-`cb`;
+only `R` was not.
+
+⚠ **AND `cb` IS NO LONGER UNUSED**: the release cells write RECORD SLOT `cb + i`.  The ∀ is still
+free on the COST — `Circ.costN?` prices by constructor, measured at `cb ∈ {0,1,5,37}` — but it is
+NOT free on the SPACE line, where the old `Circ.wires` statement was outright FALSE at `cb ≥ 3n`.
+See `measAdder_R_space`. -/
 def measAdder_R_count (ce : CostExpr) : Prop :=
   ∀ n cb : Nat, 2 ≤ n →
     ce.eval [("n", n), ("cb", cb)] []
@@ -478,6 +637,31 @@ schedule buys `2n−1` ticks out of `14n−6` operations and never runs three ga
 `Layering.supportsOf = (opSupports …).getD []`, so on a program it cannot analyse it returns depth
 `0` — a green number for an unanalysed circuit.  The `isSome` clause makes that impossible here;
 `#guard` §7 shows the guard is not free (the un-elaborated `measAdder` fails it). -/
+-- ★★★ 2026-08-18 — THE DEPTH CONJUNCT'S `cbOf env % 2 = 0` GUARD IS GONE, AND IT IS GONE BECAUSE
+-- `W` NOW IMPLIES THE CONDITION THE SCHEDULE ACTUALLY NEEDS.
+--
+-- `Layering.opSupports` puts qubits and RECORD SLOTS in ONE index space, so at an ALIASING record
+-- base a slot lands on a data wire, the ASAP walk serialises against it, and the depth GROWS:
+--
+-- MEASURED (`ExH.circDepth` on the shipped `elabProg`, rows `n`, cols `cb = 0..5`):
+--     n = 2:  19  20  19  20  19  19        12n-5 = 19
+--     n = 3:  31  32  31  33  31  32        12n-5 = 31
+--     n = 4:  43  44  43  45  43  45        12n-5 = 43
+-- Each `+1` is one aliasing cell (`cb = 2i-1` hits the incoming carry `3(i-1)+2`; `cb = 2i+1` hits
+-- the operand `3i+1`).  ⚠ EVERY ONE OF THOSE ALIASES NEEDS `cb < 2n`; `measAdder_W`'s new
+-- `3n ≤ cb` puts the record band ABOVE the qubit band and excludes them all at once
+-- (`MeasAdderDepth.measAdder_RecSep_of_high`, which asks only for `2n ≤ cb`).
+--
+-- ⇒ THE PARITY GUARD WAS A SECOND MECHANISM FOR A FACT `W` NOW STATES, and `SPEC_NORM.md`'s
+-- one-canonical-path rule says to delete it rather than keep both.  It was never the right
+-- condition either: `cb % 2 = 0` excludes the aliases by accident of their parity, while
+-- separation is what the schedule is actually about.  `MeasAdderDepth`'s
+-- `measAdder_R_depth_old_W_is_false` keeps the refutation of the UNGUARDED form under the OLD `W`,
+-- so removing the guard is visibly a consequence of strengthening `W` and not a weakening here.
+--
+-- ★ THE OTHER TWO CONJUNCTS ARE UNCONDITIONAL, and that is worth stating: the walk SUCCEEDS at
+-- every `cb` (so the vacuity guard below is never the thing that fails), and the operation COUNT is
+-- `cb`-blind (measured at `cb = 0..5`, `n = 2,3`: 22 and 36 throughout).  Only the LAYERING moves.
 def measAdder_R_depth : Prop :=
   ∀ (dim : Nat) (env : VarEnv), measAdder_W dim env →
     (opSupports env [] 0 [] [] (elabProg env)).isSome = true
@@ -504,11 +688,41 @@ would use `2n + 1` and falsify it.  Together they say the `W` band bound `3n ≤
 
 ⚠ REUSE, honestly: there is NONE.  The `n` carries are `n` distinct wires, one per bit position, all
 live simultaneously across the forward sweep.  The measured release buys Toffolis (`n` instead of
-`2n`), not space.  The lower bound above is exactly what forbids reading a space saving into `R`. -/
+`2n`), not space.  The lower bound above is exactly what forbids reading a space saving into `R`.
+
+⚠⚠⚠ **RESTATED 2026-08-17 — THE PREVIOUS STATEMENT WAS *FALSE*, AND NOT BY A LITTLE.**  It read
+
+  `(∀ w ∈ Circ.wires env [] (elabProg env), w < 3 * nOf env) ∧ (∀ w < 3n, w ∈ Circ.wires …)`
+
+and `Circ.wires` MERGES qubit indices and classical record slots into one list
+(`GateLang.lean:1239/1311-1316` says so in its own docstring: "⚠ THIS COUNTS CLASSICAL SLOTS AS
+WIRES").  That was harmless while the release was `measure c c` — the record index was DISCARDED by
+the lowering, so the cell aliased the outcome onto the carry wire it was about to reset, and every
+"wire" really was in `[0, 3n)`.  The lowering now honours `Circ.measure`'s record index and the
+cells write slot `cb + i`, so **at `cb = 37`, `n = 2` the old first conjunct is refuted by
+`37 ∈ Circ.wires`** (measured) — and `measAdder_W` never constrains `cb`, so the old Prop was false
+at points the record admits.  ⇒ the obligation was UNSATISFIABLE, which would have made
+`measAdderSpec` unbuildable rather than merely unproved.
+
+**THE REPAIR IS A SPLIT, NOT A WEAKENING.**  The two index spaces are separated and BOTH are
+pinned two-sidedly, so the statement is strictly more informative than the one it replaces:
+* `Circ.qubitWires` — the QUBIT footprint is exactly `[0, 3n)`, at EVERY `cb` (measured at
+  `cb ∈ {0,1,5,37}`, `n ∈ {2,…,8}`);
+* `Circ.measSlots` (`Elaborate.lean:63`) — the RECORD footprint is exactly `[cb, cb+n)`, and its
+  LENGTH is `n`, i.e. `n` writes for `n` slots.  ★ The length clause is not decoration: records
+  start at `0` and a write is an XOR, so a slot written twice is a defect, and at `n = 1` this
+  program writes slot `cb` TWICE (`measAdder_slots_at_width_one`, §5c).  The length clause is what
+  makes `2 ≤ n` load-bearing on the record column too. -/
 def measAdder_R_space : Prop :=
   ∀ (dim : Nat) (env : VarEnv), measAdder_W dim env →
-    (∀ w ∈ Circ.wires env [] (elabProg env), w < 3 * nOf env)
-      ∧ (∀ w, w < 3 * nOf env → w ∈ Circ.wires env [] (elabProg env))
+    -- the QUBIT band, two-sided
+    (∀ w ∈ Circ.qubitWires env [] (elabProg env), w < 3 * nOf env)
+      ∧ (∀ w, w < 3 * nOf env → w ∈ Circ.qubitWires env [] (elabProg env))
+    -- the RECORD band, two-sided, plus write-once
+      ∧ (Circ.measSlots (elabProg env) env []).length = nOf env
+      ∧ (∀ s ∈ Circ.measSlots (elabProg env) env [],
+          cbOf env ≤ s ∧ s < cbOf env + nOf env)
+      ∧ (∀ k, k < nOf env → cbOf env + k ∈ Circ.measSlots (elabProg env) env [])
 
 /-- **⚠★★★★★ THE COUNT AND THE DEPTH ARE ABOUT THE SAME CIRCUIT.**
 
@@ -534,12 +748,18 @@ def measAdder_R_same_object : Prop :=
 
 /-- **`N` moves.**  At every `W`-admitted point, `1 + 1 = 2` moves target wire 1 from `0` to `1`.
 Attributable: the input bit is exhibited alongside the output bit, so this cannot be satisfied by a
-gadget that does nothing.  ∀-parametric — `n` is abstract; only the operands are named. -/
+gadget that does nothing.  ∀-parametric — `n` is abstract; only the operands are named.
+
+⚠ 2026-08-18: the output density is `bandMix dim cb n g`, tracking `measAdder_S` — this Prop is an
+INSTANCE of `S` (`MeasAdderSpace.measAdder_N_moves_of_S`), so leaving it on `pureOf` would have made
+the derivation impossible AND left an unsatisfiable field behind.  The moved bit `g (target 1)` is
+the same in every branch, which is the point. -/
 def measAdder_N_moves : Prop :=
   ∀ (dim : Nat) (env : VarEnv), measAdder_W dim env →
     ∃ (C : BaseCom dim) (g : Nat → Bool),
       lowerProg dim env = some C
-        ∧ c_eval C (pureOf dim (adder_input_F (nOf env) 1 1)) = pureOf dim g
+        ∧ c_eval C (pureOf dim (adder_input_F (nOf env) 1 1))
+            = bandMix dim (cbOf env) (nOf env) g
         ∧ adder_input_F (nOf env) 1 1 (target_idx 1) = false
         ∧ g (target_idx 1) = true
 
@@ -561,7 +781,7 @@ re-derives the `N` line from configurations that are actually false.
   for the SUPERSEDED computational-basis release (`Circ.mz`), where
   `GE2021AdderWeldObstruction.meas_annihilates_disagreeing_offdiagonal` sends a disagreeing
   off-diagonal to `0`.  The owner-authorised X-basis correction —
-  `H c ⨾ measure c c ⨾ cif c ((X t ⨾ CZ r t ⨾ X t) ⨾ X c)`, Gidney's measured AND-uncompute —
+  `H c ⨾ measure c s ⨾ cif s ((X t ⨾ CZ r t ⨾ X t) ⨾ X c)`, Gidney's measured AND-uncompute —
   exists precisely to KEEP that off-diagonal, and the cited lemma is a Z-basis fact that no longer
   applies to the shipped cells.  The old `measAdder_N_false_at` docstring said so itself ("with an
   X-basis release and its `CZ` fixup … the same equation would HOLD") and then kept the equation
@@ -649,7 +869,7 @@ The equation below is the superposition reading of `S` at `n = 1`, `dim = 3`, ke
 bra `(0,0)`.  ★ It is believed FALSE, and the mechanism is the SECOND release.
 
 **THE RELEASE CELL, AS AN ALGEBRAIC RULE.**  Write the X-basis release on `(r, t, c)`:
-`H c ⨾ measure c c ⨾ cif c ((X t ⨾ CZ r t ⨾ X t) ⨾ X c)`.  The `cif` body is diagonal: it
+`H c ⨾ measure c s ⨾ cif s ((X t ⨾ CZ r t ⨾ X t) ⨾ X c)`.  The `cif` body is diagonal: it
 multiplies `|r, t⟩` by `(-1)^(r ∧ ¬t)` and returns the carry to `|0⟩`.  On the off-diagonal
 `|r₁,t₁,c₁⟩⟨r₂,t₂,c₂|` the `H`, the dephasing at `measure`, and the fixup give
 
@@ -684,24 +904,47 @@ def measAdder_N_false_at_coherence_width_one : Prop :=
 
 /-! ### §5b. THE REPAIRED `N_false_at` — FOUR CONFIGURATIONS, ALL FOUR PROVED FALSE IN §5c -/
 
-/-- The `R`-space line at `n = 1`: "every wire the program touches is `< 3n`". -/
+/-- The `R`-space QUBIT line at `n = 1`: "every qubit the program touches is `< 3n`".
+
+⚠ RESTATED 2026-08-17 from `Circ.wires` to `Circ.qubitWires`, to MIRROR the repaired
+`measAdder_R_space`.  The two are the same claim at `envOne` (`cb = 0` puts the record slots inside
+the band anyway) so no refutation is lost; stating it on the merged `Circ.wires` would have made
+the `N` limb a claim about a different analysis than the `R` line it is supposed to falsify. -/
 def measAdder_N_false_at_width_one_space : Prop :=
-  ∀ w ∈ Circ.wires envOne [] (elabProg envOne), w < 3 * nOf envOne
+  ∀ w ∈ Circ.qubitWires envOne [] (elabProg envOne), w < 3 * nOf envOne
 
-/-- **★★★★★★ `N` false at — THE REPAIRED FIELD, 2026-08-16.**
+/-- ★ **NEW LIMB, 2026-08-17 — THE `R`-space RECORD line at `n = 1`**: "`n` writes for `n` slots".
 
-`n = 1` is the named configuration, and the four clauses are the `R` column's three lines AT that
-configuration — count, ASAP depth, operation count — plus the space line.  A DISJUNCTION, so
-`N_refuted : ¬(A ∨ B ∨ C ∨ D)` forces all four; a conjunction would have been satisfiable by
-refuting whichever limb is cheapest.
+This limb did not and COULD NOT exist before the lowering honoured `Circ.measure`'s record index:
+while the release was `measure c c`, every outcome was aliased onto its own carry wire and the
+record column had nothing to say.  Now `gidneyMeasLastRev (n-1)` writes slot `cb + (n-1)` and
+`gidneyMeasFirstRev` writes slot `cb`; at `n = 1` those are THE SAME SLOT, so the single record
+cell is written TWICE.  Records start at `0` and a write is an XOR, so a double write is not a
+harmless duplicate — it XORs the two outcomes together and the second `cif` reads the XOR.
+⇒ the `n = 1` release degeneracy, which used to be visible only as "two `measure 2`s in the term",
+is now a MEASURABLE violation of the record discipline. -/
+def measAdder_N_false_at_width_one_slots : Prop :=
+  (Circ.measSlots (elabProg envOne) envOne []).length = nOf envOne
+
+/-- **★★★★★★ `N` false at — THE REPAIRED FIELD, 2026-08-16; A FIFTH LIMB ADDED 2026-08-17.**
+
+`n = 1` is the named configuration, and the five clauses are the `R` column's lines AT that
+configuration — count, ASAP depth, operation count, the qubit-space line and the record-space
+line.  A DISJUNCTION, so `N_refuted : ¬(A ∨ B ∨ C ∨ D ∨ E)` forces all five; a conjunction would
+have been satisfiable by refuting whichever limb is cheapest.
 
 ★ **EVERY LIMB IS ATTRIBUTABLE TO THE `n = 1` DEGENERACY AND TO NOTHING ELSE.**  At `n = 1` the
 forward loop has zero trips, both incoming-carry truncation guards fire `skip`, and the single
 carry is released TWICE.  So `meas = 2` against `toff = 1` — the "one release per Toffoli"
 invariant that every `n ≥ 2` satisfies is broken — the ASAP depth is `15` against `12·1 − 5 = 7`,
-the walk emits `16` operations against `14·1 − 6 = 8`, and the footprint escapes its own band at
-wire `4`.  ⇒ `measAdder_W`'s `2 ≤ n` is load-bearing on FOUR independent columns, as compiled
-theorems rather than as prose.
+the walk emits `16` operations against `14·1 − 6 = 8`, the qubit footprint escapes its own band at
+wire `4`, and the record slot `cb` is written TWICE against `n = 1` slot.  ⇒ `measAdder_W`'s
+`2 ≤ n` is load-bearing on FIVE independent columns, as compiled theorems rather than as prose.
+
+★ **THE FIFTH LIMB IS NEW BECAUSE THE PROGRAM'S RECORD COLUMN IS NEW** (2026-08-17): until the
+lowering honoured `Circ.measure`'s second index the releases aliased their outcome onto the carry
+wire, so there were no record slots to collide.  Nothing was weakened to add it; `N` got STRICTLY
+harder to refute.
 
 ⚠ **THIS REPLACED A DISJUNCTION BOTH OF WHOSE LIMBS WERE TRUE OF THE CORRECTED PROGRAM** — see
 §5a.  The old limbs are not deleted: they are `measAdder_coherence_at_n2` and
@@ -713,6 +956,7 @@ def measAdder_N_false_at : Prop :=
   ∨ (circDepth envOne [] (elabProg envOne) = 12 * nOf envOne - 5)
   ∨ ((opWires envOne [] (elabProg envOne)).length = 14 * nOf envOne - 6)
   ∨ measAdder_N_false_at_width_one_space
+  ∨ measAdder_N_false_at_width_one_slots
 
 /-! ### §5c. `N_refuted`, DISCHARGED — four closed `Circ` computations at `envOne`
 
@@ -753,30 +997,56 @@ theorem measAdder_ops_false_at_width_one :
   rw [measAdder_ops_at_width_one, show nOf envOne = 1 from rfl]
   omega
 
-/-- The escaping wire, exhibited: `gidneyMeasFirstRev` reads `read 1 = 4`, which at `n = 1` does
-not exist.  The whole `Circ.wires` list at `envOne`, by `rfl` inside the `show`. -/
+/-- The escaping qubit, exhibited: `gidneyMeasFirstRev` reads `read 1 = 4`, which at `n = 1` does
+not exist.  The whole `Circ.qubitWires` list at `envOne`, by `rfl` inside the `show`.
+
+⚠ RE-TRANSCRIBED 2026-08-17, AND ONTO A DIFFERENT ANALYSIS.  It used to be the `Circ.wires` list
+`[0,1,2, 0,1, 2,2,2,2,1,0,1,1,2, 2,4,2,3,2,2,2,2,1,0,1,1,2]` (27 entries).  Two things moved:
+* `Circ.wires` still has 27 entries but its 4 record positions changed from `2` to `0` — each
+  release now writes slot `cb + i = 0` instead of aliasing the carry wire `2` (positions 7, 8 and
+  20, 21 of the list);
+* the statement moved to `Circ.qubitWires`, which drops those 4 record positions entirely and
+  leaves 23.  That is the list below, and it is the list `measAdder_R_space`'s qubit clause is
+  about, so the `N` limb and the `R` line now speak of the same object. -/
 theorem measAdder_wires_at_width_one_escape :
-    4 ∈ Circ.wires envOne [] (elabProg envOne) := by
-  show 4 ∈ ([0, 1, 2, 0, 1, 2, 2, 2, 2, 1, 0, 1, 1, 2, 2, 4, 2, 3, 2, 2, 2, 2, 1, 0, 1, 1, 2]
-            : List Nat)
+    4 ∈ Circ.qubitWires envOne [] (elabProg envOne) := by
+  show 4 ∈ ([0, 1, 2, 0, 1, 2, 2, 1, 0, 1, 1, 2, 2, 4, 2, 3, 2, 2, 1, 0, 1, 1, 2] : List Nat)
   simp
 
-/-- ⚠ LIMB 4 REFUTED — the footprint escapes `[0, 3·1)`. -/
+/-- ⚠ LIMB 4 REFUTED — the qubit footprint escapes `[0, 3·1)`. -/
 theorem measAdder_space_false_at_width_one : ¬ measAdder_N_false_at_width_one_space := by
   intro h
   have := h 4 measAdder_wires_at_width_one_escape
   rw [show nOf envOne = 1 from rfl] at this
   omega
 
-/-- **★★★★★★ `measAdderSpec`'s `N_refuted` SLOT, DISCHARGED.**  All four named configurations are
+/-- ★ **THE RECORD COLUMN AT `n = 1`, MEASURED: SLOT `0` IS WRITTEN TWICE.**  `gidneyMeasLastRev 0`
+writes `cb + 0` and `gidneyMeasFirstRev` writes `cb`; at `n = 1` they are one and the same slot.
+`Circ.measSlots` is deliberately NOT deduplicated (`Elaborate.lean:55`) precisely so that this is
+visible.  By `rfl` on the shipped elaboration. -/
+theorem measAdder_slots_at_width_one :
+    Circ.measSlots (elabProg envOne) envOne [] = [0, 0] := rfl
+
+/-- ⚠ LIMB 5 REFUTED — `2` writes for `1` slot: the record write-once discipline fails at `n = 1`.
+★ This is the SAME underlying degeneracy as `meas = 2 > toff = 1`, seen in the record column
+instead of the cost column; before the record index was honoured it had no expression there at
+all. -/
+theorem measAdder_slots_false_at_width_one : ¬ measAdder_N_false_at_width_one_slots := by
+  intro h
+  rw [measAdder_N_false_at_width_one_slots, measAdder_slots_at_width_one,
+    show nOf envOne = 1 from rfl] at h
+  simp at h
+
+/-- **★★★★★★ `measAdderSpec`'s `N_refuted` SLOT, DISCHARGED.**  All five named configurations are
 FALSE, and each is attributable to the `n = 1` degeneracy alone.  ⇒ the record no longer takes an
 `hNrefuted` hypothesis: `N` is a CLOSED line of `SPECS.md` §3. -/
 theorem measAdder_N_refuted_holds : ¬ measAdder_N_false_at := by
-  rintro (h | h | h | h)
+  rintro (h | h | h | h | h)
   · exact measAdder_R_count_is_false_at_width_one h
   · exact measAdder_depth_false_at_width_one h
   · exact measAdder_ops_false_at_width_one h
   · exact measAdder_space_false_at_width_one h
+  · exact measAdder_slots_false_at_width_one h
 
 /-- **★★★★★ `W`'s `2 ≤ n` IS LOAD-BEARING, AND HERE IS THE TERM THAT PROVES IT.**  The elaboration
 at `n = 1`, in full, by `rfl` against the real program — no evaluator, no `#guard`, no trust.
@@ -785,11 +1055,19 @@ at `n = 1`, in full, by `rfl` against the real program — no evaluator, no `#gu
 ⚠⚠⚠ note below instructs — printed, not remembered, and the `CX 2 2` claim DELETED rather than
 preserved.  Read the right-hand side; TWO facts, not three:
 
-* `measure 2` — TWICE, each behind its own `H 2` and its own `cif`.  The single carry is released by
-  `gidneyMeasLastRev 0` AND again by `gidneyMeasFirstRev`: at `n = 1` the two ends of the ripple are
-  the same cell, so the release runs twice on one wire.  ★ This is the fact `R` sees too — the cost
-  at `n = 1` is `meas := 2` against `toff := 1` (`#guard` §7), one release per Toffoli being the
-  invariant every `n ≥ 2` satisfies.
+* `measure 2 0` — TWICE, each behind its own `H 2` and its own `cif 0`.  The single carry is
+  released by `gidneyMeasLastRev 0` AND again by `gidneyMeasFirstRev`: at `n = 1` the two ends of
+  the ripple are the same cell, so the release runs twice on one wire.  ★ This is the fact `R` sees
+  too — the cost at `n = 1` is `meas := 2` against `toff := 1` (`#guard` §7), one release per
+  Toffoli being the invariant every `n ≥ 2` satisfies.
+  ★★ **AND SINCE 2026-08-17 IT IS ALSO VISIBLE IN THE RECORD COLUMN.**  The second index of
+  `measure` used to be discarded by the lowering, so the cells aliased the outcome onto the carry
+  wire and both releases read `measure 2 2`.  They now write a REAL slot — `cb + i` for
+  `gidneyMeasLastRev i` and `cb` for `gidneyMeasFirstRev` — and at `n = 1`, `cb = 0` those are the
+  SAME slot `0`.  So the term shows `measure 2 0` twice: slot `0` is written twice, and a record
+  write is an XOR onto a cell that starts at `0`, so the second `cif 0` reads the XOR of the two
+  outcomes rather than its own.  That is `measAdder_slots_at_width_one` (§5c) and the fifth limb of
+  `measAdder_N_false_at`.
 * wires `3` and `4` — outside `[0, 3·1)`, the band `n = 1` licenses.  `CX 2 4` and `CX 2 3` are
   `gidneyMeasFirstRev` reading `read 1` and `target 1`, which at `n = 1` do not exist.
 
@@ -845,7 +1123,8 @@ constituent facts SURVIVE and one is DEAD:
 
 ⚠ THE TERM ALSO CHANGED FOR A SECOND, INDEPENDENT REASON: each release is no longer
 `measure 2 2 ⨾ cif 2 (X 2)` (`Circ.mz`, a COMPUTATIONAL-BASIS measure-and-reset) but Gidney's
-X-basis measured AND-uncompute, `H 2 ⨾ measure 2 2 ⨾ cif 2 ((X 1 ⨾ CZ 0 1 ⨾ X 1) ⨾ X 2)`.  That is
+X-basis measured AND-uncompute, `H 2 ⨾ measure 2 0 ⨾ cif 0 ((X 1 ⨾ CZ 0 1 ⨾ X 1) ⨾ X 2)`
+(⚠ `measure 2 0`/`cif 0`, not `measure 2 2`/`cif 2`, since 2026-08-17 — see the bullet above).  That is
 the defect `GE2021/AdderWeldObstruction.lean` PROVED (`no_weld_exists`) and this file's header cites
 as the mechanism for `N_refuted`.  ★ Note the consequence for §5's own caveat: the corrected release
 is STILL invisible to the basis-state rail (`runAt` sends `H` to the identity and `X t ⨾ CZ ⨾ X t`
@@ -866,8 +1145,8 @@ theorem measAdder_n_one_is_degenerate :
          ⨾ ((Circ.skip ⨾ Circ.CX (.lit 0) (.lit 1))
             ⨾ ((Circ.skip
                   ⨾ (Circ.H (.lit 2)
-                     ⨾ (Circ.measure (.lit 2) (.lit 2)
-                        ⨾ Circ.cif (.lit 2)
+                     ⨾ (Circ.measure (.lit 2) (.lit 0)
+                        ⨾ Circ.cif (.lit 0)
                             ((Circ.X (.lit 1)
                                 ⨾ (Circ.ctrl (.lit 0) (Circ.Rz (.lit 1) (.lit 0))
                                    ⨾ Circ.X (.lit 1)))
@@ -876,8 +1155,8 @@ theorem measAdder_n_one_is_degenerate :
                   ⨾ (Circ.CX (.lit 2) (.lit 4)
                      ⨾ (Circ.CX (.lit 2) (.lit 3)
                         ⨾ (Circ.H (.lit 2)
-                           ⨾ (Circ.measure (.lit 2) (.lit 2)
-                              ⨾ Circ.cif (.lit 2)
+                           ⨾ (Circ.measure (.lit 2) (.lit 0)
+                              ⨾ Circ.cif (.lit 0)
                                   ((Circ.X (.lit 1)
                                       ⨾ (Circ.ctrl (.lit 0) (Circ.Rz (.lit 1) (.lit 0))
                                          ⨾ Circ.X (.lit 1)))
@@ -1009,10 +1288,15 @@ theorem measAdder_R_at_every_env :
 
 include h6 h6b h6c in
 /-- **★★★★★ AND THE DEPTH, THE SPACE AND THE COUNT ARE ABOUT ONE CIRCUIT.**  The three `R` lines
-that `GadgetSpec` crams into its single `R_depth` slot, unpacked: exact ASAP depth `7n−4` against
-`10n−6` operations, footprint EXACTLY `[0, 3n)`, and the elaborated object costed identically to the
-loops-symbolic object `measAdder_R_count` is proved on.  Without the third the first two are claims
-about circuits nothing relates. -/
+that `GadgetSpec` crams into its single `R_depth` slot, unpacked: exact ASAP depth `12n−5` against
+`14n−6` operations, QUBIT footprint EXACTLY `[0, 3n)` and RECORD footprint EXACTLY `[cb, cb+n)`,
+and the elaborated object costed identically to the loops-symbolic object `measAdder_R_count` is
+proved on.  Without the third the first two are claims about circuits nothing relates.
+
+⚠ THIS DOCSTRING SAID `7n−4` / `10n−6` UNTIL 2026-08-17 — the figures the file itself re-derived and
+refuted on 2026-08-15 (`measAdder_R_depth`, and the negative-control `#guard` in §7).  A stale
+number in a docstring beside the Prop that refutes it is the same defect class the file records
+elsewhere; corrected in place, not deleted. -/
 theorem measAdder_R_lines_are_one_circuit :
     measAdder_R_depth ∧ measAdder_R_space ∧ measAdder_R_same_object := ⟨h6, h6b, h6c⟩
 
@@ -1027,7 +1311,14 @@ false for a stupid reason, and they are not proofs of anything. -/
 private def rep (name : String) (ok : Bool) : Bool :=
   if ok then true else dbg_trace s!"  ****FAIL**** {name}"; false
 
-private def E (n : Nat) : VarEnv := [("n", n), ("cb", 0)]
+-- ⚠⚠ `cb` MOVED FROM `0` TO `3n` ON 2026-08-18, AND THE MOVE IS THE POINT.  `measAdder_W` now
+-- demands `3n ≤ cb` (separation) and `cb + n ≤ dim` (containment), so `[("n",n),("cb",0)]` is NOT a
+-- `W`-admitted point any more — it is the configuration at which the record band sits ON the data
+-- band and `Encodes` becomes contradictory (`MeasAdderState.measAdder_Encodes_unsatisfiable_at_env2`).
+-- A `#guard` at a point the spec excludes is evidence about nothing, so `E` is the SMALLEST
+-- separated base.  ★ Everything below was RE-MEASURED at it, not carried over: the cost, the
+-- fuel floor, the ASAP depth, the operation count and the two `Circ.denote` sweeps.
+private def E (n : Nat) : VarEnv := [("n", n), ("cb", 3 * n)]
 private def sizes : List Nat := [2, 3, 4, 5, 6, 7, 8]
 
 
@@ -1058,10 +1349,14 @@ private def sizes : List Nat := [2, 3, 4, 5, 6, 7, 8]
     && elabAt genv [] 8 (E 1) measAdder != elabProg (E 1))
 
 -- ── `W`: the band bound is exact for n ≥ 2 and FALSE at n = 1 ──
-#guard rep "measAdder W: footprint ⊆ [0, 3n) for n ≥ 2"
-  (sizes.all (fun n => (Circ.wires (E n) [] (elabProg (E n))).all (fun w => w < 3 * n)))
+-- ⚠ `Circ.qubitWires`, NOT `Circ.wires`: since 2026-08-17 the releases write RECORD SLOTS
+-- `cb + i` and `Circ.wires` merges those into the qubit index space (its own docstring,
+-- `GateLang.lean:1311`).  `W`'s band bound is a QUBIT claim, so it is measured on the qubit
+-- analysis; the record side is measured separately below.
+#guard rep "measAdder W: qubit footprint ⊆ [0, 3n) for n ≥ 2"
+  (sizes.all (fun n => (Circ.qubitWires (E n) [] (elabProg (E n))).all (fun w => w < 3 * n)))
 #guard rep "measAdder W: n = 1 writes OUTSIDE its own band (2 ≤ n is load-bearing)"
-  (!((Circ.wires (E 1) [] (elabProg (E 1))).all (fun w => w < 3 * 1)))
+  (!((Circ.qubitWires (E 1) [] (elabProg (E 1))).all (fun w => w < 3 * 1)))
 
 -- ── `R`: the count and the depth, at seven sizes ──
 -- ⚠ `Circ.costN?`, NOT `Circ.cost`: the latter is `(cost? …).getD {}` (`GateLang.lean:1471`), so a
@@ -1107,14 +1402,38 @@ private def sizes : List Nat := [2, 3, 4, 5, 6, 7, 8]
     Circ.costN? 0 [("n", n), ("cb", cb)] [] (Circ.pevalAt genv [] [] rFuel measAdder)
       == some ({ t := 7 * n, toff := n, cliff := 14 * n - 6, meas := n } : Cost))))
 
--- ── `R` space: the footprint is EXACTLY [0, 3n) — both directions ──
+-- ── `R` space: the QUBIT footprint is EXACTLY [0, 3n) — both directions, at every cb ──
 -- ⚠ The upper bound alone is satisfied by a gadget touching one wire; the lower bound is what
 -- makes "3n qubits" a claim and what a carry-recycling variant would falsify.
-#guard rep "measAdder R_space: every wire of the footprint is < 3n"
-  (sizes.all (fun n => (Circ.wires (E n) [] (elabProg (E n))).all (fun w => w < 3 * n)))
-#guard rep "measAdder R_space: every wire < 3n IS touched (the band is tight, no reuse)"
-  (sizes.all (fun n => (List.range (3 * n)).all
-    (fun w => (Circ.wires (E n) [] (elabProg (E n))).contains w)))
+#guard rep "measAdder R_space: every qubit of the footprint is < 3n (at every cb)"
+  (sizes.all (fun n => [0, 1, 5, 37].all (fun cb =>
+    (Circ.qubitWires [("n", n), ("cb", cb)] [] (elabProg [("n", n), ("cb", cb)])).all
+      (fun w => w < 3 * n))))
+#guard rep "measAdder R_space: every qubit < 3n IS touched (the band is tight, no reuse)"
+  (sizes.all (fun n => [0, 1, 5, 37].all (fun cb => (List.range (3 * n)).all
+    (fun w => List.contains
+                (Circ.qubitWires [("n", n), ("cb", cb)] [] (elabProg [("n", n), ("cb", cb)])) w))))
+-- ⚠⚠ AND THE OLD `Circ.wires` FORM IS REFUTED, NOT JUST REPLACED.  `Circ.wires` merges record
+-- slots into the qubit index space, so at cb = 37 the "footprint ⊆ [0, 3n)" claim is FALSE — which
+-- is exactly why `measAdder_R_space` was restated on 2026-08-17 (it was an UNSATISFIABLE
+-- obligation of `measAdderSpec`, not merely an unproved one).  A negative control, so a regression
+-- to the merged analysis cannot pass silently.
+#guard rep "measAdder R_space: the OLD Circ.wires form is FALSE at cb = 37 (records escape the band)"
+  (!((Circ.wires [("n", 2), ("cb", 37)] [] (elabProg [("n", 2), ("cb", 37)])).all (fun w => w < 6)))
+
+-- ── `R` space, RECORD side: the slots are EXACTLY [cb, cb+n), each written ONCE ──
+-- ★ NEW 2026-08-17.  Before the lowering honoured `Circ.measure`'s record index there was no
+-- record column to measure: every release aliased its outcome onto its own carry wire.
+#guard rep "measAdder R_space: record slots are exactly [cb, cb+n), n writes for n slots"
+  (sizes.all (fun n => [0, 1, 5, 37].all (fun cb =>
+    let e := [("n", n), ("cb", cb)]
+    (Circ.measSlots (elabProg e) e []).length == n
+      && (Circ.measSlots (elabProg e) e []).all (fun s => cb ≤ s && s < cb + n)
+      && (List.range n).all (fun k => (Circ.measSlots (elabProg e) e []).contains (cb + k)))))
+-- ⚠ …and the write-once discipline FAILS at n = 1: slot cb is written twice.  That is the fifth
+-- limb of `measAdder_N_false_at`, and it is PROVED by `measAdder_slots_at_width_one`, not sampled.
+#guard rep "measAdder N_false_at (n=1, LIVE): the record slot is written TWICE"
+  (Circ.measSlots (elabProg envOne) envOne [] == [0, 0])
 
 -- ── `R` same object: the depth-side (elaborated) and count-side (loops-symbolic) circuits agree ──
 #guard rep "measAdder R_same_object: costN? agrees on elabProg and on the pevalAt object"
@@ -1144,8 +1463,18 @@ private def runRec (n a b : Nat) : Nat → Bool :=
 -- ⚠ ORIENTATION: `meas_annihilates_disagreeing_offdiagonal` wants `true` on the KET.  The `(2,2)`
 -- branch is the one reading `1`, so `(2,2)` is the ket of `measAdder_coherence_at_n2`
 -- (§5a: the RETIRED coherence configuration — kept, re-polarised, no longer a falsifier).
+-- ⚠⚠ THE SLOT MOVED, 2026-08-17, AND THIS GUARD FAILED UNTIL IT WAS FOLLOWED.  It read
+-- `runRec 2 2 2 (carry_idx 1)`, i.e. record slot `carry_idx 1 = 5` — correct only because the
+-- lowering used to DISCARD `Circ.measure`'s record index, so `measANDNRelease r t c` measured the
+-- carry INTO ITSELF and the outcome of carry `i` landed at slot `3i+2`.  The cell is now
+-- `measANDNRelease r t c (cb+i)` and carry `i`'s outcome lands at RECORD SLOT `cb + i`; at
+-- `cb = 0`, `i = 1` that is slot `1`.  MEASURED: the whole record at `n = 2` is
+-- `[false, true, false, …]` on the `(2,2)` branch and all-`false` on `(0,0)`, so the branch
+-- ORIENTATION the note above depends on is unchanged — only the address is.
+-- ⚠ the address moved with `E`: carry `i`'s outcome lands at record slot `cb + i`, and `cb` is
+-- `3n = 6` here, so carry `1` records into slot `7`.
 #guard rep "measAdder coherence_at_n2 (RETIRED, §5a): the KET branch (2,2) reads 1 and the BRA branch (0,0) reads 0"
-  (runRec 2 2 2 (carry_idx 1) == true && runRec 2 0 0 (carry_idx 1) == false)
+  (runRec 2 2 2 (3 * 2 + 1) == true && runRec 2 0 0 (3 * 2 + 1) == false)
 #guard rep "measAdder coherence_at_n2 (RETIRED, §5a): the right-hand side is a genuine OFF-diagonal"
   ((List.range 6).any (fun k => adder_input_F 2 2 0 k != adder_input_F 2 0 0 k))
 -- ⚠ …and both operand pairs are INSIDE `S`'s own domain, which is what makes it a failure of the
@@ -1195,6 +1524,8 @@ private def runRec (n a b : Nat) : Nat → Bool :=
 #print axioms measAdder_ops_false_at_width_one
 #print axioms measAdder_wires_at_width_one_escape
 #print axioms measAdder_space_false_at_width_one
+#print axioms measAdder_slots_at_width_one
+#print axioms measAdder_slots_false_at_width_one
 #print axioms measAdder_N_refuted_holds
 
 #verify_clean Exercise.Spec.MeasAdder.lowerProg_def
@@ -1208,6 +1539,8 @@ private def runRec (n a b : Nat) : Nat → Bool :=
 #verify_clean Exercise.Spec.MeasAdder.measAdder_ops_false_at_width_one
 #verify_clean Exercise.Spec.MeasAdder.measAdder_wires_at_width_one_escape
 #verify_clean Exercise.Spec.MeasAdder.measAdder_space_false_at_width_one
+#verify_clean Exercise.Spec.MeasAdder.measAdder_slots_at_width_one
+#verify_clean Exercise.Spec.MeasAdder.measAdder_slots_false_at_width_one
 #verify_clean Exercise.Spec.MeasAdder.measAdder_N_refuted_holds
 #verify_clean Exercise.Spec.MeasAdder.measAdderSpec
 #verify_clean Exercise.Spec.MeasAdder.measAdderSpec_prog

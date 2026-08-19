@@ -269,7 +269,7 @@ theorem grover_S_of_trip_body (dim n k s anc rec : Nat) (hW : GroverW dim n k s 
               (Circ.call "groverOracle" [.var "n", .var "s", .var "anc"] MapExpr.idM
                 ⨾ Exercise.Programs.groverDiffusion)
           ⨾ Circ.forRange "i" (.lit 0) (.var "n")
-              (Circ.mzRecord (.var "i") ((GExpr.var "rec").add (.var "i")))) from rfl,
+              (Circ.mzInto (.var "i") ((GExpr.var "rec").add (.var "i")))) from rfl,
     FormalRV.Lang.elab_seq, FormalRV.Lang.elab_seq] at hC
   obtain ⟨Ch, Crest, hCh, hCrest, rfl⟩ := Exercise.Spec.GroverAncilla.lower_seq_inv [] hC
   obtain ⟨Cloop, Crec, hCloop, hCrec, rfl⟩ := Exercise.Spec.GroverAncilla.lower_seq_inv [] hCrest

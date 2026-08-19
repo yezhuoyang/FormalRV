@@ -4,7 +4,7 @@
 # F_2^n, hence CONSTANT iff a = 0 and BALANCED iff a != 0.  There is no `prim` and no opaque box.
 params  n, a, rec
 qubits  rec + n
-records 1
+records n
 
 # ── WIRE MAPS ────────────────────────────────────────────────────────────────────────────────
 # A map is a parametric function from the CALLEE's local wire index `i` to a wire of THIS unit.
@@ -26,7 +26,6 @@ program:
   for 0 <= i < n:
     H(i)
   for 0 <= i < n:
-    measure i -> c[i]
-    when c[i]:
-      CX(i, rec+i)
+    measure i -> c[rec+i]
+    when c[rec+i]:
       X(i)

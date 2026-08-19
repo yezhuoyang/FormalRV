@@ -33,6 +33,29 @@
    * `KZ` is vacuously true when a lowering fails; CONTROL 1 discharges that parametrically from
      the already-landed `grover_W_holds`.
 
+  ## ⚠ DELTA — THE READOUT CELL MIGRATED FROM `Circ.mzRecord` TO `Circ.mzInto` (2026-08-17)
+
+  `Circ.toBaseCom` now HONOURS a measurement's record index, so the release cell is
+  `measure i (rec+i) ⨾ cif (rec+i) (X i)` instead of `measure i i ⨾ cif i (CX i (rec+i) ⨾ X i)`.
+  Three statements in this file changed CONTENT as a result, and none of them was weakened:
+
+   * `lower_cif_inv` / `kz_cif` — the guard wire is `e.eval envL aenv`, **not** `off + e.eval …`.
+     `cif` now branches on a RECORD slot, and records are not shifted by `off` (`Circ.runAt` reads
+     the store at the raw index).  At `off = 0` — every call site here — the two coincide.
+   * `kz_measure` — GAINED a second freshness hypothesis `hc : q ≠ c'.eval envL aenv`.  The
+     `.measure` arm lowers to `Com.meas (off+q) (embedU (X c)) cskip`, so a measurement now moves
+     a second wire; the old statement was sound only because the record index was discarded.
+   * `kz_recordBand` — `Circ.mzInto`, one `rw` step shorter, and `hr` is stated on
+     `recE.eval … + w` RAW.
+
+  ★ `grover_A` ITSELF IS UNCHANGED AND STILL TRUE.  It is the shipped `def` (`Grover.lean:669`),
+  taken unedited, and it needs NO `|0⟩`-record hypothesis — unlike the density-rail cells
+  (`DJ.recCell_minusAt`, `GroverMcz.gN_recCell_pure`), which gained one.  The reason is structural:
+  those compute the cell's ACTION, where a pre-set record would cancel the XOR write and misfire
+  the reset; this column only transports `ZeroAt` at wire `anc + j`, and `W`'s band layout
+  (`n ≤ anc`, `anc + (n−2) ≤ rec`) puts that wire outside both `{i}` and `{rec+i}`.  Freshness is
+  the whole argument, so ancilla cleanliness holds at every record value.
+
   NO new semantics: every `KZ`/`PZ` is a Prop over `c_eval` and `Circ.toBaseCom`, the unitary is
   EXTRACTED from the lowering by the shipped `comUnitary`, and the only bridge is the shipped
   `c_eval_of_comUnitary`.
@@ -59,7 +82,9 @@ open Matrix
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxHeartbeats 1000000
+-- ⚠ NOT a raise: Lean's default is 200000 and this file lives inside it.  The `1000000` that
+-- stood here was headroom for `Circ.mzRecord`'s longer readout cell and is no longer needed.
+set_option maxHeartbeats 200000
 
 namespace Exercise.Spec.GroverAncilla
 
@@ -121,12 +146,17 @@ theorem lower_seq_inv {dim : Nat} (aenv : ArrEnv) {a b : Circ} {envL : VarEnv} {
       | none => intro h'; exact absurd h' (by simp)
       | some Cb => intro h'; exact ⟨Ca, Cb, rfl, rfl, (Option.some.inj h').symm⟩
 
+/-- ⚠ **THE GUARD WIRE IS NOT SHIFTED BY `off`.**  `Circ.toBaseCom`'s `.cif` arm reads
+    `c.eval envL aenv` RAW (`GateLangLower.lean`), matching `Circ.runAt`, which reads the classical
+    store at the unshifted index.  This inversion used to say `off + e.eval …`; that was true only
+    while `cif` guarded on the *qubit* it had measured.  Now the guard is a RECORD slot and records
+    live in one flat index space starting at 0. -/
 theorem lower_cif_inv {dim : Nat} (aenv : ArrEnv) {e : GExpr} {b : Circ} {envL : VarEnv}
     {off : Nat} {C : BaseCom dim} (h : (Circ.cif e b).toBaseCom aenv dim envL off = some C) :
     ∃ Cb : BaseCom dim, b.toBaseCom aenv dim envL off = some Cb
-      ∧ C = Com.meas (off + e.eval envL aenv) Cb Com.cskip := by
+      ∧ C = Com.meas (e.eval envL aenv) Cb Com.cskip := by
   have h' : (match b.toBaseCom aenv dim envL off with
-              | some b' => some (Com.meas (off + e.eval envL aenv) b' Com.cskip)
+              | some b' => some (Com.meas (e.eval envL aenv) b' Com.cskip)
               | none    => none) = some C := h
   revert h'
   cases hb : b.toBaseCom aenv dim envL off with
@@ -188,16 +218,23 @@ theorem kz_CX {dim q : Nat} (aenv : ArrEnv) (envL : VarEnv) (off : Nat) (a b : G
   cases h'
   exact pz_embedU _ ⟨ha, hb⟩
 
+/-- ⚠ **A MEASUREMENT NOW HAS A SECOND WIRE.**  `Circ.toBaseCom`'s `.measure` arm is
+    `Com.meas (off + q) (Com.embedU (X (c.eval envL aenv))) Com.cskip` — on outcome 1 it XORs the
+    RECORD wire.  So freshness at `q` needs BOTH indices: the measured qubit (shifted by `off`) and
+    the record slot (NOT shifted).  The old statement carried only the first, because the record
+    index was pattern-matched away by the lowering. -/
 theorem kz_measure {dim q : Nat} (aenv : ArrEnv) (envL : VarEnv) (off : Nat) (e c' : GExpr)
-    (h : q ≠ off + e.eval envL aenv) : KZ dim q aenv envL off (Circ.measure e c') := by
+    (h : q ≠ off + e.eval envL aenv) (hc : q ≠ c'.eval envL aenv) :
+    KZ dim q aenv envL off (Circ.measure e c') := by
   intro C hC
-  have h' : (Com.meas (off + e.eval envL aenv) Com.cskip Com.cskip : BaseCom dim) = C :=
+  have h' : (Com.meas (off + e.eval envL aenv)
+      (Com.embedU (BaseUCom.X (c'.eval envL aenv))) Com.cskip : BaseCom dim) = C :=
     Option.some.inj hC
   cases h'
-  exact pz_meas h (pz_cskip dim q) (pz_cskip dim q)
+  exact pz_meas h (pz_embedU _ hc) (pz_cskip dim q)
 
 theorem kz_cif {dim q : Nat} {aenv : ArrEnv} {envL : VarEnv} {off : Nat} {e : GExpr} {b : Circ}
-    (h : q ≠ off + e.eval envL aenv) (hb : KZ dim q aenv envL off b) :
+    (h : q ≠ e.eval envL aenv) (hb : KZ dim q aenv envL off b) :
     KZ dim q aenv envL off (Circ.cif e b) := by
   intro C hC
   obtain ⟨Cb, hCb, rfl⟩ := lower_cif_inv aenv hC
@@ -272,28 +309,47 @@ theorem kz_xMask {dim q : Nat} (aenv : ArrEnv) (env envL : VarEnv) (g off : Nat)
     show q ≠ off + (0 + i)
     omega
 
+/-- ★ **THE READOUT BAND — NOW `Circ.mzInto`, TWO OPERATIONS PER TRIP, NOT THREE.**
+
+    `mzInto i (rec+i)` = `measure i (rec+i) ⨾ cif (rec+i) (X i)`, and the lowered cells are
+
+        was  `meas q cskip cskip ⨾ meas q (CNOT q r ⨾ X q) cskip`     (`Circ.mzRecord`)
+        now  `meas q (X r) cskip ⨾ meas r (X q) cskip`                (`Circ.mzInto`)
+
+    with `q := off + i` and `r := rec + i`.  Two unitary events instead of three — the `CNOT` copy
+    is gone, because the measurement itself now writes `r`.  Both `Com.meas` nodes still name only
+    `{q, r}`, which is all this column needs.
+
+    ⚠ **THE RECORD INDEX IS NOT SHIFTED BY `off`** — `hr` is therefore stated on `recE.eval … + w`
+    RAW, where it used to read `off + (recE.eval … + w)`.  That is a CHANGE OF CONTENT, not a
+    weakening: at `off = 0` (every call site in this file) the two agree, and off `0` the new form
+    is the one the lowering actually produces.
+
+    ⚠ **NO `|0⟩`-RECORD HYPOTHESIS IS NEEDED HERE, and that is a real asymmetry with the density
+    rail.**  `DJ.recCell_minusAt` and `GroverMcz.gN_recCell_pure` must know the record starts at
+    `|0⟩` because they compute the cell's ACTION (a second write would cancel the XOR, and the
+    reset would misfire).  This column only transports `ZeroAt` at a wire the cell never names, so
+    freshness alone suffices and the claim holds at EVERY record value. -/
 theorem kz_recordBand {dim q : Nat} (aenv : ArrEnv) (env envL : VarEnv) (g off : Nat)
     (nE recE : GExpr)
     (h : ∀ w : Nat, w < nE.eval env aenv → q ≠ off + w)
     (hr : ∀ x w : Nat, w < nE.eval env aenv →
-      q ≠ off + (recE.eval (("i", x) :: env) aenv + w)) :
+      q ≠ recE.eval (("i", x) :: env) aenv + w) :
     KZ dim q aenv envL off
       (elabAt groverGenv aenv (g + 5) env
         (Circ.forRange "i" (.lit 0) nE
-          (Circ.mzRecord (.var "i") (recE.add (.var "i"))))) := by
+          (Circ.mzInto (.var "i") (recE.add (.var "i"))))) := by
   rw [FormalRV.Lang.elab_forRange]
   refine kz_unrollAsc _ (fun i hi => ?_)
   have hh := h i (by omega)
   have hhr := hr (0 + i) i (by omega)
-  rw [Circ.mzRecord, FormalRV.Lang.elab_seq, FormalRV.Lang.elab_measure,
-    FormalRV.Lang.elab_cif, FormalRV.Lang.elab_seq, FormalRV.Lang.elab_CX,
-    FormalRV.Lang.elab_X]
-  refine kz_seq (kz_measure aenv envL off _ _ ?_) (kz_cif ?_ (kz_seq (kz_CX aenv envL off _ _ ?_ ?_)
-    (kz_X aenv envL off _ ?_)))
+  -- ★ ONE STEP SHORTER: no `elab_seq`/`elab_CX` pair inside the `cif` body any more.
+  rw [Circ.mzInto, FormalRV.Lang.elab_seq, FormalRV.Lang.elab_measure,
+    FormalRV.Lang.elab_cif, FormalRV.Lang.elab_X]
+  refine kz_seq (kz_measure aenv envL off _ _ ?_ ?_) (kz_cif ?_ (kz_X aenv envL off _ ?_))
   · show q ≠ off + (0 + i); omega
-  · show q ≠ off + (0 + i); omega
-  · show q ≠ off + (0 + i); omega
-  · show q ≠ off + (recE.eval (("i", 0 + i) :: env) aenv + (0 + i)); omega
+  · show q ≠ recE.eval (("i", 0 + i) :: env) aenv + (0 + i); omega
+  · show q ≠ recE.eval (("i", 0 + i) :: env) aenv + (0 + i); omega
   · show q ≠ off + (0 + i); omega
 
 /-! ## §5. THE ORACLE, THE DIFFUSION, THE WHOLE PROGRAM -/
@@ -353,8 +409,9 @@ theorem kz_groverProg {dim q : Nat} (env envL : VarEnv) (fu : Nat)
     (hanc : (GExpr.var "n").eval env [] ≤ (GExpr.var "anc").eval env [])
     (hfit : 0 + (GExpr.var "anc").eval env [] + ((GExpr.var "n").eval env [] - 2 - 1) < dim)
     (h : ∀ w : Nat, w < (GExpr.var "n").eval env [] → q ≠ 0 + w)
+    -- ⚠ RAW, not `0 + (…)`: the record index escapes the `off` shift (see `kz_recordBand`).
     (hr : ∀ w : Nat, w < (GExpr.var "n").eval env [] →
-      q ≠ 0 + ((GExpr.var "rec").eval env [] + w))
+      q ≠ (GExpr.var "rec").eval env [] + w)
     (hkn : ∀ x : Nat, (GExpr.var "n").eval (("t", x) :: env) [] = (GExpr.var "n").eval env [])
     (hka : ∀ x : Nat, (GExpr.var "anc").eval (("t", x) :: env) [] = (GExpr.var "anc").eval env [])
     (hkr : ∀ x : Nat,
@@ -366,7 +423,7 @@ theorem kz_groverProg {dim q : Nat} (env envL : VarEnv) (fu : Nat)
           (Circ.call "groverOracle" [.var "n", .var "s", .var "anc"] MapExpr.idM
             ⨾ Exercise.Programs.groverDiffusion)
       ⨾ Circ.forRange "i" (.lit 0) (.var "n")
-          (Circ.mzRecord (.var "i") ((GExpr.var "rec").add (.var "i")))))
+          (Circ.mzInto (.var "i") ((GExpr.var "rec").add (.var "i")))))
   rw [FormalRV.Lang.elab_seq, FormalRV.Lang.elab_seq]
   refine kz_seq (kz_hBand [] env envL _ 0 _ h) (kz_seq ?_
     (kz_recordBand [] env envL _ 0 _ _ h (fun x w hw => by rw [hkr x]; exact hr w hw)))
@@ -405,7 +462,7 @@ theorem grover_A_holds : Exercise.Spec.Grover.grover_A := by
       omega
     · intro w hw'
       have : w < n := hw'
-      show anc + j ≠ 0 + (rec + w)
+      show anc + j ≠ rec + w
       omega
   exact hkz C hC _ (zeroAt_pureOf dim (anc + j) _ hqd rfl)
 

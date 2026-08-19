@@ -661,42 +661,62 @@ theorem mxOnBranch (dim j : Nat) (hj : j < dim) (f : Nat → Bool) :
 /-! ### §6c. ★★★★★ THE `mx_rz` CELL'S CHANNEL — assembled
 
 `lookupPP` and `ventPhaseup` release with the paper's `mx_rz`, whose frozen shape is `mxRzCell`.
-§6c proves its channel clears the wire, from four pieces and no new projector algebra:
+§6c proves its channel clears the wire.
 
-* §6b `mxOnBranch` — the ON-branch state is `½ • pureOf (update f j true)`;
-* §4c `dPhase_fixes_smul_pureOf` — a phase network fixes exactly that;
-* §6 `meas_body_swap` — hence the phase prefix drops out of the conditional;
-* `CircMeasuredRailBridge.mxCell_channel_pureOf` — the cell without the prefix. -/
+⚠⚠ **RESTATED 2026-08-17 — THE `off` ARGUMENT IS GONE, AND SO IS MOST OF THE OLD PROOF.**
+`Circ.measure q c` now lowers to `Com.meas (off + q) (embedU (X c)) cskip`: the outcome is written to
+RECORD SLOT `c`, and the record index is **not** shifted by `off` (`GateLangLower.lean`, matching
+`Circ.runAt`'s `rd s.c`).  For `mxRzCell q P = H q ⨾ measure q q ⨾ cif q (P ⨾ X q)` that has three
+consequences, each recorded rather than papered over.
+
+1. **At `off = 0` the reset moved into the FIRST node.**  `measure q q` writes its own wire, i.e. it
+   IS `CircMeasuredRailBridge.resetCell`, so `H q ⨾ measure q q` already lands on
+   `pureOf (update f j false)` (`resetCell_after_H_pureOf`) and the trailing `cif q …` reads a wire
+   that reset drove to `0` and SKIPS.  ⇒ the phase prefix is discharged by the GUARD BEING OFF, not
+   by `meas_body_swap` + `mxOnBranch` + `dPhase_fixes_smul_pureOf`.  Those three are still true and
+   still stated (§4c/§6/§6b) — they are simply no longer on this path.
+
+2. **⚠ At `off ≠ 0` THE OLD ∀-OFFSET STATEMENT IS FALSE, not merely unproved.**  `H` puts wire
+   `off + q` in an equal superposition; `measure q q` then records the outcome on the DIFFERENT wire
+   `q`, and the `cif` resets `off + q` from it.  Both branches end with `off + q = 0` but with wire
+   `q` holding DIFFERENT bits, so the output is the genuine MIXTURE
+   `½·|…q=0…⟩⟨…| + ½·|…q=1…⟩⟨…|` — not `pureOf` of anything.  No `pureOf → pureOf` statement of this
+   cell survives at `off ≠ 0`.  (Contrast the Z-basis release: there the outcome is DETERMINISTIC on
+   a basis state, so `CircMeasuredRailBridge.mz_channel_general` still gives an exact pure image at
+   every offset.)  Every measurement in the frozen tree lowers at `off = 0`, so no shipped gadget
+   loses coverage; §8's `dSafe` now records the restriction as a wire condition.
+
+3. **⚠ AND ONE DIVERGENCE WORTH STATING.**  Because the record slot of `measure q q` IS the qubit,
+   the reset in the first node CLEARS THE RECORD — so on the `toBaseCom` rail the cell's phase fixup
+   `P` NEVER RUNS.  `Circ.runAt` keeps its record in a separate classical store and DOES run it.  The
+   divergence is invisible to THIS theorem, because `P` is a `dPhase` circuit and therefore fixes
+   every basis state on the diagonal either way (§4c) — but it is a real rail divergence of the
+   ALIASED cell, and the honest ∀-record form is `Circ.mzInto q rec`.  ⇒ Do not quote this theorem
+   as evidence that the fixup fires. -/
 
 theorem mxRzCell_channel_pureOf (dim : Nat) (aenv : ArrEnv) (env : VarEnv)
-    (off : Nat) (q : GExpr) (P : Circ) (hP : dPhase P = true)
-    (hq : off + q.eval env aenv < dim) (hPs : pSafe dim off P env aenv) (f : Nat → Bool) :
-    ∃ C : BaseCom dim, (mxRzCell q P).toBaseCom aenv dim env off = some C
-        ∧ c_eval C (pureOf dim f) = pureOf dim (update f (off + q.eval env aenv) false) := by
-  obtain ⟨Pc, hPc, _⟩ := pSafe_channel_id dim P hP aenv env off hPs
-  refine ⟨Com.useq (Com.embedU (BaseUCom.H (off + q.eval env aenv)))
-    (Com.useq (Com.meas (off + q.eval env aenv) Com.cskip Com.cskip)
-      (Com.meas (off + q.eval env aenv)
-        (Com.useq Pc (Com.embedU (BaseUCom.X (off + q.eval env aenv)))) Com.cskip)), ?_, ?_⟩
-  · simp only [mxRzCell, Circ.toBaseCom, hPc]
-  · -- the phase prefix is inert on the ON branch, so the conditional collapses to `mxCell`'s
-    have hswap := meas_body_swap dim (off + q.eval env aenv) Pc
-      (Com.embedU (BaseUCom.X (off + q.eval env aenv)))
-      (c_eval (Com.meas (off + q.eval env aenv) Com.cskip Com.cskip)
-        (c_eval (Com.embedU (BaseUCom.H (off + q.eval env aenv) : BaseUCom dim)) (pureOf dim f)))
-      (by
-        rw [mxOnBranch dim (off + q.eval env aenv) hq f]
-        exact dPhase_fixes_smul_pureOf dim P hP aenv env off hPs Pc hPc _ _)
-    show c_eval (Com.meas (off + q.eval env aenv)
-        (Com.useq Pc (Com.embedU (BaseUCom.X (off + q.eval env aenv)))) Com.cskip)
-      (c_eval (Com.meas (off + q.eval env aenv) Com.cskip Com.cskip)
-        (c_eval (Com.embedU (BaseUCom.H (off + q.eval env aenv) : BaseUCom dim))
-          (pureOf dim f))) = _
-    rw [hswap]
-    obtain ⟨M, hM, hMv⟩ := mxCell_channel_pureOf dim aenv env off q hq f
-    rw [mxCell_toBaseCom dim aenv env off q] at hM
-    rw [← Option.some.inj hM] at hMv
-    exact hMv
+    (q : GExpr) (P : Circ) (hP : dPhase P = true)
+    (hq : q.eval env aenv < dim) (hPs : pSafe dim 0 P env aenv) (f : Nat → Bool) :
+    ∃ C : BaseCom dim, (mxRzCell q P).toBaseCom aenv dim env 0 = some C
+        ∧ c_eval C (pureOf dim f) = pureOf dim (update f (q.eval env aenv) false) := by
+  obtain ⟨Pc, hPc, _⟩ := pSafe_channel_id dim P hP aenv env 0 hPs
+  have hlow : (mxRzCell q P).toBaseCom aenv dim env 0
+      = some (Com.useq (Com.embedU (BaseUCom.H (0 + q.eval env aenv)))
+          (Com.useq (Com.meas (0 + q.eval env aenv)
+              (Com.embedU (BaseUCom.X (q.eval env aenv))) Com.cskip)
+            (Com.meas (q.eval env aenv)
+              (Com.useq Pc (Com.embedU (BaseUCom.X (0 + q.eval env aenv)))) Com.cskip))) := by
+    simp only [mxRzCell, Circ.toBaseCom, hPc]
+  rw [Nat.zero_add] at hlow
+  refine ⟨_, hlow, ?_⟩
+  show c_eval (Com.meas (q.eval env aenv)
+      (Com.useq Pc (Com.embedU (BaseUCom.X (q.eval env aenv)))) Com.cskip)
+      (c_eval (resetCell dim (q.eval env aenv))
+        (c_eval (Com.embedU (BaseUCom.H (q.eval env aenv) : BaseUCom dim)) (pureOf dim f))) = _
+  rw [resetCell_after_H_pureOf dim (q.eval env aenv) hq f,
+    c_eval_meas_pureOf dim (q.eval env aenv) hq _ Com.cskip (update f (q.eval env aenv) false),
+    if_neg (by rw [update_eq]; simp)]
+  rfl
 
 /-! ## §7. THE FRAGMENT, ITS WIRE CONDITIONS, AND ITS CARRIER
 
@@ -746,7 +766,23 @@ def dFrag : Circ → Bool
   | .embed _ b => dFrag b
   | _ => false
 
-/-- Wire conditions, read off the syntax at the caller's environment AND offset. -/
+/-- Wire conditions, read off the syntax at the caller's environment AND offset.
+
+⚠⚠ **RESTATED 2026-08-17 — TWO ARMS CHANGED WITH THE LOWERING OF `measure`/`cif`.**
+
+* **The three release cells now require `off = 0`.**  A release aliases its record slot to its qubit
+  (`Circ.mz q = measure q q ⨾ cif q (X q)`), and `Circ.toBaseCom` no longer shifts record slots, so
+  at `off ≠ 0` the two are DIFFERENT wires.  For the Z-basis cell the channel is still exactly
+  computable but is no longer "clear wire `off + q`" (`CircMeasuredRailBridge.mz_channel_general`,
+  and `mz_general_label_differs` proves the old label wrong); for the two X-BASIS cells the output at
+  `off ≠ 0` is a genuine MIXTURE and no `pureOf → pureOf` claim exists at all (§6c note 2).  ⇒ the
+  restriction is FORCED, not cosmetic, and it is recorded here — in the wire conditions — rather than
+  by silently narrowing §8.  Every measurement in the frozen tree lowers at `off = 0`.
+  ★ The ∀-offset release is not lost, it moved: `Circ.mzInto q rec` has a real record slot and
+  `CircMeasuredRailBridge.mzInto_channel_pureOf` holds at every offset.
+* **A `cif`'s guard bound is on the RECORD SLOT, unshifted.**  `Circ.cif c b` lowers to
+  `Com.meas (c.eval env aenv) b' cskip`, the same index `Circ.runAt` reads with `rd s.c`, so the
+  obligation is `c.eval env aenv < dim` and not `off + c.eval env aenv < dim`. -/
 def dSafe (dim : Nat) : Nat → Circ → VarEnv → ArrEnv → Prop
   | _, .skip, _, _ => 0 < dim
   | off, .X q, env, aenv => off + q.eval env aenv < dim
@@ -761,17 +797,21 @@ def dSafe (dim : Nat) : Nat → Circ → VarEnv → ArrEnv → Prop
   | off, .ctrl q (.Rz t _), env, aenv =>
       off + q.eval env aenv < dim ∧ off + t.eval env aenv < dim
         ∧ q.eval env aenv ≠ t.eval env aenv
+  -- ⚠⚠ THE THREE RELEASE CELLS CARRY `off = 0`, AND IT IS FORCED (see §6c and the note below).
   | off, .seq a b, env, aenv =>
       match isMz (Circ.seq a b) with
-      | some q => off + q.eval env aenv < dim
+      | some q => off = 0 ∧ off + q.eval env aenv < dim
       | none =>
         match isMx (Circ.seq a b) with
-        | some q => off + q.eval env aenv < dim
+        | some q => off = 0 ∧ off + q.eval env aenv < dim
         | none =>
           match isMxRz (Circ.seq a b) with
-          | some (q, P) => off + q.eval env aenv < dim ∧ pSafe dim off P env aenv
+          | some (q, P) => off = 0 ∧ off + q.eval env aenv < dim ∧ pSafe dim off P env aenv
           | none => dSafe dim off a env aenv ∧ dSafe dim off b env aenv
-  | off, .cif c b, env, aenv => off + c.eval env aenv < dim ∧ dSafe dim off b env aenv
+  -- ⚠ THE GUARD WIRE IS THE RECORD SLOT, UNSHIFTED — `Circ.cif c b` lowers to
+  -- `Com.meas (c.eval env aenv) b' cskip`, matching `Circ.runAt`'s `rd s.c`.  The BODY is still
+  -- offset-shifted, because a body acts on qubits.
+  | off, .cif c b, env, aenv => c.eval env aenv < dim ∧ dSafe dim off b env aenv
   | off, .ite p a b, env, aenv =>
       if p.eval env aenv then dSafe dim off a env aenv else dSafe dim off b env aenv
   | off, .forRange v lo hi b, env, aenv =>
@@ -836,15 +876,16 @@ def dSafeB (dim : Nat) : Nat → Circ → VarEnv → ArrEnv → Bool
         && (q.eval env aenv != t.eval env aenv)
   | off, .seq a b, env, aenv =>
       match isMz (Circ.seq a b) with
-      | some q => off + q.eval env aenv < dim
+      | some q => (off == 0) && (off + q.eval env aenv < dim)
       | none =>
         match isMx (Circ.seq a b) with
-        | some q => off + q.eval env aenv < dim
+        | some q => (off == 0) && (off + q.eval env aenv < dim)
         | none =>
           match isMxRz (Circ.seq a b) with
-          | some (q, P) => (off + q.eval env aenv < dim) && pSafeB dim off P env aenv
+          | some (q, P) =>
+              (off == 0) && ((off + q.eval env aenv < dim) && pSafeB dim off P env aenv)
           | none => dSafeB dim off a env aenv && dSafeB dim off b env aenv
-  | off, .cif c b, env, aenv => (off + c.eval env aenv < dim) && dSafeB dim off b env aenv
+  | off, .cif c b, env, aenv => (c.eval env aenv < dim) && dSafeB dim off b env aenv
   | off, .ite p a b, env, aenv =>
       if p.eval env aenv then dSafeB dim off a env aenv else dSafeB dim off b env aenv
   | off, .forRange v lo hi b, env, aenv =>
@@ -913,30 +954,30 @@ theorem dSafeB_iff (dim : Nat) : ∀ (c : Circ) (off : Nat) (env : VarEnv) (aenv
       cases hmz : isMz (Circ.seq a b) with
       | some q =>
           show (match isMz (Circ.seq a b) with
-                | some r => decide (off + r.eval env aenv < dim)
+                | some r => (off == 0) && decide (off + r.eval env aenv < dim)
                 | none => _) = true ↔ _
           rw [hmz]
-          show decide (off + q.eval env aenv < dim) = true ↔
+          show ((off == 0) && decide (off + q.eval env aenv < dim)) = true ↔
             (match isMz (Circ.seq a b) with
-             | some r => off + r.eval env aenv < dim
+             | some r => off = 0 ∧ off + r.eval env aenv < dim
              | none => _)
           rw [hmz]; simp
       | none =>
       cases hmx : isMx (Circ.seq a b) with
       | some q =>
           show (match isMz (Circ.seq a b) with
-                | some r => decide (off + r.eval env aenv < dim)
+                | some r => (off == 0) && decide (off + r.eval env aenv < dim)
                 | none =>
                   match isMx (Circ.seq a b) with
-                  | some r => decide (off + r.eval env aenv < dim)
+                  | some r => (off == 0) && decide (off + r.eval env aenv < dim)
                   | none => _) = true ↔ _
           rw [hmz, hmx]
-          show decide (off + q.eval env aenv < dim) = true ↔
+          show ((off == 0) && decide (off + q.eval env aenv < dim)) = true ↔
             (match isMz (Circ.seq a b) with
-             | some r => off + r.eval env aenv < dim
+             | some r => off = 0 ∧ off + r.eval env aenv < dim
              | none =>
                match isMx (Circ.seq a b) with
-               | some r => off + r.eval env aenv < dim
+               | some r => off = 0 ∧ off + r.eval env aenv < dim
                | none => _)
           rw [hmz, hmx]; simp
       | none =>
@@ -944,55 +985,58 @@ theorem dSafeB_iff (dim : Nat) : ∀ (c : Circ) (off : Nat) (env : VarEnv) (aenv
       | some qP =>
           obtain ⟨q, P⟩ := qP
           show (match isMz (Circ.seq a b) with
-                | some r => decide (off + r.eval env aenv < dim)
+                | some r => (off == 0) && decide (off + r.eval env aenv < dim)
                 | none =>
                   match isMx (Circ.seq a b) with
-                  | some r => decide (off + r.eval env aenv < dim)
+                  | some r => (off == 0) && decide (off + r.eval env aenv < dim)
                   | none =>
                     match isMxRz (Circ.seq a b) with
                     | some (r, R) =>
-                        decide (off + r.eval env aenv < dim) && pSafeB dim off R env aenv
+                        (off == 0)
+                          && (decide (off + r.eval env aenv < dim) && pSafeB dim off R env aenv)
                     | none => _) = true ↔ _
           rw [hmz, hmx, hmxrz]
-          show (decide (off + q.eval env aenv < dim) && pSafeB dim off P env aenv) = true ↔
+          show ((off == 0)
+              && (decide (off + q.eval env aenv < dim) && pSafeB dim off P env aenv)) = true ↔
             (match isMz (Circ.seq a b) with
-             | some r => off + r.eval env aenv < dim
+             | some r => off = 0 ∧ off + r.eval env aenv < dim
              | none =>
                match isMx (Circ.seq a b) with
-               | some r => off + r.eval env aenv < dim
+               | some r => off = 0 ∧ off + r.eval env aenv < dim
                | none =>
                  match isMxRz (Circ.seq a b) with
-                 | some (r, R) => off + r.eval env aenv < dim ∧ pSafe dim off R env aenv
+                 | some (r, R) => off = 0 ∧ off + r.eval env aenv < dim ∧ pSafe dim off R env aenv
                  | none => _)
-          rw [hmz, hmx, hmxrz, Bool.and_eq_true, pSafeB_iff dim P off env aenv]
+          rw [hmz, hmx, hmxrz, Bool.and_eq_true, Bool.and_eq_true, pSafeB_iff dim P off env aenv]
           simp
       | none =>
           show (match isMz (Circ.seq a b) with
-                | some r => decide (off + r.eval env aenv < dim)
+                | some r => (off == 0) && decide (off + r.eval env aenv < dim)
                 | none =>
                   match isMx (Circ.seq a b) with
-                  | some r => decide (off + r.eval env aenv < dim)
+                  | some r => (off == 0) && decide (off + r.eval env aenv < dim)
                   | none =>
                     match isMxRz (Circ.seq a b) with
                     | some (r, R) =>
-                        decide (off + r.eval env aenv < dim) && pSafeB dim off R env aenv
+                        (off == 0)
+                          && (decide (off + r.eval env aenv < dim) && pSafeB dim off R env aenv)
                     | none => dSafeB dim off a env aenv && dSafeB dim off b env aenv) = true ↔ _
           rw [hmz, hmx, hmxrz]
           show (dSafeB dim off a env aenv && dSafeB dim off b env aenv) = true ↔
             (match isMz (Circ.seq a b) with
-             | some r => off + r.eval env aenv < dim
+             | some r => off = 0 ∧ off + r.eval env aenv < dim
              | none =>
                match isMx (Circ.seq a b) with
-               | some r => off + r.eval env aenv < dim
+               | some r => off = 0 ∧ off + r.eval env aenv < dim
                | none =>
                  match isMxRz (Circ.seq a b) with
-                 | some (r, R) => off + r.eval env aenv < dim ∧ pSafe dim off R env aenv
+                 | some (r, R) => off = 0 ∧ off + r.eval env aenv < dim ∧ pSafe dim off R env aenv
                  | none => dSafe dim off a env aenv ∧ dSafe dim off b env aenv)
           rw [hmz, hmx, hmxrz, Bool.and_eq_true, iha off env aenv, ihb off env aenv]
   | cif cc bb ihb =>
       intro off env aenv
-      show ((off + cc.eval env aenv < dim) && dSafeB dim off bb env aenv) = true ↔
-        (off + cc.eval env aenv < dim ∧ dSafe dim off bb env aenv)
+      show ((cc.eval env aenv < dim) && dSafeB dim off bb env aenv) = true ↔
+        (cc.eval env aenv < dim ∧ dSafe dim off bb env aenv)
       rw [Bool.and_eq_true, ihb off env aenv]; simp
   | ite p x y ihx ihy =>
       intro off env aenv
@@ -1125,10 +1169,14 @@ theorem dSafe_ite_of {p : GPred} {a b : Circ}
   · rw [if_pos h]; exact ha
   · simp only [Bool.not_eq_true] at h; rw [h]; simpa using hb
 
-/-- The classical-feedback arm: bound the GUARD WIRE, then the body. -/
+/-- The classical-feedback arm: bound the GUARD WIRE, then the body.
+
+⚠ CLAIM RESTATED: the guard bound is `c.eval env aenv < dim`, UNSHIFTED — `Circ.cif` lowers to a
+`Com.meas` on the RECORD SLOT, which `Circ.toBaseCom` does not offset (see `dSafe`'s docstring).  The
+body's obligation still carries `off`, because a body acts on qubits. -/
 theorem dSafe_cif_iff {c : GExpr} {b : Circ} :
     dSafe dim off (Circ.cif c b) env aenv
-      ↔ (off + c.eval env aenv < dim ∧ dSafe dim off b env aenv) := Iff.rfl
+      ↔ (c.eval env aenv < dim ∧ dSafe dim off b env aenv) := Iff.rfl
 
 /-! #### Sequencing — the arm that hides the recogniser cascade -/
 
@@ -1140,13 +1188,13 @@ theorem dSafe_seq_of {a b : Circ}
     (ha : dSafe dim off a env aenv) (hb : dSafe dim off b env aenv) :
     dSafe dim off (Circ.seq a b) env aenv := by
   show (match isMz (Circ.seq a b) with
-        | some q => off + q.eval env aenv < dim
+        | some q => off = 0 ∧ off + q.eval env aenv < dim
         | none =>
           match isMx (Circ.seq a b) with
-          | some q => off + q.eval env aenv < dim
+          | some q => off = 0 ∧ off + q.eval env aenv < dim
           | none =>
             match isMxRz (Circ.seq a b) with
-            | some (q, P) => off + q.eval env aenv < dim ∧ pSafe dim off P env aenv
+            | some (q, P) => off = 0 ∧ off + q.eval env aenv < dim ∧ pSafe dim off P env aenv
             | none => dSafe dim off a env aenv ∧ dSafe dim off b env aenv)
   rw [h0, h1, h2]
   exact ⟨ha, hb⟩
@@ -1157,13 +1205,13 @@ theorem dSafe_seq_elim {a b : Circ}
     (h2 : isMxRz (Circ.seq a b) = none) (h : dSafe dim off (Circ.seq a b) env aenv) :
     dSafe dim off a env aenv ∧ dSafe dim off b env aenv := by
   have h' : (match isMz (Circ.seq a b) with
-        | some q => off + q.eval env aenv < dim
+        | some q => off = 0 ∧ off + q.eval env aenv < dim
         | none =>
           match isMx (Circ.seq a b) with
-          | some q => off + q.eval env aenv < dim
+          | some q => off = 0 ∧ off + q.eval env aenv < dim
           | none =>
             match isMxRz (Circ.seq a b) with
-            | some (q, P) => off + q.eval env aenv < dim ∧ pSafe dim off P env aenv
+            | some (q, P) => off = 0 ∧ off + q.eval env aenv < dim ∧ pSafe dim off P env aenv
             | none => dSafe dim off a env aenv ∧ dSafe dim off b env aenv) := h
   rw [h0, h1, h2] at h'
   exact h'
@@ -1393,7 +1441,10 @@ def dSem (aenv : ArrEnv) : Nat → Circ → VarEnv → (Nat → Bool) → (Nat �
   | off, .ctrl _ b, env, f => dSem aenv off b env f
   | off, .cif c b, env, f =>
       -- ★ THE ARM `EGate` COULD NOT HOLD.  Matches `cif_channel_pureOf`'s conclusion exactly.
-      if f (off + c.eval env aenv) then dSem aenv off b env f else f
+      -- ⚠ CLAIM RESTATED 2026-08-17: the guard is read at `c.eval env aenv`, NOT `off + …`.  The
+      -- lowering branches on the RECORD SLOT, which it does not offset-shift, exactly as
+      -- `Circ.runAt` reads `rd s.c (c.eval env aenv)`.  Both rails now branch on the same index.
+      if f (c.eval env aenv) then dSem aenv off b env f else f
   | off, .embed o b, env, f => dSem aenv (off + o.eval env aenv) b env f
   | off, .ite p a b, env, f =>
       if p.eval env aenv then dSem aenv off a env f else dSem aenv off b env f
@@ -1527,11 +1578,11 @@ theorem dFrag_channel_dSem (dim : Nat) (hd : 0 < dim) :
       -- Reuses `CircMeasuredRailBridge.cif_channel_pureOf`, which is already stated for a
       -- UNIVERSALLY QUANTIFIED body — the body may move amplitude.
       intro hfrag aenv env off hs
-      obtain ⟨hc, hbs⟩ : off + cc.eval env aenv < dim ∧ dSafe dim off bb env aenv := hs
+      obtain ⟨hc, hbs⟩ : cc.eval env aenv < dim ∧ dSafe dim off bb env aenv := hs
       obtain ⟨B, hB, hBv⟩ := ihb hfrag aenv env off hbs
-      refine ⟨Com.meas (off + cc.eval env aenv) B Com.cskip, ?_, fun f => ?_⟩
+      refine ⟨Com.meas (cc.eval env aenv) B Com.cskip, ?_, fun f => ?_⟩
       · show (match bb.toBaseCom aenv dim env off with
-              | some b' => some (Com.meas (off + cc.eval env aenv) b' Com.cskip)
+              | some b' => some (Com.meas (cc.eval env aenv) b' Com.cskip)
               | none => none) = _
         rw [hB]
       · obtain ⟨C, hC, hv⟩ :=
@@ -1539,63 +1590,70 @@ theorem dFrag_channel_dSem (dim : Nat) (hd : 0 < dim) :
         rw [cif_toBaseCom dim aenv env off cc bb B hB] at hC
         rw [← Option.some.inj hC] at hv
         rw [hv]
-        show _ = pureOf dim (if f (off + cc.eval env aenv) then dSem aenv off bb env f else f)
+        show _ = pureOf dim (if f (cc.eval env aenv) then dSem aenv off bb env f else f)
         rfl
   | seq a b iha ihb =>
       intro hfrag aenv env off hs
       cases hmz : isMz (Circ.seq a b) with
       | some q =>
+          -- ⚠ `off = 0` COMES FROM `dSafe`, and it is forced: see `dSafe`'s docstring and §6c.
           have hcell : Circ.seq a b = Circ.mz q := isMz_eq_some hmz
-          have hj : off + q.eval env aenv < dim := by
-            have h0 : (match isMz (Circ.seq a b) with
-                    | some r => off + r.eval env aenv < dim
+          have h0 : (match isMz (Circ.seq a b) with
+                  | some r => off = 0 ∧ off + r.eval env aenv < dim
+                  | none =>
+                    match isMx (Circ.seq a b) with
+                    | some r => off = 0 ∧ off + r.eval env aenv < dim
                     | none =>
-                      match isMx (Circ.seq a b) with
-                      | some r => off + r.eval env aenv < dim
-                      | none =>
-                        match isMxRz (Circ.seq a b) with
-                        | some (r, P) => off + r.eval env aenv < dim ∧ pSafe dim off P env aenv
-                        | none => dSafe dim off a env aenv ∧ dSafe dim off b env aenv) := hs
-            rw [hmz] at h0; exact h0
-          refine ⟨mzChan dim (off + q.eval env aenv), ?_, fun f => ?_⟩
-          · rw [hcell]; exact mz_toBaseCom' dim aenv env off q
-          · rw [mzChan_pureOf dim _ hj f, dSem_seq_isMz aenv env off hmz f, update_eq_funUpdate]
+                      match isMxRz (Circ.seq a b) with
+                      | some (r, P) =>
+                          off = 0 ∧ off + r.eval env aenv < dim ∧ pSafe dim off P env aenv
+                      | none => dSafe dim off a env aenv ∧ dSafe dim off b env aenv) := hs
+          rw [hmz] at h0
+          obtain ⟨hoff, hj⟩ := h0
+          subst hoff
+          refine ⟨mzChan dim (q.eval env aenv),
+            by rw [hcell]; exact mz_toBaseCom' dim aenv env q, fun f => ?_⟩
+          rw [mzChan_pureOf dim _ (by omega) f, dSem_seq_isMz aenv env 0 hmz f, Nat.zero_add,
+            update_eq_funUpdate]
       | none =>
       cases hmx : isMx (Circ.seq a b) with
       | some q =>
           have hcell : Circ.seq a b = Circ.seq (Circ.H q) (Circ.mz q) := isMx_eq_some hmx
-          have hj : off + q.eval env aenv < dim := by
-            have h0 : (match isMz (Circ.seq a b) with
-                    | some r => off + r.eval env aenv < dim
+          have h0 : (match isMz (Circ.seq a b) with
+                  | some r => off = 0 ∧ off + r.eval env aenv < dim
+                  | none =>
+                    match isMx (Circ.seq a b) with
+                    | some r => off = 0 ∧ off + r.eval env aenv < dim
                     | none =>
-                      match isMx (Circ.seq a b) with
-                      | some r => off + r.eval env aenv < dim
-                      | none =>
-                        match isMxRz (Circ.seq a b) with
-                        | some (r, P) => off + r.eval env aenv < dim ∧ pSafe dim off P env aenv
-                        | none => dSafe dim off a env aenv ∧ dSafe dim off b env aenv) := hs
-            rw [hmz, hmx] at h0; exact h0
-          obtain ⟨C, hC, _⟩ := mxCell_channel_pureOf dim aenv env off q hj (fun _ => false)
-          refine ⟨C, by rw [hcell]; exact hC, fun f => ?_⟩
-          obtain ⟨C2, hC2, hv2⟩ := mxCell_channel_pureOf dim aenv env off q hj f
-          have hCC : C2 = C := by rw [hC2] at hC; exact Option.some.inj hC
-          rw [← hCC, hv2, dSem_seq_isMx aenv env off hmz hmx f, update_eq_funUpdate]
+                      match isMxRz (Circ.seq a b) with
+                      | some (r, P) =>
+                          off = 0 ∧ off + r.eval env aenv < dim ∧ pSafe dim off P env aenv
+                      | none => dSafe dim off a env aenv ∧ dSafe dim off b env aenv) := hs
+          rw [hmz, hmx] at h0
+          obtain ⟨hoff, hj⟩ := h0
+          subst hoff
+          refine ⟨mxChanX dim (q.eval env aenv),
+            by rw [hcell]; exact mxCell_toBaseCom dim aenv env q, fun f => ?_⟩
+          rw [mxChanX_pureOf dim _ (by omega) f, dSem_seq_isMx aenv env 0 hmz hmx f, Nat.zero_add,
+            update_eq_funUpdate]
       | none =>
       cases hmxrz : isMxRz (Circ.seq a b) with
       | some qP =>
           obtain ⟨q, P⟩ := qP
           have hcell : Circ.seq a b = mxRzCell q P := isMxRz_eq_some hmxrz
-          have hbits : off + q.eval env aenv < dim ∧ pSafe dim off P env aenv := by
-            have h0 : (match isMz (Circ.seq a b) with
-                    | some r => off + r.eval env aenv < dim
+          have h0 : (match isMz (Circ.seq a b) with
+                  | some r => off = 0 ∧ off + r.eval env aenv < dim
+                  | none =>
+                    match isMx (Circ.seq a b) with
+                    | some r => off = 0 ∧ off + r.eval env aenv < dim
                     | none =>
-                      match isMx (Circ.seq a b) with
-                      | some r => off + r.eval env aenv < dim
-                      | none =>
-                        match isMxRz (Circ.seq a b) with
-                        | some (r, R) => off + r.eval env aenv < dim ∧ pSafe dim off R env aenv
-                        | none => dSafe dim off a env aenv ∧ dSafe dim off b env aenv) := hs
-            rw [hmz, hmx, hmxrz] at h0; exact h0
+                      match isMxRz (Circ.seq a b) with
+                      | some (r, R) =>
+                          off = 0 ∧ off + r.eval env aenv < dim ∧ pSafe dim off R env aenv
+                      | none => dSafe dim off a env aenv ∧ dSafe dim off b env aenv) := hs
+          rw [hmz, hmx, hmxrz] at h0
+          obtain ⟨hoff, hbits⟩ := h0
+          subst hoff
           have ha : a = Circ.H q := by
             have h' : Circ.seq a b
                 = Circ.seq (Circ.H q)
@@ -1610,13 +1668,14 @@ theorem dFrag_channel_dSem (dim : Nat) (hd : 0 < dim) :
               hL | hR
             · exact hL
             · rw [ha] at hR; exact absurd hR.1 (by simp [dFrag])
+          have hq : q.eval env aenv < dim := by have := hbits.1; omega
           obtain ⟨C, hC, _⟩ :=
-            mxRzCell_channel_pureOf dim aenv env off q P hP hbits.1 hbits.2 (fun _ => false)
+            mxRzCell_channel_pureOf dim aenv env q P hP hq hbits.2 (fun _ => false)
           refine ⟨C, by rw [hcell]; exact hC, fun f => ?_⟩
-          obtain ⟨C2, hC2, hv2⟩ :=
-            mxRzCell_channel_pureOf dim aenv env off q P hP hbits.1 hbits.2 f
+          obtain ⟨C2, hC2, hv2⟩ := mxRzCell_channel_pureOf dim aenv env q P hP hq hbits.2 f
           have hCC : C2 = C := by rw [hC2] at hC; exact Option.some.inj hC
-          rw [← hCC, hv2, dSem_seq_isMxRz aenv env off hmz hmx hmxrz f, update_eq_funUpdate]
+          rw [← hCC, hv2, dSem_seq_isMxRz aenv env 0 hmz hmx hmxrz f, Nat.zero_add,
+            update_eq_funUpdate]
       | none =>
           have hab : dFrag a = true ∧ dFrag b = true := by
             have h : ((isMz (Circ.seq a b)).isSome || (isMx (Circ.seq a b)).isSome
@@ -1626,13 +1685,14 @@ theorem dFrag_channel_dSem (dim : Nat) (hd : 0 < dim) :
             simpa using h
           have hsab : dSafe dim off a env aenv ∧ dSafe dim off b env aenv := by
             have h0 : (match isMz (Circ.seq a b) with
-                    | some r => off + r.eval env aenv < dim
+                    | some r => off = 0 ∧ off + r.eval env aenv < dim
                     | none =>
                       match isMx (Circ.seq a b) with
-                      | some r => off + r.eval env aenv < dim
+                      | some r => off = 0 ∧ off + r.eval env aenv < dim
                       | none =>
                         match isMxRz (Circ.seq a b) with
-                        | some (r, R) => off + r.eval env aenv < dim ∧ pSafe dim off R env aenv
+                        | some (r, R) =>
+                            off = 0 ∧ off + r.eval env aenv < dim ∧ pSafe dim off R env aenv
                         | none => dSafe dim off a env aenv ∧ dSafe dim off b env aenv) := hs
             rw [hmz, hmx, hmxrz] at h0; exact h0
           obtain ⟨A, hA, hAv⟩ := iha hab.1 aenv env off hsab.1
@@ -1992,13 +2052,13 @@ theorem pSafe_dSafe (dim : Nat) : ∀ (c : Circ), dPhase c = true →
         | H _ => exact absurd hp'.1 (by simp [dPhase])
         | _ => rfl
       show (match isMz (Circ.seq a b) with
-            | some q => off + q.eval env aenv < dim
+            | some q => off = 0 ∧ off + q.eval env aenv < dim
             | none =>
               match isMx (Circ.seq a b) with
-              | some q => off + q.eval env aenv < dim
+              | some q => off = 0 ∧ off + q.eval env aenv < dim
               | none =>
                 match isMxRz (Circ.seq a b) with
-                | some (q, P) => off + q.eval env aenv < dim ∧ pSafe dim off P env aenv
+                | some (q, P) => off = 0 ∧ off + q.eval env aenv < dim ∧ pSafe dim off P env aenv
                 | none => dSafe dim off a env aenv ∧ dSafe dim off b env aenv)
       rw [hmz, hmx, hmxrz]
       exact ⟨iha hp'.1 aenv env off hsa, ihb hp'.2 aenv env off hsb⟩
@@ -2100,14 +2160,17 @@ theorem dFrag_mz (q : GExpr) : dFrag (Circ.mz q) = true := by
   rw [isMz_mz]
   rfl
 
-/-- ★★ The Z-basis cell's wire condition, packaged — the form a caller supplies. -/
-theorem dSafe_mz (dim off : Nat) (q : GExpr) (env : VarEnv) (aenv : ArrEnv)
+/-- ★★ The Z-basis cell's wire condition, packaged — the form a caller supplies.
+
+⚠ CLAIM RESTATED: `off = 0` is now part of the obligation, because the release aliases its record
+slot to its qubit and the lowering no longer shifts record slots (see `dSafe`'s docstring). -/
+theorem dSafe_mz (dim off : Nat) (q : GExpr) (env : VarEnv) (aenv : ArrEnv) (hoff : off = 0)
     (h : off + q.eval env aenv < dim) : dSafe dim off (Circ.mz q) env aenv := by
   show (match isMz (Circ.mz q) with
-        | some r => off + r.eval env aenv < dim
+        | some r => off = 0 ∧ off + r.eval env aenv < dim
         | none => _)
   rw [isMz_mz]
-  exact h
+  exact ⟨hoff, h⟩
 
 /-- POSITIVE: the X-basis release cell is in the fragment too, at ∀ wire expression. -/
 theorem dFrag_mx (q : GExpr) : dFrag (Circ.seq (Circ.H q) (Circ.mz q)) = true := by
@@ -2119,18 +2182,20 @@ theorem dFrag_mx (q : GExpr) : dFrag (Circ.seq (Circ.H q) (Circ.mz q)) = true :=
   rw [isMx_mx]
   rfl
 
-/-- ★★ The X-basis cell's wire condition, packaged. -/
-theorem dSafe_mx (dim off : Nat) (q : GExpr) (env : VarEnv) (aenv : ArrEnv)
+/-- ★★ The X-basis cell's wire condition, packaged.  ⚠ CLAIM RESTATED with `off = 0`; here the
+restriction is not merely a relabelling — at `off ≠ 0` the cell's output is a genuine MIXTURE (§6c
+note 2). -/
+theorem dSafe_mx (dim off : Nat) (q : GExpr) (env : VarEnv) (aenv : ArrEnv) (hoff : off = 0)
     (h : off + q.eval env aenv < dim) :
     dSafe dim off (Circ.seq (Circ.H q) (Circ.mz q)) env aenv := by
   show (match isMz (Circ.seq (Circ.H q) (Circ.mz q)) with
-        | some r => off + r.eval env aenv < dim
+        | some r => off = 0 ∧ off + r.eval env aenv < dim
         | none =>
           match isMx (Circ.seq (Circ.H q) (Circ.mz q)) with
-          | some r => off + r.eval env aenv < dim
+          | some r => off = 0 ∧ off + r.eval env aenv < dim
           | none => _)
   rw [show isMz (Circ.seq (Circ.H q) (Circ.mz q)) = none from rfl, isMx_mx]
-  exact h
+  exact ⟨hoff, h⟩
 
 /-- ★★★★★ POSITIVE: the paper's `mx_rz` cell is in the fragment, at ∀ wire expression and ∀ phase
 fixup.  This is the cell `mzPeep?` — hence `toEGate` — cannot see. -/
@@ -2143,21 +2208,21 @@ theorem dFrag_mxRz (q : GExpr) (P : Circ) (hP : dPhase P = true) :
   rw [isMz_none_of_mxRzCell, isMx_none_of_mxRzCell, isMxRz_mxRzCell]
   simp [hP]
 
-/-- ★★ …and its wire condition, packaged. -/
+/-- ★★ …and its wire condition, packaged.  ⚠ CLAIM RESTATED with `off = 0` (§6c note 2). -/
 theorem dSafe_mxRz (dim off : Nat) (q : GExpr) (P : Circ) (env : VarEnv) (aenv : ArrEnv)
-    (h : off + q.eval env aenv < dim) (hPs : pSafe dim off P env aenv) :
+    (hoff : off = 0) (h : off + q.eval env aenv < dim) (hPs : pSafe dim off P env aenv) :
     dSafe dim off (mxRzCell q P) env aenv := by
   show (match isMz (mxRzCell q P) with
-        | some r => off + r.eval env aenv < dim
+        | some r => off = 0 ∧ off + r.eval env aenv < dim
         | none =>
           match isMx (mxRzCell q P) with
-          | some r => off + r.eval env aenv < dim
+          | some r => off = 0 ∧ off + r.eval env aenv < dim
           | none =>
             match isMxRz (mxRzCell q P) with
-            | some (r, R) => off + r.eval env aenv < dim ∧ pSafe dim off R env aenv
+            | some (r, R) => off = 0 ∧ off + r.eval env aenv < dim ∧ pSafe dim off R env aenv
             | none => _)
   rw [isMz_none_of_mxRzCell, isMx_none_of_mxRzCell, isMxRz_mxRzCell]
-  exact ⟨h, hPs⟩
+  exact ⟨hoff, h, hPs⟩
 
 /-- ⚠★★★★★ NEGATIVE #1, ATTRIBUTABLE TO `isMz`'s NARROWNESS — and the sharpest control in this
 module.  A peephole whose classical slot DIFFERS from the measured wire passes `mzFragment`, because
@@ -2211,7 +2276,7 @@ theorem dFrag_refuses_cif_with_bad_body :
 theorem dSafe_cif_bounds_the_guard_wire :
     ¬ dSafe 4 0 (Circ.cif (GExpr.lit 5) (Circ.X (GExpr.lit 0))) [] [] := by
   rintro ⟨h, -⟩
-  have h5 : (0 : Nat) + 5 < 4 := h
+  have h5 : (5 : Nat) < 4 := h
   omega
 
 /-- ★★★ `Circ.Rz` IS IN THE FRAGMENT.  ⚠ CORRECTION to an earlier reading of this column: no
@@ -2267,27 +2332,49 @@ theorem demoGadget_dFrag : dFrag demoGadget = true := by
   rw [dFrag_mz]
   rfl
 
-/-- ⚠★★ The wire conditions hold at a real layout: band based at 8 inside 32 qubits. -/
-theorem demoGadget_dSafe : dSafe 32 0 demoGadget [("base", 8)] [] := by
-  show dSafe 32 (0 + 8) (Circ.seq (Circ.CX (GExpr.lit 0) (GExpr.lit 1))
+/-- ⚠★★★ **THE BAND IS AT 0, AND IT CANNOT BE ANYWHERE ELSE — THAT IS THE FINDING.**
+
+    This used to read `[("base", 8)]`, and it was true while `Circ.toBaseCom` DISCARDED the record
+    index: `Circ.mz q = measure q q ⨾ cif q (X q)` measured and re-measured the same shifted wire,
+    so the cell survived any placement.  The lowering now honours the record index and does NOT
+    shift it by `off` (matching `Circ.runAt`), so inside `embed 8` the cell measures QUBIT `8 + q`
+    and writes RECORD SLOT `q` — two different wires — and the release no longer closes.
+    `dSafe_mz`'s `hoff : off = 0` is exactly that restriction, and it is why the band moved.
+
+    ★ THE PLACED RELEASE IS `Circ.mzInto q rec`, whose channel holds at ∀ offset
+    (`CircMeasuredRailBridge.mzInto_channel_pureOf`): naming the record separately is what lets it
+    be placed.  `demoGadget_dSafe_refuses_a_placed_band` below pins the refusal, attributably. -/
+theorem demoGadget_dSafe : dSafe 32 0 demoGadget [("base", 0)] [] := by
+  show dSafe 32 (0 + 0) (Circ.seq (Circ.CX (GExpr.lit 0) (GExpr.lit 1))
       (Circ.forRange "k" (GExpr.lit 0) (GExpr.lit 3)
-        (Circ.mz (GExpr.mul (GExpr.lit 2) (GExpr.var "k"))))) [("base", 8)] []
+        (Circ.mz (GExpr.mul (GExpr.lit 2) (GExpr.var "k"))))) [("base", 0)] []
   refine ⟨?_, ?_, fun k hk => ?_⟩
-  · show 0 + 8 + 0 < 32 ∧ 0 + 8 + 1 < 32 ∧ (0 : Nat) ≠ 1
+  · show 0 + 0 + 0 < 32 ∧ 0 + 0 + 1 < 32 ∧ (0 : Nat) ≠ 1
     exact ⟨by omega, by omega, by omega⟩
   · omega
-  · refine dSafe_mz 32 (0 + 8) _ _ _ ?_
+  · refine dSafe_mz 32 (0 + 0) _ _ _ rfl ?_
     have hk3 : k < 3 := hk
-    show 0 + 8 + 2 * (0 + k) < 32
+    show 0 + 0 + 2 * (0 + k) < 32
     omega
+
+/-- ★★ **THE ATTRIBUTABLE REFUSAL.**  Same gadget, same device, band moved off zero — and the
+    obligation is now unsatisfiable, for the ONE reason above.  Without this the `base = 0` in
+    `demoGadget_dSafe` reads as an arbitrary choice rather than the only admissible one. -/
+theorem demoGadget_dSafe_refuses_a_placed_band :
+    ¬ dSafe 32 0 demoGadget [("base", 8)] [] := by
+  intro h
+  obtain ⟨-, -, hk⟩ := h
+  -- the loop cell's `dSafe` carries `off = 0` (`dSafe_mz`'s `hoff`), and here `off` is `0 + 8`
+  have h0 := (hk 0 (by simp [GExpr.eval])).1
+  simp [GExpr.eval] at h0
 
 /-- **★★★★ THE ENGINE, EXERCISED.**  A measured composite gadget's density channel, obtained from
 the general rule with no gadget-specific argument. -/
 theorem demoGadget_channel (f : Nat → Bool) :
-    ∃ C : BaseCom 32, demoGadget.toBaseCom [] 32 [("base", 8)] 0 = some C
-      ∧ c_eval C (pureOf 32 f) = pureOf 32 (dSem [] 0 demoGadget [("base", 8)] f) := by
+    ∃ C : BaseCom 32, demoGadget.toBaseCom [] 32 [("base", 0)] 0 = some C
+      ∧ c_eval C (pureOf 32 f) = pureOf 32 (dSem [] 0 demoGadget [("base", 0)] f) := by
   obtain ⟨C, hC, hv⟩ :=
-    dFrag_channel_dSem 32 (by omega) demoGadget demoGadget_dFrag [] [("base", 8)] 0
+    dFrag_channel_dSem 32 (by omega) demoGadget demoGadget_dFrag [] [("base", 0)] 0
       demoGadget_dSafe
   exact ⟨C, hC, hv f⟩
 
@@ -2308,7 +2395,7 @@ this obligation is FALSE at `i = 0`.  That is the branch a bad layout is caught 
 theorem demoMxRzGadget_dSafe : dSafe 32 0 demoMxRzGadget [] [] := by
   refine ⟨by omega, fun k hk => ?_⟩
   have hk3 : k < 3 := hk
-  refine dSafe_mxRz 32 0 _ _ _ _ ?_ ?_
+  refine dSafe_mxRz 32 0 _ _ _ _ rfl ?_ ?_
   · show 0 + (8 + k) < 32; omega
   · show 0 + 0 < 32 ∧ 0 + (1 + k) < 32 ∧ (0 : Nat) ≠ 1 + k
     exact ⟨by omega, by omega, by omega⟩

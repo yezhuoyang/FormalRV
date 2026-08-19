@@ -269,8 +269,11 @@ theorem toBaseCom_isSome_of_comReady_ctrlFree {dim : Nat} (aenv : ArrEnv) :
       intro h1 h2 env off
       obtain ⟨b', hb⟩ := Option.isSome_iff_exists.mp
         (ih (by simpa [Circ.comReady] using h1) (by simpa [ctrlFree] using h2) env off)
+      -- ⚠ 2026-08-18: the guard index is the RECORD index and is **NOT** shifted by `off`
+      -- (`GateLangLower.lean`'s `.cif` arm reads `c.eval env aenv`, matching `Circ.runAt`'s
+      -- `rd s.c (c.eval env aenv)`).  This `show` used to write `off + cq.eval env aenv`.
       show (match b.toBaseCom aenv dim env off with
-            | some b' => some (Com.meas (off + cq.eval env aenv) b' Com.cskip)
+            | some b' => some (Com.meas (cq.eval env aenv) b' Com.cskip)
             | none => none).isSome = true
       rw [hb]; rfl
   | embed o b ih =>
@@ -361,8 +364,11 @@ theorem lower_cif {c : GExpr} {b : Circ} {env : VarEnv} {off : Nat}
     (hb : (b.toBaseCom aenv dim env off).isSome = true) :
     ((Circ.cif c b).toBaseCom aenv dim env off).isSome = true := by
   obtain ⟨y, hy⟩ := Option.isSome_iff_exists.mp hb
+  -- ⚠ 2026-08-18: `c` is a RECORD index, not a qubit index, so it is NOT offset by `off`.
+  -- The lowering arm emits `Com.meas (c.eval env aenv) …`; this `show` used to write
+  -- `off + c.eval env aenv`.  Only the written-out term changed — the rule is the same rule.
   show (match b.toBaseCom aenv dim env off with
-        | some b' => some (Com.meas (off + c.eval env aenv) b' Com.cskip) | none => none).isSome = true
+        | some b' => some (Com.meas (c.eval env aenv) b' Com.cskip) | none => none).isSome = true
   rw [hy]; rfl
 
 /-- Register embedding — it is exactly a shift of the offset. -/

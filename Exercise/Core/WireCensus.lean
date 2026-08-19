@@ -73,7 +73,12 @@ def fv : GExpr → List String
   | .ifLt x y a b => fv x ++ fv y ++ fv a ++ fv b
 
 /-- Wire-position expressions of a body, EXCLUDING call arguments (handled by the fixpoint).
-    `Rz`'s angle index `k`, `measure`'s classical slot and `cif`'s condition are NOT wires. -/
+    `Rz`'s angle index `k`, `measure`'s classical slot and `cif`'s condition are NOT wires.
+
+    ⚠ 2026-08-18 — that exclusion is now LOAD-BEARING, not a de-duplication.  A record index is a
+    second index space: `Circ.runAt` reads it out of `s.c` (a qubit comes from `s.q`) and the
+    canonical lowering does NOT shift it by the `embed` offset, so it is not placed and not
+    `@map`-able.  Admitting it here would mix two index spaces inside one disjointness claim. -/
 def wireExprsLocal : Circ → List GExpr
   | .X q | .H q => [q]
   | .Rz q _ => [q]
@@ -313,22 +318,68 @@ sole non-affine expression is now owned by `unaryQROMSegCoh`.
 ⚠ `nonAffine`, `symStride`, `strided` and `const` are UNCHANGED — the repair is Clifford-only in the
 wire-expression census too, and the load-bearing "exactly one non-affine expression in the corpus"
 number did not move.
+
+★★★ THIRD MOVE, 2026-08-18 — **THE RECORD RAIL.  THE CENSUS SHRANK, AND IT SHRANK FOR THE RIGHT
+REASON.**  `GateLangLower` used to DISCARD `Circ.measure`'s record index (`.measure q _ ⇒
+Com.meas (off + q)`) and `cif c` RE-MEASURED wire `c`, so an outcome only survived while it sat on
+the qubit it came from — which is why `Circ.classicalOK` demanded the alias `q == c`.  The lowering
+now writes the outcome to the record slot for real (`Com.meas q (embedU (X c)) cskip`, records start
+at 0 so one write is an assignment), and `classicalOK` checks write-once + read-after-write instead.
+
+DOES THAT MEAN RECORD INDICES SHOULD NOW BE COUNTED AS WIRES?  **No — and the answer got STRONGER,
+not weaker.**  `wireExprsLocal` has always excluded `measure`'s slot and `cif`'s condition.  Under
+the aliased lowering that exclusion was merely a de-duplication (the slot WAS `q`, already counted).
+It is now load-bearing: a record index lives in a genuinely different index space — `Circ.runAt`
+reads `rd s.c` where a qubit reads `rd s.q`, and (deliberately) the lowering does NOT shift the
+record index by the `embed` offset `off` while it does shift the qubit.  So a record index is not a
+wire, is not placed by `@map`, and must NOT enter a census whose consumers (`Disjoint.lean`'s
+disjointness and `AP` non-negativity obligations) are statements about QUBIT indices.  Counting them
+would put two different index spaces into one disjointness claim.
+
+Two of the five programs therefore lost wire expressions, both from the same source — the
+copy-out `CX` that `Circ.mzRecord` needed only because the record could not be written directly:
+
+    OLD  `mzRecord q r`  = `measure q q ⨾ cif q (CX q r ⨾ X q)`  → measure.q, CX.a, CX.b, X.q = 4
+    NEW  `mzInto   q r`  = `measure q r ⨾ cif r (X q)`           → measure.q,             X.q = 2
+
+  · DJ and Grover inline that tail in the PROGRAM (`.prog` `measure i -> c[rec+i]`): −2 each.
+  · Shor calls `measurePhase`, so it loses −2 in the gadget body AND −1 more at the call site:
+    with the `CX(base+i, rec+i)` gone, `rec` occurs in NO wire position of `measurePhase`, so the
+    wire/value fixpoint demotes it to a VALUE parameter (`wireParams "measurePhase"` is now
+    `["base"]`, was `["base","rec"]`) and `walk` stops emitting a hit for the argument.  That is the
+    fixpoint doing its job: `rec` really is a record base now, not a wire base.  −3 total.
+  · MeasAdder and Lookup are UNCHANGED.  Their release cells (`measANDNRelease … s`, and Lookup's
+    `measure ancBase+(d-1) -> c[cb+(d-1)]`) moved only the record slot and the `cif` condition, and
+    the census never read either.  `scStage`'s real defect fix (it measured into its own wire while
+    its `cphaseC` rungs read `cb+j` that nothing wrote) likewise touches no wire position.
+
+    OLD → NEW      djH 11 → 9 · groverH 29 → 27 · shorH 117 → 114 · allH 271 → 264
+                   unit 166 → 160 · const 49 → 48
+                   maH 63 · lookupH 51 · nonAffine 1 · symStride 0 · strided 55 · subExprs 23 — all
+                   UNCHANGED, and the headline "exactly one non-affine wire expression" still holds.
 -/
 
 -- wire-expression totals
-#guard djH.length     == 11
-#guard groverH.length == 29
+--   ⚠ RE-MEASURED 2026-08-18 (record rail).  DJ 11→9, Grover 29→27, Shor 117→114.  See the
+--   "THIRD MOVE" note above: the deleted hits are the `CX(q, rec+i)` copy-out that `Circ.mzRecord`
+--   needed and `Circ.mzInto` does not, plus `measurePhase`'s `rec` argument, which is no longer a
+--   WIRE argument at all.  MeasAdder (63) and Lookup (51) did NOT move: their release cells changed
+--   only the record slot and the `cif` condition, and neither is a wire position.
+#guard djH.length     == 9
+#guard groverH.length == 27
 #guard maH.length     == 63
 #guard lookupH.length == 51
-#guard shorH.length   == 117
-#guard allH.length    == 271
+#guard shorH.length   == 114
+#guard allH.length    == 264
 
 -- ★ THE LOAD-BEARING NUMBER: exactly ONE wire expression in the whole corpus is not affine.
+--   ⚠ `nonAffine`, `symStride` and `strided` did NOT move across the record rail — the six lost
+--   `unit` hits and the one lost `const` hit are the whole delta.
 #guard count allH .nonAffine == 1
 #guard count allH .symStride == 0
 #guard count allH .strided   == 55
-#guard count allH .unit      == 166
-#guard count allH .const     == 49
+#guard count allH .unit      == 160   -- was 166: −2 DJ, −2 Grover, −2 Shor (the `mzInto` copy-out)
+#guard count allH .const     == 48    -- was 49:  −1, the dropped `measurePhase(…, rec)` argument
 
 -- and it belongs to Lookup alone
 #guard count djH .nonAffine     == 0

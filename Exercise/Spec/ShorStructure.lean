@@ -827,7 +827,7 @@ theorem measurePhase_defines :
     ∃ d : GadgetDef, shorGenv.find "measurePhase" = some d
       ∧ d.params = ["n","base","rec"]
       ∧ d.body = Circ.forRange "i" n0 (v "n")
-          (Circ.mzRecord ((v "base").add (v "i")) ((v "rec").add (v "i"))) :=
+          (Circ.mzInto ((v "base").add (v "i")) ((v "rec").add (v "i"))) :=
   ⟨_, rfl, rfl, rfl⟩
 
 /-- ⚠ **`measurePhase` IS OUTSIDE `GA` BY CONSTRUCTION** — it MEASURES, so `unitaryFrag` is
@@ -841,14 +841,18 @@ theorem measurePhase_elab_isGround (aenv : ArrEnv) (env : VarEnv) (f : Nat) (arg
   show isGround (elabAt shorGenv aenv (f + 5 + 1) env (Circ.call "measurePhase" args m)) = true
   rw [FormalRV.Lang.elab_call_idM shorGenv aenv (f + 5) env hfind args hm, hbody,
     show f + 5 = f+1+1+1+1+1 from rfl]
-  simp only [Circ.mzRecord, Circ.substE, FormalRV.Lang.elab_forRange, FormalRV.Lang.elab_seq,
-    FormalRV.Lang.elab_measure, FormalRV.Lang.elab_cif, FormalRV.Lang.elab_CX,
-    FormalRV.Lang.elab_X]
+  simp only [Circ.mzInto, Circ.substE, FormalRV.Lang.elab_forRange, FormalRV.Lang.elab_seq,
+    FormalRV.Lang.elab_measure, FormalRV.Lang.elab_cif, FormalRV.Lang.elab_X]
   refine FormalRV.Lang.isGround_unrollAsc (fun _ => ?_) _
   rfl
 
 /-- …and the second: the record band LOWERS.  One `Norm.lean` introduction rule per constructor —
-    `measure`, `cif`, `CX`, `X` — exactly DJ's `recordBand_elab_lowers`, at Shor's parameters. -/
+    `measure`, `cif`, `X` — exactly DJ's `recordBand_elab_lowers`, at Shor's parameters.
+
+    ★ The cell is `Circ.mzInto (base+i) (rec+i)` = `measure (base+i) (rec+i) ⨾ cif (rec+i)
+    (X (base+i))`, NOT the old `Circ.mzRecord`: the measurement now writes the record slot
+    itself, so the `CX` copy-out leg — and with it one `seq` level of both the elaboration and
+    the lowering chain — is gone. -/
 theorem measurePhase_elab_lowers {dim : Nat} (aenv : ArrEnv) (eenv lenv : VarEnv) (f : Nat)
     (args : List GExpr) (m : MapExpr) (hm : m.isId = true) (off : Nat) :
     ((elabAt shorGenv aenv (f + 6) eenv (Circ.call "measurePhase" args m)).toBaseCom
@@ -858,12 +862,11 @@ theorem measurePhase_elab_lowers {dim : Nat} (aenv : ArrEnv) (eenv lenv : VarEnv
     (Circ.call "measurePhase" args m)).toBaseCom aenv dim lenv off).isSome = true
   rw [FormalRV.Lang.elab_call_idM shorGenv aenv (f + 5) eenv hfind args hm, hbody,
     show f + 5 = f+1+1+1+1+1 from rfl]
-  simp only [Circ.mzRecord, Circ.substE, FormalRV.Lang.elab_forRange, FormalRV.Lang.elab_seq,
-    FormalRV.Lang.elab_measure, FormalRV.Lang.elab_cif, FormalRV.Lang.elab_CX,
-    FormalRV.Lang.elab_X]
+  simp only [Circ.mzInto, Circ.substE, FormalRV.Lang.elab_forRange, FormalRV.Lang.elab_seq,
+    FormalRV.Lang.elab_measure, FormalRV.Lang.elab_cif, FormalRV.Lang.elab_X]
   refine lower_unrollAsc aenv (fun _ => ?_) _
   exact lower_seq aenv (lower_measure aenv _ _ lenv off)
-    (lower_cif aenv (lower_seq aenv (lower_CX aenv _ _ lenv off) (lower_X aenv _ lenv off)))
+    (lower_cif aenv (lower_X aenv _ lenv off))
 
 /-! ════════════════════════════════════════════════════════════════════════════════════════════
 ## §3. THE PROGRAM — GROUNDNESS, THE LOWERING, AND THE TWO SLOTS -/

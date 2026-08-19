@@ -77,12 +77,41 @@ noncomputable def Circ.toBaseCom (aenv : ArrEnv) (dim : Nat) :
   | .Rz q k,    env, off =>
       some (Com.embedU
         (BaseUCom.Rz (-(Real.pi / (2 : ℝ) ^ (k.eval env aenv))) (off + q.eval env aenv)))
-  -- measure and record; the outcome is used by a later `cif` on the same wire
-  | .measure q _, env, off => some (Com.meas (off + q.eval env aenv) Com.cskip Com.cskip)
-  -- classical feedback: `meas c body cskip` runs `body` exactly when wire `c` reads 1
+  -- ★★★ MEASURE, AND ACTUALLY RECORD IT.  The second index is no longer discarded.
+  --
+  -- This arm used to read `| .measure q _, env, off => Com.meas (off + q) cskip cskip` — it
+  -- PATTERN-MATCHED THE RECORD INDEX AWAY, so the outcome was stored nowhere and a later `cif c`
+  -- could only recover it by RE-MEASURING the source qubit.  That is why `Circ.classicalOK`
+  -- demanded `q == c`: the alias was not a convention, it was the only way the value survived.
+  --
+  -- `Com` has no classical store (`c_eval` threads one density matrix), so the record lives on a
+  -- WIRE: measure the qubit and, on outcome 1, flip the record wire.  Same construction the
+  -- feed-forward rail uses (`CircBaseComFF`: `Com.meas j (embedU (X r)) cskip`), now on the
+  -- canonical one.  The record keeps holding the outcome after the source qubit is reset or
+  -- reused — exactly what the aliased form could not do.
+  --
+  -- ⚠⚠⚠ **THIS WRITES `r := r₀ XOR outcome`, NOT `r := outcome`, AND THE DIFFERENCE IS A
+  -- PRECONDITION AND A DISCIPLINE.**  `Com` has no way to CLEAR a wire, so:
+  --   (i)  RECORDS START AT |0>.  That is the contract, and it is what makes the XOR an
+  --        assignment.  It is a precondition on the INPUT STATE, not something this arm can
+  --        enforce — nothing in `toBaseCom` inspects the initial value of wire `c`.
+  --   (ii) A SLOT IS WRITTEN AT MOST ONCE.  A second `measure _ -> c[k]` would XOR the second
+  --        outcome onto the first and destroy both.  `Exercise/Parser.lean`'s `checkFile` REFUSES
+  --        a program that writes a slot twice, which is where (ii) is actually enforced.
+  -- Under (i) and (ii) the record holds the outcome, and a `cif` on it reads exactly that.
+  --
+  -- ⚠ THE RECORD INDEX IS **NOT** SHIFTED BY `off`.  `Circ.runAt` does not shift it either
+  -- (`rd s.c (c.eval env aenv)` against `rd s.q (off + …)`), so this is the arm-for-arm image of
+  -- the reference semantics rather than a second convention.  Measured: zero measurements sit
+  -- under an `embed` anywhere in the five programs or their gadget closure, so no existing term
+  -- changes meaning; the choice only binds programs written from here on.
+  | .measure q c, env, off =>
+      some (Com.meas (off + q.eval env aenv)
+              (Com.embedU (BaseUCom.X (c.eval env aenv))) Com.cskip)
+  -- classical feedback: `meas c body cskip` runs `body` exactly when RECORD `c` reads 1.
   | .cif c b,   env, off =>
       match b.toBaseCom aenv dim env off with
-      | some b' => some (Com.meas (off + c.eval env aenv) b' Com.cskip)
+      | some b' => some (Com.meas (c.eval env aenv) b' Com.cskip)
       | none    => none
   -- ★ CONTROLLED PHASE — this arm must precede the general `.ctrl` arm below.
   --

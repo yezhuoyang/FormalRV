@@ -16,11 +16,12 @@
                                `forRangeH` / `forRangeDown` occur ONLY where the grammar documents
                                them (Shor, 5 sites).  This is what stops the legacy dialect
                                creeping back in through a gadget body.
-    (5) MEASURE-SELF-RECORDS   every `measure q c` has `q = c` — by construction, because the
-                               grammar's `measure q` has nowhere to put a second index.  Pinned so
-                               the construction is not quietly widened later.  ⚠ This is NOT
-                               `Circ.classicalOK`: that one is `false` on a `.call` by design and
-                               so is uninformative on an un-instantiated parse.  See §5 below.
+    (5) ★★ THE RECORD DISCIPLINE  — REPLACES the old "measure-self-records" pin, which asserted
+                               `q = c` and was retired when the lowering started honouring the
+                               record index.  `checkFile` now enforces, per unit: each slot written
+                               AT MOST ONCE; no `when c[k]:` on a slot no `measure` wrote; and
+                               slots CONSECUTIVE IN TIME ORDER (first come, first serve).  All
+                               three are refusals, so they cannot pass silently.
 
   ══════════════════════════════════════════════════════════════════════════════════════════════
   ⚠⚠ THE STALENESS TRAP.  MEASURED, NOT ARGUED, AND STILL PRESENT UNDER `lake build`.
@@ -90,23 +91,17 @@ partial def census : Circ → LegacyCensus
 def fileCensus (f : ProgFile) : LegacyCensus :=
   (f.gadgets.map (fun d => census d.body)).foldl add (census f.prog)
 
-/-! ## §5's check — every measurement records into its OWN wire
+/-! ## §5 — THE ALIAS PIN IS GONE
 
-⚠ NOT `Circ.classicalOK`.  That one returns `false` on a `.call` **by design** ("callers must run
-this on the INSTANTIATED program", `GateLang.lean:991`), and a parsed `.prog` is deliberately NOT
-instantiated — its gadget calls are still calls.  Running `classicalOK` on it therefore reports
-`false` for every one of the five files, which says nothing about the measurements.
+`measuresSelfRecord` lived here and asserted `measure q c ⇒ q == c`.  It was true of every program
+because the GRAMMAR had nowhere to write the second index, and it was necessary because
+`Circ.toBaseCom` discarded that index — an outcome survived only on the qubit it came from.
 
-This is the same property, checked where it is meaningful: on the SITES, with `.call` skipped
-because every callee is itself a `gadget` block in the same file and is checked in its own right.
-That is a complete cover, not a hole — `Parser.checkFile` refuses a call to a gadget the file does
-not define. -/
-partial def measuresSelfRecord : Circ → Bool
-  | .measure q c          => q == c
-  | .seq a b | .ite _ a b => measuresSelfRecord a && measuresSelfRecord b
-  | .cif _ b | .ctrl _ b | .embed _ b => measuresSelfRecord b
-  | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => measuresSelfRecord b
-  | _                     => true
+Both facts changed on 2026-08-18.  The lowering records into the slot, so the alias is neither
+required nor desirable, and pinning it here would now FORBID the feature.  The replacement lives in
+`Parser.checkFile` and is a refusal rather than a report: write-once, read-after-write, and slots
+consecutive in time order.  A program that violates any of the three does not parse-and-check, so
+this module sees only programs that already satisfy them. -/
 
 /-! ## The checks, as a PURE function -/
 
@@ -137,17 +132,15 @@ private def checkSrc (file src : String) (expected : LegacyCensus)
         | some e => if sameDef d e then none else some d.name)
       let cen := fileCensus f
       let okCensus := cen == expected
-      let okClassical := measuresSelfRecord f.prog && f.gadgets.all (fun d => measuresSelfRecord d.body)
       let okPlace := rep.placed == expPlaced && rep.atIdentity == expId && rep.blocks == expBlocks
-      if okRT && bad.isEmpty && okCensus && okClassical && okPlace then
-        .ok s!"  ✓ {file}: round-trips · {f.gadgets.length} gadget(s) · {rep.decided} wire bound(s) decided, {rep.obligations.length} residual · placement {rep.placed} call-by-map / {rep.blocks} block-by-map / {rep.atIdentity} at-identity · measure-self-records · legacy {repr cen}"
+      if okRT && bad.isEmpty && okCensus && okPlace then
+        .ok s!"  ✓ {file}: round-trips · {f.gadgets.length} gadget(s) · {rep.decided} wire bound(s) decided, {rep.obligations.length} residual · placement {rep.placed} call-by-map / {rep.blocks} block-by-map / {rep.atIdentity} at-identity · legacy {repr cen}"
       else
         .error <| file ++ ":"
           ++ (if okRT then "" else " text round-trip FAILED;")
           ++ (if bad.isEmpty then "" else s!" GADGET definitions differ: {bad};")
           ++ (if okCensus then "" else
                 s!" LEGACY CENSUS MOVED — expected {repr expected}, got {repr cen};")
-          ++ (if okClassical then "" else " a `measure` records into a DIFFERENT wire;")
           ++ (if okPlace then "" else
                 s!" PLACEMENT LEDGER MOVED — expected {expPlaced}/{expBlocks}/{expId}, got                    {rep.placed}/{rep.blocks}/{rep.atIdentity};")
 
@@ -227,5 +220,45 @@ private def revSrc (callee : String) (extra : String) : String :=
   -- are caused by the callee's body and not by `uncompute` being rejected wholesale.
   expect "safe" "" "accepted"
   IO.println "═══ uncompute: 3 refusals + 1 accept ═══"
+
+/-! ## §7 ★★★ NEGATIVE CONTROLS FOR THE CLASSICAL REGISTER
+
+All five programs SATISFY the record discipline, so every clause of it is exercised only where it
+passes.  A clause seen only at a passing input is not a tested clause.  These four put each clause
+at an input where it must REFUSE, and one attributable accept shows the refusals come from the
+clause and not from the shape of the fixture. -/
+
+private def recSrc (body : String) : String :=
+  "params n
+qubits  n + 4
+records 4
+map id()(i) = i
+
+program:
+" ++ body
+
+
+#eval show IO Unit from do
+  let expect (why body verdict : String) : IO Unit := do
+    let got :=
+      match Exercise.Parser.parseFile (recSrc body) with
+      | .error e => "parse error"
+      | .ok f    => match Exercise.Parser.checkFile f with
+                    | .error _ => "REFUSED"
+                    | .ok _    => "accepted"
+    if got != verdict then
+      throw <| IO.userError s!"record control ({why}): expected {verdict}, got {got}"
+    IO.println s!"  ✓ {why} → {got}"
+  -- ★ THE ATTRIBUTABLE ACCEPT: one measurement into slot 0, read once.  Every case below
+  --   differs from this by ONE property, so each refusal is caused by that property alone.
+  expect "measure 0 -> c[0] ; when c[0]" "  measure 0 -> c[0]\n  when c[0]:\n    X(1)\n" "accepted"
+  -- WRITE-ONCE: a slot written twice would XOR the two outcomes together
+  expect "slot 0 written TWICE" "  measure 0 -> c[0]\n  measure 1 -> c[0]\n" "REFUSED"
+  -- READ-AFTER-WRITE: records start at 0, so this branch can never be taken
+  expect "when c[0] with no measure" "  when c[0]:\n    X(1)\n" "REFUSED"
+  -- FIRST COME, FIRST SERVE: slots must be consecutive in time order
+  expect "slots skip (0 then 2)" "  measure 0 -> c[0]\n  measure 1 -> c[2]\n" "REFUSED"
+  expect "slots descend (1 then 0)" "  measure 0 -> c[1]\n  measure 1 -> c[0]\n" "REFUSED"
+  IO.println "═══ records: 4 refusals + 1 accept ═══"
 
 end Exercise.ParserCheck

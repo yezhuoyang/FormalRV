@@ -48,9 +48,39 @@
 
   `shift_placed_lowers_at_shifted_offset`: a `shift o`-placed body lowers to the UNPLACED body's
   lowering at offset `off + o`.  On the canonical path, `toBaseCom`, no second rail — it is
-  `EmbedMap.place_toBaseCom` at `MapExpr.shift`, whose four side conditions are exactly the honest
+  `EmbedMap.place_toBaseCom` at `MapExpr.shift`, whose FIVE side conditions are exactly the honest
   cost: `MapTranslatesBy` (⚠ only TRANSLATIONS — a `table` map provably fails the class,
-  `translates_gen`), `EmbedsCaptureFree`, `CtrlArmStable`, and loop-binder independence of `o`.
+  `translates_gen`), `EmbedsCaptureFree`, `CtrlArmStable`, `RecordFree`, and loop-binder
+  independence of `o`.
+
+  ### ⚠⚠ `RecordFree` IS NEW (2026-08-18) AND THIS CLAIM IS STRICTLY WEAKER THAN IT WAS
+
+  The transport now covers the RECORD-FREE FRAGMENT ONLY.  Without that hypothesis the statement
+  is FALSE.  The cause is a DESIGN decision, not an omission.  `Shor/Program/GateLangLower.lean`
+  now honours `Circ.measure`'s record index, and it does so the way `Circ.runAt` always did:
+
+      .measure q c  ↦  Com.meas (off + q.eval …) (Com.embedU (BaseUCom.X (c.eval …))) Com.cskip
+      .cif c b      ↦  Com.meas (c.eval …) b' Com.cskip
+
+  — the QUBIT index is shifted by `off`; the RECORD index is **not**.  Records are ONE FLAT
+  NAMESPACE for the whole circuit (`Exercise/Parser.lean`'s `checkFile` allocates the slots
+  globally and a write is an XOR, so each slot is written at most once).  A gadget placed at a
+  different offset therefore keeps writing and reading the SAME slot BY DESIGN: a placement moves
+  where the gadget LIVES, not who owns its classical outcomes.
+
+  `Circ.place`, though, maps a `measure`'s and a `cif`'s record index exactly as it maps a wire.
+  So on a record-carrying body the two sides disagree by exactly `o`, and
+  `EmbedMap.canonical_rail_refutes_the_migration` is that disagreement compiled — `meas 5` against
+  `meas 0`, while the QUBIT (`X 6`) agrees on both sides, so this is a slot defect and not a
+  general breakage.  `EmbedMap.translation_fixes_a_record_only_if_zero` shows there is no
+  non-degenerate repair inside `MapTranslatesBy`: a translation fixes a slot only when it
+  translates by `0`.  Hence a HYPOTHESIS on the term, not a weakened conclusion.
+
+  `mzInto_is_outside_the_transport` below is the exercise suite's OWN readout cell,
+  `Circ.mzInto i r = measure i r ⨾ cif r (X i)`, failing `RecordFree` — the fragment barrier bites
+  on the shipped programs, not only on a synthetic witness.  ★ And
+  `placed_gadget_is_inside_the_transport` shows the gadget this file actually places, `andChain`,
+  IS record-free, so §1 and §3 remain about the same object.
 
   ⇒ **THE GADGET CONTRACT TRANSPORTS.**  `GroverMcz.andChain_basis_action` is already ∀-`off`
   (`c_eval C (pureOf dim f) = pureOf dim (andChainRun off anc m f)`), so composing it with the
@@ -63,6 +93,10 @@
   * The transport covers TRANSLATIONS only.  For a permutation / `pair` / `table` map there is no
     `toBaseCom` theorem yet — and those are exactly the maps `Circ.embed` could NOT already express,
     i.e. the ones the placement field was introduced for.
+  * The transport covers RECORD-FREE bodies only (above).  A gadget that measures into a record —
+    every `mzInto` release in DJ, Grover and Lookup — is outside it, and moving it inside needs a
+    conclusion that renames WIRES while FIXING slots.  `MapMapsBy` + `Com.renameWires` exist in
+    `EmbedIsAMap.lean` for exactly that; the theorem does not.
   * No SHIPPED program uses a non-identity placement, so this file exercises the feature but does
     not yet make the five Exercises depend on it.
   * `place` commuting with `elabAt` (so a placed CALL, not a placed BODY, composes directly with a
@@ -104,16 +138,40 @@ theorem place_refuses_a_prim :
     Circ.place (MapExpr.shift (.lit 3)) (Circ.prim "opaque" []) = none := by rfl
 
 -- §3  THE TRANSPORT: a shift-placed body lowers at a SHIFTED OFFSET.
+--
+-- ⚠⚠ STATEMENT CHANGED 2026-08-18 — `hrf : RecordFree b` ADDED, nothing else moved.  The claim as
+-- it stood (no `hrf`) is FALSE now that `GateLangLower.lean` honours the record index without
+-- shifting it: `Circ.place` moves a `measure`'s / `cif`'s slot by `o` and `toBaseCom` does not
+-- move it back, so a record-carrying `b` separates the two sides by exactly `o`
+-- (`EmbedMap.canonical_rail_refutes_the_migration`).  The claim is NOT deleted and NOT restated
+-- as something vacuous: it is the same equation on the record-free fragment, which is where a
+-- placement is a pure wire translation.  A placed measurement keeps its slot BY DESIGN — records
+-- are one flat namespace and the placement was never meant to renumber them.
 theorem shift_placed_lowers_at_shifted_offset {dim : Nat} (aenv : ArrEnv)
     (b c : Circ) (o : GExpr) (ho : idxVar ∉ o.freeVars [])
-    (hcf : EmbedsCaptureFree b) (hcs : CtrlArmStable b)
+    (hcf : EmbedsCaptureFree b) (hcs : CtrlArmStable b) (hrf : RecordFree b)
     (hloop : ∀ v ∈ Circ.loopBinders b, ∀ (k : Nat) (env : VarEnv),
       o.eval ((v, k) :: env) aenv = o.eval env aenv)
     (hp : Circ.place (MapExpr.shift o) b = some c) :
     ∀ (env : VarEnv) (off : Nat),
       c.toBaseCom aenv dim env off = b.toBaseCom aenv dim env (off + o.eval env aenv) :=
   place_toBaseCom aenv dim b (MapExpr.shift o) (fun env => o.eval env aenv) c
-    (shift_translates aenv o ho) hcf hcs hloop hp
+    (shift_translates aenv o ho) hcf hcs hrf hloop hp
+
+/-- ⚠ **THE NEW HYPOTHESIS BITES ON THE SHIPPED SUITE.**  `Circ.mzInto q r = measure q r ⨾ cif r
+    (X q)` is the release cell every Exercise program uses, and it is REJECTED by `RecordFree` at
+    both constructors.  So the transport above says nothing about a placed release — correctly, as
+    a placed release must keep slot `r`. -/
+theorem mzInto_is_outside_the_transport (q r : GExpr) : ¬ RecordFree (Circ.mzInto q r) := by
+  intro h; exact h.1.elim
+
+/-- ★ …and it does NOT bite on the gadget this file places.  At `n = 5` the elaborated `andChain`
+    body is a `CCX` followed by the UNROLLED loop `(skip ⨾ CCX) ⨾ CCX` — no `measure`, no `cif` —
+    so §1's object is inside §3's fragment and the two sections are about the same circuit.  The
+    nesting of the proof term is the unrolled shape, which is why it is written out. -/
+theorem placed_gadget_is_inside_the_transport :
+    RecordFree (elabAt groverGenv [] 20 [] callId) :=
+  ⟨trivial, ⟨⟨trivial, trivial⟩, trivial⟩⟩
 
 end Exercise.Spec.Placement
 
@@ -124,3 +182,5 @@ end Exercise.Spec.Placement
 #verify_clean Exercise.Spec.Placement.placed_call_is_ground
 #verify_clean Exercise.Spec.Placement.place_refuses_a_prim
 #verify_clean Exercise.Spec.Placement.shift_placed_lowers_at_shifted_offset
+#verify_clean Exercise.Spec.Placement.mzInto_is_outside_the_transport
+#verify_clean Exercise.Spec.Placement.placed_gadget_is_inside_the_transport

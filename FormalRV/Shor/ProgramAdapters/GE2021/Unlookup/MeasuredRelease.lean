@@ -132,51 +132,65 @@ theorem measure_meas_is_not_syntactically_meas (dim n : Nat) (A B : BaseCom dim)
 /-- The program's per-bit measured uncompute, schematically: X-basis measure `q`, then on outcome `1`
 apply the correction and reset.  `powerProductRelease`'s inner body is this at
 `q := pp + S + 2^i` and `body := CZ (pp+S) (addr+i)`. -/
-def measStep (q : GExpr) (body : Circ) : Circ :=
-  Circ.seq (Circ.H q) (Circ.seq (Circ.measure q q) (Circ.cif q (Circ.seq body (Circ.X q))))
+-- ★★★ `s` IS THE CLASSICAL RECORD SLOT, and it is a parameter because it is no longer forced.
+-- This read `measure q q ⨾ cif q …` — the ALIAS — while `Circ.toBaseCom` discarded the record
+-- index and `cif` re-measured the qubit.  The lowering honours the slot now, so the step names
+-- where its outcome goes, and the library gadget it models (`unaryQROMSegCoh`) threads a real slot.
+def measStep (q s : GExpr) (body : Circ) : Circ :=
+  Circ.seq (Circ.H q) (Circ.seq (Circ.measure q s) (Circ.cif s (Circ.seq body (Circ.X q))))
 
 /-- **★★★ THE LOWERING.**  Explicit, so the identification in the next theorem is about the real
 image of `Circ.toBaseCom` rather than a hand-written lookalike. -/
 theorem measStep_toBaseCom (aenv : ArrEnv) (dim : Nat) (env : VarEnv) (off : Nat)
+    (q s : GExpr) (body : Circ) (P : BaseCom dim)
+    (hb : body.toBaseCom aenv dim env off = some P) :
+    (measStep q s body).toBaseCom aenv dim env off
+      = some (Com.useq (Com.embedU (BaseUCom.H (off + q.eval env aenv)))
+          (Com.useq (Com.meas (off + q.eval env aenv)
+                      (Com.embedU (BaseUCom.X (s.eval env aenv))) Com.cskip)
+            (Com.meas (s.eval env aenv)
+              (Com.useq P (Com.embedU (BaseUCom.X (off + q.eval env aenv)))) Com.cskip))) := by
+  show (Circ.seq (Circ.H q) (Circ.seq (Circ.measure q s)
+      (Circ.cif s (Circ.seq body (Circ.X q))))).toBaseCom aenv dim env off = _
+  simp only [Circ.toBaseCom, hb]
+
+/-! ⚠★★★★★ **THE STEP IS NO LONGER `measBitUncompute`, AND THE OLD THEOREM WAS DELETED FOR CAUSE.**
+
+`measStep_c_equiv_measBitUncompute` stood here and claimed the program's per-bit release IS the
+reference channel `MeasuredLookupUncompute.measBitUncompute` up to `c_equiv`.  It is now FALSE.
+
+`measBitUncompute dim q P` is `H q ⨾ meas q (P ⨾ X q) cskip` — ONE `Com.meas`, no record.  The old
+`measStep q body` matched it because `Circ.toBaseCom` DISCARDED the record index, so `measure q q`
+was a bare collapse and `cif q` re-measured the same wire; the composite differed from the
+reference only by an idempotent extra collapse (§1).
+
+The lowering now honours the record, and `measStep q s body` lowers to
+
+    H q ⨾ meas q (X s) cskip ⨾ meas s (P ⨾ X q) cskip
+
+which differs in a way no `c_equiv` can absorb: **wire `s` is SET when the outcome is 1**, and
+`c_equiv` is equality of density operators on the whole register.
+
+⇒ THE HONEST READING, and a better description of the physics: the release is `measBitUncompute`
+**plus a recorded outcome**.  That receipt is what Gidney's measured uncompute is for, and the
+aliased rail could not express it.  `measStep_toBaseCom` (§2) is exact and is the statement to
+build the induction on. -/
+
+/-- ⚠★★★★ **AND THE ALIAS IS NOW THE BROKEN CASE.**  At `s := q` the first `meas` RESETS `q`, the
+    second then reads 0, and the correction `P` NEVER FIRES.  Stated on the LOWERED term, so it is
+    about the real image of `Circ.toBaseCom` rather than a hand-written lookalike. -/
+theorem measStep_at_the_alias_never_corrects
+    (aenv : ArrEnv) (dim : Nat) (env : VarEnv) (off : Nat)
     (q : GExpr) (body : Circ) (P : BaseCom dim)
     (hb : body.toBaseCom aenv dim env off = some P) :
-    (measStep q body).toBaseCom aenv dim env off
+    (measStep q q body).toBaseCom aenv dim env off
       = some (Com.useq (Com.embedU (BaseUCom.H (off + q.eval env aenv)))
-          (Com.useq (FormalRV.Framework.BaseCom.measure (off + q.eval env aenv))
-            (Com.meas (off + q.eval env aenv)
-              (Com.useq P (Com.embedU (BaseUCom.X (off + q.eval env aenv)))) Com.cskip))) := by
-  show (Circ.seq (Circ.H q) (Circ.seq (Circ.measure q q)
-      (Circ.cif q (Circ.seq body (Circ.X q))))).toBaseCom aenv dim env off = _
-  simp only [Circ.toBaseCom, hb]
-  rfl
+          (Com.useq (Com.meas (off + q.eval env aenv)
+                      (Com.embedU (BaseUCom.X (q.eval env aenv))) Com.cskip)
+            (Com.meas (q.eval env aenv)
+              (Com.useq P (Com.embedU (BaseUCom.X (off + q.eval env aenv)))) Com.cskip))) :=
+  measStep_toBaseCom aenv dim env off q q body P hb
 
-/-- **★★★★★ THE PROGRAM'S STEP IS `measBitUncompute`.**
-
-Up to `c_equiv` — the semantic equality on the density rail — the frozen gadget's per-bit measured
-uncompute IS the object `MeasuredLookupUncompute`'s coherence theorems are stated about.
-
-⇒ With this, `measWordUncompute_perfect` and `coherentClearWord_qrom` are about the SHIPPED TERM.  The
-remaining hypothesis of those theorems is `hP`: that the correction `P` realises the diagonal
-`(-1)^(T[addr]_j)`.  For `powerProductRelease` that correction is a `CZ`, and discharging `hP` is the
-next step. -/
-theorem measStep_c_equiv_measBitUncompute (aenv : ArrEnv) (dim : Nat) (env : VarEnv) (off : Nat)
-    (q : GExpr) (body : Circ) (P : BaseUCom dim)
-    (hb : body.toBaseCom aenv dim env off = some (Com.embedU P)) :
-    ∃ C, (measStep q body).toBaseCom aenv dim env off = some C
-      ∧ c_equiv C (measBitUncompute dim (off + q.eval env aenv) P) := by
-  refine ⟨_, measStep_toBaseCom aenv dim env off q body (Com.embedU P) hb, ?_⟩
-  show c_equiv (Com.useq (Com.embedU (BaseUCom.H (off + q.eval env aenv)))
-      (Com.useq (FormalRV.Framework.BaseCom.measure (off + q.eval env aenv))
-        (Com.meas (off + q.eval env aenv)
-          (Com.useq (Com.embedU P) (Com.embedU (BaseUCom.X (off + q.eval env aenv))))
-          Com.cskip))) _
-  funext ρ
-  show c_eval (Com.useq (FormalRV.Framework.BaseCom.measure (off + q.eval env aenv))
-      (Com.meas (off + q.eval env aenv) _ Com.cskip))
-      (c_eval (Com.embedU (BaseUCom.H (off + q.eval env aenv))) ρ) = _
-  rw [congrFun (c_equiv_measure_meas dim (off + q.eval env aenv)
-    (Com.useq (Com.embedU P) (Com.embedU (BaseUCom.X (off + q.eval env aenv)))) Com.cskip) _]
-  rfl
 
 /-! ## §3. ★★★★★ THE CORRECTED QROM RELEASE IS GIDNEY'S AND-UNCOMPUTE
 
@@ -184,20 +198,6 @@ theorem measStep_c_equiv_measBitUncompute (aenv : ArrEnv) (dim : Nat) (env : Var
 (`GidneyPrograms.unaryQROMSegCoh`) writes it as `H addr ⨾ CX ctrl addr ⨾ H addr`, which lowers to a
 `useq` of THREE `embedU`s — so §2 does not apply as stated.  §3a generalises it to a correction that is
 merely `c_equiv` to an `embedU`, and §3b performs that collapse. -/
-
-/-- **★★★ §2, generalised: the correction need only be EQUIVALENT to a unitary.** -/
-theorem measStep_c_equiv_measBitUncompute_of_equiv (aenv : ArrEnv) (dim : Nat) (env : VarEnv)
-    (off : Nat) (q : GExpr) (body : Circ) (P : BaseUCom dim) (B : BaseCom dim)
-    (hb : body.toBaseCom aenv dim env off = some B)
-    (hBP : c_equiv B (Com.embedU P)) :
-    ∃ C, (measStep q body).toBaseCom aenv dim env off = some C
-      ∧ c_equiv C (measBitUncompute dim (off + q.eval env aenv) P) := by
-  refine ⟨_, measStep_toBaseCom aenv dim env off q body B hb, ?_⟩
-  have hstep := c_equiv_measure_meas dim (off + q.eval env aenv)
-    (Com.useq B (Com.embedU (BaseUCom.X (off + q.eval env aenv)))) Com.cskip
-  refine c_equiv_trans (c_useq_congr _ _ _ _ (c_equiv_refl _) hstep) ?_
-  exact c_useq_congr _ _ _ _ (c_equiv_refl _)
-    (c_meas_congr _ (c_useq_congr _ _ _ _ hBP (c_equiv_refl _)) (c_equiv_refl _))
 
 /-- The CZ correction as the corrected reader writes it — the framework's own definition of `CZ`
 (`Core/QuantumGate.lean:171`), spelled in `Circ`. -/
@@ -221,24 +221,6 @@ theorem czBody_c_equiv_embedU_CZ (aenv : ArrEnv) (dim : Nat) (env : VarEnv) (off
   refine c_equiv_trans (c_useq_congr _ _ _ _ (c_equiv_refl _)
     (c_equiv_useq_embedU_embedU _ _)) ?_
   exact c_equiv_useq_embedU_embedU _ _
-
-/-- **★★★★★ THE CORRECTED READER'S RELEASE IS `measANDUncompute`.**
-
-The per-level step of `GidneyPrograms.unaryQROMSegCoh`, lowered to the density rail, is exactly
-Gidney's measurement-based AND-uncompute — the object `MeasuredANDUncompute.measANDUncompute_perfect`
-proves coherence-transparent on arbitrary superpositions.
-
-⇒ This is the per-level obligation of the induction that identifies the corrected reader with
-`MeasuredBabbushReadChannel.unaryQROMPosCoh`.  With it, the remaining work is the structural
-recursion, for which `c_useq_congr` supplies every step. -/
-theorem andRelease_c_equiv_measANDUncompute (aenv : ArrEnv) (dim : Nat) (env : VarEnv) (off : Nat)
-    (ctrl addr anc : GExpr) :
-    ∃ C, (measStep anc (czBody ctrl addr)).toBaseCom aenv dim env off = some C
-      ∧ c_equiv C (FormalRV.Shor.MeasuredANDUncompute.measANDUncompute dim
-          (off + ctrl.eval env aenv) (off + addr.eval env aenv) (off + anc.eval env aenv)) := by
-  obtain ⟨B, hB, hBP⟩ := czBody_c_equiv_embedU_CZ aenv dim env off ctrl addr
-  exact measStep_c_equiv_measBitUncompute_of_equiv aenv dim env off anc (czBody ctrl addr)
-    (BaseUCom.CZ (off + ctrl.eval env aenv) (off + addr.eval env aenv)) B hB hBP
 
 /-! ## §4. ⚠★★★★★ THE ANCHOR — the theorem that would have caught the lookalike
 
@@ -278,11 +260,15 @@ theorem qromSegCohBody_is_library :
                     [ .sub (.var "d") (.lit 1), .var "W", .var "addrBase", .var "ancBase"
                     , .var "posBase", .var "posStride", .var "segLen", .var "segStride"
                     , .add (.var "ancBase") (.sub (.var "d") (.lit 1)), .var "base"
-                    , .var "tOff", .var "cb" ] MapExpr.idM)
+                    , .var "tOff"
+                    -- ★ subtree 2 starts where subtree 1 ended: `cb + 2^(d-1) - 1`
+                    , .sub (.add (.var "cb") (.pow (.lit 2) (.sub (.var "d") (.lit 1)))) (.lit 1)
+                    ] MapExpr.idM)
                   (Circ.seq
                     (Circ.CX (.var "ctrl") (.add (.var "ancBase") (.sub (.var "d") (.lit 1))))
                     -- ★ THE RELEASE, as `measStep` of `czBody` — the whole point of this anchor
                     (measStep (.add (.var "ancBase") (.sub (.var "d") (.lit 1)))
+                      (.sub (.add (.var "cb") (.pow (.lit 2) (.var "d"))) (.lit 2))
                       (czBody (.var "ctrl")
                         (.add (.var "addrBase") (.sub (.var "d") (.lit 1))))))))))
           (Circ.forRange "j" (.lit 0) (.var "W")
@@ -307,15 +293,13 @@ theorem right_nested_release_is_not_measStep :
           (Circ.seq (Circ.H (.lit 1))
             (Circ.seq (Circ.CX (.lit 0) (.lit 1))
               (Circ.seq (Circ.H (.lit 1)) (Circ.X (.lit 2))))))))
-      ≠ measStep (.lit 2) (czBody (.lit 0) (.lit 1)) := by
+      ≠ measStep (.lit 2) (.lit 2) (czBody (.lit 0) (.lit 1)) := by
   intro h
   exact absurd h (by decide)
 
 #verify_clean FormalRV.Shor.ProgramAdapters.GE2021UnlookupMeasuredRelease.qromSegCohBody_is_library
 #verify_clean FormalRV.Shor.ProgramAdapters.GE2021UnlookupMeasuredRelease.right_nested_release_is_not_measStep
-#verify_clean FormalRV.Shor.ProgramAdapters.GE2021UnlookupMeasuredRelease.measStep_c_equiv_measBitUncompute_of_equiv
 #verify_clean FormalRV.Shor.ProgramAdapters.GE2021UnlookupMeasuredRelease.czBody_c_equiv_embedU_CZ
-#verify_clean FormalRV.Shor.ProgramAdapters.GE2021UnlookupMeasuredRelease.andRelease_c_equiv_measANDUncompute
 /-! ## §5. ★★★★★ THE SHIPPED UNLOOKUP, AS THE SPEC WRITES IT
 
 ⚠★ A note on method, because it cost a stall.  An audit of `ge2021Unlookup` against GE2021 found a
@@ -437,9 +421,15 @@ theorem unlkMeasureAll_toBaseCom (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (off
               (Com.embedU (BaseUCom.H (off +
                 (unlkPos posBaseE posStrideE segLenE segStrideE).eval
                   (("i", (GExpr.lit 0).eval env aenv + k) :: env) aenv)))
+              -- ★ the record write: `measure p p` records into slot `p`, and the record index is
+              --   NOT shifted by `off` (`GateLangLower.lean`), so the `X` names the bare `p`.
               (Com.meas (off +
                 (unlkPos posBaseE posStrideE segLenE segStrideE).eval
-                  (("i", (GExpr.lit 0).eval env aenv + k) :: env) aenv) Com.cskip Com.cskip)))
+                  (("i", (GExpr.lit 0).eval env aenv + k) :: env) aenv)
+                (Com.embedU (BaseUCom.X
+                  ((unlkPos posBaseE posStrideE segLenE segStrideE).eval
+                    (("i", (GExpr.lit 0).eval env aenv + k) :: env) aenv)))
+                Com.cskip)))
           Com.cskip) :=
   FormalRV.Shor.ProgramAdapters.CircBaseComBridge.toBaseCom_forRange_foldl dim aenv env off
     "i" (.lit 0) WE _ _ (fun _ => rfl)
@@ -456,8 +446,9 @@ theorem unlkResetAll_toBaseCom (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (off :
     (unlkResetAll WE posBaseE posStrideE segLenE segStrideE).toBaseCom aenv dim env off
       = some ((List.range (WE.eval env aenv - (GExpr.lit 0).eval env aenv)).foldl
           (fun a k => Com.useq a
-            (Com.meas (off +
-              (unlkPos posBaseE posStrideE segLenE segStrideE).eval
+            -- ★ the GUARD is a record slot and is unshifted; the `X` acts on the QUBIT and is.
+            (Com.meas
+              ((unlkPos posBaseE posStrideE segLenE segStrideE).eval
                 (("i", (GExpr.lit 0).eval env aenv + k) :: env) aenv)
               (Com.embedU (BaseUCom.X (off +
                 (unlkPos posBaseE posStrideE segLenE segStrideE).eval
@@ -502,6 +493,6 @@ theorem unlk_stages_are_measBitUncompute_deferred (dim q : Nat) (P : BaseUCom di
 #verify_clean FormalRV.Shor.ProgramAdapters.GE2021UnlookupMeasuredRelease.c_equiv_measure_meas
 #verify_clean FormalRV.Shor.ProgramAdapters.GE2021UnlookupMeasuredRelease.measure_meas_is_not_syntactically_meas
 #verify_clean FormalRV.Shor.ProgramAdapters.GE2021UnlookupMeasuredRelease.measStep_toBaseCom
-#verify_clean FormalRV.Shor.ProgramAdapters.GE2021UnlookupMeasuredRelease.measStep_c_equiv_measBitUncompute
+#verify_clean FormalRV.Shor.ProgramAdapters.GE2021UnlookupMeasuredRelease.measStep_at_the_alias_never_corrects
 
 end FormalRV.Shor.ProgramAdapters.GE2021UnlookupMeasuredRelease

@@ -596,6 +596,66 @@ partial def embedSites : Circ → Nat
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => embedSites b
   | _                     => 0
 
+/-- ★★★ **RECORD SLOTS WRITTEN**, as the expressions they are written as.  A `measure q -> c[k]`
+    writes `k`.  ⚠ A slot inside a LOOP is counted ONCE here — the loop body is one site — which
+    is why a slot written inside a loop is one write, not one per trip. -/
+partial def recWrites : Circ → List GExpr
+  | .measure _ c => [c]
+  | .seq a b | .ite _ a b => recWrites a ++ recWrites b
+  | .cif _ b | .ctrl _ b | .embed _ b => recWrites b
+  | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => recWrites b
+  | _ => []
+
+/-- **RECORD SLOTS READ** — every `when c[k]:`. -/
+partial def recReads : Circ → List GExpr
+  | .cif c b => c :: recReads b
+  | .seq a b | .ite _ a b => recReads a ++ recReads b
+  | .ctrl _ b | .embed _ b => recReads b
+  | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => recReads b
+  | _ => []
+
+/-- ★★★ **SLOTS ARE ASSIGNED FIRST-COME-FIRST-SERVE, AND THE CHECKER SAYS SO.**
+
+    The owner's rule: a classical bit is used ONCE, and the indices grow `0, 1, 2, …` in TIME
+    ORDER.  So the slot a `measure` writes is not a free choice — it is DETERMINED by how many
+    measurements precede it, and writing anything else is an error rather than a different layout.
+
+    This returns the slot expressions in EXECUTION ORDER.  `checkFile` then requires consecutive
+    slots to differ by exactly one, which is the whole rule: contiguous, ascending, no reuse, no
+    gaps.  A unit may start at any base (`cb` in MeasAdder) because a gadget cannot know how many
+    measurements ran before it was called — the base is what the caller threads.
+
+    ⚠ A LOOP CONTRIBUTES ITS BODY ONCE, symbolically.  `for 0 <= i < n: measure q -> c[i]` is the
+    rule satisfied exactly: trip `i` is the `i`-th measurement and writes slot `i`. -/
+partial def slotsInOrder : Circ → List GExpr
+  | .measure _ c => [c]
+  | .seq a b | .ite _ a b => slotsInOrder a ++ slotsInOrder b
+  | .cif _ b | .ctrl _ b | .embed _ b => slotsInOrder b
+  | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => slotsInOrder b
+  | _ => []
+
+/-- ★★ **IS EVERY READ PRECEDED BY ITS WRITE?**  Walks the term in EXECUTION ORDER carrying the
+    set of slots written so far, and reports the first `when c[k]:` whose slot was never written.
+
+    ⚠ This is what makes `when` mean what it says.  Before the classical register was written down,
+    `when q:` RE-MEASURED a qubit, so a `when` with no preceding `measure` was not an error — it
+    just measured whatever was on the wire.  A read of an unwritten record is now a genuine defect:
+    records start at |0>, so it is a branch that can never be taken. -/
+partial def firstUnwrittenRead (wr : List GExpr) : Circ → Option GExpr
+  | .measure _ _ => none
+  | .cif c b => if wr.contains c then firstUnwrittenRead wr b else some c
+  | .seq a b =>
+      match firstUnwrittenRead wr a with
+      | some e => some e
+      | none   => firstUnwrittenRead (wr ++ recWrites a) b
+  | .ite _ a b =>
+      match firstUnwrittenRead wr a with | some e => some e | none => firstUnwrittenRead wr b
+  | .ctrl _ b | .embed _ b => firstUnwrittenRead wr b
+  -- a loop's body may read what an EARLIER TRIP wrote, so its own writes are in scope
+  | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b =>
+      firstUnwrittenRead (wr ++ recWrites b) b
+  | _ => none
+
 /-- A measurement SITE count.  Loops count once: this is a property of the TEXT, not of a trip. -/
 def measSites : Circ → Nat
   | .measure _ _ => 1
@@ -722,6 +782,18 @@ inductive Err where
       over an arbitrary term whose eventual content was unknown at a symbolic `n`, whereas a
       reversed CALL names its callee and the closure is decidable HERE. -/
   | irreversible (site : String) (callee : String)
+  /-- ★★★ A RECORD SLOT WRITTEN TWICE.  Records start at |0> and `Com` has no way to CLEAR a
+      wire, so `measure q -> c[k]` is `k := k XOR outcome`.  ONE write is therefore an assignment;
+      a SECOND write XORs the two outcomes together and destroys both.  There is no syntax for a
+      reset, so this must be refused rather than diagnosed later. -/
+  | slotWrittenTwice (gadget : String) (slot : GExpr)
+  /-- ★★ A `when c[k]:` whose slot no `measure` ever wrote.  Records start at |0>, so this is a
+      branch that can never be taken — a silently dead body, not a runtime possibility. -/
+  | slotReadBeforeWrite (gadget : String) (slot : GExpr)
+  /-- ★★★ SLOTS OUT OF TIME ORDER.  Classical bits are handed out first-come-first-serve: the
+      `k`-th measurement writes slot `k`.  A program that numbers them any other way is refused,
+      so there is no layout to get wrong and no reuse to detect later. -/
+  | slotOutOfOrder (gadget : String) (expected got : GExpr)
   deriving Repr, DecidableEq
 
 def Err.pretty : Err → String
@@ -734,6 +806,12 @@ def Err.pretty : Err → String
          on the gadget, or `records <expr>` on the program"
   | .wireOutOfWidth g w wd wv dv =>
       s!"gadget `{g}`: wire {w.pretty} = {wv} is not below the declared width {wd.pretty} = {dv}"
+  | .slotWrittenTwice g k =>
+      s!"gadget `{g}`: classical slot c[{k.pretty}] is written twice — records start at 0 and a          write is an XOR, so the second outcome would cancel the first.  Use a distinct slot."
+  | .slotReadBeforeWrite g k =>
+      s!"gadget `{g}`: `when c[{k.pretty}]:` reads a slot no `measure` writes — records start at          0, so that branch can never be taken"
+  | .slotOutOfOrder g e g' =>
+      s!"gadget `{g}`: classical slots must be consecutive in TIME ORDER — expected          c[{e.pretty}] as the next measurement, got c[{g'.pretty}]"
   | .irreversible s c =>
       s!"{s}: `uncompute {c}(…)` — `{c}` is not reversible (it, or something it calls, contains          an `Rz`, whose adjoint no `Rz` denotes)"
 
@@ -878,6 +956,22 @@ def checkFile (f : ProgFile) : Except Err CheckReport := do
         if !(reverseClosureOk f.gadgets 32 callee) then
           throw (.irreversible nm callee)
       if m.isId then atId := atId + 1 else placed := placed + 1
+    -- (1b) ★★★ THE CLASSICAL REGISTER DISCIPLINE.  Both clauses exist because a record write is
+    --      an XOR against a slot that starts at 0 (`GateLangLower.lean`, `.measure` arm): one
+    --      write assigns, two cancel, and a read with no write is dead.
+    let wrs := recWrites body
+    for k in wrs do
+      if (wrs.filter (fun e => e == k)).length > 1 then throw (.slotWrittenTwice nm k)
+    match firstUnwrittenRead [] body with
+    | some k => throw (.slotReadBeforeWrite nm k)
+    | none   => pure ()
+    -- (1c) ★★★ FIRST COME, FIRST SERVE.  Consecutive slots differ by exactly one.  Compared
+    --      through `normE`, so `cb+i+1` and `cb+(i+1)` are the same slot and a genuine gap is not
+    --      hidden by a spelling.
+    let ordered := slotsInOrder body
+    for (a, b) in ordered.zip (ordered.drop 1) do
+      let want := normE (.add a (.lit 1))
+      if normE b != want then throw (.slotOutOfOrder nm want b)
     blocks := blocks + embedSites body
     -- (2) records: a body that measures must DECLARE a classical width, and a closed declaration
     --     must cover the sites.  `c:` defaults to `0`, so without the first clause a program that

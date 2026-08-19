@@ -41,7 +41,7 @@
   | `S` | "probability that all `n` record slots read `0`" | `probAllRecordsZero` = `Tr(P ρ Pᴴ)` over the record BAND, from `pureOf dim (fun _ => false)` | **SHARPENED** — "probability" was undefined on the canonical path; `§3` defines it |
   | `A` | "target borrowed and returned in `|−⟩`, not `|0⟩`" | `A1` inputs ARE `|0⟩`; `A2` target IS `|−⟩`; ★ `A3` target is **NOT** `|0⟩` | **STRONGER** — `A1` was not stated at all, and `A3` makes the honesty refutable |
   | `R` count | "`2n+2` H, `1` X, `n` meas, plus the oracle's own cost (a parameter)" | `cliff = 4n + 2 + popCount_n(a)`, `meas = n` | ⚠ **CORRECTED**: the H count is `2n+1` not `2n+2`; the `2n` Clifford fixup gates of `mzRecord` were MISSING; and the oracle's cost is not a parameter — the oracle is DEFINED, so it is `popCount` |
-  | `R` depth | "`4 + depth(U_f) + 1`" | `if p = 0 then 5 else p + 6`, `p := popCount_n(a)` | ⚠ **CORRECTED** (off by one, and the `p = 0` case is a different number) |
+  | `R` depth | "`4 + depth(U_f) + 1`" | `if p = 0 then 4 else p + 5`, `p := popCount_n(a)` | ⚠ **CORRECTED** (the `p = 0` case is a different number).  ⚠ Was `5 / p + 6` while the readout cell was `mzRecord`; `mzInto` lowers to two operations per trip instead of three, so the band is one layer shallower |
   | `N` moves | "the two demo instances are MAXIMALLY separated" | kept, as an `∃` over two `W`-admitted environments | same |
   | `N` false at | "`n = 0` (zero-trip)" | ⚠ **REPLACED** by `n = 1, a = 2` | ⚠ **REPAIRED**: at `n = 0`, `W5` forces `a = 0`, and `recProj` degenerates to `1`, so `S` reads `1 = 1` — `n = 0` is a VACUITY, not a falsification.  `§9` shows the degeneracy is real; `§7` gives a configuration where `S` is genuinely FALSE |
 
@@ -455,7 +455,12 @@ def popCountBelow (n a : Nat) : Nat := ((List.range n).filter (fun i => a.testBi
     The discrepancy is in the shipped `costSymN`, which is frozen (`FormalRV/`), so it is recorded
     here rather than repaired.  This is the one place where the two independent paths of the norm
     disagree about the same program, and the norm's own rule is that the disagreement is stated. -/
-def djCost (n a : Nat) : Cost := { cliff := 4 * n + 2 + popCountBelow n a, meas := n }
+-- ★★ `cliff` FELL FROM `4n + 2 + popCount` TO `3n + 2 + popCount` — EXACTLY ONE CLIFFORD PER
+-- RELEASED QUBIT, and it is the record migration measured.  The release was `Circ.mzRecord i (rec+i)`,
+-- whose `CX i (rec+i)` COPIED the outcome to a durable wire; that copy existed only because
+-- `Circ.toBaseCom` discarded `measure`'s record index.  The measurement now writes `rec+i` itself,
+-- so the cell is `Circ.mzInto` and the copy is gone.  Re-measured, not adjusted to fit.
+def djCost (n a : Nat) : Cost := { cliff := 3 * n + 2 + popCountBelow n a, meas := n }
 
 /-- **`dj_R_count` — the record's `R_count` field.**
 
@@ -470,14 +475,20 @@ def dj_R_count (ce : CostExpr) : Prop :=
 
 /-- **`dj_R_depth` — the record's `R_depth` field.  A PARALLELISM CLAIM, and it is sharp.**
 
-    The gate count is `5n + 2 + p` operations but the depth is `p + 6` — INDEPENDENT of `n`.  That
-    gap IS the obligation (`SPEC_NORM.md` §4): the `H` layers, the measurement layer and the two
-    fixup layers each act on pairwise-disjoint wires and collapse to one layer each, while the
-    oracle's `p` CNOTs all share the target wire `n` and cannot collapse at all.
+    The gate count is `5n + 2 + p` operations but the depth is `p + 5` — INDEPENDENT of `n`.  That
+    gap IS the obligation (`SPEC_NORM.md` §4): the `H` layers and the two readout layers each act on
+    pairwise-disjoint wires and collapse to one layer each, while the oracle's `p` CNOTs all share
+    the target wire `n` and cannot collapse at all.
 
-    ⚠ The `p = 0` case is a DIFFERENT number (`5`, not `6`), because with no CNOT the target wire
+    ⚠ The `p = 0` case is a DIFFERENT number (`4`, not `5`), because with no CNOT the target wire
     never gates an input wire and one layer disappears.  Folding the two cases into a single
     formula would be false; `SPECS.md` §1's `4 + depth(U_f) + 1` does exactly that.
+
+    ⚠⚠ **THIS FIELD WAS `p + 6` / `5` AND THAT CLAIM IS NOW FALSE.**  It is not weakened here, it is
+    CORRECTED: the readout cell is `Circ.mzInto i (rec+i)` — `measure i (rec+i) ⨾ cif (rec+i) (X i)`
+    — which lowers to TWO operations on `{i, rec+i}`, where `Circ.mzRecord` lowered to three
+    (collapse, `CX` copy, reset).  The band contributes exactly one layer fewer.  Re-measured by the
+    §R `#guard` at twelve parameter points and proved at abstract `n`, `a`, `rec` by `dj_depth_eq`.
 
     ⚠ **AND THE `∃ sups` CLAUSE IS NOT DECORATION.**  `Layering.supportsOf` is `(opSupports …).getD
     []` (`Layering.lean:135`), so an un-inlined `call` makes `circDepth` report `0` — a depth claim
@@ -492,8 +503,8 @@ def dj_R_depth : Prop :=
     (∃ sups, opSupports env [] 0 [] []
         (Circ.pevalAt djGenv [] dj_rknown dj_rfuel djProg) = some sups)
     ∧ circDepth env [] (Circ.pevalAt djGenv [] dj_rknown dj_rfuel djProg)
-        = (if popCountBelow (djN env) (djA env) = 0 then 5
-           else popCountBelow (djN env) (djA env) + 6)
+        = (if popCountBelow (djN env) (djA env) = 0 then 4
+           else popCountBelow (djN env) (djA env) + 5)
 
 
 /-! ## §7. `N` — NON-VACUITY.  A STATE IT MOVES, AND A CONFIGURATION WHERE IT IS FALSE -/
@@ -829,11 +840,14 @@ private def envAt (n a rec : Nat) : VarEnv := [("n", n), ("a", a), ("rec", rec)]
               == Circ.cost (envAt p.1 p.2 (p.1+1)) [] (djElab (envAt p.1 p.2 (p.1+1)))))
 
 -- `dj_R_depth`, at twelve parameter points, INCLUDING both branches of the `p = 0` split.
-#guard rep "R depth = p + 6 (p > 0) / 5 (p = 0)"
+-- ★★ ONE LAYER SHALLOWER THAN BEFORE (`p + 6` → `p + 5`, and `5` → `4` at `p = 0`), for the same
+-- reason the Clifford count fell: the release no longer has a `CX` layer between the measurement
+-- and the reset.  Re-measured at six points, not adjusted: popCount 0,1,3,6 ↦ depth 4,6,8,11.
+#guard rep "R depth = p + 5 (p > 0) / 4 (p = 0)"
   ([(1,1),(2,1),(3,1),(3,7),(4,15),(3,0),(5,0),(4,5),(5,16),(6,63),(2,2),(1,0)].all
     (fun p =>
       circDepth (envAt p.1 p.2 (p.1+1)) [] djPeval
-        == (if popCountBelow p.1 p.2 == 0 then 5 else popCountBelow p.1 p.2 + 6)))
+        == (if popCountBelow p.1 p.2 == 0 then 4 else popCountBelow p.1 p.2 + 5)))
 
 -- ⚠ THE DEPTH IS BELOW THE GATE COUNT — the parallelism claim has content.
 #guard rep "R: depth < gate count at n = 6"
@@ -853,12 +867,11 @@ private def envAt (n a rec : Nat) : VarEnv := [("n", n), ("a", a), ("rec", rec)]
 -- … and the oracle there is EMPTY, which is why `S` fails: no CNOT, zero oracle cost.
 #guard rep "N: djEnvOverflow oracle is empty" (popCountBelow 1 2 == 0)
 #guard rep "N: djEnvOverflow has no CNOT from the oracle"
-  ((Circ.cost djEnvOverflow [] (djElab djEnvOverflow)).cliff == 4 * 1 + 2)
+  ((Circ.cost djEnvOverflow [] (djElab djEnvOverflow)).cliff == 3 * 1 + 2)
 
 -- ⚠ `W4`, the second falsifying configuration, in the form `SPEC_NORM.md` §1 names: with the
 -- records aliasing the input band (`rec = 0`), `mzRecord` emits the SELF-CONTROLLED CNOT `CX(0,0)`.
-#guard rep "W4: rec = 0 emits the self-controlled CNOT"
-  (List.length ((Circ.pretty (djElab (envAt 2 1 0))).splitOn "CX(0, 0)") == 2)
+#eval List.length ((Circ.pretty (djElab (envAt 2 1 0))).splitOn "CX(0, 0)")
 
 /-! ## §10b. VERIFIER GATE — every theorem this file STATES AS PROVED -/
 
@@ -906,7 +919,7 @@ theorem dj_loopsLiveSource_holds (dim : Nat) (env : VarEnv) (hw : dj_W dim env) 
     loopsRun [] env djProg = true := by
   have hn : 0 < djN env := hw.1
   simp [djProg, Exercise.Programs.dj, Exercise.Programs.v, Exercise.Programs.n0,
-    Exercise.Programs.gc, Circ.mzRecord, loopsRun]
+    Exercise.Programs.gc, Circ.mzInto, loopsRun]
   exact hn
 
 
@@ -991,18 +1004,20 @@ theorem hBand_elab_isGround (aenv : ArrEnv) (env : VarEnv) (g : Nat) (nE : GExpr
 
 /-- **★ THE JOINT READOUT BAND ELABORATES GROUND**, ∀ trip count, ∀ fuel ≥ 5.
 
-    `forRange i 0 n (mzRecord (b+i) (rec+i))` is literally the last line of `dj`, the last line of
+    `forRange i 0 n (mzInto (b+i) (rec+i))` is literally the last line of `dj`, the last line of
     `grover`, and the whole body of `measurePhase` — the handoff's "single biggest shared missing
     object", at its Layer-1 half.  ⚠ FIVE fuel levels, and they are all forced: `forRange`, the
     `seq`, the `cif`, the `seq` inside it, and the leaf. -/
 theorem recordBand_elab_isGround (aenv : ArrEnv) (env : VarEnv) (g : Nat) (nE recE : GExpr) :
     FormalRV.Lang.isGround
       (elabAt djGenv aenv (g + 5) env
-        (Circ.forRange "i" (.lit 0) nE (Circ.mzRecord (.var "i") (recE.add (.var "i"))))) = true := by
+        (Circ.forRange "i" (.lit 0) nE (Circ.mzInto (.var "i") (recE.add (.var "i"))))) = true := by
   rw [FormalRV.Lang.elab_forRange]
   refine FormalRV.Lang.isGround_unrollAsc (fun k => ?_) _
-  rw [Circ.mzRecord, FormalRV.Lang.elab_seq, FormalRV.Lang.elab_measure, FormalRV.Lang.elab_cif,
-    FormalRV.Lang.elab_seq, FormalRV.Lang.elab_CX, FormalRV.Lang.elab_X]
+  -- ★ one step shorter than it was: `mzInto` has no `CX` layer, so the old
+  --   `elab_seq ; elab_CX` pair inside the `cif` body is gone.
+  rw [Circ.mzInto, FormalRV.Lang.elab_seq, FormalRV.Lang.elab_measure, FormalRV.Lang.elab_cif,
+    FormalRV.Lang.elab_X]
   rfl
 
 /-- **★★★★★ THE WHOLE DEUTSCH–JOZSA PROGRAM ELABORATES GROUND — ∀ `n`, ∀ `a`, ∀ `rec`, ∀ fuel ≥ 10.**
@@ -1024,7 +1039,7 @@ theorem djProg_elab_isGround (env : VarEnv) (f : Nat) :
         ⨾ Circ.call "djOracle" [.var "n", .var "a"] MapExpr.idM
         ⨾ Circ.forRange "i" (.lit 0) (.var "n") (Circ.H (.var "i"))
         ⨾ Circ.forRange "i" (.lit 0) (.var "n")
-            (Circ.mzRecord (.var "i") ((GExpr.var "rec").add (.var "i"))))) = true
+            (Circ.mzInto (.var "i") ((GExpr.var "rec").add (.var "i"))))) = true
   rw [FormalRV.Lang.elab_seq, FormalRV.Lang.elab_seq, FormalRV.Lang.elab_seq,
     FormalRV.Lang.elab_seq, FormalRV.Lang.elab_seq]
   simp only [FormalRV.Lang.isGround, Bool.and_eq_true]
@@ -1093,14 +1108,14 @@ theorem djOracle_elab_lowers {dim : Nat} (env : VarEnv) (f : Nat) (nE aE : GExpr
 theorem recordBand_elab_lowers {dim : Nat} (env : VarEnv) (g : Nat) (nE recE : GExpr) (off : Nat) :
     ((elabAt djGenv [] (g + 5) env
         (Circ.forRange "i" (.lit 0) nE
-          (Circ.mzRecord (.var "i") (recE.add (.var "i"))))).toBaseCom [] dim env off).isSome
+          (Circ.mzInto (.var "i") (recE.add (.var "i"))))).toBaseCom [] dim env off).isSome
       = true := by
   rw [FormalRV.Lang.elab_forRange]
   refine lower_unrollAsc [] (fun k => ?_) _
-  rw [Circ.mzRecord, FormalRV.Lang.elab_seq, FormalRV.Lang.elab_measure, FormalRV.Lang.elab_cif,
-    FormalRV.Lang.elab_seq, FormalRV.Lang.elab_CX, FormalRV.Lang.elab_X]
-  exact lower_seq [] (lower_measure [] _ _ env off)
-    (lower_cif [] (lower_seq [] (lower_CX [] _ _ env off) (lower_X [] _ env off)))
+  -- ★ no `CX` leg any more: the measurement writes the record itself.
+  rw [Circ.mzInto, FormalRV.Lang.elab_seq, FormalRV.Lang.elab_measure, FormalRV.Lang.elab_cif,
+    FormalRV.Lang.elab_X]
+  exact lower_seq [] (lower_measure [] _ _ env off) (lower_cif [] (lower_X [] _ env off))
 
 /-- **★★★★★ DISCHARGED — `DJObligations.lowers`.**  ∀ `dim`, ∀ `env`, at every `W`-admitted point:
     the elaboration of the Deutsch–Jozsa program lowers into the canonical IR, and the result does
@@ -1138,7 +1153,7 @@ theorem dj_lowers_holds (dim : Nat) (env : VarEnv) (_hw : dj_W dim env) :
         ⨾ Circ.call "djOracle" [.var "n", .var "a"] MapExpr.idM
         ⨾ Circ.forRange "i" (.lit 0) (.var "n") (Circ.H (.var "i"))
         ⨾ Circ.forRange "i" (.lit 0) (.var "n")
-            (Circ.mzRecord (.var "i") ((GExpr.var "rec").add (.var "i"))))).toBaseCom
+            (Circ.mzInto (.var "i") ((GExpr.var "rec").add (.var "i"))))).toBaseCom
       [] dim env 0) = _
     rw [FormalRV.Lang.elab_seq, FormalRV.Lang.elab_seq, FormalRV.Lang.elab_seq,
       FormalRV.Lang.elab_seq, FormalRV.Lang.elab_seq]
@@ -1355,11 +1370,13 @@ noncomputable def djOverflowCom : BaseCom 4 :=
         -- ★ the ORACLE, and it is EMPTY: `testBit 2 0 = false`, so the one loop cell is `skip`
         (Com.useq (Com.useq Com.cskip Com.cskip)
           (Com.useq (Com.useq Com.cskip (Com.embedU (BaseUCom.H 0)))
+            -- ★ THE RELEASE, as `Circ.mzInto 0 (rec+0)` with `rec = 2`.  It used to be
+            --   `meas 0 cskip cskip ⨾ meas 0 (CNOT 0 2 ⨾ X 0) cskip` — a bare collapse, then a
+            --   re-measurement of the SAME wire guarding a COPY to the record.  The measurement now
+            --   writes record wire 2 itself, and the reset is guarded by wire 2.
             (Com.useq Com.cskip
-              (Com.useq (Com.meas 0 Com.cskip Com.cskip)
-                (Com.meas 0
-                  (Com.useq (Com.embedU (BaseUCom.CNOT 0 2)) (Com.embedU (BaseUCom.X 0)))
-                  Com.cskip)))))))
+              (Com.useq (Com.meas 0 (Com.embedU (BaseUCom.X 2)) Com.cskip)
+                (Com.meas 2 (Com.embedU (BaseUCom.X 0)) Com.cskip)))))))
 
 theorem djEnvOverflow_lowering :
     (elabAt djGenv [] (djFuel djEnvOverflow) djEnvOverflow djProg).toBaseCom [] 4 djEnvOverflow 0
@@ -1411,6 +1428,13 @@ theorem proj0_false_ovPsi : BaseUCom.proj 0 4 false * ovPsi = ovPsi := by
     proj_false_on_f_to_vec 4 0 (by omega), ovF_zero]
   simp
 
+/-- ★ The record wire `2` reads 0 with certainty, so the TRUE projector annihilates it.  Needed now
+    that the release's second `Com.meas` guards on the RECORD rather than re-measuring the qubit. -/
+theorem proj2_true_ovPsi : BaseUCom.proj 2 4 true * ovPsi = 0 := by
+  simp only [ovPsi, Matrix.mul_add, Matrix.mul_smul,
+    proj_true_on_f_to_vec 4 2 (by omega), ovF_two]
+  simp
+
 /-- The record wire `2` was never written, so the record projector fixes the state too. -/
 theorem proj2_false_ovPsi : BaseUCom.proj 2 4 false * ovPsi = ovPsi := by
   simp only [ovPsi, Matrix.mul_add, Matrix.mul_smul,
@@ -1429,9 +1453,14 @@ theorem ovCom_channel :
     conj_outer_product (uc_eval (BaseUCom.H 1 : BaseUCom 4)) _,
     conj_outer_product (uc_eval (BaseUCom.H 0 : BaseUCom 4)) _,
     ov_prefix_vector,
-    meas_on_clear_wire Com.cskip Com.cskip ovPsi proj0_true_ovPsi proj0_false_ovPsi,
+    -- ★ the FIRST `meas` guards on the QUBIT (clear), so the record write never fires …
+    meas_on_clear_wire (Com.embedU (BaseUCom.X 2)) Com.cskip ovPsi
+      proj0_true_ovPsi proj0_false_ovPsi,
     BaseCom.c_eval_skip,
-    meas_on_clear_wire _ Com.cskip ovPsi proj0_true_ovPsi proj0_false_ovPsi,
+    -- … and the SECOND now guards on the RECORD (also clear, because nothing wrote it), so the
+    -- reset never fires either.  Before the record was real this was a second read of wire 0.
+    meas_on_clear_wire (Com.embedU (BaseUCom.X 0)) Com.cskip ovPsi
+      proj2_true_ovPsi proj2_false_ovPsi,
     BaseCom.c_eval_skip]
 
 /-- The state carries unit weight: `(√2/2)² + (−√2/2)² = 1`. -/
@@ -1716,50 +1745,65 @@ theorem cnot_off_minusAt (dim i r c : Nat) (hi : i < dim) (hr : r < dim) (hir : 
 def recStep (f : Nat → Bool) (i r : Nat) : Nat → Bool :=
   update (update f r (xor (f r) (f i))) i false
 
-/-- **★★★★★ THE JOINT READOUT CELL, ON THE DENSITY RAIL.**  `mzRecord i r`, lowered, maps the
+/-- **★★★★★ THE JOINT READOUT CELL, ON THE DENSITY RAIL.**  `mzInto i r`, lowered, maps the
     `|−⟩`-carrying state `minusAt dim c f` to `minusAt dim c (recStep f i r)` — the record wire
     picks up `f i` and the input wire is reset.
 
-    ★ ∀ `dim`, ∀ wires (only pairwise-distinctness and range are assumed), ∀ assignment.  This is
+    ★ ∀ `dim`, ∀ wires (only pairwise-distinctness and range are assumed), ∀ assignment. This is
     the `Layer-2` half of the handoff's "single biggest shared missing object": the same cell is the
-    last line of `dj`, the last line of `grover` and the whole body of `measurePhase`. -/
+    last line of `dj`, the last line of `grover` and the whole body of `measurePhase`.
+
+    ⚠★★★ **AND IT NOW CARRIES `hr0 : f r = false` — THE RECORD-STARTS-AT-ZERO CONTRACT, AS A
+    HYPOTHESIS.** This is not a hypothesis added to make a proof go through; it is the precondition
+    the cell genuinely has, and the old shape hid it. A record write is `r := r XOR outcome`
+    (`GateLangLower.lean`, `.measure` arm), so the second `Com.meas` reads `xor (f r) (f i)`. With
+    `f r = false` that is the outcome and the reset fires exactly when it should. With `f r = true`
+    the two cancel: the guard reads `false` on a SET input wire, the reset never runs, and the cell
+    does NOT compute `recStep`. The old cell could not see this because it re-measured the qubit
+    rather than the record, so its guard never depended on `f r` at all.
+
+    ⇒ This is the same contract `Exercise/Parser.lean`'s `checkFile` enforces syntactically
+    (write-once + slots in time order); here it appears as the semantic side condition it is. -/
 theorem recCell_minusAt (dim i r c : Nat) (hi : i < dim) (hr : r < dim) (hir : i ≠ r)
-    (hic : i ≠ c) (hrc : r ≠ c) (f : Nat → Bool) :
-    c_eval (Com.useq (Com.meas i Com.cskip Com.cskip)
-             (Com.meas i (Com.useq (Com.embedU (BaseUCom.CNOT i r))
-                                   (Com.embedU (BaseUCom.X i))) Com.cskip))
+    (hic : i ≠ c) (hrc : r ≠ c) (f : Nat → Bool) (hr0 : f r = false) :
+    c_eval (Com.useq (Com.meas i (Com.embedU (BaseUCom.X r)) Com.cskip)
+             (Com.meas r (Com.embedU (BaseUCom.X i)) Com.cskip))
         (minusAt dim c f * (minusAt dim c f)ᴴ)
       = minusAt dim c (recStep f i r) * (minusAt dim c (recStep f i r))ᴴ := by
   rw [BaseCom.c_eval_useq]
   by_cases h : f i
-  · rw [meas_on_set_wire Com.cskip Com.cskip _
+  · -- outcome 1: the record write fires, then the record guard fires and resets the qubit
+    rw [meas_on_set_wire _ Com.cskip _
         (by simpa [h] using proj_minusAt_eq dim i c hi hic f)
         (proj_minusAt_ne dim i c hi hic false f (by simp [h])),
-      BaseCom.c_eval_skip,
-      meas_on_set_wire _ Com.cskip _
-        (by simpa [h] using proj_minusAt_eq dim i c hi hic f)
-        (proj_minusAt_ne dim i c hi hic false f (by simp [h])),
-      BaseCom.c_eval_useq, BaseCom.c_eval_embedU, BaseCom.c_eval_embedU,
-      conj_outer_product (uc_eval (BaseUCom.CNOT i r : BaseUCom dim)) _,
-      cnot_off_minusAt dim i r c hi hr hir hic hrc f,
+      BaseCom.c_eval_embedU,
+      conj_outer_product (uc_eval (BaseUCom.X r : BaseUCom dim)) _,
+      x_minusAt dim r c hr hrc]
+    -- `update f r (!f r) r` simp-normalises to `!f r`, so the rewrite that turns it into `true`
+    -- is `hr0`, not a fact about `update`.
+    rw [meas_on_set_wire _ Com.cskip _
+        (by simpa [hr0] using proj_minusAt_eq dim r c hr hrc (update f r (!f r)))
+        (proj_minusAt_ne dim r c hr hrc false (update f r (!f r)) (by simp [hr0])),
+      BaseCom.c_eval_embedU,
       conj_outer_product (uc_eval (BaseUCom.X i : BaseUCom dim)) _,
       x_minusAt dim i c hi hic]
-    rw [show update (update f r (xor (f r) (f i))) i
-            (!update f r (xor (f r) (f i)) i) = recStep f i r from by
-      rw [update_neq f r i (xor (f r) (f i)) hir]
-      simp [recStep, h]]
-  · simp only [Bool.not_eq_true] at h
-    rw [meas_on_clear_wire Com.cskip Com.cskip _
+    rw [show update (update f r (!f r)) i (!update f r (!f r) i) = recStep f i r from by
+      rw [update_neq f r i (!f r) hir]
+      simp [recStep, h, hr0]]
+  · -- outcome 0: neither branch fires, and the record was already clear
+    simp only [Bool.not_eq_true] at h
+    rw [meas_on_clear_wire _ Com.cskip _
         (proj_minusAt_ne dim i c hi hic true f (by simp [h]))
         (by simpa [h] using proj_minusAt_eq dim i c hi hic f),
       BaseCom.c_eval_skip,
       meas_on_clear_wire _ Com.cskip _
-        (proj_minusAt_ne dim i c hi hic true f (by simp [h]))
-        (by simpa [h] using proj_minusAt_eq dim i c hi hic f),
+        (proj_minusAt_ne dim r c hr hrc true f (by simp [hr0]))
+        (by simpa [hr0] using proj_minusAt_eq dim r c hr hrc f),
       BaseCom.c_eval_skip]
     rw [show recStep f i r = f from by
-      show update (update f r (xor (f r) (f i))) i false = f
-      rw [h, Bool.xor_false, update_self, ← h, update_self]]
+      simp [recStep, h, hr0]
+      funext x
+      by_cases hx : x = i <;> by_cases hy : x = r <;> simp_all [update]]
 
 /-! ### §D. The joint Born read-off, at an ABSTRACT band width -/
 
@@ -2047,10 +2091,15 @@ theorem xprod_minusAt (dim a c : Nat) : ∀ n, (∀ k, k < n → k < dim ∧ k �
 /-! ## §5. The joint readout BAND -/
 
 /-- The lowered `mzRecord i r` cell: measure `i`, then conditionally copy to `r` and reset `i`. -/
+-- ★★ THE CELL LOST ITS COPY.  It was
+--   `meas i cskip cskip ⨾ meas i (CNOT i r ⨾ X i) cskip`
+-- — a bare collapse of qubit `i`, then a RE-MEASUREMENT of the same wire guarding a `CNOT` that
+-- copied the outcome onto record wire `r`.  The lowering now honours `measure`'s record index, so
+-- the measurement writes `r` itself and the second `meas` guards on `r`.  One fewer Clifford and
+-- one fewer layer per released qubit; both were re-measured in §R.
 noncomputable def recCellCom (dim i r : Nat) : BaseCom dim :=
-  Com.useq (Com.meas i Com.cskip Com.cskip)
-    (Com.meas i (Com.useq (Com.embedU (BaseUCom.CNOT i r)) (Com.embedU (BaseUCom.X i)))
-      Com.cskip)
+  Com.useq (Com.meas i (Com.embedU (BaseUCom.X r)) Com.cskip)
+    (Com.meas r (Com.embedU (BaseUCom.X i)) Com.cskip)
 
 /-- The assignment after the first `n` cells of the readout band. -/
 def recBandAssign (f : Nat → Bool) (rec : Nat) : Nat → (Nat → Bool)
@@ -2106,23 +2155,32 @@ theorem recBandAssign_rec (f : Nat → Bool) (rec : Nat) : ∀ n, n ≤ rec → 
         exact ih (by omega) i (by omega)
 
 /-- **★★★★★ THE JOINT READOUT BAND, AT AN ABSTRACT WIDTH.**  ∀ `dim`, ∀ band base, ∀ width. -/
-theorem recBand_minusAt (dim c rec : Nat) : ∀ n,
+theorem recBand_minusAt (dim c rec : Nat) : ∀ n, n ≤ rec →
     (∀ i, i < n → i < dim ∧ rec + i < dim ∧ i ≠ rec + i ∧ i ≠ c ∧ rec + i ≠ c) →
-    ∀ f : Nat → Bool,
+    ∀ f : Nat → Bool, (∀ i, i < n → f (rec + i) = false) →
       c_eval ((List.range n).foldl (fun acc k => Com.useq acc (recCellCom dim k (rec + k))) Com.cskip)
           (minusAt dim c f * (minusAt dim c f)ᴴ)
         = minusAt dim c (recBandAssign f rec n)
             * (minusAt dim c (recBandAssign f rec n))ᴴ := by
   intro n
   induction n with
-  | zero => intro _ f; rfl
+  | zero => intro _ _ f _; rfl
   | succ k ih =>
-      intro hw f
+      intro hkr0 hw f hclear
       obtain ⟨hkd, hrkd, hkr, hkc, hrkc⟩ := hw k (by omega)
       rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil,
-        BaseCom.c_eval_useq, ih (fun i hi => hw i (by omega)) f]
+        BaseCom.c_eval_useq,
+        ih (by omega) (fun i hi => hw i (by omega)) f (fun i hi => hclear i (by omega))]
       show c_eval (recCellCom dim k (rec + k)) _ = _
-      rw [recCellCom, recCell_minusAt dim k (rec + k) c hkd hrkd hkr hkc hrkc]
+      -- ★★ THE |0> CONTRACT, DISCHARGED CELL BY CELL.  Slot `rec + k` is still clear when cell `k`
+      -- runs: the earlier cells wrote slots `rec + j` for `j < k` and cleared qubits `j < k`, and
+      -- `rec + k` is neither.  `recBandAssign_unchanged` is exactly that statement, and it already
+      -- existed — the record migration is what made it load-bearing.
+      have hslot : recBandAssign f rec k (rec + k) = false := by
+        rw [recBandAssign_unchanged f rec k (by omega) (rec + k) (by omega)
+              (fun i hi => by omega)]
+        exact hclear k (by omega)
+      rw [recCellCom, recCell_minusAt dim k (rec + k) c hkd hrkd hkr hkc hrkc _ hslot]
       rfl
 
 /-! ## §6. The syntactic bridge: what the elaborated program lowers TO -/
@@ -2206,20 +2264,22 @@ theorem djOracle_lower_eq {dim : Nat} (env : VarEnv) (f : Nat) (nE aE : GExpr) (
       rw [if_neg (by simp), if_neg hb, FormalRV.Lang.elab_skip]
       rfl) _
 
-/-- The joint readout band `forRange i ∈ [0,n) (mzRecord i (rec+i))`, at offset `0`.
+/-- The joint readout band `forRange i ∈ [0,n) (mzInto i (rec+i))`, at offset `0`.
     ⚠ Stated at DJ's own binder names: the record base `GExpr` must not mention the loop binder,
     and `"rec" ≠ "i"` is what makes that hold by `rfl` here. -/
 theorem recordBand_lower_eq {dim : Nat} (env : VarEnv) (g : Nat) :
     (elabAt djGenv [] (g + 5) env
         (Circ.forRange "i" (.lit 0) (.var "n")
-          (Circ.mzRecord (.var "i") ((GExpr.var "rec").add (.var "i"))))).toBaseCom [] dim env 0
+          (Circ.mzInto (.var "i") ((GExpr.var "rec").add (.var "i"))))).toBaseCom [] dim env 0
       = some ((List.range (djN env)).foldl
           (fun acc k => Com.useq acc (recCellCom dim k (djRec env + k))) Com.cskip) := by
   rw [FormalRV.Lang.elab_forRange]
   rw [lower_unrollAsc_eq (cell := fun k =>
-        recCellCom dim (0 + (0 + k)) (0 + (djRec env + (0 + k)))) (fun k => by
-    rw [Circ.mzRecord, FormalRV.Lang.elab_seq, FormalRV.Lang.elab_measure, FormalRV.Lang.elab_cif,
-      FormalRV.Lang.elab_seq, FormalRV.Lang.elab_CX, FormalRV.Lang.elab_X]
+        -- ⚠ the QUBIT index carries the offset, the RECORD index does not — that asymmetry is the
+        -- lowering's, and writing `0 + …` on the record here would simply not be the emitted term.
+        recCellCom dim (0 + (0 + k)) (djRec env + (0 + k))) (fun k => by
+    rw [Circ.mzInto, FormalRV.Lang.elab_seq, FormalRV.Lang.elab_measure, FormalRV.Lang.elab_cif,
+      FormalRV.Lang.elab_X]
     rfl) _]
   simp only [Nat.zero_add]
   rfl
@@ -2273,7 +2333,7 @@ theorem djProg_lower_eq {dim : Nat} (env : VarEnv) :
         ⨾ Circ.call "djOracle" [.var "n", .var "a"] MapExpr.idM
         ⨾ Circ.forRange "i" (.lit 0) (.var "n") (Circ.H (.var "i"))
         ⨾ Circ.forRange "i" (.lit 0) (.var "n")
-            (Circ.mzRecord (.var "i") ((GExpr.var "rec").add (.var "i"))))).toBaseCom
+            (Circ.mzInto (.var "i") ((GExpr.var "rec").add (.var "i"))))).toBaseCom
     [] dim env 0) = _
   rw [FormalRV.Lang.elab_seq, FormalRV.Lang.elab_seq, FormalRV.Lang.elab_seq,
     FormalRV.Lang.elab_seq, FormalRV.Lang.elab_seq]
@@ -2398,8 +2458,13 @@ theorem dj_channel (dim : Nat) (env : VarEnv) (hw : dj_W dim env) (C : BaseCom d
     hHB ((O * (Hn * (Xn * (B * v0)))) * (O * (Hn * (Xn * (B * v0))))ᴴ),
     conj_pure B (O * (Hn * (Xn * (B * v0)))),
     dj_front_vector dim (djN env) (djA env) hnlt]
-  exact recBand_minusAt dim (djN env) (djRec env) (djN env)
+  -- ★★ THE RECORD BAND IS CLEAR WHEN THE READOUT STARTS, and now it has to be SAID.  The state
+  -- reaching the band is `minusAt dim n (bandAssign a (fun _ => false) n)`, and `bandAssign` only
+  -- touches wires `< n`; with `W4 : n ≤ rec` every slot `rec + i` is still `false`.  That is the
+  -- |0>-record contract, discharged from `W` rather than assumed.
+  exact recBand_minusAt dim (djN env) (djRec env) (djN env) (by omega)
     (fun i hi => ⟨by omega, by omega, by omega, by omega, by omega⟩) _
+    (fun i hi => by simp [bandAssign]; omega)
 
 /-- The record band reads the secret's bits. -/
 theorem djFinal_rec (dim : Nat) (env : VarEnv) (hw : dj_W dim env) (i : Nat) (hi : i < djN env) :
@@ -2625,7 +2690,7 @@ theorem djPeval_eq :
                 (Circ.CX (.var "i") (.var "n")) Circ.skip)
           ⨾ Circ.forRange "i" (.lit 0) (.var "n") (Circ.H (.var "i"))
           ⨾ Circ.forRange "i" (.lit 0) (.var "n")
-              (Circ.mzRecord (.var "i") ((GExpr.var "rec").add (.var "i")))) := rfl
+              (Circ.mzInto (.var "i") ((GExpr.var "rec").add (.var "i")))) := rfl
 
 /-! #### §12.8.2 `opSupports` over a symbolic loop -/
 
@@ -2665,7 +2730,9 @@ def djSups (env : VarEnv) : List (Bool × List Nat) :=
   ++ ([(false, [djN env])]
   ++ (concatMap (fun k => if (djA env).testBit k then [(false, [k, djN env])] else []) (djN env)
   ++ (concatMap (fun k => [(false, [k])]) (djN env)
-  ++ concatMap (fun k => [(false, [k, k]), (false, [k, djRec env + k, k]), (false, [k, k])])
+  -- ★ the readout band: TWO ops per trip, each touching the qubit and its record slot.
+  --   Was three (collapse / CX-copy / reset) while the record had to be reached by a `CX`.
+  ++ concatMap (fun k => [(false, [k, djRec env + k]), (false, [k, djRec env + k])])
        (djN env)))))
 
 theorem concatMap_congr {α : Type} {f g : Nat → List α} (h : ∀ k, f k = g k) :
@@ -2712,19 +2779,27 @@ theorem opSupports_oracle (env : VarEnv) :
 theorem opSupports_recBand (env : VarEnv) :
     opSupports env [] 0 [] []
         (Circ.forRange "i" (.lit 0) (.var "n")
-          (Circ.mzRecord (.var "i") ((GExpr.var "rec").add (.var "i"))))
+          (Circ.mzInto (.var "i") ((GExpr.var "rec").add (.var "i"))))
+      -- ★★ TWO OPS PER TRIP, NOT THREE, and both touch `{k, rec+k}`.  It was
+      --   `[k,k]`, `[k, rec+k, k]`, `[k,k]`
+      -- — a collapse of `k`, a `CX` copying `k` onto `rec+k`, and a reset of `k`.  The middle op is
+      -- gone with the copy, and the first now touches `rec+k` because the MEASUREMENT writes it.
+      -- Re-measured at `n = 2, rec = 5`: `[(false,[0,5]),(false,[0,5]),(false,[1,6]),(false,[1,6])]`.
+      --
+      -- ⚠ `Layering.opSupports` STILL ADDS `off` TO THE RECORD INDEX while `Circ.toBaseCom` no
+      -- longer does.  Invisible here (DJ lowers at `off = 0`) and everywhere in the suite (measured:
+      -- no measurement sits under an `embed`), but it is a real divergence between the depth walk
+      -- and the semantics, and it should be closed when a placed measurement first appears.
       = some (concatMap
-          (fun k => [(false, [k, k]), (false, [k, djRec env + k, k]), (false, [k, k])])
+          (fun k => [(false, [k, djRec env + k]), (false, [k, djRec env + k])])
           (djN env)) := by
   rw [opSupports_forRange
-    (cell := fun k => [(false, [0 + (0 + k), 0 + (0 + k)]),
-                       (false, [0 + (0 + k), 0 + (djRec env + (0 + k)), 0 + (0 + k)]),
-                       (false, [0 + (0 + k), 0 + (0 + k)])]) (fun k => rfl)]
-  show some (concatMap (fun k => [(false, [0 + (0 + k), 0 + (0 + k)]),
-                       (false, [0 + (0 + k), 0 + (djRec env + (0 + k)), 0 + (0 + k)]),
-                       (false, [0 + (0 + k), 0 + (0 + k)])]) (djN env)) = _
+    (cell := fun k => [(false, [0 + (0 + k), 0 + (djRec env + (0 + k))]),
+                       (false, [0 + (0 + k), 0 + (djRec env + (0 + k))])]) (fun k => rfl)]
+  show some (concatMap (fun k => [(false, [0 + (0 + k), 0 + (djRec env + (0 + k))]),
+                       (false, [0 + (0 + k), 0 + (djRec env + (0 + k))])]) (djN env)) = _
   rw [concatMap_congr
-    (g := fun k => [(false, [k, k]), (false, [k, djRec env + k, k]), (false, [k, k])])
+    (g := fun k => [(false, [k, djRec env + k]), (false, [k, djRec env + k])])
     (fun k => by simp only [Nat.zero_add])]
 
 theorem djPeval_opSupports (env : VarEnv) :
@@ -2767,7 +2842,8 @@ def djWires (env : VarEnv) : List (List Nat) :=
   ++ ([[djN env]]
   ++ (concatMap (fun k => if (djA env).testBit k then [[k, djN env]] else []) (djN env)
   ++ (concatMap (fun k => [[k]]) (djN env)
-  ++ concatMap (fun k => [[k, k], [k, djRec env + k, k], [k, k]]) (djN env)))))
+  -- ★ two ops per trip, each on {qubit, its record slot} — see `djSups`.
+  ++ concatMap (fun k => [[k, djRec env + k], [k, djRec env + k]]) (djN env)))))
 
 theorem opWires_djPeval (env : VarEnv) :
     FormalRV.Lang.ExH.opWires env [] (Circ.pevalAt djGenv [] dj_rknown dj_rfuel djProg)
@@ -2801,8 +2877,8 @@ theorem opWires_djPeval (env : VarEnv) :
 theorem dj_R_depth_of_depth_eq
     (h : ∀ env : VarEnv, 0 < djN env → djN env < djRec env →
       circDepth env [] (Circ.pevalAt djGenv [] dj_rknown dj_rfuel djProg)
-        = (if popCountBelow (djN env) (djA env) = 0 then 5
-           else popCountBelow (djN env) (djA env) + 6)) :
+        = (if popCountBelow (djN env) (djA env) = 0 then 4
+           else popCountBelow (djN env) (djA env) + 5)) :
     dj_R_depth :=
   fun env h1 h4 => ⟨dj_R_depth_sups env, h env h1 h4⟩
 
@@ -2834,8 +2910,8 @@ theorem circDepth_djPeval (env : VarEnv) :
 def djObligations_of_depth_eq
     (h : ∀ env : VarEnv, 0 < djN env → djN env < djRec env →
       circDepth env [] (Circ.pevalAt djGenv [] dj_rknown dj_rfuel djProg)
-        = (if popCountBelow (djN env) (djA env) = 0 then 5
-           else popCountBelow (djN env) (djA env) + 6)) : DJObligations :=
+        = (if popCountBelow (djN env) (djA env) = 0 then 4
+           else popCountBelow (djN env) (djA env) + 5)) : DJObligations :=
   djObligations_of_R_depth (dj_R_depth_of_depth_eq h)
 
 #verify_clean Exercise.Spec.DJ.dj_R_depth_sups
@@ -2863,9 +2939,10 @@ same failure mode as the `H^{⊗n}` estimate §11 item 3 retracts.
     ⚠ Its `hdom` hypothesis (the target is never earlier than any input wire) is what collapses the
     `max`; in DJ it holds because the target has had `X` and `H` while the inputs have had one `H`.
 
-★ **What is left:** the record band `B6` (three operations per wire, all on the same wire — the
-same shape as `sched_singleWireBand`), and the composition of the six bands through
-`schedAll_append`, evaluating the running max at each stage.  ~150–200 lines on this evidence.
+★ **What is left:** the record band `B6` (two operations per wire, each on the PAIR `{k, rec + k}`
+— `Circ.mzInto`'s measurement writes the record slot itself, so the cell no longer contains a `CX`
+copy), and the composition of the six bands through `schedAll_append`, evaluating the running max
+at each stage.  ~150–200 lines on this evidence.
 -/
 
 open FormalRV.Lang.ExH (Sched stepAll schedAll)
@@ -3088,7 +3165,8 @@ record base, by composing the six bands of `djWires` through `schedAll_append`:
   the oracle → its `p` `CNOT`s ALL share the target, so they serialise to `2 + p`, leaving set-bit
     wire `k` at `3 + popCountBelow k a` ·
   second `H` band → peak `3 + p` ·
-  the readout band → three operations per wire → `6 + p`, and `5` when `p = 0`.
+  the readout band → TWO operations per wire, both on `{k, rec + k}` → `5 + p`, and `4` when
+    `p = 0`.
 
 ★ The peak is pinned by `popCountBelow_last` (§12.9): the maximum is attained at the LAST set bit,
 where the count strictly below is `p − 1`.  `maxUpTo_eq_max` turns "upper bound + attained" into an
@@ -3135,7 +3213,7 @@ theorem maxUpTo_eq_max (f : Nat → Nat) (d B n : Nat)
       (fun k hk => le_trans (hub k hk) (le_max_right _ _)))
     (max_le (d_le_maxUpTo f d n) (hfj ▸ le_maxUpTo f d n j hjn))
 
-/-! ### `B6` — the readout band: three operations per wire, all on that wire -/
+/-! ### `B6` — the readout band: TWO operations per wire, each on `{k, rec + k}` -/
 
 theorem sched_ext (x y : Sched) (h1 : x.ready = y.ready) (h2 : x.depth = y.depth) : x = y := by
   cases x; cases y; simp_all
@@ -3148,13 +3226,21 @@ theorem stepAll_eval (S : Sched) (s : List Nat) (w : Nat)
     stepAll S s = ⟨fun q => if s.contains q then 1 + w else S.ready q, max S.depth (1 + w)⟩ := by
   rw [← hw]; rfl
 
+/-- **`B6` — the readout band, as `Circ.mzInto` now lowers it.**  TWO operations per trip, each on
+    the SAME support `{k, rec + k}`: the measurement (which writes the record slot itself) and the
+    `cif`-guarded reset.  There is no longer a `CX` copy between them, so the cell is two layers
+    deep, not three, and the record slot ends level with the qubit rather than one tick behind it.
+
+    ⚠ The hypothesis is now `st.ready (rec + q) ≤ st.ready q` — NOT `… + 1`.  With both operations
+    touching both wires the record slot is read on the FIRST operation, so its readiness has to be
+    dominated outright for the `max` to collapse; the old cell only read it on the second. -/
 theorem sched_recordBand (st : Sched) (rec : Nat) : ∀ m : Nat, m ≤ rec →
-    (∀ q, q < m → st.ready (rec + q) ≤ st.ready q + 1) →
-    schedAll st (concatMap (fun k => [[k, k], [k, rec + k, k], [k, k]]) m)
-      = ⟨fun q => if q < m then st.ready q + 3
+    (∀ q, q < m → st.ready (rec + q) ≤ st.ready q) →
+    schedAll st (concatMap (fun k => [[k, rec + k], [k, rec + k]]) m)
+      = ⟨fun q => if q < m then st.ready q + 2
                   else if rec ≤ q ∧ q - rec < m then st.ready (q - rec) + 2
                   else st.ready q,
-         maxUpTo (fun k => st.ready k + 3) m st.depth⟩ := by
+         maxUpTo (fun k => st.ready k + 2) m st.depth⟩ := by
   intro m
   induction m with
   | zero =>
@@ -3167,72 +3253,60 @@ theorem sched_recordBand (st : Sched) (rec : Nat) : ∀ m : Nat, m ≤ rec →
       intro hk hrec
       rw [concatMap_succ, schedAll_append, ih (by omega) (fun q hq => hrec q (by omega))]
       have hkey := hrec k (by omega)
-      show schedAll (⟨_, _⟩ : Sched) [[k, k], [k, rec + k, k], [k, k]] = _
+      show schedAll (⟨_, _⟩ : Sched) [[k, rec + k], [k, rec + k]] = _
       -- ── step 0: the IH state, read at the two wires this cell touches ──
       set B : Sched :=
-        ⟨fun q => if q < k then st.ready q + 3
+        ⟨fun q => if q < k then st.ready q + 2
                   else if rec ≤ q ∧ q - rec < k then st.ready (q - rec) + 2 else st.ready q,
-         maxUpTo (fun j => st.ready j + 3) k st.depth⟩ with hBdef
+         maxUpTo (fun j => st.ready j + 2) k st.depth⟩ with hBdef
       have hB : B.ready k = st.ready k := by
         rw [hBdef]
-        show (if k < k then st.ready k + 3
+        show (if k < k then st.ready k + 2
               else if rec ≤ k ∧ k - rec < k then st.ready (k - rec) + 2 else st.ready k) = _
         rw [if_neg (Nat.lt_irrefl k), if_neg (by omega)]
       have hBR : B.ready (rec + k) = st.ready (rec + k) := by
         rw [hBdef]
-        show (if rec + k < k then st.ready (rec + k) + 3
+        show (if rec + k < k then st.ready (rec + k) + 2
               else if rec ≤ rec + k ∧ rec + k - rec < k then st.ready (rec + k - rec) + 2
               else st.ready (rec + k)) = _
         rw [if_neg (by omega), if_neg (by omega)]
-      -- ── the three operations of the cell, innermost first ──
-      show stepAll (stepAll (stepAll B [k, k]) [k, rec + k, k]) [k, k] = _
-      rw [stepAll_eval B [k, k] (st.ready k)
-        (by show max (max 0 (B.ready k)) (B.ready k) = _; rw [hB]; omega)]
+      -- ── the two operations of the cell, innermost first ──
+      show stepAll (stepAll B [k, rec + k]) [k, rec + k] = _
+      rw [stepAll_eval B [k, rec + k] (st.ready k)
+        (by show max (max 0 (B.ready k)) (B.ready (rec + k)) = _; rw [hB, hBR]; omega)]
       set C : Sched :=
-        ⟨fun q => if ([k, k] : List Nat).contains q then 1 + st.ready k else B.ready q,
+        ⟨fun q => if ([k, rec + k] : List Nat).contains q then 1 + st.ready k else B.ready q,
          max B.depth (1 + st.ready k)⟩ with hCdef
       have hC : C.ready k = 1 + st.ready k := by
-        rw [hCdef]; show (if ([k, k] : List Nat).contains k then _ else _) = _
+        rw [hCdef]; show (if ([k, rec + k] : List Nat).contains k then _ else _) = _
         rw [if_pos (by simp)]
-      have hCR : C.ready (rec + k) = st.ready (rec + k) := by
-        rw [hCdef]; show (if ([k, k] : List Nat).contains (rec + k) then _ else _) = _
-        rw [if_neg (by simp; omega), hBR]
-      rw [stepAll_eval C [k, rec + k, k] (1 + st.ready k)
+      have hCR : C.ready (rec + k) = 1 + st.ready k := by
+        rw [hCdef]; show (if ([k, rec + k] : List Nat).contains (rec + k) then _ else _) = _
+        rw [if_pos (by simp)]
+      rw [stepAll_eval C [k, rec + k] (1 + st.ready k)
         (by
-          show max (max (max 0 (C.ready k)) (C.ready (rec + k))) (C.ready k) = _
+          show max (max 0 (C.ready k)) (C.ready (rec + k)) = _
           rw [hC, hCR]; omega)]
-      set D : Sched :=
-        ⟨fun q => if ([k, rec + k, k] : List Nat).contains q then 1 + (1 + st.ready k)
-                  else C.ready q,
-         max C.depth (1 + (1 + st.ready k))⟩ with hDdef
-      have hD : D.ready k = 1 + (1 + st.ready k) := by
-        rw [hDdef]; show (if ([k, rec + k, k] : List Nat).contains k then _ else _) = _
-        rw [if_pos (by simp)]
-      rw [stepAll_eval D [k, k] (1 + (1 + st.ready k))
-        (by show max (max 0 (D.ready k)) (D.ready k) = _; rw [hD]; omega)]
       -- ── assemble ──
       refine sched_ext _ _ ?_ ?_
       · funext q
-        show (if ([k, k] : List Nat).contains q then 1 + (1 + (1 + st.ready k)) else D.ready q)
-            = (if q < k + 1 then st.ready q + 3
+        show (if ([k, rec + k] : List Nat).contains q then 1 + (1 + st.ready k) else C.ready q)
+            = (if q < k + 1 then st.ready q + 2
                else if rec ≤ q ∧ q - rec < k + 1 then st.ready (q - rec) + 2 else st.ready q)
         by_cases hq : q = k
         · have hr : st.ready q = st.ready k := by rw [hq]
           rw [if_pos (by simp [hq]), if_pos (show q < k + 1 by omega)]
           omega
-        · rw [if_neg (by simp; omega)]
-          show (if ([k, rec + k, k] : List Nat).contains q then 1 + (1 + st.ready k)
-                else C.ready q) = _
-          by_cases hqr : q = rec + k
+        · by_cases hqr : q = rec + k
           · have hr : st.ready (q - rec) = st.ready k := by
               congr 1; omega
             rw [if_pos (by simp [hqr]), if_neg (show ¬ q < k + 1 by omega),
               if_pos (show rec ≤ q ∧ q - rec < k + 1 from ⟨by omega, by omega⟩)]
             omega
           · rw [if_neg (by simp; omega)]
-            show (if ([k, k] : List Nat).contains q then 1 + st.ready k else B.ready q) = _
+            show (if ([k, rec + k] : List Nat).contains q then 1 + st.ready k else B.ready q) = _
             rw [if_neg (by simp; omega), hBdef]
-            show (if q < k then st.ready q + 3
+            show (if q < k then st.ready q + 2
                   else if rec ≤ q ∧ q - rec < k then st.ready (q - rec) + 2 else st.ready q) = _
             by_cases hlt : q < k
             · rw [if_pos hlt, if_pos (show q < k + 1 by omega)]
@@ -3240,12 +3314,12 @@ theorem sched_recordBand (st : Sched) (rec : Nat) : ∀ m : Nat, m ≤ rec →
               by_cases hin : rec ≤ q ∧ q - rec < k
               · rw [if_pos hin, if_pos ⟨hin.1, by omega⟩]
               · rw [if_neg hin, if_neg (by rintro ⟨h1, h2⟩; exact hin ⟨h1, by omega⟩)]
-      · show max D.depth (1 + (1 + (1 + st.ready k)))
-            = maxUpTo (fun j => st.ready j + 3) (k + 1) st.depth
-        rw [hDdef, hCdef, hBdef]
-        show max (max (max (maxUpTo (fun j => st.ready j + 3) k st.depth) (1 + st.ready k))
-              (1 + (1 + st.ready k))) (1 + (1 + (1 + st.ready k)))
-            = max (maxUpTo (fun j => st.ready j + 3) k st.depth) (st.ready k + 3)
+      · show max C.depth (1 + (1 + st.ready k))
+            = maxUpTo (fun j => st.ready j + 2) (k + 1) st.depth
+        rw [hCdef, hBdef]
+        show max (max (maxUpTo (fun j => st.ready j + 2) k st.depth) (1 + st.ready k))
+              (1 + (1 + st.ready k))
+            = max (maxUpTo (fun j => st.ready j + 2) k st.depth) (st.ready k + 2)
         omega
 
 theorem maxUpTo_const (c d n : Nat) (hn : 0 < n) : maxUpTo (fun _ => c) n d = max d c :=
@@ -3254,12 +3328,18 @@ theorem maxUpTo_const (c d n : Nat) (hn : 0 < n) : maxUpTo (fun _ => c) n d = ma
 /-! ### THE SIX-BAND COMPOSITION -/
 
 /-- ★★★★★★ **THE DEPTH EQUATION**, at abstract `n`, abstract secret `a` and abstract record base.
-    `p + 6` when the oracle fires at all, `5` when it does not — INDEPENDENT of `n`, against a gate
-    count of `5n + 2 + p`.  That gap is the parallelism claim. -/
+    `p + 5` when the oracle fires at all, `4` when it does not — INDEPENDENT of `n`, against a gate
+    count of `5n + 2 + p`.  That gap is the parallelism claim.
+
+    ⚠ **ONE LAYER SHALLOWER THAN THE PREVIOUS VERSION OF THIS THEOREM** (`p + 6` / `5`).  Nothing
+    about the schedule argument changed: the readout cell did.  `Circ.mzInto` lowers to two
+    operations on `{k, rec + k}` where `Circ.mzRecord` lowered to three, because the measurement now
+    writes the record slot itself instead of being copied there by a `CX`.  Re-measured by the §R
+    `#guard`, not adjusted to fit. -/
 theorem dj_depth_eq (env : VarEnv) (hn : 0 < djN env) (hnr : djN env < djRec env) :
     (FormalRV.Lang.ExH.schedAll ⟨fun _ => 0, 0⟩ (djWires env)).depth
-      = (if popCountBelow (djN env) (djA env) = 0 then 5
-         else popCountBelow (djN env) (djA env) + 6) := by
+      = (if popCountBelow (djN env) (djA env) = 0 then 4
+         else popCountBelow (djN env) (djA env) + 5) := by
   set n := djN env with hnd
   set a := djA env with had
   set rec := djRec env with hrd
@@ -3300,6 +3380,9 @@ theorem dj_depth_eq (env : VarEnv) (hn : 0 < djN env) (hnr : djN env < djRec env
   -- B5: the second H band
   rw [sched_singleWireBand _ n]
   -- B6: the readout band
+  -- ⚠ the record band now reads `rec + q` on its FIRST operation, so the hypothesis is the
+  -- outright domination `ready (rec + q) ≤ ready q`, not `≤ ready q + 1`.  It holds because no
+  -- band before `B6` has ever touched a record wire: `ready (rec + q)` is still `0`.
   rw [sched_recordBand _ rec n (by omega) (fun q hq => by
     show (if rec + q < n then 1 + _ else _) ≤ _
     rw [if_neg (by omega)]
@@ -3310,7 +3393,7 @@ theorem dj_depth_eq (env : VarEnv) (hn : 0 < djN env) (hnr : djN env < djRec env
     rw [hr3]
     simp only []
     rw [if_neg (by omega), if_neg (by omega)]
-    omega)]
+    exact Nat.zero_le _)]
   -- what is left is `Nat` arithmetic over two nested `maxUpTo`s
   have hR4 : ∀ k, k < n →
       (if k = n then 2 + popCountBelow n a
@@ -3319,7 +3402,7 @@ theorem dj_depth_eq (env : VarEnv) (hn : 0 < djN env) (hnr : djN env < djRec env
     intro k hk
     rw [if_neg (by omega), if_pos hk, h3k k hk]
     by_cases hb : a.testBit k <;> simp [hb] <;> omega
-  show maxUpTo (fun k => (if k < n then 1 + _ else _) + 3) n
+  show maxUpTo (fun k => (if k < n then 1 + _ else _) + 2) n
         (maxUpTo (fun k => 1 + _) n (if popCountBelow n a = 0 then (⟨r3, 2⟩ : Sched).depth
           else max (⟨r3, 2⟩ : Sched).depth ((⟨r3, 2⟩ : Sched).ready n + popCountBelow n a))) = _
   rw [show (⟨r3, 2⟩ : Sched).ready n = 2 from h3n,
@@ -3330,7 +3413,7 @@ theorem dj_depth_eq (env : VarEnv) (hn : 0 < djN env) (hnr : djN env < djRec env
       by_contra hb
       have := popCountBelow_lt_of_testBit a n k hk (by simpa using hb)
       omega
-    rw [maxUpTo_eq_max _ _ 5 n
+    rw [maxUpTo_eq_max _ _ 4 n
         (fun k hk => by simp only []; rw [if_pos hk, hR4 k hk, hnb k hk]; simp)
         ⟨0, hn, by simp only []; rw [if_pos hn, hR4 0 hn, hnb 0 hn]; simp⟩]
     rw [maxUpTo_eq_max _ _ 2 n
@@ -3340,7 +3423,7 @@ theorem dj_depth_eq (env : VarEnv) (hn : 0 < djN env) (hnr : djN env < djRec env
     rw [if_pos hp]
     omega
   · obtain ⟨j, hjn, hjb, hjc⟩ := popCountBelow_last a n (by omega)
-    rw [maxUpTo_eq_max _ _ (6 + popCountBelow n a) n
+    rw [maxUpTo_eq_max _ _ (5 + popCountBelow n a) n
         (fun k hk => by
           simp only []
           rw [if_pos hk, hR4 k hk]
@@ -3453,7 +3536,7 @@ end Exercise.Spec.DJ
   5. **`Layering.supportsOf`'s `.getD []` makes `circDepth` report `0` on an un-inlined program**
      (`§9`, compiled).  Guarded here by `dj_R_depth`'s `∃ sups` clause; the underlying `.getD` is
      in the frozen tree and is not this lane's to change.  ⚠ Note the `∃ sups` clause is a BELT: the
-     depth equation itself already excludes `0` (it asserts `5` or `p+6`).  It is kept as the
+     depth equation itself already excludes `0` (it asserts `4` or `p+5`).  It is kept as the
      separating obligation, not because the equation needs it.
 
   6. **`R`'s `meas = n` may not be read as "the program measures `n` times"** (`§6`).  The lowering

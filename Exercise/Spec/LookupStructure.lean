@@ -39,12 +39,38 @@
   ## ★★★★★ 3. `N` IS CLOSED — `lookup_N_moves_holds`
 
   `lookupNmoves` was the LAST open half of `lookup_N` (`lookup_N_iff_moves`, `Lookup.lean` §10a).
-  It is now a theorem, routed through §10a-ter's `demoChannel_is_the_coherent_load` at the two
-  indicator amplitude vectors, plus `outcomeProb_pureOf` (the Born read-off on a basis state, which
-  the repo did not have).  ⇒ `lookup_N_holds : lookup_N`.  ⚠ `lookupNmoves` is a CLOSED proposition
-  — it names `demoTbl`, `dim = 4` and one layout — so this discharges the `N_moves_holds` field of
-  `LookupObligations d tbl` for EVERY `d` and EVERY `tbl`, which is a fact about how the field is
-  stated and not about the general program.
+  It is a theorem.  ⚠⚠ **AND ITS PROOF WAS REBUILT FROM SCRATCH ON 2026-08-18 — THE OLD ROUTE NO
+  LONGER EXISTS.**  It used to be one application of §10a-ter's `demoChannel_is_the_coherent_load`
+  at the two indicator amplitude vectors; that theorem was WITHDRAWN upstream (`Lookup.lean`
+  §10a-ter-bis) when `Circ.toBaseCom` began honouring `Circ.measure`'s record index.  The
+  replacement computes the channel: `demoPre_on_branch` (the reversible prefix at one address) then
+  `demoRelease_on_basis` (`H`, the RECORDING measurement, the guard) gives a TWO-BRANCH, half-weight
+  mixture, and `outcomeProb_add` / `outcomeProb_half` / `outcomeProb_pureOf` read wire `2` off it.
+  ⇒ `lookup_N_holds : lookup_N`, unchanged in content.  `N` survives a defect that kills `S` and `A`
+  for one reason only, and it is stated: the release touches wires `0`, `1` and `3`, and `N` reads
+  wire `2` (`demoOut_target_reads_the_table`).
+  ⚠ `lookupNmoves` is a CLOSED proposition — it names `demoTbl`, `dim = 4` and one layout — so this
+  discharges the `N_moves_holds` field of `LookupObligations d tbl` for EVERY `d` and EVERY `tbl`,
+  which is a fact about how the field is stated and not about the general program.
+
+  ## ⚠⚠⚠★★★★★★ 3-bis. AND THE SAME COMPUTATION REFUTES `S` AT THAT INDEX
+
+  The composed channel leaves the unary-iteration ancilla `|1⟩` in BOTH branches
+  (`demoRelease_leaves_the_ancilla_dirty`), because the `X`-correction fires off the RECORD slot and
+  `lookupEnv` pins `cb := 0`, which at the demo layout IS `addrBase`.  Three consequences, each
+  compiled:
+
+  * `demoCom_is_not_the_coherent_load` — the shipped lowering is not `pureOf (demoLoad 1)`.  This is
+    the honest negative replacement for the withdrawn pure-state `demoCom_on_branch`.
+  * `lookup_A_fails_at_demo : ¬ lookupA 1 demoTbl 4 demoEnv` — `A1` is FALSE.  ⚠ `lookup_A_at_demo`
+    STOOD HERE and asserted the opposite; it is withdrawn in place, with its refutation next to it.
+  * `lookupS_holds_is_refuted_at_demoTbl` — via item 4's `lookup_A_holds_of_S` and the inhabitation
+    `lookupW_is_inhabited`, the `S_holds` FIELD of `LookupObligations 1 demoTbl` is UNINHABITED.
+    ⇒ `lookupSpec_fourSlotsFilled 1 demoTbl` is a function that can never be applied.  This is
+    strictly stronger than `Lookup.lean`'s `lookup_S_stands_open`, which records only that the
+    positive half no longer exists.  ⚠ Nothing here says `S_holds` fails at every `(d, tbl)`; the
+    demo layout's record-band aliasing is what is refuted, and the repair is `Lookup.lean`
+    §10a-ter-bis's steps 1–2 (a record-band clause in `LookupW`, and a demo layout meeting it).
 
   ## ★★★★★ 4. `A` IS A COROLLARY OF `S`, ∀-PARAMETRICALLY — `lookupA_pointwise`
 
@@ -61,25 +87,64 @@
     that backwards is what the explicit `hrw` step in `loadAt_labels_inj` records.
 
   ⇒ `lookup_A_holds_of_S`: `A_holds` is DISCHARGED given `S_holds`.  ⚠ Read this correctly — it does
-  not prove `A`; it proves that `A` is not a second obligation.  `Lookup.lean`'s §5 says `A` earns
-  its own line "only because `S` is FALSE for this program"; `S` is no longer false, and this is the
-  compiled consequence.
+  not prove `A`; it proves that `A` is not a second obligation.
+  ⚠⚠ **AND ITS DIRECTION OF USE INVERTED ON 2026-08-18.**  This paragraph used to end *"`Lookup.lean`'s
+  §5 says `A` earns its own line only because `S` is FALSE for this program; `S` is no longer false,
+  and this is the compiled consequence"* — and `S` IS false again at the demo point, for a new
+  reason (the record band, not the Z-basis release).  So the implication is now run BACKWARDS:
+  item 3-bis refutes `A` at the demo point and reads off `¬ S_holds` there.  Same theorem, no
+  weakening; what changed is which end of it carries the evidence.
 
   ## ⚠ WHAT IS **NOT** HERE
 
-  * `S_holds` — still open in general; `lookup_S_holds_at_demo` is one configuration.  The
-    obstruction is unchanged and is SEMANTIC: §1's induction transports a SYNTACTIC predicate
-    (three `Bool` walks) through the recursion, and the same skeleton will not carry a CHANNEL
-    equation, because at `d ≥ 2` the release cells are INTERLEAVED with the reversible blocks and
-    the `demoPre ; release` split of §10a-ter does not exist.  The missing rule is the one
-    `CircPairRail`'s own "WHAT IS NOT HERE" names: a `dFrag` fold at pair strength.
+  * `S_holds` — open in general, and REFUTED at `(d, tbl) = (1, demoTbl)` (item 3-bis).  ⚠ This
+    entry used to read *"still open in general; `lookup_S_holds_at_demo` is one configuration"*,
+    naming a theorem that no longer exists.  TWO distinct obstructions are now owed, and conflating
+    them is the mistake to avoid:
+    (i) the WELL-FORMEDNESS one, which is the live blocker and is cheap — `LookupW` says nothing
+        about the record band and `cleanInput` does not put it in `|0⟩`, so the shipped demo layout
+        aliases the record onto the address wire (`Lookup.lean` §10a-ter-bis, steps 1–2).  Those
+        clauses live in `Exercise/Spec/Lookup.lean`, which this lane does not edit.
+    (ii) the SEMANTIC one, unchanged: §1's induction transports a SYNTACTIC predicate (three `Bool`
+        walks) through the recursion, and the same skeleton will not carry a CHANNEL equation,
+        because at `d ≥ 2` the release cells are INTERLEAVED with the reversible blocks and the
+        `demoPre ; release` split of §10a-ter does not exist.  The missing rule is the one
+        `CircPairRail`'s own "WHAT IS NOT HERE" names: a `dFrag` fold at pair strength.
+    ⚠ And the target of (ii) is now `lookupS_recorded` (`Lookup.lean` §4-bis), not `lookupS`: a
+    RECORDING release cannot meet a rank-one postcondition at all.
   * `R_holds` / `R_depth_holds` — untouched.  Both need the analogous induction over `Circ.pevalAt`
     / `Layering.opSupports`, plus a ∀-`W` identity for `tablePop`; neither is attempted here and
     neither should be read as close because §1 landed.
   * ⚠ A LEDGER CORRECTION: `Lookup.lean`'s `LookupObligations` docstring says the bundle is "EIGHT
     fields, not nine".  It has **SEVEN** (`lowers`, `loopsLive`, `S_holds`, `A_holds`, `R_holds`,
     `R_depth_holds`, `N_moves_holds`).  The `N_refuted` deletion was right; the arithmetic was not.
-    After this file THREE are owed, and `lookupSpec_fourSlotsFilled` is the slot-pin.
+    After this file THREE are owed, and `lookupSpec_fourSlotsFilled` is the slot-pin.  ⚠ "Owed" is
+    the wrong word for one of the three at `(1, demoTbl)`: `S_holds` there is not owed, it is
+    IMPOSSIBLE (item 3-bis).  The slot-pin is still the right object — it just cannot be applied at
+    that index until the record-band clause lands.
+
+  ## ⚠ WHAT MOVED ON 2026-08-18, IN ONE LIST
+
+  `Circ.toBaseCom` began honouring `Circ.measure`'s RECORD INDEX, and `Circ` keeps record slots and
+  qubit wires in ONE index space.  Everything below that touched the demo channel moved:
+
+  * `segNode` — the literalisation of `unaryQROMSegCoh`'s body.  The release now records into
+    `cb + 2^d − 2` (it used to be written as measuring into its own wire `ancBase + d − 1`), the
+    `cif` guards on that same slot, and the SECOND recursive call takes record base
+    `cb + 2^(d−1) − 1` (it used to take `cb`).  `segCoh_defines` is the `rfl` that caught it.
+    ⚠ **A DELTA WAS EXPECTED HERE AND IS NOT THERE.**  The record index changed the ARGUMENTS of
+    `measure`/`cif`/the second `call`, not the NODE COUNT, so §1's `6d + 8 + e` and
+    `lookupFuel = 6d + 10` are byte-for-byte what they were.  That is CHECKED — the induction
+    re-compiles at those exact numbers — and it is a SUFFICIENCY check only: the TIGHTNESS claim
+    (`Lookup.lean` §10b's measured minima `16, 22, 28`) was not re-measured by this lane.
+  * `demoCom_on_branch` — restated from a pure state to a two-branch mixture.
+  * `outVec_indicator` — DELETED (scaffolding for the withdrawn proof); replaced in role by
+    `demoCom_is_not_the_coherent_load`.
+  * `lookup_A_at_demo` — WITHDRAWN and refuted (`lookup_A_fails_at_demo`).
+  * NEW: `demoCorr_on_basis`, `demoGuard_on_basis`, `demoRelease_on_basis`, `demoPre_on_branch`,
+    `demoRelease_leaves_the_ancilla_dirty`, `demoCom_ancilla_false_slice_is_zero`,
+    `demoOut_target_reads_the_table`, `outcomeProb_add`, `outcomeProb_half`,
+    `lookupS_holds_is_refuted_at_demoTbl`.
 -/
 import Exercise.Spec.Lookup
 import FormalRV.Arithmetic.BitReverseVal
@@ -97,7 +162,7 @@ open FormalRV.Framework.BaseUCom (proj)
 open FormalRV.Lang (elabAt isGround isLitE unrollAsc unrollAsc_succ)
 open FormalRV.Shor.ProgramAdapters.CircBornRail (outcomeProb trace_pureOf)
 open FormalRV.Shor.ProgramAdapters.CircTwoRailBridge (pureOf)
-open FormalRV.Shor.MeasuredANDUncompute (conj_outer_product)
+open FormalRV.Shor.MeasuredANDUncompute (conj_outer_product smul_outer_product f_to_vec_CZ)
 open Exercise.Spec (comOps loopsRun ctrlFree)
 open Matrix
 
@@ -140,6 +205,13 @@ theorem OKb_ite {p : Prop} [Decidable p] {a b : Circ} (ha : OKb a = true) (hb : 
 
 /-! ## The gadget bodies, literalised -/
 
+/-- ⚠★★★ **RESTATED 2026-08-18 — THE RECORD BASE IS NOW PART OF THE BODY.**  This literalisation
+used to read `measure (nb+d-1) (nb+d-1)` and `cif (nb+d-1)` — the release measuring into ITS OWN
+WIRE — and it threaded the SAME `cb` into both recursive calls.  Neither was ever the gadget's text;
+both were artefacts of the lowering that discarded `Circ.measure`'s record index.  The shipped
+`GidneyPrograms.unaryQROMSegCoh` records into slot `cb + 2^d − 2` and gives its SECOND sub-call the
+record base `cb + 2^(d−1) − 1`, so the two subtrees own disjoint slot ranges.  `segCoh_defines`
+(`rfl`) is what pins this literalisation to the frozen gadget, and it is what caught the drift. -/
 def segNode (d W ab nb pb ps sl ss c b t cb : Nat) : Circ :=
   Circ.CCX (.lit c) (.add (.lit ab) (.sub (.lit d) (.lit 1)))
            (.add (.lit nb) (.sub (.lit d) (.lit 1)))
@@ -150,12 +222,13 @@ def segNode (d W ab nb pb ps sl ss c b t cb : Nat) : Circ :=
   ⨾ Circ.CX (.lit c) (.add (.lit nb) (.sub (.lit d) (.lit 1)))
   ⨾ Circ.call "unaryQROMSegCoh"
       [.sub (.lit d) (.lit 1), .lit W, .lit ab, .lit nb, .lit pb, .lit ps, .lit sl, .lit ss,
-       .add (.lit nb) (.sub (.lit d) (.lit 1)), .lit b, .lit t, .lit cb] MapExpr.idM
+       .add (.lit nb) (.sub (.lit d) (.lit 1)), .lit b, .lit t,
+       .sub (.add (.lit cb) (.pow (.lit 2) (.sub (.lit d) (.lit 1)))) (.lit 1)] MapExpr.idM
   ⨾ Circ.CX (.lit c) (.add (.lit nb) (.sub (.lit d) (.lit 1)))
   ⨾ Circ.H (.add (.lit nb) (.sub (.lit d) (.lit 1)))
   ⨾ Circ.measure (.add (.lit nb) (.sub (.lit d) (.lit 1)))
-                 (.add (.lit nb) (.sub (.lit d) (.lit 1)))
-  ⨾ Circ.cif (.add (.lit nb) (.sub (.lit d) (.lit 1)))
+                 (.sub (.add (.lit cb) (.pow (.lit 2) (.lit d))) (.lit 2))
+  ⨾ Circ.cif (.sub (.add (.lit cb) (.pow (.lit 2) (.lit d))) (.lit 2))
       ((Circ.H (.add (.lit ab) (.sub (.lit d) (.lit 1)))
         ⨾ Circ.CX (.lit c) (.add (.lit ab) (.sub (.lit d) (.lit 1)))
         ⨾ Circ.H (.add (.lit ab) (.sub (.lit d) (.lit 1))))
@@ -326,7 +399,9 @@ theorem segCall_OKb (aenv : ArrEnv) :
           (.lit (a3.eval env aenv)) (.lit (a4.eval env aenv)) (.lit (a5.eval env aenv))
           (.lit (a6.eval env aenv)) (.lit (a7.eval env aenv))
           (.add (.lit (a3.eval env aenv)) (.sub (.lit (d + 1)) (.lit 1)))
-          (.lit (a9.eval env aenv)) (.lit (a10.eval env aenv)) (.lit (a11.eval env aenv))
+          (.lit (a9.eval env aenv)) (.lit (a10.eval env aenv))
+          (.sub (.add (.lit (a11.eval env aenv)) (.pow (.lit 2) (.sub (.lit (d + 1)) (.lit 1))))
+            (.lit 1))
           (by simp [GExpr.eval])
         rw [show 6 * d + e + 8 = 6 * d + 8 + e from by omega]
         exact hI
@@ -497,31 +572,230 @@ private theorem inVec_indicator (k : Nat) (hk : k < 2) :
   rw [show (2:Nat) ^ 1 = 1 + 1 from rfl, Finset.sum_range_succ, Finset.sum_range_one]
   interval_cases k <;> simp [demoIn]
 
-private theorem outVec_indicator (k : Nat) (hk : k < 2) :
-    outVec demoTbl 4 1 1 0 2 1 3 (fun j => if j = k then (1:ℂ) else 0) (fun _ => false)
-      = f_to_vec 4 (demoLoad k) := by
-  show ∑ j ∈ Finset.range (2 ^ 1),
-      (if j = k then (1:ℂ) else 0) • f_to_vec 4 (loadAt demoTbl 1 1 0 2 1 3 j (fun _ => false)) = _
-  rw [show (2:Nat) ^ 1 = 1 + 1 from rfl, Finset.sum_range_succ, Finset.sum_range_one]
-  interval_cases k <;> simp [demoLoad]
+-- ⚠ `outVec_indicator` (`outVec … = f_to_vec 4 (demoLoad k)`) STOOD HERE and is DELETED, not
+-- withdrawn: it was true, and it was scaffolding for the one proof that used it — the withdrawn
+-- pure-state `demoCom_on_branch`.  What it existed to say is now said directly, and negatively, by
+-- `demoCom_is_not_the_coherent_load` below.
 
-/-- ★★★ **PROVED — THE SHIPPED LOWERING SENDS EACH ADDRESS BRANCH TO ITS LOADED BASIS STATE.** -/
-theorem demoCom_on_branch (k : Nat) (hk : k < 2) :
-    c_eval demoCom (pureOf 4 (demoIn k)) = pureOf 4 (demoLoad k) := by
-  have hclean : cleanInput 1 1 3 (fun _ => false) := ⟨fun _ _ => rfl, rfl⟩
-  have h := demoChannel_is_the_coherent_load (fun j => if j = k then (1:ℂ) else 0)
-    (fun _ => false) hclean
-  rw [inVec_indicator k hk, outVec_indicator k hk] at h
-  rw [pureVec_is_pureOf, pureVec_is_pureOf] at h
+/-! ### ⚠⚠⚠ THE CHANNEL AT THE DEMO POINT — RECOMPUTED 2026-08-18, AND THE ANSWER CHANGED
+
+**`demoCom_on_branch` USED TO READ `c_eval demoCom (pureOf 4 (demoIn k)) = pureOf 4 (demoLoad k)`,
+AND THAT IS NOW FALSE.**  It is restated below rather than deleted, and its old proof — one
+application of `Exercise/Spec/Lookup.lean`'s `demoChannel_is_the_coherent_load` at the two indicator
+amplitude vectors — no longer exists, because that theorem was WITHDRAWN in the same lane
+(`Lookup.lean` §10a-ter-bis).  The cause is the one the whole lane turns on: `Circ.toBaseCom` now
+honours `Circ.measure`'s RECORD INDEX, so the release's outcome lands on a WIRE and the output is a
+rank-TWO cq state — never a `pureOf`.
+
+⚠ AND AT THIS CONFIGURATION IT IS WORSE THAN "rank two".  `lookupEnv` pins `cb := 0`, so the record
+slot `cb + 2^d − 2` is wire `0`, which IS `addrBase` (`Lookup.lean`'s
+`demoRelease_records_into_the_address_band`).  The release therefore records into the ADDRESS wire
+and then takes its `X`-correction decision from it, so the correction fires on the wrong condition
+and **the ancilla is left DIRTY in BOTH branches** (`demoRelease_leaves_the_ancilla_dirty`).
+
+★ WHAT SURVIVES, and it is exactly the `N` column: the release touches wires `0`, `1` and `3` only,
+so the TARGET wire `2` still reads `T[k]` in both branches
+(`demoOut_target_reads_the_table`) — measured through the composed channel, not asserted. -/
+
+/-- The label the guard leaves: it reads the RECORD slot — wire `0` at this configuration — and on
+`1` applies `CZ(3,0)` (a pure phase, invisible on a density) and `X 1`. -/
+def demoRelBranch (h : Nat → Bool) : Nat → Bool :=
+  if h 0 = true then update h 1 (!(h 1)) else h
+
+/-- The release's record-`1` branch label (outcome `1` on the ancilla ⇒ the recording `X` fired). -/
+def demoOutRec1 (k : Nat) : Nat → Bool :=
+  demoRelBranch (update (update (demoLab5 (fun _ => false) k) 1 true) 0
+    (!(demoLab5 (fun _ => false) k 0)))
+
+/-- …and its record-`0` branch label. -/
+def demoOutRec0 (k : Nat) : Nat → Bool :=
+  demoRelBranch (update (demoLab5 (fun _ => false) k) 1 false)
+
+/-- The `H ; CX ; H ; X` correction body of the release, as a `BaseCom` subterm of `demoCom`. -/
+noncomputable def demoCorr : BaseCom 4 :=
+  Com.useq
+    (Com.useq (Com.embedU (BaseUCom.H 0))
+      (Com.useq (Com.embedU (BaseUCom.CNOT 3 0)) (Com.embedU (BaseUCom.H 0))))
+    (Com.embedU (BaseUCom.X 1))
+
+/-- A unitary that is a PURE PHASE on a basis state acts as the identity on its density. -/
+private theorem c_eval_embedU_pureOf_unit {dim : Nat} (u : BaseUCom dim) (f : Nat → Bool) (z : ℂ)
+    (hu : uc_eval u * f_to_vec dim f = z • f_to_vec dim f) (hz : z * star z = 1) :
+    c_eval (Com.embedU u) (pureOf dim f) = pureOf dim f := by
+  show uc_eval u * (f_to_vec dim f * (f_to_vec dim f)ᴴ) * (uc_eval u)ᴴ = _
+  rw [conj_outer_product, hu, smul_outer_product, hz, one_smul]
+  rfl
+
+/-- ★ **PROVED — THE CORRECTION BODY IS `CZ(3,0)` FOLLOWED BY `X 1`, AND THE `CZ` IS INVISIBLE.**
+The `H 0 ; CNOT 3 0 ; H 0` prefix is the framework's own definition of `CZ 3 0`, which is diagonal
+with entries `±1`; the sign dies under `ρ ↦ UρU†`.  ⇒ on a basis label the whole correction is
+`X 1`. -/
+theorem demoCorr_on_basis (h : Nat → Bool) :
+    c_eval demoCorr (pureOf 4 h) = pureOf 4 (update h 1 (!(h 1))) := by
+  have hmerge : BaseCom.c_equiv
+      (Com.useq (Com.embedU (BaseUCom.H 0 : BaseUCom 4))
+        (Com.useq (Com.embedU (BaseUCom.CNOT 3 0)) (Com.embedU (BaseUCom.H 0))))
+      (Com.embedU (BaseUCom.CZ 3 0 : BaseUCom 4)) :=
+    BaseCom.c_equiv_trans
+      (BaseCom.c_useq_congr _ _ _ _ (BaseCom.c_equiv_refl _)
+        (BaseCom.c_equiv_useq_embedU_embedU _ _))
+      (BaseCom.c_equiv_useq_embedU_embedU _ _)
+  have hcz : c_eval (Com.embedU (BaseUCom.CZ 3 0 : BaseUCom 4)) (pureOf 4 h) = pureOf 4 h := by
+    refine c_eval_embedU_pureOf_unit _ h (if h 3 && h 0 then (-1 : ℂ) else 1)
+      (f_to_vec_CZ 4 3 0 (by norm_num) (by norm_num) (by norm_num) h) ?_
+    by_cases hb : h 3 && h 0 <;> simp [hb]
+  show c_eval (Com.embedU (BaseUCom.X 1 : BaseUCom 4))
+      (c_eval (Com.useq (Com.embedU (BaseUCom.H 0 : BaseUCom 4))
+        (Com.useq (Com.embedU (BaseUCom.CNOT 3 0)) (Com.embedU (BaseUCom.H 0)))) (pureOf 4 h)) = _
+  rw [hmerge, hcz]
+  exact FormalRV.Shor.ProgramAdapters.CircTwoRailBridge.c_eval_embedU_pureOf 4 _ _ _
+    (f_to_vec_X_uc_eval 4 1 (by norm_num) h)
+
+/-- ★ **PROVED — THE GUARD READS WIRE `0`.**  ⚠ Wire `0` is `addrBase`, not a private record slot;
+that is the aliasing, stated as a channel fact. -/
+theorem demoGuard_on_basis (h : Nat → Bool) :
+    c_eval (Com.meas 0 demoCorr Com.cskip) (pureOf 4 h) = pureOf 4 (demoRelBranch h) := by
+  rw [FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge.c_eval_meas_pureOf 4 0 (by norm_num)]
+  by_cases hb : h 0 = true
+  · rw [if_pos hb, demoCorr_on_basis, demoRelBranch, if_pos hb]
+  · simp only [Bool.not_eq_true] at hb
+    rw [if_neg (by simp [hb]), BaseCom.c_eval_skip, demoRelBranch, if_neg (by simp [hb])]
+
+/-- ★★★★★ **PROVED — THE RECORDED X-BASIS RELEASE ON A BASIS LABEL: TWO HALF-WEIGHT BRANCHES.**
+`H 1` splits the ancilla, the recording measurement writes the outcome onto wire `0`, and the guard
+then reads wire `0`.  ⚠ Compare `RecordedRelease.ff_mxAtCell_records_and_releases`, whose `hne`
+(record wire ≠ data wire) and `hclear` (record wire clean) are BOTH violated here — which is why the
+two labels below do not share a data label the way that theorem's do. -/
+theorem demoRelease_on_basis (g : Nat → Bool) :
+    c_eval demoRelease (pureOf 4 g)
+      = ((1 : ℂ) / 2) • pureOf 4 (demoRelBranch (update (update g 1 true) 0 (!(g 0))))
+        + ((1 : ℂ) / 2) • pureOf 4 (demoRelBranch (update g 1 false)) := by
+  have hX : c_eval (Com.embedU (BaseUCom.X 0 : BaseUCom 4)) (pureOf 4 (update g 1 true))
+      = pureOf 4 (update (update g 1 true) 0 (!(g 0))) := by
+    refine FormalRV.Shor.ProgramAdapters.CircTwoRailBridge.c_eval_embedU_pureOf 4 _ _ _ ?_
+    rw [f_to_vec_X_uc_eval 4 0 (by norm_num) _]
+    congr 2
+  have hmid : c_eval (Com.meas 1 (Com.embedU (BaseUCom.X 0 : BaseUCom 4)) Com.cskip)
+        (c_eval (Com.embedU (BaseUCom.H 1 : BaseUCom 4)) (pureOf 4 g))
+      = ((1 : ℂ) / 2) • pureOf 4 (update (update g 1 true) 0 (!(g 0)))
+        + ((1 : ℂ) / 2) • pureOf 4 (update g 1 false) := by
+    rw [BaseCom.c_eval_meas,
+      FormalRV.Shor.ProgramAdapters.RecordedRelease.h_branch_density 4 1 (by norm_num) g true,
+      FormalRV.Shor.ProgramAdapters.RecordedRelease.h_branch_density 4 1 (by norm_num) g false,
+      BaseCom.c_eval_skip, BaseCom.c_eval_smul, hX]
+  show c_eval (Com.meas 0 demoCorr Com.cskip)
+      (c_eval (Com.meas 1 (Com.embedU (BaseUCom.X 0 : BaseUCom 4)) Com.cskip)
+        (c_eval (Com.embedU (BaseUCom.H 1 : BaseUCom 4)) (pureOf 4 g))) = _
+  rw [hmid, BaseCom.c_eval_add, BaseCom.c_eval_smul, BaseCom.c_eval_smul,
+    demoGuard_on_basis, demoGuard_on_basis]
+
+/-- **PROVED — THE REVERSIBLE PREFIX ON ONE ADDRESS BRANCH.**  `demoPrefix_transports_the_superposition`
+at the indicator of `k`. -/
+theorem demoPre_on_branch (k : Nat) (hk : k < 2) :
+    c_eval demoPreComOLD (pureOf 4 (demoIn k)) = pureOf 4 (demoLab5 (fun _ => false) k) := by
+  have hind : ∀ h : Nat → (Nat → Bool),
+      demoVec h (fun j => if j = k then (1 : ℂ) else 0) = f_to_vec 4 (h k) := by
+    intro h
+    show ∑ j ∈ Finset.range 2, (if j = k then (1 : ℂ) else 0) • f_to_vec 4 (h j) = _
+    rw [Finset.sum_range_succ, Finset.sum_range_one]
+    interval_cases k <;> simp
+  have h := demoPrefix_transports_the_superposition (fun j => if j = k then (1 : ℂ) else 0)
+    (fun _ => false)
+  rw [hind (demoLab0 (fun _ => false)), hind (demoLab5 (fun _ => false))] at h
   exact h
 
-/-- ★★★★★ **PROVED — `lookupNmoves`, the last open half of `lookup_N`.** -/
+/-- ⚠★★★★★ **RESTATED — THE SHIPPED LOWERING SENDS EACH ADDRESS BRANCH TO A TWO-BRANCH MIXTURE.**
+This claim used to be `= pureOf 4 (demoLoad k)`; see the section header for why that is now false and
+where its proof went. -/
+theorem demoCom_on_branch (k : Nat) (hk : k < 2) :
+    c_eval demoCom (pureOf 4 (demoIn k))
+      = ((1 : ℂ) / 2) • pureOf 4 (demoOutRec1 k) + ((1 : ℂ) / 2) • pureOf 4 (demoOutRec0 k) := by
+  rw [demoCom_splits, demoPre_on_branch k hk, demoRelease_on_basis]
+  rfl
+
+/-- ⚠★★★★★★ **PROVED — THE ANCILLA IS LEFT DIRTY, IN BOTH BRANCHES, AT ADDRESS `1`.**  The
+`X`-correction that should release wire `1` fires off wire `0` — the record slot, which at this
+layout IS the address wire — so it fires on the record-`0` branch and not on the record-`1` branch,
+and wire `1` ends `|1⟩` either way.  This is what refutes `A` at the demo point
+(`lookup_A_fails_at_demo`) and, through `lookup_A_holds_of_S`, what refutes `S_holds` there. -/
+theorem demoRelease_leaves_the_ancilla_dirty :
+    demoOutRec1 1 1 = true ∧ demoOutRec0 1 1 = true := by
+  constructor <;>
+    simp [demoOutRec1, demoOutRec0, demoRelBranch, update, demoLab5, demoLab4, demoLab3, demoLab2,
+      demoLab1, demoLab0, writeAddr]
+
+/-- ★ **PROVED — CONDITIONING THE OUTPUT ON "ANCILLA READS `|0⟩`" GIVES THE ZERO OPERATOR.**  Both
+half-weight branches read `true` there, so the `false` projector annihilates the whole state.  This
+is the one fact both refutations below are built from. -/
+theorem demoCom_ancilla_false_slice_is_zero :
+    FormalRV.Shor.ProgramAdapters.RecordedRelease.recSlice 4 1 false
+        (c_eval demoCom (pureOf 4 (demoIn 1))) = 0 := by
+  rw [demoCom_on_branch 1 (by norm_num),
+    FormalRV.Shor.ProgramAdapters.RecordedRelease.recSlice_add,
+    FormalRV.Shor.ProgramAdapters.RecordedRelease.recSlice_smul,
+    FormalRV.Shor.ProgramAdapters.RecordedRelease.recSlice_smul,
+    FormalRV.Shor.ProgramAdapters.RecordedRelease.recSlice_pureOf 4 1 (by norm_num),
+    FormalRV.Shor.ProgramAdapters.RecordedRelease.recSlice_pureOf 4 1 (by norm_num),
+    if_neg (by rw [demoRelease_leaves_the_ancilla_dirty.1]; exact Bool.noConfusion),
+    if_neg (by rw [demoRelease_leaves_the_ancilla_dirty.2]; exact Bool.noConfusion)]
+  simp
+
+/-- ⚠★★★★★ **PROVED — THE SHIPPED LOWERING IS *NOT* THE IDEAL COHERENT LOAD, AT ONE ADDRESS.**
+This is the honest negative replacement for the withdrawn `demoCom_on_branch`.  The ideal
+`demoLoad 1` returns the ancilla to `|0⟩` (`loadAt` touches only the address, target and `ctrl`
+bands); the shipped channel does not, and the `false` slice separates them. -/
+theorem demoCom_is_not_the_coherent_load :
+    c_eval demoCom (pureOf 4 (demoIn 1)) ≠ pureOf 4 (demoLoad 1) := by
+  intro heq
+  have h0 := demoCom_ancilla_false_slice_is_zero
+  rw [heq, FormalRV.Shor.ProgramAdapters.RecordedRelease.recSlice_pureOf 4 1 (by norm_num),
+    if_pos (by rfl)] at h0
+  have htr := trace_pureOf 4 (demoLoad 1)
+  rw [h0, Matrix.trace_zero] at htr
+  exact zero_ne_one htr
+
+/-- ★★★ **PROVED — AND THE TARGET WIRE STILL READS THE TABLE.**  The release touches wires `0`, `1`
+and `3` only, so wire `2` carries `T[k]` in BOTH branches — which is exactly what `lookupNmoves`
+reads, and the reason `N` survives a defect that kills `S` and `A`. -/
+theorem demoOut_target_reads_the_table (k : Nat) (hk : k < 2) :
+    demoOutRec1 k 2 = (k == 1) ∧ demoOutRec0 k 2 = (k == 1) := by
+  interval_cases k <;>
+    constructor <;>
+    simp [demoOutRec1, demoOutRec0, demoRelBranch, update, demoLab5, demoLab4, demoLab3, demoLab2,
+      demoLab1, demoLab0, writeAddr]
+
+/-! ### The Born read-off is linear — needed because the output is no longer a single `pureOf` -/
+
+theorem outcomeProb_add (dim n : Nat) (b : Bool) (ρ σ : DensityMat dim) :
+    outcomeProb dim (ρ + σ) n b = outcomeProb dim ρ n b + outcomeProb dim σ n b := by
+  show (Matrix.trace (proj n dim b * (ρ + σ) * (proj n dim b)ᴴ)).re = _
+  rw [Matrix.mul_add, Matrix.add_mul, Matrix.trace_add, Complex.add_re]
+  rfl
+
+theorem outcomeProb_half (dim n : Nat) (b : Bool) (ρ : DensityMat dim) :
+    outcomeProb dim (((1 : ℂ) / 2) • ρ) n b = outcomeProb dim ρ n b / 2 := by
+  show (Matrix.trace (proj n dim b * (((1 : ℂ) / 2) • ρ) * (proj n dim b)ᴴ)).re = _
+  rw [Matrix.mul_smul, Matrix.smul_mul, Matrix.trace_smul, smul_eq_mul, Complex.mul_re]
+  show ((1 : ℂ) / 2).re * (Matrix.trace (proj n dim b * ρ * (proj n dim b)ᴴ)).re
+      - ((1 : ℂ) / 2).im * (Matrix.trace (proj n dim b * ρ * (proj n dim b)ᴴ)).im = _
+  simp [outcomeProb]
+  ring
+
+/-- ★★★★★ **PROVED — `lookupNmoves`, the last open half of `lookup_N`.**  ⚠ Re-proved from scratch
+on 2026-08-18: the old route went through `demoCom_on_branch`'s WITHDRAWN pure-state form.  The
+claim itself has NOT moved — it reads wire `2`, which the recorded release does not touch. -/
 theorem lookup_N_moves_holds : lookupNmoves := by
   refine ⟨demoCom, demoCom_is_the_lowering, ?_, ?_⟩
-  · rw [demoCom_on_branch 0 (by norm_num), outcomeProb_pureOf 4 2 (by norm_num)]
-    rfl
-  · rw [demoCom_on_branch 1 (by norm_num), outcomeProb_pureOf 4 2 (by norm_num)]
-    rfl
+  · rw [demoCom_on_branch 0 (by norm_num), outcomeProb_add, outcomeProb_half, outcomeProb_half,
+      outcomeProb_pureOf 4 2 (by norm_num), outcomeProb_pureOf 4 2 (by norm_num),
+      if_neg (by rw [(demoOut_target_reads_the_table 0 (by norm_num)).1]; simp),
+      if_neg (by rw [(demoOut_target_reads_the_table 0 (by norm_num)).2]; simp)]
+    norm_num
+  · rw [demoCom_on_branch 1 (by norm_num), outcomeProb_add, outcomeProb_half, outcomeProb_half,
+      outcomeProb_pureOf 4 2 (by norm_num), outcomeProb_pureOf 4 2 (by norm_num),
+      if_pos (by rw [(demoOut_target_reads_the_table 1 (by norm_num)).1]; simp),
+      if_pos (by rw [(demoOut_target_reads_the_table 1 (by norm_num)).2]; simp)]
+    norm_num
 
 /-- ★ …and therefore `lookup_N` is CLOSED. -/
 theorem lookup_N_holds : lookup_N := lookup_N_iff_moves.mpr lookup_N_moves_holds
@@ -705,24 +979,70 @@ theorem lookup_A_holds_of_S (d : Nat) (tbl : List Nat)
   · intro C hC α f hclean
     exact lookupA_pointwise tbl dim d W ab nb pb ps c hW' C (hS dim _ hw C hC) α f hclean
 
-/-- ★★★★ **PROVED — `A` AT THE DEMO POINT**, from `lookup_S_holds_at_demo` and nothing else. -/
-theorem lookup_A_at_demo : lookupA 1 demoTbl 4 demoEnv := by
-  intro W ab nb pb ps c henv hW'
-  have h : (1, W, ab, nb, pb, ps, c)
-      = ((1:Nat), (1:Nat), (0:Nat), (1:Nat), (2:Nat), (1:Nat), (3:Nat)) := by
-    simpa [demoEnv, lookupEnv, List.cons.injEq, Prod.mk.injEq, eq_comm] using henv.symm
-  obtain ⟨-, rfl, rfl, rfl, rfl, rfl, rfl⟩ := Prod.mk.injEq .. ▸ h
-  refine ⟨⟨demoCom, demoCom_is_the_lowering⟩, ?_⟩
-  intro C hC α f hclean
-  have hCe : C = demoCom := Option.some.inj (hC.symm.trans demoCom_is_the_lowering)
-  subst hCe
-  exact lookupA_pointwise demoTbl 4 1 1 0 1 2 1 3 hW' demoCom lookup_S_holds_at_demo α f hclean
+/-! ### ⚠⚠⚠ `lookup_A_at_demo` IS WITHDRAWN — AND ITS NEGATION IS PROVED
+
+**`lookup_A_at_demo : lookupA 1 demoTbl 4 demoEnv` STOOD HERE.**  It was `lookupA_pointwise` applied
+to `Exercise/Spec/Lookup.lean`'s `lookup_S_holds_at_demo`, and that theorem was WITHDRAWN in the same
+lane (`Lookup.lean` §10a-ter-bis) — so the proof is gone.  ⚠ **AND THE CONCLUSION IS FALSE, NOT
+MERELY UNPROVED**, so it is replaced by its refutation rather than by a `sorry` or by a hypothesis.
+
+The cause is the aliasing, not the gadget: `lookupEnv` pins `cb := 0`, the release records into
+`cb + 2^d − 2 = 0`, and wire `0` is `addrBase` at this layout.  The `X`-correction that should
+release the ancilla therefore fires off the ADDRESS wire, which is uncorrelated with the ancilla's
+own X-basis outcome — so it fires on the wrong branch, and `demoRelease_leaves_the_ancilla_dirty`
+shows wire `1` ends `|1⟩` in BOTH half-weight branches.  `A1` asks for the opposite.
+
+★ AND THE CONSEQUENCE IS THE VALUABLE PART.  `lookup_A_holds_of_S` says `S_holds ⇒ A_holds`, and
+`lookupW 1 demoTbl 4 demoEnv` is inhabited, so the refutation of `A` at this point REFUTES the
+`S_holds` field of `LookupObligations 1 demoTbl` outright — `lookupSpec_fourSlotsFilled 1 demoTbl`
+can never be applied.  That is `lookupS_holds_is_refuted_at_demoTbl` below, and it is a strictly
+stronger statement than `Lookup.lean`'s `lookup_S_stands_open`, which only records that the positive
+half no longer exists. -/
+
+/-- ⚠★★★★★ **PROVED — `A` FAILS AT THE DEMO POINT.**  `A1` (ancilla returned to `|0⟩`) is false at
+the indicator of address `1`: the composed channel's two branch labels both read `true` on wire
+`1`, so the `false`-eigenspace slice of the output is `0` while the output has trace `1`. -/
+theorem lookup_A_fails_at_demo : ¬ lookupA 1 demoTbl 4 demoEnv := by
+  intro hA
+  have hclean : cleanInput 1 1 3 (fun _ => false) := ⟨fun _ _ => rfl, rfl⟩
+  have h := (((hA 1 0 1 2 1 3 rfl lookupW_is_inhabited.1).2 demoCom demoCom_is_the_lowering
+    (fun j => if j = 1 then (1 : ℂ) else 0) (fun _ => false) hclean).1 0 (by norm_num))
+  rw [inVec_indicator 1 (by norm_num), pureVec_is_pureOf] at h
+  -- `SupportedAt 4 1 false ρ` IS `recSlice 4 1 false ρ = ρ`; the slice is `0`.
+  have hrho : c_eval demoCom (pureOf 4 (demoIn 1)) = 0 := by
+    rw [← demoCom_ancilla_false_slice_is_zero]
+    exact h.symm
+  have htr : Matrix.trace (c_eval demoCom (pureOf 4 (demoIn 1))) = 1 := by
+    rw [demoCom_on_branch 1 (by norm_num), Matrix.trace_add, Matrix.trace_smul, Matrix.trace_smul,
+      trace_pureOf, trace_pureOf]
+    norm_num
+  rw [hrho, Matrix.trace_zero] at htr
+  exact zero_ne_one htr
+
+/-- ⚠★★★★★★ **PROVED — THE `S_holds` FIELD IS UNINHABITABLE AT `(d, tbl) = (1, demoTbl)`.**
+`lookup_A_holds_of_S` derives `A` from `S`, `lookupW 1 demoTbl 4 demoEnv` is inhabited, and `A` is
+false there.  ⇒ no hypothesis `hS` of the shape `lookupSpec_fourSlotsFilled` demands exists at this
+index, so THAT RECORD IS NOT MERELY UNFILLED — IT IS UNFILLABLE, until the record band is separated
+from the qubit bands (`Lookup.lean` §10a-ter-bis's route back, steps 1–2). -/
+theorem lookupS_holds_is_refuted_at_demoTbl :
+    ¬ (∀ (dim : Nat) (env : VarEnv), lookupW 1 demoTbl dim env → ∀ C : BaseCom dim,
+        (elabAt lookupGenv (lookupAenv demoTbl) (lookupFuel 1 env) env lookupProg).toBaseCom
+          (lookupAenv demoTbl) dim env 0 = some C → lookupS 1 demoTbl dim env C) :=
+  fun hS => lookup_A_fails_at_demo
+    (lookup_A_holds_of_S 1 demoTbl hS 4 demoEnv lookupW_is_inhabited.2)
 
 /-! ## §A5. ★★★★★★ THE SLOT-PIN — FOUR OF SEVEN FIELDS SUPPLIED
 
 The pattern of `Exercise.Spec.MeasAdder.measAdderSpec_sixSlotsFilled`.  ⚠ The bundle has SEVEN
 proof fields, not the "eight" `LookupObligations`' docstring claims; after this file THREE are
-owed, and they are named in the signature. -/
+owed, and they are named in the signature.
+
+⚠⚠⚠★★★★★★ **AND SINCE 2026-08-18 THE `hS` HYPOTHESIS IS KNOWN TO BE UNINHABITED AT
+`(d, tbl) = (1, demoTbl)`** — `lookupS_holds_is_refuted_at_demoTbl`.  This definition is therefore
+still well-typed and still says what it said, but at that index it is a function that can never be
+applied.  It is NOT weakened here: the fix is the record-band clause `LookupW` does not yet carry
+(`Lookup.lean` §10a-ter-bis), which lives in `Exercise/Spec/Lookup.lean` and not in this file.  ⚠ It
+is unknown whether `hS` is inhabited at ANY `(d, tbl)`; nothing below claims it is. -/
 
 noncomputable def lookupSpec_fourSlotsFilled (d : Nat) (tbl : List Nat)
     (hS : ∀ (dim : Nat) (env : VarEnv), lookupW d tbl dim env → ∀ C : BaseCom dim,
@@ -759,7 +1079,8 @@ theorem lookupSpec_fourSlotsFilled_prog (d : Nat) (tbl : List Nat) (hS : _) (hR 
 #print axioms lookup_N_holds
 #print axioms lookupA_pointwise
 #print axioms lookup_A_holds_of_S
-#print axioms lookup_A_at_demo
+#print axioms lookup_A_fails_at_demo
+#print axioms lookupS_holds_is_refuted_at_demoTbl
 #print axioms lookupSpec_fourSlotsFilled
 
 #verify_clean Exercise.Spec.Lookup.segCall_OKb
@@ -769,7 +1090,17 @@ theorem lookupSpec_fourSlotsFilled_prog (d : Nat) (tbl : List Nat) (hS : _) (hR 
 #verify_clean Exercise.Spec.Lookup.lookup_lowers_holds
 #verify_clean Exercise.Spec.Lookup.lookup_loopsLive_holds
 #verify_clean Exercise.Spec.Lookup.outcomeProb_pureOf
+#verify_clean Exercise.Spec.Lookup.outcomeProb_add
+#verify_clean Exercise.Spec.Lookup.outcomeProb_half
+#verify_clean Exercise.Spec.Lookup.demoCorr_on_basis
+#verify_clean Exercise.Spec.Lookup.demoGuard_on_basis
+#verify_clean Exercise.Spec.Lookup.demoRelease_on_basis
+#verify_clean Exercise.Spec.Lookup.demoPre_on_branch
 #verify_clean Exercise.Spec.Lookup.demoCom_on_branch
+#verify_clean Exercise.Spec.Lookup.demoRelease_leaves_the_ancilla_dirty
+#verify_clean Exercise.Spec.Lookup.demoCom_ancilla_false_slice_is_zero
+#verify_clean Exercise.Spec.Lookup.demoCom_is_not_the_coherent_load
+#verify_clean Exercise.Spec.Lookup.demoOut_target_reads_the_table
 #verify_clean Exercise.Spec.Lookup.lookup_N_moves_holds
 #verify_clean Exercise.Spec.Lookup.lookup_N_holds
 #verify_clean Exercise.Spec.Lookup.loadAt_on_anc
@@ -779,7 +1110,9 @@ theorem lookupSpec_fourSlotsFilled_prog (d : Nat) (tbl : List Nat) (hS : _) (hR 
 #verify_clean Exercise.Spec.Lookup.pureVec_sum_ne_zero
 #verify_clean Exercise.Spec.Lookup.lookupA_pointwise
 #verify_clean Exercise.Spec.Lookup.lookup_A_holds_of_S
-#verify_clean Exercise.Spec.Lookup.lookup_A_at_demo
+#verify_clean Exercise.Spec.Lookup.lookup_A_fails_at_demo
+#verify_clean Exercise.Spec.Lookup.lookupS_holds_is_refuted_at_demoTbl
 #verify_clean Exercise.Spec.Lookup.lookupSpec_fourSlotsFilled_prog
 
 end Exercise.Spec.Lookup
+
