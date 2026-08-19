@@ -8,8 +8,6 @@
 # is `3·i+3` or `3·i+5` rather than a band `[0,w)` — placement is smuggled through a parameter.
 # That is exactly the pattern `@map` placement exists to replace; see Exercise/LANGUAGE.md §3.
 params  n, cb
-qubits  3·n + n
-records n
 
 # ── WIRE MAPS ────────────────────────────────────────────────────────────────────────────────
 # A map is a parametric function from the CALLEE's local wire index `i` to a wire of THIS unit.
@@ -59,7 +57,7 @@ gadget gidneyMeasReverse[q: 3·n](n, cb):
     gidneyMeasInteriorRev(n-2-k, cb) @ id()
   gidneyMeasFirstRev(cb) @ id()
 
-gadget gidneyMeasLastRev[q: 3·i+3, c: 1](i, cb):
+gadget gidneyMeasLastRev[q: 3·i+3, c: cb+i+1](i, cb):
   if i != 0:
     CX(3·(i-1)+2, 3·i+2)
   H(3·i+2)
@@ -70,7 +68,7 @@ gadget gidneyMeasLastRev[q: 3·i+3, c: 1](i, cb):
     X(3·i+1)
     X(3·i+2)
 
-gadget gidneyMeasInteriorRev[q: 3·i+5, c: 1](i, cb):
+gadget gidneyMeasInteriorRev[q: 3·i+5, c: cb+i+1](i, cb):
   CX(3·i+2, 3·(i+1)+1)
   CX(3·i+2, 3·(i+1))
   CX(3·(i-1)+2, 3·i+2)
@@ -82,7 +80,7 @@ gadget gidneyMeasInteriorRev[q: 3·i+5, c: 1](i, cb):
     X(3·i+1)
     X(3·i+2)
 
-gadget gidneyMeasFirstRev[q: 5, c: 1](cb):
+gadget gidneyMeasFirstRev[q: 5, c: cb+1](cb):
   CX(2, 4)
   CX(2, 3)
   H(2)
@@ -93,5 +91,5 @@ gadget gidneyMeasFirstRev[q: 5, c: 1](cb):
     X(1)
     X(2)
 
-program:
+program[q: 3·n + n, c: cb + n]:
   gidneyAddMeasured(n, cb) @ id()

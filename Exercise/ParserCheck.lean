@@ -192,9 +192,9 @@ arbitrary term at a symbolic `n` the eventual body is unknown, so there was noth
 a call the callee is named, so the closure is finite and decidable HERE. -/
 
 private def revSrc (callee : String) (extra : String) : String :=
-  "params n\nqubits  n + 4\nrecords 4\nmap id()(i) = i\n\n" ++ extra ++
+  "params n\nmap id()(i) = i\n\n" ++ extra ++
   "gadget rot[q: n + 4](n):\n  Rz(0, 2)\n\ngadget meas[q: n + 4, c: 1](n):\n  measure 0 -> c[0]\n\n" ++
-  "gadget safe[q: n + 4](n):\n  CCX(0, 1, 2)\n\nprogram:\n  uncompute " ++
+  "gadget safe[q: n + 4](n):\n  CCX(0, 1, 2)\n\nprogram[q: n + 4, c: 4]:\n  uncompute " ++
   callee ++ "(n) @ id()\n"
 
 -- The three refusals, and the pass that makes them attributable: same file shape, same call,
@@ -230,11 +230,9 @@ clause and not from the shape of the fixture. -/
 
 private def recSrc (body : String) : String :=
   "params n
-qubits  n + 4
-records 4
 map id()(i) = i
 
-program:
+program[q: n + 4, c: 4]:
 " ++ body
 
 
@@ -260,5 +258,37 @@ program:
   expect "slots skip (0 then 2)" "  measure 0 -> c[0]\n  measure 1 -> c[2]\n" "REFUSED"
   expect "slots descend (1 then 0)" "  measure 0 -> c[1]\n  measure 1 -> c[0]\n" "REFUSED"
   IO.println "═══ records: 4 refusals + 1 accept ═══"
+
+/-! ## §8 ★★★ THE SLOT MUST BE INSIDE THE DECLARED CLASSICAL WIDTH
+
+⚠ THIS IS THE HOLE THE OWNER FOUND ON 2026-08-18, AND IT WAS REAL.  `Shor.prog` declared
+`gadget measurePhase[q: rec + n, c: 1]` and wrote `c[rec+i]` for `i < n` — `n` slots, at indices
+nowhere near `1` — and it PASSED.  The only classical check was `Err.tooManyRecords`, which counts
+measurement SITES, and a loop is ONE site however many trips it runs.  So a wrong width could not
+be detected by construction.
+
+`c: K` now means what `q: W` means: the TOP of the index range.  Every slot expression is compared
+against it by the same machinery that compares wires — closed cases DECIDED, symbolic ones returned
+as OBLIGATIONS.  These controls put it at inputs where it must refuse, and one accept that differs
+by the declared number alone, so a refusal is attributable to the width and nothing else. -/
+
+#eval show IO Unit from do
+  let expect (why body verdict : String) : IO Unit := do
+    let got :=
+      match Exercise.Parser.parseFile body with
+      | .error _ => "parse error"
+      | .ok f    => match Exercise.Parser.checkFile f with
+                    | .error _ => "REFUSED"
+                    | .ok _    => "accepted"
+    if got != verdict then
+      throw <| IO.userError s!"slot-width control ({why}): expected {verdict}, got {got}"
+    IO.println s!"  ✓ {why} → {got}"
+  -- the SHIPPED shape of the bug: a loop writing n slots under `c: 1`
+  expect "c: 1 but the loop writes n slots" "params n\nmap id()(i) = i\n\ngadget g[q: n + 4, c: 1](n):\n  for 0 <= i < n:\n    measure i -> c[i]\n\nprogram[q: n + 4, c: n]:\n  g(n) @ id()\n" "REFUSED"
+  -- ★ ATTRIBUTABLE: the identical file with an honest width is ACCEPTED
+  expect "same loop, honest c: n" "params n\nmap id()(i) = i\n\ngadget g[q: n + 4, c: n](n):\n  for 0 <= i < n:\n    measure i -> c[i]\n\nprogram[q: n + 4, c: n]:\n  g(n) @ id()\n" "accepted"
+  -- and a CLOSED slot past a closed width
+  expect "c[5] under c: 4" "params n\nmap id()(i) = i\n\nprogram[q: n + 4, c: 4]:\n  measure 0 -> c[5]\n" "REFUSED"
+  IO.println "═══ slot width: 2 refusals + 1 accept ═══"
 
 end Exercise.ParserCheck

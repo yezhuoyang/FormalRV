@@ -6,8 +6,6 @@
 # primitive.  `uncompute g(...) @ m(...)` is the only way to reverse anything: the direction rides
 # on the callee's name, so it survives inlining, placement and partial evaluation.
 params  n, k, s, anc, rec
-qubits  rec + n
-records n
 
 # ── WIRE MAPS ────────────────────────────────────────────────────────────────────────────────
 # A map is a parametric function from the CALLEE's local wire index `i` to a wire of THIS unit.
@@ -17,11 +15,11 @@ map shift(b)(i) = b + i
 
 gadget groverOracle[q: anc + n - 2](n, s, anc):
   for 0 <= i < n:
-    if not bit i of s:
+    if (s >> i) % 2 = 0:
       X(i)
   mcz(n, anc) @ id()
   for 0 <= i < n:
-    if not bit i of s:
+    if (s >> i) % 2 = 0:
       X(i)
 
 gadget mcz[q: anc + n - 2](n, anc):
@@ -37,7 +35,7 @@ gadget andChain[q: anc + n - 2](n, anc):
   for 1 <= j < n-2:
     CCX(j+1, anc+j-1, anc+j)
 
-program:
+program[q: rec + n, c: rec + n]:
   for 0 <= i < n:
     H(i)
   for 0 <= t < k:

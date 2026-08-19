@@ -48,7 +48,9 @@ private def placeSuffix (m : MapExpr) : String :=
 
 /-- Print a predicate. -/
 private def predStr : GPred → String
-  | .testBit c n => "bit " ++ n.pretty ++ " of " ++ c.pretty
+  -- ★ the bit test prints as the ARITHMETIC it is: `>>` right-shifts, `% 2` takes the low bit,
+  --   so `k = 0` is the least significant.  `bit k of e` said none of that.
+  | .testBit c n => "(" ++ c.pretty ++ " >> " ++ n.pretty ++ ") % 2 = 1"
   | .isZero e    => e.pretty ++ " = 0"
   | .nonzero e   => e.pretty ++ " != 0"
 
@@ -131,12 +133,12 @@ def renderFile (hdr : List String) (f : ProgFile) : String :=
   let decls :=
     ["params  " ++ String.intercalate ", " f.params]
     ++ (if f.arrays.isEmpty then [] else ["arrays  " ++ String.intercalate ", " f.arrays])
-    ++ ["qubits  " ++ f.qubits.pretty]
-    ++ (if f.records == .lit 0 then [] else ["records " ++ f.records.pretty])
+
   let mapLines := if f.maps.isEmpty then [] else "" :: f.maps.map renderMap
   let gadgetLines := f.gadgets.flatMap (fun d => "" :: renderGadget d)
   String.intercalate "\n"
-    (hdrLines ++ decls ++ mapLines ++ gadgetLines ++ ["", "program:"] ++ render 1 f.prog) ++ "\n"
+    (hdrLines ++ decls ++ mapLines ++ gadgetLines ++ ["", "program[q: " ++ f.qubits.pretty
+        ++ (if f.records == .lit 0 then "" else ", c: " ++ f.records.pretty) ++ "]:"] ++ render 1 f.prog) ++ "\n"
 
 /-- The round-trip predicate, on TEXT: the file says what the AST means.  Compared under `nSeq`
     because a flat text cannot carry `seq` association. -/

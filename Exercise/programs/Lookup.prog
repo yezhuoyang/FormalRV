@@ -8,8 +8,6 @@
 # load FALSE; that is proved both ways in Exercise/Spec/Lookup.lean.
 params  d, W, addrBase, ancBase, posBase, posStride, ctrl, cb
 arrays  T
-qubits  posBase + posStride·W + d
-records d
 
 # ── WIRE MAPS ────────────────────────────────────────────────────────────────────────────────
 # A map is a parametric function from the CALLEE's local wire index `i` to a wire of THIS unit.
@@ -20,7 +18,7 @@ map shift(b)(i) = b + i
 gadget unaryQROMCoh[q: posBase + posStride·W](d, W, addrBase, ancBase, posBase, posStride, ctrl, base, tOff, cb):
   unaryQROMSegCoh(d, W, addrBase, ancBase, posBase, posStride, W, 0, ctrl, base, tOff, cb) @ id()
 
-gadget unaryQROMSegCoh[q: posBase + posStride·W, c: 1](d, W, addrBase, ancBase, posBase, posStride, segLen, segStride, ctrl, base, tOff, cb):
+gadget unaryQROMSegCoh[q: posBase + posStride·W, c: cb+2^d-1](d, W, addrBase, ancBase, posBase, posStride, segLen, segStride, ctrl, base, tOff, cb):
   if d != 0:
     CCX(ctrl, addrBase+(d-1), ancBase+(d-1))
     unaryQROMSegCoh(d-1, W, addrBase, ancBase, posBase, posStride, segLen, segStride, ancBase+(d-1), base+2^(d-1), tOff, cb) @ id()
@@ -36,9 +34,9 @@ gadget unaryQROMSegCoh[q: posBase + posStride·W, c: 1](d, W, addrBase, ancBase,
       X(ancBase+(d-1))
   else:
     for 0 <= j < W:
-      if bit W-1-j of T[tOff+base]:
+      if (T[tOff+base] >> W-1-j) % 2 = 1:
         CX(ctrl, posBase+segStride·((W-1-j)/segLen)+posStride·((W-1-j) mod segLen))
 
-program:
+program[q: posBase + posStride·W + d, c: cb + 2^d - 1]:
   X(ctrl)
   unaryQROMCoh(d, W, addrBase, ancBase, posBase, posStride, ctrl, 0, 0, cb) @ id()

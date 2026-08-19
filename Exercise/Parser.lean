@@ -273,13 +273,42 @@ private partial def parsePred (s : String) : Except String (GPred × Bool) := do
   if s.startsWith "not " then
     let (p, n) ← parsePred (drp s 4)
     return (p, !n)
+  -- ★★★ `(e >> k) % 2 = 1` — THE BIT TEST, WRITTEN AS ARITHMETIC.
+  --
+  -- This used to be spelled `bit k of e`, and that phrasing is AMBIGUOUS: it does not say which
+  -- end `k` counts from, and a reader has to know that `GPred.testBit` is `Nat.testBit`, which is
+  -- LSB-indexed.  The arithmetic form says it: `>>` is a right shift, `% 2` takes the low bit, so
+  -- `(5 >> 2) % 2 = 1` is the bit worth 4 in `0b101`.  There is nothing left to guess.
+  --
+  -- ⚠ THE EMITTED TERM IS UNCHANGED.  This is not an approximation of `testBit`, it IS it:
+  -- `Nat.testBit e k = decide ((e / 2 ^ k) % 2 = 1)` is a Mathlib theorem
+  -- (`Nat.testBit_to_div_mod`), pinned here as `Exercise.Parser.testBit_is_shift_mod`.  So the
+  -- surface got unambiguous without a single downstream proof moving.
+  if s.endsWith "% 2 = 1" then
+    match (drpR s 7).trim with
+    | body =>
+      let inner := if body.startsWith "(" && body.endsWith ")" then drpR (drp body 1) 1 else body
+      match inner.splitOn ">>" with
+      | [e, k] => return (.testBit (← parseExpr e.trim) (← parseExpr k.trim), false)
+      | _ => throw s!"a bit test is `(e >> k) % 2 = 1`; got `{s}`"
+  if s.endsWith "% 2 = 0" then
+    match (drpR s 7).trim with
+    | body =>
+      let inner := if body.startsWith "(" && body.endsWith ")" then drpR (drp body 1) 1 else body
+      match inner.splitOn ">>" with
+      | [e, k] => return (.testBit (← parseExpr e.trim) (← parseExpr k.trim), true)
+      | _ => throw s!"a bit test is `(e >> k) % 2 = 0`; got `{s}`"
   if s.endsWith "!= 0" then return (.nonzero (← parseExpr ((drpR s 4))), false)
   if s.endsWith "= 0"  then return (.isZero  (← parseExpr ((drpR s 3))), false)
   if s.startsWith "bit " then
-    match ((drp s 4)).splitOn " of " with
-    | [n, c] => return (.testBit (← parseExpr c) (← parseExpr n), false)
-    | _ => throw s!"malformed testBit predicate: {s}"
-  throw s!"unparseable predicate: {s}  (expected `bit i of e`, `e = 0`, `e != 0`, or `not p`)"
+    throw s!"`bit k of e` is gone — it did not say which end `k` counts from.  Write the              arithmetic: `(e >> k) % 2 = 1`, where `>>` is a RIGHT shift, so `k = 0` is the              least significant bit."
+  throw s!"unparseable predicate: {s}             (expected `(e >> k) % 2 = 1`, `e = 0`, `e != 0`, or `not p`)"
+
+/-- ★★★ **THE SUGAR IS THE DEFINITION, NOT AN APPROXIMATION OF IT.**  `(e >> k) % 2 = 1` and
+    `GPred.testBit e k` are the same predicate, so replacing the ambiguous `bit k of e` spelling
+    with arithmetic moved NOTHING downstream.  Pinned rather than asserted. -/
+theorem testBit_is_shift_mod (e k : Nat) : e.testBit k = decide ((e / 2 ^ k) % 2 = 1) :=
+  Nat.testBit_eq_decide_div_mod_eq
 
 /-! ## §4 Wire maps at a use site -/
 
@@ -487,9 +516,18 @@ where
 /-- `gadget name[q: W, c: K](p₁, …, pₖ):` — the header line.  `c:` defaults to `0`. -/
 private def parseGadgetHead (t : String) : Except String (String × List String × GExpr × GExpr) := do
   let t := (drpR (drp t 7).trim 1).trim          -- after "gadget ", before ":"
-  -- split off the parameter list
-  match t.splitOn "(" with
-  | [decl, ps] =>
+  -- ⚠ SPLIT AT THE `(` THAT FOLLOWS THE `]`, NOT THE FIRST ONE.  A width expression may contain
+  -- parentheses — `GExpr.pretty` prints `pow` as `2^(d)` — so splitting on the first `(` tore
+  -- `c: cb+2^(d)-1` in half and reported a malformed header.  Caught by the Lookup round-trip.
+  let cs := t.toList
+  let close := (cs.zipIdx.filter (fun p => p.1 == ']')).getLast?.map Prod.snd
+  let cut := match close with
+    | some i => (cs.zipIdx.filter (fun p => p.1 == '(' && p.2 > i)).head?.map Prod.snd
+    | none   => (cs.zipIdx.filter (fun p => p.1 == '(')).head?.map Prod.snd
+  match cut with
+  | some i =>
+      let decl := String.ofList (cs.take i)
+      let ps   := String.ofList (cs.drop (i + 1))
       let params := splitCommas (drpR ps.trim 1)
       let decl := decl.trim
       unless decl.endsWith "]" do
@@ -506,7 +544,7 @@ private def parseGadgetHead (t : String) : Except String (String × List String 
           | none    => throw s!"gadget `{nm.trim}` declares no `q:` width"
           | some wE => return (nm.trim, params, wE, c)
       | _ => throw s!"malformed gadget declaration: {decl}"
-  | _ => throw s!"malformed gadget header: {t}"
+  | none => throw s!"malformed gadget header: {t}"
 
 /-- `map name(p₁, …, pₖ)(v) = <expr>` or `map name(p₁, …) = [e₁, …, eₘ]`.
 
@@ -552,12 +590,16 @@ partial def parseFile (src : String) : Except String ProgFile := do
   let mut nHdr := 0
   for l in lines do
     let t := (stripComment l).trim
-    if t == "program:" || t.startsWith "gadget " then break
+    if t.startsWith "program[" || t.startsWith "gadget " then break
     if t.startsWith "params "  then f := { f with params  := splitCommas (drp t 7) }
     else if t.startsWith "arrays "  then f := { f with arrays  := splitCommas (drp t 7) }
-    else if t.startsWith "qubits "  then f := { f with qubits  := ← parseExpr (drp t 7) }
-    else if t.startsWith "records " then f := { f with records := ← parseExpr (drp t 8) }
     else if t.startsWith "map "     then f := { f with maps := f.maps ++ [← parseMapDef t] }
+    -- ★★ THE OLD HEADER LINES ARE GONE.  A program declares its widths in the SAME BRACKET FORM
+    -- as a gadget (`program[q: …, c: …]:`), because it IS one — `checkFile` puts it through the
+    -- identical width and slot checks, and two spellings for one declaration is one too many.
+    else if t.startsWith "qubits " || t.startsWith "records " then
+      throw s!"`qubits`/`records` header lines are gone — declare them like a gadget: \
+               `program[q: <expr>, c: <expr>]:`"
     else if !t.isEmpty then throw s!"unknown header line: {t}"
     nHdr := nHdr + 1
   ls := lines.drop nHdr
@@ -569,10 +611,13 @@ partial def parseFile (src : String) : Except String ProgFile := do
     | l :: rest =>
       let t := (stripComment l).trim
       if t.isEmpty then ls := rest
-      else if t == "program:" then
+      else if t.startsWith "program[" then
+        -- ★ THE SAME BRACKET READER AS A GADGET.  `parseGadgetHead` wants a `gadget NAME[…](…):`
+        -- shape, so the program is handed to it as the zero-parameter gadget it effectively is.
+        let (_, _, w, cw) ← parseGadgetHead ("gadget program" ++ drpR (drp t 7) 1 ++ "():")
         let (c, rem) ← parseBlock f.maps 1 rest
-        if c == Circ.skip then throw "the `program:` block is empty"
-        f := { f with prog := c }
+        if c == Circ.skip then throw "the `program[…]:` block is empty"
+        f := { f with prog := c, qubits := w, records := cw }
         sawProgram := true
         ls := rem
       else if t.startsWith "gadget " then
@@ -582,8 +627,8 @@ partial def parseFile (src : String) : Except String ProgFile := do
         f := { f with gadgets := f.gadgets ++ [{ name := nm, params := ps, width := w,
                                                  cwidth := cw, body := bodyC }] }
         ls := rem
-      else throw s!"expected `gadget …:` or `program:`, got: {t}"
-  unless sawProgram do throw "no `program:` section"
+      else throw s!"expected `gadget …:` or `program[q: …, c: …]:`, got: {t}"
+  unless sawProgram do throw "no `program[q: …, c: …]:` section"
   return f
 
 /-! ## §7 THE DECLARATION CHECKS — what makes `q:` / `c:` / call names more than decoration -/
@@ -595,6 +640,22 @@ partial def embedSites : Circ → Nat
   | .cif _ b | .ctrl _ b => embedSites b
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => embedSites b
   | _                     => 0
+
+/-- ★★★ **EVERY SLOT EXPRESSION, UNDER THE BINDERS IN SCOPE** — the classical counterpart of
+    `wireExprsB`, and the thing whose absence let `c: 1` stand on a gadget that writes `n` slots.
+
+    ⚠ `c: K` MEANS THE SAME AS `q: W`: the TOP of the index range, not a count.  `checkFile`
+    compares every slot against it exactly as it compares every wire against `q:` — closed cases
+    DECIDED, symbolic ones returned as OBLIGATIONS.  Counting measurement SITES (which is all the
+    old `Err.tooManyRecords` did) cannot catch this: a loop is one site and `n` slots. -/
+partial def slotExprsB (bs : List (String × GExpr)) : Circ → List (List (String × GExpr) × GExpr)
+  | .measure _ c => [(bs, c)]
+  | .cif c b     => (bs, c) :: slotExprsB bs b
+  | .ctrl _ b | .embed _ b => slotExprsB bs b
+  | .ite _ a b | .seq a b => slotExprsB bs a ++ slotExprsB bs b
+  | .forRange v lo hi b | .forRangeH v lo hi b => slotExprsB ((v, hi) :: bs) b
+  | .forRangeDown v hi b => slotExprsB ((v, hi) :: bs) b
+  | _ => []
 
 /-- ★★★ **RECORD SLOTS WRITTEN**, as the expressions they are written as.  A `measure q -> c[k]`
     writes `k`.  ⚠ A slot inside a LOOP is counted ONCE here — the loop body is one site — which
@@ -794,6 +855,10 @@ inductive Err where
       `k`-th measurement writes slot `k`.  A program that numbers them any other way is refused,
       so there is no layout to get wrong and no reuse to detect later. -/
   | slotOutOfOrder (gadget : String) (expected got : GExpr)
+  /-- ★★★ A SLOT OUTSIDE THE DECLARED CLASSICAL WIDTH.  `c: K` is the TOP of the range, exactly as
+      `q: W` is for wires.  Its absence is what let `measurePhase[c: 1]` write `c[rec+i]` for
+      `i < n`: the only check was a SITE count, and a loop is one site. -/
+  | slotOutOfWidth (gadget : String) (slot width : GExpr) (sv wd : Nat)
   deriving Repr, DecidableEq
 
 def Err.pretty : Err → String
@@ -810,6 +875,8 @@ def Err.pretty : Err → String
       s!"gadget `{g}`: classical slot c[{k.pretty}] is written twice — records start at 0 and a          write is an XOR, so the second outcome would cancel the first.  Use a distinct slot."
   | .slotReadBeforeWrite g k =>
       s!"gadget `{g}`: `when c[{k.pretty}]:` reads a slot no `measure` writes — records start at          0, so that branch can never be taken"
+  | .slotOutOfWidth g k cw sv dv =>
+      s!"gadget `{g}`: classical slot c[{k.pretty}] = {sv} is not below the declared width          `c: {cw.pretty}` = {dv}"
   | .slotOutOfOrder g e g' =>
       s!"gadget `{g}`: classical slots must be consecutive in TIME ORDER — expected          c[{e.pretty}] as the next measurement, got c[{g'.pretty}]"
   | .irreversible s c =>
@@ -981,6 +1048,24 @@ def checkFile (f : ProgFile) : Except Err CheckReport := do
       let k := cw.eval [] []
       if 0 < sites && k == 0 then throw (.undeclaredRecords nm sites)
       if k < sites then throw (.tooManyRecords nm k sites)
+    -- (2b) ★★★ SLOTS, AGAINST THE DECLARED CLASSICAL WIDTH — the same treatment wires get.
+    for (bs, slot) in slotExprsB [] body do
+      if closedE slot && closedE cw then
+        let sv := slot.eval [] []
+        let dv := cw.eval [] []
+        if sv < dv then decided := decided + 1
+        else throw (.slotOutOfWidth nm slot cw sv dv)
+      else if (dischargeWire bs slot cw).isSome then
+        decided := decided + 1
+      else if closedE cw then
+        -- ★★★ A CLOSED WIDTH ADMITS NO OBLIGATION.  `c: 1` says there is exactly ONE slot; a slot
+        -- expression that cannot be shown below it is WRONG, not deferred.  Deferring it is what
+        -- let `measurePhase[c: 1]` write `c[rec+i]` for `i < n` — the check fired and then filed
+        -- the violation as future work.  A symbolic WIDTH still yields an obligation (below),
+        -- because there the bound genuinely depends on a parameter.
+        throw (.slotOutOfWidth nm slot cw 0 (cw.eval [] []))
+      else
+        obls := obls ++ [{ gadget := nm, wire := slot, width := cw, binders := bs }]
     -- (3) wires, UNDER THE BINDERS IN SCOPE
     for (bs, wire) in wireExprsB [] body do
       if closedE wire && closedE w then

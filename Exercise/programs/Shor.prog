@@ -13,8 +13,6 @@
 # migration needing `toBaseCom_forRangeH_c_equiv_forRange` and a `CostExpr.sumDown` collapse.
 # The other four .prog files are free of every legacy construct.
 params  m, bits, N, a, ainv, rec
-qubits  rec + m
-records m
 
 # ── WIRE MAPS ────────────────────────────────────────────────────────────────────────────────
 # A map is a parametric function from the CALLEE's local wire index `i` to a wire of THIS unit.
@@ -68,7 +66,7 @@ gadget condAdd[q: q + 2·bits + 1](bits, q, c, flag):
 
 gadget prepMasked[q: q + 2·bits + 1](bits, q, c, flag):
   for 0 <= b < bits:
-    if bit b of c:
+    if (c >> b) % 2 = 1:
       CX(flag, q+2·b+2)
 
 gadget adder[q: q + 2·n + 1](n, q):
@@ -102,7 +100,7 @@ gadget compareConst[q: q + 2·bits + 1](bits, q, N, flag):
 
 gadget prepConst[q: q + 2·bits + 1](bits, q, c):
   for 0 <= b < bits:
-    if bit b of c:
+    if (c >> b) % 2 = 1:
       X(q+2·b+2)
 
 gadget majChainInv[q: q + 2·n + 1](n, q):
@@ -142,13 +140,13 @@ gadget swapW[q: a + b + 1](a, b):
   CX(b, a)
   CX(a, b)
 
-gadget measurePhase[q: rec + n, c: 1](n, base, rec):
+gadget measurePhase[q: rec + n, c: rec + n](n, base, rec):
   for 0 <= i < n:
     measure base+i -> c[rec+i]
     when c[rec+i]:
       X(base+i)
 
-program:
+program[q: rec + m, c: rec + m]:
   nparH(m, 0) @ id()
   for 0 <= j < m:
     ctrl j:
