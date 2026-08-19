@@ -15,23 +15,26 @@
     BRIDGE lowering = matrix  `GroverBridge` (via the shipped `comUnitary`/`c_eval_of_comUnitary`)
   and this file composes BRIDGE with L1 to discharge that last hypothesis.
 
-  ⚠ THE ONE REAL MISMATCH, AND HOW IT WAS CLOSED WITHOUT WEAKENING ANYTHING.
-  `GroverBridge` required the STRICT `base + anc + n < dim`; `GroverW` supplies only
-  `anc + (n−2) + n ≤ dim`, which degenerates at `n = 2`
+  ⚠⚠ THE MISMATCH §1–§3 EXIST FOR IS **GONE AS OF 2026-08-18** — AND THIS BLOCK USED TO SAY THE
+  OPPOSITE.  It read: *"`GroverBridge` required the STRICT `base + anc + n < dim`; `GroverW`
+  supplies only `anc + (n−2) + n ≤ dim`, which degenerates at `n = 2`
   (`control_the_strict_dim_bound_is_not_supplied_by_W` exhibits `GroverW 4 2 1 3 2 2` holding while
-  `0+2+2 < 4` is false).  The strict bound was pure SLACK: `mcz_gadget_basisAct`'s proof only feeds
-  it to `omega`s that the NON-STRICT bound already discharges.  §1–§3 re-prove the shipped
-  theorems with `<` relaxed to `≤`, statement only.
+  `0+2+2 < 4` is false)."*  That was true, and is now false: when the record band moved to
+  `[rec+n, rec+2n)`, `GroverW.hdim` became `rec + n + n ≤ dim`, which with `hrec` and `hn` gives
+  `anc + n + 2 ≤ dim` — the strict bound, beaten by two.  `groverW_supplies_the_strict_dim_bound`
+  proves it and `groverW_beats_the_strict_bound_by_two` measures the slack; the degenerate corner
+  is not merely unwitnessed but IMPOSSIBLE (§7 CONTROL 3 carries the argument).
   ★ `grover_S` itself is untouched — `control_S_is_the_shipped_def` pins the type, and
-  `control_S_at_the_excluded_corner` exhibits `S` AT the `n = 2, dim = 4` point the strict bound
-  had excluded.
+  `control_S_at_the_sharp_two_qubit_point` exhibits `S` at the `n = 2` point `W` admits.
 
-  ⚠ FOLLOW-UP THE OWNER SHOULD TAKE: §1–§3 are duplicates existing only to relax `<` to `≤`.  The
-  clean landing is to change the bound IN PLACE in `GroverDiffusion.lean` (`mcz_gadget_basisAct`,
-  `midSpecOffBandZero_mcz`, `midSpecOffBandZero_forall_n`, `grover_iterate_mcz_forall_n`) and
-  `GroverBridge.lean` (both `grover_iterate_lowering_is_the_L1_*`), then delete §1–§3.  Every
-  downstream `omega` already discharges from the weaker bound and every call site passes a strict
-  bound, so no caller breaks.
+  ⚠ FOLLOW-UP THE OWNER SHOULD TAKE, NOW CHEAPER: §1–§3 are duplicates existing only to relax `<`
+  to `≤`, and nothing needs that relaxation any more — the SHIPPED strict-bound theorems in
+  `GroverDiffusion.lean` (`mcz_gadget_basisAct`, `midSpecOffBandZero_mcz`,
+  `midSpecOffBandZero_forall_n`, `grover_iterate_mcz_forall_n`) and `GroverBridge.lean` (both
+  `grover_iterate_lowering_is_the_L1_*`) apply directly, feeding them
+  `groverW_supplies_the_strict_dim_bound`.  So §1–§3 can be DELETED without touching either file,
+  where the old plan needed a bound change in both.  Not done here: this commit is the record
+  convention, and re-plumbing the main chain is a separate, reviewable change.
 -/
 /-
   Exercise.Spec.GroverSClose — ★★★★★★ `grover_S` IS A THEOREM.
@@ -41,14 +44,16 @@
   the SAME term, that the trip body's lowering IS L1's matrix product, and
   `GroverBandSpan.bandSpan_holds` makes L1's amplitude law unconditional.  This file composes them.
 
-  ⚠ THE ONE REAL GAP THAT HAD TO BE CLOSED — the `dim` hypothesis.  The bridge is stated at
-  `base + anc + n < dim` (STRICT), inherited from `GroverMcz.mcz_gadget_basisAct`.  `GroverW` gives
-  only `anc + (n−2) + n ≤ dim`, and at `n = 2` those differ (`anc + 2 ≤ dim` vs `anc + 2 < dim`) —
-  exactly the gap `GroverAssembly.lean` §4 records.  §1 below re-derives `mcz_gadget_basisAct` at
-  `base + anc + n ≤ dim`, which IS implied by `GroverW` at every `n ≥ 2`; the proof is the shipped
-  one, unchanged — only the `omega` side conditions are re-discharged, and each of them
-  (`off + 1 < dim` on the `CZ` arm, `off + anc + (n−3) < dim` on the AND-chain arm) is strictly
-  weaker than what was assumed.  NOTHING IS WEAKENED: `grover_S` is the shipped `def`, unedited.
+  ⚠ THE `dim` HYPOTHESIS — HISTORY, NOT A LIVE GAP.  The bridge is stated at
+  `base + anc + n < dim` (STRICT), inherited from `GroverMcz.mcz_gadget_basisAct`.  `GroverW` used
+  to give only `anc + (n−2) + n ≤ dim`, and at `n = 2` those differed (`anc + 2 ≤ dim` vs
+  `anc + 2 < dim`) — the gap `GroverAssembly.lean` §4 records.  §1 below re-derives
+  `mcz_gadget_basisAct` at `base + anc + n ≤ dim`; the proof is the shipped one, unchanged — only
+  the `omega` side conditions are re-discharged, and each of them (`off + 1 < dim` on the `CZ`
+  arm, `off + anc + (n−3) < dim` on the AND-chain arm) is strictly weaker than what was assumed.
+  ⚠⚠ SINCE 2026-08-18 `GroverW.hdim` IS `rec + n + n ≤ dim` AND IT IMPLIES THE STRICT BOUND
+  (`groverW_supplies_the_strict_dim_bound`), so §1–§3 no longer close a gap — see the block above.
+  NOTHING IS WEAKENED: `grover_S` is the shipped `def`, unedited.
 -/
 import Exercise.Spec.GroverInit
 import Exercise.Spec.GroverBridge
@@ -286,42 +291,80 @@ theorem control_trip_body_premise_is_met (dim n k s anc rec i : Nat) :
         = some Cb :=
   Exercise.Spec.GroverInit.control_trip_body_lowers n k s anc rec i
 
-/-- ★ CONTROL 3 — the `dim` bound §1 weakened IS strictly weaker, and `GroverW` supplies it while
-    NOT supplying the strict one: at `n = 2, anc = 2, rec = 2, dim = 4` `GroverW` holds, the
-    non-strict bound holds, and the strict bound `anc + n < dim` FAILS.  That is why §1 exists. -/
-theorem control_the_strict_dim_bound_is_not_supplied_by_W :
-    GroverW 4 2 1 3 2 2 ∧ (0 + 2 + 2 ≤ 4) ∧ ¬ (0 + 2 + 2 < 4) :=
-  ⟨⟨by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩, by norm_num, by norm_num⟩
+/-- ★★ CONTROL 3 — ⚠⚠ **THIS CONTROL USED TO ASSERT THE OPPOSITE, AND IT WAS RIGHT AT THE TIME.**
 
-/-- ★ CONTROL 4 — `grover_S` at the `n = 2` corner the strict bound excluded.  `dim = 4`,
-    `n = 2`, `anc = 2`, `rec = 2` is a `GroverW` point, and `S` holds there. -/
-theorem control_S_at_the_excluded_corner (k s : Nat) (hs : s < 4) (C : BaseCom 4)
+    It read: *"`GroverW` supplies the non-strict bound while NOT supplying the strict one — at
+    `GroverW 4 2 1 3 2 2` the strict `anc + n < dim` FAILS.  That is why §1 exists."*  That point
+    is no longer `W`-admitted.  When the record band moved to `[rec+n, rec+2n)` (2026-08-18),
+    `GroverW.hdim` became `rec + n + n ≤ dim`, and together with `hrec : anc + (n−2) ≤ rec` and
+    `hn : 2 ≤ n` it now forces `anc + 3n − 2 ≤ dim`, hence `anc + n + 2 ≤ dim` — the strict bound,
+    with two wires to spare.  There is NO `W`-admitted corner where the two bounds differ: the
+    search is closed, not merely unlucky, because `dim = anc + n` with `rec + 2n ≤ dim` and
+    `anc + (n−2) ≤ rec` gives `n ≤ 1`, contradicting `hn`.
+
+    ⇒ It is REPLACED by its own negation, proved, rather than deleted: what the file needs on
+    record is the relationship between `W` and the bridge's hypothesis, and the relationship
+    changed.  ★ CONSEQUENCE: §1–§3 — which exist ONLY to re-prove the shipped theorems with `<`
+    relaxed to `≤` — are now redundant scaffolding.  The shipped strict-bound versions in
+    `GroverDiffusion.lean` / `GroverBridge.lean` apply directly at every `W`-admitted point, via
+    this theorem.  Collapsing them is the header's FOLLOW-UP, now with a one-line justification
+    instead of a bound change in two frozen files; it is deliberately NOT done in this commit,
+    which is about the record convention. -/
+theorem groverW_supplies_the_strict_dim_bound (dim n k s anc rec : Nat)
+    (hW : GroverW dim n k s anc rec) : anc + n < dim := by
+  have hn := hW.hn
+  have hrec := hW.hrec
+  have hdim := hW.hdim
+  omega
+
+/-- ★ …and the gap it closes is not one wire but two, which is what makes the `n = 2` degeneracy
+    the old control turned on impossible rather than merely unwitnessed. -/
+theorem groverW_beats_the_strict_bound_by_two (dim n k s anc rec : Nat)
+    (hW : GroverW dim n k s anc rec) : anc + n + 2 ≤ dim := by
+  have hn := hW.hn
+  have hrec := hW.hrec
+  have hdim := hW.hdim
+  omega
+
+/-- ★ CONTROL 4 — `grover_S` at the `n = 2` corner, on real numbers.
+
+    ⚠ This control used to be titled *"the corner the strict bound excluded"* and sat at
+    `dim = 4`.  With CONTROL 3 flipped there is no excluded corner, so the claim is restated at
+    the sharp `n = 2` point `W` actually admits — `dim = 6, anc = 2, rec = 2`, which is
+    `Grover.grover_W_is_inhabited`'s own configuration.  The band it reads is `[rec+n, rec+2n)`
+    = `[4,6)`, so `readsProb`'s base is `4`, not `rec`. -/
+theorem control_S_at_the_sharp_two_qubit_point (k s : Nat) (hs : s < 4) (C : BaseCom 6)
     (hC : (elabAt groverGenv [] (groverFuel (groverEnv 2 k s 2 2)) (groverEnv 2 k s 2 2)
-            groverProg).toBaseCom [] 4 (groverEnv 2 k s 2 2) 0 = some C) :
-    readsProb 4 2 2 s (c_eval C (pureOf 4 (fun _ => false)))
+            groverProg).toBaseCom [] 6 (groverEnv 2 k s 2 2) 0 = some C) :
+    readsProb 6 4 2 s (c_eval C (pureOf 6 (fun _ => false)))
       = ((groverProb 2 k : ℝ) : ℂ) := by
-  have hW : GroverW 4 2 k s 2 2 :=
+  have hW : GroverW 6 2 k s 2 2 :=
     ⟨by norm_num, by simpa using hs, by norm_num, by norm_num, by norm_num⟩
-  exact grover_S_holds 4 (groverEnv 2 k s 2 2) ⟨2, k, s, 2, 2, rfl, hW⟩ C hC 2 k s 2 2 rfl hW
+  exact grover_S_holds 6 (groverEnv 2 k s 2 2) ⟨2, k, s, 2, 2, rfl, hW⟩ C hC 2 k s 2 2 rfl hW
 
 /-- ★★★ CONTROL 5 — **THE CLAIM HAS A VALUE, AND IT IS NOT REFUSAL-SATISFIABLE.**  At the
-    `grover_W_is_inhabited` point (`dim = 6`, `n = 2`, `k = 1`, `s = 3`, `anc = 2`, `rec = 4`) the
+    `grover_W_is_inhabited` point (`dim = 6`, `n = 2`, `k = 1`, `s = 3`, `anc = 2`, `rec = 2`) the
     program's OWN lowering EXISTS (from `grover_W_holds`, not assumed) and the record band reads
-    the marked string `3` with probability EXACTLY `1`.  No hypothesis, no `∀ C … → …` escape. -/
+    the marked string `3` with probability EXACTLY `1`.  No hypothesis, no `∀ C … → …` escape.
+
+    ⚠ `rec` MOVED 4 → 2 (2026-08-18) to stay on `grover_W_is_inhabited`'s own configuration under
+    the new `hdim`; the READ base is unchanged at `4` because it is now `rec + n = 2 + 2`, where
+    it used to be `rec = 4`.  The band read, the value and the certainty are identical — only the
+    parameter that names the band moved. -/
 theorem control_grover_finds_the_marked_string_with_certainty :
     ∃ C : BaseCom 6,
-      (elabAt groverGenv [] (groverFuel (groverEnv 2 1 3 2 4)) (groverEnv 2 1 3 2 4)
-          groverProg).toBaseCom [] 6 (groverEnv 2 1 3 2 4) 0 = some C
+      (elabAt groverGenv [] (groverFuel (groverEnv 2 1 3 2 2)) (groverEnv 2 1 3 2 2)
+          groverProg).toBaseCom [] 6 (groverEnv 2 1 3 2 2) 0 = some C
       ∧ readsProb 6 4 2 3 (c_eval C (pureOf 6 (fun _ => false))) = 1 := by
-  have hW : GroverW 6 2 1 3 2 4 := Exercise.Spec.Grover.grover_W_is_inhabited.1
+  have hW : GroverW 6 2 1 3 2 2 := Exercise.Spec.Grover.grover_W_is_inhabited.1
   obtain ⟨⟨C, hC, _⟩, _⟩ :=
-    Exercise.Spec.Grover.grover_W_holds 6 (groverEnv 2 1 3 2 4) ⟨2, 1, 3, 2, 4, rfl, hW⟩
+    Exercise.Spec.Grover.grover_W_holds 6 (groverEnv 2 1 3 2 2) ⟨2, 1, 3, 2, 2, rfl, hW⟩
   refine ⟨C, hC, ?_⟩
   have h1 : groverProb 2 1 = 1 := by
     rw [Exercise.Spec.Grover.L3.groverProb_eq_sq (by norm_num) 1,
       Exercise.Spec.Grover.L3.groverAmp_two_one]
     norm_num
-  rw [grover_S_holds 6 (groverEnv 2 1 3 2 4) ⟨2, 1, 3, 2, 4, rfl, hW⟩ C hC 2 1 3 2 4 rfl hW, h1]
+  rw [grover_S_holds 6 (groverEnv 2 1 3 2 2) ⟨2, 1, 3, 2, 2, rfl, hW⟩ C hC 2 1 3 2 2 rfl hW, h1]
   norm_num
 
 #print axioms mcz_gadget_basisAct_le
@@ -330,7 +373,7 @@ theorem control_grover_finds_the_marked_string_with_certainty :
 #print axioms grover_tripBody_holds
 #print axioms grover_S_holds
 #print axioms groverSpec_modulo_R_symbolic
-#print axioms control_S_at_the_excluded_corner
+#print axioms control_S_at_the_sharp_two_qubit_point
 #print axioms control_grover_finds_the_marked_string_with_certainty
 
 end Exercise.Spec.GroverSClose
@@ -347,6 +390,7 @@ end Exercise.Spec.GroverSClose
 #verify_clean Exercise.Spec.GroverSClose.groverSpec_modulo_R_symbolic_S_is_holds
 #verify_clean Exercise.Spec.GroverSClose.control_S_is_the_shipped_def
 #verify_clean Exercise.Spec.GroverSClose.control_trip_body_premise_is_met
-#verify_clean Exercise.Spec.GroverSClose.control_the_strict_dim_bound_is_not_supplied_by_W
-#verify_clean Exercise.Spec.GroverSClose.control_S_at_the_excluded_corner
+#verify_clean Exercise.Spec.GroverSClose.groverW_supplies_the_strict_dim_bound
+#verify_clean Exercise.Spec.GroverSClose.groverW_beats_the_strict_bound_by_two
+#verify_clean Exercise.Spec.GroverSClose.control_S_at_the_sharp_two_qubit_point
 #verify_clean Exercise.Spec.GroverSClose.control_grover_finds_the_marked_string_with_certainty

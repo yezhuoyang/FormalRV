@@ -21,6 +21,21 @@
       program's own `off = 0` the two coincide, so `grover_recordBand_is_recLoop` is unchanged in
       content.
   `cell_on_outerOf`, `recLoop_outerOf` and everything downstream of them keep their statements.
+
+  ⚠⚠ **THE RECORD BAND MOVED TO `rec + n` (2026-08-18) — AND THIS FILE WAS GREEN WHILE DEAD.**
+  Under the 0-based private-record convention the program's surface slot `c[j]` is record wire
+  `qubits + j`, and `grover` declares `q: rec + n`; its readout cell is now
+  `mzInto i ((rec + n) + i)`.  The two CONCRETE theorems at the foot (`grover_recordBand_is_recLoop`
+  and `grover_readsProb_of_premeasurement`) had `(GExpr.var "rec").add (.var "i")` baked in, so
+  after the `.prog` change their `hC` hypothesis was unsatisfiable at `Exercise.Programs.grover`:
+  the module still compiled, the `#verify_clean` lines still passed, and NOTHING in the file was
+  about the program any more.  It surfaced only because two consumers failed to typecheck.
+  ★ The generic layer needed no change — `recordBand_lowers_eq` was already parametric in `recE`,
+  and `recLoop`/`mvAll`/`readsProb` were already parametric in the base.  Only the two pins that
+  name the program were wrong, which is the point of keeping the pins separate from the algebra.
+  `grover_readsProb_of_premeasurement` also DROPPED `hnr : n ≤ rec`: at base `rec + n` the
+  separation it asserted is `n ≤ rec + n`, true for every `rec`, i.e. a hypothesis no caller could
+  fail.  See `Exercise/Spec/GroverAncilla.lean`'s `kz_groverProg` for the same shape.
 -/
 /-
   LANE: Grover — `readsProb` of the final state, the LAST link of `grover_S`.
@@ -513,41 +528,53 @@ theorem recordBand_lowers_eq {dim : Nat} (aenv : ArrEnv) (env envL : VarEnv) (g 
       FormalRV.Lang.elab_cif, FormalRV.Lang.elab_X]
     rfl) _
 
-/-- ★★★ AT GROVER'S OWN ENVIRONMENT the record band IS `recLoop dim rec n`.
+/-- ★★★ AT GROVER'S OWN ENVIRONMENT the record band IS `recLoop dim (rec + n) n`.
 
-    ⚠ The `rfl`-level drift detector: it names the program's OWN cell, `Circ.mzInto`.  The record
-    index carries no `off` any more (`off = 0` here, so the equation's CONTENT is unchanged — the
-    band is still exactly `recLoop dim rec n`). -/
+    ⚠⚠ **THE BAND BASE IS `rec + n`, NOT `rec` (2026-08-18).**  Under the 0-based private-record
+    convention a program's surface slot `c[j]` denotes record wire `qubits + j`, and `grover`
+    declares `q: rec + n` — so its readout cell is `mzInto i ((rec + n) + i)`.  Stating this at
+    `rec` was not merely a weaker claim: `(GExpr.var "rec").add (.var "i")` is a DIFFERENT term
+    from the program's, so `hC` could not be discharged at `Exercise.Programs.grover` at all and
+    the lane below was unreachable while still compiling.  That is the vacuity shape this file
+    exists to rule out, so it is fixed here rather than worked around at the call sites.
+    `recordBand_lowers_eq` needed no change — it was already parametric in `recE`. -/
 theorem grover_recordBand_is_recLoop (dim n k s anc rec : Nat) (g : Nat) :
     (elabAt groverGenv [] (g + 5) (groverEnv n k s anc rec)
         (Circ.forRange "i" (.lit 0) (.var "n")
-          (Circ.mzInto (.var "i") ((GExpr.var "rec").add (.var "i"))))).toBaseCom [] dim
-        (groverEnv n k s anc rec) 0
-      = some (recLoop dim rec n) := by
+          (Circ.mzInto (.var "i") (((GExpr.var "rec").add (.var "n")).add (.var "i"))))).toBaseCom
+        [] dim (groverEnv n k s anc rec) 0
+      = some (recLoop dim (rec + n) n) := by
   rw [recordBand_lowers_eq [] (groverEnv n k s anc rec) (groverEnv n k s anc rec) g 0
-    (.var "n") (GExpr.var "rec"), recLoop_eq_foldl]
+    (.var "n") ((GExpr.var "rec").add (.var "n")), recLoop_eq_foldl]
   congr 1
   show (List.range (n - 0)).foldl
-      (fun acc j => Com.useq acc (recCell dim (0 + (0 + j)) (rec + (0 + j)))) Com.cskip
-    = (List.range n).foldl (fun acc j => Com.useq acc (recCell dim j (rec + j))) Com.cskip
+      (fun acc j => Com.useq acc (recCell dim (0 + (0 + j)) (rec + n + (0 + j)))) Com.cskip
+    = (List.range n).foldl (fun acc j => Com.useq acc (recCell dim j (rec + n + j))) Com.cskip
   simp only [Nat.sub_zero, Nat.zero_add]
 
 /-- ★★★★★★ **THE LANE, ON THE PROGRAM'S OWN LOWERING.**  `Crec` is quantified and pinned by the
-    lowering equation, so nothing here is about a circuit invented in this file. -/
+    lowering equation, so nothing here is about a circuit invented in this file.
+
+    ⚠ **`hnr` IS GONE, AND THAT IS A STRENGTHENING.**  The old separation hypothesis `n ≤ rec`
+    said "the record band starts above the data band".  With the band at `rec + n` the same fact
+    is `n ≤ rec + n`, which holds for every `rec` — so demanding it of the caller would be a
+    hypothesis that no instantiation can fail.  `hfit` becomes `rec + n + n ≤ dim`, which is
+    exactly `GroverW.hdim`; the caller hands it over verbatim rather than deriving it. -/
 theorem grover_readsProb_of_premeasurement
-    (dim n k s anc rec g : Nat) (hnr : n ≤ rec) (hfit : rec + n ≤ dim) (hs : s < 2 ^ n)
+    (dim n k s anc rec g : Nat) (hfit : rec + n + n ≤ dim) (hs : s < 2 ^ n)
     (α : Nat → ℂ) (Crec : BaseCom dim)
     (hC : (elabAt groverGenv [] (g + 5) (groverEnv n k s anc rec)
             (Circ.forRange "i" (.lit 0) (.var "n")
-              (Circ.mzInto (.var "i") ((GExpr.var "rec").add (.var "i"))))).toBaseCom []
+              (Circ.mzInto (.var "i")
+                (((GExpr.var "rec").add (.var "n")).add (.var "i"))))).toBaseCom []
             dim (groverEnv n k s anc rec) 0 = some Crec) :
-    readsProb dim rec n s
+    readsProb dim (rec + n) n s
         (c_eval Crec (superOf dim (Finset.range (2 ^ n)) α (bandAssign 0 n)))
       = α s * star (α s) := by
-  have hEq : Crec = recLoop dim rec n :=
+  have hEq : Crec = recLoop dim (rec + n) n :=
     Option.some.inj ((hC.symm).trans (grover_recordBand_is_recLoop dim n k s anc rec g))
   rw [hEq]
-  exact readsProb_recLoop_superOf dim n rec s hnr hfit hs α
+  exact readsProb_recLoop_superOf dim n (rec + n) s (Nat.le_add_left n rec) hfit hs α
 
 /-- ⚠ NON-VACUITY ANCHOR: `recLoop 6 4 2` is LITERALLY the record-band subterm of
     `Grover.gN_lower` (`Exercise/Spec/Grover.lean`), by `rfl`.

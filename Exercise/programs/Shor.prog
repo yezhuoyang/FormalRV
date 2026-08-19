@@ -140,17 +140,17 @@ gadget swapW[q: a + b + 1](a, b):
   CX(b, a)
   CX(a, b)
 
-gadget measurePhase[q: rec + n, c: rec + n](n, base, rec):
+gadget measurePhase[q: rec + n, c: n](n, base, rec, cb):
   for 0 <= i < n:
-    measure base+i -> c[rec+i]
-    when c[rec+i]:
+    measure base+i -> c[cb+i]
+    when c[cb+i]:
       X(base+i)
 
-program[q: rec + m, c: rec + m]:
+program[q: rec + m, c: m]:
   nparH(m, 0) @ id()
   for 0 <= j < m:
     ctrl j:
       @ shift(m):
         modMulMCP(bits, N, a^(2^(m-1-j)) mod N, ainv^(2^(m-1-j)) mod N) @ id()
   qftInv(m, 0) @ id()
-  measurePhase(m, 0, rec) @ id()
+  measurePhase(m, 0, rec, rec+m) @ id()

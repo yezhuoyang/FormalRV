@@ -1,5 +1,7 @@
 # Deutsch-Jozsa, parametric in n.  Spec: Exercise/SPECS.md §1.  Maths: TUTORIAL.tex §1.
-# Wires: inputs [0,n), target n.  Outcome records [rec, rec+n).
+# Wires: inputs [0,n), target n.  ★ The classical register is PRIVATE and 0-BASED: this file
+# writes c[0] .. c[n-1], and the physical record wires sit immediately above the qubit band
+# (`program[q: rec + n]`, so [rec+n, rec+2n)).  The base is resolved by the parser, never here.
 # SELF-CONTAINED: the oracle is DEFINED below.  f_a(x) = a·x mod 2 is a linear functional on
 # F_2^n, hence CONSTANT iff a = 0 and BALANCED iff a != 0.  There is no `prim` and no opaque box.
 params  n, a, rec
@@ -15,7 +17,7 @@ gadget djOracle[q: n+1](n, a):
     if (a >> i) % 2 = 1:
       CX(i, n)
 
-program[q: rec + n, c: rec + n]:
+program[q: rec + n, c: n]:
   for 0 <= i < n:
     H(i)
   X(n)
@@ -24,6 +26,6 @@ program[q: rec + n, c: rec + n]:
   for 0 <= i < n:
     H(i)
   for 0 <= i < n:
-    measure i -> c[rec+i]
-    when c[rec+i]:
+    measure i -> c[i]
+    when c[i]:
       X(i)

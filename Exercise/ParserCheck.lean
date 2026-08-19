@@ -291,4 +291,27 @@ by the declared number alone, so a refusal is attributable to the width and noth
   expect "c[5] under c: 4" "params n\nmap id()(i) = i\n\nprogram[q: n + 4, c: 4]:\n  measure 0 -> c[5]\n" "REFUSED"
   IO.println "═══ slot width: 2 refusals + 1 accept ═══"
 
+/-! ## §9 ★ SLOTS START AT ZERO — the rule `slotOutOfOrder` alone did not give
+
+Consecutiveness made `c[8], c[9], c[10]` legal, and that is exactly what every program shipped
+until 2026-08-18: `measurePhase` wrote `c[rec+i]`, so slots `0 … rec-1` were dead.  MEASURED on the
+elaborated programs before the repair: Shor wrote `[8, 9, 10]` at `rec = 8`, DJ `[4, 5, 6]` at
+`rec = 4`.  First-come-first-serve has to say WHERE the serving starts. -/
+
+#eval show IO Unit from do
+  let expect (why body verdict : String) : IO Unit := do
+    let got :=
+      match Exercise.Parser.parseFile body with
+      | .error _ => "parse error"
+      | .ok f    => match Exercise.Parser.checkFile f with
+                    | .error _ => "REFUSED"
+                    | .ok _    => "accepted"
+    if got != verdict then
+      throw <| IO.userError s!"start-at-zero control ({why}): expected {verdict}, got {got}"
+    IO.println s!"  ✓ {why} → {got}"
+  expect "first slot is c[3]" "params n\nmap id()(i) = i\n\nprogram[q: n + 4, c: 8]:\n  measure 0 -> c[3]\n  when c[3]:\n    X(1)\n" "REFUSED"
+  -- ★ ATTRIBUTABLE: same file, same width, first slot moved to 0
+  expect "first slot is c[0]" "params n\nmap id()(i) = i\n\nprogram[q: n + 4, c: 8]:\n  measure 0 -> c[0]\n  when c[0]:\n    X(1)\n" "accepted"
+  IO.println "═══ start at zero: 1 refusal + 1 accept ═══"
+
 end Exercise.ParserCheck

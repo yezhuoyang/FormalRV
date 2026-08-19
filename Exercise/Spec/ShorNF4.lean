@@ -36,7 +36,7 @@
   * `shor_S_cskip_iff` — at EVERY `W`-admitted point, `shor_S dim env Com.cskip ↔ a % N = 1`.  So
     the hole was that base and nothing else, and `W6` removes exactly it.
   * `witnessEnv_satisfies_W1_through_W5` — the excluded configuration, EXHIBITED
-    (`dim = 17, m = 3, bits = 2, N = 2, a = 1, ainv = 1, rec = 14`), clears every other clause;
+    (`dim = 20, m = 3, bits = 2, N = 2, a = 1, ainv = 1, rec = 14`), clears every other clause;
     `witnessEnv_is_excluded` shows `W6` is what now rejects it.  ⇒ the narrowing drops one point
     class, not a family of honest instances.
   * `witness_prob_is_one` — and at that point the do-nothing program really did score `1` against
@@ -130,7 +130,9 @@ proof-uses` hygiene: nothing here needs `Order`, `a`, `ainv` or `N`. -/
 def LayoutOK (dim : Nat) (env : VarEnv) : Prop :=
   0 < look env "bits"
   ∧ look env "m" + arithWidth (look env "bits") ≤ look env "rec"
-  ∧ look env "rec" + look env "m" ≤ dim
+  -- ⚠⚠ 2026-08-18: the record band is `[rec+m, rec+2m)`, so containment needs the
+  -- second `+ m`.  This is `shor_W`'s W4 verbatim; `layoutOK_of_W` still just projects.
+  ∧ look env "rec" + look env "m" + look env "m" ≤ dim
 
 theorem layoutOK_of_W (dim : Nat) (env : VarEnv) (hw : shor_W dim env) : LayoutOK dim env :=
   ⟨hw.2.1, hw.2.2.2.2.2.1, hw.2.2.2.2.2.2.1⟩
@@ -175,17 +177,18 @@ theorem recValueAt_eq_zero (dim m rec k : Nat)
 
 /-- The record band of the spec's own input state is all-zero — parametrically, from the layout. -/
 theorem recValue_input_zero (dim : Nat) (env : VarEnv) (hw : LayoutOK dim env) :
-    recValueAt dim (look env "m") (look env "rec")
+    recValueAt dim (look env "m") (look env "rec" + look env "m")
       (funbool_to_nat dim (shorInputFun (look env "m") (look env "bits"))) = 0 := by
   apply recValueAt_eq_zero
   intro i hi
   have hb : 0 < look env "bits" := hw.1
   have h4a : look env "m" + arithWidth (look env "bits") ≤ look env "rec" := hw.2.1
-  have h4b : look env "rec" + look env "m" ≤ dim := hw.2.2
+  have h4b : look env "rec" + look env "m" + look env "m" ≤ dim := hw.2.2
   have haw : arithWidth (look env "bits") = 4 * look env "bits" + 3 := rfl
-  have hlt : look env "rec" + i < dim := by omega
+  have hlt : look env "rec" + look env "m" + i < dim := by omega
   rw [wireBitAt_funbool _ dim _ hlt]
-  have hf : shorInputFun (look env "m") (look env "bits") (look env "rec" + i) = false := by
+  have hf : shorInputFun (look env "m") (look env "bits")
+      (look env "rec" + look env "m" + i) = false := by
     simp only [shorInputFun, beq_eq_false_iff_ne, ne_eq]
     omega
   rw [hf]
@@ -217,7 +220,8 @@ theorem successProb_cskip (dim : Nat) (env : VarEnv) (hw : LayoutOK dim env) (r 
   unfold shorSuccessProb
   have hcs : c_eval (Com.cskip : BaseCom dim) (shorInputRho dim env) = shorInputRho dim env := rfl
   rw [hcs]
-  have hrp : ∀ y : Nat, recProb dim (look env "m") (look env "rec") (shorInputRho dim env) y
+  have hrp : ∀ y : Nat,
+      recProb dim (look env "m") (look env "rec" + look env "m") (shorInputRho dim env) y
       = if (0 : Nat) = y then (1 : ℝ) else 0 := by
     intro y; rw [recProb_input, recValue_input_zero dim env hw]
   simp only [hrp, mul_ite, mul_one, mul_zero]
@@ -307,7 +311,7 @@ theorem witnessEnv_satisfies_W1_through_W5 :
     ∧ FormalRV.BQAlgo.VerifiedCircuitSizing (look witnessEnv "N") (look witnessEnv "bits")
     ∧ look witnessEnv "a" * look witnessEnv "ainv" % look witnessEnv "N" = 1
     ∧ look witnessEnv "m" + arithWidth (look witnessEnv "bits") ≤ look witnessEnv "rec"
-    ∧ look witnessEnv "rec" + look witnessEnv "m" ≤ 17
+    ∧ look witnessEnv "rec" + look witnessEnv "m" + look witnessEnv "m" ≤ 20
     ∧ funbool_to_nat (look witnessEnv "bits")
         (fun i => shorInputFun (look witnessEnv "m") (look witnessEnv "bits")
           (look witnessEnv "m" + i)) = 1 := by
@@ -329,12 +333,12 @@ theorem witnessEnv_satisfies_W1_through_W5 :
   · rw [ha, hai, hN]
 
 /-- ★ …and `W6` is what now rejects it. -/
-theorem witnessEnv_is_excluded : ¬ shor_W 17 witnessEnv := fun hw =>
-  shor_W_excludes_the_degenerate_base 17 witnessEnv hw witnessEnv_is_degenerate
+theorem witnessEnv_is_excluded : ¬ shor_W 20 witnessEnv := fun hw =>
+  shor_W_excludes_the_degenerate_base 20 witnessEnv hw witnessEnv_is_degenerate
 
 /-- The layout half survives the exclusion (it is `W1`/`W4`, untouched), so the Born read-off below
     is still available AT the excluded point. -/
-theorem witnessEnv_layout : LayoutOK 17 witnessEnv := by
+theorem witnessEnv_layout : LayoutOK 20 witnessEnv := by
   have hm : look witnessEnv "m" = 3 := rfl
   have hb : look witnessEnv "bits" = 2 := rfl
   have hrc : look witnessEnv "rec" = 14 := rfl
@@ -352,8 +356,8 @@ theorem witness_order : FormalRV.SQIRPort.Order (look witnessEnv "a") 1 (look wi
 
 /-- ★★ …and the DO-NOTHING program scored `1` there, against a bound `κ/(log₂ 2)⁴ = κ < 1`.
     This is what `W6` closes: not a technicality, a spec that the identity channel passed. -/
-theorem witness_prob_is_one : shorSuccessProb 17 witnessEnv Com.cskip 1 = 1 := by
-  rw [successProb_cskip 17 witnessEnv witnessEnv_layout 1]
+theorem witness_prob_is_one : shorSuccessProb 20 witnessEnv Com.cskip 1 = 1 := by
+  rw [successProb_cskip 20 witnessEnv witnessEnv_layout 1]
   unfold FormalRV.SQIRPort.r_found
   rw [ofPost_at_zero, if_pos witnessEnv_is_degenerate, if_pos rfl]
 

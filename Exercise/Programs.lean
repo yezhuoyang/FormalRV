@@ -107,6 +107,6 @@ theorem grover_contains_the_diffusion :
       (forRange "i" n0 (v "n") (Circ.H (v "i"))
         ⨾ forRange "t" n0 (v "k")
             (gc "groverOracle" [v "n", v "s", v "anc"] ⨾ groverDiffusion)
-        ⨾ forRange "i" n0 (v "n") (Circ.mzInto (v "i") (add (v "rec") (v "i")))) := rfl
+        ⨾ forRange "i" n0 (v "n") (Circ.mzInto (v "i") (add (add (v "rec") (v "n")) (v "i")))) := rfl
 
 end Exercise.Programs

@@ -823,11 +823,18 @@ theorem qftInv_elab_GA (aenv : ArrEnv) (env : VarEnv) (f : Nat) (args : List GEx
     (GA_H _)) _) ?_
   exact GA_unrollAsc (fun _ => swapW_elab_GA aenv _ f _ _ (subst_idM_isId _)) _
 
+/-- ⚠ **THE RECORD BASE IS A PARAMETER, `cb`, AND THE SLOT IS `cb + i` — NOT `rec + i`.**
+    `measurePhase` is a SHARED library gadget: the same entry is inlined into programs of different
+    widths, so it cannot know any one program's device layout, and its own slot namespace is
+    0-based.  `Exercise.Programs.shor` supplies `cb := rec + m` at the call site (`Shor.prog`:
+    `measurePhase(m, 0, rec, rec+m)`), which is where the program's records sit — immediately above
+    its `rec + m` qubits.  ⚠ `rec` SURVIVES as the third parameter: it is the gadget's own
+    `q: rec + n` width declaration, not a record index. -/
 theorem measurePhase_defines :
     ∃ d : GadgetDef, shorGenv.find "measurePhase" = some d
-      ∧ d.params = ["n","base","rec"]
+      ∧ d.params = ["n","base","rec","cb"]
       ∧ d.body = Circ.forRange "i" n0 (v "n")
-          (Circ.mzInto ((v "base").add (v "i")) ((v "rec").add (v "i"))) :=
+          (Circ.mzInto ((v "base").add (v "i")) ((v "cb").add (v "i"))) :=
   ⟨_, rfl, rfl, rfl⟩
 
 /-- ⚠ **`measurePhase` IS OUTSIDE `GA` BY CONSTRUCTION** — it MEASURES, so `unitaryFrag` is
@@ -849,10 +856,12 @@ theorem measurePhase_elab_isGround (aenv : ArrEnv) (env : VarEnv) (f : Nat) (arg
 /-- …and the second: the record band LOWERS.  One `Norm.lean` introduction rule per constructor —
     `measure`, `cif`, `X` — exactly DJ's `recordBand_elab_lowers`, at Shor's parameters.
 
-    ★ The cell is `Circ.mzInto (base+i) (rec+i)` = `measure (base+i) (rec+i) ⨾ cif (rec+i)
+    ★ The cell is `Circ.mzInto (base+i) (cb+i)` = `measure (base+i) (cb+i) ⨾ cif (cb+i)
     (X (base+i))`, NOT the old `Circ.mzRecord`: the measurement now writes the record slot
     itself, so the `CX` copy-out leg — and with it one `seq` level of both the elaboration and
-    the lowering chain — is gone. -/
+    the lowering chain — is gone.  ⚠ The slot expression is `cb + i`, the gadget's OWN 0-based
+    namespace offset by the caller-supplied base; neither this proof nor the fuel budget below
+    depends on which expression the caller passes for `cb`. -/
 theorem measurePhase_elab_lowers {dim : Nat} (aenv : ArrEnv) (eenv lenv : VarEnv) (f : Nat)
     (args : List GExpr) (m : MapExpr) (hm : m.isId = true) (off : Nat) :
     ((elabAt shorGenv aenv (f + 6) eenv (Circ.call "measurePhase" args m)).toBaseCom

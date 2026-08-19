@@ -26,19 +26,29 @@
   names, and importing `Emit` would run its file-writing `#eval` on every build).
 
   Parameters: `n` (input width), `k` (iterations), `s` (the marked string), `anc` (AND-chain
-  ancilla base), `rec` (record base).  Wires: inputs `[0,n)`, ancillas `[anc, anc+n−2)`, records
-  `[rec, rec+n)`.
+  ancilla base), `rec`.  Wires: inputs `[0,n)`, ancillas `[anc, anc+n−2)`, records
+  `[rec+n, rec+2n)`.
+
+  ⚠⚠ **`rec` IS NO LONGER THE RECORD BASE — IT IS `rec + n`.**  The `.prog` surface declares the
+  program's classical register PRIVATELY and 0-BASED (`program[q: rec + n, c: n]`), and
+  `Exercise/Parser.lean` resolves the program's `c[i]` to the physical wire
+  `<program qubits> + i = (rec + n) + i`.  So the readout band of `Exercise.Programs.grover` is
+  `Circ.mzInto (v "i") (add (add (v "rec") (v "n")) (v "i"))`, and everything in this file that
+  named a record wire moved by `+ n`: `GroverW.hdim` (§2) and `groverS` (§3).  The `dim = 6`
+  configurations of `N` (§6) are re-based from `rec = 4` to `rec = 2` so that the PHYSICAL layout
+  they are about — inputs `{0,1}`, records `{4,5}`, width `6` — is exactly the one it always was;
+  every explicit `BaseCom 6` term in §15/§17 is therefore unchanged.
 
   ## SIX SHARPENINGS OF THE PROSE — every one of them visible
 
   `SPECS.md` §2 is the STARTING POINT.  Six lines are changed, and a weakening is marked ⚠.
 
   1. **`W`: "ancilla band disjoint from the input band" ⇒ an ORDERED LAYOUT**
-     `n ≤ anc`, `anc + (n−2) ≤ rec`, `rec + n ≤ dim`.  ⚠ WEAKENING: general disjointness admits
+     `n ≤ anc`, `anc + (n−2) ≤ rec`, `rec + n + n ≤ dim`.  ⚠ WEAKENING: general disjointness admits
      layouts this refuses (records below inputs, ancillas interleaved).  Taken because it is the
      repo's own convention for a band hypothesis (`ExI_Adder`'s `hfit : q + (2*n+1) ≤ dim`), and
-     because `rec + n ≤ dim` is needed anyway — `SPECS.md` §2 omits the `dim` bound entirely, and
-     without it the record projector of `S` is a projector onto wires that do not exist.
+     because `rec + n + n ≤ dim` is needed anyway — `SPECS.md` §2 omits the `dim` bound entirely,
+     and without it the record projector of `S` is a projector onto wires that do not exist.
 
   2. **`W`: "The oracle entry realises the phase flip … for exactly ONE `s`" is DELETED as a
      hypothesis.**  It is not a hypothesis in this exercise: `groverOracle` is DEFINED
@@ -47,7 +57,7 @@
      falsifier of `N` has to be stated as a claim about the VALUE and not about an environment.
 
   3. **`S`: "P(measure = s)" is made precise as the record-band MARGINAL**, `tr(P_s · ρ_out)` with
-     `P_s = ∏_{i<n} proj (rec+i) dim (s.testBit i)` on the density rail — NOT as the diagonal entry
+     `P_s = ∏_{i<n} proj (rec+n+i) dim (s.testBit i)` on the density rail — NOT as the diagonal entry
      of `ρ_out` at the all-else-zero basis state.  The diagonal-entry reading is strictly stronger
      but it is TRUE ONLY IF `A` HOLDS (mass on a dirty-ancilla basis state would not be counted),
      and `SPEC_NORM.md` §5 forbids an `S` whose truth needs conditions not in `W`.  Keeping the
@@ -156,7 +166,7 @@
     parameter range and `SPEC_NORM` rule 8 forbids silent deletion — but it is no longer advertised
     as load-bearing.
   * **THE `n = 2` CONFIGURATION COMPILES THE EXERCISE AWAY.**  §7's "`anc` IS AN UNREAD PARAMETER"
-    `#guard` block pins `groverElab 2 1 3 2 4 = groverElab 2 1 3 99 4` (TRUE — `anc` is unread at
+    `#guard` block pins `groverElab 2 1 3 2 2 = groverElab 2 1 3 99 2` (TRUE — `anc` is unread at
     `n = 2`) against
     `groverElab 3 1 5 3 6 ≠ groverElab 3 1 5 99 6`.  At `n = 2` the `ite` erases the AND chain, the
     ancilla band, the `.inv` and every Toffoli; `groverA` becomes `∀ j < 0`; and `W`'s `hanc`/`hrec`
@@ -253,7 +263,18 @@ operator (`SPEC_NORM.md` §1).  The language cannot state any of them. -/
   `s % 2^n`, and dropping this clause would change no truth value.  Do not cite it as a
   precondition anything needs.
 * the ordered band layout — inputs `[0,n)`, then ancillas `[anc, anc+n−2)`, then records
-  `[rec, rec+n)`, all inside `dim` (sharpening 1).
+  `[rec+n, rec+2n)`, all inside `dim` (sharpening 1).
+
+⚠⚠ **`hdim` CHANGED FROM `rec + n ≤ dim` TO `rec + n + n ≤ dim`, AND IT IS A CORRECTION, NOT A
+  TIGHTENING FOR CONVENIENCE.**  The surface now declares the program's classical register
+  PRIVATELY and 0-BASED (`program[q: rec + n, c: n]` in `Exercise/programs/Grover.prog`), and the
+  parser resolves record slot `c[i]` to the physical wire `<program qubits> + i` = `(rec + n) + i`.
+  So the record BAND is `[rec+n, rec+2n)`, not `[rec, rec+n)`: `rec` is now the top of the QUBIT
+  band minus `n`, and the old clause no longer says "the record band fits inside `dim`".  Left
+  unchanged it would be FALSE as a statement of what it names, and `gN_recCell_pure`'s `hr : r < dim`
+  would no longer follow from `W`.  ⚠ `hrec` is deliberately NOT relaxed to the weakest sufficient
+  `anc + (n−2) ≤ rec + n`: relaxing a `W` clause STRENGTHENS every obligation guarded by it, which
+  is not a repair this pass is entitled to make.
 
 ⚠ `k` is deliberately UNCONSTRAINED: `k = 0` is a true and empty point of `S`, not a bad one. -/
 structure GroverW (dim n k s anc rec : Nat) : Prop where
@@ -261,7 +282,7 @@ structure GroverW (dim n k s anc rec : Nat) : Prop where
   hs    : s < 2 ^ n
   hanc  : n ≤ anc
   hrec  : anc + (n - 2) ≤ rec
-  hdim  : rec + n ≤ dim
+  hdim  : rec + n + n ≤ dim
 
 /-- `W` in the record's shape.  Off the five-name shape the predicate is `False`, so no obligation
 below is ever read at an environment the program was not written for. -/
@@ -279,7 +300,10 @@ names no reference circuit (`SPEC_NORM.md` rule 2). -/
 noncomputable def groverProb (n k : Nat) : ℝ :=
   Real.sin ((2 * (k : ℝ) + 1) * groverAngle n) ^ 2
 
-/-- The projector "the record band `[rec, rec+n)` reads the bits of `s`".  A product of
+/-- The projector "the band `[base, base+n)` reads the bits of `s`", where the parameter still
+carries the historical name `rec`.  ⚠ `groverS` (§3) applies it at `base := rec + n`, NOT at `rec`:
+the record band is `[rec+n, rec+2n)` since the program's classical register is private and 0-based.
+A product of
 computational-basis projectors at DISTINCT wires, so it is itself a projector. -/
 noncomputable def recProj (dim rec n s : Nat) : Square dim :=
   (List.range n).foldl (fun M i => M * proj (rec + i) dim (s.testBit i)) 1
@@ -292,11 +316,19 @@ noncomputable def readsProb (dim rec n s : Nat) (ρ : DensityMat dim) : ℂ :=
 /-- ★ **`S`.**  From `|0…0⟩`, after `k` iterations, the probability that the record band reads `s`
 is EXACTLY `sin²((2k+1)θ)`.  ∀ `n`, ∀ `k`, ∀ `s`, ∀ `anc`, ∀ `rec`, ∀ `dim`.
 
-The obligation is about `C`, the program's own lowering — the circuit is not decoration. -/
+The obligation is about `C`, the program's own lowering — the circuit is not decoration.
+
+⚠⚠ **THE BAND BASE MOVED FROM `rec` TO `rec + n`, AND THE CLAIM'S CONTENT MOVED WITH IT.**  The
+`.prog` surface writes `measure i -> c[i]` into the program's PRIVATE, 0-based classical register,
+and the parser resolves `c[i]` to the physical wire `<program qubits> + i`; with
+`program[q: rec + n, c: n]` that is `(rec + n) + i`.  `Exercise.Programs.grover`'s readout band is
+therefore `Circ.mzInto (v "i") (add (add (v "rec") (v "n")) (v "i"))`, and an `S` still reading
+`[rec, rec+n)` would be a claim about `n` wires the program never writes — TRUE and empty at every
+`W`-admitted point rather than false, which is the worse failure.  Re-pointed, not weakened. -/
 def groverS : ∀ dim : Nat, VarEnv → BaseCom dim → Prop :=
   fun dim env C => ∀ n k s anc rec : Nat, env = groverEnv n k s anc rec →
     GroverW dim n k s anc rec →
-      readsProb dim rec n s (c_eval C (pureOf dim (fun _ => false)))
+      readsProb dim (rec + n) n s (c_eval C (pureOf dim (fun _ => false)))
         = ((groverProb n k : ℝ) : ℂ)
 
 /-! ## §4. `A` — ANCILLA CLEANLINESS.  Its own line, never folded into `S`: no value proof detects
@@ -380,11 +412,12 @@ noncomputable def groverProbTwo (n k : Nat) : ℝ :=
   Real.sin ((2 * (k : ℝ) + 1) * Real.arcsin (Real.sqrt 2 / Real.sqrt ((2 : ℝ) ^ n))) ^ 2 / 2
 
 /-- ★ **A STATE THE GADGET MOVES** — and it is an `∃`, so it asserts that the two lowerings EXIST.
-At `n = 2, s = 3, anc = 2, rec = 4, dim = 6`, ONE Grover iteration changes the record-band
+At `n = 2, s = 3, anc = 2, rec = 2, dim = 6` — record band `[rec+n, rec+2n) = {4,5}` — ONE Grover
+iteration changes the record-band
 distribution: `1/4 ↦ 1`.  `n = 2, k = 1` is the sharp point — Grover is EXACT on four elements. -/
 def groverNmoves : Prop :=
   ∃ C₀ C₁ : BaseCom 6,
-    groverLower 6 2 0 3 2 4 = some C₀ ∧ groverLower 6 2 1 3 2 4 = some C₁ ∧
+    groverLower 6 2 0 3 2 2 = some C₀ ∧ groverLower 6 2 1 3 2 2 = some C₁ ∧
       readsProb 6 4 2 3 (c_eval C₀ (pureOf 6 (fun _ => false)))
         ≠ readsProb 6 4 2 3 (c_eval C₁ (pureOf 6 (fun _ => false)))
 
@@ -394,7 +427,7 @@ stated ON THE CIRCUIT: refuting it needs the `k = 0` lowering to EXIST and its r
 to be `1/4`, not `1`.  Stated in `∀ C, lowering = some C → …` form ON PURPOSE, so that its negation
 is `∃ C, lowering = some C ∧ …` and a `none` lowering cannot refute it for free. -/
 def groverNfalse_S_shifted : Prop :=
-  ∀ C : BaseCom 6, groverLower 6 2 0 3 2 4 = some C →
+  ∀ C : BaseCom 6, groverLower 6 2 0 3 2 2 = some C →
     readsProb 6 4 2 3 (c_eval C (pureOf 6 (fun _ => false))) = ((groverProb 2 1 : ℝ) : ℂ)
 
 /-- ⚠ **THE RECORD BAND IS NEVER WRITTEN.**  `rec + 0` is still `|0⟩` at the end of the `n = 2,
@@ -402,7 +435,7 @@ k = 1` run.  False, because bit `0` of `s = 3` is set and Grover is exact there 
 is load-bearing and `A`'s band choice is not arbitrary.  Same `∀ C, … = some C → …` shape, same
 reason. -/
 def groverNfalse_A_band : Prop :=
-  ∀ C : BaseCom 6, groverLower 6 2 1 3 2 4 = some C →
+  ∀ C : BaseCom 6, groverLower 6 2 1 3 2 2 = some C →
     ZeroAt 6 4 (c_eval C (pureOf 6 (fun _ => false)))
 
 /-- ⚠ **`R` IS BLIND TO THE MARKED STRING.**  The cost at `s = 9` equals the cost at `s = 0`.
@@ -531,22 +564,26 @@ theorem grover_prog_is_not_comReady : groverProg.comReady = false := by rfl
 
 /-- ⚠ **`W` IS SATISFIABLE, AND IT IS SATISFIED AT THE POINT `N` USES.**  `LoweringCert`'s lesson:
 a precondition nothing can meet blocks every defect by blocking everything, so the bar has to be
-shown to admit something.  `dim = 6`, `n = 2`, `s = 3`, `anc = 2`, `rec = 4` is exactly
+shown to admit something.  `dim = 6`, `n = 2`, `s = 3`, `anc = 2`, `rec = 2` is exactly
 `groverNmoves`'s configuration — the sharp point where Grover is exact. -/
-theorem grover_W_is_inhabited : GroverW 6 2 1 3 2 4 ∧ groverW 6 (groverEnv 2 1 3 2 4) :=
-  have h : GroverW 6 2 1 3 2 4 :=
+theorem grover_W_is_inhabited : GroverW 6 2 1 3 2 2 ∧ groverW 6 (groverEnv 2 1 3 2 2) :=
+  have h : GroverW 6 2 1 3 2 2 :=
     { hn := by omega, hs := by omega, hanc := by omega, hrec := by omega, hdim := by omega }
-  ⟨h, ⟨2, 1, 3, 2, 4, rfl, h⟩⟩
+  ⟨h, ⟨2, 1, 3, 2, 2, rfl, h⟩⟩
 
 /-- ⚠⚠ **AND THE INHABITATION ABOVE IS AT THE ONE POINT WHERE THE EXERCISE IS COMPILED AWAY.**
 At `n = 2` the `ite` erases the AND chain, the ancilla band, the `.inv` and every Toffoli, so
 `grover_W_is_inhabited` witnesses `W` at a point where `groverA` is `∀ j < 0` and `hanc`/`hrec`
 constrain a parameter the circuit never reads (the `#guard` block below).  This is the same
 `W`, inhabited at `n = 4`, where the chain, the two ancillas `[4,6)` and the `.inv` are all LIVE
-and the elaborate carries `4·k·(n−2) = 8` Toffoli. -/
+and the elaborate carries `4·k·(n−2) = 8` Toffoli.
+
+⚠ `dim` MOVED FROM `12` TO `16` — the record band of this configuration is `[rec+n, rec+2n)`
+= `[12,16)`, not `[8,12)` (see `GroverW.hdim`).  `12` no longer satisfies `W` here; `16` is the
+least width that does.  The chain / ancilla / Toffoli content of the point is unchanged. -/
 theorem grover_W_is_inhabited_with_a_live_chain :
-    GroverW 12 4 1 9 4 8 ∧ groverW 12 (groverEnv 4 1 9 4 8) :=
-  have h : GroverW 12 4 1 9 4 8 :=
+    GroverW 16 4 1 9 4 8 ∧ groverW 16 (groverEnv 4 1 9 4 8) :=
+  have h : GroverW 16 4 1 9 4 8 :=
     { hn := by omega, hs := by norm_num, hanc := by omega, hrec := by omega, hdim := by omega }
   ⟨h, ⟨4, 1, 9, 4, 8, rfl, h⟩⟩
 
@@ -560,7 +597,7 @@ the ⚠ on `GroverW.hs`); an ancilla band colliding with the input band; a recor
 of the ancilla band; and a record band running off the end of `dim`. -/
 theorem grover_W_separates :
     ¬ GroverW 6 1 1 1 1 2 ∧ ¬ GroverW 6 2 1 4 2 4 ∧ ¬ GroverW 8 3 1 7 2 5
-      ∧ ¬ GroverW 9 3 1 5 4 4 ∧ ¬ GroverW 5 2 1 3 2 4 :=
+      ∧ ¬ GroverW 9 3 1 5 4 4 ∧ ¬ GroverW 5 2 1 3 2 2 :=
   ⟨fun h => by have := h.hn; omega,
    fun h => by have := h.hs; omega,
    fun h => by have := h.hanc; omega,
@@ -579,9 +616,9 @@ theorem grover_W_separates :
 -- `grover_W_is_inhabited` and `groverNmoves` are not enough on their own.  Moving `anc` from `2` to
 -- `99` changes NOTHING at `n = 2`, and changes the term at `n = 3`.  `Circ.wires` at `n = 2` is
 -- `{0,1,4,5}` — the ancilla wire `2` never appears — and the Toffoli count there is `0`.
-#guard groverElab 2 1 3 2 4 = groverElab 2 1 3 99 4
+#guard groverElab 2 1 3 2 2 = groverElab 2 1 3 99 2
 #guard ¬ (groverElab 3 1 5 3 6 = groverElab 3 1 5 99 6)
-#guard (Circ.cost? (groverEnv 2 1 3 2 4) [] (groverElab 2 1 3 2 4)).map Cost.toff = some 0
+#guard (Circ.cost? (groverEnv 2 1 3 2 2) [] (groverElab 2 1 3 2 2)).map Cost.toff = some 0
 #guard (Circ.cost? (groverEnv 3 1 5 3 6) [] (groverElab 3 1 5 3 6)).map Cost.toff = some 4
 
 -- ★ THE MASK COUNTER, PINNED.  `zeroBits` is the only place `R` depends on the marked string,
@@ -594,8 +631,8 @@ theorem grover_W_separates :
 -- ★ THE CLOSED FORM, PINNED AT FIVE PARAMETER POINTS (`n = 2,3,4`; `k = 0,1,2`; `s` with 0, 1 and
 -- 2 zero bits).  `#guard` at small scale is the sanity check the spec is NOT stated as
 -- (`SPEC_NORM.md` rule 1) — `grover_R_count` below is the claim.
-#guard Circ.cost? (groverEnv 2 1 3 2 4) [] (groverElab 2 1 3 2 4) = some (groverCost 2 1 3)
-#guard Circ.cost? (groverEnv 2 1 0 2 4) [] (groverElab 2 1 0 2 4) = some (groverCost 2 1 0)
+#guard Circ.cost? (groverEnv 2 1 3 2 2) [] (groverElab 2 1 3 2 2) = some (groverCost 2 1 3)
+#guard Circ.cost? (groverEnv 2 1 0 2 2) [] (groverElab 2 1 0 2 2) = some (groverCost 2 1 0)
 #guard Circ.cost? (groverEnv 3 1 7 3 4) [] (groverElab 3 1 7 3 4) = some (groverCost 3 1 7)
 #guard Circ.cost? (groverEnv 3 2 5 3 6) [] (groverElab 3 2 5 3 6) = some (groverCost 3 2 5)
 #guard Circ.cost? (groverEnv 4 1 9 4 8) [] (groverElab 4 1 9 4 8) = some (groverCost 4 1 9)
@@ -624,7 +661,7 @@ theorem grover_W_separates :
 #guard toffoliDepth (groverEnv 6 2 40 6 12) [] (groverElab 6 2 40 6 12) = 4 * 2 * (6 - 2)
 #guard maxLayerWidth (groverEnv 6 2 40 6 12) [] (groverElab 6 2 40 6 12) ≤ 1
 -- ⚠ THIS ONE IS `0 = 0` AND CARRIES NO INFORMATION — kept only to mark that it does not.
-#guard toffoliDepth (groverEnv 2 1 3 2 4) [] (groverElab 2 1 3 2 4) = 4 * 1 * (2 - 2)
+#guard toffoliDepth (groverEnv 2 1 3 2 2) [] (groverElab 2 1 3 2 2) = 4 * 1 * (2 - 2)
 
 -- ⚠⚠ WHY THAT GUARD IS UNINFORMATIVE, AND WHY `R_depth` MUST STAY ON THE ELABORATE.
 -- `Layering.toffoliDepth` returns `0` — NOT `none` — on a term it cannot walk.  On the
@@ -1034,7 +1071,7 @@ theorem groverProg_elab_isGround (env : VarEnv) (f : Nat) :
             (Circ.call "groverOracle" [.var "n", .var "s", .var "anc"] MapExpr.idM
               ⨾ Exercise.Programs.groverDiffusion)
         ⨾ Circ.forRange "i" (.lit 0) (.var "n")
-            (Circ.mzInto (.var "i") ((GExpr.var "rec").add (.var "i"))))) = true
+            (Circ.mzInto (.var "i") (((GExpr.var "rec").add (.var "n")).add (.var "i"))))) = true
   rw [FormalRV.Lang.elab_seq, FormalRV.Lang.elab_seq]
   simp only [FormalRV.Lang.isGround, Bool.and_eq_true]
   refine ⟨hBand_isGround [] env (f + 13) _, ?_, recordBand_isGround [] env (f + 10) _ _⟩
@@ -1417,7 +1454,8 @@ theorem grover_W_holds : grover_W := by
               (Circ.call "groverOracle" [.var "n", .var "s", .var "anc"] MapExpr.idM
                 ⨾ Exercise.Programs.groverDiffusion)
           ⨾ Circ.forRange "i" (.lit 0) (.var "n")
-              (Circ.mzInto (.var "i") ((GExpr.var "rec").add (.var "i"))))).toBaseCom [] dim
+              (Circ.mzInto (.var "i")
+                (((GExpr.var "rec").add (.var "n")).add (.var "i"))))).toBaseCom [] dim
         (groverEnv n k s anc rec) 0 = some C ∧ 0 < comOps C
     rw [FormalRV.Lang.elab_seq, FormalRV.Lang.elab_seq]
     obtain ⟨C2, h2⟩ := Option.isSome_iff_exists.mp
@@ -1433,7 +1471,7 @@ theorem grover_W_holds : grover_W := by
           (groverDiffusion_lowers [] _ _ 0 0))
     obtain ⟨C3, h3⟩ := Option.isSome_iff_exists.mp
       (recordBand_lowers (dim := dim) [] (groverEnv n k s anc rec) (groverEnv n k s anc rec) 10 0
-        (.var "n") (GExpr.var "rec"))
+        (.var "n") ((GExpr.var "rec").add (.var "n")))
     refine ⟨_, Exercise.Spec.lower_seq_eq []
       (hBand_lowers_eq (dim := dim) [] (groverEnv n k s anc rec) 14 0 (.var "n"))
       (Exercise.Spec.lower_seq_eq [] h2 h3), ?_⟩
@@ -2175,11 +2213,12 @@ theorem groverProg_cost (aenv : ArrEnv) (env : VarEnv) (f : Nat)
           (Circ.call "groverOracle" [.var "n", .var "s", .var "anc"] MapExpr.idM
             ⨾ Exercise.Programs.groverDiffusion)
       ⨾ Circ.forRange "i" (.lit 0) (.var "n")
-          (Circ.mzInto (.var "i") ((GExpr.var "rec").add (.var "i"))))).costN? 0 env aenv = _
+          (Circ.mzInto (.var "i")
+            (((GExpr.var "rec").add (.var "n")).add (.var "i"))))).costN? 0 env aenv = _
   rw [FormalRV.Lang.elab_seq, FormalRV.Lang.elab_seq,
     cost_seq (hBand_cost aenv env (f + 14) (.var "n"))
       (cost_seq (kLoop_cost aenv env f hn)
-        (recordBand_cost aenv env (f + 10) (.var "n") (.var "rec")))]
+        (recordBand_cost aenv env (f + 10) (.var "n") ((GExpr.var "rec").add (.var "n"))))]
   simp only [cost_add_eq, Option.some_inj, Cost.mk.injEq]
   refine ⟨by ring, by ring, by ring, ?_, ?_⟩ <;> first | trivial | omega
 
@@ -2396,7 +2435,8 @@ the second measurement guards on the RECORD, so:
     not a convenience added to make a proof go through.  (It is the same contract
     `Exercise/Parser.lean`'s `checkFile` enforces syntactically as write-once.)
   * `hqr : q ≠ r` and `hr : r < dim` — the two wires are distinct and the record exists.  `W`'s
-    band layout (`n ≤ anc`, `anc + (n−2) ≤ rec`, `rec + n ≤ dim`) gives both. -/
+    band layout (`n ≤ anc`, `anc + (n−2) ≤ rec`, `rec + n + n ≤ dim`) gives both, now that the
+    record wire is `(rec+n)+i` and `hdim` bounds `rec + 2n`. -/
 theorem gN_recCell_pure {dim : Nat} (q r : Nat) (hr : r < dim) (hqr : q ≠ r)
     (v : Matrix (Fin (2 ^ dim)) (Fin 1) ℂ) (hv : proj r dim true * v = 0) :
     c_eval (Com.useq (Com.meas q (Com.embedU (BaseUCom.X r)) Com.cskip)
@@ -2449,7 +2489,7 @@ RE-MEASUREMENT of the same wire guarding a `CNOT` that copied the outcome to the
 lowering now honours `measure`'s record index, so the measurement writes `r` itself and the second
 `Com.meas` guards on `r`: `meas q (X r) cskip ⨾ meas r (X q) cskip`.  Still two `Com.meas` per
 released qubit, but ONE `Com.embedU` where there were two — that is the Clifford `groverCost` lost. -/
-theorem gN_lower : groverLower 6 2 0 3 2 4 = some
+theorem gN_lower : groverLower 6 2 0 3 2 2 = some
     (Com.useq
       (Com.useq (Com.useq Com.cskip (Com.embedU (BaseUCom.H 0))) (Com.embedU (BaseUCom.H 1)))
       (Com.useq Com.cskip
@@ -2462,9 +2502,9 @@ theorem gN_lower : groverLower 6 2 0 3 2 4 = some
 
 /-- ⚠ NON-VACUITY GUARD: neither lowering is `none`, so no `∀ C, … = some C → …` obligation below
 is discharged for free. -/
-theorem gN_k0_exists : ∃ C, groverLower 6 2 0 3 2 4 = some C := ⟨_, rfl⟩
+theorem gN_k0_exists : ∃ C, groverLower 6 2 0 3 2 2 = some C := ⟨_, rfl⟩
 
-theorem gN_k1_exists : ∃ C, groverLower 6 2 1 3 2 4 = some C := ⟨_, rfl⟩
+theorem gN_k1_exists : ∃ C, groverLower 6 2 1 3 2 2 = some C := ⟨_, rfl⟩
 
 /-- ★ THE BRIDGE: if record wire `4` is `|0⟩`, the record band cannot read `s = 3` (whose bit 0 is
 set).  `P₄(true)·P₄(false) = 0` after commuting `P₅` past `P₄` (disjoint wires). -/
@@ -2486,9 +2526,9 @@ theorem gN_read_of_zeroAt (ρ : DensityMat 6) (h : ZeroAt 6 4 ρ) :
 ⚠ BOTH hypotheses are open.  `hk0` refutes `groverNfalse_S_shifted`; `hk0`+`hk1` supply
 `groverNmoves`; `hk1` refutes `groverNfalse_A_band` through `gN_read_of_zeroAt`. -/
 theorem grover_N_of_k0_and_k1
-    (hk0 : ∀ C : BaseCom 6, groverLower 6 2 0 3 2 4 = some C →
+    (hk0 : ∀ C : BaseCom 6, groverLower 6 2 0 3 2 2 = some C →
       readsProb 6 4 2 3 (c_eval C (pureOf 6 (fun _ => false))) = (1/4 : ℂ))
-    (hk1 : ∀ C : BaseCom 6, groverLower 6 2 1 3 2 4 = some C →
+    (hk1 : ∀ C : BaseCom 6, groverLower 6 2 1 3 2 2 = some C →
       readsProb 6 4 2 3 (c_eval C (pureOf 6 (fun _ => false))) = 1) :
     grover_N := by
   obtain ⟨C0, hC0⟩ := gN_k0_exists
@@ -2689,12 +2729,12 @@ NEGATIVE CONTROL (attributable).  The identical block with the final constant ch
 `1/4 → 1/3` FAILS, and it fails at the last step: after `simp only [.., gTrTerm]; norm_num` the
 residual goal is literally `⊢ False`.  The value is COMPUTED here, not assumed.
 
-NON-VACUITY.  The hypothesis `groverLower 6 2 0 3 2 4 = some C` is satisfiable and satisfied —
+NON-VACUITY.  The hypothesis `groverLower 6 2 0 3 2 2 = some C` is satisfiable and satisfied —
 `gN_lower` (§15) exhibits the term, `gN_k0_exists` the existential — so no `∀ C, refused → _`
 vacuity.  The record band is genuinely written: if it were not, the marginal would be `0`
 (both record projectors would kill every label), not `1/4`.
 
-⚠ SCOPE, STATED HONESTLY.  `(dim, n, k, s, anc, rec) = (6, 2, 0, 3, 2, 4)` is `groverNmoves`'s
+⚠ SCOPE, STATED HONESTLY.  `(dim, n, k, s, anc, rec) = (6, 2, 0, 3, 2, 2)` is `groverNmoves`'s
 own configuration and satisfies `GroverW` (its five fields are `k`-independent; cf.
 `grover_W_is_inhabited` at `k = 1`).  It is nevertheless thin in two directions the file already
 flags: at `n = 2` the AND chain, the `.inv` and every Toffoli are compiled away, and at `k = 0`
@@ -2771,7 +2811,7 @@ private noncomputable def gCell (q r : Nat) : BaseCom 6 :=
 
 -- `gN_lower` with the two record cells named.  NOT a second lowering: the proof is literally
 -- `gN_lower`, accepted at a definitionally equal type.
-private theorem gN_lower' : groverLower 6 2 0 3 2 4 = some
+private theorem gN_lower' : groverLower 6 2 0 3 2 2 = some
     (Com.useq
       (Com.useq (Com.useq Com.cskip (Com.embedU (BaseUCom.H 0))) (Com.embedU (BaseUCom.H 1)))
       (Com.useq Com.cskip (Com.useq (Com.useq Com.cskip (gCell 0 4)) (gCell 1 5)))) :=
@@ -2969,7 +3009,7 @@ private theorem gTrTerm (a b c d : Bool) :
 -- `grover_N_of_k0_and_k1` (§15), character-identical to its binder, discharged.  It is also the
 -- refutation of `groverNfalse_S_shifted` at this parameter point: `1/4 ≠ 1 = groverProb 2 1`.
 -- It does NOT touch `hk1`, which needs the oracle, the diffusion and the `mcz` phase kick.
-theorem gN_k0_reads : ∀ C : BaseCom 6, groverLower 6 2 0 3 2 4 = some C →
+theorem gN_k0_reads : ∀ C : BaseCom 6, groverLower 6 2 0 3 2 2 = some C →
     readsProb 6 4 2 3 (c_eval C (pureOf 6 (fun _ => false))) = (1/4 : ℂ) := by
   intro C hC
   have hCeq : C = Com.useq
@@ -2989,7 +3029,7 @@ theorem gN_k0_reads : ∀ C : BaseCom 6, groverLower 6 2 0 3 2 4 = some C →
 -- Elaborated with the NAMED theorem `gN_k0_reads` (the draft's caveat about a hypothesis stand-in
 -- is refuted); `#verify_clean` accepts it.
 theorem grover_N_of_k1
-    (hk1 : ∀ C : BaseCom 6, groverLower 6 2 1 3 2 4 = some C →
+    (hk1 : ∀ C : BaseCom 6, groverLower 6 2 1 3 2 2 = some C →
       readsProb 6 4 2 3 (c_eval C (pureOf 6 (fun _ => false))) = 1) :
     grover_N :=
   grover_N_of_k0_and_k1 gN_k0_reads hk1
@@ -3285,7 +3325,7 @@ noncomputable def gN_k1_recband : BaseCom 6 :=
 
 /-- ★★ **THE `k = 1` LOWERING.**  Counterpart of §15's `gN_lower`; `rfl`, so the decomposition
 above is the lowering and not a description of it. -/
-theorem gN_k1_lower : groverLower 6 2 1 3 2 4
+theorem gN_k1_lower : groverLower 6 2 1 3 2 2
     = some (Com.useq gN_k1_hband (Com.useq gN_k1_kloop gN_k1_recband)) := by rfl
 
 /-! #### §17.7 The unitary prefix, the record band, and the read-off -/
@@ -3372,7 +3412,7 @@ theorem gN_k1_read : readsProb 6 4 2 3 (f_to_vec 6 gk1_g2 * (f_to_vec 6 gk1_g2)�
 This is EXACTLY hypothesis `hk1` of §15's `grover_N_of_k0_and_k1`.  One of the two obligations that
 section left open is now closed; `hk0` (the `k = 0` marginal is `1/4`) remains. -/
 
-theorem gN_k1_reads : ∀ C : BaseCom 6, groverLower 6 2 1 3 2 4 = some C →
+theorem gN_k1_reads : ∀ C : BaseCom 6, groverLower 6 2 1 3 2 2 = some C →
     readsProb 6 4 2 3 (c_eval C (pureOf 6 (fun _ => false))) = 1 := by
   intro C hC
   have hCT : C = Com.useq gN_k1_hband (Com.useq gN_k1_kloop gN_k1_recband) :=
@@ -3389,7 +3429,7 @@ theorem gN_k1_reads : ∀ C : BaseCom 6, groverLower 6 2 1 3 2 4 = some C →
 explicit `BaseCom`.  Stated so that the remaining obligation is a TYPE, not a sentence in a
 docstring. -/
 theorem gN_k1_grover_N_now_needs_only_k0
-    (hk0 : ∀ C : BaseCom 6, groverLower 6 2 0 3 2 4 = some C →
+    (hk0 : ∀ C : BaseCom 6, groverLower 6 2 0 3 2 2 = some C →
       readsProb 6 4 2 3 (c_eval C (pureOf 6 (fun _ => false))) = (1/4 : ℂ)) :
     grover_N :=
   grover_N_of_k0_and_k1 hk0 gN_k1_reads
@@ -3715,9 +3755,9 @@ theorem grover_supports_toffCount (n k s anc rec : Nat) (hn : 2 ≤ n) :
     ⇒ the `∃ sups` conjunct of `groverRdepthFixed` is load-bearing, and `grover_R_depth_sups` is
     what pays for it. -/
 theorem grover_R_depth_clause_is_not_decoration :
-    FormalRV.Shor.Program.Layering.opSupports (groverEnv 2 1 3 2 4) [] 0 [] [] groverProg = none
-      ∧ FormalRV.Shor.Program.Layering.toffoliDepth (groverEnv 2 1 3 2 4) [] groverProg = 0
-      ∧ FormalRV.Shor.Program.Layering.maxLayerWidth (groverEnv 2 1 3 2 4) [] groverProg = 0
+    FormalRV.Shor.Program.Layering.opSupports (groverEnv 2 1 3 2 2) [] 0 [] [] groverProg = none
+      ∧ FormalRV.Shor.Program.Layering.toffoliDepth (groverEnv 2 1 3 2 2) [] groverProg = 0
+      ∧ FormalRV.Shor.Program.Layering.maxLayerWidth (groverEnv 2 1 3 2 2) [] groverProg = 0
       ∧ (4 * 1 * (2 - 2) : Nat) = 0 :=
   ⟨rfl, rfl, rfl, rfl⟩
 
@@ -4098,10 +4138,10 @@ but then say so, because they are the only positive evidence in the file. -/
 set_option maxRecDepth 100000 in
 /-- `n = 2`: the AND chain is empty, `mcz` is a bare `CZ`, and `4*k*(n-2) = 0`. -/
 theorem grover_R_depth_at_n2 :
-    FormalRV.Shor.Program.Layering.toffoliDepth (groverEnv 2 1 3 2 4) []
-        (groverElab 2 1 3 2 4) = 0
-      ∧ FormalRV.Shor.Program.Layering.maxLayerWidth (groverEnv 2 1 3 2 4) []
-        (groverElab 2 1 3 2 4) = 0 :=
+    FormalRV.Shor.Program.Layering.toffoliDepth (groverEnv 2 1 3 2 2) []
+        (groverElab 2 1 3 2 2) = 0
+      ∧ FormalRV.Shor.Program.Layering.maxLayerWidth (groverEnv 2 1 3 2 2) []
+        (groverElab 2 1 3 2 2) = 0 :=
   ⟨rfl, rfl⟩
 
 set_option maxRecDepth 100000 in

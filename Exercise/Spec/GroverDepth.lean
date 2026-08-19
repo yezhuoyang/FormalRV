@@ -44,8 +44,8 @@
      NEUTRALISED twice over — `groverRdepthFixed`'s FIRST conjunct is `exists sups, opSupports … = some sups`
      (the shipped `grover_R_depth_sups`), and the assembly's own `grover_supports_value` proves the
      walk's value — and the audit confirmed computationally that the walk really succeeds
-     (`(opSupports … (groverElab 4 1 9 0 0)).isSome = true`; RE-MEASURED under `Circ.mzInto`, still
-     `true`).  ⇒ the COMPOSITE is not vacuous, but
+     (`(opSupports … (groverElab 4 1 9 0 0)).isSome = true`; RE-MEASURED under `Circ.mzInto` and
+     again under the `(rec + n) + i` record index, still `true`).  ⇒ the COMPOSITE is not vacuous, but
      `grover_hrip` must never be quoted on its own as evidence that the schedule was analysed.
   2. **The `n = 2` and `k = 0` slices are CONTENT-FREE, and that is disclosed by construction.**
      At `n = 2` `mcz`'s compile-time `ite` erases the chain; at `k = 0` the loop has no trips.  In
@@ -54,7 +54,9 @@
      `grover_ripple_at_k_zero`) rather than folded into the main proof, so the vacuity stays visible.
      **Everything `hrip` actually asserts lives at `n >= 3 AND k >= 1`.**
      ★ `grover_anc_lt_bound` is genuinely FALSE at `k = 0` (audited: at `(3,0,5,100,0)`,
-     `wireBound = 3` while `anc+(n-2) = 101`), so `1 <= k` is load-bearing, not decoration.
+     `wireBound = 6` while `anc+(n-2) = 101`), so `1 <= k` is load-bearing, not decoration.
+     ⚠ That `6` was `3` before the record index moved to `(rec + n) + i` — RE-MEASURED, and the
+     conclusion is unchanged because `6 << 101`.
   3. ⚠ **PARAMETRICITY, MECHANISED.**  Of 166 local declarations, 86 are reachable from
      `grover_R_depth_holds` and 80 are not — and **every concrete-point fact is unreachable**
      (`andChainSups_6_6`, `mcz_supports_evidence_*`, all `*_measured`, the `f1..f4` controls).
@@ -67,13 +69,14 @@
 
   ## ⚠ THE READOUT CELL CHANGED (2026-08-17) — AND *NO* DEPTH CONSTANT MOVED.  RE-MEASURED.
 
-  Grover's readout band is now `Circ.mzInto i (rec+i)` = `measure i (rec+i) ⨾ cif (rec+i) (X i)`,
-  not `Circ.mzRecord i (rec+i)` = `measure i i ⨾ cif i (CX i (rec+i) ⨾ X i)`; the canonical lowering
-  honours the record index, so the `CX` copy is redundant.  What that does to THIS file:
+  Grover's readout band is now `Circ.mzInto i r` = `measure i r ⨾ cif r (X i)`, not
+  `Circ.mzRecord i r` = `measure i i ⨾ cif i (CX i r ⨾ X i)`; the canonical lowering honours the
+  record index, so the `CX` copy is redundant.  (⚠ `r` was `rec + i` when this note was written;
+  it is now `(rec + n) + i` — see the next section.)  What that does to THIS file:
 
-  * **THE CELL IS TWO SUPPORT ENTRIES, NOT THREE** — `[(false, [i, rec+i]), (false, [i, rec+i])]`
-    where it was `[[i,i], [i, rec+i, i], [i,i]]` (`mzInto_cell_supports`, §20).  Measured: the whole
-    walk at `(3,1,3,3,6)` is 29 entries, was 32 — exactly `n = 3` fewer.
+  * **THE CELL IS TWO SUPPORT ENTRIES, NOT THREE** — `[(false, [i, r]), (false, [i, r])]` where
+    `r` is the record wire, where it was `[[i,i], [i, r, i], [i,i]]` (`mzInto_cell_supports`, §20).
+    Measured: the whole walk at `(3,1,3,3,6)` is 29 entries, was 32 — exactly `n = 3` fewer.
   * **NO DEPTH OR WIDTH CONSTANT MOVES, and that is a fact about the METRIC.**  `groverRdepth` is
     `Layering.toffoliDepth` / `maxLayerWidth` — TOFFOLI-layer readings, which see only `true`-tagged
     entries.  Both the deleted `CX` and the two surviving readout entries are `false`-tagged
@@ -81,10 +84,39 @@
     instantiation points below: every triple is byte-identical to the pre-change measurement.
     ⚠ Do not transplant DJ's `p+6/5 -> p+5/4` here: that is `circDepth` — the ALL-GATE ASAP reading,
     which is NOT blind to the Clifford.  §24.10 explains why Grover has no such number to move.
-  * `Circ.wires` of the cell is the same set `{i, rec+i}` either way, so `Circ.wireBound` is
-    unchanged and §24.7's discharge is untouched.  Re-measured: at `(3,0,5,100,0)` `wireBound = 3`
-    against `anc+(n-2) = 101` (so the `1 <= k` hypothesis is still load-bearing), and at
-    `(3,1,3,3,6)` `wireBound = 9` against `anc+(n-2) = 4`.
+  * `Circ.wires` of the cell is the same two-element set either way, so the CELL contributes the
+    same wires it always did and §24.7's discharge is untouched.  ⚠ The `wireBound` NUMBERS did
+    move — see the record-index note below — but only upward, which is the safe direction for
+    §24.7 (it proves `anc + (n-2) < wireBound + 1`).
+
+  ## ⚠ THE RECORD INDEX MOVED (2026-08-17b) — `rec + i` -> `(rec + n) + i`.  RE-MEASURED.
+
+  The surface's classical register is PRIVATE and 0-BASED, and `Exercise/Parser.lean` resolves a
+  PROGRAM's `c[k]` to the physical wire `<program qubits> + k`.  Grover's program width is
+  `rec + n`, so its readout cell is now
+  `Circ.mzInto (var "i") (((var "rec").add (var "n")).add (var "i"))`.  Three things in this file
+  see it, and NOTHING ELSE DOES:
+
+  * `groverProg_kLoop_eq` (§21.1) — the `rfl` drift detector against the parsed program; its
+    slot expression is now `((rec + n) + i)`.
+  * `grover_supports_value` (§24.6) — its `recordBand_supports` instance is applied at
+    `recE := (var "rec").add (var "n")` and its `show` pattern carries the same expression.
+    `recordBand_supports` / `mzInto_cell_supports` themselves are PARAMETRIC in `recE` and did
+    not need to change.
+  * The measured support entries: at `(3,1,3,3,6)` the readout entries are
+    `[0,9], [0,9], [1,10], [1,10], [2,11], [2,11]` where they were `[0,6] … [2,8]` — the band
+    sits above the data band, as intended.
+
+  ★ **NO DEPTH OR WIDTH CONSTANT MOVED, AND THAT WAS MEASURED, NOT ASSUMED.**  All nine
+  instantiation triples below re-measured byte-identical, and the walk length at `(3,1,3,3,6)` is
+  still 29 and still `isSome` — the readout entries are `false`-tagged Cliffords and both
+  `toffoliDepth` and `maxLayerWidth` read only `true`-tagged entries, so a pure RE-INDEXING of a
+  Clifford cannot touch either number.
+  ⚠ **`Circ.wireBound` DID move**, because it is wire-sensitive: at `(3,0,5,100,0)` it is now
+  `6` (was `3`) against `anc+(n-2) = 101` — so the `1 <= k` hypothesis of `grover_anc_lt_bound`
+  is STILL load-bearing — and at `(3,1,3,3,6)` it is now `12` (was `9`) against `anc+(n-2) = 4`.
+  `Ripple`'s bound is `wireBound + 1`, and raising it only weakens the wire-range side condition,
+  so §24.7 and §24.8 go through unchanged.
 
   ## INSTANTIATION — evidence, never the claim
 
@@ -93,6 +125,7 @@
   `(3,1,3,6)->(4,4,1)`, `(7,2,7,14)->(40,40,1)`, `(6,2,0,0)->(32,32,1)`, `(2,3,2,4)->(0,0,0)`,
   `(5,0,5,10)->(0,0,0)`.  The last two are the disclosed content-free slices.
   ★ All nine RE-MEASURED under `Circ.mzInto`; all nine unchanged.
+  ★ All nine RE-MEASURED AGAIN under the `(rec + n) + i` record index; all nine STILL unchanged.
 
   ## VERIFIED BY THE ORCHESTRATOR, NOT TAKEN ON REPORT
 
@@ -1554,11 +1587,17 @@ theorem groverIterBody_eq :
       = (Circ.call "groverOracle" [.var "n", .var "s", .var "anc"] MapExpr.idM
           ⨾ Exercise.Programs.groverDiffusion) := rfl
 
+/-- ⚠ **THE RECORD SLOT IS `(rec + n) + i`, NOT `rec + i`** (2026-08-17: the classical register is
+    PRIVATE and 0-BASED at the surface, and `Exercise/Parser.lean` resolves a PROGRAM's `c[k]` to
+    the physical wire `<program qubits> + k`; Grover's program width is `rec + n`, so the record
+    band sits immediately above the data band).  This `rfl` is the drift detector against the
+    shipped `Exercise.Programs.grover`: if the parse of `Grover.prog` ever stops having this
+    shape, THIS line fails, not something downstream. -/
 theorem groverProg_kLoop_eq :
     groverProg = (Circ.forRange "i" (.lit 0) (.var "n") (Circ.H (.var "i"))
       ⨾ Circ.forRange "t" (.lit 0) (.var "k") groverIterBody
       ⨾ Circ.forRange "i" (.lit 0) (.var "n")
-          (Circ.mzInto (.var "i") ((GExpr.var "rec").add (.var "i")))) := rfl
+          (Circ.mzInto (.var "i") (((GExpr.var "rec").add (.var "n")).add (.var "i")))) := rfl
 
 theorem kLoop_ripple (bound : Nat) (aenv : ArrEnv) (env : VarEnv) (f off : Nat)
     (ctrls deps : List Nat) (B : List (Bool × List Nat))
@@ -2104,14 +2143,15 @@ theorem grover_supports_value (n k s anc rec : Nat) (h3 : 3 ≤ n) :
       ∧ CliffOnly H ∧ CliffOnly R := by
   obtain ⟨H, hHval, hHc⟩ := hBand_supports [] (groverEnv n k s anc rec) 29 0 [] (.var "n")
   obtain ⟨R, hRval, hRc⟩ :=
-    recordBand_supports [] (groverEnv n k s anc rec) 25 0 [] (.var "n") (.var "rec")
+    recordBand_supports [] (groverEnv n k s anc rec) 25 0 [] (.var "n")
+      ((GExpr.var "rec").add (.var "n"))
   refine ⟨H, R, ?_, hHc, hRc⟩
   show opSupports (groverEnv n k s anc rec) [] 0 [] []
     (elabAt groverGenv [] (30 + 1 + 1) (groverEnv n k s anc rec)
       (Circ.forRange "i" (.lit 0) (.var "n") (Circ.H (.var "i"))
         ⨾ Circ.forRange "t" (.lit 0) (.var "k") groverIterBody
         ⨾ Circ.forRange "i" (.lit 0) (.var "n")
-            (Circ.mzInto (.var "i") ((GExpr.var "rec").add (.var "i"))))) = _
+            (Circ.mzInto (.var "i") (((GExpr.var "rec").add (.var "n")).add (.var "i"))))) = _
   rw [FormalRV.Lang.elab_seq, FormalRV.Lang.elab_seq]
   exact opSupports_seq_eq _ [] 0 [] [] _ _ H _ hHval
     (opSupports_seq_eq _ [] 0 [] [] _ _ _ R (grover_kLoop_value n k s anc rec h3) hRval)
@@ -2316,4 +2356,5 @@ end Exercise.Spec.Grover
 #verify_clean Exercise.Spec.Grover.grover_supportsOf_is_the_accepted_walk
 #verify_clean Exercise.Spec.Grover.grover_circDepth_canonical
 #verify_clean Exercise.Spec.Grover.grover_R_depth_on_the_accepted_walk
+
 

@@ -151,10 +151,19 @@ def workBand (env : VarEnv) : Nat → Prop :=
   fun w => look env "m" + look env "bits" ≤ w
             ∧ w < look env "m" + arithWidth (look env "bits")
 
-/-- Wires `[rec, rec+m)` — the record band.  ⚠ REAL QUBITS: `Circ.mzRecord q rec` is
-    `measure q q ⨾ cif q (CX q rec ⨾ X q)`, so `rec+i` is a CNOT TARGET, not a classical slot. -/
+/-- Wires `[rec+m, rec+2m)` — the record band.
+
+    ⚠⚠ **THE BASE IS `rec+m`, NOT `rec` (2026-08-18).**  Under the 0-based private-record
+    convention a program's surface slot `c[j]` is record wire `qubits + j`, and `shor` declares
+    `q: rec + m` — so the readout lands at `[rec+m, rec+2m)` and the old `rec` base named `m`
+    wires the program never touches.  `rec` itself now means only what it always should have: the
+    top of the QUBIT bands.
+
+    ⚠ REAL WIRES, not classical slots: `Circ.wires` merges the qubit and record index spaces
+    (`Circ.wires (mz 2) = [2,2,2,2]`), which is why `W4` has to fit them inside `dim`. -/
 def recBand (env : VarEnv) : Nat → Prop :=
-  fun w => look env "rec" ≤ w ∧ w < look env "rec" + look env "m"
+  fun w => look env "rec" + look env "m" ≤ w
+            ∧ w < look env "rec" + look env "m" + look env "m"
 
 /-! ════════════════════════════════════════════════════════════════════════════════════════════
 ## §2. THE INPUT STATE — a `W` clause, because the program has no preparation stage
@@ -168,10 +177,11 @@ accumulator therefore has to arrive holding `1`, and saying so is `W`'s job. -/
     guessing it is how a spec becomes false by one bit. -/
 def wireBitAt (dim w k : Nat) : Nat := k / 2 ^ (dim - 1 - w) % 2
 
-/-- The value the record band carries, big-endian on `[rec, rec+m)`.
+/-- The value a record band carries, big-endian, from a BASE the caller supplies — `rec + m` for
+    this program (see `recBand`), and parametric here so the base is never baked in.
     ⚠ **SHARPENING SC-S2** — the prose says only *"Born distribution on the phase register"*.
     Big-endian is not a free choice: the program's own `revIdx = m−1−j` puts the exponent's MOST
-    significant bit on phase wire `0`, `measurePhase` copies wire `i` to `rec+i` in order, and
+    significant bit on phase wire `0`, `measurePhase` writes wire `i` to slot `cb+i` in order, and
     `qftInv` ends with the bit reversal that restores the standard ordering.  If that composite is
     in fact reversed, `shor_S` is FALSE as written and the SPEC changes, not the proof. -/
 def recValueAt (dim m rec k : Nat) : Nat :=
@@ -231,8 +241,13 @@ def shor_W (dim : Nat) (env : VarEnv) : Prop :=
   -- W4  LAYOUT.  The four bands of §1, in order, inside `dim`.
   --     ⚠ `m ≤ rec`'s real content is CONTROL-DISJOINTNESS: the modexp control is wire `j < m`
   --     and the body sits at offset `m`, so `Com.control?`'s per-leaf side condition holds.
+  --     ⚠⚠ THE CONTAINMENT CLAUSE GAINED A SECOND `+ m` (2026-08-18): the record band is
+  --     `[rec+m, rec+2m)`, not `[rec, rec+m)`, so `rec + m ≤ dim` no longer contains it.  This is
+  --     a CORRECTION, not a tightening for convenience — at the old bound the top record wire
+  --     could sit outside `dim` and `recProb` would be summing over a band the state does not
+  --     have.  Every witness env below moved with it (`shorWitnessEnv`'s `dim`: 39 → 47).
   ∧ look env "m" + arithWidth (look env "bits") ≤ look env "rec"
-  ∧ look env "rec" + look env "m" ≤ dim
+  ∧ look env "rec" + look env "m" + look env "m" ≤ dim
   -- W5  ⚠⚠ **NOT A PRECONDITION — AUDITED 2026-08-14.**  It reads as *"the accumulator arrives
   --     holding 1"*, but `shorInputFun` is a DEFINITION of this file, not a parameter: this
   --     conjunct is a THEOREM of `0 < bits`, true at every `env` (§11 sweeps `m ≤ 5`,
@@ -266,7 +281,7 @@ def shor_W (dim : Nat) (env : VarEnv) : Prop :=
   --     `ShorNF4.witnessEnv_is_excluded_and_only_by_W6` proves the exclusion is this clause and
   --     no other — so the narrowing removes precisely the degenerate base and nothing else.
   --
-  --     ⚠ AND `W` IS STILL INHABITED: `shor_W_inhabited` (§3a) exhibits `dim = 39` at the repo's
+  --     ⚠ AND `W` IS STILL INHABITED: `shor_W_inhabited` (§3a) exhibits `dim = 47` at the repo's
   --     own witness `a = 2, N = 15, r = 4, ainv = 8, m = 8, bits = 5`.  Every `W`-conditioned
   --     obligation (`lowers`, `loopsLive`, `S_holds`, `A_holds`, `R_depth`) therefore still has
   --     content; §3a says so clause by clause.
@@ -280,14 +295,17 @@ is the repo's own Shor instance, and it is a NON-degenerate one (`Order 2 4 15`,
 
 /-- ★ **THE `W`-ADMITTED WITNESS**, at the repo's own modulus.  `a = 2, N = 15, ainv = 8` (so
     `2·8 = 16 ≡ 1`), `r = 4`, `m = 8` (`15² = 225 < 256 ≤ 450`), `bits = 5` (`2·15 = 30 ≤ 32`),
-    `rec = m + arithWidth bits = 8 + 23 = 31`, `dim = rec + m = 39`. -/
+    `rec = m + arithWidth bits = 8 + 23 = 31`, `dim = rec + 2m = 47`.
+
+    ⚠ `dim` MOVED 39 → 47 with the record band (`W4`).  `39` no longer satisfies `W` here; `47` is
+    the LEAST width admitting this point, so the witness is still tight. -/
 def shorWitnessEnv : VarEnv :=
   [("m", 8), ("bits", 5), ("N", 15), ("a", 2), ("ainv", 8), ("rec", 31)]
 
 /-- ★★ **`shor_W` IS INHABITED AFTER THE `W6` NARROWING.**  Every one of the six clauses, at a
     real Shor instance with a non-trivial order.  ⇒ none of the five `W`-conditioned obligations
     is vacuous. -/
-theorem shor_W_inhabited : shor_W 39 shorWitnessEnv := by
+theorem shor_W_inhabited : shor_W 47 shorWitnessEnv := by
   have hm : look shorWitnessEnv "m" = 8 := rfl
   have hb : look shorWitnessEnv "bits" = 5 := rfl
   have hN : look shorWitnessEnv "N" = 15 := rfl
@@ -310,7 +328,7 @@ theorem shor_W_inhabited : shor_W 39 shorWitnessEnv := by
 
 /-- …and the same fact in the shape the vacuity question is asked in. -/
 theorem shor_W_is_satisfiable : ∃ (dim : Nat) (env : VarEnv), shor_W dim env :=
-  ⟨39, shorWitnessEnv, shor_W_inhabited⟩
+  ⟨47, shorWitnessEnv, shor_W_inhabited⟩
 
 /-- ★ **`W6`, AS A PROJECTION.**  This is the ONLY thing `shor_N_refuted` needs from the narrowing
     (`ShorNF4.shor_N_refuted_of_W_excluding_the_degenerate_base` consumes exactly this type). -/
@@ -329,7 +347,7 @@ theorem shor_W6_is_not_implied_by_W1_to_W5
         ∧ FormalRV.BQAlgo.VerifiedCircuitSizing (look env "N") (look env "bits")
         ∧ look env "a" * look env "ainv" % look env "N" = 1
         ∧ look env "m" + arithWidth (look env "bits") ≤ look env "rec"
-        ∧ look env "rec" + look env "m" ≤ dim
+        ∧ look env "rec" + look env "m" + look env "m" ≤ dim
         ∧ funbool_to_nat (look env "bits")
             (fun i => shorInputFun (look env "m") (look env "bits") (look env "m" + i)) = 1)
       ∧ look env "a" % look env "N" = 1) :
@@ -406,7 +424,8 @@ abbrev phaseGood (m r y : Nat) : Prop :=
 noncomputable def shorSuccessProb (dim : Nat) (env : VarEnv) (C : BaseCom dim) (r : Nat) : ℝ :=
   ∑ y ∈ Finset.range (2 ^ look env "m"),
     FormalRV.SQIRPort.r_found y (look env "m") r (look env "a") (look env "N")
-      * recProb dim (look env "m") (look env "rec") (c_eval C (shorInputRho dim env)) y
+      * recProb dim (look env "m") (look env "rec" + look env "m")
+          (c_eval C (shorInputRho dim env)) y
 
 /-- **`S`.**  ∀ `dim`, ∀ `env`, ∀ order `r` of `a` mod `N`: the record band reads a
     continued-fraction-good value with probability at least `κ/(log₂ N)⁴`.
@@ -534,7 +553,8 @@ theorem shorModexp_is_the_body :
       = (Circ.call "nparH" [GExpr.var "m", GExpr.lit 0] MapExpr.idM
         ⨾ Circ.forRange "j" (GExpr.lit 0) (GExpr.var "m") shorModexpBody
         ⨾ Circ.call "qftInv" [GExpr.var "m", GExpr.lit 0] MapExpr.idM
-        ⨾ Circ.call "measurePhase" [GExpr.var "m", GExpr.lit 0, GExpr.var "rec"] MapExpr.idM) := rfl
+        ⨾ Circ.call "measurePhase" [GExpr.var "m", GExpr.lit 0, GExpr.var "rec",
+            (GExpr.var "rec").add (GExpr.var "m")] MapExpr.idM) := rfl
 
 /-- **`R_depth` — AND IT IS A REFUSAL, WHICH IS ALSO A CLAIM.**  §I V0 leaves depth blank; here it
     is stated, because `SPEC_NORM.md` §4 says a depth below the gate count is a PARALLELISM claim
@@ -890,7 +910,8 @@ theorem shor_modexp_body_is_the_only_uncosted_stage :
         (Circ.call "qftInv" [GExpr.var "m", GExpr.lit 0] MapExpr.idM))).isSome = true
     ∧ (Circ.costSym (Circ.pevalAt shorGenv shorAenv [] 24
         (Circ.call "measurePhase"
-          [GExpr.var "m", GExpr.lit 0, GExpr.var "rec"] MapExpr.idM))).isSome = true :=
+          [GExpr.var "m", GExpr.lit 0, GExpr.var "rec",
+            (GExpr.var "rec").add (GExpr.var "m")] MapExpr.idM))).isSome = true :=
   ⟨rfl, rfl, rfl, rfl⟩
 
 /-- …and DELETING the outer control makes the very same cell cost.  ⚠ This is the separating
@@ -977,7 +998,12 @@ private def elabAtC (m bits : Nat) (c : Circ) : Circ :=
 #guard (elabAtC 2 2 shor).hasCall = false
 #guard (elabAtC 3 4 shor).hasCall = false
 #guard (elabAtC 2 2 shor).comReady = true          -- `toBaseCom` does not refuse structurally
-#guard (Circ.wires (cenv 3 4) [] (elabAtC 3 4 shor)).foldl max 0 = 3 + arithWidth 4 + 3 - 1
+-- ⚠ RE-MEASURED 2026-08-18, not adjusted to fit: the top wire moved 24 -> 27 because the record
+-- band moved from `[rec, rec+m)` to `[rec+m, rec+2m)`.  The closed form is
+-- `rec + m + m - 1` with `rec = m + arithWidth bits`, i.e. one `+ m` for the qubit width the
+-- program declares (`q: rec + m`) and one for the record band that sits on top of it.
+#guard (Circ.wires (cenv 3 4) [] (elabAtC 3 4 shor)).foldl max 0
+          = 3 + arithWidth 4 + 3 + 3 - 1
 #guard (Circ.wires (cenv 3 4) [] (elabAtC 3 4 (Circ.embed (GExpr.var "m") (cell 4)))).foldl min 999
          = 3                                        -- the arithmetic band starts exactly at `m`
 
@@ -1000,7 +1026,8 @@ private def elabAtC (m bits : Nat) (c : Circ) : Circ :=
           (Circ.call "qftInv" [GExpr.var "m", GExpr.lit 0] MapExpr.idM))).isSome = true
 #guard (Circ.costSym (Circ.pevalAt shorGenv shorAenv [] 24
           (Circ.call "measurePhase"
-            [GExpr.var "m", GExpr.lit 0, GExpr.var "rec"] MapExpr.idM))).isSome = true
+            [GExpr.var "m", GExpr.lit 0, GExpr.var "rec",
+            (GExpr.var "rec").add (GExpr.var "m")] MapExpr.idM))).isSome = true
 #guard (Circ.costSym (Circ.pevalAt shorGenv shorAenv [] 24
           (Circ.ctrl (GExpr.var "j") (Circ.embed (GExpr.var "m") (cell 4))))).isNone = true
 
@@ -1020,7 +1047,8 @@ private def elabAtC (m bits : Nat) (c : Circ) : Circ :=
 -- Re-measured, not adjusted to fit: `#eval` gave cliff = 0,1,2,3 at m = 0,1,2,3.
 #guard (List.range 8).all (fun m =>
   ((Circ.cost? (cenv m 4) []
-      (elabAtC m 4 (Circ.call "measurePhase" [GExpr.var "m", GExpr.lit 0, GExpr.var "rec"] MapExpr.idM)))
+      (elabAtC m 4 (Circ.call "measurePhase" [GExpr.var "m", GExpr.lit 0, GExpr.var "rec",
+            (GExpr.var "rec").add (GExpr.var "m")] MapExpr.idM)))
      == some { t := 0, toff := 0, cliff := m, rot := 0, meas := m }))
 
 -- ── §7 witness 1  the strict bundle really is uninhabitable at the repo's own N = 15 ──────────
@@ -1069,7 +1097,7 @@ private def flagAt (m bits N a ainv j : Nat) : Bool :=
 #guard (List.range 6).all (fun b =>
   let bits := b + 2
   (Circ.wires (cenv 3 bits) [] (elabAtC 3 bits shor)).foldl max 0
-    == 3 + arithWidth bits + 3 - 1)
+    == 3 + arithWidth bits + 3 + 3 - 1)
 
 -- ── §0  fuel `64` is enough at a REAL `W`-admitted point, not only at the census sizes ─────────
 #guard (elabAtC 8 5 shor).hasCall = false

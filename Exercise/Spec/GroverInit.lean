@@ -253,7 +253,7 @@ theorem grover_S_of_trip_body (dim n k s anc rec : Nat) (hW : GroverW dim n k s 
     (hC : (elabAt groverGenv [] (groverFuel (groverEnv n k s anc rec))
             (groverEnv n k s anc rec) groverProg).toBaseCom [] dim
             (groverEnv n k s anc rec) 0 = some C) :
-    readsProb dim rec n s (c_eval C (pureOf dim (fun _ => false)))
+    readsProb dim (rec + n) n s (c_eval C (pureOf dim (fun _ => false)))
       = ((groverProb n k : ℝ) : ℂ) := by
   have hn := hW.hn
   have hs := hW.hs
@@ -269,7 +269,8 @@ theorem grover_S_of_trip_body (dim n k s anc rec : Nat) (hW : GroverW dim n k s 
               (Circ.call "groverOracle" [.var "n", .var "s", .var "anc"] MapExpr.idM
                 ⨾ Exercise.Programs.groverDiffusion)
           ⨾ Circ.forRange "i" (.lit 0) (.var "n")
-              (Circ.mzInto (.var "i") ((GExpr.var "rec").add (.var "i")))) from rfl,
+              (Circ.mzInto (.var "i")
+                (((GExpr.var "rec").add (.var "n")).add (.var "i")))) from rfl,
     FormalRV.Lang.elab_seq, FormalRV.Lang.elab_seq] at hC
   obtain ⟨Ch, Crest, hCh, hCrest, rfl⟩ := Exercise.Spec.GroverAncilla.lower_seq_inv [] hC
   obtain ⟨Cloop, Crec, hCloop, hCrec, rfl⟩ := Exercise.Spec.GroverAncilla.lower_seq_inv [] hCrest
@@ -285,10 +286,13 @@ theorem grover_S_of_trip_body (dim n k s anc rec : Nat) (hW : GroverW dim n k s 
     intro i hi
     exact hbody i hi
   -- 4.  Compose, then read.
-  show readsProb dim rec n s (c_eval Crec (c_eval Cloop (c_eval Ch _))) = _
+  show readsProb dim (rec + n) n s (c_eval Crec (c_eval Cloop (c_eval Ch _))) = _
+  -- ⚠ `hdim` (`rec + n + n ≤ dim`) is handed over VERBATIM: the read lemma's old separation
+  -- hypothesis `n ≤ rec` was discharged here by `omega` and is gone, because at band base
+  -- `rec + n` it reads `n ≤ rec + n` and no caller could fail it.
   rw [hstate0, hloop _,
     Exercise.Spec.Grover.Read.grover_readsProb_of_premeasurement dim n k s anc rec 25
-      (by omega) hdim hs _ Crec hCrec,
+      hdim hs _ Crec hCrec,
     iterate_l1Update_uniform n s hs k]
   -- 5.  The amplitude at `s`, squared.
   show ((-1 : ℂ) ^ k * twoValR s (L3.groverAmp n k) s)

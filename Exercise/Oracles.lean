@@ -112,10 +112,14 @@ def exerciseGadgets : GadgetEnv :=
                   (gc "swapW" [ add (v "base") (v "i")
                               , sub (sub (add (v "base") (v "n")) n1) (v "i") ]) }
 
-  , { name := "measurePhase", params := ["n","base","rec"]
-    , doc := "measure [base, base+n) into records [rec, rec+n) — the frozen `prim measure_phase`"
+    -- ★ `cb` IS THE RECORD BASE, and it is a PARAMETER because this is a shared library gadget:
+    -- the same entry is inlined into programs of different widths, so it cannot know any one
+    -- program's device layout.  Its own slot namespace is 0-based (`c[cb+i]` in the surface reads
+    -- as "slot `i` of my register, allocated at `cb`"); the CALLER supplies `cb`.
+  , { name := "measurePhase", params := ["n","base","rec","cb"]
+    , doc := "measure [base, base+n) into record slots [cb, cb+n) — the frozen `prim measure_phase`"
     , body := forRange "i" n0 (v "n")
-                (Circ.mzInto (add (v "base") (v "i")) (add (v "rec") (v "i"))) }
+                (Circ.mzInto (add (v "base") (v "i")) (add (v "cb") (v "i"))) }
   ]
 
 end Exercise.Oracles

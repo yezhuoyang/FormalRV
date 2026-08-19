@@ -30,6 +30,11 @@ set_option relaxedAutoImplicit false
 
 private def ind (n : Nat) : String := String.mk (List.replicate (2 * n) ' ')
 
+/-- Strip the record base the parser folded in, so a slot prints as the author wrote it. -/
+private def unbase (base : GExpr) : GExpr → GExpr
+  | .add b e => if b == base then e else .add b e
+  | e => e
+
 /-- The reserved local index of a map body. -/
 private def idxV : GExpr := .var idxVar
 
@@ -54,8 +59,11 @@ private def predStr : GPred → String
   | .isZero e    => e.pretty ++ " = 0"
   | .nonzero e   => e.pretty ++ " != 0"
 
-/-- Render a circuit as `.prog` lines at indent `k`. -/
-partial def render (k : Nat) : Circ → List String
+/-- Render a circuit as `.prog` lines at indent `k`.
+
+    ★ `base` is the PROGRAM's qubit width — the record base the parser folded into every slot.
+    Printing subtracts it again so the file reads 0-based, which is how it was written. -/
+partial def render (base : GExpr) (k : Nat) : Circ → List String
   | .skip              => []
   | .X q               => [ind k ++ "X(" ++ q.pretty ++ ")"]
   | .H q               => [ind k ++ "H(" ++ q.pretty ++ ")"]
@@ -69,31 +77,32 @@ partial def render (k : Nat) : Circ → List String
   -- qubit and the classical slot are separate fields of `Circ.measure` and the grammar has a
   -- position for each.  (This case used to emit `<<UNPRINTABLE>>` whenever `q ≠ c`, which is
   -- exactly the disjoint record the language supports on `runAt` and the surface could not write.)
-  | .measure q c       => [ind k ++ "measure " ++ q.pretty ++ " -> c[" ++ c.pretty ++ "]"]
+  | .measure q c       =>
+      [ind k ++ "measure " ++ q.pretty ++ " -> c[" ++ (unbase base c).pretty ++ "]"]
   -- ★ the READ names the same register slot the write named.
-  | .cif c b           => (ind k ++ "when c[" ++ c.pretty ++ "]:") :: render (k + 1) b
+  | .cif c b           => (ind k ++ "when c[" ++ (unbase base c).pretty ++ "]:") :: render base (k + 1) b
   -- `CZ(a,b)` is `ctrl a (Rz b 0)`; catching it here is what keeps the two-line
   -- `ctrl a:` / `Z(b)` spelling out of the files.
   | .ctrl a (.Rz b e)  =>
       if e == .lit 0 then [ind k ++ "CZ(" ++ a.pretty ++ ", " ++ b.pretty ++ ")"]
-      else (ind k ++ "ctrl " ++ a.pretty ++ ":") :: render (k + 1) (.Rz b e)
-  | .ctrl c b          => (ind k ++ "ctrl " ++ c.pretty ++ ":") :: render (k + 1) b
-  | .embed o b         => (ind k ++ "@ shift(" ++ o.pretty ++ "):") :: render (k + 1) b
+      else (ind k ++ "ctrl " ++ a.pretty ++ ":") :: render base (k + 1) (.Rz b e)
+  | .ctrl c b          => (ind k ++ "ctrl " ++ c.pretty ++ ":") :: render base (k + 1) b
+  | .embed o b         => (ind k ++ "@ shift(" ++ o.pretty ++ "):") :: render base (k + 1) b
   -- `ite p a skip` ⟹ `if p:`;  `ite p skip b` ⟹ `if not p:`;  otherwise `if p:` / `else:`.
   | .ite p a b         =>
-      if b == .skip then (ind k ++ "if " ++ predStr p ++ ":") :: render (k + 1) a
-      else if a == .skip then (ind k ++ "if not " ++ predStr p ++ ":") :: render (k + 1) b
-      else (ind k ++ "if " ++ predStr p ++ ":") :: render (k + 1) a
-             ++ [ind k ++ "else:"] ++ render (k + 1) b
-  | .seq a b           => render k a ++ render k b
+      if b == .skip then (ind k ++ "if " ++ predStr p ++ ":") :: render base (k + 1) a
+      else if a == .skip then (ind k ++ "if not " ++ predStr p ++ ":") :: render base (k + 1) b
+      else (ind k ++ "if " ++ predStr p ++ ":") :: render base (k + 1) a
+             ++ [ind k ++ "else:"] ++ render base (k + 1) b
+  | .seq a b           => render base k a ++ render base k b
   | .forRange v lo hi b =>
       (ind k ++ "for " ++ lo.pretty ++ " <= " ++ v ++ " < " ++ hi.pretty ++ ":")
-        :: render (k + 1) b
+        :: render base (k + 1) b
   | .forRangeH v lo hi b =>
       (ind k ++ "for " ++ lo.pretty ++ " <= " ++ v ++ " < " ++ hi.pretty ++ " headfirst:")
-        :: render (k + 1) b
+        :: render base (k + 1) b
   | .forRangeDown v hi b =>
-      (ind k ++ "for " ++ hi.pretty ++ " > " ++ v ++ " >= 0:") :: render (k + 1) b
+      (ind k ++ "for " ++ hi.pretty ++ " > " ++ v ++ " >= 0:") :: render base (k + 1) b
   -- ★ A REVERSED call prints as `uncompute g(…)`.  The `!rev!` marker is an INTERNAL spelling of
   -- the direction and must never reach the surface — printing it verbatim would emit a name no
   -- `gadget` block declares, so the round-trip would fail at the checker rather than the parser.
@@ -107,10 +116,11 @@ partial def render (k : Nat) : Circ → List String
         ++ String.intercalate ", " (args.map GExpr.pretty) ++ ")>>"]
 
 /-- A whole gadget block. -/
-def renderGadget (d : GadgetDecl) : List String :=
-  let fields := "q: " ++ d.width.pretty ++ (if d.cwidth == .lit 0 then "" else ", c: " ++ d.cwidth.pretty)
+def renderGadget (base : GExpr) (d : GadgetDecl) : List String :=
+  let fields := "q: " ++ d.width.pretty
+    ++ (if d.cwidth == .lit 0 then "" else ", c: " ++ (unbase base d.cwidth).pretty)
   ("gadget " ++ d.name ++ "[" ++ fields ++ "]("
-    ++ String.intercalate ", " d.params ++ "):") :: render 1 d.body
+    ++ String.intercalate ", " d.params ++ "):") :: render base 1 d.body
 
 /-- A named map definition.
 
@@ -135,10 +145,10 @@ def renderFile (hdr : List String) (f : ProgFile) : String :=
     ++ (if f.arrays.isEmpty then [] else ["arrays  " ++ String.intercalate ", " f.arrays])
 
   let mapLines := if f.maps.isEmpty then [] else "" :: f.maps.map renderMap
-  let gadgetLines := f.gadgets.flatMap (fun d => "" :: renderGadget d)
+  let gadgetLines := f.gadgets.flatMap (fun d => "" :: renderGadget (.var Exercise.Parser.recBaseVar) d)
   String.intercalate "\n"
     (hdrLines ++ decls ++ mapLines ++ gadgetLines ++ ["", "program[q: " ++ f.qubits.pretty
-        ++ (if f.records == .lit 0 then "" else ", c: " ++ f.records.pretty) ++ "]:"] ++ render 1 f.prog) ++ "\n"
+        ++ (if f.records == .lit 0 then "" else ", c: " ++ f.records.pretty) ++ "]:"] ++ render f.qubits 1 f.prog) ++ "\n"
 
 /-- The round-trip predicate, on TEXT: the file says what the AST means.  Compared under `nSeq`
     because a flat text cannot carry `seq` association. -/

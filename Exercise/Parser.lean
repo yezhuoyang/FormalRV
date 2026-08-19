@@ -239,23 +239,55 @@ where
     if s.all (fun c => c.isAlphanum || c == '_') then return .var s
     throw s!"unparseable index expression: {s}"
 
+/-- ★★★ THE RESERVED RECORD BASE.  A slot index is written 0-BASED and PRIVATE — `c[0]`, `c[i]` —
+    and resolves to `recBaseVar + k`, where `recBaseVar` is substituted with the PROGRAM's declared
+    qubit width once the whole file is parsed (`program[q: …]` comes last, so it is not known while
+    a gadget body is being read).  Same device as `GateLang.idxVar` for map bodies.
+
+    ⚠ WHY A BASE AT ALL, when the author never writes one: the record lives on a WIRE
+    (`Com` has no classical store), so slot `0` must not BE qubit `0`.  Resolving the base here is
+    what lets the surface say `c[0]` and the term still name a wire disjoint from the data. -/
+def recBaseVar : String := "#rec"
+
+/-- Remove the record-base node from every slot, for a GADGET — whose namespace IS 0-based, so the
+    base is not `0`, it is ABSENT.  ⚠ Substituting `0` would leave `0 + e`, which is a DIFFERENT
+    `GExpr` from `e` and so a different `Circ`; the frozen library entries carry `e`. -/
+partial def dropRecBase : Circ → Circ
+  | .measure q c => .measure q (match c with | .add (.var v) e => if v == recBaseVar then e else c
+                                             | _ => c)
+  | .cif c b     => .cif (match c with | .add (.var v) e => if v == recBaseVar then e else c
+                                       | _ => c) (dropRecBase b)
+  | .ctrl q b    => .ctrl q (dropRecBase b)
+  | .embed o b   => .embed o (dropRecBase b)
+  | .ite p a b   => .ite p (dropRecBase a) (dropRecBase b)
+  | .seq a b     => .seq (dropRecBase a) (dropRecBase b)
+  | .forRange v lo hi b => .forRange v lo hi (dropRecBase b)
+  | .forRangeH v lo hi b => .forRangeH v lo hi (dropRecBase b)
+  | .forRangeDown v hi b => .forRangeDown v hi (dropRecBase b)
+  | c => c
+
+/-- The same, for a declared `c: K`. -/
+def dropRecBaseE : GExpr → GExpr
+  | .add (.var v) e => if v == recBaseVar then e else .add (.var v) e
+  | e => e
+
 /-- ★★★ **A CLASSICAL REGISTER SLOT: `c[k]`.**  The one place the surface may name the classical
     index space, and the only form accepted after `measure … ->` and after `when`.
+
+    ★ `k` IS 0-BASED AND LOCAL.  The register is PRIVATE to the unit and `c: K` is that unit's own
+    width, so a gadget never has to know what its caller measured.  A base parameter appears in a
+    `.prog` file ONLY where a gadget is instantiated more than once (MeasAdder's `n` release cells,
+    Lookup's recursion) — there it is ALLOCATION, not layout, and the program passes `0`.
 
     ⚠ THE BRACKET IS NOT AN ARRAY READ.  `parseExpr` turns any `nm[i]` into `GExpr.idx nm i`, the
     array-parameter form (`Lookup.prog` uses a genuine one).  Parsing slots HERE, positionally,
     rather than through `parseExpr` is what keeps the two apart: `c[k]` is a register address in
-    exactly two syntactic positions and an ordinary array read nowhere.
-
-    The emitted `GExpr` is the SLOT INDEX ITSELF, because `Circ.measure q c` already stores into a
-    classical array (`St.c`) disjoint from the qubit array (`St.q`), and `Circ.cif c` already reads
-    it.  There is no band arithmetic and no encoding: the second index of `Circ.measure` has always
-    BEEN a register address — the surface simply had no way to write it. -/
+    exactly two syntactic positions and an ordinary array read nowhere. -/
 private def parseSlot (s : String) : Except String GExpr := do
   let t := s.trim
   if !(t.startsWith "c[" && t.endsWith "]") then
     throw s!"expected a classical register slot `c[k]`, got `{t}`"
-  parseExpr (drpR (drp t 2) 1)
+  return .add (.var recBaseVar) (← parseExpr (drpR (drp t 2) 1))
 
 private def argsOf (inside : String) : Except String (List GExpr) :=
   (splitCommas inside).mapM parseExpr
@@ -538,7 +570,11 @@ private def parseGadgetHead (t : String) : Except String (String × List String 
           let mut c : GExpr := .lit 0
           for fld in splitCommas (drpR fields 1) do
             if fld.startsWith "q:" then w := some (← parseExpr (drp fld 2))
-            else if fld.startsWith "c:" then c := ← parseExpr (drp fld 2)
+            -- ★ `c: K` IS BASED THE SAME WAY THE SLOTS ARE, so the range check compares like with
+            --   like.  The author writes the LOCAL count `K`; the term carries `#rec + K`, and
+            --   `slot < width` reduces to `k < K` in the unit's own 0-based namespace.
+            else if fld.startsWith "c:" then
+              c := .add (.var recBaseVar) (← parseExpr (drp fld 2))
             else throw s!"unknown gadget field `{fld}` (expected `q:` or `c:`)"
           match w with
           | none    => throw s!"gadget `{nm.trim}` declares no `q:` width"
@@ -629,6 +665,23 @@ partial def parseFile (src : String) : Except String ProgFile := do
         ls := rem
       else throw s!"expected `gadget …:` or `program[q: …, c: …]:`, got: {t}"
   unless sawProgram do throw "no `program[q: …, c: …]:` section"
+  -- ★★★ RESOLVE THE RECORD BASE, ONCE, NOW THAT THE PROGRAM'S QUBIT WIDTH IS KNOWN.
+  -- Slots are written 0-based and private (`c[0]`, `c[i]`); the physical record wire is
+  -- `<program qubits> + k`, disjoint from the data band by construction.  Doing it here rather
+  -- than at each `c[…]` is what lets a GADGET body — parsed before `program[q: …]` is seen — use
+  -- the same 0-based spelling as the program.
+  -- ★★★ THE BASE RESOLVES DIFFERENTLY FOR THE PROGRAM AND FOR A GADGET, and the asymmetry is the
+  -- encapsulation:
+  --   * THE PROGRAM owns the device, so its `c[k]` is the physical record wire `qubits + k`.
+  --     Records sit immediately above the data band, disjoint by construction.
+  --   * A GADGET is SHARED — the same library entry is inlined into programs of different widths —
+  --     so it cannot know any program's `qubits`.  Its `c[k]` is `k` in its OWN 0-based namespace,
+  --     and a gadget instantiated more than once takes an explicit base PARAMETER, which the
+  --     caller supplies.  That is allocation, and it is the caller's job.
+  f := { f with prog    := f.prog.substE [(recBaseVar, f.qubits)]
+              , records := f.records.subst [(recBaseVar, f.qubits)]
+              , gadgets := f.gadgets.map (fun d =>
+                  { d with body := dropRecBase d.body, cwidth := dropRecBaseE d.cwidth }) }
   return f
 
 /-! ## §7 THE DECLARATION CHECKS — what makes `q:` / `c:` / call names more than decoration -/
@@ -859,6 +912,10 @@ inductive Err where
       `q: W` is for wires.  Its absence is what let `measurePhase[c: 1]` write `c[rec+i]` for
       `i < n`: the only check was a SITE count, and a loop is one site. -/
   | slotOutOfWidth (gadget : String) (slot width : GExpr) (sv wd : Nat)
+  /-- ★★★ THE FIRST SLOT A UNIT WRITES IS NOT `c[0]`.  Slots are handed out first-come-first-serve
+      FROM ZERO; `slotOutOfOrder` only made them CONSECUTIVE, so a unit could legally start at 8 and
+      leave `c[0..7]` dead.  That is what `measurePhase` did with `c[rec+i]`. -/
+  | slotsDoNotStartAtZero (gadget : String) (first : GExpr)
   deriving Repr, DecidableEq
 
 def Err.pretty : Err → String
@@ -877,6 +934,8 @@ def Err.pretty : Err → String
       s!"gadget `{g}`: `when c[{k.pretty}]:` reads a slot no `measure` writes — records start at          0, so that branch can never be taken"
   | .slotOutOfWidth g k cw sv dv =>
       s!"gadget `{g}`: classical slot c[{k.pretty}] = {sv} is not below the declared width          `c: {cw.pretty}` = {dv}"
+  | .slotsDoNotStartAtZero g e =>
+      s!"gadget `{g}`: the first classical slot written is c[{e.pretty}], not c[0] — slots are          handed out from ZERO, in time order"
   | .slotOutOfOrder g e g' =>
       s!"gadget `{g}`: classical slots must be consecutive in TIME ORDER — expected          c[{e.pretty}] as the next measurement, got c[{g'.pretty}]"
   | .irreversible s c =>
@@ -1036,6 +1095,16 @@ def checkFile (f : ProgFile) : Except Err CheckReport := do
     --      through `normE`, so `cb+i+1` and `cb+(i+1)` are the same slot and a genuine gap is not
     --      hidden by a spelling.
     let ordered := slotsInOrder body
+    -- ★ FIRST COME, FIRST SERVE STARTS AT ZERO.  Consecutiveness alone let a unit begin at 8.
+    match ordered.head? with
+    | some first =>
+        -- strip the unit's OWN base, the same way the width comparison does: the program's
+        -- slots carry `qubits + k`, a gadget's carry `k` outright.
+        let f0 := match first, cw with
+          | .add b1 e1, .add b2 _ => if b1 == b2 then e1 else first
+          | _, _ => first
+        if closedE f0 && f0.eval [] [] != 0 then throw (.slotsDoNotStartAtZero nm f0)
+    | none => pure ()
     for (a, b) in ordered.zip (ordered.drop 1) do
       let want := normE (.add a (.lit 1))
       if normE b != want then throw (.slotOutOfOrder nm want b)
@@ -1049,7 +1118,12 @@ def checkFile (f : ProgFile) : Except Err CheckReport := do
       if 0 < sites && k == 0 then throw (.undeclaredRecords nm sites)
       if k < sites then throw (.tooManyRecords nm k sites)
     -- (2b) ★★★ SLOTS, AGAINST THE DECLARED CLASSICAL WIDTH — the same treatment wires get.
-    for (bs, slot) in slotExprsB [] body do
+    for (bs, slot0) in slotExprsB [] body do
+      -- ★ compare LOCAL index against LOCAL width: both carry the same base, so strip it.
+      let (slot, cwL) := match slot0, cw with
+        | .add b1 e1, .add b2 e2 => if b1 == b2 then (e1, e2) else (slot0, cw)
+        | _, _ => (slot0, cw)
+      let cw := cwL
       if closedE slot && closedE cw then
         let sv := slot.eval [] []
         let dv := cw.eval [] []

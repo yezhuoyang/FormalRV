@@ -1,6 +1,8 @@
 # Grover, one solution s, parametric in n and iteration count k.
 # Spec: Exercise/SPECS.md §2.  Maths: TUTORIAL.tex §2.
-# Wires: inputs [0,n); AND-chain ancillas [anc, anc+n-2).  Outcome records [rec, rec+n).
+# Wires: inputs [0,n); AND-chain ancillas [anc, anc+n-2).  ★ The classical register is PRIVATE
+# and 0-BASED: this file writes c[0] .. c[n-1]; the physical record wires sit immediately above
+# the qubit band.  The base is resolved by the parser, never written here.
 # SELF-CONTAINED: oracle, multi-controlled Z and the AND chain are all DEFINED below.
 # Multi-control is a GADGET built from CCX + ancillas, uncomputed by a REVERSED CALL — not a
 # primitive.  `uncompute g(...) @ m(...)` is the only way to reverse anything: the direction rides
@@ -35,7 +37,7 @@ gadget andChain[q: anc + n - 2](n, anc):
   for 1 <= j < n-2:
     CCX(j+1, anc+j-1, anc+j)
 
-program[q: rec + n, c: rec + n]:
+program[q: rec + n, c: n]:
   for 0 <= i < n:
     H(i)
   for 0 <= t < k:
@@ -50,6 +52,6 @@ program[q: rec + n, c: rec + n]:
     for 0 <= i < n:
       H(i)
   for 0 <= i < n:
-    measure i -> c[rec+i]
-    when c[rec+i]:
+    measure i -> c[i]
+    when c[i]:
       X(i)
