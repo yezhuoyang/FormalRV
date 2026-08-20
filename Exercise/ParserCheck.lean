@@ -224,6 +224,19 @@ def errTag : Exercise.Parser.Err → String
   | .recBaseAmbiguous ..          => "recBaseAmbiguous"
   | .recOriginLoopInvariant ..    => "recOriginLoopInvariant"
   | .recOriginsCollide ..         => "recOriginsCollide"
+  | .specUnknownUnit ..           => "specUnknownUnit"
+  | .specDuplicateUnit ..         => "specDuplicateUnit"
+  | .specFreeName ..              => "specFreeName"
+  | .specArrayRead ..             => "specArrayRead"
+  | .specDimDeclared              => "specDimDeclared"
+  | .specDefineDuplicate ..       => "specDefineDuplicate"
+  | .specDefineRecursive ..       => "specDefineRecursive"
+  | .specDefineShadowsParam ..    => "specDefineShadowsParam"
+  | .specDefineFreeName ..        => "specDefineFreeName"
+  | .specDefineUnknown ..         => "specDefineUnknown"
+  | .specDefineArity ..           => "specDefineArity"
+  | .specDefineForwardRef ..      => "specDefineForwardRef"
+  | .specDefineKind ..            => "specDefineKind"
 
 /-- The verdict on a whole source, as a CLAUSE NAME.  `parse error` is kept separate from every
     checker clause: a grammar refusal and a check refusal are different guarantees. -/
@@ -638,5 +651,233 @@ declare a width (§11 (iv)).  Stating the claim "every unit declares both widths
   expect "all three present"
     (hd ++ relSrc ++ "program[q: 4, c: 4]:\n  rel(4) @ id()\n") "accepted"
   IO.println "═══ grammar: 5 refusals + 1 accept ═══"
+
+/-! ## §14 ★★★ NEGATIVE CONTROLS FOR THE `spec` COLUMN — PHASE 1 (`requires` only)
+
+`DJ.prog` is the only file with a `spec` block, it is well-formed, and so every clause of §7's
+spec check would otherwise be seen ONLY where it passes — the `checker-clause-never-instantiated`
+shape.  Each control below puts one clause at an input where it must REFUSE, and every expected
+value is a CONSTRUCTOR NAME through `errTag`, never the bare string "REFUSED".
+
+⚠⚠ THE FIRST THREE ARE THE VALUABLE ONES, and they are all the SAME defect: `GExpr.eval` returns
+`0` for a name nothing binds, so an unbound name in a `requires` is NOT an error — it is a silent
+`0`.  `requires 0 < nn` then reads `0 < 0`, i.e. FALSE at every parameter point, and every theorem
+whose hypothesis is that precondition becomes vacuously true.  Nothing in this tree checked scope
+before: `ProgFile.params` was read by the PRINTER and by nothing else. -/
+
+private def specSrc (block : String) : String :=
+  "params  n\n\nprogram[q: n + 4, c: 1]:\n  measure 0 -> c[0]\n\n" ++ block
+
+#eval show IO Unit from do
+  let expect (why block verdict : String) : IO Unit := do
+    let got := verdictOf (specSrc block)
+    if got != verdict then
+      throw <| IO.userError s!"spec control ({why}): expected {verdict}, got {got}"
+    IO.println s!"  ✓ {why} → {got}"
+  -- (i) SCOPE.  A typo'd parameter is a silent 0, so it must not parse.
+  expect "a `requires` naming an undeclared parameter"
+    "spec program:\n  requires  0 < nn\n" "specFreeName"
+  -- (ii) An array read has no supplier for the interpreter's `ArrEnv` — same silent 0.
+  expect "a `requires` reading an array"
+    "spec program:\n  requires  0 < T[0]\n" "specArrayRead"
+  -- (iii) ★ ATTRIBUTABLE, AND IT IS THE POINT OF THE RESERVED NAME: `dim` resolves although the
+  --       `params` line above does NOT declare it, so (i)'s refusal is about SCOPE and not about
+  --       "any name that is not a parameter".
+  expect "`dim` in scope without being declared"
+    "spec program:\n  requires  0 < dim\n" "accepted"
+  -- (iv) A spec attached to a unit the file does not declare is dead text.
+  expect "a spec for a unit the file does not declare"
+    "spec nosuch:\n  requires  0 < n\n" "specUnknownUnit"
+  -- (v) Two specs for one unit: `00_GRAMMAR.md` §4 says unit names are unique.
+  expect "two `spec program:` blocks"
+    "spec program:\n  requires  0 < n\n\nspec program:\n  requires  n < 9\n" "specDuplicateUnit"
+  -- (vi) GRAMMAR refusals, kept distinct from the checker clauses above.
+  expect "a `requires` with no proposition"
+    "spec program:\n  requires\n" "parse error"
+  expect "a malformed proposition"
+    "spec program:\n  requires  0 <\n" "parse error"
+  expect "a spec line PHASE 1 does not read (refused, NOT ignored)"
+    "spec program:\n  requires  0 < n\n  assumes  none\n" "parse error"
+  expect "an unknown spec line"
+    "spec program:\n  ensuring  none\n" "parse error"
+  -- ★ ATTRIBUTABLE: the identical fixture with a well-formed `requires` is ACCEPTED, so each
+  --   refusal above is caused by its clause and not by the presence of a `spec` block.
+  expect "a well-formed `requires` over `params` and `dim`"
+    "spec program:\n  requires  0 < n ∧ n + 1 ≤ dim\n" "accepted"
+  IO.println "═══ spec: 8 refusals + 2 accepts ═══"
+
+-- ⚠ `dim` IN `params` IS THE ONE CLAUSE ABOVE THAT NEEDS ITS OWN FIXTURE: it is a HEADER defect,
+--   so the `params` line itself has to change and `specSrc` cannot express it.
+#eval show IO Unit from do
+  let got := verdictOf "params  n, dim\n\nprogram[q: n]:\n  H(0)\n"
+  if got != "specDimDeclared" then
+    throw <| IO.userError s!"spec control (`dim` in `params`): expected specDimDeclared, got {got}"
+  IO.println s!"  ✓ `params n, dim` → {got}"
+  let ok := verdictOf "params  n, rec\n\nprogram[q: n]:\n  H(0)\n"
+  if ok != "accepted" then
+    throw <| IO.userError s!"spec control (attributable accept): expected accepted, got {ok}"
+  IO.println s!"  ✓ `params n, rec` → {ok}"
+  IO.println "═══ reserved `dim`: 1 refusal + 1 accept ═══"
+
+/-! ## §15 ★★★ NEGATIVE CONTROLS FOR `define` — `SpecTem/00_GRAMMAR.md` §5
+
+NO `.prog` FILE IN THE SUITE DECLARES A `define` YET, so without this section every clause of the
+new column would have ZERO coverage — not "coverage only where it passes", which is §6-§14's
+recurring defect, but none at all.  Each control below puts one clause at an input where it must
+REFUSE, and names the CONSTRUCTOR through `errTag`.
+
+★ THE THREE ACCEPTS AT THE END ARE THE LOAD-BEARING ONES, and two of them check the EXPANSION and
+not merely that the file was accepted:
+
+  (A1) a `define`d `requires` and the same clause WRITTEN OUT parse to the SAME `SProp`.  This is
+       the only check in the tree that says `define` computes the right thing; "accepted" alone
+       would pass just as well on a macro that expanded to `True`.
+  (A2) an actual argument that collides with a binder INSIDE the body is α-renamed rather than
+       captured — the silent-mis-transcription failure `00_GRAMMAR.md` §5 warns about, made
+       visible by printing the result.
+  (A3) a plain accept, so every refusal above is attributable to its own clause. -/
+
+private def defSrc (hdr block : String) : String :=
+  "params  n, m\n" ++ hdr ++ "\nprogram[q: n + 4, c: 1]:\n  measure 0 -> c[0]\n\n" ++ block
+
+/-- The parsed `requires` of every spec in a source, as text — so two SOURCES can be compared by
+    what they MEAN and not by how they are spelled. -/
+private def requiresOf (src : String) : String :=
+  match Exercise.Parser.parseFile src with
+  | .error e => "parse error: " ++ e
+  | .ok f    => String.intercalate " ; " (f.specs.map (fun s => Exercise.Show.renderSProp 6 s.requires))
+
+#eval show IO Unit from do
+  let expect (why hdr block verdict : String) : IO Unit := do
+    let got := verdictOf (defSrc hdr block)
+    if got != verdict then
+      throw <| IO.userError s!"define control ({why}): expected {verdict}, got {got}"
+    IO.println s!"  ✓ {why} → {got}"
+  -- (i) a call to a `define` nothing declares
+  expect "a `requires` calling an undeclared `define`"
+    "define lt(x, c) = if x < c then 1 else 0"
+    "spec program:\n  requires  nosuch(n) = 1\n" "specDefineUnknown"
+  -- (ii) the right callee at the wrong arity — silent otherwise: the unsubstituted formal would
+  --      simply read as 0.
+  expect "a call at the wrong arity"
+    "define lt(x, c) = if x < c then 1 else 0"
+    "spec program:\n  requires  lt(n) = 1\n" "specDefineArity"
+  -- (iii) an ARITHMETIC `define` used as a proposition …
+  expect "an arithmetic `define` in proposition position"
+    "define lt(x, c) = if x < c then 1 else 0"
+    "spec program:\n  requires  lt(n, 9) ∧ 0 < n\n" "specDefineKind"
+  -- (iv) … and a PROPOSITIONAL one used as a number
+  expect "a propositional `define` in arithmetic position"
+    "define pos(x) = 0 < x"
+    "spec program:\n  requires  pos(n) + 1 = 2\n" "specDefineKind"
+  -- (v) SCOPE: a body that reads a file-level `params` entry.  ⚠ THE DELIBERATE ONE — a `define`
+  --     is expanded at its CALL SITE, so a body naming `n` captures a value the caller never
+  --     passed, and an unbound name reads as 0.
+  expect "a `define` body that reads a file-level `param`"
+    "define g(x) = x + n"
+    "spec program:\n  requires  0 < g(1)\n" "specDefineFreeName"
+  -- (vi) a formal that shadows a `params` entry: both readings type-check, and they differ
+  expect "a formal that shadows a `params` entry"
+    "define g(n) = n + 1"
+    "spec program:\n  requires  0 < g(1)\n" "specDefineShadowsParam"
+  -- (vii) ★★ RECURSION, THE STATED LIMITATION.  §5's base/step shape has a formal that is not a
+  --       name; parse-time expansion cannot implement it and it is refused BY NAME.
+  expect "§5's recursive base-case shape `f(0, …)`"
+    "define f(0, x) = 0"
+    "spec program:\n  requires  0 < n\n" "specDefineRecursive"
+  expect "§5's recursive step shape `f(k+1, …)`"
+    "define f(k+1, x) = x"
+    "spec program:\n  requires  0 < n\n" "specDefineRecursive"
+  -- (viii) …and a body that simply calls itself
+  expect "a `define` whose body calls itself"
+    "define f(x) = f(x) + 1"
+    "spec program:\n  requires  0 < n\n" "specDefineRecursive"
+  -- (ix) two equations for one name are two definitions, and nothing chooses
+  expect "two `define`s with one name"
+    "define g(x) = x + 1\ndefine g(y) = y + 2"
+    "spec program:\n  requires  0 < g(1)\n" "specDefineDuplicate"
+  -- (x) §5: "calls only to earlier `define`s" — the ORDERING is the totality argument
+  expect "a `define` calling one declared LATER"
+    "define g(x) = h(x) + 1\ndefine h(x) = x + 1"
+    "spec program:\n  requires  0 < g(1)\n" "specDefineForwardRef"
+  -- (xi) GRAMMAR: §9.3 — a spec function may not appear in a PROGRAM body
+  let inProg := "params  n\ndefine lt(x, c) = if x < c then 1 else 0\n\n\
+                 program[q: n + 4, c: 1]:\n  X(lt(0, 1))\n"
+  let gotP := verdictOf inProg
+  if gotP != "parse error" then
+    throw <| IO.userError s!"define control (call in a program body): expected parse error, got {gotP}"
+  IO.println s!"  ✓ a `define` call in a program body → {gotP}"
+  -- (xii) §5's amplitude-returning form needs `amps`, which PHASE 1 does not read: refused by name
+  expect "§5's amplitude-returning `define f(…)(x) = …`"
+    "define l1(n, s)(x) = x + 1"
+    "spec program:\n  requires  0 < n\n" "parse error"
+  -- ── ★ (A3) THE ATTRIBUTABLE ACCEPT ──────────────────────────────────────────────────────────
+  expect "an arithmetic `define`, called where a number is admissible"
+    "define lt(x, c) = if x < c then 1 else 0"
+    "spec program:\n  requires  lt(n, 9) = 1\n" "accepted"
+  expect "a PROPOSITIONAL `define`, called where a proposition is admissible"
+    "define Order(a, r, N) = 0 < r ∧ a^(r) mod N = 1"
+    "spec program:\n  requires  Order(m, n, 9)\n" "accepted"
+  expect "a `define` that calls an EARLIER `define`"
+    "define sq(x) = x·x\ndefine quad(x) = sq(x)·sq(x)"
+    "spec program:\n  requires  0 < quad(m)\n" "accepted"
+  IO.println "═══ define: 12 refusals + 3 accepts ═══"
+
+/-! ### ★★★ (A1) THE EXPANSION IS THE RIGHT ONE — the check "accepted" cannot make
+
+⚠ EVERY CONTROL ABOVE WOULD PASS ON A `define` THAT EXPANDED TO `True`.  This one would not: it
+parses a file that USES a `define` and a file that WRITES THE CLAUSE OUT, and compares the two
+`SProp`s.  That is the same discipline as the `dj_is_unchanged` agreement proof `00_GRAMMAR.md` §5
+asks each `define` to owe — done once, over the mechanism, at the parser. -/
+
+#eval show IO Unit from do
+  let withDef := requiresOf (defSrc "define lt(x, c) = if x < c then 1 else 0"
+                    "spec program:\n  requires  lt(n, 9) = 1 ∧ lt(m, n) = 0\n")
+  let written := requiresOf (defSrc ""
+                    "spec program:\n  requires  (if n < 9 then 1 else 0) = 1 ∧ \
+                     (if m < n then 1 else 0) = 0\n")
+  if withDef != written then
+    throw <| IO.userError s!"define expansion: `define` and written-out disagree\n  \
+                             via define : {withDef}\n  written out: {written}"
+  IO.println s!"  ✓ expansion agrees with the written-out clause: {withDef}"
+  -- ★ (A2) CAPTURE.  The body binds `s`; the CALL passes `s` (the caller's, bound by the outer
+  --   `∀ s < n .`).  A naive substitution would put the caller's `s` under the body's `∀ s` and
+  --   silently change what the clause says.  `SProp.substE` α-renames the body's binder instead.
+  let cap := requiresOf (defSrc
+      "define anyBelow(r, N) = ∀ s < r . s < N"
+      "spec program:\n  requires  ∀ s < n . anyBelow(s, 9)\n")
+  if (cap.splitOn "s'").length <= 1 then
+    throw <| IO.userError s!"define capture: the body's binder was NOT renamed: {cap}"
+  IO.println s!"  ✓ the body's binder is α-renamed, not captured: {cap}"
+  IO.println "═══ define: expansion agrees, and is capture-free ═══"
+
+/-! ### ★★★ THE ROUND-TRIP, ON A FILE THAT DECLARES `define`s
+
+⚠⚠ **NO `.prog` FILE IN THE SUITE DECLARES ONE**, so `Exercise/Show.lean`'s new
+`f.defines == f2.defines` clause is a check with NO INPUT — the `checker-clause-never-instantiated`
+shape, in the printer this time.  Deleting the clause, or `renderDefine` with it, would leave the
+five-file gate above entirely green.  This fixture is the input.
+
+★ AND IT PINS THE D4 DECISION, WHICH IS NOT THE OBVIOUS ONE.  What round-trips is the `define`
+TABLE plus the EXPANDED `requires` — the call site `lt(n, 9)` is gone from the data and no printer
+can put it back.  The printed file therefore says the same thing in more words, and the assertion
+below is that re-reading it is the identity.  See `Exercise/Show.lean`'s section note. -/
+
+#eval show IO Unit from do
+  let src := defSrc "define lt(x, c) = if x < c then 1 else 0\ndefine pos(y) = 0 < y"
+                    "spec program:\n  requires  lt(n, 9) = 1 ∧ pos(n)\n"
+  match Exercise.Show.roundTrips src with
+  | .error e    => throw <| IO.userError s!"define round-trip: REFUSED — {e}"
+  | .ok false   => throw <| IO.userError "define round-trip: parse (print (parse t)) ≠ parse t"
+  | .ok true    => pure ()
+  -- ★ PRINTED, so the reader SEES what the round-trip is over: two `define`s kept verbatim and a
+  --   `requires` whose calls are gone.
+  match Exercise.Parser.parseFile src with
+  | .error e => throw <| IO.userError s!"define round-trip: {e}"
+  | .ok f    =>
+      IO.println "  ✓ a file with two `define`s round-trips; it prints as:"
+      for l in (Exercise.Show.renderFile [] f).splitOn "\n" do
+        if !l.trim.isEmpty then IO.println s!"      {l}"
+  IO.println "═══ define: the round-trip covers the new column ═══"
 
 end Exercise.ParserCheck

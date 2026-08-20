@@ -535,7 +535,12 @@ theorem measAdder_A1_holds (dim : Nat) (env : VarEnv) (hw : measAdder_W dim env)
   -- SAME strength — so this theorem's hypotheses got strictly WEAKER and its conclusion did not
   -- move.  ★ The arity change is what made this site fail loudly rather than silently inherit a
   -- vacuous hypothesis; that is the point of the root's decision, working as intended.
-  obtain ⟨hn2, hband, hcont⟩ := hw
+  -- ⚠ 2026-08-20: THROUGH `.mp`.  `W` is now the `holds` of the `requires` line parsed out of
+  -- `Exercise/programs/MeasAdder.prog`, so a bare `obtain … := hw` states its three hypotheses in
+  -- terms of `GExpr.eval (("dim", dim) :: env) …` — defeq to `nOf env` / `cbOf env`, but `omega`
+  -- matches atoms SYNTACTICALLY and `measAdder_lowering_channel_mixture` is stated in the lane's
+  -- accessors.
+  obtain ⟨hn2, hband, hcont⟩ := (measAdder_W_eq dim env).mp hw
   obtain ⟨j, hj⟩ : ∃ j, nOf env = j + 2 := ⟨nOf env - 2, by omega⟩
   refine ⟨vAll j f,
     measAdder_lowering_channel_mixture dim env j hj hband (measAdder_recSep env) hcont C hC f

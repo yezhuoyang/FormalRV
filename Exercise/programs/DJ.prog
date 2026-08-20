@@ -29,3 +29,16 @@ program[q: rec + n, c: n]:
     measure i -> c[i]
     when c[i]:
       X(i)
+
+# ── THE SPECIFICATION ─────────────────────────────────────────────────────────────────────────
+# ★★★ THE PRECONDITION IS PART OF THE FILE, NOT PART OF A .lean.  `Exercise/Spec/DJ.lean`'s
+# `dj_W` IS the `holds` of this line -- there is no second copy in Lean that could drift.
+#   W1  0 < n              at n = 0 every loop is zero-trip and no record is ever written
+#   W2  n + 1 <= dim       the data band [0,n] fits the device
+#   W3  rec + n + n <= dim the record band [rec+n, rec+2n) fits
+#   W4  n < rec            records are disjoint from the data band [0,n]
+#   W5  a < 2^n            the secret lives in the band the oracle reads
+# `dim` is the RESERVED ambient device width (never a `params` entry); the other four names are
+# the `params` above.  A name that is neither is REFUSED, because an unbound name evaluates to 0.
+spec program:
+  requires  0 < n ∧ n + 1 ≤ dim ∧ rec + n + n ≤ dim ∧ n < rec ∧ a < 2^n

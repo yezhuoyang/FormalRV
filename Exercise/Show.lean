@@ -24,6 +24,7 @@ namespace Exercise.Show
 
 open FormalRV.Shor.Program.GateLang
 open Exercise.Parser (MapDef GadgetDecl ProgFile)
+open Exercise.Core (CmpOp SProp SpecDecl DefBody DefineDecl)
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -137,18 +138,98 @@ def renderMap (m : MapDef) : String :=
       "map " ++ m.name ++ "(" ++ String.intercalate ", " m.params ++ ") = ["
         ++ String.intercalate ", " (es.map GExpr.pretty) ++ "]"
 
+/-! ### `spec` blocks
+
+⚠ THE ROUND-TRIP IS WHY THIS EXISTS.  `roundTrips` below re-parses this printer's own output, so a
+`spec` block with no production here would VANISH on render and the comparison would still pass —
+the gate would go green on a file whose spec had been silently dropped.  Printing it, and comparing
+`specs` below, is what makes the gate cover the new column. -/
+
+/-- Precedence level of a proposition — the mirror of `Exercise/Parser.lean` §2b.  Higher binds
+    looser, so a sub-proposition is parenthesised exactly when its level exceeds its context. -/
+private def spLevel : SProp → Nat
+  | .tt | .ff | .cmp .. => 0
+  | .not _              => 1
+  | .and ..             => 2
+  | .or ..              => 3
+  | .imp ..             => 4
+  | .iff ..             => 5
+  | .allLt .. | .exLt .. => 6
+
+/-- Print a proposition in the CANONICAL Unicode spelling of `SpecTem/00_GRAMMAR.md`.
+    ★ `∧`/`∨`/`→` are printed RIGHT-associated (left operand at the tighter context), matching what
+    the parser reads and what Lean's connectives denote. -/
+partial def renderSProp (ctx : Nat) (p : SProp) : String :=
+  let s :=
+    match p with
+    | .tt          => "true"
+    | .ff          => "false"
+    | .cmp op l r  => l.pretty ++ " " ++ op.spelling ++ " " ++ r.pretty
+    | .not q       => "¬ " ++ renderSProp 1 q
+    | .and l r     => renderSProp 1 l ++ " ∧ " ++ renderSProp 2 r
+    | .or  l r     => renderSProp 2 l ++ " ∨ " ++ renderSProp 3 r
+    | .imp l r     => renderSProp 3 l ++ " → " ++ renderSProp 4 r
+    | .iff l r     => renderSProp 4 l ++ " ↔ " ++ renderSProp 4 r
+    | .allLt v b q => "∀ " ++ v ++ " < " ++ b.pretty ++ " . " ++ renderSProp 6 q
+    | .exLt  v b q => "∃ " ++ v ++ " < " ++ b.pretty ++ " . " ++ renderSProp 6 q
+  if spLevel p > ctx then "(" ++ s ++ ")" else s
+
+/-- A whole `spec <unit>:` block.  PHASE 1: one line. -/
+def renderSpec (s : SpecDecl) : List String :=
+  ["spec " ++ s.unit ++ ":", "  requires  " ++ renderSProp 6 s.requires]
+
+/-! ### `define` declarations — and ⚠⚠ WHAT THE ROUND-TRIP CAN AND CANNOT MEAN HERE
+
+★★★ **THE HONEST STATEMENT, BECAUSE THE EASY ONE WOULD BE FALSE.**  `define` is implemented by
+PARSE-TIME EXPANSION (`Exercise/Parser.lean` §1c): by the time a `requires` reaches `SpecDecl`, the
+call `Order(a, r, N)` has been substituted away and **the call site no longer exists in the data**.
+No printer can recover it.  So `roundTrips` CANNOT compare pre-expansion text, and printing an
+expanded `requires` beside the `define` that produced it is not a fiction — it is the whole truth
+about what the file now means.
+
+WHAT `roundTrips` THEREFORE COMPARES, and why it still means something:
+
+  * the `defines` TABLE, printed and re-read (`f.defines == f2.defines`).  This is the new content
+    and it is exact: a `define` whose printer arm was missing, or whose formals or body printed
+    unreadably, VANISHES or CHANGES on the second parse and the comparison fails.  Without this
+    line the whole column would be invisible to the gate, which is the same hole the `specs`
+    comparison was added to close.
+  * the `specs`, POST-EXPANSION on both sides.  The second parse re-reads an already-expanded
+    proposition and expands nothing, so equality here says the expansion is STABLE — printing it
+    and reading it back is the identity.  It does NOT say the expansion was correct; nothing a
+    printer does could say that.  ⚠ What DOES pin correctness is `Exercise/ParserCheck.lean` §15's
+    accept-controls, which compare a `define`d `requires` against the same clause WRITTEN OUT.
+
+⚠ CONSEQUENCE, STATED PLAINLY: `renderFile` is NOT a source-recovering pretty-printer for a file
+that uses `define`.  It prints a file with the SAME MEANING and fewer abbreviations.  A `define`
+that is declared and never called survives verbatim; one that is called is printed AND its call
+sites are printed expanded. -/
+
+/-- One `define f(x, …) = e` declaration. -/
+def renderDefine (d : DefineDecl) : String :=
+  "define " ++ d.name ++ "(" ++ String.intercalate ", " d.formals ++ ") = "
+    ++ (match d.body with
+        | .expr e => e.pretty
+        | .prop p => renderSProp 6 p)
+
 /-- A whole file, header first.  `header` is the free-form comment block at the top. -/
 def renderFile (hdr : List String) (f : ProgFile) : String :=
   let hdrLines := hdr.map (fun l => "# " ++ l)
   let decls :=
     ["params  " ++ String.intercalate ", " f.params]
     ++ (if f.arrays.isEmpty then [] else ["arrays  " ++ String.intercalate ", " f.arrays])
+    -- ★ IN DECLARATION ORDER, AND IN THE HEADER.  Both are semantic: `parseFile`'s pass 1 stops at
+    --   the first `gadget`/`program[`, and §5 admits calls to EARLIER `define`s only — printing
+    --   them out of order would produce a file that refuses with `specDefineForwardRef`.
+    ++ f.defines.map Exercise.Show.renderDefine
 
   let mapLines := if f.maps.isEmpty then [] else "" :: f.maps.map renderMap
   let gadgetLines := f.gadgets.flatMap (fun d => "" :: renderGadget (.var Exercise.Parser.recBaseVar) d)
+  let specLines := f.specs.flatMap (fun s => "" :: renderSpec s)
   String.intercalate "\n"
     (hdrLines ++ decls ++ mapLines ++ gadgetLines ++ ["", "program[q: " ++ f.qubits.pretty
-        ++ (if f.records == .lit 0 then "" else ", c: " ++ f.records.pretty) ++ "]:"] ++ render f.qubits 1 f.prog) ++ "\n"
+        ++ (if f.records == .lit 0 then "" else ", c: " ++ f.records.pretty) ++ "]:"]
+        ++ render f.qubits 1 f.prog ++ specLines) ++ "\n"
 
 /-- The round-trip predicate, on TEXT: the file says what the AST means.  Compared under `nSeq`
     because a flat text cannot carry `seq` association. -/
@@ -160,5 +241,14 @@ def roundTrips (src : String) : Except String Bool := do
     && (f.gadgets.zip f2.gadgets).all (fun (a, b) =>
           a.name == b.name && a.params == b.params && a.width == b.width
           && a.cwidth == b.cwidth && Exercise.Parser.nSeq a.body == Exercise.Parser.nSeq b.body)
+    -- ★ THE SPEC COLUMN IS IN THE ROUND-TRIP.  Compared with `==` (no `nSeq`-style normalisation
+    --   is needed: an `SProp` has no association a flat text cannot carry, because the parser is
+    --   right-associative and so is the printer).  Without this line a missing spec production
+    --   would be invisible to the gate.
+    && f.specs == f2.specs
+    -- ★ THE `define` TABLE IS IN THE ROUND-TRIP TOO — see the section note above for what this
+    --   does and does not claim.  ⚠ The `requires` above is compared POST-EXPANSION on both
+    --   sides, because expansion is what `define` IS and the call site is not in the data.
+    && f.defines == f2.defines
 
 end Exercise.Show

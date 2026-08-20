@@ -55,3 +55,26 @@ program[q: rec + n, c: n]:
     measure i -> c[i]
     when c[i]:
       X(i)
+
+# ── THE SPECIFICATION ─────────────────────────────────────────────────────────────────────────
+# ★★★ THE PRECONDITION IS PART OF THE FILE, NOT PART OF A .lean.  `Exercise/Spec/Grover.lean`'s
+# `GroverW` IS the `holds` of this line at `groverEnv n k s anc rec` -- there is no second copy in
+# Lean that could drift.  The five clauses, in the order `GroverW`'s fields were written:
+#   hn    2 <= n                 at n < 2 the compile-time `if n-2 != 0` in `mcz` takes its
+#                                `CZ(0,1)` branch through N-truncation and reads wire 1, outside
+#                                the input band
+#   hs    s < 2^n                the marked string is an n-bit string.  ⚠ DECORATIVE -- the
+#                                elaborate reads `s` only through `(s >> i) % 2` for i < n, so
+#                                every obligation at `s` is the same proposition as at `s mod 2^n`
+#                                (`grover_hs_is_decorative`).  Kept as documentation of the
+#                                intended parameter range; do not cite it as load-bearing
+#   hanc  n <= anc               the AND-chain ancilla band [anc, anc+n-2) clears the input band
+#   hrec  anc + (n - 2) <= rec   ...and the record base clears the ancilla band.  ⚠ `n - 2` is
+#                                N-MONUS here exactly as it is in Lean, so at n = 2 the clause is
+#                                `anc <= rec`, which is the intended reading
+#   hdim  rec + n + n <= dim     the record band [rec+n, rec+2n) fits the device
+# `dim` is the RESERVED ambient device width (never a `params` entry); the other four names are
+# `params` above.  A name that is neither is REFUSED, because an unbound name evaluates to 0.
+# ⚠ `k` is deliberately UNCONSTRAINED: k = 0 is a true and empty point of `S`, not a bad one.
+spec program:
+  requires  2 ≤ n ∧ s < 2^n ∧ n ≤ anc ∧ anc + (n - 2) ≤ rec ∧ rec + n + n ≤ dim

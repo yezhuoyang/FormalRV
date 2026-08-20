@@ -374,7 +374,13 @@ theorem lowerProg_def (dim : Nat) (env : VarEnv) :
 
 /-! ## §1. `W` — WELL-FORMEDNESS.  Highest priority: without it the claim is about another operator. -/
 
-/-- **★★★★★ `W`: `2 ≤ n` AND `3n ≤ dim`.**  ∀-parametric in `dim` and `env`.
+/-! ### **★★★★★ `W`: `2 ≤ n` AND `3n ≤ dim`.**  ∀-parametric in `dim` and `env`.
+
+⚠ 2026-08-20 — THIS IS A MODULE DOC, NOT A DOCSTRING, AND IT HAS TO BE: it now ends at a `spec_def`
+command, which is not a declaration and cannot carry a doc comment (`unexpected token 'spec_def';
+expected 'lemma'`).  `Exercise/Spec/DJ.lean` §2 has the same shape for the same reason.
+⚠ AND NOTHING IN HERE MAY SPELL A COMMENT OPENER, even inside backticks: Lean block comments NEST,
+so one costs the file an `unterminated comment` at EOF.
 
 `2 ≤ n` is not tidiness — it IS this gadget's wire-distinctness condition, and `SPEC_NORM.md`'s own
 opening example is the failure it prevents.  `gidneyLast i` and `gidneyMeasLastRev i` read the
@@ -446,9 +452,44 @@ That redundancy is NOT new — it was already implied by the old `3n ≤ cb ∧ 
 the two conjuncts name two different bands (`[0, 3n)` qubits, `[0, 4n)` device).  Removing it would
 leave `W` with no clause naming the qubit band, which is what `measAdder_R_space`'s upper bound and
 `measAdder_S_at_width_one`'s weakened band clause are stated against.  Recorded here as a KNOWN
-redundancy rather than removed on a second front. -/
+redundancy rather than removed on a second front.
+
+## ★★★★★★ 2026-08-20 — THE THREE CLAUSES ARE NOT WRITTEN IN THIS FILE ANY MORE
+
+They are the `requires` line of `Exercise/programs/MeasAdder.prog`'s `spec program:` block, and
+`measAdder_requires` below IS that line's parse (`spec_def` — the same mechanism, the same file
+read and the same `parseChecked` as `prog_def measAdder`).  `measAdder_W` is the `holds` of it
+under the ONE interpreter.  So the precondition and the circuit it is a precondition FOR now come
+from one text, and the Lean copy that could drift is gone.
+
+⚠ **`cb` IS NOT A `params` ENTRY, AND THE THIRD CLAUSE IS STILL EXPRESSIBLE.**  The parser refuses
+any free name in a `requires` that is not `dim` or a declared parameter, and `MeasAdder.prog`
+declares only `n` — deliberately (see `cbOf`: a program's record base MUST be its own qubit
+width, not a free parameter).  The clause is written `3·n + n ≤ dim`, spelling the base as the
+expression the program actually passes.  That is not a paraphrase: `cbOf` is DEFINED as
+`GExpr.mul (GExpr.lit 3) (GExpr.var "n")`, which is exactly the sub-tree the parser produces for
+`3·n` (MEASURED, `repr` of the parse), and that is why `measAdder_W_eq` is an `Iff.rfl` rather
+than an `omega`. -/
+spec_def measAdder_requires from "programs/MeasAdder.prog" for "program"
+
+/-- **`measAdder_W dim env` — the precondition, as the record's `W` field.**  The `holds` of the
+parsed `requires`; see the three clauses above and in the `.prog` file. -/
 def measAdder_W (dim : Nat) (env : VarEnv) : Prop :=
-  2 ≤ nOf env ∧ 3 * nOf env ≤ dim ∧ cbOf env + nOf env ≤ dim
+  measAdder_requires.holds dim env []
+
+/-- ★★★ **THE PIN: THE PARSED PRECONDITION IS THE ONE THIS FILE ALWAYS PROVED UNDER.**
+
+`Iff.rfl` — a DEFEQ, not an equivalence, so every consumer that projects `measAdder_W`
+(`hw.1`, `hw.2.2`) or `rintro`s it keeps working untouched.
+
+⚠ WHERE IT IS NEEDED EXPLICITLY.  An `obtain ⟨…⟩ := hw` takes its hypotheses' STATED types from
+whnf of `measAdder_W dim env`, which names `GExpr.eval (("dim", dim) :: env) …` rather than
+`nOf env` / `cbOf env`.  Those are defeq, but `omega` matches atoms SYNTACTICALLY, so an `obtain`
+whose results feed `omega` (or `simp`/`linarith`) must go through `(measAdder_W_eq _ _).mp` to
+recover the `nOf`/`cbOf` spelling. -/
+theorem measAdder_W_eq (dim : Nat) (env : VarEnv) :
+    measAdder_W dim env ↔
+      (2 ≤ nOf env ∧ 3 * nOf env ≤ dim ∧ cbOf env + nOf env ≤ dim) := Iff.rfl
 
 /-- **★★★★★ SEPARATION: THE RECORD BAND SITS EXACTLY ON TOP OF THE QUBIT BAND — UNCONDITIONALLY.**
 
@@ -470,12 +511,17 @@ the three conjuncts are `2 ≤ n`, `3n ≤ dim` and `4n ≤ dim`, so ANY device 
 admits the program — MEASURED (`Circ.wires` of the elaborate is exactly `[0, 4n)`), so `4n` is not
 a margin, it is the footprint.
 
-⚠ Without this theorem the whole file is one typo away from silence: see `cbOf`. -/
+⚠ Without this theorem the whole file is one typo away from silence: see `cbOf`.
+
+⚠ 2026-08-20: goes through `(measAdder_W_eq _ _).mpr`.  Building the triple DIRECTLY still
+type-checks (it is a defeq), but the two `rw [hn']` steps do not: after the migration the goal
+names `GExpr.eval (("dim", dim) :: env) …`, and `rw` is SYNTACTIC. -/
 theorem measAdder_W_at (n dim : Nat) (hn : 2 ≤ n) (hd : 4 * n ≤ dim) :
     measAdder_W dim [("n", n)] := by
   have hn' : nOf [("n", n)] = n := rfl
   have hc' : cbOf [("n", n)] = 3 * n := rfl
-  exact ⟨by rw [hn']; exact hn, by rw [hn']; omega, by rw [hn', hc']; omega⟩
+  exact (measAdder_W_eq dim [("n", n)]).mpr
+    ⟨by rw [hn']; exact hn, by rw [hn']; omega, by rw [hn', hc']; omega⟩
 
 /-- ★ The smallest admitted point, exhibited: `n = 2` on a `dim = 8` device. -/
 theorem measAdder_W_inhabited : measAdder_W 8 [("n", 2)] := measAdder_W_at 2 8 (by omega) (by omega)
@@ -485,7 +531,8 @@ theorem measAdder_W_inhabited : measAdder_W 8 [("n", 2)] := measAdder_W_at 2 8 (
 obligation.  This is the `2 ≤ n` clause doing its job; `measAdder_N_refuted_holds` (§5c) is what
 makes it load-bearing rather than tidy. -/
 theorem measAdder_W_false_at_width_one (dim : Nat) : ¬ measAdder_W dim [("n", 1)] := by
-  rintro ⟨h, -, -⟩
+  intro hw
+  obtain ⟨h, -, -⟩ := (measAdder_W_eq dim [("n", 1)]).mp hw
   rw [show nOf [("n", 1)] = 1 from rfl] at h
   omega
 
@@ -494,7 +541,8 @@ the record band is real and sits above it.  `dim = 7` at `n = 2` fails CONTAINME
 false) while passing the old band bound `3n = 6 ≤ 7`, so this control separates the two clauses
 instead of restating one of them. -/
 theorem measAdder_W_false_at_dim_seven : ¬ measAdder_W 7 [("n", 2)] := by
-  rintro ⟨-, -, h⟩
+  intro hw
+  obtain ⟨-, -, h⟩ := (measAdder_W_eq 7 [("n", 2)]).mp hw
   rw [show nOf [("n", 2)] = 2 from rfl, show cbOf [("n", 2)] = 6 from rfl] at h
   omega
 
@@ -1962,6 +2010,9 @@ private def runRec (n a b : Nat) : Nat → Bool :=
 -- close it, so they are on the gate rather than merely in the file.
 #verify_clean Exercise.Spec.MeasAdder.cbOf_eq
 #verify_clean Exercise.Spec.MeasAdder.measAdder_recSep
+-- ★ 2026-08-20 — the PIN that `W` still means what this file proves under, now that the three
+-- clauses are read out of `Exercise/programs/MeasAdder.prog`.
+#verify_clean Exercise.Spec.MeasAdder.measAdder_W_eq
 #verify_clean Exercise.Spec.MeasAdder.measAdder_W_at
 #verify_clean Exercise.Spec.MeasAdder.measAdder_W_inhabited
 #verify_clean Exercise.Spec.MeasAdder.measAdder_W_false_at_width_one

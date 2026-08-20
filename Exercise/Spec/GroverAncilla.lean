@@ -527,7 +527,7 @@ theorem grover_A_premise_is_satisfiable (dim n t s anc rec : Nat)
 theorem grover_A_lowering_exists_at_n_four :
     ∃ C : BaseCom 16, groverLower 16 4 1 9 4 8 = some C ∧ 0 < comOps C :=
   grover_A_premise_is_satisfiable 16 4 1 9 4 8
-    ⟨by omega, by norm_num, by omega, by omega, by omega⟩
+    (GroverW.mk (by omega) (by norm_num) (by omega) (by omega) (by omega))
 
 /-- ★ CONTROL 3.  …and there `grover_A` really says something: BOTH ancillas are clean. -/
 theorem grover_A_two_clean_ancillas :
@@ -535,9 +535,11 @@ theorem grover_A_two_clean_ancillas :
       ZeroAt 16 (4 + 0) (c_eval C (pureOf 16 (fun _ => false)))
         ∧ ZeroAt 16 (4 + 1) (c_eval C (pureOf 16 (fun _ => false))) := by
   intro C hC
+  have hW : GroverW 16 4 1 9 4 8 :=
+    GroverW.mk (by omega) (by norm_num) (by omega) (by omega) (by omega)
   have h := grover_A_holds 16 (groverEnv 4 1 9 4 8)
-    ⟨4, 1, 9, 4, 8, rfl, ⟨by omega, by norm_num, by omega, by omega, by omega⟩⟩
-    4 1 9 4 8 rfl ⟨by omega, by norm_num, by omega, by omega, by omega⟩ 1 (Nat.le_refl 1) C hC
+    ⟨4, 1, 9, 4, 8, rfl, hW⟩
+    4 1 9 4 8 rfl hW 1 (Nat.le_refl 1) C hC
   exact ⟨h 0 (by omega), h 1 (by omega)⟩
 
 /-- ★ CONTROL 4 — THE UNCOMPUTE IS LOAD-BEARING.  §1's rule needs the permutation to be `id`.

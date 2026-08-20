@@ -84,11 +84,13 @@
   unimplementable for exactly the reason above: there is ONE index space.
 -/
 import Exercise.Core.Normalise
+import Exercise.Core.SpecAst
 
 namespace Exercise.Parser
 
 open FormalRV.Shor.Program.GateLang
 open Exercise.Core (normE)
+open Exercise.Core (CmpOp SProp SpecDecl DefBody DefineDecl dimVar)
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -147,6 +149,264 @@ instance : Inhabited GadgetDecl :=
 def GadgetDecl.toDef (d : GadgetDecl) : GadgetDef :=
   { name := d.name, params := d.params, body := d.body, doc := "" }
 
+/-! ### ★ THE REFUSAL TYPE.
+
+⚠ IT IS DECLARED HERE, ABOVE `ProgFile`, AND NOT AT §7 WHERE `checkFile` SPENDS IT.  Two
+things now need it before §7: `ProgFile` CARRIES the define-expansion refusals the parser
+records (below), and the spec-side expression parser (§2) is `Except`-over-`State` in exactly
+this type.  Moving the declaration is the whole of the change — `checkFile` is still the only
+function that THROWS one, and `Err.pretty` is still the only spelling of one. -/
+
+/-- `checkFile` refuses with one of these. -/
+inductive Err where
+  | unknownGadget  (site : String) (callee : String)
+  | gadgetArity    (site : String) (callee : String) (expected got : Nat)
+  | tooManyRecords (gadget : String) (declared sites : Nat)
+  | wireOutOfWidth (gadget : String) (wire width : GExpr) (wv wd : Nat)
+  /-- ★ A unit that MEASURES but declares no classical width.  `c:` / `records` defaults to `0`,
+      and a silent `0` on a body that measures is exactly the missing declaration this field
+      exists to make impossible. -/
+  | undeclaredRecords (gadget : String) (sites : Nat)
+  /-- ★★★ An `uncompute` whose callee is NOT REVERSIBLE.  `Circ.reverse` leaves an `Rz`
+      exactly as it found it, and `Rz q k` denotes `diag(1, e^{−iπ/2^k})` — a FIXED sign whose
+      conjugate no `Rz` expresses.  So a reversed region containing one is silently the wrong
+      circuit.  This is the obligation the deleted `Circ.inv` node could never discharge: it sat
+      over an arbitrary term whose eventual content was unknown at a symbolic `n`, whereas a
+      reversed CALL names its callee and the closure is decidable HERE. -/
+  | irreversible (site : String) (callee : String)
+  /-- ★★★ A RECORD SLOT WRITTEN TWICE.  Records start at |0> and `Com` has no way to CLEAR a
+      wire, so `measure q -> c[k]` is `k := k XOR outcome`.  ONE write is therefore an assignment;
+      a SECOND write XORs the two outcomes together and destroys both.  There is no syntax for a
+      reset, so this must be refused rather than diagnosed later. -/
+  | slotWrittenTwice (gadget : String) (slot : GExpr)
+  /-- ★★ A `when c[k]:` whose slot no `measure` ever wrote.  Records start at |0>, so this is a
+      branch that can never be taken — a silently dead body, not a runtime possibility. -/
+  | slotReadBeforeWrite (gadget : String) (slot : GExpr)
+  /-- ★★★ SLOTS OUT OF TIME ORDER.  Classical bits are handed out first-come-first-serve: the
+      `k`-th measurement writes slot `k`.  A program that numbers them any other way is refused,
+      so there is no layout to get wrong and no reuse to detect later. -/
+  | slotOutOfOrder (gadget : String) (expected got : GExpr)
+  /-- ★★★ A SLOT OUTSIDE THE DECLARED CLASSICAL WIDTH.  `c: K` is the TOP of the range, exactly as
+      `q: W` is for wires.  Its absence is what let `measurePhase[c: 1]` write `c[rec+i]` for
+      `i < n`: the only check was a SITE count, and a loop is one site. -/
+  | slotOutOfWidth (gadget : String) (slot width : GExpr) (sv wd : Nat)
+  /-- ★★★ THE FIRST SLOT A UNIT WRITES IS NOT `c[0]`.  Slots are handed out first-come-first-serve
+      FROM ZERO; `slotOutOfOrder` only made them CONSECUTIVE, so a unit could legally start at 8 and
+      leave `c[0..7]` dead.  That is what `measurePhase` did with `c[rec+i]`. -/
+  | slotsDoNotStartAtZero (gadget : String) (first : GExpr)
+  /-- ★★★ A RECORD ORIGIN AT A FOREIGN BASE.  Every slot a unit is RESPONSIBLE for -- written
+      directly, or written by a CALLEE at the base this unit hands it -- lives in ONE band: the
+      program's starts at its declared `q:` width, a gadget's at its record-base PARAMETER.  An
+      origin based anywhere else re-bases the register mid-flight, which is exactly how
+      `MeasAdder.prog` and `Lookup.prog` shipped with a free `cb` and slots `[0, cb)` dead. -/
+  | recBaseNotOwn (gadget : String) (origin base : GExpr)
+  /-- ★★★ THE FIRST RECORD WRITE IS NOT AT THE UNIT'S OWN BASE.  `slotsDoNotStartAtZero` says
+      this of slots a unit writes DIRECTLY, and only when the offset is CLOSED.  This says it of
+      the first write the unit is RESPONSIBLE for -- direct or through a callee -- with every
+      enclosing loop binder at its FIRST-TRIP value, which is what makes it a claim about TIME. -/
+  | recBaseDoesNotStartAtBase (gadget : String) (first base : GExpr)
+  /-- ★★ ORIGINS THAT DISAGREE ON THEIR BASE VARIABLE: the unit has no single record base, so
+      a caller has nothing to thread and the band is not one band. -/
+  | recBaseAmbiguous (gadget : String)
+  /-- ★★★★★★ A RECORD ORIGIN UNDER A LOOP THAT DOES NOT MENTION THAT LOOP'S BINDER — 2026-08-19.
+
+      `recWrites`' own docstring says a slot inside a loop "is one write, not one per trip", and
+      `slotsInOrder`' says "trip `i` is the `i`-th measurement and writes slot `i`".  The second
+      sentence is only true when the slot expression NAMES `i`, and until now nothing checked it:
+      `for 0 <= i < n: measure i -> c[0]` passed every clause — one syntactic write site, one
+      slot expression, starting at the base — while writing the SAME record bit `n` times.  Since
+      a write is an XOR into a zero slot, `n` trips leave the outcome scrambled and any `when` on
+      it reads a bit that is `0` whenever `n` is even.
+
+      ⚠ It is the SAME defect for a delegated origin: `for 0 <= k < m: g(cb)` hands every trip the
+      same base.  ⚠ And it is direction-blind — `forRangeDown` has exactly the same hole, which is
+      why the descending arm could not be called "safe" merely because its FIRST-TRIP index fails
+      to normalise. -/
+  | recOriginLoopInvariant (gadget binder : String) (origin : GExpr)
+  /-- ★★★★★ TWO RECORD ORIGINS THAT CAN BOTH RUN AND NAME THE SAME SLOT — 2026-08-19.
+
+      `program: g(4) @ id(); g(4) @ id()` was ACCEPTED: `recWrites`, `slotsInOrder`, `measSites`
+      and `slotExprsB` all lack a `.call` arm, so nothing between the checker and the callee's
+      `measure` could see that both instances open at record wire `4`.  ⚠ Origins in the two arms
+      of a compile-time `.ite` are ALTERNATIVES and are NOT compared (`sameBranch`).
+
+      ⚠⚠ THIS IS THE COLLISION HALF OF THE SIBLING-CALL HOLE AND NOT THE WHOLE OF IT.  It fires on
+      origins that are SYNTACTICALLY the same slot after `normE`; it says nothing about siblings
+      that merely OVERLAP or leave a GAP (`g(cb)` then `g2(cb+500)`).  Partitioning needs a
+      symbolic slot COUNT per callee, and `c: K` is a base-relative TOP OF RANGE — three
+      record-carrying gadgets declare no `c:` at all, `normE` has no ℕ-subtraction rules, and the
+      partition identities the shipped programs satisfy (`cb+1+(n-2) = cb+n-1`) are FALSE without
+      an `n ≥ 2` side condition the header grammar cannot express.  Stated here rather than left
+      to be discovered. -/
+  | recOriginsCollide (gadget : String) (slot : GExpr)
+  /-- ★★ A `spec <unit>:` for a unit the file does not declare.  Without this the block is dead
+      text: nothing would ever look it up, and a typo would be a spec attached to nothing. -/
+  | specUnknownUnit (unit : String)
+  /-- ★★ TWO `spec` BLOCKS FOR ONE UNIT.  `00_GRAMMAR.md` §4: unit names are unique within a file
+      (`60_GE2021.prog` declared `spec program:` twice and a cross-reference could not resolve). -/
+  | specDuplicateUnit (unit : String)
+  /-- ★★★★ A FREE NAME IN A `requires` — THE VACUITY THIS COLUMN IS MOST EXPOSED TO.
+      `GExpr.eval` returns `0` for an unbound name, so an unchecked typo is not an error but a
+      SILENT `0`: `requires n + 1 ≤ dimm` becomes `n + 1 ≤ 0`, a precondition FALSE at every
+      parameter point, and every theorem under it is vacuously true.  Nothing in the tree checked
+      this before — `ProgFile.params` was read by the PRINTER and by nothing else. -/
+  | specFreeName (unit name : String)
+  /-- ★★ AN ARRAY READ IN A `requires`.  `SProp.holds` takes an `ArrEnv`, but the one Phase-1
+      consumer passes `[]`, and `GExpr.eval`'s `.idx` arm returns `0` for an absent table — the
+      same silent-`0` vacuity as `specFreeName`.  Refused until a consumer supplies the table. -/
+  | specArrayRead (unit name : String)
+  /-- ★★ `dim` DECLARED AS A PARAMETER.  `00_GRAMMAR.md` §4: it is reserved and always in scope.
+      `SProp.holds` binds it by CONSING at the front, so a `params dim` entry would be shadowed —
+      i.e. silently ignored — which is why it is refused instead. -/
+  | specDimDeclared
+  /- ### ★★★ THE `define` CLAUSES — `SpecTem/00_GRAMMAR.md` §5
+
+  ⚠⚠ **WHY THEY ARE `Err`s AND NOT PARSE ERRORS, WHEN THE EXPANSION HAPPENS IN THE PARSER.**
+  A bare `throw "…"` out of `parseFile` is attributable to nothing: `ParserCheck.verdictOf` reports
+  every one of them as the single string `"parse error"`, so a control asserting it cannot tell
+  the arity clause from the scope clause from a typo in the fixture — the
+  `a-control-asserting-refused-is-not-a-control` defect, in a new column.  So the parser RECORDS
+  a call-site refusal in `ProgFile.defineErrs` and expands to the unforgeable placeholder
+  `#define`; `checkFile` throws the FIRST recorded one before any other clause runs.  Every door
+  into this tree is `parseChecked` (= `parseFile` ▸ `checkFile`), so no consumer can see the
+  placeholder — and if one ever could, `#define` is a FREE NAME and `specFreeName` refuses it. -/
+  /-- ★★ TWO `define`s WITH ONE NAME.  Expansion is by substitution, so two equations are two
+      definitions and nothing chooses between them.  (`f(0,…)`/`f(k+1,…)` also lands here, and is
+      diagnosed as `specDefineRecursive` first.) -/
+  | specDefineDuplicate (name : String)
+  /-- ★★★★ A RECURSIVE `define` — **THE STATED LIMITATION**.  `00_GRAMMAR.md` §5 admits
+      `f(0, …)` / `f(k+1, …)`, recursion on the first argument by `Nat.rec`.  Parse-time expansion
+      cannot implement it: substituting the body at the call site does not terminate, and there is
+      no `SProp` constructor to carry the fixpoint (adding one is a proposition-layer change, not a
+      parser change).  It is REFUSED BY NAME rather than accepted and mis-expanded, because a
+      `define` that silently expanded one level would be readable, self-consistent and wrong —
+      exactly the mis-transcription §5 warns about. -/
+  | specDefineRecursive (name : String)
+  /-- ★★ A FORMAL THAT SHADOWS SOMETHING.  A `params`/`arrays` entry, the reserved `dim`, or
+      another formal of the same `define`.  Both readings type-check and denote different numbers
+      (`00_GRAMMAR.md` §4 makes the same point about gadget formals). -/
+  | specDefineShadowsParam (name formal : String)
+  /-- ★★★ A `define` BODY THAT READS SOMETHING THAT IS NOT ITS OWN FORMAL — including a file-level
+      `params` entry, which is the DELIBERATE part.  A `define` is expanded AT THE CALL SITE, so a
+      body naming a `param` would silently capture a value its caller never passed; and since
+      `GExpr.eval` reads an unbound name as `0`, the clause would be false everywhere and every
+      theorem under it vacuous.  Same defect class as `specFreeName`, one level in. -/
+  | specDefineFreeName (name free : String)
+  /-- ★★ A CALL TO A `define` NOTHING DECLARES. -/
+  | specDefineUnknown (unit callee : String)
+  /-- ★★ A CALL AT THE WRONG ARITY.  ⚠ Silent otherwise: the missing formals would simply not be
+      substituted, leaving the body's own formal names free — i.e. reading as `0`. -/
+  | specDefineArity (unit callee : String) (expected got : Nat)
+  /-- ★★ A `define` CALLING ONE DECLARED FURTHER DOWN.  `00_GRAMMAR.md` §5: "calls only to
+      earlier `define`s".  That ordering IS the totality argument — with it, expansion is a
+      terminating fold over a list; without it, mutual recursion is expressible. -/
+  | specDefineForwardRef (name callee : String)
+  /-- ★★ AN ARITHMETIC `define` USED AS A PROPOSITION, OR A PROPOSITIONAL ONE AS A NUMBER.
+      `wantProp` is what the POSITION demanded.  Refused rather than coerced: `e ≠ 0` and `e = 1`
+      are both plausible readings of a number-as-proposition and the grammar picks neither. -/
+  | specDefineKind (unit callee : String) (wantProp : Bool)
+  deriving Repr, DecidableEq
+
+def Err.pretty : Err → String
+  | .unknownGadget s c => s!"{s}: calls undefined gadget `{c}`"
+  | .gadgetArity s c e g => s!"{s}: gadget `{c}` expects {e} argument(s), got {g}"
+  | .tooManyRecords g d n =>
+      s!"gadget `{g}`: declared `c: {d}` but the body has {n} measurement site(s)"
+  | .undeclaredRecords g n =>
+      s!"`{g}` has {n} measurement site(s) but declares no classical width — write `c: <expr>` \
+         on the gadget, or `records <expr>` on the program"
+  | .wireOutOfWidth g w wd wv dv =>
+      s!"gadget `{g}`: wire {w.pretty} = {wv} is not below the declared width {wd.pretty} = {dv}"
+  | .slotWrittenTwice g k =>
+      s!"gadget `{g}`: classical slot c[{k.pretty}] is written twice — records start at 0 and a          write is an XOR, so the second outcome would cancel the first.  Use a distinct slot."
+  | .slotReadBeforeWrite g k =>
+      s!"gadget `{g}`: `when c[{k.pretty}]:` reads a slot no `measure` writes — records start at          0, so that branch can never be taken"
+  | .slotOutOfWidth g k cw sv dv =>
+      s!"gadget `{g}`: classical slot c[{k.pretty}] = {sv} is not below the declared width          `c: {cw.pretty}` = {dv}"
+  | .recBaseNotOwn g o b =>
+      s!"`{g}`: record origin c[{o.pretty}] is not in this unit's own record band, which \
+         starts at `{b.pretty}` -- a callee's base is the caller's base plus an offset, never \
+         a fresh variable"
+  | .recBaseDoesNotStartAtBase g e b =>
+      s!"`{g}`: the first record slot this unit is responsible for is c[{e.pretty}], not \
+         c[{b.pretty}] -- slots are handed out FROM THE UNIT'S OWN BASE, in TIME order.  For \
+         the PROGRAM that base is its declared `q:` width; for a GADGET, its record-base param"
+  | .recBaseAmbiguous g =>
+      s!"`{g}`: its record origins are based at different variables, so it has no record base"
+  | .recOriginLoopInvariant g v o =>
+      s!"`{g}`: the record origin c[{o.pretty}] sits inside the loop over `{v}` but does not \
+         mention `{v}`, so every trip writes the SAME slot -- a record write is an XOR into a \
+         slot that starts at 0, so the trips cancel.  Index the slot by the binder"
+  | .recOriginsCollide g k =>
+      s!"`{g}`: two record origins both open at c[{k.pretty}] -- they can both run and they \
+         collide.  Slots are handed out first-come-first-serve; give the second one its own base"
+  | .slotsDoNotStartAtZero g e =>
+      s!"gadget `{g}`: the first classical slot written is c[{e.pretty}], not c[0] — slots are          handed out from ZERO, in time order"
+  | .slotOutOfOrder g e g' =>
+      s!"gadget `{g}`: classical slots must be consecutive in TIME ORDER — expected          c[{e.pretty}] as the next measurement, got c[{g'.pretty}]"
+  | .irreversible s c =>
+      s!"{s}: `uncompute {c}(…)` — `{c}` is not reversible (it, or something it calls, contains          an `Rz`, whose adjoint no `Rz` denotes)"
+  | .specUnknownUnit u =>
+      s!"`spec {u}:` — this file declares no unit called `{u}`.  A spec's unit is `program` or a \
+         `gadget` name; a spec attached to nothing is dead text"
+  | .specDuplicateUnit u =>
+      s!"`spec {u}:` appears twice — unit names are unique within a file, so a second spec has no \
+         way to be referred to"
+  | .specFreeName u n =>
+      s!"`spec {u}:` — `{n}` is not bound.  A `requires` may name a `params` entry, a gadget \
+         formal of `{u}`, its own quantifier binders, or the reserved `dim`.  An unbound name is \
+         NOT an error at evaluation time: it silently reads as 0, which makes the precondition \
+         false everywhere and every theorem under it vacuous"
+  | .specArrayRead u n =>
+      s!"`spec {u}:` — array read `{n}[…]` is not readable in a `requires` yet: the interpreter's \
+         `ArrEnv` has no supplier, so it would silently read as 0"
+  | .specDimDeclared =>
+      s!"`dim` is RESERVED (the ambient device width, always in scope) and may not be a `params` \
+         entry — a declared `dim` is shadowed by the reserved one and silently ignored"
+  | .specDefineDuplicate n =>
+      s!"`define {n}` is declared twice.  A `define` is expanded by SUBSTITUTION at each call \
+         site, so two equations for one name are not a definition by cases — they are two \
+         definitions, and nothing chooses between them.  ⚠ If this is `00_GRAMMAR.md` §5's \
+         RECURSIVE shape (`{n}(0, …)` / `{n}(k+1, …)`), see `specDefineRecursive`: it is out of \
+         scope and refused, not half-implemented"
+  | .specDefineRecursive n =>
+      s!"`define {n}` is RECURSIVE (a formal that is not a name — §5's `{n}(0, …)` / \
+         `{n}(k+1, …)` shape — or a body that calls `{n}`).  ⚠ THIS IS A STATED LIMITATION, NOT A \
+         TYPO: a non-recursive `define` is implemented by expanding its body at the call site, and \
+         that expansion does not terminate on a recursive one.  Recursive `define` needs a \
+         `Nat.rec` ARM IN THE PROPOSITION LAYER, which is a different change; it is refused here \
+         rather than accepted and silently mis-expanded"
+  | .specDefineShadowsParam n x =>
+      s!"`define {n}`: the formal `{x}` shadows a file-level `params`/`arrays` entry, the \
+         reserved `dim`, or another formal of `{n}`.  A shadowed name reads as the FORMAL inside \
+         the body and as the PARAMETER everywhere else, and both readings type-check — rename it"
+  | .specDefineFreeName n x =>
+      s!"`define {n}`: `{x}` is not bound.  A `define` body may name ONLY its own formals \
+         ({n}'s are the ones in its header) and EARLIER `define`s.  ⚠ A file-level `params` entry \
+         is deliberately NOT in scope: a `define` is expanded at its call site, so a body that \
+         read a `param` would capture a name the caller never passed, and `GExpr.eval` reads an \
+         unbound name as 0 — a clause that is false everywhere and vacuous underneath"
+  | .specDefineUnknown u c =>
+      s!"`{u}`: calls `{c}(…)`, which no `define` declares.  ⚠ `00_GRAMMAR.md` §5: a `define` may \
+         call only EARLIER `define`s, so a name declared FURTHER DOWN is `specDefineForwardRef` \
+         and this one is genuinely undeclared"
+  | .specDefineArity u c e g =>
+      s!"`{u}`: `define {c}` takes {e} argument(s), but it is called with {g}"
+  | .specDefineForwardRef n c =>
+      s!"`define {n}` calls `{c}(…)`, which is declared LATER in the file.  `00_GRAMMAR.md` §5: \
+         a `define` may call only EARLIER `define`s — that ordering is what makes the language \
+         total by construction, with no fuel and no termination checker.  Move `{c}` above `{n}`"
+  | .specDefineKind u c wantProp =>
+      if wantProp then
+        s!"`{u}`: `{c}(…)` is used where a PROPOSITION is expected, but `define {c}` has an \
+           ARITHMETIC body.  There is no coercion from a number to a proposition that would not be \
+           an invention — write the comparison you mean, e.g. `{c}(…) = 1`"
+      else
+        s!"`{u}`: `{c}(…)` is used where a NUMBER is expected, but `define {c}` has a \
+           PROPOSITIONAL body.  There is no coercion from a proposition to a number that would not \
+           be an invention — write the `define` you mean, e.g. `if … then 1 else 0`"
+
+
 /-- A whole `.prog` file. -/
 structure ProgFile where
   params  : List String := []
@@ -158,6 +418,24 @@ structure ProgFile where
   maps    : List MapDef := []
   gadgets : List GadgetDecl := []
   prog    : Circ := .skip
+  /-- ★ `spec <unit>:` blocks.  PHASE 1 carries only their `requires` line
+      (`Exercise/Core/SpecAst.lean`).  ⚠ DEFAULTED, so every `{ f with … }` update and the
+      `Inhabited` instance below are unaffected — that is why the field is safe to add.
+
+      ⚠⚠ **THE `requires` STORED HERE IS FULLY EXPANDED.**  A `define` call has already been
+      substituted away by the time it lands in this field, which is the design ruling: `SProp`
+      gains no constructor, `holdsIn` is untouched, and the reflected datum is the proposition
+      itself.  The call site is therefore NOT RECOVERABLE from this field — see
+      `Exercise/Show.lean`'s round-trip note for what that costs and what replaces it. -/
+  specs   : List SpecDecl := []
+  /-- ★ `define f(x, …) = e` declarations, IN DECLARATION ORDER.  Order is semantic: a `define`
+      may call only EARLIER ones (`00_GRAMMAR.md` §5), and that is what makes expansion a
+      terminating fold. -/
+  defines : List DefineDecl := []
+  /-- ★★★ CALL-SITE REFUSALS THE PARSER RECORDED RATHER THAN THREW, in the order it met them.
+      `checkFile` throws the first one BEFORE any other clause.  See the `Err` header note above
+      for why the refusal is deferred instead of being a `parseFile` string. -/
+  defineErrs : List Err := []
   deriving Repr
 
 instance : Inhabited ProgFile := ⟨{}⟩
@@ -165,17 +443,165 @@ instance : Inhabited ProgFile := ⟨{}⟩
 /-- The gadget environment a file defines. -/
 def ProgFile.env (f : ProgFile) : GadgetEnv := f.gadgets.map GadgetDecl.toDef
 
+/-! ## §1c ★★★ `define`, AS A MACRO — the expansion machinery
+
+`SpecTem/00_GRAMMAR.md` §5 gives `define f(x, …) = e`, a small TOTAL functional language.  ★ THE
+DESIGN RULING, and everything below is a consequence of it: **a NON-RECURSIVE `define` is expanded
+by SUBSTITUTION at each call site, at PARSE TIME.**
+
+  * `SProp` gains NO constructor, so `SProp.holdsIn` — the one interpreter — is untouched, and so
+    is `ToExpr SProp`.  `Exercise/Core/SpecAst.lean` §0.1 rules 1 and 3 hold trivially rather than
+    by argument.
+  * The datum a lane reflects is the FULLY EXPANDED proposition, so `<lane>_W_eq … := Iff.rfl`
+    against hand-written conjuncts keeps working with no unfolding lemma for `define`.
+  * ⚠ RECURSIVE `define` (§5's `f(0,…)` / `f(k+1,…)`) cannot be done this way at all, and is
+    REFUSED by name (`Err.specDefineRecursive`) rather than half-implemented.
+
+⚠⚠ **THE MONAD, AND WHY THERE IS ONE.**  Expansion can FAIL (unknown callee, wrong arity, wrong
+kind) and those failures must be attributable — a `throw` out of the parser is reported by
+`ParserCheck.verdictOf` as the single string `"parse error"`, which cannot distinguish one clause
+from another and is the `a-control-asserting-refused-is-not-a-control` defect over again.  So the
+spec-side parser is `Except String` over a `List Err` of RECORDED refusals: a bad call is noted and
+expands to the unforgeable placeholder `#define`, and `checkFile` throws the first recorded refusal
+before any other clause.  `parseChecked` (= `parseFile` ▸ `checkFile`) is the only door into this
+tree, so no consumer sees the placeholder; and if one ever did, `#define` is a free name and
+`Err.specFreeName` refuses it.  ★ THE PROGRAM DIALECT IS UNAFFECTED: `parseExpr` below runs at
+`ctx = none`, where no call is admissible and nothing can be recorded. -/
+
+/-- The spec-side parser's monad: the ordinary `Except String` of the rest of the file, over the
+    list of RECORDED define refusals. -/
+abbrev ExpM := StateT (List Err) (Except String)
+
+/-- Record a refusal instead of throwing it.  See the §1c header for why. -/
+private def note (e : Err) : ExpM Unit := modify (fun es => es ++ [e])
+
+/-- ★ THE UNFORGEABLE PLACEHOLDER a refused call expands to.  `#` opens a comment in this grammar,
+    so no `.prog` file can write this name; and it is a FREE name, so `Err.specFreeName` is the
+    backstop if the recorded refusal were ever lost. -/
+def defineErrVar : String := "#define"
+
+/-- The placeholder in PROPOSITION position.  `#define ≠ #define` — FALSE, and free-named. -/
+private def defineErrProp : SProp := .cmp .ne (.var defineErrVar) (.var defineErrVar)
+
+/-- What a call site is expanded AGAINST.  ⚠ `defs` is the EARLIER `define`s only — that prefix
+    is what `00_GRAMMAR.md` §5's "calls only to earlier `define`s" means operationally, and it is
+    the whole termination argument.  `allNames` is every `define` name in the file, and exists only
+    so a call to a LATER one is diagnosed as an ordering error rather than as "undeclared". -/
+structure DefCtx where
+  /-- The `define`s declared STRICTLY BEFORE this point, in order. -/
+  defs     : List DefineDecl
+  /-- Every `define` name the file declares. -/
+  allNames : List String
+  /-- The `define` currently being read, or `""` inside a `requires`. -/
+  self     : String := ""
+  /-- What to name in a message: `spec <unit>` or `define <name>`. -/
+  unit     : String
+
+/-- Split a comma list at DEPTH 0 only.  ⚠ `splitCommas` is a naive `String.splitOn ","` and tears
+    `f(g(a, b), c)` in half; a `define` call's arguments are the first place this surface nests
+    parentheses inside a comma list, so it needs a depth-aware split. -/
+private def splitTopCommas (s : String) : List String := Id.run do
+  let mut depth : Nat := 0
+  let mut cur : List Char := []
+  let mut out : List String := []
+  for c in s.toList do
+    if c == '(' || c == '[' then
+      depth := depth + 1
+      cur := cur ++ [c]
+    else if c == ')' || c == ']' then
+      depth := depth - 1
+      cur := cur ++ [c]
+    else if c == ',' && depth == 0 then
+      out := out ++ [String.mk cur]
+      cur := []
+    else
+      cur := cur ++ [c]
+  out := out ++ [String.mk cur]
+  return (out.map String.trim).filter (· ≠ "")
+
+/-- Is this a name the grammar admits (`00_GRAMMAR.md` §4)? -/
+def isIdent (s : String) : Bool :=
+  !s.isEmpty && s.all (fun c => c.isAlphanum || c == '_')
+    && (s.toList.head?).any (fun c => c.isAlpha || c == '_')
+
+/-- Read `name(a₁, …, aₖ)` — the ONE call form of the spec language — as its callee and its
+    UNPARSED arguments.  ⚠ The `(` must be MATCHED by the final `)`, or `f(a)+g(b)` (which the
+    operator levels have already split, but a future one might not) would read as a call to `f`. -/
+private def asCall (s : String) : Option (String × List String) := Id.run do
+  let s := s.trim
+  unless s.endsWith ")" do return none
+  let cs := s.toList
+  match (cs.zipIdx.filter (fun p => p.1 == '(')).head?.map Prod.snd with
+  | none   => return none
+  | some i =>
+      let nm := String.mk (cs.take i)
+      unless isIdent nm do return none
+      -- the `(` at `i` must close at the very last character
+      let mut depth : Nat := 0
+      let mut close : Option Nat := none
+      let mut j := i
+      for c in cs.drop i do
+        if c == '(' then depth := depth + 1
+        else if c == ')' then
+          depth := depth - 1
+          if depth == 0 && close.isNone then close := some j
+        j := j + 1
+      unless close == some (cs.length - 1) do return none
+      return some (nm, splitTopCommas (String.mk (cs.drop (i + 1) |>.dropLast)))
+
+/-- Resolve a call against the table in scope.  A refusal is RECORDED and `none` returned. -/
+private def resolveCall (c : DefCtx) (nm : String) (argc : Nat) : ExpM (Option DefineDecl) := do
+  if !c.self.isEmpty && nm == c.self then
+    note (.specDefineRecursive nm)
+    return none
+  match c.defs.find? (fun d => d.name == nm) with
+  | none =>
+      if c.allNames.contains nm then note (.specDefineForwardRef c.self nm)
+      else note (.specDefineUnknown c.unit nm)
+      return none
+  | some d =>
+      if d.formals.length != argc then
+        note (.specDefineArity c.unit nm d.formals.length argc)
+        return none
+      return some d
+
+/-- Expand a call in ARITHMETIC position.  ★ `GExpr.subst` is unconditionally capture-free —
+    `GExpr` has no binders — so the arithmetic half needs nothing beyond it. -/
+private def expandCallE (c : DefCtx) (nm : String) (args : List GExpr) : ExpM GExpr := do
+  match ← resolveCall c nm args.length with
+  | none   => return .var defineErrVar
+  | some d =>
+      match d.body with
+      | .expr e => return e.subst (d.formals.zip args)
+      | .prop _ =>
+          note (.specDefineKind c.unit nm false)
+          return .var defineErrVar
+
+/-- Expand a call in PROPOSITION position, through the capture-AVOIDING `SProp.substE`
+    (`Exercise/Core/SpecAst.lean` §4b — the body's own `∀`/`∃` binders are α-renamed when an
+    actual argument would otherwise be captured by one). -/
+private def expandCallP (c : DefCtx) (nm : String) (args : List GExpr) : ExpM SProp := do
+  match ← resolveCall c nm args.length with
+  | none   => return defineErrProp
+  | some d =>
+      match d.body with
+      | .prop p => return p.substE (d.formals.zip args)
+      | .expr _ =>
+          note (.specDefineKind c.unit nm true)
+          return defineErrProp
+
 /-! ## §2 Index expressions
 
     Precedence, lowest first: `+`/`-`, then `·`/`/`/`mod`, then `^`, then atoms.
     `a^(b)` and `x[i]` are the bracketed forms. -/
 
-private partial def parseExpr (s : String) : Except String GExpr :=
+/-- ★ THE ONE ARITHMETIC PARSER, at a `define` context.  `ctx = none` is the PROGRAM dialect,
+    where `00_GRAMMAR.md` §9.3 forbids a spec function outright ("a body is a circuit, and a value
+    that must be computed belongs in the `spec`") and nothing can therefore be recorded;
+    `ctx = some c` is the spec dialect, where `f(…)` expands.  `parseExpr` below is this function
+    at `none`, and it is what every program-side call site still uses, unchanged. -/
+private partial def parseExprIn (ctx : Option DefCtx) (s : String) : ExpM GExpr :=
   addLevel s.trim
-
-
-
-
 where
   /-- Split on the LAST top-level occurrence of any operator in `ops` (left-assoc). -/
   splitTop (s : String) (ops : List String) : Option (String × String × String) := Id.run do
@@ -193,18 +619,18 @@ where
             if i > 0 then
               return some (String.mk (cs.take i), op, String.mk (cs.drop (i + ol)))
     return none
-  addLevel (s : String) : Except String GExpr := do
+  addLevel (s : String) : ExpM GExpr := do
     match splitTop s ["+", "-"] with
     | some (l, "+", r) => return .add (← addLevel l.trim) (← mulLevel r.trim)
     | some (l, "-", r) => return .sub (← addLevel l.trim) (← mulLevel r.trim)
     | _ => mulLevel s
-  mulLevel (s : String) : Except String GExpr := do
+  mulLevel (s : String) : ExpM GExpr := do
     match splitTop s ["·", " mod ", "/"] with
     | some (l, "·", r)     => return .mul (← mulLevel l.trim) (← powLevel r.trim)
     | some (l, " mod ", r) => return .mod (← mulLevel l.trim) (← powLevel r.trim)
     | some (l, "/", r)     => return .div (← mulLevel l.trim) (← powLevel r.trim)
     | _ => powLevel s
-  powLevel (s : String) : Except String GExpr := do
+  powLevel (s : String) : ExpM GExpr := do
     match splitTop s ["^"] with
     | some (l, _, r) =>
         let r := r.trim
@@ -212,7 +638,7 @@ where
                      then drpR (drp r 1) 1 else r
         return .pow (← atom l.trim) (← addLevel inner.trim)
     | _ => atom s
-  atom (s : String) : Except String GExpr := do
+  atom (s : String) : ExpM GExpr := do
     let s := s.trim
     if s.isEmpty then throw "empty index expression"
     -- ★ `if x < y then a else b` — the ONE conditional, and it exists for the MULTI-BAND wire map
@@ -230,6 +656,19 @@ where
           | _ => throw s!"a conditional's test must be `x < y`: {cond}"
       | _ => throw s!"malformed conditional (expected `if x < y then a else b`): {s}"
     if s.startsWith "(" && s.endsWith ")" then return ← addLevel (drpR (drp s 1) 1)
+    -- ★★★ A `define` CALL IN ARITHMETIC POSITION — `00_GRAMMAR.md` §5, expanded HERE (§1c).
+    --   ⚠ In the PROGRAM dialect (`ctx = none`) this is a REFUSAL, not an expansion: §9.3 says
+    --   "spec functions may not appear in a program body — no `define`, no `bit`, no `Σ`".  Before
+    --   this arm the same input said "unparseable index expression", which named nothing.
+    if let some (nm, argsS) := asCall s then
+      match ctx with
+      | none =>
+          throw s!"`{nm}(…)`: a `define` is a SPEC function and may not appear in a program body \
+                   or a wire index (`SpecTem/00_GRAMMAR.md` §9.3) — compute the value in the \
+                   `spec` and pass it as a parameter"
+      | some c =>
+          let args ← argsS.mapM (fun a => addLevel a.trim)
+          return ← expandCallE c nm args
     if s.endsWith "]" then
       match s.splitOn "[" with
       | [nm, rest] => return .idx nm.trim (← addLevel ((drpR rest 1)))
@@ -238,6 +677,166 @@ where
       return .lit s.toNat!
     if s.all (fun c => c.isAlphanum || c == '_') then return .var s
     throw s!"unparseable index expression: {s}"
+
+/-- ★ THE PROGRAM DIALECT'S ARITHMETIC — every wire index, width, argument and slot in this file
+    still goes through THIS name, and its behaviour is unchanged.  ⚠ `run' []` DISCARDS the
+    recorded-refusal state, and that is sound only because `ctx = none` is the one context in which
+    nothing can be recorded (`atom` THROWS on a call there rather than noting it). -/
+private def parseExpr (s : String) : Except String GExpr := (parseExprIn none s).run' []
+
+/-! ## §2b SPEC PROPOSITIONS — `SpecTem/00_GRAMMAR.md` §2 and §3
+
+★★★ **ONE GRAMMAR, ONE PARSER.**  This is not a second parser: it is the same file reader, and the
+arithmetic inside every comparison is `parseExpr` above — the SAME `GExpr` a wire index is written
+in.  A separate expression language for specs is exactly the duplication this project forbids
+(`Exercise/Core/SpecAst.lean` header), and it is why `requires` inherits the PROGRAM dialect's
+spelling of the arithmetic operators (`·` for `*`, ` mod ` for `%`).
+
+★ PRECEDENCE, loosest first, per `00_GRAMMAR.md` §3 levels 9-15:
+      `∀ v < e .` / `∃ v < e .`   body extends MAXIMALLY RIGHT  (level 15)
+      `↔`   non-associative                                     (level 14)
+      `→`   RIGHT-associative                                   (level 13)
+      `∨`   ⚠ RIGHT-associative here                            (level 12)
+      `∧`   ⚠ RIGHT-associative here                            (level 11)
+      `¬`   prefix                                              (level 10)
+      comparisons, non-associative                              (level 9)
+
+⚠⚠ **THE TWO ⚠ LINES ARE A DELIBERATE DIVERGENCE FROM §3, WHICH SAYS `∧`/`∨` ARE LEFT-ASSOCIATIVE,
+AND IT IS FORCED BY WHAT THEY DENOTE.**  Lean's own `∧` and `∨` are RIGHT-associative, so a
+left-associative parse of `a ∧ b ∧ c ∧ d ∧ e` would denote `(((a ∧ b) ∧ c) ∧ d) ∧ e` and every
+`obtain ⟨h₁, h₂, h₃, h₄, h₅⟩` in the tree would stop working against it — `Exercise/Spec/DJ.lean`
+has six such sites.  Associativity is not observable up to `↔`, but it IS observable up to the
+DEFINITIONAL equality every consumer of a parsed spec relies on.  `00_GRAMMAR.md` §3 should be
+amended to match; it is recorded here rather than silently ignored.
+
+★ SPELLINGS ACCEPTED.  `00_GRAMMAR.md`'s preamble mandates Unicode with "no ASCII aliases", and the
+Unicode spelling is CANONICAL — it is what `Exercise/Show.lean` prints, so a file that round-trips
+is a file written in Unicode.  ASCII aliases (`and or not -> <-> <= >= !=`) are nevertheless
+ACCEPTED on input, for one reason: the program sublanguage in these same files is already ASCII
+(`for 0 <= i < n:`, `(a >> i) % 2 = 1`, `e != 0`), and a file whose program half is ASCII and whose
+spec half refuses ASCII teaches the reader a distinction that does not exist. -/
+
+/-- Split on the FIRST top-level occurrence of any operator in `ops`, scanning LEFT TO RIGHT.
+    ⚠ `parseExpr`'s `splitTop` scans in REVERSE, which is what makes its operators LEFT-associative.
+    The scan direction is the ONLY difference, and it is what makes these RIGHT-associative. -/
+private def splitFirstTop (s : String) (ops : List String) :
+    Option (String × String × String) := Id.run do
+  let cs := s.toList
+  let n := cs.length
+  let mut depth : Nat := 0
+  let mut i : Nat := 0
+  for c in cs do
+    if c == '(' || c == '[' then depth := depth + 1
+    else if c == ')' || c == ']' then depth := depth - 1
+    else if depth == 0 && i > 0 then
+      for op in ops do
+        let ol := op.length
+        if i + ol ≤ n && (String.mk (cs.drop i |>.take ol)) == op then
+          return some (String.mk (cs.take i), op, String.mk (cs.drop (i + ol)))
+    i := i + 1
+  return none
+
+/-- The six comparisons, LONGEST SPELLING FIRST so `<=` is never read as `<` followed by `=`. -/
+private def cmpOps : List (String × CmpOp) :=
+  [("<=", .le), (">=", .ge), ("!=", .ne), ("≤", .le), ("≥", .ge), ("≠", .ne),
+   ("=", .eq), ("<", .lt), (">", .gt)]
+
+/-- The single top-level comparison of an atom, if there is one. -/
+private def splitCmp (s : String) : Option (String × CmpOp × String) := Id.run do
+  let cs := s.toList
+  let n := cs.length
+  let mut depth : Nat := 0
+  let mut i : Nat := 0
+  for c in cs do
+    if c == '(' || c == '[' then depth := depth + 1
+    else if c == ')' || c == ']' then depth := depth - 1
+    else if depth == 0 && i > 0 then
+      for (op, k) in cmpOps do
+        let ol := op.length
+        if i + ol ≤ n && (String.mk (cs.drop i |>.take ol)) == op then
+          return some (String.mk (cs.take i), k, String.mk (cs.drop (i + ol)))
+    i := i + 1
+  return none
+
+private def hasShift (s : String) : Bool := (s.splitOn ">>").length > 1
+
+/-- ★★★ **A SPECIFICATION PROPOSITION, FROM TEXT.**  Total, `Except`-valued, and it REFUSES: there
+    is no arm that returns `SProp.tt` on input it did not understand, because a `requires` that
+    silently weakens to `True` is a spec that claims nothing while looking like it claims
+    something. -/
+partial def parseSProp (ctx : DefCtx) (s : String) : ExpM SProp :=
+  topLevel s.trim
+where
+  /-- Quantifiers sit at level 15 — their body extends MAXIMALLY RIGHT — so they are recognised
+      BEFORE any connective is split off. -/
+  topLevel (s : String) : ExpM SProp := do
+    let s := s.trim
+    if s.startsWith "∀" || s.startsWith "∃" then quant s else iffLevel s
+  quant (s : String) : ExpM SProp := do
+    let isAll := s.startsWith "∀"
+    let rest := (drp s 1).trim
+    match splitFirstTop rest [" . "] with
+    | none => throw s!"a bounded quantifier is `∀ v < e . P` (note the spaced `.`); got: {s}"
+    | some (hd, _, body) =>
+        match splitFirstTop hd.trim ["<"] with
+        | none => throw s!"a quantifier must be BOUNDED — `∀ v < e . P`; got: {s}"
+        | some (v, _, b) =>
+            let v := v.trim
+            unless v.all (fun c => c.isAlphanum || c == '_') && !v.isEmpty do
+              throw s!"`{v}` is not a variable name"
+            if v == dimVar then
+              throw s!"`{dimVar}` is RESERVED (the ambient device width) and may not be a binder"
+            let bnd ← parseExprIn (some ctx) b.trim
+            let inner ← topLevel body
+            return if isAll then .allLt v bnd inner else .exLt v bnd inner
+  iffLevel (s : String) : ExpM SProp := do
+    match splitFirstTop s ["↔", "<->"] with
+    | some (l, _, r) =>
+        if (splitFirstTop r ["↔", "<->"]).isSome then
+          throw s!"`↔` is NON-associative — parenthesise: {s}"
+        return .iff (← impLevel l.trim) (← impLevel r.trim)
+    | none => impLevel s
+  impLevel (s : String) : ExpM SProp := do
+    match splitFirstTop s ["→", "->"] with
+    | some (l, _, r) => return .imp (← orLevel l.trim) (← impLevel r.trim)
+    | none => orLevel s
+  orLevel (s : String) : ExpM SProp := do
+    match splitFirstTop s ["∨", " or "] with
+    | some (l, _, r) => return .or (← andLevel l.trim) (← orLevel r.trim)
+    | none => andLevel s
+  andLevel (s : String) : ExpM SProp := do
+    match splitFirstTop s ["∧", " and "] with
+    | some (l, _, r) => return .and (← notLevel l.trim) (← andLevel r.trim)
+    | none => notLevel s
+  notLevel (s : String) : ExpM SProp := do
+    let s := s.trim
+    if s.startsWith "¬" then return .not (← notLevel (drp s 1))
+    if s.startsWith "not " then return .not (← notLevel (drp s 4))
+    atom s
+  atom (s : String) : ExpM SProp := do
+    let s := s.trim
+    if s.isEmpty then throw "empty proposition"
+    if s == "true"  then return .tt
+    if s == "false" then return .ff
+    if s.startsWith "∀" || s.startsWith "∃" then return ← quant s
+    if hasShift s then
+      throw s!"`>>` is not readable in a spec yet — `00_GRAMMAR.md` §1 makes it `a // 2^k`, and \
+               `GExpr` has no exact `//`.  Write the division explicitly: {s}"
+    match splitCmp s with
+    | some (l, op, r) =>
+        return .cmp op (← parseExprIn (some ctx) l.trim) (← parseExprIn (some ctx) r.trim)
+    | none =>
+        -- A parenthesised sub-proposition.  ⚠ The bracket test is only reached when there is NO
+        -- top-level comparison, so `(a) < (b)` cannot be mis-stripped into `a) < (b`.
+        if s.startsWith "(" && s.endsWith ")" then return ← topLevel (drpR (drp s 1) 1)
+        -- ★★★ A `define` CALL IN PROPOSITION POSITION — `00_GRAMMAR.md` §5's
+        --   `Order(a, r, N)`, expanded HERE (§1c).  ⚠ It is reached only when there is NO
+        --   top-level comparison, so `f(x) = 1` still parses as the COMPARISON it is, with the
+        --   call expanded inside its left operand by `parseExprIn`.
+        if let some (nm, argsS) := asCall s then
+          let args ← argsS.mapM (fun a => parseExprIn (some ctx) a.trim)
+          return ← expandCallP ctx nm args
+        throw s!"unparseable proposition: {s}             (expected a comparison, a connective, `true`/`false`, or `∀ v < e . P`)"
 
 /-- ★★★ THE RESERVED RECORD BASE.  A slot index is written 0-BASED and PRIVATE — `c[0]`, `c[i]` —
     and resolves to `recBaseVar + k`, where `recBaseVar` is substituted with the PROGRAM's declared
@@ -617,18 +1216,148 @@ private def parseMapDef (t : String) : Except String MapDef := do
       | _ => throw s!"malformed map header: {lhs}"
   | _ => throw s!"malformed map definition (expected one `=`): {t}"
 
+/-! ### A `spec` BLOCK
+
+⚠ `parseBlock` is `Circ`-valued and cannot be reused: a spec block's lines are not statements.
+Rather than widen its return type — which would put a spec-shaped hole in every circuit arm — the
+LINES are collected here and read separately.  This is the only generic line collector in the file
+and it exists for exactly that reason. -/
+
+/-- Take the lines indented at least `ind`, stopping at the first line that is not.  Blank and
+    comment-only lines are dropped (they belong to neither side). -/
+private def takeIndented (ind : Nat) : List String → List String × List String
+  | [] => ([], [])
+  | l :: rest =>
+      let body := stripComment l
+      if body.trim.isEmpty then takeIndented ind rest
+      else if indentOf body < ind then ([], l :: rest)
+      else
+        let (inner, rem) := takeIndented ind rest
+        (body.trim :: inner, rem)
+
+/-- The four `00_GRAMMAR.md` §7 lines PHASE 1 does not read yet.  ⚠ They are REFUSED, not ignored:
+    a spec line silently dropped is a spec that promises less than it appears to, which is the
+    vacuity this whole column exists to prevent. -/
+private def specLinesNotYet : List String := ["assumes", "ensures", "outcomes", "resource", "∀", "∃"]
+
+/-! ### A `define` DECLARATION — `SpecTem/00_GRAMMAR.md` §5 -/
+
+/-- The index of the `)` matching the `(` at `i`. -/
+private def matchParen (cs : List Char) (i : Nat) : Option Nat := Id.run do
+  let mut depth : Nat := 0
+  let mut j := i
+  for c in cs.drop i do
+    if c == '(' then depth := depth + 1
+    else if c == ')' then
+      depth := depth - 1
+      if depth == 0 then return some j
+    j := j + 1
+  return none
+
+/-- ★★★ `define f(x, …) = e` — ONE DECLARATION.
+
+    ⚠ **THE SPLIT IS AT THE `=` AFTER THE HEADER'S `)`, NOT AT THE FIRST `=`.**  A body is very
+    often a proposition and a proposition very often contains `=`:
+    `define Order(a, r, N) = 0 < r ∧ a^(r) mod N = 1 ∧ …` has three of them.  Splitting on the
+    first `=` after the formals is what keeps the body whole.
+
+    ★ **WHICH KIND OF BODY IS DECIDED BY READING IT, AND THE TIE IS BROKEN BY REFUSALS.**
+    `00_GRAMMAR.md` §5 lists arithmetic and propositional bodies in one production and gives no
+    marker, so the body is parsed as a proposition first and as arithmetic second.  ⚠ A BARE CALL
+    (`define c2(i) = carryIdx(i)`) parses BOTH ways — as a proposition it is a kind error, as
+    arithmetic it is correct — so the reading that RECORDS NO REFUSAL wins.  Without that rule a
+    one-line alias of an arithmetic `define` would be accepted as a false proposition. -/
+private def parseDefineDecl (defs : List DefineDecl) (allNames : List String) (t : String)
+    : ExpM DefineDecl := do
+  let hd := (drp t 7).trim                                   -- after "define "
+  let cs := hd.toList
+  let some iOpen := (cs.zipIdx.filter (fun p => p.1 == '(')).head?.map Prod.snd
+    | throw s!"a `define` needs an argument list — `define f(x, …) = e`; got: {t}"
+  let name := (String.mk (cs.take iOpen)).trim
+  unless isIdent name do
+    throw s!"`{name}` is not a name a `define` may take (`00_GRAMMAR.md` §4); got: {t}"
+  let some iClose := matchParen cs iOpen
+    | throw s!"`define {name}`: the argument list is not closed; got: {t}"
+  let formals := splitTopCommas (String.mk (cs.drop (iOpen + 1) |>.take (iClose - iOpen - 1)))
+  let after := (String.mk (cs.drop (iClose + 1))).trim
+  -- ⚠ §5's AMPLITUDE-RETURNING form `define l1Update(n, s, α)(x) = …` needs `amps`, which PHASE 1
+  --   does not read at all.  Refused by name rather than mis-read as a nullary second header.
+  if after.startsWith "(" then
+    throw s!"`define {name}(…)(x) = …`: the amplitude-returning form of `00_GRAMMAR.md` §5 needs \
+             an `amps` declaration, which is NOT READ yet.  Refusing rather than dropping the \
+             second binder"
+  unless after.startsWith "=" do
+    throw s!"`define {name}` has no `= <body>`; got: {t}"
+  let bodyS := (drp after 1).trim
+  if bodyS.isEmpty then throw s!"`define {name}` has an empty body"
+  let ctx : DefCtx := { defs := defs, allNames := allNames, self := name
+                      , unit := "define " ++ name }
+  let st ← get
+  let asProp := (parseSProp ctx bodyS).run st
+  let asExpr := (parseExprIn (some ctx) bodyS).run st
+  match asProp, asExpr with
+  | .ok (p, stP), .ok (e, stE) =>
+      -- both readings parse: take the one that records no refusal (see the docstring)
+      if stP.length == st.length then
+        set stP; return { name := name, formals := formals, body := .prop p }
+      else
+        set stE; return { name := name, formals := formals, body := .expr e }
+  | .ok (p, stP), .error _ => set stP; return { name := name, formals := formals, body := .prop p }
+  | .error _, .ok (e, stE) => set stE; return { name := name, formals := formals, body := .expr e }
+  | .error ep, .error ee =>
+      throw s!"`define {name}`: the body reads neither as a proposition nor as arithmetic.\n\
+               as a proposition: {ep}\n               as arithmetic:    {ee}"
+
+/-- Read the body of one `spec <unit>:` block. -/
+private def parseSpecBlock (ctx : DefCtx) (unit : String) (ls : List String) : ExpM SpecDecl := do
+  let mut req : Option SProp := none
+  for t in ls do
+    if t.startsWith "requires " then
+      if req.isSome then throw s!"spec `{unit}`: two `requires` lines — one spec, one precondition"
+      req := some (← parseSProp ctx (drp t 9))
+    else if t == "requires" then
+      throw s!"spec `{unit}`: `requires` with no proposition"
+    else
+      match specLinesNotYet.find? (fun k => t.startsWith k) with
+      | some k =>
+          throw s!"spec `{unit}`: the `{k}` line is part of the grammar but is NOT READ yet \
+                   (PHASE 1 reads `requires` only).  Refusing rather than ignoring it, because a \
+                   dropped line is a spec that claims less than it appears to"
+      | none => throw s!"spec `{unit}`: unknown spec line: {t}"
+  match req with
+  | none   => throw s!"spec `{unit}`: no `requires` line"
+  | some r => return { unit := unit, requires := r }
+
 /-- Parse a whole `.prog` file. -/
 partial def parseFile (src : String) : Except String ProgFile := do
   let lines := (src.splitOn "\n").map (fun l => l.replace "\r" "")
   let mut f : ProgFile := {}
   let mut ls := lines
-  -- ── pass 1: header (`params` / `arrays` / `qubits` / `records` / `map`) ──
+  -- ★★★ PRE-SCAN THE `define` NAMES.  `00_GRAMMAR.md` §5 admits calls to EARLIER `define`s only,
+  -- and the table below is therefore built as a PREFIX.  Knowing all the names in advance is what
+  -- lets a call to a LATER one be reported as an ORDERING error (`specDefineForwardRef`) instead
+  -- of as "undeclared" — two different fixes, and the message has to name the right one.
+  let mut defNames : List String := []
+  for l in lines do
+    let t := (stripComment l).trim
+    if t.startsWith "program[" || t.startsWith "gadget " then break
+    if t.startsWith "define " then
+      let hd := (drp t 7).trim
+      match (hd.toList.zipIdx.filter (fun p => p.1 == '(')).head?.map Prod.snd with
+      | some i => defNames := defNames ++ [(String.mk (hd.toList.take i)).trim]
+      | none   => pure ()
+  -- ── pass 1: header (`params` / `arrays` / `define` / `map`) ──
   let mut nHdr := 0
   for l in lines do
     let t := (stripComment l).trim
     if t.startsWith "program[" || t.startsWith "gadget " then break
     if t.startsWith "params "  then f := { f with params  := splitCommas (drp t 7) }
     else if t.startsWith "arrays "  then f := { f with arrays  := splitCommas (drp t 7) }
+    -- ★ A `define` SEES ONLY THE `define`s ABOVE IT (`f.defines`), and its refusals ACCUMULATE
+    --   into `f.defineErrs` rather than being thrown — see the `Err` §1c header.
+    else if t.startsWith "define " then
+      let (d, errs) ← (parseDefineDecl f.defines defNames t).run f.defineErrs
+      f := { f with defines := f.defines ++ [d], defineErrs := errs }
     else if t.startsWith "map "     then f := { f with maps := f.maps ++ [← parseMapDef t] }
     -- ★★ THE OLD HEADER LINES ARE GONE.  A program declares its widths in the SAME BRACKET FORM
     -- as a gadget (`program[q: …, c: …]:`), because it IS one — `checkFile` puts it through the
@@ -663,7 +1392,24 @@ partial def parseFile (src : String) : Except String ProgFile := do
         f := { f with gadgets := f.gadgets ++ [{ name := nm, params := ps, width := w,
                                                  cwidth := cw, body := bodyC }] }
         ls := rem
-      else throw s!"expected `gadget …:` or `program[q: …, c: …]:`, got: {t}"
+      -- ★★★ A `spec <unit>:` BLOCK.  It may appear before or after the unit it is about; the
+      -- unit's EXISTENCE is checked once the whole file is read (`checkFile`, §7), so a spec on a
+      -- gadget declared further down is legal and a spec on a name nothing declares is REFUSED.
+      else if t.startsWith "spec " then
+        unless t.endsWith ":" do
+          throw s!"a spec block opens `spec <unit>:` — the colon is the block opener; got: {t}"
+        let unit := (drpR (drp t 5) 1).trim
+        if unit.isEmpty then throw "a `spec` block must name its unit: `spec <unit>:`"
+        let (inner, rem) := takeIndented 1 rest
+        if inner.isEmpty then throw s!"spec `{unit}`: the block is empty"
+        -- ★ `self := ""` — a `requires` is not inside any `define`, so EVERY declared `define` is
+        --   "earlier" and none of them can be a self-call.
+        let ctx : DefCtx := { defs := f.defines, allNames := defNames, self := ""
+                            , unit := "spec " ++ unit }
+        let (sd, errs) ← (parseSpecBlock ctx unit inner).run f.defineErrs
+        f := { f with specs := f.specs ++ [sd], defineErrs := errs }
+        ls := rem
+      else throw s!"expected `gadget …:`, `spec …:` or `program[q: …, c: …]:`, got: {t}"
   unless sawProgram do throw "no `program[q: …, c: …]:` section"
   -- ★★★ RESOLVE THE RECORD BASE, ONCE, NOW THAT THE PROGRAM'S QUBIT WIDTH IS KNOWN.
   -- Slots are written 0-based and private (`c[0]`, `c[i]`); the physical record wire is
@@ -891,130 +1637,6 @@ structure CheckReport where
       is currently non-zero, and it is non-zero only in Shor. -/
   blocks     : Nat
   deriving Repr, Inhabited
-
-/-- `checkFile` refuses with one of these. -/
-inductive Err where
-  | unknownGadget  (site : String) (callee : String)
-  | gadgetArity    (site : String) (callee : String) (expected got : Nat)
-  | tooManyRecords (gadget : String) (declared sites : Nat)
-  | wireOutOfWidth (gadget : String) (wire width : GExpr) (wv wd : Nat)
-  /-- ★ A unit that MEASURES but declares no classical width.  `c:` / `records` defaults to `0`,
-      and a silent `0` on a body that measures is exactly the missing declaration this field
-      exists to make impossible. -/
-  | undeclaredRecords (gadget : String) (sites : Nat)
-  /-- ★★★ An `uncompute` whose callee is NOT REVERSIBLE.  `Circ.reverse` leaves an `Rz`
-      exactly as it found it, and `Rz q k` denotes `diag(1, e^{−iπ/2^k})` — a FIXED sign whose
-      conjugate no `Rz` expresses.  So a reversed region containing one is silently the wrong
-      circuit.  This is the obligation the deleted `Circ.inv` node could never discharge: it sat
-      over an arbitrary term whose eventual content was unknown at a symbolic `n`, whereas a
-      reversed CALL names its callee and the closure is decidable HERE. -/
-  | irreversible (site : String) (callee : String)
-  /-- ★★★ A RECORD SLOT WRITTEN TWICE.  Records start at |0> and `Com` has no way to CLEAR a
-      wire, so `measure q -> c[k]` is `k := k XOR outcome`.  ONE write is therefore an assignment;
-      a SECOND write XORs the two outcomes together and destroys both.  There is no syntax for a
-      reset, so this must be refused rather than diagnosed later. -/
-  | slotWrittenTwice (gadget : String) (slot : GExpr)
-  /-- ★★ A `when c[k]:` whose slot no `measure` ever wrote.  Records start at |0>, so this is a
-      branch that can never be taken — a silently dead body, not a runtime possibility. -/
-  | slotReadBeforeWrite (gadget : String) (slot : GExpr)
-  /-- ★★★ SLOTS OUT OF TIME ORDER.  Classical bits are handed out first-come-first-serve: the
-      `k`-th measurement writes slot `k`.  A program that numbers them any other way is refused,
-      so there is no layout to get wrong and no reuse to detect later. -/
-  | slotOutOfOrder (gadget : String) (expected got : GExpr)
-  /-- ★★★ A SLOT OUTSIDE THE DECLARED CLASSICAL WIDTH.  `c: K` is the TOP of the range, exactly as
-      `q: W` is for wires.  Its absence is what let `measurePhase[c: 1]` write `c[rec+i]` for
-      `i < n`: the only check was a SITE count, and a loop is one site. -/
-  | slotOutOfWidth (gadget : String) (slot width : GExpr) (sv wd : Nat)
-  /-- ★★★ THE FIRST SLOT A UNIT WRITES IS NOT `c[0]`.  Slots are handed out first-come-first-serve
-      FROM ZERO; `slotOutOfOrder` only made them CONSECUTIVE, so a unit could legally start at 8 and
-      leave `c[0..7]` dead.  That is what `measurePhase` did with `c[rec+i]`. -/
-  | slotsDoNotStartAtZero (gadget : String) (first : GExpr)
-  /-- ★★★ A RECORD ORIGIN AT A FOREIGN BASE.  Every slot a unit is RESPONSIBLE for -- written
-      directly, or written by a CALLEE at the base this unit hands it -- lives in ONE band: the
-      program's starts at its declared `q:` width, a gadget's at its record-base PARAMETER.  An
-      origin based anywhere else re-bases the register mid-flight, which is exactly how
-      `MeasAdder.prog` and `Lookup.prog` shipped with a free `cb` and slots `[0, cb)` dead. -/
-  | recBaseNotOwn (gadget : String) (origin base : GExpr)
-  /-- ★★★ THE FIRST RECORD WRITE IS NOT AT THE UNIT'S OWN BASE.  `slotsDoNotStartAtZero` says
-      this of slots a unit writes DIRECTLY, and only when the offset is CLOSED.  This says it of
-      the first write the unit is RESPONSIBLE for -- direct or through a callee -- with every
-      enclosing loop binder at its FIRST-TRIP value, which is what makes it a claim about TIME. -/
-  | recBaseDoesNotStartAtBase (gadget : String) (first base : GExpr)
-  /-- ★★ ORIGINS THAT DISAGREE ON THEIR BASE VARIABLE: the unit has no single record base, so
-      a caller has nothing to thread and the band is not one band. -/
-  | recBaseAmbiguous (gadget : String)
-  /-- ★★★★★★ A RECORD ORIGIN UNDER A LOOP THAT DOES NOT MENTION THAT LOOP'S BINDER — 2026-08-19.
-
-      `recWrites`' own docstring says a slot inside a loop "is one write, not one per trip", and
-      `slotsInOrder`' says "trip `i` is the `i`-th measurement and writes slot `i`".  The second
-      sentence is only true when the slot expression NAMES `i`, and until now nothing checked it:
-      `for 0 <= i < n: measure i -> c[0]` passed every clause — one syntactic write site, one
-      slot expression, starting at the base — while writing the SAME record bit `n` times.  Since
-      a write is an XOR into a zero slot, `n` trips leave the outcome scrambled and any `when` on
-      it reads a bit that is `0` whenever `n` is even.
-
-      ⚠ It is the SAME defect for a delegated origin: `for 0 <= k < m: g(cb)` hands every trip the
-      same base.  ⚠ And it is direction-blind — `forRangeDown` has exactly the same hole, which is
-      why the descending arm could not be called "safe" merely because its FIRST-TRIP index fails
-      to normalise. -/
-  | recOriginLoopInvariant (gadget binder : String) (origin : GExpr)
-  /-- ★★★★★ TWO RECORD ORIGINS THAT CAN BOTH RUN AND NAME THE SAME SLOT — 2026-08-19.
-
-      `program: g(4) @ id(); g(4) @ id()` was ACCEPTED: `recWrites`, `slotsInOrder`, `measSites`
-      and `slotExprsB` all lack a `.call` arm, so nothing between the checker and the callee's
-      `measure` could see that both instances open at record wire `4`.  ⚠ Origins in the two arms
-      of a compile-time `.ite` are ALTERNATIVES and are NOT compared (`sameBranch`).
-
-      ⚠⚠ THIS IS THE COLLISION HALF OF THE SIBLING-CALL HOLE AND NOT THE WHOLE OF IT.  It fires on
-      origins that are SYNTACTICALLY the same slot after `normE`; it says nothing about siblings
-      that merely OVERLAP or leave a GAP (`g(cb)` then `g2(cb+500)`).  Partitioning needs a
-      symbolic slot COUNT per callee, and `c: K` is a base-relative TOP OF RANGE — three
-      record-carrying gadgets declare no `c:` at all, `normE` has no ℕ-subtraction rules, and the
-      partition identities the shipped programs satisfy (`cb+1+(n-2) = cb+n-1`) are FALSE without
-      an `n ≥ 2` side condition the header grammar cannot express.  Stated here rather than left
-      to be discovered. -/
-  | recOriginsCollide (gadget : String) (slot : GExpr)
-  deriving Repr, DecidableEq
-
-def Err.pretty : Err → String
-  | .unknownGadget s c => s!"{s}: calls undefined gadget `{c}`"
-  | .gadgetArity s c e g => s!"{s}: gadget `{c}` expects {e} argument(s), got {g}"
-  | .tooManyRecords g d n =>
-      s!"gadget `{g}`: declared `c: {d}` but the body has {n} measurement site(s)"
-  | .undeclaredRecords g n =>
-      s!"`{g}` has {n} measurement site(s) but declares no classical width — write `c: <expr>` \
-         on the gadget, or `records <expr>` on the program"
-  | .wireOutOfWidth g w wd wv dv =>
-      s!"gadget `{g}`: wire {w.pretty} = {wv} is not below the declared width {wd.pretty} = {dv}"
-  | .slotWrittenTwice g k =>
-      s!"gadget `{g}`: classical slot c[{k.pretty}] is written twice — records start at 0 and a          write is an XOR, so the second outcome would cancel the first.  Use a distinct slot."
-  | .slotReadBeforeWrite g k =>
-      s!"gadget `{g}`: `when c[{k.pretty}]:` reads a slot no `measure` writes — records start at          0, so that branch can never be taken"
-  | .slotOutOfWidth g k cw sv dv =>
-      s!"gadget `{g}`: classical slot c[{k.pretty}] = {sv} is not below the declared width          `c: {cw.pretty}` = {dv}"
-  | .recBaseNotOwn g o b =>
-      s!"`{g}`: record origin c[{o.pretty}] is not in this unit's own record band, which \
-         starts at `{b.pretty}` -- a callee's base is the caller's base plus an offset, never \
-         a fresh variable"
-  | .recBaseDoesNotStartAtBase g e b =>
-      s!"`{g}`: the first record slot this unit is responsible for is c[{e.pretty}], not \
-         c[{b.pretty}] -- slots are handed out FROM THE UNIT'S OWN BASE, in TIME order.  For \
-         the PROGRAM that base is its declared `q:` width; for a GADGET, its record-base param"
-  | .recBaseAmbiguous g =>
-      s!"`{g}`: its record origins are based at different variables, so it has no record base"
-  | .recOriginLoopInvariant g v o =>
-      s!"`{g}`: the record origin c[{o.pretty}] sits inside the loop over `{v}` but does not \
-         mention `{v}`, so every trip writes the SAME slot -- a record write is an XOR into a \
-         slot that starts at 0, so the trips cancel.  Index the slot by the binder"
-  | .recOriginsCollide g k =>
-      s!"`{g}`: two record origins both open at c[{k.pretty}] -- they can both run and they \
-         collide.  Slots are handed out first-come-first-serve; give the second one its own base"
-  | .slotsDoNotStartAtZero g e =>
-      s!"gadget `{g}`: the first classical slot written is c[{e.pretty}], not c[0] — slots are          handed out from ZERO, in time order"
-  | .slotOutOfOrder g e g' =>
-      s!"gadget `{g}`: classical slots must be consecutive in TIME ORDER — expected          c[{e.pretty}] as the next measurement, got c[{g'.pretty}]"
-  | .irreversible s c =>
-      s!"{s}: `uncompute {c}(…)` — `{c}` is not reversible (it, or something it calls, contains          an `Rz`, whose adjoint no `Rz` denotes)"
 
 /-- Is this expression closed (no variables, no array reads)? -/
 private def closedE (e : GExpr) : Bool := (e.freeVars []).isEmpty && e.arrSyms.isEmpty
@@ -1322,6 +1944,68 @@ def recBaseOf (rb : String → Option Nat) (d : GadgetDecl) : RecBase :=
          RETURNED as an obligation otherwise. -/
 def checkFile (f : ProgFile) : Except Err CheckReport := do
   let defined := f.gadgets.map (fun d => (d.name, d.params.length))
+  -- ── (0) ★★★ THE SPEC BLOCKS.  Scope FIRST, because an unbound name in a `requires` is not an
+  --      error downstream: `GExpr.eval` reads it as 0 and the precondition becomes unsatisfiable.
+  if f.params.contains dimVar then throw .specDimDeclared
+  -- ── (0a) ★★★ THE `define` TABLE — `SpecTem/00_GRAMMAR.md` §5, and it comes FIRST because a
+  --      `define` is expanded into every `requires` that calls it: a bad table is a bad spec
+  --      everywhere, and diagnosing it at the call site would name the wrong line.
+  for d in f.defines do
+    -- ⚠⚠ SKIP A BODY THAT ALREADY CARRIES THE PLACEHOLDER.  A `define` whose own body recorded a
+    --   refusal (a self-call, a forward reference, a bad arity) was expanded to `#define`, which is
+    --   a FREE NAME — so the scope clause below would fire on it and report `specDefineFreeName`
+    --   for what is really `specDefineRecursive`.  Skipping here, and throwing the RECORDED
+    --   refusal at (0b), is what makes each of these clauses attributable to its own fixture.
+    if (d.body.freeVars []).contains defineErrVar then continue
+    if (f.defines.filter (fun e => e.name == d.name)).length > 1 then
+      -- ⚠ THE `f(0,…)` / `f(k+1,…)` PAIR LANDS HERE TOO, and `specDefineRecursive` below is the
+      --   accurate diagnosis of it — so the non-identifier formal is checked FIRST.
+      match d.formals.find? (fun x => !isIdent x) with
+      | some _ => throw (.specDefineRecursive d.name)
+      | none   => throw (.specDefineDuplicate d.name)
+    -- a formal that is not a NAME is §5's recursive shape (`f(0, …)`, `f(k+1, …)`)
+    match d.formals.find? (fun x => !isIdent x) with
+    | some _ => throw (.specDefineRecursive d.name)
+    | none   => pure ()
+    -- ⚠ SHADOWING IS NOT SILENT.  A formal spelled like a `params`/`arrays` entry, like the
+    --   reserved `dim`, or like another formal of the same `define`, has two readings that both
+    --   type-check and denote different numbers (`00_GRAMMAR.md` §4 makes the point for gadgets).
+    for x in d.formals do
+      if x == dimVar || f.params.contains x || f.arrays.contains x
+         || (d.formals.filter (fun y => y == x)).length > 1 then
+        throw (.specDefineShadowsParam d.name x)
+    -- ★★★ SCOPE: A BODY MAY NAME ONLY ITS OWN FORMALS.  Earlier `define`s are already EXPANDED
+    --   away by the parser, so they leave no free name; a `params` entry is deliberately NOT in
+    --   scope (see `Err.specDefineFreeName`), and neither is `dim`.
+    match d.body.freeVars d.formals with
+    | n :: _ => throw (.specDefineFreeName d.name n)
+    | []     => pure ()
+    -- an array read has no `ArrEnv` supplier, exactly as in a `requires` (`specArrayRead`)
+    match d.body.arrSyms with
+    | n :: _ => throw (.specDefineFreeName d.name (n ++ "[…]"))
+    | []     => pure ()
+  -- ── (0b) ★★★ THE CALL-SITE REFUSALS THE PARSER RECORDED.  See the `Err` header (§1c) for why
+  --      they arrive here rather than as a `parseFile` string: `"parse error"` names no clause.
+  match f.defineErrs with
+  | e :: _ => throw e
+  | []     => pure ()
+  for s in f.specs do
+    if (f.specs.filter (fun t => t.unit == s.unit)).length > 1 then
+      throw (.specDuplicateUnit s.unit)
+    -- `00_GRAMMAR.md` §4: gadget formals are a binder and scope over that gadget's `spec`.
+    let formals : List String :=
+      if s.unit == "program" then []
+      else match f.gadgets.find? (fun d => d.name == s.unit) with
+           | some d => d.params
+           | none   => []
+    unless s.unit == "program" || (f.gadgets.any (fun d => d.name == s.unit)) do
+      throw (.specUnknownUnit s.unit)
+    match s.requires.freeVars (dimVar :: f.params ++ formals) with
+    | n :: _ => throw (.specFreeName s.unit n)
+    | []     => pure ()
+    match s.requires.arrSyms with
+    | n :: _ => throw (.specArrayRead s.unit n)
+    | []     => pure ()
   let mut decided := 0
   let mut obls : List WireObligation := []
   let mut placed := 0

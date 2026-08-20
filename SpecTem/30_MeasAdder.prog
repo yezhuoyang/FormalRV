@@ -1,0 +1,383 @@
+params  n
+
+define bit(e, k)           = (e >> k) % 2
+define flip(x, k)         = if bit(x, k) = 1 then x - 2^k else x + 2^k
+define xorInto(x, k, v)   = if v = 1 then flip(x, k) else x
+define cxV(u, w, x)       = xorInto(x, w, bit(x, u))
+define ccxV(u, v, w, x)   = xorInto(x, w, bit(x, u) * bit(x, v))
+define relV(w, x)         = if bit(x, w) = 1 then x - 2^w else x
+
+define vFirst(x)          = cxV(2, 4, cxV(2, 3, ccxV(0, 1, 2, x)))
+define vInt(i, x)         = cxV(3*i+2, 3*(i+1)+1,
+                              cxV(3*i+2, 3*(i+1),
+                                cxV(3*(i-1)+2, 3*i+2, ccxV(3*i, 3*i+1, 3*i+2, x))))
+define vLast(i, x)        = cxV(3*(i-1)+2, 3*i+2, ccxV(3*i, 3*i+1, 3*i+2, x))
+
+define vFwd(0, x)         = vFirst(x)
+define vFwd(m+1, x)       = vInt(m+1, vFwd(m, x))
+
+define vCas(0, x)         = x
+define vCas(m+1, x)       = cxV(3*m, 3*m+1, vCas(m, x))
+
+define vMLast(i, x)       = relV(3*i+2, cxV(3*(i-1)+2, 3*i+2, x))
+define vMInt(i, x)        = relV(3*i+2,
+                              cxV(3*(i-1)+2, 3*i+2,
+                                cxV(3*i+2, 3*(i+1), cxV(3*i+2, 3*(i+1)+1, x))))
+define vMFirst(x)         = relV(2, cxV(2, 3, cxV(2, 4, x)))
+
+define vRevSeg(0, j, x)   = x
+define vRevSeg(m+1, j, x) = vMInt(j - m, vRevSeg(m, j, x))
+
+define vAll(j, x)         = vMFirst(vRevSeg(j, j,
+                              vMLast(j+1, vCas(j+2, vLast(j+1, vFwd(j, x))))))
+
+program measAdder[q: 3*n, c: n]:
+  gidneyAddMeasured(n, 0)
+spec measAdder:
+  ∀ a < 2^n . ∀ b < 2^n .
+    requires   2 ≤ n  ∧  3*n ≤ dim  ∧  n ≤ dim
+
+    assumes    {{ |a⟩_q[0, 3*n : 3) ⊗ |b⟩_q[1, 3*n : 3)
+                  ⊗ |0⟩_q[2, 3*n : 3) }}
+
+    ensures    {{ |a⟩_q[0, 3*n : 3) ⊗ |(a + b) % 2^n⟩_q[1, 3*n : 3)
+                  ⊗ |0⟩_q[2, 3*n : 3) }}
+
+    outcomes   none
+
+    resource   { toffoli:   n,
+                 t:         7*n,
+                 clifford:  12*n - 6,
+                 rot:       0,
+                 meas:      n,
+                 depth:     12*n - 5,
+                 toffdepth: n,
+                 width:     n,
+                 ops:       14*n - 6,
+                 qubits:    3*n }
+
+gadget gidneyAddMeasured[q: 3*n, c: cb+n](n, cb):
+  gidneyForward(n)
+  finalCxCascade(n)
+  gidneyMeasReverse(n, cb)
+spec gidneyAddMeasured:
+  ∀ x < 2^(3*n) .
+    requires   2 ≤ n  ∧  3*n ≤ dim  ∧  cb + n ≤ dim
+
+    assumes    {{ |x⟩_q[0, 3*n) }}
+
+    ensures    {{ |vAll(n-2, x)⟩_q[0, 3*n) }}
+
+    outcomes   none
+
+    resource   { toffoli:   n,
+                 t:         7*n,
+                 clifford:  12*n - 6,
+                 rot:       0,
+                 meas:      n,
+                 depth:     12*n - 5,
+                 toffdepth: n,
+                 width:     n,
+                 ops:       14*n - 6,
+                 qubits:    3*n }
+
+gadget gidneyForward[q: 3*n](n):
+  gidneyForwardProp(n-1)
+  gidneyLast(n-1)
+spec gidneyForward:
+  ∀ x < 2^(3*n) .
+    requires   2 ≤ n  ∧  3*n ≤ dim
+
+    assumes    {{ |x⟩_q[0, 3*n) }}
+
+    ensures    {{ |vLast(n-1, vFwd(n-2, x))⟩_q[0, 3*n) }}
+
+    outcomes   none
+
+    resource   { toffoli:   n,
+                 t:         7*n,
+                 clifford:  3*n - 3,
+                 rot:       0,
+                 meas:      0,
+                 depth:     4*n - 3,
+                 toffdepth: n,
+                 width:     1,
+                 ops:       4*n - 3,
+                 qubits:    3*n }
+
+gadget gidneyForwardProp[q: 3*m+2](m):
+  for 0 ≤ i < m:
+    if i ≠ 0:
+      gidneyInterior(i)
+    else:
+      gidneyFirst()
+spec gidneyForwardProp:
+  ∀ x < 2^(3*m+2) .
+    requires   1 ≤ m  ∧  3*m + 2 ≤ dim
+
+    assumes    {{ |x⟩_q[0, 3*m+2) }}
+
+    ensures    {{ |vFwd(m-1, x)⟩_q[0, 3*m+2) }}
+
+    outcomes   none
+
+    resource   { toffoli:   m,
+                 t:         7*m,
+                 clifford:  3*m - 1,
+                 rot:       0,
+                 meas:      0,
+                 depth:     4*m - 1,
+                 toffdepth: m,
+                 width:     1,
+                 ops:       4*m - 1,
+                 qubits:    3*m + 2 }
+
+gadget gidneyInterior[q: 3*i+5](i):
+  CCX(3*i, 3*i+1, 3*i+2)
+  CX(3*(i-1)+2, 3*i+2)
+  CX(3*i+2, 3*(i+1))
+  CX(3*i+2, 3*(i+1)+1)
+spec gidneyInterior:
+  ∀ x < 2^(3*i+5) .
+    requires   1 ≤ i  ∧  3*i + 5 ≤ dim
+
+    assumes    {{ |x⟩_q[0, 3*i+5) }}
+
+    ensures    {{ |vInt(i, x)⟩_q[0, 3*i+5) }}
+
+    outcomes   none
+
+    resource   { toffoli:   1,
+                 t:         7,
+                 clifford:  3,
+                 rot:       0,
+                 meas:      0,
+                 depth:     4,
+                 toffdepth: 1,
+                 width:     1,
+                 ops:       4,
+                 qubits:    6 }
+
+gadget gidneyFirst[q: 5]():
+  CCX(0, 1, 2)
+  CX(2, 3)
+  CX(2, 4)
+spec gidneyFirst:
+  ∀ x < 2^5 .
+    requires   5 ≤ dim
+
+    assumes    {{ |x⟩_q[0, 5) }}
+
+    ensures    {{ |vFirst(x)⟩_q[0, 5) }}
+
+    outcomes   none
+
+    resource   { toffoli:   1,
+                 t:         7,
+                 clifford:  2,
+                 rot:       0,
+                 meas:      0,
+                 depth:     3,
+                 toffdepth: 1,
+                 width:     1,
+                 ops:       3,
+                 qubits:    5 }
+
+gadget gidneyLast[q: 3*i+3](i):
+  CCX(3*i, 3*i+1, 3*i+2)
+  if i ≠ 0:
+    CX(3*(i-1)+2, 3*i+2)
+spec gidneyLast:
+  ∀ x < 2^(3*i+3) .
+    requires   1 ≤ i  ∧  3*i + 3 ≤ dim
+
+    assumes    {{ |x⟩_q[0, 3*i+3) }}
+
+    ensures    {{ |vLast(i, x)⟩_q[0, 3*i+3) }}
+
+    outcomes   none
+
+    resource   { toffoli:   1,
+                 t:         7,
+                 clifford:  1,
+                 rot:       0,
+                 meas:      0,
+                 depth:     2,
+                 toffdepth: 1,
+                 width:     1,
+                 ops:       2,
+                 qubits:    4 }
+
+gadget finalCxCascade[q: 3*n-1](n):
+  for 0 ≤ i < n:
+    CX(3*i, 3*i+1)
+spec finalCxCascade:
+  ∀ x < 2^(3*n-1) .
+    requires   1 ≤ n  ∧  3*n - 1 ≤ dim
+
+    assumes    {{ |x⟩_q[0, 3*n-1) }}
+
+    ensures    {{ |vCas(n, x)⟩_q[0, 3*n-1) }}
+
+    outcomes   none
+
+    resource   { toffoli:   0,
+                 t:         0,
+                 clifford:  n,
+                 rot:       0,
+                 meas:      0,
+                 depth:     1,
+                 toffdepth: 0,
+                 width:     n,
+                 ops:       n,
+                 qubits:    2*n }
+
+gadget gidneyMeasReverse[q: 3*n, c: cb+n](n, cb):
+  gidneyMeasLastRev(n-1, cb)
+  for 0 ≤ k < n-2:
+    gidneyMeasInteriorRev(n-2-k, cb+1+k)
+  gidneyMeasFirstRev(cb+n-1)
+spec gidneyMeasReverse:
+  ∀ x < 2^(3*n) .
+    requires   2 ≤ n  ∧  3*n ≤ dim  ∧  cb + n ≤ dim
+
+    assumes    {{ |x⟩_q[0, 3*n) }}
+
+    ensures    {{ |vMFirst(vRevSeg(n-2, n-2, vMLast(n-1, x)))⟩_q[0, 3*n) }}
+
+    outcomes   none
+
+    resource   { toffoli:   0,
+                 t:         0,
+                 clifford:  8*n - 3,
+                 rot:       0,
+                 meas:      n,
+                 depth:     8*n - 3,
+                 toffdepth: 0,
+                 width:     2,
+                 ops:       9*n - 3,
+                 qubits:    3*n }
+
+gadget gidneyMeasLastRev[q: 3*i+3, c: cb+1](i, cb):
+  if i ≠ 0:
+    CX(3*(i-1)+2, 3*i+2)
+  H(3*i+2)
+  measure 3*i+2 ↦ c[cb]
+  when c[cb]:
+    X(3*i+1)
+    CZ(3*i, 3*i+1)
+    X(3*i+1)
+    X(3*i+2)
+spec gidneyMeasLastRev:
+  ∀ x < 2^(3*i+3) .
+    requires   1 ≤ i  ∧  3*i + 3 ≤ dim  ∧  cb + 1 ≤ dim
+
+    assumes    {{ |x⟩_q[0, 3*i+3) }}
+
+    ensures    {{ |vMLast(i, x)⟩_q[0, 3*i+3) }}
+
+    outcomes   none
+
+    resource   { toffoli:   0,
+                 t:         0,
+                 clifford:  6,
+                 rot:       0,
+                 meas:      1,
+                 depth:     6,
+                 toffdepth: 0,
+                 width:     2,
+                 ops:       7,
+                 qubits:    4 }
+
+gadget gidneyMeasInteriorRev[q: 3*i+5, c: cb+1](i, cb):
+  CX(3*i+2, 3*(i+1)+1)
+  CX(3*i+2, 3*(i+1))
+  CX(3*(i-1)+2, 3*i+2)
+  H(3*i+2)
+  measure 3*i+2 ↦ c[cb]
+  when c[cb]:
+    X(3*i+1)
+    CZ(3*i, 3*i+1)
+    X(3*i+1)
+    X(3*i+2)
+spec gidneyMeasInteriorRev:
+  ∀ x < 2^(3*i+5) .
+    requires   1 ≤ i  ∧  3*i + 5 ≤ dim  ∧  cb + 1 ≤ dim
+
+    assumes    {{ |x⟩_q[0, 3*i+5) }}
+
+    ensures    {{ |vMInt(i, x)⟩_q[0, 3*i+5) }}
+
+    outcomes   none
+
+    resource   { toffoli:   0,
+                 t:         0,
+                 clifford:  8,
+                 rot:       0,
+                 meas:      1,
+                 depth:     8,
+                 toffdepth: 0,
+                 width:     2,
+                 ops:       9,
+                 qubits:    6 }
+
+gadget gidneyMeasFirstRev[q: 5, c: cb+1](cb):
+  CX(2, 4)
+  CX(2, 3)
+  H(2)
+  measure 2 ↦ c[cb]
+  when c[cb]:
+    X(1)
+    CZ(0, 1)
+    X(1)
+    X(2)
+spec gidneyMeasFirstRev:
+  ∀ x < 2^5 .
+    requires   5 ≤ dim  ∧  cb + 1 ≤ dim
+
+    assumes    {{ |x⟩_q[0, 5) }}
+
+    ensures    {{ |vMFirst(x)⟩_q[0, 5) }}
+
+    outcomes   none
+
+    resource   { toffoli:   0,
+                 t:         0,
+                 clifford:  7,
+                 rot:       0,
+                 meas:      1,
+                 depth:     7,
+                 toffdepth: 0,
+                 width:     2,
+                 ops:       8,
+                 qubits:    5 }
+
+gadget measANDNRelease[q: anc+1, c: s+1](r, tgt, anc, s):
+  H(anc)
+  measure anc ↦ c[s]
+  when c[s]:
+    X(tgt)
+    CZ(r, tgt)
+    X(tgt)
+    X(anc)
+
+spec measANDNRelease:
+  ∀ x < 2^(anc+1) .
+    requires   r < anc  ∧  tgt < anc  ∧  r ≠ tgt  ∧  anc < dim  ∧  s < dim
+
+    assumes    {{ |x⟩_q[0, anc+1) }}
+
+    ensures    {{ |relV(anc, x)⟩_q[0, anc+1) }}
+
+    outcomes   none
+
+    resource   { toffoli:   0,
+                 t:         0,
+                 clifford:  5,
+                 rot:       0,
+                 meas:      1,
+                 depth:     5,
+                 toffdepth: 0,
+                 width:     2,
+                 ops:       6,
+                 qubits:    3 }

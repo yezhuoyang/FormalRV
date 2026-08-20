@@ -1733,7 +1733,7 @@ proof was `⟨wAll_bnd j, wAll_lower j⟩` on `Circ.wires`; that obligation is g
 FALSE — see §W6. -/
 theorem measAdder_R_space_holds : measAdder_R_space := by
   intro dim env hw
-  obtain ⟨j, hj⟩ : ∃ j, nOf env = j + 2 := ⟨nOf env - 2, by have := hw.1; omega⟩
+  obtain ⟨j, hj⟩ : ∃ j, nOf env = j + 2 := ⟨nOf env - 2, by have := ((measAdder_W_eq dim env).mp hw).1; omega⟩
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · rw [measAdder_elab_qubitWires env j hj, hj]; exact qAll_bnd j
   · rw [measAdder_elab_qubitWires env j hj, hj]; exact qAll_lower j
@@ -1774,7 +1774,7 @@ theorem sAll_is_not_the_old_descending_order : sAll 9 1 ≠ [11, 10, 9] := by
 
 theorem measAdder_R_space_split_holds : measAdder_R_space_split := by
   intro dim env hw
-  obtain ⟨j, hj⟩ : ∃ j, nOf env = j + 2 := ⟨nOf env - 2, by have := hw.1; omega⟩
+  obtain ⟨j, hj⟩ : ∃ j, nOf env = j + 2 := ⟨nOf env - 2, by have := ((measAdder_W_eq dim env).mp hw).1; omega⟩
   refine ⟨?_, ?_, ?_, ?_⟩
   · rw [measAdder_elab_qubitWires env j hj, hj]; exact qAll_bnd j
   · rw [measAdder_elab_qubitWires env j hj, hj]; exact qAll_lower j

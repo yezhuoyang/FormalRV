@@ -251,7 +251,7 @@ noncomputable def groverLower (dim n k s anc rec : Nat) : Option (BaseCom dim) :
 /-! ## §2. `W` — WELL-FORMEDNESS.  Highest priority: without these the claim is about another
 operator (`SPEC_NORM.md` §1).  The language cannot state any of them. -/
 
-/-- ★ **THE PRECONDITIONS**, on the NUMBERS.
+/-! ### ★ **THE PRECONDITIONS**, on the NUMBERS.
 
 * `2 ≤ n` — at `n < 2` the compile-time `ite (nonzero (n−2))` in `mcz` takes its `CZ 0 1` branch
   through ℕ-truncation, and that gate reads wire `1`, which is outside the input band.
@@ -276,13 +276,76 @@ operator (`SPEC_NORM.md` §1).  The language cannot state any of them. -/
   `anc + (n−2) ≤ rec + n`: relaxing a `W` clause STRENGTHENS every obligation guarded by it, which
   is not a repair this pass is entitled to make.
 
-⚠ `k` is deliberately UNCONSTRAINED: `k = 0` is a true and empty point of `S`, not a bad one. -/
-structure GroverW (dim n k s anc rec : Nat) : Prop where
-  hn    : 2 ≤ n
-  hs    : s < 2 ^ n
-  hanc  : n ≤ anc
-  hrec  : anc + (n - 2) ≤ rec
-  hdim  : rec + n + n ≤ dim
+⚠ `k` is deliberately UNCONSTRAINED: `k = 0` is a true and empty point of `S`, not a bad one.
+
+⚠⚠ **THE FIVE CLAUSES ARE NOT WRITTEN HERE ANY MORE — 2026-08-20.**  They are the `requires` line
+of `Exercise/programs/Grover.prog`'s `spec program:` block, and `grover_requires` below IS that
+line's parse (`spec_def`, the same mechanism, the same file and the same `parseChecked` as
+`prog_def grover`).  `GroverW` is the `holds` of it, under the ONE interpreter, at this lane's own
+parameter point `groverEnv n k s anc rec`.  So the precondition and the circuit it is a
+precondition FOR now come from one text, and the copy that could drift is gone.
+
+★ **`GroverW` IS NO LONGER A `structure`, AND THE FIVE FIELD NAMES SURVIVE AS THEOREMS.**  A
+`structure` cannot be re-sourced — its fields ARE the arithmetic — so the arithmetic moved to the
+`.prog` and `GroverW.hn` … `GroverW.hdim` (§2b) became one-line projections through
+`GroverW_eq`.  Dot notation is unchanged: `hW.hn` still elaborates, at the SAME type it had.  What
+changed is that the five types are now DERIVED from the file rather than declared here.
+
+⚠ ONE CONSTRUCTION SITE PER FILE HAD TO MOVE: `{ hn := …, hs := … }` structure-instance syntax
+does not apply to a `def`, so the three sites that used it now call `GroverW.mk` (§2b), which takes
+the same five proofs in the same order. -/
+spec_def grover_requires from "programs/Grover.prog" for "program"
+
+/-- ★ **THE PRECONDITIONS**, on the NUMBERS — the `holds` of the parsed `requires` at this lane's
+    parameter point.  See the five clauses above and in the `.prog` file. -/
+def GroverW (dim n k s anc rec : Nat) : Prop :=
+  grover_requires.holds dim (groverEnv n k s anc rec) []
+
+/-! ### §2b. ★★★ THE PIN, AND THE FIVE FIELD NAMES THE REST OF THE TREE STILL USES
+
+`GroverW_eq` is `Iff.rfl` — a DEFINITIONAL equality, not an equivalence — so the parsed
+precondition is not merely equivalent to the one this lane always proved under, it IS it.
+
+⚠ WHY THE ACCESSORS ARE STATED WITH THEIR ARITHMETIC TYPES AND NOT AS `h.1`, `h.2.1`, …  An
+`obtain`/`.1` against `GroverW` takes its hypotheses' STATED types from the whnf of the parse,
+which names `GExpr.eval (("dim", dim) :: groverEnv n k s anc rec) [] …` rather than `n`.  Those
+are defeq, but `omega` matches atoms SYNTACTICALLY, so a projection whose result feeds `omega`
+must go through `(GroverW_eq …).mp` to recover the bare-variable spelling.  Doing it HERE, once,
+inside the five accessors, is what keeps the ~25 downstream `hW.hn`/`hW.hdim` sites untouched —
+they consume `2 ≤ n` and `rec + n + n ≤ dim` exactly as they did against the structure. -/
+
+/-- ★★★ **THE PIN: THE PARSED PRECONDITION IS THE ONE THIS LANE ALWAYS PROVED UNDER.**  `Iff.rfl`.
+    Edit the `.prog` line and this breaks. -/
+theorem GroverW_eq (dim n k s anc rec : Nat) :
+    GroverW dim n k s anc rec ↔
+      (2 ≤ n ∧ s < 2 ^ n ∧ n ≤ anc ∧ anc + (n - 2) ≤ rec ∧ rec + n + n ≤ dim) := Iff.rfl
+
+/-- The five clauses, in field order — the `structure`'s constructor, as a theorem. -/
+theorem GroverW.mk {dim n k s anc rec : Nat} (hn : 2 ≤ n) (hs : s < 2 ^ n) (hanc : n ≤ anc)
+    (hrec : anc + (n - 2) ≤ rec) (hdim : rec + n + n ≤ dim) : GroverW dim n k s anc rec :=
+  (GroverW_eq dim n k s anc rec).mpr ⟨hn, hs, hanc, hrec, hdim⟩
+
+/-- `W1` — at `n < 2` `mcz`'s `CZ 0 1` branch reads wire `1`, outside the input band. -/
+theorem GroverW.hn {dim n k s anc rec : Nat} (h : GroverW dim n k s anc rec) : 2 ≤ n :=
+  ((GroverW_eq dim n k s anc rec).mp h).1
+
+/-- `W2` — the marked string is an `n`-bit string.  ⚠ DECORATIVE (`grover_hs_is_decorative`). -/
+theorem GroverW.hs {dim n k s anc rec : Nat} (h : GroverW dim n k s anc rec) : s < 2 ^ n :=
+  ((GroverW_eq dim n k s anc rec).mp h).2.1
+
+/-- `W3` — the ancilla band clears the input band. -/
+theorem GroverW.hanc {dim n k s anc rec : Nat} (h : GroverW dim n k s anc rec) : n ≤ anc :=
+  ((GroverW_eq dim n k s anc rec).mp h).2.2.1
+
+/-- `W4` — the record base clears the ancilla band.  `n - 2` is ℕ-monus on both sides. -/
+theorem GroverW.hrec {dim n k s anc rec : Nat} (h : GroverW dim n k s anc rec) :
+    anc + (n - 2) ≤ rec :=
+  ((GroverW_eq dim n k s anc rec).mp h).2.2.2.1
+
+/-- `W5` — the record band `[rec+n, rec+2n)` fits the device. -/
+theorem GroverW.hdim {dim n k s anc rec : Nat} (h : GroverW dim n k s anc rec) :
+    rec + n + n ≤ dim :=
+  ((GroverW_eq dim n k s anc rec).mp h).2.2.2.2
 
 /-- `W` in the record's shape.  Off the five-name shape the predicate is `False`, so no obligation
 below is ever read at an environment the program was not written for. -/
@@ -569,7 +632,7 @@ shown to admit something.  `dim = 6`, `n = 2`, `s = 3`, `anc = 2`, `rec = 2` is 
 `groverNmoves`'s configuration — the sharp point where Grover is exact. -/
 theorem grover_W_is_inhabited : GroverW 6 2 1 3 2 2 ∧ groverW 6 (groverEnv 2 1 3 2 2) :=
   have h : GroverW 6 2 1 3 2 2 :=
-    { hn := by omega, hs := by omega, hanc := by omega, hrec := by omega, hdim := by omega }
+    GroverW.mk (by omega) (by omega) (by omega) (by omega) (by omega)
   ⟨h, ⟨2, 1, 3, 2, 2, rfl, h⟩⟩
 
 /-- ⚠⚠ **AND THE INHABITATION ABOVE IS AT THE ONE POINT WHERE THE EXERCISE IS COMPILED AWAY.**
@@ -585,7 +648,7 @@ least width that does.  The chain / ancilla / Toffoli content of the point is un
 theorem grover_W_is_inhabited_with_a_live_chain :
     GroverW 16 4 1 9 4 8 ∧ groverW 16 (groverEnv 4 1 9 4 8) :=
   have h : GroverW 16 4 1 9 4 8 :=
-    { hn := by omega, hs := by norm_num, hanc := by omega, hrec := by omega, hdim := by omega }
+    GroverW.mk (by omega) (by norm_num) (by omega) (by omega) (by omega)
   ⟨h, ⟨4, 1, 9, 4, 8, rfl, h⟩⟩
 
 /-- ★ **…AND IT IS NOT `True`.**  ⚠ **2026-08-14: EXTENDED FROM THREE CLAUSES TO FIVE.**  The

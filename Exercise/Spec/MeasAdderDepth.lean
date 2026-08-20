@@ -1008,7 +1008,7 @@ theorem measAdder_R_depth_canonical (dim : Nat) (env : VarEnv) (hw : measAdder_W
     (hsep : measAdder_RecSep env) :
     FormalRV.Shor.Program.Layering.circDepth? env [] (elabProg env)
       = some (12 * nOf env - 5) := by
-  obtain ⟨j, hj⟩ : ∃ j, nOf env = j + 2 := ⟨nOf env - 2, by have := hw.1; omega⟩
+  obtain ⟨j, hj⟩ : ∃ j, nOf env = j + 2 := ⟨nOf env - 2, by have := ((measAdder_W_eq dim env).mp hw).1; omega⟩
   obtain ⟨M, hM, hMl⟩ := measAdderProg_elab_sw env env 5 j (cbOf env) hj rfl
   have hsep' : RecSep (cbOf env) (j+1) := by
     have h : 3 * (nOf env - 1 + 1) ≤ cbOf env := hsep
@@ -1049,7 +1049,7 @@ theorem measAdder_R_depth_depth (dim : Nat) (env : VarEnv) (hw : measAdder_W dim
 theorem measAdder_R_depth_supports_of_canonical (dim : Nat) (env : VarEnv)
     (hw : measAdder_W dim env) :
     (opSupports env [] 0 [] [] (elabProg env)).isSome = true := by
-  obtain ⟨j, hj⟩ : ∃ j, nOf env = j + 2 := ⟨nOf env - 2, by have := hw.1; omega⟩
+  obtain ⟨j, hj⟩ : ∃ j, nOf env = j + 2 := ⟨nOf env - 2, by have := ((measAdder_W_eq dim env).mp hw).1; omega⟩
   obtain ⟨M, hM, _⟩ := measAdderProg_elab_sw env env 5 j (cbOf env) hj rfl
   have hM' : opSupports env [] 0 [] [] (elabProg env) = some M := hM
   rw [hM']
@@ -1133,8 +1133,12 @@ theorem measAdder_R_depth_unguarded_now_holds :
       circDepth env [] (elabProg env) = 12 * nOf env - 5 := by
   rintro dim env ⟨h2, -⟩
   have hcb : cbOf env = 3 * nOf env := cbOf_eq env
+  -- ⚠ 2026-08-20: THROUGH `.mpr`.  `W` is the parse of `MeasAdder.prog`'s `requires` line, so the
+  -- three goals of a bare anonymous constructor come out spelled `GExpr.eval (…) …` and `omega`
+  -- sees no linear facts about them.
   exact measAdder_R_depth_depth (4 * nOf env) env
-    ⟨h2, by omega, by omega⟩ (measAdder_RecSep_holds env (by omega))
+    ((measAdder_W_eq (4 * nOf env) env).mpr ⟨h2, by omega, by omega⟩)
+    (measAdder_RecSep_holds env (by omega))
 
 /-- ★ …and the old `W` really did admit it: `envAlias` satisfies every clause of the pre-2026-08-18
     `W` and violates exactly one clause of the current one — the SEPARATION clause `3n ≤ cb`, at
@@ -1145,7 +1149,8 @@ theorem measAdder_envAlias_is_excluded_by_the_new_W :
   have hn : nOf envAlias = 2 := rfl
   have hc : cbOf envAlias = 6 := rfl
   refine ⟨⟨by omega, by omega⟩, ?_⟩
-  rintro ⟨-, -, hfit⟩
+  intro hw
+  obtain ⟨-, -, hfit⟩ := (measAdder_W_eq 6 envAlias).mp hw
   rw [hn, hc] at hfit
   omega
 
@@ -1158,7 +1163,7 @@ theorem measAdder_envAlias_is_excluded_by_the_new_W :
 theorem measAdder_envAlias_is_admitted_at_its_real_width : measAdder_W 8 envAlias := by
   have hn : nOf envAlias = 2 := rfl
   have hc : cbOf envAlias = 6 := rfl
-  exact ⟨by omega, by omega, by rw [hn, hc]⟩
+  exact (measAdder_W_eq 8 envAlias).mpr ⟨by omega, by omega, by rw [hn, hc]⟩
 
 /-- ★ TYPE-LEVEL PIN: the `hd` hypothesis of `measAdder_R_depth_of_depth` (§R9), EXACTLY.
 
@@ -1171,7 +1176,7 @@ theorem hd_discharged :
     ∀ (dim : Nat) (env : VarEnv), measAdder_W dim env →
       circDepth env [] (elabProg env) = 12 * nOf env - 5 :=
   fun dim env hw =>
-    measAdder_R_depth_depth dim env hw (measAdder_RecSep_holds env (by have := hw.1; omega))
+    measAdder_R_depth_depth dim env hw (measAdder_RecSep_holds env (by have := ((measAdder_W_eq dim env).mp hw).1; omega))
 
 /-- ★ …and the stronger, hypothesis-carrying form is kept: it is what a caller with an
     UNSEPARATED record base would need, and it is the statement the schedule actually proves. -/
@@ -1213,7 +1218,7 @@ theorem measAdder_R_depth_holds : measAdder_R_depth :=
   fun dim env hw =>
     ⟨measAdder_R_depth_supports_of_canonical dim env hw,
      measAdder_R_depth_depth dim env hw
-       (measAdder_RecSep_holds env (by have := hw.1; omega)),
+       (measAdder_RecSep_holds env (by have := ((measAdder_W_eq dim env).mp hw).1; omega)),
      measAdder_R_depth_ops dim env hw⟩
 
 noncomputable def measAdderSpec_fiveSlotsFilled
@@ -1236,7 +1241,10 @@ theorem measAdder_depth_lt_ops (dim : Nat) (env : VarEnv) (hw : measAdder_W dim 
     (hsep : measAdder_RecSep env) :
     circDepth env [] (elabProg env) < (opWires env [] (elabProg env)).length := by
   rw [measAdder_R_depth_depth dim env hw hsep, measAdder_R_depth_ops dim env hw]
-  have := hw.1
+  -- ⚠ 2026-08-20: THROUGH `.mp`.  `W` is the parse of `MeasAdder.prog`'s `requires` line now, so a
+  -- bare `hw.1` is stated in `GExpr.eval (("dim", dim) :: env) …` — defeq to `nOf env`, but `omega`
+  -- matches atoms SYNTACTICALLY and the goal names `nOf env`.
+  have := ((measAdder_W_eq dim env).mp hw).1
   omega
 
 #print axioms sched_dwAll

@@ -348,7 +348,7 @@ theorem dj_promise (n a : Nat) (hn : 0 < n) (ha : a < 2 ^ n) :
 Each clause is here because WITHOUT IT the rest of the spec is about a different operator.  The
 `SPECS.md` prose had three of the five; `W2`/`W3` are new (see the delta table in the header). -/
 
-/-- **`dj_W dim env` — the precondition, as the record's `W` field.**
+/-! ### **`dj_W dim env` — the precondition, as the record's `W` field.**
 
     * `W1  0 < n`      — at `n = 0` every loop is zero-trip, the program elaborates to `X(0) ⨾ H(0)`
                          and NO record is ever written (`§9`, compiled).  `S` would then be a claim
@@ -368,13 +368,38 @@ Each clause is here because WITHOUT IT the rest of the spec is about a different
                          outright (`§7`).
 
     Note `djN`/`djA`/`djRec` return `0` for an unbound name, so `W1` already forces `env` to bind
-    `"n"`; no separate "env is well-formed" clause is needed. -/
-def dj_W (dim : Nat) (env : VarEnv) : Prop :=
-  0 < djN env
-  ∧ djN env + 1 ≤ dim
-  ∧ djRecBase env + djN env ≤ dim
-  ∧ djN env < djRec env
-  ∧ djA env < 2 ^ djN env
+    `"n"`; no separate "env is well-formed" clause is needed.
+
+    ⚠⚠ **THE FIVE CLAUSES ARE NOT WRITTEN HERE ANY MORE — 2026-08-19.**  They are the `requires`
+    line of `Exercise/programs/DJ.prog`'s `spec program:` block, and `dj_requires` below IS that
+    line's parse (`spec_def`, the same mechanism and the same file read as `prog_def dj`).  `dj_W`
+    is the `holds` of it under the ONE interpreter.  So the precondition and the circuit it is a
+    precondition FOR now come from one text, and the copy that could drift is gone.
+    `dj_W_eq` immediately below pins that the meaning did not move — by `Iff.rfl`, i.e. the two
+    are DEFINITIONALLY equal, not merely equivalent. -/
+spec_def dj_requires from "programs/DJ.prog" for "program"
+
+/-- **`dj_W dim env` — the precondition, as the record's `W` field.**  The `holds` of the parsed
+    `requires`; see the five clauses above and in the `.prog` file. -/
+def dj_W (dim : Nat) (env : VarEnv) : Prop := dj_requires.holds dim env []
+
+/-- ★★★ **THE PIN: THE PARSED PRECONDITION IS THE ONE THIS FILE ALWAYS PROVED UNDER.**
+
+    `Iff.rfl` — so it is a DEFEQ, not an equivalence, and every consumer that projects `dj_W`
+    (`hw.1`, `hw.2.2.2.2`) or `show`s it at a closed environment keeps working untouched.
+
+    ⚠ WHERE IT IS NEEDED EXPLICITLY.  An `obtain ⟨…⟩ := hw` gets its hypotheses' STATED types from
+    whnf of `dj_W dim env`, which names `GExpr.eval (("dim", dim) :: env) …` rather than `djN env`.
+    Those are defeq, but `omega` matches atoms SYNTACTICALLY, so an `obtain` whose result feeds
+    `omega` must go through `(dj_W_eq _ _).mp` to recover the `djN`/`djRec`/`djRecBase` spelling.
+    Four sites below do exactly that, and it is the whole cost of the migration. -/
+theorem dj_W_eq (dim : Nat) (env : VarEnv) :
+    dj_W dim env ↔
+      (0 < djN env
+       ∧ djN env + 1 ≤ dim
+       ∧ djRecBase env + djN env ≤ dim
+       ∧ djN env < djRec env
+       ∧ djA env < 2 ^ djN env) := Iff.rfl
 
 /-! ## §3. THE ONE DEFINITION THIS LANE ADDS — and it is a MERGE, not a rail
 
@@ -685,6 +710,21 @@ theorem djEnvOverflow_violates_exactly_W5 :
   simp only [djRecBase, hn, ha, hr]
   norm_num
 
+/-- ★★★★★ **THE NEGATIVE CONTROL IS ABOUT `dj_W` ITSELF — ADDED 2026-08-19.**
+
+    ⚠ `djEnvOverflow_violates_exactly_W5` above restates the five clauses BY HAND and never
+    mentions `dj_W`.  That was survivable while `dj_W` was written in this file three screens
+    higher; it is not survivable now that `dj_W` is the parse of a `.prog` line, because the
+    control would keep compiling verbatim while the parsed precondition said something else
+    entirely — `a-control-asserting-refused-is-not-a-control`, in its silent form.
+
+    This corollary is the tie: it derives the refutation OF THE PARSED OBJECT from the
+    hand-written clause list, through `dj_W_eq`.  Edit the `.prog` line and this breaks. -/
+theorem djEnvOverflow_violates_dj_W : ¬ dj_W 4 djEnvOverflow := by
+  intro h
+  obtain ⟨_, _, _, _, ha⟩ := (dj_W_eq 4 djEnvOverflow).mp h
+  exact djEnvOverflow_violates_exactly_W5.2.2.2.2 ha
+
 /-- **★★★★ PROVED — AND THE MECHANISM IS THE PROMISE FAILING.**  At `n = 1, a = 2` the function
     `f_a` is identically zero, i.e. CONSTANT, although `a ≠ 0`.  This is `§1`'s balanced half being
     false without `W5`, and it is the reason `dj_S` is false at `djEnvOverflow`. -/
@@ -978,6 +1018,9 @@ private def envAt (n a rec : Nat) : VarEnv := [("n", n), ("a", a), ("rec", rec)]
 #verify_clean Exercise.Spec.DJ.djEnvConstant_params
 #verify_clean Exercise.Spec.DJ.dj_W_is_satisfiable
 #verify_clean Exercise.Spec.DJ.dj_decides_constancy
+-- ★ the two that tie this file to `programs/DJ.prog`'s `spec program:` block
+#verify_clean Exercise.Spec.DJ.dj_W_eq
+#verify_clean Exercise.Spec.DJ.djEnvOverflow_violates_dj_W
 #verify_clean Exercise.Spec.DJ.djEnvOverflow_violates_exactly_W5
 #verify_clean Exercise.Spec.DJ.djF_overflow_is_constant
 
@@ -2525,7 +2568,7 @@ theorem dj_channel (dim : Nat) (env : VarEnv) (hw : dj_W dim env) (C : BaseCom d
     (hC : (elabAt djGenv [] (djFuel env) env djProg).toBaseCom [] dim env 0 = some C) :
     c_eval C (pureOf dim (fun _ => false))
       = minusAt dim (djN env) (djFinal env) * (minusAt dim (djN env) (djFinal env))ᴴ := by
-  obtain ⟨hn, hnd, hrd, hnr, _ha⟩ := hw
+  obtain ⟨hn, hnd, hrd, hnr, _ha⟩ := (dj_W_eq dim env).mp hw
   -- ★ `djRecBase` is opaque to `omega`; this is the one fact every arithmetic side goal needs.
   have hrb : djRecBase env = djRec env + djN env := rfl
   have hnlt : djN env < dim := by omega
@@ -2577,7 +2620,7 @@ theorem dj_channel (dim : Nat) (env : VarEnv) (hw : dj_W dim env) (C : BaseCom d
 /-- The record band reads the secret's bits. -/
 theorem djFinal_rec (dim : Nat) (env : VarEnv) (hw : dj_W dim env) (i : Nat) (hi : i < djN env) :
     djFinal env (djRecBase env + i) = (djA env).testBit i := by
-  obtain ⟨hn, hnd, hrd, hnr, _⟩ := hw
+  obtain ⟨hn, hnd, hrd, hnr, _⟩ := (dj_W_eq dim env).mp hw
   have hrb : djRecBase env = djRec env + djN env := rfl
   rw [djFinal, recBandAssign_rec _ _ (djN env) (by omega) i hi]
   have h1 : bandAssign (djA env) (fun _ => false) (djN env) (djRecBase env + i) = false := by
@@ -2596,7 +2639,7 @@ theorem dj_S_holds (dim : Nat) (env : VarEnv) (hw : dj_W dim env) (C : BaseCom d
     (hC : (elabAt djGenv [] (djFuel env) env djProg).toBaseCom [] dim env 0 = some C) :
     dj_S dim env C := by
   have hw' := hw
-  obtain ⟨hn, hnd, hrd, hnr, ha⟩ := hw
+  obtain ⟨hn, hnd, hrd, hnr, ha⟩ := (dj_W_eq dim env).mp hw
   have hrb : djRecBase env = djRec env + djN env := rfl
   show probAllRecordsZero dim (c_eval C (pureOf dim (fun _ => false))) (djRecBase env) (djN env) = _
   rw [dj_channel dim env hw' C hC,
@@ -2676,7 +2719,7 @@ theorem trace_half (dim : Nat) (g : Nat → Bool) :
 /-- ★★★★★ **DISCHARGED — `DJObligations.A_holds`.**  All three clauses, ∀ `dim`, ∀ `env`. -/
 theorem dj_A_holds (dim : Nat) (env : VarEnv) (hw : dj_W dim env) : dj_A dim env := by
   have hw' := hw
-  obtain ⟨hn, hnd, hrd, hnr, _ha⟩ := hw
+  obtain ⟨hn, hnd, hrd, hnr, _ha⟩ := (dj_W_eq dim env).mp hw
   have hrb : djRecBase env = djRec env + djN env := rfl
   have hnlt : djN env < dim := by omega
   intro C hC

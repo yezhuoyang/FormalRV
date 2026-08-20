@@ -106,3 +106,25 @@ gadget gidneyMeasFirstRev[q: 5, c: cb+1](cb):
 # and the old `c: cb + n` left slots [0, cb) dead.
 program[q: 3·n, c: n]:
   gidneyAddMeasured(n, 3·n) @ id()
+
+# ── THE SPECIFICATION ─────────────────────────────────────────────────────────────────────────
+# ★★★ THE PRECONDITION IS PART OF THIS FILE, NOT PART OF A .lean.  `Exercise/Spec/MeasAdder.lean`'s
+# `measAdder_W` IS the `holds` of the line below -- there is no second copy in Lean that could
+# drift from the program it is a precondition FOR.
+#   W1  2 <= n            wire-distinctness of the interleaved layout; at n = 1 the reverse pass
+#                         degenerates (gidneyMeasFirstRev's CX(2,3)/CX(2,4) leave the 3-wire band)
+#   W2  3·n <= dim        the QUBIT band [0, 3n) fits the device
+#   W3  3·n + n <= dim    the record band [3n, 4n) fits too -- CONTAINMENT of the whole footprint
+#
+# ⚠ `cb` IS NOT A `params` ENTRY AND MUST NOT BECOME ONE.  A program's slot `c[j]` IS record wire
+# `qubits + j`, so the record base this program hands its callee is its OWN declared qubit width,
+# `3·n` -- see the `program[…]` body above, which passes exactly that.  W3 therefore spells the
+# base as `3·n` rather than naming a variable; `Exercise/Spec/MeasAdder.lean`'s `cbOf` is the same
+# expression (`GExpr.mul (GExpr.lit 3) (GExpr.var "n")`), which is what makes `measAdder_W_eq` an
+# `Iff.rfl`.  ★ The old fourth conjunct `3·n <= cb` is GONE: with the base pinned to `3·n` it reads
+# `3n <= 3n`, true at every environment -- it is the unconditional theorem `measAdder_recSep`, not
+# a precondition.
+# `dim` is the RESERVED ambient device width (never a `params` entry); `n` is the `params` line
+# above.  A name that is neither is REFUSED, because an unbound name evaluates to 0.
+spec program:
+  requires  2 ≤ n ∧ 3·n ≤ dim ∧ 3·n + n ≤ dim

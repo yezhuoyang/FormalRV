@@ -1,0 +1,143 @@
+params  d, W, addrBase, ancBase, posBase, posStride, ctlW
+arrays  T
+amps    α
+
+define bit(e, k)           = (e >> k) % 2
+define wordPop(n, x) = Σ m < n . bit(x, m)
+
+define posAt(b, s, m) = b + s * m
+
+define posSeg(b, ss, ps, sl, m) = b + ss * (m // sl) + ps * (m % sl)
+
+define xorLow(0, x, y)   = 0
+define xorLow(k+1, x, y) = xorLow(k, x, y) + 2^k * (bit(x, k) ⊕ bit(y, k))
+
+define anyRowBit(0, off, j)   = 0
+define anyRowBit(k+1, off, j) = max(bit(T[off + k], j), anyRowBit(k, off, j))
+
+define posUsed(rows, off, wd) = Σ j < wd . anyRowBit(rows, off, j)
+
+program lookup[q: ctlW + 1, c: 2^d - 1]:
+  X(ctlW)
+  unaryQROMCoh(d, W, addrBase, ancBase, posBase, posStride, ctlW, 0, 0, 0)
+spec lookup:
+  ∀ y < 2^W . ∀α .
+    requires  1 ≤ d
+          ∧ 1 ≤ W
+          ∧ 1 ≤ posStride
+          ∧ (∀ k < 2^d . T[k] < 2^W)
+          ∧ addrBase + d ≤ ancBase
+          ∧ ancBase + d ≤ posBase
+          ∧ posBase + posStride * W ≤ ctlW
+          ∧ ctlW < dim
+          ∧ 2^d - 1 ≤ dim
+
+    assumes   {{ Σ k < 2^d . α(k) * ( |k⟩_q[addrBase, addrBase + d)
+                                      ⊗ |y⟩_q[posBase, posBase + posStride * W : posStride)
+                                      ⊗ |0⟩_q[ancBase, ancBase + d)
+                                      ⊗ |0⟩_q[ctlW] ) }}
+
+    ensures   {{ Σ k < 2^d . α(k) * ( |k⟩_q[addrBase, addrBase + d)
+                                      ⊗ |xorLow(W, y, T[k])⟩_q[posBase, posBase + posStride * W : posStride)
+                                      ⊗ |0⟩_q[ancBase, ancBase + d)
+                                      ⊗ |1⟩_q[ctlW] ) }}
+
+    outcomes  none
+
+    resource  { toffoli:   2^d - 1,
+                t:         7 * (2^d - 1),
+                clifford:  7 * (2^d - 1) + 1 + (Σ k < 2^d . wordPop(W, T[k])),
+                rot:       0,
+                meas:      2^d - 1,
+                toffdepth: 2^d - 1,
+                ops:       9 * (2^d - 1) + 1 + (Σ k < 2^d . wordPop(W, T[k])),
+                qubits:    2 * d + 1 + posUsed(2^d, 0, W) }
+
+gadget unaryQROMCoh[q: ctlW + 1, c: cb + 2^d - 1](d, W, addrBase, ancBase, posBase, posStride, ctlW, base, tOff, cb):
+  unaryQROMSegCoh(d, W, addrBase, ancBase, posBase, posStride, W, 0, ctlW, base, tOff, cb)
+spec unaryQROMCoh:
+  ∀ y < 2^W . ∀α .
+    requires  1 ≤ d
+          ∧ 1 ≤ W
+          ∧ 1 ≤ posStride
+          ∧ (∀ k < 2^d . T[tOff + base + k] < 2^W)
+          ∧ addrBase + d ≤ ancBase
+          ∧ ancBase + d ≤ posBase
+          ∧ posBase + posStride * W ≤ ctlW
+          ∧ ctlW < dim
+          ∧ cb + 2^d - 1 ≤ dim
+
+    assumes   {{ Σ k < 2^d . α(k) * ( |k⟩_q[addrBase, addrBase + d)
+                                      ⊗ |y⟩_q[posBase, posBase + posStride * W : posStride)
+                                      ⊗ |0⟩_q[ancBase, ancBase + d)
+                                      ⊗ |1⟩_q[ctlW] ) }}
+
+    ensures   {{ Σ k < 2^d . α(k) * ( |k⟩_q[addrBase, addrBase + d)
+                                      ⊗ |xorLow(W, y, T[tOff + base + k])⟩_q[posBase, posBase + posStride * W : posStride)
+                                      ⊗ |0⟩_q[ancBase, ancBase + d)
+                                      ⊗ |1⟩_q[ctlW] ) }}
+
+    outcomes  none
+
+    resource  { toffoli:   2^d - 1,
+                t:         7 * (2^d - 1),
+                clifford:  7 * (2^d - 1) + (Σ k < 2^d . wordPop(W, T[tOff + base + k])),
+                rot:       0,
+                meas:      2^d - 1,
+                toffdepth: 2^d - 1,
+                ops:       9 * (2^d - 1) + (Σ k < 2^d . wordPop(W, T[tOff + base + k])),
+                qubits:    2 * d + 1 + posUsed(2^d, tOff + base, W) }
+
+gadget unaryQROMSegCoh[q: max(ctlW + 1, posBase + posStride * W), c: cb + 2^d - 1](d, W, addrBase, ancBase, posBase, posStride, segLen, segStride, ctlW, base, tOff, cb):
+  if d ≠ 0:
+    CCX(ctlW, addrBase+(d-1), ancBase+(d-1))
+    unaryQROMSegCoh(d-1, W, addrBase, ancBase, posBase, posStride, segLen, segStride, ancBase+(d-1), base+2^(d-1), tOff, cb)
+    CX(ctlW, ancBase+(d-1))
+    unaryQROMSegCoh(d-1, W, addrBase, ancBase, posBase, posStride, segLen, segStride, ancBase+(d-1), base, tOff, cb+2^(d-1)-1)
+    CX(ctlW, ancBase+(d-1))
+    H(ancBase+(d-1))
+    measure ancBase+(d-1) ↦ c[cb+2^d-2]
+    when c[cb+2^d-2]:
+      H(addrBase+(d-1))
+      CX(ctlW, addrBase+(d-1))
+      H(addrBase+(d-1))
+      X(ancBase+(d-1))
+  else:
+    for 0 ≤ j < W:
+      if (T[tOff+base] >> W-1-j) % 2 = 1:
+        CX(ctlW, posBase + segStride * ((W-1-j) // segLen) + posStride * ((W-1-j) % segLen))
+spec unaryQROMSegCoh:
+  ∀ y < 2^W . ∀ u < 2 . ∀α .
+    requires  1 ≤ W
+          ∧ 1 ≤ segLen
+          ∧ 1 ≤ posStride
+          ∧ (∀ k < 2^d . T[tOff + base + k] < 2^W)
+          ∧ (∀ m < W . posSeg(posBase, segStride, posStride, segLen, m) = posAt(posBase, posStride, m))
+          ∧ addrBase + d ≤ ancBase
+          ∧ ancBase + d ≤ posBase
+          ∧ ancBase + d ≤ ctlW
+          ∧ (∀ m < W . ctlW ≠ posAt(posBase, posStride, m))
+          ∧ posBase + posStride * W ≤ dim
+          ∧ ctlW < dim
+          ∧ cb + 2^d - 1 ≤ dim
+
+    assumes   {{ Σ k < 2^d . α(k) * ( |k⟩_q[addrBase, addrBase + d)
+                                      ⊗ |y⟩_q[posBase, posBase + posStride * W : posStride)
+                                      ⊗ |0⟩_q[ancBase, ancBase + d)
+                                      ⊗ |u⟩_q[ctlW] ) }}
+
+    ensures   {{ Σ k < 2^d . α(k) * ( |k⟩_q[addrBase, addrBase + d)
+                                      ⊗ |xorLow(W, y, u * T[tOff + base + k])⟩_q[posBase, posBase + posStride * W : posStride)
+                                      ⊗ |0⟩_q[ancBase, ancBase + d)
+                                      ⊗ |u⟩_q[ctlW] ) }}
+
+    outcomes  none
+
+    resource  { toffoli:   2^d - 1,
+                t:         7 * (2^d - 1),
+                clifford:  7 * (2^d - 1) + (Σ k < 2^d . wordPop(W, T[tOff + base + k])),
+                rot:       0,
+                meas:      2^d - 1,
+                toffdepth: 2^d - 1,
+                ops:       9 * (2^d - 1) + (Σ k < 2^d . wordPop(W, T[tOff + base + k])),
+                qubits:    2 * d + 1 + posUsed(2^d, tOff + base, W) }

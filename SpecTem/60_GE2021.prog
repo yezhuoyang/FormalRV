@@ -1,0 +1,829 @@
+params  bits, cm, N, Ninv, pBase, wBase, accBase, addBase,
+        wExp, wMul, W, w, gSep, pieceLen, addrZone, expWire, recBase,
+        numMults, numWin, numWinMul, tSize, ctrl, cb, nA,
+        ehM, ehL, ehD
+
+arrays  T, Tbar
+
+amps    α
+
+
+define bit(e, k)           = (e >> k) % 2
+define popCount(x, n) = Σ i < n . bit(x, i)
+
+define ceilDiv(x, y) = (x + y - 1)//y
+
+define pieceCount(bits, gSep) = ceilDiv(bits, gSep)
+
+define regWidth(bits, gSep, pieceLen) = pieceCount(bits, gSep)*(2*pieceLen + 1)
+
+define halfLo(w) = w//2
+
+define halfHi(w) = w - w//2
+
+define zoneStride(wExp, wMul) = 2*(wExp + wMul) + 2^halfLo(wExp + wMul) + 2^halfHi(wExp + wMul)
+
+define zoneBase(addrZone, wExp, wMul, k) = addrZone + k*zoneStride(wExp, wMul)
+
+define posWire(posBase, posStride, segLen, segStride, i) = posBase + segStride*(i//segLen) + posStride*(i%segLen)
+
+define copySrc(w, yBase, j, i) = yBase + j*w + i
+
+define copyTgt(addrBase, i) = addrBase + i
+
+define xorBitAt(x, p, v) = x%2^p + 2^p*(bit(x, p) ⊕ v) + 2^(p+1)*(x >> (p+1))
+
+define copyWindow(0, f, w, yBase, j, addrBase)   = f
+define copyWindow(n+1, f, w, yBase, j, addrBase) = xorBitAt(copyWindow(n, f, w, yBase, j, addrBase), copyTgt(addrBase, n), bit(f, copySrc(w, yBase, j, n)))
+
+define ppSpec(k, a, S) = Π j < k . (1 - bit(S, j) + bit(S, j)*bit(a, j))
+
+define rev(x, n) = Σ i < n . bit(x, i)*2^(n - 1 - i)
+
+define bmodAbs(u, n) = if u%n < (n + 1)//2 then u%n else n - u%n
+
+define ehGoodPair(m, l, d, j, k) = bmodAbs(d*j + 2^m*k, 2^(l + m)) ≤ 2^(m - 2)
+
+define ehRootEq(p, d, N) = p*p + N = d*p
+
+define ehFactorHigh(d, N) = (d + isqrt(d*d - 4*N))//2
+
+define ehFactorLow(d, N) = (d - isqrt(d*d - 4*N))//2
+
+define toffRelocAdder(n) = 2*n
+
+define cliffRelocAdder(n) = 4*n
+
+define toffRunwayAdd(bits, gSep, pieceLen) = pieceCount(bits, gSep)*toffRelocAdder(pieceLen)
+
+define cliffRunwayAdd(bits, gSep, pieceLen) = pieceCount(bits, gSep)*cliffRelocAdder(pieceLen)
+
+define toffQROM(d) = 2^d - 1
+
+define measQROM(d) = 2^d - 1
+
+define cliffQROM(d, W, base, tOff) = 7*(2^d - 1) + (Σ a < 2^d . (Σ j < W . bit(T[tOff + base + a], j)))
+
+define toffPP(k) = 2^k - k - 1
+
+define cliffPP(k) = k + 1
+
+define cliffPPRelease(k) = 5*toffPP(k) + k + 1
+
+define measPPRelease(k) = toffPP(k)
+
+define toffPhaseup(w) = toffPP(halfLo(w)) + toffPP(halfHi(w))
+
+define czMasked(kL, kH, tOff) = Σ mL < 2^kL . (Σ mH < 2^kH . bit(Tbar[tOff + mL], mH))
+
+define czUnlookup(W, w, tOff) = Σ i < W . czMasked(halfLo(w), halfHi(w), tOff*(W*2^halfLo(w)) + i*2^halfLo(w))
+
+define cliffUnlookup(W, w, tOff) = 2*W + cliffPP(halfLo(w)) + cliffPP(halfHi(w)) + cliffPPRelease(halfLo(w)) + cliffPPRelease(halfHi(w)) + 3*czUnlookup(W, w, tOff)
+
+define measUnlookup(W, w) = W + measPPRelease(halfLo(w)) + measPPRelease(halfHi(w))
+
+define toffLookupAdd(w, bits, gSep, pieceLen) = toffQROM(w) + toffRunwayAdd(bits, gSep, pieceLen) + toffPhaseup(w)
+
+define cliffLookupAdd(w, W, bits, gSep, pieceLen, tOff) = cliffQROM(w, W, 0, tOff) + cliffRunwayAdd(bits, gSep, pieceLen) + cliffUnlookup(W, w, tOff)
+
+define measLookupAdd(w, W) = measQROM(w) + measUnlookup(W, w)
+
+define toffLaChain(wExp, wMul, bits, gSep, pieceLen, numMults, numWinMul) = 2*numMults*numWinMul*toffLookupAdd(wExp + wMul, bits, gSep, pieceLen)
+
+define measLaChain(wExp, wMul, W, numMults, numWinMul) = 2*numMults*numWinMul*measLookupAdd(wExp + wMul, W)
+
+define cliffLaChain(wExp, wMul, W, bits, gSep, pieceLen, numMults, numWinMul, tSize) = Σ m < numMults . (Σ p < 2 . (Σ k < numWinMul . (2*wExp + 2*wMul + cliffLookupAdd(wExp + wMul, W, bits, gSep, pieceLen, ((2*m + p)*numWinMul + k)*tSize))))
+
+define toffMulAccConst(bits) = bits*toffRelocAdder(bits)
+
+define toffMulInPlace(bits) = 2*toffMulAccConst(bits)
+
+define toffCosetPrep(bits) = toffMulInPlace(bits) + toffRelocAdder(bits)
+
+define cliffCtrlAddConst(bits, cst) = 2*popCount(cst, bits) + cliffRelocAdder(bits)
+
+define cliffMulAccConst(bits, cst) = Σ i < bits . cliffCtrlAddConst(bits, (cst*2^i)%2^bits)
+
+define cliffMulInPlace(bits, cst, cstInv) = cliffMulAccConst(bits, cst) + 3*bits + cliffMulAccConst(bits, (2^bits - cstInv)%2^bits)
+
+define cliffAddConstInto(bits, cst) = 2*popCount(cst, bits) + cliffRelocAdder(bits)
+
+define cliffCosetPrep(bits, cm, N, Ninv, k) = cm + cliffMulInPlace(bits, N, Ninv) + cliffAddConstInto(bits, k)
+
+define ladderLen(wExp, nA, m, i) = m*wExp + i - (m*wExp//nA)*nA
+
+define tSemiRead(wExp, nA, m) = Σ i < wExp . min(max(ladderLen(wExp, nA, m, i) - 1, 0), 1)
+
+define rotSemiRead(wExp, nA, m) = Σ i < wExp . max(ladderLen(wExp, nA, m, i) - 2, 0)
+
+define cliffSemiRead(wExp, nA, m) = 3*wExp + (Σ i < wExp . min(ladderLen(wExp, nA, m, i), 1))
+
+define tIdealRead(wExp, nA, m) = 2*(Σ i < wExp . min(ladderLen(wExp, nA, m, i), 1))
+
+define rotIdealRead(wExp, nA, m) = 2*(Σ i < wExp . max(ladderLen(wExp, nA, m, i) - 1, 0))
+
+define cliffIdealRead(wExp, nA, m) = wExp + 2*(Σ i < wExp . ladderLen(wExp, nA, m, i))
+
+define ge2021Layout(bits, pBase, wBase, accBase, addBase, addrZone, expWire, recBase, ctrl, gSep, pieceLen, wExp, wMul, numMults, numWinMul) = pBase + regWidth(bits, gSep, pieceLen) ≤ wBase ∧ wBase + regWidth(bits, gSep, pieceLen) ≤ addrZone ∧ addrZone + numWinMul*zoneStride(wExp, wMul) ≤ accBase ∧ accBase + bits ≤ addBase ∧ addBase + bits + 1 ≤ expWire ∧ expWire + numMults*wExp ≤ recBase ∧ recBase + numMults*wExp ≤ ctrl ∧ ctrl < dim
+
+program ge2021Ideal[q: dim, c: dim]:
+
+  cosetPrepFromZero(bits, cm, N, Ninv, 1, pBase, accBase, addBase)
+  cosetPrepFromZero(bits, cm, N, Ninv, 0, wBase, accBase, addBase)
+
+  hadamards(expWire, numMults*wExp)
+
+  X(ctrl)
+
+  gModExpIdealLoaded(wExp, wMul, W, bits, gSep, pieceLen, pBase, wBase, addrZone,
+                     expWire, recBase, numMults, numWin, numWinMul,
+                     tSize, ctrl, cb, nA)
+
+  gIdealIQFT(wExp, expWire, numMults, nA)
+
+  gExpAllMeasure(wExp, expWire, recBase, numMults)
+
+  for 0 ≤ i < regWidth(bits, gSep, pieceLen):
+    measure pBase + (numMults%2)*(wBase - pBase) + i ↦ c[i]
+
+spec ge2021Ideal:
+  requires  0 < wExp  ∧  0 < numMults  ∧  0 < nA  ∧  nA%wExp = 0
+            ∧  0 < cm  ∧  cm ≤ bits
+            ∧  N%2 = 1  ∧  N < 2^bits  ∧  N*Ninv%2^bits = 1  ∧  Ninv < 2^bits
+            ∧  tSize = 2^W  ∧  0 < numWinMul
+            ∧  numWinMul*wMul ≥ pieceCount(bits, gSep)*pieceLen
+            ∧  numWinMul = ceilDiv(pieceCount(bits, gSep)*pieceLen, wMul)
+            ∧  2 ≤ ehM  ∧  ehD < 2^ehM
+            ∧  nA = ehL + ehM  ∧  numMults*wExp - nA = ehL
+            ∧  4*N ≤ ehD*ehD
+            ∧  ehRootEq(ehFactorHigh(ehD, N), ehD, N)
+            ∧  ehRootEq(ehFactorLow(ehD, N), ehD, N)
+            ∧  1 < ehFactorLow(ehD, N)
+            ∧  ge2021Layout(bits, pBase, wBase, accBase, addBase, addrZone, expWire,
+                            recBase, ctrl, gSep, pieceLen, wExp, wMul, numMults, numWinMul)
+  assumes   {{ |0⟩_q[0, dim) }}
+  ensures   {{ |0⟩_q[expWire, expWire + numMults*wExp)
+               ⊗ |0⟩_q[addrZone, addrZone + numWinMul*zoneStride(wExp, wMul))
+               ⊗ |0⟩_q[accBase, accBase + bits)
+               ⊗ |0⟩_q[addBase, addBase + bits + 1) }}
+  outcomes  Pr[ ehGoodPair(ehM, ehL, ehD,
+                           c[expWire, expWire + nA),
+                           c[expWire + nA, expWire + numMults*wExp)) ]  ≥  1/8
+  resource  { toffoli: 2*toffCosetPrep(bits)
+                       + toffLaChain(wExp, wMul, bits, gSep, pieceLen, numMults, numWinMul),
+              t: 7*(2*toffCosetPrep(bits)
+                    + toffLaChain(wExp, wMul, bits, gSep, pieceLen, numMults, numWinMul))
+                 + (Σ m < numMults . tIdealRead(wExp, nA, m)),
+              clifford: cliffCosetPrep(bits, cm, N, Ninv, 1)
+                        + cliffCosetPrep(bits, cm, N, Ninv, 0)
+                        + numMults*wExp + 1
+                        + cliffLaChain(wExp, wMul, W, bits, gSep, pieceLen,
+                                       numMults, numWinMul, tSize)
+                        + (Σ m < numMults . cliffIdealRead(wExp, nA, m))
+                        + 2*numMults*wExp,
+              rot: (Σ m < numMults . rotIdealRead(wExp, nA, m)),
+              meas: measLaChain(wExp, wMul, W, numMults, numWinMul)
+                    + numMults*wExp + regWidth(bits, gSep, pieceLen),
+              qubits: 2*regWidth(bits, gSep, pieceLen)
+                      + numWinMul*zoneStride(wExp, wMul)
+                      + 2*bits + 2*numMults*wExp + 2 }
+
+program ge2021Semiclassical[q: dim, c: dim]:
+
+  cosetPrepFromZero(bits, cm, N, Ninv, 1, pBase, accBase, addBase)
+  cosetPrepFromZero(bits, cm, N, Ninv, 0, wBase, accBase, addBase)
+
+  X(ctrl)
+
+  gModExpRwLoaded(wExp, wMul, W, bits, gSep, pieceLen, pBase, wBase, addrZone,
+                  expWire, recBase, numMults, numWin, numWinMul,
+                  tSize, ctrl, cb, nA)
+
+  for 0 ≤ i < regWidth(bits, gSep, pieceLen):
+    measure pBase + (numMults%2)*(wBase - pBase) + i ↦ c[i]
+
+spec ge2021Semiclassical:
+  requires  0 < wExp  ∧  0 < numMults  ∧  0 < nA  ∧  nA%wExp = 0
+            ∧  numMults*wExp - nA ≤ nA
+            ∧  0 < cm  ∧  cm ≤ bits  ∧  bits = w*numWin
+            ∧  N%2 = 1  ∧  N < 2^bits  ∧  N*Ninv%2^bits = 1  ∧  Ninv < 2^bits
+            ∧  tSize = 2^W  ∧  0 < numWinMul
+            ∧  numWinMul*wMul ≥ pieceCount(bits, gSep)*pieceLen
+            ∧  numWinMul = ceilDiv(pieceCount(bits, gSep)*pieceLen, wMul)
+            ∧  ge2021Layout(bits, pBase, wBase, accBase, addBase, addrZone, expWire,
+                            recBase, ctrl, gSep, pieceLen, wExp, wMul, numMults, numWinMul)
+  assumes   {{ |0⟩_q[0, dim) }}
+  ensures   {{ |0⟩_q[expWire, expWire + wExp)
+               ⊗ |0⟩_q[addrZone, addrZone + numWinMul*zoneStride(wExp, wMul))
+               ⊗ |0⟩_q[accBase, accBase + bits)
+               ⊗ |0⟩_q[addBase, addBase + bits + 1) }}
+  outcomes  Pr[ c[0, regWidth(bits, gSep, pieceLen)) = 0 ]  <  1
+  resource  { toffoli: 2*toffCosetPrep(bits)
+                       + toffLaChain(wExp, wMul, bits, gSep, pieceLen, numMults, numWinMul),
+              t: 7*(2*toffCosetPrep(bits)
+                    + toffLaChain(wExp, wMul, bits, gSep, pieceLen, numMults, numWinMul))
+                 + (Σ m < numMults . tSemiRead(wExp, nA, m)),
+              clifford: cliffCosetPrep(bits, cm, N, Ninv, 1)
+                        + cliffCosetPrep(bits, cm, N, Ninv, 0)
+                        + 1 + numMults*wExp
+                        + cliffLaChain(wExp, wMul, W, bits, gSep, pieceLen,
+                                       numMults, numWinMul, tSize)
+                        + (Σ m < numMults . cliffSemiRead(wExp, nA, m)),
+              rot: (Σ m < numMults . rotSemiRead(wExp, nA, m)),
+              meas: measLaChain(wExp, wMul, W, numMults, numWinMul)
+                    + numMults*wExp + regWidth(bits, gSep, pieceLen),
+              qubits: 2*regWidth(bits, gSep, pieceLen)
+                      + numWinMul*zoneStride(wExp, wMul)
+                      + 2*bits + wExp + numMults*wExp + 2 }
+
+gadget gModExpRwLoaded[q: dim, c: dim](wExp, wMul, W, bits, gSep, pieceLen, pBase, wBase,
+                                       addrZone, expWire, recBase, numMults, numWin,
+                                       numWinMul, tSize, ctrl, cb, nA):
+  for 0 ≤ m < numMults:
+    gExpWindowPrep(wExp, expWire, recBase, m)
+    gMultiplicationRwLoaded(wExp, wMul, W, bits, gSep, pieceLen, pBase, wBase,
+                            addrZone, expWire, 0, m, numWin, numWinMul,
+                            tSize, ctrl, cb)
+    gExpWindowRead(wExp, expWire, recBase, m, nA)
+
+gadget cosetPrepFromZero[q: max(regBase + bits, max(accBase + bits, addBase + bits + 1))]
+                        (bits, cm, N, Ninv, k, regBase, accBase, addBase):
+  hadamards(regBase, cm)
+  mulInPlaceConst(bits, N, Ninv, regBase, accBase, addBase)
+  addConstInto(bits, k, regBase, addBase)
+
+spec cosetPrepFromZero:
+  requires  0 < cm  ∧  cm ≤ bits  ∧  k < N  ∧  N%2 = 1
+            ∧  N*Ninv%2^bits = 1  ∧  Ninv < 2^bits  ∧  N < 2^bits
+            ∧  regBase + bits ≤ accBase  ∧  accBase + bits ≤ addBase
+            ∧  addBase + bits + 1 ≤ dim
+  assumes   {{ |0⟩_q[regBase, regBase + bits) ⊗ |0⟩_q[accBase, accBase + bits)
+               ⊗ |0⟩_q[addBase, addBase + bits + 1) }}
+  ensures   {{ Σ j < 2^cm . (1/sqrt(2^cm))
+                 * ( |(k + j*N)%2^bits⟩_q[regBase, regBase + bits)
+                     ⊗ |0⟩_q[accBase, accBase + bits)
+                     ⊗ |0⟩_q[addBase, addBase + bits + 1) ) }}
+  outcomes  none
+  resource  { toffoli: toffCosetPrep(bits),
+              t: 7*toffCosetPrep(bits),
+              clifford: cliffCosetPrep(bits, cm, N, Ninv, k),
+              rot: 0, meas: 0,
+              qubits: 3*bits + 1 }
+
+gadget mulInPlaceConst[q: addBase + bits + 1](bits, cst, cstInv, regBase, accBase, addBase):
+  mulAccConst(bits, cst, regBase, accBase, addBase)
+  accYSwapG(bits, regBase, 1, accBase, 1)
+  mulAccConst(bits, (2^bits - cstInv)%2^bits, regBase, accBase, addBase)
+
+gadget mulAccConst[q: addBase + bits + 1](bits, cst, srcBase, accBase, addBase):
+  for 0 ≤ i < bits:
+    ctrlAddConst(bits, (cst*2^i)%2^bits, srcBase + i, accBase, addBase)
+
+gadget ctrlAddConst[q: addBase + bits + 1](bits, cst, ctrlIdx, accBase, addBase):
+  cPrepMasked(ctrlIdx, addBase, cst, bits)
+  relocAdder(bits, accBase, addBase)
+  cPrepMasked(ctrlIdx, addBase, cst, bits)
+
+gadget addConstInto[q: addBase + bits + 1](bits, cst, accBase, addBase):
+  cPrepConst(addBase, cst, bits)
+  relocAdder(bits, accBase, addBase)
+  cPrepConst(addBase, cst, bits)
+
+gadget cPrepMasked[q: addBase + n](ctrlIdx, addBase, cst, n):
+  for 0 ≤ i < n:
+    if (cst >> i) % 2 = 1:
+      CX(ctrlIdx, addBase + i)
+
+gadget cPrepConst[q: addBase + n](addBase, cst, n):
+  for 0 ≤ i < n:
+    if (cst >> i) % 2 = 1:
+      X(addBase + i)
+
+gadget cxCascade[q: max(cBase + cStride*n, tBase + tStride*n)](n, cStride, cBase, tStride, tBase):
+  for 0 ≤ i < n:
+    CX(cBase + cStride*i, tBase + tStride*i)
+
+gadget accYSwapG[q: max(aBase + aStride*bits, yBase + yStride*bits)]
+                (bits, aBase, aStride, yBase, yStride):
+  cxCascade(bits, aStride, aBase, yStride, yBase)
+  cxCascade(bits, yStride, yBase, aStride, aBase)
+  cxCascade(bits, aStride, aBase, yStride, yBase)
+
+gadget relocAdder[q: addBase + n + 1](n, accBase, addBase):
+  relocMajChain(n, accBase, addBase)
+  relocUmaChainRev(n, accBase, addBase)
+
+gadget relocMajChain[q: addBase + n + 1](n, accBase, addBase):
+  for 0 ≤ k < n:
+    if k = 0:
+      cuccaroMAJ(addBase + n, accBase, addBase)
+    else:
+      cuccaroMAJ(addBase + k - 1, accBase + k, addBase + k)
+
+gadget relocUmaChainRev[q: addBase + n + 1](n, accBase, addBase):
+  for 0 ≤ k < n:
+    if n - 1 - k = 0:
+      cuccaroUMA(addBase + n, accBase, addBase)
+    else:
+      cuccaroUMA(addBase + n - 2 - k, accBase + n - 1 - k, addBase + n - 1 - k)
+
+gadget cuccaroMAJ[q: max(a, max(b, cin)) + 1](a, b, cin):
+  CX(cin, b)
+  CX(cin, a)
+  CCX(a, b, cin)
+
+gadget cuccaroUMA[q: max(a, max(b, cin)) + 1](a, b, cin):
+  CCX(a, b, cin)
+  CX(cin, a)
+  CX(a, b)
+
+spec mulInPlaceConst:
+  ∀ x < 2^bits .
+    requires  0 < bits  ∧  cst*cstInv%2^bits = 1  ∧  cstInv < 2^bits  ∧  cst < 2^bits
+              ∧  regBase + bits ≤ accBase  ∧  accBase + bits ≤ addBase
+              ∧  addBase + bits + 1 ≤ dim
+    assumes   {{ |x⟩_q[regBase, regBase + bits) ⊗ |0⟩_q[accBase, accBase + bits)
+                 ⊗ |0⟩_q[addBase, addBase + bits + 1) }}
+    ensures   {{ |cst*x%2^bits⟩_q[regBase, regBase + bits)
+                 ⊗ |0⟩_q[accBase, accBase + bits)
+                 ⊗ |0⟩_q[addBase, addBase + bits + 1) }}
+    outcomes  none
+    resource  { toffoli: toffMulInPlace(bits),
+                t: 7*toffMulInPlace(bits),
+                clifford: cliffMulInPlace(bits, cst, cstInv),
+                rot: 0, meas: 0,
+                qubits: 3*bits + 1 }
+
+gadget hadamards[q: base + n](base, n):
+  for 0 ≤ i < n:
+    H(base + i)
+
+spec hadamards:
+  requires  0 < n  ∧  base + n ≤ dim
+  assumes   {{ |0⟩_q[base, base + n) }}
+  ensures   {{ Σ e < 2^n . (1/sqrt(2^n)) * |e⟩_q[base, base + n) }}
+  outcomes  none
+  resource  { toffoli: 0, t: 0, clifford: n, rot: 0, meas: 0,
+              depth: 1, width: n, ops: n,
+              qubits: n }
+
+gadget holdCtrl[q: ctrl + 1](ctrl):
+  X(ctrl)
+
+spec holdCtrl:
+  requires  ctrl < dim
+  assumes   {{ |0⟩_q[ctrl] }}
+  ensures   {{ |1⟩_q[ctrl] }}
+  outcomes  none
+  resource  { toffoli: 0, t: 0, clifford: 1, rot: 0, meas: 0,
+              depth: 1, width: 1, ops: 1,
+              qubits: 1 }
+
+gadget gModExpIdealLoaded[q: dim, c: dim](wExp, wMul, W, bits, gSep, pieceLen, pBase, wBase,
+                                          addrZone, expWire, recBase, numMults, numWin,
+                                          numWinMul, tSize, ctrl, cb, nA):
+  for 0 ≤ m < numMults:
+    gMultiplicationRwLoaded(wExp, wMul, W, bits, gSep, pieceLen, pBase, wBase,
+                            addrZone, expWire, m, m, numWin, numWinMul,
+                            tSize, ctrl, cb)
+
+spec gModExpIdealLoaded:
+  requires  0 < numMults  ∧  0 < numWinMul  ∧  0 < wExp  ∧  0 < wMul
+            ∧  numWinMul = ceilDiv(pieceCount(bits, gSep)*pieceLen, wMul)
+            ∧  pBase + regWidth(bits, gSep, pieceLen) ≤ wBase
+            ∧  wBase + regWidth(bits, gSep, pieceLen) ≤ addrZone
+            ∧  addrZone + numWinMul*zoneStride(wExp, wMul) ≤ expWire
+            ∧  expWire + numMults*wExp ≤ ctrl  ∧  ctrl < dim
+  assumes   {{ |1⟩_q[pBase, pBase + regWidth(bits, gSep, pieceLen))
+               ⊗ |0⟩_q[addrZone, addrZone + numWinMul*zoneStride(wExp, wMul))
+               ⊗ |0⟩_q[expWire, expWire + numMults*wExp)
+               ⊗ |1⟩_q[ctrl] }}
+  ensures   {{ |0⟩_q[expWire, expWire + numMults*wExp)
+               ⊗ |0⟩_q[addrZone, addrZone + numWinMul*zoneStride(wExp, wMul)) }}
+  outcomes  none
+  resource  { toffoli: toffLaChain(wExp, wMul, bits, gSep, pieceLen, numMults, numWinMul),
+              t: 7*toffLaChain(wExp, wMul, bits, gSep, pieceLen, numMults, numWinMul),
+              clifford: cliffLaChain(wExp, wMul, W, bits, gSep, pieceLen,
+                                     numMults, numWinMul, tSize),
+              rot: 0,
+              meas: measLaChain(wExp, wMul, W, numMults, numWinMul) }
+
+gadget gMultiplicationRwLoaded[q: dim, c: dim](wExp, wMul, W, bits, gSep, pieceLen, pBase,
+                                               wBase, addrZone, eBase, eWin, m, numWin,
+                                               numWinMul, tSize, ctrl, cb):
+  gMultiplyAddRwLoaded(wExp, wMul, W, bits, gSep, pieceLen, pBase, wBase, addrZone,
+                       eBase, eWin, m, 0, numWin, numWinMul, tSize, ctrl, cb)
+  gMultiplyAddRwLoaded(wExp, wMul, W, bits, gSep, pieceLen, pBase, wBase, addrZone,
+                       eBase, eWin, m, 1, numWin, numWinMul, tSize, ctrl, cb)
+
+gadget gMultiplyAddRwLoaded[q: dim, c: dim](wExp, wMul, W, bits, gSep, pieceLen, pBase,
+                                            wBase, addrZone, eBase, eWin, m, pass, numWin,
+                                            numWinMul, tSize, ctrl, cb):
+  for 0 ≤ k < numWinMul:
+    gLaRwAtLoaded(wExp, wMul, W, bits, gSep, pieceLen,
+                  pBase + ((m + pass)%2)*(wBase - pBase),
+                  pBase + ((m + pass + 1)%2)*(wBase - pBase),
+                  addrZone, eBase, eWin, m, k, ctrl,
+                  ((2*m + pass)*numWinMul + k)*tSize,
+                  cb)
+
+spec gMultiplyAddRwLoaded:
+  requires  0 < numWinMul  ∧  0 < wMul  ∧  0 < wExp  ∧  pass < 2
+            ∧  numWinMul = ceilDiv(pieceCount(bits, gSep)*pieceLen, wMul)
+            ∧  pBase + regWidth(bits, gSep, pieceLen) ≤ wBase
+            ∧  wBase + regWidth(bits, gSep, pieceLen) ≤ addrZone
+            ∧  addrZone + numWinMul*zoneStride(wExp, wMul) ≤ eBase
+            ∧  eBase + (eWin + 1)*wExp ≤ ctrl  ∧  ctrl < dim
+  assumes   {{ |0⟩_q[addrZone, addrZone + numWinMul*zoneStride(wExp, wMul))
+               ⊗ |0⟩_q[eBase + eWin*wExp, eBase + (eWin + 1)*wExp)
+               ⊗ |1⟩_q[ctrl] }}
+  ensures   {{ |0⟩_q[eBase + eWin*wExp, eBase + (eWin + 1)*wExp)
+               ⊗ |0⟩_q[addrZone, addrZone + numWinMul*zoneStride(wExp, wMul)) }}
+  outcomes  none
+  resource  { toffoli: numWinMul*toffLookupAdd(wExp + wMul, bits, gSep, pieceLen),
+              t: 7*numWinMul*toffLookupAdd(wExp + wMul, bits, gSep, pieceLen),
+              clifford: (Σ k < numWinMul .
+                          (2*wExp + 2*wMul
+                           + cliffLookupAdd(wExp + wMul, W, bits, gSep, pieceLen,
+                                            ((2*m + pass)*numWinMul + k)*tSize))),
+              rot: 0,
+              meas: numWinMul*measLookupAdd(wExp + wMul, W) }
+
+gadget gLaRwAtLoaded[q: dim, c: dim](wExp, wMul, W, bits, gSep, pieceLen, srcBase, tgtBase,
+                                     addrZone, eBase, eWin, m, k, ctrl, tOff, cb):
+  copyWindowTo(wExp, eBase,   eWin, zoneBase(addrZone, wExp, wMul, k))
+  copyWindowTo(wMul, srcBase, k,    zoneBase(addrZone, wExp, wMul, k) + wExp)
+  gLaRunwayAt(wExp + wMul, W, bits, gSep, pieceLen,
+              zoneBase(addrZone, wExp, wMul, k),
+              zoneBase(addrZone, wExp, wMul, k) + (wExp + wMul),
+              zoneBase(addrZone, wExp, wMul, k) + 2*(wExp + wMul),
+              zoneBase(addrZone, wExp, wMul, k) + 2*(wExp + wMul) + 2^halfLo(wExp + wMul),
+              tgtBase, ctrl, tOff, cb)
+  copyWindowTo(wMul, srcBase, k,    zoneBase(addrZone, wExp, wMul, k) + wExp)
+  copyWindowTo(wExp, eBase,   eWin, zoneBase(addrZone, wExp, wMul, k))
+
+spec gLaRwAtLoaded:
+  ∀ e < 2^wExp .
+    requires  0 < wExp  ∧  0 < wMul
+              ∧  (∀ i < wMul . ∀ j < wMul .
+                    srcBase + k*wMul + i ≠ zoneBase(addrZone, wExp, wMul, k) + wExp + j)
+              ∧  zoneBase(addrZone, wExp, wMul, k) + zoneStride(wExp, wMul)
+                   ≤ eBase + eWin*wExp
+              ∧  eBase + (eWin + 1)*wExp ≤ ctrl
+              ∧  tgtBase + regWidth(bits, gSep, pieceLen) ≤ addrZone
+              ∧  srcBase + regWidth(bits, gSep, pieceLen) ≤ addrZone
+              ∧  zoneBase(addrZone, wExp, wMul, k) + zoneStride(wExp, wMul) ≤ ctrl
+              ∧  ctrl < dim
+    assumes   {{ |0⟩_q[zoneBase(addrZone, wExp, wMul, k),
+                       zoneBase(addrZone, wExp, wMul, k) + zoneStride(wExp, wMul))
+                 ⊗ |e⟩_q[eBase + eWin*wExp, eBase + (eWin + 1)*wExp)
+                 ⊗ |1⟩_q[ctrl] }}
+    ensures   {{ |e⟩_q[eBase + eWin*wExp, eBase + (eWin + 1)*wExp)
+                 ⊗ |0⟩_q[zoneBase(addrZone, wExp, wMul, k),
+                          zoneBase(addrZone, wExp, wMul, k) + zoneStride(wExp, wMul)) }}
+    outcomes  none
+    resource  { toffoli: toffLookupAdd(wExp + wMul, bits, gSep, pieceLen),
+                t: 7*toffLookupAdd(wExp + wMul, bits, gSep, pieceLen),
+                clifford: 2*wExp + 2*wMul
+                          + cliffLookupAdd(wExp + wMul, W, bits, gSep, pieceLen, tOff),
+                rot: 0,
+                meas: measLookupAdd(wExp + wMul, W) }
+
+gadget copyWindowTo[q: max(copySrc(w, yBase, j, w), copyTgt(addrBase, w))]
+                   (w, yBase, j, addrBase):
+  for 0 ≤ i < w:
+    CX(copySrc(w, yBase, j, i), copyTgt(addrBase, i))
+
+spec copyWindowTo:
+  ∀ f < 2^dim .
+    requires  0 < w
+              ∧  (∀ i < w . ∀ i2 < w . copySrc(w, yBase, j, i) ≠ copyTgt(addrBase, i2))
+              ∧  copySrc(w, yBase, j, w) ≤ dim  ∧  copyTgt(addrBase, w) ≤ dim
+    assumes   {{ |f⟩_q[0, dim) }}
+    ensures   {{ |copyWindow(w, f, w, yBase, j, addrBase)⟩_q[0, dim) }}
+    outcomes  none
+    resource  { toffoli: 0, t: 0, clifford: w, rot: 0, meas: 0,
+                depth: 1, width: w, ops: w }
+
+gadget gLaRunwayAt[q: dim, c: dim](w, W, bits, gSep, pieceLen, addrBase, ancBase, ppLow,
+                                   ppHigh, runBase, ctrl, tOff, cb):
+
+  unaryQROMSegCoh(w, W, addrBase, ancBase,
+                  runBase + pieceCount(bits, gSep)*pieceLen, 1, gSep, pieceLen + 1,
+                  ctrl, 0, tOff, cb)
+  gRunwayAdd(bits, gSep, pieceLen, runBase)
+  ge2021Unlookup(W, runBase + pieceCount(bits, gSep)*pieceLen, 1, gSep, pieceLen + 1,
+                 w, addrBase, ppLow, ppHigh, tOff)
+
+spec gLaRunwayAt:
+  ∀ a < 2^w .
+    requires  0 < gSep  ∧  0 < pieceLen  ∧  0 < w  ∧  0 < W
+              ∧  gSep ≤ pieceLen  ∧  W ≤ gSep*pieceCount(bits, gSep)
+              ∧  runBase + regWidth(bits, gSep, pieceLen) ≤ addrBase
+              ∧  addrBase + w ≤ ancBase  ∧  ancBase + w ≤ ppLow
+              ∧  ppLow + 2^halfLo(w) ≤ ppHigh
+              ∧  ppHigh + 2^halfHi(w) ≤ ctrl  ∧  ctrl < dim
+    assumes   {{ |a⟩_q[addrBase, addrBase + w)
+                 ⊗ |0⟩_q[ancBase, ancBase + w)
+                 ⊗ |0⟩_q[ppLow, ppLow + 2^halfLo(w))
+                 ⊗ |0⟩_q[ppHigh, ppHigh + 2^halfHi(w))
+                 ⊗ |0⟩_q[runBase + pieceCount(bits, gSep)*pieceLen,
+                          runBase + regWidth(bits, gSep, pieceLen))
+                 ⊗ |1⟩_q[ctrl] }}
+    ensures   {{ |a⟩_q[addrBase, addrBase + w)
+                 ⊗ |0⟩_q[ancBase, ancBase + w)
+                 ⊗ |0⟩_q[ppLow, ppLow + 2^halfLo(w))
+                 ⊗ |0⟩_q[ppHigh, ppHigh + 2^halfHi(w))
+                 ⊗ |0⟩_q[runBase + pieceCount(bits, gSep)*pieceLen,
+                          runBase + regWidth(bits, gSep, pieceLen)) }}
+    outcomes  none
+    resource  { toffoli: toffLookupAdd(w, bits, gSep, pieceLen),
+                t: 7*toffLookupAdd(w, bits, gSep, pieceLen),
+                clifford: cliffLookupAdd(w, W, bits, gSep, pieceLen, tOff),
+                rot: 0,
+                meas: measLookupAdd(w, W) }
+
+gadget gRunwayAdd[q: runBase + regWidth(bits, gSep, pieceLen)](bits, gSep, pieceLen, runBase):
+  for 0 ≤ p < pieceCount(bits, gSep):
+    relocAdder(pieceLen,
+               runBase + p*pieceLen,
+               runBase + pieceCount(bits, gSep)*pieceLen + p*(pieceLen + 1))
+
+spec gRunwayAdd:
+  ∀ p < pieceCount(bits, gSep) . ∀ x < 2^pieceLen . ∀ y < 2^pieceLen .
+    requires  0 < gSep  ∧  0 < bits  ∧  0 < pieceLen
+              ∧  runBase + regWidth(bits, gSep, pieceLen) ≤ dim
+    assumes   {{ |0⟩_q[runBase + pieceCount(bits, gSep)*pieceLen + pieceLen,
+                       runBase + regWidth(bits, gSep, pieceLen) : pieceLen + 1)
+                 ⊗ |x⟩_q[runBase + p*pieceLen, runBase + (p+1)*pieceLen)
+                 ⊗ |y⟩_q[runBase + pieceCount(bits, gSep)*pieceLen + p*(pieceLen+1),
+                          runBase + pieceCount(bits, gSep)*pieceLen + p*(pieceLen+1)
+                            + pieceLen) }}
+    ensures   {{ |(x + y)%2^pieceLen⟩_q[runBase + p*pieceLen, runBase + (p+1)*pieceLen)
+                 ⊗ |0⟩_q[runBase + pieceCount(bits, gSep)*pieceLen + pieceLen,
+                          runBase + regWidth(bits, gSep, pieceLen) : pieceLen + 1) }}
+    outcomes  none
+    resource  { toffoli: toffRunwayAdd(bits, gSep, pieceLen),
+                t: 7*toffRunwayAdd(bits, gSep, pieceLen),
+                clifford: cliffRunwayAdd(bits, gSep, pieceLen),
+                rot: 0, meas: 0,
+                qubits: regWidth(bits, gSep, pieceLen) }
+
+gadget unaryQROMSegCoh[q: dim, c: dim](d, W, addrBase, ancBase, posBase, posStride,
+                                       segLen, segStride, ctrl, base, tOff, cb):
+  if d ≠ 0:
+    CCX(ctrl, addrBase + d - 1, ancBase + d - 1)
+    unaryQROMSegCoh(d - 1, W, addrBase, ancBase, posBase, posStride, segLen, segStride,
+                    ancBase + d - 1, base + 2^(d-1), tOff, cb)
+    CX(ctrl, ancBase + d - 1)
+    unaryQROMSegCoh(d - 1, W, addrBase, ancBase, posBase, posStride, segLen, segStride,
+                    ancBase + d - 1, base, tOff, cb + 2^(d-1) - 1)
+    CX(ctrl, ancBase + d - 1)
+
+    H(ancBase + d - 1)
+    measure ancBase + d - 1 ↦ c[cb + 2^d - 2]
+    when c[cb + 2^d - 2]:
+      H(addrBase + d - 1)
+      CX(ctrl, addrBase + d - 1)
+      H(addrBase + d - 1)
+      X(ancBase + d - 1)
+  else:
+    for 0 ≤ j < W:
+      if (T[tOff + base] >> W - 1 - j) % 2 = 1:
+        CX(ctrl, posWire(posBase, posStride, segLen, segStride, W - 1 - j))
+
+spec unaryQROMSegCoh:
+  ∀ a < 2^d .
+    requires  0 < d  ∧  0 < W  ∧  0 < segLen  ∧  0 < posStride
+              ∧  addrBase + d ≤ ancBase  ∧  ancBase + d ≤ ctrl  ∧  ctrl < dim
+              ∧  (∀ u < W . ∀ v < W . u ≠ v →
+                    posWire(posBase, posStride, segLen, segStride, u)
+                      ≠ posWire(posBase, posStride, segLen, segStride, v))
+              ∧  (∀ u < W . posWire(posBase, posStride, segLen, segStride, u) < dim)
+              ∧  (∀ u < W . posWire(posBase, posStride, segLen, segStride, u) ≠ ctrl)
+              ∧  (∀ u < W . ∀ j < d .
+                    posWire(posBase, posStride, segLen, segStride, u) ≠ addrBase + j)
+              ∧  (∀ u < W . ∀ j < d .
+                    posWire(posBase, posStride, segLen, segStride, u) ≠ ancBase + j)
+    assumes   {{ |a⟩_q[addrBase, addrBase + d) ⊗ |0⟩_q[ancBase, ancBase + d)
+                 ⊗ |1⟩_q[ctrl] }}
+    ensures   {{ |a⟩_q[addrBase, addrBase + d) ⊗ |0⟩_q[ancBase, ancBase + d) }}
+    outcomes  none
+    resource  { toffoli: toffQROM(d),
+                t: 7*toffQROM(d),
+                clifford: cliffQROM(d, W, base, tOff),
+                rot: 0,
+                meas: measQROM(d) }
+
+gadget ge2021Unlookup[q: dim, c: dim](W, posBase, posStride, segLen, segStride,
+                                      w, addrBase, ppLow, ppHigh, tOff):
+
+  for 0 ≤ i < W:
+    H(posWire(posBase, posStride, segLen, segStride, i))
+    measure posWire(posBase, posStride, segLen, segStride, i)
+ ↦ c[posWire(posBase, posStride, segLen, segStride, i)]
+
+  powerProduct(halfLo(w), addrBase,             ppLow)
+  powerProduct(halfHi(w), addrBase + halfLo(w), ppHigh)
+
+  for 0 ≤ i < W:
+    when c[posWire(posBase, posStride, segLen, segStride, i)]:
+      maskedPhaseFlips(halfLo(w), halfHi(w), ppLow, ppHigh,
+                       tOff*(W*2^halfLo(w)) + i*2^halfLo(w))
+
+  powerProductRelease(halfLo(w), addrBase,             ppLow)
+  powerProductRelease(halfHi(w), addrBase + halfLo(w), ppHigh)
+
+  for 0 ≤ i < W:
+    when c[posWire(posBase, posStride, segLen, segStride, i)]:
+      X(posWire(posBase, posStride, segLen, segStride, i))
+
+gadget powerProduct[q: ppBase + 2^k](k, addrBase, ppBase):
+  X(ppBase)
+  CX(addrBase, ppBase + 1)
+  for 1 ≤ i < k:
+    CX(addrBase + i, ppBase + 2^i)
+    for 1 ≤ S < 2^i:
+      CCX(ppBase + S, addrBase + i, ppBase + S + 2^i)
+
+gadget powerProductRelease[q: ppBase + 2^k](k, addrBase, ppBase):
+  for 0 ≤ i < k:
+    for 1 ≤ S < 2^(k - 1 - i):
+      H(ppBase + S + 2^(k - 1 - i))
+      measure ppBase + S + 2^(k - 1 - i) ↦ c[ppBase + S + 2^(k - 1 - i)]
+      when c[ppBase + S + 2^(k - 1 - i)]:
+        CZ(ppBase + S, addrBase + k - 1 - i)
+        X(ppBase + S + 2^(k - 1 - i))
+  for 0 ≤ i < k:
+    CX(addrBase + i, ppBase + 2^i)
+  X(ppBase)
+
+gadget maskedPhaseFlips[q: max(ppLow + 2^kL, ppHigh + 2^kH)](kL, kH, ppLow, ppHigh, tOff):
+  for 0 ≤ mL < 2^kL:
+    for 0 ≤ mH < 2^kH:
+      if (Tbar[tOff + mL] >> mH) % 2 = 1:
+        CZ(ppLow + mL, ppHigh + mH)
+
+spec ge2021Unlookup:
+  ∀ a < 2^w . ∀ i < W .
+    requires  0 < W  ∧  0 < w  ∧  0 < segLen  ∧  0 < posStride
+              ∧  (∀ u < W . ∀ v < W . u ≠ v →
+                    posWire(posBase, posStride, segLen, segStride, u)
+                      ≠ posWire(posBase, posStride, segLen, segStride, v))
+              ∧  (∀ u < W . ∀ S < 2^halfLo(w) .
+                    posWire(posBase, posStride, segLen, segStride, u) ≠ ppLow + S)
+              ∧  (∀ u < W . ∀ S < 2^halfHi(w) .
+                    posWire(posBase, posStride, segLen, segStride, u) ≠ ppHigh + S)
+              ∧  (∀ u < W . ∀ j < w .
+                    posWire(posBase, posStride, segLen, segStride, u) ≠ addrBase + j)
+              ∧  (∀ u < W . posWire(posBase, posStride, segLen, segStride, u) < dim)
+              ∧  addrBase + w ≤ ppLow  ∧  ppLow + 2^halfLo(w) ≤ ppHigh
+              ∧  ppHigh + 2^halfHi(w) ≤ dim
+    assumes   {{ |a⟩_q[addrBase, addrBase + w)
+                 ⊗ |bit(T[tOff + a], i)⟩_q[posWire(posBase, posStride, segLen, segStride, i)]
+                 ⊗ |0⟩_q[ppLow, ppLow + 2^halfLo(w))
+                 ⊗ |0⟩_q[ppHigh, ppHigh + 2^halfHi(w)) }}
+    ensures   {{ |a⟩_q[addrBase, addrBase + w)
+                 ⊗ |0⟩_q[posWire(posBase, posStride, segLen, segStride, i)]
+                 ⊗ |0⟩_q[ppLow, ppLow + 2^halfLo(w))
+                 ⊗ |0⟩_q[ppHigh, ppHigh + 2^halfHi(w)) }}
+    outcomes  Pr[ c[posWire(posBase, posStride, segLen, segStride, i)] = 1 ]  =  1/2
+    resource  { toffoli: toffPhaseup(w),
+                t: 7*toffPhaseup(w),
+                clifford: cliffUnlookup(W, w, tOff),
+                rot: 0,
+                meas: measUnlookup(W, w) }
+
+spec powerProduct:
+  ∀ a < 2^k . ∀ S < 2^k .
+    requires  0 < k  ∧  addrBase + k ≤ ppBase  ∧  ppBase + 2^k ≤ dim
+    assumes   {{ |a⟩_q[addrBase, addrBase + k) ⊗ |0⟩_q[ppBase, ppBase + 2^k) }}
+    ensures   {{ |ppSpec(k, a, S)⟩_q[ppBase + S] }}
+    outcomes  none
+    resource  { toffoli: toffPP(k),
+                t: 7*toffPP(k),
+                clifford: cliffPP(k),
+                rot: 0, meas: 0 }
+
+spec maskedPhaseFlips:
+  ∀ u < 2^(2^kL) . ∀ v < 2^(2^kH) .
+    requires  0 < kL  ∧  0 < kH  ∧  ppLow + 2^kL ≤ ppHigh  ∧  ppHigh + 2^kH ≤ dim
+    assumes   {{ |u⟩_q[ppLow, ppLow + 2^kL) ⊗ |v⟩_q[ppHigh, ppHigh + 2^kH) }}
+    ensures   {{ (-1)^(Σ mL < 2^kL . (Σ mH < 2^kH .
+                        bit(Tbar[tOff + mL], mH)*bit(u, mL)*bit(v, mH)))
+                 * ( |u⟩_q[ppLow, ppLow + 2^kL) ⊗ |v⟩_q[ppHigh, ppHigh + 2^kH) ) }}
+    outcomes  none
+    resource  { toffoli: 0, t: 0,
+                clifford: 3*czMasked(kL, kH, tOff),
+                rot: 0, meas: 0 }
+
+gadget gIdealIQFT[q: expWire + numMults*wExp](wExp, expWire, numMults, nA):
+  for 0 ≤ m < numMults:
+    gIdealIQFTRead(wExp, expWire, m, nA)
+
+gadget gIdealIQFTRead[q: expWire + (m + 1)*wExp](wExp, expWire, m, nA):
+  for 0 ≤ i < wExp:
+    for (m*wExp//nA)*nA ≤ u < m*wExp + i:
+      ctrl expWire + u:
+        Rz(expWire + m*wExp + i, m*wExp + i - u)
+    H(expWire + m*wExp + i)
+
+spec gIdealIQFT:
+  ∀ e < 2^(numMults*wExp) .
+    requires  0 < nA  ∧  0 < wExp  ∧  0 < numMults*wExp - nA
+              ∧  nA%wExp = 0  ∧  numMults*wExp - nA ≤ nA
+              ∧  expWire + numMults*wExp ≤ dim
+    assumes   {{ |e⟩_q[expWire, expWire + numMults*wExp) }}
+    ensures   {{ Σ a < 2^nA . Σ b < 2^(numMults*wExp - nA) .
+                   ( (1/sqrt(2^(numMults*wExp)))
+                     * ω(-rev(e%2^nA, nA)*a, 2^nA)
+                     * ω(-rev(e//2^nA, numMults*wExp - nA)*b, 2^(numMults*wExp - nA)) )
+                   * ( |a⟩_q[expWire, expWire + nA)
+                       ⊗ |b⟩_q[expWire + nA, expWire + numMults*wExp) ) }}
+    outcomes  none
+    resource  { toffoli: 0,
+                t: (Σ m < numMults . tIdealRead(wExp, nA, m)),
+                clifford: (Σ m < numMults . cliffIdealRead(wExp, nA, m)),
+                rot: (Σ m < numMults . rotIdealRead(wExp, nA, m)),
+                meas: 0,
+                qubits: numMults*wExp }
+
+gadget gExpAllMeasure[q: recBase + numMults*wExp, c: expWire + numMults*wExp]
+                     (wExp, expWire, recBase, numMults):
+  for 0 ≤ g < numMults*wExp:
+    measure expWire + g ↦ c[expWire + g]
+    when c[expWire + g]:
+      CX(expWire + g, recBase + g)
+      X(expWire + g)
+
+spec gExpAllMeasure:
+  ∀ e < 2^(numMults*wExp) .
+    requires  0 < numMults*wExp
+              ∧  expWire + numMults*wExp ≤ recBase
+              ∧  recBase + numMults*wExp ≤ dim
+    assumes   {{ |e⟩_q[expWire, expWire + numMults*wExp)
+                 ⊗ |0⟩_q[recBase, recBase + numMults*wExp) }}
+    ensures   {{ |0⟩_q[expWire, expWire + numMults*wExp)
+                 ⊗ |e⟩_q[recBase, recBase + numMults*wExp) }}
+    outcomes  Pr[ c[expWire, expWire + numMults*wExp) = e ]  =  1
+    resource  { toffoli: 0, t: 0,
+                clifford: 2*numMults*wExp,
+                rot: 0,
+                meas: numMults*wExp,
+                ops: 3*numMults*wExp }
+
+gadget readout[q: wBase + regWidth(bits, gSep, pieceLen),
+               c: regWidth(bits, gSep, pieceLen)](bits, gSep, pieceLen, pBase, wBase, numMults):
+  for 0 ≤ i < regWidth(bits, gSep, pieceLen):
+    measure pBase + (numMults%2)*(wBase - pBase) + i ↦ c[i]
+
+spec readout:
+  ∀ u < 2^regWidth(bits, gSep, pieceLen) .
+    requires  0 < regWidth(bits, gSep, pieceLen)
+              ∧  pBase + regWidth(bits, gSep, pieceLen) ≤ wBase
+              ∧  wBase + regWidth(bits, gSep, pieceLen) ≤ dim
+    assumes   {{ |u⟩_q[pBase + (numMults%2)*(wBase - pBase),
+                       pBase + (numMults%2)*(wBase - pBase)
+                         + regWidth(bits, gSep, pieceLen)) }}
+    ensures   {{ |u⟩_q[pBase + (numMults%2)*(wBase - pBase),
+                       pBase + (numMults%2)*(wBase - pBase)
+                         + regWidth(bits, gSep, pieceLen)) }}
+    outcomes  Pr[ c[0, regWidth(bits, gSep, pieceLen)) = u ]  =  1
+    resource  { toffoli: 0, t: 0, clifford: 0, rot: 0,
+                meas: regWidth(bits, gSep, pieceLen),
+                depth: 1,
+                width: regWidth(bits, gSep, pieceLen),
+                ops: regWidth(bits, gSep, pieceLen),
+                qubits: regWidth(bits, gSep, pieceLen) }
+
+gadget gExpWindowPrep[q: expWire + wExp](wExp, expWire, recBase, m):
+  for 0 ≤ i < wExp:
+    H(expWire + i)
+
+gadget gExpWindowRead[q: recBase + (m + 1)*wExp, c: recBase + (m + 1)*wExp]
+                     (wExp, expWire, recBase, m, nA):
+  for 0 ≤ i < wExp:
+    for (m*wExp//nA)*nA ≤ u < m*wExp + i:
+      when c[recBase + u]:
+        Rz(expWire + i, m*wExp + i - u)
+    H(expWire + i)
+    measure expWire + i ↦ c[expWire + i]
+    when c[expWire + i]:
+      CX(expWire + i, recBase + m*wExp + i)
+      X(expWire + i)
+
+spec gExpWindowRead:
+  ∀α .
+    requires  0 < wExp  ∧  0 < nA  ∧  nA%wExp = 0
+              ∧  expWire + wExp ≤ recBase
+              ∧  recBase + (m + 1)*wExp ≤ dim
+              ∧  (∀ i < wExp . ∀ u < m*wExp + i .
+                    (m*wExp//nA)*nA ≤ u  →  u//nA = (m*wExp + i)//nA)
+    assumes   {{ Σ e < 2^wExp . α(e) * |e⟩_q[expWire, expWire + wExp) }}
+    ensures   {{ |0⟩_q[expWire, expWire + wExp) }}
+    outcomes  none
+    resource  { toffoli: 0,
+                t: tSemiRead(wExp, nA, m),
+                clifford: cliffSemiRead(wExp, nA, m),
+                rot: rotSemiRead(wExp, nA, m),
+                meas: wExp }

@@ -30,6 +30,7 @@ namespace Exercise.FromProg
 
 open Lean Lean.Elab
 open FormalRV.Shor.Program.GateLang
+open Exercise.Core (CmpOp SProp SpecDecl)
 
 /-! ## §1. REFLECTION — the parsed AST, back into a Lean term.
 
@@ -108,6 +109,40 @@ instance : ToExpr GadgetDef where
   toExpr := gadgetDefToExpr
   toTypeExpr := mkConst ``GadgetDef
 
+/-! ### The SPEC side — same discipline, one line per constructor.
+
+★ `GExpr` IS REUSED AS THE ARITHMETIC LEAF, so `SProp.cmp` goes through the `ToExpr GExpr` instance
+above rather than through a second expression reflector.  That reuse is why adding the spec column
+costs two instances and not five. -/
+
+private def cmpOpToExpr : CmpOp → Expr
+  | .eq => mkConst ``CmpOp.eq
+  | .ne => mkConst ``CmpOp.ne
+  | .lt => mkConst ``CmpOp.lt
+  | .le => mkConst ``CmpOp.le
+  | .gt => mkConst ``CmpOp.gt
+  | .ge => mkConst ``CmpOp.ge
+
+instance : ToExpr CmpOp where
+  toExpr := cmpOpToExpr
+  toTypeExpr := mkConst ``CmpOp
+
+private def spropToExpr : SProp → Expr
+  | .tt          => mkConst ``SProp.tt
+  | .ff          => mkConst ``SProp.ff
+  | .cmp op l r  => mkApp3 (mkConst ``SProp.cmp) (toExpr op) (toExpr l) (toExpr r)
+  | .and l r     => mkApp2 (mkConst ``SProp.and) (spropToExpr l) (spropToExpr r)
+  | .or  l r     => mkApp2 (mkConst ``SProp.or)  (spropToExpr l) (spropToExpr r)
+  | .not p       => mkApp  (mkConst ``SProp.not) (spropToExpr p)
+  | .imp l r     => mkApp2 (mkConst ``SProp.imp) (spropToExpr l) (spropToExpr r)
+  | .iff l r     => mkApp2 (mkConst ``SProp.iff) (spropToExpr l) (spropToExpr r)
+  | .allLt v b p => mkApp3 (mkConst ``SProp.allLt) (toExpr v) (toExpr b) (spropToExpr p)
+  | .exLt  v b p => mkApp3 (mkConst ``SProp.exLt)  (toExpr v) (toExpr b) (spropToExpr p)
+
+instance : ToExpr SProp where
+  toExpr := spropToExpr
+  toTypeExpr := mkConst ``SProp
+
 /-! ## §2. THE COMMANDS -/
 
 open Lean.Elab.Command in
@@ -175,6 +210,53 @@ def elabProgEnv : CommandElab := fun stx => do
               value       := val
               hints       := .abbrev
               safety      := .safe })
+  | _ => throwUnsupportedSyntax
+
+/-- `spec_def dj_requires from "programs/DJ.prog" for "program"` — declare `dj_requires : SProp`
+    AS THE PARSE of that file's `spec program:` block's `requires` line.
+
+    ★ EXACTLY THE SAME MECHANISM AS `prog_def`, on the same file, through the same
+    `parseChecked` — so a spec and the circuit it is about cannot come from two different texts.
+    The declared constant is DATA (`SProp`), never a `Prop`: the `Prop` appears only when a
+    consumer applies the one interpreter, `Exercise.Core.SProp.holds`.
+
+    ⚠ THE UNIT MUST EXIST IN THE FILE.  `parseChecked` already refuses a `spec` block naming a unit
+    the file does not declare (`Err.specUnknownUnit`); this command additionally refuses a
+    `spec_def` naming a unit the file has no `spec` block FOR — so neither half can drift into
+    silence.
+
+    ⚠ THE SEPARATOR IS `for`, NOT `unit`, AND THAT IS NOT A STYLE CHOICE.  A `syntax` atom is
+    added to the GLOBAL token table, so spelling it `" unit "` would reserve `unit` as a keyword in
+    every module downstream of this one — this file's own `let unit := …` stopped parsing, which is
+    how it was found.  `for` is already a Lean token, so referencing it costs nothing. -/
+syntax (name := specDef) "spec_def " ident " from " str " for " str : command
+
+open Lean.Elab.Command in
+@[command_elab specDef]
+def elabSpecDef : CommandElab := fun stx => do
+  match stx with
+  | `(spec_def $nm:ident from $path:str for $u:str) => do
+      let p := path.getString
+      let unitName := u.getString
+      let src ← liftM (m := IO) (IO.FS.readFile ("Exercise/" ++ p))
+      match Exercise.Parser.parseChecked src with
+      | .error e => throwError s!"spec_def: {p} REFUSED — {e}"
+      | .ok f =>
+          match f.specs.find? (fun s => s.unit == unitName) with
+          | none =>
+              throwError s!"spec_def: {p} has no `spec {unitName}:` block \
+                            (it declares specs for: {f.specs.map (fun s => s.unit)})"
+          | some s =>
+              let val := toExpr s.requires
+              liftTermElabM do
+                -- ⚠ `addAndCompile`, NOT `addDecl` — see `elabProgDef` above.
+                Lean.addAndCompile (.defnDecl {
+                  name        := (← getCurrNamespace) ++ nm.getId
+                  levelParams := []
+                  type        := mkConst ``SProp
+                  value       := val
+                  hints       := .abbrev
+                  safety      := .safe })
   | _ => throwUnsupportedSyntax
 
 end Exercise.FromProg

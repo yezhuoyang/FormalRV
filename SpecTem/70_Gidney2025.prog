@@ -1,0 +1,1118 @@
+params  P, m, mx, my, D, cl, ell, f, w1, W1, w3, W3a, W3b, w4, W4,
+        trunc, maskBits, gradBits, top, recTop, ehLogD,
+        expBase, dlogBase, accBase, resBase, helpBase, addrBase, ppBase, recBase, gradBase, cb,
+        primeStride, offL1, offL3a, offL3b, offL3c, offL4
+
+arrays  Tanf, Tbar, Pmod, Pm1
+
+amps    α
+
+define bit(e, k)           = (e >> k) % 2
+define popCountBelow(n, a)                 = Σ i < n . bit(a, i)
+define powMod(b, ex, md)                   = if md ≤ 1 then 0 else b^ex % md
+define modInv(a, p)                        = powMod(a, p - 2, p)
+define Mtrunc(nMod, tSh)                   = nMod // 2^tSh
+define contribOf(LL, p)                    = (LL // p) * modInv(LL // p, p)
+
+define bitXor(0, x, y)                     = 0
+define bitXor(n+1, x, y)                   = bitXor(n, x, y) + (bit(x, n) ⊕ bit(y, n)) * 2^n
+define bitAnd(0, x, y)                     = 0
+define bitAnd(n+1, x, y)                   = bitAnd(n, x, y) + bit(x, n) * bit(y, n) * 2^n
+define isSubmask(0, s, a)                  = 1
+define isSubmask(n+1, s, a)                = isSubmask(n, s, a) * (1 - bit(s, n) * (1 - bit(a, n)))
+
+define pAt(i)  = if i % 6 = 0 then 35597 else if i % 6 = 1 then 44071 else if i % 6 = 2 then 46103 else if i % 6 = 3 then 53719 else if i % 6 = 4 then 55819 else 65171
+define gpAt(i) = if i % 6 = 0 then 2 else if i % 6 = 1 then 3 else if i % 6 = 2 then 10 else if i % 6 = 3 then 6 else if i % 6 = 4 then 2 else 2
+
+define dgRow0(k) = if k = 0 then 1 else if k = 1 then 2 else if k = 2 then 4 else if k = 3 then 8 else if k = 4 then 16 else if k = 5 then 32 else if k = 6 then 6526 else if k = 7 then 16634 else if k = 8 then 16503 else if k = 9 then 8236 else if k = 10 then 2336 else if k = 11 then 24933 else if k = 12 then 14014 else if k = 13 then 6521 else if k = 14 then 16776 else if k = 15 then 8871 else 0
+define dgRow1(k) = if k = 0 then 12540 else if k = 1 then 25080 else if k = 2 then 6090 else if k = 3 then 12180 else if k = 4 then 24360 else if k = 5 then 4650 else if k = 6 then 39813 else if k = 7 then 3956 else if k = 8 then 16469 else if k = 9 then 30375 else if k = 10 then 28968 else if k = 11 then 37573 else if k = 12 then 36482 else if k = 13 then 15035 else if k = 14 then 23288 else if k = 15 then 13524 else 0
+define dgRow2(k) = if k = 0 then 36 else if k = 1 then 72 else if k = 2 then 144 else if k = 3 then 288 else if k = 4 then 576 else if k = 5 then 1152 else if k = 6 then 20244 else if k = 7 then 29674 else if k = 8 then 28447 else if k = 9 then 28001 else if k = 10 then 11214 else if k = 11 then 6004 else if k = 12 then 2192 else if k = 13 then 23948 else if k = 14 then 41472 else if k = 15 then 40676 else 0
+define dgRow3(k) = if k = 0 then 20686 else if k = 1 then 41372 else if k = 2 then 29026 else if k = 3 then 4334 else if k = 4 then 8668 else if k = 5 then 17336 else if k = 6 then 28659 else if k = 7 then 10794 else if k = 8 then 17253 else if k = 9 then 34780 else if k = 10 then 11392 else if k = 11 then 32503 else if k = 12 then 4629 else if k = 13 then 20775 else if k = 14 then 31396 else if k = 15 then 25159 else 0
+define dgRow4(k) = if k = 0 then 1 else if k = 1 then 2 else if k = 2 then 4 else if k = 3 then 8 else if k = 4 then 16 else if k = 5 then 32 else if k = 6 then 11330 else if k = 7 then 53823 else if k = 8 then 34025 else if k = 9 then 9651 else if k = 10 then 31304 else if k = 11 then 31248 else if k = 12 then 35012 else if k = 13 then 23304 else if k = 14 then 13787 else if k = 15 then 11345 else 0
+define dgRow5(k) = if k = 0 then 1 else if k = 1 then 2 else if k = 2 then 4 else if k = 3 then 8 else if k = 4 then 16 else if k = 5 then 32 else if k = 6 then 27410 else if k = 7 then 51226 else if k = 8 then 36629 else if k = 9 then 47022 else if k = 10 then 37553 else if k = 11 then 55595 else if k = 12 then 872 else if k = 13 then 62788 else if k = 14 then 49147 else if k = 15 then 45892 else 0
+
+define dhRow0(k) = if k = 0 then 1526 else if k = 1 then 26869 else if k = 2 then 31459 else if k = 3 then 21744 else if k = 4 then 2563 else if k = 5 then 5768 else if k = 6 then 29677 else if k = 7 then 32655 else if k = 8 then 23678 else if k = 9 then 6820 else if k = 10 then 14568 else if k = 11 then 23929 else if k = 12 then 10678 else if k = 13 then 10255 else if k = 14 then 6277 else if k = 15 then 10013 else 0
+define dhRow1(k) = if k = 0 then 15482 else if k = 1 then 43760 else if k = 2 then 22092 else if k = 3 then 41266 else if k = 4 then 22859 else if k = 5 then 39467 else if k = 6 then 3020 else if k = 7 then 4447 else if k = 8 then 34966 else if k = 9 then 40492 else if k = 10 then 44008 else if k = 11 then 4805 else if k = 12 then 20741 else if k = 13 then 28859 else if k = 14 then 29826 else if k = 15 then 3267 else 0
+define dhRow2(k) = if k = 0 then 2915 else if k = 1 then 11821 else if k = 2 then 34153 else if k = 3 then 6473 else if k = 4 then 3875 else if k = 5 then 14442 else if k = 6 then 3233 else if k = 7 then 22953 else if k = 8 then 10139 else if k = 9 then 7155 else if k = 10 then 8790 else if k = 11 then 28826 else if k = 12 then 34042 else if k = 13 then 17565 else if k = 14 then 41066 else if k = 15 then 14412 else 0
+define dhRow3(k) = if k = 0 then 6016 else if k = 1 then 4113 else if k = 2 then 34503 else if k = 3 then 31843 else if k = 4 then 39655 else if k = 5 then 23380 else if k = 6 then 15878 else if k = 7 then 53359 else if k = 8 then 52344 else if k = 9 then 12261 else if k = 10 then 15349 else if k = 11 then 6296 else if k = 12 then 37512 else if k = 13 then 11638 else if k = 14 then 20350 else if k = 15 then 698 else 0
+define dhRow4(k) = if k = 0 then 1742 else if k = 1 then 12391 else if k = 2 then 26103 else if k = 3 then 54684 else if k = 4 then 44721 else if k = 5 then 26825 else if k = 6 then 17500 else if k = 7 then 48959 else if k = 8 then 11319 else if k = 9 then 21138 else if k = 10 then 11855 else if k = 11 then 16103 else if k = 12 then 38173 else if k = 13 then 7872 else if k = 14 then 28974 else if k = 15 then 36656 else 0
+define dhRow5(k) = if k = 0 then 22181 else if k = 1 then 22809 else if k = 2 then 56698 else if k = 3 then 2669 else if k = 4 then 6712 else if k = 5 then 43733 else if k = 6 then 60562 else if k = 7 then 20168 else if k = 8 then 39255 else if k = 9 then 47781 else if k = 10 then 5840 else if k = 11 then 27706 else if k = 12 then 41033 else if k = 13 then 39201 else if k = 14 then 15517 else if k = 15 then 5738 else 0
+
+define dgAt(i, k) = if i % 6 = 0 then dgRow0(k) else if i % 6 = 1 then dgRow1(k) else if i % 6 = 2 then dgRow2(k) else if i % 6 = 3 then dgRow3(k) else if i % 6 = 4 then dgRow4(k) else dgRow5(k)
+define dhAt(i, k) = if i % 6 = 0 then dhRow0(k) else if i % 6 = 1 then dhRow1(k) else if i % 6 = 2 then dhRow2(k) else if i % 6 = 3 then dhRow3(k) else if i % 6 = 4 then dhRow4(k) else dhRow5(k)
+
+define dAtD(nP, i, k)                      = if nP ≤ i then 0 else dgAt(i, k)
+define dAtH(nP, i, k)                      = if nP ≤ i then 0 else dhAt(i, k)
+define dAtEH(nP, mxW, i, k)                = if k < mxW then dAtD(nP, i, k) else dAtH(nP, i, k - mxW)
+define dPrevEH(nP, mxW, i, k)              = if i = 0 then 0 else dAtEH(nP, mxW, i - 1, k)
+
+define lk1(0, nP, mxW, DW, wW, i, j, addr)   = 0
+define lk1(b+1, nP, mxW, DW, wW, i, j, addr) = if bit(addr, b) = 1 then (lk1(b, nP, mxW, DW, wW, i, j, addr) + (dAtEH(nP, mxW, i, j*wW + b) + 2^DW - dPrevEH(nP, mxW, i, j*wW + b) % 2^DW)) % 2^DW else lk1(b, nP, mxW, DW, wW, i, j, addr)
+define lookup1(nP, mxW, DW, wW, i, j, addr)  = lk1(wW, nP, mxW, DW, wW, i, j, addr)
+
+define pyLoop1At(0, nP, mxW, DW, wW, i, x0, y)   = x0
+define pyLoop1At(j+1, nP, mxW, DW, wW, i, x0, y) = (pyLoop1At(j, nP, mxW, DW, wW, i, x0, y) + lookup1(nP, mxW, DW, wW, i, j, (y >> j*wW) % 2^wW)) % 2^DW
+define pyLoop1(nP, mxW, DW, wW, WW, i, x0, y)    = pyLoop1At(WW, nP, mxW, DW, wW, i, x0, y)
+
+define l2thr(clW, md, n)                   = md * 2^(n - clW)
+define l2sub(clW, md, x, n)                = (x - x % 2^(n+1)) + (x % 2^(n+1) + 2^(n+1) - l2thr(clW, md, n) % 2^(n+1)) % 2^(n+1)
+define l2fix(clW, md, y, n)                = if bit(y, n) = 1 then (y - y % 2^n) + (y % 2^n + l2thr(clW, md, n)) % 2^n else y
+define loop2Step(clW, md, x, n)            = l2fix(clW, md, l2sub(clW, md, x, n), n)
+define pyLoop2At(0, DW, clW, md, x0)       = x0
+define pyLoop2At(k+1, DW, clW, md, x0)     = loop2Step(clW, md, pyLoop2At(k, DW, clW, md, x0), DW - 1 - k)
+define pyLoop2(DW, clW, md, x0)            = pyLoop2At(DW - clW, DW, clW, md, x0)
+
+define u2borrow(clW, md, x, n)             = if bit(x, n) = 1 then (x - x % 2^n) + (x % 2^n + 2^n - l2thr(clW, md, n) % 2^n) % 2^n else x
+define u2add(clW, md, y, n)                = (y - y % 2^(n+1)) + (y % 2^(n+1) + l2thr(clW, md, n)) % 2^(n+1)
+define unloop2Step(clW, md, x, n)          = u2add(clW, md, u2borrow(clW, md, x, n), n)
+define pyUnloop2At(0, DW, clW, md, x0)     = x0
+define pyUnloop2At(k+1, DW, clW, md, x0)   = unloop2Step(clW, md, pyUnloop2At(k, DW, clW, md, x0), clW + k)
+define pyUnloop2(DW, clW, md, x0)          = pyUnloop2At(DW - clW, DW, clW, md, x0)
+
+define lookup3cVal(i, addr)                = powMod(gpAt(i), addr, pAt(i))
+define lookup3aVal(wW, i, j, k, addr)      = ((addr % 2^wW * 2^(k*wW)) % pAt(i) * powMod(gpAt(i), (addr >> wW) * 2^(j*wW), pAt(i))) % pAt(i)
+define l3Round(0, wW, i, j, lHi, res)      = 0
+define l3Round(k+1, wW, i, j, lHi, res)    = (l3Round(k, wW, i, j, lHi, res) + lookup3aVal(wW, i, j, k, lHi * 2^wW + (res >> k*wW) % 2^wW)) % pAt(i)
+define l3Outer(0, wW, WB, i, dlog, res)    = res
+define l3Outer(u+1, wW, WB, i, dlog, res)  = l3Round(WB, wW, i, u + 2, (dlog >> (u+2)*wW) % 2^wW, l3Outer(u, wW, WB, i, dlog, res))
+define pyLoop3(wW, WA, WB, i, dlog)        = l3Outer(WA - 2, wW, WB, i, dlog, lookup3cVal(i, dlog % 2^(2*wW)))
+
+define lk4(0, wW, i, j, addr, LL, NN, tSh)   = 0
+define lk4(b+1, wW, i, j, addr, LL, NN, tSh) = if bit(addr, b) = 1 then (lk4(b, wW, i, j, addr, LL, NN, tSh) + ((contribOf(LL, pAt(i)) * 2^(j*wW + b) % LL % NN) >> tSh) % Mtrunc(NN, tSh)) % Mtrunc(NN, tSh) else lk4(b, wW, i, j, addr, LL, NN, tSh)
+define lookup4Val(wW, i, j, addr)          = lk4(wW, wW, i, j, addr, 14133829451403530443738076891, 765770679491, 20)
+
+define anfFold(0, a, W, tOff, addr)        = 0
+define anfFold(s+1, a, W, tOff, addr)      = bitXor(W, anfFold(s, a, W, tOff, addr), isSubmask(a, s, addr) * Tanf[tOff + s])
+define lookupVal(a, W, tOff, addr)         = anfFold(2^a, a, W, tOff, addr)
+
+define modAddBackVal(bits, p, b)           = (b + bit(b, bits) * p) % 2^(bits+1)
+define cmpCarry(n, a, b)                   = if 2^n ≤ a + b then 1 else 0
+define rzIndex(g, i)                       = g - i - 1
+define gnConst(g, w, j, mrec)              = Σ d < min(g, w - j) . (if d = 0 then 0 else bit(mrec, j + d) * 2^(g - d - 1))
+
+define ehSum(d)                            = d + 2
+define ehDisc(d, nMod)                     = ehSum(d) * ehSum(d) - 4*nMod
+define ehFactor(d, nMod)                   = (ehSum(d) - sqrt(ehDisc(d, nMod))) / 2
+define ekeraBalancedFactor(Delta, tB, tau) = if 2^(Delta+2) < 2^(2*tB) * 2^tau then 1 - 2^(Delta+2) / (2^(2*tB) * 2^tau) else 0
+define bmodAbs(u, nMod)                    = if u % nMod < (nMod + 1) // 2 then u % nMod else nMod - u % nMod
+define ehGoodPair(mW, lW, d, j, k)         = bmodAbs(d*j + 2^mW*k, 2^(lW + mW)) ≤ 2^(mW - 2)
+
+define toffLk(a)                           = 2^a - a - 1
+define cliffPPTotal(k)                     = 3*(2^k - k - 1) + 2*k + 2
+define cxTable(a, W, tOff)                 = Σ s < 2^a . popCountBelow(W, Tanf[tOff + s])
+define cliffLk(a, W, tOff)                 = cliffPPTotal(a) + cxTable(a, W, tOff)
+define toffVent(n)                         = toffLk(n // 2) + toffLk(n - n // 2)
+define czVent(n, W, tOff)                  = Σ b < W . Σ mL < 2^(n // 2) . popCountBelow(2^(n - n // 2), Tbar[tOff + b*2^(n // 2) + mL])
+define cliffVent(n, W, tOff)               = cliffPPTotal(n // 2) + cliffPPTotal(n - n // 2) + czVent(n, W, tOff)
+define cliffAdd(n)                         = 12*n - 13
+define cliffAddConst(W, d)                 = 2*popCountBelow(W, d) + 12*W - 6
+define cliffCondAdd(W, p)                  = 2*popCountBelow(W, p) + 12*W - 13
+define cliffCmp(n)                         = 11*n - 3
+define cliffBack(bits, p)                  = 2*popCountBelow(bits+1, p) + 12*bits + 2
+define cliffGrad(g, w, j)                  = 2*max(0, min(g, w - j) - 1) + cliffAdd(g)
+
+define toffL1(WW, wW, DW)                  = WW*(toffLk(wW) + DW - 1)
+define measL1(WW, wW, DW)                  = WW*(toffLk(wW) + 2*DW - 1)
+define cliffL1(WW, wW, mW, DW, tOff)       = Σ j < WW . (2*min(wW, mW - j*wW) + cliffLk(wW, DW, tOff + j*2^wW) + cliffAdd(DW) + 2*DW)
+
+define cliffL2Step(n, clW, md)             = cliffAddConst(n+1, 2^(n+1) - md*2^(n - clW)) + cliffCondAdd(n, md*2^(n - clW))
+define cliffU2Step(n, clW, md)             = cliffCondAdd(n, 2^n - md*2^(n - clW)) + cliffAddConst(n+1, md*2^(n - clW))
+define toffL2(DW, clW)                     = Σ u < DW - clW . 2*(DW - 1 - u)
+define cliffL2(DW, clW, md)                = Σ u < DW - clW . cliffL2Step(DW - 1 - u, clW, md)
+define toffU2(DW, clW)                     = Σ u < DW - clW . 2*(clW + u)
+define cliffU2(DW, clW, md)                = Σ u < DW - clW . cliffU2Step(clW + u, clW, md)
+
+define toffL3Step(wW, ellW)                = toffLk(2*wW) + 2*ellW
+define measL3Step(wW, ellW)                = toffLk(2*wW) + 3*ellW + 2
+define cliffL3Step(wW, ellW, md, tOff)     = 4*wW + cliffLk(2*wW, ellW+1, tOff) + cliffAdd(ellW+1) + 2*(ellW+1) + cliffBack(ellW, md)
+define toffL3(wW, WA, WB, ellW)            = toffLk(2*wW) + (WA - 2)*WB*toffL3Step(wW, ellW)
+define measL3(wW, WA, WB, ellW)            = toffLk(2*wW) + (WA - 2)*(WB*measL3Step(wW, ellW) + ellW + 1) + ellW + 1
+define cliffL3(wW, WA, WB, ellW, md, tOff) = 4*wW + cliffLk(2*wW, ellW+1, tOff) + (Σ j < WA - 2 . Σ k < WB . cliffL3Step(wW, ellW, md, tOff + 2^(2*wW) + ((j+2)*WB + k)*2^(2*wW))) + (WA - 2)*5*(ellW+1) + ellW + 1
+
+define toffL4Step(wW, fW)                  = 2*toffLk(wW) + 3*fW + 1 + toffVent(wW)
+define measL4Step(wW, fW)                  = 2*toffLk(wW) + 5*fW + 4 + toffVent(wW)
+define cliffL4Step(wW, fW, tr, tOff)       = 2*wW + cliffLk(wW, fW+1, tOff) + cliffAdd(fW+1) + 2*(fW+1) + cliffBack(fW, tr) + cliffLk(wW, fW+1, tOff + 2^wW) + cliffCmp(fW+1) + 2*(fW+1) + cliffVent(wW, fW+1, tOff*4096)
+define toffL4(wW, WF, fW)                  = WF*toffL4Step(wW, fW)
+define measL4(wW, WF, fW)                  = WF*measL4Step(wW, fW)
+define cliffL4(wW, WF, fW, tr, tOff)       = Σ j < WF . cliffL4Step(wW, fW, tr, tOff + j*2*2^wW)
+
+define toffU3Step(wW, ellW)                = 2*toffLk(2*wW) + 3*ellW + 1 + toffVent(2*wW)
+define measU3Step(wW, ellW)                = 2*toffLk(2*wW) + 5*ellW + 5 + toffVent(2*wW)
+define cliffU3Step(wW, ellW, md, tOff, vOff) = 4*wW + cliffLk(2*wW, ellW+1, tOff) + cliffAdd(ellW+1) + 2*(ellW+1) + cliffBack(ellW, md) + 3 + cliffLk(2*wW, ellW+1, tOff + 2^(2*wW)) + cliffCmp(ellW+1) + 2*(ellW+1) + cliffVent(2*wW, ellW+1, vOff*4096)
+define toffU3(wW, WA, WB, ellW)            = (WA - 2)*2*WB*toffU3Step(wW, ellW) + toffVent(2*wW)
+define measU3(wW, WA, WB, ellW)            = (WA - 2)*2*WB*measU3Step(wW, ellW) + 2*(ellW+1) + toffVent(2*wW)
+define cliffU3(wW, WA, WB, ellW, md, tOff, vA, vC) = (Σ u < WA - 2 . Σ k < WB . cliffU3Step(wW, ellW, md, tOff + 2*((u+2)*(2*WB) + k)*2^(2*wW), tOff + 2*((u+2)*(2*WB) + k)*2^(2*wW))) + (Σ u < WA - 2 . Σ k < WB . cliffU3Step(wW, ellW, md, tOff + 2*((u+2)*(2*WB) + WB + k)*2^(2*wW), vA + 2^(2*wW) + ((u+2)*WB + k)*2^(2*wW))) + (WA - 2)*4*(ellW+1) + 3*(ellW+1) + 4*wW + cliffVent(2*wW, ellW+1, vC*4096)
+
+define toffOnePrime(i)                     = toffL1(W1, w1, D) + toffL2(D, cl) + toffL3(w3, W3a, W3b, ell) + toffL4(w4, W4, f) + toffU3(w3, W3a, W3b, ell) + toffU2(D, cl)
+define measOnePrime(i)                     = measL1(W1, w1, D) + toffL2(D, cl) + measL3(w3, W3a, W3b, ell) + measL4(w4, W4, f) + measU3(w3, W3a, W3b, ell) + toffU2(D, cl)
+define cliffOnePrime(i)                    = cliffL1(W1, w1, m, D, i*primeStride + offL1) + cliffL2(D, cl, pAt(i) - 1) + cliffL3(w3, W3a, W3b, ell, pAt(i), i*primeStride + offL3c) + cliffL4(w4, W4, f, trunc, i*primeStride + offL4) + cliffU3(w3, W3a, W3b, ell, pAt(i), i*primeStride + offL3b, i*primeStride + offL3a, i*primeStride + offL3c) + cliffU2(D, cl, pAt(i) - 1)
+
+define toffTail(tOff)                      = toffL1(W1, w1, D) + W1*toffVent(w1)
+define measTail(tOff)                      = measL1(W1, w1, D) + D + W1*toffVent(w1)
+define cliffTail(tOff)                     = cliffL1(W1, w1, m, D, tOff) + D + (Σ j < W1 . (2*w1 + cliffVent(w1, D, j*2^w1*4096)))
+
+define toffApprox(nP)                      = (Σ i < nP . toffOnePrime(i)) + toffTail(nP*primeStride)
+define measApprox(nP)                      = (Σ i < nP . measOnePrime(i)) + measTail(nP*primeStride)
+define cliffApprox(nP)                     = maskBits + (Σ i < nP . cliffOnePrime(i)) + cliffTail(nP*primeStride)
+
+define toffQft(w, g)                       = (w - 1)*(g - 1)
+define measQft(w, g)                       = w + (w - 1)*(g - 1)
+define cliffQft(w, g)                      = w + (Σ k < w - 1 . cliffGrad(g, w, k))
+
+map shift(b)(i) = b + i
+
+program gidney2025[q: top, c: recTop]:
+
+  for 0 ≤ b < m:
+    H(expBase+b)
+
+  gApproxModexp()
+
+  mzDescending(f+1, accBase+1, 3, cb)
+
+  gGradientPrep(gradBits, gradBase)
+  gQftMeasure(expBase, mx, gradBase, gradBits, cb)
+  gQftMeasure(expBase+mx, my, gradBase, gradBits, cb)
+
+spec gidney2025:
+  requires       2 ≤ cl ∧ cl ≤ D ∧ m < 2^(D-cl) ∧ m ≤ W1*w1 ∧ W1*w1 < m + w1
+                 ∧ ell ≤ W3b*w3 ∧ cl ≤ W3a*w3 ∧ ell + 1 ≤ W4*w4 ∧ 2 ≤ W3a
+                 ∧ P*W4*(Mtrunc(765770679491, 20) - 1) < trunc ∧ trunc ≤ 2^f
+                 ∧ 0 < maskBits ∧ maskBits ≤ f + 1
+                 ∧ mx + my = m ∧ 1 ≤ mx ∧ 1 ≤ my ∧ 2 ≤ gradBits
+                 ∧ 2 ≤ w1 ∧ 2 ≤ w3 ∧ 2 ≤ w4 ∧ 2 ≤ ell ∧ 1 ≤ f ∧ 0 < P
+                 ∧ offL1 = 0 ∧ gradBase = 0 ∧ top ≤ dim
+                 ∧ 2 ≤ mx - my ∧ ehLogD < 2^(mx - my)
+                 ∧ gradBase + 3*gradBits ≤ expBase ∧ expBase + m ≤ dlogBase
+                 ∧ dlogBase + 3*(D+2) ≤ accBase ∧ accBase + 3*(f+2) ≤ resBase
+                 ∧ resBase + 3*(ell+2) ≤ helpBase ∧ helpBase + 3*(ell+2) ≤ addrBase
+                 ∧ addrBase + w1 ≤ ppBase ∧ addrBase + 2*w3 ≤ ppBase ∧ addrBase + w4 ≤ ppBase
+                 ∧ ppBase + 2^w1 ≤ top ∧ ppBase + 2^(2*w3) ≤ top ∧ ppBase + 2^w4 ≤ top
+                 ∧ expBase + m ≤ cb ∧ cb + D + 1 ≤ recBase ∧ cb + ell + 1 ≤ recBase
+                 ∧ cb + f + 1 ≤ recBase ∧ recBase + (W3a-2)*W3b + 2 ≤ recTop
+                 ∧ recTop ≤ dim
+  assumes        {{ |0⟩_q[0, top) }}
+  ensures        {{ |0⟩_q[dlogBase+1, dlogBase+3*D+1 : 3)
+                      ⊗ |0⟩_q[accBase+1, accBase+3*(f+1)+1 : 3) }}
+  outcomes       Pr[ ehGoodPair(mx - my, my, ehLogD,
+                                c[expBase, expBase + mx),
+                                c[expBase + mx, expBase + m)) ] ≥ 1/8
+  resource       { toffoli:  toffApprox(P) + toffQft(mx, gradBits) + toffQft(my, gradBits),
+                   t:        7*(toffApprox(P) + toffQft(mx, gradBits) + toffQft(my, gradBits))
+                             + (if 3 ≤ gradBits then 1 else 0),
+                   rot:      max(0, gradBits - 3),
+                   meas:     measApprox(P) + f + 1 + measQft(mx, gradBits) + measQft(my, gradBits),
+                   clifford: m + cliffApprox(P) + f + 1 + gradBits + min(gradBits, 2)
+                             + cliffQft(mx, gradBits) + cliffQft(my, gradBits) }
+
+gadget gApproxModexp[q: top, c: recTop]():
+
+  for 0 ≤ b < maskBits:
+    H(accBase+3*b+1)
+
+  for 0 ≤ i < P:
+    gOnePrime(i)
+
+  gLoop1(W1, w1, m, D, expBase, dlogBase, addrBase, ppBase, P*primeStride, cb)
+
+  mzDescending(D, dlogBase+1, 3, cb)
+
+  for 0 ≤ j < W1:
+    cxCascade(w1, 1, expBase+j*w1, 1, addrBase)
+    ventPhaseup(w1, D, addrBase, ppBase, ppBase+2^(w1 // 2), j*2^w1*4096, cb, 1)
+    cxCascade(w1, 1, expBase+j*w1, 1, addrBase)
+
+spec gApproxModexp:
+  requires       0 < maskBits ∧ maskBits ≤ f + 1 ∧ 0 < W1 ∧ 2 ≤ w1 ∧ 2 ≤ D ∧ 0 < P
+                 ∧ m ≤ W1*w1 ∧ W1*w1 < m + w1 ∧ offL1 = 0
+                 ∧ expBase + m ≤ dlogBase ∧ dlogBase + 3*(D+2) ≤ accBase
+                 ∧ accBase + 3*(f+2) ≤ resBase ∧ resBase + 3*(ell+2) ≤ helpBase
+                 ∧ helpBase + 3*(ell+2) ≤ addrBase ∧ addrBase + 2*w3 ≤ ppBase
+                 ∧ addrBase + w1 ≤ ppBase ∧ addrBase + w4 ≤ ppBase
+                 ∧ ppBase + 2^w1 ≤ top ∧ ppBase + 2^(2*w3) ≤ top ∧ ppBase + 2^w4 ≤ top
+                 ∧ top ≤ dim
+                 ∧ cb + D + 1 ≤ recBase ∧ cb + ell + 1 ≤ recBase
+                 ∧ cb + f + 1 ≤ recBase ∧ recBase + (W3a-2)*W3b + 2 ≤ recTop
+                 ∧ recTop ≤ dim
+  assumes        {{ |0⟩_q[accBase+1, accBase+3*(f+1)+1 : 3)
+                    ⊗ |0⟩_q[dlogBase+1, dlogBase+3*D+1 : 3)
+                    ⊗ |0⟩_q[addrBase, addrBase+w1)
+                    ⊗ |0⟩_q[ppBase, ppBase+2^w1) }}
+  ensures        {{ |0⟩_q[dlogBase+1, dlogBase+3*D+1 : 3)
+                    ⊗ |0⟩_q[addrBase, addrBase+w1)
+                    ⊗ |0⟩_q[ppBase, ppBase+2^w1) }}
+  outcomes       none
+  resource       { toffoli:  toffApprox(P),
+                   t:        7*toffApprox(P),
+                   rot:      0,
+                   meas:     measApprox(P),
+                   clifford: cliffApprox(P) }
+
+gadget gOnePrime[q: top, c: recTop](i):
+  gLoop1(W1, w1, m, D, expBase, dlogBase, addrBase, ppBase, i*primeStride + offL1, cb)
+  gLoop2(D, cl, Pm1[i], dlogBase, cb)
+  gLoop3(w3, W3a, W3b, ell, Pmod[i], dlogBase, resBase, addrBase, ppBase, helpBase,
+         i*primeStride + offL3c, recBase, cb)
+  gLoop4(w4, W4, f, trunc, resBase, accBase, addrBase, ppBase,
+         i*primeStride + offL4, cb)
+  gUnloop3(w3, W3a, W3b, ell, Pmod[i], dlogBase, resBase, addrBase, ppBase, helpBase,
+           i*primeStride + offL3b, i*primeStride + offL3c, i*primeStride + offL3a,
+           recBase, cb)
+  gUnloop2(D, cl, Pm1[i], dlogBase, cb)
+
+spec gOnePrime:
+  requires       2 ≤ pAt(i) ∧ pAt(i) - 1 < 2^cl ∧ pAt(i) ≤ 2^ell
+                 ∧ Pmod[i] = pAt(i) ∧ Pm1[i] = pAt(i) - 1
+                 ∧ 2 ≤ cl ∧ cl ≤ D ∧ 2 ≤ W3a ∧ ell ≤ W3b*w3 ∧ cl ≤ W3a*w3
+                 ∧ powMod(gpAt(i), pAt(i) - 1, pAt(i)) = 1
+                 ∧ (∀ x0 < (pAt(i) - 1) * 2^(D-cl) .
+                      pyLoop2(D, cl, pAt(i) - 1, x0) % 2^cl < 2^(W3a*w3))
+                 ∧ (∀ x0 < (pAt(i) - 1) * 2^(D-cl) .
+                      pyLoop3(w3, W3a, W3b, i, pyLoop2(D, cl, pAt(i) - 1, x0) % 2^cl)
+                        = powMod(gpAt(i), x0, pAt(i)))
+                 ∧ expBase + m ≤ dlogBase ∧ dlogBase + 3*(D+2) ≤ accBase
+                 ∧ accBase + 3*(f+2) ≤ resBase ∧ resBase + 3*(ell+2) ≤ helpBase
+                 ∧ helpBase + 3*(ell+2) ≤ addrBase ∧ addrBase + 2*w3 ≤ ppBase
+                 ∧ ppBase + 2^(2*w3) ≤ top ∧ top ≤ dim
+                 ∧ cb + D + 1 ≤ recBase ∧ recBase + (W3a-2)*W3b + 2 ≤ recTop
+                 ∧ recTop ≤ dim
+  assumes        {{ |0⟩_q[resBase+1, resBase+3*(ell+1)+1 : 3)
+                    ⊗ |0⟩_q[helpBase+1, helpBase+3*(ell+1)+1 : 3)
+                    ⊗ |0⟩_q[addrBase, addrBase+2*w3)
+                    ⊗ |0⟩_q[ppBase, ppBase+2^(2*w3)) }}
+  ensures        {{ |0⟩_q[resBase+1, resBase+3*(ell+1)+1 : 3)
+                    ⊗ |0⟩_q[helpBase+1, helpBase+3*(ell+1)+1 : 3)
+                    ⊗ |0⟩_q[addrBase, addrBase+2*w3) }}
+  outcomes       none
+  resource       { toffoli:  toffOnePrime(i),
+                   t:        7*toffOnePrime(i),
+                   rot:      0,
+                   meas:     measOnePrime(i),
+                   clifford: cliffOnePrime(i) }
+
+gadget gLoop1[q: top, c: recTop](W1, w1, m, D, expBase, dlogBase, addrBase, ppBase, tOff, cb):
+  for 0 ≤ j < W1:
+
+    cxCascade(min(w1, m - j*w1), 1, expBase+j*w1, 1, addrBase)
+    lookupPP(w1, D, addrBase, ppBase, dlogBase, 3, tOff + j*2^w1)
+    @ shift(dlogBase):
+      gidneyAddNoCarry(D, cb)
+
+    mxDescending(D, dlogBase, 3, cb)
+    cxCascade(min(w1, m - j*w1), 1, expBase+j*w1, 1, addrBase)
+
+spec gLoop1:
+  ∀ i < P + 1 . ∀ y < 2^m . ∀ x0 < 2^D .
+    requires     0 < w1 ∧ 2 ≤ D ∧ m ≤ W1*w1 ∧ W1*w1 < m + w1
+                 ∧ tOff = i*primeStride + offL1
+                 ∧ expBase + m ≤ dlogBase ∧ dlogBase + 3*D ≤ addrBase
+                 ∧ addrBase + w1 ≤ ppBase ∧ ppBase + 2^w1 ≤ dim
+                 ∧ cb + D ≤ dim
+    assumes      {{ |0⟩_q[addrBase, addrBase+w1) ⊗ |0⟩_q[ppBase, ppBase+2^w1)
+                    ⊗ |y⟩_q[expBase, expBase+m)
+                    ⊗ |x0⟩_q[dlogBase+1, dlogBase+3*D+1 : 3) }}
+    ensures      {{ |y⟩_q[expBase, expBase+m)
+                    ⊗ |pyLoop1(P, mx, D, w1, W1, i, x0, y)⟩_q[dlogBase+1, dlogBase+3*D+1 : 3)
+                    ⊗ |0⟩_q[dlogBase, dlogBase+3*D : 3)
+                    ⊗ |0⟩_q[addrBase, addrBase+w1)
+                    ⊗ |0⟩_q[ppBase, ppBase+2^w1) }}
+    outcomes     none
+    resource     { toffoli:  toffL1(W1, w1, D),
+                   t:        7*toffL1(W1, w1, D),
+                   rot:      0,
+                   meas:     measL1(W1, w1, D),
+                   clifford: cliffL1(W1, w1, m, D, tOff) }
+
+gadget gLoop2Step[q: dlogBase + 3*(n+2), c: cb + n + 1](n, cl, modulus, dlogBase, cb):
+  @ shift(dlogBase):
+    addConstMeasured(n+1, 2^(n+1) - modulus*2^(n-cl), cb)
+  @ shift(dlogBase):
+    conditionalAddPNC(n, 3*n+1, modulus*2^(n-cl), cb)
+
+spec gLoop2Step:
+  ∀ x < 2^(n+2) .
+    requires     2 ≤ n ∧ cl ≤ n ∧ modulus < 2^cl ∧ modulus * 2^(n-cl) < 2^n
+                 ∧ cb + n + 1 ≤ dim
+    assumes      {{ |x⟩_q[dlogBase+1, dlogBase+3*(n+2)+1 : 3) }}
+    ensures      {{ |loop2Step(cl, modulus, x, n)⟩_q[dlogBase+1, dlogBase+3*(n+2)+1 : 3) }}
+    outcomes     none
+    resource     { toffoli:  2*n,
+                   t:        14*n,
+                   rot:      0,
+                   meas:     2*n,
+                   clifford: cliffL2Step(n, cl, modulus) }
+
+gadget gLoop2[q: dlogBase + 3*(D+2), c: cb + D + 1](D, cl, modulus, dlogBase, cb):
+  for 0 ≤ u < D - cl:
+    gLoop2Step(D-1-u, cl, modulus, dlogBase, cb)
+
+spec gLoop2:
+  ∀ x0 < modulus * 2^(D-cl) .
+    requires     2 ≤ cl ∧ cl ≤ D ∧ 0 < modulus ∧ modulus < 2^cl
+                 ∧ cb + D + 1 ≤ dim
+    assumes      {{ |0⟩_q[dlogBase, dlogBase+3*D : 3)
+                    ⊗ |x0⟩_q[dlogBase+1, dlogBase+3*D+1 : 3)
+                    ⊗ |0⟩_q[dlogBase+2, dlogBase+3*D+2 : 3) }}
+    ensures      {{ |0⟩_q[dlogBase, dlogBase+3*D : 3)
+                    ⊗ |pyLoop2(D, cl, modulus, x0)⟩_q[dlogBase+1, dlogBase+3*D+1 : 3)
+                    ⊗ |0⟩_q[dlogBase+2, dlogBase+3*D+2 : 3) }}
+    outcomes     none
+    resource     { toffoli:  toffL2(D, cl),
+                   t:        7*toffL2(D, cl),
+                   rot:      0,
+                   meas:     toffL2(D, cl),
+                   clifford: cliffL2(D, cl, modulus) }
+
+gadget gUnloop2Step[q: dlogBase + 3*(n+2), c: cb + n + 1](n, cl, modulus, dlogBase, cb):
+  @ shift(dlogBase):
+    conditionalAddPNC(n, 3*n+1, 2^n - modulus*2^(n-cl), cb)
+  @ shift(dlogBase):
+    addConstMeasured(n+1, modulus*2^(n-cl), cb)
+
+spec gUnloop2Step:
+  ∀ x < 2^(n+2) .
+    requires     2 ≤ n ∧ cl ≤ n ∧ modulus < 2^cl
+                 ∧ cb + n + 1 ≤ dim
+    assumes      {{ |x⟩_q[dlogBase+1, dlogBase+3*(n+2)+1 : 3) }}
+    ensures      {{ |unloop2Step(cl, modulus, x, n)⟩_q[dlogBase+1, dlogBase+3*(n+2)+1 : 3) }}
+    outcomes     none
+    resource     { toffoli:  2*n,
+                   t:        14*n,
+                   rot:      0,
+                   meas:     2*n,
+                   clifford: cliffU2Step(n, cl, modulus) }
+
+gadget gUnloop2[q: dlogBase + 3*(D+2), c: cb + D + 1](D, cl, modulus, dlogBase, cb):
+  for 0 ≤ u < D - cl:
+    gUnloop2Step(cl+u, cl, modulus, dlogBase, cb)
+
+spec gUnloop2:
+  ∀ x0 < 2^D .
+    requires     2 ≤ cl ∧ cl ≤ D ∧ modulus < 2^cl
+                 ∧ cb + D + 1 ≤ dim
+    assumes      {{ |pyLoop2(D, cl, modulus, x0)⟩_q[dlogBase+1, dlogBase+3*D+1 : 3) }}
+    ensures      {{ |x0⟩_q[dlogBase+1, dlogBase+3*D+1 : 3)
+                    ⊗ |0⟩_q[dlogBase + 3*(D-1)] }}
+    outcomes     none
+    resource     { toffoli:  toffU2(D, cl),
+                   t:        7*toffU2(D, cl),
+                   rot:      0,
+                   meas:     toffU2(D, cl),
+                   clifford: cliffU2(D, cl, modulus) }
+
+gadget gLoop3Step[q: top, c: recTop](w3, ell, modulus, dlogBase, resBase, addrBase,
+                                     ppBase, helpBase, j, k, tOff, rslot, cb):
+  cxCascade(w3, 3, dlogBase+3*(j*w3)+1, 1, addrBase+w3)
+  cxCascade(w3, 3, resBase+3*(k*w3)+1, 1, addrBase)
+  lookupPP(2*w3, ell+1, addrBase, ppBase, helpBase, 3, tOff)
+  @ shift(helpBase):
+    gidneyModAddSub(ell, cb)
+
+  mxDescending(ell+1, helpBase, 3, cb)
+  @ shift(helpBase):
+    gidneyModAddBackRec(ell, modulus, rslot, cb)
+  cxCascade(w3, 3, resBase+3*(k*w3)+1, 1, addrBase)
+  cxCascade(w3, 3, dlogBase+3*(j*w3)+1, 1, addrBase+w3)
+
+spec gLoop3Step:
+  ∀ addr < 2^(2*w3) .
+    requires     2 ≤ ell ∧ 0 < w3 ∧ 2 ≤ modulus ∧ 2 ≤ j ∧ j < W3a ∧ k < W3b
+                 ∧ rslot ≠ 3*(ell+1)+2
+                 ∧ dlogBase ≤ helpBase ∧ helpBase + 3*(ell+2) ≤ addrBase
+                 ∧ addrBase + 2*w3 ≤ ppBase
+                 ∧ ppBase + 2^(2*w3) ≤ dim
+                 ∧ cb + ell + 1 ≤ recTop ∧ rslot < recTop ∧ recTop ≤ dim
+    assumes      {{ |addr⟩_q[addrBase, addrBase+2*w3)
+                    ⊗ |0⟩_q[ppBase, ppBase+2^(2*w3)) }}
+    ensures      {{ |addr⟩_q[addrBase, addrBase+2*w3)
+                    ⊗ |0⟩_q[ppBase, ppBase+2^(2*w3))
+                    ⊗ |0⟩_q[helpBase, helpBase+3*(ell+1) : 3)
+                    ⊗ |0⟩_q[helpBase + 3*(ell+1) + 2] }}
+    outcomes     none
+    resource     { toffoli:  toffL3Step(w3, ell),
+                   t:        7*toffL3Step(w3, ell),
+                   rot:      0,
+                   meas:     measL3Step(w3, ell),
+                   clifford: cliffL3Step(w3, ell, modulus, tOff) }
+
+gadget gLoop3[q: top, c: recTop](w3, W3a, W3b, ell, modulus, dlogBase, resBase,
+                                 addrBase, ppBase, helpBase, tOff, recBase, cb):
+
+  cxCascade(2*w3, 3, dlogBase+1, 1, addrBase)
+  lookupPP(2*w3, ell+1, addrBase, ppBase, resBase+1, 3, tOff)
+  cxCascade(2*w3, 3, dlogBase+1, 1, addrBase)
+  for 2 ≤ j < W3a:
+    for 0 ≤ k < W3b:
+      gLoop3Step(w3, ell, modulus, dlogBase, resBase, addrBase, ppBase, helpBase, j, k,
+                 tOff + 2^(2*w3) + (j*W3b+k)*2^(2*w3),
+                 recBase + (j-2)*W3b + k, cb)
+
+    accYSwapG(ell+1, resBase+1, 3, helpBase+1, 3)
+
+    mxDescending(ell+1, helpBase+1, 3, cb)
+
+  mzDescending(ell+1, helpBase+1, 3, cb)
+
+spec gLoop3:
+  ∀ i < P . ∀ dlog < 2^(W3a*w3) .
+    requires     2 ≤ W3a ∧ 2 ≤ ell ∧ 0 < w3 ∧ ell ≤ W3b*w3 ∧ 0 < W3b
+                 ∧ modulus = pAt(i) ∧ pAt(i) ≤ 2^ell ∧ tOff = i*primeStride + offL3c
+                 ∧ dlogBase + 3*(D+2) ≤ resBase ∧ resBase + 3*(ell+2) ≤ helpBase
+                 ∧ helpBase + 3*(ell+2) ≤ addrBase ∧ addrBase + 2*w3 ≤ ppBase
+                 ∧ ppBase + 2^(2*w3) ≤ dim
+                 ∧ cb + ell + 1 ≤ recTop
+                 ∧ recBase + (W3a-2)*W3b ≤ recTop ∧ recTop ≤ dim
+    assumes      {{ |0⟩_q[resBase+1, resBase+3*(ell+1)+1 : 3)
+                    ⊗ |0⟩_q[addrBase, addrBase+2*w3)
+                    ⊗ |0⟩_q[ppBase, ppBase+2^(2*w3))
+                    ⊗ |dlog⟩_q[dlogBase+1, dlogBase+3*D+1 : 3) }}
+    ensures      {{ |dlog⟩_q[dlogBase+1, dlogBase+3*D+1 : 3)
+                    ⊗ |powMod(gpAt(i), dlog, pAt(i))⟩_q[resBase+1, resBase+3*(ell+1)+1 : 3)
+                    ⊗ |0⟩_q[helpBase+1, helpBase+3*(ell+1)+1 : 3)
+                    ⊗ |0⟩_q[addrBase, addrBase+2*w3)
+                    ⊗ |0⟩_q[ppBase, ppBase+2^(2*w3)) }}
+    outcomes     none
+    resource     { toffoli:  toffL3(w3, W3a, W3b, ell),
+                   t:        7*toffL3(w3, W3a, W3b, ell),
+                   rot:      0,
+                   meas:     measL3(w3, W3a, W3b, ell),
+                   clifford: cliffL3(w3, W3a, W3b, ell, modulus, tOff) }
+
+gadget gLoop4Step[q: top, c: recTop](w4, f, trunc, resBase, accBase, addrBase, ppBase, j, tOff, cb):
+  cxCascade(w4, 3, resBase+3*(j*w4)+1, 1, addrBase)
+  lookupPP(w4, f+1, addrBase, ppBase, accBase, 3, tOff)
+  @ shift(accBase):
+    gidneyModAddSub(f, cb)
+  mxDescending(f+1, accBase, 3, cb)
+  @ shift(accBase):
+    gidneyModAddBack(f, trunc, cb)
+
+  when c[3*(f+1)+2]:
+    lookupPP(w4, f+1, addrBase, ppBase, accBase, 3, tOff + 2^w4)
+    @ shift(accBase):
+      gidneyCompare(f+1, cb)
+    mxDescending(f+1, accBase, 3, cb)
+  ventPhaseup(w4, f+1, addrBase, ppBase, ppBase+2^(w4 // 2), tOff*4096, cb, 1)
+  cxCascade(w4, 3, resBase+3*(j*w4)+1, 1, addrBase)
+
+spec gLoop4Step:
+  ∀ i < P . ∀ acc < 2^(f+1) . ∀ res < 2^(ell+1) .
+    requires     2 ≤ w4 ∧ 1 ≤ f ∧ 0 < trunc ∧ ell + 1 ≤ W4*w4 ∧ j < W4
+                 ∧ tOff = i*primeStride + offL4 + j*2*2^w4
+                 ∧ acc + W4*(Mtrunc(765770679491, 20) - 1) < trunc
+                 ∧ resBase ≤ accBase ∧ accBase + 3*(f+2) ≤ addrBase
+                 ∧ addrBase + w4 ≤ ppBase ∧ ppBase + 2^w4 ≤ dim
+                 ∧ 3*(f+2) ≤ recTop ∧ cb + f + 1 ≤ recTop ∧ recTop ≤ dim
+    assumes      {{ |0⟩_q[addrBase, addrBase+w4) ⊗ |0⟩_q[ppBase, ppBase+2^w4)
+                    ⊗ |acc⟩_q[accBase+1, accBase+3*(f+1)+1 : 3)
+                    ⊗ |res⟩_q[resBase+1, resBase+3*(ell+1)+1 : 3) }}
+    ensures      {{ |acc + lookup4Val(w4, i, j, (res >> j*w4) % 2^w4)⟩_q[accBase+1, accBase+3*(f+1)+1 : 3)
+                    ⊗ |res⟩_q[resBase+1, resBase+3*(ell+1)+1 : 3)
+                    ⊗ |0⟩_q[accBase, accBase+3*(f+1) : 3)
+                    ⊗ |0⟩_q[addrBase, addrBase+w4)
+                    ⊗ |0⟩_q[ppBase, ppBase+2^w4) }}
+    outcomes     none
+    resource     { toffoli:  toffL4Step(w4, f),
+                   t:        7*toffL4Step(w4, f),
+                   rot:      0,
+                   meas:     measL4Step(w4, f),
+                   clifford: cliffL4Step(w4, f, trunc, tOff) }
+
+gadget gLoop4[q: top, c: recTop](w4, W4, f, trunc, resBase, accBase, addrBase, ppBase, tOff, cb):
+  for 0 ≤ j < W4:
+    gLoop4Step(w4, f, trunc, resBase, accBase, addrBase, ppBase, j,
+               tOff + j*2*2^w4, cb)
+
+spec gLoop4:
+  ∀ i < P . ∀ acc0 < 2^(f+1) . ∀ res < 2^(ell+1) .
+    requires     2 ≤ w4 ∧ 1 ≤ f ∧ ell + 1 ≤ W4*w4 ∧ trunc ≤ 2^f
+                 ∧ P*W4*(Mtrunc(765770679491, 20) - 1) < trunc
+                 ∧ tOff = i*primeStride + offL4
+                 ∧ acc0 + W4*(Mtrunc(765770679491, 20) - 1) < trunc
+                 ∧ resBase ≤ accBase ∧ accBase + 3*(f+2) ≤ addrBase
+                 ∧ addrBase + w4 ≤ ppBase ∧ ppBase + 2^w4 ≤ dim
+                 ∧ 3*(f+2) ≤ recTop ∧ cb + f + 1 ≤ recTop ∧ recTop ≤ dim
+    assumes      {{ |0⟩_q[addrBase, addrBase+w4) ⊗ |0⟩_q[ppBase, ppBase+2^w4)
+                    ⊗ |acc0⟩_q[accBase+1, accBase+3*(f+1)+1 : 3)
+                    ⊗ |res⟩_q[resBase+1, resBase+3*(ell+1)+1 : 3) }}
+    ensures      {{ |acc0 + (Σ j < W4 . lookup4Val(w4, i, j, (res >> j*w4) % 2^w4))⟩_q[accBase+1, accBase+3*(f+1)+1 : 3)
+                    ⊗ |res⟩_q[resBase+1, resBase+3*(ell+1)+1 : 3)
+                    ⊗ |0⟩_q[addrBase, addrBase+w4)
+                    ⊗ |0⟩_q[ppBase, ppBase+2^w4) }}
+    outcomes     none
+    resource     { toffoli:  toffL4(w4, W4, f),
+                   t:        7*toffL4(w4, W4, f),
+                   rot:      0,
+                   meas:     measL4(w4, W4, f),
+                   clifford: cliffL4(w4, W4, f, trunc, tOff) }
+
+gadget gUnloop3Step[q: top, c: recTop](w3, ell, modulus, dlogBase, resBase, addrBase,
+                                       ppBase, helpBase, j, k, tOff, ventOff,
+                                       rslot, xslot, cb):
+  cxCascade(w3, 3, dlogBase+3*(j*w3)+1, 1, addrBase+w3)
+  cxCascade(w3, 3, resBase+3*(k*w3)+1, 1, addrBase)
+  lookupPP(2*w3, ell+1, addrBase, ppBase, helpBase, 3, tOff)
+  @ shift(helpBase):
+    gidneyModAddSub(ell, cb)
+  mxDescending(ell+1, helpBase, 3, cb)
+  @ shift(helpBase):
+    gidneyModAddBack(ell, modulus, cb)
+
+  when c[3*(ell+1)+2]:
+    X(helpBase + 3*(ell+1) + 2)
+  when c[rslot]:
+    X(helpBase + 3*(ell+1) + 2)
+  measure (helpBase + 3*(ell+1) + 2) ↦ c[xslot]
+  when c[xslot]:
+    X(helpBase + 3*(ell+1) + 2)
+  when c[xslot]:
+    lookupPP(2*w3, ell+1, addrBase, ppBase, helpBase, 3, tOff + 2^(2*w3))
+    @ shift(helpBase):
+      gidneyCompare(ell+1, cb)
+    mxDescending(ell+1, helpBase, 3, cb)
+  ventPhaseup(2*w3, ell+1, addrBase, ppBase, ppBase+2^w3, ventOff*4096, cb, 1)
+  cxCascade(w3, 3, resBase+3*(k*w3)+1, 1, addrBase)
+  cxCascade(w3, 3, dlogBase+3*(j*w3)+1, 1, addrBase+w3)
+
+spec gUnloop3Step:
+  ∀ addr < 2^(2*w3) .
+    requires     2 ≤ ell ∧ 0 < w3 ∧ 2 ≤ modulus ∧ 2 ≤ j ∧ k < W3b
+                 ∧ rslot ≠ 3*(ell+1)+2 ∧ xslot ≠ rslot
+                 ∧ dlogBase ≤ helpBase ∧ helpBase + 3*(ell+2) ≤ addrBase
+                 ∧ addrBase + 2*w3 ≤ ppBase ∧ ppBase + 2^(2*w3) ≤ dim
+                 ∧ 3*(ell+2) ≤ recTop
+                 ∧ cb + ell + 1 ≤ recTop ∧ rslot < recTop ∧ xslot < recTop
+                 ∧ recTop ≤ dim
+    assumes      {{ |addr⟩_q[addrBase, addrBase+2*w3)
+                    ⊗ |0⟩_q[ppBase, ppBase+2^(2*w3)) }}
+    ensures      {{ |addr⟩_q[addrBase, addrBase+2*w3)
+                    ⊗ |0⟩_q[ppBase, ppBase+2^(2*w3))
+                    ⊗ |0⟩_q[helpBase + 3*(ell+1) + 2] }}
+    outcomes     none
+    resource     { toffoli:  toffU3Step(w3, ell),
+                   t:        7*toffU3Step(w3, ell),
+                   rot:      0,
+                   meas:     measU3Step(w3, ell),
+                   clifford: cliffU3Step(w3, ell, modulus, tOff, ventOff) }
+
+gadget gUnloop3[q: top, c: recTop](w3, W3a, W3b, ell, modulus, dlogBase, resBase,
+                                   addrBase, ppBase, helpBase, tOff, ventC, ventA,
+                                   recBase, cb):
+
+  for W3a - 2 > u ≥ 0:
+
+    for W3b > k ≥ 0:
+      gUnloop3Step(w3, ell, modulus, dlogBase, resBase, addrBase, ppBase, helpBase, u+2, k,
+                   tOff + 2*((u+2)*(2*W3b) + k)*2^(2*w3),
+                   tOff + 2*((u+2)*(2*W3b) + k)*2^(2*w3),
+                   recBase + (W3a-2)*W3b,
+                   recBase + (W3a-2)*W3b + 1, cb)
+
+    ventCorrectAt(cb, 1, ell+1, helpBase+1, 3)
+    accYSwapG(ell+1, resBase+1, 3, helpBase+1, 3)
+
+    for W3b > k ≥ 0:
+      gUnloop3Step(w3, ell, modulus, dlogBase, resBase, addrBase, ppBase, helpBase, u+2, k,
+                   tOff + 2*((u+2)*(2*W3b) + W3b + k)*2^(2*w3),
+                   ventA + 2^(2*w3) + ((u+2)*W3b + k)*2^(2*w3),
+                   recBase + u*W3b + k,
+                   recBase + (W3a-2)*W3b + 1, cb)
+
+  mzDescending(ell+1, helpBase+1, 3, cb)
+
+  mxDescending(ell+1, resBase+1, 3, cb)
+
+  cxCascade(2*w3, 3, dlogBase+1, 1, addrBase)
+  ventPhaseup(2*w3, ell+1, addrBase, ppBase, ppBase+2^w3, ventC*4096, cb, 1)
+  cxCascade(2*w3, 3, dlogBase+1, 1, addrBase)
+
+spec gUnloop3:
+  ∀ res < 2^(ell+1) . ∀ dlog < 2^(W3a*w3) .
+    requires     2 ≤ ell ∧ 0 < w3 ∧ 2 ≤ W3a ∧ 0 < W3b ∧ 2 ≤ modulus
+                 ∧ dlogBase + 3*(D+2) ≤ resBase ∧ resBase + 3*(ell+2) ≤ helpBase
+                 ∧ helpBase + 3*(ell+2) ≤ addrBase ∧ addrBase + 2*w3 ≤ ppBase
+                 ∧ ppBase + 2^(2*w3) ≤ dim
+                 ∧ cb + ell + 1 ≤ recTop
+                 ∧ recBase + (W3a-2)*W3b + 2 ≤ recTop ∧ recTop ≤ dim
+    assumes      {{ |0⟩_q[addrBase, addrBase+2*w3)
+                    ⊗ |0⟩_q[ppBase, ppBase+2^(2*w3))
+                    ⊗ |res⟩_q[resBase+1, resBase+3*(ell+1)+1 : 3)
+                    ⊗ |dlog⟩_q[dlogBase+1, dlogBase+3*D+1 : 3) }}
+    ensures      {{ |0⟩_q[resBase+1, resBase+3*(ell+1)+1 : 3)
+                    ⊗ |dlog⟩_q[dlogBase+1, dlogBase+3*D+1 : 3)
+                    ⊗ |0⟩_q[helpBase+1, helpBase+3*(ell+1)+1 : 3)
+                    ⊗ |0⟩_q[addrBase, addrBase+2*w3)
+                    ⊗ |0⟩_q[ppBase, ppBase+2^(2*w3)) }}
+    outcomes     none
+    resource     { toffoli:  toffU3(w3, W3a, W3b, ell),
+                   t:        7*toffU3(w3, W3a, W3b, ell),
+                   rot:      0,
+                   meas:     measU3(w3, W3a, W3b, ell),
+                   clifford: cliffU3(w3, W3a, W3b, ell, modulus, tOff, ventA, ventC) }
+
+gadget mxDescending[q: base + stride*W, c: cb + W](W, base, stride, cb):
+  for 0 ≤ k < W:
+    H(base + stride*(W-1-k))
+
+    measure (base + stride*(W-1-k)) ↦ c[cb + (W-1-k)]
+    when c[cb + (W-1-k)]:
+      X(base + stride*(W-1-k))
+
+spec mxDescending:
+  ∀ x < 2^W .
+    requires     0 < stride ∧ (∀ k < W . base + stride*k < dim)
+                 ∧ cb + W ≤ dim
+    assumes      {{ |x⟩_q[base, base + stride*W : stride) }}
+    ensures      {{ |0⟩_q[base, base + stride*W : stride) }}
+    outcomes     none
+    resource     { toffoli:  0,
+                   t:        0,
+                   rot:      0,
+                   meas:     W,
+                   clifford: 2*W,
+                   ops:      3*W,
+                   qubits:   W }
+
+gadget mzDescending[q: base + stride*W, c: cb + W](W, base, stride, cb):
+  for 0 ≤ k < W:
+    measure (base + stride*(W-1-k)) ↦ c[cb + (W-1-k)]
+    when c[cb + (W-1-k)]:
+      X(base + stride*(W-1-k))
+
+spec mzDescending:
+  ∀ x < 2^W .
+    requires     0 < stride ∧ (∀ k < W . base + stride*k < dim)
+                 ∧ cb + W ≤ dim
+    assumes      {{ |x⟩_q[base, base + stride*W : stride) }}
+    ensures      {{ |0⟩_q[base, base + stride*W : stride) }}
+    outcomes     Pr[ c[cb, cb + W) = x ] = 1
+    resource     { toffoli:  0,
+                   t:        0,
+                   rot:      0,
+                   meas:     W,
+                   clifford: W,
+                   ops:      2*W,
+                   qubits:   W }
+
+gadget lookupPP[q: ppBase + 2^a, c: ppBase + 2^a](a, W, addrBase, ppBase, posBase, posStride, tOff):
+  powerProduct(a, addrBase, ppBase)
+  for 0 ≤ S < 2^a:
+
+    for 0 ≤ jOut < W:
+      if (Tanf[tOff + S] >> jOut) % 2 = 1:
+        CX(ppBase+S, posBase + posStride*jOut)
+  powerProductRelease(a, addrBase, ppBase)
+
+spec lookupPP:
+  ∀ addr < 2^a . ∀ y < 2^W .
+    requires     0 < a ∧ 0 < W ∧ 0 < posStride
+                 ∧ posBase + posStride*W ≤ addrBase ∧ addrBase + a ≤ ppBase
+                 ∧ ppBase + 2^a ≤ dim ∧ ppBase + 2^a ≤ dim
+    assumes      {{ |addr⟩_q[addrBase, addrBase+a)
+                    ⊗ |y⟩_q[posBase, posBase + posStride*W : posStride)
+                    ⊗ |0⟩_q[ppBase, ppBase+2^a) }}
+    ensures      {{ |addr⟩_q[addrBase, addrBase+a)
+                    ⊗ |bitXor(W, y, lookupVal(a, W, tOff, addr))⟩_q[posBase, posBase + posStride*W : posStride)
+                    ⊗ |0⟩_q[ppBase, ppBase+2^a) }}
+    outcomes     none
+    resource     { toffoli:  toffLk(a),
+                   t:        7*toffLk(a),
+                   rot:      0,
+                   meas:     toffLk(a),
+                   clifford: cliffLk(a, W, tOff) }
+
+gadget ventPhaseup[q: ppHigh + 2^(n - n // 2),
+                   c: max(mBase + mStride*W, ppHigh + 2^(n - n // 2))]
+                  (n, W, addrBase, ppLow, ppHigh, tOff, mBase, mStride):
+  powerProduct(n // 2, addrBase, ppLow)
+  powerProduct(n - n // 2, addrBase + n // 2, ppHigh)
+  for 0 ≤ b < W:
+    when c[mBase + mStride*b]:
+      maskedPhaseFlips(n // 2, n - n // 2, ppLow, ppHigh, tOff + b*2^(n // 2))
+  powerProductRelease(n // 2, addrBase, ppLow)
+  powerProductRelease(n - n // 2, addrBase + n // 2, ppHigh)
+
+gadget maskedPhaseFlips[q: ppHigh + 2^kH](kL, kH, ppLow, ppHigh, tOff):
+  for 0 ≤ mL < 2^kL:
+    for 0 ≤ mH < 2^kH:
+      if (Tbar[tOff + mL] >> mH) % 2 = 1:
+        CZ(ppLow+mL, ppHigh+mH)
+
+spec ventPhaseup:
+  ∀ addr < 2^n .
+    requires     0 < n // 2 ∧ 0 < n - n // 2 ∧ 0 < mStride
+                 ∧ addrBase + n ≤ ppLow ∧ ppLow + 2^(n // 2) ≤ ppHigh
+                 ∧ (∀ b < W . mBase + mStride*b < dim)
+    assumes      {{ |addr⟩_q[addrBase, addrBase+n)
+                    ⊗ |0⟩_q[ppLow, ppLow+2^(n // 2))
+                    ⊗ |0⟩_q[ppHigh, ppHigh+2^(n - n // 2)) }}
+    ensures      {{ |addr⟩_q[addrBase, addrBase+n)
+                    ⊗ |0⟩_q[ppLow, ppLow+2^(n // 2))
+                    ⊗ |0⟩_q[ppHigh, ppHigh+2^(n - n // 2)) }}
+    outcomes     none
+    resource     { toffoli:  toffVent(n),
+                   t:        7*toffVent(n),
+                   rot:      0,
+                   meas:     toffVent(n),
+                   clifford: cliffVent(n, W, tOff) }
+
+gadget ventCorrectAt[q: tgtBase + tgtStride*width, c: mBase + stride*width]
+                    (mBase, stride, width, tgtBase, tgtStride):
+  for 0 ≤ b < width:
+    when c[mBase + stride*b]:
+      Z(tgtBase + tgtStride*b)
+
+spec ventCorrectAt:
+  ∀ mr < 2^width . ∀ y < 2^width .
+    requires     0 < stride ∧ 0 < tgtStride
+                 ∧ (∀ k < width . mBase + stride*k < dim ∧ tgtBase + tgtStride*k < dim)
+                 ∧ c[mBase, mBase + stride*width : stride) = mr
+    assumes      {{ |y⟩_q[tgtBase, tgtBase + tgtStride*width : tgtStride) }}
+    ensures      {{ (-1)^popCountBelow(width, bitAnd(width, mr, y))
+                    * |y⟩_q[tgtBase, tgtBase + tgtStride*width : tgtStride) }}
+    outcomes     none
+    resource     { toffoli:  0,
+                   t:        0,
+                   rot:      0,
+                   meas:     0,
+                   clifford: width,
+                   ops:      width,
+                   qubits:   width }
+
+gadget gidneyModAddSub[q: 3*(bits+2), c: cb+1](bits, cb):
+  gidneyAddNoCarry(bits+1, cb)
+
+gadget gidneyModAddBack[q: 3*(bits+2), c: max(cb + 1, 3*(bits+1)+3)](bits, p, cb):
+  CX(3*bits+1, 3*(bits+1)+2)
+  conditionalAddPNC(bits+1, 3*(bits+1)+2, p, cb)
+  H(3*(bits+1)+2)
+  measure (3*(bits+1)+2) ↦ c[3*(bits+1)+2]
+  when c[3*(bits+1)+2]:
+    X(3*(bits+1)+2)
+
+gadget gidneyModAddBackRec[q: 3*(bits+2), c: max(cb + 1, rslot + 1)](bits, p, rslot, cb):
+  CX(3*bits+1, 3*(bits+1)+2)
+  conditionalAddPNC(bits+1, 3*(bits+1)+2, p, cb)
+  H(3*(bits+1)+2)
+  measure (3*(bits+1)+2) ↦ c[rslot]
+  when c[rslot]:
+    X(3*(bits+1)+2)
+
+gadget gidneyAddNoCarry[q: 3*n, c: cb+1](n, cb):
+  gidneyForwardProp(n-1)
+  finalCxCascade(n)
+  for 0 ≤ k < max(0, n-2):
+    gidneyMeasInteriorRev(n-2-k, cb)
+  gidneyMeasFirstRev(cb)
+
+gadget gidneyAddMeasured[q: 3*n, c: cb+n](n, cb):
+  gidneyForward(n)
+  finalCxCascade(n)
+  gidneyMeasReverse(n, cb)
+
+gadget gidneyForward[q: 3*n](n):
+  gidneyForwardProp(n-1)
+  gidneyLast(n-1)
+
+gadget gidneyForwardProp[q: 3*nSeg+2](nSeg):
+  for 0 ≤ i < nSeg:
+    if i ≠ 0:
+      gidneyInterior(i)
+    else:
+      gidneyFirst()
+
+gadget gidneyFirst[q: 5]():
+  CCX(0, 1, 2)
+  CX(2, 3)
+  CX(2, 4)
+
+gadget gidneyInterior[q: 3*i+5](i):
+  CCX(3*i, 3*i+1, 3*i+2)
+  CX(3*(i-1)+2, 3*i+2)
+  CX(3*i+2, 3*(i+1))
+  CX(3*i+2, 3*(i+1)+1)
+
+gadget gidneyLast[q: 3*i+3](i):
+  CCX(3*i, 3*i+1, 3*i+2)
+  if i ≠ 0:
+    CX(3*(i-1)+2, 3*i+2)
+
+gadget finalCxCascade[q: 3*n](n):
+  for 0 ≤ i < n:
+    CX(3*i, 3*i+1)
+
+gadget gidneyMeasReverse[q: 3*n, c: cb+n](n, cb):
+  gidneyMeasLastRev(n-1, cb)
+  for 0 ≤ k < max(0, n-2):
+    gidneyMeasInteriorRev(n-2-k, cb+1+k)
+  gidneyMeasFirstRev(cb+n-1)
+
+gadget gidneyMeasLastRev[q: 3*i+3, c: cb+1](i, cb):
+  if i ≠ 0:
+    CX(3*(i-1)+2, 3*i+2)
+  H(3*i+2)
+  measure (3*i+2) ↦ c[cb]
+  when c[cb]:
+    X(3*i+1)
+    CZ(3*i, 3*i+1)
+    X(3*i+1)
+    X(3*i+2)
+
+gadget gidneyMeasInteriorRev[q: 3*i+5, c: cb+1](i, cb):
+  CX(3*i+2, 3*(i+1)+1)
+  CX(3*i+2, 3*(i+1))
+  CX(3*(i-1)+2, 3*i+2)
+  H(3*i+2)
+  measure (3*i+2) ↦ c[cb]
+  when c[cb]:
+    X(3*i+1)
+    CZ(3*i, 3*i+1)
+    X(3*i+1)
+    X(3*i+2)
+
+gadget gidneyMeasFirstRev[q: 5, c: cb+1](cb):
+  CX(2, 4)
+  CX(2, 3)
+  H(2)
+  measure (2) ↦ c[cb]
+  when c[cb]:
+    X(1)
+    CZ(0, 1)
+    X(1)
+    X(2)
+
+gadget prepMaskedP[q: max(flag + 1, 3*W)](W, p, flag):
+  for 0 ≤ j < W:
+    if (p >> j) % 2 = 1:
+      CX(flag, 3*j)
+
+gadget prepConst[q: 3*W](W, d):
+  for 0 ≤ j < W:
+    if (d >> j) % 2 = 1:
+      X(3*j)
+
+gadget conditionalAddPNC[q: max(flag + 1, 3*W), c: cb+1](W, flag, p, cb):
+  prepMaskedP(W, p, flag)
+  gidneyAddNoCarry(W, cb)
+  prepMaskedP(W, p, flag)
+
+gadget addConstMeasured[q: 3*W, c: cb+W](W, d, cb):
+  prepConst(W, d)
+  gidneyAddMeasured(W, cb)
+  prepConst(W, d)
+
+spec gidneyModAddBack:
+  ∀ b < 2^(bits+1) .
+    requires     1 ≤ bits ∧ 0 < p ∧ p < 2^(bits+1) ∧ 3*(bits+2) ≤ cb ∧ cb < dim
+    assumes      {{ |b⟩_q[1, 3*(bits+1)+1 : 3) ⊗ |0⟩_q[3*(bits+1)+2] }}
+    ensures      {{ |modAddBackVal(bits, p, b)⟩_q[1, 3*(bits+1)+1 : 3)
+                    ⊗ |0⟩_q[3*(bits+1)+2] }}
+    outcomes     none
+    resource     { toffoli:  bits,
+                   t:        7*bits,
+                   rot:      0,
+                   meas:     bits + 1,
+                   clifford: cliffBack(bits, p) }
+
+gadget gidneyCompare[q: 3*n+3, c: cb+n](n, cb):
+  gidneyForward(n)
+  CX(3*(n-1)+2, 3*n+2)
+  Z(3*n+2)
+  CX(3*(n-1)+2, 3*n+2)
+  gidneyMeasReverse(n, cb)
+
+spec gidneyCompare:
+  ∀ a < 2^n . ∀ b < 2^n .
+    requires     2 ≤ n ∧ cb + n ≤ dim
+    assumes      {{ |a⟩_q[0, 3*n : 3) ⊗ |b⟩_q[1, 3*n+1 : 3)
+                    ⊗ |0⟩_q[2, 3*n+2 : 3) ⊗ |0⟩_q[3*n+2] }}
+    ensures      {{ (-1)^cmpCarry(n, a, b)
+                    * ( |a⟩_q[0, 3*n : 3) ⊗ |b⟩_q[1, 3*n+1 : 3)
+                        ⊗ |0⟩_q[2, 3*n+2 : 3) ⊗ |0⟩_q[3*n+2] ) }}
+    outcomes     none
+    resource     { toffoli:  n,
+                   t:        7*n,
+                   rot:      0,
+                   meas:     n,
+                   clifford: cliffCmp(n) }
+
+gadget cxCascade[q: max(cBase + cStride*n, tBase + tStride*n)](n, cStride, cBase, tStride, tBase):
+  for 0 ≤ i < n:
+    CX(cBase + cStride*i, tBase + tStride*i)
+
+spec cxCascade:
+  ∀α .
+    requires     0 < cStride ∧ 0 < tStride
+                 ∧ (∀ i < n . cBase + cStride*i < dim
+                              ∧ tBase + tStride*i < dim
+                              ∧ cBase + cStride*i ≠ tBase + tStride*i)
+    assumes      {{ Σ z < 2^(2*n) . α(z)
+                      * ( |z % 2^n⟩_q[cBase, cBase + cStride*n : cStride)
+                          ⊗ |z >> n⟩_q[tBase, tBase + tStride*n : tStride) ) }}
+    ensures      {{ Σ z < 2^(2*n) . α(z)
+                      * ( |z % 2^n⟩_q[cBase, cBase + cStride*n : cStride)
+                          ⊗ |bitXor(n, z >> n, z % 2^n)⟩_q[tBase, tBase + tStride*n : tStride) ) }}
+    outcomes     none
+    resource     { toffoli:  0,
+                   t:        0,
+                   rot:      0,
+                   meas:     0,
+                   clifford: n,
+                   ops:      n }
+
+gadget tailAfterPrimes[q: top, c: recTop]():
+  gLoop1(W1, w1, m, D, expBase, dlogBase, addrBase, ppBase, P*primeStride, cb)
+  mzDescending(D, dlogBase+1, 3, cb)
+  for 0 ≤ j < W1:
+    cxCascade(w1, 1, expBase+j*w1, 1, addrBase)
+    ventPhaseup(w1, D, addrBase, ppBase, ppBase+2^(w1 // 2), j*2^w1*4096, cb, 1)
+    cxCascade(w1, 1, expBase+j*w1, 1, addrBase)
+
+spec tailAfterPrimes:
+  ∀ y < 2^m . ∀ x0 < 2^D .
+    requires     0 < w1 // 2 ∧ 0 < w1 - w1 // 2 ∧ 2 ≤ D ∧ 0 < W1
+                 ∧ m ≤ W1*w1 ∧ W1*w1 < m + w1
+                 ∧ expBase + m ≤ dlogBase ∧ dlogBase + 3*D ≤ addrBase
+                 ∧ addrBase + w1 ≤ ppBase ∧ ppBase + 2^w1 ≤ dim
+                 ∧ cb + D + 1 ≤ recTop ∧ recTop ≤ dim
+    assumes      {{ |0⟩_q[addrBase, addrBase+w1) ⊗ |0⟩_q[ppBase, ppBase+2^w1)
+                    ⊗ |y⟩_q[expBase, expBase+m)
+                    ⊗ |x0⟩_q[dlogBase+1, dlogBase+3*D+1 : 3) }}
+    ensures      {{ |y⟩_q[expBase, expBase+m)
+                    ⊗ |0⟩_q[dlogBase+1, dlogBase+3*D+1 : 3)
+                    ⊗ |0⟩_q[addrBase, addrBase+w1)
+                    ⊗ |0⟩_q[ppBase, ppBase+2^w1) }}
+    outcomes     none
+    resource     { toffoli:  toffTail(P*primeStride),
+                   t:        7*toffTail(P*primeStride),
+                   rot:      0,
+                   meas:     measTail(P*primeStride),
+                   clifford: cliffTail(P*primeStride) }
+
+gadget scatterBand[q: accBase + 3*maskBits + 2]():
+  for 0 ≤ b < maskBits:
+    H(accBase + 3*b + 1)
+
+spec scatterBand:
+  requires       0 < maskBits
+                 ∧ (∀ k < maskBits . accBase + 3*k + 1 < dim)
+  assumes        {{ |0⟩_q[accBase+1, accBase + 3*maskBits + 1 : 3) }}
+  ensures        {{ Σ s < 2^maskBits . (1/sqrt(2^maskBits))
+                      * |s⟩_q[accBase+1, accBase + 3*maskBits + 1 : 3) }}
+  outcomes       none
+  resource       { toffoli:  0,
+                   t:        0,
+                   rot:      0,
+                   meas:     0,
+                   clifford: maskBits,
+                   depth:    1,
+                   width:    maskBits,
+                   ops:      maskBits,
+                   qubits:   maskBits }
+
+gadget gGradientPrep[q: gradBase + 3*g](g, gradBase):
+  for 0 ≤ i < g:
+    H(gradBase + 3*i + 1)
+  for 0 ≤ i < g:
+    Rz(gradBase + 3*i + 1, g - i - 1)
+
+spec gGradientPrep:
+  requires       0 < g ∧ gradBase = 0 ∧ (∀ k < g . gradBase + 3*k + 1 < dim)
+  assumes        {{ |0⟩_q[gradBase+1, gradBase + 3*g + 1 : 3) }}
+  ensures        {{ Σ k < 2^g . (1/sqrt(2^g)) * ω(-k, 2^g)
+                      * |k⟩_q[gradBase+1, gradBase + 3*g + 1 : 3) }}
+  outcomes       none
+  resource       { toffoli:  0,
+                   t:        (if 3 ≤ g then 1 else 0),
+                   rot:      max(0, g - 2),
+                   meas:     0,
+                   clifford: g + min(g, 2),
+                   depth:    2,
+                   width:    g,
+                   ops:      2*g,
+                   qubits:   g }
+
+gadget gradLoadC[q: max(flag + 1, gradBase + 3*g), c: base + w](g, gradBase, flag, base, j, w):
+
+  for 1 ≤ d < min(g, w - j):
+    when c[base + j + d]:
+      CX(flag, gradBase + 3*(g - d - 1))
+
+gadget gradKickbackC[q: max(flag + 1, gradBase + 3*g), c: max(base + w, cb + 1)]
+                    (g, gradBase, flag, base, j, w, cb):
+  gradLoadC(g, gradBase, flag, base, j, w)
+  @ shift(gradBase):
+    gidneyAddNoCarry(g, cb)
+  gradLoadC(g, gradBase, flag, base, j, w)
+
+spec gradKickbackC:
+  ∀ mrec < 2^w .
+    requires     2 ≤ g ∧ j < w ∧ gradBase = 0
+                 ∧ gradBase + 3*g ≤ flag ∧ flag < dim
+                 ∧ base + w ≤ cb ∧ cb < dim
+                 ∧ c[base, base+w) = mrec
+    assumes      {{ Σ k < 2^g . (1/sqrt(2^g)) * ω(-k, 2^g)
+                      * ( |1⟩_q[flag]
+                          ⊗ |0⟩_q[gradBase, gradBase + 3*g : 3)
+                          ⊗ |k⟩_q[gradBase+1, gradBase + 3*g + 1 : 3) ) }}
+    ensures      {{ Σ k < 2^g . (1/sqrt(2^g)) * ω(gnConst(g, w, j, mrec) - k, 2^g)
+                      * ( |1⟩_q[flag]
+                          ⊗ |0⟩_q[gradBase, gradBase + 3*g : 3)
+                          ⊗ |k⟩_q[gradBase+1, gradBase + 3*g + 1 : 3) ) }}
+    outcomes     none
+    resource     { toffoli:  g - 1,
+                   t:        7*(g - 1),
+                   rot:      0,
+                   meas:     g - 1,
+                   clifford: cliffGrad(g, w, j) }
+
+gadget gQftStage[q: top, c: max(base + w, cb + 1)](base, k, w, gradBase, g, cb):
+  if w - 1 - k ≠ 0:
+    gradKickbackC(g, gradBase, base+k, base, k, w, cb)
+  H(base+k)
+
+  measure (base+k) ↦ c[base+k]
+
+gadget gQftMeasure[q: top, c: max(base + w, cb + 1)](base, w, gradBase, g, cb):
+  for w > k ≥ 0:
+    gQftStage(base, k, w, gradBase, g, cb)
+
+spec gQftMeasure:
+  ∀ x < 2^w . ∀ r < 2^w .
+    requires     0 < w ∧ 2 ≤ g ∧ gradBase = 0 ∧ gradBase + 3*g ≤ base
+                 ∧ base + w ≤ top ∧ top ≤ dim
+                 ∧ base + w ≤ cb ∧ cb < dim
+    assumes      {{ |x⟩_q[base, base+w) }}
+    ensures      {{ |r⟩_q[base, base+w) }}
+    outcomes     Pr[ c[base, base+w) = r ] = 1/2^w
+    resource     { toffoli:  toffQft(w, g),
+                   t:        7*toffQft(w, g),
+                   rot:      0,
+                   meas:     measQft(w, g),
+                   clifford: cliffQft(w, g) }
+
+gadget powerProduct[q: ppBase + 2^k](k, addrBase, ppBase):
+  X(ppBase)
+  CX(addrBase, ppBase + 1)
+  for 1 ≤ i < k:
+    CX(addrBase + i, ppBase + 2^i)
+    for 1 ≤ S < 2^i:
+      CCX(ppBase + S, addrBase + i, ppBase + S + 2^i)
+
+gadget powerProductRelease[q: ppBase + 2^k, c: ppBase + 2^k](k, addrBase, ppBase):
+  for 0 ≤ i < k:
+    for 1 ≤ S < 2^(k - 1 - i):
+      H(ppBase + S + 2^(k - 1 - i))
+      measure (ppBase + S + 2^(k - 1 - i)) ↦ c[ppBase + S + 2^(k - 1 - i)]
+      when c[ppBase + S + 2^(k - 1 - i)]:
+        CZ(ppBase + S, addrBase + k - 1 - i)
+        X(ppBase + S + 2^(k - 1 - i))
+  for 0 ≤ i < k:
+    CX(addrBase + i, ppBase + 2^i)
+  X(ppBase)
+
+gadget accYSwapG[q: max(aBase + aStride*bits, yBase + yStride*bits)]
+                (bits, aBase, aStride, yBase, yStride):
+  cxCascade(bits, aStride, aBase, yStride, yBase)
+  cxCascade(bits, yStride, yBase, aStride, aBase)
+  cxCascade(bits, aStride, aBase, yStride, yBase)

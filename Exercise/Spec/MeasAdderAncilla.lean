@@ -944,8 +944,9 @@ strength where `S` is false.  What it is not is a claim about states the languag
 
 open FormalRV.BQAlgo (carry_idx)
 open FormalRV.Shor.ProgramAdapters.CircBornRail (outcomeProb)
-open Exercise.Spec.MeasAdder (measAdder_W measAdder_A nOf cbOf lowerProg measAdder_A1_holds
-  measAdderSpec_nineSlotsFilled measAdder_A2_gives_zero_born_probability measAdder_lowers_holds)
+open Exercise.Spec.MeasAdder (measAdder_W measAdder_W_eq measAdder_A nOf cbOf lowerProg
+  measAdder_A1_holds measAdderSpec_nineSlotsFilled measAdder_A2_gives_zero_born_probability
+  measAdder_lowers_holds)
 
 /-- **★★★★★★ `A2`, DISCHARGED — AT THE SLOT THE RELEASE OF CARRY `i` ACTUALLY WRITES.**
 
@@ -969,7 +970,10 @@ theorem measAdder_A2_holds (dim : Nat) (env : VarEnv) (hw : measAdder_W dim env)
   -- ⚠ 2026-08-19: `measAdder_W` HAS THREE CONJUNCTS.  The `obtain` used to read
   -- `⟨hn2, hband, hsep, hcont⟩`; the separation clause left `W` (it became `3n ≤ 3n`) and is now
   -- `measAdder_recSep`.  Nothing below needs it: the base is DERIVED from the program.
-  obtain ⟨hn2, -, -⟩ := hw
+  -- ⚠ 2026-08-20: THROUGH `.mp`.  `W` is now the `holds` of the `requires` line parsed out of
+  -- `Exercise/programs/MeasAdder.prog`, so a bare `obtain … := hw` states `hn2` in terms of
+  -- `GExpr.eval (("dim", dim) :: env) …` — defeq to `nOf env`, but `omega` matches SYNTACTICALLY.
+  obtain ⟨hn2, -, -⟩ := (measAdder_W_eq dim env).mp hw
   obtain ⟨j, hj⟩ : ∃ j, nOf env = j + 2 := ⟨nOf env - 2, by omega⟩
   have hcb : cbOf env = 3 * (j + 2) := by rw [Exercise.Spec.MeasAdder.cbOf_eq, hj]
   have hcz : CZc dim (3*i+2) (cbOf env + (nOf env - 1 - i)) [] env
@@ -988,7 +992,7 @@ theorem measAdder_A2_holds_band (dim : Nat) (env : VarEnv) (hw : measAdder_W dim
     (i : Nat) (hi : i < nOf env) :
     proj (carry_idx i) dim true * c_eval C ρ * (proj (carry_idx i) dim true)ᴴ = 0 := by
   refine measAdder_A2_holds dim env hw C hC ρ i hi (hρ (nOf env - 1 - i) ?_)
-  obtain ⟨hn2, -, -⟩ := hw
+  obtain ⟨hn2, -, -⟩ := (measAdder_W_eq dim env).mp hw
   omega
 
 /-! ### ⚠⚠⚠ §8a. **`measAdder_A_holds` AND `measAdderSpecProved` ARE WITHDRAWN — `measAdder_A`'s
@@ -1067,7 +1071,7 @@ theorem measAdder_A2_precondition_holds_at_the_encoder (dim : Nat) (env : VarEnv
             (FormalRV.BQAlgo.adder_input_F (nOf env) a b) =
       FormalRV.Shor.ProgramAdapters.CircTwoRailBridge.pureOf dim
         (FormalRV.BQAlgo.adder_input_F (nOf env) a b) := by
-  obtain ⟨hn2, -, hcont⟩ := hw
+  obtain ⟨hn2, -, hcont⟩ := (measAdder_W_eq dim env).mp hw
   refine Exercise.Spec.Grover.zeroAt_pureOf dim (cbOf env + (nOf env - 1 - i)) _ (by omega) ?_
   exact Exercise.Spec.MeasAdder.adder_input_F_above_band (nOf env) a b _
     (by have := Exercise.Spec.MeasAdder.measAdder_recSep env; omega)
