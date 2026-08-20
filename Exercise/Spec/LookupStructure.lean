@@ -72,8 +72,10 @@
   * `lookupS_fails_at_the_shipped_lowering : ¬ lookupS 1 demoTbl 5 demoEnv demoCom` — NEW, and it
     is the direct form: at the indicator of address `1` the two sides of `lookupS` ARE the two
     operators above.
-  * `lookupS_holds_is_refuted_at_demoTbl` — the `S_holds` FIELD of `LookupObligations 1 demoTbl` is
-    UNINHABITED, so `lookupSpec_fourSlotsFilled 1 demoTbl` is a function that can never be applied.
+  * `lookupS_holds_is_refuted_at_demoTbl` — the `lookupS`-shaped `S_holds` field is UNINHABITED, so
+    the `lookupSpec_fourSlotsFilled 1 demoTbl` OF 2026-08-19 was a function that could never be
+    applied.  ⚠⚠ **THAT IS FIXED, 2026-08-20: THE FIELD IS `lookupS_recorded` NOW** (§A5's note).
+    The theorem is kept, unchanged, as the record of the defect.
     ⚠ ITS PROOF CHANGED: it used to run item 4's `lookup_A_holds_of_S` BACKWARDS from a refutation
     of `A`; it now runs forwards from the refutation of `S` itself.  Strictly better, because the
     old reason was a layout defect and this one is structural — a RECORDING release cannot meet a
@@ -972,6 +974,25 @@ theorem annihilated_of_labels (dim q : Nat) (hq : q < dim) (b : Bool) (S : Finse
 
 /-! ## §A3. THE STATE IS NOT THE ZERO MATRIX -/
 
+/-- ★ **THE AMPLITUDE IS READ OFF THE LABEL.**  At distinct labels the superposition's entry at
+`F k₀`'s index is exactly `α k₀`.  Factored out of `pureVec_sum_ne_zero` on 2026-08-20 because the
+recorded reading needs the ENTRY, not just the non-vanishing — `weighted_pureVec_sum_ne_zero` takes
+one summand's entry and the positivity of the rest. -/
+theorem sum_labels_entry (dim : Nat) (S : Finset Nat) (α : Nat → ℂ) (F : Nat → (Nat → Bool))
+    (hinj : ∀ k ∈ S, ∀ k' ∈ S, k ≠ k' →
+      funbool_to_nat dim (F k) ≠ funbool_to_nat dim (F k'))
+    (k0 : Nat) (hk0 : k0 ∈ S) :
+    (∑ k ∈ S, α k • f_to_vec dim (F k))
+        (⟨funbool_to_nat dim (F k0), funbool_to_nat_lt dim (F k0)⟩ : Fin (2 ^ dim)) 0
+      = α k0 := by
+  rw [Matrix.sum_apply]
+  rw [Finset.sum_eq_single k0]
+  · rw [Matrix.smul_apply, smul_eq_mul, f_to_vec_apply, if_pos rfl, mul_one]
+  · intro k hk hne
+    rw [Matrix.smul_apply, smul_eq_mul, f_to_vec_apply,
+      if_neg (fun hEq => hinj k0 hk0 k hk (Ne.symm hne) hEq), mul_zero]
+  · intro h; exact absurd hk0 h
+
 theorem pureVec_sum_ne_zero (dim : Nat) (S : Finset Nat) (α : Nat → ℂ) (F : Nat → (Nat → Bool))
     (hinj : ∀ k ∈ S, ∀ k' ∈ S, k ≠ k' →
       funbool_to_nat dim (F k) ≠ funbool_to_nat dim (F k'))
@@ -1020,17 +1041,101 @@ theorem loadAt_labels_inj (tbl : List Nat) (dim d W ab nb pb ps ctrl : Nat)
       Nat.testBit_eq_false_of_lt (lt_of_lt_of_le (Finset.mem_range.mp hk') hb)]
 
 
-/-! ## §A4. ★★★★★ `A` IS A COROLLARY OF `S` — at abstract `dim`, `d`, `W`, layout and table -/
+/-! ## §A4. ★★★★★ `A` IS A COROLLARY OF `S` — at abstract `dim`, `d`, `W`, layout and table
+
+⚠⚠★★★★★★ **THE HYPOTHESIS MOVED FROM `lookupS` TO `lookupS_recorded` ON 2026-08-20, AND THAT IS A
+REPAIR OF A VACUITY, NOT A CONVENIENCE.**  `lookupS_fails_at_the_shipped_lowering` (§A5 below)
+PROVES the old hypothesis FALSE at `(1, demoTbl)`, so `lookupA_pointwise` and
+`lookup_A_holds_of_S` were implications with a refuted antecedent — they discharged
+`GadgetSpec.A_holds` only in the sense that anything follows from `False`.
+
+★ THE THREE ARGUMENTS SURVIVE UNCHANGED; ONLY THE PLUMBING IS NEW.  The recorded postcondition is a
+FINITE POSITIVE COMBINATION of the very `pureVec (outVec …)` operators the old one was a single
+copy of, so §A2's `supported_of_labels` / `annihilated_of_labels` apply SUMMAND-WISE and are lifted
+by `supported_of_sum` / `annihilated_of_sum` (both one line of `Finset.mul_sum`).  Two things do
+change and both are stated:
+
+* `A1`'s band fact now reads the RECORD-PATTERNED surrounding state `writeAddr (ctrl+1) (2^d−1) r f`
+  instead of `f`.  `loadAt_on_anc` is already ∀-`f`, and `writeAddr_below_base` is the one new
+  ingredient: the record band starts at `ctrl + 1`, strictly above every qubit band, so the pattern
+  cannot reach `ancBase + i`.  ⚠ That is `LookupW.hanc/hpos/hctrl` doing work, not an assumption.
+* `A3`'s non-vanishing is no longer `pureVec_sum_ne_zero` directly: the state is a SUM of rank-one
+  densities and cancellation has to be EXCLUDED.  `weighted_pureVec_sum_ne_zero` does it by
+  POSITIVITY — every summand's `(i₀, i₀)` entry is `2^{−(2^d−1)}·‖·‖² ≥ 0` and the `r = 0` one is
+  `> 0` — so no injectivity ACROSS record patterns is needed.  ⚠ Do not "simplify" it to a single
+  entry argument: the summands are not orthogonal by any hypothesis available here. -/
+
+/-- ★ A record pattern written at `base` cannot be read below `base`.  The one new band fact the
+recorded reading needs, and it is `writeAddr`'s `if` and nothing else. -/
+theorem writeAddr_below_base (base len r : Nat) (f : Nat → Bool) (w : Nat) (hw : w < base) :
+    writeAddr base len r f w = f w := by
+  simp only [writeAddr]
+  rw [if_neg (by omega)]
+
+/-- ★ SUPPORT IS PRESERVED BY A LINEAR COMBINATION.  `SupportedAt` is `P ρ Pᴴ = ρ`, linear in `ρ`,
+so a summand-wise proof lifts. -/
+theorem supported_of_sum (dim q : Nat) (b : Bool) (T : Finset Nat) (c : ℂ)
+    (ρ : Nat → DensityMat dim) (h : ∀ r ∈ T, SupportedAt dim q b (ρ r)) :
+    SupportedAt dim q b (∑ r ∈ T, c • ρ r) := by
+  show proj q dim b * (∑ r ∈ T, c • ρ r) * (proj q dim b)ᴴ = ∑ r ∈ T, c • ρ r
+  rw [Matrix.mul_sum, Finset.sum_mul]
+  refine Finset.sum_congr rfl (fun r hr => ?_)
+  rw [Matrix.mul_smul, Matrix.smul_mul, h r hr]
+
+/-- ★ …and so is annihilation. -/
+theorem annihilated_of_sum (dim q : Nat) (b : Bool) (T : Finset Nat) (c : ℂ)
+    (ρ : Nat → DensityMat dim)
+    (h : ∀ r ∈ T, proj q dim b * ρ r * (proj q dim b)ᴴ = 0) :
+    proj q dim b * (∑ r ∈ T, c • ρ r) * (proj q dim b)ᴴ = 0 := by
+  rw [Matrix.mul_sum, Finset.sum_mul]
+  refine Finset.sum_eq_zero (fun r hr => ?_)
+  rw [Matrix.mul_smul, Matrix.smul_mul, h r hr, smul_zero]
+
+/-- ★★★★★ **A UNIFORM MIXTURE OF RANK-ONE DENSITIES IS NON-ZERO IF ONE OF ITS VECTORS IS.**
+
+⚠ THE POINT IS THAT CANCELLATION IS EXCLUDED WITHOUT ANY ORTHOGONALITY HYPOTHESIS.  The `(i₀, i₀)`
+entry of `pureVec dim v` is `‖v i₀‖²`, a NON-NEGATIVE REAL, and the weights are positive; so the
+real part of the sum's `(i₀, i₀)` entry is a sum of non-negatives with one positive term.  That is
+what `pureVec_sum_ne_zero` does for a single ket, one level up. -/
+theorem weighted_pureVec_sum_ne_zero (dim N : Nat) (T : Finset Nat)
+    (v : Nat → Matrix (Fin (2 ^ dim)) (Fin 1) ℂ) (i0 : Fin (2 ^ dim))
+    (r0 : Nat) (hr0 : r0 ∈ T) (hv : v r0 i0 0 ≠ 0) :
+    (∑ r ∈ T, ((1 : ℂ) / 2 ^ N) • pureVec dim (v r)) ≠ 0 := by
+  intro h0
+  have hentry : (∑ r ∈ T, ((1 : ℂ) / 2 ^ N) • pureVec dim (v r)) i0 i0 = 0 := by
+    rw [h0]; rfl
+  rw [Matrix.sum_apply] at hentry
+  have hterm : ∀ r : Nat,
+      ((((1 : ℂ) / 2 ^ N) • pureVec dim (v r)) i0 i0).re
+        = (1 / 2 ^ N : ℝ) * Complex.normSq (v r i0 0) := by
+    intro r
+    rw [Matrix.smul_apply, smul_eq_mul]
+    show (((1 : ℂ) / 2 ^ N) * ((v r * (v r)ᴴ) i0 i0)).re = _
+    rw [Matrix.mul_apply, Fin.sum_univ_one, Matrix.conjTranspose_apply, Complex.star_def,
+      Complex.mul_conj, show ((1 : ℂ) / 2 ^ N) = ((1 / 2 ^ N : ℝ) : ℂ) by push_cast; ring,
+      ← Complex.ofReal_mul, Complex.ofReal_re]
+  have hre := congrArg Complex.re hentry
+  rw [Complex.re_sum] at hre
+  simp only [hterm, Complex.zero_re] at hre
+  have hpos : 0 < ∑ r ∈ T, (1 / 2 ^ N : ℝ) * Complex.normSq (v r i0 0) := by
+    refine Finset.sum_pos'
+      (fun r _ => mul_nonneg (by positivity) (Complex.normSq_nonneg _)) ⟨r0, hr0, ?_⟩
+    exact mul_pos (by positivity) (by simpa [Complex.normSq_pos] using hv)
+  rw [hre] at hpos
+  exact lt_irrefl _ hpos
 
 /-- ★★★★★ **PROVED — THE THREE `A` CLAUSES FOLLOW FROM `S` AT ANY `W`-ADMITTED POINT.**
 
 Nothing here is specific to a configuration: `A1` is the band argument (`loadAt_on_anc` +
-`cleanInput`), `A2` is `setBit … ctrl true`, and `A3` is the annihilation of a state whose every
-branch has `ctrl = |1⟩`, which is a contradiction only because the state is NON-ZERO — and that is
-`pureVec_sum_ne_zero` at the label injectivity `loadAt_labels_inj`. -/
+`writeAddr_below_base` + `cleanInput`), `A2` is `setBit … ctrl true`, and `A3` is the annihilation
+of a state whose every branch has `ctrl = |1⟩`, which is a contradiction only because the state is
+NON-ZERO — and that is `weighted_pureVec_sum_ne_zero` at the label injectivity
+`loadAt_labels_inj`.
+
+⚠ `hS` is `lookupS_recorded`, NOT `lookupS`, since 2026-08-20.  See the section header. -/
 theorem lookupA_pointwise (tbl : List Nat) (dim d W ab nb pb ps ctrl : Nat)
     (hW : LookupW tbl dim d W ab nb pb ps ctrl)
-    (C : BaseCom dim) (hS : lookupS d tbl dim (lookupEnv d W ab nb pb ps ctrl) C)
+    (C : BaseCom dim) (hS : lookupS_recorded d tbl dim (lookupEnv d W ab nb pb ps ctrl) C)
     (α : Nat → ℂ) (f : Nat → Bool) (hclean : cleanInput d nb ctrl f) :
     (∀ i, i < d → SupportedAt dim (nb + i) false (c_eval C (pureVec dim (inVec dim d ab α f))))
       ∧ SupportedAt dim ctrl true (c_eval C (pureVec dim (inVec dim d ab α f)))
@@ -1043,35 +1148,70 @@ theorem lookupA_pointwise (tbl : List Nat) (dim d W ab nb pb ps ctrl : Nat)
   have hpow : 0 < 2 ^ d := by positivity
   have hctrldim : ctrl < dim := by omega
   have heq := hS W ab nb pb ps ctrl rfl hW α f hclean
-  have hout : pureVec dim (outVec tbl dim d W ab pb ps ctrl α f)
-      = pureVec dim (∑ k ∈ Finset.range (2 ^ d),
-          α k • f_to_vec dim (loadAt tbl d W ab pb ps ctrl k f)) := rfl
-  rw [heq, hout]
+  -- The record-patterned surrounding state, and the fact that it agrees with `f` on every QUBIT.
+  have hgq : ∀ (r w : Nat), w ≤ ctrl → writeAddr (ctrl + 1) (2 ^ d - 1) r f w = f w :=
+    fun r w hw => writeAddr_below_base (ctrl + 1) (2 ^ d - 1) r f w (by omega)
+  have hout : ∀ r : Nat,
+      pureVec dim (outVec tbl dim d W ab pb ps ctrl α (writeAddr (ctrl + 1) (2 ^ d - 1) r f))
+        = pureVec dim (∑ k ∈ Finset.range (2 ^ d),
+            α k • f_to_vec dim
+              (loadAt tbl d W ab pb ps ctrl k (writeAddr (ctrl + 1) (2 ^ d - 1) r f))) :=
+    fun _ => rfl
+  rw [heq]
+  simp only [hout]
   refine ⟨fun i hi => ?_, ?_, ?_⟩
-  · refine supported_of_labels dim (nb + i) (by omega) false _ α _ (fun k _ => ?_)
-    rw [loadAt_on_anc tbl d W ab nb pb ps ctrl k i hanc hpos hctrl hi f]
+  · refine supported_of_sum dim (nb + i) false _ _ _ (fun r _ => ?_)
+    refine supported_of_labels dim (nb + i) (by omega) false _ α _ (fun k _ => ?_)
+    rw [loadAt_on_anc tbl d W ab nb pb ps ctrl k i hanc hpos hctrl hi
+        (writeAddr (ctrl + 1) (2 ^ d - 1) r f),
+      hgq r (nb + i) (by omega)]
     exact hclean.1 i hi
-  · exact supported_of_labels dim ctrl hctrldim true _ α _
-      (fun k _ => loadAt_on_ctrl tbl d W ab pb ps ctrl k f)
+  · refine supported_of_sum dim ctrl true _ _ _ (fun r _ => ?_)
+    exact supported_of_labels dim ctrl hctrldim true _ α _
+      (fun k _ => loadAt_on_ctrl tbl d W ab pb ps ctrl k
+        (writeAddr (ctrl + 1) (2 ^ d - 1) r f))
   · rintro ⟨k0, hk0, hα⟩ hsup
-    have hz := annihilated_of_labels dim ctrl hctrldim false (Finset.range (2 ^ d)) α
-      (fun k => loadAt tbl d W ab pb ps ctrl k f)
-      (fun k _ => by
-        show loadAt tbl d W ab pb ps ctrl k f ctrl ≠ false
-        rw [loadAt_on_ctrl]
-        exact Bool.noConfusion)
-    exact pureVec_sum_ne_zero dim (Finset.range (2 ^ d)) α _
-      (loadAt_labels_inj tbl dim d W ab nb pb ps ctrl hanc hpos hctrl hctrldim f)
-      k0 (Finset.mem_range.mpr hk0) hα (hsup.symm.trans hz)
+    have hz := annihilated_of_sum dim ctrl false (Finset.range (2 ^ (2 ^ d - 1)))
+      ((1 : ℂ) / 2 ^ (2 ^ d - 1))
+      (fun r => pureVec dim (∑ k ∈ Finset.range (2 ^ d),
+        α k • f_to_vec dim
+          (loadAt tbl d W ab pb ps ctrl k (writeAddr (ctrl + 1) (2 ^ d - 1) r f))))
+      (fun r _ => annihilated_of_labels dim ctrl hctrldim false (Finset.range (2 ^ d)) α
+        (fun k => loadAt tbl d W ab pb ps ctrl k (writeAddr (ctrl + 1) (2 ^ d - 1) r f))
+        (fun k _ => by
+          show loadAt tbl d W ab pb ps ctrl k
+            (writeAddr (ctrl + 1) (2 ^ d - 1) r f) ctrl ≠ false
+          rw [loadAt_on_ctrl]
+          exact Bool.noConfusion))
+    refine weighted_pureVec_sum_ne_zero dim (2 ^ d - 1) (Finset.range (2 ^ (2 ^ d - 1)))
+      (fun r => ∑ k ∈ Finset.range (2 ^ d),
+        α k • f_to_vec dim
+          (loadAt tbl d W ab pb ps ctrl k (writeAddr (ctrl + 1) (2 ^ d - 1) r f)))
+      ⟨funbool_to_nat dim
+          (loadAt tbl d W ab pb ps ctrl k0 (writeAddr (ctrl + 1) (2 ^ d - 1) 0 f)),
+        funbool_to_nat_lt dim _⟩ 0
+      (Finset.mem_range.mpr (by positivity)) ?_
+      (hsup.symm.trans hz)
+    -- ⚠ `α k0 ≠ 0` is transported through the entry lemma at the `r = 0` record pattern; the
+    -- other `2^(2^d−1) − 1` patterns contribute NON-NEGATIVELY and are never inspected.
+    exact fun hzero => hα
+      ((sum_labels_entry dim (Finset.range (2 ^ d)) α
+        (fun k => loadAt tbl d W ab pb ps ctrl k (writeAddr (ctrl + 1) (2 ^ d - 1) 0 f))
+        (loadAt_labels_inj tbl dim d W ab nb pb ps ctrl hanc hpos hctrl hctrldim
+          (writeAddr (ctrl + 1) (2 ^ d - 1) 0 f))
+        k0 (Finset.mem_range.mpr hk0)).symm.trans hzero)
 
 /-- ★★★★★★ **DISCHARGED — `GadgetSpec.A_holds`, GIVEN `S_holds`.**  ⚠ This does not prove `A`; it
 proves that `A` is not a SECOND obligation.  `Lookup.lean` §5 argued exactly this in prose and said
-`A` earns its own line "only because `S` is FALSE for this program" — `S` is no longer false, and
-this is the compiled consequence. -/
+`A` earns its own line "only because `S` is FALSE for this program" — and that sentence was RIGHT
+about `lookupS`, which IS false for this program.  Since 2026-08-20 `hS` is `lookupS_recorded`, the
+reading a recording release can meet, so this implication finally has an antecedent that is merely
+UNPROVED rather than REFUTED.  ⚠ Until then it was a vacuous discharge: `A_holds` was being derived
+from a hypothesis `lookupS_holds_is_refuted_at_demoTbl` proves uninhabited. -/
 theorem lookup_A_holds_of_S (d : Nat) (tbl : List Nat)
     (hS : ∀ (dim : Nat) (env : VarEnv), lookupW d tbl dim env → ∀ C : BaseCom dim,
       (elabAt lookupGenv (lookupAenv tbl) (lookupFuel d env) env lookupProg).toBaseCom
-        (lookupAenv tbl) dim env 0 = some C → lookupS d tbl dim env C) :
+        (lookupAenv tbl) dim env 0 = some C → lookupS_recorded d tbl dim env C) :
     ∀ (dim : Nat) (env : VarEnv), lookupW d tbl dim env → lookupA d tbl dim env := by
   rintro dim env hw W ab nb pb ps c henv hW'
   subst henv
@@ -1128,10 +1268,19 @@ theorem lookupS_fails_at_the_shipped_lowering : ¬ lookupS 1 demoTbl 5 demoEnv d
   rw [show (2:Nat) ^ 1 = 1 + 1 from rfl, Finset.sum_range_succ, Finset.sum_range_one]
   norm_num [pureVec_is_pureOf]
 
-/-- ⚠★★★★★★ **PROVED — THE `S_holds` FIELD IS UNINHABITABLE AT `(d, tbl) = (1, demoTbl)`.**
+/-- ⚠★★★★★★ **PROVED — THE `lookupS`-SHAPED `S_holds` FIELD IS UNINHABITABLE AT
+`(d, tbl) = (1, demoTbl)`.**
 `lookupW 1 demoTbl 5 demoEnv` is inhabited and `demoCom` is the lowering there, so any `hS` of the
-shape `lookupSpec_fourSlotsFilled` demands would deliver `lookupS 1 demoTbl 5 demoEnv demoCom`,
+`lookupS` shape would deliver `lookupS 1 demoTbl 5 demoEnv demoCom`,
 which is false.  ⇒ THAT RECORD IS NOT MERELY UNFILLED — IT IS UNFILLABLE.
+
+⚠⚠★★★★★★ **AND THIS IS WHY THE FIELD MOVED ON 2026-08-20.**  This theorem's statement is UNCHANGED
+— it still names `lookupS`, because that is the statement it refutes — but it is no longer a
+statement about `LookupObligations.S_holds`, `lookup_S` or `lookupSpec_fourSlotsFilled`: all three
+now carry `lookupS_recorded`.  It is retained as the RECORD OF WHAT WAS WRONG, which is the reason
+`lookupS` itself is retained.  ⚠ Do not read it as refuting the current `S` field; the current
+field is UNPROVED, not refuted, and `Lookup.lean`'s `lookupS_recorded_fails_at_the_old_lowering` is
+the only refutation of it anywhere and is aimed at the SUPERSEDED lowering on purpose.
 
 ⚠⚠ **THE PROOF CHANGED ON 2026-08-19 AND THE REASON IS DIFFERENT IN KIND.**  It used to run
 `lookup_A_holds_of_S` backwards from `lookup_A_fails_at_demo`, i.e. from the record band ALIASING
@@ -1153,25 +1302,26 @@ The pattern of `Exercise.Spec.MeasAdder.measAdderSpec_sixSlotsFilled`.  ⚠ The 
 proof fields, not the "eight" `LookupObligations`' docstring claims; after this file THREE are
 owed, and they are named in the signature.
 
-⚠⚠⚠★★★★★★ **AND SINCE 2026-08-18 THE `hS` HYPOTHESIS IS KNOWN TO BE UNINHABITED AT
-`(d, tbl) = (1, demoTbl)`** — `lookupS_holds_is_refuted_at_demoTbl`.  This definition is therefore
+⚠⚠⚠★★★★★★ **THE 2026-08-18 NOTE HERE IS SUPERSEDED, AND THE DEFECT IT RECORDED IS FIXED, NOT
+RESTATED — 2026-08-20.**  It read: *"SINCE 2026-08-18 THE `hS` HYPOTHESIS IS KNOWN TO BE UNINHABITED
+AT `(d, tbl) = (1, demoTbl)` — `lookupS_holds_is_refuted_at_demoTbl`.  This definition is therefore
 still well-typed and still says what it said, but at that index it is a function that can never be
-applied.  It is NOT weakened here.
+applied.  It is NOT weakened here."*  And: *"The obstruction was never the clause: `lookupS` asks a
+RECORDING release for a rank-one output, and no layout repairs that.  The reading that could be
+inhabited is `Lookup.lean`'s `lookupS_recorded`, and THIS SLOT-PIN DOES NOT TAKE IT."*
 
-⚠⚠ **THE STATED FIX WAS WRONG, AND SAYING SO IS THE POINT OF THIS NOTE.**  It read: *"the fix is
-the record-band clause `LookupW` does not yet carry (`Lookup.lean` §10a-ter-bis), which lives in
-`Exercise/Spec/Lookup.lean` and not in this file."*  That clause LANDED on 2026-08-19
-(`LookupW.hdim : ctrl + 2^d ≤ dim`, plus `cleanInput`'s record-clean conjunct, plus a record base
-that is structurally disjoint from the qubit bands) — and `hS` is STILL uninhabited at that index.
-The obstruction was never the clause: `lookupS` asks a RECORDING release for a rank-one output, and
-no layout repairs that.  The reading that could be inhabited is `Lookup.lean`'s `lookupS_recorded`,
-and this slot-pin does not take it.  ⚠ It is unknown whether `hS` is inhabited at ANY `(d, tbl)`;
-nothing below claims it is. -/
+⇒ **IT TAKES IT NOW.**  Keeping a refuted hypothesis was not honesty, it was vacuity: every
+conclusion drawn under `hS` — including `lookup_A_holds_of_S`'s discharge of `GadgetSpec.A_holds`
+— was true for free.  `hS` is `lookupS_recorded`, so the slot-pin is a function that CAN be applied
+once someone proves the record-sliced load.  ⚠ Nothing below claims anyone has: `lookupS_recorded`
+is UNPROVED at every point.  ⚠ And it is not vacuous either —
+`Lookup.lean`'s `lookupS_recorded_fails_at_the_old_lowering` refutes it of the SUPERSEDED release at
+`d = 1`, at a configuration `lookupW_is_inhabited` admits. -/
 
 noncomputable def lookupSpec_fourSlotsFilled (d : Nat) (tbl : List Nat)
     (hS : ∀ (dim : Nat) (env : VarEnv), lookupW d tbl dim env → ∀ C : BaseCom dim,
       (elabAt lookupGenv (lookupAenv tbl) (lookupFuel d env) env lookupProg).toBaseCom
-        (lookupAenv tbl) dim env 0 = some C → lookupS d tbl dim env C)
+        (lookupAenv tbl) dim env 0 = some C → lookupS_recorded d tbl dim env C)
     (hR : ∃ ce : CostExpr,
       Circ.costSym (Circ.pevalAt lookupGenv (lookupAenv tbl) (lookupRknown d) (lookupRfuel d)
         lookupProg) = some ce ∧ lookupRcount d tbl ce)
@@ -1232,6 +1382,12 @@ theorem lookupSpec_fourSlotsFilled_prog (d : Nat) (tbl : List Nat) (hS : _) (hR 
 #verify_clean Exercise.Spec.Lookup.loadAt_on_addr
 #verify_clean Exercise.Spec.Lookup.loadAt_labels_inj
 #verify_clean Exercise.Spec.Lookup.pureVec_sum_ne_zero
+-- ★ THE FOUR LEMMAS THE RECORD-SLICED `S` NEEDED (2026-08-20).
+#verify_clean Exercise.Spec.Lookup.sum_labels_entry
+#verify_clean Exercise.Spec.Lookup.writeAddr_below_base
+#verify_clean Exercise.Spec.Lookup.supported_of_sum
+#verify_clean Exercise.Spec.Lookup.annihilated_of_sum
+#verify_clean Exercise.Spec.Lookup.weighted_pureVec_sum_ne_zero
 #verify_clean Exercise.Spec.Lookup.lookupA_pointwise
 #verify_clean Exercise.Spec.Lookup.lookup_A_holds_of_S
 #verify_clean Exercise.Spec.Lookup.lookupS_fails_at_the_shipped_lowering

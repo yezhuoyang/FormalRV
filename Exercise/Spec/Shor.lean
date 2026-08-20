@@ -51,6 +51,16 @@
   ⇒ **`S` for §5 is now REACHABLE on the canonical path**, and the module cannot be imported to
   say so.  See §6 for what that costs this file.
 
+  ⚠⚠ **RETRACTION 2026-08-20 — THE SECOND HALF OF (S3) IS STALE AND IS WITHDRAWN.**
+  *"and left that module RED"*, *"the four blocker theorems are `sorryAx`-tainted, and
+  `#verify_clean` REJECTS them at `:1107-1109,1123`"*, and *"the module cannot be imported"* are
+  all FALSE at HEAD.  `lake build FormalRV.Lang.ExJK_ModExp` completes successfully and all 42 of
+  its `#verify_clean` lines ACCEPT; the five theorems named above were **DELETED** by that module's
+  own 2026-08-14 retraction (`ExJK_ModExp.lean:619-645`), not left broken, and
+  `toBaseCom_ctrl_arm` replaced them.  `Exercise/Spec/ShorR.lean` IMPORTS the module, which is the
+  refutation rather than an assertion.  ⚠ The FIRST half of (S3) is unaffected: the `.ctrl` rewire
+  really did kill the correctness blocker.
+
   ## THE ONE GAP THAT IS STILL LIVE, AND IT IS ON THE RESOURCE PATH
 
   ⚠⚠ **`GadgetSpec.R_holds` IS FALSE FOR THIS PROGRAM.**  `xCtrlCost 3 = none`
@@ -675,7 +685,12 @@ obligation — and because three of the four stages DO cost, so the gap is local
 /-- ⚠ **THE BLOCKER, AT ABSTRACT INDICES.**  `rfl` at four `GExpr` variables: nothing is
     evaluated, so this is a statement about the cost MODEL, not about one program.
     Provenance: the same fact is `FormalRV.Lang.ExJK.costN?_eq_none_of_hasToffoli`
-    (`ExJK_ModExp.lean:789`), which cannot be imported — that module is RED at HEAD (header S3). -/
+    (`ExJK_ModExp.lean:743`).  ⚠ **THE "cannot be imported — that module is RED at HEAD" CLAUSE IS
+    WITHDRAWN, 2026-08-20**: the module is GREEN and `#verify_clean`-accepted, and
+    `Exercise/Spec/ShorR.lean` §1 imports it and proves the SYMBOLIC mirror
+    (`costSymN_eq_none_of_hasToffoli`) that the `R` column actually runs on — the concrete walk
+    `costN?` is not the one `R_holds` uses.  ⚠ ALSO: this docstring's *"§8 pins it on the real
+    program by census"* mis-cites; the census is §11 (§8 is the `loopsLive` audit). -/
 theorem controlled_toffoli_has_no_symbolic_cost (c a b d : GExpr) :
     Circ.costSym (Circ.ctrl c (Circ.CCX a b d)) = none := rfl
 

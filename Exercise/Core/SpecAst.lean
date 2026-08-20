@@ -54,7 +54,8 @@
   The surface grammar these implement is `SpecTem/00_GRAMMAR.md` — §1 numerics, §2 logic,
   §3 precedence, §4 names/binders, §5 `define`, §6 state, §7 the five-line surface.
 
-  ## §0.1 ⚠⚠ ACCUMULATE, DO NOT DUPLICATE — the five rules that keep it one language
+  ## §0.1 ⚠⚠ ACCUMULATE, DO NOT DUPLICATE — the rules that keep it one language
+  ⚠ Rule 0 is an OWNER RULE and outranks the rest; rules 1-5 are how the language stays single.
 
   1. **ONE proposition type.**  Every new logical form is a CONSTRUCTOR of `SProp`, never a new
      inductive and never a lane-local `Prop` helper.  Adding a constructor costs one arm in each
@@ -69,6 +70,20 @@
   4. **ONE parser, ONE printer.**  `scripts/check_one_grammar.py` REFUSES a second `parseFile` or
      `renderFile` under `Exercise/`, and `scripts/check_spec_one_home.py` refuses a second `SProp`
      inductive or a second interpreter.  Both self-test their detectors before scanning.
+  0. ⚠⚠⚠ **NO NEW SPEC SYNTAX WITHOUT THE OWNER'S APPROVAL.  THIS RULE OUTRANKS THE OTHER FIVE.**
+     Owner, 2026-08-20: *"Please never ever add new spec syntax unless I approve.  You are only
+     allowed to use existing specTerm framework."*
+     FORBIDDEN without an explicit approval, however convenient, however small:
+       * a new `SProp` constructor — including an unbounded `∀`/`∃`, a new connective, a modality;
+       * a new `GExpr` constructor — including an array-LENGTH operator, exact `-`, exact `/`;
+       * a new surface keyword or a new `.prog` line form;
+       * a new `Err` case that ADMITS something previously refused (loosening IS a syntax change).
+     ⚠ The correct response to "the language cannot say this" is to STOP AND ASK — not to add a
+     constructor, and NOT to smuggle the content in as a Lean-side conjunct beside the parsed
+     clause.  Two clauses that have already hit this wall and were left as declared Lean glue, on
+     purpose, are the precedent: `LookupW`'s `hlen : tbl.length = 2^d` (arrays are TOTAL by §4, so
+     there is no length operator) and Grover's `env = groverEnv …` (an equation over `VarEnv`
+     values, which is not a statement about the program at all).
   5. **REUSE THE LANE PATTERN, DO NOT REINVENT IT.**  Three lanes are already migrated and they
      are the template — read one before starting a fourth:
        * `Exercise/Spec/DJ.lean`        — the simplest: `def <lane>_W … := <name>.holds dim env []`
