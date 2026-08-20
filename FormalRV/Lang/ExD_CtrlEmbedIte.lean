@@ -1097,11 +1097,21 @@ theorem ctrl_R_count_strict_at_CX (env : VarEnv) (aenv : ArrEnv) (c a b : GExpr)
   have : (7 : Nat) = 0 := congrArg Cost.t h'
   omega
 
-/-- **…AND A THIRD CONTROL IS NOT A PRICE BUT A REFUSAL.**  `Gate` has X, CX and CCX and no
-ancilla, so a controlled `CCX` has no cost at all — `cost?` is `none`, not a larger number.  ∀
-wires.  (This is why D1's `R` cannot be stated as a plain inequality on `Cost`.) -/
-theorem ctrl_R_count_refuses_three_controls (env : VarEnv) (aenv : ArrEnv) (c a b d : GExpr) :
-    Circ.cost? env aenv (.ctrl c (.CCX a b d)) = none := rfl
+/-- **…AND A THIRD CONTROL IS A PRICE, NOT A REFUSAL.**
+
+⚠⚠ **INVERTED 2026-08-20.**  This theorem was `ctrl_R_count_refuses_three_controls` and read
+`Circ.cost? env aenv (.ctrl c (.CCX a b d)) = none`, on the reasoning *"`Gate` has X, CX and CCX
+and no ancilla"*.  That is `Gate.ctrlBy`'s ceiling, and `Gate.ctrlBy` has not been on the lowering
+rail since 2026-08-13: `Circ.toBaseCom` controls each `embedU` LEAF with `BaseUCom.control` over
+`{R, CNOT}`, which is closed, so the term IS emitted — with no ancilla — and now has the price of
+what is emitted (`GateLang` §9a).
+
+★ The promotion ladder is therefore Clifford → Clifford → 1 Toffoli → **6 Toffolis + 9 controlled
+rotations**, and the step from the third rung to the fourth is the ≈9.36× per-control factor.
+⇒ D1's `R` CAN be stated as an inequality on `Cost` after all.  ∀ wires, ∀ env, ∀ aenv. -/
+theorem ctrl_R_count_at_three_controls (env : VarEnv) (aenv : ArrEnv) (c a b d : GExpr) :
+    Circ.cost? env aenv (.ctrl c (.CCX a b d))
+      = some { t := 42, toff := 6, cliff := 18, rot := 36 } := rfl
 
 /-- **D2 `R` count for `embed` — PLACEMENT IS FREE.**  `costN?`'s `.embed` arm does not even read
 the offset, so the cost of a placed block is the cost of the block, at EVERY control depth and
@@ -1475,10 +1485,16 @@ never a rail).
   form is left as a stated gap rather than a silently weaker theorem.
 
 **NOT CLAIMED.**  Nothing here says anything about `ctrl` over a body containing `H`, `Rz`,
-`measure` or `cif`: `Gate.ctrlBy`'s domain is `{I, X, CX, seq}` and `toBaseCom`'s general `.ctrl`
-arm routes through it, so those bodies are REFUSED by the lowering (the controlled-phase arm
-handles `.ctrl _ (.Rz _ _)` separately and is outside this exercise's scope — it is B2's).  That
-refusal is sound, and §4's `ctrl_R_count_refuses_three_controls` is its cost-side twin. -/
+`measure` or `cif`.
+
+⚠⚠ **AND THE REASON GIVEN HERE WAS WRONG (corrected 2026-08-20).**  It read: *"`Gate.ctrlBy`'s
+domain is `{I, X, CX, seq}` and `toBaseCom`'s general `.ctrl` arm routes through it, so those
+bodies are REFUSED by the lowering … that refusal is sound, and §4's
+`ctrl_R_count_refuses_three_controls` is its cost-side twin."*  `toBaseCom`'s `.ctrl` arm stopped
+routing through `Gate.ctrlBy` on 2026-08-13; it calls `Com.control?`, which controls each `embedU`
+leaf.  A controlled `H` LOWERS and now costs `{ cliff := 2, rot := 4 }`; only `measure` and `cif`
+under a control are genuinely refused, and they are refused by BOTH rails (`Com.control?`'s `meas`
+arm).  The cost-side twin is `ctrl_R_count_at_three_controls`, which is a NUMBER. -/
 
 /-! ## §6.1 UNTRUSTED COLUMN — `#guard`, concrete values only
 
@@ -1539,7 +1555,7 @@ separate from every theorem above (GATE 0). -/
 #verify_clean FormalRV.Lang.ExD.ite_A
 #verify_clean FormalRV.Lang.ExD.ctrl_R_count
 #verify_clean FormalRV.Lang.ExD.ctrl_R_count_strict_at_CX
-#verify_clean FormalRV.Lang.ExD.ctrl_R_count_refuses_three_controls
+#verify_clean FormalRV.Lang.ExD.ctrl_R_count_at_three_controls
 #verify_clean FormalRV.Lang.ExD.embed_R_count
 #verify_clean FormalRV.Lang.ExD.ite_R_count
 #verify_clean FormalRV.Lang.ExD.ctrl_R_depth_arm

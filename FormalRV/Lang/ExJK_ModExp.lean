@@ -18,9 +18,11 @@
 
   A modular multiplier is built out of Toffolis.  Hence **every** controlled modular multiplication
   in this language lowers to `none`: §3, `toBaseCom_ctrl_eq_none` and `ctrlCell_toBaseCom_eq_none`.
-  The same missing gate hits the RESOURCE path independently — `Circ.costN?` sends `.CCX` under `n`
-  controls to `xCtrlCost (n+2)`, which is `none` for `n ≥ 1`: §4, `costN?_eq_none_of_hasToffoli`.
-  ⇒ **J1's `S` and J1's `R`-count are both unreachable, on two rails that share only `elab`.**
+  ⚠⚠ **THE RESOURCE HALF OF THAT SENTENCE IS OBSOLETE (2026-08-20).**  It read: *"The same missing
+  gate hits the RESOURCE path independently — `Circ.costN?` sends `.CCX` under `n` controls to
+  `xCtrlCost (n+2)`, which is `none` for `n ≥ 1`"*.  `xCtrlCost` is now TOTAL, because
+  `Circ.toBaseCom` lowers a controlled Toffoli per `embedU` leaf and the cost model prices what is
+  emitted (`GateLang` §9a).  §4's counts are REAL.  Only the `S` half of the blocker survives.
 
   ⚠ Not an abstract worry.  `FormalRV/Shor/Program/ShorFull.lean : shorProgram` — the repo's own
   frozen vanilla-Shor program — has exactly this shape, and §0's `shorProgram_factors` pins it by
@@ -74,7 +76,8 @@
       composed C-spec theorem here: §3 shows one cannot exist yet, which is the result.
 
   §4  **RESOURCE — the R-spec, on the independent path.**
-      * count  — `costN?_eq_none_of_hasToffoli`: **no count for J or K**, ∀.  And
+      * count  — `costN?_ctrl_CCX` / `cost?_ctrlCell_eq_body`: **a real count**, ∀ depth (⚠ these
+        REPLACE `costN?_eq_none_of_hasToffoli`, deleted 2026-08-20).  And
         `costN?_unrollAsc_const`: the count K1 actually asks for — `n_e ·` one multiplication,
         proved ∀ n_e — ready the instant a controlled multiplication has a cost at all.
       * depth  — `modExpStage_trips_share_a_wire`: the parallelism obligation, discharged in the
@@ -636,13 +639,16 @@ facts that replace these, are `FormalRV.Lang.Ex4.toBaseCom_ctrl_arm` and its fou
 `modExpStage_toBaseCom_eq_none` as the Shor blocker; that citation is dead and the file's §S3
 already records it.  Nothing here proves J1/K1 — it stops asserting they are impossible.
 
-⚠⚠ **AND THE TWO PATHS NOW DISAGREE ABOUT ONE OBJECT.**  §4's resource half was NOT rewired:
-`ctrl_majCell_cost_eq_none` (§5) is still true, because `Circ.costN?` still sends a `.CCX` under a
-quantum control to `xCtrlCost 3 = none` (`GateLang.lean:1142`).  So the repo now proves that the
-SAME controlled Cuccaro cell **has a meaning and has no cost**.  That is a defect to close, not a
-distinction: either `costN?` gains the controlled-Toffoli arm that `Com.control?` implicitly
-costs, or the lowering must refuse what the cost model refuses.  It is recorded here and in
-`Exercise/Spec/Shor.lean`'s "ONE GAP THAT IS STILL LIVE" section, and it is NOT closed. -/
+✅ **THE TWO PATHS AGREED AGAIN ON 2026-08-20, AND THIS PARAGRAPH RECORDS THE CLOSE.**  It used to
+read: *"§4's resource half was NOT rewired: `ctrl_majCell_cost_eq_none` (§5) is still true … the
+repo now proves that the SAME controlled Cuccaro cell has a meaning and has no cost.  That is a
+defect to close … either `costN?` gains the controlled-Toffoli arm that `Com.control?` implicitly
+costs, or the lowering must refuse what the cost model refuses."*
+
+The FIRST branch was taken.  `costN?` and `costSymN` gained the arm, in lockstep, priced at what
+`Com.control?` → `BaseUCom.control` actually emits per `embedU` leaf.  §5's theorem is now
+`ctrl_majCell_cost` and carries a NUMBER.  The general statement is
+`Exercise.Spec.cost_is_total_on_lowerable`: **a term the compiler accepts has a cost.** -/
 
 /-- **THE GENERAL `.ctrl` ARM, AS IT NOW IS** — kept because §4 and §5 below still name the arm.
     The body is lowered first and the result controlled; the `.ctrl q (.Rz t k)` arm precedes it,
@@ -729,61 +735,57 @@ theorem modExpStage_measurement_free (fuel : Nat) (env' : VarEnv) (aenv' : ArrEn
 ## §4. RESOURCE — the R-spec.  INDEPENDENT of §1-§3: nothing below mentions a state or a matrix.
 ════════════════════════════════════════════════════════════════════════════════════════════ -/
 
-/-! ### §4.1 COUNT — the blocker again, on a rail that shares nothing with §3 -/
+/-! ### §4.1 COUNT — ⚠⚠ **THE BLOCKER IS GONE (2026-08-20), AND IT WAS NEVER THE PROGRAM'S FAULT.**
 
-/-- **★★★★★ NO GATE COUNT UNDER A CONTROL, FOR ANY TOFFOLI-CARRYING BODY — ∀ controls ≥ 1.**
+This section used to prove that a controlled modular multiplication HAS NO COST, and concluded
+that *"J1's and K1's `R` counts are unstatable on the shipped resource path"*.  The premise was a
+STALE DOCSTRING.  `xCtrlCost`'s *"three or more controls is not expressible"* was a fact about
+`Gate.ctrlBy`, and `Gate.ctrlBy` left the lowering rail on 2026-08-13 — §3.3's retraction records
+the correctness half of exactly this, and this section is the resource half catching up.
 
-    `Circ.costN?` sends `.CCX` under `n` accumulated controls to `xCtrlCost (n+2)`, and
-    `xCtrlCost` is `none` from three controls up — *"three or more controls is not expressible and
-    must be `none` rather than a number for a circuit nobody can emit"* (`GateLang.lean:1102-1109`).
-    Correct; and it means a controlled modular multiplication HAS NO COST.
+`Circ.toBaseCom` lowers a controlled Toffoli through `Com.control?`, which controls each `embedU`
+LEAF with `BaseUCom.control` over `{R, CNOT}` — a closed set.  So the cost model now prices what
+is emitted (`GateLang` §9a) and the counts below are REAL, not refusals.
 
-    ⇒ **J1's and K1's `R` counts are unstatable on the shipped resource path**, proved on a path
-    that shares only `elab` with §3's correctness blocker. -/
-theorem costN?_eq_none_of_hasToffoli :
-    ∀ c : Circ, hasToffoli c = true →
-      ∀ (n : Nat) (env' : VarEnv) (aenv' : ArrEnv), Circ.costN? (n + 1) env' aenv' c = none := by
-  intro c
-  induction c with
-  | skip | X _ | CX _ _ | H _ | Rz _ _ | measure _ _ | prim _ _ | call _ _ =>
-      intro h; exact absurd h (by simp [hasToffoli])
-  | ite _ a b _ _ => intro h; exact absurd h (by simp [hasToffoli])
-  | forRange _ _ _ b _ => intro h; exact absurd h (by simp [hasToffoli])
-  | forRangeH _ _ _ b _ => intro h; exact absurd h (by simp [hasToffoli])
-  | forRangeDown _ _ b _ => intro h; exact absurd h (by simp [hasToffoli])
-  | CCX _ _ _ => intro _ n env' aenv'; rfl
-  -- ★ 2026-08-16 — was `rfl`, because `Circ.costN?` refused every `.inv`.  The arm now charges the
-  -- body's tally under `Circ.revCostOk` (`GateLang.lean` §9), so the case is the IH: `hasToffoli`
-  -- descends through `.inv` unchanged, and a body with a Toffoli has no cost under a control.
-  | cif cc b _ => intro _ n env' aenv'; rfl
-  | ctrl q b ih =>
-      intro h n env' aenv'
-      have h' : hasToffoli b = true := h
-      show Circ.costN? ((n + 1) + 1) env' aenv' b = none
-      exact ih h' (n + 1) env' aenv'
-  | embed o b ih =>
-      intro h n env' aenv'
-      have h' : hasToffoli b = true := h
-      exact ih h' n env' aenv'
-  | seq a b iha ihb =>
-      intro h n env' aenv'
-      have h' : (hasToffoli a || hasToffoli b) = true := h
-      show (match Circ.costN? (n + 1) env' aenv' a, Circ.costN? (n + 1) env' aenv' b with
-            | some x, some y => some (x + y)
-            | _, _ => none) = none
-      rcases Bool.or_eq_true_iff.mp h' with h'' | h''
-      · rw [iha h'' n env' aenv']
-      · rw [ihb h'' n env' aenv']
-        cases Circ.costN? (n + 1) env' aenv' a <;> rfl
+★ The one-object-two-paths defect this file recorded is therefore CLOSED, in the direction the
+retraction predicted: the resource path was the one that was wrong. -/
 
-/-- **J's COUNT IS `none`**, at zero accumulated controls, i.e. as a top-level program. -/
-theorem cost?_ctrlCell_eq_none (M : Circ) (h : hasToffoli (elabAt genv aenv f env M) = true) :
-    Circ.cost? env aenv (elabAt genv aenv (f + 2) env (ctrlMulCell M)) = none := by
+/-- **★★★★★ A GATE COUNT UNDER A CONTROL, AT EVERY DEPTH — the CCX arm, ∀ controls.**
+
+    This REPLACES `costN?_eq_none_of_hasToffoli` (deleted 2026-08-20), which asserted the exact
+    opposite for every `hasToffoli` body.  A `.CCX` under `n + 1` accumulated controls is
+    `xCtrlCost (n + 3)`, and that is the `CCX` tree with `n + 1` further per-leaf controls applied:
+    `blocksCost (ctrlBlocks (n + 1) (0, 1))`.
+
+    ⚠ Note the SHAPE of the replacement.  The old theorem quantified over `hasToffoli` bodies; no
+    positive theorem of that shape is true, because `hasToffoli (CCX ⨾ call f) = true` while the
+    `call` still refuses.  The honest statement is about the ARM, and the composition rules
+    (`.seq`, `.embed`, `.ctrl`, the loop folds) carry it upward — which is what
+    `Exercise.Spec.cost_is_total_on_lowerable` does once and for all. -/
+theorem costN?_ctrl_CCX (n : Nat) (env' : VarEnv) (aenv' : ArrEnv) (a b c : GExpr) :
+    Circ.costN? (n + 1) env' aenv' (Circ.CCX a b c)
+      = some (blocksCost (ctrlBlocks (n + 1) (0, 1))) := rfl
+
+/-- ★ The headline value: **one control over a Toffoli is 6 Toffolis and 9 controlled rotations**,
+    with NO borrowed ancilla.  (`Descent/CtrlElim.lean`'s `R_CtrlCCX` gives 3 Toffolis with a
+    borrowed ancilla — a DIFFERENT circuit, which `toBaseCom` does not emit and this does not
+    price.) -/
+theorem costN?_ctrl_CCX_one (env' : VarEnv) (aenv' : ArrEnv) (a b c : GExpr) :
+    Circ.costN? 1 env' aenv' (Circ.CCX a b c)
+      = some { t := 42, toff := 6, cliff := 18, rot := 36 } := rfl
+
+/-- **J's COUNT REDUCES TO ITS BODY'S**, at zero accumulated controls — the elaborated controlled
+    cell is the body costed at control depth ONE, under the `embed` offset.
+
+    ⚠ REPLACES `cost?_ctrlCell_eq_none`, which claimed this was `none` for every Toffoli-carrying
+    `M`.  The reduction is all that was ever really proved there; the `= none` came from the arm
+    that has since been repaired. -/
+theorem cost?_ctrlCell_eq_body (M : Circ) :
+    Circ.cost? env aenv (elabAt genv aenv (f + 2) env (ctrlMulCell M))
+      = Circ.costN? 1 env aenv
+          (Circ.embed (.lit ((GExpr.var "m").eval env aenv)) (elabAt genv aenv f env M)) := by
   rw [elab_ctrlMulCell genv aenv env f M]
-  show Circ.costN? (0 + 1) env aenv
-    (Circ.embed (.lit ((GExpr.var "m").eval env aenv)) (elabAt genv aenv f env M)) = none
-  exact costN?_eq_none_of_hasToffoli
-    (Circ.embed (.lit ((GExpr.var "m").eval env aenv)) (elabAt genv aenv f env M)) h 0 env aenv
+  rfl
 
 /-! ### §4.2 COUNT — the rule K1 actually asks for, proved
 
@@ -966,17 +968,28 @@ theorem hasToffoli_majCellGround (a b c : Nat) : hasToffoli (majCellGround a b c
 -- correctness half of this pair is gone; the RESOURCE half below is untouched and still true,
 -- which is exactly the disagreement the retraction records.
 
-/-- ⚠★★★ **THE CONTROLLED MAJORITY CELL HAS NO COST** — on the resource path, which was NOT
-    rewired.  ⚠⚠ Read this together with the §3.3 retraction: its correctness twin
-    (`ctrl_majCell_toBaseCom_eq_none`) is deleted because the same cell now LOWERS.  One object,
-    two paths, opposite verdicts — a live defect, recorded, not closed. -/
-theorem ctrl_majCell_cost_eq_none (aenv' : ArrEnv) (q : GExpr) (a b c : Nat) (env' : VarEnv) :
-    Circ.cost? env' aenv' (Circ.ctrl q (majCellGround a b c)) = none :=
-  costN?_eq_none_of_hasToffoli (majCellGround a b c) (hasToffoli_majCellGround a b c) 0 env' aenv'
+/-- ★★★ **THE CONTROLLED MAJORITY CELL COSTS — THE TWO PATHS AGREE AGAIN.**
 
-/-- ⚠★★★ **ATTRIBUTABLE — the failure is the CONTROL, not the cell.**  The very same cell WITHOUT
-    the outer control has a cost: one Toffoli (7 T) plus two Cliffords.  ⇒ §3's and §4.1's refusals
-    are attributable to `Gate.ctrlBy`'s missing three-control arm and to nothing else. -/
+    ⚠⚠ THIS THEOREM WAS `ctrl_majCell_cost_eq_none` UNTIL 2026-08-20, and it was the live half of
+    the defect §3.3's retraction records: its correctness twin `ctrl_majCell_toBaseCom_eq_none` was
+    DELETED because the cell LOWERS, while the resource path went on refusing.  One object, two
+    paths, opposite verdicts.  The resource path was the wrong one and has been repaired; both now
+    say the same thing, and the number is what `Com.control?` emits.
+
+    `majCellGround` is `CX ⨾ CX ⨾ CCX`.  Under one control that is two `CCX` trees (7 T, 1 Toffoli
+    each) plus one controlled Toffoli (42 T, 6 Toffoli, 18 Clifford, 36 rotations). -/
+theorem ctrl_majCell_cost (aenv' : ArrEnv) (q : GExpr) (a b c : Nat) (env' : VarEnv) :
+    Circ.cost? env' aenv' (Circ.ctrl q (majCellGround a b c))
+      = some { t := 56, toff := 8, cliff := 18, rot := 36 } := rfl
+
+/-- ★★ **ATTRIBUTABLE — the control is what costs, and by how much.**  The very same cell WITHOUT
+    the outer control is one Toffoli (7 T) plus two Cliffords; with it, `ctrl_majCell_cost` above.
+    The pair is now a MEASUREMENT of the control's price (8 Toffolis against 1, plus 36 rotations
+    that did not exist) rather than the attribution of a refusal.
+
+    ⚠ The prose here used to read *"§3's and §4.1's refusals are attributable to `Gate.ctrlBy`'s
+    missing three-control arm and to nothing else"*.  True of the refusals — and the refusals were
+    the defect: `Gate.ctrlBy` is not on the lowering rail. -/
 theorem majCell_alone_is_fine (aenv' : ArrEnv) (a b c : Nat) (env' : VarEnv) :
     Circ.cost? env' aenv' (majCellGround a b c) = some { t := 7, toff := 1, cliff := 2 } := rfl
 
@@ -1063,8 +1076,9 @@ end FormalRV.Lang.ExJK
 #verify_clean FormalRV.Lang.ExJK.unitaryFrag_modExpStage
 #verify_clean FormalRV.Lang.ExJK.shorGadgets_unitaryFrag
 #verify_clean FormalRV.Lang.ExJK.modExpStage_measurement_free
-#verify_clean FormalRV.Lang.ExJK.costN?_eq_none_of_hasToffoli
-#verify_clean FormalRV.Lang.ExJK.cost?_ctrlCell_eq_none
+#verify_clean FormalRV.Lang.ExJK.costN?_ctrl_CCX
+#verify_clean FormalRV.Lang.ExJK.costN?_ctrl_CCX_one
+#verify_clean FormalRV.Lang.ExJK.cost?_ctrlCell_eq_body
 #verify_clean FormalRV.Lang.ExJK.costN?_unrollAsc_const
 #verify_clean FormalRV.Lang.ExJK.modExpStage_trips_share_a_wire
 #verify_clean FormalRV.Lang.ExJK.wires_skip
@@ -1073,7 +1087,7 @@ end FormalRV.Lang.ExJK
 #verify_clean FormalRV.Lang.ExJK.modExpStage_arith_band_disjoint
 #verify_clean FormalRV.Lang.ExJK.modExpStage_recycled_wires_iff
 #verify_clean FormalRV.Lang.ExJK.hasToffoli_majCellGround
-#verify_clean FormalRV.Lang.ExJK.ctrl_majCell_cost_eq_none
+#verify_clean FormalRV.Lang.ExJK.ctrl_majCell_cost
 #verify_clean FormalRV.Lang.ExJK.majCell_alone_is_fine
 #verify_clean FormalRV.Lang.ExJK.costN?_unrollAsc_toffoli_chain
 #verify_clean FormalRV.Lang.ExJK.elabAt_skip

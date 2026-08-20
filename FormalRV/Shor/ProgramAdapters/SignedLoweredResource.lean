@@ -145,10 +145,22 @@ This is the second fuel-shaped confusion in two rounds — `expand`'s fuel, `ins
 `costN?`'s control depth are three different numbers that all look like a bound. -/
 theorem costN_argument_is_control_depth :
     (Circ.H (.lit 0)).costN? 0 [] [] = some { cliff := 1 }
-      ∧ (Circ.H (.lit 0)).costN? 1 [] [] = none := ⟨rfl, rfl⟩
+      -- ⚠ 2026-08-20: the second conjunct was `… costN? 1 [] [] = none`.  A controlled `H` LOWERS
+      -- (`Com.control?` sends the `app1` leaf to a `controlled_R` block) and now COSTS what it
+      -- emits: 4 single-qubit rotations + 2 CNOTs (`GateLang` §9a).  The POINT of the theorem is
+      -- unchanged and is now made better: the argument is a CONTROL DEPTH, so raising it changes
+      -- the price, whereas raising a FUEL would not.
+      ∧ (Circ.H (.lit 0)).costN? 1 [] [] = some { cliff := 2, rot := 4 } := ⟨rfl, rfl⟩
 
-/-- **★ AND THAT IS WHY THE FROZEN PROGRAM RETURNS `none` AT A LARGE ARGUMENT** — it contains `H`s, so
-any nonzero control depth makes it uncostable regardless of expansion. -/
+/-- **★ AND THE FROZEN PROGRAM STILL RETURNS `none` AT A LARGE ARGUMENT — BUT NOT FOR THE REASON
+    THIS DOCSTRING USED TO GIVE.**
+
+    ⚠⚠ It read: *"it contains `H`s, so any nonzero control depth makes it uncostable regardless of
+    expansion."*  FALSE since 2026-08-20 — a controlled `H` costs `{ cliff := 2, rot := 4 }`.
+    The theorem SURVIVES because `gOnePrime` also contains `Circ.mz`, i.e. `measure ⨾ cif`, and
+    BOTH walks still refuse a measurement under a quantum control: `Com.control?`'s `meas` arm is
+    `none` and a controlled measurement is not a controlled unitary.  That refusal is shared by the
+    lowering, which is exactly why `Exercise.Spec.cost_is_total_on_lowerable` remains true. -/
 theorem the_frozen_program_at_depth_seven_is_none :
     (Circ.expand envReady 7 (gOnePrime (GExpr.lit 0))).costN? 7 tinyEnv tinyA = none := rfl
 

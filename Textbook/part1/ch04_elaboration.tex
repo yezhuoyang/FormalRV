@@ -1,0 +1,735 @@
+\chapter{Elaboration: Parametric Programs Become Circuits}
+\label{ch:elaboration}
+
+\begin{tcolorbox}[breakable,enhanced,colback=black!2,colframe=black!25,boxrule=0.4pt,arc=1pt,
+  left=8pt,right=6pt,top=5pt,bottom=5pt,fonttitle=\sffamily\bfseries\small,
+  coltitle=black!70,colbacktitle=black!5,title={WHAT THIS CHAPTER TEACHES}]
+\begin{itemize}[leftmargin=1.2em,itemsep=2pt]
+  \item State elaboration as a $\Circ \to \Circ$ judgement with one rule per constructor,
+        mentioning no dimension, no state and no matrix.
+  \item Explain fuel as a resource, and distinguish the two incomparable disciplines --- rounds
+        of inlining versus structural depth --- on a program where they differ by more than a
+        factor of three.
+  \item Prove groundness and fuel saturation, and know exactly why saturation cannot be extended
+        past the call-free fragment.
+  \item Diagnose the four silent-degradation modes: capture, truncating arity, unknown gadget,
+        refused placement.
+  \item Explain why ``elaboration preserves the denotation'' is false \emph{by design}, and why
+        that makes elaboration a $\beta$-rule rather than an optimisation.
+\end{itemize}
+\end{tcolorbox}
+
+\Cref{ch:syntax} gave you a language of circuit \emph{descriptions}. A term of \Circ{} may loop,
+call gadgets, branch on parameters, and index its wires by arithmetic. None of that is a circuit.
+This chapter is about the function that turns one into the other, and about the six ways it can
+quietly hand you the wrong one.
+
+\section{\id{elabAt} is \id{Circ.instantiate}, definitionally}
+
+Here is the whole of Layer 1's interface.
+
+\leansnip[the elaboration semantics of Circ]{elab-at}
+
+\noindent
+Read the type before anything else: $\Circ \to \Circ$. Not $\Circ \to \BaseCom$, not
+$\Circ \to \mathrm{Matrix}$, not $\Circ \to \mathrm{Option}\ \BaseCom$. Elaboration is a
+translation \emph{within} the language, and it is deliberately impossible to state a quantum fact
+using anything in \file{FormalRV/Lang/Elab.lean} --- every declaration there has type
+$\Circ \to \cdots$ or $\cdots \to \Circ$.
+
+The definition is one line, and the line matters more than it looks:
+
+\begin{center}
+\li{def elabAt genv aenv fuel env c := Circ.instantiate genv aenv fuel env c}
+\end{center}
+
+\noindent
+\id{elabAt} is not a new function. It is a \emph{name} for the shipped \id{Circ.instantiate},
+introduced so that Layer 1 has a vocabulary, and \li{elabAt_eq_instantiate} is \li{rfl}. Every
+theorem in this chapter is therefore a theorem about the inliner the rest of the tree actually
+runs. This is the repository's standing rule against a second rail, applied at the most tempting
+possible place: elaboration is exactly the kind of function one is tempted to reimplement
+``cleanly'' for the proofs, and a clean reimplementation would prove nothing about the programs.
+
+\begin{papercode}[why the elaborated form is a ground \protect\Circ{}]
+There is a real design choice buried here, and the module's header argues it. Elaboration
+\emph{could} have produced \BaseCom{} directly --- one pass instead of two. It does not, because
+Layer 1 then stops being closed over the language: every structural rule would have to carry a
+dimension, an offset and an \id{Option}, and the loop rule --- the rule everything parametric
+rests on --- would become a statement about $\mathrm{Option}\ (\BaseCom\ \mathit{dim})$ folds
+instead of a statement about circuits. Keeping the target inside \Circ{} is what lets the rules
+of \S\ref{sec:elab-rules} compose with each other by \li{rw}.
+\end{papercode}
+
+\section{The rules: leaves, structure, control, conditionals}
+\label{sec:elab-rules}
+
+Elaboration has one rule per constructor. Written in the usual style, with $\Env$ the gadget
+environment, $\Sub$ the parameter environment, and $f$ the fuel:
+
+\begin{rules}
+  \iaxiom{E-Skip}{\Env \vdash_{f+1} \gterm{skip} \evalto \gterm{skip}}
+  \and
+  \iaxiom{E-X}{\Env \vdash_{f+1} \gterm{X}\ e \evalto \gterm{X}\ (\gterm{lit}\ \sem{e}_{\Sub})}
+  \and
+  \irule{E-Seq}
+    {\Env \vdash_{f} a \evalto a' \\ \Env \vdash_{f} b \evalto b'}
+    {\Env \vdash_{f+1} a \mathbin{;} b \evalto a' \mathbin{;} b'}
+  \and
+  \irule{E-Ctrl}
+    {\Env \vdash_{f} b \evalto b'}
+    {\Env \vdash_{f+1} \gterm{ctrl}\ e\ b \evalto \gterm{ctrl}\ (\gterm{lit}\ \sem{e}_{\Sub})\ b'}
+  \and
+  \irule{E-IteT}
+    {\sem{p}_{\Sub} = \gterm{true} \\ \Env \vdash_{f} a \evalto a'}
+    {\Env \vdash_{f+1} \gterm{ite}\ p\ a\ b \evalto a'}
+  \and
+  \irule{E-IteF}
+    {\sem{p}_{\Sub} = \gterm{false} \\ \Env \vdash_{f} b \evalto b'}
+    {\Env \vdash_{f+1} \gterm{ite}\ p\ a\ b \evalto b'}
+\end{rules}
+
+\noindent
+Every one of these is \li{rfl} in Lean, and each is stated at an \emph{abstract} index expression
+so that the proof never evaluates a \li{GExpr} --- it only records \emph{where}
+\li{GExpr.eval} is applied. That is the difference between a rule and a test case.
+
+\leansnip[the sequential homomorphism]{elab-seq}
+
+\noindent
+Look at the fuel. It is a homomorphism from $f+1$ to $f$, never at a fixed fuel, and it could not
+be otherwise: \id{instantiate} at $f+1$ recurses at $f$ for \emph{every} subterm. In a
+right-nested chain $a \mathbin{;} (b \mathbin{;} (c \mathbin{;} d))$ the leaves sit at fuels
+$f-1$, $f-2$, $f-3$, $f-3$ --- each leaf at a different fuel. No rule in this chapter is a
+homomorphism at a fixed fuel, and a reader who expects one will write statements that do not
+typecheck for reasons that look mysterious.
+
+\rulename{E-IteT} and \rulename{E-IteF} deserve a moment. The branch is over a \li{GPred}, which
+reads parameters only, so it is resolved \emph{during} elaboration and never reaches the circuit.
+That is why \Circ{} needs both \li{ite} and \li{cif}: one is a compile-time conditional over
+constants, the other is a run-time conditional over a measured bit, and they are as different as
+\li{#if} and \li{if}.
+
+\begin{pitfall}[\protect\id{embed} is not flattened]
+The embedding rule looks like the others and is not.
+\leansnip[the offset defect, witnessed]{elab-embed-not-flat}
+Elaboration \emph{literalises} the offset but does not push it into the body. The ``ground''
+circuit still contains an \li{.embed} node, and the leaf underneath it carries its \emph{local}
+index --- evaluated without the offset. So the wire a leaf acts on is not a function of the leaf
+alone; it depends on the \li{.embed} nodes above it, and each Layer-2 interpreter re-accumulates
+that offset for itself in its own \id{off} argument. Any analysis you write that walks the
+elaborated term looking at leaves --- a wire census, a support set, a collision check --- is
+wrong unless it tracks embeddings. \Cref{ch:vacuity} has an instance where exactly this went
+unnoticed.
+\end{pitfall}
+
+\section{The three loop rules and their three peel lemmas}
+
+\Circ{} has three loop constructors, and \id{instantiate} compiles them to three \emph{different}
+folds. The module names the three shapes rather than leaving them as anonymous folds, because
+the peel lemmas are what parametric induction actually uses.
+
+\leansnip[accumulate: left-nested]{unroll-shapes}
+\leansnip[head-first: right-nested]{unroll-head}
+\leansnip[descending: from an EXPLICIT seed]{downfrom}
+
+\noindent
+The loop rule then reads, at an abstract body and abstract bounds:
+
+\leansnip[the ascending loop rule]{elab-forrange}
+
+\noindent
+with the binder bound to $\mathit{lo} + k$ in the body's environment on trip $k$. The other two
+are the same statement over the other two shapes.
+
+Now the part that matters for proofs. Each shape peels differently, and the differences are not
+cosmetic:
+
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+shape & peels at & induction is \\
+\midrule
+\id{unrollAsc}  & the \emph{tail}, seed-independent   & direct on the trip count \\
+\id{unrollHead} & the \emph{front}, over a shifted body & needs \li{generalizing g} \\
+\id{downFrom}   & the \emph{seed}                     & must generalise the accumulator \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\leansnip[tail peel: the good one]{unrollasc-succ}
+\leansnip[seed peel: there is no seed-independent rule]{downfrom-succ}
+
+\noindent
+Read \li{downFrom_succ} carefully: one more trip changes the \emph{seed}, not the tail. This is
+why \id{downFrom} takes an explicit seed at all --- a descending loop stated only as
+\li{unrollDown g n} has no usable induction step, and every attempt to write one ends in a goal
+about a fold whose accumulator has drifted. If you find yourself stuck on a descending loop, the
+fix is almost always to generalise to \li{downFrom} first.
+
+The composed form is the one that gets used:
+
+\leansnip[the induction step every for-all-widths argument needs]{elab-forrange-peel}
+
+\noindent
+Abstract body, abstract bounds, abstract trip count, abstract fuel: one more trip appends exactly
+one more elaborated cell, and the rest of the elaboration is untouched. Nothing is instantiated
+and no \li{GExpr} is evaluated. This is what \Cref{ch:proving}'s ``prove parametrically, never
+instantiate'' looks like when the object is a loop.
+
+\begin{vacuity}[the two ascending loops are not interchangeable]
+\li{forRange} and \li{forRangeH} are documented in \file{GateLang.lean} as ``identical in
+action'', and on any Layer-2 interpretation they are. Layer 1 distinguishes them:
+\leansnip[negative control]{unrollasc-ne-head}
+So \emph{no Layer-1 theorem transfers between them}. If a gadget is written with \li{forRangeH}
+and your lemma is stated for \li{forRange}, the lemma does not apply --- and because both
+elaborate to the same \emph{circuit}, no amount of testing will tell you. The witness is
+deliberately taken at the emptiest possible body, so what it refutes is associativity alone, not
+content.
+\end{vacuity}
+
+\section{Fuel: zero is the silent identity}
+
+\Circ{} contains loops whose bounds are parameters and calls whose callees may recurse, so
+elaboration cannot be structurally recursive. It takes fuel. The question every fuelled function
+must answer is \emph{what happens when the fuel runs out}, and this one answers it in the worst
+possible way:
+
+\leansnip[the fuel floor]{elab-fuel-zero}
+
+\noindent
+Not a failure. Not \li{none}. The un-elaborated term, handed back silently. An under-fuelled
+elaboration is therefore \emph{invisible at this layer} --- and the only detector is \li{isGround}
+applied to the result.
+
+\begin{vacuity}[the fuel constant decides what your theorem is about]
+This is one of the highest-yield failure modes in the whole repository, and it has a signature:
+a theorem whose statement mentions a fuel \emph{constant}. If the constant is too small, the term
+you proved something about is not the program --- it is a partially-elaborated stump that still
+contains calls, and \id{toBaseCom} will return \li{none} on it, and every downstream claim
+becomes vacuously true.
+
+\Cref{ch:arithmetic} carries a measured instance: a set of resource figures for the measured
+adder that were taken at \li{elabFuel = 16}, which under-elaborates the program from $n = 3$
+upward. The figures were not stale. They were measured on a \emph{different term}.
+\end{vacuity}
+
+\section{Two inliners, two disciplines}
+\label{sec:two-inliners}
+
+\Circ{} ships \emph{two} inliners, and their fuel means different things. This is not a historical
+accident that should be cleaned up; both are used, and the distinction is load-bearing.
+
+\leansnip[expand: fuel counts ROUNDS of full inlining]{expand-fuel-rounds}
+\leansnip[instantiate: fuel is spent per constructor]{inst-fuel-structural}
+
+\noindent
+\li{Circ.expand1} inlines every call in the program in one pass, so \li{Circ.expand}'s fuel counts
+\emph{rounds} --- that is, call depth. \li{Circ.instantiate} decrements at every constructor, so
+its fuel is a \emph{structural depth} budget, which for any real program is far larger. The two
+numbers are not comparable, and the repository has a theorem saying so, measured on the frozen
+\Gtwentyfive{} program:
+
+\leansnip[the discriminating pair]{fuel-no-transfer}
+
+\noindent
+The recorded heuristic ``fuel $=$ maximum gadget rank $+1$'' is correct for \id{expand}: at $7$
+the program is call-free and at $6$ it is not, and $6$ is the maximum rank in the reach, so the
+bound is exactly right. Applied to \id{instantiate} the same number leaves calls, and so does
+$24$ --- three times the budget, still not enough. A theorem proved about the result would have
+been about a term \id{toBaseCom} refuses.
+
+\begin{pitfall}[count the guards, not the sentences]
+The module's prose also reports fuels $12$, $16$ and $20$ as leaving calls. Only $8$ and $24$ are
+machine-checked; the intermediate three appear in the docstring and nowhere in a \li{#guard}, an
+\li{#eval} or a theorem. They are almost certainly right --- \id{instantiate}'s fuel is monotone in
+the obvious direction --- but ``almost certainly'' is what this book is trying to stop you writing.
+Quote the two that are pinned.
+\end{pitfall}
+
+\begin{speccheck}[which inliner should I use?]
+\begin{itemize}[leftmargin=1.2em,itemsep=1pt]
+  \item Use \id{instantiate} (i.e.\ \id{elabAt}) by default. It literalises arguments before
+        substituting, which is what makes it capture-safe (\S\ref{sec:capture}).
+  \item Use \id{expand} when you need call-freedom cheaply and you can \emph{check} that no call
+        site can capture. The frozen \Gtwentyfive{} program does exactly this, and pays for it
+        with a compiled census over all $127$ call sites:
+        \leansnip[the check that licenses the cheap route]{no-frozen-capture}
+        Zero violations --- a checked property of that program, not a general licence.
+  \item Never mix the two fuel constants. They do not convert.
+\end{itemize}
+\end{speccheck}
+
+\section{Groundness: what ``elaborated'' means}
+
+``Elaborated'' has to be a predicate, or the whole layer is a naming convention.
+
+\leansnip[the elaborated form]{is-ground}
+
+\noindent
+Every index expression is a literal; no \li{call}, \li{ite} or loop node survives. Note two
+decisions. \li{prim} \emph{does} survive --- a named primitive is an opaque ground leaf, so the
+elaborated form is ground but \emph{not} gate-level. And a \li{call} is not ground \emph{at any
+placement, including the identity}, which is what makes \li{isGround} detect the refused-placement
+defect of \S\ref{sec:placement}.
+
+The fuel a call-free program needs is its nesting depth:
+
+\leansnip[syntactic nesting depth]{depth-def}
+\leansnip[substitution is shape-preserving]{depth-subste}
+
+\noindent
+\li{depth_substE} is the small fact that makes \id{depth} nearly extend to a gadget library:
+substitution never changes nesting depth, so a call costs $1 + \mathrm{depth}(\text{callee
+body})$, independent of its arguments. It is also exactly the fact a \emph{recursive} library
+defeats, since there the callee body reintroduces the call.
+
+\leansnip[the groundness theorem]{ground-of-elab}
+\leansnip[fuel saturation, on the call-free fragment]{elab-saturates}
+
+\noindent
+Saturation is the strongest statement the language admits, and its limit is worth stating
+precisely rather than apologetically. It cannot be extended to programs containing \li{call},
+because a gadget environment may be recursive --- \file{GateLang.lean} records that the
+unary-iteration QROM gadget recurses on its address width, the self-recursion sitting in
+\id{unaryQROMSeg} with \id{unaryQROM} a non-recursive wrapper that reaches it --- and then no
+syntactic measure of the program
+bounds the fuel needed. The recursion depth lives in the gadget environment, which \id{depth}
+cannot see. So on the call-free fragment ``enough fuel'' is a theorem; on the full language it is
+a measurement, and \S\ref{sec:two-inliners}'s \li{#guard}s are what a measurement looks like.
+
+\section{Substitution and capture}
+\label{sec:capture}
+
+Here is the difference between the two inliners, at the smallest object that can show it.
+
+\leansnip[a one-parameter gadget whose body binds i]{cap-def}
+
+\noindent
+The gadget's body loops over \li{i} and uses its parameter inside the loop. Now call it with an
+argument that mentions \li{i}.
+
+\leansnip[elaboration is capture-safe, parametrically]{cap-elab}
+
+\noindent
+At an \emph{arbitrary} argument expression and an \emph{arbitrary} caller environment, every trip
+of the callee's loop acts on the wire that the argument denotes \emph{in the caller}. That is what
+the source text says, and it holds because \id{instantiate} evaluates arguments to literals
+\emph{before} substituting --- so there is no free variable left to be captured.
+
+\leansnip[raw substitution captures, parametrically]{cap-expand1}
+
+\noindent
+Inline first with \li{expand1}, elaborate second, and the wire is the argument evaluated
+\emph{with the callee's loop binder in scope}. The caller's \li{i} has been silently replaced by
+the callee's.
+
+\leansnip[the capture, proved]{cap-diverges}
+
+\noindent
+Two things about this refutation are worth copying. The two fuels are \emph{independent and both
+abstract}, so the disagreement is not a fuel artefact --- the routes differ at every pair of
+sufficient fuels. And the only closed data are a two-gate gadget and a one-entry environment,
+which is what a refutation is allowed to be. Compare \Cref{ch:vacuity}: a \emph{positive} claim
+at closed data proves almost nothing, but a \emph{negative} one at closed data is a genuine
+counterexample.
+
+The general side condition is that no substituted argument mentions a binder the callee
+introduces. There is a second one that is easy to miss: every call inside the body must
+\emph{resolve}, because an unknown gadget name defeats capture-freedom by surviving into the
+result with its arguments un-literalised.
+
+\section{Arity: what a truncating \id{zip} costs}
+
+The call rule zips the callee's formal parameters against the caller's arguments. \id{List.zip}
+truncates. Nothing checks the lengths. Here is what that buys, in five escalating steps, on a
+two-parameter gadget \li{g2} whose body is \li{CX a b}.
+
+\leansnip[the gadget]{arity-def}
+
+\paragraph{Rung 1 --- it does not error.}
+\leansnip[a one-argument call to a two-parameter gadget]{arity-short}
+The zip truncates to \li{[("a", ...)]}, the formal \li{b} is never substituted, it survives into
+the body as \li{.var "b"}, and it is then resolved \emph{against the caller's environment}.
+
+\paragraph{Rung 2 --- the language supplied an argument nobody wrote.}
+\leansnip[the mis-binding, named]{arity-silent-default}
+The one-argument call is \emph{the same circuit} as the two-argument call whose second argument is
+the bare variable \li{b}.
+
+\paragraph{Rung 3 --- the missing argument is dynamically scoped.}
+\leansnip[same call, same gadget, different circuit]{arity-reads-caller}
+With no \li{b} in the caller it reads wire $0$; with \li{b = 99} in the caller it reads wire $99$.
+It is not defaulted to a constant. It is not defaulted at all.
+
+\paragraph{Rung 4 --- and the caller's loop can drive it.}
+\leansnip[a different wire on every trip]{arity-caller-loop}
+Put the wrong-arity call inside a caller loop over a variable that happens to be named \li{b}, and
+the gadget targets a different wire on every trip: a three-gate ladder that the source text says
+is three copies of one gate.
+
+\paragraph{Rung 5 --- there is no arity at which the language complains.}
+\leansnip[the limit case]{arity-zero}
+A \emph{zero}-argument call to a two-parameter gadget is accepted, and both formals resolve
+against the caller. In the other direction, surplus arguments are silently dropped:
+\leansnip[the other half of the truncation]{arity-long-drops}
+
+\begin{speccheck}[the rule the call should have had]
+The repair is not new machinery --- the check already exists in the tree as
+\li{Circ.callsWellFormed}, whose docstring even records the \GEtwentyone{} bug it was written for.
+It is simply a separate check that \id{Circ.instantiate} never consults --- and note its own
+docstring insists on the word: ``an arity mismatch is never intentional, so this is a
+well-formedness check, not a lint.'' Three call sites in the tree wrap \id{instantiate} in it
+\emph{by hand}, one each in the \GEtwentyone{} and \Gtwentyfive{} program modules. Consuming it
+gives the rule its proper shape:
+\leansnip[both shipped checks consumed]{call-rule-wf}
+and, because an unsatisfiable hypothesis bundle would be worse than no rule at all, a positive
+control that the bundle is inhabited and the rule fires:
+\leansnip[positive control]{call-rule-wf-fires}
+\end{speccheck}
+
+\section{Placement realised, and placement refused}
+\label{sec:placement}
+
+A call carries a mandatory placement --- a \MapExpr{} saying where the callee's local wires land
+in the caller. The field has no default, deliberately: a defaulted field would keep every stale
+\li{.call n args} pattern compiling while silently narrowing it to the identity placement, and the
+tree has catch-all arms that would then certify a placed call as fully expanded.
+
+\leansnip[placement as a partial function]{circ-place}
+
+\noindent
+Two things to notice. \id{place} is \emph{not} \id{substE}: \id{substE} is slot-blind and would
+remap \li{Rz}'s angle index and every loop bound as if they were wires, while \id{place} touches
+wire slots only. And it is partial, with two refusal \emph{sites}: an unconditional one at
+\li{prim} (whose arguments mix wires with parameters, and which has no placement field to compose
+into), and a propagated one wherever \li{MapExpr.apply} or \li{MapExpr.comp} refuses.
+
+\begin{pitfall}[two sites, three causes]
+The docstring says ``the two refusals''. Count \li{MapExpr.apply} and there are three distinct
+ways to fail: the \li{prim} arm; a \li{table} map met by a \emph{non-closed} wire expression; and
+a \li{table} map met by a closed expression whose value falls \emph{outside the table's range},
+where the lookup is an \li{es[k]?} returning \li{none}. The third is invisible in the prose and is
+the one an off-by-one in a table-placed gadget actually hits. A \li{shift} map, by contrast,
+cannot refuse at all --- which is why the transport theorem of this section can be stated without
+a placement-success hypothesis.
+\end{pitfall}
+
+The map is realised at elaboration and is not recoverable afterwards. That is the precise sense in
+which it is semantics and not annotation:
+
+\leansnip[the map changes the circuit]{placement-changes}
+\leansnip[and here is how]{placement-wires}
+
+\noindent
+Every wire moves up by three: $[0,1,8,2,8,9,3,9,10] \mapsto [3,4,11,5,11,12,6,12,13]$.
+
+\begin{vacuity}[the refusal is a silent identity]
+When \id{place} refuses, \id{instantiate} does not fail and does not report anything. The
+definition reads \li{(Circ.place m body).getD (.call n args m)} --- it hands back the
+\emph{un-inlined call}, and then loops on it until the fuel runs out.
+\leansnip[refused placement, at EVERY fuel]{elab-call-refuses}
+Proved by induction on the fuel, so it is a statement about the real recursion rather than one
+step of it. The companion theorem \li{elab_call_place_refuses_is_not_ground} is what keeps this
+from being a hole in the groundness guarantee: the un-inlined call fails \li{isGround}, so a
+dropped placement can never be mistaken for a fully elaborated program. This is why \li{isGround}
+ignores the placement field --- so the detection works at \emph{every} map, identity included.
+\end{vacuity}
+
+\noindent
+The same shape recurs for an unknown gadget name:
+
+\leansnip[an unknown gadget elaborates to itself]{elab-call-unknown}
+
+\noindent
+and note that this one carries no direction hypothesis, because on an unresolvable name the
+lookup's \li{none} branch hands the call back whichever way it was pointing.
+
+Finally, the theorem that makes a placed gadget's meaning computable --- and the reason to care
+about any of this:
+
+\leansnip[the transport]{placement-transport}
+
+\noindent
+A \id{shift}-placed body lowers to the unplaced body's lowering \emph{at a shifted offset}. On the
+canonical path, \id{toBaseCom}, no second rail. Compose it with a gadget contract that is already
+$\forall$-offset and the placement lands in the state specification's offset argument and nowhere
+else. That is the shape a gadget contract should have. \file{Exercise/Spec/Placement.lean} records
+what it would retire: two Grover spec files thread \emph{68} hand-rolled separation and fitting
+side conditions between them --- $35$ in \file{GroverIterate.lean}, $33$ in \file{GroverMcz.lean}
+--- because placement smuggled through wire-index parameters has to be re-proved collision-free at
+every single lemma. \file{Exercise/Core/PlacementLimit.lean} then records how little of that a map
+can actually retire: only the $19$ \emph{placement}-shaped conditions are eliminable, because the
+remaining $49$ are \emph{fitting} conditions relating a wire to the circuit's width, and a
+placement map does not know the width. Read both files, not just the first.
+
+\begin{papercode}[what the transport does not yet cover]
+The transport is for \emph{translations} only --- a \li{table} map provably fails the class. Those
+are exactly the maps \li{Circ.embed} could not already express, i.e.\ the ones the placement field
+was introduced for. And no shipped program places a \emph{call} by a non-identity map: the ledger
+pinned in \file{Exercise/ParserCheck.lean} reads $0$ calls-by-map against $57$ sites at
+\li{@ id()}, and the tree's only non-identity call placement is a spec fixture. (Two non-identity
+\emph{block} placements do ship, both in \file{Shor.prog}, and they parse to \li{Circ.embed} rather
+than to a call's placement field --- a different mechanism, and the one \S\ref{sec:elab-rules}
+showed is not flattened.) Believe the theorem; do not believe a story in which it has already paid
+for itself.
+\end{papercode}
+
+\section{Reversal as a name, not a node}
+
+Older versions of this language had an \li{inv} constructor, and its docstring made an argument
+that is worth reconstructing because the premise was true and the conclusion was not.
+
+\emph{Premise.} \li{Circ.reverse} cannot descend into an un-expanded \li{call} --- there is no
+body there to reverse --- so reversing before inlining silently yields the \emph{forward} circuit.
+Reversal must therefore outlive inlining.
+
+\emph{Conclusion drawn.} So make it a constructor: keep an \li{inv} node, let \id{instantiate}
+inline first and reverse second.
+
+\emph{What was actually needed.} What has to survive inlining is the \emph{direction of a call} ---
+and a call already has a field that survives inlining: its \emph{name}. Writing \li{!rev!g} for
+``\li{g} run backwards'' makes the ordering true by construction, because the direction travels
+with the call and is resolved exactly where the body arrives. There is then no window in which a
+reversal can be applied to something not yet inlined.
+
+\leansnip[the one arm that used to need a second function]{circ-reverse}
+
+\noindent
+The accounting is stark: deleting the constructor removed $122$ merged and roughly $190$ standalone
+match arms --- each one a chance to erase, mis-order or silently forward a reversal. (The tree
+records $192$, the deletion commit's own message says $191$, and a recount of the diff gives $193$.
+Take the order of magnitude, not the digit; that three primary sources disagree by two is itself a
+small lesson about where numbers in a repository come from.) It also retired a family of guards.
+\id{Circ.denote} used to \emph{erase} \li{inv}; \id{toBaseCom} refused it; and \id{costN?},
+\id{costSymN} and \id{opSupports} all carried a \id{revCostOk} side condition on their \li{inv}
+arm. A reversed \emph{call} needs none of that, because it is a call, and every walk in the tree
+already handles calls.
+
+\begin{pitfall}[what \protect\id{revCostOk} was actually guarding]
+It is tempting --- and wrong --- to summarise \id{revCostOk} as ``the guard that refuses \li{Rz},
+whose adjoint the cost model could not express''. That refusal is \li{Circ.reverseOk}'s, and it
+exists because \li{Rz} carries a fixed sign so \li{reverse} cannot produce its adjoint.
+\id{revCostOk} guarded something else: a \emph{nested} \li{inv} (which \li{reverse} peels), and
+ascending loops whose bounds read a rebound binder. Two guards, two jobs, adjacent names. When you
+retire a mechanism, check what each of its guards was for before claiming the retirement covered
+them.
+\end{pitfall}
+
+\begin{pitfall}[why the marker is a \protect\id{List Char}]
+\leansnip[a kernel-reducibility constraint, made into a definition]{rev-mark}
+This looks like a stylistic choice and is not. \li{String.startsWith} is the UTF-8 positional API
+and \emph{does not reduce in the kernel} --- measured: neither \li{rfl} nor \li{decide} closes
+\li{"andChain".startsWith "!rev!" = false}. Branching \id{instantiate} on it would leave the guard
+stuck at every call, so every \li{rfl} about an elaborated program would break. A structural
+\li{List Char} function reduces, so \li{isRev} and \li{dropRev} close by \li{rfl} at any literal
+name. The same trap is on record in this tree for \li{String.splitOn}.
+
+\end{pitfall}
+
+\begin{vacuity}[the marker is not unforgeable, and the tree says it is]
+Both \file{GateLang.lean} and the surface parser claim a second benefit: that \li{!} is not
+admitted in an identifier, so \li{!rev!g} cannot be written in a \file{.prog} file and can only
+arise from \li{Circ.reverse}. \emph{Check the cited rule.} The alphanumeric filter
+\li{s.all (fun c => c.isAlphanum || c == '_')} lives inside the parser's \emph{index-expression}
+reader, and governs index expressions and map binder names. A gadget name never goes through it:
+a placed call takes its callee from \li{callPart.splitOn "("} followed by \li{nm.trim}, with no
+character filter at all. So a literal \li{!rev!g(...) @ id()} in a \file{.prog} file parses, and
+produces the identical term that \li{Circ.reverse} would.
+
+What is actually true is weaker and still useful: \li{uncompute g(...) @ m(...)} is the only
+\emph{sanctioned} spelling, and the printer renders the marker back as \li{uncompute}. The
+unforgeability is a convention, not an invariant.
+
+This is the second stale justification in this one chapter --- see also the tryit box in \S9 ---
+and both are in the tree's most carefully documented file. The pattern is worth naming: a
+docstring that argues its point at length is more likely to go stale than one that states a fact,
+because there is more of it to fall out of date. Verify the \emph{cited mechanism}, not just the
+conclusion.
+\end{vacuity}
+
+\noindent
+The replacement for the old \li{elab_inv} is a one-step peel, deliberately the same shape so that
+consumers needed the rewrite swapped and nothing else:
+
+\leansnip[the reversed-call step]{elab-call-rev}
+
+\begin{tryit}[read the docstring, then check it]
+The docstring attached to this theorem contains a paragraph, flagged with the tree's
+double-warning marker, explaining that the statement is restricted to the identity placement
+\emph{because at a general map the peel is false}: when \id{place} refuses, the reversed side
+keeps \li{!rev!g}, the forward side keeps
+\li{g}, and after \li{Circ.reverse} those are different terms.
+
+Check it. The comment three lines below, inside the proof, says the fallback now \emph{strips the
+marker} so that both sides carry the same fallback term. Both cannot be current.
+
+The code decides it. \id{instantiate}'s call arm reads
+\li{(Circ.place m body).getD (.call (if isRev n then dropRev n else n) args m)} --- the marker is
+stripped --- and \li{Circ.reverse}'s call arm is \li{.call (flipRev n) args m}. So on a refusal
+the left side reverses a forward fallback and the right side reverses the same forward fallback.
+The peel holds at a general \li{m}, provable by the same one-line \li{simp only} as the identity
+version; that has been checked in Lean against this tree, and it is Exercise~\ref{ex:general-peel}
+below.
+
+The moral is not that the docstring is careless --- it is unusually careful, which is exactly why
+the stale paragraph survived. Prose and code drift. When they disagree, the code is the claim.
+\end{tryit}
+
+\section{Elaboration creates meaning}
+
+It is tempting to state the correctness of elaboration as \emph{preservation}: the elaborated
+program means what the source program meant. That statement is false here, and not by accident.
+
+\leansnip[preservation is false, by design]{expand1-not-preserving}
+
+\noindent
+The reason is one line of \id{Circ.applyNat}: its \li{.call} arm is \li{fun f => f}, carrying the
+comment \emph{``a call has no meaning until inlined''}. An un-inlined call is the identity, so
+inlining it \emph{changes} the denotation --- from doing nothing to doing something.
+
+So elaboration is not an optimisation to be validated against a reference semantics. It is a
+$\beta$-rule: the meaning of a program containing calls \emph{is} the meaning of its expansion.
+The correctness statements in this chapter are correspondingly shaped --- they say what the
+expansion is (\li{beta_call} and its capture-avoiding variant), not that expansion preserved
+something.
+
+This is a good place to notice a proof-hygiene point. The refutation above uses \li{decide}, which
+this repository otherwise forbids in real theorems. It is admissible here for the same reason
+\li{cap_diverges}'s closed data are admissible: the object is a fixed two-gate gadget, and the
+claim is negative. A \li{decide} that closes a $\forall$-statement about a program family is a
+different thing entirely, and \Cref{ch:vacuity} treats it as a defect.
+
+\section{An unbound variable reads as wire 0}
+
+One last mechanism, and it is the one that generates the most vacuities in this tree.
+\li{GExpr.eval}'s \li{var} arm ends in \li{.getD 0}. A name that is not in the environment is not
+an error. It is zero.
+
+Put that under a loop bound and you get a successful elaboration of nothing:
+
+\leansnip[a misspelled bound elaborates to skip]{elab-loops-unbound}
+
+\noindent
+All three loop constructors, at an abstract body. And \emph{groundness} cannot detect it, because
+\li{isGround Circ.skip = true}: to the elaborated-form check, a loop that never ran is
+indistinguishable from a genuine \li{skip}. The program elaborated, it is ground, it lowers, it has
+a cost --- and it is empty.
+
+There \emph{is} a detector for the cause, and it is worth knowing rather than rediscovering:
+\li{Circ.wellScoped params arrNames c} checks that every free variable of the circuit is among the
+declared parameters, which catches the misspelling that produced the zero. It is a separate check
+that elaboration does not consult --- the same shape as the arity check of \S\ref{sec:capture}, and
+the same remedy. What has no detector is the \emph{consequence}: once the bound has evaluated to
+zero, nothing downstream can tell you it was meant to be $n$.
+
+Two siblings of the same defect:
+
+\leansnip[a backwards range is also invisible]{elab-backwards}
+\leansnip[the bound is read in the OUTER environment]{elab-bound-outer}
+
+\noindent
+The second is subtle enough to be worth spelling out. \id{instantiate} evaluates \li{lo} and
+\li{hi} in the outer environment and only \emph{then} conses the binder for the body. So a bound
+that mentions the binder reads whatever that name meant outside the loop --- a shadowed parameter,
+or $0$. The loop does not diverge and does not warn; it runs the wrong number of trips.
+
+\begin{speccheck}[the \protect\Wob{} obligation, and why it exists]
+This is the whole reason the specification norm of \Cref{ch:specnorm} opens with a
+\emph{well-formedness} obligation before anything about states or costs. \Wob{} asks you to
+establish, for the program you are actually reasoning about:
+\begin{itemize}[leftmargin=1.2em,itemsep=1pt]
+  \item every loop bound is a name that is genuinely in scope,
+  \item the trip count is positive at the widths you claim,
+  \item the elaborated term is ground --- which catches both a refused placement and an
+        unknown gadget,
+  \item and the fuel was sufficient, established by that groundness rather than by choosing a
+        number that looked large.
+\end{itemize}
+None of these is quantum. All four are failures this chapter has exhibited as theorems.
+\end{speccheck}
+
+\begin{inthetree}[sources this chapter is written from]
+\begin{itemize}[leftmargin=1.2em,itemsep=1pt]
+  \item \file{FormalRV/Lang/Elab.lean} --- the elaboration semantics: leaves, structure, calls,
+        the three loop rules and peel lemmas, \id{isGround}, \id{depth}, \id{ground\_of\_elab},
+        \id{elab\_saturates}.
+  \item \file{FormalRV/Lang/Ex5\_CallCapture.lean} --- capture (\id{capDef} and the divergence
+        witness), the arity ladder, \id{call\_rule\_wf} and its positive control.
+  \item \file{FormalRV/Lang/ExE\_Loops.lean} --- the \Wob{} hazards: unbound bound, backwards
+        range, bound read in the outer environment.
+  \item \file{FormalRV/Shor/Program/GateLang.lean} --- \id{Circ.instantiate}, \id{Circ.place},
+        \id{Circ.substE}, \id{Circ.reverse}, the \id{revMark} mechanism, and the section
+        recording why there is no \id{inv} constructor.
+  \item \file{FormalRV/Shor/ProgramAdapters/SignedFuelDiscipline.lean} --- the two fuel
+        disciplines, measured, and the 127-site capture census.
+  \item \file{Exercise/Spec/Placement.lean} --- placement realised in the wires, the \id{prim}
+        refusal, and the shift transport.
+  \item \file{FormalRV/Descent/CallInv.lean} --- \id{expand1\_not\_applyNat\_preserving}.
+\end{itemize}
+\end{inthetree}
+
+\section*{Exercises}
+\addcontentsline{toc}{section}{Exercises}
+
+\begin{exercise}
+State and prove, at abstract \li{genv}, \li{aenv}, \li{env}, \li{f} and abstract body \li{b}, that
+elaborating \li{.ctrl q (.cif c b)} at fuel $f+2$ equals
+\li{.ctrl (.lit (q.eval env aenv)) (.cif (.lit (c.eval env aenv)) (elabAt genv aenv f env b))}.
+Explain in one sentence why this is \li{rfl}, and why the fuel must drop by two.
+\end{exercise}
+
+\begin{exercise}
+Compute \li{Circ.expand genv 1 c} and \li{Circ.instantiate genv [] 1 [] c} by hand for
+\li{c = .seq (.call "g" [.lit 0] MapExpr.idM) (.call "g" [.lit 1] MapExpr.idM)} with \li{g} a
+one-gate gadget. Which has inlined both calls? Explain the discrepancy from the two definitions
+rather than from the answer.
+\end{exercise}
+
+\begin{exercise}
+Write a \li{GadgetDef} and a call site for which \li{Circ.place} refuses, so that \id{elabAt}
+returns the un-inlined call at every fuel. Then prove your example non-ground. (One line of
+\file{Exercise/Spec/Placement.lean} gives you the shape; the point is to produce the
+\emph{call site}, not just the refusal.)
+\end{exercise}
+
+\begin{exercise}[\diffA]
+Prove \li{unrollHead_succ} from scratch. Then explain why the analogous seed-independent statement
+is false for \li{unrollDown}, and what \li{downFrom_succ} says instead.
+\end{exercise}
+
+\begin{exercise}[\diffA]
+\label{ex:general-peel}
+The docstring on \li{elab_call_rev} asserts that the reversed-call peel is false at a general
+placement \li{m}. Decide whether that is still true of the current tree. If it is false, state and
+prove the general version; if it is true, produce the counterexample the docstring describes ---
+a gadget, a refusing map, and two elaborations that differ. Whichever way it goes, say which
+line of \li{Circ.instantiate} and which line of \li{Circ.reverse} settle it.
+\solutionat{\S9, and the tryit box there.}
+\end{exercise}
+
+\begin{exercise}[\diffA]
+Give the smallest gadget environment and call site at which \li{Circ.expand1} and
+\li{Circ.instantiate} disagree, and prove they disagree \emph{at abstract fuel on both sides}, so
+that the disagreement is not a fuel artefact. Do it without \li{decide}.
+\end{exercise}
+
+\begin{exercise}[\diffA]
+Construct a two-parameter gadget and a caller loop such that a wrong-arity call makes the gadget
+act on a different wire on every trip. Prove the elaboration equals an explicit \li{unrollAsc}
+whose cells differ, and state the hypothesis that would rule it out.
+\end{exercise}
+
+\begin{exercise}[\diffB]
+State the general commutation
+\li{elabAt ... (c.substE s) = elabAt ... (c.substE (litSigma aenv env s))} and identify the
+\emph{minimal} side conditions. Prove the three loop cases. For each side condition, exhibit a
+counterexample showing it cannot be dropped.
+\end{exercise}
+
+\begin{exercise}[\diffC]
+\li{sigmaEval} hard-codes \li{[]} for the array environment. Reproduce the two-gate counterexample
+showing that substitute-then-lower is false at an \li{.idx} argument, define the
+array-environment-aware repair, prove it conservative at an empty array environment, and estimate
+which cases of the general lemma carry environment-sensitive hypotheses.
+\end{exercise}

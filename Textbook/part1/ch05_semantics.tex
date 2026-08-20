@@ -1,0 +1,632 @@
+\chapter{Semantics: Lowering, Rails, and the Meaning of a Wire}
+\label{ch:semantics}
+
+\begin{tcolorbox}[breakable,enhanced,colback=black!2,colframe=black!25,boxrule=0.4pt,arc=1pt,
+  left=8pt,right=6pt,top=5pt,bottom=5pt,fonttitle=\sffamily\bfseries\small,
+  coltitle=black!70,colbacktitle=black!5,title={WHAT THIS CHAPTER TEACHES}]
+\begin{itemize}[leftmargin=1.2em,itemsep=2pt]
+  \item Read the IR tower \Circ{} / \Com{} / \UCom{} / matrices, and say which theorems can live
+        on which rail --- and which cannot be \emph{stated} there at all.
+  \item Compute what a wire index means, \emph{deriving} the endianness convention rather than
+        trusting it, and know what an out-of-range wire denotes.
+  \item State exactly where \lowerop{} refuses, and read a guard advertised for it that is unsound.
+  \item Follow measurement from a branching relation to a superoperator sum, and watch it collapse
+        to a deterministic branch on a basis state.
+  \item Diagnose four erasures and one stale defect theorem, and say what each makes vacuous.
+\end{itemize}
+\end{tcolorbox}
+
+\Cref{ch:elaboration} left you with a ground \Circ{} term: every index a literal, no loops, no
+calls. It is tempting to think the meaning is now obvious. The quickest way to see that it is not
+is to look at what \Circ{}'s own executable semantics does with a Hadamard.
+
+\begin{center}
+\li{| .H _,    s => s}\qquad\qquad\li{| .Rz _ _, s => s}
+\end{center}
+
+\noindent
+Those are two arms of \li{Circ.denote}, and they are the whole story: on bit patterns, \Had{} and
+\Rzg{} are the identity. \Circ{} has three semantics of this kind, and none of them can express
+superposition or phase. They are useful --- \S\ref{sec:bitvalue} says what for --- but nothing
+about Shor's algorithm can be proved on them, because Shor's algorithm \emph{is} interference.
+
+The real semantics starts one level down.
+
+\section{Two intermediate representations}
+
+\file{FormalRV/Core/QuantumGate.lean} builds two IRs, and the split is about what a denotation can
+possibly be.
+
+\leansnip[the unitary IR]{ucom-ind}
+
+\noindent
+A \UCom{} denotes a single matrix:
+
+\leansnip[the matrix rail]{uc-eval}
+
+\noindent
+Note the direction: \li{uc_eval (seq c1 c2) = uc_eval c2 * uc_eval c1}. The syntax reads
+left-to-right, the matrix product right-to-left. That is the usual convention and the usual source
+of errors when composing by hand.
+
+A matrix has no branches, so measurement cannot live on this rail at any price --- not because
+nobody added it, but because there is nowhere for a second outcome to go. Hence the second IR.
+
+\leansnip[the general IR]{com-ind}
+
+\noindent
+Four constructors, two of which repay a close look.
+
+\paragraph{\id{embedU} is the only door.} A unitary enters a \Com{} only through \li{embedU}. So
+every \Com{} is a \emph{measurement tree with whole unitary circuits at its leaves}. Hold that
+shape in mind; it explains why so many lemmas here are stated per-leaf rather than per-gate.
+
+\paragraph{There is no classical register.} ``Classical control'' in \Com{} is exactly
+\li{meas n c1 c2}: measure wire $n$, run \li{c1} on outcome $1$ and \li{c2} on outcome $0$. No
+store, no slot, nowhere to keep a bit. This one fact drives a decision three levels up ---
+\Circ{}'s \li{measure q c} must lower to something that writes the outcome \emph{onto a wire},
+because a wire is the only memory the target has. \S\ref{sec:ff} is about what that costs.
+
+\begin{pitfall}[\protect\id{useq} is not unitary]
+The sequencer in \Com{} is called \li{useq}, and the \li{u} is a false friend: it sequences
+arbitrary \Com{}s, measurements included. Read it as ``sequence''.
+\end{pitfall}
+
+\section{Two constructors, thirty definitions}
+
+The primitive gate set is smaller than any reader expects.
+
+\leansnip[the entire primitive gate set]{base-unitary}
+
+\noindent
+Two constructors: one general single-qubit rotation carrying three real angles, and \li{CNOT}.
+Every gate you know by name --- \Had, \XG, \YG, \ZG, \gsym{I}, \gsym{T}, $\gsym{T}\adj$, \gsym{S},
+$\gsym{S}\adj$, \Rzg, $\gsym{R}_x$, $\gsym{R}_y$ --- is a \li{def} producing \li{R} at particular
+angles. Twelve such definitions sit at the gate level and fourteen more at the circuit level.
+
+This is not trivia. It shapes the entire resource story of \Cref{ch:resources}:
+
+\begin{vacuity}[a T-count you cannot pattern-match for]
+\gsym{T}, \gsym{S}, \ZG{} and \gsym{I} are all \emph{the same constructor} \li{R 0 0 lam} at
+different reals; \li{U_T} equals \li{U_Rz} at $\pi/4$ by \li{rfl}. So there is no syntactic test
+for ``is this a \gsym{T} gate'' --- counting them means deciding equality of real numbers.
+
+\leansnip[what a definition-not-a-constructor costs]{tgate-count}
+
+\li{tGateCount} must \li{open Classical}, is \li{noncomputable}, and telling \gsym{S} from
+\gsym{T} needs \li{Real.pi_pos} and \li{linarith}. Meanwhile \li{Gate.tcount} on the reversible IR
+is a one-line computable walk, because that IR \emph{has} a \li{CCX} constructor.
+
+That contrast is the tower's real justification: put the gate set where the question you are
+asking is cheap to ask, and pay for the bridge.
+\end{vacuity}
+
+\noindent
+A second consequence makes a whole class of cost function silently zero. \UCom{} has an \li{app3}
+constructor for three-qubit gates, but the primitive gate set at arity three is \emph{uninhabited}
+--- the tree proves it --- and \li{Gate.CCX} lowers through a one- and two-qubit decomposition. So
+any Toffoli counter written by matching on \li{app3} returns zero on every physical program. Not
+approximately zero: identically zero, because its match arm is unreachable.
+
+\section{The matrix rail, and what a wire index means}
+
+\leansnip[padding a one-qubit matrix into a register]{pad-u}
+
+\noindent
+Everything about wire indices is in that definition. Read it as
+$\mathrm{pad\_u}\ \mathit{dim}\ n\ M = (I_{2^n} \otimes M) \otimes I_{2^{\mathit{dim}-n-1}}$: the
+identity on the first $n$ qubits, then $M$ on qubit $n$, then the identity on the rest. Since the
+leftmost factor of a Kronecker product is the most significant, \textbf{qubit $0$ is the most
+significant bit}.
+
+The index-to-integer map agrees, and it is short enough to unfold by hand:
+
+\leansnip[the encoding, in three lines]{funbool-to-nat}
+
+\noindent
+At $n = 3$,
+\[
+  \mathrm{funbool\_to\_nat}\ 3\ f \;=\; 4\,[f\,0] + 2\,[f\,1] + [f\,2],
+  \qquad\text{in general}\qquad \sum_{k<n} [f\,k]\cdot 2^{\,n-1-k}.
+\]
+Qubit $k$ carries weight $2^{n-1-k}$. Setting only qubit $0$ on three wires gives $4$, not $1$.
+
+\begin{pitfall}[the docstring says the opposite, and endianness errors are silent]
+\li{f_to_vec} is documented as
+\begin{center}
+\emph{``The basis state $|f(n-1)\ldots f(0)\rangle$, encoded little-endian via
+\li{funbool_to_nat}.''}
+\end{center}
+Both halves of that sentence disagree with the arithmetic above. Little-endian, read the standard
+way, means index $0$ is \emph{least} significant; here it is \emph{most} significant. And the ket
+is written with $f(n-1)$ leftmost when the leftmost --- most significant --- slot is $f(0)$.
+
+This is the most dangerous stale comment in the book so far, because an endianness error does not
+crash. It silently reflects your register, and a symmetric test case will not notice. Derive the
+convention from \li{funbool_to_nat} whenever it matters; one evaluation settles it, and
+\li{funbool_to_nat 3 (fun k => k == 0)} is $4$.
+\end{pitfall}
+
+\subsection{The out-of-range wire}
+
+\li{pad_u}'s last line is \li{else 0}. A gate on a wire $\ge \mathit{dim}$ denotes the \emph{zero
+matrix} --- not an error, not a partial function. The consequence propagates: a program containing
+such a gate denotes the zero map, and every equation about it holds trivially on both sides.
+
+\begin{vacuity}[``ill-typed circuits denote zero'' is not quite true]
+The file's headline comment says a non-well-typed circuit denotes the zero matrix. That holds for
+a single-qubit application, and for a control index out of range. It does not hold in general.
+
+\leansnip[two lines that refute their own docstring]{pad-ctrl}
+
+With only the \emph{target} out of range the second summand vanishes but the first does not,
+leaving $\mathrm{pad\_u}\ \mathit{dim}\ m\ \Pi_0 \neq 0$. And at $m = n$ --- control and target the
+same wire --- the result is
+$\mathrm{pad\_u}\ m\ \left(\begin{smallmatrix}1&0\\1&0\end{smallmatrix}\right)$, which is neither
+zero nor unitary. The repository half-knows: its one lemma in this family is about the
+\emph{control} case, and its comment concedes that the target and same-qubit branches ``behave
+differently in our model''.
+
+So an argument of the shape ``this circuit is ill-typed, hence its denotation is $0$, hence the
+claim is trivial'' has to say \emph{which} wire is out of range. \S\ref{sec:control} shows that
+same degenerate matrix doing real damage.
+\end{vacuity}
+
+\subsection{Nothing here can be evaluated}
+
+Every gate on this rail carries real angles and lives in a \li{noncomputable section}. There is no
+\li{#eval}, no numerical weld, no test suite. Anything proved here has to be \emph{proved}.
+
+That is a real cost, and it is why the reversible fragment --- where the gate IR is a computable
+inductive --- is the part of this development that could be checked numerically before being
+proved. When you see a \li{#guard} in this tree you are on an executable rail; when you see a
+matrix you are not. \Cref{ch:vacuity}'s advice to fuzz before formalising applies exactly as far
+as the executable rails reach, and no further.
+
+\section{Well-typedness, and what it does not say}
+
+\leansnip[indices and distinctness, nothing else]{welltyped}
+
+\noindent
+Indices below \li{dim}, plus distinctness for two- and three-qubit applications. Nothing about
+angles, nothing about gate content --- which is right, since index hygiene should not need to know
+the gate set, and it is stated generically over that gate set for exactly that reason.
+
+What it does not do is cover \Com{}. There is no \Com{}-level well-typedness predicate in this
+file at all; one exists as a plain recursive \li{def}, retrofitted much later in the resource
+layer, whose own docstring concedes that \BaseCom{} ``has no built-in well-typedness relation''.
+If you are proving something about a \Com{} and reach for a typing hypothesis, check which one you
+have got.
+
+\section{Possibility, not probability}
+
+The first semantics for \Com{} is a relation.
+
+\leansnip[the non-deterministic rail]{nd-eval}
+
+\noindent
+Read \li{nd_eval c psi psi'} as ``from $\psi$, program $c$ \emph{can} produce $\psi'$''.
+Measurement branches by having \emph{two} constructors, one per outcome, each recursing on the
+projected state $\Pi_b\psi$.
+
+Two things are absent, and their absence is the entire lesson: there is no renormalisation, and
+there is no $\Pi_b\psi \neq 0$ side condition. The state space is unnormalised.
+
+\leansnip[an unnormalised column]{statevec}
+
+\noindent
+So each branch carries its own probability in its norm --- and the relation happily relates $\psi$
+to the \emph{zero vector} whenever a branch is impossible. Applying the outcome-$1$ constructor to
+a register in $\ket{0\cdots 0}$ proves that the program can produce nothing at all.
+
+\begin{vacuity}[what a branching relation makes cheap]
+Under a relation with impossible branches:
+\begin{itemize}[leftmargin=1.2em,itemsep=1pt]
+  \item every $\forall$-over-branches theorem must survive branches that cannot happen --- so it is
+        \emph{harder} than you intended, and often false;
+  \item every $\exists$-a-branch theorem is nearly \emph{free} --- ``there is a run producing
+        $\psi'$'' is satisfied by a run producing the zero vector.
+\end{itemize}
+If you are proving an existential on this rail, check whether your witness is zero before
+believing you have said anything.
+\end{vacuity}
+
+\noindent
+This rail is used in exactly one file in the development, and no adequacy theorem connects it to
+the one that follows. Know it exists; do not build on it.
+
+\section{The density rail: the one that survived}
+
+\leansnip[the semantics the development actually rides]{c-eval}
+
+\noindent
+A \emph{function}, not a relation, into superoperators. Skip is the identity, \li{embedU u} is
+$\rho \mapsto U\rho U\adj$, \li{useq} is composition, and measurement sums the outcomes:
+\[
+  \evalop(\li{meas } n\ c_1\ c_2)\,\rho
+  \;=\; \evalop(c_1)\,(\Pi_1 \rho \Pi_1\adj) \;+\; \evalop(c_2)\,(\Pi_0 \rho \Pi_0\adj),
+  \qquad \Pi_b := \mathrm{proj}\ n\ \mathit{dim}\ b .
+\]
+The disjunction became a plus. That is the whole trick: determinism is restored by summing the
+branches instead of choosing one, and the unnormalised weights make the sum come out right.
+
+\leansnip[the measurement equation]{c-eval-meas}
+\leansnip[equivalence is equality of superoperators]{c-equiv}
+
+\noindent
+Because \li{c_equiv} is literal function equality, associativity of \li{useq} and both \li{cskip}
+identities are \li{rfl}. A small thing that pays constantly.
+
+\begin{speccheck}[which rail for which theorem]
+\begin{center}
+\begin{tabular}{@{}lp{0.58\textwidth}@{}}
+\toprule
+rail & what can be \emph{stated} there \\
+\midrule
+matrices / \UCom{} & unitarity, gate cancellation, QFT and QPE correctness, every matrix
+                     identity. Transports up to \Com{} for free. \\
+\Com{} / \evalop{}  & anything mentioning an outcome, a feed-forward, or measure-and-reset.
+                      Measurement exists only here. \\
+\li{nd_eval}        & possibility. One file uses it; no bridge to \evalop{}. \\
+bit-value rails     & permutation behaviour of the reversible fragment. Phase and superposition
+                      are invisible. \\
+\bottomrule
+\end{tabular}
+\end{center}
+Prove it as far down as it will go, then transport. A theorem stated on the density rail that
+could have been stated on the matrix rail has bought extra hypotheses for nothing.
+\end{speccheck}
+
+\begin{vacuity}[the off-device measurement]
+\li{proj n dim b} is a padded projector, so measuring a wire $n \ge \mathit{dim}$ gives
+$\Pi_b = 0$ and the whole program collapses to the zero channel.
+\leansnip[every program kills the zero matrix]{c-eval-zero}
+This is not hidden in a corner. Trace preservation is proved only under a well-formedness
+hypothesis, and the tree keeps its own counterexample next to the theorem:
+\leansnip[the counterexample, not a caveat]{meas-off-device}
+One out-of-range measurement index makes every subsequent claim about the program true.
+\end{vacuity}
+
+\section{Lowering: where \protect\lowerop{} refuses}
+
+\lowerop{} is the only \emph{phase-faithful} route out of \Circ{}: it emits real \Had{} and
+\Rzg{} terms where the bit-value rails erase them. It is \li{Option}-valued, and the first job is
+to say exactly when it returns \li{none}. Sort the seventeen constructors into three boxes.
+
+\begin{center}
+\begin{tabular}{@{}lp{0.56\textwidth}@{}}
+\toprule
+box & constructors \\
+\midrule
+never refuses (7)  & \li{skip}, \li{X}, \li{CX}, \li{CCX}, \li{H}, \li{Rz}, \li{measure} \\
+always refuses (2) & \li{call}, \li{prim} --- a name with no body would lower to nothing at all \\
+conditional (8)    & \li{cif}, \li{ctrl}, \li{embed}, \li{ite}, \li{seq}, and the three loops \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent
+Seven of the eight conditional cases merely propagate their children's failure: \li{embed} shifts
+the offset, \li{ite} inspects \emph{only the branch the parameter predicate selects}, \li{seq}
+needs both halves. Only \li{ctrl} can fail on its own account, and it is split in two. A syntactic
+\li{ctrl q (Rz t k)} hits a dedicated arm and is accepted unconditionally, emitting the five-gate
+controlled-\Rzg{} decomposition; every other body is lowered first and then handed to
+\li{Com.control?}, which is \S\ref{sec:control}.
+
+\begin{vacuity}[the zero-trip loop lowers anything]
+A loop's fold seeds at \li{some Com.cskip}. So a \emph{zero-trip} \li{forRange} lowers
+successfully whatever its body is --- including an un-inlined \li{call} that the ``always refuses''
+box says can never lower. Compose that with \Cref{ch:elaboration}'s unbound-bound defect, where a
+misspelled loop bound silently makes zero trips, and you have a program that failed to elaborate,
+lowers anyway, and satisfies any theorem you care to state about its \BaseCom{}.
+\end{vacuity}
+
+\section{A guard that does not work, and its repair}
+
+\leansnip[the guard that was advertised for the lowering]{com-ready}
+
+\noindent
+\li{comReady} was meant to be the totality guard: pass it, and \lowerop{} returns \li{some}. It is
+unsound, and the reason is visible above. Its \li{ctrl} arm asks only whether the \emph{body} is
+ready, and \li{measure} falls into the catch-all \li{| _ => true}. So \li{ctrl 0 (measure 1 1)}
+passes the guard while \lowerop{} refuses it --- a controlled measurement is not a controlled
+unitary.
+
+The development records this the right way, as a theorem rather than a comment.
+
+\leansnip[a defect in the kernel]{comready-not-sound}
+
+\noindent
+The repair is \li{lowerReady}: identical everywhere except at \li{ctrl}, where the recursive test
+becomes a \emph{head} test.
+
+\leansnip[three lines that make the difference]{ctrl-rz}
+\leansnip[the repaired guard]{lower-ready}
+
+\noindent
+\li{lowerReady} admits only the one \li{ctrl} sub-arm that never consults \li{Com.control?}. It
+under-approximates on purpose --- it rejects a controlled \Had{} that does in fact lower, demands
+both \li{ite} branches, and demands loop bodies even at zero trips. In exchange it mentions no
+\li{dim}, no \li{env}, no \li{aenv} and no \li{off}, so a single decision procedure discharges
+lowering \emph{at every environment at once}.
+
+\begin{speccheck}[the shape of a good guard]
+What makes the repair work generalises. The unsound guard was environment-free but recursive in
+the wrong place; the sound one is environment-free \emph{and} refuses a whole sub-case rather than
+trying to predict a semantic function. A guard that under-approximates is annoying and sound; one
+that errs the other way is a vacuity generator. When unsure which way yours errs, find the
+smallest term it accepts and check that the function really succeeds on it.
+\end{speccheck}
+
+\section{The loop rule, at abstract trip count}
+
+\leansnip[the loop rule]{tobasecom-forrange}
+
+\noindent
+The interesting part is why this needs \emph{two} inductions. \lowerop{}'s \li{forRange} arm is an
+\li{Option}-valued \li{List.foldl} whose step is a two-scrutinee \li{match}. So \li{List.range_succ}
+and \li{List.foldl_append} cannot fire underneath it: whether the accumulator is \li{none} depends
+on every earlier trip.
+
+The \li{Option} has to be eliminated first, by induction over an \emph{arbitrary} list with the
+seed generalised --- \li{foldl} mutates its accumulator, so a fixed seed will not induct. That
+yields \li{some} of a plain \li{useq} fold, and only then can a second induction match it against
+a caller's recursor $\mathit{rec}\,0 = \li{cskip}$,
+$\mathit{rec}\,(n{+}1) = \li{useq}\ (\mathit{rec}\ n)\ (\mathit{cell}\ n)$. The result is a weld at
+the abstract trip count $\mathit{hi} - \mathit{lo}$ rather than at a numeral --- the only form
+\Cref{ch:proving}'s $\forall$-width discipline can consume.
+
+\section{Controlled bodies, and a compiled refutation}
+\label{sec:control}
+
+Adding a control to a circuit is sound only if the control wire is not already touched by the
+body. The classical phrasing is a pointwise freshness predicate; this development re-phrases it as
+list membership.
+
+\leansnip[freshness, made decidable]{ucom-support}
+
+\noindent
+The re-phrasing buys decidability: membership in a \li{List Nat} is a decidable test, so freshness
+can be a \emph{guard in a compiler} instead of a hypothesis in a proof.
+
+It matters because the standard projector decomposition
+\[
+  \mathrm{uc\_eval}(\mathrm{control}\ q\ c)
+    = \mathrm{pad\_u}\ \mathit{dim}\ q\ \Pi_0
+    + \mathrm{pad\_u}\ \mathit{dim}\ q\ \Pi_1 \cdot \mathrm{uc\_eval}(c)
+\]
+is \emph{false} without it --- and the tree compiles the refutation rather than warning about it.
+
+\leansnip[the refutation]{control-fails}
+
+\noindent
+The witness is $\mathit{dim} = 1$, control $q = 0$, body $\ZG\,0$. Since \ZG{} is a rotation, the
+compiler takes the rotation arm and emits a six-gate sequence containing a \emph{self-targeting}
+$\CX(0,0)$ --- whose matrix is the degenerate
+$\left(\begin{smallmatrix}1&0\\1&0\end{smallmatrix}\right)$ from \S3.1, neither zero nor unitary.
+Walked on $\ket{0}$, the compiled circuit gives $\ket{0}+\ket{1}$ and the projector formula gives
+$\ket{0}$: amplitude $1$ against $0$ at a single matrix entry.
+
+The body is chosen \emph{diagonal} on purpose, so every non-\CX{} step of the walk is a scalar and
+the disagreement is attributable to the degenerate \CX{} alone. That is what \Cref{ch:vacuity}
+means by an attributable negative control.
+
+\leansnip[the freshness guard, made syntactic]{com-control}
+
+\noindent
+\li{Com.control?} turns the hypothesis into code --- and note it works per \emph{leaf}, not
+whole-body. The reason is worth knowing: the extractor sends \li{cskip} to an identity gate
+\emph{at wire $0$}, and every unrolled loop lowers with a \li{cskip} seed, so a whole-body route
+would manufacture exactly the $\CX(0,0)$ above in every single loop.
+
+\begin{pitfall}[no theorem says what \protect\id{Com.control?} means]
+The section's docstring cites two sources for adequacy. Neither exists --- no such file is in the
+tree and no such theorem. So there is at present no theorem anywhere saying that
+\li{Com.control? c C} \emph{is} the controlled channel of $C$; what exists is the guard, the
+refutation of the naive formula, and the per-leaf construction. Two nearby cracks in the same
+file: a predicate described as ``the per-leaf hypothesis the compiled term's adequacy consumes''
+has zero uses anywhere in the repository, and the leaf-wire collector's \li{meas} arm silently
+drops the measured wire index.
+\end{pitfall}
+
+\section{The bit-value rails and what they erase}
+\label{sec:bitvalue}
+
+\leansnip[seventeen arms, five of them identities]{circ-denote}
+
+\noindent
+Count the arms returning the state unchanged with no condition: \li{.skip}, \li{.H}, \li{.Rz},
+\li{.prim}, \li{.call}. Five. One is a genuine no-op, so the erasure set is four --- and they erase
+for three \emph{different} reasons, which this book will not blur:
+
+\begin{center}
+\begin{tabular}{@{}llp{0.44\textwidth}@{}}
+\toprule
+constructor & the identity is & why \\
+\midrule
+\li{Rz}   & \emph{true}        & diagonal: it really does fix every basis state. Only the phase is
+                                 lost --- and phase is the whole algorithm. \\
+\li{H}    & a \emph{lie}       & not diagonal. The claim is false, not merely partial. \\
+\li{prim}, \li{call} & a \emph{placeholder} & no meaning until elaboration resolves them. \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent
+The guard that is supposed to protect against this does not:
+
+\leansnip[refuses three, accepts the fourth]{basis-defined}
+\leansnip[the hole, in one theorem]{basisdefined-vs-rz}
+
+\noindent
+\li{basisDefined} refuses exactly \li{H}, \li{call} and \li{prim}. Its catch-all \emph{accepts}
+\li{Rz} --- so a phase gate is simultaneously certified basis-defined and erased by the semantics
+that certificate licenses. The audit that found this measures the exposure: $23$ shipped gadgets
+carry a phase gate after inlining, and on the end-to-end program \li{denote} is blind to $7494$ of
+$57667$ instructions.
+
+\begin{pitfall}[the audit's own header is stale]
+The file recording that hole says \li{denote} erases ``five constructors'' and lists \li{.inv}
+among them --- a constructor deleted from the language (\Cref{ch:syntax}). Its own predicate three
+sections below correctly tests four patterns. By now this shape should be familiar; it is the
+third instance in this book of prose that outlived its code, and \S\ref{sec:ff} has the fourth.
+\end{pitfall}
+
+\noindent
+The two executable rails do agree with each other, but the agreement is a \emph{reconciliation},
+not an identity:
+
+\leansnip[three conjuncts, and the third is the one you forget]{runat-denote-agree}
+
+\noindent
+Reads above the offset match; the classical register matches \emph{unshifted}; and nothing below
+the offset moves. The third conjunct is what closes the \li{embed} case, where one rail's
+accumulating offset meets the other's state-window shift. A companion theorem pins that a version
+without the offset indexing would be \emph{false}, not merely weaker.
+
+\section{Does \protect\id{embed} shift classical slots?}
+\label{sec:ff}
+
+\Circ{}'s \li{embed o} shifts quantum wires. Whether feed-forward works turns on whether it shifts
+\emph{classical slots} too. Answer, rail by rail: \textbf{no} --- and by two different mechanisms.
+\li{runAt} indexes every quantum wire at \li{off + ...} but reads and writes classical slots at
+bare \li{c.eval}. \li{denote} has no offset parameter at all: its \li{embed} arm re-bases the
+quantum half of the state and passes the classical half through, so writes by the embedded body
+persist and are never shifted.
+
+Classical slots are \emph{absolute}; quantum wires are \emph{relative}. A gadget written at base
+$0$ and placed at base $76$ keeps its slot numbering --- exactly what you want for a record
+register shared across gadgets, and exactly what you must not forget when two gadgets pick the
+same slot.
+
+\begin{vacuity}[a machine-checked defect that its own repair invalidated]
+This section used to have a sharper story. An earlier \lowerop{} shifted a \li{cif}'s read like a
+quantum wire while its \li{measure} arm pattern-matched the slot away entirely --- so under a
+nonzero \li{embed} the guard branched on a wire no measurement had ever written. A whole module
+exists to record it:
+
+\leansnip[the defect, as it was proved]{ff-wrong-wire}
+
+\lowerop{} has since absorbed the repair wholesale. Its \li{measure} arm now emits
+\li{Com.meas (off + q) (Com.embedU (BaseUCom.X c)) Com.cskip} --- the record is \emph{written} ---
+and its \li{cif} arm reads \li{Com.meas (c.eval) b' Com.cskip}, with no \li{off} at all.
+
+\textbf{So the theorem above is no longer true as stated}, in two independent ways. Its proof
+asserts the measurement's branch is \li{Com.cskip} where the lowering now puts
+\li{Com.embedU (BaseUCom.X ...)} --- different constructors, hence not definitionally equal --- and
+it asserts a guard index \li{off + w} where the lowering now has bare \li{w}. Restating the
+theorem verbatim and running its own shipped tactic script against the current lowering fails at
+the second \li{show}: \emph{``not definitionally equal to target''}.
+
+It still reports green. Its module has not been re-elaborated since its dependency changed, so its
+verifier receipts are cache replays --- and a full build does not reveal this either, because the
+build dies earlier on an unrelated incomplete proof in another module and the staleness hides
+behind a different red.
+
+Three lessons, and the third is the one to keep. A defect recorded as a theorem is far better than
+a defect recorded as a comment. But a theorem about a defect is \emph{coupled to that defect}: fix
+the code and the theorem does not become redundant, it becomes false. And a green receipt is
+evidence about the last time a file was elaborated, not about the tree in front of you.
+\end{vacuity}
+
+\section{Born probabilities: a missing proof, not a missing definition}
+
+\leansnip[the Born read-off]{outcome-prob}
+
+\noindent
+The definition exists: $\Tr(\Pi_b \rho \Pi_b\adj)$, real part taken. Supporting facts exist too ---
+the trace of a pure state is $1$, and on a basis state the measurement sum collapses to a single
+deterministic branch:
+
+\leansnip[measurement on a basis state]{ceval-meas-pureof}
+
+\noindent
+So what is missing at the top of this development is \emph{not} a definition and \emph{not}
+circuit work. It is the identification of that sum with the success probability of the paper's
+analysis --- mathematics about continued fractions and order-finding. \Cref{ch:shor_math} does that
+mathematics; \Cref{ch:endtoend} is where the two meet, and where the join is still open.
+
+Two narrower gaps are ordinary work rather than research, and worth naming. The file defining
+\li{outcomeProb} states no theorem \emph{about} it --- the obvious first lemma, that reading a
+basis state gives $1$ or $0$ according to the bit, lives downstream in a spec file. And
+\li{outcomeProb} reads a \emph{single wire}, while a Shor success event is a statement about a
+whole register.
+
+\begin{inthetree}[sources this chapter is written from]
+\begin{itemize}[leftmargin=1.2em,itemsep=1pt]
+  \item \file{FormalRV/Core/QuantumGate.lean} --- \id{BaseUnitary}, \id{UCom}, \id{Com},
+        \id{UCom.WellTyped}, and the gate definitions.
+  \item \file{FormalRV/Core/UnitarySem/} --- \id{pad\_u}, \id{pad\_ctrl}, \id{uc\_eval}.
+  \item \file{FormalRV/Core/QuantumLib.lean} --- \id{funbool\_to\_nat}, \id{f\_to\_vec}
+        (endianness docstring).
+  \item \file{FormalRV/Core/NDSem.lean}, \file{FormalRV/Core/DensitySem.lean} --- the two rails.
+  \item \file{FormalRV/Core/ControlCompile.lean} --- \id{UCom.support},
+        \id{control\_formula\_fails\_on\_support\_wire}, \id{Com.control?}.
+  \item \file{FormalRV/Shor/Program/GateLangLower.lean} --- \id{Circ.comReady}, \lowerop{} and its
+        refusals.
+  \item \file{.../Semantics/BaseCom/CircBaseComBridge.lean} --- \id{lowerReady},
+        \id{comReady\_not\_sound}, the loop rule.
+  \item \file{.../Semantics/BaseCom/CircBaseComFF.lean} --- the feed-forward defect, stale against
+        the current lowering.
+  \item \file{.../Semantics/Measured/}, \file{.../Semantics/Core/CircRunAtDenote.lean} --- the Born
+        layer and the two-rail agreement.
+\end{itemize}
+\end{inthetree}
+
+\section*{Exercises}
+\addcontentsline{toc}{section}{Exercises}
+
+\begin{exercise}
+Enumerate the 17 constructors of \Circ{} and, for each, say whether \lowerop{} returns \li{some}
+unconditionally, \li{some} conditionally, or \li{none} unconditionally. For the conditional cases
+state the exact condition.
+\end{exercise}
+
+\begin{exercise}
+Without running anything, predict \li{funbool_to_nat 4 (fun k => k == 1)}. Then check it. Then
+state, in one sentence and without using the words ``big'' or ``little'', the convention that makes
+your answer right.
+\end{exercise}
+
+\begin{exercise}
+Prove \li{c_eval (Com.embedU u) (pureOf dim f) = pureOf dim f'} from the hypothesis
+\li{uc_eval u * f_to_vec dim f = f_to_vec dim f'}, in at most five tactic lines.
+\end{exercise}
+
+\begin{exercise}[\diffA]
+Exhibit a \Circ{} term \li{c} with \li{c.comReady = true} but
+\li{c.toBaseCom aenv dim env off = none} at every \li{dim}, \li{env} and \li{off}. Explain which
+arm of \li{comReady} and which arm of \li{Com.control?} are responsible.
+\end{exercise}
+
+\begin{exercise}[\diffA]
+Write the density equation \evalop{} gives for \li{Com.meas n c1 c2} and prove that on a
+computational basis state it reduces to an \li{if}. Which physical fact does the work?
+\end{exercise}
+
+\begin{exercise}[\diffA]
+\li{Circ.denote} returns the state unchanged for five constructors. Name all five, classify each as
+a true identity, a false one, or a placeholder, then write a Lean \li{def} detecting any of the
+erasing ones anywhere in a circuit, recursing through every compound constructor. Explain why a
+catch-all \li{| _ => false} written before the \li{.call} case would be unsound.
+\end{exercise}
+
+\begin{exercise}[\diffB]
+The feed-forward defect theorem quoted in \S\ref{sec:ff} no longer typechecks against the current
+lowering. Either restate it so that it is true of the current lowering, or prove that the defect it
+describes has been eliminated and argue the theorem should be retired. Say which companion results
+go with it.
+\end{exercise}
+
+\begin{exercise}[\diffB]
+Prove that the projector decomposition for a compiled controlled gate is false when the control
+lies in the body's support. Use \li{dim = 1}, control $0$, body $\ZG\,0$, and exhibit the
+disagreeing amplitude.
+\end{exercise}
+
+\begin{exercise}[\diffB]
+State and prove the \li{forRange} loop rule for \lowerop{}: given a per-iteration lowering of the
+body, characterise the whole loop as an accumulator with $\mathit{rec}\,0 = \li{cskip}$ and
+$\mathit{rec}\,(n{+}1) = \li{useq}\ (\mathit{rec}\ n)\ (\mathit{cell}\ n)$. Why must the
+\li{Option}-valued fold be eliminated first, and why must the seed be generalised?
+\end{exercise}

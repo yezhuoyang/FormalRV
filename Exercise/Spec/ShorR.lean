@@ -1,7 +1,39 @@
 /-
-  Exercise.Spec.ShorR — **THE `R` COLUMN OF §5 VANILLA SHOR: WHY IT REFUSES, AND WHO IS AT FAULT.**
+  Exercise.Spec.ShorR — **THE `R` COLUMN OF §5 VANILLA SHOR: WHY IT REFUSED, WHO WAS AT FAULT, AND
+  WHAT IS LEFT AFTER THE REPAIR.**
 
-  ## ★★★ THE HEADLINE, 2026-08-20 — THE TWO RAILS **DISAGREE** ON `ctrl (CCX)`, AND THE COST WALK
+  ## ✅★★★ THE OUTCOME, 2026-08-20 (SAME DAY, LATER) — **THE VERDICT BELOW WAS ACTED ON.**
+
+  Everything from "THE HEADLINE" down to the end of §2.3 was written to DIAGNOSE a defect, and the
+  diagnosis was right.  The defect is fixed:
+
+  * `xCtrlCost`'s docstring is rewritten and its DOMAIN is repaired.  `Circ.costN?` and
+    `Circ.costSymN` (and `Layering.opSupports`, in lockstep) now price what
+    `Com.control?` → `BaseUCom.control` actually emits, per `embedU` leaf: `app1 ↦ controlled_R`
+    (4 rotations + 2 CNOTs), `app2 ↦ CCX` tree (the repo's Toffoli).  `GateLang` §9a.
+  * A controlled Toffoli is **6 Toffolis + 9 controlled rotations, no ancilla**; ≈9.36× per
+    control level.
+  * `Exercise.Spec.cost_is_total_on_lowerable` — *a term the compiler accepts has a cost* — is a
+    THEOREM, proved by structural induction, replacing `Norm.cost_is_not_total_on_lowerable`,
+    this file's `controlled_toffoli_refutes_CostTotalOnLowerable` and
+    `ShorSlots.shor_R_blocker_is_the_cost_model`.
+  * ⚠ It is an INCLUSION and can never be an equivalence — see §2.3, which was right about that
+    too and is preserved.
+
+  ## ⚠⚠ AND `shor_R_holds` IS STILL FALSE — FOR A THIRD REASON, WHICH IS THE SPEC'S
+
+  `Circ.costSym` of the program is now `some`, so §1's original refutation (the `∃ ce` fails) is
+  RETRACTED.  `Exercise.Spec.shor_R_holds_is_false` now goes THROUGH `shor_R_count`: at
+  `m = bits = 3` the program's real cost is **3675 Toffolis** against `R2`'s bound of 432 and
+  **15554 rotations** against `R3`'s claim of 2.  Both clauses are closed forms for the
+  UNCONTROLLED multiplier while the program runs it under `ctrl j`.  ⇒ the fault has moved
+  PROGRAM → COST MODEL → SPEC CLAUSES, and §5's ledger names the re-derivation owed.
+
+  ★ THE DIAGNOSIS IS KEPT BELOW, VERBATIM WHERE IT STILL READS TRUE, because the sequence of three
+  wrong-then-right attributions is the durable content of this file.  Statements that became false
+  are inverted IN PLACE with a note saying what they used to say.
+
+  ## ★★★ THE ORIGINAL HEADLINE — THE TWO RAILS **DISAGREE** ON `ctrl (CCX)`, AND THE COST WALK
   ## IS THE ONE THAT IS WRONG.
 
   It is folklore in this tree — and it was the premise of this file's own first draft — that the
@@ -35,11 +67,14 @@
   alternative in which the program does not lower and the whole Shor column below it is vacuous —
   is REFUTED, at every `dim`, by `ShorSlots.shor_modexp_cell_lowers`.
 
-  ⚠⚠ **AND THE REPAIR IS NOT MADE HERE.  SAYING SO LOUDLY IS PART OF THE DELIVERABLE.**  §2.3
-  states precisely why it is not a widening but a DECOMPOSITION CHOICE, why the two domains can
-  never be made EQUAL (`Circ.costSymN` has no wire information and so can never reproduce
-  `Com.control?`'s support test), and what the achievable target is instead
-  (`Exercise.Spec.CostTotalOnLowerable` — *a term the compiler accepts must have a cost*).
+  ✅ **THE REPAIR WAS MADE LATER THE SAME DAY.**  This paragraph read *"AND THE REPAIR IS NOT MADE
+  HERE.  SAYING SO LOUDLY IS PART OF THE DELIVERABLE."*  §2.3 was right on every point: it is a
+  DECOMPOSITION CHOICE, not a widening; the two domains can never be made EQUAL (`Circ.costSymN`
+  has no wire information and so can never reproduce `Com.control?`'s support test); and the
+  achievable target is `Exercise.Spec.CostTotalOnLowerable`.  The decomposition chosen is the one
+  §2.3 names as option (i) — cost `Com.control?`'s own expansion — and §2.3's warning against
+  option (ii) (`Descent/CtrlElim.lean`'s `ctrlOne`, 3 CCX over a borrowed ancilla) was HEEDED and
+  is the reason the number is 6 Toffolis rather than 3.
 
   ## ⚠⚠ WHAT THIS FILE USED TO CONTAIN, AND WHY IT IS GONE (2026-08-20 REAP)
 
@@ -102,83 +137,74 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.Lang.ExJK (hasToffoli)
 
 /-! ════════════════════════════════════════════════════════════════════════════════════════════
-## §1. THE OLD CLAUSE, AND WHY IT IS FALSE — ∀-PARAMETRICALLY
+## §1. THE OLD CLAUSE — WHY IT WAS FALSE, AND WHY IT IS **STILL** FALSE FOR A NEW REASON
 
-### THE OLD CLAUSE, VERBATIM (`Exercise/Spec/Shor.lean` §9)
+### THE CLAUSE, VERBATIM (`Exercise/Spec/Shor.lean` §9)
 
     abbrev shor_R_holds : Prop :=
       ∃ ce : CostExpr,
         Circ.costSym (Circ.pevalAt shorGenv shorAenv [] 24 Exercise.Programs.shor) = some ce
           ∧ shor_R_count ce
 
-### WHY IT IS FALSE — the concrete point
+### ⚠⚠ WHAT §1 USED TO SAY, AND WHY IT NO LONGER HOLDS (2026-08-20)
 
-`Exercise.Programs.shor`'s modular-exponentiation stage is
-`for j in [0,m). ctrl j (embed m (modMulMCP …))` (`Exercise/programs/Shor.prog`, `program` block),
-and `modMulMCP` bottoms out in Cuccaro `MAJ`/`UMA` cells, i.e. `CCX`.  `Circ.costSymN`'s `.ctrl`
-arm INCREMENTS the accumulated control count and its `.CCX` arm asks `xCtrlCost (n+2)`; at `n = 1`
-that is `xCtrlCost 3 = none`.  ⇒ `Circ.costSym` of the whole program is `none`, so the `∃ ce`
-cannot be met and `shor_R_count` is never reached.
+It said: *"`Circ.costSymN`'s `.ctrl` arm INCREMENTS the accumulated control count and its `.CCX`
+arm asks `xCtrlCost (n+2)`; at `n = 1` that is `xCtrlCost 3 = none`.  ⇒ `Circ.costSym` of the whole
+program is `none`, so the `∃ ce` cannot be met and `shor_R_count` is never reached."*
 
-⚠ **THERE IS NO "CONCRETE PARAMETER POINT" TO NAME, AND THAT IS THE STRONGEST FORM OF THE
-REFUTATION.**  `shor_R_holds`'s `costSym` call takes NO environment: `Circ.pevalAt` runs at
-`rknown = []` and `Circ.costSymN` walks the AST.  The clause is therefore false OUTRIGHT — at
-every `m`, every `bits`, every `N`, every `a` — rather than false at some settings.  What §1
-names instead is the SYNTACTIC point: one `Circ.CCX` beneath one `Circ.ctrl`.
+`xCtrlCost` is now TOTAL — §2's verdict was acted on — so **`Circ.costSym` of the whole program is
+`some` and `shor_R_count` IS reached.**  `Exercise.Spec.shor_costSym_isSome` is the kernel `rfl`.
 
-⚠ §1 says the clause is FALSE.  §2 says WHO IS AT FAULT, and the answer is not the program. -/
+### ⚠ AND THE CLAUSE IS STILL FALSE — AT `shor_R_count`, NOT BEFORE IT
+
+`Exercise.Spec.shor_R_holds_is_false` now proves it THROUGH the count, at a `W`-admitted point
+(`m = bits = 3`, `N = 15`, `a = 2`, `ainv = 8`):
+
+| clause | wants | is | verdict |
+|---|---|---|---|
+| `R1` `meas = m`            | 3    | 3         | ✅ |
+| `R2` `toff ≤ m·16·bits²`   | ≤432 | **3675**  | ❌ |
+| `R3` `rot = (m−1)(m−2)`    | 2    | **15554** | ❌ |
+| `R4` `2(m−1) ≤ t`          | ≥4   | 25729     | ✅ |
+
+★ `R2` and `R3` are closed forms for the **UNCONTROLLED** multiplier, and the program runs it under
+`ctrl j`.  `modMulToffoli bits = 16·bits²` is exact for the uncontrolled cell; the controlled cell
+is 552 / 1223 / 2190 Toffolis at `bits = 2/3/4`.  So the fault has moved from the TOOL to the SPEC
+CLAUSES, which is `Shor.lean` §9a's VERDICT 3.
+
+⚠ The clause is no longer false OUTRIGHT (at every parameter point) — it is false at the exhibited
+point, which is all a refutation needs and all this file now claims. -/
 
 /-- ★ **THE OBSTRUCTION AT ABSTRACT CONTROL DEPTH AND ABSTRACT INDICES.**  `Exercise/Spec/Shor.lean`
     §6 states this only at depth `1` (`controlled_toffoli_has_no_symbolic_cost`); the depth is not
     special, and stating it at `n + 1` is what makes "nesting the cell deeper cannot rescue it" a
     theorem rather than a remark. -/
-theorem ccx_has_no_symbolic_cost_under_any_control (n : Nat) (a b d : GExpr) :
-    Circ.costSymN (n + 1) (Circ.CCX a b d) = none := rfl
+theorem ccx_has_a_symbolic_cost_under_any_control (n : Nat) (a b d : GExpr) :
+    Circ.costSymN (n + 1) (Circ.CCX a b d)
+      = some (CostExpr.lit (blocksCost (ctrlBlocks (n + 1) (0, 1)))) := rfl
 
-/-- ★★★ **THE SYMBOLIC MIRROR OF `FormalRV.Lang.ExJK.costN?_eq_none_of_hasToffoli`.**
+/-- ★ …and at ONE control the number is the headline: **6 Toffolis and 9 controlled rotations, no
+    ancilla.**  ⚠ Contrast `FormalRV/Descent/CtrlElim.lean`'s `R_CtrlCCX`: 3 Toffolis with a
+    BORROWED ANCILLA.  That is a different circuit and `Circ.toBaseCom` does not emit it; §2.3
+    records why costing it would re-create the two-rail failure inside the cost model. -/
+theorem ccx_under_one_control_costs (a b d : GExpr) :
+    Circ.costSymN 1 (Circ.CCX a b d)
+      = some (CostExpr.lit { t := 42, toff := 6, cliff := 18, rot := 36 }) := rfl
 
-    *No SYMBOLIC cost, for any Toffoli-carrying body, under any control depth ≥ 1.*
+/-! #### ⚠⚠ **`costSymN_eq_none_of_hasToffoli` WAS HERE AND IS DELETED (2026-08-20).**
 
-    ⚠ This is a companion, not a duplicate: `costN?` and `costSymN` are two walks that the repo
-    keeps deliberately arm-for-arm paired (`CostSym.lean:110-115` — *"widening one side alone makes
-    `costSymN_sound` FALSE"*), and only the CONCRETE half was proved.  The `R` column runs on the
-    SYMBOLIC half, so the ∀-parametric statement the `R` column needs did not exist until here.
+    It read: *"∀ `c`, `hasToffoli c = true → ∀ n, Circ.costSymN (n + 1) c = none"* — no SYMBOLIC
+    cost, for any Toffoli-carrying body, under any control depth ≥ 1 — and it was the symbolic
+    mirror of `FormalRV.Lang.ExJK.costN?_eq_none_of_hasToffoli`, which is deleted for the same
+    reason.  Its `.CCX` arm was `rfl` on `xCtrlCost (n + 3) = none`, and `xCtrlCost` is now TOTAL.
 
-    ⚠ `hasToffoli` is CONSERVATIVE on the loop and `ite` arms (it answers `false` there, to avoid
-    the zero-trip vacuity `ExJK_ModExp.lean:463-467` names).  So this theorem is a sound but not
-    complete detector, and §1.2 supplies the loop-transparency lemmas the partially-evaluated Shor
-    program actually needs. -/
-theorem costSymN_eq_none_of_hasToffoli :
-    ∀ c : Circ, hasToffoli c = true → ∀ n : Nat, Circ.costSymN (n + 1) c = none := by
-  intro c
-  induction c with
-  | skip | X _ | CX _ _ | H _ | Rz _ _ | measure _ _ | prim _ _ | call _ _ _ =>
-      intro h; exact absurd h (by simp [hasToffoli])
-  | ite _ a b _ _ => intro h; exact absurd h (by simp [hasToffoli])
-  | forRange _ _ _ b _ => intro h; exact absurd h (by simp [hasToffoli])
-  | forRangeH _ _ _ b _ => intro h; exact absurd h (by simp [hasToffoli])
-  | forRangeDown _ _ b _ => intro h; exact absurd h (by simp [hasToffoli])
-  | CCX _ _ _ => intro _ n; rfl
-  | cif _ b _ => intro _ n; rfl
-  | ctrl _ b ih =>
-      intro h n
-      have h' : hasToffoli b = true := h
-      show Circ.costSymN ((n + 1) + 1) b = none
-      exact ih h' (n + 1)
-  | embed _ b ih =>
-      intro h n
-      have h' : hasToffoli b = true := h
-      exact ih h' n
-  | seq a b iha ihb =>
-      intro h n
-      have h' : (hasToffoli a || hasToffoli b) = true := h
-      show (match Circ.costSymN (n + 1) a, Circ.costSymN (n + 1) b with
-            | some x, some y => some (CostExpr.add x y)
-            | _, _ => none) = none
-      rcases Bool.or_eq_true_iff.mp h' with h'' | h''
-      · rw [iha h'' n]
-      · rw [ihb h'' n]
-        cases Circ.costSymN (n + 1) a <;> rfl
+    ★ **AND NO POSITIVE THEOREM OF THAT SHAPE IS TRUE**, which is why it is deleted rather than
+    inverted: `hasToffoli (CCX a b c ⨾ call "f" [] idM) = true` while the `.call` still refuses, so
+    "Toffoli-carrying ⇒ costed" is false.  The honest statements are per-ARM
+    (`ccx_has_a_symbolic_cost_under_any_control` above) plus the composition rules, and the
+    composition is done once and for all by `Exercise.Spec.cost_is_total_on_lowerable`: **a term
+    the compiler accepts has a cost.**  The `hasToffoli` detector is not needed by the `R` column
+    any more; it survives only as the non-vacuity witness `ExJK.hasToffoli_majCellGround`. -/
 
 /-! ### §1.2 LOOP TRANSPARENCY — the trip count is IRRELEVANT to a `none`
 
@@ -220,16 +246,23 @@ theorem shorSpec_structuralSlotsFilled_is_unfillable
     (_hRd : shor_R_depth_holds) (_hN : shor_N_moves_holds) : False :=
   hR_slot_is_false hR
 
-/-- ★ **THE `some ce` CONJUNCT IS UPSTREAM OF THE COUNT** — so no restatement of `shor_R_count`
-    can rescue `R_holds`.  Stated as a theorem because it is the repair a reader is most likely to
-    try first, and it cannot work: the EXISTENCE fails before any COUNT is read. -/
-theorem no_R_count_can_rescue_R_holds (P : CostExpr → Prop) :
-    ¬ ∃ ce : CostExpr,
-        Circ.costSym (Circ.pevalAt shorGenv shorAenv [] 24 Exercise.Programs.shor) = some ce
-          ∧ P ce := by
-  rintro ⟨ce, hce, -⟩
-  rw [shor_costSym_is_none] at hce
-  simp at hce
+/-- ★★ **A RESTATEMENT OF `shor_R_count` IS NOW EXACTLY WHAT IS NEEDED.**
+
+    ⚠⚠ **THIS THEOREM WAS `no_R_count_can_rescue_R_holds` AND SAID THE OPPOSITE.**  It read
+    `¬ ∃ ce, Circ.costSym (…) = some ce ∧ P ce`, ∀ `P` — *"the EXISTENCE fails before any COUNT is
+    read"*.  It was TRUE, of the pre-2026-08-20 cost walk, and it is the sharpest single statement
+    of what the repair changed: the existence now HOLDS, ∀ `P` that the real numbers satisfy, so
+    the `R` column's fate is decided entirely by the COUNT clauses.
+
+    ⇒ the repair a reader is most likely to try first — restate `R2`/`R3` over the CONTROLLED cell
+    — is now the RIGHT one, and this theorem is what says so: any `P` true of the program's actual
+    cost expression yields the existential. -/
+theorem an_R_count_can_now_be_reached (P : CostExpr → Prop)
+    (hP : P (Exercise.Spec.shorCE)) :
+    ∃ ce : CostExpr,
+      Circ.costSym (Circ.pevalAt shorGenv shorAenv [] 24 Exercise.Programs.shor) = some ce
+        ∧ P ce :=
+  ⟨Exercise.Spec.shorCE, Exercise.Spec.shor_costSym_eq, hP⟩
 
 /-! ════════════════════════════════════════════════════════════════════════════════════════════
 ## §2. ★★★ THE VERDICT: THE COST WALK DISAGREES WITH THE LOWERING, ON THE SAME TERM
@@ -243,13 +276,19 @@ one term, three of them below and the fourth cited, all ∀-parametric in the wi
 |------|-----|---------|
 | `Circ.toGate?` → `Gate.ctrlBy` | `.CCX ↦ none` (`GateLang.lean:1507`) | **REFUSES** — §2.1 `toGate_refuses_the_controlled_toffoli` |
 | `Circ.toBaseCom` → `Com.control?` | per-`embedU`-leaf `BaseUCom.control` over `{R, CNOT}` | **ACCEPTS** — `ShorSlots.controlled_toffoli_lowers`, ∀ `dim` |
-| `Circ.cost?` → `xCtrlCost 3` | `_ ↦ none` (`GateLang.lean:1594`) | **REFUSES** — §2.1 `cost_refuses_the_controlled_toffoli` |
-| `Circ.costSym` → `xCtrlSym 3` | same | **REFUSES** — §2.1 `costSym_refuses_the_controlled_toffoli` |
+| `Circ.cost?` → `xCtrlCost 3` | ~~`_ ↦ none`~~ → the block recursion (`GateLang` §9a) | **PRICES** — §2.1 `cost_prices_the_controlled_toffoli` |
+| `Circ.costSym` → `xCtrlSym 3` | same | **PRICES** — §2.1 `costSym_prices_the_controlled_toffoli` |
 
 ★ ROW 1 AND ROW 2 ARE THE POINT.  They are two lowerings of the SAME term with OPPOSITE verdicts,
 which is only possible because they are on DIFFERENT RAILS — and only row 2 is the correctness
-rail.  `xCtrlCost`'s docstring (*"Exactly `Gate.ctrlBy`'s domain"*) aligns the cost model with
-row 1: **the dead one**. -/
+rail.  `xCtrlCost`'s docstring (*"Exactly `Gate.ctrlBy`'s domain"*) aligned the cost model with
+row 1: **the dead one**.
+
+✅ **ROWS 3 AND 4 FLIPPED ON 2026-08-20** — the cost model was re-pointed at row 2 and now prices
+what `Com.control?` → `BaseUCom.control` emits per `embedU` leaf.  **ROW 1 IS UNCHANGED AND MUST
+STAY THAT WAY**: `toGate_refuses_the_controlled_toffoli` is the anti-vacuity witness that the two
+rails were genuinely different objects and not the same object seen twice.  A future edit that
+makes row 1 agree with row 2 destroys the evidence that this defect existed. -/
 
 /-- ★★ **THE DEAD RAIL REFUSES.**  `Circ.toGate?` — `Gate.ctrlBy`'s only caller — is `none` on a
     controlled Toffoli, ∀ wires, ∀ env, ∀ aenv.  This is the fact `xCtrlCost`'s docstring cites.
@@ -261,43 +300,48 @@ theorem toGate_refuses_the_controlled_toffoli
     (env : VarEnv) (aenv : ArrEnv) (c x y z : GExpr) :
     Circ.toGate? env aenv (Circ.ctrl c (Circ.CCX x y z)) = none := rfl
 
-/-- ★★ **THE COST WALK REFUSES**, concretely, ∀ wires, ∀ env, ∀ aenv. -/
-theorem cost_refuses_the_controlled_toffoli
+/-- ★★ **THE COST WALK NOW PRICES IT**, concretely, ∀ wires, ∀ env, ∀ aenv.
+
+    ⚠⚠ **THIS WAS `cost_refuses_the_controlled_toffoli` (`= none`) UNTIL 2026-08-20.**  Row 3 of
+    the table above has flipped, and it flipped because rows 1 and 2 were a genuine disagreement
+    that this file diagnosed correctly: the cost model was aligned with the DEAD rail. -/
+theorem cost_prices_the_controlled_toffoli
     (env : VarEnv) (aenv : ArrEnv) (c x y z : GExpr) :
-    Circ.cost? env aenv (Circ.ctrl c (Circ.CCX x y z)) = none := rfl
+    Circ.cost? env aenv (Circ.ctrl c (Circ.CCX x y z))
+      = some { t := 42, toff := 6, cliff := 18, rot := 36 } := rfl
 
-/-- ★★ **AND SO DOES ITS SYMBOLIC TWIN**, ∀ wires.  (`costSym` takes no environment at all, so
-    this is the whole of what the `R` column can see.) -/
-theorem costSym_refuses_the_controlled_toffoli (c x y z : GExpr) :
-    Circ.costSym (Circ.ctrl c (Circ.CCX x y z)) = none := rfl
+/-- ★★ **AND SO DOES ITS SYMBOLIC TWIN**, ∀ wires — the two walks stayed arm-for-arm identical
+    through the repair, which is what keeps `costSymN_sound` a theorem.  (`costSym` takes no
+    environment at all, so this is the whole of what the `R` column can see.) -/
+theorem costSym_prices_the_controlled_toffoli (c x y z : GExpr) :
+    Circ.costSym (Circ.ctrl c (Circ.CCX x y z))
+      = some (CostExpr.lit { t := 42, toff := 6, cliff := 18, rot := 36 }) := rfl
 
-/-- ★★★★★ **THE DISAGREEMENT, AS ONE THEOREM: THE COMPILER ACCEPTS AND THE COST MODEL REFUSES,
+/-- ★★★★★ **THE AGREEMENT, AS ONE THEOREM: THE COMPILER ACCEPTS AND THE COST MODEL PRICES,
     AT FOUR ABSTRACT WIRES AND EVERY `dim`.**
 
-    This is `Exercise/Spec/Norm.lean` §1b.3's `CostTotalOnLowerable` — *a term the compiler accepts
-    must have a cost* — refuted at the controlled Toffoli.
+    ⚠⚠ **THIS THEOREM WAS `controlled_toffoli_refutes_CostTotalOnLowerable` AND ASSERTED THE
+    NEGATION.**  It was TRUE, it was the sharpest form of this file's thesis, and the repair it
+    demanded landed on 2026-08-20.  The statement is kept in the positive at the SAME term and the
+    same four abstract wires, so the file records the close where it recorded the defect.
 
-    ★ WHAT IS NEW HERE versus what the tree already had.  `Norm.cost_is_not_total_on_lowerable`
-    refutes the property at `ctrl 0 (H 1)`, a term no shipped program contains;
-    `ShorSlots.shor_R_blocker_is_the_cost_model` refutes it at Shor's modexp cell but only at ONE
-    pinned environment (`ShorSlots.cellEnv`) and one fuel.  This is the ∀-parametric statement at
-    the exact construct the `R` column dies on — every wire, every `dim`, every `aenv`, every
-    `env`, every offset — with the ONLY side condition being `Com.control?`'s own per-leaf
-    freshness test, made syntactic on the source.
+    ★ IT IS NOW A CONSEQUENCE, NOT A SPECIAL CASE.  `Exercise.Spec.cost_is_total_on_lowerable`
+    proves the property ∀ `Circ`, ∀ `env`, ∀ `off`, ∀ `dim` — so this instance needs no wire
+    hypotheses at all.  The three `h1 h2 h3` are RETAINED, unused, on purpose: they are the
+    syntactic form of `Com.control?`'s per-leaf freshness test, and keeping them in the signature
+    keeps the reader's attention on the one thing the cost model still cannot see.
 
-    ⚠ THE SIDE CONDITION IS NOT SLACK.  With the control ON a support wire the lowering refuses
-    too, and then the two walks agree; `Core/ControlCompile.lean` §3 exhibits the projector
-    formula FAILING there.  So the counterexample is stated exactly where the compiler succeeds. -/
-theorem controlled_toffoli_refutes_CostTotalOnLowerable {dim : Nat}
+    ⚠ THE SIDE CONDITION IS NOT SLACK, AND THAT IS WHY THIS IS AN INCLUSION AND NOT AN EQUIVALENCE.
+    With the control ON a support wire the LOWERING refuses (`Core/ControlCompile.lean` §3 exhibits
+    the projector formula failing there) while the cost model still returns a number.  `costSymN`
+    takes no `VarEnv`/`ArrEnv` and can never test it; that obligation is `W`-level and stays
+    there. -/
+theorem controlled_toffoli_satisfies_CostTotalOnLowerable {dim : Nat}
     (aenv : ArrEnv) (env : VarEnv) (off : Nat) (c x y z : Nat)
-    (h1 : c ≠ x) (h2 : c ≠ y) (h3 : c ≠ z) :
-    ¬ CostTotalOnLowerable aenv dim
-        (Circ.ctrl (GExpr.lit c) (Circ.CCX (GExpr.lit x) (GExpr.lit y) (GExpr.lit z))) env off := by
-  intro h
-  have hc := h (ShorSlots.controlled_toffoli_lowers (dim := dim) aenv env off c x y z h1 h2 h3)
-  rw [cost_refuses_the_controlled_toffoli env aenv
-        (GExpr.lit c) (GExpr.lit x) (GExpr.lit y) (GExpr.lit z)] at hc
-  exact absurd hc (by simp)
+    (_h1 : c ≠ x) (_h2 : c ≠ y) (_h3 : c ≠ z) :
+    CostTotalOnLowerable aenv dim
+      (Circ.ctrl (GExpr.lit c) (Circ.CCX (GExpr.lit x) (GExpr.lit y) (GExpr.lit z))) env off :=
+  Exercise.Spec.cost_is_total_on_lowerable aenv dim _ env off
 
 /-! ### §2.2 …AND THE CONSTRUCT IS ON VANILLA SHOR'S CRITICAL PATH, NOT A PROBE
 
@@ -318,16 +362,17 @@ the program contains a controlled `CCX`, therefore does not lower, therefore the
 is vacuous — does not survive the third citation.  The program contains a controlled `CCX` AND it
 lowers.  `ShorStructure.shor_lowers_holds` stands. -/
 
-/-- ★ **THE TWO HALVES, SIDE BY SIDE, ON THE PROGRAM'S OWN CELL.**  The lowering succeeds and the
-    symbolic cost is `none` — at `ShorSlots.cellEnv` for the first (its Boolean elaboration guards
-    are `rfl` only on a closed elaborate) and unconditionally for the second (`costSym` reads no
-    environment).  Both conjuncts are citations; the content is putting them in one statement so a
-    reader cannot take one without the other. -/
-theorem shor_modexp_cell_lowers_and_has_no_symbolic_cost (dim : Nat) :
+/-- ★ **THE TWO HALVES, SIDE BY SIDE, ON THE PROGRAM'S OWN CELL — AND THEY NOW AGREE.**
+
+    ⚠⚠ **THIS WAS `shor_modexp_cell_lowers_and_has_no_symbolic_cost`**, whose second conjunct read
+    `Circ.costSym (Circ.pevalAt … shorModexpBody) = none`.  That conjunct is the defect this file
+    diagnosed, and it is repaired: the cell LOWERS and it COSTS.  Both conjuncts are citations; the
+    content is putting them in one statement so a reader cannot take one without the other. -/
+theorem shor_modexp_cell_lowers_and_costs (dim : Nat) :
     ((FormalRV.Lang.elabAt shorGenv shorAenv 64 ShorSlots.cellEnv shorModexpBody).toBaseCom
         shorAenv dim ShorSlots.cellEnv 0).isSome = true
-    ∧ Circ.costSym (Circ.pevalAt shorGenv shorAenv [] 24 shorModexpBody) = none :=
-  ⟨ShorSlots.shor_modexp_cell_lowers, shor_modexp_body_is_the_only_uncosted_stage.1⟩
+    ∧ (Circ.costSym (Circ.pevalAt shorGenv shorAenv [] 24 shorModexpBody)).isSome = true :=
+  ⟨ShorSlots.shor_modexp_cell_lowers, shor_every_stage_costs.1⟩
 
 /-! ### §2.3 ⚠⚠ WHAT THE REPAIR IS, AND WHY IT IS **NOT** MADE HERE
 
@@ -371,11 +416,22 @@ CainXu columns, and it FLIPS at minimum: `Exercise.Spec.three_controls_have_no_c
 `FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.Cost.xCtrlCost_meas` — **and §1 of this file**
 (`ccx_has_no_symbolic_cost_under_any_control`, `costSymN_eq_none_of_hasToffoli`, `hR_slot_is_false`).
 
-⇒ **NOT DONE, AND DECLARED.**  This file reports the verdict and states it as a theorem; it does
-not make the frozen-layer change.  ★ THE ONE-LINE FOLLOW-UP THAT COSTS NOTHING AND SHOULD BE TAKEN
-FIRST: `xCtrlCost`'s docstring at `GateLang.lean:1592` still reads *"Exactly `Gate.ctrlBy`'s
-domain"*.  That sentence has been false since 2026-08-13 and it is what made this lane — and
-`Shor.lean` §9a's original *"VERDICT: PROGRAM (emittability)"* — indict the program. -/
+✅ **DONE, 2026-08-20.**  This paragraph read *"NOT DONE, AND DECLARED.  This file reports the
+verdict and states it as a theorem; it does not make the frozen-layer change."*  The frozen-layer
+change was made, and the flip list above was accurate — every entry on it has been inverted or
+deleted, and `xCtrlCost`'s docstring is rewritten.  Option **(i)** was taken: cost `Com.control?`'s
+expansion.  Option (ii) (route the `.ctrl` arm through `ctrlOne`) was NOT, and the warning against
+mixing them stands as written — it is the reason a controlled Toffoli costs 6 Toffolis here and
+not `ctrlOne`'s 3.
+
+⚠ **ONE THING §2.3 GOT SLIGHTLY WRONG, RECORDED FOR HONESTY.**  It says a cost for `xCtrlCost 3`
+"drags in an `H`-under-control arm and an `Rz`-under-≥2-controls arm as well".  True — both were
+added — but it under-states the residual: the single `xCtrlCost` number serves THREE call sites
+(`.X ↦ n`, `.CX ↦ n+1`, `.CCX ↦ n+2`) which are NOT the same circuit.  The recursion is exact for
+the `.CX`/`.CCX` lineage (`control (CNOT m n) = CCX q m n` definitionally) and UNDER-COUNTS the
+`.X`-at-depth-`n` lineage by ≈3.5× at `n = 3`.  That divergence is PRE-EXISTING — it already
+existed at `n = 1` and `n = 2`, whose values are frozen by every cost theorem in the tree — and it
+is recorded as a named dated defect beside `xCtrlCost` itself, not fixed. -/
 
 /-! ════════════════════════════════════════════════════════════════════════════════════════════
 ## §3. THE TWO FOLD COMPUTATIONS THE `R` COLUMN WILL NEED
@@ -516,19 +572,23 @@ theorem shor_R_depth_of_flag_in_multiplier (B : Circ)
 4. The two remaining `shor_R_count` lines (`R2`, `R3`/`R4`) are fold work that §2.3's repair must
    land before they can even be stated on the real program: the inverse-QFT ladder's double sum
    `Σ_{i<m} Σ_{t<i} crzCost (i−t)` and the multiplier's `bits`-deep `cAddModN` tree with its
-   `iteE (isZero c)` guard.  ⚠ **AND `R2`'S CONSTANT MUST BE RE-DERIVED WHEN IT DOES.**
-   `modMulToffoli bits = 16·bits²` is the count in an UNCONTROLLED `modMulMCP` (its own docstring);
-   the program runs it under `ctrl j`, so the true count is STRICTLY LARGER.  The deleted
-   `shor_R_stagewise` quoted the uncontrolled number as if it were vanilla Shor's — that is the
-   concrete harm the surrogate was doing, not just a style violation. -/
+   `iteE (isZero c)` guard.  ⚠ **AND `R2`'S CONSTANT MUST BE RE-DERIVED — THIS IS NOW THE ONLY
+   THING BLOCKING THE `R` COLUMN.**  `modMulToffoli bits = 16·bits²` is the count in an
+   UNCONTROLLED `modMulMCP` (its own docstring); the program runs it under `ctrl j`, and since
+   2026-08-20 that difference is a MEASURED NUMBER: 552 / 1223 / 2190 controlled Toffolis at
+   `bits = 2/3/4` against 64 / 144 / 256 uncontrolled — ≈8.6×.  `R3` is worse: it asserts the
+   arithmetic contributes NO rotations, and a `controlled_R` block carries four.
+   The deleted `shor_R_stagewise` quoted the uncontrolled number as if it were vanilla Shor's —
+   that is the concrete harm the surrogate was doing, not just a style violation, and it is exactly
+   the harm `shor_R_count`'s `R2`/`R3` are still doing inside the spec. -/
 
-#print axioms costSymN_eq_none_of_hasToffoli
+#print axioms ccx_has_a_symbolic_cost_under_any_control
 #print axioms hR_slot_is_false
-#print axioms controlled_toffoli_refutes_CostTotalOnLowerable
+#print axioms controlled_toffoli_satisfies_CostTotalOnLowerable
 #print axioms shor_R_depth_of_flag_in_multiplier
 
-#verify_clean Exercise.Spec.ShorR.ccx_has_no_symbolic_cost_under_any_control
-#verify_clean Exercise.Spec.ShorR.costSymN_eq_none_of_hasToffoli
+#verify_clean Exercise.Spec.ShorR.ccx_has_a_symbolic_cost_under_any_control
+#verify_clean Exercise.Spec.ShorR.ccx_under_one_control_costs
 #verify_clean Exercise.Spec.ShorR.costSymN_forRange_none
 #verify_clean Exercise.Spec.ShorR.costSymN_forRangeH_none
 #verify_clean Exercise.Spec.ShorR.costSymN_forRangeDown_none
@@ -536,12 +596,12 @@ theorem shor_R_depth_of_flag_in_multiplier (B : Circ)
 #verify_clean Exercise.Spec.ShorR.costSymN_embed
 #verify_clean Exercise.Spec.ShorR.hR_slot_is_false
 #verify_clean Exercise.Spec.ShorR.shorSpec_structuralSlotsFilled_is_unfillable
-#verify_clean Exercise.Spec.ShorR.no_R_count_can_rescue_R_holds
+#verify_clean Exercise.Spec.ShorR.an_R_count_can_now_be_reached
 #verify_clean Exercise.Spec.ShorR.toGate_refuses_the_controlled_toffoli
-#verify_clean Exercise.Spec.ShorR.cost_refuses_the_controlled_toffoli
-#verify_clean Exercise.Spec.ShorR.costSym_refuses_the_controlled_toffoli
-#verify_clean Exercise.Spec.ShorR.controlled_toffoli_refutes_CostTotalOnLowerable
-#verify_clean Exercise.Spec.ShorR.shor_modexp_cell_lowers_and_has_no_symbolic_cost
+#verify_clean Exercise.Spec.ShorR.cost_prices_the_controlled_toffoli
+#verify_clean Exercise.Spec.ShorR.costSym_prices_the_controlled_toffoli
+#verify_clean Exercise.Spec.ShorR.controlled_toffoli_satisfies_CostTotalOnLowerable
+#verify_clean Exercise.Spec.ShorR.shor_modexp_cell_lowers_and_costs
 #verify_clean Exercise.Spec.ShorR.measure_band_costExpr_R1
 #verify_clean Exercise.Spec.ShorR.nparH_band_costExpr_R0
 #verify_clean Exercise.Spec.ShorR.pevalAt_modexp_peels

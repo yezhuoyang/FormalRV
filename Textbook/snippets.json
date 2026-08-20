@@ -1,0 +1,1233 @@
+{
+  "_README": [
+    "THE CITATION MANIFEST.  Every code listing in the book is one entry here.  Nothing is",
+    "quoted by hand.  `python tools/extract.py` resolves each entry against the live FormalRV",
+    "tree and writes snippets/<id>.lean plus snippets/<id>.meta (the file:line strip printed",
+    "on the listing).  `python tools/extract.py --check` fails the build if the tree moved.",
+    "",
+    "Selection modes, in order of preference:",
+    "  {\"decl\": \"Circ.applyNat\"}   — by declaration name.  SURVIVES REFACTORING; prefer this.",
+    "  {\"from\": \"regex\", \"to\": \"regex\"}  — a delimited region.",
+    "  {\"from\": \"regex\", \"count\": 20}    — a region by length.",
+    "  {\"lines\": [359, 420]}             — brittle; use only when nothing else identifies it.",
+    "  {\"whole\": true}                    — the entire file (short .prog programs).",
+    "",
+    "Optional keys: \"doc\": false (omit the docstring), \"dedent\": false, \"elide\": [[a,b],...]",
+    "(cut lines RELATIVE to the extracted block, replaced by a visible ellipsis)."
+  ],
+  "snippets": [
+    {
+      "id": "circ-inductive",
+      "file": "FormalRV/Shor/Program/GateLang.lean",
+      "decl": "Circ",
+      "_why": "Ch.3 — the eighteen constructors of the object language, with Lean's own docstrings."
+    },
+    {
+      "id": "circ-applynat",
+      "file": "FormalRV/Shor/Program/GateLang.lean",
+      "decl": "Circ.applyNat",
+      "_why": "Ch.5 — the basis-state semantics, and the five constructors outside its domain."
+    },
+    {
+      "id": "circ-mzrecord",
+      "file": "FormalRV/Shor/Program/GateLang.lean",
+      "decl": "Circ.mzRecord",
+      "_why": "Ch.7 — measurement, recording, reset; why a bare cif on a recycled wire is wrong."
+    },
+    {
+      "id": "circ-derived-gates",
+      "file": "FormalRV/Shor/Program/GateLang.lean",
+      "from": "^/-! ### Derived gates",
+      "to": "^def Circ\\.mz ",
+      "_why": "Ch.3 — Z, CZ, cphase, cphaseC, mz are DEFINITIONS, not constructors."
+    },
+    {
+      "id": "prog-dj",
+      "file": "Exercise/programs/DJ.prog",
+      "whole": true,
+      "_why": "Ch.2 — the first complete program the reader meets, in full."
+    },
+    {
+      "id": "runspec",
+      "file": "FormalRV/Shor/Specification/Algorithm.lean",
+      "decl": "RunSpec",
+      "doc": false,
+      "_why": "Ch.1 — non-vacuity as a REQUIRED FIELD; the book's thesis in fourteen lines."
+    },
+    {
+      "id": "runspec-satisfiable",
+      "file": "FormalRV/Shor/Specification/Algorithm.lean",
+      "decl": "RunSpec.pre_satisfiable",
+      "_why": "Ch.1 — the guarantee restated as a machine-checked theorem, not a claim."
+    },
+    {
+      "id": "gexpr",
+      "file": "FormalRV/Shor/Program/GateLang.lean",
+      "decl": "GExpr",
+      "_why": "Ch.3 — the index-expression layer: ℕ-valued, truncating, no conditional."
+    },
+    {
+      "id": "gexpr-eval",
+      "file": "FormalRV/Shor/Program/GateLang.lean",
+      "decl": "GExpr.eval",
+      "_why": "Ch.3 — evaluation, and the getD 0 that makes an unbound variable read as zero."
+    },
+    {
+      "id": "gpred",
+      "file": "FormalRV/Shor/Program/GateLang.lean",
+      "decl": "GPred",
+      "_why": "Ch.3 — the COMPILE-TIME branch predicate; contrast with cif."
+    },
+    {
+      "id": "mapexpr",
+      "file": "FormalRV/Shor/Program/GateLang.lean",
+      "decl": "MapExpr",
+      "_why": "Ch.3 — placement is a MAP, not an offset."
+    },
+    {
+      "id": "circ-place",
+      "file": "FormalRV/Shor/Program/GateLang.lean",
+      "decl": "Circ.place",
+      "_why": "Ch.3 — which GExpr fields are wire slots, and the honest refusals.",
+      "elide": [
+        [
+          4,
+          17
+        ]
+      ]
+    },
+    {
+      "id": "circ-wires",
+      "file": "FormalRV/Shor/Program/GateLang.lean",
+      "decl": "Circ.wires",
+      "_why": "Ch.3 — one index space for qubits AND classical records."
+    },
+    {
+      "id": "circ-reverse",
+      "file": "FormalRV/Shor/Program/GateLang.lean",
+      "decl": "Circ.reverse",
+      "_why": "Ch.3 — why inv must be a constructor and not this function."
+    },
+    {
+      "id": "prog-def",
+      "file": "Exercise/FromProg.lean",
+      "from": "^/-- `prog_def name from",
+      "to": "^\\s*\\| .error e => throwError",
+      "_why": "Ch.2 — the command that makes the .prog FILE the definition, not a copy of it. Selected by REGION, not by `decl`: prog_def is a Lean `syntax` command, so there is no declaration head to anchor on."
+    },
+    {
+      "id": "norm-e",
+      "file": "Exercise/Core/Normalise.lean",
+      "decl": "normE",
+      "_why": "Ch.2 — why @ shift(0) and @ id() are the same placement."
+    },
+    {
+      "id": "prog-measadder",
+      "file": "Exercise/programs/MeasAdder.prog",
+      "whole": true,
+      "_why": "Ch.7 — measurement-based uncomputation as a surface program."
+    },
+    {
+      "id": "parser-bare-call",
+      "file": "Exercise/Parser.lean",
+      "from": "ANYTHING ELSE IS A GADGET CALL",
+      "to": "say so with `@ id\\(\\)",
+      "_why": "Ch.2 — the parse error that makes placement mandatory, in the parser's own words."
+    },
+    {
+      "id": "parser-measure",
+      "file": "Exercise/Parser.lean",
+      "from": "^    if t\\.startsWith \"measure \"",
+      "count": 6,
+      "_why": "Ch.2 — the measurement leaf. ⚠ CHANGED 2026-08-18: the surface was `measure q` with NO writable record index; it is now `measure q -> c[k]` and the program must name both. The prose in Ch.2 was rewritten to match."
+    },
+    {
+      "id": "parser-slot",
+      "file": "Exercise/Parser.lean",
+      "decl": "parseSlot",
+      "_why": "Ch.2 — `c[k]` is a classical register address, parsed positionally in exactly two places so it cannot be confused with an array read."
+    },
+    {
+      "id": "dj-cost",
+      "file": "Exercise/Spec/DJ.lean",
+      "decl": "djCost",
+      "_why": "Ch.2 — the R line, quoted. Do NOT paraphrase this: the obvious paraphrase ('2n+2 Hadamards') is wrong."
+    },
+    {
+      "id": "dj-r-count",
+      "file": "Exercise/Spec/DJ.lean",
+      "decl": "dj_R_count",
+      "_why": "Ch.2 / Ch.10 — R has NO side condition: the resource path is independent of the semantic one."
+    },
+    {
+      "id": "dj-final",
+      "file": "Exercise/Spec/DJ.lean",
+      "decl": "dj_decides_constancy_final",
+      "_why": "Ch.2 — the destination: what the whole chapter is building toward."
+    },
+    {
+      "id": "dj-obligations",
+      "file": "Exercise/Spec/DJ.lean",
+      "decl": "DJObligations",
+      "_why": "Ch.8 — the five spec categories as fields of a Prop-valued structure."
+    },
+    {
+      "id": "vac-loopslive",
+      "file": "Exercise/Spec/DJ.lean",
+      "decl": "loopsLive_is_vacuous_on_the_elaborated_term",
+      "_why": "Ch.9 — a repository that PROVES its own guard vacuous. The strongest single example in the book."
+    },
+    {
+      "id": "vac-w-satisfiable",
+      "file": "Exercise/Spec/DJ.lean",
+      "decl": "dj_W_is_satisfiable",
+      "_why": "Ch.9 — the positive control: something satisfies W, so the other four lines are not empty."
+    },
+    {
+      "id": "vac-rknown-pin",
+      "file": "Exercise/Spec/Grover.lean",
+      "decl": "grover_symbolic_cost_needs_no_rknown_pin",
+      "_why": "Ch.9 — the permissive-constant trap, and its closure. ⚠ RENAMED 2026-08-17 (was grover_rknown_pin_reopens_the_symbolic_cost) AND ITS MEANING INVERTED: it used to record that pinning a loop bound in `rknown` bought a green R_holds; it now records that the `.inv` widening closed that hole, so the pin buys nothing. The docstring still narrates the original defect, which is the part Ch.9 teaches from. Caught by `extract.py` refusing to resolve the old name — exactly the drift this pipeline exists to catch."
+    },
+    {
+      "id": "vac-cost-not-total",
+      "file": "Exercise/Spec/Norm.lean",
+      "decl": "cost_is_total_on_lowerable",
+      "_why": "Ch.9 — the R line can silently be about a smaller language than the S line."
+    },
+    {
+      "id": "vac-fuel-zero",
+      "file": "FormalRV/Lang/Elab.lean",
+      "decl": "elab_fuel_zero",
+      "_why": "Ch.9 / Ch.4 — fuel 0 is the SILENT IDENTITY: under-elaboration neither fails nor warns."
+    },
+    {
+      "id": "vac-shor-r-false",
+      "file": "Exercise/Spec/Shor.lean",
+      "decl": "shor_R_holds_is_false",
+      "_why": "Ch.9 — REFUTED, not unproved. A negative result stated as a theorem."
+    },
+    {
+      "id": "adder-correct",
+      "file": "FormalRV/Lang/Ex2_AdderCorrect.lean",
+      "decl": "adder_program_correct",
+      "_why": "Ch.12 — the headline, and its TWO-LINE proof: rw by the Layer-1 identity, exact the Layer-2 fact. The two-layer discipline made concrete."
+    },
+    {
+      "id": "adder-verified",
+      "file": "FormalRV/Lang/Ex2_AdderCorrect.lean",
+      "decl": "adder_program_verified",
+      "_why": "Ch.12 — well-typed, correct, preserving, clean AND `tcount = 14*bits`, all about the SAME circuit. Ch.1's resource-fidelity claim, discharged."
+    },
+    {
+      "id": "adder-restores-carry",
+      "file": "FormalRV/Lang/Ex2_AdderCorrect.lean",
+      "decl": "adder_program_restores_carry",
+      "_why": "Ch.12 — the A obligation: a dirty carry wire poisons every later use of the ancilla."
+    },
+    {
+      "id": "prog-measadder-cells",
+      "file": "Exercise/programs/MeasAdder.prog",
+      "from": "^gadget gidneyInterior",
+      "to": "^gadget finalCxCascade",
+      "_why": "Ch.12 — the forward cells. gidneyInterior's CX(3*(i-1)+2, ...) is UNGUARDED; gidneyLast guards the identical expression. The safety is at the CALL SITE."
+    },
+    {
+      "id": "prog-measadder-release",
+      "file": "Exercise/programs/MeasAdder.prog",
+      "from": "^gadget gidneyMeasInteriorRev",
+      "to": "^gadget gidneyMeasFirstRev",
+      "_why": "Ch.12 — the measured release cell: X-basis measurement then a conditional phase fixup. Also the new `measure q -> c[k]` / `when c[k]:` syntax in situ."
+    },
+    {
+      "id": "majority-cuccaro-form",
+      "file": "FormalRV/Core/Boolean.lean",
+      "decl": "majority_eq_cuccaro_form",
+      "_why": "Ch.12 - the identity the MAJ cell is READ OFF: majority a b c = c XOR ((a XOR c) AND (b XOR c)). Two Cliffords and one Toffoli, no ancilla."
+    },
+    {
+      "id": "cuccaro-maj",
+      "file": "FormalRV/Arithmetic/Cuccaro/CuccaroAdderDef.lean",
+      "decl": "cuccaro_MAJ",
+      "_why": "Ch.12 - the three-gate cell."
+    },
+    {
+      "id": "cuccaro-uma",
+      "file": "FormalRV/Arithmetic/Cuccaro/CuccaroAdderDef.lean",
+      "decl": "cuccaro_UMA",
+      "_why": "Ch.12 - MAJ read backwards with the LAST CNOT RETARGETED; that retargeting is what writes the sum."
+    },
+    {
+      "id": "cuccaro-adder-full",
+      "file": "FormalRV/Arithmetic/Cuccaro/CuccaroAdderDef.lean",
+      "decl": "cuccaro_n_bit_adder_full",
+      "_why": "Ch.12 - seq maj_chain uma_chain_reverse, with NOTHING between them: no carry-out qubit."
+    },
+    {
+      "id": "cuccaro-maj-at-c",
+      "file": "FormalRV/Arithmetic/Cuccaro/CuccaroCorrectness.lean",
+      "decl": "cuccaro_MAJ_at_c",
+      "_why": "Ch.12 - the local semantics at ARBITRARY distinct wires, proved by rewriting not by enumerating bit patterns."
+    },
+    {
+      "id": "cuccaro-uma-at-b",
+      "file": "FormalRV/Arithmetic/Cuccaro/CuccaroCorrectness.lean",
+      "decl": "cuccaro_UMA_at_b",
+      "_why": "Ch.12 - UMA's raw equation; the cancellation happens only on states MAJ produced."
+    },
+    {
+      "id": "cuccaro-carry",
+      "file": "FormalRV/Arithmetic/Cuccaro/CuccaroFull.lean",
+      "decl": "cuccaro_carry",
+      "_why": "Ch.12 - the SPEC carry, defined BY majority: spec and circuit meet at one function."
+    },
+    {
+      "id": "cuccaro-shift",
+      "file": "FormalRV/Arithmetic/Cuccaro/CuccaroFull.lean",
+      "decl": "cuccaro_carry_after_MAJ0_shift",
+      "_why": "Ch.12 - the whole induction trick: spec and circuit shift in lockstep."
+    },
+    {
+      "id": "cuccaro-full-correct",
+      "file": "FormalRV/Arithmetic/Cuccaro/CuccaroFull.lean",
+      "decl": "cuccaro_n_bit_adder_full_correct",
+      "_why": "Ch.12 - the Layer-2 arithmetic fact; the most-cited Cuccaro theorem in the tree."
+    },
+    {
+      "id": "ex2-lowers",
+      "file": "FormalRV/Lang/Ex2_Adder.lean",
+      "decl": "adder_lowers_to_cuccaro",
+      "_why": "Ch.12 - the Layer-1 structural identity: the Circ program lowers to the repo's existing Cuccaro gate."
+    },
+    {
+      "id": "ex2-fuel-trap",
+      "file": "FormalRV/Lang/Ex2_Adder.lean",
+      "decl": "depth_underestimates_fuel_silently",
+      "_why": "Ch.12 - a fuel constant chosen by the wrong measure leaves calls un-inlined, silently."
+    },
+    {
+      "id": "ex2-forrangeh-needed",
+      "file": "FormalRV/Lang/Ex2_Adder.lean",
+      "decl": "maj_chain_needs_forRangeH",
+      "_why": "Ch.12 - 'identical in action' is not 'interchangeable': the association is load-bearing."
+    },
+    {
+      "id": "exi-adder-a",
+      "file": "FormalRV/Lang/ExI_Adder.lean",
+      "decl": "adder_A",
+      "_why": "Ch.12 - the ancilla obligation."
+    },
+    {
+      "id": "exi-validlayering",
+      "file": "FormalRV/Lang/ExI_Adder.lean",
+      "decl": "ValidLayering",
+      "_why": "Ch.12 - depth quantified over ALL valid layerings, not one scheduler's answer."
+    },
+    {
+      "id": "exi-toffsupports",
+      "file": "FormalRV/Lang/ExI_Adder.lean",
+      "decl": "adderToffSupports",
+      "_why": "Ch.12 - the overlapping supports that forbid parallelism."
+    },
+    {
+      "id": "exi-depth-lower",
+      "file": "FormalRV/Lang/ExI_Adder.lean",
+      "decl": "adder_R_depth_lower",
+      "_why": "Ch.12 - the scheduler-independent lower bound."
+    },
+    {
+      "id": "ma-w",
+      "file": "Exercise/Spec/MeasAdder.lean",
+      "decl": "measAdder_W",
+      "_why": "Ch.12 - the measured adder's admissibility hypothesis."
+    },
+    {
+      "id": "elab-at",
+      "file": "FormalRV/Lang/Elab.lean",
+      "decl": "elabAt",
+      "_why": "Ch.4 - elaboration IS Circ.instantiate, definitionally."
+    },
+    {
+      "id": "elab-fuel-zero",
+      "file": "FormalRV/Lang/Elab.lean",
+      "decl": "elab_fuel_zero",
+      "_why": "Ch.4 - the fuel floor: zero fuel is the silent identity."
+    },
+    {
+      "id": "elab-seq",
+      "file": "FormalRV/Lang/Elab.lean",
+      "decl": "elab_seq",
+      "_why": "Ch.4 - the sequential homomorphism, f+1 to f."
+    },
+    {
+      "id": "elab-embed-not-flat",
+      "file": "FormalRV/Lang/Elab.lean",
+      "decl": "elab_embed_is_not_flattened",
+      "_why": "Ch.4 - the offset defect, witnessed."
+    },
+    {
+      "id": "elab-ite",
+      "file": "FormalRV/Lang/Elab.lean",
+      "decl": "elab_ite",
+      "_why": "Ch.4 - compile-time branch resolved during elaboration."
+    },
+    {
+      "id": "elab-call",
+      "file": "FormalRV/Lang/Elab.lean",
+      "decl": "elab_call",
+      "_why": "Ch.4 - the call rule in full, with the placement if visible."
+    },
+    {
+      "id": "elab-call-refuses",
+      "file": "FormalRV/Lang/Elab.lean",
+      "decl": "elab_call_place_refuses_is_the_identity",
+      "_why": "Ch.4 - refused placement returns the un-inlined call at EVERY fuel."
+    },
+    {
+      "id": "elab-call-unknown",
+      "file": "FormalRV/Lang/Elab.lean",
+      "decl": "elab_call_unknown",
+      "_why": "Ch.4 - an unknown gadget elaborates to itself, silently."
+    },
+    {
+      "id": "elab-call-rev",
+      "file": "FormalRV/Lang/Elab.lean",
+      "decl": "elab_call_rev",
+      "_why": "Ch.4 - the reversed-call peel that replaced elab_inv."
+    },
+    {
+      "id": "elab-forrange",
+      "file": "FormalRV/Lang/Elab.lean",
+      "decl": "elab_forRange",
+      "_why": "Ch.4 - the ascending loop rule at an abstract body."
+    },
+    {
+      "id": "unroll-shapes",
+      "file": "FormalRV/Lang/Elab.lean",
+      "decl": "unrollAsc",
+      "_why": "Ch.4 - the accumulate unrolling shape."
+    },
+    {
+      "id": "unroll-head",
+      "file": "FormalRV/Lang/Elab.lean",
+      "decl": "unrollHead",
+      "_why": "Ch.4 - the head-first unrolling shape."
+    },
+    {
+      "id": "downfrom",
+      "file": "FormalRV/Lang/Elab.lean",
+      "decl": "downFrom",
+      "_why": "Ch.4 - descending unrolling from an EXPLICIT seed."
+    },
+    {
+      "id": "unrollasc-succ",
+      "file": "FormalRV/Lang/Elab.lean",
+      "decl": "unrollAsc_succ",
+      "_why": "Ch.4 - tail peel, seed-independent."
+    },
+    {
+      "id": "unrollhead-succ",
+      "file": "FormalRV/Lang/Elab.lean",
+      "decl": "unrollHead_succ",
+      "_why": "Ch.4 - head peel over a SHIFTED body."
+    },
+    {
+      "id": "downfrom-succ",
+      "file": "FormalRV/Lang/Elab.lean",
+      "decl": "downFrom_succ",
+      "_why": "Ch.4 - seed peel: no seed-independent rule exists."
+    },
+    {
+      "id": "elab-forrange-peel",
+      "file": "FormalRV/Lang/Elab.lean",
+      "decl": "elab_forRange_peel",
+      "_why": "Ch.4 - the induction step every for-all-widths argument uses."
+    },
+    {
+      "id": "unrollasc-ne-head",
+      "file": "FormalRV/Lang/Elab.lean",
+      "decl": "unrollAsc_ne_unrollHead",
+      "_why": "Ch.4 - negative control: Layer 1 distinguishes the two ascending loops."
+    },
+    {
+      "id": "is-ground",
+      "file": "FormalRV/Lang/Elab.lean",
+      "decl": "isGround",
+      "_why": "Ch.4 - what 'elaborated' MEANS."
+    },
+    {
+      "id": "depth-def",
+      "file": "FormalRV/Lang/Elab.lean",
+      "decl": "depth",
+      "_why": "Ch.4 - syntactic nesting depth = the fuel a call-free program needs."
+    },
+    {
+      "id": "depth-subste",
+      "file": "FormalRV/Lang/Elab.lean",
+      "decl": "depth_substE",
+      "_why": "Ch.4 - substitution is shape-preserving."
+    },
+    {
+      "id": "ground-of-elab",
+      "file": "FormalRV/Lang/Elab.lean",
+      "decl": "ground_of_elab",
+      "_why": "Ch.4 - the groundness theorem.",
+      "elide": [
+        [
+          9,
+          81
+        ]
+      ]
+    },
+    {
+      "id": "elab-saturates",
+      "file": "FormalRV/Lang/Elab.lean",
+      "decl": "elab_saturates",
+      "_why": "Ch.4 - fuel saturation on the call-free fragment.",
+      "elide": [
+        [
+          12,
+          85
+        ]
+      ]
+    },
+    {
+      "id": "circ-subste",
+      "file": "FormalRV/Shor/Program/GateLang.lean",
+      "decl": "Circ.substE",
+      "_why": "Ch.4 - substitution; binders shadow, the map is substituted too."
+    },
+    {
+      "id": "rev-mark",
+      "file": "FormalRV/Shor/Program/GateLang.lean",
+      "decl": "revMark",
+      "_why": "Ch.4 - why the marker is a List Char and not String.startsWith."
+    },
+    {
+      "id": "expand-fuel-rounds",
+      "file": "FormalRV/Shor/ProgramAdapters/SignedFuelDiscipline.lean",
+      "decl": "expand_fuel_is_rounds",
+      "_why": "Ch.4 - expand's fuel counts ROUNDS of inlining."
+    },
+    {
+      "id": "inst-fuel-structural",
+      "file": "FormalRV/Shor/ProgramAdapters/SignedFuelDiscipline.lean",
+      "decl": "instantiate_fuel_is_structural",
+      "_why": "Ch.4 - instantiate's fuel is spent per constructor."
+    },
+    {
+      "id": "fuel-no-transfer",
+      "file": "FormalRV/Shor/ProgramAdapters/SignedFuelDiscipline.lean",
+      "decl": "the_fuel_heuristic_does_not_transfer",
+      "_why": "Ch.4 - the discriminating pair, measured on the frozen program."
+    },
+    {
+      "id": "no-frozen-capture",
+      "file": "FormalRV/Shor/ProgramAdapters/SignedFuelDiscipline.lean",
+      "decl": "no_frozen_call_site_captures",
+      "_why": "Ch.4 - zero capture violations across 127 frozen call sites."
+    },
+    {
+      "id": "cap-def",
+      "file": "FormalRV/Lang/Ex5_CallCapture.lean",
+      "decl": "capDef",
+      "_why": "Ch.4 - the smallest gadget that separates instantiate from expand1."
+    },
+    {
+      "id": "cap-elab",
+      "file": "FormalRV/Lang/Ex5_CallCapture.lean",
+      "decl": "cap_elab",
+      "_why": "Ch.4 - elaboration is capture-safe, parametrically."
+    },
+    {
+      "id": "cap-expand1",
+      "file": "FormalRV/Lang/Ex5_CallCapture.lean",
+      "decl": "cap_expand1",
+      "_why": "Ch.4 - raw substitution captures, parametrically."
+    },
+    {
+      "id": "cap-diverges",
+      "file": "FormalRV/Lang/Ex5_CallCapture.lean",
+      "decl": "cap_diverges",
+      "_why": "Ch.4 - the capture proved, at two independent abstract fuels."
+    },
+    {
+      "id": "arity-def",
+      "file": "FormalRV/Lang/Ex5_CallCapture.lean",
+      "decl": "arityDef",
+      "_why": "Ch.4 - the two-parameter gadget behind the arity ladder."
+    },
+    {
+      "id": "arity-short",
+      "file": "FormalRV/Lang/Ex5_CallCapture.lean",
+      "decl": "arity_short",
+      "_why": "Ch.4 - rung 1: a short call does not error."
+    },
+    {
+      "id": "arity-silent-default",
+      "file": "FormalRV/Lang/Ex5_CallCapture.lean",
+      "decl": "arity_short_is_silent_default",
+      "_why": "Ch.4 - rung 2: the language supplied an argument nobody wrote."
+    },
+    {
+      "id": "arity-reads-caller",
+      "file": "FormalRV/Lang/Ex5_CallCapture.lean",
+      "decl": "arity_short_reads_caller",
+      "_why": "Ch.4 - rung 3: the unbound formal is DYNAMICALLY SCOPED."
+    },
+    {
+      "id": "arity-caller-loop",
+      "file": "FormalRV/Lang/Ex5_CallCapture.lean",
+      "decl": "arity_short_captured_by_caller_loop",
+      "_why": "Ch.4 - rung 4: a different wire on every trip."
+    },
+    {
+      "id": "arity-zero",
+      "file": "FormalRV/Lang/Ex5_CallCapture.lean",
+      "decl": "arity_zero_reads_caller",
+      "_why": "Ch.4 - rung 5: no arity at which the language complains."
+    },
+    {
+      "id": "arity-long-drops",
+      "file": "FormalRV/Lang/Ex5_CallCapture.lean",
+      "decl": "arity_long_drops",
+      "_why": "Ch.4 - surplus arguments silently dropped."
+    },
+    {
+      "id": "call-rule-wf",
+      "file": "FormalRV/Lang/Ex5_CallCapture.lean",
+      "decl": "call_rule_wf",
+      "_why": "Ch.4 - the shape the call rule should have had."
+    },
+    {
+      "id": "call-rule-wf-fires",
+      "file": "FormalRV/Lang/Ex5_CallCapture.lean",
+      "decl": "call_rule_wf_fires",
+      "_why": "Ch.4 - positive control: the hypothesis bundle is inhabited."
+    },
+    {
+      "id": "elab-loops-unbound",
+      "file": "FormalRV/Lang/ExE_Loops.lean",
+      "decl": "elab_loops_unbound_bound",
+      "_why": "Ch.4 - a misspelled bound is a successful elaboration of nothing."
+    },
+    {
+      "id": "elab-backwards",
+      "file": "FormalRV/Lang/ExE_Loops.lean",
+      "decl": "elab_forRange_backwards",
+      "_why": "Ch.4 - a backwards range is also invisible."
+    },
+    {
+      "id": "elab-bound-outer",
+      "file": "FormalRV/Lang/ExE_Loops.lean",
+      "decl": "elab_forRange_bound_reads_outer",
+      "_why": "Ch.4 - the bound is read in the OUTER environment."
+    },
+    {
+      "id": "placement-changes",
+      "file": "Exercise/Spec/Placement.lean",
+      "decl": "placement_changes_the_circuit",
+      "_why": "Ch.4 - the map is load-bearing: it changes the circuit."
+    },
+    {
+      "id": "placement-wires",
+      "file": "Exercise/Spec/Placement.lean",
+      "decl": "placement_is_realised_in_the_wires",
+      "_why": "Ch.4 - every wire moves up by 3; the map is realised, not annotation."
+    },
+    {
+      "id": "place-refuses-prim",
+      "file": "Exercise/Spec/Placement.lean",
+      "decl": "place_refuses_a_prim",
+      "_why": "Ch.4 - the refusal, compiled."
+    },
+    {
+      "id": "placement-transport",
+      "file": "Exercise/Spec/Placement.lean",
+      "decl": "shift_placed_lowers_at_shifted_offset",
+      "_why": "Ch.4 - the transport: a placed body lowers at a shifted offset."
+    },
+    {
+      "id": "expand1-not-preserving",
+      "file": "FormalRV/Descent/CallInv.lean",
+      "decl": "expand1_not_applyNat_preserving",
+      "_why": "Ch.4 - elaboration CREATES meaning; preservation is false by design."
+    },
+    {
+      "id": "base-unitary",
+      "file": "FormalRV/Core/QuantumGate.lean",
+      "decl": "BaseUnitary",
+      "_why": "Ch.5 - the entire primitive gate set: two constructors."
+    },
+    {
+      "id": "ucom-ind",
+      "file": "FormalRV/Core/QuantumGate.lean",
+      "decl": "UCom",
+      "_why": "Ch.5 - the unitary IR, four constructors."
+    },
+    {
+      "id": "com-ind",
+      "file": "FormalRV/Core/QuantumGate.lean",
+      "decl": "Com",
+      "_why": "Ch.5 - the general IR: classical control is exactly `meas`."
+    },
+    {
+      "id": "welltyped",
+      "file": "FormalRV/Core/QuantumGate.lean",
+      "decl": "UCom.WellTyped",
+      "_why": "Ch.5 - indices and distinctness; nothing about gate content."
+    },
+    {
+      "id": "uc-eval",
+      "file": "FormalRV/Core/UnitarySem/UnitarySemantics.lean",
+      "decl": "uc_eval",
+      "_why": "Ch.5 - the matrix rail; seq composes right-to-left."
+    },
+    {
+      "id": "pad-u",
+      "file": "FormalRV/Core/UnitarySem/GateMatricesAndPadding.lean",
+      "decl": "pad_u",
+      "_why": "Ch.5 - what a wire index means, and the zero matrix off-device."
+    },
+    {
+      "id": "pad-ctrl",
+      "file": "FormalRV/Core/UnitarySem/GateMatricesAndPadding.lean",
+      "decl": "pad_ctrl",
+      "_why": "Ch.5 - two lines that refute their own docstring."
+    },
+    {
+      "id": "funbool-to-nat",
+      "file": "FormalRV/Core/QuantumLib.lean",
+      "decl": "funbool_to_nat",
+      "_why": "Ch.5 - the endianness question, settled by computation."
+    },
+    {
+      "id": "f-to-vec",
+      "file": "FormalRV/Core/QuantumLib.lean",
+      "decl": "f_to_vec",
+      "_why": "Ch.5 - basis states as vectors."
+    },
+    {
+      "id": "nd-eval",
+      "file": "FormalRV/Core/NDSem.lean",
+      "decl": "nd_eval",
+      "_why": "Ch.5 - possibility, not probability: five constructors, no renormalisation."
+    },
+    {
+      "id": "statevec",
+      "file": "FormalRV/Core/NDSem.lean",
+      "decl": "StateVec",
+      "_why": "Ch.5 - an UNNORMALISED column vector."
+    },
+    {
+      "id": "superoperator",
+      "file": "FormalRV/Core/DensitySem.lean",
+      "decl": "Superoperator",
+      "_why": "Ch.5 - the arrow enforces nothing: not linearity, not positivity."
+    },
+    {
+      "id": "c-eval",
+      "file": "FormalRV/Core/DensitySem.lean",
+      "decl": "c_eval",
+      "_why": "Ch.5 - the density rail the development actually rides."
+    },
+    {
+      "id": "c-eval-meas",
+      "file": "FormalRV/Core/DensitySem.lean",
+      "decl": "c_eval_meas",
+      "_why": "Ch.5 - measurement as a non-selective sum; the branch disjunction became a plus."
+    },
+    {
+      "id": "c-equiv",
+      "file": "FormalRV/Core/DensitySem.lean",
+      "decl": "c_equiv",
+      "_why": "Ch.5 - equivalence is literally equality of superoperators."
+    },
+    {
+      "id": "c-eval-zero",
+      "file": "FormalRV/Core/DensitySem.lean",
+      "decl": "c_eval_zero",
+      "_why": "Ch.5 - every program kills the zero matrix."
+    },
+    {
+      "id": "proj-def",
+      "file": "FormalRV/Core/UnitaryOps.lean",
+      "decl": "proj",
+      "_why": "Ch.5 - the measurement primitive both rails share."
+    },
+    {
+      "id": "meas-off-device",
+      "file": "FormalRV/Shor/ProgramAdapters/BaseComCPTP.lean",
+      "decl": "meas_off_device_breaks_completeness",
+      "_why": "Ch.5 - the tree's own counterexample to completeness."
+    },
+    {
+      "id": "com-ready",
+      "file": "FormalRV/Shor/Program/GateLangLower.lean",
+      "decl": "Circ.comReady",
+      "_why": "Ch.5 - the guard that does not work."
+    },
+    {
+      "id": "lower-ready",
+      "file": "FormalRV/Shor/ProgramAdapters/Semantics/BaseCom/CircBaseComBridge.lean",
+      "decl": "lowerReady",
+      "_why": "Ch.5 - the repaired guard: ctrl becomes a HEAD test."
+    },
+    {
+      "id": "ctrl-rz",
+      "file": "FormalRV/Shor/ProgramAdapters/Semantics/BaseCom/CircBaseComBridge.lean",
+      "decl": "ctrlRz",
+      "_why": "Ch.5 - three lines: a head test, not a recursion."
+    },
+    {
+      "id": "comready-not-sound",
+      "file": "FormalRV/Shor/ProgramAdapters/Semantics/BaseCom/CircBaseComBridge.lean",
+      "decl": "comReady_not_sound",
+      "_why": "Ch.5 - a defect recorded as a kernel-checked theorem, not a comment."
+    },
+    {
+      "id": "tobasecom-forrange",
+      "file": "FormalRV/Shor/ProgramAdapters/Semantics/BaseCom/CircBaseComBridge.lean",
+      "decl": "toBaseCom_forRange_fixed",
+      "_why": "Ch.5 - the loop rule at abstract trip count."
+    },
+    {
+      "id": "ucom-support",
+      "file": "FormalRV/Core/ControlCompile.lean",
+      "decl": "UCom.support",
+      "_why": "Ch.5 - freshness made decidable: wires as a List Nat."
+    },
+    {
+      "id": "control-fails",
+      "file": "FormalRV/Core/ControlCompile.lean",
+      "decl": "control_formula_fails_on_support_wire",
+      "_why": "Ch.5 - the compiled refutation of the projector decomposition."
+    },
+    {
+      "id": "com-control",
+      "file": "FormalRV/Core/ControlCompile.lean",
+      "decl": "Com.control?",
+      "_why": "Ch.5 - the freshness guard, per LEAF, with meas refused."
+    },
+    {
+      "id": "circ-denote",
+      "file": "FormalRV/Shor/Program/GateLang.lean",
+      "decl": "Circ.denote",
+      "_why": "Ch.5 - 17 arms; exactly five return the state unchanged."
+    },
+    {
+      "id": "runat-denote-agree",
+      "file": "FormalRV/Shor/ProgramAdapters/Semantics/Core/CircRunAtDenote.lean",
+      "decl": "RunAtDenoteAgree",
+      "_why": "Ch.5 - three conjuncts; the third is the one a first attempt forgets."
+    },
+    {
+      "id": "basis-defined",
+      "file": "FormalRV/Shor/Program/GateLang.lean",
+      "decl": "Circ.basisDefined",
+      "_why": "Ch.5 - refuses three; its catch-all ACCEPTS Rz."
+    },
+    {
+      "id": "basisdefined-vs-rz",
+      "file": "FormalRV/Shor/ProgramAdapters/Gidney2025/Program/DenoteErasureAudit.lean",
+      "decl": "basisDefined_does_not_protect_against_Rz",
+      "_why": "Ch.5 - the hole, in one theorem."
+    },
+    {
+      "id": "outcome-prob",
+      "file": "FormalRV/Shor/ProgramAdapters/Semantics/Measured/CircBornRail.lean",
+      "decl": "outcomeProb",
+      "_why": "Ch.5 - the Born read-off; note it takes a SINGLE wire."
+    },
+    {
+      "id": "ceval-meas-pureof",
+      "file": "FormalRV/Shor/ProgramAdapters/Semantics/Measured/CircMeasuredRailBridge.lean",
+      "decl": "c_eval_meas_pureOf",
+      "_why": "Ch.5 - on a basis state the sum collapses to one branch."
+    },
+    {
+      "id": "ff-wrong-wire",
+      "file": "FormalRV/Shor/ProgramAdapters/Semantics/BaseCom/CircBaseComFF.lean",
+      "decl": "toBaseCom_composite_reads_the_wrong_wire",
+      "_why": "Ch.5 - a machine-checked defect that the lowering has since outgrown."
+    },
+    {
+      "id": "tgate-count",
+      "file": "FormalRV/Core/GidneyAND.lean",
+      "decl": "tGateCount",
+      "_why": "Ch.5 - what a definition-not-a-constructor costs: Classical equality on reals, noncomputable."
+    },
+    {
+      "id": "hlayer",
+      "file": "FormalRV/Lang/Ex1_ParallelH.lean",
+      "decl": "hLayer",
+      "_why": "Ch.6 - the reference gadget: one forRange of Hadamards, identifiers abstract."
+    },
+    {
+      "id": "elab-hlayer",
+      "file": "FormalRV/Lang/Ex1_ParallelH.lean",
+      "decl": "elab_hLayer",
+      "_why": "Ch.6 - THE Layer-1 theorem. Type is Circ = Circ; no dim occurs."
+    },
+    {
+      "id": "elab-hlayer-capture",
+      "file": "FormalRV/Lang/Ex1_ParallelH.lean",
+      "decl": "elab_hLayer_capture",
+      "_why": "Ch.6 - the negative control that justifies the hne hypothesis."
+    },
+    {
+      "id": "hband-com",
+      "file": "FormalRV/Lang/Ex1_ParallelH.lean",
+      "decl": "hBandCom",
+      "_why": "Ch.6 - the pivot: a Nat -> BaseCom recursion naming no Circ."
+    },
+    {
+      "id": "hlayer-lowers",
+      "file": "FormalRV/Lang/Ex1_ParallelH.lean",
+      "decl": "hLayer_lowers",
+      "_why": "Ch.6 - Layer 1 composed with the SHIPPED lowering."
+    },
+    {
+      "id": "band-assign",
+      "file": "FormalRV/Lang/Ex1_ParallelH.lean",
+      "decl": "bandAssign",
+      "_why": "Ch.6 - Layer 2's target state, defined without mentioning Circ."
+    },
+    {
+      "id": "band-mat-zeros",
+      "file": "FormalRV/Lang/Ex1_ParallelH.lean",
+      "decl": "bandMat_on_zeros",
+      "_why": "Ch.6 - the only real quantum content in the file."
+    },
+    {
+      "id": "band-assign-inj",
+      "file": "FormalRV/Lang/Ex1_ParallelH.lean",
+      "decl": "f_to_vec_bandAssign_inj",
+      "_why": "Ch.6 - anti-collapse: the 2^n summands are DISTINCT."
+    },
+    {
+      "id": "hlayer-cspec",
+      "file": "FormalRV/Lang/Ex1_ParallelH.lean",
+      "decl": "hLayer_uniform_superposition",
+      "_why": "Ch.6 - THE C-spec: the one place a Circ and a state meet."
+    },
+    {
+      "id": "band-mat-oob",
+      "file": "FormalRV/Lang/Ex1_ParallelH.lean",
+      "decl": "bandMat_out_of_range",
+      "_why": "Ch.6 - attributable control for the hfit hypothesis."
+    },
+    {
+      "id": "defines",
+      "file": "FormalRV/Lang/Ex2_Adder.lean",
+      "decl": "Defines",
+      "_why": "Ch.6 - a hypothesis on formals and body ONLY, so a docstring edit cannot break it."
+    },
+    {
+      "id": "straight-line",
+      "file": "FormalRV/Shor/ProgramAdapters/Semantics/BaseCom/CircBaseComGateFragment.lean",
+      "decl": "straightLine",
+      "_why": "Ch.6 - the decidable fragment; note the wildcard refusal."
+    },
+    {
+      "id": "sl-all-loops",
+      "file": "FormalRV/Shor/ProgramAdapters/Semantics/BaseCom/CircBaseComGateFragment.lean",
+      "decl": "straightLine_accepts_all_three_loops",
+      "_why": "Ch.6 - refutes the file's own CORRECTED SCOPE header."
+    },
+    {
+      "id": "sl-collapses",
+      "file": "FormalRV/Shor/ProgramAdapters/Semantics/BaseCom/CircBaseComGateFragment.lean",
+      "decl": "straightLine_collapses",
+      "_why": "Ch.6 - the usable transport form; the witness is DERIVED, not assumed."
+    },
+    {
+      "id": "ceval-embedu-pureof",
+      "file": "FormalRV/Shor/ProgramAdapters/Semantics/Gate/CircTwoRailBridge.lean",
+      "decl": "c_eval_embedU_pureOf",
+      "_why": "Ch.6 - the one genuinely new step in the two-rail bridge."
+    },
+    {
+      "id": "sl-ceval-pureof",
+      "file": "FormalRV/Shor/ProgramAdapters/Semantics/Gate/CircTwoRailBridge.lean",
+      "decl": "straightLine_c_eval_pureOf",
+      "_why": "Ch.6 - the bridge; its hypothesis list is the teaching point."
+    },
+    {
+      "id": "and-cell",
+      "file": "FormalRV/Lang/ExG_NestedShape.lean",
+      "decl": "andCell",
+      "_why": "Ch.6 - borrow, spend, uncompute: three gates, four formals."
+    },
+    {
+      "id": "nested-wf",
+      "file": "FormalRV/Lang/ExG_NestedShape.lean",
+      "decl": "NestedWF",
+      "_why": "Ch.6 - the W bundle: ten conjuncts of disjointness and fitting."
+    },
+    {
+      "id": "nested-inhabited",
+      "file": "FormalRV/Lang/ExG_NestedShape.lean",
+      "decl": "nested_W_inhabited",
+      "_why": "Ch.6 - inhabitation: dim GROWS rather than being fixed."
+    },
+    {
+      "id": "nested-zero-trip",
+      "file": "FormalRV/Lang/ExG_NestedShape.lean",
+      "decl": "nested_N_zero_trip",
+      "_why": "Ch.6 - the zero-trip control, named rather than hoped."
+    },
+    {
+      "id": "nested-alias",
+      "file": "FormalRV/Lang/ExG_NestedShape.lean",
+      "decl": "nested_N_false_at_alias",
+      "_why": "Ch.6 - attribution: violate exactly one conjunct, no unitary realises it."
+    },
+    {
+      "id": "cell-alias-s-holds",
+      "file": "FormalRV/Lang/ExG_NestedShape.lean",
+      "decl": "cell_alias_S_holds",
+      "_why": "Ch.6 - four lines showing the defect is INVISIBLE to every value theorem."
+    },
+    {
+      "id": "elab-call-of-defines",
+      "file": "FormalRV/Lang/Ex2_Adder.lean",
+      "decl": "elab_call_of_Defines",
+      "_why": "Ch.6 - the rule at an ABSTRACT gadget name; the one call site the auto-param breaks."
+    },
+    {
+      "id": "iscuccaroenv",
+      "file": "FormalRV/Lang/Ex2_Adder.lean",
+      "decl": "IsCuccaroEnv",
+      "_why": "Ch.6 - five Defines clauses, one per gadget."
+    },
+    {
+      "id": "iscuccaro-witness",
+      "file": "FormalRV/Lang/Ex2_Adder.lean",
+      "decl": "isCuccaroEnv_cuccaroGadgets",
+      "_why": "Ch.6 - the inhabitation witness: without it IsCuccaroEnv could be empty."
+    },
+    {
+      "id": "depth-underestimates",
+      "file": "FormalRV/Lang/Ex2_Adder.lean",
+      "decl": "depth_underestimates_fuel_silently",
+      "_why": "Ch.6 - depth's answer is too small, and nothing reports it."
+    },
+    {
+      "id": "circ-mz",
+      "file": "FormalRV/Shor/Program/GateLang.lean",
+      "decl": "Circ.mz",
+      "_why": "Ch.7 - measure-and-reset, aliasing record to qubit."
+    },
+    {
+      "id": "circ-mzinto",
+      "file": "FormalRV/Shor/Program/GateLang.lean",
+      "decl": "Circ.mzInto",
+      "_why": "Ch.7 - measure INTO the record; the copy is gone."
+    },
+    {
+      "id": "reset-cell",
+      "file": "FormalRV/Shor/ProgramAdapters/Semantics/Measured/CircMeasuredRailBridge.lean",
+      "decl": "resetCell",
+      "_why": "Ch.7 - the single cell the measured column is built from."
+    },
+    {
+      "id": "mz-channel-pureof",
+      "file": "FormalRV/Shor/ProgramAdapters/Semantics/Measured/CircMeasuredRailBridge.lean",
+      "decl": "mz_channel_pureOf",
+      "_why": "Ch.7 - the Z-basis release at off = 0."
+    },
+    {
+      "id": "mz-label-differs",
+      "file": "FormalRV/Shor/ProgramAdapters/Semantics/Measured/CircMeasuredRailBridge.lean",
+      "decl": "mz_general_label_differs",
+      "_why": "Ch.7 - the forall-offset claim is genuinely false."
+    },
+    {
+      "id": "mzinto-channel",
+      "file": "FormalRV/Shor/ProgramAdapters/Semantics/Measured/CircMeasuredRailBridge.lean",
+      "decl": "mzInto_channel_pureOf",
+      "_why": "Ch.7 - the release at EVERY offset, and its two hypotheses."
+    },
+    {
+      "id": "mz-not-identity",
+      "file": "FormalRV/Shor/ProgramAdapters/Semantics/Measured/CircMeasuredRailBridge.lean",
+      "decl": "mz_not_identity",
+      "_why": "Ch.7 - measure-and-reset is not an uncompute."
+    },
+    {
+      "id": "reset-after-h",
+      "file": "FormalRV/Shor/ProgramAdapters/Semantics/Measured/CircMeasuredRailBridge.lean",
+      "decl": "resetCell_after_H_pureOf",
+      "_why": "Ch.7 - the X-basis release: two half-weight branches recombine."
+    },
+    {
+      "id": "dfrag",
+      "file": "FormalRV/Shor/ProgramAdapters/Semantics/Measured/CircMzFragment.lean",
+      "decl": "dFrag",
+      "_why": "Ch.7 - the diagonal fragment."
+    },
+    {
+      "id": "drev-refuses",
+      "file": "FormalRV/Shor/ProgramAdapters/Semantics/Measured/CircMzFragment.lean",
+      "decl": "dRev_refuses_measurement_and_feedforward",
+      "_why": "Ch.7 - the coherence boundary."
+    },
+    {
+      "id": "outer-of",
+      "file": "FormalRV/Shor/ProgramAdapters/Semantics/Pair/CircPairRail.lean",
+      "decl": "outerOf",
+      "_why": "Ch.7 - the pair rail: |f><g|, and why a pure-state law is not a channel law."
+    },
+    {
+      "id": "measure-pair",
+      "file": "FormalRV/Shor/ProgramAdapters/Semantics/Pair/CircPairRail.lean",
+      "decl": "measure_pair",
+      "_why": "Ch.7 - measurement kills exactly the disagreeing coherence."
+    },
+    {
+      "id": "cif-kills",
+      "file": "FormalRV/Shor/ProgramAdapters/Semantics/Pair/CircPairRail.lean",
+      "decl": "cif_kills_disagreeing_guards",
+      "_why": "Ch.7 - feed-forward decoherence, as a theorem."
+    },
+    {
+      "id": "uncompute-spec",
+      "file": "FormalRV/Lang/ExC_MeasCif.lean",
+      "decl": "UncomputeSpec",
+      "_why": "Ch.7 - the compute stage characterised by ONE equation; f is never named."
+    },
+    {
+      "id": "uncompute-channel",
+      "file": "FormalRV/Lang/ExC_MeasCif.lean",
+      "decl": "uncompute_channel",
+      "_why": "Ch.7 - the identity channel: no partial trace, no branch relation."
+    },
+    {
+      "id": "branch0-op",
+      "file": "FormalRV/Lang/ExC_MeasCif.lean",
+      "decl": "branch0_op",
+      "_why": "Ch.7 - both outcomes carry the SAME operator; nothing to case-split on."
+    },
+    {
+      "id": "band-spec",
+      "file": "FormalRV/Lang/ExC_MeasCif.lean",
+      "decl": "bandSpec",
+      "_why": "Ch.7 - the bundle INHABITED at every width."
+    },
+    {
+      "id": "naive-s-fails",
+      "file": "FormalRV/Lang/ExC_MeasCif.lean",
+      "decl": "naive_S_fails",
+      "_why": "Ch.7 - the forall-width refutation of the naive cell."
+    },
+    {
+      "id": "uncompute-cheaper",
+      "file": "FormalRV/Lang/ExC_MeasCif.lean",
+      "decl": "uncompute_cheaper_than_reverse",
+      "_why": "Ch.7 - two equalities, not an inequality."
+    },
+    {
+      "id": "defer-mz",
+      "file": "FormalRV/Lang/Ex3_MeasUncompute.lean",
+      "decl": "deferMz",
+      "_why": "Ch.7 - deferral as a SYNTACTIC move."
+    },
+    {
+      "id": "move-theorem",
+      "file": "FormalRV/Lang/Ex3_MeasUncompute.lean",
+      "decl": "move_theorem",
+      "_why": "Ch.7 - deferral converts measurement into ENTANGLEMENT."
+    },
+    {
+      "id": "naive-branches",
+      "file": "FormalRV/Lang/Ex3_MeasUncompute.lean",
+      "decl": "naive_every_branch_projects_the_data",
+      "_why": "Ch.7 - the naive cell measures the DATA on every branch."
+    },
+    {
+      "id": "writewires-misses",
+      "file": "FormalRV/Lang/Ex3_MeasUncompute.lean",
+      "decl": "writeWires_misses_the_phase_fixup",
+      "_why": "Ch.7 - a defect pinned by a PASSING rfl."
+    },
+    {
+      "id": "tobasecom-mz-stale",
+      "file": "FormalRV/Lang/Ex3_MeasUncompute.lean",
+      "decl": "toBaseCom_mz",
+      "_why": "Ch.7 - a bridge the lowering outgrew; does not build."
+    },
+    {
+      "id": "gadget-spec",
+      "file": "Exercise/Spec/Norm.lean",
+      "decl": "GadgetSpec",
+      "_why": "Ch.8 - the norm as a TYPE: a missing line is a type error."
+    },
+    {
+      "id": "spec-s-on-circuit",
+      "file": "Exercise/Spec/Norm.lean",
+      "decl": "GadgetSpec.S_on_the_circuit",
+      "_why": "Ch.8 - proved once from an arbitrary record; no restatement, no drift."
+    },
+    {
+      "id": "probe-spec",
+      "file": "Exercise/Spec/Norm.lean",
+      "decl": "probeSpec",
+      "_why": "Ch.8 - the bar admits a real gadget."
+    },
+    {
+      "id": "probe-guards-real",
+      "file": "Exercise/Spec/Norm.lean",
+      "decl": "probeSpec_guards_are_real",
+      "_why": "Ch.8 - four rfls showing the anti-vacuity fields bite."
+    },
+    {
+      "id": "cost-not-total",
+      "file": "Exercise/Spec/Norm.lean",
+      "decl": "cost_is_total_on_lowerable",
+      "_why": "Ch.8 - the two paths are independent, probed and refuted."
+    },
+    {
+      "id": "dj-w",
+      "file": "Exercise/Spec/DJ.lean",
+      "decl": "dj_W",
+      "_why": "Ch.8 - five clauses, each annotated with the degeneracy it excludes."
+    },
+    {
+      "id": "dj-w-satisfiable",
+      "file": "Exercise/Spec/DJ.lean",
+      "decl": "dj_W_is_satisfiable",
+      "_why": "Ch.8 - the positive control on W."
+    },
+    {
+      "id": "dj-w-violated",
+      "file": "Exercise/Spec/DJ.lean",
+      "decl": "djEnvOverflow_violates_exactly_W5",
+      "_why": "Ch.8 - the attributable negative control."
+    },
+    {
+      "id": "dj-s",
+      "file": "Exercise/Spec/DJ.lean",
+      "decl": "dj_S",
+      "_why": "Ch.8 - the right-hand side branches on the secret."
+    },
+    {
+      "id": "dj-a",
+      "file": "Exercise/Spec/DJ.lean",
+      "decl": "dj_A",
+      "_why": "Ch.8 - three clauses, including one that makes the honesty refutable."
+    },
+    {
+      "id": "dj-n-moves",
+      "file": "Exercise/Spec/DJ.lean",
+      "decl": "dj_N_moves",
+      "_why": "Ch.8 - N as a GUARD on S, not an instance of it."
+    },
+    {
+      "id": "loopslive-vacuous",
+      "file": "Exercise/Spec/DJ.lean",
+      "decl": "loopsLive_is_vacuous_on_the_elaborated_term",
+      "_why": "Ch.8 - the record's own anti-vacuity field, vacuous."
+    }
+  ]
+}

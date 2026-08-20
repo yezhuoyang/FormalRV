@@ -1,0 +1,411 @@
+\chapter{Measurement, Feed-Forward and Uncomputation}
+\label{ch:measurement}
+
+\begin{tcolorbox}[breakable,enhanced,colback=black!2,colframe=black!25,boxrule=0.4pt,arc=1pt,
+  left=8pt,right=6pt,top=5pt,bottom=5pt,fonttitle=\sffamily\bfseries\small,
+  coltitle=black!70,colbacktitle=black!5,title={WHAT THIS CHAPTER TEACHES}]
+\begin{itemize}[leftmargin=1.2em,itemsep=2pt]
+  \item Say what a \emph{record} is on each rail, and why the answer differs.
+  \item Distinguish a Z-basis measure-and-reset from an X-basis measured release, and locate the
+        asymmetry precisely --- it is not where most readers expect.
+  \item Prove a measurement-based uncomputation is the \emph{identity channel}, with no partial
+        trace and no branch relation, and know the three facts that make that possible.
+  \item Prove the naive uncomputation measures the data on every reachable branch.
+  \item Read deferred measurement as a syntactic move, and state honestly what it does not prove.
+  \item Use the pair rail to say something a pure-state law cannot, and find where it stops.
+\end{itemize}
+\end{tcolorbox}
+
+Gidney's measured uncomputation is the trick both papers of Part II are built on: an ancilla is
+released by \emph{measuring} it rather than by re-running its computation backwards, which spends
+measurements instead of Toffolis. This chapter is about how that is expressed, and proved, here.
+
+\begin{pitfall}[status of the two exercise files]
+Two files this chapter draws on do not currently build, and the chapter says so where it matters.
+\file{Ex3\_MeasUncompute.lean} fails at two theorems; \file{ExC\_MeasCif.lean} is never attempted,
+because it imports the first. One change to the lowering caused both, diagnosed in
+\S\ref{sec:bridges}.
+
+Everything quoted from the three \emph{measured-rail} modules --- which carry the substance --- was
+confirmed by forcing a real re-elaboration rather than trusting a cached build: $36$, $102$ and
+$52$ accepted declarations, none rejected. \Cref{ch:vacuity} explains why that distinction is not
+pedantry.
+\end{pitfall}
+
+\section{One constructor, two indices, and no else-arm}
+
+Measurement in \Circ{} is a single constructor \li{measure (q c : GExpr)} --- naming the qubit
+\emph{and} the classical slot --- together with a one-armed conditional \li{cif (c : GExpr) (body)}.
+There is no \li{reset}, no \li{discard}, no primitive release. Every release in the tree is a
+\emph{definition} over those two.
+
+The missing else-arm has a long reach. The language's only two-way branch is \li{ite}, which tests
+a compile-time predicate over parameters and is resolved during elaboration
+(\Cref{ch:elaboration}). So a measurement outcome can only \emph{add a correction}; it can never
+select between two different computations. That restriction is what makes deferral available for
+\emph{every} measure-and-conditional pair in this language rather than for a few hand-checked
+gadgets --- \S\ref{sec:defer}.
+
+\subsection{What a record is depends on the rail}
+
+\Cref{ch:semantics} noted that \Com{} has no classical store. That forces the rails apart:
+
+\begin{center}
+\begin{tabular}{@{}lp{0.60\textwidth}@{}}
+\toprule
+rail & what \li{measure q c} does \\
+\midrule
+\li{runAt} & \emph{assigns}: slot \li{c} of the classical array receives qubit \li{off+q}. The
+             qubit is untouched. \\
+\lowerop{} & \emph{flips a wire}: \li{Com.meas (off+q) (Com.embedU (X c)) Com.cskip}. On outcome
+             $1$, wire \li{c} is flipped. \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent
+The density rail computes $\mathit{rec} \mathrel{\oplus}= \mathit{outcome}$, not
+$\mathit{rec} := \mathit{outcome}$, because a flip is the only thing a unitary can do. Two
+contracts follow, and they are obligations rather than conventions: \textbf{records start at
+$\ket{0}$}, and \textbf{a slot is written at most once}. Violate either and the two rails disagree
+about your program.
+
+Note also, from the other direction, what \Cref{ch:semantics} established: neither rail shifts the
+record index by \li{embed}'s offset. Records are absolute; qubits are relative.
+
+\section{Two releases, and where they actually differ}
+
+\leansnip[measure-and-reset]{circ-mz}
+
+\noindent
+\li{Circ.mz q} aliases the record to the qubit itself. At offset $0$ that has a tidy consequence:
+the first node is \emph{already} the reset, because the lowering's measurement writes wire \li{q};
+the trailing conditional then reads a wire the reset drove to $0$, and skips.
+
+\leansnip[the cell the measured column is built from]{reset-cell}
+\leansnip[the Z-basis release]{mz-channel-pureof}
+
+\noindent
+Exact, and pure: the label is updated at one wire. And it is emphatically not an uncomputation.
+
+\leansnip[measure-and-reset is not the identity]{mz-not-identity}
+
+\begin{pitfall}[a theorem about labels is not a theorem about channels]
+Read that statement precisely. It says two \emph{labels} differ --- a fact about
+$\NN \to \mathsf{Bool}$, not directly about channels. The lemma that lifts label disequality to
+state disequality exists elsewhere in the tree and is not cited here. The conclusion is right; the
+chain is one link shorter than the name suggests.
+\end{pitfall}
+
+\subsection{The offset matters more than it looks}
+
+At non-zero offset \li{mz} is a \emph{different circuit}: the qubit is \li{off+q}, the record slot
+is \li{q}, and those are two distinct wires. An exact pure image still survives at every offset,
+because a Z-basis outcome on a basis state is deterministic. But the naive $\forall$-offset reading
+is false, and the tree proves it rather than warning about it:
+
+\leansnip[the forall-offset claim, refuted]{mz-label-differs}
+
+\subsection{The X-basis release}
+
+The paper's release puts a Hadamard first. Here is the computation:
+
+\leansnip[split, feed back, recombine]{reset-after-h}
+
+\noindent
+\Had{} splits $\ketbra{f}{f}$ into two half-weight branches; the outcome is fed straight back as an
+\XG{}; both branches land at $q = 0$; and $|a|^2 + |b|^2 = 1$ recombines them into a pure state. So
+on a basis state at offset $0$, \textbf{neither release destroys purity}.
+
+That is worth pausing on, because the usual informal story --- Z-basis measurement safe, X-basis
+measurement where the coherence goes --- puts the asymmetry in the wrong place. The real difference
+is:
+
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Z-basis outcome & a \emph{function of the input} \\
+X-basis outcome & \emph{uniformly random} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent
+So \emph{keeping} an X-basis outcome in a distinct slot leaves a genuine half-and-half mixture ---
+which is exactly why no pure-to-pure statement of the X-basis cell survives at non-zero offset
+while the Z-basis one does. The coherence is not destroyed by the measurement. It is destroyed by
+\emph{remembering the answer}.
+
+\begin{speccheck}[at pair strength the two cells are identical]
+Both release cells act on $\ketbra{f}{g}$ by the same rule: a factor of $1$ if $f$ and $g$ agree on
+the released wire, $0$ if they disagree, times the pair with that wire cleared. Each dephases
+\emph{exactly} the wire it released and carries every other coherence through untouched. That is
+the statement a designer actually needs, and \S\ref{sec:pair} is how it becomes provable.
+\end{speccheck}
+
+\subsection{Why the record form changed}
+
+\leansnip[measure into the record]{circ-mzinto}
+
+\noindent
+The older form measured the qubit into \emph{itself} and then copied the outcome to a durable wire
+with a \CX{} --- necessary only because the outcome had landed on a qubit about to be reset. Once
+the lowering honoured \li{measure}'s second index, the copy became redundant. Deleting it bought
+one Clifford per release, removed a degeneracy at record index $0$ where the copy emitted a
+self-controlled \CX{}, and gave a release theorem that holds at \emph{every} offset:
+
+\leansnip[the release at every offset]{mzinto-channel}
+
+\noindent
+with two hypotheses that are exactly the contracts of \S1.1: the record is a different wire, and it
+starts clear.
+
+\section{Uncomputation characterised by one equation}
+
+Now the substance. The paper cell computes $f$ of the data into an ancilla, rotates the ancilla
+with \Had{}, measures it, and conditional on outcome $1$ applies a phase repair to the \emph{data}
+and flips the ancilla back.
+
+The temptation is to specify this by naming $f$ and the compute circuit. The development does
+something better:
+
+\leansnip[the compute stage, in one equation]{uncompute-spec}
+
+\noindent
+Three matrices and five properties. The single equation labelled \li{compute} carries the whole
+compute stage --- read it as ``from a clean ancilla, $V$ writes $f$ there'' --- with \li{E0} and
+\li{E1} the projectors onto $f = 0$ and $f = 1$. \textbf{$f$ is never named}, and nothing in the
+bundle knows how many data wires there are. That is why every theorem below holds at free width.
+
+An unnamed function and a free width is precisely the shape that could be vacuous, so:
+
+\leansnip[the bundle, inhabited at every width]{band-spec}
+
+\subsection{The identity channel}
+
+\leansnip[no partial trace, no branch relation]{uncompute-channel}
+
+\noindent
+Three facts make that possible, and each is a technique worth keeping.
+
+\paragraph{Both outcomes carry the same operator.}
+\leansnip[why there is nothing to case-split on]{branch0-op}
+The outcome is random; the \emph{action} is not. Once both branches are the same operator, the
+usual case analysis on the measurement result disappears --- there is no case.
+
+\paragraph{The semantics already sums.} \Cref{ch:semantics} showed \evalop{}'s measurement arm
+summing over outcomes. The record is therefore marginalised \emph{inside the semantics}, and no
+partial trace is needed at the specification level.
+
+\paragraph{The weights are exactly right.} The branch coefficient squares to $1/2$, so the two
+branches sum to precisely $1$ with nothing left over.
+
+The ancilla is never traced out. It is returned to $\ket{0}$ and stays in the same space, which is
+what a caller needs --- the next gadget wants that wire.
+
+\subsection{What the naive cell does instead}
+
+\leansnip[every reachable branch]{naive-branches}
+
+\noindent
+Enumerate the derivations and every reachable output is a \emph{projection of the data}: the
+``uncomputation'' performed a computational-basis measurement of the register it was meant to
+protect. The abstract form is better still, because it needs almost nothing:
+
+\leansnip[the forall-width refutation]{naive-s-fails}
+
+\noindent
+If the two outcomes agreed on every clean input, then every clean input is zero. The proof uses
+only the involution property from the bundle --- an involution cannot annihilate a non-zero vector.
+No width, no $f$, no circuit.
+
+\section{Deferred measurement is a syntactic move}
+\label{sec:defer}
+
+\leansnip[deferral, as two CNOTs]{defer-mz}
+
+\noindent
+Deferral replaces a measurement with a pair of \CX{}s into a fresh wire. Every classifier ---
+classical-freedom, reversibility, basis-definedness, lowering-readiness --- becomes \li{rfl}, and
+the composite gadget's classical-freedom is \li{rfl} \emph{at abstract width}, because the
+classifier recurses into a loop body without unrolling it.
+
+What that buys is \emph{unitarity}, not classicality: the deferred gadget still fails
+basis-definedness, because \Had{} is outside the basis fragment.
+
+\begin{pitfall}[what deferral does not prove]
+Converting the circuit is not the deferred-measurement \emph{principle}. That the deferred and
+measured circuits agree cannot be stated in this development without a partial trace, and the file
+says so in its own scope note rather than leaving you to assume it.
+
+The move theorem shows what actually happens:
+\leansnip[deferral makes entanglement]{move-theorem}
+$\ket{v}_y\ket{0}_z \mapsto \ket{0}_y\ket{v}_z$: the value is \emph{copied}, not destroyed. That is
+simultaneously the one-line refutation of the naive cell and the reason deferral needs a trace
+before it can be reconciled with measurement.
+\end{pitfall}
+
+\section{The pair rail, and where it stops}
+\label{sec:pair}
+
+Everything so far has been about basis states, and \Cref{ch:vacuity} insists that is not enough. A
+law of the form $\evalop\,C\,\ketbra{f}{f} = \ketbra{\sigma f}{\sigma f}$ does not determine the
+channel: two different channels can agree on every basis state and differ on a superposition ---
+which, for an algorithm made of interference, is the only case that matters.
+
+The escape is to state the law on \emph{pairs}.
+
+\leansnip[the pair rail]{outer-of}
+\leansnip[measurement kills exactly the disagreeing coherence]{measure-pair}
+
+\noindent
+Coefficient $1$ where $f$ and $g$ agree on the measured wire, $0$ where they disagree. That is
+decoherence written as an equation, and feed-forward gets the same treatment:
+
+\leansnip[feed-forward decoherence, as a theorem]{cif-kills}
+
+\begin{vacuity}[a separation that is one lemma short]
+It is tempting to say the pair rail immediately \emph{separates} the channels that a basis-state
+law cannot distinguish. Check the ingredients. To conclude that two channels differ at
+$\ketbra{f}{g}$ you also need that pair to be non-zero for $f \neq g$ --- and that fact is not
+stated in the file. What exists is the \emph{diagonal} case, $\ketbra{f}{f} \neq 0$.
+
+The off-diagonal statement is surely true and probably easy. That is not the point. A separation
+argument has two premises, the file supplies one, and anyone quoting ``the pair rail separates
+them'' is quoting a conclusion whose second premise nobody has written down. Assemble the argument
+before citing it.
+\end{vacuity}
+
+\noindent
+The boundary is stated too:
+
+\leansnip[the coherence boundary]{drev-refuses}
+
+\noindent
+All three release cells, and every feed-forward conditional, sit \emph{outside} the
+conjugation-form fragment. So ``this column is diagonal'' is a claim about measurement nodes, not
+about the whole program.
+
+\section{The cost argument, and a bridge that broke}
+\label{sec:bridges}
+
+The reason for all of this is a resource claim: releasing by measurement is cheaper than releasing
+by re-running the computation backwards.
+
+\leansnip[two equalities, not an inequality]{uncompute-cheaper}
+
+\noindent
+Note the shape. It does not prove an inequality --- it proves two \emph{equalities}: the measured
+release costs the compute stage's Toffolis, the reversed release costs twice that, and the measured
+one spends one extra measurement. Equalities are stronger, and they are what a resource model can
+consume; an inequality would have hidden which side was being bounded.
+
+\begin{vacuity}[a defect pinned by a passing test that succeeds]
+\leansnip[the phase fixup writes nothing]{writewires-misses}
+The wire-writing traversal is phase-blind --- rotations fall into its catch-all. So the phase
+repair, which is the \emph{entire content} of the measured uncomputation's correction, is reported
+as writing no wires at all. Any connectivity or interference check built on that traversal is
+unsound for exactly the gadget this chapter is about.
+
+Notice how it is recorded: as a theorem that \emph{passes}. The \li{rfl} confirms the traversal
+really does return the wrong answer. That is the right way to pin a defect you are not yet ready to
+fix, and it is the same discipline as \Cref{ch:semantics}'s unsound guard.
+\end{vacuity}
+
+\subsection{Why two files in this chapter do not build}
+
+\leansnip[a bridge the lowering outgrew]{tobasecom-mz-stale}
+
+\noindent
+That theorem asserts the lowered measurement's branch is \li{Com.cskip}. \Cref{ch:semantics}
+recorded what the lowering emits now: \li{Com.embedU (BaseUCom.X ...)}, because the record is
+written. Different constructors, so the \li{rfl} fails --- ``not a definitional equality''. Its
+neighbour asserts the conditional's guard index is \li{off + c} where the lowering now emits bare
+\li{c}; the build reports the residual goal, and it is literally \li{off = 0}.
+
+This is the \emph{same} change that \Cref{ch:semantics} showed had silently invalidated a defect
+theorem in a third module. One edit to a lowering, three consumers, three different symptoms:
+
+\begin{center}
+\begin{tabular}{@{}lp{0.54\textwidth}@{}}
+\toprule
+symptom & how you would notice \\
+\midrule
+false, but still reports green & only by re-elaborating: the receipts were cache replays \\
+hard error                     & a build --- but the failure \emph{deleted} the artefact \\
+never attempted                & silence; its stale artefact is older than its own source \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent
+The lesson is the one \Cref{ch:proving} drew from the adder. A lowering is an \emph{interface}, and
+its consumers include every theorem that quotes the shape of its output. These repairs are small
+--- the theorems want restating, not re-proving --- but they have to be found first, and only one
+of the three symptoms is visible from a build.
+
+\begin{inthetree}[sources this chapter is written from]
+\begin{itemize}[leftmargin=1.2em,itemsep=1pt]
+  \item \file{FormalRV/Shor/Program/GateLang.lean} --- \id{Circ.measure}, \id{Circ.mz},
+        \id{Circ.mzInto}, \id{Circ.runAt}; \file{GateLangLower.lean} for the two arms that changed.
+  \item \file{.../Semantics/Measured/CircMeasuredRailBridge.lean} --- the release theorems.
+        Re-elaborated: 36 accepted, 0 rejected.
+  \item \file{.../Semantics/Measured/CircMzFragment.lean} --- the diagonal fragment and the
+        coherence boundary. Re-elaborated: 102 accepted, 0 rejected.
+  \item \file{.../Semantics/Pair/CircPairRail.lean} --- the pair rail. Re-elaborated: 52 accepted,
+        0 rejected.
+  \item \file{FormalRV/Lang/ExC\_MeasCif.lean} --- \id{UncomputeSpec}, the identity channel, the
+        width-free refutation, the cost obligation. \textbf{Not built}: it imports the file below.
+  \item \file{FormalRV/Lang/Ex3\_MeasUncompute.lean} --- deferral, the naive cell, the phase-fixup
+        defect. \textbf{Fails to build} at two theorems; see \S\ref{sec:bridges}.
+\end{itemize}
+\end{inthetree}
+
+\section*{Exercises}
+\addcontentsline{toc}{section}{Exercises}
+
+\begin{exercise}[\diffA]
+Show that the naive uncomputation --- a measure-and-reset on an ancilla still holding a function of
+the data --- is wrong, and characterise exactly how: describe every reachable output.
+\end{exercise}
+
+\begin{exercise}[\diffB]
+Prove that measurement-based uncomputation of a parity ancilla is the identity channel, at every
+data-band width, without taking a partial trace and without invoking a branch relation. Hint:
+characterise the compute stage by one equation.
+\end{exercise}
+
+\begin{exercise}[\diffB]
+On the pair rail, compute the action of a measurement on $\ketbra{f}{g}$ in the three cases
+$f\,n = g\,n = \mathsf{true}$, $f\,n = g\,n = \mathsf{false}$, and $f\,n \neq g\,n$. What physical
+phenomenon is the third case?
+\end{exercise}
+
+\begin{exercise}[\diffB]
+Supply the missing premise of \S\ref{sec:pair}: prove $\ketbra{f}{g} \neq 0$ for $f \neq g$, then
+complete the separation argument the chapter declines to quote.
+\end{exercise}
+
+\begin{exercise}[\diffB]
+Write a specification clause for a released ancilla that a Z-basis measure-and-reset satisfies and
+that an X-basis release also satisfies; then a second clause that separates them. Which of the two
+could you ever detect with a computational-basis test suite?
+\end{exercise}
+
+\begin{exercise}[\diffA]
+The wire-writing traversal is phase-blind. Show that the phase fixup is therefore reported as
+writing nothing, and say which connectivity checks are thereby unsound.
+\end{exercise}
+
+\begin{exercise}[\diffA]
+Quantify the trade: uncomputing by measurement costs the compute stage's Toffolis plus nothing,
+while re-running costs twice. State the obligation $\forall$ compute stage, $\forall$ equal-cost
+reversal, $\forall$ width, and explain why quantifying over \emph{any} equal-cost reversal is
+stronger than naming the structural reverse.
+\end{exercise}
+
+\begin{exercise}[\diffB]
+Repair the two broken bridges of \S\ref{sec:bridges} against the current lowering. Both want
+restating rather than re-proving. Then say which of the two was over-specified in the first place,
+and how it could have been written so that this change would never have touched it.
+\end{exercise}

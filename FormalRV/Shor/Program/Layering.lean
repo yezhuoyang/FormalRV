@@ -63,6 +63,46 @@ So the walk emits EVERY costable operation with a `isToff` flag.  Cliffords occu
 paper neglects their time — main.tex:760) but they PROPAGATE ready-times, which is exactly the
 "free but not instantaneous-in-causal-order" treatment their own model implies. -/
 
+/-- **The supports one control-compiled operation contributes**, one entry per emitted BLOCK.
+
+    `p = (r, x)` is `GateLang.ctrlBlocks`' census: `x` `CCX` trees (each a Toffoli, tagged `true`,
+    each occupying a layer) and `r` `controlled_R` blocks (Clifford+rotation, tagged `false`,
+    occupying no layer but propagating ready-times).  `countP (·.1)` of this list is `x`, which is
+    exactly `(GateLang.blocksCost p).toff` — that equation is what keeps
+    `Exercise.Spec.Grover.opSupports_countP_eq_costN_toff` true after the widening.
+
+    ⚠ **THE DECLARED COARSENESS.**  Every emitted block is given the SAME support `s` (target
+    wires ∪ controls ∪ classical deps).  The real `CCX` tree touches only three of those wires and
+    the real `controlled_R` only two, so the schedule this produces SERIALISES blocks that a
+    wire-exact model would let share a layer.  That is the conservative direction for a depth
+    claim, and it is the same granularity the walk already used for a single `CCX`. -/
+def blockSupports (s : List Nat) (p : Nat × Nat) : List (Bool × List Nat) :=
+  List.replicate p.2 (true, s) ++ List.replicate p.1 (false, s)
+
+/-- ★★ **THE BRIDGE THAT KEEPS THE THREE WALKS PAIRED.**  The tagged-operation count of a block
+    census IS its `Cost.toff`.  Every new arm of `opSupports` is a `blockSupports` of exactly the
+    `ctrlBlocks` census its `costN?` twin prices, so this single lemma discharges all five of the
+    widened cases of `Exercise.Spec.Grover.opSupports_countP_eq_costN_toff`. -/
+@[simp] theorem countP_blockSupports (s : List Nat) (p : Nat × Nat) :
+    (blockSupports s p).countP (fun q => q.1) = (blocksCost p).toff := by
+  obtain ⟨r, x⟩ := p
+  simp [blockSupports, blocksCost, List.countP_append, List.countP_replicate]
+
+/-- The `k = 0` instance: a single Toffoli, which is what the walk emitted before the widening at
+    `CCX`-at-0 / `CX`-at-1 / `X`-at-2.  `rfl`, so those three arms are unchanged by definition. -/
+theorem blockSupports_one_toffoli (s : List Nat) :
+    blockSupports s (ctrlBlocks 0 (0, 1)) = [(true, s)] := rfl
+
+/-- **EVERY BLOCK CARRIES THE SAME SUPPORT.**  The coarseness declared in `blockSupports`'
+    docstring, as the lemma downstream wire-provenance proofs need: a control-compiled leaf
+    contributes many operations but no new wires. -/
+theorem mem_blockSupports_snd {s : List Nat} {p : Nat × Nat} {e : Bool × List Nat}
+    (h : e ∈ blockSupports s p) : e.2 = s := by
+  obtain ⟨r, x⟩ := p
+  rcases List.mem_append.mp h with h' | h'
+  · rw [List.eq_of_mem_replicate h']
+  · rw [List.eq_of_mem_replicate h']
+
 /-- **The operation supports of a circuit**, in program order, each tagged `true` if this
     repository's cost model charges it as a Toffoli.
 
@@ -70,35 +110,67 @@ paper neglects their time — main.tex:760) but they PROPAGATE ready-times, whic
     quantum controls, which raise the gate class; `deps` collects classical-feedback wires, which
     create a dependency without raising the class.  Both appear in every support.
 
-    An operation is a Toffoli exactly when the total control count reaches two — `CCX` at zero
-    controls, `CX` at one, `X` at two — which is what `xCtrlCost` charges `toff := 1`.
+    `none` in exactly the positions `Circ.costN?` gives `none`, and that is a THEOREM
+    (`Exercise.Spec.Grover.opSupports_isSome_iff_costN_isSome`), not a comment.
 
-    `none` in exactly the positions `Circ.costN?` gives `none`. -/
+    ⚠⚠ **2026-08-20 — WIDENED IN LOCKSTEP WITH THE TWO COST WALKS.**  This walk used to refuse
+    every control depth past `Gate`'s three-gate ceiling (`.X` at 3+, `.CX` at 2+, `.CCX` at 1+),
+    plus `.H` under any control and `.Rz` under two.  `Circ.toBaseCom` lowers all of those — it
+    controls each `embedU` LEAF via `BaseUCom.control` — so `GateLang` §9a gave them prices, and
+    leaving this walk narrow would have REFUTED `opSupports_countP_eq_costN_toff` at
+    `ctrl w (CCX a b c)` (`none` here against `some 6` there).  This is the same lockstep the
+    2026-08-17 `.inv` widening required; the precedent is recorded at §19 of `Grover.lean`.
+
+    ★ THE OLD VALUES SURVIVE UNCHANGED at every depth the old walk accepted, because
+    `blockSupports s (ctrlBlocks 0 (0,1))` is DEFINITIONALLY `[(true, s)]` — the single tagged
+    Toffoli the walk used to emit for `CCX`-at-0 / `CX`-at-1 / `X`-at-2 is the `k = 0` instance of
+    the block recursion, not a case that was replaced.
+
+    ⚠ Consequence to be aware of when reading depth numbers: `supportsOf` is `(opSupports …).getD
+    []`, so on a program containing a controlled Toffoli this walk used to return `[]` and every
+    depth/width claim about it was the vacuous `0`.  Those programs now get a REAL depth.  Numbers
+    move only where they were previously refusal-satisfiable. -/
 def opSupports (env : VarEnv) (aenv : ArrEnv) (off : Nat) (ctrls deps : List Nat) :
     Circ → Option (List (Bool × List Nat))
   | .skip        => some []
+  -- ⚠⚠ **EVERY ARM THE OLD WALK ACCEPTED IS WRITTEN OUT VERBATIM, NOT ROUTED THROUGH
+  -- `blockSupports`.**  The `blockSupports` form is DEFINITIONALLY equal at those depths
+  -- (`blockSupports_one_toffoli`), but it is not `simp`-transparent, and ~15 shipped proofs in
+  -- `Exercise/Spec/{Grover,MeasAdder}Depth.lean` close their supports goals with `simp; rfl`.
+  -- Keeping the accepted domain textually identical is what makes "no existing supports list
+  -- moved" checkable by reading rather than by trusting a `rfl`.
   | .X q         =>
       let s := (off + q.eval env aenv) :: (ctrls ++ deps)
       match ctrls.length with
       | 0 | 1 => some [(false, s)]
       | 2     => some [(true, s)]
-      | _     => none
+      | n + 3 => some (blockSupports s (ctrlBlocks (n + 1) (0, 1)))
   | .CX a b      =>
       let s := (off + a.eval env aenv) :: (off + b.eval env aenv) :: (ctrls ++ deps)
       match ctrls.length with
-      | 0 => some [(false, s)]
-      | 1 => some [(true, s)]
-      | _ => none
+      | 0     => some [(false, s)]
+      | 1     => some [(true, s)]
+      | n + 2 => some (blockSupports s (ctrlBlocks (n + 1) (0, 1)))
   | .CCX a b c   =>
       let s := (off + a.eval env aenv) :: (off + b.eval env aenv) :: (off + c.eval env aenv)
                  :: (ctrls ++ deps)
       match ctrls.length with
-      | 0 => some [(true, s)]
-      | _ => none
+      | 0     => some [(true, s)]
+      | n + 1 => some (blockSupports s (ctrlBlocks (n + 1) (0, 1)))
   | .H q         =>
-      if ctrls.isEmpty then some [(false, (off + q.eval env aenv) :: deps)] else none
+      match ctrls.length with
+      | 0     => some [(false, (off + q.eval env aenv) :: deps)]
+      -- ONE `controlled_R` block: Clifford + rotations, no Toffoli layer, but the control wire
+      -- is now in the support and therefore in the schedule.
+      | 1     => some [(false, (off + q.eval env aenv) :: (ctrls ++ deps))]
+      | n + 2 =>
+          some (blockSupports ((off + q.eval env aenv) :: (ctrls ++ deps))
+                  (ctrlBlocks (n + 1) (1, 0)))
   | .Rz q _      =>
-      if ctrls.length ≤ 1 then some [(false, (off + q.eval env aenv) :: (ctrls ++ deps))] else none
+      match ctrls.length with
+      | 0 | 1 => some [(false, (off + q.eval env aenv) :: (ctrls ++ deps))]
+      | n + 2 =>
+          some (blockSupports ((off + q.eval env aenv) :: (ctrls ++ deps)) (ctrlBlocks n (3, 2)))
   | .measure q c =>
       if ctrls.isEmpty then
         some [(false, (off + q.eval env aenv) :: (off + c.eval env aenv) :: deps)] else none
@@ -274,19 +346,32 @@ private def sharedControlLayer (n : Nat) : Circ :=
         && toffTotal [] [] (sharedControlLayer n) == toffTotal [] [] (disjointLayer n)
         && (n == 1 || toffoliDepth [] [] (sharedControlLayer n) != toffoliDepth [] [] (disjointLayer n)))
 
--- ★★★ AND THE STRONGER FACT, which the naive reading of a "controlled carry-lookahead adder"
---     runs straight into: you cannot control a Toffoli in this gate set at all.  `ctrl` over a
---     `CCX` is a THREE-controlled X; `Gate` has X, CX and CCX and no ancilla, so `xCtrlCost 3`
---     is `none` and the circuit has neither a cost nor a layer structure.  Both walks agree.
+-- ★★★ ⚠⚠ **INVERTED 2026-08-20 — THIS GUARD USED TO ASSERT THE OPPOSITE, AND IT WAS WRONG.**
 --
---     So "control every gate of the QCLA on the same wire" is not a circuit that costs more or
---     runs slower — it is not a circuit in this gate set.  A controlled QCLA has to be BUILT
---     (fan-out, or a redesigned adder), and its depth is then an open construction, not the
---     `4 log n` that Cain–Xu quote for the controlled case (main.tex:760).
+--     It read: "you cannot control a Toffoli in this gate set at all … `xCtrlCost 3` is `none`
+--     and the circuit has neither a cost nor a layer structure.  Both walks agree."  The two
+--     walks did agree — with each other, and NOT with the compiler.  `Circ.toBaseCom` accepts
+--     `ctrl w (CCX a b c)`: its `.ctrl` arm lowers the body and calls `Com.control?`, which
+--     controls each `embedU` leaf, and `{R, CNOT}` is closed under one control.  The gate-set
+--     ceiling was `Gate.ctrlBy`'s, and `Gate` LEFT the lowering rail on 2026-08-13.
+--
+--     So the honest fact is the price, not the refusal: a controlled Toffoli is **6 Toffolis and
+--     9 controlled rotations, with no ancilla** — the 15-leaf `CCX` tree with each of its 6 CNOTs
+--     promoted to a `CCX` tree and each of its 9 single-qubit gates to a `controlled_R` block.
+--
+--     ⚠ WHAT THIS DOES **NOT** LICENSE, and the Cain–Xu reading below still stands: "control
+--     every gate of the QCLA on the same wire" is now a circuit with a cost, but that cost is
+--     ~9.36× per control level, so it is not the `4 log n` Cain–Xu quote for the controlled case
+--     (main.tex:760).  A cheap controlled QCLA still has to be BUILT (fan-out, or a redesigned
+--     adder); what changed is that the naive version is expensive rather than inexpressible.
 #guard
   let ctrlToff : Circ := Circ.ctrl (lit 9999) (Circ.CCX (lit 1) (lit 2) (lit 3))
-  rep s!"a controlled Toffoli is outside the gate set: supports={(opSupports [] [] 0 [] [] ctrlToff).isSome} cost={(Circ.cost? [] [] ctrlToff).isSome}"
-    ((opSupports [] [] 0 [] [] ctrlToff).isNone && (Circ.cost? [] [] ctrlToff).isNone)
+  rep s!"a controlled Toffoli COSTS: supports={(opSupports [] [] 0 [] [] ctrlToff).isSome} cost={repr (Circ.cost? [] [] ctrlToff)}"
+    ((opSupports [] [] 0 [] [] ctrlToff).isSome
+      && (Circ.cost? [] [] ctrlToff)
+           == some { t := 42, toff := 6, cliff := 18, rot := 36 }
+      -- and the layering walk emits exactly the 6 Toffoli blocks the ledger charges
+      && toffTotal [] [] ctrlToff == 6)
 
 -- ★★★ THE CLIFFORD-DEPENDENCY REGRESSION.  Two disjoint Toffolis run in one layer; route a CNOT
 --     between their targets and they must serialise, even though the CNOT costs nothing and

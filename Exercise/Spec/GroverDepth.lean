@@ -25,6 +25,10 @@
   (`FormalRV/Lang/DepthOne.lean`); nothing here forks it, and no new scheduler, depth function or
   supports walk is defined.  The one genuinely new general rule is `opSupports_reverse` — `Circ.reverse`
   reverses the supports list — under the SAME `cRev` guard `cost_reverse` (`Grover.lean:1607`) uses.
+  ⚠ NARROWED 2026-08-20 to `ctrls = []`; the ∀-`ctrls` form became FALSE when a leaf under `n`
+  controls started emitting one supports entry per emitted BLOCK instead of one per gate.  `cRev`
+  refuses `.ctrl`, so `ctrls` never grows in that induction and the narrowing is free — see the
+  theorem's own docstring for the counterexample.
 
   The proof follows the §13 COST ledger's block decomposition exactly: `andChain`, `mcz` (both
   branches of its compile-time `ite`), the Clifford-only bands, `groverOracle` / `groverDiffusion`,
@@ -833,35 +837,53 @@ set_option maxRecDepth 40000
 
 /-! ## §13.2′  ★★ `Circ.reverse` REVERSES THE SUPPORTS LIST.  (FOUNDATION LANE, bonus rung) -/
 
+/-- ⚠⚠ **NARROWED 2026-08-20 — `ctrls` IS NOW PINNED TO `[]`, AND THE ∀-`ctrls` FORM IS FALSE.**
+
+    The statement used to quantify over an arbitrary accumulated control list.  That was sound only
+    because every leaf emitted a ONE-ELEMENT supports list at every control depth (past `Gate`'s
+    three-gate ceiling the walk returned `none`, and `none = none.map reverse` by `rfl`).  Since
+    the 2026-08-20 cost/layering widening a leaf under `n` controls emits one entry PER EMITTED
+    BLOCK — `blockSupports s (ctrlBlocks …)`, which is `replicate x (true, s) ++ replicate r
+    (false, s)` — and that list is not equal to its own reverse whenever `r > 0` and `x > 0`.
+
+    ★ CONCRETE COUNTEREXAMPLE to the old statement: `c = Circ.CCX a b d`, `ctrls = [w]`.
+    `c.reverse = c`, so the left side is `blockSupports s (6, 9)` — six `true` then nine `false` —
+    and the right side is its reverse, nine `false` then six `true`.  Different lists.
+
+    ★ AND THE NARROWING COSTS NOTHING.  `cRev` is `false` on `.ctrl` (see the refuted group at the
+    end of the induction), so `ctrls` NEVER GROWS inside this induction — it is a constant, and the
+    only call site (`mcz_supports_*`, below) already passes `[]`.  The general-`ctrls` form was
+    strictly unused generality that happened to be true.  `deps` stays universally quantified: it
+    grows only at `.cif`, which `cRev` also refuses, but it costs nothing to keep. -/
 theorem opSupports_reverse (env : VarEnv) (aenv : ArrEnv) :
-    ∀ (c : Circ) (off : Nat) (ctrls deps : List Nat), cRev c = true →
-      opSupports env aenv off ctrls deps c.reverse
-        = (opSupports env aenv off ctrls deps c).map List.reverse := by
+    ∀ (c : Circ) (off : Nat) (deps : List Nat), cRev c = true →
+      opSupports env aenv off [] deps c.reverse
+        = (opSupports env aenv off [] deps c).map List.reverse := by
   intro c
   induction c with
-  | skip => intro off ctrls deps _; rfl
-  | X _ => intro off ctrls deps _; rcases ctrls with _|⟨w1,_|⟨w2,_|⟨w3,t⟩⟩⟩ <;> rfl
-  | CX _ _ => intro off ctrls deps _; rcases ctrls with _|⟨w1,_|⟨w2,t⟩⟩ <;> rfl
-  | CCX _ _ _ => intro off ctrls deps _; rcases ctrls with _|⟨w1,t⟩ <;> rfl
-  | H _ => intro off ctrls deps _; rcases ctrls with _|⟨w1,t⟩ <;> rfl
-  | Rz _ _ => intro off ctrls deps _; rcases ctrls with _|⟨w1,_|⟨w2,t⟩⟩ <;> rfl
-  | measure _ _ => intro off ctrls deps _; rcases ctrls with _|⟨w1,t⟩ <;> rfl
+  | skip => intro off deps _; rfl
+  | X _ => intro off deps _; rfl
+  | CX _ _ => intro off deps _; rfl
+  | CCX _ _ _ => intro off deps _; rfl
+  | H _ => intro off deps _; rfl
+  | Rz _ _ => intro off deps _; rfl
+  | measure _ _ => intro off deps _; rfl
   | seq a b iha ihb =>
-      intro off ctrls deps h
+      intro off deps h
       simp only [cRev, Bool.and_eq_true] at h
-      show (match opSupports env aenv off ctrls deps b.reverse,
-                  opSupports env aenv off ctrls deps a.reverse with
+      show (match opSupports env aenv off [] deps b.reverse,
+                  opSupports env aenv off [] deps a.reverse with
             | some x, some y => some (x ++ y) | _, _ => none)
-          = (match opSupports env aenv off ctrls deps a,
-                  opSupports env aenv off ctrls deps b with
+          = (match opSupports env aenv off [] deps a,
+                  opSupports env aenv off [] deps b with
             | some x, some y => some (x ++ y) | _, _ => none).map List.reverse
-      rw [iha off ctrls deps h.1, ihb off ctrls deps h.2]
-      cases hA : opSupports env aenv off ctrls deps a <;>
-        cases hB : opSupports env aenv off ctrls deps b <;>
+      rw [iha off deps h.1, ihb off deps h.2]
+      cases hA : opSupports env aenv off [] deps a <;>
+        cases hB : opSupports env aenv off [] deps b <;>
         simp [List.reverse_append]
   | prim _ _ | call _ _ _ | cif _ _ _ | ctrl _ _ _ | embed _ _ _ | ite _ _ _ _ _
   | forRange _ _ _ _ _ | forRangeH _ _ _ _ _ | forRangeDown _ _ _ _ =>
-      intro _ _ _ h; simp [cRev] at h
+      intro _ _ h; simp [cRev] at h
 
 /-! ## §23. THE PER-GADGET SUPPORTS LEDGER — BLOCK 1: THE AND CHAIN.  (ANDCHAIN LANE) -/
 
@@ -1051,24 +1073,23 @@ theorem andChain_supports_countP_eq_cost_toff (aenv : ArrEnv) (env : VarEnv) (f 
   rw [andChain_supports aenv env f nE ancE 0 [], andChain_cost aenv env f nE ancE hn] at h
   simpa using h
 
-theorem andChain_supports_refused_under_ctrl (aenv : ArrEnv) (env : VarEnv) (f : Nat)
-    (nE ancE : GExpr) (off c : Nat) (ctrls deps : List Nat) :
-    opSupports env aenv off (c :: ctrls) deps
-        (elabAt groverGenv aenv (f + 4) env (Circ.call "andChain" [nE, ancE] MapExpr.idM))
-      = none := by
-  obtain ⟨d, hfind, hparams, hbody⟩ := andChain_defines
-  show opSupports env aenv off (c :: ctrls) deps (elabAt groverGenv aenv (f + 1 + 1 + 1 + 1) env
-    (Circ.call "andChain" [nE, ancE] MapExpr.idM)) = _
-  rw [FormalRV.Lang.elab_call_idM groverGenv aenv (f + 1 + 1 + 1) env hfind [nE, ancE]
-        (m := MapExpr.idM) rfl, hparams, hbody]
-  show opSupports env aenv off (c :: ctrls) deps (elabAt groverGenv aenv (f + 1 + 1 + 1) env
-    (Circ.CCX (.lit 0) (.lit 1) (.lit (ancE.eval env aenv))
-      ⨾ Circ.forRange "j" (.lit 1) ((GExpr.lit (nE.eval env aenv)).sub (.lit 2))
-          (Circ.CCX ((GExpr.var "j").add (.lit 1))
-            (((GExpr.lit (ancE.eval env aenv)).add (GExpr.var "j")).sub (.lit 1))
-            ((GExpr.lit (ancE.eval env aenv)).add (GExpr.var "j"))))) = _
-  rw [FormalRV.Lang.elab_seq, FormalRV.Lang.elab_CCX]
-  rfl
+/-! ⚠⚠ **`andChain_supports_refused_under_ctrl` WAS HERE AND IS DELETED (2026-08-20).**
+
+It read `opSupports env aenv off (c :: ctrls) deps (elabAt … (call "andChain" …)) = none` — the AND
+chain has no layer structure under a quantum control — and it was `rfl`, because a `CCX` under
+`n ≥ 1` accumulated controls was outside `xCtrlCost`'s domain and therefore outside this walk's.
+
+Both were re-pointed on 2026-08-20 at what `Circ.toBaseCom` actually emits (`GateLang` §9a;
+`Layering.blockSupports`), so the chain HAS a supports list and a real Toffoli depth under a
+control — 6 Toffoli blocks per `CCX` instead of 1.
+
+★ It is DELETED rather than inverted because it had zero consumers and its content was entirely the
+refusal: the positive statement is `Exercise.Spec.Grover.opSupports_isSome_iff_costN_isSome`
+composed with `xCtrlCost`'s totality, which is general and already proved.  ⚠ Note what this
+closes: `supportsOf` is `(opSupports …).getD []`, so a controlled AND chain used to report
+`toffoliDepth = 0` — the `supportsof-getd-makes-every-depth-claim-refusal-satisfiable` vacuity, on
+a shipped lane.  Any depth number read off a CONTROLLED Grover block before this date was that
+vacuous zero. -/
 
 theorem andChain_ripple_needs_bound :
     Ripple 5 none (andChainSups 0 4 2 []) ∧ ¬ Ripple 2 none (andChainSups 0 4 2 [])
@@ -1158,7 +1179,7 @@ theorem mcz_supports_pos (aenv : ArrEnv) (env : VarEnv) (f : Nat) (nE ancE : GEx
     -- ⚠ FUEL SHIFTED BY ONE: `elab_inv` consumed a level (the node was a node); `elab_callRev`
     -- peels a NAME and leaves the call at the same fuel, so both helpers move up one.
     rw [FormalRV.Lang.elab_callRev groverGenv aenv _ env rfl,
-      opSupports_reverse env aenv _ off [] deps (andChain_elab_cRev aenv env (f + 1) _ _),
+      opSupports_reverse env aenv _ off deps (andChain_elab_cRev aenv env (f + 1) _ _),
       hchain (f + 1)]
     rfl
   exact opSupports_seq_eq env aenv off [] deps _ _ A _ hA
@@ -1572,9 +1593,20 @@ theorem groverDiffusion_ripple (bound : Nat) (aenv : ArrEnv) (env : VarEnv) (f o
   exact ⟨A ++ (M ++ B), hS, (Ripple_cliff_wrap bound A M B p hAc hBc).mpr hrip,
     lastTagged_cliff_wrap A M B p hAc hBc⟩
 
-theorem band_ctrls_negative_control (env : VarEnv) (aenv : ArrEnv) (off q : Nat)
+/-- ⚠⚠ **INVERTED 2026-08-20 — was `band_ctrls_negative_control`, `… = none`.**
+
+    A controlled `H` used to be refused by both cost walks and by this one.  `Circ.toBaseCom`
+    emits it — one `controlled_R` block, `{ cliff := 2, rot := 4 }` — so the layering walk emits
+    one untagged (non-Toffoli) operation for it.
+
+    ★ IT IS STILL AN ATTRIBUTABLE NEGATIVE CONTROL, and a sharper one: the control does not add a
+    Toffoli LAYER (the block is tagged `false`), but it DOES add the control wire to the support,
+    so the `H` now serialises against anything touching wire `q`.  The old version could only say
+    "refused"; this one says what the control costs in the schedule. -/
+theorem band_ctrls_H_is_one_untagged_block (env : VarEnv) (aenv : ArrEnv) (off q : Nat)
     (deps : List Nat) :
-    opSupports env aenv off [q] deps (Circ.H (.lit 0)) = none := rfl
+    opSupports env aenv off [q] deps (Circ.H (.lit 0))
+      = some [(false, (off + 0) :: ([q] ++ deps))] := rfl
 
 /-! ## §21.1. THE `k`-LOOP RUNG.  (KLOOP LANE) -/
 
@@ -1743,11 +1775,14 @@ theorem opSupports_mem_wires (env : VarEnv) (aenv : ArrEnv) : ∀ (c : Circ),
       have hs : e.2 = (off + q.eval env aenv) :: (ctrls ++ deps) := by
         rcases ctrls with _ | ⟨c1, _ | ⟨c2, _ | ⟨c3, ct⟩⟩⟩ <;>
           first
-            | (have hnone : (none : Option (List (Bool × List Nat))) = some L := hL
-               simp at hnone)
             | (obtain rfl := Option.some_inj.mp hL
                simp only [List.mem_singleton] at he
-               rw [he])
+               rw [he]
+               try simp)
+            | (obtain rfl := Option.some_inj.mp hL
+               exact FormalRV.Shor.Program.Layering.mem_blockSupports_snd he)
+            | (have hnone : (none : Option (List (Bool × List Nat))) = some L := hL
+               simp at hnone)
       rw [hs] at hw
       rcases List.mem_cons.mp hw with rfl | h
       · exact Or.inl ⟨q.eval env aenv, by simp [Circ.wires], rfl⟩
@@ -1759,11 +1794,14 @@ theorem opSupports_mem_wires (env : VarEnv) (aenv : ArrEnv) : ∀ (c : Circ),
       have hs : e.2 = (off + a.eval env aenv) :: (off + b.eval env aenv) :: (ctrls ++ deps) := by
         rcases ctrls with _ | ⟨c1, _ | ⟨c2, ct⟩⟩ <;>
           first
-            | (have hnone : (none : Option (List (Bool × List Nat))) = some L := hL
-               simp at hnone)
             | (obtain rfl := Option.some_inj.mp hL
                simp only [List.mem_singleton] at he
-               rw [he])
+               rw [he]
+               try simp)
+            | (obtain rfl := Option.some_inj.mp hL
+               exact FormalRV.Shor.Program.Layering.mem_blockSupports_snd he)
+            | (have hnone : (none : Option (List (Bool × List Nat))) = some L := hL
+               simp at hnone)
       rw [hs] at hw
       rcases List.mem_cons.mp hw with rfl | h
       · exact Or.inl ⟨a.eval env aenv, by simp [Circ.wires], rfl⟩
@@ -1778,11 +1816,14 @@ theorem opSupports_mem_wires (env : VarEnv) (aenv : ArrEnv) : ∀ (c : Circ),
           :: (off + c.eval env aenv) :: (ctrls ++ deps) := by
         rcases ctrls with _ | ⟨c1, ct⟩ <;>
           first
-            | (have hnone : (none : Option (List (Bool × List Nat))) = some L := hL
-               simp at hnone)
             | (obtain rfl := Option.some_inj.mp hL
                simp only [List.mem_singleton] at he
-               rw [he])
+               rw [he]
+               try simp)
+            | (obtain rfl := Option.some_inj.mp hL
+               exact FormalRV.Shor.Program.Layering.mem_blockSupports_snd he)
+            | (have hnone : (none : Option (List (Bool × List Nat))) = some L := hL
+               simp at hnone)
       rw [hs] at hw
       rcases List.mem_cons.mp hw with rfl | h
       · exact Or.inl ⟨a.eval env aenv, by simp [Circ.wires], rfl⟩
@@ -1793,30 +1834,42 @@ theorem opSupports_mem_wires (env : VarEnv) (aenv : ArrEnv) : ∀ (c : Circ),
           · rcases List.mem_append.mp h3 with h' | h'
             · exact Or.inr (Or.inl h')
             · exact Or.inr (Or.inr h')
+  -- ⚠ 2026-08-20: the support shape here CHANGED.  `opSupports`' `.H` arm used to be defined only
+  -- at `ctrls = []` (support `q :: deps`); it is now total, and above depth 0 the accumulated
+  -- controls appear in the support like every other gate's.  `[] ++ deps` is `deps`, so the
+  -- uniform `ctrls ++ deps` covers the old case too.
   | H q =>
       intro _ off ctrls deps L hL e he w hw
-      have hs : e.2 = (off + q.eval env aenv) :: deps := by
-        rcases ctrls with _ | ⟨c1, ct⟩ <;>
+      have hs : e.2 = (off + q.eval env aenv) :: (ctrls ++ deps) := by
+        rcases ctrls with _ | ⟨c1, _ | ⟨c2, ct⟩⟩ <;>
           first
-            | (have hnone : (none : Option (List (Bool × List Nat))) = some L := hL
-               simp at hnone)
             | (obtain rfl := Option.some_inj.mp hL
                simp only [List.mem_singleton] at he
-               rw [he])
+               rw [he]
+               try simp)
+            | (obtain rfl := Option.some_inj.mp hL
+               exact FormalRV.Shor.Program.Layering.mem_blockSupports_snd he)
+            | (have hnone : (none : Option (List (Bool × List Nat))) = some L := hL
+               simp at hnone)
       rw [hs] at hw
       rcases List.mem_cons.mp hw with rfl | h
       · exact Or.inl ⟨q.eval env aenv, by simp [Circ.wires], rfl⟩
-      · exact Or.inr (Or.inr h)
+      · rcases List.mem_append.mp h with h' | h'
+        · exact Or.inr (Or.inl h')
+        · exact Or.inr (Or.inr h')
   | Rz q r =>
       intro _ off ctrls deps L hL e he w hw
       have hs : e.2 = (off + q.eval env aenv) :: (ctrls ++ deps) := by
         rcases ctrls with _ | ⟨c1, _ | ⟨c2, ct⟩⟩ <;>
           first
-            | (have hnone : (none : Option (List (Bool × List Nat))) = some L := hL
-               simp at hnone)
             | (obtain rfl := Option.some_inj.mp hL
                simp only [List.mem_singleton] at he
-               rw [he])
+               rw [he]
+               try simp)
+            | (obtain rfl := Option.some_inj.mp hL
+               exact FormalRV.Shor.Program.Layering.mem_blockSupports_snd he)
+            | (have hnone : (none : Option (List (Bool × List Nat))) = some L := hL
+               simp at hnone)
       rw [hs] at hw
       rcases List.mem_cons.mp hw with rfl | h
       · exact Or.inl ⟨q.eval env aenv, by simp [Circ.wires], rfl⟩
@@ -1828,11 +1881,14 @@ theorem opSupports_mem_wires (env : VarEnv) (aenv : ArrEnv) : ∀ (c : Circ),
       have hs : e.2 = (off + q.eval env aenv) :: (off + c.eval env aenv) :: deps := by
         rcases ctrls with _ | ⟨c1, ct⟩ <;>
           first
-            | (have hnone : (none : Option (List (Bool × List Nat))) = some L := hL
-               simp at hnone)
             | (obtain rfl := Option.some_inj.mp hL
                simp only [List.mem_singleton] at he
-               rw [he])
+               rw [he]
+               try simp)
+            | (obtain rfl := Option.some_inj.mp hL
+               exact FormalRV.Shor.Program.Layering.mem_blockSupports_snd he)
+            | (have hnone : (none : Option (List (Bool × List Nat))) = some L := hL
+               simp at hnone)
       rw [hs] at hw
       rcases List.mem_cons.mp hw with rfl | h
       · exact Or.inl ⟨q.eval env aenv, by simp [Circ.wires], rfl⟩

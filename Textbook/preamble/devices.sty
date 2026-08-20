@@ -1,0 +1,199 @@
+% ═══════════════════════════════════════════════════════════════════════════════════════════
+%  devices.sty — theorem environments and the book's recurring pedagogical boxes.
+%
+%  The boxes are not decoration.  Each one names a RECURRING FAILURE MODE or a RECURRING
+%  OBLIGATION that this project has learned to look for, and the book teaches the reader to
+%  look for it too:
+%
+%    Vacuity Trap   a statement that type-checks, passes review, and says nothing.  This is the
+%                   single highest-value skill the book transmits; the FormalRV tree has a long
+%                   register of them (a guard that refuses every input, a loop certificate that
+%                   holds at zero trips, a depth claim satisfied by refusing to answer).
+%    Spec Check     the W/S/A/R/N obligations.  Every specification in the book is audited
+%                   against all five, in the open, so the reader internalises the norm.
+%    Paper vs Code  the gap between what a paper says and what a machine-checkable program
+%                   must say.  The Gidney chapters live in this box.
+%    In the Tree    where the thing under discussion actually lives, so the reader can go read
+%                   the real proof.
+%    Try It         a hands-on step the reader performs in Lean now, not later.
+%    Pitfall        an ordinary trap: a wrong-but-plausible definition, an off-by-one.
+% ═══════════════════════════════════════════════════════════════════════════════════════════
+\ProvidesPackage{preamble/devices}[2026/08/17 Theorem environments and pedagogical boxes]
+
+\RequirePackage{amsthm}
+\RequirePackage{etoolbox}
+\RequirePackage{tcolorbox}
+\RequirePackage{xcolor}
+\RequirePackage{enumitem}
+\tcbuselibrary{skins,breakable}
+
+% ── Theorem environments, numbered within chapters ─────────────────────────────────────────
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[chapter]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{notationx}[theorem]{Notation}
+\newtheorem{specification}[theorem]{Specification}
+\newtheorem{rulex}[theorem]{Rule}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{observation}[theorem]{Observation}
+
+% Exercises are numbered per chapter in their own series, because the book has many.
+%
+% ⚠⚠⚠ THIS IS DECLARED DIRECTLY AND NOT WRAPPED.  An earlier version defined an `exercise`
+% environment around an inner `exerciseX` theorem so it could format a difficulty marker:
+%
+%     \newenvironment{exercise}[1][]
+%       {\begin{exerciseX}\ifstrempty{#1}{}{\textnormal{\;(#1)}}\;}{\end{exerciseX}}
+%
+% That INFINITELY LOOPS.  An amsthm environment scans ahead with \@ifnextchar for its own
+% optional `[' argument, and here the very next tokens are a conditional — so the lookahead
+% expands into the middle of \ifx...\else...\fi, wrecking the conditional nesting.  lualatex
+% then spins with no error, no warning and no exit, and since the .log is buffered in 84 KiB
+% chunks it simply stops growing.  Diagnosis took hours: the tell was that the FIRST exercise
+% of a chapter (no optional argument) typeset fine and the next one did not.
+%
+% amsthm is NOT used for exercises at all.  Both a wrapper around an amsthm environment and a
+% bare `\newtheorem{exercise}` deadlocked this document at Chapter 1's exercise list, and the
+% failure is invisible: lualatex spins at 100% CPU with no error, no warning and no exit, while
+% the .log — buffered in 84 KiB chunks — stops growing and its last entry names a file many
+% pages earlier.  Truncating Chapter 1 just before `\section*{Exercises}` compiles cleanly;
+% including the section does not.  That is the whole diagnosis; the trigger is amsthm's
+% optional-argument lookahead interacting with what follows it here.
+%
+% This hand-rolled version has no theorem machinery and no lookahead of its own beyond
+% LaTeX's ordinary optional-argument handling, so there is nothing left to deadlock.
+% Rendering is unchanged: "Exercise 1.2 (*)".
+\newcounter{exercise}[chapter]
+\renewcommand{\theexercise}{\thechapter.\arabic{exercise}}
+\newcommand{\ex@d}{}
+\newenvironment{exercise}[1][]
+  {\par\medskip\noindent
+   \refstepcounter{exercise}%
+   \def\ex@d{#1}%
+   \textbf{Exercise \theexercise}%
+   \ifx\ex@d\@empty\else\ \textnormal{(#1)}\fi
+   \textbf{.}\ \ignorespaces}
+  {\par\medskip}
+
+% ── Box palette ────────────────────────────────────────────────────────────────────────────
+\definecolor{boxVacuity} {HTML}{B3261E}   % danger red
+\definecolor{boxSpec}    {HTML}{1F5FA9}   % blue
+\definecolor{boxPaper}   {HTML}{6A3D9A}   % violet
+\definecolor{boxTree}    {HTML}{0F7B6C}   % teal
+\definecolor{boxTry}     {HTML}{8A6D00}   % olive
+\definecolor{boxPitfall} {HTML}{A6431E}   % rust
+
+% The shared geometry must be a pgfkeys STYLE, not a \newcommand.  A macro holding a key list
+% is re-scanned by pgfkeys inside \newtcolorbox's body, where the environment's own #1 then
+% reads as a parameter of the key definition — "Illegal parameter number in definition of
+% \pgfkeyscurrentkey".  A style is expanded in the right place and composes cleanly.
+\tcbset{bookbox/.style={
+  breakable, enhanced,
+  boxrule = 0pt,
+  leftrule = 2.5pt,
+  arc = 0pt, outer arc = 0pt,
+  left = 8pt, right = 6pt, top = 5pt, bottom = 5pt,
+  fonttitle = \sffamily\bfseries\small,
+  coltitle = black,
+  colbacktitle = white,
+  attach boxed title to top left = {yshift = -2mm, xshift = 6mm},
+  boxed title style = {boxrule = 0pt, arc = 0pt, left = 3pt, right = 3pt, top = 1pt, bottom = 1pt},
+}}
+
+% ⚠ THE BOX TITLE MUST NOT EXPAND ITS ARGUMENT.
+%  etoolbox's \ifstrempty fully expands what it is given.  Box titles here contain \id{...},
+%  which expands to a font switch (\leanfont), and expanding a fontspec font-selection macro
+%  inside that test dies with
+%      ! Improper alphabetic constant.
+%  reported at the \input line of the whole chapter, so it looks like the file is broken
+%  rather than one box title.  back/appendix_lean.tex hit this on
+%      \begin{pitfall}[\id{Prop} versus \id{Bool}]
+%
+%  \ifx against a \def'd macro compares WITHOUT expanding, so a title may contain font
+%  switches, maths, or anything else.
+%
+%  (This fix was written once, reverted on the strength of a control run that was actually
+%  failing for an unrelated reason — MiKTeX's package installer blocking — and then restored.
+%  Do not remove it without reproducing the error above.)
+\newcommand{\bx@ttl}{}
+\newcommand{\bxsuffix}[1]{%
+  \def\bx@ttl{#1}%
+  \ifx\bx@ttl\@empty\else\;\textmd{---}\;\textmd{\itshape #1}\fi}
+
+% #1 optional extra title text
+\newtcolorbox{vacuity}[1][]{bookbox,
+  colback = boxVacuity!3, colframe = boxVacuity,
+  coltitle = boxVacuity, colbacktitle = boxVacuity!5,
+  title = {VACUITY TRAP\bxsuffix{#1}}}
+
+\newtcolorbox{speccheck}[1][]{bookbox,
+  colback = boxSpec!3, colframe = boxSpec,
+  coltitle = boxSpec, colbacktitle = boxSpec!5,
+  title = {SPEC CHECK\bxsuffix{#1}}}
+
+\newtcolorbox{papercode}[1][]{bookbox,
+  colback = boxPaper!3, colframe = boxPaper,
+  coltitle = boxPaper, colbacktitle = boxPaper!5,
+  title = {PAPER vs.\ PROGRAM\bxsuffix{#1}}}
+
+\newtcolorbox{inthetree}[1][]{bookbox,
+  colback = boxTree!3, colframe = boxTree,
+  coltitle = boxTree, colbacktitle = boxTree!5,
+  title = {IN THE TREE\bxsuffix{#1}}}
+
+\newtcolorbox{tryit}[1][]{bookbox,
+  colback = boxTry!4, colframe = boxTry,
+  coltitle = boxTry!75!black, colbacktitle = boxTry!7,
+  title = {TRY IT IN LEAN\bxsuffix{#1}}}
+
+\newtcolorbox{pitfall}[1][]{bookbox,
+  colback = boxPitfall!3, colframe = boxPitfall,
+  coltitle = boxPitfall, colbacktitle = boxPitfall!5,
+  title = {PITFALL\bxsuffix{#1}}}
+
+% ── The W/S/A/R/N checklist, as a compact table ────────────────────────────────────────────
+%  Used inside a `speccheck` box.  Five rows, always in this order, always all five present:
+%  a missing line is itself the finding.
+\newenvironment{wsarn}
+  {\par\smallskip\begin{list}{}{%
+     \setlength{\leftmargin}{2.6em}\setlength{\labelwidth}{2.2em}%
+     \setlength{\labelsep}{0.4em}\setlength{\itemsep}{2pt}\setlength{\parsep}{0pt}}}
+  {\end{list}\smallskip}
+\newcommand{\wsarnitem}[2]{\item[\textbf{\sffamily #1}]#2}
+
+% Convenience: the five obligations with their standard glosses.
+\newcommand{\Wob}{\textbf{\sffamily W}}
+\newcommand{\Sob}{\textbf{\sffamily S}}
+\newcommand{\Aob}{\textbf{\sffamily A}}
+\newcommand{\Rob}{\textbf{\sffamily R}}
+\newcommand{\Nob}{\textbf{\sffamily N}}
+
+% ── Exercises ──────────────────────────────────────────────────────────────────────────────
+%  \begin{exercise}[\diffA] ... \end{exercise}
+%  Difficulty is stars: (none) routine, \diffA takes thought, \diffB is real work, \diffC research.
+%
+%  ⚠⚠ DO NOT use \ifstrempty (etoolbox) on this argument.  \ifstrempty EXPANDS what it is
+%  given, and the difficulty markers are maths — \diffA is $\star$.  Expanding a `$' inside
+%  that test sends lualatex into an INFINITE LOOP: no error, no warning, no exit, and because
+%  the .log is buffered in 84 KiB chunks it simply stops growing, so the last log entry names
+%  a file many pages earlier.  It cost hours to find; the marker was that the FIRST exercise
+%  in a chapter (no optional argument) passed and the next one (with [\diffA]) did not.
+%
+%  \ifx against a \def'd macro compares WITHOUT expanding, so maths in the argument is safe.
+\newcommand{\diffA}{$\star$}
+\newcommand{\diffB}{$\star\star$}
+\newcommand{\diffC}{$\star\star\star$}
+
+% A pointer to where a full solution or the real proof lives.
+\newcommand{\solutionat}[1]{\par\smallskip{\small\textit{Where the answer lives:}\; #1}}
+
+\endinput

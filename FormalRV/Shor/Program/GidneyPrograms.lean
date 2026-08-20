@@ -2121,10 +2121,17 @@ private def measAdderCost (n : Nat) : Cost :=
   let c := (Circ.ctrl (lit 0) (Circ.X (lit 1))).cost [] []
   chk! s!"ctrl(X) stays Clifford: t={c.t}, cliff={c.cliff}" (c.t == 0 && c.cliff == 1)
 
--- ...and what `Gate.ctrlBy` cannot control has NO cost, rather than a made-up one.
+-- ⚠⚠ INVERTED 2026-08-20.  This guard read *"ctrl(CCX) has no cost — a 3-control gate needs an
+-- ancilla and `Gate` has none"*.  `Gate`'s ceiling stopped being the LOWERING's ceiling on
+-- 2026-08-13: `Circ.toBaseCom`'s `.ctrl` arm calls `Com.control?`, which controls each `embedU`
+-- LEAF with `BaseUCom.control`, and `{R, CNOT}` is closed under one control.  So a controlled
+-- Toffoli is emitted, with no ancilla, and it costs **6 Toffolis + 9 controlled rotations** — the
+-- 15-leaf `CCX` tree with each of its 6 CNOTs promoted to a `CCX` tree and each of its 9
+-- single-qubit gates to a `controlled_R` block.  `GateLang` §9a.
 #guard
-  chk! "ctrl(CCX) has no cost — a 3-control gate needs an ancilla and `Gate` has none"
-    ((Circ.ctrl (lit 0) (Circ.CCX (lit 1) (lit 2) (lit 3))).cost? [] []).isNone
+  let c := (Circ.ctrl (lit 0) (Circ.CCX (lit 1) (lit 2) (lit 3))).cost [] []
+  chk! s!"ctrl(CCX) is 6 Toffolis + 9 controlled rotations: toff={c.toff} t={c.t} cliff={c.cliff} rot={c.rot}"
+    (c.toff == 6 && c.t == 42 && c.cliff == 18 && c.rot == 36)
 
 -- ★ REGRESSION GUARD 1.  `CZ` and `cphase` are DERIVED as `ctrl _ (Rz _ _)`.  A `ctrl` cost that
 -- refuses `Rz` makes both cost `none`, and `Circ.cost`'s `.getD {}` then reports every coherent
@@ -2144,11 +2151,18 @@ private def measAdderCost (n : Nat) : Cost :=
   chk! "nested ctrl(ctrl(X)) = CCX: lowers AND costs (7 T)"
     ((Circ.toGate? [] [] c).isSome && (c.cost [] []).t == 7)
 
--- ...and three controls is where BOTH stop, together.
+-- ⚠⚠ INVERTED 2026-08-20 — AND THIS ONE IS THE WHOLE DEFECT IN ONE LINE.  It read *"3 controls:
+-- toGate? and costDefined BOTH refuse"*, and the two halves came apart the day the `.ctrl` arm was
+-- rewired.  `toGate?` still refuses — it is the PPM / contract-IR rail and `Gate` really is
+-- `{I, X, CX, CCX}`.  `costDefined` must NOT, because `toBaseCom` — the CORRECTNESS rail — emits
+-- the term.  Keeping the two halves welded is what pinned the cost model to a dead rail for
+-- seven days.  ★ The `toGate?` half is retained deliberately: it is the anti-vacuity witness that
+-- the two rails were genuinely different, not the same rail seen twice.
 #guard
   let c := Circ.ctrl (lit 0) (Circ.ctrl (lit 1) (Circ.ctrl (lit 2) (Circ.X (lit 3))))
-  chk! "3 controls: toGate? and costDefined BOTH refuse"
-    ((Circ.toGate? [] [] c).isNone && !(c.costDefined [] []))
+  chk! s!"3 controls: toGate? refuses (DEAD rail) but the cost is real: {repr (c.cost? [] [])}"
+    ((Circ.toGate? [] [] c).isNone && c.costDefined [] []
+      && (c.cost [] []).toff == 6 && (c.cost [] []).t == 42)
 
 -- ★ The rotation INDEX is not discarded.  `Rz q 0` is Z and `Rz q 1` is S — Clifford, not
 -- rotations; `Rz q 2` is T.  Filing all three under `rot` makes `t` and `cliff` meaningless for

@@ -252,12 +252,13 @@ theorem crzCost_meas (k : Nat) : (crzCost k).meas = 0 := by
   . show (rzCost (k + 1)).meas + (rzCost (k + 1)).meas + (0 : Nat) = 0
     rw [rzCost_meas]
 
-theorem xCtrlCost_meas (n : Nat) (c : Cost) (h : xCtrlCost n = some c) : c.meas = 0 := by
-  match n with
-  | 0 => injection h with h; subst h; rfl
-  | 1 => injection h with h; subst h; rfl
-  | 2 => injection h with h; subst h; rfl
-  | (_ + 3) => simp [xCtrlCost] at h
+/-- ⚠ 2026-08-20: the STATEMENT is unchanged; only the last arm's proof moved.  It used to close by
+`simp [xCtrlCost] at h`, i.e. by `xCtrlCost` being `none` above two controls.  `xCtrlCost` is now
+TOTAL and the arm is discharged by `blocksCost_meas` — the control compiler emits unitaries only,
+so no depth introduces a measurement.  This is the reason the widening did not disturb any
+`meas`-counting claim anywhere in the GE2021 column. -/
+theorem xCtrlCost_meas (n : Nat) (c : Cost) (h : xCtrlCost n = some c) : c.meas = 0 :=
+  xCtrlCost_meas_eq_zero h
 
 /-- A `meas`-free accumulator stays `meas`-free across a cost fold -- the loop case of
 `costN_meas_zero`, isolated because `costN?`'s three loop arms share it. -/
@@ -301,21 +302,16 @@ theorem costN_meas_zero : forall (c : Circ), measFree c = true ->
   | X q => intro _ n env aenv x h; exact xCtrlCost_meas n x h
   | CX a b => intro _ n env aenv x h; exact xCtrlCost_meas (n + 1) x h
   | CCX a b c => intro _ n env aenv x h; exact xCtrlCost_meas (n + 2) x h
-  | H q =>
-      intro _ n env aenv x h
-      by_cases hn : n == 0
-      . rw [show (Circ.H q).costN? n env aenv = if n == 0 then some { cliff := 1 } else none
-            from rfl, if_pos hn] at h
-        injection h with h; subst h; rfl
-      . rw [show (Circ.H q).costN? n env aenv = if n == 0 then some { cliff := 1 } else none
-            from rfl, if_neg hn] at h
-        simp at h
+  -- ⚠ 2026-08-20: was a `by_cases n == 0` with the `else` branch closing on `none`.  `.H` now has
+  -- a price at every depth, and `hCtrlCost_meas_eq_zero` is the one-line replacement.
+  | H q => intro _ n env aenv x h; exact hCtrlCost_meas_eq_zero h
   | Rz q k =>
       intro _ n env aenv x h
       match n, h with
       | 0, h => injection h with h; subst h; exact rzCost_meas _
       | 1, h => injection h with h; subst h; exact crzCost_meas _
-      | (_ + 2), h => simp [Circ.costN?] at h
+      -- ⚠ 2026-08-20: was `simp [Circ.costN?] at h` (the arm was `none`).
+      | (_ + 2), h => injection h with h; subst h; exact rzCtrlCost_meas _
   | measure q c => intro hm _ _ _ _ _; simp [measFree] at hm
   | cif c b ih =>
       intro hm n env aenv x h

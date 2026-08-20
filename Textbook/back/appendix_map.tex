@@ -1,0 +1,112 @@
+\chapter{A Map of the Repository}
+\label{ch:appendix_map}
+
+Where to look, and what you will find there. Paths are repository-relative.
+
+\section{The language}
+
+\begin{center}
+\begin{tabular}{@{}lp{0.60\textwidth}@{}}
+\toprule
+\file{FormalRV/Shor/Program/GateLang.lean}
+  & The core. \li{GExpr}, \li{GPred}, \li{MapExpr}, the seventeen constructors of \Circ{},
+    the derived gates, \li{Circ.place}, the structural guards, \li{Circ.wires} and the space
+    traversals, \li{Circ.reverse}. \Cref{ch:syntax} is written from this file. \\
+\file{FormalRV/Shor/Program/GateLangLower.lean}
+  & \li{Circ.toBaseCom} --- the canonical lowering, and the constructors it refuses.
+    \Cref{ch:semantics}. \\
+\file{FormalRV/Lang/Elab.lean}
+  & Elaboration: \li{elabAt}, its identification with \li{instantiate}, and the fuel floor.
+    \Cref{ch:elaboration}. \\
+\file{FormalRV/Lang/}
+  & Sixteen worked exercises covering most constructors on the canonical path, plus the
+    aggregator that puts them in the build. Read these when a chapter's technique is
+    unfamiliar. \\
+\file{FormalRV/Lang/CANONICAL.md}
+  & The proof norm: given a specification, how you prove it, and how a reviewer can tell
+    mechanically that you did. Derived from what works rather than decreed. \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{The exercise suite}
+
+\begin{center}
+\begin{tabular}{@{}lp{0.60\textwidth}@{}}
+\toprule
+\file{Exercise/programs/*.prog}
+  & The five programs --- Deutsch--Jozsa, Grover, the measurement-uncompute adder, the windowed
+    lookup, vanilla Shor. These files \emph{are} the programs; there is no Lean definition
+    behind them. \\
+\file{Exercise/LANGUAGE.md}
+  & The surface grammar, authoritative where prose and parser disagree in intent --- though the
+    document itself says the parser wins. \\
+\file{Exercise/Parser.lean}
+  & The one grammar, parsing straight to \Circ{}; and \li{checkFile}, which discharges wire
+    bounds and hands back what it cannot. \\
+\file{Exercise/FromProg.lean}
+  & \li{prog_def}: the command that declares a constant to \emph{be} the parse of a file. \\
+\file{Exercise/Spec/}
+  & The specifications, one directory per algorithm, in the W/S/A/R/N norm.
+    \Cref{ch:specnorm}. Also the richest source of the vacuity findings in
+    \Cref{ch:vacuity}. \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{The papers}
+
+\begin{center}
+\begin{tabular}{@{}lp{0.60\textwidth}@{}}
+\toprule
+\file{FormalRV/Audit/GidneyEkera2021/}
+  & The \GEtwentyone{} column: coset representation, oblivious carry runways, windowed
+    arithmetic, lookups and unlookups, the measured and ideal Fourier transforms.
+    \Cref{ch:ge2021}, \Cref{ch:windowed}. \\
+\file{FormalRV/Audit/Gidney2025/}
+  & The \Gtwentyfive{} column: approximate residue arithmetic, the loop structure, the
+    measured and value rails, and the end-to-end statements with their hypotheses.
+    \Cref{ch:gidney2025}, \Cref{ch:endtoend}. \\
+\file{Library/1905.09749/}, \file{Library/2505.15917/}
+  & The papers themselves, as arXiv source --- including \GEtwentyone{}'s executable cost
+    script, \file{anc/estimate\_costs.py}. \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Compilation and systems (Part III)}
+
+\begin{center}
+\begin{tabular}{@{}lp{0.60\textwidth}@{}}
+\toprule
+\file{FormalRV/Descent/}   & The compilation pipeline between intermediate representations. \\
+\file{FormalRV/PPM/}       & Pauli-product measurement and magic-state factories. \\
+\file{FormalRV/QEC/}       & Codes, stabilizer schedules, lattice surgery, logical layout. \\
+\file{FormalRV/System/}, \file{ftq\_vm/}, \file{ex/*.sysprog}
+  & The system layer: hardware mapping, scheduling, system calls, and the system programs
+    that exercise them. \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Orientation documents}
+
+\begin{center}
+\begin{tabular}{@{}lp{0.60\textwidth}@{}}
+\toprule
+\file{ARCHITECTURE.md} & Layers, allowed dependency directions, frozen boundaries. Read first. \\
+\file{GLOSSARY.md}     & The controlled vocabulary. Words like \emph{measured}, \emph{faithful}
+                         and \emph{weld} have specific meanings here. \\
+\file{API\_INDEX.md}   & The headline theorems. \\
+\file{TECHNICAL\_DEBT.md} & Known debt, stated as debt. \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{pitfall}[markdown is a claim, not a fact]
+This repository's prose documentation is voluminous and parts of it are stale --- including
+line-number citations inside Lean docstrings, and at least one document citing a declaration
+that does not exist under the name given. Where this book cites the tree it cites \emph{code},
+extracted mechanically. Where it cites a document, it says so. Adopt the same habit: when a
+document and the Lean disagree, the Lean is the fact.
+\end{pitfall}

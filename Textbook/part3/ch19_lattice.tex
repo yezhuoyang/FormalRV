@@ -1,0 +1,79 @@
+% ==== GENERATED CHAPTER STUB — replace the body with prose; keep the label. ====
+\chapter{Lattice Surgery}
+\label{ch:lattice}
+
+\begin{tcolorbox}[breakable,enhanced,colback=black!2,colframe=black!25,boxrule=0.4pt,arc=1pt,left=8pt,right=6pt,top=5pt,bottom=5pt,fonttitle=\sffamily\bfseries\small,coltitle=black!70,colbacktitle=black!5,title={WHAT THIS CHAPTER TEACHES}]
+\begin{itemize}[leftmargin=1.2em,itemsep=2pt]
+  \item OUTLINE. Lattice surgery appears here in two independent formalisations, and the chapter's argument is that they answer different questions. The first is qLDPC code surgery as pure GF(2) linear algebra: the merged code has parity matrices [[H\_X, 0],[f\_X', H\_X']] and [[H\_Z, f\_Z],[0, H\_Z']], the logical being measured must lie in the merged row span (witnessed explicitly), and the top theorem proves BOTH halves of what a surgery must do — eigenvalue readout (R) and, more importantly, NON-DISTURBANCE (N): every logical commuting with the measured merged X-checks survives the merge. That preservation half is what makes surgery usable as a gate rather than as a destructive measurement, and it is proved code-generally and axiom-free. The second is the 3D pipe diagram of Tan–Niu–Gidney, split into validity (a legal FTQC procedure) and functionality (correlation surfaces realise the specified stabilizers), where the long-range merge is proved correct WIDTH-SYMBOLICALLY for every w — not by native\_decide over a fixed width, but because the per-cube check is LOCAL, so the whole-grid conjunction factors into a per-column universal. The chapter also shows the compiler side: a PPM statement becomes request ++ [merge, extract d, split] ++ release, with syndrome extraction present in the syntax so it cannot be silently dropped, and it exhibits the verifier's own blind spot — it accepts an identity merge.
+  \item Read surgery as GF(2) linear algebra on merged parity matrices.
+  \item State and use the two halves of surgery correctness, and explain why preservation is the load-bearing one.
+  \item Explain how a locality argument replaces evaluation and gives a width-symbolic theorem.
+\end{itemize}
+\end{tcolorbox}
+
+\section{Two formalisations, two questions}
+
+%% TODO
+
+\section{Merged codes: the block parity matrices and the span witness}
+
+%% TODO
+
+\section{The decidable verifier: three criteria decided, one delimited}
+
+%% TODO
+
+\section{Eigenvalue readout (R)}
+
+%% TODO
+
+\section{Non-disturbance (N): commuting logicals survive the merge}
+
+%% TODO
+
+\section{The 3D pipe diagram: validity versus functionality}
+
+%% TODO
+
+\section{Width symbolic, not width evaluated: locality of the per-cube check}
+
+%% TODO
+
+\section{Compiling a PPM statement into surgery phases}
+
+%% TODO
+
+\section{Resource laws on any flat PPM program: rounds and balance}
+
+%% TODO
+
+\section{Attribution, and the verifier's blind spot: an identity merge}
+
+%% TODO
+
+\begin{inthetree}[sources this chapter is written from]
+\begin{itemize}[leftmargin=1.2em,itemsep=1pt]
+  \item \file{FormalRV/QEC/LatticeSurgery/LDPCSurgery.lean:98 (SurgeryGadget), :116-137 (merged parity matrices), :202 (verify\_surgery\_gadget)}
+  \item \file{FormalRV/QEC/LatticeSurgery/SurgeryCorrect.lean:390 (surgery\_eigenvalue), :446, :467, :546 (surgery\_preserves\_commuting\_logical), :552-571 (SurgeryFaultTolerant), :595 (surgery\_implements\_logical\_measurement), :1143 (Z-type mirror)}
+  \item \file{FormalRV/QEC/LatticeSurgery/LaSre.lean:36 (LaSre)}
+  \item \file{FormalRV/QEC/LatticeSurgery/WidthScaling.lean:28, :64, :131, :169 (zMerge\_funcOK), :264 (zMerge\_LaSCorrectFull)}
+  \item \file{FormalRV/QEC/Parametric/Surgery.lean:72 (LSPhase), :121 (oneSurgery)}
+  \item \file{FormalRV/QEC/Parametric/SurgeryFlat.lean:42, :52 (compileStmtP), :170 (rounds\_prog), :180 (balanced\_prog), :205 (attributionP\_refutes\_constant)}
+  \item \file{FormalRV/Audit/GidneyEkera2021/ParametricPPMSurgery.lean:115 (measure\_merge\_is\_nondegenerate)}
+  \item \file{Library/2407.18393, 2410.02753, 2503.05003, 2510.08523, 2603.05082 (the surgery corpus)}
+\end{itemize}
+\end{inthetree}
+
+%% FIGURE SLOTS: fig:surgery-phases, fig:merged-code, fig:span-witness, fig:las-pipe, fig:correlation-surface, fig:zmerge-width, fig:ppm-to-surgery
+
+\section*{Exercises}
+\addcontentsline{toc}{section}{Exercises}
+
+\begin{exercise}[\diffA]
+PROJECT. Given a SurgeryGadget, write out the merged X and Z parity matrices as block matrices and explain in words what the span witness witnesses. State which three of the four fault-tolerance criteria the Boolean verifier decides, what the fourth is, and why it is not decidable there.
+\end{exercise}
+
+\begin{exercise}[\diffB]
+PROJECT. An adversary submits a compiler that emits `merge axis []` for every PPM statement. Decide which of attribution, seam count, merge/split balance, and round count it passes, and produce the one theorem that catches it.
+\end{exercise}
+

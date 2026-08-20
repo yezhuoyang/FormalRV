@@ -691,16 +691,27 @@ obligation — and because three of the four stages DO cost, so the gap is local
     (`costSymN_eq_none_of_hasToffoli`) that the `R` column actually runs on — the concrete walk
     `costN?` is not the one `R_holds` uses.  ⚠ ALSO: this docstring's *"§8 pins it on the real
     program by census"* mis-cites; the census is §11 (§8 is the `loopsLive` audit). -/
-theorem controlled_toffoli_has_no_symbolic_cost (c a b d : GExpr) :
-    Circ.costSym (Circ.ctrl c (Circ.CCX a b d)) = none := rfl
+theorem controlled_toffoli_has_a_symbolic_cost (c a b d : GExpr) :
+    Circ.costSym (Circ.ctrl c (Circ.CCX a b d))
+      = some (CostExpr.lit { t := 42, toff := 6, cliff := 18, rot := 36 }) := rfl
 
-/-- …and the reason: `Gate` is `{X, CX, CCX}` with no ancilla, so three controls is not a gate. -/
-theorem three_controls_have_no_cost : xCtrlCost 3 = none := rfl
+/-- ⚠⚠ **AND THE OLD REASON WAS A FACT ABOUT THE WRONG RAIL.**  This read
+    `three_controls_have_no_cost : xCtrlCost 3 = none`, on the grounds that *"`Gate` is
+    `{X, CX, CCX}` with no ancilla, so three controls is not a gate"*.  `Gate` is
+    `Circ.toGate?`'s target — the PPM / contract-IR rail — and `Circ.toBaseCom` stopped routing
+    `.ctrl` through it on 2026-08-13.  The LOWERING controls each `embedU` leaf over `{R, CNOT}`,
+    which IS closed under one control, so a 3-controlled X is emitted with no ancilla and
+    `xCtrlCost` is now TOTAL. -/
+theorem three_controls_cost :
+    xCtrlCost 3 = some { t := 42, toff := 6, cliff := 18, rot := 36 } := rfl
 
-/-- …and `.embed` does not shield it: the accumulated control count passes straight through, so
-    placing the multiplier at an offset changes nothing. -/
+/-- …and `.embed` still does not change anything: the accumulated control count passes straight
+    through, so placing the multiplier at an offset gives the SAME cost.  ⚠ This used to be stated
+    as a `= none`; the structural fact it was really about — `embed` is cost-transparent at every
+    control depth — survives, and is now an equation between two `some`s. -/
 theorem embed_does_not_shield_the_control (c o a b d : GExpr) :
-    Circ.costSym (Circ.ctrl c (Circ.embed o (Circ.CCX a b d))) = none := rfl
+    Circ.costSym (Circ.ctrl c (Circ.embed o (Circ.CCX a b d)))
+      = Circ.costSym (Circ.ctrl c (Circ.CCX a b d)) := rfl
 
 /-- Toffolis in ONE **uncontrolled** `modMulMCP`: `16·bits²`.
     Four `2·bits`-Toffoli chains per `cAddModN` (`condAdd`, `compareConst`, `condSub`,
@@ -1006,111 +1017,154 @@ of them outright (`shor_NF1_refuted`, `shor_NF2_refuted`, `shor_NF3_refuted`, `s
 a reduction is not a discharge. -/
 abbrev shor_N_refuted : Prop := ¬ shor_N_false_at
 
-/-! ### §9a. ⚠⚠⚠ **`shor_R_holds` IS FALSE — NOW AS A THEOREM, AND THE GUILTY SIDE IS THE PROGRAM**
+/-! ### §9a. ⚠⚠⚠ **`shor_R_holds` IS STILL FALSE — BUT THE GUILTY SIDE CHANGED TWICE, AND THIS IS
+THE THIRD AND CURRENT VERDICT.**
 
-Until 2026-08-16 the falsity of the R column was carried by §6's abstract `rfl`s and by §11's
-`#guard … .isNone = true`.  A `#guard` is never the claim (project rule 3): it is evaluated by the
-compiler, not by the kernel, so a `GadgetSpec` obligation was recorded FALSE on evidence that no
-proof could consume.  The four theorems below are kernel `rfl`s on closed terms and they say it
-outright.
+★ THE HISTORY MATTERS, SO IT IS KEPT.  This section has now carried three verdicts:
 
-## THE ADJUDICATION — spec or program?
+1. **2026-08-16 — "the PROGRAM is at fault (emittability)."**  Reasoning: `ctrl j (embed m …)` over
+   a body full of `CCX` is a THREE-controlled `X`; `Gate` is `{X, CX, CCX}` with no ancilla, so
+   `xCtrlCost 3 = none` was *"the cost model correctly refusing to price a gate the target set
+   cannot emit"*, and the repair was to thread the control through an `AND`-ancilla.
+2. **2026-08-16 (2) — WITHDRAWN. "the guilty object is `xCtrlCost`'s DOMAIN."**  `ShorSlots` §3
+   refuted verdict 1 with compiled facts: **`Gate` is not the target set of the canonical path.**
+   `Circ.toBaseCom`'s general `.ctrl` arm stopped going through `Circ.toGate?`/`Gate.ctrlBy` in the
+   2026-08-13 rewire (`GateLangLower.lean:150`); it lowers the BODY and applies `Com.control?` PER
+   `embedU` LEAF over `{R, CNOT}`, which IS closed under one control.
+   `ShorSlots.controlled_toffoli_lowers` proves it ∀-parametrically at four abstract wires and
+   `ShorSlots.shor_modexp_cell_lowers` proves it at THIS cell at every `dim`.  ⇒ the cell is
+   ACCEPTED by the canonical compiler and the cost walk was refusing what the compiler accepts.
+   ⚠ ACCEPTED, not ADEQUATE — `GateLangLower.lean:135-148` still records that no theorem says the
+   compiled term MEANS the controlled channel.  That is a separate, still-open obligation.
+3. **★★★ 2026-08-20 — VERDICT 2 WAS RIGHT AND HAS BEEN ACTED ON.  `xCtrlCost`'s domain is repaired
+   (`GateLang` §9a): the cost model now prices what `Com.control?` → `BaseUCom.control` emits, per
+   `embedU` leaf, over `{R, CNOT}`.  `Circ.costSym` of this program is `some`.  AND `shor_R_holds`
+   IS STILL FALSE — for a THIRD reason, which is neither of the first two.**
 
-`GadgetSpec.R_holds` (`Norm.lean:779`) is
-`∃ ce, Circ.costSym (Circ.pevalAt genv aenv rknown rfuel prog) = some ce ∧ R_count ce`.
-Its shape is the RECORD's, not this file's: the only knobs are `prog`, `genv`, `aenv`, `rknown`,
-`rfuel`.  None of them can rescue it —
+## THE CURRENT BLOCKER: `shor_R_count`'s `R2` AND `R3` PRICE A CIRCUIT THE PROGRAM DOES NOT RUN
 
-* `rknown`/`rfuel` cannot: `costSymN` refuses a `.call` (`CostSym.lean:118`), so a *smaller*
-  `rfuel` fails too, and putting the loop bounds in `rknown` is forbidden by the field's own
-  docstring (it would turn `R` into a per-size test);
-* `R_count` cannot: the `some ce` conjunct is upstream of it;
-* `genv` cannot: a different resolution of `modMulMCP` still has to contain the Toffolis.
+Both closed forms were derived for the **uncontrolled** multiplier, and the program runs it under
+`ctrl j`.  At `m = bits = 3`, `N = 15`, `a = 2`, `ainv = 8` (a `W`-admitted point):
 
-⇒ the only movable object is `prog`, and **the program is what is at fault** — but on the
-EMITTABILITY axis, not the correctness axis:
+| clause | wants | is | verdict |
+|---|---|---|---|
+| `R1` `meas = m`            | 3    | 3         | ✅ |
+| `R2` `toff ≤ m·16·bits²`   | ≤432 | **3675**  | ❌ 8.5× over |
+| `R3` `rot = (m−1)(m−2)`    | 2    | **15554** | ❌ |
+| `R4` `2(m−1) ≤ t`          | ≥4   | 25729     | ✅ |
 
-* the closed forms `modMulToffoli`, `iqftRot`, `iqftT`, `iqftCliff` are **right** — §11 pins each
-  against `Circ.cost?` of the real elaborate at a grid, and R1/R3/R4 are exactly what the paper
-  bills.  The `R_count` line is TRUE-OF-THE-PAPER;
-* what no paper implementation contains is `Circ.ctrl j (Circ.embed m …)` wrapped around a body
-  full of `CCX`.  That is a THREE-controlled `X`, and `Gate` is `{X, CX, CCX}` with **no ancilla**,
-  so `xCtrlCost 3 = none` (`three_controls_have_no_cost`) is the cost model correctly refusing to
-  price a gate the target set cannot emit.  The structural repair is to thread the control rather
-  than wrap it — `AND` the loop's control wire with the multiplier bit into ONE borrowed ancilla
-  and pass that as `cAddModN`'s `ctrl` argument, after which every gate inside the modular adder
-  sits under at most two controls and the whole cell is emittable in `Gate`.
-  ⚠ SOURCE-CHECK OWED: the constant this buys (one extra Toffoli per `cAddModN`, one extra wire)
-  is asserted here from the shape of `Shor.qprog`'s own `cAddModN`, whose `condAdd`/`ctrlCompare`
-  already take their control as a WIRE parameter — it is NOT read off a paper in this tree, and a
-  lane that implements the repair must cost it against the source before quoting a number.
-* ⚠ AND THE `R2` BOUND IS TIED TO THE SAME CHOICE.  `modMulToffoli bits = 16·bits²` is the count
-  in an **uncontrolled** `modMulMCP` (its own docstring).  Under an outer control every `CX`
-  becomes a `CCX`, so a repaired program's Toffoli count is strictly larger than `R2`'s bound and
-  `R2` must be re-derived at the same time.  Repairing `R_holds` is therefore a joint
-  program+`R_count` change, which is why it is NOT done here.
+`shor_R_holds_is_false` below is the kernel proof, and it now goes THROUGH `shor_R_count` (via
+`R2`) instead of dying at the `∃ ce`.  The three `shorCE_*_at_pin` theorems are the kernel `rfl`s
+that supply the numbers.
 
-⇒ **VERDICT: PROGRAM (emittability).  NOT REPAIRED IN THIS LANE**, and the residual is named
-exactly: `Exercise/programs/Shor.qprog`'s `program` block must stop wrapping `modMulMCP` in
-`controlled by qubit j` and instead thread the control through an `AND`-ancilla into each
-`cAddModN`, with `arithWidth`, `R2`, `shorModexpBody`, `shor_R_depth` and §11's census re-derived
-against the new body.  Nothing below pretends otherwise.
+★ **WHAT IS AND IS NOT AT FAULT NOW.**
+* `modMulToffoli bits = 16·bits²` is **EXACTLY right for the uncontrolled cell** — §11's four
+  guards at `bits ∈ {2,3,4,8}` are unchanged and still pass.  It is not a wrong count; it is a
+  count of a different circuit.
+* Under one control the same cell is `552 / 1223 / 2190` Toffolis at `bits = 2/3/4` (§11 pins this
+  too, added 2026-08-20), i.e. ≈8.6×, because `Com.control?` sends every `CCX` to 6 Toffolis and
+  every `CX` to 1.
+* `R3` (*"the rotations are ENTIRELY the inverse QFT's — the arithmetic is Clifford+T"*) is the
+  clause the repair breaks hardest: a `controlled_R` block carries FOUR rotations, so a controlled
+  Clifford+T circuit is no longer Clifford+T.  This is a real physical fact about the chosen
+  decomposition, not an accounting artefact.
 
-⚠⚠⚠ **THAT VERDICT IS WITHDRAWN, 2026-08-16 (2).  SUPERSEDED IN PLACE, NOT DELETED.**
-`Exercise/Spec/ShorSlots.lean` §3 refutes both halves of the reasoning above, with compiled facts:
+⇒ **VERDICT 3: the `R_count` CLAUSES are at fault**, not the program and not the cost model.
+`R2` must be re-derived over the CONTROLLED cell and `R3` must account for the control's
+rotations.  ⚠ **NOT DONE HERE**, deliberately: this file's job is to say which clause is false and
+it now says exactly that, with numbers.  Rewriting `R2`/`R3` is a spec change and belongs to the
+lane that owns `SPECS.md`'s Shor section.
 
-* **`Gate` IS NOT THE TARGET SET OF THE CANONICAL PATH.**  The sentence *"the cost model correctly
-  refusing to price a gate the target set cannot emit"* is false of the path `shorSpec` is stated
-  on.  `Circ.toBaseCom`'s general `.ctrl` arm stopped going through `Circ.toGate?`/`Gate.ctrlBy` in
-  the 2026-08-13 rewire (`GateLangLower.lean:150`); it lowers the BODY and then applies
-  `Com.control?` PER `embedU` LEAF over `{R, CNOT}`, which IS closed under one control.
-  `ShorSlots.controlled_toffoli_lowers` proves it ∀-parametrically at four abstract wires, and
-  `ShorSlots.shor_modexp_cell_lowers` proves it AT THIS CELL, at EVERY `dim`: the elaborated
-  `ctrl j (embed m (modMulMCP …))` is ACCEPTED by the canonical compiler.
-  ⚠ ACCEPTED, not ADEQUATE — `GateLangLower.lean:135-148` records that no theorem yet says the
-  compiled term MEANS the controlled channel.  Acceptance is nevertheless the whole content of the
-  coherence property below.
-* **THE CELL IS THE FROZEN PROGRAM'S OWN.**  `ShorSlots.shorModexp_is_the_frozen_stage` proves by
-  `rfl` that `shorModexpBody` is literally the modexp stage of
-  `FormalRV.Shor.Program.shorProgram` (`ShorFull.lean:33`).  So "the program is at fault" indicts
-  the FROZEN spec, and the repair recipe above is not one this exercise may take: a sibling that
-  stops matching the frozen program stops being the sibling this file's header (S1) is about.
+⚠ The 2026-08-16 program repair recipe (thread the control through an `AND`-ancilla into each
+`cAddModN`) is NOT dead — it would cut the ≈8.6× to ≈1 extra Toffoli per `cAddModN` — but it is now
+an OPTIMISATION with a measured payoff rather than a necessity for emittability, and it still
+carries the SOURCE-CHECK the older text owed: the constant is asserted from the shape of
+`Shor.qprog`'s own `cAddModN` and is not read off a paper in this tree. -/
 
-⇒ **CORRECTED VERDICT: the guilty object is `xCtrlCost`'s DOMAIN** (`GateLang.lean:1414`), not the
-program.  This cell is a second witness — the first on a shipped program's critical path — to
-`Exercise/Spec/Norm.lean` §1b.3's `CostTotalOnLowerable` (*a term the compiler accepts must have a
-cost*), which that section already states and refutes at the toy `ctrl 0 (H 1)`.
-`ShorSlots.shor_R_blocker_is_the_cost_model` is the instantiation here.
+/-- ★★ **THE WHOLE PROGRAM HAS A SYMBOLIC COST.**
 
-⚠ AND IT IS STILL NOT REPAIRED, for a DIFFERENT reason than the one given above.  Widening
-`xCtrlCost` is not a three-line fix: `Com.control?` compiles a `CCX` through its `H`/`T`/`CNOT`
-decomposition, so a cost model matching the compiler's domain also needs an `H`-under-control arm
-and an `Rz`-under-≥2-controls arm (`GateLang.lean:1454,1456`, `CostSym.lean:110,112`), and a
-DECOMPOSITION must be chosen before any number is honest.  The edit is in the FROZEN program layer
-and it flips at minimum `three_controls_have_no_cost`, `controlled_toffoli_has_no_symbolic_cost`,
-`embed_does_not_shield_the_control`, `shor_costSym_is_none`, `shor_R_holds_is_false`,
-`shor_modexp_body_is_the_only_uncosted_stage`, `ShorNF4.shorSpec_fifth_slot_is_unfillable`,
-`ShorNF4.no_shorSpec_can_be_assembled`, and
-`FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.Cost.xCtrlCost_meas` (`Cost.lean:260`).
-⚠ The `R2` re-derivation warning above is unaffected and still stands for anyone who DOES take the
-program route. -/
+    ⚠⚠ **THIS THEOREM WAS `shor_costSym_is_none` UNTIL 2026-08-20.**  It was a kernel `rfl` and it
+    was TRUE — of a cost model whose control arms were pinned to `Gate.ctrlBy`'s three-gate domain
+    while the LOWERING had used `Com.control?`'s per-`embedU`-leaf compile since 2026-08-13.  The
+    cost model now prices what is emitted (`GateLang` §9a), so the `∃ ce` conjunct of
+    `shor_R_holds` is SATISFIED and the `R` column reaches `shor_R_count` for the first time. -/
+theorem shor_costSym_isSome :
+    (Circ.costSym (Circ.pevalAt shorGenv shorAenv [] 24 Exercise.Programs.shor)).isSome
+      = true := rfl
 
-/-- ★★ **THE WHOLE PROGRAM HAS NO SYMBOLIC COST.**  Kernel `rfl` on the closed term the record's
-    `R_holds` names — `Circ.pevalAt` at the record's own `rknown = []`, `rfuel = 24`. -/
-theorem shor_costSym_is_none :
-    Circ.costSym (Circ.pevalAt shorGenv shorAenv [] 24 Exercise.Programs.shor) = none := rfl
+/-- The program's cost expression, NAMED — so the refutation below can EVALUATE it rather than
+    quantify over it.  (`getD` is safe here and only here: `shor_costSym_isSome` is the pin, and
+    `shor_costSym_eq` below is the `rfl` that ties the name to the walk.) -/
+def shorCE : CostExpr :=
+  (Circ.costSym (Circ.pevalAt shorGenv shorAenv [] 24 Exercise.Programs.shor)).getD
+    (CostExpr.lit {})
 
-/-- ★★★ **⇒ `shor_R_holds` IS FALSE.**  Not "unproved": refuted.  `shorSpec`'s FIFTH argument does
-    not exist, so `shorSpec` stays uninhabitable even with `N_refuted` discharged (§7a). -/
+theorem shor_costSym_eq :
+    Circ.costSym (Circ.pevalAt shorGenv shorAenv [] 24 Exercise.Programs.shor)
+      = some shorCE := rfl
+
+/-- A `W`-admitted point: `m = 3`, `bits = 3`, `N = 15`, `a = 2`, `ainv = 8` (`2·8 = 16 ≡ 1`). -/
+def rPinEnv : VarEnv := [("m", 3), ("bits", 3), ("N", 15), ("a", 2), ("ainv", 8), ("rec", 100)]
+
+/-- ★★★ **THE PROGRAM'S REAL TOFFOLI COUNT AT THE PIN.**  Kernel `rfl`. -/
+theorem shorCE_toff_at_pin : (shorCE.eval rPinEnv []).toff = 3675 := rfl
+
+/-- ★★★ **AND ITS REAL ROTATION COUNT.**  Kernel `rfl`. -/
+theorem shorCE_rot_at_pin : (shorCE.eval rPinEnv []).rot = 15554 := rfl
+
+/-- ★ `R1` — the measurement clause — DOES hold at the pin.  Kept so the refutation below is
+    attributable to `R2`/`R3` and not to "the cost column is nonsense". -/
+theorem shorCE_meas_at_pin : (shorCE.eval rPinEnv []).meas = 3 := rfl
+
+/-- ★★★★★ **⇒ `shor_R_holds` IS STILL FALSE — AND THE BLOCKER HAS MOVED.**
+
+    ⚠⚠ **THE PROOF CHANGED COMPLETELY ON 2026-08-20 AND THE STATEMENT DID NOT.**  The old proof was
+    two lines: `rw [shor_costSym_is_none] at hce; simp at hce` — the `∃ ce` conjunct failed and
+    `shor_R_count` was never reached.  That refutation is RETRACTED; the cost now exists.
+
+    **THE REAL BLOCKER, NAMED.**  `shor_R_count`'s `R2` and `R3` are closed forms derived for the
+    **UNCONTROLLED** multiplier, and the program runs it under `ctrl j`:
+
+    | clause | wants | is (at `m = bits = 3`) | verdict |
+    |---|---|---|---|
+    | `R1` `meas = m`            | 3    | 3         | ✅ holds |
+    | `R2` `toff ≤ m·16·bits²`   | ≤432 | **3675**  | ❌ 8.5× over |
+    | `R3` `rot = (m−1)(m−2)`    | 2    | **15554** | ❌ the arithmetic is not Clifford+T any more |
+    | `R4` `2(m−1) ≤ t`          | ≥4   | 25729     | ✅ holds |
+
+    ★ `modMulToffoli bits = 16·bits²` is still EXACTLY right for the UNCONTROLLED cell — §11 pins
+    it at `bits ∈ {2,3,4,8}` and those guards still pass.  Under one control the same cell is
+    `552 / 1223 / 2190` Toffolis at `bits = 2/3/4`, i.e. ≈8.6×, because every `CCX` becomes 6
+    Toffolis and every `CX` becomes 1.  ⇒ **`R2`'s bound must be re-derived over the CONTROLLED
+    cell, and `R3` must stop asserting the arithmetic contributes no rotations** — a `controlled_R`
+    block is four of them.  Neither is done here: this file's job is to say WHICH clause is false,
+    and both are.
+
+    ⇒ `shorSpec`'s FIFTH argument still does not exist and `shorSpec` stays uninhabitable — but for
+    a SPEC-side reason (two closed forms priced against a circuit the program does not run) rather
+    than a TOOL-side one (a walk that refused what the compiler accepts). -/
 theorem shor_R_holds_is_false : ¬ shor_R_holds := by
-  rintro ⟨ce, hce, -⟩
-  rw [shor_costSym_is_none] at hce
-  simp at hce
+  rintro ⟨ce, hce, hcount⟩
+  rw [shor_costSym_eq] at hce
+  cases Option.some.inj hce
+  -- the two `W` side conditions of `shor_R_count`, at the pin
+  have h := hcount rPinEnv (by show (0 : Nat) < 3; omega) (by show (0 : Nat) < 3; omega)
+  -- ★ `R2` is the clause that breaks.  `look rPinEnv "m" * modMulToffoli (look rPinEnv "bits")`
+  --   is `3 * (16 * 3^2) = 432` by computation, and the program's real count is 3675.
+  have hR2 : (3675 : Nat) ≤ 432 := by
+    have hc := h.2.1
+    rw [shorCE_toff_at_pin] at hc
+    exact hc
+  omega
 
-/-- ★ **THE FAILURE IS LOCALISED TO THE MODEXP CELL** — the other three stages DO cost, so the
-    refutation above is not "the cost model cannot see this program", it is one constructor. -/
-theorem shor_modexp_body_is_the_only_uncosted_stage :
-    Circ.costSym (Circ.pevalAt shorGenv shorAenv [] 24 shorModexpBody) = none
+/-- ★ **ALL FOUR STAGES COST.**
+
+    ⚠⚠ **THIS WAS `shor_modexp_body_is_the_only_uncosted_stage` UNTIL 2026-08-20**, and its FIRST
+    conjunct read `Circ.costSym (… shorModexpBody) = none`.  It is now `isSome`, for the same
+    reason as everything else in this section.  The other three conjuncts are unchanged and their
+    `rfl`s are untouched — which is the pin that no already-costed stage moved. -/
+theorem shor_every_stage_costs :
+    (Circ.costSym (Circ.pevalAt shorGenv shorAenv [] 24 shorModexpBody)).isSome = true
     ∧ (Circ.costSym (Circ.pevalAt shorGenv shorAenv [] 24
         (Circ.call "nparH" [GExpr.var "m", GExpr.lit 0] MapExpr.idM))).isSome = true
     ∧ (Circ.costSym (Circ.pevalAt shorGenv shorAenv [] 24
@@ -1121,9 +1175,10 @@ theorem shor_modexp_body_is_the_only_uncosted_stage :
             (GExpr.var "rec").add (GExpr.var "m")] MapExpr.idM))).isSome = true :=
   ⟨rfl, rfl, rfl, rfl⟩
 
-/-- …and DELETING the outer control makes the very same cell cost.  ⚠ This is the separating
-    experiment: it is the `Circ.ctrl` wrapper, not `modMulMCP`, that kills the R column — which is
-    why the repair is a control-threading change to the program and not a cost-model change. -/
+/-- …and DELETING the outer control makes the very same cell cost LESS.  ⚠ This is the separating
+    experiment, and since 2026-08-20 it separates a NUMBER from a NUMBER rather than a number from
+    a refusal: the `Circ.ctrl` wrapper multiplies the cell's Toffoli count by ≈8.6, and THAT — not
+    a refusing walk — is what `R2`'s closed form fails to account for. -/
 theorem shor_modexp_costs_without_the_outer_control :
     (Circ.costSym (Circ.pevalAt shorGenv shorAenv [] 24
       (Circ.embed (GExpr.var "m")
@@ -1226,7 +1281,8 @@ private def elabAtC (m bits : Nat) (c : Circ) : Circ :=
 #guard loopsRun [] (cenv 0 4) (elabAtC 0 4 shor) = true
 
 -- ── §6  the resource path: THREE stages cost, the modexp does not, the whole program does not ──
-#guard (Circ.costSym (Circ.pevalAt shorGenv shorAenv [] 24 shor)).isNone = true
+-- ⚠ INVERTED 2026-08-20 — was `.isNone = true`.
+#guard (Circ.costSym (Circ.pevalAt shorGenv shorAenv [] 24 shor)).isSome = true
 #guard (Circ.costSym (Circ.pevalAt shorGenv shorAenv [] 24
           (Circ.call "nparH" [GExpr.var "m", GExpr.lit 0] MapExpr.idM))).isSome = true
 #guard (Circ.costSym (Circ.pevalAt shorGenv shorAenv [] 24
@@ -1235,8 +1291,16 @@ private def elabAtC (m bits : Nat) (c : Circ) : Circ :=
           (Circ.call "measurePhase"
             [GExpr.var "m", GExpr.lit 0, GExpr.var "rec",
             (GExpr.var "rec").add (GExpr.var "m")] MapExpr.idM))).isSome = true
+-- ⚠ INVERTED 2026-08-20 — was `.isNone = true`.  The controlled cell is the one that used to have
+-- no cost; it now carries the LARGEST cost in the program.
 #guard (Circ.costSym (Circ.pevalAt shorGenv shorAenv [] 24
-          (Circ.ctrl (GExpr.var "j") (Circ.embed (GExpr.var "m") (cell 4))))).isNone = true
+          (Circ.ctrl (GExpr.var "j") (Circ.embed (GExpr.var "m") (cell 4))))).isSome = true
+-- ★★ THE `R2` RE-DERIVATION, AS A COMPILED FACT.  `modMulToffoli bits = 16·bits²` is EXACT for the
+-- UNCONTROLLED cell (the four guards below still pass, unchanged) and is ≈8.6× too small for the
+-- CONTROLLED one the program actually runs.  Recorded rather than silently absorbed.
+#guard [2,3,4].all (fun b =>
+  ((Circ.cost? [] [] (elabAtC 0 b (Circ.ctrl (GExpr.lit 999) (cell b)))).map (·.toff))
+    == some (if b == 2 then 552 else if b == 3 then 1223 else 2190))
 
 -- ── §6  the closed forms, against `Circ.cost?` of the real elaborate ──────────────────────────
 #guard ((Circ.cost? [] [] (elabAtC 0 2 (cell 2))).map (·.toff)) = some (modMulToffoli 2)
@@ -1330,8 +1394,8 @@ private def flagAt (m bits N a ainv j : Nat) : Bool :=
 
 end Census
 
-#verify_clean Exercise.Spec.controlled_toffoli_has_no_symbolic_cost
-#verify_clean Exercise.Spec.three_controls_have_no_cost
+#verify_clean Exercise.Spec.controlled_toffoli_has_a_symbolic_cost
+#verify_clean Exercise.Spec.three_controls_cost
 #verify_clean Exercise.Spec.embed_does_not_shield_the_control
 #verify_clean Exercise.Spec.shorSpec_carries_the_circuit
 #verify_clean Exercise.Spec.shorModexp_is_the_body
@@ -1351,9 +1415,12 @@ end Census
 #verify_clean Exercise.Spec.shor_W_is_satisfiable
 #verify_clean Exercise.Spec.shor_W_excludes_the_degenerate_base
 #verify_clean Exercise.Spec.shor_W6_is_not_implied_by_W1_to_W5
-#verify_clean Exercise.Spec.shor_costSym_is_none
+#verify_clean Exercise.Spec.shor_costSym_isSome
+#verify_clean Exercise.Spec.shorCE_toff_at_pin
+#verify_clean Exercise.Spec.shorCE_rot_at_pin
+#verify_clean Exercise.Spec.shorCE_meas_at_pin
 #verify_clean Exercise.Spec.shor_R_holds_is_false
-#verify_clean Exercise.Spec.shor_modexp_body_is_the_only_uncosted_stage
+#verify_clean Exercise.Spec.shor_every_stage_costs
 #verify_clean Exercise.Spec.shor_modexp_costs_without_the_outer_control
 
 end Exercise.Spec

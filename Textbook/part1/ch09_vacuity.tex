@@ -1,0 +1,419 @@
+\chapter{Vacuity: How a Verified Claim Can Say Nothing}
+\label{ch:vacuity}
+
+\begin{tcolorbox}[breakable,enhanced,colback=black!2,colframe=black!25,boxrule=0.4pt,arc=1pt,
+  left=8pt,right=6pt,top=5pt,bottom=5pt,fonttitle=\sffamily\bfseries\small,
+  coltitle=black!70,colbacktitle=black!5,title={WHAT THIS CHAPTER TEACHES}]
+\begin{itemize}[leftmargin=1.2em,itemsep=2pt]
+  \item Name and recognise seven recurring vacuity shapes, and reach for the matching control
+        without being told.
+  \item Distinguish axiom-cleanliness from non-vacuity, and say precisely what an axiom gate
+        certifies and what it cannot see.
+  \item Repair a vacuity by \emph{narrowing a definition} rather than strengthening a theorem,
+        and show the repair is not merely restrictive.
+  \item Design positive, negative and attribution controls for a specification.
+  \item Read a refutation as a result.
+\end{itemize}
+\end{tcolorbox}
+
+\noindent
+This is the most important chapter in Part~I. Everything before it teaches you to read the
+language; this teaches you to distrust what you read, in specific and productive ways.
+
+The claim to keep in view is not that formal verification does not work. It is narrower and more
+useful:
+
+\begin{center}
+\emph{The instruments that certify a proof is complete are orthogonal to the question of whether
+the statement rules anything out.}
+\end{center}
+
+\section{What an axiom gate checks, and what it cannot see}
+
+A mature Lean development guards itself. The standard guard is an axiom check: confirm that a
+theorem's proof term depends only on Lean's three official axioms, and in particular not on
+\li{sorryAx}. This repository automates it, and the gate appears throughout the tree.
+
+That check is worth having. It catches an unfinished proof that someone forgot to come back to,
+and it catches an unsound experiment leaking into a shipped result. What it \emph{cannot} see is
+whether the theorem says anything.
+
+\begin{center}
+\begin{tabular}{@{}p{0.46\textwidth}p{0.46\textwidth}@{}}
+\toprule
+\textbf{An axiom gate certifies} & \textbf{An axiom gate is blind to} \\
+\midrule
+the proof is complete
+  & the hypothesis is satisfiable \\
+no \li{sorry} was used
+  & the conclusion is falsifiable somewhere \\
+no custom axiom was introduced
+  & the statement is about the intended object \\
+the term type-checks in the kernel
+  & a partial function refused every input of interest \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent
+The right-hand column is what this chapter is about. Each row corresponds to at least one real
+incident in this development.
+
+\begin{vacuity}[the founding example]
+The vanilla Shor capstone shipped with a precondition forcing $2^{\mathit{bits}} = 2N$. $N$ is
+odd; $2^{\mathit{bits}}$ is even. No configuration satisfied it. The theorem was true, complete,
+axiom-clean, digest-pinned, and owned. All four instruments in the left column were green.
+\end{vacuity}
+
+\section{Shape 1: the unsatisfiable hypothesis bundle}
+
+The commonest and most dangerous shape. A specification guards each obligation with a
+well-formedness hypothesis $W$:
+\[
+  W(\mathit{dim}, \mathit{env}) \;\longrightarrow\; \text{(the obligation)} .
+\]
+If $W$ is a conjunction of five arithmetic clauses --- as it typically is, since it has to say
+the register bands fit inside the machine and do not overlap --- then it is entirely possible for
+the conjunction to be unsatisfiable while every individual clause looks reasonable. And then
+\emph{every} obligation guarded by it is vacuously true, all at once.
+
+\subsection{The control: a positive witness}
+
+The fix is not subtle, but it is easy to omit, and it was omitted here. The repair was to prove
+that something satisfies $W$:
+
+\leansnip[the positive control, added after it was found missing]{vac-w-satisfiable}
+
+\noindent
+Two things in that docstring are worth extracting as general lessons.
+
+\paragraph{A negative control is not enough.} The draft carried only a \emph{negative} control:
+a configuration that by design does \emph{not} satisfy $W$, demonstrating that $W$ excludes
+something. That is a useful test --- it shows the precondition is not trivially true --- but as
+the docstring says, ``a negative control without a positive one cannot distinguish `the
+precondition is sharp' from `the precondition is empty'\,''. You need both.
+
+\paragraph{Inhabitation is not the claim.} The witness is at one point ($\mathit{dim} = 8$, a
+three-qubit instance). The specification is universally quantified and holds far more widely.
+The witness is not a weakening of the claim; it rules out ``the one thing a $\forall$-statement
+cannot rule out about itself''.
+
+\begin{pitfall}[a witness at a degenerate point]
+A positive control can itself be nearly vacuous. Grover's $W$ was first witnessed at $n = 2$ ---
+a point where the compile-time \li{ite} erases the multi-control chain, the ancilla band, the
+the uncompute and every Toffoli. The witness is real, but it certifies admissibility of a
+configuration at which most of the program has been compiled away. When you choose a witness,
+choose one where the interesting constructors survive elaboration.
+\end{pitfall}
+
+\section{Shape 2: the zero-trip loop, and fuel that reads as zero}
+
+A guard that is supposed to say ``this loop actually runs'' is a natural thing to want, and a
+natural thing to get wrong, because the degenerate case satisfies almost any formulation.
+
+The sharpest instance in this tree is a specification field intended to certify that a program's
+loops are live. The repository proves it vacuous --- itself:
+
+\leansnip[a development that compiles the refutation of its own guard]{vac-loopslive}
+
+\noindent
+Read what happened. The field applies its liveness test to the \emph{elaborated} term. But
+elaboration unrolls every loop into a sequential chain, so the elaborated term contains no loop
+constructor at all --- and the test's catch-all arm returns \li{true}. At every environment. For
+every program. Including exactly the zero-trip programs the field exists to exclude.
+
+The theorem then exhibits the gap concretely: at $n = 0$ the test \emph{passes} on the
+elaborated term and \emph{fails} on the source. The two halves are proved by \li{rfl}, which is
+worth noticing --- the entire refutation is definitional.
+
+\begin{vacuity}[the shape, stated generally]
+A predicate applied \emph{after} a transformation that destroys the feature it tests will pass
+for the wrong reason. Ask, of any structural guard: at what point in the pipeline is it
+evaluated, and does the thing it is looking for still exist there?
+\end{vacuity}
+
+\subsection{Fuel zero is the silent identity}
+
+A close relative. Elaboration is fuelled --- it takes a step budget, so that it is a total
+function. What happens when the budget is too small?
+
+\leansnip[under-elaboration neither fails nor warns]{vac-fuel-zero}
+
+\noindent
+It returns the input. Not \li{none}, not an error, not a warning: the un-elaborated term, which
+still contains calls and loops. Any theorem of the form ``after elaboration, property $P$
+holds'' that happens to be instantiated at insufficient fuel is a theorem about the
+\emph{source} program, wearing the vocabulary of the elaborated one.
+
+This is why fuel constants are load-bearing, and why a fuel constant chosen by trial rather than
+argument is a hazard. \Cref{ch:elaboration} treats the two inliners' incompatible fuel
+disciplines in detail; the point here is only that a numeric constant can silently decide what a
+theorem is about.
+
+\section{Shape 3: the total-but-refusing function}
+
+A partial function made total by a default is the most productive vacuity generator in the
+language, because the default is invisible at every use site.
+
+The pattern: a lookup returns an \li{Option}; a caller writes \li{.getD []} to get a list; every
+downstream claim is then quantified over that list. If the lookup refuses --- returns
+\li{none} --- the list is empty and every universally quantified claim over it is true.
+
+In this development that shape made an entire class of depth claims satisfied by refusal. A
+depth statement of the form ``every operation's support is contained in the layer's support''
+holds trivially when the support function returns the empty list, and the support function
+returned the empty list precisely on the constructs whose depth was in question.
+
+\begin{vacuity}[refusal-satisfiability, the diagnostic question]
+For any theorem whose hypothesis is ``the partial function succeeded'', or whose conclusion
+quantifies over the result of a defaulted lookup, ask: \emph{on the inputs I care about, does the
+function actually succeed?} If you cannot answer, the theorem's content is unknown --- not
+absent, unknown, which is worse because it looks like knowledge.
+\end{vacuity}
+
+\noindent
+The same shape appears from the other side. A cost function that is partial can make a resource
+line be about a strictly smaller language than the semantic line it sits next to:
+
+\leansnip[the two lines are about the same language]{vac-cost-not-total}
+
+\noindent
+That is the \emph{repaired} statement, and until 2026-08-20 this citation resolved to its
+negation --- a refutation the development shipped, and on which it recorded its own resource
+line for Shor's modular exponentiation as \textsc{false}. Note what the repaired theorem is
+\emph{not}: an inclusion, not an equivalence. The compiler refuses one thing the cost model
+cannot see --- a control wire lying inside its own body's support --- because the cost
+traversal takes no environment and so cannot evaluate a wire. Making the two domains
+\emph{equal} is not achievable; making the resource line total wherever the semantic line
+applies is, and that is the obligation worth writing down.
+
+\noindent
+A program can lower successfully --- so the semantic obligation applies to it --- and have no
+cost --- so the resource obligation does not. Nothing in the specification record makes that
+visible, and for seven days nothing did. \Cref{ch:specnorm} is where the norm confronts this; \Cref{ch:resources} is where the
+cost traversal's domain is pinned down.
+
+\section{Shape 4: the guard that accepts everything, and the guard that refuses everything}
+
+Every structural guard over a seventeen-constructor language has a catch-all arm, and the choice
+of what that arm returns decides which way the guard fails.
+
+\paragraph{Catch-all \id{true} accepts too much.} The liveness test of Shape~2 has no arm for
+the call constructor, so it falls through to \li{true} --- and is therefore blind to loops living
+inside gadget bodies, which is where most loops live.
+
+\paragraph{Catch-all \id{false} refuses too much, which is safer and still not free.} The
+language's classical-wellformedness check returns \li{false} on an un-inlined call, with an
+explicit comment saying that returning \li{true} made the check vacuous on any program that was
+not yet inlined. This is the right choice. But it means the check is uninformative on any
+un-instantiated program, so a theorem using it has, implicitly, a precondition that elaboration
+has already happened.
+
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+catch-all & failure mode & how it presents \\
+\midrule
+\li{true}  & accepts programs it cannot analyse & theorems are broader than they are true \\
+\li{false} & refuses programs it could analyse  & theorems are narrower than they look \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent
+Neither is wrong in general. What is wrong is not knowing which one you have.
+
+\section{Shape 5: the assumption that is a theorem}
+
+A capstone that takes an assumption as a hypothesis, where that assumption is in fact provable
+from the surrounding definitions, is not false --- it is uninformative in a way that is very hard
+to see. The reader assumes the hypothesis encodes a genuine physical or mathematical
+requirement; in fact it encodes nothing, because it could have been discharged.
+
+The reverse error is more common and worse: a hypothesis that \emph{looks} like it constrains
+and does not. Grover's $W$ contained a clause $s < 2^n$ bounding the marked element. It changes
+no truth value: the elaboration at $s$ and at $s + 2^n$ are the same term, so every obligation at
+$s$ is literally the same proposition as at $s + 2^n$. The clause is decorative, and it was
+nonetheless cited as a precondition.
+
+\begin{vacuity}[the test for a decorative hypothesis]
+Delete the clause. Does anything break? If the answer is no, the clause is either a comment or a
+mistake, and either way it should not be read as a constraint. This test is mechanical and
+almost never performed.
+\end{vacuity}
+
+\section{Shape 6: the erased constructor}
+
+A total translation between two languages must do \emph{something} with every constructor of the
+source, and when the target cannot express one, the choices are to refuse or to erase. Erasure is
+seductive because it keeps the function total.
+
+A gate projection in this tree maps six constructors to the identity --- Hadamard, rotation,
+measurement, classical conditional, primitive, and un-inlined call --- and drops the control from
+a controlled block. The file says so plainly, which is to its credit --- and it names the sound
+alternative in the same breath, a sibling that returns \li{none} on every one of those cases.
+(Its docstring lists a seventh, \li{inv}, which no longer exists: see the pitfall in
+\Cref{ch:syntax}. The stale entry is harmless here and diagnostic anyway --- an erasure list is
+exactly the kind of prose nobody revisits.) But consider
+what a theorem proved through that projection means: it is a theorem about a circuit in which the
+Hadamards have been replaced by nothing.
+
+The same erasure appears at smaller scale in the width traversal of \Cref{ch:syntax}, whose
+catch-all silently reports no wires for an un-inlined call.
+
+\begin{vacuity}[erasure plus a permissive guard]
+Erasure alone is survivable if a guard refuses the erased constructs. The lethal combination is
+erasure \emph{plus} a guard whose catch-all admits them: then the translation quietly produces a
+different circuit and the guard certifies it as faithful. When you meet a total translation, find
+its erasing arms first, then find the guard that is supposed to exclude them, and check that the
+guard's arms and the translation's arms agree constructor by constructor.
+\end{vacuity}
+
+\section{Shape 7: the claim about a different object}
+
+The last shape is the one that most threatens Part~II, and it is not really about logic at all.
+
+A resource claim is a statement about a specific program. Counting a program is hard; counting a
+simplified model of it is easy. The temptation --- and it is a strong one, because the model is
+usually introduced for a good reason --- is to count the model and report the number as though it
+were about the program.
+
+There is no logical error here. Every theorem is true. The failure is that the object under the
+theorem is not the object in the headline. This is why \Cref{ch:overview} separated
+\emph{resource fidelity} as its own claim, and why the specification norm of \Cref{ch:specnorm}
+requires a specification to carry its circuit \emph{as a field}: if the circuit is a field, then
+deleting it does not compile, and a claim cannot drift onto a neighbouring object without
+somebody having to change a definition.
+
+\begin{papercode}[proxy objects]
+The rule this project settled on is blunt: a resource number may be reported only for the
+paper-faithful program, never for a proxy that is easier to count. Where a proxy is used, the
+relationship between proxy and program has to be a theorem, not a remark.
+\end{papercode}
+
+\section{Repairs}
+
+Three repairs, in increasing order of preference.
+
+\subsection{Add a conjunct}
+
+The cheapest: strengthen the statement so the degenerate case is excluded. Adding
+\li{0 < comOps C} to the Deutsch--Jozsa capstone rules out the empty circuit. Adding a positive
+control rules out an empty precondition.
+
+This works and it is what most of the \Nob{} lines in \Cref{ch:specnorm} are. Its weakness is
+that it is a patch per theorem: the next theorem someone writes will not have it.
+
+\subsection{Narrow the definition}
+
+Better. If the guard's catch-all admits constructs it cannot analyse, narrow the guard so it
+refuses them. The vacuity then becomes a \emph{failure to apply} --- noisy and local --- rather
+than a silent truth.
+
+The obligation that comes with this repair is to show the narrowing is not merely restrictive:
+that the narrowed guard still admits the programs you care about. A guard that refuses everything
+is perfectly sound and perfectly useless, and it is the natural overshoot of this repair.
+
+\subsection{Make the bad state unrepresentable}
+
+Best, and the one \Cref{ch:overview} opened with. A required witness field cannot be omitted, so
+a specification about nothing cannot be constructed. The failure mode moves from ``green build,
+empty claim'' to ``does not compile''.
+
+The cost is that it is a structural change, and structural changes are expensive in a tree this
+size. That is a real trade-off and not always worth paying --- but it is the only repair that
+protects theorems nobody has written yet.
+
+\section{The discipline: three controls}
+
+Concretely, for any specification you write or review, ask for three things.
+
+\begin{description}[leftmargin=2.0em,style=nextline,itemsep=5pt]
+\item[Positive control --- something satisfies the hypothesis.]
+  An exhibited configuration, at a point where the interesting constructors survive elaboration.
+  Without it, every obligation may be empty.
+\item[Negative control --- something fails the hypothesis, and fails it for the stated reason.]
+  A configuration excluded by exactly one named clause. Without it, the hypothesis may be
+  trivially true.
+\item[Attribution control --- the failure is caused by what you say causes it.]
+  If a negative control is excluded by clause $W_5$, check it is not \emph{also} excluded by
+  $W_1$. A control that fails for two reasons tests neither. This is the control most often
+  missing, because it requires deliberately constructing a near-miss.
+\end{description}
+
+\noindent
+And one more, for conclusions rather than hypotheses: a \emph{falsifiability witness} --- a named
+configuration where the conclusion is \emph{false}. Without it, a conclusion that happens to be
+universally true says nothing about the program.
+
+\section{Reading a refutation as a result}
+
+Finally, a change of attitude. Some of the most valuable statements in this development are
+negative:
+
+\leansnip[refuted, not unproved]{vac-shor-r-false}
+
+\noindent
+This says the vanilla Shor specification's resource line is \emph{false} --- the symbolic cost of
+the program is \li{none} at the record's own settings, so the obligation cannot be discharged and
+is not merely open. That is a much more useful thing to know than ``not yet proved''. It
+localises the problem, it tells the next person not to attempt the proof, and it names what would
+have to change.
+
+A related and even sharper example: a specification can be found guilty rather than the program.
+The vanilla Shor state obligation, as first written, was satisfied by the \emph{do-nothing}
+program at exactly the admitted points --- because the shipped post-processor returns order $1$
+from outcome $0$, and the do-nothing program measures $0$. The correct response was not to fix
+the program. It was to fix the specification.
+
+\begin{vacuity}[the do-nothing test]
+It generalises. Take your specification and try to satisfy it with the empty circuit. If you can,
+you have learned something important, and you have learned it in ten minutes rather than after
+proving the real theorem.
+\end{vacuity}
+
+\section*{Exercises}
+\addcontentsline{toc}{section}{Exercises}
+
+\begin{exercise}
+State, in one sentence each, what an axiom gate certifies and four things it cannot see. Then
+name, for each of the four, a control that would catch it.
+\end{exercise}
+
+\begin{exercise}
+Apply the do-nothing test to the Deutsch--Jozsa capstone of \Cref{ch:first_program}. Which clause
+of the statement rules the empty circuit out? What would the theorem mean without it?
+\end{exercise}
+
+\begin{exercise}[\diffA]
+The liveness guard is vacuous because it is evaluated after elaboration, which destroys loops.
+The stated repair is to evaluate it on the source program instead. Write down what could go
+wrong with the repair --- there is a guard-coverage problem waiting on the other side --- and say
+which constructor causes it.
+\solutionat{\file{Exercise/Spec/Norm.lean}; the catch-all arm of the liveness test.}
+\end{exercise}
+
+\begin{exercise}[\diffA]
+Construct a hypothesis bundle of three arithmetic clauses over \NN{} that is unsatisfiable, where
+no two of the three clauses are jointly unsatisfiable. Explain why pairwise checking is not a
+sufficient control.
+\end{exercise}
+
+\begin{exercise}[\diffA]
+Grover's precondition contains a clause bounding the marked element by $2^n$, and the clause is
+decorative. Prove it: show that the elaboration at $s$ and at $s + 2^n$ are the same term, and
+conclude that every obligation at one is the same proposition as at the other.
+\solutionat{\file{Exercise/Spec/Grover.lean}.}
+\end{exercise}
+
+\begin{exercise}[\diffB]
+Pick a structural guard in \file{FormalRV/Shor/Program/GateLang.lean} with a catch-all arm.
+Enumerate which of the seventeen constructors reach that arm, decide for each whether the answer
+is right, and write the negative control that would expose the first one that is not.
+\end{exercise}
+
+\begin{exercise}[\diffB]
+Take any specification in \file{Exercise/Spec/} and supply the three controls of \S9.10 for it,
+including the attribution control. Report any clause for which you cannot construct a negative
+control excluded by that clause \emph{alone}.
+\end{exercise}

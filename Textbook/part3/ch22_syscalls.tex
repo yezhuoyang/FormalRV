@@ -1,0 +1,73 @@
+% ==== GENERATED CHAPTER STUB — replace the body with prose; keep the label. ====
+\chapter{Syscalls: Syntax, Semantics and System-Level Invariants}
+\label{ch:syscalls}
+
+\begin{tcolorbox}[breakable,enhanced,colback=black!2,colframe=black!25,boxrule=0.4pt,arc=1pt,left=8pt,right=6pt,top=5pt,bottom=5pt,fonttitle=\sffamily\bfseries\small,coltitle=black!70,colbacktitle=black!5,title={WHAT THIS CHAPTER TEACHES}]
+\begin{itemize}[leftmargin=1.2em,itemsep=2pt]
+  \item OUTLINE. The interface between a quantum program and a fault-tolerant machine is a small, code-agnostic syscall set, and this chapter treats it with the same PL discipline as Part I treated Circ: an instruction records which qubits it touches, when it starts, whether it is adaptive, which classical record bands it writes and reads, and which qubits it destroys — but NOT its duration, which the machine supplies, and not what it computes. The chapter argues each design choice from the defect it prevents: routing is mechanism-free because a cost that depends on HOW depends on WHERE, and a position-dependent cost cannot be lifted out of a loop; the loop constructor carries a PERIOD, which is the single field that lets an RSA-2048 schedule print in a few lines and be checked without unrolling 10\^{}11 events; and the printed listing's size bound mentions no parameter, in deliberate contrast with a predecessor format in which a probe listing enumerated all 135 decode rounds line by line. The chapter also treats the audit loop: the listing is parsed and re-checked by an external virtual machine with a CLOSED fault registry, adopted after a free-form fault string let one typo turn every dual-fault case into a mismatch and the same typo in two engines make them silently agree on a fault no document listed.
+  \item Read the syscall set and justify each design choice from the defect it prevents.
+  \item Explain why a loop period, not an unrolling, is what makes the layer scale.
+  \item Design a fault vocabulary that cannot drift, and say why a free string could not.
+\end{itemize}
+\end{tcolorbox}
+
+\section{The syscall set, and what an instruction records}
+
+%% TODO
+
+\section{Duration belongs to the machine; start time belongs to the program}
+
+%% TODO
+
+\section{Mechanism-free routing, and costs that can be lifted out of loops}
+
+%% TODO
+
+\section{Adaptivity: reaction-limited versus distillation-limited}
+
+%% TODO
+
+\section{The loop constructor and its period}
+
+%% TODO
+
+\section{A listing whose size does not grow with its parameters}
+
+%% TODO
+
+\section{Parsing the listing back: the external audit loop}
+
+%% TODO
+
+\section{A closed fault registry, and two retired fault kinds}
+
+%% TODO
+
+\section{Causality, capacity, and what remains outside the model}
+
+%% TODO
+
+\begin{inthetree}[sources this chapter is written from]
+\begin{itemize}[leftmargin=1.2em,itemsep=1pt]
+  \item \file{FormalRV/System/SysProg.lean:105 (Time/TimeUnit), :134-165 (SysOpKind — note the docstring says eight; there are ten), :177-229 (SysOp, SysProg), :274-276 (round-trip checked outside Lean), :277 (pretty), :306 (pretty\_is\_bounded)}
+  \item \file{FormalRV/QEC/Parametric/Syntax.lean:100 (QecStmtS), :121 (QecProgS)}
+  \item \file{FormalRV/QEC/Kernel/Syntax.lean:163 (KStmt — decode and magic as AST nodes; mergeBatch)}
+  \item \file{FormalRV/System/Compile.lean:835 (sched)}
+  \item \file{ftq\_vm/backend/parse\_listing.py:12-30 (the grammar), ftq\_vm/backend/faults.py:1-28, :35-87, :92-102 (the closed registry and the retired kinds)}
+  \item \file{ex/*.sysprog (H\_withdecode, A\_never\_decode, I\_backwards\_causality, J\_zero\_reaction\_chain)}
+\end{itemize}
+\end{inthetree}
+
+%% FIGURE SLOTS: fig:syscall-set, fig:sysop-anatomy, fig:sysprog-listing, fig:period-loop, fig:audit-loop, fig:fault-registry
+
+\section*{Exercises}
+\addcontentsline{toc}{section}{Exercises}
+
+\begin{exercise}[\diffA]
+PROJECT. Write a .sysprog listing by hand for a loop of 60 rounds that measures three qubits and decodes four, using the grammar the parser accepts. Then modify it so the virtual machine raises a decode-of-nothing fault, and again so it raises a causality fault.
+\end{exercise}
+
+\begin{exercise}[\diffA]
+PROJECT. The system layer proves nothing semantic and says so. Give three concrete things it therefore cannot catch and, for each, name the layer where the obligation actually lives.
+\end{exercise}
+

@@ -1,0 +1,88 @@
+\chapter*{Preface}
+\addcontentsline{toc}{chapter}{Preface}
+\markboth{Preface}{Preface}
+
+Two numbers decide whether a cryptosystem is safe. The first is whether an attack
+\emph{works} --- whether the algorithm, run on a perfect machine, returns the factor it
+promises. The second is what the attack \emph{costs} --- how many qubits, how many
+Toffolis, how many hours. Both numbers are now load-bearing in public policy. Migration
+timetables for post-quantum cryptography are set against resource estimates for Shor's
+algorithm, and those estimates come from a small number of extremely careful papers whose
+arithmetic almost nobody has independently reproduced.
+
+This book is about proving both numbers by machine.
+
+\medskip
+
+It is a guide to \textsc{FormalRV}, a Lean~4 development that carries Shor's algorithm from
+a program you can read, through a semantics that says what the program does to a quantum
+state, to a resource account that says what it costs --- and, in Part~III, onward through
+compilation to lattice surgery and a system model. The development is not finished. Parts
+of it are, parts of it are scaffolding, and parts of it are known to be wrong in ways this
+book will point at directly. A guide that pretended otherwise would be useless for the thing
+you probably want to do with it, which is to contribute.
+
+\section*{What makes this hard, and what this book is really teaching}
+
+The difficulty in this subject is not, mostly, the quantum mechanics. Shor's algorithm has a
+short and beautiful correctness argument, and you will meet it in
+\Cref{ch:shor_math}. The difficulty is that a formal statement about a large program
+can be simultaneously true, machine-checked, reviewed, and empty.
+
+That is not a hypothetical. In this repository, a capstone theorem about the vanilla Shor
+program shipped with a precondition that forced $2^{\mathit{bits}} = 2N$ --- a condition no
+odd modulus satisfies, and $N$ is always odd in the interesting case. The theorem was true.
+It passed the build, an abstract-syntax-tree digest, a \textsc{CODEOWNERS} boundary, and
+forty-one \li{#print axioms} checks. Every one of those instruments is satisfied by a
+vacuous theorem. What eventually caught it was a structural change: making a non-vacuity
+witness a \emph{required field} of the specification, so that a specification about nothing
+cannot be constructed at all.
+
+So the skill this book is actually transmitting is a reading skill. Given a Lean statement
+about a quantum program, can you tell what it rules out? The book teaches it the only way it
+can be taught --- by walking through real statements from the tree, including the ones that
+turned out to say less than they appeared to, and by giving that failure mode a permanent
+place on the page. Boxes marked \textsc{Vacuity Trap} appear throughout. They are the most
+important pages here.
+
+\section*{The two roads}
+
+The book's organising idea is that a program has \emph{two} independent things said about
+it, along two roads that share nothing below the surface syntax.
+
+The first road is semantic. A program in the parametric language \Circ{} is
+\emph{elaborated} --- loops unrolled, gadget calls inlined, parameters replaced by literals
+--- and then \emph{lowered} to a ground command language with a state semantics. Elaboration
+is pure structure; no quantum object appears until the second step. A correctness proof
+composes a structural identity from the first layer with a linear-algebra fact from the
+second.
+
+The second road is resource. Cost is computed from the \emph{unelaborated} program, because
+elaboration destroys exactly what a resource claim needs: elaborating a loop with bound $n$
+replaces it with $n$ copies, and a symbolic count in $n$ becomes impossible to state. So the
+cost traversal walks the same syntax without ever touching a state, and produces an
+expression in the parameters.
+
+Keeping these apart is what makes both provable. A great deal of Part~I is about the
+discipline that keeps them apart, and Part~II is where both roads are driven hard, over the
+gadgets of Gidney--Eker\aa~2021 and Gidney~2025.
+
+\section*{Who this is for}
+
+You should be comfortable with linear algebra and with the idea of a quantum circuit. You do
+not need to have used a proof assistant: \Cref{ch:appendix_lean} is a crib sheet sufficient
+to read every listing here, and the early chapters introduce Lean idioms as they arise. You
+do not need prior exposure to programming-language theory either --- grammars, judgements
+and inference rules are introduced from scratch --- though if you have it, you will recognise
+the shape of \Cref{ch:syntax} through \Cref{ch:semantics} immediately.
+
+What you do need is a willingness to be suspicious of a green build.
+
+\section*{Using the development alongside the book}
+
+Everything here is checkable. The repository builds with
+\begin{center}\li{LEAN_NUM_THREADS=2 lake build}\end{center}
+and the exercise suite --- the five algorithms of \Cref{ch:first_program} --- with
+\li{lake build Exercise}. Boxes marked \textsc{Try It In Lean} ask you to run something
+specific and look at what comes back. Do them. The single most common way to misunderstand
+a formal development is to read it without ever watching it refuse something.

@@ -1,0 +1,121 @@
+% ==== GENERATED CHAPTER STUB — replace the body with prose; keep the label. ====
+\chapter{Resources: Count, Space, Depth}
+\label{ch:resources}
+
+\begin{tcolorbox}[breakable,enhanced,colback=black!2,colframe=black!25,boxrule=0.4pt,arc=1pt,left=8pt,right=6pt,top=5pt,bottom=5pt,fonttitle=\sffamily\bfseries\small,coltitle=black!70,colbacktitle=black!5,title={WHAT THIS CHAPTER TEACHES}]
+\begin{itemize}[leftmargin=1.2em,itemsep=2pt]
+  \item Compute a Cost vector by hand from the three leaf pricing functions, and explain why a quantum control raises a gate class.
+  \item Derive a symbolic CostExpr for a parametric program and evaluate it at abstract parameters, using the soundness theorem that welds the two walks.
+  \item Explain why the resource path must NOT elaborate, and what pevalAt does instead.
+  \item Distinguish the space walks and state exactly where each over- or under-approximates.
+  \item State a depth claim together with its parallelism argument, and identify the two extreme cases: depth 1 by disjointness and depth = gate count by a shared wire.
+  \item Say, of any published number, which syntactic object it was counted on.
+\end{itemize}
+\end{tcolorbox}
+
+\section{The Cost vector, and what is deliberately not in it}
+
+%% TODO
+
+\section{Leaf pricing: xCtrlCost, rzCost by index, crzCost by decomposition}
+
+%% TODO
+
+\section{The concrete walk costN?, and its all-or-nothing refusals}
+
+%% TODO
+
+\section{The symbolic walk costSymN, CostExpr's seven formers, and costSymN\_sound}
+
+%% TODO
+
+\section{Why R must not elaborate: pevalAt keeps loops symbolic}
+
+%% TODO
+
+\section{A worked closed form: the measured adder at abstract n}
+
+%% TODO
+
+\section{Space: wires, wireBound, qubitFootprint, and their disagreements}
+
+%% TODO
+
+\section{Depth is not a count: opSupports, and why Cliffords must be extracted}
+
+%% TODO
+
+\section{Two case studies: the Hadamard band and the ripple adder}
+
+%% TODO
+
+\section{Scheduler-independent depth: bounds over ALL valid layerings}
+
+%% TODO
+
+\section{\texorpdfstring{Capacity and batching: \ensuremath{\Sigma\lceil w/P\rceil} is not the layer count}{Capacity and batching: Sigma ceil(w/P) is not the layer count}}
+
+%% TODO
+
+\section{Four depth models, three proved equal, one deleted}
+
+%% TODO
+
+\section{Counting the right object: the ledger discipline}
+
+%% TODO
+
+\begin{inthetree}[sources this chapter is written from]
+\begin{itemize}[leftmargin=1.2em,itemsep=1pt]
+  \item \file{FormalRV/Shor/Program/GateLang.lean:1392 (structure Cost), :1414 (xCtrlCost), :1426 (rzCost), :1435 (crzCost), :1449 (costN?), :1496-1510 (cost?/costDefined/cost), :782 (pevalAt)}
+  \item \file{FormalRV/Shor/Program/CostSym.lean:62 (inductive CostExpr), :81 (eval), :105 (costSymN), :136 (costSym), :142 (foldl\_opt\_sound), :161 (costSymN\_sound), :263, :269, :301 (readsVar), :319 (evalFast)}
+  \item \file{FormalRV/Shor/Program/CostSymFast.lean:155 (eval\_congr), :232 (§3 REMAINING — evalFast\_eq\_eval NOT proved)}
+  \item \file{FormalRV/Shor/Program/Layering.lean:77 (opSupports), :135 (supportsOf, the getD), :155 (stepSched), :180 (toffoliDepth/maxLayerWidth/toffTotal), :198 (batchCount), :347 (asapFrom), :382 (circDepth?)}
+  \item \file{FormalRV/Resource/GateCount.lean:34 (countT), :123 (countT\_eq\_tcount), :143 (countT\_eq\_seven\_countToffoli)}
+  \item \file{FormalRV/Resource/BaseComResourceVector.lean:89 (structure RVec)}
+  \item \file{FormalRV/Lang/ExB\_HPhase.lean:627 (the attributable negative control), :674 (toffoliDepth blind to Cliffords), :992 (hLayer\_S\_and\_R)}
+  \item \file{FormalRV/Lang/ExI\_Adder.lean:673 (ValidLayering), :736, :850, :879 (adder\_R\_depth\_lower), :895 (upper)}
+  \item \file{FormalRV/Lang/ExG\_NestedShape.lean:821, :847 (space additive, count multiplicative), :1077, :1182}
+  \item \file{FormalRV/Lang/DepthOne.lean:175 (all\_gate\_depth\_is\_one), :220, :225, :230}
+  \item \file{Exercise/Spec/MeasAdderResource.lean:358 (measAdder\_costSym\_eq), :403 (measAdder\_peval\_costN)}
+  \item \file{FormalRV/QFT/IQFTCount.lean:373 (the resource triple)}
+\end{itemize}
+\end{inthetree}
+
+%% FIGURE SLOTS: fig:cost-vector, fig:cost-ladder, fig:costexpr, fig:two-walks-weld, fig:asap-schedule, fig:shared-control, fig:batching, fig:depth-two-cases, fig:four-depth-models
+
+\section*{Exercises}
+\addcontentsline{toc}{section}{Exercises}
+
+\begin{exercise}
+Compute by hand the Cost of Circ.ctrl (lit 9) (Circ.CX (lit 0) (lit 1)) and of Circ.CZ (lit 0) (lit 1). State why the second is Clifford and the first is not, then explain why ctrl over a CCX has NO cost at all rather than a large one.
+\end{exercise}
+
+\begin{exercise}
+Write the CostExpr that Circ.costSymN 0 produces for forRange "k" 0 n (Circ.ite (GPred.isZero (var "k")) (CCX …) skip), then evaluate at n = 5. Why is the answer 7 T and not 35 T, and which CostExpr former makes that possible?
+\end{exercise}
+
+\begin{exercise}
+Prove countT g = 7 * countToffoli g on the reversible Gate IR, then explain why the analogous statement is FALSE for Circ.cost and exhibit a counterexample.
+\end{exercise}
+
+\begin{exercise}[\diffA]
+State and prove the .seq case of costSymN\_sound given the IHs. Then explain why the three loop cases need a separate lemma and what its statement must be.
+\end{exercise}
+
+\begin{exercise}[\diffB]
+Given Circ.costSym p = some ce with ce written out explicitly, derive a closed-form Cost at ABSTRACT n \ensuremath{\geq} 2. Which theorem moves you from ce to costN?, and why must the compile-time guards be eliminated as `if`s rather than as `Bool`s?
+\end{exercise}
+
+\begin{exercise}[\diffA]
+Take disjointLayer n (n Toffolis on pairwise disjoint triples) and sharedControlLayer n (the same n under one shared control). Predict toffoliDepth, maxLayerWidth and toffTotal for each, then explain why an extractor that dropped ctrl from the support would make every controlled-adder parallelism claim a claim about an uncontrolled circuit.
+\end{exercise}
+
+\begin{exercise}[\diffB]
+Give a depth LOWER bound for the ripple adder that holds for EVERY scheduler, not just the shipped one. Name the wire that makes the parallelism argument fail, and contrast with the rule that gives the Hadamard band depth 1 in the SAME model.
+\end{exercise}
+
+\begin{exercise}[\diffC]
+Prove foldl\_add\_const : l.foldl (fun acc \_ => acc + c) init = init + Cost.scale l.length c, then use it plus CostExpr.eval\_congr to prove evalFast\_eq\_eval. Note that Mathlib's `ring` is not available in this module. (This is an OPEN obligation in the tree.)
+\end{exercise}
+

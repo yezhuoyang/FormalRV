@@ -1,0 +1,2 @@
+-- illustrative only: this exact declaration does not exist in the repository
+theorem toy (n : ℕ) : n + 0 = n := by simp

@@ -1,0 +1,403 @@
+\chapter{The Syntax of Circ}
+\label{ch:syntax}
+
+\begin{tcolorbox}[breakable,enhanced,colback=black!2,colframe=black!25,boxrule=0.4pt,arc=1pt,
+  left=8pt,right=6pt,top=5pt,bottom=5pt,fonttitle=\sffamily\bfseries\small,
+  coltitle=black!70,colbacktitle=black!5,title={WHAT THIS CHAPTER TEACHES}]
+\begin{itemize}[leftmargin=1.2em,itemsep=2pt]
+  \item Read and write all seventeen constructors of \Circ{}, and place each in the language's
+        four-level stratification \li{GExpr} / \li{GPred} / \li{MapExpr} / \li{Circ}.
+  \item Apply the \emph{wire-slot versus parameter-slot} discipline constructor by constructor,
+        and see what a traversal that ignores it corrupts.
+  \item Explain why placement is a \emph{map} and not an offset, and why reversal rides on the
+        callee's \emph{name} rather than on a constructor of its own.
+  \item Read what \li{Circ.wires} actually counts --- including a classical index it reports as
+        a qubit wire --- and what its catch-all arm silently does not.
+  \item Meet a proved expressiveness limit, and understand why truncated subtraction over \NN{}
+        is at the bottom of it.
+\end{itemize}
+\end{tcolorbox}
+
+\section{Four inductives, one language}
+
+The language is stratified into four mutually supporting inductive types. Getting this picture
+right first makes the seventeen constructors much easier to absorb.
+
+\begin{center}
+\begin{tabular}{@{}llp{0.50\textwidth}@{}}
+\toprule
+type & what it denotes & role \\
+\midrule
+\li{GExpr}   & a natural number   & wire indices, loop bounds, constants, rotation exponents \\
+\li{GPred}   & a boolean          & \emph{compile-time} branch conditions over parameters \\
+\li{MapExpr} & a function $\NN \to \NN$ & where a callee's wires land in the caller \\
+\li{Circ}    & a circuit          & the program itself \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent
+Two observations before the details. First, all four are \emph{syntax}: a \li{GExpr} is a tree,
+not a number, and only becomes a number when evaluated against an environment. Second, nothing
+here mentions a quantum state. \Circ{} is a language about circuits, and the fact that circuits
+act on states is somebody else's job --- \Cref{ch:semantics}'s.
+
+\section{\id{GExpr}: indices as expressions}
+
+\leansnip[the index layer]{gexpr}
+
+\noindent
+Three properties of this type shape everything above it.
+
+\paragraph{It is \NN-valued, and subtraction truncates.} There is no \li{neg}. $3 - 5$ is $0$.
+This is not laziness; wire indices are naturally naturals, and \NN{} is what Lean's arithmetic
+automation is best at. But it has teeth:
+
+\begin{pitfall}[truncated subtraction]
+Over \NN, $3(i-1)+2$ evaluates to $2$ at $i=0$, not to $-1$. A gadget whose $i$-th cell targets
+wire $3(i-1)+2$ therefore aims at wire $2$ on its first iteration --- which may be a wire it
+already owns. This is not hypothetical: an adder in this tree emitted a self-loop
+$\CX(2,2)$ at its smallest instance for exactly this reason. Whenever you see a subtraction
+inside a wire expression, evaluate it at the smallest index in range before believing it.
+\end{pitfall}
+
+\paragraph{Array-valued parameters exist.} The \li{idx} constructor supplies $P[k]$, because the
+per-window widths of \Cref{ch:ge2021} and the residue tables of \Cref{ch:gidney2025} have no
+closed form. They are supplied by a separate array environment.
+
+\paragraph{There is exactly one conditional, and it is there for one reason.} Read the docstring
+on \li{ifLt} above; it is a small essay on why a language feature exists. The short version: a
+gadget owning inputs $[0,n)$ and ancillas $[n, 2n-2)$ must be placed by
+\[
+  i \;\longmapsto\; \text{if } i < n \text{ then } i \text{ else } \mathit{anc} + (i-n),
+\]
+and before \li{ifLt} that map was \emph{not expressible}. The natural workaround --- encoding
+the indicator $[i \ge n]$ as $(i-(n-1)) - (i-n)$ using truncation --- fails, and the failure is
+compiled as a refutation in \file{Exercise/Core/PlacementLimit.lean}: the indicator folds at
+literal $0$ and at no symbolic index, because folding it is a case analysis on a symbolic
+comparison and the type had no way to write one.
+
+\begin{papercode}[expressibility is not equality]
+The same docstring is careful about what \li{ifLt} does \emph{not} buy. At symbolic $n$ the
+conditional does not fold --- that is the point --- so a gadget migrated to a banded map has wire
+expressions that are \emph{correct} and \emph{not syntactically} the ones a
+placement-by-parameter body writes. Any proof step that matched wire expressions up to syntax
+still fails. Adding expressive power to a language solves an expressibility problem and creates
+a normalisation problem; the book will meet the second half of that trade repeatedly.
+\end{papercode}
+
+\noindent
+Notice also why the conditional is \li{ifLt} and not a general \li{ite} over a \li{GPred}: a
+predicate-indexed conditional would make \li{GExpr} and \li{GPred} mutually recursive, and every
+exhaustive recursion over \li{GExpr} in the tree would have to become a mutual block. A language
+design decision made to protect a hundred existing proofs is still a language design decision,
+and this book will point them out where they occur.
+
+\section{\id{GPred}: the compile-time branch}
+
+\leansnip[predicates over parameters, never over qubit values]{gpred}
+
+\noindent
+Three constructors, and the docstring says why each exists: the arithmetic gadgets branch on the
+bits of a constant and on whether a parameter is zero. \li{nonzero} is the generic one, since
+$a < b$ is \li{nonzero (sub b a)} --- an encoding that works precisely because subtraction
+truncates.
+
+The critical point is in the first line: these are predicates over \emph{parameters}, not over
+qubit values. A \li{GPred} is decided during elaboration, when the parameters are known. Nothing
+in this type can look at a quantum state. The run-time counterpart --- branching on a measured
+classical bit --- is a \Circ{} constructor, \li{cif}, and \Cref{ch:measurement} is about it.
+
+\begin{pitfall}[\id{not} is not a constructor]
+The surface language offers \id{if not p:}, but \li{GPred} has no negation. The parser realises
+it by \emph{swapping the branches} of the \li{ite}. So a program using \id{not} and one using
+the swapped form parse to the same term --- which is convenient, and means you cannot recover
+from the \Circ{} term which spelling the author used. The printer of
+\file{Exercise/Show.lean} therefore cannot round-trip that choice, only the meaning.
+\end{pitfall}
+
+\section{\id{MapExpr}: placement is a function}
+
+\leansnip[two shapes, and a docstring that corrects itself]{mapexpr}
+
+\noindent
+A map body is written in a bound local index, and there are two shapes: a general expression,
+and an explicit table. Note that the docstring records its own correction --- \li{table} used to
+be justified by \li{GExpr} having no conditional, which stopped being true when \li{ifLt} was
+added. The justification that survives is different and better: \li{apply} on a \li{table}
+\emph{refuses a symbolic index loudly}, where a general expression cannot. A table map may only
+be applied to a closed index; otherwise \li{apply} returns \li{none} rather than silently
+selecting entry~$0$.
+
+\begin{vacuity}[silent selection versus loud refusal]
+``Silently selecting entry 0'' is the failure mode being designed against, and it is worth
+naming because it recurs. A total function that returns a plausible default on inputs it cannot
+really handle will make downstream theorems true and meaningless. A partial function that
+returns \li{none} makes them fail to apply --- which is noisy, annoying, and correct.
+\Cref{ch:vacuity} shows the reverse case, where a \li{getD} default turned an entire class of
+depth claims into statements about refusal.
+\end{vacuity}
+
+\section{The seventeen constructors}
+
+\leansnip[the object language, with Lean's own commentary]{circ-inductive}
+
+\begin{pitfall}[the listing you just read miscounts itself]
+Line 3 of that listing says \emph{``Eighteen constructors.''} Count the arms: there are
+seventeen. The docstring is stale --- there used to be an eighteenth, \li{inv}, and the commit
+that deleted it did not update the sentence three lines above the inductive.
+
+This is not a quibble, and it is the reason the box appears here rather than in an erratum. The
+count is repeated in eight other files in the tree, so a reader who checks one source against
+another finds agreement and concludes the number is right. The only authority is the inductive
+itself. If you want certainty, ask the kernel rather than the prose:
+\begin{center}
+\li{run_cmd} over the environment reports \li{Circ constructor count = 17}.
+\end{center}
+Keep this in view for the rest of the book: every chapter here cites file and line, and citation
+is not verification. \Cref{ch:elaboration} finds two more stale justifications in this same file,
+which is the best-documented file in the repository --- that correlation is not an accident, and
+\S4.12 explains it.
+\end{pitfall}
+
+\noindent
+It helps to group them.
+
+\begin{center}
+\begin{tabular}{@{}lp{0.62\textwidth}@{}}
+\toprule
+group & constructors \\
+\midrule
+reversible leaves   & \li{X}, \li{CX}, \li{CCX} --- mirror the repository's reversible gate IR
+                      exactly \\
+quantum leaves      & \li{H}, \li{Rz} --- the extension beyond reversible computing \\
+measurement         & \li{measure}, \li{cif} --- measurement and classical feed-forward \\
+abstraction         & \li{call} (with its mandatory placement), \li{prim} \\
+placement           & \li{embed} \\
+control             & \li{ctrl} \\
+structure           & \li{skip}, \li{seq}, \li{ite} \\
+loops               & \li{forRange}, \li{forRangeH}, \li{forRangeDown} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent
+Nine groups, seventeen constructors. Two of them deserve immediate comment --- and so does one
+that is missing.
+
+\subsection{Why there is no inversion constructor}
+
+There is a structural function \li{Circ.reverse} that walks a circuit and reverses it, and there
+is a real problem with it: \li{reverse} cannot descend into an un-expanded \li{call}, because
+there is no body there to reverse. Reversing before inlining therefore yields the \emph{forward}
+circuit, silently.
+
+For a long time this language answered that with an eighteenth constructor. An \li{inv} node was
+syntax, so elaboration could inline first and reverse second, and the ordering was safe. The
+argument is sound as far as it goes, and it is worth being able to reconstruct, because you will
+meet the same shape in other languages.
+
+It is also not what the problem required. What has to survive inlining is the \emph{direction of a
+call} --- and a call already has a field that survives inlining: its \emph{name}. Writing
+\li{!rev!g} for ``\li{g} run backwards'' makes the ordering true by construction, because the
+direction travels with the call and is resolved exactly where the body arrives. The constructor
+was deleted; \Cref{ch:elaboration} tells the rest of that story, including what the deletion cost
+and what it bought.
+
+\begin{vacuity}[a structural function that quietly does nothing]
+\li{reverse} over a \li{call} returning the forward circuit is a perfect specimen, and worth
+keeping in mind even though this language no longer has the defect. It is total, it type-checks,
+and every theorem of the form ``running $c$ then \li{reverse} $c$ is the identity'' becomes
+\emph{false} rather than vacuous --- which is the good case. The bad case is a theorem that only
+ever instantiates \li{reverse} at call-free circuits and therefore never notices. The repair here
+was not to add a guard but to make the bad state unrepresentable, which is the better move
+whenever it is available.
+\end{vacuity}
+
+\subsection{Why \id{prim} is auditable rather than opaque}
+
+\li{prim} names a defined unitary. It is not an escape hatch for an arbitrary function, and the
+docstring lists the reason it is safe: every structural guard in the language --- the
+basis-state definedness check, the reversibility check, the cost function, the gate projection
+--- \emph{refuses} it. So a \li{prim} can never read as a silent identity or a silent zero cost.
+It will make a theorem inapplicable, loudly, which is the behaviour you want from an
+under-specified construct.
+
+\section{Derived gates are definitions, not constructors}
+
+\leansnip[five gates that are definitions]{circ-derived-gates}
+
+\noindent
+$\ZG$ is $\Rzg$ at exponent $0$; $\gsym{CZ}$ is a controlled $\Rzg$; the semi-classical rung of
+\Cref{ch:qft} is a $\Rzg$ under a \li{cif}. Keeping these as definitions rather than
+constructors means every traversal --- cost, wires, lowering, reversal --- handles them
+automatically and correctly, with no arm to forget. It is the single most effective way to
+prevent the class of bug where a new gate is added and three of the eleven traversals are not
+updated.
+
+\section{Wire slots versus parameter slots}
+
+Here is the chapter's central discipline, and the clearest place to see it is the placement
+function.
+
+\leansnip[which fields are wires --- and the two honest refusals]{circ-place}
+
+\noindent
+Study the \li{Rz} arm:
+\begin{center}
+\li{| m, .Rz q k => (m.apply q).map (fun q' => .Rz q' k)}
+\end{center}
+The wire $q$ is mapped. The exponent $k$ is \emph{not}. A traversal that treated every
+\li{GExpr} field alike would rewrite the rotation angle along with the wire index, turning
+$\Rzg\,5\,3$ into $\Rzg\,5\,8$ --- a different gate, silently. The same applies to loop bounds:
+the arms for the three loop forms place only the body.
+
+This is possible because \Circ{} keeps wires and parameters in separate \emph{fields}, even
+though it does not distinguish them by \emph{type}. That is a real weakness, and worth being
+explicit about: nothing in the type system stops you writing a traversal that confuses them. The
+protection is that there are few traversals and they are individually reviewed.
+
+\begin{pitfall}[the slot-blind traversal]
+The docstring names the specific hazard: a general substitution function is slot-blind by
+design, and using it where a placement is wanted corrupts angles and bounds. When you write a
+new traversal over \Circ{}, the first question is which fields are wires. There is no compiler
+diagnostic for getting it wrong.
+\end{pitfall}
+
+\subsection{The two refusals, and the one that stopped being one}
+
+\li{place} is partial, and the docstring defends both refusals: a \li{prim} has no placement
+field to compose into, so remapping would corrupt its parameters and ignoring would drop the
+placement; and a \li{table} map met by a non-closed index is \li{apply}'s own refusal.
+
+Note the third bullet: \emph{a \li{call} is not a refusal any more.} Its placement field takes
+the composition, so an opaque call can be placed without a body. That single field is what makes
+gadget-level abstraction survive placement at all --- before it, the only placement an
+un-expanded call admitted was the identity.
+
+Finally, note that \li{embed} is \emph{consumed} rather than preserved: placing an embed
+composes the two maps. An embed under a map cannot be kept, because the two act on different
+wire spaces and keeping both would require them to commute, which no map does in general.
+
+\section{What counts as a wire}
+
+\leansnip[every wire a circuit touches]{circ-wires}
+
+\noindent
+Read the \li{measure} arm: it reports \emph{two} numbers, and the \li{cif} arm reports the
+condition index too. A measure-and-reset cell on a single qubit therefore contributes four wire
+occurrences, not one.
+
+That is worth pausing on, because the machine state does \emph{not} agree with it. \li{St} has
+two arrays --- \li{St.q} for qubits and \li{St.c} for classical bits --- and the second index of
+\li{measure} addresses the classical one. So this traversal is folding two disjoint address
+spaces into a single list of ``wires''. As an over-approximation for a width bound that is
+merely wasteful; as an input to a \emph{connectivity} argument it is a category error, because a
+classical slot and a qubit with the same number are not the same resource.
+
+\begin{vacuity}[when a traversal and a semantics disagree about what an index means]
+Whenever two functions in a development index into different things with the same \NN, ask which
+one a given theorem is quantifying over. A width theorem proved against this traversal bounds a
+number that mixes the two registers; it does not, on its own, bound either of them separately.
+\end{vacuity}
+
+The stated purpose is connectivity, and the reasoning is good: ``a lookup that writes wires no
+adder ever reads is a circuit-shaped object, not a circuit, and nothing in the language noticed
+that until now''.
+
+\begin{vacuity}[read the catch-all arm]
+The last line is \li{| _ => []}. Fourteen of the seventeen constructors have arms; three fall
+through to the empty list --- \li{skip}, \li{prim} and \li{call}. For \li{skip} that is right. For
+\li{call} it is emphatically \emph{not} what a naive reader expects: an un-expanded call touches
+every wire its body touches, and this function reports none of them.
+
+The function is nonetheless defensible, because its docstring states a precondition: it
+``requires an \textsc{instantiated} circuit --- indices are evaluated, so a \li{call} contributes
+nothing''. Elaboration does eliminate \li{call}, so on its intended input the arm is unreachable.
+But the precondition is enforced by a comment, not by a type. So the question to carry
+away is not ``is this a bug'' --- it is \emph{who checks the precondition at each call site},
+and what a width theorem means if nobody does. \Cref{ch:vacuity} treats this shape at length.
+\end{vacuity}
+
+\section{Three loop forms}
+
+Why does one language need three loops?
+
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+constructor & direction & association when translated \\
+\midrule
+\li{forRange}     & ascending  & accumulate: $((I \comp c_0) \comp c_1) \comp \cdots$ \\
+\li{forRangeH}    & ascending  & head-first: $c_0 \comp (c_1 \comp (\cdots \comp I))$ \\
+\li{forRangeDown} & descending & accumulate \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent
+The first two are \emph{identical in action} and differ only in how the resulting composition
+associates. That sounds like something a proof should quotient away, and in a cleaner world it
+would; here it exists because the reversible-arithmetic gadgets of \Cref{ch:arithmetic} were
+written with a particular association and the proofs match on it syntactically.
+
+The third earns its place differently. A descending chain written with an ascending loop needs
+the body to compute $\mathit{hi}-1-k$, which reintroduces truncated subtraction into every wire
+expression. With \li{forRangeDown} the body stays $\mathit{hi}$-independent. That is a real
+simplification, and it is also what makes reversal work cleanly --- reversing an ascending loop
+should produce a descending one, and now there is a constructor for the answer.
+
+\begin{papercode}[a legacy the language cannot yet shed]
+The \file{Shor.prog} of \Cref{ch:endtoend} carries a comment saying it is the only program still
+naming \id{headfirst} and the descending form, and that removing them is a frozen-tree migration
+needing two named lemmas. That is an honest statement of technical debt, and it is the kind of
+thing this book will report rather than tidy away: a language with three loop forms where two
+would do is a language whose proofs are coupled to an association order.
+\end{papercode}
+
+\section*{Exercises}
+\addcontentsline{toc}{section}{Exercises}
+
+\begin{exercise}
+Count the constructors of \Circ{} and classify each into exactly one of: reversible leaf,
+quantum leaf, measurement, abstraction, placement, control, structure, loop. Then say
+which groups \li{Circ.place} treats uniformly and which need their own arm.
+\end{exercise}
+
+\begin{exercise}
+Compute \li{Circ.wires} by hand on \li{Circ.mz q} for $q = 2$. Explain why the answer has four
+entries when the cell touches one qubit.
+\end{exercise}
+
+\begin{exercise}[\diffA]
+Write the \li{Rz} arm of \li{Circ.place} the wrong way --- mapping $k$ as well as $q$ --- and give
+a concrete gadget and placement on which the two versions produce circuits that differ in
+\emph{action}, not merely in syntax.
+\end{exercise}
+
+\begin{exercise}[\diffA]
+\li{GPred} has no negation, and the parser realises \id{not p} by swapping \li{ite} branches.
+Show that this is sound, and then show that it makes the surface language's printer unable to
+round-trip a program exactly. Is that a defect?
+\end{exercise}
+
+\begin{exercise}[\diffA]
+The \li{ifLt} docstring says the arithmetic encoding of the indicator $[i \ge n]$ ``folds at
+literal $0$ and at no symbolic index''. Verify the first half by evaluating
+$(i-(n-1)) - (i-n)$ over \NN{} at $i = 0$ and at $i = n$, and explain in one sentence why no
+amount of rewriting makes it fold at symbolic $i$.
+\solutionat{\file{Exercise/Core/PlacementLimit.lean} \S1.}
+\end{exercise}
+
+\begin{exercise}[\diffB]
+\li{Circ.wires} returns \li{[]} for \li{call}. Find every call site of \li{Circ.wires} in the
+tree and determine, for each, whether the ``instantiated circuit'' precondition is actually
+established. Report any site where it is not, and say what the resulting width or connectivity
+claim really means.
+\end{exercise}
+
+\begin{exercise}[\diffB]
+\li{forRange} and \li{forRangeH} are identical in action and differ only in association. Write
+the statement of the theorem that would let a proof about one transfer to the other, and explain
+why having it would not by itself allow \li{forRangeH} to be deleted.
+\end{exercise}

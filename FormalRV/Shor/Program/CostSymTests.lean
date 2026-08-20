@@ -68,12 +68,25 @@ private def ms  (c : Circ) : Nat := (c.cost E A).meas
 #guard rep "ctrl(CX) = CCX: 7 T, 1 Toffoli"
   (tct (ctrl (lit 9) (CX (lit 0) (lit 1))) == 7 && tof (ctrl (lit 9) (CX (lit 0) (lit 1))) == 1)
 #guard rep "ctrl(ctrl(X)) = CCX: 7 T"      (tct (ctrl (lit 8) (ctrl (lit 9) (X (lit 0)))) == 7)
-#guard rep "ctrl(CCX): 3 controls, NO cost"
-  ((ctrl (lit 9) (CCX (lit 0) (lit 1) (lit 2))).cost? E A |>.isNone)
-#guard rep "ctrl(ctrl(CX)): 3 controls, NO cost"
-  ((ctrl (lit 8) (ctrl (lit 9) (CX (lit 0) (lit 1)))).cost? E A |>.isNone)
+-- ⚠⚠ INVERTED 2026-08-20.  These three read "3 controls, NO cost" and "ctrl(H) refused", on
+-- `Gate.ctrlBy`'s three-gate ceiling.  `Circ.toBaseCom` has not routed `.ctrl` through `Gate`
+-- since 2026-08-13 — it controls each `embedU` LEAF via `BaseUCom.control` over `{R, CNOT}`, a
+-- CLOSED set — so all three terms are emitted and all three now carry the price of what is
+-- emitted (`GateLang` §9a).  A controlled Toffoli is 6 Toffolis + 9 controlled rotations.
+-- ★ `ctrl(CCX)` and `ctrl(ctrl(CX))` agree EXACTLY, at every depth, because
+--   `control q (CNOT m n) = CCX q m n` definitionally — the two lineages are the same term.
+#guard rep "ctrl(CCX): 6 Toffolis + 9 controlled rotations, no ancilla"
+  (tof (ctrl (lit 9) (CCX (lit 0) (lit 1) (lit 2))) == 6
+    && tct (ctrl (lit 9) (CCX (lit 0) (lit 1) (lit 2))) == 42
+    && clf (ctrl (lit 9) (CCX (lit 0) (lit 1) (lit 2))) == 18
+    && rt (ctrl (lit 9) (CCX (lit 0) (lit 1) (lit 2))) == 36)
+#guard rep "ctrl(ctrl(CX)) is the SAME term as ctrl(CCX), and the same price"
+  ((ctrl (lit 8) (ctrl (lit 9) (CX (lit 0) (lit 1)))).cost? E A
+     == (ctrl (lit 9) (CCX (lit 0) (lit 1) (lit 2))).cost? E A)
 #guard rep "CZ = ctrl(Rz 0) is costable and Clifford" (clf (Circ.CZ (lit 0) (lit 1)) == 3)
-#guard rep "ctrl(H) refused"   ((ctrl (lit 9) (H (lit 0))).cost? E A |>.isNone)
+#guard rep "ctrl(H) is ONE controlled_R block: 2 Clifford + 4 rotations"
+  (clf (ctrl (lit 9) (H (lit 0))) == 2 && rt (ctrl (lit 9) (H (lit 0))) == 4
+    && tct (ctrl (lit 9) (H (lit 0))) == 0)
 #guard rep "ctrl(measure) refused" ((ctrl (lit 9) (measure (lit 0) (lit 0))).cost? E A |>.isNone)
 
 -- `cif` does NOT raise the class; it is not a quantum control.

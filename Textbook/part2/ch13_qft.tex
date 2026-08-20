@@ -1,0 +1,100 @@
+% ==== GENERATED CHAPTER STUB — replace the body with prose; keep the label. ====
+\chapter{The Fourier Transform and Phase Estimation}
+\label{ch:qft}
+
+\begin{tcolorbox}[breakable,enhanced,colback=black!2,colframe=black!25,boxrule=0.4pt,arc=1pt,left=8pt,right=6pt,top=5pt,bottom=5pt,fonttitle=\sffamily\bfseries\small,coltitle=black!70,colbacktitle=black!5,title={WHAT THIS CHAPTER TEACHES}]
+\begin{itemize}[leftmargin=1.2em,itemsep=2pt]
+  \item Write the inverse QFT ladder once, parametrically, in five lines of surface syntax.
+  \item State the QFT specification with the bit reversal IN the exponent, and refute the version that omits it.
+  \item Distinguish the coherent from the semi-classical QFT at the level of the two derived gates cphase and cphaseC.
+  \item Compute the ladder's ASAP depth, discover it equals the gate count, and refute the spec's O(n) depth clause.
+  \item Read the banded/approximate QFT, its cutoff, and where its error hides in a paper's budget.
+  \item Explain, from the language's own definitions, why IQFT \ensuremath{\circ} QFT = id is not provable for two Circ gadgets here.
+\end{itemize}
+\end{tcolorbox}
+
+\section{The transform, and the circuit that realises it up to a permutation}
+
+%% TODO
+
+\section{iqftLadder: a descending loop over targets, an ascending ladder of phases}
+
+%% TODO
+
+\section{The entry form of the spec, with the bit-reversed index in the exponent}
+
+%% TODO
+
+\section{A refutation at n = 2: a spec without bit reversal is FALSE, not merely unproved}
+
+%% TODO
+
+\section{The hypothesis-free version, and why a total path forbids a vacuous reading}
+
+%% TODO
+
+\section{Coherent versus semi-classical: cphase, cphaseC, and measure-and-feed-forward}
+
+%% TODO
+
+\section{Depth = gate count, and what reordering the commuting rotations buys}
+
+%% TODO
+
+\section{Counting the IQFT: the resource triple on one syntactic object}
+
+%% TODO
+
+\section{The approximate QFT: banded at a cutoff, and the error a paper's budget omits}
+
+%% TODO
+
+\section{What is not provable here, and exactly which lemma is missing}
+
+%% TODO
+
+\begin{inthetree}[sources this chapter is written from]
+\begin{itemize}[leftmargin=1.2em,itemsep=1pt]
+  \item \file{FormalRV/Lang/ExH\_QFT.lean:96-122 (iqftLadder and its rfl unfolding), :110, :314 (bitRev), :490 (qft\_S\_entry), :511, :516 (qft\_S\_total), :877-892 (qft\_N\_bitRev\_required), :930, :1265 (qft\_R\_depth), :1276 (depth = gateCount), :1286, :1300-1340 (inv\_does\_not\_conjugate\_Rz, rz\_angle\_neg, rz\_chain\_angle\_sum)}
+  \item \file{FormalRV/Shor/Program/GateLang.lean:428-436 (Z, CZ, cphase, cphaseC)}
+  \item \file{FormalRV/QFT/IQFTCount.lean:346 (the CNOT count), :373 (iqft\_verified\_with\_resources), :385}
+  \item \file{FormalRV/Descent/ShorCapstone.lean:58-64 (§D: stage 3 is banded at cutoff 2, and there is no Born statement)}
+  \item \file{FormalRV/Audit/GidneyEkera2021/PaperAssumptions.lean:26-44 (the paper assumes an ideal QFT), :119, :141 (combineIndependent\_le\_union)}
+  \item \file{Exercise/programs/Shor.prog (qftInv, with its explicit bit reversal)}
+  \item \file{FormalRV/Audit/GidneyEkera2021/Oracle/Measured/EHMeasuredUnarySemiClassical.lean}
+\end{itemize}
+\end{inthetree}
+
+%% FIGURE SLOTS: fig:qft-ladder, fig:bit-reversal, fig:coherent-vs-semiclassical, fig:qft-depth, fig:banded-qft, fig:qft-error-budget, fig:qft-reorder
+
+\section*{Exercises}
+\addcontentsline{toc}{section}{Exercises}
+
+\begin{exercise}[\diffA]
+Refute the claim that a QFT gadget without an explicit bit reversal satisfies the standard QFT specification. Give the smallest width at which the refutation works and the exact output index where the two sides differ.
+\end{exercise}
+
+\begin{exercise}[\diffB]
+Compute the ASAP depth of the IQFT ladder and prove it equals the gate count. Then explain, in terms of the ladder's own wire supports, why O(n) depth requires a DIFFERENT circuit order from the one the count clause is stated about.
+\end{exercise}
+
+\begin{exercise}[\diffB]
+State the resource TRIPLE for the inverse QFT (matrix, counts, qubit width) and prove the CNOT count by induction over the circuit's own loop recursion. Verify n = 2 and n = 3 by hand against the emitted listing.
+\end{exercise}
+
+\begin{exercise}[\diffA]
+Explain, from the definitions of Circ.reverse, Circ.reverseOk and the fixed negative rotation angle, why IQFT \ensuremath{\circ} QFT = id is not provable for two Circ gadgets in this language. Name the one target-side lemma that would close it.
+\end{exercise}
+
+\begin{exercise}[\diffA]
+Write both cphase and cphaseC and say precisely which one a semi-classical QFT uses. Then explain what has to be proved for the two QFTs to be interchangeable in a success analysis, and at what strength.
+\end{exercise}
+
+\begin{exercise}[\diffA]
+GE2021 main.tex:533 says the success analysis assumes an IDEAL QFT even though the implemented QFT is an approximation, and main.tex:1088-1092 enumerates a four-source retry budget that omits QFT synthesis error. Prove that the paper's 'assuming independence' combination never exceeds the union bound, and state what that means for the reported 31\% retry risk.
+\end{exercise}
+
+\begin{exercise}[\diffB]
+Truncate the ladder at cutoff k and state, as a W/S/A/R/N spec, what the banded QFT gadget claims. Which line changes most when k drops from n to 2?
+\end{exercise}
+

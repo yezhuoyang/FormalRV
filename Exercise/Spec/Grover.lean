@@ -3673,7 +3673,18 @@ theorem opSupports_countP_fold :
     ⚠ The `Rz` arm is where the two walks could most easily have drifted: `opSupports` tags a
     singly-controlled `Rz` `false` on a `ctrls.length ≤ 1` test, while `costN?` sends it to
     `crzCost`, a five-case function of the ROTATION INDEX.  `crzCost_toff_zero` is what makes them
-    agree, and it is a fact about the cost model, not about the extractor. -/
+    agree, and it is a fact about the cost model, not about the extractor.
+
+    ⚠⚠ **2026-08-20 — FIVE ARMS OF THIS PROOF CHANGED AND THE STATEMENT DID NOT.**  The cost model
+    was widened to price what `Circ.toBaseCom` actually emits under a quantum control (per-`embedU`
+    -leaf `BaseUCom.control`; `GateLang` §9a), so `.X` past 2 controls, `.CX` past 1, `.CCX` past
+    0, `.H` past 0 and `.Rz` past 1 all have prices where they used to be `none`.  Those five arms
+    used to close by `rfl` on `none = none`; they now close by `Layering.countP_blockSupports`,
+    the single lemma saying the tagged-op count of a block census is its `Cost.toff`.
+
+    ★ **THAT THIS THEOREM STILL HOLDS IS THE SAFETY ARGUMENT FOR THE WIDENING.**  Widening
+    `costN?` alone would have refuted it at `ctrl w (CCX a b c)` — `none` on the left against
+    `some 6` on the right.  Same lockstep the 2026-08-17 `.inv` widening needed. -/
 theorem opSupports_countP_eq_costN_toff :
     ∀ (c : Circ) (env : VarEnv) (aenv : ArrEnv) (off : Nat) (ctrls deps : List Nat),
       (FormalRV.Shor.Program.Layering.opSupports env aenv off ctrls deps c).map
@@ -3682,16 +3693,36 @@ theorem opSupports_countP_eq_costN_toff :
   intro c
   induction c with
   | skip => intro env aenv off ctrls deps; rfl
-  | X qe => intro env aenv off ctrls deps; rcases ctrls with _|⟨w1,_|⟨w2,_|⟨w3,t⟩⟩⟩ <;> rfl
-  | CX ae be => intro env aenv off ctrls deps; rcases ctrls with _|⟨w1,_|⟨w2,t⟩⟩ <;> rfl
-  | CCX ae be ce => intro env aenv off ctrls deps; rcases ctrls with _|⟨w1,t⟩ <;> rfl
-  | H qe => intro env aenv off ctrls deps; rcases ctrls with _|⟨w1,t⟩ <;> rfl
+  | X qe =>
+      intro env aenv off ctrls deps
+      rcases ctrls with _|⟨w1,_|⟨w2,_|⟨w3,t⟩⟩⟩
+      · rfl
+      · rfl
+      · rfl
+      · exact congrArg some (FormalRV.Shor.Program.Layering.countP_blockSupports _ _)
+  | CX ae be =>
+      intro env aenv off ctrls deps
+      rcases ctrls with _|⟨w1,_|⟨w2,t⟩⟩
+      · rfl
+      · rfl
+      · exact congrArg some (FormalRV.Shor.Program.Layering.countP_blockSupports _ _)
+  | CCX ae be ce =>
+      intro env aenv off ctrls deps
+      rcases ctrls with _|⟨w1,t⟩
+      · rfl
+      · exact congrArg some (FormalRV.Shor.Program.Layering.countP_blockSupports _ _)
+  | H qe =>
+      intro env aenv off ctrls deps
+      rcases ctrls with _|⟨w1,_|⟨w2,t⟩⟩
+      · rfl
+      · rfl
+      · exact congrArg some (FormalRV.Shor.Program.Layering.countP_blockSupports _ _)
   | Rz qe ke =>
       intro env aenv off ctrls deps
       rcases ctrls with _|⟨w1,_|⟨w2,t⟩⟩
       · exact congrArg some (rzCost_toff_zero _).symm
       · exact congrArg some (crzCost_toff_zero _).symm
-      · rfl
+      · exact congrArg some (FormalRV.Shor.Program.Layering.countP_blockSupports _ _)
   | measure qe ce => intro env aenv off ctrls deps; rcases ctrls with _|⟨w1,t⟩ <;> rfl
   | cif ce bd ih =>
       intro env aenv off ctrls deps

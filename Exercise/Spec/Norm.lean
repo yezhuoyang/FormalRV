@@ -57,6 +57,13 @@
   FormalRV.Shor.ProgramAdapters.SignedLoweringCert` THE MOMENT THAT MODULE IS GREEN.
 -/
 import FormalRV.Lang.Unitary
+-- ★ 2026-08-20 — for `measFree`, the CANONICAL measurement-free predicate on `BaseCom`
+-- (`CircBaseComMeasFragment.lean:51`).  Imported rather than re-declared: §1b.3's totality proof
+-- needs it and a second copy would be a second rail.  ⚠ This is NOT the module the header's "one
+-- copied definition" note is about — that is `SignedLoweringCert`, whose closure reaches the RED
+-- `CircBaseComCongr.lean`.  This one's closure is `Core.DensitySem` + `Verifier.ProofGate` and it
+-- builds green on its own.
+import FormalRV.Shor.ProgramAdapters.Semantics.BaseCom.CircBaseComMeasFragment
 import FormalRV.Verifier.ProofGate
 
 set_option autoImplicit false
@@ -669,7 +676,7 @@ theorem lower_ctrl_Rz (q t k : GExpr) (env : VarEnv) (off : Nat) :
 
 end Domain
 
-/-! ### §1b.3 ⚠⚠ THE TWO ANALYSES DO NOT AGREE ABOUT THEIR DOMAIN
+/-! ### §1b.3 ★★★★★ THE TWO ANALYSES NOW AGREE ABOUT THEIR DOMAIN
 
 `SPEC_NORM` makes correctness and resource INDEPENDENT: they share the elaborator and nothing else,
 and §2's record enforces that structurally (`S`/`A` never mention `Cost`; `R` never mentions
@@ -677,36 +684,412 @@ and §2's record enforces that structurally (`S`/`A` never mention `Cost`; `R` n
 cost** — otherwise the resource line is silently a statement about a SMALLER language than the
 semantics line, and no reader can tell which one a program was checked against.
 
-That obligation was never written down.  It is written down here, and it is FALSE. -/
+⚠⚠ **THIS SECTION USED TO CONTAIN THE REFUTATION.**  It shipped `cost_is_not_total_on_lowerable`,
+whose witness was `ctrl 0 (H 1)` — a term `Circ.toBaseCom` accepts and the cost walk refused,
+because the cost walk's control arms were pinned to `Gate.ctrlBy`'s three-gate domain while the
+LOWERING had moved to the per-leaf `Com.control?` compile on 2026-08-13.  On 2026-08-20 the cost
+model was widened to price what the lowering actually emits (`GateLang` §9a), and the obligation
+is a THEOREM.  ★ `cost_is_total_on_lowerable` below REPLACES that refutation, and with it
+`ShorR.controlled_toffoli_refutes_CostTotalOnLowerable` and
+`ShorSlots.shor_R_blocker_is_the_cost_model`.
+
+⚠ **IT IS AN INCLUSION AND CANNOT BE AN EQUALITY.**  `Com.control?` refuses one more thing than
+the cost model can see: a control wire lying inside a leaf's `support`.  `Circ.costSymN` takes no
+`VarEnv`/`ArrEnv`, so it cannot evaluate a wire to test that, and no widening of the cost model
+could.  That side condition is a `W`-level obligation and stays there (`lower_ctrl_of_fresh`, §1b).
+The theorem below is therefore "lowers ⇒ costed", never the converse. -/
 
 /-- **★ THE COHERENCE PROPERTY THE TWO PATHS OWE EACH OTHER**, at one term. -/
 def CostTotalOnLowerable (aenv : ArrEnv) (dim : Nat) (c : Circ) (env : VarEnv) (off : Nat) : Prop :=
   (c.toBaseCom aenv dim env off).isSome = true → (Circ.cost? env aenv c).isSome = true
 
-/-- ⚠⚠ **REFUTED — A CONTROLLED HADAMARD HAS A DENOTATION AND HAS NO COST.**
+section CostTotal
+open FormalRV.Shor.ProgramAdapters.CircBaseComMeasFragment (measFree)
 
-    `ctrl 0 (H 1)`: the compiler accepts it (the control is off the block's support, so the
-    projector identity holds and control-introduction succeeds), and the cost model returns `none`
-    because its `H` arm is defined only at control depth `0` (`GateLang.lean:1454`).
+variable {dim : Nat} (aenv : ArrEnv)
 
-    ★ This is the SMALLEST witness — smaller than the controlled Toffoli that
-    `FormalRV/Lang/ExJK_ModExp.lean` §5 records, and it needs no arithmetic gadget at all. It is
-    also the cheaper one to repair: a controlled `H` is one gate, so the missing arm is a constant.
+/-- **A control compiles only over a MEASUREMENT-FREE command.**  `Com.control?`'s `meas` arm is
+    `none` and its `useq` arm needs both halves, so a successful compile certifies the input had no
+    `Com.meas` anywhere.
 
-    ⇒ Either the cost model gains its controlled arms, or the compiler must refuse what the cost
-    model refuses.  Both are policy, and both change published numbers, so neither is taken here —
-    but the choice is now a named obligation instead of folklore. -/
-theorem cost_is_not_total_on_lowerable :
-    ¬ (∀ (aenv : ArrEnv) (dim : Nat) (c : Circ) (env : VarEnv) (off : Nat),
-        CostTotalOnLowerable aenv dim c env off) := by
-  intro h
-  have hlow : (((Circ.ctrl (.lit 0) (Circ.H (.lit 1))).toBaseCom [] 4 [] 0)).isSome = true := by
-    show (Com.control? (0 + (0 : Nat))
-      (Com.embedU (BaseUCom.H (0 + 1))) : Option (BaseCom 4)).isSome = true
-    rw [Com.control?_embedU_of_not_mem _ _ (by simp [BaseUCom.H])]
-    rfl
-  exact absurd (h [] 4 (Circ.ctrl (.lit 0) (Circ.H (.lit 1))) [] 0 hlow)
-    (by simp [Circ.cost?, Circ.costN?])
+    This is the hypothesis-generator for the `.ctrl` case of the totality theorem: it is what lets
+    the induction step from "the whole controlled term lowered" to "the body may be costed at a
+    HIGHER control depth", which is the only place the depth index moves — and the only place the
+    cost walk's two surviving refusals (`.measure`/`.cif` above depth 0) could have bitten. -/
+theorem measFree_of_control? (w : Nat) :
+    ∀ (C C' : BaseCom dim), Com.control? w C = some C' → measFree C := by
+  intro C
+  induction C with
+  | cskip => intro _ _; exact trivial
+  | embedU u => intro _ _; exact trivial
+  | useq a b iha ihb =>
+      intro C' h
+      obtain ⟨a', b', ha, hb, _⟩ := Com.control?_useq_inv w h
+      exact ⟨iha a' ha, ihb b' hb⟩
+  | meas n c₁ c₂ _ _ => intro C' h; exact absurd h (by simp)
+
+/-- The general `.ctrl` lowering arm, INVERTED — for a body that is not the special controlled-phase
+    shape.  `Circ.toBaseCom` matches `.ctrl q (.Rz t k)` BEFORE `.ctrl q b`, so recovering the
+    general equation needs the same `cases b` discharge `lower_ctrl` uses in the forward direction. -/
+theorem ctrl_body_lowers {q : GExpr} {b : Circ} {env : VarEnv} {off : Nat} {C : BaseCom dim}
+    (hnotRz : ∀ t k : GExpr, b ≠ Circ.Rz t k)
+    (hC : (Circ.ctrl q b).toBaseCom aenv dim env off = some C) :
+    ∃ bc, b.toBaseCom aenv dim env off = some bc
+        ∧ Com.control? (off + q.eval env aenv) bc = some C := by
+  have harm : (Circ.ctrl q b).toBaseCom aenv dim env off
+      = match b.toBaseCom aenv dim env off with
+        | some bc => Com.control? (off + q.eval env aenv) bc
+        | none    => none := by
+    cases b <;> first
+      | rfl
+      | exact absurd rfl (hnotRz _ _)
+  rw [harm] at hC
+  cases hb : b.toBaseCom aenv dim env off with
+  | none => rw [hb] at hC; exact absurd hC (by simp)
+  | some bc => rw [hb] at hC; exact ⟨bc, rfl, hC⟩
+
+/-! #### The two fold shapes.
+
+`Circ.costN?` folds LEFT for all three loop constructors.  `Circ.toBaseCom` folds left for
+`forRange`/`forRangeDown` and RIGHT for `forRangeH` (head-first association, `GateLangLower.lean:197`).
+So the transfer needs one INVERSION lemma per lowering shape — "the fold produced a term, therefore
+every cell produced one, and measurement-freeness of the result reaches every cell" — plus one
+TOTALITY lemma for the cost shape. -/
+
+/-- The lowering's left-fold step, named so the inversion lemmas can talk about it. -/
+private def useqL (F : Nat → Option (BaseCom dim)) :
+    Option (BaseCom dim) → Nat → Option (BaseCom dim) :=
+  fun acc k => match acc, F k with
+    | some x, some y => some (Com.useq x y)
+    | _, _ => none
+
+/-- The lowering's right-fold step (`forRangeH`). -/
+private def useqR (F : Nat → Option (BaseCom dim)) :
+    Nat → Option (BaseCom dim) → Option (BaseCom dim) :=
+  fun k acc => match F k, acc with
+    | some x, some y => some (Com.useq x y)
+    | _, _ => none
+
+/-- The cost walk's left-fold step. -/
+private def addL (G : Nat → Option Cost) : Option Cost → Nat → Option Cost :=
+  fun acc k => match acc, G k with
+    | some x, some y => some (x + y)
+    | _, _ => none
+
+private theorem useqL_none (F : Nat → Option (BaseCom dim)) (k : Nat) :
+    useqL F none k = none := by
+  show (match (none : Option (BaseCom dim)), F k with
+        | some x, some y => some (Com.useq x y) | _, _ => none) = none
+  cases F k <;> rfl
+
+private theorem foldl_useqL_none (F : Nat → Option (BaseCom dim)) :
+    ∀ (l : List Nat), l.foldl (useqL F) none = none
+  | [] => rfl
+  | k :: ks => by rw [List.foldl_cons, useqL_none]; exact foldl_useqL_none F ks
+
+/-- **INVERTING THE LEFT LOWERING FOLD.**  If it produced `C` then the seed succeeded and every cell
+    succeeded; and `measFree C` reaches both, because each is a `Com.useq` component of `C`. -/
+private theorem foldl_useqL_pieces (F : Nat → Option (BaseCom dim)) :
+    ∀ (l : List Nat) (acc : Option (BaseCom dim)) (C : BaseCom dim),
+      l.foldl (useqL F) acc = some C →
+      (∃ A, acc = some A ∧ (measFree C → measFree A))
+        ∧ (∀ k ∈ l, ∃ Ck, F k = some Ck ∧ (measFree C → measFree Ck)) := by
+  intro l
+  induction l with
+  | nil =>
+      intro acc C h
+      exact ⟨⟨C, h, fun hC => hC⟩, fun k hk => absurd hk (by simp)⟩
+  | cons k ks ih =>
+      intro acc C h
+      rw [List.foldl_cons] at h
+      obtain ⟨⟨B, hB, hBm⟩, hrest⟩ := ih _ C h
+      cases hacc : acc with
+      | none =>
+          exfalso; rw [hacc, useqL_none] at hB; exact absurd hB (by simp)
+      | some A =>
+          cases hFk : F k with
+          | none =>
+              exfalso
+              rw [hacc] at hB
+              rw [show useqL F (some A) k = none from by
+                    show (match (some A : Option (BaseCom dim)), F k with
+                          | some x, some y => some (Com.useq x y) | _, _ => none) = none
+                    rw [hFk]] at hB
+              exact absurd hB (by simp)
+          | some Ck =>
+              rw [hacc] at hB
+              rw [show useqL F (some A) k = some (Com.useq A Ck) from by
+                    show (match (some A : Option (BaseCom dim)), F k with
+                          | some x, some y => some (Com.useq x y) | _, _ => none) = _
+                    rw [hFk]] at hB
+              have hBeq : B = Com.useq A Ck := (Option.some.inj hB).symm
+              subst hBeq
+              refine ⟨⟨A, rfl, fun hC => (hBm hC).1⟩, ?_⟩
+              intro j hj
+              rcases List.mem_cons.mp hj with rfl | hj'
+              · exact ⟨Ck, hFk, fun hC => (hBm hC).2⟩
+              · exact hrest j hj'
+
+/-- **INVERTING THE RIGHT LOWERING FOLD** (`forRangeH`). -/
+private theorem foldr_useqR_pieces (F : Nat → Option (BaseCom dim)) :
+    ∀ (l : List Nat) (acc : Option (BaseCom dim)) (C : BaseCom dim),
+      l.foldr (useqR F) acc = some C →
+      ∀ k ∈ l, ∃ Ck, F k = some Ck ∧ (measFree C → measFree Ck) := by
+  intro l
+  induction l with
+  | nil => intro acc C _ k hk; exact absurd hk (by simp)
+  | cons k ks ih =>
+      intro acc C h
+      rw [List.foldr_cons] at h
+      cases hFk : F k with
+      | none =>
+          exfalso
+          rw [show useqR F k (ks.foldr (useqR F) acc) = none from by
+                show (match F k, ks.foldr (useqR F) acc with
+                      | some x, some y => some (Com.useq x y) | _, _ => none) = none
+                rw [hFk]] at h
+          exact absurd h (by simp)
+      | some Ck =>
+          cases hrest : ks.foldr (useqR F) acc with
+          | none =>
+              exfalso
+              rw [show useqR F k (ks.foldr (useqR F) acc) = none from by
+                    show (match F k, ks.foldr (useqR F) acc with
+                          | some x, some y => some (Com.useq x y) | _, _ => none) = none
+                    rw [hFk, hrest]] at h
+              exact absurd h (by simp)
+          | some R =>
+              rw [show useqR F k (ks.foldr (useqR F) acc) = some (Com.useq Ck R) from by
+                    show (match F k, ks.foldr (useqR F) acc with
+                          | some x, some y => some (Com.useq x y) | _, _ => none) = _
+                    rw [hFk, hrest]] at h
+              have hCeq : C = Com.useq Ck R := (Option.some.inj h).symm
+              subst hCeq
+              intro j hj
+              rcases List.mem_cons.mp hj with rfl | hj'
+              · exact ⟨Ck, hFk, fun hC => hC.1⟩
+              · obtain ⟨Cj, hCj, hm⟩ := ih acc R hrest j hj'
+                exact ⟨Cj, hCj, fun hC => hm hC.2⟩
+
+/-- **THE COST FOLD IS TOTAL WHEN EVERY CELL IS.**  The `Option`-accumulating fold cannot refuse
+    once no step refuses. -/
+private theorem foldl_addL_isSome (G : Nat → Option Cost) :
+    ∀ (l : List Nat) (acc : Option Cost),
+      acc.isSome = true → (∀ k ∈ l, (G k).isSome = true) →
+      (l.foldl (addL G) acc).isSome = true := by
+  intro l
+  induction l with
+  | nil => intro acc hacc _; exact hacc
+  | cons k ks ih =>
+      intro acc hacc hall
+      rw [List.foldl_cons]
+      refine ih _ ?_ (fun j hj => hall j (List.mem_cons_of_mem _ hj))
+      obtain ⟨x, hx⟩ := Option.isSome_iff_exists.mp hacc
+      obtain ⟨y, hy⟩ := Option.isSome_iff_exists.mp (hall k (List.mem_cons_self ..))
+      show (match acc, G k with | some x, some y => some (x + y) | _, _ => none).isSome = true
+      rw [hx, hy]; rfl
+
+/-- ★★★★★ **THE GENERAL FORM: A TERM THE COMPILER ACCEPTS HAS A COST, AT EVERY CONTROL DEPTH THE
+    LOWERING CAN REACH.**
+
+    The induction needs `n` generalised — the `.ctrl` case costs its body at `n + 1` — and it needs
+    ONE extra hypothesis, `n = 0 ∨ measFree C`, because the two refusals the cost walk KEEPS
+    (`.measure` and `.cif` above depth 0) are exactly the two the LOWERING keeps as well, and the
+    lowering keeps them via `Com.control?`'s `meas` arm rather than via a depth counter.  At
+    depth 0 the disjunct is free; above 0 it is supplied by `measFree_of_control?` at the `.ctrl`
+    node that raised the depth in the first place.  That is the whole content of the proof: the
+    inclusion closes because the two rails refuse for THE SAME REASON, expressed differently.
+
+    ⚠ It is an inclusion, not an equivalence — `Com.control?` also refuses a control lying inside a
+    leaf's support, a `W`-level side condition the cost model cannot see. -/
+theorem costN?_isSome_of_lowers :
+    ∀ (c : Circ) (n : Nat) (env : VarEnv) (off : Nat) (C : BaseCom dim),
+      c.toBaseCom aenv dim env off = some C →
+      (n = 0 ∨ measFree C) →
+      (c.costN? n env aenv).isSome = true := by
+  intro c
+  induction c with
+  | skip => intro n env off C _ _; rfl
+  | X q => intro n env off C _ _; exact xCtrlCost_isSome n
+  | CX a b => intro n env off C _ _; exact xCtrlCost_isSome (n + 1)
+  | CCX a b c => intro n env off C _ _; exact xCtrlCost_isSome (n + 2)
+  | H q => intro n env off C _ _; exact hCtrlCost_isSome n
+  | Rz q k =>
+      intro n env off C _ _
+      show (match n with
+            | 0 => some (rzCost (k.eval env aenv))
+            | 1 => some (crzCost (k.eval env aenv))
+            | m + 2 => some (rzCtrlCost m)).isSome = true
+      match n with
+      | 0 => rfl
+      | 1 => rfl
+      | _ + 2 => rfl
+  -- ★ `.measure` KEEPS its refusal above depth 0 — and so does the lowering, because a `Com.meas`
+  --   is not `measFree`, so `Com.control?` refused it.  The disjunct therefore forces `n = 0`.
+  | measure q r =>
+      intro n env off C hC hn
+      have hCeq : C = Com.meas (off + q.eval env aenv)
+          (Com.embedU (BaseUCom.X (r.eval env aenv))) Com.cskip := (Option.some.inj hC).symm
+      subst hCeq
+      rcases hn with rfl | hm
+      · rfl
+      · exact absurd hm (by simp [measFree])
+  | prim nm args => intro n env off C hC _; exact absurd hC (by simp [Circ.toBaseCom])
+  | call nm args pl => intro n env off C hC _; exact absurd hC (by simp [Circ.toBaseCom])
+  -- ★ `.cif` — same argument as `.measure`: it lowers to a `Com.meas`, so it too is refused above
+  --   depth 0 by BOTH rails, and at depth 0 the body is costed at depth 0.
+  | cif ce bd ih =>
+      intro n env off C hC hn
+      cases hb : bd.toBaseCom aenv dim env off with
+      | none =>
+          exfalso
+          rw [show (Circ.cif ce bd).toBaseCom aenv dim env off = none from by
+                show (match bd.toBaseCom aenv dim env off with
+                      | some b' => some (Com.meas (ce.eval env aenv) b' Com.cskip)
+                      | none => none) = none
+                rw [hb]] at hC
+          exact absurd hC (by simp)
+      | some Cb =>
+          have hCeq : C = Com.meas (ce.eval env aenv) Cb Com.cskip := by
+            rw [show (Circ.cif ce bd).toBaseCom aenv dim env off
+                  = some (Com.meas (ce.eval env aenv) Cb Com.cskip) from by
+                  show (match bd.toBaseCom aenv dim env off with
+                        | some b' => some (Com.meas (ce.eval env aenv) b' Com.cskip)
+                        | none => none) = _
+                  rw [hb]] at hC
+            exact (Option.some.inj hC).symm
+          subst hCeq
+          rcases hn with rfl | hm
+          · exact ih 0 env off Cb hb (Or.inl rfl)
+          · exact absurd hm (by simp [measFree])
+  -- ★★ THE CASE THE WHOLE THEOREM IS ABOUT.
+  | ctrl qe bd ih =>
+      intro n env off C hC _
+      show (Circ.costN? (n + 1) env aenv bd).isSome = true
+      by_cases hRz : ∀ t k : GExpr, bd ≠ Circ.Rz t k
+      · obtain ⟨bc, hbc, hctl⟩ := ctrl_body_lowers aenv hRz hC
+        exact ih (n + 1) env off bc hbc (Or.inr (measFree_of_control? _ _ _ hctl))
+      · -- the controlled-PHASE arm: it has its own lowering and its own price at every depth,
+        -- so no hypothesis about the lowered term is needed at all.
+        push_neg at hRz
+        obtain ⟨t, k, rfl⟩ := hRz
+        show (match n + 1 with
+              | 0 => some (rzCost (k.eval env aenv))
+              | 1 => some (crzCost (k.eval env aenv))
+              | m + 2 => some (rzCtrlCost m)).isSome = true
+        match n with
+        | 0 => rfl
+        | _ + 1 => rfl
+  | embed oe bd ih =>
+      intro n env off C hC hn
+      exact ih n env (off + oe.eval env aenv) C hC hn
+  | ite pe ba bb iha ihb =>
+      intro n env off C hC hn
+      show (if pe.eval env aenv then Circ.costN? n env aenv ba
+            else Circ.costN? n env aenv bb).isSome = true
+      cases hp : pe.eval env aenv
+      · simp only [Bool.false_eq_true, if_false]
+        refine ihb n env off C ?_ hn
+        rw [show (Circ.ite pe ba bb).toBaseCom aenv dim env off
+              = bb.toBaseCom aenv dim env off from by
+              show (if pe.eval env aenv then ba.toBaseCom aenv dim env off
+                    else bb.toBaseCom aenv dim env off) = _
+              rw [hp]; rfl] at hC
+        exact hC
+      · simp only [if_true]
+        refine iha n env off C ?_ hn
+        rw [show (Circ.ite pe ba bb).toBaseCom aenv dim env off
+              = ba.toBaseCom aenv dim env off from by
+              show (if pe.eval env aenv then ba.toBaseCom aenv dim env off
+                    else bb.toBaseCom aenv dim env off) = _
+              rw [hp]; rfl] at hC
+        exact hC
+  | seq ba bb iha ihb =>
+      intro n env off C hC hn
+      cases ha : ba.toBaseCom aenv dim env off with
+      | none =>
+          exfalso
+          rw [show (ba ⨾ bb).toBaseCom aenv dim env off = none from by
+                show (match ba.toBaseCom aenv dim env off, bb.toBaseCom aenv dim env off with
+                      | some x, some y => some (Com.useq x y) | _, _ => none) = none
+                rw [ha]] at hC
+          exact absurd hC (by simp)
+      | some Ca =>
+        cases hb : bb.toBaseCom aenv dim env off with
+        | none =>
+            exfalso
+            rw [show (ba ⨾ bb).toBaseCom aenv dim env off = none from by
+                  show (match ba.toBaseCom aenv dim env off, bb.toBaseCom aenv dim env off with
+                        | some x, some y => some (Com.useq x y) | _, _ => none) = none
+                  rw [ha, hb]] at hC
+            exact absurd hC (by simp)
+        | some Cb =>
+            have hCeq : C = Com.useq Ca Cb := by
+              rw [lower_seq_eq aenv ha hb] at hC; exact (Option.some.inj hC).symm
+            subst hCeq
+            have hna : n = 0 ∨ measFree Ca := hn.imp id (fun h => h.1)
+            have hnb : n = 0 ∨ measFree Cb := hn.imp id (fun h => h.2)
+            obtain ⟨x, hx⟩ := Option.isSome_iff_exists.mp (iha n env off Ca ha hna)
+            obtain ⟨y, hy⟩ := Option.isSome_iff_exists.mp (ihb n env off Cb hb hnb)
+            show (match Circ.costN? n env aenv ba, Circ.costN? n env aenv bb with
+                  | some x, some y => some (x + y) | _, _ => none).isSome = true
+            rw [hx, hy]; rfl
+  | forRange v lo hi bd ih =>
+      intro n env off C hC hn
+      refine foldl_addL_isSome _ _ (some {}) rfl ?_
+      intro k _
+      obtain ⟨Ck, hCk, hm⟩ :=
+        (foldl_useqL_pieces (fun k => bd.toBaseCom aenv dim ((v, lo.eval env aenv + k) :: env) off)
+          (List.range (hi.eval env aenv - lo.eval env aenv)) (some Com.cskip) C hC).2 k (by
+            simpa using ‹k ∈ List.range (hi.eval env aenv - lo.eval env aenv)›)
+      exact ih n ((v, lo.eval env aenv + k) :: env) off Ck hCk (hn.imp id hm)
+  | forRangeH v lo hi bd ih =>
+      intro n env off C hC hn
+      refine foldl_addL_isSome _ _ (some {}) rfl ?_
+      intro k _
+      obtain ⟨Ck, hCk, hm⟩ :=
+        foldr_useqR_pieces (fun k => bd.toBaseCom aenv dim ((v, lo.eval env aenv + k) :: env) off)
+          (List.range (hi.eval env aenv - lo.eval env aenv)) (some Com.cskip) C hC k
+          (by simpa using ‹k ∈ List.range (hi.eval env aenv - lo.eval env aenv)›)
+      exact ih n ((v, lo.eval env aenv + k) :: env) off Ck hCk (hn.imp id hm)
+  | forRangeDown v hi bd ih =>
+      intro n env off C hC hn
+      refine foldl_addL_isSome _ _ (some {}) rfl ?_
+      intro k _
+      obtain ⟨Ck, hCk, hm⟩ :=
+        (foldl_useqL_pieces (fun k => bd.toBaseCom aenv dim ((v, k) :: env) off)
+          ((List.range (hi.eval env aenv)).reverse) (some Com.cskip) C hC).2 k
+          (by simpa using ‹k ∈ (List.range (hi.eval env aenv)).reverse›)
+      exact ih n ((v, k) :: env) off Ck hCk (hn.imp id hm)
+
+/-- ★★★★★ **A TERM THE COMPILER ACCEPTS HAS A COST.**
+
+    This is `cost_is_not_total_on_lowerable` with the sign flipped, and the flip is the whole point
+    of the 2026-08-20 cost-model repair.  The old witness — `ctrl 0 (H 1)`, a controlled Hadamard —
+    now costs `{ cliff := 2, rot := 4 }`: the `controlled_R` block `BaseUCom.control` really emits.
+
+    ⇒ The resource line and the semantics line are statements about the SAME language.  A reader of
+    a `GadgetSpec` no longer has to ask which of the two a program was checked against. -/
+theorem cost_is_total_on_lowerable :
+    ∀ (aenv : ArrEnv) (dim : Nat) (c : Circ) (env : VarEnv) (off : Nat),
+      CostTotalOnLowerable aenv dim c env off := by
+  intro aenv dim c env off hlow
+  obtain ⟨C, hC⟩ := Option.isSome_iff_exists.mp hlow
+  exact costN?_isSome_of_lowers aenv c 0 env off C hC (Or.inl rfl)
+
+/-- ★ **THE OLD WITNESS, PRICED.**  Kept as an anti-vacuity pin: the term that used to refute the
+    obligation is exhibited with the number the repaired model gives it, so a future narrowing of
+    the cost walk fails HERE rather than silently reinstating the refutation. -/
+theorem controlled_H_now_costs :
+    Circ.cost? [] [] (Circ.ctrl (.lit 0) (Circ.H (.lit 1))) = some { cliff := 2, rot := 4 } := rfl
+
+/-- ★ And a controlled Toffoli — the `FormalRV/Lang/ExJK_ModExp.lean` §5 witness — is 6 Toffolis
+    and 9 controlled rotations, with NO borrowed ancilla. -/
+theorem controlled_toffoli_now_costs :
+    Circ.cost? [] [] (Circ.ctrl (.lit 0) (Circ.CCX (.lit 1) (.lit 2) (.lit 3)))
+      = some { t := 42, toff := 6, cliff := 18, rot := 36 } := rfl
+
+end CostTotal
 
 /-! ## §2. THE RECORD -/
 
@@ -956,7 +1339,10 @@ theorem call_blocks_the_symbolic_cost :
 #verify_clean Exercise.Spec.control?_isSome_of_fresh
 #verify_clean Exercise.Spec.lower_ctrl_of_fresh
 #verify_clean Exercise.Spec.lower_ctrl_Rz
-#verify_clean Exercise.Spec.cost_is_not_total_on_lowerable
+#verify_clean Exercise.Spec.cost_is_total_on_lowerable
+#verify_clean Exercise.Spec.costN?_isSome_of_lowers
+#verify_clean Exercise.Spec.measFree_of_control?
+#verify_clean Exercise.Spec.ctrl_body_lowers
 #verify_clean Exercise.Spec.GadgetSpec.S_on_the_circuit
 #verify_clean Exercise.Spec.GadgetSpec.R_holds_at_every_env
 #verify_clean Exercise.Spec.probeSpec_prog

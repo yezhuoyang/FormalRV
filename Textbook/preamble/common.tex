@@ -1,0 +1,27 @@
+% The shared preamble body, \input by book.tex and by every single-chapter wrapper.
+% Kept as a plain \input (not a .sty) so the two build paths cannot drift apart.
+\usepackage[
+  paperwidth=7.5in, paperheight=9.75in,
+  inner=1.05in, outer=0.85in, top=0.9in, bottom=1.0in,
+  headsep=14pt, footskip=28pt,
+]{geometry}
+
+\usepackage{preamble/fonts}
+\usepackage{preamble/notation}
+\usepackage{preamble/lean}
+\usepackage{preamble/devices}
+\usepackage{preamble/circuits}
+
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{graphicx}
+\graphicspath{{figures/}{../docs/diagrams/}}
+
+\usepackage[hidelinks]{hyperref}
+\usepackage[nameinlink]{cleveref}
+\crefname{exercise}{Exercise}{Exercises}
+\Crefname{exercise}{Exercise}{Exercises}

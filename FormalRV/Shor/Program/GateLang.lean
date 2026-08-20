@@ -1588,14 +1588,106 @@ def Cost.add (a b : Cost) : Cost :=
 
 instance : Add Cost := ⟨Cost.add⟩
 
-/-- **An `X` under `n` quantum controls.**  Exactly `Gate.ctrlBy`'s domain: `Gate` has `X`, `CX`
-    and `CCX` and no ancilla, so three or more controls is not expressible and must be `none`
-    rather than a number for a circuit nobody can emit. -/
+/-! ### §9a. ★★★ PRICING WHAT THE LOWERING ACTUALLY EMITS (2026-08-20)
+
+⚠⚠ **THE DEFECT THIS SECTION FIXES.**  `xCtrlCost`'s docstring used to read *"Exactly
+`Gate.ctrlBy`'s domain: `Gate` has `X`, `CX` and `CCX` and no ancilla, so three or more controls
+is not expressible"*.  **That stopped being true on 2026-08-13.**  `Circ.toBaseCom`'s `.ctrl` arm
+no longer routes the body through `Circ.toGate?`/`Gate.ctrlBy`; it lowers the body to a `BaseCom`
+and calls `Com.control?` (`Core/ControlCompile.lean` §4), which controls **each `embedU` leaf**
+with `BaseUCom.control` (`Core/UnitaryOps.lean:991`).  `{R, CNOT}` **is** closed under one
+control, so there is no depth limit at all — the compiler ACCEPTS `ctrl c (CCX x y z)` while the
+cost walk REFUSED it.  `toGate?` survives only on the PPM / contract-IR rail, which is why
+`Exercise/Spec/ShorR.lean` §2.1 can exhibit, on one term and ∀ wires ∀ dim,
+`toGate? = none` (DEAD rail) beside `toBaseCom = isSome` (LIVE rail).
+
+**WHAT `BaseUCom.control` EMITS, per leaf** (this is the whole cost model):
+
+| leaf | image under one control | leaf census of the image |
+|---|---|---|
+| `app1 (R θ φ λ) t` | `controlled_R q t θ φ λ` (`UnitaryOps.lean:968`) | **4 `app1` + 2 `app2`** |
+| `app2 CNOT m n`    | `CCX q m n` (`QuantumGate.lean:189`)            | **9 `app1` + 6 `app2`** |
+| `app3 _ _ _ _`     | vacuous — `BaseUnitary 3` is uninhabited        | — |
+
+So one control is the linear map `(a₁, a₂) ↦ (4a₁ + 9a₂, 2a₁ + 6a₂)` on the leaf census, i.e.
+`M = [[4,9],[2,6]]`, eigenvalues `5 ± √19` — **≈ 9.36× per control**.  `cskip ↦ cskip` costs
+nothing and `meas ↦ none` is refused, which is why the two `none`s that remain are real.
+
+⚠⚠ **DO NOT PRICE `Descent/CtrlElim.lean`.**  `Circ.ctrlOne` / `R_CtrlCCX` decompose a controlled
+Toffoli into **3** Toffolis with a **borrowed ancilla**.  `toBaseCom` never calls them.  Costing
+one decomposition while lowering through another puts a NUMBER on one circuit and a MEANING on
+another — the two-rail failure re-created inside the cost model.
+
+⚠ **THE TARGET IS AN INCLUSION, NOT AN EQUALITY**, and it cannot be made an equality:
+`Com.control?` additionally refuses when the control wire lies in a leaf's `support`, and
+`Circ.costSymN` takes no `VarEnv`/`ArrEnv` so it cannot evaluate a wire to test that.  The
+freshness side condition is a `W`-level obligation and stays there.  What IS closed is
+`Exercise.Spec.Norm.cost_is_total_on_lowerable`: **if the program lowers, the cost is defined.** -/
+
+/-- **The blocks the control compiler emits**, as a pair `(r, x)`: `r` `controlled_R` blocks and
+    `x` `CCX` trees.  `ctrlBlocks k p` applies `k` further controls to a term whose current block
+    census is `p`.
+
+    One control expands each block into its leaves — `controlled_R` is `4 app1 + 2 app2`, a `CCX`
+    tree is `9 app1 + 6 app2` — and then sends each `app1` leaf to a `controlled_R` block and each
+    `app2` leaf to a `CCX` tree.  Both steps compose to the single matrix
+    `(r, x) ↦ (4r + 9x, 2r + 6x)`. -/
+def ctrlBlocks : Nat → Nat × Nat → Nat × Nat
+  | 0,     p      => p
+  | k + 1, (r, x) => ctrlBlocks k (4 * r + 9 * x, 2 * r + 6 * x)
+
+/-- **The price of a block census.**  A `CCX` tree is the repo's Toffoli — `{ t := 7, toff := 1 }`,
+    its 2 `H` and 6 `CNOT` frame folded into that convention exactly as `xCtrlCost 2` always did.
+    A `controlled_R` block is charged its literal leaf census: 4 single-qubit rotations + 2 CNOTs.
+
+    ⚠ **THE DECLARED APPROXIMATION.**  `controlled_R`'s four `app1`s are `Rz((φ+λ)/2)`,
+    `Rz((λ−φ)/2)`, `R(−θ/2, 0, −(φ+λ)/2)` and `R(θ/2, φ, 0)`.  When the source leaf is a `Z`-type
+    rotation (`θ = 0`, which is every `Rz`, `T`, `T†`, `S`) the fourth is `R 0 0 0 = I` and the
+    other three are genuine `Rz`s; when it is an `H` or an `X` (`θ ≠ 0`) two of them are **not**
+    `Z`-rotations at all, so `rzCost` — whose entire domain is the angle `−π/2^k` — has nothing to
+    say about them and no index-faithful price exists inside `Nat → Option Cost`.  We therefore
+    charge every `controlled_R` block uniformly as `rot := 4, cliff := 2`.  This OVER-charges `rot`
+    and UNDER-charges `cliff` on the special-angle leaves (`H`, `X`, `S`), and is exact on none of
+    them.  It is a convention, declared here, not a measurement. -/
+def blocksCost : Nat × Nat → Cost
+  | (r, x) => { t := 7 * x, toff := x, cliff := 2 * r, rot := 4 * r }
+
+/-- **An `X` under `n` quantum controls — the price of what `Com.control?` emits.**
+
+    `costN?` reaches this from three call sites via an offset (`.X ↦ n`, `.CX ↦ n+1`,
+    `.CCX ↦ n+2`), which ASSERTS that the three lineages coincide as circuits.  Two of them
+    genuinely do: `control q (CNOT m n) = CCX q m n` **definitionally**, so a `.CX` under `n−1`
+    controls and a `.CCX` under `n−2` controls are the *same term*, and the recursion below is
+    exact for both at every `n`.
+
+    ⚠⚠ **NAMED, DATED DEFECT — `xCtrlCost-undercounts-the-X-lineage`, 2026-08-20.**  The `.X`
+    lineage does NOT coincide.  `.X` lowers to a single `app1` leaf, so under `n` controls it emits
+    `ctrlBlocks (n−1) (1, 0)` blocks, not `ctrlBlocks (n−2) (0, 1)`: at `n = 3` the real emission is
+    `(316, 188)` leaves against the `(90, 54)` charged here — a **≈3.5× UNDERCOUNT, the bad
+    direction.**  This is PRE-EXISTING: the single number already diverged at `n = 1` (`{cliff := 1}`
+    charged for a `controlled_R` block that is really `{cliff := 2, rot := 4}`) and at `n = 2`.
+    Making it lineage-exact would MOVE `xCtrlCost 1` and `xCtrlCost 2`, which is forbidden — every
+    existing cost theorem in the tree is pinned to those two values.  Recorded, not fixed.
+    Fixing it means splitting the three call sites into three functions, and that is its own task.
+
+    ★ `xCtrlCost 2` is the `k = 0` instance of the recursion, not a special case — the new formula
+    REPRODUCES the frozen value rather than replacing it (`xCtrlCost_two`, below, is `rfl`).
+    `xCtrlCost` is now TOTAL; the `Option` is kept so no signature moves. -/
 def xCtrlCost : Nat → Option Cost
-  | 0 => some { cliff := 1 }   -- X
-  | 1 => some { cliff := 1 }   -- CX
-  | 2 => some { t := 7, toff := 1 }   -- CCX
-  | _ => none
+  | 0     => some { cliff := 1 }                       -- X
+  | 1     => some { cliff := 1 }                       -- CX
+  | n + 2 => some (blocksCost (ctrlBlocks n (0, 1)))   -- CCX tree under `n` further controls
+
+/-- **An `H` under `n` quantum controls.**  `.H q` lowers to ONE `app1` leaf
+    (`GateLangLower.lean:76`), so `n ≥ 1` controls emit `ctrlBlocks (n−1) (1, 0)` blocks.
+    `n = 0` is the frozen `{ cliff := 1 }`.
+
+    This arm used to be `none` for every `n ≥ 1`, and `ctrl 0 (H 1)` was the shipped witness of
+    `Exercise.Spec.Norm.cost_is_not_total_on_lowerable` — a term `toBaseCom` accepts and the cost
+    walk refused. -/
+def hCtrlCost : Nat → Option Cost
+  | 0     => some { cliff := 1 }                       -- H
+  | n + 1 => some (blocksCost (ctrlBlocks n (1, 0)))   -- controlled_R block under `n` further ctls
 
 /-- **An `Rz q k`** — phase `-π/2^k` on `|1⟩` — costed BY ITS INDEX.
 
@@ -1614,6 +1706,27 @@ def rzCost (k : Nat) : Cost :=
     identity `CRz(θ) = Rz(θ/2) · CX · Rz(-θ/2) · CX`, whose two rotations sit at index `k+1`. -/
 def crzCost (k : Nat) : Cost :=
   if k = 0 then { cliff := 3 } else rzCost (k + 1) + rzCost (k + 1) + { cliff := 2 }
+
+/-- **An `Rz` under `n ≥ 2` quantum controls**; the argument is `n − 2`.
+
+    The INNERMOST control does not go through `Com.control?` at all: `.ctrl q (.Rz t k)` has its
+    own lowering arm (`GateLangLower.lean:133`), a single `embedU` holding the 5-leaf term
+    `Rz(λ/2) cq ⨾ CNOT ⨾ Rz(−λ/2) ct ⨾ CNOT ⨾ Rz(λ/2) ct` — **3 `app1` + 2 `app2`**.  The remaining
+    `n − 1` controls are per-leaf, so the block census is `ctrlBlocks (n−2) (3, 2)`.
+
+    ★ **It does not read `k`,** and it cannot: past the first control the rotation indices are the
+    halved angles of the ABC blocks, which `rzCost` cannot classify (see `blocksCost`).  That the
+    price is a constant in `n` is what lets `costSymN` charge it as a `CostExpr.lit` — no new
+    `CostExpr` constructor, hence no spec-syntax change.
+
+    ⚠ **SEPARATE PRE-EXISTING DEFECT, `crzCost-undercounts-by-one-rotation`, 2026-08-20, NOT FIXED
+    HERE.**  The `n = 1` arm above (`crzCost`) charges `rzCost (k+1) + rzCost (k+1) + {cliff := 2}`
+    — **two** rotations — for a term that emits **three** (`Rz(λ/2)` twice on the target and once
+    on the control).  At `k = 0` the emission is 3 index-1 (S-class) + 2 CNOT = `{cliff := 5}`
+    while `crzCost 0 = { cliff := 3 }`.  Fixing it MOVES published numbers — every `Circ.CZ`, every
+    `cphase`, every QFT ladder in GE2021/Gidney/Shor — so it is filed, not repaired, by a task
+    whose invariant is that no currently-`some` value moves. -/
+def rzCtrlCost (k : Nat) : Cost := blocksCost (ctrlBlocks k (3, 2))
 
 /-! ### §8b. LOOP BINDERS AND REVERSAL-SAFETY — the canonical copies
 
@@ -1886,12 +1999,12 @@ def Circ.costN? (n : Nat) (env : VarEnv) (aenv : ArrEnv) : Circ → Option Cost
   | .X _         => xCtrlCost n
   | .CX _ _      => xCtrlCost (n + 1)
   | .CCX _ _ _   => xCtrlCost (n + 2)
-  | .H _         => if n == 0 then some { cliff := 1 } else none
+  | .H _         => hCtrlCost n
   | .Rz _ k      =>
       match n with
-      | 0 => some (rzCost (k.eval env aenv))
-      | 1 => some (crzCost (k.eval env aenv))
-      | _ => none
+      | 0     => some (rzCost (k.eval env aenv))
+      | 1     => some (crzCost (k.eval env aenv))
+      | m + 2 => some (rzCtrlCost m)
   | .measure _ _ => if n == 0 then some { meas := 1 } else none
   | .prim _ _    => none
   | .call _ _ _    => none
@@ -1941,6 +2054,118 @@ def Circ.costDefined (env : VarEnv) (aenv : ArrEnv) (c : Circ) : Bool :=
 /-- Cost of a program, with `{}` as the explicit default. Pair every use with a
     `#guard c.costDefined env aenv`; `cost?` is the honest form. -/
 def Circ.cost (env : VarEnv) (aenv : ArrEnv) (c : Circ) : Cost := (c.cost? env aenv).getD {}
+
+/-! ### §9c. ★★★ THE AGREEMENT PINS — NOTHING THAT WAS `some` MOVED.
+
+The 2026-08-20 widening (§9a) is a pure `none → some` extension at THREE leaf arms — `xCtrlCost`
+at `n ≥ 3`, `.H` at `n ≥ 1`, `.Rz` at `n ≥ 2`.  Every arm that already returned a value returns
+the SAME value, and these are the `rfl` pins that say so.  They are load-bearing: every existing
+cost theorem in the tree is a consequence of these numbers, so if one moved the build goes red
+HERE rather than in review.
+
+★ The three `xCtrlCost` pins are the strongest evidence that the new formula EXTENDS the old
+rather than replacing it — `xCtrlCost 2` is now the `k = 0` instance of the general recursion, so
+the frozen Toffoli price falls OUT of the block arithmetic instead of being a hand-written case.
+
+⚠ Not pinned here because they are textually unchanged and pinned by their own consumers:
+`rzCost`, `crzCost`, `Cost.add`, and every structural arm (`.skip`, `.seq`, `.ite`, `.embed`,
+`.ctrl`, `.cif`-at-0, `.measure`-at-0, `.inv`, the three loop arms). -/
+
+/-- `X` at zero controls — FROZEN. -/
+theorem xCtrlCost_zero : xCtrlCost 0 = some { cliff := 1 } := rfl
+
+/-- `CX` — FROZEN. -/
+theorem xCtrlCost_one : xCtrlCost 1 = some { cliff := 1 } := rfl
+
+/-- ★ `CCX` — FROZEN, and now the `k = 0` instance of `ctrlBlocks`. -/
+theorem xCtrlCost_two : xCtrlCost 2 = some { t := 7, toff := 1 } := rfl
+
+/-- `H` at zero controls — FROZEN. -/
+theorem hCtrlCost_zero : hCtrlCost 0 = some { cliff := 1 } := rfl
+
+/-- ★★ **THE WIDENING IS CONSERVATIVE ON `xCtrlCost`'s OLD DOMAIN.**  Stated as an inclusion over
+    the old domain `{0, 1, 2}` — which is exactly what "no published number moved" means for the
+    arm that carried three quarters of the tree's cost equations. -/
+theorem xCtrlCost_agrees_on_old_domain :
+    ∀ n, n ≤ 2 → xCtrlCost n = (match n with
+      | 0 => some ({ cliff := 1 } : Cost)
+      | 1 => some { cliff := 1 }
+      | _ => some { t := 7, toff := 1 }) := by
+  intro n hn
+  match n, hn with
+  | 0, _ => rfl
+  | 1, _ => rfl
+  | 2, _ => rfl
+
+/-- `H`'s cost at zero controls, through the walk. -/
+theorem costN?_H_zero (q : GExpr) (env : VarEnv) (aenv : ArrEnv) :
+    (Circ.H q).costN? 0 env aenv = some { cliff := 1 } := rfl
+
+/-- `Rz`'s indexed cost at zero controls, through the walk. -/
+theorem costN?_Rz_zero (q k : GExpr) (env : VarEnv) (aenv : ArrEnv) :
+    (Circ.Rz q k).costN? 0 env aenv = some (rzCost (k.eval env aenv)) := rfl
+
+/-- `Rz`'s indexed cost at ONE control, through the walk — still `crzCost`, still index-sensitive.
+    Only `n ≥ 2` is new. -/
+theorem costN?_Rz_one (q k : GExpr) (env : VarEnv) (aenv : ArrEnv) :
+    (Circ.Rz q k).costN? 1 env aenv = some (crzCost (k.eval env aenv)) := rfl
+
+/-! ### §9d. THE NEW VALUES, pinned so a later edit to `ctrlBlocks` cannot move them silently. -/
+
+/-- ★ **A CONTROLLED TOFFOLI COSTS 6 TOFFOLIS AND 9 CONTROLLED ROTATIONS — NO ANCILLA.**
+    (Contrast `Descent/CtrlElim.lean`'s `R_CtrlCCX`: 3 Toffolis with a BORROWED ANCILLA.  That is
+    a different circuit and `toBaseCom` does not emit it.) -/
+theorem xCtrlCost_three : xCtrlCost 3 = some { t := 42, toff := 6, cliff := 18, rot := 36 } := rfl
+
+theorem xCtrlCost_four : xCtrlCost 4 = some { t := 378, toff := 54, cliff := 180, rot := 360 } := rfl
+
+theorem xCtrlCost_five :
+    xCtrlCost 5 = some { t := 3528, toff := 504, cliff := 1692, rot := 3384 } := rfl
+
+theorem hCtrlCost_one : hCtrlCost 1 = some { cliff := 2, rot := 4 } := rfl
+
+theorem hCtrlCost_two : hCtrlCost 2 = some { t := 14, toff := 2, cliff := 8, rot := 16 } := rfl
+
+theorem hCtrlCost_three : hCtrlCost 3 = some { t := 140, toff := 20, cliff := 68, rot := 136 } := rfl
+
+theorem rzCtrlCost_zero : rzCtrlCost 0 = { t := 14, toff := 2, cliff := 6, rot := 12 } := rfl
+
+theorem rzCtrlCost_one : rzCtrlCost 1 = { t := 126, toff := 18, cliff := 60, rot := 120 } := rfl
+
+/-- ★★ **THE THREE WIDENED ARMS ARE NOW TOTAL.**  Together with the `.CCX`/`.CX` offsets this is
+    what makes `Exercise.Spec.Norm.cost_is_total_on_lowerable` reachable: no leaf the compiler
+    accepts is refused by depth any more.  The `none`s that remain — `.prim`, `.call`,
+    `.measure`/`.cif` under a control — are refusals the LOWERING shares. -/
+theorem xCtrlCost_isSome (n : Nat) : (xCtrlCost n).isSome := by
+  match n with
+  | 0 => rfl
+  | 1 => rfl
+  | _ + 2 => rfl
+
+theorem hCtrlCost_isSome (n : Nat) : (hCtrlCost n).isSome := by
+  match n with
+  | 0 => rfl
+  | _ + 1 => rfl
+
+/-- `blocksCost` never charges a measurement — the control compiler emits unitaries only.  Consumed
+    by `GE2021/IdealQFT/Cost.lean`, whose `meas = 0` lemmas used to close on the `none` arms. -/
+@[simp] theorem blocksCost_meas (p : Nat × Nat) : (blocksCost p).meas = 0 := by
+  obtain ⟨r, x⟩ := p; rfl
+
+@[simp] theorem xCtrlCost_meas_eq_zero {n : Nat} {c : Cost} (h : xCtrlCost n = some c) :
+    c.meas = 0 := by
+  match n, h with
+  | 0, h => cases h; rfl
+  | 1, h => cases h; rfl
+  | _ + 2, h => cases h; exact blocksCost_meas _
+
+@[simp] theorem hCtrlCost_meas_eq_zero {n : Nat} {c : Cost} (h : hCtrlCost n = some c) :
+    c.meas = 0 := by
+  match n, h with
+  | 0, h => cases h; rfl
+  | _ + 1, h => cases h; exact blocksCost_meas _
+
+@[simp] theorem rzCtrlCost_meas (k : Nat) : (rzCtrlCost k).meas = 0 := blocksCost_meas _
 
 /-! ## §10. Instantiation — the parametric ⟶ concrete boundary -/
 

@@ -1,0 +1,129 @@
+% Toolchain smoke test — exercises every custom device before a chapter depends on it.
+% Build:  latexmk -lualatex smoketest.tex        Not part of the book.
+\documentclass[11pt]{book}
+\usepackage[paperwidth=7.5in,paperheight=9.75in,inner=1.05in,outer=0.85in,top=0.9in,bottom=1in]{geometry}
+\usepackage{preamble/fonts}
+\usepackage{preamble/notation}
+\usepackage{preamble/lean}
+\usepackage{preamble/devices}
+\usepackage{preamble/circuits}
+\usepackage{booktabs}
+\usepackage[hidelinks]{hyperref}
+\usepackage[nameinlink]{cleveref}
+
+\begin{document}
+\chapter{Smoke test}
+
+\section{Provenance-carrying listings}
+
+Extracted from the live tree, with its own line citation in the strip:
+
+\leansnip[the seventeen constructors]{circ-inductive}
+
+A \texttt{.prog} listing:
+
+\progsnip[Deutsch--Jozsa, complete]{prog-dj}
+
+An illustration that is \emph{not} repository code:
+
+\begin{leanfrag}
+theorem toy (n : ℕ) : n + 0 = n := by
+  simp        -- a tactic
+  sorry       -- DANGER: must be red
+\end{leanfrag}
+
+Inline: \li{Circ.forRange} and \id{costSymN}, and the composition \(a \comp b\).
+
+\section{Mathematics and notation}
+
+The canonical path is \(\canonicalpath\).  A state \(\ket{\psi} \in \Hilb\), the group
+\(\Zmodstar{N}\), a partial trace \(\ptrace{B}\rho\), and \(\sem{c}_{\Env}\).
+
+\begin{theorem}[Smoke]\label{thm:smoke}
+For all \(n \in \NN\), \(\Had^{\tp n}\ket{0^n} = 2^{-n/2}\sum_{x\in\Ztwo^n}\ket{x}\).
+\end{theorem}
+\begin{proof}Induction on \(n\).\end{proof}
+
+\Cref{thm:smoke} is referenced by cleveref.
+
+\section{Inference rules}
+
+\begin{rules}
+  \iaxiom{E-Skip}{\judg{\Env}{\gterm{skip} \evalto \mathrm{id}}}
+  \irule{E-Seq}{\judg{\Env}{a \evalto U} \\ \judg{\Env}{b \evalto V}}
+              {\judg{\Env}{a \comp b \evalto V \circ U}}
+  \irule{E-Call}{\Env(f) = \langle \vec{x}, c\rangle \\
+                 \judg{\Env}{c[\vec{e}/\vec{x}] \evalto U}}
+                {\judg{\Env}{f(\vec{e}) \evalto U}}
+\end{rules}
+
+\section{Grammar}
+
+\begin{grammar}
+  \gprodc{c}{\gterm{skip} \galt \gterm{X}\,e \galt \gterm{CX}\,e\,e}{leaves}
+  \galtc{c \comp c \galt \gterm{ctrl}\,e\,c \galt \gterm{inv}\,c}{structure}
+  \galtc{\gterm{for}\,x \in [e,e)\ c}{loops}
+\end{grammar}
+
+\section{Boxes}
+
+\begin{vacuity}[a guard that refuses every input]
+If \li{toBaseCom} returns \li{none} on \li{.call}, then every theorem of the form
+``\(\exists\,b,\ \lowerop(c) = \mathsf{some}\ b \Rightarrow P(b)\)'' is satisfied by refusal.
+\end{vacuity}
+
+\begin{speccheck}[the Deutsch--Jozsa program]
+\begin{wsarn}
+  \wsarnitem{W}{wires \(0..n\) distinct; \(a < 2^n\).}
+  \wsarnitem{S}{measuring the data register yields \(0^n\) iff \(f\) is constant.}
+  \wsarnitem{A}{the target returns in \(\ket{-}\), \emph{not} \(\ket{0}\).}
+  \wsarnitem{R}{\(2n+2\) Hadamards, \(\le n\) \(\CX\), depth \(O(1)\) in \(n\).}
+  \wsarnitem{N}{a named \(a \neq 0\) where the constant-case conclusion is \emph{false}.}
+\end{wsarn}
+\end{speccheck}
+
+\begin{papercode}[oblivious carry runways]
+The paper writes one displayed equation; the program must additionally say what happens to
+the runway register when the loop runs zero times.
+\end{papercode}
+
+\begin{inthetree}
+\fileline{FormalRV/Shor/Program/GateLang.lean}{359} defines \li{Circ}.
+\end{inthetree}
+
+\begin{tryit}
+Run \texttt{lake build Exercise} and find the \li{\#guard} that fails when you widen the bound.
+\end{tryit}
+
+\begin{pitfall}[truncated subtraction]
+Over \(\NN\), \(3(i-1)+2\) is \(2\), not \(-1\), at \(i = 0\).
+\end{pitfall}
+
+\section{Exercises}
+
+\begin{exercise}
+Write the two-qubit circuit that prepares a Bell pair.
+\end{exercise}
+
+\begin{exercise}[\diffB]
+Prove that \li{Circ.mz} and \li{Circ.mzRecord} differ observably on a recycled wire.
+\solutionat{\file{FormalRV/Shor/Program/GateLang.lean}}
+\end{exercise}
+
+\section{Circuit diagrams}
+
+\circfig{Phase kickback: the target factors out and the data register acquires \((-1)^{f(x)}\).}{kickback}{%
+\begin{quantikz}[column sep=14pt, row sep=12pt]
+  \lstick{$\ket{0}$} & \qgate{H} & \gate[2]{U_f} & \qgate{H} & \qmeas \\
+  \lstick{$\ket{1}$} & \qgate{H} &               & \qw       & \qw
+\end{quantikz}}
+
+\circfig{A gadget call drawn as a placed box; the map is written beneath it.}{placedcall}{%
+\begin{quantikz}[column sep=14pt, row sep=12pt]
+  \lstick{$q_0$} & \qw            & \qgadget[3]{\textsf{adder}(n,q)} & \qw \\
+  \lstick{$q_1$} & \qgate{X}      &                                   & \qw \\
+  \lstick{$q_2$} & \ancin{0}      &                                   & \ancout{0}
+\end{quantikz}\\[2pt]
+\placedby{shift(b)(i) = b + i}}
+
+\end{document}

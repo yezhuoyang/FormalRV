@@ -1,0 +1,146 @@
+% ═══════════════════════════════════════════════════════════════════════════════════════════
+%  notation.sty — the book's mathematical notation, in ONE place.
+%
+%  RULE: a symbol used in more than one chapter gets a macro here.  Chapters never hard-code
+%  \mathsf{...} for a language object; if you find yourself typing \mathsf{Circ}, add it here.
+%  This is what keeps 400 pages notationally consistent.
+% ═══════════════════════════════════════════════════════════════════════════════════════════
+\ProvidesPackage{preamble/notation}[2026/08/17 Textbook notation]
+
+\RequirePackage{amsmath}
+\RequirePackage{mathtools}
+
+% ⚠ amssymb IS DELIBERATELY NOT LOADED.  fonts.sty loads `unicode-math`, which defines the
+% Unicode maths repertoire itself; loading amssymb afterwards gives
+%     LaTeX Error: Command `\backepsilon' already defined.
+% and the same for \digamma, \eth and \smallsetminus.
+%
+% That error hid for most of a session, because MiKTeX prefixes each one with an ABSOLUTE
+% PATH — so the habitual `grep -E "^(\./|!)" book.log` matches nothing and the build reads as
+% clean.  `make logcheck` now greps for the message text and fails.  Do the same by hand.
+%
+% stmaryrd DOES coexist with unicode-math and is kept: it supplies \fatsemi (this project's
+% ⨾, 712 occurrences in the sources) and \llbracket/\rrbracket, none of which Latin Modern
+% Math provides.
+\RequirePackage{stmaryrd}
+
+% The only two names lost with amssymb.  unicode-math has the glyphs under its own
+% systematic names; alias them back so chapters and the glyph map can use the familiar ones.
+\providecommand{\blacksquare}{\mdlgblksquare}
+\providecommand{\square}{\mdlgwhtsquare}
+
+% ── Number systems ─────────────────────────────────────────────────────────────────────────
+%  All \ensuremath: "over ℕ, truncated subtraction ..." is prose, and these appear there
+%  constantly.
+\newcommand{\NN}{\ensuremath{\mathbb{N}}}
+\newcommand{\ZZ}{\ensuremath{\mathbb{Z}}}
+\newcommand{\QQ}{\ensuremath{\mathbb{Q}}}
+\newcommand{\RR}{\ensuremath{\mathbb{R}}}
+\newcommand{\CC}{\ensuremath{\mathbb{C}}}
+\newcommand{\FF}{\ensuremath{\mathbb{F}}}
+\newcommand{\Ztwo}{\ensuremath{\mathbb{F}_2}}
+\newcommand{\Zmod}[1]{\ensuremath{\ZZ/#1\ZZ}}
+\newcommand{\Zmodstar}[1]{\ensuremath{(\ZZ/#1\ZZ)^{\times}}}
+
+% ── Dirac notation ─────────────────────────────────────────────────────────────────────────
+\providecommand{\ket}[1]{\ensuremath{\lvert #1 \rangle}}
+\providecommand{\bra}[1]{\ensuremath{\langle #1 \rvert}}
+\providecommand{\braket}[2]{\ensuremath{\langle #1 \vert #2 \rangle}}
+\providecommand{\ketbra}[2]{\ensuremath{\lvert #1 \rangle\!\langle #2 \rvert}}
+\newcommand{\proj}[1]{\ensuremath{\ketbra{#1}{#1}}}
+\newcommand{\expect}[3]{\ensuremath{\langle #1 \rvert #2 \lvert #3 \rangle}}
+\newcommand{\Hilb}{\ensuremath{\mathcal{H}}}
+\newcommand{\adj}{^{\dagger}}
+\newcommand{\tp}{\ensuremath{\otimes}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\ptrace}[1]{\operatorname{Tr}_{#1}}
+
+% ── Language objects.  These name Lean/repo entities; keep them sans-serif and stable. ──────
+%  \ensuremath, because these names are used at least as often in running prose ("a term of
+%  Circ") as inside displays.  Without it every text-mode use is a "\mathsf allowed only in
+%  math mode" error, and the chapters become littered with defensive \(...\).
+\newcommand{\lang}[1]{\ensuremath{\mathsf{#1}}}
+\newcommand{\Circ}{\lang{Circ}}                 % the parametric circuit language
+\newcommand{\Com}{\lang{Com}}                   % the general IR, generic in its gate set
+\newcommand{\UCom}{\lang{UCom}}                 % the unitary IR, generic in its gate set
+\newcommand{\BaseCom}{\lang{BaseCom}}           % the ground command target
+\newcommand{\BaseUCom}{\lang{BaseUCom}}         % its unitary fragment
+\newcommand{\CostExpr}{\lang{CostExpr}}         % the symbolic cost algebra
+\newcommand{\MapExpr}{\lang{MapExpr}}           % wire-placement maps
+\newcommand{\IExpr}{\lang{Expr}}                % index expressions
+\newcommand{\Env}{\Gamma}                       % the gadget environment
+\newcommand{\Sub}{\sigma}                       % a parameter substitution
+
+% ── The canonical path.  CANONICAL.md fixes exactly one road from program to state; the book
+%    draws it dozens of times, so it is a macro. ─────────────────────────────────────────────
+\newcommand{\elabop}{\lang{instantiate}}
+\newcommand{\lowerop}{\lang{toBaseCom}}
+\newcommand{\evalop}{\lang{c\_eval}}
+\newcommand{\uevalop}{\lang{uc\_eval}}
+\newcommand{\costop}{\lang{costSymN}}
+\newcommand{\wiresop}{\lang{wires}}
+\newcommand{\denoteop}{\lang{denote}}
+
+% The one-line summary of the canonical path, used as a displayed equation and inline.
+\newcommand{\canonicalpath}{%
+  \Circ \xrightarrow{\ \elabop\ } \Circ_{\mathrm{gnd}}
+        \xrightarrow{\ \lowerop\ } \BaseCom
+        \xrightarrow{\ \evalop\ } \text{states}}
+
+% ── Semantic brackets and judgements ───────────────────────────────────────────────────────
+\newcommand{\sem}[1]{\ensuremath{\llbracket #1 \rrbracket}}
+\newcommand{\semenv}[2]{\llbracket #1 \rrbracket_{#2}}
+\newcommand{\evalto}{\Downarrow}
+\newcommand{\stepsto}{\longrightarrow}
+\newcommand{\stepstostar}{\longrightarrow^{*}}
+\newcommand{\judg}[2]{#1 \vdash #2}
+\newcommand{\wf}[1]{\mathrm{wf}(#1)}
+
+% ── Resource quantities ────────────────────────────────────────────────────────────────────
+\newcommand{\Tcount}{\mathrm{T}}
+\newcommand{\Toff}{\mathrm{Toff}}
+\newcommand{\qubits}{\mathrm{Q}}
+\newcommand{\depth}{\mathrm{D}}
+\newcommand{\cost}[1]{\mathcal{C}(#1)}
+
+% ── Gates ──────────────────────────────────────────────────────────────────────────────────
+%  NAME CLASH, deliberately avoided.  quantikz defines \gate for drawing a gate box inside a
+%  circuit, and circuits.sty loads quantikz AFTER this file — so a \gate defined here would be
+%  silently overwritten, and every \Had appearing OUTSIDE a quantikz environment would fail
+%  with a bewildering `\tikzcd@atendsavedpaths' error.  The gate-NAME macro is \gsym.
+\newcommand{\gsym}[1]{\ensuremath{\mathsf{#1}}}
+\newcommand{\Had}{\gsym{H}}
+\newcommand{\XG}{\gsym{X}}
+\newcommand{\YG}{\gsym{Y}}
+\newcommand{\ZG}{\gsym{Z}}
+\newcommand{\CX}{\gsym{CX}}
+\newcommand{\CCX}{\gsym{CCX}}
+\newcommand{\Rzg}{\gsym{R}_z}
+\newcommand{\QFT}{\gsym{QFT}}
+\newcommand{\iQFT}{\gsym{QFT}^{-1}}
+\newcommand{\MAJg}{\gsym{MAJ}}
+\newcommand{\UMAg}{\gsym{UMA}}
+
+% ── Repo citation.  Every Lean claim in this book carries one of these. ────────────────────
+%    \file{path}          — a repo-relative path, typeset as a path
+%    \fileline{path}{n}   — path with a line number
+\newcommand{\file}[1]{\texttt{\small #1}}
+\newcommand{\fileline}[2]{\texttt{\small #1}:\texttt{\small #2}}
+
+% ── Citations ──────────────────────────────────────────────────────────────────────────────
+%  The book cites few enough works that a bibliography toolchain (biber/bibtex) would be pure
+%  build risk for no gain.  Sources are named inline and collected in the References appendix.
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\GEtwentyone}{Gidney--Eker\aa~2021}
+\newcommand{\Gtwentyfive}{Gidney~2025}
+
+% ── Misc ───────────────────────────────────────────────────────────────────────────────────
+\DeclareMathOperator{\lcm}{lcm}
+\DeclareMathOperator{\ord}{ord}
+\DeclareMathOperator{\dlog}{dlog}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\newcommand{\defeq}{\coloneqq}
+\newcommand{\iso}{\cong}
+\newcommand{\comp}{\ensuremath{\mathbin{\fatsemi}}}          % sequential composition (Lean's ⨾)
+
+\endinput

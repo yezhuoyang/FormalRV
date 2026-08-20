@@ -1,0 +1,101 @@
+% ==== GENERATED CHAPTER STUB — replace the body with prose; keep the label. ====
+\chapter{Shor's Algorithm, Mathematically}
+\label{ch:shor_math}
+
+\begin{tcolorbox}[breakable,enhanced,colback=black!2,colframe=black!25,boxrule=0.4pt,arc=1pt,left=8pt,right=6pt,top=5pt,bottom=5pt,fonttitle=\sffamily\bfseries\small,coltitle=black!70,colbacktitle=black!5,title={WHAT THIS CHAPTER TEACHES}]
+\begin{itemize}[leftmargin=1.2em,itemsep=2pt]
+  \item Derive order finding, the QPE amplitude, continued-fraction post-processing, and the classical success event.
+  \item Derive the Ekerå–Håstad short-DLP variant and the deterministic RSA extraction (d+1) ± √((d+1)\ensuremath{^2} - N), and explain why both modern papers use it.
+  \item Prove a negative theorem that fixes a design parameter: \ensuremath{\ell} = m is incompatible with no-wrap for any RSA modulus.
+  \item State a success event sharply enough that the do-nothing program fails it, and adjudicate a spec/program dispute when it does not.
+  \item Read the frozen vanilla program's four stages and see that three are uninterpreted primitives.
+\end{itemize}
+\end{tcolorbox}
+
+\section{Period finding, the eigenphase, and the QPE circuit}
+
+%% TODO
+
+\section{The good-outcome count and the 1/8 bound}
+
+%% TODO
+
+\section{Continued fractions and the classical post-processor}
+
+%% TODO
+
+\section{Ekerå–Håstad: recovering d = p + q instead of an order}
+
+%% TODO
+
+\section{Deterministic factor extraction from d}
+
+%% TODO
+
+\section{\texorpdfstring{The no-wrap assumption, and why the paper's estimator picks \ensuremath{\ell} = m - 20}{The no-wrap assumption, and why the paper's estimator picks l = m - 20}}
+
+%% TODO
+
+\section{Expected shots, and a citation that had to be corrected}
+
+%% TODO
+
+\section{The frozen program shorProgram: four stages, three primitives}
+
+%% TODO
+
+\section{The exercise sibling Shor.prog, and what makes it a sibling}
+
+%% TODO
+
+\section{A specification the do-nothing program satisfies, and the W clause that repairs it}
+
+%% TODO
+
+\begin{inthetree}[sources this chapter is written from]
+\begin{itemize}[leftmargin=1.2em,itemsep=1pt]
+  \item \file{FormalRV/Shor/CFS/EkeraSuccess.lean (ekeraGoodFactor, ekeraBalancedFactor)}
+  \item \file{FormalRV/Audit/GidneyEkera2021/Capstone/EkeraHastad.lean:109 (ge2021\_ekera\_hastad\_per\_run)}
+  \item \file{FormalRV/Audit/GidneyEkera2021/Oracle/OracleWeld/EkeraHastadFaithfulOracleWeld.lean:86 (ehModexpGroupTarget), :128, :150 (structure EHWeldSetting), :211 (ge2021\_rsa\_no\_wrap\_incompatible), :262 (groupFibreSum), :434 (EHNoWrap)}
+  \item \file{FormalRV/Shor/EkeraHastad/EHExpectedShots.lean:90 (expectedShots\_law)}
+  \item \file{FormalRV/Shor/Program/ShorFull.lean:33 (shorProgram), :45 (shorProgram\_shape)}
+  \item \file{Exercise/programs/Shor.prog:152-159}
+  \item \file{Exercise/Spec/Shor.lean:218 (shor\_W), :236-259 (W5 audited, W6 added), :421 (shor\_S)}
+  \item \file{Exercise/Spec/ShorNF4.lean:112 (ofPost\_at\_zero), :254 (shor\_S\_cskip\_iff), :355 (witness\_prob\_is\_one)}
+  \item \file{Library/1702.00249 (Ekerå–Håstad), Library/2309.01754 (README only — second-hand)}
+\end{itemize}
+\end{inthetree}
+
+%% FIGURE SLOTS: fig:order-finding, fig:qpe-spectrum, fig:continued-fractions, fig:ekera-hastad, fig:no-wrap-window, fig:shor-prog-stages
+
+\section*{Exercises}
+\addcontentsline{toc}{section}{Exercises}
+
+\begin{exercise}[\diffA]
+State and prove that the Ekerå–Håstad no-wrap condition 2\^{}(\ensuremath{\ell}+m) + 2\^{}\ensuremath{\ell}\ensuremath{\cdot}d \ensuremath{\leq} r is impossible for an RSA modulus when \ensuremath{\ell} = m. You may assume d = a+b, N = (2a+1)(2b+1), 2 \ensuremath{\leq} m, 0 < d < 2\^{}m, r \ensuremath{\leq} N-1. Hint: bound 4ab by d\ensuremath{^2} and 2d by 2\^{}m\ensuremath{\cdot}d.
+\end{exercise}
+
+\begin{exercise}
+Verify or refute, by reading the Lean: 'the frozen vanilla Shor program is a circuit'. State how many of its four stages compile, and what the others actually are.
+\end{exercise}
+
+\begin{exercise}[\diffB]
+A spec asserts 'the do-nothing program must FAIL S'. Confirm or refute it for vanilla Shor. If you confirm it, find the exact set of parameter configurations at which Com.cskip passes, and propose a repair that does not weaken any obligation.
+\end{exercise}
+
+\begin{exercise}[\diffA]
+Shor's W5 reads as a precondition ('the accumulator arrives holding 1') but is in fact a theorem of 0 < bits. Explain why, and say what class of defect this is an instance of. Then relabel it honestly.
+\end{exercise}
+
+\begin{exercise}[\diffA]
+The real oracle writes a GROUP element (g\^{}x\ensuremath{\cdot}y\_inv\^{}y) mod N; the analysed model writes the INTEGER exponent x - y\ensuremath{\cdot}d. Explain why no physically buildable circuit can satisfy the latter, then prove the arithmetic bridge: if g\^{}d\ensuremath{\cdot}y\_inv \ensuremath{\equiv} 1 (mod N) then (g\^{}x\ensuremath{\cdot}y\_inv\^{}y)\ensuremath{\cdot}g\^{}(d\ensuremath{\cdot}y) \ensuremath{\equiv} g\^{}x (mod N).
+\end{exercise}
+
+\begin{exercise}[\diffB]
+Under the no-wrap assumption, prove the group-valued oracle's measurement distribution equals the analysed integer-exponent distribution. Identify precisely which field of the setting record your proof cannot do without, and construct a counterexample showing the equality is FALSE without no-wrap.
+\end{exercise}
+
+\begin{exercise}[\diffA]
+Derive the expected-shots law E = (s+1)/((1-P\_deviant)\ensuremath{\cdot}0.99) from its three sources. Then locate the wrong main.tex citation still standing beside it in the tree and correct it.
+\end{exercise}
+

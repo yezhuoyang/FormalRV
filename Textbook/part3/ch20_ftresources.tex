@@ -1,0 +1,75 @@
+% ==== GENERATED CHAPTER STUB — replace the body with prose; keep the label. ====
+\chapter{Resource Verification at the Fault-Tolerant Layer}
+\label{ch:ftresources}
+
+\begin{tcolorbox}[breakable,enhanced,colback=black!2,colframe=black!25,boxrule=0.4pt,arc=1pt,left=8pt,right=6pt,top=5pt,bottom=5pt,fonttitle=\sffamily\bfseries\small,coltitle=black!70,colbacktitle=black!5,title={WHAT THIS CHAPTER TEACHES}]
+\begin{itemize}[leftmargin=1.2em,itemsep=2pt]
+  \item OUTLINE. This chapter follows a number from the source program down to a physical qubit-seconds figure and asks, at each arrow, what could make it wrong. Three counters must agree: the source's T-count, the compiled PPM program's magic-state draws, and the emitted schedule's syscall tally; two theorems tie them together, and the chapter identifies the weakest link honestly (one aggregate cost is a pinned literal rather than a derived quantity). It then presents the two facts that most often invalidate a fault-tolerant estimate. First, block allocation is not linear: a high-rate qLDPC block is allocated WHOLE, so 100 logical qubits in a [[144,12,12]] code occupy \ensuremath{\lceil}100/12\ensuremath{\rceil} = 9 blocks = 1296 physical, not 1200 — an error invisible for every surface code (where k = 1) and, on a real processor code, an undercount of about 29\% in the direction that flatters. Second, a time carries its unit: the tree shipped two definitions of one magic bank quoting 12000 and 135, which were not off by 89\ensuremath{\times} but were microseconds and surface-code cycles. Finally the chapter treats Ross–Selinger synthesis honestly: every T-count and accuracy theorem here takes a supplied synthesizer instance as a hypothesis, so these are CONDITIONAL resource theorems.
+  \item Follow one number through the whole descent and name the theorem at each arrow.
+  \item Compute a fault-tolerant qubit budget correctly under whole-block allocation.
+  \item Make a unit error unstatable by typing time.
+\end{itemize}
+\end{tcolorbox}
+
+\section{Three counters that must agree}
+
+%% TODO
+
+\section{The two welds, and the weakest link}
+
+%% TODO
+
+\section{Magic states: T, CCZ, and what a marker counts at depth}
+
+%% TODO
+
+\section{Block allocation is not linear}
+
+%% TODO
+
+\section{A time carries its unit}
+
+%% TODO
+
+\section{Distance, cycles, and the physical tally}
+
+%% TODO
+
+\section{Conditional resource theorems: the synthesizer as a hypothesis}
+
+%% TODO
+
+\section{Upper bounds, not lower bounds: what a schedule's period claims}
+
+%% TODO
+
+\section{An end-to-end verified table for a small adder}
+
+%% TODO
+
+\begin{inthetree}[sources this chapter is written from]
+\begin{itemize}[leftmargin=1.2em,itemsep=1pt]
+  \item \file{FormalRV/Descent/PPMCompile.lean:452}
+  \item \file{FormalRV/System/Compile.lean:34-38 (the periods are upper bounds), :835 (sched), :952 (sched\_matches\_compiled), :982 (sched\_period\_dominates), :991}
+  \item \file{FormalRV/Resource/PPMCount.lean:63; FormalRV/Resource/GateCount.lean:34, :143; FormalRV/Resource/BaseComResourceVector.lean:89}
+  \item \file{FormalRV/System/SysProg.lean:94-132 (Time/TimeUnit), :384 (physicalQubits), :427, :437 (block\_allocation\_is\_not\_linear), :452, :486-529}
+  \item \file{FormalRV/Descent/ExactShorPPM.lean:1211 (deepMagicCount), :1232}
+  \item \file{FormalRV/Descent/ResourceCapstone.lean:73-88 (honest scope; Ross–Selinger not discharged)}
+  \item \file{README.md:74-86 (the verified 2-bit adder table)}
+  \item \file{SYSTEM\_MODEL\_ASSUMPTIONS.md:52-66}
+\end{itemize}
+\end{inthetree}
+
+%% FIGURE SLOTS: fig:number-descent, fig:three-counters, fig:block-allocation, fig:time-units, fig:adder-resource-table, fig:magic-depth
+
+\section*{Exercises}
+\addcontentsline{toc}{section}{Exercises}
+
+\begin{exercise}
+PROJECT. Compute the physical qubit count for 100 logical qubits in a [[144,12,12]] code and compare with the naive per-logical multiplication. Explain the discrepancy, say why it is invisible for every surface code, and compute the percentage undercount on a [[1122,148,\ensuremath{\leq}20]] processor code.
+\end{exercise}
+
+\begin{exercise}[\diffB]
+PROJECT. Explain in one paragraph each what the source T-count, the compiled magic-state draw and the emitted syscall tally each count, and why all three must agree. Name the two theorems that tie them and identify the weakest link.
+\end{exercise}
+

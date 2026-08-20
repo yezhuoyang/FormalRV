@@ -62,25 +62,39 @@
     program, and a sibling that stops matching it stops being the sibling (`SPECS.md` §5's whole
     premise, and `never-prove-a-paper-unfaithful-program` in the other direction).
 
-  ⇒ **CORRECTED VERDICT: the guilty object is `xCtrlCost`'s DOMAIN** (`GateLang.lean:1414`), not
-  the program.  Shor's modexp cell is a second witness — the first on a shipped program's critical
-  path — to the coherence property `Exercise/Spec/Norm.lean` §1b.3 already named and refuted:
-  `CostTotalOnLowerable` (*a term the compiler accepts must have a cost*).  §3.4 instantiates
-  Norm's own `¬ CostTotalOnLowerable` AT this cell.
+  ⇒ **CORRECTED VERDICT: the guilty object is `xCtrlCost`'s DOMAIN** (`GateLang.lean` §9), not
+  the program.  Shor's modexp cell was the second witness — the first on a shipped program's
+  critical path — to the coherence property `Exercise/Spec/Norm.lean` §1b.3 named:
+  `CostTotalOnLowerable` (*a term the compiler accepts must have a cost*).
 
-  ⚠ **NOT REPAIRED HERE, AND THE RESIDUAL IS NOT A THREE-LINE FIX.**  Widening `xCtrlCost` alone is
-  not enough: `Com.control?` compiles a `CCX` through its `H`/`T`/`CNOT` decomposition, so a cost
-  model that matched the compiler's domain also needs an `H`-under-control arm and an
-  `Rz`-under-≥2-controls arm (`GateLang.lean:1454,1456`; `CostSym.lean:110,112`), and a
-  DECOMPOSITION has to be chosen before any number is honest.  The edit is in the frozen layer and
-  it flips, at minimum: `Exercise.Spec.three_controls_have_no_cost`,
-  `controlled_toffoli_has_no_symbolic_cost`, `embed_does_not_shield_the_control`,
-  `shor_costSym_is_none`, `shor_R_holds_is_false`, `shor_modexp_body_is_the_only_uncosted_stage`,
-  `ShorNF4.shorSpec_fifth_slot_is_unfillable`, `ShorNF4.no_shorSpec_can_be_assembled`, and
-  `FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.Cost.xCtrlCost_meas` (`Cost.lean:260`).
-  ⚠ ALSO: `GateLangLower.lean:135-148` records that the `.ctrl` arm's ADEQUACY is unproved — the
-  compiled term is not yet known to MEAN the controlled channel.  Nothing below claims it does;
-  §3 claims only that the compiler ACCEPTS, which is exactly what the coherence property is about.
+  ## ✅ 3-bis. **THE VERDICT WAS ACTED ON, 2026-08-20.  §3.4 IS NOW A POSITIVE THEOREM.**
+
+  The paragraph that stood here read: *"NOT REPAIRED HERE, AND THE RESIDUAL IS NOT A THREE-LINE
+  FIX.  Widening `xCtrlCost` alone is not enough: `Com.control?` compiles a `CCX` through its
+  `H`/`T`/`CNOT` decomposition, so a cost model that matched the compiler's domain also needs an
+  `H`-under-control arm and an `Rz`-under-≥2-controls arm … and a DECOMPOSITION has to be chosen
+  before any number is honest."*  **Every word of that was correct, and it is exactly what was
+  done.**  All three arms were widened, in lockstep across `Circ.costN?`, `Circ.costSymN` and
+  `Layering.opSupports`, and the decomposition chosen is the one the LOWERING already emits:
+  per-`embedU`-leaf `BaseUCom.control`, i.e. `app1 ↦ controlled_R` (4 rotations + 2 CNOTs) and
+  `app2 ↦ CCX` tree (the repo's Toffoli).  ⇒ a controlled Toffoli is 6 Toffolis + 9 controlled
+  rotations, no ancilla.
+
+  The flip list that paragraph predicted was accurate and has been worked: `three_controls_cost`,
+  `controlled_toffoli_has_a_symbolic_cost`, `embed_does_not_shield_the_control` (restated as an
+  equality of two `some`s), `shor_costSym_isSome`, `shor_every_stage_costs`,
+  `shor_R_blocker_is_closed` (here), `ShorNF4`'s two, and `IdealQFT.Cost.xCtrlCost_meas`.
+
+  ⚠ **`shor_R_holds` IS STILL FALSE, FOR A NEW REASON**, and `Shor.lean` §9a records it as
+  VERDICT 3: `shor_R_count`'s `R2` (`toff ≤ m·16·bits²`) and `R3` (`rot = (m−1)(m−2)`) are closed
+  forms for the UNCONTROLLED multiplier, and the program runs it under `ctrl j` — 3675 Toffolis
+  against a bound of 432 at `m = bits = 3`, and 15554 rotations against 2.  The blocker moved from
+  the TOOL to the SPEC CLAUSES.
+
+  ⚠ ALSO STILL OPEN: `GateLangLower.lean:135-148` records that the `.ctrl` arm's ADEQUACY is
+  unproved — the compiled term is not yet known to MEAN the controlled channel.  Nothing here
+  claims it does; §3 claims only that the compiler ACCEPTS, which is what the coherence property
+  is about, and the cost model prices the term the compiler emits regardless of what it means.
 
   ## 4. WHAT IS DISCHARGED HERE (§4, §5)
 
@@ -313,28 +327,34 @@ theorem shor_modexp_cell_lowers {dim : Nat} :
     (by exact (by omega : (0 : Nat) < 2))
   exact Exercise.Spec.toBaseCom_isSome_of_comReady_ctrlFree shorAenv _ rfl rfl cellEnv 0
 
-/-- …and it has NO cost.  Kernel `rfl` on the same closed term. -/
-theorem shor_modexp_cell_has_no_cost :
-    Circ.cost? cellEnv shorAenv (elabAt shorGenv shorAenv 64 cellEnv shorModexpBody) = none := rfl
+/-- …and it HAS a cost.  Kernel `rfl` on the same closed term.
 
-/-! ### §3.4 THE CORRECTED VERDICT, AS A THEOREM -/
+    ⚠⚠ **THIS THEOREM WAS `shor_modexp_cell_has_no_cost` UNTIL 2026-08-20**, and it was the whole
+    of §3.4's refutation.  The cost model now prices what `Com.control?` → `BaseUCom.control`
+    emits per `embedU` leaf (`GateLang` §9a), so the cell that LOWERS also COSTS. -/
+theorem shor_modexp_cell_costs :
+    (Circ.cost? cellEnv shorAenv (elabAt shorGenv shorAenv 64 cellEnv shorModexpBody)).isSome
+      = true := rfl
 
-/-- ★★★★★★ **THE `R` BLOCKER IS A COST-MODEL DOMAIN GAP, NOT A PROGRAM DEFECT.**
+/-! ### §3.4 THE VERDICT, AS A THEOREM — ⚠⚠ INVERTED 2026-08-20 -/
 
-    At Shor's own elaborated modexp cell, at EVERY `dim`: the canonical compiler ACCEPTS and the
-    cost model REFUSES.  That is exactly `Norm.lean` §1b.3's `CostTotalOnLowerable`, failing on the
-    critical path of a shipped program rather than on a two-gate probe.
+/-- ★★★★★★ **THE `R` BLOCKER *WAS* A COST-MODEL DOMAIN GAP, AND IT IS CLOSED.**
 
-    ⇒ `Shor.lean` §9a's *"VERDICT: PROGRAM (emittability)"* is withdrawn.  The program is
-    `rfl`-identical to the frozen `shorProgram` on this stage (§3.1) and is emittable on the one
-    path the spec uses (§3.3); the object that refuses is `xCtrlCost`'s domain. -/
-theorem shor_R_blocker_is_the_cost_model (dim : Nat) :
-    ¬ Exercise.Spec.CostTotalOnLowerable shorAenv dim
-        (elabAt shorGenv shorAenv 64 cellEnv shorModexpBody) cellEnv 0 := by
-  intro h
-  have hc := h (shor_modexp_cell_lowers (dim := dim))
-  rw [shor_modexp_cell_has_no_cost] at hc
-  exact absurd hc (by simp)
+    ⚠⚠ **THIS THEOREM WAS `shor_R_blocker_is_the_cost_model` AND ASSERTED THE NEGATION.**  It read
+    `¬ CostTotalOnLowerable shorAenv dim (elabAt … shorModexpBody) cellEnv 0`, on the ground that
+    at Shor's own elaborated modexp cell *"the canonical compiler ACCEPTS and the cost model
+    REFUSES"*.  Both halves of that were true, and the diagnosis (§3's corrected verdict: the
+    guilty object is `xCtrlCost`'s DOMAIN, not the program) was RIGHT.  It was acted on on
+    2026-08-20; the cost model now prices the per-leaf control compile.
+
+    ★ So the statement flips to the POSITIVE form, and it is no longer a special fact about this
+    cell: it is an instance of `Exercise.Spec.cost_is_total_on_lowerable`, proved ∀ `Circ`,
+    ∀ `env`, ∀ `off`, ∀ `dim`.  Kept instantiated HERE because the cell is the critical path of a
+    shipped program, so this is the anti-vacuity witness that the general theorem is not empty. -/
+theorem shor_R_blocker_is_closed (dim : Nat) :
+    Exercise.Spec.CostTotalOnLowerable shorAenv dim
+      (elabAt shorGenv shorAenv 64 cellEnv shorModexpBody) cellEnv 0 :=
+  Exercise.Spec.cost_is_total_on_lowerable shorAenv dim _ cellEnv 0
 
 /-! ════════════════════════════════════════════════════════════════════════════════════════════
 ## §4. DISCHARGES
@@ -479,8 +499,8 @@ theorem shorSpec_nFilled_S_via_rail_carries_the_circuit
 #verify_clean Exercise.Spec.ShorSlots.controlled_toffoli_lowers
 #verify_clean Exercise.Spec.ShorSlots.ctrl_embed_lowers
 #verify_clean Exercise.Spec.ShorSlots.shor_modexp_cell_lowers
-#verify_clean Exercise.Spec.ShorSlots.shor_modexp_cell_has_no_cost
-#verify_clean Exercise.Spec.ShorSlots.shor_R_blocker_is_the_cost_model
+#verify_clean Exercise.Spec.ShorSlots.shor_modexp_cell_costs
+#verify_clean Exercise.Spec.ShorSlots.shor_R_blocker_is_closed
 #verify_clean Exercise.Spec.ShorSlots.shor_loopsLiveSource_holds
 #verify_clean Exercise.Spec.ShorSlots.shor_loopsLive_of_elab_isGround
 #verify_clean Exercise.Spec.ShorSlots.kappa_is_the_repo_kappa

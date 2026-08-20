@@ -1,0 +1,57 @@
+% ═══════════════════════════════════════════════════════════════════════════════════════════
+%  Build ONE chapter standalone, against the real book preamble.
+%
+%      lualatex -jobname=ch01 "\def\CHAPTER{part1/ch01_overview}\input{onechapter}"
+%
+%  or, for every chapter with a pass/fail table:
+%
+%      bash tools/build_chapters.sh
+%
+%  WHY THIS EXISTS.  A 23-chapter book takes minutes per pass on a loaded machine, and when
+%  one chapter deadlocks the whole document produces nothing — no error, no page, no clue
+%  which file is at fault.  Compiling chapters individually turns a silent whole-book hang
+%  into a per-file PASS/FAIL table in the same wall-clock time, and gives readable per-chapter
+%  PDFs meanwhile.  Cross-references to other chapters resolve to `??`, which is expected and
+%  harmless here.
+% ═══════════════════════════════════════════════════════════════════════════════════════════
+\documentclass[11pt,openany]{book}
+\usepackage[
+  paperwidth=7.5in, paperheight=9.75in,
+  inner=1.05in, outer=0.85in, top=0.9in, bottom=1.0in,
+  headsep=14pt, footskip=28pt,
+]{geometry}
+
+\usepackage{preamble/fonts}
+\usepackage{preamble/notation}
+\usepackage{preamble/lean}
+\usepackage{preamble/devices}
+\usepackage{preamble/circuits}
+
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{graphicx}
+\graphicspath{{figures/}{../docs/diagrams/}}
+
+\usepackage[hidelinks]{hyperref}
+\usepackage[nameinlink]{cleveref}
+\crefname{exercise}{Exercise}{Exercises}
+\Crefname{exercise}{Exercise}{Exercises}
+
+\providecommand{\CHAPTER}{part1/ch01_overview}
+
+\begin{document}
+\mainmatter
+% ⚠ \CHAPTER MUST BE EXPANDED BEFORE \input SEES IT.
+%  Plain `\input{\CHAPTER}' fails with
+%      ! Improper alphabetic constant.
+%      <to be read again> \@expl@@@filehook@file@pop@assign@@nnnn
+%      l.48 \input{\CHAPTER}
+%  reported at END of file, after the chapter has been read in full.  LaTeX's file hooks do
+%  arithmetic on the file NAME, and a macro-valued name breaks that — so every chapter looked
+%  broken and the fault was in this harness, not in any chapter.
+\expandafter\input\expandafter{\CHAPTER}
+\end{document}

@@ -50,11 +50,19 @@
   ## ⚠⚠ `shorSpec` IS STILL UNINHABITABLE — BUT THE BLOCKER HAS MOVED TO THE `R` COLUMN
 
   `no_shorSpec_can_be_assembled` survives, with its argument list still `shorSpec`'s verbatim, and
-  it now discharges from the FIFTH argument, not the eighth: `Shor.lean` §9a's
-  `shor_R_holds_is_false` proves `Circ.costSym (Circ.pevalAt … shor) = none` by kernel `rfl`.  That
-  is a PROGRAM defect on the emittability axis (an outer `Circ.ctrl` over a `CCX`-dense body is a
-  three-controlled `X`, which `Gate` cannot emit and `xCtrlCost` correctly refuses to price), and
-  it is NOT repaired: see `Shor.lean` §9a for the adjudication and the exact recipe.
+  it discharges from the FIFTH argument, not the eighth: `Shor.lean` §9a's `shor_R_holds_is_false`.
+
+  ⚠⚠ **2026-08-20 — THE REASON THIS PARAGRAPH GAVE IS OBSOLETE.**  It read: *"`shor_R_holds_is_false`
+  proves `Circ.costSym (Circ.pevalAt … shor) = none` by kernel `rfl`.  That is a PROGRAM defect on
+  the emittability axis (an outer `Circ.ctrl` over a `CCX`-dense body is a three-controlled `X`,
+  which `Gate` cannot emit and `xCtrlCost` correctly refuses to price)."*  `Gate` is not the
+  lowering's target set — `Circ.toBaseCom` controls each `embedU` leaf over `{R, CNOT}` — and the
+  cost model has been repaired to price exactly that.  `costSym` of the program is now `some`.
+
+  `shor_R_holds` is STILL false, and the third and current verdict is a SPEC-CLAUSE defect:
+  `shor_R_count`'s `R2` (`toff ≤ m·16·bits²`) and `R3` (`rot = (m−1)(m−2)`) are closed forms for
+  the UNCONTROLLED multiplier.  At `m = bits = 3` the program's real counts are 3675 Toffolis
+  (bound: 432) and 15554 rotations (claim: 2).  See `Shor.lean` §9a.
 -/
 import Exercise.Spec.Shor
 import FormalRV.Verifier.ProofGate
@@ -416,16 +424,26 @@ theorem shorSpec_nRefutedFilled_carries_the_circuit
 
 /-! §H  ⚠⚠ **AND THE RECORD STILL CANNOT BE ASSEMBLED — FOR A DIFFERENT REASON.** -/
 
-/-- The blocker is now the FIFTH argument.  `Shor.lean` §9a proves
-    `Circ.costSym (Circ.pevalAt shorGenv shorAenv [] 24 Exercise.Programs.shor) = none` by kernel
-    `rfl`, so no `ce` exists. -/
+/-- The blocker is the FIFTH argument.
+
+    ⚠⚠ **THE REASON CHANGED ON 2026-08-20 AND THE THEOREM DID NOT.**  This docstring read: *"`Shor.lean`
+    §9a proves `Circ.costSym (Circ.pevalAt shorGenv shorAenv [] 24 Exercise.Programs.shor) = none`
+    by kernel `rfl`, so no `ce` exists."*  A `ce` NOW EXISTS — the cost model was repaired to price
+    what `Com.control?` emits — and `shor_R_holds` is still false because `shor_R_count`'s `R2` and
+    `R3` are closed forms for the UNCONTROLLED multiplier while the program runs it under `ctrl j`
+    (3675 Toffolis against a bound of 432 at `m = bits = 3`).  `Shor.lean` §9a, VERDICT 3. -/
 theorem shorSpec_fifth_slot_is_unfillable (hR : shor_R_holds) : False :=
   shor_R_holds_is_false hR
 
 /-- ★ **THE HONEST BOTTOM LINE, ARGUMENT LIST = `shorSpec`'s VERBATIM.**  The name and the type are
-    unchanged from 2026-08-15; only the guilty slot moved, from `hNf` (eighth, now DISCHARGED) to
-    `hR` (fifth, still FALSE).  ⇒ `shorSpec` is uninhabitable as stated, and the residual is a
-    PROGRAM defect on the emittability axis, named in full in `Shor.lean` §9a. -/
+    unchanged from 2026-08-15; the guilty slot is still `hR` (fifth).  ⇒ `shorSpec` is
+    uninhabitable as stated.
+
+    ⚠ **THE RESIDUAL HAS BEEN RE-ATTRIBUTED TWICE.**  This line read *"the residual is a PROGRAM
+    defect on the emittability axis"*.  That was withdrawn in favour of "the cost model's domain"
+    (`ShorSlots` §3), and the cost model was repaired on 2026-08-20.  The residual is now a
+    SPEC-CLAUSE defect: `R2` and `R3` price a circuit the program does not run.  `Shor.lean` §9a
+    carries all three verdicts and the numbers. -/
 theorem no_shorSpec_can_be_assembled
     (_hLow : shor_lowers)   (_hLoops : shor_loopsLive)
     (_hS : shor_S_holds)    (_hA : shor_A_holds)

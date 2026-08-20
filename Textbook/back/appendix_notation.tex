@@ -1,0 +1,40 @@
+\chapter{Notation, and the Glyph Map}
+\label{ch:appendix_notation}
+
+\section{Mathematical notation}
+
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\ensuremath{\canonicalpath} & the canonical path (\Cref{ch:overview}) \\
+\Circ{}            & the parametric circuit language (\Cref{ch:syntax}) \\
+\BaseCom{}         & the ground command language; \BaseUCom{} its unitary fragment \\
+\elabop{}          & elaboration, \Circ{} to \Circ{} (\Cref{ch:elaboration}) \\
+\lowerop{}         & lowering, \Circ{} to \BaseCom{} (\Cref{ch:semantics}) \\
+\evalop{}, \uevalop{} & the evaluators, general and unitary \\
+\costop{}          & the symbolic cost traversal (\Cref{ch:resources}) \\
+\wiresop{}         & the wire traversal; one index space for qubits and records \\
+\comp              & sequential composition (Lean's \ensuremath{\comp}) \\
+\sem{c}            & the denotation of \(c\) \\
+\Wob/\Sob/\Aob/\Rob/\Nob & the five specification obligations (\Cref{ch:specnorm}) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{The glyph map}
+
+Lean source in this development uses 164 distinct non-ASCII codepoints. No monospaced font
+available in a \TeX{} distribution covers all of them, and two standard repairs do not work
+here: \texttt{listings}' \texttt{literate} key cannot match a codepoint above U+00FF under
+Lua\TeX{}, and \texttt{luaotfload}'s fallback chain does not resolve these codepoints.
+
+The characters below are therefore \emph{substituted} when a listing is extracted, and rendered
+as shown. The substitution and this table are generated from one file,
+\file{Textbook/tools/glyphmap.json}, so the table cannot disagree with what was applied. The
+integrity hash in \file{snippets.lock} is taken over the original bytes, before substitution, so
+staleness detection still compares against the real source.
+
+\input{back/glyphtable}
+
+\noindent
+Everything else you see in a listing is the character Lean has.
