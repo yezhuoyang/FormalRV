@@ -135,7 +135,7 @@ def LayoutOK (dim : Nat) (env : VarEnv) : Prop :=
   ∧ look env "rec" + look env "m" + look env "m" ≤ dim
 
 theorem layoutOK_of_W (dim : Nat) (env : VarEnv) (hw : shor_W dim env) : LayoutOK dim env :=
-  ⟨hw.2.1, hw.2.2.2.2.2.1, hw.2.2.2.2.2.2.1⟩
+  ⟨shor_W_hbits hw, shor_W_layout hw, shor_W_dim hw⟩
 
 theorem wireBitAt_funbool (f : Nat → Bool) : ∀ (dim w : Nat), w < dim →
     wireBitAt dim w (funbool_to_nat dim f) = if f w then 1 else 0 := by
@@ -241,7 +241,7 @@ theorem kappa_pos : 0 < shorKappa := by
 
 theorem log_pos_of_W (dim : Nat) (env : VarEnv) (hw : shor_W dim env) :
     0 < Nat.log 2 (look env "N") := by
-  obtain ⟨r, ⟨ha0, haN⟩, -⟩ := hw.2.2.1
+  obtain ⟨r, ⟨ha0, haN⟩, -⟩ := shor_W_basic hw
   exact Nat.log_pos (by norm_num) (by omega)
 
 /-! §E  ★★★★★ THE EXACT EXTENT OF THE HOLE. -/
@@ -266,7 +266,7 @@ theorem shor_S_cskip_iff (dim : Nat) (env : VarEnv) (hw : shor_W dim env) :
   constructor
   · intro hS
     by_contra hne
-    obtain ⟨r, hbsr⟩ := hw.2.2.1
+    obtain ⟨r, hbsr⟩ := shor_W_basic hw
     have hOrd : FormalRV.SQIRPort.Order (look env "a") r (look env "N") := hbsr.2.1
     have hr0 : 0 < r := hOrd.1
     have hbound := hS r hOrd
@@ -306,8 +306,12 @@ theorem witnessEnv_is_degenerate : look witnessEnv "a" % look witnessEnv "N" = 1
     failing for some second reason.  ⇒ `W6` is SEPARATING: `W1`–`W5` do not imply it. -/
 theorem witnessEnv_satisfies_W1_through_W5 :
     0 < look witnessEnv "m" ∧ 0 < look witnessEnv "bits"
-    ∧ (∃ r : Nat, FormalRV.BQAlgo.BasicSettingRelaxed (look witnessEnv "a") r
-          (look witnessEnv "N") (look witnessEnv "m") (look witnessEnv "bits"))
+    -- ⚠ 2026-08-20: the bound `r < 2^m` came in with the `.prog`-sourced `W` (`SProp` has only
+    --    BOUNDED quantifiers).  Carried here too, so "clears every OTHER clause" stays TRUE of
+    --    `shor_W` as it now stands rather than of the version it had in 2026-08-16.
+    ∧ (∃ r : Nat, r < 2 ^ look witnessEnv "m" ∧
+          FormalRV.BQAlgo.BasicSettingRelaxed (look witnessEnv "a") r
+            (look witnessEnv "N") (look witnessEnv "m") (look witnessEnv "bits"))
     ∧ FormalRV.BQAlgo.VerifiedCircuitSizing (look witnessEnv "N") (look witnessEnv "bits")
     ∧ look witnessEnv "a" * look witnessEnv "ainv" % look witnessEnv "N" = 1
     ∧ look witnessEnv "m" + arithWidth (look witnessEnv "bits") ≤ look witnessEnv "rec"
@@ -322,7 +326,8 @@ theorem witnessEnv_satisfies_W1_through_W5 :
   have hai : look witnessEnv "ainv" = 1 := rfl
   have hrc : look witnessEnv "rec" = 14 := rfl
   have haw : arithWidth (look witnessEnv "bits") = 11 := rfl
-  refine ⟨by omega, by omega, ⟨1, ?_, ?_, ?_, ?_⟩, ?_, ?_, by omega, by omega, rfl⟩
+  refine ⟨by omega, by omega, ⟨1, ?_, ?_, ?_, ?_, ?_⟩, ?_, ?_, by omega, by omega, rfl⟩
+  · rw [hm]; norm_num
   · rw [ha, hN]; exact ⟨by norm_num, by norm_num⟩
   · refine ⟨Nat.one_pos, ?_, ?_⟩
     · rw [ha, hN]; norm_num

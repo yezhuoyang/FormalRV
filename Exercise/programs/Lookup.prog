@@ -50,3 +50,33 @@ gadget unaryQROMSegCoh[q: posBase + posStride·W, c: cb+2^d-1](d, W, addrBase, a
 program[q: ctrl + 1, c: 2^d - 1]:
   X(ctrl)
   unaryQROMCoh(d, W, addrBase, ancBase, posBase, posStride, ctrl, 0, 0, ctrl+1) @ id()
+
+# ── THE PRECONDITION, AS DATA ────────────────────────────────────────────────────────────────
+# ★ `Exercise/Spec/Lookup.lean`'s `LookupW` is the `holds` of the line below at
+# `lookupEnv d W addrBase ancBase posBase posStride ctrl`, PLUS two Lean-side glue conjuncts that
+# this language cannot state (see the ⚠ block).  Seven of the nine clauses live HERE:
+#   hd       1 <= d                         at d = 0 there is one address, no ancilla and no
+#                                           measurement, so the coherent claim has no content
+#   hW       1 <= W                         at W = 0 the read writes nothing and is table-blind
+#   hstride  1 <= posStride                 i |-> posBase + posStride·i is injective on [0, W)
+#   hanc     addrBase + d <= ancBase        address band below the ancillas
+#   hpos     ancBase + d <= posBase         ancilla band below the target
+#   hctrl    posBase + posStride·W <= ctrl  the strided target span below the held control wire
+#   hdim     ctrl + 2^d <= dim              qubits AND the record band [ctrl+1, ctrl+2^d) fit
+# `dim` is the RESERVED ambient device width (never a `params` entry); every other name above is
+# a `params` entry.  An unbound name is not an error at evaluation time -- it silently reads as 0.
+#
+# ⚠⚠ TWO CLAUSES ARE NOT EXPRESSIBLE HERE AND REMAIN LEAN-SIDE GLUE, exactly as Grover leaves
+# `env = groverEnv …`:
+#   hlen   `tbl.length = 2^d` -- NOT EXPRESSIBLE BY DESIGN.  `SpecTem/00_GRAMMAR.md` §4 declares
+#          array parameters TOTAL ("indexed T[e], total -- T[k] defined for all k"), so the
+#          language has NO length operator and an `ArrEnv` is `List (String × (Nat → Nat))`.
+#          Stating it would need a new `GExpr` constructor; that is refused.
+#   hword  `∀ k < 2^d . T[k] < 2^W` -- PARSES, BUT IS REFUSED BY THE CHECKER.  `allLt` and
+#          `GExpr.idx` both exist and the line parses; `Exercise/Parser.lean` then throws
+#          `Err.specArrayRead` on ANY array read in a `requires`, because the Phase-1 consumer of
+#          `SProp.holds` passes `ArrEnv := []` and `GExpr.eval`'s `.idx` arm silently reads 0 for
+#          an absent table.  Lifting it is a MACHINERY change (drop that refusal AND thread
+#          `lookupAenv tbl` through `.holds`), and this lane does not own the machinery.
+spec program:
+  requires  1 ≤ d ∧ 1 ≤ W ∧ 1 ≤ posStride ∧ addrBase + d ≤ ancBase ∧ ancBase + d ≤ posBase ∧ posBase + posStride·W ≤ ctrl ∧ ctrl + 2^d ≤ dim

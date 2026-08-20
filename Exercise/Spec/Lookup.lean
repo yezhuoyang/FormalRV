@@ -334,51 +334,164 @@ noncomputable def lookupLower (tbl : List Nat)
     (lookupAenv tbl) dim (lookupEnv d W addrBase ancBase posBase posStride ctrl) 0
 
 /-! ## §2. `W` — WELL-FORMEDNESS.  Highest priority: without these the claim is about another
-operator (`SPEC_NORM.md` §1).  The language can state none of them. -/
+operator (`SPEC_NORM.md` §1).
+
+★★★ **RE-SOURCED 2026-08-20 — SEVEN OF THE NINE CLAUSES ARE NOW THE PARSE OF THE `.prog` FILE.**
+`Exercise/programs/Lookup.prog` grew a `spec program:` block whose `requires` line carries `hd`,
+`hW`, `hstride`, `hanc`, `hpos`, `hctrl`, `hdim`, and `lookup_requires` below IS that line's parse
+(`spec_def`, the same mechanism, the same file and the same `parseChecked` as `prog_def lookup`).
+So the precondition and the circuit it is about cannot come from two different texts.
+
+⚠⚠ **TWO CLAUSES ARE NOT IN THE `.prog` FILE AND STAY AS LEAN-SIDE GLUE** — exactly as
+`Exercise/Spec/Grover.lean` leaves `env = groverEnv …` outside its parse.  They are conjoined to
+the parse in `LookupW` below, so nothing downstream is weakened; what changed is only WHERE each
+clause is written.
+
+  * **`hlen : tbl.length = 2 ^ d` — NOT EXPRESSIBLE, BY DESIGN.**  `SpecTem/00_GRAMMAR.md` §4
+    declares array parameters TOTAL (*"indexed `T[e]`, total — `T[k]` defined ∀ k"*), and the
+    interpreter's `ArrEnv` is `List (String × (Nat → Nat))` with no length at all.  A length
+    operator would be a NEW `GExpr` constructor — a machinery change this lane does not own, and
+    one `00_GRAMMAR.md` deliberately excludes.  RULED, not deferred.
+
+  * **`hword : ∀ k, k < 2^d → tbl.getD k 0 < 2^W` — PARSES, AND IS THEN REFUSED BY THE CHECKER.**
+    The line `∀ k < 2^d . T[k] < 2^W` parses fine: `SProp.allLt` and `GExpr.idx` both exist, and
+    `SProp.holdsIn`'s `allLt` arm is literally `∀ x, x < b.eval … → holdsIn ((v,x) :: env) …`, the
+    shape this clause needs.  `Exercise/Parser.lean` (§ the `for s in f.specs` pass) then throws
+    `Err.specArrayRead` on ANY array read in a `requires`, on the stated ground that the Phase-1
+    consumer of `SProp.holds` passes `ArrEnv := []` and `GExpr.eval`'s `.idx` arm silently returns
+    `0` for an absent table.  ⚠ THAT REFUSAL IS SOUND BUT IS NOW OVER-BROAD FOR THIS LANE: this
+    lane HAS a supplier, `lookupAenv tbl`, and would pass it.  Lifting it is a two-part MACHINERY
+    change (drop the refusal when the consumer supplies an `ArrEnv`, and let `.holds` receive one)
+    in `Exercise/Parser.lean`, which is another lane's file.  MEASURED, not guessed: the refusal
+    fires on exactly this text.  REPORTED, NOT EDITED. -/
+
+/-! ★★★ **`lookup_requires` — THE PARSED `requires` OF `Exercise/programs/Lookup.prog`**: seven of
+the nine `W` clauses, as DATA.  The `Prop` appears only when `SProp.holds` is applied, in `LookupW`.
+⚠ A `spec_def` cannot carry a `/-- … -/` docstring, hence this `/-! … -/`. -/
+spec_def lookup_requires from "programs/Lookup.prog" for "program"
 
 /-- ★ **THE PRECONDITIONS**, on the NUMBERS and on the TABLE.  Nine clauses; sharpenings 1–5 of the
-header are `hlen`, `hword`, `hstride`, `hd`/`hW` and the four band clauses. -/
-structure LookupW (tbl : List Nat)
-    (dim d W addrBase ancBase posBase posStride ctrl : Nat) : Prop where
-  /-- `1 ≤ d` — at `d = 0` there is ONE address, no ancilla and no measurement, so the coherent
-      claim has no cross-branch content (`d_zero_is_a_real_degeneracy`). -/
-  hd      : 1 ≤ d
-  /-- `1 ≤ W` — at `W = 0` the read writes nothing and the circuit does not depend on the table at
-      all (`W_zero_is_table_blind`). -/
-  hW      : 1 ≤ W
-  /-- ★ **THE ARITY REFUSAL.**  A table of length `≠ 2^d` is REFUSED, not zero-padded. -/
-  hlen    : tbl.length = 2 ^ d
-  /-- ★ **THE WORD-WIDTH REFUSAL.**  Every entry fits the target band; otherwise `S`'s `y ⊕ T[k]`
-      would have to read `y ⊕ (T[k] mod 2^W)`. -/
-  hword   : ∀ k, k < 2 ^ d → tbl.getD k 0 < 2 ^ W
-  /-- ★ The word-bit map `i ↦ posBase + posStride·i` is injective on `[0, W)`. -/
-  hstride : 1 ≤ posStride
-  /-- Address band `[addrBase, addrBase + d)` below the ancillas. -/
-  hanc    : addrBase + d ≤ ancBase
-  /-- Ancilla band `[ancBase, ancBase + d)` below the target. -/
-  hpos    : ancBase + d ≤ posBase
-  /-- The strided target span below the held control wire. -/
-  hctrl   : posBase + posStride * W ≤ ctrl
-  /-- ★★★★★★ **…and everything — QUBITS *AND* RECORDS — inside `dim`.**
+header are `hlen`, `hword`, `hstride`, `hd`/`hW` and the four band clauses.
 
-      ⚠⚠ **STRENGTHENED 2026-08-19.  THIS CLAUSE READ `ctrl < dim`, AND THAT WAS THE GAP
-      `LookupW_says_nothing_about_the_record_band` used to assert.**  `Circ` keeps record slots and
-      qubit wires in ONE index space, the program's record base is its own qubit width `ctrl + 1`
-      (`lookupEnv`), and the release writes `2^d − 1` slots — so the band is `[ctrl+1, ctrl+2^d)`
-      and the register must reach `ctrl + 2^d`.  MEASURED at seven layouts, `d = 1..4`: the
-      required width is exactly `dim ≥ ctrl + 2^d`, and at each the record band is DISJOINT from
-      every qubit band.
+The first conjunct is the PARSE (`hd`, `hW`, `hstride`, `hanc`, `hpos`, `hctrl`, `hdim`, in that
+order); the two that follow are the glue clauses the language cannot state (see §2's ⚠ block).
+Every field name survives as a theorem in §2b, at the SAME bare-variable type it had as a
+`structure` field, so `hw.hdim` still elaborates and no consumer moved. -/
+def LookupW (tbl : List Nat)
+    (dim d W addrBase ancBase posBase posStride ctrl : Nat) : Prop :=
+  lookup_requires.holds dim (lookupEnv d W addrBase ancBase posBase posStride ctrl) []
+    ∧ tbl.length = 2 ^ d
+    ∧ ∀ k, k < 2 ^ d → tbl.getD k 0 < 2 ^ W
 
-      ⚠ **NOTHING ELSE CAN CATCH AN UNDERSIZED `dim`.**  `Circ.toBaseCom`'s `.measure` arm
-      (`GateLangLower.lean:108-110`) emits `Com.meas (off + q.eval …) …` with NO comparison against
-      `dim`, so a record slot above the width does not make the lowering `none` — it silently names
-      an out-of-range wire.  This clause is the only refusal.
+/-! ### §2b. ★★★ THE PIN, AND THE NINE FIELD NAMES THE REST OF THE TREE STILL USES
 
-      ⚠ It is a STRENGTHENING, and it costs: the whole demo column moved from `dim = 4` to
-      `dim = 5` (`3 + 2^1 = 5`), and `lookupNfalse`'s three refused configurations from `dim = 8` to
-      `dim = 10` (`6 + 2^2 = 10`), because at the old widths `LookupW` is no longer inhabited and
-      every `lookupS`-shaped negative control would have been VACUOUSLY true. -/
-  hdim    : ctrl + 2 ^ d ≤ dim
+`LookupW_eq` is `Iff.rfl` — a DEFINITIONAL equality, not an equivalence — so the parsed
+precondition is not merely equivalent to the one this lane always proved under, it IS it.
+
+⚠ WHY THE ACCESSORS ARE STATED WITH THEIR ARITHMETIC TYPES AND NOT AS `h.1.1`, `h.1.2.1`, …  An
+`obtain`/`.1` against `LookupW` takes its hypotheses' STATED types from the whnf of the parse,
+which names `GExpr.eval (("dim", dim) :: lookupEnv …) [] …` rather than `d`.  Those are defeq, but
+`omega` matches atoms SYNTACTICALLY, so a projection whose result feeds `omega` must go through
+`(LookupW_eq …).mp` to recover the bare-variable spelling.  Doing it HERE, once, is what keeps
+every downstream `hW.hanc`/`hW.hdim` site — including `Exercise/Spec/LookupStructure.lean`'s —
+untouched.
+
+⚠ ONE CONSTRUCTION SHAPE HAD TO MOVE: `{ hd := …, hW := … }` structure-instance syntax does not
+apply to a `def`, so the three sites that used it now call `LookupW.mk`, which takes the same nine
+proofs in the same order. -/
+
+/-- ★★★ **THE PIN: THE PARSED PRECONDITION IS THE ONE THIS LANE ALWAYS PROVED UNDER.**  `Iff.rfl`.
+    Edit the `.prog` `requires` line and this breaks. -/
+theorem LookupW_eq (tbl : List Nat)
+    (dim d W addrBase ancBase posBase posStride ctrl : Nat) :
+    LookupW tbl dim d W addrBase ancBase posBase posStride ctrl ↔
+      ((1 ≤ d ∧ 1 ≤ W ∧ 1 ≤ posStride ∧ addrBase + d ≤ ancBase ∧ ancBase + d ≤ posBase
+          ∧ posBase + posStride * W ≤ ctrl ∧ ctrl + 2 ^ d ≤ dim)
+        ∧ tbl.length = 2 ^ d
+        ∧ ∀ k, k < 2 ^ d → tbl.getD k 0 < 2 ^ W) := Iff.rfl
+
+/-- The nine clauses, in the old FIELD order — the `structure`'s constructor, as a theorem. -/
+theorem LookupW.mk {tbl : List Nat} {dim d W addrBase ancBase posBase posStride ctrl : Nat}
+    (hd : 1 ≤ d) (hW : 1 ≤ W) (hlen : tbl.length = 2 ^ d)
+    (hword : ∀ k, k < 2 ^ d → tbl.getD k 0 < 2 ^ W) (hstride : 1 ≤ posStride)
+    (hanc : addrBase + d ≤ ancBase) (hpos : ancBase + d ≤ posBase)
+    (hctrl : posBase + posStride * W ≤ ctrl) (hdim : ctrl + 2 ^ d ≤ dim) :
+    LookupW tbl dim d W addrBase ancBase posBase posStride ctrl :=
+  (LookupW_eq tbl dim d W addrBase ancBase posBase posStride ctrl).mpr
+    ⟨⟨hd, hW, hstride, hanc, hpos, hctrl, hdim⟩, hlen, hword⟩
+
+/-- `1 ≤ d` — at `d = 0` there is ONE address, no ancilla and no measurement, so the coherent
+    claim has no cross-branch content (`d_zero_is_a_real_degeneracy`). -/
+theorem LookupW.hd {tbl : List Nat} {dim d W addrBase ancBase posBase posStride ctrl : Nat}
+    (h : LookupW tbl dim d W addrBase ancBase posBase posStride ctrl) : 1 ≤ d :=
+  ((LookupW_eq tbl dim d W addrBase ancBase posBase posStride ctrl).mp h).1.1
+
+/-- `1 ≤ W` — at `W = 0` the read writes nothing and the circuit does not depend on the table at
+    all (`W_zero_is_table_blind`). -/
+theorem LookupW.hW {tbl : List Nat} {dim d W addrBase ancBase posBase posStride ctrl : Nat}
+    (h : LookupW tbl dim d W addrBase ancBase posBase posStride ctrl) : 1 ≤ W :=
+  ((LookupW_eq tbl dim d W addrBase ancBase posBase posStride ctrl).mp h).1.2.1
+
+/-- ★ **THE ARITY REFUSAL.**  A table of length `≠ 2^d` is REFUSED, not zero-padded.
+    ⚠ GLUE — see §2: the grammar declares arrays TOTAL and has no length operator. -/
+theorem LookupW.hlen {tbl : List Nat} {dim d W addrBase ancBase posBase posStride ctrl : Nat}
+    (h : LookupW tbl dim d W addrBase ancBase posBase posStride ctrl) : tbl.length = 2 ^ d :=
+  ((LookupW_eq tbl dim d W addrBase ancBase posBase posStride ctrl).mp h).2.1
+
+/-- ★ **THE WORD-WIDTH REFUSAL.**  Every entry fits the target band; otherwise `S`'s `y ⊕ T[k]`
+    would have to read `y ⊕ (T[k] mod 2^W)`.
+    ⚠ GLUE — see §2: it parses as `∀ k < 2^d . T[k] < 2^W`, and the parser then refuses the array
+    read with `Err.specArrayRead`. -/
+theorem LookupW.hword {tbl : List Nat} {dim d W addrBase ancBase posBase posStride ctrl : Nat}
+    (h : LookupW tbl dim d W addrBase ancBase posBase posStride ctrl) :
+    ∀ k, k < 2 ^ d → tbl.getD k 0 < 2 ^ W :=
+  ((LookupW_eq tbl dim d W addrBase ancBase posBase posStride ctrl).mp h).2.2
+
+/-- ★ The word-bit map `i ↦ posBase + posStride·i` is injective on `[0, W)`. -/
+theorem LookupW.hstride {tbl : List Nat} {dim d W addrBase ancBase posBase posStride ctrl : Nat}
+    (h : LookupW tbl dim d W addrBase ancBase posBase posStride ctrl) : 1 ≤ posStride :=
+  ((LookupW_eq tbl dim d W addrBase ancBase posBase posStride ctrl).mp h).1.2.2.1
+
+/-- Address band `[addrBase, addrBase + d)` below the ancillas. -/
+theorem LookupW.hanc {tbl : List Nat} {dim d W addrBase ancBase posBase posStride ctrl : Nat}
+    (h : LookupW tbl dim d W addrBase ancBase posBase posStride ctrl) :
+    addrBase + d ≤ ancBase :=
+  ((LookupW_eq tbl dim d W addrBase ancBase posBase posStride ctrl).mp h).1.2.2.2.1
+
+/-- Ancilla band `[ancBase, ancBase + d)` below the target. -/
+theorem LookupW.hpos {tbl : List Nat} {dim d W addrBase ancBase posBase posStride ctrl : Nat}
+    (h : LookupW tbl dim d W addrBase ancBase posBase posStride ctrl) :
+    ancBase + d ≤ posBase :=
+  ((LookupW_eq tbl dim d W addrBase ancBase posBase posStride ctrl).mp h).1.2.2.2.2.1
+
+/-- The strided target span below the held control wire. -/
+theorem LookupW.hctrl {tbl : List Nat} {dim d W addrBase ancBase posBase posStride ctrl : Nat}
+    (h : LookupW tbl dim d W addrBase ancBase posBase posStride ctrl) :
+    posBase + posStride * W ≤ ctrl :=
+  ((LookupW_eq tbl dim d W addrBase ancBase posBase posStride ctrl).mp h).1.2.2.2.2.2.1
+
+/-- ★★★★★★ **…and everything — QUBITS *AND* RECORDS — inside `dim`.**
+
+    ⚠⚠ **STRENGTHENED 2026-08-19.  THIS CLAUSE READ `ctrl < dim`, AND THAT WAS THE GAP
+    `LookupW_says_nothing_about_the_record_band` used to assert.**  `Circ` keeps record slots and
+    qubit wires in ONE index space, the program's record base is its own qubit width `ctrl + 1`
+    (`lookupEnv`), and the release writes `2^d − 1` slots — so the band is `[ctrl+1, ctrl+2^d)`
+    and the register must reach `ctrl + 2^d`.  MEASURED at seven layouts, `d = 1..4`: the
+    required width is exactly `dim ≥ ctrl + 2^d`, and at each the record band is DISJOINT from
+    every qubit band.
+
+    ⚠ **NOTHING ELSE CAN CATCH AN UNDERSIZED `dim`.**  `Circ.toBaseCom`'s `.measure` arm
+    (`GateLangLower.lean:108-110`) emits `Com.meas (off + q.eval …) …` with NO comparison against
+    `dim`, so a record slot above the width does not make the lowering `none` — it silently names
+    an out-of-range wire.  This clause is the only refusal.
+
+    ⚠ It is a STRENGTHENING, and it costs: the whole demo column moved from `dim = 4` to
+    `dim = 5` (`3 + 2^1 = 5`), and `lookupNfalse`'s three refused configurations from `dim = 8` to
+    `dim = 10` (`6 + 2^2 = 10`), because at the old widths `LookupW` is no longer inhabited and
+    every `lookupS`-shaped negative control would have been VACUOUSLY true. -/
+theorem LookupW.hdim {tbl : List Nat} {dim d W addrBase ancBase posBase posStride ctrl : Nat}
+    (h : LookupW tbl dim d W addrBase ancBase posBase posStride ctrl) : ctrl + 2 ^ d ≤ dim :=
+  ((LookupW_eq tbl dim d W addrBase ancBase posBase posStride ctrl).mp h).1.2.2.2.2.2.2
 
 /-- `W` in the record's shape, at a FIXED address width `d` and table `tbl` (residual (a)).  Off the
 eight-name shape the predicate is `False`, so no obligation below is ever read at an environment the
@@ -857,12 +970,9 @@ precondition nothing can meet blocks every defect by blocking everything.  This 
 theorem lookupW_is_inhabited :
     LookupW demoTbl 5 1 1 0 1 2 1 3 ∧ lookupW 1 demoTbl 5 demoEnv :=
   have h : LookupW demoTbl 5 1 1 0 1 2 1 3 :=
-    { hd := by omega, hW := by omega, hlen := by norm_num [demoTbl]
-    , hword := by
-        intro k hk
-        interval_cases k <;> norm_num [demoTbl]
-    , hstride := by omega, hanc := by omega, hpos := by omega, hctrl := by omega
-    , hdim := by norm_num }
+    LookupW.mk (by omega) (by omega) (by norm_num [demoTbl])
+      (by intro k hk; interval_cases k <;> norm_num [demoTbl])
+      (by omega) (by omega) (by omega) (by omega) (by norm_num)
   ⟨h, ⟨1, 0, 1, 2, 1, 3, rfl, h⟩⟩
 
 /-- ★★★ **PROVED — AND THE THREE REFUSALS ARE ATTRIBUTABLE.**  Each configuration differs from an
@@ -877,10 +987,9 @@ theorem lookupW_refusals_are_attributable :
   · have := h.hlen; norm_num at this
   · have := h.hstride; omega
   · have := h.hword 0 (by norm_num); norm_num at this
-  · exact { hd := by omega, hW := by omega, hlen := by norm_num
-          , hword := by intro k hk; interval_cases k <;> norm_num
-          , hstride := by omega, hanc := by omega, hpos := by omega, hctrl := by omega
-          , hdim := by norm_num }
+  · exact LookupW.mk (by omega) (by omega) (by norm_num)
+            (by intro k hk; interval_cases k <;> norm_num)
+            (by omega) (by omega) (by omega) (by omega) (by norm_num)
 
 /-- ★ **PROVED — THE COUNT SEES THE TABLE** (disjunct 5 of `lookupNfalse`).  Two one-bit tables at
 `d = 1, W = 1` differ by two Cliffords, so no table-blind cost expression can satisfy
@@ -1618,12 +1727,9 @@ reached through a refused configuration. -/
 theorem constW_is_inhabited :
     LookupW constTbl 5 1 1 0 1 2 1 3 ∧ lookupW 1 constTbl 5 demoEnv :=
   have h : LookupW constTbl 5 1 1 0 1 2 1 3 :=
-    { hd := by omega, hW := by omega, hlen := by norm_num [constTbl]
-    , hword := by
-        intro k hk
-        interval_cases k <;> norm_num [constTbl]
-    , hstride := by omega, hanc := by omega, hpos := by omega, hctrl := by omega
-    , hdim := by norm_num }
+    LookupW.mk (by omega) (by omega) (by norm_num [constTbl])
+      (by intro k hk; interval_cases k <;> norm_num [constTbl])
+      (by omega) (by omega) (by omega) (by omega) (by norm_num)
   ⟨h, ⟨1, 0, 1, 2, 1, 3, rfl, h⟩⟩
 
 /-- The constant table's prefix — the `k = 0` leaf now emits a `CX` too, and that is the only

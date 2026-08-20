@@ -158,3 +158,22 @@ program[q: rec + m, c: m]:
         modMulMCP(bits, N, a^(2^(m-1-j)) mod N, ainv^(2^(m-1-j)) mod N) @ id()
   qftInv(m, 0) @ id()
   measurePhase(m, 0, rec, rec+m) @ id()
+
+# ── THE PRECONDITION, AS TEXT ────────────────────────────────────────────────────────────────
+# `Exercise/Spec/Shor.lean` §3's `W`, minus the one clause the language cannot state (`W5`, the
+# self-check that the big-endian encoding of the accumulator decodes to the residue 1 — it names
+# `funbool_to_nat` and `shorInputFun`, both Lean definitions of that file, and is a THEOREM of
+# `0 < bits` rather than a constraint on any env).  Every other clause is here and nowhere else.
+#
+# ⚠⚠ ONE DELIBERATE STRENGTHENING, DECLARED: `∃ r < 2^m`, not `∃ r`.  `SProp` has only BOUNDED
+# quantifiers (`00_GRAMMAR.md` §2), and the bound is the honest one — `BasicSetting` already gives
+# `N^2 < 2^m`, and the multiplicative order of `a` mod `N` satisfies `r ≤ N ≤ N^2 < 2^m` at every
+# admitted point.  The parsed precondition is therefore STRONGER than the hand-written one; that
+# is SAFE for every consumer (all five W-conditioned obligations become easier), and the reverse
+# implication is OPEN — see `shor_bounded_order_residual` in `Exercise/Spec/Shor.lean` §3b.
+#
+# ⚠ `Order`'s two hypotheses are SWAPPED relative to the Lean predicate: a bounded `∀ s < r .`
+# can only produce `∀ s, s < r → 0 < s → …`, while `FormalRV.SQIRPort.Order` writes
+# `∀ s, 0 < s → s < r → …`.  Equivalent, not defeq — `shor_order_iff` (§3b) is the two-line shuffle.
+spec program:
+  requires 0 < m ∧ 0 < bits ∧ (∃ r < 2^m . (0 < a ∧ a < N) ∧ (0 < r ∧ (a^r) mod N = 1 ∧ (∀ s < r . 0 < s → (a^s) mod N ≠ 1)) ∧ (N^2 < 2^m ∧ 2^m ≤ 2·(N^2)) ∧ N < 2^bits) ∧ (1 ≤ bits ∧ N ≤ 2^bits ∧ 2·N ≤ 2^bits) ∧ (a·ainv) mod N = 1 ∧ m + ((4·bits) + 3) ≤ rec ∧ rec + m + m ≤ dim ∧ a mod N ≠ 1

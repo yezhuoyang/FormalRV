@@ -352,7 +352,7 @@ inner ladder is zero-trip at `i = 0`. -/
 /-- ★★ **DISCHARGED — `shor_loopsLive_source`.**  ∀ `dim`, ∀ `env`, at every `W`-admitted point. -/
 theorem shor_loopsLiveSource_holds : shor_loopsLive_source := by
   intro dim env hw
-  have hm : 0 < look env "m" := hw.1
+  have hm : 0 < look env "m" := shor_W_hm hw
   simp only [shorAenv, shorModexp_is_the_body, loopsRun, Bool.and_eq_true, decide_eq_true_eq,
     List.all_eq_true]
   refine ⟨trivial, ⟨by simpa [look] using hm, ?_⟩, trivial, trivial⟩
@@ -425,15 +425,15 @@ def ShorRailBridge : Prop :=
     refutable, not to make `S` provable. -/
 theorem shor_S_holds_of_railBridge (h : ShorRailBridge) : shor_S_holds := by
   intro dim env hw C hC r hOrd
-  obtain ⟨r', hbsr⟩ := hw.2.2.1
+  obtain ⟨r', hbsr⟩ := shor_W_basic hw
   have hrr : r' = r := order_unique _ _ _ _ hbsr.2.1 hOrd
   subst hrr
   have hbasic : FormalRV.BQAlgo.BasicSettingRelaxed (shorCfgOf env r').a (shorCfgOf env r').r
       (shorCfgOf env r').N (shorCfgOf env r').m (shorCfgOf env r').bits := hbsr
   have hsize : FormalRV.BQAlgo.VerifiedCircuitSizing (shorCfgOf env r').N
-      (shorCfgOf env r').bits := hw.2.2.2.1
+      (shorCfgOf env r').bits := shor_W_sizing hw
   have hinv : (shorCfgOf env r').a * (shorCfgOf env r').ainv % (shorCfgOf env r').N = 1 :=
-    hw.2.2.2.2.1
+    shor_W_ainv hw
   obtain ⟨p, hp, hbound⟩ :=
     FormalRV.Shor.ProgramAdapters.shorProgram_succeedsU_relaxed (shorCfgOf env r')
       hbasic hsize hinv

@@ -996,7 +996,7 @@ theorem shorProg_elab_lower_ops {dim : Nat} (env : VarEnv) (f : Nat)
     would have discharged both for free (`ShorSlots` §2.4). -/
 theorem shor_lowers_holds : shor_lowers := by
   intro dim env hw
-  exact shorProg_elab_lower_ops (dim := dim) env 33 hw.1
+  exact shorProg_elab_lower_ops (dim := dim) env 33 (shor_W_hm hw)
 
 /-! ### §3.2 THE NEGATIVE CONTROL, AND WHAT IT IS AND IS NOT
 

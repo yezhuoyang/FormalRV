@@ -224,68 +224,228 @@ stated through `denoteU`, which takes register widths as TYPE INDICES and theref
 say the bands are disjoint.  On the canonical path they must be, or `Com.control?` refuses
 (`ControlCompile.lean:277`: `if c ∈ u.support then none`). -/
 
-/-- **`W`.**  ∀-parametric in `dim` and in every program parameter. -/
+/-! ### ⚠⚠ **`W1`–`W4` AND `W6` ARE NO LONGER WRITTEN HERE — 2026-08-20.**  They are the
+`requires` line of `Exercise/programs/Shor.prog`'s `spec program:` block, and `shor_requires`
+below IS that line's parse — the same `spec_def` mechanism, the same file and the same
+`parseChecked` as the program itself (`Exercise/Spec/Grover.lean` §2 is the template).  So the
+precondition and the circuit it is a precondition FOR now come from ONE text.
+
+★ **WHAT IS STILL WRITTEN IN LEAN, AND WHY.**  `W5` — the self-check that the big-endian encoding
+of §2 decodes the accumulator to the residue `1` — names `funbool_to_nat` and `shorInputFun`, both
+DEFINITIONS OF THIS FILE.  `SProp` speaks about `GExpr` over the program's parameters and cannot
+mention either, so `W5` is conjoined here rather than sourced.  (It constrains nothing — see its
+own note below — so nothing was lost by leaving it out of the file.)
+
+⚠⚠ **AND THE PARSED PRECONDITION IS STRICTLY STRONGER THAN THE ONE THIS FILE USED TO WRITE.**
+`W2` was `∃ r : Nat, BasicSettingRelaxed …`, UNBOUNDED.  `SProp` has only the BOUNDED `exLt`
+(`SpecAst.lean` §2: the grammar has no unbounded quantifier, on purpose), so the sourced clause is
+`∃ r < 2^m, …`.  The bound is the honest one — `BasicSetting` gives `N² < 2^m` and the
+multiplicative order of `a` mod `N` is `≤ N ≤ N² < 2^m` — but that argument is PROSE here and the
+reverse implication is **OPEN** (`shor_bounded_order_residual`, §3b).  ⇒ `W` is a STRENGTHENING,
+declared.  It is SAFE in this direction and only in this direction: `W` is a PRECONDITION, so every
+one of the five `W`-conditioned obligations (`lowers`, `loopsLive`, `S_holds`, `A_holds`,
+`R_depth`) becomes EASIER, and `shor_W_inhabited` (§3a) re-checks that it did not become empty. -/
+spec_def shor_requires from "programs/Shor.prog" for "program"
+
+/-- **`W`.**  ∀-parametric in `dim` and in every program parameter.  The parsed `requires` of
+    `Exercise/programs/Shor.prog`, plus the one clause the language cannot state (`W5`). -/
 def shor_W (dim : Nat) (env : VarEnv) : Prop :=
-  -- W1  NON-DEGENERACY.  ⚠ Not hygiene: at `m = 0` every loop is zero-trip, the elaborate touches
-  --     NO wire at all (§8), and `S` would hold of the empty program.
-  0 < look env "m" ∧ 0 < look env "bits"
-  -- W2  THE RELAXED ARITHMETIC BUNDLE, cited.  `r` is not a syntactic parameter (§I V0's ⚠), so
-  --     it is existential here and universally quantified in `S` through `Order`, which pins it.
-  ∧ (∃ r : Nat, FormalRV.BQAlgo.BasicSettingRelaxed (look env "a") r (look env "N")
-        (look env "m") (look env "bits"))
-  ∧ FormalRV.BQAlgo.VerifiedCircuitSizing (look env "N") (look env "bits")
-  -- W3  THE INVERSE IS AN INVERSE.  `modMulInPlace` uncomputes with `ainv`; a wrong `ainv` leaves
-  --     the multiplier register entangled and every later claim vacuous (the repo has SHIPPED
-  --     exactly this failure once, with all shape guards passing).
-  ∧ look env "a" * look env "ainv" % look env "N" = 1
-  -- W4  LAYOUT.  The four bands of §1, in order, inside `dim`.
-  --     ⚠ `m ≤ rec`'s real content is CONTROL-DISJOINTNESS: the modexp control is wire `j < m`
-  --     and the body sits at offset `m`, so `Com.control?`'s per-leaf side condition holds.
-  --     ⚠⚠ THE CONTAINMENT CLAUSE GAINED A SECOND `+ m` (2026-08-18): the record band is
-  --     `[rec+m, rec+2m)`, not `[rec, rec+m)`, so `rec + m ≤ dim` no longer contains it.  This is
-  --     a CORRECTION, not a tightening for convenience — at the old bound the top record wire
-  --     could sit outside `dim` and `recProb` would be summing over a band the state does not
-  --     have.  Every witness env below moved with it (`shorWitnessEnv`'s `dim`: 39 → 47).
-  ∧ look env "m" + arithWidth (look env "bits") ≤ look env "rec"
-  ∧ look env "rec" + look env "m" + look env "m" ≤ dim
-  -- W5  ⚠⚠ **NOT A PRECONDITION — AUDITED 2026-08-14.**  It reads as *"the accumulator arrives
-  --     holding 1"*, but `shorInputFun` is a DEFINITION of this file, not a parameter: this
-  --     conjunct is a THEOREM of `0 < bits`, true at every `env` (§11 sweeps `m ≤ 5`,
-  --     `1 ≤ bits ≤ 6`; it even holds at `m = 0`).  It constrains NOTHING.
-  --     The input state is pinned by `shorInputRho`'s definition — `S` and `A` are stated ON it,
-  --     so it is not a hypothesis the caller can violate; the honest reading is a SELF-CHECK that
-  --     the big-endian encoding of §2 decodes to the residue `1`.  KEPT (removing it would drop
-  --     the only place the encoding is tied to the number `1`), RELABELLED, and the header's
-  --     claim that `W5` "carries" the §I V1 condition is withdrawn: there is nothing to carry.
+  shor_requires.holds dim env []
   ∧ funbool_to_nat (look env "bits")
       (fun i => shorInputFun (look env "m") (look env "bits") (look env "m" + i)) = 1
-  -- W6  ★★★ **THE NON-DEGENERATE BASE — ADDED 2026-08-16.  THIS IS A SPEC FIX, NOT A WEAKENING.**
-  --
-  --     `Exercise/Spec/ShorNF4.lean` proved, parametrically, that `Com.cskip` satisfies `shor_S`
-  --     at EXACTLY the `W`-admitted points with `a ≡ 1 (mod N)` (`shor_S_cskip_iff`), because
-  --     `OF_post a N 0 m = if a % N = 1 then 1 else 0` (`ofPost_at_zero`) — the classical
-  --     post-processor really does return the order `1` from the measurement outcome `0`.  With
-  --     `W` as it stood (`W2` asks only `0 < a ∧ a < N`; `W3` is satisfied by `ainv = 1`) that
-  --     point was ADMITTED, `NF4` was TRUE, and `shor_N_refuted` was FALSE.
-  --
-  --     ⚠ WHICH SIDE WAS GUILTY: **THE SPEC**.  The program is correct — at `a ≡ 1 (mod N)` the
-  --     order IS `1`, the QPE register really does read `y = 0` with probability 1, and the
-  --     post-processor really does return `1`.  Nothing the program does is wrong; there is
-  --     simply nothing to find.  Shor's algorithm is *specified* for a non-trivial base — one
-  --     first tests `a ≡ 1` classically and never runs the circuit — so a `W` that admitted the
-  --     trivial base was stating the algorithm at a point outside its own domain.
-  --
-  --     ⚠ THE EXCLUDED CONFIGURATION, EXHIBITED, not waved at: `ShorNF4.witnessEnv`
-  --     (`dim = 17, m = 3, bits = 2, N = 2, a = 1, ainv = 1, rec = 14`).
-  --     `ShorNF4.witnessEnv_satisfies_W1_through_W5` proves it clears every OTHER clause, and
-  --     `ShorNF4.witnessEnv_is_excluded_and_only_by_W6` proves the exclusion is this clause and
-  --     no other — so the narrowing removes precisely the degenerate base and nothing else.
-  --
-  --     ⚠ AND `W` IS STILL INHABITED: `shor_W_inhabited` (§3a) exhibits `dim = 47` at the repo's
-  --     own witness `a = 2, N = 15, r = 4, ainv = 8, m = 8, bits = 5`.  Every `W`-conditioned
-  --     obligation (`lowers`, `loopsLive`, `S_holds`, `A_holds`, `R_depth`) therefore still has
-  --     content; §3a says so clause by clause.
-  ∧ look env "a" % look env "N" ≠ 1
+
+/-- ★★★ **THE PIN: THE PARSED `requires` IS, DEFINITIONALLY, THE CLAUSES THIS FILE ALWAYS WROTE.**
+    `Iff.rfl` — not an equivalence, an identity.  Edit the `.prog` line and this breaks.
+
+    ⚠ The `Order` conjunct appears here in the shape a BOUNDED `∀ s < r .` can produce —
+    `∀ s, s < r → 0 < s → …` — with the two hypotheses in the opposite order from
+    `FormalRV.SQIRPort.Order`.  `shor_order_iff` (§3b) is the shuffle, and `shor_W_eq` applies it. -/
+theorem shor_requires_eq (dim : Nat) (env : VarEnv) :
+    shor_requires.holds dim env [] ↔
+      (0 < look env "m" ∧ 0 < look env "bits"
+        ∧ (∃ r : Nat, r < 2 ^ look env "m" ∧
+            ((0 < look env "a" ∧ look env "a" < look env "N")
+             ∧ (0 < r ∧ look env "a" ^ r % look env "N" = 1
+                 ∧ ∀ s, s < r → 0 < s → look env "a" ^ s % look env "N" ≠ 1)
+             ∧ (look env "N" ^ 2 < 2 ^ look env "m"
+                 ∧ 2 ^ look env "m" ≤ 2 * look env "N" ^ 2)
+             ∧ look env "N" < 2 ^ look env "bits"))
+        ∧ (1 ≤ look env "bits" ∧ look env "N" ≤ 2 ^ look env "bits"
+            ∧ 2 * look env "N" ≤ 2 ^ look env "bits")
+        ∧ look env "a" * look env "ainv" % look env "N" = 1
+        ∧ look env "m" + arithWidth (look env "bits") ≤ look env "rec"
+        ∧ look env "rec" + look env "m" + look env "m" ≤ dim
+        ∧ look env "a" % look env "N" ≠ 1) := Iff.rfl
+
+/-! ### §3b. THE OLD CLAUSE NAMES, AS THEOREMS — the `Grover.lean` §2b pattern
+
+⚠ WHY ACCESSORS AND NOT `hw.2.2.1`: an `obtain`/`.1` against `shor_W` takes its hypotheses' STATED
+types from the whnf of the PARSE, which names `GExpr.eval (("dim", dim) :: env) [] …` rather than
+`look env "m"`.  Those are defeq, but `omega` matches atoms SYNTACTICALLY, so a projection whose
+result feeds `omega` must go through `(shor_W_eq …).mp` to recover the bare-variable spelling.
+Doing it HERE, once, is what keeps the downstream sites reading exactly as they did. -/
+
+/-- The two hypotheses of the minimality clause, SWAPPED.  A bounded `∀ s < r .` can only produce
+    `∀ s, s < r → 0 < s → …`; `FormalRV.SQIRPort.Order` writes `∀ s, 0 < s → s < r → …`.
+    Equivalent, NOT defeq — hence this two-line shuffle rather than an `Iff.rfl`. -/
+theorem shor_order_iff (a r N : Nat) :
+    (0 < r ∧ a ^ r % N = 1 ∧ ∀ s, s < r → 0 < s → a ^ s % N ≠ 1)
+      ↔ FormalRV.SQIRPort.Order a r N :=
+  ⟨fun h => ⟨h.1, h.2.1, fun s hs hsr => h.2.2 s hsr hs⟩,
+   fun h => ⟨h.1, h.2.1, fun s hsr hs => h.2.2 s hs hsr⟩⟩
+
+/-- ★★ **`W`, IN THE NINE-CLAUSE SHAPE THE REST OF THE TREE READS.**  Identical to the conjunction
+    this file used to write, in the same order, with ONE declared change: `W2`'s `∃ r` carries the
+    bound `r < 2^m`.  See `shor_bounded_order_residual` for what that costs. -/
+theorem shor_W_eq (dim : Nat) (env : VarEnv) :
+    shor_W dim env ↔
+      (0 < look env "m" ∧ 0 < look env "bits"
+        ∧ (∃ r : Nat, r < 2 ^ look env "m" ∧
+              FormalRV.BQAlgo.BasicSettingRelaxed (look env "a") r (look env "N")
+                (look env "m") (look env "bits"))
+        ∧ FormalRV.BQAlgo.VerifiedCircuitSizing (look env "N") (look env "bits")
+        ∧ look env "a" * look env "ainv" % look env "N" = 1
+        ∧ look env "m" + arithWidth (look env "bits") ≤ look env "rec"
+        ∧ look env "rec" + look env "m" + look env "m" ≤ dim
+        ∧ funbool_to_nat (look env "bits")
+            (fun i => shorInputFun (look env "m") (look env "bits") (look env "m" + i)) = 1
+        ∧ look env "a" % look env "N" ≠ 1) := by
+  constructor
+  · rintro ⟨hp, h5⟩
+    obtain ⟨h1, h2, ⟨r, hrb, hA, hO, hC, hD⟩, hsz, hai, hrc, hdm, hdeg⟩ :=
+      (shor_requires_eq dim env).mp hp
+    exact ⟨h1, h2, ⟨r, hrb, hA, (shor_order_iff _ _ _).mp hO, hC, hD⟩,
+           hsz, hai, hrc, hdm, h5, hdeg⟩
+  · rintro ⟨h1, h2, ⟨r, hrb, hA, hO, hC, hD⟩, hsz, hai, hrc, hdm, h5, hdeg⟩
+    exact ⟨(shor_requires_eq dim env).mpr
+             ⟨h1, h2, ⟨r, hrb, hA, (shor_order_iff _ _ _).mpr hO, hC, hD⟩,
+              hsz, hai, hrc, hdm, hdeg⟩, h5⟩
+
+/-- The nine clauses, in order — the CONSTRUCTION direction, so a site that used to write
+    `⟨…, …, …⟩` against the old conjunction still has one call to make. -/
+theorem shor_W_mk {dim : Nat} {env : VarEnv}
+    (h1 : 0 < look env "m") (h2 : 0 < look env "bits")
+    (h3 : ∃ r : Nat, r < 2 ^ look env "m" ∧
+            FormalRV.BQAlgo.BasicSettingRelaxed (look env "a") r (look env "N")
+              (look env "m") (look env "bits"))
+    (h4 : FormalRV.BQAlgo.VerifiedCircuitSizing (look env "N") (look env "bits"))
+    (h5 : look env "a" * look env "ainv" % look env "N" = 1)
+    (h6 : look env "m" + arithWidth (look env "bits") ≤ look env "rec")
+    (h7 : look env "rec" + look env "m" + look env "m" ≤ dim)
+    (h8 : funbool_to_nat (look env "bits")
+            (fun i => shorInputFun (look env "m") (look env "bits") (look env "m" + i)) = 1)
+    (h9 : look env "a" % look env "N" ≠ 1) : shor_W dim env :=
+  (shor_W_eq dim env).mpr ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9⟩
+
+/-- `W1a` — at `m = 0` every loop is zero-trip and `S` would hold of the empty program. -/
+theorem shor_W_hm {dim : Nat} {env : VarEnv} (hw : shor_W dim env) : 0 < look env "m" :=
+  ((shor_W_eq dim env).mp hw).1
+
+/-- `W1b`. -/
+theorem shor_W_hbits {dim : Nat} {env : VarEnv} (hw : shor_W dim env) : 0 < look env "bits" :=
+  ((shor_W_eq dim env).mp hw).2.1
+
+/-- `W2`, WITH the bound the language forced.  ★ This is the STRONGER form. -/
+theorem shor_W_basic_bounded {dim : Nat} {env : VarEnv} (hw : shor_W dim env) :
+    ∃ r : Nat, r < 2 ^ look env "m" ∧
+      FormalRV.BQAlgo.BasicSettingRelaxed (look env "a") r (look env "N")
+        (look env "m") (look env "bits") :=
+  ((shor_W_eq dim env).mp hw).2.2.1
+
+/-- `W2` as this file used to state it — the bound DROPPED.  ⚠ One-directional on purpose: this is
+    the weakening back to the historical clause, and it is what every downstream consumer reads. -/
+theorem shor_W_basic {dim : Nat} {env : VarEnv} (hw : shor_W dim env) :
+    ∃ r : Nat, FormalRV.BQAlgo.BasicSettingRelaxed (look env "a") r (look env "N")
+      (look env "m") (look env "bits") :=
+  let ⟨r, _, h⟩ := shor_W_basic_bounded hw; ⟨r, h⟩
+
+/-- `W2`'s second half — the sizing bundle. -/
+theorem shor_W_sizing {dim : Nat} {env : VarEnv} (hw : shor_W dim env) :
+    FormalRV.BQAlgo.VerifiedCircuitSizing (look env "N") (look env "bits") :=
+  ((shor_W_eq dim env).mp hw).2.2.2.1
+
+/-- `W3` — the inverse is an inverse. -/
+theorem shor_W_ainv {dim : Nat} {env : VarEnv} (hw : shor_W dim env) :
+    look env "a" * look env "ainv" % look env "N" = 1 :=
+  ((shor_W_eq dim env).mp hw).2.2.2.2.1
+
+/-- `W4a` — the record base clears the arithmetic band. -/
+theorem shor_W_layout {dim : Nat} {env : VarEnv} (hw : shor_W dim env) :
+    look env "m" + arithWidth (look env "bits") ≤ look env "rec" :=
+  ((shor_W_eq dim env).mp hw).2.2.2.2.2.1
+
+/-- `W4b` — the record band `[rec+m, rec+2m)` fits the device. -/
+theorem shor_W_dim {dim : Nat} {env : VarEnv} (hw : shor_W dim env) :
+    look env "rec" + look env "m" + look env "m" ≤ dim :=
+  ((shor_W_eq dim env).mp hw).2.2.2.2.2.2.1
+
+/-- `W5` — the encoding self-check.  ⚠ Constrains nothing (see below); kept as documentation. -/
+theorem shor_W_input {dim : Nat} {env : VarEnv} (hw : shor_W dim env) :
+    funbool_to_nat (look env "bits")
+      (fun i => shorInputFun (look env "m") (look env "bits") (look env "m" + i)) = 1 := hw.2
+
+/-- ⚠⚠ **THE RESIDUAL THE STRENGTHENING LEAVES, NAMED.**  `shor_W_basic` drops the bound; going
+    BACK — from an unbounded `Order a r N` to `r < 2^m` — needs `r ≤ N`, i.e. the injectivity of
+    `s ↦ a^s mod N` on `[0, r)`.  That is a real number-theoretic lemma and this tree does not have
+    it, so `shor_W_eq` is an iff only against the BOUNDED clause and the equivalence with the
+    historical `W` is **OPEN in the `←` direction**.  Naming the residual is not closing it. -/
+def shor_bounded_order_residual : Prop :=
+  ∀ a r N : Nat, 1 < N → FormalRV.SQIRPort.Order a r N → r ≤ N
+
+/-! ### THE SIX CLAUSES, AS PROSE.  ⚠ The ARITHMETIC now lives in
+`Exercise/programs/Shor.prog`; what follows is the reasoning that used to sit beside it.
+
+W1  NON-DEGENERACY.  ⚠ Not hygiene: at `m = 0` every loop is zero-trip, the elaborate touches
+NO wire at all (§8), and `S` would hold of the empty program.
+W2  THE RELAXED ARITHMETIC BUNDLE, cited.  `r` is not a syntactic parameter (§I V0's ⚠), so
+it is existential here and universally quantified in `S` through `Order`, which pins it.
+W3  THE INVERSE IS AN INVERSE.  `modMulInPlace` uncomputes with `ainv`; a wrong `ainv` leaves
+the multiplier register entangled and every later claim vacuous (the repo has SHIPPED
+exactly this failure once, with all shape guards passing).
+W4  LAYOUT.  The four bands of §1, in order, inside `dim`.
+⚠ `m ≤ rec`'s real content is CONTROL-DISJOINTNESS: the modexp control is wire `j < m`
+and the body sits at offset `m`, so `Com.control?`'s per-leaf side condition holds.
+⚠⚠ THE CONTAINMENT CLAUSE GAINED A SECOND `+ m` (2026-08-18): the record band is
+`[rec+m, rec+2m)`, not `[rec, rec+m)`, so `rec + m ≤ dim` no longer contains it.  This is
+a CORRECTION, not a tightening for convenience — at the old bound the top record wire
+could sit outside `dim` and `recProb` would be summing over a band the state does not
+have.  Every witness env below moved with it (`shorWitnessEnv`'s `dim`: 39 → 47).
+W5  ⚠⚠ **NOT A PRECONDITION — AUDITED 2026-08-14.**  It reads as *"the accumulator arrives
+holding 1"*, but `shorInputFun` is a DEFINITION of this file, not a parameter: this
+conjunct is a THEOREM of `0 < bits`, true at every `env` (§11 sweeps `m ≤ 5`,
+`1 ≤ bits ≤ 6`; it even holds at `m = 0`).  It constrains NOTHING.
+The input state is pinned by `shorInputRho`'s definition — `S` and `A` are stated ON it,
+so it is not a hypothesis the caller can violate; the honest reading is a SELF-CHECK that
+the big-endian encoding of §2 decodes to the residue `1`.  KEPT (removing it would drop
+the only place the encoding is tied to the number `1`), RELABELLED, and the header's
+claim that `W5` "carries" the §I V1 condition is withdrawn: there is nothing to carry.
+W6  ★★★ **THE NON-DEGENERATE BASE — ADDED 2026-08-16.  THIS IS A SPEC FIX, NOT A WEAKENING.**
+
+`Exercise/Spec/ShorNF4.lean` proved, parametrically, that `Com.cskip` satisfies `shor_S`
+at EXACTLY the `W`-admitted points with `a ≡ 1 (mod N)` (`shor_S_cskip_iff`), because
+`OF_post a N 0 m = if a % N = 1 then 1 else 0` (`ofPost_at_zero`) — the classical
+post-processor really does return the order `1` from the measurement outcome `0`.  With
+`W` as it stood (`W2` asks only `0 < a ∧ a < N`; `W3` is satisfied by `ainv = 1`) that
+point was ADMITTED, `NF4` was TRUE, and `shor_N_refuted` was FALSE.
+
+⚠ WHICH SIDE WAS GUILTY: **THE SPEC**.  The program is correct — at `a ≡ 1 (mod N)` the
+order IS `1`, the QPE register really does read `y = 0` with probability 1, and the
+post-processor really does return `1`.  Nothing the program does is wrong; there is
+simply nothing to find.  Shor's algorithm is *specified* for a non-trivial base — one
+first tests `a ≡ 1` classically and never runs the circuit — so a `W` that admitted the
+trivial base was stating the algorithm at a point outside its own domain.
+
+⚠ THE EXCLUDED CONFIGURATION, EXHIBITED, not waved at: `ShorNF4.witnessEnv`
+(`dim = 17, m = 3, bits = 2, N = 2, a = 1, ainv = 1, rec = 14`).
+`ShorNF4.witnessEnv_satisfies_W1_through_W5` proves it clears every OTHER clause, and
+`ShorNF4.witnessEnv_is_excluded_and_only_by_W6` proves the exclusion is this clause and
+no other — so the narrowing removes precisely the degenerate base and nothing else.
+
+⚠ AND `W` IS STILL INHABITED: `shor_W_inhabited` (§3a) exhibits `dim = 47` at the repo's
+own witness `a = 2, N = 15, r = 4, ainv = 8, m = 8, bits = 5`.  Every `W`-conditioned
+obligation (`lowers`, `loopsLive`, `S_holds`, `A_holds`, `R_depth`) therefore still has
+content; §3a says so clause by clause.
+-/
 
 /-! ### §3a. ⚠⚠ **THE NARROWED `W` IS STILL INHABITED** — the mandatory check after a precondition
 change.  `W` is a PRECONDITION, so narrowing it makes `lowers`, `loopsLive`, `S_holds`, `A_holds`
@@ -313,7 +473,9 @@ theorem shor_W_inhabited : shor_W 47 shorWitnessEnv := by
   have hai : look shorWitnessEnv "ainv" = 8 := rfl
   have hrc : look shorWitnessEnv "rec" = 31 := rfl
   have haw : arithWidth (look shorWitnessEnv "bits") = 23 := rfl
-  refine ⟨by omega, by omega, ⟨4, ?_, ?_, ?_, ?_⟩, ?_, ?_, by omega, by omega, rfl, ?_⟩
+  refine shor_W_mk (by omega) (by omega) ⟨4, ?_, ?_, ?_, ?_, ?_⟩ ?_ ?_ (by omega) (by omega)
+    rfl ?_
+  · rw [hm]; norm_num
   · rw [ha, hN]; exact ⟨by norm_num, by norm_num⟩
   · refine ⟨by norm_num, ?_, ?_⟩
     · rw [ha, hN]; norm_num
@@ -334,7 +496,7 @@ theorem shor_W_is_satisfiable : ∃ (dim : Nat) (env : VarEnv), shor_W dim env :
     (`ShorNF4.shor_N_refuted_of_W_excluding_the_degenerate_base` consumes exactly this type). -/
 theorem shor_W_excludes_the_degenerate_base (dim : Nat) (env : VarEnv) (hw : shor_W dim env) :
     look env "a" % look env "N" ≠ 1 :=
-  hw.2.2.2.2.2.2.2.2
+  ((shor_W_eq dim env).mp hw).2.2.2.2.2.2.2.2
 
 /-- …and the narrowing is SEPARATING, not decorative: `W1`–`W5` do not imply `W6`.  The witness is
     `ShorNF4.witnessEnv`, and `ShorNF4` proves both halves.  Recorded here as the statement the
@@ -677,7 +839,7 @@ labelled. -/
 theorem shor_NF2_refuted :
     ¬ (∃ (dim : Nat) (env : VarEnv), shor_W dim env ∧ look env "m" = 0) := by
   rintro ⟨dim, env, hw, hm⟩
-  have h := hw.1
+  have h := shor_W_hm hw
   omega
 
 /-- `NF3` — `W ∧ rec < m + arithWidth bits`, contradicted by `W4`'s own `≤`.  Same shape as `NF2`. -/
@@ -685,7 +847,7 @@ theorem shor_NF3_refuted :
     ¬ (∃ (dim : Nat) (env : VarEnv), shor_W dim env
          ∧ look env "rec" < look env "m" + arithWidth (look env "bits")) := by
   rintro ⟨dim, env, hw, hr⟩
-  have h := hw.2.2.2.2.2.1
+  have h := shor_W_layout hw
   omega
 
 /-- ★ `NF5` — the ALL-ZERO cost must fail `R_count`, and it does: `R1` demands `meas = m` while the
@@ -1133,6 +1295,9 @@ end Census
 #verify_clean Exercise.Spec.shor_NF3_refuted
 #verify_clean Exercise.Spec.shor_NF5_refuted
 #verify_clean Exercise.Spec.shor_N_refuted_of_NF4
+#verify_clean Exercise.Spec.shor_requires_eq
+#verify_clean Exercise.Spec.shor_order_iff
+#verify_clean Exercise.Spec.shor_W_eq
 #verify_clean Exercise.Spec.shor_W_inhabited
 #verify_clean Exercise.Spec.shor_W_is_satisfiable
 #verify_clean Exercise.Spec.shor_W_excludes_the_degenerate_base
