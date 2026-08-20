@@ -251,9 +251,14 @@ inductive Err where
       parameter point, and every theorem under it is vacuously true.  Nothing in the tree checked
       this before — `ProgFile.params` was read by the PRINTER and by nothing else. -/
   | specFreeName (unit name : String)
-  /-- ★★ AN ARRAY READ IN A `requires`.  `SProp.holds` takes an `ArrEnv`, but the one Phase-1
-      consumer passes `[]`, and `GExpr.eval`'s `.idx` arm returns `0` for an absent table — the
-      same silent-`0` vacuity as `specFreeName`.  Refused until a consumer supplies the table. -/
+  /-- ★★ AN ARRAY READ IN A `requires` **THAT NAMES AN ARRAY THE FILE DOES NOT DECLARE**.
+      `SProp.holds` takes an `ArrEnv`, and `GExpr.eval`'s `.idx` arm returns `0` for an absent
+      table — the same silent-`0` vacuity as `specFreeName`.
+      ⚠ NARROWED 2026-08-20.  This used to fire on ANY array read, on the ground that the Phase-1
+      consumers all passed `ArrEnv := []`.  `Exercise/Spec/Lookup.lean` now passes a REAL one
+      (`lookupAenv tbl = [("T", …)]`), so a read of a DECLARED array (`arrays T`) is honest and is
+      admitted; a read of an UNDECLARED name has no possible supplier — the `arrays` line is the
+      only thing a consumer can key its `ArrEnv` to — and is still refused, by this clause. -/
   | specArrayRead (unit name : String)
   /-- ★★ `dim` DECLARED AS A PARAMETER.  `00_GRAMMAR.md` §4: it is reserved and always in scope.
       `SProp.holds` binds it by CONSING at the front, so a `params dim` entry would be shadowed —
@@ -358,8 +363,9 @@ def Err.pretty : Err → String
          NOT an error at evaluation time: it silently reads as 0, which makes the precondition \
          false everywhere and every theorem under it vacuous"
   | .specArrayRead u n =>
-      s!"`spec {u}:` — array read `{n}[…]` is not readable in a `requires` yet: the interpreter's \
-         `ArrEnv` has no supplier, so it would silently read as 0"
+      s!"`spec {u}:` — array read `{n}[…]`, but this file's `arrays` line does not declare \
+         `{n}`.  A consumer keys its `ArrEnv` to the DECLARED array names, so an undeclared one \
+         has no supplier and `GExpr.eval`'s `.idx` arm would silently read it as 0"
   | .specDimDeclared =>
       s!"`dim` is RESERVED (the ambient device width, always in scope) and may not be a `params` \
          entry — a declared `dim` is shadowed by the reserved one and silently ignored"
@@ -2003,9 +2009,13 @@ def checkFile (f : ProgFile) : Except Err CheckReport := do
     match s.requires.freeVars (dimVar :: f.params ++ formals) with
     | n :: _ => throw (.specFreeName s.unit n)
     | []     => pure ()
-    match s.requires.arrSyms with
-    | n :: _ => throw (.specArrayRead s.unit n)
-    | []     => pure ()
+    -- ★ AN ARRAY READ IS ADMITTED EXACTLY WHEN THE FILE DECLARES THE ARRAY.  A declared name is
+    --   what a consumer's `ArrEnv` can be keyed to (`Exercise/Spec/Lookup.lean`'s `lookupAenv`
+    --   supplies `"T"`, matching `arrays T`); an UNDECLARED one has no supplier and `.idx` would
+    --   silently read `0`, which is the `specFreeName` vacuity again.
+    match s.requires.arrSyms.find? (fun n => !f.arrays.contains n) with
+    | some n => throw (.specArrayRead s.unit n)
+    | none   => pure ()
   let mut decided := 0
   let mut obls : List WireObligation := []
   let mut placed := 0

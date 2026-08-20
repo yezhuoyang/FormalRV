@@ -82,6 +82,7 @@
 import Exercise.GadgetLibrary
 import Exercise.Spec.Norm
 import FormalRV.Shor.VerifiedShor.RelaxedSetting
+import FormalRV.Shor.MainAlgorithm.QuantumAndContinuedFractions.ShorStatesAndHeadlineStatements
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -236,15 +237,15 @@ DEFINITIONS OF THIS FILE.  `SProp` speaks about `GExpr` over the program's param
 mention either, so `W5` is conjoined here rather than sourced.  (It constrains nothing — see its
 own note below — so nothing was lost by leaving it out of the file.)
 
-⚠⚠ **AND THE PARSED PRECONDITION IS STRICTLY STRONGER THAN THE ONE THIS FILE USED TO WRITE.**
-`W2` was `∃ r : Nat, BasicSettingRelaxed …`, UNBOUNDED.  `SProp` has only the BOUNDED `exLt`
-(`SpecAst.lean` §2: the grammar has no unbounded quantifier, on purpose), so the sourced clause is
-`∃ r < 2^m, …`.  The bound is the honest one — `BasicSetting` gives `N² < 2^m` and the
-multiplicative order of `a` mod `N` is `≤ N ≤ N² < 2^m` — but that argument is PROSE here and the
-reverse implication is **OPEN** (`shor_bounded_order_residual`, §3b).  ⇒ `W` is a STRENGTHENING,
-declared.  It is SAFE in this direction and only in this direction: `W` is a PRECONDITION, so every
-one of the five `W`-conditioned obligations (`lowers`, `loopsLive`, `S_holds`, `A_holds`,
-`R_depth`) becomes EASIER, and `shor_W_inhabited` (§3a) re-checks that it did not become empty. -/
+★★★ **AND THE PARSED PRECONDITION IS *EQUAL* TO THE ONE THIS FILE USED TO WRITE — CLOSED
+2026-08-20.**  `W2` was `∃ r : Nat, BasicSettingRelaxed …`, UNBOUNDED.  `SProp` has only the
+BOUNDED `exLt` (`SpecAst.lean` §2: the grammar has no unbounded quantifier, on purpose), so the
+sourced clause is `∃ r < 2^m, …`.  For one interval this file recorded that as a declared
+STRENGTHENING with the reverse implication open.  It is no longer open: the bound is IMPLIED BY
+`BasicSettingRelaxed` ITSELF (`shor_basicRelaxed_order_lt_two_pow_m`, §3b) — its own clauses give
+`0 < a < N`, `Order a r N` and `N² < 2^m`, and `FormalRV.SQIRPort.Order_r_lt_N` turns the middle
+one into `r < N ≤ N² < 2^m`.  ⇒ the bound adds NOTHING, `shor_W_eq` is an `↔` against the
+HISTORICAL nine-clause conjunction, and the `.prog` text and this file state THE SAME `W`. -/
 spec_def shor_requires from "programs/Shor.prog" for "program"
 
 /-- **`W`.**  ∀-parametric in `dim` and in every program parameter.  The parsed `requires` of
@@ -294,13 +295,34 @@ theorem shor_order_iff (a r N : Nat) :
   ⟨fun h => ⟨h.1, h.2.1, fun s hs hsr => h.2.2 s hsr hs⟩,
    fun h => ⟨h.1, h.2.1, fun s hsr hs => h.2.2 s hs hsr⟩⟩
 
-/-- ★★ **`W`, IN THE NINE-CLAUSE SHAPE THE REST OF THE TREE READS.**  Identical to the conjunction
-    this file used to write, in the same order, with ONE declared change: `W2`'s `∃ r` carries the
-    bound `r < 2^m`.  See `shor_bounded_order_residual` for what that costs. -/
+/-- ★★★ **THE BOUND THE GRAMMAR FORCED IS FREE — 2026-08-20.**  `SProp`'s only existential is the
+    bounded `exLt`, so the parsed `W2` reads `∃ r < 2^m, BasicSettingRelaxed …` where this file
+    used to write `∃ r, …`.  That looks like a strengthening and is not: `BasicSettingRelaxed`
+    ALREADY CONTAINS the three facts that force `r < 2^m`.
+
+    ⚠ NOTHING NEW IS PROVED HERE.  `FormalRV.SQIRPort.Order_r_lt_N`
+    (`ShorStatesAndHeadlineStatements.lean:118`) is the pigeonhole fact, and it is stronger than
+    the `r ≤ N` this needed — it gives `r < N`, via Euler (`Nat.pow_totient_mod_eq_one`) against
+    `Order`'s minimality clause, so `r ≤ totient N < N`.  It was already in the tree, already
+    proved, already `#verify_clean`-able; the residual this file named was a SEARCH FAILURE, not a
+    missing lemma.  The only content below is the chain `r < N ≤ N² < 2^m`. -/
+theorem shor_basicRelaxed_order_lt_two_pow_m {a r N m n : Nat}
+    (h : FormalRV.BQAlgo.BasicSettingRelaxed a r N m n) : r < 2 ^ m := by
+  obtain ⟨⟨ha0, haN⟩, hord, ⟨hNsq, -⟩, -⟩ := h
+  have hN0 : 0 < N := Nat.lt_of_le_of_lt (Nat.zero_le a) haN
+  have hrN : r < N := FormalRV.SQIRPort.Order_r_lt_N a r N hN0 hord
+  have hNsq' : N ≤ N ^ 2 := Nat.le_self_pow two_ne_zero N
+  omega
+
+/-- ★★ **`W`, IN THE NINE-CLAUSE SHAPE THE REST OF THE TREE READS.**  `Iff`, and against the
+    conjunction this file HISTORICALLY wrote — `W2`'s `∃ r` is UNBOUNDED here, exactly as it was
+    before the clause moved into `Exercise/programs/Shor.prog`.  The parsed clause's `r < 2^m` is
+    re-supplied in the `←` direction by `shor_basicRelaxed_order_lt_two_pow_m`, so the two `W`s are
+    EQUAL, not merely comparable. -/
 theorem shor_W_eq (dim : Nat) (env : VarEnv) :
     shor_W dim env ↔
       (0 < look env "m" ∧ 0 < look env "bits"
-        ∧ (∃ r : Nat, r < 2 ^ look env "m" ∧
+        ∧ (∃ r : Nat,
               FormalRV.BQAlgo.BasicSettingRelaxed (look env "a") r (look env "N")
                 (look env "m") (look env "bits"))
         ∧ FormalRV.BQAlgo.VerifiedCircuitSizing (look env "N") (look env "bits")
@@ -312,13 +334,15 @@ theorem shor_W_eq (dim : Nat) (env : VarEnv) :
         ∧ look env "a" % look env "N" ≠ 1) := by
   constructor
   · rintro ⟨hp, h5⟩
-    obtain ⟨h1, h2, ⟨r, hrb, hA, hO, hC, hD⟩, hsz, hai, hrc, hdm, hdeg⟩ :=
+    obtain ⟨h1, h2, ⟨r, -, hA, hO, hC, hD⟩, hsz, hai, hrc, hdm, hdeg⟩ :=
       (shor_requires_eq dim env).mp hp
-    exact ⟨h1, h2, ⟨r, hrb, hA, (shor_order_iff _ _ _).mp hO, hC, hD⟩,
+    exact ⟨h1, h2, ⟨r, hA, (shor_order_iff _ _ _).mp hO, hC, hD⟩,
            hsz, hai, hrc, hdm, h5, hdeg⟩
-  · rintro ⟨h1, h2, ⟨r, hrb, hA, hO, hC, hD⟩, hsz, hai, hrc, hdm, h5, hdeg⟩
-    exact ⟨(shor_requires_eq dim env).mpr
-             ⟨h1, h2, ⟨r, hrb, hA, (shor_order_iff _ _ _).mpr hO, hC, hD⟩,
+  · rintro ⟨h1, h2, ⟨r, hb⟩, hsz, hai, hrc, hdm, h5, hdeg⟩
+    obtain ⟨hA, hO, hC, hD⟩ := hb
+    refine ⟨(shor_requires_eq dim env).mpr
+             ⟨h1, h2, ⟨r, shor_basicRelaxed_order_lt_two_pow_m ⟨hA, hO, hC, hD⟩,
+                       hA, (shor_order_iff _ _ _).mpr hO, hC, hD⟩,
               hsz, hai, hrc, hdm, hdeg⟩, h5⟩
 
 /-- The nine clauses, in order — the CONSTRUCTION direction, so a site that used to write
@@ -328,6 +352,8 @@ theorem shor_W_mk {dim : Nat} {env : VarEnv}
     (h3 : ∃ r : Nat, r < 2 ^ look env "m" ∧
             FormalRV.BQAlgo.BasicSettingRelaxed (look env "a") r (look env "N")
               (look env "m") (look env "bits"))
+    -- ⚠ `h3` keeps the bound only so that existing CALL SITES still typecheck unchanged; it is
+    -- dropped immediately, and `shor_W_mk'` below is the same constructor without it.
     (h4 : FormalRV.BQAlgo.VerifiedCircuitSizing (look env "N") (look env "bits"))
     (h5 : look env "a" * look env "ainv" % look env "N" = 1)
     (h6 : look env "m" + arithWidth (look env "bits") ≤ look env "rec")
@@ -335,7 +361,8 @@ theorem shor_W_mk {dim : Nat} {env : VarEnv}
     (h8 : funbool_to_nat (look env "bits")
             (fun i => shorInputFun (look env "m") (look env "bits") (look env "m" + i)) = 1)
     (h9 : look env "a" % look env "N" ≠ 1) : shor_W dim env :=
-  (shor_W_eq dim env).mpr ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9⟩
+  (shor_W_eq dim env).mpr
+    ⟨h1, h2, (let ⟨r, _, h⟩ := h3; ⟨r, h⟩), h4, h5, h6, h7, h8, h9⟩
 
 /-- `W1a` — at `m = 0` every loop is zero-trip and `S` would hold of the empty program. -/
 theorem shor_W_hm {dim : Nat} {env : VarEnv} (hw : shor_W dim env) : 0 < look env "m" :=
@@ -345,19 +372,20 @@ theorem shor_W_hm {dim : Nat} {env : VarEnv} (hw : shor_W dim env) : 0 < look en
 theorem shor_W_hbits {dim : Nat} {env : VarEnv} (hw : shor_W dim env) : 0 < look env "bits" :=
   ((shor_W_eq dim env).mp hw).2.1
 
-/-- `W2`, WITH the bound the language forced.  ★ This is the STRONGER form. -/
+/-- `W2` exactly as this file has always stated it.  ★ No longer a weakening — it is the clause. -/
+theorem shor_W_basic {dim : Nat} {env : VarEnv} (hw : shor_W dim env) :
+    ∃ r : Nat, FormalRV.BQAlgo.BasicSettingRelaxed (look env "a") r (look env "N")
+      (look env "m") (look env "bits") :=
+  ((shor_W_eq dim env).mp hw).2.2.1
+
+/-- `W2` with the bound the grammar writes.  ★ Same content: the bound is `BasicSettingRelaxed`'s
+    own consequence, so this and `shor_W_basic` are interderivable, both ways, with no residual. -/
 theorem shor_W_basic_bounded {dim : Nat} {env : VarEnv} (hw : shor_W dim env) :
     ∃ r : Nat, r < 2 ^ look env "m" ∧
       FormalRV.BQAlgo.BasicSettingRelaxed (look env "a") r (look env "N")
         (look env "m") (look env "bits") :=
-  ((shor_W_eq dim env).mp hw).2.2.1
-
-/-- `W2` as this file used to state it — the bound DROPPED.  ⚠ One-directional on purpose: this is
-    the weakening back to the historical clause, and it is what every downstream consumer reads. -/
-theorem shor_W_basic {dim : Nat} {env : VarEnv} (hw : shor_W dim env) :
-    ∃ r : Nat, FormalRV.BQAlgo.BasicSettingRelaxed (look env "a") r (look env "N")
-      (look env "m") (look env "bits") :=
-  let ⟨r, _, h⟩ := shor_W_basic_bounded hw; ⟨r, h⟩
+  let ⟨r, h⟩ := shor_W_basic hw
+  ⟨r, shor_basicRelaxed_order_lt_two_pow_m h, h⟩
 
 /-- `W2`'s second half — the sizing bundle. -/
 theorem shor_W_sizing {dim : Nat} {env : VarEnv} (hw : shor_W dim env) :
@@ -384,13 +412,15 @@ theorem shor_W_input {dim : Nat} {env : VarEnv} (hw : shor_W dim env) :
     funbool_to_nat (look env "bits")
       (fun i => shorInputFun (look env "m") (look env "bits") (look env "m" + i)) = 1 := hw.2
 
-/-- ⚠⚠ **THE RESIDUAL THE STRENGTHENING LEAVES, NAMED.**  `shor_W_basic` drops the bound; going
-    BACK — from an unbounded `Order a r N` to `r < 2^m` — needs `r ≤ N`, i.e. the injectivity of
-    `s ↦ a^s mod N` on `[0, r)`.  That is a real number-theoretic lemma and this tree does not have
-    it, so `shor_W_eq` is an iff only against the BOUNDED clause and the equivalence with the
-    historical `W` is **OPEN in the `←` direction**.  Naming the residual is not closing it. -/
-def shor_bounded_order_residual : Prop :=
-  ∀ a r N : Nat, 1 < N → FormalRV.SQIRPort.Order a r N → r ≤ N
+/-- ★★★ **THE RESIDUAL, CLOSED — 2026-08-20.**  This file recorded, as an OPEN `def : Prop`, that
+    going back from an unbounded `Order a r N` to `r < 2^m` needs `r ≤ N` and that *"this tree does
+    not have it"*.  ⚠ **THAT CLAIM WAS FALSE.**  It is `FormalRV.SQIRPort.Order_r_lt_N`
+    (`ShorStatesAndHeadlineStatements.lean:118`, closed 2026-05-23), it gives the strictly stronger
+    `r < N`, and it needs only `0 < N` rather than `1 < N`.  Kept in the residual's exact original
+    statement so the record shows what was open and that it is now discharged, not restated. -/
+theorem shor_bounded_order_residual :
+    ∀ a r N : Nat, 1 < N → FormalRV.SQIRPort.Order a r N → r ≤ N :=
+  fun a r N hN hord => Nat.le_of_lt (FormalRV.SQIRPort.Order_r_lt_N a r N (by omega) hord)
 
 /-! ### THE SIX CLAUSES, AS PROSE.  ⚠ The ARITHMETIC now lives in
 `Exercise/programs/Shor.prog`; what follows is the reasoning that used to sit beside it.
@@ -1297,6 +1327,10 @@ end Census
 #verify_clean Exercise.Spec.shor_N_refuted_of_NF4
 #verify_clean Exercise.Spec.shor_requires_eq
 #verify_clean Exercise.Spec.shor_order_iff
+#verify_clean Exercise.Spec.shor_basicRelaxed_order_lt_two_pow_m
+#verify_clean Exercise.Spec.shor_bounded_order_residual
+#verify_clean Exercise.Spec.shor_W_basic
+#verify_clean Exercise.Spec.shor_W_basic_bounded
 #verify_clean Exercise.Spec.shor_W_eq
 #verify_clean Exercise.Spec.shor_W_inhabited
 #verify_clean Exercise.Spec.shor_W_is_satisfiable

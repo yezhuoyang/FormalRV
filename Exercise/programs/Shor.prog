@@ -177,3 +177,13 @@ program[q: rec + m, c: m]:
 # `∀ s, 0 < s → s < r → …`.  Equivalent, not defeq — `shor_order_iff` (§3b) is the two-line shuffle.
 spec program:
   requires 0 < m ∧ 0 < bits ∧ (∃ r < 2^m . (0 < a ∧ a < N) ∧ (0 < r ∧ (a^r) mod N = 1 ∧ (∀ s < r . 0 < s → (a^s) mod N ≠ 1)) ∧ (N^2 < 2^m ∧ 2^m ≤ 2·(N^2)) ∧ N < 2^bits) ∧ (1 ≤ bits ∧ N ≤ 2^bits ∧ 2·N ≤ 2^bits) ∧ (a·ainv) mod N = 1 ∧ m + ((4·bits) + 3) ≤ rec ∧ rec + m + m ≤ dim ∧ a mod N ≠ 1
+
+# ── ★★★ CORRECTION, 2026-08-20 — APPENDED (this file is append-only) ─────────────────────────
+# THE "ONE DELIBERATE STRENGTHENING" NOTE ABOVE IS WITHDRAWN.  `∃ r < 2^m` is NOT stronger than
+# `∃ r`: the bound is a CONSEQUENCE of the very body it quantifies.  That body contains
+# `0 < a ∧ a < N` (so `0 < N`), `Order a r N`, and `N^2 < 2^m`; `FormalRV.SQIRPort.Order_r_lt_N`
+# (`ShorStatesAndHeadlineStatements.lean:118`, closed 2026-05-23 via Euler) gives `r < N`, and
+# `r < N ≤ N^2 < 2^m` closes it.  ⇒ the `requires` line above and the nine-clause `W` that
+# `Exercise/Spec/Shor.lean` historically wrote are EQUAL, and `shor_W_eq` is an `↔` against the
+# HISTORICAL shape.  `shor_bounded_order_residual` is now a THEOREM, not an open `def : Prop`;
+# the claim that "this tree does not have it" was a search failure, not a missing lemma.

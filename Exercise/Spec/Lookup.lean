@@ -336,16 +336,16 @@ noncomputable def lookupLower (tbl : List Nat)
 /-! ## §2. `W` — WELL-FORMEDNESS.  Highest priority: without these the claim is about another
 operator (`SPEC_NORM.md` §1).
 
-★★★ **RE-SOURCED 2026-08-20 — SEVEN OF THE NINE CLAUSES ARE NOW THE PARSE OF THE `.prog` FILE.**
+★★★ **RE-SOURCED 2026-08-20 — EIGHT OF THE NINE CLAUSES ARE NOW THE PARSE OF THE `.prog` FILE.**
 `Exercise/programs/Lookup.prog` grew a `spec program:` block whose `requires` line carries `hd`,
-`hW`, `hstride`, `hanc`, `hpos`, `hctrl`, `hdim`, and `lookup_requires` below IS that line's parse
+`hW`, `hstride`, `hanc`, `hpos`, `hctrl`, `hdim`, `hword`, and `lookup_requires` below IS its parse
 (`spec_def`, the same mechanism, the same file and the same `parseChecked` as `prog_def lookup`).
 So the precondition and the circuit it is about cannot come from two different texts.
 
-⚠⚠ **TWO CLAUSES ARE NOT IN THE `.prog` FILE AND STAY AS LEAN-SIDE GLUE** — exactly as
-`Exercise/Spec/Grover.lean` leaves `env = groverEnv …` outside its parse.  They are conjoined to
-the parse in `LookupW` below, so nothing downstream is weakened; what changed is only WHERE each
-clause is written.
+⚠ **ONE CLAUSE IS NOT IN THE `.prog` FILE AND STAYS AS LEAN-SIDE GLUE** — exactly as
+`Exercise/Spec/Grover.lean` leaves `env = groverEnv …` outside its parse.  It is conjoined to the
+parse in `LookupW` below, so nothing downstream is weakened; what changed is only WHERE it is
+written.
 
   * **`hlen : tbl.length = 2 ^ d` — NOT EXPRESSIBLE, BY DESIGN.**  `SpecTem/00_GRAMMAR.md` §4
     declares array parameters TOTAL (*"indexed `T[e]`, total — `T[k]` defined ∀ k"*), and the
@@ -353,19 +353,27 @@ clause is written.
     operator would be a NEW `GExpr` constructor — a machinery change this lane does not own, and
     one `00_GRAMMAR.md` deliberately excludes.  RULED, not deferred.
 
-  * **`hword : ∀ k, k < 2^d → tbl.getD k 0 < 2^W` — PARSES, AND IS THEN REFUSED BY THE CHECKER.**
-    The line `∀ k < 2^d . T[k] < 2^W` parses fine: `SProp.allLt` and `GExpr.idx` both exist, and
-    `SProp.holdsIn`'s `allLt` arm is literally `∀ x, x < b.eval … → holdsIn ((v,x) :: env) …`, the
-    shape this clause needs.  `Exercise/Parser.lean` (§ the `for s in f.specs` pass) then throws
-    `Err.specArrayRead` on ANY array read in a `requires`, on the stated ground that the Phase-1
-    consumer of `SProp.holds` passes `ArrEnv := []` and `GExpr.eval`'s `.idx` arm silently returns
-    `0` for an absent table.  ⚠ THAT REFUSAL IS SOUND BUT IS NOW OVER-BROAD FOR THIS LANE: this
-    lane HAS a supplier, `lookupAenv tbl`, and would pass it.  Lifting it is a two-part MACHINERY
-    change (drop the refusal when the consumer supplies an `ArrEnv`, and let `.holds` receive one)
-    in `Exercise/Parser.lean`, which is another lane's file.  MEASURED, not guessed: the refusal
-    fires on exactly this text.  REPORTED, NOT EDITED. -/
+★★★ **`hword` MOVED INTO THE `.prog` FILE ON 2026-08-20 — THE ARRAY READ IS NOW HONEST.**  The
+line `∀ k < 2^d . T[k] < 2^W` always PARSED (`SProp.allLt`, `GExpr.idx`, and `holdsIn`'s `allLt`
+arm is literally `∀ x, x < b.eval … → holdsIn ((v,x) :: env) …`).  What refused it was
+`Err.specArrayRead`, thrown on ANY array read in a `requires` because every Phase-1 consumer of
+`SProp.holds` passed `ArrEnv := []`, and `GExpr.eval`'s `.idx` arm silently returns `0` for an
+absent table.  TWO things changed, together:
 
-/-! ★★★ **`lookup_requires` — THE PARSED `requires` OF `Exercise/programs/Lookup.prog`**: seven of
+  1. `Exercise/Parser.lean` now CONDITIONS that refusal on the file's `arrays` line — a read of a
+     DECLARED array is admitted, an undeclared name is still refused.  Both directions are
+     controls in `Exercise/ParserCheck.lean` ((ii), (ii-b), (ii-c)), differing in exactly one
+     header line, so the refusal stays attributable to the DECLARATION.
+  2. `LookupW` below stops passing `[]` and passes the real supplier `lookupAenv tbl`.
+
+⚠⚠ **THE TWO NAMES MUST AGREE, AND IT IS SILENT IF THEY DO NOT.**  `Lookup.prog` declares
+`arrays  T`; `lookupAenv tbl = [("T", fun k => tbl.getD k 0)]`.  Both are the string `"T"`.  Were
+they different, `aenv.find?` would return `none`, `.idx` would evaluate to `0`, and the clause
+would read `∀ k < 2^d, 0 < 2^W` — true at every table, asserting nothing about it.  VERIFIED by
+probe: `lookup_requires.holds` at the real `aenv` is `Iff.rfl`-equal to `… ∧ ∀ k, k < 2^d →
+tbl.getD k 0 < 2^W`, which could not hold if the read were the constant `0`. -/
+
+/-! ★★★ **`lookup_requires` — THE PARSED `requires` OF `Exercise/programs/Lookup.prog`**: eight of
 the nine `W` clauses, as DATA.  The `Prop` appears only when `SProp.holds` is applied, in `LookupW`.
 ⚠ A `spec_def` cannot carry a `/-- … -/` docstring, hence this `/-! … -/`. -/
 spec_def lookup_requires from "programs/Lookup.prog" for "program"
@@ -373,15 +381,16 @@ spec_def lookup_requires from "programs/Lookup.prog" for "program"
 /-- ★ **THE PRECONDITIONS**, on the NUMBERS and on the TABLE.  Nine clauses; sharpenings 1–5 of the
 header are `hlen`, `hword`, `hstride`, `hd`/`hW` and the four band clauses.
 
-The first conjunct is the PARSE (`hd`, `hW`, `hstride`, `hanc`, `hpos`, `hctrl`, `hdim`, in that
-order); the two that follow are the glue clauses the language cannot state (see §2's ⚠ block).
+The first conjunct is the PARSE (`hd`, `hW`, `hstride`, `hanc`, `hpos`, `hctrl`, `hdim`, `hword`,
+in that order, the last read against `lookupAenv tbl`); the one that follows is the glue clause the
+language cannot state (see §2's ⚠ block).
 Every field name survives as a theorem in §2b, at the SAME bare-variable type it had as a
 `structure` field, so `hw.hdim` still elaborates and no consumer moved. -/
 def LookupW (tbl : List Nat)
     (dim d W addrBase ancBase posBase posStride ctrl : Nat) : Prop :=
-  lookup_requires.holds dim (lookupEnv d W addrBase ancBase posBase posStride ctrl) []
+  lookup_requires.holds dim (lookupEnv d W addrBase ancBase posBase posStride ctrl)
+      (lookupAenv tbl)
     ∧ tbl.length = 2 ^ d
-    ∧ ∀ k, k < 2 ^ d → tbl.getD k 0 < 2 ^ W
 
 /-! ### §2b. ★★★ THE PIN, AND THE NINE FIELD NAMES THE REST OF THE TREE STILL USES
 
@@ -406,9 +415,9 @@ theorem LookupW_eq (tbl : List Nat)
     (dim d W addrBase ancBase posBase posStride ctrl : Nat) :
     LookupW tbl dim d W addrBase ancBase posBase posStride ctrl ↔
       ((1 ≤ d ∧ 1 ≤ W ∧ 1 ≤ posStride ∧ addrBase + d ≤ ancBase ∧ ancBase + d ≤ posBase
-          ∧ posBase + posStride * W ≤ ctrl ∧ ctrl + 2 ^ d ≤ dim)
-        ∧ tbl.length = 2 ^ d
-        ∧ ∀ k, k < 2 ^ d → tbl.getD k 0 < 2 ^ W) := Iff.rfl
+          ∧ posBase + posStride * W ≤ ctrl ∧ ctrl + 2 ^ d ≤ dim
+          ∧ ∀ k, k < 2 ^ d → tbl.getD k 0 < 2 ^ W)
+        ∧ tbl.length = 2 ^ d) := Iff.rfl
 
 /-- The nine clauses, in the old FIELD order — the `structure`'s constructor, as a theorem. -/
 theorem LookupW.mk {tbl : List Nat} {dim d W addrBase ancBase posBase posStride ctrl : Nat}
@@ -418,7 +427,7 @@ theorem LookupW.mk {tbl : List Nat} {dim d W addrBase ancBase posBase posStride 
     (hctrl : posBase + posStride * W ≤ ctrl) (hdim : ctrl + 2 ^ d ≤ dim) :
     LookupW tbl dim d W addrBase ancBase posBase posStride ctrl :=
   (LookupW_eq tbl dim d W addrBase ancBase posBase posStride ctrl).mpr
-    ⟨⟨hd, hW, hstride, hanc, hpos, hctrl, hdim⟩, hlen, hword⟩
+    ⟨⟨hd, hW, hstride, hanc, hpos, hctrl, hdim, hword⟩, hlen⟩
 
 /-- `1 ≤ d` — at `d = 0` there is ONE address, no ancilla and no measurement, so the coherent
     claim has no cross-branch content (`d_zero_is_a_real_degeneracy`). -/
@@ -436,7 +445,7 @@ theorem LookupW.hW {tbl : List Nat} {dim d W addrBase ancBase posBase posStride 
     ⚠ GLUE — see §2: the grammar declares arrays TOTAL and has no length operator. -/
 theorem LookupW.hlen {tbl : List Nat} {dim d W addrBase ancBase posBase posStride ctrl : Nat}
     (h : LookupW tbl dim d W addrBase ancBase posBase posStride ctrl) : tbl.length = 2 ^ d :=
-  ((LookupW_eq tbl dim d W addrBase ancBase posBase posStride ctrl).mp h).2.1
+  ((LookupW_eq tbl dim d W addrBase ancBase posBase posStride ctrl).mp h).2
 
 /-- ★ **THE WORD-WIDTH REFUSAL.**  Every entry fits the target band; otherwise `S`'s `y ⊕ T[k]`
     would have to read `y ⊕ (T[k] mod 2^W)`.
@@ -445,7 +454,7 @@ theorem LookupW.hlen {tbl : List Nat} {dim d W addrBase ancBase posBase posStrid
 theorem LookupW.hword {tbl : List Nat} {dim d W addrBase ancBase posBase posStride ctrl : Nat}
     (h : LookupW tbl dim d W addrBase ancBase posBase posStride ctrl) :
     ∀ k, k < 2 ^ d → tbl.getD k 0 < 2 ^ W :=
-  ((LookupW_eq tbl dim d W addrBase ancBase posBase posStride ctrl).mp h).2.2
+  ((LookupW_eq tbl dim d W addrBase ancBase posBase posStride ctrl).mp h).1.2.2.2.2.2.2.2
 
 /-- ★ The word-bit map `i ↦ posBase + posStride·i` is injective on `[0, W)`. -/
 theorem LookupW.hstride {tbl : List Nat} {dim d W addrBase ancBase posBase posStride ctrl : Nat}
@@ -491,7 +500,7 @@ theorem LookupW.hctrl {tbl : List Nat} {dim d W addrBase ancBase posBase posStri
     every `lookupS`-shaped negative control would have been VACUOUSLY true. -/
 theorem LookupW.hdim {tbl : List Nat} {dim d W addrBase ancBase posBase posStride ctrl : Nat}
     (h : LookupW tbl dim d W addrBase ancBase posBase posStride ctrl) : ctrl + 2 ^ d ≤ dim :=
-  ((LookupW_eq tbl dim d W addrBase ancBase posBase posStride ctrl).mp h).1.2.2.2.2.2.2
+  ((LookupW_eq tbl dim d W addrBase ancBase posBase posStride ctrl).mp h).1.2.2.2.2.2.2.1
 
 /-- `W` in the record's shape, at a FIXED address width `d` and table `tbl` (residual (a)).  Off the
 eight-name shape the predicate is `False`, so no obligation below is ever read at an environment the

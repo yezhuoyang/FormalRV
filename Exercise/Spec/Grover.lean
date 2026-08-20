@@ -776,9 +776,11 @@ def grover_R_count : Prop :=
   ∀ n k s anc rec : Nat, 2 ≤ n →
     Circ.cost? (groverEnv n k s anc rec) [] (groverElab n k s anc rec) = some (groverCost n k s)
 
-/-- ⚠ **`grover_R_count_symbolic`** — `GadgetSpec.R_holds`'s exact shape AT `rknown := []`, and it
-is now REACHABLE there: `grover_symbolic_cost_is_available` shows the symbolic walk succeeds.  Stated rather
-than omitted, because a residual that is not in the build is a residual that gets forgotten.
+/-- ★★★★★★ **`grover_R_count_symbolic` — DISCHARGED** by `GroverSClose.grover_R_holds`.
+`GadgetSpec.R_holds`'s exact shape AT `rknown := []`: `grover_symbolic_cost_is_available` shows the
+symbolic walk succeeds there, and `GroverSClose` §8 proves the resulting `CostExpr` evaluates to
+`groverCost n k s` at every parameter point with `2 ≤ n`.  Stated rather than omitted, because a
+residual that is not in the build is a residual that gets forgotten — and this one got closed.
 
 ⚠⚠ **DO NOT "CLOSE" THIS BY MOVING `rknown`.**  `grover_symbolic_cost_needs_no_rknown_pin` shows
 `rknown := [("n", 2)]` makes the first conjunct TRUE — by folding the multi-control away.  What
@@ -837,12 +839,19 @@ def grover_N : Prop := groverNmoves ∧ ¬ groverNfalse
 types are the record's field types at Grover's field values.  A missing or mis-quantified line
 below would be a TYPE ERROR here, which is the whole point of turning prose into a record.
 
-⚠ It can never be APPLIED **at the field values chosen below**: `rknown := []` makes `hRsym`
-(= `grover_R_count_symbolic`) reachable by `grover_symbolic_cost_is_available`.  ⚠⚠ That is NOT the same
-as "`GadgetSpec` is uninhabitable for Grover", which is what this file previously claimed and which
-`grover_symbolic_cost_needs_no_rknown_pin` records: `rknown` is a FIELD, and pinning the loop
-bound `n := 2` in it reopens the symbolic cost.  `rknown := []` is a deliberate choice to keep the
-record honest rather than green.  Residual (a), made unmissable. -/
+★★★★★★ **AND IT IS NOW APPLIED, AT THE FIELD VALUES CHOSEN BELOW, WITH ZERO HYPOTHESES.**
+`Exercise/Spec/GroverSClose.lean` §9's `groverSpecFull` is this record with all six obligations
+supplied by name — `grover_R_holds` (§8 there) discharges `hRsym` at `rknown := []`, the honest
+point, with `groverRcount`'s `∀ n k s anc rec, 2 ≤ n` intact.
+
+⚠⚠ **THIS BLOCK USED TO SAY "It can never be APPLIED at the field values chosen below" AND THAT
+WAS WRONG TWICE OVER.**  It was already stale when written — `rknown := []` makes `hRsym`
+REACHABLE (`grover_symbolic_cost_is_available`, §7), which is the opposite of unreachable — and it
+is now refuted outright by a proof.  ⚠ What remains TRUE and load-bearing is the warning below
+`grover_R_count_symbolic`: `rknown` is a FIELD, pinning the loop bound `n := 2` in it folds the
+multi-control away (`grover_symbolic_cost_needs_no_rknown_pin`), and the `∀ n ≥ 2` in
+`groverRcount` is the only thing standing between this record and a green claim that a five-qubit
+Grover costs zero Toffoli.  `rknown := []` stays. -/
 noncomputable def groverSpec
     (hW : grover_W) (hS : grover_S) (hA : grover_A)
     (hRsym : grover_R_count_symbolic) (hRd : grover_R_depth)
@@ -1745,9 +1754,12 @@ The pieces that are NOT routine, in the order they compose:
 
 ⚠ §7's five `#guard` pins remain INSTANTIATION, which the norm says is never the claim; they are now
 redundant with `grover_R_count_holds` and are kept only as a cheap regression tripwire.
-⚠ This does NOT touch `grover_R_count_symbolic`, which §8 records as FALSE at `rknown := []`.  The
-two are different statements about different objects: the concrete walk on the ELABORATE versus a
-single `CostExpr` witnessing it symbolically.  Nothing here makes the latter true.
+⚠ This section does NOT touch `grover_R_count_symbolic`: the two are different statements about
+different objects — the concrete walk on the ELABORATE versus a single `CostExpr` witnessing it
+symbolically — and nothing HERE makes the latter true.  ⚠⚠ **BUT THE LATTER IS TRUE AND PROVED**,
+in `Exercise/Spec/GroverSClose.lean` §8 (`grover_R_holds`), by re-walking the SYMBOLIC object with
+the same fold lemmas.  This sentence used to end "…which §8 records as FALSE at `rknown := []`",
+which was stale from 2026-08-17 (the `.inv` widening) and is now refuted by proof.
 -/
 
 /-! #### §13.1 `Cost` arithmetic -/
@@ -2291,8 +2303,10 @@ theorem groverProg_cost (aenv : ArrEnv) (env : VarEnv) (f : Nat)
     equals `groverCost n k s` at EVERY parameter point with `n ≥ 2`, for every `k` (including
     `k = 0`), every marked string `s`, and every ancilla / record base.
 
-    ⚠ This is the `R` line the norm asks for and NOT `grover_R_count_symbolic`, which §8 records as
-    FALSE at `rknown := []` and which no amount of work here makes true. -/
+    ⚠ This is the `R` line the norm asks for and NOT `grover_R_count_symbolic`, which is about the
+    SYMBOLIC object and which no amount of work here makes true.  ★ It is nonetheless TRUE and
+    PROVED — `GroverSClose.grover_R_holds` — so the two walks agree at every parameter point.
+    (This docstring used to call the symbolic line FALSE; that was stale.) -/
 theorem grover_R_count_holds : grover_R_count := by
   intro n k s anc rec hn
   show (elabAt groverGenv [] (15 + 17) (groverEnv n k s anc rec) groverProg).costN? 0

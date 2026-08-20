@@ -60,6 +60,10 @@ import Exercise.Spec.GroverBridge
 import Exercise.Spec.GroverBandSpan
 import Exercise.Spec.GroverAncilla
 import Exercise.Spec.GroverDepth
+-- ★ §8 below reuses `Exercise.Spec.DJ`'s TWO generic `Cost`-fold lemmas (`foldl_const_cliff`,
+-- `foldl_guard_cost`) rather than re-deriving them; `Exercise/Spec/MeasAdderResource.lean`
+-- consumes the same pair for the same purpose.  ONE cost calculus, three lanes.
+import Exercise.Spec.DJ
 import FormalRV.Verifier.ProofGate
 
 set_option autoImplicit false
@@ -249,12 +253,18 @@ theorem grover_tripBody_holds : GroverTripBody := by
 theorem grover_S_holds : Exercise.Spec.Grover.grover_S :=
   grover_S_of_tripBody grover_tripBody_holds
 
-/-! ## §6. ★ THE SLOT PIN — GROVER AT 5 OF 6, AS A TYPE
+/-! ## §6. ★ THE SLOT PIN — FIVE OF SIX SUPPLIED BY NAME, AS A TYPE
 
-`groverSpec` applied with `hW`, `hS`, `hA`, `hRd`, `hN` ALL SUPPLIED BY NAME.  The single
+`groverSpec` applied with `hW`, `hS`, `hA`, `hRd`, `hN` ALL SUPPLIED BY NAME.  If any of the five
+were a weakened restatement this would be a type error.
+
+⚠⚠ **THIS BLOCK USED TO SAY THE SIXTH WAS FALSE, AND IT WAS WRONG.**  It read: *"The single
 remaining hypothesis is `hRsym : grover_R_count_symbolic`, which `Grover.lean` §8 records as FALSE
-at `rknown := []` and deliberately keeps that way.  If any of the five were a weakened restatement
-this would be a type error. -/
+at `rknown := []` and deliberately keeps that way."*  §8 of THIS file proves `grover_R_holds :
+Grover.grover_R_count_symbolic` — the shipped `def`, unedited, at `rknown := []` — and §9 assembles
+`groverSpecFull`, a `GadgetSpec` with ZERO hypotheses.  ★ `groverSpec_modulo_R_symbolic` is KEPT
+rather than deleted: it is the type-level evidence that the other five slots were filled
+independently of the sixth, which `groverSpecFull` alone no longer shows. -/
 
 noncomputable def groverSpec_modulo_R_symbolic
     (hRsym : Exercise.Spec.Grover.grover_R_count_symbolic) : Exercise.Spec.GadgetSpec :=
@@ -367,6 +377,227 @@ theorem control_grover_finds_the_marked_string_with_certainty :
   rw [grover_S_holds 6 (groverEnv 2 1 3 2 2) ⟨2, 1, 3, 2, 2, rfl, hW⟩ C hC 2 1 3 2 2 rfl hW, h1]
   norm_num
 
+/-! ## §8. ★★★★★★ `grover_R_count_symbolic` — DISCHARGED.  **GROVER IS 6 OF 6.**
+
+⚠⚠ **THE THREE PROSE LINES IN `Grover.lean` THAT CALL THIS OBLIGATION "FALSE" ARE STALE AND ARE
+REFUTED BY `grover_R_holds` BELOW** (`Grover.lean:1748`, `Grover.lean:2294`, and §6 of this file as
+it read before this commit).  They date from BEFORE the `.inv` widening of 2026-08-17, when
+`Circ.costSym` REFUSED Grover's uncompute and there was no `ce` at all — `Grover.lean` §7's own
+`grover_symbolic_cost_is_available` already recorded the reversal and §8's docstring already said
+"it is now REACHABLE there"; only the three downstream sentences were never updated.  Nothing is
+weakened here: `grover_R_count_symbolic` is the SHIPPED `def`, unedited, at `rknown := []`, and
+`groverRcount`'s `∀ n k s anc rec, 2 ≤ n` is intact — which is exactly the quantifier
+`Grover.lean` §8 names as "the only thing standing between this record and" a green-but-content-free
+`R_holds`.  ⚠ `rknown` is NOT moved: this proof is at `rknown := []`, the honest point.
+
+★ **THE PROOF SHAPE IS `MeasAdderResource`'s, NOT A NEW COST CALCULUS.**  Same four steps, same two
+imported fold lemmas:
+
+  1. `grover_costSym_eq` — the shipped walk `Circ.costSym` on the shipped object
+     `Circ.pevalAt groverGenv [] [] 64 groverProg`, written out and pinned by `rfl`.  It is the
+     auditable record of what the `R`-side object IS: three `sum`s over `n` per diffusion, one
+     `sum` over `k`, two `iteE (nonzero (n−2))` (the oracle's `mcz` and the diffusion's), two
+     `iteE (testBit s i)` X-masks, four `sum "j" 1 (n−2)` AND-chain legs and two `crzAt 0`.
+     ⚠ Delete `Circ.costSym` and the term below means nothing — it is an OUTPUT, not a model.
+  2. `mczCE_eval` — ★★ **ONE closed form covers BOTH branches of the compile-time `ite`.**  At
+     `n ≥ 3` the chain, the phase kick and the reversed uncompute are all live and cost
+     `14(n−2)` T / `2(n−2)` Toffoli / `3` Clifford; at `n = 2` the `iteE` takes the chain-free
+     `CZ` branch and `14·0 = 0` by the SAME ℕ-truncation.  That the two meet is the theorem —
+     the `CostExpr` mirror of `Grover.lean` §13's `mcz_cost`.
+  3. `hBandCE_eval` / `recCE_eval` / `xMaskCE_eval` — the constant-body and masked-body folds, via
+     `DJ.foldl_const_cliff` and `DJ.foldl_guard_cost`.  The mask's `filter` length is LITERALLY
+     `Grover.zeroBits`, which is why `R` is not blind to the marked string.
+  4. `iterCE_eval` — the `k`-loop body is INDEX-INDEPENDENT, so the outer `sum "t"` is a constant
+     fold.  ⚠ The body is evaluated at `("t", 0+j) :: groverEnv …` while the bounds are read at the
+     OUTER environment: the same two-environment split `Grover.lean` §13's `costN_env_irrel`
+     handles, and here it is discharged by `rfl` because the binder `"t"` is not `"n"`, `"k"` or
+     `"s"`.
+
+⚠ **NOTHING BELOW MENTIONS `BaseCom`, `c_eval`, `pureOf` OR A MATRIX.**  `R` stays an independent
+column, exactly as `SPEC_NORM.md` §5 requires. -/
+
+/-- The `mcz` sub-expression, shared verbatim by the oracle and the diffusion. -/
+private def mczCE : CostExpr :=
+  .iteE (.nonzero (.sub (.var "n") (.lit 2)))
+    (.add
+      (.add (.lit { t := 7, toff := 1 })
+            (.sum "j" (.lit 1) (.sub (.var "n") (.lit 2)) (.lit { t := 7, toff := 1 })))
+      (.add (.crzAt (.lit 0))
+        (.add (.sum "j" (.lit 1) (.sub (.var "n") (.lit 2)) (.lit { t := 7, toff := 1 }))
+              (.lit { t := 7, toff := 1 }))))
+    (.crzAt (.lit 0))
+
+/-- The oracle's X-mask band: one `X` on every wire where the marked string reads `0`. -/
+private def xMaskCE : CostExpr :=
+  .sum "i" (.lit 0) (.var "n")
+    (.iteE (.testBit (.var "s") (.var "i")) (.lit ({} : Cost)) (.lit { cliff := 1 }))
+
+/-- An `H` band (or an `X` band) over the input register. -/
+private def hBandCE : CostExpr := .sum "i" (.lit 0) (.var "n") (.lit { cliff := 1 })
+
+/-- The record band: `Circ.mzInto` per released qubit — ONE measurement and ONE Clifford. -/
+private def recCE : CostExpr :=
+  .sum "i" (.lit 0) (.var "n") (.add (.lit { meas := 1 }) (.lit { cliff := 1 }))
+
+/-- One Grover iteration: oracle (`X`-mask ⨾ `mcz` ⨾ `X`-mask) then diffusion
+    (`H` ⨾ `X` ⨾ `mcz` ⨾ `X` ⨾ `H`). -/
+private def iterCE : CostExpr :=
+  .add
+    (.add xMaskCE (.add mczCE xMaskCE))
+    (.add hBandCE (.add hBandCE (.add mczCE (.add hBandCE hBandCE))))
+
+/-- The whole program: opening `H` band, `k` iterations, record band. -/
+private def groverCE : CostExpr :=
+  .add hBandCE (.add (.sum "t" (.lit 0) (.var "k") iterCE) recCE)
+
+/-- ★ **THE SYMBOLIC COST EXPRESSION, PINNED BY `rfl`.**  Not a second cost model: the OUTPUT of
+    the shipped `Circ.costSym` on the shipped `Circ.pevalAt … 64 groverProg`, at `rknown := []`. -/
+theorem grover_costSym_eq :
+    Circ.costSym (Circ.pevalAt groverGenv [] [] 64 groverProg) = some groverCE := rfl
+
+/-- ★★ **`mcz`'s TWO BRANCHES MEET.**  `14(n−2)` T, `2(n−2)` Toffoli, `3` Clifford — at `n = 2`
+    the compile-time `iteE` erases the AND chain entirely and the same formula gives `0`. -/
+private theorem mczCE_eval (E : VarEnv) (m : Nat)
+    (h : GExpr.eval E [] (GExpr.sub (GExpr.var "n") (GExpr.lit 2)) = m) :
+    mczCE.eval E [] = { t := 14 * m, toff := 2 * m, cliff := 3 } := by
+  have hl0 : GExpr.eval E [] (GExpr.lit 0) = 0 := rfl
+  have hl1 : GExpr.eval E [] (GExpr.lit 1) = 1 := rfl
+  have hcrz : crzCost 0 = ({ cliff := 3 } : Cost) := rfl
+  cases m with
+  | zero =>
+      simp only [mczCE, CostExpr.eval, GPred.eval, h, hl0, hcrz]
+      norm_num
+  | succ m' =>
+      simp only [mczCE, CostExpr.eval, GPred.eval, h, hl0, hl1, hcrz]
+      simp only [bne_iff_ne, ne_eq, Nat.succ_ne_zero, not_false_eq_true, if_true]
+      simp only [Exercise.Spec.DJ.foldl_const_cliff, List.length_range]
+      simp only [Exercise.Spec.Grover.cost_add_eq, Cost.mk.injEq]
+      refine ⟨by omega, by omega, by omega, by omega, by omega⟩
+
+/-- An `H`/`X` band over `n` wires costs `n` Clifford. -/
+private theorem hBandCE_eval (E : VarEnv) (n : Nat)
+    (h : GExpr.eval E [] (GExpr.var "n") = n) :
+    hBandCE.eval E [] = { cliff := n } := by
+  have hl0 : GExpr.eval E [] (GExpr.lit 0) = 0 := rfl
+  simp only [hBandCE, CostExpr.eval, h, hl0, Nat.sub_zero]
+  simp only [Exercise.Spec.DJ.foldl_const_cliff, List.length_range]
+  simp
+
+/-- The record band costs `n` measurements and `n` Clifford. -/
+private theorem recCE_eval (E : VarEnv) (n : Nat)
+    (h : GExpr.eval E [] (GExpr.var "n") = n) :
+    recCE.eval E [] = { cliff := n, meas := n } := by
+  have hl0 : GExpr.eval E [] (GExpr.lit 0) = 0 := rfl
+  simp only [recCE, CostExpr.eval, h, hl0, Nat.sub_zero]
+  simp only [Exercise.Spec.DJ.foldl_const_cliff, List.length_range]
+  simp [Exercise.Spec.Grover.cost_add_eq]
+
+/-- ★ **THE X-MASK IS `zeroBits`, ON THE NOSE** — the masked fold's `filter` length is literally
+    `Grover.zeroBits s n`, which is what makes `R` read the marked string. -/
+private theorem xMaskCE_eval (E : VarEnv) (n s : Nat)
+    (h : GExpr.eval E [] (GExpr.var "n") = n)
+    (hs : ∀ kk : Nat, GExpr.eval (("i", 0 + kk) :: E) [] (GExpr.var "s") = s)
+    (hi : ∀ kk : Nat, GExpr.eval (("i", 0 + kk) :: E) [] (GExpr.var "i") = kk) :
+    xMaskCE.eval E [] = { cliff := Exercise.Spec.Grover.zeroBits s n } := by
+  have hl0 : GExpr.eval E [] (GExpr.lit 0) = 0 := rfl
+  have hflip : ∀ kk : Nat,
+      (if GPred.eval (("i", 0 + kk) :: E) [] (GPred.testBit (GExpr.var "s") (GExpr.var "i")) = true
+        then ({} : Cost) else { cliff := 1 })
+      = (if (! s.testBit kk) = true then ({ cliff := 1 } : Cost) else {}) := by
+    intro kk
+    simp only [GPred.eval, hs, hi]
+    cases hb : s.testBit kk <;> simp
+  simp only [xMaskCE, CostExpr.eval, h, hl0, Nat.sub_zero, hflip]
+  simp only [Exercise.Spec.DJ.foldl_guard_cost]
+  simp only [Exercise.Spec.Grover.zeroBits]
+  simp
+
+/-- ★★ **ONE ITERATION**, at abstract `n = m + 2` and abstract `s`: `28(n−2)` T, `4(n−2)` Toffoli,
+    `4n + 2·zeroBits(s,n) + 6` Clifford.  Both `mcz`s, both X-masks, four bands. -/
+private theorem iterCE_eval (E : VarEnv) (m s : Nat)
+    (hn : GExpr.eval E [] (GExpr.var "n") = m + 2)
+    (hs : ∀ kk : Nat, GExpr.eval (("i", 0 + kk) :: E) [] (GExpr.var "s") = s)
+    (hi : ∀ kk : Nat, GExpr.eval (("i", 0 + kk) :: E) [] (GExpr.var "i") = kk) :
+    iterCE.eval E []
+      = { t := 28 * m, toff := 4 * m,
+          cliff := 4 * (m + 2) + 2 * Exercise.Spec.Grover.zeroBits s (m + 2) + 6 } := by
+  have hsub : GExpr.eval E [] (GExpr.sub (GExpr.var "n") (GExpr.lit 2)) = m := by
+    show GExpr.eval E [] (GExpr.var "n") - 2 = m
+    rw [hn]; omega
+  have hadd : ∀ a b : CostExpr,
+      CostExpr.eval E [] (CostExpr.add a b)
+        = CostExpr.eval E [] a + CostExpr.eval E [] b := fun _ _ => rfl
+  simp only [iterCE, hadd, mczCE_eval E m hsub, hBandCE_eval E (m + 2) hn,
+    xMaskCE_eval E (m + 2) s hn hs hi]
+  simp only [Exercise.Spec.Grover.cost_add_eq, Cost.mk.injEq]
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> first | trivial | omega
+
+/-- ★★★★★★ **DISCHARGED — `groverSpec`'s LAST HYPOTHESIS.**  The symbolic cost of the
+    loops-symbolic object EXISTS at `rknown := []`, and the ONE `CostExpr` it produces evaluates
+    to `groverCost n k s` at EVERY parameter point with `2 ≤ n`, for every `k` (including `k = 0`),
+    every marked string `s`, and every ancilla / record base.
+
+    ⚠ **THE STATEMENT IS THE SHIPPED `def`, UNEDITED.**  `grover_R_count_symbolic` and the
+    `groverRcount` inside it are `Grover.lean`'s, at Grover's own `rknown := []` and `rfuel := 64`;
+    the `∀ n k s anc rec, 2 ≤ n` is intact.  Nothing is pinned, nothing is sliced, and the `n = 2`
+    corner — where `mcz`'s compile-time branch erases the AND chain and `groverCost`'s `4k(n−2)`
+    vanishes with it — is PROVED, not excluded (`mczCE_eval`, `zero` case).
+
+    ⚠ It is also NOT the same theorem as `Grover.grover_R_count_holds`: that one walks
+    `Circ.costN?` over the ELABORATE (loops unrolled at a concrete `env`); this one walks
+    `Circ.costSym` over `Circ.pevalAt` (loops kept SYMBOLIC) and produces a single expression.
+    Two objects, two walks — and they agree, which is the point. -/
+theorem grover_R_holds : Exercise.Spec.Grover.grover_R_count_symbolic := by
+  refine ⟨groverCE, grover_costSym_eq, ?_⟩
+  intro n k s anc rec hn
+  obtain ⟨m, rfl⟩ : ∃ m, n = m + 2 := ⟨n - 2, by omega⟩
+  have hn' : GExpr.eval (groverEnv (m + 2) k s anc rec) [] (GExpr.var "n") = m + 2 := rfl
+  have hk : GExpr.eval (groverEnv (m + 2) k s anc rec) [] (GExpr.var "k") = k := rfl
+  have hl0 : GExpr.eval (groverEnv (m + 2) k s anc rec) [] (GExpr.lit 0) = 0 := rfl
+  -- ★ THE `k`-LOOP BODY DOES NOT READ ITS OWN INDEX: the binder is `"t"`, the body reads
+  --   `"n"`, `"k"`, `"s"` only, so the outer `sum` is a CONSTANT fold.
+  have hbody : ∀ j : Nat,
+      iterCE.eval (("t", 0 + j) :: groverEnv (m + 2) k s anc rec) []
+        = { t := 28 * m, toff := 4 * m,
+            cliff := 4 * (m + 2) + 2 * Exercise.Spec.Grover.zeroBits s (m + 2) + 6 } := by
+    intro j
+    refine iterCE_eval _ m s rfl (fun kk => rfl) (fun kk => ?_)
+    show 0 + kk = kk
+    omega
+  show CostExpr.eval (groverEnv (m + 2) k s anc rec) [] groverCE
+      = Exercise.Spec.Grover.groverCost (m + 2) k s
+  simp only [groverCE, CostExpr.eval, hk, hl0, Nat.sub_zero]
+  simp only [hBandCE_eval _ (m + 2) hn', recCE_eval _ (m + 2) hn', hbody]
+  simp only [Exercise.Spec.DJ.foldl_const_cliff, List.length_range]
+  simp only [Exercise.Spec.Grover.groverCost, Nat.add_sub_cancel,
+    Exercise.Spec.Grover.cost_add_eq, Cost.mk.injEq]
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> first | trivial | ring
+
+/-! ## §9. ★★★★★★★ **THE RECORD IS INHABITED — `groverSpec` WITH ZERO HYPOTHESES.**
+
+Six of six.  `groverSpecFull` is a `GadgetSpec` `def`, not a function: every field is a discharged
+theorem, and if any one of the six were a weakened restatement this would be a TYPE ERROR. -/
+
+/-- ★★★★★★★ **`GadgetSpec` FOR GROVER, FULLY INHABITED.**  No hypotheses, no `sorry`, no axiom
+    beyond Lean's three. -/
+noncomputable def groverSpecFull : Exercise.Spec.GadgetSpec :=
+  groverSpec_modulo_R_symbolic grover_R_holds
+
+/-- …and it carries THE program, not a lookalike. -/
+theorem groverSpecFull_prog : groverSpecFull.prog = Exercise.Programs.grover := rfl
+
+/-- …and its `R_holds` slot really is the theorem above, at `rknown := []`. -/
+theorem groverSpecFull_R_is_holds : groverSpecFull.R_holds = grover_R_holds := rfl
+
+/-- …and its `rknown` is still EMPTY — the honest point, not a pinned loop bound. -/
+theorem groverSpecFull_rknown_is_empty : groverSpecFull.rknown = [] := rfl
+
+/-- …and its `S_holds` slot is the discharged `grover_S`. -/
+theorem groverSpecFull_S_is_holds : groverSpecFull.S_holds = grover_S_holds := rfl
+
+/-- ★ TYPE-LEVEL PIN: `grover_R_holds` inhabits EXACTLY `groverSpec`'s `hRsym` slot. -/
+theorem hRsym_discharged : Exercise.Spec.Grover.grover_R_count_symbolic := grover_R_holds
+
 #print axioms mcz_gadget_basisAct_le
 #print axioms iterate_lowering_is_the_L1_matrix_product_le
 #print axioms iterate_lowering_obeys_l1Update
@@ -375,6 +606,9 @@ theorem control_grover_finds_the_marked_string_with_certainty :
 #print axioms groverSpec_modulo_R_symbolic
 #print axioms control_S_at_the_sharp_two_qubit_point
 #print axioms control_grover_finds_the_marked_string_with_certainty
+#print axioms grover_costSym_eq
+#print axioms grover_R_holds
+#print axioms groverSpecFull
 
 end Exercise.Spec.GroverSClose
 
@@ -394,3 +628,14 @@ end Exercise.Spec.GroverSClose
 #verify_clean Exercise.Spec.GroverSClose.groverW_beats_the_strict_bound_by_two
 #verify_clean Exercise.Spec.GroverSClose.control_S_at_the_sharp_two_qubit_point
 #verify_clean Exercise.Spec.GroverSClose.control_grover_finds_the_marked_string_with_certainty
+-- ★★★★★★ §8 — the LAST obligation.  `grover_costSym_eq` is the shipped walk's output pinned by
+-- `rfl`; `grover_R_holds` is `Grover.grover_R_count_symbolic`, the shipped `def`, unedited.
+#verify_clean Exercise.Spec.GroverSClose.grover_costSym_eq
+#verify_clean Exercise.Spec.GroverSClose.grover_R_holds
+#verify_clean Exercise.Spec.GroverSClose.hRsym_discharged
+-- ★★★★★★★ §9 — the record, INHABITED WITH ZERO HYPOTHESES.
+#verify_clean Exercise.Spec.GroverSClose.groverSpecFull
+#verify_clean Exercise.Spec.GroverSClose.groverSpecFull_prog
+#verify_clean Exercise.Spec.GroverSClose.groverSpecFull_R_is_holds
+#verify_clean Exercise.Spec.GroverSClose.groverSpecFull_rknown_is_empty
+#verify_clean Exercise.Spec.GroverSClose.groverSpecFull_S_is_holds

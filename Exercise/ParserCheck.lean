@@ -668,18 +668,40 @@ before: `ProgFile.params` was read by the PRINTER and by nothing else. -/
 private def specSrc (block : String) : String :=
   "params  n\n\nprogram[q: n + 4, c: 1]:\n  measure 0 -> c[0]\n\n" ++ block
 
+/-- The SAME file with one line added: `arrays  T`.  ★ It is the ONLY difference from `specSrc`,
+    which is what makes the pair (ii)/(ii-b) below attributable to the `arrays` DECLARATION and not
+    to anything else about the text. -/
+private def specSrcArr (block : String) : String :=
+  "params  n\narrays  T\n\nprogram[q: n + 4, c: 1]:\n  measure 0 -> c[0]\n\n" ++ block
+
 #eval show IO Unit from do
   let expect (why block verdict : String) : IO Unit := do
     let got := verdictOf (specSrc block)
     if got != verdict then
       throw <| IO.userError s!"spec control ({why}): expected {verdict}, got {got}"
     IO.println s!"  ✓ {why} → {got}"
+  let expectArr (why block verdict : String) : IO Unit := do
+    let got := verdictOf (specSrcArr block)
+    if got != verdict then
+      throw <| IO.userError s!"spec control ({why}): expected {verdict}, got {got}"
+    IO.println s!"  ✓ {why} → {got}"
   -- (i) SCOPE.  A typo'd parameter is a silent 0, so it must not parse.
   expect "a `requires` naming an undeclared parameter"
     "spec program:\n  requires  0 < nn\n" "specFreeName"
-  -- (ii) An array read has no supplier for the interpreter's `ArrEnv` — same silent 0.
-  expect "a `requires` reading an array"
+  -- (ii) An UNDECLARED array has no supplier for the interpreter's `ArrEnv` — same silent 0.
+  expect "a `requires` reading an array the file does not declare"
     "spec program:\n  requires  0 < T[0]\n" "specArrayRead"
+  -- (ii-b) ★★ THE ACCEPT THAT KEEPS (ii) ATTRIBUTABLE.  Identical text, identical read, ONE extra
+  --        header line `arrays  T` — and it parses.  So (ii) refuses the missing DECLARATION, not
+  --        "array reads" as a class.  `Exercise/programs/Lookup.prog` is the live instance:
+  --        it declares `arrays T` and `Exercise/Spec/Lookup.lean` supplies `lookupAenv tbl`,
+  --        whose one key is the string `"T"`.
+  expectArr "a `requires` reading a DECLARED array"
+    "spec program:\n  requires  0 < T[0]\n" "accepted"
+  -- (ii-c) …and a DIFFERENT undeclared name is still refused in a file that declares `T`, so the
+  --        clause tests the NAME and not merely the presence of an `arrays` line.
+  expectArr "a `requires` reading an undeclared array in a file that declares another"
+    "spec program:\n  requires  0 < U[0]\n" "specArrayRead"
   -- (iii) ★ ATTRIBUTABLE, AND IT IS THE POINT OF THE RESERVED NAME: `dim` resolves although the
   --       `params` line above does NOT declare it, so (i)'s refusal is about SCOPE and not about
   --       "any name that is not a parameter".
