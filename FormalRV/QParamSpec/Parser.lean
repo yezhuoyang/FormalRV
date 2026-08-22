@@ -83,14 +83,20 @@
   document once proposed a `s[0] … s[c-1]` namespace disjoint from the wires, and that is
   unimplementable for exactly the reason above: there is ONE index space.
 -/
-import Exercise.Core.Normalise
-import Exercise.Core.SpecAst
+-- ⚠ 2026-08-22: were `Exercise.Core.*`.  The `Exercise/` -> `FormalRV/QParamSpec/` rename moved
+-- the FILES (git records it R100 = content unchanged) but not the import lines inside them, so
+-- this module was UN-BUILDABLE from the moment `Exercise/` disappeared.  It looked green only
+-- because an olean built while `Exercise/` still existed was being replayed; deleting an unrelated
+-- orphaned olean forced a re-derive and exposed it.  The NAMESPACE `Exercise.Parser` below is
+-- deliberately left alone -- filename/namespace divergence is this repo's stated convention.
+import FormalRV.QParamSpec.Core.Normalise
+import FormalRV.QParamSpec.Core.SpecAst
 
 namespace Exercise.Parser
 
 open FormalRV.Shor.Program.GateLang
-open Exercise.Core (normE)
-open Exercise.Core (CmpOp SProp SpecDecl DefBody DefineDecl dimVar)
+open FormalRV.QParamSpec.Core (normE)
+open FormalRV.QParamSpec.Core (CmpOp SProp SpecDecl DefBody DefineDecl dimVar)
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -103,8 +109,21 @@ do not type-check. These wrappers reconvert once, keeping the grammar below read
 private def drp (s : String) (n : Nat) : String := (s.drop n).toString
 private def drpR (s : String) (n : Nat) : String := (s.dropEnd n).toString
 
-private def splitCommas (s : String) : List String :=
-  (s.splitOn ",").map String.trim |>.filter (· ≠ "")
+-- ⚠ Splits at BRACKET DEPTH ZERO.  A flat `splitOn ","` tore nested calls in half:
+-- `00_GRAMMAR.md:374` writes `[q: max(ctrl+1, posBase+posStride*W), …]`, which became
+-- `["q: max(ctrl+1", "posBase+posStride*W)"]` — the source of every `unparseable index
+-- expression: max(ctl` and of `50_Shor.prog`'s `empty index expression`.
+private def splitCommas (s : String) : List String := Id.run do
+  let mut out : List String := []
+  let mut cur : String := ""
+  let mut depth : Nat := 0
+  for ch in s.toList do
+    if ch == '(' || ch == '[' then depth := depth + 1; cur := cur.push ch
+    else if ch == ')' || ch == ']' then depth := depth - 1; cur := cur.push ch
+    else if ch == ',' && depth == 0 then out := out ++ [cur]; cur := ""
+    else cur := cur.push ch
+  out := out ++ [cur]
+  return (out.map String.trim).filter (· ≠ "")
 
 private def stripComment (l : String) : String :=
   match (l.splitOn "#") with
@@ -112,7 +131,7 @@ private def stripComment (l : String) : String :=
   | h :: _  => h
 
 /-- Indentation depth in units of two spaces. -/
-private def indentOf (l : String) : Nat :=
+def indentOf (l : String) : Nat :=
   (l.length - ((l.dropWhile (· == ' ')).toString).length) / 2
 
 /-! ## §1 The declarations a `.prog` file carries -/
@@ -606,7 +625,7 @@ private def expandCallP (c : DefCtx) (nm : String) (args : List GExpr) : ExpM SP
     that must be computed belongs in the `spec`") and nothing can therefore be recorded;
     `ctx = some c` is the spec dialect, where `f(…)` expands.  `parseExpr` below is this function
     at `none`, and it is what every program-side call site still uses, unchanged. -/
-private partial def parseExprIn (ctx : Option DefCtx) (s : String) : ExpM GExpr :=
+partial def parseExprIn (ctx : Option DefCtx) (s : String) : ExpM GExpr :=
   addLevel s.trim
 where
   /-- Split on the LAST top-level occurrence of any operator in `ops` (left-assoc). -/
@@ -634,6 +653,7 @@ where
     match splitTop s ["·", " mod ", "/"] with
     | some (l, "·", r)     => return .mul (← mulLevel l.trim) (← powLevel r.trim)
     | some (l, " mod ", r) => return .mod (← mulLevel l.trim) (← powLevel r.trim)
+    | some (l, "//", r)    => return .div (← mulLevel l.trim) (← powLevel r.trim)
     | some (l, "/", r)     => return .div (← mulLevel l.trim) (← powLevel r.trim)
     | _ => powLevel s
   powLevel (s : String) : ExpM GExpr := do
@@ -688,7 +708,7 @@ where
     still goes through THIS name, and its behaviour is unchanged.  ⚠ `run' []` DISCARDS the
     recorded-refusal state, and that is sound only because `ctx = none` is the one context in which
     nothing can be recorded (`atom` THROWS on a call there rather than noting it). -/
-private def parseExpr (s : String) : Except String GExpr := (parseExprIn none s).run' []
+def parseExpr (s : String) : Except String GExpr := (parseExprIn none s).run' []
 
 /-! ## §2b SPEC PROPOSITIONS — `SpecTem/00_GRAMMAR.md` §2 and §3
 
@@ -905,7 +925,7 @@ polarity bit rather than a negated predicate: the language gains `not` without `
 constructor, and `unless` disappears as a keyword. -/
 
 /-- `(predicate, negated?)`. -/
-private partial def parsePred (s : String) : Except String (GPred × Bool) := do
+partial def parsePred (s : String) : Except String (GPred × Bool) := do
   let s := s.trim
   if s.startsWith "not " then
     let (p, n) ← parsePred (drp s 4)
@@ -1087,7 +1107,8 @@ where
     -- classical register slot stores the outcome.  Neither is inferred and neither is optional.
     if t.startsWith "measure " then
       let body := (drp t 8).trim
-      match body.splitOn "->" with
+      -- ⚠ `00_GRAMMAR.md:540`: the measure arrow is `↦`.
+      match (body.replace "↦" "->").splitOn "->" with
       | [qs, cs] => return (Circ.measure (← parseExpr qs.trim) (← parseSlot cs.trim), rest)
       | _ =>
         throw s!"`measure` must say where the outcome goes — write `measure {body} -> c[k]`.                   The qubit and the classical slot are different indices and the program must                  name both."
@@ -1357,8 +1378,11 @@ partial def parseFile (src : String) : Except String ProgFile := do
   for l in lines do
     let t := (stripComment l).trim
     if t.startsWith "program[" || t.startsWith "gadget " then break
-    if t.startsWith "params "  then f := { f with params  := splitCommas (drp t 7) }
-    else if t.startsWith "arrays "  then f := { f with arrays  := splitCommas (drp t 7) }
+    if t.startsWith "params "  then -- ⚠ ACCUMULATE, not replace: with `use` a file legitimately sees TWO `params` lines (the
+      --   used file's and its own).  Assigning dropped the first, so `10_DJ.prog` lost
+      --   `01_primer`'s `theta, phaseNum, phaseDen`.
+      f := { f with params  := f.params ++ (splitCommas (drp t 7)).filter (fun x => !f.params.contains x) }
+    else if t.startsWith "arrays "  then f := { f with arrays  := f.arrays ++ (splitCommas (drp t 7)).filter (fun x => !f.arrays.contains x) }
     -- ★ A `define` SEES ONLY THE `define`s ABOVE IT (`f.defines`), and its refusals ACCUMULATE
     --   into `f.defineErrs` rather than being thrown — see the `Err` §1c header.
     else if t.startsWith "define " then
@@ -1416,7 +1440,10 @@ partial def parseFile (src : String) : Except String ProgFile := do
         f := { f with specs := f.specs ++ [sd], defineErrs := errs }
         ls := rem
       else throw s!"expected `gadget …:`, `spec …:` or `program[q: …, c: …]:`, got: {t}"
-  unless sawProgram do throw "no `program[q: …, c: …]:` section"
+  -- ⚠ A file of SHARED CELLS has no program, and `00_GRAMMAR.md` names `01_primer.prog` as
+  --   exactly that ("which every other file `use`s").  Demanding a program refused it.
+  unless sawProgram || !f.gadgets.isEmpty do
+    throw "no `program[q: …, c: …]:` section, and no `gadget` either — the file declares nothing"
   -- ★★★ RESOLVE THE RECORD BASE, ONCE, NOW THAT THE PROGRAM'S QUBIT WIDTH IS KNOWN.
   -- Slots are written 0-based and private (`c[0]`, `c[i]`); the physical record wire is
   -- `<program qubits> + k`, disjoint from the data band by construction.  Doing it here rather
