@@ -256,7 +256,11 @@ def Circ.toPPMSymN : Circ → Option PPMSymN
   | .cif c b     => (Circ.toPPMSymN b).map (PPMSymN.cond c)
   | .ctrl a (.Rz b k) => some (PPMSymN.seqAll ((cpRungSym k a b).map PPMSymN.rot))
   | .ctrl _ _    => none
-  | .prim _ _ | .call _ _ _ => none
+  | .prim _ _    => none
+  -- ★ PHASE L0.  A gadget call is now STRUCTURE-PRESERVING: `.call -> .call`.  Before this the
+  -- arrow refused it, so every program had to be fully inlined before it could descend -- which is
+  -- fuel-bounded and loses the loop and gadget structure this layer exists to keep.
+  | .call nm as m => some (.call nm as m)
   | .embed o b   => (Circ.toPPMSymN b).map (PPMSymN.embed o)
   | .ite p x y   => match Circ.toPPMSymN x, Circ.toPPMSymN y with
                     | some x', some y' => some (.ite p x' y')
@@ -710,10 +714,15 @@ prices.  This is `ExactSynthesisImpossible.QFTinv_not_exactly_cliffordT` as a re
 
 /-! **⚠ THE REFUSED ARMS REALLY REFUSE** — a `call`, a `prim`, an `inv`, and a quantum control over
 a non-`Rz` body all give `none` rather than a silently empty program. -/
-#guard (Circ.toPPMSymN (.call "f" [] MapExpr.idM)).isNone
+-- ⚠ INVERTED BY PHASE L0.  These two once asserted `.call` was REFUSED; they now assert it is
+-- PRESERVED, which is the exit criterion for L0.  Rewritten rather than deleted: a phase that
+-- removes its own detector has removed the evidence it worked.
+#guard (Circ.toPPMSymN (.call "f" [] MapExpr.idM)) == some (PPMSymN.call "f" [] MapExpr.idM)
 #guard (Circ.toPPMSymN (.prim "QFTinv" [])).isNone
 #guard (Circ.toPPMSymN (.ctrl (.lit 0) (.X (.lit 1)))).isNone
-#guard (Circ.toPPMSymN (.seq (.X (.lit 0)) (.call "f" [] MapExpr.idM))).isNone
+#guard (Circ.toPPMSymN (.seq (.X (.lit 0)) (.call "f" [] MapExpr.idM))).isSome
+-- ★ AND `.prim` IS STILL REFUSED -- the refusal set shrank by exactly one constructor, not two.
+#guard (Circ.toPPMSymN (.prim "QFTinv" [])).isNone
 
 /-! ### §7e. THE CONDITIONAL LOWERING IS REAL — and its skip branch is inert. -/
 
