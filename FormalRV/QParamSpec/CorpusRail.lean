@@ -28,6 +28,8 @@
 -/
 import FormalRV.QParamSpec.QParamMeaning
 import FormalRV.Arithmetic.Correctness
+-- for `underBinders_mp1`, the ONLY existing way to reason under a block's `∀` prefix.
+import FormalRV.QParamSpec.QParamCompose
 
 namespace FormalRV.QParamSpec.CorpusRail
 
@@ -120,5 +122,122 @@ theorem NAME_unfold (fuel : Nat) (c : Ctx) (args...) :
 
 ★ And `.app` is the ONLY fuel-consuming arm, so a row with a `define` must carry its fuel as
 `fuel + k` for `k` at least the call depth — `recursive-defines-are-fuel-bounded`. -/
+
+/-! ## §4 ★★★★★★ THE DRIVER — a basis row is a BASIS-FUNCTION claim, nothing more
+
+⚠ Before this section every row open-coded the SAME seven-line prologue (`unfold specTriple` /
+`rw [X_binders]` / `intro` / `show (match …)` / `rw [X_assumes, X_ensures]` / `simp only [...]` /
+`rw [toVec_of_isBasis …]`) and the SAME thirteen-line epilogue (`writer_*_is_padBand` rewrites,
+`simp only [padBand, …]`, one `f_to_vec_proj_eq` per wire, a `calc` re-associating the projectors).
+Measured across `probe`/`deferMz`/`qubitSwap`/`MAJ`: ~20 of ~45 lines per row were that boilerplate.
+
+★ `specTriple_of_basis_relabel` absorbs all of it.  What a row must supply is ONE fact —
+**the channel relabels the `assumes` assignment to some `act`, and `act` agrees with the `ensures`
+cells** — and both halves are statements about `BasisFn`, i.e. pure computation.  No matrix algebra
+reaches the row at all.
+
+★ SCOPE, stated so it cannot become the next green-and-dead claim: this covers rows whose `assumes`
+AND `ensures` are BASIS writers (`ketE`/`ketConst`/`tensor`).  Measured over the design corpus on
+2026-08-22: **44 of the 63 unique blocks**.  It does NOT cover `|±⟩` (`isBasisWriter` is false),
+phase (`.smul`), or Σ (`.sum`) rows — those land in `specTriple`'s state-EQUALITY arm and need
+`toVec_smul` / `toVec_sum`, neither of which exists yet. -/
+
+/-- the pure state an assignment names. -/
+noncomputable def pureOf (dim : Nat) (f : BasisFn) : DensityMat dim :=
+  f_to_vec dim f * (f_to_vec dim f)ᴴ
+
+/-- the (wire, bit) CELLS a basis writer names. -/
+noncomputable def writerCells (de : DefEnv) (fuel : Nat) (c : Ctx) :
+    Writer → List (Nat × Bool)
+  | .ketE e b       => (b.wires de fuel c).zipIdx.map
+                         (fun p => (p.1, Nat.testBit (toN (SExpr.evalF de fuel c e)) p.2))
+  | .ketConst bit b => (b.wires de fuel c).zipIdx.map (fun p => (p.1, bit))
+  | .tensor l r     => writerCells de fuel c l ++ writerCells de fuel c r
+  | .ketPlus _      => []
+  | .ketMinus _     => []
+
+/-- one cell fixes a pure basis state. -/
+theorem pad_u_pureOf (dim q : Nat) (b : Bool) (f : BasisFn) (hq : q < dim) (hf : f q = b) :
+    pad_u dim q (BaseUCom.bool_to_matrix b) * pureOf dim f = pureOf dim f := by
+  have h1 : BaseUCom.proj q dim b * f_to_vec dim f = f_to_vec dim f :=
+    f_to_vec_proj_eq dim q hq b f hf
+  show pad_u dim q (BaseUCom.bool_to_matrix b) * (f_to_vec dim f * (f_to_vec dim f)ᴴ) = _
+  rw [← Matrix.mul_assoc]
+  show (BaseUCom.proj q dim b * f_to_vec dim f) * (f_to_vec dim f)ᴴ = _
+  rw [h1]
+  rfl
+
+/-- ★★★★★★ a BASIS writer's projector SUPPORTS any assignment agreeing with its cells. -/
+theorem writer_proj_support (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) :
+    ∀ (w : Writer), isBasisWriter w = true → ∀ (f : BasisFn),
+      (∀ p ∈ writerCells de fuel c w, p.1 < dim ∧ f p.1 = p.2) →
+      Writer.proj de fuel c dim w * pureOf dim f = pureOf dim f := by
+  intro w
+  induction w with
+  | ketE e b =>
+      intro _ f h
+      simp only [Writer.proj, bandProj_eq_padBand]
+      refine padBand_support dim _ _ _ ?_
+      intro p hp
+      have hc := h (p.1, Nat.testBit (toN (SExpr.evalF de fuel c e)) p.2)
+        (by simp only [writerCells, List.mem_map]; exact ⟨p, hp, rfl⟩)
+      exact pad_u_pureOf dim p.1 _ f hc.1 hc.2
+  | ketConst bit b =>
+      intro _ f h
+      simp only [Writer.proj, bandProj_eq_padBand]
+      refine padBand_support dim _ _ _ ?_
+      intro p hp
+      have hc := h (p.1, bit)
+        (by simp only [writerCells, List.mem_map]; exact ⟨p, hp, rfl⟩)
+      exact pad_u_pureOf dim p.1 _ f hc.1 hc.2
+  | tensor l r ihl ihr =>
+      intro hb f h
+      simp only [isBasisWriter, Bool.and_eq_true] at hb
+      simp only [Writer.proj]
+      rw [Matrix.mul_assoc]
+      rw [ihr hb.2 f (fun p hp => h p (by simp only [writerCells, List.mem_append]; exact Or.inr hp))]
+      exact ihl hb.1 f (fun p hp => h p (by simp only [writerCells, List.mem_append]; exact Or.inl hp))
+  | ketPlus b => intro hb _ _; simp [isBasisWriter] at hb
+  | ketMinus b => intro hb _ _; simp [isBasisWriter] at hb
+
+/-- ★★★★★★ **THE DRIVER.**  A row whose `assumes` and `ensures` are BASIS writers reduces to ONE
+    claim about basis assignments: the channel relabels `assumes`' assignment to `act`, and `act`
+    agrees with `ensures`' cells.  No matrix algebra survives into the row. -/
+theorem specTriple_of_basis_relabel
+    (b : SpecBlock) (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (C : BaseCom dim)
+    (pre post : Writer) (act : Ctx → BasisFn)
+    (hA : b.assumes = some { ket := .w pre })
+    (hE : b.ensures = some { ket := .w post })
+    (hpre : isBasisWriter pre = true)
+    (hpost : isBasisWriter post = true)
+    (hrun : underBinders de fuel b.binders c (fun c' =>
+        (∀ p ∈ writerCells de fuel c' post, p.1 < dim ∧ (act c') p.1 = p.2)
+        ∧ c_eval C (pureOf dim (basisOf de fuel c' pre (fun _ => false)))
+            = pureOf dim (act c'))) :
+    specTriple b de fuel c dim C := by
+  unfold specTriple
+  refine underBinders_mp1 de fuel b.binders c _ _ ?_ hrun
+  intro c' hc'
+  rw [hA, hE]
+  simp only [Assertion.asWriter, Assertion.toVec]
+  rw [toVec_of_isBasis _ _ _ _ _ hpre]
+  show satisfiesWriter de fuel c' dim post (c_eval C (pureOf dim _))
+  rw [hc'.2]
+  exact satisfiesWriter_of_support _ _ _ _ _ _ (outer_conjTranspose _)
+    (writer_proj_support de fuel c' dim post hpost (act c') hc'.1)
+
+/-- ⚠⚠ **THE ANTI-VACUITY WITNESS.**  `hrun`'s first conjunct is an AGREEMENT condition, and an
+    `ensures` whose bands overlap with contradictory bits would make it UNSATISFIABLE — at which
+    point the driver proves nothing and still goes green (`unsatisfiable-hypothesis-passes-every-gate`).
+    This witness shows the condition IS inhabited. -/
+theorem writerCells_agreement_is_satisfiable :
+    ∀ p ∈ writerCells [] 0 default (Writer.ketConst false (Band.one Space.q (SExpr.lit 0))),
+      p.1 < 1 ∧ (fun _ => false : BasisFn) p.1 = p.2 := by
+  have hw : Band.wires [] 0 (default : Ctx) (Band.one Space.q (SExpr.lit 0)) = [0] := by
+    simp [Band.wires, toN, toI, SExpr.evalF]
+  intro p hp
+  simp [writerCells, hw, List.zipIdx] at hp
+  subst hp
+  exact ⟨by omega, rfl⟩
 
 end FormalRV.QParamSpec.CorpusRail

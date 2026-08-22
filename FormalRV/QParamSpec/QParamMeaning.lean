@@ -686,8 +686,13 @@ noncomputable def specTripleTooStrong (b : SpecBlock) (de : DefEnv) (fuel : Nat)
     that promises nothing must not READ as satisfied: `triple_is_vacuous_without_assumes` was the
     compiled proof that the `True` default silently made every shipped lane pass.  The default is
     inverted here, so a missing `ensures` FAILS loudly and the lane must append the line.
-    ⚠ A `ket` that is not a bare writer (Grover's `Σ x . α(x) * …`) also lands in the `False`
-    branch: it is OWED a state-equality form, and pretending otherwise would be the same vacuity. -/
+    ⚠⚠ **THIS LINE USED TO SAY that a `ket` which is not a bare writer "also lands in the `False`
+    branch".  IT IS FALSE OF THE CODE BELOW and has been since the `none` arm was written.**  A
+    non-writer `ket` lands in the STATE-EQUALITY arm (`| none =>`), which is a real obligation, not
+    a refusal.  Corrected 2026-08-22 after a corpus survey read this docstring and reported all
+    thirteen phase/Σ rows as "unprovable by construction" — they are not; they are unproved.
+    ★ The stale-docstring-as-blocker pattern has now cost this tree three separate false verdicts
+    (`e81a87eb` Shor's cost, `bbf37297` Grover ×3).  READ THE CODE. -/
 noncomputable def specTriple (b : SpecBlock) (de : DefEnv) (fuel : Nat) (c : Ctx)
     (dim : Nat) (C : BaseCom dim) : Prop :=
   -- ⚠⚠ **THE BLOCK'S `∀` PREFIX IS PART OF THE CLAIM, AND IT WAS BEING IGNORED.**
