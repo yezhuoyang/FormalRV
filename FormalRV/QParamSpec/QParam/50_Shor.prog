@@ -226,7 +226,7 @@ spec adder:
 
 gadget majChain[q: base + 2*n + 1](n, base):
   for 0 ≤ k < n headfirst:
-    MAJ(q+2*k, q+2*k+1, q+2*k+2)
+    MAJ(base+2*k, base+2*k+1, base+2*k+2)
 spec majChain:
   ∀ u < 2^n . ∀ v < 2^n .
     requires   0 < n  ∧  base + (2 * n) + 1 ≤ dim
@@ -241,9 +241,9 @@ spec majChain:
                  qubits: (2 * n) + 1 }
 
 gadget MAJ[q: a + b + cw + 1](a, b, cw):
-  CX(c, b)
-  CX(c, a)
-  CCX(a, b, c)
+  CX(cw, b)
+  CX(cw, a)
+  CCX(a, b, cw)
 spec MAJ:
   ∀ u < 2 . ∀ v < 2 . ∀ w < 2 .
     requires   a ≠ b  ∧  a ≠ cw  ∧  b ≠ cw
@@ -256,7 +256,7 @@ spec MAJ:
 
 gadget umaChainRev[q: base + 2*n + 1](n, base):
   for n > k ≥ 0:
-    UMA(q+2*k, q+2*k+1, q+2*k+2)
+    UMA(base+2*k, base+2*k+1, base+2*k+2)
 spec umaChainRev:
   ∀ u < 2^n . ∀ v < 2^n .
     requires   0 < n  ∧  base + (2 * n) + 1 ≤ dim
@@ -271,8 +271,8 @@ spec umaChainRev:
                  qubits: (2 * n) + 1 }
 
 gadget UMA[q: a + b + cw + 1](a, b, cw):
-  CCX(a, b, c)
-  CX(c, a)
+  CCX(a, b, cw)
+  CX(cw, a)
   CX(a, b)
 spec UMA:
   ∀ u < 2 . ∀ v < 2 . ∀ w < 2 .
@@ -289,7 +289,7 @@ spec UMA:
 gadget compareConst[q: base + 2*bits + 1](bits, base, N, flag):
   prepConst(bits, q, 2^(bits)-N)
   majChain(bits, q)
-  CX(q+2*bits, flag)
+  CX(base+2*bits, flag)
   majChainInv(bits, q)
   prepConst(bits, q, 2^(bits)-N)
 spec compareConst:
@@ -331,7 +331,7 @@ spec condSub:
 gadget ctrlCompare[q: base + 2*bits + 1](bits, base, cst, ctrl, flag):
   prepMasked(bits, q, 2^(bits)-c, ctrl)
   majChain(bits, q)
-  CX(q+2*bits, flag)
+  CX(base+2*bits, flag)
   majChainInv(bits, q)
   prepMasked(bits, q, 2^(bits)-c, ctrl)
 spec ctrlCompare:
@@ -445,8 +445,8 @@ spec encodeAdapter:
 
 gadget prepMasked[q: base + 2*bits + 1](bits, base, cst, flag):
   for 0 ≤ b < bits:
-    if (c >> b) % 2 = 1:
-      CX(flag, q+2*b+2)
+    if (cst >> b) % 2 = 1:
+      CX(flag, base+2*b+2)
 spec prepMasked:
   ∀ u < 2^bits . ∀ f < 2 .
     requires   (∀ i < bits . flag ≠ base + (2 * i) + 2)
@@ -461,8 +461,8 @@ spec prepMasked:
 
 gadget prepConst[q: base + 2*bits + 1](bits, base, cst):
   for 0 ≤ b < bits:
-    if (c >> b) % 2 = 1:
-      X(q+2*b+2)
+    if (cst >> b) % 2 = 1:
+      X(base+2*b+2)
 spec prepConst:
   ∀ u < 2^bits .
     requires   base + (2 * bits) + 1 ≤ dim
@@ -491,7 +491,7 @@ spec swapAccMult:
 
 gadget majChainInv[q: base + 2*n + 1](n, base):
   for n > k ≥ 0:
-    MAJinv(q+2*k, q+2*k+1, q+2*k+2)
+    MAJinv(base+2*k, base+2*k+1, base+2*k+2)
 spec majChainInv:
   ∀ u < 2^n . ∀ v < 2^n .
     requires   0 < n  ∧  base + (2 * n) + 1 ≤ dim
@@ -506,9 +506,9 @@ spec majChainInv:
                  qubits: (2 * n) + 1 }
 
 gadget MAJinv[q: a + b + cw + 1](a, b, cw):
-  CCX(a, b, c)
-  CX(c, a)
-  CX(c, b)
+  CCX(a, b, cw)
+  CX(cw, a)
+  CX(cw, b)
 spec MAJinv:
   ∀ u < 2 . ∀ v < 2 . ∀ w < 2 .
     requires   a ≠ b  ∧  a ≠ cw  ∧  b ≠ cw
