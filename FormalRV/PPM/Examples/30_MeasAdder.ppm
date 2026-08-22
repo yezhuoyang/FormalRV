@@ -1,3 +1,9 @@
+# ⚠⚠ SUPERSEDED ARTIFACT — OUTPUT, NOT SOURCE.
+# This is ground `PPMProg.render` output at ONE parameter point: the loops are unrolled, the
+# gadgets are inlined, and nothing parses it back. It was produced before Phase L0, when
+# `Circ.toPPMSymN` refused `.call` and a program had to be flattened to descend at all.
+# ⇒ The parametric form is `10_DJ.qppm` beside this file, and the corpus in
+#   FormalRV/QParamSpecPPM/QParamPPM/. Read those; this is kept only as the ground image.
 # MeasAdder, COMPILED TO PPM from Exercise/programs/MeasAdder.prog at n=3.
 # GENERATED - do not edit.
 # Gadgets INLINED (Circ.expand fuel 8): Circ.toPPMSymN refuses `.call`.

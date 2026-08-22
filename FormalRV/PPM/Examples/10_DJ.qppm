@@ -1,0 +1,29 @@
+# DJ AT THE PPM LAYER, PARAMETRIC — the .prog structure with PPM leaves.
+#
+# Compare Exercise/programs/DJ.prog: same `params`, same `program[q:,c:]`, same `for` and `when`.
+# Only the leaves differ. The loop is a LOOP and the gadget is a CALL; neither is inlined, so this
+# file's size is independent of n.
+#
+# ⚠⚠ THIS IS THE READ-OFF PHASE ONLY, AND THAT IS A GRAMMAR LIMIT, NOT AN OVERSIGHT.
+#    DJ's body is H / X / CX. At PPM those become ROTATIONS at symbolic depth (PPMSymN.rot), and
+#    this grammar deliberately does NOT expose a rotation production: a rotation is what the
+#    Circ -> PPM compiler EMITS, and a surface form for it would invite hand-written rotations no
+#    Circ ever produced. So the gate phase of DJ is compiler output, not source, and only the
+#    measurement/correction phase is writable here.
+#
+# ⚠ The flat 10_DJ.ppm beside this file is the OLD artifact: ground `PPMProg.render` output at one
+#   parameter point, 92 statements, loops gone. It is OUTPUT, not source, and is superseded.
+params  n, rec
+
+gadget readOff(i):
+  measure Z[i] -> c[0]
+  when c[0]:
+    frame X[i]
+
+program[q: rec + n, c: n]:
+  for 0 <= i < n:
+    readOff(i) @ id()
+
+spec program:
+  requires  0 < n
+  resource  { meas: n, correct: n, magicT: 0, magicCCZ: 0 }
