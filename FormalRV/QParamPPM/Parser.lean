@@ -95,19 +95,14 @@ NOT expose it: a rotation at symbolic depth is what the `Circ → PPM` compiler 
 human writes at this layer, and a surface production for it would invite hand-written rotations that
 no `Circ` ever produced. -/
 
-/-- Build `PPMSymN.meas`, one factor at a time, sequenced.  A multi-factor product measures as one
-statement at the GROUND layer (`PPMStmt.measure` takes a whole `PauliProduct`); `PPMSymN.meas`
-carries a single wire, so the surface's product form is elaborated by `Circ.toPPMSymN`'s own
-convention and a product here is REFUSED rather than silently split. -/
+/-- **`measure <P> -> c[e]`** — a Pauli-PRODUCT measurement.
+⚠ This used to be REFUSED.  `PPMSymN` had only single-wire `meas`, so the parametric layer could
+not express its own ground layer's principal leaf; `PPMSymN.measP` was added for exactly this. -/
 def measStmt (P : List (PKind × GExpr)) (dst : GExpr) : Except String Body :=
-  match P with
-  | [(_, q)] => .ok (.meas q dst)
-  | _ => .error "a `measure` in this surface takes ONE factor; a product form needs the ground \
-layer's `PPMStmt.measure`, which this AST cannot express — see Ast.lean"
+  if P.isEmpty then .error "`measure` needs at least one Pauli factor" else .ok (.measP P dst)
 
-/-- Frame updates are `PPMStmt`-level; `PPMSymN` has no frame constructor, so the surface refuses
-them rather than encoding them as something else. -/
-def frameStmt (_P : List (PKind × GExpr)) : Except String Body :=
-  .error "`frame` is a GROUND (`PPMStmt`) leaf; `PPMSymN` has no frame constructor — see Ast.lean"
+/-- **`frame <P>`** — a Pauli-frame update.  Classical, zero physical operations. -/
+def frameStmt (P : List (PKind × GExpr)) : Except String Body :=
+  if P.isEmpty then .error "`frame` needs at least one Pauli factor" else .ok (.frameP P)
 
 end FormalRV.QParamPPM.Parser

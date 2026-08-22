@@ -1,0 +1,9 @@
+# A LOOP OF MERGES — loops stay loops. The program's printed size is independent of `n`, which is
+# what makes this layer parametric rather than a specialisation.
+params  n, base
+
+program[q: 2*n, c: n]:
+  for 0 <= i < n:
+    measure Z[base + i] Z[base + n + i] -> c[i]
+    when c[i]:
+      frame X[base + n + i]

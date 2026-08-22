@@ -1,0 +1,126 @@
+/-
+  FormalRV.QParamPPM.File
+  ───────────────────────
+  **THE WHOLE-FILE READER — `.qppm` text to a `QppmFile`.**
+
+  Block structure is by INDENTATION, using the SAME `indentOf` the `.prog` reader uses.
+
+      params  n, rec
+      program[q: rec + n, c: n]:
+        for 0 <= i < n:
+          measure Z[i] -> c[i]
+          when c[i]:
+            frame X[i]
+
+  ⚠ QParamPPM's LEAVES (`measure`/`frame`) over QParam's STRUCTURE (`for`/`@ shift`).  That split
+  is the design: one grammar, different leaves.
+
+  ⚠ No `sorry`, no `native_decide`.  The block reader is `partial`, so no termination obligation
+  arises — the alternative was a fuel parameter that would silently truncate a deep program.
+-/
+import FormalRV.QParamPPM.Parser
+
+namespace FormalRV.QParamPPM.Parser
+
+open FormalRV.Shor.Program.GateLang FormalRV.Descent.CoherentPPM
+open FormalRV.PPM.Prog FormalRV.QParamPPM
+
+/-- `c[e]` → `e`. -/
+def parseSlot (s : String) : Except String GExpr :=
+  let t := s.trim
+  if t.startsWith "c[" && t.endsWith "]" then parseExpr ((t.drop 2).toString.dropRight 1)
+  else .error s!"expected `c[index]` in `{s}`"
+
+/-- `for 0 <= i < n:` → `(var, lo, hi)`. -/
+def parseFor (l : String) : Except String (String × GExpr × GExpr) := do
+  let t := ((l.drop 4).toString.trim).dropRight 1
+  match t.splitOn "<=" with
+  | [lo, rest] =>
+      match rest.splitOn "<" with
+      | [v, hi] => return (v.trim, ← parseExpr lo, ← parseExpr hi)
+      | _ => .error s!"expected `for lo <= v < hi:` in `{l}`"
+  | _ => .error s!"expected `for lo <= v < hi:` in `{l}`"
+
+/-- Right-nested sequencing. -/
+def seqAll : List Body → Body
+  | []      => .nop
+  | [b]     => b
+  | b :: bs => .app b (seqAll bs)
+
+/-- Lines are `(lineNo, indent, text)`.  A block is every line strictly deeper than `ind`. -/
+abbrev Lines := List (Nat × Nat × String)
+
+mutual
+
+/-- Parse one statement, given the lines that follow it (its body, if it has one). -/
+partial def parseStmt (ln ind : Nat) (l : String) (rest : Lines) :
+    Except String (Body × Lines) := do
+  if l.startsWith "measure " then
+    match (l.drop 8).toString.splitOn "->" with
+    | [p, dst] => return (← measStmt (← parsePauli p) (← parseSlot dst), rest)
+    | _ => .error s!"line {ln}: expected `measure <P> -> c[e]`"
+  else if l.startsWith "frame " then
+    return (← frameStmt (← parsePauli (l.drop 6).toString), rest)
+  else if l.startsWith "when " && l.endsWith ":" then
+    let sel ← parseSlot ((l.drop 5).toString.dropRight 1)
+    let (body, rest') ← parseBlock ind rest
+    if body.isEmpty then .error s!"line {ln}: `when` has an empty body"
+    else return (.cond sel (seqAll body), rest')
+  else if l.startsWith "for " && l.endsWith ":" then
+    let (v, lo, hi) ← parseFor l
+    let (body, rest') ← parseBlock ind rest
+    if body.isEmpty then .error s!"line {ln}: `for` has an empty body"
+    else return (.forRange v lo hi (seqAll body), rest')
+  else if l.startsWith "@ shift(" && l.endsWith "):" then
+    let off ← parseExpr ((l.drop 8).toString.dropRight 2)
+    let (body, rest') ← parseBlock ind rest
+    if body.isEmpty then .error s!"line {ln}: `@ shift` has an empty body"
+    else return (.embed off (seqAll body), rest')
+  else .error s!"line {ln}: unknown statement `{l}`"
+
+/-- Every line strictly deeper than `ind`, as a list of statements. -/
+partial def parseBlock (ind : Nat) : Lines → Except String (List Body × Lines)
+  | [] => .ok ([], [])
+  | ls@((ln, i, l) :: rest) =>
+      if i <= ind then .ok ([], ls)
+      else do
+        let (s, rest') ← parseStmt ln i l rest
+        let (more, rest'') ← parseBlock ind rest'
+        .ok (s :: more, rest'')
+
+end
+
+/-- `program[q: e, c: e]:` → the two declared widths. -/
+def parseProgHeader (l : String) : Except String (GExpr × GExpr) := do
+  if !(l.startsWith "program[" && l.endsWith "]:") then
+    .error s!"expected `program[q: …, c: …]:` in `{l}`"
+  else
+    let inner := (l.drop 8).toString.dropRight 2
+    let fields := (inner.splitOn ",").map String.trim
+    let get (k : String) : Except String GExpr :=
+      match fields.find? (fun f => f.startsWith (k ++ ":")) with
+      | some f => parseExpr (f.drop (k.length + 1)).toString
+      | none   => .error s!"`program[…]` is missing `{k}:`"
+    return (← get "q", ← get "c")
+
+/-- **THE PARSE.** -/
+def parseFile (src : String) : Except String QppmFile := do
+  let ls := layout src
+  let mut out : QppmFile := {}
+  let mut i := 0
+  let arr := ls.toArray
+  while h : i < arr.size do
+    let (ln, ind, l) := arr[i]
+    if l.startsWith "params" then
+      out := { out with params := ((l.drop 6).toString.splitOn ",").map String.trim }
+      i := i + 1
+    else if l.startsWith "program[" then
+      let (q, c) ← parseProgHeader l
+      let (body, _) ← parseBlock ind (ls.drop (i + 1))
+      if body.isEmpty then .error s!"line {ln}: `program` has an empty body"
+      out := { out with qubits := q, cwidth := c, prog := seqAll body }
+      i := arr.size
+    else i := i + 1
+  if out.prog matches .nop then .error "no `program[…]:` section" else return out
+
+end FormalRV.QParamPPM.Parser

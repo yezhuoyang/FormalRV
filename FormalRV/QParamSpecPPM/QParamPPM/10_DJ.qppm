@@ -1,0 +1,13 @@
+# DJ, written directly in QParamPPM — the parametric PPM language.
+#
+# One grammar, different leaves: `params` / `program[q:,c:]` / `for lo <= v < hi:` / `when c[k]:`
+# are QParam's spellings unchanged; `measure <P> -> c[e]` and `frame <P>` are PPM's.
+#
+# This is the read-off phase of Deutsch-Jozsa: measure each input wire and correct it.
+params  n, rec
+
+program[q: rec + n, c: n]:
+  for 0 <= i < n:
+    measure Z[i] -> c[i]
+    when c[i]:
+      frame X[i]

@@ -1,0 +1,8 @@
+# A JOINT Z-MEASUREMENT — the leaf the parametric layer could not express until PPMSymN gained
+# `measP`. This is what a lattice-surgery merge IS, and it is one statement, not two.
+params  a, b
+
+program[q: 2, c: 1]:
+  measure Z[a] Z[b] -> c[0]
+  when c[0]:
+    frame X[b]
