@@ -124,6 +124,22 @@ theorem toVec_of_isBasis (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
   rw [denote_singleton_of_isBasis de fuel c w h (fun _ => false)]
   simp
 
+/-- ★★★★★★ **A UNITARY CELL ON A PURE STATE STAYS PURE, AND THE VECTOR IS ALL THAT MOVES.**
+
+`c_eval (Com.embedU U) ρ` is `U ρ Uᴴ`, so on `ρ = v vᴴ` the whole channel step collapses to `U v`.
+That is what lets a gadget proof be about a BASIS ASSIGNMENT rather than about a density matrix:
+combined with `toVec_of_isBasis`, a parsed `assumes` becomes `f_to_vec g`, this turns the channel
+into `uc_eval U * f_to_vec g`, and the gate lemmas (`gate_cx_acts_on_basis` and its siblings) state
+exactly that product.
+
+⚠ Not specific to any gate — `U` is arbitrary, so every basis-writer gadget in the corpus crosses
+this step with the same lemma instead of re-deriving the `ᴴ` bookkeeping. -/
+theorem c_eval_embedU_pure {dim : Nat} (U : BaseUCom dim)
+    (v : Matrix (Fin (2 ^ dim)) (Fin 1) ℂ) :
+    c_eval (Com.embedU U) (v * vᴴ) = (uc_eval U * v) * (uc_eval U * v)ᴴ := by
+  show uc_eval U * (v * vᴴ) * (uc_eval U)ᴴ = _
+  simp [Matrix.conjTranspose_mul, Matrix.mul_assoc]
+
 /-! ## §1b ★★★★ A WRITER DENOTES A **PROJECTOR** — the shape every existing proof already has
 
 ⚠⚠ **THIS IS THE DESIGN DECISION THE WHOLE REFACTOR RESTS ON, SO IT IS ARGUED AND NOT ASSERTED.**
