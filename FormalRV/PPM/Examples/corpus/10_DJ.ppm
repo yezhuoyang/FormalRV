@@ -1,0 +1,109 @@
+# ⚠⚠ OUTPUT, NOT SOURCE — regenerate with scripts/EmitCorpusPPM.lean.
+# 10_DJ.prog compiled to PPM at [(theta, 1), (phaseNum, 1), (phaseDen, 2), (n, 3), (a, 5)].
+# ★ TWO CLASSICAL REGISTERS, both 0-based: `p0, p1, …` are the PPM machine's own measurement
+#   outcomes (three per `H`, from gate teleportation); `c0, c1, …` are THIS ALGORITHM'S
+#   records, written by `c<j> := p<i>`.
+# ★ Gadgets were kept as CALLS in the parametric AST and expanded only at elaboration
+#   (`PPMSymN.eventsIn`), not inlined into the source program.
+# stmts=95  width=40
+# PPM register  p0..  cwidth=57
+# prog register c0..  rwidth=3
+# meas=57  correct=30  magicT=0
+# wf=true  rwf=true
+# refusals=0  callRefusals=0
+
+p0 = Measure Z[0]Z[13];
+p1 = Measure X[13];
+if p0 ^^ p1 == 1 then Z[0] else skip;
+p2 = Measure X[0]Z[14];
+p3 = Measure X[14];
+if p2 ^^ p3 == 1 then X[0] else skip;
+p4 = Measure Z[0]Z[15];
+p5 = Measure X[15];
+if p4 ^^ p5 == 1 then Z[0] else skip;
+p6 = Measure Z[1]Z[16];
+p7 = Measure X[16];
+if p6 ^^ p7 == 1 then Z[1] else skip;
+p8 = Measure X[1]Z[17];
+p9 = Measure X[17];
+if p8 ^^ p9 == 1 then X[1] else skip;
+p10 = Measure Z[1]Z[18];
+p11 = Measure X[18];
+if p10 ^^ p11 == 1 then Z[1] else skip;
+p12 = Measure Z[2]Z[19];
+p13 = Measure X[19];
+if p12 ^^ p13 == 1 then Z[2] else skip;
+p14 = Measure X[2]Z[20];
+p15 = Measure X[20];
+if p14 ^^ p15 == 1 then X[2] else skip;
+p16 = Measure Z[2]Z[21];
+p17 = Measure X[21];
+if p16 ^^ p17 == 1 then Z[2] else skip;
+frame X[3];
+p18 = Measure Z[3]Z[22];
+p19 = Measure X[22];
+if p18 ^^ p19 == 1 then Z[3] else skip;
+p20 = Measure X[3]Z[23];
+p21 = Measure X[23];
+if p20 ^^ p21 == 1 then X[3] else skip;
+p22 = Measure Z[3]Z[24];
+p23 = Measure X[24];
+if p22 ^^ p23 == 1 then Z[3] else skip;
+p24 = Measure Z[0]X[3]Z[25];
+p25 = Measure X[25];
+if p24 ^^ p25 == 1 then Z[0]X[3] else skip;
+p26 = Measure Z[0]Z[26];
+p27 = Measure X[26];
+if p26 ^^ p27 == 1 then Z[0] else skip;
+frame Z[0];
+p28 = Measure X[3]Z[27];
+p29 = Measure X[27];
+if p28 ^^ p29 == 1 then X[3] else skip;
+frame X[3];
+p30 = Measure Z[2]X[3]Z[28];
+p31 = Measure X[28];
+if p30 ^^ p31 == 1 then Z[2]X[3] else skip;
+p32 = Measure Z[2]Z[29];
+p33 = Measure X[29];
+if p32 ^^ p33 == 1 then Z[2] else skip;
+frame Z[2];
+p34 = Measure X[3]Z[30];
+p35 = Measure X[30];
+if p34 ^^ p35 == 1 then X[3] else skip;
+frame X[3];
+p36 = Measure Z[0]Z[31];
+p37 = Measure X[31];
+if p36 ^^ p37 == 1 then Z[0] else skip;
+p38 = Measure X[0]Z[32];
+p39 = Measure X[32];
+if p38 ^^ p39 == 1 then X[0] else skip;
+p40 = Measure Z[0]Z[33];
+p41 = Measure X[33];
+if p40 ^^ p41 == 1 then Z[0] else skip;
+p42 = Measure Z[1]Z[34];
+p43 = Measure X[34];
+if p42 ^^ p43 == 1 then Z[1] else skip;
+p44 = Measure X[1]Z[35];
+p45 = Measure X[35];
+if p44 ^^ p45 == 1 then X[1] else skip;
+p46 = Measure Z[1]Z[36];
+p47 = Measure X[36];
+if p46 ^^ p47 == 1 then Z[1] else skip;
+p48 = Measure Z[2]Z[37];
+p49 = Measure X[37];
+if p48 ^^ p49 == 1 then Z[2] else skip;
+p50 = Measure X[2]Z[38];
+p51 = Measure X[38];
+if p50 ^^ p51 == 1 then X[2] else skip;
+p52 = Measure Z[2]Z[39];
+p53 = Measure X[39];
+if p52 ^^ p53 == 1 then Z[2] else skip;
+p54 = Measure Z[0];
+c0 := p54;
+if p54 == 1 then X[0] else skip;
+p55 = Measure Z[1];
+c1 := p55;
+if p55 == 1 then X[1] else skip;
+p56 = Measure Z[2];
+c2 := p56;
+if p56 == 1 then X[2] else skip
