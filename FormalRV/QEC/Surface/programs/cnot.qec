@@ -1,0 +1,23 @@
+# ─────────────────────────────────────────────────────────────────────────────────────────
+# A LOGICAL CNOT BY LATTICE SURGERY — the smallest honest .qec program.
+#
+# QEC layer: qubit indices are VIRTUAL (unplaced, unbounded); the resource is PHYSICAL.
+# Code blocks are STATIC — nothing is allocated. Ancilla and syndrome qubits are an unbounded
+# free supply and are never declared; they are counted, not requested.
+#
+# Every address is family[block][logical]. The logical index is written even though a surface
+# patch has k = 1: on an LP code one block carries many logical qubits, and which one you pick
+# changes the surgery cost by up to 3x (proved: lp39_surgery_cost_is_logical_index_dependent).
+# ─────────────────────────────────────────────────────────────────────────────────────────
+
+codes:
+  P : 3 x rotatedSurface(3)
+
+# Horsman et al.'s CNOT: control P[0][0], target P[2][0], ancilla patch P[1][0].
+#   M_{Zc Za} ; M_{Xa Xt} ; M_{Za} ; two Pauli-frame corrections
+program:
+  merge Z[P[0][0]] Z[P[1][0]] -> c[0]
+  merge X[P[1][0]] X[P[2][0]] -> c[1]
+  merge Z[P[1][0]] -> c[2]
+  when c[0]: frameUpd X[P[2][0]]
+  when c[1]: frameUpd Z[P[0][0]]
