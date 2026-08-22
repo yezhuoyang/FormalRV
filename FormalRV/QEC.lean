@@ -114,6 +114,8 @@ import FormalRV.QEC.Surface.StatementsPins
 import FormalRV.QEC.Surface.Parser
 import FormalRV.QEC.Surface.FromQec
 import FormalRV.QEC.Surface.FromQecPins
+import FormalRV.QEC.Surface.ExampleCorpus
+import FormalRV.QEC.Surface.Examples
 import FormalRV.QEC.Circuit.CircuitSemantics
 import FormalRV.QEC.Time.LogicalCycle
 import FormalRV.QEC.LatticeSurgery.XSurgeryBuilder

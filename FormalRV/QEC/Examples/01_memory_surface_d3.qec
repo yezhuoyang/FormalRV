@@ -1,0 +1,17 @@
+# 01 — THE SIMPLEST QEC PROGRAM: a code memory. No surgery at all.
+#
+# One distance-3 surface patch, holding a logical qubit and doing nothing but syndrome
+# extraction. This is the cost that is easiest to forget and never zero.
+#
+#   rotatedSurface(3):  9 data qubits, 8 stabilizer checks, 8 syndrome ancillas
+#   phys = 9 + 8 = 17 physical qubits;  24 CNOTs per round (sum of stabilizer weights [2,4,4,2]x2)
+#   3 rounds x 8 checks = 24 classical bits of syndrome.
+
+codes:
+  M : 1 x rotatedSurface(3)
+
+program:
+  merge Z[M[0][0]]
+  extract rounds=3 -> c[0,24)
+  split
+  decode rounds=3 c[0,24)

@@ -1,0 +1,16 @@
+# 02 — THE SAME PROGRAM AT A DIFFERENT DISTANCE. Only `d` changed.
+#
+#   rotatedSurface(5): 25 data, 24 checks, phys = 49, cx = 80/round   (vs 17 and 24 at d=3)
+#   5 rounds x 24 checks = 120 syndrome bits   (vs 24)
+#
+# ★ Read against 01: the syndrome register grows as d^2, not as d. A classical register sized
+#   for d=3 and reused at d=5 would silently truncate 96 bits of syndrome.
+
+codes:
+  M : 1 x rotatedSurface(5)
+
+program:
+  merge Z[M[0][0]]
+  extract rounds=5 -> c[0,120)
+  split
+  decode rounds=5 c[0,120)

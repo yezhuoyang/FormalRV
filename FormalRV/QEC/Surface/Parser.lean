@@ -36,6 +36,7 @@
   before believing any result, green or red.
 -/
 import FormalRV.QEC.Surface.Statements
+import FormalRV.QEC.Codes.LiftedProduct.LPSurgeryCostModel
 import FormalRV.QParamSpec.Core.SourceLoad
 
 namespace FormalRV.QEC.Surface.Parser
@@ -68,6 +69,10 @@ silently-substituted code would make every resource number wrong while the file 
 def codeOfName (nm : String) (arg : Nat) : Option (CSSCode × Nat) :=
   if nm == "rotatedSurface" then some (Codes.Surface.rotatedSurface arg, 1)
   else if nm == "steane" then some (steaneCSS, 1)
+  -- ★ A MULTI-LOGICAL BLOCK.  `lp39` is [[39,7,·]]: SEVEN logical qubits in ONE block, whose
+  -- X-weights are [6,4,4,4,6,4,10].  It is in the registry precisely so the corpus can exercise
+  -- "which logical qubit in which block" — the case a k=1 code cannot show.
+  else if nm == "lp39" then some (Codes.LP.CostModel.lp39, 7)
   else none
 
 /-- Parse `rotatedSurface(3)` / `steane`. -/

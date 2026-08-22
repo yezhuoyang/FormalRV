@@ -1,0 +1,17 @@
+# 03 — THE SAME PROGRAM ON A DIFFERENT CODE. Same distance as 01, different structure.
+#
+#   steane [[7,1,3]]: 7 data, 6 checks, phys = 13, cx = 24/round
+#
+# ★ Read against 01: BOTH are distance 3 and BOTH cost 24 CNOTs per round — but Steane's six
+#   checks are all weight 4 while the surface's eight are weight 2 and 4. The agreement is a
+#   coincidence of this pair, not a law. 04 is where the two diverge.
+#   3 rounds x 6 checks = 18 syndrome bits.
+
+codes:
+  M : 1 x steane
+
+program:
+  merge Z[M[0][0]]
+  extract rounds=3 -> c[0,18)
+  split
+  decode rounds=3 c[0,18)

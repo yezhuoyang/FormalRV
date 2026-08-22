@@ -1,0 +1,20 @@
+# 04 — A MULTI-LOGICAL BLOCK. ONE code block carrying SEVEN logical qubits.
+#
+#   lp39 [[39,7,.]]: 39 data, 36 checks, phys = 75.
+#
+# ★★ THIS IS THE CASE A k=1 CODE CANNOT SHOW. The seven logical qubits of this ONE block have
+#    X-operator weights [6,4,4,4,6,4,10]. Which one you address changes the surgery cost by 3x,
+#    with the code and the distance held fixed — which is why every address in this language
+#    writes the logical index even when there is only one to choose.
+#    (Proved: ResourceModelPins.lp39_surgery_cost_is_logical_index_dependent.)
+#
+#   Memory itself is indifferent: 3 rounds x 36 checks = 108 syndrome bits regardless.
+
+codes:
+  M : 1 x lp39
+
+program:
+  merge Z[M[0][0]]
+  extract rounds=3 -> c[0,108)
+  split
+  decode rounds=3 c[0,108)

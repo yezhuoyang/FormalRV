@@ -1,0 +1,23 @@
+# 08 — ⚠ A CROSS-CODE MERGE: a surface patch joined to a Steane block.
+#
+#   P[0][0] : rotatedSurface(3), X-weight 3
+#   S[0][0] : steane,            X-weight 3
+#
+# ⚠⚠ THIS EXAMPLE IS KNOWINGLY UNDER-COUNTED, and it is here to make that visible.
+#    A joint measurement across two DIFFERENT code families needs two independent ancilla
+#    systems PLUS a bridge system B with its own gauge checks (arXiv:2407.18393 §jointmeasurement:
+#    "connect them through a bridge system B"). The bridge is NOT yet modelled, so the weight
+#    below prices the operator only. Do not quote a total from this file.
+#
+# ⚠ The syndrome width is taken from the FIRST operand's code (surface, 8 checks). For a genuine
+#   cross-code seam the merged code's check count is what matters, and it is neither of these.
+
+codes:
+  P : 1 x rotatedSurface(3)
+  S : 1 x steane
+
+program:
+  merge Z[P[0][0]] Z[S[0][0]]
+  extract rounds=3 -> c[0,24)
+  split
+  decode rounds=3 c[0,24)

@@ -1,0 +1,17 @@
+# 06 — THE SAME MERGE, CHEAPER OPERANDS. Read directly against 05.
+#
+#   M[0][1] and M[0][2] both have X-weight 4, so the joint operator has weight 8
+#   -> 7 ancilla data qubits, against 13 in 05.
+#
+# ★ Nothing changed but the two indices. A resource model parameterised by (code, distance)
+#   reports the SAME number for 05 and 06 — and the shipped `surgeryPhysQubits` does exactly
+#   that, returning 78 for both (proved: LPSurgeryCostModel.T5e_lp39_identical_footprints).
+
+codes:
+  M : 1 x lp39
+
+program:
+  merge Z[M[0][1]] Z[M[0][2]]
+  extract rounds=3 -> c[0,108)
+  split
+  decode rounds=3 c[0,108)
