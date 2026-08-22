@@ -22,6 +22,7 @@
 -/
 import FormalRV.QParamSpec.QParamFromProg
 import FormalRV.QParamSpec.FromProg
+import FormalRV.QParamSpec.QParamMeaning
 
 namespace FormalRV.QParamSpec.CorpusPrimer
 
@@ -56,5 +57,43 @@ Edit the `.prog` and this line moves. -/
 theorem probe_body :
     (primerGadgets.find? (fun d => d.name == "probe")).map GadgetDef.body
       = some (Circ.CX (.lit 0) (.lit 1)) := rfl
+
+/-! ### §3b THE SPEC SIDE, PINNED THE SAME WAY
+
+Each of these is `rfl` against the `qparmspec_def` constant, so it states what the FILE says.  They
+are the shape the proof of `probe` has to hit, fixed before the proof is attempted — a proof written
+against a remembered shape is a proof of the wrong thing. -/
+
+/-- `probe` opens with `∀ u < 2 . ∀ v < 2 .`, and BOTH binders are carried.
+
+⚠ This is the fact that was silently false until 2026-08-22: `specTriple` ignored `binders`, so the
+block MEANT only its `u = v = 0` instance.  60 of the corpus's 75 blocks open with a binder. -/
+theorem probe_binders :
+    probeReq.binders = [("u", some (.lit 2)), ("v", some (.lit 2))] := rfl
+
+/-- The precondition is `1 < dim` — the only thing the cell needs. -/
+theorem probe_requires :
+    probeReq.requires = SProp'.cmp .lt (.lit 1) (.var "dim") := rfl
+
+/-- ★★★ **`assumes` IS `|u⟩_q[0] ⊗ |v⟩_q[1]`** — a TENSOR of two single-wire `ketE` writers. -/
+theorem probe_assumes :
+    probeReq.assumes
+      = some { ket := .w (.tensor (.ketE (.var "u") (.one .q (.lit 0)))
+                                  (.ketE (.var "v") (.one .q (.lit 1)))) } := rfl
+
+/-- ★★★ **`ensures` IS `|u⟩_q[0] ⊗ |u ⊕ v⟩_q[1]`** — the CNOT's basis action, as the file writes it.
+
+★ It is a bare WRITER, so `specTriple` takes the `satisfiesWriter` branch: the obligation is that
+the output state is STABILISED by this band's projector, and `satisfiesWriter_of_support` reduces
+that to one-sided support plus Hermiticity. -/
+theorem probe_ensures :
+    probeReq.ensures
+      = some { ket := .w (.tensor (.ketE (.var "u") (.one .q (.lit 0)))
+                                  (.ketE (.xor (.var "u") (.var "v")) (.one .q (.lit 1)))) } := rfl
+
+/-- …and therefore the `ensures` really is a writer, so the branch above is the one that fires. -/
+theorem probe_ensures_is_a_writer :
+    (probeReq.ensures.bind FormalRV.QParamSpec.QParamSpec.Meaning.Assertion.asWriter).isSome = true :=
+  rfl
 
 end FormalRV.QParamSpec.CorpusPrimer
