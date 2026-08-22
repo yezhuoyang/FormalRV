@@ -116,10 +116,29 @@ def parseFile (src : String) : Except String QppmFile := do
       i := i + 1
     else if l.startsWith "program[" then
       let (q, c) ← parseProgHeader l
+      let after := (ls.drop (i + 1)).dropWhile (fun (_, j, _) => j > ind)
       let (body, _) ← parseBlock ind (ls.drop (i + 1))
       if body.isEmpty then .error s!"line {ln}: `program` has an empty body"
       out := { out with qubits := q, cwidth := c, prog := seqAll body }
-      i := arr.size
+      -- ⚠ advance past the program BODY only, not to end-of-file: a `spec` block follows it, and
+      -- jumping to `arr.size` silently dropped every spec in the corpus.
+      i := arr.size - after.length
+    else if l.startsWith "spec " && l.endsWith ":" then
+      -- ★ The spec block is captured as TEXT here and interpreted by QParamSpecPPM.  The program
+      -- reader must not know what a `resource` key MEANS -- that is the spec language's job, and
+      -- splitting them is what lets one spec reader serve more than one program surface.
+      let body := (ls.drop (i + 1)).takeWhile (fun (_, j, _) => j > ind)
+      for (_, _, sl) in body do
+        if sl.startsWith "requires " then
+          out := { out with requires? := some (sl.drop 9).toString.trim }
+        else if sl.startsWith "resource " then
+          let inner := ((sl.drop 9).toString.trim).dropRight 1 |>.drop 1
+          let kvs := ((inner.toString.splitOn ",").map String.trim).filterMap (fun kv =>
+            match kv.splitOn ":" with
+            | [k, v] => some (k.trim, v.trim)
+            | _ => none)
+          out := { out with resource? := some kvs }
+      i := i + 1 + body.length
     else i := i + 1
   if out.prog matches .nop then .error "no `program[…]:` section" else return out
 

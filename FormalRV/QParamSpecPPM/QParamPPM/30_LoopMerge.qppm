@@ -7,3 +7,13 @@ program[q: 2*n, c: n]:
     measure Z[base + i] Z[base + n + i] -> c[i]
     when c[i]:
       frame X[base + n + i]
+
+# The loop is n-parametric, so the resource line is too: one merge and one correction per trip.
+spec program:
+  requires  0 < n
+  resource  { meas: n, correct: n, magicT: 0, magicCCZ: 0 }
+
+# The loop is n-parametric, so the resource line is too: one merge and one correction per trip.
+spec program:
+  requires  0 < n
+  resource  { meas: n, correct: n, magicT: 0, magicCCZ: 0 }

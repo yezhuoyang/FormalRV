@@ -6,3 +6,11 @@ program[q: 2, c: 1]:
   measure Z[a] Z[b] -> c[0]
   when c[0]:
     frame X[b]
+
+spec program:
+  requires  a < b
+  resource  { meas: 1, correct: 1, magicT: 0, magicCCZ: 0, stmts: 2 }
+
+spec program:
+  requires  a < b
+  resource  { meas: 1, correct: 1, magicT: 0, magicCCZ: 0, stmts: 2 }
