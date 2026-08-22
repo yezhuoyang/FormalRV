@@ -1,20 +1,18 @@
-# 04 — A MULTI-LOGICAL BLOCK. ONE code block carrying SEVEN logical qubits.
+# 04 — A MULTI-LOGICAL BLOCK IN MEMORY. ONE block carrying SEVEN logical qubits.
 #
-#   lp39 [[39,7,.]]: 39 data, 36 checks, phys = 75.
+#   lp39[[39,7,?]]: 39 data, 36 checks -> 75 physical qubits
+#   3 rounds x 36 checks = 108 syndrome bits
 #
-# ★★ THIS IS THE CASE A k=1 CODE CANNOT SHOW. The seven logical qubits of this ONE block have
-#    X-operator weights [6,4,4,4,6,4,10]. Which one you address changes the surgery cost by 3x,
-#    with the code and the distance held fixed — which is why every address in this language
-#    writes the logical index even when there is only one to choose.
-#    (Proved: ResourceModelPins.lp39_surgery_cost_is_logical_index_dependent.)
+# ⚠ The distance is written `?` because it is not established in this tree — lp39's own header
+#   writes [[39, 7, .]]. The parser CHECKS n and k against the construction; it does not check d,
+#   because computing a code distance is a minimum-weight search.
 #
-#   Memory itself is indifferent: 3 rounds x 36 checks = 108 syndrome bits regardless.
+# ★ Memory is indifferent to WHICH logical qubit you hold: extraction covers all 36 checks either
+#   way. 05 and 06 are where the logical index starts to matter.
 
 codes:
-  M : 1 x lp39
+  M : 1 x lp39[[39,7,?]]
 
 program:
-  merge Z[M[0][0]]
-  extract rounds=3 -> c[0,108)
-  split
+  extract M[0][0] rounds=3 -> c[0,108)
   decode rounds=3 c[0,108)

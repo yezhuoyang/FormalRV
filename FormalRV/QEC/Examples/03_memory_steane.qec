@@ -1,17 +1,15 @@
-# 03 — THE SAME PROGRAM ON A DIFFERENT CODE. Same distance as 01, different structure.
+# 03 — THE SAME MEMORY ON A DIFFERENT CODE, at the same distance as 01.
 #
-#   steane [[7,1,3]]: 7 data, 6 checks, phys = 13, cx = 24/round
+#   steane[[7,1,3]]: 7 data, 6 checks -> 13 physical qubits, 24 CNOTs/round
+#   3 rounds x 6 checks = 18 syndrome bits
 #
-# ★ Read against 01: BOTH are distance 3 and BOTH cost 24 CNOTs per round — but Steane's six
+# ★ Read against 01: both are distance 3 and both cost 24 CNOTs per round — but Steane's six
 #   checks are all weight 4 while the surface's eight are weight 2 and 4. The agreement is a
-#   coincidence of this pair, not a law. 04 is where the two diverge.
-#   3 rounds x 6 checks = 18 syndrome bits.
+#   coincidence of this pair, not a law; 04 and `bb18` are where the two diverge.
 
 codes:
-  M : 1 x steane
+  M : 1 x steane[[7,1,3]]
 
 program:
-  merge Z[M[0][0]]
-  extract rounds=3 -> c[0,18)
-  split
+  extract M[0][0] rounds=3 -> c[0,18)
   decode rounds=3 c[0,18)

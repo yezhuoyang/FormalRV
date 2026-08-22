@@ -7,7 +7,7 @@
 
   | file | changes | shows |
   |---|---|---|
-  | `01_memory_surface_d3` | — | the simplest QEC program: memory, extraction only |
+  | `01_memory_surface_d3` | — | the simplest QEC program: memory, NO merge, extraction only |
   | `02_memory_surface_d5` | the DISTANCE | syndrome register grows as `d²`, not `d` |
   | `03_memory_steane` | the CODE | same distance, different stabilizer structure |
   | `04_memory_lp39` | `k = 7` | ONE block, SEVEN logical qubits |
@@ -41,16 +41,20 @@ qec_def merge_cheap     from "FormalRV/QEC/Examples/06_merge_cheap_logicals_one_
 qec_def merge_two_blks  from "FormalRV/QEC/Examples/07_merge_two_blocks.qec"
 qec_def merge_crosscode from "FormalRV/QEC/Examples/08_merge_cross_code.qec"
 
-/-! ## §1. Every memory example is one seam: merge, extract, split, decode. -/
+/-! ## §1. ★ EVERY MEMORY EXAMPLE HAS NO MERGE AT ALL.
 
-theorem mem_d3_is_four_statements : mem_surface_d3.length = 4 := rfl
-theorem mem_d5_is_four_statements : mem_surface_d5.length = 4 := rfl
-theorem mem_steane_is_four_statements : mem_steane.length = 4 := rfl
-theorem mem_lp39_is_four_statements : mem_lp39.length = 4 := rfl
+Two statements: `extract` then `decode`.  A memory joins nothing to anything, so there is no seam
+to open — and the parser now REFUSES a one-operand `merge`, which is what an earlier draft of
+these files wrongly used to satisfy a parser that needed a preceding merge. -/
+
+theorem mem_d3_is_two_statements : mem_surface_d3.length = 2 := rfl
+theorem mem_d5_is_two_statements : mem_surface_d5.length = 2 := rfl
+theorem mem_steane_is_two_statements : mem_steane.length = 2 := rfl
+theorem mem_lp39_is_two_statements : mem_lp39.length = 2 := rfl
 
 /-- The extraction round count is the one thing that differs between 01 and 02. -/
-theorem d3_extracts_3_rounds : mem_surface_d3[1]? = some (KStmt.extract (.lit 3)) := rfl
-theorem d5_extracts_5_rounds : mem_surface_d5[1]? = some (KStmt.extract (.lit 5)) := rfl
+theorem d3_extracts_3_rounds : mem_surface_d3[0]? = some (KStmt.extract (.lit 3)) := rfl
+theorem d5_extracts_5_rounds : mem_surface_d5[0]? = some (KStmt.extract (.lit 5)) := rfl
 
 /-! ## §2. ★★ 05 vs 06 — the same program shape, different logical indices.
 
@@ -84,5 +88,52 @@ theorem crosscode_merge_spans_two_patches :
 theorem two_block_merge_shape :
     merge_two_blks[0]?
       = some (KStmt.mergeOp [⟨.lit 0, .lit 0, PKind.z⟩, ⟨.lit 1, .lit 0, PKind.z⟩]) := rfl
+
+/-! ## §5. ★★ THE GRAMMAR REFUSES THE SLOPPY FORMS.
+
+Each refusal has an accepted sibling, so none is a parser that rejects everything. -/
+
+-- ⚠ A one-operand `merge` is not a surgery: there is nothing to join to.
+#guard (Parser.parseFile "codes:
+  M : 1 x lp39[[39,7,?]]
+program:
+  merge Z[M[0][0]]
+").isOk == false
+-- the two-operand sibling IS accepted
+#guard (Parser.parseFile "codes:
+  M : 1 x lp39[[39,7,?]]
+program:
+  merge Z[M[0][1]] Z[M[0][2]]
+").isOk == true
+-- ⚠ `[[n,k,d]]` is CHECKED against the construction: wrong n
+#guard (Parser.parseFile "codes:
+  M : 1 x rotatedSurface[[10,1,3]]
+program:
+  extract M[0][0] rounds=3 -> c[0,24)
+").isOk == false
+-- ⚠ wrong k
+#guard (Parser.parseFile "codes:
+  M : 1 x lp39[[39,6,?]]
+program:
+  extract M[0][0] rounds=3 -> c[0,108)
+").isOk == false
+-- the correct parameters are accepted
+#guard (Parser.parseFile "codes:
+  M : 1 x rotatedSurface[[9,1,3]]
+program:
+  extract M[0][0] rounds=3 -> c[0,24)
+").isOk == true
+-- ⚠ `split` closes a seam, so one must be open
+#guard (Parser.parseFile "codes:
+  M : 1 x rotatedSurface[[9,1,3]]
+program:
+  split
+").isOk == false
+-- ⚠ `extract` must name WHICH patch it extracts
+#guard (Parser.parseFile "codes:
+  M : 1 x rotatedSurface[[9,1,3]]
+program:
+  extract rounds=3 -> c[0,24)
+").isOk == false
 
 end FormalRV.QEC.Surface

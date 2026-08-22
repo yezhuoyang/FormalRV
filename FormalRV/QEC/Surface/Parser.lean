@@ -37,6 +37,7 @@
 -/
 import FormalRV.QEC.Surface.Statements
 import FormalRV.QEC.Codes.LiftedProduct.LPSurgeryCostModel
+import FormalRV.QEC.CodeDimension
 import FormalRV.QParamSpec.Core.SourceLoad
 
 namespace FormalRV.QEC.Surface.Parser
@@ -65,33 +66,53 @@ def unbracket (s : String) : String :=
 ⚠ The registry is CLOSED.  An unknown construction is a parse ERROR, never a default code: a
 silently-substituted code would make every resource number wrong while the file still parsed. -/
 
-/-- Resolve a construction name to its `CSSCode` and logical-qubit count `k`. -/
-def codeOfName (nm : String) (arg : Nat) : Option (CSSCode × Nat) :=
-  if nm == "rotatedSurface" then some (Codes.Surface.rotatedSurface arg, 1)
-  else if nm == "steane" then some (steaneCSS, 1)
-  -- ★ A MULTI-LOGICAL BLOCK.  `lp39` is [[39,7,·]]: SEVEN logical qubits in ONE block, whose
-  -- X-weights are [6,4,4,4,6,4,10].  It is in the registry precisely so the corpus can exercise
-  -- "which logical qubit in which block" — the case a k=1 code cannot show.
-  else if nm == "lp39" then some (Codes.LP.CostModel.lp39, 7)
+/-- Build the code named by a construction and a distance. -/
+def codeOfName (nm : String) (d : Nat) : Option CSSCode :=
+  if nm == "rotatedSurface" then some (Codes.Surface.rotatedSurface d)
+  else if nm == "steane" then some steaneCSS
+  else if nm == "lp39" then some Codes.LP.CostModel.lp39
   else none
 
-/-- Parse `rotatedSurface(3)` / `steane`. -/
-def parseCode (s : String) : Option (CSSCode × Nat) :=
-  match s.splitOn "(" with
-  | [nm]       => codeOfName nm.trim 0
-  | [nm, rest] => (rest.trim.dropRight 1).toNat?.bind (codeOfName nm.trim)
-  | _          => none
+/-- **`NAME[[n,k,d]]` — THE STANDARD CODE-PARAMETER NOTATION, AND IT IS CHECKED.**
 
-/-- Parse one `codes:` line, e.g. `P : 2 x rotatedSurface(3)`. -/
+The declared `n` and `k` are verified against the constructed code: `n` against `CSSCode.n`, `k`
+against `CodeDimension.derivedK` (`n − rank hx − rank hz`).  A file that misstates either is
+REFUSED, so `[[n,k,d]]` is a claim the parser holds you to rather than a comment.
+
+⚠ **`d` IS NOT CHECKED.**  Computing a code distance is a minimum-weight search, far beyond what a
+parser may do; for `rotatedSurface` it is the CONSTRUCTOR argument so it is true by construction,
+but for `steane` and `lp39` it is taken on trust.  Write `?` where the distance is not established
+— `lp39` is `[[39,7,?]]` in this tree, whose own header writes `[[39, 7, ·]]`. -/
+def parseCode (s : String) : Except String (CSSCode × Nat) :=
+  match s.trim.splitOn "[[" with
+  | [nm, rest] =>
+      let inner := (rest.trim.dropRight 2)
+      match inner.splitOn "," with
+      | [nS, kS, dS] =>
+          match nS.trim.toNat?, kS.trim.toNat? with
+          | some n, some k =>
+              let d := (dS.trim.toNat?).getD 0     -- `?` ⇒ 0, unused except by rotatedSurface
+              match codeOfName nm.trim d with
+              | none => .error s!"unknown code construction `{nm.trim}` — the registry is closed"
+              | some c =>
+                  if c.n != n then
+                    .error s!"declared [[{n},…]] but `{nm.trim}` has n = {c.n}"
+                  else if FormalRV.QEC.derivedK c != k then
+                    .error s!"declared [[…,{k},…]] but `{nm.trim}` has k = {FormalRV.QEC.derivedK c}"
+                  else .ok (c, k)
+          | _, _ => .error s!"expected [[n,k,d]] with numeric n and k in `{s}`"
+      | _ => .error s!"expected [[n,k,d]] in `{s}`"
+  | _ => .error s!"expected standard notation `name[[n,k,d]]` in `{s}`"
+
+/-- Parse one `codes:` line, e.g. `P : 2 x rotatedSurface[[9,1,3]]`. -/
 def parseFamily (l : String) : Except String BlockFamily :=
   match l.splitOn ":" with
   | [nm, rhs] =>
       match rhs.trim.splitOn "x" with
       | [cnt, code] =>
-          match cnt.trim.toNat?, parseCode code.trim with
-          | some c, some (cd, k) => .ok ⟨nm.trim, c, cd, k⟩
-          | none, _ => .error s!"bad count in `{l}`"
-          | _, none => .error s!"unknown code construction in `{l}` — the registry is closed"
+          match cnt.trim.toNat? with
+          | none => .error s!"bad count in `{l}`"
+          | some c => (parseCode code.trim).map (fun (cd, k) => ⟨nm.trim, c, cd, k⟩)
       | _ => .error s!"expected `count x construction` in `{l}`"
   | _ => .error s!"expected `name : count x construction` in `{l}`"
 
@@ -173,7 +194,7 @@ def parseFile (src : String) : Except String (QecDecl × List KStmt × List CRan
   let mut stmts : List KStmt := []
   let mut rngs : List CRange := []
   let mut sect : String := ""
-  let mut seamChecks : Option Nat := none   -- checks/round of the code the open seam is on
+  let mut seamOpen : Bool := false          -- is a merge currently open?
   let mut lastExtract : Option CRange := none
   for (n, l) in ls do
     let fail (e : String) : Except String Unit := throw s!"line {n}: {e}"
@@ -188,23 +209,40 @@ def parseFile (src : String) : Except String (QecDecl × List KStmt × List CRan
       if l.startsWith "merge " then
         match parseFactors (l.drop 6).toString >>= commonAxis with
         | some (ax, as) =>
-            match mergeAt D ax as, as.head? >>= (fun a => QecDecl.codeOf D a) with
-            | some st, some cd => stmts := stmts ++ [st]; seamChecks := some (checkCount cd)
-            | _, _ => fail "address out of range"
+            -- ⚠ A MERGE JOINS TWO OR MORE LOGICAL QUBITS.  `merge Z[M[0][0]]` is not a surgery —
+            -- there is nothing to join to, and no seam is opened.  Refused, not silently accepted.
+            if as.length < 2 then
+              fail s!"`merge` needs TWO OR MORE logical qubits; got {as.length}. A single-operand merge opens no seam — for idle memory use `extract` alone"
+            else match mergeAt D ax as with
+              | some st => stmts := stmts ++ [st]; seamOpen := true
+              | none    => fail "address out of range"
         | none => fail "bad or mixed-axis factor list"
       else if l.startsWith "extract " then
+        -- `extract <addr> rounds=r -> c[lo,hi)` — WHICH patch is being extracted is explicit.
+        -- ★ Extraction is per-PATCH: the address selects the block, and the syndrome covers ALL of
+        --   that block's checks.  Idle patches extract too, which is why this needs no open seam.
         match (l.drop 8).toString.splitOn "->" with
-        | [r, rng] =>
-            match parseRounds r, parseCRange rng, seamChecks with
-            | some rr, some cr, some ck =>
-                if cr.hi - cr.lo != rr * ck then
-                  fail s!"syndrome range c[{cr.lo},{cr.hi}) holds {cr.hi - cr.lo} bits but {rr} rounds x {ck} checks needs {rr * ck}"
-                else
-                  stmts := stmts ++ [extractK rr]; rngs := rngs ++ [cr]; lastExtract := some cr
-            | _, _, none => fail "`extract` before any `merge` — no seam is open"
-            | _, _, _ => fail "expected `extract rounds=n -> c[lo,hi)`"
-        | _ => fail "expected `extract rounds=n -> c[lo,hi)`"
-      else if l == "split" then stmts := stmts ++ [splitK]
+        | [lhs, rng] =>
+            match (lhs.trim.splitOn " ").filter (fun x => !x.trim.isEmpty) with
+            | [tgt, r] =>
+                match parseAddr tgt, parseRounds r, parseCRange rng with
+                | some a, some rr, some cr =>
+                    match QecDecl.codeOf D a with
+                    | none => fail s!"`extract` names an address in no declared family"
+                    | some cd =>
+                        if !(QecDecl.addrOK D a) then fail "extract address out of range"
+                        else if cr.hi - cr.lo != rr * checkCount cd then
+                          fail s!"syndrome range c[{cr.lo},{cr.hi}) holds {cr.hi - cr.lo} bits but {rr} rounds x {checkCount cd} checks needs {rr * checkCount cd}"
+                        else
+                          stmts := stmts ++ [extractK rr]; rngs := rngs ++ [cr]
+                          lastExtract := some cr
+                | _, _, _ => fail "expected `extract addr rounds=n -> c[lo,hi)`"
+            | _ => fail "expected `extract addr rounds=n -> c[lo,hi)`"
+        | _ => fail "expected `extract addr rounds=n -> c[lo,hi)`"
+      else if l == "split" then
+        -- ⚠ `split` CLOSES a seam, so there must be one open.
+        if !seamOpen then fail "`split` with no open seam — a `merge` must precede it"
+        else stmts := stmts ++ [splitK]; seamOpen := false
       else if l.startsWith "decode " then
         let parts := ((l.drop 7).toString.splitOn " ").filter (fun x => !x.trim.isEmpty)
         match parts with

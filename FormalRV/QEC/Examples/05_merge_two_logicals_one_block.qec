@@ -1,20 +1,18 @@
 # 05 — ★★ A MERGE BETWEEN TWO LOGICAL QUBITS INSIDE THE SAME BLOCK.
 #
-# Both operands live in lp39 block 0. No second patch, no second code — only the logical index
-# differs, and that is the whole point.
+# Two operands, as a merge requires. Both live in lp39 block 0 — no second patch, no second code.
+# Only the logical index differs from 06, and that is the whole point.
 #
-#   M[0][1] has X-weight 4  -> chain ancillas w-1 = 3
-#   M[0][6] has X-weight 10 -> chain ancillas w-1 = 9
+#   M[0][1] has X-weight 4, M[0][6] has X-weight 10
 #   the joint operator Z[M[0][1]] Z[M[0][6]] has weight 4 + 10 = 14 -> 13 ancilla data qubits
 #
-# Compare 06, which merges the two CHEAP logical qubits of the same block for weight 8.
-# Same file, same code, same distance, same block: 13 ancillas vs 7.
+# Compare 06: same block, cheap operands, weight 8 -> 7 ancillas. Nearly half.
 
 codes:
-  M : 1 x lp39
+  M : 1 x lp39[[39,7,?]]
 
 program:
   merge Z[M[0][1]] Z[M[0][6]]
-  extract rounds=3 -> c[0,108)
+  extract M[0][1] rounds=3 -> c[0,108)
   split
   decode rounds=3 c[0,108)

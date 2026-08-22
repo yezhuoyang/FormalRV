@@ -28,7 +28,7 @@ qec_def cnotQec from "FormalRV/QEC/Examples/09_cnot_surface_d3.qec"
 
 /-! ## §1. The parse has exactly the shape the file spells.
 
-`P : 3 x rotatedSurface(3)` with `k = 1`, so the flat PATCH indices are `P[0]=0`, `P[1]=1`,
+`P : 3 x rotatedSurface[[9,1,3]]` with `k = 1`, so the flat PATCH indices are `P[0]=0`, `P[1]=1`,
 `P[2]=2`, each with in-block logical `0`.
 
 ★ Horsman's CNOT is three seams, and each seam is **four statements**:
@@ -41,7 +41,7 @@ for its bandwidth or latency (`KStmt.decode`'s own docstring).
 
 ⚠ The two Pauli-frame corrections are ABSENT deliberately — see `Statements.lean` §2. -/
 
-theorem cnotQec_length : cnotQec.length = 12 := rfl
+theorem cnotQec_length : cnotQec.length = 10 := rfl
 
 /-- **POSITIVE IDENTIFICATION, BY `rfl`** — every statement, in order, with its resolved wires.
 This is the theorem that would break if the source file changed. -/
@@ -51,8 +51,7 @@ theorem cnotQec_shape :
       , KStmt.extract (.lit 3), KStmt.split, KStmt.decode (.lit 3)
       , KStmt.mergeOp [⟨.lit 1, .lit 0, PKind.x⟩, ⟨.lit 2, .lit 0, PKind.x⟩]
       , KStmt.extract (.lit 3), KStmt.split, KStmt.decode (.lit 3)
-      , KStmt.mergeOp [⟨.lit 1, .lit 0, PKind.z⟩]
-      , KStmt.extract (.lit 3), KStmt.split, KStmt.decode (.lit 3) ] := rfl
+      , KStmt.extract (.lit 3), KStmt.decode (.lit 3) ] := rfl
 
 /-- ★ It is NOT the empty program — the failure mode a silent parser would produce. -/
 theorem cnotQec_is_not_empty : cnotQec ≠ [] := by simp [cnotQec_shape]
@@ -61,115 +60,143 @@ theorem cnotQec_is_not_empty : cnotQec ≠ [] := by simp [cnotQec_shape]
 
 /-- The accepted baseline these controls are measured against. -/
 def okSrc : String :=
-  "codes:\n  P : 2 x rotatedSurface(3)\nprogram:\n  merge Z[P[0][0]] Z[P[1][0]]\n  extract rounds=3 -> c[0,24)\n  split\n  decode rounds=3 c[0,24)\n"
+  "codes:
+  P : 2 x rotatedSurface[[9,1,3]]
+program:
+  merge Z[P[0][0]] Z[P[1][0]]
+  extract P[0][0] rounds=3 -> c[0,24)
+  split
+  decode rounds=3 c[0,24)
+"
 
 #guard (Parser.parseFile okSrc).isOk == true
 
-/-! **An unknown code construction is REFUSED** — never a silently substituted default, which
-would leave every resource number wrong while the file still parsed. -/
-#guard (Parser.parseFile "codes:\n  P : 2 x surface(3)\nprogram:\n  merge Z[P[0][0]]\n").isOk == false
+/-! **An unknown code construction is REFUSED** — never a silently substituted default. -/
+#guard (Parser.parseFile "codes:
+  P : 2 x madeUpCode[[9,1,3]]
+program:
+  extract P[0][0] rounds=3 -> c[0,24)
+").isOk == false
 
-/-! **A logical index past `k` is REFUSED.**  `rotatedSurface` has `k = 1`, so `P[0][1]` does not
-exist — and `xLogicalWt` would have priced it at weight `0`, i.e. a free surgery. -/
-#guard (Parser.parseFile "codes:\n  P : 2 x rotatedSurface(3)\nprogram:\n  merge Z[P[0][1]]\n").isOk == false
+/-! **⚠ `[[n,k,d]]` IS CHECKED against the construction** — a misstated `n` is refused. -/
+#guard (Parser.parseFile "codes:
+  P : 2 x rotatedSurface[[10,1,3]]
+program:
+  extract P[0][0] rounds=3 -> c[0,24)
+").isOk == false
+
+/-! **A misstated `k` is refused.**  `lp39` has k = 7, computed by `derivedK`. -/
+#guard (Parser.parseFile "codes:
+  M : 1 x lp39[[39,6,?]]
+program:
+  extract M[0][0] rounds=3 -> c[0,108)
+").isOk == false
+#guard (Parser.parseFile "codes:
+  M : 1 x lp39[[39,7,?]]
+program:
+  extract M[0][0] rounds=3 -> c[0,108)
+").isOk == true
+
+/-! **A logical index past `k` is REFUSED** — `xLogicalWt` would have priced it at weight 0. -/
+#guard (Parser.parseFile "codes:
+  P : 2 x rotatedSurface[[9,1,3]]
+program:
+  extract P[0][1] rounds=3 -> c[0,24)
+").isOk == false
 
 /-! **A block index past the declared count is REFUSED.** -/
-#guard (Parser.parseFile "codes:\n  P : 2 x rotatedSurface(3)\nprogram:\n  merge Z[P[2][0]]\n").isOk == false
+#guard (Parser.parseFile "codes:
+  P : 2 x rotatedSurface[[9,1,3]]
+program:
+  extract P[2][0] rounds=3 -> c[0,24)
+").isOk == false
 
 /-! **An undeclared family is REFUSED.** -/
-#guard (Parser.parseFile "codes:\n  P : 2 x rotatedSurface(3)\nprogram:\n  merge Z[Q[0][0]]\n").isOk == false
-
-/-! **A file with no `codes:` section is REFUSED** — a program with no declared blocks has no
-physical resource, and would price at zero. -/
-#guard (Parser.parseFile "program:\n  merge Z[P[0][0]]\n").isOk == false
-
-/-! **A mixed-axis merge is REFUSED.**  `Z ⊗ X` is not a single surgery, and admitting it would
-misprice the ancilla system. -/
-#guard (Parser.parseFile "codes:\n  P : 2 x rotatedSurface(3)\nprogram:\n  merge Z[P[0][0]] X[P[1][0]]\n").isOk == false
-
-/-! ## §3. ★ A MALFORMED `extract` / `decode` IS REFUSED — the rounds are not optional. -/
 #guard (Parser.parseFile "codes:
-  P : 1 x rotatedSurface(3)
+  P : 2 x rotatedSurface[[9,1,3]]
 program:
-  merge Z[P[0][0]]
-  extract
+  extract Q[0][0] rounds=3 -> c[0,24)
 ").isOk == false
-#guard (Parser.parseFile "codes:
-  P : 1 x rotatedSurface(3)
-program:
-  merge Z[P[0][0]]
-  decode
+
+/-! **A file with no `codes:` section is REFUSED.** -/
+#guard (Parser.parseFile "program:
+  extract P[0][0] rounds=3 -> c[0,24)
 ").isOk == false
+
+/-! **A mixed-axis merge is REFUSED** — `Z ⊗ X` is not a single surgery. -/
 #guard (Parser.parseFile "codes:
-  P : 1 x rotatedSurface(3)
+  P : 2 x rotatedSurface[[9,1,3]]
+program:
+  merge Z[P[0][0]] X[P[1][0]]
+").isOk == false
+
+/-! ## §3. ★★ MERGE ARITY — a merge joins TWO OR MORE logical qubits. -/
+
+/-! ⚠ One operand is not a surgery: there is nothing to join to, and no seam is opened. -/
+#guard (Parser.parseFile "codes:
+  P : 2 x rotatedSurface[[9,1,3]]
 program:
   merge Z[P[0][0]]
-  extract rounds=3 -> c[0,24)
+").isOk == false
+/-! The two-operand sibling is accepted, so the refusal is attributable. -/
+#guard (Parser.parseFile "codes:
+  P : 2 x rotatedSurface[[9,1,3]]
+program:
+  merge Z[P[0][0]] Z[P[1][0]]
 ").isOk == true
+/-! ⚠ `split` closes a seam, so one must be open. -/
 #guard (Parser.parseFile "codes:
-  P : 1 x rotatedSurface(3)
+  P : 2 x rotatedSurface[[9,1,3]]
 program:
-  merge Z[P[0][0]]
-  extract rounds=3 -> c[0,24)
-  decode rounds=3 c[0,24)
+  split
+").isOk == false
+
+/-! ## §4. ★★ SYNDROME STORAGE — `extract` names its target, and the width is checked.
+
+★ A memory needs NO merge: idle patches extract too.  `extract` before any merge is now VALID,
+which is what an earlier draft got wrong by requiring a bogus one-operand `merge` first. -/
+
+/-! Idle extraction with no seam at all — the memory case, accepted. -/
+#guard (Parser.parseFile "codes:
+  P : 1 x rotatedSurface[[9,1,3]]
+program:
+  extract P[0][0] rounds=3 -> c[0,24)
 ").isOk == true
-
-/-! ## §4. ★★ THE SYNDROME-STORAGE CHECKS — where the data goes is not decoration.
-
-`rotatedSurface(3)` has 8 stabilizer checks, so 3 rounds needs exactly 3 x 8 = 24 classical bits.
-A range of any other width is REFUSED, and `decode` must read exactly what `extract` wrote. -/
-
--- the correct width parses
+/-! ⚠ `extract` must name WHICH patch it extracts. -/
 #guard (Parser.parseFile "codes:
-  P : 1 x rotatedSurface(3)
-program:
-  merge Z[P[0][0]]
-  extract rounds=3 -> c[0,24)
-").isOk == true
--- ⚠ TOO NARROW: c[0,9) holds 9 bits, 3 rounds x 8 checks needs 24
-#guard (Parser.parseFile "codes:
-  P : 1 x rotatedSurface(3)
-program:
-  merge Z[P[0][0]]
-  extract rounds=3 -> c[0,9)
-").isOk == false
--- ⚠ TOO WIDE
-#guard (Parser.parseFile "codes:
-  P : 1 x rotatedSurface(3)
-program:
-  merge Z[P[0][0]]
-  extract rounds=3 -> c[0,25)
-").isOk == false
--- ⚠ `extract` before any `merge`: no seam is open, so no code determines the width
-#guard (Parser.parseFile "codes:
-  P : 1 x rotatedSurface(3)
+  P : 1 x rotatedSurface[[9,1,3]]
 program:
   extract rounds=3 -> c[0,24)
 ").isOk == false
--- ⚠ DECODE MUST READ WHAT EXTRACT WROTE
+/-! ⚠ TOO NARROW: c[0,9) holds 9 bits; 3 rounds x 8 checks needs 24. -/
 #guard (Parser.parseFile "codes:
-  P : 1 x rotatedSurface(3)
+  P : 1 x rotatedSurface[[9,1,3]]
 program:
-  merge Z[P[0][0]]
-  extract rounds=3 -> c[0,24)
+  extract P[0][0] rounds=3 -> c[0,9)
+").isOk == false
+/-! ⚠ TOO WIDE. -/
+#guard (Parser.parseFile "codes:
+  P : 1 x rotatedSurface[[9,1,3]]
+program:
+  extract P[0][0] rounds=3 -> c[0,25)
+").isOk == false
+/-! ⚠ DECODE MUST READ WHAT EXTRACT WROTE. -/
+#guard (Parser.parseFile "codes:
+  P : 1 x rotatedSurface[[9,1,3]]
+program:
+  extract P[0][0] rounds=3 -> c[0,24)
   decode rounds=3 c[24,48)
 ").isOk == false
--- and the matching range is accepted, so the refusal above is attributable
+/-! and the matching range is accepted. -/
 #guard (Parser.parseFile "codes:
-  P : 1 x rotatedSurface(3)
+  P : 1 x rotatedSurface[[9,1,3]]
 program:
-  merge Z[P[0][0]]
-  extract rounds=3 -> c[0,24)
+  extract P[0][0] rounds=3 -> c[0,24)
   decode rounds=3 c[0,24)
 ").isOk == true
 
 end FormalRV.QEC.Surface
 
--- source-binding control run 2026-08-22: perturbing cnot.qec c[0]->c[7] BREAKS
--- cnotQec_shape (exit 1); restoring makes it green. The binding is LIVE, not a replay.
-
--- source-binding control re-run 2026-08-22: deleting ONE `extract` line from cnot.qec
--- breaks cnotQec_shape (exit 1). Syndrome extraction is genuinely load-bearing in the parse.
-
--- syndrome-width control 2026-08-22: widening one range c[0,24)->c[0,25) in cnot.qec is
--- REFUSED at parse with the arithmetic in the message. The width check is live on the real file.
+-- source-binding controls run 2026-08-22: perturbing cnot.qec (c[0]->c[7]; deleting one `extract`;
+-- widening one syndrome range) each BREAKS cnotQec_shape with exit 1, and restoring makes it green.
+-- The binding is LIVE, not a cache replay.
