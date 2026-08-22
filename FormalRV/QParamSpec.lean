@@ -196,6 +196,9 @@ import FormalRV.QParamSpec.QParamCompose
 -- imported it, which is exactly `a-green-module-can-be-dead-only-a-consumer-reveals-it`.
 import FormalRV.QParamSpec.CorpusRail
 import FormalRV.QParamSpec.CorpusPrimer
+-- ⚠ ADDED 2026-08-22.  30_MeasAdder's 13 spec blocks, bound and pinned.  SPEC half only — its
+-- `prog_env` is blocked by a REAL disagreement about where records are based (see the file).
+import FormalRV.QParamSpec.CorpusMeasAdder
 import FormalRV.QParamSpec.MeasAdderGadgets
 -- ★★★★★★ ADDED 2026-08-21.  LOOKUP'S `resource` COLUMN, AS A PARSE.  The lane's `.prog` carried
 -- ONE spec line (`requires`) until today; the corpus's nine `define`s and its `resource` are
