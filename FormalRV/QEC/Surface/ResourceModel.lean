@@ -49,8 +49,12 @@ open FormalRV.QEC
 /-- Weight of one stabilizer, i.e. how many data qubits the check touches. -/
 def rowWt (r : List Bool) : Nat := (r.filter id).length
 
-/-- Summed weight of a check matrix. -/
-def matWt (m : List (List Bool)) : Nat := (m.map rowWt).foldl (· + ·) 0
+/-- Summed weight of a check matrix.
+
+⚠ `List.sum`, not `foldl`, deliberately: the parametric laws in §1a are proved by induction, and
+`sum_cons` is the lemma that makes them one-liners.  This module must never need a large matrix
+INSTANTIATED to state a cost — see §1a. -/
+def matWt (m : List (List Bool)) : Nat := (m.map rowWt).sum
 
 /-- **Checks in one round** — one measurement and one ancilla each. -/
 def checkCount (c : CSSCode) : Nat := c.hx.length + c.hz.length
@@ -73,6 +77,47 @@ def patchPhys (c : CSSCode) : Nat := c.n + extractionAnc c
 /-- Preparations and measurements per round: one per check. -/
 def stabPrep (c : CSSCode) : Nat := checkCount c
 def stabMeas (c : CSSCode) : Nat := checkCount c
+
+/-! ## §1a. ★★ THE PARAMETRIC LAWS — never instantiate a large check matrix in Lean.
+
+**Standing rule: PROVE PARAMETRICALLY.**  A `rfl` over `bb18`'s 248×248 matrices CRASHED the Lean
+kernel (exit `3221226505`, stack overrun, 647 s, at `maxRecDepth 40000`).  That is not a limit to
+raise — it is the wrong shape of proof.
+
+The division of labour this module adopts:
+
+* **Lean proves the LAW**, parametrically, from a hypothesis about the stabilizer structure;
+* **Python supplies the DATA** and checks the law's hypothesis on the concrete large code
+  (`scripts/check_qec_resource_model.py`);
+* the number is then a CONSEQUENCE, not a computation the kernel had to grind through.
+
+So `bb18`'s `cx = 1488` is not a `rfl`; it is `stabCx_uniform` at `w = 6`, `checks = 248`, with
+Python certifying `∀ r ∈ hx ∪ hz, rowWt r = 6`. -/
+
+/-- **THE UNIFORM-WEIGHT LAW.**  If every check has weight `w`, the summed weight is `w × |m|`. -/
+theorem matWt_uniform (w : Nat) :
+    ∀ m : List (List Bool), (∀ r ∈ m, rowWt r = w) → matWt m = w * m.length
+  | [], _ => by simp [matWt]
+  | r :: rest, h => by
+      have hr : rowWt r = w := h r (by simp)
+      have hrest : matWt rest = w * rest.length :=
+        matWt_uniform w rest (fun x hx => h x (by simp [hx]))
+      simp only [matWt, List.map_cons, List.sum_cons, List.length_cons] at *
+      rw [hr, hrest, Nat.mul_succ]; omega
+
+/-- **THE CODE-LEVEL LAW.**  A code whose every check has weight `w` costs `w × checks` CNOTs per
+extraction round.  ★ This is the BB-code fact, stated without touching a 248×248 matrix. -/
+theorem stabCx_uniform (c : CSSCode) (w : Nat)
+    (hx : ∀ r ∈ c.hx, rowWt r = w) (hz : ∀ r ∈ c.hz, rowWt r = w) :
+    stabCx c = w * checkCount c := by
+  unfold stabCx checkCount
+  rw [matWt_uniform w c.hx hx, matWt_uniform w c.hz hz, Nat.mul_add]
+
+/-- **THE FOOTPRINT LAW.**  A code with as many checks as data qubits has `phys = 2n` —
+the shape BB codes have, again without instantiating one. -/
+theorem patchPhys_when_checks_eq_n (c : CSSCode) (h : checkCount c = c.n) :
+    patchPhys c = 2 * c.n := by
+  unfold patchPhys extractionAnc; omega
 
 /-! ## §2. ⚠⚠ THE COST IS NOT A FUNCTION OF `(n, k, d)` — the discriminating pair.
 

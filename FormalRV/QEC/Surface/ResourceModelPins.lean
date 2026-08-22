@@ -67,6 +67,28 @@ theorem steane_roundCost : roundCost steaneCSS = ⟨7, 6, 13, 24, 6, 6⟩ := rfl
 /-- Steane's six checks are all weight 4, so `cx = 4 × checks`. -/
 theorem steane_cx_is_four_per_check : stabCx steaneCSS = 4 * checkCount steaneCSS := rfl
 
+/-! ## §2a. ★★ A LARGE CODE'S COST, WITHOUT INSTANTIATING IT.
+
+**Standing rule: prove parametrically.**  `bb18` is 248 data qubits and 248 checks; a `rfl` over
+matrices that size crashed the kernel.  So Lean states the CONDITIONAL and
+`scripts/check_qec_resource_model.py` discharges its hypothesis by rebuilding the code from its
+polynomial seed and checking every row — a second implementation, sharing no code with this one.
+
+⇒ The number `1488` below is a THEOREM about any uniformly-weight-6 code with 248 checks, and
+`bb18` is certified to be one.  Nothing here needs the matrix. -/
+
+/-- **THE BB COST, CONDITIONALLY.**  Python certifies the two hypotheses for `bb18`
+(*"every check has weight 6 (248 checks)"*); this turns them into the resource number. -/
+theorem bb_cost_from_law (c : CSSCode)
+    (h6x : ∀ r ∈ c.hx, rowWt r = 6) (h6z : ∀ r ∈ c.hz, rowWt r = 6)
+    (hc : checkCount c = 248) : stabCx c = 1488 := by
+  rw [stabCx_uniform c 6 h6x h6z, hc]
+
+/-- **THE BB FOOTPRINT, CONDITIONALLY.**  A code with as many checks as data qubits is `2n`. -/
+theorem bb_phys_from_law (c : CSSCode) (h : checkCount c = c.n) (hn : c.n = 248) :
+    patchPhys c = 496 := by
+  rw [patchPhys_when_checks_eq_n c h, hn]
+
 /-! ## §3. ★ CONTROL ONE — extraction cost is NOT determined by the code parameters.
 
 Steane spends `24/7` CNOTs per data qubit, `rotatedSurface 5` spends `80/25`.  Cross-multiplying
