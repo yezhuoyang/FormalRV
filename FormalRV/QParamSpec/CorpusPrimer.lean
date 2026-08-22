@@ -271,15 +271,12 @@ theorem deferMz_correct (de : DefEnv) (fuel : Nat) (c : Ctx) (dim A W : Nat)
     (hAd : A < dim) (hWd : W < dim) (hne : A ≠ W) :
     specTriple deferMzReq de fuel c dim
       (Com.useq (Com.embedU (BaseUCom.CNOT A W)) (Com.embedU (BaseUCom.CNOT W A))) := by
-  unfold specTriple
+  refine specTriple_of_basis_relabel deferMzReq de fuel c dim _ _ _
+    (fun c' => setAt (setAt (fun _ => false) A false)
+                 W (Nat.testBit (toN (SExpr.evalF de fuel c' (SExpr.var "v"))) 0))
+    deferMz_assumes deferMz_ensures rfl rfl ?_
   rw [deferMz_binders]
   intro jv hjv
-  show (match deferMzReq.assumes, deferMzReq.ensures with
-        | some pre, some post => _
-        | _, _ => False)
-  rw [deferMz_assumes, deferMz_ensures]
-  simp only [Assertion.asWriter, underBinders, Assertion.toVec]
-  rw [toVec_of_isBasis _ _ _ _ _ (by rfl)]
   set cc := c.withVar "v" (jv : ℂ) with hcc
   have rt : ∀ n : Nat, toN ((n : ℂ)) = n := by intro n; simp [toN, toI]
   have hv : toN (SExpr.evalF de fuel cc (SExpr.var "v")) = jv := by
@@ -288,45 +285,34 @@ theorem deferMz_correct (de : DefEnv) (fuel : Nat) (c : Ctx) (dim A W : Nat)
     simp [Band.wires, hcc, hA]
   have hww : Band.wires de fuel cc (Band.one Space.q (SExpr.var "w")) = [W] := by
     simp [Band.wires, hcc, hW]
-  -- the input assignment, explicitly
-  have hgdef : basisOf de fuel cc
-      ((Writer.ketE (SExpr.var "v") (Band.one Space.q (SExpr.var "a"))).tensor
-        (Writer.ketConst false (Band.one Space.q (SExpr.var "w")))) (fun _ => false)
-      = setAt (setAt (fun _ => false) A (Nat.testBit jv 0)) W false := by
-    simp [basisOf, writeBits, hwa, hww, hv, List.zipIdx]
-  rw [hgdef]
-  set g := setAt (setAt (fun _ => false) A (Nat.testBit jv 0)) W false with hg
-  have hgA : g A = Nat.testBit jv 0 := by simp [hg, setAt, hne, Ne.symm hne]
-  have hgW : g W = false := by simp [hg, setAt]
-  -- the two CX gates, in order
-  show satisfiesWriter de fuel cc dim _
-      (c_eval (Com.embedU (BaseUCom.CNOT W A)) (c_eval (Com.embedU (BaseUCom.CNOT A W)) _))
-  rw [c_eval_cx_basis dim A W hAd hWd hne g]
-  set f1 := update g W (xor (g W) (g A)) with hf1
-  have hf1A : f1 A = Nat.testBit jv 0 := by
-    simp only [hf1, update]; simp [hne, hgA]
-  have hf1W : f1 W = Nat.testBit jv 0 := by
-    simp only [hf1, update]; simp [hgW, hgA]
-  rw [c_eval_cx_basis dim W A hWd hAd (Ne.symm hne) f1]
-  set f2 := update f1 A (xor (f1 A) (f1 W)) with hf2
-  have hf2A : f2 A = false := by simp only [hf2, update]; simp [hf1A, hf1W]
-  have hf2W : f2 W = Nat.testBit jv 0 := by
-    simp only [hf2, update]; simp [Ne.symm hne, hf1W]
-  -- support
-  refine satisfiesWriter_of_support _ _ _ _ _ _ (outer_conjTranspose _) ?_
-  show Writer.proj de fuel cc dim _ * _ = _
-  rw [writer_tensor_is_mul, writer_ketConst_is_padBand, writer_ketE_is_padBand, hwa, hww]
-  simp only [padBand, List.zipIdx, List.foldl, one_mul]
-  have p0 : BaseUCom.proj A dim (f2 A) * f_to_vec dim f2 = f_to_vec dim f2 :=
-    f_to_vec_proj_eq dim A hAd _ f2 rfl
-  have p1 : BaseUCom.proj W dim (f2 W) * f_to_vec dim f2 = f_to_vec dim f2 :=
-    f_to_vec_proj_eq dim W hWd _ f2 rfl
-  rw [show (false : Bool) = f2 A from hf2A.symm,
-      show Nat.testBit (toN (SExpr.evalF de fuel cc (SExpr.var "v"))) 0 = f2 W from by rw [hv, hf2W]]
-  calc (BaseUCom.proj A dim (f2 A) * BaseUCom.proj W dim (f2 W)) * (f_to_vec dim f2 * (f_to_vec dim f2)ᴴ)
-      = BaseUCom.proj A dim (f2 A) * (BaseUCom.proj W dim (f2 W) * f_to_vec dim f2) * (f_to_vec dim f2)ᴴ := by
-        simp [Matrix.mul_assoc]
-    _ = f_to_vec dim f2 * (f_to_vec dim f2)ᴴ := by rw [p1, p0]
+  refine ⟨?_, ?_⟩
+  · intro p hp
+    simp only [writerCells, hwa, hww, hv, List.zipIdx, List.map, List.cons_append,
+               List.nil_append, List.mem_cons, List.not_mem_nil, or_false] at hp
+    rcases hp with rfl | rfl
+    · exact ⟨hAd, by simp [setAt, hne, hv]⟩
+    · exact ⟨hWd, by simp [setAt, hv]⟩
+  · have hin : basisOf de fuel cc (.tensor (.ketE (.var "v") (.one .q (.var "a")))
+                    (.ketConst false (.one .q (.var "w")))) (fun _ => false)
+        = setAt (setAt (fun _ => false) A (Nat.testBit jv 0)) W false := by
+      simp [basisOf, writeBits, hwa, hww, hv, List.zipIdx]
+    rw [hin]
+    simp only [hv]
+    show c_eval (Com.embedU (BaseUCom.CNOT W A))
+           (c_eval (Com.embedU (BaseUCom.CNOT A W))
+             (f_to_vec dim _ * (f_to_vec dim _)ᴴ)) = _
+    set g := setAt (setAt (fun _ => false) A (Nat.testBit jv 0)) W false with hgd
+    rw [c_eval_cx_basis dim A W hAd hWd hne g]
+    set f1 := update g W (xor (g W) (g A)) with hf1
+    rw [c_eval_cx_basis dim W A hWd hAd (Ne.symm hne) f1]
+    have hfin : update f1 A (xor (f1 A) (f1 W))
+        = setAt (setAt (fun _ => false) A false) W (Nat.testBit jv 0) := by
+      funext k
+      simp only [hf1, hgd, update, setAt]
+      by_cases h0 : k = A <;> by_cases h1 : k = W <;>
+        simp [h0, h1, hne, Ne.symm hne]
+    rw [hfin]
+    rfl
 
 /-! ## §7 ★★★★ THE THIRD ROW — the core lemma pays for itself
 
