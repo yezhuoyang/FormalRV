@@ -31,6 +31,8 @@ deriving instance Lean.ToExpr for GPred
 deriving instance Lean.ToExpr for FormalRV.Descent.GateS
 deriving instance Lean.ToExpr for PFactorS
 deriving instance Lean.ToExpr for RotSym
+-- ⚠ needed once PPMSymN gained `call`, which carries a placement map (Phase L0).
+deriving instance Lean.ToExpr for MapExpr
 deriving instance Lean.ToExpr for PPMSymN
 
 /-- `qppm_def name from "FormalRV/QParamSpecPPM/QParamPPM/20_ZZmerge.qppm"` — declare
