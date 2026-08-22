@@ -102,6 +102,11 @@ import FormalRV.QEC.LatticeSurgery.LaSsynthImport
 import FormalRV.QEC.Circuit.PhysCircuit
 import FormalRV.QEC.Circuit.SyndromeExtraction
 import FormalRV.QEC.Circuit.ExtractionCount
+-- The `.qec` surface's physical resource model (`QEC_SURFACE_DESIGN.md`).  ⚠ Wired in here on
+-- purpose: a module with no importer is an ORPHAN, invisible to the root build and to every gate,
+-- so its `#print axioms`-clean theorems would never be re-checked by CI.
+import FormalRV.QEC.Surface.ResourceModel
+import FormalRV.QEC.Surface.ResourceModelPins
 import FormalRV.QEC.Circuit.CircuitSemantics
 import FormalRV.QEC.Time.LogicalCycle
 import FormalRV.QEC.LatticeSurgery.XSurgeryBuilder
