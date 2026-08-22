@@ -173,7 +173,47 @@ inductive PPMSymN where
   /-- **A PAULI-FRAME UPDATE** — `frame X[q]`.  ⚠ ADDED 2026-08-22.  Classical bookkeeping, ZERO
   physical operations, and `PPMStmt.frame`'s parametric counterpart. -/
   | frameP (P : List (PKind × GExpr))
+  /-- **A GADGET CALL** — ★ PHASE L0 (`REFACTOR_PLAN_LOWER_LAYERS.md` §4).  ⚠ ADDED 2026-08-22.
+
+  Without this the parametric PPM layer could not express a gadget at all, so every `.prog` had to
+  be INLINED before it could descend — which is fuel-bounded and destroys the loop and gadget
+  structure the layer exists to keep.  `Circ` carries `.call nm args (m : MapExpr)`; this mirrors it
+  so `Circ.toPPMSymN` can map `.call → .call` structure-preservingly.
+
+  ⚠ The placement `m` is realised at ELABORATION, not here — see `events`. -/
+  | call (nm : String) (args : List GExpr) (m : MapExpr)
   deriving Repr, DecidableEq
+
+/-- **SUBSTITUTE A GADGET'S PARAMETERS.**  ⚠ Phase L0: inlining a `call` means replacing the
+callee's parameter names by the caller's argument expressions, everywhere an index appears. -/
+def PPMSymN.substE (σ : List (String × GExpr)) : PPMSymN → PPMSymN
+  | .nop            => .nop
+  | .gate g         => .gate (match g with
+                              | .I => .I
+                              | .X q => .X (q.subst σ)
+                              | .CX a b => .CX (a.subst σ) (b.subst σ)
+                              | .CCX a b c => .CCX (a.subst σ) (b.subst σ) (c.subst σ))
+  | .rot r          => .rot ⟨r.neg, r.exp.subst σ, r.axis.map (fun f => ⟨f.qubit.subst σ, f.kind⟩)⟩
+  | .meas q c       => .meas (q.subst σ) (c.subst σ)
+  | .measP P d      => .measP (P.map (fun f => (f.1, f.2.subst σ))) (d.subst σ)
+  | .frameP P       => .frameP (P.map (fun f => (f.1, f.2.subst σ)))
+  | .cond c b       => .cond (c.subst σ) (PPMSymN.substE σ b)
+  | .app a b        => .app (PPMSymN.substE σ a) (PPMSymN.substE σ b)
+  | .embed o b      => .embed (o.subst σ) (PPMSymN.substE σ b)
+  | .ite p x y      => .ite p (PPMSymN.substE σ x) (PPMSymN.substE σ y)
+  | .forRange v l h b     => .forRange v (l.subst σ) (h.subst σ) (PPMSymN.substE σ b)
+  | .forRangeH v l h b    => .forRangeH v (l.subst σ) (h.subst σ) (PPMSymN.substE σ b)
+  | .forRangeDown v h b   => .forRangeDown v (h.subst σ) (PPMSymN.substE σ b)
+  | .call nm as m   => .call nm (as.map (fun a => a.subst σ)) m
+
+/-- A PPM gadget definition — the parametric analogue of `GadgetDef`. -/
+structure PPMGadget where
+  name   : String
+  params : List String
+  body   : PPMSymN
+
+/-- The gadget environment a `.qppm` program is elaborated against. -/
+abbrev PPMGadgetEnv := List PPMGadget
 
 /-- Right-nested sequencing of a list of blocks. -/
 def PPMSymN.seqAll : List PPMSymN → PPMSymN
@@ -255,7 +295,54 @@ inductive Event where
 
 /-- **STAGE ONE.**  Instantiate parameters; keep the block structure.  Mirrors `PPMSym.rots`
 (`Parametric.lean:69`) arm for arm, with the three new leaves. -/
+partial def PPMSymN.eventsIn (genv : PPMGadgetEnv) (env : VarEnv) (aenv : ArrEnv) (off : Nat) :
+    PPMSymN → List Event
+  | .call nm as m =>
+      -- ★ PHASE L0's ELABORATION.  A call is INLINED here, not earlier: the AST keeps the call so
+      -- the printed program stays parametric, and only elaboration to ground events expands it.
+      match genv.find? (fun g => g.name == nm) with
+      | none   => []          -- ⚠ counted by `refusals`; never silently dropped
+      | some g =>
+          let body := PPMSymN.substE (g.params.zip as) g.body
+          -- ⚠ PLACEMENT.  `shift b` composes with the offset, which is what `embed` already means.
+          -- Any other map is REFUSED rather than applied wrongly -- `Circ.place`'s general case
+          -- needs a `PPMSymN.place`, which does not exist yet.
+          match m with
+          | .gen (.var v) => if v == idxVar then PPMSymN.eventsIn genv env aenv off body else []
+          | .gen (.add (.var v) e) =>
+              if v == idxVar then PPMSymN.eventsIn genv env aenv (off + e.eval env aenv) body else []
+          | .gen (.add e (.var v)) =>
+              if v == idxVar then PPMSymN.eventsIn genv env aenv (off + e.eval env aenv) body else []
+          | _ => []
+  | .nop         => []
+  | .gate g      => (gateRots (g.eval env aenv off)).map (fun r => .rot (ofRot r))
+  | .rot r       => [.rot (r.eval env aenv off)]
+  | .meas q c    => [.meas (off + q.eval env aenv) (c.eval env aenv)]
+  | .measP P dst => [.measP ((P.map (fun f => (⟨off + f.2.eval env aenv, f.1⟩ : PFactor))).mergeSort
+                              (fun a b => a.qubit ≤ b.qubit)) (dst.eval env aenv)]
+  | .frameP P    => [.frameP ((P.map (fun f => (⟨off + f.2.eval env aenv, f.1⟩ : PFactor))).mergeSort
+                              (fun a b => a.qubit ≤ b.qubit))]
+  | .cond c b    => [.cond (c.eval env aenv) (PPMSymN.eventsIn genv env aenv off b)]
+  | .app p q     => PPMSymN.eventsIn genv env aenv off p ++ PPMSymN.eventsIn genv env aenv off q
+  | .embed o b   => PPMSymN.eventsIn genv env aenv (off + o.eval env aenv) b
+  | .ite p x y   => if p.eval env aenv then PPMSymN.eventsIn genv env aenv off x
+                                        else PPMSymN.eventsIn genv env aenv off y
+  | .forRange v lo hi b =>
+      (List.range (hi.eval env aenv - lo.eval env aenv)).foldl
+        (fun acc k => acc ++ PPMSymN.eventsIn genv ((v, lo.eval env aenv + k) :: env) aenv off b) []
+  | .forRangeH v lo hi b =>
+      (List.range (hi.eval env aenv - lo.eval env aenv)).foldr
+        (fun k acc => PPMSymN.eventsIn genv ((v, lo.eval env aenv + k) :: env) aenv off b ++ acc) []
+  | .forRangeDown v hi b =>
+      (List.range (hi.eval env aenv)).foldl
+        (fun acc k => acc ++ PPMSymN.eventsIn genv ((v, k) :: env) aenv off b) []
+
+/-- **STAGE ONE, GADGET-FREE.**  ⚠ UNCHANGED behaviour: the `oldRoute = newRoute` `#guard`s ride
+on this function, so Phase L0 added `eventsIn` BESIDE it rather than rewriting it.  A `.call` here
+yields no events and is counted by `refusals` — use `eventsIn` with a gadget environment to expand
+one. -/
 def PPMSymN.events (env : VarEnv) (aenv : ArrEnv) (off : Nat) : PPMSymN → List Event
+  | .call _ _ _  => []
   | .nop         => []
   | .gate g      => (gateRots (g.eval env aenv off)).map (fun r => .rot (ofRot r))
   | .rot r       => [.rot (r.eval env aenv off)]
