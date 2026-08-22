@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ONE-SEMANTICS GUARD for the circuit language `Circ`  (FormalRV/Lang/NORM.md).
+"""ONE-SEMANTICS GUARD for the circuit language `Circ`  (FormalRV/QParam/NORM.md).
 
 WHY THIS EXISTS
 ---------------
@@ -30,7 +30,7 @@ matrix, a distribution, a probability, or a rival target IR (`BaseCom`, `BaseUCo
   C. an untyped ALIAS of an allowlisted rail (`def mySem := Circ.denote`) -- a new NAME for
      an old rail is exactly the `dSem`-style private naming the norm forbids.
 
-WHAT IT DELIBERATELY DOES NOT DETECT  (tuned; see FormalRV/Lang/NORM.md "Calibration")
+WHAT IT DELIBERATELY DOES NOT DETECT  (tuned; see FormalRV/QParam/NORM.md "Calibration")
   * STATIC ANALYSES of the syntax: `cost?`, `wires`, `footprint`, `freeVars`, `hasCall`,
     `callsWellFormed`, `wireBound`, ... -- results are `Bool` / `Nat` / `List Nat` /
     `List String` / `Cost`, none of which is a semantic target.
@@ -64,7 +64,12 @@ ANCHOR = "FormalRV.Shor.Program.GateLang"
 # they emit listings by design and are not part of any proof.
 SCAN_DIRS = ["FormalRV"]
 
-ALLOWLIST = os.path.join(ROOT, "FormalRV", "Lang", "SEMANTICS_ALLOWLIST.txt")
+# ⚠ 2026-08-21: was `FormalRV/Lang/`.  The `Lang/` -> `QParam/` rename moved the file and left
+# this path stale; `read_allowlist` returns [] for a missing path WITHOUT erroring, so the gate
+# silently degraded to "39 detected, 0 allowlisted" and blanket-failed on the CANONICAL rails
+# (`Circ.toBaseCom`, `Circ.denote`).  A gate that fails on everything discriminates nothing.
+# If this file moves again, this line moves with it -- an existence check guards that below.
+ALLOWLIST = os.path.join(ROOT, "FormalRV", "QParam", "SEMANTICS_ALLOWLIST.txt")
 
 # ── THE RATCHET ──────────────────────────────────────────────────────────────────────
 # The allowlist may only SHRINK.  Two independent teeth:
@@ -375,7 +380,18 @@ def scan_text(body: str, mod: str, rel: str, alias_targets: set[str]) -> list[Hi
 def read_allowlist() -> tuple[list[str], list[str]]:
     entries, raw = [], []
     if not os.path.exists(ALLOWLIST):
-        return entries, raw
+        # ⚠ A MISSING ALLOWLIST IS A BROKEN CHECKER, NOT AN EMPTY ALLOWLIST.  Returning []
+        # here is what let the `Lang/` -> `QParam/` rename degrade this gate silently for
+        # days: every canonical rail became a "violation", so the failure carried no
+        # information.  Fail LOUDLY and name the path, so the next rename is a one-line fix
+        # with a message that says which line to fix.
+        raise SystemExit(
+            "check_semantics_rails: ALLOWLIST NOT FOUND at "
+            + os.path.relpath(ALLOWLIST, ROOT).replace("\\", "/")
+            + "\nThe checker cannot run without it -- an absent allowlist would report every\n"
+            + "canonical rail as a new one.  If the file moved, update ALLOWLIST at "
+            + f"{os.path.basename(__file__)}:67."
+        )
     for ln in open(ALLOWLIST, encoding="utf-8"):
         raw.append(ln.rstrip("\n"))
         s = ln.split("#", 1)[0].strip()
@@ -462,8 +478,8 @@ def main(argv: list[str]) -> int:
         print()
         print(f"ONE-SEMANTICS CHECK FAILED: {len(new)} NEW semantics for `Circ`.")
         print("A theorem about a program is stated about `Circ.toBaseCom (Circ.instantiate p)`")
-        print("and proved from FormalRV/Lang/Elab.lean rules plus target facts.  See")
-        print("FormalRV/Lang/NORM.md.  If the canonical path cannot express what you need,")
+        print("and proved from FormalRV/QParam/Elab.lean rules plus target facts.  See")
+        print("FormalRV/QParam/NORM.md.  If the canonical path cannot express what you need,")
         print("EXTEND IT -- do not add a parallel rail.  That rule was violated sixteen times.")
         for h in sorted(new, key=lambda h: h.key):
             print(f"  [rail {h.rule}] {h.key}  ->  {h.result}")
