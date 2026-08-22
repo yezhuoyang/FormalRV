@@ -133,6 +133,58 @@ no action until they are.
 
 ---
 
+## §3b ⚠⚠ RULING R-2 IS UNIMPLEMENTABLE AS STATED — A DECIDED RULING vs A HARD CI RULE
+
+R-2 says *"`IdxExpr` (`QEC/Parametric/Syntax.lean:42`) is a **fourth** arithmetic language and is
+**deleted**, merged into `GExpr`."* **It cannot be, today.**
+
+* `GExpr` is declared at `FormalRV/Shor/Program/GateLang.lean:40`.
+* `scripts/check_layering.py:90` — `("R2", "FormalRV/QEC/**/*.lean", ("FormalRV.Shor.",
+  "FormalRV.Audit."), ())` — forbids **any** file under `FormalRV/QEC/` importing
+  `FormalRV.Shor.*`. The trailing `()` is the exceptions list: **empty**.
+* Measured: **zero** files under `FormalRV/QEC/` import `FormalRV.Shor.*` today. The rule is live
+  and currently clean, so this is not a pre-existing violation to widen — it is a wall.
+
+★ `Syntax.lean:22-24` already says so, in the module the ruling targets: *"`GExpr` … this module
+does **NOT** reuse it — because it cannot. `check_layering.py:90` makes R2 a HARD rule … `IdxExpr`
+is therefore the QEC layer's own, deliberately minimal, and the duplication is recorded here rather
+than hidden."* ⇒ **The duplication R-2 orders deleted is a documented, deliberate consequence of a
+layering rule.** The plan did not reconcile the two.
+
+**Three routes, for the owner:**
+
+| route | cost | verdict |
+|---|---|---|
+| **(a) Extract `GExpr` into a zero-import leaf** both layers may import | surgical if only `GExpr`/`GPred` move; ⚠ `GateLang.lean` is a 569-module reverse closure and a **contended** file | ★ **recommended** — and the plan's own §3.6 **D1** proves the shape works: `QParamSpec/QParamExpr.lean` (home of `SExpr`) has **zero `import FormalRV` lines**, which is exactly why the spec surface can serve all four layers. Do for `GExpr` what was already done for `SExpr` |
+| (b) Amend R2 with an exception | one line, but it is the rule that keeps QEC free of the logical layer | trades a structural guarantee for a convenience |
+| (c) Keep `IdxExpr`; read R-2 as *one expression language per layer* | zero | honest, but R-2 then means something weaker than it says, and that should be written down |
+
+⚠ **Route (a) touches a contended file and needs agreement before it starts** (§0 of the working
+prompt). None of the three is started.
+
+## §3c ⚠ THE QEC WIDENING IS NOT SELF-CONTAINED — IT PROPAGATES INTO `KProg`
+
+`N2_DESIGN_PPM_TO_QEC_ARROW.md` §4 prices `compileStmt` (`Kernel/Compile.lean:90`) as
+**"mechanical"**. ⚠ **That estimate is wrong**, found by attempting the widening:
+
+* `KStmt.condMerge (sel : List IdxExpr) (tgtT tgtE : LTarget)` (`Kernel/Syntax.lean:176`) carries
+  **one** selector and **two** branches.
+* `QecStmtS.measSel2` needs **two** selectors and **four** branches.
+
+So a `measSel2` cannot be compiled to `KProg` without one of:
+
+1. **widening `KStmt.condMerge`** to an n-way form — ⚠ `KProg` has **42** users, the most live IR
+   at the QEC layer; or
+2. **a lossy 4→2 encoding**, e.g. `condMerge (sel1 ++ sel2) (t00 ++ t01) (t10 ++ t11)`. ⚠ The
+   *grounding* is defensible — `condMerge`'s own docstring says the monitor *"cannot know which
+   branch will run"* and grounds it to a merge over the **union**, and `LTarget = List LFactor`
+   with a per-factor axis makes the union expressible. But the **syntax** would then record a
+   two-way choice where the program makes a four-way one, and any later theorem about *which*
+   branch runs would be false of it.
+
+⇒ **This is a genuine fork requiring the owner's decision**, and it is why the widening is not
+landed. I reverted the `QecStmtS` edit rather than leave the tree non-compiling and unverified.
+
 ## §4 WHAT CHANGED FROM MY EARLIER ADVICE, AND WHY
 
 | I said | measurement | corrected |
