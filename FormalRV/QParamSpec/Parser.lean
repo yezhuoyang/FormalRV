@@ -443,6 +443,17 @@ structure ProgFile where
   maps    : List MapDef := []
   gadgets : List GadgetDecl := []
   prog    : Circ := .skip
+  /-- ★★ **THE PROGRAM'S NAME — WHAT ITS `spec` BLOCK NAMES IT BY.**  `00_GRAMMAR.md` §9.1:
+      "program blocks are NAMED, and the name binds the spec".  The named arm of pass 2 has read
+      this name since named programs were introduced, checked it with `isIdent` — and then DROPPED
+      it on the floor, because there was no field to put it in.  `checkFile` was left comparing
+      `s.unit == "program"` against a literal, so `spec dj:` over `program dj[…]:` was refused as
+      "this file declares no unit called `dj`" and THREE of the eight corpus files could not parse.
+
+      ⚠ DEFAULTED to `"program"`, which is exactly the ANONYMOUS form's unit name — so every
+      `{ f with … }` update, the `Inhabited` instance, and all five `Exercise/programs/*.prog`
+      files (which write `program[…]:` and `spec program:`) are unaffected. -/
+  progName : String := "program"
   /-- ★ `spec <unit>:` blocks.  PHASE 1 carries only their `requires` line
       (`Exercise/Core/SpecAst.lean`).  ⚠ DEFAULTED, so every `{ f with … }` update and the
       `Inhabited` instance below are unaffected — that is why the field is safe to add.
@@ -581,7 +592,17 @@ private def resolveCall (c : DefCtx) (nm : String) (argc : Nat) : ExpM (Option D
     return none
   match c.defs.find? (fun d => d.name == nm) with
   | none =>
-      if c.allNames.contains nm then note (.specDefineForwardRef c.self nm)
+      if c.allNames.contains nm then
+        -- ⚠⚠ **NOT A FORWARD REFERENCE — `c.defs` IS ALWAYS EMPTY IN THIS READER.**  The header
+        --   loop SKIPS every `define` body by design (its `GExpr` has no `Σ`, no `sqrt`, no `⊕`),
+        --   so a call from a `requires` to a name the file DOES declare fell into this branch and
+        --   was reported as "declared LATER" — of a define sitting a hundred lines ABOVE it.
+        --   Measured 2026-08-22: this refused `40_Lookup` (`posSeg`, declared :10, used :115) and
+        --   `50_Shor` (`BasicSetting`, :18, used :71), and a one-`define` file reproduces it.
+        --   The spec column has exactly ONE reader — `QParamParser` — and it resolves these names
+        --   properly; this reader owns the CIRCUIT.  An UNDECLARED name is still refused below,
+        --   so a typo is still caught.
+        unless c.self.isEmpty do note (.specDefineForwardRef c.self nm)
       else note (.specDefineUnknown c.unit nm)
       return none
   | some d =>
@@ -1487,7 +1508,19 @@ partial def parseFile (src : String) : Except String ProgFile := do
         let (_, _, w, cw) ← parseGadgetHead ("gadget " ++ nm ++ brackets ++ "():")
         let (c, rem) ← parseBlock f.maps 1 rest
         if c == Circ.skip then throw s!"the `program {nm}[…]:` block is empty"
-        f := { f with prog := c, qubits := w, records := cw }
+        -- ⚠⚠ **A SECOND `program` BLOCK IS REFUSED, NOT OVERWRITTEN.**  `ProgFile` holds ONE
+        --   `prog`/`qubits`/`records` triple, so a second block silently REPLACED the first and
+        --   the file's first program vanished with no diagnostic — a whole program dropped by
+        --   assignment.  `60_GE2021.prog` declares two (`ge2021Ideal`, `ge2021Semiclassical`) and
+        --   is the only file that does; it is BLOCKED here until `ProgFile` carries a list, which
+        --   is a change to this structure's shape and to every consumer of `.prog`, not a parser
+        --   patch.  Refusing loudly is the honest state: the alternative is a green parse of half
+        --   the file.
+        if sawProgram then
+          throw s!"`program {nm}[…]:` is the SECOND program block in this file — `ProgFile` \
+                   carries one program, so the first would be silently dropped.  Split the file, \
+                   or make the second unit a `gadget`"
+        f := { f with prog := c, qubits := w, records := cw, progName := nm }
         sawProgram := true
         ls := rem
       else if t.startsWith "program[" then
@@ -1496,6 +1529,10 @@ partial def parseFile (src : String) : Except String ProgFile := do
         let (_, _, w, cw) ← parseGadgetHead ("gadget program" ++ drpR (drp t 7) 1 ++ "():")
         let (c, rem) ← parseBlock f.maps 1 rest
         if c == Circ.skip then throw "the `program[…]:` block is empty"
+        -- same single-program rule as the named arm above
+        if sawProgram then
+          throw "`program[…]:` is the SECOND program block in this file — `ProgFile` carries one \
+                 program, so the first would be silently dropped"
         f := { f with prog := c, qubits := w, records := cw }
         sawProgram := true
         ls := rem
@@ -2110,14 +2147,24 @@ def checkFile (f : ProgFile) : Except Err CheckReport := do
     if (f.specs.filter (fun t => t.unit == s.unit)).length > 1 then
       throw (.specDuplicateUnit s.unit)
     -- `00_GRAMMAR.md` §4: gadget formals are a binder and scope over that gadget's `spec`.
+    -- ★ THE PROGRAM'S UNIT NAME IS `f.progName`, NOT THE LITERAL `"program"`.  It defaults to
+    --   `"program"`, so the anonymous form is the same test it always was; a NAMED program is now
+    --   nameable by its `spec` block, which is what `00_GRAMMAR.md` §9.1 rules.
     let formals : List String :=
-      if s.unit == "program" then []
+      if s.unit == f.progName then []
       else match f.gadgets.find? (fun d => d.name == s.unit) with
            | some d => d.params
            | none   => []
-    unless s.unit == "program" || (f.gadgets.any (fun d => d.name == s.unit)) do
+    unless s.unit == f.progName || (f.gadgets.any (fun d => d.name == s.unit)) do
       throw (.specUnknownUnit s.unit)
-    match s.requires.freeVars (dimVar :: f.params ++ formals) with
+    -- ⚠⚠ TOLERATE THE PLACEHOLDER, exactly as (0a) does for a `define` body.  This reader SKIPS
+    --   every `define` body by design, so a `requires` that CALLS a declared `define` carries
+    --   `#define` here.  That is not a free name in the file — it is this reader saying "not my
+    --   column".  The spec column's one reader is `QParamParser`, which resolves the call properly
+    --   and is what `qparmspec_def` binds.  Without this, `parseChecked` refused EVERY program file
+    --   whose precondition calls a `define` — `40_Lookup` and `50_Shor` both, and a one-`define`
+    --   file reproduces it.  A genuinely unbound name is still refused, because it is not `#define`.
+    match (s.requires.freeVars (dimVar :: f.params ++ formals)).filter (· != defineErrVar) with
     | n :: _ => throw (.specFreeName s.unit n)
     | []     => pure ()
     -- ★ AN ARRAY READ IS ADMITTED EXACTLY WHEN THE FILE DECLARES THE ARRAY.  A declared name is
@@ -2136,7 +2183,9 @@ def checkFile (f : ProgFile) : Except Err CheckReport := do
   let recBase := recBaseTable f.gadgets
   let units : List (String × GExpr × GExpr × Circ × RecBase) :=
     (f.gadgets.map (fun d => (d.name, d.width, d.cwidth, d.body, recBaseOf recBase d)))
-      ++ [("program", f.qubits, f.records, f.prog, RecBase.at f.qubits)]
+      -- ★ the program is listed under ITS OWN NAME, so a width/slot refusal names the unit the
+      --   author wrote rather than the generic word `program`.
+      ++ [(f.progName, f.qubits, f.records, f.prog, RecBase.at f.qubits)]
   for (nm, w, cw, body, ownBase) in units do
     -- (1) calls: the callee must exist, at the right arity, and the PLACEMENT is tallied
     for (callee0, got, m) in callSites body do
