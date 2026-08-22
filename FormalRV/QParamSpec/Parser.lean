@@ -641,7 +641,10 @@ where
         for op in ops do
           let ol := op.length
           if i + ol ≤ cs.length && (String.mk (cs.drop i |>.take ol)) == op then
-            if i > 0 then
+            -- ⚠ This scan runs RIGHT TO LEFT, so on `(W-1-j) // segLen` it reaches the SECOND
+            --   slash first and leaves `(W-1-j) /`, which splits again into an EMPTY right side.
+            let secondSlash := op == "/" && i > 0 && (cs.drop (i-1)).head? == some '/'
+            if i > 0 && !secondSlash then
               return some (String.mk (cs.take i), op, String.mk (cs.drop (i + ol)))
     return none
   addLevel (s : String) : ExpM GExpr := do
@@ -650,7 +653,9 @@ where
     | some (l, "-", r) => return .sub (← addLevel l.trim) (← mulLevel r.trim)
     | _ => mulLevel s
   mulLevel (s : String) : ExpM GExpr := do
-    match splitTop s ["·", " mod ", "/"] with
+    -- ⚠ `//` MUST precede `/`: `00_GRAMMAR.md` §1 defines FLOOR division, and `GExpr.div` IS
+    --   ℕ-floor division, so it needs no constructor — only to be SEEN first.
+    match splitTop s ["·", " mod ", "//", "/"] with
     | some (l, "·", r)     => return .mul (← mulLevel l.trim) (← powLevel r.trim)
     | some (l, " mod ", r) => return .mod (← mulLevel l.trim) (← powLevel r.trim)
     | some (l, "//", r)    => return .div (← mulLevel l.trim) (← powLevel r.trim)
@@ -926,7 +931,9 @@ constructor, and `unless` disappears as a keyword. -/
 
 /-- `(predicate, negated?)`. -/
 partial def parsePred (s : String) : Except String (GPred × Bool) := do
-  let s := s.trim
+  -- ⚠ `00_GRAMMAR.md:540` moved the surface to Unicode; the arms below test ASCII (`!= 0`).
+  --   `30_MeasAdder.prog`'s `i ≠ 0` was refused for that reason alone.
+  let s := ((s.trim.replace "≠" "!=").replace "≤" "<=").replace "≥" ">="
   if s.startsWith "not " then
     let (p, n) ← parsePred (drp s 4)
     return (p, !n)
@@ -1068,6 +1075,10 @@ where
       --                    / `for hi > v >= 0:`
       if head.startsWith "for " then
         let d := (drp head 4).trim
+        -- ⚠ `00_GRAMMAR.md:540`: "Both are now the Unicode form: `for 0 ≤ i < n:`".  The splitter
+        --   below splits on `"<"`, so the Unicode form yielded TWO parts and every corpus file
+        --   was refused.
+        let d := (d.replace "≤" "<=").replace "≥" ">="
         -- descending: `for hi > v >= 0`
         if d.endsWith ">= 0" then
           match (drpR d 4).splitOn ">" with
