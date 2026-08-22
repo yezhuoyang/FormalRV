@@ -109,6 +109,8 @@ import FormalRV.QEC.Surface.ResourceModel
 import FormalRV.QEC.Surface.ResourceModelPins
 import FormalRV.QEC.Surface.Layout
 import FormalRV.QEC.Surface.LayoutPins
+import FormalRV.QEC.Surface.Statements
+import FormalRV.QEC.Surface.StatementsPins
 import FormalRV.QEC.Circuit.CircuitSemantics
 import FormalRV.QEC.Time.LogicalCycle
 import FormalRV.QEC.LatticeSurgery.XSurgeryBuilder
