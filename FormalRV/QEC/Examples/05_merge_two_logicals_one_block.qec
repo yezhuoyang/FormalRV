@@ -1,18 +1,21 @@
-# 05 — ★★ A MERGE BETWEEN TWO LOGICAL QUBITS INSIDE THE SAME BLOCK.
+# 05 - A MERGE BETWEEN TWO LOGICAL QUBITS INSIDE THE SAME BLOCK.
 #
-# Two operands, as a merge requires. Both live in lp39 block 0 — no second patch, no second code.
-# Only the logical index differs from 06, and that is the whole point.
+# Both operands live in lp39 block 0. No second patch, no second code - only the logical index
+# differs from 06.
 #
 #   M[0][1] has X-weight 4, M[0][6] has X-weight 10
-#   the joint operator Z[M[0][1]] Z[M[0][6]] has weight 4 + 10 = 14 -> 13 ancilla data qubits
+#   joint operator weight 4 + 10 = 14 -> the chain construction wants 13 ancilla data qubits,
+#   so the surgery region is allocated as anc[0,13).
 #
-# Compare 06: same block, cheap operands, weight 8 -> 7 ancillas. Nearly half.
+# The merged block T0 is NAMED and carries its own parameters. Its n = 39 is CHECKED against the
+# operands: an intra-block merge joins two logicals of ONE 39-qubit block, so no data is added.
 
 codes:
   M : 1 x lp39[[39,7,?]]
 
-program:
-  merge Z[M[0][1]] Z[M[0][6]]
-  extract M[0][1] rounds=3 -> c[0,108)
-  split
+program[q: 7, c: 108, anc: 13]:
+  alloc anc[0,13)
+  lp39[[39,7,?]] T0 = merge Z[M[0][1]] Z[M[0][6]] with anc[0,13)
+  extract T0[0][0] rounds=3 -> c[0,108)
+  Z[M[0][1]] Z[M[0][6]] = split T0
   decode rounds=3 c[0,108)

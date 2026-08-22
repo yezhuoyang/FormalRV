@@ -1,18 +1,18 @@
-# 04 — A MULTI-LOGICAL BLOCK IN MEMORY. ONE block carrying SEVEN logical qubits.
+# 04 - A MULTI-LOGICAL BLOCK IN MEMORY. ONE block carrying SEVEN logical qubits.
 #
-#   lp39[[39,7,?]]: 39 data, 36 checks -> 75 physical qubits
+#   lp39[[39,7,?]]: 39 data + 36 checks = 75 physical qubits
 #   3 rounds x 36 checks = 108 syndrome bits
 #
-# ⚠ The distance is written `?` because it is not established in this tree — lp39's own header
-#   writes [[39, 7, .]]. The parser CHECKS n and k against the construction; it does not check d,
-#   because computing a code distance is a minimum-weight search.
+# The distance is `?` because it is not established in this tree - lp39's own header writes
+# [[39, 7, .]]. The parser CHECKS n and k against the construction; it does not check d, because
+# a code distance is a minimum-weight search.
 #
-# ★ Memory is indifferent to WHICH logical qubit you hold: extraction covers all 36 checks either
-#   way. 05 and 06 are where the logical index starts to matter.
+# Note q: 7 in the header - one block, seven logical qubits. Memory is indifferent to WHICH one
+# you hold; 05 and 06 are where the logical index starts to matter.
 
 codes:
   M : 1 x lp39[[39,7,?]]
 
-program:
+program[q: 7, c: 108, anc: 0]:
   extract M[0][0] rounds=3 -> c[0,108)
   decode rounds=3 c[0,108)

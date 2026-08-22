@@ -112,6 +112,7 @@ import FormalRV.QEC.Surface.LayoutPins
 import FormalRV.QEC.Surface.Statements
 import FormalRV.QEC.Surface.StatementsPins
 import FormalRV.QEC.Surface.Parser
+import FormalRV.QEC.Surface.ParserProgram
 import FormalRV.QEC.Surface.FromQec
 import FormalRV.QEC.Surface.FromQecPins
 import FormalRV.QEC.Surface.ExampleCorpus

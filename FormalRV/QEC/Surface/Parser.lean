@@ -169,94 +169,9 @@ def parseCRange (s : String) : Option CRange :=
 def parseRounds (s : String) : Option Nat :=
   if s.trim.startsWith "rounds=" then (s.trim.drop 7).toString.toNat? else none
 
-/-! ## §5. The whole file — and the two syndrome checks.
+/-! ## §5. The program section lives in `ParserProgram.lean`.
 
-★★ **WHERE THE SYNDROME GOES IS EXPLICIT, AND CHECKED.**  `extract rounds=r -> c[lo,hi)` names the
-classical bits the syndrome is written to, and `decode rounds=r c[lo,hi)` names the bits the decoder
-reads.  Two conditions are enforced, and both are real:
-
-1. **WIDTH.**  `hi − lo` must equal `r × checks(code)` — one bit per stabilizer check per round.
-   `Kernel/Gadgets.lean:60` computes the same quantity as `r.eval env * P.checksPerRound k d`, so
-   the number is not invented here.  A range of the wrong size is a parse error.
-2. **DECODE READS WHAT EXTRACT WROTE.**  A `decode` must name the range of the `extract` before it.
-   Decoding a range nobody wrote, or a different one, is a parse error — the file-level analogue of
-   `Discipline.decodeBeforeFeedforward`, which forbids a conditional running on undecoded syndrome.
-
-⚠ The range does NOT reach `KStmt`: it has no field for it, and widening `extract`/`decode` would
-touch 39 files including the discipline and resource theorems.  So the range is CHECKED here and
-returned alongside; it is not silently dropped, and the checks are what give it force.
--/
-
-/-- **THE PARSE.**  `codes:` then `program:`; anything else is refused. -/
-def parseFile (src : String) : Except String (QecDecl × List KStmt × List CRange) := do
-  let ls := logicalLines src
-  let mut fams : List BlockFamily := []
-  let mut stmts : List KStmt := []
-  let mut rngs : List CRange := []
-  let mut sect : String := ""
-  let mut seamOpen : Bool := false          -- is a merge currently open?
-  let mut lastExtract : Option CRange := none
-  for (n, l) in ls do
-    let fail (e : String) : Except String Unit := throw s!"line {n}: {e}"
-    if l == "codes:" then sect := "codes"
-    else if l == "program:" then sect := "program"
-    else if sect == "codes" then
-      match parseFamily l with
-      | .ok f => fams := fams ++ [f]
-      | .error e => fail e
-    else if sect == "program" then
-      let D : QecDecl := ⟨fams⟩
-      if l.startsWith "merge " then
-        match parseFactors (l.drop 6).toString >>= commonAxis with
-        | some (ax, as) =>
-            -- ⚠ A MERGE JOINS TWO OR MORE LOGICAL QUBITS.  `merge Z[M[0][0]]` is not a surgery —
-            -- there is nothing to join to, and no seam is opened.  Refused, not silently accepted.
-            if as.length < 2 then
-              fail s!"`merge` needs TWO OR MORE logical qubits; got {as.length}. A single-operand merge opens no seam — for idle memory use `extract` alone"
-            else match mergeAt D ax as with
-              | some st => stmts := stmts ++ [st]; seamOpen := true
-              | none    => fail "address out of range"
-        | none => fail "bad or mixed-axis factor list"
-      else if l.startsWith "extract " then
-        -- `extract <addr> rounds=r -> c[lo,hi)` — WHICH patch is being extracted is explicit.
-        -- ★ Extraction is per-PATCH: the address selects the block, and the syndrome covers ALL of
-        --   that block's checks.  Idle patches extract too, which is why this needs no open seam.
-        match (l.drop 8).toString.splitOn "->" with
-        | [lhs, rng] =>
-            match (lhs.trim.splitOn " ").filter (fun x => !x.trim.isEmpty) with
-            | [tgt, r] =>
-                match parseAddr tgt, parseRounds r, parseCRange rng with
-                | some a, some rr, some cr =>
-                    match QecDecl.codeOf D a with
-                    | none => fail s!"`extract` names an address in no declared family"
-                    | some cd =>
-                        if !(QecDecl.addrOK D a) then fail "extract address out of range"
-                        else if cr.hi - cr.lo != rr * checkCount cd then
-                          fail s!"syndrome range c[{cr.lo},{cr.hi}) holds {cr.hi - cr.lo} bits but {rr} rounds x {checkCount cd} checks needs {rr * checkCount cd}"
-                        else
-                          stmts := stmts ++ [extractK rr]; rngs := rngs ++ [cr]
-                          lastExtract := some cr
-                | _, _, _ => fail "expected `extract addr rounds=n -> c[lo,hi)`"
-            | _ => fail "expected `extract addr rounds=n -> c[lo,hi)`"
-        | _ => fail "expected `extract addr rounds=n -> c[lo,hi)`"
-      else if l == "split" then
-        -- ⚠ `split` CLOSES a seam, so there must be one open.
-        if !seamOpen then fail "`split` with no open seam — a `merge` must precede it"
-        else stmts := stmts ++ [splitK]; seamOpen := false
-      else if l.startsWith "decode " then
-        let parts := ((l.drop 7).toString.splitOn " ").filter (fun x => !x.trim.isEmpty)
-        match parts with
-        | [r, rng] =>
-            match parseRounds r, parseCRange rng with
-            | some rr, some cr =>
-                if lastExtract != some cr then
-                  fail s!"`decode` reads c[{cr.lo},{cr.hi}) but the preceding `extract` wrote a different range (or none)"
-                else stmts := stmts ++ [decodeK rr]
-            | _, _ => fail "expected `decode rounds=n c[lo,hi)`"
-        | _ => fail "expected `decode rounds=n c[lo,hi)`"
-      else fail s!"unknown statement `{l}`"
-    else fail "text before any section header — expected `codes:` or `program:`"
-  if fams.isEmpty then throw "no `codes:` section — a .qec file must declare its code blocks"
-  return (⟨fams⟩, stmts, rngs)
+⚠ An earlier `parseFile` lived here and is DELETED, not kept alongside: `parseProgram` supersedes
+it, and two file parsers for one grammar is precisely the duplication the one-home rule forbids. -/
 
 end FormalRV.QEC.Surface.Parser

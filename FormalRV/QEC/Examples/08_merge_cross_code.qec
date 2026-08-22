@@ -1,20 +1,20 @@
-# 08 — ⚠ A CROSS-CODE MERGE: a surface patch joined to a Steane block.
+# 08 - A CROSS-CODE MERGE: a surface patch joined to a Steane block.
 #
-# ⚠⚠ THIS EXAMPLE IS KNOWINGLY UNDER-COUNTED, and it is here to make that visible.
-#    A joint measurement across two DIFFERENT code families needs two independent ancilla systems
-#    PLUS a bridge system B with its own gauge checks (arXiv:2407.18393: "connect them through a
-#    bridge system B"). The bridge is NOT modelled, so nothing here prices it.
-#    Do not quote a total from this file.
+# KNOWINGLY UNDER-COUNTED, and here to make that visible. A joint measurement across two DIFFERENT
+# code families needs two independent ancilla systems PLUS a bridge system B with its own gauge
+# checks (arXiv:2407.18393: "connect them through a bridge system B"). The bridge is NOT modelled,
+# so anc[0,5) below prices only the operator weight. Do not quote a total from this file.
 #
-# ⚠ The syndrome width below is that of the EXTRACTED patch (surface, 8 checks). For a genuine
-#   cross-code seam the merged code's check count is what matters, and it is neither operand's.
+# The merged block holds 9 + 7 = 16 data qubits, which IS checked. Its check count is modelled as
+# 8 + 6 = 14, so 3 rounds = 42 syndrome bits.
 
 codes:
   P : 1 x rotatedSurface[[9,1,3]]
   S : 1 x steane[[7,1,3]]
 
-program:
-  merge Z[P[0][0]] Z[S[0][0]]
-  extract P[0][0] rounds=3 -> c[0,24)
-  split
-  decode rounds=3 c[0,24)
+program[q: 2, c: 42, anc: 5]:
+  alloc anc[0,5)
+  bridged[[16,1,3]] T0 = merge Z[P[0][0]] Z[S[0][0]] with anc[0,5)
+  extract T0[0][0] rounds=3 -> c[0,42)
+  Z[P[0][0]] Z[S[0][0]] = split T0
+  decode rounds=3 c[0,42)

@@ -22,7 +22,7 @@
   build result.  A negative control for this is the only way to know the binding is live —
   `FromQecPins` carries one.
 -/
-import FormalRV.QEC.Surface.Parser
+import FormalRV.QEC.Surface.ParserProgram
 import Lean.Elab.Command
 
 namespace FormalRV.QEC.Surface
@@ -59,9 +59,9 @@ def elabQecDef : CommandElab := fun stx => do
       let p := path.getString
       let src ← liftM (m := IO)
         (FormalRV.QParamSpec.Core.SourceLoad.loadProg p)
-      match Parser.parseFile src with
+      match Parser.parseProgram src with
       | .error e => throwError s!"qec_def: {p} REFUSED — {e}"
-      | .ok (_, stmts, _) =>
+      | .ok (_, stmts, _, _) =>
           let val := toExpr stmts
           liftTermElabM do
             Lean.addAndCompile (.defnDecl {
