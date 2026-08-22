@@ -144,5 +144,53 @@ theorem maMeasANDNReleaseReq_present : (maMeasANDNReleaseReq.assumes.isSome && m
 
 
 
+/-! ## §4 ★★★ THE `define` TABLE, PINNED — the integer model of the gates
+
+⚠⚠ These six `define`s ARE the specification of what this file's gadgets do.  `vFirst` is literally
+the body of `gidneyFirst` (`CCX(0,1,2); CX(2,3); CX(2,4)`) written as arithmetic on the register-as-
+a-number.  So a row here is proved by showing the CIRCUIT's basis action equals the DEFINE's value —
+and `CorpusRail` §7 (`flip_eq_xor`) is the bridge that makes the two comparable at all.
+
+★ `rfl`, so these pin the FILE's bodies.  If a `define` drifts, these break before any row does.
+⚠ An unresolved `define` evaluates to `0` silently, so a row must be stated against `maDefs` — the
+`qparmspec_defs` parse of this same file — never against `[]`.
+
+★ Reduced through `flip_eq_xor`, the model is exactly the gates:
+      `cxV(u,w,x)     = if testBit x u then x ^^^ 2^w else x`
+      `ccxV(u,v,w,x)  = if testBit x u && testBit x v then x ^^^ 2^w else x` -/
+
+theorem bit_lookup : maDefs.find? (fun p => p.1 == "bit")
+    = some ("bit", { params := ["e","k"],
+                     body := SExpr.mod (SExpr.shr (.var "e") (.var "k")) (.lit 2) }) := rfl
+
+theorem flip_lookup : maDefs.find? (fun p => p.1 == "flip")
+    = some ("flip", { params := ["x","k"],
+                      body := SExpr.iteCmp CmpOp.eq (SExpr.app "bit" [.var "x", .var "k"]) (.lit 1)
+                                (SExpr.sub (.var "x") (SExpr.pow (.lit 2) (.var "k")))
+                                (SExpr.add (.var "x") (SExpr.pow (.lit 2) (.var "k"))) }) := rfl
+
+theorem xorInto_lookup : maDefs.find? (fun p => p.1 == "xorInto")
+    = some ("xorInto", { params := ["x","k","v"],
+                         body := SExpr.iteCmp CmpOp.eq (.var "v") (.lit 1)
+                                   (SExpr.app "flip" [.var "x", .var "k"]) (.var "x") }) := rfl
+
+theorem cxV_lookup : maDefs.find? (fun p => p.1 == "cxV")
+    = some ("cxV", { params := ["u","w","x"],
+                     body := SExpr.app "xorInto"
+                               [.var "x", .var "w", SExpr.app "bit" [.var "x", .var "u"]] }) := rfl
+
+theorem ccxV_lookup : maDefs.find? (fun p => p.1 == "ccxV")
+    = some ("ccxV", { params := ["u","v","w","x"],
+                      body := SExpr.app "xorInto"
+                                [.var "x", .var "w",
+                                 SExpr.mul (SExpr.app "bit" [.var "x", .var "u"])
+                                           (SExpr.app "bit" [.var "x", .var "v"])] }) := rfl
+
+theorem vFirst_lookup : maDefs.find? (fun p => p.1 == "vFirst")
+    = some ("vFirst", { params := ["x"],
+                        body := SExpr.app "cxV" [.lit 2, .lit 4,
+                                  SExpr.app "cxV" [.lit 2, .lit 3,
+                                    SExpr.app "ccxV" [.lit 0, .lit 1, .lit 2, .var "x"]]] }) := rfl
+
 end FormalRV.QParamSpec.CorpusMeasAdder
 
