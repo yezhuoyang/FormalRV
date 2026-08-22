@@ -1,14 +1,14 @@
 /-
   Exercise.ParserCheck — THE `.prog` ACCEPTANCE GATE.
 
-  `Exercise/Programs.lean` DEFINES each program as the parse of its file (`prog_def`), so "the file
+  `FormalRV/QParamSpec/Programs.lean` DEFINES each program as the parse of its file (`prog_def`), so "the file
   and the Lean term agree" is now true by identity and is no longer a check worth writing.  What is
   still real, and what this module gates:
 
     (1) TEXT ROUND-TRIP        `parse (print (parse t)) = parse t` — the file says what it means,
                                so a reader who trusts the text is not being misled by the printer.
     (2) GADGET AGREEMENT       every `gadget` block equals the canonical library entry
-                               (`Exercise/ProgramsQ.lean` §2 states this as theorems; here it is
+                               (`FormalRV/QParamSpec/ProgramsQ.lean` §2 states this as theorems; here it is
                                re-run cache-proof, over the file text).
     (3) THE DECLARATION CHECKS `q:` / `c:` / call-name / call-arity all pass — AND ARE
                                NON-VACUOUS: the decided-vs-residual counts are printed and pinned.
@@ -54,7 +54,7 @@
 
   ★★ THE GATE THAT CANNOT REPLAY — this is what CI runs:
 
-      lake env lean Exercise/ParserCheck.lean     # exit 1 on drift, 0 on agreement
+      lake env lean FormalRV/QParamSpec/ParserCheck.lean     # exit 1 on drift, 0 on agreement
 
   Direct elaboration has no olean to replay.  (The permanent fix is `lakefile.lean` with the
   `.prog` files as `inputFile` targets; TOML cannot express an extra file dependency.)
@@ -63,8 +63,11 @@
   left `lake build` at EXIT 0 with the only trace a line in a log nobody greps.  An `#eval` that
   raises is an elaboration error; that is the difference between a gate and a decoration.
 -/
-import Exercise.Show
-import Exercise.GadgetLibrary
+import FormalRV.QParamSpec.Show
+import FormalRV.QParamSpec.GadgetLibrary
+-- ⚠ ADDED 2026-08-21.  §15 now pins the HANDOFF between the two readers: what this one skips,
+-- that one must read.  A control that only checked the skip would be a control for a hole.
+import FormalRV.QParamSpec.QParamParser
 
 namespace Exercise.ParserCheck
 
@@ -76,11 +79,11 @@ set_option relaxedAutoImplicit false
 
 /-! ## The five sources, as COMPILE-TIME DEPENDENCIES -/
 
-def djSrc        : String := include_str "programs/DJ.prog"
-def groverSrc    : String := include_str "programs/Grover.prog"
-def measAdderSrc : String := include_str "programs/MeasAdder.prog"
-def lookupSrc    : String := include_str "programs/Lookup.prog"
-def shorSrc      : String := include_str "programs/Shor.prog"
+def djSrc        : String := include_str "../../Exercise/programs/DJ.prog"
+def groverSrc    : String := include_str "../../Exercise/programs/Grover.prog"
+def measAdderSrc : String := include_str "../../Exercise/programs/MeasAdder.prog"
+def lookupSrc    : String := include_str "../../Exercise/programs/Lookup.prog"
+def shorSrc      : String := include_str "../../Exercise/programs/Shor.prog"
 
 /-! ## §4's census — the constructs the grammar deleted -/
 
@@ -135,7 +138,7 @@ private def sameDef (a b : GadgetDef) : Bool :=
     wire-valued PARAMETER instead (`andChain(n, anc)`); `placed` counts the sites where the map
     does the work.  Pinning both is what stops "every call has a placement" from being read as
     "every call is placed by its map" — which is the exact overclaim
-    `Exercise/Spec/Placement.lean` was written to correct. -/
+    `FormalRV/QParamSpec/Placement.lean` was written to correct. -/
 private def checkSrc (file src : String) (expected : LegacyCensus)
     (expPlaced expId expBlocks : Nat) : Except String String :=
   match parseFile src with
@@ -144,9 +147,9 @@ private def checkSrc (file src : String) (expected : LegacyCensus)
     match checkFile f with
     | .error e => .error s!"{file}: DECLARATION CHECK REFUSED — {e.pretty}"
     | .ok rep =>
-      let okRT  := match Exercise.Show.roundTrips src with | .ok b => b | .error _ => false
+      let okRT  := match FormalRV.QParamSpec.Show.roundTrips src with | .ok b => b | .error _ => false
       let bad := f.env.filterMap (fun d =>
-        match Exercise.GadgetLibrary.fullEnv.find? (fun e => e.name == d.name) with
+        match FormalRV.QParamSpec.GadgetLibrary.fullEnv.find? (fun e => e.name == d.name) with
         | none   => some (d.name ++ " (not in the canonical env)")
         | some e => if sameDef d e then none else some d.name)
       let cen := fileCensus f
@@ -237,6 +240,7 @@ def errTag : Exercise.Parser.Err → String
   | .specDefineArity ..           => "specDefineArity"
   | .specDefineForwardRef ..      => "specDefineForwardRef"
   | .specDefineKind ..            => "specDefineKind"
+  | .specDefineNotRead ..         => "specDefineNotRead"
 
 /-- The verdict on a whole source, as a CLAUSE NAME.  `parse error` is kept separate from every
     checker clause: a grammar refusal and a check refusal are different guarantees. -/
@@ -362,7 +366,7 @@ by the declared number alone, so a refusal is attributable to the width and noth
   -- ⚠⚠★ AND A NEWLY MEASURED INCOMPLETENESS IN A NEIGHBOURING CLAUSE, PINNED HERE RATHER THAN
   -- LEFT TO BE REDISCOVERED.  The SAME file with a SYMBOLIC `q:` is refused as OUT OF ORDER:
   -- `slotOutOfOrder` compares `normE (prev + 1)` with `normE next`, and `normE`
-  -- (`Exercise/Core/Normalise.lean`) does not REASSOCIATE — so `((n+4)+1)+1` and `(n+4)+2` are
+  -- (`FormalRV/QParamSpec/Core/Normalise.lean`) does not REASSOCIATE — so `((n+4)+1)+1` and `(n+4)+2` are
   -- different terms for the same number.  ⇒ THREE OR MORE DIRECT measurements at a symbolic base
   -- cannot pass, whatever slots they use.  It has never bitten because every shipped program
   -- measures inside a LOOP, and a loop is ONE entry in `slotsInOrder`.  Not fixed here: the repair
@@ -694,7 +698,7 @@ private def specSrcArr (block : String) : String :=
   -- (ii-b) ★★ THE ACCEPT THAT KEEPS (ii) ATTRIBUTABLE.  Identical text, identical read, ONE extra
   --        header line `arrays  T` — and it parses.  So (ii) refuses the missing DECLARATION, not
   --        "array reads" as a class.  `Exercise/programs/Lookup.prog` is the live instance:
-  --        it declares `arrays T` and `Exercise/Spec/Lookup.lean` supplies `lookupAenv tbl`,
+  --        it declares `arrays T` and `FormalRV/QParamSpec/Lookup.lean` supplies `lookupAenv tbl`,
   --        whose one key is the string `"T"`.
   expectArr "a `requires` reading a DECLARED array"
     "spec program:\n  requires  0 < T[0]\n" "accepted"
@@ -718,8 +722,16 @@ private def specSrcArr (block : String) : String :=
     "spec program:\n  requires\n" "parse error"
   expect "a malformed proposition"
     "spec program:\n  requires  0 <\n" "parse error"
-  expect "a spec line PHASE 1 does not read (refused, NOT ignored)"
-    "spec program:\n  requires  0 < n\n  assumes  none\n" "parse error"
+  -- ⚠⚠ **THIS CONTROL WAS INVERTED, 2026-08-20, AND THE INVERSION IS THE POINT.**  It read
+  -- `"a spec line PHASE 1 does not read (refused, NOT ignored)" … "parse error"`, and it was
+  -- RIGHT while nothing read the four columns: silently dropping one made the file promise less
+  -- than it appeared to.  `FormalRV/QParamSpec/QParamParser.lean` now reads all five columns and
+  -- `QParamMeaning.lean` gives them meaning, so this reader SKIPS them and the shipped `.prog`
+  -- files may finally carry them (`Exercise/programs/DJ.prog` now does).
+  -- ★ Kept and inverted IN PLACE rather than deleted: it is the compiled record that the refusal
+  -- was deliberate and that lifting it was too.  It dies with this reader.
+  expect "a spec line this reader SKIPS because another reader owns it"
+    "spec program:\n  requires  0 < n\n  assumes  none\n" "accepted"
   expect "an unknown spec line"
     "spec program:\n  ensuring  none\n" "parse error"
   -- ★ ATTRIBUTABLE: the identical fixture with a well-formed `requires` is ACCEPTED, so each
@@ -741,33 +753,96 @@ private def specSrcArr (block : String) : String :=
   IO.println s!"  ✓ `params n, rec` → {ok}"
   IO.println "═══ reserved `dim`: 1 refusal + 1 accept ═══"
 
-/-! ## §15 ★★★ NEGATIVE CONTROLS FOR `define` — `SpecTem/00_GRAMMAR.md` §5
+/-! ### ⚠⚠★★★ A `spec` BLOCK IN THE HEADER — THE BLOCK THAT VANISHED
 
-NO `.prog` FILE IN THE SUITE DECLARES A `define` YET, so without this section every clause of the
-new column would have ZERO coverage — not "coverage only where it passes", which is §6-§14's
-recurring defect, but none at all.  Each control below puts one clause at an input where it must
-REFUSE, and names the CONSTRUCTOR through `errTag`.
+`parseFile` pass 2 begins at `lines.drop nHdr`, i.e. at the first `gadget `/`program[` line, so a
+`spec <unit>:` written ABOVE that line can never be READ.  It was not refused either: pass 1's
+fall-through throw is guarded by `!inSkipped`, and any preceding `define `/`amps ` latches that flag
+TRUE.  The file therefore parsed CLEAN with `specs = []` — the whole block gone, silently.
 
-★ THE THREE ACCEPTS AT THE END ARE THE LOAD-BEARING ONES, and two of them check the EXPANSION and
-not merely that the file was accepted:
+⚠ **THE FIVE SHIPPED FILES ESCAPED BY ACCIDENT OF ORDERING, NOT BY DESIGN.**  Each happens to end
+its header with a `map` line, which resets the flag.  The design corpus is already in the vulnerable
+shape: `10_DJ`, `20_Grover`, `30_MeasAdder` and `40_Lookup` all end their headers with a `define`.
 
-  (A1) a `define`d `requires` and the same clause WRITTEN OUT parse to the SAME `SProp`.  This is
-       the only check in the tree that says `define` computes the right thing; "accepted" alone
-       would pass just as well on a macro that expanded to `True`.
-  (A2) an actual argument that collides with a binder INSIDE the body is α-renamed rather than
-       captured — the silent-mis-transcription failure `00_GRAMMAR.md` §5 warns about, made
-       visible by printing the result.
-  (A3) a plain accept, so every refusal above is attributable to its own clause. -/
+★ THE CONTROL DISCRIMINATES.  §A is the vulnerable shape (a `define`, THEN the header spec) and must
+be REFUSED; §B is the same file with the block where it belongs and must still be ACCEPTED **with
+its spec present** — a refusal that also killed the legal placement would be a regression, and
+`specs.length = 1` is what separates "read it" from "walked past it". -/
+#eval show IO Unit from do
+  let vulnerable :=
+    "params n\ndefine f(x) = x\nspec program:\n  requires 0 < n\nprogram[q: n, c: n]:\n  H(0)\n"
+  let legal :=
+    "params n\ndefine f(x) = x\nprogram[q: n, c: n]:\n  H(0)\nspec program:\n  requires 0 < n\n"
+  let nDropped : Nat :=
+    match Exercise.Parser.parseFile vulnerable with
+    | .ok f    => f.specs.length + 1   -- accepted at all ⇒ the defect is back
+    | .error _ => 0
+  if nDropped != 0 then
+    throw <| IO.userError "header-spec control: a `spec` block in the HEADER was ACCEPTED — the silent-loss defect is back"
+  IO.println "  ✓ `define` then a HEADER `spec` block → refused (was: dropped silently)"
+  let nLegal : Nat :=
+    match Exercise.Parser.parseFile legal with
+    | .ok f    => f.specs.length
+    | .error _ => 0
+  if nLegal != 1 then
+    throw <| IO.userError s!"header-spec control: the LEGAL placement carried {nLegal} spec(s), expected 1 — refused, or walked past"
+  IO.println s!"  ✓ the same block AFTER `program[` → accepted, {nLegal} spec read"
+  IO.println "═══ header spec: 1 refusal + 1 attributable accept ═══"
+
+/-! ## §15 ★★★ `define` — THE COLUMN THIS READER NO LONGER OWNS, AND THE SAFETY NET THAT MAKES
+    THAT SOUND
+
+⚠⚠ **REWRITTEN 2026-08-21.  THE PREVIOUS §15 TESTED CODE THAT IS NOW UNREACHABLE.**  It put seven
+`Err` clauses (`specDefineRecursive`, `…Duplicate`, `…ShadowsParam`, `…FreeName`, `…ForwardRef`,
+`…Arity`, `…Kind`) at inputs where they must refuse — and every one of them is raised from
+`parseDefineDecl` or `checkFile` (0a), which `parseFile` pass 1 no longer calls.  Keeping those
+fixtures would have been the worst kind of green: a control suite reporting on a code path that can
+no longer run.
+
+★ WHY THE COLUMN MOVED.  This reader's `GExpr` has ten constructors and none of them is `Σ`,
+`sqrt`, `min` or `⊕`; its only conditional is `ifLt`, whose test must be `<`; and §5's recursive
+`f(0,…)` / `f(k+1,…)` pair has no representation at all.  The corpus uses every one of those, so
+parsing a corpus `define` here could only ever REFUSE — which would forbid the shipped `.prog`
+files from carrying a column `FormalRV/QParamSpec/QParamParser.lean` reads in full.
+
+★★ WHAT IS CONTROLLED BELOW, and it is the pair that matters:
+  (S1) this reader ACCEPTS the corpus's `define` shapes — recursive, `Σ`, `>>`, `=`-tested `if`,
+       `sqrt`, and WRAPPED over several physical lines;
+  (S2) the OTHER reader actually reads them — same source, `defenv` with the right names/arities.
+       Without (S2), (S1) is a control for a hole.
+  (S3) ⚠⚠ **THE SAFETY NET.**  `requires` is the ONE spec line this reader still parses, so it is
+       the one place a skipped `define` could be misread.  A `requires` calling one is REFUSED
+       (`specDefineNotRead`) rather than expanded to the `#define` placeholder — whose
+       `GExpr.eval` is `getD 0`, i.e. a silently-zero clause.  This is the discriminating control:
+       remove the `allNames` arm in `resolveCall` and it goes red.
+  (S4) a name NOTHING declares is still `specDefineUnknown`, so (S3) is attributable to the
+       DECLARED-but-unread case and not to "any unknown call".
+  (S5) §9.3 is untouched: a spec function in a PROGRAM body is still refused.
+  (S6) a WRAPPED `resource` line is accepted — the continuation bug that stopped
+       `FormalRV/QParamSpec/QParam/10_DJ.prog:24-26` from being portable at all.
+
+⚠ RECORDED FOR THE NEXT SESSION, NOT DONE HERE: `parseDefineDecl`, `expandCallE`/`expandCallP`,
+`checkFile` (0a) and `Show.renderDefine` are now unreachable from `parseFile`, and with them the
+`Err` constructors `specDefineDuplicate`, `specDefineRecursive`, `specDefineShadowsParam`,
+`specDefineFreeName`, `specDefineForwardRef`, `specDefineArity` and `specDefineKind`.  Deleting
+them is the correct follow-up (`DELETE SCAFFOLDING`); it is a separate commit because it is a
+deletion, not a fix. -/
 
 private def defSrc (hdr block : String) : String :=
   "params  n, m\n" ++ hdr ++ "\nprogram[q: n + 4, c: 1]:\n  measure 0 -> c[0]\n\n" ++ block
 
-/-- The parsed `requires` of every spec in a source, as text — so two SOURCES can be compared by
-    what they MEAN and not by how they are spelled. -/
-private def requiresOf (src : String) : String :=
-  match Exercise.Parser.parseFile src with
-  | .error e => "parse error: " ++ e
-  | .ok f    => String.intercalate " ; " (f.specs.map (fun s => Exercise.Show.renderSProp 6 s.requires))
+/-- ★ THE CORPUS'S OWN SHAPES — every construction this reader cannot express, including a
+    `define` WRAPPED over two physical lines, which is what `FormalRV/QParamSpec/QParam/30_MeasAdder.prog:11-13`
+    does. -/
+private def corpusDefines : String :=
+  "define bit(e, k)              = (e >> k) % 2\n" ++
+  "define zeroBits(0, s)         = 0\n" ++
+  "define zeroBits(k+1, s)       = zeroBits(k, s) + (if bit(s, k) = 0 then 1 else 0)\n" ++
+  "define popCountBelow(w, e)    = Σ i < w . bit(e, i)\n" ++
+  "define djDepth(w, a)          = if w = 0 then 4 else w + 5\n" ++
+  "define grvSin(w)              = 1 / sqrt(2^w)\n" ++
+  "define wrapped(x, y)          = x\n" ++
+  "                              + y"
 
 #eval show IO Unit from do
   let expect (why hdr block verdict : String) : IO Unit := do
@@ -775,131 +850,56 @@ private def requiresOf (src : String) : String :=
     if got != verdict then
       throw <| IO.userError s!"define control ({why}): expected {verdict}, got {got}"
     IO.println s!"  ✓ {why} → {got}"
-  -- (i) a call to a `define` nothing declares
-  expect "a `requires` calling an undeclared `define`"
-    "define lt(x, c) = if x < c then 1 else 0"
-    "spec program:\n  requires  nosuch(n) = 1\n" "specDefineUnknown"
-  -- (ii) the right callee at the wrong arity — silent otherwise: the unsubstituted formal would
-  --      simply read as 0.
-  expect "a call at the wrong arity"
-    "define lt(x, c) = if x < c then 1 else 0"
-    "spec program:\n  requires  lt(n) = 1\n" "specDefineArity"
-  -- (iii) an ARITHMETIC `define` used as a proposition …
-  expect "an arithmetic `define` in proposition position"
-    "define lt(x, c) = if x < c then 1 else 0"
-    "spec program:\n  requires  lt(n, 9) ∧ 0 < n\n" "specDefineKind"
-  -- (iv) … and a PROPOSITIONAL one used as a number
-  expect "a propositional `define` in arithmetic position"
-    "define pos(x) = 0 < x"
-    "spec program:\n  requires  pos(n) + 1 = 2\n" "specDefineKind"
-  -- (v) SCOPE: a body that reads a file-level `params` entry.  ⚠ THE DELIBERATE ONE — a `define`
-  --     is expanded at its CALL SITE, so a body naming `n` captures a value the caller never
-  --     passed, and an unbound name reads as 0.
-  expect "a `define` body that reads a file-level `param`"
-    "define g(x) = x + n"
-    "spec program:\n  requires  0 < g(1)\n" "specDefineFreeName"
-  -- (vi) a formal that shadows a `params` entry: both readings type-check, and they differ
-  expect "a formal that shadows a `params` entry"
-    "define g(n) = n + 1"
-    "spec program:\n  requires  0 < g(1)\n" "specDefineShadowsParam"
-  -- (vii) ★★ RECURSION, THE STATED LIMITATION.  §5's base/step shape has a formal that is not a
-  --       name; parse-time expansion cannot implement it and it is refused BY NAME.
-  expect "§5's recursive base-case shape `f(0, …)`"
-    "define f(0, x) = 0"
-    "spec program:\n  requires  0 < n\n" "specDefineRecursive"
-  expect "§5's recursive step shape `f(k+1, …)`"
-    "define f(k+1, x) = x"
-    "spec program:\n  requires  0 < n\n" "specDefineRecursive"
-  -- (viii) …and a body that simply calls itself
-  expect "a `define` whose body calls itself"
-    "define f(x) = f(x) + 1"
-    "spec program:\n  requires  0 < n\n" "specDefineRecursive"
-  -- (ix) two equations for one name are two definitions, and nothing chooses
-  expect "two `define`s with one name"
-    "define g(x) = x + 1\ndefine g(y) = y + 2"
-    "spec program:\n  requires  0 < g(1)\n" "specDefineDuplicate"
-  -- (x) §5: "calls only to earlier `define`s" — the ORDERING is the totality argument
-  expect "a `define` calling one declared LATER"
-    "define g(x) = h(x) + 1\ndefine h(x) = x + 1"
-    "spec program:\n  requires  0 < g(1)\n" "specDefineForwardRef"
-  -- (xi) GRAMMAR: §9.3 — a spec function may not appear in a PROGRAM body
-  let inProg := "params  n\ndefine lt(x, c) = if x < c then 1 else 0\n\n\
-                 program[q: n + 4, c: 1]:\n  X(lt(0, 1))\n"
-  let gotP := verdictOf inProg
-  if gotP != "parse error" then
-    throw <| IO.userError s!"define control (call in a program body): expected parse error, got {gotP}"
-  IO.println s!"  ✓ a `define` call in a program body → {gotP}"
-  -- (xii) §5's amplitude-returning form needs `amps`, which PHASE 1 does not read: refused by name
-  expect "§5's amplitude-returning `define f(…)(x) = …`"
-    "define l1(n, s)(x) = x + 1"
-    "spec program:\n  requires  0 < n\n" "parse error"
-  -- ── ★ (A3) THE ATTRIBUTABLE ACCEPT ──────────────────────────────────────────────────────────
-  expect "an arithmetic `define`, called where a number is admissible"
-    "define lt(x, c) = if x < c then 1 else 0"
-    "spec program:\n  requires  lt(n, 9) = 1\n" "accepted"
-  expect "a PROPOSITIONAL `define`, called where a proposition is admissible"
-    "define Order(a, r, N) = 0 < r ∧ a^(r) mod N = 1"
-    "spec program:\n  requires  Order(m, n, 9)\n" "accepted"
-  expect "a `define` that calls an EARLIER `define`"
-    "define sq(x) = x·x\ndefine quad(x) = sq(x)·sq(x)"
-    "spec program:\n  requires  0 < quad(m)\n" "accepted"
-  IO.println "═══ define: 12 refusals + 3 accepts ═══"
+  -- (S1) every corpus shape this reader cannot express is ACCEPTED, not refused
+  expect "the corpus's `define` shapes (recursive, Σ, >>, `=`-tested if, sqrt, WRAPPED)"
+    corpusDefines "spec program:\n  requires  0 < n\n" "accepted"
+  -- (S1b) `amps` too — it gates §5's function-valued `define f(…)(x)`
+  expect "an `amps` header"
+    "amps α" "spec program:\n  requires  0 < n\n" "accepted"
+  -- (S3) ⚠⚠ THE SAFETY NET.  DECLARED here, NOT READ here, and CALLED from `requires`.
+  expect "a `requires` calling a DECLARED but unread `define`"
+    corpusDefines "spec program:\n  requires  0 < popCountBelow(n, m)\n" "specDefineNotRead"
+  -- (S4) …and a name nothing declares is still the OTHER refusal, so (S3) is attributable
+  expect "a `requires` calling a name NOTHING declares"
+    corpusDefines "spec program:\n  requires  nosuch(n) = 1\n" "specDefineUnknown"
+  -- (S6) a WRAPPED `resource` line, exactly `FormalRV/QParamSpec/QParam/10_DJ.prog:24-26`'s shape
+  expect "a `resource` line WRAPPED over three physical lines"
+    ""
+    ("spec program:\n  requires  0 < n\n" ++
+     "  resource   { toffoli: 0, t: 0, clifford: 3*n + 2, rot: 0, meas: n,\n" ++
+     "               depth: 4, width: n + 1, ops: 4*n + 2,\n" ++
+     "               qubits: n + 1 }\n")
+    "accepted"
+  -- (S5) §9.3 — a spec function in a PROGRAM body is still refused (an independent clause)
+  let inProg := "params  n\ndefine lt(x, c) = if x < c then 1 else 0\n\n" ++
+                "program[q: n + 4, c: 1]:\n  X(lt(0, 1))\n"
+  let gotProg := verdictOf inProg
+  if gotProg != "parse error" then
+    throw <| IO.userError s!"define control (§9.3 program body): expected parse error, got {gotProg}"
+  IO.println s!"  ✓ a spec function in a program body → {gotProg}"
+  IO.println "═══ define: skipped here, and the call site refuses LOUDLY ═══"
 
-/-! ### ★★★ (A1) THE EXPANSION IS THE RIGHT ONE — the check "accepted" cannot make
+/-! ### ★★★ (S2) …AND THE OTHER READER ACTUALLY READS THEM
 
-⚠ EVERY CONTROL ABOVE WOULD PASS ON A `define` THAT EXPANDED TO `True`.  This one would not: it
-parses a file that USES a `define` and a file that WRITES THE CLAUSE OUT, and compares the two
-`SProp`s.  That is the same discipline as the `dj_is_unchanged` agreement proof `00_GRAMMAR.md` §5
-asks each `define` to owe — done once, over the mechanism, at the parser. -/
+⚠ WITHOUT THIS, §15 ABOVE IS A CONTROL FOR A HOLE.  "This reader skips the column" is sound only
+because another reader owns it; asserting the skip without asserting the pickup would be exactly
+the `a-green-module-can-be-dead` shape.  Same source text, both readers. -/
 
 #eval show IO Unit from do
-  let withDef := requiresOf (defSrc "define lt(x, c) = if x < c then 1 else 0"
-                    "spec program:\n  requires  lt(n, 9) = 1 ∧ lt(m, n) = 0\n")
-  let written := requiresOf (defSrc ""
-                    "spec program:\n  requires  (if n < 9 then 1 else 0) = 1 ∧ \
-                     (if m < n then 1 else 0) = 0\n")
-  if withDef != written then
-    throw <| IO.userError s!"define expansion: `define` and written-out disagree\n  \
-                             via define : {withDef}\n  written out: {written}"
-  IO.println s!"  ✓ expansion agrees with the written-out clause: {withDef}"
-  -- ★ (A2) CAPTURE.  The body binds `s`; the CALL passes `s` (the caller's, bound by the outer
-  --   `∀ s < n .`).  A naive substitution would put the caller's `s` under the body's `∀ s` and
-  --   silently change what the clause says.  `SProp.substE` α-renames the body's binder instead.
-  let cap := requiresOf (defSrc
-      "define anyBelow(r, N) = ∀ s < r . s < N"
-      "spec program:\n  requires  ∀ s < n . anyBelow(s, 9)\n")
-  if (cap.splitOn "s'").length <= 1 then
-    throw <| IO.userError s!"define capture: the body's binder was NOT renamed: {cap}"
-  IO.println s!"  ✓ the body's binder is α-renamed, not captured: {cap}"
-  IO.println "═══ define: expansion agrees, and is capture-free ═══"
-
-/-! ### ★★★ THE ROUND-TRIP, ON A FILE THAT DECLARES `define`s
-
-⚠⚠ **NO `.prog` FILE IN THE SUITE DECLARES ONE**, so `Exercise/Show.lean`'s new
-`f.defines == f2.defines` clause is a check with NO INPUT — the `checker-clause-never-instantiated`
-shape, in the printer this time.  Deleting the clause, or `renderDefine` with it, would leave the
-five-file gate above entirely green.  This fixture is the input.
-
-★ AND IT PINS THE D4 DECISION, WHICH IS NOT THE OBVIOUS ONE.  What round-trips is the `define`
-TABLE plus the EXPANDED `requires` — the call site `lt(n, 9)` is gone from the data and no printer
-can put it back.  The printed file therefore says the same thing in more words, and the assertion
-below is that re-reading it is the identity.  See `Exercise/Show.lean`'s section note. -/
-
-#eval show IO Unit from do
-  let src := defSrc "define lt(x, c) = if x < c then 1 else 0\ndefine pos(y) = 0 < y"
-                    "spec program:\n  requires  lt(n, 9) = 1 ∧ pos(n)\n"
-  match Exercise.Show.roundTrips src with
-  | .error e    => throw <| IO.userError s!"define round-trip: REFUSED — {e}"
-  | .ok false   => throw <| IO.userError "define round-trip: parse (print (parse t)) ≠ parse t"
-  | .ok true    => pure ()
-  -- ★ PRINTED, so the reader SEES what the round-trip is over: two `define`s kept verbatim and a
-  --   `requires` whose calls are gone.
-  match Exercise.Parser.parseFile src with
-  | .error e => throw <| IO.userError s!"define round-trip: {e}"
+  let src := defSrc corpusDefines "spec program:\n  requires  0 < n\n"
+  match FormalRV.QParamSpec.QParamSpec.Parser.parseSpecFile src with
+  | .error e => throw <| IO.userError s!"QParamSpec reader REFUSED the same source: {e}"
   | .ok f    =>
-      IO.println "  ✓ a file with two `define`s round-trips; it prints as:"
-      for l in (Exercise.Show.renderFile [] f).splitOn "\n" do
-        if !l.trim.isEmpty then IO.println s!"      {l}"
-  IO.println "═══ define: the round-trip covers the new column ═══"
+      let got := f.defenv.map (fun p => p.1 ++ "/" ++ toString p.2.params.length)
+      let want := ["bit/2", "zeroBits/2", "popCountBelow/2", "djDepth/2", "grvSin/1", "wrapped/2"]
+      if got != want then
+        throw <| IO.userError s!"QParamSpec `defenv`: expected {want}, got {got}"
+      IO.println s!"  ✓ the other reader folds all six: {got}"
+      -- ⚠ the RECURSIVE pair is ONE entry, folded into an `iteCmp` guard — not two, not dropped
+      if f.defenv.length != 6 then
+        throw <| IO.userError "the recursive `zeroBits` pair did not fold to one entry"
+      IO.println "  ✓ the recursive pair folded to ONE `Defn`, not two and not zero"
+  IO.println "═══ define: what this reader skips, the other reader reads ═══"
+
 
 end Exercise.ParserCheck

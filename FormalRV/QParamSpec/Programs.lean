@@ -1,10 +1,10 @@
 /-
-  Exercise.Programs — THE FIVE PARAMETRIC PROGRAMS.
+  FormalRV.QParamSpec.Programs — THE FIVE PARAMETRIC PROGRAMS.
   ══════════════════════════════════════════════════════════════════════
   ★★★★★★ **NO PROGRAM IS DEFINED IN LEAN HERE.  EACH IS THE PARSE OF ITS `.prog` FILE.**
 
   `Exercise/programs/<P>.prog` is the ONE definition of program `<P>`.  `prog_def`
-  (`Exercise/FromProg.lean`) reads the file at elaboration time, runs
+  (`FormalRV/QParamSpec/FromProg.lean`) reads the file at elaboration time, runs
   `Exercise.Parser.parseChecked` — the parse AND the `q:` / `c:` / call-resolution checks — reflects
   the resulting `Circ` into a term, and DECLARES the constant to be exactly that parse.
   `scripts/check_prog_sole_source.py` (a CI step) refuses a hand-written Lean term creeping back in.
@@ -12,11 +12,11 @@
   ⚠⚠ **WHY THIS FILE NO LONGER CONTAINS THE PROGRAMS — READ BEFORE "RESTORING" THEM.**
   It used to hold five hand-written `Circ` terms, and its own header called itself "THE CANONICAL,
   LEAN-PARSEABLE STORE OF THE PROGRAMS … the source of truth is this file".  The program files were
-  then GENERATED FROM those terms by `Exercise/Emit.lean` ("a review surface") and COMPARED back by
-  `Exercise/ParserCheck.lean`.  That is two sources with a comparison between them, and a comparison
+  then GENERATED FROM those terms by `FormalRV/QParamSpec/Emit.lean` ("a review surface") and COMPARED back by
+  `FormalRV/QParamSpec/ParserCheck.lean`.  That is two sources with a comparison between them, and a comparison
   is exactly what can be satisfied by editing whichever side is inconvenient.
   ⇒ The dependency is inverted.  The file is the definition; there is no second copy to reconcile.
-  ⚠ `Exercise/Emit.lean` IS DELETED, not disabled — it survives as `Exercise/GadgetLibrary.lean`,
+  ⚠ `FormalRV/QParamSpec/Emit.lean` IS DELETED, not disabled — it survives as `FormalRV/QParamSpec/GadgetLibrary.lean`,
   which carries only the environment.  An emitter pointed at the source would destroy the source.
 
   ★ THE 2026-08-17 GRAMMAR CHANGE WAS FREE, AND THAT WAS CHECKED, NOT ASSUMED.  The whole surface
@@ -26,8 +26,8 @@
 
       theorem dj_is_unchanged : dj = legacyDJ := rfl     -- and the other four
 
-  so every downstream proof (`Exercise/Spec/*`) sees the same term it always saw and nothing had to
-  be reproved.  ⚠ Those five theorems and `Exercise/LegacyParser.lean` were DELETED once they had
+  so every downstream proof (`FormalRV/QParamSpec/*`) sees the same term it always saw and nothing had to
+  be reproved.  ⚠ Those five theorems and `FormalRV/QParamSpec/LegacyParser.lean` were DELETED once they had
   run green — a transition check kept after the transition is scaffolding.
 
   ⚠ THE ONE THING NOT SOURCED FROM A FILE, AND IT IS PINNED: `groverDiffusion` is INLINE in
@@ -35,18 +35,18 @@
   It is kept as a named Lean sub-term and `grover_contains_the_diffusion` pins it INSIDE the parsed
   `grover` by `rfl` — so it cannot drift from the file either.
 
-  ⚠ PATH: `prog_def` reads `Exercise/<path>` relative to the working directory, so builds must be
+  ⚠ PATH: `prog_def` reads `FormalRV/QParamSpec/<path>` relative to the working directory, so builds must be
   run from the repository root (they are).
 
-  Grammar: `Exercise/LANGUAGE.md`.  Specs: `Exercise/SPECS.md` §1–§5 (W/S/A/R/N).
-  Mathematics: `Exercise/TUTORIAL.tex`.
+  Grammar: `FormalRV/QParamSpec/LANGUAGE.md`.  Specs: `FormalRV/QParamSpec/SPECS.md` §1–§5 (W/S/A/R/N).
+  Mathematics: `FormalRV/QParamSpec/TUTORIAL.tex`.
 -/
 import FormalRV.Shor.Program.GidneyPrograms
 import FormalRV.Shor.Program.ShorFull
-import Exercise.Oracles
-import Exercise.FromProg
+import FormalRV.QParamSpec.Oracles
+import FormalRV.QParamSpec.FromProg
 
-namespace Exercise.Programs
+namespace FormalRV.QParamSpec.Programs
 
 open FormalRV.Shor.Program.GateLang
 open GExpr Circ
@@ -56,7 +56,7 @@ set_option relaxedAutoImplicit false
 
 -- ⚠ NOT `private`.  These four are the surface the SPEC files reason about, so a proof that has to
 -- name a program's shape must be able to put them in a `simp` set — and a `private def` in another
--- module cannot be named at all.  `Exercise/Spec/DJ.lean`'s `dj_loopsLiveSource_holds` is the first
+-- module cannot be named at all.  `FormalRV/QParamSpec/DJ.lean`'s `dj_loopsLiveSource_holds` is the first
 -- proof that needs it and it is not the last.  These are SYNTAX HELPERS, not programs.
 def v (s : String) : GExpr := var s
 /-- A gadget call AT THE IDENTITY PLACEMENT (construction-only; never a pattern). -/
@@ -109,4 +109,4 @@ theorem grover_contains_the_diffusion :
             (gc "groverOracle" [v "n", v "s", v "anc"] ⨾ groverDiffusion)
         ⨾ forRange "i" n0 (v "n") (Circ.mzInto (v "i") (add (add (v "rec") (v "n")) (v "i")))) := rfl
 
-end Exercise.Programs
+end FormalRV.QParamSpec.Programs

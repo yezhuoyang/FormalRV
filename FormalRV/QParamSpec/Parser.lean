@@ -655,8 +655,13 @@ where
   mulLevel (s : String) : ExpM GExpr := do
     -- ⚠ `//` MUST precede `/`: `00_GRAMMAR.md` §1 defines FLOOR division, and `GExpr.div` IS
     --   ℕ-floor division, so it needs no constructor — only to be SEEN first.
-    match splitTop s ["·", " mod ", "//", "/"] with
+    match splitTop s ["·", "*", " mod ", " % ", "//", "/"] with
     | some (l, "·", r)     => return .mul (← mulLevel l.trim) (← powLevel r.trim)
+    -- ⚠ `*` and `%` are the ASCII spellings the SHIPPED files use (`program[q: 3*n]`,
+    --   `(a * ainv) % N`).  This variant's table listed only `·` and ` mod `, so `3*n` came back
+    --   as `unparseable index expression`.
+    | some (l, "*", r)     => return .mul (← mulLevel l.trim) (← powLevel r.trim)
+    | some (l, " % ", r)   => return .mod (← mulLevel l.trim) (← powLevel r.trim)
     | some (l, " mod ", r) => return .mod (← mulLevel l.trim) (← powLevel r.trim)
     | some (l, "//", r)    => return .div (← mulLevel l.trim) (← powLevel r.trim)
     | some (l, "/", r)     => return .div (← mulLevel l.trim) (← powLevel r.trim)
@@ -1349,6 +1354,17 @@ private def parseDefineDecl (defs : List DefineDecl) (allNames : List String) (t
 /-- Read the body of one `spec <unit>:` block. -/
 private def parseSpecBlock (ctx : DefCtx) (unit : String) (ls : List String) : ExpM SpecDecl := do
   let mut req : Option SProp := none
+  -- ⚠⚠ FOLD WRAPPED LINES FIRST.  The corpus wraps a `requires` across lines with a leading `∧`
+  --   (`20_Grover`, `40_Lookup`, `50_Shor`).  `QParamParser.logicalLines` folds continuations for
+  --   the SPEC reader; this reader had none, so `∧ 1 ≤ W` hit `unknown spec line`.
+  let specHeads : List String :=
+    ["requires", "assumes", "ensures", "outcomes", "resource", "∀", "∃"]
+  let ls : List String := ls.foldl (fun acc t =>
+    if (specHeads.find? (fun k => t.startsWith k)).isSome then acc ++ [t]
+    else match acc.getLast? with
+         | some prev => acc.dropLast ++ [prev ++ " " ++ t]
+         | none      => acc ++ [t]) []
+  let mut inSkipped := false
   for t in ls do
     if t.startsWith "requires " then
       if req.isSome then throw s!"spec `{unit}`: two `requires` lines — one spec, one precondition"
@@ -1357,11 +1373,16 @@ private def parseSpecBlock (ctx : DefCtx) (unit : String) (ls : List String) : E
       throw s!"spec `{unit}`: `requires` with no proposition"
     else
       match specLinesNotYet.find? (fun k => t.startsWith k) with
-      | some k =>
-          throw s!"spec `{unit}`: the `{k}` line is part of the grammar but is NOT READ yet \
-                   (PHASE 1 reads `requires` only).  Refusing rather than ignoring it, because a \
-                   dropped line is a spec that claims less than it appears to"
-      | none => throw s!"spec `{unit}`: unknown spec line: {t}"
+      -- ⚠⚠ SKIPPED, AND SAFE ONLY BECAUSE ANOTHER READER NOW OWNS THEM.  This arm used to THROW,
+      --   with the correct reasoning that "a dropped line is a spec that claims less than it
+      --   appears to".  That held while NOTHING read the four lines.  `QParamParser` now reads all
+      --   five columns (6/6 corpus files, 75/75 blocks) and `QParamMeaning` gives them meaning on
+      --   the canonical rail, so refusing here instead stops the shipped `.prog` files from ever
+      --   CARRYING them — the opposite of the intent.
+      | some _ => inSkipped := true
+      | none   =>
+          if inSkipped then pure ()
+          else throw s!"spec `{unit}`: unknown spec line: {t}"
   match req with
   | none   => throw s!"spec `{unit}`: no `requires` line"
   | some r => return { unit := unit, requires := r }
@@ -1386,27 +1407,41 @@ partial def parseFile (src : String) : Except String ProgFile := do
       | none   => pure ()
   -- ── pass 1: header (`params` / `arrays` / `define` / `map`) ──
   let mut nHdr := 0
+  -- ⚠⚠ TRUE WHILE THE CURRENT LOGICAL HEADER LINE IS A `define`/`amps` THIS READER SKIPS.
+  --   `QParamParser` owns the `define` column now; this reader keeps `requires` only.
+  let mut inSkipped := false
   for l in lines do
     let t := (stripComment l).trim
     if t.startsWith "program[" || t.startsWith "gadget " then break
-    if t.startsWith "params "  then -- ⚠ ACCUMULATE, not replace: with `use` a file legitimately sees TWO `params` lines (the
-      --   used file's and its own).  Assigning dropped the first, so `10_DJ.prog` lost
-      --   `01_primer`'s `theta, phaseNum, phaseDen`.
+    -- ⚠ ACCUMULATE, not replace: with `use` a file legitimately sees TWO `params` lines (the
+    --   used file's and its own).  Assigning dropped the first, so `10_DJ.prog` lost
+    --   `01_primer`'s `theta, phaseNum, phaseDen`.
+    if t.startsWith "params "  then
+      inSkipped := false
       f := { f with params  := f.params ++ (splitCommas (drp t 7)).filter (fun x => !f.params.contains x) }
-    else if t.startsWith "arrays "  then f := { f with arrays  := f.arrays ++ (splitCommas (drp t 7)).filter (fun x => !f.arrays.contains x) }
+    else if t.startsWith "arrays "  then
+      inSkipped := false
+      f := { f with arrays  := f.arrays ++ (splitCommas (drp t 7)).filter (fun x => !f.arrays.contains x) }
     -- ★ A `define` SEES ONLY THE `define`s ABOVE IT (`f.defines`), and its refusals ACCUMULATE
     --   into `f.defineErrs` rather than being thrown — see the `Err` §1c header.
-    else if t.startsWith "define " then
-      let (d, errs) ← (parseDefineDecl f.defines defNames t).run f.defineErrs
-      f := { f with defines := f.defines ++ [d], defineErrs := errs }
-    else if t.startsWith "map "     then f := { f with maps := f.maps ++ [← parseMapDef t] }
+    -- ⚠⚠ **SKIPPED, NOT PARSED.**  This reader's `GExpr` has no `Σ`, no `sqrt`, no `⊕`, and its
+    --   only conditional tests `<` — the corpus `define`s use every one of them, so PARSING them
+    --   could only ever REFUSE (`define binom`, `define bit` did exactly that).  The column is
+    --   read by `QParamParser`/`qparmspec_defs`; the call site is still refused loudly by
+    --   `Err.specDefineNotRead`, so nothing is dropped silently.
+    else if t.startsWith "define " || t.startsWith "amps " then
+      inSkipped := true
+    else if t.startsWith "map "     then
+      inSkipped := false
+      f := { f with maps := f.maps ++ [← parseMapDef t] }
     -- ★★ THE OLD HEADER LINES ARE GONE.  A program declares its widths in the SAME BRACKET FORM
     -- as a gadget (`program[q: …, c: …]:`), because it IS one — `checkFile` puts it through the
     -- identical width and slot checks, and two spellings for one declaration is one too many.
     else if t.startsWith "qubits " || t.startsWith "records " then
       throw s!"`qubits`/`records` header lines are gone — declare them like a gadget: \
                `program[q: <expr>, c: <expr>]:`"
-    else if !t.isEmpty then throw s!"unknown header line: {t}"
+    -- ⚠ a WRAPPED `define` continues onto the next line; `inSkipped` is that rule.
+    else if !t.isEmpty && !inSkipped then throw s!"unknown header line: {t}"
     nHdr := nHdr + 1
   ls := lines.drop nHdr
   -- ── pass 2: gadget blocks, then the program ──

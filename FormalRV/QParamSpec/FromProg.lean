@@ -3,7 +3,7 @@
 
   `prog_def dj from "programs/DJ.prog"` is a COMMAND that, at elaboration time:
     1. reads the file,
-    2. runs `FormalRV.QParamSpec.Parser.parseChecked` on it — parse AND the declaration checks of
+    2. runs `Exercise.Parser.parseChecked` on it — parse AND the declaration checks of
        `Parser` §7, so a `q:` / `c:` / call-name violation is a RED BUILD, not a report,
     3. REFLECTS the resulting `Circ` back into a Lean term (`ToExpr`, below), and
     4. DECLARES `name : Circ` to be exactly that term.
@@ -19,7 +19,7 @@
   `Shor.prog` is 6× larger.  Reflection at elaboration time is the right mechanism: the compiler
   runs the parser once, and the KERNEL only ever sees the finished `Circ`.
 
-  ⚠ TRUST BOUNDARY, STATED PLAINLY.  What is trusted is `FormalRV.QParamSpec.Parser` and the `ToExpr`
+  ⚠ TRUST BOUNDARY, STATED PLAINLY.  What is trusted is `Exercise.Parser` and the `ToExpr`
   instances below.
 
 -/
@@ -159,7 +159,7 @@ def elabProgDef : CommandElab := fun stx => do
   | `(prog_def $nm:ident from $path:str) => do
       let p := path.getString
       let src ← liftM (m := IO) (FormalRV.QParamSpec.Core.SourceLoad.loadProg p)
-      match FormalRV.QParamSpec.Parser.parseChecked src with
+      match Exercise.Parser.parseChecked src with
       | .error e => throwError s!"prog_def: {p} REFUSED — {e}"
       | .ok f =>
           let val := toExpr f.prog
@@ -193,7 +193,7 @@ def elabProgEnv : CommandElab := fun stx => do
   | `(prog_env $nm:ident from $path:str) => do
       let p := path.getString
       let src ← liftM (m := IO) (FormalRV.QParamSpec.Core.SourceLoad.loadProg p)
-      match FormalRV.QParamSpec.Parser.parseChecked src with
+      match Exercise.Parser.parseChecked src with
       | .error e => throwError s!"prog_env: {p} REFUSED — {e}"
       | .ok f =>
           let val := toExpr f.env
@@ -240,7 +240,7 @@ def elabSpecDef : CommandElab := fun stx => do
       let p := path.getString
       let unitName := u.getString
       let src ← liftM (m := IO) (FormalRV.QParamSpec.Core.SourceLoad.loadProg p)
-      match FormalRV.QParamSpec.Parser.parseChecked src with
+      match Exercise.Parser.parseChecked src with
       | .error e => throwError s!"spec_def: {p} REFUSED — {e}"
       | .ok f =>
           match f.specs.find? (fun s => s.unit == unitName) with

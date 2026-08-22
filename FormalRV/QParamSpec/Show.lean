@@ -1,9 +1,9 @@
 /-
-  Exercise.Show — THE PRINTER FOR THE ONE SURFACE SYNTAX.  `Circ` ⟶ `.prog` text.
+  FormalRV.QParamSpec.Show — THE PRINTER FOR THE ONE SURFACE SYNTAX.  `Circ` ⟶ `.prog` text.
 
-  The partner of `Exercise/Parser.lean`.  Together they define the grammar exactly once: the
+  The partner of `FormalRV/QParamSpec/Parser.lean`.  Together they define the grammar exactly once: the
   contract `parse (print c) = c` (up to `seq` association, which no flat text can carry) is what
-  makes the `.prog` file "say what the AST means", and `Exercise/ParserCheck.lean` runs it on all
+  makes the `.prog` file "say what the AST means", and `FormalRV/QParamSpec/ParserCheck.lean` runs it on all
   five files at build time.
 
   ⚠ THIS IS NOT `Circ.render`.  `FormalRV/Shor/Program/GateLang.lean`'s `Circ.render` is the frozen
@@ -18,13 +18,13 @@
   NOT parse, so a term that needs one turns the round-trip red instead of printing something a
   reader would mistake for legal syntax.
 -/
-import Exercise.Parser
+import FormalRV.QParamSpec.Parser
 
-namespace Exercise.Show
+namespace FormalRV.QParamSpec.Show
 
 open FormalRV.Shor.Program.GateLang
 open Exercise.Parser (MapDef GadgetDecl ProgFile)
-open Exercise.Core (CmpOp SProp SpecDecl DefBody DefineDecl)
+open FormalRV.QParamSpec.Core (CmpOp SProp SpecDecl DefBody DefineDecl)
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -145,7 +145,7 @@ def renderMap (m : MapDef) : String :=
 the gate would go green on a file whose spec had been silently dropped.  Printing it, and comparing
 `specs` below, is what makes the gate cover the new column. -/
 
-/-- Precedence level of a proposition — the mirror of `Exercise/Parser.lean` §2b.  Higher binds
+/-- Precedence level of a proposition — the mirror of `FormalRV/QParamSpec/Parser.lean` §2b.  Higher binds
     looser, so a sub-proposition is parenthesised exactly when its level exceeds its context. -/
 private def spLevel : SProp → Nat
   | .tt | .ff | .cmp .. => 0
@@ -156,7 +156,7 @@ private def spLevel : SProp → Nat
   | .iff ..             => 5
   | .allLt .. | .exLt .. => 6
 
-/-- Print a proposition in the CANONICAL Unicode spelling of `SpecTem/00_GRAMMAR.md`.
+/-- Print a proposition in the CANONICAL Unicode spelling of `FormalRV/QParamSpec/QParam/00_GRAMMAR.md`.
     ★ `∧`/`∨`/`→` are printed RIGHT-associated (left operand at the tighter context), matching what
     the parser reads and what Lean's connectives denote. -/
 partial def renderSProp (ctx : Nat) (p : SProp) : String :=
@@ -181,7 +181,7 @@ def renderSpec (s : SpecDecl) : List String :=
 /-! ### `define` declarations — and ⚠⚠ WHAT THE ROUND-TRIP CAN AND CANNOT MEAN HERE
 
 ★★★ **THE HONEST STATEMENT, BECAUSE THE EASY ONE WOULD BE FALSE.**  `define` is implemented by
-PARSE-TIME EXPANSION (`Exercise/Parser.lean` §1c): by the time a `requires` reaches `SpecDecl`, the
+PARSE-TIME EXPANSION (`FormalRV/QParamSpec/Parser.lean` §1c): by the time a `requires` reaches `SpecDecl`, the
 call `Order(a, r, N)` has been substituted away and **the call site no longer exists in the data**.
 No printer can recover it.  So `roundTrips` CANNOT compare pre-expansion text, and printing an
 expanded `requires` beside the `define` that produced it is not a fiction — it is the whole truth
@@ -189,15 +189,19 @@ about what the file now means.
 
 WHAT `roundTrips` THEREFORE COMPARES, and why it still means something:
 
-  * the `defines` TABLE, printed and re-read (`f.defines == f2.defines`).  This is the new content
-    and it is exact: a `define` whose printer arm was missing, or whose formals or body printed
-    unreadably, VANISHES or CHANGES on the second parse and the comparison fails.  Without this
-    line the whole column would be invisible to the gate, which is the same hole the `specs`
-    comparison was added to close.
+  ⚠⚠ **THE `defines` TABLE IS NO LONGER COMPARED, AND ITS CLAUSE WAS DELETED AS VACUOUS.**  This
+  note used to claim the round-trip compared `f.defines == f2.defines` and that the clause made the
+  `define` column visible to the gate.  It did not.  `parseFile` pass 1 SKIPS every `define ` line
+  (`Parser.lean`, the `inSkipped` branch), so `ProgFile.defines` is never populated on this rail and
+  the conjunct read `[] == []` — permanently true, of every file, including one whose printer arm
+  was missing.  It was the `checker-clause-never-instantiated` shape inside the round-trip gate.
+  Deleted together with `renderDefine`, which nothing else called.  The `define` column now lives on
+  the QParamSpec rail (`QParamParser.lean`), and what actually pins its correctness is
+  `FormalRV/QParamSpec/ParserCheck.lean` §15's accept-controls, cited below.
   * the `specs`, POST-EXPANSION on both sides.  The second parse re-reads an already-expanded
     proposition and expands nothing, so equality here says the expansion is STABLE — printing it
     and reading it back is the identity.  It does NOT say the expansion was correct; nothing a
-    printer does could say that.  ⚠ What DOES pin correctness is `Exercise/ParserCheck.lean` §15's
+    printer does could say that.  ⚠ What DOES pin correctness is `FormalRV/QParamSpec/ParserCheck.lean` §15's
     accept-controls, which compare a `define`d `requires` against the same clause WRITTEN OUT.
 
 ⚠ CONSEQUENCE, STATED PLAINLY: `renderFile` is NOT a source-recovering pretty-printer for a file
@@ -205,23 +209,12 @@ that uses `define`.  It prints a file with the SAME MEANING and fewer abbreviati
 that is declared and never called survives verbatim; one that is called is printed AND its call
 sites are printed expanded. -/
 
-/-- One `define f(x, …) = e` declaration. -/
-def renderDefine (d : DefineDecl) : String :=
-  "define " ++ d.name ++ "(" ++ String.intercalate ", " d.formals ++ ") = "
-    ++ (match d.body with
-        | .expr e => e.pretty
-        | .prop p => renderSProp 6 p)
-
 /-- A whole file, header first.  `header` is the free-form comment block at the top. -/
 def renderFile (hdr : List String) (f : ProgFile) : String :=
   let hdrLines := hdr.map (fun l => "# " ++ l)
   let decls :=
     ["params  " ++ String.intercalate ", " f.params]
     ++ (if f.arrays.isEmpty then [] else ["arrays  " ++ String.intercalate ", " f.arrays])
-    -- ★ IN DECLARATION ORDER, AND IN THE HEADER.  Both are semantic: `parseFile`'s pass 1 stops at
-    --   the first `gadget`/`program[`, and §5 admits calls to EARLIER `define`s only — printing
-    --   them out of order would produce a file that refuses with `specDefineForwardRef`.
-    ++ f.defines.map Exercise.Show.renderDefine
 
   let mapLines := if f.maps.isEmpty then [] else "" :: f.maps.map renderMap
   let gadgetLines := f.gadgets.flatMap (fun d => "" :: renderGadget (.var Exercise.Parser.recBaseVar) d)
@@ -246,9 +239,5 @@ def roundTrips (src : String) : Except String Bool := do
     --   right-associative and so is the printer).  Without this line a missing spec production
     --   would be invisible to the gate.
     && f.specs == f2.specs
-    -- ★ THE `define` TABLE IS IN THE ROUND-TRIP TOO — see the section note above for what this
-    --   does and does not claim.  ⚠ The `requires` above is compared POST-EXPANSION on both
-    --   sides, because expansion is what `define` IS and the call site is not in the data.
-    && f.defines == f2.defines
 
-end Exercise.Show
+end FormalRV.QParamSpec.Show

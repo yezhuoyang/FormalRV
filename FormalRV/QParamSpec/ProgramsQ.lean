@@ -1,8 +1,8 @@
 /-
-  Exercise.ProgramsQ — THE GADGET BLOCKS OF THE `.prog` FILES, AND WHAT THEY MUST AGREE WITH.
+  FormalRV.QParamSpec.ProgramsQ — THE GADGET BLOCKS OF THE `.prog` FILES, AND WHAT THEY MUST AGREE WITH.
 
   ⚠ THIS MODULE USED TO ALSO CARRY THE PROGRAMS AND FIVE `*_is_the_parsed_file` THEOREMS.  Those
-  are GONE, and their disappearance is the point: `Exercise/Programs.lean` now DEFINES the five
+  are GONE, and their disappearance is the point: `FormalRV/QParamSpec/Programs.lean` now DEFINES the five
   programs by `prog_def`, so `Programs.dj` and "the parse of `DJ.prog`" are ONE constant.  An
   equation between them would be `rfl` by identity and would certify nothing.
   ⇒ A theorem that becomes trivial because the two things it related were merged is a theorem to
@@ -16,15 +16,15 @@
 
   ⚠ THE GADGET LIBRARIES THEMSELVES CANNOT MOVE INTO THE `.prog` FILES.  `measAdder`'s eleven
   gadgets and `lookup`'s live in `FormalRV/Shor/Program/GidneyPrograms.lean`, which is FROZEN and
-  shared with the Shor / GE2021 / Gidney columns; `Exercise/Oracles.lean` holds the DJ/Grover ones.
+  shared with the Shor / GE2021 / Gidney columns; `FormalRV/QParamSpec/Oracles.lean` holds the DJ/Grover ones.
   So for gadgets the honest arrangement is the one below — the file is checked against the library,
   not the other way round — and that asymmetry with the programs is deliberate and recorded.
 -/
-import Exercise.FromProg
+import FormalRV.QParamSpec.FromProg
 
-import Exercise.GadgetLibrary
+import FormalRV.QParamSpec.GadgetLibrary
 
-namespace Exercise.ProgramsQ
+namespace FormalRV.QParamSpec.ProgramsQ
 
 open FormalRV.Shor.Program.GateLang
 open Exercise.Parser (nSeq)
@@ -46,7 +46,7 @@ recover, and nothing else). -/
 
 def gadgetsAgree (env : GadgetEnv) : Bool :=
   env.all fun d =>
-    match Exercise.GadgetLibrary.fullEnv.find? (fun e => e.name == d.name) with
+    match FormalRV.QParamSpec.GadgetLibrary.fullEnv.find? (fun e => e.name == d.name) with
     | none   => false
     | some e => d.name == e.name && d.params == e.params && nSeq d.body == nSeq e.body
 
@@ -58,9 +58,9 @@ theorem shor_gadgets_are_the_parsed_file      : gadgetsAgree shorGadgets      = 
 
 /-- ⚠ ANTI-VACUITY: the environments are NOT empty, so `List.all` is not passing on nothing.
     These are the files' own `gadget` block counts, and they match what
-    `Exercise/ParserCheck.lean` reports independently. -/
+    `FormalRV/QParamSpec/ParserCheck.lean` reports independently. -/
 theorem parsed_gadget_counts :
     (djGadgets.length, groverGadgets.length, measAdderGadgets.length,
      lookupGadgets.length, shorGadgets.length) = (1, 3, 11, 2, 25) := rfl
 
-end Exercise.ProgramsQ
+end FormalRV.QParamSpec.ProgramsQ
