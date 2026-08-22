@@ -61,7 +61,7 @@ def elabQecDef : CommandElab := fun stx => do
         (FormalRV.QParamSpec.Core.SourceLoad.loadProg p)
       match Parser.parseFile src with
       | .error e => throwError s!"qec_def: {p} REFUSED — {e}"
-      | .ok (_, stmts) =>
+      | .ok (_, stmts, _) =>
           let val := toExpr stmts
           liftTermElabM do
             Lean.addAndCompile (.defnDecl {

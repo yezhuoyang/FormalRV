@@ -12,7 +12,13 @@
 # ★ SYNDROME EXTRACTION AND DECODING ARE STATEMENTS, NOT IMPLICATIONS.
 #   A merge that did not say how many rounds it extracts cannot be priced, and a decoder that is
 #   an implicit background service cannot be charged for its bandwidth or its latency.
-#   Each seam is:  merge  ->  extract d rounds  ->  split  ->  decode those d rounds.
+#   Each seam is:  merge  ->  extract d rounds -> c[..]  ->  split  ->  decode those d rounds c[..]
+#
+# ★ AND WHERE THE SYNDROME IS STORED IS EXPLICIT. `extract rounds=3 -> c[0,24)` names the classical
+#   bits the syndrome is written to; `decode rounds=3 c[0,24)` names the bits the decoder reads.
+#   The width is CHECKED: rotatedSurface(3) has 8 stabilizer checks, so 3 rounds x 8 checks = 24
+#   bits, and a range of any other size is a parse error. `decode` must read exactly the range the
+#   preceding `extract` wrote. The three seams use disjoint ranges.
 #
 # ⚠ NO PAULI-FRAME CORRECTIONS APPEAR BELOW, and that is deliberate. Horsman's CNOT ends with two
 #   outcome-conditioned frame updates; they cost ZERO physical operations, KStmt has no frame node,
@@ -27,16 +33,16 @@ codes:
 #   M_{Zc Za} ; M_{Xa Xt} ; M_{Za} — each a d-round seam that is then decoded.
 program:
   merge Z[P[0][0]] Z[P[1][0]]
-  extract rounds=3
+  extract rounds=3 -> c[0,24)
   split
-  decode rounds=3
+  decode rounds=3 c[0,24)
 
   merge X[P[1][0]] X[P[2][0]]
-  extract rounds=3
+  extract rounds=3 -> c[24,48)
   split
-  decode rounds=3
+  decode rounds=3 c[24,48)
 
   merge Z[P[1][0]]
-  extract rounds=3
+  extract rounds=3 -> c[48,72)
   split
-  decode rounds=3
+  decode rounds=3 c[48,72)

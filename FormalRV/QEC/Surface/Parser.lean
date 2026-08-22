@@ -123,54 +123,97 @@ def commonAxis : List (PKind × Addr) → Option (PKind × List Addr)
 
 /-! ## §4. Statements. -/
 
-/-- Parse one `program:` line against the declaration.
+/-- A classical range `c[lo,hi)` — where a seam's syndrome data is stored. -/
+structure CRange where
+  lo : Nat
+  hi : Nat
+  deriving DecidableEq, Repr
 
-★ `extract` and `decode` are STATEMENTS, not implications of a merge — the owner's requirement
-that syndrome extraction be explicit, and `KStmt.decode`'s own argument that a decoder is a system
-resource with bandwidth and latency that an implicit background service cannot be charged for. -/
-def parseStmt (D : QecDecl) (l : String) : Except String KStmt :=
-  let refuse (why : String) : Except String KStmt := .error s!"{why} in `{l}`"
-  let roundsOf (s : String) : Option Nat :=
-    if s.trim.startsWith "rounds=" then (s.trim.drop 7).toString.toNat? else none
-  if l.startsWith "merge " then
-    match parseFactors (l.drop 6).toString >>= commonAxis with
-    | some (ax, as) =>
-        match mergeAt D ax as with
-        | some st => .ok st
-        | none    => refuse "address out of range"
-    | none => refuse "bad or mixed-axis factor list"
-  else if l.startsWith "extract " then
-    match roundsOf (l.drop 8).toString with
-    | some r => .ok (extractK r)
-    | none   => refuse "expected `extract rounds=n`"
-  else if l == "split" then .ok splitK
-  else if l.startsWith "decode " then
-    match roundsOf (l.drop 7).toString with
-    | some r => .ok (decodeK r)
-    | none   => refuse "expected `decode rounds=n`"
-  else refuse "unknown statement"
+/-- `c[0,24)` → `⟨0,24⟩`. -/
+def parseCRange (s : String) : Option CRange :=
+  let t := s.trim
+  if !(t.startsWith "c[" && t.endsWith ")") then none else
+  match ((t.drop 2).dropRight 1).toString.splitOn "," with
+  | [a, b] => match a.trim.toNat?, b.trim.toNat? with
+              | some lo, some hi => if lo < hi then some ⟨lo, hi⟩ else none
+              | _, _ => none
+  | _ => none
 
-/-! ## §5. The whole file. -/
+/-- `rounds=3` → `3`. -/
+def parseRounds (s : String) : Option Nat :=
+  if s.trim.startsWith "rounds=" then (s.trim.drop 7).toString.toNat? else none
+
+/-! ## §5. The whole file — and the two syndrome checks.
+
+★★ **WHERE THE SYNDROME GOES IS EXPLICIT, AND CHECKED.**  `extract rounds=r -> c[lo,hi)` names the
+classical bits the syndrome is written to, and `decode rounds=r c[lo,hi)` names the bits the decoder
+reads.  Two conditions are enforced, and both are real:
+
+1. **WIDTH.**  `hi − lo` must equal `r × checks(code)` — one bit per stabilizer check per round.
+   `Kernel/Gadgets.lean:60` computes the same quantity as `r.eval env * P.checksPerRound k d`, so
+   the number is not invented here.  A range of the wrong size is a parse error.
+2. **DECODE READS WHAT EXTRACT WROTE.**  A `decode` must name the range of the `extract` before it.
+   Decoding a range nobody wrote, or a different one, is a parse error — the file-level analogue of
+   `Discipline.decodeBeforeFeedforward`, which forbids a conditional running on undecoded syndrome.
+
+⚠ The range does NOT reach `KStmt`: it has no field for it, and widening `extract`/`decode` would
+touch 39 files including the discipline and resource theorems.  So the range is CHECKED here and
+returned alongside; it is not silently dropped, and the checks are what give it force.
+-/
 
 /-- **THE PARSE.**  `codes:` then `program:`; anything else is refused. -/
-def parseFile (src : String) : Except String (QecDecl × List KStmt) := do
+def parseFile (src : String) : Except String (QecDecl × List KStmt × List CRange) := do
   let ls := logicalLines src
   let mut fams : List BlockFamily := []
   let mut stmts : List KStmt := []
+  let mut rngs : List CRange := []
   let mut sect : String := ""
+  let mut seamChecks : Option Nat := none   -- checks/round of the code the open seam is on
+  let mut lastExtract : Option CRange := none
   for (n, l) in ls do
+    let fail (e : String) : Except String Unit := throw s!"line {n}: {e}"
     if l == "codes:" then sect := "codes"
     else if l == "program:" then sect := "program"
     else if sect == "codes" then
       match parseFamily l with
       | .ok f => fams := fams ++ [f]
-      | .error e => throw s!"line {n}: {e}"
+      | .error e => fail e
     else if sect == "program" then
-      match parseStmt ⟨fams⟩ l with
-      | .ok s => stmts := stmts ++ [s]
-      | .error e => throw s!"line {n}: {e}"
-    else throw s!"line {n}: text before any section header — expected `codes:` or `program:`"
+      let D : QecDecl := ⟨fams⟩
+      if l.startsWith "merge " then
+        match parseFactors (l.drop 6).toString >>= commonAxis with
+        | some (ax, as) =>
+            match mergeAt D ax as, as.head? >>= (fun a => QecDecl.codeOf D a) with
+            | some st, some cd => stmts := stmts ++ [st]; seamChecks := some (checkCount cd)
+            | _, _ => fail "address out of range"
+        | none => fail "bad or mixed-axis factor list"
+      else if l.startsWith "extract " then
+        match (l.drop 8).toString.splitOn "->" with
+        | [r, rng] =>
+            match parseRounds r, parseCRange rng, seamChecks with
+            | some rr, some cr, some ck =>
+                if cr.hi - cr.lo != rr * ck then
+                  fail s!"syndrome range c[{cr.lo},{cr.hi}) holds {cr.hi - cr.lo} bits but {rr} rounds x {ck} checks needs {rr * ck}"
+                else
+                  stmts := stmts ++ [extractK rr]; rngs := rngs ++ [cr]; lastExtract := some cr
+            | _, _, none => fail "`extract` before any `merge` — no seam is open"
+            | _, _, _ => fail "expected `extract rounds=n -> c[lo,hi)`"
+        | _ => fail "expected `extract rounds=n -> c[lo,hi)`"
+      else if l == "split" then stmts := stmts ++ [splitK]
+      else if l.startsWith "decode " then
+        let parts := ((l.drop 7).toString.splitOn " ").filter (fun x => !x.trim.isEmpty)
+        match parts with
+        | [r, rng] =>
+            match parseRounds r, parseCRange rng with
+            | some rr, some cr =>
+                if lastExtract != some cr then
+                  fail s!"`decode` reads c[{cr.lo},{cr.hi}) but the preceding `extract` wrote a different range (or none)"
+                else stmts := stmts ++ [decodeK rr]
+            | _, _ => fail "expected `decode rounds=n c[lo,hi)`"
+        | _ => fail "expected `decode rounds=n c[lo,hi)`"
+      else fail s!"unknown statement `{l}`"
+    else fail "text before any section header — expected `codes:` or `program:`"
   if fams.isEmpty then throw "no `codes:` section — a .qec file must declare its code blocks"
-  return (⟨fams⟩, stmts)
+  return (⟨fams⟩, stmts, rngs)
 
 end FormalRV.QEC.Surface.Parser

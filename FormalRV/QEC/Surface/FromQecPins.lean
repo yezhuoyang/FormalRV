@@ -31,8 +31,10 @@ qec_def cnotQec from "FormalRV/QEC/Surface/programs/cnot.qec"
 `P : 3 x rotatedSurface(3)` with `k = 1`, so the flat PATCH indices are `P[0]=0`, `P[1]=1`,
 `P[2]=2`, each with in-block logical `0`.
 
-★ Horsman's CNOT is three seams, and each seam is **four statements**: `merge`, `extract rounds=3`,
-`split`, `decode rounds=3` — twelve in total.  An earlier draft of this file had three statements
+★ Horsman's CNOT is three seams, and each seam is **four statements**:
+`merge` / `extract rounds=3 -> c[lo,hi)` / `split` / `decode rounds=3 c[lo,hi)` — twelve in total,
+with the three seams writing DISJOINT syndrome ranges `c[0,24)`, `c[24,48)`, `c[48,72)`.
+Each range is 3 rounds x 8 checks = 24 bits, and §4 pins that any other width is refused.  An earlier draft of this file had three statements
 and no extraction at all, which is what the owner caught: a merge that does not say how many rounds
 it extracts cannot be priced, and a decoder that is an implicit background service cannot be charged
 for its bandwidth or latency (`KStmt.decode`'s own docstring).
@@ -59,7 +61,7 @@ theorem cnotQec_is_not_empty : cnotQec ≠ [] := by simp [cnotQec_shape]
 
 /-- The accepted baseline these controls are measured against. -/
 def okSrc : String :=
-  "codes:\n  P : 2 x rotatedSurface(3)\nprogram:\n  merge Z[P[0][0]] Z[P[1][0]]\n  extract rounds=3\n  split\n  decode rounds=3\n"
+  "codes:\n  P : 2 x rotatedSurface(3)\nprogram:\n  merge Z[P[0][0]] Z[P[1][0]]\n  extract rounds=3 -> c[0,24)\n  split\n  decode rounds=3 c[0,24)\n"
 
 #guard (Parser.parseFile okSrc).isOk == true
 
@@ -89,22 +91,76 @@ misprice the ancilla system. -/
 #guard (Parser.parseFile "codes:
   P : 1 x rotatedSurface(3)
 program:
+  merge Z[P[0][0]]
   extract
 ").isOk == false
 #guard (Parser.parseFile "codes:
   P : 1 x rotatedSurface(3)
 program:
+  merge Z[P[0][0]]
   decode
 ").isOk == false
 #guard (Parser.parseFile "codes:
   P : 1 x rotatedSurface(3)
 program:
-  extract rounds=3
+  merge Z[P[0][0]]
+  extract rounds=3 -> c[0,24)
 ").isOk == true
 #guard (Parser.parseFile "codes:
   P : 1 x rotatedSurface(3)
 program:
-  decode rounds=3
+  merge Z[P[0][0]]
+  extract rounds=3 -> c[0,24)
+  decode rounds=3 c[0,24)
+").isOk == true
+
+/-! ## §4. ★★ THE SYNDROME-STORAGE CHECKS — where the data goes is not decoration.
+
+`rotatedSurface(3)` has 8 stabilizer checks, so 3 rounds needs exactly 3 x 8 = 24 classical bits.
+A range of any other width is REFUSED, and `decode` must read exactly what `extract` wrote. -/
+
+-- the correct width parses
+#guard (Parser.parseFile "codes:
+  P : 1 x rotatedSurface(3)
+program:
+  merge Z[P[0][0]]
+  extract rounds=3 -> c[0,24)
+").isOk == true
+-- ⚠ TOO NARROW: c[0,9) holds 9 bits, 3 rounds x 8 checks needs 24
+#guard (Parser.parseFile "codes:
+  P : 1 x rotatedSurface(3)
+program:
+  merge Z[P[0][0]]
+  extract rounds=3 -> c[0,9)
+").isOk == false
+-- ⚠ TOO WIDE
+#guard (Parser.parseFile "codes:
+  P : 1 x rotatedSurface(3)
+program:
+  merge Z[P[0][0]]
+  extract rounds=3 -> c[0,25)
+").isOk == false
+-- ⚠ `extract` before any `merge`: no seam is open, so no code determines the width
+#guard (Parser.parseFile "codes:
+  P : 1 x rotatedSurface(3)
+program:
+  extract rounds=3 -> c[0,24)
+").isOk == false
+-- ⚠ DECODE MUST READ WHAT EXTRACT WROTE
+#guard (Parser.parseFile "codes:
+  P : 1 x rotatedSurface(3)
+program:
+  merge Z[P[0][0]]
+  extract rounds=3 -> c[0,24)
+  decode rounds=3 c[24,48)
+").isOk == false
+-- and the matching range is accepted, so the refusal above is attributable
+#guard (Parser.parseFile "codes:
+  P : 1 x rotatedSurface(3)
+program:
+  merge Z[P[0][0]]
+  extract rounds=3 -> c[0,24)
+  decode rounds=3 c[0,24)
 ").isOk == true
 
 end FormalRV.QEC.Surface
@@ -114,3 +170,6 @@ end FormalRV.QEC.Surface
 
 -- source-binding control re-run 2026-08-22: deleting ONE `extract` line from cnot.qec
 -- breaks cnotQec_shape (exit 1). Syndrome extraction is genuinely load-bearing in the parse.
+
+-- syndrome-width control 2026-08-22: widening one range c[0,24)->c[0,25) in cnot.qec is
+-- REFUSED at parse with the arithmetic in the message. The width check is live on the real file.
