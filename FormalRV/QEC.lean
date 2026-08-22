@@ -107,6 +107,8 @@ import FormalRV.QEC.Circuit.ExtractionCount
 -- so its `#print axioms`-clean theorems would never be re-checked by CI.
 import FormalRV.QEC.Surface.ResourceModel
 import FormalRV.QEC.Surface.ResourceModelPins
+import FormalRV.QEC.Surface.Layout
+import FormalRV.QEC.Surface.LayoutPins
 import FormalRV.QEC.Circuit.CircuitSemantics
 import FormalRV.QEC.Time.LogicalCycle
 import FormalRV.QEC.LatticeSurgery.XSurgeryBuilder

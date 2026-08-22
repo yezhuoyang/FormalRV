@@ -134,6 +134,26 @@ def main() -> None:
         print(f"  d={d}: python={s}  {'OK' if agree else 'MISMATCH vs lean_eval'}")
         failed |= not agree
 
+    # ── §2a Declaration scale — the numbers Lean must NOT instantiate ────────────
+    # `Layout.totalPhys` and `idleCxOver` are proved PARAMETRICALLY (`totalPhys_single`,
+    # `idleCxOver_linear`, `familyCxPerRound_scales`).  The GE2021-scale instances belong here.
+    print("\ndeclaration scale (Lean proves the laws; these numbers are Python's):")
+    d27 = surface_counts(27)
+    if d27["phys"] != 1457:
+        print(f"  FAIL: patchPhys(rotatedSurface 27) = {d27['phys']}, expected 1457")
+        print("        (the tree PROVES patchPhysQubits surface27 = 1457)")
+        failed = True
+    else:
+        print(f"  patchPhys(d=27) = {d27['phys']}  — agrees with the proved surface27 theorem")
+    for blocks in (1, 100, 10_000):
+        tot = blocks * d27["phys"]
+        idle = blocks * d27["cx"]
+        print(f"  {blocks:6} patches @ d=27:  phys = {tot:>12,}   idle cx/round = {idle:>12,}")
+    # the point of the idle term: 10 000 blocks holding state vs 2 doing surgery
+    active, idle_blocks = 2, 10_000 - 2
+    print(f"  ⚠ idle:active syndrome extraction at 10 000 blocks, 2 in surgery = "
+          f"{idle_blocks // active}:1")
+
     # ── §3 The structural point, restated numerically ────────────────────────────
     print("\nstabilizer structure decides the cost, not (n,k,d):")
     print(f"  bb18            {uniform_w} CNOTs/check  (uniform weight {uniform_w})")
