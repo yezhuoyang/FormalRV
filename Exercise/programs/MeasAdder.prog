@@ -1,12 +1,12 @@
 # Gidney's measurement-based-uncomputation adder, parametric in n.
-# Spec: Exercise/SPECS.md §3.  Maths: TUTORIAL.tex §3.
+# Spec: FormalRV/QParamSpec/SPECS.md §3.  Maths: TUTORIAL.tex §3.
 # Layout: a_i, b_i, and_i at wires 3i, 3i+1, 3i+2.
 # SELF-CONTAINED: the whole gadget tree is inlined below — forward AND pass, then the
 # MEASURED reverse pass (X-basis release + conditional phase fixup).
 #
 # ⚠ NOTE THE WIDTHS.  A cell gadget is parametrised by its CELL INDEX `i`, so its declared width
 # is `3·i+3` or `3·i+5` rather than a band `[0,w)` — placement is smuggled through a parameter.
-# That is exactly the pattern `@map` placement exists to replace; see Exercise/LANGUAGE.md §3.
+# That is exactly the pattern `@map` placement exists to replace; see FormalRV/QParamSpec/LANGUAGE.md §3.
 params  n
 
 # ── WIRE MAPS ────────────────────────────────────────────────────────────────────────────────
@@ -15,23 +15,23 @@ params  n
 map id()(i)     = i
 map shift(b)(i) = b + i
 
-gadget gidneyAddMeasured[q: 3·n, c: cb+n](n, cb):
+gadget gidneyAddMeasured[q: 3*n, c: cb+n](n, cb):
   gidneyForward(n) @ id()
   finalCxCascade(n) @ id()
   gidneyMeasReverse(n, cb) @ id()
 
-gadget gidneyForward[q: 3·n](n):
+gadget gidneyForward[q: 3*n](n):
   gidneyForwardProp(n-1) @ id()
   gidneyLast(n-1) @ id()
 
-gadget gidneyForwardProp[q: 3·m+2](m):
+gadget gidneyForwardProp[q: 3*m+2](m):
   for 0 <= i < m:
     if i != 0:
       gidneyInterior(i) @ id()
     else:
       gidneyFirst() @ id()
 
-gadget gidneyInterior[q: 3·i+5](i):
+gadget gidneyInterior[q: 3*i+5](i):
   CCX(3·i, 3·i+1, 3·i+2)
   CX(3·(i-1)+2, 3·i+2)
   CX(3·i+2, 3·(i+1))
@@ -42,12 +42,12 @@ gadget gidneyFirst[q: 5]():
   CX(2, 3)
   CX(2, 4)
 
-gadget gidneyLast[q: 3·i+3](i):
+gadget gidneyLast[q: 3*i+3](i):
   CCX(3·i, 3·i+1, 3·i+2)
   if i != 0:
     CX(3·(i-1)+2, 3·i+2)
 
-gadget finalCxCascade[q: 3·n](n):
+gadget finalCxCascade[q: 3*n](n):
   for 0 <= i < n:
     CX(3·i, 3·i+1)
 
@@ -59,13 +59,13 @@ gadget finalCxCascade[q: 3·n](n):
 # `c:` defaults to 0 and `Err.undeclaredRecords` was reachable only through `measSites`, which
 # has no `.call` arm.  Clause (1d-0) now counts record ORIGINS, so a delegating unit must say
 # how wide its band is.
-gadget gidneyMeasReverse[q: 3·n, c: cb+n](n, cb):
+gadget gidneyMeasReverse[q: 3*n, c: cb+n](n, cb):
   gidneyMeasLastRev(n-1, cb) @ id()
   for 0 <= k < n-2:
     gidneyMeasInteriorRev(n-2-k, cb+1+k) @ id()
   gidneyMeasFirstRev(cb+n-1) @ id()
 
-gadget gidneyMeasLastRev[q: 3·i+3, c: cb+1](i, cb):
+gadget gidneyMeasLastRev[q: 3*i+3, c: cb+1](i, cb):
   if i != 0:
     CX(3·(i-1)+2, 3·i+2)
   H(3·i+2)
@@ -76,7 +76,7 @@ gadget gidneyMeasLastRev[q: 3·i+3, c: cb+1](i, cb):
     X(3·i+1)
     X(3·i+2)
 
-gadget gidneyMeasInteriorRev[q: 3·i+5, c: cb+1](i, cb):
+gadget gidneyMeasInteriorRev[q: 3*i+5, c: cb+1](i, cb):
   CX(3·i+2, 3·(i+1)+1)
   CX(3·i+2, 3·(i+1))
   CX(3·(i-1)+2, 3·i+2)
@@ -104,27 +104,5 @@ gadget gidneyMeasFirstRev[q: 5, c: cb+1](cb):
 # program hands its callee is its OWN width, `3·n`, not a free parameter: that is what makes
 # slot c[0] the first slot written.  The old `q: 3·n + n` was the merged qubit+record total
 # and the old `c: cb + n` left slots [0, cb) dead.
-program[q: 3·n, c: n]:
+program[q: 3*n, c: n]:
   gidneyAddMeasured(n, 3·n) @ id()
-
-# ── THE SPECIFICATION ─────────────────────────────────────────────────────────────────────────
-# ★★★ THE PRECONDITION IS PART OF THIS FILE, NOT PART OF A .lean.  `Exercise/Spec/MeasAdder.lean`'s
-# `measAdder_W` IS the `holds` of the line below -- there is no second copy in Lean that could
-# drift from the program it is a precondition FOR.
-#   W1  2 <= n            wire-distinctness of the interleaved layout; at n = 1 the reverse pass
-#                         degenerates (gidneyMeasFirstRev's CX(2,3)/CX(2,4) leave the 3-wire band)
-#   W2  3·n <= dim        the QUBIT band [0, 3n) fits the device
-#   W3  3·n + n <= dim    the record band [3n, 4n) fits too -- CONTAINMENT of the whole footprint
-#
-# ⚠ `cb` IS NOT A `params` ENTRY AND MUST NOT BECOME ONE.  A program's slot `c[j]` IS record wire
-# `qubits + j`, so the record base this program hands its callee is its OWN declared qubit width,
-# `3·n` -- see the `program[…]` body above, which passes exactly that.  W3 therefore spells the
-# base as `3·n` rather than naming a variable; `Exercise/Spec/MeasAdder.lean`'s `cbOf` is the same
-# expression (`GExpr.mul (GExpr.lit 3) (GExpr.var "n")`), which is what makes `measAdder_W_eq` an
-# `Iff.rfl`.  ★ The old fourth conjunct `3·n <= cb` is GONE: with the base pinned to `3·n` it reads
-# `3n <= 3n`, true at every environment -- it is the unconditional theorem `measAdder_recSep`, not
-# a precondition.
-# `dim` is the RESERVED ambient device width (never a `params` entry); `n` is the `params` line
-# above.  A name that is neither is REFUSED, because an unbound name evaluates to 0.
-spec program:
-  requires  2 ≤ n ∧ 3·n ≤ dim ∧ 3·n + n ≤ dim

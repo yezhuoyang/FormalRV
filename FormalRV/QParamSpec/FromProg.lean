@@ -1,9 +1,9 @@
 /-
-  Exercise.FromProg — ★★★★★ **THE `.prog` FILE IS THE SOURCE, AND THE LEAN TERM IS ITS PARSE.**
+  FormalRV.QParamSpec.FromProg — ★★★★★ **THE `.prog` FILE IS THE SOURCE, AND THE LEAN TERM IS ITS PARSE.**
 
   `prog_def dj from "programs/DJ.prog"` is a COMMAND that, at elaboration time:
     1. reads the file,
-    2. runs `Exercise.Parser.parseChecked` on it — parse AND the declaration checks of
+    2. runs `FormalRV.QParamSpec.Parser.parseChecked` on it — parse AND the declaration checks of
        `Parser` §7, so a `q:` / `c:` / call-name violation is a RED BUILD, not a report,
     3. REFLECTS the resulting `Circ` back into a Lean term (`ToExpr`, below), and
     4. DECLARES `name : Circ` to be exactly that term.
@@ -19,18 +19,19 @@
   `Shor.prog` is 6× larger.  Reflection at elaboration time is the right mechanism: the compiler
   runs the parser once, and the KERNEL only ever sees the finished `Circ`.
 
-  ⚠ TRUST BOUNDARY, STATED PLAINLY.  What is trusted is `Exercise.Parser` and the `ToExpr`
+  ⚠ TRUST BOUNDARY, STATED PLAINLY.  What is trusted is `FormalRV.QParamSpec.Parser` and the `ToExpr`
   instances below.
 
 -/
-import Exercise.Parser
+import FormalRV.QParamSpec.Parser
+import FormalRV.QParamSpec.Core.SourceLoad
 import Lean
 
-namespace Exercise.FromProg
+namespace FormalRV.QParamSpec.FromProg
 
 open Lean Lean.Elab
 open FormalRV.Shor.Program.GateLang
-open Exercise.Core (CmpOp SProp SpecDecl)
+open FormalRV.QParamSpec.Core (CmpOp SProp SpecDecl)
 
 /-! ## §1. REFLECTION — the parsed AST, back into a Lean term.
 
@@ -100,7 +101,7 @@ instance : ToExpr Circ where
 
 /-- A gadget DEFINITION, reflected.  ⚠ `doc` is reflected as `""`: the surface syntax carries no
     docstring, so a `.qprog` can never supply one and inventing it here would be a fiction.  That
-    is why the agreement theorems in `Exercise/ProgramsQ.lean` compare `name`/`params`/`body` and
+    is why the agreement theorems in `FormalRV/QParamSpec/ProgramsQ.lean` compare `name`/`params`/`body` and
     not the whole structure. -/
 private def gadgetDefToExpr (d : GadgetDef) : Expr :=
   mkApp4 (mkConst ``GadgetDef.mk) (toExpr d.name) (toExpr d.params) (toExpr d.body) (toExpr "")
@@ -157,8 +158,8 @@ def elabProgDef : CommandElab := fun stx => do
   match stx with
   | `(prog_def $nm:ident from $path:str) => do
       let p := path.getString
-      let src ← liftM (m := IO) (IO.FS.readFile ("Exercise/" ++ p))
-      match Exercise.Parser.parseChecked src with
+      let src ← liftM (m := IO) (FormalRV.QParamSpec.Core.SourceLoad.loadProg p)
+      match FormalRV.QParamSpec.Parser.parseChecked src with
       | .error e => throwError s!"prog_def: {p} REFUSED — {e}"
       | .ok f =>
           let val := toExpr f.prog
@@ -166,7 +167,7 @@ def elabProgDef : CommandElab := fun stx => do
             -- ⚠ `addAndCompile`, NOT `addDecl`: `addDecl` installs the definition for the KERNEL
             --   only, with no compiler (LCNF) code.  Downstream `#eval`/`#guard` on these programs
             --   then fail with "Failed to find LCNF signature", and every consumer gets dragged
-            --   into `noncomputable`.  `Exercise/Core/WireCensus.lean` is where that surfaced.
+            --   into `noncomputable`.  `FormalRV/QParamSpec/Core/WireCensus.lean` is where that surfaced.
             Lean.addAndCompile (.defnDecl {
               name        := (← getCurrNamespace) ++ nm.getId
               levelParams := []
@@ -191,8 +192,8 @@ def elabProgEnv : CommandElab := fun stx => do
   match stx with
   | `(prog_env $nm:ident from $path:str) => do
       let p := path.getString
-      let src ← liftM (m := IO) (IO.FS.readFile ("Exercise/" ++ p))
-      match Exercise.Parser.parseChecked src with
+      let src ← liftM (m := IO) (FormalRV.QParamSpec.Core.SourceLoad.loadProg p)
+      match FormalRV.QParamSpec.Parser.parseChecked src with
       | .error e => throwError s!"prog_env: {p} REFUSED — {e}"
       | .ok f =>
           let val := toExpr f.env
@@ -200,7 +201,7 @@ def elabProgEnv : CommandElab := fun stx => do
             -- ⚠ `addAndCompile`, NOT `addDecl`: `addDecl` installs the definition for the KERNEL
             --   only, with no compiler (LCNF) code.  Downstream `#eval`/`#guard` on these programs
             --   then fail with "Failed to find LCNF signature", and every consumer gets dragged
-            --   into `noncomputable`.  `Exercise/Core/WireCensus.lean` is where that surfaced.
+            --   into `noncomputable`.  `FormalRV/QParamSpec/Core/WireCensus.lean` is where that surfaced.
             Lean.addAndCompile (.defnDecl {
               name        := (← getCurrNamespace) ++ nm.getId
               levelParams := []
@@ -218,7 +219,7 @@ def elabProgEnv : CommandElab := fun stx => do
     ★ EXACTLY THE SAME MECHANISM AS `prog_def`, on the same file, through the same
     `parseChecked` — so a spec and the circuit it is about cannot come from two different texts.
     The declared constant is DATA (`SProp`), never a `Prop`: the `Prop` appears only when a
-    consumer applies the one interpreter, `Exercise.Core.SProp.holds`.
+    consumer applies the one interpreter, `FormalRV.QParamSpec.Core.SProp.holds`.
 
     ⚠ THE UNIT MUST EXIST IN THE FILE.  `parseChecked` already refuses a `spec` block naming a unit
     the file does not declare (`Err.specUnknownUnit`); this command additionally refuses a
@@ -238,8 +239,8 @@ def elabSpecDef : CommandElab := fun stx => do
   | `(spec_def $nm:ident from $path:str for $u:str) => do
       let p := path.getString
       let unitName := u.getString
-      let src ← liftM (m := IO) (IO.FS.readFile ("Exercise/" ++ p))
-      match Exercise.Parser.parseChecked src with
+      let src ← liftM (m := IO) (FormalRV.QParamSpec.Core.SourceLoad.loadProg p)
+      match FormalRV.QParamSpec.Parser.parseChecked src with
       | .error e => throwError s!"spec_def: {p} REFUSED — {e}"
       | .ok f =>
           match f.specs.find? (fun s => s.unit == unitName) with
@@ -259,4 +260,4 @@ def elabSpecDef : CommandElab := fun stx => do
                   safety      := .safe })
   | _ => throwUnsupportedSyntax
 
-end Exercise.FromProg
+end FormalRV.QParamSpec.FromProg

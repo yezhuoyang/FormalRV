@@ -1,5 +1,5 @@
 # Grover, one solution s, parametric in n and iteration count k.
-# Spec: Exercise/SPECS.md §2.  Maths: TUTORIAL.tex §2.
+# Spec: FormalRV/QParamSpec/SPECS.md §2.  Maths: TUTORIAL.tex §2.
 # Wires: inputs [0,n); AND-chain ancillas [anc, anc+n-2).  ★ The classical register is PRIVATE
 # and 0-BASED: this file writes c[0] .. c[n-1]; the physical record wires sit immediately above
 # the qubit band.  The base is resolved by the parser, never written here.
@@ -8,6 +8,23 @@
 # primitive.  `uncompute g(...) @ m(...)` is the only way to reverse anything: the direction rides
 # on the callee's name, so it survives inlining, placement and partial evaluation.
 params  n, k, s, anc, rec
+
+# ── ★★★ THE SPEC FUNCTIONS — `00_GRAMMAR.md` §5, taken from `FormalRV/QParamSpec/QParam/20_Grover.prog:10-17` ──────
+# These are what the `outcomes` line below is written in.  ⚠ Until 2026-08-21 a shipped `.prog`
+# file COULD NOT CARRY A `define` AT ALL, twice over: `FormalRV/QParamSpec/Parser.lean` refused every corpus
+# shape (recursive pairs, `Σ`, `>>`, an `=`-tested `if`, `sqrt`, and any line that wraps), and
+# even if it had not, `FormalRV/QParamSpec/QParamParser.parseSpecFile` COMPUTED the `define` table and
+# then DISCARDED it -- so `SExpr.evalF` saw an empty `DefEnv` and its `.app` arm returned `0` for
+# every one of these names, silently.  A line written in them would have MEANT `= 0`.
+# Both halves are fixed: the legacy reader now skips the column (and refuses loudly if a
+# `requires` calls into it), and `qparmspec_defs` reflects the table into Lean.
+define binom(0, j)            = if j = 0 then 1 else 0
+define binom(m+1, j)          = if j = 0 then 1 else binom(m, j) + binom(m, j - 1)
+define grvSin(n)              = 1 / sqrt(2^n)
+define grvCos(n)              = sqrt(2^n - 1) / sqrt(2^n)
+define grvAmp(n, k)           = Σ j < k + 1 . (-1)^j * binom(2*k + 1, 2*j + 1)
+                                  * (grvCos(n))^(2*(k - j)) * (grvSin(n))^(2*j + 1)
+define groverProb(n, k)       = (grvAmp(n, k))^2
 
 # ── WIRE MAPS ────────────────────────────────────────────────────────────────────────────────
 # A map is a parametric function from the CALLEE's local wire index `i` to a wire of THIS unit.
@@ -55,26 +72,3 @@ program[q: rec + n, c: n]:
     measure i -> c[i]
     when c[i]:
       X(i)
-
-# ── THE SPECIFICATION ─────────────────────────────────────────────────────────────────────────
-# ★★★ THE PRECONDITION IS PART OF THE FILE, NOT PART OF A .lean.  `Exercise/Spec/Grover.lean`'s
-# `GroverW` IS the `holds` of this line at `groverEnv n k s anc rec` -- there is no second copy in
-# Lean that could drift.  The five clauses, in the order `GroverW`'s fields were written:
-#   hn    2 <= n                 at n < 2 the compile-time `if n-2 != 0` in `mcz` takes its
-#                                `CZ(0,1)` branch through N-truncation and reads wire 1, outside
-#                                the input band
-#   hs    s < 2^n                the marked string is an n-bit string.  ⚠ DECORATIVE -- the
-#                                elaborate reads `s` only through `(s >> i) % 2` for i < n, so
-#                                every obligation at `s` is the same proposition as at `s mod 2^n`
-#                                (`grover_hs_is_decorative`).  Kept as documentation of the
-#                                intended parameter range; do not cite it as load-bearing
-#   hanc  n <= anc               the AND-chain ancilla band [anc, anc+n-2) clears the input band
-#   hrec  anc + (n - 2) <= rec   ...and the record base clears the ancilla band.  ⚠ `n - 2` is
-#                                N-MONUS here exactly as it is in Lean, so at n = 2 the clause is
-#                                `anc <= rec`, which is the intended reading
-#   hdim  rec + n + n <= dim     the record band [rec+n, rec+2n) fits the device
-# `dim` is the RESERVED ambient device width (never a `params` entry); the other four names are
-# `params` above.  A name that is neither is REFUSED, because an unbound name evaluates to 0.
-# ⚠ `k` is deliberately UNCONSTRAINED: k = 0 is a true and empty point of `S`, not a bad one.
-spec program:
-  requires  2 ≤ n ∧ s < 2^n ∧ n ≤ anc ∧ anc + (n - 2) ≤ rec ∧ rec + n + n ≤ dim

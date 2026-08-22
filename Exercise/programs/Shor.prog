@@ -1,5 +1,5 @@
 # Vanilla Shor, parametric in m (phase register) and bits (arithmetic register).
-# Spec: FormalRV/Lang/SPECS_SHOR.md §I, cited via Exercise/SPECS.md §5.  Maths: TUTORIAL.tex §5.
+# Spec: FormalRV/QParam/SPECS_SHOR.md §I, cited via FormalRV/QParamSpec/SPECS.md §5.  Maths: TUTORIAL.tex §5.
 # ⚠ NOT the frozen shorProgram: its three `prim`s (npar_H, QFTinv, measure_phase) are
 # REPLACED BY THEIR DEFINITIONS, inlined below, so the program contains NO prim and travels
 # the canonical path.  qftInv includes the BIT REVERSAL (three CNOTs per swap).
@@ -24,13 +24,13 @@ gadget nparH[q: base + n](n, base):
   for 0 <= i < n:
     H(base+i)
 
-gadget modMulMCP[q: 4·bits + 3](bits, N, a, ainv):
+gadget modMulMCP[q: 4*bits + 3](bits, N, a, ainv):
   encodeAdapter(bits) @ id()
   @ shift(bits):
     modMulInPlace(bits, N, a, ainv) @ id()
   encodeAdapter(bits) @ id()
 
-gadget encodeAdapter[q: 4·bits + 3](bits):
+gadget encodeAdapter[q: 4*bits + 3](bits):
   revRegSwap(bits, 0, bits+(2+(2·bits+1)+0)) @ id()
 
 gadget revRegSwap[q: oA + oB + n](n, oA, oB):
@@ -42,16 +42,16 @@ gadget qubitSwap[q: a + b + 1](a, b):
   CX(b, a)
   CX(a, b)
 
-gadget modMulInPlace[q: 4·bits + 3](bits, N, a, ainv):
+gadget modMulInPlace[q: 4*bits + 3](bits, N, a, ainv):
   modMulConst(bits, N, a) @ id()
   swapAccMult(bits) @ id()
   modMulConst(bits, N, (N-ainv) mod N) @ id()
 
-gadget modMulConst[q: 4·bits + 3](bits, N, a):
+gadget modMulConst[q: 4*bits + 3](bits, N, a):
   for 0 <= w < bits:
     cAddModN(bits, 2, N, (a·2^(w)) mod N, 2+(2·bits+1)+w, 1) @ id()
 
-gadget cAddModN[q: 4·bits + 3](bits, q, N, c, ctrl, flag):
+gadget cAddModN[q: 4*bits + 3](bits, q, N, c, ctrl, flag):
   if not c = 0:
     condAdd(bits, q, c, ctrl) @ id()
     compareConst(bits, q, N, flag) @ id()
@@ -59,21 +59,21 @@ gadget cAddModN[q: 4·bits + 3](bits, q, N, c, ctrl, flag):
     ctrlCompare(bits, q, c, ctrl, flag) @ id()
     CX(ctrl, flag)
 
-gadget condAdd[q: q + 2·bits + 1](bits, q, c, flag):
+gadget condAdd[q: q + 2*bits + 1](bits, q, c, flag):
   prepMasked(bits, q, c, flag) @ id()
   adder(bits, q) @ id()
   prepMasked(bits, q, c, flag) @ id()
 
-gadget prepMasked[q: q + 2·bits + 1](bits, q, c, flag):
+gadget prepMasked[q: q + 2*bits + 1](bits, q, c, flag):
   for 0 <= b < bits:
     if (c >> b) % 2 = 1:
       CX(flag, q+2·b+2)
 
-gadget adder[q: q + 2·n + 1](n, q):
+gadget adder[q: q + 2*n + 1](n, q):
   majChain(n, q) @ id()
   umaChainRev(n, q) @ id()
 
-gadget majChain[q: q + 2·n + 1](n, q):
+gadget majChain[q: q + 2*n + 1](n, q):
   for 0 <= k < n headfirst:
     MAJ(q+2·k, q+2·k+1, q+2·k+2) @ id()
 
@@ -82,7 +82,7 @@ gadget MAJ[q: a + b + c + 1](a, b, c):
   CX(c, a)
   CCX(a, b, c)
 
-gadget umaChainRev[q: q + 2·n + 1](n, q):
+gadget umaChainRev[q: q + 2*n + 1](n, q):
   for n > k >= 0:
     UMA(q+2·k, q+2·k+1, q+2·k+2) @ id()
 
@@ -91,19 +91,19 @@ gadget UMA[q: a + b + c + 1](a, b, c):
   CX(c, a)
   CX(a, b)
 
-gadget compareConst[q: q + 2·bits + 1](bits, q, N, flag):
+gadget compareConst[q: q + 2*bits + 1](bits, q, N, flag):
   prepConst(bits, q, 2^(bits)-N) @ id()
   majChain(bits, q) @ id()
   CX(q+2·bits, flag)
   majChainInv(bits, q) @ id()
   prepConst(bits, q, 2^(bits)-N) @ id()
 
-gadget prepConst[q: q + 2·bits + 1](bits, q, c):
+gadget prepConst[q: q + 2*bits + 1](bits, q, c):
   for 0 <= b < bits:
     if (c >> b) % 2 = 1:
       X(q+2·b+2)
 
-gadget majChainInv[q: q + 2·n + 1](n, q):
+gadget majChainInv[q: q + 2*n + 1](n, q):
   for n > k >= 0:
     MAJinv(q+2·k, q+2·k+1, q+2·k+2) @ id()
 
@@ -112,17 +112,17 @@ gadget MAJinv[q: a + b + c + 1](a, b, c):
   CX(c, a)
   CX(c, b)
 
-gadget condSub[q: q + 2·bits + 1](bits, q, N, flag):
+gadget condSub[q: q + 2*bits + 1](bits, q, N, flag):
   condAdd(bits, q, 2^(bits)-N, flag) @ id()
 
-gadget ctrlCompare[q: q + 2·bits + 1](bits, q, c, ctrl, flag):
+gadget ctrlCompare[q: q + 2*bits + 1](bits, q, c, ctrl, flag):
   prepMasked(bits, q, 2^(bits)-c, ctrl) @ id()
   majChain(bits, q) @ id()
   CX(q+2·bits, flag)
   majChainInv(bits, q) @ id()
   prepMasked(bits, q, 2^(bits)-c, ctrl) @ id()
 
-gadget swapAccMult[q: 4·bits + 3](bits):
+gadget swapAccMult[q: 4*bits + 3](bits):
   for 0 <= s < bits:
     qubitSwap(2+2·s+1, 2+(2·bits+1)+s) @ id()
 
@@ -158,32 +158,3 @@ program[q: rec + m, c: m]:
         modMulMCP(bits, N, a^(2^(m-1-j)) mod N, ainv^(2^(m-1-j)) mod N) @ id()
   qftInv(m, 0) @ id()
   measurePhase(m, 0, rec, rec+m) @ id()
-
-# ── THE PRECONDITION, AS TEXT ────────────────────────────────────────────────────────────────
-# `Exercise/Spec/Shor.lean` §3's `W`, minus the one clause the language cannot state (`W5`, the
-# self-check that the big-endian encoding of the accumulator decodes to the residue 1 — it names
-# `funbool_to_nat` and `shorInputFun`, both Lean definitions of that file, and is a THEOREM of
-# `0 < bits` rather than a constraint on any env).  Every other clause is here and nowhere else.
-#
-# ⚠⚠ ONE DELIBERATE STRENGTHENING, DECLARED: `∃ r < 2^m`, not `∃ r`.  `SProp` has only BOUNDED
-# quantifiers (`00_GRAMMAR.md` §2), and the bound is the honest one — `BasicSetting` already gives
-# `N^2 < 2^m`, and the multiplicative order of `a` mod `N` satisfies `r ≤ N ≤ N^2 < 2^m` at every
-# admitted point.  The parsed precondition is therefore STRONGER than the hand-written one; that
-# is SAFE for every consumer (all five W-conditioned obligations become easier), and the reverse
-# implication is OPEN — see `shor_bounded_order_residual` in `Exercise/Spec/Shor.lean` §3b.
-#
-# ⚠ `Order`'s two hypotheses are SWAPPED relative to the Lean predicate: a bounded `∀ s < r .`
-# can only produce `∀ s, s < r → 0 < s → …`, while `FormalRV.SQIRPort.Order` writes
-# `∀ s, 0 < s → s < r → …`.  Equivalent, not defeq — `shor_order_iff` (§3b) is the two-line shuffle.
-spec program:
-  requires 0 < m ∧ 0 < bits ∧ (∃ r < 2^m . (0 < a ∧ a < N) ∧ (0 < r ∧ (a^r) mod N = 1 ∧ (∀ s < r . 0 < s → (a^s) mod N ≠ 1)) ∧ (N^2 < 2^m ∧ 2^m ≤ 2·(N^2)) ∧ N < 2^bits) ∧ (1 ≤ bits ∧ N ≤ 2^bits ∧ 2·N ≤ 2^bits) ∧ (a·ainv) mod N = 1 ∧ m + ((4·bits) + 3) ≤ rec ∧ rec + m + m ≤ dim ∧ a mod N ≠ 1
-
-# ── ★★★ CORRECTION, 2026-08-20 — APPENDED (this file is append-only) ─────────────────────────
-# THE "ONE DELIBERATE STRENGTHENING" NOTE ABOVE IS WITHDRAWN.  `∃ r < 2^m` is NOT stronger than
-# `∃ r`: the bound is a CONSEQUENCE of the very body it quantifies.  That body contains
-# `0 < a ∧ a < N` (so `0 < N`), `Order a r N`, and `N^2 < 2^m`; `FormalRV.SQIRPort.Order_r_lt_N`
-# (`ShorStatesAndHeadlineStatements.lean:118`, closed 2026-05-23 via Euler) gives `r < N`, and
-# `r < N ≤ N^2 < 2^m` closes it.  ⇒ the `requires` line above and the nine-clause `W` that
-# `Exercise/Spec/Shor.lean` historically wrote are EQUAL, and `shor_W_eq` is an `↔` against the
-# HISTORICAL shape.  `shor_bounded_order_residual` is now a THEOREM, not an open `def : Prop`;
-# the claim that "this tree does not have it" was a search failure, not a missing lemma.

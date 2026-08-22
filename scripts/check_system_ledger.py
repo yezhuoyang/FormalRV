@@ -26,11 +26,17 @@ A module outside the audited closure must appear in `scripts/system_ledger.tsv` 
 That is the whole rule: no module may be silently present.  It does NOT require the debt to be
 zero — it requires the debt to be COUNTED, so it cannot grow unnoticed.
 
-  AUDITED      in the closure; must NOT be on the ledger (the ledger is for the rest)
+  AUDITED      ⚠ NOT A WRITABLE STATUS — it is the name for "in the closure", and such a module
+               must NOT be on the ledger.  Writing it in the TSV yields `BAD STATUS`, because it
+               is deliberately absent from `VALID` below.
   SUPERSEDED   an older model of a quantity the shipped artifact computes elsewhere; names its
                replacement, so a reader who lands here is redirected rather than misled
   EXPLORATORY  a model of something the shipped artifact does not compute at all; no conflict
   SUPPORT      infrastructure with no quantity of its own (examples, params, plumbing)
+  JUSTIFIES    a model whose THEOREM backs a simplification the shipped artifact relies on — it
+               agrees with the shipped quantity rather than rivalling it, which is what separates
+               it from SUPERSEDED.  ⚠ In `VALID` and advertised in the TSV header, but used by
+               ZERO rows; whoever added the constant never filed anything under it.
   UNCLASSIFIED  ⚠ DEBT.  Nobody has decided.  Counted and reported; drive it to zero.
 
 Exit 1 if a module is missing from the ledger, if the ledger names a module that no longer exists,

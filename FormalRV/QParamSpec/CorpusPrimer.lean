@@ -1,0 +1,60 @@
+/-
+  FormalRV.QParamSpec.CorpusPrimer — ★★★★★ **THE DESIGN CORPUS, BOUND TO LEAN.**
+
+  ⚠⚠ **NOTHING HAD EVER READ `FormalRV/QParamSpec/QParam/*.prog`.**  Measured 2026-08-22:
+  `grep qparmspec_def … QParam/` returned one docstring and no call site.  The corpus was 8 files,
+  110 spec blocks and 141 gadget headers that no proof and no `#guard` had ever opened — the
+  `a-green-module-can-be-dead-only-a-consumer-reveals-it` shape, at corpus scale.
+
+  It could not be read, either: the PROGRAM half was refused by `Parser.lean` in all six exercise
+  files, because that reader implemented a dialect older than `00_GRAMMAR.md`.  Fourteen fixes on
+  2026-08-22 closed the gap — `≤`/`≥` (`:540`), named `program <name>[…]` (`:518`), a bare call as
+  the identity placement (`:623-625`), `↦` (`:540`), `≠` (`:540`), wrapped `requires` continuations,
+  paren-aware comma splitting, `//` floor division (§1), `use` header merging, accumulating
+  `params`, and library files with no `program` section.
+
+  ★ THIS FILE IS THE CONSUMER.  Each binding below is a constant DEFINED BY PARSING the corpus, so
+  a theorem about it is a theorem about what the file says.  `01_primer.prog` is the shared-cell
+  library `00_GRAMMAR.md` names — `10_DJ` `use`s it, and `MAJ`/`qubitSwap`/`nparH` recur verbatim in
+  `50_Shor` — so it is where binding starts.
+
+  No `sorry`, no `axiom`, no `native_decide`.
+-/
+import FormalRV.QParamSpec.QParamFromProg
+import FormalRV.QParamSpec.FromProg
+
+namespace FormalRV.QParamSpec.CorpusPrimer
+
+open FormalRV.QParamSpec.QParamSpec
+open FormalRV.Shor.Program.GateLang
+
+/-! ## §1 THE PROGRAM HALF — the corpus's gadgets, as `GadgetDef`s
+
+⚠ `prog_env`, not `prog_def`: `01_primer.prog` is a LIBRARY — it declares twelve gadgets and no
+`program` section, which `00_GRAMMAR.md` explicitly sanctions ("Shared cells belong in
+`01_primer.prog`, which every other file `use`s"). `prog_def` would have nothing to name. -/
+
+prog_env primerGadgets from "FormalRV/QParamSpec/QParam/01_primer.prog"
+
+/-! ## §2 THE SPEC HALF — the corpus's blocks, as `SpecBlock`s
+
+Read by `qparmspec_def` through `QParamParser`, which resolves the `define` table (`bit`, `delta`,
+`popCountBelow`, `maj3`, `hIter`, `djF`) that the program reader deliberately does not read. -/
+
+qparmspec_def probeReq  from "FormalRV/QParamSpec/QParam/01_primer.prog" for "probe"
+qparmspec_defs primerDefs from "FormalRV/QParamSpec/QParam/01_primer.prog"
+
+/-! ## §3 ★★★ THE FIRST PINS — the corpus is really what these constants say
+
+`rfl`, so a drifting `.prog` moves these and not merely a comment. -/
+
+/-- ★★★ **`probe`'s BODY IS `CX(0,1)` — from the FILE, not from a Lean `def`.**
+
+`00_GRAMMAR.md`'s primer writes `gadget probe[q: 2](): CX(0, 1)`, and `primerGadgets` is the
+`prog_env` PARSE of that file, so this `rfl` says the corpus term and the Lean term are one object.
+Edit the `.prog` and this line moves. -/
+theorem probe_body :
+    (primerGadgets.find? (fun d => d.name == "probe")).map GadgetDef.body
+      = some (Circ.CX (.lit 0) (.lit 1)) := rfl
+
+end FormalRV.QParamSpec.CorpusPrimer
