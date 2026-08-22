@@ -28,6 +28,7 @@ namespace FormalRV.QParamSpec.CorpusPrimer
 
 open FormalRV.QParamSpec.QParamSpec
 open FormalRV.Shor.Program.GateLang
+open FormalRV.Framework
 
 /-! ## §1 THE PROGRAM HALF — the corpus's gadgets, as `GadgetDef`s
 
@@ -95,5 +96,32 @@ theorem probe_ensures :
 theorem probe_ensures_is_a_writer :
     (probeReq.ensures.bind FormalRV.QParamSpec.QParamSpec.Meaning.Assertion.asWriter).isSome = true :=
   rfl
+
+/-! ## §4 ★★★★★★ THE JOIN TO THE OLD DESIGN — corpus `Circ` ⟶ `elabAt` ⟶ `BaseCom`
+
+⚠⚠ **`specTriple` TAKES A `BaseCom dim`, AND THE CORPUS GIVES A `Circ`.**  Every corpus proof has to
+cross that join, and it is the SAME join the shipped lanes cross (`DJ.djOracle_lower_eq` is the
+model): elaborate the parametric term against its `GadgetEnv`, then lower the ground result.
+
+★ Pinned here rather than assumed, because both halves can fail silently: `elabAt` returns a `Circ`
+whatever happens (a stuck `.call` is still a `Circ`), and `toBaseCom` returns an `Option` whose
+`none` a lane could carry unnoticed — `tobaseCom-refuses-call-transport-vacuous` is that shape.
+
+★ MEASURED (`#eval`, before writing this): `elabAt primerGadgets [] 8 [] (call "probe" [] id)`
+reduces to `Circ.CX (.lit 0) (.lit 1)` and `isGround` is `true`. -/
+
+/-- ★★★ **THE CORPUS'S `probe`, ELABORATED, IS `CX(0,1)` — GROUND.**  `rfl`: the gadget environment
+    is the `prog_env` parse, so this says the FILE's cell inlines to that term. -/
+theorem probe_elab (env : VarEnv) :
+    FormalRV.QParam.elabAt primerGadgets [] 8 env (Circ.call "probe" [] MapExpr.idM)
+      = Circ.CX (.lit 0) (.lit 1) := rfl
+
+/-- ★★★★★ **…AND IT LOWERS.**  The `Option` is `some`, so the obligation is about a REAL circuit —
+    the anti-vacuity `LoweringCert` D1 exists to force. -/
+theorem probe_lower (dim : Nat) (env : VarEnv) (off : Nat) :
+    (FormalRV.QParam.elabAt primerGadgets [] 8 env
+        (Circ.call "probe" [] MapExpr.idM)).toBaseCom [] dim env off
+      = some (Com.embedU (BaseUCom.CNOT (off + 0) (off + 1))) := rfl
+
 
 end FormalRV.QParamSpec.CorpusPrimer
