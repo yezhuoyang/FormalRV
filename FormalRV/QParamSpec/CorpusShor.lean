@@ -449,4 +449,257 @@ theorem shMaj_correct (F : Nat) (c : Ctx) (dim A B CIN : Nat)
         simp [Matrix.mul_assoc]
     _ = f_to_vec dim f3 * (f_to_vec dim f3)ᴴ := by rw [p2, p1, p0]
 
+/-! ## §5 `UMA` and `MAJinv` — the adder's other two cells
+
+★ Same three-gate shape as `MAJ`, and neither needs a `define`: their `ensures` is written in `⊕`
+and `*` directly.  `val_xor` / `val_mul_var` / `val_var` below reduce ANY such expression to a `Nat`
+one, and are reusable across the whole corpus — every `⊕`/`*` `ensures` goes through them.
+
+⚠ `u * v` is AND only because the binders bound `u`,`v` below 2.  The proof does not assume it: the
+eight-way `rcases` on `u,v,w ∈ {0,1}` is what discharges it, so a binder that ever widened would
+break this and not silently mean something else. -/
+
+-- the three ensures expressions, as the file writes them
+abbrev eA : SExpr := (SExpr.var "u").xor ((SExpr.var "w").xor
+                        (SExpr.mul (SExpr.var "u") (SExpr.var "v")))
+abbrev eC : SExpr := (SExpr.var "w").xor (SExpr.mul (SExpr.var "u") (SExpr.var "v"))
+abbrev eB_uma : SExpr := (SExpr.var "v").xor ((SExpr.var "u").xor
+                            ((SExpr.var "w").xor (SExpr.mul (SExpr.var "u") (SExpr.var "v"))))
+abbrev eB_inv : SExpr := (SExpr.var "v").xor ((SExpr.var "w").xor
+                            (SExpr.mul (SExpr.var "u") (SExpr.var "v")))
+
+theorem uma_binders : shUMAReq.binders
+    = [("u", some (.lit 2)), ("v", some (.lit 2)), ("w", some (.lit 2))] := rfl
+theorem uma_assumes : shUMAReq.assumes
+    = some { ket := .w (.tensor (.tensor (.ketE (.var "u") (.one .q (.var "a")))
+                                         (.ketE (.var "v") (.one .q (.var "b"))))
+                                (.ketE (.var "w") (.one .q (.var "cw")))) } := rfl
+theorem uma_ensures : shUMAReq.ensures
+    = some { ket := .w (.tensor (.tensor (.ketE eA (.one .q (.var "a")))
+                                         (.ketE eB_uma (.one .q (.var "b"))))
+                                (.ketE eC (.one .q (.var "cw")))) } := rfl
+theorem majinv_ensures : shMAJinvReq.ensures
+    = some { ket := .w (.tensor (.tensor (.ketE eA (.one .q (.var "a")))
+                                         (.ketE eB_inv (.one .q (.var "b"))))
+                                (.ketE eC (.one .q (.var "cw")))) } := rfl
+theorem majinv_binders : shMAJinvReq.binders = shUMAReq.binders := rfl
+theorem majinv_assumes : shMAJinvReq.assumes = shUMAReq.assumes := rfl
+
+theorem uma_lower (dim A B CW off : Nat) :
+    (FormalRV.QParam.elabAt shGadgets [] 8 [("a",A),("b",B),("cw",CW)]
+        (Circ.call "UMA" [GExpr.var "a", GExpr.var "b", GExpr.var "cw"] MapExpr.idM)).toBaseCom
+          [] dim [("a",A),("b",B),("cw",CW)] off
+      = some (Com.useq (Com.embedU (BaseUCom.CCX (off+A) (off+B) (off+CW)))
+                (Com.useq (Com.embedU (BaseUCom.CNOT (off+CW) (off+A)))
+                          (Com.embedU (BaseUCom.CNOT (off+A) (off+B))))) := rfl
+theorem majinv_lower (dim A B CW off : Nat) :
+    (FormalRV.QParam.elabAt shGadgets [] 8 [("a",A),("b",B),("cw",CW)]
+        (Circ.call "MAJinv" [GExpr.var "a", GExpr.var "b", GExpr.var "cw"] MapExpr.idM)).toBaseCom
+          [] dim [("a",A),("b",B),("cw",CW)] off
+      = some (Com.useq (Com.embedU (BaseUCom.CCX (off+A) (off+B) (off+CW)))
+                (Com.useq (Com.embedU (BaseUCom.CNOT (off+CW) (off+A)))
+                          (Com.embedU (BaseUCom.CNOT (off+CW) (off+B))))) := rfl
+
+/-! ### two value lemmas — reusable for every `⊕`/`*` ensures in the corpus -/
+
+theorem toN_natCast (n : Nat) : toN ((n : ℂ)) = n := by simp [toN, toI]
+
+theorem val_xor (de : DefEnv) (fuel : Nat) (c : Ctx) (X Y : SExpr) :
+    toN (SExpr.evalF de fuel c (SExpr.xor X Y))
+      = Nat.xor (toN (SExpr.evalF de fuel c X)) (toN (SExpr.evalF de fuel c Y)) := by
+  simp only [SExpr.evalF]; exact toN_natCast _
+
+theorem val_mul_var (de : DefEnv) (fuel : Nat) (c : Ctx) (ju jv : Nat)
+    (hu : c.lookupVar "u" = (ju:ℂ)) (hv : c.lookupVar "v" = (jv:ℂ)) :
+    toN (SExpr.evalF de fuel c (SExpr.mul (.var "u") (.var "v"))) = ju * jv := by
+  simp only [SExpr.evalF, hu, hv]
+  norm_num [toN, toI]
+  rw [← Nat.cast_mul, Int.floor_natCast, Int.toNat_natCast]
+
+theorem val_var (de : DefEnv) (fuel : Nat) (c : Ctx) (s : String) (j : Nat)
+    (h : c.lookupVar s = (j:ℂ)) : toN (SExpr.evalF de fuel c (SExpr.var s)) = j := by
+  simp only [SExpr.evalF, h]; exact toN_natCast _
+
+set_option maxHeartbeats 2000000 in
+theorem uma_correct (de : DefEnv) (fuel : Nat) (c : Ctx) (dim A B CW : Nat)
+    (hA : ∀ z1 z2 z3 : ℂ, toN (SExpr.evalF de fuel
+            (((c.withVar "u" z1).withVar "v" z2).withVar "w" z3) (SExpr.var "a")) = A)
+    (hB : ∀ z1 z2 z3 : ℂ, toN (SExpr.evalF de fuel
+            (((c.withVar "u" z1).withVar "v" z2).withVar "w" z3) (SExpr.var "b")) = B)
+    (hC : ∀ z1 z2 z3 : ℂ, toN (SExpr.evalF de fuel
+            (((c.withVar "u" z1).withVar "v" z2).withVar "w" z3) (SExpr.var "cw")) = CW)
+    (hAd : A < dim) (hBd : B < dim) (hCd : CW < dim)
+    (hAB : A ≠ B) (hAC : A ≠ CW) (hBC : B ≠ CW) :
+    specTriple shUMAReq de fuel c dim
+      (Com.useq (Com.embedU (BaseUCom.CCX A B CW))
+        (Com.useq (Com.embedU (BaseUCom.CNOT CW A))
+                  (Com.embedU (BaseUCom.CNOT A B)))) := by
+  refine specTriple_of_basis_relabel shUMAReq de fuel c dim _ _ _
+    (fun c' =>
+      setAt (setAt (setAt (fun _ => false)
+        A (Nat.testBit (toN (SExpr.evalF de fuel c' eA)) 0))
+        B (Nat.testBit (toN (SExpr.evalF de fuel c' eB_uma)) 0))
+        CW (Nat.testBit (toN (SExpr.evalF de fuel c' eC)) 0))
+    uma_assumes uma_ensures rfl rfl ?_
+  rw [uma_binders]
+  intro ju hju jv hjv jw hjw
+  have hlit2 : ∀ (cx : Ctx), toN (SExpr.evalF de fuel cx (SExpr.lit 2)) = 2 := by
+    intro cx; simp [SExpr.evalF, toN, toI]
+  rw [hlit2] at hju hjv hjw
+  set cc := ((c.withVar "u" (ju:ℂ)).withVar "v" (jv:ℂ)).withVar "w" (jw:ℂ) with hcc
+  have hlu : cc.lookupVar "u" = (ju:ℂ) := by rw [hcc]; rfl
+  have hlv : cc.lookupVar "v" = (jv:ℂ) := by rw [hcc]; rfl
+  have hlw : cc.lookupVar "w" = (jw:ℂ) := by rw [hcc]; rfl
+  have hu := val_var de fuel cc "u" ju hlu
+  have hv := val_var de fuel cc "v" jv hlv
+  have hw := val_var de fuel cc "w" jw hlw
+  -- the three ensures VALUES
+  have vC : toN (SExpr.evalF de fuel cc eC) = Nat.xor jw (ju * jv) := by
+    rw [val_xor, hw, val_mul_var de fuel cc ju jv hlu hlv]
+  have vA : toN (SExpr.evalF de fuel cc eA) = Nat.xor ju (Nat.xor jw (ju * jv)) := by
+    rw [val_xor, hu, vC]
+  have vB : toN (SExpr.evalF de fuel cc eB_uma)
+      = Nat.xor jv (Nat.xor ju (Nat.xor jw (ju * jv))) := by
+    rw [val_xor, hv, vA]
+  have hwa : Band.wires de fuel cc (Band.one Space.q (SExpr.var "a")) = [A] := by
+    simp [Band.wires, hcc, hA]
+  have hwb : Band.wires de fuel cc (Band.one Space.q (SExpr.var "b")) = [B] := by
+    simp [Band.wires, hcc, hB]
+  have hwc : Band.wires de fuel cc (Band.one Space.q (SExpr.var "cw")) = [CW] := by
+    simp [Band.wires, hcc, hC]
+  refine ⟨?_, ?_⟩
+  · intro p hp
+    simp only [writerCells, hwa, hwb, hwc, List.zipIdx, List.map, List.cons_append,
+               List.nil_append, List.mem_cons, List.not_mem_nil, or_false] at hp
+    rcases hp with rfl | rfl | rfl
+    · exact ⟨hAd, by simp [setAt, hAB, hAC]⟩
+    · exact ⟨hBd, by simp [setAt, hBC]⟩
+    · exact ⟨hCd, by simp [setAt]⟩
+  · have hin : basisOf de fuel cc
+        ((Writer.tensor (.ketE (.var "u") (.one .q (.var "a")))
+                        (.ketE (.var "v") (.one .q (.var "b")))).tensor
+          (.ketE (.var "w") (.one .q (.var "cw")))) (fun _ => false)
+        = setAt (setAt (setAt (fun _ => false) A (Nat.testBit ju 0)) B (Nat.testBit jv 0))
+                CW (Nat.testBit jw 0) := by
+      simp [basisOf, writeBits, hwa, hwb, hwc, hu, hv, hw, List.zipIdx]
+    rw [hin]
+    simp only [vA, vB, vC]
+    show c_eval (Com.embedU (BaseUCom.CNOT A B))
+           (c_eval (Com.embedU (BaseUCom.CNOT CW A))
+             (c_eval (Com.embedU (BaseUCom.CCX A B CW))
+               (f_to_vec dim _ * (f_to_vec dim _)ᴴ))) = _
+    set g := setAt (setAt (setAt (fun _ => false) A (Nat.testBit ju 0)) B (Nat.testBit jv 0))
+               CW (Nat.testBit jw 0) with hgd
+    rw [c_eval_ccx_basis dim A B CW hAd hBd hCd hAB hAC hBC g]
+    set f1 := update g CW (xor (g CW) (g A && g B)) with hf1
+    rw [c_eval_cx_basis dim CW A hCd hAd (Ne.symm hAC) f1]
+    set f2 := update f1 A (xor (f1 A) (f1 CW)) with hf2
+    rw [c_eval_cx_basis dim A B hAd hBd hAB f2]
+    have hfin : update f2 B (xor (f2 B) (f2 A))
+        = setAt (setAt (setAt (fun _ => false)
+            A (Nat.testBit (Nat.xor ju (Nat.xor jw (ju*jv))) 0))
+            B (Nat.testBit (Nat.xor jv (Nat.xor ju (Nat.xor jw (ju*jv)))) 0))
+            CW (Nat.testBit (Nat.xor jw (ju*jv)) 0) := by
+      have cu : ju = 0 ∨ ju = 1 := by omega
+      have cv : jv = 0 ∨ jv = 1 := by omega
+      have cw2 : jw = 0 ∨ jw = 1 := by omega
+      funext k
+      simp only [hf2, hf1, hgd, update, setAt]
+      rcases cu with rfl|rfl <;> rcases cv with rfl|rfl <;> rcases cw2 with rfl|rfl <;>
+        by_cases h0 : k = A <;> by_cases h1 : k = B <;> by_cases h2 : k = CW <;>
+        simp_all [hAB, hAC, hBC, Ne.symm hAB, Ne.symm hAC, Ne.symm hBC] <;> try decide
+    rw [hfin]
+    rfl
+
+set_option maxHeartbeats 2000000 in
+theorem majinv_correct (de : DefEnv) (fuel : Nat) (c : Ctx) (dim A B CW : Nat)
+    (hA : ∀ z1 z2 z3 : ℂ, toN (SExpr.evalF de fuel
+            (((c.withVar "u" z1).withVar "v" z2).withVar "w" z3) (SExpr.var "a")) = A)
+    (hB : ∀ z1 z2 z3 : ℂ, toN (SExpr.evalF de fuel
+            (((c.withVar "u" z1).withVar "v" z2).withVar "w" z3) (SExpr.var "b")) = B)
+    (hC : ∀ z1 z2 z3 : ℂ, toN (SExpr.evalF de fuel
+            (((c.withVar "u" z1).withVar "v" z2).withVar "w" z3) (SExpr.var "cw")) = CW)
+    (hAd : A < dim) (hBd : B < dim) (hCd : CW < dim)
+    (hAB : A ≠ B) (hAC : A ≠ CW) (hBC : B ≠ CW) :
+    specTriple shMAJinvReq de fuel c dim
+      (Com.useq (Com.embedU (BaseUCom.CCX A B CW))
+        (Com.useq (Com.embedU (BaseUCom.CNOT CW A))
+                  (Com.embedU (BaseUCom.CNOT CW B)))) := by
+  refine specTriple_of_basis_relabel shMAJinvReq de fuel c dim _ _ _
+    (fun c' =>
+      setAt (setAt (setAt (fun _ => false)
+        A (Nat.testBit (toN (SExpr.evalF de fuel c' eA)) 0))
+        B (Nat.testBit (toN (SExpr.evalF de fuel c' eB_inv)) 0))
+        CW (Nat.testBit (toN (SExpr.evalF de fuel c' eC)) 0))
+    majinv_assumes majinv_ensures rfl rfl ?_
+  rw [majinv_binders]
+  intro ju hju jv hjv jw hjw
+  have hlit2 : ∀ (cx : Ctx), toN (SExpr.evalF de fuel cx (SExpr.lit 2)) = 2 := by
+    intro cx; simp [SExpr.evalF, toN, toI]
+  rw [hlit2] at hju hjv hjw
+  set cc := ((c.withVar "u" (ju:ℂ)).withVar "v" (jv:ℂ)).withVar "w" (jw:ℂ) with hcc
+  have hlu : cc.lookupVar "u" = (ju:ℂ) := by rw [hcc]; rfl
+  have hlv : cc.lookupVar "v" = (jv:ℂ) := by rw [hcc]; rfl
+  have hlw : cc.lookupVar "w" = (jw:ℂ) := by rw [hcc]; rfl
+  have hu := val_var de fuel cc "u" ju hlu
+  have hv := val_var de fuel cc "v" jv hlv
+  have hw := val_var de fuel cc "w" jw hlw
+  -- the three ensures VALUES
+  have vC : toN (SExpr.evalF de fuel cc eC) = Nat.xor jw (ju * jv) := by
+    rw [val_xor, hw, val_mul_var de fuel cc ju jv hlu hlv]
+  have vA : toN (SExpr.evalF de fuel cc eA) = Nat.xor ju (Nat.xor jw (ju * jv)) := by
+    rw [val_xor, hu, vC]
+  have vB : toN (SExpr.evalF de fuel cc eB_inv)
+      = Nat.xor jv (Nat.xor jw (ju * jv)) := by
+    rw [val_xor, hv, vC]
+  have hwa : Band.wires de fuel cc (Band.one Space.q (SExpr.var "a")) = [A] := by
+    simp [Band.wires, hcc, hA]
+  have hwb : Band.wires de fuel cc (Band.one Space.q (SExpr.var "b")) = [B] := by
+    simp [Band.wires, hcc, hB]
+  have hwc : Band.wires de fuel cc (Band.one Space.q (SExpr.var "cw")) = [CW] := by
+    simp [Band.wires, hcc, hC]
+  refine ⟨?_, ?_⟩
+  · intro p hp
+    simp only [writerCells, hwa, hwb, hwc, List.zipIdx, List.map, List.cons_append,
+               List.nil_append, List.mem_cons, List.not_mem_nil, or_false] at hp
+    rcases hp with rfl | rfl | rfl
+    · exact ⟨hAd, by simp [setAt, hAB, hAC]⟩
+    · exact ⟨hBd, by simp [setAt, hBC]⟩
+    · exact ⟨hCd, by simp [setAt]⟩
+  · have hin : basisOf de fuel cc
+        ((Writer.tensor (.ketE (.var "u") (.one .q (.var "a")))
+                        (.ketE (.var "v") (.one .q (.var "b")))).tensor
+          (.ketE (.var "w") (.one .q (.var "cw")))) (fun _ => false)
+        = setAt (setAt (setAt (fun _ => false) A (Nat.testBit ju 0)) B (Nat.testBit jv 0))
+                CW (Nat.testBit jw 0) := by
+      simp [basisOf, writeBits, hwa, hwb, hwc, hu, hv, hw, List.zipIdx]
+    rw [hin]
+    simp only [vA, vB, vC]
+    show c_eval (Com.embedU (BaseUCom.CNOT CW B))
+           (c_eval (Com.embedU (BaseUCom.CNOT CW A))
+             (c_eval (Com.embedU (BaseUCom.CCX A B CW))
+               (f_to_vec dim _ * (f_to_vec dim _)ᴴ))) = _
+    set g := setAt (setAt (setAt (fun _ => false) A (Nat.testBit ju 0)) B (Nat.testBit jv 0))
+               CW (Nat.testBit jw 0) with hgd
+    rw [c_eval_ccx_basis dim A B CW hAd hBd hCd hAB hAC hBC g]
+    set f1 := update g CW (xor (g CW) (g A && g B)) with hf1
+    rw [c_eval_cx_basis dim CW A hCd hAd (Ne.symm hAC) f1]
+    set f2 := update f1 A (xor (f1 A) (f1 CW)) with hf2
+    rw [c_eval_cx_basis dim CW B hCd hBd hBC.symm f2]
+    have hfin : update f2 B (xor (f2 B) (f2 CW))
+        = setAt (setAt (setAt (fun _ => false)
+            A (Nat.testBit (Nat.xor ju (Nat.xor jw (ju*jv))) 0))
+            B (Nat.testBit (Nat.xor jv (Nat.xor jw (ju*jv))) 0))
+            CW (Nat.testBit (Nat.xor jw (ju*jv)) 0) := by
+      have cu : ju = 0 ∨ ju = 1 := by omega
+      have cv : jv = 0 ∨ jv = 1 := by omega
+      have cw2 : jw = 0 ∨ jw = 1 := by omega
+      funext k
+      simp only [hf2, hf1, hgd, update, setAt]
+      rcases cu with rfl|rfl <;> rcases cv with rfl|rfl <;> rcases cw2 with rfl|rfl <;>
+        by_cases h0 : k = A <;> by_cases h1 : k = B <;> by_cases h2 : k = CW <;>
+        simp_all [hAB, hAC, hBC, Ne.symm hAB, Ne.symm hAC, Ne.symm hBC] <;> try decide
+    rw [hfin]
+    rfl
+
 end FormalRV.QParamSpec.CorpusShor
