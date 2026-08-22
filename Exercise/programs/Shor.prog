@@ -157,4 +157,4 @@ program[q: rec + m, c: m]:
       @ shift(m):
         modMulMCP(bits, N, a^(2^(m-1-j)) mod N, ainv^(2^(m-1-j)) mod N) @ id()
   qftInv(m, 0) @ id()
-  measurePhase(m, 0, rec, rec+m) @ id()
+  measurePhase(m, 0, rec, 0) @ id()

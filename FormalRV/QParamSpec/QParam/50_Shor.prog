@@ -64,7 +64,7 @@ program shor[q: rec + m, c: m]:
       @ shift(m):
         modMulMCP(bits, N, a^(2^(m-1-j)) % N, ainv^(2^(m-1-j)) % N)
   qftInv(m, 0)
-  measurePhase(m, 0, rec, rec+m)
+  measurePhase(m, 0, rec, 0)
 spec shor:
   ∀ r < N .
     requires   0 < m

@@ -602,8 +602,9 @@ private def resolveCall (c : DefCtx) (nm : String) (argc : Nat) : ExpM (Option D
         --   The spec column has exactly ONE reader — `QParamParser` — and it resolves these names
         --   properly; this reader owns the CIRCUIT.  An UNDECLARED name is still refused below,
         --   so a typo is still caught.
-        unless c.self.isEmpty do note (.specDefineForwardRef c.self nm)
-      else note (.specDefineUnknown c.unit nm)
+        if c.self.isEmpty then pure () else note (.specDefineForwardRef c.self nm)
+      else
+        note (.specDefineUnknown c.unit nm)
       return none
   | some d =>
       if d.formals.length != argc then
@@ -676,13 +677,16 @@ where
   mulLevel (s : String) : ExpM GExpr := do
     -- ⚠ `//` MUST precede `/`: `00_GRAMMAR.md` §1 defines FLOOR division, and `GExpr.div` IS
     --   ℕ-floor division, so it needs no constructor — only to be SEEN first.
-    match splitTop s ["·", "*", " mod ", " % ", "//", "/"] with
+    -- ⚠ `%` IS LISTED UNSPACED, AND THAT IS THE FIX.  The entry was `" % "`, which matches
+    --   only when the author put spaces round it; `60_GE2021.prog` writes `numMults%2` and
+    --   got "unparseable index expression".  `*` was already unspaced for the same reason.
+    match splitTop s ["·", "*", " mod ", "%", "//", "/"] with
     | some (l, "·", r)     => return .mul (← mulLevel l.trim) (← powLevel r.trim)
     -- ⚠ `*` and `%` are the ASCII spellings the SHIPPED files use (`program[q: 3*n]`,
     --   `(a * ainv) % N`).  This variant's table listed only `·` and ` mod `, so `3*n` came back
     --   as `unparseable index expression`.
     | some (l, "*", r)     => return .mul (← mulLevel l.trim) (← powLevel r.trim)
-    | some (l, " % ", r)   => return .mod (← mulLevel l.trim) (← powLevel r.trim)
+    | some (l, "%", r)     => return .mod (← mulLevel l.trim) (← powLevel r.trim)
     | some (l, " mod ", r) => return .mod (← mulLevel l.trim) (← powLevel r.trim)
     | some (l, "//", r)    => return .div (← mulLevel l.trim) (← powLevel r.trim)
     | some (l, "/", r)     => return .div (← mulLevel l.trim) (← powLevel r.trim)
@@ -1053,6 +1057,51 @@ where
 TWO openers (`:` and ` do`), and testing only for `:` silently dropped every loop into the leaf
 path — a defect its own acceptance harness caught, on 3 of 5 files. -/
 
+/-- Net unclosed `(`/`[` on a line. -/
+private def netOpen (s : String) : Int :=
+  s.toList.foldl (fun acc ch =>
+    if ch == '(' || ch == '[' then acc + 1
+    else if ch == ')' || ch == ']' then acc - 1
+    else acc) 0
+
+/-- ★★★ **A WRAPPED STATEMENT - THE ONE RULE THAT MAKES IT DECIDABLE.**
+
+A statement whose brackets are still OPEN cannot have ended, so the next line continues it.  That
+is the whole rule, and it is why continuation is unambiguous even though blocks are delimited by
+INDENTATION: a nested block is only ever opened by a line ending in `:`, and such a line is
+bracket-balanced.  No text can be read both ways.
+
+⚠ WITHOUT IT THE TWO LARGEST CORPUS FILES DO NOT PARSE.  `60_GE2021.prog` and `70_Gidney2025.prog`
+call gadgets with fifteen-odd arguments and wrap them; the continuation line is indented FURTHER
+than the call, so the reader met it as a nested block (`unparseable statement: gLoop3(...`).  The
+`params` header had the same disease and was fixed corpus-side by repeating the keyword; a
+STATEMENT has no keyword to repeat, so the rule has to live here. -/
+private partial def joinOpenBrackets (t : String) (rest : List String) : String × List String :=
+  if netOpen t ≤ 0 then (t, rest)
+  else match rest with
+    | []      => (t, [])          -- unterminated: hand on so the real parser names the fault
+    | l :: ls => joinOpenBrackets (t ++ " " ++ (stripComment l).trim) ls
+
+/-- Does this line OPEN a new top-level unit?  The guard that stops `joinHeaderLine` from
+    swallowing the rest of the file when a header is genuinely malformed. -/
+private def opensUnit (t : String) : Bool :=
+  t.startsWith "gadget " || t.startsWith "program" || t.startsWith "spec "
+
+/-- ★★★ **A WRAPPED BLOCK HEADER.**  Brackets alone are not enough: a `gadget`/`program` header
+ends with `:`, and its three parts (`[widths]`, `(formals)`, `:`) can each sit on their own line.
+`70_Gidney2025.prog`'s `ventPhaseup` has exactly that shape, and its brackets BALANCE at the end of
+the second line while the header is still incomplete - joining on brackets alone stopped there and
+handed the width reader a header with no formals. -/
+private partial def joinHeaderLine (t : String) (rest : List String) : String × List String :=
+  if netOpen t ≤ 0 && t.endsWith ":" then (t, rest)
+  else match rest with
+    | []      => (t, [])
+    | l :: ls =>
+        let nxt := (stripComment l).trim
+        if nxt.isEmpty then joinHeaderLine t ls
+        else if opensUnit nxt then (t, l :: ls)
+        else joinHeaderLine (t ++ " " ++ nxt) ls
+
 private partial def parseBlock (maps : List MapDef) (ind : Nat) :
     List String → Except String (Circ × List String)
   | [] => return (Circ.skip, [])
@@ -1060,7 +1109,7 @@ private partial def parseBlock (maps : List MapDef) (ind : Nat) :
     let body := stripComment l
     if body.trim.isEmpty then return ← parseBlock maps ind rest
     if indentOf body < ind then return (Circ.skip, ls)
-    let t := body.trim
+    let (t, rest) := joinOpenBrackets body.trim rest
     let (stmt, rem) ← parseOne maps ind t rest
     let (more, rem') ← parseBlock maps ind rem
     return (if more == Circ.skip then stmt else Circ.seq stmt more, rem')
@@ -1494,7 +1543,10 @@ partial def parseFile (src : String) : Except String ProgFile := do
     match ls with
     | [] => break
     | l :: rest =>
-      let t := (stripComment l).trim
+      -- ★ A BLOCK HEADER WRAPS TOO, and pass 2 does not go through `parseBlock`.
+      let t0 := (stripComment l).trim
+      let (t, rest) :=
+        if opensUnit t0 then joinHeaderLine t0 rest else joinOpenBrackets t0 rest
       if t.isEmpty then ls := rest
       else if t.startsWith "program " then
         -- ★ NAMED PROGRAM.  Same bracket reader as a gadget; the name binds the spec block.
@@ -2073,6 +2125,44 @@ def recBaseIter (gs : List GadgetDecl) : Nat → (String → Option Nat) → (St
 def recBaseTable (gs : List GadgetDecl) : String → Option Nat :=
   recBaseIter gs (gs.length + 1) (fun _ => none)
 
+/-- ★★★★★ **RESOLVE A PROGRAM-LEVEL RECORD-BASE ARGUMENT FROM SURFACE TO PHYSICAL.**
+
+`00_GRAMMAR.md` §9.6 rules that a record's PHYSICAL base "is resolved by the elaborator, **never
+written here**", and that the surface index is 0-based and private.  A gadget taking a record-base
+parameter is therefore handed a SURFACE offset by its caller, and the elaborator adds the caller's
+own base.  This is that addition, for calls made from the PROGRAM - whose base is its declared `q:`
+width.  ⚠ Gadget bodies are NOT touched: a gadget's base is its own `cb` parameter, already
+relative, and adding a program width to it would be meaningless.
+
+⚠⚠ **THE TWO CORPORA DISAGREED, AND THIS SETTLES IT.**  `Exercise/programs/` wrote the PHYSICAL
+base at the call site (`gidneyAddMeasured(n, 3·n)`, `unaryQROMCoh(..., ctrl+1)`,
+`measurePhase(m, 0, rec, rec+m)`), which §9.6 forbids; `FormalRV/QParamSpec/QParam/` writes the
+SURFACE base, which it requires.  The checker implemented the legacy reading, so `30_MeasAdder` and
+`40_Lookup` were refused with *"record origin c[0] is not in this unit's own record band"*.  All
+three live call sites are migrated to `0` in the same change.
+
+★ `.lit 0` IS SPECIAL-CASED so a surface base of `0` yields the program's width EXACTLY, not
+`w + 0`.  That is what keeps the elaborated `Circ` character-identical to what the legacy spelling
+produced - measured against a full pre-migration snapshot of all five live files, not argued. -/
+partial def Circ.rebaseRecArgs (rb : String → Option Nat) (base : GExpr) : Circ → Circ
+  | .call n args m =>
+      let key := if isRev n then dropRev n else n
+      match rb key with
+      | none   => .call n args m
+      | some p =>
+          .call n (args.zipIdx.map (fun (a, i) =>
+            if i == p then (match a with | .lit 0 => base | _ => .add base a) else a)) m
+  | .seq a b             => .seq (Circ.rebaseRecArgs rb base a) (Circ.rebaseRecArgs rb base b)
+  | .cif c b             => .cif c (Circ.rebaseRecArgs rb base b)
+  | .ctrl q b            => .ctrl q (Circ.rebaseRecArgs rb base b)
+  | .embed o b           => .embed o (Circ.rebaseRecArgs rb base b)
+  | .ite p a b           => .ite p (Circ.rebaseRecArgs rb base a) (Circ.rebaseRecArgs rb base b)
+  | .forRange v lo hi b  => .forRange v lo hi (Circ.rebaseRecArgs rb base b)
+  | .forRangeH v lo hi b => .forRangeH v lo hi (Circ.rebaseRecArgs rb base b)
+  | .forRangeDown v hi b => .forRangeDown v hi (Circ.rebaseRecArgs rb base b)
+  | c                    => c
+
+
 /-- A unit's own record base as the checker sees it.  The program and a gadget genuinely differ
     (`#rec` is SUBSTITUTED for one and STRIPPED for the other, `parseFile` above), so the union is
     written down rather than papered over. -/
@@ -2334,6 +2424,11 @@ def checkFile (f : ProgFile) : Except Err CheckReport := do
 /-- Convenience: parse and check in one step. -/
 def parseChecked (src : String) : Except String ProgFile := do
   let f ← parseFile src
+  -- ★★★ SURFACE -> PHYSICAL for the program's record-base arguments (§9.6).  It happens HERE
+  -- and not in `parseFile` because it needs `recBaseTable`, a FIXPOINT over the gadget list
+  -- that cannot be computed until every gadget is read.  `parseChecked` is documented above
+  -- as the only door into this tree, so no consumer sees the unresolved form.
+  let f := { f with prog := Circ.rebaseRecArgs (recBaseTable f.gadgets) f.qubits f.prog }
   match checkFile f with
   | .error e => throw e.pretty
   | .ok _    => return f

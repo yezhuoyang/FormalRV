@@ -105,4 +105,4 @@ gadget gidneyMeasFirstRev[q: 5, c: cb+1](cb):
 # slot c[0] the first slot written.  The old `q: 3·n + n` was the merged qubit+record total
 # and the old `c: cb + n` left slots [0, cb) dead.
 program[q: 3*n, c: n]:
-  gidneyAddMeasured(n, 3·n) @ id()
+  gidneyAddMeasured(n, 0) @ id()
