@@ -200,7 +200,15 @@ def PPMSymN.substE (σ : List (String × GExpr)) : PPMSymN → PPMSymN
   | .cond c b       => .cond (c.subst σ) (PPMSymN.substE σ b)
   | .app a b        => .app (PPMSymN.substE σ a) (PPMSymN.substE σ b)
   | .embed o b      => .embed (o.subst σ) (PPMSymN.substE σ b)
-  | .ite p x y      => .ite p (PPMSymN.substE σ x) (PPMSymN.substE σ y)
+  -- ⚠⚠ **THE PREDICATE IS SUBSTITUTED TOO, AND IT WAS NOT.**  This arm read `.ite p …`, leaving
+  -- the guard in terms of the CALLEE'S FORMALS while the body around it had been rewritten to the
+  -- caller's arguments.  `eventsIn` then evaluated that guard in the CALLER's environment, so a
+  -- compile-time `if` inside a gadget branched on whatever the caller happened to bind to a name
+  -- the callee owns — wrong whenever it terminates, and NON-TERMINATING when it does not:
+  -- `40_Lookup.prog`'s `unaryQROMSegCoh` is self-recursive under `if d != 0`, and with `d` never
+  -- decreasing the expansion ran forever (measured: no result at a 2,000,000-frame stack).
+  -- `Circ.substE` has always done this correctly (`.ite (p.subst σ) …`); the PPM copy dropped it.
+  | .ite p x y      => .ite (p.subst σ) (PPMSymN.substE σ x) (PPMSymN.substE σ y)
   | .forRange v l h b     => .forRange v (l.subst σ) (h.subst σ) (PPMSymN.substE σ b)
   | .forRangeH v l h b    => .forRangeH v (l.subst σ) (h.subst σ) (PPMSymN.substE σ b)
   | .forRangeDown v h b   => .forRangeDown v (h.subst σ) (PPMSymN.substE σ b)
@@ -338,8 +346,57 @@ partial def PPMSymN.eventsIn (genv : PPMGadgetEnv) (env : VarEnv) (aenv : ArrEnv
       (List.range (hi.eval env aenv - lo.eval env aenv)).foldr
         (fun k acc => PPMSymN.eventsIn genv ((v, lo.eval env aenv + k) :: env) aenv off b ++ acc) []
   | .forRangeDown v hi b =>
-      (List.range (hi.eval env aenv)).foldl
+      -- ⚠⚠ **`.reverse` IS LOAD-BEARING, AND IT WAS MISSING.**  `forRangeDown` IS the descending
+      -- loop (`for n > k >= 0:`), so trip `k = hi-1` runs FIRST.  Written without the reverse,
+      -- this arm ran a DESCENDING loop in ASCENDING order — measured on a call-free three-trip
+      -- loop, `events` gave wires [2,1,0] and `eventsIn` gave [0,1,2].  ★ No `.call` is needed to
+      -- trigger it, so it is not a gadget-path bug: any program using `forRangeDown` elaborated
+      -- time-reversed through the Phase L0 route, and `Shor.prog` is the file that uses it.
+      -- The four `paramPPM = groundPPM` `#guard`s ride on `events` below and could not see this.
+      ((List.range (hi.eval env aenv)).reverse).foldl
         (fun acc k => acc ++ PPMSymN.eventsIn genv ((v, k) :: env) aenv off b) []
+
+/-- **★★★ CALLS THIS ELABORATION DROPPED.**  ⚠ THE COMPANION `eventsIn` HAD NO COUNTERPART.
+
+`eventsIn` returns `[]` for a call it cannot resolve — an unknown gadget name, or a placement `m`
+outside the `id()`/`shift(e)` fragment.  `refusals` below takes a `List Event`, so it cannot see
+such a call AT ALL: the events simply never exist.  Measured: an unresolved call yields
+`events = 0, refusals = 0` — a dropped gadget is INVISIBLE, and `40_GadgetLoop.qppm` lowered to
+the EMPTY program while `refusalsAt` reported zero refusals.
+
+⚠ This mirrors `eventsIn` arm for arm, including loop unrolling and the `ite` branch, so it counts
+the calls that THIS elaboration actually dropped — a call inside a zero-trip loop is not dropped
+and is not counted.  Pair it with `refusals` at every count; neither alone is sound. -/
+partial def PPMSymN.callRefusals (genv : PPMGadgetEnv) (env : VarEnv) (aenv : ArrEnv) :
+    PPMSymN → Nat
+  | .call nm as m =>
+      match genv.find? (fun g => g.name == nm) with
+      | none   => 1
+      | some g =>
+          let body := PPMSymN.substE (g.params.zip as) g.body
+          match m with
+          | .gen (.var v) =>
+              if v == idxVar then PPMSymN.callRefusals genv env aenv body else 1
+          | .gen (.add (.var v) _) =>
+              if v == idxVar then PPMSymN.callRefusals genv env aenv body else 1
+          | .gen (.add _ (.var v)) =>
+              if v == idxVar then PPMSymN.callRefusals genv env aenv body else 1
+          | _ => 1
+  | .nop | .gate _ | .rot _ | .meas _ _ | .measP _ _ | .frameP _ => 0
+  | .cond _ b    => PPMSymN.callRefusals genv env aenv b
+  | .app p q     => PPMSymN.callRefusals genv env aenv p + PPMSymN.callRefusals genv env aenv q
+  | .embed _ b   => PPMSymN.callRefusals genv env aenv b
+  | .ite p x y   => if p.eval env aenv then PPMSymN.callRefusals genv env aenv x
+                                        else PPMSymN.callRefusals genv env aenv y
+  | .forRange v lo hi b =>
+      (List.range (hi.eval env aenv - lo.eval env aenv)).foldl
+        (fun acc k => acc + PPMSymN.callRefusals genv ((v, lo.eval env aenv + k) :: env) aenv b) 0
+  | .forRangeH v lo hi b =>
+      (List.range (hi.eval env aenv - lo.eval env aenv)).foldl
+        (fun acc k => acc + PPMSymN.callRefusals genv ((v, lo.eval env aenv + k) :: env) aenv b) 0
+  | .forRangeDown v hi b =>
+      (List.range (hi.eval env aenv)).foldl
+        (fun acc k => acc + PPMSymN.callRefusals genv ((v, k) :: env) aenv b) 0
 
 /-- **STAGE ONE, GADGET-FREE.**  ⚠ UNCHANGED behaviour: the `oldRoute = newRoute` `#guard`s ride
 on this function, so Phase L0 added `eventsIn` BESIDE it rather than rewriting it.  A `.call` here
@@ -395,10 +452,16 @@ def lowerFlatN (a c : Nat) : List RotN → PPMProg
 structure Alloc where
   /-- next free ancilla wire -/
   anc  : Nat
-  /-- next unbound classical slot -/
+  /-- next unbound PPM outcome slot (the `p` register) -/
   slot : Nat
   /-- source classical bit ↦ PPM slot, most recent first -/
   cmap : List (Nat × Nat)
+  /-- ★ next unbound HIGHER-PROGRAM record (the `c` register), 0-based in measurement order.
+      ⚠ A SECOND COUNTER, not a slice of `slot`: the two registers are independent and both start
+      at 0.  `00_GRAMMAR.md` §9.6 hands surface slots out in TIME order, and `Err.slotOutOfOrder`
+      enforces it, so counting source measurements in program order reproduces exactly the `c[j]`
+      the author wrote. -/
+  recIdx : Nat := 0
   deriving Repr
 
 /-- Gate one already-lowered statement on selector slot `s`, with `flag` a `|0⟩` wire.
@@ -408,6 +471,11 @@ def condStmt (s flag : Nat) : PPMStmt → Option PPMStmt
   | .correct par thn els => some (.correctQ (par.map (fun i => [s, i])) thn els)
   | .correctQ mons thn els => some (.correctQ (mons.map (fun m => s :: m)) thn els)
   | .measure dst P       => some (.measureSel [s] dst P [⟨flag, PKind.z⟩])
+  -- ★ A RECORD SURVIVES GATING UNCHANGED.  The inner `measure` became a `measureSel`, which binds
+  --   its slot on BOTH branches, so `src` is bound either way and the naming stays true.  Gating
+  --   the export would be wrong in the other direction: it would leave the record unwritten while
+  --   the slot it names exists.
+  | .record dst src      => some (.record dst src)
   | .measureSel sel dst Pt Pe =>
       some (.measureSel2 [s] sel dst [⟨flag, PKind.z⟩] [⟨flag, PKind.z⟩] Pe Pt)
   | .measureSel2 .. => none
@@ -424,14 +492,21 @@ partial def alloc (flag : Nat) (st : Alloc) : List Event → PPMProg × Alloc
       let st' := { st with anc := st.anc + rotAncN r, slot := st.slot + rotSlotsN r }
       let (rest, st'') := alloc flag st' es
       (blk ++ rest, st'')
+  -- ★★ A SOURCE MEASUREMENT WRITES BOTH REGISTERS: the PPM outcome slot that physically holds the
+  -- ±1 result, and the higher program's record that NAMES it.  The `record` export is what makes
+  -- an algorithm's answer findable — before it, `cmap` held the correspondence and `lower` threw
+  -- it away, so `10_DJ.ppm`'s three answer bits were indistinguishable from 54 teleportation
+  -- outcomes sharing one flat register.
   | .meas q c :: es =>
-      let blk := [PPMStmt.measure st.slot [⟨q, PKind.z⟩]]
-      let st' := { st with slot := st.slot + 1, cmap := (c, st.slot) :: st.cmap }
+      let blk := [PPMStmt.measure st.slot [⟨q, PKind.z⟩], PPMStmt.record st.recIdx st.slot]
+      let st' := { st with slot := st.slot + 1, recIdx := st.recIdx + 1
+                         , cmap := (c, st.slot) :: st.cmap }
       let (rest, st'') := alloc flag st' es
       (blk ++ rest, st'')
   | .measP P c :: es =>
-      let blk := [PPMStmt.measure st.slot P]
-      let st' := { st with slot := st.slot + 1, cmap := (c, st.slot) :: st.cmap }
+      let blk := [PPMStmt.measure st.slot P, PPMStmt.record st.recIdx st.slot]
+      let st' := { st with slot := st.slot + 1, recIdx := st.recIdx + 1
+                         , cmap := (c, st.slot) :: st.cmap }
       let (rest, st'') := alloc flag st' es
       (blk ++ rest, st'')
   | .frameP P :: es =>
@@ -543,14 +618,14 @@ partial def allocPool (flag poolBase poolSize : Nat) (cur : Nat) (st : Alloc) :
 `dataW`, ancillas start at `dataW + 1`, so nothing collides with the program's own wires. -/
 def lower (env : VarEnv) (aenv : ArrEnv) (dataW : Nat) (c : Circ) : Option PPMProg :=
   (Circ.toPPMSymN c).map (fun p =>
-    (alloc dataW ⟨dataW + 1, 0, []⟩ (PPMSymN.events env aenv 0 p)).1)
+    (alloc dataW ⟨dataW + 1, 0, [], 0⟩ (PPMSymN.events env aenv 0 p)).1)
 
 /-- **★★★★★ COMPILE AND ELABORATE WITH A BOUNDED ANCILLA FOOTPRINT.**  Same program, ancillas drawn
 from `[dataW+1, dataW+1+poolSize)`.  The total wire footprint is then `dataW + 1 + poolSize`,
 independent of the program's length — which is what a device has. -/
 def lowerPooled (env : VarEnv) (aenv : ArrEnv) (dataW poolSize : Nat) (c : Circ) : Option PPMProg :=
   (Circ.toPPMSymN c).map (fun p =>
-    (allocPool dataW (dataW + 1) poolSize 0 ⟨dataW + 1, 0, []⟩ (PPMSymN.events env aenv 0 p)).1)
+    (allocPool dataW (dataW + 1) poolSize 0 ⟨dataW + 1, 0, [], 0⟩ (PPMSymN.events env aenv 0 p)).1)
 
 /-- The events a program elaborates to — exposed so the resource census and the refusal count read
 the SAME object the lowering does. -/
@@ -726,16 +801,24 @@ a non-`Rz` body all give `none` rather than a silently empty program. -/
 
 /-! ### §7e. THE CONDITIONAL LOWERING IS REAL — and its skip branch is inert. -/
 
-/-! `mz q` lowers to: measure `Z[q]` into slot 0, then a frame-`X[q]` gated on slot 0.  Two
-statements, no magic, no surgery for the correction — the free kind of `cif`. -/
+/-! `mz q` lowers to: measure `Z[q]` into PPM slot `p0`, EXPORT it as the program's record `c0`,
+then a frame-`X[q]` gated on `p0`.  No magic, no surgery for the correction — the free kind of
+`cif`.  ★ The middle statement is the register split: `p0` is the machine's outcome, `c0` is the
+program's answer, and before `PPMStmt.record` existed the two were the same number. -/
 #guard lower [] [] 8 (Circ.mz (.lit 3))
-        == some [PPMStmt.measure 0 [⟨3, PKind.z⟩], PPMStmt.correct [0] [⟨3, PKind.x⟩] []]
+        == some [PPMStmt.measure 0 [⟨3, PKind.z⟩], PPMStmt.record 0 0,
+                 PPMStmt.correct [0] [⟨3, PKind.x⟩] []]
+
+/-! ★ AND THE TWO REGISTERS ARE SEPARATELY WELL-FORMED AND SEPARATELY SIZED. -/
+#guard (lower [] [] 8 (Circ.mz (.lit 3))).map PPMProg.wfAll  == some true
+#guard (lower [] [] 8 (Circ.mz (.lit 3))).map PPMProg.cwidth == some 1
+#guard (lower [] [] 8 (Circ.mz (.lit 3))).map PPMProg.rwidth == some 1
 
 /-! **★★★★ A CONDITIONAL CLIFFORD IS NOT FREE.**  `cif c (CZ a b)` after an `mz` lowers to a real
 gated block: the `CZ`'s three π/4 rotations each become a `measureSel` pair against the flag wire
 plus a `correctQ` — surgery that runs, not a frame update. -/
 #guard ((lower [] [] 8 (Circ.seq (Circ.mz (.lit 3)) (Circ.cif (.lit 3) (Circ.CZ (.lit 0) (.lit 1))))).map
-          List.length) == some 13
+          List.length) == some 14
 
 /-! ...and the flag wire really appears in the gated block's else-branch, at `dataW`. -/
 #guard ((lower [] [] 8 (Circ.seq (Circ.mz (.lit 3)) (Circ.cif (.lit 3) (Circ.CZ (.lit 0) (.lit 1))))).map
@@ -785,6 +868,8 @@ private def stmtTop : PPMStmt → Nat
   | .frame P => P.width
   | .correct _ a b => max a.width b.width
   | .correctQ _ a b => max a.width b.width
+  -- ★ a record names classical slots only; it reaches no wire.
+  | .record .. => 0
   | .useT q => q + 1
   | .useCCZ a b c => max (a + 1) (max (b + 1) (c + 1))
 
