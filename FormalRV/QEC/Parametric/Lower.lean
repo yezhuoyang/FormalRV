@@ -148,6 +148,11 @@ inductive QecStmt where
   | condFrame (parity : List CVar) (thn els : PauliProduct)
   /-- Conditional frame update on an XOR of AND-monomials: ZERO physical operations. -/
   | condFrameQ (mons : List (List CVar)) (thn els : PauliProduct)
+  /-- `c<dst> := p<src>` — export a PPM outcome into the higher program's record register:
+  ZERO physical operations.  ★ It is carried rather than dropped because it is the only statement
+  that says where an ALGORITHM'S ANSWER lives; a lowering that discarded it would hand the QEC
+  layer a program whose result is anonymous again. -/
+  | record (dst : Nat) (src : CVar)
   /-- The statement is outside the CSS-surgery fragment. -/
   | failed (why : LowerFail)
   deriving DecidableEq, Repr, Inhabited
@@ -199,6 +204,7 @@ def lowerStmt (blocks : List CodeBlock) (magicBase : Nat) :
        | _, _, Sum.inl e, _ => .failed e
        | _, _, _, Sum.inl e => .failed e
        | Sum.inr a, Sum.inr b, Sum.inr c, Sum.inr d => .measSel2 dst s1 s2 a b c d, m)
+  | .record d s, m => (.record d s, m)
   | .frame P, m => (.frameUpd P, m)
   | .correct par thn els, m => (.condFrame par thn els, m)
   | .correctQ mons thn els, m => (.condFrameQ mons thn els, m)
@@ -250,6 +256,8 @@ def QecStmt.selected (outs : CVar → Bool) : QecStmt → List BoolVec
   | .frameUpd _ => []
   | .condFrame _ _ _ => []
   | .condFrameQ _ _ _ => []
+  -- ★ a record merges nothing: it names an outcome, it does not measure one.
+  | .record _ _ => []
   | .failed _ => []
 
 /-- **THE PHYSICAL CIRCUIT OF ONE LOWERED STATEMENT** — each merged support becomes `d` rounds of

@@ -66,11 +66,16 @@ structure ExecState where
   frame    : PauliProduct
   magicT   : Nat
   magicCCZ : Nat
+  /-- ★ THE HIGHER PROGRAM'S RECORD TRACE (`recs[j]` = the source program's `c[j]`), written only
+  by `PPMStmt.record`.  ⚠ SEPARATE FROM `outs`, which is PPM's own outcome trace: a single `H`
+  contributes three teleportation outcomes to `outs` and nothing to `recs`.  Without this an
+  algorithm's answer had no denotation distinct from the machine's bookkeeping. -/
+  recs     : List Bool := []
   deriving Repr
 
 /-- The initial state over a given stabilizer. -/
 def ExecState.init (s : StabilizerState) : ExecState :=
-  { stab := s, outs := [], frame := [], magicT := 0, magicCCZ := 0 }
+  { stab := s, outs := [], frame := [], magicT := 0, magicCCZ := 0, recs := [] }
 
 /-- XOR-parity of the listed outcome slots (out-of-range reads `false`;
 well-formed programs never produce them). -/
@@ -118,6 +123,9 @@ def stepStmt (n : Nat) (outcome : Bool) (st : ExecState) : PPMStmt → ExecState
   | .correctQ mons thn els =>
       if qParity st.outs mons then { st with frame := mulF st.frame thn }
       else { st with frame := mulF st.frame els }
+  -- ★ EXPORT: copy the named PPM outcome into the higher program's record register.  It moves no
+  -- stabilizer, binds no PPM slot and consumes no magic — it names a result that already exists.
+  | .record _ src => { st with recs := st.recs ++ [st.outs.getD src false] }
   | .useT _ => { st with magicT := st.magicT + 1 }
   | .useCCZ _ _ _ => { st with magicCCZ := st.magicCCZ + 1 }
 
@@ -158,6 +166,7 @@ private theorem stepStmt_outs_length (n : Nat) (b : Bool) (st : ExecState)
   | frame P => simp [stepStmt, countMeasS]
   | correct par thn els =>
       by_cases h : xorParity st.outs par = true <;> simp [stepStmt, countMeasS, h]
+  | record dst src => simp [stepStmt, countMeasS]
   | useT q => simp [stepStmt, countMeasS]
   | useCCZ a b c => simp [stepStmt, countMeasS]
 
@@ -189,6 +198,7 @@ private theorem stepStmt_magicT (n : Nat) (b : Bool) (st : ExecState) (s : PPMSt
   | frame P => simp [stepStmt, countMagicTS]
   | correct par thn els =>
       by_cases h : xorParity st.outs par = true <;> simp [stepStmt, countMagicTS, h]
+  | record dst src => simp [stepStmt, countMagicTS]
   | useT q => simp [stepStmt, countMagicTS]
   | useCCZ a b c => simp [stepStmt, countMagicTS]
 
@@ -219,6 +229,7 @@ private theorem stepStmt_magicCCZ (n : Nat) (b : Bool) (st : ExecState) (s : PPM
   | frame P => simp [stepStmt, countMagicCCZS]
   | correct par thn els =>
       by_cases h : xorParity st.outs par = true <;> simp [stepStmt, countMagicCCZS, h]
+  | record dst src => simp [stepStmt, countMagicCCZS]
   | useT q => simp [stepStmt, countMagicCCZS]
   | useCCZ a b c => simp [stepStmt, countMagicCCZS]
 

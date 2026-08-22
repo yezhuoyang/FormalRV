@@ -44,6 +44,8 @@ def stmtQubits : PPMStmt → List Nat
   | .frame P => productQubits P
   | .correct _ thn els => productQubits thn ++ productQubits els
   | .correctQ _ thn els => productQubits thn ++ productQubits els
+  -- ★ a record names classical slots; it touches no qubit.
+  | .record .. => []
   | .useT q => [q]
   | .useCCZ a b c => [a, b, c]
 
@@ -191,11 +193,13 @@ def renderProduct (blocks : List CodeBlock) (P : PauliProduct) : String :=
 /-- Render one PPM statement with all wires labeled. -/
 def renderStmt (blocks : List CodeBlock) : PPMStmt → String
   | .measure dst P =>
-      s!"c{dst} = Measure {renderProduct blocks P}"
+      s!"p{dst} = Measure {renderProduct blocks P}"
   | .measureSel _ dst Pt Pe =>
-      s!"c{dst} = MeasureIf … then {renderProduct blocks Pt} else {renderProduct blocks Pe}"
+      s!"p{dst} = MeasureIf … then {renderProduct blocks Pt} else {renderProduct blocks Pe}"
+  -- ★ `c` is the higher program's record register, `p` is PPM's own — see `PPMStmt.record`.
+  | .record dst src => s!"c{dst} := p{src}"
   | .measureSel2 _ _ dst P00 P01 P10 P11 =>
-      s!"c{dst} = MeasureSel2 {renderProduct blocks P00} {renderProduct blocks P01} "
+      s!"p{dst} = MeasureSel2 {renderProduct blocks P00} {renderProduct blocks P01} "
         ++ s!"{renderProduct blocks P10} {renderProduct blocks P11}"
   | .frame P => s!"frame {renderProduct blocks P}"
   | .correct _ thn _ => s!"if … then {renderProduct blocks thn}"

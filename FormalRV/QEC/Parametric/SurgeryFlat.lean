@@ -45,7 +45,7 @@ def productAxis : PauliProduct → PKind
 
 /-! ## §2. The per-statement compiler, on the ground type.
 
-All EIGHT `PPMStmt` constructors dispatch separately.  `useT`/`useCCZ` merge against magic patches
+All NINE `PPMStmt` constructors dispatch separately.  `useT`/`useCCZ` merge against magic patches
 whose wires the VM supplies — the compiler names them via `magicBase` and does not allocate. -/
 
 /-- One statement of a flat PPM program, compiled to explicit lattice surgery. -/
@@ -67,6 +67,8 @@ def compileStmtP (S : RoutingSpec) (d magicBase : Nat) : PPMStmt → List LSPhas
       , .condMerge (sel1.map wireOf) (productAxis P00) (productWires P00)
                                      (productAxis P10) (productWires P10)
       , .extract d, .split, .release h ]
+  -- ★ a record opens NO seam: it names a classical outcome, it merges nothing.
+  | .record .. => []
   | .frame P => [ .frame ⟨productAxis P, productWires P⟩ ]
   | .correct par thn _ => [ .condFrameP (par.map wireOf) ⟨productAxis thn, productWires thn⟩ ]
   | .correctQ mons thn _ =>
@@ -91,6 +93,7 @@ def intendedMergesP (magicBase : Nat) : PPMStmt → List (PKind × List IdxExpr)
       [(productAxis Pt, productWires Pt), (productAxis Pe, productWires Pe)]
   | .measureSel2 _ _ _ P00 _ P10 _ =>
       [(productAxis P00, productWires P00), (productAxis P10, productWires P10)]
+  | .record .. => []
   | .frame _ => []
   | .correct _ _ _ => []
   | .correctQ _ _ _ => []
@@ -105,6 +108,7 @@ def stmtMergesP : PPMStmt → Nat
   | .measure _ _ => 1
   | .measureSel _ _ _ _ => 1
   | .measureSel2 _ _ _ _ _ _ _ => 1
+  | .record .. => 0
   | .frame _ => 0
   | .correct _ _ _ => 0
   | .correctQ _ _ _ => 0

@@ -6,8 +6,8 @@
 
       ppm_program tTeleport {
         useT[1];
-        c0 = Measure Z[0]Z[1];
-        if c0 == 1 then X[1] else skip
+        p0 = Measure Z[0]Z[1];
+        if p0 == 1 then X[1] else skip
       }
 
   This elaborates to `def tTeleport : PPMProg := [...]` — a plain syntax tree
@@ -34,6 +34,7 @@ syntax ident " = " "Measure" ppmFactor+ : ppmStmt
 syntax "frame" ppmFactor+ : ppmStmt
 syntax "if" ident ("^^" ident)* "==" num "then" ppmFactor+ "else" "skip" : ppmStmt
 syntax "if" ident ("^^" ident)* "==" num "then" ppmFactor+ "else" ppmFactor+ : ppmStmt
+syntax ident " := " ident : ppmStmt
 syntax "useT" "[" num "]" : ppmStmt
 syntax "useCCZ" "[" num "," num "," num "]" : ppmStmt
 
@@ -41,15 +42,27 @@ syntax "ppm!" "{" sepBy(ppmStmt, ";") "}" : term
 
 /-! ## §2. Elaboration to the `PPMProg` data. -/
 
-/-- Outcome identifiers must be `c<index>` (`c0`, `c1`, …). -/
+/-- PPM outcome identifiers must be `p<index>` (`p0`, `p1`, …).
+⚠ They were `c<index>`; `c` now names the HIGHER PROGRAM's record register, which only
+`PPMStmt.record` writes.  One spelling, one register. -/
 private def cvarLit (id : Syntax) : MacroM (TSyntax `term) := do
+  let s := id.getId.toString
+  if s.startsWith "p" then
+    match (s.drop 1).toNat? with
+    | some n => return Syntax.mkNumLit (toString n)
+    | none => Macro.throwErrorAt id "PPM outcome variable must be p<index> (e.g. p2)"
+  else
+    Macro.throwErrorAt id "PPM outcome variable must be p<index> (e.g. p2)"
+
+/-- Record identifiers must be `c<index>` — the higher program's register. -/
+private def rvarLit (id : Syntax) : MacroM (TSyntax `term) := do
   let s := id.getId.toString
   if s.startsWith "c" then
     match (s.drop 1).toNat? with
     | some n => return Syntax.mkNumLit (toString n)
-    | none => Macro.throwErrorAt id "outcome variable must be c<index> (e.g. c2)"
+    | none => Macro.throwErrorAt id "record variable must be c<index> (e.g. c2)"
   else
-    Macro.throwErrorAt id "outcome variable must be c<index> (e.g. c2)"
+    Macro.throwErrorAt id "record variable must be c<index> (e.g. c2)"
 
 private def factorTerm : TSyntax `ppmFactor → MacroM (TSyntax `term)
   | `(ppmFactor| X[$n]) => `(PFactor.mk $n PKind.x)
@@ -84,6 +97,10 @@ private def stmtTerm : TSyntax `ppmStmt → MacroM (TSyntax `term)
       let T ← productTerm thn
       let E ← productTerm els
       `(PPMStmt.correct $par $T $E)
+  | `(ppmStmt| $r:ident := $c:ident) => do
+      let dst ← rvarLit r
+      let src ← cvarLit c
+      `(PPMStmt.record $dst $src)
   | `(ppmStmt| useT[$q]) => `(PPMStmt.useT $q)
   | `(ppmStmt| useCCZ[$a, $b, $c]) => `(PPMStmt.useCCZ $a $b $c)
   | _ => Macro.throwError "unsupported PPM statement"
@@ -95,7 +112,7 @@ macro_rules
 
 /-- **The program-declaration command** — declare a named PPM program with bare
 instructions (the declaration announces "PPM" once; no per-block prefix):
-`ppm_program foo { c0 = Measure X[0]Z[1]; if c0 == 1 then X[1] else skip }`. -/
+`ppm_program foo { p0 = Measure X[0]Z[1]; if p0 == 1 then X[1] else skip }`. -/
 syntax "ppm_program " ident " {" sepBy(ppmStmt, ";") "}" : command
 
 macro_rules
@@ -115,15 +132,15 @@ def PauliProduct.render (P : PauliProduct) : String :=
 
 def renderParity : List CVar → String
   | []      => ""
-  | [c]     => s!"c{c}"
-  | c :: cs => s!"c{c} ^^ " ++ renderParity cs
+  | [c]     => s!"p{c}"
+  | c :: cs => s!"p{c} ^^ " ++ renderParity cs
 
 def PPMStmt.render : PPMStmt → String
-  | .measure dst P     => s!"c{dst} = Measure {P.render}"
+  | .measure dst P     => s!"p{dst} = Measure {P.render}"
   | .measureSel sel dst Pt Pe =>
-      s!"c{dst} = MeasureIf {renderParity sel} then {Pt.render} else {Pe.render}"
+      s!"p{dst} = MeasureIf {renderParity sel} then {Pt.render} else {Pe.render}"
   | .measureSel2 sel1 sel2 dst P00 P01 P10 P11 =>
-      s!"c{dst} = MeasureSel2 ({renderParity sel1}; {renderParity sel2}) "
+      s!"p{dst} = MeasureSel2 ({renderParity sel1}; {renderParity sel2}) "
         ++ s!"{P00.render} {P01.render} {P10.render} {P11.render}"
   | .frame P           => s!"frame {P.render}"
   | .correct par thn els =>
@@ -132,8 +149,10 @@ def PPMStmt.render : PPMStmt → String
   | .correctQ mons thn els =>
       let e := if els.isEmpty then "skip" else els.render
       let ms := String.intercalate " ^^ "
-        (mons.map (fun mon => String.intercalate "*" (mon.map (s!"c{·}"))))
+        (mons.map (fun mon => String.intercalate "*" (mon.map (s!"p{·}"))))
       s!"if {ms} == 1 then {thn.render} else {e}"
+  -- ★ THE SECOND REGISTER.  `c` is the higher program's record; `p` is PPM's own.
+  | .record dst src    => s!"c{dst} := p{src}"
   | .useT q            => s!"useT[{q}]"
   | .useCCZ a b c      => s!"useCCZ[{a},{b},{c}]"
 
@@ -143,19 +162,19 @@ def PPMProg.render (p : PPMProg) : String :=
 /-! ## §4. Smoke checks: the notation elaborates to exactly the data tree. -/
 
 example :
-    (ppm! { c0 = Measure X[0]Z[1]X[3] })
+    (ppm! { p0 = Measure X[0]Z[1]X[3] })
       = [PPMStmt.measure 0 [⟨0, .x⟩, ⟨1, .z⟩, ⟨3, .x⟩]] := rfl
 
 example :
-    (ppm! { c0 = Measure Z[0]Z[1];
-            if c0 == 1 then X[1] else skip })
+    (ppm! { p0 = Measure Z[0]Z[1];
+            if p0 == 1 then X[1] else skip })
       = [PPMStmt.measure 0 [⟨0, .z⟩, ⟨1, .z⟩],
          PPMStmt.correct [0] [⟨1, .x⟩] []] := rfl
 
 example :
-    (ppm! { c0 = Measure X[0]X[1];
-            c1 = Measure Z[1]Z[2];
-            if c0 ^^ c1 == 1 then Z[0] else X[2];
+    (ppm! { p0 = Measure X[0]X[1];
+            p1 = Measure Z[1]Z[2];
+            if p0 ^^ p1 == 1 then Z[0] else X[2];
             useT[2] })
       = [PPMStmt.measure 0 [⟨0, .x⟩, ⟨1, .x⟩],
          PPMStmt.measure 1 [⟨1, .z⟩, ⟨2, .z⟩],
@@ -166,8 +185,8 @@ example :
 declared with bare instructions via `ppm_program`. -/
 ppm_program tTeleportSkeleton {
   useT[1];
-  c0 = Measure Z[0]Z[1];
-  if c0 == 1 then X[1] else skip
+  p0 = Measure Z[0]Z[1];
+  if p0 == 1 then X[1] else skip
 }
 
 example : tTeleportSkeleton.wf = true := by decide

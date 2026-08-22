@@ -165,6 +165,9 @@ def compileStmt (n : Nat) (B : EncBasis) (k : Nat) : PPMStmt → PPMStmt
   | .frame P => .frame P
   | .correct par a b => .correct par a b
   | .correctQ mons a b => .correctQ mons a b
+  -- ★ A RECORD IS NOT RE-INDEXED BY ENCODING.  It names a PPM slot and a program record, and
+  -- encoding changes neither numbering — only measurement AXES move to the physical register.
+  | .record d s => .record d s
   | .useT q => .useT q
   | .useCCZ a b c => .useCCZ a b c
 
@@ -201,6 +204,8 @@ theorem compileStmt_correct {c : CSSCode} {B : EncBasis} {k : Nat} (hw : B.Wf c.
   | correctQ mons a b => exact EncStmt.correctQ mons a b a b
   | useT q => exact EncStmt.useT q q
   | useCCZ a b d => exact EncStmt.useCCZ a b d a b d
+  -- ★ the record compiles to itself, indices and all — see `EncStmt.record`.
+  | record d s => exact EncStmt.record d s
 
 /-- **★★★ ...AND ON EVERY PROGRAM.** -/
 theorem compileProg_correct {c : CSSCode} {B : EncBasis} {k : Nat} (hw : B.Wf c.n k) :
@@ -219,7 +224,7 @@ theorem compiled_run_encodes {c : CSSCode} {B : EncBasis} {k : Nat}
     Rel c B k
       (run c.n ω (ExecState.init (encState c B log)) (compileProg c.n B k p))
       (run k ω (ExecState.init log) p) :=
-  run_encodes hw hc ω p _ (compileProg_correct hw p) _ _ ⟨rfl, rfl, hlog⟩
+  run_encodes hw hc ω p _ (compileProg_correct hw p) _ _ ⟨rfl, rfl, hlog, rfl⟩
 
 /-! ## §5. ★ NON-VACUITY: the compiler is not the identity. -/
 

@@ -50,6 +50,8 @@ def isPhysicalStmt : PPMStmt → Bool
   | .frame .. => false
   | .correct .. => false
   | .correctQ .. => false
+  -- ★ a record is classical bookkeeping, exactly like a frame update: no board cycle.
+  | .record .. => false
 
 /-- **GENERATE THE ENTIRE PHYSICAL CIRCUIT of a PPM program** — ONE monolithic
 `PhysCircuit`: every physical statement appends a full board syndrome-

@@ -1,105 +1,111 @@
-# ⚠⚠ SUPERSEDED ARTIFACT — OUTPUT, NOT SOURCE.
-# This is ground `PPMProg.render` output at ONE parameter point: the loops are unrolled, the
-# gadgets are inlined, and nothing parses it back. It was produced before Phase L0, when
-# `Circ.toPPMSymN` refused `.call` and a program had to be flattened to descend at all.
-# ⇒ The parametric form is `10_DJ.qppm` beside this file, and the corpus in
-#   FormalRV/QParamSpecPPM/QParamPPM/. Read those; this is kept only as the ground image.
+# ⚠⚠ OUTPUT, NOT SOURCE — do not edit; regenerate with scripts/EmitPPMExamples.lean.
+# Ground `PPMProg.render` at ONE parameter point: loops unrolled, gadgets inlined, and nothing
+# parses it back. ⇒ The PARAMETRIC form is the `.qppm` corpus in FormalRV/QParamSpecPPM/QParamPPM/.
+# ★ TWO CLASSICAL REGISTERS, both 0-based: `p0, p1, …` are the PPM machine's own measurement
+#   outcomes (three per `H`, from gate teleportation); `c0, c1, …` are THIS ALGORITHM'S records,
+#   written by `c<j> := p<i>`. Before they were split, one flat `c` register held both and an
+#   algorithm's answer sat at an index determined by how many rotations happened to precede it.
 # DJ, COMPILED TO PPM from Exercise/programs/DJ.prog at n=3, a=5, rec=8.
 # GENERATED - do not edit. Regenerate with scripts/EmitPPMExamples.lean.
 # The .prog gadgets were INLINED (Circ.expand fuel 8) because Circ.toPPMSymN refuses `.call`.
-# stmts=92  width=48  cwidth=57
+# stmts=95  width=48
+# PPM register  p0..   cwidth=57  (the machine's own outcomes)
+# prog register c0..   rwidth=3  (THIS ALGORITHM'S RECORDS)
 # meas=57  correct=30  magicT=0  magicCCZ=0
-# wf=true
+# wf=true  rwf=true
 
-c0 = Measure Z[0]Z[21];
-c1 = Measure X[21];
-if c0 ^^ c1 == 1 then Z[0] else skip;
-c2 = Measure X[0]Z[22];
-c3 = Measure X[22];
-if c2 ^^ c3 == 1 then X[0] else skip;
-c4 = Measure Z[0]Z[23];
-c5 = Measure X[23];
-if c4 ^^ c5 == 1 then Z[0] else skip;
-c6 = Measure Z[1]Z[24];
-c7 = Measure X[24];
-if c6 ^^ c7 == 1 then Z[1] else skip;
-c8 = Measure X[1]Z[25];
-c9 = Measure X[25];
-if c8 ^^ c9 == 1 then X[1] else skip;
-c10 = Measure Z[1]Z[26];
-c11 = Measure X[26];
-if c10 ^^ c11 == 1 then Z[1] else skip;
-c12 = Measure Z[2]Z[27];
-c13 = Measure X[27];
-if c12 ^^ c13 == 1 then Z[2] else skip;
-c14 = Measure X[2]Z[28];
-c15 = Measure X[28];
-if c14 ^^ c15 == 1 then X[2] else skip;
-c16 = Measure Z[2]Z[29];
-c17 = Measure X[29];
-if c16 ^^ c17 == 1 then Z[2] else skip;
+p0 = Measure Z[0]Z[21];
+p1 = Measure X[21];
+if p0 ^^ p1 == 1 then Z[0] else skip;
+p2 = Measure X[0]Z[22];
+p3 = Measure X[22];
+if p2 ^^ p3 == 1 then X[0] else skip;
+p4 = Measure Z[0]Z[23];
+p5 = Measure X[23];
+if p4 ^^ p5 == 1 then Z[0] else skip;
+p6 = Measure Z[1]Z[24];
+p7 = Measure X[24];
+if p6 ^^ p7 == 1 then Z[1] else skip;
+p8 = Measure X[1]Z[25];
+p9 = Measure X[25];
+if p8 ^^ p9 == 1 then X[1] else skip;
+p10 = Measure Z[1]Z[26];
+p11 = Measure X[26];
+if p10 ^^ p11 == 1 then Z[1] else skip;
+p12 = Measure Z[2]Z[27];
+p13 = Measure X[27];
+if p12 ^^ p13 == 1 then Z[2] else skip;
+p14 = Measure X[2]Z[28];
+p15 = Measure X[28];
+if p14 ^^ p15 == 1 then X[2] else skip;
+p16 = Measure Z[2]Z[29];
+p17 = Measure X[29];
+if p16 ^^ p17 == 1 then Z[2] else skip;
 frame X[3];
-c18 = Measure Z[3]Z[30];
-c19 = Measure X[30];
-if c18 ^^ c19 == 1 then Z[3] else skip;
-c20 = Measure X[3]Z[31];
-c21 = Measure X[31];
-if c20 ^^ c21 == 1 then X[3] else skip;
-c22 = Measure Z[3]Z[32];
-c23 = Measure X[32];
-if c22 ^^ c23 == 1 then Z[3] else skip;
-c24 = Measure Z[0]X[3]Z[33];
-c25 = Measure X[33];
-if c24 ^^ c25 == 1 then Z[0]X[3] else skip;
-c26 = Measure Z[0]Z[34];
-c27 = Measure X[34];
-if c26 ^^ c27 == 1 then Z[0] else skip;
+p18 = Measure Z[3]Z[30];
+p19 = Measure X[30];
+if p18 ^^ p19 == 1 then Z[3] else skip;
+p20 = Measure X[3]Z[31];
+p21 = Measure X[31];
+if p20 ^^ p21 == 1 then X[3] else skip;
+p22 = Measure Z[3]Z[32];
+p23 = Measure X[32];
+if p22 ^^ p23 == 1 then Z[3] else skip;
+p24 = Measure Z[0]X[3]Z[33];
+p25 = Measure X[33];
+if p24 ^^ p25 == 1 then Z[0]X[3] else skip;
+p26 = Measure Z[0]Z[34];
+p27 = Measure X[34];
+if p26 ^^ p27 == 1 then Z[0] else skip;
 frame Z[0];
-c28 = Measure X[3]Z[35];
-c29 = Measure X[35];
-if c28 ^^ c29 == 1 then X[3] else skip;
+p28 = Measure X[3]Z[35];
+p29 = Measure X[35];
+if p28 ^^ p29 == 1 then X[3] else skip;
 frame X[3];
-c30 = Measure Z[2]X[3]Z[36];
-c31 = Measure X[36];
-if c30 ^^ c31 == 1 then Z[2]X[3] else skip;
-c32 = Measure Z[2]Z[37];
-c33 = Measure X[37];
-if c32 ^^ c33 == 1 then Z[2] else skip;
+p30 = Measure Z[2]X[3]Z[36];
+p31 = Measure X[36];
+if p30 ^^ p31 == 1 then Z[2]X[3] else skip;
+p32 = Measure Z[2]Z[37];
+p33 = Measure X[37];
+if p32 ^^ p33 == 1 then Z[2] else skip;
 frame Z[2];
-c34 = Measure X[3]Z[38];
-c35 = Measure X[38];
-if c34 ^^ c35 == 1 then X[3] else skip;
+p34 = Measure X[3]Z[38];
+p35 = Measure X[38];
+if p34 ^^ p35 == 1 then X[3] else skip;
 frame X[3];
-c36 = Measure Z[0]Z[39];
-c37 = Measure X[39];
-if c36 ^^ c37 == 1 then Z[0] else skip;
-c38 = Measure X[0]Z[40];
-c39 = Measure X[40];
-if c38 ^^ c39 == 1 then X[0] else skip;
-c40 = Measure Z[0]Z[41];
-c41 = Measure X[41];
-if c40 ^^ c41 == 1 then Z[0] else skip;
-c42 = Measure Z[1]Z[42];
-c43 = Measure X[42];
-if c42 ^^ c43 == 1 then Z[1] else skip;
-c44 = Measure X[1]Z[43];
-c45 = Measure X[43];
-if c44 ^^ c45 == 1 then X[1] else skip;
-c46 = Measure Z[1]Z[44];
-c47 = Measure X[44];
-if c46 ^^ c47 == 1 then Z[1] else skip;
-c48 = Measure Z[2]Z[45];
-c49 = Measure X[45];
-if c48 ^^ c49 == 1 then Z[2] else skip;
-c50 = Measure X[2]Z[46];
-c51 = Measure X[46];
-if c50 ^^ c51 == 1 then X[2] else skip;
-c52 = Measure Z[2]Z[47];
-c53 = Measure X[47];
-if c52 ^^ c53 == 1 then Z[2] else skip;
-c54 = Measure Z[0];
-if c54 == 1 then X[0] else skip;
-c55 = Measure Z[1];
-if c55 == 1 then X[1] else skip;
-c56 = Measure Z[2];
-if c56 == 1 then X[2] else skip
+p36 = Measure Z[0]Z[39];
+p37 = Measure X[39];
+if p36 ^^ p37 == 1 then Z[0] else skip;
+p38 = Measure X[0]Z[40];
+p39 = Measure X[40];
+if p38 ^^ p39 == 1 then X[0] else skip;
+p40 = Measure Z[0]Z[41];
+p41 = Measure X[41];
+if p40 ^^ p41 == 1 then Z[0] else skip;
+p42 = Measure Z[1]Z[42];
+p43 = Measure X[42];
+if p42 ^^ p43 == 1 then Z[1] else skip;
+p44 = Measure X[1]Z[43];
+p45 = Measure X[43];
+if p44 ^^ p45 == 1 then X[1] else skip;
+p46 = Measure Z[1]Z[44];
+p47 = Measure X[44];
+if p46 ^^ p47 == 1 then Z[1] else skip;
+p48 = Measure Z[2]Z[45];
+p49 = Measure X[45];
+if p48 ^^ p49 == 1 then Z[2] else skip;
+p50 = Measure X[2]Z[46];
+p51 = Measure X[46];
+if p50 ^^ p51 == 1 then X[2] else skip;
+p52 = Measure Z[2]Z[47];
+p53 = Measure X[47];
+if p52 ^^ p53 == 1 then Z[2] else skip;
+p54 = Measure Z[0];
+c0 := p54;
+if p54 == 1 then X[0] else skip;
+p55 = Measure Z[1];
+c1 := p55;
+if p55 == 1 then X[1] else skip;
+p56 = Measure Z[2];
+c2 := p56;
+if p56 == 1 then X[2] else skip

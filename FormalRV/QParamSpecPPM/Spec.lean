@@ -61,14 +61,27 @@ def costOf (p : PPMProg) : PPMCost :=
   { meas := countMeas p, correct := countCorrect p, magicT := countMagicT p,
     magicCCZ := countMagicCCZ p, stmts := p.length }
 
-/-- Elaborate a QParamPPM program at an environment and lower it to a ground `PPMProg`. -/
+/-- Elaborate a QParamPPM program at an environment and lower it to a ground `PPMProg`.
+
+⚠⚠ **THIS USED `PPMSymN.events`, WHICH DELETES EVERY `.call`.**  `QppmFile.gadgets` was parsed,
+stored — and never read, so a `.qppm` that CALLS a gadget was counted with its calls removed.
+Measured on `40_GadgetLoop.qppm` at `n = 3`: the shipped route lowered the whole program to
+**0 statements** (its only statement is a gadget call in a loop) while the file's own `resource`
+line correctly claims `meas: n, correct: n`.  Threading `f.gadgets` through `eventsIn` gives
+6 statements, `meas = 3`, `correct = 3` — which is what the file says. -/
 def lowerAt (f : QppmFile) (env : VarEnv) (dataW : Nat) : PPMProg :=
-  (alloc dataW ⟨dataW + 1, 0, []⟩ (PPMSymN.events env [] 0 f.prog)).1
+  (alloc dataW ⟨dataW + 1, 0, [], 0⟩ (PPMSymN.eventsIn f.gadgets env [] 0 f.prog)).1
 
 /-- Statements the lowering would DROP.  ⚠ A resource claim is worthless if the program it counts
-was silently truncated, so every check below is paired with this. -/
+was silently truncated, so every check below is paired with this.
+
+⚠⚠ **BOTH COUNTERS ARE NEEDED AND NEITHER ALONE IS SOUND.**  `refusals` takes a `List Event`, so
+an UNRESOLVED CALL is invisible to it — the events never exist to be counted.  That is exactly how
+`40_GadgetLoop.qppm` could lower to the empty program with `refusalsAt = 0`.  `callRefusals` walks
+the AST instead and counts the calls this elaboration dropped. -/
 def refusalsAt (f : QppmFile) (env : VarEnv) : Nat :=
-  refusals (PPMSymN.events env [] 0 f.prog)
+  refusals (PPMSymN.eventsIn f.gadgets env [] 0 f.prog)
+    + PPMSymN.callRefusals f.gadgets env [] f.prog
 
 /-- Look up a declared key. -/
 def declared (f : QppmFile) (k : String) : Option String :=

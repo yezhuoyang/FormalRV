@@ -123,6 +123,8 @@ def stmtLow (n : Nat) : PPMStmt → Bool
   | .correctQ _ thn els =>
       sortedStrict thn && decide (PauliProduct.width thn ≤ n)
         && sortedStrict els && decide (PauliProduct.width els ≤ n)
+  -- ★ a record carries no Pauli product, so there is nothing to be high.
+  | .record .. => true
   | .useT _ => true
   | .useCCZ _ _ _ => true
 
@@ -151,6 +153,8 @@ theorem stmtDenote_tensorHigh (n : Nat) (outs : List Bool) (b : Bool)
         rw [projHalf_mulVec, projHalf_mulVec,
             mulVec_axis_tensorHigh' n Pe hst.1.2 hst.2 α β ψ,
             ← tensorHigh_vec_smul, ← tensorHigh_vec_add, ← tensorHigh_vec_smul]
+  -- ★ a record denotes the identity matrix, which passes through the split unconditionally.
+  | record d s => simp only [stmtDenote, Matrix.one_mulVec]
   | measureSel2 sel1 sel2 dst P00 P01 P10 P11 =>
       simp only [stmtLow, Bool.and_eq_true, decide_eq_true_eq] at hst
       simp only [stmtDenote]

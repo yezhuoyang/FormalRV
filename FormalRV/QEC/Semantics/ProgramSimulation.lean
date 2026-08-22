@@ -139,6 +139,10 @@ inductive EncStmt (k : Nat) (c : CSSCode) (B : EncBasis) : PPMStmt → PPMStmt �
   | useT (q q' : Nat) : EncStmt k c B (.useT q) (.useT q')
   | useCCZ (a b d a' b' d' : Nat) :
       EncStmt k c B (.useCCZ a b d) (.useCCZ a' b' d')
+  /-- ★ A record compiles to ITSELF — both indices, not merely the same shape.  `frame`/`correct`
+  above may differ in their Pauli arguments because those are frame bookkeeping; a record names
+  SLOTS, and a compiler free to renumber them could redirect an algorithm's answer. -/
+  | record (d s : Nat) : EncStmt k c B (.record d s) (.record d s)
 
 /-- A compiled program: statement by statement. -/
 def EncProg (k : Nat) (c : CSSCode) (B : EncBasis) (p q : PPMProg) : Prop :=
@@ -149,6 +153,12 @@ structure Rel (c : CSSCode) (B : EncBasis) (k : Nat) (est lst : ExecState) : Pro
   outs   : est.outs = lst.outs
   stab   : est.stab.map (·.ops) = (encState c B lst.stab).map (·.ops)
   widths : ∀ g ∈ lst.stab, g.ops.length = k
+  /-- ★★ **THE ANSWERS AGREE.**  `recs` is the HIGHER PROGRAM's record register — the bits an
+  algorithm actually reads (`PPMStmt.record`).  ⚠ Without this conjunct the simulation says the
+  encoded program keeps the same stabilizer and the same PPM outcome trace while saying NOTHING
+  about what it computes: an encoding that exported the wrong slot into `c[0]` would satisfy the
+  old three fields exactly. -/
+  recs   : est.recs = lst.recs
 
 /-! ## §4. ★★★ THE STEP AND THE RUN. -/
 
@@ -160,7 +170,7 @@ theorem step_encodes {c : CSSCode} {B : EncBasis} {k : Nat} (hw : B.Wf c.n k) (h
     Rel c B k (stepStmt c.n o est t) (stepStmt k o lst s) := by
   induction h with
   | measure d P Q hQ =>
-      refine ⟨?_, ?_, ?_⟩
+      refine ⟨?_, ?_, ?_, by simp only [stepStmt]; exact hR.recs⟩
       · simp only [stepStmt, hR.outs]
       · simp only [stepStmt]
         rw [hQ]
@@ -169,7 +179,7 @@ theorem step_encodes {c : CSSCode} {B : EncBasis} {k : Nat} (hw : B.Wf c.n k) (h
       · simp only [stepStmt]
         exact widths_step lst.stab (P.toDense k) k hR.widths (PauliProduct.toDense_length k P) o
   | measureSel sel d Pt Pe Qt Qe ht he =>
-      refine ⟨?_, ?_, ?_⟩
+      refine ⟨?_, ?_, ?_, by simp only [stepStmt]; exact hR.recs⟩
       · simp only [stepStmt, hR.outs]
       · simp only [stepStmt, hR.outs]
         by_cases hp : xorParity lst.outs sel = true
@@ -192,7 +202,7 @@ theorem step_encodes {c : CSSCode} {B : EncBasis} {k : Nat} (hw : B.Wf c.n k) (h
           exact widths_step lst.stab (Pe.toDense k) k hR.widths
             (PauliProduct.toDense_length k Pe) o
   | measureSel2 s1 s2 d P00 P01 P10 P11 Q00 Q01 Q10 Q11 h00 h01 h10 h11 =>
-      refine ⟨?_, ?_, ?_⟩
+      refine ⟨?_, ?_, ?_, by simp only [stepStmt]; exact hR.recs⟩
       · simp only [stepStmt, hR.outs]
       · simp only [stepStmt, hR.outs]
         by_cases hp1 : xorParity lst.outs s1 = true
@@ -236,9 +246,9 @@ theorem step_encodes {c : CSSCode} {B : EncBasis} {k : Nat} (hw : B.Wf c.n k) (h
             simp only [hp1, hp2, Bool.false_eq_true, if_false]
             exact widths_step lst.stab (P00.toDense k) k hR.widths
               (PauliProduct.toDense_length k P00) o
-  | frame P Q => exact ⟨hR.outs, hR.stab, hR.widths⟩
+  | frame P Q => exact ⟨hR.outs, hR.stab, hR.widths, hR.recs⟩
   | correct par a b a' b' =>
-      refine ⟨?_, ?_, ?_⟩
+      refine ⟨?_, ?_, ?_, by simp only [stepStmt]; split <;> split <;> exact hR.recs⟩
       · simp only [stepStmt, hR.outs]
         split <;> rfl
       · simp only [stepStmt, hR.outs]
@@ -246,15 +256,21 @@ theorem step_encodes {c : CSSCode} {B : EncBasis} {k : Nat} (hw : B.Wf c.n k) (h
       · simp only [stepStmt]
         split <;> exact hR.widths
   | correctQ mons a b a' b' =>
-      refine ⟨?_, ?_, ?_⟩
+      refine ⟨?_, ?_, ?_, by simp only [stepStmt]; split <;> split <;> exact hR.recs⟩
       · simp only [stepStmt, hR.outs]
         split <;> rfl
       · simp only [stepStmt, hR.outs]
         split <;> exact hR.stab
       · simp only [stepStmt]
         split <;> exact hR.widths
-  | useT q q' => exact ⟨hR.outs, hR.stab, hR.widths⟩
-  | useCCZ a b d a' b' d' => exact ⟨hR.outs, hR.stab, hR.widths⟩
+  | useT q q' => exact ⟨hR.outs, hR.stab, hR.widths, hR.recs⟩
+  | useCCZ a b d a' b' d' => exact ⟨hR.outs, hR.stab, hR.widths, hR.recs⟩
+  -- ★ THE RECORD CASE.  It exports `est.outs[s]` on one side and `lst.outs[s]` on the other, so
+  -- the answers agree exactly BECAUSE the PPM outcome traces already do (`hR.outs`).  This is the
+  -- step where `Rel.recs` earns its place: it is not preserved trivially, it is preserved because
+  -- the encoding kept the slot numbering.
+  | record d s =>
+      exact ⟨hR.outs, hR.stab, hR.widths, by simp only [stepStmt, hR.outs, hR.recs]⟩
 
 /-- **★★★ THE WHOLE PROGRAM.**  Induction on the compilation relation. -/
 theorem run_encodes {c : CSSCode} {B : EncBasis} {k : Nat} (hw : B.Wf c.n k) (hc : Compat c B)

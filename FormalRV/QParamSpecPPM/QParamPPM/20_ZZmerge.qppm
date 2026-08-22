@@ -1,5 +1,10 @@
 # A JOINT Z-MEASUREMENT — the leaf the parametric layer could not express until PPMSymN gained
 # `measP`. This is what a lattice-surgery merge IS, and it is one statement, not two.
+#
+# ⚠ THIS FILE PREVIOUSLY CARRIED ITS `spec program:` BLOCK TWICE, byte for byte. The `.qppm`
+# reader has no duplicate-unit check — the `.prog` reader does (`Err.specDuplicateUnit`), and the
+# two grammars should not disagree about that. Recorded here because the second block was silently
+# ignored, so a divergence between the two copies would have been invisible.
 params  a, b
 
 program[q: 2, c: 1]:
@@ -7,10 +12,9 @@ program[q: 2, c: 1]:
   when c[0]:
     frame X[b]
 
+# `stmts: 3` — the joint measurement, the RECORD that exports its outcome into the higher
+# program's `c` register, and the outcome-conditioned frame. It was 2 before `PPMStmt.record`
+# existed, when the program's answer had no name of its own.
 spec program:
   requires  a < b
-  resource  { meas: 1, correct: 1, magicT: 0, magicCCZ: 0, stmts: 2 }
-
-spec program:
-  requires  a < b
-  resource  { meas: 1, correct: 1, magicT: 0, magicCCZ: 0, stmts: 2 }
+  resource  { meas: 1, correct: 1, magicT: 0, magicCCZ: 0, stmts: 3 }

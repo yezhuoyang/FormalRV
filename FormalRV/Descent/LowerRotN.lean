@@ -138,6 +138,8 @@ private def stepPF (w : Nat) (outs : List Bool) (o : Bool) (st : PPMStmt)
   | .frame P => applyPF w P v
   | .correct par thn els => if xorParF outs par then applyPF w thn v else applyPF w els v
   | .correctQ _ thn _ => applyPF w thn v
+  -- ★ a record touches no amplitude: it names an outcome the `p` register already holds.
+  | .record _ _ => v
   | .useT _ => v
   | .useCCZ _ _ _ => v
 

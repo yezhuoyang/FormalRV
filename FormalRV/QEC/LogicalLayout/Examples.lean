@@ -65,8 +65,8 @@ example : Instances.code422Logical.valid = true := by decide
 /-- A joint-measurement program across both blocks: a CROSS-BLOCK joint
 Pauli measurement (= inter-block surgery once lowered), a frame, a T. -/
 def demoProg : PPMProg := ppm! {
-  c0 = Measure X[0]Z[2];
-  c1 = Measure Z[1]Z[3];
+  p0 = Measure X[0]Z[2];
+  p1 = Measure Z[1]Z[3];
   frame X[2];
   useT[3]
 }

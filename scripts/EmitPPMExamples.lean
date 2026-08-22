@@ -12,7 +12,8 @@
   `call`" — still undone, and its cost is exactly this: loops and gadget structure are gone from the
   emitted program, and the result is a GROUND program at one parameter point, not a parametric one.
 
-  ⚠ TWO OF THE FIVE DO NOT COMPILE AT ALL, and the reason is in `toPPMSymN`'s refusal set
+  ⚠ ONE OF THE FIVE DOES NOT COMPILE (measured 2026-08-22: Lookup now does; only Shor refuses),
+  and the reason is in `toPPMSymN`'s refusal set
   (`.prim`, `.call`, and a general `.ctrl` — only `.ctrl _ (.Rz _ _)` is admitted):
     * `Shor.prog:132` has `ctrl base+t:` over arithmetic — a general quantum control;
     * `Lookup.prog` controls `CCX`/`CX` the same way.
@@ -26,20 +27,36 @@ import FormalRV.PPM.Syntax.Notation
 import FormalRV.Resource.PPMCount
 open FormalRV.Shor.Program FormalRV.Shor.Program.GateLang
 open FormalRV.Descent.CoherentPPM FormalRV.PPM.Prog FormalRV.Resource
-def genvOf (pf : FormalRV.QParamSpec.Parser.ProgFile) : GadgetEnv :=
+def genvOf (pf : Exercise.Parser.ProgFile) : GadgetEnv :=
   pf.gadgets.map (fun g => ({ name := g.name, params := g.params, body := g.body } : GadgetDef))
+/-- ⚠⚠ THE BANNER EVERY GENERATED FILE CARRIES, AND WHY IT LIVES HERE.
+
+It was hand-written into `10_DJ.ppm` — a GENERATED file — and the first regeneration deleted it,
+which is what always happens to a note added to an output. Emitted from the generator, it survives.
+-/
+def banner : String :=
+  "# ⚠⚠ OUTPUT, NOT SOURCE — do not edit; regenerate with scripts/EmitPPMExamples.lean.\n" ++
+  "# Ground `PPMProg.render` at ONE parameter point: loops unrolled, gadgets inlined, and nothing\n" ++
+  "# parses it back. ⇒ The PARAMETRIC form is the `.qppm` corpus in FormalRV/QParamSpecPPM/QParamPPM/.\n" ++
+  "# ★ TWO CLASSICAL REGISTERS, both 0-based: `p0, p1, …` are the PPM machine's own measurement\n" ++
+  "#   outcomes (three per `H`, from gate teleportation); `c0, c1, …` are THIS ALGORITHM'S records,\n" ++
+  "#   written by `c<j> := p<i>`. Before they were split, one flat `c` register held both and an\n" ++
+  "#   algorithm's answer sat at an index determined by how many rotations happened to precede it.\n"
+
 def emit (nm out : String) (env : VarEnv) (dataW : Nat) (hdr : String) : IO Unit := do
   let src ← FormalRV.QParamSpec.Core.SourceLoad.loadProg s!"Exercise/programs/{nm}.prog"
-  match FormalRV.QParamSpec.Parser.parseChecked src with
+  match Exercise.Parser.parseChecked src with
   | .error e => IO.println s!"PARSE-FAIL {nm}: {e.take 60}"
   | .ok pf =>
       match lower env [] dataW (Circ.expand (genvOf pf) 8 pf.prog) with
       | none => IO.println s!"REFUSED {nm}"
       | some p =>
-          let stats := s!"# stmts={p.length}  width={PPMProg.width p}  cwidth={PPMProg.cwidth p}\n" ++
+          let stats := s!"# stmts={p.length}  width={PPMProg.width p}\n" ++
+                       s!"# PPM register  p0..   cwidth={PPMProg.cwidth p}  (the machine's own outcomes)\n" ++
+                       s!"# prog register c0..   rwidth={PPMProg.rwidth p}  (THIS ALGORITHM'S RECORDS)\n" ++
                        s!"# meas={countMeas p}  correct={countCorrect p}  magicT={countMagicT p}  magicCCZ={countMagicCCZ p}\n" ++
-                       s!"# wf={PPMProg.wf p}\n"
-          IO.FS.writeFile s!"FormalRV/PPM/Examples/{out}" (hdr ++ stats ++ "\n" ++ PPMProg.render p ++ "\n")
+                       s!"# wf={PPMProg.wf p}  rwf={PPMProg.rwf p}\n"
+          IO.FS.writeFile s!"FormalRV/PPM/Examples/{out}" (banner ++ hdr ++ stats ++ "\n" ++ PPMProg.render p ++ "\n")
           IO.println s!"  wrote {out}  stmts={p.length} width={PPMProg.width p} meas={countMeas p} wf={PPMProg.wf p}"
 def main : IO Unit := do
   emit "DJ" "10_DJ.ppm" [("n",3),("a",5),("rec",8)] 20

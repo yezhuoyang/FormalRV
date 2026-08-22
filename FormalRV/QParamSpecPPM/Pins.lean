@@ -52,16 +52,29 @@ written for completeness and must not be read as a claim. -/
 ⚠ `#guard`, not `rfl`: `alloc` is `partial`, so the lowering does not reduce definitionally.
 That is the honest instrument here, not a weaker one. -/
 def zzBare : QppmFile := { prog := zzMerge }
-#guard costOf (lowerAt zzBare [("a", 0), ("b", 1)] 4) == ⟨1, 1, 0, 0, 2⟩
+#guard costOf (lowerAt zzBare [("a", 0), ("b", 1)] 4) == ⟨1, 1, 0, 0, 3⟩
 
-/-! ★★ AND THE FILE'S OWN `resource` LINE IS SATISFIED — the whole point of the spec language. -/
-def zzSpec : QppmFile :=
-  { prog := zzMerge,
-    resource? := some [("meas","1"),("correct","1"),("magicT","0"),("magicCCZ","0"),("stmts","2")] }
+/-! ★ THE THREE STATEMENTS ARE THE TWO REGISTERS.  One PPM outcome slot (`p0`), one exported
+program record (`c0`), one outcome-conditioned frame — and the two widths are counted apart. -/
+#guard (lowerAt zzBare [("a", 0), ("b", 1)] 4).map PPMStmt.rbinds == [0, 1, 0]
+#guard PPMProg.cwidth (lowerAt zzBare [("a", 0), ("b", 1)] 4) == 1
+#guard PPMProg.rwidth (lowerAt zzBare [("a", 0), ("b", 1)] 4) == 1
+#guard PPMProg.wfAll  (lowerAt zzBare [("a", 0), ("b", 1)] 4) == true
+
+/-! ★★ AND THE FILE'S OWN `resource` LINE IS SATISFIED — the whole point of the spec language.
+
+⚠ `zzSpec` USED TO HAND-TRANSCRIBE THAT LINE into Lean (`resource? := some [("meas","1"), …]`)
+because `qppm_def` binds only `f.prog`.  A hand-written obligation is not the file's obligation:
+editing the `.qppm`'s `resource` line would not have changed this check by one character.  Bound
+whole now, so the numbers below are READ FROM THE TEXT. -/
+qppm_file_def zzSpec from "FormalRV/QParamSpecPPM/QParamPPM/20_ZZmerge.qppm"
+
 #guard specPPMCostOK zzSpec [("a", 0), ("b", 1)] 4 == true
+/-! ★ and the binding really carried the five keys, rather than defaulting to "claims nothing". -/
+#guard resourceKeysPresent zzSpec == ["meas", "correct", "magicT", "magicCCZ", "stmts"]
 
 /-! ⚠ AND IT FAILS ON A WRONG NUMBER — run, not asserted. Without this the check is vacuous. -/
-def zzSpecWrong : QppmFile := { prog := zzMerge, resource? := some [("meas","2")] }
+def zzSpecWrong : QppmFile := { zzSpec with resource? := some [("meas","2")] }
 #guard specPPMCostOK zzSpecWrong [("a", 0), ("b", 1)] 4 == false
 
 /-! ## §3. Nothing was dropped.
@@ -70,5 +83,69 @@ def zzSpecWrong : QppmFile := { prog := zzMerge, resource? := some [("meas","2")
 program is worthless, so this is the companion every count needs. -/
 
 #guard refusalsAt zzBare [("a", 0), ("b", 1)] == 0
+
+/-! ## §4. ⚠⚠★★★ THE GADGET PATH — WHICH NOTHING ABOVE TOUCHES.
+
+`zzMerge` is a call-free program, so §§1–3 exercise `PPMSymN.events` and never once elaborate a
+`.call`.  Phase L0's entire point is the `.call`, and it was checked by nothing.  Measured before
+this section existed, on `40_GadgetLoop.qppm` at `n = 3`:
+
+  | | stmts | meas | correct | `refusalsAt` |
+  |---|---|---|---|---|
+  | shipped `lowerAt` (via `events`) | **0** | 0 | 0 | **0** |
+  | with the file's own gadgets      | 6 | 3 | 3 | 0 |
+
+The whole program vanished — its only statement is a gadget call inside a loop — and the counter
+that exists to make truncation visible reported ZERO, because `refusals` takes a `List Event` and
+an unresolved call produces no events to count.  Both halves are now fixed (`Spec.lean`'s
+`lowerAt`/`refusalsAt`, and `callRefusals` in `Descent/CoherentPPM.lean`), and this section is what
+holds them fixed.
+
+★ THE FILE IS BOUND WHOLE (`qppm_file_def`), so the `resource` line checked below is the ONE IN
+THE `.qppm`, not a copy of it transcribed into Lean. -/
+
+qppm_file_def gadgetLoop from "FormalRV/QParamSpecPPM/QParamPPM/40_GadgetLoop.qppm"
+
+/-! The `gadget` block survived the binding — the field `qppm_def` used to drop. -/
+#guard gadgetLoop.gadgets.map (·.name) == ["zzm"]
+
+/-! ★ The program is a LOOP CONTAINING A CALL, not an inlined body: the call is still in the AST.
+Against an EMPTY environment the counter sees one unresolvable call PER TRIP — `n = 3` ⇒ 3.  That
+it scales with the loop is itself the evidence that the call survived into the AST rather than
+being inlined away at parse time. -/
+#guard (FormalRV.Descent.CoherentPPM.PPMSymN.callRefusals [] [("n", 3), ("base", 0)] []
+          gadgetLoop.prog) == 3
+
+/-! ★★ AND WITH THE FILE'S OWN GADGET ENVIRONMENT, NOTHING IS DROPPED. -/
+#guard refusalsAt gadgetLoop [("n", 3), ("base", 0)] == 0
+
+/-! ★★★ THE FILE'S OWN `resource` LINE — `meas: n, correct: n` — IS SATISFIED AT `n = 3`.
+This is the first `.qppm` obligation in the tree that runs through a `.call`. -/
+#guard specPPMCostOK gadgetLoop [("n", 3), ("base", 0)] 16 == true
+
+/-! ⚠ AND IT IS NOT VACUOUS: the file WRITES the four keys it is checked on. -/
+#guard resourceKeysPresent gadgetLoop == ["meas", "correct", "magicT", "magicCCZ"]
+
+/-- ⚠⚠ THE NEGATIVE CONTROL, RUN NOT ASSERTED — with the gadget environment EMPTIED, the call no
+longer resolves, the program lowers to nothing, and BOTH the refusal counter and the resource check
+must say so.  Without this the two fixes above could regress to the shipped behaviour silently. -/
+def gadgetLoopNoEnv : QppmFile := { gadgetLoop with gadgets := [] }
+#guard refusalsAt gadgetLoopNoEnv [("n", 3), ("base", 0)] == 3
+#guard specPPMCostOK gadgetLoopNoEnv [("n", 3), ("base", 0)] 16 == false
+
+/-! ## §5. ⚠ `forRangeDown` — `eventsIn` DISAGREED WITH `events`, WITH NO `.call` INVOLVED.
+
+`events` reverses the trip list (`for n > k >= 0:` runs `k = n-1` first); `eventsIn` did not.
+Measured on a three-trip descending loop of `measure Z[k]`: `events` gave wires `[2,1,0]` and
+`eventsIn` gave `[0,1,2]`.  `Shor.prog` is the file that uses `forRangeDown`.  The four
+`paramPPM = groundPPM` guards in `CoherentPPM.lean` ride on `events` and could not see it. -/
+
+def descendPin : FormalRV.Descent.CoherentPPM.PPMSymN :=
+  .forRangeDown "k" (.lit 3) (.meas (.var "k") (.var "k"))
+
+#guard (FormalRV.Descent.CoherentPPM.PPMSymN.eventsIn [] [] [] 0 descendPin).filterMap
+         (fun e => match e with
+                   | FormalRV.Descent.CoherentPPM.Event.meas q _ => some q
+                   | _ => none) == [2, 1, 0]
 
 end FormalRV.QParamSpecPPM
