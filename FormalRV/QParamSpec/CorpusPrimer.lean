@@ -123,5 +123,105 @@ theorem probe_lower (dim : Nat) (env : VarEnv) (off : Nat) :
         (Circ.call "probe" [] MapExpr.idM)).toBaseCom [] dim env off
       = some (Com.embedU (BaseUCom.CNOT (off + 0) (off + 1))) := rfl
 
+/-! ## §5 ★★★★★★ THE FIRST CORPUS OBLIGATION, **PROVED**
+
+⚠⚠ Everything above this line is a PIN — `rfl` facts about what the file SAYS.  A corpus of pins is
+still the `a-green-module-can-be-dead-only-a-consumer-reveals-it` shape one level up: it proves the
+parse, not the program.  This section is the first place a corpus block is DISCHARGED.
+
+★ The obligation is `probeReq`'s, verbatim: both binders (`∀ u < 2 . ∀ v < 2 .`), the parsed
+`assumes`, and the parsed `ensures`.  Nothing is restated — `probe_binders`/`probe_assumes`/
+`probe_ensures` are rewritten INTO the goal, so if the `.prog` moves, this proof breaks. -/
+
+open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.BQAlgo Matrix in
+/-- ★★★★★ **`probe` SATISFIES THE SPEC THE FILE WRITES FOR IT.**
+
+The `ensures` is a bare writer, so the branch is `satisfiesWriter`: the output must be STABILISED by
+the band projector of `|u⟩_q[0] ⊗ |u ⊕ v⟩_q[1]`.  `satisfiesWriter_of_support` reduces the two-sided
+statement to one-sided support (the state is a pure outer product, hence Hermitian), and then the
+two cells are discharged independently by `f_to_vec_proj_eq`.
+
+★ `u ⊕ v` is the file's spelling and `gate_cx_acts_on_basis` produces `xor (f target) (f control)` —
+the OPPOSITE order.  `Nat.testBit_xor` plus `Bool.xor_comm` is the whole reconciliation; `rw` cannot
+do it because the goal holds `Nat.xor` where the lemma holds `^^^`, so it goes through `exact`. -/
+theorem probe_correct (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (h1 : 1 < dim) :
+    specTriple probeReq de fuel c dim (Com.embedU (BaseUCom.CNOT 0 1)) := by
+  have h0 : 0 < dim := by omega
+  unfold specTriple
+  rw [probe_binders]
+  intro ju hju jv hjv
+  show (match probeReq.assumes, probeReq.ensures with
+        | some pre, some post => _
+        | _, _ => False)
+  rw [probe_assumes, probe_ensures]
+  simp only [Assertion.asWriter, underBinders, Assertion.toVec]
+  rw [toVec_of_isBasis _ _ _ _ _ (by rfl)]
+  -- name the input assignment
+  set cc := (c.withVar "u" (ju : ℂ)).withVar "v" (jv : ℂ) with hcc
+  set g := basisOf de fuel cc
+      ((Writer.ketE (SExpr.var "u") (Band.one Space.q (SExpr.lit 0))).tensor
+        (Writer.ketE (SExpr.var "v") (Band.one Space.q (SExpr.lit 1)))) (fun _ => false) with hg
+  -- the channel, on a pure basis state
+  rw [c_eval_embedU_pure]
+  have hact : uc_eval (BaseUCom.CNOT 0 1 : BaseUCom dim) * f_to_vec dim g
+      = f_to_vec dim (update g 1 (xor (g 1) (g 0))) := by
+    rw [← Gate.toUCom_CX dim 0 1]
+    exact gate_cx_acts_on_basis dim 0 1 h0 h1 (by omega) g
+  rw [hact]
+  -- the two wire values of the EVOLVED assignment
+  have hg0 : (update g 1 (xor (g 1) (g 0))) 0 = g 0 := by simp [update]
+  have hg1 : (update g 1 (xor (g 1) (g 0))) 1 = xor (g 1) (g 0) := by simp [update]
+  -- one-sided support, then `satisfiesWriter_of_support` lifts it to the two-sided form
+  refine satisfiesWriter_of_support _ _ _ _ _ _ (outer_conjTranspose _) ?_
+  show Writer.proj de fuel cc dim _ * _ = _
+  rw [writer_tensor_is_mul, writer_ketE_is_padBand, writer_ketE_is_padBand]
+  have hw0 : Band.wires de fuel cc (Band.one Space.q (SExpr.lit 0)) = [0] := by
+    simp [Band.wires, toN, toI, SExpr.evalF]
+  have hw1 : Band.wires de fuel cc (Band.one Space.q (SExpr.lit 1)) = [1] := by
+    simp [Band.wires, toN, toI, SExpr.evalF]
+  rw [hw0, hw1]
+  simp only [padBand, List.zipIdx, List.foldl, one_mul]
+  -- the evolved assignment's two wire values
+  have hgv : g 0 = Nat.testBit (toN (SExpr.evalF de fuel cc (SExpr.var "u"))) 0
+           ∧ g 1 = Nat.testBit (toN (SExpr.evalF de fuel cc (SExpr.var "v"))) 0 := by
+    constructor <;> simp [hg, basisOf, writeBits, Band.wires, toN, toI, SExpr.evalF, List.zipIdx, setAt]
+  obtain ⟨hgu, hgvv⟩ := hgv
+  set G := update g 1 (xor (g 1) (g 0)) with hG
+  have e0 : G 0 = Nat.testBit (toN (SExpr.evalF de fuel cc (SExpr.var "u"))) 0 := by
+    rw [hg0, hgu]
+  have rt : ∀ n : Nat, toN ((n : ℂ)) = n := by intro n; simp [toN, toI]
+  have e1 : G 1 = Nat.testBit (toN (SExpr.evalF de fuel cc ((SExpr.var "u").xor (SExpr.var "v")))) 0 := by
+    rw [hg1, hgu, hgvv]
+    simp only [SExpr.evalF]
+    rw [rt]
+    exact (Bool.xor_comm _ _).trans (Nat.testBit_xor _ _ _).symm
+  -- each cell's projector fixes the state; then the two compose
+  have p0 : BaseUCom.proj 0 dim (G 0) * f_to_vec dim G = f_to_vec dim G :=
+    f_to_vec_proj_eq dim 0 h0 _ G rfl
+  have p1 : BaseUCom.proj 1 dim (G 1) * f_to_vec dim G = f_to_vec dim G :=
+    f_to_vec_proj_eq dim 1 h1 _ G rfl
+  rw [← e0, ← e1]
+  calc (BaseUCom.proj 0 dim (G 0) * BaseUCom.proj 1 dim (G 1)) * (f_to_vec dim G * (f_to_vec dim G)ᴴ)
+      = BaseUCom.proj 0 dim (G 0) * (BaseUCom.proj 1 dim (G 1) * f_to_vec dim G) * (f_to_vec dim G)ᴴ := by
+        simp [Matrix.mul_assoc]
+    _ = f_to_vec dim G * (f_to_vec dim G)ᴴ := by rw [p1, p0]
+
+open FormalRV.QParamSpec.QParamSpec.Meaning in
+/-- ★★★★★★ **THE TWO HALVES MEET.**  The circuit is not named here — it is whatever the CORPUS
+lowers to, and the spec is whatever the CORPUS parses.  This is the shape every remaining row has to
+land in, and it is the join the user named: parametric `Circ` ⟶ `elabAt` ⟶ `BaseCom` ⟶ semantics.
+
+⚠ Stated with the lowering as a HYPOTHESIS rather than `probe_lower` inlined, so the `Option` cannot
+be discharged by a `none` slipping through — `tobaseCom-refuses-call-transport-vacuous` is that
+failure, and `probe_lower` is what supplies the `some`. -/
+theorem probe_meets_its_spec (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (h1 : 1 < dim)
+    (env : VarEnv) (C : BaseCom dim)
+    (hC : (FormalRV.QParam.elabAt primerGadgets [] 8 env
+            (Circ.call "probe" [] MapExpr.idM)).toBaseCom [] dim env 0 = some C) :
+    specTriple probeReq de fuel c dim C := by
+  rw [probe_lower] at hC
+  cases hC
+  exact probe_correct de fuel c dim h1
+
 
 end FormalRV.QParamSpec.CorpusPrimer
