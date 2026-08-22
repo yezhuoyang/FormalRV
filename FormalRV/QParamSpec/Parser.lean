@@ -696,6 +696,18 @@ where
     --   ⚠ In the PROGRAM dialect (`ctx = none`) this is a REFUSAL, not an expansion: §9.3 says
     --   "spec functions may not appear in a program body — no `define`, no `bit`, no `Σ`".  Before
     --   this arm the same input said "unparseable index expression", which named nothing.
+    -- ★★★ `max(a,b)` / `min(a,b)` — `00_GRAMMAR.md:39` lists them in the operator table and §9's
+    --   own example uses one (`gadget unaryQROMSegCoh[q: max(ctrl+1, …)]`).  ⚠ DESUGARED, NOT NEW
+    --   CONSTRUCTORS: `GExpr.ifLt` already exists, so no `match` in the program layer changes.
+    --   Legal in a WIRE INDEX, unlike a `define` call, because it is grammar arithmetic.
+    if let some (nm, argsS) := asCall s then
+      if nm == "max" || nm == "min" then
+        match argsS with
+        | [x, y] =>
+            let a ← addLevel x.trim
+            let b ← addLevel y.trim
+            return if nm == "max" then .ifLt a b b a else .ifLt a b a b
+        | _ => throw s!"`{nm}` takes exactly two arguments: {s}"
     if let some (nm, argsS) := asCall s then
       match ctx with
       | none =>
@@ -1179,9 +1191,14 @@ where
           -- A bare `g(args)` does not say which of the caller's wires the callee's local wires
           -- land on — the one question a call raises — and the old grammar answered it silently
           -- with the identity.  There is no default: write the map.
-          throw s!"gadget call `{nm}` has no placement — write `{nm}(…) @ <map>(…)`.  \
-                   A call must say where the callee's wires go; if they land where they lie, \
-                   say so with `@ id()`."
+-- ★★★ A BARE CALL IS THE IDENTITY PLACEMENT.  `00_GRAMMAR.md` §9.5:623-625 rules on it:
+          --   "236 of the 252 placements in the corpus are `@ id()` … `@ id()` may be OMITTED; a
+          --   bare call means identity placement.  There is one identity and it needs no name."
+          --   Refusing it made every corpus file unparseable.
+          -- ★ THE DISCIPLINE IS UNCHANGED: a NON-identity landing must still be written, and
+          --   `MapExpr.idM` is a real placement carried in the term, so `Circ.call`'s third field
+          --   is always populated and every wire census still sees a map.
+          return (Circ.call nm (← argsOf inside) MapExpr.idM, rest)
       | _ => throw s!"malformed invocation: {t}"
     throw s!"unparseable statement: {t}"
 
@@ -1399,7 +1416,10 @@ partial def parseFile (src : String) : Except String ProgFile := do
   let mut defNames : List String := []
   for l in lines do
     let t := (stripComment l).trim
-    if t.startsWith "program[" || t.startsWith "gadget " then break
+    -- ⚠ `program <name>[…]` IS THE GRAMMAR'S FORM (`00_GRAMMAR.md:518`: "program blocks are
+    --   NAMED, and the name binds the spec").  Matching only `program[` walked pass 1 past a named
+    --   header into the body — `unknown header line: program shor[q: rec + m, c: m]:`.
+    if t.startsWith "program[" || t.startsWith "program " || t.startsWith "gadget " then break
     if t.startsWith "define " then
       let hd := (drp t 7).trim
       match (hd.toList.zipIdx.filter (fun p => p.1 == '(')).head?.map Prod.snd with
@@ -1412,7 +1432,10 @@ partial def parseFile (src : String) : Except String ProgFile := do
   let mut inSkipped := false
   for l in lines do
     let t := (stripComment l).trim
-    if t.startsWith "program[" || t.startsWith "gadget " then break
+    -- ⚠ `program <name>[…]` IS THE GRAMMAR'S FORM (`00_GRAMMAR.md:518`: "program blocks are
+    --   NAMED, and the name binds the spec").  Matching only `program[` walked pass 1 past a named
+    --   header into the body — `unknown header line: program shor[q: rec + m, c: m]:`.
+    if t.startsWith "program[" || t.startsWith "program " || t.startsWith "gadget " then break
     -- ⚠ ACCUMULATE, not replace: with `use` a file legitimately sees TWO `params` lines (the
     --   used file's and its own).  Assigning dropped the first, so `10_DJ.prog` lost
     --   `01_primer`'s `theta, phaseNum, phaseDen`.
@@ -1452,6 +1475,21 @@ partial def parseFile (src : String) : Except String ProgFile := do
     | l :: rest =>
       let t := (stripComment l).trim
       if t.isEmpty then ls := rest
+      else if t.startsWith "program " then
+        -- ★ NAMED PROGRAM.  Same bracket reader as a gadget; the name binds the spec block.
+        let after := (drp t 8).trim
+        let some iOpen := (after.toList.zipIdx.filter (fun q => q.1 == '[')).head?.map Prod.snd
+          | throw s!"a named `program` needs a width bracket — `program <name>[q: …]:`; got: {t}"
+        let nm := (String.mk (after.toList.take iOpen)).trim
+        unless isIdent nm do
+          throw s!"`{nm}` is not a name a `program` may take (`00_GRAMMAR.md` §4); got: {t}"
+        let brackets := drpR (String.mk (after.toList.drop iOpen)) 1
+        let (_, _, w, cw) ← parseGadgetHead ("gadget " ++ nm ++ brackets ++ "():")
+        let (c, rem) ← parseBlock f.maps 1 rest
+        if c == Circ.skip then throw s!"the `program {nm}[…]:` block is empty"
+        f := { f with prog := c, qubits := w, records := cw }
+        sawProgram := true
+        ls := rem
       else if t.startsWith "program[" then
         -- ★ THE SAME BRACKET READER AS A GADGET.  `parseGadgetHead` wants a `gadget NAME[…](…):`
         -- shape, so the program is handed to it as the zero-parameter gadget it effectively is.
