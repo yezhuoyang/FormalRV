@@ -5,73 +5,79 @@
     the LANGUAGE SYNTAX      (`Circ` — parametric circuits with loops, calls, control, measurement)
     the UNIQUE PROOF PATH    (`elab = Circ.instantiate` ⟶ `lower = Circ.toBaseCom` ⟶ target semantics)
     the UNIQUE SEMANTICS     (`c_eval` / `uc_eval` through the one extractor — no rails)
-    the UNIQUE SPEC NORM     (`W/S/A/R/N` — `Exercise/SPECS.md`, format from `FormalRV/Lang/SPEC_NORM.md`)
+    the UNIQUE SPEC NORM     (`W/S/A/R/N` — `FormalRV/QParamSpec/SPECS.md`, format from `FormalRV/QParam/SPEC_NORM.md`)
 
   A SEPARATE library on purpose: it imports `FormalRV`, never the reverse, and nothing in the
   project tree may depend on it.  In `defaultTargets` on purpose — an unbuilt suite protects nothing.
 
   | # | file | algorithm |
   |---|---|---|
-  | 1 | `Exercise/DJ.lean`       | Deutsch–Jozsa, parametric `n`, oracle as a gadget parameter |
-  | 2 | `Exercise/Grover.lean`   | Grover, one-solution oracle, parametric `n` and iteration count |
-  | 3 | `Exercise/MeasAdder.lean`| Gidney's measurement-based-uncomputation adder (GE2021 §measurement) |
-  | 4 | `Exercise/Lookup.lean`   | the windowed table lookup (QROM) of GE2021 |
-  | 5 | `Exercise/Shor.lean`     | vanilla Shor, assembled from 1–4's machinery |
+  | 1 | `FormalRV/QParamSpec/DJ.lean`       | Deutsch–Jozsa, parametric `n`, oracle as a gadget parameter |
+  | 2 | `FormalRV/QParamSpec/Grover.lean`   | Grover, one-solution oracle, parametric `n` and iteration count |
+  | 3 | `FormalRV/QParamSpec/MeasAdder.lean`| Gidney's measurement-based-uncomputation adder (GE2021 §measurement) |
+  | 4 | `FormalRV/QParamSpec/Lookup.lean`   | the windowed table lookup (QROM) of GE2021 |
+  | 5 | `FormalRV/QParamSpec/Shor.lean`     | vanilla Shor, assembled from 1–4's machinery |
 
-  Specs: `Exercise/SPECS.md` (one spec, one place — the Lean files CITE, never restate).
-  Tutorial: `Exercise/TUTORIAL.tex` (the mathematics, for owner review).
+  Specs: `FormalRV/QParamSpec/SPECS.md` (one spec, one place — the Lean files CITE, never restate).
+  Tutorial: `FormalRV/QParamSpec/TUTORIAL.tex` (the mathematics, for owner review).
 -/
--- ★★★★★★ ONE SYNTAX.  `Exercise/Parser.lean` is the ONLY concrete syntax for `Circ`, and it
+-- ★★★★★★ ONE SYNTAX.  `FormalRV/QParamSpec/Parser.lean` is the ONLY concrete syntax for `Circ`, and it
 -- targets `Circ` DIRECTLY — no surface AST, no elaboration step, no second grammar.
 --
--- ⚠⚠ WHAT WAS DELETED, AND WHY.  `Exercise/Core/Syntax.lean` defined `SCirc`, a SECOND surface
+-- ⚠⚠ WHAT WAS DELETED, AND WHY.  `FormalRV/QParamSpec/Core/Syntax.lean` defined `SCirc`, a SECOND surface
 -- AST, with `Core/Elab.lean` elaborating it into `Circ`; `Core/{Smoke,Programs2,Programs3,WF,
 -- WFDemo}.lean` were its harness, and `Core/{Typed,Linear}.lean` were two FURTHER prototype
 -- syntaxes (`Fin`-indexed widths; linear qubit resources).  Four syntax definitions for one
 -- language, none of which any `.prog` file could be written in — the shape
 -- `one-canonical-proof-path-no-second-rail` forbids, at the syntax level.  All nine modules are
--- deleted.  Their FINDINGS are kept where findings belong: `Exercise/LANGUAGE.md` §6 (`Fin`
+-- deleted.  Their FINDINGS are kept where findings belong: `FormalRV/QParamSpec/LANGUAGE.md` §6 (`Fin`
 -- launders range errors into aliasing; linearity dissolves aliasing and gives nothing for
 -- cleanliness), and the two compiled refutations below.  Their MECHANISMS are superseded — the
 -- declared width, the declared classical width and the call-site map are now parsed and checked
--- by `Exercise/Parser.lean` §7, and `measure q` makes `Circ.classicalOK` true by construction
+-- by `FormalRV/QParamSpec/Parser.lean` §7, and `measure q` makes `Circ.classicalOK` true by construction
 -- rather than by a check.
 --
 -- 2026-08-16, LANE PLACEMENT: the COMPILED REFUTATION of the recorded plan for removing the 68
 -- hsep/hdim side conditions, and the honest measurement of what the declared layout DOES buy
 -- (19 of 68, not 62).  `normE` and its soundness are all that survives of `Core/Syntax.lean`.
-import Exercise.Core.Normalise
-import Exercise.Core.PlacementLimit
-import Exercise.Core.DeclaredLayout
+import FormalRV.QParamSpec.Core.Normalise
+import FormalRV.QParamSpec.Core.PlacementLimit
+import FormalRV.QParamSpec.Core.DeclaredLayout
 -- 2026-08-14, LANE DECIDE: LEVEL 2 (registers + affine strided layouts) evaluated by CENSUS, not
 -- by assertion.  `WireCensus` walks every wire expression of the five programs and their gadget
 -- closures and `#guard`s the classification (exactly ONE is not affine).  `Disjoint` is the
 -- decision procedure that census licenses.
-import Exercise.Core.WireCensus
-import Exercise.Core.Disjoint
+import FormalRV.QParamSpec.Core.WireCensus
+import FormalRV.QParamSpec.Core.Disjoint
 -- 2026-08-16, LANE LEDGER: THE ONE STRUCTURAL TRAVERSAL of an elaborated `Circ`.  Eight columns
 -- across five files had each re-inducted the same `skip`/`⨾`/`unrollAsc` fold; `Core.Ledger`
 -- derives the walk ONCE from a unit and a binary compose.
-import Exercise.Core.Ledger
-import Exercise.Oracles
-import Exercise.Programs
-import Exercise.Show
-import Exercise.GadgetLibrary
-import Exercise.Parser
-import Exercise.ParserCheck
--- ★★★★★★ THE `.prog` FILES ARE THE SOURCE.  `Exercise.Programs.<p>` IS the parse of
--- `Exercise/programs/<P>.prog` (`prog_def`, `Exercise/FromProg.lean`) — not a term compared to it.
--- `Exercise/ProgramsQ.lean` §2 does the other half: every `gadget` block equals its canonical
+import FormalRV.QParamSpec.Core.Ledger
+import FormalRV.QParamSpec.Oracles
+import FormalRV.QParamSpec.Programs
+import FormalRV.QParamSpec.Show
+import FormalRV.QParamSpec.GadgetLibrary
+import FormalRV.QParamSpec.Parser
+import FormalRV.QParamSpec.ParserCheck
+-- ★★★★★★ THE `.prog` FILES ARE THE SOURCE.  `FormalRV.QParamSpec.Programs.<p>` IS the parse of
+-- `Exercise/programs/<P>.prog` (`prog_def`, `FormalRV/QParamSpec/FromProg.lean`) — not a term compared to it.
+-- `FormalRV/QParamSpec/ProgramsQ.lean` §2 does the other half: every `gadget` block equals its canonical
 -- library entry, so the WHOLE file is the source rather than only its `program:` section.
-import Exercise.FromProg
-import Exercise.ProgramsQ
-import Exercise.DJ
+import FormalRV.QParamSpec.FromProg
+import FormalRV.QParamSpec.ProgramsQ
+-- ★★★ 2026-08-21: the control for `FromProg.resolveProgPath`.  A `.prog` may now live ANYWHERE in
+-- the repo, not only under `Exercise/` — that hardcoded prefix, and nothing else, was what confined
+-- every source-bound program to one directory.  IMPORTED HERE ON PURPOSE: a control outside the
+-- build proves nothing, and this one discriminates in both directions (new path resolves, legacy
+-- path still resolves, and a `rfl` says they are the SAME program).
+import FormalRV.QParamSpec.PathResolveCheck
+import FormalRV.QParamSpec.DJDemo
 
 -- 2026-08-14, LANE SPEC: the five specs as LEAN RECORDS (`GadgetSpec`), so a missing W/S/A/R/N line
 -- is a TYPE ERROR rather than an invisible omission.
 --
 -- ⚠ THESE IMPORTS WERE MISSING, AND THAT WAS THE DEFECT.  Until this line existed, no
--- `Exercise.Spec.*` olean was ever produced: `Exercise.lean` imported none of them and the lakefile
+-- `FormalRV.QParamSpec.*` olean was ever produced: `FormalRV.QParamSpec.lean` imported none of them and the lakefile
 -- declares no glob, so the entire spec column was a CLOSED, UNCOMPILED ISLAND.  Every
 -- "builds green / `#verify_clean` ACCEPTS" claim recorded about those six files was a claim about a
 -- build that never ran.  This is the same failure class as the untracked artifact — an obligation
@@ -79,71 +85,153 @@ import Exercise.DJ
 --
 -- Adding them is EXPECTED to redden this target until the specs actually compile.  That is the
 -- point: a red build that tells the truth beats a green one that certifies nothing.
-import Exercise.Spec.Norm
-import Exercise.Spec.DJ
-import Exercise.Spec.Grover
-import Exercise.Spec.GroverDepth
-import Exercise.Spec.GroverIterate
-import Exercise.Spec.GroverMcz
-import Exercise.Spec.GroverDiffusion
-import Exercise.Spec.GroverClosedForm
-import Exercise.Spec.Placement
+-- ⚠★★★★★★ 2026-08-21 — SPLIT OUT OF `Norm.lean`, WHICH WAS 76% NOT-A-SPEC-RECORD.  The lowering
+-- domain (`lower_*`, `toBaseCom_isSome_of_comReady_ctrlFree`) and the cost walk's totality
+-- (`cost_is_total_on_lowerable`, commit 4b20b4d6) are L2's CANONICAL PATH and must survive the
+-- deletion of the outdated `GadgetSpec` record.  Imported by `Norm.lean`, so no lane changed.
+import FormalRV.QParamSpec.LoweringDomain
+import FormalRV.QParamSpec.Norm
+import FormalRV.QParamSpec.DJ
+import FormalRV.QParamSpec.Grover
+import FormalRV.QParamSpec.GroverDepth
+import FormalRV.QParamSpec.GroverIterate
+import FormalRV.QParamSpec.GroverMcz
+import FormalRV.QParamSpec.GroverDiffusion
+import FormalRV.QParamSpec.GroverClosedForm
+import FormalRV.QParamSpec.Placement
 -- ★★★★★ `grover_A` DISCHARGED — Grover is 5 of 6.  Separate module because it is a full
 -- transport calculus (`PZ`/`KZ`) over the lowering, not an addition to Grover.lean's columns.
 -- ★★★★★ `BandSpan` PROVED — Grover's L1 loses its last hypothesis.
-import Exercise.Spec.GroverBandSpan
-import Exercise.Spec.GroverAncilla
+import FormalRV.QParamSpec.GroverBandSpan
+import FormalRV.QParamSpec.GroverAncilla
 -- ★★★ `grover_S` levels: L2 (state ⟶ amplitudes) and the record-band read-off.  L1 is
 -- `GroverIterate` (unconditional via `GroverBandSpan`), L3 is `GroverClosedForm`.
-import Exercise.Spec.GroverL2
-import Exercise.Spec.GroverRead
-import Exercise.Spec.GroverBridge
-import Exercise.Spec.GroverInit
-import Exercise.Spec.GroverAssembly
+import FormalRV.QParamSpec.GroverL2
+import FormalRV.QParamSpec.GroverRead
+import FormalRV.QParamSpec.GroverBridge
+import FormalRV.QParamSpec.GroverInit
+import FormalRV.QParamSpec.GroverAssembly
 -- ★★★★★★ `grover_S` DISCHARGED — Grover is 5 of 6.  Only `grover_R_count_symbolic` remains, and
 -- `Grover.lean` §8 keeps that deliberately FALSE at `rknown := []`.
-import Exercise.Spec.GroverSClose
-import Exercise.Spec.MeasAdder
+import FormalRV.QParamSpec.GroverSClose
+import FormalRV.QParamSpec.MeasAdder
 -- ★ MeasAdder's two obligation columns.  These were written, compiled and left UNTRACKED in
 -- `.refactor/`, so `lake build Exercise` covered NONE of them and the exercise read as 0 of 10.
 -- Wiring them in is what makes their four discharged hypotheses part of the suite's green.
-import Exercise.Spec.MeasAdderStructure
-import Exercise.Spec.MeasAdderResource
+import FormalRV.QParamSpec.MeasAdderStructure
+import FormalRV.QParamSpec.MeasAdderResource
 -- ★★★★★ `measAdder_R_depth` DISCHARGED — MeasAdder is 5 of 10.
-import Exercise.Spec.MeasAdderDepth
-import Exercise.Spec.MeasAdderSpace
+import FormalRV.QParamSpec.MeasAdderDepth
+import FormalRV.QParamSpec.MeasAdderSpace
 -- ★★★★★★ `hS`’s QUANTUM half CLOSED — `measAdder_hS_of_classical` reduces the last hard
 -- MeasAdder obligation to a bit-function statement.
-import Exercise.Spec.MeasAdderState
+import FormalRV.QParamSpec.MeasAdderState
 -- ★★★★★★ `measAdder_classical_S` DISCHARGED — and with it `hS`, `hNmoves` and `A`'s per-branch
 -- half `A1`.  MeasAdder is 9 of 10; only `measAdder_A`'s SECOND conjunct `A2` (the
 -- outcome-averaged channel clause, ∀ ρ) is still an open hypothesis.
-import Exercise.Spec.MeasAdderClassical
+import FormalRV.QParamSpec.MeasAdderClassical
 -- ★★★★★★ `measAdder_A2` DISCHARGED — the outcome-averaged channel clause, ∀ ρ, no precondition —
 -- and with it `measAdder_A` and `measAdderSpecProved : GadgetSpec`, an INHABITED record.
 -- MeasAdder is 10 of 10.  Separate module because it is a second transport calculus over the
 -- lowering (`CZc` creates the zero at the release cell, `GroverAncilla`'s `PZ`/`KZ` carries it
 -- through the tail), not an addition to any existing MeasAdder column.
-import Exercise.Spec.MeasAdderAncilla
-import Exercise.Spec.Lookup
+import FormalRV.QParamSpec.MeasAdderAncilla
+import FormalRV.QParamSpec.GroverReadout
+import FormalRV.QParamSpec.Lookup
 -- ★★★★★ Lookup's STRUCTURAL, N and A-from-S column.  `segCall_OKb` is an induction on the
 -- `unaryQROMSegCoh` RECURSION (not a `#guard`), and off it: `lowers` and `loopsLive` ∀-parametric,
 -- `lookup_N` CLOSED, and `A_holds` reduced to `S_holds`.  Four of `LookupObligations`' SEVEN
 -- fields; `S_holds`, `R_holds`, `R_depth_holds` remain.
-import Exercise.Spec.LookupStructure
-import Exercise.Spec.Shor
+import FormalRV.QParamSpec.LookupStructure
+-- ★★★★★★ `lookup_R_count_holds` — `R_holds` DISCHARGED ∀ `d`, ∀ `tbl`, ∀ `W`, ∀ layout.  FIVE of
+-- `LookupObligations`' SEVEN fields; `S_holds` and `R_depth_holds` remain.
+-- ⚠⚠★★★★★★ 2026-08-20 — `S_holds` WAS A **FALSE** CLAUSE AND IS NOW A CORRECT, OPEN ONE.  It read
+-- `lookupS` (the rank-one coherent load) and was PROVED UNINHABITED at `(1, demoTbl)`
+-- (`lookupS_holds_is_refuted_at_demoTbl`): Gidney's X-basis release performs `2^d − 1`
+-- measurements and `Circ` keeps records and qubits in ONE index space, so the output is rank ≥ 2
+-- on the record band and NO LAYOUT REPAIRS IT.  Every consequence drawn under it — including
+-- `A_holds` — was therefore VACUOUS.  The field now carries `lookupS_recorded` (`Lookup.lean`
+-- §4-bis), the same rank-one `outVec` summed over the `2^(2^d−1)` record patterns at uniform
+-- weight.  ⚠ UNPROVED at every point, and NOT vacuous: `lookupS_recorded_fails_at_the_old_lowering`
+-- refutes it of the superseded Z-basis release at `d = 1`.  Lookup is the one lane whose
+-- `costSym ∘ pevalAt` is NOT an `rfl` — the gadget recurses, so this file carries an induction on
+-- the recursion and a convergence algebra (`Reach`) for `Circ.pevalAt`.
+import FormalRV.QParamSpec.LookupResource
+-- ⚠ ADDED 2026-08-21.  Both files were GREEN but DEAD: they built as standalone targets and
+-- were never in the root graph, so `lake build Exercise` never covered them.
+import FormalRV.QParamSpec.LookupDepth
+import FormalRV.QParamSpec.QParamBridge
+-- ⚠ ADDED 2026-08-21.  The evaluator arms + popcount, shared by DJ and Grover — one home, so a
+-- second lane does not grow a second evaluator.
+import FormalRV.QParamSpec.QParamEval
+import FormalRV.QParamSpec.DJParsed
+-- ⚠ ADDED 2026-08-21.  The SECOND parsed obligation column, and the FIRST on the resource rail:
+-- until `Exercise/programs/Grover.prog` carried a `resource` line, `Meaning.specCostOK` had no
+-- consumer anywhere in the tree, and Grover's R column was VACUOUSLY TRUE (`∀ (k,v) ∈ []`).
+-- ⚠ ADDED 2026-08-21.  `specLayeringOK` — the `R_depth` half of the `resource` column, and the
+-- `resourceIsFullyMeant` gate that keeps the three unbacked keys out of shipped files.
+import FormalRV.QParamSpec.QParamLayering
+import FormalRV.QParamSpec.GroverParsed
+-- ⚠ ADDED 2026-08-21.  THE GADGETS' OWN SPECS, and the program's `resource` column PROVED FROM
+-- THEM.  Until this file `Grover.prog` carried ONE spec block, so the three gadgets it DEFINES had
+-- no obligation at all and the program's cost was an unexplained closed form.
+import FormalRV.QParamSpec.GroverGadgets
+-- ⚠ ADDED 2026-08-21.  MeasAdder's `R_count` + `R_depth` as parses.  Its declaration line used
+-- `3·n` (U+00B7), which the SPEC grammar cannot read — so `qWidth` was `none` and `Ctx.rbase`
+-- silently defaulted to 0.  Fixed at source; `every_lane_qWidth_parses` is the gate.
+import FormalRV.QParamSpec.MeasAdderParsed
+-- ⚠ ADDED 2026-08-21.  ALL ELEVEN MeasAdder gadgets' `resource` columns as parses, plus the
+-- FOUR-LEVEL composition: first+interiors -> forwardProp -> forward -> addMeasured, and the
+-- program's column IS the top gadget's at `cb := 3n` (`program_cost_is_the_top_gadget`, `rfl`).
+-- ⚠ ADDED 2026-08-21.  THE STRUCTURAL RULES of the resource judgment — the Hoare-sequence
+-- analogue and friends, stated ONCE over arbitrary circuits and blocks.  Owner: "there should be
+-- Meta rule ... such that these rule apply to all Scenario, and the prover doesn't need to invent
+-- a new theorem just for one specific case."
+import FormalRV.QParamSpec.QParamCompose
+-- ★★★★★★ ADDED 2026-08-22.  THE CANONICAL PROOF PATH, and the corpus rows proved along it.
+-- `CorpusRail` states `Circ → elabAt → toBaseCom → c_eval` ONCE: one rule
+-- (`c_eval_pure_of_basis_action`) with a two-line corollary per gate, plus the ONE way to read a
+-- `define` (a `rfl` lookup pin, because `simp` cannot reduce a `String` `==`).
+-- ⚠ `CorpusPrimer` was NOT imported anywhere until today — it built only because scratch files
+-- imported it, which is exactly `a-green-module-can-be-dead-only-a-consumer-reveals-it`.
+import FormalRV.QParamSpec.CorpusRail
+import FormalRV.QParamSpec.CorpusPrimer
+import FormalRV.QParamSpec.MeasAdderGadgets
+-- ★★★★★★ ADDED 2026-08-21.  LOOKUP'S `resource` COLUMN, AS A PARSE.  The lane's `.prog` carried
+-- ONE spec line (`requires`) until today; the corpus's nine `define`s and its `resource` are
+-- ported, and `clifford` — a Σ over a `define` CALL over an ARRAY READ, with a second Σ inside
+-- the callee — is proved by TWO applications of the one general rule `evalF_sum_nat`.
+import FormalRV.QParamSpec.LookupParsed
+import FormalRV.QParamSpec.Shor
 -- ★ `shor_N_refuted` is now DISCHARGED (`W6` excludes the degenerate base `a ≡ 1 (mod N)`, at
 -- which the do-nothing program used to satisfy `S`).  `shorSpec` stays UNINHABITABLE — the
 -- blocker moved to slot 5, `shor_R_holds`.
-import Exercise.Spec.ShorNF4
+import FormalRV.QParamSpec.ShorNF4
 -- ★★ The slot ledger, the post-`W6` vacuity audit, and the CORRECTED `R` adjudication: the
 -- blocker is `xCtrlCost`'s DOMAIN, not the program (Shor's modexp cell LOWERS at every `dim` and
 -- is `rfl`-identical to the FROZEN `shorProgram`'s own stage).  Also discharges
 -- `shor_loopsLive_source` and reduces `shor_S_holds` to one named rail bridge.
-import Exercise.Spec.ShorSlots
+import FormalRV.QParamSpec.ShorSlots
 -- ★★★★★★ SLOTS 1 AND 2 DISCHARGED — `shor_lowers` and `shor_loopsLive`, ∀-parametrically, by the
--- 25-gadget `_defines`/`_elab_GA` ledger over `Exercise.Programs.shor`'s call closure.  ⚠ This is
+-- 25-gadget `_defines`/`_elab_GA` ledger over `FormalRV.QParamSpec.Programs.shor`'s call closure.  ⚠ This is
 -- also what REMOVES A VACUITY: `shor_S_holds` and `shor_A_holds` are guarded by
 -- `shorLower dim env = some C`, and until `shor_lowers` landed a lowering that refused everywhere
 -- would have discharged both for free (`ShorSlots` §2.4).
-import Exercise.Spec.ShorStructure
+import FormalRV.QParamSpec.ShorStructure
+-- ⚠⚠⚠ THE `R` COLUMN, AUDITED — AND THE TWO RAILS **DISAGREE** ON `ctrl (CCX)`.  `shor_R_holds`
+-- (the assembler's THIRD argument) is FALSE and the refutation is re-derived ∀-PARAMETRICALLY;
+-- §2 then names the guilty side, at four abstract wires and every `dim`: `Circ.toBaseCom`
+-- ACCEPTS a controlled Toffoli (`Com.control?` per `embedU` leaf) while `Circ.cost?`/`Circ.costSym`
+-- REFUSE it — `controlled_toffoli_refutes_CostTotalOnLowerable`.  ⇒ THE RESOURCE WALK IS
+-- OVER-EAGER; the program is not at fault and `shor_lowers_holds` is NOT endangered.
+-- ⚠ `xCtrlCost`'s docstring (*"Exactly `Gate.ctrlBy`'s domain"*) has been STALE since the
+-- 2026-08-13 `.ctrl`-arm rewire: `Gate.ctrlBy` is reachable only from `Circ.toGate?`, which is the
+-- PPM / contract-IR rail, not the correctness rail.  The repair is a DECOMPOSITION choice in the
+-- frozen layer, paired across `costN?`/`costSymN`, and is NOT made — §2.3 says exactly why.
+-- ⚠⚠ 2026-08-20 REAP: the draft's five hand-written `Circ` surrogates and the `shor_R_stagewise`
+-- clause stated over them are DELETED — that clause priced the modexp stage UNCONTROLLED, i.e. a
+-- circuit the program does not contain, at precisely the construct under dispute.  What remains:
+-- §1's parametric refutation, §2's verdict, §3's two `Circ`-free fold computations, and §4's
+-- surrogate-free reduction of slot 6.  ★ Also refutes `FormalRV/QParamSpec/Shor.lean`'s header claim
+-- that `FormalRV.QParam.ExJK_ModExp` is RED — it is GREEN, and this file imports it.
+import FormalRV.QParamSpec.ShorR

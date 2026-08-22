@@ -23,12 +23,16 @@
 import FormalRV.QParamSpec.QParamFromProg
 import FormalRV.QParamSpec.FromProg
 import FormalRV.QParamSpec.QParamMeaning
+-- ★★★★★★ THE ONE PROOF PATH.  `c_eval_pure_of_basis_action` and its gate corollaries live there,
+-- NOT here — a row that re-derives them is building a second rail.
+import FormalRV.QParamSpec.CorpusRail
 
 namespace FormalRV.QParamSpec.CorpusPrimer
 
 open FormalRV.QParamSpec.QParamSpec
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
+open FormalRV.QParamSpec.CorpusRail
 
 /-! ## §1 THE PROGRAM HALF — the corpus's gadgets, as `GadgetDef`s
 
@@ -223,24 +227,16 @@ theorem probe_meets_its_spec (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (h
   cases hC
   exact probe_correct de fuel c dim h1
 
-/-! ## §6 ★★★★★ THE SECOND ROW — and the REUSABLE CORE
+/-! ## §6 ★★★★★ THE SECOND ROW — the first CHAIN
 
 ★ `probe` was one gate.  `deferMz` is a CHAIN, and chains are where a per-gadget proof would start
-duplicating.  `c_eval_cx_basis` is factored out so it is written ONCE: every remaining basis-writer
-row in the corpus (`qubitSwap`, `MAJ`, and the adder cells downstream) composes it.
+duplicating.  The rule it needs — `c_eval_cx_basis` — does NOT live here: it lives in
+`FormalRV.QParamSpec.CorpusRail` as a two-line corollary of `c_eval_pure_of_basis_action`, so that
+`MAJ`'s Toffoli and every adder cell downstream reuse the same theorem rather than a sibling of it.
 
 ⚠ `deferMz` is also the first row whose wires are PARAMETRIC — `q[a]`, `q[w]`, not `q[0]`, `q[1]`.
 The hypotheses below are exactly the block's own `requires` (`a ≠ w ∧ a < dim ∧ w < dim`); nothing
 stronger is assumed, and `hA`/`hW` merely NAME what the context reads those two variables as. -/
-
-open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Framework.BaseCom Matrix FormalRV.BQAlgo in
-/-- ★★★★ **ONE CX ON A PURE BASIS STATE.**  The reusable core: a CNOT takes an outer product of
-basis vectors to the outer product of the flipped basis vector, with no superposition anywhere. -/
-theorem c_eval_cx_basis (dim c t : Nat) (hc : c < dim) (ht : t < dim) (hne : c ≠ t) (f : BasisFn) :
-    c_eval (Com.embedU (BaseUCom.CNOT c t)) (f_to_vec dim f * (f_to_vec dim f)ᴴ)
-      = f_to_vec dim (update f t (xor (f t) (f c)))
-          * (f_to_vec dim (update f t (xor (f t) (f c))))ᴴ := by
-  rw [c_eval_embedU_pure, ← Gate.toUCom_CX dim c t, gate_cx_acts_on_basis dim c t hc ht hne f]
 
 qparmspec_def deferMzReq from "FormalRV/QParamSpec/QParam/01_primer.prog" for "deferMz"
 
