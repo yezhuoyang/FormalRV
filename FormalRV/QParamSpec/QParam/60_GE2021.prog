@@ -626,8 +626,7 @@ gadget ge2021Unlookup[q: dim, c: dim](W, posBase, posStride, segLen, segStride,
 
   for 0 ≤ i < W:
     H((posBase + segStride*(i//segLen) + posStride*(i%segLen)))
-    measure (posBase + segStride*(i//segLen) + posStride*(i%segLen))
- ↦ c[(posBase + segStride*(i//segLen) + posStride*(i%segLen))]
+    measure (posBase + segStride*(i//segLen) + posStride*(i%segLen)) ↦ c[(posBase + segStride*(i//segLen) + posStride*(i%segLen))]
 
   powerProduct((w//2), addrBase,             ppLow)
   powerProduct((w - w//2), addrBase + (w//2), ppHigh)
