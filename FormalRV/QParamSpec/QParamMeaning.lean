@@ -60,6 +60,62 @@ noncomputable def Assertion.toVec (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Na
     (a : Assertion) : Matrix (Fin (2 ^ dim)) (Fin 1) ℂ :=
   Ket.toVec de fuel c dim a.ket
 
+/-! ## §1a ★★★★★★ THE `toVec` NORMALISATION — one lemma, and every basis writer collapses
+
+⚠⚠ **THIS IS THE STEP THAT BLOCKS EVERY `assumes`/`ensures` IN THE CORPUS.**  `Ket.toVec` is a
+`List.map` folded by `List.sum` over whatever `Ket.denote` returns, so a proof about a state has to
+normalise that list before it can say anything.  Done per gadget it is a `List.map`/`List.sum`/`•`
+grind each time; done ONCE it is this.
+
+★ THE OBSERVATION: a writer whose leaves are all COMPUTATIONAL-BASIS (`ketE` / `ketConst`, and
+`tensor`s of those) denotes a SINGLETON — `[(1, g)]`.  Only `ketPlus`/`ketMinus` branch, because
+only they are superpositions.  So for the basis fragment the sum has one term and `toVec` is a
+single `f_to_vec`, with no scalar left to match. -/
+
+/-- Is every leaf of this writer a computational-basis ket? -/
+def isBasisWriter : Writer → Bool
+  | .ketE _ _     => true
+  | .ketConst _ _ => true
+  | .tensor l r   => isBasisWriter l && isBasisWriter r
+  | .ketPlus _    => false
+  | .ketMinus _   => false
+
+/-- ★★★★★ **A BASIS WRITER DENOTES A SINGLETON.**  Induction on the writer; `tensor` multiplies the
+    two amplitudes, and `1 * 1 = 1`. -/
+theorem denote_singleton_of_isBasis (de : DefEnv) (fuel : Nat) (c : Ctx) :
+    ∀ (w : Writer), isBasisWriter w = true → ∀ f : BasisFn,
+      ∃ g : BasisFn, Writer.denote de fuel c w f = [((1 : ℂ), g)] := by
+  intro w
+  induction w with
+  | ketE e b     => intro _ f; exact ⟨_, rfl⟩
+  | ketConst b b'=> intro _ f; exact ⟨_, rfl⟩
+  | ketPlus b    => intro h _; simp [isBasisWriter] at h
+  | ketMinus b   => intro h _; simp [isBasisWriter] at h
+  | tensor l r ihl ihr =>
+      intro h f
+      simp only [isBasisWriter, Bool.and_eq_true] at h
+      obtain ⟨hl, hr⟩ := h
+      obtain ⟨g1, e1⟩ := ihl hl f
+      obtain ⟨g2, e2⟩ := ihr hr g1
+      refine ⟨g2, ?_⟩
+      show (Writer.denote de fuel c l f).flatMap
+             (fun p => (Writer.denote de fuel c r p.2).map (fun q => (p.1 * q.1, q.2))) = _
+      rw [e1]
+      simp [e2]
+
+/-- ★★★★★★ **…SO ITS `toVec` IS A SINGLE `f_to_vec`.**  The scalar is `1`, so nothing is left to
+    normalise — this is what turns a state obligation into a statement about a BASIS ASSIGNMENT,
+    which the gate lemmas (`Gate.applyNat_CX`, `uc_eval_toUCom_acts_on_basis`) already speak. -/
+theorem toVec_of_isBasis (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
+    (w : Writer) (h : isBasisWriter w = true) :
+    ∃ g : BasisFn, Ket.toVec de fuel c dim (.w w) = f_to_vec dim g := by
+  obtain ⟨g, hg⟩ := denote_singleton_of_isBasis de fuel c w h (fun _ => false)
+  refine ⟨g, ?_⟩
+  show ((Writer.denote de fuel c w (fun _ => false)).map
+          (fun p => p.1 • f_to_vec dim p.2)).sum = _
+  rw [hg]
+  simp
+
 /-! ## §1b ★★★★ A WRITER DENOTES A **PROJECTOR** — the shape every existing proof already has
 
 ⚠⚠ **THIS IS THE DESIGN DECISION THE WHOLE REFACTOR RESTS ON, SO IT IS ARGUED AND NOT ASSERTED.**
