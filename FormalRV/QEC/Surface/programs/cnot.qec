@@ -8,16 +8,35 @@
 # Every address is family[block][logical]. The logical index is written even though a surface
 # patch has k = 1: on an LP code one block carries many logical qubits, and which one you pick
 # changes the surgery cost by up to 3x (proved: lp39_surgery_cost_is_logical_index_dependent).
+#
+# ★ SYNDROME EXTRACTION AND DECODING ARE STATEMENTS, NOT IMPLICATIONS.
+#   A merge that did not say how many rounds it extracts cannot be priced, and a decoder that is
+#   an implicit background service cannot be charged for its bandwidth or its latency.
+#   Each seam is:  merge  ->  extract d rounds  ->  split  ->  decode those d rounds.
+#
+# ⚠ NO PAULI-FRAME CORRECTIONS APPEAR BELOW, and that is deliberate. Horsman's CNOT ends with two
+#   outcome-conditioned frame updates; they cost ZERO physical operations, KStmt has no frame node,
+#   and Kernel/Compile.compileStmt already sends frameUpd/condFrame to `.skip` as "correct rather
+#   than a gap". At a resource-only layer the corrections belong one layer up, at PPM.
 # ─────────────────────────────────────────────────────────────────────────────────────────
 
 codes:
   P : 3 x rotatedSurface(3)
 
 # Horsman et al.'s CNOT: control P[0][0], target P[2][0], ancilla patch P[1][0].
-#   M_{Zc Za} ; M_{Xa Xt} ; M_{Za} ; two Pauli-frame corrections
+#   M_{Zc Za} ; M_{Xa Xt} ; M_{Za} — each a d-round seam that is then decoded.
 program:
-  merge Z[P[0][0]] Z[P[1][0]] -> c[0]
-  merge X[P[1][0]] X[P[2][0]] -> c[1]
-  merge Z[P[1][0]] -> c[2]
-  when c[0]: frameUpd X[P[2][0]]
-  when c[1]: frameUpd Z[P[0][0]]
+  merge Z[P[0][0]] Z[P[1][0]]
+  extract rounds=3
+  split
+  decode rounds=3
+
+  merge X[P[1][0]] X[P[2][0]]
+  extract rounds=3
+  split
+  decode rounds=3
+
+  merge Z[P[1][0]]
+  extract rounds=3
+  split
+  decode rounds=3

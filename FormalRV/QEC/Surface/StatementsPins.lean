@@ -25,7 +25,7 @@ import FormalRV.QEC.Logical
 
 namespace FormalRV.QEC.Surface
 
-open FormalRV.QEC FormalRV.QEC.Codes.Surface FormalRV.QEC.Parametric
+open FormalRV.QEC FormalRV.QEC.Codes.Surface FormalRV.QEC.Parametric FormalRV.QEC.Kernel
 open FormalRV.PPM.Prog QecDecl
 
 /-! ## §1. The smallest declaration: two surface patches and one Steane block. -/
@@ -56,8 +56,8 @@ The built statement is an ordinary `QecStmtS.meas` over resolved wires `0` and `
 /-- **The builder emits exactly the expected `QecStmtS`** — positive identification, by `rfl`,
 in the shape `Cnot.lean`'s `cnotQEC_shape` uses. -/
 theorem d1_merge_shape :
-    mergeAt d1 PKind.z [⟨"P", 0, 0⟩, ⟨"P", 1, 0⟩] 0
-      = some (QecStmtS.meas (.lit 0) ⟨PKind.z, [.lit 0, .lit 1]⟩) := rfl
+    mergeAt d1 PKind.z [⟨"P", 0, 0⟩, ⟨"P", 1, 0⟩]
+      = some (KStmt.mergeOp [⟨.lit 0, .lit 0, PKind.z⟩, ⟨.lit 1, .lit 0, PKind.z⟩]) := rfl
 
 /-- Its operator weight is the SUM of the two addressed logical weights — `3 + 3 = 6` at `d = 3`. -/
 theorem d1_merge_weight : mergeWt d1 [⟨"P", 0, 0⟩, ⟨"P", 1, 0⟩] = some 6 := rfl
@@ -81,15 +81,15 @@ theorem d1_cross_code_merge_weight :
 
 /-- Logical index past `k = 1` is refused by the builder, not silently resolved. -/
 theorem merge_refuses_bad_logical :
-    mergeAt d1 PKind.z [⟨"P", 0, 1⟩, ⟨"P", 1, 0⟩] 0 = none := rfl
+    mergeAt d1 PKind.z [⟨"P", 0, 1⟩, ⟨"P", 1, 0⟩] = none := rfl
 
 /-- Block index past the declared count is refused. -/
 theorem merge_refuses_bad_block :
-    mergeAt d1 PKind.z [⟨"P", 2, 0⟩] 0 = none := rfl
+    mergeAt d1 PKind.z [⟨"P", 2, 0⟩] = none := rfl
 
 /-- An undeclared family is refused. -/
 theorem merge_refuses_unknown_family :
-    mergeAt d1 PKind.z [⟨"Q", 0, 0⟩] 0 = none := rfl
+    mergeAt d1 PKind.z [⟨"Q", 0, 0⟩] = none := rfl
 
 /-- **★★ AND THE COST IS `none`, NOT `some 0`.**  This is the theorem that stops an illegal merge
 looking free: `xLogicalWt` returns `0` out of range, so a non-`Option` model would price this
@@ -101,16 +101,15 @@ theorem bad_address_has_no_cost_not_zero_cost :
 /-- The refusal is ATTRIBUTABLE: the sibling address IS accepted, so §5 is discriminating rather
 than a builder that refuses everything. -/
 theorem the_sibling_address_is_accepted :
-    mergeAt d1 PKind.z [⟨"P", 0, 0⟩] 0
-      = some (QecStmtS.meas (.lit 0) ⟨PKind.z, [.lit 0]⟩) := rfl
+    mergeAt d1 PKind.z [⟨"P", 0, 0⟩]
+      = some (KStmt.mergeOp [⟨.lit 0, .lit 0, PKind.z⟩]) := rfl
 
-/-! ## §6. Frame updates are classical — they build, and they cost no merge. -/
+/-! ## §6. ★ SYNDROME EXTRACTION AND DECODING ARE NODES.
 
-theorem d1_frameUpd_shape :
-    frameUpdAt d1 PKind.x [⟨"P", 1, 0⟩] = some (QecStmtS.frameUpd ⟨PKind.x, [.lit 1]⟩) := rfl
+The owner's requirement, and the thing an earlier draft of `cnot.qec` silently omitted. -/
 
-theorem d1_condFrame_shape :
-    condFrameAt d1 [0] PKind.z [⟨"P", 0, 0⟩]
-      = some (QecStmtS.condFrame [.lit 0] ⟨PKind.z, [.lit 0]⟩) := rfl
+theorem extract_is_a_node : extractK 3 = KStmt.extract (.lit 3) := rfl
+theorem split_is_a_node   : splitK     = KStmt.split := rfl
+theorem decode_is_a_node  : decodeK 3  = KStmt.decode (.lit 3) := rfl
 
 end FormalRV.QEC.Surface

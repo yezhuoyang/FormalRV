@@ -30,10 +30,11 @@
 -/
 import FormalRV.QEC.Surface.Layout
 import FormalRV.QEC.Parametric.Syntax
+import FormalRV.QEC.Kernel.Syntax
 
 namespace FormalRV.QEC.Surface
 
-open FormalRV.QEC FormalRV.QEC.Parametric FormalRV.PPM.Prog QecDecl
+open FormalRV.QEC FormalRV.QEC.Parametric FormalRV.QEC.Kernel FormalRV.PPM.Prog QecDecl
 
 /-! ## §1. Resolving an address to the flat virtual logical index. -/
 
@@ -54,24 +55,69 @@ def flatIdx (D : QecDecl) (a : Addr) : Option Nat :=
     (D.find? a.family).map (fun f => famOffset D a.family + a.block * f.k + a.logical)
   else none
 
-/-! ## §2. The builders — they emit ordinary `QecStmtS`. -/
+/-! ## §2. ★★ THE BUILDERS TARGET `KStmt`, AND THE REASON IS THE OWNER'S REQUIREMENT.
 
-/-- A logical operator over addresses: one axis, a list of addressed logical qubits. -/
-def opAt (D : QecDecl) (axis : PKind) (as : List Addr) : Option LogicalOp :=
-  (as.mapM (flatIdx D)).map (fun ws => ⟨axis, ws.map IdxExpr.lit⟩)
+*"Lattice Surgery / Physical qubits / Syndrome Extractions / Ancilla qubits must be explicit."*
 
-/-- **`merge P[..] -> c[dst]`** — a joint logical measurement, i.e. one lattice-surgery merge. -/
-def mergeAt (D : QecDecl) (axis : PKind) (as : List Addr) (dst : Nat) : Option QecStmtS :=
-  (opAt D axis as).map (fun op => QecStmtS.meas (.lit dst) op)
+Measured: **neither QEC IR alone can express that.**
 
-/-- **`frameUpd P[..]`** — classical Pauli-frame update, zero physical operations. -/
-def frameUpdAt (D : QecDecl) (axis : PKind) (as : List Addr) : Option QecStmtS :=
-  (opAt D axis as).map QecStmtS.frameUpd
+| | `QecStmtS` (6) | `KStmt` (11) |
+|---|---|---|
+| merge | `meas` | `mergeOp` |
+| **syndrome extraction** | ❌ *implied by the arm* | ✅ `extract (rounds)` |
+| **seam close** | ❌ | ✅ `split` |
+| **decoding** | ❌ | ✅ `decode (rounds)` |
+| magic draw | `magicT`/`magicCCZ` | ✅ `magic (kind) (count)` |
+| Pauli frame | ✅ `frameUpd`/`condFrame` | ❌ none |
 
-/-- **`when c[..]: frameUpd P[..]`** — conditional frame update. -/
-def condFrameAt (D : QecDecl) (par : List Nat) (axis : PKind) (as : List Addr) :
-    Option QecStmtS :=
-  (opAt D axis as).map (QecStmtS.condFrame (par.map IdxExpr.lit))
+⇒ `KStmt` is the target: it is the only one where extraction and decoding are NODES rather than
+implications.  Its own `decode` docstring gives the argument — *"Making it a node rather than an
+implicit background service is what lets both be counted, and lets `decodeBeforeFeedforward` state
+the discipline that a conditional operation may not run on undecoded syndrome."*
+
+⚠ **AND THAT COSTS THE PAULI-FRAME ARM — deliberately, with the citation.**  `KStmt` has no frame
+node because a Pauli-frame update is classical bookkeeping costing ZERO physical operations, and
+this is a RESOURCE-ONLY layer.  The tree already rules the same way: `Kernel/Compile.compileStmt`
+sends both `frameUpd` and `condFrame` to `.skip`, under a docstring saying *"the two classical ones
+emit no surgery, which is correct rather than a gap"*.  Frame corrections therefore belong to the
+PPM layer above, where they are not free.  ★ If that reading is wrong the fix is a `KStmt` frame
+arm, not a silent re-encoding here.
+
+★ `LFactor` carries `patch` AND `logical` separately, so the block/logical split survives into the
+IR — better than the flat index `QecStmtS.LogicalOp` would have forced. -/
+
+/-- Patches contributed by all families declared before `nm`. -/
+def famPatchOffset (D : QecDecl) (nm : String) : Nat :=
+  go D.families 0
+where
+  go : List BlockFamily → Nat → Nat
+    | [], acc => acc
+    | f :: rest, acc => if f.name == nm then acc else go rest (acc + f.count)
+
+/-- **Flat PATCH index of an address** — `none` when illegal, never a silent `0`. -/
+def flatPatch (D : QecDecl) (a : Addr) : Option Nat :=
+  if addrOK D a then some (famPatchOffset D a.family + a.block) else none
+
+/-- One addressed logical qubit as an `LFactor` — patch and in-block logical index kept apart. -/
+def factorAt (D : QecDecl) (axis : PKind) (a : Addr) : Option LFactor :=
+  (flatPatch D a).map (fun p => ⟨.lit p, .lit a.logical, axis⟩)
+
+/-- The joint target of a merge: one axis over several addressed logical qubits. -/
+def targetAt (D : QecDecl) (axis : PKind) (as : List Addr) : Option LTarget :=
+  as.mapM (factorAt D axis)
+
+/-- **`merge P[..]`** — open a seam measuring the joint logical Pauli product. -/
+def mergeAt (D : QecDecl) (axis : PKind) (as : List Addr) : Option KStmt :=
+  (targetAt D axis as).map KStmt.mergeOp
+
+/-- **`extract rounds=r`** — ★ SYNDROME EXTRACTION, as a node. -/
+def extractK (r : Nat) : KStmt := KStmt.extract (.lit r)
+
+/-- **`split`** — close the seam. -/
+def splitK : KStmt := KStmt.split
+
+/-- **`decode rounds=r`** — ★ submit syndrome to the decoder, as a node. -/
+def decodeK (r : Nat) : KStmt := KStmt.decode (.lit r)
 
 /-! ## §3. The surgery cost of a built statement, from the declaration.
 

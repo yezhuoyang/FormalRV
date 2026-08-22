@@ -40,7 +40,7 @@ import FormalRV.QParamSpec.Core.SourceLoad
 
 namespace FormalRV.QEC.Surface.Parser
 
-open FormalRV.QEC FormalRV.QEC.Parametric FormalRV.QEC.Surface QecDecl
+open FormalRV.QEC FormalRV.QEC.Parametric FormalRV.QEC.Kernel FormalRV.QEC.Surface QecDecl
 open FormalRV.PPM.Prog
 
 /-! ## §1. Lexical helpers. -/
@@ -123,49 +123,40 @@ def commonAxis : List (PKind × Addr) → Option (PKind × List Addr)
 
 /-! ## §4. Statements. -/
 
-/-- Parse one `program:` line against the declaration. -/
-def parseStmt (D : QecDecl) (l : String) : Except String QecStmtS :=
-  let refuse (why : String) : Except String QecStmtS := .error s!"{why} in `{l}`"
+/-- Parse one `program:` line against the declaration.
+
+★ `extract` and `decode` are STATEMENTS, not implications of a merge — the owner's requirement
+that syndrome extraction be explicit, and `KStmt.decode`'s own argument that a decoder is a system
+resource with bandwidth and latency that an implicit background service cannot be charged for. -/
+def parseStmt (D : QecDecl) (l : String) : Except String KStmt :=
+  let refuse (why : String) : Except String KStmt := .error s!"{why} in `{l}`"
+  let roundsOf (s : String) : Option Nat :=
+    if s.trim.startsWith "rounds=" then (s.trim.drop 7).toString.toNat? else none
   if l.startsWith "merge " then
-    match (l.drop 6).toString.splitOn "->" with
-    | [fs, dst] =>
-        match parseFactors fs >>= commonAxis, (unbracket (dst.trim.drop 1).toString).toNat? with
-        | some (ax, as), some d =>
-            match mergeAt D ax as d with
-            | some s => .ok s
-            | none   => refuse "address out of range"
-        | none, _ => refuse "bad or mixed-axis factor list"
-        | _, none => refuse "bad outcome slot"
-    | _ => refuse "expected `-> c[n]`"
-  else if l.startsWith "frameUpd " then
-    match parseFactors (l.drop 9).toString >>= commonAxis with
+    match parseFactors (l.drop 6).toString >>= commonAxis with
     | some (ax, as) =>
-        match frameUpdAt D ax as with
-        | some s => .ok s
-        | none   => refuse "address out of range"
-    | none => refuse "bad factor list"
-  else if l.startsWith "when " then
-    match (l.drop 5).toString.splitOn ":" with
-    | [par, body] =>
-        match (unbracket ((par.trim).drop 1).toString).toNat?, (body.trim.startsWith "frameUpd ") with
-        | some p, true =>
-            match parseFactors ((body.trim).drop 9).toString >>= commonAxis with
-            | some (ax, as) =>
-                match condFrameAt D [p] ax as with
-                | some s => .ok s
-                | none   => refuse "address out of range"
-            | none => refuse "bad factor list"
-        | _, _ => refuse "expected `when c[n]: frameUpd …`"
-    | _ => refuse "expected `when c[n]: …`"
+        match mergeAt D ax as with
+        | some st => .ok st
+        | none    => refuse "address out of range"
+    | none => refuse "bad or mixed-axis factor list"
+  else if l.startsWith "extract " then
+    match roundsOf (l.drop 8).toString with
+    | some r => .ok (extractK r)
+    | none   => refuse "expected `extract rounds=n`"
+  else if l == "split" then .ok splitK
+  else if l.startsWith "decode " then
+    match roundsOf (l.drop 7).toString with
+    | some r => .ok (decodeK r)
+    | none   => refuse "expected `decode rounds=n`"
   else refuse "unknown statement"
 
 /-! ## §5. The whole file. -/
 
 /-- **THE PARSE.**  `codes:` then `program:`; anything else is refused. -/
-def parseFile (src : String) : Except String (QecDecl × List QecStmtS) := do
+def parseFile (src : String) : Except String (QecDecl × List KStmt) := do
   let ls := logicalLines src
   let mut fams : List BlockFamily := []
-  let mut stmts : List QecStmtS := []
+  let mut stmts : List KStmt := []
   let mut sect : String := ""
   for (n, l) in ls do
     if l == "codes:" then sect := "codes"

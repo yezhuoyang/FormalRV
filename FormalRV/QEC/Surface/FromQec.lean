@@ -27,7 +27,7 @@ import Lean.Elab.Command
 
 namespace FormalRV.QEC.Surface
 
-open Lean Lean.Elab FormalRV.QEC.Parametric
+open Lean Lean.Elab FormalRV.QEC.Parametric FormalRV.QEC.Kernel
 
 /-! ## Reflection instances.
 
@@ -39,9 +39,13 @@ deriving instance Lean.ToExpr for FormalRV.PPM.Prog.PKind
 deriving instance Lean.ToExpr for IdxExpr
 deriving instance Lean.ToExpr for LogicalOp
 deriving instance Lean.ToExpr for QecStmtS
+deriving instance Lean.ToExpr for LFactor
+deriving instance Lean.ToExpr for RegionE
+deriving instance Lean.ToExpr for MagicKind
+deriving instance Lean.ToExpr for KStmt
 
 /-- The statements of a parsed `.qec` file. -/
-abbrev QecBody := List QecStmtS
+abbrev QecBody := List KStmt
 
 /-- `qec_def name from "FormalRV/QEC/Surface/programs/cnot.qec"` — declare `name : QecBody` AS THE
 PARSE of that file.  A parse error, or a missing file, is an elaboration error. -/
