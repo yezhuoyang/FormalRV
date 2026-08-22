@@ -240,4 +240,48 @@ theorem writerCells_agreement_is_satisfiable :
   subst hp
   exact ⟨by omega, rfl⟩
 
+/-! ## §5 ★★★★★★ THE LOOP RULE — a `for` is a FOLD, and it relabels
+
+⚠ Every remaining chain row in the corpus (`majChain`, `umaChainRev`, `majChainInv`, `revRegSwap`,
+`prepConst`, `finalCxCascade`, the Gidney cascades) is a `for` over a cell.  Without this they
+would each carry their own induction; with it they carry an ARITHMETIC fold and nothing else.
+
+★ The invariant travels with the ACCUMULATOR — at each step the circuit built so far carries the
+initial assignment `f0` to the current `f`.  That is what makes the induction go through; the
+naive form (invariant on the cell alone) does not, because the accumulator is not the identity
+after the first trip.
+
+★ `elab_forRange_peel` (`FormalRV/QParam/Elab.lean:413`) is the ELABORATION-side counterpart —
+one more trip appends one more cell.  The two together are what a "for all widths" row needs. -/
+
+/-- ★★★★★★ **THE LOOP RULE.**  If every cell RELABELS a basis assignment, the whole loop relabels
+    by the corresponding FOLD.  The invariant travels with the ACCUMULATOR, which is what makes the
+    induction go through: at each step the circuit built so far carries `f0` to the current `f`. -/
+theorem c_eval_foldl_basis {dim : Nat} (cell : Nat → BaseCom dim) (act : Nat → BasisFn → BasisFn)
+    (hcell : ∀ k f, c_eval (cell k) (pureOf dim f) = pureOf dim (act k f)) :
+    ∀ (L : List Nat) (C0 : BaseCom dim) (f0 f : BasisFn),
+      c_eval C0 (pureOf dim f0) = pureOf dim f →
+      c_eval (L.foldl (fun acc k => Com.useq acc (cell k)) C0) (pureOf dim f0)
+        = pureOf dim (L.foldl (fun g k => act k g) f) := by
+  intro L
+  induction L with
+  | nil => intro C0 f0 f h; exact h
+  | cons k ks ih =>
+      intro C0 f0 f h
+      refine ih (Com.useq C0 (cell k)) f0 (act k f) ?_
+      show c_eval (cell k) (c_eval C0 (pureOf dim f0)) = _
+      rw [h, hcell k f]
+
+/-- the identity accumulator every loop starts from — `cskip` IS `fun ρ => ρ`. -/
+theorem c_eval_cskip_pure {dim : Nat} (f : BasisFn) :
+    c_eval (Com.cskip : BaseCom dim) (pureOf dim f) = pureOf dim f := rfl
+
+/-- ★ the loop rule, specialised to the shape a lowered `for` actually has: a fold from `cskip`. -/
+theorem c_eval_loop_basis {dim : Nat} (cell : Nat → BaseCom dim) (act : Nat → BasisFn → BasisFn)
+    (hcell : ∀ k f, c_eval (cell k) (pureOf dim f) = pureOf dim (act k f))
+    (L : List Nat) (f : BasisFn) :
+    c_eval (L.foldl (fun acc k => Com.useq acc (cell k)) Com.cskip) (pureOf dim f)
+      = pureOf dim (L.foldl (fun g k => act k g) f) :=
+  c_eval_foldl_basis cell act hcell L Com.cskip f f rfl
+
 end FormalRV.QParamSpec.CorpusRail
