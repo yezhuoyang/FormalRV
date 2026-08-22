@@ -432,6 +432,15 @@ def Err.pretty : Err → String
            be an invention — write the `define` you mean, e.g. `if … then 1 else 0`"
 
 
+/-- ★ ONE `program` BLOCK.  Named, with its own widths and body — the same shape as a
+    `GadgetDecl` minus the formals, because a program takes none. -/
+structure ProgramDecl where
+  name    : String
+  qubits  : GExpr
+  records : GExpr
+  body    : Circ
+  deriving Repr
+
 /-- A whole `.prog` file. -/
 structure ProgFile where
   params  : List String := []
@@ -454,6 +463,18 @@ structure ProgFile where
       `{ f with … }` update, the `Inhabited` instance, and all five `Exercise/programs/*.prog`
       files (which write `program[…]:` and `spec program:`) are unaffected. -/
   progName : String := "program"
+  /-- ★★ **EVERY `program` BLOCK THE FILE DECLARES, IN ORDER.**  `00_GRAMMAR.md` §9.1 rules that
+      program blocks are NAMED and that the name binds the spec — and a file may declare more than
+      one: `60_GE2021.prog` has `ge2021Ideal` and `ge2021Semiclassical`, the ideal and
+      semiclassical readouts of the same algorithm, and §9.1's own text names both.
+
+      ⚠ BEFORE THIS FIELD THE SECOND BLOCK SILENTLY REPLACED THE FIRST, because `prog`/`qubits`/
+      `records` are ONE triple and pass 2 assigned them.  A whole program vanished by assignment.
+
+      ★ `prog`/`qubits`/`records`/`progName` above remain the FIRST program, so every consumer that
+      reads them — and there are several, including `Show.renderFile` and `ParserCheck.fileCensus` —
+      keeps working unchanged on the single-program files that are the overwhelming majority. -/
+  programs : List ProgramDecl := []
   /-- ★ `spec <unit>:` blocks.  PHASE 1 carries only their `requires` line
       (`Exercise/Core/SpecAst.lean`).  ⚠ DEFAULTED, so every `{ f with … }` update and the
       `Inhabited` instance below are unaffected — that is why the field is safe to add.
@@ -1560,19 +1581,13 @@ partial def parseFile (src : String) : Except String ProgFile := do
         let (_, _, w, cw) ← parseGadgetHead ("gadget " ++ nm ++ brackets ++ "():")
         let (c, rem) ← parseBlock f.maps 1 rest
         if c == Circ.skip then throw s!"the `program {nm}[…]:` block is empty"
-        -- ⚠⚠ **A SECOND `program` BLOCK IS REFUSED, NOT OVERWRITTEN.**  `ProgFile` holds ONE
-        --   `prog`/`qubits`/`records` triple, so a second block silently REPLACED the first and
-        --   the file's first program vanished with no diagnostic — a whole program dropped by
-        --   assignment.  `60_GE2021.prog` declares two (`ge2021Ideal`, `ge2021Semiclassical`) and
-        --   is the only file that does; it is BLOCKED here until `ProgFile` carries a list, which
-        --   is a change to this structure's shape and to every consumer of `.prog`, not a parser
-        --   patch.  Refusing loudly is the honest state: the alternative is a green parse of half
-        --   the file.
-        if sawProgram then
-          throw s!"`program {nm}[…]:` is the SECOND program block in this file — `ProgFile` \
-                   carries one program, so the first would be silently dropped.  Split the file, \
-                   or make the second unit a `gadget`"
-        f := { f with prog := c, qubits := w, records := cw, progName := nm }
+        -- ★★ ACCUMULATED, NOT ASSIGNED.  A second block used to REPLACE the first silently
+        --   (`60_GE2021.prog` declares two).  `programs` keeps them all; the legacy
+        --   `prog`/`qubits`/`records`/`progName` fields are set from the FIRST, below.
+        if (f.programs.any (fun d => d.name == nm)) then
+          throw s!"`program {nm}[…]:` is declared twice — unit names are unique within a file"
+        f := { f with programs := f.programs ++ [{ name := nm, qubits := w, records := cw,
+                                                   body := c }] }
         sawProgram := true
         ls := rem
       else if t.startsWith "program[" then
@@ -1581,11 +1596,10 @@ partial def parseFile (src : String) : Except String ProgFile := do
         let (_, _, w, cw) ← parseGadgetHead ("gadget program" ++ drpR (drp t 7) 1 ++ "():")
         let (c, rem) ← parseBlock f.maps 1 rest
         if c == Circ.skip then throw "the `program[…]:` block is empty"
-        -- same single-program rule as the named arm above
         if sawProgram then
-          throw "`program[…]:` is the SECOND program block in this file — `ProgFile` carries one \
-                 program, so the first would be silently dropped"
-        f := { f with prog := c, qubits := w, records := cw }
+          throw "`program[…]:` is the SECOND program block in this file"
+        f := { f with programs := f.programs ++ [{ name := "program", qubits := w,
+                                                   records := cw, body := c }] }
         sawProgram := true
         ls := rem
       else if t.startsWith "gadget " then
@@ -1630,11 +1644,22 @@ partial def parseFile (src : String) : Except String ProgFile := do
   --     so it cannot know any program's `qubits`.  Its `c[k]` is `k` in its OWN 0-based namespace,
   --     and a gadget instantiated more than once takes an explicit base PARAMETER, which the
   --     caller supplies.  That is allocation, and it is the caller's job.
-  f := { f with prog    := f.prog.substE [(recBaseVar, f.qubits)]
-              , records := f.records.subst [(recBaseVar, f.qubits)]
+  -- ★★ EACH PROGRAM RESOLVES ITS OWN BASE.  `c[k]` is wire `<that program's qubits> + k`, and
+  -- with two programs in one file the two bases genuinely differ, so the substitution is per
+  -- program rather than once over a single `prog`.
+  f := { f with programs := f.programs.map (fun (d : ProgramDecl) =>
+                  { d with body    := d.body.substE [(recBaseVar, d.qubits)]
+                         , records := d.records.subst [(recBaseVar, d.qubits)] })
               , gadgets := f.gadgets.map (fun d =>
                   { d with body := dropRecBase d.body, cwidth := dropRecBaseE d.cwidth }) }
-  return f
+  -- ★ THE LEGACY FIELDS ARE THE FIRST PROGRAM.  Every consumer that reads `f.prog` predates
+  -- multi-program files and means "the program"; on the single-program files that is exactly what
+  -- it still is, and on `60_GE2021.prog` it is `ge2021Ideal`, the one its `spec` calls the
+  -- headline.  ⚠ `f.programs` is the complete list and is what `checkFile` walks.
+  match f.programs.head? with
+  | none   => return f
+  | some d => return { f with prog := d.body, qubits := d.qubits, records := d.records
+                            , progName := d.name }
 
 /-! ## §7 THE DECLARATION CHECKS — what makes `q:` / `c:` / call names more than decoration -/
 
@@ -2241,11 +2266,12 @@ def checkFile (f : ProgFile) : Except Err CheckReport := do
     --   `"program"`, so the anonymous form is the same test it always was; a NAMED program is now
     --   nameable by its `spec` block, which is what `00_GRAMMAR.md` §9.1 rules.
     let formals : List String :=
-      if s.unit == f.progName then []
+      if f.programs.any (fun d => d.name == s.unit) then []
       else match f.gadgets.find? (fun d => d.name == s.unit) with
            | some d => d.params
            | none   => []
-    unless s.unit == f.progName || (f.gadgets.any (fun d => d.name == s.unit)) do
+    unless (f.programs.any (fun d => d.name == s.unit))
+             || (f.gadgets.any (fun d => d.name == s.unit)) do
       throw (.specUnknownUnit s.unit)
     -- ⚠⚠ TOLERATE THE PLACEHOLDER, exactly as (0a) does for a `define` body.  This reader SKIPS
     --   every `define` body by design, so a `requires` that CALLS a declared `define` carries
@@ -2275,7 +2301,8 @@ def checkFile (f : ProgFile) : Except Err CheckReport := do
     (f.gadgets.map (fun d => (d.name, d.width, d.cwidth, d.body, recBaseOf recBase d)))
       -- ★ the program is listed under ITS OWN NAME, so a width/slot refusal names the unit the
       --   author wrote rather than the generic word `program`.
-      ++ [(f.progName, f.qubits, f.records, f.prog, RecBase.at f.qubits)]
+      -- ★ EVERY program, each under ITS OWN name and base — not just the first.
+      ++ f.programs.map (fun d => (d.name, d.qubits, d.records, d.body, RecBase.at d.qubits))
   for (nm, w, cw, body, ownBase) in units do
     -- (1) calls: the callee must exist, at the right arity, and the PLACEMENT is tallied
     for (callee0, got, m) in callSites body do
@@ -2428,7 +2455,12 @@ def parseChecked (src : String) : Except String ProgFile := do
   -- and not in `parseFile` because it needs `recBaseTable`, a FIXPOINT over the gadget list
   -- that cannot be computed until every gadget is read.  `parseChecked` is documented above
   -- as the only door into this tree, so no consumer sees the unresolved form.
-  let f := { f with prog := Circ.rebaseRecArgs (recBaseTable f.gadgets) f.qubits f.prog }
+  let rb := recBaseTable f.gadgets
+  let f := { f with programs := f.programs.map (fun (d : ProgramDecl) =>
+                      { d with body := Circ.rebaseRecArgs rb d.qubits d.body }) }
+  let f := match f.programs.head? with
+           | none   => f
+           | some d => { f with prog := d.body }
   match checkFile f with
   | .error e => throw e.pretty
   | .ok _    => return f
