@@ -29,12 +29,12 @@
 
   ## ⚠ WHAT THIS LANGUAGE CANNOT SAY YET, AND WHY IT MATTERS
 
-  `PPMSymN` has **no `call`**, so QParamPPM has no gadgets.  Every `.qppm` in the corpus is
-  therefore either hand-written or the INLINED image of a `.prog`, and a program that inlines has
-  lost its loop and gadget structure — the very thing a parametric layer exists to keep.
-  Phase L0 of `REFACTOR_PLAN_LOWER_LAYERS.md` ("`PPMSymN` gains `call`") is what closes this, and
-  it is not done.  Stated here because a language's missing constructor is invisible from its
-  examples.
+  ★ **Phase L0 IS DONE**: `PPMSymN` has `call`, so QParamPPM has gadgets and a program keeps its
+  loop and gadget structure all the way down.
+
+  ⚠ Placement is bounded: `id()` and `shift(e)` are realised; any other `MapExpr` yields no events
+  at elaboration and is counted by `refusals`.  A general `PPMSymN.place` (mirroring `Circ.place`'s
+  12 arms) does not exist.
 -/
 import FormalRV.Descent.CoherentPPM
 
@@ -56,6 +56,9 @@ structure QppmFile where
   /-- `program[q: …, c: …]` — declared qubit and classical widths. -/
   qubits  : GExpr := .lit 0
   cwidth  : GExpr := .lit 0
+  /-- ★ PHASE L0: the file's `gadget` blocks.  Before `PPMSymN` gained `call` this field could not
+  have existed -- a gadget had nowhere to be called FROM. -/
+  gadgets : List PPMGadget := []
   /-- The program itself. -/
   prog    : Body := .nop
   /-- The `spec` block's `requires` line, if present (QParamSpecPPM owns its meaning). -/

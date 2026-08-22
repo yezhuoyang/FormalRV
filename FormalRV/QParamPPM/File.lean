@@ -76,7 +76,30 @@ partial def parseStmt (ln ind : Nat) (l : String) (rest : Lines) :
     let (body, rest') ← parseBlock ind rest
     if body.isEmpty then .error s!"line {ln}: `@ shift` has an empty body"
     else return (.embed off (seqAll body), rest')
+  else if l.endsWith ")" && l.any (· == '(') then
+    -- ★ A GADGET CALL: `name(a, b) @ id()` or bare `name(a, b)`.
+    match l.splitOn "@" with
+    | [callPart, mapPart] =>
+        let m := mapPart.trim
+        let mp : MapExpr :=
+          if m.startsWith "shift(" then
+            match parseExpr ((m.drop 6).toString.dropRight 1) with
+            | .ok e => .gen (.add e (.var idxVar))
+            | .error _ => MapExpr.idM
+          else MapExpr.idM
+        parseCall ln callPart mp
+    | [callPart] => parseCall ln callPart MapExpr.idM
+    | _ => .error s!"line {ln}: expected `name(args)` or `name(args) @ map`"
   else .error s!"line {ln}: unknown statement `{l}`"
+
+/-- `name(a, b)` → a `PPMSymN.call`. -/
+partial def parseCall (ln : Nat) (s : String) (m : MapExpr) : Except String (Body × Lines) := do
+  match s.trim.splitOn "(" with
+  | [nm, argsS] =>
+      let args := ((argsS.dropRight 1).splitOn ",").map String.trim
+      let es ← (args.filter (fun a => !a.isEmpty)).mapM parseExpr
+      return (.call nm.trim es m, [])
+  | _ => .error s!"line {ln}: expected `name(args)`"
 
 /-- Every line strictly deeper than `ind`, as a list of statements. -/
 partial def parseBlock (ind : Nat) : Lines → Except String (List Body × Lines)
@@ -123,6 +146,17 @@ def parseFile (src : String) : Except String QppmFile := do
       -- ⚠ advance past the program BODY only, not to end-of-file: a `spec` block follows it, and
       -- jumping to `arr.size` silently dropped every spec in the corpus.
       i := arr.size - after.length
+    else if l.startsWith "gadget " && l.endsWith ":" then
+      let hdr := ((l.drop 7).toString.trim).dropRight 1
+      match hdr.splitOn "(" with
+      | [nm, ps] =>
+          let params := (((ps.dropRight 1).splitOn ",").map String.trim).filter (fun x => !x.isEmpty)
+          let after := (ls.drop (i + 1)).dropWhile (fun (_, j, _) => j > ind)
+          let (body, _) ← parseBlock ind (ls.drop (i + 1))
+          if body.isEmpty then .error s!"line {ln}: `gadget` has an empty body"
+          out := { out with gadgets := out.gadgets ++ [⟨nm.trim, params, seqAll body⟩] }
+          i := arr.size - after.length
+      | _ => .error s!"line {ln}: expected `gadget name(params):`"
     else if l.startsWith "spec " && l.endsWith ":" then
       -- ★ The spec block is captured as TEXT here and interpreted by QParamSpecPPM.  The program
       -- reader must not know what a `resource` key MEANS -- that is the spec language's job, and
