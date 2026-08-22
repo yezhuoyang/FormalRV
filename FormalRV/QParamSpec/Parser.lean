@@ -1459,9 +1459,23 @@ private def parseDefineDecl (defs : List DefineDecl) (allNames : List String) (t
       throw s!"`define {name}`: the body reads neither as a proposition nor as arithmetic.\n\
                as a proposition: {ep}\n               as arithmetic:    {ee}"
 
+/-- ★★ **THE NAMES A `∀`/`∃` PREFIX LINE BINDS.**  A spec block may open with its binders on
+their own line — `∀ i < P + 1 . ∀ y < 2^m . ∀ x0 < 2^D .` — and that prefix scopes over the whole
+triple, `requires` included.  The line is skipped as a spec line (`specLinesNotYet`), so without
+this its names were simply LOST and the precondition read them as free, i.e. as `0`.
+
+Each fragment is the text after a `∀`/`∃`, and the name runs up to the bound (`<`) or, for an
+unbounded amplitude binder like `∀α .`, up to the separating `.`. -/
+private def prefixBinders (t : String) : List String :=
+  let frags := (t.splitOn "∀").flatMap (fun u => u.splitOn "∃")
+  frags.filterMap (fun frag =>
+    let nm := (String.mk (frag.trim.toList.takeWhile (fun c => c != '<' && c != '.'))).trim
+    if nm.isEmpty then none else some nm)
+
 /-- Read the body of one `spec <unit>:` block. -/
 private def parseSpecBlock (ctx : DefCtx) (unit : String) (ls : List String) : ExpM SpecDecl := do
   let mut req : Option SProp := none
+  let mut bnds : List String := []
   -- ⚠⚠ FOLD WRAPPED LINES FIRST.  The corpus wraps a `requires` across lines with a leading `∧`
   --   (`20_Grover`, `40_Lookup`, `50_Shor`).  `QParamParser.logicalLines` folds continuations for
   --   the SPEC reader; this reader had none, so `∧ 1 ≤ W` hit `unknown spec line`.
@@ -1487,13 +1501,16 @@ private def parseSpecBlock (ctx : DefCtx) (unit : String) (ls : List String) : E
       --   five columns (6/6 corpus files, 75/75 blocks) and `QParamMeaning` gives them meaning on
       --   the canonical rail, so refusing here instead stops the shipped `.prog` files from ever
       --   CARRYING them — the opposite of the intent.
-      | some _ => inSkipped := true
+      | some _ =>
+          -- ★ a `∀`/`∃` PREFIX still BINDS, even though this reader stores only `requires`.
+          if t.startsWith "∀" || t.startsWith "∃" then bnds := bnds ++ prefixBinders t
+          inSkipped := true
       | none   =>
           if inSkipped then pure ()
           else throw s!"spec `{unit}`: unknown spec line: {t}"
   match req with
   | none   => throw s!"spec `{unit}`: no `requires` line"
-  | some r => return { unit := unit, requires := r }
+  | some r => return { unit := unit, requires := r, binders := bnds }
 
 /-- Parse a whole `.prog` file. -/
 partial def parseFile (src : String) : Except String ProgFile := do
@@ -2280,7 +2297,9 @@ def checkFile (f : ProgFile) : Except Err CheckReport := do
     --   and is what `qparmspec_def` binds.  Without this, `parseChecked` refused EVERY program file
     --   whose precondition calls a `define` — `40_Lookup` and `50_Shor` both, and a one-`define`
     --   file reproduces it.  A genuinely unbound name is still refused, because it is not `#define`.
-    match (s.requires.freeVars (dimVar :: f.params ++ formals)).filter (· != defineErrVar) with
+    -- ★ THE BLOCK'S OWN PREFIX BINDERS ARE IN SCOPE, exactly as `00_GRAMMAR.md` §4's binder
+    --   table says: a quantifier binds over the block it heads.
+    match (s.requires.freeVars (dimVar :: f.params ++ formals ++ s.binders)).filter (· != defineErrVar) with
     | n :: _ => throw (.specFreeName s.unit n)
     | []     => pure ()
     -- ★ AN ARRAY READ IS ADMITTED EXACTLY WHEN THE FILE DECLARES THE ARRAY.  A declared name is
