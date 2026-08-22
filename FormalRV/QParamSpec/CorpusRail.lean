@@ -336,4 +336,87 @@ theorem foldl_setAt_eq :
         simp [setAt]
         exact hall p (by simp) hp
 
+/-! ## §7 ★★★★★★ THE INTEGER MODEL IS THE BIT MODEL — `flip` IS XOR
+
+⚠⚠ `30_MeasAdder.prog` specifies its gadgets by an INTEGER-level model of what the gates do:
+
+```
+define flip(x, k)       = if bit(x, k) = 1 then x - 2^k else x + 2^k
+define xorInto(x, k, v) = if v = 1 then flip(x, k) else x
+define cxV(u, w, x)     = xorInto(x, w, bit(x, u))          -- CX u → w, on the integer x
+define vFirst(x)        = cxV(2, 4, cxV(2, 3, ccxV(0, 1, 2, x)))
+```
+
+`vFirst` IS the body of `gidneyFirst` (`CCX(0,1,2); CX(2,3); CX(2,4)`), written arithmetically.  So
+every MeasAdder row reduces to ONE bridge: the corpus's ARITHMETIC flip is the semantics' BITWISE
+flip.  Without it a `basisOf` computation and a `define` value cannot be compared at all.
+
+★ The `false` branch is the real content — adding `2^k` when bit `k` is clear cannot carry past it,
+which needs the low `k+1` bits to be below `2^k` (`lowpart_lt`).  `Nat.testBit_two_pow_add_eq` and
+`_gt` cover `j = k` and `j < k`; `j > k` is the case Mathlib does not have and is proved here by
+splitting `x` at `2^(k+1)`.
+★ The `true` branch then costs nothing: set `y := x ^^^ 2^k`, whose bit `k` is clear, and the
+`false` branch gives `y + 2^k = x` — so `x - 2^k = y` is plain arithmetic, with no `2^k ≤ x` side
+condition to discharge. -/
+
+/-- with bit `k` clear, the low `k+1` bits of `x` are already below `2^k`. -/
+theorem lowpart_lt (x k : Nat) (h : Nat.testBit x k = false) : x % 2^(k+1) < 2^k := by
+  have hk : (0:Nat) < 2^k := Nat.two_pow_pos k
+  have hbit : x / 2^k % 2 = 0 := by
+    rw [Nat.testBit_eq_decide_div_mod_eq] at h
+    have := of_decide_eq_false h
+    omega
+  have hdiv : x % 2^(k+1) / 2^k = 0 := by
+    have : x % (2^k * 2) / 2^k = x / 2^k % 2 := Nat.mod_mul_right_div_self x (2^k) 2
+    rw [pow_succ]
+    rw [this, hbit]
+  exact (Nat.div_eq_zero_iff_lt hk).mp hdiv
+
+/-- ★★★★ bit `k` clear ⟹ adding `2^k` is XOR: no carry can escape bit `k`. -/
+theorem add_two_pow_eq_xor (x k : Nat) (h : Nat.testBit x k = false) :
+    x + 2^k = x ^^^ 2^k := by
+  have hpow : (2:Nat)^(k+1) = 2 * 2^k := by rw [pow_succ]; ring
+  have hlo : x % 2^(k+1) < 2^k := lowpart_lt x k h
+  have hb1 : x % 2^(k+1) < 2^(k+1) := Nat.mod_lt _ (Nat.two_pow_pos _)
+  have hb2 : x % 2^(k+1) + 2^k < 2^(k+1) := by omega
+  have e1 : 2^(k+1) * (x / 2^(k+1)) + x % 2^(k+1) = x := Nat.div_add_mod x (2^(k+1))
+  have e2 : x + 2^k = 2^(k+1) * (x / 2^(k+1)) + (x % 2^(k+1) + 2^k) := by omega
+  apply Nat.eq_of_testBit_eq
+  intro j
+  rw [Nat.testBit_xor, Nat.testBit_two_pow]
+  rcases lt_trichotomy j k with hj | rfl | hj
+  · rw [Nat.add_comm, Nat.testBit_two_pow_add_gt hj]
+    have : ¬ (k = j) := by omega
+    simp [this]
+  · rw [Nat.add_comm, Nat.testBit_two_pow_add_eq, h]
+    simp
+  · have key : (x + 2^k).testBit j = x.testBit j := by
+      rw [e2, Nat.testBit_two_pow_mul_add _ hb2, if_neg (by omega)]
+      conv_rhs => rw [← e1]
+      rw [Nat.testBit_two_pow_mul_add _ hb1, if_neg (by omega)]
+    rw [key]
+    have : ¬ (k = j) := by omega
+    simp [this]
+
+/-- ★★★★★★ **`flip` IS XOR — both branches.**  The corpus writes a bit-flip as ARITHMETIC
+    (`if bit(x,k)=1 then x - 2^k else x + 2^k`); every MeasAdder row needs it as `x ^^^ 2^k`.
+    ★ The `true` branch needs no separate `2^k ≤ x` argument: set `y := x ^^^ 2^k`, note its bit `k`
+    is clear, and the `false` branch gives `y + 2^k = x` — from which `x - 2^k = y` is arithmetic. -/
+theorem flip_eq_xor (x k : Nat) :
+    (if Nat.testBit x k then x - 2^k else x + 2^k) = x ^^^ 2^k := by
+  cases h : Nat.testBit x k
+  · simp only [Bool.false_eq_true, if_false]
+    exact add_two_pow_eq_xor x k h
+  · simp only [if_true]
+    have hyk : Nat.testBit (x ^^^ 2^k) k = false := by
+      rw [Nat.testBit_xor, Nat.testBit_two_pow, h]; simp
+    have hx : (x ^^^ 2^k) + 2^k = x := by
+      rw [add_two_pow_eq_xor _ k hyk, Nat.xor_assoc, Nat.xor_self, Nat.xor_zero]
+    omega
+
+/-- …and therefore a flip changes exactly the one bit. -/
+theorem testBit_flip (x k j : Nat) :
+    Nat.testBit (x ^^^ 2^k) j = (Nat.testBit x j ^^ decide (k = j)) := by
+  rw [Nat.testBit_xor, Nat.testBit_two_pow]
+
 end FormalRV.QParamSpec.CorpusRail
