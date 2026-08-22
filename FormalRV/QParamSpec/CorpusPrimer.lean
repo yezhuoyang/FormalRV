@@ -332,5 +332,112 @@ theorem deferMz_correct (de : DefEnv) (fuel : Nat) (c : Ctx) (dim A W : Nat)
         simp [Matrix.mul_assoc]
     _ = f_to_vec dim f2 * (f_to_vec dim f2)ᴴ := by rw [p1, p0]
 
+/-! ## §7 ★★★★ THE THIRD ROW — the core lemma pays for itself
+
+`qubitSwap` is `CX(a,b); CX(b,a); CX(a,b)`.  It needed NO new semantics: three applications of
+`c_eval_cx_basis` and one Bool identity.  That is the point of having factored it.
+
+⚠ The corpus nests `;` to the RIGHT — `seq A (seq B C)`, not `seq (seq A B) C`.  The left-nested
+pin was refused by `rfl`, which is the parser telling the truth about its own output. -/
+
+qparmspec_def qubitSwapReq from "FormalRV/QParamSpec/QParam/01_primer.prog" for "qubitSwap"
+
+theorem qubitSwap_binders :
+    qubitSwapReq.binders = [("u", some (.lit 2)), ("v", some (.lit 2))] := rfl
+theorem qubitSwap_assumes : qubitSwapReq.assumes
+    = some { ket := .w (.tensor (.ketE (.var "u") (.one .q (.var "a")))
+                                (.ketE (.var "v") (.one .q (.var "b")))) } := rfl
+theorem qubitSwap_ensures : qubitSwapReq.ensures
+    = some { ket := .w (.tensor (.ketE (.var "v") (.one .q (.var "a")))
+                                (.ketE (.var "u") (.one .q (.var "b")))) } := rfl
+
+theorem qubitSwap_lower (dim A B off : Nat) :
+    (FormalRV.QParam.elabAt primerGadgets [] 8 [("a",A),("b",B)]
+        (Circ.call "qubitSwap" [GExpr.var "a", GExpr.var "b"] MapExpr.idM)).toBaseCom
+          [] dim [("a",A),("b",B)] off
+      = some (Com.useq (Com.embedU (BaseUCom.CNOT (off+A) (off+B)))
+                (Com.useq (Com.embedU (BaseUCom.CNOT (off+B) (off+A)))
+                          (Com.embedU (BaseUCom.CNOT (off+A) (off+B))))) := rfl
+
+open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Framework.BaseCom Matrix FormalRV.BQAlgo in
+/-- ★★★★★ **`qubitSwap` REALLY SWAPS** — `|u⟩_q[a] ⊗ |v⟩_q[b]` becomes `|v⟩_q[a] ⊗ |u⟩_q[b]`.
+
+★ Three CNOTs, three applications of `c_eval_cx_basis` — the core lemma written for `deferMz` pays
+for itself here with no new matrix algebra at all.  What is left after the three rewrites is one
+BOOLEAN identity, `a ⊕ (b ⊕ a) = b`: the middle wire's contribution cancels.  `simp` does not
+normalise it, so it is closed by a two-way case split, which is total on `Bool`. -/
+theorem qubitSwap_correct (de : DefEnv) (fuel : Nat) (c : Ctx) (dim A B : Nat)
+    (hA : ∀ z1 z2 : ℂ, toN (SExpr.evalF de fuel
+            ((c.withVar "u" z1).withVar "v" z2) (SExpr.var "a")) = A)
+    (hB : ∀ z1 z2 : ℂ, toN (SExpr.evalF de fuel
+            ((c.withVar "u" z1).withVar "v" z2) (SExpr.var "b")) = B)
+    (hAd : A < dim) (hBd : B < dim) (hne : A ≠ B) :
+    specTriple qubitSwapReq de fuel c dim
+      (Com.useq (Com.embedU (BaseUCom.CNOT A B))
+        (Com.useq (Com.embedU (BaseUCom.CNOT B A))
+                  (Com.embedU (BaseUCom.CNOT A B)))) := by
+  unfold specTriple
+  rw [qubitSwap_binders]
+  intro ju hju jv hjv
+  show (match qubitSwapReq.assumes, qubitSwapReq.ensures with
+        | some pre, some post => _
+        | _, _ => False)
+  rw [qubitSwap_assumes, qubitSwap_ensures]
+  simp only [Assertion.asWriter, underBinders, Assertion.toVec]
+  rw [toVec_of_isBasis _ _ _ _ _ (by rfl)]
+  set cc := (c.withVar "u" (ju : ℂ)).withVar "v" (jv : ℂ) with hcc
+  have rt : ∀ n : Nat, toN ((n : ℂ)) = n := by intro n; simp [toN, toI]
+  have hu : toN (SExpr.evalF de fuel cc (SExpr.var "u")) = ju := by
+    simp only [SExpr.evalF, hcc]; simp [Ctx.withVar, Ctx.lookupVar, rt]
+  have hv : toN (SExpr.evalF de fuel cc (SExpr.var "v")) = jv := by
+    simp only [SExpr.evalF, hcc]; simp [Ctx.withVar, Ctx.lookupVar, rt]
+  have hwa : Band.wires de fuel cc (Band.one Space.q (SExpr.var "a")) = [A] := by
+    simp [Band.wires, hcc, hA]
+  have hwb : Band.wires de fuel cc (Band.one Space.q (SExpr.var "b")) = [B] := by
+    simp [Band.wires, hcc, hB]
+  have hgdef : basisOf de fuel cc
+      ((Writer.ketE (SExpr.var "u") (Band.one Space.q (SExpr.var "a"))).tensor
+        (Writer.ketE (SExpr.var "v") (Band.one Space.q (SExpr.var "b")))) (fun _ => false)
+      = setAt (setAt (fun _ => false) A (Nat.testBit ju 0)) B (Nat.testBit jv 0) := by
+    simp [basisOf, writeBits, hwa, hwb, hu, hv, List.zipIdx]
+  rw [hgdef]
+  set g := setAt (setAt (fun _ => false) A (Nat.testBit ju 0)) B (Nat.testBit jv 0) with hg
+  have hgA : g A = Nat.testBit ju 0 := by simp [hg, setAt, hne]
+  have hgB : g B = Nat.testBit jv 0 := by simp [hg, setAt]
+  show satisfiesWriter de fuel cc dim _
+      (c_eval (Com.embedU (BaseUCom.CNOT A B))
+        (c_eval (Com.embedU (BaseUCom.CNOT B A))
+          (c_eval (Com.embedU (BaseUCom.CNOT A B)) _)))
+  rw [c_eval_cx_basis dim A B hAd hBd hne g]
+  set f1 := update g B (xor (g B) (g A)) with hf1
+  rw [c_eval_cx_basis dim B A hBd hAd (Ne.symm hne) f1]
+  set f2 := update f1 A (xor (f1 A) (f1 B)) with hf2
+  rw [c_eval_cx_basis dim A B hAd hBd hne f2]
+  set f3 := update f2 B (xor (f2 B) (f2 A)) with hf3
+  have hf3A : f3 A = Nat.testBit jv 0 := by
+    simp only [hf3, hf2, hf1, update]
+    simp [hne, Ne.symm hne, hgA, hgB]
+    -- `a ⊕ (b ⊕ a) = b`: the swap's middle wire cancels.  Bool, so case-split and `rfl`.
+    generalize decide (ju % 2 = 1) = x
+    generalize decide (jv % 2 = 1) = y
+    cases x <;> cases y <;> rfl
+  have hf3B : f3 B = Nat.testBit ju 0 := by
+    simp only [hf3, hf2, hf1, update]
+    simp [hne, Ne.symm hne, hgA, hgB]
+  refine satisfiesWriter_of_support _ _ _ _ _ _ (outer_conjTranspose _) ?_
+  show Writer.proj de fuel cc dim _ * _ = _
+  rw [writer_tensor_is_mul, writer_ketE_is_padBand, writer_ketE_is_padBand, hwa, hwb]
+  simp only [padBand, List.zipIdx, List.foldl, one_mul]
+  rw [show Nat.testBit (toN (SExpr.evalF de fuel cc (SExpr.var "v"))) 0 = f3 A from by rw [hv, hf3A],
+      show Nat.testBit (toN (SExpr.evalF de fuel cc (SExpr.var "u"))) 0 = f3 B from by rw [hu, hf3B]]
+  have p0 : BaseUCom.proj A dim (f3 A) * f_to_vec dim f3 = f_to_vec dim f3 :=
+    f_to_vec_proj_eq dim A hAd _ f3 rfl
+  have p1 : BaseUCom.proj B dim (f3 B) * f_to_vec dim f3 = f_to_vec dim f3 :=
+    f_to_vec_proj_eq dim B hBd _ f3 rfl
+  calc (BaseUCom.proj A dim (f3 A) * BaseUCom.proj B dim (f3 B)) * (f_to_vec dim f3 * (f_to_vec dim f3)ᴴ)
+      = BaseUCom.proj A dim (f3 A) * (BaseUCom.proj B dim (f3 B) * f_to_vec dim f3) * (f_to_vec dim f3)ᴴ := by
+        simp [Matrix.mul_assoc]
+    _ = f_to_vec dim f3 * (f_to_vec dim f3)ᴴ := by rw [p1, p0]
+
 
 end FormalRV.QParamSpec.CorpusPrimer
