@@ -165,6 +165,14 @@ inductive PPMSymN where
   | forRange     (loopVar : String) (lo hi : GExpr) (body : PPMSymN)
   | forRangeH    (loopVar : String) (lo hi : GExpr) (body : PPMSymN)
   | forRangeDown (loopVar : String) (hi : GExpr) (body : PPMSymN)
+  /-- **A PAULI-PRODUCT MEASUREMENT** — `measure Z[a]Z[b] -> c[e]`.  ⚠ ADDED 2026-08-22 for
+  QParamPPM.  `meas` above measures ONE wire in Z, which is what `Circ.measure` compiles to; a
+  product is what lattice surgery actually performs and what `PPMStmt.measure` has always taken.
+  Without it the parametric layer could not express its own ground layer's principal leaf. -/
+  | measP (P : List (PKind × GExpr)) (dst : GExpr)
+  /-- **A PAULI-FRAME UPDATE** — `frame X[q]`.  ⚠ ADDED 2026-08-22.  Classical bookkeeping, ZERO
+  physical operations, and `PPMStmt.frame`'s parametric counterpart. -/
+  | frameP (P : List (PKind × GExpr))
   deriving Repr, DecidableEq
 
 /-- Right-nested sequencing of a list of blocks. -/
@@ -238,6 +246,11 @@ inductive Event where
   | meas (q c : Nat)
   /-- Run the block, gated on the source program's classical bit `c`. -/
   | cond (c : Nat) (body : List Event)
+  /-- Measure a Pauli PRODUCT into the source program's classical bit `c`.  ⚠ ADDED 2026-08-22:
+  `meas` above is single-wire Z, so a product had no elaborated form. -/
+  | measP (P : PauliProduct) (c : Nat)
+  /-- A Pauli-frame update.  ⚠ ADDED 2026-08-22. -/
+  | frameP (P : PauliProduct)
   deriving Repr
 
 /-- **STAGE ONE.**  Instantiate parameters; keep the block structure.  Mirrors `PPMSym.rots`
@@ -247,6 +260,12 @@ def PPMSymN.events (env : VarEnv) (aenv : ArrEnv) (off : Nat) : PPMSymN → List
   | .gate g      => (gateRots (g.eval env aenv off)).map (fun r => .rot (ofRot r))
   | .rot r       => [.rot (r.eval env aenv off)]
   | .meas q c    => [.meas (off + q.eval env aenv) (c.eval env aenv)]
+  -- ★ Every factor's wire is offset by `off`, exactly as the single-wire arm does — the placement
+  -- discipline must not differ between the one-factor and many-factor forms.
+  | .measP P dst => [.measP ((P.map (fun f => (⟨off + f.2.eval env aenv, f.1⟩ : PFactor))).mergeSort
+                              (fun a b => a.qubit ≤ b.qubit)) (dst.eval env aenv)]
+  | .frameP P    => [.frameP ((P.map (fun f => (⟨off + f.2.eval env aenv, f.1⟩ : PFactor))).mergeSort
+                              (fun a b => a.qubit ≤ b.qubit))]
   | .cond c b    => [.cond (c.eval env aenv) (PPMSymN.events env aenv off b)]
   | .app p q     => PPMSymN.events env aenv off p ++ PPMSymN.events env aenv off q
   | .embed o b   => PPMSymN.events env aenv (off + o.eval env aenv) b
@@ -319,6 +338,15 @@ partial def alloc (flag : Nat) (st : Alloc) : List Event → PPMProg × Alloc
       let st' := { st with slot := st.slot + 1, cmap := (c, st.slot) :: st.cmap }
       let (rest, st'') := alloc flag st' es
       (blk ++ rest, st'')
+  | .measP P c :: es =>
+      let blk := [PPMStmt.measure st.slot P]
+      let st' := { st with slot := st.slot + 1, cmap := (c, st.slot) :: st.cmap }
+      let (rest, st'') := alloc flag st' es
+      (blk ++ rest, st'')
+  | .frameP P :: es =>
+      -- a frame update binds NO slot: it is classical bookkeeping with zero physical operations.
+      let (rest, st') := alloc flag st es
+      (PPMStmt.frame P :: rest, st')
   | .cond c body :: es =>
       -- the selector: the PPM slot the source bit `c` was most recently bound to.  An UNBOUND
       -- source bit means the program conditions on something it never measured; the block is
@@ -337,7 +365,7 @@ partial def alloc (flag : Nat) (st : Alloc) : List Event → PPMProg × Alloc
 omission.  ⚠ Pair every use of `lower` with `#guard lowerRefusals … = 0`. -/
 partial def refusals : List Event → Nat
   | [] => 0
-  | .rot _ :: es | .meas _ _ :: es => refusals es
+  | .rot _ :: es | .meas _ _ :: es | .measP _ _ :: es | .frameP _ :: es => refusals es
   | .cond _ body :: es =>
       -- inside a `cond`, a nested `cond`'s own body is gated twice; `condStmt` handles the outer
       -- gate only, so a nested block whose statements are already `measureSel2` is the refused case.
@@ -391,6 +419,13 @@ is classical memory, it is not a patch, and `PPMStmt.wfAt` forces `dst` to be th
 partial def allocPool (flag poolBase poolSize : Nat) (cur : Nat) (st : Alloc) :
     List Event → PPMProg × Alloc × Nat
   | [] => ([], st, cur)
+  | .measP P c :: es =>
+      let st' := { st with slot := st.slot + 1, cmap := (c, st.slot) :: st.cmap }
+      let (rest, st'', cur') := allocPool flag poolBase poolSize cur st' es
+      (PPMStmt.measure st.slot P :: rest, st'', cur')
+  | .frameP P :: es =>
+      let (rest, st', cur') := allocPool flag poolBase poolSize cur st es
+      (PPMStmt.frame P :: rest, st', cur')
   | .rot r :: es =>
       let (a, cur') := poolTake poolBase poolSize cur (rotAncN r)
       let blk := lowerRotN a st.slot r
@@ -474,6 +509,8 @@ partial def census : List Event → Census
   | [] => default
   | .rot r :: es => (rotCensus r).add (census es)
   | .meas _ _ :: es => (Census.mk 0 0 0 0 0 1 0).add (census es)
+  | .measP _ _ :: es => (Census.mk 0 0 0 0 0 1 0).add (census es)
+  | .frameP _ :: es => census es
   | .cond _ b :: es => (Census.mk 0 0 0 0 0 0 1).add ((census b).add (census es))
 
 /-! ## §7. NUMERIC VALIDATION — before any claim.
