@@ -60,15 +60,10 @@ open FormalRV.QParamSpec.CorpusRail
 
 
 
--- ⚠⚠ **NO `prog_env` YET — `parseChecked` REFUSES THIS FILE**, and the refusal is REAL:
---   "`measAdder`: record origin c[0] is not in this unit's own record band, which starts at `3·n`".
---   The program hands its callee `gidneyAddMeasured(n, 0)`, i.e. record base 0, which is what the
---   SEMANTICS wants — `Ctx.rbase` is the declared `q:` width and `c[j]` is wire `rbase + j`, so
---   records are 0-BASED (`records-are-zero-based-and-private-per-gadget`). The CHECKER instead
---   demands the origin be based at `3*n`. One of the two is wrong and it changes what a shipped
---   program MEANS, so it is not being changed unilaterally.
---   ★ The SPEC half parses fine, so the blocks below are real and pinned.
-
+-- ★★★★★ UNBLOCKED 2026-08-22 by `bea24fc0` (`Circ.rebaseRecArgs`): a program-level record-base
+-- ARGUMENT is a SURFACE offset, and the elaborator adds the caller's surface base.  The checker had
+-- implemented the legacy absolute reading and refused this file; `parseChecked` is now 6/6.
+prog_env maGadgets from "FormalRV/QParamSpec/QParam/30_MeasAdder.prog"
 qparmspec_defs maDefs from "FormalRV/QParamSpec/QParam/30_MeasAdder.prog"
 
 
@@ -116,6 +111,7 @@ cheapest facts that go RED if a block is renamed or deleted in the `.prog`. -/
 
 
 
+theorem maGadgets_count : maGadgets.length = 12 := rfl
 theorem maDefs_nonempty : maDefs ≠ [] := by decide
 
 

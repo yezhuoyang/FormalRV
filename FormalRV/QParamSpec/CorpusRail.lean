@@ -284,4 +284,56 @@ theorem c_eval_loop_basis {dim : Nat} (cell : Nat → BaseCom dim) (act : Nat �
       = pureOf dim (L.foldl (fun g k => act k g) f) :=
   c_eval_foldl_basis cell act hcell L Com.cskip f f rfl
 
+/-! ## §6 READING A VALUE OUT OF A BAND WRITE
+
+⚠ Every row so far used SINGLE-wire bands (`.one`).  Every remaining row uses RANGES — `q[0, 3*n)`,
+`q[base+2, base+2*bits+1 : 2)` — so `basisOf` becomes a `writeBits` over a list and a proof must be
+able to READ a wire out of it.  Nothing in the tree could.
+
+★ The agreement formulation avoids `Nodup` entirely: if every write to `w` agrees on `b`, the result
+at `w` is `b`, whatever the order.  That is strictly weaker than requiring distinct wires and it is
+what the corpus's strided bands actually satisfy. -/
+
+/-- a wire NO write in the list touches keeps its old value. -/
+theorem foldl_setAt_notMem :
+    ∀ (ps : List (Nat × Bool)) (f : BasisFn) (w : Nat),
+      (∀ q ∈ ps, q.1 ≠ w) →
+      (ps.foldl (fun g p => setAt g p.1 p.2) f) w = f w := by
+  intro ps
+  induction ps with
+  | nil => intro f w _; rfl
+  | cons p ps ih =>
+      intro f w h
+      show (ps.foldl _ (setAt f p.1 p.2)) w = f w
+      rw [ih (setAt f p.1 p.2) w (fun q hq => h q (List.mem_cons_of_mem _ hq))]
+      have hne : w ≠ p.1 := fun hh => (h p (by simp)) hh.symm
+      simp [setAt, hne]
+
+/-- ★★★★★ **READING A VALUE OUT OF A BAND WRITE.**  If every write to `w` agrees on `b`, the
+    result at `w` is `b` — no `Nodup`, no ordering argument, because agreement is what matters. -/
+theorem foldl_setAt_eq :
+    ∀ (ps : List (Nat × Bool)) (f : BasisFn) (w : Nat) (b : Bool),
+      (∃ q ∈ ps, q.1 = w) → (∀ q ∈ ps, q.1 = w → q.2 = b) →
+      (ps.foldl (fun g p => setAt g p.1 p.2) f) w = b := by
+  intro ps
+  induction ps with
+  | nil => intro _ _ _ hex _; obtain ⟨q, hq, _⟩ := hex; cases hq
+  | cons p ps ih =>
+      intro f w b hex hall
+      by_cases hlater : ∃ q ∈ ps, q.1 = w
+      · exact ih (setAt f p.1 p.2) w b hlater
+          (fun q hq hqw => hall q (List.mem_cons_of_mem _ hq) hqw)
+      · -- nothing later writes `w`, so `p` must be the write, and it agrees
+        push_neg at hlater
+        have hp : p.1 = w := by
+          obtain ⟨q, hq, hqw⟩ := hex
+          rcases List.mem_cons.mp hq with rfl | hq'
+          · exact hqw
+          · exact absurd hqw (hlater q hq')
+        show (ps.foldl _ (setAt f p.1 p.2)) w = b
+        rw [foldl_setAt_notMem ps _ w (fun q hq => hlater q hq)]
+        rw [hp]
+        simp [setAt]
+        exact hall p (by simp) hp
+
 end FormalRV.QParamSpec.CorpusRail
