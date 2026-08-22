@@ -80,40 +80,48 @@ def isBasisWriter : Writer → Bool
   | .ketPlus _    => false
   | .ketMinus _   => false
 
+/-- ★★★★★ **THE ASSIGNMENT A BASIS WRITER WRITES.**  The `∃ g` of the two lemmas below, NAMED.
+
+⚠ An existential witness is not usable in a proof about a SPECIFIC state: to connect a parsed
+`assumes` to `Gate.applyNat`'s `update f t (xor (f t) (f c))` a lane must know WHICH assignment, not
+merely that one exists.  This is that assignment, and it mirrors `Writer.denote`'s basis arms
+exactly — `tensor` threads left-to-right, which is the order `denote`'s `flatMap` composes in. -/
+noncomputable def basisOf (de : DefEnv) (fuel : Nat) (c : Ctx) : Writer → BasisFn → BasisFn
+  | .ketE e b,     f => writeBits (b.wires de fuel c) (toN (SExpr.evalF de fuel c e)) f
+  | .ketConst bit b, f => (b.wires de fuel c).foldl (fun g w => setAt g w bit) f
+  | .tensor l r,   f => basisOf de fuel c r (basisOf de fuel c l f)
+  | .ketPlus _,    f => f
+  | .ketMinus _,   f => f
+
 /-- ★★★★★ **A BASIS WRITER DENOTES A SINGLETON.**  Induction on the writer; `tensor` multiplies the
     two amplitudes, and `1 * 1 = 1`. -/
 theorem denote_singleton_of_isBasis (de : DefEnv) (fuel : Nat) (c : Ctx) :
     ∀ (w : Writer), isBasisWriter w = true → ∀ f : BasisFn,
-      ∃ g : BasisFn, Writer.denote de fuel c w f = [((1 : ℂ), g)] := by
+      Writer.denote de fuel c w f = [((1 : ℂ), basisOf de fuel c w f)] := by
   intro w
   induction w with
-  | ketE e b     => intro _ f; exact ⟨_, rfl⟩
-  | ketConst b b'=> intro _ f; exact ⟨_, rfl⟩
+  | ketE e b     => intro _ f; rfl
+  | ketConst b b'=> intro _ f; rfl
   | ketPlus b    => intro h _; simp [isBasisWriter] at h
   | ketMinus b   => intro h _; simp [isBasisWriter] at h
   | tensor l r ihl ihr =>
       intro h f
       simp only [isBasisWriter, Bool.and_eq_true] at h
       obtain ⟨hl, hr⟩ := h
-      obtain ⟨g1, e1⟩ := ihl hl f
-      obtain ⟨g2, e2⟩ := ihr hr g1
-      refine ⟨g2, ?_⟩
       show (Writer.denote de fuel c l f).flatMap
              (fun p => (Writer.denote de fuel c r p.2).map (fun q => (p.1 * q.1, q.2))) = _
-      rw [e1]
-      simp [e2]
+      rw [ihl hl f]
+      simp [ihr hr (basisOf de fuel c l f), basisOf]
 
 /-- ★★★★★★ **…SO ITS `toVec` IS A SINGLE `f_to_vec`.**  The scalar is `1`, so nothing is left to
     normalise — this is what turns a state obligation into a statement about a BASIS ASSIGNMENT,
     which the gate lemmas (`Gate.applyNat_CX`, `uc_eval_toUCom_acts_on_basis`) already speak. -/
 theorem toVec_of_isBasis (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
     (w : Writer) (h : isBasisWriter w = true) :
-    ∃ g : BasisFn, Ket.toVec de fuel c dim (.w w) = f_to_vec dim g := by
-  obtain ⟨g, hg⟩ := denote_singleton_of_isBasis de fuel c w h (fun _ => false)
-  refine ⟨g, ?_⟩
+    Ket.toVec de fuel c dim (.w w) = f_to_vec dim (basisOf de fuel c w (fun _ => false)) := by
   show ((Writer.denote de fuel c w (fun _ => false)).map
           (fun p => p.1 • f_to_vec dim p.2)).sum = _
-  rw [hg]
+  rw [denote_singleton_of_isBasis de fuel c w h (fun _ => false)]
   simp
 
 /-! ## §1b ★★★★ A WRITER DENOTES A **PROJECTOR** — the shape every existing proof already has
