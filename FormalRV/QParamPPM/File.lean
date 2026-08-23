@@ -262,13 +262,21 @@ partial def parseStmt (ln ind : Nat) (l : String) (rest : Lines) :
             | .ok e => .gen (.add e (.var idxVar))
             | .error _ => MapExpr.idM
           else MapExpr.idM
-        parseCall ln callPart mp
-    | [callPart] => parseCall ln callPart MapExpr.idM
+        parseCall ln callPart mp rest
+    | [callPart] => parseCall ln callPart MapExpr.idM rest
     | _ => .error s!"line {ln}: expected `name(args)` or `name(args) @ map`"
   else .error s!"line {ln}: unknown statement `{l}`"
 
-/-- `name(a, b)` → a `PPMSymN.call`. -/
-partial def parseCall (ln : Nat) (s : String) (m : MapExpr) : Except String (Body × Lines) := do
+/-- `name(a, b)` → a `PPMSymN.call`.
+
+⚠⚠ **THE REMAINING LINES MUST COME BACK OUT.**  This returned `[]` — discarding every line after
+the call in the same block — so a gadget call TRUNCATED its own block.  `parseBlock` then saw no
+more input and stopped, and the statements that followed the call simply did not exist in the
+parse.  All fourteen artifacts lost lines to this (`70_Gidney2025` 1158 → 1000), and the emitter's
+gate could not see it: the dropped statements were INSIDE gadget bodies, so `gadgets.length` was
+still exactly right.  The round-trip check is what makes this class visible. -/
+partial def parseCall (ln : Nat) (s : String) (m : MapExpr) (follow : Lines) :
+    Except String (Body × Lines) := do
   -- ⚠ SPLIT ON THE **FIRST** `(` ONLY.  `splitOn "("` cuts at every one, so an argument that
   --   needs parentheses -- `(a + b)*c`, which `GExpr.pretty` emits whenever precedence demands --
   --   yielded THREE parts and the call was refused.  Found by the emitter parsing its own output.
@@ -277,7 +285,7 @@ partial def parseCall (ln : Nat) (s : String) (m : MapExpr) : Except String (Bod
       let argsS := String.intercalate "(" rest
       let args := ((argsS.dropRight 1).splitOn ",").map String.trim
       let es ← (args.filter (fun a => !a.isEmpty)).mapM parseExpr
-      return (.call nm.trim es m, [])
+      return (.call nm.trim es m, follow)
   | _ => .error s!"line {ln}: expected `name(args)`"
 
 /-- Every line strictly deeper than `ind`, as a list of statements. -/
@@ -308,6 +316,13 @@ def parseProgHeader (l : String) : Except String (GExpr × GExpr) := do
 /-- **THE PARSE.** -/
 def parseFile (src : String) : Except String QppmFile := do
   let ls := layout src
+  -- ⚠⚠ THE SPEC BLOCK IS TEXT, SO IT MUST BE KEPT AS **THE TEXT ON DISK**.  `layout` returns each
+  --   line TRIMMED (it exists to serve the block reader, which wants the indent as a number), and
+  --   the spec body was being stored from that — so every spec line came back with its indentation
+  --   gone and the printer, which emits those lines verbatim, wrote a file differing from the one
+  --   it read.  Reconstructing the indent from `indentOf` would not do either: that is
+  --   `spaces / 2`, which truncates, so an odd indent could not come back.  The raw line can.
+  let raw := (src.splitOn "\n").toArray
   let mut out : QppmFile := {}
   let mut i := 0
   let arr := ls.toArray
@@ -346,7 +361,9 @@ def parseFile (src : String) : Except String QppmFile := do
       --   `assumes`/`ensures`/`outcomes` a `.prog` spec has -- nor could it carry a second block
       --   at all: each one overwrote the file-level fields of the one before it.
       let unit := ((l.drop 5).toString.trim).dropRight 1
-      out := { out with specs := out.specs ++ [(unit.trim, body.map (fun (_, _, x) => x))] }
+      -- ★ keyed by `lineNo - 1`, since `layout` numbers from 1 and `raw` is 0-based.
+      let bodyText := body.map (fun (n, _, t) => if h : n - 1 < raw.size then raw[n - 1] else t)
+      out := { out with specs := out.specs ++ [(unit.trim, bodyText)] }
       for (_, _, sl) in body do
         if sl.startsWith "requires " then
           out := { out with requires? := some (sl.drop 9).toString.trim }

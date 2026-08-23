@@ -71,7 +71,12 @@ def specBlocksOf (src : String) : List (String × List String) := Id.run do
           inRes := !tl.endsWith "}"
         else if inRes then
           if tl.endsWith "}" then inRes := false
-        else if !tl.isEmpty then acc := acc ++ ["  " ++ tl]
+        -- ⚠⚠ A `#` COMMENT MUST NOT RIDE INTO THE ARTIFACT.  `Render.lean`'s directive is that a
+        --   `.qppm` carries no comments — it is read as a PROGRAM — and the reader enforces that
+        --   by STRIPPING `#` to end-of-line.  Ten commentary lines were being copied verbatim out
+        --   of `70_Gidney2025.prog`'s spec blocks, and the reader then deleted them: the one file
+        --   in the corpus that still would not round-trip after the reader was fixed.
+        else if !tl.isEmpty && !tl.startsWith "#" then acc := acc ++ ["  " ++ tl]
     else
       if let some u := cur then out := out ++ [(u, acc)]
       cur := none; acc := []; inRes := false
@@ -250,8 +255,25 @@ def emit (nm : String) : IO Unit := do
       match Parser.parseFile txt with
       | .error e => IO.println s!"{nm}: ⚠ EMITTED BUT REFUSED BY ITS OWN READER — {e.take 110}"
       | .ok back =>
-        if back.gadgets.length != gs.length then
-          IO.println s!"{nm}: ⚠ round-trip lost gadgets: {gs.length} -> {back.gadgets.length}"
+        -- ★★ **THE GATE IS THE FIXPOINT `render (parse t) = t`, NOT A TALLY.**
+        --
+        -- ⚠⚠ IT USED TO COMPARE `back.gadgets.length != gs.length` — a GADGET COUNT.  That is
+        --   blind to everything that goes wrong INSIDE a gadget, and something did: `parseCall`
+        --   returned an empty remainder, so a gadget call TRUNCATED its block and every statement
+        --   after it was dropped.  The gadget count stayed exactly right while all FOURTEEN
+        --   artifacts lost lines — `70_Gidney2025` 1158 → 1000, `40_Lookup` 138 → 110.  The spec
+        --   column is derived from the PARSED program, so those numbers described a program that
+        --   was not the one on disk.
+        --
+        -- ★ The fixpoint needs no second printer and no notion of what a difference MEANS: if the
+        --   reader drops it or the printer respells it, the text moves, and the text is checked.
+        let round := Render.renderFile back
+        if round != txt then
+          let ls := txt.splitOn "\n"
+          let bs := round.splitOn "\n"
+          let d := (ls.zip bs).findSome? (fun (x, y) => if x == y then none else some (x, y))
+          IO.println s!"{nm}: ⚠ DOES NOT ROUND-TRIP — {ls.length} lines -> {bs.length}; \
+first divergence {d}"
         else
           IO.FS.writeFile s!"FormalRV/PPM/Examples/{nm}.qppm" txt
           IO.println s!"{nm}: {gs.length} gadgets, {calls} calls, {loops + gloops} loops, \

@@ -949,13 +949,6 @@ spec ventCorrectAt:
   ∀ mr < 2^width . ∀ y < 2^width .
   requires     0 < stride ∧ 0 < tgtStride
   ∧ (∀ k < width . mBase + stride*k < dim ∧ tgtBase + tgtStride*k < dim)
-  # ★ THE MEASURED WORD IS STATE, NOT A PRECONDITION.  It read
-  #     ∧ c[mBase, mBase + stride*width : stride) = mr
-  # in `requires`, using a STRIDED BAND as a TERM.  §6 gives `cband` for STATE ASSERTIONS
-  # -- `writer ::= |e⟩_cband` -- and gives no band read in the proposition language, so the
-  # clause was unparseable and this was the last blocker on the file.  Written as the
-  # writer it always was, it needs no new syntax and says the same thing: the classical
-  # band HOLDS `mr`.
   assumes      {{ |mr⟩_c[mBase, mBase + stride*width : stride)
   ⊗ |y⟩_q[tgtBase, tgtBase + tgtStride*width : tgtStride) }}
   ensures      {{ (-1)^popCountBelow(width, bitAnd(width, mr, y))
@@ -1094,9 +1087,6 @@ spec gradKickbackC:
   requires     2 ≤ g ∧ j < w ∧ gradBase = 0
   ∧ gradBase + 3*g ≤ flag ∧ flag < dim
   ∧ base + w ≤ cb ∧ cb < dim
-  # ★ SAME MOVE AS `ventCorrectAt`: the measured word is STATE, so it is a `cband` WRITER
-  #   (§6) in `assumes`, not a band READ used as a term in `requires` -- a form the
-  #   proposition language does not have.
   assumes      {{ Σ k < 2^g . (1/sqrt(2^g)) * ω(-k, 2^g)
   * ( |mrec⟩_c[base, base+w)
   ⊗ |1⟩_q[flag]
