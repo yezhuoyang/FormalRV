@@ -6177,4 +6177,66 @@ theorem prefixFold_eq_gateCom (dim bits N a : Nat) : ∀ n,
       rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil, ih]
       rfl
 
+
+/-! ## §N.28 ★★★★★★ **`modMulConst`'s PARSE IS `modmult_const_gate`** — the CIRCUIT obligation
+
+★ §N.26 gave the cell as a gate, §N.27 gave the fold; this joins them.  `toBaseCom_unrollAsc` turns
+the `for` into a `List.foldl` of cells, `mcCell_lower_G` says each cell IS `modmult_step_gate`, and
+`prefixFold_eq_gateCom` collapses the fold to `modmult_prefix_gate`.  `modmult_const_gate` is that at
+`k = bits`, by `rfl`.
+
+⚠ **THE CELL LANDS AT `0+k`, NOT `k`** — `elab_forRange` emits `("w", lo+k)` and `lo` is the literal
+`0`, but `0 + k` is NOT defeq to `k` at symbolic `k`.  So `mcCell_lower_G` must be STATED at `0+k`
+and the `modmult_step_gate` side normalised with `Nat.zero_add` inside the proof.  Stating it at `k`
+makes the `show` in `modMulConst_lower_G` fail with a shape error that points at the loop, not at the
+cell.
+
+⚠ The corpus's map is `MapExpr.gen (GExpr.var "#i")`, which is `MapExpr.idM` UNFOLDED — defeq, so
+`cAddModN_lower_gate` (stated with `idM`) applies without a bridge.  The `.prog` writes `@ id()`.
+
+⚠ The cell's arguments are EXPRESSIONS in `w`, not literals — `(a*2^w) % N` and
+`2+(2*bits+1)+w` — yet `cAddModN_lower_gate`, which is stated for `GExpr.lit` arguments, applies
+directly: `elabAt` EVALUATES arguments before instantiating, and the lookup of `"w"` hits the head of
+`("w", 0+k) :: env`, so both sides reduce to the same `Nat`. -/
+
+/-- the loop CELL: one `cAddModN` at `base = 2`, `flag = 1`, is `modmult_step_gate`. -/
+theorem mcCell_lower_G (dim bits N a k F : Nat) (env venv : List (String × Nat)) :
+    (FormalRV.QParam.elabAt shGadgets [] (F+19) (("w", 0+k) :: env)
+      (Circ.call "cAddModN"
+        [GExpr.lit bits, GExpr.lit 2, GExpr.lit N,
+         ((GExpr.lit a).mul ((GExpr.lit 2).pow (GExpr.var "w"))).mod (GExpr.lit N),
+         ((GExpr.lit 2).add (((GExpr.lit 2).mul (GExpr.lit bits)).add
+            (GExpr.lit 1))).add (GExpr.var "w"),
+         GExpr.lit 1]
+        (MapExpr.gen (GExpr.var "#i")))).toBaseCom [] dim venv 0
+      = some (gateCom dim (modmult_step_gate bits N a k)) := by
+  have h : modmult_step_gate bits N a k
+      = sqir_style_controlledModAddConst_gate bits 2 N
+          ((a * 2^(0+k)) % N) (2 + (2*bits+1) + (0+k)) 1 := by
+    rw [Nat.zero_add]; rfl
+  rw [h]
+  exact cAddModN_lower_gate dim bits 2 N ((a * 2^(0+k)) % N)
+    (2 + (2*bits+1) + (0+k)) 1 F (("w", 0+k) :: env) venv
+
+/-- ★★★★★★ **`modMulConst`'s PARSE IS `modmult_const_gate`.** -/
+theorem modMulConst_lower_G (dim bits N a F : Nat) (env venv : List (String × Nat)) :
+    (FormalRV.QParam.elabAt shGadgets [] (F+21) env
+        (Circ.call "modMulConst" [GExpr.lit bits, GExpr.lit N, GExpr.lit a]
+          MapExpr.idM)).toBaseCom [] dim venv 0
+      = some (gateCom dim (modmult_const_gate bits N a)) := by
+  show (FormalRV.QParam.unrollAsc
+          (fun k => FormalRV.QParam.elabAt shGadgets [] (F+19) (("w", 0+k) :: env)
+            (Circ.call "cAddModN"
+              [GExpr.lit bits, GExpr.lit 2, GExpr.lit N,
+               ((GExpr.lit a).mul ((GExpr.lit 2).pow (GExpr.var "w"))).mod (GExpr.lit N),
+               ((GExpr.lit 2).add (((GExpr.lit 2).mul (GExpr.lit bits)).add
+                  (GExpr.lit 1))).add (GExpr.var "w"),
+               GExpr.lit 1]
+              (MapExpr.gen (GExpr.var "#i")))) bits).toBaseCom [] dim venv 0 = _
+  rw [toBaseCom_unrollAsc [] dim venv 0 _
+        (fun k => gateCom dim (modmult_step_gate bits N a k))
+        (fun k => mcCell_lower_G dim bits N a k F env venv) bits,
+      prefixFold_eq_gateCom]
+  rfl
+
 end FormalRV.QParamSpec.CorpusShor
