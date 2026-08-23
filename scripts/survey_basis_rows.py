@@ -1,0 +1,121 @@
+#!/usr/bin/env python3
+"""survey_basis_rows.py — WHICH CORPUS ROWS ARE REACHABLE BY THE BASIS RAIL, AND WHICH ARE PROVED.
+
+  ★ WHY THIS EXISTS.  `CorpusRail.specTriple_of_basis_relabel` proves a row only when BOTH halves
+  are basis objects: the gadget body must be `X`/`CX`/`CCX` only (transitively through its calls),
+  and the `assumes`/`ensures` must be plain kets.  `H` creates superposition and `CZ` is
+  diagonal-with-phase, so neither has a `gate_*_acts_on_basis` and neither ever will —
+  a row over them is BLOCKED ON THE PHASE LAYER, not on effort.
+
+  ⚠ Two sessions in a row picked rows by reading a handoff instead of measuring, and both
+  mis-stated what was reachable ("MeasAdder is 13/13 basis" — true of the assertion pair, false of
+  the gadget BODY).  Run this before planning; it takes a second.
+
+  ⚠ THIS IS A TRIAGE TOOL, NOT A CHECKER.  It reads the `.prog` text, not the parse.  A row it
+  calls reachable may still need machinery that does not exist yet (strided bands, tensor writers,
+  `elab_ite` at a symbolic predicate) — see the `corpus-basis-reachability-census` note.  It never
+  reports a row as PROVED that has no `_correct` theorem, because that column is grepped from the
+  Lean files.
+
+  usage:  python scripts/survey_basis_rows.py
+"""
+import io, re, os, sys
+
+ROOT  = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PROGS = os.path.join(ROOT, "FormalRV", "QParamSpec", "QParam")
+LEAN  = os.path.join(ROOT, "FormalRV", "QParamSpec")
+
+# the six DESIGN-corpus files.  60_GE2021 / 70_Gidney2025 are out of scope for the proof pass.
+FILES = ["01_primer.prog", "10_DJ.prog", "20_Grover.prog",
+         "30_MeasAdder.prog", "40_Lookup.prog", "50_Shor.prog"]
+CORPUS_LEAN = ["CorpusPrimer.lean", "CorpusShor.lean", "CorpusMeasAdder.lean"]
+
+# a gate with no basis action, or a construct that leaves the unitary basis fragment
+NONBASIS_GATE = re.compile(r'^\s*(H|Rz|Rx|Ry|S|T|Z|CZ|SWAP|measure|when|ctrl|uncompute)\b')
+CALL          = re.compile(r'^\s*([A-Za-z_][A-Za-z0-9_]*)\s*\(')
+# a writer that is not a plain ket:  |+>/|->, a sum, a root of unity, a phase, an amplitude family
+NONBASIS_KET  = re.compile(r'\|[+−\-]⟩|Σ|ω\(|sqrt|cos\(|sin\(|\(-1\)\^|α')
+
+
+def parse(path):
+    """gadget/program name -> body lines, and spec name -> spec lines."""
+    gadgets, specs, cur, mode = {}, {}, None, None
+    for ln in io.open(path, encoding='utf-8').read().split('\n'):
+        m = re.match(r'^(gadget|program)\s+([A-Za-z_][A-Za-z0-9_]*)\s*\[', ln)
+        if m:
+            cur, mode = m.group(2), 'body'; gadgets[cur] = []; continue
+        m = re.match(r'^spec\s+([A-Za-z_][A-Za-z0-9_]*)\s*:', ln)
+        if m:
+            cur, mode = m.group(1), 'spec'; specs[cur] = []; continue
+        if re.match(r'^(define|params|map|use|amps|arrays)\b', ln):
+            cur, mode = None, None; continue
+        if cur is None: continue
+        (gadgets if mode == 'body' else specs)[cur].append(ln)
+    return gadgets, specs
+
+
+def classify(fname):
+    gadgets, specs = parse(os.path.join(PROGS, fname))
+    # ★ TRANSITIVE: a gadget that CALLS a measuring gadget is itself off the basis rail.
+    nb    = {n: any(NONBASIS_GATE.match(l) for l in b) for n, b in gadgets.items()}
+    calls = {n: {m.group(1) for m in map(CALL.match, b) if m and m.group(1) in gadgets and m.group(1) != n}
+             for n, b in gadgets.items()}
+    changed = True
+    while changed:
+        changed = False
+        for n in nb:
+            if not nb[n] and any(nb.get(c, False) for c in calls[n]):
+                nb[n] = True; changed = True
+    out = []
+    for name, lines in specs.items():
+        ket_lines = [l for l in lines
+                     if 'assumes' in l or 'ensures' in l or l.strip().startswith(('{{', '⊗', '+', 'Σ'))]
+        out.append((name, nb.get(name), any(NONBASIS_KET.search(l) for l in ket_lines)))
+    return out
+
+
+# ⚠⚠ AN EXPLICIT TABLE, NOT SUBSTRING MATCHING.  The first version of this script matched a block
+# to a `_correct` theorem by substring, and `maj_correct` then "proved" `majChain`, `majChainInv`
+# and (via `uma`) `umaChainRev` — it reported Shor at 8/22 when the truth was 5/22.  A triage tool
+# that INFLATES the proved column is worse than no tool.  Where a block's Lean name differs from
+# its `.prog` name, it is written down here and nowhere else.
+ALIAS = {
+    ("01_primer.prog", "MAJ"):        "maj",
+    ("50_Shor.prog",   "MAJ"):        "shMaj",
+    ("50_Shor.prog",   "UMA"):        "uma",
+    ("50_Shor.prog",   "MAJinv"):     "majinv",
+    ("50_Shor.prog",   "qubitSwap"):  "qubitSwapW",
+}
+
+
+def proved():
+    """the `_correct` theorem stems actually present in the Corpus* files, lowercased."""
+    names = set()
+    for f in CORPUS_LEAN:
+        p = os.path.join(LEAN, f)
+        if not os.path.exists(p): continue
+        for m in re.finditer(r'^theorem\s+([A-Za-z_][A-Za-z0-9_]*)_correct\b',
+                             io.open(p, encoding='utf-8').read(), re.M):
+            names.add(m.group(1).lower())
+    return names
+
+
+def main():
+    done = proved()
+    tb = tr = tp = 0
+    print("%-16s %6s %6s %6s   %s" % ("file", "blocks", "basis", "proved", "OPEN basis rows"))
+    print("-" * 100)
+    for f in FILES:
+        rows  = classify(f)
+        reach = [n for (n, b, k) in rows if b is False and k is False]
+        openr = [n for n in reach if ALIAS.get((f, n), n).lower() not in done]
+        p     = len(reach) - len(openr)
+        print("%-16s %6d %6d %6d   %s" % (f, len(rows), len(reach), p, ', '.join(openr) or '-'))
+        tb += len(rows); tr += len(reach); tp += p
+    print("-" * 100)
+    print("%-16s %6d %6d %6d   %d basis rows OPEN; %d blocked on the PHASE/SUM/MEASUREMENT layer"
+          % ("TOTAL", tb, tr, tp, tr - tp, tb - tr))
+
+
+if __name__ == "__main__":
+    main()
