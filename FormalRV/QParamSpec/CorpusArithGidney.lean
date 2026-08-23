@@ -38,6 +38,10 @@ import FormalRV.QParamSpec.CorpusArithCuccaro
 import FormalRV.Arithmetic.RippleCarryAdder.DecideWitnesses.FinalCXLayer
 import FormalRV.Arithmetic.RippleCarryAdder.PropagationReverse.ApplyNatBridge
 import FormalRV.Arithmetic.RippleCarryAdder.UncomputeCascade.WellTypedBackbone
+-- for `gidney_target_val_testBit`: the BITWISE form the corpus's `ensures` cells need.
+-- ⚠ `gidney_adder_correct_full`'s target conjunct is a VALUE (`gidney_target_val … = (a+b)%2^n`);
+--   a row reads CELLS, so the value theorem alone is not enough.
+import FormalRV.Arithmetic.Adder.Gidney
 
 namespace FormalRV.QParamSpec.CorpusArithGidney
 
@@ -884,5 +888,142 @@ theorem gidAdder_basisOf (de : DefEnv) (F : Nat) (c : Ctx) (N ja jb : Nat)
                   | _ => false)
         rw [decide_eq_false hw]
         rcases (by omega : w % 3 = 0 ∨ w % 3 = 1 ∨ w % 3 = 2) with h | h | h <;> rw [h] <;> rfl
+
+
+/-! ## §12 ★★★★★★ **THE `gidAdder` ROW** — every §12c input assembled
+
+★ The three `ensures` cell families come straight off `gidney_adder_correct_full`:
+    READ band   its third conjunct, per index, directly;
+    TARGET band `gidney_target_val_testBit` composed with its second conjunct;
+    CARRY band  its fourth conjunct.
+NO ARITHMETIC IS PROVED HERE — the row is an assembly. -/
+
+theorem gidAdder_binders : gidAdderReq.binders
+    = [("a", some (SExpr.pow (.lit 2) (.var "n"))), ("b", some (SExpr.pow (.lit 2) (.var "n")))] :=
+  rfl
+
+theorem gidAdder_assumes : gidAdderReq.assumes
+    = some { ket := .w (Writer.tensor
+        (Writer.tensor (Writer.ketE (.var "a") gidReadBand)
+                       (Writer.ketE (.var "b") gidTargetBand))
+        (Writer.ketConst false gidCarryBand)) } := rfl
+
+theorem gidAdder_ensures : gidAdderReq.ensures
+    = some { ket := .w (Writer.tensor
+        (Writer.tensor (Writer.ketE (.var "a") gidReadBand)
+          (Writer.ketE (SExpr.mod (SExpr.add (.var "a") (.var "b"))
+                                  (SExpr.pow (.lit 2) (.var "n"))) gidTargetBand))
+        (Writer.ketConst false gidCarryBand)) } := rfl
+
+set_option maxHeartbeats 4000000 in
+theorem gidAdder_correct (F : Nat) (c : Ctx) (dim N : Nat)
+    (hnc : c.lookupVar "n" = (N : ℂ)) (hN : 2 ≤ N) (hdim : 3*N + 2 ≤ dim) :
+    specTriple gidAdderReq gidDefs F c dim (gateCom dim (gidAdderG N)) := by
+  refine specTriple_of_gate_transplant gidAdderReq gidDefs F c dim (gidAdderG N) _ _
+    (fun c' => adder_input_F N (toN (SExpr.evalF gidDefs F c' (.var "a")))
+                              (toN (SExpr.evalF gidDefs F c' (.var "b"))))
+    gidAdder_assumes gidAdder_ensures rfl rfl (gidAdderG_wt dim N hdim hN) ?_
+  rw [gidAdder_binders]
+  intro ja hja jb hjb
+  set cc := (c.withVar "a" ((ja : Nat) : ℂ)).withVar "b" ((jb : Nat) : ℂ) with hcc
+  have hn : SExpr.evalF gidDefs F cc (SExpr.var "n") = (N : ℂ) :=
+    valN_var _ _ _ _ _ (by rw [hcc]; simpa [Ctx.withVar, Ctx.lookupVar] using hnc)
+  have ha : SExpr.evalF gidDefs F cc (SExpr.var "a") = ((ja : Nat) : ℂ) :=
+    valN_var _ _ _ _ _ (by rw [hcc]; simp [Ctx.withVar, Ctx.lookupVar])
+  have hb : SExpr.evalF gidDefs F cc (SExpr.var "b") = ((jb : Nat) : ℂ) :=
+    valN_var _ _ _ _ _ (by rw [hcc]; rfl)
+  have hpow : ∀ (d : Ctx), SExpr.evalF gidDefs F d (SExpr.var "n") = (N : ℂ) →
+      toN (SExpr.evalF gidDefs F d (SExpr.pow (.lit 2) (.var "n"))) = 2^N := by
+    intro d hd; exact valN_toN (valN_pow _ _ _ _ _ 2 N (valN_lit _ _ _ _) hd)
+  have hjaN : ja < 2^N := by rw [hpow c (valN_var _ _ _ _ _ hnc)] at hja; exact hja
+  have hjbN : jb < 2^N := by
+    rw [hpow (c.withVar "a" ((ja : Nat) : ℂ))
+        (valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hnc))] at hjb
+    exact hjb
+  have henc : adder_input_F N (toN (SExpr.evalF gidDefs F cc (.var "a")))
+                              (toN (SExpr.evalF gidDefs F cc (.var "b")))
+      = adder_input_F N ja jb := by rw [valN_toN ha, valN_toN hb]
+  have hfull := gidney_adder_correct_full N ja jb hN hjaN hjbN
+  refine ⟨?_, ?_⟩
+  · -- (A) the ENCODING BRIDGE, §11
+    simp only [henc]
+    exact gidAdder_basisOf gidDefs F cc N ja jb hn ha hb
+  · -- (B) the OLD THEOREM, per cell
+    intro p hp
+    simp only [henc]
+    have hV : toN (SExpr.evalF gidDefs F cc
+        (SExpr.mod (SExpr.add (.var "a") (.var "b")) (SExpr.pow (.lit 2) (.var "n"))))
+        = (ja + jb) % 2^N :=
+      valN_toN (valN_mod _ _ _ _ _ (ja+jb) (2^N)
+        (valN_add _ _ _ _ _ ja jb ha hb)
+        (valN_pow _ _ _ _ _ 2 N (valN_lit _ _ _ _) hn) (Nat.two_pow_pos N))
+    simp only [writerCells, wires_gid_read gidDefs F cc N hn,
+               wires_gid_target gidDefs F cc N hn, wires_gid_carry gidDefs F cc N hn,
+               hV, valN_toN ha, List.mem_append, List.mem_map] at hp
+    -- the ACTION is the legacy adder's (§9)
+    have hact : ∀ w, Gate.applyNat (gidAdderG N) (adder_input_F N ja jb) w
+        = Gate.applyNat (gidney_adder_full_faithful_no_measurement_patched N)
+            (adder_input_F N ja jb) w := by
+      intro w
+      cases h : N with
+      | zero => omega
+      | succ M => cases M with
+        | zero => omega
+        | succ K =>
+            subst h
+            rw [gidAdderG_applyNat K (adder_input_F (K+2) ja jb)]
+    rcases hp with (hp | hp) | hp
+    · -- the READ band — preserved
+      obtain ⟨q, hq, rfl⟩ := hp
+      obtain ⟨hlt, hqe⟩ := stride_zipIdx_mem 0 3 N q hq
+      refine ⟨by simp only [hqe]; omega, ?_⟩
+      simp only [hqe, hact]
+      rw [show (0:Nat) + 3 * q.2 = read_idx q.2 by unfold read_idx; omega]
+      exact hfull.2.2.1 q.2 hlt
+    · -- the TARGET band — `gidney_target_val_testBit` composed with the value conjunct
+      obtain ⟨q, hq, rfl⟩ := hp
+      obtain ⟨hlt, hqe⟩ := stride_zipIdx_mem 1 3 N q hq
+      refine ⟨by simp only [hqe]; omega, ?_⟩
+      simp only [hqe, hact]
+      -- ⚠ the `h` of `gidney_target_val_testBit` must be given EXPLICITLY: in the ← direction it
+      --   is the head of the pattern, and a `_` there is a metavariable `rw` refuses.
+      rw [show (1:Nat) + 3 * q.2 = target_idx q.2 by unfold target_idx; omega,
+          ← gidney_target_val_testBit N
+              (Gate.applyNat (gidney_adder_full_faithful_no_measurement_patched N)
+                (adder_input_F N ja jb)) q.2 hlt,
+          hfull.2.1]
+    · -- the CARRY band — cleared, which is what "patched" buys
+      obtain ⟨q, hq, rfl⟩ := hp
+      obtain ⟨hlt, hqe⟩ := stride_zipIdx_mem 2 3 N q hq
+      refine ⟨by simp only [hqe]; omega, ?_⟩
+      simp only [hqe, hact]
+      rw [show (2:Nat) + 3 * q.2 = carry_idx q.2 by unfold carry_idx; omega]
+      exact hfull.2.2.2 q.2 hlt
+
+/-- the lowering at the `var` spelling the row's `hC` is written in.  ★ `elabAt` literalises
+    arguments immediately, so this is DEFEQ to the `lit` form and costs nothing (TRANSPLANT.md). -/
+theorem gidAdder_lower (dim N : Nat) :
+    (FormalRV.QParam.elabAt gidGadgets [] 17 [("n", N)]
+        (Circ.call "gidAdder" [GExpr.var "n"] MapExpr.idM)).toBaseCom [] dim [("n", N)] 0
+      = some (gateCom dim (gidAdderG N)) :=
+  gidAdder_lower_G dim N 0 _ _
+
+/-- ★★★★★★ **THE TWO HALVES MEET** for the Gidney adder. -/
+theorem gidAdder_meets_its_spec (F : Nat) (c : Ctx) (dim N : Nat)
+    (hnc : c.lookupVar "n" = (N : ℂ)) (hN : 2 ≤ N) (hdim : 3*N + 2 ≤ dim) (C : BaseCom dim)
+    (hC : (FormalRV.QParam.elabAt gidGadgets [] 17 [("n", N)]
+            (Circ.call "gidAdder" [GExpr.var "n"] MapExpr.idM)).toBaseCom
+              [] dim [("n", N)] 0 = some C) :
+    specTriple gidAdderReq gidDefs F c dim C := by
+  rw [gidAdder_lower] at hC
+  cases hC
+  exact gidAdder_correct F c dim N hnc hN hdim
+
+/-- ⚠⚠ ANTI-VACUITY at the SMALLEST legal setting (`n = 2`, `dim = 8`), with `hC` supplied by the
+    corpus's own lowering rather than assumed. -/
+theorem gidAdder_row_is_satisfiable (F : Nat) (c : Ctx)
+    (hnc : c.lookupVar "n" = ((2 : Nat) : ℂ)) :
+    specTriple gidAdderReq gidDefs F c 8 (gateCom 8 (gidAdderG 2)) :=
+  gidAdder_meets_its_spec F c 8 2 hnc (by omega) (by omega) _ (gidAdder_lower 8 2)
 
 end FormalRV.QParamSpec.CorpusArithGidney

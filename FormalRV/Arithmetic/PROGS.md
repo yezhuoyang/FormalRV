@@ -42,6 +42,7 @@ which is imported by `FormalRV/QParamSpec.lean` — so it is built, not green-an
 | `ccAdder` | `ccAdder_correct` / `ccAdder_meets_its_spec` | `CorpusRail` §12c + `cuccaro_adder_correct_full` |
 | `ccPrepareConstRead` | `ccPrep_correct` / `ccPrep_meets_its_spec` | `CorpusRail` §12c + `cuccaro_prepareConstRead_at_read` |
 | `gidFinalCxCascade` | `gidFinalCx_correct` / `gidFinalCx_meets_its_spec` | `CorpusRail` §12c + `gidney_final_cx_cascade_applyNat` / `_target_action` / `_preserves_read` |
+| `gidAdder` | `gidAdder_correct` / `gidAdder_meets_its_spec` | `CorpusRail` §12c + **`gidney_adder_correct_full`** + `gidney_target_val_testBit` |
 
 (the Gidney row lives in [`../QParamSpec/CorpusArithGidney.lean`](../QParamSpec/CorpusArithGidney.lean))
 
