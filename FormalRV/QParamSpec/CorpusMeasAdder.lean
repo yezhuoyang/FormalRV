@@ -1849,5 +1849,227 @@ theorem gidneyForwardProp_row_is_satisfiable (F : Nat) (c : Ctx)
   gidneyForwardProp_meets_its_spec F c 8 2 hc (by omega) (by omega) _
     (gidneyForwardProp_lower 8 0 2)
 
+
+/-! ## §11 ★★★★★★ `gidneyForward` — THE FIRST **COMPOSITE** ROW, AND IT NEEDS NO FRAME RULE
+
+```
+gadget gidneyForward[q: 3*n](n):
+  gidneyForwardProp(n-1) @ id()
+  gidneyLast(n-1)        @ id()
+ensures {{ |vLast(n-1, vFwd(n-2, x))⟩_q[0, 3*n) }}
+```
+
+★ Every row before this had a body of GATES; this one's body is two gadget CALLS.  `elabAt` inlines
+both — `Circ.seq` of the two elaborations, `rfl` — and `Circ.toBaseCom`'s `.seq` arm turns that into
+one `Com.useq`.
+
+⚠⚠ **AND IT IS DELIBERATELY *NOT* PROVED BY COMPOSING THE TWO SUB-TRIPLES.**  `gidneyForwardProp`'s
+own band is `q[0, 3*(n-1)+2)` = `q[0, 3*n-1)` — ONE WIRE NARROWER than this block's `q[0, 3*n)`.
+Chaining the two `specTriple`s would therefore need a band-WIDENING (frame) rule, which does not
+exist and would be a second rail if written here.  Proved directly on the OUTER band instead, the
+row costs one `c_eval_loop_basis` and one cell: the loop's `hcell` and `vFwd_fold_eq` are reused
+verbatim from §10 at the wider `W`, because both were stated at an arbitrary band width for exactly
+this reason.
+
+⚠ The `ensures` is a NESTED `define` call, `vLast(n-1, vFwd(n-2, x))`, which is the shape §8 was
+built for: `toN` is lossy, so the inner `vFwd` must deliver an ℂ VALUE to the outer `vLast`, not a
+`toN`.  Fuel `F + (2*J+9)` at `n = J+2`: `ma_vLast_value` wants its arguments at `+5`, and
+`(F + (2*J+3)) + 5 = F + (2*J+8)` is `ma_vFwd_value`'s bound at `m = J` exactly.
+
+★ `n` is written `J+2`, which IS the block's `requires 2 ≤ n` — the same device `gidneyLast` uses
+for `1 ≤ i`, and what makes `n-1` and `n-2` reduce instead of staying monus. -/
+
+/-- the basis action of the `gidneyLast` cell — `vLastNat` with `cxAct` for `cxNat`. -/
+def vLastAct (I : Nat) (f : BasisFn) : BasisFn :=
+  cxAct (3*(I-1)+2) (3*I+2) (ccxAct (3*I) (3*I+1) (3*I+2) f)
+
+theorem vLastAct_band (W I v : Nat) (hI : 1 ≤ I) (h : 3*I+3 ≤ W) :
+    vLastAct I (writeBits (List.range W) v (fun _ => false))
+      = writeBits (List.range W) (vLastNat I v) (fun _ => false) := by
+  show cxAct (3*(I-1)+2) (3*I+2) (ccxAct (3*I) (3*I+1) (3*I+2) _) = _
+  rw [ccxAct_band W (3*I) (3*I+1) (3*I+2) v (by omega) (by omega) (by omega),
+      cxAct_band W (3*(I-1)+2) (3*I+2) _ (by omega) (by omega)]
+  rfl
+
+/-- the lowered `gidneyLast` cell, as a function of its index. -/
+noncomputable def glCell (dim off I : Nat) : BaseCom dim :=
+  Com.useq (Com.embedU (BaseUCom.CCX (off+3*I) (off+(3*I+1)) (off+(3*I+2))))
+           (Com.embedU (BaseUCom.CNOT (off+(3*(I-1)+2)) (off+(3*I+2))))
+
+theorem glCell_basis (dim I : Nat) (hI : 1 ≤ I) (h : 3*I+2 < dim) (f : BasisFn) :
+    c_eval (glCell dim 0 I) (pureOf dim f) = pureOf dim (vLastAct I f) := by
+  show c_eval (Com.embedU (BaseUCom.CNOT (0+(3*(I-1)+2)) (0+(3*I+2))))
+        (c_eval (Com.embedU (BaseUCom.CCX (0+3*I) (0+(3*I+1)) (0+(3*I+2))))
+          (f_to_vec dim f * (f_to_vec dim f)ᴴ)) = _
+  simp only [Nat.zero_add]
+  rw [c_eval_ccx_basis dim (3*I) (3*I+1) (3*I+2) (by omega) (by omega) (by omega)
+        (by omega) (by omega) (by omega) f]
+  rw [c_eval_cx_basis dim (3*(I-1)+2) (3*I+2) (by omega) (by omega) (by omega) _]
+  rfl
+
+/-! ### the pins -/
+
+theorem gidneyForward_binders : maGidneyForwardReq.binders
+    = [("x", some (SExpr.pow (.lit 2) (SExpr.mul (.lit 3) (.var "n"))))] := rfl
+
+theorem gidneyForward_assumes : maGidneyForwardReq.assumes
+    = some { ket := .w (.ketE (.var "x")
+        (.range .q (.lit 0) (SExpr.mul (.lit 3) (.var "n")))) } := rfl
+
+theorem gidneyForward_ensures : maGidneyForwardReq.ensures
+    = some { ket := .w (.ketE
+        (.app "vLast" [SExpr.sub (.var "n") (.lit 1),
+                       SExpr.app "vFwd" [SExpr.sub (.var "n") (.lit 2), .var "x"]])
+        (.range .q (.lit 0) (SExpr.mul (.lit 3) (.var "n")))) } := rfl
+
+/-- ★★★★★ **A BODY OF TWO CALLS LOWERS TO ONE `useq`.**  ⚠ The inner calls run at fuel 6 and their
+    loop cells at 4 — NOT the 8 and 6 of §10 — so `gidneyForwardProp_lower` does not apply and the
+    `unrollAsc` bridge is re-applied here at the fuel this context actually supplies. -/
+theorem gidneyForward_lower (dim off J : Nat) :
+    (FormalRV.QParam.elabAt maGadgets [] 8 [("n", J+2)]
+        (Circ.call "gidneyForward" [GExpr.var "n"] MapExpr.idM)).toBaseCom
+          [] dim [("n", J+2)] off
+      = some (Com.useq
+          ((List.range (J+1)).foldl (fun acc k => Com.useq acc (fpCell dim off k)) Com.cskip)
+          (glCell dim off (J+1))) := by
+  have hA : (FormalRV.QParam.unrollAsc
+        (fun k => FormalRV.QParam.elabAt maGadgets [] 4 [("i", 0+k), ("n", J+2)]
+          (Circ.ite (GPred.nonzero (GExpr.var "i"))
+            (Circ.call "gidneyInterior" [GExpr.var "i"] MapExpr.idM)
+            (Circ.call "gidneyFirst" [] MapExpr.idM))) (J+1)).toBaseCom [] dim [("n", J+2)] off
+      = some ((List.range (J+1)).foldl
+                (fun acc k => Com.useq acc (fpCell dim off k)) Com.cskip) := by
+    refine toBaseCom_unrollAsc [] dim [("n", J+2)] off _ _ ?_ (J+1)
+    intro k
+    rw [Nat.zero_add]
+    cases k with
+    | zero => rfl
+    | succ K => rfl
+  have hB : (FormalRV.QParam.elabAt maGadgets [] 6 [("n", J+2)]
+        (Circ.call "gidneyLast" [GExpr.lit (J+1)] MapExpr.idM)).toBaseCom [] dim [("n", J+2)] off
+      = some (glCell dim off (J+1)) := rfl
+  show (match (FormalRV.QParam.unrollAsc
+                (fun k => FormalRV.QParam.elabAt maGadgets [] 4 [("i", 0+k), ("n", J+2)]
+                  (Circ.ite (GPred.nonzero (GExpr.var "i"))
+                    (Circ.call "gidneyInterior" [GExpr.var "i"] MapExpr.idM)
+                    (Circ.call "gidneyFirst" [] MapExpr.idM))) (J+1)).toBaseCom
+                  [] dim [("n", J+2)] off,
+              (FormalRV.QParam.elabAt maGadgets [] 6 [("n", J+2)]
+                (Circ.call "gidneyLast" [GExpr.lit (J+1)] MapExpr.idM)).toBaseCom
+                  [] dim [("n", J+2)] off with
+        | some p, some q => some (Com.useq p q)
+        | _, _ => none) = _
+  rw [hA, hB]
+
+/-! ### THE ROW -/
+
+set_option maxHeartbeats 4000000 in
+theorem gidneyForward_correct (F : Nat) (c : Ctx) (dim J : Nat)
+    (hNc : c.lookupVar "n" = ((J+2 : Nat) : ℂ)) (hdim : 3*(J+2) ≤ dim) :
+    specTriple maGidneyForwardReq maDefs (F + (2*J+9)) c dim
+      (Com.useq
+        ((List.range (J+1)).foldl (fun acc k => Com.useq acc (fpCell dim 0 k)) Com.cskip)
+        (glCell dim 0 (J+1))) := by
+  refine specTriple_of_basis_relabel maGidneyForwardReq maDefs (F + (2*J+9)) c dim _ _ _
+    (fun c' => writeBits (List.range (3*(J+2)))
+        (toN (SExpr.evalF maDefs (F + (2*J+9)) c'
+                (SExpr.app "vLast" [SExpr.sub (SExpr.var "n") (SExpr.lit 1),
+                  SExpr.app "vFwd" [SExpr.sub (SExpr.var "n") (SExpr.lit 2), SExpr.var "x"]])))
+        (fun _ => false))
+    gidneyForward_assumes gidneyForward_ensures rfl rfl ?_
+  rw [gidneyForward_binders]
+  intro jx _hjx
+  set cc := c.withVar "x" ((jx : Nat) : ℂ) with hcc
+  have hln : cc.lookupVar "n" = ((J+2 : Nat) : ℂ) := by
+    rw [hcc]; simpa [Ctx.withVar, Ctx.lookupVar] using hNc
+  have hlx : cc.lookupVar "x" = ((jx : Nat) : ℂ) := by rw [hcc]; rfl
+  have hvn : ∀ f, SExpr.evalF maDefs f cc (SExpr.var "n") = ((J+2 : Nat) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ hln
+  have hvx : ∀ f, SExpr.evalF maDefs f cc (SExpr.var "x") = ((jx : Nat) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ hlx
+  have hn1 : ∀ f, SExpr.evalF maDefs f cc (SExpr.sub (SExpr.var "n") (SExpr.lit 1))
+      = ((J+1 : Nat) : ℂ) := by
+    intro f
+    have h := valN_sub maDefs f cc _ _ (J+2) 1 (hvn f) (valN_lit _ _ _ _) (by omega)
+    simpa using h
+  have hn2 : ∀ f, SExpr.evalF maDefs f cc (SExpr.sub (SExpr.var "n") (SExpr.lit 2))
+      = ((J : Nat) : ℂ) := by
+    intro f
+    have h := valN_sub maDefs f cc _ _ (J+2) 2 (hvn f) (valN_lit _ _ _ _) (by omega)
+    simpa using h
+  have hWd : ∀ f, SExpr.evalF maDefs f cc (SExpr.mul (.lit 3) (.var "n"))
+      = ((3*(J+2) : Nat) : ℂ) :=
+    fun f => valN_mul _ _ _ _ _ 3 (J+2) (valN_lit _ _ _ _) (hvn f)
+  -- ⚠ the INNER `define` delivers an ℂ value, not a `toN` — §8's whole point.
+  have hfwd : SExpr.evalF maDefs (F + (2*J+8)) cc
+      (SExpr.app "vFwd" [SExpr.sub (SExpr.var "n") (SExpr.lit 2), SExpr.var "x"])
+      = ((vFwdNat J jx : Nat) : ℂ) := ma_vFwd_value jx J F cc _ _ hn2 hvx
+  have hvalue : SExpr.evalF maDefs (F + (2*J+9)) cc
+      (SExpr.app "vLast" [SExpr.sub (SExpr.var "n") (SExpr.lit 1),
+        SExpr.app "vFwd" [SExpr.sub (SExpr.var "n") (SExpr.lit 2), SExpr.var "x"]])
+      = ((vLastNat (J+1) (vFwdNat J jx) : Nat) : ℂ) := by
+    have e : F + (2*J+9) = (F + (2*J+3)) + 6 := by omega
+    rw [e]
+    refine ma_vLast_value (F + (2*J+3)) cc _ _ (J+1) (vFwdNat J jx) (hn1 _) ?_ (by omega)
+    have e2 : (F + (2*J+3)) + 5 = F + (2*J+8) := by omega
+    rw [e2]; exact hfwd
+  have hV : toN (SExpr.evalF maDefs (F + (2*J+9)) cc
+      (SExpr.app "vLast" [SExpr.sub (SExpr.var "n") (SExpr.lit 1),
+        SExpr.app "vFwd" [SExpr.sub (SExpr.var "n") (SExpr.lit 2), SExpr.var "x"]]))
+      = vLastNat (J+1) (vFwdNat J jx) := valN_toN hvalue
+  refine ⟨?_, ?_⟩
+  · intro p hp
+    obtain ⟨hlt, hval⟩ := writerCells_range_mem maDefs (F + (2*J+9)) cc _ _ (3*(J+2))
+      (vLastNat (J+1) (vFwdNat J jx)) (hWd _) hvalue p hp
+    refine ⟨by omega, ?_⟩
+    simp only [hV, writeBits_range, if_pos hlt]
+    exact hval.symm
+  · have hin : basisOf maDefs (F + (2*J+9)) cc
+        (Writer.ketE (SExpr.var "x")
+          (Band.range Space.q (SExpr.lit 0) (SExpr.mul (.lit 3) (.var "n"))))
+        (fun _ => false) = writeBits (List.range (3*(J+2))) jx (fun _ => false) := by
+      simp only [basisOf, wires_range_zero maDefs (F + (2*J+9)) cc _ (3*(J+2)) (hWd _),
+                 valN_toN (hvx _)]
+    rw [hin]
+    simp only [hV]
+    -- ★ §10's loop machinery, reused VERBATIM at the WIDER band — no frame rule needed.
+    have hloop := c_eval_loop_basis (dim := dim) (fpCell dim 0) fpAct (List.range (J+1))
+      (fun k hk f => by
+        have hkM := List.mem_range.mp hk
+        cases k with
+        | zero => exact fpCell_zero_basis dim (by omega) f
+        | succ K => exact fpCell_succ_basis dim K (by omega) f)
+      (writeBits (List.range (3*(J+2))) jx (fun _ => false))
+    have hfold : (List.range (J+1)).foldl (fun g k => fpAct k g)
+        (writeBits (List.range (3*(J+2))) jx (fun _ => false))
+        = writeBits (List.range (3*(J+2))) (vFwdNat J jx) (fun _ => false) :=
+      vFwd_fold_eq (3*(J+2)) jx J (by omega)
+    show c_eval (glCell dim 0 (J+1)) (c_eval _ (pureOf dim _)) = _
+    rw [hloop, hfold, glCell_basis dim (J+1) (by omega) (by omega) _]
+    exact congrArg (pureOf dim)
+      (vLastAct_band (3*(J+2)) (J+1) (vFwdNat J jx) (by omega) (by omega))
+
+/-- ★★★★★★ **THE TWO HALVES MEET** over a body of two gadget CALLS. -/
+theorem gidneyForward_meets_its_spec (F : Nat) (c : Ctx) (dim J : Nat)
+    (hNc : c.lookupVar "n" = ((J+2 : Nat) : ℂ)) (hdim : 3*(J+2) ≤ dim)
+    (C : BaseCom dim)
+    (hC : (FormalRV.QParam.elabAt maGadgets [] 8 [("n", J+2)]
+            (Circ.call "gidneyForward" [GExpr.var "n"] MapExpr.idM)).toBaseCom
+              [] dim [("n", J+2)] 0 = some C) :
+    specTriple maGidneyForwardReq maDefs (F + (2*J+9)) c dim C := by
+  rw [gidneyForward_lower] at hC
+  cases hC
+  exact gidneyForward_correct F c dim J hNc hdim
+
+/-- ⚠⚠ ANTI-VACUITY: `2 ≤ n`, `3*n ≤ dim` and `hC` discharged together at the SMALLEST legal
+    setting, `n = 2`, `dim = 6`, with `hC` from the corpus's own lowering. -/
+theorem gidneyForward_row_is_satisfiable (F : Nat) (c : Ctx)
+    (hc : c.lookupVar "n" = ((2 : Nat) : ℂ)) :
+    specTriple maGidneyForwardReq maDefs (F + (2*0+9)) c 6
+      (Com.useq
+        ((List.range 1).foldl (fun acc k => Com.useq acc (fpCell 6 0 k)) Com.cskip)
+        (glCell 6 0 1)) :=
+  gidneyForward_meets_its_spec F c 6 0 hc (by omega) _ (gidneyForward_lower 6 0 0)
+
 end FormalRV.QParamSpec.CorpusMeasAdder
 
