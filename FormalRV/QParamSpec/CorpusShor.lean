@@ -887,43 +887,69 @@ theorem umaChainRev_unroll_lower (dim N B F : Nat) :
 
 
 
-theorem adder_lower (dim N B : Nat) :
-    (FormalRV.QParam.elabAt shGadgets [] 8 [("n", N), ("base", B)]
+/-- ★★★★★ the pin, FUEL-GENERAL.  A COMPOSITE gadget hands its inner calls whatever fuel is left
+    over, never the literal `8`, so every pin a composite quotes has to stay open in `F`.
+    ⚠ Nothing in the proof changed — the reduction was structural in the fuel all along; the literal
+    `8` was an accident of how the first row was written, not a constraint. -/
+theorem adder_lower_F (dim N B F : Nat) :
+    (FormalRV.QParam.elabAt shGadgets [] (F+8) [("n", N), ("base", B)]
         (Circ.call "adder" [GExpr.var "n", GExpr.var "base"] MapExpr.idM)).toBaseCom
           [] dim [("n", N), ("base", B)] 0
       = some (gateCom dim (cuccaro_n_bit_adder_full N B)) := by
   show (match (FormalRV.QParam.unrollHead
-                 (fun k => FormalRV.QParam.elabAt shGadgets [] 4
+                 (fun k => FormalRV.QParam.elabAt shGadgets [] (F+4)
                    [("k", 0+k), ("n", N), ("base", B)]
                    (Circ.call "MAJ" cellArgs MapExpr.idM)) N).toBaseCom
                      [] dim [("n", N), ("base", B)] 0,
                (FormalRV.QParam.unrollDown
-                 (fun k => FormalRV.QParam.elabAt shGadgets [] 4
+                 (fun k => FormalRV.QParam.elabAt shGadgets [] (F+4)
                    [("k", k), ("n", N), ("base", B)]
                    (Circ.call "UMA" cellArgs MapExpr.idM)) N).toBaseCom
                      [] dim [("n", N), ("base", B)] 0 with
          | some x, some y => some (Com.useq x y)
          | _, _ => none) = _
-  rw [majChain_unroll_lower dim N B 0, umaChainRev_unroll_lower dim N B 0]
+  rw [majChain_unroll_lower dim N B F, umaChainRev_unroll_lower dim N B F]
   rfl
 
 
+
+/-- the literal-fuel pin the existing rows quote, as `F = 0` of the general one. -/
+theorem adder_lower (dim N B : Nat) :
+    (FormalRV.QParam.elabAt shGadgets [] 8 [("n", N), ("base", B)]
+        (Circ.call "adder" [GExpr.var "n", GExpr.var "base"] MapExpr.idM)).toBaseCom
+          [] dim [("n", N), ("base", B)] 0
+      = some (gateCom dim (cuccaro_n_bit_adder_full N B)) := adder_lower_F dim N B 0
+
 /-- ★★★★★★ **`50_Shor.prog`'s `majChain` IS THE VERIFIED `cuccaro_maj_chain`.** -/
+theorem majChain_lower_F (dim N B F : Nat) :
+    (FormalRV.QParam.elabAt shGadgets [] (F+8) [("n", N), ("base", B)]
+        (Circ.call "majChain" [GExpr.var "n", GExpr.var "base"] MapExpr.idM)).toBaseCom
+          [] dim [("n", N), ("base", B)] 0
+      = some (gateCom dim (cuccaro_maj_chain N B)) :=
+  majChain_unroll_lower dim N B (F+2)
+
+
 theorem majChain_lower (dim N B : Nat) :
     (FormalRV.QParam.elabAt shGadgets [] 8 [("n", N), ("base", B)]
         (Circ.call "majChain" [GExpr.var "n", GExpr.var "base"] MapExpr.idM)).toBaseCom
           [] dim [("n", N), ("base", B)] 0
-      = some (gateCom dim (cuccaro_maj_chain N B)) :=
-  majChain_unroll_lower dim N B 2
+      = some (gateCom dim (cuccaro_maj_chain N B)) := majChain_lower_F dim N B 0
 
 /-- ★★★★★★ **…and `umaChainRev` IS `cuccaro_uma_chain_reverse`.** -/
+theorem umaChainRev_lower_F (dim N B F : Nat) :
+    (FormalRV.QParam.elabAt shGadgets [] (F+8) [("n", N), ("base", B)]
+        (Circ.call "umaChainRev" [GExpr.var "n", GExpr.var "base"] MapExpr.idM)).toBaseCom
+          [] dim [("n", N), ("base", B)] 0
+      = some (gateCom dim (cuccaro_uma_chain_reverse N B)) :=
+  umaChainRev_unroll_lower dim N B (F+2)
+
+
+
 theorem umaChainRev_lower (dim N B : Nat) :
     (FormalRV.QParam.elabAt shGadgets [] 8 [("n", N), ("base", B)]
         (Circ.call "umaChainRev" [GExpr.var "n", GExpr.var "base"] MapExpr.idM)).toBaseCom
           [] dim [("n", N), ("base", B)] 0
-      = some (gateCom dim (cuccaro_uma_chain_reverse N B)) :=
-  umaChainRev_unroll_lower dim N B 2
-
+      = some (gateCom dim (cuccaro_uma_chain_reverse N B)) := umaChainRev_lower_F dim N B 0
 
 /-! ### §N.2 THE WRITER SIDE — the corpus's `assumes` assignment IS Cuccaro's input encoding
 
@@ -2205,20 +2231,27 @@ theorem majinvCell_lower (dim N B k F : Nat) :
   simp only [Nat.zero_add]
   rfl
 
-theorem majChainInv_lower (dim N B : Nat) :
-    (FormalRV.QParam.elabAt shGadgets [] 8 [("n", N), ("base", B)]
+theorem majChainInv_lower_F (dim N B F : Nat) :
+    (FormalRV.QParam.elabAt shGadgets [] (F+8) [("n", N), ("base", B)]
         (Circ.call "majChainInv" [GExpr.var "n", GExpr.var "base"] MapExpr.idM)).toBaseCom
           [] dim [("n", N), ("base", B)] 0
       = some (gateCom dim (cuccaro_maj_chain_inv N B)) := by
   show (FormalRV.QParam.unrollDown
-          (fun k => FormalRV.QParam.elabAt shGadgets [] 6 [("k", k), ("n", N), ("base", B)]
+          (fun k => FormalRV.QParam.elabAt shGadgets [] (F+6) [("k", k), ("n", N), ("base", B)]
             (Circ.call "MAJinv" cellArgs MapExpr.idM)) N).toBaseCom
               [] dim [("n", N), ("base", B)] 0 = _
   show (FormalRV.QParam.downFrom _ Circ.skip N).toBaseCom [] dim [("n", N), ("base", B)] 0 = _
   rw [toBaseCom_downFrom_gate [] [("n", N), ("base", B)] 0 _
         (fun k => cuccaro_MAJ_inv (B + 2*k) (B + 2*k + 1) (B + 2*k + 2))
-        (fun k => majinvCell_lower dim N B k 2) N Circ.skip Gate.I rfl,
+        (fun k => majinvCell_lower dim N B k (F+2)) N Circ.skip Gate.I rfl,
       cuccaro_maj_chain_inv_eq_downGate N B]
+
+
+theorem majChainInv_lower (dim N B : Nat) :
+    (FormalRV.QParam.elabAt shGadgets [] 8 [("n", N), ("base", B)]
+        (Circ.call "majChainInv" [GExpr.var "n", GExpr.var "base"] MapExpr.idM)).toBaseCom
+          [] dim [("n", N), ("base", B)] 0
+      = some (gateCom dim (cuccaro_maj_chain_inv N B)) := majChainInv_lower_F dim N B 0
 
 /-! ## THE ROW -/
 
@@ -2450,8 +2483,8 @@ abbrev pcBody : Circ :=
               (GExpr.lit 2)))
     Circ.skip
 
-theorem pcCell_lower (dim bits B C k : Nat) :
-    (FormalRV.QParam.elabAt shGadgets [] 6 [("b", 0+k), ("bits", bits), ("base", B), ("cst", C)]
+theorem pcCell_lower_F (dim bits B C k F : Nat) :
+    (FormalRV.QParam.elabAt shGadgets [] (F+6) [("b", 0+k), ("bits", bits), ("base", B), ("cst", C)]
         pcBody).toBaseCom [] dim [("bits", bits), ("base", B), ("cst", C)] 0
       = some (pcCell dim 0 B C k) := by
   rw [Nat.zero_add]
@@ -2467,19 +2500,28 @@ theorem pcCell_lower (dim bits B C k : Nat) :
     rw [if_neg hbit, FormalRV.QParam.elab_ite, hp]
     rfl
 
-theorem prepConst_lower (dim bits B C : Nat) :
-    (FormalRV.QParam.elabAt shGadgets [] 8 [("bits", bits), ("base", B), ("cst", C)]
+theorem prepConst_lower_F (dim bits B C F : Nat) :
+    (FormalRV.QParam.elabAt shGadgets [] (F+8) [("bits", bits), ("base", B), ("cst", C)]
         (Circ.call "prepConst" [GExpr.var "bits", GExpr.var "base", GExpr.var "cst"]
           MapExpr.idM)).toBaseCom [] dim [("bits", bits), ("base", B), ("cst", C)] 0
       = some ((List.range bits).foldl
           (fun acc k => Com.useq acc (pcCell dim 0 B C k)) Com.cskip) := by
   show (FormalRV.QParam.unrollAsc
-          (fun k => FormalRV.QParam.elabAt shGadgets [] 6
+          (fun k => FormalRV.QParam.elabAt shGadgets [] (F+6)
             [("b", 0+k), ("bits", bits), ("base", B), ("cst", C)] pcBody) bits).toBaseCom
               [] dim [("bits", bits), ("base", B), ("cst", C)] 0 = _
   exact toBaseCom_unrollAsc [] dim [("bits", bits), ("base", B), ("cst", C)] 0 _ _
-    (pcCell_lower dim bits B C) bits
+    (fun k => pcCell_lower_F dim bits B C k F) bits
 
+
+
+theorem prepConst_lower (dim bits B C : Nat) :
+    (FormalRV.QParam.elabAt shGadgets [] 8 [("bits", bits), ("base", B), ("cst", C)]
+        (Circ.call "prepConst" [GExpr.var "bits", GExpr.var "base", GExpr.var "cst"]
+          MapExpr.idM)).toBaseCom [] dim [("bits", bits), ("base", B), ("cst", C)] 0
+      = some ((List.range bits).foldl
+          (fun acc k => Com.useq acc (pcCell dim 0 B C k)) Com.cskip) :=
+  prepConst_lower_F dim bits B C 0
 
 theorem wires_pc (de : DefEnv) (F : Nat) (c : Ctx) (B bits : Nat)
     (hb : SExpr.evalF de F c (SExpr.var "base") = (B : ℂ))
@@ -2694,8 +2736,8 @@ abbrev pmBody : Circ :=
         (GExpr.lit 2)))
     Circ.skip
 
-theorem pmCell_lower (dim bits B C FL k : Nat) :
-    (FormalRV.QParam.elabAt shGadgets [] 6
+theorem pmCell_lower_F (dim bits B C FL k F : Nat) :
+    (FormalRV.QParam.elabAt shGadgets [] (F+6)
         [("b", 0+k), ("bits", bits), ("base", B), ("cst", C), ("flag", FL)]
         pmBody).toBaseCom [] dim
           [("bits", bits), ("base", B), ("cst", C), ("flag", FL)] 0
@@ -2713,8 +2755,8 @@ theorem pmCell_lower (dim bits B C FL k : Nat) :
     rw [if_neg hbit, FormalRV.QParam.elab_ite, hp]
     rfl
 
-theorem prepMasked_lower (dim bits B C FL : Nat) :
-    (FormalRV.QParam.elabAt shGadgets [] 8
+theorem prepMasked_lower_F (dim bits B C FL F : Nat) :
+    (FormalRV.QParam.elabAt shGadgets [] (F+8)
         [("bits", bits), ("base", B), ("cst", C), ("flag", FL)]
         (Circ.call "prepMasked"
           [GExpr.var "bits", GExpr.var "base", GExpr.var "cst", GExpr.var "flag"]
@@ -2723,11 +2765,23 @@ theorem prepMasked_lower (dim bits B C FL : Nat) :
       = some ((List.range bits).foldl
           (fun acc k => Com.useq acc (pmCell dim 0 B C FL k)) Com.cskip) := by
   show (FormalRV.QParam.unrollAsc
-          (fun k => FormalRV.QParam.elabAt shGadgets [] 6
+          (fun k => FormalRV.QParam.elabAt shGadgets [] (F+6)
             [("b", 0+k), ("bits", bits), ("base", B), ("cst", C), ("flag", FL)] pmBody)
           bits).toBaseCom [] dim [("bits", bits), ("base", B), ("cst", C), ("flag", FL)] 0 = _
   exact toBaseCom_unrollAsc [] dim [("bits", bits), ("base", B), ("cst", C), ("flag", FL)] 0 _ _
-    (pmCell_lower dim bits B C FL) bits
+    (fun k => pmCell_lower_F dim bits B C FL k F) bits
+
+
+theorem prepMasked_lower (dim bits B C FL : Nat) :
+    (FormalRV.QParam.elabAt shGadgets [] 8
+        [("bits", bits), ("base", B), ("cst", C), ("flag", FL)]
+        (Circ.call "prepMasked"
+          [GExpr.var "bits", GExpr.var "base", GExpr.var "cst", GExpr.var "flag"]
+          MapExpr.idM)).toBaseCom [] dim
+            [("bits", bits), ("base", B), ("cst", C), ("flag", FL)] 0
+      = some ((List.range bits).foldl
+          (fun acc k => Com.useq acc (pmCell dim 0 B C FL k)) Com.cskip) :=
+  prepMasked_lower_F dim bits B C FL 0
 
 /-! ## the three PINS -/
 
@@ -2858,5 +2912,61 @@ theorem prepMasked_row_is_satisfiable (F : Nat) (c : Ctx)
   prepMasked_meets_its_spec F c 6 2 0 3 5 hnc hbc hcc hfc
     (fun i hi => by interval_cases i <;> omega) (by omega) (by omega) _
     (prepMasked_lower 6 2 0 3 5)
+
+
+/-! ### ★★★★★ the Cuccaro chains are LOCAL to their block — §12d's hypothesis, DISCHARGED
+
+★ `[base, base + 2n + 1)` is exactly the window the gadget headers declare, so this is the
+`q: base + 2*n + 1` of the `.prog` read as a THEOREM about the prior design's gate. -/
+
+theorem cuccaro_MAJ_within (lo hi q : Nat) (h1 : lo ≤ q) (h2 : q + 2 < hi) :
+    gWithin lo hi (cuccaro_MAJ q (q+1) (q+2)) :=
+  ⟨⟨⟨by omega, by omega⟩, ⟨by omega, by omega⟩⟩,
+   ⟨⟨by omega, by omega⟩, ⟨by omega, by omega⟩⟩,
+   ⟨⟨by omega, by omega⟩, ⟨by omega, by omega⟩, ⟨by omega, by omega⟩⟩⟩
+
+theorem cuccaro_UMA_within (lo hi q : Nat) (h1 : lo ≤ q) (h2 : q + 2 < hi) :
+    gWithin lo hi (cuccaro_UMA q (q+1) (q+2)) :=
+  ⟨⟨⟨by omega, by omega⟩, ⟨by omega, by omega⟩, ⟨by omega, by omega⟩⟩,
+   ⟨⟨⟨by omega, by omega⟩, ⟨by omega, by omega⟩⟩,
+    ⟨⟨by omega, by omega⟩, ⟨by omega, by omega⟩⟩⟩⟩
+
+theorem cuccaro_MAJ_inv_within (lo hi q : Nat) (h1 : lo ≤ q) (h2 : q + 2 < hi) :
+    gWithin lo hi (cuccaro_MAJ_inv q (q+1) (q+2)) :=
+  ⟨⟨⟨by omega, by omega⟩, ⟨by omega, by omega⟩, ⟨by omega, by omega⟩⟩,
+   ⟨⟨⟨by omega, by omega⟩, ⟨by omega, by omega⟩⟩,
+    ⟨⟨by omega, by omega⟩, ⟨by omega, by omega⟩⟩⟩⟩
+
+theorem cuccaro_maj_chain_within : ∀ (n q lo hi : Nat), lo ≤ q → q + 2*n + 1 ≤ hi →
+    gWithin lo hi (cuccaro_maj_chain n q) := by
+  intro n
+  induction n with
+  | zero => intro q lo hi _ _; trivial
+  | succ m ih =>
+      intro q lo hi h1 h2
+      exact ⟨cuccaro_MAJ_within lo hi q h1 (by omega), ih (q+2) lo hi (by omega) (by omega)⟩
+
+theorem cuccaro_uma_chain_reverse_within : ∀ (n q lo hi : Nat), lo ≤ q → q + 2*n + 1 ≤ hi →
+    gWithin lo hi (cuccaro_uma_chain_reverse n q) := by
+  intro n
+  induction n with
+  | zero => intro q lo hi _ _; trivial
+  | succ m ih =>
+      intro q lo hi h1 h2
+      exact ⟨ih (q+2) lo hi (by omega) (by omega), cuccaro_UMA_within lo hi q h1 (by omega)⟩
+
+theorem cuccaro_maj_chain_inv_within : ∀ (n q lo hi : Nat), lo ≤ q → q + 2*n + 1 ≤ hi →
+    gWithin lo hi (cuccaro_maj_chain_inv n q) := by
+  intro n
+  induction n with
+  | zero => intro q lo hi _ _; trivial
+  | succ m ih =>
+      intro q lo hi h1 h2
+      exact ⟨ih (q+2) lo hi (by omega) (by omega), cuccaro_MAJ_inv_within lo hi q h1 (by omega)⟩
+
+theorem cuccaro_adder_within (n q lo hi : Nat) (h1 : lo ≤ q) (h2 : q + 2*n + 1 ≤ hi) :
+    gWithin lo hi (cuccaro_n_bit_adder_full n q) :=
+  ⟨cuccaro_maj_chain_within n q lo hi h1 h2,
+   cuccaro_uma_chain_reverse_within n q lo hi h1 h2⟩
 
 end FormalRV.QParamSpec.CorpusShor

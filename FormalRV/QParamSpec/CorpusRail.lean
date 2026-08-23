@@ -1300,4 +1300,127 @@ theorem specTriple_of_gate_transplant
   exact ⟨h.2, by rw [h.1]; exact c_eval_gateCom G hwt (enc c')⟩
 
 
+/-! ### §12d ★★★★★★ **THE LOCALITY OF A `Gate`** — what lets a COMPOSITE row exist
+
+⚠ The prior design's theorems are stated at ONE encoding (`cuccaro_input_F q_start false a b`),
+which is `false` on every wire outside the block.  A composite gadget's `assumes` is NOT: `condAdd`
+carries a `flag` qubit that the block never touches but the state must remember.  `Gate.applyNat_congr`
+(`Adder/Gidney.lean`) needs agreement on ALL of `[0, dim)`, so it cannot bridge that gap — the two
+states differ exactly at `flag`.
+
+★ What closes it is INTERVAL locality: a gate all of whose indices lie in `[lo, hi)` (a) leaves every
+wire outside that window alone, and (b) computes the same thing inside it from any two states that
+agree inside it.  Together those give `applyNat_update_out`: **an off-block wire passes straight
+through, and its value cannot change what the block computes.**  Every remaining composite row in
+the corpus is blocked on exactly this fact. -/
+
+def gWithin (lo hi : Nat) : Gate → Prop
+  | .I         => True
+  | .X q       => lo ≤ q ∧ q < hi
+  | .CX c t    => (lo ≤ c ∧ c < hi) ∧ (lo ≤ t ∧ t < hi)
+  | .CCX a b c => (lo ≤ a ∧ a < hi) ∧ (lo ≤ b ∧ b < hi) ∧ (lo ≤ c ∧ c < hi)
+  | .seq g h   => gWithin lo hi g ∧ gWithin lo hi h
+
+theorem gWithin_mono {lo hi lo' hi' : Nat} (h1 : lo' ≤ lo) (h2 : hi ≤ hi') :
+    ∀ g : Gate, gWithin lo hi g → gWithin lo' hi' g := by
+  intro g
+  induction g with
+  | I => intro _; trivial
+  | X q => intro h; obtain ⟨u1, u2⟩ := h; exact ⟨by omega, by omega⟩
+  | CX c t =>
+      intro h; obtain ⟨⟨u1, u2⟩, ⟨u3, u4⟩⟩ := h
+      exact ⟨⟨by omega, by omega⟩, ⟨by omega, by omega⟩⟩
+  | CCX a b c =>
+      intro h; obtain ⟨⟨u1, u2⟩, ⟨u3, u4⟩, ⟨u5, u6⟩⟩ := h
+      exact ⟨⟨by omega, by omega⟩, ⟨by omega, by omega⟩, ⟨by omega, by omega⟩⟩
+  | seq g h ihg ihh => intro hs; exact ⟨ihg hs.1, ihh hs.2⟩
+
+theorem applyNat_frame_out (lo hi : Nat) : ∀ g : Gate, gWithin lo hi g →
+    ∀ (f : Nat → Bool) (q : Nat), (q < lo ∨ hi ≤ q) → Gate.applyNat g f q = f q := by
+  intro g
+  induction g with
+  | I => intro _ f q _; rfl
+  | X p =>
+      intro hw f q hq
+      obtain ⟨u1, u2⟩ := hw
+      show update f p (!f p) q = f q
+      exact update_neq _ _ _ _ (by omega)
+  | CX c t =>
+      intro hw f q hq
+      obtain ⟨⟨u1, u2⟩, ⟨u3, u4⟩⟩ := hw
+      show update f t (xor (f t) (f c)) q = f q
+      exact update_neq _ _ _ _ (by omega)
+  | CCX a b c =>
+      intro hw f q hq
+      obtain ⟨⟨u1, u2⟩, ⟨u3, u4⟩, ⟨u5, u6⟩⟩ := hw
+      show update f c (xor (f c) (f a && f b)) q = f q
+      exact update_neq _ _ _ _ (by omega)
+  | seq g h ihg ihh =>
+      intro hw f q hq
+      show Gate.applyNat h (Gate.applyNat g f) q = f q
+      rw [ihh hw.2 _ q hq, ihg hw.1 f q hq]
+
+theorem applyNat_congr_within (lo hi : Nat) : ∀ g : Gate, gWithin lo hi g →
+    ∀ (f f' : Nat → Bool), (∀ q, lo ≤ q → q < hi → f q = f' q) →
+      ∀ q, lo ≤ q → q < hi → Gate.applyNat g f q = Gate.applyNat g f' q := by
+  intro g
+  induction g with
+  | I => intro _ f f' hff q h1 h2; exact hff q h1 h2
+  | X p =>
+      intro hw f f' hff q h1 h2
+      show update f p (!f p) q = update f' p (!f' p) q
+      by_cases hqp : q = p
+      · rw [hqp, update_eq, update_eq, hff p hw.1 hw.2]
+      · rw [update_neq _ _ _ _ hqp, update_neq _ _ _ _ hqp]; exact hff q h1 h2
+  | CX c t =>
+      intro hw f f' hff q h1 h2
+      show update f t (xor (f t) (f c)) q = update f' t (xor (f' t) (f' c)) q
+      by_cases hqt : q = t
+      · rw [hqt, update_eq, update_eq, hff t hw.2.1 hw.2.2, hff c hw.1.1 hw.1.2]
+      · rw [update_neq _ _ _ _ hqt, update_neq _ _ _ _ hqt]; exact hff q h1 h2
+  | CCX a b c =>
+      intro hw f f' hff q h1 h2
+      show update f c (xor (f c) (f a && f b)) q
+        = update f' c (xor (f' c) (f' a && f' b)) q
+      by_cases hqc : q = c
+      · rw [hqc, update_eq, update_eq, hff c hw.2.2.1 hw.2.2.2,
+            hff a hw.1.1 hw.1.2, hff b hw.2.1.1 hw.2.1.2]
+      · rw [update_neq _ _ _ _ hqc, update_neq _ _ _ _ hqc]; exact hff q h1 h2
+  | seq g h ihg ihh =>
+      intro hw f f' hff q h1 h2
+      show Gate.applyNat h (Gate.applyNat g f) q = Gate.applyNat h (Gate.applyNat g f') q
+      exact ihh hw.2 _ _ (fun w hw1 hw2 => ihg hw.1 f f' hff w hw1 hw2) q h1 h2
+
+/-- ★★★★★★ **AN OFF-BLOCK WIRE PASSES STRAIGHT THROUGH.** -/
+theorem applyNat_update_out (lo hi : Nat) (g : Gate) (hg : gWithin lo hi g)
+    (f : Nat → Bool) (w : Nat) (b : Bool) (hw : w < lo ∨ hi ≤ w) :
+    Gate.applyNat g (update f w b) = update (Gate.applyNat g f) w b := by
+  funext q
+  by_cases hqw : q = w
+  · subst hqw
+    rw [applyNat_frame_out lo hi g hg _ q hw, update_eq, update_eq]
+  · rw [update_neq _ _ _ _ hqw]
+    by_cases hin : lo ≤ q ∧ q < hi
+    · exact applyNat_congr_within lo hi g hg _ f
+        (fun x _ _ => update_neq _ _ _ _ (by omega)) q hin.1 hin.2
+    · rw [applyNat_frame_out lo hi g hg _ q (by omega),
+          applyNat_frame_out lo hi g hg f q (by omega)]
+      exact update_neq _ _ _ _ hqw
+
+/-! ## §13 ★★★★★★ THE COMPOSITION RULE — `a ⨾ b` on the BASIS rail
+
+★ The composable unit is NOT `specTriple` — a triple is about ONE block's `assumes`/`ensures` and a
+composite's mid-state is named by neither.  The composable unit is the BASIS ACTION
+`∀ f, c_eval C (pureOf dim f) = pureOf dim (a f)`, and this is the only rule needed to chain them.
+§12's `c_eval_gateCom` and §5's `c_eval_loop_basis` both produce exactly that shape, so a
+`gadget; gadget; gadget` body composes with two applications of this and no new semantics. -/
+
+theorem c_eval_useq_basis {dim : Nat} (C1 C2 : BaseCom dim) (a1 a2 : BasisFn → BasisFn)
+    (h1 : ∀ f, c_eval C1 (pureOf dim f) = pureOf dim (a1 f))
+    (h2 : ∀ f, c_eval C2 (pureOf dim f) = pureOf dim (a2 f))
+    (f : BasisFn) :
+    c_eval (Com.useq C1 C2) (pureOf dim f) = pureOf dim (a2 (a1 f)) := by
+  rw [c_eval_useq, h1, h2]
+
+
 end FormalRV.QParamSpec.CorpusRail
