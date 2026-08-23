@@ -4,7 +4,7 @@
   **`qppm_def name from "…/f.qppm"` — DECLARE A CONSTANT AS THE PARSE OF A FILE.**
 
   The QParamPPM analogue of `prog_def` (`QParamSpec/FromProg.lean:153`) and `qec_def`
-  (`QEC/Surface/FromQec.lean`).  Without it a `.qppm` is a document; with it the Lean constant IS
+  (`QParamQEC/FromQec.lean`).  Without it a `.qppm` is a document; with it the Lean constant IS
   the file, and a theorem about the constant is a theorem about the text.
 
   ⚠ **`addAndCompile`, NOT `addDecl`** — `addDecl` installs for the KERNEL only, with no LCNF, and

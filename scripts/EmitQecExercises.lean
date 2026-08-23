@@ -7,7 +7,7 @@
   d=27 surface-code lattice surgery, written out in the SAME surface syntax as
   `FormalRV/QEC/Examples/*.qec` so it can be read side by side with them — and PARSED BACK.
 
-  ★ THE EMITTER PARSES ITS OWN OUTPUT.  `QEC/Surface/Parser` checks the `[[n,k,d]]` against the
+  ★ THE EMITTER PARSES ITS OWN OUTPUT.  `QParamQEC/Parser` checks the `[[n,k,d]]` against the
   constructed code, that a merged block's `n` equals its operands' data qubits, that every
   `extract` range is exactly `rounds × checks`, and that the `program[q:,c:,anc:]` header matches
   the body.  A file that misstates any of them is REFUSED, so these numbers are held to, not
@@ -23,7 +23,7 @@ import FormalRV.QParamSpec.Parser
 import FormalRV.QParamSpec.Core.SourceLoad
 import FormalRV.Descent.CoherentPPM
 import FormalRV.Resource.PPMCount
-import FormalRV.QEC.Surface.FromQec
+import FormalRV.QParamQEC.FromQec
 import FormalRV.QEC.Gidney21.AdaptiveDispatch
 
 open FormalRV.Shor.Program.GateLang
@@ -158,7 +158,7 @@ def emit (nm : String) (env : VarEnv) (dataW : Nat) : IO Unit := do
       let txt := hdr ++ String.intercalate "\n" body ++ "\n"
       IO.FS.writeFile s!"FormalRV/QEC/Exercises/{nm}.qec" txt
       -- ★ PARSE IT BACK.  The emitter is not trusted; the parser is.
-      match FormalRV.QEC.Surface.Parser.parseProgram txt with
+      match FormalRV.QParamQEC.Parser.parseProgram txt with
       | .error e => IO.println s!"{nm}: ⚠ EMITTED BUT REFUSED BY THE PARSER — {e.take 160}"
       | .ok _    => IO.println s!"{nm}: ok — {ms.length} merges, q={patches} c={cLo} anc={ancLo}"
 

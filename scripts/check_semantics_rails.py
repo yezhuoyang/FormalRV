@@ -58,7 +58,14 @@ ROOT = os.path.dirname(HERE)
 # The module that DEFINES the language.  A file is in scope only if it transitively
 # imports this (or is it).  Without this filter the QEC layer's unrelated `abbrev Circ :=
 # List Nat` produces ~20 false positives, and a checker with false positives gets deleted.
-ANCHOR = "FormalRV.Shor.Program.GateLang"
+# ⚠ 2026-08-21: was `FormalRV.Shor.Program.GateLang`.  The QParam language (`Circ`, `GExpr`,
+# `GPred`, `MapExpr`) was MISFILED under `Shor/Program/` -- a directory named for one algorithm --
+# though it is the repo's universal circuit language, and that misfiling is exactly what made
+# ruling R-2 unimplementable: `check_layering.py`'s R2 forbids `FormalRV/QEC/**` from importing
+# `FormalRV.Shor.*`, but permits `FormalRV.QParam.*`.  Moving the file is what lets `IdxExpr` be
+# DELETED rather than excepted.  If this anchor is ever wrong the checker silently scopes to
+# nothing, so it is asserted below.
+ANCHOR = "FormalRV.QParam.GateLang"
 
 # Scanned trees.  `scripts/*.lean` are dump tools outside the library and are NOT scanned;
 # they emit listings by design and are not part of any proof.

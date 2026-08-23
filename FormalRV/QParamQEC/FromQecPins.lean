@@ -1,5 +1,5 @@
 /-
-  FormalRV.QEC.Surface.FromQecPins
+  FormalRV.QParamQEC.FromQecPins
   ────────────────────────────────
   **THE FIRST SOURCE-BOUND `.qec` OBJECT — and the controls that make the binding mean something.**
 
@@ -17,9 +17,9 @@
   The only sound check is: edit the `.qec`, then make a CONTENT change to this file, then rebuild.
   Recorded because a green file is otherwise evidence of nothing after a source edit.
 -/
-import FormalRV.QEC.Surface.FromQec
+import FormalRV.QParamQEC.FromQec
 
-namespace FormalRV.QEC.Surface
+namespace FormalRV.QParamQEC
 
 open FormalRV.QEC.Parametric FormalRV.QEC.Kernel FormalRV.PPM.Prog
 
@@ -177,7 +177,7 @@ program[q: 1, c: 24, anc: 0]:
   extract rounds=3 -> c[0,24)
 ").isOk == false
 
-end FormalRV.QEC.Surface
+end FormalRV.QParamQEC
 
 -- source-binding controls run 2026-08-22: perturbing 09_cnot_surface_d3.qec (c[0]->c[7]; deleting
 -- one `extract`; widening a syndrome range) each BREAKS cnotQec_shape with exit 1, and restoring

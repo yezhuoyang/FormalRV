@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-ONE GRAMMAR.  `Exercise/Parser.lean` is the ONLY concrete syntax for `Circ`, and the legacy
+ONE GRAMMAR.  `FormalRV/QParamSpec/Parser.lean` is the ONLY concrete syntax for `Circ`, and the legacy
 dialect it replaced has no production left.  This script refuses a reintroduction.
 
 WHY A SCRIPT AND NOT A THEOREM.  Two of the three things it checks are statements ABOUT THE SOURCE
@@ -15,7 +15,7 @@ WHAT IS CHECKED, and each is a thing that has actually gone wrong in this repo:
      FROZEN debug printer `Circ.render`, which is why the surface never modernised.
   2. NO `.qprog` FILE SURVIVES.  A stale file left beside the live one is how a reader ends up
      reviewing the wrong program.
-  3. EXACTLY ONE PARSER and EXACTLY ONE PRINTER under `Exercise/`.  A second `String -> Circ` or
+  3. EXACTLY ONE PARSER and EXACTLY ONE PRINTER under `FormalRV/QParamSpec/`.  A second `String -> Circ` or
      `Circ -> String` is a second grammar even if it is never called.
 
 EXIT 0 = one grammar.  EXIT 1 = a legacy spelling, a stale file, or a second parser.
@@ -29,7 +29,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 PROGRAMS = ROOT / "Exercise" / "programs"
-EXERCISE = ROOT / "Exercise"
+EXERCISE = ROOT / "FormalRV" / "QParamSpec"
 
 # (pattern, what it is, what to write instead)
 LEGACY = [
@@ -111,7 +111,7 @@ def main():
               f"no longer exists; delete it")
         failed = True
 
-    # 3. exactly one parser and one printer under Exercise/
+    # 3. exactly one parser and one printer under FormalRV/QParamSpec/
     parsers, printers = [], []
     for p in sorted(EXERCISE.rglob("*.lean")):
         text = p.read_text(encoding="utf-8")
@@ -124,12 +124,12 @@ def main():
     for p in parsers:
         if p != allowed_parser:
             print(f"FAIL: second parser in {p.relative_to(ROOT)} — one grammar means one "
-                  f"`parseFile`, in Exercise/Parser.lean")
+                  f"`parseFile`, in FormalRV/QParamSpec/Parser.lean")
             failed = True
     for p in printers:
         if p != allowed_printer:
             print(f"FAIL: second printer in {p.relative_to(ROOT)} — one grammar means one "
-                  f"renderer, in Exercise/Show.lean")
+                  f"renderer, in FormalRV/QParamSpec/Show.lean")
             failed = True
 
     if failed:

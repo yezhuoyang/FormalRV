@@ -1,5 +1,5 @@
 /-
-  FormalRV.QEC.Surface.ResourceModel
+  FormalRV.QParamQEC.ResourceModel
   ──────────────────────────────────
   **THE PHYSICAL RESOURCE MODEL THE `.qec` SURFACE'S `resource` LINES ARE READ FROM.**
 
@@ -40,7 +40,7 @@
 import FormalRV.QEC.CSSCode
 import FormalRV.QEC.LogicalFinder
 
-namespace FormalRV.QEC.Surface
+namespace FormalRV.QParamQEC
 
 open FormalRV.QEC
 
@@ -174,4 +174,4 @@ def chainAncData (w : Nat) : Nat := w - 1
 ★ An ancilla system has BOTH kinds — the gross code's 103 = 54 data + 49 check. -/
 def chainAncCheck (w : Nat) : Nat := w
 
-end FormalRV.QEC.Surface
+end FormalRV.QParamQEC

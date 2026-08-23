@@ -1,5 +1,5 @@
 /-
-  FormalRV.QEC.Surface.FromQec
+  FormalRV.QParamQEC.FromQec
   ────────────────────────────
   **`qec_def name from "…/f.qec"` — DECLARE A CONSTANT AS THE PARSE OF A FILE.**
 
@@ -22,10 +22,10 @@
   build result.  A negative control for this is the only way to know the binding is live —
   `FromQecPins` carries one.
 -/
-import FormalRV.QEC.Surface.ParserProgram
+import FormalRV.QParamQEC.ParserProgram
 import Lean.Elab.Command
 
-namespace FormalRV.QEC.Surface
+namespace FormalRV.QParamQEC
 
 open Lean Lean.Elab FormalRV.QEC.Parametric FormalRV.QEC.Kernel
 
@@ -47,7 +47,7 @@ deriving instance Lean.ToExpr for KStmt
 /-- The statements of a parsed `.qec` file. -/
 abbrev QecBody := List KStmt
 
-/-- `qec_def name from "FormalRV/QEC/Surface/programs/cnot.qec"` — declare `name : QecBody` AS THE
+/-- `qec_def name from "FormalRV/QParamQEC/programs/cnot.qec"` — declare `name : QecBody` AS THE
 PARSE of that file.  A parse error, or a missing file, is an elaboration error. -/
 syntax (name := qecDef) "qec_def " ident " from " str : command
 
@@ -73,4 +73,4 @@ def elabQecDef : CommandElab := fun stx => do
               safety      := .safe })
   | _ => throwUnsupportedSyntax
 
-end FormalRV.QEC.Surface
+end FormalRV.QParamQEC

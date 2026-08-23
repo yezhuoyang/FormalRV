@@ -3,7 +3,7 @@
 THE FIVE PARAMETRIC PROGRAMS MAY BE DEFINED ONLY BY THEIR `.prog` FILES.
 
 Owner's rule: `Exercise/programs/<P>.prog` is the ONE definition of program `<P>`; Lean may only
-PARSE it.  `Exercise/Programs.lean` therefore declares each program with `prog_def`, and this
+PARSE it.  `FormalRV/QParamSpec/Programs.lean` therefore declares each program with `prog_def`, and this
 script is what stops a hand-written Lean term from creeping back in.
 
 WHY A SCRIPT AND NOT A THEOREM.  "No Lean definition of `dj` exists" is a statement ABOUT THE
@@ -65,10 +65,10 @@ def main():
         return 1
     print("  self-test OK: the detector fires on `def dj`, not on `prog_def dj`")
 
-    # Only `Exercise/` is in scope. `FormalRV/` is the frozen shared library; its `shorProgram`
+    # Only `FormalRV/QParamSpec/` is in scope. `FormalRV/` is the frozen shared library; its `shorProgram`
     # and gadget definitions are NOT the exercise's five programs and are not covered by this rule.
     offenders = []
-    for f in sorted((ROOT / "Exercise").rglob("*.lean")):
+    for f in sorted((ROOT / "FormalRV" / "QParamSpec").rglob("*.lean")):
         try:
             text = f.read_text(encoding="utf-8")
         except (OSError, UnicodeDecodeError) as e:
@@ -88,7 +88,7 @@ def main():
         print("\n  Replace it with:  prog_def <name> from \"programs/<P>.prog\"")
         return 1
 
-    print(f"  OK: none of {PROGRAMS} is defined in Lean under Exercise/ "
+    print(f"  OK: none of {PROGRAMS} is defined in Lean under FormalRV/QParamSpec/ "
           f"— the .prog files are the sole source")
     return 0
 

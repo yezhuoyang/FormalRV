@@ -1,5 +1,5 @@
 /-
-  FormalRV.QEC.Surface.ParserProgram
+  FormalRV.QParamQEC.ParserProgram
   ──────────────────────────────────
   **THE `program[...]` SECTION — merge/split as first-class objects, with their ancillas.**
 
@@ -33,11 +33,11 @@
   stabilizer group, which this surface does not construct.  They are declared and carried, and a
   reader must treat them as the author's claim — unlike `n`, which is verified.
 -/
-import FormalRV.QEC.Surface.Parser
+import FormalRV.QParamQEC.Parser
 
-namespace FormalRV.QEC.Surface.Parser
+namespace FormalRV.QParamQEC.Parser
 
-open FormalRV.QEC FormalRV.QEC.Parametric FormalRV.QEC.Kernel FormalRV.QEC.Surface QecDecl
+open FormalRV.QEC FormalRV.QEC.Parametric FormalRV.QEC.Kernel FormalRV.QParamQEC QecDecl
 open FormalRV.PPM.Prog
 
 /-- The `program[q: .., c: .., anc: ..]` header — the resource the file DECLARES it uses. -/
@@ -218,4 +218,4 @@ def parseProgram (src : String) :
       throw s!"header says anc: {h.anc} but the body allocates {ancTotal} ancilla qubits"
     else return (⟨fams⟩, stmts, rngs, h)
 
-end FormalRV.QEC.Surface.Parser
+end FormalRV.QParamQEC.Parser

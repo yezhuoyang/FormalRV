@@ -1,5 +1,5 @@
 /-
-  FormalRV.QEC.Surface.LayoutPins
+  FormalRV.QParamQEC.LayoutPins
   ───────────────────────────────
   **PINS FOR `Layout` — the addressing controls, and the idle-resource laws.**
 
@@ -17,11 +17,11 @@
   free lunch, and exactly the `.getD`-shaped vacuity this repository keeps finding.  `xWtAt` is
   `Option`-valued precisely to make that unrepresentable, and this theorem is the proof it works.
 -/
-import FormalRV.QEC.Surface.Layout
+import FormalRV.QParamQEC.Layout
 import FormalRV.QEC.Codes.Surface.RotatedSurface
 import FormalRV.QEC.Logical
 
-namespace FormalRV.QEC.Surface
+namespace FormalRV.QParamQEC
 
 open FormalRV.QEC FormalRV.QEC.Codes.Surface QecDecl
 
@@ -88,4 +88,4 @@ theorem familyCxPerRound_scales (nm : String) (c : CSSCode) (k n : Nat) :
     familyCxPerRound ⟨nm, n, c, k⟩ = n * familyCxPerRound ⟨nm, 1, c, k⟩ := by
   simp [familyCxPerRound]
 
-end FormalRV.QEC.Surface
+end FormalRV.QParamQEC

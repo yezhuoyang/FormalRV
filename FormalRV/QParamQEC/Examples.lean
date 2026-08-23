@@ -1,5 +1,5 @@
 /-
-  FormalRV.QEC.Surface.Examples
+  FormalRV.QParamQEC.Examples
   ─────────────────────────────
   **THE WORKED EXAMPLES, RUNNABLE — read this file top to bottom.**
 
@@ -12,7 +12,7 @@
   cannot be `rfl`-ed at all (a `rfl` over `bb18`'s 248×248 matrices crashed the kernel after
   647 s), which is exactly why the laws are proved parametrically and Python supplies the data.
 
-      lake env lean FormalRV/QEC/Surface/Examples.lean
+      lake env lean FormalRV/QParamQEC/Examples.lean
 
   ⚠ An `#eval` is EVIDENCE, NOT A PROOF.  Nothing here is a theorem.  Read
   `ResourceModelPins.lean` for what is actually proved.
@@ -27,16 +27,16 @@
   | 4 | `lp39`, per logical qubit | ★★ the cost depends on WHICH logical qubit, 3× spread |
   | 5 | the convention gap | one-basis vs two-basis ancillas, ~25% of a qubit count |
 -/
-import FormalRV.QEC.Surface.ResourceModel
+import FormalRV.QParamQEC.ResourceModel
 import FormalRV.QEC.Codes.Surface.RotatedSurface
 import FormalRV.QEC.Codes.Surface.RotatedLogical
 import FormalRV.QEC.Instances
 import FormalRV.QEC.Logical
 import FormalRV.QEC.Codes.LiftedProduct.LPSurgeryCostModel
 
-namespace FormalRV.QEC.Surface.Examples
+namespace FormalRV.QParamQEC.Examples
 
-open FormalRV.QEC FormalRV.QEC.Surface FormalRV.QEC.Codes.Surface
+open FormalRV.QEC FormalRV.QParamQEC FormalRV.QEC.Codes.Surface
 open FormalRV.QEC.Instances FormalRV.QEC.LogicalFinder
 
 /-! ## §1. A CODE MEMORY — no surgery, only syndrome extraction.
@@ -134,4 +134,4 @@ under-report syndrome load by three orders of magnitude. -/
 #eval ("idle cx/round at 10 000 patches, d=27", 10000 * stabCx (rotatedSurface 27))
 #eval ("idle:active block ratio, 2 in surgery", (10000 - 2) / 2)
 
-end FormalRV.QEC.Surface.Examples
+end FormalRV.QParamQEC.Examples

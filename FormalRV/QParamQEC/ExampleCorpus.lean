@@ -1,5 +1,5 @@
 /-
-  FormalRV.QEC.Surface.ExampleCorpus
+  FormalRV.QParamQEC.ExampleCorpus
   ──────────────────────────────────
   **EVERY `.qec` EXAMPLE, BOUND — the corpus in `FormalRV/QEC/Examples/`.**
 
@@ -26,9 +26,9 @@
   the grammar yet, so nothing here checks a declared cost against a computed one — that is the next
   piece of work, not a claim this file makes.
 -/
-import FormalRV.QEC.Surface.FromQec
+import FormalRV.QParamQEC.FromQec
 
-namespace FormalRV.QEC.Surface
+namespace FormalRV.QParamQEC
 
 open FormalRV.QEC.Kernel FormalRV.PPM.Prog
 
@@ -89,4 +89,4 @@ theorem two_block_merge_shape :
     merge_two_blks[0]?
       = some (KStmt.mergeOp [⟨.lit 0, .lit 0, PKind.z⟩, ⟨.lit 1, .lit 0, PKind.z⟩]) := rfl
 
-end FormalRV.QEC.Surface
+end FormalRV.QParamQEC

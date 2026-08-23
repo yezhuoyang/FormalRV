@@ -1,5 +1,5 @@
 /-
-  FormalRV.QEC.Surface.StatementsPins
+  FormalRV.QParamQEC.StatementsPins
   ───────────────────────────────────
   **SMALL EXAMPLES, SMALLEST FIRST — each with its resource CHECKED.**
 
@@ -19,11 +19,11 @@
   ⚠ §5 is the one that matters.  Every builder is `Option`-valued so an unresolvable address is an
   ERROR rather than wire `0` with weight `0` — a merge that looks free.
 -/
-import FormalRV.QEC.Surface.Statements
+import FormalRV.QParamQEC.Statements
 import FormalRV.QEC.Codes.Surface.RotatedSurface
 import FormalRV.QEC.Logical
 
-namespace FormalRV.QEC.Surface
+namespace FormalRV.QParamQEC
 
 open FormalRV.QEC FormalRV.QEC.Codes.Surface FormalRV.QEC.Parametric FormalRV.QEC.Kernel
 open FormalRV.PPM.Prog QecDecl
@@ -112,4 +112,4 @@ theorem extract_is_a_node : extractK 3 = KStmt.extract (.lit 3) := rfl
 theorem split_is_a_node   : splitK     = KStmt.split := rfl
 theorem decode_is_a_node  : decodeK 3  = KStmt.decode (.lit 3) := rfl
 
-end FormalRV.QEC.Surface
+end FormalRV.QParamQEC

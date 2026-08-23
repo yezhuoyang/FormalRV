@@ -216,6 +216,11 @@ def compileStmtC (n : Nat) (B : EncBasis) (k : Nat) : PPMStmt → Option GCirc
   | .frame _          => some .skip
   | .correct _ _ _    => some .skip
   | .correctQ _ _ _   => some .skip
+  -- ★ A RECORD COMPILES TO `skip`, and that is EXPRESSIBLE rather than refused.  `c<dst> := p<src>`
+  -- names an outcome the `p` register already holds: no physical operation, so a circuit language
+  -- with no conditional node loses nothing by emitting nothing.  ⚠ Contrast the `measureSel` arms
+  -- above, which return `none` — those DO have runtime content `GCirc` cannot express.
+  | .record _ _       => some .skip
   | .useT _           => some .skip
   | .useCCZ _ _ _     => some .skip
 

@@ -224,13 +224,22 @@ TIER_PATTERNS: list[tuple[str, str, str]] = [
 
 # R11 external allowlists, by tier.  An entry ending in "." is a prefix, else it
 # is exact.  Tiers above SYNTAX are unconstrained outward.
-#   SYNTAX may see the IR SYNTAX (`FormalRV.Shor.Program.*` -- the frozen program
-#   language and the paper programs) and the proof gate, and nothing else.  The
-#   syntax layer's own purity is R8's job, not this rule's.
+#   SYNTAX may see the IR SYNTAX (`FormalRV.Shor.Program.*` -- the paper programs --
+#   plus `FormalRV.QParam.GateLang`, the QParam circuit language itself) and the proof
+#   gate, and nothing else.  The syntax layer's own purity is R8's job, not this rule's.
+#
+# ⚠ 2026-08-21: `GateLang` (`Circ`/`GExpr`/`GPred`/`MapExpr`) MOVED from
+# `FormalRV.Shor.Program.GateLang` to `FormalRV.QParam.GateLang` -- it is the repo's universal
+# circuit language and was misfiled under a directory named for one algorithm, which is what made
+# ruling R-2 unimplementable (R2 forbids QEC from importing `FormalRV.Shor.*`, but permits
+# `FormalRV.QParam.*`).  Re-listed here as an EXACT module, not the `FormalRV.QParam.` prefix:
+# `FormalRV/QParam/` also holds semantics modules (`Unitary`, `Elab`, the `Ex*` examples) that a
+# SYNTAX-tier module must still NOT import.  So this is a TIGHTENING of the old prefix rule.
 EXTERNAL_ALLOWED: dict[str, tuple[str, ...]] = {
     "OBLIGATION": (),
     "TRANSFER": ("FormalRV.Contract.Obligation",),
-    "SYNTAX": ("FormalRV.Shor.Program.", "FormalRV.Verifier.ProofGate"),
+    "SYNTAX": ("FormalRV.Shor.Program.", "FormalRV.QParam.GateLang",
+               "FormalRV.Verifier.ProofGate"),
 }
 
 # The edges that are broken TODAY, each with its repair.  Listed => "[known]",
@@ -391,6 +400,14 @@ def _self_test() -> tuple[list[str], int]:
     hard, *_ = run({f"{P}.G.Layout": ("FormalRV.Shor.Program.GateLang",
                                       "FormalRV.Verifier.ProofGate")})
     expect("R11 silent on SYNTAX -> IR syntax + the proof gate", hard == [])
+    # ⚠ 2026-08-21: the QParam language's new home.  Without these two the allowlist entry added
+    # for the GateLang move would be UNTESTED -- and the pair is what makes it a control rather
+    # than a permission: the EXACT module is admitted, a SIBLING under the same directory is not.
+    hard, *_ = run({f"{P}.G.Layout": ("FormalRV.QParam.GateLang",)})
+    expect("R11 silent on SYNTAX -> FormalRV.QParam.GateLang (the QParam language)", hard == [])
+    hard, *_ = run({f"{P}.G.Layout": ("FormalRV.QParam.Unitary",)})
+    expect("R11 FIRES on SYNTAX -> a SIBLING QParam module (entry is EXACT, not a prefix)",
+           len(hard) == 1 and hard[0].startswith("R11"))
     hard, *_ = run({f"{C}.Obligation": ("FormalRV.Core.Gate",)})
     expect("R11 FIRES on OBLIGATION -> any FormalRV at all", len(hard) == 1)
     hard, *_ = run({f"{C}.Transfer": (f"{C}.Obligation",), f"{C}.Obligation": ()})

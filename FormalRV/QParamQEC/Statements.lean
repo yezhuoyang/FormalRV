@@ -1,5 +1,5 @@
 /-
-  FormalRV.QEC.Surface.Statements
+  FormalRV.QParamQEC.Statements
   ───────────────────────────────
   **THE `.qec` STATEMENT SURFACE — `merge` / `extract` / `frameUpd` OVER LOGICAL ADDRESSES.**
 
@@ -28,11 +28,11 @@
   `LayoutPins.xWtAt_out_of_range_is_none` exists to block.  A refused address must not become
   wire 0.
 -/
-import FormalRV.QEC.Surface.Layout
+import FormalRV.QParamQEC.Layout
 import FormalRV.QEC.Parametric.Syntax
 import FormalRV.QEC.Kernel.Syntax
 
-namespace FormalRV.QEC.Surface
+namespace FormalRV.QParamQEC
 
 open FormalRV.QEC FormalRV.QEC.Parametric FormalRV.QEC.Kernel FormalRV.PPM.Prog QecDecl
 
@@ -140,4 +140,4 @@ def mergeAncData (D : QecDecl) (as : List Addr) : Option Nat :=
 def mergeAncCheck (D : QecDecl) (as : List Addr) : Option Nat :=
   (mergeWt D as).map chainAncCheck
 
-end FormalRV.QEC.Surface
+end FormalRV.QParamQEC

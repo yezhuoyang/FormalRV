@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-CROSS-CHECK FOR `FormalRV/QEC/Surface/ResourceModel.lean` — the Python half.
+CROSS-CHECK FOR `FormalRV/QParamQEC/ResourceModel.lean` — the Python half.
 
 THE DIVISION OF LABOUR, AND WHY
 ───────────────────────────────

@@ -1,5 +1,5 @@
 /-
-  FormalRV.QEC.Surface.Parser
+  FormalRV.QParamQEC.Parser
   ───────────────────────────
   **THE `.qec` READER — text in, `QecDecl` + `List QecStmtS` out.**
 
@@ -35,14 +35,14 @@
   such an edit REPLAYS.  After editing a `.qec`, make a content change to the `.lean` that reads it
   before believing any result, green or red.
 -/
-import FormalRV.QEC.Surface.Statements
+import FormalRV.QParamQEC.Statements
 import FormalRV.QEC.Codes.LiftedProduct.LPSurgeryCostModel
 import FormalRV.QEC.CodeDimension
 import FormalRV.QParamSpec.Core.SourceLoad
 
-namespace FormalRV.QEC.Surface.Parser
+namespace FormalRV.QParamQEC.Parser
 
-open FormalRV.QEC FormalRV.QEC.Parametric FormalRV.QEC.Kernel FormalRV.QEC.Surface QecDecl
+open FormalRV.QEC FormalRV.QEC.Parametric FormalRV.QEC.Kernel FormalRV.QParamQEC QecDecl
 open FormalRV.PPM.Prog
 
 /-! ## §1. Lexical helpers. -/
@@ -174,4 +174,4 @@ def parseRounds (s : String) : Option Nat :=
 ⚠ An earlier `parseFile` lived here and is DELETED, not kept alongside: `parseProgram` supersedes
 it, and two file parsers for one grammar is precisely the duplication the one-home rule forbids. -/
 
-end FormalRV.QEC.Surface.Parser
+end FormalRV.QParamQEC.Parser

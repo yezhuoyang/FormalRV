@@ -7,7 +7,7 @@
   corpus, down the whole chain: `.prog → Circ → PPMSymN → PPM → Gidney21.compileToQEC` at d = 27.
 
   ⚠⚠ **WITHOUT THIS FILE THEY WERE DOCUMENTS, NOT PARSES.**  The emitter parses its own output, but
-  that check lives in a script nobody runs on a build.  `FormalRV/QEC/Surface/ExampleCorpus.lean`
+  that check lives in a script nobody runs on a build.  `FormalRV/QParamQEC/ExampleCorpus.lean`
   binds all eight hand-written examples with `qec_def`; the generated four were bound by nothing, so
   a regeneration that silently broke them would have gone unnoticed until someone opened one.
   Binding them makes the build the check — the project's standing rule that the obligation must BE
@@ -20,7 +20,7 @@
   says nothing about the MIXED-AXIS measurements those files carry as comments — the `.qec` `merge`
   production is single-axis, so those never became statements to check.
 -/
-import FormalRV.QEC.Surface.FromQec
+import FormalRV.QParamQEC.FromQec
 
 -- ⚠ `qec_def` REFLECTS the parsed statements into a Lean term, and the two large programs
 --   (6880 and 3682 statements) exceed the default recursion limit while doing it.  The files
@@ -29,7 +29,7 @@ set_option maxRecDepth 100000
 
 namespace FormalRV.QEC.Exercises
 
-open FormalRV.QEC.Kernel FormalRV.QEC.Surface FormalRV.PPM.Prog
+open FormalRV.QEC.Kernel FormalRV.QParamQEC FormalRV.PPM.Prog
 
 qec_def dj        from "FormalRV/QEC/Exercises/10_DJ.qec"
 qec_def grover    from "FormalRV/QEC/Exercises/20_Grover.qec"

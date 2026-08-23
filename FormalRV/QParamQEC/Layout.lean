@@ -1,5 +1,5 @@
 /-
-  FormalRV.QEC.Surface.Layout
+  FormalRV.QParamQEC.Layout
   ───────────────────────────
   **THE `codes:` DECLARATION OF A `.qec` FILE, AND THE ADDRESSING IT LICENSES.**
 
@@ -42,10 +42,10 @@
   idle syndrome extraction outweighs the active work by ~5 000×, which is why **program duration
   is a QEC-layer quantity** (`idleCxOver`).
 -/
-import FormalRV.QEC.Surface.ResourceModel
+import FormalRV.QParamQEC.ResourceModel
 import FormalRV.QEC.BlockAddressing
 
-namespace FormalRV.QEC.Surface
+namespace FormalRV.QParamQEC
 
 open FormalRV.QEC
 
@@ -124,4 +124,4 @@ def idleCxOver (D : QecDecl) (T : Nat) : Nat :=
 
 end QecDecl
 
-end FormalRV.QEC.Surface
+end FormalRV.QParamQEC

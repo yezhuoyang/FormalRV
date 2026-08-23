@@ -7,7 +7,7 @@ adds its own `SProp2`, its own `holdsAt`, or its own little `parseRequires` stil
 nothing in the logic objects to a second definition.  Only a check over the SOURCE TEXT can say
 "there must be exactly one".
 
-Refuses, under Exercise/:
+Refuses, under FormalRV/QParamSpec/:
   * a second `inductive SProp` / `inductive CmpOp` / `inductive SExpr` (a parallel expr language)
   * a second interpreter — any `SProp … : Prop` definition other than the two in SpecAst.lean
   * a second spec parser (`parseSProp` / `parseSpecBlock` outside Parser.lean)
@@ -22,7 +22,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-EX = ROOT / "Exercise"
+EX = ROOT / "FormalRV" / "QParamSpec"
 
 HOME = {
     "SProp inductive":  ("Core/SpecAst.lean", re.compile(r"^inductive\s+SProp\b", re.M)),
@@ -34,7 +34,7 @@ HOME = {
     "spec_def command": ("FromProg.lean",     re.compile(r'syntax\s*\(name\s*:=\s*specDef\)', re.M)),
 }
 
-# A parallel expression language is banned outright, anywhere under Exercise/.
+# A parallel expression language is banned outright, anywhere under FormalRV/QParamSpec/.
 BANNED = {
     "SExpr inductive (arithmetic is GExpr — see SpecAst.lean §0.1 rule 2)":
         re.compile(r"^inductive\s+SExpr\b", re.M),
@@ -100,20 +100,20 @@ def main():
                 ln = txt[: m.start()].count("\n") + 1
                 hits.append((p.relative_to(EX).as_posix(), ln, m.group(0).strip()))
         if not hits:
-            problems.append(f"{label}: MISSING — expected in Exercise/{home}")
+            problems.append(f"{label}: MISSING — expected in FormalRV/QParamSpec/{home}")
             continue
         strays = [h for h in hits if h[0] != home]
         for f, ln, txt in strays:
             problems.append(
-                f"{label}: SECOND DEFINITION at Exercise/{f}:{ln} — `{txt}`\n"
-                f"      the one home is Exercise/{home}. Extend it there; see SpecAst.lean §0.1.")
+                f"{label}: SECOND DEFINITION at FormalRV/QParamSpec/{f}:{ln} — `{txt}`\n"
+                f"      the one home is FormalRV/QParamSpec/{home}. Extend it there; see SpecAst.lean §0.1.")
 
     for label, rx in BANNED.items():
         for p in files:
             txt = p.read_text(encoding="utf-8", errors="replace")
             for m in rx.finditer(txt):
                 ln = txt[: m.start()].count("\n") + 1
-                problems.append(f"BANNED {label}: Exercise/{p.relative_to(EX).as_posix()}:{ln}")
+                problems.append(f"BANNED {label}: FormalRV/QParamSpec/{p.relative_to(EX).as_posix()}:{ln}")
 
     if problems:
         print("check_spec_one_home: REFUSED\n")
@@ -121,7 +121,7 @@ def main():
             print("  " + pr)
         return 1
 
-    print(f"  OK: {len(files)} Lean file(s) under Exercise/ — "
+    print(f"  OK: {len(files)} Lean file(s) under FormalRV/QParamSpec/ — "
           f"1 SProp, 1 interpreter, 1 spec parser, 1 spec printer, 1 spec_def.")
     return 0
 

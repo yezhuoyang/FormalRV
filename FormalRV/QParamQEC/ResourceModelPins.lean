@@ -1,5 +1,5 @@
 /-
-  FormalRV.QEC.Surface.ResourceModelPins
+  FormalRV.QParamQEC.ResourceModelPins
   ──────────────────────────────────────
   **THE PINS FOR `ResourceModel` — every number CHECKED, and the two anti-vacuity controls.**
 
@@ -31,12 +31,12 @@
     X-weights `4` and `10`.  `LPSurgeryCostModel.T5e_lp39_identical_footprints` proves the shipped
     `surgeryPhysQubits` returns `78` for BOTH — so §4 REFUTES a live model, it does not restate one.
 -/
-import FormalRV.QEC.Surface.ResourceModel
+import FormalRV.QParamQEC.ResourceModel
 import FormalRV.QEC.Codes.Surface.RotatedSurface
 import FormalRV.QEC.Logical
 import FormalRV.QEC.Codes.LiftedProduct.LPSurgeryCostModel
 
-namespace FormalRV.QEC.Surface
+namespace FormalRV.QParamQEC
 
 open FormalRV.QEC FormalRV.QEC.Codes.Surface
 
@@ -139,4 +139,4 @@ theorem convention_gap_surface7 :
     extractionAnc (rotatedSurface 7) = 48 ∧ extractionAncOneBasis (rotatedSurface 7) = 24 :=
   ⟨rfl, rfl⟩
 
-end FormalRV.QEC.Surface
+end FormalRV.QParamQEC
