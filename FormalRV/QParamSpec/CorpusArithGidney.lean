@@ -697,4 +697,97 @@ theorem gidAdderG_applyNat (m : Nat) (f : BasisFn) :
   rw [gidFullG_applyNat m f, gidFullRevPG_applyNat m _]
   rfl
 
+
+/-! ## §10 THE CARRY BAND, AND `gidAdder`'s `Gate.WellTyped`
+
+★ The carry band completes the stride-3 triple; `wires_gid_read`/`_target` are §2's other two.
+★ `WellTyped` comes from §12b″'s three loop lemmas plus one `omega` per cell — no induction is
+written here, which is the point of having put them on the rail. -/
+
+theorem wires_gid_carry (de : DefEnv) (F : Nat) (c : Ctx) (N : Nat)
+    (hn : SExpr.evalF de F c (SExpr.var "n") = (N : ℂ)) :
+    Band.wires de F c
+        (Band.strided Space.q (SExpr.lit 2)
+          (SExpr.add (SExpr.mul (SExpr.lit 3) (SExpr.var "n")) (SExpr.lit 2)) (SExpr.lit 3))
+      = strideWires 2 3 N := by
+  rw [wires_strided_q de F c _ _ _ 2 (3*N+2) 3 (valN_lit _ _ _ _)
+        (valN_add _ _ _ _ _ (3*N) 2 (valN_mul _ _ _ _ _ 3 N (valN_lit _ _ _ _) hn)
+          (valN_lit _ _ _ _)) (valN_lit _ _ _ _) (by omega)]
+  congr 1
+  omega
+
+/-! ### `WellTyped`, cell by cell -/
+
+theorem gidPropCellG_wt (dim N : Nat) (hdim : 3*N + 2 ≤ dim) (k : Nat) (hk : k < N - 1) :
+    Gate.WellTyped dim (gidPropCellG k) := by
+  cases k with
+  | zero => exact ⟨⟨by omega, by omega, by omega, by omega, by omega, by omega⟩,
+                   ⟨by omega, by omega, by omega⟩, by omega, by omega, by omega⟩
+  | succ J =>
+      refine ⟨⟨by omega, by omega, by omega, by omega, by omega, by omega⟩, ?_, ?_, ?_⟩
+      · exact ⟨by omega, by omega, by omega⟩
+      · exact ⟨by omega, by omega, by omega⟩
+      · exact ⟨by omega, by omega, by omega⟩
+
+theorem gidLastG_wt (dim N : Nat) (hdim : 3*N + 2 ≤ dim) (hN : 2 ≤ N) :
+    Gate.WellTyped dim (gidLastG (N-1)) := by
+  cases h : N - 1 with
+  | zero => exact ⟨⟨by omega, by omega, by omega, by omega, by omega, by omega⟩, by omega⟩
+  | succ J =>
+      exact ⟨⟨by omega, by omega, by omega, by omega, by omega, by omega⟩,
+             ⟨by omega, by omega, by omega⟩⟩
+
+theorem gidFullG_wt (dim N : Nat) (hdim : 3*N + 2 ≤ dim) (hN : 2 ≤ N) :
+    Gate.WellTyped dim (gidFullG N) :=
+  ⟨ascGate_wellTyped gidPropCellG (by omega) (N-1)
+      (fun k hk => gidPropCellG_wt dim N hdim k hk),
+   gidLastG_wt dim N hdim hN⟩
+
+theorem gidFinalCx_wt (dim N : Nat) (hdim : 3*N + 2 ≤ dim) :
+    Gate.WellTyped dim (gidney_final_cx_cascade N) :=
+  gate_wellTyped_mono (gidney_final_cx_cascade_wellTyped N N (le_refl N))
+    (by unfold adder_n_qubits; omega)
+
+theorem gidPropRevCellG_wt (dim N : Nat) (hdim : 3*N + 2 ≤ dim) (k : Nat) (hk : k < N - 1) :
+    Gate.WellTyped dim (gidPropRevCellG k) := by
+  cases k with
+  | zero =>
+      refine ⟨⟨?_, ?_, ?_⟩, ?_⟩
+      · exact ⟨by omega, by omega, by omega⟩
+      · exact ⟨by omega, by omega, by omega⟩
+      · exact ⟨by omega, by omega, by omega, by omega, by omega, by omega⟩
+      · exact ⟨by omega, by omega, by omega⟩
+  | succ J =>
+      refine ⟨⟨?_, ?_, ?_, ?_⟩, ?_⟩
+      · exact ⟨by omega, by omega, by omega⟩
+      · exact ⟨by omega, by omega, by omega⟩
+      · exact ⟨by omega, by omega, by omega⟩
+      · exact ⟨by omega, by omega, by omega, by omega, by omega, by omega⟩
+      · exact ⟨by omega, by omega, by omega⟩
+
+theorem gidLastRevPG_wt (dim N : Nat) (hdim : 3*N + 2 ≤ dim) (hN : 2 ≤ N) :
+    Gate.WellTyped dim (gidLastRevPG (N-1)) := by
+  cases h : N - 1 with
+  | zero =>
+      exact ⟨⟨by omega, ⟨by omega, by omega, by omega, by omega, by omega, by omega⟩⟩,
+             ⟨by omega, by omega, by omega⟩⟩
+  | succ J =>
+      exact ⟨⟨⟨by omega, by omega, by omega⟩,
+              ⟨by omega, by omega, by omega, by omega, by omega, by omega⟩⟩,
+             ⟨by omega, by omega, by omega⟩⟩
+
+theorem gidFullRevPG_wt (dim N : Nat) (hdim : 3*N + 2 ≤ dim) (hN : 2 ≤ N) :
+    Gate.WellTyped dim (gidFullRevPG N) :=
+  ⟨gidLastRevPG_wt dim N hdim hN,
+   -- ⚠ the seed's obligation is `Gate.WellTyped dim Gate.I`, which is DEFINITIONALLY `0 < dim`
+   --   but not SYNTACTICALLY: `omega` cannot see through the definition and reports a spurious
+   --   counterexample.  The `show` is what hands it a goal it can read.
+   downGate_wellTyped gidPropRevCellG (N-1) Gate.I (by show (0:Nat) < dim; omega)
+     (fun k hk => gidPropRevCellG_wt dim N hdim k hk)⟩
+
+/-- ★★★★★ `gidAdder`'s parse is WELL TYPED — three components, each from §12b″ plus `omega`. -/
+theorem gidAdderG_wt (dim N : Nat) (hdim : 3*N + 2 ≤ dim) (hN : 2 ≤ N) :
+    Gate.WellTyped dim (gidAdderG N) :=
+  ⟨gidFullG_wt dim N hdim hN, gidFinalCx_wt dim N hdim, gidFullRevPG_wt dim N hdim hN⟩
+
 end FormalRV.QParamSpec.CorpusArithGidney
