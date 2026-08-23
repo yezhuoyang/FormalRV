@@ -5516,4 +5516,141 @@ theorem condAdd_step (bits B C W1 W2 v : Nat) (b1 b2 : Bool)
       applyNat_update_out B (B + 2*bits + 1) _ hPw _ W1 b1 hW1,
       prep_normalises bits B _ _ _ hKb hKb hmod, Nat.xor_self]
 
+
+/-! ## §N.23 ★★★★★★ **THE OTHER FOUR STEPS** — `cAddModN`'s five statements, all as STATE MAPS
+
+★ With §N.22's `condAdd_step` these are the five, and every one has the same shape: the block is
+restored and only the FLAG moves.  `compare_mid` is the part `compareConst` and `ctrlCompare`
+SHARE — it stops one statement short, because the two differ in exactly the closing prepare
+(`compareConst` closes with an UNCONTROLLED `ccPrep`, `ctrlCompare` with a CONTROLLED `pmF`).
+
+★ Splitting there is not tidiness: it is what leaves the control's value as the OUTERMOST update,
+which is the only reason `pmF_eq_prep` can fire on the closing statement at all.
+
+⚠ `rw` picks the FIRST match, and in `ctrlCompare_step` BOTH the inner and the outer `pmF` match
+`pmF_eq_prep`.  Pin the inner one by passing its state explicitly, or the rewrite silently lands on
+the wrong statement.
+
+⚠ `ctrlCompare_step` needs NO case split on the control: the `d = 0` branch comes out as
+"compare against `2^bits`", which every `v < 2^bits` fails — the same trick as §N.16. -/
+
+/-- ★★★★★★ the COMPARE shape, up to but NOT including the closing prepare.
+
+⚠ The two users differ ONLY in that last statement — `compareConst` closes with an UNCONTROLLED
+`ccPrep`, `ctrlCompare` with a CONTROLLED `pmF` — so the shared part has to stop here.  Splitting
+it at this point is what lets `pmF_eq_prep` fire on the closing statement with the control's value
+still visible as the OUTERMOST update. -/
+theorem compare_mid (bits B M FL CT v : Nat) (bf bd : Bool)
+    (hM0 : 0 < M) (hMb : M ≤ 2^bits) (hv : v < 2^bits)
+    (hFL : FL < B ∨ B + 2*bits + 1 ≤ FL) (hCT : CT < B ∨ B + 2*bits + 1 ≤ CT)
+    (hne : CT ≠ FL) :
+    Gate.applyNat (cuccaro_maj_chain_inv bits B)
+      (ccAct B bits FL
+        (Gate.applyNat (cuccaro_maj_chain bits B)
+          (Gate.applyNat (ccPrep bits B M)
+            (update (update (cuccaro_input_F B false 0 v) FL bf) CT bd))))
+      = update (update (Gate.applyNat (ccPrep bits B M) (cuccaro_input_F B false 0 v)) FL
+          (xor bf (decide (M ≤ v)))) CT bd := by
+  have hPw : gWithin B (B + 2*bits + 1) (ccPrep bits B M) :=
+    prepareConstRead_within B (B + 2*bits + 1) B (2^bits - M) bits (le_refl B) (by omega)
+  have hMw : gWithin B (B + 2*bits + 1) (cuccaro_maj_chain bits B) :=
+    cuccaro_maj_chain_within bits B B (B + 2*bits + 1) (le_refl B) (by omega)
+  have hMIw : gWithin B (B + 2*bits + 1) (cuccaro_maj_chain_inv bits B) :=
+    cuccaro_maj_chain_inv_within bits B B (B + 2*bits + 1) (le_refl B) (by omega)
+  rw [applyNat_update_out B (B + 2*bits + 1) _ hPw _ CT bd hCT,
+      applyNat_update_out B (B + 2*bits + 1) _ hPw _ FL bf hFL,
+      applyNat_update_out B (B + 2*bits + 1) _ hMw _ CT bd hCT,
+      applyNat_update_out B (B + 2*bits + 1) _ hMw _ FL bf hFL,
+      show Gate.applyNat (cuccaro_maj_chain bits B)
+            (Gate.applyNat (ccPrep bits B M) (cuccaro_input_F B false 0 v))
+          = Gate.applyNat (cuccaro_compareConstForwardGate bits B M)
+              (cuccaro_input_F B false 0 v) from rfl]
+  unfold ccAct
+  rw [update_neq _ _ _ _ hne.symm, update_eq,
+      update_neq _ _ _ _ (show B + 2*bits ≠ CT by omega),
+      update_neq _ _ _ _ (show B + 2*bits ≠ FL by omega),
+      cuccaro_compareConstForward_top_carry bits B M v hM0 hMb hv,
+      FormalRV.Framework.update_comm _ CT FL _ _ hne, update_update,
+      applyNat_update_out B (B + 2*bits + 1) _ hMIw _ CT bd hCT,
+      applyNat_update_out B (B + 2*bits + 1) _ hMIw _ FL _ hFL,
+      show Gate.applyNat (cuccaro_compareConstForwardGate bits B M)
+            (cuccaro_input_F B false 0 v)
+          = Gate.applyNat (cuccaro_maj_chain bits B)
+              (Gate.applyNat (ccPrep bits B M) (cuccaro_input_F B false 0 v)) from rfl,
+      cuccaro_maj_chain_inv_after_chain_eq_id bits B _]
+
+/-- ★ `compareConst`'s step: the block is restored and only the FLAG moves. -/
+theorem compareConst_step (bits B N FL CT v : Nat) (bf bd : Bool)
+    (hN0 : 0 < N) (hNb : N ≤ 2^bits) (hv : v < 2^bits)
+    (hFL : FL < B ∨ B + 2*bits + 1 ≤ FL) (hCT : CT < B ∨ B + 2*bits + 1 ≤ CT)
+    (hne : CT ≠ FL) :
+    Gate.applyNat (ccPrep bits B N)
+      (Gate.applyNat (cuccaro_maj_chain_inv bits B)
+        (ccAct B bits FL
+          (Gate.applyNat (cuccaro_maj_chain bits B)
+            (Gate.applyNat (ccPrep bits B N)
+              (update (update (cuccaro_input_F B false 0 v) FL bf) CT bd)))))
+      = update (update (cuccaro_input_F B false 0 v) FL (xor bf (decide (N ≤ v)))) CT bd := by
+  have hPw : gWithin B (B + 2*bits + 1) (ccPrep bits B N) :=
+    prepareConstRead_within B (B + 2*bits + 1) B (2^bits - N) bits (le_refl B) (by omega)
+  rw [compare_mid bits B N FL CT v bf bd hN0 hNb hv hFL hCT hne,
+      applyNat_update_out B (B + 2*bits + 1) _ hPw _ CT bd hCT,
+      applyNat_update_out B (B + 2*bits + 1) _ hPw _ FL _ hFL,
+      prepareConstRead_involutive]
+
+/-- ★ `ctrlCompare`'s step.  ⚠ Both prepares are CONTROLLED, so `pmF_eq_prep` fires twice — and the
+    SECOND time only works because `compare_mid` leaves the control's value as the OUTERMOST
+    update.  The `d = 0` branch comes out as "compare against `2^bits`", which every `v < 2^bits`
+    fails, so no case split on the control is needed until the very last step. -/
+theorem ctrlCompare_step (bits B C CT FL v : Nat) (bf bd : Bool)
+    (hC0 : 0 < C) (hCb : C ≤ 2^bits) (hv : v < 2^bits)
+    (hFL : FL < B ∨ B + 2*bits + 1 ≤ FL) (hCT : CT < B ∨ B + 2*bits + 1 ≤ CT)
+    (hne : CT ≠ FL) :
+    pmF B (2^bits - C) CT bits
+      (Gate.applyNat (cuccaro_maj_chain_inv bits B)
+        (ccAct B bits FL
+          (Gate.applyNat (cuccaro_maj_chain bits B)
+            (pmF B (2^bits - C) CT bits
+              (update (update (cuccaro_input_F B false 0 v) FL bf) CT bd)))))
+      = update (update (cuccaro_input_F B false 0 v) FL
+          (xor bf (bd && decide (C ≤ v)))) CT bd := by
+  have hCTb : ∀ i, i < bits → CT ≠ B + 2*i + 2 := fun i hi => by omega
+  have hsel : (if bd then 2^bits - C else 0) = 2^bits - (if bd then C else 2^bits) := by
+    by_cases h : bd
+    · rw [if_pos h, if_pos h]
+    · rw [if_neg h, if_neg h]; omega
+  have hN0 : 0 < (if bd then C else 2^bits) := by
+    by_cases h : bd
+    · rw [if_pos h]; exact hC0
+    · rw [if_neg h]; exact Nat.two_pow_pos bits
+  have hNb : (if bd then C else 2^bits) ≤ 2^bits := by
+    by_cases h : bd
+    · rw [if_pos h]; exact hCb
+    · rw [if_neg h]
+  have hbit : decide ((if bd then C else 2^bits) ≤ v) = (bd && decide (C ≤ v)) := by
+    by_cases h : bd
+    · rw [if_pos h, h, Bool.true_and]
+    · simp only [Bool.not_eq_true] at h
+      rw [h, if_neg (by simp), Bool.false_and]
+      exact decide_eq_false (by omega)
+  have hPw : gWithin B (B + 2*bits + 1) (ccPrep bits B (if bd then C else 2^bits)) :=
+    prepareConstRead_within B (B + 2*bits + 1) B _ bits (le_refl B) (by omega)
+  rw [pmF_eq_prep B (2^bits - C) CT bits
+        (update (update (cuccaro_input_F B false 0 v) FL bf) CT bd) hCTb,
+      update_eq, hsel]
+  rw [compare_mid bits B (if bd then C else 2^bits) FL CT v bf bd hN0 hNb hv hFL hCT hne,
+      hbit, pmF_eq_prep B (2^bits - C) CT bits _ hCTb, update_eq, hsel]
+  rw [applyNat_update_out B (B + 2*bits + 1) _ hPw _ CT bd hCT,
+      applyNat_update_out B (B + 2*bits + 1) _ hPw _ FL _ hFL,
+      prepareConstRead_involutive]
+
+/-- ★ the closing `CX(ctrl, flag)`. -/
+theorem cx_step (B FL CT v : Nat) (bf bd : Bool) (hne : CT ≠ FL) :
+    update (update (update (cuccaro_input_F B false 0 v) FL bf) CT bd) FL
+        (xor ((update (update (cuccaro_input_F B false 0 v) FL bf) CT bd) FL)
+          ((update (update (cuccaro_input_F B false 0 v) FL bf) CT bd) CT))
+      = update (update (cuccaro_input_F B false 0 v) FL (xor bf bd)) CT bd := by
+  rw [update_neq _ _ _ _ hne.symm, update_eq, update_eq,
+      FormalRV.Framework.update_comm _ CT FL _ _ hne, update_update]
+
 end FormalRV.QParamSpec.CorpusShor
