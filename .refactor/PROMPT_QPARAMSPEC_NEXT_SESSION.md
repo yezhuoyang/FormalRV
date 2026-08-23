@@ -252,11 +252,27 @@ Run the survey for the live list. The remaining blocks fail `basis-reachable` be
    feed. The survey files `dj` under `phase` because its BODY carries `H`/`measure`. Reaching for
    `specTriple_of_conjugation` here is a category error.
 
-   WHAT IS ACTUALLY LEFT: `DJ.lean`'s component lemmas (`hBand_lower_eq0`, `djOracle_lower_eq0`,
-   `recordBand_lower_eq`, `dj_channel`) are all stated over `djGenv`, so they do not apply to
-   `djGadgets` as written. Either generalise them over the gadget environment — they only need
-   `djOracle` to resolve the same way, which `djOracle_defines_corpus` already gives — or prove the
-   corpus lowering directly with the same ingredients. Everything it needs at the oracle is then in hand, and
+   ★ **THE CIRCUIT HALF IS DONE.** `djProgC_lower` is the whole corpus program lowered at abstract
+   `dim`/`env` — six components, every one borrowed. Getting there needed only that `djGenv` was
+   never a real dependency of `DJ.lean`'s band lemmas: `hBand_lower_gen` and `recordBand_lower_gen`
+   are the generalised forms and the old names are one-line instances.
+   ⚠ `recordBand_lower_gen` also generalises the RECORD BASE, which exposed a side condition the
+   original's closing `rfl` was using silently — `hrb`, that the base must not mention the loop
+   binder.
+   ★ `djGadgets_eq_primer` is `rfl`: `10_DJ` `use`s the primer and declares no gadget, so its
+   gadget environment IS `primerGadgets` and **every `CorpusPrimer` gadget fact applies here
+   unchanged**.
+
+   WHAT IS ACTUALLY LEFT, and it is now two things:
+   1. **the CHANNEL** — `dj_channel` is likewise stated over `djGenv` and needs the same
+      generalisation. Its inputs (`dj_front_vector`, `oracle_eq_zprod`, `recBand_minusAt`,
+      `probAllRecordsZero_minusAt`) are all STATE-level and mention no environment, so the work is
+      the same shape as the lowering was.
+      ⚠ It is stated at record base `djRecBase env = rec + n`; the corpus's is `n + 1`, so it
+      transplants only under `recBase_agree`'s `rec = 1`.
+   2. **the `satisfiesWriter` step** — `|0⟩_q[0,n) ⊗ |−⟩_q[n]` on the output density. The pieces
+      are `minusProj_minusAt` (DJ.lean) for the `|−⟩` factor and `proj_minusAt` for each `q[j]`,
+      `j < n`. ⚠ NOT a §14 driver. Everything it needs at the oracle is then in hand, and
    `FormalRV/QParamSpec/DJ.lean` already proves the lane end to end (9/9) — the corpus row is a
    TRANSPLANT of that, not a re-derivation. `djProg_lower_eq` (`DJ.lean:2460`) is the entry point.
 3. **`20_Grover`** — needs `mcz`, and ⚠ `mcz` has **no matrix semantics** yet (memory
