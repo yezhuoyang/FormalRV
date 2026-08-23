@@ -790,4 +790,99 @@ theorem gidAdderG_wt (dim N : Nat) (hdim : 3*N + 2 ≤ dim) (hN : 2 ≤ N) :
     Gate.WellTyped dim (gidAdderG N) :=
   ⟨gidFullG_wt dim N hdim hN, gidFinalCx_wt dim N hdim, gidFullRevPG_wt dim N hdim hN⟩
 
+
+/-! ## §11 ★★★★★★ THE ENCODING BRIDGE — `TRANSPLANT.md`'s obligation (A), the only new work
+
+★ The corpus writes three bands; the prior design writes one function `adder_input_F`.  This says
+they are THE SAME ASSIGNMENT — a FUNCTION equality, not an agreement on the cells we care about.
+
+⚠ Off the bands both sides must also agree, and there they do for a structural reason rather than a
+numeric one: past `3*N` the corpus has written nothing (so `fun _ => false`) and `adder_input_F`'s
+`decide (k / 3 < n)` guard is false.  The stride-3 layout TILES `[0, 3N)` exactly — read, target
+and carry take `k % 3 = 0, 1, 2` — so the `funext` has no uncovered case.  A layout that did not
+tile would leave a hole here, which is what makes this the obligation worth writing out. -/
+
+abbrev gidReadBand : Band :=
+  Band.strided Space.q (.lit 0) (SExpr.mul (.lit 3) (.var "n")) (.lit 3)
+abbrev gidTargetBand : Band :=
+  Band.strided Space.q (.lit 1) (SExpr.add (SExpr.mul (.lit 3) (.var "n")) (.lit 1)) (.lit 3)
+abbrev gidCarryBand : Band :=
+  Band.strided Space.q (.lit 2) (SExpr.add (SExpr.mul (.lit 3) (.var "n")) (.lit 2)) (.lit 3)
+
+theorem mem_strideWires_iff (a st n w : Nat) :
+    w ∈ strideWires a st n ↔ ∃ j, j < n ∧ w = a + st * j := by
+  simp only [strideWires, List.mem_map, List.mem_range]
+  constructor
+  · rintro ⟨j, hj, rfl⟩; exact ⟨j, hj, rfl⟩
+  · rintro ⟨j, hj, rfl⟩; exact ⟨j, hj, rfl⟩
+
+set_option maxHeartbeats 1000000 in
+theorem gidAdder_basisOf (de : DefEnv) (F : Nat) (c : Ctx) (N ja jb : Nat)
+    (hn : SExpr.evalF de F c (SExpr.var "n") = (N : ℂ))
+    (ha : SExpr.evalF de F c (SExpr.var "a") = (ja : ℂ))
+    (hb : SExpr.evalF de F c (SExpr.var "b") = (jb : ℂ)) :
+    basisOf de F c
+        (Writer.tensor
+          (Writer.tensor (Writer.ketE (.var "a") gidReadBand)
+                         (Writer.ketE (.var "b") gidTargetBand))
+          (Writer.ketConst false gidCarryBand)) (fun _ => false)
+      = adder_input_F N ja jb := by
+  simp only [basisOf, wires_gid_read de F c N hn, wires_gid_target de F c N hn,
+             wires_gid_carry de F c N hn, valN_toN ha, valN_toN hb]
+  funext w
+  -- the CARRY band first: it is the outermost write.
+  by_cases hc : w ∈ strideWires 2 3 N
+  · rw [foldl_setAtC_mem false _ _ w hc]
+    obtain ⟨j, hj, rfl⟩ := (mem_strideWires_iff 2 3 N w).mp hc
+    show false = adder_input_F N ja jb (2 + 3 * j)
+    have hm : (2 + 3 * j) % 3 = 2 := by omega
+    show false = (match (2 + 3*j) % 3 with | 0 => _ | 1 => _ | _ => false)
+    rw [hm]
+  · rw [foldl_setAtC_notMem false _ _ w
+        (fun q hq hqw => hc (hqw ▸ hq))]
+    -- then the TARGET band, then the READ band.
+    by_cases ht : w ∈ strideWires 1 3 N
+    · obtain ⟨j, hj, rfl⟩ := (mem_strideWires_iff 1 3 N w).mp ht
+      rw [writeBits_stride_at 1 3 jb (by omega) N _ j hj]
+      show Nat.testBit jb j = adder_input_F N ja jb (1 + 3 * j)
+      have hm : (1 + 3 * j) % 3 = 1 := by omega
+      have hd : (1 + 3 * j) / 3 = j := by omega
+      show _ = (match (1 + 3*j) % 3 with
+                | 0 => decide ((1+3*j)/3 < N) && ja.testBit ((1+3*j)/3)
+                | 1 => decide ((1+3*j)/3 < N) && jb.testBit ((1+3*j)/3)
+                | _ => false)
+      rw [hm, hd, decide_eq_true hj]
+      rfl
+    · rw [writeBits_stride_off 1 3 jb N _ w
+          (fun i hi hiw => ht ((mem_strideWires_iff 1 3 N w).mpr ⟨i, hi, hiw⟩))]
+      by_cases hr : w ∈ strideWires 0 3 N
+      · obtain ⟨j, hj, rfl⟩ := (mem_strideWires_iff 0 3 N w).mp hr
+        rw [writeBits_stride_at 0 3 ja (by omega) N _ j hj]
+        show Nat.testBit ja j = adder_input_F N ja jb (0 + 3 * j)
+        have hm : (0 + 3 * j) % 3 = 0 := by omega
+        have hd : (0 + 3 * j) / 3 = j := by omega
+        show _ = (match (0 + 3*j) % 3 with
+                  | 0 => decide ((0+3*j)/3 < N) && ja.testBit ((0+3*j)/3)
+                  | 1 => decide ((0+3*j)/3 < N) && jb.testBit ((0+3*j)/3)
+                  | _ => false)
+        rw [hm, hd, decide_eq_true hj]
+        rfl
+      · rw [writeBits_stride_off 0 3 ja N _ w
+            (fun i hi hiw => hr ((mem_strideWires_iff 0 3 N w).mpr ⟨i, hi, hiw⟩))]
+        -- OFF EVERY BAND.  The three bands tile `[0, 3N)`, so `w` is at or above it.
+        show false = adder_input_F N ja jb w
+        have hw : ¬ (w / 3 < N) := by
+          intro hlt
+          have h3 : w % 3 = 0 ∨ w % 3 = 1 ∨ w % 3 = 2 := by omega
+          rcases h3 with h | h | h
+          · exact hr ((mem_strideWires_iff 0 3 N w).mpr ⟨w / 3, hlt, by omega⟩)
+          · exact ht ((mem_strideWires_iff 1 3 N w).mpr ⟨w / 3, hlt, by omega⟩)
+          · exact hc ((mem_strideWires_iff 2 3 N w).mpr ⟨w / 3, hlt, by omega⟩)
+        show _ = (match w % 3 with
+                  | 0 => decide (w/3 < N) && ja.testBit (w/3)
+                  | 1 => decide (w/3 < N) && jb.testBit (w/3)
+                  | _ => false)
+        rw [decide_eq_false hw]
+        rcases (by omega : w % 3 = 0 ∨ w % 3 = 1 ∨ w % 3 = 2) with h | h | h <;> rw [h] <;> rfl
+
 end FormalRV.QParamSpec.CorpusArithGidney
