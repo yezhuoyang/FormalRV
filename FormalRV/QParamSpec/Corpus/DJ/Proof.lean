@@ -16,6 +16,8 @@ import FormalRV.QParamSpec.Corpus.Rail
 import FormalRV.QParamSpec.QParamFromProg
 import FormalRV.QParamSpec.FromProg
 import FormalRV.QParamSpec.Programs
+-- for `djOracle_lower` — `10_DJ.prog` `use`s the primer, so its oracle IS the primer's.
+import FormalRV.QParamSpec.Corpus.Primer.Proof
 
 namespace FormalRV.QParamSpec.CorpusDJ
 
@@ -112,5 +114,120 @@ theorem djC_ensures : djCReq.ensures
 /-- …and therefore the `ensures` really IS a writer — the branch above is the one that fires. -/
 theorem djC_ensures_is_a_writer :
     (djCReq.ensures.bind Assertion.asWriter).isSome = true := rfl
+
+/-! ## §4 ★★★★★★ THE LOWERING — every piece borrowed, none re-derived
+
+★ `DJ.lean`'s band lemmas were stated over `djGenv` although their proofs never read it. They are
+generalised there now (`hBand_lower_gen`, `recordBand_lower_gen`), so this file cites them instead
+of copying them. The oracle comes from `CorpusPrimer` — `10_DJ.prog` `use`s the primer, and the
+gadget environments turn out to be the SAME LIST. -/
+
+/-- ★★★ **`10_DJ`'s GADGET ENVIRONMENT IS THE PRIMER'S**, by `rfl`: the file `use`s
+`01_primer.prog` and declares no gadget of its own. So every gadget fact proved in `CorpusPrimer`
+applies here unchanged — in particular `djOracle_lower`. -/
+theorem djGadgets_eq_primer :
+    djGadgets = FormalRV.QParamSpec.CorpusPrimer.primerGadgets := rfl
+
+/-- the `H` band, at this file's environment and offset `0`. -/
+theorem djC_hBand_lower (dim : Nat) (env : VarEnv) (g : Nat) :
+    (FormalRV.QParam.elabAt djGadgets [] (g + 2) env
+        (Circ.forRange "i" (.lit 0) (.var "n") (Circ.H (.var "i")))).toBaseCom [] dim env 0
+      = some ((List.range (FormalRV.QParamSpec.DJ.djN env)).foldl
+          (fun acc k => Com.useq acc (Com.embedU (BaseUCom.H k))) Com.cskip) := by
+  rw [FormalRV.QParamSpec.DJ.hBand_lower_gen djGadgets env g (.var "n") 0]
+  simp only [Nat.zero_add]
+  rfl
+
+/-- ★★★★★ the READOUT band — and this is where the corpus's record base enters: `n + 1`, where the
+    shipped program has `rec + n` (§2). -/
+theorem djC_record_lower (dim : Nat) (env : VarEnv) (g : Nat) :
+    (FormalRV.QParam.elabAt djGadgets [] (g + 5) env
+        (Circ.forRange "i" (.lit 0) (.var "n")
+          (Circ.mzInto (.var "i") (((GExpr.var "n").add (.lit 1)).add (.var "i"))))).toBaseCom
+        [] dim env 0
+      = some ((List.range (FormalRV.QParamSpec.DJ.djN env)).foldl
+          (fun acc k => Com.useq acc
+            (FormalRV.QParamSpec.DJ.recCellCom dim k
+              (FormalRV.QParamSpec.DJ.djN env + 1 + k))) Com.cskip) := by
+  rw [FormalRV.QParamSpec.DJ.recordBand_lower_gen djGadgets env g
+        ((GExpr.var "n").add (.lit 1)) (fun _ => rfl)]
+  rfl
+
+/-- the ORACLE, from `CorpusPrimer` — the same gadget, the same environment. -/
+theorem djC_oracle_lower (dim : Nat) (env : VarEnv) (f : Nat) (off : Nat) :
+    (FormalRV.QParam.elabAt djGadgets [] (f + 4) env
+        (Circ.call "djOracle" [.var "n", .var "a"] MapExpr.idM)).toBaseCom [] dim env off
+      = some ((List.range ((GExpr.var "n").eval env [])).foldl
+          (fun acc k => Com.useq acc
+            (if ((GExpr.var "a").eval env []).testBit (0 + k)
+             then Com.embedU (BaseUCom.CNOT (off + (0 + k)) (off + (GExpr.var "n").eval env []))
+             else Com.cskip)) Com.cskip) := by
+  rw [djGadgets_eq_primer]
+  exact FormalRV.QParamSpec.CorpusPrimer.djOracle_lower dim env f (.var "n") (.var "a") off
+
+/-- the oracle at this program's own offset `0`. -/
+theorem djC_oracle_lower0 (dim : Nat) (env : VarEnv) (f : Nat) :
+    (FormalRV.QParam.elabAt djGadgets [] (f + 4) env
+        (Circ.call "djOracle" [.var "n", .var "a"] MapExpr.idM)).toBaseCom [] dim env 0
+      = some ((List.range (FormalRV.QParamSpec.DJ.djN env)).foldl
+          (fun acc k => Com.useq acc
+            (if (FormalRV.QParamSpec.DJ.djA env).testBit k
+             then Com.embedU (BaseUCom.CNOT k (FormalRV.QParamSpec.DJ.djN env))
+             else Com.cskip)) Com.cskip) := by
+  rw [djC_oracle_lower dim env f 0]
+  simp only [Nat.zero_add]
+  rfl
+
+open FormalRV.QParamSpec.DJ in
+/-- ★★★★★★ **THE WHOLE CORPUS PROGRAM, LOWERED**, at abstract `dim` and `env` — six components,
+    every one of them borrowed.  This is `DJ.djProg_lower_eq`'s shape with the record base at
+    `n + 1` instead of `rec + n`, which §2 measured as the ONLY difference between the two
+    programs. -/
+theorem djProgC_lower {dim : Nat} (env : VarEnv) :
+    (FormalRV.QParam.elabAt djGadgets [] 64 env djProgC).toBaseCom [] dim env 0
+      = some (Com.useq
+          ((List.range (djN env)).foldl
+            (fun acc k => Com.useq acc (Com.embedU (BaseUCom.H k))) Com.cskip)
+          (Com.useq (Com.embedU (BaseUCom.X (djN env)))
+            (Com.useq (Com.embedU (BaseUCom.H (djN env)))
+              (Com.useq
+                ((List.range (djN env)).foldl
+                  (fun acc k => Com.useq acc
+                    (if (djA env).testBit k
+                     then Com.embedU (BaseUCom.CNOT k (djN env)) else Com.cskip)) Com.cskip)
+                (Com.useq
+                  ((List.range (djN env)).foldl
+                    (fun acc k => Com.useq acc (Com.embedU (BaseUCom.H k))) Com.cskip)
+                  ((List.range (djN env)).foldl
+                    (fun acc k => Com.useq acc (recCellCom dim k (djN env + 1 + k)))
+                    Com.cskip)))))) := by
+  show ((FormalRV.QParam.elabAt djGadgets [] 64 env
+      (Circ.forRange "i" (.lit 0) (.var "n") (Circ.H (.var "i"))
+        ⨾ Circ.X (.var "n") ⨾ Circ.H (.var "n")
+        ⨾ Circ.call "djOracle" [.var "n", .var "a"] MapExpr.idM
+        ⨾ Circ.forRange "i" (.lit 0) (.var "n") (Circ.H (.var "i"))
+        ⨾ Circ.forRange "i" (.lit 0) (.var "n")
+            (Circ.mzInto (.var "i") (((GExpr.var "n").add (.lit 1)).add (.var "i"))))).toBaseCom
+    [] dim env 0) = _
+  rw [FormalRV.QParam.elab_seq, FormalRV.QParam.elab_seq, FormalRV.QParam.elab_seq,
+    FormalRV.QParam.elab_seq, FormalRV.QParam.elab_seq]
+  have hX : (FormalRV.QParam.elabAt djGadgets [] 62 env (Circ.X (.var "n"))).toBaseCom [] dim env 0
+      = some (Com.embedU (BaseUCom.X (djN env))) := by
+    rw [FormalRV.QParam.elab_X]
+    show some (Com.embedU (BaseUCom.X (0 + (GExpr.var "n").eval env []))) = _
+    simp only [Nat.zero_add]
+    rfl
+  have hH : (FormalRV.QParam.elabAt djGadgets [] 61 env (Circ.H (.var "n"))).toBaseCom [] dim env 0
+      = some (Com.embedU (BaseUCom.H (djN env))) := by
+    rw [FormalRV.QParam.elab_H]
+    show some (Com.embedU (BaseUCom.H (0 + (GExpr.var "n").eval env []))) = _
+    simp only [Nat.zero_add]
+    rfl
+  exact FormalRV.QParamSpec.lower_seq_eq [] (djC_hBand_lower dim env 61)
+    (FormalRV.QParamSpec.lower_seq_eq [] hX
+      (FormalRV.QParamSpec.lower_seq_eq [] hH
+        (FormalRV.QParamSpec.lower_seq_eq [] (djC_oracle_lower0 dim env 56)
+          (FormalRV.QParamSpec.lower_seq_eq [] (djC_hBand_lower dim env 57)
+            (djC_record_lower dim env 54)))))
 
 end FormalRV.QParamSpec.CorpusDJ

@@ -2366,14 +2366,28 @@ theorem conj_pure {dim : Nat} (M : Square dim) (ψ : Matrix (Fin (2 ^ dim)) (Fin
 
 /-! ### The three elaborated bands, lowered EQUATIONALLY -/
 
-/-- The `H` band `forRange i ∈ [0,n) (H i)`. -/
-theorem hBand_lower_eq {dim : Nat} (env : VarEnv) (g : Nat) (nE : GExpr) (off : Nat) :
-    (elabAt djGenv [] (g + 2) env
+/-- ★★★★★ The `H` band, over an **ARBITRARY** gadget environment.
+
+⚠⚠ `djGenv` was never a real dependency of this proof — an `H` band contains no calls, so nothing
+here can look a gadget up.  It was hardcoded only because this file had one environment.
+`Corpus/DJ/10_DJ.prog` parses to a DIFFERENT `GadgetEnv`, and without this generalisation the
+corpus row would have had to copy the proof (`one-canonical-proof-path-no-second-rail`). -/
+theorem hBand_lower_gen {dim : Nat} (genv : GadgetEnv) (env : VarEnv) (g : Nat) (nE : GExpr)
+    (off : Nat) :
+    (elabAt genv [] (g + 2) env
         (Circ.forRange "i" (.lit 0) nE (Circ.H (.var "i")))).toBaseCom [] dim env off
       = some ((List.range (nE.eval env [])).foldl
           (fun acc k => Com.useq acc (Com.embedU (BaseUCom.H (off + (0 + k))))) Com.cskip) := by
   rw [FormalRV.QParam.elab_forRange]
   exact lower_unrollAsc_eq (fun k => by rw [FormalRV.QParam.elab_H]; rfl) _
+
+/-- The `H` band `forRange i ∈ [0,n) (H i)`, at this file's environment. -/
+theorem hBand_lower_eq {dim : Nat} (env : VarEnv) (g : Nat) (nE : GExpr) (off : Nat) :
+    (elabAt djGenv [] (g + 2) env
+        (Circ.forRange "i" (.lit 0) nE (Circ.H (.var "i")))).toBaseCom [] dim env off
+      = some ((List.range (nE.eval env [])).foldl
+          (fun acc k => Com.useq acc (Com.embedU (BaseUCom.H (off + (0 + k))))) Com.cskip) :=
+  hBand_lower_gen djGenv env g nE off
 
 /-- The DJ oracle `forRange i ∈ [0,n) (ite (testBit a i) (CX i n) skip)`. -/
 theorem djOracle_lower_eq {dim : Nat} (env : VarEnv) (f : Nat) (nE aE : GExpr) (off : Nat) :
@@ -2409,6 +2423,42 @@ theorem djOracle_lower_eq {dim : Nat} (env : VarEnv) (f : Nat) (nE aE : GExpr) (
         simpa using hb]
       rw [if_neg (by simp), if_neg hb, FormalRV.QParam.elab_skip]
       rfl) _
+
+/-- ★★★★★ The readout band, over an **ARBITRARY** gadget environment AND an arbitrary record-base
+expression.
+
+⚠⚠ `Corpus/DJ/10_DJ.prog` needs BOTH generalisations.  Its header is `program dj[q: n + 1, c: n]`
+where this file's is `program[q: rec + n, c: n]`, and the parser bakes the record base into the
+parsed term — so the corpus program measures into `(n + 1) + i` where this one measures into
+`(rec + n) + i`.  See `CorpusDJ` §2: the two BODIES are character-identical and the two parses are
+still not the same term.
+
+⚠ `hrb` is what the original's closing `rfl` was silently using: the base expression must not
+mention the loop binder.  At `rec + n` and at `n + 1` alike it holds, but it is a REAL side
+condition — a base that mentioned `i` would make the record index move with the cell. -/
+theorem recordBand_lower_gen {dim : Nat} (genv : GadgetEnv) (env : VarEnv) (g : Nat) (rb : GExpr)
+    (hrb : ∀ m : Nat, rb.eval (("i", m) :: env) [] = rb.eval env []) :
+    (elabAt genv [] (g + 5) env
+        (Circ.forRange "i" (.lit 0) (.var "n")
+          (Circ.mzInto (.var "i") (rb.add (.var "i"))))).toBaseCom [] dim env 0
+      = some ((List.range (djN env)).foldl
+          (fun acc k => Com.useq acc (recCellCom dim k (rb.eval env [] + k))) Com.cskip) := by
+  rw [FormalRV.QParam.elab_forRange]
+  rw [lower_unrollAsc_eq (cell := fun k =>
+        recCellCom dim (0 + (0 + k)) (rb.eval env [] + (0 + k))) (fun k => by
+    rw [Circ.mzInto, FormalRV.QParam.elab_seq, FormalRV.QParam.elab_measure,
+      FormalRV.QParam.elab_cif, FormalRV.QParam.elab_X]
+    have hb : (rb.add (GExpr.var "i")).eval
+          (("i", (GExpr.lit 0).eval env [] + k) :: env) []
+        = rb.eval env [] + ((GExpr.lit 0).eval env [] + k) := by
+      show rb.eval (("i", (GExpr.lit 0).eval env [] + k) :: env) []
+            + (GExpr.var "i").eval (("i", (GExpr.lit 0).eval env [] + k) :: env) [] = _
+      rw [hrb]
+      rfl
+    rw [hb]
+    rfl) _]
+  simp only [Nat.zero_add]
+  rfl
 
 /-- The joint readout band `forRange i ∈ [0,n) (mzInto i (rec+i))`, at offset `0`.
     ⚠ Stated at DJ's own binder names: the record base `GExpr` must not mention the loop binder,
