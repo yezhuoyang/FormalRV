@@ -308,10 +308,10 @@ theorem demoParallel_listing :
     listing 20 demoParallel =
 "# schedule d=20 react=10 factories=1
 # holds gate1q=1 gate2q=14 measure=14 transit=14 request_ancilla=1 request_magic=14 decode_syndrome=14 pauli_frame_update=1
-@0cy  measure  basis=0  [q[0], q[1]]
-@0cy  measure  basis=0  [q[2], q[3]]
-@14cy  decode_syndrome  rounds=14  [q[0], q[1]]
-@14cy  decode_syndrome  rounds=14  [q[2], q[3]]
+@0 cycles  measure  basis=0  [q[0], q[1]]
+@0 cycles  measure  basis=0  [q[2], q[3]]
+@14 cycles  decode_syndrome  rounds=14  [q[0], q[1]]
+@14 cycles  decode_syndrome  rounds=14  [q[2], q[3]]
 " := by rfl
 
 /-! ## §7. ★★★★★★ THE SCHEDULED WIDTH-2 SCHEDULE — PARALLELISM ON THE *REAL* PROGRAM.

@@ -370,7 +370,7 @@ private def physFragment : SysProg :=
 
 `90_PhysExtraction_d3.sysprog` is syndrome extraction for the `[[9,1,3]]` rotated surface patch as
 PHYSICAL system calls: every syndrome ancilla allocated by a system call, every check ROUTED before
-its CNOTs, inside `for 0 ≤ r < R every 252cy:` — a loop whose bound is a PARAMETER.
+its CNOTs, inside `for 0 ≤ r < R every 252 cycles:` — a loop whose bound is a PARAMETER.
 
 ★ It is the counter-example to the corpus: `physical_ops: 52, logical_ops: 0, gate2q: 24` against
 the six logical listings' `physical_ops: 0, gate2q: 0`. -/

@@ -109,8 +109,12 @@ inductive TimeUnit where
   | ns
   deriving DecidableEq, Repr
 
+/-- ⚠ THE UNIT IS A WORD, AND IT IS SEPARATED FROM THE MAGNITUDE.  It used to print `252cy`, which
+is two problems at once: `cy` is an opaque abbreviation for a surface-code cycle (one round of
+stabiliser measurement), and running it onto the number made `r*252 + 4cy` read as if `4cy` were a
+term.  A listing exists to be read. -/
 def TimeUnit.pretty : TimeUnit → String
-  | .cycles => "cy"
+  | .cycles => "cycles"
   | .ns => "ns"
 
 /-- **A TIME.**  A parametric magnitude AND its unit.  Neither is optional. -/
@@ -119,7 +123,7 @@ structure Time where
   unit : TimeUnit
   deriving Repr
 
-def Time.pretty (t : Time) : String := t.value.pretty ++ t.unit.pretty
+def Time.pretty (t : Time) : String := t.value.pretty ++ " " ++ t.unit.pretty
 
 /-- Two times are comparable only in the same unit. -/
 def sameUnit (a b : Time) : Bool := a.unit == b.unit
@@ -659,8 +663,8 @@ theorem unit_changes_the_meaning (env : String → Nat) :
 /-- **★ AND THE PRINTED FORM SHOWS IT.**  A reader auditing the listing sees the unit on every time,
 so the ambiguity cannot survive into the artifact. -/
 theorem printed_form_shows_units :
-    Time.pretty ⟨.lit 1392, .cycles⟩ = "1392cy"
-      ∧ Time.pretty ⟨.lit 1392, .ns⟩ = "1392ns" := by
+    Time.pretty ⟨.lit 1392, .cycles⟩ = "1392 cycles"
+      ∧ Time.pretty ⟨.lit 1392, .ns⟩ = "1392 ns" := by
   refine ⟨rfl, rfl⟩
 
 /-! ## §7. THE GATE. -/

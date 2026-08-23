@@ -186,12 +186,13 @@ def parseIdx (s : String) : Option IdxExpr := do
 /-- `<expr>cy` or `<expr>ns`.  ⚠ A bare number is NOT a time; the unit is part of the grammar. -/
 def parseTime (s : String) : Option Time := do
   let t := tr s
-  if t.endsWith "cy" then
-    let v ← parseIdx (tr ((t.dropEnd 2).toString))
-    some ⟨v, .cycles⟩
-  else if t.endsWith "ns" then
-    let v ← parseIdx (tr ((t.dropEnd 2).toString))
-    some ⟨v, .ns⟩
+  -- ⚠ THE UNIT IS A WORD: `252 cycles`, `100 ns`.  The retired `252cy` form is REFUSED rather than
+  --   accepted alongside — two spellings for one concept is the shape this repo keeps finding
+  --   defects in, and `RoundTrip.lean` carries the control.
+  if t.endsWith " cycles" then
+    (parseIdx (tr (dpe 7 t))).map (fun v => (⟨v, .cycles⟩ : Time))
+  else if t.endsWith " ns" then
+    (parseIdx (tr (dpe 3 t))).map (fun v => (⟨v, .ns⟩ : Time))
   else none
 
 /-- Strip one layer of `[...]`. -/

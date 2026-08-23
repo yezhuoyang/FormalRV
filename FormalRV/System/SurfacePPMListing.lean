@@ -114,7 +114,7 @@ def surfaceSegListing (d react F : Nat) (segs : List Seg) (p : List PPMStmt) : O
 /-! ## §3. ⚠ NON-DEGENERACY — the printed form, pinned as text.
 
 A `≠ ""` check proves nothing.  This pins the exact five lines of `PPMListing.demoParallel` rendered
-at surface `d = 27`: two merges at `@0cy`, two decodes at `@27cy`, and the `d=27` / `request_magic=29`
+at surface `d = 27`: two merges at `@0 cycles`, two decodes at `@27 cycles`, and the `d=27` / `request_magic=29`
 header that makes a surface machine accept it and an LP machine refuse it. -/
 
 set_option maxRecDepth 8000 in
@@ -125,10 +125,10 @@ theorem surfaceListing_demoParallel :
       (fun q hq => by simp at hq; subst hq; exact dPair_compatible.2.2)) =
 "# schedule d=27 react=10 factories=1
 # holds gate1q=1 gate2q=27 measure=27 transit=27 request_ancilla=1 request_magic=29 decode_syndrome=27 pauli_frame_update=1
-@0cy  measure  basis=0  [q[0], q[1]]
-@0cy  measure  basis=0  [q[2], q[3]]
-@27cy  decode_syndrome  rounds=27  [q[0], q[1]]
-@27cy  decode_syndrome  rounds=27  [q[2], q[3]]
+@0 cycles  measure  basis=0  [q[0], q[1]]
+@0 cycles  measure  basis=0  [q[2], q[3]]
+@27 cycles  decode_syndrome  rounds=27  [q[0], q[1]]
+@27 cycles  decode_syndrome  rounds=27  [q[2], q[3]]
 " := by rfl
 
 /-- **⚠★★★★ AND IT IS NOT THE LP LISTING.**  Same schedule, same emitter, different header — so the
