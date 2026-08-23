@@ -5653,4 +5653,99 @@ theorem cx_step (B FL CT v : Nat) (bf bd : Bool) (hne : CT ≠ FL) :
   rw [update_neq _ _ _ _ hne.symm, update_eq, update_eq,
       FormalRV.Framework.update_comm _ CT FL _ _ hne, update_update]
 
+
+/-! ## §N.24 ★★★★★★ **`cAddModN`'s BODY, COMPOSED** — five steps, one state map
+
+★ §N.22 and §N.23 turned each statement into a state map; this chains them and discharges the
+result with §N.21's arithmetic.  The accumulator lands on `(u + d*cst) % N` **and the flag returns
+to ZERO** — both halves fall out of one `cAddModN_arith`.
+
+⚠ **THE TWO OFF-BLOCK WIRES CHANGE NESTING ORDER BETWEEN STATEMENTS, and that is not avoidable.**
+`condAdd_step` wants its CONTROL as the inner update and its spectator outer.  Statement 1 is
+controlled by `ctrl`, statement 3 by `flag` — so the state has to be commuted once, between steps 1
+and 2, and NOT again.  Commuting where it is not needed is just as fatal as omitting it: the step
+lemma then fails to match and the error points at the wrong statement.
+
+⚠ `rw [hval, hflag]` FAILS while `rw [hflag, hval]` succeeds.  The accumulator value occurs INSIDE
+the flag expression (the final `ctrlCompare` compares against it), so rewriting the accumulator
+first destroys the flag lemma's left-hand side.  Discharge the flag FIRST.
+
+⚠ `condAdd_step` produces `(K + v) % 2^bits` and the arithmetic is stated as
+`(v + K*1) % 2^bits`; the two differ in argument order AND in whether the `if` carries the constant
+or a `1`.  One `hform` bridges both. -/
+
+/-- ★★★★★★ **`cAddModN`'s BODY, AS ONE STATE MAP.**  Five steps composed and discharged by
+    §N.21's arithmetic: the accumulator lands on `(u + d*cst) % N` and the flag RETURNS TO ZERO. -/
+theorem cAddModN_chain (bits B N C CT FL u : Nat) (bd : Bool)
+    (hN0 : 0 < N) (h2N : 2*N ≤ 2^bits) (hC0 : 0 < C) (hCN : C < N) (hu : u < N)
+    (hFL : FL < B ∨ B + 2*bits + 1 ≤ FL) (hCT : CT < B ∨ B + 2*bits + 1 ≤ CT)
+    (hne : CT ≠ FL) :
+    (fun g => update g FL (xor (g FL) (g CT)))
+      (pmF B (2^bits - C) CT bits
+        (Gate.applyNat (cuccaro_maj_chain_inv bits B)
+          (ccAct B bits FL
+            (Gate.applyNat (cuccaro_maj_chain bits B)
+              (pmF B (2^bits - C) CT bits
+                (pmF B (2^bits - N) FL bits
+                  (Gate.applyNat (cuccaro_n_bit_adder_full bits B)
+                   (pmF B (2^bits - N) FL bits
+                    (Gate.applyNat (ccPrep bits B N)
+                    (Gate.applyNat (cuccaro_maj_chain_inv bits B)
+                      (ccAct B bits FL
+                        (Gate.applyNat (cuccaro_maj_chain bits B)
+                          (Gate.applyNat (ccPrep bits B N)
+                            (pmF B C CT bits
+                              (Gate.applyNat (cuccaro_n_bit_adder_full bits B)
+                               (pmF B C CT bits
+                                (update (update (cuccaro_input_F B false 0 u) CT bd)
+                                  FL false)))))))))))))))))
+      = update (update (cuccaro_input_F B false 0
+          ((u + (if bd then 1 else 0) * C) % N)) FL false) CT bd := by
+  have hCb : C < 2^bits := by omega
+  have hNb : N ≤ 2^bits := by omega
+  have hub : u < 2^bits := by omega
+  have hKb : (2:Nat)^bits - N < 2^bits := by have := Nat.two_pow_pos bits; omega
+  -- STEP 1 — `condAdd`, controlled by `ctrl`; the flag is the SPECTATOR here
+  have h1 : pmF B C CT bits (Gate.applyNat (cuccaro_n_bit_adder_full bits B)
+        (pmF B C CT bits
+          (update (update (cuccaro_input_F B false 0 u) CT bd) FL false)))
+      = update (update (cuccaro_input_F B false 0
+          (((if bd then C else 0) + u) % 2^bits)) CT bd) FL false :=
+    condAdd_step bits B C CT FL u bd false hCb hub hCT hFL hne.symm
+  rw [h1, FormalRV.Framework.update_comm _ CT FL _ _ hne]
+  set v1 := ((if bd then C else 0) + u) % 2^bits with hv1
+  have hv1b : v1 < 2^bits := Nat.mod_lt _ (Nat.two_pow_pos bits)
+  -- STEP 2 — `compareConst`
+  rw [compareConst_step bits B N FL CT v1 false bd hN0 hNb hv1b hFL hCT hne]
+  -- STEP 3 — `condSub` = `condAdd` at `2^bits - N`, controlled by the FLAG
+  rw [condAdd_step bits B (2^bits - N) FL CT v1 (xor false (decide (N ≤ v1))) bd
+        hKb hv1b hFL hCT hne]
+  set v2 := ((if xor false (decide (N ≤ v1)) then 2^bits - N else 0) + v1) % 2^bits with hv2
+  have hv2b : v2 < 2^bits := Nat.mod_lt _ (Nat.two_pow_pos bits)
+  -- STEP 4 — `ctrlCompare`
+  rw [ctrlCompare_step bits B C CT FL v2 (xor false (decide (N ≤ v1))) bd
+        hC0 (by omega) hv2b hFL hCT hne]
+  -- STEP 5 — the closing `CX(ctrl, flag)`
+  rw [show (fun g => update g FL (xor (g FL) (g CT)))
+            (update (update (cuccaro_input_F B false 0 v2) FL
+              (xor (xor false (decide (N ≤ v1))) (bd && decide (C ≤ v2)))) CT bd)
+          = update (update (update (cuccaro_input_F B false 0 v2) FL
+              (xor (xor false (decide (N ≤ v1))) (bd && decide (C ≤ v2)))) CT bd) FL
+              (xor ((update (update (cuccaro_input_F B false 0 v2) FL
+                (xor (xor false (decide (N ≤ v1))) (bd && decide (C ≤ v2)))) CT bd) FL)
+                ((update (update (cuccaro_input_F B false 0 v2) FL
+                  (xor (xor false (decide (N ≤ v1))) (bd && decide (C ≤ v2)))) CT bd) CT))
+          from rfl,
+      cx_step B FL CT v2 _ bd hne]
+  -- the ARITHMETIC closes both halves at once
+  obtain ⟨hval, hflag⟩ := cAddModN_arith bits N C u bd hN0 h2N hC0 hCN hu
+  have hform : ∀ (c : Bool) (X : Nat),
+      ((if c then 2^bits - N else 0) + X) % 2^bits
+        = (X + (if c then 1 else 0) * (2^bits - N)) % 2^bits := by
+    intro c X; cases c <;> simp [Nat.add_comm]
+  have hA : (if bd then C else 0) + u = u + (if bd then 1 else 0) * C := by
+    cases bd <;> simp <;> omega
+  simp only [hv2, hv1, Bool.false_xor, hA, hform]
+  rw [hflag, hval]
+
 end FormalRV.QParamSpec.CorpusShor
