@@ -1,0 +1,313 @@
+/-
+  FormalRV.QParamSpec.CorpusArithCuccaro — ★★★★★ **`FormalRV/Arithmetic/Adder/cuccaro.prog`,
+  BOUND TO LEAN.**
+
+  ★ THE POINT OF THIS FILE.  `PLAN_ARITHMETIC_PORT.md` says a row is DONE only when the Lean
+  obligation **is** the parse of the block — a `qparmspec_def` constant read out of a `.prog` —
+  and never a theorem proving the same mathematics beside it.  `Adder/cuccaro.prog` was written to
+  be READ; this file is what makes it a claim rather than a comment.
+
+  ★★ EVERY ROW HERE GOES THROUGH `CorpusRail` §12c `specTriple_of_gate_transplant`, the transplant
+  driver, and PROVES NO ARITHMETIC.  The mathematics is `FormalRV/Arithmetic/`'s and is quoted:
+
+      ccAdder             `cuccaro_adder_correct_full`          (CuccaroAdderCorrectness.lean)
+      ccPrepareConstRead  `cuccaro_prepareConstRead_at_read`    (CuccaroAddConst.lean:82)
+
+  ⚠⚠ THIS IS NOT A SECOND RAIL, AND THE REUSE IS THE PROOF OF THAT.  `adder_basisOf`,
+  `wires_carry`/`_odd`/`_even` and the two chain-shape lemmas in `CorpusShor` are all stated over
+  an ARBITRARY `DefEnv` and an ARBITRARY env, so this file QUOTES them at `ccDefs`/`ccGadgets`
+  rather than restating them.  That generality was `TRANSPLANT.md`'s habit #4 ("generalise a
+  `define` lemma over the `DefEnv`") and it is what makes a second `.prog` over the same gates
+  nearly free.  ⚠ If a lemma here ever needs a `shDefs`-specific copy, that is a signal the
+  original was under-generalised — fix it there, do not fork it here.
+
+  ⚠ REBUILD MARKER: a `.prog` edit does NOT invalidate this olean — the file is not a Lean
+  dependency, and `touch` does not help (lake hashes content).  After editing `cuccaro.prog`,
+  change THIS file or the constants below silently keep the OLD parse.  `scripts/check_arith_progs.py`
+  runs the readers through `lake env lean`, which has no olean to replay.
+
+  No `sorry`, no `axiom`, no `native_decide`.
+-/
+import FormalRV.QParamSpec.CorpusShor
+
+namespace FormalRV.QParamSpec.CorpusArithCuccaro
+
+open FormalRV.QParamSpec.QParamSpec
+open FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Shor.Program.GateLang
+open FormalRV.Framework
+open FormalRV.QParamSpec.CorpusRail
+open FormalRV.QParamSpec.CorpusShor
+-- ⚠ `FormalRV.BQAlgo` is where the prior design's gates live (`cuccaro_MAJ`, `cuccaro_maj_chain`,
+--   `cuccaro_n_bit_adder_full`, …).  `CorpusShor.lean:144` opens it for the same reason; without
+--   it every gate name here becomes an autoImplicit variable of unknown type rather than an error.
+open FormalRV.BQAlgo
+open FormalRV.Framework.BaseCom Matrix
+
+/-! ## §1 THE FILE, AS A PARSE -/
+
+prog_env ccGadgets from "FormalRV/Arithmetic/Adder/cuccaro.prog"
+qparmspec_defs ccDefs from "FormalRV/Arithmetic/Adder/cuccaro.prog"
+
+qparmspec_def ccAdderReq from "FormalRV/Arithmetic/Adder/cuccaro.prog" for "ccAdder"
+qparmspec_def ccMajChainReq from "FormalRV/Arithmetic/Adder/cuccaro.prog" for "ccMajChain"
+qparmspec_def ccUmaChainRevReq from "FormalRV/Arithmetic/Adder/cuccaro.prog" for "ccUmaChainRev"
+qparmspec_def ccPrepReq from "FormalRV/Arithmetic/Adder/cuccaro.prog" for "ccPrepareConstRead"
+
+/-- ⚠ ANTI-DRIFT: the file's gadget count, pinned.  A gadget added or removed breaks the build
+    here rather than silently changing what the rows below are about. -/
+theorem ccGadgets_count : ccGadgets.length = 18 := rfl
+
+theorem ccAdderReq_present : (ccAdderReq.assumes.isSome && ccAdderReq.ensures.isSome) = true := rfl
+theorem ccPrepReq_present : (ccPrepReq.assumes.isSome && ccPrepReq.ensures.isSome) = true := rfl
+
+/-! ## §2 THE CIRCUIT — obligation 1 of `TRANSPLANT.md`, over `ccGadgets`
+
+★ The two chain-SHAPE lemmas (`cuccaro_maj_chain_eq_headGate`,
+`cuccaro_uma_chain_reverse_eq_downGate`) are pure `Gate` facts with no env in them at all, so they
+are quoted from `CorpusShor` unchanged.  What is genuinely new is only that the CELLS lower in
+THIS file's gadget env — and since `elabAt` literalises arguments immediately, that is `rfl`.
+
+⚠ THE FUEL IS PART OF THE STATEMENT.  A `.seq` decrements it (`elab_seq` is `f+1 ↦ f`), so from an
+outer `F+8` the two chain calls sit at `F+4` after the call and one `seq`.  Stating a cell pin at
+the wrong fuel does not fail loudly — the `show` fails with a shape error that points at the loop
+rather than at the cell. -/
+
+theorem ccMajCell_lower (dim a F : Nat) (env venv : List (String × Nat)) :
+    (FormalRV.QParam.elabAt ccGadgets [] (F+4) env
+        (Circ.call "ccMAJ" (litTriple a) MapExpr.idM)).toBaseCom [] dim venv 0
+      = some (gateCom dim (cuccaro_MAJ a (a+1) (a+2))) := by
+  have h : (FormalRV.QParam.elabAt ccGadgets [] (F+4) env
+      (Circ.call "ccMAJ" (litTriple a) MapExpr.idM)).toBaseCom [] dim venv 0
+      = some (Com.useq (Com.embedU (BaseUCom.CNOT (0+(a+2)) (0+(a+1))))
+               (Com.useq (Com.embedU (BaseUCom.CNOT (0+(a+2)) (0+a)))
+                 (Com.embedU (BaseUCom.CCX (0+a) (0+(a+1)) (0+(a+2)))))) := rfl
+  rw [h]
+  simp only [Nat.zero_add]
+  rfl
+
+theorem ccUmaCell_lower (dim a F : Nat) (env venv : List (String × Nat)) :
+    (FormalRV.QParam.elabAt ccGadgets [] (F+4) env
+        (Circ.call "ccUMA" (litTriple a) MapExpr.idM)).toBaseCom [] dim venv 0
+      = some (gateCom dim (cuccaro_UMA a (a+1) (a+2))) := by
+  have h : (FormalRV.QParam.elabAt ccGadgets [] (F+4) env
+      (Circ.call "ccUMA" (litTriple a) MapExpr.idM)).toBaseCom [] dim venv 0
+      = some (Com.useq (Com.embedU (BaseUCom.CCX (0+a) (0+(a+1)) (0+(a+2))))
+               (Com.useq (Com.embedU (BaseUCom.CNOT (0+(a+2)) (0+a)))
+                 (Com.embedU (BaseUCom.CNOT (0+a) (0+(a+1)))))) := rfl
+  rw [h]
+  simp only [Nat.zero_add]
+  rfl
+
+/-- the HEAD-FIRST loop, lowered — §12b `toBaseCom_unrollHead_gate` plus the shape lemma. -/
+theorem ccMajChain_unroll_lower (dim N B F : Nat) (env venv : List (String × Nat)) :
+    (FormalRV.QParam.unrollHead
+        (fun k => FormalRV.QParam.elabAt ccGadgets [] (F+4) (("k", 0+k) :: env)
+          (Circ.call "ccMAJ" (litTriple (B + 2*(0+k))) MapExpr.idM)) N).toBaseCom [] dim venv 0
+      = some (gateCom dim (cuccaro_maj_chain N B)) := by
+  rw [toBaseCom_unrollHead_gate [] venv 0 N _
+        (fun k => cuccaro_MAJ (B + 2*k) (B + 2*k + 1) (B + 2*k + 2))
+        (fun k => by simpa using ccMajCell_lower dim (B + 2*(0+k)) F _ venv),
+      cuccaro_maj_chain_eq_headGate N B]
+
+/-- the DESCENDING loop, lowered — §12b `toBaseCom_downFrom_gate`.  ⚠ A THIRD induction: it
+    changes the SEED, not the tail, which is why the seed is an explicit argument. -/
+theorem ccUmaChainRev_unroll_lower (dim N B F : Nat) (env venv : List (String × Nat)) :
+    (FormalRV.QParam.unrollDown
+        (fun k => FormalRV.QParam.elabAt ccGadgets [] (F+4) (("k", k) :: env)
+          (Circ.call "ccUMA" (litTriple (B + 2*k)) MapExpr.idM)) N).toBaseCom [] dim venv 0
+      = some (gateCom dim (cuccaro_uma_chain_reverse N B)) := by
+  show (FormalRV.QParam.downFrom _ Circ.skip N).toBaseCom [] dim venv 0 = _
+  rw [toBaseCom_downFrom_gate [] venv 0 _
+        (fun k => cuccaro_UMA (B + 2*k) (B + 2*k + 1) (B + 2*k + 2))
+        (fun k => ccUmaCell_lower dim (B + 2*k) F _ venv) N Circ.skip Gate.I rfl,
+      cuccaro_uma_chain_reverse_eq_downGate N B]
+
+theorem ccMajChain_lower_G (dim N B F : Nat) (env venv : List (String × Nat)) :
+    (FormalRV.QParam.elabAt ccGadgets [] (F+8) env
+        (Circ.call "ccMajChain" [GExpr.lit N, GExpr.lit B] MapExpr.idM)).toBaseCom [] dim venv 0
+      = some (gateCom dim (cuccaro_maj_chain N B)) :=
+  ccMajChain_unroll_lower dim N B (F+2) env venv
+
+theorem ccUmaChainRev_lower_G (dim N B F : Nat) (env venv : List (String × Nat)) :
+    (FormalRV.QParam.elabAt ccGadgets [] (F+8) env
+        (Circ.call "ccUmaChainRev" [GExpr.lit N, GExpr.lit B] MapExpr.idM)).toBaseCom [] dim venv 0
+      = some (gateCom dim (cuccaro_uma_chain_reverse N B)) :=
+  ccUmaChainRev_unroll_lower dim N B (F+2) env venv
+
+/-- ★★★★★★ **THE PARSE OF `ccAdder` IS `cuccaro_n_bit_adder_full`.**  Obligation 1, closed. -/
+theorem ccAdder_lower_G (dim N B F : Nat) (env venv : List (String × Nat)) :
+    (FormalRV.QParam.elabAt ccGadgets [] (F+8) env
+        (Circ.call "ccAdder" [GExpr.lit N, GExpr.lit B] MapExpr.idM)).toBaseCom [] dim venv 0
+      = some (gateCom dim (cuccaro_n_bit_adder_full N B)) := by
+  show (match (FormalRV.QParam.unrollHead
+                 (fun k => FormalRV.QParam.elabAt ccGadgets [] (F+4) (("k", 0+k) :: env)
+                   (Circ.call "ccMAJ" (litTriple (B + 2*(0+k))) MapExpr.idM)) N).toBaseCom
+                     [] dim venv 0,
+               (FormalRV.QParam.unrollDown
+                 (fun k => FormalRV.QParam.elabAt ccGadgets [] (F+4) (("k", k) :: env)
+                   (Circ.call "ccUMA" (litTriple (B + 2*k)) MapExpr.idM)) N).toBaseCom
+                     [] dim venv 0 with
+         | some x, some y => some (Com.useq x y)
+         | _, _ => none) = _
+  rw [ccMajChain_unroll_lower dim N B F env venv, ccUmaChainRev_unroll_lower dim N B F env venv]
+  rfl
+
+theorem ccAdder_lower (dim N B : Nat) :
+    (FormalRV.QParam.elabAt ccGadgets [] 8 [("n", N), ("base", B)]
+        (Circ.call "ccAdder" [GExpr.var "n", GExpr.var "base"] MapExpr.idM)).toBaseCom
+          [] dim [("n", N), ("base", B)] 0
+      = some (gateCom dim (cuccaro_n_bit_adder_full N B)) :=
+  ccAdder_lower_G dim N B 0 _ _
+
+/-! ## §3 THE OBLIGATION — pinned by `rfl`, so a `.prog` drift breaks the build
+
+⚠ `TRANSPLANT.md` condition 2: `assumes`/`ensures`/`binders` come from the `qparmspec_def`
+constant and are NEVER restated inline.  These three `rfl`s are what make that true — edit a band
+in `cuccaro.prog` and this file goes red rather than proving something else. -/
+
+theorem ccAdder_binders : ccAdderReq.binders
+    = [("u", some (SExpr.pow (.lit 2) (.var "n"))), ("v", some (SExpr.pow (.lit 2) (.var "n")))] :=
+  rfl
+
+theorem ccAdder_assumes : ccAdderReq.assumes
+    = some { ket := .w (Writer.tensor
+        (Writer.tensor (Writer.ketConst false (Band.one Space.q (.var "base")))
+          (Writer.ketE (.var "v")
+            (Band.strided Space.q (SExpr.add (.var "base") (.lit 1))
+              (SExpr.add (.var "base") (SExpr.mul (.lit 2) (.var "n"))) (.lit 2))))
+        (Writer.ketE (.var "u")
+          (Band.strided Space.q (SExpr.add (.var "base") (.lit 2))
+            (SExpr.add (SExpr.add (.var "base") (SExpr.mul (.lit 2) (.var "n"))) (.lit 1))
+            (.lit 2)))) } := rfl
+
+theorem ccAdder_ensures : ccAdderReq.ensures
+    = some { ket := .w (Writer.tensor
+        (Writer.tensor (Writer.ketConst false (Band.one Space.q (.var "base")))
+          (Writer.ketE (SExpr.mod (SExpr.add (.var "u") (.var "v")) (SExpr.pow (.lit 2) (.var "n")))
+            (Band.strided Space.q (SExpr.add (.var "base") (.lit 1))
+              (SExpr.add (.var "base") (SExpr.mul (.lit 2) (.var "n"))) (.lit 2))))
+        (Writer.ketE (.var "u")
+          (Band.strided Space.q (SExpr.add (.var "base") (.lit 2))
+            (SExpr.add (SExpr.add (.var "base") (SExpr.mul (.lit 2) (.var "n"))) (.lit 1))
+            (.lit 2)))) } := rfl
+
+/-! ## §4 ★★★★★★ THE ROW — through §12c, and it proves NO arithmetic
+
+★ Compare `CorpusShor.adder_correct`, which is the SAME row hand-rolled through §4's
+`specTriple_of_basis_relabel`: that version carries the CHANNEL as a second obligation and closes
+it with `c_eval_gateCom _ hwt _`.  Here §12c takes `hwt` up front and the channel never appears.
+
+★ What is left is `TRANSPLANT.md`'s two obligations and nothing else:
+  (A) `adder_basisOf` — ALREADY PROVED, and DefEnv-general, so it is quoted at `ccDefs`;
+  (B) the three `ensures` cell families, each read straight off `cuccaro_adder_correct_full`:
+        the CARRY wire   — its fourth conjunct;
+        the SUM band     — `cuccaro_target_val_testBit` composed with `_target_val = (u+v) % 2^n`;
+        the READ band    — `cuccaro_read_val_testBit` composed with `_read_val = u`. -/
+
+set_option maxHeartbeats 4000000 in
+theorem ccAdder_correct (F : Nat) (c : Ctx) (dim N B : Nat)
+    (hnc : c.lookupVar "n" = (N : ℂ)) (hbc : c.lookupVar "base" = (B : ℂ))
+    (hdim : B + 2*N + 1 ≤ dim) :
+    specTriple ccAdderReq ccDefs F c dim (gateCom dim (cuccaro_n_bit_adder_full N B)) := by
+  have hwt : Gate.WellTyped dim (cuccaro_n_bit_adder_full N B) :=
+    gate_wellTyped_mono
+      (cuccaro_adder_correct_full N B 0 0 (Nat.two_pow_pos N) (Nat.two_pow_pos N)).1 (by omega)
+  refine specTriple_of_gate_transplant ccAdderReq ccDefs F c dim
+    (cuccaro_n_bit_adder_full N B) _ _
+    (fun c' => cuccaro_input_F B false
+        (toN (SExpr.evalF ccDefs F c' (.var "u"))) (toN (SExpr.evalF ccDefs F c' (.var "v"))))
+    ccAdder_assumes ccAdder_ensures rfl rfl hwt ?_
+  rw [ccAdder_binders]
+  intro ju hju jv hjv
+  set cc := (c.withVar "u" ((ju : Nat) : ℂ)).withVar "v" ((jv : Nat) : ℂ) with hcc
+  have hb : SExpr.evalF ccDefs F cc (SExpr.var "base") = (B : ℂ) :=
+    valN_var _ _ _ _ _ (by rw [hcc]; simpa [Ctx.withVar, Ctx.lookupVar] using hbc)
+  have hn : SExpr.evalF ccDefs F cc (SExpr.var "n") = (N : ℂ) :=
+    valN_var _ _ _ _ _ (by rw [hcc]; simpa [Ctx.withVar, Ctx.lookupVar] using hnc)
+  have hu : SExpr.evalF ccDefs F cc (SExpr.var "u") = ((ju : Nat) : ℂ) :=
+    valN_var _ _ _ _ _ (by rw [hcc]; simp [Ctx.withVar, Ctx.lookupVar])
+  have hv : SExpr.evalF ccDefs F cc (SExpr.var "v") = ((jv : Nat) : ℂ) :=
+    valN_var _ _ _ _ _ (by rw [hcc]; rfl)
+  -- the two binder bounds ARE `< 2^N`
+  have hpow : ∀ (d : Ctx), SExpr.evalF ccDefs F d (SExpr.var "n") = (N : ℂ) →
+      toN (SExpr.evalF ccDefs F d (SExpr.pow (.lit 2) (.var "n"))) = 2^N := by
+    intro d hd; exact valN_toN (valN_pow _ _ _ _ _ 2 N (valN_lit _ _ _ _) hd)
+  have hjuN : ju < 2^N := by
+    rw [hpow c (valN_var _ _ _ _ _ hnc)] at hju; exact hju
+  have hjvN : jv < 2^N := by
+    rw [hpow (c.withVar "u" ((ju : Nat) : ℂ))
+        (valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hnc))] at hjv
+    exact hjv
+  -- ★ `enc` NORMALISED ONCE, then rewritten INSIDE each branch: `underBinders … []` is only DEFEQ
+  --   to its body, so a `rw` before the `refine ⟨_,_⟩` finds nothing (TRANSPLANT.md §12c).
+  have henc : cuccaro_input_F B false
+      (toN (SExpr.evalF ccDefs F cc (.var "u"))) (toN (SExpr.evalF ccDefs F cc (.var "v")))
+      = cuccaro_input_F B false ju jv := by
+    rw [valN_toN hu, valN_toN hv]
+  have hfull := cuccaro_adder_correct_full N B ju jv hjuN hjvN
+  refine ⟨?_, ?_⟩
+  · -- (A) THE ENCODING BRIDGE — quoted, not proved.
+    -- ⚠ `simp only`, NOT `rw`: `underBinders … []` hands the goal over with `enc` still an
+    --   UNREDUCED beta-redex `(fun c' => …) cc`, and `rw` matches syntactically so it finds
+    --   nothing.  `simp only` beta-reduces first.  This is the `rw`-inside-each-branch trap
+    --   `CorpusRail` §12c warns about, in its other half.
+    simp only [henc]
+    exact adder_basisOf ccDefs F cc B N ju jv hb hn hu hv hjuN hjvN
+  · -- (B) THE OLD THEOREM, PER CELL.
+    intro p hp
+    simp only [henc]
+    simp only [writerCells, wires_carry ccDefs F cc B hb, wires_odd ccDefs F cc B N hb hn,
+               wires_even ccDefs F cc B N hb hn, List.mem_append] at hp
+    have hV : toN (SExpr.evalF ccDefs F cc
+        (SExpr.mod (SExpr.add (.var "u") (.var "v")) (SExpr.pow (.lit 2) (.var "n"))))
+        = (ju + jv) % 2^N :=
+      valN_toN (valN_mod _ _ _ _ _ (ju+jv) (2^N)
+        (valN_add _ _ _ _ _ ju jv hu hv)
+        (valN_pow _ _ _ _ _ 2 N (valN_lit _ _ _ _) hn) (Nat.two_pow_pos N))
+    set f' := Gate.applyNat (cuccaro_n_bit_adder_full N B) (cuccaro_input_F B false ju jv) with hf'
+    rcases hp with (hp | hp) | hp
+    · -- the CARRY wire — `cuccaro_adder_correct_full`'s fourth conjunct
+      simp only [List.zipIdx, List.map, List.mem_cons, List.not_mem_nil, or_false] at hp
+      subst hp
+      exact ⟨by omega, hfull.2.2.2⟩
+    · -- the SUM band
+      simp only [hV, List.mem_map] at hp
+      obtain ⟨q, hq, rfl⟩ := hp
+      obtain ⟨hlt, hqe⟩ := stride_zipIdx_mem (B+1) 2 N q hq
+      refine ⟨by simp only [hqe]; omega, ?_⟩
+      simp only [hqe]
+      have := cuccaro_target_val_testBit N B f' q.2 hlt
+      rw [hfull.2.1] at this
+      rw [show B + 1 + 2 * q.2 = B + 2 * q.2 + 1 by omega, ← this]
+    · -- the READ band, restored
+      simp only [List.mem_map] at hp
+      obtain ⟨q, hq, rfl⟩ := hp
+      obtain ⟨hlt, hqe⟩ := stride_zipIdx_mem (B+2) 2 N q hq
+      refine ⟨by simp only [hqe]; omega, ?_⟩
+      simp only [hqe, valN_toN hu]
+      have := cuccaro_read_val_testBit N B f' q.2 hlt
+      rw [hfull.2.2.1] at this
+      rw [show B + 2 + 2 * q.2 = B + 2 * q.2 + 2 by omega, ← this]
+
+/-- ★★★★★★ **THE TWO HALVES MEET.**  The circuit `hC` is the PARSE, and the row is about it. -/
+theorem ccAdder_meets_its_spec (F : Nat) (c : Ctx) (dim N B : Nat)
+    (hnc : c.lookupVar "n" = (N : ℂ)) (hbc : c.lookupVar "base" = (B : ℂ))
+    (hdim : B + 2*N + 1 ≤ dim) (C : BaseCom dim)
+    (hC : (FormalRV.QParam.elabAt ccGadgets [] 8 [("n", N), ("base", B)]
+            (Circ.call "ccAdder" [GExpr.var "n", GExpr.var "base"] MapExpr.idM)).toBaseCom
+              [] dim [("n", N), ("base", B)] 0 = some C) :
+    specTriple ccAdderReq ccDefs F c dim C := by
+  rw [ccAdder_lower] at hC
+  cases hC
+  exact ccAdder_correct F c dim N B hnc hbc hdim
+
+/-- ⚠⚠ ANTI-VACUITY.  `B + 2*N + 1 ≤ dim` and `hC` are discharged TOGETHER at the smallest legal
+    setting (`n = 1`, `base = 0`, `dim = 3`), with `hC` supplied by the corpus's OWN lowering
+    rather than assumed.  Without this the row is satisfiable by a circuit that was never built. -/
+theorem ccAdder_row_is_satisfiable (F : Nat) (c : Ctx)
+    (hnc : c.lookupVar "n" = ((1 : Nat) : ℂ)) (hbc : c.lookupVar "base" = ((0 : Nat) : ℂ)) :
+    specTriple ccAdderReq ccDefs F c 3 (gateCom 3 (cuccaro_n_bit_adder_full 1 0)) :=
+  ccAdder_meets_its_spec F c 3 1 0 hnc hbc (by omega) _ (ccAdder_lower 3 1 0)
+
+end FormalRV.QParamSpec.CorpusArithCuccaro

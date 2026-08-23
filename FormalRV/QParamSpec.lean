@@ -202,6 +202,12 @@ import FormalRV.QParamSpec.CorpusMeasAdder
 -- ★★★★★ ADDED 2026-08-22.  50_Shor: 25 gadgets + all 26 spec blocks, program half INCLUDED.
 -- Unblocked by the `Parser.lean` requires/define fix in the same session.
 import FormalRV.QParamSpec.CorpusShor
+-- ★★★★★★ ADDED 2026-08-23.  THE FIRST `FormalRV/Arithmetic/` `.prog` BOUND TO LEAN.
+-- `Adder/cuccaro.prog`'s `ccAdder` row, discharged through `CorpusRail` §12c — the parse IS
+-- `cuccaro_n_bit_adder_full` and the row quotes `cuccaro_adder_correct_full`, proving no
+-- arithmetic.  ⚠ Without this import the module is GREEN AND DEAD: nothing would build it, and
+-- `a-green-module-can-be-dead-only-a-consumer-reveals-it` is exactly that failure.
+import FormalRV.QParamSpec.CorpusArithCuccaro
 import FormalRV.QParamSpec.CorpusGrover
 import FormalRV.QParamSpec.MeasAdderGadgets
 -- ★★★★★★ ADDED 2026-08-21.  LOOKUP'S `resource` COLUMN, AS A PARSE.  The lane's `.prog` carried

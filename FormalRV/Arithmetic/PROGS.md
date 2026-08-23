@@ -26,9 +26,44 @@ so a new `.prog` is covered the moment it lands.
 | [`Adder/gidney.prog`](Adder/gidney.prog) | `RippleCarryAdder/RippleCarryAdderDef.lean` | 15 | 11 | `gidney_adder_correct_full` (`…Correctness.lean:78`) |
 | [`ModMult/modmult.prog`](ModMult/modmult.prog) | `ModMult/ModMultDef.lean` (+ `use ../Adder/cuccaro.prog`) | 5 own | 4 | `modmult_inplace_candidate_state_eq` (`…/InverseAndInPlace.lean:87`) |
 
-**Read `Adder/cuccaro.prog` first.** It is the base of the other two, it carries the layout
-convention every file here uses, and its `ccAdder` block is already proved on the corpus rail
-(`CorpusShor.lean adder_correct`, over `50_Shor.prog`'s identical `adder`).
+**Read `Adder/cuccaro.prog` first.** It is the base of the other two and carries the layout
+convention every file here uses.
+
+---
+
+## ★★ WHICH ROWS ARE **PROVED**, not merely written
+
+A `.prog` block is a *claim* only once a Lean theorem is discharged **about its parse**. That
+binding lives in [`../QParamSpec/CorpusArithCuccaro.lean`](../QParamSpec/CorpusArithCuccaro.lean),
+which is imported by `FormalRV/QParamSpec.lean` — so it is built, not green-and-dead.
+
+| block | theorem | what closes it |
+|---|---|---|
+| `ccAdder` | `ccAdder_correct` / `ccAdder_meets_its_spec` | `CorpusRail` §12c + `cuccaro_adder_correct_full` |
+
+`#print axioms` on `ccAdder_lower`, `_correct`, `_meets_its_spec` and `_row_is_satisfiable`:
+`[propext, Classical.choice, Quot.sound]` and nothing else.
+
+**The four things that make it a real row**, in the order `TRANSPLANT.md` lists them:
+
+1. **CIRCUIT** — `ccAdder_lower` pins
+   `(elabAt ccGadgets … (Circ.call "ccAdder" …)).toBaseCom … = some (gateCom dim (cuccaro_n_bit_adder_full N B))`.
+   The left side is the **parse**; a hand-written `Gate` there would be a different theorem.
+2. **SEMANTICS** — free, via §12 `c_eval_gateCom`. It never appears in the proof.
+3. **ASSUMES/ENSURES** — `ccAdder_binders`/`_assumes`/`_ensures` are `rfl` against the
+   `qparmspec_def` constant, so editing a band in `cuccaro.prog` turns the build **red** rather
+   than quietly proving something else.
+4. **ANTI-VACUITY** — `ccAdder_row_is_satisfiable` discharges the side condition *and* the circuit
+   hypothesis together at `n = 1, base = 0, dim = 3`, with the circuit supplied by the corpus's own
+   lowering rather than assumed.
+
+⚠ **The row proves no arithmetic.** `adder_basisOf`, `wires_carry/_odd/_even` and the two
+chain-shape lemmas are quoted from `CorpusShor` at `ccDefs`/`ccGadgets` — they were already stated
+over an arbitrary `DefEnv`. If a lemma ever needs a file-specific copy, that means the original was
+under-generalised: fix it there, do not fork it here.
+
+**Every other block in these three files is written and checked but NOT yet proved.** Read them as
+reviewed transcriptions, not as theorems.
 
 ---
 
