@@ -1124,30 +1124,21 @@ theorem nparH_lower (dim base n f : Nat) :
   FormalRV.QParam.Ex1.hLayer_lowers primerGadgets [] f dim [("base", base), ("n", n)]
     "base" "n" "i" (by decide) base n rfl rfl
 
-/-- `|0⟩_band` writes nothing on top of the all-zero assignment. -/
-theorem foldl_setAt_false : ∀ (ws : List Nat) (g : BasisFn), (∀ j, g j = false) →
-    ws.foldl (fun h w => setAt h w false) g = g := by
-  intro ws
-  induction ws with
-  | nil => intro g _; rfl
-  | cons w t ih =>
-      intro g hg
-      have hs : setAt g w false = g := by funext j; simp only [setAt]; split <;> simp [hg]
-      simp only [List.foldl_cons, hs]
-      exact ih g hg
+-- ⚠ `foldl_setAt_false` MOVED to `CorpusRail` §14d — `50_Shor` needs it too.
 
 open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Framework.BaseCom Matrix FormalRV.BQAlgo in
 /-- ★★★★★★ **`nparH` MEETS ITS SPEC — the corpus's first Σ ROW.**
 
-`H` on every wire of `q[base, base+n)` takes `|0…0⟩` to the uniform superposition.  Three facts,
-and the linear algebra is entirely borrowed:
+`H` on every wire of `q[base, base+n)` takes `|0…0⟩` to the uniform superposition.  The whole row
+is Rail §14d's `specTriple_of_hband` at this file's block: the mathematics is
+`Ex1.bandMat_on_zeros_norm`, the parse-to-state join is `toVec_uniform_band`, and neither is
+re-derived here.
 
-  * Rail §14d `toVec_uniform_band` — the parsed `Σ` ket IS `Ex1.uniformBand`;
-  * `Ex1.bandMat_on_zeros_norm` — `H^⊗n |0…0⟩ = uniformBand`, at abstract `dim`/`base`/`n`;
-  * `Ex1.c_eval_hBandCom` — the lowered band is conjugation by `bandMat`.
+⚠ `50_Shor.prog` declares the SAME block with binder `v` instead of `x`, which is why the driver is
+parametric in the binder name and lives in Rail (`prove-parametrically-never-instantiate`).
 
-★ `nparH` has NO block binders (`binders = []`); the `x` is bound by the `Σ` INSIDE the ket, which
-is why `hB`/`hN`/`hS` are stated under `c.withVar "x" z` and `hfit` is not. -/
+★ `nparH` has NO block binders — the `x` is bound by the `Σ` INSIDE the ket, which is why the band
+hypotheses are stated under `c.withVar "x" z` and `hfit` is not. -/
 theorem nparH_correct (de : DefEnv) (F : Nat) (c : Ctx) (dim base n : Nat)
     (hfit : base + n ≤ dim)
     (hB : ∀ z : ℂ, SExpr.evalF de F (c.withVar "x" z) (SExpr.var "base") = (base : ℂ))
@@ -1156,41 +1147,20 @@ theorem nparH_correct (de : DefEnv) (F : Nat) (c : Ctx) (dim base n : Nat)
     (hbnd : toN (SExpr.evalF de F c ((SExpr.lit 2).pow (SExpr.var "n"))) = 2 ^ n)
     (hS : ∀ z : ℂ, SExpr.evalF de F (c.withVar "x" z)
             ((SExpr.lit 1).div ((SExpr.lit 2).pow (SExpr.var "n")).sqrt)
-              = ((1 : ℂ) / (Real.sqrt ((2 : ℝ) ^ n) : ℂ)))
-    (hbase : SExpr.evalF de F c (SExpr.var "base") = (base : ℂ))
-    (hn : SExpr.evalF de F c ((SExpr.var "base").add (SExpr.var "n"))
-            = ((base + n : Nat) : ℂ)) :
-    specTriple nparHReq de F c dim (FormalRV.QParam.Ex1.hBandCom dim base n) := by
-  refine CorpusRail.specTriple_of_conjugation nparHReq de F c dim _
-    (FormalRV.QParam.Ex1.bandMat dim base n)
-    (FormalRV.QParam.Ex1.c_eval_hBandCom dim base n) _ _ nparH_assumes nparH_ensures rfl ?_
-  rw [nparH_binders]
-  -- the ASSUMES state is `|0…0⟩`
-  have hpre : Ket.toVec de F c dim
-        (.w (.ketConst false (.range .q (.var "base") ((SExpr.var "base").add (SExpr.var "n")))))
-      = FormalRV.QParam.Ex1.zeroKet dim := by
-    rw [toVec_of_isBasis _ _ _ _ _ rfl]
-    congr 1
-    simp only [basisOf]
-    exact foldl_setAt_false _ _ (fun _ => rfl)
-  show FormalRV.QParam.Ex1.bandMat dim base n * Ket.toVec de F c dim _
-      = Ket.toVec de F c dim _
-  rw [hpre, CorpusRail.toVec_uniform_band de F c dim "x" _ _ _ _ base n hbnd hB hH
-        (fun j => by
-          refine valN_toN ?_
-          refine valN_var _ _ _ _ _ ?_
-          simp [Ctx.withVar, Ctx.lookupVar]) hS]
-  exact FormalRV.QParam.Ex1.bandMat_on_zeros_norm dim base n hfit
+              = ((1 : ℂ) / (Real.sqrt ((2 : ℝ) ^ n) : ℂ))) :
+    specTriple nparHReq de F c dim (FormalRV.QParam.Ex1.hBandCom dim base n) :=
+  CorpusRail.specTriple_of_hband nparHReq de F c dim "x" (.var "base") (.var "n") base n
+    nparH_binders nparH_assumes nparH_ensures hfit hB hH hbnd hS
 
-/-- ⚠⚠ **THE ANTI-VACUITY WITNESS.**  `nparH_correct` carries SIX evaluation hypotheses, and the
+/-- ⚠⚠ **THE ANTI-VACUITY WITNESS.**  `nparH_correct` carries FOUR evaluation hypotheses, and the
     normalisation one (`hS`, which must produce `1/√(2ⁿ)` through `SExpr.evalF`'s `.re`-taking
     `sqrt` arm) is exactly the kind that can be quietly unsatisfiable.  At `base = 0`, `n = 1`,
-    `dim = 1` all six are discharged, so the row is a theorem about an inhabited hypothesis set. -/
+    `dim = 1` all four are discharged, so the row is a theorem about an inhabited hypothesis set. -/
 theorem nparH_row_is_satisfiable (de : DefEnv) (F : Nat) :
     specTriple nparHReq de F
       { vars := [("base", ((0 : Nat) : ℂ)), ("n", ((1 : Nat) : ℂ))] } 1
       (FormalRV.QParam.Ex1.hBandCom 1 0 1) := by
-  refine nparH_correct de F _ 1 0 1 (by omega) ?_ ?_ ?_ ?_ ?_ ?_
+  refine nparH_correct de F _ 1 0 1 (by omega) ?_ ?_ ?_ ?_
   · intro z
     refine valN_var _ _ _ _ _ ?_; simp [Ctx.withVar, Ctx.lookupVar]
   · intro z
@@ -1216,8 +1186,5 @@ theorem nparH_row_is_satisfiable (de : DefEnv) (F : Nat) :
           from by conv_lhs => rw [SExpr.evalF],
         hp]
     norm_num
-  · refine valN_var _ _ _ _ _ ?_; simp [Ctx.lookupVar]
-  · refine valN_add _ _ _ _ _ 0 1 ?_ ?_ <;>
-      (refine valN_var _ _ _ _ _ ?_; simp [Ctx.lookupVar])
 
 end FormalRV.QParamSpec.CorpusPrimer

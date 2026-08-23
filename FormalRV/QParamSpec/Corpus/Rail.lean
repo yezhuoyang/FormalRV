@@ -2158,6 +2158,64 @@ theorem toVec_uniform_band (de : DefEnv) (F : Nat) (c : Ctx) (dim : Nat)
   simp [hbr, List.smul_sum, FormalRV.QParam.Ex1.uniformBand, finset_range_sum_eq_list,
         map_flatMap_singleton, Function.comp_def]
 
+/-- `|0⟩_band` writes nothing on top of the all-zero assignment. -/
+theorem foldl_setAt_false : ∀ (ws : List Nat) (g : BasisFn), (∀ j, g j = false) →
+    ws.foldl (fun h w => setAt h w false) g = g := by
+  intro ws
+  induction ws with
+  | nil => intro g _; rfl
+  | cons w t ih =>
+      intro g hg
+      have hs : setAt g w false = g := by funext j; simp only [setAt]; split <;> simp [hg]
+      simp only [List.foldl_cons, hs]
+      exact ih g hg
+
+/-- ★★★★★★ **THE H-BAND ROW, ONCE.**  `|0⟩_q[b,b+n)` ↦ `Σ x < 2ⁿ . (1/√2ⁿ)·|x⟩_q[b,b+n)` is
+    declared by BOTH `01_primer.prog` and `50_Shor.prog`, with different binder names and different
+    `DefEnv`s.  Proving it per file would be the `composed-columns-were-about-hand-built-circuits`
+    mistake in miniature, so it is proved here over an arbitrary block and instantiated twice
+    (`prove-parametrically-never-instantiate`).
+
+    ⚠ NOTE WHAT IS **NOT** A HYPOTHESIS: the band expressions are never evaluated at the OUTER `c`.
+    `|0⟩_band` writes `false` over an already-all-`false` assignment, so the `assumes` side does not
+    care which wires the band names — only the `ensures` side does, and it reads them under the
+    `Σ`'s own binder.  An earlier version carried two outer-`c` hypotheses that no step used. -/
+theorem specTriple_of_hband
+    (b : SpecBlock) (de : DefEnv) (F : Nat) (c : Ctx) (dim : Nat)
+    (xv : String) (BE NE : SExpr) (base n : Nat)
+    (hbind : b.binders = [])
+    (hA : b.assumes = some { ket := .w (.ketConst false (.range .q BE (BE.add NE))) })
+    (hE : b.ensures = some { ket := (Ket.sum xv ((SExpr.lit 2).pow NE)
+            (.smul ((SExpr.lit 1).div ((SExpr.lit 2).pow NE).sqrt)
+              (.w (.ketE (.var xv) (.range .q BE (BE.add NE)))))) })
+    (hfit : base + n ≤ dim)
+    (hB : ∀ z : ℂ, SExpr.evalF de F (c.withVar xv z) BE = (base : ℂ))
+    (hH : ∀ z : ℂ, SExpr.evalF de F (c.withVar xv z) (BE.add NE) = ((base + n : Nat) : ℂ))
+    (hbnd : toN (SExpr.evalF de F c ((SExpr.lit 2).pow NE)) = 2 ^ n)
+    (hS : ∀ z : ℂ, SExpr.evalF de F (c.withVar xv z)
+            ((SExpr.lit 1).div ((SExpr.lit 2).pow NE).sqrt)
+              = ((1 : ℂ) / (Real.sqrt ((2 : ℝ) ^ n) : ℂ))) :
+    specTriple b de F c dim (FormalRV.QParam.Ex1.hBandCom dim base n) := by
+  refine specTriple_of_conjugation b de F c dim _
+    (FormalRV.QParam.Ex1.bandMat dim base n)
+    (FormalRV.QParam.Ex1.c_eval_hBandCom dim base n) _ _ hA hE rfl ?_
+  rw [hbind]
+  have hpre : Ket.toVec de F c dim
+        (.w (.ketConst false (.range .q BE (BE.add NE))))
+      = FormalRV.QParam.Ex1.zeroKet dim := by
+    rw [toVec_of_isBasis _ _ _ _ _ rfl]
+    congr 1
+    simp only [basisOf]
+    exact foldl_setAt_false _ _ (fun _ => rfl)
+  show FormalRV.QParam.Ex1.bandMat dim base n * Ket.toVec de F c dim _
+      = Ket.toVec de F c dim _
+  rw [hpre, toVec_uniform_band de F c dim xv _ _ _ _ base n hbnd hB hH
+        (fun j => by
+          refine valN_toN ?_
+          refine valN_var _ _ _ _ _ ?_
+          simp [Ctx.withVar, Ctx.lookupVar]) hS]
+  exact FormalRV.QParam.Ex1.bandMat_on_zeros_norm dim base n hfit
+
 /-- ⚠⚠ **ANTI-VACUITY.**  `cnotCascade_minusAt`'s bounded hypothesis is inhabited AND the sign is
     really `-1` somewhere — a witness at parity `false` would be met by the identity and would not
     exercise the cascade at all.  At `a = 1`, `g 0 = true`, one trip: parity is `true`. -/
