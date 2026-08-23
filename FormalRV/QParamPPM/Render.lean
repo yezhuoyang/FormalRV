@@ -187,17 +187,24 @@ def renderFile (f : QppmFile) : String :=
   -- ★★ THE QParamSpecPPM BLOCK.  ⚠ The printer emitted NO spec at all, so every `.qppm` written
   --   so far claimed nothing — and `specPPMCostOK` passes VACUOUSLY on a file with no `resource`
   --   line.  All fourteen artifacts were silently unspecified while appearing to be checked.
+  -- ★★ ONE SPEC PER UNIT — the gadgets AND the program, exactly as `.prog` has.  `f.specs` carries
+  --   each block's lines verbatim; the program reader does not interpret them and neither does the
+  --   printer.  ⚠ The `requires?`/`resource?` fallback is kept for a file that was built with only
+  --   those fields set, so nothing that used to print stops printing.
   let spec :=
-    match f.requires?, f.resource? with
-    | none, none => []
-    | rq, rs =>
-        ["", "spec program:"]
-        ++ (match rq with | some r => ["  requires  " ++ r] | none => [])
-        ++ (match rs with
-            | some kvs =>
-                ["  resource  { " ++ String.intercalate ", "
-                   (kvs.map (fun kv => kv.1 ++ ": " ++ kv.2)) ++ " }"]
-            | none => [])
+    if !f.specs.isEmpty then
+      f.specs.flatMap (fun (unit, lines) => ("" :: ("spec " ++ unit ++ ":") :: lines))
+    else
+      match f.requires?, f.resource? with
+      | none, none => []
+      | rq, rs =>
+          ["", "spec program:"]
+          ++ (match rq with | some r => ["  requires  " ++ r] | none => [])
+          ++ (match rs with
+              | some kvs =>
+                  ["  resource  { " ++ String.intercalate ", "
+                     (kvs.map (fun kv => kv.1 ++ ": " ++ kv.2)) ++ " }"]
+              | none => [])
   String.intercalate "\n" (hdr ++ gs ++ prog ++ spec) ++ "\n"
 
 end FormalRV.QParamPPM.Render

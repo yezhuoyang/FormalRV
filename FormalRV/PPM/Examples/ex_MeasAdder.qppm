@@ -279,5 +279,62 @@ gadget gidneyMeasFirstRev(cb):
 program[q: 3·n, c: 3·n+n]:
   gidneyAddMeasured(n, 0) @ id()
 
+spec gidneyAddMeasured:
+  within     ((n-1)·14+7)·epsT
+  paths      all  (2^((n-1)·28+14+(1+(n-2+1))) outcome branches)
+  resource   { meas: (n-1)·28+14+(1+(n-2+1)), frame: (n-1)·55+23+(n·3+(12+((n-2)·18+15))), magicT: (n-1)·14+7 }
+
+spec gidneyForward:
+  within     ((n-1)·14+7)·epsT
+  paths      all  (2^((n-1)·28+14) outcome branches)
+  resource   { meas: (n-1)·28+14, frame: (n-1)·55+23, magicT: (n-1)·14+7 }
+
+spec gidneyForwardProp:
+  within     (m·14)·epsT
+  paths      all  (2^(m·28) outcome branches)
+  resource   { meas: m·28, frame: m·55, magicT: m·14 }
+
+spec gidneyInterior:
+  within     7·epsT
+  paths      all  (2^14 outcome branches)
+  resource   { meas: 14, frame: 29, magicT: 7 }
+
+spec gidneyFirst:
+  within     7·epsT
+  paths      all  (2^14 outcome branches)
+  resource   { meas: 14, frame: 26, magicT: 7 }
+
+spec gidneyLast:
+  within     7·epsT
+  paths      all  (2^14 outcome branches)
+  resource   { meas: 14, frame: 23, magicT: 7 }
+
+spec finalCxCascade:
+  within     0  (Clifford only — exact)
+  paths      all  (2^0 outcome branches)
+  resource   { meas: 0, frame: n·3, magicT: 0 }
+
+spec gidneyMeasReverse:
+  within     0  (Clifford only — exact)
+  paths      all  (2^(1+(n-2+1)) outcome branches)
+  resource   { meas: 1+(n-2+1), frame: 12+((n-2)·18+15), magicT: 0 }
+
+spec gidneyMeasLastRev:
+  within     0  (Clifford only — exact)
+  paths      all  (2^1 outcome branches)
+  resource   { meas: 1, frame: 12, magicT: 0 }
+
+spec gidneyMeasInteriorRev:
+  within     0  (Clifford only — exact)
+  paths      all  (2^1 outcome branches)
+  resource   { meas: 1, frame: 18, magicT: 0 }
+
+spec gidneyMeasFirstRev:
+  within     0  (Clifford only — exact)
+  paths      all  (2^1 outcome branches)
+  resource   { meas: 1, frame: 15, magicT: 0 }
+
 spec program:
-  resource  { meas: (n-1)·28+14+(1+(n-2+1)), frame: (n-1)·55+23+(n·3+(12+((n-2)·18+15))), magicT: (n-1)·14+7, bound: exact }
+  within     ((n-1)·14+7)·epsT
+  paths      all  (2^((n-1)·28+14+(1+(n-2+1))) outcome branches)
+  resource   { meas: (n-1)·28+14+(1+(n-2+1)), frame: (n-1)·55+23+(n·3+(12+((n-2)·18+15))), magicT: (n-1)·14+7, bound: exact }

@@ -65,6 +65,15 @@ structure QppmFile where
   requires? : Option String := none
   /-- The `spec` block's `resource` line, as key/value text (QParamSpecPPM parses it). -/
   resource? : Option (List (String × String)) := none
+  /-- ★★ **ONE SPEC PER UNIT -- the gadgets AND the program, exactly as `.prog` has.**
+
+  `20_Grover.prog` carries EIGHT `spec` blocks, one per gadget; the `.qppm` carried one, about the
+  program, and it stated resource only.  A gadget with no spec is a gadget nothing can be held to.
+
+  ★ STORED AS THE BLOCK'S LINES, not as parsed structure -- the same split this reader already
+  makes for the program's spec: *"the program reader must not know what a `resource` key MEANS --
+  that is the spec language's job"*.  QParamSpecPPM interprets; this only carries. -/
+  specs   : List (String × List String) := []
 
 instance : Inhabited QppmFile := ⟨{}⟩
 

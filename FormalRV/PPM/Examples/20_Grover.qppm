@@ -282,5 +282,82 @@ program[q: rec+n, c: rec+n+n]:
     when c[rec+n+i]:
       frame X q[i]
 
+spec groverIterate:
+  ∀α .
+  requires   2 ≤ n  ∧  s < 2^n  ∧  n ≤ anc  ∧  anc + n ≤ dim
+  assumes    {{ Σ x < 2^n . α(x) * (|x⟩_q[0, n) ⊗ |0⟩_q[anc, anc + n - 2)) }}
+  ensures    {{ Σ x < 2^n . l1Update(n, s, α)(x) * (|x⟩_q[0, n) ⊗ |0⟩_q[anc, anc + n - 2)) }}
+  outcomes   none
+  within     (7+(n-2-1)·7+((n-2-1)·7+7)+(7+(n-2-1)·7+((n-2-1)·7+7)))·epsT
+  paths      all  (2^(14+(n-2-1)·14+((n-2-1)·14+14)+(14+(n-2-1)·14+((n-2-1)·14+14))) outcome branches)
+  resource   { meas: 14+(n-2-1)·14+((n-2-1)·14+14)+(14+(n-2-1)·14+((n-2-1)·14+14)), frame: n+(20+(n-2-1)·20+(3+((n-2-1)·20+20))+3+n)+(n·3+(n+(20+(n-2-1)·20+(3+((n-2-1)·20+20))+3+(n+n·3)))), magicT: 7+(n-2-1)·7+((n-2-1)·7+7)+(7+(n-2-1)·7+((n-2-1)·7+7)) }
+
+spec groverDiffusion:
+  ∀α .
+  requires   2 ≤ n  ∧  n ≤ anc  ∧  anc + n ≤ dim
+  assumes    {{ Σ x < 2^n . α(x) * (|x⟩_q[0, n) ⊗ |0⟩_q[anc, anc + n - 2)) }}
+  ensures    {{ Σ x < 2^n . grvNegDiffuse(n, α)(x) * (|x⟩_q[0, n) ⊗ |0⟩_q[anc, anc + n - 2)) }}
+  outcomes   none
+  within     (7+(n-2-1)·7+((n-2-1)·7+7))·epsT
+  paths      all  (2^(14+(n-2-1)·14+((n-2-1)·14+14)) outcome branches)
+  resource   { meas: 14+(n-2-1)·14+((n-2-1)·14+14), frame: n·3+(n+(20+(n-2-1)·20+(3+((n-2-1)·20+20))+3+(n+n·3))), magicT: 7+(n-2-1)·7+((n-2-1)·7+7) }
+
+spec groverOracle:
+  ∀α .
+  requires   2 ≤ n  ∧  s < 2^n  ∧  n ≤ anc  ∧  anc + n ≤ dim
+  assumes    {{ Σ x < 2^n . α(x) * (|x⟩_q[0, n) ⊗ |0⟩_q[anc, anc + n - 2)) }}
+  ensures    {{ Σ x < 2^n . grvMark(s, α)(x) * (|x⟩_q[0, n) ⊗ |0⟩_q[anc, anc + n - 2)) }}
+  outcomes   none
+  within     (7+(n-2-1)·7+((n-2-1)·7+7))·epsT
+  paths      all  (2^(14+(n-2-1)·14+((n-2-1)·14+14)) outcome branches)
+  resource   { meas: 14+(n-2-1)·14+((n-2-1)·14+14), frame: n+(20+(n-2-1)·20+(3+((n-2-1)·20+20))+3+n), magicT: 7+(n-2-1)·7+((n-2-1)·7+7) }
+
+spec mcz:
+  ∀α .
+  requires   2 ≤ n  ∧  n ≤ anc  ∧  anc + n ≤ dim
+  assumes    {{ Σ x < 2^n . α(x) * (|x⟩_q[0, n) ⊗ |0⟩_q[anc, anc + n - 2)) }}
+  ensures    {{ Σ x < 2^n . grvMcz(n, α)(x) * (|x⟩_q[0, n) ⊗ |0⟩_q[anc, anc + n - 2)) }}
+  outcomes   none
+  within     (7+(n-2-1)·7+((n-2-1)·7+7))·epsT
+  paths      all  (2^(14+(n-2-1)·14+((n-2-1)·14+14)) outcome branches)
+  resource   { meas: 14+(n-2-1)·14+((n-2-1)·14+14), frame: 20+(n-2-1)·20+(3+((n-2-1)·20+20))+3, magicT: 7+(n-2-1)·7+((n-2-1)·7+7) }
+
+spec andChain:
+  ∀ x < 2^n . ∀ y < 2^(n - 2) .
+  requires   3 ≤ n  ∧  n ≤ anc  ∧  anc + n - 2 ≤ dim
+  assumes    {{ |x⟩_q[0, n) ⊗ |y⟩_q[anc, anc + n - 2) }}
+  ensures    {{ |x⟩_q[0, n) ⊗ |andChainOut(n - 2, x, y)⟩_q[anc, anc + n - 2) }}
+  outcomes   none
+  within     (7+(n-2-1)·7)·epsT
+  paths      all  (2^(14+(n-2-1)·14) outcome branches)
+  resource   { meas: 14+(n-2-1)·14, frame: 20+(n-2-1)·20, magicT: 7+(n-2-1)·7 }
+
+spec andChainRev:
+  ∀ x < 2^n . ∀ y < 2^(n - 2) .
+  requires   3 ≤ n  ∧  n ≤ anc  ∧  anc + n - 2 ≤ dim
+  assumes    {{ |x⟩_q[0, n) ⊗ |andChainOut(n - 2, x, y)⟩_q[anc, anc + n - 2) }}
+  ensures    {{ |x⟩_q[0, n) ⊗ |y⟩_q[anc, anc + n - 2) }}
+  outcomes   none
+  within     ((n-2-1)·7+7)·epsT
+  paths      all  (2^((n-2-1)·14+14) outcome branches)
+  resource   { meas: (n-2-1)·14+14, frame: (n-2-1)·20+20, magicT: (n-2-1)·7+7 }
+
+spec groverStep:
+  ∀α .
+  requires   2 ≤ n  ∧  s < 2^n  ∧  n ≤ anc  ∧  anc + n ≤ dim
+  assumes    {{ Σ x < 2^n . α(x) * (|x⟩_q[0, n) ⊗ |0⟩_q[anc, anc + n - 2)) }}
+  ensures    {{ Σ x < 2^n . l1Update(n, s, α)(x) * (|x⟩_q[0, n) ⊗ |0⟩_q[anc, anc + n - 2)) }}
+  outcomes   none
+  within     (7+(n-2-1)·7+((n-2-1)·7+7)+(7+(n-2-1)·7+((n-2-1)·7+7)))·epsT
+  paths      all  (2^(14+(n-2-1)·14+((n-2-1)·14+14)+(14+(n-2-1)·14+((n-2-1)·14+14))) outcome branches)
+  resource   { meas: 14+(n-2-1)·14+((n-2-1)·14+14)+(14+(n-2-1)·14+((n-2-1)·14+14)), frame: n+(20+(n-2-1)·20+(3+((n-2-1)·20+20))+3+n)+(n·3+(n+(20+(n-2-1)·20+(3+((n-2-1)·20+20))+3+(n+n·3)))), magicT: 7+(n-2-1)·7+((n-2-1)·7+7)+(7+(n-2-1)·7+((n-2-1)·7+7)) }
+
 spec program:
-  resource  { meas: k·(14+(n-2-1)·14+((n-2-1)·14+14)+(14+(n-2-1)·14+((n-2-1)·14+14)))+n, frame: n·3+(k·(n+(20+(n-2-1)·20+(3+((n-2-1)·20+20))+3+n)+(n·3+(n+(20+(n-2-1)·20+(3+((n-2-1)·20+20))+3+(n+n·3)))))+n), magicT: k·(7+(n-2-1)·7+((n-2-1)·7+7)+(7+(n-2-1)·7+((n-2-1)·7+7))), bound: exact }
+  requires   2 ≤ n  ∧  s < 2^n  ∧  n ≤ anc  ∧  anc + (n - 2) ≤ rec
+  ∧  rec + n ≤ dim  ∧  n ≤ dim
+  assumes    {{ |0⟩_q[0, rec + n) }}
+  ensures    {{ |0⟩_q[0, rec + n) }}
+  outcomes   Pr[ c[0, n) = s ]  =  groverProb(n, k)
+  within     (k·(7+(n-2-1)·7+((n-2-1)·7+7)+(7+(n-2-1)·7+((n-2-1)·7+7))))·epsT
+  paths      all  (2^(k·(14+(n-2-1)·14+((n-2-1)·14+14)+(14+(n-2-1)·14+((n-2-1)·14+14)))+n) outcome branches)
+  resource   { meas: k·(14+(n-2-1)·14+((n-2-1)·14+14)+(14+(n-2-1)·14+((n-2-1)·14+14)))+n, frame: n·3+(k·(n+(20+(n-2-1)·20+(3+((n-2-1)·20+20))+3+n)+(n·3+(n+(20+(n-2-1)·20+(3+((n-2-1)·20+20))+3+(n+n·3)))))+n), magicT: k·(7+(n-2-1)·7+((n-2-1)·7+7)+(7+(n-2-1)·7+((n-2-1)·7+7))), bound: exact }

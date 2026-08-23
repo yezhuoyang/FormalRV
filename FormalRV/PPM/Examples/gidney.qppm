@@ -426,5 +426,155 @@ gadget gidAdder(n):
   gidForwardFullRevPatched(n) @ id()
 
 
+spec gidFinalCxCascade:
+  ∀ a < 2^n . ∀ b < 2^n .
+  requires   0 < n  ∧  (3 * n) + 2 ≤ dim
+  assumes    {{ |a⟩_q[0, 3*n : 3) ⊗ |b⟩_q[1, 3*n + 1 : 3) }}
+  ensures    {{ |a⟩_q[0, 3*n : 3) ⊗ |xorN(n, a, b)⟩_q[1, 3*n + 1 : 3) }}
+  outcomes   none
+  within     0  (Clifford only — exact)
+  paths      all  (2^0 outcome branches)
+  resource   { meas: 0, frame: n·3, magicT: 0 }
+
+spec gidFirst:
+  ∀ r < 2 . ∀ s < 2 . ∀ cy < 2 . ∀ u < 2 . ∀ v < 2 .
+  requires   5 ≤ dim
+  assumes    {{ |r⟩_q[0] ⊗ |s⟩_q[1] ⊗ |cy⟩_q[2] ⊗ |u⟩_q[3] ⊗ |v⟩_q[4] }}
+  ensures    {{ |r⟩_q[0] ⊗ |s⟩_q[1] ⊗ |cy ⊕ (r * s)⟩_q[2]
+  ⊗ |u ⊕ (cy ⊕ (r * s))⟩_q[3] ⊗ |v ⊕ (cy ⊕ (r * s))⟩_q[4] }}
+  outcomes   none
+  within     7·epsT
+  paths      all  (2^14 outcome branches)
+  resource   { meas: 14, frame: 26, magicT: 7 }
+
+spec gidFirstRev:
+  ∀ r < 2 . ∀ s < 2 . ∀ cy < 2 . ∀ u < 2 . ∀ v < 2 .
+  requires   5 ≤ dim
+  assumes    {{ |r⟩_q[0] ⊗ |s⟩_q[1] ⊗ |cy⟩_q[2] ⊗ |u⟩_q[3] ⊗ |v⟩_q[4] }}
+  ensures    {{ |r⟩_q[0] ⊗ |s⟩_q[1] ⊗ |cy ⊕ (r * s)⟩_q[2]
+  ⊗ |u ⊕ cy⟩_q[3] ⊗ |v ⊕ cy⟩_q[4] }}
+  outcomes   none
+  within     7·epsT
+  paths      all  (2^14 outcome branches)
+  resource   { meas: 14, frame: 26, magicT: 7 }
+
+spec gidInterior:
+  ∀ p < 2 . ∀ r < 2 . ∀ s < 2 . ∀ cy < 2 . ∀ u < 2 . ∀ v < 2 .
+  requires   1 ≤ i  ∧  (3 * i) + 5 ≤ dim
+  assumes    {{ |p⟩_q[3*i - 1] ⊗ |r⟩_q[3*i] ⊗ |s⟩_q[3*i + 1] ⊗ |cy⟩_q[3*i + 2]
+  ⊗ |u⟩_q[3*i + 3] ⊗ |v⟩_q[3*i + 4] }}
+  ensures    {{ |p⟩_q[3*i - 1] ⊗ |r⟩_q[3*i] ⊗ |s⟩_q[3*i + 1]
+  ⊗ |(cy ⊕ (r * s)) ⊕ p⟩_q[3*i + 2]
+  ⊗ |u ⊕ ((cy ⊕ (r * s)) ⊕ p)⟩_q[3*i + 3]
+  ⊗ |v ⊕ ((cy ⊕ (r * s)) ⊕ p)⟩_q[3*i + 4] }}
+  outcomes   none
+  within     7·epsT
+  paths      all  (2^14 outcome branches)
+  resource   { meas: 14, frame: 29, magicT: 7 }
+
+spec gidInteriorRev:
+  ∀ p < 2 . ∀ r < 2 . ∀ s < 2 . ∀ cy < 2 . ∀ u < 2 . ∀ v < 2 .
+  requires   1 ≤ i  ∧  (3 * i) + 5 ≤ dim
+  assumes    {{ |p⟩_q[3*i - 1] ⊗ |r⟩_q[3*i] ⊗ |s⟩_q[3*i + 1] ⊗ |cy⟩_q[3*i + 2]
+  ⊗ |u⟩_q[3*i + 3] ⊗ |v⟩_q[3*i + 4] }}
+  ensures    {{ |p⟩_q[3*i - 1] ⊗ |r⟩_q[3*i] ⊗ |s⟩_q[3*i + 1]
+  ⊗ |(cy ⊕ p) ⊕ (r * s)⟩_q[3*i + 2]
+  ⊗ |u ⊕ cy⟩_q[3*i + 3] ⊗ |v ⊕ cy⟩_q[3*i + 4] }}
+  outcomes   none
+  within     7·epsT
+  paths      all  (2^14 outcome branches)
+  resource   { meas: 14, frame: 29, magicT: 7 }
+
+spec gidLast:
+  ∀ p < 2 . ∀ r < 2 . ∀ s < 2 . ∀ cy < 2 .
+  requires   1 ≤ i  ∧  (3 * i) + 3 ≤ dim
+  assumes    {{ |p⟩_q[3*i - 1] ⊗ |r⟩_q[3*i] ⊗ |s⟩_q[3*i + 1] ⊗ |cy⟩_q[3*i + 2] }}
+  ensures    {{ |p⟩_q[3*i - 1] ⊗ |r⟩_q[3*i] ⊗ |s⟩_q[3*i + 1]
+  ⊗ |(cy ⊕ (r * s)) ⊕ p⟩_q[3*i + 2] }}
+  outcomes   none
+  within     7·epsT
+  paths      all  (2^14 outcome branches)
+  resource   { meas: 14, frame: 23, magicT: 7 }
+
+spec gidLastRev:
+  ∀ p < 2 . ∀ r < 2 . ∀ s < 2 . ∀ cy < 2 .
+  requires   1 ≤ i  ∧  (3 * i) + 3 ≤ dim
+  assumes    {{ |p⟩_q[3*i - 1] ⊗ |r⟩_q[3*i] ⊗ |s⟩_q[3*i + 1] ⊗ |cy⟩_q[3*i + 2] }}
+  ensures    {{ |p⟩_q[3*i - 1] ⊗ |r⟩_q[3*i] ⊗ |s⟩_q[3*i + 1]
+  ⊗ |(cy ⊕ p) ⊕ (r * s)⟩_q[3*i + 2] }}
+  outcomes   none
+  within     7·epsT
+  paths      all  (2^14 outcome branches)
+  resource   { meas: 14, frame: 23, magicT: 7 }
+
+spec gidFirstRevPatched:
+  ∀ r < 2 . ∀ s < 2 . ∀ cy < 2 . ∀ u < 2 . ∀ v < 2 .
+  requires   5 ≤ dim
+  assumes    {{ |r⟩_q[0] ⊗ |s⟩_q[1] ⊗ |cy⟩_q[2] ⊗ |u⟩_q[3] ⊗ |v⟩_q[4] }}
+  ensures    {{ |r⟩_q[0] ⊗ |s⟩_q[1] ⊗ |(cy ⊕ (r * s)) ⊕ r⟩_q[2]
+  ⊗ |u ⊕ cy⟩_q[3] ⊗ |v ⊕ cy⟩_q[4] }}
+  outcomes   none
+  within     7·epsT
+  paths      all  (2^14 outcome branches)
+  resource   { meas: 14, frame: 29, magicT: 7 }
+
+spec gidInteriorRevPatched:
+  ∀ p < 2 . ∀ r < 2 . ∀ s < 2 . ∀ cy < 2 . ∀ u < 2 . ∀ v < 2 .
+  requires   1 ≤ i  ∧  (3 * i) + 5 ≤ dim
+  assumes    {{ |p⟩_q[3*i - 1] ⊗ |r⟩_q[3*i] ⊗ |s⟩_q[3*i + 1] ⊗ |cy⟩_q[3*i + 2]
+  ⊗ |u⟩_q[3*i + 3] ⊗ |v⟩_q[3*i + 4] }}
+  ensures    {{ |p⟩_q[3*i - 1] ⊗ |r⟩_q[3*i] ⊗ |s⟩_q[3*i + 1]
+  ⊗ |((cy ⊕ p) ⊕ (r * s)) ⊕ r⟩_q[3*i + 2]
+  ⊗ |u ⊕ cy⟩_q[3*i + 3] ⊗ |v ⊕ cy⟩_q[3*i + 4] }}
+  outcomes   none
+  within     7·epsT
+  paths      all  (2^14 outcome branches)
+  resource   { meas: 14, frame: 32, magicT: 7 }
+
+spec gidLastRevPatched:
+  ∀ p < 2 . ∀ r < 2 . ∀ s < 2 . ∀ cy < 2 .
+  requires   1 ≤ i  ∧  (3 * i) + 3 ≤ dim
+  assumes    {{ |p⟩_q[3*i - 1] ⊗ |r⟩_q[3*i] ⊗ |s⟩_q[3*i + 1] ⊗ |cy⟩_q[3*i + 2] }}
+  ensures    {{ |p⟩_q[3*i - 1] ⊗ |r⟩_q[3*i] ⊗ |s⟩_q[3*i + 1]
+  ⊗ |((cy ⊕ p) ⊕ (r * s)) ⊕ r⟩_q[3*i + 2] }}
+  outcomes   none
+  within     7·epsT
+  paths      all  (2^14 outcome branches)
+  resource   { meas: 14, frame: 26, magicT: 7 }
+
+spec gidForwardProp:
+  within     (7+(n-1)·7)·epsT
+  paths      all  (2^(14+(n-1)·14) outcome branches)
+  resource   { meas: 14+(n-1)·14, frame: 26+(n-1)·29, magicT: 7+(n-1)·7 }
+
+spec gidForwardFull:
+  within     (7+(n-1-1)·7+7)·epsT
+  paths      all  (2^(14+(n-1-1)·14+14) outcome branches)
+  resource   { meas: 14+(n-1-1)·14+14, frame: 26+(n-1-1)·29+23, magicT: 7+(n-1-1)·7+7 }
+
+spec gidPropRevPatched:
+  within     ((n-1)·7+7)·epsT
+  paths      all  (2^((n-1)·14+14) outcome branches)
+  resource   { meas: (n-1)·14+14, frame: (n-1)·32+29, magicT: (n-1)·7+7 }
+
+spec gidForwardFullRevPatched:
+  within     (7+((n-1-1)·7+7))·epsT
+  paths      all  (2^(14+((n-1-1)·14+14)) outcome branches)
+  resource   { meas: 14+((n-1-1)·14+14), frame: 26+((n-1-1)·32+29), magicT: 7+((n-1-1)·7+7) }
+
+spec gidAdder:
+  ∀ a < 2^n . ∀ b < 2^n .
+  requires   2 ≤ n  ∧  (3 * n) + 2 ≤ dim
+  assumes    {{ |a⟩_q[0, 3*n : 3) ⊗ |b⟩_q[1, 3*n + 1 : 3)
+  ⊗ |0⟩_q[2, 3*n + 2 : 3) }}
+  ensures    {{ |a⟩_q[0, 3*n : 3) ⊗ |(a + b) % 2^n⟩_q[1, 3*n + 1 : 3)
+  ⊗ |0⟩_q[2, 3*n + 2 : 3) }}
+  outcomes   none
+  within     (7+(n-1-1)·7+7+(7+((n-1-1)·7+7)))·epsT
+  paths      all  (2^(14+(n-1-1)·14+14+(14+((n-1-1)·14+14))) outcome branches)
+  resource   { meas: 14+(n-1-1)·14+14+(14+((n-1-1)·14+14)), frame: 26+(n-1-1)·29+23+(n·3+(26+((n-1-1)·32+29))), magicT: 7+(n-1-1)·7+7+(7+((n-1-1)·7+7)) }
+
 spec program:
-  resource  { meas: 0, frame: 0, magicT: 0, bound: library-no-entry-point }
+  within     0  (Clifford only — exact)
+  paths      all  (2^0 outcome branches)
+  resource   { meas: 0, frame: 0, magicT: 0, bound: library-no-entry-point }

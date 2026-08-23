@@ -495,5 +495,410 @@ program[q: dim, c: dim+dim]:
   for 0 <= i < ((bits+gSep-1)/gSep)·(2·pieceLen+1):
     measure Z q[pBase+(numMults mod 2)·(wBase-pBase)+i] -> c[dim+i]
 
+spec gModExpRwLoaded:
+  within     (numMults·(numWinMul·(105+(((bits+gSep-1)/gSep)·(pieceLen·14+pieceLen·14)+(((wExp+wMul)/2-1)·((2^(i)-1)·7)+(wExp+wMul-(wExp+wMul)/2-1)·((2^(i)-1)·7))))+numWinMul·(105+(((bits+gSep-1)/gSep)·(pieceLen·14+pieceLen·14)+(((wExp+wMul)/2-1)·((2^(i)-1)·7)+(wExp+wMul-(wExp+wMul)/2-1)·((2^(i)-1)·7))))+wExp·((m·wExp+i-((m·wExp)/nA)·nA)·tSynth[m·wExp+i-u+1])))·epsT
+  paths      all  (2^(numMults·(numWinMul·(225+(((bits+gSep-1)/gSep)·(pieceLen·28+pieceLen·28)+(W+(((wExp+wMul)/2-1)·((2^(i)-1)·14)+((wExp+wMul-(wExp+wMul)/2-1)·((2^(i)-1)·14)+(((wExp+wMul)/2)·(2^((wExp+wMul)/2-1-i)-1)+(wExp+wMul-(wExp+wMul)/2)·(2^(wExp+wMul-(wExp+wMul)/2-1-i)-1)))))))+numWinMul·(225+(((bits+gSep-1)/gSep)·(pieceLen·28+pieceLen·28)+(W+(((wExp+wMul)/2-1)·((2^(i)-1)·14)+((wExp+wMul-(wExp+wMul)/2-1)·((2^(i)-1)·14)+(((wExp+wMul)/2)·(2^((wExp+wMul)/2-1-i)-1)+(wExp+wMul-(wExp+wMul)/2)·(2^(wExp+wMul-(wExp+wMul)/2-1-i)-1)))))))+wExp)) outcome branches)
+  resource   { meas: numMults·(numWinMul·(225+(((bits+gSep-1)/gSep)·(pieceLen·28+pieceLen·28)+(W+(((wExp+wMul)/2-1)·((2^(i)-1)·14)+((wExp+wMul-(wExp+wMul)/2-1)·((2^(i)-1)·14)+(((wExp+wMul)/2)·(2^((wExp+wMul)/2-1-i)-1)+(wExp+wMul-(wExp+wMul)/2)·(2^(wExp+wMul-(wExp+wMul)/2-1-i)-1)))))))+numWinMul·(225+(((bits+gSep-1)/gSep)·(pieceLen·28+pieceLen·28)+(W+(((wExp+wMul)/2-1)·((2^(i)-1)·14)+((wExp+wMul-(wExp+wMul)/2-1)·((2^(i)-1)·14)+(((wExp+wMul)/2)·(2^((wExp+wMul)/2-1-i)-1)+(wExp+wMul-(wExp+wMul)/2)·(2^(wExp+wMul-(wExp+wMul)/2-1-i)-1)))))))+wExp), frame: numMults·(wExp·3+(numWinMul·(wExp·3+(wMul·3+(20+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+16)))+W·3+(((bits+gSep-1)/gSep)·(pieceLen·52+pieceLen·52)+(W·3+(1+(3+((wExp+wMul)/2-1)·(3+(2^(i)-1)·20))+(1+(3+(wExp+wMul-(wExp+wMul)/2-1)·(3+(2^(i)-1)·20))+(W·(2^((wExp+wMul)/2)·(2^(wExp+wMul-(wExp+wMul)/2)·3))+(((wExp+wMul)/2)·((2^((wExp+wMul)/2-1-i)-1)·7)+(((wExp+wMul)/2)·3+1)+((wExp+wMul-(wExp+wMul)/2)·((2^(wExp+wMul-(wExp+wMul)/2-1-i)-1)·7)+((wExp+wMul-(wExp+wMul)/2)·3+1)+W)))))))+(wMul·3+wExp·3))))+numWinMul·(wExp·3+(wMul·3+(20+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+16)))+W·3+(((bits+gSep-1)/gSep)·(pieceLen·52+pieceLen·52)+(W·3+(1+(3+((wExp+wMul)/2-1)·(3+(2^(i)-1)·20))+(1+(3+(wExp+wMul-(wExp+wMul)/2-1)·(3+(2^(i)-1)·20))+(W·(2^((wExp+wMul)/2)·(2^(wExp+wMul-(wExp+wMul)/2)·3))+(((wExp+wMul)/2)·((2^((wExp+wMul)/2-1-i)-1)·7)+(((wExp+wMul)/2)·3+1)+((wExp+wMul-(wExp+wMul)/2)·((2^(wExp+wMul-(wExp+wMul)/2-1-i)-1)·7)+((wExp+wMul-(wExp+wMul)/2)·3+1)+W)))))))+(wMul·3+wExp·3))))+wExp·7)), magicT: numMults·(numWinMul·(105+(((bits+gSep-1)/gSep)·(pieceLen·14+pieceLen·14)+(((wExp+wMul)/2-1)·((2^(i)-1)·7)+(wExp+wMul-(wExp+wMul)/2-1)·((2^(i)-1)·7))))+numWinMul·(105+(((bits+gSep-1)/gSep)·(pieceLen·14+pieceLen·14)+(((wExp+wMul)/2-1)·((2^(i)-1)·7)+(wExp+wMul-(wExp+wMul)/2-1)·((2^(i)-1)·7))))+wExp·((m·wExp+i-((m·wExp)/nA)·nA)·tSynth[m·wExp+i-u+1])) }
+
+spec cosetPrepFromZero:
+  requires  0 < cm  ∧  cm ≤ bits  ∧  k < N  ∧  N%2 = 1
+  ∧  N*Ninv%2^bits = 1  ∧  Ninv < 2^bits  ∧  N < 2^bits
+  ∧  regBase + bits ≤ accBase  ∧  accBase + bits ≤ addBase
+  ∧  addBase + bits + 1 ≤ dim
+  assumes   {{ |0⟩_q[regBase, regBase + bits) ⊗ |0⟩_q[accBase, accBase + bits)
+  ⊗ |0⟩_q[addBase, addBase + bits + 1) }}
+  ensures   {{ Σ j < 2^cm . (1/sqrt(2^cm))
+  * ( |(k + j*N)%2^bits⟩_q[regBase, regBase + bits)
+  ⊗ |0⟩_q[accBase, accBase + bits)
+  ⊗ |0⟩_q[addBase, addBase + bits + 1) ) }}
+  outcomes  none
+  within     (bits·(bits·14+bits·14)+bits·(bits·14+bits·14)+(bits·14+bits·14))·epsT
+  paths      all  (2^(bits·(bits·28+bits·28)+bits·(bits·28+bits·28)+(bits·28+bits·28)) outcome branches)
+  resource   { meas: bits·(bits·28+bits·28)+bits·(bits·28+bits·28)+(bits·28+bits·28), frame: cm·3+(bits·(bits·3+(bits·52+bits·52+bits·3))+(bits·3+(bits·3+bits·3)+bits·(bits·3+(bits·52+bits·52+bits·3)))+(bits+(bits·52+bits·52+bits))), magicT: bits·(bits·14+bits·14)+bits·(bits·14+bits·14)+(bits·14+bits·14) }
+
+spec mulInPlaceConst:
+  ∀ x < 2^bits .
+  requires  0 < bits  ∧  cst*cstInv%2^bits = 1  ∧  cstInv < 2^bits  ∧  cst < 2^bits
+  ∧  regBase + bits ≤ accBase  ∧  accBase + bits ≤ addBase
+  ∧  addBase + bits + 1 ≤ dim
+  assumes   {{ |x⟩_q[regBase, regBase + bits) ⊗ |0⟩_q[accBase, accBase + bits)
+  ⊗ |0⟩_q[addBase, addBase + bits + 1) }}
+  ensures   {{ |cst*x%2^bits⟩_q[regBase, regBase + bits)
+  ⊗ |0⟩_q[accBase, accBase + bits)
+  ⊗ |0⟩_q[addBase, addBase + bits + 1) }}
+  outcomes  none
+  within     (bits·(bits·14+bits·14)+bits·(bits·14+bits·14))·epsT
+  paths      all  (2^(bits·(bits·28+bits·28)+bits·(bits·28+bits·28)) outcome branches)
+  resource   { meas: bits·(bits·28+bits·28)+bits·(bits·28+bits·28), frame: bits·(bits·3+(bits·52+bits·52+bits·3))+(bits·3+(bits·3+bits·3)+bits·(bits·3+(bits·52+bits·52+bits·3))), magicT: bits·(bits·14+bits·14)+bits·(bits·14+bits·14) }
+
+spec mulAccConst:
+  within     (bits·(bits·14+bits·14))·epsT
+  paths      all  (2^(bits·(bits·28+bits·28)) outcome branches)
+  resource   { meas: bits·(bits·28+bits·28), frame: bits·(bits·3+(bits·52+bits·52+bits·3)), magicT: bits·(bits·14+bits·14) }
+
+spec ctrlAddConst:
+  within     (bits·14+bits·14)·epsT
+  paths      all  (2^(bits·28+bits·28) outcome branches)
+  resource   { meas: bits·28+bits·28, frame: bits·3+(bits·52+bits·52+bits·3), magicT: bits·14+bits·14 }
+
+spec addConstInto:
+  within     (bits·14+bits·14)·epsT
+  paths      all  (2^(bits·28+bits·28) outcome branches)
+  resource   { meas: bits·28+bits·28, frame: bits+(bits·52+bits·52+bits), magicT: bits·14+bits·14 }
+
+spec cPrepMasked:
+  within     0  (Clifford only — exact)
+  paths      all  (2^0 outcome branches)
+  resource   { meas: 0, frame: n·3, magicT: 0 }
+
+spec cPrepConst:
+  within     0  (Clifford only — exact)
+  paths      all  (2^0 outcome branches)
+  resource   { meas: 0, frame: n, magicT: 0 }
+
+spec cxCascade:
+  within     0  (Clifford only — exact)
+  paths      all  (2^0 outcome branches)
+  resource   { meas: 0, frame: n·3, magicT: 0 }
+
+spec accYSwapG:
+  within     0  (Clifford only — exact)
+  paths      all  (2^0 outcome branches)
+  resource   { meas: 0, frame: bits·3+(bits·3+bits·3), magicT: 0 }
+
+spec relocAdder:
+  within     (n·14+n·14)·epsT
+  paths      all  (2^(n·28+n·28) outcome branches)
+  resource   { meas: n·28+n·28, frame: n·52+n·52, magicT: n·14+n·14 }
+
+spec relocMajChain:
+  within     (n·14)·epsT
+  paths      all  (2^(n·28) outcome branches)
+  resource   { meas: n·28, frame: n·52, magicT: n·14 }
+
+spec relocUmaChainRev:
+  within     (n·14)·epsT
+  paths      all  (2^(n·28) outcome branches)
+  resource   { meas: n·28, frame: n·52, magicT: n·14 }
+
+spec cuccaroMAJ:
+  within     7·epsT
+  paths      all  (2^14 outcome branches)
+  resource   { meas: 14, frame: 26, magicT: 7 }
+
+spec cuccaroUMA:
+  within     7·epsT
+  paths      all  (2^14 outcome branches)
+  resource   { meas: 14, frame: 26, magicT: 7 }
+
+spec hadamards:
+  requires  0 < n  ∧  base + n ≤ dim
+  assumes   {{ |0⟩_q[base, base + n) }}
+  ensures   {{ Σ e < 2^n . (1/sqrt(2^n)) * |e⟩_q[base, base + n) }}
+  outcomes  none
+  within     0  (Clifford only — exact)
+  paths      all  (2^0 outcome branches)
+  resource   { meas: 0, frame: n·3, magicT: 0 }
+
+spec holdCtrl:
+  requires  ctrl < dim
+  assumes   {{ |0⟩_q[ctrl] }}
+  ensures   {{ |1⟩_q[ctrl] }}
+  outcomes  none
+  within     0  (Clifford only — exact)
+  paths      all  (2^0 outcome branches)
+  resource   { meas: 0, frame: 1, magicT: 0 }
+
+spec gModExpIdealLoaded:
+  requires  0 < numMults  ∧  0 < numWinMul  ∧  0 < wExp  ∧  0 < wMul
+  ∧  numWinMul = ceilDiv(pieceCount(bits, gSep)*pieceLen, wMul)
+  ∧  pBase + regWidth(bits, gSep, pieceLen) ≤ wBase
+  ∧  wBase + regWidth(bits, gSep, pieceLen) ≤ addrZone
+  ∧  addrZone + numWinMul*zoneStride(wExp, wMul) ≤ expWire
+  ∧  expWire + numMults*wExp ≤ ctrl  ∧  ctrl < dim
+  assumes   {{ |1⟩_q[pBase, pBase + regWidth(bits, gSep, pieceLen))
+  ⊗ |0⟩_q[addrZone, addrZone + numWinMul*zoneStride(wExp, wMul))
+  ⊗ |0⟩_q[expWire, expWire + numMults*wExp)
+  ⊗ |1⟩_q[ctrl] }}
+  ensures   {{ |0⟩_q[expWire, expWire + numMults*wExp)
+  ⊗ |0⟩_q[addrZone, addrZone + numWinMul*zoneStride(wExp, wMul)) }}
+  outcomes  none
+  within     (numMults·(numWinMul·(105+(((bits+gSep-1)/gSep)·(pieceLen·14+pieceLen·14)+(((wExp+wMul)/2-1)·((2^(i)-1)·7)+(wExp+wMul-(wExp+wMul)/2-1)·((2^(i)-1)·7))))+numWinMul·(105+(((bits+gSep-1)/gSep)·(pieceLen·14+pieceLen·14)+(((wExp+wMul)/2-1)·((2^(i)-1)·7)+(wExp+wMul-(wExp+wMul)/2-1)·((2^(i)-1)·7))))))·epsT
+  paths      all  (2^(numMults·(numWinMul·(225+(((bits+gSep-1)/gSep)·(pieceLen·28+pieceLen·28)+(W+(((wExp+wMul)/2-1)·((2^(i)-1)·14)+((wExp+wMul-(wExp+wMul)/2-1)·((2^(i)-1)·14)+(((wExp+wMul)/2)·(2^((wExp+wMul)/2-1-i)-1)+(wExp+wMul-(wExp+wMul)/2)·(2^(wExp+wMul-(wExp+wMul)/2-1-i)-1)))))))+numWinMul·(225+(((bits+gSep-1)/gSep)·(pieceLen·28+pieceLen·28)+(W+(((wExp+wMul)/2-1)·((2^(i)-1)·14)+((wExp+wMul-(wExp+wMul)/2-1)·((2^(i)-1)·14)+(((wExp+wMul)/2)·(2^((wExp+wMul)/2-1-i)-1)+(wExp+wMul-(wExp+wMul)/2)·(2^(wExp+wMul-(wExp+wMul)/2-1-i)-1))))))))) outcome branches)
+  resource   { meas: numMults·(numWinMul·(225+(((bits+gSep-1)/gSep)·(pieceLen·28+pieceLen·28)+(W+(((wExp+wMul)/2-1)·((2^(i)-1)·14)+((wExp+wMul-(wExp+wMul)/2-1)·((2^(i)-1)·14)+(((wExp+wMul)/2)·(2^((wExp+wMul)/2-1-i)-1)+(wExp+wMul-(wExp+wMul)/2)·(2^(wExp+wMul-(wExp+wMul)/2-1-i)-1)))))))+numWinMul·(225+(((bits+gSep-1)/gSep)·(pieceLen·28+pieceLen·28)+(W+(((wExp+wMul)/2-1)·((2^(i)-1)·14)+((wExp+wMul-(wExp+wMul)/2-1)·((2^(i)-1)·14)+(((wExp+wMul)/2)·(2^((wExp+wMul)/2-1-i)-1)+(wExp+wMul-(wExp+wMul)/2)·(2^(wExp+wMul-(wExp+wMul)/2-1-i)-1)))))))), frame: numMults·(numWinMul·(wExp·3+(wMul·3+(20+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+16)))+W·3+(((bits+gSep-1)/gSep)·(pieceLen·52+pieceLen·52)+(W·3+(1+(3+((wExp+wMul)/2-1)·(3+(2^(i)-1)·20))+(1+(3+(wExp+wMul-(wExp+wMul)/2-1)·(3+(2^(i)-1)·20))+(W·(2^((wExp+wMul)/2)·(2^(wExp+wMul-(wExp+wMul)/2)·3))+(((wExp+wMul)/2)·((2^((wExp+wMul)/2-1-i)-1)·7)+(((wExp+wMul)/2)·3+1)+((wExp+wMul-(wExp+wMul)/2)·((2^(wExp+wMul-(wExp+wMul)/2-1-i)-1)·7)+((wExp+wMul-(wExp+wMul)/2)·3+1)+W)))))))+(wMul·3+wExp·3))))+numWinMul·(wExp·3+(wMul·3+(20+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+16)))+W·3+(((bits+gSep-1)/gSep)·(pieceLen·52+pieceLen·52)+(W·3+(1+(3+((wExp+wMul)/2-1)·(3+(2^(i)-1)·20))+(1+(3+(wExp+wMul-(wExp+wMul)/2-1)·(3+(2^(i)-1)·20))+(W·(2^((wExp+wMul)/2)·(2^(wExp+wMul-(wExp+wMul)/2)·3))+(((wExp+wMul)/2)·((2^((wExp+wMul)/2-1-i)-1)·7)+(((wExp+wMul)/2)·3+1)+((wExp+wMul-(wExp+wMul)/2)·((2^(wExp+wMul-(wExp+wMul)/2-1-i)-1)·7)+((wExp+wMul-(wExp+wMul)/2)·3+1)+W)))))))+(wMul·3+wExp·3))))), magicT: numMults·(numWinMul·(105+(((bits+gSep-1)/gSep)·(pieceLen·14+pieceLen·14)+(((wExp+wMul)/2-1)·((2^(i)-1)·7)+(wExp+wMul-(wExp+wMul)/2-1)·((2^(i)-1)·7))))+numWinMul·(105+(((bits+gSep-1)/gSep)·(pieceLen·14+pieceLen·14)+(((wExp+wMul)/2-1)·((2^(i)-1)·7)+(wExp+wMul-(wExp+wMul)/2-1)·((2^(i)-1)·7))))) }
+
+spec gMultiplicationRwLoaded:
+  within     (numWinMul·(217+(((bits+gSep-1)/gSep)·(pieceLen·14+pieceLen·14)+(((wExp+wMul)/2-1)·((2^(i)-1)·7)+(wExp+wMul-(wExp+wMul)/2-1)·((2^(i)-1)·7))))+numWinMul·(217+(((bits+gSep-1)/gSep)·(pieceLen·14+pieceLen·14)+(((wExp+wMul)/2-1)·((2^(i)-1)·7)+(wExp+wMul-(wExp+wMul)/2-1)·((2^(i)-1)·7)))))·epsT
+  paths      all  (2^(numWinMul·(465+(((bits+gSep-1)/gSep)·(pieceLen·28+pieceLen·28)+(W+(((wExp+wMul)/2-1)·((2^(i)-1)·14)+((wExp+wMul-(wExp+wMul)/2-1)·((2^(i)-1)·14)+(((wExp+wMul)/2)·(2^((wExp+wMul)/2-1-i)-1)+(wExp+wMul-(wExp+wMul)/2)·(2^(wExp+wMul-(wExp+wMul)/2-1-i)-1)))))))+numWinMul·(465+(((bits+gSep-1)/gSep)·(pieceLen·28+pieceLen·28)+(W+(((wExp+wMul)/2-1)·((2^(i)-1)·14)+((wExp+wMul-(wExp+wMul)/2-1)·((2^(i)-1)·14)+(((wExp+wMul)/2)·(2^((wExp+wMul)/2-1-i)-1)+(wExp+wMul-(wExp+wMul)/2)·(2^(wExp+wMul-(wExp+wMul)/2-1-i)-1)))))))) outcome branches)
+  resource   { meas: numWinMul·(465+(((bits+gSep-1)/gSep)·(pieceLen·28+pieceLen·28)+(W+(((wExp+wMul)/2-1)·((2^(i)-1)·14)+((wExp+wMul-(wExp+wMul)/2-1)·((2^(i)-1)·14)+(((wExp+wMul)/2)·(2^((wExp+wMul)/2-1-i)-1)+(wExp+wMul-(wExp+wMul)/2)·(2^(wExp+wMul-(wExp+wMul)/2-1-i)-1)))))))+numWinMul·(465+(((bits+gSep-1)/gSep)·(pieceLen·28+pieceLen·28)+(W+(((wExp+wMul)/2-1)·((2^(i)-1)·14)+((wExp+wMul-(wExp+wMul)/2-1)·((2^(i)-1)·14)+(((wExp+wMul)/2)·(2^((wExp+wMul)/2-1-i)-1)+(wExp+wMul-(wExp+wMul)/2)·(2^(wExp+wMul-(wExp+wMul)/2-1-i)-1))))))), frame: numWinMul·(wExp·3+(wMul·3+(20+(20+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+16)))+W·3+16)))+W·3+(((bits+gSep-1)/gSep)·(pieceLen·52+pieceLen·52)+(W·3+(1+(3+((wExp+wMul)/2-1)·(3+(2^(i)-1)·20))+(1+(3+(wExp+wMul-(wExp+wMul)/2-1)·(3+(2^(i)-1)·20))+(W·(2^((wExp+wMul)/2)·(2^(wExp+wMul-(wExp+wMul)/2)·3))+(((wExp+wMul)/2)·((2^((wExp+wMul)/2-1-i)-1)·7)+(((wExp+wMul)/2)·3+1)+((wExp+wMul-(wExp+wMul)/2)·((2^(wExp+wMul-(wExp+wMul)/2-1-i)-1)·7)+((wExp+wMul-(wExp+wMul)/2)·3+1)+W)))))))+(wMul·3+wExp·3))))+numWinMul·(wExp·3+(wMul·3+(20+(20+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+16)))+W·3+16)))+W·3+(((bits+gSep-1)/gSep)·(pieceLen·52+pieceLen·52)+(W·3+(1+(3+((wExp+wMul)/2-1)·(3+(2^(i)-1)·20))+(1+(3+(wExp+wMul-(wExp+wMul)/2-1)·(3+(2^(i)-1)·20))+(W·(2^((wExp+wMul)/2)·(2^(wExp+wMul-(wExp+wMul)/2)·3))+(((wExp+wMul)/2)·((2^((wExp+wMul)/2-1-i)-1)·7)+(((wExp+wMul)/2)·3+1)+((wExp+wMul-(wExp+wMul)/2)·((2^(wExp+wMul-(wExp+wMul)/2-1-i)-1)·7)+((wExp+wMul-(wExp+wMul)/2)·3+1)+W)))))))+(wMul·3+wExp·3)))), magicT: numWinMul·(217+(((bits+gSep-1)/gSep)·(pieceLen·14+pieceLen·14)+(((wExp+wMul)/2-1)·((2^(i)-1)·7)+(wExp+wMul-(wExp+wMul)/2-1)·((2^(i)-1)·7))))+numWinMul·(217+(((bits+gSep-1)/gSep)·(pieceLen·14+pieceLen·14)+(((wExp+wMul)/2-1)·((2^(i)-1)·7)+(wExp+wMul-(wExp+wMul)/2-1)·((2^(i)-1)·7)))) }
+
+spec gMultiplyAddRwLoaded:
+  requires  0 < numWinMul  ∧  0 < wMul  ∧  0 < wExp  ∧  pass < 2
+  ∧  numWinMul = ceilDiv(pieceCount(bits, gSep)*pieceLen, wMul)
+  ∧  pBase + regWidth(bits, gSep, pieceLen) ≤ wBase
+  ∧  wBase + regWidth(bits, gSep, pieceLen) ≤ addrZone
+  ∧  addrZone + numWinMul*zoneStride(wExp, wMul) ≤ eBase
+  ∧  eBase + (eWin + 1)*wExp ≤ ctrl  ∧  ctrl < dim
+  assumes   {{ |0⟩_q[addrZone, addrZone + numWinMul*zoneStride(wExp, wMul))
+  ⊗ |0⟩_q[eBase + eWin*wExp, eBase + (eWin + 1)*wExp)
+  ⊗ |1⟩_q[ctrl] }}
+  ensures   {{ |0⟩_q[eBase + eWin*wExp, eBase + (eWin + 1)*wExp)
+  ⊗ |0⟩_q[addrZone, addrZone + numWinMul*zoneStride(wExp, wMul)) }}
+  outcomes  none
+  within     (numWinMul·(441+(((bits+gSep-1)/gSep)·(pieceLen·14+pieceLen·14)+(((wExp+wMul)/2-1)·((2^(i)-1)·7)+(wExp+wMul-(wExp+wMul)/2-1)·((2^(i)-1)·7)))))·epsT
+  paths      all  (2^(numWinMul·(945+(((bits+gSep-1)/gSep)·(pieceLen·28+pieceLen·28)+(W+(((wExp+wMul)/2-1)·((2^(i)-1)·14)+((wExp+wMul-(wExp+wMul)/2-1)·((2^(i)-1)·14)+(((wExp+wMul)/2)·(2^((wExp+wMul)/2-1-i)-1)+(wExp+wMul-(wExp+wMul)/2)·(2^(wExp+wMul-(wExp+wMul)/2-1-i)-1)))))))) outcome branches)
+  resource   { meas: numWinMul·(945+(((bits+gSep-1)/gSep)·(pieceLen·28+pieceLen·28)+(W+(((wExp+wMul)/2-1)·((2^(i)-1)·14)+((wExp+wMul-(wExp+wMul)/2-1)·((2^(i)-1)·14)+(((wExp+wMul)/2)·(2^((wExp+wMul)/2-1-i)-1)+(wExp+wMul-(wExp+wMul)/2)·(2^(wExp+wMul-(wExp+wMul)/2-1-i)-1))))))), frame: numWinMul·(wExp·3+(wMul·3+(20+(20+(20+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+16)))+W·3+16)))+W·3+16)))+W·3+(((bits+gSep-1)/gSep)·(pieceLen·52+pieceLen·52)+(W·3+(1+(3+((wExp+wMul)/2-1)·(3+(2^(i)-1)·20))+(1+(3+(wExp+wMul-(wExp+wMul)/2-1)·(3+(2^(i)-1)·20))+(W·(2^((wExp+wMul)/2)·(2^(wExp+wMul-(wExp+wMul)/2)·3))+(((wExp+wMul)/2)·((2^((wExp+wMul)/2-1-i)-1)·7)+(((wExp+wMul)/2)·3+1)+((wExp+wMul-(wExp+wMul)/2)·((2^(wExp+wMul-(wExp+wMul)/2-1-i)-1)·7)+((wExp+wMul-(wExp+wMul)/2)·3+1)+W)))))))+(wMul·3+wExp·3)))), magicT: numWinMul·(441+(((bits+gSep-1)/gSep)·(pieceLen·14+pieceLen·14)+(((wExp+wMul)/2-1)·((2^(i)-1)·7)+(wExp+wMul-(wExp+wMul)/2-1)·((2^(i)-1)·7)))) }
+
+spec gLaRwAtLoaded:
+  ∀ e < 2^wExp .
+  requires  0 < wExp  ∧  0 < wMul
+  ∧  (∀ i < wMul . ∀ j < wMul .
+  srcBase + k*wMul + i ≠ zoneBase(addrZone, wExp, wMul, k) + wExp + j)
+  ∧  zoneBase(addrZone, wExp, wMul, k) + zoneStride(wExp, wMul)
+  ≤ eBase + eWin*wExp
+  ∧  eBase + (eWin + 1)*wExp ≤ ctrl
+  ∧  tgtBase + regWidth(bits, gSep, pieceLen) ≤ addrZone
+  ∧  srcBase + regWidth(bits, gSep, pieceLen) ≤ addrZone
+  ∧  zoneBase(addrZone, wExp, wMul, k) + zoneStride(wExp, wMul) ≤ ctrl
+  ∧  ctrl < dim
+  assumes   {{ |0⟩_q[zoneBase(addrZone, wExp, wMul, k),
+  zoneBase(addrZone, wExp, wMul, k) + zoneStride(wExp, wMul))
+  ⊗ |e⟩_q[eBase + eWin*wExp, eBase + (eWin + 1)*wExp)
+  ⊗ |1⟩_q[ctrl] }}
+  ensures   {{ |e⟩_q[eBase + eWin*wExp, eBase + (eWin + 1)*wExp)
+  ⊗ |0⟩_q[zoneBase(addrZone, wExp, wMul, k),
+  zoneBase(addrZone, wExp, wMul, k) + zoneStride(wExp, wMul)) }}
+  outcomes  none
+  within     (889+(((bits+gSep-1)/gSep)·(pieceLen·14+pieceLen·14)+(((wExp+wMul)/2-1)·((2^(i)-1)·7)+(wExp+wMul-(wExp+wMul)/2-1)·((2^(i)-1)·7))))·epsT
+  paths      all  (2^(1905+(((bits+gSep-1)/gSep)·(pieceLen·28+pieceLen·28)+(W+(((wExp+wMul)/2-1)·((2^(i)-1)·14)+((wExp+wMul-(wExp+wMul)/2-1)·((2^(i)-1)·14)+(((wExp+wMul)/2)·(2^((wExp+wMul)/2-1-i)-1)+(wExp+wMul-(wExp+wMul)/2)·(2^(wExp+wMul-(wExp+wMul)/2-1-i)-1))))))) outcome branches)
+  resource   { meas: 1905+(((bits+gSep-1)/gSep)·(pieceLen·28+pieceLen·28)+(W+(((wExp+wMul)/2-1)·((2^(i)-1)·14)+((wExp+wMul-(wExp+wMul)/2-1)·((2^(i)-1)·14)+(((wExp+wMul)/2)·(2^((wExp+wMul)/2-1-i)-1)+(wExp+wMul-(wExp+wMul)/2)·(2^(wExp+wMul-(wExp+wMul)/2-1-i)-1)))))), frame: wExp·3+(wMul·3+(20+(20+(20+(20+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+16)))+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(20+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+16)))+W·3+16)))+W·3+16)))+W·3+16)))+W·3+(((bits+gSep-1)/gSep)·(pieceLen·52+pieceLen·52)+(W·3+(1+(3+((wExp+wMul)/2-1)·(3+(2^(i)-1)·20))+(1+(3+(wExp+wMul-(wExp+wMul)/2-1)·(3+(2^(i)-1)·20))+(W·(2^((wExp+wMul)/2)·(2^(wExp+wMul-(wExp+wMul)/2)·3))+(((wExp+wMul)/2)·((2^((wExp+wMul)/2-1-i)-1)·7)+(((wExp+wMul)/2)·3+1)+((wExp+wMul-(wExp+wMul)/2)·((2^(wExp+wMul-(wExp+wMul)/2-1-i)-1)·7)+((wExp+wMul-(wExp+wMul)/2)·3+1)+W)))))))+(wMul·3+wExp·3))), magicT: 889+(((bits+gSep-1)/gSep)·(pieceLen·14+pieceLen·14)+(((wExp+wMul)/2-1)·((2^(i)-1)·7)+(wExp+wMul-(wExp+wMul)/2-1)·((2^(i)-1)·7))) }
+
+spec copyWindowTo:
+  ∀ f < 2^dim .
+  requires  0 < w
+  ∧  (∀ i < w . ∀ i2 < w . copySrc(w, yBase, j, i) ≠ copyTgt(addrBase, i2))
+  ∧  copySrc(w, yBase, j, w) ≤ dim  ∧  copyTgt(addrBase, w) ≤ dim
+  assumes   {{ |f⟩_q[0, dim) }}
+  ensures   {{ |copyWindow(w, f, w, yBase, j, addrBase)⟩_q[0, dim) }}
+  outcomes  none
+  within     0  (Clifford only — exact)
+  paths      all  (2^0 outcome branches)
+  resource   { meas: 0, frame: w·3, magicT: 0 }
+
+spec gLaRunwayAt:
+  ∀ a < 2^w .
+  requires  0 < gSep  ∧  0 < pieceLen  ∧  0 < w  ∧  0 < W
+  ∧  gSep ≤ pieceLen  ∧  W ≤ gSep*pieceCount(bits, gSep)
+  ∧  runBase + regWidth(bits, gSep, pieceLen) ≤ addrBase
+  ∧  addrBase + w ≤ ancBase  ∧  ancBase + w ≤ ppLow
+  ∧  ppLow + 2^halfLo(w) ≤ ppHigh
+  ∧  ppHigh + 2^halfHi(w) ≤ ctrl  ∧  ctrl < dim
+  assumes   {{ |a⟩_q[addrBase, addrBase + w)
+  ⊗ |0⟩_q[ancBase, ancBase + w)
+  ⊗ |0⟩_q[ppLow, ppLow + 2^halfLo(w))
+  ⊗ |0⟩_q[ppHigh, ppHigh + 2^halfHi(w))
+  ⊗ |0⟩_q[runBase + pieceCount(bits, gSep)*pieceLen,
+  runBase + regWidth(bits, gSep, pieceLen))
+  ⊗ |1⟩_q[ctrl] }}
+  ensures   {{ |a⟩_q[addrBase, addrBase + w)
+  ⊗ |0⟩_q[ancBase, ancBase + w)
+  ⊗ |0⟩_q[ppLow, ppLow + 2^halfLo(w))
+  ⊗ |0⟩_q[ppHigh, ppHigh + 2^halfHi(w))
+  ⊗ |0⟩_q[runBase + pieceCount(bits, gSep)*pieceLen,
+  runBase + regWidth(bits, gSep, pieceLen)) }}
+  outcomes  none
+  within     (1785+(((bits+gSep-1)/gSep)·(pieceLen·14+pieceLen·14)+((w/2-1)·((2^(i)-1)·7)+(w-w/2-1)·((2^(i)-1)·7))))·epsT
+  paths      all  (2^(3825+(((bits+gSep-1)/gSep)·(pieceLen·28+pieceLen·28)+(W+((w/2-1)·((2^(i)-1)·14)+((w-w/2-1)·((2^(i)-1)·14)+((w/2)·(2^(w/2-1-i)-1)+(w-w/2)·(2^(w-w/2-1-i)-1))))))) outcome branches)
+  resource   { meas: 3825+(((bits+gSep-1)/gSep)·(pieceLen·28+pieceLen·28)+(W+((w/2-1)·((2^(i)-1)·14)+((w-w/2-1)·((2^(i)-1)·14)+((w/2)·(2^(w/2-1-i)-1)+(w-w/2)·(2^(w-w/2-1-i)-1)))))), frame: 20+(20+(20+(20+(20+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+16)))+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(20+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+16)))+W·3+16)))+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(20+(20+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+16)))+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(20+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+16)))+W·3+16)))+W·3+16)))+W·3+16)))+W·3+16)))+W·3+(((bits+gSep-1)/gSep)·(pieceLen·52+pieceLen·52)+(W·3+(1+(3+(w/2-1)·(3+(2^(i)-1)·20))+(1+(3+(w-w/2-1)·(3+(2^(i)-1)·20))+(W·(2^(w/2)·(2^(w-w/2)·3))+((w/2)·((2^(w/2-1-i)-1)·7)+((w/2)·3+1)+((w-w/2)·((2^(w-w/2-1-i)-1)·7)+((w-w/2)·3+1)+W))))))), magicT: 1785+(((bits+gSep-1)/gSep)·(pieceLen·14+pieceLen·14)+((w/2-1)·((2^(i)-1)·7)+(w-w/2-1)·((2^(i)-1)·7))) }
+
+spec gRunwayAdd:
+  ∀ p < pieceCount(bits, gSep) . ∀ x < 2^pieceLen . ∀ y < 2^pieceLen .
+  requires  0 < gSep  ∧  0 < bits  ∧  0 < pieceLen
+  ∧  runBase + regWidth(bits, gSep, pieceLen) ≤ dim
+  assumes   {{ |0⟩_q[runBase + pieceCount(bits, gSep)*pieceLen + pieceLen,
+  runBase + regWidth(bits, gSep, pieceLen) : pieceLen + 1)
+  ⊗ |x⟩_q[runBase + p*pieceLen, runBase + (p+1)*pieceLen)
+  ⊗ |y⟩_q[runBase + pieceCount(bits, gSep)*pieceLen + p*(pieceLen+1),
+  runBase + pieceCount(bits, gSep)*pieceLen + p*(pieceLen+1)
+  + pieceLen) }}
+  ensures   {{ |(x + y)%2^pieceLen⟩_q[runBase + p*pieceLen, runBase + (p+1)*pieceLen)
+  ⊗ |0⟩_q[runBase + pieceCount(bits, gSep)*pieceLen + pieceLen,
+  runBase + regWidth(bits, gSep, pieceLen) : pieceLen + 1) }}
+  outcomes  none
+  within     (((bits+gSep-1)/gSep)·(pieceLen·14+pieceLen·14))·epsT
+  paths      all  (2^(((bits+gSep-1)/gSep)·(pieceLen·28+pieceLen·28)) outcome branches)
+  resource   { meas: ((bits+gSep-1)/gSep)·(pieceLen·28+pieceLen·28), frame: ((bits+gSep-1)/gSep)·(pieceLen·52+pieceLen·52), magicT: ((bits+gSep-1)/gSep)·(pieceLen·14+pieceLen·14) }
+
+spec unaryQROMSegCoh:
+  ∀ a < 2^d .
+  requires  0 < d  ∧  0 < W  ∧  0 < segLen  ∧  0 < posStride
+  ∧  addrBase + d ≤ ancBase  ∧  ancBase + d ≤ ctrl  ∧  ctrl < dim
+  ∧  (∀ u < W . ∀ v < W . u ≠ v →
+  posWire(posBase, posStride, segLen, segStride, u)
+  ≠ posWire(posBase, posStride, segLen, segStride, v))
+  ∧  (∀ u < W . posWire(posBase, posStride, segLen, segStride, u) < dim)
+  ∧  (∀ u < W . posWire(posBase, posStride, segLen, segStride, u) ≠ ctrl)
+  ∧  (∀ u < W . ∀ j < d .
+  posWire(posBase, posStride, segLen, segStride, u) ≠ addrBase + j)
+  ∧  (∀ u < W . ∀ j < d .
+  posWire(posBase, posStride, segLen, segStride, u) ≠ ancBase + j)
+  assumes   {{ |a⟩_q[addrBase, addrBase + d) ⊗ |0⟩_q[ancBase, ancBase + d)
+  ⊗ |1⟩_q[ctrl] }}
+  ensures   {{ |a⟩_q[addrBase, addrBase + d) ⊗ |0⟩_q[ancBase, ancBase + d) }}
+  outcomes  none
+  within     3577·epsT
+  paths      all  (2^7665 outcome branches)
+  resource   { meas: 7665, frame: 20+(20+(20+(20+(20+(20+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+16)))+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(20+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+16)))+W·3+16)))+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(20+(20+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+16)))+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(20+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+16)))+W·3+16)))+W·3+16)))+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(20+(20+(20+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+16)))+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(20+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+16)))+W·3+16)))+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(20+(20+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+16)))+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(20+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+(3+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+16)))+W·3+16)))+W·3+16)))+W·3+16)))+W·3+16)))+W·3+16)))+W·3, magicT: 3577 }
+
+spec ge2021Unlookup:
+  ∀ a < 2^w . ∀ i < W .
+  requires  0 < W  ∧  0 < w  ∧  0 < segLen  ∧  0 < posStride
+  ∧  (∀ u < W . ∀ v < W . u ≠ v →
+  posWire(posBase, posStride, segLen, segStride, u)
+  ≠ posWire(posBase, posStride, segLen, segStride, v))
+  ∧  (∀ u < W . ∀ S < 2^halfLo(w) .
+  posWire(posBase, posStride, segLen, segStride, u) ≠ ppLow + S)
+  ∧  (∀ u < W . ∀ S < 2^halfHi(w) .
+  posWire(posBase, posStride, segLen, segStride, u) ≠ ppHigh + S)
+  ∧  (∀ u < W . ∀ j < w .
+  posWire(posBase, posStride, segLen, segStride, u) ≠ addrBase + j)
+  ∧  (∀ u < W . posWire(posBase, posStride, segLen, segStride, u) < dim)
+  ∧  addrBase + w ≤ ppLow  ∧  ppLow + 2^halfLo(w) ≤ ppHigh
+  ∧  ppHigh + 2^halfHi(w) ≤ dim
+  assumes   {{ |a⟩_q[addrBase, addrBase + w)
+  ⊗ |bit(T[tOff + a], i)⟩_q[posWire(posBase, posStride, segLen, segStride, i)]
+  ⊗ |0⟩_q[ppLow, ppLow + 2^halfLo(w))
+  ⊗ |0⟩_q[ppHigh, ppHigh + 2^halfHi(w)) }}
+  ensures   {{ |a⟩_q[addrBase, addrBase + w)
+  ⊗ |0⟩_q[posWire(posBase, posStride, segLen, segStride, i)]
+  ⊗ |0⟩_q[ppLow, ppLow + 2^halfLo(w))
+  ⊗ |0⟩_q[ppHigh, ppHigh + 2^halfHi(w)) }}
+  outcomes  Pr[ c[posWire(posBase, posStride, segLen, segStride, i)] = 1 ]  =  1/2
+  within     ((w/2-1)·((2^(i)-1)·7)+(w-w/2-1)·((2^(i)-1)·7))·epsT
+  paths      all  (2^(W+((w/2-1)·((2^(i)-1)·14)+((w-w/2-1)·((2^(i)-1)·14)+((w/2)·(2^(w/2-1-i)-1)+(w-w/2)·(2^(w-w/2-1-i)-1))))) outcome branches)
+  resource   { meas: W+((w/2-1)·((2^(i)-1)·14)+((w-w/2-1)·((2^(i)-1)·14)+((w/2)·(2^(w/2-1-i)-1)+(w-w/2)·(2^(w-w/2-1-i)-1)))), frame: W·3+(1+(3+(w/2-1)·(3+(2^(i)-1)·20))+(1+(3+(w-w/2-1)·(3+(2^(i)-1)·20))+(W·(2^(w/2)·(2^(w-w/2)·3))+((w/2)·((2^(w/2-1-i)-1)·7)+((w/2)·3+1)+((w-w/2)·((2^(w-w/2-1-i)-1)·7)+((w-w/2)·3+1)+W))))), magicT: (w/2-1)·((2^(i)-1)·7)+(w-w/2-1)·((2^(i)-1)·7) }
+
+spec powerProduct:
+  ∀ a < 2^k . ∀ S < 2^k .
+  requires  0 < k  ∧  addrBase + k ≤ ppBase  ∧  ppBase + 2^k ≤ dim
+  assumes   {{ |a⟩_q[addrBase, addrBase + k) ⊗ |0⟩_q[ppBase, ppBase + 2^k) }}
+  ensures   {{ |ppSpec(k, a, S)⟩_q[ppBase + S] }}
+  outcomes  none
+  within     ((k-1)·((2^(i)-1)·7))·epsT
+  paths      all  (2^((k-1)·((2^(i)-1)·14)) outcome branches)
+  resource   { meas: (k-1)·((2^(i)-1)·14), frame: 1+(3+(k-1)·(3+(2^(i)-1)·20)), magicT: (k-1)·((2^(i)-1)·7) }
+
+spec powerProductRelease:
+  within     0  (Clifford only — exact)
+  paths      all  (2^(k·(2^(k-1-i)-1)) outcome branches)
+  resource   { meas: k·(2^(k-1-i)-1), frame: k·((2^(k-1-i)-1)·7)+(k·3+1), magicT: 0 }
+
+spec maskedPhaseFlips:
+  ∀ u < 2^(2^kL) . ∀ v < 2^(2^kH) .
+  requires  0 < kL  ∧  0 < kH  ∧  ppLow + 2^kL ≤ ppHigh  ∧  ppHigh + 2^kH ≤ dim
+  assumes   {{ |u⟩_q[ppLow, ppLow + 2^kL) ⊗ |v⟩_q[ppHigh, ppHigh + 2^kH) }}
+  ensures   {{ (-1)^(Σ mL < 2^kL . (Σ mH < 2^kH .
+  bit(Tbar[tOff + mL], mH)*bit(u, mL)*bit(v, mH)))
+  * ( |u⟩_q[ppLow, ppLow + 2^kL) ⊗ |v⟩_q[ppHigh, ppHigh + 2^kH) ) }}
+  outcomes  none
+  within     0  (Clifford only — exact)
+  paths      all  (2^0 outcome branches)
+  resource   { meas: 0, frame: 2^(kL)·(2^(kH)·3), magicT: 0 }
+
+spec gIdealIQFT:
+  ∀ e < 2^(numMults*wExp) .
+  requires  0 < nA  ∧  0 < wExp  ∧  0 < numMults*wExp - nA
+  ∧  nA%wExp = 0  ∧  numMults*wExp - nA ≤ nA
+  ∧  expWire + numMults*wExp ≤ dim
+  assumes   {{ |e⟩_q[expWire, expWire + numMults*wExp) }}
+  ensures   {{ Σ a < 2^nA . Σ b < 2^(numMults*wExp - nA) .
+  ( (1/sqrt(2^(numMults*wExp)))
+  * ω(-rev(e%2^nA, nA)*a, 2^nA)
+  * ω(-rev(e//2^nA, numMults*wExp - nA)*b, 2^(numMults*wExp - nA)) )
+  * ( |a⟩_q[expWire, expWire + nA)
+  ⊗ |b⟩_q[expWire + nA, expWire + numMults*wExp) ) }}
+  outcomes  none
+  within     (numMults·(wExp·((m·wExp+i-((m·wExp)/nA)·nA)·(tSynth[m·wExp+i-u+2]+(tSynth[m·wExp+i-u+2]+tSynth[m·wExp+i-u+2])))))·epsT
+  paths      all  (2^0 outcome branches)
+  resource   { meas: 0, frame: numMults·(wExp·3), magicT: numMults·(wExp·((m·wExp+i-((m·wExp)/nA)·nA)·(tSynth[m·wExp+i-u+2]+(tSynth[m·wExp+i-u+2]+tSynth[m·wExp+i-u+2])))) }
+
+spec gIdealIQFTRead:
+  within     (wExp·((m·wExp+i-((m·wExp)/nA)·nA)·(tSynth[m·wExp+i-u+2]+(tSynth[m·wExp+i-u+2]+tSynth[m·wExp+i-u+2]))))·epsT
+  paths      all  (2^0 outcome branches)
+  resource   { meas: 0, frame: wExp·3, magicT: wExp·((m·wExp+i-((m·wExp)/nA)·nA)·(tSynth[m·wExp+i-u+2]+(tSynth[m·wExp+i-u+2]+tSynth[m·wExp+i-u+2]))) }
+
+spec gExpAllMeasure:
+  ∀ e < 2^(numMults*wExp) .
+  requires  0 < numMults*wExp
+  ∧  expWire + numMults*wExp ≤ recBase
+  ∧  recBase + numMults*wExp ≤ dim
+  assumes   {{ |e⟩_q[expWire, expWire + numMults*wExp)
+  ⊗ |0⟩_q[recBase, recBase + numMults*wExp) }}
+  ensures   {{ |0⟩_q[expWire, expWire + numMults*wExp)
+  ⊗ |e⟩_q[recBase, recBase + numMults*wExp) }}
+  outcomes  Pr[ c[expWire, expWire + numMults*wExp) = e ]  =  1
+  within     0  (Clifford only — exact)
+  paths      all  (2^(numMults·wExp) outcome branches)
+  resource   { meas: numMults·wExp, frame: (numMults·wExp)·4, magicT: 0 }
+
+spec readout:
+  ∀ u < 2^regWidth(bits, gSep, pieceLen) .
+  requires  0 < regWidth(bits, gSep, pieceLen)
+  ∧  pBase + regWidth(bits, gSep, pieceLen) ≤ wBase
+  ∧  wBase + regWidth(bits, gSep, pieceLen) ≤ dim
+  assumes   {{ |u⟩_q[pBase + (numMults%2)*(wBase - pBase),
+  pBase + (numMults%2)*(wBase - pBase)
+  + regWidth(bits, gSep, pieceLen)) }}
+  ensures   {{ |u⟩_q[pBase + (numMults%2)*(wBase - pBase),
+  pBase + (numMults%2)*(wBase - pBase)
+  + regWidth(bits, gSep, pieceLen)) }}
+  outcomes  Pr[ c[0, regWidth(bits, gSep, pieceLen)) = u ]  =  1
+  within     0  (Clifford only — exact)
+  paths      all  (2^(((bits+gSep-1)/gSep)·(2·pieceLen+1)) outcome branches)
+  resource   { meas: ((bits+gSep-1)/gSep)·(2·pieceLen+1), frame: 0, magicT: 0 }
+
+spec gExpWindowPrep:
+  within     0  (Clifford only — exact)
+  paths      all  (2^0 outcome branches)
+  resource   { meas: 0, frame: wExp·3, magicT: 0 }
+
+spec gExpWindowRead:
+  ∀α .
+  requires  0 < wExp  ∧  0 < nA  ∧  nA%wExp = 0
+  ∧  expWire + wExp ≤ recBase
+  ∧  recBase + (m + 1)*wExp ≤ dim
+  ∧  (∀ i < wExp . ∀ u < m*wExp + i .
+  (m*wExp//nA)*nA ≤ u  →  u//nA = (m*wExp + i)//nA)
+  assumes   {{ Σ e < 2^wExp . α(e) * |e⟩_q[expWire, expWire + wExp) }}
+  ensures   {{ |0⟩_q[expWire, expWire + wExp) }}
+  outcomes  none
+  within     (wExp·((m·wExp+i-((m·wExp)/nA)·nA)·tSynth[m·wExp+i-u+1]))·epsT
+  paths      all  (2^wExp outcome branches)
+  resource   { meas: wExp, frame: wExp·7, magicT: wExp·((m·wExp+i-((m·wExp)/nA)·nA)·tSynth[m·wExp+i-u+1]) }
+
 spec program:
-  resource  { meas: bits·(bits·28+bits·28)+bits·(bits·28+bits·28)+(bits·28+bits·28)+(bits·(bits·28+bits·28)+bits·(bits·28+bits·28)+(bits·28+bits·28)+(numMults·(numWinMul·(105+(((bits+gSep-1)/gSep)·(pieceLen·28+pieceLen·28)+(W+(((wExp+wMul)/2-1)·((2^(i)-1)·14)+((wExp+wMul-(wExp+wMul)/2-1)·((2^(i)-1)·14)+(((wExp+wMul)/2)·(2^((wExp+wMul)/2-1-i)-1)+(wExp+wMul-(wExp+wMul)/2)·(2^(wExp+wMul-(wExp+wMul)/2-1-i)-1)))))))+numWinMul·(105+(((bits+gSep-1)/gSep)·(pieceLen·28+pieceLen·28)+(W+(((wExp+wMul)/2-1)·((2^(i)-1)·14)+((wExp+wMul-(wExp+wMul)/2-1)·((2^(i)-1)·14)+(((wExp+wMul)/2)·(2^((wExp+wMul)/2-1-i)-1)+(wExp+wMul-(wExp+wMul)/2)·(2^(wExp+wMul-(wExp+wMul)/2-1-i)-1))))))))+(numMults·wExp+((bits+gSep-1)/gSep)·(2·pieceLen+1)))), frame: cm·3+(bits·(bits·3+(bits·52+bits·52+bits·3))+(bits·3+(bits·3+bits·3)+bits·(bits·3+(bits·52+bits·52+bits·3)))+(bits+(bits·52+bits·52+bits)))+(cm·3+(bits·(bits·3+(bits·52+bits·52+bits·3))+(bits·3+(bits·3+bits·3)+bits·(bits·3+(bits·52+bits·52+bits·3)))+(bits+(bits·52+bits·52+bits)))+((numMults·wExp)·3+(1+(numMults·(numWinMul·(wExp·3+(wMul·3+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+(((bits+gSep-1)/gSep)·(pieceLen·52+pieceLen·52)+(W·3+(1+(3+((wExp+wMul)/2-1)·(3+(2^(i)-1)·20))+(1+(3+(wExp+wMul-(wExp+wMul)/2-1)·(3+(2^(i)-1)·20))+(W·(2^((wExp+wMul)/2)·(2^(wExp+wMul-(wExp+wMul)/2)·3))+(((wExp+wMul)/2)·((2^((wExp+wMul)/2-1-i)-1)·7)+(((wExp+wMul)/2)·3+1)+((wExp+wMul-(wExp+wMul)/2)·((2^(wExp+wMul-(wExp+wMul)/2-1-i)-1)·7)+((wExp+wMul-(wExp+wMul)/2)·3+1)+W)))))))+(wMul·3+wExp·3))))+numWinMul·(wExp·3+(wMul·3+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+(((bits+gSep-1)/gSep)·(pieceLen·52+pieceLen·52)+(W·3+(1+(3+((wExp+wMul)/2-1)·(3+(2^(i)-1)·20))+(1+(3+(wExp+wMul-(wExp+wMul)/2-1)·(3+(2^(i)-1)·20))+(W·(2^((wExp+wMul)/2)·(2^(wExp+wMul-(wExp+wMul)/2)·3))+(((wExp+wMul)/2)·((2^((wExp+wMul)/2-1-i)-1)·7)+(((wExp+wMul)/2)·3+1)+((wExp+wMul-(wExp+wMul)/2)·((2^(wExp+wMul-(wExp+wMul)/2-1-i)-1)·7)+((wExp+wMul-(wExp+wMul)/2)·3+1)+W)))))))+(wMul·3+wExp·3)))))+(numMults·(wExp·3)+(numMults·wExp)·4))))), magicT: bits·(bits·14+bits·14)+bits·(bits·14+bits·14)+(bits·14+bits·14)+(bits·(bits·14+bits·14)+bits·(bits·14+bits·14)+(bits·14+bits·14)+(numMults·(numWinMul·(49+(((bits+gSep-1)/gSep)·(pieceLen·14+pieceLen·14)+(((wExp+wMul)/2-1)·((2^(i)-1)·7)+(wExp+wMul-(wExp+wMul)/2-1)·((2^(i)-1)·7))))+numWinMul·(49+(((bits+gSep-1)/gSep)·(pieceLen·14+pieceLen·14)+(((wExp+wMul)/2-1)·((2^(i)-1)·7)+(wExp+wMul-(wExp+wMul)/2-1)·((2^(i)-1)·7)))))+numMults·(wExp·((m·wExp+i-((m·wExp)/nA)·nA)·(tSynth[m·wExp+i-u+2]+(tSynth[m·wExp+i-u+2]+tSynth[m·wExp+i-u+2])))))), bound: lower-bound }
+  requires  0 < wExp  ∧  0 < numMults  ∧  0 < nA  ∧  nA%wExp = 0
+  ∧  0 < cm  ∧  cm ≤ bits
+  ∧  N%2 = 1  ∧  N < 2^bits  ∧  N*Ninv%2^bits = 1  ∧  Ninv < 2^bits
+  ∧  tSize = 2^W  ∧  0 < numWinMul
+  ∧  numWinMul*wMul ≥ pieceCount(bits, gSep)*pieceLen
+  ∧  numWinMul = ceilDiv(pieceCount(bits, gSep)*pieceLen, wMul)
+  ∧  2 ≤ ehM  ∧  ehD < 2^ehM
+  ∧  nA = ehL + ehM  ∧  numMults*wExp - nA = ehL
+  ∧  4*N ≤ ehD*ehD
+  ∧  ehRootEq(ehFactorHigh(ehD, N), ehD, N)
+  ∧  ehRootEq(ehFactorLow(ehD, N), ehD, N)
+  ∧  1 < ehFactorLow(ehD, N)
+  ∧  ge2021Layout(bits, pBase, wBase, accBase, addBase, addrZone, expWire,
+  recBase, ctrl, gSep, pieceLen, wExp, wMul, numMults, numWinMul)
+  assumes   {{ |0⟩_q[0, dim) }}
+  ensures   {{ |0⟩_q[expWire, expWire + numMults*wExp)
+  ⊗ |0⟩_q[addrZone, addrZone + numWinMul*zoneStride(wExp, wMul))
+  ⊗ |0⟩_q[accBase, accBase + bits)
+  ⊗ |0⟩_q[addBase, addBase + bits + 1) }}
+  outcomes  Pr[ ehGoodPair(ehM, ehL, ehD,
+  c[expWire, expWire + nA),
+  c[expWire + nA, expWire + numMults*wExp)) ]  ≥  1/8
+  within     (bits·(bits·14+bits·14)+bits·(bits·14+bits·14)+(bits·14+bits·14)+(bits·(bits·14+bits·14)+bits·(bits·14+bits·14)+(bits·14+bits·14)+(numMults·(numWinMul·(49+(((bits+gSep-1)/gSep)·(pieceLen·14+pieceLen·14)+(((wExp+wMul)/2-1)·((2^(i)-1)·7)+(wExp+wMul-(wExp+wMul)/2-1)·((2^(i)-1)·7))))+numWinMul·(49+(((bits+gSep-1)/gSep)·(pieceLen·14+pieceLen·14)+(((wExp+wMul)/2-1)·((2^(i)-1)·7)+(wExp+wMul-(wExp+wMul)/2-1)·((2^(i)-1)·7)))))+numMults·(wExp·((m·wExp+i-((m·wExp)/nA)·nA)·(tSynth[m·wExp+i-u+2]+(tSynth[m·wExp+i-u+2]+tSynth[m·wExp+i-u+2])))))))·epsT
+  paths      all  (2^(bits·(bits·28+bits·28)+bits·(bits·28+bits·28)+(bits·28+bits·28)+(bits·(bits·28+bits·28)+bits·(bits·28+bits·28)+(bits·28+bits·28)+(numMults·(numWinMul·(105+(((bits+gSep-1)/gSep)·(pieceLen·28+pieceLen·28)+(W+(((wExp+wMul)/2-1)·((2^(i)-1)·14)+((wExp+wMul-(wExp+wMul)/2-1)·((2^(i)-1)·14)+(((wExp+wMul)/2)·(2^((wExp+wMul)/2-1-i)-1)+(wExp+wMul-(wExp+wMul)/2)·(2^(wExp+wMul-(wExp+wMul)/2-1-i)-1)))))))+numWinMul·(105+(((bits+gSep-1)/gSep)·(pieceLen·28+pieceLen·28)+(W+(((wExp+wMul)/2-1)·((2^(i)-1)·14)+((wExp+wMul-(wExp+wMul)/2-1)·((2^(i)-1)·14)+(((wExp+wMul)/2)·(2^((wExp+wMul)/2-1-i)-1)+(wExp+wMul-(wExp+wMul)/2)·(2^(wExp+wMul-(wExp+wMul)/2-1-i)-1))))))))+(numMults·wExp+((bits+gSep-1)/gSep)·(2·pieceLen+1))))) outcome branches)
+  resource   { meas: bits·(bits·28+bits·28)+bits·(bits·28+bits·28)+(bits·28+bits·28)+(bits·(bits·28+bits·28)+bits·(bits·28+bits·28)+(bits·28+bits·28)+(numMults·(numWinMul·(105+(((bits+gSep-1)/gSep)·(pieceLen·28+pieceLen·28)+(W+(((wExp+wMul)/2-1)·((2^(i)-1)·14)+((wExp+wMul-(wExp+wMul)/2-1)·((2^(i)-1)·14)+(((wExp+wMul)/2)·(2^((wExp+wMul)/2-1-i)-1)+(wExp+wMul-(wExp+wMul)/2)·(2^(wExp+wMul-(wExp+wMul)/2-1-i)-1)))))))+numWinMul·(105+(((bits+gSep-1)/gSep)·(pieceLen·28+pieceLen·28)+(W+(((wExp+wMul)/2-1)·((2^(i)-1)·14)+((wExp+wMul-(wExp+wMul)/2-1)·((2^(i)-1)·14)+(((wExp+wMul)/2)·(2^((wExp+wMul)/2-1-i)-1)+(wExp+wMul-(wExp+wMul)/2)·(2^(wExp+wMul-(wExp+wMul)/2-1-i)-1))))))))+(numMults·wExp+((bits+gSep-1)/gSep)·(2·pieceLen+1)))), frame: cm·3+(bits·(bits·3+(bits·52+bits·52+bits·3))+(bits·3+(bits·3+bits·3)+bits·(bits·3+(bits·52+bits·52+bits·3)))+(bits+(bits·52+bits·52+bits)))+(cm·3+(bits·(bits·3+(bits·52+bits·52+bits·3))+(bits·3+(bits·3+bits·3)+bits·(bits·3+(bits·52+bits·52+bits·3)))+(bits+(bits·52+bits·52+bits)))+((numMults·wExp)·3+(1+(numMults·(numWinMul·(wExp·3+(wMul·3+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+(((bits+gSep-1)/gSep)·(pieceLen·52+pieceLen·52)+(W·3+(1+(3+((wExp+wMul)/2-1)·(3+(2^(i)-1)·20))+(1+(3+(wExp+wMul-(wExp+wMul)/2-1)·(3+(2^(i)-1)·20))+(W·(2^((wExp+wMul)/2)·(2^(wExp+wMul-(wExp+wMul)/2)·3))+(((wExp+wMul)/2)·((2^((wExp+wMul)/2-1-i)-1)·7)+(((wExp+wMul)/2)·3+1)+((wExp+wMul-(wExp+wMul)/2)·((2^(wExp+wMul-(wExp+wMul)/2-1-i)-1)·7)+((wExp+wMul-(wExp+wMul)/2)·3+1)+W)))))))+(wMul·3+wExp·3))))+numWinMul·(wExp·3+(wMul·3+(20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3+(((bits+gSep-1)/gSep)·(pieceLen·52+pieceLen·52)+(W·3+(1+(3+((wExp+wMul)/2-1)·(3+(2^(i)-1)·20))+(1+(3+(wExp+wMul-(wExp+wMul)/2-1)·(3+(2^(i)-1)·20))+(W·(2^((wExp+wMul)/2)·(2^(wExp+wMul-(wExp+wMul)/2)·3))+(((wExp+wMul)/2)·((2^((wExp+wMul)/2-1-i)-1)·7)+(((wExp+wMul)/2)·3+1)+((wExp+wMul-(wExp+wMul)/2)·((2^(wExp+wMul-(wExp+wMul)/2-1-i)-1)·7)+((wExp+wMul-(wExp+wMul)/2)·3+1)+W)))))))+(wMul·3+wExp·3)))))+(numMults·(wExp·3)+(numMults·wExp)·4))))), magicT: bits·(bits·14+bits·14)+bits·(bits·14+bits·14)+(bits·14+bits·14)+(bits·(bits·14+bits·14)+bits·(bits·14+bits·14)+(bits·14+bits·14)+(numMults·(numWinMul·(49+(((bits+gSep-1)/gSep)·(pieceLen·14+pieceLen·14)+(((wExp+wMul)/2-1)·((2^(i)-1)·7)+(wExp+wMul-(wExp+wMul)/2-1)·((2^(i)-1)·7))))+numWinMul·(49+(((bits+gSep-1)/gSep)·(pieceLen·14+pieceLen·14)+(((wExp+wMul)/2-1)·((2^(i)-1)·7)+(wExp+wMul-(wExp+wMul)/2-1)·((2^(i)-1)·7)))))+numMults·(wExp·((m·wExp+i-((m·wExp)/nA)·nA)·(tSynth[m·wExp+i-u+2]+(tSynth[m·wExp+i-u+2]+tSynth[m·wExp+i-u+2])))))), bound: lower-bound }

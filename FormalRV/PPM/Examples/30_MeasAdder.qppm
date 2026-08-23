@@ -292,5 +292,93 @@ gadget measANDNRelease(r, tgt, anc, s):
 program[q: 3·n, c: 3·n+n]:
   gidneyAddMeasured(n, 0) @ id()
 
+spec gidneyAddMeasured:
+  ∀ x < 2^(3*n) .
+  requires   2 ≤ n  ∧  3*n ≤ dim  ∧  cb + n ≤ dim
+  within     ((n-1)·14+7)·epsT
+  paths      all  (2^((n-1)·28+14+(1+(n-2+1))) outcome branches)
+  resource   { meas: (n-1)·28+14+(1+(n-2+1)), frame: (n-1)·55+23+(n·3+(12+((n-2)·18+15))), magicT: (n-1)·14+7 }
+
+spec gidneyForward:
+  ∀ x < 2^(3*n) .
+  requires   2 ≤ n  ∧  3*n ≤ dim
+  within     ((n-1)·14+7)·epsT
+  paths      all  (2^((n-1)·28+14) outcome branches)
+  resource   { meas: (n-1)·28+14, frame: (n-1)·55+23, magicT: (n-1)·14+7 }
+
+spec gidneyForwardProp:
+  ∀ x < 2^(3*m+2) .
+  requires   1 ≤ m  ∧  3*m + 2 ≤ dim
+  within     (m·14)·epsT
+  paths      all  (2^(m·28) outcome branches)
+  resource   { meas: m·28, frame: m·55, magicT: m·14 }
+
+spec gidneyInterior:
+  ∀ x < 2^(3*i+5) .
+  requires   1 ≤ i  ∧  3*i + 5 ≤ dim
+  within     7·epsT
+  paths      all  (2^14 outcome branches)
+  resource   { meas: 14, frame: 29, magicT: 7 }
+
+spec gidneyFirst:
+  ∀ x < 2^5 .
+  requires   5 ≤ dim
+  within     7·epsT
+  paths      all  (2^14 outcome branches)
+  resource   { meas: 14, frame: 26, magicT: 7 }
+
+spec gidneyLast:
+  ∀ x < 2^(3*i+3) .
+  requires   1 ≤ i  ∧  3*i + 3 ≤ dim
+  within     7·epsT
+  paths      all  (2^14 outcome branches)
+  resource   { meas: 14, frame: 23, magicT: 7 }
+
+spec finalCxCascade:
+  ∀ x < 2^(3*n-1) .
+  requires   1 ≤ n  ∧  3*n - 1 ≤ dim
+  within     0  (Clifford only — exact)
+  paths      all  (2^0 outcome branches)
+  resource   { meas: 0, frame: n·3, magicT: 0 }
+
+spec gidneyMeasReverse:
+  ∀ x < 2^(3*n) .
+  requires   2 ≤ n  ∧  3*n ≤ dim  ∧  cb + n ≤ dim
+  within     0  (Clifford only — exact)
+  paths      all  (2^(1+(n-2+1)) outcome branches)
+  resource   { meas: 1+(n-2+1), frame: 12+((n-2)·18+15), magicT: 0 }
+
+spec gidneyMeasLastRev:
+  ∀ x < 2^(3*i+3) .
+  requires   1 ≤ i  ∧  3*i + 3 ≤ dim  ∧  cb + 1 ≤ dim
+  within     0  (Clifford only — exact)
+  paths      all  (2^1 outcome branches)
+  resource   { meas: 1, frame: 12, magicT: 0 }
+
+spec gidneyMeasInteriorRev:
+  ∀ x < 2^(3*i+5) .
+  requires   1 ≤ i  ∧  3*i + 5 ≤ dim  ∧  cb + 1 ≤ dim
+  within     0  (Clifford only — exact)
+  paths      all  (2^1 outcome branches)
+  resource   { meas: 1, frame: 18, magicT: 0 }
+
+spec gidneyMeasFirstRev:
+  ∀ x < 2^5 .
+  requires   5 ≤ dim  ∧  cb + 1 ≤ dim
+  within     0  (Clifford only — exact)
+  paths      all  (2^1 outcome branches)
+  resource   { meas: 1, frame: 15, magicT: 0 }
+
+spec measANDNRelease:
+  ∀ x < 2^(anc+1) .
+  requires   r < anc  ∧  tgt < anc  ∧  r ≠ tgt  ∧  anc < dim  ∧  s < dim
+  within     0  (Clifford only — exact)
+  paths      all  (2^1 outcome branches)
+  resource   { meas: 1, frame: 9, magicT: 0 }
+
 spec program:
-  resource  { meas: (n-1)·28+14+(1+(n-2+1)), frame: (n-1)·55+23+(n·3+(12+((n-2)·18+15))), magicT: (n-1)·14+7, bound: exact }
+  ∀ a < 2^n . ∀ b < 2^n .
+  requires   2 ≤ n  ∧  3*n ≤ dim  ∧  n ≤ dim
+  within     ((n-1)·14+7)·epsT
+  paths      all  (2^((n-1)·28+14+(1+(n-2+1))) outcome branches)
+  resource   { meas: (n-1)·28+14+(1+(n-2+1)), frame: (n-1)·55+23+(n·3+(12+((n-2)·18+15))), magicT: (n-1)·14+7, bound: exact }

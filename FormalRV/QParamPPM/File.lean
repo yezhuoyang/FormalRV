@@ -341,6 +341,12 @@ def parseFile (src : String) : Except String QppmFile := do
       -- reader must not know what a `resource` key MEANS -- that is the spec language's job, and
       -- splitting them is what lets one spec reader serve more than one program surface.
       let body := (ls.drop (i + 1)).takeWhile (fun (_, j, _) => j > ind)
+      -- ★★ EVERY BLOCK IS KEPT, KEYED BY ITS UNIT.  Before this only `requires`/`resource` were
+      --   picked out and the rest of the block was DISCARDED, so a `.qppm` could not carry the
+      --   `assumes`/`ensures`/`outcomes` a `.prog` spec has -- nor could it carry a second block
+      --   at all: each one overwrote the file-level fields of the one before it.
+      let unit := ((l.drop 5).toString.trim).dropRight 1
+      out := { out with specs := out.specs ++ [(unit.trim, body.map (fun (_, _, x) => x))] }
       for (_, _, sl) in body do
         if sl.startsWith "requires " then
           out := { out with requires? := some (sl.drop 9).toString.trim }

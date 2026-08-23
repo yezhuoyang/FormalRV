@@ -39,8 +39,45 @@ partial def shape : PPMSymN → Nat × Nat
   | .ite _ x y         => let (c1, l1) := shape x; let (c2, l2) := shape y; (c1 + c2, l1 + l2)
   | _                  => (0, 0)
 
-/-- ★ WHERE EACH PROGRAM LIVES.  The corpus is NOT one directory: the arithmetic libraries sit
-beside the code they belong to, and the `Exercise/` set is a separate lineage. -/
+/-- ★★ THE SOURCE `.prog`'s SPEC BLOCKS, BY UNIT, AS TEXT.
+
+⚠ WHY TEXT AND NOT `parseSpecBlock`.  The clauses are transferred UNCHANGED, so re-parsing them
+into `Assertion` only to print them back would need an `Assertion` printer that agrees with the
+reader exactly -- a round-trip this corpus has already been bitten by nine times.  Reading the
+lines out and writing the same lines cannot disagree with itself.
+
+⚠ `resource` IS DROPPED.  The `.prog` block prices a CIRCUIT (`toffoli`, `t`, `depth`); a PPM
+program has different units entirely, and carrying the circuit's numbers into a PPM file would
+state a cost the file does not have. -/
+def specBlocksOf (src : String) : List (String × List String) := Id.run do
+  -- CRLF-TOLERANT: a corpus file has been committed with CRLF before, and a stray carriage
+  --   return would then ride into every emitted spec line.
+  let ls := (src.splitOn "\n").map (fun l => l.replace "\r" "")
+  let mut out : List (String × List String) := []
+  let mut cur : Option String := none
+  let mut acc : List String := []
+  let mut inRes := false
+  for l in ls do
+    let tl := l.trim
+    if l.startsWith "spec " && tl.endsWith ":" then
+      if let some u := cur then out := out ++ [(u, acc)]
+      cur := some ((tl.drop 5).toString.dropRight 1).trim
+      acc := []; inRes := false
+    else if l.startsWith " " then
+      if cur.isSome then
+        -- ⚠ the `.prog` `resource` line SPANS SEVERAL LINES; skip it and its continuations.
+        --   It prices a CIRCUIT (`toffoli`, `t`, `depth`) and has no meaning at PPM.
+        if tl.startsWith "resource" then
+          inRes := !tl.endsWith "}"
+        else if inRes then
+          if tl.endsWith "}" then inRes := false
+        else if !tl.isEmpty then acc := acc ++ ["  " ++ tl]
+    else
+      if let some u := cur then out := out ++ [(u, acc)]
+      cur := none; acc := []; inRes := false
+  if let some u := cur then out := out ++ [(u, acc)]
+  return out
+
 def srcOf (nm : String) : String :=
   if nm == "cuccaro" || nm == "gidney" then s!"FormalRV/Arithmetic/Adder/{nm}.prog"
   else if nm == "modmult" then "FormalRV/Arithmetic/ModMult/modmult.prog"
@@ -83,9 +120,65 @@ def emit (nm : String) : IO Unit := do
         , ("frame",  c.frame.pretty)
         , ("magicT", c.magicT.pretty)
         , ("bound",  bound) ]
+      -- ★★ ONE SPEC PER UNIT, WITH ITS SEMANTICS — not resource alone.
+      --
+      -- ★ THE SEMANTIC CLAUSES ARE INHERITED VERBATIM, and that is correctness, not laziness:
+      --   `toPPMSymN` compiles the SAME circuit, so the states a gadget assumes and ensures are
+      --   unchanged by lowering it.  Re-deriving them here would be inventing a second statement
+      --   of the same thing — the duplication this project forbids.
+      --
+      -- ★★ TWO CLAUSES ARE ADDED, AND THEY ARE WHAT MAKES A PPM SPEC DIFFERENT FROM A CIRCUIT ONE:
+      --
+      --   `within` — AT PPM EVERY STATE IS APPROXIMATE.  A π/8 rotation is performed by consuming
+      --     a DISTILLED state, and distillation leaves an infidelity `epsT`.  So `ensures` cannot
+      --     be claimed exactly; it holds to within the accumulated error, and by subadditivity of
+      --     trace distance that is at most one `epsT` per state consumed — a figure this file
+      --     already counts rather than assumes.
+      --
+      --   `paths`  — A PPM PROGRAM IS MEASUREMENT-DRIVEN, so it has no single execution.  Every
+      --     `measure` splits it, and the `when m[k]:` frame corrections exist precisely to make
+      --     the branches agree.  `ensures` must therefore hold on EVERY outcome assignment, not
+      --     on some path: `all` is a universal quantifier over `2^meas` branches, and it is what
+      --     makes those corrections load-bearing instead of decorative.
+      -- ⚠⚠ PARENTHESISE BOTH.  `·` binds tighter than `+`, so `7+(n-2-1)·7·epsT` reads as
+      --   `7 + ((n-3)·7·epsT)` — NOT the budget — and `2^14+(n-2-1)·14` reads as `(2^14) + …`
+      --   rather than `2^(…)`. The same silent-precedence defect the `.prog` `if` production
+      --   already had: a well-formed expression that means something else.
+      let paren (e : GExpr) : String :=
+        let s := (foldE e).pretty
+        match foldE e with
+        | .lit _ => s
+        | .var _ => s
+        | _      => "(" ++ s ++ ")"
+      let specLines (unitCounts : PPMCounts) (inherited : List String) : List String :=
+        let m := foldE unitCounts.magicT
+        inherited
+          ++ [ "  within     " ++ (if m.pretty == "0" then "0  (Clifford only — exact)"
+                                   else paren m ++ "·epsT")
+             , "  paths      all  (2^" ++ paren unitCounts.meas ++ " outcome branches)" ]
+      -- the source `.prog`'s own spec blocks, by unit, kept as text
+      let srcSpecs := specBlocksOf src
       let file : QppmFile :=
         { params := pf.params, qubits := pf.qubits, cwidth := pf.records,
-          gadgets := gs, prog := prog, resource? := some resource }
+          gadgets := gs, prog := prog, resource? := some resource,
+          specs :=
+            -- ★ one block per GADGET, then the program's
+            (gs.map (fun g =>
+              let gc := (g.body.countsWith memo).fold
+              let inh := (srcSpecs.find? (fun s => s.1 == g.name)).map Prod.snd |>.getD []
+              (g.name,
+                 specLines gc inh
+                 ++ ["  resource   { meas: " ++ gc.meas.pretty
+                       ++ ", frame: " ++ gc.frame.pretty
+                       ++ ", magicT: " ++ gc.magicT.pretty ++ " }"])))
+            ++ [("program",
+                 specLines c ((srcSpecs.find? (fun s => s.1 == pf.progName)).map Prod.snd
+                                |>.getD ((srcSpecs.find? (fun s => s.1 == "program")).map Prod.snd
+                                |>.getD []))
+                 ++ ["  resource   { meas: " ++ c.meas.pretty
+                       ++ ", frame: " ++ c.frame.pretty
+                       ++ ", magicT: " ++ c.magicT.pretty
+                       ++ ", bound: " ++ bound ++ " }"])] }
       -- ★★ THE Clifford+T GATE, AT THE POINT OF PRODUCTION.  Not a separate `check_*.py`: a
       --   rename silently disables one of those, and this invariant is the owner's central rule.
       --   Nothing is written if any rotation is neither π/2, π/4 nor π/8.
