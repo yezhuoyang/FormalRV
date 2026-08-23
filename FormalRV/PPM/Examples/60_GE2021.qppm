@@ -176,9 +176,9 @@ gadget powerProductRelease(k, addrBase, ppBase):
       rot Z q[ppBase+S+2^(k-1-i)] by pi/2^2
       measure Z q[ppBase+S+2^(k-1-i)] -> c[ppBase+S+2^(k-1-i)]
       when c[ppBase+S+2^(k-1-i)]:
-        rot Z q[ppBase+S] by -pi/2^0+2
-        rot Z q[addrBase+k-1-i] by -pi/2^0+2
-        rot Z q[ppBase+S] Z q[addrBase+k-1-i] by pi/2^0+2
+        rot Z q[ppBase+S] by -pi/2^(0+2)
+        rot Z q[addrBase+k-1-i] by -pi/2^(0+2)
+        rot Z q[ppBase+S] Z q[addrBase+k-1-i] by pi/2^(0+2)
         gate X q[ppBase+S+2^(k-1-i)]
   for 0 <= i < k:
     gate CX q[addrBase+i], q[ppBase+2^(i)]
@@ -188,9 +188,9 @@ gadget maskedPhaseFlips(kL, kH, ppLow, ppHigh, tOff):
   for 0 <= mL < 2^(kL):
     for 0 <= mH < 2^(kH):
       if (Tbar[tOff+mL] >> mH) % 2 = 1:
-        rot Z q[ppLow+mL] by -pi/2^0+2
-        rot Z q[ppHigh+mH] by -pi/2^0+2
-        rot Z q[ppLow+mL] Z q[ppHigh+mH] by pi/2^0+2
+        rot Z q[ppLow+mL] by -pi/2^(0+2)
+        rot Z q[ppHigh+mH] by -pi/2^(0+2)
+        rot Z q[ppLow+mL] Z q[ppHigh+mH] by pi/2^(0+2)
 
 gadget gIdealIQFT(wExp, expWire, numMults, nA):
   for 0 <= m < numMults:
@@ -199,9 +199,9 @@ gadget gIdealIQFT(wExp, expWire, numMults, nA):
 gadget gIdealIQFTRead(wExp, expWire, m, nA):
   for 0 <= i < wExp:
     for ((m·wExp)/nA)·nA <= u < m·wExp+i:
-      rot Z q[expWire+u] by -pi/2^m·wExp+i-u+2
-      rot Z q[expWire+m·wExp+i] by -pi/2^m·wExp+i-u+2
-      rot Z q[expWire+u] Z q[expWire+m·wExp+i] by pi/2^m·wExp+i-u+2
+      rot Z q[expWire+u] by -pi/2^(m·wExp+i-u+2)
+      rot Z q[expWire+m·wExp+i] by -pi/2^(m·wExp+i-u+2)
+      rot Z q[expWire+u] Z q[expWire+m·wExp+i] by pi/2^(m·wExp+i-u+2)
     rot Z q[expWire+m·wExp+i] by pi/2^2
     rot X q[expWire+m·wExp+i] by pi/2^2
     rot Z q[expWire+m·wExp+i] by pi/2^2
@@ -227,7 +227,7 @@ gadget gExpWindowRead(wExp, expWire, recBase, m, nA):
   for 0 <= i < wExp:
     for ((m·wExp)/nA)·nA <= u < m·wExp+i:
       when c[recBase+u]:
-        rot Z q[expWire+i] by -pi/2^m·wExp+i-u+1
+        rot Z q[expWire+i] by -pi/2^(m·wExp+i-u+1)
     rot Z q[expWire+i] by pi/2^2
     rot X q[expWire+i] by pi/2^2
     rot Z q[expWire+i] by pi/2^2

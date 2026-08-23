@@ -57,8 +57,18 @@ def gateOf : GateS → String
   | .CX a b    => "gate CX q[" ++ a.pretty ++ "], q[" ++ b.pretty ++ "]"
   | .CCX a b c => "gate CCX q[" ++ a.pretty ++ "], q[" ++ b.pretty ++ "], q[" ++ c.pretty ++ "]"
 
+/-- ⚠ THE EXPONENT IS PARENTHESISED WHEN IT IS COMPOUND.  `rzRotSym` builds `exp = k+1`, which
+printed as `pi/2^0+1` — and that reads as `(pi/2^0)+1`, a different number.  It happened to
+round-trip only because the whole remainder of the field is the exponent; a reader had no such
+luck. -/
+def expOf (e : GExpr) : String :=
+  match e with
+  | .lit _ => e.pretty
+  | .var _ => e.pretty
+  | _      => "(" ++ e.pretty ++ ")"
+
 def rotOf (r : RotSym) : String :=
-  "rot " ++ axisOf r.axis ++ " by " ++ (if r.neg then "-" else "") ++ "pi/2^" ++ r.exp.pretty
+  "rot " ++ axisOf r.axis ++ " by " ++ (if r.neg then "-" else "") ++ "pi/2^" ++ expOf r.exp
 
 /-- **THE PLACEMENT MAP, PRINTED AS THE READER SPELLS IT.**
 
@@ -106,7 +116,7 @@ def renderBody : Nat → PPMSymN → List String
   -- ★ THE SITES ARE NAMED, NOT COUNTED: `anc[lo,hi)` and `c[lo,hi)`, the same half-open form
   --   `.qec` uses for `alloc anc[0,5)`.  A count cannot say whether two rotations collide.
   | i, .ppmRot ax e m al ah cl ch =>
-      [ind i ++ "ppmrot(pi/2^" ++ e.pretty ++ ") " ++ axisOf ax
+      [ind i ++ "ppmrot(pi/2^" ++ expOf e ++ ") " ++ axisOf ax
         ++ " with " ++ m.pretty ++ " magic states"
         ++ " anc[" ++ al.pretty ++ "," ++ ah.pretty ++ ")"
         ++ " c[" ++ cl.pretty ++ "," ++ ch.pretty ++ ")"]

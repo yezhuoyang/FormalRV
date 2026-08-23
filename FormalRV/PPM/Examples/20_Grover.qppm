@@ -31,14 +31,14 @@ gadget groverOracle(n, s, anc):
 gadget mcz(n, anc):
   if n-2 != 0:
     andChain(n, anc) @ id()
-    rot Z q[anc+n-3] by -pi/2^0+2
-    rot Z q[n-1] by -pi/2^0+2
-    rot Z q[anc+n-3] Z q[n-1] by pi/2^0+2
+    rot Z q[anc+n-3] by -pi/2^(0+2)
+    rot Z q[n-1] by -pi/2^(0+2)
+    rot Z q[anc+n-3] Z q[n-1] by pi/2^(0+2)
     andChainRev(n, anc) @ id()
   else:
-    rot Z q[0] by -pi/2^0+2
-    rot Z q[1] by -pi/2^0+2
-    rot Z q[0] Z q[1] by pi/2^0+2
+    rot Z q[0] by -pi/2^(0+2)
+    rot Z q[1] by -pi/2^(0+2)
+    rot Z q[0] Z q[1] by pi/2^(0+2)
 
 gadget andChain(n, anc):
   gate CCX q[0], q[1], q[anc]

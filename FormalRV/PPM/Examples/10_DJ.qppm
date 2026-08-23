@@ -25,12 +25,12 @@ gadget hLayerCollapsed(n, base):
 
 gadget rzLadder(n, q0, j):
   for 0 <= i < n:
-    rot Z q[q0] by -pi/2^j+1
+    rot Z q[q0] by -pi/2^(j+1)
 
 gadget rungCell(base, k):
-  rot Z q[base+1+k] by -pi/2^k+1+2
-  rot Z q[base] by -pi/2^k+1+2
-  rot Z q[base+1+k] Z q[base] by pi/2^k+1+2
+  rot Z q[base+1+k] by -pi/2^(k+1+2)
+  rot Z q[base] by -pi/2^(k+1+2)
+  rot Z q[base+1+k] Z q[base] by pi/2^(k+1+2)
 
 gadget MAJ(a, b, cin):
   gate CX q[cin], q[b]
@@ -55,7 +55,7 @@ gadget gadgetPaper(d, a, n):
   measure Z q[a] -> c[0]
   when c[0]:
     for 0 <= i < n:
-      rot Z q[d+i] by -pi/2^0+1
+      rot Z q[d+i] by -pi/2^(0+1)
     gate X q[a]
 
 gadget djOracle(n, a):

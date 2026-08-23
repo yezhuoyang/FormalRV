@@ -51,9 +51,9 @@ gadget gidneyMeasLastRev(i, cb):
   measure Z q[3·i+2] -> c[cb]
   when c[cb]:
     gate X q[3·i+1]
-    rot Z q[3·i] by -pi/2^0+2
-    rot Z q[3·i+1] by -pi/2^0+2
-    rot Z q[3·i] Z q[3·i+1] by pi/2^0+2
+    rot Z q[3·i] by -pi/2^(0+2)
+    rot Z q[3·i+1] by -pi/2^(0+2)
+    rot Z q[3·i] Z q[3·i+1] by pi/2^(0+2)
     gate X q[3·i+1]
     gate X q[3·i+2]
 
@@ -67,9 +67,9 @@ gadget gidneyMeasInteriorRev(i, cb):
   measure Z q[3·i+2] -> c[cb]
   when c[cb]:
     gate X q[3·i+1]
-    rot Z q[3·i] by -pi/2^0+2
-    rot Z q[3·i+1] by -pi/2^0+2
-    rot Z q[3·i] Z q[3·i+1] by pi/2^0+2
+    rot Z q[3·i] by -pi/2^(0+2)
+    rot Z q[3·i+1] by -pi/2^(0+2)
+    rot Z q[3·i] Z q[3·i+1] by pi/2^(0+2)
     gate X q[3·i+1]
     gate X q[3·i+2]
 
@@ -82,9 +82,9 @@ gadget gidneyMeasFirstRev(cb):
   measure Z q[2] -> c[cb]
   when c[cb]:
     gate X q[1]
-    rot Z q[0] by -pi/2^0+2
-    rot Z q[1] by -pi/2^0+2
-    rot Z q[0] Z q[1] by pi/2^0+2
+    rot Z q[0] by -pi/2^(0+2)
+    rot Z q[1] by -pi/2^(0+2)
+    rot Z q[0] Z q[1] by pi/2^(0+2)
     gate X q[1]
     gate X q[2]
 
@@ -95,9 +95,9 @@ gadget measANDNRelease(r, tgt, anc, s):
   measure Z q[anc] -> c[s]
   when c[s]:
     gate X q[tgt]
-    rot Z q[r] by -pi/2^0+2
-    rot Z q[tgt] by -pi/2^0+2
-    rot Z q[r] Z q[tgt] by pi/2^0+2
+    rot Z q[r] by -pi/2^(0+2)
+    rot Z q[tgt] by -pi/2^(0+2)
+    rot Z q[r] Z q[tgt] by pi/2^(0+2)
     gate X q[tgt]
     gate X q[anc]
 

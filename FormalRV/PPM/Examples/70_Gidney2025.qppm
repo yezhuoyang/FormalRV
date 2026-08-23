@@ -169,14 +169,14 @@ gadget maskedPhaseFlips(kL, kH, ppLow, ppHigh, tOff):
   for 0 <= mL < 2^(kL):
     for 0 <= mH < 2^(kH):
       if (Tbar[tOff+mL] >> mH) % 2 = 1:
-        rot Z q[ppLow+mL] by -pi/2^0+2
-        rot Z q[ppHigh+mH] by -pi/2^0+2
-        rot Z q[ppLow+mL] Z q[ppHigh+mH] by pi/2^0+2
+        rot Z q[ppLow+mL] by -pi/2^(0+2)
+        rot Z q[ppHigh+mH] by -pi/2^(0+2)
+        rot Z q[ppLow+mL] Z q[ppHigh+mH] by pi/2^(0+2)
 
 gadget ventCorrectAt(mBase, stride, width, tgtBase, tgtStride):
   for 0 <= b < width:
     when c[mBase+stride·b]:
-      rot Z q[tgtBase+tgtStride·b] by -pi/2^0+1
+      rot Z q[tgtBase+tgtStride·b] by -pi/2^(0+1)
 
 gadget gidneyModAddSub(bits, cb):
   gidneyAddNoCarry(bits+1, cb) @ id()
@@ -259,9 +259,9 @@ gadget gidneyMeasLastRev(i, cb):
   measure Z q[3·i+2] -> c[cb]
   when c[cb]:
     gate X q[3·i+1]
-    rot Z q[3·i] by -pi/2^0+2
-    rot Z q[3·i+1] by -pi/2^0+2
-    rot Z q[3·i] Z q[3·i+1] by pi/2^0+2
+    rot Z q[3·i] by -pi/2^(0+2)
+    rot Z q[3·i+1] by -pi/2^(0+2)
+    rot Z q[3·i] Z q[3·i+1] by pi/2^(0+2)
     gate X q[3·i+1]
     gate X q[3·i+2]
 
@@ -275,9 +275,9 @@ gadget gidneyMeasInteriorRev(i, cb):
   measure Z q[3·i+2] -> c[cb]
   when c[cb]:
     gate X q[3·i+1]
-    rot Z q[3·i] by -pi/2^0+2
-    rot Z q[3·i+1] by -pi/2^0+2
-    rot Z q[3·i] Z q[3·i+1] by pi/2^0+2
+    rot Z q[3·i] by -pi/2^(0+2)
+    rot Z q[3·i+1] by -pi/2^(0+2)
+    rot Z q[3·i] Z q[3·i+1] by pi/2^(0+2)
     gate X q[3·i+1]
     gate X q[3·i+2]
 
@@ -290,9 +290,9 @@ gadget gidneyMeasFirstRev(cb):
   measure Z q[2] -> c[cb]
   when c[cb]:
     gate X q[1]
-    rot Z q[0] by -pi/2^0+2
-    rot Z q[1] by -pi/2^0+2
-    rot Z q[0] Z q[1] by pi/2^0+2
+    rot Z q[0] by -pi/2^(0+2)
+    rot Z q[1] by -pi/2^(0+2)
+    rot Z q[0] Z q[1] by pi/2^(0+2)
     gate X q[1]
     gate X q[2]
 
@@ -319,7 +319,7 @@ gadget addConstMeasured(W, d, cb):
 gadget gidneyCompare(n, cb):
   gidneyForward(n) @ id()
   gate CX q[3·(n-1)+2], q[3·n+2]
-  rot Z q[3·n+2] by -pi/2^0+1
+  rot Z q[3·n+2] by -pi/2^(0+1)
   gate CX q[3·(n-1)+2], q[3·n+2]
   gidneyMeasReverse(n, cb) @ id()
 
@@ -347,7 +347,7 @@ gadget gGradientPrep(g, gradBase):
     rot X q[gradBase+3·i+1] by pi/2^2
     rot Z q[gradBase+3·i+1] by pi/2^2
   for 0 <= i < g:
-    rot Z q[gradBase+3·i+1] by -pi/2^g-i-1+1
+    rot Z q[gradBase+3·i+1] by -pi/2^(g-i-1+1)
 
 gadget gradLoadC(g, gradBase, flag, base, j, w):
   for 1 <= d < (if g < w-j then g else w-j):
@@ -388,9 +388,9 @@ gadget powerProductRelease(k, addrBase, ppBase):
       rot Z q[ppBase+S+2^(k-1-i)] by pi/2^2
       measure Z q[ppBase+S+2^(k-1-i)] -> c[ppBase+S+2^(k-1-i)]
       when c[ppBase+S+2^(k-1-i)]:
-        rot Z q[ppBase+S] by -pi/2^0+2
-        rot Z q[addrBase+k-1-i] by -pi/2^0+2
-        rot Z q[ppBase+S] Z q[addrBase+k-1-i] by pi/2^0+2
+        rot Z q[ppBase+S] by -pi/2^(0+2)
+        rot Z q[addrBase+k-1-i] by -pi/2^(0+2)
+        rot Z q[ppBase+S] Z q[addrBase+k-1-i] by pi/2^(0+2)
         gate X q[ppBase+S+2^(k-1-i)]
   for 0 <= i < k:
     gate CX q[addrBase+i], q[ppBase+2^(i)]
