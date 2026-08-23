@@ -47,6 +47,7 @@ import FormalRV.Arithmetic.Adder.Cuccaro
 -- not in `CuccaroFull.lean` alongside the forward one.
 import FormalRV.Arithmetic.Cuccaro.CuccaroSQIRStyle
 import FormalRV.Arithmetic.Cuccaro.CuccaroCompare
+import FormalRV.Arithmetic.BitReverseVal
 
 namespace FormalRV.QParamSpec.CorpusShor
 
@@ -4401,5 +4402,363 @@ theorem ctrlCompare_row_is_satisfiable (F : Nat) (c : Ctx)
   ctrlCompare_meets_its_spec F c 7 2 0 3 6 5 hnc hbc hCc hctc hfc (by omega) (by norm_num)
     (Or.inr (by omega)) (Or.inr (by omega)) (by omega) (by omega) (by omega) (by omega)
     0 [] [] _ (ctrlCompare_lower_G 7 2 0 3 6 5 0 [] [])
+
+
+/-! ## §N.17 ★★★★★★ **`revRegSwap`** — and `rev` MEETS THE PRIOR DESIGN'S BIT-REVERSAL
+
+```
+gadget revRegSwap[q: oA + oB + n](n, oA, oB):
+  for 0 ≤ r < n:
+    qubitSwap(oA+r, oB+(n-1-r)) @ id()
+```
+
+★ The circuit half is §S's `swapFold` at `wa r = oA+r`, `wb r = oB+(n-1-r)`; the `requires`
+(`0 < n`, and the two registers disjoint) is exactly `swapFold_at`'s hypothesis set.
+
+★★ The VALUE half reuses `FormalRV/Arithmetic/BitReverseVal.lean`: `bitReverseVal_testBit` already
+says bit `j` of the reversal is bit `n-1-j` of the input.  ⚠ But the two recursions DO NOT MATCH —
+the corpus's `revBits` adds `bit(x,k) * 2^(w-1-k)` at a DESCENDING exponent while `funbool_to_nat`
+DOUBLES and appends at the bottom.  They agree only up to a factor, and the bridge that makes the
+induction go is
+
+    revBitsN k n x = 2^(n-k) * funbool_to_nat k (fun j => x.testBit j)      (for k ≤ n)
+
+— stating it WITHOUT the `2^(n-k)` fails at every step.  At `k = n` the factor is `1` and
+`revN n x = bitReverseVal n x`, so `testBit_revN` is the prior lemma, unchanged.
+
+⚠ The two bands are read at `oA + 1*j` (`strideWires _ 1 _`), and `1 * j` does NOT reduce to `j`
+at a symbolic `j` — every band access needs an `omega`-backed `show`. -/
+
+/-! ## §R the `rev` VALUE CHAIN -/
+
+def revBitsN : Nat → Nat → Nat → Nat
+  | 0,     _, _ => 0
+  | k + 1, w, x => revBitsN k w x + (bitN x k) * 2^(w - 1 - k)
+
+def revN (w x : Nat) : Nat := revBitsN w w x
+
+/-- ★★★★★ the corpus's HIGH-first accumulator IS `funbool_to_nat`'s LOW-first one, scaled.
+    ⚠ The two recursions differ: `revBits` adds `bit(x,k) * 2^(w-1-k)` at a DESCENDING exponent,
+    `funbool_to_nat` doubles and appends at the bottom.  They agree only up to the factor
+    `2^(w-k)`, and stating the bridge WITH that factor is what makes the induction go. -/
+theorem revBitsN_eq_fb (n x : Nat) : ∀ k, k ≤ n →
+    revBitsN k n x = 2^(n-k) * funbool_to_nat k (fun j => Nat.testBit x j) := by
+  intro k
+  induction k with
+  | zero => intro _; simp [revBitsN]
+  | succ m ih =>
+      intro hm
+      show revBitsN m n x + (bitN x m) * 2^(n - 1 - m) = _
+      rw [ih (by omega), funbool_to_nat_succ]
+      have he : n - m = (n - (m+1)) + 1 := by omega
+      rw [he, pow_succ]
+      unfold bitN
+      have he2 : n - 1 - m = n - (m+1) := by omega
+      rw [he2]
+      by_cases hb : Nat.testBit x m
+      · rw [if_pos hb]; ring
+      · rw [if_neg hb]; ring
+
+theorem revN_eq_bitReverseVal (n x : Nat) : revN n x = bitReverseVal n x := by
+  unfold revN bitReverseVal
+  rw [revBitsN_eq_fb n x n (le_refl n)]
+  simp
+
+theorem testBit_revN (n x j : Nat) (hj : j < n) :
+    Nat.testBit (revN n x) j = Nat.testBit x (n - 1 - j) := by
+  rw [revN_eq_bitReverseVal]
+  exact bitReverseVal_testBit n x j hj
+
+theorem sh_revBits_lookup : shDefs.find? (fun p => p.1 == "revBits")
+    = some ("revBits",
+        { params := ["k","w","x"],
+          body :=
+            SExpr.iteCmp CmpOp.eq (.var "k") (.lit 0) (.lit 0)
+              (SExpr.add (SExpr.app "revBits" [SExpr.sub (.var "k") (.lit 1), .var "w", .var "x"])
+                (SExpr.mul (SExpr.app "bit" [.var "x", SExpr.sub (.var "k") (.lit 1)])
+                  (SExpr.pow (.lit 2)
+                    (SExpr.sub (SExpr.sub (.var "w") (.lit 1))
+                      (SExpr.sub (.var "k") (.lit 1)))))) }) := rfl
+
+theorem sh_revBits_unfold (F : Nat) (c : Ctx) (K W X : SExpr) :
+    SExpr.evalF shDefs (F+1) c (SExpr.app "revBits" [K, W, X])
+      = SExpr.evalF shDefs F
+          { c with vars := [("k", SExpr.evalF shDefs F c K),
+                            ("w", SExpr.evalF shDefs F c W),
+                            ("x", SExpr.evalF shDefs F c X)] ++ c.vars }
+          (SExpr.iteCmp CmpOp.eq (.var "k") (.lit 0) (.lit 0)
+            (SExpr.add (SExpr.app "revBits" [SExpr.sub (.var "k") (.lit 1), .var "w", .var "x"])
+              (SExpr.mul (SExpr.app "bit" [.var "x", SExpr.sub (.var "k") (.lit 1)])
+                (SExpr.pow (.lit 2)
+                  (SExpr.sub (SExpr.sub (.var "w") (.lit 1))
+                    (SExpr.sub (.var "k") (.lit 1))))))) := by
+  conv_lhs => rw [SExpr.evalF]
+  rw [sh_revBits_lookup]
+  rfl
+
+set_option maxHeartbeats 1000000 in
+theorem sh_revBits_value (w x : Nat) :
+    ∀ (k F : Nat) (c : Ctx) (Ke We Xe : SExpr), k ≤ w →
+      (∀ f, SExpr.evalF shDefs f c Ke = (k : ℂ)) →
+      (∀ f, SExpr.evalF shDefs f c We = (w : ℂ)) →
+      (∀ f, SExpr.evalF shDefs f c Xe = (x : ℂ)) →
+      SExpr.evalF shDefs (F + (k+1)) c (SExpr.app "revBits" [Ke, We, Xe])
+        = ((revBitsN k w x : Nat) : ℂ) := by
+  intro k
+  induction k with
+  | zero =>
+      intro F c Ke We Xe _ hK _ _
+      have hf : F + (0+1) = F + 1 := by omega
+      rw [hf, sh_revBits_unfold F c Ke We Xe, hK F]
+      refine valN_iteCmp_eq shDefs F _ _ _ _ _ 0 0 (revBitsN 0 w x)
+        (valN_var _ _ _ _ _ rfl) (valN_lit _ _ _ _) ?_ ?_
+      · intro _; exact valN_lit _ _ _ _
+      · intro hne; exact absurd rfl hne
+  | succ K ih =>
+      intro F c Ke We Xe hkw hK hW hX
+      have hf : F + (K+1+1) = (F + (K+1)) + 1 := by omega
+      rw [hf, sh_revBits_unfold (F + (K+1)) c Ke We Xe, hK (F+(K+1)), hW (F+(K+1)),
+          hX (F+(K+1))]
+      set c' : Ctx := { c with vars := [("k", ((K+1:Nat):ℂ)), ("w", (w:ℂ)), ("x", (x:ℂ))]
+                              ++ c.vars } with hc'
+      have hvk : ∀ f, SExpr.evalF shDefs f c' (SExpr.var "k") = ((K+1:Nat):ℂ) :=
+        fun f => valN_var _ _ _ _ _ rfl
+      have hvw : ∀ f, SExpr.evalF shDefs f c' (SExpr.var "w") = ((w:Nat):ℂ) :=
+        fun f => valN_var _ _ _ _ _ rfl
+      have hvx : ∀ f, SExpr.evalF shDefs f c' (SExpr.var "x") = ((x:Nat):ℂ) :=
+        fun f => valN_var _ _ _ _ _ rfl
+      have hpred : ∀ f, SExpr.evalF shDefs f c' (SExpr.sub (.var "k") (.lit 1)) = ((K:Nat):ℂ) := by
+        intro f
+        have h := valN_sub shDefs f c' (.var "k") (.lit 1) (K+1) 1 (hvk f)
+          (valN_lit _ _ _ _) (by omega)
+        simpa using h
+      have hwpred : ∀ f, SExpr.evalF shDefs f c' (SExpr.sub (.var "w") (.lit 1))
+          = ((w-1:Nat):ℂ) :=
+        fun f => valN_sub shDefs f c' (.var "w") (.lit 1) w 1 (hvw f)
+          (valN_lit _ _ _ _) (by omega)
+      have hexp : ∀ f, SExpr.evalF shDefs f c'
+          (SExpr.sub (SExpr.sub (.var "w") (.lit 1)) (SExpr.sub (.var "k") (.lit 1)))
+          = ((w - 1 - K : Nat) : ℂ) :=
+        fun f => valN_sub shDefs f c' _ _ (w-1) K (hwpred f) (hpred f) (by omega)
+      have hrec : SExpr.evalF shDefs (F + (K+1)) c'
+          (SExpr.app "revBits" [SExpr.sub (.var "k") (.lit 1), .var "w", .var "x"])
+          = ((revBitsN K w x : Nat) : ℂ) := ih F c' _ _ _ (by omega) hpred hvw hvx
+      have hbx : SExpr.evalF shDefs (F + (K+1)) c'
+          (SExpr.app "bit" [.var "x", SExpr.sub (.var "k") (.lit 1)])
+          = ((bitN x K : Nat) : ℂ) := by
+        have e : F + (K+1) = (F+K) + 1 := by omega
+        rw [e]; exact sh_bit_value (F+K) c' _ _ x K (hvx _) (hpred _)
+      refine valN_iteCmp_eq shDefs (F+(K+1)) c' _ _ _ _ (K+1) 0 (revBitsN (K+1) w x)
+        (hvk _) (valN_lit _ _ _ _) (fun h => absurd h (by omega)) ?_
+      intro _
+      show SExpr.evalF shDefs (F+(K+1)) c' (SExpr.add _ _) = _
+      exact valN_add _ _ _ _ _ (revBitsN K w x) (bitN x K * 2^(w-1-K)) hrec
+        (valN_mul _ _ _ _ _ (bitN x K) (2^(w-1-K)) hbx
+          (valN_pow _ _ _ _ _ 2 (w-1-K) (valN_lit _ _ _ _) (hexp _)))
+
+theorem sh_rev_lookup : shDefs.find? (fun p => p.1 == "rev")
+    = some ("rev", { params := ["w","x"],
+                     body := SExpr.app "revBits" [.var "w", .var "w", .var "x"] }) := rfl
+
+theorem sh_rev_unfold (F : Nat) (c : Ctx) (W X : SExpr) :
+    SExpr.evalF shDefs (F+1) c (SExpr.app "rev" [W, X])
+      = SExpr.evalF shDefs F
+          { c with vars := [("w", SExpr.evalF shDefs F c W),
+                            ("x", SExpr.evalF shDefs F c X)] ++ c.vars }
+          (SExpr.app "revBits" [.var "w", .var "w", .var "x"]) := by
+  conv_lhs => rw [SExpr.evalF]
+  rw [sh_rev_lookup]
+  rfl
+
+theorem sh_rev_value (F : Nat) (c : Ctx) (W X : SExpr) (w x : Nat)
+    (hW : SExpr.evalF shDefs (F + (w+1)) c W = (w : ℂ))
+    (hX : SExpr.evalF shDefs (F + (w+1)) c X = (x : ℂ)) :
+    SExpr.evalF shDefs (F + (w+2)) c (SExpr.app "rev" [W, X])
+      = ((revN w x : Nat) : ℂ) := by
+  have hf : F + (w+2) = (F + (w+1)) + 1 := by omega
+  rw [hf, sh_rev_unfold (F + (w+1)) c W X, hW, hX]
+  exact sh_revBits_value w x w F _ _ _ _ (le_refl w)
+    (fun f => valN_var _ _ _ _ _ rfl) (fun f => valN_var _ _ _ _ _ rfl)
+    (fun f => valN_var _ _ _ _ _ rfl)
+
+
+/-! ## the LOWERING -/
+
+noncomputable abbrev swapCom (dim A B : Nat) : BaseCom dim :=
+  Com.useq (Com.embedU (BaseUCom.CNOT A B))
+    (Com.useq (Com.embedU (BaseUCom.CNOT B A)) (Com.embedU (BaseUCom.CNOT A B)))
+
+theorem qubitSwap_lower_G (dim A B F : Nat) (env venv : List (String × Nat)) :
+    (FormalRV.QParam.elabAt shGadgets [] (F+8) env
+        (Circ.call "qubitSwap" [GExpr.lit A, GExpr.lit B] MapExpr.idM)).toBaseCom
+          [] dim venv 0
+      = some (swapCom dim A B) := by
+  show some (Com.useq (Com.embedU (BaseUCom.CNOT (0+A) (0+B)))
+             (Com.useq (Com.embedU (BaseUCom.CNOT (0+B) (0+A)))
+               (Com.embedU (BaseUCom.CNOT (0+A) (0+B))))) = _
+  simp only [Nat.zero_add]
+
+theorem revRegSwap_lower_G (dim n oA oB F : Nat) (env venv : List (String × Nat)) :
+    (FormalRV.QParam.elabAt shGadgets [] (F+10) env
+        (Circ.call "revRegSwap" [GExpr.lit n, GExpr.lit oA, GExpr.lit oB]
+          MapExpr.idM)).toBaseCom [] dim venv 0
+      = some ((List.range n).foldl
+          (fun acc r => Com.useq acc (swapCom dim (oA + r) (oB + (n-1-r)))) Com.cskip) := by
+  show (FormalRV.QParam.unrollAsc
+          (fun r => FormalRV.QParam.elabAt shGadgets [] (F+8) (("r", 0+r) :: env)
+            (Circ.call "qubitSwap"
+              [GExpr.lit (oA + (0+r)), GExpr.lit (oB + (n-1-(0+r)))] MapExpr.idM))
+          n).toBaseCom [] dim venv 0 = _
+  exact toBaseCom_unrollAsc [] dim venv 0 _ _
+    (fun r => by simpa using qubitSwap_lower_G dim (oA + (0+r)) (oB + (n-1-(0+r))) F _ venv) n
+
+/-! ## the PINS -/
+
+abbrev rrA : Band := Band.range Space.q (.var "oA") (SExpr.add (.var "oA") (.var "n"))
+abbrev rrB : Band := Band.range Space.q (.var "oB") (SExpr.add (.var "oB") (.var "n"))
+
+theorem revRegSwap_binders : shRevRegSwapReq.binders
+    = [("u", some (SExpr.pow (.lit 2) (.var "n"))),
+       ("v", some (SExpr.pow (.lit 2) (.var "n")))] := rfl
+
+abbrev rrAssumesW : Writer :=
+  (Writer.ketE (.var "u") rrA).tensor (Writer.ketE (.var "v") rrB)
+
+abbrev rrEnsuresW : Writer :=
+  (Writer.ketE (SExpr.app "rev" [.var "n", .var "v"]) rrA).tensor
+    (Writer.ketE (SExpr.app "rev" [.var "n", .var "u"]) rrB)
+
+theorem revRegSwap_assumes : shRevRegSwapReq.assumes
+    = some { ket := Ket.w rrAssumesW } := rfl
+
+theorem revRegSwap_ensures : shRevRegSwapReq.ensures
+    = some { ket := Ket.w rrEnsuresW } := rfl
+
+theorem wires_rr (de : DefEnv) (F : Nat) (c : Ctx) (nm : String) (o n : Nat)
+    (ho : SExpr.evalF de F c (SExpr.var nm) = (o : ℂ))
+    (hn : SExpr.evalF de F c (SExpr.var "n") = (n : ℂ)) :
+    Band.wires de F c (Band.range Space.q (.var nm) (SExpr.add (.var nm) (.var "n")))
+      = strideWires o 1 n := by
+  rw [wires_range_q de F c _ _ o (o+n) ho (valN_add _ _ _ _ _ o n ho hn)]
+  congr 1
+  omega
+
+/-! ## THE ROW -/
+
+set_option maxHeartbeats 4000000 in
+theorem revRegSwap_correct (F : Nat) (c : Ctx) (dim n oA oB : Nat)
+    (hnc : c.lookupVar "n" = (n : ℂ)) (hac : c.lookupVar "oA" = (oA : ℂ))
+    (hbc : c.lookupVar "oB" = (oB : ℂ))
+    (hn0 : 0 < n) (hdisj : oA + n ≤ oB ∨ oB + n ≤ oA)
+    (hdA : oA + n ≤ dim) (hdB : oB + n ≤ dim) :
+    specTriple shRevRegSwapReq shDefs (F + (n+2)) c dim
+      ((List.range n).foldl
+        (fun acc r => Com.useq acc (swapCom dim (oA + r) (oB + (n-1-r)))) Com.cskip) := by
+  have hwaI : ∀ i j, i < n → j < n → oA + i = oA + j → i = j := by intro i j _ _ h; omega
+  have hwbI : ∀ i j, i < n → j < n → oB + (n-1-i) = oB + (n-1-j) → i = j := by
+    intro i j hi hj h; omega
+  have hab : ∀ i j, i < n → j < n → oA + i ≠ oB + (n-1-j) := by intro i j hi hj; omega
+  refine specTriple_of_basis_relabel shRevRegSwapReq shDefs (F + (n+2)) c dim _ _ _
+    (fun c' => swapFold (fun r => oA + r) (fun r => oB + (n-1-r)) n
+        (basisOf shDefs (F + (n+2)) c'
+          ((Writer.ketE (.var "u") rrA).tensor (Writer.ketE (.var "v") rrB)) (fun _ => false)))
+    revRegSwap_assumes revRegSwap_ensures rfl rfl ?_
+  rw [revRegSwap_binders]
+  intro ju hju jv hjv
+  set cc := (c.withVar "u" ((ju : Nat) : ℂ)).withVar "v" ((jv : Nat) : ℂ) with hccx
+  have hn : ∀ g, SExpr.evalF shDefs g cc (SExpr.var "n") = (n : ℂ) :=
+    fun g => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using hnc)
+  have ha : ∀ g, SExpr.evalF shDefs g cc (SExpr.var "oA") = (oA : ℂ) :=
+    fun g => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using hac)
+  have hbb : ∀ g, SExpr.evalF shDefs g cc (SExpr.var "oB") = (oB : ℂ) :=
+    fun g => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using hbc)
+  have hu : ∀ g, SExpr.evalF shDefs g cc (SExpr.var "u") = ((ju : Nat) : ℂ) :=
+    fun g => valN_var _ _ _ _ _ (by rw [hccx]; simp [Ctx.withVar, Ctx.lookupVar])
+  have hv : ∀ g, SExpr.evalF shDefs g cc (SExpr.var "v") = ((jv : Nat) : ℂ) :=
+    fun g => valN_var _ _ _ _ _ (by rw [hccx]; rfl)
+  have hs0 : basisOf shDefs (F + (n+2)) cc
+      ((Writer.ketE (.var "u") rrA).tensor (Writer.ketE (.var "v") rrB)) (fun _ => false)
+      = writeBits (strideWires oB 1 n) jv
+          (writeBits (strideWires oA 1 n) ju (fun _ => false)) := by
+    show writeBits (Band.wires shDefs (F + (n+2)) cc rrB)
+          (toN (SExpr.evalF shDefs (F + (n+2)) cc (SExpr.var "v")))
+          (writeBits (Band.wires shDefs (F + (n+2)) cc rrA)
+            (toN (SExpr.evalF shDefs (F + (n+2)) cc (SExpr.var "u"))) (fun _ => false)) = _
+    rw [wires_rr shDefs (F + (n+2)) cc "oA" oA n (ha _) (hn _),
+        wires_rr shDefs (F + (n+2)) cc "oB" oB n (hbb _) (hn _),
+        valN_toN (hu _), valN_toN (hv _)]
+  -- the two reads of the ASSUMES state
+  have hA : ∀ i, i < n →
+      writeBits (strideWires oB 1 n) jv (writeBits (strideWires oA 1 n) ju (fun _ => false))
+        (oA + i) = Nat.testBit ju i := by
+    intro i hi
+    rw [writeBits_stride_off oB 1 jv n _ (oA + i) (fun p hp => by omega),
+        show oA + i = oA + 1*i by omega,
+        writeBits_stride_at oA 1 ju (by omega) n _ i hi]
+  have hB : ∀ i, i < n →
+      writeBits (strideWires oB 1 n) jv (writeBits (strideWires oA 1 n) ju (fun _ => false))
+        (oB + i) = Nat.testBit jv i := by
+    intro i hi
+    rw [show oB + i = oB + 1*i by omega,
+        writeBits_stride_at oB 1 jv (by omega) n _ i hi]
+  have hVu : toN (SExpr.evalF shDefs (F + (n+2)) cc (SExpr.app "rev" [.var "n", .var "u"]))
+      = revN n ju :=
+    valN_toN (sh_rev_value F cc _ _ n ju (hn _) (hu _))
+  have hVv : toN (SExpr.evalF shDefs (F + (n+2)) cc (SExpr.app "rev" [.var "n", .var "v"]))
+      = revN n jv :=
+    valN_toN (sh_rev_value F cc _ _ n jv (hn _) (hv _))
+  refine ⟨?_, ?_⟩
+  · intro p hp
+    simp only [writerCells, wires_rr shDefs (F + (n+2)) cc "oA" oA n (ha _) (hn _),
+               wires_rr shDefs (F + (n+2)) cc "oB" oB n (hbb _) (hn _),
+               hVu, hVv, List.mem_append, List.mem_map] at hp
+    simp only [hs0]
+    rcases hp with hp | hp
+    · -- register A now holds `rev(n, v)`
+      obtain ⟨q, hq, rfl⟩ := hp
+      obtain ⟨hlt, hqe⟩ := stride_zipIdx_mem oA 1 n q hq
+      refine ⟨by simp only [hqe]; omega, ?_⟩
+      simp only [hqe, show oA + 1*q.2 = oA + q.2 by omega]
+      rw [(swapFold_at (fun r => oA + r) (fun r => oB + (n-1-r)) _ n hwaI hwbI hab n
+            (le_refl n) q.2 hlt).1, hB (n-1-q.2) (by omega), testBit_revN n jv q.2 hlt]
+    · -- register B now holds `rev(n, u)`
+      obtain ⟨q, hq, rfl⟩ := hp
+      obtain ⟨hlt, hqe⟩ := stride_zipIdx_mem oB 1 n q hq
+      refine ⟨by simp only [hqe]; omega, ?_⟩
+      simp only [hqe, show oB + 1*q.2 = oB + (n-1-(n-1-q.2)) by omega]
+      rw [(swapFold_at (fun r => oA + r) (fun r => oB + (n-1-r)) _ n hwaI hwbI hab n
+            (le_refl n) (n-1-q.2) (by omega)).2, hA (n-1-q.2) (by omega),
+          testBit_revN n ju q.2 hlt]
+  · simp only [hs0]
+    exact c_eval_loop_basis (dim := dim)
+      (fun r => swapCom dim (oA + r) (oB + (n-1-r)))
+      (fun r => swapAct (oA + r) (oB + (n-1-r))) (List.range n)
+      (fun r hr g => by
+        have hrn := List.mem_range.mp hr
+        exact swapCell_basis dim (oA + r) (oB + (n-1-r)) (by omega) (by omega)
+          (hab r r hrn hrn) g) _
+
+theorem revRegSwap_meets_its_spec (F : Nat) (c : Ctx) (dim n oA oB : Nat)
+    (hnc : c.lookupVar "n" = (n : ℂ)) (hac : c.lookupVar "oA" = (oA : ℂ))
+    (hbc : c.lookupVar "oB" = (oB : ℂ))
+    (hn0 : 0 < n) (hdisj : oA + n ≤ oB ∨ oB + n ≤ oA)
+    (hdA : oA + n ≤ dim) (hdB : oB + n ≤ dim)
+    (G : Nat) (env venv : List (String × Nat)) (Cm : BaseCom dim)
+    (hC2 : (FormalRV.QParam.elabAt shGadgets [] (G+10) env
+            (Circ.call "revRegSwap" [GExpr.lit n, GExpr.lit oA, GExpr.lit oB]
+              MapExpr.idM)).toBaseCom [] dim venv 0 = some Cm) :
+    specTriple shRevRegSwapReq shDefs (F + (n+2)) c dim Cm := by
+  rw [revRegSwap_lower_G] at hC2
+  cases hC2
+  exact revRegSwap_correct F c dim n oA oB hnc hac hbc hn0 hdisj hdA hdB
+
+theorem revRegSwap_row_is_satisfiable (F : Nat) (c : Ctx)
+    (hnc : c.lookupVar "n" = ((2 : Nat) : ℂ)) (hac : c.lookupVar "oA" = ((0 : Nat) : ℂ))
+    (hbc : c.lookupVar "oB" = ((2 : Nat) : ℂ)) :
+    specTriple shRevRegSwapReq shDefs (F + (2+2)) c 4
+      ((List.range 2).foldl
+        (fun acc r => Com.useq acc (swapCom 4 (0 + r) (2 + (2-1-r)))) Com.cskip) :=
+  revRegSwap_meets_its_spec F c 4 2 0 2 hnc hac hbc (by omega) (Or.inl (by omega))
+    (by omega) (by omega) 0 [] [] _ (revRegSwap_lower_G 4 2 0 2 0 [] [])
 
 end FormalRV.QParamSpec.CorpusShor

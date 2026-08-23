@@ -1507,4 +1507,104 @@ theorem update_update (f : BasisFn) (w : Nat) (a b : Bool) :
   · subst hx; rw [update_eq, update_eq]
   · rw [update_neq _ _ _ _ hx, update_neq _ _ _ _ hx, update_neq _ _ _ _ hx]
 
+/-! ### §S ★★★★★★ THE SWAP CELL AND THE SWAP FOLD, over ARBITRARY WIRE MAPS
+
+★ Three corpus rows are the same loop of three-CNOT swaps over DIFFERENT wire maps — `revRegSwap`
+pairs `oA+r` with `oB+(n-1-r)`, `swapAccMult` pairs a STRIDED band with a CONTIGUOUS one.  So the
+fold is stated once over two arbitrary maps `wa`, `wb`, with the only hypotheses being what the
+`.prog`'s `requires` actually gives: each map INJECTIVE on `[0,n)` and the two ranges DISJOINT.
+
+★ `swapFold_at` is the whole content: after all `n` cells, `wa r` holds what `wb r` held and vice
+versa.  Its induction needs BOTH halves at once — proving the `wa` half alone leaves the `wb` half
+unavailable at the step where the two wires exchange — which is why it returns a conjunction.
+
+⚠ `swapFold_succ` exists because `List.range (m+1)` is NOT definitionally `List.range m ++ [m]`;
+a `show`/`rfl` at the fold does not typecheck. -/
+
+def swapAct (A B : Nat) (f : BasisFn) : BasisFn :=
+  fun k => if k = A then f B else if k = B then f A else f k
+
+theorem swapAct_at_A (A B : Nat) (f : BasisFn) : swapAct A B f A = f B := by
+  unfold swapAct; rw [if_pos rfl]
+
+theorem swapAct_at_B (A B : Nat) (f : BasisFn) (h : B ≠ A) : swapAct A B f B = f A := by
+  unfold swapAct; rw [if_neg h, if_pos rfl]
+
+theorem swapAct_off (A B : Nat) (f : BasisFn) (w : Nat) (h1 : w ≠ A) (h2 : w ≠ B) :
+    swapAct A B f w = f w := by
+  unfold swapAct; rw [if_neg h1, if_neg h2]
+
+/-- ★★★★★ the three-CNOT cell IS the swap, on the basis rail. -/
+theorem swapCell_basis (dim A B : Nat) (hAd : A < dim) (hBd : B < dim) (hne : A ≠ B)
+    (f : BasisFn) :
+    c_eval (Com.useq (Com.embedU (BaseUCom.CNOT A B))
+             (Com.useq (Com.embedU (BaseUCom.CNOT B A)) (Com.embedU (BaseUCom.CNOT A B))))
+        (pureOf dim f) = pureOf dim (swapAct A B f) := by
+  refine c_eval_useq_basis _ _ (fun g => update g B (xor (g B) (g A)))
+    (fun g => update (update g A (xor (g A) (g B))) B
+        (xor ((update g A (xor (g A) (g B))) B) ((update g A (xor (g A) (g B))) A)))
+    (fun g => c_eval_cx_basis dim A B hAd hBd hne g)
+    (fun g => c_eval_useq_basis _ _ (fun h => update h A (xor (h A) (h B))) _
+      (fun h => c_eval_cx_basis dim B A hBd hAd (Ne.symm hne) h)
+      (fun h => c_eval_cx_basis dim A B hAd hBd hne h) g) f |>.trans ?_
+  congr 1
+  funext k
+  simp only [swapAct, update]
+  by_cases h0 : k = A <;> by_cases h1 : k = B <;>
+    simp [h0, h1, hne, Ne.symm hne] <;> cases f A <;> cases f B <;> simp
+
+/-! ### the FOLD, over arbitrary wire maps -/
+
+def swapFold (wa wb : Nat → Nat) (k : Nat) (g : BasisFn) : BasisFn :=
+  (List.range k).foldl (fun h r => swapAct (wa r) (wb r) h) g
+
+theorem swapFold_succ (wa wb : Nat → Nat) (g : BasisFn) (m : Nat) :
+    swapFold wa wb (m+1) g = swapAct (wa m) (wb m) (swapFold wa wb m g) := by
+  unfold swapFold
+  rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil]
+
+theorem swapFold_off (wa wb : Nat → Nat) (g : BasisFn) (w : Nat) :
+    ∀ k, (∀ i, i < k → w ≠ wa i ∧ w ≠ wb i) → swapFold wa wb k g w = g w := by
+  intro k
+  induction k with
+  | zero => intro _; rfl
+  | succ m ih =>
+      intro hw
+      rw [swapFold_succ, swapAct_off _ _ _ w (hw m (by omega)).1 (hw m (by omega)).2]
+      exact ih (fun i hi => hw i (by omega))
+
+theorem swapFold_at (wa wb : Nat → Nat) (g : BasisFn) (n : Nat)
+    (hwa : ∀ i j, i < n → j < n → wa i = wa j → i = j)
+    (hwb : ∀ i j, i < n → j < n → wb i = wb j → i = j)
+    (hab : ∀ i j, i < n → j < n → wa i ≠ wb j) :
+    ∀ k, k ≤ n → ∀ r, r < k →
+      swapFold wa wb k g (wa r) = g (wb r) ∧ swapFold wa wb k g (wb r) = g (wa r) := by
+  intro k
+  induction k with
+  | zero => intro _ r hr; omega
+  | succ m ih =>
+      intro hm r hr
+      have hstep := swapFold_succ wa wb g m
+      by_cases hrm : r = m
+      · subst hrm
+        have hA : swapFold wa wb r g (wa r) = g (wa r) :=
+          swapFold_off wa wb g _ r (fun i hi =>
+            ⟨fun h => absurd (hwa r i (by omega) (by omega) h) (by omega),
+             hab r i (by omega) (by omega)⟩)
+        have hB : swapFold wa wb r g (wb r) = g (wb r) :=
+          swapFold_off wa wb g _ r (fun i hi =>
+            ⟨(hab i r (by omega) (by omega)).symm,
+             fun h => absurd (hwb r i (by omega) (by omega) h) (by omega)⟩)
+        refine ⟨?_, ?_⟩
+        · rw [hstep, swapAct_at_A, hB]
+        · rw [hstep, swapAct_at_B _ _ _ (hab r r (by omega) (by omega)).symm, hA]
+      · have h1 : wa r ≠ wa m := fun h => hrm (hwa r m (by omega) (by omega) h)
+        have h2 : wa r ≠ wb m := hab r m (by omega) (by omega)
+        have h3 : wb r ≠ wa m := (hab m r (by omega) (by omega)).symm
+        have h4 : wb r ≠ wb m := fun h => hrm (hwb r m (by omega) (by omega) h)
+        obtain ⟨iha, ihb⟩ := ih (by omega) r (by omega)
+        exact ⟨by rw [hstep, swapAct_off _ _ _ _ h1 h2, iha],
+               by rw [hstep, swapAct_off _ _ _ _ h3 h4, ihb]⟩
+
+
 end FormalRV.QParamSpec.CorpusRail
