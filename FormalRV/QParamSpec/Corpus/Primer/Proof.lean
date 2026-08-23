@@ -759,4 +759,87 @@ theorem kickbackCX_row_is_satisfiable (de : DefEnv) (fuel : Nat) :
     (by omega) (by omega) (by omega)
 
 
+/-! ## §10 ★★★★★★ `djOracle` — THE CIRCUIT HALF, AND THE PARSE **IS** DJ's HAND-WRITTEN ORACLE
+
+★★ **MEASURED, NOT ASSUMED.**  `01_primer.prog`'s `djOracle` body is written
+
+    for 0 ≤ i < n:
+      if (a >> i) % 2 = 1:
+        CX(i, n)
+
+and the parser turns `(a >> i) % 2 = 1` into `GPred.testBit` — so the parse is
+
+    forRange "i" 0 (var "n") (ite (testBit (var "a") (var "i")) (CX (var "i") (var "n")) skip)
+
+which is CHARACTER-IDENTICAL to `FormalRV.QParamSpec.DJ.djOracle_defines`' hand-written body.
+The corpus gadget and the shipped DJ lane are the same circuit, and `djOracle_defines_corpus`
+says so by `rfl` rather than by comment.
+
+★ WHAT THIS BUYS.  `djOracle`'s row is one of only two blocks in the corpus blocked on
+`NONBASIS-KET` alone (the other is `kickbackCX`, closed in §9), so its CIRCUIT obligation is the
+whole non-mathematical half of the row.  It is discharged here; what remains is the EIGENVALUE, and
+that is stated precisely at the end of this section.
+
+⚠ The proof is `DJ.djOracle_lower_eq`'s, transplanted — NOT re-derived.  The only difference is the
+gadget environment (`primerGadgets` vs `djGenv`); every step is the same. -/
+
+qparmspec_def djOracleReq from "FormalRV/QParamSpec/Corpus/Primer/01_primer.prog" for "djOracle"
+
+/-- ★★★ **THE CORPUS'S `djOracle` IS DJ's `djOracle`** — same params, same body, by `rfl`. -/
+theorem djOracle_defines_corpus :
+    ∃ d : GadgetDef, GadgetEnv.find primerGadgets "djOracle" = some d
+      ∧ d.params = ["n", "a"]
+      ∧ d.body = Circ.forRange "i" (.lit 0) (.var "n")
+          (Circ.ite (GPred.testBit (.var "a") (.var "i"))
+            (Circ.CX (.var "i") (.var "n")) Circ.skip) :=
+  ⟨_, rfl, rfl, rfl⟩
+
+/-- ★★★★★ **…AND IT LOWERS TO THE CNOT CASCADE**, one `CX(k, n)` exactly where bit `k` of the
+    secret is set.  This is the row's CIRCUIT obligation, ∀ `dim`, ∀ `env`, ∀ `off`. -/
+theorem djOracle_lower (dim : Nat) (env : VarEnv) (f : Nat) (nE aE : GExpr) (off : Nat) :
+    (FormalRV.QParam.elabAt primerGadgets [] (f + 4) env
+        (Circ.call "djOracle" [nE, aE] MapExpr.idM)).toBaseCom [] dim env off
+      = some ((List.range (nE.eval env [])).foldl
+          (fun acc k => Com.useq acc
+            (if (aE.eval env []).testBit (0 + k)
+             then Com.embedU (BaseUCom.CNOT (off + (0 + k)) (off + nE.eval env []))
+             else Com.cskip)) Com.cskip) := by
+  obtain ⟨d, hfind, hparams, hbody⟩ := djOracle_defines_corpus
+  show ((FormalRV.QParam.elabAt primerGadgets [] (f + 1 + 1 + 1 + 1) env
+      (Circ.call "djOracle" [nE, aE] MapExpr.idM)).toBaseCom [] dim env off) = _
+  rw [FormalRV.QParam.elab_call_idM primerGadgets [] (f + 1 + 1 + 1) env hfind [nE, aE]
+        (m := MapExpr.idM) rfl, hparams, hbody]
+  show ((FormalRV.QParam.elabAt primerGadgets [] (f + 1 + 1 + 1) env
+      (Circ.forRange "i" (.lit 0) (.lit (nE.eval env []))
+        (Circ.ite (GPred.testBit (.lit (aE.eval env [])) (.var "i"))
+          (Circ.CX (.var "i") (.lit (nE.eval env []))) Circ.skip))).toBaseCom [] dim env off) = _
+  rw [FormalRV.QParam.elab_forRange]
+  exact FormalRV.QParamSpec.DJ.lower_unrollAsc_eq (fun k => by
+    rw [FormalRV.QParam.elab_ite]
+    by_cases hb : (aE.eval env []).testBit (0 + k)
+    · rw [show (GPred.testBit (GExpr.lit (aE.eval env [])) (GExpr.var "i")).eval
+            (("i", (GExpr.lit 0).eval env [] + k) :: env) [] = true from by
+        show Nat.testBit (aE.eval env []) (0 + k) = true
+        exact hb]
+      rw [if_pos rfl, if_pos hb, FormalRV.QParam.elab_CX]
+      rfl
+    · rw [show (GPred.testBit (GExpr.lit (aE.eval env [])) (GExpr.var "i")).eval
+            (("i", (GExpr.lit 0).eval env [] + k) :: env) [] = false from by
+        show Nat.testBit (aE.eval env []) (0 + k) = false
+        simpa using hb]
+      rw [if_neg (by simp), if_neg hb, FormalRV.QParam.elab_skip]
+      rfl) _
+
+/-- ★★★ the spec side, pinned.  ⚠ `assumes`' LEFT leaf is a RANGE band `q[0,n)`, not the `.one`
+    band `kickbackCX` had — `isBasisWriter` is still true of it, so Rail §14b `toVec_tensor_minus`
+    applies unchanged and the `|−⟩` normalisation is already paid for. -/
+theorem djOracle_assumes : djOracleReq.assumes
+    = some { ket := .w (.tensor (.ketE (.var "x") (.range .q (.lit 0) (.var "n")))
+                                (.ketMinus (.one .q (.var "n")))) } := rfl
+
+theorem djOracle_ensures : djOracleReq.ensures
+    = some { ket := .smul (.pow (.neg (.lit 1)) (.app "djF" [.var "n", .var "a", .var "x"]))
+               (.w (.tensor (.ketE (.var "x") (.range .q (.lit 0) (.var "n")))
+                            (.ketMinus (.one .q (.var "n"))))) } := rfl
+
 end FormalRV.QParamSpec.CorpusPrimer
