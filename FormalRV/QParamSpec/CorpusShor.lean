@@ -1720,4 +1720,192 @@ theorem testBit_majWordN (B u v : Nat) :
           rw [Nat.testBit_lt_two_pow hlt, hb]
         · exact ih j (by omega)
 
+
+/-! ## §N.7 ★★★★★★ **THE `majChain` ROW** — every part off the shelf
+
+    ✅ CIRCUIT    majChain_lower                       the parse IS `cuccaro_maj_chain`
+    ✅ SEMANTICS  c_eval_gateCom (§12)
+    ✅ ASSUMES    adder_basisOf                        its writer IS `adder`'s, VERBATIM
+    ✅ EVEN band  testBit_majWordN  ↔ cuccaro_maj_chain_at_carry_a
+    ✅ ODD  band  testBit_xorNN     ↔ cuccaro_maj_chain_at_b_xor
+    ✅ TOP  wire  carryAtN_eq_cuccaro_carry ↔ cuccaro_maj_chain_at_top_carry
+
+★ `majChain_assumes : shMajChainReq.assumes = shAdderReq.assumes := rfl` — the two blocks share a
+writer, so the `adder` row's hardest lemma is reused with no restatement.
+
+⚠ The `b`-band matches only up to `Bool.xor_comm`: the corpus writes `xorN(n, u, v)` (so
+`u_j ⊕ v_j`) and `cuccaro_maj_chain_at_b_xor` gives `b_j ⊕ a_j` = `v_j ⊕ u_j`.  Same value, opposite
+argument order — worth checking rather than assuming, since a genuine swap would be a real defect.
+
+⚠ Do NOT `set` the post-state: folding `Gate.applyNat (cuccaro_maj_chain N B) f0` into a local
+blocks the `cuccaro_maj_chain_at_*` rewrites, which are stated on the unfolded application. -/
+
+/-- the even band `q[base, base+2n : 2)` — the CARRY wires. -/
+theorem wires_carryband (de : DefEnv) (F : Nat) (c : Ctx) (B N : Nat)
+    (hb : SExpr.evalF de F c (SExpr.var "base") = (B : ℂ))
+    (hn : SExpr.evalF de F c (SExpr.var "n") = (N : ℂ)) :
+    Band.wires de F c
+        (Band.strided Space.q (SExpr.var "base")
+          (SExpr.add (SExpr.var "base") (SExpr.mul (SExpr.lit 2) (SExpr.var "n"))) (SExpr.lit 2))
+      = strideWires B 2 N := by
+  rw [wires_strided_q de F c _ _ _ B (B+2*N) 2 hb
+        (valN_add _ _ _ _ _ B (2*N) hb (valN_mul _ _ _ _ _ 2 N (valN_lit _ _ _ _) hn))
+        (valN_lit _ _ _ _) (by omega)]
+  congr 1
+  omega
+
+theorem wires_top (de : DefEnv) (F : Nat) (c : Ctx) (B N : Nat)
+    (hb : SExpr.evalF de F c (SExpr.var "base") = (B : ℂ))
+    (hn : SExpr.evalF de F c (SExpr.var "n") = (N : ℂ)) :
+    Band.wires de F c
+        (Band.one Space.q (SExpr.add (SExpr.var "base") (SExpr.mul (SExpr.lit 2) (SExpr.var "n"))))
+      = [B + 2*N] := by
+  have hsp : ((Space.q == Space.c) = false) := by decide
+  simp only [Band.wires,
+    valN_toN (valN_add _ _ _ _ _ B (2*N) hb (valN_mul _ _ _ _ _ 2 N (valN_lit _ _ _ _) hn)),
+    hsp, Bool.false_eq_true, if_false]
+  simp
+
+theorem testBit_zero_of_bool (b : Bool) : Nat.testBit (if b then 1 else 0) 0 = b := by
+  cases b <;> rfl
+
+/-! ## the pins -/
+
+theorem majChain_binders : shMajChainReq.binders
+    = [("u", some (SExpr.pow (.lit 2) (.var "n"))), ("v", some (SExpr.pow (.lit 2) (.var "n")))] :=
+  rfl
+
+theorem majChain_assumes : shMajChainReq.assumes = shAdderReq.assumes := rfl
+
+theorem majChain_ensures : shMajChainReq.ensures
+    = some { ket := .w (Writer.tensor
+        (Writer.tensor
+          (Writer.ketE (SExpr.app "majWord" [.var "n", .var "u", .var "v", .lit 0])
+            (Band.strided Space.q (.var "base")
+              (SExpr.add (.var "base") (SExpr.mul (.lit 2) (.var "n"))) (.lit 2)))
+          (Writer.ketE (SExpr.app "xorN" [.var "n", .var "u", .var "v"])
+            (Band.strided Space.q (SExpr.add (.var "base") (.lit 1))
+              (SExpr.add (.var "base") (SExpr.mul (.lit 2) (.var "n"))) (.lit 2))))
+        (Writer.ketE (SExpr.app "carryAt" [.var "n", .var "u", .var "v", .lit 0])
+          (Band.one Space.q (SExpr.add (.var "base") (SExpr.mul (.lit 2) (.var "n")))))) } := rfl
+
+/-! ## THE ROW -/
+
+set_option maxHeartbeats 4000000 in
+theorem majChain_correct (F : Nat) (c : Ctx) (dim N B : Nat)
+    (hnc : c.lookupVar "n" = (N : ℂ)) (hbc : c.lookupVar "base" = (B : ℂ))
+    (hdim : B + 2*N + 1 ≤ dim) :
+    specTriple shMajChainReq shDefs (F + (2*N+1)) c dim
+      (gateCom dim (cuccaro_maj_chain N B)) := by
+  have hwt : Gate.WellTyped dim (cuccaro_maj_chain N B) :=
+    gate_wellTyped_mono
+      ((cuccaro_adder_correct_full N B 0 0 (Nat.two_pow_pos N) (Nat.two_pow_pos N)).1).1 (by omega)
+  refine specTriple_of_basis_relabel shMajChainReq shDefs (F + (2*N+1)) c dim _ _ _
+    (fun c' => Gate.applyNat (cuccaro_maj_chain N B)
+        (basisOf shDefs (F + (2*N+1)) c'
+          (Writer.tensor
+            (Writer.tensor (Writer.ketConst false (Band.one Space.q (.var "base")))
+              (Writer.ketE (.var "v")
+                (Band.strided Space.q (SExpr.add (.var "base") (.lit 1))
+                  (SExpr.add (.var "base") (SExpr.mul (.lit 2) (.var "n"))) (.lit 2))))
+            (Writer.ketE (.var "u")
+              (Band.strided Space.q (SExpr.add (.var "base") (.lit 2))
+                (SExpr.add (SExpr.add (.var "base") (SExpr.mul (.lit 2) (.var "n"))) (.lit 1))
+                (.lit 2)))) (fun _ => false)))
+    majChain_assumes majChain_ensures rfl rfl ?_
+  rw [majChain_binders]
+  intro ju hju jv hjv
+  set cc := (c.withVar "u" ((ju : Nat) : ℂ)).withVar "v" ((jv : Nat) : ℂ) with hcc
+  have hb : SExpr.evalF shDefs (F + (2*N+1)) cc (SExpr.var "base") = (B : ℂ) :=
+    valN_var _ _ _ _ _ (by rw [hcc]; simpa [Ctx.withVar, Ctx.lookupVar] using hbc)
+  have hn : SExpr.evalF shDefs (F + (2*N+1)) cc (SExpr.var "n") = (N : ℂ) :=
+    valN_var _ _ _ _ _ (by rw [hcc]; simpa [Ctx.withVar, Ctx.lookupVar] using hnc)
+  have hbA : ∀ f, SExpr.evalF shDefs f cc (SExpr.var "base") = (B : ℂ) :=
+    fun f => valN_var _ _ _ _ _ (by rw [hcc]; simpa [Ctx.withVar, Ctx.lookupVar] using hbc)
+  have hnA : ∀ f, SExpr.evalF shDefs f cc (SExpr.var "n") = (N : ℂ) :=
+    fun f => valN_var _ _ _ _ _ (by rw [hcc]; simpa [Ctx.withVar, Ctx.lookupVar] using hnc)
+  have hu : ∀ f, SExpr.evalF shDefs f cc (SExpr.var "u") = ((ju : Nat) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ (by rw [hcc]; simp [Ctx.withVar, Ctx.lookupVar])
+  have hv : ∀ f, SExpr.evalF shDefs f cc (SExpr.var "v") = ((jv : Nat) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ (by rw [hcc]; rfl)
+  have hpow : ∀ (d : Ctx), SExpr.evalF shDefs (F + (2*N+1)) d (SExpr.var "n") = (N : ℂ) →
+      toN (SExpr.evalF shDefs (F + (2*N+1)) d (SExpr.pow (.lit 2) (.var "n"))) = 2^N :=
+    fun d hd => valN_toN (valN_pow _ _ _ _ _ 2 N (valN_lit _ _ _ _) hd)
+  have hjuN : ju < 2^N := by
+    rw [hpow c (valN_var _ _ _ _ _ hnc)] at hju; exact hju
+  have hjvN : jv < 2^N := by
+    rw [hpow (c.withVar "u" ((ju : Nat) : ℂ))
+        (valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hnc))] at hjv
+    exact hjv
+  have hin := adder_basisOf shDefs (F + (2*N+1)) cc B N ju jv hb hn (hu _) (hv _) hjuN hjvN
+  set f0 := cuccaro_input_F B false ju jv with hf0
+  -- the three ensures VALUES
+  have hMW : toN (SExpr.evalF shDefs (F + (2*N+1)) cc
+      (SExpr.app "majWord" [.var "n", .var "u", .var "v", .lit 0])) = majWordN N ju jv 0 :=
+    valN_toN (sh_majWord_value ju jv 0 N F cc _ _ _ _ hnA (hu) (hv) (fun f => valN_lit _ _ _ _))
+  have hXN : toN (SExpr.evalF shDefs (F + (2*N+1)) cc
+      (SExpr.app "xorN" [.var "n", .var "u", .var "v"])) = xorNN N ju jv := by
+    refine valN_toN ?_
+    have e : F + (2*N+1) = (F + N) + (N+1) := by omega
+    rw [e]
+    exact sh_xorN_value ju jv N (F+N) cc _ _ _ hnA (hu) (hv)
+  have hCA : toN (SExpr.evalF shDefs (F + (2*N+1)) cc
+      (SExpr.app "carryAt" [.var "n", .var "u", .var "v", .lit 0])) = carryAtN N ju jv 0 :=
+    valN_toN (sh_carryAt_value ju jv 0 N F cc _ _ _ _ hnA (hu) (hv) (fun f => valN_lit _ _ _ _))
+  refine ⟨?_, ?_⟩
+  · intro p hp
+    simp only [writerCells, wires_carryband shDefs (F + (2*N+1)) cc B N hb hn,
+               wires_odd shDefs (F + (2*N+1)) cc B N hb hn,
+               wires_top shDefs (F + (2*N+1)) cc B N hb hn,
+               hMW, hXN, hCA, List.mem_append] at hp
+    simp only [hin]
+    rcases hp with (hp | hp) | hp
+    · -- the CARRY band (even wires) — `majWord`
+      simp only [List.mem_map] at hp
+      obtain ⟨q, hq, rfl⟩ := hp
+      obtain ⟨hlt, hqe⟩ := stride_zipIdx_mem B 2 N q hq
+      refine ⟨by simp only [hqe]; omega, ?_⟩
+      simp only [hqe, ← hf0]
+      rw [testBit_majWordN B ju jv N q.2 hlt,
+          cuccaro_maj_chain_at_carry_a N B f0 q.2 hlt, hf0, cuccaro_input_F_at_a]
+    · -- the `b` band (odd wires) — `xorN`
+      simp only [List.mem_map] at hp
+      obtain ⟨q, hq, rfl⟩ := hp
+      obtain ⟨hlt, hqe⟩ := stride_zipIdx_mem (B+1) 2 N q hq
+      refine ⟨by simp only [hqe]; omega, ?_⟩
+      simp only [hqe, ← hf0]
+      rw [testBit_xorNN ju jv N q.2 hlt,
+          show B + 1 + 2 * q.2 = B + 2 * q.2 + 1 by omega,
+          cuccaro_maj_chain_at_b_xor N B f0 q.2 hlt, hf0,
+          cuccaro_input_F_at_a, cuccaro_input_F_at_b]
+      exact Bool.xor_comm _ _
+    · -- the TOP wire — `carryAt`
+      simp only [List.zipIdx, List.map, List.mem_cons, List.not_mem_nil, or_false] at hp
+      subst hp
+      refine ⟨by omega, ?_⟩
+      simp only [← hf0]
+      rw [carryAtN_eq_cuccaro_carry B ju jv N, testBit_zero_of_bool,
+          cuccaro_maj_chain_at_top_carry N B f0]
+  · exact c_eval_gateCom _ hwt _
+
+/-- ★★★★★★ **THE TWO HALVES MEET** for `majChain`. -/
+theorem majChain_meets_its_spec (F : Nat) (c : Ctx) (dim N B : Nat)
+    (hnc : c.lookupVar "n" = (N : ℂ)) (hbc : c.lookupVar "base" = (B : ℂ))
+    (hdim : B + 2*N + 1 ≤ dim) (C : BaseCom dim)
+    (hC : (FormalRV.QParam.elabAt shGadgets [] 8 [("n", N), ("base", B)]
+            (Circ.call "majChain" [GExpr.var "n", GExpr.var "base"] MapExpr.idM)).toBaseCom
+              [] dim [("n", N), ("base", B)] 0 = some C) :
+    specTriple shMajChainReq shDefs (F + (2*N+1)) c dim C := by
+  rw [majChain_lower] at hC
+  cases hC
+  exact majChain_correct F c dim N B hnc hbc hdim
+
+
+/-- ⚠⚠ ANTI-VACUITY: `B + 2*N + 1 ≤ dim` and `hC` discharged together at the smallest legal
+    setting (`n = 1`, `base = 0`, `dim = 3`), `hC` from the corpus's own lowering. -/
+theorem majChain_row_is_satisfiable (F : Nat) (c : Ctx)
+    (hnc : c.lookupVar "n" = ((1 : Nat) : ℂ)) (hbc : c.lookupVar "base" = ((0 : Nat) : ℂ)) :
+    specTriple shMajChainReq shDefs (F + (2*1+1)) c 3 (gateCom 3 (cuccaro_maj_chain 1 0)) :=
+  majChain_meets_its_spec F c 3 1 0 hnc hbc (by omega) _ (majChain_lower 3 1 0)
+
 end FormalRV.QParamSpec.CorpusShor
