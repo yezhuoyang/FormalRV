@@ -1,38 +1,60 @@
 # NEXT SESSION — QParamPPM / QParamSpecPPM
 
-## ⚠⚠⚠ READ FIRST — THE PREVIOUS HANDOFF'S ★★★ PLAN RESTS ON A PREMISE THAT IS FALSE
+## ✅ THE DENOTATION IS BUILT — and the previous handoff's ★★★ plan is UNBLOCKED
 
-The last handoff opened with "proving a `.qppm` spec is not a from-scratch proof — it is a
-TRANSPORT", and proposed
+An earlier draft of this file said `qppmSpecHolds` could not be written because there is no
+denotation for `PPMSymN`, and called it a missing object and a project. **That was wrong.**
+`.qppm` is still at the LOGICAL level, so it wants the semantics `.prog` already has, and the two
+rails are the same interpreter over different leaves. It is a structural induction.
+
+**`FormalRV/QParamPPM/Denote.lean`** (`b51ba4b6`), axiom-clean:
 
 ```
-theorem qppm_spec_of_prog_spec (g : Gadget) (h : progSpecHolds g) : qppmSpecHolds (compile g)
+PPMSymN.denote      -- the bit-value column, mirroring `Circ.denote` arm for arm
+toPPMSymN_denote    -- toPPMSymN c = some p → p.denote s = s.ofCirc (c.denote (s.q, s.c))
 ```
-> "Every one of the ~217 units then discharges by `exact qppm_spec_of_prog_spec _ (by prog_pin)`."
 
-**`qppmSpecHolds` cannot be written today.** Measured 2026-08-23:
+No side condition and no error term. Four registers, every one forced by the syntax: `q` (program
+qubits), `anc` (injection sites, which `@ shift` does NOT move), `c` (the source program's records
+— **this IS `Circ.denote`'s classical register**) and `m` (PPM outcomes). The theorem says the
+compiled program agrees on `q` and `c` and touches **neither `anc` nor `m`**.
 
-* **There is NO denotation for `PPMSymN`.** `grep` for a semantics/channel/`c_eval` on `PPMSymN`
-  returns nothing. `FormalRV/PPM/Semantics.lean` is a real tree, but everything in it is about
-  GROUND objects — `PPMProg`, `PPMProgram`, `StabilizerState`.
-* The one arrow that looks like the target, `CircuitToPPMSemanticBridge`, is at the
-  `Gate`/`PPMProgram` level, covers only the **ICX fragment** (`I`/`CX`/`CCX`), and carries its
-  converse as an explicit unproved hypothesis `PPMReflectsGateRel` — its own docstring says
-  *"discharging it for `cxMacroPPMSemanticsModel n` is a future tick."*
-* The `.qppm` corpus is not in that fragment. It is frames, T-injection, `ppmrot`, loops and calls.
+★★ **THE FEED-FORWARD DIVERGENCE DOES NOT APPLY.** `TwoSemanticsBridge` proves `dSem`/`denote`
+diverge at a genuine feed-forward `cif`, and the earlier draft quoted that as a blocker. It is
+about `Circ.toBaseCom`, which DISCARDS the slot index and reads a data WIRE — that memory says so
+itself. Give the rail a real classical register and the divergence is gone: `.measure → .meas` and
+`.cif → .cond` go straight through.
 
-⇒ **The transport is blocked on a MISSING OBJECT, not on effort.** Naming it precisely: a
-denotation for `PPMSymN` that agrees with `Circ`'s on the compiled fragment. That is a project,
-not a lemma.
+Anti-vacuity, both directions: `toPPMSymN_denote_is_satisfiable` (a measure+cif circuit compiles,
+the record is written, the feed-forward FIRES, `anc`/`m` stay clear); `demoNoRecord_does_not_fire`
+(CONTROL — drop the `measure` and wire 1 is NOT flipped, so `cond` is load-bearing and `denote` is
+not constant); `toPPMSymN_refuses_prim` / `_ctrl_nonRz`.
 
-**And `[[g25-two-semantics-first-arrow]]` predicts where it will hurt.** The analogous arrow one
-layer down (`dSem` vs `Circ.denote`) is proved to AGREE on the whole arithmetic/release vocabulary
-and to **DIVERGE at genuine feed-forward `cif`**, with an exhibited witness — so a general
-agreement theorem is FALSE and any bridge must carry a side condition. `injectT` emits
-`when m[k]: frame …` at every single T-injection, so the compiled corpus is saturated with exactly
-the construct that diverges. Do not start the induction before reading that memory.
+⚠⚠ **AGREEMENT IS NOT FAITHFULNESS.** The theorem is unconditional *because* both rails erase `H`,
+`Rz` and `ctrl (Rz)` in the same places. `basisDefinedN` names the faithful fragment and REFUSES
+every erased constructor — unlike `Circ.basisDefined`, which accepts `Rz`.
+
+### ⚠⚠⚠ THE REAL LIMIT: `compileGates` ERASES THE VALUE COLUMN
+
+Exhibited, not argued — `compileGates_erases_the_value_column`: a `CX` flips wire 1; its compiled
+form does not. A CNOT really IS three `π/4` rotations (`cxRotsSym`, mirroring the verified
+`GateDictionary`), but **no bit-value column can see an individual `π/4`** — the same reason
+`denote` erases `H`. The composite is basis-preserving; the pieces are not.
+
+⇒ the theorem reaches `toPPMSymN`'s output, **not the artifact on disk**, which is written after
+`compileGates.synthesise.injectT`. **Closing the `.qppm` semantic column needs an explicit CHOICE,
+and it is a design call for the owner:**
+
+  **(a)** attach the semantic column BEFORE `compileGates` — let the `.qppm` keep `gate` lines and
+  treat the rotation expansion as a later, resource-only pass; or
+
+  **(b)** give `PPMSymN` a stabilizer / Pauli-frame semantics, in which a `π/4` rotation IS
+  meaningful, and prove `compileGates` sound against THAT.
+
+Option (a) changes what the artifact contains; (b) is a second semantics. Neither is free.
 
 ---
+
 
 ## ✅ WHAT THIS SESSION CLOSED (all three gates green, all with negative controls)
 
@@ -173,9 +195,9 @@ like the cause.
    precisely and proves there is no third option.
 3. **The 89 unspecified units.** They are a `.prog`-lane job, not a PPM one. `30_MeasAdder`,
    `40_Lookup` and all of `ex_` state no `assumes`/`ensures` at all.
-4. **Only then the transport**, and start by building a `PPMSymN` denotation — reading
-   `[[g25-two-semantics-first-arrow]]` first, because the feed-forward `cif` divergence is proved
-   and will decide the shape of the side condition.
+4. **The semantic column: pick (a) or (b) above.** The denotation and the `toPPMSymN` arrow are
+   DONE; what is open is that the artifact on disk sits past `compileGates`, which the value column
+   cannot see. That is a design decision, not a proof effort.
 5. Quantum control (old defect 5) still blocks `50_Shor` and `ex_Shor`, one site each,
    `ctrl a (embed off (call …))`. Unchanged.
 6. `magicCount`'s `call` arm still returns 0 (old defect 6). `PPMCounts.countsWith` supersedes it.
