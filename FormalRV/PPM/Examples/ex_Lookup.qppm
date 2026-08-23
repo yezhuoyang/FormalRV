@@ -95,14 +95,11 @@ program[q: ctrl+1, c: ctrl+1+(2^(d)-1)]:
   unaryQROMCoh(d, W, addrBase, ancBase, posBase, posStride, ctrl, 0, 0, 0) @ id()
 
 spec unaryQROMCoh:
-  ensures    unspecified  within ‖·‖ ≤ 21·epsT
-  resource   { meas: 45, frame: 20+(39+W·3+(3+(39+W·3+16)))+W·3, magicT: 21 }
+  resource   { meas: 45, frame: 20+(39+W·3+(3+(39+W·3+16)))+W·3, magicT: 21, synthEps: 0 }
 
 spec unaryQROMSegCoh:
-  ensures    unspecified  within ‖·‖ ≤ 49·epsT
-  resource   { meas: 105, frame: 20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3, magicT: 49 }
+  resource   { meas: 105, frame: 20+(20+(39+W·3+(3+(39+W·3+16)))+W·3+(3+(20+(39+W·3+(3+(39+W·3+16)))+W·3+16)))+W·3, magicT: 49, synthEps: 0 }
 
 spec program:
   requires  1 ≤ d ∧ 1 ≤ W ∧ 1 ≤ posStride ∧ addrBase + d ≤ ancBase ∧ ancBase + d ≤ posBase ∧ posBase + posStride*W ≤ ctrl ∧ ctrl + 2^d ≤ dim ∧ ∀ k < 2^d . T[k] < 2^W
-  ensures    unspecified  within ‖·‖ ≤ 7·epsT
-  resource   { meas: 15, frame: 1+(39+W·3), magicT: 7, bound: lower-bound }
+  resource   { meas: 15, frame: 1+(39+W·3), magicT: 7, synthEps: 0, bound: lower-bound }

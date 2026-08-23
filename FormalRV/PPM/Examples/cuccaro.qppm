@@ -274,42 +274,42 @@ spec ccMAJ:
   requires   a ≠ b  ∧  a ≠ cw  ∧  b ≠ cw
   ∧  a < dim  ∧  b < dim  ∧  cw < dim
   assumes    {{ |u⟩_q[a] ⊗ |v⟩_q[b] ⊗ |w⟩_q[cw] }}
-  ensures    {{ |u ⊕ w⟩_q[a] ⊗ |v ⊕ w⟩_q[b] ⊗ |maj3(u, v, w)⟩_q[cw] }}  within ‖·‖ ≤ 7·epsT
+  ensures    {{ |u ⊕ w⟩_q[a] ⊗ |v ⊕ w⟩_q[b] ⊗ |maj3(u, v, w)⟩_q[cw] }}
   outcomes   none
-  resource   { meas: 14, frame: 26, magicT: 7 }
+  resource   { meas: 14, frame: 26, magicT: 7, synthEps: 0 }
 
 spec ccUMA:
   ∀ u < 2 . ∀ v < 2 . ∀ w < 2 .
   requires   a ≠ b  ∧  a ≠ cw  ∧  b ≠ cw
   ∧  a < dim  ∧  b < dim  ∧  cw < dim
   assumes    {{ |u⟩_q[a] ⊗ |v⟩_q[b] ⊗ |w⟩_q[cw] }}
-  ensures    {{ |u ⊕ (w ⊕ (u * v))⟩_q[a]  within ‖·‖ ≤ 7·epsT
+  ensures    {{ |u ⊕ (w ⊕ (u * v))⟩_q[a]
   ⊗ |v ⊕ (u ⊕ (w ⊕ (u * v)))⟩_q[b]
   ⊗ |w ⊕ (u * v)⟩_q[cw] }}
   outcomes   none
-  resource   { meas: 14, frame: 26, magicT: 7 }
+  resource   { meas: 14, frame: 26, magicT: 7, synthEps: 0 }
 
 spec ccMAJinv:
   ∀ u < 2 . ∀ v < 2 . ∀ w < 2 .
   requires   a ≠ b  ∧  a ≠ cw  ∧  b ≠ cw
   ∧  a < dim  ∧  b < dim  ∧  cw < dim
   assumes    {{ |u⟩_q[a] ⊗ |v⟩_q[b] ⊗ |w⟩_q[cw] }}
-  ensures    {{ |u ⊕ (w ⊕ (u * v))⟩_q[a]  within ‖·‖ ≤ 7·epsT
+  ensures    {{ |u ⊕ (w ⊕ (u * v))⟩_q[a]
   ⊗ |v ⊕ (w ⊕ (u * v))⟩_q[b]
   ⊗ |w ⊕ (u * v)⟩_q[cw] }}
   outcomes   none
-  resource   { meas: 14, frame: 26, magicT: 7 }
+  resource   { meas: 14, frame: 26, magicT: 7, synthEps: 0 }
 
 spec ccMajChain:
   ∀ u < 2^n . ∀ v < 2^n .
   requires   0 < n  ∧  base + (2 * n) + 1 ≤ dim
   assumes    {{ |0⟩_q[base] ⊗ |v⟩_q[base+1, base + (2 * n) : 2)
   ⊗ |u⟩_q[base+2, base + (2 * n) + 1 : 2) }}
-  ensures    {{ |majWord(n, u, v, 0)⟩_q[base, base + (2 * n) : 2)  within ‖·‖ ≤ (n·7)·epsT
+  ensures    {{ |majWord(n, u, v, 0)⟩_q[base, base + (2 * n) : 2)
   ⊗ |xorN(n, u, v)⟩_q[base+1, base + (2 * n) : 2)
   ⊗ |carryAt(n, u, v, 0)⟩_q[base + (2 * n)] }}
   outcomes   none
-  resource   { meas: n·14, frame: n·26, magicT: n·7 }
+  resource   { meas: n·14, frame: n·26, magicT: n·7, synthEps: 0 }
 
 spec ccUmaChainRev:
   ∀ u < 2^n . ∀ v < 2^n .
@@ -317,10 +317,10 @@ spec ccUmaChainRev:
   assumes    {{ |majWord(n, u, v, 0)⟩_q[base, base + (2 * n) : 2)
   ⊗ |xorN(n, u, v)⟩_q[base+1, base + (2 * n) : 2)
   ⊗ |carryAt(n, u, v, 0)⟩_q[base + (2 * n)] }}
-  ensures    {{ |0⟩_q[base] ⊗ |(u + v) % 2^n⟩_q[base+1, base + (2 * n) : 2)  within ‖·‖ ≤ (n·7)·epsT
+  ensures    {{ |0⟩_q[base] ⊗ |(u + v) % 2^n⟩_q[base+1, base + (2 * n) : 2)
   ⊗ |u⟩_q[base+2, base + (2 * n) + 1 : 2) }}
   outcomes   none
-  resource   { meas: n·14, frame: n·26, magicT: n·7 }
+  resource   { meas: n·14, frame: n·26, magicT: n·7, synthEps: 0 }
 
 spec ccMajChainInv:
   ∀ u < 2^n . ∀ v < 2^n .
@@ -328,20 +328,20 @@ spec ccMajChainInv:
   assumes    {{ |majWord(n, u, v, 0)⟩_q[base, base + (2 * n) : 2)
   ⊗ |xorN(n, u, v)⟩_q[base+1, base + (2 * n) : 2)
   ⊗ |carryAt(n, u, v, 0)⟩_q[base + (2 * n)] }}
-  ensures    {{ |0⟩_q[base] ⊗ |v⟩_q[base+1, base + (2 * n) : 2)  within ‖·‖ ≤ (n·7)·epsT
+  ensures    {{ |0⟩_q[base] ⊗ |v⟩_q[base+1, base + (2 * n) : 2)
   ⊗ |u⟩_q[base+2, base + (2 * n) + 1 : 2) }}
   outcomes   none
-  resource   { meas: n·14, frame: n·26, magicT: n·7 }
+  resource   { meas: n·14, frame: n·26, magicT: n·7, synthEps: 0 }
 
 spec ccAdder:
   ∀ u < 2^n . ∀ v < 2^n .
   requires   0 < n  ∧  base + (2 * n) + 1 ≤ dim
   assumes    {{ |0⟩_q[base] ⊗ |v⟩_q[base+1, base + (2 * n) : 2)
   ⊗ |u⟩_q[base+2, base + (2 * n) + 1 : 2) }}
-  ensures    {{ |0⟩_q[base] ⊗ |(u + v) % 2^n⟩_q[base+1, base + (2 * n) : 2)  within ‖·‖ ≤ (n·7+n·7)·epsT
+  ensures    {{ |0⟩_q[base] ⊗ |(u + v) % 2^n⟩_q[base+1, base + (2 * n) : 2)
   ⊗ |u⟩_q[base+2, base + (2 * n) + 1 : 2) }}
   outcomes   none
-  resource   { meas: n·14+n·14, frame: n·26+n·26, magicT: n·7+n·7 }
+  resource   { meas: n·14+n·14, frame: n·26+n·26, magicT: n·7+n·7, synthEps: 0 }
 
 spec ccPrepareConstRead:
   ∀ u < 2^bits .
@@ -349,38 +349,38 @@ spec ccPrepareConstRead:
   assumes    {{ |u⟩_q[base+2, base + (2 * bits) + 1 : 2) }}
   ensures    {{ |xorN(bits, u, cst)⟩_q[base+2, base + (2 * bits) + 1 : 2) }}
   outcomes   none
-  resource   { meas: 0, frame: bits, magicT: 0 }
+  resource   { meas: 0, frame: bits, magicT: 0, synthEps: 0 }
 
 spec ccAddConst:
   ∀ x < 2^bits .
   requires   0 < bits  ∧  cst < 2^bits  ∧  base + (2 * bits) + 1 ≤ dim
   assumes    {{ |0⟩_q[base] ⊗ |x⟩_q[base+1, base + (2 * bits) : 2)
   ⊗ |0⟩_q[base+2, base + (2 * bits) + 1 : 2) }}
-  ensures    {{ |0⟩_q[base] ⊗ |(x + cst) % 2^bits⟩_q[base+1, base + (2 * bits) : 2)  within ‖·‖ ≤ (bits·7+bits·7)·epsT
+  ensures    {{ |0⟩_q[base] ⊗ |(x + cst) % 2^bits⟩_q[base+1, base + (2 * bits) : 2)
   ⊗ |0⟩_q[base+2, base + (2 * bits) + 1 : 2) }}
   outcomes   none
-  resource   { meas: bits·14+bits·14, frame: bits+(bits·26+bits·26+bits), magicT: bits·7+bits·7 }
+  resource   { meas: bits·14+bits·14, frame: bits+(bits·26+bits·26+bits), magicT: bits·7+bits·7, synthEps: 0 }
 
 spec ccSubConst:
   ∀ x < 2^bits .
   requires   0 < bits  ∧  1 ≤ N  ∧  N ≤ 2^bits  ∧  base + (2 * bits) + 1 ≤ dim
   assumes    {{ |0⟩_q[base] ⊗ |x⟩_q[base+1, base + (2 * bits) : 2)
   ⊗ |0⟩_q[base+2, base + (2 * bits) + 1 : 2) }}
-  ensures    {{ |0⟩_q[base] ⊗ |(x + (2^bits - N)) % 2^bits⟩_q[base+1, base + (2 * bits) : 2)  within ‖·‖ ≤ (bits·7+bits·7)·epsT
+  ensures    {{ |0⟩_q[base] ⊗ |(x + (2^bits - N)) % 2^bits⟩_q[base+1, base + (2 * bits) : 2)
   ⊗ |0⟩_q[base+2, base + (2 * bits) + 1 : 2) }}
   outcomes   none
-  resource   { meas: bits·14+bits·14, frame: bits+(bits·26+bits·26+bits), magicT: bits·7+bits·7 }
+  resource   { meas: bits·14+bits·14, frame: bits+(bits·26+bits·26+bits), magicT: bits·7+bits·7, synthEps: 0 }
 
 spec ccCompareConstForward:
   ∀ x < 2^bits .
   requires   0 < bits  ∧  0 < N  ∧  N ≤ 2^bits  ∧  base + (2 * bits) + 1 ≤ dim
   assumes    {{ |0⟩_q[base] ⊗ |x⟩_q[base+1, base + (2 * bits) : 2)
   ⊗ |0⟩_q[base+2, base + (2 * bits) + 1 : 2) }}
-  ensures    {{ |majWord(bits, 2^bits - N, x, 0)⟩_q[base, base + (2 * bits) : 2)  within ‖·‖ ≤ (bits·7)·epsT
+  ensures    {{ |majWord(bits, 2^bits - N, x, 0)⟩_q[base, base + (2 * bits) : 2)
   ⊗ |xorN(bits, 2^bits - N, x)⟩_q[base+1, base + (2 * bits) : 2)
   ⊗ |cmpGE(x, N)⟩_q[base + (2 * bits)] }}
   outcomes   none
-  resource   { meas: bits·14, frame: bits+bits·26, magicT: bits·7 }
+  resource   { meas: bits·14, frame: bits+bits·26, magicT: bits·7, synthEps: 0 }
 
 spec ccSubConstReverseOnly:
   ∀ x < 2^bits .
@@ -388,10 +388,10 @@ spec ccSubConstReverseOnly:
   assumes    {{ |majWord(bits, 2^bits - N, x, 0)⟩_q[base, base + (2 * bits) : 2)
   ⊗ |xorN(bits, 2^bits - N, x)⟩_q[base+1, base + (2 * bits) : 2)
   ⊗ |carryAt(bits, 2^bits - N, x, 0)⟩_q[base + (2 * bits)] }}
-  ensures    {{ |0⟩_q[base] ⊗ |(x + (2^bits - N)) % 2^bits⟩_q[base+1, base + (2 * bits) : 2)  within ‖·‖ ≤ (bits·7)·epsT
+  ensures    {{ |0⟩_q[base] ⊗ |(x + (2^bits - N)) % 2^bits⟩_q[base+1, base + (2 * bits) : 2)
   ⊗ |0⟩_q[base+2, base + (2 * bits) + 1 : 2) }}
   outcomes   none
-  resource   { meas: bits·14, frame: bits·26+bits, magicT: bits·7 }
+  resource   { meas: bits·14, frame: bits·26+bits, magicT: bits·7, synthEps: 0 }
 
 spec ccCompareConst:
   ∀ x < 2^bits . ∀ f < 2 .
@@ -401,11 +401,11 @@ spec ccCompareConst:
   ∧  (∀ i < bits . flag ≠ base + (2 * i) + 2)
   assumes    {{ |0⟩_q[base] ⊗ |x⟩_q[base+1, base + (2 * bits) : 2)
   ⊗ |0⟩_q[base+2, base + (2 * bits) + 1 : 2) ⊗ |f⟩_q[flag] }}
-  ensures    {{ |0⟩_q[base] ⊗ |x⟩_q[base+1, base + (2 * bits) : 2)  within ‖·‖ ≤ (bits·7+bits·7)·epsT
+  ensures    {{ |0⟩_q[base] ⊗ |x⟩_q[base+1, base + (2 * bits) : 2)
   ⊗ |0⟩_q[base+2, base + (2 * bits) + 1 : 2)
   ⊗ |f ⊕ cmpGE(x, N)⟩_q[flag] }}
   outcomes   none
-  resource   { meas: bits·14+bits·14, frame: bits+bits·26+(3+(bits·26+bits)), magicT: bits·7+bits·7 }
+  resource   { meas: bits·14+bits·14, frame: bits+bits·26+(3+(bits·26+bits)), magicT: bits·7+bits·7, synthEps: 0 }
 
 spec ccPrepareMaskedConstRead:
   ∀ u < 2^bits . ∀ d < 2 .
@@ -414,7 +414,7 @@ spec ccPrepareMaskedConstRead:
   assumes    {{ |u⟩_q[base+2, base + (2 * bits) + 1 : 2) ⊗ |d⟩_q[ctl] }}
   ensures    {{ |xorN(bits, u, d * cst)⟩_q[base+2, base + (2 * bits) + 1 : 2) ⊗ |d⟩_q[ctl] }}
   outcomes   none
-  resource   { meas: 0, frame: bits·3, magicT: 0 }
+  resource   { meas: 0, frame: bits·3, magicT: 0, synthEps: 0 }
 
 spec ccCondAdd:
   ∀ x < 2^bits . ∀ d < 2 .
@@ -422,10 +422,10 @@ spec ccCondAdd:
   ∧  (∀ i < bits . ctl ≠ base + (2 * i) + 2)
   assumes    {{ |0⟩_q[base] ⊗ |x⟩_q[base+1, base + (2 * bits) : 2)
   ⊗ |0⟩_q[base+2, base + (2 * bits) + 1 : 2) ⊗ |d⟩_q[ctl] }}
-  ensures    {{ |0⟩_q[base] ⊗ |(x + (d * cst)) % 2^bits⟩_q[base+1, base + (2 * bits) : 2)  within ‖·‖ ≤ (bits·7+bits·7)·epsT
+  ensures    {{ |0⟩_q[base] ⊗ |(x + (d * cst)) % 2^bits⟩_q[base+1, base + (2 * bits) : 2)
   ⊗ |0⟩_q[base+2, base + (2 * bits) + 1 : 2) ⊗ |d⟩_q[ctl] }}
   outcomes   none
-  resource   { meas: bits·14+bits·14, frame: bits·3+(bits·26+bits·26+bits·3), magicT: bits·7+bits·7 }
+  resource   { meas: bits·14+bits·14, frame: bits·3+(bits·26+bits·26+bits·3), magicT: bits·7+bits·7, synthEps: 0 }
 
 spec ccCondSub:
   ∀ x < 2^bits . ∀ d < 2 .
@@ -434,11 +434,11 @@ spec ccCondSub:
   ∧  (∀ i < bits . ctl ≠ base + (2 * i) + 2)
   assumes    {{ |0⟩_q[base] ⊗ |x⟩_q[base+1, base + (2 * bits) : 2)
   ⊗ |0⟩_q[base+2, base + (2 * bits) + 1 : 2) ⊗ |d⟩_q[ctl] }}
-  ensures    {{ |0⟩_q[base]  within ‖·‖ ≤ (bits·7+bits·7)·epsT
+  ensures    {{ |0⟩_q[base]
   ⊗ |(x + (d * (2^bits - N))) % 2^bits⟩_q[base+1, base + (2 * bits) : 2)
   ⊗ |0⟩_q[base+2, base + (2 * bits) + 1 : 2) ⊗ |d⟩_q[ctl] }}
   outcomes   none
-  resource   { meas: bits·14+bits·14, frame: bits·3+(bits·26+bits·26+bits·3), magicT: bits·7+bits·7 }
+  resource   { meas: bits·14+bits·14, frame: bits·3+(bits·26+bits·26+bits·3), magicT: bits·7+bits·7, synthEps: 0 }
 
 spec ccCtrlCompareConst:
   ∀ x < 2^bits . ∀ d < 2 . ∀ f < 2 .
@@ -450,15 +450,14 @@ spec ccCtrlCompareConst:
   assumes    {{ |0⟩_q[base] ⊗ |x⟩_q[base+1, base + (2 * bits) : 2)
   ⊗ |0⟩_q[base+2, base + (2 * bits) + 1 : 2)
   ⊗ |d⟩_q[ctl] ⊗ |f⟩_q[flag] }}
-  ensures    {{ |0⟩_q[base] ⊗ |x⟩_q[base+1, base + (2 * bits) : 2)  within ‖·‖ ≤ (bits·7+bits·7)·epsT
+  ensures    {{ |0⟩_q[base] ⊗ |x⟩_q[base+1, base + (2 * bits) : 2)
   ⊗ |0⟩_q[base+2, base + (2 * bits) + 1 : 2)
   ⊗ |d⟩_q[ctl] ⊗ |f ⊕ (d * cmpGE(x, cst))⟩_q[flag] }}
   outcomes   none
-  resource   { meas: bits·14+bits·14, frame: bits·3+(bits·26+(3+(bits·26+bits·3))), magicT: bits·7+bits·7 }
+  resource   { meas: bits·14+bits·14, frame: bits·3+(bits·26+(3+(bits·26+bits·3))), magicT: bits·7+bits·7, synthEps: 0 }
 
 spec ccCtrlModAddConst:
-  ensures    unspecified  within ‖·‖ ≤ (bits·7+bits·7+(bits·7+bits·7+(bits·7+bits·7+(bits·7+bits·7))))·epsT
-  resource   { meas: bits·14+bits·14+(bits·14+bits·14+(bits·14+bits·14+(bits·14+bits·14))), frame: bits·3+(bits·26+bits·26+bits·3)+(bits+bits·26+(3+(bits·26+bits))+(bits·3+(bits·26+bits·26+bits·3)+(bits·3+(bits·26+(3+(bits·26+bits·3)))+3))), magicT: bits·7+bits·7+(bits·7+bits·7+(bits·7+bits·7+(bits·7+bits·7))) }
+  resource   { meas: bits·14+bits·14+(bits·14+bits·14+(bits·14+bits·14+(bits·14+bits·14))), frame: bits·3+(bits·26+bits·26+bits·3)+(bits+bits·26+(3+(bits·26+bits))+(bits·3+(bits·26+bits·26+bits·3)+(bits·3+(bits·26+(3+(bits·26+bits·3)))+3))), magicT: bits·7+bits·7+(bits·7+bits·7+(bits·7+bits·7+(bits·7+bits·7))), synthEps: 0 }
 
 spec program:
-  resource   { meas: 0, frame: 0, magicT: 0, bound: library-no-entry-point }
+  resource   { meas: 0, frame: 0, magicT: 0, synthEps: 0, bound: library-no-entry-point }

@@ -160,17 +160,13 @@ program[q: rec+n, c: rec+n+n]:
       frame X q[i]
 
 spec groverOracle:
-  ensures    unspecified  within ‖·‖ ≤ (7+(n-2-1)·7)·epsT
-  resource   { meas: 14+(n-2-1)·14, frame: n+(20+(n-2-1)·20+3+3+n), magicT: 7+(n-2-1)·7 }
+  resource   { meas: 14+(n-2-1)·14, frame: n+(20+(n-2-1)·20+3+3+n), magicT: 7+(n-2-1)·7, synthEps: 0 }
 
 spec mcz:
-  ensures    unspecified  within ‖·‖ ≤ (7+(n-2-1)·7)·epsT
-  resource   { meas: 14+(n-2-1)·14, frame: 20+(n-2-1)·20+3+3, magicT: 7+(n-2-1)·7 }
+  resource   { meas: 14+(n-2-1)·14, frame: 20+(n-2-1)·20+3+3, magicT: 7+(n-2-1)·7, synthEps: 0 }
 
 spec andChain:
-  ensures    unspecified  within ‖·‖ ≤ (7+(n-2-1)·7)·epsT
-  resource   { meas: 14+(n-2-1)·14, frame: 20+(n-2-1)·20, magicT: 7+(n-2-1)·7 }
+  resource   { meas: 14+(n-2-1)·14, frame: 20+(n-2-1)·20, magicT: 7+(n-2-1)·7, synthEps: 0 }
 
 spec program:
-  ensures    unspecified  within ‖·‖ ≤ (k·(7+(n-2-1)·7+(7+(n-2-1)·7)))·epsT
-  resource   { meas: k·(14+(n-2-1)·14+(14+(n-2-1)·14))+n, frame: n·3+(k·(n+(20+(n-2-1)·20+3+3+n)+(n·3+(n+(20+(n-2-1)·20+3+3+(n+n·3)))))+n), magicT: k·(7+(n-2-1)·7+(7+(n-2-1)·7)), bound: exact }
+  resource   { meas: k·(14+(n-2-1)·14+(14+(n-2-1)·14))+n, frame: n·3+(k·(n+(20+(n-2-1)·20+3+3+n)+(n·3+(n+(20+(n-2-1)·20+3+3+(n+n·3)))))+n), magicT: k·(7+(n-2-1)·7+(7+(n-2-1)·7)), synthEps: 0, bound: exact }

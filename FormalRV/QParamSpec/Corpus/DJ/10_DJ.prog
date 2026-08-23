@@ -1,4 +1,4 @@
-use 01_primer.prog
+use ../Primer/01_primer.prog
 
 params  n, a
 

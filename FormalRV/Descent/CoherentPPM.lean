@@ -712,20 +712,36 @@ structure PPMCounts where
   meas    : GExpr := .lit 0     -- joint Pauli measurements: the only PHYSICAL operation
   frame   : GExpr := .lit 0     -- frame updates, Pauli and Clifford: zero physical operations
   magicT  : GExpr := .lit 0     -- `|T⟩` states consumed
+  /-- ★★ **THE APPROXIMATION ERROR -- AND IT COMES FROM DECOMPOSITION, NOT FROM MAGIC.**
+
+  A distilled `|T⟩` is PERFECT here, so injecting one is EXACT: π/2, π/4 and π/8 all compile with
+  zero error, and a gadget full of Toffolis approximates nothing.  Charging error per magic state
+  was simply the wrong model.
+
+  The error enters where a rotation has NO exact Clifford+T form and must be synthesised into a
+  finite sequence -- `ExactSynthesisImpossible.QFTinv_not_exactly_cliffordT` is the theorem that
+  there is no such form.  That is the `ppmRot` case, and only it.
+
+  ⚠ `synthEps[e]` IS AN ARRAY PARAMETER, NOT A NUMBER THIS FILE CHOSE -- the same discipline
+  `tSynth[e]`/`synthAnc[e]`/`synthBits[e]` already follow.  A synthesis policy (Ross-Selinger at a
+  stated ε, an exact ladder, a truncation) decides it; inventing one here would be an error
+  estimate with no source. -/
+  synthEps : GExpr := .lit 0
   deriving Repr
 
 -- ⚠ `GExpr` has no `Inhabited`, so the record cannot derive one; `partial` needs it to build the
 --   recursor's default.  The zero count IS the natural inhabitant.
-instance : Inhabited PPMCounts := ⟨⟨.lit 0, .lit 0, .lit 0⟩⟩
+instance : Inhabited PPMCounts := ⟨⟨.lit 0, .lit 0, .lit 0, .lit 0⟩⟩
 
 def PPMCounts.add (a b : PPMCounts) : PPMCounts :=
-  ⟨.add a.meas b.meas, .add a.frame b.frame, .add a.magicT b.magicT⟩
+  ⟨.add a.meas b.meas, .add a.frame b.frame, .add a.magicT b.magicT,
+   .add a.synthEps b.synthEps⟩
 
 def PPMCounts.scale (k : GExpr) (a : PPMCounts) : PPMCounts :=
-  ⟨.mul k a.meas, .mul k a.frame, .mul k a.magicT⟩
+  ⟨.mul k a.meas, .mul k a.frame, .mul k a.magicT, .mul k a.synthEps⟩
 
 def PPMCounts.fold (a : PPMCounts) : PPMCounts :=
-  ⟨foldE a.meas, foldE a.frame, foldE a.magicT⟩
+  ⟨foldE a.meas, foldE a.frame, foldE a.magicT, foldE a.synthEps⟩
 
 /-- ⚠⚠ **A MEMO TABLE, NOT A RE-EXPANSION.**  Counting a call by walking the callee AGAIN at every
 call site is exponential in the call graph: `20_Grover` with fuel 24 did not finish in ten minutes.
@@ -738,12 +754,13 @@ abbrev CountMemo := List (String × (List String × PPMCounts))
 ⚠ A CALL THE MEMO CANNOT ANSWER SCORES ZERO -- a forward reference, or a gadget that CALLS
 ITSELF.  That is a genuine hole and `countsGap` reports it; it is not silently a number. -/
 def PPMSymN.countsWith (memo : CountMemo) : PPMSymN → PPMCounts
-  | .meas _ _           => ⟨.lit 1, .lit 0, .lit 0⟩
-  | .measP _ _          => ⟨.lit 1, .lit 0, .lit 0⟩
-  | .frameP _           => ⟨.lit 0, .lit 1, .lit 0⟩
-  | .frameC _           => ⟨.lit 0, .lit 1, .lit 0⟩
-  | .prepMagic _ _      => ⟨.lit 0, .lit 0, .lit 1⟩
-  | .ppmRot _ _ m _ _ _ _ => ⟨.lit 0, .lit 0, m⟩
+  | .meas _ _           => ⟨.lit 1, .lit 0, .lit 0, .lit 0⟩
+  | .measP _ _          => ⟨.lit 1, .lit 0, .lit 0, .lit 0⟩
+  | .frameP _           => ⟨.lit 0, .lit 1, .lit 0, .lit 0⟩
+  | .frameC _           => ⟨.lit 0, .lit 1, .lit 0, .lit 0⟩
+  | .prepMagic _ _      => ⟨.lit 0, .lit 0, .lit 1, .lit 0⟩
+  -- ★ THE ONLY SOURCE OF APPROXIMATION ERROR IN THE LAYER.
+  | .ppmRot _ e m _ _ _ _ => ⟨.lit 0, .lit 0, m, .idx "synthEps" e⟩
   -- ⚠ A ROTATION IS NOT COUNTED: after `injectT` there are none, and the emitter refuses a file
   --   that still has one.  Pricing it would give the illegal instruction a cost.
   | .app a b            => (a.countsWith memo).add (b.countsWith memo)
@@ -757,14 +774,14 @@ def PPMSymN.countsWith (memo : CountMemo) : PPMSymN → PPMCounts
   | .forRangeDown _ hi b => PPMCounts.scale hi (b.countsWith memo)
   | .call nm as _ =>
       match memo.find? (fun e => e.1 == nm) with
-      | none => ⟨.lit 0, .lit 0, .lit 0⟩
+      | none => ⟨.lit 0, .lit 0, .lit 0, .lit 0⟩
       | some (_, (ps, c)) =>
           let σ := ps.zip as
-          ⟨c.meas.subst σ, c.frame.subst σ, c.magicT.subst σ⟩
+          ⟨c.meas.subst σ, c.frame.subst σ, c.magicT.subst σ, c.synthEps.subst σ⟩
   -- ⚠ `nop`, `gate` and `rot` score ZERO and are written out rather than caught by a wildcard:
   --   a `gate` means `compileGates` did not run and a `rot` means `injectT` did not, and both are
   --   refused upstream.  A silent `_ => 0` would price a broken pipeline as a correct one.
-  | .nop | .gate _ | .rot _ => ⟨.lit 0, .lit 0, .lit 0⟩
+  | .nop | .gate _ | .rot _ => ⟨.lit 0, .lit 0, .lit 0, .lit 0⟩
 
 /-- One pass: each gadget counted against what this pass has produced so far, plus `seed`. -/
 def memoPass (gs : List PPMGadget) (seed : CountMemo) : CountMemo :=

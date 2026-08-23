@@ -78,14 +78,43 @@ def specBlocksOf (src : String) : List (String × List String) := Id.run do
   if let some u := cur then out := out ++ [(u, acc)]
   return out
 
+/-- ★ WHERE EACH PROGRAM LIVES.  The corpus is NOT one directory: the arithmetic libraries sit
+beside the code they belong to, and `Exercise/` is a separate lineage.
+
+⚠ THE CORPUS MOVED.  `FormalRV/QParamSpec/QParam/*.prog` became
+`FormalRV/QParamSpec/Corpus/<Subject>/*.prog`.  This emitter kept pointing at the old directory and
+wrote NOTHING — no error, just an empty run, because a missing source reads as empty text. -/
 def srcOf (nm : String) : String :=
   if nm == "cuccaro" || nm == "gidney" then s!"FormalRV/Arithmetic/Adder/{nm}.prog"
   else if nm == "modmult" then "FormalRV/Arithmetic/ModMult/modmult.prog"
   else if nm.startsWith "ex_" then s!"Exercise/programs/{nm.drop 3}.prog"
-  else s!"FormalRV/QParamSpec/QParam/{nm}.prog"
+  else
+    let subject :=
+      if nm == "01_primer" then "Primer"
+      else if nm == "10_DJ" then "DJ"
+      else if nm == "20_Grover" then "Grover"
+      else if nm == "30_MeasAdder" then "MeasAdder"
+      else if nm == "40_Lookup" then "Lookup"
+      else if nm == "50_Shor" then "Shor"
+      else if nm == "60_GE2021" then "GE2021"
+      else "Gidney2025"
+    s!"FormalRV/QParamSpec/Corpus/{subject}/{nm}.prog"
 
 def emit (nm : String) : IO Unit := do
-  let src ← SourceLoad.loadProg (srcOf nm)
+  -- ⚠⚠ A MISSING OR UNREADABLE SOURCE MUST REFUSE **THIS FILE**, NOT KILL THE RUN.
+  --   Two failures hid here at once.  When the corpus moved to `Corpus/<Subject>/`, `srcOf` still
+  --   pointed at the old directory and the emitter wrote NOTHING while reporting nothing — a
+  --   missing source read as empty text.  Then `10_DJ.prog`'s `use 01_primer.prog`, which the move
+  --   also broke, threw an UNCAUGHT exception that ended the whole run after the first file, so
+  --   thirteen files silently kept their stale contents.
+  --   Now: caught, named, and the remaining files still emit.
+  let src ← try SourceLoad.loadProg (srcOf nm) catch e => pure s!"\x00{e}"
+  if src.isEmpty then
+    IO.println s!"{nm}: ⚠ SOURCE UNREADABLE — {srcOf nm} is empty or absent"
+    return
+  if src.startsWith "\x00" then
+    IO.println s!"{nm}: ⚠ SOURCE REFUSED — {(src.drop 1).take 110}"
+    return
   match Exercise.Parser.parseFile src with
   | .error e => IO.println s!"{nm}: .prog REFUSED — {e.take 90}"
   | .ok pf =>
@@ -119,6 +148,7 @@ def emit (nm : String) : IO Unit := do
         [ ("meas",   c.meas.pretty)
         , ("frame",  c.frame.pretty)
         , ("magicT", c.magicT.pretty)
+        , ("synthEps", (foldE c.synthEps).pretty)
         , ("bound",  bound) ]
       -- ★★ ONE SPEC PER UNIT, WITH ITS SEMANTICS — not resource alone.
       --
@@ -150,44 +180,34 @@ def emit (nm : String) : IO Unit := do
         | .lit _ => s
         | .var _ => s
         | _      => "(" ++ s ++ ")"
-      -- ★★ **THE ERROR RIDES ON `ensures`, BECAUSE IT IS A PROPERTY OF THAT CLAUSE.**
-      --   A free-standing `within` line said nothing about WHAT was approximate.  The
-      --   postcondition is the thing that holds only approximately, so the bound belongs to it:
+      -- ★★ **THE ERROR RIDES ON `ensures`, AND IT COMES FROM DECOMPOSITION.**
       --
-      --       ensures  {{ … }}  within ‖·‖ ≤ (7+(n-2-1)·7)·epsT
+      -- ⚠⚠ IT IS NOT magicT·epsT.  A distilled |T> is PERFECT, so injecting one is EXACT and
+      --   π/2, π/4, π/8 all compile with zero error -- a gadget full of Toffolis approximates
+      --   NOTHING.  Charging error per magic state was the wrong model and made almost every
+      --   gadget look approximate when almost every gadget is exact.
       --
-      -- ★★ THE MEASURE IS THE REPO'S OWN, NOT A NEW ONE.  `‖·‖` is the L2 OPERATOR NORM
-      --   (`Matrix.Norms.L2Operator`) — the measure `FormalRV/Core/ApproxQFT.lean` and
-      --   `FormalRV/Descent/ApproxError.lean` already state every approximation result in:
+      -- ★ THE ERROR ENTERS WHERE A ROTATION HAS NO EXACT Clifford+T FORM and must be synthesised
+      --   into a finite sequence -- `ExactSynthesisImpossible.QFTinv_not_exactly_cliffordT` is the
+      --   theorem that no such form exists.  That is `ppmRot`, and only `ppmRot`.
       --
-      --     dropRotationError_le  : ‖e^{iθ} - 1‖ ≤ |θ|            the SMALL-ROTATION base case
-      --     prod_dist_le          : replacing gates inside a product changes it by at most the
-      --                             SUM of the individual changes
-      --     aqft_circuit_error_le : ‖Us.prod - Vs.prod‖ ≤ 2π/2^c  the assembled circuit bound
+      -- ★ THE MEASURE IS THE REPO'S OWN: `||.||` is the L2 operator norm
+      --   (`Matrix.Norms.L2Operator`), which is what `Core/ApproxQFT.lean` and
+      --   `Descent/ApproxError.lean` state every approximation result in --
+      --     dropRotationError_le  : ||e^{i0} - 1|| <= |0|     the per-rotation term
+      --     prod_dist_le          : errors inside a product ADD
+      --     aqft_circuit_error_le : the assembled circuit bound
+      --   which is exactly why the budget here is a SUM of per-instance `synthEps[e]`.
       --
-      --   The T-injection budget is the same chain with a different per-item term: one `epsT`
-      --   per distilled state consumed, summed by `prod_dist_le`.  That is why the figure is
-      --   `magicT·epsT` and not something this emitter chose.
-      --
-      -- ★ AN EXACT POSTCONDITION CARRIES NO SUFFIX.  `within ‖·‖ ≤ 0` is noise; a Clifford-only
-      --   gadget consumes no magic and its `ensures` holds exactly, which the ABSENCE says.
-      --
-      -- ⚠⚠ AND A GADGET WITH NO `ensures` MUST NOT INHERIT THE SILENCE.  If the bound rides on
-      --   `ensures` and no `ensures` line exists, a magic-consuming gadget gets NO annotation —
-      --   which under the rule above reads as EXACT.  `unaryQROMSegCoh` consumes 49 magic states
-      --   and its source spec states only `requires`, so it claimed exactness by omission.
-      --   An explicit `ensures unspecified` line says both facts: no postcondition, and a
-      --   non-zero budget that would apply to one.
+      -- ★ AN EXACT POSTCONDITION CARRIES NO SUFFIX, and now that is the COMMON case.
       let specLines (unitCounts : PPMCounts) (inherited : List String) : List String :=
-        let m := foldE unitCounts.magicT
-        if m.pretty == "0" then inherited
+        let e := foldE unitCounts.synthEps
+        if e.pretty == "0" then inherited
         else
-          let bnd := "  within ‖·‖ ≤ " ++ paren m ++ "·epsT"
+          let bnd := "  within ||.|| <= " ++ paren e
           if inherited.any (fun l => l.trim.startsWith "ensures") then
-            inherited.map (fun l =>
-              if l.trim.startsWith "ensures" then l ++ bnd else l)
-          else
-            inherited ++ ["  ensures    unspecified" ++ bnd]
+            inherited.map (fun l => if l.trim.startsWith "ensures" then l ++ bnd else l)
+          else inherited ++ ["  ensures    unspecified" ++ bnd]
       -- the source `.prog`'s own spec blocks, by unit, kept as text
       let srcSpecs := specBlocksOf src
       let file : QppmFile :=
@@ -202,7 +222,8 @@ def emit (nm : String) : IO Unit := do
                  specLines gc inh
                  ++ ["  resource   { meas: " ++ gc.meas.pretty
                        ++ ", frame: " ++ gc.frame.pretty
-                       ++ ", magicT: " ++ gc.magicT.pretty ++ " }"])))
+                       ++ ", magicT: " ++ gc.magicT.pretty
+                       ++ ", synthEps: " ++ (foldE gc.synthEps).pretty ++ " }"])))
             ++ [("program",
                  specLines c ((srcSpecs.find? (fun s => s.1 == pf.progName)).map Prod.snd
                                 |>.getD ((srcSpecs.find? (fun s => s.1 == "program")).map Prod.snd
@@ -210,6 +231,7 @@ def emit (nm : String) : IO Unit := do
                  ++ ["  resource   { meas: " ++ c.meas.pretty
                        ++ ", frame: " ++ c.frame.pretty
                        ++ ", magicT: " ++ c.magicT.pretty
+                       ++ ", synthEps: " ++ (foldE c.synthEps).pretty
                        ++ ", bound: " ++ bound ++ " }"])] }
       -- ★★ THE Clifford+T GATE, AT THE POINT OF PRODUCTION.  Not a separate `check_*.py`: a
       --   rename silently disables one of those, and this invariant is the owner's central rule.
