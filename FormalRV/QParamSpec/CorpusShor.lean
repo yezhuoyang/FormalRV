@@ -4621,113 +4621,130 @@ theorem revRegSwap_binders : shRevRegSwapReq.binders
     = [("u", some (SExpr.pow (.lit 2) (.var "n"))),
        ("v", some (SExpr.pow (.lit 2) (.var "n")))] := rfl
 
-abbrev rrAssumesW : Writer :=
-  (Writer.ketE (.var "u") rrA).tensor (Writer.ketE (.var "v") rrB)
+abbrev rsAssumesW (loA hiA loB hiB : SExpr) : Writer :=
+  (Writer.ketE (.var "u") (Band.range Space.q loA hiA)).tensor
+    (Writer.ketE (.var "v") (Band.range Space.q loB hiB))
 
-abbrev rrEnsuresW : Writer :=
-  (Writer.ketE (SExpr.app "rev" [.var "n", .var "v"]) rrA).tensor
-    (Writer.ketE (SExpr.app "rev" [.var "n", .var "u"]) rrB)
+abbrev rsEnsuresW (loA hiA loB hiB We : SExpr) : Writer :=
+  (Writer.ketE (SExpr.app "rev" [We, .var "v"]) (Band.range Space.q loA hiA)).tensor
+    (Writer.ketE (SExpr.app "rev" [We, .var "u"]) (Band.range Space.q loB hiB))
 
 theorem revRegSwap_assumes : shRevRegSwapReq.assumes
-    = some { ket := Ket.w rrAssumesW } := rfl
+    = some { ket := Ket.w (rsAssumesW (.var "oA") (SExpr.add (.var "oA") (.var "n"))
+        (.var "oB") (SExpr.add (.var "oB") (.var "n"))) } := rfl
 
 theorem revRegSwap_ensures : shRevRegSwapReq.ensures
-    = some { ket := Ket.w rrEnsuresW } := rfl
+    = some { ket := Ket.w (rsEnsuresW (.var "oA") (SExpr.add (.var "oA") (.var "n"))
+        (.var "oB") (SExpr.add (.var "oB") (.var "n")) (.var "n")) } := rfl
 
-theorem wires_rr (de : DefEnv) (F : Nat) (c : Ctx) (nm : String) (o n : Nat)
-    (ho : SExpr.evalF de F c (SExpr.var nm) = (o : ℂ))
-    (hn : SExpr.evalF de F c (SExpr.var "n") = (n : ℂ)) :
-    Band.wires de F c (Band.range Space.q (.var nm) (SExpr.add (.var nm) (.var "n")))
-      = strideWires o 1 n := by
-  rw [wires_range_q de F c _ _ o (o+n) ho (valN_add _ _ _ _ _ o n ho hn)]
+/-- ★★★★ a CONTIGUOUS band, at any two endpoint expressions. -/
+theorem wires_range2 (de : DefEnv) (F : Nat) (c : Ctx) (lo hi : SExpr) (o n : Nat)
+    (hlo : SExpr.evalF de F c lo = (o : ℂ))
+    (hhi : SExpr.evalF de F c hi = ((o + n : Nat) : ℂ)) :
+    Band.wires de F c (Band.range Space.q lo hi) = strideWires o 1 n := by
+  rw [wires_range_q de F c lo hi o (o+n) hlo hhi]
   congr 1
   omega
 
-/-! ## THE ROW -/
+/-! ### ★★★★★★ THE REVERSING-SWAP SHAPE, stated once for every block that has it
 
+⚠ `encodeAdapter` is `revRegSwap` at CONCRETE offsets: same two `Band.range` writers holding
+`u`/`v` and then `rev(w,v)`/`rev(w,u)`, but with `q[0,bits)` and `q[3*bits+3, 4*bits+3)` in place of
+`q[oA,oA+n)`.  Opening the four endpoint expressions AND the width expression turns the second row
+into an instance — the same move that made `condSub` free.
+
+⚠ `We` occurs in the `rev` calls only; the binder bounds `u,v < 2^We` are NEVER USED, because a
+swap does not care how large the values are — it moves whole wires.  So the shape needs no
+hypothesis about them, which is why one `hWe` at the fully-extended context suffices. -/
 set_option maxHeartbeats 4000000 in
-theorem revRegSwap_correct (F : Nat) (c : Ctx) (dim n oA oB : Nat)
-    (hnc : c.lookupVar "n" = (n : ℂ)) (hac : c.lookupVar "oA" = (oA : ℂ))
-    (hbc : c.lookupVar "oB" = (oB : ℂ))
+theorem revSwap_shape_correct (b : SpecBlock) (loA hiA loB hiB We : SExpr)
+    (F : Nat) (c : Ctx) (dim n oA oB : Nat)
+    (hBin : b.binders = [("u", some (SExpr.pow (.lit 2) We)),
+                         ("v", some (SExpr.pow (.lit 2) We))])
+    (hA : b.assumes = some { ket := Ket.w (rsAssumesW loA hiA loB hiB) })
+    (hE : b.ensures = some { ket := Ket.w (rsEnsuresW loA hiA loB hiB We) })
+    (hloA : ∀ (g : Nat) (x y : ℂ),
+      SExpr.evalF shDefs g ((c.withVar "u" x).withVar "v" y) loA = (oA : ℂ))
+    (hhiA : ∀ (g : Nat) (x y : ℂ),
+      SExpr.evalF shDefs g ((c.withVar "u" x).withVar "v" y) hiA = ((oA + n : Nat) : ℂ))
+    (hloB : ∀ (g : Nat) (x y : ℂ),
+      SExpr.evalF shDefs g ((c.withVar "u" x).withVar "v" y) loB = (oB : ℂ))
+    (hhiB : ∀ (g : Nat) (x y : ℂ),
+      SExpr.evalF shDefs g ((c.withVar "u" x).withVar "v" y) hiB = ((oB + n : Nat) : ℂ))
+    (hWe : ∀ (g : Nat) (x y : ℂ),
+      SExpr.evalF shDefs g ((c.withVar "u" x).withVar "v" y) We = (n : ℂ))
     (hn0 : 0 < n) (hdisj : oA + n ≤ oB ∨ oB + n ≤ oA)
     (hdA : oA + n ≤ dim) (hdB : oB + n ≤ dim) :
-    specTriple shRevRegSwapReq shDefs (F + (n+2)) c dim
+    specTriple b shDefs (F + (n+2)) c dim
       ((List.range n).foldl
         (fun acc r => Com.useq acc (swapCom dim (oA + r) (oB + (n-1-r)))) Com.cskip) := by
   have hwaI : ∀ i j, i < n → j < n → oA + i = oA + j → i = j := by intro i j _ _ h; omega
   have hwbI : ∀ i j, i < n → j < n → oB + (n-1-i) = oB + (n-1-j) → i = j := by
     intro i j hi hj h; omega
   have hab : ∀ i j, i < n → j < n → oA + i ≠ oB + (n-1-j) := by intro i j hi hj; omega
-  refine specTriple_of_basis_relabel shRevRegSwapReq shDefs (F + (n+2)) c dim _ _ _
+  refine specTriple_of_basis_relabel b shDefs (F + (n+2)) c dim _ _ _
     (fun c' => swapFold (fun r => oA + r) (fun r => oB + (n-1-r)) n
-        (basisOf shDefs (F + (n+2)) c'
-          ((Writer.ketE (.var "u") rrA).tensor (Writer.ketE (.var "v") rrB)) (fun _ => false)))
-    revRegSwap_assumes revRegSwap_ensures rfl rfl ?_
-  rw [revRegSwap_binders]
+        (basisOf shDefs (F + (n+2)) c' (rsAssumesW loA hiA loB hiB) (fun _ => false)))
+    hA hE rfl rfl ?_
+  rw [hBin]
   intro ju hju jv hjv
   set cc := (c.withVar "u" ((ju : Nat) : ℂ)).withVar "v" ((jv : Nat) : ℂ) with hccx
-  have hn : ∀ g, SExpr.evalF shDefs g cc (SExpr.var "n") = (n : ℂ) :=
-    fun g => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using hnc)
-  have ha : ∀ g, SExpr.evalF shDefs g cc (SExpr.var "oA") = (oA : ℂ) :=
-    fun g => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using hac)
-  have hbb : ∀ g, SExpr.evalF shDefs g cc (SExpr.var "oB") = (oB : ℂ) :=
-    fun g => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using hbc)
   have hu : ∀ g, SExpr.evalF shDefs g cc (SExpr.var "u") = ((ju : Nat) : ℂ) :=
     fun g => valN_var _ _ _ _ _ (by rw [hccx]; simp [Ctx.withVar, Ctx.lookupVar])
   have hv : ∀ g, SExpr.evalF shDefs g cc (SExpr.var "v") = ((jv : Nat) : ℂ) :=
     fun g => valN_var _ _ _ _ _ (by rw [hccx]; rfl)
-  have hs0 : basisOf shDefs (F + (n+2)) cc
-      ((Writer.ketE (.var "u") rrA).tensor (Writer.ketE (.var "v") rrB)) (fun _ => false)
+  have hwA : Band.wires shDefs (F + (n+2)) cc (Band.range Space.q loA hiA)
+      = strideWires oA 1 n :=
+    wires_range2 shDefs _ cc loA hiA oA n (by rw [hccx]; exact hloA _ _ _)
+      (by rw [hccx]; exact hhiA _ _ _)
+  have hwB : Band.wires shDefs (F + (n+2)) cc (Band.range Space.q loB hiB)
+      = strideWires oB 1 n :=
+    wires_range2 shDefs _ cc loB hiB oB n (by rw [hccx]; exact hloB _ _ _)
+      (by rw [hccx]; exact hhiB _ _ _)
+  have hs0 : basisOf shDefs (F + (n+2)) cc (rsAssumesW loA hiA loB hiB) (fun _ => false)
       = writeBits (strideWires oB 1 n) jv
           (writeBits (strideWires oA 1 n) ju (fun _ => false)) := by
-    show writeBits (Band.wires shDefs (F + (n+2)) cc rrB)
+    show writeBits (Band.wires shDefs (F + (n+2)) cc (Band.range Space.q loB hiB))
           (toN (SExpr.evalF shDefs (F + (n+2)) cc (SExpr.var "v")))
-          (writeBits (Band.wires shDefs (F + (n+2)) cc rrA)
+          (writeBits (Band.wires shDefs (F + (n+2)) cc (Band.range Space.q loA hiA))
             (toN (SExpr.evalF shDefs (F + (n+2)) cc (SExpr.var "u"))) (fun _ => false)) = _
-    rw [wires_rr shDefs (F + (n+2)) cc "oA" oA n (ha _) (hn _),
-        wires_rr shDefs (F + (n+2)) cc "oB" oB n (hbb _) (hn _),
-        valN_toN (hu _), valN_toN (hv _)]
-  -- the two reads of the ASSUMES state
-  have hA : ∀ i, i < n →
+    rw [hwA, hwB, valN_toN (hu _), valN_toN (hv _)]
+  have hA' : ∀ i, i < n →
       writeBits (strideWires oB 1 n) jv (writeBits (strideWires oA 1 n) ju (fun _ => false))
         (oA + i) = Nat.testBit ju i := by
     intro i hi
     rw [writeBits_stride_off oB 1 jv n _ (oA + i) (fun p hp => by omega),
         show oA + i = oA + 1*i by omega,
         writeBits_stride_at oA 1 ju (by omega) n _ i hi]
-  have hB : ∀ i, i < n →
+  have hB' : ∀ i, i < n →
       writeBits (strideWires oB 1 n) jv (writeBits (strideWires oA 1 n) ju (fun _ => false))
         (oB + i) = Nat.testBit jv i := by
     intro i hi
     rw [show oB + i = oB + 1*i by omega,
         writeBits_stride_at oB 1 jv (by omega) n _ i hi]
-  have hVu : toN (SExpr.evalF shDefs (F + (n+2)) cc (SExpr.app "rev" [.var "n", .var "u"]))
+  have hVu : toN (SExpr.evalF shDefs (F + (n+2)) cc (SExpr.app "rev" [We, .var "u"]))
       = revN n ju :=
-    valN_toN (sh_rev_value F cc _ _ n ju (hn _) (hu _))
-  have hVv : toN (SExpr.evalF shDefs (F + (n+2)) cc (SExpr.app "rev" [.var "n", .var "v"]))
+    valN_toN (sh_rev_value F cc _ _ n ju (by rw [hccx]; exact hWe _ _ _) (hu _))
+  have hVv : toN (SExpr.evalF shDefs (F + (n+2)) cc (SExpr.app "rev" [We, .var "v"]))
       = revN n jv :=
-    valN_toN (sh_rev_value F cc _ _ n jv (hn _) (hv _))
+    valN_toN (sh_rev_value F cc _ _ n jv (by rw [hccx]; exact hWe _ _ _) (hv _))
   refine ⟨?_, ?_⟩
   · intro p hp
-    simp only [writerCells, wires_rr shDefs (F + (n+2)) cc "oA" oA n (ha _) (hn _),
-               wires_rr shDefs (F + (n+2)) cc "oB" oB n (hbb _) (hn _),
-               hVu, hVv, List.mem_append, List.mem_map] at hp
+    simp only [writerCells, hwA, hwB, hVu, hVv, List.mem_append, List.mem_map] at hp
     simp only [hs0]
     rcases hp with hp | hp
-    · -- register A now holds `rev(n, v)`
-      obtain ⟨q, hq, rfl⟩ := hp
+    · obtain ⟨q, hq, rfl⟩ := hp
       obtain ⟨hlt, hqe⟩ := stride_zipIdx_mem oA 1 n q hq
       refine ⟨by simp only [hqe]; omega, ?_⟩
       simp only [hqe, show oA + 1*q.2 = oA + q.2 by omega]
       rw [(swapFold_at (fun r => oA + r) (fun r => oB + (n-1-r)) _ n hwaI hwbI hab n
-            (le_refl n) q.2 hlt).1, hB (n-1-q.2) (by omega), testBit_revN n jv q.2 hlt]
-    · -- register B now holds `rev(n, u)`
-      obtain ⟨q, hq, rfl⟩ := hp
+            (le_refl n) q.2 hlt).1, hB' (n-1-q.2) (by omega), testBit_revN n jv q.2 hlt]
+    · obtain ⟨q, hq, rfl⟩ := hp
       obtain ⟨hlt, hqe⟩ := stride_zipIdx_mem oB 1 n q hq
       refine ⟨by simp only [hqe]; omega, ?_⟩
       simp only [hqe, show oB + 1*q.2 = oB + (n-1-(n-1-q.2)) by omega]
       rw [(swapFold_at (fun r => oA + r) (fun r => oB + (n-1-r)) _ n hwaI hwbI hab n
-            (le_refl n) (n-1-q.2) (by omega)).2, hA (n-1-q.2) (by omega),
+            (le_refl n) (n-1-q.2) (by omega)).2, hA' (n-1-q.2) (by omega),
           testBit_revN n ju q.2 hlt]
   · simp only [hs0]
     exact c_eval_loop_basis (dim := dim)
@@ -4737,6 +4754,29 @@ theorem revRegSwap_correct (F : Nat) (c : Ctx) (dim n oA oB : Nat)
         have hrn := List.mem_range.mp hr
         exact swapCell_basis dim (oA + r) (oB + (n-1-r)) (by omega) (by omega)
           (hab r r hrn hrn) g) _
+
+/-- ★ `revRegSwap` is the shape at its own four endpoint expressions. -/
+theorem revRegSwap_correct (F : Nat) (c : Ctx) (dim n oA oB : Nat)
+    (hnc : c.lookupVar "n" = (n : ℂ)) (hac : c.lookupVar "oA" = (oA : ℂ))
+    (hbc : c.lookupVar "oB" = (oB : ℂ))
+    (hn0 : 0 < n) (hdisj : oA + n ≤ oB ∨ oB + n ≤ oA)
+    (hdA : oA + n ≤ dim) (hdB : oB + n ≤ dim) :
+    specTriple shRevRegSwapReq shDefs (F + (n+2)) c dim
+      ((List.range n).foldl
+        (fun acc r => Com.useq acc (swapCom dim (oA + r) (oB + (n-1-r)))) Com.cskip) := by
+  have hn : ∀ (g : Nat) (x y : ℂ),
+      SExpr.evalF shDefs g ((c.withVar "u" x).withVar "v" y) (SExpr.var "n") = (n : ℂ) :=
+    fun g x y => valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hnc)
+  have ha : ∀ (g : Nat) (x y : ℂ),
+      SExpr.evalF shDefs g ((c.withVar "u" x).withVar "v" y) (SExpr.var "oA") = (oA : ℂ) :=
+    fun g x y => valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hac)
+  have hb : ∀ (g : Nat) (x y : ℂ),
+      SExpr.evalF shDefs g ((c.withVar "u" x).withVar "v" y) (SExpr.var "oB") = (oB : ℂ) :=
+    fun g x y => valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hbc)
+  exact revSwap_shape_correct shRevRegSwapReq _ _ _ _ _ F c dim n oA oB
+    revRegSwap_binders revRegSwap_assumes revRegSwap_ensures
+    ha (fun g x y => valN_add _ _ _ _ _ oA n (ha g x y) (hn g x y)) hb
+    (fun g x y => valN_add _ _ _ _ _ oB n (hb g x y) (hn g x y)) hn hn0 hdisj hdA hdB
 
 theorem revRegSwap_meets_its_spec (F : Nat) (c : Ctx) (dim n oA oB : Nat)
     (hnc : c.lookupVar "n" = (n : ℂ)) (hac : c.lookupVar "oA" = (oA : ℂ))
@@ -4760,5 +4800,88 @@ theorem revRegSwap_row_is_satisfiable (F : Nat) (c : Ctx)
         (fun acc r => Com.useq acc (swapCom 4 (0 + r) (2 + (2-1-r)))) Com.cskip) :=
   revRegSwap_meets_its_spec F c 4 2 0 2 hnc hac hbc (by omega) (Or.inl (by omega))
     (by omega) (by omega) 0 [] [] _ (revRegSwap_lower_G 4 2 0 2 0 [] [])
+
+
+/-! ## §N.18 ★★★★★★ **`encodeAdapter`** — the SECOND instance of the reversing-swap shape
+
+```
+gadget encodeAdapter[q: 4*bits + 3](bits):
+  revRegSwap(bits, 0, bits+(2+(2*bits+1)+0)) @ id()
+```
+
+★ No proof: `revSwap_shape_correct` at `(loA,hiA,loB,hiB,We) = (0, bits, 3*bits+3, 4*bits+3, bits)`.
+Second time the SLOT-generalisation has paid for a whole row (after `condSub`).
+
+⚠ The LOWERING will NOT go through by rewriting the offset first.  `elabAt` literalises the
+argument by EVALUATING it, so `lit (bits + (2 + (2*bits+1) + 0))` and `lit (3*bits+3)` elaborate to
+DIFFERENT terms at a symbolic `bits` — they are propositionally but not definitionally equal.
+Rewrite the GOAL's right-hand side into the raw form and quote `revRegSwap_lower_G` unrewritten;
+rewriting the pin instead breaks the defeq that makes the `exact` work. -/
+
+theorem encodeAdapter_binders : shEncodeAdapterReq.binders
+    = [("u", some (SExpr.pow (.lit 2) (.var "bits"))),
+       ("v", some (SExpr.pow (.lit 2) (.var "bits")))] := rfl
+
+theorem encodeAdapter_assumes : shEncodeAdapterReq.assumes
+    = some { ket := Ket.w (rsAssumesW (.lit 0) (.var "bits")
+        (SExpr.add (SExpr.mul (.lit 3) (.var "bits")) (.lit 3))
+        (SExpr.add (SExpr.mul (.lit 4) (.var "bits")) (.lit 3))) } := rfl
+
+theorem encodeAdapter_ensures : shEncodeAdapterReq.ensures
+    = some { ket := Ket.w (rsEnsuresW (.lit 0) (.var "bits")
+        (SExpr.add (SExpr.mul (.lit 3) (.var "bits")) (.lit 3))
+        (SExpr.add (SExpr.mul (.lit 4) (.var "bits")) (.lit 3)) (.var "bits")) } := rfl
+
+theorem encodeAdapter_lower_G (dim bits F : Nat) (env venv : List (String × Nat)) :
+    (FormalRV.QParam.elabAt shGadgets [] (F+11) env
+        (Circ.call "encodeAdapter" [GExpr.lit bits] MapExpr.idM)).toBaseCom [] dim venv 0
+      = some ((List.range bits).foldl
+          (fun acc r => Com.useq acc (swapCom dim (0 + r) ((3*bits+3) + (bits-1-r))))
+          Com.cskip) := by
+  rw [show (3*bits+3) = bits + (2 + (2*bits+1) + 0) from by omega]
+  exact revRegSwap_lower_G dim bits 0 (bits + (2 + (2*bits+1) + 0)) F env venv
+
+set_option maxHeartbeats 4000000 in
+theorem encodeAdapter_correct (F : Nat) (c : Ctx) (dim bits : Nat)
+    (hnc : c.lookupVar "bits" = (bits : ℂ))
+    (hb0 : 0 < bits) (hdim : 4*bits + 3 ≤ dim) :
+    specTriple shEncodeAdapterReq shDefs (F + (bits+2)) c dim
+      ((List.range bits).foldl
+        (fun acc r => Com.useq acc (swapCom dim (0 + r) ((3*bits+3) + (bits-1-r))))
+        Com.cskip) := by
+  have hbe : ∀ (g : Nat) (x y : ℂ),
+      SExpr.evalF shDefs g ((c.withVar "u" x).withVar "v" y) (SExpr.var "bits") = (bits : ℂ) :=
+    fun g x y => valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hnc)
+  exact revSwap_shape_correct shEncodeAdapterReq _ _ _ _ _ F c dim bits 0 (3*bits+3)
+    encodeAdapter_binders encodeAdapter_assumes encodeAdapter_ensures
+    (fun g x y => valN_lit _ _ _ _)
+    (fun g x y => by rw [show 0 + bits = bits from by omega]; exact hbe g x y)
+    (fun g x y => valN_add _ _ _ _ _ (3*bits) 3
+      (valN_mul _ _ _ _ _ 3 bits (valN_lit _ _ _ _) (hbe g x y)) (valN_lit _ _ _ _))
+    (fun g x y => by
+      rw [show (3*bits+3) + bits = 4*bits + 3 from by omega]
+      exact valN_add _ _ _ _ _ (4*bits) 3
+        (valN_mul _ _ _ _ _ 4 bits (valN_lit _ _ _ _) (hbe g x y)) (valN_lit _ _ _ _))
+    hbe hb0 (Or.inl (by omega)) (by omega) (by omega)
+
+theorem encodeAdapter_meets_its_spec (F : Nat) (c : Ctx) (dim bits : Nat)
+    (hnc : c.lookupVar "bits" = (bits : ℂ))
+    (hb0 : 0 < bits) (hdim : 4*bits + 3 ≤ dim)
+    (G : Nat) (env venv : List (String × Nat)) (Cm : BaseCom dim)
+    (hC2 : (FormalRV.QParam.elabAt shGadgets [] (G+11) env
+            (Circ.call "encodeAdapter" [GExpr.lit bits] MapExpr.idM)).toBaseCom
+              [] dim venv 0 = some Cm) :
+    specTriple shEncodeAdapterReq shDefs (F + (bits+2)) c dim Cm := by
+  rw [encodeAdapter_lower_G] at hC2
+  cases hC2
+  exact encodeAdapter_correct F c dim bits hnc hb0 hdim
+
+theorem encodeAdapter_row_is_satisfiable (F : Nat) (c : Ctx)
+    (hnc : c.lookupVar "bits" = ((2 : Nat) : ℂ)) :
+    specTriple shEncodeAdapterReq shDefs (F + (2+2)) c 11
+      ((List.range 2).foldl
+        (fun acc r => Com.useq acc (swapCom 11 (0 + r) ((3*2+3) + (2-1-r)))) Com.cskip) :=
+  encodeAdapter_meets_its_spec F c 11 2 hnc (by omega) (by omega) 0 [] [] _
+    (encodeAdapter_lower_G 11 2 0 [] [])
 
 end FormalRV.QParamSpec.CorpusShor
