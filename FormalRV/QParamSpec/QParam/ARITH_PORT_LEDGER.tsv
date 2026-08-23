@@ -23,13 +23,13 @@ optimize_full_iter	FormalRV/Arithmetic/Cuccaro/Cuccaro.lean:378	Gate	EXCLUDED-BY
 optimize_to_fixpoint	FormalRV/Arithmetic/Cuccaro/Cuccaro.lean:721	Gate	EXCLUDED-BY-RULE	takes a `Gate`/`EGate` argument — a circuit rewrite; no `.prog` production expresses one (00_GRAMMAR.md §9.2) | WALL: non-ℕ formal `Gate`
 assoc_right_step	FormalRV/Arithmetic/Cuccaro/Cuccaro.lean:807	Gate	EXCLUDED-BY-RULE	takes a `Gate`/`EGate` argument — a circuit rewrite; no `.prog` production expresses one (00_GRAMMAR.md §9.2) | WALL: non-ℕ formal `Gate`
 assoc_right_iter	FormalRV/Arithmetic/Cuccaro/Cuccaro.lean:848	Gate	EXCLUDED-BY-RULE	takes a `Gate`/`EGate` argument — a circuit rewrite; no `.prog` production expresses one (00_GRAMMAR.md §9.2) | WALL: non-ℕ formal `Gate`
-cuccaro_prepareConstRead	FormalRV/Arithmetic/Cuccaro/CuccaroAddConst.lean:38	Gate	ALREADY-CARRIED	PINNED: CorpusArithCuccaro.lean:362; CorpusArithCuccaro.lean:373; CorpusArithCuccaro.lean:398
+cuccaro_prepareConstRead	FormalRV/Arithmetic/Cuccaro/CuccaroAddConst.lean:38	Gate	ALREADY-CARRIED	PINNED: CorpusArithCuccaro.lean:367; CorpusArithCuccaro.lean:378; CorpusArithCuccaro.lean:403
 cuccaro_addConstGate	FormalRV/Arithmetic/Cuccaro/CuccaroAddConst.lean:173	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
-cuccaro_MAJ	FormalRV/Arithmetic/Cuccaro/CuccaroAdderDef.lean:33	Gate	ALREADY-CARRIED	PINNED: CorpusArithCuccaro.lean:79; CorpusShor.lean:855; CorpusShor.lean:942
-cuccaro_UMA	FormalRV/Arithmetic/Cuccaro/CuccaroAdderDef.lean:37	Gate	ALREADY-CARRIED	PINNED: CorpusArithCuccaro.lean:92; CorpusShor.lean:868; CorpusShor.lean:948
-cuccaro_maj_chain	FormalRV/Arithmetic/Cuccaro/CuccaroAdderDef.lean:44	Gate	ALREADY-CARRIED	PINNED: CorpusArithCuccaro.lean:107; CorpusArithCuccaro.lean:129; CorpusShor.lean:884
-cuccaro_uma_chain_reverse	FormalRV/Arithmetic/Cuccaro/CuccaroAdderDef.lean:52	Gate	ALREADY-CARRIED	PINNED: CorpusArithCuccaro.lean:119; CorpusArithCuccaro.lean:135; CorpusShor.lean:894
-cuccaro_n_bit_adder_full	FormalRV/Arithmetic/Cuccaro/CuccaroAdderDef.lean:66	Gate	ALREADY-CARRIED	PINNED: CorpusArithCuccaro.lean:142; CorpusArithCuccaro.lean:160; CorpusArithCuccaro.lean:212
+cuccaro_MAJ	FormalRV/Arithmetic/Cuccaro/CuccaroAdderDef.lean:33	Gate	ALREADY-CARRIED	PINNED: CorpusArithCuccaro.lean:84; CorpusShor.lean:855; CorpusShor.lean:942
+cuccaro_UMA	FormalRV/Arithmetic/Cuccaro/CuccaroAdderDef.lean:37	Gate	ALREADY-CARRIED	PINNED: CorpusArithCuccaro.lean:97; CorpusShor.lean:868; CorpusShor.lean:948
+cuccaro_maj_chain	FormalRV/Arithmetic/Cuccaro/CuccaroAdderDef.lean:44	Gate	ALREADY-CARRIED	PINNED: CorpusArithCuccaro.lean:112; CorpusArithCuccaro.lean:134; CorpusShor.lean:884
+cuccaro_uma_chain_reverse	FormalRV/Arithmetic/Cuccaro/CuccaroAdderDef.lean:52	Gate	ALREADY-CARRIED	PINNED: CorpusArithCuccaro.lean:124; CorpusArithCuccaro.lean:140; CorpusShor.lean:894
+cuccaro_n_bit_adder_full	FormalRV/Arithmetic/Cuccaro/CuccaroAdderDef.lean:66	Gate	ALREADY-CARRIED	PINNED: CorpusArithCuccaro.lean:147; CorpusArithCuccaro.lean:165; CorpusArithCuccaro.lean:217
 cuccaroBoundedReduceGate	FormalRV/Arithmetic/Cuccaro/CuccaroBoundedReduce.lean:82	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
 cuccaro_compareConstForwardGate	FormalRV/Arithmetic/Cuccaro/CuccaroCompare.lean:102	Gate	PORT	DEMOTED from CLAIMED-UNPINNED — mentioned at CorpusShor.lean:3712; CorpusShor.lean:3939; CorpusShor.lean:3941 but in no `_lower`/`gateCom`/`abbrev` pin
 cuccaro_subConstForwardOnlyGate	FormalRV/Arithmetic/Cuccaro/CuccaroModReduce.lean:40	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean

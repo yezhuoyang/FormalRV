@@ -26,6 +26,11 @@
   change THIS file or the constants below silently keep the OLD parse.  `scripts/check_arith_progs.py`
   runs the readers through `lake env lean`, which has no olean to replay.
 
+  ⚠ REBUILD MARKER TOUCHED 2026-08-23 when `cuccaro.prog` had its `#` comments stripped.  The
+  parse is unaffected (`Parser.lean:128 stripComment` splits on `#` and keeps the head, so a
+  comment never reaches the reader) — but a `.prog` edit does NOT invalidate this olean, so the
+  rows below would have kept the OLD parse silently.  Changing this file is what re-reads it.
+
   No `sorry`, no `axiom`, no `native_decide`.
 -/
 import FormalRV.QParamSpec.CorpusShor

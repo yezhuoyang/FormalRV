@@ -1,33 +1,3 @@
-# ═══════════════════════════════════════════════════════════════════════════════════════════════
-#  FormalRV/Arithmetic/Adder/cuccaro.prog
-#  THE CUCCARO–DRAPER–KUTIN–MOULTON RIPPLE-CARRY FAMILY, AS QParam PROGRAMS + QParamSpec SPECS.
-#
-#  ★ This file is the READABLE FORM of the gates defined in
-#      FormalRV/Arithmetic/Cuccaro/CuccaroAdderDef.lean      (MAJ, UMA, the two chains, the adder)
-#      FormalRV/Arithmetic/Cuccaro/CuccaroSQIRStyle.lean     (MAJinv, the inverse chain, compare)
-#      FormalRV/Arithmetic/Cuccaro/CuccaroAddConst.lean      (prepareConstRead, addConst)
-#      FormalRV/Arithmetic/Cuccaro/CuccaroSubConst.lean      (subConst)
-#      FormalRV/Arithmetic/Cuccaro/CuccaroCompare.lean       (compare-forward)
-#      FormalRV/Arithmetic/Cuccaro/CuccaroModReduce.lean     (the forward/reverse split)
-#    Every `spec` below is a transcription of a THEOREM that already exists in those files; the
-#    theorem is named in the comment above each block.  Nothing here is a conjecture.
-#
-#  ★ THE LAYOUT, fixed by `cuccaro_input_F` (CuccaroCorrectness.lean:201) — read it as the
-#    definition of what the bands below mean:
-#        base + 0        carry-in
-#        base + 2*i + 1  bit i of the TARGET register  (becomes (a+b+cin) mod 2^n)
-#        base + 2*i + 2  bit i of the READ register    (preserved)
-#    so `cuccaro_target_val` (CuccaroDecoded.lean:43) reads the ODD band and `cuccaro_read_val`
-#    (:51) the EVEN band.  In this file `v` always names the target and `u` the read register,
-#    matching `cuccaro_input_F base false u v`.
-#
-#  ⚠ `t:` is NOT a summand of `ops:` — it is the derived T-count, `7 * toffoli` here since no
-#    rotation occurs (00_GRAMMAR.md §7).  `ops: = toffoli + clifford + rot + meas` holds on every
-#    block below.
-#  ⚠ `depth:`/`width:`/`qubits:` are OMITTED wherever the Lean layer states no depth theorem.
-#    A key may be omitted when there is nothing to say; the five Cost keys may not.
-# ═══════════════════════════════════════════════════════════════════════════════════════════════
-
 params  n, bits, base, cst, N, flag
 
 map id()(i) = i
@@ -41,11 +11,6 @@ define carryAt(0, u, v, cin)   = cin
 define carryAt(k+1, u, v, cin) = maj3(carryAt(k, u, v, cin), bit(v, k), bit(u, k))
 define majWord(n, u, v, cin)   = Σ i < n . ((carryAt(i, u, v, cin) ⊕ bit(u, i)) * 2^i)
 define cmpGE(x, y)             = if y ≤ x then 1 else 0
-
-# ───────────────────────────────────────────────────────────────────────────────────────────────
-# §1  THE ATOMIC GADGETS — `cuccaro_MAJ` / `cuccaro_UMA` (CuccaroAdderDef.lean:33,37)
-#     and `cuccaro_MAJ_inv` (CuccaroSQIRStyle.lean:54).
-# ───────────────────────────────────────────────────────────────────────────────────────────────
 
 gadget ccMAJ[q: a + b + cw + 1](a, b, cw):
   CX(cw, b)
@@ -77,9 +42,6 @@ spec ccUMA:
     resource   { toffoli: 1, t: 7, clifford: 2, rot: 0, meas: 0,
                  depth: 3, toffdepth: 1, width: 1, ops: 3 }
 
-# ⚠ `ccMAJinv` is the GATE-REVERSE of `ccMAJ`, not `ccUMA`.  The two differ in their last CX —
-#   `ccUMA` ends `CX(a, b)`, `ccMAJinv` ends `CX(cw, b)` — and reading one for the other is the
-#   mistake `CuccaroSQIRStyle.lean` exists to prevent.
 gadget ccMAJinv[q: a + b + cw + 1](a, b, cw):
   CCX(a, b, cw)
   CX(cw, a)
@@ -95,15 +57,6 @@ spec ccMAJinv:
     outcomes   none
     resource   { toffoli: 1, t: 7, clifford: 2, rot: 0, meas: 0,
                  depth: 3, toffdepth: 1, width: 1, ops: 3 }
-
-# ───────────────────────────────────────────────────────────────────────────────────────────────
-# §2  THE RIPPLE CHAINS — `cuccaro_maj_chain` (:44), `cuccaro_uma_chain_reverse` (:52),
-#     `cuccaro_maj_chain_inv` (CuccaroSQIRStyle.lean:65).
-#
-# ⚠ THE THREE LOOP DIRECTIONS ARE NOT INTERCHANGEABLE.  `cuccaro_maj_chain (n+1) q` peels the
-#   FRONT with a shift (`MAJ q ; chain n (q+2)`), which is `headfirst`; both reverse chains peel
-#   the BACK, which is the descending form.  Writing the wrong one silently reverses the circuit.
-# ───────────────────────────────────────────────────────────────────────────────────────────────
 
 gadget ccMajChain[q: base + 2*n + 1](n, base):
   for 0 ≤ k < n headfirst:
@@ -137,7 +90,6 @@ spec ccUmaChainRev:
                  depth: 3 * n, toffdepth: n, ops: 3 * n,
                  qubits: (2 * n) + 1 }
 
-# `cuccaro_maj_chain_inv_after_chain_eq_id` — this UNDOES `ccMajChain`, leaving the INPUT.
 gadget ccMajChainInv[q: base + 2*n + 1](n, base):
   for n > k ≥ 0:
     ccMAJinv(base+2*k, base+2*k+1, base+2*k+2) @ id()
@@ -154,13 +106,6 @@ spec ccMajChainInv:
                  depth: (2 * n) + 1, toffdepth: n, ops: 3 * n,
                  qubits: (2 * n) + 1 }
 
-# ───────────────────────────────────────────────────────────────────────────────────────────────
-# §3  THE ADDER — `cuccaro_n_bit_adder_full` (CuccaroAdderDef.lean:66).
-#     Correctness: `cuccaro_adder_correct_full` (CuccaroAdderCorrectness.lean).
-#     ★ THIS ROW IS ALREADY PROVED ON THE CORPUS RAIL as `50_Shor.prog`'s `adder`
-#       (CorpusShor.lean `adder_correct`), which is the same circuit at the same layout.
-# ───────────────────────────────────────────────────────────────────────────────────────────────
-
 gadget ccAdder[q: base + 2*n + 1](n, base):
   ccMajChain(n, base) @ id()
   ccUmaChainRev(n, base) @ id()
@@ -176,16 +121,6 @@ spec ccAdder:
                  depth: (5 * n) + 1, toffdepth: 2 * n, ops: 6 * n,
                  qubits: (2 * n) + 1 }
 
-# ───────────────────────────────────────────────────────────────────────────────────────────────
-# §4  CONSTANT PREPARATION — `cuccaro_prepareConstRead` (CuccaroAddConst.lean:38).
-#     Per-position semantics: `_at_read` (:82) XORs `bit(cst,j)` into read position j;
-#     `_at_other` (:49) leaves every other wire alone.  It is a wall of X gates, hence
-#     self-inverse (`prepareConstRead_involutive`, CorpusShor.lean).
-#
-# ⚠ `(cst >> b) % 2 = 1` is written OUT, not as `bit(cst, b)`:  §9.3 forbids a `define` in a
-#   program body.  The `define bit` above is for the SPEC column only.
-# ───────────────────────────────────────────────────────────────────────────────────────────────
-
 gadget ccPrepareConstRead[q: base + 2*bits + 1](bits, base, cst):
   for 0 ≤ b < bits:
     if (cst >> b) % 2 = 1:
@@ -198,16 +133,6 @@ spec ccPrepareConstRead:
     outcomes   none
     resource   { toffoli: 0, t: 0, clifford: popc(bits, cst), rot: 0, meas: 0,
                  ops: popc(bits, cst), qubits: popc(bits, cst) }
-
-# ───────────────────────────────────────────────────────────────────────────────────────────────
-# §5  ADD-CONSTANT and SUBTRACT-CONSTANT — `cuccaro_addConstGate` (CuccaroAddConst.lean:173)
-#     and `cuccaro_subConstGate` (CuccaroSubConst.lean:38).
-#     Correctness: `cuccaro_addConstGate_target_decode` (:321) — target becomes `(x + cst) % 2^bits`,
-#     `_read_decode` (:333) — the read register returns to 0, and the carry-in returns to false.
-#
-# ★ SUBTRACT IS ADD OF THE TWO'S COMPLEMENT, and that is the whole definition:
-#   `cuccaro_subConstGate bits base N = cuccaro_addConstGate bits base (2^bits - N)`.
-# ───────────────────────────────────────────────────────────────────────────────────────────────
 
 gadget ccAddConst[q: base + 2*bits + 1](bits, base, cst):
   ccPrepareConstRead(bits, base, cst) @ id()
@@ -226,10 +151,6 @@ spec ccAddConst:
                  ops: (6 * bits) + (2 * popc(bits, cst)),
                  qubits: (2 * bits) + 1 }
 
-# ⚠ THE `ensures` IS THE WRAPAROUND VALUE, NOT `x - N`.  `cuccaro_subConstSpec` is
-#   `(x + (2^bits - N)) % 2^bits`; it equals `x - N` only when `N ≤ x`
-#   (`cuccaro_subConstSpec_of_le`) and `x + 2^bits - N` otherwise (`_of_lt`).  There is no
-#   truncated subtraction in this language (00_GRAMMAR.md §1), so the honest form is written.
 gadget ccSubConst[q: base + 2*bits + 1](bits, base, N):
   ccAddConst(bits, base, (2^bits) - N) @ id()
 spec ccSubConst:
@@ -244,19 +165,6 @@ spec ccSubConst:
                  clifford: (4 * bits) + (2 * popc(bits, 2^bits - N)), rot: 0, meas: 0,
                  ops: (6 * bits) + (2 * popc(bits, 2^bits - N)),
                  qubits: (2 * bits) + 1 }
-
-# ───────────────────────────────────────────────────────────────────────────────────────────────
-# §6  THE COMPARATOR — forward half and the clean sandwich.
-#     `cuccaro_compareConstForwardGate` (CuccaroCompare.lean:102) and
-#     `sqir_style_compareConst_candidate` (CuccaroSQIRStyle.lean:257).
-#
-# ★★ THE MATHEMATICS IS ALREADY DONE.  `cuccaro_compareConstForward_top_carry` says the wire at
-#    `base + 2*bits` holds `decide (N ≤ x)` — the two's-complement carry-out identity, proved in
-#    `add_twos_complement_carry_out_eq` (CuccaroCompare.lean).  Nothing here re-derives it.
-#
-# ⚠ THE FORWARD GATE DELIBERATELY DOES NOT UNCOMPUTE — uncomputing would erase the flag.  Its
-#   `ensures` is therefore the DIRTY mid-state, exactly `ccMajChain`'s, at the prepared constant.
-# ───────────────────────────────────────────────────────────────────────────────────────────────
 
 gadget ccCompareConstForward[q: base + 2*bits + 1](bits, base, N):
   ccPrepareConstRead(bits, base, (2^bits) - N) @ id()
@@ -275,8 +183,6 @@ spec ccCompareConstForward:
                  ops: (3 * bits) + popc(bits, 2^bits - N),
                  qubits: (2 * bits) + 1 }
 
-# `cuccaro_subConstReverseOnlyGate` (CuccaroModReduce.lean:46) — the OTHER half.  Forward ; reverse
-# is pointwise the full subtract (`cuccaro_subConst_forward_reverse_pointwise_eq`).
 gadget ccSubConstReverseOnly[q: base + 2*bits + 1](bits, base, N):
   ccUmaChainRev(bits, base) @ id()
   ccPrepareConstRead(bits, base, (2^bits) - N) @ id()
@@ -294,11 +200,6 @@ spec ccSubConstReverseOnly:
                  ops: (3 * bits) + popc(bits, 2^bits - N),
                  qubits: (2 * bits) + 1 }
 
-# ★ THE CLEAN COMPARATOR — compute, CNOT the flag out, uncompute.  The workspace is restored
-#   exactly (`prepareConstRead_involutive` + `cuccaro_maj_chain_inv_after_chain_eq_id`) and the
-#   flag is XOR'd with `decide (N ≤ x)`.
-# ⚠ `flag` MUST lie outside `[base, base + 2*bits]` — that is `sqir_style_compareConst_candidate`'s
-#   `h_distinct`, and without it the CNOT's control and target can coincide.
 gadget ccCompareConst[q: max(base + 2*bits + 1, flag + 1)](bits, base, N, flag):
   ccCompareConstForward(bits, base, N) @ id()
   CX(base + 2*bits, flag)
@@ -321,22 +222,6 @@ spec ccCompareConst:
                  ops: (6 * bits) + 1 + (2 * popc(bits, 2^bits - N)),
                  qubits: (2 * bits) + 2 }
 
-# ───────────────────────────────────────────────────────────────────────────────────────────────
-# §7  THE **CONTROLLED** FAMILY — `FormalRV/Arithmetic/Cuccaro/CuccaroSQIRCondAdd.lean` and
-#     `Cuccaro/CuccaroSQIRDirtyFlag/CuccaroModularAddDefinitions.lean`.
-#
-#  ★★ THE ONE IDEA: replace the constant-preparing `X` by a `CX` off an EXTERNAL control.  Then
-#     the whole add happens iff the control is set, and NOTHING else in the circuit changes.
-#     `sqir_prepareMaskedConstRead` (CuccaroSQIRCondAdd.lean:36) is `ccPrepareConstRead` with
-#     `X(base+2*i+2)` become `CX(ctl, base+2*i+2)` — one character of difference in the body, and
-#     it is what every controlled block below is built from.
-#
-#  ⚠ `ctl` IS A RESERVED-ADJACENT NAME BUT NOT RESERVED: `ctrl` is the statement keyword
-#    (00_GRAMMAR.md §4/§9.2), `ctl` is an ordinary identifier.  These gadgets do NOT use the `ctrl`
-#    statement — the control is realised in the DATA, by the masked prepare, which is the whole
-#    point of the construction and is why it costs no extra Toffoli.
-# ───────────────────────────────────────────────────────────────────────────────────────────────
-
 gadget ccPrepareMaskedConstRead[q: max(base + 2*bits + 1, ctl + 1)](bits, base, cst, ctl):
   for 0 ≤ b < bits:
     if (cst >> b) % 2 = 1:
@@ -351,7 +236,6 @@ spec ccPrepareMaskedConstRead:
     resource   { toffoli: 0, t: 0, clifford: popc(bits, cst), rot: 0, meas: 0,
                  ops: popc(bits, cst), qubits: popc(bits, cst) + 1 }
 
-# `sqir_conditionalAddConstGate` (CuccaroSQIRCondAdd.lean:192).
 gadget ccCondAdd[q: max(base + 2*bits + 1, ctl + 1)](bits, base, cst, ctl):
   ccPrepareMaskedConstRead(bits, base, cst, ctl) @ id()
   ccAdder(bits, base) @ id()
@@ -370,7 +254,6 @@ spec ccCondAdd:
                  ops: (6 * bits) + (2 * popc(bits, cst)),
                  qubits: (2 * bits) + 2 }
 
-# `sqir_conditionalSubConstGate` (:200) — conditional add of the two's complement.
 gadget ccCondSub[q: max(base + 2*bits + 1, ctl + 1)](bits, base, N, ctl):
   ccCondAdd(bits, base, (2^bits) - N, ctl) @ id()
 spec ccCondSub:
@@ -389,11 +272,6 @@ spec ccCondSub:
                  ops: (6 * bits) + (2 * popc(bits, 2^bits - N)),
                  qubits: (2 * bits) + 2 }
 
-# `sqir_controlledCompareConst` (CuccaroModularAddDefinitions.lean:52) — `ccCompareConst` with the
-# constant prepared through the control instead of unconditionally.
-# ⚠ At `d = 0` the masked prepares are the identity and the two chains cancel, so the flag is
-#   UNTOUCHED — that is the theorem, and it is why this block can uncompute a flag another block
-#   set under the same control.
 gadget ccCtrlCompareConst[q: max(base + 2*bits + 1, max(ctl + 1, flag + 1))](bits, base, cst, ctl, flag):
   ccPrepareMaskedConstRead(bits, base, (2^bits) - cst, ctl) @ id()
   ccMajChain(bits, base) @ id()
@@ -419,13 +297,6 @@ spec ccCtrlCompareConst:
                  ops: (6 * bits) + 1 + (2 * popc(bits, 2^bits - cst)),
                  qubits: (2 * bits) + 3 }
 
-# ★★★ `sqir_style_controlledModAddConst_candidate` (CuccaroModularAddDefinitions.lean:61) —
-# the FIVE-STATEMENT controlled modular add, and `_gate` (:70) which guards `cst = 0` to identity.
-#
-# ⚠⚠ EVERY HYPOTHESIS BELOW IS LOAD-BEARING, and `TRANSPLANT.md` records which and why:
-#    `2*N ≤ 2^bits` stops the FIRST addition wrapping, and `cst < N` together with `x < N` is what
-#    makes the FLAG CANCEL.  At `cst ≥ N` the `ccCtrlCompareConst` step reads the wrong side and
-#    the flag SURVIVES — the circuit is then wrong, not merely unproved.
 gadget ccCtrlModAddConst[q: max(base + 2*bits + 1, max(ctl + 1, flag + 1))](bits, base, N, cst, ctl, flag):
   if not cst = 0:
     ccCondAdd(bits, base, cst, ctl) @ id()

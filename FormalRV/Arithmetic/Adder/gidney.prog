@@ -1,40 +1,3 @@
-# ═══════════════════════════════════════════════════════════════════════════════════════════════
-#  FormalRV/Arithmetic/Adder/gidney.prog
-#  THE GIDNEY RIPPLE-CARRY ADDER FAMILY, AS QParam PROGRAMS + QParamSpec SPECS.
-#
-#  ★ The readable form of `FormalRV/Arithmetic/RippleCarryAdder/RippleCarryAdderDef.lean`.
-#    Correctness: `gidney_adder_correct_full` (RippleCarryAdderCorrectness.lean:78) — a FOUR-part
-#    conjunction (WellTyped, target decode, read preserved, carry cleared) at `2 ≤ bits`.
-#
-#  ★ THE LAYOUT IS STRIDE-3, and it is `read_idx`/`target_idx`/`carry_idx`
-#    (RippleCarryAdderDef.lean:40,43,46):
-#        read[i]   = 3*i        the preserved addend        band  q[0, 3*n     : 3)
-#        target[i] = 3*i + 1    becomes (a+b) mod 2^n       band  q[1, 3*n + 1 : 3)
-#        carry[i]  = 3*i + 2    borrowed, returned to 0     band  q[2, 3*n + 2 : 3)
-#    Total width `3*n + 2` (`adder_n_qubits`, :49).
-#
-#  ⚠⚠ THIS FILE CARRIES THE **FAITHFUL** FAMILY ONLY.  `RippleCarryAdderCostSkeleton.lean` defines
-#    a same-T-count family with the WRONG logical action — its own header says "Do NOT build on
-#    anything in this file" — and it is RESOURCE-ONLY in `ARITH_PORT_LEDGER.tsv`.  It is deliberately
-#    absent here: a state spec over it would be FALSE, not merely unproved.
-#
-#  ⚠ `carry_idx(i-1)` is written `3*i - 1`, not `3*(i-1) + 2`.  There is no truncated subtraction in
-#    this language (00_GRAMMAR.md §1); `3*i - 1` needs no `i ≥ 1` rewriting to be read correctly.
-#    The `requires 1 ≤ i` is still stated, because the CIRCUIT needs it.
-#
-#  ⚠ WHICH BLOCKS HAVE A `spec`, AND WHY THE OTHERS DO NOT.  The five per-bit STEPS below are pure
-#    basis relabellings, so each carries a complete `∀`-bound basis spec — the ordinary two-line
-#    form of 00_GRAMMAR.md §7.  The four CASCADES (§4) carry NO spec: their contract is the carry
-#    CHAIN INVARIANT, which is not a statement about a cascade in isolation but about the whole
-#    adder, and §5 is where it is stated.  Writing `assumes none` for them would claim an empty
-#    footprint (§8.9) and be false; inventing a mid-chain invariant here would be a conjecture.
-#    A gadget without a `spec` is legal and is the honest form for a fragment.
-#
-#  ⚠ THE CLIFFORD COUNTS ARE DERIVED FROM THE BODY, and each derivation is written beside its
-#    block so a reader can check it rather than trust it.  Only `toffoli:`/`t:` are corroborated by
-#    a shipped theorem (`tcount … = 14 * bits`, i.e. `toffoli = 2 * bits`).
-# ═══════════════════════════════════════════════════════════════════════════════════════════════
-
 params  n
 
 map id()(i) = i
@@ -42,11 +5,6 @@ map id()(i) = i
 define bit(e, k)       = (e >> k) % 2
 define xorN(0, x, y)   = 0
 define xorN(k+1, x, y) = xorN(k, x, y) + ((bit(x, k) ⊕ bit(y, k)) * 2^k)
-
-# ───────────────────────────────────────────────────────────────────────────────────────────────
-# §1  THE FINAL-CX CASCADE — `gidney_final_cx_cascade` (:54).  One `CX(read[i], target[i])` per
-#     bit; this is what stamps the sum bit onto the target register.
-# ───────────────────────────────────────────────────────────────────────────────────────────────
 
 gadget gidFinalCxCascade[q: 3*n + 2](n):
   for 0 ≤ i < n:
@@ -60,19 +18,6 @@ spec gidFinalCxCascade:
     resource   { toffoli: 0, t: 0, clifford: n, rot: 0, meas: 0, ops: n,
                  qubits: 2 * n }
 
-# ───────────────────────────────────────────────────────────────────────────────────────────────
-# §2  THE PER-BIT STEPS — first / interior / last, and their GATE-REVERSES.
-#     `gidney_adder_bit_step_faithful_*` (RippleCarryAdderDef.lean:67-:112).
-#
-#  ★ THE THREE SHAPES DIFFER BY THE **PROPAGATION** CXs, and that is the whole design:
-#      first    (i = 0)          CCX + 2 propagation CXs           — no chain CX (no carry below)
-#      interior (1 ≤ i < n-1)    CCX + chain CX + 2 propagation CXs
-#      last     (i = n-1)        CCX + chain CX                    — no propagation (no bit above)
-#    The propagation CXs pre-XOR `read[i+1]`/`target[i+1]` by `carry[i]`, which is what makes the
-#    NEXT bit compute Gidney's carry.  Dropping them gives the cost skeleton's wrong action.
-# ───────────────────────────────────────────────────────────────────────────────────────────────
-
-# read[0]=0, target[0]=1, carry[0]=2, read[1]=3, target[1]=4.
 gadget gidFirst[q: 5]():
   CCX(0, 1, 2)
   CX(2, 3)
@@ -86,8 +31,6 @@ spec gidFirst:
     outcomes   none
     resource   { toffoli: 1, t: 7, clifford: 2, rot: 0, meas: 0, ops: 3, qubits: 5 }
 
-# ⚠ THE REVERSE IS NOT THE SAME CIRCUIT READ BACKWARDS IN ITS EFFECT ON `q[3]`/`q[4]`: the
-#   propagation CXs fire BEFORE the CCX here, so they XOR the OLD carry, not the new one.
 gadget gidFirstRev[q: 5]():
   CX(2, 4)
   CX(2, 3)
@@ -101,8 +44,6 @@ spec gidFirstRev:
     outcomes   none
     resource   { toffoli: 1, t: 7, clifford: 2, rot: 0, meas: 0, ops: 3, qubits: 5 }
 
-# carry[i-1] = 3*i-1, read[i] = 3*i, target[i] = 3*i+1, carry[i] = 3*i+2,
-# read[i+1] = 3*i+3, target[i+1] = 3*i+4.
 gadget gidInterior[q: 3*i + 5](i):
   CCX(3*i, 3*i + 1, 3*i + 2)
   CX(3*i - 1, 3*i + 2)
@@ -136,9 +77,6 @@ spec gidInteriorRev:
     outcomes   none
     resource   { toffoli: 1, t: 7, clifford: 3, rot: 0, meas: 0, ops: 4, qubits: 6 }
 
-# ★ `gidLast` AND `gidLastRev` HAVE THE SAME BASIS ACTION, and that is a fact about the circuit,
-#   not a copy-paste slip: both gates XOR into `carry[i]` from wires neither of them touches, so
-#   they COMMUTE — and the pair is therefore its own inverse.
 gadget gidLast[q: 3*i + 3](i):
   CCX(3*i, 3*i + 1, 3*i + 2)
   CX(3*i - 1, 3*i + 2)
@@ -162,13 +100,6 @@ spec gidLastRev:
                     ⊗ |(cy ⊕ p) ⊕ (r * s)⟩_q[3*i + 2] }}
     outcomes   none
     resource   { toffoli: 1, t: 7, clifford: 1, rot: 0, meas: 0, ops: 2, qubits: 4 }
-
-# ───────────────────────────────────────────────────────────────────────────────────────────────
-# §3  THE PATCHED REVERSE STEPS — `*_reverse_patched` (RippleCarryAdderDef.lean:178-:190).
-#     Each adds ONE trailing `CX(read[i], carry[i])` that CLEARS the carry register; the base
-#     adder leaves it dirty.  The modular-adder layer builds on the PATCHED adder, and that is
-#     the only reason this family exists.
-# ───────────────────────────────────────────────────────────────────────────────────────────────
 
 gadget gidFirstRevPatched[q: 5]():
   gidFirstRev() @ id()
@@ -208,25 +139,6 @@ spec gidLastRevPatched:
     outcomes   none
     resource   { toffoli: 1, t: 7, clifford: 2, rot: 0, meas: 0, ops: 3, qubits: 4 }
 
-# ───────────────────────────────────────────────────────────────────────────────────────────────
-# §4  THE CASCADES — `gidney_adder_forward_with_propagation` (:125),
-#     `gidney_adder_forward_faithful_full` (:133), and their patched reverses (:193, :201).
-#
-#  ★ THE RECURSION AND THE LOOP DIRECTION MUST AGREE.  The forward cascades APPEND
-#    (`prop (n+1) ; interior (n+1)`), which is the ASCENDING loop; both reverses PREPEND
-#    (`interior_rev (n+1) ; prop_rev (n+1)`), which is the DESCENDING one.  Swapping them
-#    reverses the circuit silently — the trap `TRANSPLANT.md` records for all three loop shapes.
-#
-#  ⚠ NO `spec` HERE, DELIBERATELY — see the file header.  A cascade's contract is the carry chain
-#    invariant, and that is a statement about the whole adder (§5), not about a prefix of it.
-#
-#  Counts, derived from §2/§3:
-#     prop(n)     = first + (n-1)·interior             = tof n,  cliff 3n-1,  ops 4n-1
-#     full(n)     = prop(n-1) + last(n-1)              = tof n,  cliff 3n-3,  ops 4n-3
-#     propRevP(n) = (n-1)·interiorRevP + firstRevP     = tof n,  cliff 4n-1,  ops 5n-1
-#     fullRevP(n) = lastRevP(n-1) + propRevP(n-1)      = tof n,  cliff 4n-3,  ops 5n-3
-# ───────────────────────────────────────────────────────────────────────────────────────────────
-
 gadget gidForwardProp[q: 3*n + 2](n):
   gidFirst() @ id()
   for 1 ≤ i < n:
@@ -236,11 +148,6 @@ gadget gidForwardFull[q: 3*n + 2](n):
   gidForwardProp(n - 1) @ id()
   gidLast(n - 1) @ id()
 
-# ⚠⚠ THE DESCENDING LOOP'S LOWER BOUND MUST BE THE LITERAL `0`.  `Parser.lean:1198` matches
-#    `d.endsWith ">= 0"` and has no other descending arm, so `for n > i ≥ 1:` is a PARSE ERROR
-#    although `00_GRAMMAR.md` §9.2 reads as if any `lo` were allowed.  This is a parser limitation,
-#    not a design one — and the repo rule is to FIX THE SPEC, never to add syntax.  The fix costs
-#    one token: run `j` from `n-2` down to `0` and index the callee at `j + 1`.
 gadget gidPropRevPatched[q: 3*n + 2](n):
   for n - 1 > j ≥ 0:
     gidInteriorRevPatched(j + 1) @ id()
@@ -249,24 +156,6 @@ gadget gidPropRevPatched[q: 3*n + 2](n):
 gadget gidForwardFullRevPatched[q: 3*n + 2](n):
   gidLastRevPatched(n - 1) @ id()
   gidPropRevPatched(n - 1) @ id()
-
-# ───────────────────────────────────────────────────────────────────────────────────────────────
-# §5  ★★★ THE ADDER — `gidney_adder_full_faithful_no_measurement_patched`
-#     (RippleCarryAdderDef.lean:210), aliased `gidney_adder` (:169).
-#     THE state claim of this file, and the only block here that makes one.
-#     `gidney_adder_correct_full` (RippleCarryAdderCorrectness.lean:78) is EXACTLY the three
-#     conjuncts of the `ensures` below, at `2 ≤ bits`, `a, b < 2^bits`.
-#
-#  ★ THE CARRY BAND `|0⟩_q[2, 3*n + 2 : 3)` IS THE FOURTH CONJUNCT OF THAT THEOREM, and writing it
-#    is not optional: §8.9 requires `ensures` to constrain every wire the body TOUCHES, and the
-#    carry band is touched by every bit-step.  It is also what "patched" buys — the UNpatched
-#    adder leaves this band dirty, which would make this very line FALSE.
-#
-#  Counts:  full(n) + finalCx(n) + fullRevP(n)
-#             tof   = n + 0 + n            = 2n        ✓ against `tcount … = 14 * bits`
-#             cliff = (3n-3) + n + (4n-3)  = 8n - 6
-#             ops   = (4n-3) + n + (5n-3)  = 10n - 6
-# ───────────────────────────────────────────────────────────────────────────────────────────────
 
 gadget gidAdder[q: 3*n + 2](n):
   gidForwardFull(n) @ id()

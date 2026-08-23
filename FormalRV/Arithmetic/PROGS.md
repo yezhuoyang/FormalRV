@@ -68,6 +68,122 @@ reviewed transcriptions, not as theorems.
 
 ---
 
+## THE LAYOUTS — read this before any band in any file
+
+The `.prog` files carry **no comments** (the parser discards them anyway: `Parser.lean:128
+stripComment` splits on `#` and keeps the head). Everything a reader needs that is not in the
+program text lives here.
+
+**Cuccaro — stride 2, from a `base`.** Fixed by `cuccaro_input_F` (`Cuccaro/CuccaroCorrectness.lean:201`):
+
+| wire | holds |
+|---|---|
+| `base` | carry-in |
+| `base + 2*i + 1` | bit `i` of the **target** register — becomes `(a+b+cin) mod 2^n` |
+| `base + 2*i + 2` | bit `i` of the **read** register — preserved |
+
+So `cuccaro_target_val` (`CuccaroDecoded.lean:43`) reads the **odd** band and `cuccaro_read_val`
+(`:51`) the **even** one. Throughout `Adder/cuccaro.prog`, `v` names the target and `u` the read
+register, matching `cuccaro_input_F base false u v`.
+
+**Gidney — stride 3, from 0.** `read_idx`/`target_idx`/`carry_idx` (`RippleCarryAdderDef.lean:40,43,46`):
+
+| wire | band | holds |
+|---|---|---|
+| `3*i` | `q[0, 3*n : 3)` | **read** — the preserved addend |
+| `3*i + 1` | `q[1, 3*n + 1 : 3)` | **target** — becomes `(a+b) mod 2^n` |
+| `3*i + 2` | `q[2, 3*n + 2 : 3)` | **carry** — borrowed, returned to 0 |
+
+Total width `3*n + 2` (`adder_n_qubits`, `:49`). ⚠ **Reading one layout for the other is the first
+thing that goes wrong.**
+
+**ModMult — the Cuccaro block at `base = 2`, flag at 1, multiplier above.** From
+`mult_control_idx bits j = 2 + (2*bits + 1) + j` (`ModMultDef.lean:34`): the multiplier register
+`q[2*bits+3, 3*bits+3)` is the **only contiguous** band; everything below it is interleaved.
+
+---
+
+## GADGET → LEAN DEFINITION
+
+Each block is a transcription of exactly one definition. Where a `spec` exists it transcribes the
+named theorem; where none exists the row says why.
+
+### `Adder/cuccaro.prog`
+
+| gadget | Lean def | spec transcribes |
+|---|---|---|
+| `ccMAJ` / `ccUMA` | `cuccaro_MAJ` / `cuccaro_UMA` (`CuccaroAdderDef.lean:33,37`) | the gate's own basis action |
+| `ccMAJinv` | `cuccaro_MAJ_inv` (`CuccaroSQIRStyle.lean:54`) | ⚠ the gate-reverse of `ccMAJ`, **not** `ccUMA` — they differ in the last `CX` |
+| `ccMajChain` / `ccUmaChainRev` / `ccMajChainInv` | `cuccaro_maj_chain` (`:44`) / `cuccaro_uma_chain_reverse` (`:52`) / `cuccaro_maj_chain_inv` (`SQIRStyle:65`) | the chain mid-states |
+| `ccAdder` | `cuccaro_n_bit_adder_full` (`:66`) | **`cuccaro_adder_correct_full`** ✅ proved |
+| `ccPrepareConstRead` | `cuccaro_prepareConstRead` (`CuccaroAddConst.lean:38`) | **`_at_read` (`:82`)** ✅ proved |
+| `ccAddConst` / `ccSubConst` | `cuccaro_addConstGate` (`:173`) / `cuccaro_subConstGate` (`CuccaroSubConst.lean:38`) | `_target_decode` (`:321`), `_read_decode` (`:333`) |
+| `ccCompareConstForward` | `cuccaro_compareConstForwardGate` (`CuccaroCompare.lean:102`) | `cuccaro_compareConstForward_top_carry` |
+| `ccSubConstReverseOnly` | `cuccaro_subConstReverseOnlyGate` (`CuccaroModReduce.lean:46`) | the forward/reverse split |
+| `ccCompareConst` | `sqir_style_compareConst_candidate` (`CuccaroSQIRStyle.lean:257`) | compute–CNOT–uncompute |
+| `ccPrepareMaskedConstRead` | `sqir_prepareMaskedConstRead` (`CuccaroSQIRCondAdd.lean:36`) | `ccPrepareConstRead` with `X` → `CX` off an external control |
+| `ccCondAdd` / `ccCondSub` | `sqir_conditionalAddConstGate` (`:192`) / `_Sub` (`:200`) | conditional add / two's-complement |
+| `ccCtrlCompareConst` | `sqir_controlledCompareConst` (`CuccaroModularAddDefinitions.lean:52`) | at `d = 0` the flag is untouched |
+| `ccCtrlModAddConst` | `sqir_style_controlledModAddConst_gate` (`:70`) | — (no spec; see below) |
+
+### `Adder/gidney.prog`
+
+| gadget | Lean def |
+|---|---|
+| `gidFinalCxCascade` | `gidney_final_cx_cascade` (`RippleCarryAdderDef.lean:54`) |
+| `gidFirst` / `gidInterior` / `gidLast` (+ `Rev`) | `gidney_adder_bit_step_faithful_*` (`:67`–`:112`) |
+| `gid*RevPatched` | `*_reverse_patched` (`:178`–`:190`) — each adds one `CX(read[i], carry[i])` clearing the carry |
+| `gidForwardProp` / `gidForwardFull` / `gidPropRevPatched` / `gidForwardFullRevPatched` | `:125` / `:133` / `:193` / `:201` — **no spec**, see below |
+| `gidAdder` | `gidney_adder_full_faithful_no_measurement_patched` (`:210`), aliased `gidney_adder` (`:169`) |
+
+⚠ **The three per-bit shapes differ by the propagation CXs, and that is the whole design.** `first`
+has no chain CX (no carry below); `interior` has chain CX + 2 propagation CXs; `last` has no
+propagation (no bit above). The propagation CXs pre-XOR `read[i+1]`/`target[i+1]` by `carry[i]`,
+which is what makes the next bit compute Gidney's carry. **Dropping them gives the cost skeleton's
+wrong action.**
+
+★ `gidLast` and `gidLastRev` have the **same basis action** — not a copy-paste slip. Both XOR into
+`carry[i]` from wires neither touches, so they commute and the pair is its own inverse.
+
+⚠ **The recursion direction and the loop direction must agree.** Forward cascades APPEND
+(`prop (n+1) ; interior (n+1)`) = ascending; both reverses PREPEND = descending. Swapping them
+reverses the circuit silently.
+
+### `ModMult/modmult.prog`
+
+| gadget | Lean def |
+|---|---|
+| `mmQubitSwap` | `qubit_swap` (`ModularAdder/Gidney/Def.lean:470`) — three-CNOT SWAP |
+| `mmSwapAccMult` | `modmult_swap_acc_mult` (`ModMultDef.lean:65`) — strided band against a contiguous one |
+| `mmStep` | `modmult_step_gate` (`:40`) — delegates to `cuccaro.prog`'s `ccCtrlModAddConst` via `use` |
+| `mmConstGate` | `modmult_const_gate` (`:50`) — ascending fold; **this is `50_Shor.prog`'s `modMulConst`**, whose circuit obligation is proved (`CorpusShor` `modMulConst_lower_G`) |
+| `mmInPlace` | `modmult_inplace_candidate` (`:72`) — `modmult_inplace_candidate_state_eq` |
+
+⚠ Stage 3 of `mmInPlace` is an **uncompute that works only because `(a * ainv) % N = 1`**. Drop
+that `requires` and the accumulator does not return to 0 — the claim becomes false, not unproved.
+
+---
+
+## WHICH BLOCKS HAVE NO `spec`, AND WHY
+
+A gadget without a `spec` is legal and is the honest form for a fragment whose contract belongs to
+its parent. `assumes none` / `ensures none` are **refused** by the reader (see below), and
+`ensures none` would in any case claim an empty footprint (§8.9) and be false.
+
+* **`gidney.prog`'s four cascades** — a cascade's contract is the carry **chain invariant**, a
+  statement about the whole adder (`gidAdder`), not about a prefix of it.
+* **`cuccaro.prog`'s `ccCtrlModAddConst`** and **`modmult.prog`'s `mmStep`** — `cAddModN`'s
+  arithmetic is closed in `CorpusShor` (§N.21) but its **plumbing** — the shared-state basis action
+  a composition needs — is recorded OWED in `QParam/TRANSPLANT.md`. A spec here would be a
+  conjecture.
+
+⚠⚠ **Every hypothesis on `ccCtrlModAddConst` is load-bearing**: `2*N ≤ 2^bits` stops the first
+addition wrapping, and `cst < N` together with `x < N` is what makes the flag **cancel**. At
+`cst ≥ N` the `ccCtrlCompareConst` step reads the wrong side and the flag **survives** — the
+circuit is then wrong, not merely unproved.
+
+---
+
 ## The honest coverage number
 
 `FormalRV/QParamSpec/QParam/ARITH_PORT_LEDGER.tsv` partitions all **237** circuit-valued defs in
