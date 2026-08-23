@@ -41,6 +41,19 @@ which is imported by `FormalRV/QParamSpec.lean` — so it is built, not green-an
 |---|---|---|
 | `ccAdder` | `ccAdder_correct` / `ccAdder_meets_its_spec` | `CorpusRail` §12c + `cuccaro_adder_correct_full` |
 | `ccPrepareConstRead` | `ccPrep_correct` / `ccPrep_meets_its_spec` | `CorpusRail` §12c + `cuccaro_prepareConstRead_at_read` |
+| `gidFinalCxCascade` | `gidFinalCx_correct` / `gidFinalCx_meets_its_spec` | `CorpusRail` §12c + `gidney_final_cx_cascade_applyNat` / `_target_action` / `_preserves_read` |
+
+(the Gidney row lives in [`../QParamSpec/CorpusArithGidney.lean`](../QParamSpec/CorpusArithGidney.lean))
+
+⚠⚠ **A STRUCTURAL FINDING FROM THE LEGACY RECURSIONS, and it decides the order of the remaining
+Gidney work.**  `gidney_final_cx_cascade` has the UNIFORM recursion `| 0 => I | n+1 => seq (c n) (cell n)`,
+which is exactly the fold `CorpusRail` §10 `toBaseCom_unrollAsc` produces — so its shape bridge is an
+induction whose step is `rfl`.  The three CASCADES of `RippleCarryAdderDef.lean` do **not**:
+`forward_with_propagation` is `| 0 => I | 1 => first | n+2 => seq (prop (n+1)) (interior (n+1))`, and
+that special case at `1` costs exactly one `Gate.I` against the uniform fold.  `gateCom dim Gate.I`
+is `Com.cskip`, and `Com.useq Com.cskip x` is **not** `x` as a term — so those three cannot be pinned
+by a `gateCom` equality at all and need an `applyNat`-level bridge, where the `I` vanishes.
+That is a property of the legacy definition, not of the rail.
 
 `#print axioms` on `ccAdder_lower`, `_correct`, `_meets_its_spec` and `_row_is_satisfiable`:
 `[propext, Classical.choice, Quot.sound]` and nothing else.

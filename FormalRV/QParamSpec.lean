@@ -208,6 +208,11 @@ import FormalRV.QParamSpec.CorpusShor
 -- arithmetic.  ⚠ Without this import the module is GREEN AND DEAD: nothing would build it, and
 -- `a-green-module-can-be-dead-only-a-consumer-reveals-it` is exactly that failure.
 import FormalRV.QParamSpec.CorpusArithCuccaro
+-- ★ ADDED 2026-08-23.  `Adder/gidney.prog`'s `gidFinalCxCascade` row, on the STRIDE-3 layout.
+-- ⚠ It also records WHY the other three Gidney cascades are not here yet: their recursion
+--   has a special case at `1` that costs one `Gate.I` against the uniform fold `unrollAsc`
+--   produces, so they need an `applyNat`-level bridge, not a `gateCom` equality.
+import FormalRV.QParamSpec.CorpusArithGidney
 import FormalRV.QParamSpec.CorpusGrover
 import FormalRV.QParamSpec.MeasAdderGadgets
 -- ★★★★★★ ADDED 2026-08-21.  LOOKUP'S `resource` COLUMN, AS A PARSE.  The lane's `.prog` carried
