@@ -79,7 +79,8 @@ spec gidInteriorRev:
 
 gadget gidLast[q: 3*i + 3](i):
   CCX(3*i, 3*i + 1, 3*i + 2)
-  CX(3*i - 1, 3*i + 2)
+  if i ≠ 0:
+    CX(3*i - 1, 3*i + 2)
 spec gidLast:
   ∀ p < 2 . ∀ r < 2 . ∀ s < 2 . ∀ cy < 2 .
     requires   1 ≤ i  ∧  (3 * i) + 3 ≤ dim
@@ -90,7 +91,8 @@ spec gidLast:
     resource   { toffoli: 1, t: 7, clifford: 1, rot: 0, meas: 0, ops: 2, qubits: 4 }
 
 gadget gidLastRev[q: 3*i + 3](i):
-  CX(3*i - 1, 3*i + 2)
+  if i ≠ 0:
+    CX(3*i - 1, 3*i + 2)
   CCX(3*i, 3*i + 1, 3*i + 2)
 spec gidLastRev:
   ∀ p < 2 . ∀ r < 2 . ∀ s < 2 . ∀ cy < 2 .
@@ -140,18 +142,22 @@ spec gidLastRevPatched:
     resource   { toffoli: 1, t: 7, clifford: 2, rot: 0, meas: 0, ops: 3, qubits: 4 }
 
 gadget gidForwardProp[q: 3*n + 2](n):
-  gidFirst() @ id()
-  for 1 ≤ i < n:
-    gidInterior(i) @ id()
+  for 0 ≤ i < n:
+    if i ≠ 0:
+      gidInterior(i) @ id()
+    else:
+      gidFirst() @ id()
 
 gadget gidForwardFull[q: 3*n + 2](n):
   gidForwardProp(n - 1) @ id()
   gidLast(n - 1) @ id()
 
 gadget gidPropRevPatched[q: 3*n + 2](n):
-  for n - 1 > j ≥ 0:
-    gidInteriorRevPatched(j + 1) @ id()
-  gidFirstRevPatched() @ id()
+  for n > j ≥ 0:
+    if j ≠ 0:
+      gidInteriorRevPatched(j) @ id()
+    else:
+      gidFirstRevPatched() @ id()
 
 gadget gidForwardFullRevPatched[q: 3*n + 2](n):
   gidLastRevPatched(n - 1) @ id()

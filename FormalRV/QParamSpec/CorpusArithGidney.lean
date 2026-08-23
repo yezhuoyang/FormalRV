@@ -25,6 +25,9 @@
   file closes the cascade with the uniform recursion FIRST and leaves the other three to the row
   that needs them.
 
+  ⚠⚠ REBUILD MARKER TOUCHED 2026-08-23b — `gidney.prog`'s `gidLast`/`gidLastRev` GAINED A GUARD
+  and two cascades were re-shaped to the `ascGate` form.  See `Arithmetic/PROGS.md`.
+
   ⚠ REBUILD MARKER: a `.prog` edit does NOT invalidate this olean, and `touch` does not either
   (lake hashes content).  After editing `gidney.prog`, change THIS file or the constants below
   silently keep the OLD parse.
