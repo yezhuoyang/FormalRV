@@ -1293,6 +1293,53 @@ theorem toBaseCom_unrollAsc_gate {dim : Nat} (aenv : ArrEnv) (env : VarEnv) (off
 theorem toBaseCom_unrollAsc_gate_is_satisfiable (dim : Nat) :
     ascGate (fun _ => Gate.X 0) 2 = Gate.seq (Gate.seq Gate.I (Gate.X 0)) (Gate.X 0) := rfl
 
+/-! ### §12b″ ★★★★★★ `Gate.WellTyped` FOR THE THREE LOOP TREES — the fact §12c asks for, and the
+one none of the three shapes shipped
+
+⚠⚠ §12b gave every loop shape its LOWERING and none of them its `WellTyped`, yet §12c takes
+`Gate.WellTyped dim G` as a hypothesis — so every loop-shaped row had to rebuild the same induction
+by hand, from the same premise (`each CELL is well typed, and `dim` is positive`).  Three shapes,
+three inductions, all mechanical; here once.
+
+★ The premise is per-CELL and BOUNDED (`∀ k < n`), never `∀ k` — a cell above the trip count is
+never built, and demanding it would be an unsatisfiable hypothesis of exactly the kind
+`unsatisfiable-hypothesis-passes-every-gate` warns about. -/
+
+theorem ascGate_wellTyped {dim : Nat} (gt : Nat → Gate) (h0 : 0 < dim) :
+    ∀ n, (∀ k, k < n → Gate.WellTyped dim (gt k)) → Gate.WellTyped dim (ascGate gt n) := by
+  intro n
+  induction n with
+  | zero => intro _; exact h0
+  | succ m ih => intro h; exact ⟨ih (fun k hk => h k (by omega)), h m (by omega)⟩
+
+theorem downGate_wellTyped {dim : Nat} (gt : Nat → Gate) :
+    ∀ (n : Nat) (seed : Gate), Gate.WellTyped dim seed →
+      (∀ k, k < n → Gate.WellTyped dim (gt k)) →
+      Gate.WellTyped dim (downGate gt seed n) := by
+  intro n
+  induction n with
+  | zero => intro seed hs _; exact hs
+  | succ m ih =>
+      intro seed hs h
+      exact ih (Gate.seq seed (gt m)) ⟨hs, h m (by omega)⟩ (fun k hk => h k (by omega))
+
+theorem headGate_wellTyped {dim : Nat} (h0 : 0 < dim) :
+    ∀ (n : Nat) (gt : Nat → Gate), (∀ k, k < n → Gate.WellTyped dim (gt k)) →
+      Gate.WellTyped dim (headGate gt n) := by
+  intro n
+  induction n with
+  | zero => intro _ _; exact h0
+  | succ m ih =>
+      intro gt h
+      exact ⟨h 0 (by omega), ih (fun k => gt (k+1)) (fun k hk => h (k+1) (by omega))⟩
+
+/-- ⚠⚠ ANTI-VACUITY for §12b″: the premise is INHABITED and the conclusion computes — two real
+    `X` cells on two wires really are well typed. -/
+theorem ascGate_wellTyped_is_satisfiable :
+    Gate.WellTyped 3 (ascGate (fun k => Gate.X k) 2) :=
+  ascGate_wellTyped (fun k => Gate.X k) (by omega) 2 (fun k hk => by
+    show k < 3; omega)
+
 /-- ⚠⚠ ANTI-VACUITY for §12: `Gate.WellTyped` is INHABITED at a real tree and the rule computes —
     a `CX 0 1` on two wires relabels exactly as `c_eval_cx_basis` says.
     ★ The load-bearing consumer is `CorpusShor`'s `cuccaro_meets_the_corpus_rail`, where the
