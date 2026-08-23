@@ -1,0 +1,87 @@
+use ../Adder/gidney.prog
+
+params  bits, N, cst, ctl, flag
+
+define popc(n, x) = Σ b < n . bit(x, b)
+
+gadget maPrepMasked[q: max(3*bits, flag + 1)](bits, N, flag):
+  for 0 ≤ k < bits:
+    if (N >> k) % 2 = 1:
+      CX(flag, 3*k)
+spec maPrepMasked:
+  ∀ u < 2^bits . ∀ d < 2 .
+    requires   0 < bits  ∧  3*bits ≤ dim  ∧  flag < dim
+               ∧  (∀ i < bits . flag ≠ 3*i)
+    assumes    {{ |u⟩_q[0, 3*bits : 3) ⊗ |d⟩_q[flag] }}
+    ensures    {{ |xorN(bits, u, d * N)⟩_q[0, 3*bits : 3) ⊗ |d⟩_q[flag] }}
+    outcomes   none
+    resource   { toffoli: 0, t: 0, clifford: popc(bits, N), rot: 0, meas: 0,
+                 ops: popc(bits, N), qubits: popc(bits, N) + 1 }
+
+gadget maPrepConst[q: 3*bits](bits, cst):
+  for 0 ≤ k < bits:
+    if (cst >> k) % 2 = 1:
+      X(3*k)
+spec maPrepConst:
+  ∀ u < 2^bits .
+    requires   0 < bits  ∧  3*bits ≤ dim
+    assumes    {{ |u⟩_q[0, 3*bits : 3) }}
+    ensures    {{ |xorN(bits, u, cst)⟩_q[0, 3*bits : 3) }}
+    outcomes   none
+    resource   { toffoli: 0, t: 0, clifford: popc(bits, cst), rot: 0, meas: 0,
+                 ops: popc(bits, cst), qubits: popc(bits, cst) }
+
+gadget maCondAdd[q: max(3*bits + 2, flag + 1)](bits, N, flag):
+  maPrepMasked(bits, N, flag) @ id()
+  gidAdder(bits) @ id()
+  maPrepMasked(bits, N, flag) @ id()
+
+gadget maAddConst[q: 3*bits + 2](bits, cst):
+  maPrepConst(bits, cst) @ id()
+  gidAdder(bits) @ id()
+  maPrepConst(bits, cst) @ id()
+
+gadget maSubConst[q: 3*bits + 2](bits, N):
+  maAddConst(bits, (2^bits) - N) @ id()
+
+gadget maCopyFlag[q: max(3*bits + 2, flag + 1)](bits, flag):
+  CX(3*bits + 1, flag)
+
+gadget maModAddDirty[q: max(3*bits + 5, flag + 1)](bits, N, cst, flag):
+  maAddConst(bits + 1, cst) @ id()
+  maSubConst(bits + 1, N) @ id()
+  maCopyFlag(bits, flag) @ id()
+  maCondAdd(bits + 1, N, flag) @ id()
+
+gadget maFlagUncompute[q: max(3*bits + 5, flag + 1)](bits, cst, flag):
+  maSubConst(bits + 1, cst) @ id()
+  CX(3*bits + 1, flag)
+  X(flag)
+  maAddConst(bits + 1, cst) @ id()
+
+gadget maModAddConst[q: 3*bits + 6](bits, N, cst):
+  maModAddDirty(bits, N, cst, 3*bits + 5) @ id()
+  maFlagUncompute(bits, cst, 3*bits + 5) @ id()
+
+gadget maCtrlModAddConst[q: max(3*bits + 5, max(ctl + 1, flag + 1))](bits, N, cst, ctl, flag):
+  maCondAdd(bits + 1, cst, ctl) @ id()
+  maCondAdd(bits + 1, (2^(bits + 1)) - N, ctl) @ id()
+  CCX(ctl, 3*bits + 1, flag)
+  maCondAdd(bits + 1, N, flag) @ id()
+  maCondAdd(bits + 1, (2^(bits + 1)) - cst, ctl) @ id()
+  CCX(ctl, 3*bits + 1, flag)
+  CX(ctl, flag)
+  maCondAdd(bits + 1, cst, ctl) @ id()
+spec maCtrlModAddConst:
+  ∀ x < N . ∀ d < 2 .
+    requires   1 ≤ bits  ∧  0 < N  ∧  N ≤ 2^bits  ∧  0 < cst  ∧  cst < N
+               ∧  (3 * bits) + 5 ≤ ctl  ∧  ctl < flag  ∧  flag < dim
+    assumes    {{ |0⟩_q[0, 3*bits + 3 : 3) ⊗ |x⟩_q[1, 3*bits + 4 : 3)
+                    ⊗ |0⟩_q[2, 3*bits + 5 : 3) ⊗ |d⟩_q[ctl] ⊗ |0⟩_q[flag] }}
+    ensures    {{ |0⟩_q[0, 3*bits + 3 : 3)
+                    ⊗ |(if d = 1 then (x + cst) % N else x)⟩_q[1, 3*bits + 4 : 3)
+                    ⊗ |0⟩_q[2, 3*bits + 5 : 3) ⊗ |d⟩_q[ctl] ⊗ |0⟩_q[flag] }}
+    outcomes   none
+    resource   { toffoli: 10 * (bits + 1), t: 70 * (bits + 1),
+                 clifford: (40 * (bits + 1)) + 3, rot: 0, meas: 0,
+                 ops: (50 * (bits + 1)) + 3 }

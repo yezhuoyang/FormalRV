@@ -25,6 +25,7 @@ so a new `.prog` is covered the moment it lands.
 | [`Adder/cuccaro.prog`](Adder/cuccaro.prog) | `Cuccaro/CuccaroAdderDef.lean`, `CuccaroAddConst`, `CuccaroSubConst`, `CuccaroCompare`, `CuccaroModReduce`, `CuccaroSQIRCondAdd`, `CuccaroSQIRStyle`, `CuccaroSQIRDirtyFlag/` | 18 | 17 | `cuccaro_adder_correct_full` |
 | [`Adder/gidney.prog`](Adder/gidney.prog) | `RippleCarryAdder/RippleCarryAdderDef.lean` | 15 | 11 | `gidney_adder_correct_full` (`…Correctness.lean:78`) |
 | [`ModMult/modmult.prog`](ModMult/modmult.prog) | `ModMult/ModMultDef.lean` (+ `use ../Adder/cuccaro.prog`) | 5 own | 4 | `modmult_inplace_candidate_state_eq` (`…/InverseAndInPlace.lean:87`) |
+| [`ModularAdder/gidney_modadd.prog`](ModularAdder/gidney_modadd.prog) | `ModularAdder/Gidney/Def.lean` (+ `use ../Adder/gidney.prog`) | 10 own | 3 | `controlledModAddConst_correct` (`Gidney/Correctness.lean:59`) |
 
 **Read `Adder/cuccaro.prog` first.** It is the base of the other two and carries the layout
 convention every file here uses.
@@ -180,6 +181,20 @@ that `requires` and the accumulator does not return to 0 — the claim becomes f
 
 ## WHICH BLOCKS HAVE NO `spec`, AND WHY
 
+⚠⚠ **`maModAddConst` IS THE CLEAREST CASE, AND IT IS A GAP IN THE LEGACY THEOREM, NOT IN THE PORT.**
+`modAddConst_correct` (`ModularAdder/Gidney/Correctness.lean:38`) is a five-part conjunction:
+`WellTyped`, `gidney_target_val bits … = (x + c) % N`, the read band restored, the carry band
+restored, and the flag restored.  It says **nothing about `target_idx bits`** — the TOP target
+wire, at width `bits + 1`.  That wire IS touched by the body, so §8.9 ("`ensures` constrains every
+wire the body touches") cannot be satisfied from this theorem, and writing an `ensures` over the
+low `bits` alone would leave a touched wire unmentioned — the forgotten-ancilla error.
+⇒ The block carries no `spec` until either the legacy theorem is strengthened or the top bit is
+derived (it *is* `0`, since `(x+c) % N < N ≤ 2^bits`, but that is not what the theorem states).
+`maCtrlModAddConst` has no such gap: `controlledModAddConst_correct` is a FULL STATE EQUALITY and
+therefore fixes every wire, which is why it is the one block in this file with a spec.
+
+
+
 A gadget without a `spec` is legal and is the honest form for a fragment whose contract belongs to
 its parent. `assumes none` / `ensures none` are **refused** by the reader (see below), and
 `ensures none` would in any case claim an empty footprint (§8.9) and be false.
@@ -206,7 +221,7 @@ this tree. **178** are `PORT` — they owe a gadget and a spec. Roughly **33** a
 | subfolder | PORT | covered | file |
 |---|---:|---:|---|
 | `Windowed/` | 46 | 0 | — ⚠ **31 of 48 take the `Adder` record**; monomorphise-or-refuse (PLAN §1). Last, not first. |
-| `ModularAdder/` | 28 | 0 | — the next file to write |
+| `ModularAdder/` | 28 | ~10 | `ModularAdder/gidney_modadd.prog` |
 | `RippleCarryAdder/` | 20 | ~14 | via `Adder/gidney.prog` (the *faithful* family) |
 | `ModMult/` | 15 | ~5 | `ModMult/modmult.prog` |
 | `PowerProductLookup/` | 12 | 0 | — needs `SExpr.idx` (hole H5) |
