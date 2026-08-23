@@ -569,4 +569,132 @@ theorem downGate_propRev_applyNat : ∀ (n : Nat) (f : BasisFn),
           rw [← gidIntRevPG_applyNat J f]
           rfl
 
+
+/-! ## §9 ★★★★★★ THE REVERSE LOWERINGS, AND `gidAdder` — the parse, end to end -/
+
+abbrev fprBody : Circ :=
+  Circ.ite (GPred.nonzero (GExpr.var "j"))
+    (Circ.call "gidInteriorRevPatched" [GExpr.var "j"] MapExpr.idM)
+    (Circ.call "gidFirstRevPatched" [] MapExpr.idM)
+
+theorem gidPropRevCell_lower (dim k F : Nat) (env venv : List (String × Nat)) :
+    (FormalRV.QParam.elabAt gidGadgets [] (F+8) (("j", k) :: env)
+        fprBody).toBaseCom [] dim venv 0
+      = some (gateCom dim (gidPropRevCellG k)) := by
+  cases k with
+  | zero => rfl
+  | succ J =>
+      show _ = some (gateCom dim (gidIntRevPG (J+1)))
+      simp only [gidIntRevPG, gidIntRevG, Nat.zero_add]
+      exact congrArg some (by simp only [Nat.zero_add]; rfl)
+
+/-- ★★★★★★ **THE PARSE OF `gidPropRevPatched` IS `downGate gidPropRevCellG Gate.I`.**
+    ⚠ A descending loop is `downFrom … Circ.skip`, and its seed lowers to `Com.cskip = gateCom I`. -/
+theorem gidPropRevPatched_lower_G (dim N F : Nat) (env venv : List (String × Nat)) :
+    (FormalRV.QParam.elabAt gidGadgets [] (F+10) env
+        (Circ.call "gidPropRevPatched" [GExpr.lit N] MapExpr.idM)).toBaseCom [] dim venv 0
+      = some (gateCom dim (downGate gidPropRevCellG Gate.I N)) := by
+  show (FormalRV.QParam.downFrom
+          (fun k => FormalRV.QParam.elabAt gidGadgets [] (F+8) (("j", k) :: env) fprBody)
+          Circ.skip N).toBaseCom [] dim venv 0 = _
+  exact toBaseCom_downFrom_gate [] venv 0 _ gidPropRevCellG
+    (fun k => gidPropRevCell_lower dim k F env venv) N Circ.skip Gate.I rfl
+
+def gidLastRevPG : Nat → Gate
+  -- ⚠ the guard comes FIRST in `gidLastRev`, so at trip 0 the parse is `seq skip (CCX)` —
+  --   the `Gate.I` is on the LEFT.  It is on the RIGHT in `gidLastG`, where the guard is last.
+  | 0     => Gate.seq (Gate.seq Gate.I (Gate.CCX 0 1 2)) (Gate.CX 0 2)
+  | J + 1 => Gate.seq (Gate.seq (Gate.CX (3*(J+1)-1) (3*(J+1)+2))
+                        (Gate.CCX (3*(J+1)) (3*(J+1)+1) (3*(J+1)+2)))
+               (Gate.CX (3*(J+1)) (3*(J+1)+2))
+
+theorem gidLastRevPG_applyNat (J : Nat) (f : BasisFn) :
+    Gate.applyNat (gidLastRevPG (J+1)) f
+      = Gate.applyNat (gidney_adder_bit_step_faithful_last_reverse_patched (J+1)) f := by
+  show Gate.applyNat (Gate.CX (3*(J+1)) (3*(J+1)+2))
+        (Gate.applyNat (Gate.CCX (3*(J+1)) (3*(J+1)+1) (3*(J+1)+2))
+          (Gate.applyNat (Gate.CX (3*(J+1)-1) (3*(J+1)+2)) f)) = _
+  have h : 3*(J+1) - 1 = 3*J + 2 := by omega
+  rw [h]
+  rfl
+
+theorem gidLastRevP_lower_G (dim i F : Nat) (env venv : List (String × Nat)) :
+    (FormalRV.QParam.elabAt gidGadgets [] (F+12) env
+        (Circ.call "gidLastRevPatched" [GExpr.lit i] MapExpr.idM)).toBaseCom [] dim venv 0
+      = some (gateCom dim (gidLastRevPG i)) := by
+  cases i with
+  | zero => rfl
+  | succ J =>
+      show _ = some (gateCom dim (gidLastRevPG (J+1)))
+      simp only [gidLastRevPG, Nat.zero_add]
+      exact congrArg some (by simp only [Nat.zero_add]; rfl)
+
+def gidFullRevPG (n : Nat) : Gate :=
+  Gate.seq (gidLastRevPG (n-1)) (downGate gidPropRevCellG Gate.I (n-1))
+
+theorem gidForwardFullRevPatched_lower_G (dim N F : Nat) (env venv : List (String × Nat)) :
+    (FormalRV.QParam.elabAt gidGadgets [] (F+14) env
+        (Circ.call "gidForwardFullRevPatched" [GExpr.lit N] MapExpr.idM)).toBaseCom [] dim venv 0
+      = some (gateCom dim (gidFullRevPG N)) := by
+  show (Circ.seq
+          (FormalRV.QParam.elabAt gidGadgets [] (F+12) env
+            (Circ.call "gidLastRevPatched" [GExpr.lit (N-1)] MapExpr.idM))
+          (FormalRV.QParam.elabAt gidGadgets [] (F+12) env
+            (Circ.call "gidPropRevPatched" [GExpr.lit (N-1)] MapExpr.idM))).toBaseCom
+              [] dim venv 0 = _
+  exact toBaseCom_seq [] venv 0 _ _ _ _
+    (gidLastRevP_lower_G dim (N-1) F env venv)
+    (gidPropRevPatched_lower_G dim (N-1) (F+2) env venv)
+
+theorem gidFullRevPG_applyNat (m : Nat) (f : BasisFn) :
+    Gate.applyNat (gidFullRevPG (m+2)) f
+      = Gate.applyNat (gidney_adder_forward_faithful_full_reverse_patched (m+2)) f := by
+  show Gate.applyNat (downGate gidPropRevCellG Gate.I (m+1))
+        (Gate.applyNat (gidLastRevPG (m+1)) f) = _
+  rw [gidLastRevPG_applyNat m f, downGate_propRev_applyNat (m+1) _]
+  rfl
+
+/-! ### ★★★★★★ `gidAdder` — three statements, two `toBaseCom_seq`s -/
+
+def gidAdderG (n : Nat) : Gate :=
+  Gate.seq (gidFullG n) (Gate.seq (gateOfCascade n) (gidFullRevPG n))
+where gateOfCascade (n : Nat) : Gate := gidney_final_cx_cascade n
+
+set_option maxHeartbeats 1000000 in
+theorem gidAdder_lower_G (dim N F : Nat) (env venv : List (String × Nat)) :
+    (FormalRV.QParam.elabAt gidGadgets [] (F+17) env
+        (Circ.call "gidAdder" [GExpr.lit N] MapExpr.idM)).toBaseCom [] dim venv 0
+      = some (gateCom dim (gidAdderG N)) := by
+  -- ⚠ A `.seq` DECREMENTS FUEL and a three-statement body parses RIGHT-nested as
+  --   `s₁ ⨾ (s₂ ⨾ s₃)`, so from an outer `F+17` the call costs 1, the outer seq 1 and the inner
+  --   seq 1: the three statements sit at `F+15`, `F+14`, `F+14`.  ONE fixed fuel cannot serve all
+  --   three positions, and the deepest callee here needs `F+14`.
+  show (Circ.seq
+          (FormalRV.QParam.elabAt gidGadgets [] (F+15) env
+            (Circ.call "gidForwardFull" [GExpr.lit N] MapExpr.idM))
+          (Circ.seq
+            (FormalRV.QParam.elabAt gidGadgets [] (F+14) env
+              (Circ.call "gidFinalCxCascade" [GExpr.lit N] MapExpr.idM))
+            (FormalRV.QParam.elabAt gidGadgets [] (F+14) env
+              (Circ.call "gidForwardFullRevPatched" [GExpr.lit N] MapExpr.idM)))).toBaseCom
+                [] dim venv 0 = _
+  exact toBaseCom_seq [] venv 0 _ _ _ _
+    (gidForwardFull_lower_G dim N (F+5) env venv)
+    (toBaseCom_seq [] venv 0 _ _ _ _
+      (gidFinalCx_lower_G dim N (F+6) env venv)
+      (gidForwardFullRevPatched_lower_G dim N F env venv))
+
+/-- ★★★★★★ **THE PARSE OF `gidAdder` HAS THE LEGACY ADDER'S ACTION.**
+
+⚠ The legacy top level is LEFT-nested — `seq (seq forward finalCx) reverse` — and the `.prog`'s
+three statements parse RIGHT-nested.  §2b is what lets the two meet. -/
+theorem gidAdderG_applyNat (m : Nat) (f : BasisFn) :
+    Gate.applyNat (gidAdderG (m+2)) f
+      = Gate.applyNat (gidney_adder_full_faithful_no_measurement_patched (m+2)) f := by
+  show Gate.applyNat (gidFullRevPG (m+2))
+        (Gate.applyNat (gidney_final_cx_cascade (m+2))
+          (Gate.applyNat (gidFullG (m+2)) f)) = _
+  rw [gidFullG_applyNat m f, gidFullRevPG_applyNat m _]
+  rfl
+
 end FormalRV.QParamSpec.CorpusArithGidney
