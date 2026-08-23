@@ -5748,4 +5748,313 @@ theorem cAddModN_chain (bits B N C CT FL u : Nat) (bd : Bool)
   simp only [hv2, hv1, Bool.false_xor, hA, hform]
   rw [hflag, hval]
 
+
+/-! ## §N.25 ★★★★★★ **THE `cAddModN` ROW** — the modular adder, CLOSED
+
+★ Four obligations, all discharged: CIRCUIT (§N.20), SEMANTICS (§13), MATHEMATICS (§N.21) and the
+PLUMBING (§N.22–§N.24).  The body's five statements are state maps, they compose, and one
+`cAddModN_arith` closes both the accumulator and the flag.
+
+⚠ **THE `assumes` HAS `|0⟩` AT THE FLAG — a `ketConst`, not the `|f⟩` every other row carries** — so
+`condAdd_basisOf` does not apply and `cn_basisOf` redoes the bridge for this shape.  The flag being
+a CONSTANT rather than a binder is what makes the row's postcondition "the flag is clean" checkable
+at all: there is no `f` to hide behind.
+
+⚠ The `if cst = 0` guard never fires under the block's own `requires` (`0 < cst`), so the
+lowering's branch is discharged by `if_neg` rather than proved twice.
+
+⚠ `simp only [hs0, update_comm, hchain]` is WRONG: `simp` re-applies `update_comm` to the RESULT
+as well as the input, and the cells then read the two off-block wires in the wrong nesting.  Use
+`simp only [hs0]` then `rw [update_comm …, hchain]`, so the commute lands once.
+⚠ And `hchain` must be BETA-REDUCED first (`simp only [] at hchain`) — `simp only [hs0]` beta-reduces
+the goal, after which the chain's `(fun g => …) x` head no longer matches. -/
+
+/-! ## the PINS -/
+
+abbrev cnW (val : SExpr) : Writer :=
+  ((((Writer.ketConst false (Band.one Space.q (.var "base"))).tensor
+      (Writer.ketE val caOdd)).tensor
+    (Writer.ketConst false caEven)).tensor
+    (Writer.ketConst false (Band.one Space.q (.var "flag")))).tensor
+    (Writer.ketE (.var "d") (Band.one Space.q (.var "ctrl")))
+
+theorem cAddModN_binders : shCAddModNReq.binders
+    = [("u", some (SExpr.var "N")), ("d", some (SExpr.lit 2))] := rfl
+
+theorem cAddModN_assumes : shCAddModNReq.assumes
+    = some { ket := Ket.w (cnW (.var "u")) } := rfl
+
+theorem cAddModN_ensures : shCAddModNReq.ensures
+    = some { ket := Ket.w (cnW (SExpr.mod
+        (SExpr.add (.var "u") (SExpr.mul (.var "d") (.var "cst"))) (.var "N"))) } := rfl
+
+/-- ★★★★★ the `assumes` state.  ⚠ The flag is `|0⟩` — a `ketConst`, not the `|f⟩` every other row
+    carries — so `condAdd_basisOf` does NOT apply and the bridge is redone for this shape. -/
+theorem cn_basisOf (F : Nat) (c : Ctx) (B bits FL CT w jd : Nat) (val : SExpr)
+    (hb : SExpr.evalF shDefs F c (SExpr.var "base") = (B : ℂ))
+    (hn : SExpr.evalF shDefs F c (SExpr.var "bits") = (bits : ℂ))
+    (hval : toN (SExpr.evalF shDefs F c val) = w)
+    (hd : SExpr.evalF shDefs F c (SExpr.var "d") = ((jd : Nat) : ℂ))
+    (hfl : SExpr.evalF shDefs F c (SExpr.var "flag") = (FL : ℂ))
+    (hct : SExpr.evalF shDefs F c (SExpr.var "ctrl") = (CT : ℂ))
+    (hw : w < 2^bits)
+    (hFL : FL < B ∨ B + 2*bits + 1 ≤ FL) :
+    basisOf shDefs F c (cnW val) (fun _ => false)
+      = update (update (cuccaro_input_F B false 0 w) FL false) CT (Nat.testBit jd 0) := by
+  show writeBits (Band.wires shDefs F c (Band.one Space.q (.var "ctrl")))
+        (toN (SExpr.evalF shDefs F c (SExpr.var "d")))
+        ((Band.wires shDefs F c (Band.one Space.q (.var "flag"))).foldl
+          (fun g q => setAt g q false)
+          ((Band.wires shDefs F c caEven).foldl (fun g q => setAt g q false)
+            (writeBits (Band.wires shDefs F c caOdd)
+              (toN (SExpr.evalF shDefs F c val))
+              ((Band.wires shDefs F c (Band.one Space.q (.var "base"))).foldl
+                (fun g q => setAt g q false) (fun _ => false))))) = _
+  rw [wires_one_q shDefs F c _ CT hct, wires_one_q shDefs F c _ FL hfl,
+      wires_carry shDefs F c B hb, wires_ca_odd shDefs F c B bits hb hn,
+      wires_pc shDefs F c B bits hb hn, valN_toN hd, hval, writeBits_one]
+  have hz : ([B].foldl (fun g q => setAt g q false) (fun _ => false)) = (fun _ => false) := by
+    funext x; simp [setAt]
+  rw [hz]
+  congr 1
+  funext q
+  by_cases hqf : q = FL
+  · rw [hqf, foldl_setAtC_mem false [FL] _ FL (by simp), update_eq]
+  · rw [foldl_setAtC_notMem false [FL] _ q (by intro x hx; simp at hx; omega),
+        update_neq _ _ _ _ hqf]
+    rcases input_F_cases B bits q with h | h | ⟨j, hj, rfl⟩ | ⟨j, hj, rfl⟩ | h
+    · rw [foldl_setAtC_notMem false _ _ q (by
+            intro x hx
+            obtain ⟨i, hi, rfl⟩ := List.mem_map.mp hx
+            have := List.mem_range.mp hi; omega),
+          writeBits_stride_off (B+1) 2 w bits _ q (fun i hi => by omega),
+          input_F_out B bits 0 w q (Nat.two_pow_pos bits) hw (Or.inl h)]
+    · rw [h, foldl_setAtC_notMem false _ _ B (by
+            intro x hx
+            obtain ⟨i, hi, rfl⟩ := List.mem_map.mp hx
+            have := List.mem_range.mp hi; omega),
+          writeBits_stride_off (B+1) 2 w bits _ B (fun i hi => by omega),
+          cuccaro_input_F_at_c_in]
+    · rw [foldl_setAtC_notMem false _ _ _ (by
+            intro x hx
+            obtain ⟨i, hi, rfl⟩ := List.mem_map.mp hx
+            have := List.mem_range.mp hi; omega),
+          show B + 2*j + 1 = (B+1) + 2*j from by omega,
+          writeBits_stride_at (B+1) 2 w (by omega) bits _ j hj,
+          show (B+1) + 2*j = B + 2*j + 1 from by omega,
+          cuccaro_input_F_at_b]
+    · rw [foldl_setAtC_mem false _ _ (B + 2*j + 2) (by
+            refine List.mem_map.mpr ⟨j, List.mem_range.mpr hj, ?_⟩
+            omega),
+          cuccaro_input_F_at_a]
+      simp
+    · rw [foldl_setAtC_notMem false _ _ q (by
+            intro x hx
+            obtain ⟨i, hi, rfl⟩ := List.mem_map.mp hx
+            have := List.mem_range.mp hi; omega),
+          writeBits_stride_off (B+1) 2 w bits _ q (fun i hi => by omega),
+          input_F_out B bits 0 w q (Nat.two_pow_pos bits) hw (Or.inr h)]
+
+
+/-! ## THE ROW -/
+
+set_option maxHeartbeats 4000000 in
+theorem cAddModN_correct (F : Nat) (c : Ctx) (dim bits B N C CT FL : Nat)
+    (hnc : c.lookupVar "bits" = (bits : ℂ)) (hbc : c.lookupVar "base" = (B : ℂ))
+    (hNc : c.lookupVar "N" = (N : ℂ)) (hCc : c.lookupVar "cst" = (C : ℂ))
+    (hctc : c.lookupVar "ctrl" = (CT : ℂ)) (hfc : c.lookupVar "flag" = (FL : ℂ))
+    (hN0 : 0 < N) (h2N : 2*N ≤ 2^bits) (hC0 : 0 < C) (hCN : C < N)
+    (hCTout : CT < B ∨ B + 2*bits + 1 ≤ CT) (hFLout : FL < B ∨ B + 2*bits + 1 ≤ FL)
+    (hne : CT ≠ FL)
+    (hdim : B + 2*bits + 1 ≤ dim) (hctd : CT < dim) (hfd : FL < dim) :
+    specTriple shCAddModNReq shDefs F c dim
+      (Com.useq (cmCondAdd dim bits B C CT)
+        (Com.useq (cmCompare dim bits B N FL)
+          (Com.useq (cmCondAdd dim bits B (2^bits - N) FL)
+            (Com.useq (cmCtrlCompare dim bits B C CT FL)
+              (Com.embedU (BaseUCom.CNOT CT FL)))))) := by
+  have hCTb : ∀ i, i < bits → CT ≠ B + 2*i + 2 := fun i hi => by omega
+  have hFLb : ∀ i, i < bits → FL ≠ B + 2*i + 2 := fun i hi => by omega
+  have hPwt : Gate.WellTyped dim (ccPrep bits B N) :=
+    cuccaro_prepareConstRead_wellTyped bits B (2^bits - N) dim (by omega)
+  have hMwt : Gate.WellTyped dim (cuccaro_maj_chain bits B) :=
+    cuccaro_maj_chain_wellTyped bits B dim (by omega)
+  have hMIwt : Gate.WellTyped dim (cuccaro_maj_chain_inv bits B) :=
+    cuccaro_maj_chain_inv_wellTyped bits B dim (by omega)
+  have hAwt : Gate.WellTyped dim (cuccaro_n_bit_adder_full bits B) :=
+    gate_wellTyped_mono
+      (cuccaro_adder_correct_full bits B 0 0 (Nat.two_pow_pos bits)
+        (Nat.two_pow_pos bits)).1 (by omega)
+  have hpm : ∀ (K W : Nat), W < dim → (∀ i, i < bits → W ≠ B + 2*i + 2) →
+      ∀ f, c_eval (caPM dim B K W bits) (pureOf dim f) = pureOf dim (pmF B K W bits f) := by
+    intro K W hWd hWb f
+    exact c_eval_loop_basis (dim := dim) (pmCell dim 0 B K W) (pmAct B K W) (List.range bits)
+      (fun k hk g => pmCell_basis dim B K W k
+        (by have := List.mem_range.mp hk; omega) hWd
+        (by have := hWb k (List.mem_range.mp hk); omega) g) f
+  refine specTriple_of_basis_relabel shCAddModNReq shDefs F c dim _ _ _
+    (fun c' =>
+      (fun g => update g FL (xor (g FL) (g CT)))
+        (pmF B (2^bits - C) CT bits
+          (Gate.applyNat (cuccaro_maj_chain_inv bits B)
+            (ccAct B bits FL
+              (Gate.applyNat (cuccaro_maj_chain bits B)
+                (pmF B (2^bits - C) CT bits
+                  (pmF B (2^bits - N) FL bits
+                   (Gate.applyNat (cuccaro_n_bit_adder_full bits B)
+                    (pmF B (2^bits - N) FL bits
+                     (Gate.applyNat (ccPrep bits B N)
+                      (Gate.applyNat (cuccaro_maj_chain_inv bits B)
+                        (ccAct B bits FL
+                          (Gate.applyNat (cuccaro_maj_chain bits B)
+                            (Gate.applyNat (ccPrep bits B N)
+                              (pmF B C CT bits
+                               (Gate.applyNat (cuccaro_n_bit_adder_full bits B)
+                                (pmF B C CT bits
+                                 (basisOf shDefs F c' (cnW (.var "u"))
+                                   (fun _ => false)))))))))))))))))))
+    cAddModN_assumes cAddModN_ensures rfl rfl ?_
+  rw [cAddModN_binders]
+  intro ju hju jd hjd
+  set cc := (c.withVar "u" ((ju : Nat) : ℂ)).withVar "d" ((jd : Nat) : ℂ) with hccx
+  have hb : ∀ g, SExpr.evalF shDefs g cc (SExpr.var "base") = (B : ℂ) :=
+    fun g => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using hbc)
+  have hn : ∀ g, SExpr.evalF shDefs g cc (SExpr.var "bits") = (bits : ℂ) :=
+    fun g => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using hnc)
+  have hNe : ∀ g, SExpr.evalF shDefs g cc (SExpr.var "N") = (N : ℂ) :=
+    fun g => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using hNc)
+  have hCe : ∀ g, SExpr.evalF shDefs g cc (SExpr.var "cst") = (C : ℂ) :=
+    fun g => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using hCc)
+  have hCTe : ∀ g, SExpr.evalF shDefs g cc (SExpr.var "ctrl") = (CT : ℂ) :=
+    fun g => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using hctc)
+  have hFLe : ∀ g, SExpr.evalF shDefs g cc (SExpr.var "flag") = (FL : ℂ) :=
+    fun g => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using hfc)
+  have hu : ∀ g, SExpr.evalF shDefs g cc (SExpr.var "u") = ((ju : Nat) : ℂ) :=
+    fun g => valN_var _ _ _ _ _ (by rw [hccx]; simp [Ctx.withVar, Ctx.lookupVar])
+  have hdv : ∀ g, SExpr.evalF shDefs g cc (SExpr.var "d") = ((jd : Nat) : ℂ) :=
+    fun g => valN_var _ _ _ _ _ (by rw [hccx]; rfl)
+  have hjuN : ju < N := by rw [valN_toN (valN_var shDefs F c _ N hNc)] at hju; exact hju
+  have hjd2 : jd < 2 := by
+    simpa [valN_toN (valN_lit shDefs F (c.withVar "u" ((ju : Nat) : ℂ)) 2)] using hjd
+  have hjub : ju < 2^bits := by omega
+  have hdN : jd = (if Nat.testBit jd 0 then 1 else 0) := by interval_cases jd <;> simp
+  have hVb : (ju + (if Nat.testBit jd 0 then 1 else 0) * C) % N < 2^bits := by
+    have := Nat.mod_lt (ju + (if Nat.testBit jd 0 then 1 else 0) * C) hN0; omega
+  -- the ASSUMES state, and the CHAIN
+  have hs0 := cn_basisOf F cc B bits FL CT ju jd (.var "u") (hb _) (hn _)
+    (valN_toN (hu _)) (hdv _) (hFLe _) (hCTe _) hjub hFLout
+  have hchain := cAddModN_chain bits B N C CT FL ju (Nat.testBit jd 0)
+    hN0 h2N hC0 hCN hjuN hFLout hCTout hne
+  have hV : toN (SExpr.evalF shDefs F cc
+      (SExpr.mod (SExpr.add (.var "u") (SExpr.mul (.var "d") (.var "cst"))) (.var "N")))
+      = (ju + (if Nat.testBit jd 0 then 1 else 0) * C) % N := by
+    rw [show (if Nat.testBit jd 0 then 1 else 0) * C = jd * C from by rw [← hdN]]
+    exact valN_toN (valN_mod _ _ _ _ _ (ju + jd*C) N
+      (valN_add _ _ _ _ _ ju (jd*C) (hu _) (valN_mul _ _ _ _ _ jd C (hdv _) (hCe _)))
+      (hNe _) hN0)
+  refine ⟨?_, ?_⟩
+  · intro p hp
+    simp only [writerCells, wires_carry shDefs F cc B (hb _),
+               wires_one_q shDefs F cc _ FL (hFLe _), wires_one_q shDefs F cc _ CT (hCTe _),
+               wires_ca_odd shDefs F cc B bits (hb _) (hn _),
+               wires_pc shDefs F cc B bits (hb _) (hn _),
+               hV, valN_toN (hdv _), List.mem_append] at hp
+    simp only [] at hchain
+    simp only [hs0]
+    rw [FormalRV.Framework.update_comm _ FL CT _ _ hne.symm, hchain]
+    rcases hp with ((((hp | hp) | hp) | hp) | hp)
+    · simp only [List.zipIdx, List.map, List.mem_cons, List.not_mem_nil, or_false] at hp
+      subst hp
+      exact ⟨by omega, by
+        rw [update_neq _ _ _ _ (show B ≠ CT by omega),
+            update_neq _ _ _ _ (show B ≠ FL by omega)]
+        exact cuccaro_input_F_at_c_in B false 0 _⟩
+    · simp only [List.mem_map] at hp
+      obtain ⟨q, hq, rfl⟩ := hp
+      obtain ⟨hlt, hqe⟩ := stride_zipIdx_mem (B+1) 2 bits q hq
+      refine ⟨by simp only [hqe]; omega, ?_⟩
+      simp only [hqe, show B + 1 + 2 * q.2 = B + 2 * q.2 + 1 by omega]
+      rw [update_neq _ _ _ _ (show B + 2*q.2 + 1 ≠ CT by omega),
+          update_neq _ _ _ _ (show B + 2*q.2 + 1 ≠ FL by omega)]
+      exact cuccaro_input_F_at_b B q.2 false 0 _
+    · simp only [List.mem_map] at hp
+      obtain ⟨q, hq, rfl⟩ := hp
+      obtain ⟨hlt, hqe⟩ := stride_zipIdx_mem (B+2) 2 bits q hq
+      refine ⟨by simp only [hqe]; omega, ?_⟩
+      simp only [hqe, show B + 2 + 2 * q.2 = B + 2 * q.2 + 2 by omega]
+      rw [update_neq _ _ _ _ (show B + 2*q.2 + 2 ≠ CT by omega),
+          update_neq _ _ _ _ (show B + 2*q.2 + 2 ≠ FL by omega),
+          cuccaro_input_F_at_a B q.2 false 0 _]
+      simp
+    · simp only [List.zipIdx, List.map, List.mem_cons, List.not_mem_nil, or_false] at hp
+      subst hp
+      exact ⟨hfd, by rw [update_neq _ _ _ _ hne.symm, update_eq]⟩
+    · simp only [List.zipIdx, List.map, List.mem_cons, List.not_mem_nil, or_false] at hp
+      subst hp
+      exact ⟨hctd, by rw [update_eq]⟩
+  · simp only [hs0]
+    refine c_eval_useq_basis _ _ _ _
+      (fun f => c_eval_useq_basis _ _ _ _ (hpm C CT hctd hCTb)
+        (fun g => c_eval_useq_basis _ _ _ _ (c_eval_gateCom _ hAwt) (hpm C CT hctd hCTb) g) f)
+      (fun f => c_eval_useq_basis _ _ _ _
+        (fun g => c_eval_useq_basis _ _ _ _ (c_eval_gateCom _ hPwt)
+          (fun h => c_eval_useq_basis _ _ _ _ (c_eval_gateCom _ hMwt)
+            (fun k => c_eval_useq_basis _ _ _ _
+              (fun l => ccCX_basis dim B bits FL (by omega) hfd (by omega) l)
+              (fun l => c_eval_useq_basis _ _ _ _ (c_eval_gateCom _ hMIwt)
+                (c_eval_gateCom _ hPwt) l) k) h) g)
+        (fun g => c_eval_useq_basis _ _ _ _
+          (fun h => c_eval_useq_basis _ _ _ _ (hpm (2^bits - N) FL hfd hFLb)
+            (fun k => c_eval_useq_basis _ _ _ _ (c_eval_gateCom _ hAwt)
+              (hpm (2^bits - N) FL hfd hFLb) k) h)
+          (fun h => c_eval_useq_basis _ _ _ _
+            (fun k => c_eval_useq_basis _ _ _ _ (hpm (2^bits - C) CT hctd hCTb)
+              (fun l => c_eval_useq_basis _ _ _ _ (c_eval_gateCom _ hMwt)
+                (fun m => c_eval_useq_basis _ _ _ _
+                  (fun o => ccCX_basis dim B bits FL (by omega) hfd (by omega) o)
+                  (fun o => c_eval_useq_basis _ _ _ _ (c_eval_gateCom _ hMIwt)
+                    (hpm (2^bits - C) CT hctd hCTb) o) m) l) k)
+            (fun k => c_eval_cx_basis dim CT FL hctd hfd hne k) h) g) f) _
+
+
+/-- ★★★★★★ **THE TWO HALVES MEET** for `cAddModN`.
+    ⚠ The `if cst = 0` guard never fires under the block's own `requires` (`0 < cst`), so the
+    lowering's branch is discharged by `if_neg` rather than proved twice. -/
+theorem cAddModN_meets_its_spec (F : Nat) (c : Ctx) (dim bits B N C CT FL : Nat)
+    (hnc : c.lookupVar "bits" = (bits : ℂ)) (hbc : c.lookupVar "base" = (B : ℂ))
+    (hNc : c.lookupVar "N" = (N : ℂ)) (hCc : c.lookupVar "cst" = (C : ℂ))
+    (hctc : c.lookupVar "ctrl" = (CT : ℂ)) (hfc : c.lookupVar "flag" = (FL : ℂ))
+    (hN0 : 0 < N) (h2N : 2*N ≤ 2^bits) (hC0 : 0 < C) (hCN : C < N)
+    (hCTout : CT < B ∨ B + 2*bits + 1 ≤ CT) (hFLout : FL < B ∨ B + 2*bits + 1 ≤ FL)
+    (hne : CT ≠ FL)
+    (hdim : B + 2*bits + 1 ≤ dim) (hctd : CT < dim) (hfd : FL < dim)
+    (G : Nat) (env venv : List (String × Nat)) (Cm : BaseCom dim)
+    (hC2 : (FormalRV.QParam.elabAt shGadgets [] (G+19) env
+            (Circ.call "cAddModN"
+              [GExpr.lit bits, GExpr.lit B, GExpr.lit N, GExpr.lit C,
+               GExpr.lit CT, GExpr.lit FL] MapExpr.idM)).toBaseCom [] dim venv 0 = some Cm) :
+    specTriple shCAddModNReq shDefs F c dim Cm := by
+  rw [cAddModN_lower_G, if_neg (show ¬ (C = 0) by omega)] at hC2
+  cases hC2
+  exact cAddModN_correct F c dim bits B N C CT FL hnc hbc hNc hCc hctc hfc
+    hN0 h2N hC0 hCN hCTout hFLout hne hdim hctd hfd
+
+/-- ⚠⚠ ANTI-VACUITY at a real setting, `hC` from the corpus's own lowering.  `bits=3, N=4` makes
+    `2*N ≤ 2^bits` TIGHT (8 ≤ 8), and `ctrl`/`flag` sit ABOVE the block `[0,7)`. -/
+theorem cAddModN_row_is_satisfiable (F : Nat) (c : Ctx)
+    (hnc : c.lookupVar "bits" = ((3 : Nat) : ℂ)) (hbc : c.lookupVar "base" = ((0 : Nat) : ℂ))
+    (hNc : c.lookupVar "N" = ((4 : Nat) : ℂ)) (hCc : c.lookupVar "cst" = ((1 : Nat) : ℂ))
+    (hctc : c.lookupVar "ctrl" = ((8 : Nat) : ℂ))
+    (hfc : c.lookupVar "flag" = ((7 : Nat) : ℂ)) :
+    specTriple shCAddModNReq shDefs F c 9
+      (Com.useq (cmCondAdd 9 3 0 1 8)
+        (Com.useq (cmCompare 9 3 0 4 7)
+          (Com.useq (cmCondAdd 9 3 0 (2^3 - 4) 7)
+            (Com.useq (cmCtrlCompare 9 3 0 1 8 7)
+              (Com.embedU (BaseUCom.CNOT 8 7)))))) :=
+  cAddModN_meets_its_spec F c 9 3 0 4 1 8 7 hnc hbc hNc hCc hctc hfc
+    (by omega) (by norm_num) (by omega) (by omega)
+    (Or.inr (by omega)) (Or.inr (by omega)) (by omega) (by omega) (by omega) (by omega)
+    0 [] [] _ (cAddModN_lower_G 9 3 0 4 1 8 7 0 [] [])
+
 end FormalRV.QParamSpec.CorpusShor
