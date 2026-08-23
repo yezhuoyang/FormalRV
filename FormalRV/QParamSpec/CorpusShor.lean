@@ -6386,4 +6386,172 @@ theorem modMulConst_basisOf (F : Nat) (c : Ctx) (bits ju jv : Nat)
           writeBits_stride_off 3 2 jv bits _ q (by intro i hi; omega),
           hmmOut q (by omega)]
 
+/-! ## §N.29 ★★★★★★ **`modMulConst`'s `assumes` IS `modmult_input_F`** — the ASSUMES obligation
+
+★ Six tensor factors, and they tile `[0, 3*bits+3)` EXACTLY: wires 0/1/2, the stride-2 odd band at
+3 carrying `v`, the stride-2 even band at 4 carrying zero, and the CONTIGUOUS band at `2*bits+3`
+carrying `u`.  `input_F_cases 2 bits q` is precisely the right five-way split — `q < 2`, `q = 2`,
+`q = 2+2j+1`, `q = 2+2j+2`, `2*bits+3 ≤ q` — with the last case sub-split on the `u` band.
+
+★ `modmult_input_F` agrees for a reason worth keeping: wires 0 and 1 come out `false` because
+`cuccaro_input_F` returns `false` BELOW its base, and the base here is 2.  The corpus's
+`|0⟩_q[0] ⊗ |0⟩_q[1]` is not decoration — it is what makes the two encodings equal off the block.
+
+⚠ **`hju : ju < 2^bits` IS NOT NEEDED, and that is a genuine asymmetry.**  `hjv` IS needed (the
+strided odd band feeds `input_F_out`, which reads `jv` off-band), but the `u` band is CONTIGUOUS: it
+writes exactly `bits` wires and `modmult_input_F` reads `Nat.testBit ju` on exactly those, so both
+sides truncate identically and the bound earns nothing.  Contrast
+[[arithmetic-layer-already-proves-vanilla-shor]], where the binder bounds were load-bearing off the
+band in THREE separate lemmas — check which it is, do not assume.
+
+⚠ The `u` band is `strideWires (2*bits+3) 1 bits`, so its reads are at `(2*bits+3) + 1*j` and `1*j`
+does NOT reduce at symbolic `j`.  Produce the witness in that exact form (`⟨q - (2*bits+3), _, _⟩`)
+rather than rewriting afterwards. -/
+
+abbrev mcOdd : Band := Band.strided Space.q (SExpr.lit 3)
+  (((SExpr.lit 2).mul (SExpr.var "bits")).add (SExpr.lit 2)) (SExpr.lit 2)
+abbrev mcEven : Band := Band.strided Space.q (SExpr.lit 4)
+  (((SExpr.lit 2).mul (SExpr.var "bits")).add (SExpr.lit 3)) (SExpr.lit 2)
+abbrev mcU : Band := Band.range Space.q
+  (((SExpr.lit 2).mul (SExpr.var "bits")).add (SExpr.lit 3))
+  (((SExpr.lit 3).mul (SExpr.var "bits")).add (SExpr.lit 3))
+
+theorem wires_mc_odd (de : DefEnv) (F : Nat) (c : Ctx) (bits : Nat)
+    (hn : SExpr.evalF de F c (SExpr.var "bits") = (bits : ℂ)) (hb1 : 1 ≤ bits) :
+    Band.wires de F c mcOdd = strideWires 3 2 bits := by
+  rw [wires_strided_q de F c _ _ _ 3 (2*bits+2) 2 (valN_lit _ _ _ _)
+        (valN_add _ _ _ _ _ (2*bits) 2 (valN_mul _ _ _ _ _ 2 bits (valN_lit _ _ _ _) hn)
+          (valN_lit _ _ _ _)) (valN_lit _ _ _ _) (by omega)]
+  congr 1; omega
+
+theorem wires_mc_even (de : DefEnv) (F : Nat) (c : Ctx) (bits : Nat)
+    (hn : SExpr.evalF de F c (SExpr.var "bits") = (bits : ℂ)) (hb1 : 1 ≤ bits) :
+    Band.wires de F c mcEven = strideWires 4 2 bits := by
+  rw [wires_strided_q de F c _ _ _ 4 (2*bits+3) 2 (valN_lit _ _ _ _)
+        (valN_add _ _ _ _ _ (2*bits) 3 (valN_mul _ _ _ _ _ 2 bits (valN_lit _ _ _ _) hn)
+          (valN_lit _ _ _ _)) (valN_lit _ _ _ _) (by omega)]
+  congr 1; omega
+
+theorem wires_mc_u (de : DefEnv) (F : Nat) (c : Ctx) (bits : Nat)
+    (hn : SExpr.evalF de F c (SExpr.var "bits") = (bits : ℂ)) :
+    Band.wires de F c mcU = strideWires (2*bits+3) 1 bits := by
+  rw [wires_range_q de F c _ _ (2*bits+3) (3*bits+3)
+        (valN_add _ _ _ _ _ (2*bits) 3 (valN_mul _ _ _ _ _ 2 bits (valN_lit _ _ _ _) hn)
+          (valN_lit _ _ _ _))
+        (valN_add _ _ _ _ _ (3*bits) 3 (valN_mul _ _ _ _ _ 3 bits (valN_lit _ _ _ _) hn)
+          (valN_lit _ _ _ _))]
+  congr 1; omega
+
+abbrev mcW : Writer :=
+  ((((((Writer.ketConst false (Band.one Space.q (SExpr.lit 0))).tensor
+      (Writer.ketConst false (Band.one Space.q (SExpr.lit 1)))).tensor
+      (Writer.ketConst false (Band.one Space.q (SExpr.lit 2)))).tensor
+      (Writer.ketE (SExpr.var "v") mcOdd)).tensor
+      (Writer.ketConst false mcEven)).tensor
+      (Writer.ketE (SExpr.var "u") mcU))
+
+theorem modMulConst_assumes : shModMulConstReq.assumes = some { ket := Ket.w mcW } := rfl
+
+theorem modMulConst_basisOf (F : Nat) (c : Ctx) (bits ju jv : Nat)
+    (hn : SExpr.evalF shDefs F c (SExpr.var "bits") = (bits : ℂ))
+    (hu : toN (SExpr.evalF shDefs F c (SExpr.var "u")) = ju)
+    (hv : toN (SExpr.evalF shDefs F c (SExpr.var "v")) = jv)
+    (hb1 : 1 ≤ bits) (hjv : jv < 2^bits) :
+    basisOf shDefs F c mcW (fun _ => false) = modmult_input_F bits ju jv := by
+  show writeBits (Band.wires shDefs F c mcU) (toN (SExpr.evalF shDefs F c (SExpr.var "u")))
+        ((Band.wires shDefs F c mcEven).foldl (fun g q => setAt g q false)
+          (writeBits (Band.wires shDefs F c mcOdd)
+            (toN (SExpr.evalF shDefs F c (SExpr.var "v")))
+            ((Band.wires shDefs F c (Band.one Space.q (SExpr.lit 2))).foldl
+              (fun g q => setAt g q false)
+              ((Band.wires shDefs F c (Band.one Space.q (SExpr.lit 1))).foldl
+                (fun g q => setAt g q false)
+                ((Band.wires shDefs F c (Band.one Space.q (SExpr.lit 0))).foldl
+                  (fun g q => setAt g q false) (fun _ => false)))))) = _
+  rw [wires_mc_u shDefs F c bits hn, wires_mc_even shDefs F c bits hn hb1,
+      wires_mc_odd shDefs F c bits hn hb1,
+      wires_one_q shDefs F c _ 0 (valN_lit _ _ _ _),
+      wires_one_q shDefs F c _ 1 (valN_lit _ _ _ _),
+      wires_one_q shDefs F c _ 2 (valN_lit _ _ _ _), hu, hv]
+  have hz : ([(2:Nat)].foldl (fun g q => setAt g q false)
+      ([(1:Nat)].foldl (fun g q => setAt g q false)
+        ([(0:Nat)].foldl (fun g q => setAt g q false) (fun _ => false))))
+      = (fun _ : Nat => false) := by funext x; simp [setAt]
+  rw [hz]
+  funext q
+  show _ = modmult_input_F bits ju jv q
+  -- the RHS, band by band
+  have hmmIn : ∀ x, x < 2*bits+3 ->
+      modmult_input_F bits ju jv x = cuccaro_input_F 2 false 0 jv x := by
+    intro x hx
+    show (if x < 2 + 2*bits + 1 then _ else _) = _
+    rw [if_pos (by omega)]
+  have hmmU : ∀ x, 2*bits+3 <= x -> x < 3*bits+3 ->
+      modmult_input_F bits ju jv x = Nat.testBit ju (x - (2*bits+3)) := by
+    intro x h1 h2
+    show (if x < 2 + 2*bits + 1 then _ else if x < 2 + 2*bits + 1 + bits then _ else _) = _
+    rw [if_neg (by omega), if_pos (by omega)]
+    congr 1; omega
+  have hmmOut : ∀ x, 3*bits+3 <= x -> modmult_input_F bits ju jv x = false := by
+    intro x h1
+    show (if x < 2 + 2*bits + 1 then _ else if x < 2 + 2*bits + 1 + bits then _ else _) = _
+    rw [if_neg (by omega), if_neg (by omega)]
+  -- the LHS: the u band is OFF for every wire below 2*bits+3
+  have hUoff : ∀ (G : BasisFn) x, x < 2*bits+3 ->
+      writeBits (strideWires (2*bits+3) 1 bits) ju G x = G x := by
+    intro G x hx
+    exact writeBits_stride_off (2*bits+3) 1 ju bits G x (by intro i hi; omega)
+  have hEoff : ∀ (G : BasisFn) x, (∀ i, i < bits -> x ≠ 4 + 2*i) ->
+      (strideWires 4 2 bits).foldl (fun g q => setAt g q false) G x = G x := by
+    intro G x hx
+    exact foldl_setAtC_notMem false _ _ x (by
+      intro y hy
+      obtain ⟨i, hi, rfl⟩ := List.mem_map.mp hy
+      exact (hx i (List.mem_range.mp hi)).symm)
+  rcases input_F_cases 2 bits q with h | h | ⟨j, hj, rfl⟩ | ⟨j, hj, rfl⟩ | h
+  · rw [hUoff _ q (by omega), hEoff _ q (by intro i hi; omega),
+        writeBits_stride_off 3 2 jv bits _ q (by intro i hi; omega),
+        hmmIn q (by omega), input_F_out 2 bits 0 jv q (Nat.two_pow_pos bits) hjv (Or.inl h)]
+  · rw [h, hUoff _ 2 (by omega), hEoff _ 2 (by intro i hi; omega),
+        writeBits_stride_off 3 2 jv bits _ 2 (by intro i hi; omega),
+        hmmIn 2 (by omega)]
+    show false = cuccaro_input_F 2 false 0 jv 2
+    simp [cuccaro_input_F]
+  · have he : 2 + 2*j + 1 = 3 + 2*j := by omega
+    rw [he, hUoff _ (3 + 2*j) (by omega), hEoff _ (3 + 2*j) (by intro i hi; omega),
+        writeBits_stride_at 3 2 jv (by omega) bits _ j hj,
+        hmmIn (3 + 2*j) (by omega)]
+    show _ = cuccaro_input_F 2 false 0 jv (3 + 2*j)
+    have : cuccaro_input_F 2 false 0 jv (3 + 2*j) = Nat.testBit jv j := by
+      show (if 3 + 2*j < 2 then _ else _) = _
+      rw [if_neg (by omega)]
+      have h1 : 3 + 2*j - 2 = 2*j + 1 := by omega
+      simp only [h1]
+      rw [if_neg (by omega), if_pos (by omega)]
+      congr 1; omega
+    rw [this]
+  · have he : 2 + 2*j + 2 = 4 + 2*j := by omega
+    rw [he, hUoff _ (4 + 2*j) (by omega)]
+    rw [show ((strideWires 4 2 bits).foldl (fun g q => setAt g q false)
+          (writeBits (strideWires 3 2 bits) jv (fun _ => false)) (4 + 2*j)) = false from by
+      exact foldl_setAtC_mem false _ _ (4 + 2*j) (List.mem_map.mpr ⟨j, List.mem_range.mpr hj, rfl⟩)]
+    rw [hmmIn (4 + 2*j) (by omega)]
+    show false = cuccaro_input_F 2 false 0 jv (4 + 2*j)
+    have h1 : 4 + 2*j - 2 = 2*j + 2 := by omega
+    show false = (if 4 + 2*j < 2 then _ else _)
+    rw [if_neg (by omega)]
+    simp only [h1]
+    rw [if_neg (by omega), if_neg (by omega)]
+    simp
+  · by_cases hlt : q < 3*bits+3
+    · obtain ⟨j, hj, rfl⟩ : ∃ j, j < bits ∧ q = (2*bits+3) + 1*j :=
+        ⟨q - (2*bits+3), by omega, by omega⟩
+      rw [writeBits_stride_at (2*bits+3) 1 ju (by omega) bits _ j hj,
+          hmmU _ (by omega) (by omega)]
+      congr 1; omega
+    · rw [writeBits_stride_off (2*bits+3) 1 ju bits _ q (by intro i hi; omega),
+          hEoff _ q (by intro i hi; omega),
+          writeBits_stride_off 3 2 jv bits _ q (by intro i hi; omega),
+          hmmOut q (by omega)]
+
 end FormalRV.QParamSpec.CorpusShor
