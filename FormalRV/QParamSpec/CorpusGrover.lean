@@ -560,4 +560,291 @@ theorem andChain_row_is_satisfiable (F : Nat) (c : Ctx)
   andChain_meets_its_spec F c 4 3 3 hnc hac (by omega) (by omega) (by omega) 0 [] [] _
     (andChain_lower_G 4 3 3 0 [] [])
 
+
+/-! ## ★★★★★★ **THE `andChainRev` ROW** — the UNCOMPUTE, and Grover's basis column is CLOSED
+
+```
+gadget andChainRev[q: anc + n - 2](n, anc):
+  for 1 ≤ j < n-2:
+    CCX(n-1-j, anc+n-3-j, anc+n-2-j)
+  CCX(0, 1, anc)
+```
+
+★ The same cells as `andChain`, in REVERSE, and its `assumes`/`ensures` are `andChain`'s writers
+SWAPPED — so `acAssumesW` and `acEnsuresW` are both reused verbatim and only the value chain is
+shared work.  Nothing about "reverse" needed a new concept: each `CCX` is its own inverse, and the
+loop simply visits the ancillas top-down.
+
+★ **THE INVARIANT CARRIES BOTH HALVES AT ONCE.**  After `m` reverse cells the TOP `m` ancillas hold
+`y`'s bits and the rest still hold the chain's, so the statement is an `if m0 - m < j`, not two
+separate lemmas — the step needs the PENDING half at `anc+(m0-1-m)` and the DONE half nowhere else.
+
+⚠ **THE WHOLE ROW IS STATED AT `n = m0 + 3`, DELIBERATELY.**  The cell indices are
+`n-1-j`, `anc+n-3-j`, `anc+n-2-j` with `j = 1+k`, and at a symbolic `n` with truncated subtraction
+every `omega` side condition becomes a case analysis on whether `n ≥ 3`.  Substituting the
+`requires` bound up front makes all of them linear.
+
+⚠ `acRFold_x` NEEDS `m ≤ m0`.  Without it `anc + m0 - k` can truncate to `0` at a large `k` and
+collide with an input wire — the "untouched" claim is then FALSE, not merely unprovable.  omega
+found it.
+
+⚠ `anc + 0` IS definitionally `anc` (`Nat.add` recurses on its SECOND argument), so the `j = 0`
+branch needs no conversion — but `rw [show anc = anc + 0 …]` rewrites EVERY `anc`, including the
+ones inside `acRFold anc` and `strideWires anc`, and the goal stops matching.  Normalise the
+HYPOTHESIS with `Nat.add_zero` instead. -/
+
+qparmspec_def grAndChainRevReq from "FormalRV/QParamSpec/QParam/20_Grover.prog" for "andChainRev"
+
+theorem grAndChainRevReq_present :
+    (grAndChainRevReq.assumes.isSome && grAndChainRevReq.ensures.isSome) = true := rfl
+
+/-! ## the REVERSE fold -/
+
+def acRFold (anc m0 m : Nat) (g : BasisFn) : BasisFn :=
+  (List.range m).foldl (fun h k => ccxA (m0+1-k) (anc+m0-1-k) (anc+m0-k) h) g
+
+theorem acRFold_succ (anc m0 m : Nat) (g : BasisFn) :
+    acRFold anc m0 (m+1) g
+      = ccxA (m0+1-m) (anc+m0-1-m) (anc+m0-m) (acRFold anc m0 m g) := by
+  unfold acRFold
+  rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil]
+
+theorem acRFold_off (anc m0 : Nat) (g : BasisFn) (w : Nat) :
+    ∀ m, (∀ k, k < m → w ≠ anc+m0-k) → acRFold anc m0 m g w = g w := by
+  intro m
+  induction m with
+  | zero => intro _; rfl
+  | succ p ih =>
+      intro hw
+      rw [acRFold_succ, ccxA_off _ _ _ _ w (hw p (by omega))]
+      exact ih (fun k hk => hw k (by omega))
+
+theorem acRFold_x (m0 anc x : Nat) (hanc : m0+3 ≤ anc) (s : BasisFn)
+    (hx : ∀ i, i < m0+3 → s i = Nat.testBit x i) :
+    ∀ m, m ≤ m0 → ∀ i, i < m0+3 → acRFold anc m0 m s i = Nat.testBit x i := by
+  intro m hm i hi
+  rw [acRFold_off anc m0 s i m (fun k hk => by omega)]
+  exact hx i hi
+
+/-- ★★★★★★ the AND chain, UNCOMPUTED.  After `m` reverse cells the TOP `m` ancillas hold `y`'s
+    bits and the rest still hold the chain's; the invariant has to carry BOTH halves. -/
+theorem acRFold_inv (m0 anc x y : Nat) (hanc : m0+3 ≤ anc) (s : BasisFn)
+    (hx : ∀ i, i < m0+3 → s i = Nat.testBit x i)
+    (hb : ∀ j, j ≤ m0 → s (anc+j) = acBitB j x y) :
+    ∀ m, m ≤ m0 → ∀ j, j ≤ m0 →
+      acRFold anc m0 m s (anc+j)
+        = if m0 - m < j then Nat.testBit y j else acBitB j x y := by
+  intro m
+  induction m with
+  | zero =>
+      intro _ j hj
+      rw [show acRFold anc m0 0 s = s from rfl, if_neg (by omega)]
+      exact hb j hj
+  | succ p ih =>
+      intro hp j hj
+      rw [acRFold_succ]
+      by_cases hjt : j = m0 - p
+      · subst hjt
+        have hprev : acRFold anc m0 p s (anc + (m0-p)) = acBitB (m0-p) x y := by
+          rw [ih (by omega) (m0-p) (by omega), if_neg (by omega)]
+        have hdn : acRFold anc m0 p s (anc + (m0-1-p)) = acBitB (m0-1-p) x y := by
+          rw [ih (by omega) (m0-1-p) (by omega), if_neg (by omega)]
+        have hctl : acRFold anc m0 p s (m0+1-p) = Nat.testBit x (m0+1-p) :=
+          acRFold_x m0 anc x hanc s hx p (by omega) (m0+1-p) (by omega)
+        rw [show anc + (m0-p) = anc + m0 - p from by omega, ccxA_at,
+            show anc + m0 - p = anc + (m0-p) from by omega, hprev,
+            show anc + m0 - 1 - p = anc + (m0-1-p) from by omega, hdn, hctl,
+            if_pos (by omega)]
+        have hrec : acBitB (m0-p) x y
+            = xor (Nat.testBit y (m0-p))
+                (Nat.testBit x (m0+1-p) && acBitB (m0-1-p) x y) := by
+          obtain ⟨q, hq⟩ : ∃ q, m0 - p = q + 1 := ⟨m0 - p - 1, by omega⟩
+          rw [hq]
+          show xor (Nat.testBit y (q+1)) (Nat.testBit x (q+2) && acBitB q x y) = _
+          rw [show m0 + 1 - p = q + 2 from by omega, show m0 - 1 - p = q from by omega]
+        rw [hrec]
+        cases Nat.testBit y (m0-p) <;>
+          cases (Nat.testBit x (m0+1-p) && acBitB (m0-1-p) x y) <;> rfl
+      · rw [ccxA_off _ _ _ _ _ (by omega), ih (by omega) j hj]
+        by_cases hgt : m0 - p < j
+        · rw [if_pos hgt, if_pos (by omega)]
+        · rw [if_neg hgt, if_neg (by omega)]
+
+
+/-! ## the LOWERING -/
+
+theorem andChainRev_lower_G (dim m0 anc F : Nat) (env venv : List (String × Nat)) :
+    (FormalRV.QParam.elabAt grGadgets [] (F+4) env
+        (Circ.call "andChainRev" [GExpr.lit (m0+3), GExpr.lit anc] MapExpr.idM)).toBaseCom
+          [] dim venv 0
+      = some (Com.useq
+          ((List.range m0).foldl
+            (fun acc k => Com.useq acc (ccxCom dim (m0+1-k) (anc+m0-1-k) (anc+m0-k)))
+            Com.cskip)
+          (ccxCom dim 0 1 anc)) := by
+  show (Circ.seq
+          (FormalRV.QParam.unrollAsc
+            (fun k => FormalRV.QParam.elabAt grGadgets [] (F+1) (("j", 1+k) :: env)
+              (Circ.CCX (GExpr.lit ((m0+3-1)-(1+k)))
+                (GExpr.lit (((anc+(m0+3))-3)-(1+k)))
+                (GExpr.lit (((anc+(m0+3))-2)-(1+k))))) ((m0+3-2) - 1))
+          (FormalRV.QParam.elabAt grGadgets [] (F+2) env
+            (Circ.CCX (GExpr.lit 0) (GExpr.lit 1) (GExpr.lit anc)))).toBaseCom
+            [] dim venv 0 = _
+  rw [show m0+3-2-1 = m0 from by omega]
+  exact toBaseCom_seq [] venv 0 _ _ _ _
+    (toBaseCom_unrollAsc [] dim venv 0 _ _
+      (fun k => by
+        rw [show m0+1-k = (m0+3-1)-(1+k) from by omega,
+            show anc+m0-1-k = ((anc+(m0+3))-3)-(1+k) from by omega,
+            show anc+m0-k = ((anc+(m0+3))-2)-(1+k) from by omega]
+        exact ccxLit_lower_G grGadgets dim ((m0+3-1)-(1+k)) (((anc+(m0+3))-3)-(1+k))
+            (((anc+(m0+3))-2)-(1+k)) F _ venv) m0)
+    (ccxLit_lower_G grGadgets dim 0 1 anc (F+1) env venv)
+
+/-! ## the PINS -/
+
+theorem andChainRev_binders : grAndChainRevReq.binders
+    = [("x", some (SExpr.pow (.lit 2) (.var "n"))),
+       ("y", some (SExpr.pow (.lit 2) (SExpr.sub (.var "n") (.lit 2))))] := rfl
+
+theorem andChainRev_assumes : grAndChainRevReq.assumes
+    = some { ket := Ket.w acEnsuresW } := rfl
+
+theorem andChainRev_ensures : grAndChainRevReq.ensures
+    = some { ket := Ket.w acAssumesW } := rfl
+
+/-! ## THE ROW -/
+
+set_option maxHeartbeats 4000000 in
+theorem andChainRev_correct (F : Nat) (c : Ctx) (dim m0 anc : Nat)
+    (hnc : c.lookupVar "n" = ((m0+3 : Nat) : ℂ)) (hac : c.lookupVar "anc" = (anc : ℂ))
+    (hanc : m0+3 ≤ anc) (hdim : anc + (m0+3) - 2 ≤ dim) :
+    specTriple grAndChainRevReq grDefs (F + (m0+1) + 2) c dim
+      (Com.useq
+        ((List.range m0).foldl
+          (fun acc k => Com.useq acc (ccxCom dim (m0+1-k) (anc+m0-1-k) (anc+m0-k)))
+          Com.cskip)
+        (ccxCom dim 0 1 anc)) := by
+  refine specTriple_of_basis_relabel grAndChainRevReq grDefs (F + (m0+1) + 2) c dim _ _ _
+    (fun c' => ccxA 0 1 anc
+        (acRFold anc m0 m0 (basisOf grDefs (F + (m0+1) + 2) c' acEnsuresW (fun _ => false))))
+    andChainRev_assumes andChainRev_ensures rfl rfl ?_
+  rw [andChainRev_binders]
+  intro jx hjx jy hjy
+  set cc := (c.withVar "x" ((jx : Nat) : ℂ)).withVar "y" ((jy : Nat) : ℂ) with hccx
+  have hnv : ∀ g, SExpr.evalF grDefs g cc (SExpr.var "n") = ((m0+3 : Nat) : ℂ) :=
+    fun g => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using hnc)
+  have hav : ∀ g, SExpr.evalF grDefs g cc (SExpr.var "anc") = (anc : ℂ) :=
+    fun g => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using hac)
+  have hxv : ∀ g, SExpr.evalF grDefs g cc (SExpr.var "x") = ((jx : Nat) : ℂ) :=
+    fun g => valN_var _ _ _ _ _ (by rw [hccx]; simp [Ctx.withVar, Ctx.lookupVar])
+  have hyv : ∀ g, SExpr.evalF grDefs g cc (SExpr.var "y") = ((jy : Nat) : ℂ) :=
+    fun g => valN_var _ _ _ _ _ (by rw [hccx]; rfl)
+  have hwX : Band.wires grDefs (F + (m0+1) + 2) cc acXBand = strideWires 0 1 (m0+3) :=
+    wires_range2 grDefs _ cc _ _ 0 (m0+3) (valN_lit _ _ _ _)
+      (by rw [show 0 + (m0+3) = m0+3 from by omega]; exact hnv _)
+  have hwY : Band.wires grDefs (F + (m0+1) + 2) cc acYBand = strideWires anc 1 (m0+1) :=
+    wires_range2 grDefs _ cc _ _ anc (m0+1) (hav _)
+      (by rw [show anc + (m0+1) = anc + (m0+3) - 2 from by omega]
+          exact valN_sub _ _ _ _ _ (anc+(m0+3)) 2
+            (valN_add _ _ _ _ _ anc (m0+3) (hav _) (hnv _)) (valN_lit _ _ _ _) (by omega))
+  have hV : toN (SExpr.evalF grDefs (F + (m0+1) + 2) cc
+      (SExpr.app "andChainOut" [SExpr.sub (.var "n") (.lit 2), .var "x", .var "y"]))
+      = acOutN (m0+1) jx jy :=
+    valN_toN (gr_acOut_value F cc _ _ _ (m0+1) jx jy
+      (by have e : (m0+3) - 2 = m0+1 := by omega
+          rw [← e]
+          exact valN_sub _ _ _ _ _ (m0+3) 2 (hnv _) (valN_lit _ _ _ _) (by omega))
+      (hxv _) (hyv _))
+  have hs0 : basisOf grDefs (F + (m0+1) + 2) cc acEnsuresW (fun _ => false)
+      = writeBits (strideWires anc 1 (m0+1)) (acOutN (m0+1) jx jy)
+          (writeBits (strideWires 0 1 (m0+3)) jx (fun _ => false)) := by
+    show writeBits (Band.wires grDefs (F + (m0+1) + 2) cc acYBand)
+          (toN (SExpr.evalF grDefs (F + (m0+1) + 2) cc
+            (SExpr.app "andChainOut" [SExpr.sub (.var "n") (.lit 2), .var "x", .var "y"])))
+          (writeBits (Band.wires grDefs (F + (m0+1) + 2) cc acXBand)
+            (toN (SExpr.evalF grDefs (F + (m0+1) + 2) cc (SExpr.var "x")))
+            (fun _ => false)) = _
+    rw [hwX, hwY, valN_toN (hxv _), hV]
+  have hrx : ∀ i, i < m0+3 →
+      writeBits (strideWires anc 1 (m0+1)) (acOutN (m0+1) jx jy)
+        (writeBits (strideWires 0 1 (m0+3)) jx (fun _ => false)) i = Nat.testBit jx i := by
+    intro i hi
+    rw [writeBits_stride_off anc 1 _ (m0+1) _ i (fun p hp => by omega)]
+    conv_lhs => rw [show i = 0 + 1*i from by omega]
+    exact writeBits_stride_at 0 1 jx (by omega) (m0+3) _ i hi
+  have hrb : ∀ j, j ≤ m0 →
+      writeBits (strideWires anc 1 (m0+1)) (acOutN (m0+1) jx jy)
+        (writeBits (strideWires 0 1 (m0+3)) jx (fun _ => false)) (anc+j)
+        = acBitB j jx jy := by
+    intro j hj
+    rw [show anc + j = anc + 1*j from by omega,
+        writeBits_stride_at anc 1 _ (by omega) (m0+1) _ j (by omega),
+        testBit_acOutN jx jy (m0+1) j (by omega)]
+  refine ⟨?_, ?_⟩
+  · intro p hp
+    simp only [writerCells, hwX, hwY, valN_toN (hxv _), valN_toN (hyv _),
+               List.mem_append, List.mem_map] at hp
+    simp only [hs0]
+    rcases hp with hp | hp
+    · obtain ⟨q, hq, rfl⟩ := hp
+      obtain ⟨hlt, hqe⟩ := stride_zipIdx_mem 0 1 (m0+3) q hq
+      refine ⟨by simp only [hqe]; omega, ?_⟩
+      simp only [hqe, show 0 + 1*q.2 = q.2 from by omega]
+      rw [ccxA_off _ _ _ _ _ (by omega)]
+      exact acRFold_x m0 anc jx hanc _ hrx m0 (le_refl _) q.2 hlt
+    · obtain ⟨q, hq, rfl⟩ := hp
+      obtain ⟨hlt, hqe⟩ := stride_zipIdx_mem anc 1 (m0+1) q hq
+      refine ⟨by simp only [hqe]; omega, ?_⟩
+      simp only [hqe, show anc + 1*q.2 = anc + q.2 from by omega]
+      by_cases hz : q.2 = 0
+      · rw [hz]
+        show ccxA 0 1 anc (acRFold anc m0 m0 _) anc = Nat.testBit jy 0
+        rw [ccxA_at]
+        have h0 := acRFold_inv m0 anc jx jy hanc _ hrx hrb m0 (le_refl _) 0 (by omega)
+        rw [if_neg (by omega)] at h0
+        simp only [Nat.add_zero] at h0
+        rw [h0, acRFold_x m0 anc jx hanc _ hrx m0 (le_refl _) 0 (by omega),
+            acRFold_x m0 anc jx hanc _ hrx m0 (le_refl _) 1 (by omega)]
+        show xor (xor (Nat.testBit jy 0) (Nat.testBit jx 0 && Nat.testBit jx 1))
+              (Nat.testBit jx 0 && Nat.testBit jx 1) = _
+        cases Nat.testBit jy 0 <;> cases (Nat.testBit jx 0 && Nat.testBit jx 1) <;> rfl
+      · rw [ccxA_off _ _ _ _ _ (by omega),
+            acRFold_inv m0 anc jx jy hanc _ hrx hrb m0 (le_refl _) q.2 (by omega),
+            if_pos (by omega)]
+  · simp only [hs0]
+    refine c_eval_useq_basis _ _ (acRFold anc m0 m0) (ccxA 0 1 anc) ?_ ?_ _
+    · exact fun f => c_eval_loop_basis (dim := dim)
+        (fun k => ccxCom dim (m0+1-k) (anc+m0-1-k) (anc+m0-k))
+        (fun k => ccxA (m0+1-k) (anc+m0-1-k) (anc+m0-k)) (List.range m0)
+        (fun k hk g => by
+          have hkn := List.mem_range.mp hk
+          exact ccxCom_basis dim (m0+1-k) (anc+m0-1-k) (anc+m0-k) (by omega) (by omega)
+            (by omega) (by omega) (by omega) (by omega) g) f
+    · exact fun f => ccxCom_basis dim 0 1 anc (by omega) (by omega) (by omega)
+        (by omega) (by omega) (by omega) f
+
+theorem andChainRev_meets_its_spec (F : Nat) (c : Ctx) (dim m0 anc : Nat)
+    (hnc : c.lookupVar "n" = ((m0+3 : Nat) : ℂ)) (hac : c.lookupVar "anc" = (anc : ℂ))
+    (hanc : m0+3 ≤ anc) (hdim : anc + (m0+3) - 2 ≤ dim)
+    (G : Nat) (env venv : List (String × Nat)) (Cm : BaseCom dim)
+    (hC : (FormalRV.QParam.elabAt grGadgets [] (G+4) env
+            (Circ.call "andChainRev" [GExpr.lit (m0+3), GExpr.lit anc] MapExpr.idM)).toBaseCom
+              [] dim venv 0 = some Cm) :
+    specTriple grAndChainRevReq grDefs (F + (m0+1) + 2) c dim Cm := by
+  rw [andChainRev_lower_G] at hC
+  cases hC
+  exact andChainRev_correct F c dim m0 anc hnc hac hanc hdim
+
+theorem andChainRev_row_is_satisfiable (F : Nat) (c : Ctx)
+    (hnc : c.lookupVar "n" = ((0+3 : Nat) : ℂ)) (hac : c.lookupVar "anc" = ((3 : Nat) : ℂ)) :
+    specTriple grAndChainRevReq grDefs (F + (0+1) + 2) c 4
+      (Com.useq
+        ((List.range 0).foldl
+          (fun acc k => Com.useq acc (ccxCom 4 (0+1-k) (3+0-1-k) (3+0-k))) Com.cskip)
+        (ccxCom 4 0 1 3)) :=
+  andChainRev_meets_its_spec F c 4 0 3 hnc hac (by omega) (by omega) 0 [] [] _
+    (andChainRev_lower_G 4 0 3 0 [] [])
+
 end FormalRV.QParamSpec.CorpusGrover
