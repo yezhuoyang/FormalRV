@@ -153,13 +153,43 @@ per-opcode hold and `lastEndAt` the makespan — and it is the model the emitted
 line reports.  A second timing walk here would be a rival rail for the resource judgment to
 disagree with. -/
 
-/-- Every instruction's `[start, start + hold)` window, in listing order.
+/-- Every instruction's `[start, start + hold)` window, at its ABSOLUTE time.
+
 ★ THE HOLD MODEL IS `Compile.opHold` — reused, not re-chosen.  It is the same table the listing's
-own `# holds` header reports. -/
+own `# holds` header reports.
+
+⚠⚠ **A LOOP BODY IS VISITED AT ITS LAST TRIP'S OFFSET, AND THAT IS A REAL FIX, NOT A REFINEMENT.**
+This walk previously took each op's `startAt` as its absolute time, which inside a `forRange` is the
+time RELATIVE TO A TRIP.  On a 4-trip loop of period 54 it reported a makespan of 54 where the true
+extent is 216 — an under-report by the trip count, on the one quantity every timing claim rests on.
+It was invisible only because no shipped listing loops, which is the same reason the loop invariants
+are vacuous: one gap was hiding the other.
+
+⚠ WHAT THIS DOES AND DOES NOT COVER.  Visiting the LAST trip is exact for the makespan (trips are
+uniform and the last is latest) and it checks ONE REPRESENTATIVE TRIP for `serialFits` /
+`siteExclusive` / `reactionOK`.  It does NOT check conflicts BETWEEN trips — that is
+`Schedule.body_fits_no_cross_trip_conflict`, which exists and is the obligation `forRange`'s period
+carries.  Enumerating every trip is not an option: `hi` is an `IdxExpr` and need not be a literal.
+
+⚠ THE LOOP VARIABLE IS UNBOUND HERE, so `env` sends it to 0 — which is exactly right for a
+body-relative `startAt`, and is why the trip offset is added rather than substituted. -/
 def windows (d : Nat) (env : String → Nat) (p : SysProg) : List (Nat × Nat × SysOp) :=
-  (opsOf p).map (fun o =>
-    let s := o.startAt.value.eval env
-    (s, s + FormalRV.System.Compile.opHold d o.kind, o))
+  go [(0, p)] []
+where
+  go (stack : List (Nat × SysProg)) (acc : List (Nat × Nat × SysOp)) : List (Nat × Nat × SysOp) :=
+    match stack with
+    | [] => acc.reverse
+    | (_, .skip) :: rest => go rest acc
+    | (off, .op o) :: rest =>
+      let s := off + o.startAt.value.eval env
+      go rest ((s, s + FormalRV.System.Compile.opHold d o.kind, o) :: acc)
+    | (off, .seq a b) :: rest => go ((off, a) :: (off, b) :: rest) acc
+    | (off, .forRange _ lo hi period body) :: rest =>
+      let n := hi.eval env - lo.eval env
+      if n == 0 then go rest acc
+      else go ((off + (n - 1) * period.value.eval env, body) :: rest) acc
+  termination_by (stack.map (fun q => SysProg.nodes q.2)).sum
+  decreasing_by all_goals (simp [SysProg.nodes]; try omega)
 
 /-- The listing's makespan in cycles: the last window to close.
 

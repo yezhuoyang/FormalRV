@@ -244,6 +244,57 @@ which is the artifact `SysProg.pretty` exists to prevent. -/
 #guard countLoops measAddSys.body == 0
 #guard measAddSys.body.periodOf == none
 
+/-! ## §5c. ⚠⚠ THE LOOP ARM, WHICH NO SHIPPED LISTING REACHES — AND THE DEFECT IT WAS HIDING.
+
+The corpus is fully unrolled, so every `forRange` arm in this file's walks was dead code.  Dead code
+that computes a NUMBER is the dangerous kind: `windows` took each op's `startAt` as its absolute
+time, which inside a loop is the time RELATIVE TO A TRIP, so `makespan` under-reported a looping
+schedule BY ITS TRIP COUNT — the one quantity every timing claim rests on.  Nothing could see it
+because nothing loops, and nothing loops because the emitter unrolls: one gap was hiding the other.
+
+★ So the loop arm is exercised HERE, on a constructed listing, and pinned.  These are the numbers a
+loop-preserving emitter would have to reproduce. -/
+
+/-- A 4-trip loop, period 54: one merge and its decode per trip. -/
+private def looped4 : SysProg :=
+  .forRange "i" (.lit 0) (.lit 4) ⟨.lit 54, .cycles⟩ (Parser.spine [
+    .op { kind := .measure 0, qubits := [.var "i"], startAt := ⟨.lit 0, .cycles⟩ },
+    .op { kind := .decodeSyndrome (.lit 27), qubits := [.var "i"],
+          startAt := ⟨.lit 27, .cycles⟩ } ])
+
+/-! ★★ THE MAKESPAN IS THE WHOLE LOOP, NOT ONE TRIP: `(4-1)·54 + 54 = 216`.
+⚠ It read **54** before this was fixed. -/
+#guard makespan 27 litEnv looped4 == 216
+#guard makespan 27 litEnv looped4 == 3 * 54 + 54
+
+/-! ⚠ AND IT SCALES WITH THE TRIP COUNT — a makespan that ignored the loop would be equal for both. -/
+#guard makespan 27 litEnv
+  (.forRange "i" (.lit 0) (.lit 8) ⟨.lit 54, .cycles⟩ (Parser.spine [
+    .op { kind := .measure 0, qubits := [.var "i"], startAt := ⟨.lit 0, .cycles⟩ },
+    .op { kind := .decodeSyndrome (.lit 27), qubits := [.var "i"],
+          startAt := ⟨.lit 27, .cycles⟩ } ])) == 7 * 54 + 54
+
+/-! ⚠ `costOf` COUNTS THE BODY ONCE — a resource figure over a looping listing is PER TRIP.  That is
+deliberate (the trip count is an `IdxExpr` and need not be a literal), and it is pinned so the
+number is never read as a whole-program total. -/
+#guard (costOf looped4).ops == 2
+#guard (costOf looped4).measures == 1
+#guard countLoops looped4 == 1
+
+/-! ★ A ZERO-TRIP LOOP OCCUPIES NO TIME — the `n = 0` arm, which a `(n-1)` written without the guard
+would wrap around on `Nat`. -/
+#guard makespan 27 litEnv
+  (.forRange "i" (.lit 0) (.lit 0) ⟨.lit 54, .cycles⟩
+    (.op { kind := .measure 0, qubits := [.lit 0], startAt := ⟨.lit 0, .cycles⟩ })) == 0
+
+/-! ⚠⚠ WHAT THE LOOP ARM DOES **NOT** CHECK.  `windows` visits ONE representative trip, so
+`serialFits`/`siteExclusive` say nothing about conflicts BETWEEN trips — that is
+`Schedule.body_fits_no_cross_trip_conflict`, the obligation `forRange`'s period exists to carry.
+Enumerating every trip is not available: `hi` is an `IdxExpr` and need not be a literal.
+Pinned as a LIMIT, so a green result here is not read as more than it is. -/
+#guard serialFits 27 litEnv looped4 == true
+#guard (windows 27 litEnv looped4).length == 2   -- ⚠ TWO windows for a FOUR-trip loop
+
 /-! ## §6. ★★ THE CROSS-LAYER EQUALITY — MAGIC CLAIMED IS MAGIC SCHEDULED.
 
 Each listing's header records what the PPM program it was compiled from required.  It now equals
