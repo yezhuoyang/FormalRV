@@ -33,16 +33,16 @@ gadget addConstInto(bits, cst, accBase, addBase):
 gadget cPrepMasked(ctrlIdx, addBase, cst, n):
   for 0 <= i < n:
     if (cst >> i) % 2 = 1:
-      gate CX[ctrlIdx, addBase+i]
+      gate CX q[ctrlIdx], q[addBase+i]
 
 gadget cPrepConst(addBase, cst, n):
   for 0 <= i < n:
     if (cst >> i) % 2 = 1:
-      gate X[addBase+i]
+      gate X q[addBase+i]
 
 gadget cxCascade(n, cStride, cBase, tStride, tBase):
   for 0 <= i < n:
-    gate CX[cBase+cStride·i, tBase+tStride·i]
+    gate CX q[cBase+cStride·i], q[tBase+tStride·i]
 
 gadget accYSwapG(bits, aBase, aStride, yBase, yStride):
   cxCascade(bits, aStride, aBase, yStride, yBase) @ id()
@@ -68,23 +68,23 @@ gadget relocUmaChainRev(n, accBase, addBase):
       cuccaroUMA(addBase+n-2-k, accBase+n-1-k, addBase+n-1-k) @ id()
 
 gadget cuccaroMAJ(a, b, cin):
-  gate CX[cin, b]
-  gate CX[cin, a]
-  gate CCX[a, b, cin]
+  gate CX q[cin], q[b]
+  gate CX q[cin], q[a]
+  gate CCX q[a], q[b], q[cin]
 
 gadget cuccaroUMA(a, b, cin):
-  gate CCX[a, b, cin]
-  gate CX[cin, a]
-  gate CX[a, b]
+  gate CCX q[a], q[b], q[cin]
+  gate CX q[cin], q[a]
+  gate CX q[a], q[b]
 
 gadget hadamards(base, n):
   for 0 <= i < n:
-    rot Z[base+i] by pi/2^2
-    rot X[base+i] by pi/2^2
-    rot Z[base+i] by pi/2^2
+    rot Z q[base+i] by pi/2^2
+    rot X q[base+i] by pi/2^2
+    rot Z q[base+i] by pi/2^2
 
 gadget holdCtrl(ctrl):
-  gate X[ctrl]
+  gate X q[ctrl]
 
 gadget gModExpIdealLoaded(wExp, wMul, W, bits, gSep, pieceLen, pBase, wBase, addrZone, expWire, recBase, numMults, numWin, numWinMul, tSize, ctrl, cb, nA):
   for 0 <= m < numMults:
@@ -107,7 +107,7 @@ gadget gLaRwAtLoaded(wExp, wMul, W, bits, gSep, pieceLen, srcBase, tgtBase, addr
 
 gadget copyWindowTo(w, yBase, j, addrBase):
   for 0 <= i < w:
-    gate CX[yBase+j·w+i, addrBase+i]
+    gate CX q[yBase+j·w+i], q[addrBase+i]
 
 gadget gLaRunwayAt(w, W, bits, gSep, pieceLen, addrBase, ancBase, ppLow, ppHigh, runBase, ctrl, tOff, cb):
   unaryQROMSegCoh(w, W, addrBase, ancBase, runBase+((bits+gSep-1)/gSep)·pieceLen, 1, gSep, pieceLen+1, ctrl, 0, tOff, cb) @ id()
@@ -120,35 +120,35 @@ gadget gRunwayAdd(bits, gSep, pieceLen, runBase):
 
 gadget unaryQROMSegCoh(d, W, addrBase, ancBase, posBase, posStride, segLen, segStride, ctrl, base, tOff, cb):
   if d != 0:
-    gate CCX[ctrl, addrBase+d-1, ancBase+d-1]
+    gate CCX q[ctrl], q[addrBase+d-1], q[ancBase+d-1]
     unaryQROMSegCoh(d-1, W, addrBase, ancBase, posBase, posStride, segLen, segStride, ancBase+d-1, base+2^(d-1), tOff, cb) @ id()
-    gate CX[ctrl, ancBase+d-1]
+    gate CX q[ctrl], q[ancBase+d-1]
     unaryQROMSegCoh(d-1, W, addrBase, ancBase, posBase, posStride, segLen, segStride, ancBase+d-1, base, tOff, cb+2^(d-1)-1) @ id()
-    gate CX[ctrl, ancBase+d-1]
-    rot Z[ancBase+d-1] by pi/2^2
-    rot X[ancBase+d-1] by pi/2^2
-    rot Z[ancBase+d-1] by pi/2^2
-    measure Z[ancBase+d-1] -> c[cb+2^(d)-2]
+    gate CX q[ctrl], q[ancBase+d-1]
+    rot Z q[ancBase+d-1] by pi/2^2
+    rot X q[ancBase+d-1] by pi/2^2
+    rot Z q[ancBase+d-1] by pi/2^2
+    measure Z q[ancBase+d-1] -> c[cb+2^(d)-2]
     when c[cb+2^(d)-2]:
-      rot Z[addrBase+d-1] by pi/2^2
-      rot X[addrBase+d-1] by pi/2^2
-      rot Z[addrBase+d-1] by pi/2^2
-      gate CX[ctrl, addrBase+d-1]
-      rot Z[addrBase+d-1] by pi/2^2
-      rot X[addrBase+d-1] by pi/2^2
-      rot Z[addrBase+d-1] by pi/2^2
-      gate X[ancBase+d-1]
+      rot Z q[addrBase+d-1] by pi/2^2
+      rot X q[addrBase+d-1] by pi/2^2
+      rot Z q[addrBase+d-1] by pi/2^2
+      gate CX q[ctrl], q[addrBase+d-1]
+      rot Z q[addrBase+d-1] by pi/2^2
+      rot X q[addrBase+d-1] by pi/2^2
+      rot Z q[addrBase+d-1] by pi/2^2
+      gate X q[ancBase+d-1]
   else:
     for 0 <= j < W:
       if (T[tOff+base] >> W-1-j) % 2 = 1:
-        gate CX[ctrl, posBase+segStride·((W-1-j)/segLen)+posStride·((W-1-j) mod segLen)]
+        gate CX q[ctrl], q[posBase+segStride·((W-1-j)/segLen)+posStride·((W-1-j) mod segLen)]
 
 gadget ge2021Unlookup(W, posBase, posStride, segLen, segStride, w, addrBase, ppLow, ppHigh, tOff):
   for 0 <= i < W:
-    rot Z[posBase+segStride·(i/segLen)+posStride·(i mod segLen)] by pi/2^2
-    rot X[posBase+segStride·(i/segLen)+posStride·(i mod segLen)] by pi/2^2
-    rot Z[posBase+segStride·(i/segLen)+posStride·(i mod segLen)] by pi/2^2
-    measure Z[posBase+segStride·(i/segLen)+posStride·(i mod segLen)] -> c[posBase+segStride·(i/segLen)+posStride·(i mod segLen)]
+    rot Z q[posBase+segStride·(i/segLen)+posStride·(i mod segLen)] by pi/2^2
+    rot X q[posBase+segStride·(i/segLen)+posStride·(i mod segLen)] by pi/2^2
+    rot Z q[posBase+segStride·(i/segLen)+posStride·(i mod segLen)] by pi/2^2
+    measure Z q[posBase+segStride·(i/segLen)+posStride·(i mod segLen)] -> c[posBase+segStride·(i/segLen)+posStride·(i mod segLen)]
   powerProduct(w/2, addrBase, ppLow) @ id()
   powerProduct(w-w/2, addrBase+w/2, ppHigh) @ id()
   for 0 <= i < W:
@@ -158,39 +158,39 @@ gadget ge2021Unlookup(W, posBase, posStride, segLen, segStride, w, addrBase, ppL
   powerProductRelease(w-w/2, addrBase+w/2, ppHigh) @ id()
   for 0 <= i < W:
     when c[posBase+segStride·(i/segLen)+posStride·(i mod segLen)]:
-      gate X[posBase+segStride·(i/segLen)+posStride·(i mod segLen)]
+      gate X q[posBase+segStride·(i/segLen)+posStride·(i mod segLen)]
 
 gadget powerProduct(k, addrBase, ppBase):
-  gate X[ppBase]
-  gate CX[addrBase, ppBase+1]
+  gate X q[ppBase]
+  gate CX q[addrBase], q[ppBase+1]
   for 1 <= i < k:
-    gate CX[addrBase+i, ppBase+2^(i)]
+    gate CX q[addrBase+i], q[ppBase+2^(i)]
     for 1 <= S < 2^(i):
-      gate CCX[ppBase+S, addrBase+i, ppBase+S+2^(i)]
+      gate CCX q[ppBase+S], q[addrBase+i], q[ppBase+S+2^(i)]
 
 gadget powerProductRelease(k, addrBase, ppBase):
   for 0 <= i < k:
     for 1 <= S < 2^(k-1-i):
-      rot Z[ppBase+S+2^(k-1-i)] by pi/2^2
-      rot X[ppBase+S+2^(k-1-i)] by pi/2^2
-      rot Z[ppBase+S+2^(k-1-i)] by pi/2^2
-      measure Z[ppBase+S+2^(k-1-i)] -> c[ppBase+S+2^(k-1-i)]
+      rot Z q[ppBase+S+2^(k-1-i)] by pi/2^2
+      rot X q[ppBase+S+2^(k-1-i)] by pi/2^2
+      rot Z q[ppBase+S+2^(k-1-i)] by pi/2^2
+      measure Z q[ppBase+S+2^(k-1-i)] -> c[ppBase+S+2^(k-1-i)]
       when c[ppBase+S+2^(k-1-i)]:
-        rot Z[ppBase+S] by -pi/2^0+2
-        rot Z[addrBase+k-1-i] by -pi/2^0+2
-        rot Z[ppBase+S]Z[addrBase+k-1-i] by pi/2^0+2
-        gate X[ppBase+S+2^(k-1-i)]
+        rot Z q[ppBase+S] by -pi/2^0+2
+        rot Z q[addrBase+k-1-i] by -pi/2^0+2
+        rot Z q[ppBase+S] Z q[addrBase+k-1-i] by pi/2^0+2
+        gate X q[ppBase+S+2^(k-1-i)]
   for 0 <= i < k:
-    gate CX[addrBase+i, ppBase+2^(i)]
-  gate X[ppBase]
+    gate CX q[addrBase+i], q[ppBase+2^(i)]
+  gate X q[ppBase]
 
 gadget maskedPhaseFlips(kL, kH, ppLow, ppHigh, tOff):
   for 0 <= mL < 2^(kL):
     for 0 <= mH < 2^(kH):
       if (Tbar[tOff+mL] >> mH) % 2 = 1:
-        rot Z[ppLow+mL] by -pi/2^0+2
-        rot Z[ppHigh+mH] by -pi/2^0+2
-        rot Z[ppLow+mL]Z[ppHigh+mH] by pi/2^0+2
+        rot Z q[ppLow+mL] by -pi/2^0+2
+        rot Z q[ppHigh+mH] by -pi/2^0+2
+        rot Z q[ppLow+mL] Z q[ppHigh+mH] by pi/2^0+2
 
 gadget gIdealIQFT(wExp, expWire, numMults, nA):
   for 0 <= m < numMults:
@@ -199,50 +199,50 @@ gadget gIdealIQFT(wExp, expWire, numMults, nA):
 gadget gIdealIQFTRead(wExp, expWire, m, nA):
   for 0 <= i < wExp:
     for ((m·wExp)/nA)·nA <= u < m·wExp+i:
-      rot Z[expWire+u] by -pi/2^m·wExp+i-u+2
-      rot Z[expWire+m·wExp+i] by -pi/2^m·wExp+i-u+2
-      rot Z[expWire+u]Z[expWire+m·wExp+i] by pi/2^m·wExp+i-u+2
-    rot Z[expWire+m·wExp+i] by pi/2^2
-    rot X[expWire+m·wExp+i] by pi/2^2
-    rot Z[expWire+m·wExp+i] by pi/2^2
+      rot Z q[expWire+u] by -pi/2^m·wExp+i-u+2
+      rot Z q[expWire+m·wExp+i] by -pi/2^m·wExp+i-u+2
+      rot Z q[expWire+u] Z q[expWire+m·wExp+i] by pi/2^m·wExp+i-u+2
+    rot Z q[expWire+m·wExp+i] by pi/2^2
+    rot X q[expWire+m·wExp+i] by pi/2^2
+    rot Z q[expWire+m·wExp+i] by pi/2^2
 
 gadget gExpAllMeasure(wExp, expWire, recBase, numMults):
   for 0 <= g < numMults·wExp:
-    measure Z[expWire+g] -> c[expWire+g]
+    measure Z q[expWire+g] -> c[expWire+g]
     when c[expWire+g]:
-      gate CX[expWire+g, recBase+g]
-      gate X[expWire+g]
+      gate CX q[expWire+g], q[recBase+g]
+      gate X q[expWire+g]
 
 gadget readout(bits, gSep, pieceLen, pBase, wBase, numMults):
   for 0 <= i < ((bits+gSep-1)/gSep)·(2·pieceLen+1):
-    measure Z[pBase+(numMults mod 2)·(wBase-pBase)+i] -> c[i]
+    measure Z q[pBase+(numMults mod 2)·(wBase-pBase)+i] -> c[i]
 
 gadget gExpWindowPrep(wExp, expWire, recBase, m):
   for 0 <= i < wExp:
-    rot Z[expWire+i] by pi/2^2
-    rot X[expWire+i] by pi/2^2
-    rot Z[expWire+i] by pi/2^2
+    rot Z q[expWire+i] by pi/2^2
+    rot X q[expWire+i] by pi/2^2
+    rot Z q[expWire+i] by pi/2^2
 
 gadget gExpWindowRead(wExp, expWire, recBase, m, nA):
   for 0 <= i < wExp:
     for ((m·wExp)/nA)·nA <= u < m·wExp+i:
       when c[recBase+u]:
-        rot Z[expWire+i] by -pi/2^m·wExp+i-u+1
-    rot Z[expWire+i] by pi/2^2
-    rot X[expWire+i] by pi/2^2
-    rot Z[expWire+i] by pi/2^2
-    measure Z[expWire+i] -> c[expWire+i]
+        rot Z q[expWire+i] by -pi/2^m·wExp+i-u+1
+    rot Z q[expWire+i] by pi/2^2
+    rot X q[expWire+i] by pi/2^2
+    rot Z q[expWire+i] by pi/2^2
+    measure Z q[expWire+i] -> c[expWire+i]
     when c[expWire+i]:
-      gate CX[expWire+i, recBase+m·wExp+i]
-      gate X[expWire+i]
+      gate CX q[expWire+i], q[recBase+m·wExp+i]
+      gate X q[expWire+i]
 
 program[q: dim, c: dim+dim]:
   cosetPrepFromZero(bits, cm, N, Ninv, 1, pBase, accBase, addBase) @ id()
   cosetPrepFromZero(bits, cm, N, Ninv, 0, wBase, accBase, addBase) @ id()
   hadamards(expWire, numMults·wExp) @ id()
-  gate X[ctrl]
+  gate X q[ctrl]
   gModExpIdealLoaded(wExp, wMul, W, bits, gSep, pieceLen, pBase, wBase, addrZone, expWire, recBase, numMults, numWin, numWinMul, tSize, ctrl, cb, nA) @ id()
   gIdealIQFT(wExp, expWire, numMults, nA) @ id()
   gExpAllMeasure(wExp, expWire, recBase, numMults) @ id()
   for 0 <= i < ((bits+gSep-1)/gSep)·(2·pieceLen+1):
-    measure Z[pBase+(numMults mod 2)·(wBase-pBase)+i] -> c[dim+i]
+    measure Z q[pBase+(numMults mod 2)·(wBase-pBase)+i] -> c[dim+i]

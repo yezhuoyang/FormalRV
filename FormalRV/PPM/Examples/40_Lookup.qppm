@@ -5,29 +5,29 @@ gadget unaryQROMCoh(d, W, addrBase, ancBase, posBase, posStride, ctlW, base, tOf
 
 gadget unaryQROMSegCoh(d, W, addrBase, ancBase, posBase, posStride, segLen, segStride, ctlW, base, tOff, cb):
   if d != 0:
-    gate CCX[ctlW, addrBase+(d-1), ancBase+(d-1)]
+    gate CCX q[ctlW], q[addrBase+(d-1)], q[ancBase+(d-1)]
     unaryQROMSegCoh(d-1, W, addrBase, ancBase, posBase, posStride, segLen, segStride, ancBase+(d-1), base+2^(d-1), tOff, cb) @ id()
-    gate CX[ctlW, ancBase+(d-1)]
+    gate CX q[ctlW], q[ancBase+(d-1)]
     unaryQROMSegCoh(d-1, W, addrBase, ancBase, posBase, posStride, segLen, segStride, ancBase+(d-1), base, tOff, cb+2^(d-1)-1) @ id()
-    gate CX[ctlW, ancBase+(d-1)]
-    rot Z[ancBase+(d-1)] by pi/2^2
-    rot X[ancBase+(d-1)] by pi/2^2
-    rot Z[ancBase+(d-1)] by pi/2^2
-    measure Z[ancBase+(d-1)] -> c[cb+2^(d)-2]
+    gate CX q[ctlW], q[ancBase+(d-1)]
+    rot Z q[ancBase+(d-1)] by pi/2^2
+    rot X q[ancBase+(d-1)] by pi/2^2
+    rot Z q[ancBase+(d-1)] by pi/2^2
+    measure Z q[ancBase+(d-1)] -> c[cb+2^(d)-2]
     when c[cb+2^(d)-2]:
-      rot Z[addrBase+(d-1)] by pi/2^2
-      rot X[addrBase+(d-1)] by pi/2^2
-      rot Z[addrBase+(d-1)] by pi/2^2
-      gate CX[ctlW, addrBase+(d-1)]
-      rot Z[addrBase+(d-1)] by pi/2^2
-      rot X[addrBase+(d-1)] by pi/2^2
-      rot Z[addrBase+(d-1)] by pi/2^2
-      gate X[ancBase+(d-1)]
+      rot Z q[addrBase+(d-1)] by pi/2^2
+      rot X q[addrBase+(d-1)] by pi/2^2
+      rot Z q[addrBase+(d-1)] by pi/2^2
+      gate CX q[ctlW], q[addrBase+(d-1)]
+      rot Z q[addrBase+(d-1)] by pi/2^2
+      rot X q[addrBase+(d-1)] by pi/2^2
+      rot Z q[addrBase+(d-1)] by pi/2^2
+      gate X q[ancBase+(d-1)]
   else:
     for 0 <= j < W:
       if (T[tOff+base] >> W-1-j) % 2 = 1:
-        gate CX[ctlW, posBase+segStride·((W-1-j)/segLen)+posStride·((W-1-j) mod segLen)]
+        gate CX q[ctlW], q[posBase+segStride·((W-1-j)/segLen)+posStride·((W-1-j) mod segLen)]
 
 program[q: ctlW+1, c: ctlW+1+(2^(d)-1)]:
-  gate X[ctlW]
+  gate X q[ctlW]
   unaryQROMCoh(d, W, addrBase, ancBase, posBase, posStride, ctlW, 0, 0, 0) @ id()

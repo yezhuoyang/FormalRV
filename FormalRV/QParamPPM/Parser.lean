@@ -69,7 +69,11 @@ def layout (src : String) : List (Nat × Nat × String) :=
 
 /-! ## §1. Pauli products — the one genuinely new lexical form. -/
 
-/-- Split `Z[0]Z[1]` into `["Z[0]", "Z[1]"]`. -/
+/-- Split `Z q[0] Z q[1]` into its factors, cutting before each Pauli letter.
+
+⚠ THE FACTOR NAMES ITS REGISTER.  It used to read `Z[0]`, which does not say what `0` IS — a qubit?
+a classical slot? an offset?  `Z q[0]` says it, in the same `q[…]` form every other site in this
+project uses, and a factor that names no register is now REFUSED rather than guessed at. -/
 def splitFactors (s : String) : List String :=
   let rec go (cs : List Char) (cur : List Char) (acc : List String) : List String :=
     match cs with
@@ -80,7 +84,7 @@ def splitFactors (s : String) : List String :=
         else go rest (c :: cur) acc
   go s.trim.toList [] []
 
-/-- `Z[0]` → `(PKind.z, GExpr)`. -/
+/-- `Z q[0]` → `(PKind.z, GExpr)`. -/
 def parseFactor (s : String) : Except String (PKind × GExpr) := do
   let t := s.trim
   let k ← if t.startsWith "X" then .ok PKind.x
@@ -88,10 +92,12 @@ def parseFactor (s : String) : Except String (PKind × GExpr) := do
           else if t.startsWith "Z" then .ok PKind.z
           else .error s!"expected a Pauli factor X/Y/Z in `{s}`"
   let body := (t.drop 1).toString.trim
-  if !(body.startsWith "[" && body.endsWith "]") then
-    .error s!"expected `{t.take 1}[index]` in `{s}`"
+  -- ⚠ THE `q` IS REQUIRED.  The bare `Z[0]` spelling is REFUSED, not accepted alongside: one
+  --   concept, one spelling, and this one says which register the index lives in.
+  if !(body.startsWith "q[" && body.endsWith "]") then
+    .error s!"expected `{t.take 1} q[index]` in `{s}` (the bare `{t.take 1}[index]` form is gone)"
   else
-    let e ← parseExpr ((body.drop 1).toString.dropRight 1)
+    let e ← parseExpr ((body.drop 2).toString.dropRight 1)
     .ok (k, e)
 
 /-- A Pauli product, as a list of factors. -/

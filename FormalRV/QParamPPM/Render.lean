@@ -39,21 +39,23 @@ open FormalRV.Descent
 def kindLetter : PKind → String
   | .x => "X" | .y => "Y" | .z => "Z"
 
-/-- `Z[0]Z[1]` — juxtaposed factors, the form `parsePauli` reads. -/
+/-- `Z q[0] Z q[1]` — each factor NAMES ITS REGISTER.  ⚠ `Z[0]` said nothing about what `0` is. -/
 def pauliOf (P : List (PKind × GExpr)) : String :=
-  String.join (P.map (fun f => kindLetter f.1 ++ "[" ++ f.2.pretty ++ "]"))
+  String.intercalate " " (P.map (fun f => kindLetter f.1 ++ " q[" ++ f.2.pretty ++ "]"))
 
 /-- The same, for a rotation axis (`PFactorS` carries its fields the other way round). -/
 def axisOf (P : List PFactorS) : String :=
-  String.join (P.map (fun f => kindLetter f.kind ++ "[" ++ f.qubit.pretty ++ "]"))
+  String.intercalate " " (P.map (fun f => kindLetter f.kind ++ " q[" ++ f.qubit.pretty ++ "]"))
 
+/-- ⚠ EVERY OPERAND NAMES ITS REGISTER, exactly as a Pauli factor does.  `gate CX[a, b]` did not
+say that `a` and `b` were qubits; `gate CX q[a], q[b]` does. -/
 def gateOf : GateS → String
   -- ⚠ `GateS.I` HAS NO SURFACE FORM and `toPPMSymN` never produces one; printed as the identity
   --   `X` twice would be a lie, so it prints a comment-free no-op the reader rejects loudly.
-  | .I         => "gate I[]"
-  | .X q       => "gate X[" ++ q.pretty ++ "]"
-  | .CX a b    => "gate CX[" ++ a.pretty ++ ", " ++ b.pretty ++ "]"
-  | .CCX a b c => "gate CCX[" ++ a.pretty ++ ", " ++ b.pretty ++ ", " ++ c.pretty ++ "]"
+  | .I         => "gate I q[0]"
+  | .X q       => "gate X q[" ++ q.pretty ++ "]"
+  | .CX a b    => "gate CX q[" ++ a.pretty ++ "], q[" ++ b.pretty ++ "]"
+  | .CCX a b c => "gate CCX q[" ++ a.pretty ++ "], q[" ++ b.pretty ++ "], q[" ++ c.pretty ++ "]"
 
 def rotOf (r : RotSym) : String :=
   "rot " ++ axisOf r.axis ++ " by " ++ (if r.neg then "-" else "") ++ "pi/2^" ++ r.exp.pretty
@@ -95,14 +97,15 @@ def renderBody : Nat → PPMSymN → List String
   | _, .nop            => []
   | i, .gate g         => [ind i ++ gateOf g]
   | i, .rot r          => [ind i ++ rotOf r]
-  | i, .meas q c       => [ind i ++ "measure Z[" ++ q.pretty ++ "] -> c[" ++ c.pretty ++ "]"]
+  | i, .meas q c       => [ind i ++ "measure Z q[" ++ q.pretty ++ "] -> c[" ++ c.pretty ++ "]"]
   | i, .measP P dst    => [ind i ++ "measure " ++ pauliOf P ++ " -> c[" ++ dst.pretty ++ "]"]
   | i, .frameP P       => [ind i ++ "frame " ++ pauliOf P]
   | i, .prepMagic sp d => [ind i ++ "prepare " ++ sp.pretty ++ " -> q[" ++ d.pretty ++ "]"]
   -- ★ THE PARAMETRIC ROTATION CARRIES ITS COST ON ITS OWN LINE.  A reader can price it without
   --   knowing a synthesis algorithm, and a checker can hold the program to what it wrote.
   | i, .ppmRot ax e tc cl an cb =>
-      [ind i ++ "ppmrot " ++ axisOf ax ++ " by pi/2^" ++ e.pretty
+      -- ★ THE ANGLE SITS WITH THE OPCODE, then the axis: `ppmrot(pi/2^k) Z q[0]`.
+      [ind i ++ "ppmrot(pi/2^" ++ e.pretty ++ ") " ++ axisOf ax
         ++ " costs { t: " ++ tc.pretty ++ ", clifford: " ++ cl.pretty
         ++ ", qubits: " ++ an.pretty ++ ", cbits: " ++ cb.pretty ++ " }"]
   | i, .call nm as m   =>

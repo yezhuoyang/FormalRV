@@ -8,9 +8,9 @@
 params  a, b
 
 program[q: 2, c: 1]:
-  measure Z[a] Z[b] -> c[0]
+  measure Z q[a] Z q[b] -> c[0]
   when c[0]:
-    frame X[b]
+    frame X q[b]
 
 # `stmts: 3` — the joint measurement, the RECORD that exports its outcome into the higher
 # program's `c` register, and the outcome-conditioned frame. It was 2 before `PPMStmt.record`

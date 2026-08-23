@@ -70,26 +70,33 @@ partial def parseStmt (ln ind : Nat) (l : String) (rest : Lines) :
   -- ★ THE TWO LEAVES THE GRAMMAR USED TO LACK.  Both are tested BEFORE the gadget-call branch,
   --   which matches anything ending in `)`.
   else if l.startsWith "gate " then
-    match (l.drop 5).toString.trim.splitOn "[" with
-    | [nm, argsS] =>
-        let args := ((argsS.dropRight 1).splitOn ",").map String.trim
-        let es ← (args.filter (fun a => !a.isEmpty)).mapM parseExpr
+    -- ⚠ OPERANDS NAME THEIR REGISTER: `gate CX q[a], q[b]`.  The bare `gate CX[a,b]` form is gone.
+    match (l.drop 5).toString.trim.splitOn " " with
+    | nm :: opParts@(_ :: _) =>
+        let ops := ((String.intercalate " " opParts).splitOn ",").map String.trim
+        let es ← (ops.filter (fun a => !a.isEmpty)).mapM (fun o =>
+          if o.startsWith "q[" && o.endsWith "]" then parseExpr ((o.drop 2).toString.dropRight 1)
+          else .error s!"line {ln}: gate operand must be `q[index]`, got `{o}`")
         return (← gateStmt nm.trim es, rest)
-    | _ => .error s!"line {ln}: expected `gate X[q]`, `gate CX[a,b]` or `gate CCX[a,b,c]`"
+    | _ => .error s!"line {ln}: expected `gate X q[i]`, `gate CX q[a], q[b]` or `gate CCX q[a], q[b], q[c]`"
   -- ★ `ppmrot <P> by pi/2^e costs { t: _, clifford: _, qubits: _, cbits: _ }`
   --   A rotation whose ANGLE IS A PARAMETER has no fixed Clifford+T sequence -- the T-count
   --   depends on the exponent -- so it declares its cost instead of pretending to a circuit.
   --   ⚠ Tested BEFORE `rot `, which is a prefix of it.
-  else if l.startsWith "ppmrot " then
-    match (l.drop 7).toString.splitOn " costs " with
-    | [rotPart, costPart] =>
-      match rotPart.splitOn " by " with
-      | [pauli, ang] =>
-        let a := ang.trim
-        if !a.startsWith "pi/2^" then
-          .error s!"line {ln}: expected `ppmrot <P> by pi/2^e costs \{ … }`"
-        else
-          let e ← parseExpr (a.drop 5).toString
+  -- ★ `ppmrot(pi/2^e) <P> costs \{ t: _, clifford: _, qubits: _, cbits: _ }`
+  --   The ANGLE sits with the opcode; the axis follows as ordinary Pauli factors, each naming its
+  --   register (`Z q[0]`).  A rotation whose angle is a PARAMETER has no fixed Clifford+T
+  --   sequence, so it declares its cost instead of pretending to a circuit.
+  else if l.startsWith "ppmrot(" then
+    match (l.drop 7).toString.splitOn ")" with
+    | angS :: restParts@(_ :: _) =>
+      let a := angS.trim
+      if !a.startsWith "pi/2^" then
+        .error s!"line {ln}: expected `ppmrot(pi/2^e) <P> costs \{ … }`"
+      else
+        let e ← parseExpr (a.drop 5).toString
+        match (String.intercalate ")" restParts).splitOn " costs " with
+        | [pauli, costPart] =>
           let c := costPart.trim
           if !(c.startsWith "{" && c.endsWith "}") then
             .error s!"line {ln}: expected a `costs \{ t: …, clifford: …, qubits: …, cbits: … }` block"
@@ -103,8 +110,8 @@ partial def parseStmt (ln ind : Nat) (l : String) (rest : Lines) :
             if P.isEmpty then .error s!"line {ln}: `ppmrot` needs at least one Pauli factor"
             else return (.ppmRot (P.map (fun f => (⟨f.2, f.1⟩ : PFactorS))) e
                           (← get "t") (← get "clifford") (← get "qubits") (← get "cbits"), rest)
-      | _ => .error s!"line {ln}: expected `ppmrot <P> by pi/2^e costs \{ … }`"
-    | _ => .error s!"line {ln}: a `ppmrot` must declare `costs \{ t: …, clifford: …, qubits: …, cbits: … }`"
+        | _ => .error s!"line {ln}: a `ppmrot` must declare `costs \{ t: …, clifford: …, qubits: …, cbits: … }`"
+    | _ => .error s!"line {ln}: expected `ppmrot(pi/2^e) <P> costs \{ … }`"
   else if l.startsWith "rot " then
     match (l.drop 4).toString.splitOn " by " with
     | [pauli, ang] =>

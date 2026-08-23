@@ -2,9 +2,9 @@ params  P, m, mx, my, D, cl, ell, f, w1, W1, w3, W3a, W3b, w4, W4, trunc, maskBi
 
 gadget gApproxModexp(cb):
   for 0 <= b < maskBits:
-    rot Z[accBase+3·b+1] by pi/2^2
-    rot X[accBase+3·b+1] by pi/2^2
-    rot Z[accBase+3·b+1] by pi/2^2
+    rot Z q[accBase+3·b+1] by pi/2^2
+    rot X q[accBase+3·b+1] by pi/2^2
+    rot Z q[accBase+3·b+1] by pi/2^2
   for 0 <= i < P:
     gOnePrime(i) @ id()
   gLoop1(W1, w1, m, D, expBase, dlogBase, addrBase, ppBase, P·primeStride, cb) @ id()
@@ -104,12 +104,12 @@ gadget gUnloop3Step(w3, ell, modulus, dlogBase, resBase, addrBase, ppBase, helpB
   @ shift(helpBase):
     gidneyModAddBack(ell, modulus, cb) @ id()
   when c[3·(ell+1)+2]:
-    gate X[helpBase+3·(ell+1)+2]
+    gate X q[helpBase+3·(ell+1)+2]
   when c[rslot]:
-    gate X[helpBase+3·(ell+1)+2]
-  measure Z[helpBase+3·(ell+1)+2] -> c[xslot]
+    gate X q[helpBase+3·(ell+1)+2]
+  measure Z q[helpBase+3·(ell+1)+2] -> c[xslot]
   when c[xslot]:
-    gate X[helpBase+3·(ell+1)+2]
+    gate X q[helpBase+3·(ell+1)+2]
   when c[xslot]:
     lookupPP(2·w3, ell+1, addrBase, ppBase, helpBase, 3, tOff+2^(2·w3)) @ id()
     @ shift(helpBase):
@@ -135,25 +135,25 @@ gadget gUnloop3(w3, W3a, W3b, ell, modulus, dlogBase, resBase, addrBase, ppBase,
 
 gadget mxDescending(W, base, stride, cb):
   for 0 <= k < W:
-    rot Z[base+stride·(W-1-k)] by pi/2^2
-    rot X[base+stride·(W-1-k)] by pi/2^2
-    rot Z[base+stride·(W-1-k)] by pi/2^2
-    measure Z[base+stride·(W-1-k)] -> c[cb+(W-1-k)]
+    rot Z q[base+stride·(W-1-k)] by pi/2^2
+    rot X q[base+stride·(W-1-k)] by pi/2^2
+    rot Z q[base+stride·(W-1-k)] by pi/2^2
+    measure Z q[base+stride·(W-1-k)] -> c[cb+(W-1-k)]
     when c[cb+(W-1-k)]:
-      gate X[base+stride·(W-1-k)]
+      gate X q[base+stride·(W-1-k)]
 
 gadget mzDescending(W, base, stride, cb):
   for 0 <= k < W:
-    measure Z[base+stride·(W-1-k)] -> c[cb+(W-1-k)]
+    measure Z q[base+stride·(W-1-k)] -> c[cb+(W-1-k)]
     when c[cb+(W-1-k)]:
-      gate X[base+stride·(W-1-k)]
+      gate X q[base+stride·(W-1-k)]
 
 gadget lookupPP(a, W, addrBase, ppBase, posBase, posStride, tOff):
   powerProduct(a, addrBase, ppBase) @ id()
   for 0 <= S < 2^(a):
     for 0 <= jOut < W:
       if (Tanf[tOff+S] >> jOut) % 2 = 1:
-        gate CX[ppBase+S, posBase+posStride·jOut]
+        gate CX q[ppBase+S], q[posBase+posStride·jOut]
   powerProductRelease(a, addrBase, ppBase) @ id()
 
 gadget ventPhaseup(n, W, addrBase, ppLow, ppHigh, tOff, mBase, mStride):
@@ -169,37 +169,37 @@ gadget maskedPhaseFlips(kL, kH, ppLow, ppHigh, tOff):
   for 0 <= mL < 2^(kL):
     for 0 <= mH < 2^(kH):
       if (Tbar[tOff+mL] >> mH) % 2 = 1:
-        rot Z[ppLow+mL] by -pi/2^0+2
-        rot Z[ppHigh+mH] by -pi/2^0+2
-        rot Z[ppLow+mL]Z[ppHigh+mH] by pi/2^0+2
+        rot Z q[ppLow+mL] by -pi/2^0+2
+        rot Z q[ppHigh+mH] by -pi/2^0+2
+        rot Z q[ppLow+mL] Z q[ppHigh+mH] by pi/2^0+2
 
 gadget ventCorrectAt(mBase, stride, width, tgtBase, tgtStride):
   for 0 <= b < width:
     when c[mBase+stride·b]:
-      rot Z[tgtBase+tgtStride·b] by -pi/2^0+1
+      rot Z q[tgtBase+tgtStride·b] by -pi/2^0+1
 
 gadget gidneyModAddSub(bits, cb):
   gidneyAddNoCarry(bits+1, cb) @ id()
 
 gadget gidneyModAddBack(bits, p, cb):
-  gate CX[3·bits+1, 3·(bits+1)+2]
+  gate CX q[3·bits+1], q[3·(bits+1)+2]
   conditionalAddPNC(bits+1, 3·(bits+1)+2, p, cb) @ id()
-  rot Z[3·(bits+1)+2] by pi/2^2
-  rot X[3·(bits+1)+2] by pi/2^2
-  rot Z[3·(bits+1)+2] by pi/2^2
-  measure Z[3·(bits+1)+2] -> c[3·(bits+1)+2]
+  rot Z q[3·(bits+1)+2] by pi/2^2
+  rot X q[3·(bits+1)+2] by pi/2^2
+  rot Z q[3·(bits+1)+2] by pi/2^2
+  measure Z q[3·(bits+1)+2] -> c[3·(bits+1)+2]
   when c[3·(bits+1)+2]:
-    gate X[3·(bits+1)+2]
+    gate X q[3·(bits+1)+2]
 
 gadget gidneyModAddBackRec(bits, p, rslot, cb):
-  gate CX[3·bits+1, 3·(bits+1)+2]
+  gate CX q[3·bits+1], q[3·(bits+1)+2]
   conditionalAddPNC(bits+1, 3·(bits+1)+2, p, cb) @ id()
-  rot Z[3·(bits+1)+2] by pi/2^2
-  rot X[3·(bits+1)+2] by pi/2^2
-  rot Z[3·(bits+1)+2] by pi/2^2
-  measure Z[3·(bits+1)+2] -> c[rslot]
+  rot Z q[3·(bits+1)+2] by pi/2^2
+  rot X q[3·(bits+1)+2] by pi/2^2
+  rot Z q[3·(bits+1)+2] by pi/2^2
+  measure Z q[3·(bits+1)+2] -> c[rslot]
   when c[rslot]:
-    gate X[3·(bits+1)+2]
+    gate X q[3·(bits+1)+2]
 
 gadget gidneyAddNoCarry(n, cb):
   gidneyForwardProp(n-1) @ id()
@@ -225,24 +225,24 @@ gadget gidneyForwardProp(nSeg):
       gidneyFirst() @ id()
 
 gadget gidneyFirst():
-  gate CCX[0, 1, 2]
-  gate CX[2, 3]
-  gate CX[2, 4]
+  gate CCX q[0], q[1], q[2]
+  gate CX q[2], q[3]
+  gate CX q[2], q[4]
 
 gadget gidneyInterior(i):
-  gate CCX[3·i, 3·i+1, 3·i+2]
-  gate CX[3·(i-1)+2, 3·i+2]
-  gate CX[3·i+2, 3·(i+1)]
-  gate CX[3·i+2, 3·(i+1)+1]
+  gate CCX q[3·i], q[3·i+1], q[3·i+2]
+  gate CX q[3·(i-1)+2], q[3·i+2]
+  gate CX q[3·i+2], q[3·(i+1)]
+  gate CX q[3·i+2], q[3·(i+1)+1]
 
 gadget gidneyLast(i):
-  gate CCX[3·i, 3·i+1, 3·i+2]
+  gate CCX q[3·i], q[3·i+1], q[3·i+2]
   if i != 0:
-    gate CX[3·(i-1)+2, 3·i+2]
+    gate CX q[3·(i-1)+2], q[3·i+2]
 
 gadget finalCxCascade(n):
   for 0 <= i < n:
-    gate CX[3·i, 3·i+1]
+    gate CX q[3·i], q[3·i+1]
 
 gadget gidneyMeasReverse(n, cb):
   gidneyMeasLastRev(n-1, cb) @ id()
@@ -252,59 +252,59 @@ gadget gidneyMeasReverse(n, cb):
 
 gadget gidneyMeasLastRev(i, cb):
   if i != 0:
-    gate CX[3·(i-1)+2, 3·i+2]
-  rot Z[3·i+2] by pi/2^2
-  rot X[3·i+2] by pi/2^2
-  rot Z[3·i+2] by pi/2^2
-  measure Z[3·i+2] -> c[cb]
+    gate CX q[3·(i-1)+2], q[3·i+2]
+  rot Z q[3·i+2] by pi/2^2
+  rot X q[3·i+2] by pi/2^2
+  rot Z q[3·i+2] by pi/2^2
+  measure Z q[3·i+2] -> c[cb]
   when c[cb]:
-    gate X[3·i+1]
-    rot Z[3·i] by -pi/2^0+2
-    rot Z[3·i+1] by -pi/2^0+2
-    rot Z[3·i]Z[3·i+1] by pi/2^0+2
-    gate X[3·i+1]
-    gate X[3·i+2]
+    gate X q[3·i+1]
+    rot Z q[3·i] by -pi/2^0+2
+    rot Z q[3·i+1] by -pi/2^0+2
+    rot Z q[3·i] Z q[3·i+1] by pi/2^0+2
+    gate X q[3·i+1]
+    gate X q[3·i+2]
 
 gadget gidneyMeasInteriorRev(i, cb):
-  gate CX[3·i+2, 3·(i+1)+1]
-  gate CX[3·i+2, 3·(i+1)]
-  gate CX[3·(i-1)+2, 3·i+2]
-  rot Z[3·i+2] by pi/2^2
-  rot X[3·i+2] by pi/2^2
-  rot Z[3·i+2] by pi/2^2
-  measure Z[3·i+2] -> c[cb]
+  gate CX q[3·i+2], q[3·(i+1)+1]
+  gate CX q[3·i+2], q[3·(i+1)]
+  gate CX q[3·(i-1)+2], q[3·i+2]
+  rot Z q[3·i+2] by pi/2^2
+  rot X q[3·i+2] by pi/2^2
+  rot Z q[3·i+2] by pi/2^2
+  measure Z q[3·i+2] -> c[cb]
   when c[cb]:
-    gate X[3·i+1]
-    rot Z[3·i] by -pi/2^0+2
-    rot Z[3·i+1] by -pi/2^0+2
-    rot Z[3·i]Z[3·i+1] by pi/2^0+2
-    gate X[3·i+1]
-    gate X[3·i+2]
+    gate X q[3·i+1]
+    rot Z q[3·i] by -pi/2^0+2
+    rot Z q[3·i+1] by -pi/2^0+2
+    rot Z q[3·i] Z q[3·i+1] by pi/2^0+2
+    gate X q[3·i+1]
+    gate X q[3·i+2]
 
 gadget gidneyMeasFirstRev(cb):
-  gate CX[2, 4]
-  gate CX[2, 3]
-  rot Z[2] by pi/2^2
-  rot X[2] by pi/2^2
-  rot Z[2] by pi/2^2
-  measure Z[2] -> c[cb]
+  gate CX q[2], q[4]
+  gate CX q[2], q[3]
+  rot Z q[2] by pi/2^2
+  rot X q[2] by pi/2^2
+  rot Z q[2] by pi/2^2
+  measure Z q[2] -> c[cb]
   when c[cb]:
-    gate X[1]
-    rot Z[0] by -pi/2^0+2
-    rot Z[1] by -pi/2^0+2
-    rot Z[0]Z[1] by pi/2^0+2
-    gate X[1]
-    gate X[2]
+    gate X q[1]
+    rot Z q[0] by -pi/2^0+2
+    rot Z q[1] by -pi/2^0+2
+    rot Z q[0] Z q[1] by pi/2^0+2
+    gate X q[1]
+    gate X q[2]
 
 gadget prepMaskedP(W, p, flag):
   for 0 <= j < W:
     if (p >> j) % 2 = 1:
-      gate CX[flag, 3·j]
+      gate CX q[flag], q[3·j]
 
 gadget prepConst(W, d):
   for 0 <= j < W:
     if (d >> j) % 2 = 1:
-      gate X[3·j]
+      gate X q[3·j]
 
 gadget conditionalAddPNC(W, flag, p, cb):
   prepMaskedP(W, p, flag) @ id()
@@ -318,14 +318,14 @@ gadget addConstMeasured(W, d, cb):
 
 gadget gidneyCompare(n, cb):
   gidneyForward(n) @ id()
-  gate CX[3·(n-1)+2, 3·n+2]
-  rot Z[3·n+2] by -pi/2^0+1
-  gate CX[3·(n-1)+2, 3·n+2]
+  gate CX q[3·(n-1)+2], q[3·n+2]
+  rot Z q[3·n+2] by -pi/2^0+1
+  gate CX q[3·(n-1)+2], q[3·n+2]
   gidneyMeasReverse(n, cb) @ id()
 
 gadget cxCascade(n, cStride, cBase, tStride, tBase):
   for 0 <= i < n:
-    gate CX[cBase+cStride·i, tBase+tStride·i]
+    gate CX q[cBase+cStride·i], q[tBase+tStride·i]
 
 gadget tailAfterPrimes():
   gLoop1(W1, w1, m, D, expBase, dlogBase, addrBase, ppBase, P·primeStride, cb) @ id()
@@ -337,22 +337,22 @@ gadget tailAfterPrimes():
 
 gadget scatterBand():
   for 0 <= b < maskBits:
-    rot Z[accBase+3·b+1] by pi/2^2
-    rot X[accBase+3·b+1] by pi/2^2
-    rot Z[accBase+3·b+1] by pi/2^2
+    rot Z q[accBase+3·b+1] by pi/2^2
+    rot X q[accBase+3·b+1] by pi/2^2
+    rot Z q[accBase+3·b+1] by pi/2^2
 
 gadget gGradientPrep(g, gradBase):
   for 0 <= i < g:
-    rot Z[gradBase+3·i+1] by pi/2^2
-    rot X[gradBase+3·i+1] by pi/2^2
-    rot Z[gradBase+3·i+1] by pi/2^2
+    rot Z q[gradBase+3·i+1] by pi/2^2
+    rot X q[gradBase+3·i+1] by pi/2^2
+    rot Z q[gradBase+3·i+1] by pi/2^2
   for 0 <= i < g:
-    rot Z[gradBase+3·i+1] by -pi/2^g-i-1+1
+    rot Z q[gradBase+3·i+1] by -pi/2^g-i-1+1
 
 gadget gradLoadC(g, gradBase, flag, base, j, w):
   for 1 <= d < (if g < w-j then g else w-j):
     when c[base+j+d]:
-      gate CX[flag, gradBase+3·(g-d-1)]
+      gate CX q[flag], q[gradBase+3·(g-d-1)]
 
 gadget gradKickbackC(g, gradBase, flag, base, j, w, cb):
   gradLoadC(g, gradBase, flag, base, j, w) @ id()
@@ -363,38 +363,38 @@ gadget gradKickbackC(g, gradBase, flag, base, j, w, cb):
 gadget gQftStage(base, k, w, gradBase, g, cb):
   if w-1-k != 0:
     gradKickbackC(g, gradBase, base+k, base, k, w, cb) @ id()
-  rot Z[base+k] by pi/2^2
-  rot X[base+k] by pi/2^2
-  rot Z[base+k] by pi/2^2
-  measure Z[base+k] -> c[base+k]
+  rot Z q[base+k] by pi/2^2
+  rot X q[base+k] by pi/2^2
+  rot Z q[base+k] by pi/2^2
+  measure Z q[base+k] -> c[base+k]
 
 gadget gQftMeasure(base, w, gradBase, g, cb):
   for w > k >= 0:
     gQftStage(base, k, w, gradBase, g, cb) @ id()
 
 gadget powerProduct(k, addrBase, ppBase):
-  gate X[ppBase]
-  gate CX[addrBase, ppBase+1]
+  gate X q[ppBase]
+  gate CX q[addrBase], q[ppBase+1]
   for 1 <= i < k:
-    gate CX[addrBase+i, ppBase+2^(i)]
+    gate CX q[addrBase+i], q[ppBase+2^(i)]
     for 1 <= S < 2^(i):
-      gate CCX[ppBase+S, addrBase+i, ppBase+S+2^(i)]
+      gate CCX q[ppBase+S], q[addrBase+i], q[ppBase+S+2^(i)]
 
 gadget powerProductRelease(k, addrBase, ppBase):
   for 0 <= i < k:
     for 1 <= S < 2^(k-1-i):
-      rot Z[ppBase+S+2^(k-1-i)] by pi/2^2
-      rot X[ppBase+S+2^(k-1-i)] by pi/2^2
-      rot Z[ppBase+S+2^(k-1-i)] by pi/2^2
-      measure Z[ppBase+S+2^(k-1-i)] -> c[ppBase+S+2^(k-1-i)]
+      rot Z q[ppBase+S+2^(k-1-i)] by pi/2^2
+      rot X q[ppBase+S+2^(k-1-i)] by pi/2^2
+      rot Z q[ppBase+S+2^(k-1-i)] by pi/2^2
+      measure Z q[ppBase+S+2^(k-1-i)] -> c[ppBase+S+2^(k-1-i)]
       when c[ppBase+S+2^(k-1-i)]:
-        rot Z[ppBase+S] by -pi/2^0+2
-        rot Z[addrBase+k-1-i] by -pi/2^0+2
-        rot Z[ppBase+S]Z[addrBase+k-1-i] by pi/2^0+2
-        gate X[ppBase+S+2^(k-1-i)]
+        rot Z q[ppBase+S] by -pi/2^0+2
+        rot Z q[addrBase+k-1-i] by -pi/2^0+2
+        rot Z q[ppBase+S] Z q[addrBase+k-1-i] by pi/2^0+2
+        gate X q[ppBase+S+2^(k-1-i)]
   for 0 <= i < k:
-    gate CX[addrBase+i, ppBase+2^(i)]
-  gate X[ppBase]
+    gate CX q[addrBase+i], q[ppBase+2^(i)]
+  gate X q[ppBase]
 
 gadget accYSwapG(bits, aBase, aStride, yBase, yStride):
   cxCascade(bits, aStride, aBase, yStride, yBase) @ id()
@@ -403,9 +403,9 @@ gadget accYSwapG(bits, aBase, aStride, yBase, yStride):
 
 program[q: top, c: top+recTop]:
   for 0 <= b < m:
-    rot Z[expBase+b] by pi/2^2
-    rot X[expBase+b] by pi/2^2
-    rot Z[expBase+b] by pi/2^2
+    rot Z q[expBase+b] by pi/2^2
+    rot X q[expBase+b] by pi/2^2
+    rot Z q[expBase+b] by pi/2^2
   gApproxModexp(cb) @ id()
   mzDescending(f+1, accBase+1, 3, cb) @ id()
   gGradientPrep(gradBits, gradBase) @ id()

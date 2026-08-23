@@ -1,83 +1,83 @@
 params  theta, phaseNum, phaseDen, n, a
 
 gadget probe():
-  gate CX[0, 1]
+  gate CX q[0], q[1]
 
 gadget kickbackCX(ctl, tgt):
-  gate CX[ctl, tgt]
+  gate CX q[ctl], q[tgt]
 
 gadget qubitSwap(a, b):
-  gate CX[a, b]
-  gate CX[b, a]
-  gate CX[a, b]
+  gate CX q[a], q[b]
+  gate CX q[b], q[a]
+  gate CX q[a], q[b]
 
 gadget nparH(n, base):
   for 0 <= i < n:
-    rot Z[base+i] by pi/2^2
-    rot X[base+i] by pi/2^2
-    rot Z[base+i] by pi/2^2
+    rot Z q[base+i] by pi/2^2
+    rot X q[base+i] by pi/2^2
+    rot Z q[base+i] by pi/2^2
 
 gadget hLayerCollapsed(n, base):
   for 0 <= i < n:
-    rot Z[base] by pi/2^2
-    rot X[base] by pi/2^2
-    rot Z[base] by pi/2^2
+    rot Z q[base] by pi/2^2
+    rot X q[base] by pi/2^2
+    rot Z q[base] by pi/2^2
 
 gadget rzLadder(n, q0, j):
   for 0 <= i < n:
-    rot Z[q0] by -pi/2^j+1
+    rot Z q[q0] by -pi/2^j+1
 
 gadget rungCell(base, k):
-  rot Z[base+1+k] by -pi/2^k+1+2
-  rot Z[base] by -pi/2^k+1+2
-  rot Z[base+1+k]Z[base] by pi/2^k+1+2
+  rot Z q[base+1+k] by -pi/2^k+1+2
+  rot Z q[base] by -pi/2^k+1+2
+  rot Z q[base+1+k] Z q[base] by pi/2^k+1+2
 
 gadget MAJ(a, b, cin):
-  gate CX[cin, b]
-  gate CX[cin, a]
-  gate CCX[a, b, cin]
+  gate CX q[cin], q[b]
+  gate CX q[cin], q[a]
+  gate CCX q[a], q[b], q[cin]
 
 gadget deferMz(a, w):
-  gate CX[a, w]
-  gate CX[w, a]
+  gate CX q[a], q[w]
+  gate CX q[w], q[a]
 
 gadget mz(q0):
-  measure Z[q0] -> c[0]
+  measure Z q[q0] -> c[0]
   when c[0]:
-    gate X[q0]
+    gate X q[q0]
 
 gadget gadgetPaper(d, a, n):
   for 0 <= i < n:
-    gate CX[d+i, a]
-  rot Z[a] by pi/2^2
-  rot X[a] by pi/2^2
-  rot Z[a] by pi/2^2
-  measure Z[a] -> c[0]
+    gate CX q[d+i], q[a]
+  rot Z q[a] by pi/2^2
+  rot X q[a] by pi/2^2
+  rot Z q[a] by pi/2^2
+  measure Z q[a] -> c[0]
   when c[0]:
     for 0 <= i < n:
-      rot Z[d+i] by -pi/2^0+1
-    gate X[a]
+      rot Z q[d+i] by -pi/2^0+1
+    gate X q[a]
 
 gadget djOracle(n, a):
   for 0 <= i < n:
     if (a >> i) % 2 = 1:
-      gate CX[i, n]
+      gate CX q[i], q[n]
 
 program[q: n+1, c: n+1+n]:
   for 0 <= i < n:
-    rot Z[i] by pi/2^2
-    rot X[i] by pi/2^2
-    rot Z[i] by pi/2^2
-  gate X[n]
-  rot Z[n] by pi/2^2
-  rot X[n] by pi/2^2
-  rot Z[n] by pi/2^2
+    rot Z q[i] by pi/2^2
+    rot X q[i] by pi/2^2
+    rot Z q[i] by pi/2^2
+  gate X q[n]
+  rot Z q[n] by pi/2^2
+  rot X q[n] by pi/2^2
+  rot Z q[n] by pi/2^2
   djOracle(n, a) @ id()
   for 0 <= i < n:
-    rot Z[i] by pi/2^2
-    rot X[i] by pi/2^2
-    rot Z[i] by pi/2^2
+    rot Z q[i] by pi/2^2
+    rot X q[i] by pi/2^2
+    rot Z q[i] by pi/2^2
   for 0 <= i < n:
-    measure Z[i] -> c[n+1+i]
+    measure Z q[i] -> c[n+1+i]
     when c[n+1+i]:
-      gate X[i]
+      gate X q[i]

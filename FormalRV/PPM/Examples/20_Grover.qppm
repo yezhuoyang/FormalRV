@@ -6,49 +6,49 @@ gadget groverIterate(n, s, anc):
 
 gadget groverDiffusion(n, anc):
   for 0 <= i < n:
-    rot Z[i] by pi/2^2
-    rot X[i] by pi/2^2
-    rot Z[i] by pi/2^2
+    rot Z q[i] by pi/2^2
+    rot X q[i] by pi/2^2
+    rot Z q[i] by pi/2^2
   for 0 <= i < n:
-    gate X[i]
+    gate X q[i]
   mcz(n, anc) @ id()
   for 0 <= i < n:
-    gate X[i]
+    gate X q[i]
   for 0 <= i < n:
-    rot Z[i] by pi/2^2
-    rot X[i] by pi/2^2
-    rot Z[i] by pi/2^2
+    rot Z q[i] by pi/2^2
+    rot X q[i] by pi/2^2
+    rot Z q[i] by pi/2^2
 
 gadget groverOracle(n, s, anc):
   for 0 <= i < n:
     if not (s >> i) % 2 = 1:
-      gate X[i]
+      gate X q[i]
   mcz(n, anc) @ id()
   for 0 <= i < n:
     if not (s >> i) % 2 = 1:
-      gate X[i]
+      gate X q[i]
 
 gadget mcz(n, anc):
   if n-2 != 0:
     andChain(n, anc) @ id()
-    rot Z[anc+n-3] by -pi/2^0+2
-    rot Z[n-1] by -pi/2^0+2
-    rot Z[anc+n-3]Z[n-1] by pi/2^0+2
+    rot Z q[anc+n-3] by -pi/2^0+2
+    rot Z q[n-1] by -pi/2^0+2
+    rot Z q[anc+n-3] Z q[n-1] by pi/2^0+2
     andChainRev(n, anc) @ id()
   else:
-    rot Z[0] by -pi/2^0+2
-    rot Z[1] by -pi/2^0+2
-    rot Z[0]Z[1] by pi/2^0+2
+    rot Z q[0] by -pi/2^0+2
+    rot Z q[1] by -pi/2^0+2
+    rot Z q[0] Z q[1] by pi/2^0+2
 
 gadget andChain(n, anc):
-  gate CCX[0, 1, anc]
+  gate CCX q[0], q[1], q[anc]
   for 1 <= j < n-2:
-    gate CCX[j+1, anc+j-1, anc+j]
+    gate CCX q[j+1], q[anc+j-1], q[anc+j]
 
 gadget andChainRev(n, anc):
   for 1 <= j < n-2:
-    gate CCX[n-1-j, anc+n-3-j, anc+n-2-j]
-  gate CCX[0, 1, anc]
+    gate CCX q[n-1-j], q[anc+n-3-j], q[anc+n-2-j]
+  gate CCX q[0], q[1], q[anc]
 
 gadget groverStep(n, s, anc):
   groverOracle(n, s, anc) @ id()
@@ -56,12 +56,12 @@ gadget groverStep(n, s, anc):
 
 program[q: rec+n, c: rec+n+n]:
   for 0 <= i < n:
-    rot Z[i] by pi/2^2
-    rot X[i] by pi/2^2
-    rot Z[i] by pi/2^2
+    rot Z q[i] by pi/2^2
+    rot X q[i] by pi/2^2
+    rot Z q[i] by pi/2^2
   for 0 <= r < k:
     groverIterate(n, s, anc) @ id()
   for 0 <= i < n:
-    measure Z[i] -> c[rec+n+i]
+    measure Z q[i] -> c[rec+n+i]
     when c[rec+n+i]:
-      gate X[i]
+      gate X q[i]

@@ -4,9 +4,9 @@ params  n, base
 
 program[q: 2*n, c: n]:
   for 0 <= i < n:
-    measure Z[base + i] Z[base + n + i] -> c[i]
+    measure Z q[base + i] Z q[base + n + i] -> c[i]
     when c[i]:
-      frame X[base + n + i]
+      frame X q[base + n + i]
 
 # The loop is n-parametric, so the resource line is too: one merge and one correction per trip.
 spec program:

@@ -8,9 +8,9 @@ params  n, rec
 
 program[q: rec + n, c: n]:
   for 0 <= i < n:
-    measure Z[i] -> c[i]
+    measure Z q[i] -> c[i]
     when c[i]:
-      frame X[i]
+      frame X q[i]
 
 # ── QParamSpecPPM ──────────────────────────────────────────────────────────────────────────
 # Every number below is CHECKED against the lowered program by `specPPMCostOK`, key by key.
