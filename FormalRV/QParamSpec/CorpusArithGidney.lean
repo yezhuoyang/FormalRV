@@ -480,4 +480,93 @@ theorem gidFullG_applyNat (m : Nat) (f : BasisFn) :
   rw [gidLastG_eq m, ascGate_prop_applyNat (m+1) f]
   rfl
 
+
+/-! ## §8 ★★★★★★ THE PATCHED REVERSE CASCADE — a DESCENDING loop, so `downGate`
+
+⚠ `gidPropRevPatched` writes `for n > j ≥ 0`, which parses to `unrollDown`/`downFrom` and lowers by
+§12b's `toBaseCom_downFrom_gate` to a `downGate` — the THIRD loop shape, and the one that changes
+the SEED rather than the tail.
+
+★ The legacy `..._reverse_patched` cascade PREPENDS (`| n+2 => seq (int (n+1)) (prop (n+1))`) while
+`downGate` accumulates left with a seed.  Those are different TERMS applying the same cells in the
+same TIME ORDER, so the bridge is again at `applyNat`, not at `gateCom`. -/
+
+/-- ★★★★★ the SEED comes out front.  This is what makes a `downGate` induction possible at all:
+    the recursion changes the seed, so the seed has to be generalised before it can be peeled. -/
+theorem applyNat_downGate_seed (gt : Nat → Gate) : ∀ (n : Nat) (seed : Gate) (f : BasisFn),
+    Gate.applyNat (downGate gt seed n) f
+      = Gate.applyNat (downGate gt Gate.I n) (Gate.applyNat seed f) := by
+  intro n
+  induction n with
+  | zero => intro seed f; rfl
+  | succ m ih =>
+      intro seed f
+      -- ⚠ BOTH sides carry a `downGate _ _ (m+1)`; the `show` peels BOTH before either `ih`
+      --   fires, otherwise the second rewrite has nothing to match on the right.
+      show Gate.applyNat (downGate gt (Gate.seq seed (gt m)) m) f
+         = Gate.applyNat (downGate gt (Gate.seq Gate.I (gt m)) m) (Gate.applyNat seed f)
+      rw [ih (Gate.seq seed (gt m)) f, ih (Gate.seq Gate.I (gt m)) (Gate.applyNat seed f)]
+      rfl
+
+/-! ### the reverse cells, parse-side -/
+
+def gidFirstRevG : Gate :=
+  Gate.seq (Gate.CX 2 4) (Gate.seq (Gate.CX 2 3) (Gate.CCX 0 1 2))
+
+def gidIntRevG (i : Nat) : Gate :=
+  Gate.seq (Gate.CX (3*i+2) (3*i+4))
+    (Gate.seq (Gate.CX (3*i+2) (3*i+3))
+      (Gate.seq (Gate.CX (3*i-1) (3*i+2)) (Gate.CCX (3*i) (3*i+1) (3*i+2))))
+
+def gidFirstRevPG : Gate := Gate.seq gidFirstRevG (Gate.CX 0 2)
+
+def gidIntRevPG (i : Nat) : Gate := Gate.seq (gidIntRevG i) (Gate.CX (3*i) (3*i+2))
+
+/-- the cell of `gidPropRevPatched`, by cases on the trip — `first` at 0, `interior` above. -/
+def gidPropRevCellG : Nat → Gate
+  | 0     => gidFirstRevPG
+  | J + 1 => gidIntRevPG (J+1)
+
+theorem gidFirstRevPG_applyNat (f : BasisFn) :
+    Gate.applyNat gidFirstRevPG f
+      = Gate.applyNat gidney_adder_bit_step_faithful_first_reverse_patched f := rfl
+
+theorem gidIntRevPG_applyNat (J : Nat) (f : BasisFn) :
+    Gate.applyNat (gidIntRevPG (J+1)) f
+      = Gate.applyNat (gidney_adder_bit_step_faithful_interior_reverse_patched (J+1)) f := by
+  show Gate.applyNat (Gate.CX (3*(J+1)) (3*(J+1)+2))
+        (Gate.applyNat (gidIntRevG (J+1)) f) = _
+  have h : 3*(J+1) - 1 = 3*J + 2 := by omega
+  show Gate.applyNat (Gate.CX (3*(J+1)) (3*(J+1)+2))
+        (Gate.applyNat (Gate.CCX (3*(J+1)) (3*(J+1)+1) (3*(J+1)+2))
+          (Gate.applyNat (Gate.CX (3*(J+1)-1) (3*(J+1)+2))
+            (Gate.applyNat (Gate.CX (3*(J+1)+2) (3*(J+1)+3))
+              (Gate.applyNat (Gate.CX (3*(J+1)+2) (3*(J+1)+4)) f)))) = _
+  rw [h]
+  rfl
+
+/-- ★★★★★★ **THE DESCENDING TREE HAS THE LEGACY REVERSE CASCADE'S ACTION.** -/
+theorem downGate_propRev_applyNat : ∀ (n : Nat) (f : BasisFn),
+    Gate.applyNat (downGate gidPropRevCellG Gate.I n) f
+      = Gate.applyNat (gidney_adder_forward_with_propagation_reverse_patched n) f := by
+  intro n
+  induction n with
+  | zero => intro f; rfl
+  | succ m ih =>
+      intro f
+      cases m with
+      | zero =>
+          show Gate.applyNat (downGate gidPropRevCellG (Gate.seq Gate.I (gidPropRevCellG 0)) 0) f = _
+          exact gidFirstRevPG_applyNat f
+      | succ J =>
+          show Gate.applyNat
+                (downGate gidPropRevCellG (Gate.seq Gate.I (gidPropRevCellG (J+1))) (J+1)) f = _
+          rw [applyNat_downGate_seed gidPropRevCellG (J+1) (Gate.seq Gate.I (gidPropRevCellG (J+1))) f,
+              ih (Gate.applyNat (Gate.seq Gate.I (gidPropRevCellG (J+1))) f)]
+          show _ = Gate.applyNat (gidney_adder_forward_with_propagation_reverse_patched (J+1))
+                    (Gate.applyNat
+                      (gidney_adder_bit_step_faithful_interior_reverse_patched (J+1)) f)
+          rw [← gidIntRevPG_applyNat J f]
+          rfl
+
 end FormalRV.QParamSpec.CorpusArithGidney
