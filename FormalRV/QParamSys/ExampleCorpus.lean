@@ -31,7 +31,7 @@
      reconstruction again — which is why `QParamSpecSys` reports `decodeBits` and
      `bandsDeclared` TOGETHER and refuses to let the first be quoted without the second.
 
-  3. ⚠ **EIGHT OPCODES ARE UNTESTED BY THE CORPUS.**  Their reader is tested in `RoundTrip.lean §1`
+  3. ⚠ **SEVEN OPCODES ARE UNTESTED BY THE CORPUS.**  Their reader is tested in `RoundTrip.lean §1`
      instead, on hand-built programs.  A claim that "the parser handles the system layer" rests on
      that file, not on this one.
 

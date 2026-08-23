@@ -135,8 +135,8 @@ nothing — which is why the table is here rather than a bare tick. -/
 
 #guard witnessOf litEnv djSys.body      == ⟨190, 0, 0, 190, 0⟩
 #guard witnessOf litEnv groverSys.body  == ⟨176, 0, 0, 176, 0⟩
-#guard witnessOf litEnv measAddSys.body == ⟨777, 21, 0, 756, 0⟩
-#guard witnessOf litEnv lookupSys.body  == ⟨677, 21, 0, 656, 0⟩
+#guard witnessOf litEnv measAddSys.body == ⟨777, 21, 39, 756, 0⟩
+#guard witnessOf litEnv lookupSys.body  == ⟨677, 21, 75, 656, 0⟩
 
 /-! ⚠ THE 21 MAGIC DRAWS DECLARE NO BAND, and that is correct: a factory request moves no
 classical record.  `777 = 756 + 21` is the arithmetic that says so. -/
@@ -149,12 +149,54 @@ satisfied by ARITHMETIC rather than by having no draws to weigh. -/
 #guard (costOf measAddSys.body).magic == 21
 #guard 21 ≤ 1 * (makespan 27 litEnv measAddSys.body / distillPeriod)
 
-/-! ⚠ `reactionOK` STILL CHECKS NOTHING — no instruction in the corpus is `adaptive`, so the check
-that separates GE2021's reaction-limited regime from its distillation-limited one separates nothing
-here.  ⚠ Note `FullSyscall.magicOps` does NOT mark its requests adaptive, while
-`Compile.schedStmt`'s `magicT` arm DOES; the two magic emitters disagree on that field. -/
-#guard countAdaptive lookupSys.body == 0
-#guard countAdaptive measAddSys.body == 0
+/-! ## ★★ `reactionOK` CHECKS SOMETHING NOW.
+
+It was vacuous because `PPMListing.mergeOp` never set `adaptive`, not because the corpus lacked
+adaptive work: the PPM programs carry 39 (`30_MeasAdder`) and 75 (`40_Lookup`) `measureSel`
+statements, and `Compile.schedStmt` marks exactly that constructor on its own rail — *"the one
+source constructor that is inherently reaction-limited"*.  `mergeOp` now agrees with it. -/
+
+#guard countAdaptive measAddSys.body == 39
+#guard countAdaptive lookupSys.body == 75
+
+/-! ★ AND THE MARKER TRACKS THE SOURCE, not the instruction count: DJ and Grover are pure
+H/CX/measure and carry NO `measureSel`, so they stay at zero.  A marker that fired on everything
+would satisfy the two lines above and mean nothing. -/
+#guard countAdaptive djSys.body == 0
+#guard countAdaptive groverSys.body == 0
+
+/-! ## ★★★ AND `reactionOK` IS SEEN TO REFUSE — ON REAL CORPUS DATA, AT A KNOWN BOUNDARY.
+
+⚠⚠ THIS FILE PREVIOUSLY HAD NO NEGATIVE CONTROL FOR `reactionOK` AT ALL.  Every other invariant
+had one; this one was asserted green on listings that contained nothing for it to check, which is
+two independent ways of meaning nothing at once.
+
+The schedule leaves exactly `mh = d + 2 = 29` cycles between a layer's last decode ending and the
+next layer's merge — the magic prefix.  So the check passes for every reaction budget up to 29 and
+FAILS at 30, and that boundary is the proof it is live: it is not `true` by construction, it is
+`true` because the schedule affords the slack. -/
+
+#guard reactionOK 27 10 litEnv measAddSys.body == true    -- the machine's react
+#guard reactionOK 27 29 litEnv measAddSys.body == true    -- exactly the magic prefix
+#guard reactionOK 27 30 litEnv measAddSys.body == false   -- ★ one cycle past it, REFUSED
+#guard reactionOK 27 29 litEnv lookupSys.body  == true
+#guard reactionOK 27 30 litEnv lookupSys.body  == false
+
+/-! ⚠ AND THE BOUNDARY IS THE PREFIX, NOT A COINCIDENCE: `29 = 27 + 2 = d + 2`, the hold
+`Compile.opHold` charges a `request_magic`, which is what `EmitSysExercises` uses for `mh`. -/
+#guard FormalRV.System.Compile.opHold 27 (.requestMagic 0) == 29
+
+/-! ⚠ A LISTING WITH NO MAGIC HAS NO SUCH SLACK, so an adaptive op in one would be refused at ANY
+positive reaction budget.  Constructed, because the corpus has no such listing — DJ and Grover carry
+no `measureSel`, and every program that does also draws magic. -/
+private def tightAdaptive : SysProg :=
+  Parser.spine [
+    .op { kind := .measure 0, qubits := [.lit 0], startAt := ⟨.lit 0, .cycles⟩ },
+    .op { kind := .decodeSyndrome (.lit 27), qubits := [.lit 0], startAt := ⟨.lit 27, .cycles⟩ },
+    .op { kind := .measure 0, qubits := [.lit 0], startAt := ⟨.lit 54, .cycles⟩, adaptive := true } ]
+
+#guard reactionOK 27 0 litEnv tightAdaptive == true    -- a zero budget is always met
+#guard reactionOK 27 1 litEnv tightAdaptive == false   -- ★ one cycle of reaction is NOT afforded
 
 /-! ## ★★ DECODE VOLUME IS NO LONGER ZERO-INFORMATION.
 

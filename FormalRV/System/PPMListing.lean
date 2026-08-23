@@ -88,11 +88,31 @@ open FormalRV.System.VM
 branch supports and the VM raises `AliasedSites` on a repeat. -/
 def siteExprs (s : PPMStmt) : List IdxExpr := ((stmtQubits s).dedup).map IdxExpr.lit
 
+/-- **DOES THIS STATEMENT'S MERGE HAVE TO WAIT FOR A DECISION?**
+
+⚠⚠ SELECTIVE DESTRUCTION CHOOSES ITS AXIS FROM EARLIER OUTCOMES, so its merge cannot begin until
+the control system has collected, decoded and decided.  `Compile.schedStmt` already marks exactly
+this constructor on its own rail, in as many words:
+
+> ⚠ ADAPTIVE: selective destruction chooses its axis from earlier outcomes, so it cannot start
+> until they resolve.  This is the one source constructor that is inherently reaction-limited, and
+> the marker is where that becomes checkable.
+
+`mergeOp` did NOT set it, so every listing this module emits declared zero adaptive operations —
+and `QParamSpecSys.reactionOK`, the check that separates GE2021's reaction-limited regime from its
+distillation-limited one, had nothing to check on any of them.  The corpus is not the reason: the
+PPM programs carry 39 (`30_MeasAdder`) and 75 (`40_Lookup`) `measureSel` statements. -/
+def stmtAdaptive : PPMStmt → Bool
+  | .measureSel _ _ _ _ => true
+  | .measureSel2 _ _ _ _ _ _ _ => true
+  | _ => false
+
 /-- **THE MERGE.**  A lattice-surgery merge is a `.measure` — that is what `Compile.schedStmt` emits
 for both `.meas` and `.measSel`, with the basis hard-coded to `0`.  ⚠ The Pauli axis has nowhere to
 go; see `PPMBridge`'s header. -/
 def mergeOp (start : Nat) (s : PPMStmt) : SysOp :=
-  { kind := .measure 0, qubits := siteExprs s, startAt := ⟨.lit start, .cycles⟩ }
+  { kind := .measure 0, qubits := siteExprs s, startAt := ⟨.lit start, .cycles⟩,
+    adaptive := stmtAdaptive s }
 
 /-- **ITS DECODE OBLIGATION**, starting when the merge releases its patches.  `rounds = τ` is what
 the merge accumulated, so the VM's `RoundsMismatch` check compares equal. -/

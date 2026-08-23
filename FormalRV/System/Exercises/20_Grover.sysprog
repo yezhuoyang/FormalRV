@@ -9,10 +9,9 @@
 # holds gate1q=1 gate2q=27 measure=27 transit=27 request_ancilla=1 request_magic=29 decode_syndrome=27 pauli_frame_update=1
 # RESOURCE -- DERIVED BY PARSING THIS FILE (QParamSpecSys), never from emitter bookkeeping.
 #   Every key is checked against the parse by `#sys_resource`; a wrong number is a build error.
-#   decode_bits is the total width of the bands the DECODES declare they ingest -- read off
-#   this listing, NOT recomputed from rounds x patches x checks.  That is the whole point:
-#   a reconstructed figure was once invariant to an 8x swing in decode volume.
-#   bands_declared: 176 travels with it -- `decode_bits: 0` is also what a listing that
+#   decode_bits is read off THIS listing's declared bands, not recomputed from rounds x
+#   patches x checks -- a reconstructed figure was once invariant to an 8x swing in it.
+#   bands_declared: 176 travels with it: `decode_bits: 0` is also what a listing that
 #   declares nothing looks like, and only the band count tells the two apart.
 #   magic: 0, and the header agrees -- this program genuinely draws none.
 resource { ops: 176, measures: 88, decodes: 88, magic: 0, gate1q: 0, gate2q: 0, transits: 0, ancillas: 0, allocs: 0, routes: 0, frame_updates: 0, syscalls: 88, decode_bits: 2240784, record_bits: 2240784, bands_declared: 176 }
