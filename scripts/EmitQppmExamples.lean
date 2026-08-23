@@ -45,9 +45,13 @@ def emit (nm : String) : IO Unit := do
   | .error e => IO.println s!"{nm}: .prog REFUSED — {e.take 90}"
   | .ok pf =>
     -- every gadget body, lowered LOCALLY; nothing inlined
+    -- ★★ `compileGates` IS THE "TO PPM" STEP.  `toPPMSymN` keeps the structure and lowers the
+    --   leaves to `gate`/`rot`; a `gate CX q[a], q[b]` is still an UNCOMPILED GATE sitting in a PPM
+    --   program.  This turns each one into the Pauli rotations it is -- a CNOT is three π/4
+    --   rotations -- using the symbolic mirror of the repo's verified `GateDictionary`.
     let gs : List PPMGadget := pf.gadgets.filterMap (fun g =>
-      (Circ.toPPMSymN g.body).map (fun b => ⟨g.name, g.params, b⟩))
-    match Circ.toPPMSymN pf.prog with
+      (Circ.toPPMSymN g.body).map (fun b => ⟨g.name, g.params, b.compileGates⟩))
+    match (Circ.toPPMSymN pf.prog).map PPMSymN.compileGates with
     | none => IO.println s!"{nm}: toPPMSymN refused the top-level program"
     | some prog =>
       let file : QppmFile :=

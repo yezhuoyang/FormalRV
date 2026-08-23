@@ -10,10 +10,10 @@ gadget groverDiffusion(n, anc):
     rot X q[i] by pi/2^2
     rot Z q[i] by pi/2^2
   for 0 <= i < n:
-    gate X q[i]
+    rot X q[i] by pi/2^1
   mcz(n, anc) @ id()
   for 0 <= i < n:
-    gate X q[i]
+    rot X q[i] by pi/2^1
   for 0 <= i < n:
     rot Z q[i] by pi/2^2
     rot X q[i] by pi/2^2
@@ -22,11 +22,11 @@ gadget groverDiffusion(n, anc):
 gadget groverOracle(n, s, anc):
   for 0 <= i < n:
     if not (s >> i) % 2 = 1:
-      gate X q[i]
+      rot X q[i] by pi/2^1
   mcz(n, anc) @ id()
   for 0 <= i < n:
     if not (s >> i) % 2 = 1:
-      gate X q[i]
+      rot X q[i] by pi/2^1
 
 gadget mcz(n, anc):
   if n-2 != 0:
@@ -41,14 +41,62 @@ gadget mcz(n, anc):
     rot Z q[0] Z q[1] by pi/2^(0+2)
 
 gadget andChain(n, anc):
-  gate CCX q[0], q[1], q[anc]
+  rot Z q[anc] by pi/2^2
+  rot X q[anc] by pi/2^2
+  rot Z q[anc] by pi/2^2
+  rot Z q[0] by pi/2^3
+  rot Z q[1] by pi/2^3
+  rot Z q[anc] by pi/2^3
+  rot Z q[0] Z q[1] by -pi/2^3
+  rot Z q[0] Z q[anc] by -pi/2^3
+  rot Z q[1] Z q[anc] by -pi/2^3
+  rot Z q[0] Z q[1] Z q[anc] by pi/2^3
+  rot Z q[anc] by pi/2^2
+  rot X q[anc] by pi/2^2
+  rot Z q[anc] by pi/2^2
   for 1 <= j < n-2:
-    gate CCX q[j+1], q[anc+j-1], q[anc+j]
+    rot Z q[anc+j] by pi/2^2
+    rot X q[anc+j] by pi/2^2
+    rot Z q[anc+j] by pi/2^2
+    rot Z q[j+1] by pi/2^3
+    rot Z q[anc+j-1] by pi/2^3
+    rot Z q[anc+j] by pi/2^3
+    rot Z q[j+1] Z q[anc+j-1] by -pi/2^3
+    rot Z q[j+1] Z q[anc+j] by -pi/2^3
+    rot Z q[anc+j-1] Z q[anc+j] by -pi/2^3
+    rot Z q[j+1] Z q[anc+j-1] Z q[anc+j] by pi/2^3
+    rot Z q[anc+j] by pi/2^2
+    rot X q[anc+j] by pi/2^2
+    rot Z q[anc+j] by pi/2^2
 
 gadget andChainRev(n, anc):
   for 1 <= j < n-2:
-    gate CCX q[n-1-j], q[anc+n-3-j], q[anc+n-2-j]
-  gate CCX q[0], q[1], q[anc]
+    rot Z q[anc+n-2-j] by pi/2^2
+    rot X q[anc+n-2-j] by pi/2^2
+    rot Z q[anc+n-2-j] by pi/2^2
+    rot Z q[n-1-j] by pi/2^3
+    rot Z q[anc+n-3-j] by pi/2^3
+    rot Z q[anc+n-2-j] by pi/2^3
+    rot Z q[n-1-j] Z q[anc+n-3-j] by -pi/2^3
+    rot Z q[n-1-j] Z q[anc+n-2-j] by -pi/2^3
+    rot Z q[anc+n-3-j] Z q[anc+n-2-j] by -pi/2^3
+    rot Z q[n-1-j] Z q[anc+n-3-j] Z q[anc+n-2-j] by pi/2^3
+    rot Z q[anc+n-2-j] by pi/2^2
+    rot X q[anc+n-2-j] by pi/2^2
+    rot Z q[anc+n-2-j] by pi/2^2
+  rot Z q[anc] by pi/2^2
+  rot X q[anc] by pi/2^2
+  rot Z q[anc] by pi/2^2
+  rot Z q[0] by pi/2^3
+  rot Z q[1] by pi/2^3
+  rot Z q[anc] by pi/2^3
+  rot Z q[0] Z q[1] by -pi/2^3
+  rot Z q[0] Z q[anc] by -pi/2^3
+  rot Z q[1] Z q[anc] by -pi/2^3
+  rot Z q[0] Z q[1] Z q[anc] by pi/2^3
+  rot Z q[anc] by pi/2^2
+  rot X q[anc] by pi/2^2
+  rot Z q[anc] by pi/2^2
 
 gadget groverStep(n, s, anc):
   groverOracle(n, s, anc) @ id()
@@ -64,4 +112,4 @@ program[q: rec+n, c: rec+n+n]:
   for 0 <= i < n:
     measure Z q[i] -> c[rec+n+i]
     when c[rec+n+i]:
-      gate X q[i]
+      rot X q[i] by pi/2^1

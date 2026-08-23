@@ -332,6 +332,72 @@ def Circ.toPPMSymN : Circ → Option PPMSymN
   | .forRangeH v lo hi b => (Circ.toPPMSymN b).map (PPMSymN.forRangeH v lo hi)
   | .forRangeDown v hi b => (Circ.toPPMSymN b).map (PPMSymN.forRangeDown v hi)
 
+/-! ## §2c. ★★ COMPILING THE GATE LEAVES TO PPM.
+
+A `gate CX q[a], q[b]` line is NOT a PPM program -- it is an uncompiled gate sitting in one.  In
+Pauli-based computation every operation is a Pauli-product ROTATION or a Pauli MEASUREMENT, and a
+CNOT is three π/4 rotations.  These are the SYMBOLIC mirror of
+`PauliRotation/Compiler/GateDictionary.lean`, whose ground versions are verified -- `gateRots_countPi8`
+proves their T-count equals `Gate.tcount` on the nose.
+
+⚠ THE ANGLE CONVENTION IS THE ONE `rzRotSym` FIXES: `RotSym.exp` is the `e` in `pi/2^e`.  So
+`piHalf = 1`, `piQuarter = 2`, `piEighth = 3`, and `exp ≤ 2` is Clifford while `exp = 3` is the
+T-type rotation that must consume a magic state. -/
+
+/-- `X q` -- one π/2 rotation about X. -/
+def xRotsSym (q : GExpr) : List RotSym := [⟨false, .lit 1, [⟨q, PKind.x⟩]⟩]
+
+/-- `CX c t` -- THREE π/4 rotations.  `GateDictionary.cnotGate`, symbolically. -/
+def cxRotsSym (c t : GExpr) : List RotSym :=
+  [ ⟨false, .lit 2, [⟨c, PKind.z⟩, ⟨t, PKind.x⟩]⟩
+  , ⟨true,  .lit 2, [⟨c, PKind.z⟩]⟩
+  , ⟨true,  .lit 2, [⟨t, PKind.x⟩]⟩ ]
+
+/-- `H q` -- the Z-X-Z Euler decomposition, three π/4 rotations. -/
+def hRotsSym (q : GExpr) : List RotSym :=
+  [ ⟨false, .lit 2, [⟨q, PKind.z⟩]⟩
+  , ⟨false, .lit 2, [⟨q, PKind.x⟩]⟩
+  , ⟨false, .lit 2, [⟨q, PKind.z⟩]⟩ ]
+
+/-- `CCZ a b c` -- SEVEN π/8 rotations: `+` on the three singles and the triple, `-` on the three
+pairs.  T-count 7, no ancilla, and the rotation IR shows it directly.
+
+⚠ `GateDictionary.cczGate` states its formula for `a < b < c` and `gateRots` SORTS its operands
+first.  Sorting is impossible here -- the operands are `GExpr`s, not numbers -- but it is also
+unnecessary: the seven-rotation SET is symmetric under permuting `a b c`, so the sort only picks a
+canonical printing order.  Recorded because "the ground version sorts and this one cannot" is
+exactly the kind of difference that otherwise gets discovered later. -/
+def cczRotsSym (a b c : GExpr) : List RotSym :=
+  [ ⟨false, .lit 3, [⟨a, PKind.z⟩]⟩
+  , ⟨false, .lit 3, [⟨b, PKind.z⟩]⟩
+  , ⟨false, .lit 3, [⟨c, PKind.z⟩]⟩
+  , ⟨true,  .lit 3, [⟨a, PKind.z⟩, ⟨b, PKind.z⟩]⟩
+  , ⟨true,  .lit 3, [⟨a, PKind.z⟩, ⟨c, PKind.z⟩]⟩
+  , ⟨true,  .lit 3, [⟨b, PKind.z⟩, ⟨c, PKind.z⟩]⟩
+  , ⟨false, .lit 3, [⟨a, PKind.z⟩, ⟨b, PKind.z⟩, ⟨c, PKind.z⟩]⟩ ]
+
+/-- **EVERY GATE LEAF, AS PPM ROTATIONS.**  `GateDictionary.gateRots`, symbolically. -/
+def gateRotsSym : GateS → List RotSym
+  | .I         => []
+  | .X q       => xRotsSym q
+  | .CX c t    => cxRotsSym c t
+  | .CCX a b t => hRotsSym t ++ cczRotsSym a b t ++ hRotsSym t
+
+/-- **THE PASS.**  Replace every `gate` leaf by the rotations it compiles to, leaving gadget calls,
+loops, parameters and every other leaf exactly where they are.
+
+★ THIS IS "LOCALLY COMPILE THE GATES TO PPM": the structure is untouched and only the leaves move. -/
+def PPMSymN.compileGates : PPMSymN → PPMSymN
+  | .gate g            => PPMSymN.seqAll ((gateRotsSym g).map PPMSymN.rot)
+  | .app a b           => .app a.compileGates b.compileGates
+  | .cond c b          => .cond c b.compileGates
+  | .embed o b         => .embed o b.compileGates
+  | .ite p x y         => .ite p x.compileGates y.compileGates
+  | .forRange v l h b  => .forRange v l h b.compileGates
+  | .forRangeH v l h b => .forRangeH v l h b.compileGates
+  | .forRangeDown v h b => .forRangeDown v h b.compileGates
+  | p                  => p
+
 /-! ## §3. THE INTERMEDIATE FORM — a flat list of PPM *events*.
 
 Elaboration is two-stage, and the split is what keeps the parametric layer symbolic: stage one

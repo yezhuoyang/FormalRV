@@ -1,15 +1,25 @@
 params  theta, phaseNum, phaseDen, n, a
 
 gadget probe():
-  gate CX q[0], q[1]
+  rot Z q[0] X q[1] by pi/2^2
+  rot Z q[0] by -pi/2^2
+  rot X q[1] by -pi/2^2
 
 gadget kickbackCX(ctl, tgt):
-  gate CX q[ctl], q[tgt]
+  rot Z q[ctl] X q[tgt] by pi/2^2
+  rot Z q[ctl] by -pi/2^2
+  rot X q[tgt] by -pi/2^2
 
 gadget qubitSwap(a, b):
-  gate CX q[a], q[b]
-  gate CX q[b], q[a]
-  gate CX q[a], q[b]
+  rot Z q[a] X q[b] by pi/2^2
+  rot Z q[a] by -pi/2^2
+  rot X q[b] by -pi/2^2
+  rot Z q[b] X q[a] by pi/2^2
+  rot Z q[b] by -pi/2^2
+  rot X q[a] by -pi/2^2
+  rot Z q[a] X q[b] by pi/2^2
+  rot Z q[a] by -pi/2^2
+  rot X q[b] by -pi/2^2
 
 gadget nparH(n, base):
   for 0 <= i < n:
@@ -33,22 +43,44 @@ gadget rungCell(base, k):
   rot Z q[base+1+k] Z q[base] by pi/2^(k+1+2)
 
 gadget MAJ(a, b, cin):
-  gate CX q[cin], q[b]
-  gate CX q[cin], q[a]
-  gate CCX q[a], q[b], q[cin]
+  rot Z q[cin] X q[b] by pi/2^2
+  rot Z q[cin] by -pi/2^2
+  rot X q[b] by -pi/2^2
+  rot Z q[cin] X q[a] by pi/2^2
+  rot Z q[cin] by -pi/2^2
+  rot X q[a] by -pi/2^2
+  rot Z q[cin] by pi/2^2
+  rot X q[cin] by pi/2^2
+  rot Z q[cin] by pi/2^2
+  rot Z q[a] by pi/2^3
+  rot Z q[b] by pi/2^3
+  rot Z q[cin] by pi/2^3
+  rot Z q[a] Z q[b] by -pi/2^3
+  rot Z q[a] Z q[cin] by -pi/2^3
+  rot Z q[b] Z q[cin] by -pi/2^3
+  rot Z q[a] Z q[b] Z q[cin] by pi/2^3
+  rot Z q[cin] by pi/2^2
+  rot X q[cin] by pi/2^2
+  rot Z q[cin] by pi/2^2
 
 gadget deferMz(a, w):
-  gate CX q[a], q[w]
-  gate CX q[w], q[a]
+  rot Z q[a] X q[w] by pi/2^2
+  rot Z q[a] by -pi/2^2
+  rot X q[w] by -pi/2^2
+  rot Z q[w] X q[a] by pi/2^2
+  rot Z q[w] by -pi/2^2
+  rot X q[a] by -pi/2^2
 
 gadget mz(q0):
   measure Z q[q0] -> c[0]
   when c[0]:
-    gate X q[q0]
+    rot X q[q0] by pi/2^1
 
 gadget gadgetPaper(d, a, n):
   for 0 <= i < n:
-    gate CX q[d+i], q[a]
+    rot Z q[d+i] X q[a] by pi/2^2
+    rot Z q[d+i] by -pi/2^2
+    rot X q[a] by -pi/2^2
   rot Z q[a] by pi/2^2
   rot X q[a] by pi/2^2
   rot Z q[a] by pi/2^2
@@ -56,19 +88,21 @@ gadget gadgetPaper(d, a, n):
   when c[0]:
     for 0 <= i < n:
       rot Z q[d+i] by -pi/2^(0+1)
-    gate X q[a]
+    rot X q[a] by pi/2^1
 
 gadget djOracle(n, a):
   for 0 <= i < n:
     if (a >> i) % 2 = 1:
-      gate CX q[i], q[n]
+      rot Z q[i] X q[n] by pi/2^2
+      rot Z q[i] by -pi/2^2
+      rot X q[n] by -pi/2^2
 
 program[q: n+1, c: n+1+n]:
   for 0 <= i < n:
     rot Z q[i] by pi/2^2
     rot X q[i] by pi/2^2
     rot Z q[i] by pi/2^2
-  gate X q[n]
+  rot X q[n] by pi/2^1
   rot Z q[n] by pi/2^2
   rot X q[n] by pi/2^2
   rot Z q[n] by pi/2^2
@@ -80,4 +114,4 @@ program[q: n+1, c: n+1+n]:
   for 0 <= i < n:
     measure Z q[i] -> c[n+1+i]
     when c[n+1+i]:
-      gate X q[i]
+      rot X q[i] by pi/2^1
