@@ -948,5 +948,206 @@ theorem gidneyInterior_meets_its_spec (F : Nat) (c : Ctx) (dim I : Nat)
   cases hC
   simpa using gidneyInterior_correct F c dim I hIc hI1 hdim
 
+
+/-! ## §8 ★★★★★ `gidneyLast` — the row whose body has a COMPILE-TIME BRANCH
+
+⚠ The gadget is `CCX(3*i, 3*i+1, 3*i+2)` followed by `if i ≠ 0: CX(3*(i-1)+2, 3*i+2)`, i.e.
+`Circ.ite (GPred.nonzero (GExpr.var "i")) …`.  `GPred.nonzero e` evaluates to `e.eval ≠ 0`, which
+does NOT reduce while `i` is a variable — so a bare `rfl` lowering pin is impossible.
+
+★ THE TRICK, and it keeps the pin a `rfl`: the block's `requires 1 ≤ i` means `i` is a SUCCESSOR.
+Writing it as `J+1` makes `(J+1) != 0` reduce STRUCTURALLY (succ vs zero), the `ite` resolves during
+elaboration, and the whole lowering is `rfl` again.  No `elab_ite_true` rewriting is needed.
+⚠ `(J+1)-1` likewise reduces to `J`, so the control wire literalises to `3*J+2`. -/
+
+/-- the Nat reading of the file's `vLast` — pinned to the parse by `ma_vLast_value`. -/
+def vLastNat (I x : Nat) : Nat :=
+  cxNat (3*(I-1)+2) (3*I+2) (ccxNat (3*I) (3*I+1) (3*I+2) x)
+
+abbrev vLastBody : SExpr :=
+  SExpr.app "cxV"
+    [SExpr.add (SExpr.mul (.lit 3) (SExpr.sub (.var "i") (.lit 1))) (.lit 2),
+     SExpr.add (SExpr.mul (.lit 3) (.var "i")) (.lit 2),
+     SExpr.app "ccxV"
+       [SExpr.mul (.lit 3) (.var "i"),
+        SExpr.add (SExpr.mul (.lit 3) (.var "i")) (.lit 1),
+        SExpr.add (SExpr.mul (.lit 3) (.var "i")) (.lit 2),
+        .var "x"]]
+
+theorem vLast_lookup : maDefs.find? (fun p => p.1 == "vLast")
+    = some ("vLast", { params := ["i","x"], body := vLastBody }) := rfl
+
+theorem ma_vLast_unfold (F : Nat) (c : Ctx) (I X : SExpr) :
+    SExpr.evalF maDefs (F+1) c (SExpr.app "vLast" [I, X])
+      = SExpr.evalF maDefs F
+          { c with vars := [("i", SExpr.evalF maDefs F c I),
+                            ("x", SExpr.evalF maDefs F c X)] ++ c.vars }
+          vLastBody := by
+  conv_lhs => rw [SExpr.evalF]
+  rw [vLast_lookup]
+  rfl
+
+/-- ★★★★★ `vLast` IS the body of `gidneyLast`, as arithmetic.  Six `.app` levels deep. -/
+theorem ma_vLast_value (F : Nat) (c : Ctx) (Ie Xe : SExpr) (I x : Nat)
+    (hI : SExpr.evalF maDefs (F+5) c Ie = (I : ℂ))
+    (hx : SExpr.evalF maDefs (F+5) c Xe = (x : ℂ))
+    (hI1 : 1 ≤ I) :
+    SExpr.evalF maDefs (F+6) c (SExpr.app "vLast" [Ie, Xe]) = ((vLastNat I x : Nat) : ℂ) := by
+  rw [ma_vLast_unfold (F+5) c Ie Xe, hI, hx]
+  set c' : Ctx := { c with vars := [("i", (I:ℂ)), ("x", (x:ℂ))] ++ c.vars } with hc'
+  have hvi : ∀ f, SExpr.evalF maDefs f c' (SExpr.var "i") = (I : ℂ) :=
+    fun f => valN_var _ _ _ _ _ rfl
+  have hvx : ∀ f, SExpr.evalF maDefs f c' (SExpr.var "x") = (x : ℂ) :=
+    fun f => valN_var _ _ _ _ _ rfl
+  have e3i : ∀ f, SExpr.evalF maDefs f c' (SExpr.mul (.lit 3) (.var "i")) = ((3*I : Nat) : ℂ) :=
+    fun f => valN_mul _ _ _ _ _ 3 I (valN_lit _ _ _ _) (hvi f)
+  have eA : ∀ f, SExpr.evalF maDefs f c'
+      (SExpr.add (SExpr.mul (.lit 3) (.var "i")) (.lit 2)) = ((3*I+2 : Nat) : ℂ) :=
+    fun f => valN_add _ _ _ _ _ (3*I) 2 (e3i f) (valN_lit _ _ _ _)
+  have eQ : ∀ f, SExpr.evalF maDefs f c'
+      (SExpr.add (SExpr.mul (.lit 3) (.var "i")) (.lit 1)) = ((3*I+1 : Nat) : ℂ) :=
+    fun f => valN_add _ _ _ _ _ (3*I) 1 (e3i f) (valN_lit _ _ _ _)
+  have eC : ∀ f, SExpr.evalF maDefs f c'
+      (SExpr.add (SExpr.mul (.lit 3) (SExpr.sub (.var "i") (.lit 1))) (.lit 2))
+      = ((3*(I-1)+2 : Nat) : ℂ) :=
+    fun f => valN_add _ _ _ _ _ (3*(I-1)) 2
+      (valN_mul _ _ _ _ _ 3 (I-1) (valN_lit _ _ _ _)
+        (valN_sub _ _ _ _ _ I 1 (hvi f) (valN_lit _ _ _ _) hI1)) (valN_lit _ _ _ _)
+  have h1 := ma_ccxV_value F c' _ _ _ _ (3*I) (3*I+1) (3*I+2) x
+    (e3i (F+3)) (eQ (F+3)) (eA (F+3)) (hvx (F+3))
+  exact ma_cxV_value (F+1) c' _ _ _ (3*(I-1)+2) (3*I+2) _ (eC (F+4)) (eA (F+4)) h1
+
+/-! ### the ONE cell of `vLast`, bit by bit -/
+
+theorem vLastNat_bit_A (I x : Nat) (hI : 1 ≤ I) :
+    Nat.testBit (vLastNat I x) (3*I+2)
+      = xor (xor (Nat.testBit x (3*I+2)) (Nat.testBit x (3*I) && Nat.testBit x (3*I+1)))
+            (Nat.testBit x (3*(I-1)+2)) := by
+  have eC : ¬ (3*I+2 = 3*(I-1)+2) := by omega
+  simp only [vLastNat, testBit_cxNat, testBit_ccxNat, decide_eq_false eC,
+             decide_true, Bool.and_false, Bool.xor_false, Bool.and_true]
+
+theorem vLastNat_bit_other (I x k : Nat) (hI : 1 ≤ I) (h1 : k ≠ 3*I+2) :
+    Nat.testBit (vLastNat I x) k = Nat.testBit x k := by
+  have e3 : ¬ (3*I+2 = k) := by omega
+  have eC : ¬ (3*I+2 = 3*(I-1)+2) := by omega
+  simp only [vLastNat, testBit_cxNat, testBit_ccxNat, decide_eq_false e3, decide_eq_false eC,
+             Bool.and_false, Bool.xor_false]
+
+/-! ### the pins -/
+
+theorem gidneyLast_binders : maGidneyLastReq.binders
+    = [("x", some (SExpr.pow (.lit 2) (SExpr.add (SExpr.mul (.lit 3) (.var "i")) (.lit 3))))] := rfl
+
+theorem gidneyLast_assumes : maGidneyLastReq.assumes
+    = some { ket := .w (.ketE (.var "x")
+        (.range .q (.lit 0) (SExpr.add (SExpr.mul (.lit 3) (.var "i")) (.lit 3)))) } := rfl
+
+theorem gidneyLast_ensures : maGidneyLastReq.ensures
+    = some { ket := .w (.ketE (.app "vLast" [.var "i", .var "x"])
+        (.range .q (.lit 0) (SExpr.add (SExpr.mul (.lit 3) (.var "i")) (.lit 3)))) } := rfl
+
+/-- ★★★ the lowering, WITH THE COMPILE-TIME BRANCH RESOLVED — `rfl`, because `i = J+1`. -/
+theorem gidneyLast_lower (dim off J : Nat) :
+    (FormalRV.QParam.elabAt maGadgets [] 8 [("i", J+1)]
+        (Circ.call "gidneyLast" [GExpr.var "i"] MapExpr.idM)).toBaseCom
+          [] dim [("i", J+1)] off
+      = some (Com.useq
+                (Com.embedU (BaseUCom.CCX (off+3*(J+1)) (off+(3*(J+1)+1)) (off+(3*(J+1)+2))))
+                (Com.embedU (BaseUCom.CNOT (off+(3*J+2)) (off+(3*(J+1)+2))))) := rfl
+
+/-! ### THE ROW -/
+
+set_option maxHeartbeats 4000000 in
+theorem gidneyLast_correct (F : Nat) (c : Ctx) (dim I : Nat)
+    (hIc : c.lookupVar "i" = (I : ℂ)) (hI1 : 1 ≤ I) (hdim : 3*I+3 ≤ dim) :
+    specTriple maGidneyLastReq maDefs (F+6) c dim
+      (Com.useq (Com.embedU (BaseUCom.CCX (3*I) (3*I+1) (3*I+2)))
+                (Com.embedU (BaseUCom.CNOT (3*(I-1)+2) (3*I+2)))) := by
+  refine specTriple_of_basis_relabel maGidneyLastReq maDefs (F+6) c dim _ _ _
+    (fun c' => writeBits (List.range (3*I+3))
+        (toN (SExpr.evalF maDefs (F+6) c' (SExpr.app "vLast" [SExpr.var "i", SExpr.var "x"])))
+        (fun _ => false))
+    gidneyLast_assumes gidneyLast_ensures rfl rfl ?_
+  rw [gidneyLast_binders]
+  intro jx _hjx
+  set cc := c.withVar "x" ((jx : Nat) : ℂ) with hcc
+  have hli : cc.lookupVar "i" = (I : ℂ) := by rw [hcc]; simpa [Ctx.withVar, Ctx.lookupVar] using hIc
+  have hlx : cc.lookupVar "x" = ((jx : Nat) : ℂ) := by rw [hcc]; rfl
+  have hvi : ∀ f, SExpr.evalF maDefs f cc (SExpr.var "i") = (I : ℂ) :=
+    fun f => valN_var _ _ _ _ _ hli
+  have hvx : ∀ f, SExpr.evalF maDefs f cc (SExpr.var "x") = ((jx : Nat) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ hlx
+  have hN : ∀ f, SExpr.evalF maDefs f cc
+      (SExpr.add (SExpr.mul (.lit 3) (.var "i")) (.lit 3)) = ((3*I+3 : Nat) : ℂ) :=
+    fun f => valN_add _ _ _ _ _ (3*I) 3
+      (valN_mul _ _ _ _ _ 3 I (valN_lit _ _ _ _) (hvi f)) (valN_lit _ _ _ _)
+  have hV : toN (SExpr.evalF maDefs (F+6) cc (SExpr.app "vLast" [SExpr.var "i", SExpr.var "x"]))
+      = vLastNat I jx :=
+    valN_toN (ma_vLast_value F cc (SExpr.var "i") (SExpr.var "x") I jx
+                (hvi (F+5)) (hvx (F+5)) hI1)
+  refine ⟨?_, ?_⟩
+  · intro p hp
+    obtain ⟨hlt, hval⟩ := writerCells_range_mem maDefs (F+6) cc _ _ (3*I+3) (vLastNat I jx)
+      (hN (F+6))
+      (ma_vLast_value F cc (SExpr.var "i") (SExpr.var "x") I jx (hvi (F+5)) (hvx (F+5)) hI1)
+      p hp
+    refine ⟨by omega, ?_⟩
+    simp only [hV, writeBits_range, if_pos hlt]
+    exact hval.symm
+  · have hin : basisOf maDefs (F+6) cc
+        (Writer.ketE (SExpr.var "x")
+          (Band.range Space.q (SExpr.lit 0) (SExpr.add (SExpr.mul (.lit 3) (.var "i")) (.lit 3))))
+        (fun _ => false) = writeBits (List.range (3*I+3)) jx (fun _ => false) := by
+      simp only [basisOf, wires_range_zero maDefs (F+6) cc _ (3*I+3) (hN (F+6)),
+                 valN_toN (hvx (F+6))]
+    rw [hin]
+    simp only [hV]
+    set g := writeBits (List.range (3*I+3)) jx (fun _ => false) with hg
+    have hgv : ∀ w, w < 3*I+3 → g w = Nat.testBit jx w := by
+      intro w hw; rw [hg, writeBits_range, if_pos hw]
+    have gP : g (3*I)   = Nat.testBit jx (3*I)   := hgv _ (by omega)
+    have gQ : g (3*I+1) = Nat.testBit jx (3*I+1) := hgv _ (by omega)
+    have gA : g (3*I+2) = Nat.testBit jx (3*I+2) := hgv _ (by omega)
+    have gC : g (3*(I-1)+2) = Nat.testBit jx (3*(I-1)+2) := hgv _ (by omega)
+    show c_eval (Com.embedU (BaseUCom.CNOT (3*(I-1)+2) (3*I+2)))
+           (c_eval (Com.embedU (BaseUCom.CCX (3*I) (3*I+1) (3*I+2)))
+             (f_to_vec dim g * (f_to_vec dim g)ᴴ)) = _
+    rw [c_eval_ccx_basis dim (3*I) (3*I+1) (3*I+2) (by omega) (by omega) (by omega)
+          (by omega) (by omega) (by omega) g]
+    set f1 := update g (3*I+2) (xor (g (3*I+2)) (g (3*I) && g (3*I+1))) with hf1
+    rw [c_eval_cx_basis dim (3*(I-1)+2) (3*I+2) (by omega) (by omega) (by omega) f1]
+    have nCA : ¬ ((3*(I-1)+2 : Nat) = 3*I+2) := by omega
+    have hfin : update f1 (3*I+2) (xor (f1 (3*I+2)) (f1 (3*(I-1)+2)))
+        = writeBits (List.range (3*I+3)) (vLastNat I jx) (fun _ => false) := by
+      funext k
+      rw [writeBits_range]
+      by_cases kA : k = 3*I+2
+      · subst kA
+        rw [if_pos (by omega), vLastNat_bit_A I jx hI1]
+        simp only [update, eq_self_iff_true, if_true]
+        simp only [hf1, update, eq_self_iff_true, if_true]
+        rw [if_neg nCA, gA, gP, gQ, gC]
+      · simp only [update, if_neg kA]
+        simp only [hf1, update, if_neg kA]
+        by_cases hk : k < 3*I+3
+        · rw [if_pos hk, vLastNat_bit_other I jx k hI1 kA]
+          exact hgv k hk
+        · rw [if_neg hk, hg, writeBits_range, if_neg hk]
+    rw [hfin]
+    rfl
+
+/-- ★★★★★★ **THE TWO HALVES MEET** — `i` written as `J+1`, which is the block's `requires 1 ≤ i`. -/
+theorem gidneyLast_meets_its_spec (F : Nat) (c : Ctx) (dim J : Nat)
+    (hIc : c.lookupVar "i" = ((J+1 : Nat) : ℂ)) (hdim : 3*(J+1)+3 ≤ dim)
+    (C : BaseCom dim)
+    (hC : (FormalRV.QParam.elabAt maGadgets [] 8 [("i", J+1)]
+            (Circ.call "gidneyLast" [GExpr.var "i"] MapExpr.idM)).toBaseCom
+              [] dim [("i", J+1)] 0 = some C) :
+    specTriple maGidneyLastReq maDefs (F+6) c dim C := by
+  rw [gidneyLast_lower] at hC
+  cases hC
+  simpa using gidneyLast_correct F c dim (J+1) hIc (by omega) hdim
+
 end FormalRV.QParamSpec.CorpusMeasAdder
 
