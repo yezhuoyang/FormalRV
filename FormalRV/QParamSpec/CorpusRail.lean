@@ -565,6 +565,64 @@ theorem valN_iteCmp_eq (de : DefEnv) (fuel : Nat) (c : Ctx) (l r a b : SExpr) (x
   · rw [if_pos (by simp [h])]; exact hthen h
   · rw [if_neg (by simp [h])]; exact helse h
 
+/-! ### §8b the Σ ARM
+
+⚠⚠ **THE `.sum` ARM FOLDS OVER A `List ℂ`, NOT A `List Nat` — AND THE `.prog` GRAMMAR NEVER SAYS
+SO.**  `QParamExpr.lean:409` reads
+
+```
+| f, c, .sum v bd bo => (List.range n).foldl (fun acc k => acc + evalF de f (c.withVar v (k : ℂ)) bo) 0
+```
+
+and the `(k : ℂ)` is a type ASCRIPTION, so the elaborator assigns the fold's element type `ℂ` and
+COERCES `List.range n` to `List ℂ` — the binder `k` is a complex number, and the list arrives as
+`do let a ← List.range n; pure ↑a`.  A Σ lemma stated over `List Nat` therefore does not match, and
+neither does one stated over `.map`: the bridge is `simp [List.map_eq_flatMap]`.  Paid for once;
+this is why §8 had no Σ arm.
+
+★ Needed by every Σ-`define` in the corpus — `20_Grover`'s `andChainOut`, `50_Shor`'s `majWord` /
+`popc` / `nzCnt`, `01_primer`'s `popCountBelow`. -/
+
+/-- the ℂ fold of a ℕ-valued body IS the ℕ fold, cast — the induction the Σ arm needs. -/
+theorem foldl_add_castC (bo : ℂ → ℂ) (g : Nat → Nat)
+    (hg : ∀ k : Nat, bo ((k : Nat) : ℂ) = ((g k : Nat) : ℂ)) :
+    ∀ (L : List Nat) (a : Nat),
+      (L.map (fun x : Nat => ((x : Nat) : ℂ))).foldl (fun acc k => acc + bo k) ((a : Nat) : ℂ)
+        = ((L.foldl (fun acc k => acc + g k) a : Nat) : ℂ) := by
+  intro L
+  induction L with
+  | nil => intro a; rfl
+  | cons k ks ih =>
+      intro a
+      show (ks.map _).foldl _ (((a : Nat) : ℂ) + bo ((k : Nat) : ℂ)) = _
+      rw [hg k, ← Nat.cast_add]
+      exact ih (a + g k)
+
+/-- ★★★★★ **THE Σ ARM.**  A `Σ v < bd . bo` whose body means a natural number means the ℕ fold. -/
+theorem valN_sum (de : DefEnv) (fuel : Nat) (c : Ctx) (v : String) (bd bo : SExpr)
+    (n : Nat) (g : Nat → Nat)
+    (hbd : SExpr.evalF de fuel c bd = (n : ℂ))
+    (hbo : ∀ k : Nat, SExpr.evalF de fuel (c.withVar v ((k : Nat) : ℂ)) bo = ((g k : Nat) : ℂ)) :
+    SExpr.evalF de fuel c (SExpr.sum v bd bo)
+      = (((List.range n).foldl (fun acc k => acc + g k) 0 : Nat) : ℂ) := by
+  have hstep : SExpr.evalF de fuel c (SExpr.sum v bd bo)
+      = ((List.range (toN (SExpr.evalF de fuel c bd))).map (fun x : Nat => ((x : Nat) : ℂ))).foldl
+          (fun acc (k : ℂ) => acc + SExpr.evalF de fuel (c.withVar v k) bo) 0 := by
+    conv_lhs => rw [SExpr.evalF]
+    simp [List.map_eq_flatMap]
+  rw [hstep, valN_toN hbd]
+  have h := foldl_add_castC (fun z => SExpr.evalF de fuel (c.withVar v z) bo) g hbo
+    (List.range n) 0
+  simpa using h
+
+/-- ⚠⚠ ANTI-VACUITY for §8b: it COMPUTES — `Σ i < 3 . i` is `3`. -/
+theorem valN_sum_is_satisfiable (de : DefEnv) (fuel : Nat) (c : Ctx) :
+    SExpr.evalF de fuel c (SExpr.sum "i" (SExpr.lit 3) (SExpr.var "i")) = ((3 : Nat) : ℂ) := by
+  rw [valN_sum de fuel c "i" (SExpr.lit 3) (SExpr.var "i") 3 (fun k => k)
+        (valN_lit _ _ _ _)
+        (fun k => valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar]))]
+  congr 1
+
 /-- ⚠⚠ **THE ANTI-VACUITY WITNESS for §8** (`unsatisfiable-hypothesis-passes-every-gate`).
     `valN_iteCmp_eq` is the only rule here with IMPLICATION hypotheses, and a rule whose two branch
     obligations could never both be met would prove nothing and still go green.  This is a real
