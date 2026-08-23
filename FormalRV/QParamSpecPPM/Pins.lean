@@ -148,4 +148,53 @@ def descendPin : FormalRV.Descent.CoherentPPM.PPMSymN :=
                    | FormalRV.Descent.CoherentPPM.Event.meas q _ => some q
                    | _ => none) == [2, 1, 0]
 
+
+/-! ## ★★ THE THREE PPM PASSES, PINNED.
+
+`compileGates` turns a gate leaf into the Pauli rotations it IS; `synthesise` separates closed
+angles (already Clifford+T) from parametric ones (which become `ppmRot`); `magicCount` prices the
+π/8 rotations parametrically. -/
+
+section PPMPasses
+open FormalRV.Descent.CoherentPPM FormalRV.Shor.Program.GateLang FormalRV.Descent
+
+/-! ★ A CNOT IS THREE π/4 ROTATIONS -- Clifford, no magic.  This is `GateDictionary.cnotGate`
+symbolically, and its ground twin is verified by `gateRots_countPi8`. -/
+#guard (gateRotsSym (.CX (.var "a") (.var "b"))).length == 3
+#guard ((gateRotsSym (.CX (.var "a") (.var "b"))).map (fun r => r.exp.eval [] [])) == [2, 2, 2]
+#guard (PPMSymN.gate (.CX (.var "a") (.var "b"))).compileGates.magicCount.eval [] [] == 0
+
+/-! ★★ A TOFFOLI IS SEVEN π/8 ROTATIONS PLUS CLIFFORDS -- T-count 7, the figure
+`Gate.tcount` gives, now VISIBLE in the artifact instead of hidden inside `gate CCX`. -/
+#guard (PPMSymN.gate (.CCX (.var "a") (.var "b") (.var "c"))).compileGates.magicCount.eval [] [] == 7
+#guard ((gateRotsSym (.CCX (.var "a") (.var "b") (.var "c"))).filter
+          (fun r => r.exp.eval [] [] == 3)).length == 7
+
+/-! ⚠⚠ `isPrimitive` IS BY VALUE, NOT BY CONSTRUCTOR.  `rzRotSym` builds `exp = k+1`, so a Clifford
+rotation arrives as `.add (.lit 0) (.lit 2)` -- a CONSTANT that is not a `.lit`.  Matching the
+constructor misclassified 495 corpus rotations as parametric. -/
+#guard (⟨false, .add (.lit 0) (.lit 2), [⟨.var "q", .z⟩]⟩ : RotSym).isPrimitive == true
+#guard (⟨false, .lit 3, [⟨.var "q", .z⟩]⟩ : RotSym).isPrimitive == true
+#guard (⟨false, .add (.var "k") (.lit 1), [⟨.var "q", .z⟩]⟩ : RotSym).isPrimitive == false
+
+/-! ★ SO A CLOSED ANGLE SURVIVES `synthesise` AS A ROTATION, and a parametric one becomes a
+`ppmRot`.  Without both lines a pass that converted everything, or nothing, would pass. -/
+#guard (match (PPMSymN.rot ⟨false, .add (.lit 0) (.lit 2), [⟨.var "q", .z⟩]⟩).synthesise with
+        | .rot _ => true | _ => false)
+#guard (match (PPMSymN.rot ⟨false, .add (.var "k") (.lit 1), [⟨.var "q", .z⟩]⟩).synthesise with
+        | .ppmRot _ _ _ _ _ _ _ => true | _ => false)
+
+/-! ★★ A LOOP'S MAGIC IS ITS TRIP COUNT TIMES ITS BODY'S -- parametric, not unrolled.  A count
+that ignored the loop would read 7 here instead of `n·7`. -/
+#guard ((PPMSymN.forRange "i" (.lit 0) (.var "n")
+          (PPMSymN.gate (.CCX (.var "a") (.var "b") (.var "c")))).compileGates.magicCount).pretty
+        == "n·7"   -- ★ `(n-0)·7` folded to `n·7`: the fold reaches INSIDE the trip count
+
+/-! ⚠⚠ AND THE `call` ARM IS A KNOWN UNDER-COUNT, pinned so it cannot be mistaken for a total.
+A callee consumes magic too; resolving it needs the gadget environment, and for a RECURSIVE gadget
+that is a recurrence rather than a lookup. -/
+#guard (PPMSymN.call "g" [.var "n"] MapExpr.idM).magicCount.eval [] [] == 0
+
+end PPMPasses
+
 end FormalRV.QParamSpecPPM

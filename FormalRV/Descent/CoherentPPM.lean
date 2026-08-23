@@ -448,6 +448,82 @@ def PPMSymN.synthesise : PPMSymN → PPMSymN
   | .forRangeDown v h b => .forRangeDown v h b.synthesise
   | p                  => p
 
+/-! ## §2e. ★★ HOW MANY MAGIC STATES A PROGRAM CONSUMES, PARAMETRICALLY.
+
+A π/8 rotation is not a primitive: it is executed by consuming ONE distilled magic state, and the
+count is what any allocator needs before it can hand out ancilla wires.  This computes it as a
+`GExpr` in the program's own parameters, so a loop over `n` trips contributes `n · (body count)`
+rather than an unrollable number.
+
+⚠ THREE ARMS ARE DELIBERATELY CONSERVATIVE, and each over-counts rather than under-counts, because
+an allocator that under-counts hands out a wire twice:
+
+* `cond` is a RUNTIME branch -- the magic is drawn only if the outcome selects it, but which
+  outcome is not known until execution, so it is counted as if always taken.
+* `ite` is a COMPILE-TIME branch -- exactly one arm survives elaboration, but which one depends on
+  the parameter point, so BOTH are counted.
+* `call` is counted as ZERO, and that is the one place this is NOT conservative -- see below. -/
+
+/-- **CONSTANT-FOLD A DERIVED EXPRESSION.**
+
+⚠ `GExpr.prettyP` deliberately does NOT simplify -- its own comment records why: dropping `+ 0`
+made `x+0` and `x` print alike and broke faithful round-tripping of a PROGRAM term whose index
+really is `… + 0`.  That reasoning is about program terms.  A magic-state COUNT is a DERIVED
+quantity that never round-trips, and unfolded it reads
+`0+(0+(0+(1+(1+(1+(1+(1+(1+(1+(0+(0+0)))))))))))` -- arithmetically right and useless to a reader.
+So folding happens HERE, on the count, and never on the program. -/
+partial def foldE : GExpr → GExpr
+  | .add a b =>
+      match foldE a, foldE b with
+      | .lit 0, y => y
+      | x, .lit 0 => x
+      | .lit m, .lit n => .lit (m + n)
+      | x, y => .add x y
+  | .sub a b =>
+      match foldE a, foldE b with
+      | x, .lit 0 => x
+      | .lit m, .lit n => .lit (m - n)
+      | x, y => .sub x y
+  | .mul a b =>
+      match foldE a, foldE b with
+      | .lit 0, _ => .lit 0
+      | _, .lit 0 => .lit 0
+      | .lit 1, y => y
+      | x, .lit 1 => x
+      | .lit m, .lit n => .lit (m * n)
+      | x, y => .mul x y
+  | e => e
+
+/-- Is this the T-type rotation, `π/8`?  ⚠ By VALUE, not by constructor: `closedE` first, because
+`exp = k+1` arrives as an `.add`, not a `.lit`. -/
+def RotSym.isTType (r : RotSym) : Bool :=
+  closedE r.exp && r.exp.eval [] [] == 3
+
+/-- **THE MAGIC-STATE COUNT, AS AN EXPRESSION.**
+
+⚠⚠ THE `call` ARM RETURNS ZERO AND THAT IS A KNOWN UNDER-COUNT, not a convention.  A callee
+consumes magic too, and resolving it needs the gadget environment -- which for a RECURSIVE gadget
+(`40_Lookup`'s `unaryQROMSegCoh` calls itself at `d-1`) is a recurrence, not a lookup.  So this
+counts the magic a body draws DIRECTLY.  Anything summing over a whole program must add the
+callees' counts itself, and `callRefusals` is the existing companion that says how many calls were
+not followed. -/
+def PPMSymN.magicCountRaw : PPMSymN → GExpr
+  | .rot r              => if r.isTType then .lit 1 else .lit 0
+  | .ppmRot _ _ m _ _ _ _ => m
+  | .prepMagic _ _      => .lit 0
+  | .app a b            => .add a.magicCountRaw b.magicCountRaw
+  | .cond _ b           => b.magicCountRaw
+  | .embed _ b          => b.magicCountRaw
+  | .ite _ x y          => .add x.magicCountRaw y.magicCountRaw
+  | .forRange _ lo hi b => .mul (.sub hi lo) b.magicCountRaw
+  | .forRangeH _ lo hi b => .mul (.sub hi lo) b.magicCountRaw
+  | .forRangeDown _ hi b => .mul hi b.magicCountRaw
+  | .call _ _ _         => .lit 0
+  | _                   => .lit 0
+
+/-- The same count, folded so a reader can use it. -/
+def PPMSymN.magicCount (p : PPMSymN) : GExpr := foldE p.magicCountRaw
+
 /-! ## §3. THE INTERMEDIATE FORM — a flat list of PPM *events*.
 
 Elaboration is two-stage, and the split is what keeps the parametric layer symbolic: stage one
