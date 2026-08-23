@@ -699,4 +699,45 @@ theorem c_eval_forRange_basis_is_satisfiable (aenv : ArrEnv) (dim : Nat) (env : 
     (fun _ h => c_eval_x_basis dim 0 h0 h) 2 f C hC
 
 
+/-! ## §11 PHASE and Σ — the two arms `specTriple`'s state-equality branch needs -/
+
+/-- ★★★★★ **A SCALAR KET IS THAT SCALAR TIMES THE KET.**  `e * ket` multiplies every amplitude in
+    `Ket.denote`'s list, and `toVec` is a `•`-weighted sum over that list, so the scalar factors
+    straight out. -/
+theorem toVec_smul (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (e : SExpr) (k : Ket) :
+    Ket.toVec de fuel c dim (.smul e k)
+      = (SExpr.evalF de fuel c e) • Ket.toVec de fuel c dim k := by
+  simp only [Ket.toVec, Ket.denote, List.map_map, List.smul_sum, Function.comp_def, SemigroupAction.mul_smul]
+
+/-- the list fact `List.sum_flatMap` does not have: a flattened sum is the sum of the sums. -/
+theorem sum_flatMap {α β : Type*} [AddMonoid β] (l : List α) (g : α → List β) :
+    (l.flatMap g).sum = (l.map (fun x => (g x).sum)).sum := by
+  induction l with
+  | nil => rfl
+  | cons a t ih => simp [List.flatMap_cons, List.sum_append, ih]
+
+/-- ★★★★★ **A Σ KET IS THE SUM OF ITS INSTANCES.**  `Σ v < e . ket` is CONCATENATION of the
+    branches (`Ket.denote`'s `flatMap`), and `toVec`'s sum distributes over concatenation. -/
+theorem toVec_sum (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
+    (v : String) (bd : SExpr) (k : Ket) :
+    Ket.toVec de fuel c dim (.sum v bd k)
+      = ((List.range (toN (SExpr.evalF de fuel c bd))).map
+           (fun j => Ket.toVec de fuel (c.withVar v (j : ℂ)) dim k)).sum := by
+  simp only [Ket.toVec, Ket.denote, List.map_flatMap, sum_flatMap, List.map_map,
+             Function.comp_def]
+
+/-- ⚠⚠ ANTI-VACUITY: both rules COMPUTE; neither is conditional on anything unsatisfiable. -/
+theorem toVec_smul_is_satisfiable (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (k : Ket) :
+    Ket.toVec de fuel c dim (.smul (SExpr.lit 2) k)
+      = (((2 : Nat)) : ℂ) • Ket.toVec de fuel c dim k := by
+  rw [toVec_smul, valN_lit]
+
+theorem toVec_sum_is_satisfiable (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (k : Ket)
+    (hb : toN (SExpr.evalF de fuel c (SExpr.lit 1)) = 1) :
+    Ket.toVec de fuel c dim (.sum "j" (SExpr.lit 1) k)
+      = Ket.toVec de fuel (c.withVar "j" ((0 : Nat) : ℂ)) dim k := by
+  rw [toVec_sum, hb]
+  simp
+
+
 end FormalRV.QParamSpec.CorpusRail
