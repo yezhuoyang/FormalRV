@@ -227,46 +227,45 @@ encoding does not depend on the `a` register off the `a`-band — but only becau
 binder. Drop either and the bridge is FALSE past the band, not merely unprovable. That is now five
 separate lemmas where this has been the case.
 
-### Still open, and the shape of the remaining work
+### Still open, and the shape of the remaining work  (as of 2026-08-23, PROVING 26/75)
 
-**Done since this file was written:** `condAdd` (the worked example above) and `condSub`.
-`condSub` cost NO new proof — its parsed `assumes` is byte-identical to `condAdd`'s and its
-`ensures` differs in one sub-expression, so it is `condAdd_shape_correct` at `Ce := 2^bits - N`.
-⚠ **That only worked because the shape lemma was stated over the `cst` SLOT, not over
-`.var "cst"`.** A shape lemma written against the variable NAME would not have applied. State
-shape lemmas over SLOTS.
+**Closed since this file was written:** `condAdd`, `condSub`, `compareConst`, `ctrlCompare`,
+`revRegSwap`.  Every one of them reused a prior theorem; none needed new mathematics about
+arithmetic.
 
-**`compareConst` / `ctrlCompare` share one body shape and the prior design already has most of it:**
+**Three habits paid for themselves repeatedly, in this order of value:**
+
+1. **SEARCH THE OLD TREE BEFORE PROVING.**  `compareConst`'s forward gate and its carry theorem
+   were already in `CuccaroCompare.lean`; `rev`'s bit lemma was already in `BitReverseVal.lean`.
+   Both would have been re-derived by anyone who started writing instead of grepping.
+2. **STATE SHAPE LEMMAS OVER SLOTS, NOT OVER VARIABLE NAMES.**  `condSub` cost NO new proof only
+   because `condAdd_shape_correct` opens the `cst` SLOT as an arbitrary `SExpr`.
+3. **STATE FOLD LEMMAS OVER ARBITRARY WIRE MAPS.**  §S's `swapFold_at` takes `wa`/`wb` abstractly
+   with injectivity + disjointness, which is exactly what a `requires` supplies.
+
+**`encodeAdapter` is the next one, and it is a PARAMETERISATION, not a proof.**  Its parsed
+`assumes`/`ensures` have the same SHAPE as `revRegSwap`'s — two `Band.range` writers holding
+`u`/`v`, then `rev(w,v)`/`rev(w,u)` — with different endpoint expressions (`q[0,bits)` and
+`q[3*bits+3, 4*bits+3)` rather than `q[oA,oA+n)`).  So generalise `revRegSwap_correct` into
+`revSwap_shape_correct` over `(loA, hiA, loB, hiB, We)`, exactly as `condAdd_shape_correct` was
+generalised over `Ce`, and both rows become instances.  ⚠ `We` occurs in BOTH the binder bound
+(`2^We`) and the `rev` calls, so it needs its evaluation hypothesis at three contexts: `c`,
+`c.withVar "u" _`, and the fully extended one.  `swapAccMult` is the same shape again with a
+STRIDED band on one side.
+
+**`cAddModN` is the one with REAL mathematics left.**  It composes the four gadgets just closed:
 
 ```
-prepConst(bits, base, 2^bits-N) ⨾ majChain ⨾ CX(base+2*bits, flag) ⨾ majChainInv ⨾ prepConst
+condAdd(cst) ⨾ compareConst(N) ⨾ condSub(N) ⨾ ctrlCompare(cst) ⨾ CX(ctrl,flag)
 ```
 
-★ `FormalRV/Arithmetic/Cuccaro/CuccaroCompare.lean` defines
-`cuccaro_compareConstForwardGate bits q_start N = seq (cuccaro_prepareConstRead bits q_start (2^bits - N)) (cuccaro_maj_chain bits q_start)`
-— **which is exactly the corpus's first two statements** — and proves
-`cuccaro_compareConstForward_top_carry`: the wire at `q_start + 2*bits` holds `decide (N ≤ x)`.
-So the only mathematics the row needs is ALREADY PROVED; the arithmetic
-(`add_twos_complement_carry_out_eq`) is there too.
+and the content is the Beauregard uncompute argument — after the conditional subtraction the flag
+holds "did we subtract", and `acc < cst` iff we subtracted, which is what steps 4–5 use to clear
+it.  ⚠ Composing it needs each of the four gadgets' basis ACTION as a standalone lemma; the rows
+prove `specTriple`s, and a `specTriple` is NOT composable (§13).  Extract the actions first.
+It is also guarded by `if not cst = 0` — a compile-time branch on a PARAMETER, so the `prepConst`
+recipe (`by_cases` + `elab_ite`) applies, and the `cst = 0` branch is the empty circuit against
+`(u + d*0) % N = u`.
 
-Three bridges make the fit exact. All three are proved clean (session `7303f207` scratchpad,
-2026-08-23) but deliberately NOT landed, because infrastructure without a consumer is dead:
-
-* `pcFold_eq_gateCom` — the corpus's `pcCell` fold IS `gateCom dim (cuccaro_prepareConstRead bits B C)`
-  (induction on `bits`; both are left-folds). ⚠ `cond` is a `match`, not an `if` — `rw [hb]` on the
-  scrutinee, `if_pos` will not fire.
-* `prepareConstRead_involutive` — it is a wall of `X`s, so the trailing `prepConst` undoes the
-  leading one. Immediate from `cuccaro_prepareConstRead_at_read`/`_at_other` by `funext`.
-* `prepareConstRead_within` — `gWithin lo hi` for the prepare gate, so §12d applies to the whole
-  forward gate.
-
-The state chain is then the same four steps as `condAdd`, with §12d carrying the `flag` through
-BOTH the forward gate and its inverse — the mid-body `CX` writes only `flag`, which is off-block by
-`requires`, so it commutes through the uncompute. `ctrlCompare` is the same with `prepMasked`
-(controlled) in place of `prepConst`, and its `ensures` multiplies by the control bit `d`.
-What remains genuinely new: the `cmpGE` value chain (`cmpGE(x,y) = if y ≤ x then 1 else 0`, a
-non-recursive `define`) and the five-statement lowering.
-
-`cAddModN` composes those four and is guarded by `if not cst = 0` — a compile-time branch on a
-PARAMETER, so the `prepConst` recipe (`by_cases` + `elab_ite`) applies.
-`revRegSwap`/`encodeAdapter`/`swapAccMult` need a `qubitSwap` cell first, which nothing has yet.
+`modMulConst`/`modMulInPlace`/`modMulMCP` compose `cAddModN`.  Grover's `andChain`/`andChainRev`
+are untouched and independent of all of this.
