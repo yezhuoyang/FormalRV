@@ -1090,4 +1090,134 @@ theorem djOracle_row_is_satisfiable :
     (fun _ _ => by refine valN_var _ _ _ _ _ ?_; simp [Ctx.withVar, Ctx.lookupVar])
     (fun _ _ => by refine valN_var _ _ _ _ _ ?_; simp [Ctx.withVar, Ctx.lookupVar])
 
+/-! ## §11 ★★★★★★ `nparH` — THE FIRST **Σ** ROW -/
+
+qparmspec_def nparHReq from "FormalRV/QParamSpec/Corpus/Primer/01_primer.prog" for "nparH"
+
+/-- ★★★ **`nparH`'s BODY IS `Ex1.hLayer`** — the corpus gadget and the shipped H-band example are
+    the same term. -/
+theorem nparH_body :
+    (primerGadgets.find? (fun d => d.name == "nparH")).map GadgetDef.body
+      = some (FormalRV.QParam.Ex1.hLayer "base" "n" "i") := rfl
+
+theorem nparH_binders : nparHReq.binders = [] := rfl
+
+theorem nparH_assumes : nparHReq.assumes
+    = some { ket := .w (.ketConst false
+        (.range .q (.var "base") (.add (.var "base") (.var "n")))) } := rfl
+
+theorem nparH_ensures : nparHReq.ensures
+    = some { ket := (Ket.sum "x" (.pow (.lit 2) (.var "n"))
+        (.smul (.div (.lit 1) (.sqrt (.pow (.lit 2) (.var "n"))))
+          (.w (.ketE (.var "x")
+            (.range .q (.var "base") (.add (.var "base") (.var "n"))))))) } := rfl
+
+/-- ★★★★★ **…AND IT LOWERS TO `Ex1.hBandCom`** — `hLayer_lowers` applied to the corpus's own
+    parsed body.  Nothing is re-derived: `nparH_body` says the parse IS `hLayer`, and the shipped
+    example says `hLayer` lowers to `hBandCom`. -/
+theorem nparH_lower (dim base n f : Nat) :
+    Circ.toBaseCom [] dim
+        (FormalRV.QParam.elabAt primerGadgets [] (f + 2) [("base", base), ("n", n)]
+          (FormalRV.QParam.Ex1.hLayer "base" "n" "i"))
+        [("base", base), ("n", n)] 0
+      = some (FormalRV.QParam.Ex1.hBandCom dim base n) :=
+  FormalRV.QParam.Ex1.hLayer_lowers primerGadgets [] f dim [("base", base), ("n", n)]
+    "base" "n" "i" (by decide) base n rfl rfl
+
+/-- `|0⟩_band` writes nothing on top of the all-zero assignment. -/
+theorem foldl_setAt_false : ∀ (ws : List Nat) (g : BasisFn), (∀ j, g j = false) →
+    ws.foldl (fun h w => setAt h w false) g = g := by
+  intro ws
+  induction ws with
+  | nil => intro g _; rfl
+  | cons w t ih =>
+      intro g hg
+      have hs : setAt g w false = g := by funext j; simp only [setAt]; split <;> simp [hg]
+      simp only [List.foldl_cons, hs]
+      exact ih g hg
+
+open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Framework.BaseCom Matrix FormalRV.BQAlgo in
+/-- ★★★★★★ **`nparH` MEETS ITS SPEC — the corpus's first Σ ROW.**
+
+`H` on every wire of `q[base, base+n)` takes `|0…0⟩` to the uniform superposition.  Three facts,
+and the linear algebra is entirely borrowed:
+
+  * Rail §14d `toVec_uniform_band` — the parsed `Σ` ket IS `Ex1.uniformBand`;
+  * `Ex1.bandMat_on_zeros_norm` — `H^⊗n |0…0⟩ = uniformBand`, at abstract `dim`/`base`/`n`;
+  * `Ex1.c_eval_hBandCom` — the lowered band is conjugation by `bandMat`.
+
+★ `nparH` has NO block binders (`binders = []`); the `x` is bound by the `Σ` INSIDE the ket, which
+is why `hB`/`hN`/`hS` are stated under `c.withVar "x" z` and `hfit` is not. -/
+theorem nparH_correct (de : DefEnv) (F : Nat) (c : Ctx) (dim base n : Nat)
+    (hfit : base + n ≤ dim)
+    (hB : ∀ z : ℂ, SExpr.evalF de F (c.withVar "x" z) (SExpr.var "base") = (base : ℂ))
+    (hH : ∀ z : ℂ, SExpr.evalF de F (c.withVar "x" z)
+            ((SExpr.var "base").add (SExpr.var "n")) = ((base + n : Nat) : ℂ))
+    (hbnd : toN (SExpr.evalF de F c ((SExpr.lit 2).pow (SExpr.var "n"))) = 2 ^ n)
+    (hS : ∀ z : ℂ, SExpr.evalF de F (c.withVar "x" z)
+            ((SExpr.lit 1).div ((SExpr.lit 2).pow (SExpr.var "n")).sqrt)
+              = ((1 : ℂ) / (Real.sqrt ((2 : ℝ) ^ n) : ℂ)))
+    (hbase : SExpr.evalF de F c (SExpr.var "base") = (base : ℂ))
+    (hn : SExpr.evalF de F c ((SExpr.var "base").add (SExpr.var "n"))
+            = ((base + n : Nat) : ℂ)) :
+    specTriple nparHReq de F c dim (FormalRV.QParam.Ex1.hBandCom dim base n) := by
+  refine CorpusRail.specTriple_of_conjugation nparHReq de F c dim _
+    (FormalRV.QParam.Ex1.bandMat dim base n)
+    (FormalRV.QParam.Ex1.c_eval_hBandCom dim base n) _ _ nparH_assumes nparH_ensures rfl ?_
+  rw [nparH_binders]
+  -- the ASSUMES state is `|0…0⟩`
+  have hpre : Ket.toVec de F c dim
+        (.w (.ketConst false (.range .q (.var "base") ((SExpr.var "base").add (SExpr.var "n")))))
+      = FormalRV.QParam.Ex1.zeroKet dim := by
+    rw [toVec_of_isBasis _ _ _ _ _ rfl]
+    congr 1
+    simp only [basisOf]
+    exact foldl_setAt_false _ _ (fun _ => rfl)
+  show FormalRV.QParam.Ex1.bandMat dim base n * Ket.toVec de F c dim _
+      = Ket.toVec de F c dim _
+  rw [hpre, CorpusRail.toVec_uniform_band de F c dim "x" _ _ _ _ base n hbnd hB hH
+        (fun j => by
+          refine valN_toN ?_
+          refine valN_var _ _ _ _ _ ?_
+          simp [Ctx.withVar, Ctx.lookupVar]) hS]
+  exact FormalRV.QParam.Ex1.bandMat_on_zeros_norm dim base n hfit
+
+/-- ⚠⚠ **THE ANTI-VACUITY WITNESS.**  `nparH_correct` carries SIX evaluation hypotheses, and the
+    normalisation one (`hS`, which must produce `1/√(2ⁿ)` through `SExpr.evalF`'s `.re`-taking
+    `sqrt` arm) is exactly the kind that can be quietly unsatisfiable.  At `base = 0`, `n = 1`,
+    `dim = 1` all six are discharged, so the row is a theorem about an inhabited hypothesis set. -/
+theorem nparH_row_is_satisfiable (de : DefEnv) (F : Nat) :
+    specTriple nparHReq de F
+      { vars := [("base", ((0 : Nat) : ℂ)), ("n", ((1 : Nat) : ℂ))] } 1
+      (FormalRV.QParam.Ex1.hBandCom 1 0 1) := by
+  refine nparH_correct de F _ 1 0 1 (by omega) ?_ ?_ ?_ ?_ ?_ ?_
+  · intro z
+    refine valN_var _ _ _ _ _ ?_; simp [Ctx.withVar, Ctx.lookupVar]
+  · intro z
+    refine valN_add _ _ _ _ _ 0 1 ?_ ?_ <;>
+      (refine valN_var _ _ _ _ _ ?_; simp [Ctx.withVar, Ctx.lookupVar])
+  · refine valN_toN ?_
+    refine valN_pow _ _ _ _ _ 2 1 (valN_lit _ _ _ _) ?_
+    refine valN_var _ _ _ _ _ ?_; simp [Ctx.lookupVar]
+  · intro z
+    set cc : Ctx :=
+      ({ vars := [("base", ((0 : Nat) : ℂ)), ("n", ((1 : Nat) : ℂ))] } : Ctx).withVar "x" z with hcc
+    have hp : SExpr.evalF de F cc ((SExpr.lit 2).pow (SExpr.var "n")) = ((2 ^ 1 : Nat) : ℂ) := by
+      refine valN_pow _ _ _ _ _ 2 1 (valN_lit _ _ _ _) ?_
+      refine valN_var _ _ _ _ _ ?_; rw [hcc]; simp [Ctx.withVar, Ctx.lookupVar]
+    -- ⚠ `.div`/`.sqrt` need `conv_lhs => rw [SExpr.evalF]`; `show` cannot see through them.
+    rw [show SExpr.evalF de F cc ((SExpr.lit 1).div ((SExpr.lit 2).pow (SExpr.var "n")).sqrt)
+          = SExpr.evalF de F cc (SExpr.lit 1)
+            / SExpr.evalF de F cc ((SExpr.lit 2).pow (SExpr.var "n")).sqrt
+        from by conv_lhs => rw [SExpr.evalF]]
+    rw [valN_lit,
+        show SExpr.evalF de F cc ((SExpr.lit 2).pow (SExpr.var "n")).sqrt
+            = ((Real.sqrt (SExpr.evalF de F cc ((SExpr.lit 2).pow (SExpr.var "n"))).re : ℝ) : ℂ)
+          from by conv_lhs => rw [SExpr.evalF],
+        hp]
+    norm_num
+  · refine valN_var _ _ _ _ _ ?_; simp [Ctx.lookupVar]
+  · refine valN_add _ _ _ _ _ 0 1 ?_ ?_ <;>
+      (refine valN_var _ _ _ _ _ ?_; simp [Ctx.lookupVar])
+
 end FormalRV.QParamSpec.CorpusPrimer
