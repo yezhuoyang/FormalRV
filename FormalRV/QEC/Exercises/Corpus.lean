@@ -57,9 +57,23 @@ these are large lists and the kernel need not reduce them. -/
 
 #guard dj.length        == 124
 #guard grover.length    == 124
-#guard measAdder.length == 540
-#guard lookup.length    == 582
-#guard ge2021.length    == 6880
-#guard gidney25.length  == 3682
+#guard measAdder.length == 561
+#guard lookup.length    == 603
+#guard ge2021.length    == 7258
+#guard gidney25.length  == 3773
+
+/-! ★ THE FOUR THAT MOVED, AND BY EXACTLY THEIR MAGIC COUNT.
+
+`measAdder` 540 → 561, `lookup` 582 → 603, `ge2021` 6880 → 7258, `gidney25` 3682 → 3773 — a delta
+of 21, 21, 378 and 91, which is precisely each program's T/CCZ injection count.  Until the `.qec`
+grammar gained a `syscall magic` production those draws had no statement to be, so `KStmt.magic`
+was a node no file could contain and `QECCost.magic` a column that could only read 0.
+
+⚠ `dj` and `grover` DID NOT MOVE, and that is the control: they draw no magic, so a change that
+touched anything else would have shown up here. -/
+#guard measAdder.length == 540 + 21
+#guard lookup.length    == 582 + 21
+#guard ge2021.length    == 6880 + 378
+#guard gidney25.length  == 3682 + 91
 
 end FormalRV.QEC.Exercises

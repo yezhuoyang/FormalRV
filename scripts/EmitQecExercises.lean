@@ -114,14 +114,28 @@ def emit (nm : String) (env : VarEnv) (dataW : Nat) : IO Unit := do
       let mut spelt := 0
       let mut singles := 0
       let mut mixed := 0
-      for (P, i) in ms.zipIdx do
-        let (ls, c', a', ok) := renderMeas i P cLo ancLo
-        body := body ++ ls; cLo := c'; ancLo := a'
-        if ok then
-          spelt := spelt + 1
-          -- a single-patch read emits `extract`+`decode` but NO merge and NO alloc
-          if (productPatches P).length ≤ 1 then singles := singles + 1
-        else mixed := mixed + 1
+      let mut mi := 0
+      let mut magicDraws := 0
+      -- ★★ THE PROGRAM IS WALKED IN ORDER, NOT `programMeasurements`.
+      --   `programMeasurements` FLATTENS the program to a list of Pauli products, which loses
+      --   where each one sat — so a magic draw could not be placed among the merges even once the
+      --   grammar could express it.  Walking statement by statement keeps the position.
+      for s in prog do
+        for P in stmtMeasurements s do
+          let (ls, c', a', ok) := renderMeas mi P cLo ancLo
+          body := body ++ ls; cLo := c'; ancLo := a'; mi := mi + 1
+          if ok then
+            spelt := spelt + 1
+            -- a single-patch read emits `extract`+`decode` but NO merge and NO alloc
+            if (productPatches P).length ≤ 1 then singles := singles + 1
+          else mixed := mixed + 1
+        -- ★ THE MAGIC DRAW, at the point the program makes it.
+        match s with
+        | .useT _ =>
+            body := body ++ ["  syscall magic |T> x1", ""]; magicDraws := magicDraws + 1
+        | .useCCZ _ _ _ =>
+            body := body ++ ["  syscall magic |CCZ> x1", ""]; magicDraws := magicDraws + 1
+        | _ => pure ()
       let hdr :=
         s!"# {nm} — COMPILED TO SURFACE-CODE LATTICE SURGERY (d = {DIST}).\n" ++
         s!"# GENERATED from FormalRV/QParamSpec/QParam/{nm}.prog — do not edit; regenerate with\n" ++
@@ -150,9 +164,13 @@ def emit (nm : String) (env : VarEnv) (dataW : Nat) : IO Unit := do
         (if countMagicT prog + countMagicCCZ prog == 0 then
            "#   Zero, so the schedule covers the whole program.\n"
          else
-           s!"#   ⚠⚠ NON-ZERO — `stmtMeasurements` yields [] for `useT`/`useCCZ`, so these\n" ++
-           s!"#   {countMagicT prog + countMagicCCZ prog} injections get NO merge and are NOT in the\n" ++
-           "#   schedule below.  This file therefore covers the measurements and not the magic.\n") ++
+           s!"#   ★ ALL {countMagicT prog + countMagicCCZ prog} ARE SCHEDULED, as `syscall magic` draws at the point\n" ++
+           "#   the program makes them, and the `resource` line's `magic:` key counts them.\n" ++
+           "#   ⚠ WHAT IS STILL MISSING IS THEIR MERGE.  A T teleportation is a joint Z̄⊗Z̄ merge\n" ++
+           "#   against the magic patch, and `PPMStmt.useT q` names only `q` — the magic patch has\n" ++
+           "#   no index in that IR, so no honest Pauli product exists for `stmtMeasurements` to\n" ++
+           "#   return and `Gidney21.programUnrouted` counts each one as UNROUTED.  The draw is\n" ++
+           "#   charged here; the seam that consumes it is not yet written.\n") ++
         "#\n" ++
         "# ⚠ The `anc:` column is a STATED CONVENTION — (k-1)*(d+2) per k-patch seam, generalising\n" ++
         "#   07_merge_two_blocks.qec's 5 at d=3.  It is not a derived count; do not quote it.\n" ++

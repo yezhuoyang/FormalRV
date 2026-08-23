@@ -177,6 +177,67 @@ program[q: 1, c: 24, anc: 0]:
   extract rounds=3 -> c[0,24)
 ").isOk == false
 
+/-! ## §N. ★★ `syscall magic` — THE PRODUCTION THAT DID NOT EXIST.
+
+`KStmt.magic` was a node no `.qec` file could contain: the kernel had the constructor, `QECCost`
+had the column, and the GRAMMAR had nothing, so `magic:` could only ever read 0 while the generated
+files' own headers recorded the injections their sources needed (`60_GE2021.qec`: 378, written 0).
+Spelled as `KStmt.pretty` prints it, so the printed form reads back. -/
+
+/-! **A magic draw PARSES.** -/
+#guard (Parser.parseProgram "codes:
+  P : 1 x rotatedSurface[[9,1,3]]
+program[q: 1, c: 24, anc: 0]:
+  syscall magic |T> x3
+  extract P[0][0] rounds=3 -> c[0,24)
+  decode rounds=3 c[0,24)
+").isOk == true
+
+/-! **…AND IT REALLY BECOMES A `KStmt.magic`** — parsing without producing the node would satisfy
+the line above and still leave the column dead. -/
+#guard (match Parser.parseProgram "codes:
+  P : 1 x rotatedSurface[[9,1,3]]
+program[q: 1, c: 24, anc: 0]:
+  syscall magic |T> x3
+  syscall magic |CCZ> x2
+  extract P[0][0] rounds=3 -> c[0,24)
+  decode rounds=3 c[0,24)
+" with
+  | .ok (_, sts, _, _) => (sts.filter (fun s => match s with | .magic _ _ => true | _ => false)).length
+  | .error _ => 0) == 2
+
+/-! ⚠⚠ THE NEGATIVE CONTROLS.  A production never seen to refuse is not known to parse anything. -/
+
+/-! **An unknown species is REFUSED** — the bank stocks `|T>` and `|CCZ>`, not whatever was typed. -/
+#guard (Parser.parseProgram "codes:
+  P : 1 x rotatedSurface[[9,1,3]]
+program[q: 1, c: 24, anc: 0]:
+  syscall magic |Y> x3
+  extract P[0][0] rounds=3 -> c[0,24)
+").isOk == false
+/-! **A missing count is REFUSED.** -/
+#guard (Parser.parseProgram "codes:
+  P : 1 x rotatedSurface[[9,1,3]]
+program[q: 1, c: 24, anc: 0]:
+  syscall magic |T>
+  extract P[0][0] rounds=3 -> c[0,24)
+").isOk == false
+/-! **A count without its `x` is REFUSED** — `x3` is the syntax, `3` is not. -/
+#guard (Parser.parseProgram "codes:
+  P : 1 x rotatedSurface[[9,1,3]]
+program[q: 1, c: 24, anc: 0]:
+  syscall magic |T> 3
+  extract P[0][0] rounds=3 -> c[0,24)
+").isOk == false
+/-! **⚠ A DRAW OF ZERO IS REFUSED.**  `x0` would parse, cost nothing, and read as a scheduled
+injection — the same shape of lie the whole column had before it existed. -/
+#guard (Parser.parseProgram "codes:
+  P : 1 x rotatedSurface[[9,1,3]]
+program[q: 1, c: 24, anc: 0]:
+  syscall magic |T> x0
+  extract P[0][0] rounds=3 -> c[0,24)
+").isOk == false
+
 end FormalRV.QParamQEC
 
 -- source-binding controls run 2026-08-22: perturbing 09_cnot_surface_d3.qec (c[0]->c[7]; deleting

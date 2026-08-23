@@ -116,6 +116,26 @@ def parseProgram (src : String) :
         match parseAncRange (l.drop 6).toString with
         | some r => allocd := allocd ++ [r]; ancTotal := ancTotal + (r.hi - r.lo)
         | none   => throw s!"line {ln}: expected `alloc anc[lo,hi)`"
+      -- ★ `syscall magic |T> xN` / `syscall magic |CCZ> xN` — THE MAGIC DRAW.
+      -- ⚠ Spelled exactly as `KStmt.pretty` prints it, so the printed form is readable back.
+      --   Before this production existed, `KStmt.magic` was a node no `.qec` file could contain
+      --   and `QECCost.magic` was a column that could only ever read 0.
+      else if l.startsWith "syscall magic " then
+        match ((l.drop 14).toString.splitOn " ").filter (fun x => !x.trim.isEmpty) with
+        | [k, cnt] =>
+          let kind : Option MagicKind :=
+            if k.trim == "|T>" then some .tState
+            else if k.trim == "|CCZ>" then some .cczState
+            else none
+          let n : Option Nat :=
+            if cnt.trim.startsWith "x" then ((cnt.trim.drop 1).toString.trim).toNat? else none
+          match kind, n with
+          | some kk, some nn =>
+            if nn == 0 then
+              throw s!"line {ln}: `syscall magic` draws ZERO states — a draw of nothing is not a draw"
+            else stmts := stmts ++ [magicK kk nn]
+          | _, _ => throw s!"line {ln}: expected `syscall magic |T> xn` or `syscall magic |CCZ> xn`"
+        | _ => throw s!"line {ln}: expected `syscall magic |T> xn` or `syscall magic |CCZ> xn`"
       else if l.startsWith "extract " then
         match (l.drop 8).toString.splitOn "->" with
         | [lhs, rng] =>

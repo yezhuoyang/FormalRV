@@ -16,9 +16,13 @@
 #   while `Gidney21.mixedMerge` routes a mixed product as ONE gadget over a twisted
 #   composite code.  The gap is in this SURFACE SYNTAX, not in the compiler.
 #   T/CCZ magic injections in this program: 91.
-#   ⚠⚠ NON-ZERO — `stmtMeasurements` yields [] for `useT`/`useCCZ`, so these
-#   91 injections get NO merge and are NOT in the
-#   schedule below.  This file therefore covers the measurements and not the magic.
+#   ★ ALL 91 ARE SCHEDULED, as `syscall magic` draws at the point
+#   the program makes them, and the `resource` line's `magic:` key counts them.
+#   ⚠ WHAT IS STILL MISSING IS THEIR MERGE.  A T teleportation is a joint Z̄⊗Z̄ merge
+#   against the magic patch, and `PPMStmt.useT q` names only `q` — the magic patch has
+#   no index in that IR, so no honest Pauli product exists for `stmtMeasurements` to
+#   return and `Gidney21.programUnrouted` counts each one as UNROUTED.  The draw is
+#   charged here; the seam that consumes it is not yet written.
 #
 # ⚠ The `anc:` column is a STATED CONVENTION — (k-1)*(d+2) per k-patch seam, generalising
 #   07_merge_two_blocks.qec's 5 at d=3.  It is not a derived count; do not quote it.
@@ -196,6 +200,8 @@ program[q: 755, c: 37759176, anc: 13340]:
   extract Q[93][0] rounds=27 -> c[825552,845208)
   decode rounds=27 c[825552,845208)
 
+  syscall magic |T> x1
+
   alloc anc[319,348)
   mergedSurface[[1458,1,27]] T42 = merge Z[Q[8][0]] Z[Q[94][0]] with anc[319,348)
   extract T42[0][0] rounds=27 -> c[845208,884520)
@@ -207,6 +213,8 @@ program[q: 755, c: 37759176, anc: 13340]:
 
   extract Q[94][0] rounds=27 -> c[904176,923832)
   decode rounds=27 c[904176,923832)
+
+  syscall magic |T> x1
 
   alloc anc[348,377)
   mergedSurface[[1458,1,27]] T45 = merge Z[Q[9][0]] Z[Q[95][0]] with anc[348,377)
@@ -220,6 +228,8 @@ program[q: 755, c: 37759176, anc: 13340]:
   extract Q[95][0] rounds=27 -> c[982800,1002456)
   decode rounds=27 c[982800,1002456)
 
+  syscall magic |T> x1
+
   alloc anc[377,406)
   mergedSurface[[1458,1,27]] T48 = merge Z[Q[10][0]] Z[Q[96][0]] with anc[377,406)
   extract T48[0][0] rounds=27 -> c[1002456,1041768)
@@ -231,6 +241,8 @@ program[q: 755, c: 37759176, anc: 13340]:
 
   extract Q[96][0] rounds=27 -> c[1061424,1081080)
   decode rounds=27 c[1061424,1081080)
+
+  syscall magic |T> x1
 
   alloc anc[406,464)
   mergedSurface[[2187,1,27]] T51 = merge Z[Q[8][0]] Z[Q[9][0]] Z[Q[97][0]] with anc[406,464)
@@ -244,6 +256,8 @@ program[q: 755, c: 37759176, anc: 13340]:
   extract Q[97][0] rounds=27 -> c[1159704,1179360)
   decode rounds=27 c[1159704,1179360)
 
+  syscall magic |T> x1
+
   alloc anc[464,522)
   mergedSurface[[2187,1,27]] T54 = merge Z[Q[8][0]] Z[Q[10][0]] Z[Q[98][0]] with anc[464,522)
   extract T54[0][0] rounds=27 -> c[1179360,1238328)
@@ -256,6 +270,8 @@ program[q: 755, c: 37759176, anc: 13340]:
   extract Q[98][0] rounds=27 -> c[1257984,1277640)
   decode rounds=27 c[1257984,1277640)
 
+  syscall magic |T> x1
+
   alloc anc[522,580)
   mergedSurface[[2187,1,27]] T57 = merge Z[Q[9][0]] Z[Q[10][0]] Z[Q[99][0]] with anc[522,580)
   extract T57[0][0] rounds=27 -> c[1277640,1336608)
@@ -267,6 +283,8 @@ program[q: 755, c: 37759176, anc: 13340]:
 
   extract Q[99][0] rounds=27 -> c[1356264,1375920)
   decode rounds=27 c[1356264,1375920)
+
+  syscall magic |T> x1
 
   alloc anc[580,667)
   mergedSurface[[2916,1,27]] T60 = merge Z[Q[8][0]] Z[Q[9][0]] Z[Q[10][0]] Z[Q[100][0]] with anc[580,667)
@@ -689,6 +707,8 @@ program[q: 755, c: 37759176, anc: 13340]:
   extract Q[148][0] rounds=27 -> c[3518424,3538080)
   decode rounds=27 c[3518424,3538080)
 
+  syscall magic |T> x1
+
   alloc anc[1363,1392)
   mergedSurface[[1458,1,27]] T168 = merge Z[Q[8][0]] Z[Q[149][0]] with anc[1363,1392)
   extract T168[0][0] rounds=27 -> c[3538080,3577392)
@@ -700,6 +720,8 @@ program[q: 755, c: 37759176, anc: 13340]:
 
   extract Q[149][0] rounds=27 -> c[3597048,3616704)
   decode rounds=27 c[3597048,3616704)
+
+  syscall magic |T> x1
 
   alloc anc[1392,1421)
   mergedSurface[[1458,1,27]] T171 = merge Z[Q[9][0]] Z[Q[150][0]] with anc[1392,1421)
@@ -713,6 +735,8 @@ program[q: 755, c: 37759176, anc: 13340]:
   extract Q[150][0] rounds=27 -> c[3675672,3695328)
   decode rounds=27 c[3675672,3695328)
 
+  syscall magic |T> x1
+
   alloc anc[1421,1450)
   mergedSurface[[1458,1,27]] T174 = merge Z[Q[10][0]] Z[Q[151][0]] with anc[1421,1450)
   extract T174[0][0] rounds=27 -> c[3695328,3734640)
@@ -724,6 +748,8 @@ program[q: 755, c: 37759176, anc: 13340]:
 
   extract Q[151][0] rounds=27 -> c[3754296,3773952)
   decode rounds=27 c[3754296,3773952)
+
+  syscall magic |T> x1
 
   alloc anc[1450,1508)
   mergedSurface[[2187,1,27]] T177 = merge Z[Q[8][0]] Z[Q[9][0]] Z[Q[152][0]] with anc[1450,1508)
@@ -737,6 +763,8 @@ program[q: 755, c: 37759176, anc: 13340]:
   extract Q[152][0] rounds=27 -> c[3852576,3872232)
   decode rounds=27 c[3852576,3872232)
 
+  syscall magic |T> x1
+
   alloc anc[1508,1566)
   mergedSurface[[2187,1,27]] T180 = merge Z[Q[8][0]] Z[Q[10][0]] Z[Q[153][0]] with anc[1508,1566)
   extract T180[0][0] rounds=27 -> c[3872232,3931200)
@@ -749,6 +777,8 @@ program[q: 755, c: 37759176, anc: 13340]:
   extract Q[153][0] rounds=27 -> c[3950856,3970512)
   decode rounds=27 c[3950856,3970512)
 
+  syscall magic |T> x1
+
   alloc anc[1566,1624)
   mergedSurface[[2187,1,27]] T183 = merge Z[Q[9][0]] Z[Q[10][0]] Z[Q[154][0]] with anc[1566,1624)
   extract T183[0][0] rounds=27 -> c[3970512,4029480)
@@ -760,6 +790,8 @@ program[q: 755, c: 37759176, anc: 13340]:
 
   extract Q[154][0] rounds=27 -> c[4049136,4068792)
   decode rounds=27 c[4049136,4068792)
+
+  syscall magic |T> x1
 
   alloc anc[1624,1711)
   mergedSurface[[2916,1,27]] T186 = merge Z[Q[8][0]] Z[Q[9][0]] Z[Q[10][0]] Z[Q[155][0]] with anc[1624,1711)
@@ -1113,6 +1145,8 @@ program[q: 755, c: 37759176, anc: 13340]:
   extract Q[194][0] rounds=27 -> c[5916456,5936112)
   decode rounds=27 c[5916456,5936112)
 
+  syscall magic |T> x1
+
   alloc anc[2320,2349)
   mergedSurface[[1458,1,27]] T276 = merge Z[Q[8][0]] Z[Q[195][0]] with anc[2320,2349)
   extract T276[0][0] rounds=27 -> c[5936112,5975424)
@@ -1124,6 +1158,8 @@ program[q: 755, c: 37759176, anc: 13340]:
 
   extract Q[195][0] rounds=27 -> c[5995080,6014736)
   decode rounds=27 c[5995080,6014736)
+
+  syscall magic |T> x1
 
   alloc anc[2349,2378)
   mergedSurface[[1458,1,27]] T279 = merge Z[Q[9][0]] Z[Q[196][0]] with anc[2349,2378)
@@ -1137,6 +1173,8 @@ program[q: 755, c: 37759176, anc: 13340]:
   extract Q[196][0] rounds=27 -> c[6073704,6093360)
   decode rounds=27 c[6073704,6093360)
 
+  syscall magic |T> x1
+
   alloc anc[2378,2407)
   mergedSurface[[1458,1,27]] T282 = merge Z[Q[10][0]] Z[Q[197][0]] with anc[2378,2407)
   extract T282[0][0] rounds=27 -> c[6093360,6132672)
@@ -1148,6 +1186,8 @@ program[q: 755, c: 37759176, anc: 13340]:
 
   extract Q[197][0] rounds=27 -> c[6152328,6171984)
   decode rounds=27 c[6152328,6171984)
+
+  syscall magic |T> x1
 
   alloc anc[2407,2465)
   mergedSurface[[2187,1,27]] T285 = merge Z[Q[8][0]] Z[Q[9][0]] Z[Q[198][0]] with anc[2407,2465)
@@ -1161,6 +1201,8 @@ program[q: 755, c: 37759176, anc: 13340]:
   extract Q[198][0] rounds=27 -> c[6250608,6270264)
   decode rounds=27 c[6250608,6270264)
 
+  syscall magic |T> x1
+
   alloc anc[2465,2523)
   mergedSurface[[2187,1,27]] T288 = merge Z[Q[8][0]] Z[Q[10][0]] Z[Q[199][0]] with anc[2465,2523)
   extract T288[0][0] rounds=27 -> c[6270264,6329232)
@@ -1173,6 +1215,8 @@ program[q: 755, c: 37759176, anc: 13340]:
   extract Q[199][0] rounds=27 -> c[6348888,6368544)
   decode rounds=27 c[6348888,6368544)
 
+  syscall magic |T> x1
+
   alloc anc[2523,2581)
   mergedSurface[[2187,1,27]] T291 = merge Z[Q[9][0]] Z[Q[10][0]] Z[Q[200][0]] with anc[2523,2581)
   extract T291[0][0] rounds=27 -> c[6368544,6427512)
@@ -1184,6 +1228,8 @@ program[q: 755, c: 37759176, anc: 13340]:
 
   extract Q[200][0] rounds=27 -> c[6447168,6466824)
   decode rounds=27 c[6447168,6466824)
+
+  syscall magic |T> x1
 
   alloc anc[2581,2668)
   mergedSurface[[2916,1,27]] T294 = merge Z[Q[8][0]] Z[Q[9][0]] Z[Q[10][0]] Z[Q[201][0]] with anc[2581,2668)
@@ -1293,6 +1339,8 @@ program[q: 755, c: 37759176, anc: 13340]:
   extract Q[213][0] rounds=27 -> c[7036848,7056504)
   decode rounds=27 c[7036848,7056504)
 
+  syscall magic |T> x1
+
   alloc anc[2842,2871)
   mergedSurface[[1458,1,27]] T321 = merge Z[Q[11][0]] Z[Q[214][0]] with anc[2842,2871)
   extract T321[0][0] rounds=27 -> c[7056504,7095816)
@@ -1304,6 +1352,8 @@ program[q: 755, c: 37759176, anc: 13340]:
 
   extract Q[214][0] rounds=27 -> c[7115472,7135128)
   decode rounds=27 c[7115472,7135128)
+
+  syscall magic |T> x1
 
   alloc anc[2871,2900)
   mergedSurface[[1458,1,27]] T324 = merge Z[Q[12][0]] Z[Q[215][0]] with anc[2871,2900)
@@ -1317,6 +1367,8 @@ program[q: 755, c: 37759176, anc: 13340]:
   extract Q[215][0] rounds=27 -> c[7194096,7213752)
   decode rounds=27 c[7194096,7213752)
 
+  syscall magic |T> x1
+
   alloc anc[2900,2929)
   mergedSurface[[1458,1,27]] T327 = merge Z[Q[13][0]] Z[Q[216][0]] with anc[2900,2929)
   extract T327[0][0] rounds=27 -> c[7213752,7253064)
@@ -1328,6 +1380,8 @@ program[q: 755, c: 37759176, anc: 13340]:
 
   extract Q[216][0] rounds=27 -> c[7272720,7292376)
   decode rounds=27 c[7272720,7292376)
+
+  syscall magic |T> x1
 
   alloc anc[2929,2987)
   mergedSurface[[2187,1,27]] T330 = merge Z[Q[11][0]] Z[Q[12][0]] Z[Q[217][0]] with anc[2929,2987)
@@ -1341,6 +1395,8 @@ program[q: 755, c: 37759176, anc: 13340]:
   extract Q[217][0] rounds=27 -> c[7371000,7390656)
   decode rounds=27 c[7371000,7390656)
 
+  syscall magic |T> x1
+
   alloc anc[2987,3045)
   mergedSurface[[2187,1,27]] T333 = merge Z[Q[11][0]] Z[Q[13][0]] Z[Q[218][0]] with anc[2987,3045)
   extract T333[0][0] rounds=27 -> c[7390656,7449624)
@@ -1353,6 +1409,8 @@ program[q: 755, c: 37759176, anc: 13340]:
   extract Q[218][0] rounds=27 -> c[7469280,7488936)
   decode rounds=27 c[7469280,7488936)
 
+  syscall magic |T> x1
+
   alloc anc[3045,3103)
   mergedSurface[[2187,1,27]] T336 = merge Z[Q[12][0]] Z[Q[13][0]] Z[Q[219][0]] with anc[3045,3103)
   extract T336[0][0] rounds=27 -> c[7488936,7547904)
@@ -1364,6 +1422,8 @@ program[q: 755, c: 37759176, anc: 13340]:
 
   extract Q[219][0] rounds=27 -> c[7567560,7587216)
   decode rounds=27 c[7567560,7587216)
+
+  syscall magic |T> x1
 
   alloc anc[3103,3190)
   mergedSurface[[2916,1,27]] T339 = merge Z[Q[11][0]] Z[Q[12][0]] Z[Q[13][0]] Z[Q[220][0]] with anc[3103,3190)
@@ -1945,6 +2005,8 @@ program[q: 755, c: 37759176, anc: 13340]:
   extract Q[283][0] rounds=27 -> c[10653552,10673208)
   decode rounds=27 c[10653552,10673208)
 
+  syscall magic |T> x1
+
   alloc anc[4205,4234)
   mergedSurface[[1458,1,27]] T489 = merge Z[Q[41][0]] Z[Q[284][0]] with anc[4205,4234)
   extract T489[0][0] rounds=27 -> c[10673208,10712520)
@@ -1956,6 +2018,8 @@ program[q: 755, c: 37759176, anc: 13340]:
 
   extract Q[284][0] rounds=27 -> c[10732176,10751832)
   decode rounds=27 c[10732176,10751832)
+
+  syscall magic |T> x1
 
   alloc anc[4234,4263)
   mergedSurface[[1458,1,27]] T492 = merge Z[Q[45][0]] Z[Q[285][0]] with anc[4234,4263)
@@ -1969,6 +2033,8 @@ program[q: 755, c: 37759176, anc: 13340]:
   extract Q[285][0] rounds=27 -> c[10810800,10830456)
   decode rounds=27 c[10810800,10830456)
 
+  syscall magic |T> x1
+
   alloc anc[4263,4292)
   mergedSurface[[1458,1,27]] T495 = merge Z[Q[47][0]] Z[Q[286][0]] with anc[4263,4292)
   extract T495[0][0] rounds=27 -> c[10830456,10869768)
@@ -1980,6 +2046,8 @@ program[q: 755, c: 37759176, anc: 13340]:
 
   extract Q[286][0] rounds=27 -> c[10889424,10909080)
   decode rounds=27 c[10889424,10909080)
+
+  syscall magic |T> x1
 
   alloc anc[4292,4350)
   mergedSurface[[2187,1,27]] T498 = merge Z[Q[41][0]] Z[Q[45][0]] Z[Q[287][0]] with anc[4292,4350)
@@ -1993,6 +2061,8 @@ program[q: 755, c: 37759176, anc: 13340]:
   extract Q[287][0] rounds=27 -> c[10987704,11007360)
   decode rounds=27 c[10987704,11007360)
 
+  syscall magic |T> x1
+
   alloc anc[4350,4408)
   mergedSurface[[2187,1,27]] T501 = merge Z[Q[41][0]] Z[Q[47][0]] Z[Q[288][0]] with anc[4350,4408)
   extract T501[0][0] rounds=27 -> c[11007360,11066328)
@@ -2005,6 +2075,8 @@ program[q: 755, c: 37759176, anc: 13340]:
   extract Q[288][0] rounds=27 -> c[11085984,11105640)
   decode rounds=27 c[11085984,11105640)
 
+  syscall magic |T> x1
+
   alloc anc[4408,4466)
   mergedSurface[[2187,1,27]] T504 = merge Z[Q[45][0]] Z[Q[47][0]] Z[Q[289][0]] with anc[4408,4466)
   extract T504[0][0] rounds=27 -> c[11105640,11164608)
@@ -2016,6 +2088,8 @@ program[q: 755, c: 37759176, anc: 13340]:
 
   extract Q[289][0] rounds=27 -> c[11184264,11203920)
   decode rounds=27 c[11184264,11203920)
+
+  syscall magic |T> x1
 
   alloc anc[4466,4553)
   mergedSurface[[2916,1,27]] T507 = merge Z[Q[41][0]] Z[Q[45][0]] Z[Q[47][0]] Z[Q[290][0]] with anc[4466,4553)
@@ -2319,6 +2393,8 @@ program[q: 755, c: 37759176, anc: 13340]:
   extract Q[323][0] rounds=27 -> c[12776400,12796056)
   decode rounds=27 c[12776400,12796056)
 
+  syscall magic |T> x1
+
   alloc anc[5046,5075)
   mergedSurface[[1458,1,27]] T585 = merge Z[Q[16][0]] Z[Q[324][0]] with anc[5046,5075)
   extract T585[0][0] rounds=27 -> c[12796056,12835368)
@@ -2330,6 +2406,8 @@ program[q: 755, c: 37759176, anc: 13340]:
 
   extract Q[324][0] rounds=27 -> c[12855024,12874680)
   decode rounds=27 c[12855024,12874680)
+
+  syscall magic |T> x1
 
   alloc anc[5075,5104)
   mergedSurface[[1458,1,27]] T588 = merge Z[Q[17][0]] Z[Q[325][0]] with anc[5075,5104)
@@ -2343,6 +2421,8 @@ program[q: 755, c: 37759176, anc: 13340]:
   extract Q[325][0] rounds=27 -> c[12933648,12953304)
   decode rounds=27 c[12933648,12953304)
 
+  syscall magic |T> x1
+
   alloc anc[5104,5133)
   mergedSurface[[1458,1,27]] T591 = merge Z[Q[18][0]] Z[Q[326][0]] with anc[5104,5133)
   extract T591[0][0] rounds=27 -> c[12953304,12992616)
@@ -2354,6 +2434,8 @@ program[q: 755, c: 37759176, anc: 13340]:
 
   extract Q[326][0] rounds=27 -> c[13012272,13031928)
   decode rounds=27 c[13012272,13031928)
+
+  syscall magic |T> x1
 
   alloc anc[5133,5191)
   mergedSurface[[2187,1,27]] T594 = merge Z[Q[16][0]] Z[Q[17][0]] Z[Q[327][0]] with anc[5133,5191)
@@ -2367,6 +2449,8 @@ program[q: 755, c: 37759176, anc: 13340]:
   extract Q[327][0] rounds=27 -> c[13110552,13130208)
   decode rounds=27 c[13110552,13130208)
 
+  syscall magic |T> x1
+
   alloc anc[5191,5249)
   mergedSurface[[2187,1,27]] T597 = merge Z[Q[16][0]] Z[Q[18][0]] Z[Q[328][0]] with anc[5191,5249)
   extract T597[0][0] rounds=27 -> c[13130208,13189176)
@@ -2379,6 +2463,8 @@ program[q: 755, c: 37759176, anc: 13340]:
   extract Q[328][0] rounds=27 -> c[13208832,13228488)
   decode rounds=27 c[13208832,13228488)
 
+  syscall magic |T> x1
+
   alloc anc[5249,5307)
   mergedSurface[[2187,1,27]] T600 = merge Z[Q[17][0]] Z[Q[18][0]] Z[Q[329][0]] with anc[5249,5307)
   extract T600[0][0] rounds=27 -> c[13228488,13287456)
@@ -2390,6 +2476,8 @@ program[q: 755, c: 37759176, anc: 13340]:
 
   extract Q[329][0] rounds=27 -> c[13307112,13326768)
   decode rounds=27 c[13307112,13326768)
+
+  syscall magic |T> x1
 
   alloc anc[5307,5394)
   mergedSurface[[2916,1,27]] T603 = merge Z[Q[16][0]] Z[Q[17][0]] Z[Q[18][0]] Z[Q[330][0]] with anc[5307,5394)
@@ -2766,6 +2854,8 @@ program[q: 755, c: 37759176, anc: 13340]:
   extract Q[372][0] rounds=27 -> c[15272712,15292368)
   decode rounds=27 c[15272712,15292368)
 
+  syscall magic |T> x1
+
   alloc anc[6032,6061)
   mergedSurface[[1458,1,27]] T699 = merge Z[Q[16][0]] Z[Q[373][0]] with anc[6032,6061)
   extract T699[0][0] rounds=27 -> c[15292368,15331680)
@@ -2777,6 +2867,8 @@ program[q: 755, c: 37759176, anc: 13340]:
 
   extract Q[373][0] rounds=27 -> c[15351336,15370992)
   decode rounds=27 c[15351336,15370992)
+
+  syscall magic |T> x1
 
   alloc anc[6061,6090)
   mergedSurface[[1458,1,27]] T702 = merge Z[Q[17][0]] Z[Q[374][0]] with anc[6061,6090)
@@ -2790,6 +2882,8 @@ program[q: 755, c: 37759176, anc: 13340]:
   extract Q[374][0] rounds=27 -> c[15429960,15449616)
   decode rounds=27 c[15429960,15449616)
 
+  syscall magic |T> x1
+
   alloc anc[6090,6119)
   mergedSurface[[1458,1,27]] T705 = merge Z[Q[18][0]] Z[Q[375][0]] with anc[6090,6119)
   extract T705[0][0] rounds=27 -> c[15449616,15488928)
@@ -2801,6 +2895,8 @@ program[q: 755, c: 37759176, anc: 13340]:
 
   extract Q[375][0] rounds=27 -> c[15508584,15528240)
   decode rounds=27 c[15508584,15528240)
+
+  syscall magic |T> x1
 
   alloc anc[6119,6177)
   mergedSurface[[2187,1,27]] T708 = merge Z[Q[16][0]] Z[Q[17][0]] Z[Q[376][0]] with anc[6119,6177)
@@ -2814,6 +2910,8 @@ program[q: 755, c: 37759176, anc: 13340]:
   extract Q[376][0] rounds=27 -> c[15606864,15626520)
   decode rounds=27 c[15606864,15626520)
 
+  syscall magic |T> x1
+
   alloc anc[6177,6235)
   mergedSurface[[2187,1,27]] T711 = merge Z[Q[16][0]] Z[Q[18][0]] Z[Q[377][0]] with anc[6177,6235)
   extract T711[0][0] rounds=27 -> c[15626520,15685488)
@@ -2826,6 +2924,8 @@ program[q: 755, c: 37759176, anc: 13340]:
   extract Q[377][0] rounds=27 -> c[15705144,15724800)
   decode rounds=27 c[15705144,15724800)
 
+  syscall magic |T> x1
+
   alloc anc[6235,6293)
   mergedSurface[[2187,1,27]] T714 = merge Z[Q[17][0]] Z[Q[18][0]] Z[Q[378][0]] with anc[6235,6293)
   extract T714[0][0] rounds=27 -> c[15724800,15783768)
@@ -2837,6 +2937,8 @@ program[q: 755, c: 37759176, anc: 13340]:
 
   extract Q[378][0] rounds=27 -> c[15803424,15823080)
   decode rounds=27 c[15803424,15823080)
+
+  syscall magic |T> x1
 
   alloc anc[6293,6380)
   mergedSurface[[2916,1,27]] T717 = merge Z[Q[16][0]] Z[Q[17][0]] Z[Q[18][0]] Z[Q[379][0]] with anc[6293,6380)
@@ -3262,6 +3364,8 @@ program[q: 755, c: 37759176, anc: 13340]:
   extract Q[72][0] rounds=27 -> c[18063864,18083520)
   decode rounds=27 c[18063864,18083520)
 
+  syscall magic |T> x1
+
   alloc anc[6989,7018)
   mergedSurface[[1458,1,27]] T830 = merge Z[Q[16][0]] Z[Q[422][0]] with anc[6989,7018)
   extract T830[0][0] rounds=27 -> c[18083520,18122832)
@@ -3282,6 +3386,8 @@ program[q: 755, c: 37759176, anc: 13340]:
 
   extract Q[422][0] rounds=27 -> c[18201456,18221112)
   decode rounds=27 c[18201456,18221112)
+
+  syscall magic |T> x1
 
   alloc anc[7018,7047)
   mergedSurface[[1458,1,27]] T836 = merge Z[Q[17][0]] Z[Q[423][0]] with anc[7018,7047)
@@ -3304,6 +3410,8 @@ program[q: 755, c: 37759176, anc: 13340]:
   extract Q[423][0] rounds=27 -> c[18339048,18358704)
   decode rounds=27 c[18339048,18358704)
 
+  syscall magic |T> x1
+
   alloc anc[7047,7076)
   mergedSurface[[1458,1,27]] T842 = merge Z[Q[18][0]] Z[Q[424][0]] with anc[7047,7076)
   extract T842[0][0] rounds=27 -> c[18358704,18398016)
@@ -3324,6 +3432,8 @@ program[q: 755, c: 37759176, anc: 13340]:
 
   extract Q[424][0] rounds=27 -> c[18476640,18496296)
   decode rounds=27 c[18476640,18496296)
+
+  syscall magic |T> x1
 
   alloc anc[7076,7134)
   mergedSurface[[2187,1,27]] T848 = merge Z[Q[16][0]] Z[Q[17][0]] Z[Q[425][0]] with anc[7076,7134)
@@ -3346,6 +3456,8 @@ program[q: 755, c: 37759176, anc: 13340]:
   extract Q[425][0] rounds=27 -> c[18633888,18653544)
   decode rounds=27 c[18633888,18653544)
 
+  syscall magic |T> x1
+
   alloc anc[7134,7192)
   mergedSurface[[2187,1,27]] T854 = merge Z[Q[16][0]] Z[Q[18][0]] Z[Q[426][0]] with anc[7134,7192)
   extract T854[0][0] rounds=27 -> c[18653544,18712512)
@@ -3367,6 +3479,8 @@ program[q: 755, c: 37759176, anc: 13340]:
   extract Q[426][0] rounds=27 -> c[18791136,18810792)
   decode rounds=27 c[18791136,18810792)
 
+  syscall magic |T> x1
+
   alloc anc[7192,7250)
   mergedSurface[[2187,1,27]] T860 = merge Z[Q[17][0]] Z[Q[18][0]] Z[Q[427][0]] with anc[7192,7250)
   extract T860[0][0] rounds=27 -> c[18810792,18869760)
@@ -3387,6 +3501,8 @@ program[q: 755, c: 37759176, anc: 13340]:
 
   extract Q[427][0] rounds=27 -> c[18948384,18968040)
   decode rounds=27 c[18948384,18968040)
+
+  syscall magic |T> x1
 
   alloc anc[7250,7337)
   mergedSurface[[2916,1,27]] T866 = merge Z[Q[16][0]] Z[Q[17][0]] Z[Q[18][0]] Z[Q[428][0]] with anc[7250,7337)
@@ -3577,6 +3693,8 @@ program[q: 755, c: 37759176, anc: 13340]:
   extract Q[72][0] rounds=27 -> c[20068776,20088432)
   decode rounds=27 c[20068776,20088432)
 
+  syscall magic |T> x1
+
   alloc anc[7511,7540)
   mergedSurface[[1458,1,27]] T920 = merge Z[Q[19][0]] Z[Q[441][0]] with anc[7511,7540)
   extract T920[0][0] rounds=27 -> c[20088432,20127744)
@@ -3597,6 +3715,8 @@ program[q: 755, c: 37759176, anc: 13340]:
 
   extract Q[441][0] rounds=27 -> c[20206368,20226024)
   decode rounds=27 c[20206368,20226024)
+
+  syscall magic |T> x1
 
   alloc anc[7540,7569)
   mergedSurface[[1458,1,27]] T926 = merge Z[Q[20][0]] Z[Q[442][0]] with anc[7540,7569)
@@ -3619,6 +3739,8 @@ program[q: 755, c: 37759176, anc: 13340]:
   extract Q[442][0] rounds=27 -> c[20343960,20363616)
   decode rounds=27 c[20343960,20363616)
 
+  syscall magic |T> x1
+
   alloc anc[7569,7598)
   mergedSurface[[1458,1,27]] T932 = merge Z[Q[21][0]] Z[Q[443][0]] with anc[7569,7598)
   extract T932[0][0] rounds=27 -> c[20363616,20402928)
@@ -3639,6 +3761,8 @@ program[q: 755, c: 37759176, anc: 13340]:
 
   extract Q[443][0] rounds=27 -> c[20481552,20501208)
   decode rounds=27 c[20481552,20501208)
+
+  syscall magic |T> x1
 
   alloc anc[7598,7656)
   mergedSurface[[2187,1,27]] T938 = merge Z[Q[19][0]] Z[Q[20][0]] Z[Q[444][0]] with anc[7598,7656)
@@ -3661,6 +3785,8 @@ program[q: 755, c: 37759176, anc: 13340]:
   extract Q[444][0] rounds=27 -> c[20638800,20658456)
   decode rounds=27 c[20638800,20658456)
 
+  syscall magic |T> x1
+
   alloc anc[7656,7714)
   mergedSurface[[2187,1,27]] T944 = merge Z[Q[19][0]] Z[Q[21][0]] Z[Q[445][0]] with anc[7656,7714)
   extract T944[0][0] rounds=27 -> c[20658456,20717424)
@@ -3682,6 +3808,8 @@ program[q: 755, c: 37759176, anc: 13340]:
   extract Q[445][0] rounds=27 -> c[20796048,20815704)
   decode rounds=27 c[20796048,20815704)
 
+  syscall magic |T> x1
+
   alloc anc[7714,7772)
   mergedSurface[[2187,1,27]] T950 = merge Z[Q[20][0]] Z[Q[21][0]] Z[Q[446][0]] with anc[7714,7772)
   extract T950[0][0] rounds=27 -> c[20815704,20874672)
@@ -3702,6 +3830,8 @@ program[q: 755, c: 37759176, anc: 13340]:
 
   extract Q[446][0] rounds=27 -> c[20953296,20972952)
   decode rounds=27 c[20953296,20972952)
+
+  syscall magic |T> x1
 
   alloc anc[7772,7859)
   mergedSurface[[2916,1,27]] T956 = merge Z[Q[19][0]] Z[Q[20][0]] Z[Q[21][0]] Z[Q[447][0]] with anc[7772,7859)
@@ -4876,6 +5006,8 @@ program[q: 755, c: 37759176, anc: 13340]:
   extract Q[546][0] rounds=27 -> c[27400464,27420120)
   decode rounds=27 c[27400464,27420120)
 
+  syscall magic |T> x1
+
   alloc anc[9338,9367)
   mergedSurface[[1458,1,27]] T1281 = merge Z[Q[8][0]] Z[Q[547][0]] with anc[9338,9367)
   extract T1281[0][0] rounds=27 -> c[27420120,27459432)
@@ -4887,6 +5019,8 @@ program[q: 755, c: 37759176, anc: 13340]:
 
   extract Q[547][0] rounds=27 -> c[27479088,27498744)
   decode rounds=27 c[27479088,27498744)
+
+  syscall magic |T> x1
 
   alloc anc[9367,9396)
   mergedSurface[[1458,1,27]] T1284 = merge Z[Q[9][0]] Z[Q[548][0]] with anc[9367,9396)
@@ -4900,6 +5034,8 @@ program[q: 755, c: 37759176, anc: 13340]:
   extract Q[548][0] rounds=27 -> c[27557712,27577368)
   decode rounds=27 c[27557712,27577368)
 
+  syscall magic |T> x1
+
   alloc anc[9396,9425)
   mergedSurface[[1458,1,27]] T1287 = merge Z[Q[10][0]] Z[Q[549][0]] with anc[9396,9425)
   extract T1287[0][0] rounds=27 -> c[27577368,27616680)
@@ -4911,6 +5047,8 @@ program[q: 755, c: 37759176, anc: 13340]:
 
   extract Q[549][0] rounds=27 -> c[27636336,27655992)
   decode rounds=27 c[27636336,27655992)
+
+  syscall magic |T> x1
 
   alloc anc[9425,9483)
   mergedSurface[[2187,1,27]] T1290 = merge Z[Q[8][0]] Z[Q[9][0]] Z[Q[550][0]] with anc[9425,9483)
@@ -4924,6 +5062,8 @@ program[q: 755, c: 37759176, anc: 13340]:
   extract Q[550][0] rounds=27 -> c[27734616,27754272)
   decode rounds=27 c[27734616,27754272)
 
+  syscall magic |T> x1
+
   alloc anc[9483,9541)
   mergedSurface[[2187,1,27]] T1293 = merge Z[Q[8][0]] Z[Q[10][0]] Z[Q[551][0]] with anc[9483,9541)
   extract T1293[0][0] rounds=27 -> c[27754272,27813240)
@@ -4936,6 +5076,8 @@ program[q: 755, c: 37759176, anc: 13340]:
   extract Q[551][0] rounds=27 -> c[27832896,27852552)
   decode rounds=27 c[27832896,27852552)
 
+  syscall magic |T> x1
+
   alloc anc[9541,9599)
   mergedSurface[[2187,1,27]] T1296 = merge Z[Q[9][0]] Z[Q[10][0]] Z[Q[552][0]] with anc[9541,9599)
   extract T1296[0][0] rounds=27 -> c[27852552,27911520)
@@ -4947,6 +5089,8 @@ program[q: 755, c: 37759176, anc: 13340]:
 
   extract Q[552][0] rounds=27 -> c[27931176,27950832)
   decode rounds=27 c[27931176,27950832)
+
+  syscall magic |T> x1
 
   alloc anc[9599,9686)
   mergedSurface[[2916,1,27]] T1299 = merge Z[Q[8][0]] Z[Q[9][0]] Z[Q[10][0]] Z[Q[553][0]] with anc[9599,9686)
@@ -5056,6 +5200,8 @@ program[q: 755, c: 37759176, anc: 13340]:
   extract Q[565][0] rounds=27 -> c[28520856,28540512)
   decode rounds=27 c[28520856,28540512)
 
+  syscall magic |T> x1
+
   alloc anc[9860,9889)
   mergedSurface[[1458,1,27]] T1326 = merge Z[Q[11][0]] Z[Q[566][0]] with anc[9860,9889)
   extract T1326[0][0] rounds=27 -> c[28540512,28579824)
@@ -5067,6 +5213,8 @@ program[q: 755, c: 37759176, anc: 13340]:
 
   extract Q[566][0] rounds=27 -> c[28599480,28619136)
   decode rounds=27 c[28599480,28619136)
+
+  syscall magic |T> x1
 
   alloc anc[9889,9918)
   mergedSurface[[1458,1,27]] T1329 = merge Z[Q[12][0]] Z[Q[567][0]] with anc[9889,9918)
@@ -5080,6 +5228,8 @@ program[q: 755, c: 37759176, anc: 13340]:
   extract Q[567][0] rounds=27 -> c[28678104,28697760)
   decode rounds=27 c[28678104,28697760)
 
+  syscall magic |T> x1
+
   alloc anc[9918,9947)
   mergedSurface[[1458,1,27]] T1332 = merge Z[Q[13][0]] Z[Q[568][0]] with anc[9918,9947)
   extract T1332[0][0] rounds=27 -> c[28697760,28737072)
@@ -5091,6 +5241,8 @@ program[q: 755, c: 37759176, anc: 13340]:
 
   extract Q[568][0] rounds=27 -> c[28756728,28776384)
   decode rounds=27 c[28756728,28776384)
+
+  syscall magic |T> x1
 
   alloc anc[9947,10005)
   mergedSurface[[2187,1,27]] T1335 = merge Z[Q[11][0]] Z[Q[12][0]] Z[Q[569][0]] with anc[9947,10005)
@@ -5104,6 +5256,8 @@ program[q: 755, c: 37759176, anc: 13340]:
   extract Q[569][0] rounds=27 -> c[28855008,28874664)
   decode rounds=27 c[28855008,28874664)
 
+  syscall magic |T> x1
+
   alloc anc[10005,10063)
   mergedSurface[[2187,1,27]] T1338 = merge Z[Q[11][0]] Z[Q[13][0]] Z[Q[570][0]] with anc[10005,10063)
   extract T1338[0][0] rounds=27 -> c[28874664,28933632)
@@ -5116,6 +5270,8 @@ program[q: 755, c: 37759176, anc: 13340]:
   extract Q[570][0] rounds=27 -> c[28953288,28972944)
   decode rounds=27 c[28953288,28972944)
 
+  syscall magic |T> x1
+
   alloc anc[10063,10121)
   mergedSurface[[2187,1,27]] T1341 = merge Z[Q[12][0]] Z[Q[13][0]] Z[Q[571][0]] with anc[10063,10121)
   extract T1341[0][0] rounds=27 -> c[28972944,29031912)
@@ -5127,6 +5283,8 @@ program[q: 755, c: 37759176, anc: 13340]:
 
   extract Q[571][0] rounds=27 -> c[29051568,29071224)
   decode rounds=27 c[29051568,29071224)
+
+  syscall magic |T> x1
 
   alloc anc[10121,10208)
   mergedSurface[[2916,1,27]] T1344 = merge Z[Q[11][0]] Z[Q[12][0]] Z[Q[13][0]] Z[Q[572][0]] with anc[10121,10208)
@@ -5543,6 +5701,8 @@ program[q: 755, c: 37759176, anc: 13340]:
   extract Q[617][0] rounds=27 -> c[31272696,31292352)
   decode rounds=27 c[31272696,31292352)
 
+  syscall magic |T> x1
+
   alloc anc[10933,10962)
   mergedSurface[[1458,1,27]] T1451 = merge Z[Q[8][0]] Z[Q[618][0]] with anc[10933,10962)
   extract T1451[0][0] rounds=27 -> c[31292352,31331664)
@@ -5554,6 +5714,8 @@ program[q: 755, c: 37759176, anc: 13340]:
 
   extract Q[618][0] rounds=27 -> c[31351320,31370976)
   decode rounds=27 c[31351320,31370976)
+
+  syscall magic |T> x1
 
   alloc anc[10962,10991)
   mergedSurface[[1458,1,27]] T1454 = merge Z[Q[9][0]] Z[Q[619][0]] with anc[10962,10991)
@@ -5567,6 +5729,8 @@ program[q: 755, c: 37759176, anc: 13340]:
   extract Q[619][0] rounds=27 -> c[31429944,31449600)
   decode rounds=27 c[31429944,31449600)
 
+  syscall magic |T> x1
+
   alloc anc[10991,11020)
   mergedSurface[[1458,1,27]] T1457 = merge Z[Q[10][0]] Z[Q[620][0]] with anc[10991,11020)
   extract T1457[0][0] rounds=27 -> c[31449600,31488912)
@@ -5578,6 +5742,8 @@ program[q: 755, c: 37759176, anc: 13340]:
 
   extract Q[620][0] rounds=27 -> c[31508568,31528224)
   decode rounds=27 c[31508568,31528224)
+
+  syscall magic |T> x1
 
   alloc anc[11020,11078)
   mergedSurface[[2187,1,27]] T1460 = merge Z[Q[8][0]] Z[Q[9][0]] Z[Q[621][0]] with anc[11020,11078)
@@ -5591,6 +5757,8 @@ program[q: 755, c: 37759176, anc: 13340]:
   extract Q[621][0] rounds=27 -> c[31606848,31626504)
   decode rounds=27 c[31606848,31626504)
 
+  syscall magic |T> x1
+
   alloc anc[11078,11136)
   mergedSurface[[2187,1,27]] T1463 = merge Z[Q[8][0]] Z[Q[10][0]] Z[Q[622][0]] with anc[11078,11136)
   extract T1463[0][0] rounds=27 -> c[31626504,31685472)
@@ -5603,6 +5771,8 @@ program[q: 755, c: 37759176, anc: 13340]:
   extract Q[622][0] rounds=27 -> c[31705128,31724784)
   decode rounds=27 c[31705128,31724784)
 
+  syscall magic |T> x1
+
   alloc anc[11136,11194)
   mergedSurface[[2187,1,27]] T1466 = merge Z[Q[9][0]] Z[Q[10][0]] Z[Q[623][0]] with anc[11136,11194)
   extract T1466[0][0] rounds=27 -> c[31724784,31783752)
@@ -5614,6 +5784,8 @@ program[q: 755, c: 37759176, anc: 13340]:
 
   extract Q[623][0] rounds=27 -> c[31803408,31823064)
   decode rounds=27 c[31803408,31823064)
+
+  syscall magic |T> x1
 
   alloc anc[11194,11281)
   mergedSurface[[2916,1,27]] T1469 = merge Z[Q[8][0]] Z[Q[9][0]] Z[Q[10][0]] Z[Q[624][0]] with anc[11194,11281)
@@ -6036,6 +6208,8 @@ program[q: 755, c: 37759176, anc: 13340]:
   extract Q[672][0] rounds=27 -> c[33965568,33985224)
   decode rounds=27 c[33965568,33985224)
 
+  syscall magic |T> x1
+
   alloc anc[11977,12006)
   mergedSurface[[1458,1,27]] T1577 = merge Z[Q[8][0]] Z[Q[673][0]] with anc[11977,12006)
   extract T1577[0][0] rounds=27 -> c[33985224,34024536)
@@ -6047,6 +6221,8 @@ program[q: 755, c: 37759176, anc: 13340]:
 
   extract Q[673][0] rounds=27 -> c[34044192,34063848)
   decode rounds=27 c[34044192,34063848)
+
+  syscall magic |T> x1
 
   alloc anc[12006,12035)
   mergedSurface[[1458,1,27]] T1580 = merge Z[Q[9][0]] Z[Q[674][0]] with anc[12006,12035)
@@ -6060,6 +6236,8 @@ program[q: 755, c: 37759176, anc: 13340]:
   extract Q[674][0] rounds=27 -> c[34122816,34142472)
   decode rounds=27 c[34122816,34142472)
 
+  syscall magic |T> x1
+
   alloc anc[12035,12064)
   mergedSurface[[1458,1,27]] T1583 = merge Z[Q[10][0]] Z[Q[675][0]] with anc[12035,12064)
   extract T1583[0][0] rounds=27 -> c[34142472,34181784)
@@ -6071,6 +6249,8 @@ program[q: 755, c: 37759176, anc: 13340]:
 
   extract Q[675][0] rounds=27 -> c[34201440,34221096)
   decode rounds=27 c[34201440,34221096)
+
+  syscall magic |T> x1
 
   alloc anc[12064,12122)
   mergedSurface[[2187,1,27]] T1586 = merge Z[Q[8][0]] Z[Q[9][0]] Z[Q[676][0]] with anc[12064,12122)
@@ -6084,6 +6264,8 @@ program[q: 755, c: 37759176, anc: 13340]:
   extract Q[676][0] rounds=27 -> c[34299720,34319376)
   decode rounds=27 c[34299720,34319376)
 
+  syscall magic |T> x1
+
   alloc anc[12122,12180)
   mergedSurface[[2187,1,27]] T1589 = merge Z[Q[8][0]] Z[Q[10][0]] Z[Q[677][0]] with anc[12122,12180)
   extract T1589[0][0] rounds=27 -> c[34319376,34378344)
@@ -6096,6 +6278,8 @@ program[q: 755, c: 37759176, anc: 13340]:
   extract Q[677][0] rounds=27 -> c[34398000,34417656)
   decode rounds=27 c[34398000,34417656)
 
+  syscall magic |T> x1
+
   alloc anc[12180,12238)
   mergedSurface[[2187,1,27]] T1592 = merge Z[Q[9][0]] Z[Q[10][0]] Z[Q[678][0]] with anc[12180,12238)
   extract T1592[0][0] rounds=27 -> c[34417656,34476624)
@@ -6107,6 +6291,8 @@ program[q: 755, c: 37759176, anc: 13340]:
 
   extract Q[678][0] rounds=27 -> c[34496280,34515936)
   decode rounds=27 c[34496280,34515936)
+
+  syscall magic |T> x1
 
   alloc anc[12238,12325)
   mergedSurface[[2916,1,27]] T1595 = merge Z[Q[8][0]] Z[Q[9][0]] Z[Q[10][0]] Z[Q[679][0]] with anc[12238,12325)
@@ -6758,4 +6944,4 @@ program[q: 755, c: 37759176, anc: 13340]:
   extract Q[65][0] rounds=27 -> c[37739520,37759176)
   decode rounds=27 c[37739520,37759176)
 
-  resource { merges: 380, extracts: 1461, decodes: 1461, magic: 0 }
+  resource { merges: 380, extracts: 1461, decodes: 1461, magic: 91 }

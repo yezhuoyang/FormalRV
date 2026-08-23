@@ -119,6 +119,15 @@ def splitK : KStmt := KStmt.split
 /-- **`decode rounds=r`** — ★ submit syndrome to the decoder, as a node. -/
 def decodeK (r : Nat) : KStmt := KStmt.decode (.lit r)
 
+/-- **`syscall magic |T> xn`** — ★ DRAW `n` MAGIC STATES FROM THE FACTORY BANK.
+
+⚠ `KStmt.magic` and `QECCost.magic` both existed and the `.qec` GRAMMAR had no production for
+them, so every generated `.qec` declared `magic: 0` while its own header recorded the injections
+its source needed — `60_GE2021.qec` said 378 and wrote none.  A cost model that counts a node no
+surface syntax can produce charges nothing, which is exactly what `KStmt.magic`'s own docstring
+says this node exists to prevent. -/
+def magicK (k : MagicKind) (n : Nat) : KStmt := KStmt.magic k (.lit n)
+
 /-! ## §3. The surgery cost of a built statement, from the declaration.
 
 ⚠ These are the quantities the `resource` line reads.  They are `Option`-valued for the same

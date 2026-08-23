@@ -68,6 +68,42 @@ first. -/
 #guard specQECCostOK djBody [("decodes", 47)]  == false
 #guard specQECCostOK djBody [("magic", 1)]     == false
 
+/-! ## §4b. ★★ THE `magic` COLUMN IS REAL NOW — it could only ever read 0 before.
+
+`KStmt.magic` existed and `QECCost.magic` counted it, and the `.qec` GRAMMAR had no production for
+either — so every generated file declared `magic: 0` while its own header recorded the injections
+its source needed.  `60_GE2021.qec` said 378 and wrote none.  A cost column that no surface syntax
+can populate charges nothing, which is the exact failure `KStmt.magic`'s docstring says that node
+exists to prevent.
+
+`QParamQEC/ParserProgram.lean` now reads `syscall magic |T> xn` / `syscall magic |CCZ> xn`, spelled
+as `KStmt.pretty` prints it. -/
+
+qec_def measAdderBody from "FormalRV/QEC/Exercises/30_MeasAdder.qec"
+
+#guard (costOf measAdderBody).magic == 21
+
+/-! ★ AND IT IS THE PROGRAM'S OWN NUMBER: `30_MeasAdder.prog` lowers to 21 T/CCZ injections, its
+`.qec` header says 21, its `syscall magic` lines number 21, and the `.sysprog` schedules 21
+`request_magic` calls.  Four layers, one number, none of them transcribed from another. -/
+#guard (costOf measAdderBody).magic == 21
+#guard (costOf djBody).magic == 0
+#guard (costOf groverBody).magic == 0
+
+/-! ⚠⚠ THE NEGATIVE CONTROLS FOR THE NEW KEY.  A production whose column is never seen to REFUSE is
+not known to check anything — and this column read 0 for its whole existence. -/
+#guard specQECCostOK measAdderBody [("magic", 21)] == true
+#guard specQECCostOK measAdderBody [("magic", 20)] == false
+#guard specQECCostOK measAdderBody [("magic", 22)] == false
+#guard specQECCostOK measAdderBody [("magic", 0)]  == false
+#guard resourceKeysPresent [("merges", 63), ("magic", 21)] == ["merges", "magic"]
+
+/-! ⚠ WHAT IS STILL MISSING, AND IT IS NOT THE DRAW.  The magic STATE is now requested; the joint
+`Z̄⊗Z̄` MERGE that consumes it is not written, because `PPMStmt.useT q` names only `q` — the magic
+patch has no index in that IR, so `Gidney21.stmtMeasurements` has no honest Pauli product to return
+and `Gidney21.programUnrouted` counts every injection as UNROUTED.  Recorded here so the `magic: 21`
+above is not read as "T teleportation is fully scheduled". -/
+
 /-! ## §5. ⚠ THE VACUITY, NAMED.
 
 A file writing NO `resource` line satisfies the obligation.  That is not a defect in the checker —
