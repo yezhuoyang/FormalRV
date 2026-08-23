@@ -127,19 +127,39 @@ def proved():
 
 def main():
     done = proved()
-    tb = tr = tp = 0
-    print("%-16s %6s %6s %6s   %s" % ("file", "blocks", "basis", "proved", "OPEN basis rows"))
-    print("-" * 100)
+    tb = tr = tp = tph = tphp = 0
+    print("%-16s %6s %6s %6s %6s %6s   %s"
+          % ("file", "blocks", "basis", "proved", "phase", "ph.pr", "OPEN basis rows"))
+    print("-" * 110)
     for f in FILES:
         rows  = classify(f)
+        base  = os.path.basename(f)
         reach = [n for (n, b, k) in rows if b is False and k is False]
-        openr = [n for n in reach if ALIAS.get((os.path.basename(f), n), n).lower() not in done]
+        openr = [n for n in reach if ALIAS.get((base, n), n).lower() not in done]
         p     = len(reach) - len(openr)
-        print("%-16s %6d %6d %6d   %s" % (os.path.basename(f), len(rows), len(reach), p, ', '.join(openr) or '-'))
-        tb += len(rows); tr += len(reach); tp += p
-    print("-" * 100)
-    print("%-16s %6d %6d %6d   %d basis rows OPEN; %d blocked on the PHASE/SUM/MEASUREMENT layer"
-          % ("TOTAL", tb, tr, tp, tr - tp, tb - tr))
+        # ★★ THE PHASE COLUMN.  A row the BASIS rail cannot reach is NOT automatically unproved:
+        # `CorpusRail` §14 `specTriple_of_phase_eigen` closes phase rows, and `kickbackCX` is the
+        # first one closed (2026-08-23).  Before this column existed the summary line called every
+        # non-basis row "blocked", so a PROVED phase row kept being reported as outstanding work —
+        # the same inflate/deflate failure the ALIAS table above exists to prevent, in the other
+        # direction.  ⚠ `proved()` greps `_correct` stems, so this column is as honest as that.
+        phase = [n for (n, b, k) in rows if not (b is False and k is False)]
+        php   = [n for n in phase if ALIAS.get((base, n), n).lower() in done]
+        print("%-16s %6d %6d %6d %6d %6d   %s"
+              % (base, len(rows), len(reach), p, len(phase), len(php), ', '.join(openr) or '-'))
+        tb += len(rows); tr += len(reach); tp += p; tph += len(phase); tphp += len(php)
+    print("-" * 110)
+    print("%-16s %6d %6d %6d %6d %6d" % ("TOTAL", tb, tr, tp, tph, tphp))
+    print()
+    # ⚠ ASCII ONLY in the PRINTED strings.  The Windows console this repo is developed on is
+    # cp1252, and a `Σ`/`§` here raises UnicodeEncodeError *after* the table has printed — the
+    # survey then looks like it ran and exits 1.  The original summary line said
+    # "PHASE/SUM/MEASUREMENT" for exactly this reason.  Comments may use any character; prints
+    # may not.
+    print("  basis rows    : %d of %d proved, %d OPEN" % (tp, tr, tr - tp))
+    print("  phase/sum/meas: %d of %d proved, %d OPEN   (CorpusRail S14 specTriple_of_phase_eigen)"
+          % (tphp, tph, tph - tphp))
+    print("  CORPUS TOTAL  : %d of %d blocks proved" % (tp + tphp, tb))
 
 
 if __name__ == "__main__":
