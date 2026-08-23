@@ -166,11 +166,11 @@ spec modMulConst:
                  ops:      mcTof(bits, N, a) + mcCliff(bits, N, a) }
 
 gadget cAddModN[q: 4*bits + 3](bits, base, N, cst, ctrl, flag):
-  if not c = 0:
-    condAdd(bits, q, c, ctrl) @ id()
-    compareConst(bits, q, N, flag) @ id()
-    condSub(bits, q, N, flag) @ id()
-    ctrlCompare(bits, q, c, ctrl, flag) @ id()
+  if not cst = 0:
+    condAdd(bits, base, cst, ctrl) @ id()
+    compareConst(bits, base, N, flag) @ id()
+    condSub(bits, base, N, flag) @ id()
+    ctrlCompare(bits, base, cst, ctrl, flag) @ id()
     CX(ctrl, flag)
 spec cAddModN:
   ∀ u < N . ∀ d < 2 .
@@ -194,9 +194,9 @@ spec cAddModN:
                  ops:      (8 * bits) + cAddCliff(bits, N, cst) }
 
 gadget condAdd[q: base + 2*bits + 1](bits, base, cst, flag):
-  prepMasked(bits, q, c, flag) @ id()
-  adder(bits, q) @ id()
-  prepMasked(bits, q, c, flag) @ id()
+  prepMasked(bits, base, cst, flag) @ id()
+  adder(bits, base) @ id()
+  prepMasked(bits, base, cst, flag) @ id()
 spec condAdd:
   ∀ u < 2^bits . ∀ f < 2 .
     requires   1 ≤ bits  ∧  cst < 2^bits
@@ -214,8 +214,8 @@ spec condAdd:
                  ops:      (6 * bits) + (2 * popc(bits, cst)) }
 
 gadget adder[q: base + 2*n + 1](n, base):
-  majChain(n, q) @ id()
-  umaChainRev(n, q) @ id()
+  majChain(n, base) @ id()
+  umaChainRev(n, base) @ id()
 spec adder:
   ∀ u < 2^n . ∀ v < 2^n .
     requires   0 < n  ∧  base + (2 * n) + 1 ≤ dim
@@ -291,11 +291,11 @@ spec UMA:
                  depth: 3, toffdepth: 1, width: 1, ops: 3 }
 
 gadget compareConst[q: base + 2*bits + 1](bits, base, N, flag):
-  prepConst(bits, q, 2^(bits)-N) @ id()
-  majChain(bits, q) @ id()
+  prepConst(bits, base, 2^(bits)-N) @ id()
+  majChain(bits, base) @ id()
   CX(base+2*bits, flag)
-  majChainInv(bits, q) @ id()
-  prepConst(bits, q, 2^(bits)-N) @ id()
+  majChainInv(bits, base) @ id()
+  prepConst(bits, base, 2^(bits)-N) @ id()
 spec compareConst:
   ∀ u < 2^bits . ∀ f < 2 .
     requires   0 < N  ∧  N ≤ 2^bits
@@ -314,7 +314,7 @@ spec compareConst:
                  ops:      (6 * bits) + 1 + (2 * popc(bits, 2^bits - N)) }
 
 gadget condSub[q: base + 2*bits + 1](bits, base, N, flag):
-  condAdd(bits, q, 2^(bits)-N, flag) @ id()
+  condAdd(bits, base, 2^(bits)-N, flag) @ id()
 spec condSub:
   ∀ u < 2^bits . ∀ f < 2 .
     requires   1 ≤ bits  ∧  0 < N  ∧  N ≤ 2^bits
@@ -333,11 +333,11 @@ spec condSub:
                  ops:      (6 * bits) + (2 * popc(bits, 2^bits - N)) }
 
 gadget ctrlCompare[q: base + 2*bits + 1](bits, base, cst, ctrl, flag):
-  prepMasked(bits, q, 2^(bits)-c, ctrl) @ id()
-  majChain(bits, q) @ id()
+  prepMasked(bits, base, 2^(bits)-cst, ctrl) @ id()
+  majChain(bits, base) @ id()
   CX(base+2*bits, flag)
-  majChainInv(bits, q) @ id()
-  prepMasked(bits, q, 2^(bits)-c, ctrl) @ id()
+  majChainInv(bits, base) @ id()
+  prepMasked(bits, base, 2^(bits)-cst, ctrl) @ id()
 spec ctrlCompare:
   ∀ u < 2^bits . ∀ f < 2 . ∀ d < 2 .
     requires   0 < cst  ∧  cst ≤ 2^bits

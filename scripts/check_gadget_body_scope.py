@@ -1,0 +1,136 @@
+#!/usr/bin/env python3
+"""check_gadget_body_scope.py — A FREE NAME IN A GADGET BODY IS A SILENTLY WRONG CIRCUIT.
+
+  ⚠⚠ `GExpr.eval` reads an unbound variable as **0** (`GateLang.lean:79`, `.getD 0`).  So a body
+  that writes `majChain(bits, q)` when the parameter is called `base` does not fail to parse and
+  does not fail to elaborate — it elaborates `majChain(bits, 0)`, i.e. the WRONG CIRCUIT, silently.
+  `checkFile` scopes `define` bodies and `spec requires`; it does NOT scope gadget BODIES.
+
+  ★ Scope, per `00_GRAMMAR.md` §4: a body may name the file's `params`, its OWN gadget params, and
+  any enclosing `for` binder.  Nothing else.
+
+  usage:  python scripts/check_gadget_body_scope.py [--all]
+          (default: the six design-corpus files; --all adds 60_GE2021 and 70_Gidney2025)
+  exit 1 if any free name is found.
+"""
+import io, re, os, sys
+
+ROOT  = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PROGS = os.path.join(ROOT, "FormalRV", "QParamSpec", "QParam")
+DESIGN = ["01_primer.prog", "10_DJ.prog", "20_Grover.prog",
+          "30_MeasAdder.prog", "40_Lookup.prog", "50_Shor.prog"]
+EXTRA  = ["60_GE2021.prog", "70_Gidney2025.prog"]
+
+IDENT   = re.compile(r'[A-Za-z_][A-Za-z0-9_]*')
+# ⚠⚠ `q` and `c` are NOT in this set.  They are keywords only in BAND POSITION (`q[…]`, `c[…]`),
+#    which `strip_bands` removes before scanning — as bare identifiers in a call argument they are
+#    ordinary free variables, and that is exactly the defect this script exists to find.  Listing
+#    them as keywords is how the first version of this script missed six gadgets.
+KEYWORD = {
+    'if', 'else', 'not', 'and', 'or', 'for', 'headfirst', 'ctrl', 'when', 'measure',
+    'uncompute', 'min', 'max', 'sqrt', 'isqrt', 'ilog2', 'floor',
+    'X', 'Y', 'Z', 'H', 'S', 'T', 'CX', 'CZ', 'CCX', 'SWAP', 'Rz', 'Rx', 'Ry', 'prim', 'skip',
+}
+
+BAND = re.compile(r'\b[qc]\[')
+
+
+def strip_bands(ln: str) -> str:
+    """drop the SPACE TAG of a band/record reference, keeping its index expressions."""
+    return BAND.sub('[', ln)
+
+
+def scan(path, extra_scope=()):
+    src   = io.open(path, encoding='utf-8').read().split('\n')
+    fparams, gadgets, maps = list(extra_scope), {}, set()
+    for ln in src:
+        m = re.match(r'^params\s+(.*)$', ln)
+        if m: fparams += [x.strip() for x in m.group(1).split(',') if x.strip()]
+        m = re.match(r'^arrays\s+(.*)$', ln)
+        if m: fparams += [x.strip() for x in m.group(1).split(',') if x.strip()]
+        m = re.match(r'^amps\s+(.*)$', ln)
+        if m: fparams += [x.strip() for x in m.group(1).split(',') if x.strip()]
+        m = re.match(r'^map\s+([A-Za-z_][A-Za-z0-9_]*)', ln)
+        if m: maps.add(m.group(1))
+    cur = None
+    for ln in src:
+        m = re.match(r'^(?:gadget|program)\s+([A-Za-z_][A-Za-z0-9_]*)\s*\[[^\]]*\]\s*(\(([^)]*)\))?\s*:', ln)
+        if m:
+            ps = [x.strip() for x in (m.group(3) or '').split(',') if x.strip()]
+            cur = m.group(1); gadgets[cur] = (ps, []); continue
+        if re.match(r'^(spec|define|params|map|use|amps|arrays)\b', ln):
+            cur = None; continue
+        if cur is not None and ln.strip():
+            gadgets[cur][1].append(ln)
+    # every declared gadget/program name is callable
+    callable_names = set(gadgets) | maps
+    findings, skipped = [], []
+    for name, (ps, body) in gadgets.items():
+        # ⚠⚠ REFUSE RATHER THAN GUESS.  A gadget header whose `[…]` spans several source lines does
+        #    not match the header regex, so its continuation lands in the PREVIOUS gadget's body and
+        #    every name in it reads as free — 26 such phantoms in `70_Gidney2025` on the first run.
+        #    A checker that invents findings is as bad as one that misses them.
+        if any(re.match(r'\s*(gadget|program)\s', l) for l in body):
+            skipped.append(name); continue
+        # ★ a `for` binder is in scope for the REST of the body; collecting them all is the
+        #   PERMISSIVE reading, so a name reported here is free under any bracketing.
+        binders = set()
+        for ln in body:
+            for m in re.finditer(r'for\s+\S+\s*[≤≥<>]\s*([A-Za-z_][A-Za-z0-9_]*)\s*[≤≥<>]', ln):
+                binders.add(m.group(1))
+
+        scope = set(ps) | set(fparams) | binders | KEYWORD | callable_names
+        seen = set()
+        for ln in body:
+            for m in IDENT.finditer(strip_bands(ln.split('#')[0])):
+                w = m.group(0)
+                if w not in scope and w not in seen:
+                    seen.add(w); findings.append((name, w, ln.strip()))
+    return findings, skipped
+
+
+def used_names(path):
+    """★ `10_DJ.prog` opens with `use 01_primer.prog`; its gadgets and params are in scope."""
+    out = []
+    for ln in io.open(path, encoding='utf-8').read().split('\n'):
+        m = re.match(r'^use\s+(\S+)', ln)
+        if not m: continue
+        q = os.path.join(PROGS, m.group(1).strip())
+        if not os.path.exists(q): continue
+        for l2 in io.open(q, encoding='utf-8').read().split('\n'):
+            m2 = re.match(r'^(?:gadget|program)\s+([A-Za-z_][A-Za-z0-9_]*)', l2)
+            if m2: out.append(m2.group(1))
+            m2 = re.match(r'^(?:params|arrays|amps)\s+(.*)$', l2)
+            if m2: out += [x.strip() for x in m2.group(1).split(',') if x.strip()]
+            m2 = re.match(r'^map\s+([A-Za-z_][A-Za-z0-9_]*)', l2)
+            if m2: out.append(m2.group(1))
+    return out
+
+
+def main():
+    files = DESIGN + (EXTRA if '--all' in sys.argv else [])
+    bad = 0
+    for f in files:
+        p = os.path.join(PROGS, f)
+        if not os.path.exists(p): continue
+        fs, skipped = scan(p, used_names(p))
+        if skipped:
+            print("WARN %-18s multi-line gadget header, NOT SCANNED: %s"
+                  % (f, ', '.join(sorted(skipped))))
+        if not fs:
+            print("OK   %-18s no free names in any gadget body" % f); continue
+        bad += len(fs)
+        print("FAIL %-18s %d free name(s):" % (f, len(fs)))
+        for (g, w, ln) in fs:
+            print("       gadget %-14s free `%s`   ->  %s" % (g, w, ln.encode("ascii","replace").decode("ascii")))
+    print()
+    if bad:
+        print("REFUSED: %d free name(s).  Each one elaborates to 0 (GateLang.lean:79) - a WRONG"
+              " circuit that still parses, still elaborates and still lowers." % bad)
+        return 1
+    print("all gadget bodies are closed under (file params + own params + for binders)")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

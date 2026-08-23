@@ -14,6 +14,24 @@
   ⚠⚠ Shor's `resource` line is REFUTED and must NOT be ported —
   `shor-corpus-resource-line-is-refuted-do-not-port`.  This file binds the STATE columns.
 
+  ⚠⚠⚠ **2026-08-23 — `50_Shor.prog` CARRIED A SILENTLY WRONG CIRCUIT IN SIX GADGETS, NOW REPAIRED.**
+  `adder`, `condAdd`, `condSub`, `compareConst`, `ctrlCompare` and `cAddModN` passed the bare names
+  `q` and `c` where their parameters are `base` and `cst` — `adder`'s body read `majChain(n, q)`.
+  Neither name is bound, and `GExpr.eval` reads an unbound variable as **0** (`GateLang.lean:79`,
+  `.getD 0`), so the whole arithmetic stack elaborated AT BASE 0 whatever `base` it was called with,
+  and `cst` collapsed to `0` (making `prepMasked` a no-op).  Measured before the repair: at
+  `n = 1, base = 5`, `adder` emitted `CX(2,1); CX(2,0); CCX(0,1,2); …` — wires 0–2, not 5–7, while
+  its `assumes` places everything at `base`.  The two halves could not have met at any `base ≠ 0`.
+
+  ★ It was a TYPO, not a design: the same bodies write `CX(base+2*bits, flag)` correctly one line
+  away, and `cAddModN`'s guard `if not c = 0` matches the resource line's `nz(cst)`.  `q` and `c`
+  are the SPACE TAGS of `q[…]`/`c[…]`, which is how the slip happened.  19 call sites repaired by
+  exact-string replacement with asserted counts.  Resource lines are untouched — no shipped NUMBER
+  changes; only the wires the program actually names.
+
+  ⚠ `scripts/check_gadget_body_scope.py` is the control that would have caught it, and now does;
+  `checkFile` scopes `define` bodies and `spec requires` but NOT gadget bodies.
+
   No `sorry`, no `axiom`, no `native_decide`.
 -/
 import FormalRV.QParamSpec.CorpusRail
