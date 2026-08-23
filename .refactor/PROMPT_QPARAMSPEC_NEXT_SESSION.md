@@ -41,7 +41,7 @@ somebody is editing breaks their next save. Move them the same way once that wor
 
 ---
 
-## 1. STATE: 37 / 63 BLOCKS PROVED — 34/34 basis, 3/29 phase
+## 1. STATE: 38 / 63 BLOCKS PROVED — 34/34 basis, 4/29 phase
 
 ```
 file             blocks  basis proved  phase  ph.pr
@@ -50,22 +50,22 @@ file             blocks  basis proved  phase  ph.pr
 20_Grover.prog        8      2      2      6      0
 30_MeasAdder.prog    13      6      6      7      0
 40_Lookup.prog        3      0      0      3      0
-50_Shor.prog         26     22     22      4      0
-TOTAL                63     34     34     29      3
+50_Shor.prog         26     22     22      4      1
+TOTAL                63     34     34     29      4
 
   basis rows    : 34 of 34 proved, 0 OPEN
-  phase/sum/meas: 3 of 29 proved, 26 OPEN
-  CORPUS TOTAL  : 37 of 63 blocks proved
+  phase/sum/meas: 4 of 29 proved, 25 OPEN
+  CORPUS TOTAL  : 38 of 63 blocks proved
 ```
 
-The three closed phase rows are `kickbackCX`, `djOracle` and `nparH`.
+Closed phase rows: `kickbackCX`, `djOracle`, `nparH` (primer) and `nparH` (Shor).
 
 ⚠⚠ **THE SURVEY'S `proved()` COLLECTS `_correct` STEMS GLOBALLY, ACROSS FILES.** Two `.prog` files
-that declare the SAME block name therefore share a proof they do not have. This bit on
+that declare the SAME block name therefore share a proof they may not have. This bit on
 2026-08-23: closing `01_primer`'s `nparH` made the total jump by TWO, because `50_Shor` declares
-`nparH` as well (and its block is not even the same parse — binder `v`, not `x`). The `ALIAS` table
-is the fix and now carries an entry for it. **If a number moves by more than the work you did,
-that is the bug, not a bonus.**
+`nparH` as well. The `ALIAS` table is the fix and now carries an entry for it — which today
+RESOLVES, because Shor's block has its own `shNparH_correct`. **If a number moves by more than the
+work you did, that is the bug, not a bonus.**
 
 ---
 
@@ -164,6 +164,13 @@ closes in ONE `simp`. `cx_minus_eigen` is the workhorse built on it.
 eigenvalue and hands back the extracted unitary with it. `maskParity` mirrors `djF`'s recursion;
 `maskParity_congr` lets a row hand it the parsed band assignment.
 
+**§14d also ships `specTriple_of_hband`** — the WHOLE H-band row over an arbitrary block,
+parametric in the binder name and both band expressions. `01_primer` and `50_Shor` each declare
+`nparH` and each instantiate it in one line; neither carries a proof. **When two `.prog` files
+declare the same block, lift the row to Rail rather than copying it** — and note that lifting
+`nparH` removed two hypotheses no step used (`|0⟩_band` writes `false` over an all-`false`
+assignment, so the `assumes` side never evaluates the band at the outer `c`).
+
 **§14d: the Σ ARM.** `toVec_uniform_band` — the parsed `Σ x < 2^n . (1/sqrt(2^n)) * |x⟩_q[b,b+n)`
 IS `FormalRV.QParam.Ex1.uniformBand`, whose `bandMat_on_zeros_norm` already proves `H^⊗n |0…0⟩` at
 abstract `dim`/`base`/`n`. ⚠ TWO TRAPS: `toVec_sum`'s `(j : ℂ)` coerces the LIST, not the element,
@@ -224,11 +231,8 @@ Run the survey for the live list. The remaining blocks fail `basis-reachable` be
 
 **Suggested order — REVISED, the driver is built.**
 
-1. ~~`djOracle`~~, ~~`nparH`~~ — **CLOSED**.
-2. **`50_Shor`'s `nparH`** — the SAME gadget at Shor's `DefEnv`, binder `v` not `x`. Cheapest row
-   in the tree: `nparH_correct`'s proof should transfer with the names changed, and it retires the
-   ALIAS entry added on 2026-08-23.
-3. **`10_DJ`'s `dj`** — the whole program. `FormalRV/QParamSpec/DJ.lean` proves the lane end to end
+1. ~~`djOracle`~~, ~~`nparH`~~ (both files) — **CLOSED**.
+2. **`10_DJ`'s `dj`** — the whole program. `FormalRV/QParamSpec/DJ.lean` proves the lane end to end
    (9/9) and `dj_channel` is stated at abstract `dim`/`env`, so the corpus row is a TRANSPLANT.
    ⚠ Its `ensures` is a bare WRITER, so it takes `satisfiesWriter`, NOT the state-equality arm —
    it is not a §14 row despite the survey calling it phase-blocked. Everything it needs at the oracle is then in hand, and
