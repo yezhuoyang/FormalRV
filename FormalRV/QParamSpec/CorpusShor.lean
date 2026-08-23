@@ -7064,6 +7064,136 @@ theorem swapAccMult_toGate_gate (bits F : Nat) (env : VarEnv) :
   rw [swapAccMult_toGate, swapGateFold]
   rfl
 
+
+/-! ### the `Gate`-arrow tower, rungs 2–3: the HEAD/DOWN loops and the whole CUCCARO chain
+
+★ `toGate?_unrollHead` / `toGate?_downFrom` and their `straightLine` twins complete the three loop
+shapes on this arrow (§N.34 did `unrollAsc`).  With them, `majChain`, `umaChainRev` and their cells
+are one `show` + one `rw` each — the SAME proof as the `toBaseCom` twin with `dim`, `venv` and `off`
+deleted, and reusing the very same `cuccaro_*_eq_{head,down}Gate` bridges.
+
+⚠ `straightLine_unrollHead` must be `induction n generalizing g` — `unrollHead_succ` peels the FRONT
+with a SHIFTED body (`fun k => g (k+1)`), so a fixed `g` cannot carry the induction. `downFrom`
+instead generalises the SEED, which is why `straightLine_downFrom` takes `seedC` after `n`.
+⚠ The cell fuels are `F+2+4`, not `F+4`: `majChain`'s own call costs 2 before the cells start. -/
+
+theorem toGate?_unrollHead (env : VarEnv) (aenv : ArrEnv) :
+    ∀ (n : Nat) (g : Nat → Circ) (gt : Nat → Gate),
+      (∀ k, (g k).toGate? env aenv = some (gt k)) →
+      (FormalRV.QParam.unrollHead g n).toGate? env aenv = some (headGate gt n) := by
+  intro n
+  induction n with
+  | zero => intro g gt _; rfl
+  | succ m ih =>
+      intro g gt hg
+      rw [FormalRV.QParam.unrollHead_succ]
+      show (match (g 0).toGate? env aenv,
+                  (FormalRV.QParam.unrollHead (fun k => g (k+1)) m).toGate? env aenv with
+            | some x, some y => some (Gate.seq x y)
+            | _, _ => none) = _
+      rw [hg 0, ih (fun k => g (k+1)) (fun k => gt (k+1)) (fun k => hg (k+1))]
+      rfl
+
+theorem toGate?_downFrom (env : VarEnv) (aenv : ArrEnv)
+    (g : Nat → Circ) (gt : Nat → Gate)
+    (hg : ∀ k, (g k).toGate? env aenv = some (gt k)) :
+    ∀ (n : Nat) (seedC : Circ) (seedG : Gate),
+      seedC.toGate? env aenv = some seedG →
+      (FormalRV.QParam.downFrom g seedC n).toGate? env aenv
+        = some (downGate gt seedG n) := by
+  intro n
+  induction n with
+  | zero => intro seedC seedG hs; exact hs
+  | succ m ih =>
+      intro seedC seedG hs
+      rw [FormalRV.QParam.downFrom_succ]
+      refine ih (seedC ⨾ g m) (Gate.seq seedG (gt m)) ?_
+      show (match seedC.toGate? env aenv, (g m).toGate? env aenv with
+            | some x, some y => some (Gate.seq x y)
+            | _, _ => none) = _
+      rw [hs, hg m]
+
+theorem straightLine_unrollHead (g : Nat → Circ) (hg : ∀ k, straightLine (g k) = true) :
+    ∀ n, straightLine (FormalRV.QParam.unrollHead g n) = true := by
+  intro n
+  induction n generalizing g with
+  | zero => rfl
+  | succ m ih =>
+      rw [FormalRV.QParam.unrollHead_succ]
+      show (straightLine _ && straightLine _) = true
+      rw [hg 0, ih (fun k => g (k+1)) (fun k => hg (k+1))]; rfl
+
+theorem straightLine_downFrom (g : Nat → Circ) (hg : ∀ k, straightLine (g k) = true) :
+    ∀ (n : Nat) (seedC : Circ), straightLine seedC = true →
+      straightLine (FormalRV.QParam.downFrom g seedC n) = true := by
+  intro n
+  induction n with
+  | zero => intro seedC hs; exact hs
+  | succ m ih =>
+      intro seedC hs
+      rw [FormalRV.QParam.downFrom_succ]
+      refine ih (seedC ⨾ g m) ?_
+      show (straightLine _ && straightLine _) = true
+      rw [hs, hg m]; rfl
+
+theorem majCell_toGate (a F : Nat) (env1 env2 : VarEnv) :
+    (FormalRV.QParam.elabAt shGadgets [] (F+4) env1
+        (Circ.call "MAJ" (litTriple a) MapExpr.idM)).toGate? env2 []
+      = some (cuccaro_MAJ a (a+1) (a+2)) := rfl
+
+theorem umaCell_toGate (a F : Nat) (env1 env2 : VarEnv) :
+    (FormalRV.QParam.elabAt shGadgets [] (F+4) env1
+        (Circ.call "UMA" (litTriple a) MapExpr.idM)).toGate? env2 []
+      = some (cuccaro_UMA a (a+1) (a+2)) := rfl
+
+theorem majCell_straightLine (a F : Nat) (env1 : VarEnv) :
+    straightLine (FormalRV.QParam.elabAt shGadgets [] (F+4) env1
+      (Circ.call "MAJ" (litTriple a) MapExpr.idM)) = true := rfl
+
+theorem umaCell_straightLine (a F : Nat) (env1 : VarEnv) :
+    straightLine (FormalRV.QParam.elabAt shGadgets [] (F+4) env1
+      (Circ.call "UMA" (litTriple a) MapExpr.idM)) = true := rfl
+
+theorem majChain_toGate (N B F : Nat) (env : VarEnv) :
+    (FormalRV.QParam.elabAt shGadgets [] (F+8) env
+        (Circ.call "majChain" [GExpr.lit N, GExpr.lit B] MapExpr.idM)).toGate? env []
+      = some (cuccaro_maj_chain N B) := by
+  show (FormalRV.QParam.unrollHead
+          (fun k => FormalRV.QParam.elabAt shGadgets [] (F+2+4) (("k", 0+k) :: env)
+            (Circ.call "MAJ" (litTriple (B + 2*(0+k))) MapExpr.idM)) N).toGate? env [] = _
+  rw [toGate?_unrollHead env [] N _
+        (fun k => cuccaro_MAJ (B + 2*k) (B + 2*k + 1) (B + 2*k + 2))
+        (fun k => by simpa using majCell_toGate (B + 2*(0+k)) (F+2) _ env),
+      cuccaro_maj_chain_eq_headGate N B]
+
+theorem umaChainRev_toGate (N B F : Nat) (env : VarEnv) :
+    (FormalRV.QParam.elabAt shGadgets [] (F+8) env
+        (Circ.call "umaChainRev" [GExpr.lit N, GExpr.lit B] MapExpr.idM)).toGate? env []
+      = some (cuccaro_uma_chain_reverse N B) := by
+  show (FormalRV.QParam.downFrom
+          (fun k => FormalRV.QParam.elabAt shGadgets [] (F+2+4) (("k", k) :: env)
+            (Circ.call "UMA" (litTriple (B + 2*k)) MapExpr.idM)) Circ.skip N).toGate? env [] = _
+  rw [toGate?_downFrom env [] _
+        (fun k => cuccaro_UMA (B + 2*k) (B + 2*k + 1) (B + 2*k + 2))
+        (fun k => umaCell_toGate (B + 2*k) (F+2) _ env) N Circ.skip Gate.I rfl,
+      cuccaro_uma_chain_reverse_eq_downGate N B]
+
+theorem majChain_straightLine (N B F : Nat) (env : VarEnv) :
+    straightLine (FormalRV.QParam.elabAt shGadgets [] (F+8) env
+      (Circ.call "majChain" [GExpr.lit N, GExpr.lit B] MapExpr.idM)) = true := by
+  show straightLine (FormalRV.QParam.unrollHead
+          (fun k => FormalRV.QParam.elabAt shGadgets [] (F+2+4) (("k", 0+k) :: env)
+            (Circ.call "MAJ" (litTriple (B + 2*(0+k))) MapExpr.idM)) N) = true
+  exact straightLine_unrollHead _ (fun k => majCell_straightLine _ (F+2) _) N
+
+theorem umaChainRev_straightLine (N B F : Nat) (env : VarEnv) :
+    straightLine (FormalRV.QParam.elabAt shGadgets [] (F+8) env
+      (Circ.call "umaChainRev" [GExpr.lit N, GExpr.lit B] MapExpr.idM)) = true := by
+  show straightLine (FormalRV.QParam.downFrom
+          (fun k => FormalRV.QParam.elabAt shGadgets [] (F+2+4) (("k", k) :: env)
+            (Circ.call "UMA" (litTriple (B + 2*k)) MapExpr.idM)) Circ.skip N) = true
+  exact straightLine_downFrom _ (fun k => umaCell_straightLine _ (F+2) _) N Circ.skip rfl
+
 end GateArrow
 
 end FormalRV.QParamSpec.CorpusShor
