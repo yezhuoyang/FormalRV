@@ -40,6 +40,9 @@ import FormalRV.QParamSpec.FromProg
 -- ★★ THE PREVIOUS DESIGN'S VERIFIED ARITHMETIC.  `50_Shor.prog`'s `MAJ`/`majChain`/
 --    `umaChainRev`/`adder` ARE the Cuccaro tree; reuse it, never re-derive it.
 import FormalRV.Arithmetic.Cuccaro.CuccaroAdderCorrectness
+-- for `cuccaro_target_val_testBit` / `cuccaro_read_val_testBit`: the BITWISE form
+-- the corpus's `ensures` cells are written in.
+import FormalRV.Arithmetic.Adder.Cuccaro
 
 namespace FormalRV.QParamSpec.CorpusShor
 
@@ -1049,5 +1052,161 @@ theorem adder_basisOf (de : DefEnv) (F : Nat) (c : Ctx) (B N u v : Nat)
               Nat.testBit_lt_two_pow (lt_of_lt_of_le hul (Nat.pow_le_pow_right (by omega)
                 (by omega)))]
 
+
+
+/-! ## §N.3 ★★★★★★ **THE `adder` ROW** — closed almost entirely out of existing proofs
+
+    ✅ CIRCUIT    `adder_lower`          the parse IS `cuccaro_n_bit_adder_full`
+    ✅ SEMANTICS  `c_eval_gateCom` (§12)  `Gate.applyNat` facts become `c_eval` facts
+    ✅ ASSUMES    `adder_basisOf`        the parsed assignment IS `cuccaro_input_F`
+    ✅ ENSURES    `cuccaro_adder_correct_full` + `cuccaro_{target,read}_val_testBit`
+
+★ The three `ensures` cell families come straight off the shelf: the CARRY wire from
+`cuccaro_adder_correct_full`'s fourth conjunct, the SUM band from `cuccaro_target_val_testBit`
+composed with `cuccaro_target_val … = (u+v) % 2^n`, and the READ band from
+`cuccaro_read_val_testBit` composed with `cuccaro_read_val … = u`.  **No arithmetic is proved
+here** — the row is an assembly.
+
+⚠ `underBinders` at TWO binders costs one extra `intro` pair and nothing else; the bounds it
+hands over (`ju, jv < 2^n`) are exactly what `adder_basisOf` needs off the band. -/
+
+/-! ## the pins -/
+
+theorem adder_binders : shAdderReq.binders
+    = [("u", some (SExpr.pow (.lit 2) (.var "n"))), ("v", some (SExpr.pow (.lit 2) (.var "n")))] :=
+  rfl
+
+theorem adder_assumes : shAdderReq.assumes
+    = some { ket := .w (Writer.tensor
+        (Writer.tensor (Writer.ketConst false (Band.one Space.q (.var "base")))
+          (Writer.ketE (.var "v")
+            (Band.strided Space.q (SExpr.add (.var "base") (.lit 1))
+              (SExpr.add (.var "base") (SExpr.mul (.lit 2) (.var "n"))) (.lit 2))))
+        (Writer.ketE (.var "u")
+          (Band.strided Space.q (SExpr.add (.var "base") (.lit 2))
+            (SExpr.add (SExpr.add (.var "base") (SExpr.mul (.lit 2) (.var "n"))) (.lit 1))
+            (.lit 2)))) } := rfl
+
+theorem adder_ensures : shAdderReq.ensures
+    = some { ket := .w (Writer.tensor
+        (Writer.tensor (Writer.ketConst false (Band.one Space.q (.var "base")))
+          (Writer.ketE (SExpr.mod (SExpr.add (.var "u") (.var "v")) (SExpr.pow (.lit 2) (.var "n")))
+            (Band.strided Space.q (SExpr.add (.var "base") (.lit 1))
+              (SExpr.add (.var "base") (SExpr.mul (.lit 2) (.var "n"))) (.lit 2))))
+        (Writer.ketE (.var "u")
+          (Band.strided Space.q (SExpr.add (.var "base") (.lit 2))
+            (SExpr.add (SExpr.add (.var "base") (SExpr.mul (.lit 2) (.var "n"))) (.lit 1))
+            (.lit 2)))) } := rfl
+
+/-! ## THE ROW -/
+
+set_option maxHeartbeats 4000000 in
+theorem adder_correct (F : Nat) (c : Ctx) (dim N B : Nat)
+    (hnc : c.lookupVar "n" = (N : ℂ)) (hbc : c.lookupVar "base" = (B : ℂ))
+    (hdim : B + 2*N + 1 ≤ dim) :
+    specTriple shAdderReq shDefs F c dim (gateCom dim (cuccaro_n_bit_adder_full N B)) := by
+  have hwt : Gate.WellTyped dim (cuccaro_n_bit_adder_full N B) :=
+    gate_wellTyped_mono
+      (cuccaro_adder_correct_full N B 0 0 (Nat.two_pow_pos N)
+        (Nat.two_pow_pos N)).1 (by omega)
+  refine specTriple_of_basis_relabel shAdderReq shDefs F c dim _ _ _
+    (fun c' => Gate.applyNat (cuccaro_n_bit_adder_full N B)
+        (basisOf shDefs F c'
+          (Writer.tensor
+            (Writer.tensor (Writer.ketConst false (Band.one Space.q (.var "base")))
+              (Writer.ketE (.var "v")
+                (Band.strided Space.q (SExpr.add (.var "base") (.lit 1))
+                  (SExpr.add (.var "base") (SExpr.mul (.lit 2) (.var "n"))) (.lit 2))))
+            (Writer.ketE (.var "u")
+              (Band.strided Space.q (SExpr.add (.var "base") (.lit 2))
+                (SExpr.add (SExpr.add (.var "base") (SExpr.mul (.lit 2) (.var "n"))) (.lit 1))
+                (.lit 2)))) (fun _ => false)))
+    adder_assumes adder_ensures rfl rfl ?_
+  rw [adder_binders]
+  intro ju hju jv hjv
+  -- the two binder bounds ARE `< 2^N`
+  set cc := (c.withVar "u" ((ju : Nat) : ℂ)).withVar "v" ((jv : Nat) : ℂ) with hcc
+  have hlb : ∀ (d : Ctx), d = cc → d.lookupVar "base" = (B : ℂ) := by
+    intro d hd; rw [hd, hcc]; simpa [Ctx.withVar, Ctx.lookupVar] using hbc
+  have hln : ∀ (d : Ctx), d = cc → d.lookupVar "n" = (N : ℂ) := by
+    intro d hd; rw [hd, hcc]; simpa [Ctx.withVar, Ctx.lookupVar] using hnc
+  have hb : SExpr.evalF shDefs F cc (SExpr.var "base") = (B : ℂ) :=
+    valN_var _ _ _ _ _ (hlb cc rfl)
+  have hn : SExpr.evalF shDefs F cc (SExpr.var "n") = (N : ℂ) :=
+    valN_var _ _ _ _ _ (hln cc rfl)
+  have hu : SExpr.evalF shDefs F cc (SExpr.var "u") = ((ju : Nat) : ℂ) :=
+    valN_var _ _ _ _ _ (by rw [hcc]; simp [Ctx.withVar, Ctx.lookupVar])
+  have hv : SExpr.evalF shDefs F cc (SExpr.var "v") = ((jv : Nat) : ℂ) :=
+    valN_var _ _ _ _ _ (by rw [hcc]; rfl)
+  have hpow : ∀ (d : Ctx), SExpr.evalF shDefs F d (SExpr.var "n") = (N : ℂ) →
+      toN (SExpr.evalF shDefs F d (SExpr.pow (.lit 2) (.var "n"))) = 2^N := by
+    intro d hd; exact valN_toN (valN_pow _ _ _ _ _ 2 N (valN_lit _ _ _ _) hd)
+  have hjuN : ju < 2^N := by
+    rw [hpow c (valN_var _ _ _ _ _ hnc)] at hju; exact hju
+  have hjvN : jv < 2^N := by
+    rw [hpow (c.withVar "u" ((ju : Nat) : ℂ))
+        (valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hnc))] at hjv
+    exact hjv
+  -- the assumes assignment IS Cuccaro's input encoding
+  have hin := adder_basisOf shDefs F cc B N ju jv hb hn hu hv hjuN hjvN
+  set f' := Gate.applyNat (cuccaro_n_bit_adder_full N B) (cuccaro_input_F B false ju jv) with hf'
+  have hfull := cuccaro_adder_correct_full N B ju jv hjuN hjvN
+  refine ⟨?_, ?_⟩
+  · -- the ensures CELLS
+    intro p hp
+    simp only [writerCells, wires_carry shDefs F cc B hb, wires_odd shDefs F cc B N hb hn,
+               wires_even shDefs F cc B N hb hn, List.mem_append] at hp
+    have hV : toN (SExpr.evalF shDefs F cc
+        (SExpr.mod (SExpr.add (.var "u") (.var "v")) (SExpr.pow (.lit 2) (.var "n"))))
+        = (ju + jv) % 2^N :=
+      valN_toN (valN_mod _ _ _ _ _ (ju+jv) (2^N)
+        (valN_add _ _ _ _ _ ju jv hu hv)
+        (valN_pow _ _ _ _ _ 2 N (valN_lit _ _ _ _) hn) (Nat.two_pow_pos N))
+    simp only [hin]
+    rcases hp with (hp | hp) | hp
+    · -- the CARRY wire
+      simp only [List.zipIdx, List.map, List.mem_cons, List.not_mem_nil, or_false] at hp
+      subst hp
+      exact ⟨by omega, by rw [← hf']; exact hfull.2.2.2⟩
+    · -- the SUM band
+      simp only [hV, List.mem_map] at hp
+      obtain ⟨q, hq, rfl⟩ := hp
+      obtain ⟨hlt, hqe⟩ := stride_zipIdx_mem (B+1) 2 N q hq
+      refine ⟨by simp only [hqe]; omega, ?_⟩
+      simp only [hqe, ← hf']
+      have := cuccaro_target_val_testBit N B f' q.2 hlt
+      rw [hfull.2.1] at this
+      rw [show B + 1 + 2 * q.2 = B + 2 * q.2 + 1 by omega, ← this]
+    · -- the READ band, restored
+      simp only [List.mem_map] at hp
+      obtain ⟨q, hq, rfl⟩ := hp
+      obtain ⟨hlt, hqe⟩ := stride_zipIdx_mem (B+2) 2 N q hq
+      refine ⟨by simp only [hqe]; omega, ?_⟩
+      simp only [hqe, ← hf', valN_toN hu]
+      have := cuccaro_read_val_testBit N B f' q.2 hlt
+      rw [hfull.2.2.1] at this
+      rw [show B + 2 + 2 * q.2 = B + 2 * q.2 + 2 by omega, ← this]
+  · -- the CHANNEL — §12, verbatim
+    exact c_eval_gateCom _ hwt _
+
+
+/-- ★★★★★★ **THE TWO HALVES MEET** for the Shor adder. -/
+theorem adder_meets_its_spec (F : Nat) (c : Ctx) (dim N B : Nat)
+    (hnc : c.lookupVar "n" = (N : ℂ)) (hbc : c.lookupVar "base" = (B : ℂ))
+    (hdim : B + 2*N + 1 ≤ dim) (C : BaseCom dim)
+    (hC : (FormalRV.QParam.elabAt shGadgets [] 8 [("n", N), ("base", B)]
+            (Circ.call "adder" [GExpr.var "n", GExpr.var "base"] MapExpr.idM)).toBaseCom
+              [] dim [("n", N), ("base", B)] 0 = some C) :
+    specTriple shAdderReq shDefs F c dim C := by
+  rw [adder_lower] at hC
+  cases hC
+  exact adder_correct F c dim N B hnc hbc hdim
+
+/-- ⚠⚠ ANTI-VACUITY: `B + 2*N + 1 ≤ dim` and `hC` discharged together at the SMALLEST legal
+    setting (`n = 1`, `base = 0`, `dim = 3`), with `hC` from the corpus's own lowering. -/
+theorem adder_row_is_satisfiable (F : Nat) (c : Ctx)
+    (hnc : c.lookupVar "n" = ((1 : Nat) : ℂ)) (hbc : c.lookupVar "base" = ((0 : Nat) : ℂ)) :
+    specTriple shAdderReq shDefs F c 3 (gateCom 3 (cuccaro_n_bit_adder_full 1 0)) :=
+  adder_meets_its_spec F c 3 1 0 hnc hbc (by omega) _ (adder_lower 3 1 0)
 
 end FormalRV.QParamSpec.CorpusShor

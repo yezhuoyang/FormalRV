@@ -922,6 +922,14 @@ theorem wires_strided_q (de : DefEnv) (F : Nat) (c : Ctx) (lo hi s : SExpr) (a b
              Bool.false_eq_true, if_false]
   simp [strideWires]
 
+/-- a cell of a STRIDED band's `zipIdx`. -/
+theorem stride_zipIdx_mem (a st n : Nat) (q : Nat × Nat)
+    (hq : q ∈ (strideWires a st n).zipIdx) : q.2 < n ∧ q.1 = a + st * q.2 := by
+  obtain ⟨_, hlt, hget⟩ := List.mem_zipIdx hq
+  simp only [strideWires, List.length_map, List.length_range, Nat.zero_add] at hlt
+  simp only [strideWires, List.getElem_map, List.getElem_range, Nat.sub_zero] at hget
+  exact ⟨hlt, hget⟩
+
 /-- ⚠⚠ ANTI-VACUITY for §9e: it COMPUTES.  `|5⟩` over `q[1, 7 : 2)` names wires 1, 3, 5 and
     `5 = 0b101`, so wire 5 (cell 2) is SET. -/
 theorem writeBits_stride_is_satisfiable :
@@ -1061,6 +1069,21 @@ So the `Gate` tree's `Com` lowering relabels by `Gate.applyNat`, and every theor
 row's job, and for a loop gadget it is an induction relating `unrollHead`/`unrollDown`'s lowering
 to `cuccaro_maj_chain`/`cuccaro_uma_chain_reverse`'s recursion.  This section removes the
 SEMANTICS from that job and leaves only the SHAPE. -/
+
+/-- enlarging the dimension preserves well-typedness. -/
+theorem gate_wellTyped_mono {dim dim' : Nat} {g : Gate}
+    (h : Gate.WellTyped dim g) (hle : dim ≤ dim') : Gate.WellTyped dim' g := by
+  induction g with
+  | I => show 0 < dim'; have : 0 < dim := h; omega
+  | X q => show q < dim'; have : q < dim := h; omega
+  | CX a b =>
+      obtain ⟨h1, h2, h3⟩ := h
+      exact (⟨by omega, by omega, h3⟩ : a < dim' ∧ b < dim' ∧ a ≠ b)
+  | CCX a b c =>
+      obtain ⟨h1, h2, h3, h4, h5, h6⟩ := h
+      exact (⟨by omega, by omega, by omega, h4, h5, h6⟩ :
+        a < dim' ∧ b < dim' ∧ c < dim' ∧ a ≠ b ∧ a ≠ c ∧ b ≠ c)
+  | seq g1 g2 ih1 ih2 => obtain ⟨h1, h2⟩ := h; exact ⟨ih1 h1, ih2 h2⟩
 
 /-- the `Com` chain a `Gate` tree lowers to — the shape `Circ.toBaseCom` produces for a `.seq`
     chain of gate leaves. -/
