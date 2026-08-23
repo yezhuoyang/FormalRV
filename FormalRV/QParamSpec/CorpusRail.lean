@@ -28,6 +28,8 @@
 -/
 import FormalRV.QParamSpec.QParamMeaning
 import FormalRV.Arithmetic.Correctness
+-- for `unrollAsc` / `elab_forRange`, which §10 lowers.
+import FormalRV.QParam.Elab
 -- for `underBinders_mp1`, the ONLY existing way to reason under a block's `∀` prefix.
 import FormalRV.QParamSpec.QParamCompose
 
@@ -630,6 +632,71 @@ theorem writerCells_range_mem (de : DefEnv) (F : Nat) (c : Ctx) (E e : SExpr) (n
   simp only [List.length_range, Nat.zero_add] at hlt
   simp only [List.getElem_range, Nat.sub_zero] at hget
   exact ⟨by omega, by simp [hget]⟩
+
+
+/-! ## §10 ★★★★★★ THE LOOP, **LOWERED** — the last gap between `elabAt` and `c_eval_loop_basis`
+
+⚠ §5 already proves that a fold of RELABELLING CELLS relabels by the corresponding fold
+(`c_eval_loop_basis`), and `Elab.elab_forRange` already proves — by `rfl` — that elaborating a
+`for` IS `unrollAsc`.  What nothing connected was the LOWERING in between: `unrollAsc` builds a
+`Circ` fold and `c_eval_loop_basis` consumes a `Com` fold, and `Circ.toBaseCom` is an `Option`, so
+the two could not meet.  That gap is why every `for` row in the corpus was unreachable.
+
+★ Once this exists a loop row owes exactly what a straight-line row owes: each CELL lowers, and
+each CELL relabels.  The trip count stays symbolic throughout — nothing is unrolled at a numeral. -/
+
+/-- ★★★★★ **A `Circ` FOLD LOWERS TO THE MATCHING `Com` FOLD.**  Induction on the trip count; the
+    `.seq` arm of `toBaseCom` is what makes the step go through, and `some`-ness is preserved
+    because every cell is `some` by hypothesis. -/
+theorem toBaseCom_unrollAsc (aenv : ArrEnv) (dim : Nat) (env : VarEnv) (off : Nat)
+    (g : Nat → Circ) (cell : Nat → BaseCom dim)
+    (hg : ∀ k, (g k).toBaseCom aenv dim env off = some (cell k)) :
+    ∀ n, (FormalRV.QParam.unrollAsc g n).toBaseCom aenv dim env off
+        = some ((List.range n).foldl (fun acc k => Com.useq acc (cell k)) Com.cskip) := by
+  intro n
+  induction n with
+  | zero => rfl
+  | succ m ih =>
+      rw [FormalRV.QParam.unrollAsc_succ, List.range_succ, List.foldl_append,
+          List.foldl_cons, List.foldl_nil]
+      show (match (FormalRV.QParam.unrollAsc g m).toBaseCom aenv dim env off,
+                  (g m).toBaseCom aenv dim env off with
+            | some x, some y => some (Com.useq x y)
+            | _, _ => none) = _
+      rw [ih, hg m]
+
+/-- ★★★★★★ **THE LOOP ROW'S ONE RULE.**  Give the CELL's lowering and the CELL's basis action, and
+    the whole `for` relabels by the fold — at a SYMBOLIC trip count.  This is `toBaseCom_unrollAsc`
+    composed with §5's `c_eval_loop_basis`, and it is what a `for` row should cite. -/
+theorem c_eval_forRange_basis {dim : Nat} (aenv : ArrEnv) (env : VarEnv) (off : Nat)
+    (g : Nat → Circ) (cell : Nat → BaseCom dim) (act : Nat → BasisFn → BasisFn)
+    (hg : ∀ k, (g k).toBaseCom aenv dim env off = some (cell k))
+    (hcell : ∀ k f, c_eval (cell k) (pureOf dim f) = pureOf dim (act k f))
+    (n : Nat) (f : BasisFn) (C : BaseCom dim)
+    (hC : (FormalRV.QParam.unrollAsc g n).toBaseCom aenv dim env off = some C) :
+    c_eval C (pureOf dim f) = pureOf dim ((List.range n).foldl (fun h k => act k h) f) := by
+  rw [toBaseCom_unrollAsc aenv dim env off g cell hg n] at hC
+  cases hC
+  exact c_eval_loop_basis cell act hcell (List.range n) f
+
+/-- ⚠⚠ ANTI-VACUITY for §10, part 1: `hg` is INHABITED — a real cell really does lower. -/
+theorem toBaseCom_unrollAsc_is_satisfiable (aenv : ArrEnv) (dim : Nat) (env : VarEnv) :
+    (FormalRV.QParam.unrollAsc (fun _ => Circ.X (.lit 0)) 2).toBaseCom aenv dim env 0
+      = some ((List.range 2).foldl
+                (fun acc _ => Com.useq acc (Com.embedU (BaseUCom.X (0 + 0)))) Com.cskip) :=
+  toBaseCom_unrollAsc aenv dim env 0 _ _ (fun _ => rfl) 2
+
+/-- ⚠⚠ ANTI-VACUITY for §10, part 2: `hcell` is INHABITED too, so the composite rule is not
+    conditional on something unsatisfiable — a two-trip `X` loop flips wire 0 twice. -/
+theorem c_eval_forRange_basis_is_satisfiable (aenv : ArrEnv) (dim : Nat) (env : VarEnv)
+    (h0 : 0 < dim) (f : BasisFn) (C : BaseCom dim)
+    (hC : (FormalRV.QParam.unrollAsc (fun _ => Circ.X (.lit 0)) 2).toBaseCom aenv dim env 0
+            = some C) :
+    c_eval C (pureOf dim f)
+      = pureOf dim ((List.range 2).foldl (fun h _ => update h 0 (!h 0)) f) :=
+  c_eval_forRange_basis aenv env 0 _ (fun _ => Com.embedU (BaseUCom.X (0 + 0)))
+    (fun _ h => update h 0 (!h 0)) (fun _ => rfl)
+    (fun _ h => c_eval_x_basis dim 0 h0 h) 2 f C hC
 
 
 end FormalRV.QParamSpec.CorpusRail
