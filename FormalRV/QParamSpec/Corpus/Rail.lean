@@ -1709,4 +1709,105 @@ theorem swapFold_at (wa wb : Nat → Nat) (g : BasisFn) (n : Nat)
                by rw [hstep, swapAct_off _ _ _ _ h3 h4, ihb]⟩
 
 
+/-! ## §14 ★★★★★★ **THE PHASE DRIVER** — a phase row is an EIGENVALUE claim, nothing more
+
+§4 named this gap and left it open: a `.smul` row "lands in `specTriple`'s state-EQUALITY arm and
+needs `toVec_smul`".  §11 then built `toVec_smul` — and NOTHING consumed it
+(`a-green-module-can-be-dead-only-a-consumer-reveals-it`).  This section is the consumer, and it is
+the whole of step 4 for a phase row exactly as §1 is for a basis row.
+
+★ THE SHAPE.  `ensures {{ e * ket }}` is not a writer, so `Assertion.asWriter` gives `none` and the
+obligation is the state EQUALITY `c_eval C ρin = toVec post * (toVec post)ᴴ`.  With `post = e * pre`
+the right-hand side is `(e * conj e) • ρin` (§11 `toVec_smul`, then `smul_outer_product`), and the
+left-hand side of a UNITARY channel on a pure state is `(U u)(U u)ᴴ`.  So the row reduces to
+
+    **`U u = λ u`** — `u` is an EIGENVECTOR of the channel, with the parsed scalar as eigenvalue.
+
+ONE hypothesis, no matrix algebra, and no `|λ| = 1` side condition: both sides carry the SAME
+`λ * conj λ` factor, so it cancels formally rather than numerically.
+
+⚠⚠ **AND THAT MAKES THE OBLIGATION STRICTLY WEAKER THAN THE SPEC TEXT READS.**  A density matrix
+cannot see a global phase — `((-1)^v • u)((-1)^v • u)ᴴ = u uᴴ` — so `ensures {{ (-1)^v * … }}` and
+`ensures {{ 1 * … }}` are *the same obligation*.  `toVec_outer_phase_blind` below PROVES that.
+
+★ THAT IS WHY THIS DRIVER TAKES THE EIGENVECTOR FACT rather than the density equality it could have
+got away with.  `U u = λ u` pins `λ` on the nose, so a row proved through here has really checked
+its parsed scalar and the field is not silently discarded
+(`parsed-then-discarded-field-is-a-defect-class`).  A row that only proved stabilisation would go
+green while saying nothing about the sign the `.prog` wrote. -/
+
+open FormalRV.Shor.MeasuredANDUncompute (conj_outer_product smul_outer_product) in
+/-- ★★★★★ **A SCALAR KET'S DENSITY IS `|scalar|²` TIMES THE KET'S DENSITY.**  §11's `toVec_smul`,
+    pushed through the outer product — the form `specTriple`'s state-equality arm actually asks
+    for. -/
+theorem toVec_smul_outer (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (e : SExpr) (k : Ket) :
+    Ket.toVec de fuel c dim (.smul e k) * (Ket.toVec de fuel c dim (.smul e k))ᴴ
+      = ((SExpr.evalF de fuel c e) * star (SExpr.evalF de fuel c e)) •
+          (Ket.toVec de fuel c dim k * (Ket.toVec de fuel c dim k)ᴴ) := by
+  rw [toVec_smul, smul_outer_product]
+
+/-- ⚠⚠ **THE PARSED SCALAR'S PHASE IS INVISIBLE TO THE OBLIGATION.**  Two `ensures` scalars of the
+    same MODULUS denote the same right-hand side, so `specTriple` cannot tell them apart.  This is
+    not a defect to fix — a global phase is genuinely unobservable — but it IS the reason
+    `specTriple_of_phase_eigen` demands the eigenvector equation: the obligation alone would let a
+    row claim any sign it liked. -/
+theorem toVec_outer_phase_blind (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (k : Ket)
+    (e e' : SExpr)
+    (h : SExpr.evalF de fuel c e * star (SExpr.evalF de fuel c e)
+       = SExpr.evalF de fuel c e' * star (SExpr.evalF de fuel c e')) :
+    Ket.toVec de fuel c dim (.smul e k) * (Ket.toVec de fuel c dim (.smul e k))ᴴ
+      = Ket.toVec de fuel c dim (.smul e' k) * (Ket.toVec de fuel c dim (.smul e' k))ᴴ := by
+  rw [toVec_smul_outer, toVec_smul_outer, h]
+
+open FormalRV.Shor.MeasuredANDUncompute (conj_outer_product smul_outer_product) in
+/-- ★★★★★★ **THE PHASE DRIVER.**  A row whose `ensures` is the `assumes` times a scalar reduces to
+    ONE claim: the channel's unitary has that `assumes` state as an EIGENVECTOR, with the parsed
+    scalar as its eigenvalue.  No matrix algebra survives into the row.
+
+    ★ SCOPE.  `assumes` may be ANY ket — `|±⟩`, a Σ, a sum — because nothing here inspects it; the
+    row supplies whatever `toVec` normalisation its own writer needs.  What is fixed is that
+    `ensures` is `.smul e assumes`, which is the corpus's phase shape (`kickbackCX`, `djOracle`,
+    `mcz`, `groverOracle`). -/
+theorem specTriple_of_phase_eigen
+    (b : SpecBlock) (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (U : BaseUCom dim)
+    (pre : Ket) (e : SExpr)
+    (hA : b.assumes = some { ket := pre })
+    (hE : b.ensures = some { ket := .smul e pre })
+    (hrun : underBinders de fuel b.binders c (fun c' =>
+        uc_eval U * Ket.toVec de fuel c' dim pre
+          = (SExpr.evalF de fuel c' e) • Ket.toVec de fuel c' dim pre)) :
+    specTriple b de fuel c dim (Com.embedU U) := by
+  unfold specTriple
+  refine underBinders_mp1 de fuel b.binders c _ _ ?_ hrun
+  intro c' hc'
+  rw [hA, hE]
+  simp only [Assertion.asWriter, Assertion.toVec]
+  show c_eval (Com.embedU U)
+      (Ket.toVec de fuel c' dim pre * (Ket.toVec de fuel c' dim pre)ᴴ) = _
+  rw [c_eval_embedU, conj_outer_product, hc', smul_outer_product, toVec_smul_outer]
+
+/-- ⚠⚠ **THE ANTI-VACUITY WITNESS.**  `hrun` is an EIGENVECTOR equation, and an unsatisfiable one
+    would make the driver prove nothing while going green
+    (`unsatisfiable-hypothesis-passes-every-gate`).  It is inhabited, and at a NON-TRIVIAL
+    eigenvalue: `Z` on `|1⟩_q[0]` has eigenvalue `-1`.
+
+    ★ Stated through the real `Ket.toVec` path — the writer is parsed-corpus shaped
+    (`.ketConst true (.one .q (.lit 0))`), not a bare `f_to_vec` — so it witnesses the hypothesis
+    the DRIVER asks for and not a weaker cousin of it.  ⚠ The eigenvalue is `-1`, not `1`: a
+    witness at `λ = 1` would be satisfied by the identity and would not exercise the phase at
+    all. -/
+theorem specTriple_of_phase_eigen_is_satisfiable
+    (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (hd : 0 < dim) :
+    uc_eval (BaseUCom.Z 0 : BaseUCom dim)
+        * Ket.toVec de fuel c dim (.w (.ketConst true (.one .q (.lit 0))))
+      = (-1 : ℂ) • Ket.toVec de fuel c dim (.w (.ketConst true (.one .q (.lit 0)))) := by
+  have hw : Band.wires de fuel c (Band.one Space.q (SExpr.lit 0)) = [0] := by
+    simp [Band.wires, toN, toI, SExpr.evalF]
+  have hb : basisOf de fuel c (Writer.ketConst true (Band.one Space.q (SExpr.lit 0)))
+      (fun _ => false) = setAt (fun _ => false) 0 true := by
+    simp [basisOf, hw]
+  rw [toVec_of_isBasis _ _ _ _ _ rfl, hb, f_to_vec_Z_uc_eval dim 0 hd]
+  simp [setAt]
+
+
 end FormalRV.QParamSpec.CorpusRail
