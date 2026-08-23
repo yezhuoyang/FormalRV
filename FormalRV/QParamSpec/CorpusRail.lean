@@ -254,25 +254,35 @@ naive form (invariant on the cell alone) does not, because the accumulator is no
 after the first trip.
 
 ★ `elab_forRange_peel` (`FormalRV/QParam/Elab.lean:413`) is the ELABORATION-side counterpart —
-one more trip appends one more cell.  The two together are what a "for all widths" row needs. -/
+one more trip appends one more cell.  The two together are what a "for all widths" row needs.
 
-/-- ★★★★★★ **THE LOOP RULE.**  If every cell RELABELS a basis assignment, the whole loop relabels
-    by the corresponding FOLD.  The invariant travels with the ACCUMULATOR, which is what makes the
-    induction go through: at each step the circuit built so far carries `f0` to the current `f`. -/
-theorem c_eval_foldl_basis {dim : Nat} (cell : Nat → BaseCom dim) (act : Nat → BasisFn → BasisFn)
-    (hcell : ∀ k f, c_eval (cell k) (pureOf dim f) = pureOf dim (act k f)) :
-    ∀ (L : List Nat) (C0 : BaseCom dim) (f0 f : BasisFn),
-      c_eval C0 (pureOf dim f0) = pureOf dim f →
-      c_eval (L.foldl (fun acc k => Com.useq acc (cell k)) C0) (pureOf dim f0)
-        = pureOf dim (L.foldl (fun g k => act k g) f) := by
+⚠⚠ **THE CELL HYPOTHESIS IS BOUNDED, AND THAT IS NOT A CONVENIENCE.**  A parametric cell's WIRES
+grow with the trip index — `finalCxCascade`'s trip `k` drives `CX(3*k, 3*k+1)` — so
+`c_eval_cx_basis`'s `t < dim` is available only for the trips the loop actually makes.  Stated at
+`∀ k` this rule would be unusable by every row it was written for: no `dim` bounds a cell at an
+arbitrary `k`, and `c_eval` of an out-of-range `embedU` is not a relabelling.  The membership form
+costs one `List.mem_range.mp` at the use site and nothing else. -/
+
+/-- ★★★★★★ **THE LOOP RULE.**  If every cell the loop RUNS relabels a basis assignment, the whole
+    loop relabels by the corresponding FOLD.  The invariant travels with the ACCUMULATOR, which is
+    what makes the induction go through: at each step the circuit built so far carries `f0` to the
+    current `f`. -/
+theorem c_eval_foldl_basis {dim : Nat} (cell : Nat → BaseCom dim) (act : Nat → BasisFn → BasisFn) :
+    ∀ (L : List Nat),
+      (∀ k ∈ L, ∀ f, c_eval (cell k) (pureOf dim f) = pureOf dim (act k f)) →
+      ∀ (C0 : BaseCom dim) (f0 f : BasisFn),
+        c_eval C0 (pureOf dim f0) = pureOf dim f →
+        c_eval (L.foldl (fun acc k => Com.useq acc (cell k)) C0) (pureOf dim f0)
+          = pureOf dim (L.foldl (fun g k => act k g) f) := by
   intro L
   induction L with
-  | nil => intro C0 f0 f h; exact h
+  | nil => intro _ C0 f0 f h; exact h
   | cons k ks ih =>
-      intro C0 f0 f h
-      refine ih (Com.useq C0 (cell k)) f0 (act k f) ?_
+      intro hcell C0 f0 f h
+      refine ih (fun j hj => hcell j (List.mem_cons_of_mem _ hj))
+        (Com.useq C0 (cell k)) f0 (act k f) ?_
       show c_eval (cell k) (c_eval C0 (pureOf dim f0)) = _
-      rw [h, hcell k f]
+      rw [h, hcell k (by simp) f]
 
 /-- the identity accumulator every loop starts from — `cskip` IS `fun ρ => ρ`. -/
 theorem c_eval_cskip_pure {dim : Nat} (f : BasisFn) :
@@ -280,11 +290,23 @@ theorem c_eval_cskip_pure {dim : Nat} (f : BasisFn) :
 
 /-- ★ the loop rule, specialised to the shape a lowered `for` actually has: a fold from `cskip`. -/
 theorem c_eval_loop_basis {dim : Nat} (cell : Nat → BaseCom dim) (act : Nat → BasisFn → BasisFn)
-    (hcell : ∀ k f, c_eval (cell k) (pureOf dim f) = pureOf dim (act k f))
-    (L : List Nat) (f : BasisFn) :
+    (L : List Nat)
+    (hcell : ∀ k ∈ L, ∀ f, c_eval (cell k) (pureOf dim f) = pureOf dim (act k f))
+    (f : BasisFn) :
     c_eval (L.foldl (fun acc k => Com.useq acc (cell k)) Com.cskip) (pureOf dim f)
       = pureOf dim (L.foldl (fun g k => act k g) f) :=
-  c_eval_foldl_basis cell act hcell L Com.cskip f f rfl
+  c_eval_foldl_basis cell act L hcell Com.cskip f f rfl
+
+/-- ⚠⚠ **ANTI-VACUITY FOR THE BOUND.**  The bounded hypothesis would be pointless if it were only
+    ever met at `∀ k` anyway.  This witness has a cell whose WIRE IS THE TRIP INDEX, so `k < dim`
+    is exactly what membership supplies and the `∀ k` form could not have been used. -/
+theorem c_eval_loop_basis_bound_is_satisfiable (dim : Nat) (h2 : 2 ≤ dim) (f : BasisFn) :
+    c_eval ((List.range 2).foldl
+              (fun acc k => Com.useq acc (Com.embedU (BaseUCom.X k))) (Com.cskip : BaseCom dim))
+            (pureOf dim f)
+      = pureOf dim ((List.range 2).foldl (fun g k => update g k (!g k)) f) :=
+  c_eval_loop_basis _ _ (List.range 2)
+    (fun k hk g => c_eval_x_basis dim k (by have := List.mem_range.mp hk; omega) g) f
 
 /-! ## §6 READING A VALUE OUT OF A BAND WRITE
 
@@ -671,13 +693,17 @@ theorem toBaseCom_unrollAsc (aenv : ArrEnv) (dim : Nat) (env : VarEnv) (off : Na
 theorem c_eval_forRange_basis {dim : Nat} (aenv : ArrEnv) (env : VarEnv) (off : Nat)
     (g : Nat → Circ) (cell : Nat → BaseCom dim) (act : Nat → BasisFn → BasisFn)
     (hg : ∀ k, (g k).toBaseCom aenv dim env off = some (cell k))
-    (hcell : ∀ k f, c_eval (cell k) (pureOf dim f) = pureOf dim (act k f))
-    (n : Nat) (f : BasisFn) (C : BaseCom dim)
+    (n : Nat)
+    -- ⚠ BOUNDED — see §5: the cell at trip `k` may address wires that only `k < n` keeps inside
+    -- `dim`.  The LOWERING (`hg`) is unbounded because it needs no bound; the ACTION is not.
+    (hcell : ∀ k, k < n → ∀ f, c_eval (cell k) (pureOf dim f) = pureOf dim (act k f))
+    (f : BasisFn) (C : BaseCom dim)
     (hC : (FormalRV.QParam.unrollAsc g n).toBaseCom aenv dim env off = some C) :
     c_eval C (pureOf dim f) = pureOf dim ((List.range n).foldl (fun h k => act k h) f) := by
   rw [toBaseCom_unrollAsc aenv dim env off g cell hg n] at hC
   cases hC
-  exact c_eval_loop_basis cell act hcell (List.range n) f
+  exact c_eval_loop_basis cell act (List.range n)
+    (fun k hk => hcell k (List.mem_range.mp hk)) f
 
 /-- ⚠⚠ ANTI-VACUITY for §10, part 1: `hg` is INHABITED — a real cell really does lower. -/
 theorem toBaseCom_unrollAsc_is_satisfiable (aenv : ArrEnv) (dim : Nat) (env : VarEnv) :
@@ -695,8 +721,8 @@ theorem c_eval_forRange_basis_is_satisfiable (aenv : ArrEnv) (dim : Nat) (env : 
     c_eval C (pureOf dim f)
       = pureOf dim ((List.range 2).foldl (fun h _ => update h 0 (!h 0)) f) :=
   c_eval_forRange_basis aenv env 0 _ (fun _ => Com.embedU (BaseUCom.X (0 + 0)))
-    (fun _ h => update h 0 (!h 0)) (fun _ => rfl)
-    (fun _ h => c_eval_x_basis dim 0 h0 h) 2 f C hC
+    (fun _ h => update h 0 (!h 0)) (fun _ => rfl) 2
+    (fun _ _ h => c_eval_x_basis dim 0 h0 h) f C hC
 
 
 /-! ## §11 PHASE and Σ — the two arms `specTriple`'s state-equality branch needs -/

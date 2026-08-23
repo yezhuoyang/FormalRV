@@ -1149,5 +1149,308 @@ theorem gidneyLast_meets_its_spec (F : Nat) (c : Ctx) (dim J : Nat)
   cases hC
   simpa using gidneyLast_correct F c dim (J+1) hIc (by omega) hdim
 
+
+/-! ## §9 ★★★★★★ `finalCxCascade` — THE FIRST `for` ROW **AND** THE FIRST RECURSIVE `define`
+
+Two firsts land together here, because the corpus pairs them: a `for` in the PROGRAM column is
+specified by a RECURSIVE `define` in the SPEC column, and neither half was reachable before.
+
+★ THE PROGRAM HALF is `for 0 ≤ i < n: CX(3*i, 3*i+1)` — `elab_forRange` is a `rfl`, so the
+elaboration IS `unrollAsc`, and `CorpusRail` §10 turns that into a `Com` fold at a SYMBOLIC trip
+count.  Nothing is unrolled at a numeral.
+
+★ THE SPEC HALF is `vCas`, written in the file as TWO source lines:
+
+```
+define vCas(0, x)   = x
+define vCas(m+1, x) = cxV(3*m, 3*m+1, vCas(m, x))
+```
+
+⚠⚠ **THEY PARSE TO ONE ENTRY, NOT TWO.**  `QParamParser.collectDefines` folds a recursive pair into
+a single body whose BASE CASE IS THE `iteCmp` GUARD, substituting `m := m-1` through the step body:
+`vCas(m,x) = if m = 0 then x else cxV(3*(m-1), 3*(m-1)+1, vCas(m-1, x))`.  A row that expected two
+entries would be proving a claim about whichever line won the name lookup.  `vCas_lookup` pins the
+FOLDED body, so the assumption is checked and not made.
+
+⚠ **THE FOLD DIRECTIONS AGREE — CHECKED, NOT ASSUMED.**  `(List.range n).foldl` applies `k = 0`
+FIRST; `vCasNat (m+1)` applies `cxNat (3*m) (3*m+1)` OUTERMOST, i.e. LAST, at `k = m = n-1`.  Same
+order.  (Had they disagreed the row would need `List.reverse`, and `inverse-folds-peel-opposite-ends`
+is the memory of that going wrong elsewhere.)
+
+⚠ **THE BAND IS `q[0, 3*n-1)`, WHICH IS MONUS.**  `valN_sub` cannot be applied without `1 ≤ 3*n`,
+so the block's `requires 1 ≤ n` is load-bearing here exactly as it is in `gidneyInterior`. -/
+
+/-- the Nat reading of the file's `vCas` — pinned to the parse by `ma_vCas_value`. -/
+def vCasNat : Nat → Nat → Nat
+  | 0,   x => x
+  | m+1, x => cxNat (3*m) (3*m+1) (vCasNat m x)
+
+/-- the file's `vCas` body AFTER the recursive-pair fold.  ⚠ `Lean`'s structure-instance column
+    rule breaks a multi-line `_lookup` pin, so the body is named first (as `vIntBody` is). -/
+abbrev vCasBody : SExpr :=
+  SExpr.iteCmp CmpOp.eq (.var "m") (.lit 0) (.var "x")
+    (SExpr.app "cxV"
+      [SExpr.mul (.lit 3) (SExpr.sub (.var "m") (.lit 1)),
+       SExpr.add (SExpr.mul (.lit 3) (SExpr.sub (.var "m") (.lit 1))) (.lit 1),
+       SExpr.app "vCas" [SExpr.sub (.var "m") (.lit 1), .var "x"]])
+
+theorem vCas_lookup : maDefs.find? (fun p => p.1 == "vCas")
+    = some ("vCas", { params := ["m","x"], body := vCasBody }) := rfl
+
+theorem ma_vCas_unfold (F : Nat) (c : Ctx) (M X : SExpr) :
+    SExpr.evalF maDefs (F+1) c (SExpr.app "vCas" [M, X])
+      = SExpr.evalF maDefs F
+          { c with vars := [("m", SExpr.evalF maDefs F c M),
+                            ("x", SExpr.evalF maDefs F c X)] ++ c.vars }
+          vCasBody := by
+  conv_lhs => rw [SExpr.evalF]
+  rw [vCas_lookup]
+  rfl
+
+/-- ★★★★★★ **A RECURSIVE `define`, AS A VALUE — AND THE FUEL CLOSES EXACTLY.**
+
+⚠⚠ `recursive-defines-are-fuel-bounded`: a `∀ m` claim about a recursive `define` is FALSE past its
+fuel, so the fuel is part of the statement.  Entering `vCas` costs 1 and its `cxV` costs 4, giving
+`fuel 0 = 1` and `fuel m = fuel (m-1) + 2`; `2*m+5` is the smallest bound that carries, with no
+slack anywhere:
+
+| step                          | fuel      |
+|-------------------------------|-----------|
+| the call                      | `2*m+5`   |
+| the folded body (`iteCmp`)    | `2*m+4`   |
+| `ma_cxV_value` at `F' = 2*m`  | `2*m+4`   |
+| its arguments                 | `2*m+3`   |
+| …and `2*m+3 = 2*(m-1)+5`      | **the induction hypothesis, on the nose** |
+
+★ THE LEADING `F` IS SLACK, DELIBERATELY.  Extra fuel changes nothing — every arm above is stated
+at an arbitrary base — and without it this could only ever be cited at the TOP of an expression.
+`vAll` nests `vCas` four levels down (`vMFirst(vRevSeg(…, vMLast(…, vCas(…))))`), so the composable
+form is the one that admits whatever fuel arrives.
+
+★ THE CONTEXT IS GENERALISED TOO, and that is not cosmetic: the recursive call happens in the
+callee's context `c'` (which binds `m` and `x`), not in the caller's `c`. -/
+theorem ma_vCas_value (x : Nat) :
+    ∀ (m F : Nat) (c : Ctx) (Me Xe : SExpr),
+      (∀ f, SExpr.evalF maDefs f c Me = (m : ℂ)) →
+      (∀ f, SExpr.evalF maDefs f c Xe = (x : ℂ)) →
+      SExpr.evalF maDefs (F + (2*m+5)) c (SExpr.app "vCas" [Me, Xe])
+        = ((vCasNat m x : Nat) : ℂ) := by
+  intro m
+  induction m with
+  | zero =>
+      intro F c Me Xe hM hX
+      have hf : F + (2*0+5) = (F+4) + 1 := by omega
+      rw [hf, ma_vCas_unfold (F+4) c Me Xe, hM (F+4), hX (F+4)]
+      set c' : Ctx := { c with vars := [("m", ((0:Nat):ℂ)), ("x", ((x:Nat):ℂ))] ++ c.vars } with hc'
+      refine valN_iteCmp_eq maDefs (F+4) c' _ _ _ _ 0 0 (vCasNat 0 x)
+        (valN_var _ _ _ _ _ rfl) (valN_lit _ _ _ _) ?_ ?_
+      · intro _; exact valN_var _ _ _ _ _ rfl
+      · intro hne; exact absurd rfl hne
+  | succ M ih =>
+      intro F c Me Xe hM hX
+      have hf : F + (2*(M+1)+5) = (F + (2*M+6)) + 1 := by omega
+      rw [hf, ma_vCas_unfold (F + (2*M+6)) c Me Xe, hM (F + (2*M+6)), hX (F + (2*M+6))]
+      set c' : Ctx := { c with vars := [("m", ((M+1:Nat):ℂ)), ("x", ((x:Nat):ℂ))] ++ c.vars }
+        with hc'
+      have hvm : ∀ f, SExpr.evalF maDefs f c' (SExpr.var "m") = ((M+1:Nat):ℂ) :=
+        fun f => valN_var _ _ _ _ _ rfl
+      have hvx : ∀ f, SExpr.evalF maDefs f c' (SExpr.var "x") = ((x:Nat):ℂ) :=
+        fun f => valN_var _ _ _ _ _ rfl
+      -- ⚠ `m-1` is MONUS, and `valN_sub` needs `1 ≤ m` — which the `else` arm of the guard is.
+      have hpred : ∀ f, SExpr.evalF maDefs f c' (SExpr.sub (.var "m") (.lit 1)) = ((M:Nat):ℂ) := by
+        intro f
+        have h := valN_sub maDefs f c' (.var "m") (.lit 1) (M+1) 1 (hvm f)
+          (valN_lit _ _ _ _) (by omega)
+        simpa using h
+      have hu : ∀ f, SExpr.evalF maDefs f c'
+          (SExpr.mul (.lit 3) (SExpr.sub (.var "m") (.lit 1))) = ((3*M:Nat):ℂ) :=
+        fun f => valN_mul _ _ _ _ _ 3 M (valN_lit _ _ _ _) (hpred f)
+      have hw : ∀ f, SExpr.evalF maDefs f c'
+          (SExpr.add (SExpr.mul (.lit 3) (SExpr.sub (.var "m") (.lit 1))) (.lit 1))
+          = ((3*M+1:Nat):ℂ) :=
+        fun f => valN_add _ _ _ _ _ (3*M) 1 (hu f) (valN_lit _ _ _ _)
+      -- ★ THE RECURSIVE CALL, at the ARGUMENT fuel of the enclosing `cxV` — and it is exactly the
+      --   induction hypothesis's, which is what "no slack" means.
+      have hrec : SExpr.evalF maDefs ((F + (2*M+2)) + 3) c'
+          (SExpr.app "vCas" [SExpr.sub (.var "m") (.lit 1), .var "x"])
+          = ((vCasNat M x : Nat) : ℂ) := by
+        have e : (F + (2*M+2)) + 3 = F + (2*M+5) := by omega
+        rw [e]
+        exact ih F c' _ _ hpred hvx
+      have hstep : SExpr.evalF maDefs (F + (2*M+6)) c'
+          (SExpr.app "cxV"
+            [SExpr.mul (.lit 3) (SExpr.sub (.var "m") (.lit 1)),
+             SExpr.add (SExpr.mul (.lit 3) (SExpr.sub (.var "m") (.lit 1))) (.lit 1),
+             SExpr.app "vCas" [SExpr.sub (.var "m") (.lit 1), .var "x"]])
+          = ((cxNat (3*M) (3*M+1) (vCasNat M x) : Nat) : ℂ) := by
+        have e : F + (2*M+6) = (F + (2*M+2)) + 4 := by omega
+        rw [e]
+        exact ma_cxV_value (F + (2*M+2)) c' _ _ _ (3*M) (3*M+1) (vCasNat M x)
+          (hu _) (hw _) hrec
+      refine valN_iteCmp_eq maDefs (F + (2*M+6)) c' _ _ _ _ (M+1) 0 (vCasNat (M+1) x)
+        (hvm _) (valN_lit _ _ _ _) ?_ ?_
+      · intro hc0; exact absurd hc0 (by omega)
+      · intro _; exact hstep
+
+/-- ⚠⚠ **THE ANTI-VACUITY WITNESS.**  `ma_vCas_value` has two `∀ fuel` hypotheses and a fuel bound;
+    a bound that were never met would make it green and useless.  This one COMPUTES: two trips of
+    the cascade carry `3` to `1` (`cxV(0,1,·)` clears bit 1's XOR, `cxV(3,4,·)` is inert), at the
+    stated fuel and against the FILE's `maDefs`. -/
+theorem ma_vCas_value_is_satisfiable (c : Ctx) :
+    SExpr.evalF maDefs 9 c (SExpr.app "vCas" [SExpr.lit 2, SExpr.lit 3]) = ((1 : Nat) : ℂ) := by
+  have h := ma_vCas_value 3 2 0 c (SExpr.lit 2) (SExpr.lit 3)
+    (fun _ => valN_lit _ _ _ _) (fun _ => valN_lit _ _ _ _)
+  have e : vCasNat 2 3 = 1 := by decide
+  rw [e] at h
+  exact h
+
+/-! ### the pins -/
+
+theorem finalCxCascade_binders : maFinalCxCascadeReq.binders
+    = [("x", some (SExpr.pow (.lit 2) (SExpr.sub (SExpr.mul (.lit 3) (.var "n")) (.lit 1))))] := rfl
+
+theorem finalCxCascade_assumes : maFinalCxCascadeReq.assumes
+    = some { ket := .w (.ketE (.var "x")
+        (.range .q (.lit 0) (SExpr.sub (SExpr.mul (.lit 3) (.var "n")) (.lit 1)))) } := rfl
+
+theorem finalCxCascade_ensures : maFinalCxCascadeReq.ensures
+    = some { ket := .w (.ketE (.app "vCas" [.var "n", .var "x"])
+        (.range .q (.lit 0) (SExpr.sub (SExpr.mul (.lit 3) (.var "n")) (.lit 1)))) } := rfl
+
+/-- ★★★★★ **THE LOWERING OF A `for`, AT A SYMBOLIC TRIP COUNT.**  `elab_forRange` is a `rfl`, so
+    the `show` below is the whole elaboration; §10's `toBaseCom_unrollAsc` does the rest.
+    ⚠ The binder is bound to `lo + k`, so the cell's wires arrive as `3*(0+k)` — the `Nat.zero_add`
+    is not cosmetic, it is the only step that is not `rfl`. -/
+theorem finalCxCascade_lower (dim off N : Nat) :
+    (FormalRV.QParam.elabAt maGadgets [] 8 [("n", N)]
+        (Circ.call "finalCxCascade" [GExpr.var "n"] MapExpr.idM)).toBaseCom [] dim [("n", N)] off
+      = some ((List.range N).foldl
+          (fun acc k => Com.useq acc (Com.embedU (BaseUCom.CNOT (off+3*k) (off+(3*k+1)))))
+          Com.cskip) := by
+  show (FormalRV.QParam.unrollAsc
+          (fun k => Circ.CX (GExpr.lit (3*(0+k))) (GExpr.lit (3*(0+k)+1))) N).toBaseCom
+        [] dim [("n", N)] off = _
+  refine toBaseCom_unrollAsc [] dim [("n", N)] off _ _ ?_ N
+  intro k
+  show some (Com.embedU (BaseUCom.CNOT (off+3*(0+k)) (off+(3*(0+k)+1)))) = _
+  rw [Nat.zero_add]
+
+/-! ### the loop's BASIS fold IS `vCasNat` -/
+
+/-- ★★★★★ the arithmetic half of the row: `m` trips of the cell carry the band write of `x` to the
+    band write of `vCasNat m x`.
+    ⚠ `m ≤ N` is load-bearing.  Trip `k` writes wire `3*k+1`, which is inside `q[0, 3*N-1)` exactly
+    while `k < N`; past that the cell would write OUTSIDE the band and the two sides would differ
+    on a wire the band pins to `false`. -/
+theorem vCas_fold_eq (N jx : Nat) :
+    ∀ m, m ≤ N →
+      (List.range m).foldl
+          (fun g k => update g (3*k+1) (xor (g (3*k+1)) (g (3*k))))
+          (writeBits (List.range (3*N-1)) jx (fun _ => false))
+        = writeBits (List.range (3*N-1)) (vCasNat m jx) (fun _ => false) := by
+  intro m
+  induction m with
+  | zero => intro _; simp only [List.range_zero, List.foldl_nil, vCasNat]
+  | succ M ih =>
+      intro hM1
+      rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil, ih (by omega)]
+      funext k
+      have b1 : 3*M+1 < 3*N-1 := by omega
+      have b2 : 3*M < 3*N-1 := by omega
+      by_cases hk : k = 3*M+1
+      · subst hk
+        simp [update, writeBits_range, b1, b2, vCasNat, testBit_cxNat]
+      · have hk' : ¬ (3*M+1 = k) := by omega
+        by_cases hlt : k < 3*N-1
+        · simp [update, writeBits_range, hk, hk', hlt, vCasNat, testBit_cxNat]
+        · simp [update, writeBits_range, hk, hlt, vCasNat]
+
+/-! ### THE ROW -/
+
+set_option maxHeartbeats 4000000 in
+theorem finalCxCascade_correct (F : Nat) (c : Ctx) (dim N : Nat)
+    (hNc : c.lookupVar "n" = (N : ℂ)) (hN1 : 1 ≤ N) (hdim : 3*N-1 ≤ dim) :
+    specTriple maFinalCxCascadeReq maDefs (F + (2*N+5)) c dim
+      ((List.range N).foldl
+        (fun acc k => Com.useq acc (Com.embedU (BaseUCom.CNOT (3*k) (3*k+1)))) Com.cskip) := by
+  refine specTriple_of_basis_relabel maFinalCxCascadeReq maDefs (F + (2*N+5)) c dim _ _ _
+    (fun c' => writeBits (List.range (3*N-1))
+        (toN (SExpr.evalF maDefs (F + (2*N+5)) c'
+                (SExpr.app "vCas" [SExpr.var "n", SExpr.var "x"])))
+        (fun _ => false))
+    finalCxCascade_assumes finalCxCascade_ensures rfl rfl ?_
+  rw [finalCxCascade_binders]
+  intro jx _hjx
+  set cc := c.withVar "x" ((jx : Nat) : ℂ) with hcc
+  -- `n` is a GADGET PARAMETER, not a spec binder: it survives the `withVar "x"` untouched.
+  have hln : cc.lookupVar "n" = (N : ℂ) := by
+    rw [hcc]; simpa [Ctx.withVar, Ctx.lookupVar] using hNc
+  have hlx : cc.lookupVar "x" = ((jx : Nat) : ℂ) := by rw [hcc]; rfl
+  have hvn : ∀ f, SExpr.evalF maDefs f cc (SExpr.var "n") = ((N : Nat) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ hln
+  have hvx : ∀ f, SExpr.evalF maDefs f cc (SExpr.var "x") = ((jx : Nat) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ hlx
+  -- ⚠ the band width is MONUS; this is where `requires 1 ≤ n` is spent.
+  have hWd : ∀ f, SExpr.evalF maDefs f cc
+      (SExpr.sub (SExpr.mul (.lit 3) (.var "n")) (.lit 1)) = ((3*N-1 : Nat) : ℂ) :=
+    fun f => valN_sub _ _ _ _ _ (3*N) 1
+      (valN_mul _ _ _ _ _ 3 N (valN_lit _ _ _ _) (hvn f)) (valN_lit _ _ _ _) (by omega)
+  have hvalue := ma_vCas_value jx N F cc (SExpr.var "n") (SExpr.var "x") hvn hvx
+  have hV : toN (SExpr.evalF maDefs (F + (2*N+5)) cc
+      (SExpr.app "vCas" [SExpr.var "n", SExpr.var "x"])) = vCasNat N jx := valN_toN hvalue
+  refine ⟨?_, ?_⟩
+  · -- the ensures CELLS agree with `act` — by MEMBERSHIP, the band has no finite case list
+    intro p hp
+    obtain ⟨hlt, hval⟩ := writerCells_range_mem maDefs (F + (2*N+5)) cc _ _ (3*N-1)
+      (vCasNat N jx) (hWd _) hvalue p hp
+    refine ⟨by omega, ?_⟩
+    simp only [hV, writeBits_range, if_pos hlt]
+    exact hval.symm
+  · -- the CHANNEL relabels — one lowering fact and one CELL action, trip count symbolic
+    have hin : basisOf maDefs (F + (2*N+5)) cc
+        (Writer.ketE (SExpr.var "x")
+          (Band.range Space.q (SExpr.lit 0) (SExpr.sub (SExpr.mul (.lit 3) (.var "n")) (.lit 1))))
+        (fun _ => false) = writeBits (List.range (3*N-1)) jx (fun _ => false) := by
+      simp only [basisOf, wires_range_zero maDefs (F + (2*N+5)) cc _ (3*N-1) (hWd _),
+                 valN_toN (hvx _)]
+    rw [hin]
+    simp only [hV]
+    -- ⚠ the cell's wires GROW with `k`, so `c_eval_cx_basis`'s `< dim` is available only under
+    --   `k ∈ List.range N` — which is exactly why §5's hypothesis is bounded.
+    have hloop := c_eval_loop_basis (dim := dim)
+      (fun k => Com.embedU (BaseUCom.CNOT (3*k) (3*k+1)))
+      (fun k g => update g (3*k+1) (xor (g (3*k+1)) (g (3*k))))
+      (List.range N)
+      (fun k hk g => c_eval_cx_basis dim (3*k) (3*k+1)
+        (by have := List.mem_range.mp hk; omega)
+        (by have := List.mem_range.mp hk; omega) (by omega) g)
+      (writeBits (List.range (3*N-1)) jx (fun _ => false))
+    exact hloop.trans (congrArg (pureOf dim) (vCas_fold_eq N jx N (le_refl N)))
+
+/-- ★★★★★★ **THE TWO HALVES MEET**, over a `for` at a symbolic trip count. -/
+theorem finalCxCascade_meets_its_spec (F : Nat) (c : Ctx) (dim N : Nat)
+    (hNc : c.lookupVar "n" = (N : ℂ)) (hN1 : 1 ≤ N) (hdim : 3*N-1 ≤ dim)
+    (C : BaseCom dim)
+    (hC : (FormalRV.QParam.elabAt maGadgets [] 8 [("n", N)]
+            (Circ.call "finalCxCascade" [GExpr.var "n"] MapExpr.idM)).toBaseCom
+              [] dim [("n", N)] 0 = some C) :
+    specTriple maFinalCxCascadeReq maDefs (F + (2*N+5)) c dim C := by
+  rw [finalCxCascade_lower] at hC
+  cases hC
+  simpa using finalCxCascade_correct F c dim N hNc hN1 hdim
+
+/-- ⚠⚠ **THE ANTI-VACUITY WITNESS FOR THE ROW.**  `1 ≤ n`, `3*n-1 ≤ dim` and `hC` could in
+    principle be jointly unsatisfiable, and the row would still be green
+    (`unsatisfiable-hypothesis-passes-every-gate`).  Here they are all discharged at once, and `hC`
+    is supplied by THE CORPUS'S OWN LOWERING rather than assumed — so there is no circuit
+    hypothesis left at all. -/
+theorem finalCxCascade_row_is_satisfiable (F : Nat) (c : Ctx)
+    (hc : c.lookupVar "n" = ((2 : Nat) : ℂ)) :
+    specTriple maFinalCxCascadeReq maDefs (F + (2*2+5)) c 5
+      ((List.range 2).foldl
+        (fun acc k => Com.useq acc (Com.embedU (BaseUCom.CNOT (0+3*k) (0+(3*k+1)))))
+        Com.cskip) :=
+  finalCxCascade_meets_its_spec F c 5 2 hc (by omega) (by omega) _ (finalCxCascade_lower 5 0 2)
+
 end FormalRV.QParamSpec.CorpusMeasAdder
 
