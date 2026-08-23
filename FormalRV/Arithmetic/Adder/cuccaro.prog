@@ -304,3 +304,26 @@ gadget ccCtrlModAddConst[q: max(base + 2*bits + 1, max(ctl + 1, flag + 1))](bits
     ccCondSub(bits, base, N, flag) @ id()
     ccCtrlCompareConst(bits, base, cst, ctl, flag) @ id()
     CX(ctl, flag)
+
+gadget ccBoundedReduce[q: max(base + 2*bits + 1, flag + 1)](bits, base, M, flag):
+  ccCompareConst(bits, base, M, flag) @ id()
+  ccCondSub(bits, base, M, flag) @ id()
+  ccCompareConst(bits, base, M, flag) @ id()
+
+gadget ccModAddSkeleton[q: max(base + 2*bits + 1, flag + 1)](bits, base, N, cst, flag):
+  ccAddConst(bits, base, cst) @ id()
+  ccCompareConst(bits, base, N, flag) @ id()
+
+gadget ccModAddDirty[q: max(base + 2*bits + 1, flag + 1)](bits, base, N, cst, flag):
+  ccAddConst(bits, base, cst) @ id()
+  ccCompareConst(bits, base, N, flag) @ id()
+  ccCondSub(bits, base, N, flag) @ id()
+
+gadget ccModAddClean[q: max(base + 2*bits + 1, flag + 1)](bits, base, N, cst, flag):
+  ccModAddDirty(bits, base, N, cst, flag) @ id()
+  ccCompareConst(bits, base, cst, flag) @ id()
+  X(flag)
+
+gadget ccModAddCleanGate[q: 2*bits + 3](bits, N, cst):
+  if not cst = 0:
+    ccModAddClean(bits, 2, N, cst, 1) @ id()

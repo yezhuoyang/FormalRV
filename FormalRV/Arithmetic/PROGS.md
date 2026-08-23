@@ -179,6 +179,23 @@ that `requires` and the accumulator does not return to 0 — the claim becomes f
 
 ---
 
+## ★★ A PROVED OBSTRUCTION — `ccBoundedReduce` CANNOT RETURN ITS FLAG CLEAN
+
+`cuccaroBoundedReduceGate` (`Cuccaro/CuccaroBoundedReduce.lean:82`) is `compare(M) ; condSub(M) ;
+compare(M)`, and a naive transcription would give it `… ⊗ |0⟩_q[flag]` — flag borrowed and returned.
+**That would be FALSE, and the legacy layer proves it.**
+
+* `cuccaroBoundedReduceGate_flag_value` (`:240`) — after the whole gate the flag reads
+  `decide (M ≤ acc)`, **not** its input `false`.  The rerun comparator sees the ALREADY-REDUCED
+  target `acc % M < M`, so it XORs `decide (M ≤ acc % M) = false` in and leaves the flag unchanged.
+* `boundedReduce_flag_not_recoverable` (`:225`) — and it can never be cleaned by any gate reading
+  only the reduced register: `acc = 0` and `acc = M` both reduce to `0` yet carry DIFFERENT borrow
+  flags (`decide (M ≤ 0) = false` vs `decide (M ≤ M) = true`).  The information is gone.
+
+★ This is the exact-budget modular-reduction blocker, made precise — and it is why
+`ModReduceContract` is not dischargeable by this gate alone.  A spec language that let you write
+`|0⟩_q[flag]` here without complaint would have hidden it.
+
 ## WHICH BLOCKS HAVE NO `spec`, AND WHY
 
 ⚠⚠ **A CORRECTION, LEFT VISIBLE BECAUSE THE MISTAKE IS INSTRUCTIVE.**  This section previously
@@ -233,6 +250,7 @@ this tree. **178** are `PORT` — they owe a gadget and a spec. Roughly **33** a
 |---|---:|---:|---|
 | `Windowed/` | 46 | 0 | — ⚠ **31 of 48 take the `Adder` record**; monomorphise-or-refuse (PLAN §1). Last, not first. |
 | `ModularAdder/` | 28 | ~10 | `ModularAdder/gidney_modadd.prog` |
+| `Cuccaro/` (2nd pass) | 10 | 5 more | the SQIR mod-add family, added to `Adder/cuccaro.prog` |
 | `RippleCarryAdder/` | 20 | ~14 | via `Adder/gidney.prog` (the *faithful* family) |
 | `ModMult/` | 15 | ~5 | `ModMult/modmult.prog` |
 | `PowerProductLookup/` | 12 | 0 | — needs `SExpr.idx` (hole H5) |
