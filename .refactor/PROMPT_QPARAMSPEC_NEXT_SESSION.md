@@ -41,36 +41,31 @@ somebody is editing breaks their next save. Move them the same way once that wor
 
 ---
 
-## 1. STATE: 36 / 63 BLOCKS PROVED — 34/34 basis, 2/29 phase
+## 1. STATE: 37 / 63 BLOCKS PROVED — 34/34 basis, 3/29 phase
 
 ```
 file             blocks  basis proved  phase  ph.pr
-01_primer.prog       12      4      4      8      2
+01_primer.prog       12      4      4      8      3
 10_DJ.prog            1      0      0      1      0
 20_Grover.prog        8      2      2      6      0
 30_MeasAdder.prog    13      6      6      7      0
 40_Lookup.prog        3      0      0      3      0
 50_Shor.prog         26     22     22      4      0
-TOTAL                63     34     34     29      2
+TOTAL                63     34     34     29      3
 
   basis rows    : 34 of 34 proved, 0 OPEN
-  phase/sum/meas: 2 of 29 proved, 27 OPEN
-  CORPUS TOTAL  : 36 of 63 blocks proved
+  phase/sum/meas: 3 of 29 proved, 26 OPEN
+  CORPUS TOTAL  : 37 of 63 blocks proved
 ```
 
-★ The two closed phase rows are `kickbackCX` and `djOracle` — **both of the blocks whose survey
-signature is `NONBASIS-KET` with no `NONBASIS-GATE`**. Every remaining phase block also has a
-non-basis GATE in its body (`H`, `Rz`, `CZ`, `measure`, …), so the next one is a step up in kind,
-not merely in size.
+The three closed phase rows are `kickbackCX`, `djOracle` and `nparH`.
 
-⚠ **THE SURVEY GAINED A `phase` COLUMN ON 2026-08-23 AND YOU MUST QUOTE THAT.** Before it, the
-summary called every non-basis row "blocked on the PHASE/SUM/MEASUREMENT layer" — which stopped
-being true the moment §14 landed, and the survey went on reporting a PROVED row as outstanding
-work. Same failure class as the `ALIAS` table's, in the other direction.
-
-**THE PHASE LAYER EXISTS** (`Corpus/Rail.lean` §14) and two rows are closed through it. The
-remaining 27 are not blocked on a missing rail in the way they were — read §4 for what each one
-still owes.
+⚠⚠ **THE SURVEY'S `proved()` COLLECTS `_correct` STEMS GLOBALLY, ACROSS FILES.** Two `.prog` files
+that declare the SAME block name therefore share a proof they do not have. This bit on
+2026-08-23: closing `01_primer`'s `nparH` made the total jump by TWO, because `50_Shor` declares
+`nparH` as well (and its block is not even the same parse — binder `v`, not `x`). The `ALIAS` table
+is the fix and now carries an entry for it. **If a number moves by more than the work you did,
+that is the bug, not a bonus.**
 
 ---
 
@@ -144,8 +139,16 @@ Two arms, and **picking the wrong one is the first mistake to avoid**:
 
 | driver | takes | use it when |
 |---|---|---|
-| `specTriple_of_phase_eigen`     | `Com.embedU U`         | the row is ONE gate (`kickbackCX`) |
-| `specTriple_of_phase_eigen_com` | any measurement-free `BaseCom` | **anything with a LOOP** |
+| `specTriple_of_conjugation`     | `∀ ρ, c_eval C ρ = M * ρ * Mᴴ` | **the general one — prefer it** |
+| `specTriple_of_state_map`       | `comUnitary C = some U`        | you have the extracted unitary |
+| `specTriple_of_phase_eigen_com` | any measurement-free `BaseCom` | a LOOP whose `ensures` is `.smul` |
+| `specTriple_of_phase_eigen`     | `Com.embedU U`                 | ONE gate (`kickbackCX`) |
+
+★ **`specTriple_of_conjugation` SUBSUMES ALL THREE BELOW IT.** The obligation is one equation
+between VECTORS — `M * toVec pre = toVec post` — and at `post = .smul e pre` that IS the
+eigenvector equation. The phase drivers are kept because they are what a phase row wants to cite,
+but they no longer carry their own proofs. Taking the CONJUGATION rather than `comUnitary` is what
+lets a row cite `Ex1.c_eval_hBandCom` with no extraction lemma in between.
 
 Every corpus loop lowers to a `foldl` of `useq` over `cskip`, so `djOracle`, `dj`, `mcz` and
 `groverOracle` all need the `_com` arm. It goes through `FormalRV.QParam.comUnitary` +
@@ -156,6 +159,18 @@ IS `DJ.minusAt`. ⚠ `DJParsed.lean:619` had this recorded as **OWED, NOT PROVED
 The shape mismatch that stalled the previous attempt: `simp` normalises `1 / ↑√2` to `(↑√2)⁻¹`
 while `minusAt` is written `↑√2 / 2`. `inv_sqrt2_C` is that form and the whole normalisation then
 closes in ONE `simp`. `cx_minus_eigen` is the workhorse built on it.
+
+**§14c: the CNOT CASCADE.** `cnotCascade_minusAt` collapses a whole `foldl`-of-`useq` loop to ONE
+eigenvalue and hands back the extracted unitary with it. `maskParity` mirrors `djF`'s recursion;
+`maskParity_congr` lets a row hand it the parsed band assignment.
+
+**§14d: the Σ ARM.** `toVec_uniform_band` — the parsed `Σ x < 2^n . (1/sqrt(2^n)) * |x⟩_q[b,b+n)`
+IS `FormalRV.QParam.Ex1.uniformBand`, whose `bandMat_on_zeros_norm` already proves `H^⊗n |0…0⟩` at
+abstract `dim`/`base`/`n`. ⚠ TWO TRAPS: `toVec_sum`'s `(j : ℂ)` coerces the LIST, not the element,
+so its RHS is a `List.flatMap (fun a => [↑a])` — use `map_flatMap_singleton`, and apply it with
+`simp`, not `rw` (the `do`-notation form is not syntactically a `flatMap`). And the band
+hypotheses must be stated under `c.withVar xv z` for arbitrary `z`, because `toVec_sum` re-reads
+the band expressions once per branch.
 
 ### 4.1 ⚠⚠ WHAT THE OBLIGATION DOES **NOT** CHECK
 
@@ -209,8 +224,14 @@ Run the survey for the live list. The remaining blocks fail `basis-reachable` be
 
 **Suggested order — REVISED, the driver is built.**
 
-1. ~~`djOracle`~~ — **CLOSED** (§4.2).
-2. **`10_DJ`'s `dj`** — the whole program, and the natural next one. Everything it needs at the oracle is then in hand, and
+1. ~~`djOracle`~~, ~~`nparH`~~ — **CLOSED**.
+2. **`50_Shor`'s `nparH`** — the SAME gadget at Shor's `DefEnv`, binder `v` not `x`. Cheapest row
+   in the tree: `nparH_correct`'s proof should transfer with the names changed, and it retires the
+   ALIAS entry added on 2026-08-23.
+3. **`10_DJ`'s `dj`** — the whole program. `FormalRV/QParamSpec/DJ.lean` proves the lane end to end
+   (9/9) and `dj_channel` is stated at abstract `dim`/`env`, so the corpus row is a TRANSPLANT.
+   ⚠ Its `ensures` is a bare WRITER, so it takes `satisfiesWriter`, NOT the state-equality arm —
+   it is not a §14 row despite the survey calling it phase-blocked. Everything it needs at the oracle is then in hand, and
    `FormalRV/QParamSpec/DJ.lean` already proves the lane end to end (9/9) — the corpus row is a
    TRANSPLANT of that, not a re-derivation. `djProg_lower_eq` (`DJ.lean:2460`) is the entry point.
 3. **`20_Grover`** — needs `mcz`, and ⚠ `mcz` has **no matrix semantics** yet (memory
@@ -283,6 +304,15 @@ Run the survey for the live list. The remaining blocks fail `basis-reachable` be
 * **`(-1)^v = ±1` matching `Nat.testBit v 0` is a fact about the BINDER, not an identity.** It
   needs `v < 2`. Carry the hypothesis explicitly (`neg_one_pow_eq_testBit`); a `decide` that
   happens to work at the sampled values is how this goes silently wrong.
+* **⚠⚠ `lean_verify` (the MCP tool) CAN REPORT A STALE `sorryAx`.** If the file held a `sorry`
+  earlier in the SAME session, the LSP's cached environment keeps it and every theorem in the file
+  reports `sorryAx` — while the individual lemmas it depends on all report clean, which is the
+  tell. Settle it against the built olean:
+  `lake env lean` a scratch file that imports the module and does `#print axioms`. Cost a real
+  scare on `nparH_correct`, which was clean all along.
+* **A trailing `grep -c "error:" log` MAKES A GREEN BUILD LOOK FAILED** — `grep -c` exits 1 on zero
+  matches, and that becomes the command's exit code. Same family as
+  `piping-lake-through-tail-masks-the-exit-code`: read `EXIT=` from the log, not the shell.
 * **`scripts/*.py` PRINTED strings must be ASCII.** The console here is cp1252: a `Σ`/`§` in a
   `print` raises `UnicodeEncodeError` *after* the table has printed, so the script looks like it
   ran and exits 1. Comments may use any character; prints may not. (This is why the survey's
