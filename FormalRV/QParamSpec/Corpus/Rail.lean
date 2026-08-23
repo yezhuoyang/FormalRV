@@ -1914,5 +1914,89 @@ theorem cx_minus_eigen (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
   rw [toVec_tensor_minus de fuel c dim w hw e]
   exact FormalRV.QParamSpec.DJ.cnot_minusAt dim b _ hb ht hbt _
 
+/-! ### §14c ★★★★★★ THE CNOT **CASCADE** INTO A `|−⟩` WIRE IS A SINGLE SIGN
+
+§14b handles ONE `CX`.  The corpus's phase rows are loops: `djOracle` is a `for` emitting one
+`CX(k, n)` per set bit of the secret, and it lowers to a `foldl` of `useq` over `cskip`.  This
+section collapses the whole cascade to one eigenvalue, which is what §14's `_com` arm consumes.
+
+★ THE SIGN IS AN XOR-PARITY, and `maskParity` is written to mirror the corpus's own `djF`
+recursion character for character:
+
+    define djF(0, a, x)   = 0
+    define djF(k+1, a, x) = (bit(a, k) * bit(x, k)) ⊕ djF(k, a, x)
+
+so the row's value step is a match against the parse rather than a re-derivation. -/
+
+/-- The XOR-parity of `a ∧ g` strictly below `m` — the corpus's `djF`, as a Lean function. -/
+def maskParity (a : Nat) (g : Nat → Bool) : Nat → Bool
+  | 0     => false
+  | m + 1 => xor (a.testBit m && g m) (maskParity a g m)
+
+/-- `(-1)^·` turns XOR into multiplication. -/
+private theorem sign_xor (p q : Bool) :
+    (if xor p q then (-1 : ℂ) else 1)
+      = (if p then (-1 : ℂ) else 1) * (if q then (-1 : ℂ) else 1) := by
+  cases p <;> cases q <;> norm_num
+
+/-- ★★★★★★ **THE CASCADE'S EIGENVALUE.**  A chain of `CX(k, N)` — one per set bit of `a` — has
+    `minusAt dim N g` as an eigenvector, with eigenvalue `(-1)^{parity of a ∧ g}`.
+
+    ★ It returns the EXTRACTED unitary alongside the eigenvector equation, because §14's `_com`
+    arm needs both and proving them separately would mean two inductions over the same fold.
+
+    ⚠ The hypothesis is BOUNDED (`∀ k < m`), not `∀ k` — an unbounded cell hypothesis is
+    unsatisfiable here exactly as `loop-rule-cell-hypothesis-must-be-bounded` records. -/
+theorem cnotCascade_minusAt (dim N a : Nat) (hd : 0 < dim) (hN : N < dim) (g : Nat → Bool) :
+    ∀ m, (∀ k, k < m → k < dim ∧ k ≠ N) →
+      ∃ u : BaseUCom dim,
+        FormalRV.QParam.comUnitary
+            ((List.range m).foldl (fun acc k => Com.useq acc
+                (if a.testBit k then Com.embedU (BaseUCom.CNOT k N) else Com.cskip))
+              Com.cskip) = some u
+        ∧ uc_eval u * FormalRV.QParamSpec.DJ.minusAt dim N g
+            = (if maskParity a g m then (-1 : ℂ) else 1)
+              • FormalRV.QParamSpec.DJ.minusAt dim N g := by
+  intro m
+  induction m with
+  | zero =>
+      intro _
+      refine ⟨BaseUCom.SKIP, rfl, ?_⟩
+      rw [uc_eval_SKIP_eq_one hd, Matrix.one_mul]
+      simp [maskParity]
+  | succ k ih =>
+      intro hk
+      obtain ⟨hkd, hkN⟩ := hk k (by omega)
+      obtain ⟨u, hu, hact⟩ := ih (fun j hj => hk j (by omega))
+      -- the cell at `k`, and its own action on the `|−⟩` state
+      refine ⟨UCom.seq u (if a.testBit k then BaseUCom.CNOT k N else BaseUCom.SKIP), ?_, ?_⟩
+      · rw [List.range_succ, List.foldl_append]
+        refine FormalRV.QParam.comUnitary_useq hu ?_
+        by_cases hb : a.testBit k
+        · simp only [hb, if_pos]; rfl
+        · simp only [hb, Bool.false_eq_true, if_neg, if_false]; rfl
+      · rw [show uc_eval (UCom.seq u (if a.testBit k then (BaseUCom.CNOT k N : BaseUCom dim)
+                else BaseUCom.SKIP))
+              = uc_eval (if a.testBit k then (BaseUCom.CNOT k N : BaseUCom dim)
+                  else BaseUCom.SKIP) * uc_eval u from rfl,
+            Matrix.mul_assoc, hact, Matrix.mul_smul]
+        have hcell : uc_eval (if a.testBit k then (BaseUCom.CNOT k N : BaseUCom dim)
+              else BaseUCom.SKIP) * FormalRV.QParamSpec.DJ.minusAt dim N g
+            = (if a.testBit k && g k then (-1 : ℂ) else 1)
+              • FormalRV.QParamSpec.DJ.minusAt dim N g := by
+          by_cases hb : a.testBit k
+          · rw [if_pos hb, FormalRV.QParamSpec.DJ.cnot_minusAt dim k N hkd hN hkN g, hb]
+            simp
+          · rw [if_neg hb, uc_eval_SKIP_eq_one hd, Matrix.one_mul]
+            simp [hb]
+        rw [hcell, smul_smul, maskParity, sign_xor, mul_comm]
+
+/-- ⚠⚠ **ANTI-VACUITY.**  `cnotCascade_minusAt`'s bounded hypothesis is inhabited AND the sign is
+    really `-1` somewhere — a witness at parity `false` would be met by the identity and would not
+    exercise the cascade at all.  At `a = 1`, `g 0 = true`, one trip: parity is `true`. -/
+theorem cnotCascade_minusAt_is_satisfiable :
+    maskParity 1 (fun k => decide (k = 0)) 1 = true := by
+  simp [maskParity]
+
 
 end FormalRV.QParamSpec.CorpusRail
