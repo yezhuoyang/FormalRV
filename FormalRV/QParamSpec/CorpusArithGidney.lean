@@ -408,4 +408,76 @@ theorem ascGate_prop_applyNat : ∀ (n : Nat) (f : BasisFn),
           rw [ih f]
           exact gidIntG_applyNat J _
 
+
+/-! ## §7 THE LAST CELL AND THE FULL FORWARD CASCADE
+
+★ `gidLast` is the cell that carried the `CX(q,q)` defect until its `if i ≠ 0` guard was added.
+The guard is why `gidLastG` is defined BY CASES: at trip `0` the body is the bare `CCX`, and only
+at `J+1` does the chain `CX` appear.  The legacy `gidney_adder_bit_step_faithful_last` has NO
+guard and is therefore claimed here only at `i ≥ 1`. -/
+
+def gidLastG : Nat → Gate
+  -- ⚠ THE `Gate.I` IS NOT DECORATION.  At `i = 0` the guard's ELSE branch is `skip`, which lowers
+  --   to `Com.cskip`, so the parse is `useq (CCX …) cskip` — NOT the bare `CCX`.  `gateCom dim
+  --   Gate.I = Com.cskip` is what makes the two match; dropping the `I` here fails `rfl` at trip 0.
+  | 0     => Gate.seq (Gate.CCX 0 1 2) Gate.I
+  | J + 1 => Gate.seq (Gate.CCX (3*(J+1)) (3*(J+1)+1) (3*(J+1)+2))
+               (Gate.CX (3*(J+1)-1) (3*(J+1)+2))
+
+/-- ★★★★★ the guarded parse-side LAST cell IS the legacy one, at every `i ≥ 1`. -/
+theorem gidLastG_eq (J : Nat) :
+    gidLastG (J+1) = gidney_adder_bit_step_faithful_last (J+1) := by
+  show Gate.seq _ _ = Gate.seq _ _
+  have h : 3*(J+1) - 1 = 3*J + 2 := by omega
+  rw [h]
+  rfl
+
+abbrev lastBody : Circ :=
+  Circ.seq (Circ.CCX (GExpr.mul (GExpr.lit 3) (GExpr.var "i"))
+              (GExpr.add (GExpr.mul (GExpr.lit 3) (GExpr.var "i")) (GExpr.lit 1))
+              (GExpr.add (GExpr.mul (GExpr.lit 3) (GExpr.var "i")) (GExpr.lit 2)))
+    (Circ.ite (GPred.nonzero (GExpr.var "i"))
+      (Circ.CX (GExpr.sub (GExpr.mul (GExpr.lit 3) (GExpr.var "i")) (GExpr.lit 1))
+               (GExpr.add (GExpr.mul (GExpr.lit 3) (GExpr.var "i")) (GExpr.lit 2)))
+      Circ.skip)
+
+theorem gidLast_lower_G (dim i F : Nat) (env venv : List (String × Nat)) :
+    (FormalRV.QParam.elabAt gidGadgets [] (F+8) env
+        (Circ.call "gidLast" [GExpr.lit i] MapExpr.idM)).toBaseCom [] dim venv 0
+      = some (gateCom dim (gidLastG i)) := by
+  cases i with
+  | zero => rfl
+  | succ J =>
+      show _ = some (gateCom dim (gidLastG (J+1)))
+      simp only [gidLastG, Nat.zero_add]
+      exact congrArg some (by simp only [Nat.zero_add]; rfl)
+
+/-! ### the full forward cascade -/
+
+def gidFullG (n : Nat) : Gate := Gate.seq (ascGate gidPropCellG (n-1)) (gidLastG (n-1))
+
+/-- ★★★★★★ **THE PARSE OF `gidForwardFull` IS `gidFullG`.**  Two statements, so ONE
+    `toBaseCom_seq` (§13) over the two halves already pinned. -/
+theorem gidForwardFull_lower_G (dim N F : Nat) (env venv : List (String × Nat)) :
+    (FormalRV.QParam.elabAt gidGadgets [] (F+10) env
+        (Circ.call "gidForwardFull" [GExpr.lit N] MapExpr.idM)).toBaseCom [] dim venv 0
+      = some (gateCom dim (gidFullG N)) := by
+  show (Circ.seq
+          (FormalRV.QParam.elabAt gidGadgets [] (F+8) env
+            (Circ.call "gidForwardProp" [GExpr.lit (N-1)] MapExpr.idM))
+          (FormalRV.QParam.elabAt gidGadgets [] (F+8) env
+            (Circ.call "gidLast" [GExpr.lit (N-1)] MapExpr.idM))).toBaseCom [] dim venv 0 = _
+  exact toBaseCom_seq [] venv 0 _ _ _ _
+    (gidForwardProp_lower_G dim (N-1) F env venv) (gidLast_lower_G dim (N-1) F env venv)
+
+/-- ★★★★★ **THE FULL CASCADE HAS THE LEGACY'S ACTION**, at every width `≥ 2`.
+    ⚠ Stated at `m+2` because `gidney_adder_forward_faithful_full` is `Gate.I` at `n ≤ 1` — the
+    same non-uniform base case `ascGate_prop_applyNat` pays for one level down. -/
+theorem gidFullG_applyNat (m : Nat) (f : BasisFn) :
+    Gate.applyNat (gidFullG (m+2)) f
+      = Gate.applyNat (gidney_adder_forward_faithful_full (m+2)) f := by
+  show Gate.applyNat (gidLastG (m+1)) (Gate.applyNat (ascGate gidPropCellG (m+1)) f) = _
+  rw [gidLastG_eq m, ascGate_prop_applyNat (m+1) f]
+  rfl
+
 end FormalRV.QParamSpec.CorpusArithGidney
