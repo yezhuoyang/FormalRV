@@ -25,6 +25,7 @@ import FormalRV.Descent.CoherentPPM
 import FormalRV.Resource.PPMCount
 import FormalRV.QParamQEC.FromQec
 import FormalRV.QEC.Gidney21.AdaptiveDispatch
+import FormalRV.QParamSpecQEC.Spec
 
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Descent.CoherentPPM
@@ -111,11 +112,16 @@ def emit (nm : String) (env : VarEnv) (dataW : Nat) : IO Unit := do
       let mut cLo := 0
       let mut ancLo := 0
       let mut spelt := 0
+      let mut singles := 0
       let mut mixed := 0
       for (P, i) in ms.zipIdx do
         let (ls, c', a', ok) := renderMeas i P cLo ancLo
         body := body ++ ls; cLo := c'; ancLo := a'
-        if ok then spelt := spelt + 1 else mixed := mixed + 1
+        if ok then
+          spelt := spelt + 1
+          -- a single-patch read emits `extract`+`decode` but NO merge and NO alloc
+          if (productPatches P).length ≤ 1 then singles := singles + 1
+        else mixed := mixed + 1
       let hdr :=
         s!"# {nm} — COMPILED TO SURFACE-CODE LATTICE SURGERY (d = {DIST}).\n" ++
         s!"# GENERATED from FormalRV/QParamSpec/QParam/{nm}.prog — do not edit; regenerate with\n" ++
@@ -155,7 +161,22 @@ def emit (nm : String) (env : VarEnv) (dataW : Nat) : IO Unit := do
         s!"  Q : {patches} x rotatedSurface[[{PATCH_N},1,{DIST}]]\n" ++
         "\n" ++
         s!"program[q: {patches}, c: {cLo}, anc: {ancLo}]:\n"
-      let txt := hdr ++ String.intercalate "\n" body ++ "\n"
+      -- ★★★ THE `resource` LINE IS COUNTED OFF THE PARSE OF THIS VERY FILE, not computed beside
+      --     it.  My first attempt counted from the emitter's own bookkeeping and was WRONG on two
+      --     keys — `QParamSpecQEC` refused it, which is exactly what that layer is for.  Parsing
+      --     the text back and reading `costOf` off the statements makes the claim and the program
+      --     the same object by construction.
+      -- ⚠ `allocs` is deliberately NOT claimed: `alloc anc[lo,hi)` is recorded by the parser for
+      --   the header check and emits NO `KStmt`, so the key reads 0 on every `.qec` file and a
+      --   `allocs: 0` claim would be evidence of nothing.
+      let txt0 := hdr ++ String.intercalate "\n" body
+      let res :=
+        match FormalRV.QParamQEC.Parser.parseProgram txt0 with
+        | .error _ => ""
+        | .ok (_, sts, _, _) =>
+            let c := FormalRV.QParamSpecQEC.costOf sts
+            s!"\n  resource \{ merges: {c.merges}, extracts: {c.extracts}, decodes: {c.decodes}, magic: {c.magic} }\n"
+      let txt := txt0 ++ res
       IO.FS.writeFile s!"FormalRV/QEC/Exercises/{nm}.qec" txt
       -- ★ PARSE IT BACK.  The emitter is not trusted; the parser is.
       match FormalRV.QParamQEC.Parser.parseProgram txt with

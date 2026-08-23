@@ -6758,3 +6758,4 @@ program[q: 755, c: 37759176, anc: 13340]:
   extract Q[65][0] rounds=27 -> c[37739520,37759176)
   decode rounds=27 c[37739520,37759176)
 
+  resource { merges: 380, extracts: 1461, decodes: 1461, magic: 0 }

@@ -203,6 +203,12 @@ def parseProgram (src : String) :
             | _ => throw s!"line {ln}: expected `... with anc[lo,hi)`"
           | _ => throw s!"line {ln}: expected `<code[[n,k,d]]> <name> = merge ...`"
         | _ => throw s!"line {ln}: expected `<code[[n,k,d]]> <name> = merge ...`"
+      -- ★★ A `resource` LINE IS SKIPPED HERE BECAUSE ANOTHER READER OWNS IT.
+      --   `QParamSpecQEC.Spec.parseResource` reads the same file for it, exactly as the `.prog`
+      --   rail splits `define`/`assumes` between two readers.  ⚠ SKIPPED IS NOT DROPPED: the
+      --   spec layer refuses a file whose declared cost disagrees with the compiled one, and
+      --   `resourceKeysPresent` refuses to call a file that declares NOTHING evidence.
+      else if l.startsWith "resource" then pure ()
       else throw s!"line {ln}: unknown statement `{l}`"
     else throw s!"line {ln}: text before any section header"
   if fams.isEmpty then throw "no `codes:` section — a .qec file must declare its code blocks"
