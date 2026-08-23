@@ -99,6 +99,12 @@ def renderBody : Nat → PPMSymN → List String
   | i, .measP P dst    => [ind i ++ "measure " ++ pauliOf P ++ " -> c[" ++ dst.pretty ++ "]"]
   | i, .frameP P       => [ind i ++ "frame " ++ pauliOf P]
   | i, .prepMagic sp d => [ind i ++ "prepare " ++ sp.pretty ++ " -> q[" ++ d.pretty ++ "]"]
+  -- ★ THE PARAMETRIC ROTATION CARRIES ITS COST ON ITS OWN LINE.  A reader can price it without
+  --   knowing a synthesis algorithm, and a checker can hold the program to what it wrote.
+  | i, .ppmRot ax e tc cl an cb =>
+      [ind i ++ "ppmrot " ++ axisOf ax ++ " by pi/2^" ++ e.pretty
+        ++ " costs { t: " ++ tc.pretty ++ ", clifford: " ++ cl.pretty
+        ++ ", qubits: " ++ an.pretty ++ ", cbits: " ++ cb.pretty ++ " }"]
   | i, .call nm as m   =>
       [ind i ++ nm ++ "(" ++ String.intercalate ", " (as.map GExpr.pretty) ++ ") " ++ mapOf m]
   | i, .app a b        => renderBody i a ++ renderBody i b

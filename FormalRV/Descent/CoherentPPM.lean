@@ -208,6 +208,24 @@ inductive PPMSymN where
   one constructor as its neighbour — this repo has been bitten by exactly that twice, most recently
   when `.record` was read as `.useT` and invented three magic states out of nothing. -/
   | prepMagic (sp : MagicSpecies) (dst : GExpr)
+  /-- **A ROTATION WHOSE ANGLE IS A PARAMETER, WITH ITS COST DECLARED.**  ⚠ ADDED 2026-08-23.
+
+  ★ THE PROBLEM THIS SOLVES.  A rotation by `pi/2^k` with SYMBOLIC `k` has no fixed Clifford+T
+  decomposition: the T-count depends on `k`, so no fixed gadget can stand for it and emitting one
+  would be a fabricated circuit.  A FIXED angle is different — that compiles to a definite
+  Clifford+T sequence with a known error — so only the parametric case needs this node.
+
+  ★ SO THE INSTRUCTION CARRIES ITS RESOURCE INSTEAD OF ITS CIRCUIT.  `tCount`, `cliffords`,
+  `ancillas` and `cbits` are `GExpr`s in the program's own parameters, so the cost of a parametric
+  rotation is STATED, parametric, and checkable — exactly the shape every other resource claim in
+  this repo has.
+
+  ⚠⚠ THE FOUR FIELDS ARE THE PROGRAM'S CLAIM, NOT THIS FILE'S DERIVATION.  Nothing here computes a
+  synthesis cost; a synthesis policy (Ross-Selinger, an exact ladder, a truncation) belongs to
+  whatever produces the program, and the spec layer's job is to hold the listing to what it wrote.
+  A number invented here would be a resource estimate with no source. -/
+  | ppmRot (axis : List PFactorS) (exp : GExpr)
+           (tCount cliffords ancillas cbits : GExpr)
   deriving Repr, DecidableEq
 
 /-- **SUBSTITUTE A GADGET'S PARAMETERS.**  ⚠ Phase L0: inlining a `call` means replacing the
@@ -240,6 +258,9 @@ def PPMSymN.substE (σ : List (String × GExpr)) : PPMSymN → PPMSymN
   | .forRangeDown v h b   => .forRangeDown v (h.subst σ) (PPMSymN.substE σ b)
   | .call nm as m   => .call nm (as.map (fun a => a.subst σ)) m
   | .prepMagic sp d => .prepMagic sp (d.subst σ)
+  | .ppmRot ax e tc cl an cb =>
+      .ppmRot (ax.map (fun f => ⟨f.qubit.subst σ, f.kind⟩)) (e.subst σ)
+        (tc.subst σ) (cl.subst σ) (an.subst σ) (cb.subst σ)
 
 /-- A PPM gadget definition — the parametric analogue of `GadgetDef`. -/
 structure PPMGadget where
@@ -388,6 +409,12 @@ partial def PPMSymN.eventsIn (genv : PPMGadgetEnv) (env : VarEnv) (aenv : ArrEnv
   --   Anything pricing distillation off `events`/`eventsIn` is therefore counting consumers,
   --   not supply -- pair it with a `prepMagic` count taken from the PARAMETRIC program.
   | .prepMagic _ _ => []
+  -- ⚠⚠ A PARAMETRIC ROTATION HAS NO GROUND EXPANSION, and that is the point of the node: its
+  --   Clifford+T sequence depends on the SYMBOLIC exponent, so there is no fixed list of
+  --   events to emit.  Its cost travels with the instruction instead (`tCount` and friends),
+  --   and the spec layer reads it there.  Emitting an approximation here would put a
+  --   fabricated circuit on the ground rail.
+  | .ppmRot _ _ _ _ _ _ => []
 
 /-- **★★★ CALLS THIS ELABORATION DROPPED.**  ⚠ THE COMPANION `eventsIn` HAD NO COUNTERPART.
 
@@ -432,6 +459,8 @@ partial def PPMSymN.callRefusals (genv : PPMGadgetEnv) (env : VarEnv) (aenv : Ar
         (fun acc k => acc + PPMSymN.callRefusals genv ((v, k) :: env) aenv b) 0
   -- A magic preparation contains no call, so it refuses nothing.
   | .prepMagic _ _ => 0
+  -- A parametric rotation contains no call.
+  | .ppmRot _ _ _ _ _ _ => 0
 
 /-- **STAGE ONE, GADGET-FREE.**  ⚠ UNCHANGED behaviour: the `oldRoute = newRoute` `#guard`s ride
 on this function, so Phase L0 added `eventsIn` BESIDE it rather than rewriting it.  A `.call` here
@@ -469,6 +498,12 @@ def PPMSymN.events (env : VarEnv) (aenv : ArrEnv) (off : Nat) : PPMSymN → List
   --   Anything pricing distillation off `events`/`eventsIn` is therefore counting consumers,
   --   not supply -- pair it with a `prepMagic` count taken from the PARAMETRIC program.
   | .prepMagic _ _ => []
+  -- ⚠⚠ A PARAMETRIC ROTATION HAS NO GROUND EXPANSION, and that is the point of the node: its
+  --   Clifford+T sequence depends on the SYMBOLIC exponent, so there is no fixed list of
+  --   events to emit.  Its cost travels with the instruction instead (`tCount` and friends),
+  --   and the spec layer reads it there.  Emitting an approximation here would put a
+  --   fabricated circuit on the ground rail.
+  | .ppmRot _ _ _ _ _ _ => []
 
 /-! ## §4. ★★★★ STAGE TWO — THE ALLOCATOR.
 

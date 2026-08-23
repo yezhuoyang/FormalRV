@@ -76,6 +76,35 @@ partial def parseStmt (ln ind : Nat) (l : String) (rest : Lines) :
         let es ← (args.filter (fun a => !a.isEmpty)).mapM parseExpr
         return (← gateStmt nm.trim es, rest)
     | _ => .error s!"line {ln}: expected `gate X[q]`, `gate CX[a,b]` or `gate CCX[a,b,c]`"
+  -- ★ `ppmrot <P> by pi/2^e costs { t: _, clifford: _, qubits: _, cbits: _ }`
+  --   A rotation whose ANGLE IS A PARAMETER has no fixed Clifford+T sequence -- the T-count
+  --   depends on the exponent -- so it declares its cost instead of pretending to a circuit.
+  --   ⚠ Tested BEFORE `rot `, which is a prefix of it.
+  else if l.startsWith "ppmrot " then
+    match (l.drop 7).toString.splitOn " costs " with
+    | [rotPart, costPart] =>
+      match rotPart.splitOn " by " with
+      | [pauli, ang] =>
+        let a := ang.trim
+        if !a.startsWith "pi/2^" then
+          .error s!"line {ln}: expected `ppmrot <P> by pi/2^e costs \{ … }`"
+        else
+          let e ← parseExpr (a.drop 5).toString
+          let c := costPart.trim
+          if !(c.startsWith "{" && c.endsWith "}") then
+            .error s!"line {ln}: expected a `costs \{ t: …, clifford: …, qubits: …, cbits: … }` block"
+          else
+            let fields := (((c.drop 1).toString.dropRight 1).splitOn ",").map String.trim
+            let get (k : String) : Except String GExpr :=
+              match fields.find? (fun f => f.startsWith (k ++ ":")) with
+              | some f => parseExpr (f.drop (k.length + 1)).toString
+              | none   => .error s!"line {ln}: `costs` is missing `{k}:`"
+            let P ← parsePauli pauli
+            if P.isEmpty then .error s!"line {ln}: `ppmrot` needs at least one Pauli factor"
+            else return (.ppmRot (P.map (fun f => (⟨f.2, f.1⟩ : PFactorS))) e
+                          (← get "t") (← get "clifford") (← get "qubits") (← get "cbits"), rest)
+      | _ => .error s!"line {ln}: expected `ppmrot <P> by pi/2^e costs \{ … }`"
+    | _ => .error s!"line {ln}: a `ppmrot` must declare `costs \{ t: …, clifford: …, qubits: …, cbits: … }`"
   else if l.startsWith "rot " then
     match (l.drop 4).toString.splitOn " by " with
     | [pauli, ang] =>
