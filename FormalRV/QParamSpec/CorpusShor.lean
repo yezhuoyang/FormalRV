@@ -4001,4 +4001,405 @@ theorem compareConst_row_is_satisfiable (F : Nat) (c : Ctx)
   compareConst_meets_its_spec F c 6 2 0 3 5 hnc hbc hNc hfc (by omega) (by norm_num)
     (Or.inr (by omega)) (by omega) (by omega) 0 [] [] _ (compareConst_lower_G 6 2 0 3 5 0 [] [])
 
+
+/-! ## §N.16 ★★★★★★ **`ctrlCompare`** — `compareConst` with the prepare CONTROLLED
+
+```
+gadget ctrlCompare[q: base + 2*bits + 1](bits, base, cst, ctrl, flag):
+  prepMasked(bits, base, 2^(bits)-cst, ctrl) @ id()
+  majChain(bits, base) @ id()
+  CX(base+2*bits, flag)
+  majChainInv(bits, base) @ id()
+  prepMasked(bits, base, 2^(bits)-cst, ctrl) @ id()
+```
+
+★★ **THE ROW NEEDS NO CASE SPLIT ON THE CONTROL** — which is the point worth keeping.  The naive
+reading is "if `d = 1` compare against `cst`, else do nothing", i.e. two different circuits and two
+proofs.  Instead, `pmF_eq_prep` says the controlled prepare IS the UNcontrolled
+`cuccaro_prepareConstRead` at a control-DEPENDENT constant:
+
+    pmF B C ctrl bits g = Gate.applyNat (cuccaro_prepareConstRead bits B (if g ctrl then C else 0)) g
+
+and `(if d then 2^bits - cst else 0) = 2^bits - tcNeff`, where `tcNeff = if d then cst else 2^bits`.
+So the SAME prior theorem (`cuccaro_compareConstForward_top_carry`) applies to both branches, and
+the `d = 0` case comes out as "compare against `2^bits`", which every `u < 2^bits` fails — exactly
+the intended no-op.  The only case split left is the two-line `tcNeff_bit`.
+
+⚠ `cuccaro_prepareConstRead bits B 0` is a wall of `cond false`, i.e. the identity, so the `d = 0`
+instance is not a degenerate abuse of the lemma — it is the same gate.
+
+★ TWO off-block wires now ride through the block (`ctrl` AND `flag`), so §12d's
+`applyNat_update_out` is applied EIGHT times — twice per within-block gate.  `update_comm` is what
+lets the two updates be reordered so `update_update` can collapse the flag write. -/
+
+/-! ## ★★★★★★ `prepMasked`'s fold IS `prepareConstRead` at a CONTROL-DEPENDENT constant -/
+
+theorem pmF_eq_prep (B C CT bits : Nat) (g : BasisFn)
+    (hCT : ∀ i, i < bits → CT ≠ B + 2*i + 2) :
+    pmF B C CT bits g
+      = Gate.applyNat (cuccaro_prepareConstRead bits B (if g CT then C else 0)) g := by
+  funext q
+  by_cases hq : ∃ j, j < bits ∧ q = B + 2*j + 2
+  · obtain ⟨j, hj, rfl⟩ := hq
+    rw [pmF_at B C CT bits g j hj hCT,
+        cuccaro_prepareConstRead_at_read bits B _ j hj]
+    by_cases hg : g CT
+    · rw [if_pos hg, hg]; simp
+    · simp only [Bool.not_eq_true] at hg
+      rw [hg, if_neg (by simp)]
+      simp
+  · push_neg at hq
+    rw [pmF_off B C CT bits g q (fun i hi => hq i hi),
+        cuccaro_prepareConstRead_at_other bits B _ q (fun i hi => (hq i hi).symm ∘ Eq.symm)]
+
+
+/-! ## the EFFECTIVE comparison constant — the control turns the comparison on or off -/
+
+/-- ★★★★★ `d = 1` compares against `cst`; `d = 0` compares against `2^bits`, which every `u` in
+    range fails.  ONE expression covers both, so the row needs no case split until the very end. -/
+abbrev tcNeff (C bits jd : Nat) : Nat := if Nat.testBit jd 0 then C else 2^bits
+
+theorem tcNeff_pos (C bits jd : Nat) (hC0 : 0 < C) : 0 < tcNeff C bits jd := by
+  unfold tcNeff
+  by_cases h : Nat.testBit jd 0
+  · rw [if_pos h]; exact hC0
+  · rw [if_neg h]; exact Nat.two_pow_pos bits
+
+theorem tcNeff_le (C bits jd : Nat) (hCb : C ≤ 2^bits) : tcNeff C bits jd ≤ 2^bits := by
+  unfold tcNeff
+  by_cases h : Nat.testBit jd 0
+  · rw [if_pos h]; exact hCb
+  · rw [if_neg h]
+
+theorem tcNeff_sel (C bits jd : Nat) :
+    (if Nat.testBit jd 0 then 2^bits - C else 0) = 2^bits - tcNeff C bits jd := by
+  unfold tcNeff
+  by_cases h : Nat.testBit jd 0
+  · rw [if_pos h, if_pos h]
+  · rw [if_neg h, if_neg h]; omega
+
+theorem tcNeff_bit (C bits jd ju : Nat) (hjd : jd < 2) (hju : ju < 2^bits) :
+    Nat.testBit (jd * cmpGEN ju C) 0 = decide (tcNeff C bits jd ≤ ju) := by
+  unfold tcNeff
+  interval_cases jd
+  · rw [show Nat.testBit 0 0 = false from rfl, if_neg (by simp)]
+    simp only [Nat.zero_mul]
+    rw [show Nat.testBit 0 0 = false from rfl, eq_comm, decide_eq_false_iff_not]
+    omega
+  · rw [show Nat.testBit 1 0 = true from rfl, if_pos (by simp), Nat.one_mul, testBit_cmpGEN]
+
+/-! ## the PINS -/
+
+abbrev tcCtrl : Writer := Writer.ketE (.var "d") (Band.one Space.q (.var "ctrl"))
+
+abbrev tcAssumesW : Writer := caAssumesW.tensor tcCtrl
+
+abbrev tcEnsuresW : Writer :=
+  ((((Writer.ketConst false (Band.one Space.q (.var "base"))).tensor
+      (Writer.ketE (.var "u") caOdd)).tensor
+    (Writer.ketConst false caEven)).tensor
+    (Writer.ketE
+      (SExpr.xor (.var "f") (SExpr.mul (.var "d") (SExpr.app "cmpGE" [.var "u", .var "cst"])))
+      (Band.one Space.q (.var "flag")))).tensor tcCtrl
+
+theorem ctrlCompare_binders : shCtrlCompareReq.binders
+    = [("u", some (SExpr.pow (.lit 2) (.var "bits"))), ("f", some (SExpr.lit 2)),
+       ("d", some (SExpr.lit 2))] := rfl
+
+theorem ctrlCompare_assumes : shCtrlCompareReq.assumes
+    = some { ket := Ket.w tcAssumesW } := rfl
+
+theorem ctrlCompare_ensures : shCtrlCompareReq.ensures
+    = some { ket := Ket.w tcEnsuresW } := rfl
+
+/-! ## the LOWERING -/
+
+theorem ctrlCompare_lower_G (dim bits B C CT FL F : Nat) (env venv : List (String × Nat)) :
+    (FormalRV.QParam.elabAt shGadgets [] (F+13) env
+        (Circ.call "ctrlCompare"
+          [GExpr.lit bits, GExpr.lit B, GExpr.lit C, GExpr.lit CT, GExpr.lit FL]
+          MapExpr.idM)).toBaseCom [] dim venv 0
+      = some (Com.useq (caPM dim B (2^bits - C) CT bits)
+          (Com.useq (gateCom dim (cuccaro_maj_chain bits B))
+            (Com.useq (Com.embedU (BaseUCom.CNOT (B + 2*bits) FL))
+              (Com.useq (gateCom dim (cuccaro_maj_chain_inv bits B))
+                (caPM dim B (2^bits - C) CT bits))))) := by
+  show (Circ.seq
+          (FormalRV.QParam.elabAt shGadgets [] (F+11) env
+            (Circ.call "prepMasked"
+              [GExpr.lit bits, GExpr.lit B, GExpr.lit (2^bits - C), GExpr.lit CT] MapExpr.idM))
+          (Circ.seq
+            (FormalRV.QParam.elabAt shGadgets [] (F+10) env
+              (Circ.call "majChain" [GExpr.lit bits, GExpr.lit B] MapExpr.idM))
+            (Circ.seq
+              (FormalRV.QParam.elabAt shGadgets [] (F+9) env
+                (Circ.CX (GExpr.lit (B + 2*bits)) (GExpr.lit FL)))
+              (Circ.seq
+                (FormalRV.QParam.elabAt shGadgets [] (F+8) env
+                  (Circ.call "majChainInv" [GExpr.lit bits, GExpr.lit B] MapExpr.idM))
+                (FormalRV.QParam.elabAt shGadgets [] (F+8) env
+                  (Circ.call "prepMasked"
+                    [GExpr.lit bits, GExpr.lit B, GExpr.lit (2^bits - C), GExpr.lit CT]
+                    MapExpr.idM)))))).toBaseCom [] dim venv 0 = _
+  exact toBaseCom_seq [] venv 0 _ _ _ _
+    (prepMasked_lower_G dim bits B (2^bits - C) CT (F+3) env venv)
+    (toBaseCom_seq [] venv 0 _ _ _ _ (majChain_lower_G dim bits B (F+2) env venv)
+      (toBaseCom_seq [] venv 0 _ _ _ _ (ccCX_lower dim B bits FL (F+8) env venv)
+        (toBaseCom_seq [] venv 0 _ _ _ _ (majChainInv_lower_G dim bits B F env venv)
+          (prepMasked_lower_G dim bits B (2^bits - C) CT F env venv))))
+
+/-! ## THE ROW -/
+
+set_option maxHeartbeats 4000000 in
+theorem ctrlCompare_correct (F : Nat) (c : Ctx) (dim bits B C CT FL : Nat)
+    (hnc : c.lookupVar "bits" = (bits : ℂ)) (hbc : c.lookupVar "base" = (B : ℂ))
+    (hCc : c.lookupVar "cst" = (C : ℂ)) (hctc : c.lookupVar "ctrl" = (CT : ℂ))
+    (hfc : c.lookupVar "flag" = (FL : ℂ))
+    (hC0 : 0 < C) (hCb : C ≤ 2^bits)
+    (hCTout : CT < B ∨ B + 2*bits + 1 ≤ CT)
+    (hFLout : FL < B ∨ B + 2*bits + 1 ≤ FL)
+    (hne : CT ≠ FL)
+    (hdim : B + 2*bits + 1 ≤ dim) (hctd : CT < dim) (hfd : FL < dim) :
+    specTriple shCtrlCompareReq shDefs (F+1) c dim
+      (Com.useq (caPM dim B (2^bits - C) CT bits)
+        (Com.useq (gateCom dim (cuccaro_maj_chain bits B))
+          (Com.useq (Com.embedU (BaseUCom.CNOT (B + 2*bits) FL))
+            (Com.useq (gateCom dim (cuccaro_maj_chain_inv bits B))
+              (caPM dim B (2^bits - C) CT bits))))) := by
+  have hCTb : ∀ i, i < bits → CT ≠ B + 2*i + 2 := fun i hi => by omega
+  have hMw : gWithin B (B + 2*bits + 1) (cuccaro_maj_chain bits B) :=
+    cuccaro_maj_chain_within bits B B (B + 2*bits + 1) (le_refl B) (by omega)
+  have hMIw : gWithin B (B + 2*bits + 1) (cuccaro_maj_chain_inv bits B) :=
+    cuccaro_maj_chain_inv_within bits B B (B + 2*bits + 1) (le_refl B) (by omega)
+  have hMwt : Gate.WellTyped dim (cuccaro_maj_chain bits B) :=
+    cuccaro_maj_chain_wellTyped bits B dim (by omega)
+  have hMIwt : Gate.WellTyped dim (cuccaro_maj_chain_inv bits B) :=
+    cuccaro_maj_chain_inv_wellTyped bits B dim (by omega)
+  have hpm : ∀ f, c_eval (caPM dim B (2^bits - C) CT bits) (pureOf dim f)
+      = pureOf dim (pmF B (2^bits - C) CT bits f) := fun f =>
+    c_eval_loop_basis (dim := dim) (pmCell dim 0 B (2^bits - C) CT) (pmAct B (2^bits - C) CT)
+      (List.range bits)
+      (fun k hk g => pmCell_basis dim B (2^bits - C) CT k
+        (by have := List.mem_range.mp hk; omega) hctd
+        (by have := hCTb k (List.mem_range.mp hk); omega) g) f
+  refine specTriple_of_basis_relabel shCtrlCompareReq shDefs (F+1) c dim _ _ _
+    (fun c' => pmF B (2^bits - C) CT bits
+        (Gate.applyNat (cuccaro_maj_chain_inv bits B)
+          (ccAct B bits FL
+            (Gate.applyNat (cuccaro_maj_chain bits B)
+              (pmF B (2^bits - C) CT bits
+                (basisOf shDefs (F+1) c' tcAssumesW (fun _ => false)))))))
+    ctrlCompare_assumes ctrlCompare_ensures rfl rfl ?_
+  rw [ctrlCompare_binders]
+  intro ju hju jf hjf jd hjd
+  set cc := ((c.withVar "u" ((ju : Nat) : ℂ)).withVar "f" ((jf : Nat) : ℂ)).withVar "d"
+    ((jd : Nat) : ℂ) with hccx
+  have hb : ∀ g, SExpr.evalF shDefs g cc (SExpr.var "base") = (B : ℂ) :=
+    fun g => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using hbc)
+  have hn : ∀ g, SExpr.evalF shDefs g cc (SExpr.var "bits") = (bits : ℂ) :=
+    fun g => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using hnc)
+  have hCe : ∀ g, SExpr.evalF shDefs g cc (SExpr.var "cst") = (C : ℂ) :=
+    fun g => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using hCc)
+  have hCTe : ∀ g, SExpr.evalF shDefs g cc (SExpr.var "ctrl") = (CT : ℂ) :=
+    fun g => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using hctc)
+  have hFLe : ∀ g, SExpr.evalF shDefs g cc (SExpr.var "flag") = (FL : ℂ) :=
+    fun g => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using hfc)
+  have hu : ∀ g, SExpr.evalF shDefs g cc (SExpr.var "u") = ((ju : Nat) : ℂ) :=
+    fun g => valN_var _ _ _ _ _ (by rw [hccx]; simp [Ctx.withVar, Ctx.lookupVar])
+  have hfv : ∀ g, SExpr.evalF shDefs g cc (SExpr.var "f") = ((jf : Nat) : ℂ) :=
+    fun g => valN_var _ _ _ _ _ (by rw [hccx]; simp [Ctx.withVar, Ctx.lookupVar])
+  have hdv : ∀ g, SExpr.evalF shDefs g cc (SExpr.var "d") = ((jd : Nat) : ℂ) :=
+    fun g => valN_var _ _ _ _ _ (by rw [hccx]; rfl)
+  have hjuN : ju < 2^bits := by
+    rw [valN_toN (valN_pow shDefs (F+1) c _ _ 2 bits (valN_lit _ _ _ _)
+      (valN_var _ _ _ _ _ hnc))] at hju
+    exact hju
+  have hjd2 : jd < 2 := by
+    simpa [valN_toN (valN_lit shDefs (F+1)
+      ((c.withVar "u" ((ju : Nat) : ℂ)).withVar "f" ((jf : Nat) : ℂ)) 2)] using hjd
+  -- the ASSUMES state: `condAdd`'s, with the CONTROL written on top
+  have hs0 : basisOf shDefs (F+1) cc tcAssumesW (fun _ => false)
+      = update (update (cuccaro_input_F B false 0 ju) FL (Nat.testBit jf 0)) CT
+          (Nat.testBit jd 0) := by
+    show writeBits (Band.wires shDefs (F+1) cc (Band.one Space.q (.var "ctrl")))
+          (toN (SExpr.evalF shDefs (F+1) cc (SExpr.var "d")))
+          (basisOf shDefs (F+1) cc caAssumesW (fun _ => false)) = _
+    rw [wires_one_q shDefs (F+1) cc _ CT (hCTe _), valN_toN (hdv _), writeBits_one,
+        condAdd_basisOf (F+1) cc B bits FL ju jf (hb _) (hn _) (hu _) (hfv _) (hFLe _) hjuN]
+  have hNeff0 : 0 < tcNeff C bits jd := tcNeff_pos C bits jd hC0
+  have hNeffb : tcNeff C bits jd ≤ 2^bits := tcNeff_le C bits jd hCb
+  have hPw : gWithin B (B + 2*bits + 1)
+      (cuccaro_prepareConstRead bits B (2^bits - tcNeff C bits jd)) :=
+    prepareConstRead_within B (B + 2*bits + 1) B (2^bits - tcNeff C bits jd) bits
+      (le_refl B) (by omega)
+  -- STEP 1 — the controlled prepare IS `prepareConstRead` at the effective constant
+  have h1 : pmF B (2^bits - C) CT bits
+        (update (update (cuccaro_input_F B false 0 ju) FL (Nat.testBit jf 0)) CT
+          (Nat.testBit jd 0))
+      = update (update (Gate.applyNat
+          (cuccaro_prepareConstRead bits B (2^bits - tcNeff C bits jd))
+          (cuccaro_input_F B false 0 ju)) FL (Nat.testBit jf 0)) CT (Nat.testBit jd 0) := by
+    rw [pmF_eq_prep B (2^bits - C) CT bits _ hCTb, update_eq, tcNeff_sel,
+        applyNat_update_out B (B + 2*bits + 1) _ hPw _ CT _ hCTout,
+        applyNat_update_out B (B + 2*bits + 1) _ hPw _ FL _ hFLout]
+  -- STEP 2 — the MAJ chain completes the prior design's FORWARD COMPARATOR
+  have h2 : Gate.applyNat (cuccaro_maj_chain bits B)
+        (update (update (Gate.applyNat
+          (cuccaro_prepareConstRead bits B (2^bits - tcNeff C bits jd))
+          (cuccaro_input_F B false 0 ju)) FL (Nat.testBit jf 0)) CT (Nat.testBit jd 0))
+      = update (update (Gate.applyNat
+          (cuccaro_compareConstForwardGate bits B (tcNeff C bits jd))
+          (cuccaro_input_F B false 0 ju)) FL (Nat.testBit jf 0)) CT (Nat.testBit jd 0) := by
+    rw [applyNat_update_out B (B + 2*bits + 1) _ hMw _ CT _ hCTout,
+        applyNat_update_out B (B + 2*bits + 1) _ hMw _ FL _ hFLout]
+    rfl
+  -- STEP 3 — the CX reads the top carry onto the flag
+  have h3 : ccAct B bits FL
+        (update (update (Gate.applyNat
+          (cuccaro_compareConstForwardGate bits B (tcNeff C bits jd))
+          (cuccaro_input_F B false 0 ju)) FL (Nat.testBit jf 0)) CT (Nat.testBit jd 0))
+      = update (update (Gate.applyNat
+          (cuccaro_compareConstForwardGate bits B (tcNeff C bits jd))
+          (cuccaro_input_F B false 0 ju)) FL
+          (xor (Nat.testBit jf 0) (decide (tcNeff C bits jd ≤ ju)))) CT (Nat.testBit jd 0) := by
+    unfold ccAct
+    rw [update_neq _ _ _ _ hne.symm, update_eq,
+        update_neq _ _ _ _ (show B + 2*bits ≠ CT by omega),
+        update_neq _ _ _ _ (show B + 2*bits ≠ FL by omega),
+        cuccaro_compareConstForward_top_carry bits B (tcNeff C bits jd) ju hNeff0 hNeffb hjuN,
+        FormalRV.Framework.update_comm _ CT FL _ _ hne, update_update]
+  -- STEP 4 — the inverse MAJ chain undoes STEP 2, THROUGH the flag write
+  have h4 : Gate.applyNat (cuccaro_maj_chain_inv bits B)
+        (update (update (Gate.applyNat
+          (cuccaro_compareConstForwardGate bits B (tcNeff C bits jd))
+          (cuccaro_input_F B false 0 ju)) FL
+          (xor (Nat.testBit jf 0) (decide (tcNeff C bits jd ≤ ju)))) CT (Nat.testBit jd 0))
+      = update (update (Gate.applyNat
+          (cuccaro_prepareConstRead bits B (2^bits - tcNeff C bits jd))
+          (cuccaro_input_F B false 0 ju)) FL
+          (xor (Nat.testBit jf 0) (decide (tcNeff C bits jd ≤ ju)))) CT (Nat.testBit jd 0) := by
+    rw [show Gate.applyNat (cuccaro_compareConstForwardGate bits B (tcNeff C bits jd))
+              (cuccaro_input_F B false 0 ju)
+            = Gate.applyNat (cuccaro_maj_chain bits B)
+                (Gate.applyNat (cuccaro_prepareConstRead bits B (2^bits - tcNeff C bits jd))
+                  (cuccaro_input_F B false 0 ju)) from rfl,
+        applyNat_update_out B (B + 2*bits + 1) _ hMIw _ CT _ hCTout,
+        applyNat_update_out B (B + 2*bits + 1) _ hMIw _ FL _ hFLout,
+        cuccaro_maj_chain_inv_after_chain_eq_id bits B _]
+  -- STEP 5 — the second controlled prepare undoes STEP 1
+  have h5 : pmF B (2^bits - C) CT bits
+        (update (update (Gate.applyNat
+          (cuccaro_prepareConstRead bits B (2^bits - tcNeff C bits jd))
+          (cuccaro_input_F B false 0 ju)) FL
+          (xor (Nat.testBit jf 0) (decide (tcNeff C bits jd ≤ ju)))) CT (Nat.testBit jd 0))
+      = update (update (cuccaro_input_F B false 0 ju) FL
+          (xor (Nat.testBit jf 0) (decide (tcNeff C bits jd ≤ ju)))) CT (Nat.testBit jd 0) := by
+    rw [pmF_eq_prep B (2^bits - C) CT bits _ hCTb, update_eq, tcNeff_sel,
+        applyNat_update_out B (B + 2*bits + 1) _ hPw _ CT _ hCTout,
+        applyNat_update_out B (B + 2*bits + 1) _ hPw _ FL _ hFLout,
+        prepareConstRead_involutive]
+  have hchain : pmF B (2^bits - C) CT bits
+        (Gate.applyNat (cuccaro_maj_chain_inv bits B)
+          (ccAct B bits FL
+            (Gate.applyNat (cuccaro_maj_chain bits B)
+              (pmF B (2^bits - C) CT bits
+                (update (update (cuccaro_input_F B false 0 ju) FL (Nat.testBit jf 0)) CT
+                  (Nat.testBit jd 0))))))
+      = update (update (cuccaro_input_F B false 0 ju) FL
+          (xor (Nat.testBit jf 0) (decide (tcNeff C bits jd ≤ ju)))) CT (Nat.testBit jd 0) := by
+    rw [h1, h2, h3, h4, h5]
+  have hVbit : Nat.testBit (jd * cmpGEN ju C) 0 = decide (tcNeff C bits jd ≤ ju) :=
+    tcNeff_bit C bits jd ju hjd2 hjuN
+  have hV : toN (SExpr.evalF shDefs (F+1) cc
+      (SExpr.xor (.var "f") (SExpr.mul (.var "d") (SExpr.app "cmpGE" [.var "u", .var "cst"]))))
+      = Nat.xor jf (jd * cmpGEN ju C) :=
+    valN_toN (valN_xor _ _ _ _ _ jf (jd * cmpGEN ju C) (hfv _)
+      (valN_mul _ _ _ _ _ jd (cmpGEN ju C) (hdv _)
+        (sh_cmpGE_value F cc _ _ ju C (hu _) (hCe _))))
+  refine ⟨?_, ?_⟩
+  · intro p hp
+    simp only [writerCells, wires_carry shDefs (F+1) cc B (hb _),
+               wires_one_q shDefs (F+1) cc _ FL (hFLe _),
+               wires_one_q shDefs (F+1) cc _ CT (hCTe _),
+               wires_ca_odd shDefs (F+1) cc B bits (hb _) (hn _),
+               wires_pc shDefs (F+1) cc B bits (hb _) (hn _),
+               hV, valN_toN (hu _), valN_toN (hdv _), List.mem_append] at hp
+    simp only [hs0, hchain]
+    rcases hp with (((hp | hp) | hp) | hp) | hp
+    · simp only [List.zipIdx, List.map, List.mem_cons, List.not_mem_nil, or_false] at hp
+      subst hp
+      exact ⟨by omega, by
+        rw [update_neq _ _ _ _ (show B ≠ CT by omega),
+            update_neq _ _ _ _ (show B ≠ FL by omega)]
+        exact cuccaro_input_F_at_c_in B false 0 ju⟩
+    · simp only [List.mem_map] at hp
+      obtain ⟨q, hq, rfl⟩ := hp
+      obtain ⟨hlt, hqe⟩ := stride_zipIdx_mem (B+1) 2 bits q hq
+      refine ⟨by simp only [hqe]; omega, ?_⟩
+      simp only [hqe, show B + 1 + 2 * q.2 = B + 2 * q.2 + 1 by omega]
+      rw [update_neq _ _ _ _ (show B + 2*q.2 + 1 ≠ CT by omega),
+          update_neq _ _ _ _ (show B + 2*q.2 + 1 ≠ FL by omega)]
+      exact cuccaro_input_F_at_b B q.2 false 0 ju
+    · simp only [List.mem_map] at hp
+      obtain ⟨q, hq, rfl⟩ := hp
+      obtain ⟨hlt, hqe⟩ := stride_zipIdx_mem (B+2) 2 bits q hq
+      refine ⟨by simp only [hqe]; omega, ?_⟩
+      simp only [hqe, show B + 2 + 2 * q.2 = B + 2 * q.2 + 2 by omega]
+      rw [update_neq _ _ _ _ (show B + 2*q.2 + 2 ≠ CT by omega),
+          update_neq _ _ _ _ (show B + 2*q.2 + 2 ≠ FL by omega),
+          cuccaro_input_F_at_a B q.2 false 0 ju]
+      simp
+    · -- the FLAG
+      simp only [List.zipIdx, List.map, List.mem_cons, List.not_mem_nil, or_false] at hp
+      subst hp
+      refine ⟨hfd, ?_⟩
+      rw [update_neq _ _ _ _ hne.symm, update_eq]
+      show (Nat.testBit jf 0 ^^ decide (tcNeff C bits jd ≤ ju))
+        = Nat.testBit (jf ^^^ (jd * cmpGEN ju C)) 0
+      rw [Nat.testBit_xor, hVbit]
+    · -- the CONTROL, untouched
+      simp only [List.zipIdx, List.map, List.mem_cons, List.not_mem_nil, or_false] at hp
+      subst hp
+      exact ⟨hctd, by rw [update_eq]⟩
+  · simp only [hs0]
+    exact c_eval_useq_basis _ _ _ _ hpm
+      (fun g => c_eval_useq_basis _ _ _ _ (c_eval_gateCom _ hMwt)
+        (fun h => c_eval_useq_basis _ _ _ _
+          (fun k => ccCX_basis dim B bits FL (by omega) hfd (by omega) k)
+          (fun k => c_eval_useq_basis _ _ _ _ (c_eval_gateCom _ hMIwt) hpm k) h) g) _
+
+theorem ctrlCompare_meets_its_spec (F : Nat) (c : Ctx) (dim bits B C CT FL : Nat)
+    (hnc : c.lookupVar "bits" = (bits : ℂ)) (hbc : c.lookupVar "base" = (B : ℂ))
+    (hCc : c.lookupVar "cst" = (C : ℂ)) (hctc : c.lookupVar "ctrl" = (CT : ℂ))
+    (hfc : c.lookupVar "flag" = (FL : ℂ))
+    (hC0 : 0 < C) (hCb : C ≤ 2^bits)
+    (hCTout : CT < B ∨ B + 2*bits + 1 ≤ CT)
+    (hFLout : FL < B ∨ B + 2*bits + 1 ≤ FL)
+    (hne : CT ≠ FL)
+    (hdim : B + 2*bits + 1 ≤ dim) (hctd : CT < dim) (hfd : FL < dim)
+    (G : Nat) (env venv : List (String × Nat)) (Cm : BaseCom dim)
+    (hC2 : (FormalRV.QParam.elabAt shGadgets [] (G+13) env
+            (Circ.call "ctrlCompare"
+              [GExpr.lit bits, GExpr.lit B, GExpr.lit C, GExpr.lit CT, GExpr.lit FL]
+              MapExpr.idM)).toBaseCom [] dim venv 0 = some Cm) :
+    specTriple shCtrlCompareReq shDefs (F+1) c dim Cm := by
+  rw [ctrlCompare_lower_G] at hC2
+  cases hC2
+  exact ctrlCompare_correct F c dim bits B C CT FL hnc hbc hCc hctc hfc hC0 hCb
+    hCTout hFLout hne hdim hctd hfd
+
+theorem ctrlCompare_row_is_satisfiable (F : Nat) (c : Ctx)
+    (hnc : c.lookupVar "bits" = ((2 : Nat) : ℂ)) (hbc : c.lookupVar "base" = ((0 : Nat) : ℂ))
+    (hCc : c.lookupVar "cst" = ((3 : Nat) : ℂ)) (hctc : c.lookupVar "ctrl" = ((6 : Nat) : ℂ))
+    (hfc : c.lookupVar "flag" = ((5 : Nat) : ℂ)) :
+    specTriple shCtrlCompareReq shDefs (F+1) c 7
+      (Com.useq (caPM 7 0 (2^2 - 3) 6 2)
+        (Com.useq (gateCom 7 (cuccaro_maj_chain 2 0))
+          (Com.useq (Com.embedU (BaseUCom.CNOT (0 + 2*2) 5))
+            (Com.useq (gateCom 7 (cuccaro_maj_chain_inv 2 0))
+              (caPM 7 0 (2^2 - 3) 6 2))))) :=
+  ctrlCompare_meets_its_spec F c 7 2 0 3 6 5 hnc hbc hCc hctc hfc (by omega) (by norm_num)
+    (Or.inr (by omega)) (Or.inr (by omega)) (by omega) (by omega) (by omega) (by omega)
+    0 [] [] _ (ctrlCompare_lower_G 7 2 0 3 6 5 0 [] [])
+
 end FormalRV.QParamSpec.CorpusShor
