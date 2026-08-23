@@ -1,0 +1,160 @@
+params  n, k, s, anc, rec
+
+gadget groverOracle(n, s, anc):
+  for 0 <= i < n:
+    if not (s >> i) % 2 = 1:
+      rot X q[i] by pi/2^1
+  mcz(n, anc) @ id()
+  for 0 <= i < n:
+    if not (s >> i) % 2 = 1:
+      rot X q[i] by pi/2^1
+
+gadget mcz(n, anc):
+  if n-2 != 0:
+    andChain(n, anc) @ id()
+    rot Z q[anc+n-3] by -pi/2^(0+2)
+    rot Z q[n-1] by -pi/2^(0+2)
+    rot Z q[anc+n-3] Z q[n-1] by pi/2^(0+2)
+    !rev!andChain(n, anc) @ id()
+  else:
+    rot Z q[0] by -pi/2^(0+2)
+    rot Z q[1] by -pi/2^(0+2)
+    rot Z q[0] Z q[1] by pi/2^(0+2)
+
+gadget andChain(n, anc):
+  rot Z q[anc] by pi/2^2
+  rot X q[anc] by pi/2^2
+  rot Z q[anc] by pi/2^2
+  prepare |T> -> anc[0]
+  measure Z q[0] Z anc[0] -> m[0]
+  when m[0]:
+    rot Z q[0] by pi/2^2
+  measure X anc[0] -> m[1]
+  when m[1]:
+    frame Z q[0]
+  prepare |T> -> anc[0]
+  measure Z q[1] Z anc[0] -> m[0]
+  when m[0]:
+    rot Z q[1] by pi/2^2
+  measure X anc[0] -> m[1]
+  when m[1]:
+    frame Z q[1]
+  prepare |T> -> anc[0]
+  measure Z q[anc] Z anc[0] -> m[0]
+  when m[0]:
+    rot Z q[anc] by pi/2^2
+  measure X anc[0] -> m[1]
+  when m[1]:
+    frame Z q[anc]
+  prepare |T> -> anc[0]
+  measure Z q[0] Z q[1] Z anc[0] -> m[0]
+  when m[0]:
+    rot Z q[0] Z q[1] by -pi/2^2
+  measure X anc[0] -> m[1]
+  when m[1]:
+    frame Z q[0] Z q[1]
+  prepare |T> -> anc[0]
+  measure Z q[0] Z q[anc] Z anc[0] -> m[0]
+  when m[0]:
+    rot Z q[0] Z q[anc] by -pi/2^2
+  measure X anc[0] -> m[1]
+  when m[1]:
+    frame Z q[0] Z q[anc]
+  prepare |T> -> anc[0]
+  measure Z q[1] Z q[anc] Z anc[0] -> m[0]
+  when m[0]:
+    rot Z q[1] Z q[anc] by -pi/2^2
+  measure X anc[0] -> m[1]
+  when m[1]:
+    frame Z q[1] Z q[anc]
+  prepare |T> -> anc[0]
+  measure Z q[0] Z q[1] Z q[anc] Z anc[0] -> m[0]
+  when m[0]:
+    rot Z q[0] Z q[1] Z q[anc] by pi/2^2
+  measure X anc[0] -> m[1]
+  when m[1]:
+    frame Z q[0] Z q[1] Z q[anc]
+  rot Z q[anc] by pi/2^2
+  rot X q[anc] by pi/2^2
+  rot Z q[anc] by pi/2^2
+  for 1 <= j < n-2:
+    rot Z q[anc+j] by pi/2^2
+    rot X q[anc+j] by pi/2^2
+    rot Z q[anc+j] by pi/2^2
+    prepare |T> -> anc[0]
+    measure Z q[j+1] Z anc[0] -> m[0]
+    when m[0]:
+      rot Z q[j+1] by pi/2^2
+    measure X anc[0] -> m[1]
+    when m[1]:
+      frame Z q[j+1]
+    prepare |T> -> anc[0]
+    measure Z q[anc+j-1] Z anc[0] -> m[0]
+    when m[0]:
+      rot Z q[anc+j-1] by pi/2^2
+    measure X anc[0] -> m[1]
+    when m[1]:
+      frame Z q[anc+j-1]
+    prepare |T> -> anc[0]
+    measure Z q[anc+j] Z anc[0] -> m[0]
+    when m[0]:
+      rot Z q[anc+j] by pi/2^2
+    measure X anc[0] -> m[1]
+    when m[1]:
+      frame Z q[anc+j]
+    prepare |T> -> anc[0]
+    measure Z q[j+1] Z q[anc+j-1] Z anc[0] -> m[0]
+    when m[0]:
+      rot Z q[j+1] Z q[anc+j-1] by -pi/2^2
+    measure X anc[0] -> m[1]
+    when m[1]:
+      frame Z q[j+1] Z q[anc+j-1]
+    prepare |T> -> anc[0]
+    measure Z q[j+1] Z q[anc+j] Z anc[0] -> m[0]
+    when m[0]:
+      rot Z q[j+1] Z q[anc+j] by -pi/2^2
+    measure X anc[0] -> m[1]
+    when m[1]:
+      frame Z q[j+1] Z q[anc+j]
+    prepare |T> -> anc[0]
+    measure Z q[anc+j-1] Z q[anc+j] Z anc[0] -> m[0]
+    when m[0]:
+      rot Z q[anc+j-1] Z q[anc+j] by -pi/2^2
+    measure X anc[0] -> m[1]
+    when m[1]:
+      frame Z q[anc+j-1] Z q[anc+j]
+    prepare |T> -> anc[0]
+    measure Z q[j+1] Z q[anc+j-1] Z q[anc+j] Z anc[0] -> m[0]
+    when m[0]:
+      rot Z q[j+1] Z q[anc+j-1] Z q[anc+j] by pi/2^2
+    measure X anc[0] -> m[1]
+    when m[1]:
+      frame Z q[j+1] Z q[anc+j-1] Z q[anc+j]
+    rot Z q[anc+j] by pi/2^2
+    rot X q[anc+j] by pi/2^2
+    rot Z q[anc+j] by pi/2^2
+
+program[q: rec+n, c: rec+n+n]:
+  for 0 <= i < n:
+    rot Z q[i] by pi/2^2
+    rot X q[i] by pi/2^2
+    rot Z q[i] by pi/2^2
+  for 0 <= t < k:
+    groverOracle(n, s, anc) @ id()
+    for 0 <= i < n:
+      rot Z q[i] by pi/2^2
+      rot X q[i] by pi/2^2
+      rot Z q[i] by pi/2^2
+    for 0 <= i < n:
+      rot X q[i] by pi/2^1
+    mcz(n, anc) @ id()
+    for 0 <= i < n:
+      rot X q[i] by pi/2^1
+    for 0 <= i < n:
+      rot Z q[i] by pi/2^2
+      rot X q[i] by pi/2^2
+      rot Z q[i] by pi/2^2
+  for 0 <= i < n:
+    measure Z q[i] -> c[rec+n+i]
+    when c[rec+n+i]:
+      rot X q[i] by pi/2^1

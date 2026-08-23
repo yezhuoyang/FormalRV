@@ -1,0 +1,27 @@
+params  n, a, rec
+
+gadget djOracle(n, a):
+  for 0 <= i < n:
+    if (a >> i) % 2 = 1:
+      rot Z q[i] X q[n] by pi/2^2
+      rot Z q[i] by -pi/2^2
+      rot X q[n] by -pi/2^2
+
+program[q: rec+n, c: rec+n+n]:
+  for 0 <= i < n:
+    rot Z q[i] by pi/2^2
+    rot X q[i] by pi/2^2
+    rot Z q[i] by pi/2^2
+  rot X q[n] by pi/2^1
+  rot Z q[n] by pi/2^2
+  rot X q[n] by pi/2^2
+  rot Z q[n] by pi/2^2
+  djOracle(n, a) @ id()
+  for 0 <= i < n:
+    rot Z q[i] by pi/2^2
+    rot X q[i] by pi/2^2
+    rot Z q[i] by pi/2^2
+  for 0 <= i < n:
+    measure Z q[i] -> c[rec+n+i]
+    when c[rec+n+i]:
+      rot X q[i] by pi/2^1

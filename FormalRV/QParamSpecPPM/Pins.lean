@@ -35,8 +35,8 @@ outcome-conditioned frame, which is what a lattice-surgery merge IS. -/
 
 theorem zzMerge_shape :
     zzMerge =
-      .app (.measP [(PKind.z, .var "a"), (PKind.z, .var "b")] (.lit 0))
-           (.cond (.lit 0) (.frameP [(PKind.x, .var "b")])) := rfl
+      .app (.measP [⟨.var "a", PKind.z, .q⟩, ⟨.var "b", PKind.z, .q⟩] ⟨.lit 0, .c⟩)
+           (.cond ⟨.lit 0, .c⟩ (.frameP [⟨.var "b", PKind.x, .q⟩])) := rfl
 
 /-- ★ It is not the empty program — the failure mode a silent parser would produce. -/
 theorem zzMerge_is_not_nop : zzMerge ≠ .nop := by
@@ -173,15 +173,15 @@ symbolically, and its ground twin is verified by `gateRots_countPi8`. -/
 /-! ⚠⚠ `isPrimitive` IS BY VALUE, NOT BY CONSTRUCTOR.  `rzRotSym` builds `exp = k+1`, so a Clifford
 rotation arrives as `.add (.lit 0) (.lit 2)` -- a CONSTANT that is not a `.lit`.  Matching the
 constructor misclassified 495 corpus rotations as parametric. -/
-#guard (⟨false, .add (.lit 0) (.lit 2), [⟨.var "q", .z⟩]⟩ : RotSym).isPrimitive == true
-#guard (⟨false, .lit 3, [⟨.var "q", .z⟩]⟩ : RotSym).isPrimitive == true
-#guard (⟨false, .add (.var "k") (.lit 1), [⟨.var "q", .z⟩]⟩ : RotSym).isPrimitive == false
+#guard (⟨false, .add (.lit 0) (.lit 2), [⟨.var "q", .z, .q⟩]⟩ : RotSym).isPrimitive == true
+#guard (⟨false, .lit 3, [⟨.var "q", .z, .q⟩]⟩ : RotSym).isPrimitive == true
+#guard (⟨false, .add (.var "k") (.lit 1), [⟨.var "q", .z, .q⟩]⟩ : RotSym).isPrimitive == false
 
 /-! ★ SO A CLOSED ANGLE SURVIVES `synthesise` AS A ROTATION, and a parametric one becomes a
 `ppmRot`.  Without both lines a pass that converted everything, or nothing, would pass. -/
-#guard (match (PPMSymN.rot ⟨false, .add (.lit 0) (.lit 2), [⟨.var "q", .z⟩]⟩).synthesise with
+#guard (match (PPMSymN.rot ⟨false, .add (.lit 0) (.lit 2), [⟨.var "q", .z, .q⟩]⟩).synthesise with
         | .rot _ => true | _ => false)
-#guard (match (PPMSymN.rot ⟨false, .add (.var "k") (.lit 1), [⟨.var "q", .z⟩]⟩).synthesise with
+#guard (match (PPMSymN.rot ⟨false, .add (.var "k") (.lit 1), [⟨.var "q", .z, .q⟩]⟩).synthesise with
         | .ppmRot _ _ _ _ _ _ _ => true | _ => false)
 
 /-! ★★ A LOOP'S MAGIC IS ITS TRIP COUNT TIMES ITS BODY'S -- parametric, not unrolled.  A count
@@ -196,5 +196,56 @@ that is a recurrence rather than a lookup. -/
 #guard (PPMSymN.call "g" [.var "n"] MapExpr.idM).magicCount.eval [] [] == 0
 
 end PPMPasses
+
+
+/-! ## ★★ T-INJECTION: THE π/8 ROTATION CONSUMES A PREPARED STATE AT A NAMED SITE. -/
+
+section TInjection
+open FormalRV.Descent.CoherentPPM FormalRV.Shor.Program.GateLang FormalRV.Descent
+
+private def t8 : RotSym := ⟨false, .lit 3, [⟨.var "d", PKind.z, .q⟩]⟩
+
+/-! ★ THE GADGET, WRITTEN OUT.  Pinning the SHAPE (not just a count) is what stops the pass from
+being "some block that mentions a magic state". -/
+#guard (PPMSymN.rot t8).injectT ==
+  .app (.prepMagic .tState (.lit 0))
+  (.app (.measP [⟨.var "d", PKind.z, .q⟩, ⟨.lit 0, PKind.z, .anc⟩] ⟨.lit 0, .m⟩)
+  (.app (.cond ⟨.lit 0, .m⟩ (.rot ⟨false, .lit 2, [⟨.var "d", PKind.z, .q⟩]⟩))
+        (.app (.measP [⟨.lit 0, PKind.x, .anc⟩] ⟨.lit 1, .m⟩)
+              (.cond ⟨.lit 1, .m⟩ (.frameP [⟨.var "d", PKind.z, .q⟩])))))
+
+/-! ★ A CLIFFORD ROTATION IS UNTOUCHED.  Without this the pin above passes for a pass that
+rewrites EVERY rotation. -/
+#guard (PPMSymN.rot ⟨false, .lit 2, [⟨.var "d", PKind.z, .q⟩]⟩).injectT
+        == .rot ⟨false, .lit 2, [⟨.var "d", PKind.z, .q⟩]⟩
+
+/-! ★★ THE COUNT IS INVARIANT.  Before the pass the demand is carried by π/8 rotations, after it
+by prepared states.  If `prepMagic` scored 0, injection would look like it REMOVED the cost. -/
+#guard (PPMSymN.rot t8).magicCount.eval [] [] == 1
+#guard (PPMSymN.rot t8).injectT.magicCount.eval [] [] == 1
+
+/-! ⚠⚠ **THE LOAD-BEARING ONE.**  A call's `@ shift(k)` offsets every `q` site and NO `anc` site.
+Put the injection ancilla in `q` and a gadget invoked under a shift moves its ancilla by `k` --
+into another gadget's data.  Both halves are pinned: the data factor MOVES, the resource factor
+DOES NOT. -/
+#guard ((RotSym.eval [] [] 40 ⟨false, .lit 3,
+          [⟨.lit 2, PKind.z, .q⟩, ⟨.lit 0, PKind.z, .anc⟩]⟩).axis.map (fun f => f.qubit))
+       == [0, 42]
+
+/-! ★ AND THE SUBSTITUTION PRESERVES THE REGISTER -- a gadget call rewrites indices, never
+the register a site lives in. -/
+#guard ((PPMSymN.rot t8).injectT.substE [("d", .lit 9)]).nonCliffordT.isEmpty
+
+/-! ★ AFTER INJECTION THE PROGRAM USES THE `m` REGISTER, and a consumer that grounds it must bind
+`mBase` first or the outcome bits land on top of the records. -/
+#guard (PPMSymN.rot t8).injectT.needsMBase == true
+#guard (PPMSymN.rot ⟨false, .lit 2, [⟨.var "d", PKind.z, .q⟩]⟩).injectT.needsMBase == false
+
+/-! ⚠ AND `mBase` REALLY MOVES THE BIT.  Unbound it is 0 -- the collision `needsMBase` guards. -/
+#guard (⟨.lit 1, .m⟩ : CSite).eval [] [("mBase", fun _ => 64)] == 65
+#guard (⟨.lit 1, .m⟩ : CSite).eval [] [] == 1
+#guard (⟨.lit 1, .c⟩ : CSite).eval [] [("mBase", fun _ => 64)] == 1
+
+end TInjection
 
 end FormalRV.QParamSpecPPM

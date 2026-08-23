@@ -39,13 +39,14 @@ open FormalRV.Descent
 def kindLetter : PKind → String
   | .x => "X" | .y => "Y" | .z => "Z"
 
-/-- `Z q[0] Z q[1]` — each factor NAMES ITS REGISTER.  ⚠ `Z[0]` said nothing about what `0` is. -/
-def pauliOf (P : List (PKind × GExpr)) : String :=
-  String.intercalate " " (P.map (fun f => kindLetter f.1 ++ " q[" ++ f.2.pretty ++ "]"))
+/-- `Z q[0] Z anc[1]` — each factor NAMES ITS REGISTER.  ⚠ `Z[0]` said nothing about what `0` is.
 
-/-- The same, for a rotation axis (`PFactorS` carries its fields the other way round). -/
+★ ONE PRINTER, NOT TWO.  `measP`/`frameP` used to carry `List (PKind × GExpr)` while `RotSym.axis`
+carried `List PFactorS` — the same object, spelled two ways, needing two printers whose field order
+was reversed.  Both are `List PFactorS` now, which is what lets a joint measurement mix registers. -/
 def axisOf (P : List PFactorS) : String :=
-  String.intercalate " " (P.map (fun f => kindLetter f.kind ++ " q[" ++ f.qubit.pretty ++ "]"))
+  String.intercalate " "
+    (P.map (fun f => kindLetter f.kind ++ " " ++ f.reg.pretty ++ "[" ++ f.qubit.pretty ++ "]"))
 
 /-- ⚠ EVERY OPERAND NAMES ITS REGISTER, exactly as a Pauli factor does.  `gate CX[a, b]` did not
 say that `a` and `b` were qubits; `gate CX q[a], q[b]` does. -/
@@ -107,10 +108,16 @@ def renderBody : Nat → PPMSymN → List String
   | _, .nop            => []
   | i, .gate g         => [ind i ++ gateOf g]
   | i, .rot r          => [ind i ++ rotOf r]
+  -- ⚠ `.meas`'s destination is a bare `GExpr`, NOT a `CSite`: a single-wire Z measurement is
+  --   always a source-program RECORD.  Printing it with `CSite.pretty` emitted a bare `0` and the
+  --   round-trip refused it -- the register has to be written here.
   | i, .meas q c       => [ind i ++ "measure Z q[" ++ q.pretty ++ "] -> c[" ++ c.pretty ++ "]"]
-  | i, .measP P dst    => [ind i ++ "measure " ++ pauliOf P ++ " -> c[" ++ dst.pretty ++ "]"]
-  | i, .frameP P       => [ind i ++ "frame " ++ pauliOf P]
-  | i, .prepMagic sp d => [ind i ++ "prepare " ++ sp.pretty ++ " -> q[" ++ d.pretty ++ "]"]
+  | i, .measP P dst    => [ind i ++ "measure " ++ axisOf P ++ " -> " ++ dst.pretty]
+  | i, .frameP P       => [ind i ++ "frame " ++ axisOf P]
+  -- ★ A MAGIC STATE ARRIVES IN THE RESOURCE REGISTER, ALWAYS.  It is handed over by a factory,
+  --   it is not one of the program's qubits, and an `anc` site is the one a call's `@ shift` does
+  --   not move.  There is no `prepare ... -> q[..]` form.
+  | i, .prepMagic sp d => [ind i ++ "prepare " ++ sp.pretty ++ " -> anc[" ++ d.pretty ++ "]"]
   -- ★ THE PARAMETRIC ROTATION CARRIES ITS COST ON ITS OWN LINE.  A reader can price it without
   --   knowing a synthesis algorithm, and a checker can hold the program to what it wrote.
   -- ★ THE SITES ARE NAMED, NOT COUNTED: `anc[lo,hi)` and `c[lo,hi)`, the same half-open form
@@ -124,7 +131,7 @@ def renderBody : Nat → PPMSymN → List String
       [ind i ++ nm ++ "(" ++ String.intercalate ", " (as.map GExpr.pretty) ++ ") " ++ mapOf m]
   | i, .app a b        => renderBody i a ++ renderBody i b
   | i, .cond c b       =>
-      (ind i ++ "when c[" ++ c.pretty ++ "]:") :: renderBody (i + 2) b
+      (ind i ++ "when " ++ c.pretty ++ ":") :: renderBody (i + 2) b
   | i, .embed off b    =>
       (ind i ++ "@ shift(" ++ off.pretty ++ "):") :: renderBody (i + 2) b
   | i, .forRange v lo hi b =>
@@ -155,13 +162,24 @@ def renderGadget (g : PPMGadget) : List String :=
   (("gadget " ++ g.name ++ "(" ++ String.intercalate ", " g.params ++ "):")
     :: renderBody 2 g.body) ++ [""]
 
-/-- **THE ARTIFACT.**  ⚠ No comments: the owner's directive is that these are read as PROGRAMS. -/
+/-- **THE ARTIFACT.**  ⚠ No comments: the owner's directive is that these are read as PROGRAMS.
+
+★★ A FILE WITH NO TOP-LEVEL PROGRAM IS A **LIBRARY**, AND IT MUST NOT GROW AN EMPTY ONE.
+`cuccaro.prog`, `gidney.prog`, `modmult.prog` and `01_primer.prog` define gadgets and nothing else —
+they have no `program` line at all.  Emitting `program[q: …, c: …]:` with nothing under it produced
+a file the reader refused in as many words (*"`program` has an empty body"*), so four of the
+sixteen programs in the tree could not be written down.  The reader has always tolerated a missing
+`program` block; only the printer insisted on one.
+
+⚠ The widths go with the block, and that is correct: a library has no width.  Its gadgets are
+parametric and take their placement from whoever calls them. -/
 def renderFile (f : QppmFile) : String :=
   let hdr := if f.params.isEmpty then [] else
     ["params  " ++ String.intercalate ", " f.params, ""]
   let gs := f.gadgets.flatMap renderGadget
-  let prog := ("program[q: " ++ f.qubits.pretty ++ ", c: " ++ f.cwidth.pretty ++ "]:")
-                :: renderBody 2 f.prog
+  let body := renderBody 2 f.prog
+  let prog := if body.isEmpty then [] else
+    ("program[q: " ++ f.qubits.pretty ++ ", c: " ++ f.cwidth.pretty ++ "]:") :: body
   String.intercalate "\n" (hdr ++ gs ++ prog) ++ "\n"
 
 end FormalRV.QParamPPM.Render

@@ -44,13 +44,55 @@ gadget andChain(n, anc):
   rot Z q[anc] by pi/2^2
   rot X q[anc] by pi/2^2
   rot Z q[anc] by pi/2^2
-  rot Z q[0] by pi/2^3
-  rot Z q[1] by pi/2^3
-  rot Z q[anc] by pi/2^3
-  rot Z q[0] Z q[1] by -pi/2^3
-  rot Z q[0] Z q[anc] by -pi/2^3
-  rot Z q[1] Z q[anc] by -pi/2^3
-  rot Z q[0] Z q[1] Z q[anc] by pi/2^3
+  prepare |T> -> anc[0]
+  measure Z q[0] Z anc[0] -> m[0]
+  when m[0]:
+    rot Z q[0] by pi/2^2
+  measure X anc[0] -> m[1]
+  when m[1]:
+    frame Z q[0]
+  prepare |T> -> anc[0]
+  measure Z q[1] Z anc[0] -> m[0]
+  when m[0]:
+    rot Z q[1] by pi/2^2
+  measure X anc[0] -> m[1]
+  when m[1]:
+    frame Z q[1]
+  prepare |T> -> anc[0]
+  measure Z q[anc] Z anc[0] -> m[0]
+  when m[0]:
+    rot Z q[anc] by pi/2^2
+  measure X anc[0] -> m[1]
+  when m[1]:
+    frame Z q[anc]
+  prepare |T> -> anc[0]
+  measure Z q[0] Z q[1] Z anc[0] -> m[0]
+  when m[0]:
+    rot Z q[0] Z q[1] by -pi/2^2
+  measure X anc[0] -> m[1]
+  when m[1]:
+    frame Z q[0] Z q[1]
+  prepare |T> -> anc[0]
+  measure Z q[0] Z q[anc] Z anc[0] -> m[0]
+  when m[0]:
+    rot Z q[0] Z q[anc] by -pi/2^2
+  measure X anc[0] -> m[1]
+  when m[1]:
+    frame Z q[0] Z q[anc]
+  prepare |T> -> anc[0]
+  measure Z q[1] Z q[anc] Z anc[0] -> m[0]
+  when m[0]:
+    rot Z q[1] Z q[anc] by -pi/2^2
+  measure X anc[0] -> m[1]
+  when m[1]:
+    frame Z q[1] Z q[anc]
+  prepare |T> -> anc[0]
+  measure Z q[0] Z q[1] Z q[anc] Z anc[0] -> m[0]
+  when m[0]:
+    rot Z q[0] Z q[1] Z q[anc] by pi/2^2
+  measure X anc[0] -> m[1]
+  when m[1]:
+    frame Z q[0] Z q[1] Z q[anc]
   rot Z q[anc] by pi/2^2
   rot X q[anc] by pi/2^2
   rot Z q[anc] by pi/2^2
@@ -58,13 +100,55 @@ gadget andChain(n, anc):
     rot Z q[anc+j] by pi/2^2
     rot X q[anc+j] by pi/2^2
     rot Z q[anc+j] by pi/2^2
-    rot Z q[j+1] by pi/2^3
-    rot Z q[anc+j-1] by pi/2^3
-    rot Z q[anc+j] by pi/2^3
-    rot Z q[j+1] Z q[anc+j-1] by -pi/2^3
-    rot Z q[j+1] Z q[anc+j] by -pi/2^3
-    rot Z q[anc+j-1] Z q[anc+j] by -pi/2^3
-    rot Z q[j+1] Z q[anc+j-1] Z q[anc+j] by pi/2^3
+    prepare |T> -> anc[0]
+    measure Z q[j+1] Z anc[0] -> m[0]
+    when m[0]:
+      rot Z q[j+1] by pi/2^2
+    measure X anc[0] -> m[1]
+    when m[1]:
+      frame Z q[j+1]
+    prepare |T> -> anc[0]
+    measure Z q[anc+j-1] Z anc[0] -> m[0]
+    when m[0]:
+      rot Z q[anc+j-1] by pi/2^2
+    measure X anc[0] -> m[1]
+    when m[1]:
+      frame Z q[anc+j-1]
+    prepare |T> -> anc[0]
+    measure Z q[anc+j] Z anc[0] -> m[0]
+    when m[0]:
+      rot Z q[anc+j] by pi/2^2
+    measure X anc[0] -> m[1]
+    when m[1]:
+      frame Z q[anc+j]
+    prepare |T> -> anc[0]
+    measure Z q[j+1] Z q[anc+j-1] Z anc[0] -> m[0]
+    when m[0]:
+      rot Z q[j+1] Z q[anc+j-1] by -pi/2^2
+    measure X anc[0] -> m[1]
+    when m[1]:
+      frame Z q[j+1] Z q[anc+j-1]
+    prepare |T> -> anc[0]
+    measure Z q[j+1] Z q[anc+j] Z anc[0] -> m[0]
+    when m[0]:
+      rot Z q[j+1] Z q[anc+j] by -pi/2^2
+    measure X anc[0] -> m[1]
+    when m[1]:
+      frame Z q[j+1] Z q[anc+j]
+    prepare |T> -> anc[0]
+    measure Z q[anc+j-1] Z q[anc+j] Z anc[0] -> m[0]
+    when m[0]:
+      rot Z q[anc+j-1] Z q[anc+j] by -pi/2^2
+    measure X anc[0] -> m[1]
+    when m[1]:
+      frame Z q[anc+j-1] Z q[anc+j]
+    prepare |T> -> anc[0]
+    measure Z q[j+1] Z q[anc+j-1] Z q[anc+j] Z anc[0] -> m[0]
+    when m[0]:
+      rot Z q[j+1] Z q[anc+j-1] Z q[anc+j] by pi/2^2
+    measure X anc[0] -> m[1]
+    when m[1]:
+      frame Z q[j+1] Z q[anc+j-1] Z q[anc+j]
     rot Z q[anc+j] by pi/2^2
     rot X q[anc+j] by pi/2^2
     rot Z q[anc+j] by pi/2^2
@@ -74,26 +158,110 @@ gadget andChainRev(n, anc):
     rot Z q[anc+n-2-j] by pi/2^2
     rot X q[anc+n-2-j] by pi/2^2
     rot Z q[anc+n-2-j] by pi/2^2
-    rot Z q[n-1-j] by pi/2^3
-    rot Z q[anc+n-3-j] by pi/2^3
-    rot Z q[anc+n-2-j] by pi/2^3
-    rot Z q[n-1-j] Z q[anc+n-3-j] by -pi/2^3
-    rot Z q[n-1-j] Z q[anc+n-2-j] by -pi/2^3
-    rot Z q[anc+n-3-j] Z q[anc+n-2-j] by -pi/2^3
-    rot Z q[n-1-j] Z q[anc+n-3-j] Z q[anc+n-2-j] by pi/2^3
+    prepare |T> -> anc[0]
+    measure Z q[n-1-j] Z anc[0] -> m[0]
+    when m[0]:
+      rot Z q[n-1-j] by pi/2^2
+    measure X anc[0] -> m[1]
+    when m[1]:
+      frame Z q[n-1-j]
+    prepare |T> -> anc[0]
+    measure Z q[anc+n-3-j] Z anc[0] -> m[0]
+    when m[0]:
+      rot Z q[anc+n-3-j] by pi/2^2
+    measure X anc[0] -> m[1]
+    when m[1]:
+      frame Z q[anc+n-3-j]
+    prepare |T> -> anc[0]
+    measure Z q[anc+n-2-j] Z anc[0] -> m[0]
+    when m[0]:
+      rot Z q[anc+n-2-j] by pi/2^2
+    measure X anc[0] -> m[1]
+    when m[1]:
+      frame Z q[anc+n-2-j]
+    prepare |T> -> anc[0]
+    measure Z q[n-1-j] Z q[anc+n-3-j] Z anc[0] -> m[0]
+    when m[0]:
+      rot Z q[n-1-j] Z q[anc+n-3-j] by -pi/2^2
+    measure X anc[0] -> m[1]
+    when m[1]:
+      frame Z q[n-1-j] Z q[anc+n-3-j]
+    prepare |T> -> anc[0]
+    measure Z q[n-1-j] Z q[anc+n-2-j] Z anc[0] -> m[0]
+    when m[0]:
+      rot Z q[n-1-j] Z q[anc+n-2-j] by -pi/2^2
+    measure X anc[0] -> m[1]
+    when m[1]:
+      frame Z q[n-1-j] Z q[anc+n-2-j]
+    prepare |T> -> anc[0]
+    measure Z q[anc+n-3-j] Z q[anc+n-2-j] Z anc[0] -> m[0]
+    when m[0]:
+      rot Z q[anc+n-3-j] Z q[anc+n-2-j] by -pi/2^2
+    measure X anc[0] -> m[1]
+    when m[1]:
+      frame Z q[anc+n-3-j] Z q[anc+n-2-j]
+    prepare |T> -> anc[0]
+    measure Z q[n-1-j] Z q[anc+n-3-j] Z q[anc+n-2-j] Z anc[0] -> m[0]
+    when m[0]:
+      rot Z q[n-1-j] Z q[anc+n-3-j] Z q[anc+n-2-j] by pi/2^2
+    measure X anc[0] -> m[1]
+    when m[1]:
+      frame Z q[n-1-j] Z q[anc+n-3-j] Z q[anc+n-2-j]
     rot Z q[anc+n-2-j] by pi/2^2
     rot X q[anc+n-2-j] by pi/2^2
     rot Z q[anc+n-2-j] by pi/2^2
   rot Z q[anc] by pi/2^2
   rot X q[anc] by pi/2^2
   rot Z q[anc] by pi/2^2
-  rot Z q[0] by pi/2^3
-  rot Z q[1] by pi/2^3
-  rot Z q[anc] by pi/2^3
-  rot Z q[0] Z q[1] by -pi/2^3
-  rot Z q[0] Z q[anc] by -pi/2^3
-  rot Z q[1] Z q[anc] by -pi/2^3
-  rot Z q[0] Z q[1] Z q[anc] by pi/2^3
+  prepare |T> -> anc[0]
+  measure Z q[0] Z anc[0] -> m[0]
+  when m[0]:
+    rot Z q[0] by pi/2^2
+  measure X anc[0] -> m[1]
+  when m[1]:
+    frame Z q[0]
+  prepare |T> -> anc[0]
+  measure Z q[1] Z anc[0] -> m[0]
+  when m[0]:
+    rot Z q[1] by pi/2^2
+  measure X anc[0] -> m[1]
+  when m[1]:
+    frame Z q[1]
+  prepare |T> -> anc[0]
+  measure Z q[anc] Z anc[0] -> m[0]
+  when m[0]:
+    rot Z q[anc] by pi/2^2
+  measure X anc[0] -> m[1]
+  when m[1]:
+    frame Z q[anc]
+  prepare |T> -> anc[0]
+  measure Z q[0] Z q[1] Z anc[0] -> m[0]
+  when m[0]:
+    rot Z q[0] Z q[1] by -pi/2^2
+  measure X anc[0] -> m[1]
+  when m[1]:
+    frame Z q[0] Z q[1]
+  prepare |T> -> anc[0]
+  measure Z q[0] Z q[anc] Z anc[0] -> m[0]
+  when m[0]:
+    rot Z q[0] Z q[anc] by -pi/2^2
+  measure X anc[0] -> m[1]
+  when m[1]:
+    frame Z q[0] Z q[anc]
+  prepare |T> -> anc[0]
+  measure Z q[1] Z q[anc] Z anc[0] -> m[0]
+  when m[0]:
+    rot Z q[1] Z q[anc] by -pi/2^2
+  measure X anc[0] -> m[1]
+  when m[1]:
+    frame Z q[1] Z q[anc]
+  prepare |T> -> anc[0]
+  measure Z q[0] Z q[1] Z q[anc] Z anc[0] -> m[0]
+  when m[0]:
+    rot Z q[0] Z q[1] Z q[anc] by pi/2^2
+  measure X anc[0] -> m[1]
+  when m[1]:
+    frame Z q[0] Z q[1] Z q[anc]
   rot Z q[anc] by pi/2^2
   rot X q[anc] by pi/2^2
   rot Z q[anc] by pi/2^2

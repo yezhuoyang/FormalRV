@@ -1,0 +1,280 @@
+params  n
+
+gadget gidneyAddMeasured(n, cb):
+  gidneyForward(n) @ id()
+  finalCxCascade(n) @ id()
+  gidneyMeasReverse(n, cb) @ id()
+
+gadget gidneyForward(n):
+  gidneyForwardProp(n-1) @ id()
+  gidneyLast(n-1) @ id()
+
+gadget gidneyForwardProp(m):
+  for 0 <= i < m:
+    if i != 0:
+      gidneyInterior(i) @ id()
+    else:
+      gidneyFirst() @ id()
+
+gadget gidneyInterior(i):
+  rot Z q[3·i+2] by pi/2^2
+  rot X q[3·i+2] by pi/2^2
+  rot Z q[3·i+2] by pi/2^2
+  prepare |T> -> anc[0]
+  measure Z q[3·i] Z anc[0] -> m[0]
+  when m[0]:
+    rot Z q[3·i] by pi/2^2
+  measure X anc[0] -> m[1]
+  when m[1]:
+    frame Z q[3·i]
+  prepare |T> -> anc[0]
+  measure Z q[3·i+1] Z anc[0] -> m[0]
+  when m[0]:
+    rot Z q[3·i+1] by pi/2^2
+  measure X anc[0] -> m[1]
+  when m[1]:
+    frame Z q[3·i+1]
+  prepare |T> -> anc[0]
+  measure Z q[3·i+2] Z anc[0] -> m[0]
+  when m[0]:
+    rot Z q[3·i+2] by pi/2^2
+  measure X anc[0] -> m[1]
+  when m[1]:
+    frame Z q[3·i+2]
+  prepare |T> -> anc[0]
+  measure Z q[3·i] Z q[3·i+1] Z anc[0] -> m[0]
+  when m[0]:
+    rot Z q[3·i] Z q[3·i+1] by -pi/2^2
+  measure X anc[0] -> m[1]
+  when m[1]:
+    frame Z q[3·i] Z q[3·i+1]
+  prepare |T> -> anc[0]
+  measure Z q[3·i] Z q[3·i+2] Z anc[0] -> m[0]
+  when m[0]:
+    rot Z q[3·i] Z q[3·i+2] by -pi/2^2
+  measure X anc[0] -> m[1]
+  when m[1]:
+    frame Z q[3·i] Z q[3·i+2]
+  prepare |T> -> anc[0]
+  measure Z q[3·i+1] Z q[3·i+2] Z anc[0] -> m[0]
+  when m[0]:
+    rot Z q[3·i+1] Z q[3·i+2] by -pi/2^2
+  measure X anc[0] -> m[1]
+  when m[1]:
+    frame Z q[3·i+1] Z q[3·i+2]
+  prepare |T> -> anc[0]
+  measure Z q[3·i] Z q[3·i+1] Z q[3·i+2] Z anc[0] -> m[0]
+  when m[0]:
+    rot Z q[3·i] Z q[3·i+1] Z q[3·i+2] by pi/2^2
+  measure X anc[0] -> m[1]
+  when m[1]:
+    frame Z q[3·i] Z q[3·i+1] Z q[3·i+2]
+  rot Z q[3·i+2] by pi/2^2
+  rot X q[3·i+2] by pi/2^2
+  rot Z q[3·i+2] by pi/2^2
+  rot Z q[3·(i-1)+2] X q[3·i+2] by pi/2^2
+  rot Z q[3·(i-1)+2] by -pi/2^2
+  rot X q[3·i+2] by -pi/2^2
+  rot Z q[3·i+2] X q[3·(i+1)] by pi/2^2
+  rot Z q[3·i+2] by -pi/2^2
+  rot X q[3·(i+1)] by -pi/2^2
+  rot Z q[3·i+2] X q[3·(i+1)+1] by pi/2^2
+  rot Z q[3·i+2] by -pi/2^2
+  rot X q[3·(i+1)+1] by -pi/2^2
+
+gadget gidneyFirst():
+  rot Z q[2] by pi/2^2
+  rot X q[2] by pi/2^2
+  rot Z q[2] by pi/2^2
+  prepare |T> -> anc[0]
+  measure Z q[0] Z anc[0] -> m[0]
+  when m[0]:
+    rot Z q[0] by pi/2^2
+  measure X anc[0] -> m[1]
+  when m[1]:
+    frame Z q[0]
+  prepare |T> -> anc[0]
+  measure Z q[1] Z anc[0] -> m[0]
+  when m[0]:
+    rot Z q[1] by pi/2^2
+  measure X anc[0] -> m[1]
+  when m[1]:
+    frame Z q[1]
+  prepare |T> -> anc[0]
+  measure Z q[2] Z anc[0] -> m[0]
+  when m[0]:
+    rot Z q[2] by pi/2^2
+  measure X anc[0] -> m[1]
+  when m[1]:
+    frame Z q[2]
+  prepare |T> -> anc[0]
+  measure Z q[0] Z q[1] Z anc[0] -> m[0]
+  when m[0]:
+    rot Z q[0] Z q[1] by -pi/2^2
+  measure X anc[0] -> m[1]
+  when m[1]:
+    frame Z q[0] Z q[1]
+  prepare |T> -> anc[0]
+  measure Z q[0] Z q[2] Z anc[0] -> m[0]
+  when m[0]:
+    rot Z q[0] Z q[2] by -pi/2^2
+  measure X anc[0] -> m[1]
+  when m[1]:
+    frame Z q[0] Z q[2]
+  prepare |T> -> anc[0]
+  measure Z q[1] Z q[2] Z anc[0] -> m[0]
+  when m[0]:
+    rot Z q[1] Z q[2] by -pi/2^2
+  measure X anc[0] -> m[1]
+  when m[1]:
+    frame Z q[1] Z q[2]
+  prepare |T> -> anc[0]
+  measure Z q[0] Z q[1] Z q[2] Z anc[0] -> m[0]
+  when m[0]:
+    rot Z q[0] Z q[1] Z q[2] by pi/2^2
+  measure X anc[0] -> m[1]
+  when m[1]:
+    frame Z q[0] Z q[1] Z q[2]
+  rot Z q[2] by pi/2^2
+  rot X q[2] by pi/2^2
+  rot Z q[2] by pi/2^2
+  rot Z q[2] X q[3] by pi/2^2
+  rot Z q[2] by -pi/2^2
+  rot X q[3] by -pi/2^2
+  rot Z q[2] X q[4] by pi/2^2
+  rot Z q[2] by -pi/2^2
+  rot X q[4] by -pi/2^2
+
+gadget gidneyLast(i):
+  rot Z q[3·i+2] by pi/2^2
+  rot X q[3·i+2] by pi/2^2
+  rot Z q[3·i+2] by pi/2^2
+  prepare |T> -> anc[0]
+  measure Z q[3·i] Z anc[0] -> m[0]
+  when m[0]:
+    rot Z q[3·i] by pi/2^2
+  measure X anc[0] -> m[1]
+  when m[1]:
+    frame Z q[3·i]
+  prepare |T> -> anc[0]
+  measure Z q[3·i+1] Z anc[0] -> m[0]
+  when m[0]:
+    rot Z q[3·i+1] by pi/2^2
+  measure X anc[0] -> m[1]
+  when m[1]:
+    frame Z q[3·i+1]
+  prepare |T> -> anc[0]
+  measure Z q[3·i+2] Z anc[0] -> m[0]
+  when m[0]:
+    rot Z q[3·i+2] by pi/2^2
+  measure X anc[0] -> m[1]
+  when m[1]:
+    frame Z q[3·i+2]
+  prepare |T> -> anc[0]
+  measure Z q[3·i] Z q[3·i+1] Z anc[0] -> m[0]
+  when m[0]:
+    rot Z q[3·i] Z q[3·i+1] by -pi/2^2
+  measure X anc[0] -> m[1]
+  when m[1]:
+    frame Z q[3·i] Z q[3·i+1]
+  prepare |T> -> anc[0]
+  measure Z q[3·i] Z q[3·i+2] Z anc[0] -> m[0]
+  when m[0]:
+    rot Z q[3·i] Z q[3·i+2] by -pi/2^2
+  measure X anc[0] -> m[1]
+  when m[1]:
+    frame Z q[3·i] Z q[3·i+2]
+  prepare |T> -> anc[0]
+  measure Z q[3·i+1] Z q[3·i+2] Z anc[0] -> m[0]
+  when m[0]:
+    rot Z q[3·i+1] Z q[3·i+2] by -pi/2^2
+  measure X anc[0] -> m[1]
+  when m[1]:
+    frame Z q[3·i+1] Z q[3·i+2]
+  prepare |T> -> anc[0]
+  measure Z q[3·i] Z q[3·i+1] Z q[3·i+2] Z anc[0] -> m[0]
+  when m[0]:
+    rot Z q[3·i] Z q[3·i+1] Z q[3·i+2] by pi/2^2
+  measure X anc[0] -> m[1]
+  when m[1]:
+    frame Z q[3·i] Z q[3·i+1] Z q[3·i+2]
+  rot Z q[3·i+2] by pi/2^2
+  rot X q[3·i+2] by pi/2^2
+  rot Z q[3·i+2] by pi/2^2
+  if i != 0:
+    rot Z q[3·(i-1)+2] X q[3·i+2] by pi/2^2
+    rot Z q[3·(i-1)+2] by -pi/2^2
+    rot X q[3·i+2] by -pi/2^2
+
+gadget finalCxCascade(n):
+  for 0 <= i < n:
+    rot Z q[3·i] X q[3·i+1] by pi/2^2
+    rot Z q[3·i] by -pi/2^2
+    rot X q[3·i+1] by -pi/2^2
+
+gadget gidneyMeasReverse(n, cb):
+  gidneyMeasLastRev(n-1, cb) @ id()
+  for 0 <= k < n-2:
+    gidneyMeasInteriorRev(n-2-k, cb+1+k) @ id()
+  gidneyMeasFirstRev(cb+n-1) @ id()
+
+gadget gidneyMeasLastRev(i, cb):
+  if i != 0:
+    rot Z q[3·(i-1)+2] X q[3·i+2] by pi/2^2
+    rot Z q[3·(i-1)+2] by -pi/2^2
+    rot X q[3·i+2] by -pi/2^2
+  rot Z q[3·i+2] by pi/2^2
+  rot X q[3·i+2] by pi/2^2
+  rot Z q[3·i+2] by pi/2^2
+  measure Z q[3·i+2] -> c[cb]
+  when c[cb]:
+    rot X q[3·i+1] by pi/2^1
+    rot Z q[3·i] by -pi/2^(0+2)
+    rot Z q[3·i+1] by -pi/2^(0+2)
+    rot Z q[3·i] Z q[3·i+1] by pi/2^(0+2)
+    rot X q[3·i+1] by pi/2^1
+    rot X q[3·i+2] by pi/2^1
+
+gadget gidneyMeasInteriorRev(i, cb):
+  rot Z q[3·i+2] X q[3·(i+1)+1] by pi/2^2
+  rot Z q[3·i+2] by -pi/2^2
+  rot X q[3·(i+1)+1] by -pi/2^2
+  rot Z q[3·i+2] X q[3·(i+1)] by pi/2^2
+  rot Z q[3·i+2] by -pi/2^2
+  rot X q[3·(i+1)] by -pi/2^2
+  rot Z q[3·(i-1)+2] X q[3·i+2] by pi/2^2
+  rot Z q[3·(i-1)+2] by -pi/2^2
+  rot X q[3·i+2] by -pi/2^2
+  rot Z q[3·i+2] by pi/2^2
+  rot X q[3·i+2] by pi/2^2
+  rot Z q[3·i+2] by pi/2^2
+  measure Z q[3·i+2] -> c[cb]
+  when c[cb]:
+    rot X q[3·i+1] by pi/2^1
+    rot Z q[3·i] by -pi/2^(0+2)
+    rot Z q[3·i+1] by -pi/2^(0+2)
+    rot Z q[3·i] Z q[3·i+1] by pi/2^(0+2)
+    rot X q[3·i+1] by pi/2^1
+    rot X q[3·i+2] by pi/2^1
+
+gadget gidneyMeasFirstRev(cb):
+  rot Z q[2] X q[4] by pi/2^2
+  rot Z q[2] by -pi/2^2
+  rot X q[4] by -pi/2^2
+  rot Z q[2] X q[3] by pi/2^2
+  rot Z q[2] by -pi/2^2
+  rot X q[3] by -pi/2^2
+  rot Z q[2] by pi/2^2
+  rot X q[2] by pi/2^2
+  rot Z q[2] by pi/2^2
+  measure Z q[2] -> c[cb]
+  when c[cb]:
+    rot X q[1] by pi/2^1
+    rot Z q[0] by -pi/2^(0+2)
+    rot Z q[1] by -pi/2^(0+2)
+    rot Z q[0] Z q[1] by pi/2^(0+2)
+    rot X q[1] by pi/2^1
+    rot X q[2] by pi/2^1
+
+program[q: 3·n, c: 3·n+n]:
+  gidneyAddMeasured(n, 0) @ id()

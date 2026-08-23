@@ -52,13 +52,55 @@ gadget MAJ(a, b, cin):
   rot Z q[cin] by pi/2^2
   rot X q[cin] by pi/2^2
   rot Z q[cin] by pi/2^2
-  rot Z q[a] by pi/2^3
-  rot Z q[b] by pi/2^3
-  rot Z q[cin] by pi/2^3
-  rot Z q[a] Z q[b] by -pi/2^3
-  rot Z q[a] Z q[cin] by -pi/2^3
-  rot Z q[b] Z q[cin] by -pi/2^3
-  rot Z q[a] Z q[b] Z q[cin] by pi/2^3
+  prepare |T> -> anc[0]
+  measure Z q[a] Z anc[0] -> m[0]
+  when m[0]:
+    rot Z q[a] by pi/2^2
+  measure X anc[0] -> m[1]
+  when m[1]:
+    frame Z q[a]
+  prepare |T> -> anc[0]
+  measure Z q[b] Z anc[0] -> m[0]
+  when m[0]:
+    rot Z q[b] by pi/2^2
+  measure X anc[0] -> m[1]
+  when m[1]:
+    frame Z q[b]
+  prepare |T> -> anc[0]
+  measure Z q[cin] Z anc[0] -> m[0]
+  when m[0]:
+    rot Z q[cin] by pi/2^2
+  measure X anc[0] -> m[1]
+  when m[1]:
+    frame Z q[cin]
+  prepare |T> -> anc[0]
+  measure Z q[a] Z q[b] Z anc[0] -> m[0]
+  when m[0]:
+    rot Z q[a] Z q[b] by -pi/2^2
+  measure X anc[0] -> m[1]
+  when m[1]:
+    frame Z q[a] Z q[b]
+  prepare |T> -> anc[0]
+  measure Z q[a] Z q[cin] Z anc[0] -> m[0]
+  when m[0]:
+    rot Z q[a] Z q[cin] by -pi/2^2
+  measure X anc[0] -> m[1]
+  when m[1]:
+    frame Z q[a] Z q[cin]
+  prepare |T> -> anc[0]
+  measure Z q[b] Z q[cin] Z anc[0] -> m[0]
+  when m[0]:
+    rot Z q[b] Z q[cin] by -pi/2^2
+  measure X anc[0] -> m[1]
+  when m[1]:
+    frame Z q[b] Z q[cin]
+  prepare |T> -> anc[0]
+  measure Z q[a] Z q[b] Z q[cin] Z anc[0] -> m[0]
+  when m[0]:
+    rot Z q[a] Z q[b] Z q[cin] by pi/2^2
+  measure X anc[0] -> m[1]
+  when m[1]:
+    frame Z q[a] Z q[b] Z q[cin]
   rot Z q[cin] by pi/2^2
   rot X q[cin] by pi/2^2
   rot Z q[cin] by pi/2^2

@@ -8,13 +8,55 @@ gadget unaryQROMSegCoh(d, W, addrBase, ancBase, posBase, posStride, segLen, segS
     rot Z q[ancBase+(d-1)] by pi/2^2
     rot X q[ancBase+(d-1)] by pi/2^2
     rot Z q[ancBase+(d-1)] by pi/2^2
-    rot Z q[ctlW] by pi/2^3
-    rot Z q[addrBase+(d-1)] by pi/2^3
-    rot Z q[ancBase+(d-1)] by pi/2^3
-    rot Z q[ctlW] Z q[addrBase+(d-1)] by -pi/2^3
-    rot Z q[ctlW] Z q[ancBase+(d-1)] by -pi/2^3
-    rot Z q[addrBase+(d-1)] Z q[ancBase+(d-1)] by -pi/2^3
-    rot Z q[ctlW] Z q[addrBase+(d-1)] Z q[ancBase+(d-1)] by pi/2^3
+    prepare |T> -> anc[0]
+    measure Z q[ctlW] Z anc[0] -> m[0]
+    when m[0]:
+      rot Z q[ctlW] by pi/2^2
+    measure X anc[0] -> m[1]
+    when m[1]:
+      frame Z q[ctlW]
+    prepare |T> -> anc[0]
+    measure Z q[addrBase+(d-1)] Z anc[0] -> m[0]
+    when m[0]:
+      rot Z q[addrBase+(d-1)] by pi/2^2
+    measure X anc[0] -> m[1]
+    when m[1]:
+      frame Z q[addrBase+(d-1)]
+    prepare |T> -> anc[0]
+    measure Z q[ancBase+(d-1)] Z anc[0] -> m[0]
+    when m[0]:
+      rot Z q[ancBase+(d-1)] by pi/2^2
+    measure X anc[0] -> m[1]
+    when m[1]:
+      frame Z q[ancBase+(d-1)]
+    prepare |T> -> anc[0]
+    measure Z q[ctlW] Z q[addrBase+(d-1)] Z anc[0] -> m[0]
+    when m[0]:
+      rot Z q[ctlW] Z q[addrBase+(d-1)] by -pi/2^2
+    measure X anc[0] -> m[1]
+    when m[1]:
+      frame Z q[ctlW] Z q[addrBase+(d-1)]
+    prepare |T> -> anc[0]
+    measure Z q[ctlW] Z q[ancBase+(d-1)] Z anc[0] -> m[0]
+    when m[0]:
+      rot Z q[ctlW] Z q[ancBase+(d-1)] by -pi/2^2
+    measure X anc[0] -> m[1]
+    when m[1]:
+      frame Z q[ctlW] Z q[ancBase+(d-1)]
+    prepare |T> -> anc[0]
+    measure Z q[addrBase+(d-1)] Z q[ancBase+(d-1)] Z anc[0] -> m[0]
+    when m[0]:
+      rot Z q[addrBase+(d-1)] Z q[ancBase+(d-1)] by -pi/2^2
+    measure X anc[0] -> m[1]
+    when m[1]:
+      frame Z q[addrBase+(d-1)] Z q[ancBase+(d-1)]
+    prepare |T> -> anc[0]
+    measure Z q[ctlW] Z q[addrBase+(d-1)] Z q[ancBase+(d-1)] Z anc[0] -> m[0]
+    when m[0]:
+      rot Z q[ctlW] Z q[addrBase+(d-1)] Z q[ancBase+(d-1)] by pi/2^2
+    measure X anc[0] -> m[1]
+    when m[1]:
+      frame Z q[ctlW] Z q[addrBase+(d-1)] Z q[ancBase+(d-1)]
     rot Z q[ancBase+(d-1)] by pi/2^2
     rot X q[ancBase+(d-1)] by pi/2^2
     rot Z q[ancBase+(d-1)] by pi/2^2

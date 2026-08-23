@@ -25,11 +25,16 @@ namespace FormalRV.QParamPPM.Parser
 open FormalRV.Shor.Program.GateLang FormalRV.Descent.CoherentPPM
 open FormalRV.PPM.Prog FormalRV.QParamPPM
 
-/-- `c[e]` → `e`. -/
-def parseSlot (s : String) : Except String GExpr :=
+/-- A classical bit, in either register: `c[e]` the source program's records, `m[e]` the PPM
+measurement outcomes.  ★ Two registers, so a gadget never has to know the program's record width
+in order to avoid colliding with it. -/
+def parseSlot (s : String) : Except String CSite := do
   let t := s.trim
-  if t.startsWith "c[" && t.endsWith "]" then parseExpr ((t.drop 2).toString.dropRight 1)
-  else .error s!"expected `c[index]` in `{s}`"
+  if t.startsWith "c[" && t.endsWith "]" then
+    return ⟨← parseExpr ((t.drop 2).toString.dropRight 1), .c⟩
+  else if t.startsWith "m[" && t.endsWith "]" then
+    return ⟨← parseExpr ((t.drop 2).toString.dropRight 1), .m⟩
+  else .error s!"expected `c[index]` or `m[index]` in `{s}`"
 
 /-- `for 0 <= i < n:` → `(var, lo, hi)`. -/
 def parseFor (l : String) : Except String (String × GExpr × GExpr) := do
@@ -64,7 +69,7 @@ partial def parseStmt (ln ind : Nat) (l : String) (rest : Lines) :
   if l.startsWith "measure " then
     match (l.drop 8).toString.splitOn "->" with
     | [p, dst] => return (← measStmt (← parsePauli p) (← parseSlot dst), rest)
-    | _ => .error s!"line {ln}: expected `measure <P> -> c[e]`"
+    | _ => .error s!"line {ln}: expected `measure <P> -> c[e]` or `-> m[e]`"
   else if l.startsWith "frame " then
     return (← frameStmt (← parsePauli (l.drop 6).toString), rest)
   -- ★ THE TWO LEAVES THE GRAMMAR USED TO LACK.  Both are tested BEFORE the gadget-call branch,
@@ -131,7 +136,7 @@ partial def parseStmt (ln ind : Nat) (l : String) (rest : Lines) :
               let (cl, ch) ← range cS "c"
               let P ← parsePauli pauli
               if P.isEmpty then .error s!"line {ln}: `ppmrot` needs at least one Pauli factor"
-              else return (.ppmRot (P.map (fun f => (⟨f.2, f.1⟩ : PFactorS))) e m al ah cl ch, rest)
+              else return (.ppmRot P e m al ah cl ch, rest)
             | _ => .error s!"line {ln}: expected `anc[lo,hi) c[lo,hi)` after `magic states`"
           | _ => .error s!"line {ln}: expected `<m> magic states anc[lo,hi) c[lo,hi)` after `with`"
         | _ => .error s!"line {ln}: a `ppmrot` must say `with <m> magic states anc[lo,hi) c[lo,hi)`"
@@ -161,10 +166,12 @@ partial def parseStmt (ln ind : Nat) (l : String) (rest : Lines) :
         | none => .error s!"line {ln}: unknown magic species `{spT}` (|T> or |CCZ>)"
         | some sp2 =>
           let d := dst.trim
-          if !(d.startsWith "q[" && d.endsWith "]") then
-            .error s!"line {ln}: expected `prepare |T> -> q[e]`"
-          else return (.prepMagic sp2 (← parseExpr ((d.drop 2).toString.dropRight 1)), rest)
-    | _ => .error s!"line {ln}: expected `prepare |T> -> q[e]`"
+          -- ★ `anc[e]`, NOT `q[e]`: a magic state is factory-supplied resource, never one of the
+          --   program's own qubits, and only an `anc` site survives a call's `@ shift` unmoved.
+          if !(d.startsWith "anc[" && d.endsWith "]") then
+            .error s!"line {ln}: expected `prepare |T> -> anc[e]`"
+          else return (.prepMagic sp2 (← parseExpr ((d.drop 4).toString.dropRight 1)), rest)
+    | _ => .error s!"line {ln}: expected `prepare |T> -> anc[e]`"
   else if l.startsWith "when " && l.endsWith ":" then
     let sel ← parseSlot ((l.drop 5).toString.dropRight 1)
     let (body, rest') ← parseBlock ind rest
@@ -317,6 +324,15 @@ def parseFile (src : String) : Except String QppmFile := do
           out := { out with resource? := some kvs }
       i := i + 1 + body.length
     else i := i + 1
-  if out.prog matches .nop then .error "no `program[…]:` section" else return out
+  -- ★★ A FILE WITH NO `program` BLOCK IS A **LIBRARY** — legal exactly when it defines gadgets.
+  -- `cuccaro.prog`, `gidney.prog`, `modmult.prog` and `01_primer.prog` are four of the sixteen
+  -- programs in the tree and NONE of them has a top-level program; they exist to be called.
+  -- ⚠ The emptiness check is kept, not dropped: a file with neither a program NOR a gadget is
+  -- still nothing at all, and that is the case this refusal was really guarding.
+  if out.prog matches .nop then
+    if out.gadgets.isEmpty then
+      .error "no `program[…]:` section and no gadgets — the file defines nothing"
+    else return out
+  else return out
 
 end FormalRV.QParamPPM.Parser

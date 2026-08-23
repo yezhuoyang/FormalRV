@@ -39,8 +39,16 @@ partial def shape : PPMSymN → Nat × Nat
   | .ite _ x y         => let (c1, l1) := shape x; let (c2, l2) := shape y; (c1 + c2, l1 + l2)
   | _                  => (0, 0)
 
+/-- ★ WHERE EACH PROGRAM LIVES.  The corpus is NOT one directory: the arithmetic libraries sit
+beside the code they belong to, and the `Exercise/` set is a separate lineage. -/
+def srcOf (nm : String) : String :=
+  if nm == "cuccaro" || nm == "gidney" then s!"FormalRV/Arithmetic/Adder/{nm}.prog"
+  else if nm == "modmult" then "FormalRV/Arithmetic/ModMult/modmult.prog"
+  else if nm.startsWith "ex_" then s!"Exercise/programs/{nm.drop 3}.prog"
+  else s!"FormalRV/QParamSpec/QParam/{nm}.prog"
+
 def emit (nm : String) : IO Unit := do
-  let src ← SourceLoad.loadProg s!"FormalRV/QParamSpec/QParam/{nm}.prog"
+  let src ← SourceLoad.loadProg (srcOf nm)
   match Exercise.Parser.parseFile src with
   | .error e => IO.println s!"{nm}: .prog REFUSED — {e.take 90}"
   | .ok pf =>
@@ -50,8 +58,8 @@ def emit (nm : String) : IO Unit := do
     --   program.  This turns each one into the Pauli rotations it is -- a CNOT is three π/4
     --   rotations -- using the symbolic mirror of the repo's verified `GateDictionary`.
     let gs : List PPMGadget := pf.gadgets.filterMap (fun g =>
-      (Circ.toPPMSymN g.body).map (fun b => ⟨g.name, g.params, b.compileGates.synthesise⟩))
-    match (Circ.toPPMSymN pf.prog).map (fun p => p.compileGates.synthesise) with
+      (Circ.toPPMSymN g.body).map (fun b => ⟨g.name, g.params, b.compileGates.synthesise.injectT⟩))
+    match (Circ.toPPMSymN pf.prog).map (fun p => p.compileGates.synthesise.injectT) with
     | none => IO.println s!"{nm}: toPPMSymN refused the top-level program"
     | some prog =>
       let file : QppmFile :=
@@ -81,10 +89,10 @@ def emit (nm : String) : IO Unit := do
 corpus, which is the RESULT -- and is also exactly what a detector that never looks would return.
 So it is shown catching both violations it exists for before the corpus is trusted to pass it. -/
 def selfTest : IO Bool := do
-  let fine   := PPMSymN.rot ⟨false, .lit 3, [⟨.var "q", .z⟩]⟩              -- π/8: legal
-  let deep   := PPMSymN.rot ⟨false, .lit 5, [⟨.var "q", .z⟩]⟩              -- π/32: closed, NOT primitive
-  let param  := PPMSymN.rot ⟨false, .var "k", [⟨.var "q", .z⟩]⟩            -- parametric: should be ppmRot
-  let buried := PPMSymN.forRange "i" (.lit 0) (.var "n") (.cond (.lit 0) deep)  -- and it looks INSIDE
+  let fine   := PPMSymN.rot ⟨false, .lit 3, [⟨.var "q", .z, .q⟩]⟩              -- π/8: legal
+  let deep   := PPMSymN.rot ⟨false, .lit 5, [⟨.var "q", .z, .q⟩]⟩              -- π/32: closed, NOT primitive
+  let param  := PPMSymN.rot ⟨false, .var "k", [⟨.var "q", .z, .q⟩]⟩            -- parametric: should be ppmRot
+  let buried := PPMSymN.forRange "i" (.lit 0) (.var "n") (.cond ⟨.lit 0, .c⟩ deep)  -- and it looks INSIDE
   let ok := fine.nonCliffordT.isEmpty && deep.nonCliffordT.length == 1
             && param.nonCliffordT.length == 1 && buried.nonCliffordT.length == 1
   IO.println s!"[self-test] Clifford+T detector fires on π/32, on a parametric angle, and through a loop+cond: {if ok then "4/4 OK" else "FAILED"}"
@@ -94,5 +102,10 @@ def main : IO Unit := do
   unless ← selfTest do
     IO.println "⚠ detector self-test FAILED — refusing to emit"
     return
-  for nm in ["10_DJ", "20_Grover", "30_MeasAdder", "40_Lookup", "60_GE2021", "70_Gidney2025"] do
+  -- ★★ EVERY `.prog` IN THE TREE, not the six this script was originally handed.  A hand-written
+  --   list cannot answer "do all the Examples compile?" -- the ones it omits are the ones that fail.
+  for nm in [ "01_primer", "10_DJ", "20_Grover", "30_MeasAdder", "40_Lookup", "50_Shor"
+            , "60_GE2021", "70_Gidney2025"
+            , "cuccaro", "gidney", "modmult"
+            , "ex_DJ", "ex_Grover", "ex_Lookup", "ex_MeasAdder", "ex_Shor" ] do
     emit nm

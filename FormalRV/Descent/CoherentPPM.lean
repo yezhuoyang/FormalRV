@@ -117,10 +117,88 @@ set_option autoImplicit false
 `PPMSymN` is `PPMSym` (`Parametric.lean:40`) with four leaves added.  Its qubit indices are `GExpr`,
 so it is the program's own indexing — nothing is evaluated at compile time. -/
 
-/-- A symbolic Pauli factor: the qubit index is an EXPRESSION. -/
+/-- **WHICH REGISTER A SITE NAMES.**
+
+★★ THE REGISTER IS ON THE SITE, NOT ON THE OPERATION -- the same correction the system layer
+already forced, and for the same reason.  T-injection's joint measurement `measure Z q[c] Z q[t] Z
+anc[0]` touches a DATA qubit and a RESOURCE qubit in ONE Pauli product, so an op-level tag could not
+say which was which.
+
+⚠⚠ AND IT IS LOAD-BEARING, NOT COSMETIC.  `RotSym.eval` adds a call's `@ shift(k)` offset to
+EVERY factor index (`off + f.qubit.eval`).  Put the injection ancilla in the `q` space and any
+gadget invoked under a shift moves its ancilla by `k` -- directly into another gadget's data.  An
+`anc` site is IMMUNE to the offset: the resource register is not what a placement map places.
+
+★ The classical side needs no such tag: `.meas q c` already offsets the qubit and NOT the
+destination bit, so a record index is shift-immune today. -/
+inductive PReg where
+  | q      -- the program's own qubits: PLACED by `@ shift`
+  | anc    -- resource qubits (magic-state injection sites): NOT placed
+  deriving Repr, DecidableEq, Inhabited
+
+def PReg.pretty : PReg → String
+  | .q => "q" | .anc => "anc"
+
+/-- ★ THE OFFSET A PLACEMENT MAP CONTRIBUTES TO A SITE IN THIS REGISTER.  `anc` discards it. -/
+def PReg.offset (r : PReg) (off : Nat) : Nat :=
+  match r with | .q => off | .anc => 0
+
+/-- **WHICH CLASSICAL REGISTER A BIT NAMES.**
+
+★★ THE PPM OUTCOME BITS ARE A REGISTER OF THEIR OWN -- the "extra bits to store classical
+measurement results introduced to support PPM" the layer was asked for.  They are NOT the program's
+records, and keeping them apart is what makes T-injection expressible INSIDE A GADGET at all: an
+injection outcome placed in `c` would have to sit above the program's record width, and a gadget
+body cannot see that width.  `m[0]` needs no such knowledge.
+
+⚠ A record index is already immune to a call's `@ shift` (`.meas q c` offsets the qubit and NOT
+the destination), so this split is about COLLISION, not placement. -/
+inductive CReg where
+  | c      -- the source program's own records
+  | m      -- PPM measurement outcomes: injection, lattice surgery
+  deriving Repr, DecidableEq, Inhabited
+
+def CReg.pretty : CReg → String
+  | .c => "c" | .m => "m"
+
+/-- A classical bit: an index AND the register it lives in. -/
+structure CSite where
+  idx : GExpr
+  reg : CReg := .c
+  deriving Repr, DecidableEq
+
+/-- ⚠ A DELIBERATE COERCION, AND A NARROW ONE.  Every classical site that existed before the PPM
+outcome register did means the SOURCE PROGRAM's records, so `.c` is the right default and this lets
+the existing sites keep their spelling.  It does not fire the other way: an `m` bit must be written
+out, because writing one by accident is the mistake worth catching. -/
+instance : CoeHead GExpr CSite := ⟨fun e => ⟨e, .c⟩⟩
+
+def CSite.pretty (s : CSite) : String := s.reg.pretty ++ "[" ++ s.idx.pretty ++ "]"
+
+/-- **WHERE THE `m` REGISTER STARTS IN THE GROUND CLASSICAL SPACE.**
+
+★ A PARAMETER-POINT BINDING, not a number invented here -- the same mechanism `ppmRot` already
+uses for `tSynth`/`synthAnc`/`synthBits`.  The ground `PPMStmt` layer has ONE classical space, so
+`m[i]` has to land somewhere definite, and the only honest source for that base is the program's
+own record width, which is a `GExpr` over the program's parameters.
+
+⚠⚠ UNBOUND, THIS RETURNS 0 AND THE `m` BITS COLLIDE WITH THE RECORDS.  That is the
+`supportsOf`-`.getD` defect shape and it is NOT defended by a default -- a wrong base is a wrong
+base.  It is defended by `needsMBase`, which a consumer must check BEFORE grounding. -/
+def mBaseOf (aenv : ArrEnv) : Nat :=
+  match aenv.lookup "mBase" with | some f => f 0 | none => 0
+
+def CSite.eval (env : VarEnv) (aenv : ArrEnv) (s : CSite) : Nat :=
+  match s.reg with
+  | .c => s.idx.eval env aenv
+  | .m => mBaseOf aenv + s.idx.eval env aenv
+def CSite.subst (σ : List (String × GExpr)) (s : CSite) : CSite := ⟨s.idx.subst σ, s.reg⟩
+
+/-- A symbolic Pauli factor: the qubit index is an EXPRESSION, and it NAMES ITS REGISTER. -/
 structure PFactorS where
   qubit : GExpr
   kind  : PKind
+  reg   : PReg := .q
   deriving Repr, DecidableEq
 
 /-- A symbolic depth-parametric rotation `e^{∓i(π/2^exp)·axis}`.  Mirrors `RotN`
@@ -145,7 +223,7 @@ Sorting is pure canonicalisation, not a rewrite: the factors of a sparse Pauli p
 DISTINCT qubits, so they are tensor factors and commute. -/
 def RotSym.eval (env : VarEnv) (aenv : ArrEnv) (off : Nat) (r : RotSym) : RotN :=
   ⟨r.neg, ⟨r.exp.eval env aenv⟩,
-   (r.axis.map (fun f => (⟨off + f.qubit.eval env aenv, f.kind⟩ : PFactor))).mergeSort
+   (r.axis.map (fun f => (⟨f.reg.offset off + f.qubit.eval env aenv, f.kind⟩ : PFactor))).mergeSort
      (fun a b => a.qubit ≤ b.qubit)⟩
 
 /-- **WHICH DISTILLED RESOURCE A `prepMagic` DRAWS.**
@@ -171,7 +249,7 @@ inductive PPMSymN where
   /-- `c<dst> = Measure Z[q]` — `q` is the wire, `c` the SOURCE program's classical bit. -/
   | meas         (q c : GExpr)
   /-- Everything in `body`, gated on the source program's classical bit `c`. -/
-  | cond         (c : GExpr) (body : PPMSymN)
+  | cond         (c : CSite) (body : PPMSymN)
   | nop
   | app          (a b : PPMSymN)
   | embed        (off : GExpr) (body : PPMSymN)
@@ -183,10 +261,10 @@ inductive PPMSymN where
   QParamPPM.  `meas` above measures ONE wire in Z, which is what `Circ.measure` compiles to; a
   product is what lattice surgery actually performs and what `PPMStmt.measure` has always taken.
   Without it the parametric layer could not express its own ground layer's principal leaf. -/
-  | measP (P : List (PKind × GExpr)) (dst : GExpr)
+  | measP (P : List PFactorS) (dst : CSite)
   /-- **A PAULI-FRAME UPDATE** — `frame X[q]`.  ⚠ ADDED 2026-08-22.  Classical bookkeeping, ZERO
   physical operations, and `PPMStmt.frame`'s parametric counterpart. -/
-  | frameP (P : List (PKind × GExpr))
+  | frameP (P : List PFactorS)
   /-- **A GADGET CALL** — ★ PHASE L0 (`REFACTOR_PLAN_LOWER_LAYERS.md` §4).  ⚠ ADDED 2026-08-22.
 
   Without this the parametric PPM layer could not express a gadget at all, so every `.prog` had to
@@ -241,10 +319,10 @@ def PPMSymN.substE (σ : List (String × GExpr)) : PPMSymN → PPMSymN
                               | .X q => .X (q.subst σ)
                               | .CX a b => .CX (a.subst σ) (b.subst σ)
                               | .CCX a b c => .CCX (a.subst σ) (b.subst σ) (c.subst σ))
-  | .rot r          => .rot ⟨r.neg, r.exp.subst σ, r.axis.map (fun f => ⟨f.qubit.subst σ, f.kind⟩)⟩
+  | .rot r          => .rot ⟨r.neg, r.exp.subst σ, r.axis.map (fun f => ⟨f.qubit.subst σ, f.kind, f.reg⟩)⟩
   | .meas q c       => .meas (q.subst σ) (c.subst σ)
-  | .measP P d      => .measP (P.map (fun f => (f.1, f.2.subst σ))) (d.subst σ)
-  | .frameP P       => .frameP (P.map (fun f => (f.1, f.2.subst σ)))
+  | .measP P d      => .measP (P.map (fun f => ⟨f.qubit.subst σ, f.kind, f.reg⟩)) (d.subst σ)
+  | .frameP P       => .frameP (P.map (fun f => ⟨f.qubit.subst σ, f.kind, f.reg⟩))
   | .cond c b       => .cond (c.subst σ) (PPMSymN.substE σ b)
   | .app a b        => .app (PPMSymN.substE σ a) (PPMSymN.substE σ b)
   | .embed o b      => .embed (o.subst σ) (PPMSymN.substE σ b)
@@ -263,7 +341,7 @@ def PPMSymN.substE (σ : List (String × GExpr)) : PPMSymN → PPMSymN
   | .call nm as m   => .call nm (as.map (fun a => a.subst σ)) m
   | .prepMagic sp d => .prepMagic sp (d.subst σ)
   | .ppmRot ax e m al ah cl ch =>
-      .ppmRot (ax.map (fun f => ⟨f.qubit.subst σ, f.kind⟩)) (e.subst σ) (m.subst σ)
+      .ppmRot (ax.map (fun f => ⟨f.qubit.subst σ, f.kind, f.reg⟩)) (e.subst σ) (m.subst σ)
         (al.subst σ) (ah.subst σ) (cl.subst σ) (ch.subst σ)
 
 /-- A PPM gadget definition — the parametric analogue of `GadgetDef`. -/
@@ -286,15 +364,15 @@ def PPMSymN.seqAll : List PPMSymN → PPMSymN
 /-- `Rz q k` = `diag(1, e^{−iπ/2^k})` — ONE `Z[q]` rotation at depth `k+1`, sign negative.
 See the module header for the derivation; §2 checks it numerically. -/
 def rzRotSym (q k : GExpr) : RotSym :=
-  ⟨true, .add k (.lit 1), [⟨q, PKind.z⟩]⟩
+  ⟨true, .add k (.lit 1), [⟨q, PKind.z, .q⟩]⟩
 
 /-- `ctrl a (Rz b k)` — the COHERENT controlled phase, as THREE `Z`-type rotations at depth `k+2`
 with signs `−, −, +`.  This is `cpRungRots` (`ExactQFTInPPM.lean:139`) written symbolically; §2
 pins that the two agree constructor for constructor at every ground `(d, x, y)`. -/
 def cpRungSym (k a b : GExpr) : List RotSym :=
-  [ ⟨true,  .add k (.lit 2), [⟨a, PKind.z⟩]⟩
-  , ⟨true,  .add k (.lit 2), [⟨b, PKind.z⟩]⟩
-  , ⟨false, .add k (.lit 2), [⟨a, PKind.z⟩, ⟨b, PKind.z⟩]⟩ ]
+  [ ⟨true,  .add k (.lit 2), [⟨a, PKind.z, .q⟩]⟩
+  , ⟨true,  .add k (.lit 2), [⟨b, PKind.z, .q⟩]⟩
+  , ⟨false, .add k (.lit 2), [⟨a, PKind.z, .q⟩, ⟨b, PKind.z, .q⟩]⟩ ]
 
 /-! ## §2. ★★★★★ THE COMPILER.
 
@@ -308,9 +386,9 @@ def Circ.toPPMSymN : Circ → Option PPMSymN
   | .CX a b      => some (.gate (.CX a b))
   | .CCX a b c   => some (.gate (.CCX a b c))
   | .H q         => some (PPMSymN.seqAll
-                            [ PPMSymN.rot ⟨false, .lit 2, [⟨q, PKind.z⟩]⟩
-                            , PPMSymN.rot ⟨false, .lit 2, [⟨q, PKind.x⟩]⟩
-                            , PPMSymN.rot ⟨false, .lit 2, [⟨q, PKind.z⟩]⟩ ])
+                            [ PPMSymN.rot ⟨false, .lit 2, [⟨q, PKind.z, .q⟩]⟩
+                            , PPMSymN.rot ⟨false, .lit 2, [⟨q, PKind.x, .q⟩]⟩
+                            , PPMSymN.rot ⟨false, .lit 2, [⟨q, PKind.z, .q⟩]⟩ ])
   | .Rz q k      => some (.rot (rzRotSym q k))
   | .measure q c => some (.meas q c)
   | .cif c b     => (Circ.toPPMSymN b).map (PPMSymN.cond c)
@@ -345,19 +423,19 @@ proves their T-count equals `Gate.tcount` on the nose.
 T-type rotation that must consume a magic state. -/
 
 /-- `X q` -- one π/2 rotation about X. -/
-def xRotsSym (q : GExpr) : List RotSym := [⟨false, .lit 1, [⟨q, PKind.x⟩]⟩]
+def xRotsSym (q : GExpr) : List RotSym := [⟨false, .lit 1, [⟨q, PKind.x, .q⟩]⟩]
 
 /-- `CX c t` -- THREE π/4 rotations.  `GateDictionary.cnotGate`, symbolically. -/
 def cxRotsSym (c t : GExpr) : List RotSym :=
-  [ ⟨false, .lit 2, [⟨c, PKind.z⟩, ⟨t, PKind.x⟩]⟩
-  , ⟨true,  .lit 2, [⟨c, PKind.z⟩]⟩
-  , ⟨true,  .lit 2, [⟨t, PKind.x⟩]⟩ ]
+  [ ⟨false, .lit 2, [⟨c, PKind.z, .q⟩, ⟨t, PKind.x, .q⟩]⟩
+  , ⟨true,  .lit 2, [⟨c, PKind.z, .q⟩]⟩
+  , ⟨true,  .lit 2, [⟨t, PKind.x, .q⟩]⟩ ]
 
 /-- `H q` -- the Z-X-Z Euler decomposition, three π/4 rotations. -/
 def hRotsSym (q : GExpr) : List RotSym :=
-  [ ⟨false, .lit 2, [⟨q, PKind.z⟩]⟩
-  , ⟨false, .lit 2, [⟨q, PKind.x⟩]⟩
-  , ⟨false, .lit 2, [⟨q, PKind.z⟩]⟩ ]
+  [ ⟨false, .lit 2, [⟨q, PKind.z, .q⟩]⟩
+  , ⟨false, .lit 2, [⟨q, PKind.x, .q⟩]⟩
+  , ⟨false, .lit 2, [⟨q, PKind.z, .q⟩]⟩ ]
 
 /-- `CCZ a b c` -- SEVEN π/8 rotations: `+` on the three singles and the triple, `-` on the three
 pairs.  T-count 7, no ancilla, and the rotation IR shows it directly.
@@ -368,13 +446,13 @@ unnecessary: the seven-rotation SET is symmetric under permuting `a b c`, so the
 canonical printing order.  Recorded because "the ground version sorts and this one cannot" is
 exactly the kind of difference that otherwise gets discovered later. -/
 def cczRotsSym (a b c : GExpr) : List RotSym :=
-  [ ⟨false, .lit 3, [⟨a, PKind.z⟩]⟩
-  , ⟨false, .lit 3, [⟨b, PKind.z⟩]⟩
-  , ⟨false, .lit 3, [⟨c, PKind.z⟩]⟩
-  , ⟨true,  .lit 3, [⟨a, PKind.z⟩, ⟨b, PKind.z⟩]⟩
-  , ⟨true,  .lit 3, [⟨a, PKind.z⟩, ⟨c, PKind.z⟩]⟩
-  , ⟨true,  .lit 3, [⟨b, PKind.z⟩, ⟨c, PKind.z⟩]⟩
-  , ⟨false, .lit 3, [⟨a, PKind.z⟩, ⟨b, PKind.z⟩, ⟨c, PKind.z⟩]⟩ ]
+  [ ⟨false, .lit 3, [⟨a, PKind.z, .q⟩]⟩
+  , ⟨false, .lit 3, [⟨b, PKind.z, .q⟩]⟩
+  , ⟨false, .lit 3, [⟨c, PKind.z, .q⟩]⟩
+  , ⟨true,  .lit 3, [⟨a, PKind.z, .q⟩, ⟨b, PKind.z, .q⟩]⟩
+  , ⟨true,  .lit 3, [⟨a, PKind.z, .q⟩, ⟨c, PKind.z, .q⟩]⟩
+  , ⟨true,  .lit 3, [⟨b, PKind.z, .q⟩, ⟨c, PKind.z, .q⟩]⟩
+  , ⟨false, .lit 3, [⟨a, PKind.z, .q⟩, ⟨b, PKind.z, .q⟩, ⟨c, PKind.z, .q⟩]⟩ ]
 
 /-- **EVERY GATE LEAF, AS PPM ROTATIONS.**  `GateDictionary.gateRots`, symbolically. -/
 def gateRotsSym : GateS → List RotSym
@@ -510,7 +588,10 @@ not followed. -/
 def PPMSymN.magicCountRaw : PPMSymN → GExpr
   | .rot r              => if r.isTType then .lit 1 else .lit 0
   | .ppmRot _ _ m _ _ _ _ => m
-  | .prepMagic _ _      => .lit 0
+  -- ★★ ONE, NOT ZERO -- and that is what makes the count INVARIANT UNDER `injectT`.  Before the
+  --   pass the demand is carried by the π/8 rotations; after it, by the prepared states.  Scoring
+  --   `prepMagic` as 0 would make injection look like it eliminated the cost it actually NAMES.
+  | .prepMagic _ _      => .lit 1
   | .app a b            => .add a.magicCountRaw b.magicCountRaw
   | .cond _ b           => b.magicCountRaw
   | .embed _ b          => b.magicCountRaw
@@ -520,6 +601,70 @@ def PPMSymN.magicCountRaw : PPMSymN → GExpr
   | .forRangeDown _ hi b => .mul hi b.magicCountRaw
   | .call _ _ _         => .lit 0
   | _                   => .lit 0
+
+/-! ## §2f. ★★ T-INJECTION: THE π/8 ROTATION CONSUMES A PREPARED MAGIC STATE.
+
+A π/8 rotation is not an operation the hardware has.  It is performed by CONSUMING a distilled
+`|T⟩`, and until this pass ran, a `.rot` at `exp = 3` merely *implied* that -- `magicCount` could
+add it up, but nothing in the program prepared anything or named where it went.
+
+★ THE GADGET (Litinski, *A Game of Surface Codes*, §3.2 -- one-bit teleportation):
+
+    prepare |T> -> anc[a]
+    measure <P> Z anc[a] -> m[0]      the joint measurement: data AND resource in ONE product
+    when m[0]: rot <P> by pi/2^2      the S-type correction, Clifford, free at this layer
+    measure X anc[a] -> m[1]          consume the ancilla; this is what frees the site
+    when m[1]: frame <P>              the Pauli byproduct, frame-only, zero operations
+
+⚠⚠ THE SHAPE IS IMPLEMENTED; THE IDENTITY IS NOT PROVED HERE.  That the five lines above equal
+`P_{π/8}` is the textbook construction, and this file does not verify it -- there is no
+measurement-based rotation identity in the repo to appeal to.  It is an OPEN OBLIGATION, recorded
+as one, not a theorem.
+
+★★ WHY ONE ANCILLA SITE SERVES THE WHOLE PROGRAM.  `.app` is sequential composition, so every
+injection completes -- prepare, measure, measure -- before the next begins, and the site is free
+again.  The number of magic STATES (thousands) is therefore NOT the number of ancilla SITES (one).
+That distinction is already the one `ppmRot` writes down when it says `3·eps magic states anc[0,1)`:
+many states, one site.  A `for` loop does not change this -- its trips are sequential too.
+
+⚠ AND THE SITE MUST BE IN THE `anc` REGISTER, NOT `q`.  `RotSym.eval` adds a call's `@ shift(k)`
+to every `q` factor, so an injection ancilla in the `q` space would move with the caller's placement
+-- straight into another gadget's data.  Same for the outcome bits: `m[0]`/`m[1]` are the PPM
+outcome register, so a gadget body never has to know the program's record width to avoid it. -/
+
+/-- One π/8 rotation, replaced by the injection that performs it. -/
+def injectTRot (a : GExpr) (r : RotSym) : PPMSymN :=
+  .app (.prepMagic .tState a) <|
+  .app (.measP (r.axis ++ [⟨a, .z, .anc⟩]) ⟨.lit 0, .m⟩) <|
+  .app (.cond ⟨.lit 0, .m⟩ (.rot ⟨r.neg, .lit 2, r.axis⟩)) <|
+  .app (.measP [⟨a, .x, .anc⟩] ⟨.lit 1, .m⟩)
+       (.cond ⟨.lit 1, .m⟩ (.frameP r.axis))
+
+/-- **THE T-INJECTION PASS.**  Structure-preserving: loops stay loops, calls stay calls. -/
+def PPMSymN.injectT : PPMSymN → PPMSymN
+  | .rot r              => if r.isTType then injectTRot (.lit 0) r else .rot r
+  | .app a b            => .app a.injectT b.injectT
+  | .cond c b           => .cond c b.injectT
+  | .embed o b          => .embed o b.injectT
+  | .ite p x y          => .ite p x.injectT y.injectT
+  | .forRange v l h b   => .forRange v l h b.injectT
+  | .forRangeH v l h b  => .forRangeH v l h b.injectT
+  | .forRangeDown v h b => .forRangeDown v h b.injectT
+  | p                   => p
+
+/-- ⚠ DOES THIS PROGRAM USE THE `m` REGISTER?  A consumer that grounds it MUST bind `mBase` first,
+or the outcome bits land on top of the records. -/
+def PPMSymN.needsMBase : PPMSymN → Bool
+  | .measP _ d          => d.reg == .m
+  | .meas _ _           => false
+  | .cond c b           => c.reg == .m || b.needsMBase
+  | .app a b            => a.needsMBase || b.needsMBase
+  | .embed _ b          => b.needsMBase
+  | .ite _ x y          => x.needsMBase || y.needsMBase
+  | .forRange _ _ _ b   => b.needsMBase
+  | .forRangeH _ _ _ b  => b.needsMBase
+  | .forRangeDown _ _ b => b.needsMBase
+  | _                   => false
 
 /-- **THE ROTATIONS THAT ARE NOT Clifford+T.**
 
@@ -597,9 +742,9 @@ partial def PPMSymN.eventsIn (genv : PPMGadgetEnv) (env : VarEnv) (aenv : ArrEnv
   | .gate g      => (gateRots (g.eval env aenv off)).map (fun r => .rot (ofRot r))
   | .rot r       => [.rot (r.eval env aenv off)]
   | .meas q c    => [.meas (off + q.eval env aenv) (c.eval env aenv)]
-  | .measP P dst => [.measP ((P.map (fun f => (⟨off + f.2.eval env aenv, f.1⟩ : PFactor))).mergeSort
+  | .measP P dst => [.measP ((P.map (fun f => (⟨f.reg.offset off + f.qubit.eval env aenv, f.kind⟩ : PFactor))).mergeSort
                               (fun a b => a.qubit ≤ b.qubit)) (dst.eval env aenv)]
-  | .frameP P    => [.frameP ((P.map (fun f => (⟨off + f.2.eval env aenv, f.1⟩ : PFactor))).mergeSort
+  | .frameP P    => [.frameP ((P.map (fun f => (⟨f.reg.offset off + f.qubit.eval env aenv, f.kind⟩ : PFactor))).mergeSort
                               (fun a b => a.qubit ≤ b.qubit))]
   | .cond c b    => [.cond (c.eval env aenv) (PPMSymN.eventsIn genv env aenv off b)]
   | .app p q     => PPMSymN.eventsIn genv env aenv off p ++ PPMSymN.eventsIn genv env aenv off q
@@ -693,9 +838,9 @@ def PPMSymN.events (env : VarEnv) (aenv : ArrEnv) (off : Nat) : PPMSymN → List
   | .meas q c    => [.meas (off + q.eval env aenv) (c.eval env aenv)]
   -- ★ Every factor's wire is offset by `off`, exactly as the single-wire arm does — the placement
   -- discipline must not differ between the one-factor and many-factor forms.
-  | .measP P dst => [.measP ((P.map (fun f => (⟨off + f.2.eval env aenv, f.1⟩ : PFactor))).mergeSort
+  | .measP P dst => [.measP ((P.map (fun f => (⟨f.reg.offset off + f.qubit.eval env aenv, f.kind⟩ : PFactor))).mergeSort
                               (fun a b => a.qubit ≤ b.qubit)) (dst.eval env aenv)]
-  | .frameP P    => [.frameP ((P.map (fun f => (⟨off + f.2.eval env aenv, f.1⟩ : PFactor))).mergeSort
+  | .frameP P    => [.frameP ((P.map (fun f => (⟨f.reg.offset off + f.qubit.eval env aenv, f.kind⟩ : PFactor))).mergeSort
                               (fun a b => a.qubit ≤ b.qubit))]
   | .cond c b    => [.cond (c.eval env aenv) (PPMSymN.events env aenv off b)]
   | .app p q     => PPMSymN.events env aenv off p ++ PPMSymN.events env aenv off q
