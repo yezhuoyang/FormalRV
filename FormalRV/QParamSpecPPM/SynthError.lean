@@ -38,6 +38,10 @@
   `within` clause would range over an empty set of policies and be vacuous.
 -/
 import FormalRV.Descent.ApproxError
+-- ⚠ §3 needs a STRICT upper bound on π.  `Real.pi_le_four` (≤) comes in with the trigonometric
+--   basics; `Real.pi_lt_four` (<) lives here and is not otherwise reachable, and the dichotomy
+--   below is false without strictness.
+import Mathlib.Analysis.Real.Pi.Bounds
 
 namespace FormalRV.QParamSpecPPM.SynthError
 
@@ -150,5 +154,72 @@ noncomputable def RSPolicy.tight (K : ℝ) : RSPolicy where
   eps := fun t => (2 : ℝ) ^ (-((t : ℝ) - K) / 3)
   eps_pos := fun _ => Real.rpow_pos_of_pos (by norm_num) _
   eps_le := fun _ => le_refl _
+
+/-! ## §3. ⚠⚠ **WHY THE ARTIFACT CANNOT CARRY THIS NUMBER — AND WHAT IT CLAIMS INSTEAD**
+
+The `.qppm` files write their error budget as `within ||.|| <= (n·synthEps[j+1])`, a `GExpr`.
+**`GExpr` is ℕ-valued** (`GExpr.eval : VarEnv → ArrEnv → Nat`), and `synthEps[·]` is an ARRAY
+PARAMETER that nothing in the tree binds.
+
+⚠⚠ **AN UNBOUND ARRAY PARAMETER EVALUATES TO `0`, NOT TO AN ERROR.**  `GExpr.eval`'s `.idx` arm
+returns `0` when the name is absent from the `ArrEnv`, so as the corpus stands the bound reads
+
+      ‖·‖ ≤ 0
+
+which is not a missing claim — it is the claim of EXACTNESS, the strongest available, and precisely
+the one this whole module exists to deny.  MEASURED: `n·synthEps[j+1]` at `n = 5, j = 3` with no
+arrays bound evaluates to `0`, and so does `totallyMadeUp[j]` — a real budget and a typo are
+indistinguishable.  Same vacuity class as a free name in a gadget body elaborating to `0`.
+
+★ AND NO ℕ-VALUED BINDING CAN FIX IT, which is why this is a LANGUAGE limit and not an oversight.
+The theorem below is the dichotomy: for every rotation depth the corpus actually uses, a natural
+number is either UNSOUND (`0`, below the true error) or TRIVIAL (`≥ 1`, above the operator-norm
+diameter of the whole problem, since `‖U − V‖ ≤ 2` for unitaries).  There is nothing in between,
+because the true value lies strictly inside `(0, 1)`.
+
+⇒ **THE `within` COLUMN CANNOT BE CLOSED INSIDE `GExpr`.**  It needs a real-valued clause, bound to
+`synthEps` (§1) or `synthEpsRS` (§2).  Until then the four `ppmrot`-bearing files state a budget
+that denotes `0`, and `scripts/CheckQppmSpecs.lean` checks that figure for INTERNAL CONSISTENCY
+with the `synthEps` resource key — which it has, and which is a different property from soundness.
+-/
+
+/-- Every depth the corpus uses is `≥ 2`, and there the truncation error is below one. -/
+theorem synthEps_lt_one {k : ℕ} (hk : 2 ≤ k) : synthEps k < 1 := by
+  unfold synthEps
+  have hpos : (0 : ℝ) < 2 ^ k := by positivity
+  have h4 : (4 : ℝ) ≤ 2 ^ k := by
+    calc (4 : ℝ) = 2 ^ (2 : ℕ) := by norm_num
+    _ ≤ 2 ^ k := by
+        apply pow_le_pow_right₀ (by norm_num : (1:ℝ) ≤ 2) hk
+  rw [div_lt_one hpos]
+  calc Real.pi < 4 := Real.pi_lt_four
+  _ ≤ 2 ^ k := h4
+
+/-- ★★ **THE DICHOTOMY: A ℕ-VALUED ERROR BUDGET IS UNSOUND OR TRIVIAL.**
+
+A natural number `m` bounds the truncation error at depth `k ≥ 2` **exactly when `m ≥ 1`**.  So the
+`0` the artifact currently denotes is unsound, and the smallest sound value is `1` — per rotation,
+against an operator-norm difference that never exceeds `2` in the first place.
+
+⇒ the budget has to leave `GExpr` to say anything. -/
+theorem nat_bound_unsound_or_trivial {k : ℕ} (hk : 2 ≤ k) (m : ℕ) :
+    synthEps k ≤ (m : ℝ) ↔ 1 ≤ m := by
+  constructor
+  · intro h
+    by_contra hm
+    push_neg at hm
+    have hm0 : m = 0 := by omega
+    subst hm0
+    have := synthEps_pos k
+    simp at h
+    linarith
+  · intro h
+    have h1 : (1 : ℝ) ≤ (m : ℝ) := by exact_mod_cast h
+    linarith [synthEps_lt_one hk]
+
+/-- ⚠ AND THE UNSOUND END IS EXHIBITED, not merely argued: `0` does NOT bound the error, at the
+shallowest depth the corpus uses. -/
+theorem zero_is_not_a_bound : ¬ (synthEps 2 ≤ (0 : ℕ)) := by
+  simpa using (nat_bound_unsound_or_trivial (k := 2) (le_refl 2) 0).not.mpr (by omega)
 
 end FormalRV.QParamSpecPPM.SynthError
