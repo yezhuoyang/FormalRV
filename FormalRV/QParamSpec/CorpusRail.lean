@@ -613,4 +613,23 @@ theorem basisOf_range_is_satisfiable (de : DefEnv) (F : Nat) (c : Ctx) :
         (valN_lit _ _ _ _) (valN_lit _ _ _ _)]
   decide
 
+/-! ### §9b the ensures CELLS of a contiguous band — the parametric counterpart of a `rcases` -/
+
+/-- ★★★★★ `gidneyFirst` could `rcases` its five ensures cells.  A band of width `3*i+5` has no
+    finite case list, so the cells are characterised by MEMBERSHIP instead: every cell of
+    `|e⟩_q[0, E)` is `(w, bit w of e)` for some `w < n`. -/
+theorem writerCells_range_mem (de : DefEnv) (F : Nat) (c : Ctx) (E e : SExpr) (n v : Nat)
+    (hE : SExpr.evalF de F c E = (n : ℂ)) (he : SExpr.evalF de F c e = (v : ℂ)) :
+    ∀ p ∈ writerCells de F c (Writer.ketE e (Band.range Space.q (SExpr.lit 0) E)),
+      p.1 < n ∧ p.2 = Nat.testBit v p.1 := by
+  intro p hp
+  simp only [writerCells, wires_range_zero de F c E n hE, valN_toN he,
+             List.mem_map] at hp
+  obtain ⟨q, hq, rfl⟩ := hp
+  obtain ⟨_, hlt, hget⟩ := List.mem_zipIdx hq
+  simp only [List.length_range, Nat.zero_add] at hlt
+  simp only [List.getElem_range, Nat.sub_zero] at hget
+  exact ⟨by omega, by simp [hget]⟩
+
+
 end FormalRV.QParamSpec.CorpusRail

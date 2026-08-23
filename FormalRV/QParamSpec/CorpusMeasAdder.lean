@@ -638,5 +638,315 @@ theorem gidneyFirst_meets_its_spec (F : Nat) (c : Ctx) (dim : Nat) (hdim : 5 ≤
   cases hC
   exact gidneyFirst_correct F c dim hdim
 
+
+/-! ## §7 the `gidneyInterior` pins — the parsed shapes and the PARAMETRIC lowering -/
+
+theorem gidneyInterior_binders : maGidneyInteriorReq.binders
+    = [("x", some (SExpr.pow (.lit 2) (SExpr.add (SExpr.mul (.lit 3) (.var "i")) (.lit 5))))] := rfl
+
+theorem gidneyInterior_assumes : maGidneyInteriorReq.assumes
+    = some { ket := .w (.ketE (.var "x")
+        (.range .q (.lit 0) (SExpr.add (SExpr.mul (.lit 3) (.var "i")) (.lit 5)))) } := rfl
+
+theorem gidneyInterior_ensures : maGidneyInteriorReq.ensures
+    = some { ket := .w (.ketE (.app "vInt" [.var "i", .var "x"])
+        (.range .q (.lit 0) (SExpr.add (SExpr.mul (.lit 3) (.var "i")) (.lit 5)))) } := rfl
+
+theorem gidneyInterior_lower (dim off I : Nat) :
+    (FormalRV.QParam.elabAt maGadgets [] 8 [("i", I)]
+        (Circ.call "gidneyInterior" [GExpr.var "i"] MapExpr.idM)).toBaseCom
+          [] dim [("i", I)] off
+      = some (Com.useq (Com.embedU (BaseUCom.CCX (off+3*I) (off+(3*I+1)) (off+(3*I+2))))
+                (Com.useq (Com.embedU (BaseUCom.CNOT (off+(3*(I-1)+2)) (off+(3*I+2))))
+                  (Com.useq (Com.embedU (BaseUCom.CNOT (off+(3*I+2)) (off+(3*(I+1)))))
+                            (Com.embedU (BaseUCom.CNOT (off+(3*I+2)) (off+(3*(I+1)+1))))))) := rfl
+
+
+/-! ## §7 ★★★★★ `gidneyInterior` — THE FIRST PARAMETRIC ROW
+
+⚠ `gidneyFirst` could enumerate its five wires; this one cannot.  Its band is `q[0, 3*i+5)` and its
+six wires are `3*(i-1)+2 … 3*i+4`, so it runs entirely on `CorpusRail` §9 (`basisOf_range_eval`)
+and the distinctness side conditions become `omega` obligations under `1 ≤ i`.
+
+⚠ `3*(i-1)+2` is MONUS at `i = 0` — it would read wire `2`, aliasing the first cell — which is
+exactly what the block's `requires 1 ≤ i` rules out.  `hI1` below is that `requires`, and
+`valN_sub` cannot even be applied without it. -/
+
+/-- the Nat reading of the file's `vInt` — pinned to the parse by `ma_vInt_value`. -/
+def vIntNat (I x : Nat) : Nat :=
+  cxNat (3*I+2) (3*(I+1)+1)
+    (cxNat (3*I+2) (3*(I+1))
+      (cxNat (3*(I-1)+2) (3*I+2)
+        (ccxNat (3*I) (3*I+1) (3*I+2) x)))
+
+/-- the file's `vInt` body, named so the `rfl` pin below is a one-liner. -/
+abbrev vIntBody : SExpr :=
+  SExpr.app "cxV"
+    [SExpr.add (SExpr.mul (.lit 3) (.var "i")) (.lit 2),
+     SExpr.add (SExpr.mul (.lit 3) (SExpr.add (.var "i") (.lit 1))) (.lit 1),
+     SExpr.app "cxV"
+       [SExpr.add (SExpr.mul (.lit 3) (.var "i")) (.lit 2),
+        SExpr.mul (.lit 3) (SExpr.add (.var "i") (.lit 1)),
+        SExpr.app "cxV"
+          [SExpr.add (SExpr.mul (.lit 3) (SExpr.sub (.var "i") (.lit 1))) (.lit 2),
+           SExpr.add (SExpr.mul (.lit 3) (.var "i")) (.lit 2),
+           SExpr.app "ccxV"
+             [SExpr.mul (.lit 3) (.var "i"),
+              SExpr.add (SExpr.mul (.lit 3) (.var "i")) (.lit 1),
+              SExpr.add (SExpr.mul (.lit 3) (.var "i")) (.lit 2),
+              .var "x"]]]]
+
+theorem vInt_lookup : maDefs.find? (fun p => p.1 == "vInt")
+    = some ("vInt", { params := ["i","x"], body := vIntBody }) := rfl
+
+theorem ma_vInt_unfold (F : Nat) (c : Ctx) (I X : SExpr) :
+    SExpr.evalF maDefs (F+1) c (SExpr.app "vInt" [I, X])
+      = SExpr.evalF maDefs F
+          { c with vars := [("i", SExpr.evalF maDefs F c I),
+                            ("x", SExpr.evalF maDefs F c X)] ++ c.vars }
+          vIntBody := by
+  conv_lhs => rw [SExpr.evalF]
+  rw [vInt_lookup]
+  rfl
+
+/-- ★★★★★ `vInt` IS the body of `gidneyInterior`, as arithmetic.  Eight `.app` levels deep. -/
+theorem ma_vInt_value (F : Nat) (c : Ctx) (Ie Xe : SExpr) (I x : Nat)
+    (hI : SExpr.evalF maDefs (F+7) c Ie = (I : ℂ))
+    (hx : SExpr.evalF maDefs (F+7) c Xe = (x : ℂ))
+    (hI1 : 1 ≤ I) :
+    SExpr.evalF maDefs (F+8) c (SExpr.app "vInt" [Ie, Xe]) = ((vIntNat I x : Nat) : ℂ) := by
+  rw [ma_vInt_unfold (F+7) c Ie Xe, hI, hx]
+  set c' : Ctx := { c with vars := [("i", (I:ℂ)), ("x", (x:ℂ))] ++ c.vars } with hc'
+  have hvi : ∀ f, SExpr.evalF maDefs f c' (SExpr.var "i") = (I : ℂ) :=
+    fun f => valN_var _ _ _ _ _ rfl
+  have hvx : ∀ f, SExpr.evalF maDefs f c' (SExpr.var "x") = (x : ℂ) :=
+    fun f => valN_var _ _ _ _ _ rfl
+  -- the six wire expressions, as naturals
+  have e3i : ∀ f, SExpr.evalF maDefs f c' (SExpr.mul (.lit 3) (.var "i")) = ((3*I : Nat) : ℂ) :=
+    fun f => valN_mul _ _ _ _ _ 3 I (valN_lit _ _ _ _) (hvi f)
+  have eA : ∀ f, SExpr.evalF maDefs f c'
+      (SExpr.add (SExpr.mul (.lit 3) (.var "i")) (.lit 2)) = ((3*I+2 : Nat) : ℂ) :=
+    fun f => valN_add _ _ _ _ _ (3*I) 2 (e3i f) (valN_lit _ _ _ _)
+  have eQ : ∀ f, SExpr.evalF maDefs f c'
+      (SExpr.add (SExpr.mul (.lit 3) (.var "i")) (.lit 1)) = ((3*I+1 : Nat) : ℂ) :=
+    fun f => valN_add _ _ _ _ _ (3*I) 1 (e3i f) (valN_lit _ _ _ _)
+  have ei1 : ∀ f, SExpr.evalF maDefs f c' (SExpr.add (.var "i") (.lit 1)) = ((I+1 : Nat) : ℂ) :=
+    fun f => valN_add _ _ _ _ _ I 1 (hvi f) (valN_lit _ _ _ _)
+  have eB' : ∀ f, SExpr.evalF maDefs f c'
+      (SExpr.mul (.lit 3) (SExpr.add (.var "i") (.lit 1))) = ((3*(I+1) : Nat) : ℂ) :=
+    fun f => valN_mul _ _ _ _ _ 3 (I+1) (valN_lit _ _ _ _) (ei1 f)
+  have eB : ∀ f, SExpr.evalF maDefs f c'
+      (SExpr.add (SExpr.mul (.lit 3) (SExpr.add (.var "i") (.lit 1))) (.lit 1))
+      = ((3*(I+1)+1 : Nat) : ℂ) :=
+    fun f => valN_add _ _ _ _ _ (3*(I+1)) 1 (eB' f) (valN_lit _ _ _ _)
+  have ei_1 : ∀ f, SExpr.evalF maDefs f c' (SExpr.sub (.var "i") (.lit 1)) = ((I-1 : Nat) : ℂ) :=
+    fun f => valN_sub _ _ _ _ _ I 1 (hvi f) (valN_lit _ _ _ _) hI1
+  have eC : ∀ f, SExpr.evalF maDefs f c'
+      (SExpr.add (SExpr.mul (.lit 3) (SExpr.sub (.var "i") (.lit 1))) (.lit 2))
+      = ((3*(I-1)+2 : Nat) : ℂ) :=
+    fun f => valN_add _ _ _ _ _ (3*(I-1)) 2
+      (valN_mul _ _ _ _ _ 3 (I-1) (valN_lit _ _ _ _) (ei_1 f)) (valN_lit _ _ _ _)
+  -- innermost first
+  have h1 := ma_ccxV_value F c' _ _ _ _ (3*I) (3*I+1) (3*I+2) x
+    (e3i (F+3)) (eQ (F+3)) (eA (F+3)) (hvx (F+3))
+  have h2 := ma_cxV_value (F+1) c' _ _ _ (3*(I-1)+2) (3*I+2) (ccxNat (3*I) (3*I+1) (3*I+2) x)
+    (eC (F+4)) (eA (F+4)) h1
+  have h3 := ma_cxV_value (F+2) c' _ _ _ (3*I+2) (3*(I+1))
+    (cxNat (3*(I-1)+2) (3*I+2) (ccxNat (3*I) (3*I+1) (3*I+2) x))
+    (eA (F+5)) (eB' (F+5)) h2
+  exact ma_cxV_value (F+3) c' _ _ _ (3*I+2) (3*(I+1)+1) _ (eA (F+6)) (eB (F+6)) h3
+
+/-! ### §7b the four cells of `vInt`, BIT BY BIT -/
+
+theorem vIntNat_bit_A (I x : Nat) (hI : 1 ≤ I) :
+    Nat.testBit (vIntNat I x) (3*I+2)
+      = xor (xor (Nat.testBit x (3*I+2)) (Nat.testBit x (3*I) && Nat.testBit x (3*I+1)))
+            (Nat.testBit x (3*(I-1)+2)) := by
+  have e1 : ¬ (3*(I+1)+1 = 3*I+2) := by omega
+  have e2 : ¬ (3*(I+1) = 3*I+2) := by omega
+  have eC : ¬ (3*I+2 = 3*(I-1)+2) := by omega
+  simp only [vIntNat, testBit_cxNat, testBit_ccxNat, decide_eq_false e1, decide_eq_false e2,
+             decide_eq_false eC, decide_true, Bool.and_false, Bool.xor_false, Bool.and_true]
+
+theorem vIntNat_bit_B' (I x : Nat) (hI : 1 ≤ I) :
+    Nat.testBit (vIntNat I x) (3*(I+1))
+      = xor (Nat.testBit x (3*(I+1)))
+            (xor (xor (Nat.testBit x (3*I+2)) (Nat.testBit x (3*I) && Nat.testBit x (3*I+1)))
+                 (Nat.testBit x (3*(I-1)+2))) := by
+  have e1 : ¬ (3*(I+1)+1 = 3*(I+1)) := by omega
+  have e2 : ¬ (3*I+2 = 3*(I+1)) := by omega
+  have e3 : ¬ (3*(I+1)+1 = 3*I+2) := by omega
+  have e4 : ¬ (3*(I+1) = 3*I+2) := by omega
+  have eC : ¬ (3*I+2 = 3*(I-1)+2) := by omega
+  simp only [vIntNat, testBit_cxNat, testBit_ccxNat, decide_eq_false e1, decide_eq_false e2,
+             decide_eq_false e3, decide_eq_false e4, decide_eq_false eC, decide_true,
+             Bool.and_false, Bool.xor_false, Bool.and_true]
+
+theorem vIntNat_bit_B (I x : Nat) (hI : 1 ≤ I) :
+    Nat.testBit (vIntNat I x) (3*(I+1)+1)
+      = xor (Nat.testBit x (3*(I+1)+1))
+            (xor (xor (Nat.testBit x (3*I+2)) (Nat.testBit x (3*I) && Nat.testBit x (3*I+1)))
+                 (Nat.testBit x (3*(I-1)+2))) := by
+  have e2 : ¬ (3*(I+1) = 3*(I+1)+1) := by omega
+  have e3 : ¬ (3*I+2 = 3*(I+1)+1) := by omega
+  have e4 : ¬ (3*(I+1)+1 = 3*I+2) := by omega
+  have e5 : ¬ (3*(I+1) = 3*I+2) := by omega
+  have eC : ¬ (3*I+2 = 3*(I-1)+2) := by omega
+  simp only [vIntNat, testBit_cxNat, testBit_ccxNat, decide_eq_false e2, decide_eq_false e3,
+             decide_eq_false e4, decide_eq_false e5, decide_eq_false eC, decide_true,
+             Bool.and_false, Bool.xor_false, Bool.and_true]
+
+theorem vIntNat_bit_other (I x k : Nat) (hI : 1 ≤ I)
+    (h1 : k ≠ 3*I+2) (h2 : k ≠ 3*(I+1)) (h3 : k ≠ 3*(I+1)+1) :
+    Nat.testBit (vIntNat I x) k = Nat.testBit x k := by
+  have e1 : ¬ (3*(I+1)+1 = k) := by omega
+  have e2 : ¬ (3*(I+1) = k) := by omega
+  have e3 : ¬ (3*I+2 = k) := by omega
+  have eC : ¬ (3*I+2 = 3*(I-1)+2) := by omega
+  simp only [vIntNat, testBit_cxNat, testBit_ccxNat, decide_eq_false e1, decide_eq_false e2,
+             decide_eq_false e3, decide_eq_false eC, Bool.and_false, Bool.xor_false]
+
+/-! ### THE ROW -/
+
+set_option maxHeartbeats 4000000 in
+theorem gidneyInterior_correct (F : Nat) (c : Ctx) (dim I : Nat)
+    (hIc : c.lookupVar "i" = (I : ℂ)) (hI1 : 1 ≤ I) (hdim : 3*I+5 ≤ dim) :
+    specTriple maGidneyInteriorReq maDefs (F+8) c dim
+      (Com.useq (Com.embedU (BaseUCom.CCX (3*I) (3*I+1) (3*I+2)))
+        (Com.useq (Com.embedU (BaseUCom.CNOT (3*(I-1)+2) (3*I+2)))
+          (Com.useq (Com.embedU (BaseUCom.CNOT (3*I+2) (3*(I+1))))
+                    (Com.embedU (BaseUCom.CNOT (3*I+2) (3*(I+1)+1)))))) := by
+  refine specTriple_of_basis_relabel maGidneyInteriorReq maDefs (F+8) c dim _ _ _
+    (fun c' => writeBits (List.range (3*I+5))
+        (toN (SExpr.evalF maDefs (F+8) c' (SExpr.app "vInt" [SExpr.var "i", SExpr.var "x"])))
+        (fun _ => false))
+    gidneyInterior_assumes gidneyInterior_ensures rfl rfl ?_
+  rw [gidneyInterior_binders]
+  intro jx _hjx
+  set cc := c.withVar "x" ((jx : Nat) : ℂ) with hcc
+  -- `i` is a GADGET PARAMETER, not a spec binder: it survives the `withVar "x"` untouched.
+  have hli : cc.lookupVar "i" = (I : ℂ) := by rw [hcc]; simpa [Ctx.withVar, Ctx.lookupVar] using hIc
+  have hlx : cc.lookupVar "x" = ((jx : Nat) : ℂ) := by rw [hcc]; rfl
+  have hvi : ∀ f, SExpr.evalF maDefs f cc (SExpr.var "i") = (I : ℂ) :=
+    fun f => valN_var _ _ _ _ _ hli
+  have hvx : ∀ f, SExpr.evalF maDefs f cc (SExpr.var "x") = ((jx : Nat) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ hlx
+  have hN : ∀ f, SExpr.evalF maDefs f cc
+      (SExpr.add (SExpr.mul (.lit 3) (.var "i")) (.lit 5)) = ((3*I+5 : Nat) : ℂ) :=
+    fun f => valN_add _ _ _ _ _ (3*I) 5
+      (valN_mul _ _ _ _ _ 3 I (valN_lit _ _ _ _) (hvi f)) (valN_lit _ _ _ _)
+  have hV : toN (SExpr.evalF maDefs (F+8) cc (SExpr.app "vInt" [SExpr.var "i", SExpr.var "x"]))
+      = vIntNat I jx :=
+    valN_toN (ma_vInt_value F cc (SExpr.var "i") (SExpr.var "x") I jx
+                (hvi (F+7)) (hvx (F+7)) hI1)
+  refine ⟨?_, ?_⟩
+  · -- the ensures CELLS agree with `act` — by MEMBERSHIP, there is no finite case list
+    intro p hp
+    obtain ⟨hlt, hval⟩ := writerCells_range_mem maDefs (F+8) cc _ _ (3*I+5) (vIntNat I jx)
+      (hN (F+8))
+      (ma_vInt_value F cc (SExpr.var "i") (SExpr.var "x") I jx (hvi (F+7)) (hvx (F+7)) hI1)
+      p hp
+    refine ⟨by omega, ?_⟩
+    simp only [hV, writeBits_range, if_pos hlt]
+    exact hval.symm
+  · -- the CHANNEL relabels
+    have hin : basisOf maDefs (F+8) cc
+        (Writer.ketE (SExpr.var "x")
+          (Band.range Space.q (SExpr.lit 0) (SExpr.add (SExpr.mul (.lit 3) (.var "i")) (.lit 5))))
+        (fun _ => false) = writeBits (List.range (3*I+5)) jx (fun _ => false) := by
+      simp only [basisOf, wires_range_zero maDefs (F+8) cc _ (3*I+5) (hN (F+8)),
+                 valN_toN (hvx (F+8))]
+    rw [hin]
+    simp only [hV]
+    set g := writeBits (List.range (3*I+5)) jx (fun _ => false) with hg
+    have hgv : ∀ w, w < 3*I+5 → g w = Nat.testBit jx w := by
+      intro w hw; rw [hg, writeBits_range, if_pos hw]
+    have gP : g (3*I)   = Nat.testBit jx (3*I)   := hgv _ (by omega)
+    have gQ : g (3*I+1) = Nat.testBit jx (3*I+1) := hgv _ (by omega)
+    have gA : g (3*I+2) = Nat.testBit jx (3*I+2) := hgv _ (by omega)
+    have gC : g (3*(I-1)+2) = Nat.testBit jx (3*(I-1)+2) := hgv _ (by omega)
+    have gB' : g (3*(I+1))   = Nat.testBit jx (3*(I+1))   := hgv _ (by omega)
+    have gB : g (3*(I+1)+1) = Nat.testBit jx (3*(I+1)+1) := hgv _ (by omega)
+    show c_eval (Com.embedU (BaseUCom.CNOT (3*I+2) (3*(I+1)+1)))
+           (c_eval (Com.embedU (BaseUCom.CNOT (3*I+2) (3*(I+1))))
+             (c_eval (Com.embedU (BaseUCom.CNOT (3*(I-1)+2) (3*I+2)))
+               (c_eval (Com.embedU (BaseUCom.CCX (3*I) (3*I+1) (3*I+2)))
+                 (f_to_vec dim g * (f_to_vec dim g)ᴴ)))) = _
+    rw [c_eval_ccx_basis dim (3*I) (3*I+1) (3*I+2) (by omega) (by omega) (by omega)
+          (by omega) (by omega) (by omega) g]
+    set f1 := update g (3*I+2) (xor (g (3*I+2)) (g (3*I) && g (3*I+1))) with hf1
+    rw [c_eval_cx_basis dim (3*(I-1)+2) (3*I+2) (by omega) (by omega) (by omega) f1]
+    set f2 := update f1 (3*I+2) (xor (f1 (3*I+2)) (f1 (3*(I-1)+2))) with hf2
+    rw [c_eval_cx_basis dim (3*I+2) (3*(I+1)) (by omega) (by omega) (by omega) f2]
+    set f3 := update f2 (3*(I+1)) (xor (f2 (3*(I+1))) (f2 (3*I+2))) with hf3
+    rw [c_eval_cx_basis dim (3*I+2) (3*(I+1)+1) (by omega) (by omega) (by omega) f3]
+    -- the evolved value of the ancilla wire, which every later cell reads
+    have nAB' : ¬ ((3*I+2 : Nat) = 3*(I+1)) := by omega
+    have nAB  : ¬ ((3*I+2 : Nat) = 3*(I+1)+1) := by omega
+    have nB'B : ¬ ((3*(I+1) : Nat) = 3*(I+1)+1) := by omega
+    have nCA  : ¬ ((3*(I-1)+2 : Nat) = 3*I+2) := by omega
+    -- the ancilla wire after the two writes into it; every later cell READS this
+    have hf1A : f1 (3*I+2) = xor (Nat.testBit jx (3*I+2))
+        (Nat.testBit jx (3*I) && Nat.testBit jx (3*I+1)) := by
+      simp only [hf1, update, eq_self_iff_true, if_true, gA, gP, gQ]
+    have hf2A : f2 (3*I+2)
+        = xor (xor (Nat.testBit jx (3*I+2)) (Nat.testBit jx (3*I) && Nat.testBit jx (3*I+1)))
+              (Nat.testBit jx (3*(I-1)+2)) := by
+      simp only [hf2, update, eq_self_iff_true, if_true]
+      rw [hf1A]
+      congr 1
+      simp only [hf1, update]
+      rw [if_neg nCA]
+      exact gC
+    have hf3A : f3 (3*I+2) = f2 (3*I+2) := by
+      simp only [hf3, update]; rw [if_neg nAB']
+    -- a wire OTHER than the three the gadget writes is carried through untouched
+    have hother : ∀ k, ¬ (k = 3*I+2) → ¬ (k = 3*(I+1)) → f3 k = g k := by
+      intro k h1 h2
+      simp only [hf3, update]; rw [if_neg h2]
+      simp only [hf2, update]; rw [if_neg h1]
+      simp only [hf1, update]; rw [if_neg h1]
+    have hfin : update f3 (3*(I+1)+1) (xor (f3 (3*(I+1)+1)) (f3 (3*I+2)))
+        = writeBits (List.range (3*I+5)) (vIntNat I jx) (fun _ => false) := by
+      funext k
+      rw [writeBits_range]
+      by_cases kB : k = 3*(I+1)+1
+      · subst kB
+        rw [if_pos (by omega), vIntNat_bit_B I jx hI1, ← hf2A, ← hf3A]
+        simp only [update, eq_self_iff_true, if_true]
+        rw [hother _ (by omega) (by omega), gB]
+      · simp only [update, if_neg kB]
+        by_cases kB' : k = 3*(I+1)
+        · subst kB'
+          rw [if_pos (by omega), vIntNat_bit_B' I jx hI1, ← hf2A]
+          simp only [hf3, update, eq_self_iff_true, if_true]
+          simp only [hf2, update]
+          rw [if_neg (by omega : ¬ ((3*(I+1) : Nat) = 3*I+2))]
+          simp only [hf1, update]
+          rw [if_neg (by omega : ¬ ((3*(I+1) : Nat) = 3*I+2))]
+          rw [gB']
+        · by_cases kA : k = 3*I+2
+          · subst kA
+            rw [if_pos (by omega), vIntNat_bit_A I jx hI1, ← hf2A, ← hf3A]
+          · rw [hother k kA kB']
+            by_cases hk : k < 3*I+5
+            · rw [if_pos hk, vIntNat_bit_other I jx k hI1 kA kB' kB]
+              exact hgv k hk
+            · rw [if_neg hk, hg, writeBits_range, if_neg hk]
+    rw [hfin]
+    rfl
+
+/-- ★★★★★★ **THE TWO HALVES MEET**, parametrically. -/
+theorem gidneyInterior_meets_its_spec (F : Nat) (c : Ctx) (dim I : Nat)
+    (hIc : c.lookupVar "i" = (I : ℂ)) (hI1 : 1 ≤ I) (hdim : 3*I+5 ≤ dim)
+    (C : BaseCom dim)
+    (hC : (FormalRV.QParam.elabAt maGadgets [] 8 [("i", I)]
+            (Circ.call "gidneyInterior" [GExpr.var "i"] MapExpr.idM)).toBaseCom
+              [] dim [("i", I)] 0 = some C) :
+    specTriple maGidneyInteriorReq maDefs (F+8) c dim C := by
+  rw [gidneyInterior_lower] at hC
+  cases hC
+  simpa using gidneyInterior_correct F c dim I hIc hI1 hdim
+
 end FormalRV.QParamSpec.CorpusMeasAdder
 
