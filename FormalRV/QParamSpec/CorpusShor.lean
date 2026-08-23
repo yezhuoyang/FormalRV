@@ -6136,4 +6136,45 @@ theorem cAddModN_com_eq_gateCom (dim bits B N C CT FL : Nat) :
   rw [cmCondAdd_eq, cmCompare_eq, cmCondAdd_eq, cmCtrlCompare_eq]
   rfl
 
+
+/-! ## §N.27 ★★★★★★ **THE GUARD AND THE LOOP** — `cAddModN` and the ascending fold, as GATES
+
+★ §N.26 pinned the five-statement BODY; these two pin the wrappers around it.  The corpus emits
+`Com.cskip` for `cst = 0` and `sqir_style_controlledModAddConst_gate` is `if c = 0 then Gate.I`, and
+`gateCom dim Gate.I = Com.cskip` — so the guard matches on the nose and `cAddModN_lower_gate` needs
+only a `by_cases`.
+
+★ `modmult_prefix_gate` is `| 0 => Gate.I | k+1 => seq (prefix k) (step k)` — an ASCENDING append,
+which is exactly the shape §10's `toBaseCom_unrollAsc` produces
+(`(List.range n).foldl (fun acc k => Com.useq acc (cell k)) Com.cskip`).  Same induction as
+`caPM_eq_gateCom`: `List.range_succ` + `List.foldl_append` line the two peels up, and the step is
+`rfl`.  This is the EASY loop shape — `unrollAsc` appends at the end and is seed-independent;
+contrast `unrollHead` (prepends and SHIFTS) and `unrollDown` (changes the SEED). -/
+
+/-- the corpus's `cAddModN`, lowered, IS the previous design's TOTAL gate (guard and all). -/
+theorem cAddModN_lower_gate (dim bits B N C CT FL F : Nat) (env venv : List (String × Nat)) :
+    (FormalRV.QParam.elabAt shGadgets [] (F+19) env
+        (Circ.call "cAddModN"
+          [GExpr.lit bits, GExpr.lit B, GExpr.lit N, GExpr.lit C, GExpr.lit CT, GExpr.lit FL]
+          MapExpr.idM)).toBaseCom [] dim venv 0
+      = some (gateCom dim (sqir_style_controlledModAddConst_gate bits B N C CT FL)) := by
+  rw [cAddModN_lower_G]
+  congr 1
+  unfold sqir_style_controlledModAddConst_gate
+  by_cases h : C = 0
+  · rw [if_pos h, if_pos h]; rfl
+  · rw [if_neg h, if_neg h, cAddModN_com_eq_gateCom]
+
+/-- the ASCENDING loop fold IS `modmult_prefix_gate`, lowered. -/
+theorem prefixFold_eq_gateCom (dim bits N a : Nat) : ∀ n,
+    (List.range n).foldl
+        (fun acc k => Com.useq acc (gateCom dim (modmult_step_gate bits N a k))) Com.cskip
+      = gateCom dim (modmult_prefix_gate bits N a n) := by
+  intro n
+  induction n with
+  | zero => rfl
+  | succ m ih =>
+      rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil, ih]
+      rfl
+
 end FormalRV.QParamSpec.CorpusShor
