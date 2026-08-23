@@ -169,5 +169,18 @@ def main : IO Unit := do
   emit "30_MeasAdder" [("n",3)] 16
   emit "40_Lookup"    [("d",2),("W",4),("addrBase",0),("ancBase",8),("posBase",16),
                        ("posStride",1),("ctlW",20)] 28
+  emit "60_GE2021"
+    [("bits",2),("cm",1),("N",3),("Ninv",3),("pBase",0),("wBase",4),("accBase",8),
+     ("addBase",10),("wExp",1),("wMul",1),("W",1),("w",2),("gSep",1),("pieceLen",1),
+     ("addrZone",14),("expWire",20),("recBase",24),("numMults",1),("numWin",1),
+     ("numWinMul",1),("tSize",2),("ctrl",30),("cb",0),("nA",1),
+     ("ehM",2),("ehL",0),("ehD",2),("dim",64)] 68
+  emit "70_Gidney2025"
+    [("P",1),("m",2),("mx",1),("my",1),("D",2),("cl",1),("ell",1),("f",1),
+     ("w1",1),("W1",2),("w3",1),("W3a",1),("W3b",1),("w4",1),("W4",1),
+     ("trunc",1),("maskBits",1),("gradBits",1),("top",64),("recTop",64),("ehLogD",1),
+     ("expBase",0),("dlogBase",8),("accBase",16),("resBase",24),("helpBase",32),
+     ("addrBase",40),("ppBase",44),("recBase",48),("gradBase",52),("cb",0),
+     ("primeStride",4),("offL1",0),("offL3a",0),("offL3b",0),("offL3c",0),("offL4",0)] 72
 
 #eval main

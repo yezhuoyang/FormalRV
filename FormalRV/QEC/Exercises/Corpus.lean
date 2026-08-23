@@ -22,6 +22,11 @@
 -/
 import FormalRV.QEC.Surface.FromQec
 
+-- ⚠ `qec_def` REFLECTS the parsed statements into a Lean term, and the two large programs
+--   (6880 and 3682 statements) exceed the default recursion limit while doing it.  The files
+--   PARSE fine at runtime; it is the reflection that needs the room.
+set_option maxRecDepth 100000
+
 namespace FormalRV.QEC.Exercises
 
 open FormalRV.QEC.Kernel FormalRV.QEC.Surface FormalRV.PPM.Prog
@@ -30,6 +35,8 @@ qec_def dj        from "FormalRV/QEC/Exercises/10_DJ.qec"
 qec_def grover    from "FormalRV/QEC/Exercises/20_Grover.qec"
 qec_def measAdder from "FormalRV/QEC/Exercises/30_MeasAdder.qec"
 qec_def lookup    from "FormalRV/QEC/Exercises/40_Lookup.qec"
+qec_def ge2021    from "FormalRV/QEC/Exercises/60_GE2021.qec"
+qec_def gidney25  from "FormalRV/QEC/Exercises/70_Gidney2025.qec"
 
 /-! ## §1. ★ THE BINDINGS ARE NOT EMPTY.
 
@@ -52,5 +59,7 @@ these are large lists and the kernel need not reduce them. -/
 #guard grover.length    == 124
 #guard measAdder.length == 540
 #guard lookup.length    == 582
+#guard ge2021.length    == 6880
+#guard gidney25.length  == 3682
 
 end FormalRV.QEC.Exercises
