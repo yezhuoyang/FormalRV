@@ -842,4 +842,252 @@ theorem djOracle_ensures : djOracleReq.ensures
                (.w (.tensor (.ketE (.var "x") (.range .q (.lit 0) (.var "n")))
                             (.ketMinus (.one .q (.var "n"))))) } := rfl
 
+/-! ### §10b ★★★★★★ THE VALUE STEP — the parsed `djF` IS `maskParity`, **WHILE THE FUEL LASTS**
+
+⚠⚠ **`djF` IS A RECURSIVE `define`, AND `.app` IS THE ONLY FUEL-CONSUMING ARM OF `SExpr.evalF`.**
+`collectDefines` folds the corpus's two equations
+
+    define djF(0, a, x)   = 0
+    define djF(k+1, a, x) = (bit(a, k) * bit(x, k)) ⊕ djF(k, a, x)
+
+into ONE `Defn` with `params = ["k","a","x"]` and body
+`iteCmp .eq (var "k") (lit 0) (lit 0) (…)`, spending one fuel unit per level.  So a `∀ N` claim
+about `djF(N,a,x)` is **FALSE past the fuel** — it silently bottoms out at `0`
+(`recursive-defines-are-fuel-bounded`).
+
+★ **THE BOUND IS THEREFORE IN THE STATEMENT, NOT IN A COMMENT.**  `N < F` is a hypothesis, and
+`djF_eq_maskParity_needs_the_fuel` below is the REFUTATION at `N = F` — proof that the side
+condition is doing work rather than decorating the theorem. -/
+
+/-- ★★★★★ **THE PARSED `djF` IS `CorpusRail.maskParity`.**  Both sides are the same XOR-parity;
+    this says the `.prog`'s recursion and the Lean function agree, so the row's `ensures` scalar is
+    matched against the FILE and not against a remembered formula. -/
+theorem primer_bit_lookup : primerDefs.find? (fun p => p.1 == "bit")
+    = some ("bit", { params := ["e","k"],
+                     body := SExpr.mod (SExpr.shr (.var "e") (.var "k")) (.lit 2) }) := rfl
+
+theorem djF_lookup : primerDefs.find? (fun p => p.1 == "djF")
+    = some ("djF", { params := ["k","a","x"],
+                     body := SExpr.iteCmp CmpOp.eq (.var "k") (.lit 0) (.lit 0)
+                       (SExpr.xor
+                         (SExpr.mul (.app "bit" [.var "a", .sub (.var "k") (.lit 1)])
+                                    (.app "bit" [.var "x", .sub (.var "k") (.lit 1)]))
+                         (.app "djF" [.sub (.var "k") (.lit 1), .var "a", .var "x"])) }) := rfl
+
+/-- the `djF` body, named once so the three places that mention it cannot drift apart. -/
+private abbrev djFBody : SExpr :=
+  SExpr.iteCmp CmpOp.eq (.var "k") (.lit 0) (.lit 0)
+    (SExpr.xor
+      (SExpr.mul (.app "bit" [.var "a", .sub (.var "k") (.lit 1)])
+                 (.app "bit" [.var "x", .sub (.var "k") (.lit 1)]))
+      (.app "djF" [.sub (.var "k") (.lit 1), .var "a", .var "x"]))
+
+/-- ★ one `djF` level, at the SAME shape as `maj3_unfold` — SExpr arguments, so the `rfl` that
+    closes it is the one `maj3_unfold` already proved works. -/
+theorem djF_unfold (F : Nat) (c : Ctx) (kE aE xE : SExpr) :
+    SExpr.evalF primerDefs (F+1) c (SExpr.app "djF" [kE, aE, xE])
+      = SExpr.evalF primerDefs F
+          { c with vars := [("k", SExpr.evalF primerDefs F c kE),
+                            ("a", SExpr.evalF primerDefs F c aE),
+                            ("x", SExpr.evalF primerDefs F c xE)] ++ c.vars }
+          djFBody := by
+  conv_lhs => rw [SExpr.evalF]
+  rw [djF_lookup]
+  rfl
+
+/-- the three parameter lookups in the callee's context — `rfl`, as `majctx_*` are. -/
+theorem djctx_k (c : Ctx) (p q r : ℂ) :
+    ({ c with vars := [("k",p),("a",q),("x",r)] ++ c.vars } : Ctx).lookupVar "k" = p := rfl
+theorem djctx_a (c : Ctx) (p q r : ℂ) :
+    ({ c with vars := [("k",p),("a",q),("x",r)] ++ c.vars } : Ctx).lookupVar "a" = q := rfl
+theorem djctx_x (c : Ctx) (p q r : ℂ) :
+    ({ c with vars := [("k",p),("a",q),("x",r)] ++ c.vars } : Ctx).lookupVar "x" = r := rfl
+
+theorem djF_eq_maskParity (A X : Nat) :
+    ∀ N F, N < F → ∀ c : Ctx,
+      SExpr.evalF primerDefs F c (SExpr.app "djF" [.lit N, .lit A, .lit X])
+        = (((if CorpusRail.maskParity A (fun k => Nat.testBit X k) N then 1 else 0 : Nat)) : ℂ) := by
+  intro N
+  induction N with
+  | zero =>
+      intro F hF c
+      obtain ⟨f, rfl⟩ : ∃ f, F = f + 1 := ⟨F - 1, by omega⟩
+      rw [djF_unfold, valN_lit primerDefs f c 0]
+      refine valN_iteCmp_eq primerDefs f _ _ _ _ _ 0 0 _
+        (valN_var _ _ _ _ _ (djctx_k c _ _ _)) (valN_lit _ _ _ _)
+        (fun _ => valN_lit _ _ _ _) (fun h => absurd rfl h)
+  | succ N ih =>
+      intro F hF c
+      obtain ⟨f, rfl⟩ : ∃ f, F = f + 1 := ⟨F - 1, by omega⟩
+      have hNf : N < f := by omega
+      obtain ⟨g, rfl⟩ : ∃ g, f = g + 1 := ⟨f - 1, by omega⟩
+      rw [djF_unfold, valN_lit primerDefs (g+1) c (N+1), valN_lit primerDefs (g+1) c A,
+          valN_lit primerDefs (g+1) c X]
+      set c' : Ctx := { c with vars := [("k", ((N+1 : Nat) : ℂ)), ("a", ((A : Nat) : ℂ)),
+                                        ("x", ((X : Nat) : ℂ))] ++ c.vars } with hc'
+      -- ★ the three parameters, at ANY fuel: `evalF` of a `var` never consumes fuel, and the
+      --   recursive call below reads them one level DOWN.
+      have hk : ∀ F', SExpr.evalF primerDefs F' c' (SExpr.var "k") = ((N+1 : Nat) : ℂ) :=
+        fun _ => valN_var _ _ _ _ _ (djctx_k c _ _ _)
+      have ha : ∀ F', SExpr.evalF primerDefs F' c' (SExpr.var "a") = ((A : Nat) : ℂ) :=
+        fun _ => valN_var _ _ _ _ _ (djctx_a c _ _ _)
+      have hx : ∀ F', SExpr.evalF primerDefs F' c' (SExpr.var "x") = ((X : Nat) : ℂ) :=
+        fun _ => valN_var _ _ _ _ _ (djctx_x c _ _ _)
+      have hkm : ∀ F', SExpr.evalF primerDefs F' c' ((SExpr.var "k").sub (SExpr.lit 1))
+          = ((N : Nat) : ℂ) := by
+        intro F'
+        simpa using
+          valN_sub primerDefs F' c' _ _ (N+1) 1 (hk F') (valN_lit _ _ _ _) (by omega)
+      refine valN_iteCmp_eq primerDefs (g+1) c' _ _ _ _ (N+1) 0 _ (hk _) (valN_lit _ _ _ _)
+        (fun h => absurd h (by omega)) (fun _ => ?_)
+      -- the STEP branch: `(bit a (k-1) * bit x (k-1)) ⊕ djF (k-1) a x`
+      have hbA : SExpr.evalF primerDefs (g+1) c'
+            (.app "bit" [.var "a", (SExpr.var "k").sub (SExpr.lit 1)])
+          = ((CorpusRail.bitN A N : Nat) : ℂ) :=
+        CorpusRail.bit_value_gen primerDefs primer_bit_lookup g c' _ _ A N (ha g) (hkm g)
+      have hbX : SExpr.evalF primerDefs (g+1) c'
+            (.app "bit" [.var "x", (SExpr.var "k").sub (SExpr.lit 1)])
+          = ((CorpusRail.bitN X N : Nat) : ℂ) :=
+        CorpusRail.bit_value_gen primerDefs primer_bit_lookup g c' _ _ X N (hx g) (hkm g)
+      -- ⚠ THE FUEL IS SPENT HERE.  The recursive call runs at `g`, one below this level, which is
+      --   exactly why the theorem carries `N < F` and cannot be stated without it.
+      have hrec : SExpr.evalF primerDefs (g+1) c'
+            (.app "djF" [(SExpr.var "k").sub (SExpr.lit 1), .var "a", .var "x"])
+          = (((if CorpusRail.maskParity A (fun k => Nat.testBit X k) N
+                then 1 else 0 : Nat)) : ℂ) := by
+        rw [djF_unfold, hkm g, ha g, hx g,
+            ← valN_lit primerDefs g c' N, ← valN_lit primerDefs g c' A,
+            ← valN_lit primerDefs g c' X, ← djF_unfold]
+        exact ih (g+1) hNf c'
+      rw [valN_xor primerDefs (g+1) c' _ _ _ _
+            (valN_mul primerDefs (g+1) c' _ _ _ _ hbA hbX) hrec]
+      congr 1
+      simp only [CorpusRail.maskParity, CorpusRail.bitN]
+      by_cases h1 : Nat.testBit A N <;> by_cases h2 : Nat.testBit X N <;>
+        by_cases h3 : CorpusRail.maskParity A (fun k => Nat.testBit X k) N <;>
+        simp [h1, h2, h3] <;> decide
+
+/-- ⚠⚠ **THE FUEL SIDE CONDITION IS NOT DECORATION — HERE IS THE REFUTATION AT `N = F`.**
+
+At `N = F = 1` the parsed `djF(1,1,1)` evaluates to `0` while the parity it is supposed to compute
+is `1`: the recursive `.app` hits `| 0, _, .app _ _ => 0` and the whole thing silently bottoms out.
+That is the `recursive-defines-are-fuel-bounded` failure, exhibited rather than asserted — without
+`N < F` the theorem above would be FALSE, and false quietly. -/
+theorem djF_eq_maskParity_needs_the_fuel (c : Ctx) :
+    SExpr.evalF primerDefs 1 c (SExpr.app "djF" [.lit 1, .lit 1, .lit 1]) = 0
+      ∧ CorpusRail.maskParity 1 (fun k => Nat.testBit 1 k) 1 = true := by
+  refine ⟨?_, by simp [CorpusRail.maskParity]⟩
+  rw [djF_unfold]
+  norm_num [djFBody, SExpr.evalF, cmpHolds, Ctx.lookupVar, toN, toI]
+
+/-! ### §10c ★★★★★★ `djOracle` MEETS ITS SPEC — the corpus's second PHASE row -/
+
+theorem djOracle_binders :
+    djOracleReq.binders = [("x", some (.pow (.lit 2) (.var "n")))] := rfl
+
+open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Framework.BaseCom Matrix FormalRV.BQAlgo in
+/-- ★★★★★★ **THE DEUTSCH–JOZSA ORACLE MEETS ITS SPEC, ∀ `dim`, ∀ `n`, ∀ secret `a`.**
+
+The oracle writes `(-1)^{a·x}` onto a basis input band with the target in `|−⟩`, and leaves the
+state otherwise alone.  Three facts and no matrix algebra:
+
+  * Rail §14c `cnotCascade_minusAt` — the CNOT cascade's EIGENVALUE, and the extracted unitary;
+  * Rail §9 `basisOf_range_eval` — what the parsed `|x⟩_q[0,n)` writes on each wire;
+  * §10b `djF_eq_maskParity` — the parsed scalar IS that eigenvalue.
+
+⚠ `N < F` is the FUEL bound `djF` forces, and `djF_eq_maskParity_needs_the_fuel` refutes the
+theorem at `N = F`.  It is a real hypothesis, not a formality.
+
+★ `hn`/`ha` are stated at EVERY fuel because a `var` lookup consumes none — and the recursive `djF`
+call reads them one level down, where a fuel-`F`-only hypothesis would not reach. -/
+theorem djOracle_correct (F : Nat) (c : Ctx) (dim N A : Nat)
+    (hF : N < F) (hNd : N + 1 ≤ dim)
+    (hn : ∀ (F' : Nat) (z : ℂ),
+      SExpr.evalF primerDefs F' (c.withVar "x" z) (SExpr.var "n") = (N : ℂ))
+    (ha : ∀ (F' : Nat) (z : ℂ),
+      SExpr.evalF primerDefs F' (c.withVar "x" z) (SExpr.var "a") = (A : ℂ)) :
+    specTriple djOracleReq primerDefs F c dim
+      ((List.range N).foldl (fun acc k => Com.useq acc
+          (if A.testBit k then Com.embedU (BaseUCom.CNOT k N) else Com.cskip)) Com.cskip) := by
+  have hNdim : N < dim := by omega
+  have hd : 0 < dim := by omega
+  have hcell : ∀ k, k < N → k < dim ∧ k ≠ N := fun k hk => ⟨by omega, by omega⟩
+  obtain ⟨F0, rfl⟩ : ∃ F0, F = F0 + 1 := ⟨F - 1, by omega⟩
+  -- ★ the EXTRACTED unitary does not depend on the binder, so it is obtained once, outside.
+  obtain ⟨u, hu, -⟩ :=
+    CorpusRail.cnotCascade_minusAt dim N A hd hNdim (fun _ => false) N hcell
+  refine CorpusRail.specTriple_of_phase_eigen_com djOracleReq primerDefs (F0+1) c dim hd _ u hu
+    _ _ djOracle_assumes djOracle_ensures ?_
+  rw [djOracle_binders]
+  intro jx _
+  set c' : Ctx := c.withVar "x" ((jx : Nat) : ℂ) with hc'
+  have hxv : ∀ F', SExpr.evalF primerDefs F' c' (SExpr.var "x") = ((jx : Nat) : ℂ) := by
+    intro F'; refine valN_var _ _ _ _ _ ?_; simp [hc', Ctx.withVar, Ctx.lookupVar]
+  have hnN : toN (SExpr.evalF primerDefs (F0+1) c' (SExpr.var "n")) = N :=
+    valN_toN (hn _ _)
+  -- ★ the ASSUMES state, through Rail §14b
+  have hpre : Ket.toVec primerDefs (F0+1) c' dim
+        (.w (.tensor (.ketE (.var "x") (.range .q (.lit 0) (.var "n")))
+                     (.ketMinus (.one .q (.var "n")))))
+      = FormalRV.QParamSpec.DJ.minusAt dim N
+          (basisOf primerDefs (F0+1) c'
+            (Writer.ketE (.var "x") (.range .q (.lit 0) (.var "n"))) (fun _ => false)) := by
+    rw [CorpusRail.toVec_tensor_minus primerDefs (F0+1) c' dim _ rfl (SExpr.var "n"), hnN]
+  set g : BasisFn := basisOf primerDefs (F0+1) c'
+      (Writer.ketE (.var "x") (.range .q (.lit 0) (.var "n"))) (fun _ => false) with hgdef
+  -- ★ what the parsed band writes, below the band
+  have hgk : ∀ k, k < N → g k = Nat.testBit jx k := by
+    intro k hk
+    rw [hgdef, CorpusRail.basisOf_range_eval primerDefs (F0+1) c' _ _ N jx k (hn _ _) (hxv _),
+        if_pos hk]
+  -- ★ the CASCADE's eigenvalue
+  obtain ⟨u', hu', hact⟩ := CorpusRail.cnotCascade_minusAt dim N A hd hNdim g N hcell
+  have huu : u' = u := Option.some_inj.mp (hu'.symm.trans hu)
+  rw [huu] at hact
+  -- ★ the PARSED scalar is that eigenvalue
+  have hdjf : SExpr.evalF primerDefs (F0+1) c'
+        (SExpr.app "djF" [.var "n", .var "a", .var "x"])
+      = (((if CorpusRail.maskParity A (fun k => Nat.testBit jx k) N
+            then 1 else 0 : Nat)) : ℂ) := by
+    rw [djF_unfold, hn F0 _, ha F0 _, hxv F0,
+        ← valN_lit primerDefs F0 c' N, ← valN_lit primerDefs F0 c' A,
+        ← valN_lit primerDefs F0 c' jx, ← djF_unfold]
+    exact djF_eq_maskParity A jx N (F0+1) hF c'
+  have hpar : CorpusRail.maskParity A g N
+      = CorpusRail.maskParity A (fun k => Nat.testBit jx k) N :=
+    CorpusRail.maskParity_congr A g _ N hgk
+  show uc_eval u * Ket.toVec primerDefs (F0+1) c' dim _
+      = SExpr.evalF primerDefs (F0+1) c' _ • Ket.toVec primerDefs (F0+1) c' dim _
+  rw [hpre, hact, hpar]
+  congr 1
+  symm
+  rw [show SExpr.evalF primerDefs (F0+1) c'
+          ((SExpr.lit 1).neg.pow (SExpr.app "djF" [.var "n", .var "a", .var "x"]))
+        = (SExpr.evalF primerDefs (F0+1) c' (SExpr.lit 1).neg)
+          ^ toI (SExpr.evalF primerDefs (F0+1) c'
+              (SExpr.app "djF" [.var "n", .var "a", .var "x"]))
+      from by conv_lhs => rw [SExpr.evalF]]
+  rw [hdjf,
+      show SExpr.evalF primerDefs (F0+1) c' (SExpr.lit 1).neg = (-1 : ℂ) from by
+        rw [show SExpr.evalF primerDefs (F0+1) c' (SExpr.lit 1).neg
+              = -(SExpr.evalF primerDefs (F0+1) c' (SExpr.lit 1))
+            from by conv_lhs => rw [SExpr.evalF]]
+        rw [valN_lit]; norm_num,
+      show ∀ m : Nat, toI ((m : ℂ)) = (m : ℤ) from by intro m; simp [toI]]
+  by_cases hp : CorpusRail.maskParity A (fun k => Nat.testBit jx k) N <;> simp [hp]
+
+/-- ⚠⚠ **THE ANTI-VACUITY WITNESS.**  `djOracle_correct`'s four hypotheses are inhabited — at
+    `n = 1`, `a = 1`, `dim = 2`, `F = 2`.  ⚠ The secret is `1`, not `0`: at `a = 0` the cascade is
+    all-`cskip` and the row would hold for the trivial reason, exercising neither the eigenvalue
+    nor the fuel. -/
+theorem djOracle_row_is_satisfiable :
+    specTriple djOracleReq primerDefs 2
+      { vars := [("n", ((1 : Nat) : ℂ)), ("a", ((1 : Nat) : ℂ))] } 2
+      ((List.range 1).foldl (fun acc k => Com.useq acc
+          (if (1 : Nat).testBit k then Com.embedU (BaseUCom.CNOT k 1) else Com.cskip))
+        Com.cskip) :=
+  djOracle_correct 2 _ 2 1 1 (by omega) (by omega)
+    (fun _ _ => by refine valN_var _ _ _ _ _ ?_; simp [Ctx.withVar, Ctx.lookupVar])
+    (fun _ _ => by refine valN_var _ _ _ _ _ ?_; simp [Ctx.withVar, Ctx.lookupVar])
+
 end FormalRV.QParamSpec.CorpusPrimer

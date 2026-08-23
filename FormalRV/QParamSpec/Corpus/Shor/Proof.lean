@@ -1331,33 +1331,12 @@ theorem sh_bit_unfold (F : Nat) (c : Ctx) (A K : SExpr) :
   rfl
 
 /-- the Nat reading of `bit`. -/
-def bitN (e k : Nat) : Nat := if Nat.testBit e k then 1 else 0
-
-/-- ★★★★★ `bit` AS A VALUE, over ANY `DefEnv` that declares it — `sh_bit_value` was this at
-    `shDefs`, and `20_Grover.prog` declares the same `define`.  One derivation, two files. -/
-theorem bit_value_gen (de : DefEnv)
-    (hlk : de.find? (fun p => p.1 == "bit")
-      = some ("bit", { params := ["e","k"],
-                       body := SExpr.mod (SExpr.shr (.var "e") (.var "k")) (.lit 2) }))
-    (F : Nat) (c : Ctx) (A K : SExpr) (a k : Nat)
-    (ha : SExpr.evalF de F c A = (a : ℂ))
-    (hk : SExpr.evalF de F c K = (k : ℂ)) :
-    SExpr.evalF de (F+1) c (SExpr.app "bit" [A, K]) = ((bitN a k : Nat) : ℂ) := by
-  have hunf : SExpr.evalF de (F+1) c (SExpr.app "bit" [A, K])
-      = SExpr.evalF de F
-          { c with vars := [("e", SExpr.evalF de F c A),
-                            ("k", SExpr.evalF de F c K)] ++ c.vars }
-          (SExpr.mod (SExpr.shr (.var "e") (.var "k")) (.lit 2)) := by
-    conv_lhs => rw [SExpr.evalF]
-    rw [hlk]
-    rfl
-  rw [hunf, ha, hk]
-  set c' : Ctx := { c with vars := [("e", (a:ℂ)), ("k", (k:ℂ))] ++ c.vars } with hc'
-  rw [valN_mod de F c' _ _ (a / 2 ^ k) 2
-        (valN_shr de F c' _ _ a k (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl))
-        (valN_lit _ _ _ _) (by norm_num)]
-  rw [div_mod_two_eq_bit]
-  rfl
+-- ⚠⚠ `bitN` and `bit_value_gen` USED TO BE DEFINED HERE.  They moved to
+-- `CorpusRail` §8a on 2026-08-23 and resolve through this file's `open FormalRV.QParamSpec.CorpusRail`
+-- — the references below are unchanged.  They were always generic over the `DefEnv` ("one
+-- derivation, two files"), and `01_primer`/`20_Grover`/`30_MeasAdder`/`50_Shor` all declare the
+-- same `define bit(e, k) = (e >> k) % 2`, so the shared rail is their home.  Keeping them here
+-- made them unreachable from `Corpus/Primer/Proof.lean`, which imports Rail and not this file.
 
 /-- ★ `shDefs`'s `bit`, as the general lemma at this file's `DefEnv`. -/
 theorem sh_bit_value (F : Nat) (c : Ctx) (A K : SExpr) (a k : Nat)

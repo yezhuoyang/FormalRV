@@ -571,6 +571,41 @@ theorem valN_iteCmp_eq (de : DefEnv) (fuel : Nat) (c : Ctx) (l r a b : SExpr) (x
   · rw [if_pos (by simp [h])]; exact hthen h
   · rw [if_neg (by simp [h])]; exact helse h
 
+/-! ### §8a ★★★★★ `bit` — the corpus's ONE bit-extraction `define`, as a value
+
+⚠ MOVED HERE FROM `Corpus/Shor/Proof.lean` on 2026-08-23. It was already written generically ("over
+ANY `DefEnv` that declares it — one derivation, two files") and it uses NOTHING but §7's
+`div_mod_two_eq_bit` and §8's `valN_*`, all of which live here. `01_primer`, `20_Grover`,
+`30_MeasAdder` and `50_Shor` all declare the same `define bit(e, k) = (e >> k) % 2`, so Rail is its
+home; leaving it in `Shor` made it unreachable from `Primer`, which imports Rail and not Shor. -/
+
+def bitN (e k : Nat) : Nat := if Nat.testBit e k then 1 else 0
+
+/-- ★★★★★ `bit` AS A VALUE, over ANY `DefEnv` that declares it. -/
+theorem bit_value_gen (de : DefEnv)
+    (hlk : de.find? (fun p => p.1 == "bit")
+      = some ("bit", { params := ["e","k"],
+                       body := SExpr.mod (SExpr.shr (.var "e") (.var "k")) (.lit 2) }))
+    (F : Nat) (c : Ctx) (A K : SExpr) (a k : Nat)
+    (ha : SExpr.evalF de F c A = (a : ℂ))
+    (hk : SExpr.evalF de F c K = (k : ℂ)) :
+    SExpr.evalF de (F+1) c (SExpr.app "bit" [A, K]) = ((bitN a k : Nat) : ℂ) := by
+  have hunf : SExpr.evalF de (F+1) c (SExpr.app "bit" [A, K])
+      = SExpr.evalF de F
+          { c with vars := [("e", SExpr.evalF de F c A),
+                            ("k", SExpr.evalF de F c K)] ++ c.vars }
+          (SExpr.mod (SExpr.shr (.var "e") (.var "k")) (.lit 2)) := by
+    conv_lhs => rw [SExpr.evalF]
+    rw [hlk]
+    rfl
+  rw [hunf, ha, hk]
+  set c' : Ctx := { c with vars := [("e", (a:ℂ)), ("k", (k:ℂ))] ++ c.vars } with hc'
+  rw [valN_mod de F c' _ _ (a / 2 ^ k) 2
+        (valN_shr de F c' _ _ a k (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl))
+        (valN_lit _ _ _ _) (by norm_num)]
+  rw [div_mod_two_eq_bit]
+  rfl
+
 /-! ### §8b the Σ ARM
 
 ⚠⚠ **THE `.sum` ARM FOLDS OVER A `List ℂ`, NOT A `List Nat` — AND THE `.prog` GRAMMAR NEVER SAYS
@@ -1932,6 +1967,18 @@ so the row's value step is a match against the parse rather than a re-derivation
 def maskParity (a : Nat) (g : Nat → Bool) : Nat → Bool
   | 0     => false
   | m + 1 => xor (a.testBit m && g m) (maskParity a g m)
+
+/-- ★ `maskParity` reads its assignment only BELOW the bound, so a row may hand it the parsed band
+    assignment (which is `false` off the band) and match it against `Nat.testBit` of the band's
+    value.  Without this the two spellings would have to agree everywhere, which they do not. -/
+theorem maskParity_congr (a : Nat) (g g' : Nat → Bool) :
+    ∀ m, (∀ k, k < m → g k = g' k) → maskParity a g m = maskParity a g' m := by
+  intro m
+  induction m with
+  | zero => intro _; rfl
+  | succ k ih =>
+      intro h
+      rw [maskParity, maskParity, ih (fun j hj => h j (by omega)), h k (by omega)]
 
 /-- `(-1)^·` turns XOR into multiplication. -/
 private theorem sign_xor (p q : Bool) :
