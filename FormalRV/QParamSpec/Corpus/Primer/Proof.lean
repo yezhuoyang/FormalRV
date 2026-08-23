@@ -627,5 +627,136 @@ theorem maj_correct (F : Nat) (c : Ctx) (dim A B CIN : Nat)
         simp [Matrix.mul_assoc]
     _ = f_to_vec dim f3 * (f_to_vec dim f3)ᴴ := by rw [p2, p1, p0]
 
+/-! ## §9 ★★★★★★ THE FIRST **PHASE** ROW — `kickbackCX`, through Rail §14
+
+★ Every row above is a BASIS row: `assumes` and `ensures` are both computational-basis writers and
+`specTriple_of_basis_relabel` carries them.  `kickbackCX` is the corpus's smallest row that is NOT —
+its `assumes` carries a `|−⟩` and its `ensures` carries a `(-1)^v` — so it lands in `specTriple`'s
+state-EQUALITY arm and needs Rail §14's `specTriple_of_phase_eigen` instead.
+
+★ IT IS THE RIGHT FIRST ONE.  Its BODY is a single `CX`, already basis-reachable, so the CIRCUIT
+half is free and the entire row is the phase argument.  The survey
+(`scripts/survey_basis_rows.py`) marks it blocked on `NONBASIS-KET` alone, with no
+`NONBASIS-GATE` — the only two blocks in the corpus with that signature are this one and
+`djOracle`.
+
+★ THE ROW OWES THREE THINGS, and none is matrix algebra:
+  1. the parse pins — all `rfl`, so a drifting `.prog` moves them;
+  2. the EIGENVECTOR fact — Rail §14b `cx_minus_eigen`, applied verbatim;
+  3. the VALUE step — that the parsed scalar `(-1)^v` IS that eigenvalue.  This is where the
+     block's `∀ v < 2` binder earns its keep: `(-1)^v = ±1` matches `Nat.testBit v 0` only
+     because `v < 2`, and at `v = 2` the two genuinely diverge. -/
+
+qparmspec_def kickbackCXReq from "FormalRV/QParamSpec/Corpus/Primer/01_primer.prog" for "kickbackCX"
+
+/-- ★★★ **`kickbackCX`'s BODY IS `CX(ctl, tgt)`** — from the FILE. -/
+theorem kickbackCX_body :
+    (primerGadgets.find? (fun d => d.name == "kickbackCX")).map GadgetDef.body
+      = some (Circ.CX (.var "ctl") (.var "tgt")) := rfl
+
+theorem kickbackCX_binders : kickbackCXReq.binders = [("v", some (.lit 2))] := rfl
+
+/-- ★★★ **`assumes` IS `|v⟩_q[ctl] ⊗ |−⟩_q[tgt]`** — and the right leaf is a `ketMinus`, which is
+    precisely why `isBasisWriter` is false and the basis driver cannot reach this row. -/
+theorem kickbackCX_assumes : kickbackCXReq.assumes
+    = some { ket := .w (.tensor (.ketE (.var "v") (.one .q (.var "ctl")))
+                                (.ketMinus (.one .q (.var "tgt")))) } := rfl
+
+/-- ★★★★★ **`ensures` IS THE SAME WRITER, TIMES `(-1)^v`** — a `Ket.smul`, so `Assertion.asWriter`
+    is `none` and `specTriple` takes the state-EQUALITY branch.  ⚠ `(-1)^v` parses to
+    `.pow (.neg (.lit 1)) (.var "v")`, and `SExpr.evalF`'s `.pow` arm is an INTEGER `zpow`
+    (`QParamExpr.lean:394`), not a complex `cpow` — so there is no branch cut anywhere here. -/
+theorem kickbackCX_ensures : kickbackCXReq.ensures
+    = some { ket := .smul (.pow (.neg (.lit 1)) (.var "v"))
+               (.w (.tensor (.ketE (.var "v") (.one .q (.var "ctl")))
+                            (.ketMinus (.one .q (.var "tgt"))))) } := rfl
+
+/-- …and therefore the `ensures` is NOT a writer, so the equality branch is the one that fires. -/
+theorem kickbackCX_ensures_is_not_a_writer :
+    (kickbackCXReq.ensures.bind
+      FormalRV.QParamSpec.QParamSpec.Meaning.Assertion.asWriter).isSome = false := rfl
+
+/-- ★★★ **…AND IT LOWERS TO ONE CNOT.** -/
+theorem kickbackCX_lower (dim C T off : Nat) :
+    (FormalRV.QParam.elabAt primerGadgets [] 8 [("ctl",C),("tgt",T)]
+        (Circ.call "kickbackCX" [GExpr.var "ctl", GExpr.var "tgt"] MapExpr.idM)).toBaseCom
+          [] dim [("ctl",C),("tgt",T)] off
+      = some (Com.embedU (BaseUCom.CNOT (off+C) (off+T))) := rfl
+
+/-- ★★★★★ **THE VALUE STEP — `(-1)^v` IS THE KICKBACK SIGN, and ONLY because `v < 2`.**
+
+`cx_minus_eigen` hands back `if <control bit> then -1 else 1`; the corpus writes `(-1)^v`.  They
+agree exactly on the binder's range.  ⚠ At `v = 2` they diverge (`(-1)^2 = 1`, `testBit 2 0 =
+false` — agreeing by luck) and at `v = 3` they agree again; the pattern is `v % 2`, so this is a
+statement about the BINDER, not an identity. -/
+theorem neg_one_pow_eq_testBit (jv : Nat) (h : jv < 2) :
+    (-1 : ℂ) ^ (jv : ℤ) = if Nat.testBit jv 0 then (-1 : ℂ) else 1 := by
+  interval_cases jv <;> norm_num
+
+open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Framework.BaseCom Matrix FormalRV.BQAlgo in
+/-- ★★★★★★ **`kickbackCX` MEETS ITS SPEC — the corpus's first PHASE row, PROVED.**
+
+`CX` into a `|−⟩` target does not entangle: it multiplies the state by `(-1)^{control}` and leaves
+it otherwise alone.  Rail §14b `cx_minus_eigen` IS that fact on the parse, Rail §14
+`specTriple_of_phase_eigen` turns an eigenvector into the triple, and the only work left in the row
+is matching the parsed scalar to the parsed eigenvalue.
+
+★ The hypotheses are exactly the block's own `requires` (`ctl < dim ∧ tgt < dim ∧ ctl ≠ tgt`);
+`hC`/`hT` merely NAME what the context reads the two wire variables as, as `deferMz_correct`'s
+do. -/
+theorem kickbackCX_correct (de : DefEnv) (fuel : Nat) (c : Ctx) (dim C T : Nat)
+    (hC : ∀ z : ℂ, toN (SExpr.evalF de fuel (c.withVar "v" z) (SExpr.var "ctl")) = C)
+    (hT : ∀ z : ℂ, toN (SExpr.evalF de fuel (c.withVar "v" z) (SExpr.var "tgt")) = T)
+    (hCd : C < dim) (hTd : T < dim) (hne : C ≠ T) :
+    specTriple kickbackCXReq de fuel c dim (Com.embedU (BaseUCom.CNOT C T)) := by
+  refine specTriple_of_phase_eigen kickbackCXReq de fuel c dim _ _ _
+    kickbackCX_assumes kickbackCX_ensures ?_
+  rw [kickbackCX_binders]
+  intro jv hjv
+  rw [show toN (SExpr.evalF de fuel c (SExpr.lit 2)) = 2 from by
+        simp [SExpr.evalF, toN, toI]] at hjv
+  set cc := c.withVar "v" (jv : ℂ) with hcc
+  have rt : ∀ n : Nat, toN ((n : ℂ)) = n := by intro n; simp [toN, toI]
+  have ri : ∀ n : Nat, toI ((n : ℂ)) = (n : ℤ) := by intro n; simp [toI]
+  have hv : SExpr.evalF de fuel cc (SExpr.var "v") = (jv : ℂ) := by
+    simp only [SExpr.evalF, hcc]; simp [Ctx.withVar, Ctx.lookupVar]
+  -- the CONTROL's bit, as the parse writes it
+  have hbas : basisOf de fuel cc (Writer.ketE (.var "v") (.one .q (.var "ctl")))
+      (fun _ => false) C = Nat.testBit jv 0 := by
+    have hw : Band.wires de fuel cc (Band.one Space.q (SExpr.var "ctl")) = [C] := by
+      simp [Band.wires, hcc, hC]
+    simp [basisOf, writeBits, hw, hv, rt, List.zipIdx, setAt]
+  -- the EIGENVECTOR fact, from Rail §14b
+  have heig := cx_minus_eigen de fuel cc dim
+      (Writer.ketE (.var "v") (.one .q (.var "ctl"))) rfl (SExpr.var "tgt") C
+      hCd (by rw [hT]; exact hTd) (by rw [hT]; exact hne)
+  rw [hT] at heig
+  -- ⚠ the residual `underBinders … []` is DEFINITIONALLY the body, but `rw` is syntactic and
+  -- cannot see through it.  `show` is what strips it.
+  show uc_eval (BaseUCom.CNOT C T)
+        * Ket.toVec de fuel cc dim (.w (.tensor (.ketE (.var "v") (.one .q (.var "ctl")))
+                                                (.ketMinus (.one .q (.var "tgt")))))
+      = SExpr.evalF de fuel cc ((SExpr.lit 1).neg.pow (SExpr.var "v"))
+        • Ket.toVec de fuel cc dim (.w (.tensor (.ketE (.var "v") (.one .q (.var "ctl")))
+                                                (.ketMinus (.one .q (.var "tgt")))))
+  rw [heig, hbas]
+  -- the VALUE step: the parsed `(-1)^v` IS that sign
+  congr 1
+  simp only [SExpr.evalF, hv, ri, Nat.cast_one]
+  exact (neg_one_pow_eq_testBit jv hjv).symm
+
+/-- ⚠⚠ **THE ANTI-VACUITY WITNESS.**  `kickbackCX_correct`'s five hypotheses are inhabited — at
+    `dim = 2`, `ctl = 0`, `tgt = 1`, the smallest instance the gadget's own
+    `[q: max(ctl, tgt) + 1]` width admits.  Without this the row could be a theorem about an empty
+    hypothesis set (`unsatisfiable-hypothesis-passes-every-gate`). -/
+theorem kickbackCX_row_is_satisfiable (de : DefEnv) (fuel : Nat) :
+    specTriple kickbackCXReq de fuel
+      { vars := [("ctl", (0 : ℂ)), ("tgt", (1 : ℂ))] } 2
+      (Com.embedU (BaseUCom.CNOT 0 1)) :=
+  kickbackCX_correct de fuel _ 2 0 1
+    (fun z => by simp [SExpr.evalF, Ctx.withVar, Ctx.lookupVar, toN, toI])
+    (fun z => by simp [SExpr.evalF, Ctx.withVar, Ctx.lookupVar, toN, toI])
+    (by omega) (by omega) (by omega)
+
 
 end FormalRV.QParamSpec.CorpusPrimer
