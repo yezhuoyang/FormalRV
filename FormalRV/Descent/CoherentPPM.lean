@@ -398,6 +398,56 @@ def PPMSymN.compileGates : PPMSymN → PPMSymN
   | .forRangeDown v h b => .forRangeDown v h b.compileGates
   | p                  => p
 
+/-! ## §2d. ★★ THE SYNTHESIS SPLIT: which rotations are already Clifford+T, and which are not.
+
+With `RotSym.exp` the `e` in `pi/2^e`:
+
+    e = 1   π/2   Pauli-type      CLIFFORD
+    e = 2   π/4   S-type          CLIFFORD
+    e = 3   π/8   T-type          NON-Clifford -- consumes ONE magic state
+    e ≥ 4         smaller angle   NON-Clifford -- needs SYNTHESIS
+    e symbolic     unknown angle   needs synthesis, and the T-COUNT DEPENDS ON e
+
+★ So a rotation at a LITERAL `e ≤ 3` is already a Clifford+T primitive and stays.  A rotation whose
+exponent is a PARAMETER is the one case no fixed gadget can express, and it becomes `ppmRot`.
+
+⚠⚠ THE RESOURCE FIELDS ARE ARRAY PARAMETERS, NOT NUMBERS I CHOSE.  `tSynth[e]`, `synthAnc[e]` and
+`synthBits[e]` are indexed by the exponent and must be BOUND by the program's parameter point.  A
+synthesis policy -- Ross-Selinger at a stated ε, an exact ladder, a truncation -- decides what they
+are; this file must not, because a T-count invented in the IR is a resource estimate with no source.
+Naming the unknown is honest; guessing it is not. -/
+
+/-- Is this exponent CLOSED and already a Clifford+T primitive?
+
+⚠⚠ `match r.exp with | .lit n` IS NOT ENOUGH, and it classified 495 of the corpus's rotations
+wrongly.  `rzRotSym` builds `exp = k+1`, so a Clifford rotation arrives as `.add (.lit 0) (.lit 2)`
+-- a CONSTANT, but not a `.lit`.  Testing the constructor instead of the VALUE sent every one of
+them to `ppmRot` as though its angle were a parameter.
+
+★ `closedE` decides whether the exponent mentions a parameter, and `closedE_eval` (GateLang.lean)
+proves a closed expression evaluates the same in EVERY environment -- so evaluating it in the empty
+one is sound rather than a convenient guess. -/
+def RotSym.isPrimitive (r : RotSym) : Bool :=
+  closedE r.exp && r.exp.eval [] [] ≤ 3
+
+/-- **THE SYNTHESIS PASS.**  A parametric-angle rotation becomes a `ppmRot` that NAMES its
+resource; everything else is left exactly as it is. -/
+def PPMSymN.synthesise : PPMSymN → PPMSymN
+  | .rot r =>
+      if r.isPrimitive then .rot r
+      else .ppmRot r.axis r.exp
+             (.idx "tSynth" r.exp)
+             (.lit 0) (.idx "synthAnc" r.exp)
+             (.lit 0) (.idx "synthBits" r.exp)
+  | .app a b           => .app a.synthesise b.synthesise
+  | .cond c b          => .cond c b.synthesise
+  | .embed o b         => .embed o b.synthesise
+  | .ite p x y         => .ite p x.synthesise y.synthesise
+  | .forRange v l h b  => .forRange v l h b.synthesise
+  | .forRangeH v l h b => .forRangeH v l h b.synthesise
+  | .forRangeDown v h b => .forRangeDown v h b.synthesise
+  | p                  => p
+
 /-! ## §3. THE INTERMEDIATE FORM — a flat list of PPM *events*.
 
 Elaboration is two-stage, and the split is what keeps the parametric layer symbolic: stage one

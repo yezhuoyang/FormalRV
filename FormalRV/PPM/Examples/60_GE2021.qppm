@@ -275,9 +275,9 @@ gadget gIdealIQFT(wExp, expWire, numMults, nA):
 gadget gIdealIQFTRead(wExp, expWire, m, nA):
   for 0 <= i < wExp:
     for ((m·wExp)/nA)·nA <= u < m·wExp+i:
-      rot Z q[expWire+u] by -pi/2^(m·wExp+i-u+2)
-      rot Z q[expWire+m·wExp+i] by -pi/2^(m·wExp+i-u+2)
-      rot Z q[expWire+u] Z q[expWire+m·wExp+i] by pi/2^(m·wExp+i-u+2)
+      ppmrot(pi/2^(m·wExp+i-u+2)) Z q[expWire+u] with tSynth[m·wExp+i-u+2] magic states anc[0,synthAnc[m·wExp+i-u+2]) c[0,synthBits[m·wExp+i-u+2])
+      ppmrot(pi/2^(m·wExp+i-u+2)) Z q[expWire+m·wExp+i] with tSynth[m·wExp+i-u+2] magic states anc[0,synthAnc[m·wExp+i-u+2]) c[0,synthBits[m·wExp+i-u+2])
+      ppmrot(pi/2^(m·wExp+i-u+2)) Z q[expWire+u] Z q[expWire+m·wExp+i] with tSynth[m·wExp+i-u+2] magic states anc[0,synthAnc[m·wExp+i-u+2]) c[0,synthBits[m·wExp+i-u+2])
     rot Z q[expWire+m·wExp+i] by pi/2^2
     rot X q[expWire+m·wExp+i] by pi/2^2
     rot Z q[expWire+m·wExp+i] by pi/2^2
@@ -305,7 +305,7 @@ gadget gExpWindowRead(wExp, expWire, recBase, m, nA):
   for 0 <= i < wExp:
     for ((m·wExp)/nA)·nA <= u < m·wExp+i:
       when c[recBase+u]:
-        rot Z q[expWire+i] by -pi/2^(m·wExp+i-u+1)
+        ppmrot(pi/2^(m·wExp+i-u+1)) Z q[expWire+i] with tSynth[m·wExp+i-u+1] magic states anc[0,synthAnc[m·wExp+i-u+1]) c[0,synthBits[m·wExp+i-u+1])
     rot Z q[expWire+i] by pi/2^2
     rot X q[expWire+i] by pi/2^2
     rot Z q[expWire+i] by pi/2^2

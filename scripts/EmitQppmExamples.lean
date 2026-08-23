@@ -50,8 +50,8 @@ def emit (nm : String) : IO Unit := do
     --   program.  This turns each one into the Pauli rotations it is -- a CNOT is three π/4
     --   rotations -- using the symbolic mirror of the repo's verified `GateDictionary`.
     let gs : List PPMGadget := pf.gadgets.filterMap (fun g =>
-      (Circ.toPPMSymN g.body).map (fun b => ⟨g.name, g.params, b.compileGates⟩))
-    match (Circ.toPPMSymN pf.prog).map PPMSymN.compileGates with
+      (Circ.toPPMSymN g.body).map (fun b => ⟨g.name, g.params, b.compileGates.synthesise⟩))
+    match (Circ.toPPMSymN pf.prog).map (fun p => p.compileGates.synthesise) with
     | none => IO.println s!"{nm}: toPPMSymN refused the top-level program"
     | some prog =>
       let file : QppmFile :=

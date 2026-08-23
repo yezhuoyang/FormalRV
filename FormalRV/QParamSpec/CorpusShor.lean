@@ -6554,4 +6554,168 @@ theorem modMulConst_basisOf (F : Nat) (c : Ctx) (bits ju jv : Nat)
           writeBits_stride_off 3 2 jv bits _ q (by intro i hi; omega),
           hmmOut q (by omega)]
 
+
+/-! ## §N.30 ★★★★★ **`modMulConst_correct`** — proved, but NOT YET THE ROW
+
+★ §12c's transplant driver, `modMulConst_basisOf` for the encoding bridge, and `mcCells` for the
+per-cell obligation.  The mathematics is entirely the previous design's:
+`modmult_prefix_state_eq_from` then `modmult_acc_spec_from_eq_add_mul_mod`.
+
+⚠⚠ **THIS IS NOT `_meets_its_spec`, AND THE MISSING PIECE IS A DIMENSION, NOT A PROOF.**  The
+shipped `modmult_prefix_gate_wellTyped` concludes at `sqir_modmult_rev_anc bits = 3*bits + 11`, but
+the corpus block's `requires` gives only `(4*bits)+3 ≤ dim`, and `3*bits+11 ≤ 4*bits+3` demands
+`bits ≥ 8`.  So `hwide` here is STRICTLY STRONGER than the spec, and a row closed with it would be
+proving something the block does not claim.
+
+The gate really is well-typed at the corpus's width — its highest wire is the top of the `u` band,
+`(2*bits+3) + (bits-1) = 3*bits+2`, which is below `4*bits+3` for every `bits`.  What is missing is a
+TIGHT `Gate.WellTyped (3*bits+3) (modmult_prefix_gate bits N a k)`; the shipped lemma is merely
+stated at a roomier dimension.  Prove that, drop `hwide`, and the row closes.
+
+⚠ `valN_mod` carries a `0 < N` side condition that `valN_add`/`valN_mul` do not — the arity differs
+from its siblings.
+⚠ The binder bounds arrive as `ju < toN (evalF ((lit 2).pow (var "bits")))`, NOT as `ju < 2^bits`;
+`valN_pow` + `valN_toN` convert, and the second binder's context is already `c.withVar "u" ju`. -/
+
+/-! point values of `modmult_input_F`, one per band of the corpus's writer -/
+theorem mmI_lt2 (bits ju w q : Nat) (h : q < 2) : modmult_input_F bits ju w q = false := by
+  show (if q < 2 + 2*bits + 1 then _ else _) = _
+  rw [if_pos (by omega)]; show cuccaro_input_F 2 false 0 w q = false; simp [cuccaro_input_F, h]
+
+theorem mmI_carry (bits ju w : Nat) : modmult_input_F bits ju w 2 = false := by
+  show (if 2 < 2 + 2*bits + 1 then _ else _) = _
+  rw [if_pos (by omega)]; simp [cuccaro_input_F]
+
+theorem mmI_odd (bits ju w j : Nat) (hj : j < bits) :
+    modmult_input_F bits ju w (3 + 2*j) = Nat.testBit w j := by
+  show (if 3 + 2*j < 2 + 2*bits + 1 then _ else _) = _
+  rw [if_pos (by omega)]
+  show cuccaro_input_F 2 false 0 w (3 + 2*j) = _
+  show (if 3 + 2*j < 2 then _ else _) = _
+  rw [if_neg (by omega)]
+  have h1 : 3 + 2*j - 2 = 2*j + 1 := by omega
+  simp only [h1]
+  rw [if_neg (by omega), if_pos (by omega)]
+  congr 1; omega
+
+theorem mmI_even (bits ju w j : Nat) (hj : j < bits) :
+    modmult_input_F bits ju w (4 + 2*j) = false := by
+  show (if 4 + 2*j < 2 + 2*bits + 1 then _ else _) = _
+  rw [if_pos (by omega)]
+  show cuccaro_input_F 2 false 0 w (4 + 2*j) = _
+  show (if 4 + 2*j < 2 then _ else _) = _
+  rw [if_neg (by omega)]
+  have h1 : 4 + 2*j - 2 = 2*j + 2 := by omega
+  simp only [h1]
+  rw [if_neg (by omega), if_neg (by omega)]
+  simp
+
+theorem mmI_u (bits ju w j : Nat) (hj : j < bits) :
+    modmult_input_F bits ju w ((2*bits+3) + 1*j) = Nat.testBit ju j := by
+  show (if (2*bits+3) + 1*j < 2 + 2*bits + 1 then _ else
+        if (2*bits+3) + 1*j < 2 + 2*bits + 1 + bits then _ else _) = _
+  rw [if_neg (by omega), if_pos (by omega)]
+  congr 1; omega
+
+
+/-- the corpus's `modMulConst` writer, GENERALISED over the accumulator's value expression. -/
+abbrev mcWv (val : SExpr) : Writer :=
+  ((((((Writer.ketConst false (Band.one Space.q (SExpr.lit 0))).tensor
+      (Writer.ketConst false (Band.one Space.q (SExpr.lit 1)))).tensor
+      (Writer.ketConst false (Band.one Space.q (SExpr.lit 2)))).tensor
+      (Writer.ketE val mcOdd)).tensor
+      (Writer.ketConst false mcEven)).tensor
+      (Writer.ketE (SExpr.var "u") mcU))
+
+theorem mcW_is_mcWv : mcW = mcWv (SExpr.var "v") := rfl
+
+theorem mcCells (F : Nat) (c : Ctx) (dim bits ju w : Nat) (val : SExpr)
+    (hn : SExpr.evalF shDefs F c (SExpr.var "bits") = (bits : ℂ))
+    (hval : toN (SExpr.evalF shDefs F c val) = w)
+    (hu : toN (SExpr.evalF shDefs F c (SExpr.var "u")) = ju)
+    (hb1 : 1 ≤ bits) (hdim : 3*bits+3 ≤ dim) :
+    ∀ p ∈ writerCells shDefs F c (mcWv val),
+      p.1 < dim ∧ modmult_input_F bits ju w p.1 = p.2 := by
+  intro p hp
+  simp only [writerCells, List.mem_append,
+    wires_one_q shDefs F c _ 0 (valN_lit _ _ _ _),
+    wires_one_q shDefs F c _ 1 (valN_lit _ _ _ _),
+    wires_one_q shDefs F c _ 2 (valN_lit _ _ _ _),
+    wires_mc_odd shDefs F c bits hn hb1, wires_mc_even shDefs F c bits hn hb1,
+    wires_mc_u shDefs F c bits hn, hval, hu, List.mem_map] at hp
+  rcases hp with ((((h | h) | h) | ⟨q, hq, rfl⟩) | ⟨q, hq, rfl⟩) | ⟨q, hq, rfl⟩
+  · obtain ⟨x, hx, rfl⟩ := h; fin_cases hx
+    exact ⟨by omega, mmI_lt2 bits ju w 0 (by omega)⟩
+  · obtain ⟨x, hx, rfl⟩ := h; fin_cases hx
+    exact ⟨by omega, mmI_lt2 bits ju w 1 (by omega)⟩
+  · obtain ⟨x, hx, rfl⟩ := h; fin_cases hx
+    exact ⟨by omega, mmI_carry bits ju w⟩
+  · obtain ⟨hlt, hqe⟩ := stride_zipIdx_mem 3 2 bits q hq
+    exact ⟨by simp only [hqe]; omega, by simp only [hqe]; exact mmI_odd bits ju w q.2 hlt⟩
+  · obtain ⟨hlt, hqe⟩ := stride_zipIdx_mem 4 2 bits q hq
+    exact ⟨by simp only [hqe]; omega, by simp only [hqe]; exact mmI_even bits ju w q.2 hlt⟩
+  · obtain ⟨hlt, hqe⟩ := stride_zipIdx_mem (2*bits+3) 1 bits q hq
+    exact ⟨by simp only [hqe]; omega, by simp only [hqe]; exact mmI_u bits ju w q.2 hlt⟩
+
+
+abbrev mcEnsE : SExpr :=
+  SExpr.mod (SExpr.add (.var "v") (SExpr.mul (.var "a") (.var "u"))) (.var "N")
+
+theorem modMulConst_ensures :
+    shModMulConstReq.ensures = some { ket := Ket.w (mcWv mcEnsE) } := rfl
+
+theorem modMulConst_binders :
+    shModMulConstReq.binders
+      = [("u", some (SExpr.pow (.lit 2) (.var "bits"))), ("v", some (SExpr.var "N"))] := rfl
+
+set_option maxHeartbeats 4000000 in
+theorem modMulConst_correct (F : Nat) (c : Ctx) (dim bits N a : Nat)
+    (hnc : c.lookupVar "bits" = (bits : ℂ)) (hNc : c.lookupVar "N" = (N : ℂ))
+    (hac : c.lookupVar "a" = (a : ℂ))
+    (hb1 : 1 ≤ bits) (hN0 : 0 < N) (h2N : 2*N ≤ 2^bits) (hdim : 3*bits+3 ≤ dim)
+    (hwide : sqir_modmult_rev_anc bits ≤ dim) :
+    specTriple shModMulConstReq shDefs F c dim
+      (gateCom dim (modmult_const_gate bits N a)) := by
+  refine specTriple_of_gate_transplant shModMulConstReq shDefs F c dim
+    (modmult_const_gate bits N a) _ _
+    (fun c' => modmult_input_F bits (toN (SExpr.evalF shDefs F c' (.var "u")))
+                                    (toN (SExpr.evalF shDefs F c' (.var "v"))))
+    rfl modMulConst_ensures rfl rfl
+    (gate_wellTyped_mono
+      (modmult_prefix_gate_wellTyped bits N a bits hb1 hN0 (by omega) h2N (le_refl _)) hwide) ?_
+  rw [modMulConst_binders]
+  intro ju hju jv hjv
+  set cc := (c.withVar "u" ((ju : Nat) : ℂ)).withVar "v" ((jv : Nat) : ℂ) with hccx
+  have hn : ∀ f, SExpr.evalF shDefs f cc (SExpr.var "bits") = (bits : ℂ) :=
+    fun f => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using hnc)
+  have hN : ∀ f, SExpr.evalF shDefs f cc (SExpr.var "N") = (N : ℂ) :=
+    fun f => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using hNc)
+  have ha : ∀ f, SExpr.evalF shDefs f cc (SExpr.var "a") = (a : ℂ) :=
+    fun f => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using hac)
+  have hu : ∀ f, SExpr.evalF shDefs f cc (SExpr.var "u") = ((ju : Nat) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ (by rw [hccx]; simp [Ctx.withVar, Ctx.lookupVar])
+  have hv : ∀ f, SExpr.evalF shDefs f cc (SExpr.var "v") = ((jv : Nat) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ (by rw [hccx]; rfl)
+  have hnC : ∀ f, SExpr.evalF shDefs f c (SExpr.var "bits") = (bits : ℂ) :=
+    fun f => valN_var _ _ _ _ _ hnc
+  have hjuP : ju < 2^bits := by
+    rwa [valN_toN (valN_pow _ _ _ _ _ 2 bits (valN_lit _ _ _ _) (hnC _))] at hju
+  have hjvN : jv < N := by
+    rwa [valN_toN (valN_var _ _ _ _ N
+      (by simpa [Ctx.withVar, Ctx.lookupVar] using hNc))] at hjv
+  have hens : toN (SExpr.evalF shDefs F cc mcEnsE) = (jv + a * ju) % N :=
+    valN_toN (valN_mod _ _ _ _ _ (jv + a*ju) N
+      (valN_add _ _ _ _ _ jv (a*ju) (hv _) (valN_mul _ _ _ _ _ a ju (ha _) (hu _))) (hN _) hN0)
+  refine ⟨?_, ?_⟩
+  · simp only [valN_toN (hu _), valN_toN (hv _)]
+    exact modMulConst_basisOf F cc bits ju jv (hn _) (valN_toN (hu _)) (valN_toN (hv _)) hb1
+      (by omega)
+  · intro p hp
+    simp only [valN_toN (hu _), valN_toN (hv _)]
+    show _ ∧ Gate.applyNat (modmult_prefix_gate bits N a bits) _ p.1 = p.2
+    rw [modmult_prefix_state_eq_from bits N a ju jv bits hb1 hN0 (by omega) h2N hjvN (le_refl _),
+        modmult_acc_spec_from_eq_add_mul_mod bits N a ju jv hN0 hjvN hjuP]
+    exact mcCells F cc dim bits ju ((jv + a*ju) % N) mcEnsE (hn _) hens
+      (valN_toN (hu _)) hb1 hdim p hp
+
 end FormalRV.QParamSpec.CorpusShor

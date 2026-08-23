@@ -90,8 +90,23 @@ partial def parseStmt (ln ind : Nat) (l : String) (rest : Lines) :
   --   ⚠ The gate count is deliberately absent: it follows from the angle and the magic count.
   --     The SITES do not follow from anything, which is why they must be written.
   else if l.startsWith "ppmrot(" then
-    match (l.drop 7).toString.splitOn ")" with
-    | angS :: restParts@(_ :: _) =>
+    -- ⚠ THE ANGLE'S OWN PARENTHESES MUST BE MATCHED, not split on.  `splitOn ")"` cut
+    --   `ppmrot(pi/2^(0+2))` at the INNER `)`, leaving the angle as `pi/2^(0+2` and the reader
+    --   failing on "unparseable index expression: (0".  Same defect class as `parseCall` splitting
+    --   on every `(` and `parseFor` on every `<`.
+    let afterOpen := (l.drop 7).toString
+    let closeAt : Option Nat := Id.run do
+      let mut depth := 0
+      for (c, i) in afterOpen.toList.zipIdx do
+        if c == '(' then depth := depth + 1
+        else if c == ')' then
+          if depth == 0 then return some i else depth := depth - 1
+      return none
+    match closeAt with
+    | none => .error s!"line {ln}: `ppmrot(` has no matching `)`"
+    | some ci =>
+      let angS := String.ofList (afterOpen.toList.take ci)
+      let restParts : List String := [String.ofList (afterOpen.toList.drop (ci + 1))]
       let a := angS.trim
       if !a.startsWith "pi/2^" then
         .error s!"line {ln}: expected `ppmrot(pi/2^e) <P> with <m> magic states anc[lo,hi) c[lo,hi)`"
@@ -120,7 +135,6 @@ partial def parseStmt (ln ind : Nat) (l : String) (rest : Lines) :
             | _ => .error s!"line {ln}: expected `anc[lo,hi) c[lo,hi)` after `magic states`"
           | _ => .error s!"line {ln}: expected `<m> magic states anc[lo,hi) c[lo,hi)` after `with`"
         | _ => .error s!"line {ln}: a `ppmrot` must say `with <m> magic states anc[lo,hi) c[lo,hi)`"
-    | _ => .error s!"line {ln}: expected `ppmrot(pi/2^e) <P> with …`"
   else if l.startsWith "rot " then
     match (l.drop 4).toString.splitOn " by " with
     | [pauli, ang] =>
