@@ -7915,6 +7915,187 @@ theorem modMulMCP_channel (dim bits N a ainv F : Nat) (env venv : List (String �
   simp only [Gate.applyNat_seq, gateShift_eq_shift, Nat.zero_add]
   rfl
 
+
+/-! ## ★★★★★★ **THE `modMulMCP` ROW, CLOSED** — the LAST basis row of the corpus
+
+★ `encodeDataZeroAnc n anc x = nat_to_funbool (n+anc) (x * 2^anc)` is BIG-ENDIAN, so at wire `q < n`
+it reads `Nat.testBit x (n-1-q)` — which is exactly `testBit_revN`, i.e. the corpus's
+`|rev(bits,u)⟩_q[0,bits)`.  The two encodings are the same function, and the `anc` never shows: above
+`bits` every wire is `false` in both.  That is why the corpus's `4*bits+3` and the layer's
+`3*bits+11` never had to be reconciled.
+
+★ The row is an ASSEMBLY: `modMulMCP_channel` for the semantics, `modMulMCP_basisOf` for the
+encoding, `mcpCells` for the per-cell obligation, and `modmult_MCP_gate_apply_encode` — which
+already existed — for the mathematics `x ↦ (a*x) % N`.
+
+⚠ The fuel is `F+(bits+2)`: `sh_rev_value` needs `F+(w+2)` for the `rev` application and `F+(w+1)`
+for its arguments, so the row's `specTriple` runs at the higher one.
+⚠ `refine ⟨?_, ?_⟩` BEFORE `simp only [huj]` — the driver's `act` reaches the goal as an unreduced
+beta-redex `(fun c' => …) cc`, and `simp only` will not rewrite under it.  Splitting the conjunction
+first forces the reduction. -/
+
+theorem testBit_dm (x i : Nat) : Nat.testBit x i = decide (x / 2^i % 2 = 1) := by
+  simp only [Nat.testBit, Nat.shiftRight_eq_div_pow, Nat.one_and_eq_mod_two]
+  rcases Nat.mod_two_eq_zero_or_one (x / 2^i) with hb | hb <;> simp [hb]
+
+theorem mcpEnc_at (bits anc x q : Nat) (hq : q < bits) :
+    encodeDataZeroAnc bits anc x q = Nat.testBit x (bits - 1 - q) := by
+  show decide ((x * 2^anc) / 2^(bits + anc - 1 - q) % 2 = 1) = _
+  rw [show bits + anc - 1 - q = (bits - 1 - q) + anc from by omega, pow_add,
+      Nat.mul_div_mul_right _ _ (Nat.two_pow_pos anc), testBit_dm]
+
+theorem mcpEnc_off (bits anc x q : Nat) (hq : bits ≤ q) (h0 : 0 < anc) :
+    encodeDataZeroAnc bits anc x q = false := by
+  show decide ((x * 2^anc) / 2^(bits + anc - 1 - q) % 2 = 1) = false
+  simp only [decide_eq_false_iff_not]
+  have hdvd : 2^(bits + anc - 1 - q) ∣ 2^anc := pow_dvd_pow 2 (by omega)
+  obtain ⟨c, hc⟩ := hdvd
+  have hc2 : 2 ∣ c := by
+    have h1 : 2^(bits + anc - 1 - q) * 2 ∣ 2^anc := by
+      rw [← pow_succ]; exact pow_dvd_pow 2 (by omega)
+    obtain ⟨e, he⟩ := h1
+    refine ⟨e, ?_⟩
+    have := hc.symm.trans he
+    have hp : 0 < 2^(bits + anc - 1 - q) := Nat.two_pow_pos _
+    exact Nat.eq_of_mul_eq_mul_left hp (by rw [this]; ring)
+  rw [hc, ← Nat.mul_assoc, Nat.mul_comm x, Nat.mul_assoc,
+      Nat.mul_div_cancel_left _ (Nat.two_pow_pos _)]
+  obtain ⟨e, he⟩ := hc2
+  rw [he, show x * (2 * e) = 2 * (x * e) from by ring, Nat.mul_mod_right]
+  omega
+
+
+abbrev mcpData : Band := Band.range Space.q (SExpr.lit 0) (SExpr.var "bits")
+abbrev mcpZero : Band := Band.range Space.q (SExpr.var "bits")
+  (((SExpr.lit 4).mul (SExpr.var "bits")).add (SExpr.lit 3))
+
+abbrev mcpWv (val : SExpr) : Writer :=
+  (Writer.ketE (SExpr.app "rev" [SExpr.var "bits", val]) mcpData).tensor
+    (Writer.ketConst false mcpZero)
+
+theorem modMulMCP_assumes :
+    shModMulMCPReq.assumes = some { ket := Ket.w (mcpWv (SExpr.var "u")) } := rfl
+
+theorem modMulMCP_ensures :
+    shModMulMCPReq.ensures = some { ket := Ket.w (mcpWv
+      (SExpr.mod (SExpr.mul (.var "a") (.var "u")) (.var "N"))) } := rfl
+
+theorem modMulMCP_binders : shModMulMCPReq.binders = [("u", some (SExpr.var "N"))] := rfl
+
+theorem wires_mcpData (de : DefEnv) (F : Nat) (c : Ctx) (bits : Nat)
+    (hn : SExpr.evalF de F c (SExpr.var "bits") = (bits : ℂ)) :
+    Band.wires de F c mcpData = strideWires 0 1 bits := by
+  rw [wires_range_q de F c _ _ 0 bits (valN_lit _ _ _ _) hn]
+  congr 1
+
+theorem wires_mcpZero (de : DefEnv) (F : Nat) (c : Ctx) (bits : Nat)
+    (hn : SExpr.evalF de F c (SExpr.var "bits") = (bits : ℂ)) :
+    Band.wires de F c mcpZero = strideWires bits 1 (3*bits+3) := by
+  rw [wires_range_q de F c _ _ bits (4*bits+3) hn
+        (valN_add _ _ _ _ _ (4*bits) 3 (valN_mul _ _ _ _ _ 4 bits (valN_lit _ _ _ _) hn)
+          (valN_lit _ _ _ _))]
+  congr 1; omega
+
+theorem modMulMCP_basisOf (F : Nat) (c : Ctx) (bits jx : Nat) (val : SExpr)
+    (hn : SExpr.evalF shDefs (F+(bits+1)) c (SExpr.var "bits") = (bits : ℂ))
+    (hn2 : SExpr.evalF shDefs (F+(bits+2)) c (SExpr.var "bits") = (bits : ℂ))
+    (hx : SExpr.evalF shDefs (F+(bits+1)) c val = (jx : ℂ))
+    (hb1 : 1 ≤ bits) :
+    basisOf shDefs (F+(bits+2)) c (mcpWv val) (fun _ => false)
+      = encodeDataZeroAnc bits (sqir_modmult_rev_anc bits) jx := by
+  show (Band.wires shDefs (F+(bits+2)) c mcpZero).foldl (fun g q => setAt g q false)
+        (writeBits (Band.wires shDefs (F+(bits+2)) c mcpData)
+          (toN (SExpr.evalF shDefs (F+(bits+2)) c (SExpr.app "rev" [SExpr.var "bits", val])))
+          (fun _ => false)) = _
+  rw [wires_mcpData shDefs _ c bits hn2, wires_mcpZero shDefs _ c bits hn2,
+      valN_toN (sh_rev_value F c (SExpr.var "bits") val bits jx hn hx)]
+  funext q
+  have hanc : 0 < sqir_modmult_rev_anc bits := by unfold sqir_modmult_rev_anc; omega
+  by_cases hlo : q < bits
+  · obtain ⟨j, hj, rfl⟩ : ∃ j, j < bits ∧ q = 0 + 1*j := ⟨q, hlo, by omega⟩
+    rw [foldl_setAtC_notMem false _ _ (0 + 1*j) (by
+          intro y hy; obtain ⟨i, hi, rfl⟩ := List.mem_map.mp hy; omega),
+        writeBits_stride_at 0 1 (revN bits jx) (by omega) bits _ j hj,
+        testBit_revN bits jx j hj, mcpEnc_at bits _ jx (0 + 1*j) (by omega)]
+    congr 1; omega
+  · rw [Nat.not_lt] at hlo
+    rw [mcpEnc_off bits _ jx q hlo hanc]
+    by_cases hhi : q < 4*bits+3
+    · exact foldl_setAtC_mem false _ _ q
+        (show q ∈ strideWires bits 1 (3*bits+3) from
+          List.mem_map.mpr ⟨q - bits, List.mem_range.mpr (by omega), by omega⟩)
+    · rw [foldl_setAtC_notMem false _ _ q (by
+            intro y hy; obtain ⟨i, hi, rfl⟩ := List.mem_map.mp hy
+            have := List.mem_range.mp hi; omega),
+          writeBits_stride_off 0 1 (revN bits jx) bits _ q (by intro i hi; omega)]
+
+
+theorem mcpCells (F : Nat) (c : Ctx) (dim bits jx : Nat) (val : SExpr)
+    (hn : SExpr.evalF shDefs (F+(bits+1)) c (SExpr.var "bits") = (bits : ℂ))
+    (hn2 : SExpr.evalF shDefs (F+(bits+2)) c (SExpr.var "bits") = (bits : ℂ))
+    (hx : SExpr.evalF shDefs (F+(bits+1)) c val = (jx : ℂ))
+    (hb1 : 1 ≤ bits) (hdim : 4*bits+3 ≤ dim) :
+    ∀ p ∈ writerCells shDefs (F+(bits+2)) c (mcpWv val),
+      p.1 < dim ∧ encodeDataZeroAnc bits (sqir_modmult_rev_anc bits) jx p.1 = p.2 := by
+  intro p hp
+  have hanc : 0 < sqir_modmult_rev_anc bits := by unfold sqir_modmult_rev_anc; omega
+  simp only [writerCells, List.mem_append,
+    wires_mcpData shDefs _ c bits hn2, wires_mcpZero shDefs _ c bits hn2,
+    valN_toN (sh_rev_value F c (SExpr.var "bits") val bits jx hn hx), List.mem_map] at hp
+  rcases hp with ⟨q, hq, rfl⟩ | ⟨q, hq, rfl⟩
+  · obtain ⟨hlt, hqe⟩ := stride_zipIdx_mem 0 1 bits q hq
+    refine ⟨by simp only [hqe]; omega, ?_⟩
+    simp only [hqe]
+    rw [mcpEnc_at bits _ jx (0 + 1*q.2) (by omega), testBit_revN bits jx q.2 hlt]
+    congr 1; omega
+  · obtain ⟨hlt, hqe⟩ := stride_zipIdx_mem bits 1 (3*bits+3) q hq
+    exact ⟨by simp only [hqe]; omega,
+      by simp only [hqe]; exact mcpEnc_off bits _ jx (bits + 1*q.2) (by omega) hanc⟩
+
+set_option maxHeartbeats 4000000 in
+/-- ★★★★★★ **THE `modMulMCP` ROW** — the last basis row of the corpus. -/
+theorem modMulMCP_meets_its_spec (F : Nat) (c : Ctx) (dim bits N a ainv : Nat)
+    (hnc : c.lookupVar "bits" = (bits : ℂ)) (hNc : c.lookupVar "N" = (N : ℂ))
+    (hac : c.lookupVar "a" = (a : ℂ))
+    (hd : 0 < dim) (hb1 : 1 ≤ bits) (hN0 : 0 < N) (h2N : 2*N ≤ 2^bits)
+    (hle : ainv ≤ N) (hinv : (a * ainv) % N = 1) (hdim : 4*bits+3 ≤ dim)
+    (hwtA : Gate.WellTyped dim (encode_to_mult_adapter bits))
+    (G : Nat) (env venv : List (String × Nat)) (Cm : BaseCom dim)
+    (hC2 : (FormalRV.QParam.elabAt shGadgets [] (G+27) env
+            (Circ.call "modMulMCP"
+              [GExpr.lit bits, GExpr.lit N, GExpr.lit a, GExpr.lit ainv]
+              MapExpr.idM)).toBaseCom [] dim venv 0 = some Cm) :
+    specTriple shModMulMCPReq shDefs (F+(bits+2)) c dim Cm := by
+  refine specTriple_of_basis_relabel shModMulMCPReq shDefs (F+(bits+2)) c dim Cm _ _
+    (fun c' => encodeDataZeroAnc bits (sqir_modmult_rev_anc bits)
+      ((a * toN (SExpr.evalF shDefs (F+(bits+1)) c' (SExpr.var "u"))) % N))
+    modMulMCP_assumes modMulMCP_ensures rfl rfl ?_
+  rw [modMulMCP_binders]
+  intro ju hju
+  set cc := c.withVar "u" ((ju : Nat) : ℂ) with hccx
+  have hn : ∀ f, SExpr.evalF shDefs f cc (SExpr.var "bits") = (bits : ℂ) :=
+    fun f => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using hnc)
+  have hN : ∀ f, SExpr.evalF shDefs f cc (SExpr.var "N") = (N : ℂ) :=
+    fun f => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using hNc)
+  have ha : ∀ f, SExpr.evalF shDefs f cc (SExpr.var "a") = (a : ℂ) :=
+    fun f => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using hac)
+  have hu : ∀ f, SExpr.evalF shDefs f cc (SExpr.var "u") = ((ju : Nat) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ (by rw [hccx]; rfl)
+  have hjuN : ju < N := by
+    rwa [valN_toN (valN_var _ _ _ _ N (by simpa [Ctx.lookupVar] using hNc))] at hju
+  have hens : SExpr.evalF shDefs (F+(bits+1)) cc
+      (SExpr.mod (SExpr.mul (.var "a") (.var "u")) (.var "N")) = (((a*ju) % N : Nat) : ℂ) :=
+    valN_mod _ _ _ _ _ (a*ju) N (valN_mul _ _ _ _ _ a ju (ha _) (hu _)) (hN _) hN0
+  have huj : toN (SExpr.evalF shDefs (F+(bits+1)) cc (SExpr.var "u")) = ju :=
+    valN_toN (hu (F+(bits+1)))
+  refine ⟨?_, ?_⟩
+  · simp only [huj]
+    exact mcpCells F cc dim bits ((a*ju) % N) _ (hn _) (hn _) hens hb1 hdim
+  simp only [huj]
+  rw [modMulMCP_basisOf F cc bits ju (SExpr.var "u") (hn _) (hn _) (hu _) hb1,
+      modMulMCP_channel dim bits N a ainv G env venv hd hb1 hN0 h2N hdim hwtA Cm hC2,
+      modmult_MCP_gate_apply_encode bits N a ainv ju hb1 hN0 (by omega) h2N hle hjuN hinv]
+
 end GateArrow
 
 end FormalRV.QParamSpec.CorpusShor
