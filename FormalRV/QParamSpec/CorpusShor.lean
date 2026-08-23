@@ -1383,77 +1383,116 @@ abbrev xorNBody : SExpr :=
 theorem xorN_lookup : shDefs.find? (fun p => p.1 == "xorN")
     = some ("xorN", { params := ["k","x","y"], body := xorNBody }) := rfl
 
-theorem sh_xorN_unfold (F : Nat) (c : Ctx) (K X Y : SExpr) :
-    SExpr.evalF shDefs (F+1) c (SExpr.app "xorN" [K, X, Y])
-      = SExpr.evalF shDefs F
-          { c with vars := [("k", SExpr.evalF shDefs F c K),
-                            ("x", SExpr.evalF shDefs F c X),
-                            ("y", SExpr.evalF shDefs F c Y)] ++ c.vars }
+/-! ### ★★ THE VALUE CHAIN, OVER **ANY** `DefEnv` THAT DECLARES THESE TWO `define`s
+
+⚠⚠ **THIS WAS `shDefs`-SPECIFIC, AND THAT BLOCKED THE `FormalRV/Arithmetic/` PORT.**  Every `.prog`
+declaring the same `define bit` / `define xorN` — `50_Shor.prog`, `20_Grover.prog`, and now
+`FormalRV/Arithmetic/Adder/cuccaro.prog` — needs this chain, and a per-file copy would be a second
+rail for one lemma.  Generalising costs TWO HYPOTHESES AND NO PROOF CHANGE; the `shDefs` versions
+below are instances, exactly as `sh_bit_value` is of `bit_value_gen`.
+
+★ `xorNN`, `xorNN_lt`, `bitN_xor_eq` and `testBit_xorNN` were already `DefEnv`-free — they are
+statements about `Nat`, not about a parse — so only these two needed the treatment. -/
+
+theorem xorN_unfold_gen (de : DefEnv)
+    (hlk : de.find? (fun p => p.1 == "xorN")
+      = some ("xorN", { params := ["k","x","y"], body := xorNBody }))
+    (F : Nat) (c : Ctx) (K X Y : SExpr) :
+    SExpr.evalF de (F+1) c (SExpr.app "xorN" [K, X, Y])
+      = SExpr.evalF de F
+          { c with vars := [("k", SExpr.evalF de F c K),
+                            ("x", SExpr.evalF de F c X),
+                            ("y", SExpr.evalF de F c Y)] ++ c.vars }
           xorNBody := by
   conv_lhs => rw [SExpr.evalF]
-  rw [xorN_lookup]
+  rw [hlk]
   rfl
 
 /-- ★★★★★ `xorN` AS A VALUE.  Fuel `F + (k+1)`: entering costs 1 and the recursive call sits at
     the SAME depth as the two `bit` calls, so the bound grows by ONE per level (unlike `vCas`, whose
     nested `cxV` cost 2). -/
-theorem sh_xorN_value (x y : Nat) :
+theorem xorN_value_gen (de : DefEnv)
+    (hlkX : de.find? (fun p => p.1 == "xorN")
+      = some ("xorN", { params := ["k","x","y"], body := xorNBody }))
+    (hlkB : de.find? (fun p => p.1 == "bit")
+      = some ("bit", { params := ["e","k"],
+                       body := SExpr.mod (SExpr.shr (.var "e") (.var "k")) (.lit 2) }))
+    (x y : Nat) :
     ∀ (k F : Nat) (c : Ctx) (Ke Xe Ye : SExpr),
-      (∀ f, SExpr.evalF shDefs f c Ke = (k : ℂ)) →
-      (∀ f, SExpr.evalF shDefs f c Xe = (x : ℂ)) →
-      (∀ f, SExpr.evalF shDefs f c Ye = (y : ℂ)) →
-      SExpr.evalF shDefs (F + (k+1)) c (SExpr.app "xorN" [Ke, Xe, Ye])
+      (∀ f, SExpr.evalF de f c Ke = (k : ℂ)) →
+      (∀ f, SExpr.evalF de f c Xe = (x : ℂ)) →
+      (∀ f, SExpr.evalF de f c Ye = (y : ℂ)) →
+      SExpr.evalF de (F + (k+1)) c (SExpr.app "xorN" [Ke, Xe, Ye])
         = ((xorNN k x y : Nat) : ℂ) := by
   intro k
   induction k with
   | zero =>
       intro F c Ke Xe Ye hK _ _
       have hf : F + (0+1) = F + 1 := by omega
-      rw [hf, sh_xorN_unfold F c Ke Xe Ye, hK F]
+      rw [hf, xorN_unfold_gen de hlkX F c Ke Xe Ye, hK F]
       set c' : Ctx := { c with vars := [("k", ((0:Nat):ℂ)),
-                                        ("x", SExpr.evalF shDefs F c Xe),
-                                        ("y", SExpr.evalF shDefs F c Ye)] ++ c.vars } with hc'
-      refine valN_iteCmp_eq shDefs F c' _ _ _ _ 0 0 (xorNN 0 x y)
+                                        ("x", SExpr.evalF de F c Xe),
+                                        ("y", SExpr.evalF de F c Ye)] ++ c.vars } with hc'
+      refine valN_iteCmp_eq de F c' _ _ _ _ 0 0 (xorNN 0 x y)
         (valN_var _ _ _ _ _ rfl) (valN_lit _ _ _ _) ?_ ?_
       · intro _; exact valN_lit _ _ _ _
       · intro hne; exact absurd rfl hne
   | succ K ih =>
       intro F c Ke Xe Ye hK hX hY
       have hf : F + (K+1+1) = (F + (K+1)) + 1 := by omega
-      rw [hf, sh_xorN_unfold (F + (K+1)) c Ke Xe Ye, hK (F+(K+1)), hX (F+(K+1)), hY (F+(K+1))]
+      rw [hf, xorN_unfold_gen de hlkX (F + (K+1)) c Ke Xe Ye, hK (F+(K+1)), hX (F+(K+1)), hY (F+(K+1))]
       set c' : Ctx := { c with vars := [("k", ((K+1:Nat):ℂ)), ("x", (x:ℂ)), ("y", (y:ℂ))]
                               ++ c.vars } with hc'
-      have hvk : ∀ f, SExpr.evalF shDefs f c' (SExpr.var "k") = ((K+1:Nat):ℂ) :=
+      have hvk : ∀ f, SExpr.evalF de f c' (SExpr.var "k") = ((K+1:Nat):ℂ) :=
         fun f => valN_var _ _ _ _ _ rfl
-      have hvx : ∀ f, SExpr.evalF shDefs f c' (SExpr.var "x") = ((x:Nat):ℂ) :=
+      have hvx : ∀ f, SExpr.evalF de f c' (SExpr.var "x") = ((x:Nat):ℂ) :=
         fun f => valN_var _ _ _ _ _ rfl
-      have hvy : ∀ f, SExpr.evalF shDefs f c' (SExpr.var "y") = ((y:Nat):ℂ) :=
+      have hvy : ∀ f, SExpr.evalF de f c' (SExpr.var "y") = ((y:Nat):ℂ) :=
         fun f => valN_var _ _ _ _ _ rfl
-      have hpred : ∀ f, SExpr.evalF shDefs f c' (SExpr.sub (.var "k") (.lit 1)) = ((K:Nat):ℂ) := by
+      have hpred : ∀ f, SExpr.evalF de f c' (SExpr.sub (.var "k") (.lit 1)) = ((K:Nat):ℂ) := by
         intro f
-        have h := valN_sub shDefs f c' (.var "k") (.lit 1) (K+1) 1 (hvk f)
+        have h := valN_sub de f c' (.var "k") (.lit 1) (K+1) 1 (hvk f)
           (valN_lit _ _ _ _) (by omega)
         simpa using h
-      have hrec : SExpr.evalF shDefs (F + (K+1)) c'
+      have hrec : SExpr.evalF de (F + (K+1)) c'
           (SExpr.app "xorN" [SExpr.sub (.var "k") (.lit 1), .var "x", .var "y"])
           = ((xorNN K x y : Nat) : ℂ) := ih F c' _ _ _ hpred hvx hvy
-      have hbx : SExpr.evalF shDefs (F + (K+1)) c'
+      have hbx : SExpr.evalF de (F + (K+1)) c'
           (SExpr.app "bit" [.var "x", SExpr.sub (.var "k") (.lit 1)])
           = ((bitN x K : Nat) : ℂ) := by
         have e : F + (K+1) = (F+K) + 1 := by omega
-        rw [e]; exact sh_bit_value (F+K) c' _ _ x K (hvx _) (hpred _)
-      have hby : SExpr.evalF shDefs (F + (K+1)) c'
+        rw [e]; exact bit_value_gen de hlkB (F+K) c' _ _ x K (hvx _) (hpred _)
+      have hby : SExpr.evalF de (F + (K+1)) c'
           (SExpr.app "bit" [.var "y", SExpr.sub (.var "k") (.lit 1)])
           = ((bitN y K : Nat) : ℂ) := by
         have e : F + (K+1) = (F+K) + 1 := by omega
-        rw [e]; exact sh_bit_value (F+K) c' _ _ y K (hvy _) (hpred _)
-      refine valN_iteCmp_eq shDefs (F + (K+1)) c' _ _ _ _ (K+1) 0 (xorNN (K+1) x y)
+        rw [e]; exact bit_value_gen de hlkB (F+K) c' _ _ y K (hvy _) (hpred _)
+      refine valN_iteCmp_eq de (F + (K+1)) c' _ _ _ _ (K+1) 0 (xorNN (K+1) x y)
         (hvk _) (valN_lit _ _ _ _) ?_ ?_
       · intro hc0; exact absurd hc0 (by omega)
       · intro _
         exact valN_add _ _ _ _ _ (xorNN K x y) ((Nat.xor (bitN x K) (bitN y K)) * 2^K) hrec
           (valN_mul _ _ _ _ _ _ _ (valN_xor _ _ _ _ _ _ _ hbx hby)
             (valN_pow _ _ _ _ _ 2 K (valN_lit _ _ _ _) (hpred _)))
+
+theorem sh_xorN_unfold (F : Nat) (c : Ctx) (K X Y : SExpr) :
+    SExpr.evalF shDefs (F+1) c (SExpr.app "xorN" [K, X, Y])
+      = SExpr.evalF shDefs F
+          { c with vars := [("k", SExpr.evalF shDefs F c K),
+                            ("x", SExpr.evalF shDefs F c X),
+                            ("y", SExpr.evalF shDefs F c Y)] ++ c.vars }
+          xorNBody :=
+  xorN_unfold_gen shDefs xorN_lookup F c K X Y
+
+/-- ★ `shDefs`'s `xorN`, as the general lemma at this file's `DefEnv`. -/
+theorem sh_xorN_value (x y : Nat) :
+    ∀ (k F : Nat) (c : Ctx) (Ke Xe Ye : SExpr),
+      (∀ f, SExpr.evalF shDefs f c Ke = (k : ℂ)) →
+      (∀ f, SExpr.evalF shDefs f c Xe = (x : ℂ)) →
+      (∀ f, SExpr.evalF shDefs f c Ye = (y : ℂ)) →
+      SExpr.evalF shDefs (F + (k+1)) c (SExpr.app "xorN" [Ke, Xe, Ye])
+        = ((xorNN k x y : Nat) : ℂ) :=
+  xorN_value_gen shDefs xorN_lookup sh_bit_lookup x y
 
 /-! ## the BIT characterisation — what a row actually reads -/
 
@@ -6958,6 +6997,72 @@ theorem straightLine_unrollAsc (g : Nat → Circ) (hg : ∀ k, straightLine (g k
       rw [FormalRV.QParam.unrollAsc_succ]
       show (straightLine _ && straightLine _) = true
       rw [ih, hg m]; rfl
+
+
+/-! ### the `Gate`-arrow tower, first rung: `qubitSwap` and `swapAccMult`
+
+★ **THE LEAF PINS ARE `rfl`.**  `Circ.toGate?` and `straightLine` on an ELABORATED leaf reduce
+outright — no `show`, no `simp`.  A gadget pin is then its `toBaseCom` twin with `dim`, `venv` and
+`off` deleted, which is why this arrow is the cheap one to climb.
+
+⚠ The cell is elaborated under `("s", 0+s) :: env` but `toGate?` is called with the OUTER `env`, so
+the two envs must be SEPARATE parameters (`env1`, `env2`).  They may differ freely: the elaborated
+circuit carries `GExpr.lit` wires, so `toGate?`'s env never reads anything.
+⚠ `0+s` again — `simpa using` normalises the cell pin onto `saA s` / `saB bits s`, exactly as
+`swapAccMult_lower_G` does on the `toBaseCom` side. -/
+
+theorem qubitSwap_toGate (A B F : Nat) (env1 env2 : VarEnv) :
+    (FormalRV.QParam.elabAt shGadgets [] (F+8) env1
+      (Circ.call "qubitSwap" [GExpr.lit A, GExpr.lit B] MapExpr.idM)).toGate? env2 []
+      = some (qubit_swap A B) := rfl
+
+theorem qubitSwap_straightLine (A B F : Nat) (env1 : VarEnv) :
+    straightLine (FormalRV.QParam.elabAt shGadgets [] (F+8) env1
+      (Circ.call "qubitSwap" [GExpr.lit A, GExpr.lit B] MapExpr.idM)) = true := rfl
+
+theorem swapAccMult_toGate (bits F : Nat) (env : VarEnv) :
+    (FormalRV.QParam.elabAt shGadgets [] (F+10) env
+      (Circ.call "swapAccMult" [GExpr.lit bits] MapExpr.idM)).toGate? env []
+      = some ((List.range bits).foldl
+          (fun acc s => Gate.seq acc (qubit_swap (saA s) (saB bits s))) Gate.I) := by
+  show (FormalRV.QParam.unrollAsc
+          (fun s => FormalRV.QParam.elabAt shGadgets [] (F+8) (("s", 0+s) :: env)
+            (Circ.call "qubitSwap"
+              [GExpr.lit (2 + 2*(0+s) + 1), GExpr.lit (2 + (2*bits+1) + (0+s))]
+              MapExpr.idM)) bits).toGate? env [] = _
+  exact toGate?_unrollAsc env [] _ (fun s => qubit_swap (saA s) (saB bits s))
+    (fun s => by
+      simpa using qubitSwap_toGate (2 + 2*(0+s) + 1) (2 + (2*bits+1) + (0+s)) F _ env) bits
+
+theorem swapAccMult_straightLine (bits F : Nat) (env : VarEnv) :
+    straightLine (FormalRV.QParam.elabAt shGadgets [] (F+10) env
+      (Circ.call "swapAccMult" [GExpr.lit bits] MapExpr.idM)) = true := by
+  show straightLine (FormalRV.QParam.unrollAsc
+          (fun s => FormalRV.QParam.elabAt shGadgets [] (F+8) (("s", 0+s) :: env)
+            (Circ.call "qubitSwap"
+              [GExpr.lit (2 + 2*(0+s) + 1), GExpr.lit (2 + (2*bits+1) + (0+s))]
+              MapExpr.idM)) bits) = true
+  exact straightLine_unrollAsc _ (fun s => qubitSwap_straightLine _ _ F _) bits
+/-- the swap fold IS the previous design's `modmult_swap_acc_mult_aux` — the Gate-arrow twin of
+    §N.33's `swapFold_eq_gateCom`, same induction. -/
+theorem swapGateFold (bits : Nat) : ∀ k,
+    (List.range k).foldl
+        (fun acc s => Gate.seq acc (qubit_swap (saA s) (saB bits s))) Gate.I
+      = modmult_swap_acc_mult_aux bits k := by
+  intro k
+  induction k with
+  | zero => rfl
+  | succ n ih =>
+      rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil, ih]
+      rfl
+
+/-- ★★★ `swapAccMult`'s parse, on the `Gate` arrow, IS `modmult_swap_acc_mult`. -/
+theorem swapAccMult_toGate_gate (bits F : Nat) (env : VarEnv) :
+    (FormalRV.QParam.elabAt shGadgets [] (F+10) env
+      (Circ.call "swapAccMult" [GExpr.lit bits] MapExpr.idM)).toGate? env []
+      = some (modmult_swap_acc_mult bits) := by
+  rw [swapAccMult_toGate, swapGateFold]
+  rfl
 
 end GateArrow
 

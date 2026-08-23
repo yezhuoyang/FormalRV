@@ -310,4 +310,148 @@ theorem ccAdder_row_is_satisfiable (F : Nat) (c : Ctx)
     specTriple ccAdderReq ccDefs F c 3 (gateCom 3 (cuccaro_n_bit_adder_full 1 0)) :=
   ccAdder_meets_its_spec F c 3 1 0 hnc hbc (by omega) _ (ccAdder_lower 3 1 0)
 
+
+/-! ## §5 ★★★★★★ THE SECOND ROW — `ccPrepareConstRead`, and what it cost
+
+★ The body is `50_Shor.prog`'s `prepConst` verbatim (a loop whose CELL is a compile-time branch on
+a PARAMETER), so `pcCell` and `pcFold_eq_gateCom` are quoted from `CorpusShor` unchanged — both are
+statements about `BaseCom`/`Gate` with no env in them.  Only the CELL LOWERING is restated, because
+its statement names the gadget env; its proof is the same three lines.
+
+★★ WHAT THIS ROW COST, and it is the point of the section: **one generalisation, no new proof.**
+`sh_xorN_value` was pinned to `shDefs` and would otherwise have had to be COPIED here.  Instead
+`xorN_value_gen` now takes the `DefEnv` and the two `define` lookups as HYPOTHESES — two extra
+arguments, ZERO proof changes — and serves `50_Shor.prog`, `20_Grover.prog` and this file at once.
+That is the treatment `bit_value_gen` already had, applied to the corpus's most-reused `define`.
+
+⚠ THE LOOP-INVARIANT PROBLEM DOES NOT ARISE HERE, and that is §12c doing its job.  A hand-rolled
+proof of this loop needs `xorLow` — the partial value after `k` steps — because the `ensures` value
+`xorN bits u cst` is FALSE at every intermediate step.  Through the transplant driver the loop
+collapses to ONE `Gate` and `cuccaro_prepareConstRead_at_read` is read per cell. -/
+
+theorem cc_bit_lookup : ccDefs.find? (fun p => p.1 == "bit")
+    = some ("bit", { params := ["e","k"],
+                     body := SExpr.mod (SExpr.shr (.var "e") (.var "k")) (.lit 2) }) := rfl
+
+theorem cc_xorN_lookup : ccDefs.find? (fun p => p.1 == "xorN")
+    = some ("xorN", { params := ["k","x","y"], body := xorNBody }) := rfl
+
+/-- the CELL, lowered in THIS file's gadget env.  ⚠ `(if p then a else b).toBaseCom` is NOT
+    `rfl`-equal to `if p then a.toBaseCom else b.toBaseCom` at a symbolic `p` — do the `by_cases`
+    FIRST, then `elab_ite`. -/
+theorem ccPcCell_lower (dim B C k F : Nat) (env venv : List (String × Nat)) :
+    (FormalRV.QParam.elabAt ccGadgets [] (F+6) (("b", 0+k) :: env)
+        (pcBodyL B C)).toBaseCom [] dim venv 0
+      = some (pcCell dim 0 B C k) := by
+  rw [Nat.zero_add]
+  unfold pcCell
+  by_cases hbit : Nat.testBit C k
+  · have hp : (GPred.testBit (GExpr.lit C) (GExpr.var "b")).eval (("b", k) :: env) [] = true := hbit
+    rw [if_pos hbit, FormalRV.QParam.elab_ite, hp]
+    rfl
+  · have hp : (GPred.testBit (GExpr.lit C) (GExpr.var "b")).eval (("b", k) :: env) [] = false := by
+      simpa using hbit
+    rw [if_neg hbit, FormalRV.QParam.elab_ite, hp]
+    rfl
+
+/-- ★★★★★★ **THE PARSE OF `ccPrepareConstRead` IS `cuccaro_prepareConstRead`.** -/
+theorem ccPrep_lower_G (dim bits B C F : Nat) (env venv : List (String × Nat)) :
+    (FormalRV.QParam.elabAt ccGadgets [] (F+8) env
+        (Circ.call "ccPrepareConstRead" [GExpr.lit bits, GExpr.lit B, GExpr.lit C]
+          MapExpr.idM)).toBaseCom [] dim venv 0
+      = some (gateCom dim (cuccaro_prepareConstRead bits B C)) := by
+  show (FormalRV.QParam.unrollAsc
+          (fun k => FormalRV.QParam.elabAt ccGadgets [] (F+6) (("b", 0+k) :: env)
+            (pcBodyL B C)) bits).toBaseCom [] dim venv 0 = _
+  rw [toBaseCom_unrollAsc [] dim venv 0 _ _
+        (fun k => ccPcCell_lower dim B C k F env venv) bits, pcFold_eq_gateCom]
+
+theorem ccPrep_lower (dim bits B C : Nat) :
+    (FormalRV.QParam.elabAt ccGadgets [] 8 [("bits", bits), ("base", B), ("cst", C)]
+        (Circ.call "ccPrepareConstRead" [GExpr.var "bits", GExpr.var "base", GExpr.var "cst"]
+          MapExpr.idM)).toBaseCom [] dim [("bits", bits), ("base", B), ("cst", C)] 0
+      = some (gateCom dim (cuccaro_prepareConstRead bits B C)) :=
+  ccPrep_lower_G dim bits B C 0 _ _
+
+/-! ## the OBLIGATION, pinned -/
+
+theorem ccPrep_binders : ccPrepReq.binders
+    = [("u", some (SExpr.pow (.lit 2) (.var "bits")))] := rfl
+
+theorem ccPrep_assumes : ccPrepReq.assumes
+    = some { ket := .w (Writer.ketE (.var "u")
+        (Band.strided Space.q (SExpr.add (.var "base") (.lit 2))
+          (SExpr.add (SExpr.add (.var "base") (SExpr.mul (.lit 2) (.var "bits"))) (.lit 1))
+          (.lit 2))) } := rfl
+
+theorem ccPrep_ensures : ccPrepReq.ensures
+    = some { ket := .w (Writer.ketE (SExpr.app "xorN" [.var "bits", .var "u", .var "cst"])
+        (Band.strided Space.q (SExpr.add (.var "base") (.lit 2))
+          (SExpr.add (SExpr.add (.var "base") (SExpr.mul (.lit 2) (.var "bits"))) (.lit 1))
+          (.lit 2))) } := rfl
+
+set_option maxHeartbeats 4000000 in
+theorem ccPrep_correct (F : Nat) (c : Ctx) (dim bits B C : Nat)
+    (hnc : c.lookupVar "bits" = (bits : ℂ)) (hbc : c.lookupVar "base" = (B : ℂ))
+    (hcc : c.lookupVar "cst" = (C : ℂ)) (hdim : B + 2*bits + 1 ≤ dim) :
+    specTriple ccPrepReq ccDefs (F + (bits+1)) c dim
+      (gateCom dim (cuccaro_prepareConstRead bits B C)) := by
+  refine specTriple_of_gate_transplant ccPrepReq ccDefs (F + (bits+1)) c dim
+    (cuccaro_prepareConstRead bits B C) _ _
+    (fun c' => writeBits (strideWires (B+2) 2 bits)
+        (toN (SExpr.evalF ccDefs (F + (bits+1)) c' (.var "u"))) (fun _ => false))
+    ccPrep_assumes ccPrep_ensures rfl rfl
+    (cuccaro_prepareConstRead_wellTyped bits B C dim (by omega)) ?_
+  rw [ccPrep_binders]
+  intro ju hju
+  set cc := c.withVar "u" ((ju : Nat) : ℂ) with hccx
+  have hb : ∀ f, SExpr.evalF ccDefs f cc (SExpr.var "base") = (B : ℂ) :=
+    fun f => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using hbc)
+  have hn : ∀ f, SExpr.evalF ccDefs f cc (SExpr.var "bits") = (bits : ℂ) :=
+    fun f => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using hnc)
+  have hCv : ∀ f, SExpr.evalF ccDefs f cc (SExpr.var "cst") = (C : ℂ) :=
+    fun f => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using hcc)
+  have hu : ∀ f, SExpr.evalF ccDefs f cc (SExpr.var "u") = ((ju : Nat) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ (by rw [hccx]; rfl)
+  -- ★ the `define` chain, through the GENERALISED lemma — no `ccDefs` copy was written.
+  have hXN : toN (SExpr.evalF ccDefs (F + (bits+1)) cc
+      (SExpr.app "xorN" [.var "bits", .var "u", .var "cst"])) = xorNN bits ju C :=
+    valN_toN (xorN_value_gen ccDefs cc_xorN_lookup cc_bit_lookup ju C bits F cc _ _ _ hn hu hCv)
+  refine ⟨?_, ?_⟩
+  · -- (A) the ENCODING BRIDGE — `basisOf`'s `.ketE` arm IS a `writeBits` of this value.
+    simp only [basisOf, wires_pc ccDefs (F + (bits+1)) cc B bits (hb _) (hn _)]
+  · -- (B) the OLD THEOREM, per cell.
+    intro p hp
+    simp only [writerCells, wires_pc ccDefs (F + (bits+1)) cc B bits (hb _) (hn _), hXN,
+               List.mem_map] at hp
+    obtain ⟨q, hq, rfl⟩ := hp
+    obtain ⟨hlt, hqe⟩ := stride_zipIdx_mem (B+2) 2 bits q hq
+    refine ⟨by simp only [hqe]; omega, ?_⟩
+    simp only [hqe, valN_toN (hu _)]
+    rw [show B + 2 + 2 * q.2 = B + 2 * q.2 + 2 by omega,
+        cuccaro_prepareConstRead_at_read bits B C q.2 hlt,
+        show B + 2 * q.2 + 2 = B + 2 + 2 * q.2 by omega,
+        writeBits_stride_at (B+2) 2 ju (by omega) bits (fun _ => false) q.2 hlt,
+        testBit_xorNN ju C bits q.2 hlt]
+
+theorem ccPrep_meets_its_spec (F : Nat) (c : Ctx) (dim bits B C : Nat)
+    (hnc : c.lookupVar "bits" = (bits : ℂ)) (hbc : c.lookupVar "base" = (B : ℂ))
+    (hcc : c.lookupVar "cst" = (C : ℂ)) (hdim : B + 2*bits + 1 ≤ dim) (Cm : BaseCom dim)
+    (hC2 : (FormalRV.QParam.elabAt ccGadgets [] 8 [("bits", bits), ("base", B), ("cst", C)]
+            (Circ.call "ccPrepareConstRead" [GExpr.var "bits", GExpr.var "base", GExpr.var "cst"]
+              MapExpr.idM)).toBaseCom [] dim [("bits", bits), ("base", B), ("cst", C)] 0
+              = some Cm) :
+    specTriple ccPrepReq ccDefs (F + (bits+1)) c dim Cm := by
+  rw [ccPrep_lower] at hC2
+  cases hC2
+  exact ccPrep_correct F c dim bits B C hnc hbc hcc hdim
+
+/-- ⚠⚠ ANTI-VACUITY at a real setting, `hC` from the corpus's own lowering. -/
+theorem ccPrep_row_is_satisfiable (F : Nat) (c : Ctx)
+    (hnc : c.lookupVar "bits" = ((2 : Nat) : ℂ)) (hbc : c.lookupVar "base" = ((0 : Nat) : ℂ))
+    (hcc : c.lookupVar "cst" = ((3 : Nat) : ℂ)) :
+    specTriple ccPrepReq ccDefs (F + (2+1)) c 5
+      (gateCom 5 (cuccaro_prepareConstRead 2 0 3)) :=
+  ccPrep_meets_its_spec F c 5 2 0 3 hnc hbc hcc (by omega) _ (ccPrep_lower 5 2 0 3)
+
 end FormalRV.QParamSpec.CorpusArithCuccaro

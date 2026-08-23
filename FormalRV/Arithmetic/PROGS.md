@@ -40,6 +40,7 @@ which is imported by `FormalRV/QParamSpec.lean` — so it is built, not green-an
 | block | theorem | what closes it |
 |---|---|---|
 | `ccAdder` | `ccAdder_correct` / `ccAdder_meets_its_spec` | `CorpusRail` §12c + `cuccaro_adder_correct_full` |
+| `ccPrepareConstRead` | `ccPrep_correct` / `ccPrep_meets_its_spec` | `CorpusRail` §12c + `cuccaro_prepareConstRead_at_read` |
 
 `#print axioms` on `ccAdder_lower`, `_correct`, `_meets_its_spec` and `_row_is_satisfiable`:
 `[propext, Classical.choice, Quot.sound]` and nothing else.
