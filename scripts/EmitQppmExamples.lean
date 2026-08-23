@@ -57,6 +57,13 @@ def emit (nm : String) : IO Unit := do
       let file : QppmFile :=
         { params := pf.params, qubits := pf.qubits, cwidth := pf.records,
           gadgets := gs, prog := prog }
+      -- ★★ THE Clifford+T GATE, AT THE POINT OF PRODUCTION.  Not a separate `check_*.py`: a
+      --   rename silently disables one of those, and this invariant is the owner's central rule.
+      --   Nothing is written if any rotation is neither π/2, π/4 nor π/8.
+      let stray := prog.nonCliffordT ++ gs.flatMap (fun g => g.body.nonCliffordT)
+      if !stray.isEmpty then
+        IO.println s!"{nm}: ⚠ NOT Clifford+T — {stray.length} stray rotation(s), exps = {(stray.map (fun r => r.exp.pretty)).eraseDups}"
+      else
       let txt := Render.renderFile file
       let (calls, loops) := shape prog
       let gloops := (gs.map (fun g => (shape g.body).2)).foldl (· + ·) 0
@@ -70,6 +77,22 @@ def emit (nm : String) : IO Unit := do
           IO.println s!"{nm}: {gs.length} gadgets, {calls} calls, {loops + gloops} loops, \
 {(txt.splitOn "\n").length} lines"
 
+/-- ⚠ **A CONTROL THAT CANNOT FIRE IS NOT A CONTROL.**  `nonCliffordT` returns `[]` on the whole
+corpus, which is the RESULT -- and is also exactly what a detector that never looks would return.
+So it is shown catching both violations it exists for before the corpus is trusted to pass it. -/
+def selfTest : IO Bool := do
+  let fine   := PPMSymN.rot ⟨false, .lit 3, [⟨.var "q", .z⟩]⟩              -- π/8: legal
+  let deep   := PPMSymN.rot ⟨false, .lit 5, [⟨.var "q", .z⟩]⟩              -- π/32: closed, NOT primitive
+  let param  := PPMSymN.rot ⟨false, .var "k", [⟨.var "q", .z⟩]⟩            -- parametric: should be ppmRot
+  let buried := PPMSymN.forRange "i" (.lit 0) (.var "n") (.cond (.lit 0) deep)  -- and it looks INSIDE
+  let ok := fine.nonCliffordT.isEmpty && deep.nonCliffordT.length == 1
+            && param.nonCliffordT.length == 1 && buried.nonCliffordT.length == 1
+  IO.println s!"[self-test] Clifford+T detector fires on π/32, on a parametric angle, and through a loop+cond: {if ok then "4/4 OK" else "FAILED"}"
+  pure ok
+
 def main : IO Unit := do
+  unless ← selfTest do
+    IO.println "⚠ detector self-test FAILED — refusing to emit"
+    return
   for nm in ["10_DJ", "20_Grover", "30_MeasAdder", "40_Lookup", "60_GE2021", "70_Gidney2025"] do
     emit nm

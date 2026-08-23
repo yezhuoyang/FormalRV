@@ -521,6 +521,29 @@ def PPMSymN.magicCountRaw : PPMSymN → GExpr
   | .call _ _ _         => .lit 0
   | _                   => .lit 0
 
+/-- **THE ROTATIONS THAT ARE NOT Clifford+T.**
+
+The owner's rule is absolute: *"There cannot be rotations.  All gates go through Clifford + T ->
+PPM with Magic state."*  After `compileGates.synthesise` a surviving `.rot` is legitimate ONLY if
+its angle is one of the three primitives -- `π/2` (Pauli), `π/4` (S), `π/8` (T).  Two ways to
+violate that, and this catches both:
+
+  * a PARAMETRIC exponent -- should have become a `ppmRot`;
+  * a CLOSED exponent finer than `π/8` (say `π/32`) -- a fixed angle, but not a primitive, so it
+    still owes a T-sequence.  `synthesise` routes on parametricity, so this one would slip past.
+
+★ Returned as a LIST, not a Bool, so a refusal can say which angle. -/
+def PPMSymN.nonCliffordT : PPMSymN → List RotSym
+  | .rot r              => if r.isPrimitive then [] else [r]
+  | .app a b            => a.nonCliffordT ++ b.nonCliffordT
+  | .cond _ b           => b.nonCliffordT
+  | .embed _ b          => b.nonCliffordT
+  | .ite _ x y          => x.nonCliffordT ++ y.nonCliffordT
+  | .forRange _ _ _ b   => b.nonCliffordT
+  | .forRangeH _ _ _ b  => b.nonCliffordT
+  | .forRangeDown _ _ b => b.nonCliffordT
+  | _                   => []
+
 /-- The same count, folded so a reader can use it. -/
 def PPMSymN.magicCount (p : PPMSymN) : GExpr := foldE p.magicCountRaw
 
