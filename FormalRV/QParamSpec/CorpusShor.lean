@@ -828,6 +828,102 @@ theorem cuccaro_uma_chain_reverse_eq_downGate :
 
 /-! the two cell call-terms, named once -/
 
+/-! ### ★★★★★★ THE PINS, **ENV- AND ARG-GENERAL** — what a COMPOSITE can actually quote
+
+⚠ A pin stated at ONE env and ONE arg spelling is unusable inside a composite.  When `condAdd`
+inlines, `elabAt` literalises its arguments (`elab_call_idM`), so the inner call reads
+`call "adder" [lit bits, lit B]` — not `[var "n", var "base"]` — and it is elaborated in
+**condAdd's** env, not `[("n", N), ("base", B)]`.  Neither matches the pin as first written.
+
+★ The fix costs nothing, because `elabAt` literalises the arguments IMMEDIATELY: two calls whose
+args EVALUATE the same in their own envs reduce to the same term in one step.  So a pin stated at
+LITERAL args and an ARBITRARY env is defeq to every spelling of the same call, and each
+originally-stated pin below is now literally `pin_G … _ _` — one derivation, quoted twice.
+
+⚠ The one place this does NOT paper over is `0 + k`: `Nat.add 0 k` does not reduce at a symbolic
+`k`, so a chain pin must be stated with the `0 + k` the unroller actually emits. -/
+
+abbrev litTriple (a : Nat) : List GExpr := [GExpr.lit a, GExpr.lit (a+1), GExpr.lit (a+2)]
+
+theorem majCell_lower_G (dim a F : Nat) (env venv : List (String × Nat)) :
+    (FormalRV.QParam.elabAt shGadgets [] (F+4) env
+        (Circ.call "MAJ" (litTriple a) MapExpr.idM)).toBaseCom [] dim venv 0
+      = some (gateCom dim (cuccaro_MAJ a (a+1) (a+2))) := by
+  have h : (FormalRV.QParam.elabAt shGadgets [] (F+4) env
+      (Circ.call "MAJ" (litTriple a) MapExpr.idM)).toBaseCom [] dim venv 0
+      = some (Com.useq (Com.embedU (BaseUCom.CNOT (0+(a+2)) (0+(a+1))))
+               (Com.useq (Com.embedU (BaseUCom.CNOT (0+(a+2)) (0+a)))
+                 (Com.embedU (BaseUCom.CCX (0+a) (0+(a+1)) (0+(a+2)))))) := rfl
+  rw [h]
+  simp only [Nat.zero_add]
+  rfl
+
+theorem umaCell_lower_G (dim a F : Nat) (env venv : List (String × Nat)) :
+    (FormalRV.QParam.elabAt shGadgets [] (F+4) env
+        (Circ.call "UMA" (litTriple a) MapExpr.idM)).toBaseCom [] dim venv 0
+      = some (gateCom dim (cuccaro_UMA a (a+1) (a+2))) := by
+  have h : (FormalRV.QParam.elabAt shGadgets [] (F+4) env
+      (Circ.call "UMA" (litTriple a) MapExpr.idM)).toBaseCom [] dim venv 0
+      = some (Com.useq (Com.embedU (BaseUCom.CCX (0+a) (0+(a+1)) (0+(a+2))))
+               (Com.useq (Com.embedU (BaseUCom.CNOT (0+(a+2)) (0+a)))
+                 (Com.embedU (BaseUCom.CNOT (0+a) (0+(a+1)))))) := rfl
+  rw [h]
+  simp only [Nat.zero_add]
+  rfl
+
+/-! ## the CHAIN pins -/
+
+theorem majChain_unroll_lower_G (dim N B F : Nat) (env venv : List (String × Nat)) :
+    (FormalRV.QParam.unrollHead
+        (fun k => FormalRV.QParam.elabAt shGadgets [] (F+4) (("k", 0+k) :: env)
+          (Circ.call "MAJ" (litTriple (B + 2*(0+k))) MapExpr.idM)) N).toBaseCom [] dim venv 0
+      = some (gateCom dim (cuccaro_maj_chain N B)) := by
+  rw [toBaseCom_unrollHead_gate [] venv 0 N _
+        (fun k => cuccaro_MAJ (B + 2*k) (B + 2*k + 1) (B + 2*k + 2))
+        (fun k => by simpa using majCell_lower_G dim (B + 2*(0+k)) F _ venv),
+      cuccaro_maj_chain_eq_headGate N B]
+
+theorem umaChainRev_unroll_lower_G (dim N B F : Nat) (env venv : List (String × Nat)) :
+    (FormalRV.QParam.unrollDown
+        (fun k => FormalRV.QParam.elabAt shGadgets [] (F+4) (("k", k) :: env)
+          (Circ.call "UMA" (litTriple (B + 2*k)) MapExpr.idM)) N).toBaseCom [] dim venv 0
+      = some (gateCom dim (cuccaro_uma_chain_reverse N B)) := by
+  show (FormalRV.QParam.downFrom _ Circ.skip N).toBaseCom [] dim venv 0 = _
+  rw [toBaseCom_downFrom_gate [] venv 0 _
+        (fun k => cuccaro_UMA (B + 2*k) (B + 2*k + 1) (B + 2*k + 2))
+        (fun k => umaCell_lower_G dim (B + 2*k) F _ venv) N Circ.skip Gate.I rfl,
+      cuccaro_uma_chain_reverse_eq_downGate N B]
+
+theorem majChain_lower_G (dim N B F : Nat) (env venv : List (String × Nat)) :
+    (FormalRV.QParam.elabAt shGadgets [] (F+8) env
+        (Circ.call "majChain" [GExpr.lit N, GExpr.lit B] MapExpr.idM)).toBaseCom [] dim venv 0
+      = some (gateCom dim (cuccaro_maj_chain N B)) :=
+  majChain_unroll_lower_G dim N B (F+2) env venv
+
+theorem umaChainRev_lower_G (dim N B F : Nat) (env venv : List (String × Nat)) :
+    (FormalRV.QParam.elabAt shGadgets [] (F+8) env
+        (Circ.call "umaChainRev" [GExpr.lit N, GExpr.lit B] MapExpr.idM)).toBaseCom [] dim venv 0
+      = some (gateCom dim (cuccaro_uma_chain_reverse N B)) :=
+  umaChainRev_unroll_lower_G dim N B (F+2) env venv
+
+theorem adder_lower_G (dim N B F : Nat) (env venv : List (String × Nat)) :
+    (FormalRV.QParam.elabAt shGadgets [] (F+8) env
+        (Circ.call "adder" [GExpr.lit N, GExpr.lit B] MapExpr.idM)).toBaseCom [] dim venv 0
+      = some (gateCom dim (cuccaro_n_bit_adder_full N B)) := by
+  show (match (FormalRV.QParam.unrollHead
+                 (fun k => FormalRV.QParam.elabAt shGadgets [] (F+4) (("k", 0+k) :: env)
+                   (Circ.call "MAJ" (litTriple (B + 2*(0+k))) MapExpr.idM)) N).toBaseCom
+                     [] dim venv 0,
+               (FormalRV.QParam.unrollDown
+                 (fun k => FormalRV.QParam.elabAt shGadgets [] (F+4) (("k", k) :: env)
+                   (Circ.call "UMA" (litTriple (B + 2*k)) MapExpr.idM)) N).toBaseCom
+                     [] dim venv 0 with
+         | some x, some y => some (Com.useq x y)
+         | _, _ => none) = _
+  rw [majChain_unroll_lower_G dim N B F env venv, umaChainRev_unroll_lower_G dim N B F env venv]
+  rfl
+
+
 abbrev cellArgs : List GExpr :=
   [GExpr.add (GExpr.var "base") (GExpr.mul (GExpr.lit 2) (GExpr.var "k")),
    GExpr.add (GExpr.add (GExpr.var "base") (GExpr.mul (GExpr.lit 2) (GExpr.var "k"))) (GExpr.lit 1),
@@ -839,28 +935,14 @@ abbrev cellArgs : List GExpr :=
 theorem majCell_lower (dim N B k F : Nat) :
     (FormalRV.QParam.elabAt shGadgets [] (F+4) [("k", k), ("n", N), ("base", B)]
         (Circ.call "MAJ" cellArgs MapExpr.idM)).toBaseCom [] dim [("n", N), ("base", B)] 0
-      = some (gateCom dim (cuccaro_MAJ (B + 2*k) (B + 2*k + 1) (B + 2*k + 2))) := by
-  have h : (FormalRV.QParam.elabAt shGadgets [] (F+4) [("k", k), ("n", N), ("base", B)]
-      (Circ.call "MAJ" cellArgs MapExpr.idM)).toBaseCom [] dim [("n", N), ("base", B)] 0
-      = some (Com.useq (Com.embedU (BaseUCom.CNOT (0+(B+2*k+2)) (0+(B+2*k+1))))
-               (Com.useq (Com.embedU (BaseUCom.CNOT (0+(B+2*k+2)) (0+(B+2*k))))
-                 (Com.embedU (BaseUCom.CCX (0+(B+2*k)) (0+(B+2*k+1)) (0+(B+2*k+2)))))) := rfl
-  rw [h]
-  simp only [Nat.zero_add]
-  rfl
+      = some (gateCom dim (cuccaro_MAJ (B + 2*k) (B + 2*k + 1) (B + 2*k + 2))) :=
+  majCell_lower_G dim (B + 2*k) F _ _
 
 theorem umaCell_lower (dim N B k F : Nat) :
     (FormalRV.QParam.elabAt shGadgets [] (F+4) [("k", k), ("n", N), ("base", B)]
         (Circ.call "UMA" cellArgs MapExpr.idM)).toBaseCom [] dim [("n", N), ("base", B)] 0
-      = some (gateCom dim (cuccaro_UMA (B + 2*k) (B + 2*k + 1) (B + 2*k + 2))) := by
-  have h : (FormalRV.QParam.elabAt shGadgets [] (F+4) [("k", k), ("n", N), ("base", B)]
-      (Circ.call "UMA" cellArgs MapExpr.idM)).toBaseCom [] dim [("n", N), ("base", B)] 0
-      = some (Com.useq (Com.embedU (BaseUCom.CCX (0+(B+2*k)) (0+(B+2*k+1)) (0+(B+2*k+2))))
-               (Com.useq (Com.embedU (BaseUCom.CNOT (0+(B+2*k+2)) (0+(B+2*k))))
-                 (Com.embedU (BaseUCom.CNOT (0+(B+2*k)) (0+(B+2*k+1)))))) := rfl
-  rw [h]
-  simp only [Nat.zero_add]
-  rfl
+      = some (gateCom dim (cuccaro_UMA (B + 2*k) (B + 2*k + 1) (B + 2*k + 2))) :=
+  umaCell_lower_G dim (B + 2*k) F _ _
 
 /-! ### the chain lowerings, FUEL-GENERALISED so both callers can use them -/
 
@@ -868,24 +950,15 @@ theorem majChain_unroll_lower (dim N B F : Nat) :
     (FormalRV.QParam.unrollHead
         (fun k => FormalRV.QParam.elabAt shGadgets [] (F+4) [("k", 0+k), ("n", N), ("base", B)]
           (Circ.call "MAJ" cellArgs MapExpr.idM)) N).toBaseCom [] dim [("n", N), ("base", B)] 0
-      = some (gateCom dim (cuccaro_maj_chain N B)) := by
-  rw [toBaseCom_unrollHead_gate [] [("n", N), ("base", B)] 0 N _
-        (fun k => cuccaro_MAJ (B + 2*k) (B + 2*k + 1) (B + 2*k + 2))
-        (fun k => by simpa using majCell_lower dim N B (0+k) F),
-      cuccaro_maj_chain_eq_headGate N B]
+      = some (gateCom dim (cuccaro_maj_chain N B)) :=
+  majChain_unroll_lower_G dim N B F _ _
 
 theorem umaChainRev_unroll_lower (dim N B F : Nat) :
     (FormalRV.QParam.unrollDown
         (fun k => FormalRV.QParam.elabAt shGadgets [] (F+4) [("k", k), ("n", N), ("base", B)]
           (Circ.call "UMA" cellArgs MapExpr.idM)) N).toBaseCom [] dim [("n", N), ("base", B)] 0
-      = some (gateCom dim (cuccaro_uma_chain_reverse N B)) := by
-  show (FormalRV.QParam.downFrom _ Circ.skip N).toBaseCom [] dim [("n", N), ("base", B)] 0 = _
-  rw [toBaseCom_downFrom_gate [] [("n", N), ("base", B)] 0 _
-        (fun k => cuccaro_UMA (B + 2*k) (B + 2*k + 1) (B + 2*k + 2))
-        (fun k => umaCell_lower dim N B k F) N Circ.skip Gate.I rfl,
-      cuccaro_uma_chain_reverse_eq_downGate N B]
-
-
+      = some (gateCom dim (cuccaro_uma_chain_reverse N B)) :=
+  umaChainRev_unroll_lower_G dim N B F _ _
 
 /-- ★★★★★ the pin, FUEL-GENERAL.  A COMPOSITE gadget hands its inner calls whatever fuel is left
     over, never the literal `8`, so every pin a composite quotes has to stay open in `F`.
@@ -895,23 +968,8 @@ theorem adder_lower_F (dim N B F : Nat) :
     (FormalRV.QParam.elabAt shGadgets [] (F+8) [("n", N), ("base", B)]
         (Circ.call "adder" [GExpr.var "n", GExpr.var "base"] MapExpr.idM)).toBaseCom
           [] dim [("n", N), ("base", B)] 0
-      = some (gateCom dim (cuccaro_n_bit_adder_full N B)) := by
-  show (match (FormalRV.QParam.unrollHead
-                 (fun k => FormalRV.QParam.elabAt shGadgets [] (F+4)
-                   [("k", 0+k), ("n", N), ("base", B)]
-                   (Circ.call "MAJ" cellArgs MapExpr.idM)) N).toBaseCom
-                     [] dim [("n", N), ("base", B)] 0,
-               (FormalRV.QParam.unrollDown
-                 (fun k => FormalRV.QParam.elabAt shGadgets [] (F+4)
-                   [("k", k), ("n", N), ("base", B)]
-                   (Circ.call "UMA" cellArgs MapExpr.idM)) N).toBaseCom
-                     [] dim [("n", N), ("base", B)] 0 with
-         | some x, some y => some (Com.useq x y)
-         | _, _ => none) = _
-  rw [majChain_unroll_lower dim N B F, umaChainRev_unroll_lower dim N B F]
-  rfl
-
-
+      = some (gateCom dim (cuccaro_n_bit_adder_full N B)) :=
+  adder_lower_G dim N B F _ _
 
 /-- the literal-fuel pin the existing rows quote, as `F = 0` of the general one. -/
 theorem adder_lower (dim N B : Nat) :
@@ -926,8 +984,7 @@ theorem majChain_lower_F (dim N B F : Nat) :
         (Circ.call "majChain" [GExpr.var "n", GExpr.var "base"] MapExpr.idM)).toBaseCom
           [] dim [("n", N), ("base", B)] 0
       = some (gateCom dim (cuccaro_maj_chain N B)) :=
-  majChain_unroll_lower dim N B (F+2)
-
+  majChain_lower_G dim N B F _ _
 
 theorem majChain_lower (dim N B : Nat) :
     (FormalRV.QParam.elabAt shGadgets [] 8 [("n", N), ("base", B)]
@@ -941,9 +998,7 @@ theorem umaChainRev_lower_F (dim N B F : Nat) :
         (Circ.call "umaChainRev" [GExpr.var "n", GExpr.var "base"] MapExpr.idM)).toBaseCom
           [] dim [("n", N), ("base", B)] 0
       = some (gateCom dim (cuccaro_uma_chain_reverse N B)) :=
-  umaChainRev_unroll_lower dim N B (F+2)
-
-
+  umaChainRev_lower_G dim N B F _ _
 
 theorem umaChainRev_lower (dim N B : Nat) :
     (FormalRV.QParam.elabAt shGadgets [] 8 [("n", N), ("base", B)]
@@ -2218,34 +2273,48 @@ theorem cuccaro_maj_chain_inv_eq_downGate :
               (cuccaro_MAJ_inv (q + 2*0) (q + 2*0 + 1) (q + 2*0 + 2))
       norm_num
 
-theorem majinvCell_lower (dim N B k F : Nat) :
-    (FormalRV.QParam.elabAt shGadgets [] (F+4) [("k", k), ("n", N), ("base", B)]
-        (Circ.call "MAJinv" cellArgs MapExpr.idM)).toBaseCom [] dim [("n", N), ("base", B)] 0
-      = some (gateCom dim (cuccaro_MAJ_inv (B + 2*k) (B + 2*k + 1) (B + 2*k + 2))) := by
-  have h : (FormalRV.QParam.elabAt shGadgets [] (F+4) [("k", k), ("n", N), ("base", B)]
-      (Circ.call "MAJinv" cellArgs MapExpr.idM)).toBaseCom [] dim [("n", N), ("base", B)] 0
-      = some (Com.useq (Com.embedU (BaseUCom.CCX (0+(B+2*k)) (0+(B+2*k+1)) (0+(B+2*k+2))))
-               (Com.useq (Com.embedU (BaseUCom.CNOT (0+(B+2*k+2)) (0+(B+2*k))))
-                 (Com.embedU (BaseUCom.CNOT (0+(B+2*k+2)) (0+(B+2*k+1)))))) := rfl
+theorem majinvCell_lower_G (dim a F : Nat) (env venv : List (String × Nat)) :
+    (FormalRV.QParam.elabAt shGadgets [] (F+4) env
+        (Circ.call "MAJinv" (litTriple a) MapExpr.idM)).toBaseCom [] dim venv 0
+      = some (gateCom dim (cuccaro_MAJ_inv a (a+1) (a+2))) := by
+  have h : (FormalRV.QParam.elabAt shGadgets [] (F+4) env
+      (Circ.call "MAJinv" (litTriple a) MapExpr.idM)).toBaseCom [] dim venv 0
+      = some (Com.useq (Com.embedU (BaseUCom.CCX (0+a) (0+(a+1)) (0+(a+2))))
+               (Com.useq (Com.embedU (BaseUCom.CNOT (0+(a+2)) (0+a)))
+                 (Com.embedU (BaseUCom.CNOT (0+(a+2)) (0+(a+1)))))) := rfl
   rw [h]
   simp only [Nat.zero_add]
   rfl
+
+theorem majChainInv_unroll_lower_G (dim N B F : Nat) (env venv : List (String × Nat)) :
+    (FormalRV.QParam.unrollDown
+        (fun k => FormalRV.QParam.elabAt shGadgets [] (F+4) (("k", k) :: env)
+          (Circ.call "MAJinv" (litTriple (B + 2*k)) MapExpr.idM)) N).toBaseCom [] dim venv 0
+      = some (gateCom dim (cuccaro_maj_chain_inv N B)) := by
+  show (FormalRV.QParam.downFrom _ Circ.skip N).toBaseCom [] dim venv 0 = _
+  rw [toBaseCom_downFrom_gate [] venv 0 _
+        (fun k => cuccaro_MAJ_inv (B + 2*k) (B + 2*k + 1) (B + 2*k + 2))
+        (fun k => majinvCell_lower_G dim (B + 2*k) F _ venv) N Circ.skip Gate.I rfl,
+      cuccaro_maj_chain_inv_eq_downGate N B]
+
+theorem majChainInv_lower_G (dim N B F : Nat) (env venv : List (String × Nat)) :
+    (FormalRV.QParam.elabAt shGadgets [] (F+8) env
+        (Circ.call "majChainInv" [GExpr.lit N, GExpr.lit B] MapExpr.idM)).toBaseCom [] dim venv 0
+      = some (gateCom dim (cuccaro_maj_chain_inv N B)) :=
+  majChainInv_unroll_lower_G dim N B (F+2) env venv
+
+theorem majinvCell_lower (dim N B k F : Nat) :
+    (FormalRV.QParam.elabAt shGadgets [] (F+4) [("k", k), ("n", N), ("base", B)]
+        (Circ.call "MAJinv" cellArgs MapExpr.idM)).toBaseCom [] dim [("n", N), ("base", B)] 0
+      = some (gateCom dim (cuccaro_MAJ_inv (B + 2*k) (B + 2*k + 1) (B + 2*k + 2))) :=
+  majinvCell_lower_G dim (B + 2*k) F _ _
 
 theorem majChainInv_lower_F (dim N B F : Nat) :
     (FormalRV.QParam.elabAt shGadgets [] (F+8) [("n", N), ("base", B)]
         (Circ.call "majChainInv" [GExpr.var "n", GExpr.var "base"] MapExpr.idM)).toBaseCom
           [] dim [("n", N), ("base", B)] 0
-      = some (gateCom dim (cuccaro_maj_chain_inv N B)) := by
-  show (FormalRV.QParam.unrollDown
-          (fun k => FormalRV.QParam.elabAt shGadgets [] (F+6) [("k", k), ("n", N), ("base", B)]
-            (Circ.call "MAJinv" cellArgs MapExpr.idM)) N).toBaseCom
-              [] dim [("n", N), ("base", B)] 0 = _
-  show (FormalRV.QParam.downFrom _ Circ.skip N).toBaseCom [] dim [("n", N), ("base", B)] 0 = _
-  rw [toBaseCom_downFrom_gate [] [("n", N), ("base", B)] 0 _
-        (fun k => cuccaro_MAJ_inv (B + 2*k) (B + 2*k + 1) (B + 2*k + 2))
-        (fun k => majinvCell_lower dim N B k (F+2)) N Circ.skip Gate.I rfl,
-      cuccaro_maj_chain_inv_eq_downGate N B]
-
+      = some (gateCom dim (cuccaro_maj_chain_inv N B)) :=
+  majChainInv_lower_G dim N B F _ _
 
 theorem majChainInv_lower (dim N B : Nat) :
     (FormalRV.QParam.elabAt shGadgets [] 8 [("n", N), ("base", B)]
@@ -2500,20 +2569,46 @@ theorem pcCell_lower_F (dim bits B C k F : Nat) :
     rw [if_neg hbit, FormalRV.QParam.elab_ite, hp]
     rfl
 
+abbrev pcBodyL (B C : Nat) : Circ :=
+  Circ.ite (GPred.testBit (GExpr.lit C) (GExpr.var "b"))
+    (Circ.X (GExpr.add (GExpr.add (GExpr.lit B) (GExpr.mul (GExpr.lit 2) (GExpr.var "b")))
+              (GExpr.lit 2)))
+    Circ.skip
+
+theorem pcCell_lower_G (dim B C k F : Nat) (env venv : List (String × Nat)) :
+    (FormalRV.QParam.elabAt shGadgets [] (F+6) (("b", 0+k) :: env)
+        (pcBodyL B C)).toBaseCom [] dim venv 0
+      = some (pcCell dim 0 B C k) := by
+  rw [Nat.zero_add]
+  unfold pcCell
+  by_cases hbit : Nat.testBit C k
+  · have hp : (GPred.testBit (GExpr.lit C) (GExpr.var "b")).eval (("b", k) :: env) [] = true := hbit
+    rw [if_pos hbit, FormalRV.QParam.elab_ite, hp]
+    rfl
+  · have hp : (GPred.testBit (GExpr.lit C) (GExpr.var "b")).eval (("b", k) :: env) [] = false := by
+      simpa using hbit
+    rw [if_neg hbit, FormalRV.QParam.elab_ite, hp]
+    rfl
+
+theorem prepConst_lower_G (dim bits B C F : Nat) (env venv : List (String × Nat)) :
+    (FormalRV.QParam.elabAt shGadgets [] (F+8) env
+        (Circ.call "prepConst" [GExpr.lit bits, GExpr.lit B, GExpr.lit C]
+          MapExpr.idM)).toBaseCom [] dim venv 0
+      = some ((List.range bits).foldl
+          (fun acc k => Com.useq acc (pcCell dim 0 B C k)) Com.cskip) := by
+  show (FormalRV.QParam.unrollAsc
+          (fun k => FormalRV.QParam.elabAt shGadgets [] (F+6) (("b", 0+k) :: env)
+            (pcBodyL B C)) bits).toBaseCom [] dim venv 0 = _
+  exact toBaseCom_unrollAsc [] dim venv 0 _ _
+    (fun k => pcCell_lower_G dim B C k F env venv) bits
+
 theorem prepConst_lower_F (dim bits B C F : Nat) :
     (FormalRV.QParam.elabAt shGadgets [] (F+8) [("bits", bits), ("base", B), ("cst", C)]
         (Circ.call "prepConst" [GExpr.var "bits", GExpr.var "base", GExpr.var "cst"]
           MapExpr.idM)).toBaseCom [] dim [("bits", bits), ("base", B), ("cst", C)] 0
       = some ((List.range bits).foldl
-          (fun acc k => Com.useq acc (pcCell dim 0 B C k)) Com.cskip) := by
-  show (FormalRV.QParam.unrollAsc
-          (fun k => FormalRV.QParam.elabAt shGadgets [] (F+6)
-            [("b", 0+k), ("bits", bits), ("base", B), ("cst", C)] pcBody) bits).toBaseCom
-              [] dim [("bits", bits), ("base", B), ("cst", C)] 0 = _
-  exact toBaseCom_unrollAsc [] dim [("bits", bits), ("base", B), ("cst", C)] 0 _ _
-    (fun k => pcCell_lower_F dim bits B C k F) bits
-
-
+          (fun acc k => Com.useq acc (pcCell dim 0 B C k)) Com.cskip) :=
+  prepConst_lower_G dim bits B C F _ _
 
 theorem prepConst_lower (dim bits B C : Nat) :
     (FormalRV.QParam.elabAt shGadgets [] 8 [("bits", bits), ("base", B), ("cst", C)]
@@ -2755,6 +2850,41 @@ theorem pmCell_lower_F (dim bits B C FL k F : Nat) :
     rw [if_neg hbit, FormalRV.QParam.elab_ite, hp]
     rfl
 
+abbrev pmBodyL (B C FL : Nat) : Circ :=
+  Circ.ite (GPred.testBit (GExpr.lit C) (GExpr.var "b"))
+    (Circ.CX (GExpr.lit FL)
+      (GExpr.add (GExpr.add (GExpr.lit B) (GExpr.mul (GExpr.lit 2) (GExpr.var "b")))
+        (GExpr.lit 2)))
+    Circ.skip
+
+theorem pmCell_lower_G (dim B C FL k F : Nat) (env venv : List (String × Nat)) :
+    (FormalRV.QParam.elabAt shGadgets [] (F+6) (("b", 0+k) :: env)
+        (pmBodyL B C FL)).toBaseCom [] dim venv 0
+      = some (pmCell dim 0 B C FL k) := by
+  rw [Nat.zero_add]
+  unfold pmCell
+  by_cases hbit : Nat.testBit C k
+  · have hp : (GPred.testBit (GExpr.lit C) (GExpr.var "b")).eval (("b", k) :: env) [] = true := hbit
+    rw [if_pos hbit, FormalRV.QParam.elab_ite, hp]
+    rfl
+  · have hp : (GPred.testBit (GExpr.lit C) (GExpr.var "b")).eval (("b", k) :: env) [] = false := by
+      simpa using hbit
+    rw [if_neg hbit, FormalRV.QParam.elab_ite, hp]
+    rfl
+
+theorem prepMasked_lower_G (dim bits B C FL F : Nat) (env venv : List (String × Nat)) :
+    (FormalRV.QParam.elabAt shGadgets [] (F+8) env
+        (Circ.call "prepMasked"
+          [GExpr.lit bits, GExpr.lit B, GExpr.lit C, GExpr.lit FL]
+          MapExpr.idM)).toBaseCom [] dim venv 0
+      = some ((List.range bits).foldl
+          (fun acc k => Com.useq acc (pmCell dim 0 B C FL k)) Com.cskip) := by
+  show (FormalRV.QParam.unrollAsc
+          (fun k => FormalRV.QParam.elabAt shGadgets [] (F+6) (("b", 0+k) :: env)
+            (pmBodyL B C FL)) bits).toBaseCom [] dim venv 0 = _
+  exact toBaseCom_unrollAsc [] dim venv 0 _ _
+    (fun k => pmCell_lower_G dim B C FL k F env venv) bits
+
 theorem prepMasked_lower_F (dim bits B C FL F : Nat) :
     (FormalRV.QParam.elabAt shGadgets [] (F+8)
         [("bits", bits), ("base", B), ("cst", C), ("flag", FL)]
@@ -2763,14 +2893,8 @@ theorem prepMasked_lower_F (dim bits B C FL F : Nat) :
           MapExpr.idM)).toBaseCom [] dim
             [("bits", bits), ("base", B), ("cst", C), ("flag", FL)] 0
       = some ((List.range bits).foldl
-          (fun acc k => Com.useq acc (pmCell dim 0 B C FL k)) Com.cskip) := by
-  show (FormalRV.QParam.unrollAsc
-          (fun k => FormalRV.QParam.elabAt shGadgets [] (F+6)
-            [("b", 0+k), ("bits", bits), ("base", B), ("cst", C), ("flag", FL)] pmBody)
-          bits).toBaseCom [] dim [("bits", bits), ("base", B), ("cst", C), ("flag", FL)] 0 = _
-  exact toBaseCom_unrollAsc [] dim [("bits", bits), ("base", B), ("cst", C), ("flag", FL)] 0 _ _
-    (fun k => pmCell_lower_F dim bits B C FL k F) bits
-
+          (fun acc k => Com.useq acc (pmCell dim 0 B C FL k)) Com.cskip) :=
+  prepMasked_lower_G dim bits B C FL F _ _
 
 theorem prepMasked_lower (dim bits B C FL : Nat) :
     (FormalRV.QParam.elabAt shGadgets [] 8
@@ -2968,5 +3092,52 @@ theorem cuccaro_adder_within (n q lo hi : Nat) (h1 : lo ≤ q) (h2 : q + 2*n + 1
     gWithin lo hi (cuccaro_n_bit_adder_full n q) :=
   ⟨cuccaro_maj_chain_within n q lo hi h1 h2,
    cuccaro_uma_chain_reverse_within n q lo hi h1 h2⟩
+
+
+/-! ## §N.12 ★★★★★★ **THE FIRST COMPOSITE LOWERING** — `condAdd` = `prepMasked ⨾ adder ⨾ prepMasked`
+
+```
+gadget condAdd[q: base + 2*bits + 1](bits, base, cst, flag):
+  prepMasked(bits, base, cst, flag) @ id()
+  adder(bits, base) @ id()
+  prepMasked(bits, base, cst, flag) @ id()
+```
+
+★ Three quotes of an env-general pin and two uses of §13's `toBaseCom_seq`.  No `rfl` over the
+composite, no re-derivation of either child.
+
+⚠ **THE THREE STATEMENTS DO NOT ELABORATE AT THE SAME FUEL.**  `instantiate`'s `.seq` arm
+DECREMENTS (`elab_seq` is a homomorphism `f+1 ↦ f`, not at a fixed fuel), and the body is parsed
+RIGHT-nested as `s₁ ⨾ (s₂ ⨾ s₃)`.  So from an outer `F+11`: the body is at `F+10`, `s₁` at `F+9`,
+and `s₂`/`s₃` at `F+8`.  A pin fixed at one fuel cannot serve all three positions — which is the
+whole reason the pins had to open in `F` first. -/
+
+theorem condAdd_lower_G (dim bits B C FL F : Nat) (env venv : List (String × Nat)) :
+    (FormalRV.QParam.elabAt shGadgets [] (F+11) env
+        (Circ.call "condAdd"
+          [GExpr.lit bits, GExpr.lit B, GExpr.lit C, GExpr.lit FL]
+          MapExpr.idM)).toBaseCom [] dim venv 0
+      = some (Com.useq
+          ((List.range bits).foldl
+            (fun acc k => Com.useq acc (pmCell dim 0 B C FL k)) Com.cskip)
+          (Com.useq (gateCom dim (cuccaro_n_bit_adder_full bits B))
+            ((List.range bits).foldl
+              (fun acc k => Com.useq acc (pmCell dim 0 B C FL k)) Com.cskip))) := by
+  show (Circ.seq
+          (FormalRV.QParam.elabAt shGadgets [] (F+9) env
+            (Circ.call "prepMasked"
+              [GExpr.lit bits, GExpr.lit B, GExpr.lit C, GExpr.lit FL] MapExpr.idM))
+          (Circ.seq
+            (FormalRV.QParam.elabAt shGadgets [] (F+8) env
+              (Circ.call "adder" [GExpr.lit bits, GExpr.lit B] MapExpr.idM))
+            (FormalRV.QParam.elabAt shGadgets [] (F+8) env
+              (Circ.call "prepMasked"
+                [GExpr.lit bits, GExpr.lit B, GExpr.lit C, GExpr.lit FL]
+                MapExpr.idM)))).toBaseCom [] dim venv 0 = _
+  exact toBaseCom_seq [] venv 0 _ _ _ _
+    (prepMasked_lower_G dim bits B C FL (F+1) env venv)
+    (toBaseCom_seq [] venv 0 _ _ _ _
+      (adder_lower_G dim bits B F env venv)
+      (prepMasked_lower_G dim bits B C FL F env venv))
 
 end FormalRV.QParamSpec.CorpusShor

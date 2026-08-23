@@ -1423,4 +1423,18 @@ theorem c_eval_useq_basis {dim : Nat} (C1 C2 : BaseCom dim) (a1 a2 : BasisFn →
   rw [c_eval_useq, h1, h2]
 
 
+/-- ★★★★★ **A `⨾` LOWERS TO A `useq`** — the structural half of §13.  `c_eval_useq_basis` composes
+    the SEMANTICS; this composes the LOWERING, and a `k`-statement gadget body needs exactly `k-1`
+    of it.  ⚠ `Circ.toBaseCom` is an `Option`, so the two halves cannot simply be juxtaposed: the
+    `some`-ness has to be carried, which is what makes this a lemma rather than a rewrite. -/
+theorem toBaseCom_seq {dim : Nat} (aenv : ArrEnv) (venv : List (String × Nat)) (off : Nat)
+    (a b : Circ) (x y : BaseCom dim)
+    (ha : a.toBaseCom aenv dim venv off = some x)
+    (hb : b.toBaseCom aenv dim venv off = some y) :
+    (Circ.seq a b).toBaseCom aenv dim venv off = some (Com.useq x y) := by
+  show (match a.toBaseCom aenv dim venv off, b.toBaseCom aenv dim venv off with
+        | some x, some y => some (Com.useq x y)
+        | _, _ => none) = _
+  rw [ha, hb]
+
 end FormalRV.QParamSpec.CorpusRail
