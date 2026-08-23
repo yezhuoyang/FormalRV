@@ -5,11 +5,12 @@
 #   records, written by `c<j> := p<i>`.
 # ★ Gadgets were kept as CALLS in the parametric AST and expanded only at elaboration
 #   (`PPMSymN.eventsIn`), not inlined into the source program.
+# ⚠ DECLARATION CHECK (`checkFile`): passed
 # stmts=88  width=49
 # PPM register  p0..  cwidth=50
 # prog register c0..  rwidth=2
 # meas=50  correct=26  magicT=0
-# wf=true  rwf=true
+# wf=true  rwf=true  wfAll=true
 # refusals=0  callRefusals=0
 
 p0 = Measure Z[0]Z[25];
