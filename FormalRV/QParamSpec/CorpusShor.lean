@@ -2327,4 +2327,266 @@ theorem majChainInv_row_is_satisfiable (F : Nat) (c : Ctx)
       (gateCom 3 (cuccaro_maj_chain_inv 1 0)) :=
   majChainInv_meets_its_spec F c 3 1 0 hnc hbc (by omega) _ (majChainInv_lower 3 1 0)
 
+
+/-! ## §N.10 ★★★★★★ **THE `prepConst` ROW** — a loop whose CELL IS A COMPILE-TIME BRANCH
+
+```
+gadget prepConst[q: base + 2*bits + 1](bits, base, cst):
+  for 0 <= b < bits:
+    if (cst >> b) % 2 = 1:
+      X(base+2*b+2)
+```
+
+★ The predicate parses to a dedicated `GPred.testBit (var "cst") (var "b")`, and `GPred.eval`
+makes it LITERALLY `Nat.testBit C k`.  At a symbolic `cst` it does not reduce — so unlike
+`gidneyLast` / `gidneyForwardProp`, no `cases` on the index helps.  The cell is instead DEFINED with
+the same `if`, and `hg` goes through by `by_cases` + `elab_ite`.  That is the general recipe for a
+compile-time branch on a PARAMETER rather than on the loop index.
+
+⚠ `(if p then a else b).toBaseCom` is NOT `rfl`-equal to `if p then a.toBaseCom else b.toBaseCom`
+at a symbolic `p` — pushing a function through an `ite` needs the case split.  Do the `by_cases`
+FIRST, then `elab_ite`.
+
+⚠ The loop VALUE is not `xorN` directly: after `k` steps the band holds `u` with only bits `< k`
+flipped, which is `xorLow k u C`.  `xorN bits u C` is the `k = bits` case, and the two agree
+bit-by-bit via `testBit_xorLow` + `testBit_xorNN`.  Trying to run the induction on `xorN` itself
+fails — `xorN k` ZEROES the bits above `k`, the partial state does not. -/
+
+/-! ## the cell and its action -/
+
+noncomputable def pcCell (dim off B C : Nat) (k : Nat) : BaseCom dim :=
+  if Nat.testBit C k then Com.embedU (BaseUCom.X (off + (B + 2*k + 2))) else Com.cskip
+
+def pcAct (B C : Nat) (k : Nat) (f : BasisFn) : BasisFn :=
+  if Nat.testBit C k then update f (B + 2*k + 2) (!f (B + 2*k + 2)) else f
+
+theorem pcCell_basis (dim B C k : Nat) (h : B + 2*k + 2 < dim) (f : BasisFn) :
+    c_eval (pcCell dim 0 B C k) (pureOf dim f) = pureOf dim (pcAct B C k f) := by
+  unfold pcCell pcAct
+  by_cases hb : Nat.testBit C k
+  · rw [if_pos hb, if_pos hb]
+    have e : (0 : Nat) + (B + 2*k + 2) = B + 2*k + 2 := by omega
+    rw [e]
+    exact c_eval_x_basis dim (B + 2*k + 2) h f
+  · rw [if_neg hb, if_neg hb]
+    exact c_eval_cskip_pure f
+
+/-! ## the value the loop computes -/
+
+def xorLow : Nat → Nat → Nat → Nat
+  | 0,     u, _ => u
+  | k + 1, u, C => if Nat.testBit C k then (xorLow k u C) ^^^ 2^k else xorLow k u C
+
+theorem testBit_xorLow (u C : Nat) :
+    ∀ (k j : Nat), Nat.testBit (xorLow k u C) j
+      = (Nat.testBit u j ^^ (if j < k then Nat.testBit C j else false)) := by
+  intro k
+  induction k with
+  | zero => intro j; simp [xorLow]
+  | succ m ih =>
+      intro j
+      show Nat.testBit (if Nat.testBit C m then (xorLow m u C) ^^^ 2^m else xorLow m u C) j = _
+      by_cases hb : Nat.testBit C m
+      · rw [if_pos hb, Nat.testBit_xor, Nat.testBit_two_pow, ih j]
+        by_cases hjm : j = m
+        · subst hjm; simp [hb]
+        · have h1 : ¬ (m = j) := by omega
+          rw [decide_eq_false h1]
+          by_cases hlt : j < m
+          · rw [if_pos hlt, if_pos (by omega)]; simp
+          · rw [if_neg hlt, if_neg (by omega)]; simp
+      · rw [if_neg hb, ih j]
+        by_cases hjm : j = m
+        · subst hjm
+          rw [if_neg (by omega), if_pos (by omega)]
+          simp only [Bool.not_eq_true] at hb
+          rw [hb]
+        · by_cases hlt : j < m
+          · rw [if_pos hlt, if_pos (by omega)]
+          · rw [if_neg hlt, if_neg (by omega)]
+
+/-- the loop's fold IS the band write of `xorLow`. -/
+theorem pc_fold (B C bits u : Nat) :
+    ∀ k, k ≤ bits →
+      (List.range k).foldl (fun g i => pcAct B C i g)
+          (writeBits (strideWires (B+2) 2 bits) u (fun _ => false))
+        = writeBits (strideWires (B+2) 2 bits) (xorLow k u C) (fun _ => false) := by
+  intro k
+  induction k with
+  | zero => intro _; rfl
+  | succ m ih =>
+      intro hm
+      rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil, ih (by omega)]
+      show pcAct B C m _ = _
+      unfold pcAct
+      by_cases hb : Nat.testBit C m
+      · rw [if_pos hb]
+        have hv : writeBits (strideWires (B+2) 2 bits) (xorLow m u C) (fun _ => false)
+            (B + 2*m + 2) = Nat.testBit (xorLow m u C) m := by
+          have e : B + 2*m + 2 = (B+2) + 2*m := by omega
+          rw [e]
+          exact writeBits_stride_at (B+2) 2 (xorLow m u C) (by omega) bits
+            (fun _ => false) m (by omega)
+        rw [hv]
+        have hxt : Nat.testBit (xorLow (m+1) u C) m = !(Nat.testBit (xorLow m u C) m) := by
+          rw [testBit_xorLow, testBit_xorLow,
+              if_pos (show m < m+1 by omega), if_neg (show ¬ (m < m) by omega)]
+          simp [hb]
+        have e : B + 2*m + 2 = (B+2) + 2*m := by omega
+        rw [e, ← hxt]
+        refine update_writeBits_stride (B+2) bits _ _ m (by omega) ?_
+        intro i hij
+        rw [testBit_xorLow, testBit_xorLow]
+        by_cases hlt : i < m
+        · rw [if_pos hlt, if_pos (by omega)]
+        · rw [if_neg hlt, if_neg (by omega)]
+      · rw [if_neg hb]
+        show _ = writeBits _ (if Nat.testBit C m then _ else xorLow m u C) _
+        rw [if_neg hb]
+
+
+abbrev pcBody : Circ :=
+  Circ.ite (GPred.testBit (GExpr.var "cst") (GExpr.var "b"))
+    (Circ.X (GExpr.add (GExpr.add (GExpr.var "base") (GExpr.mul (GExpr.lit 2) (GExpr.var "b")))
+              (GExpr.lit 2)))
+    Circ.skip
+
+theorem pcCell_lower (dim bits B C k : Nat) :
+    (FormalRV.QParam.elabAt shGadgets [] 6 [("b", 0+k), ("bits", bits), ("base", B), ("cst", C)]
+        pcBody).toBaseCom [] dim [("bits", bits), ("base", B), ("cst", C)] 0
+      = some (pcCell dim 0 B C k) := by
+  rw [Nat.zero_add]
+  unfold pcCell
+  by_cases hbit : Nat.testBit C k
+  · have hp : (GPred.testBit (GExpr.var "cst") (GExpr.var "b")).eval
+        [("b", k), ("bits", bits), ("base", B), ("cst", C)] [] = true := hbit
+    rw [if_pos hbit, FormalRV.QParam.elab_ite, hp]
+    rfl
+  · have hp : (GPred.testBit (GExpr.var "cst") (GExpr.var "b")).eval
+        [("b", k), ("bits", bits), ("base", B), ("cst", C)] [] = false := by
+      simpa using hbit
+    rw [if_neg hbit, FormalRV.QParam.elab_ite, hp]
+    rfl
+
+theorem prepConst_lower (dim bits B C : Nat) :
+    (FormalRV.QParam.elabAt shGadgets [] 8 [("bits", bits), ("base", B), ("cst", C)]
+        (Circ.call "prepConst" [GExpr.var "bits", GExpr.var "base", GExpr.var "cst"]
+          MapExpr.idM)).toBaseCom [] dim [("bits", bits), ("base", B), ("cst", C)] 0
+      = some ((List.range bits).foldl
+          (fun acc k => Com.useq acc (pcCell dim 0 B C k)) Com.cskip) := by
+  show (FormalRV.QParam.unrollAsc
+          (fun k => FormalRV.QParam.elabAt shGadgets [] 6
+            [("b", 0+k), ("bits", bits), ("base", B), ("cst", C)] pcBody) bits).toBaseCom
+              [] dim [("bits", bits), ("base", B), ("cst", C)] 0 = _
+  exact toBaseCom_unrollAsc [] dim [("bits", bits), ("base", B), ("cst", C)] 0 _ _
+    (pcCell_lower dim bits B C) bits
+
+
+theorem wires_pc (de : DefEnv) (F : Nat) (c : Ctx) (B bits : Nat)
+    (hb : SExpr.evalF de F c (SExpr.var "base") = (B : ℂ))
+    (hn : SExpr.evalF de F c (SExpr.var "bits") = (bits : ℂ)) :
+    Band.wires de F c
+        (Band.strided Space.q (SExpr.add (SExpr.var "base") (SExpr.lit 2))
+          (SExpr.add (SExpr.add (SExpr.var "base") (SExpr.mul (SExpr.lit 2) (SExpr.var "bits")))
+            (SExpr.lit 1)) (SExpr.lit 2))
+      = strideWires (B+2) 2 bits := by
+  rw [wires_strided_q de F c _ _ _ (B+2) (B+2*bits+1) 2
+        (valN_add _ _ _ _ _ B 2 hb (valN_lit _ _ _ _))
+        (valN_add _ _ _ _ _ (B+2*bits) 1
+          (valN_add _ _ _ _ _ B (2*bits) hb
+            (valN_mul _ _ _ _ _ 2 bits (valN_lit _ _ _ _) hn)) (valN_lit _ _ _ _))
+        (valN_lit _ _ _ _) (by omega)]
+  congr 1
+  omega
+
+theorem prepConst_binders : shPrepConstReq.binders
+    = [("u", some (SExpr.pow (.lit 2) (.var "bits")))] := rfl
+
+theorem prepConst_assumes : shPrepConstReq.assumes
+    = some { ket := .w (Writer.ketE (.var "u")
+        (Band.strided Space.q (SExpr.add (.var "base") (.lit 2))
+          (SExpr.add (SExpr.add (.var "base") (SExpr.mul (.lit 2) (.var "bits"))) (.lit 1))
+          (.lit 2))) } := rfl
+
+theorem prepConst_ensures : shPrepConstReq.ensures
+    = some { ket := .w (Writer.ketE (SExpr.app "xorN" [.var "bits", .var "u", .var "cst"])
+        (Band.strided Space.q (SExpr.add (.var "base") (.lit 2))
+          (SExpr.add (SExpr.add (.var "base") (SExpr.mul (.lit 2) (.var "bits"))) (.lit 1))
+          (.lit 2))) } := rfl
+
+set_option maxHeartbeats 4000000 in
+theorem prepConst_correct (F : Nat) (c : Ctx) (dim bits B C : Nat)
+    (hnc : c.lookupVar "bits" = (bits : ℂ)) (hbc : c.lookupVar "base" = (B : ℂ))
+    (hcc : c.lookupVar "cst" = (C : ℂ)) (hdim : B + 2*bits + 1 ≤ dim) :
+    specTriple shPrepConstReq shDefs (F + (bits+1)) c dim
+      ((List.range bits).foldl (fun acc k => Com.useq acc (pcCell dim 0 B C k)) Com.cskip) := by
+  refine specTriple_of_basis_relabel shPrepConstReq shDefs (F + (bits+1)) c dim _ _ _
+    (fun c' => (List.range bits).foldl (fun g i => pcAct B C i g)
+        (basisOf shDefs (F + (bits+1)) c'
+          (Writer.ketE (.var "u")
+            (Band.strided Space.q (SExpr.add (.var "base") (.lit 2))
+              (SExpr.add (SExpr.add (.var "base") (SExpr.mul (.lit 2) (.var "bits"))) (.lit 1))
+              (.lit 2))) (fun _ => false)))
+    prepConst_assumes prepConst_ensures rfl rfl ?_
+  rw [prepConst_binders]
+  intro ju hju
+  set cc := c.withVar "u" ((ju : Nat) : ℂ) with hccx
+  have hb : ∀ f, SExpr.evalF shDefs f cc (SExpr.var "base") = (B : ℂ) :=
+    fun f => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using hbc)
+  have hn : ∀ f, SExpr.evalF shDefs f cc (SExpr.var "bits") = (bits : ℂ) :=
+    fun f => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using hnc)
+  have hC : ∀ f, SExpr.evalF shDefs f cc (SExpr.var "cst") = (C : ℂ) :=
+    fun f => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using hcc)
+  have hu : ∀ f, SExpr.evalF shDefs f cc (SExpr.var "u") = ((ju : Nat) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ (by rw [hccx]; rfl)
+  have hXN : toN (SExpr.evalF shDefs (F + (bits+1)) cc
+      (SExpr.app "xorN" [.var "bits", .var "u", .var "cst"])) = xorNN bits ju C :=
+    valN_toN (sh_xorN_value ju C bits F cc _ _ _ hn hu hC)
+  have hpre : basisOf shDefs (F + (bits+1)) cc
+      (Writer.ketE (.var "u")
+        (Band.strided Space.q (SExpr.add (.var "base") (.lit 2))
+          (SExpr.add (SExpr.add (.var "base") (SExpr.mul (.lit 2) (.var "bits"))) (.lit 1))
+          (.lit 2))) (fun _ => false)
+      = writeBits (strideWires (B+2) 2 bits) ju (fun _ => false) := by
+    simp only [basisOf, wires_pc shDefs (F + (bits+1)) cc B bits (hb _) (hn _), valN_toN (hu _)]
+  refine ⟨?_, ?_⟩
+  · intro p hp
+    simp only [writerCells, wires_pc shDefs (F + (bits+1)) cc B bits (hb _) (hn _), hXN,
+               List.mem_map] at hp
+    obtain ⟨q, hq, rfl⟩ := hp
+    obtain ⟨hlt, hqe⟩ := stride_zipIdx_mem (B+2) 2 bits q hq
+    refine ⟨by simp only [hqe]; omega, ?_⟩
+    simp only [hqe, hpre, pc_fold B C bits ju bits (le_refl bits)]
+    rw [writeBits_stride_at (B+2) 2 (xorLow bits ju C) (by omega) bits (fun _ => false) q.2 hlt,
+        testBit_xorLow, if_pos hlt, testBit_xorNN ju C bits q.2 hlt]
+  · simp only [hpre]
+    have hloop := c_eval_loop_basis (dim := dim) (pcCell dim 0 B C) (pcAct B C)
+      (List.range bits)
+      (fun k hk f => by
+        have := List.mem_range.mp hk
+        exact pcCell_basis dim B C k (by omega) f)
+      (writeBits (strideWires (B+2) 2 bits) ju (fun _ => false))
+    exact hloop
+
+theorem prepConst_meets_its_spec (F : Nat) (c : Ctx) (dim bits B C : Nat)
+    (hnc : c.lookupVar "bits" = (bits : ℂ)) (hbc : c.lookupVar "base" = (B : ℂ))
+    (hcc : c.lookupVar "cst" = (C : ℂ)) (hdim : B + 2*bits + 1 ≤ dim) (Cm : BaseCom dim)
+    (hC2 : (FormalRV.QParam.elabAt shGadgets [] 8 [("bits", bits), ("base", B), ("cst", C)]
+            (Circ.call "prepConst" [GExpr.var "bits", GExpr.var "base", GExpr.var "cst"]
+              MapExpr.idM)).toBaseCom [] dim [("bits", bits), ("base", B), ("cst", C)] 0
+              = some Cm) :
+    specTriple shPrepConstReq shDefs (F + (bits+1)) c dim Cm := by
+  rw [prepConst_lower] at hC2
+  cases hC2
+  exact prepConst_correct F c dim bits B C hnc hbc hcc hdim
+
+
+/-- ⚠⚠ ANTI-VACUITY at a real setting, `hC` from the corpus's own lowering. -/
+theorem prepConst_row_is_satisfiable (F : Nat) (c : Ctx)
+    (hnc : c.lookupVar "bits" = ((2 : Nat) : ℂ)) (hbc : c.lookupVar "base" = ((0 : Nat) : ℂ))
+    (hcc : c.lookupVar "cst" = ((3 : Nat) : ℂ)) :
+    specTriple shPrepConstReq shDefs (F + (2+1)) c 5
+      ((List.range 2).foldl (fun acc k => Com.useq acc (pcCell 5 0 0 3 k)) Com.cskip) :=
+  prepConst_meets_its_spec F c 5 2 0 3 hnc hbc hcc (by omega) _ (prepConst_lower 5 2 0 3)
+
 end FormalRV.QParamSpec.CorpusShor

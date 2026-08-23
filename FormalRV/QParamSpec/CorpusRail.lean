@@ -937,6 +937,29 @@ theorem stride_zipIdx_mem (a st n : Nat) (q : Nat × Nat)
   simp only [strideWires, List.getElem_map, List.getElem_range, Nat.sub_zero] at hget
   exact ⟨hlt, hget⟩
 
+/-- ★★★★★ **ONE UPDATE ON A STRIDED BAND** — §9c's twin, at stride 2 (the corpus's only stride).
+    Writing `w`'s bit `j` onto `v`'s band write yields `w`'s, provided they agree off bit `j`. -/
+theorem update_writeBits_stride (a n v w j : Nat) (hj : j < n)
+    (hO : ∀ i, i ≠ j → Nat.testBit w i = Nat.testBit v i) :
+    update (writeBits (strideWires a 2 n) v (fun _ => false)) (a + 2*j) (Nat.testBit w j)
+      = writeBits (strideWires a 2 n) w (fun _ => false) := by
+  funext x
+  by_cases hx : ∃ i, i < n ∧ x = a + 2*i
+  · obtain ⟨i, hi, rfl⟩ := hx
+    rw [writeBits_stride_at a 2 w (by omega) n _ i hi]
+    by_cases hij : i = j
+    · subst hij
+      simp only [update, eq_self_iff_true, if_true]
+    · have hne : ¬ (a + 2*i = a + 2*j) := by omega
+      simp only [update, if_neg hne]
+      rw [writeBits_stride_at a 2 v (by omega) n _ i hi]
+      exact (hO i hij).symm
+  · push_neg at hx
+    have hnj : ¬ (x = a + 2*j) := fun h => absurd h (hx j hj)
+    simp only [update, if_neg hnj]
+    rw [writeBits_stride_off a 2 v n _ x (fun i hi h => absurd h (hx i hi)),
+        writeBits_stride_off a 2 w n _ x (fun i hi h => absurd h (hx i hi))]
+
 /-- ⚠⚠ ANTI-VACUITY for §9e: it COMPUTES.  `|5⟩` over `q[1, 7 : 2)` names wires 1, 3, 5 and
     `5 = 0b101`, so wire 5 (cell 2) is SET. -/
 theorem writeBits_stride_is_satisfiable :
