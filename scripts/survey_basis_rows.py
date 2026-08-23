@@ -26,10 +26,29 @@ PROGS = os.path.join(ROOT, "FormalRV", "QParamSpec", "QParam")
 LEAN  = os.path.join(ROOT, "FormalRV", "QParamSpec")
 
 # the six DESIGN-corpus files.  60_GE2021 / 70_Gidney2025 are out of scope for the proof pass.
-FILES = ["01_primer.prog", "10_DJ.prog", "20_Grover.prog",
-         "30_MeasAdder.prog", "40_Lookup.prog", "50_Shor.prog"]
-CORPUS_LEAN = ["CorpusPrimer.lean", "CorpusShor.lean", "CorpusMeasAdder.lean",
-               "CorpusGrover.lean"]
+# ★★ BOTH LISTS ARE NOW GLOBS.  They were hardcoded filenames in one directory, and the
+# 2026-08-23 restructure to `Corpus/<Name>/{<file>.prog,Proof.lean}` made every one of them
+# resolve to nothing: the survey reported 0 blocks and 0 proved rows while printing four
+# "does not exist" warnings.  The warnings were the only thing that stopped it reading as a pass.
+# ⚠ `60_GE2021` / `70_Gidney2025` stay OUT of the proof pass, so they are filtered by name.
+SKIP = ("60_GE2021", "70_Gidney2025")
+
+
+def _glob(root, pred):
+    out = []
+    for dp, dirs, fs in os.walk(root):
+        dirs[:] = [d for d in dirs if d != '.lake']
+        for f in sorted(fs):
+            if pred(f):
+                out.append(os.path.join(dp, f))
+    return sorted(out)
+
+
+_QS = os.path.join(ROOT, "FormalRV", "QParamSpec")
+FILES = [p for p in _glob(_QS, lambda f: f.endswith('.prog'))
+         if not any(k in os.path.basename(p) for k in SKIP)]
+CORPUS_LEAN = _glob(_QS, lambda f: f == 'Proof.lean' or
+                    (f.startswith('Corpus') and f.endswith('.lean') and f != 'CorpusRail.lean'))
 
 # a gate with no basis action, or a construct that leaves the unitary basis fragment
 NONBASIS_GATE = re.compile(r'^\s*(H|Rz|Rx|Ry|S|T|Z|CZ|SWAP|measure|when|ctrl|uncompute)\b')
@@ -56,7 +75,7 @@ def parse(path):
 
 
 def classify(fname):
-    gadgets, specs = parse(os.path.join(PROGS, fname))
+    gadgets, specs = parse(fname)
     # ★ TRANSITIVE: a gadget that CALLS a measuring gadget is itself off the basis rail.
     nb    = {n: any(NONBASIS_GATE.match(l) for l in b) for n, b in gadgets.items()}
     calls = {n: {m.group(1) for m in map(CALL.match, b) if m and m.group(1) in gadgets and m.group(1) != n}
@@ -93,7 +112,7 @@ def proved():
     """the `_correct` theorem stems actually present in the Corpus* files, lowercased."""
     names = set()
     for f in CORPUS_LEAN:
-        p = os.path.join(LEAN, f)
+        p = f
         if not os.path.exists(p):
             # ⚠ A MISSING FILE USED TO BE SILENT, so adding a Corpus* module (or renaming one)
             # made its rows invisible and the survey under-reported without saying anything.
@@ -114,9 +133,9 @@ def main():
     for f in FILES:
         rows  = classify(f)
         reach = [n for (n, b, k) in rows if b is False and k is False]
-        openr = [n for n in reach if ALIAS.get((f, n), n).lower() not in done]
+        openr = [n for n in reach if ALIAS.get((os.path.basename(f), n), n).lower() not in done]
         p     = len(reach) - len(openr)
-        print("%-16s %6d %6d %6d   %s" % (f, len(rows), len(reach), p, ', '.join(openr) or '-'))
+        print("%-16s %6d %6d %6d   %s" % (os.path.basename(f), len(rows), len(reach), p, ', '.join(openr) or '-'))
         tb += len(rows); tr += len(reach); tp += p
     print("-" * 100)
     print("%-16s %6d %6d %6d   %d basis rows OPEN; %d blocked on the PHASE/SUM/MEASUREMENT layer"

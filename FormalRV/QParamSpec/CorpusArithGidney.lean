@@ -120,19 +120,47 @@ theorem fcCell_lower (dim k F : Nat) (env venv : List (String × Nat)) :
   show _ = some (gateCom dim (Gate.CX (3*k) (3*k+1)))
   rfl
 
-/-- ★★★★★ the ascending fold IS `gidney_final_cx_cascade`.  ⚠ Its recursion is the UNIFORM
-    `| 0 => I | n+1 => seq (cascade n) (cell n)`, so the step is `rfl` — contrast the three
-    cascades of `RippleCarryAdderDef.lean`, whose special case at `1` breaks the fold. -/
-theorem fcFold_eq_gateCom (dim : Nat) : ∀ n : Nat,
-    (List.range n).foldl
-        (fun acc k => Com.useq acc (gateCom dim (Gate.CX (read_idx k) (target_idx k)))) Com.cskip
-      = gateCom dim (gidney_final_cx_cascade n) := by
+/-! ## §2b ★★★★★★ **`seq` ASSOCIATION — THE SYSTEMATIC MISMATCH BETWEEN THE LEGACY IR AND A PARSE**
+
+⚠⚠ A `.prog` body parses RIGHT-nested (`s₁ ⨾ (s₂ ⨾ s₃)`), and the two legacy families disagree
+about which way they associate:
+
+    cuccaro_MAJ  = seq (CX c b) (seq (CX c a) (CCX a b c))            RIGHT-nested  ✓ matches
+    gidney_adder_bit_step_faithful_first
+                 = seq (seq (CCX …) (CX …)) (CX …)                    LEFT-nested   ✗ does not
+
+That single fact is why `ccMAJ`/`ccAdder` pinned to their parse by `rfl` and why the Gidney bit
+steps cannot: `gateCom` is a STRUCTURAL map, so a differently-associated `Gate` is a different
+`BaseCom` TERM, and §12c pins a `gateCom` equality.
+
+★ What rescues it is that `Gate.applyNat` is DEFINITIONALLY blind to the association — both sides
+reduce to `applyNat c (applyNat b (applyNat a f))`.  So a row may take the RIGHT-nested gate that
+matches its parse and still quote a legacy theorem stated over the LEFT-nested one.
+⚠ This is NOT a licence to ignore association: it is invisible to `applyNat` and VISIBLE to
+`gateCom`.  Use it only to bridge an `applyNat` fact, never to claim two circuits are the same
+term. -/
+
+theorem applyNat_seq_assoc (a b c : Gate) (f : BasisFn) :
+    Gate.applyNat (Gate.seq (Gate.seq a b) c) f
+      = Gate.applyNat (Gate.seq a (Gate.seq b c)) f := rfl
+
+/-- ★★★★★ `gidney_final_cx_cascade` **IS** `CorpusRail` §12b′'s `ascGate` at the CX cell.
+    ⚠ Its recursion is the UNIFORM `| 0 => I | n+1 => seq (cascade n) (cell n)`, which is exactly
+    `ascGate`'s, so the step is `rfl` — contrast the three cascades of `RippleCarryAdderDef.lean`,
+    whose special case at `1` breaks it.
+
+    ★ THIS REPLACES A HAND-ROLLED INDUCTION.  The first version of this file proved
+    `foldl … = gateCom …` directly, which was the THIRD copy of that induction in the tree
+    (`pcFold_eq_gateCom`, `prefixFold_eq_gateCom` were the other two).  §12b′'s
+    `toBaseCom_unrollAsc_gate` is now the one lemma and this is a two-line identification. -/
+theorem gidney_final_cx_eq_ascGate : ∀ n : Nat,
+    gidney_final_cx_cascade n = ascGate (fun k => Gate.CX (read_idx k) (target_idx k)) n := by
   intro n
   induction n with
   | zero => rfl
   | succ m ih =>
-      rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil, ih]
-      rfl
+      show Gate.seq (gidney_final_cx_cascade m) _ = Gate.seq (ascGate _ m) _
+      rw [ih]
 
 /-- ★★★★★★ **THE PARSE OF `gidFinalCxCascade` IS `gidney_final_cx_cascade`.** -/
 theorem gidFinalCx_lower_G (dim N F : Nat) (env venv : List (String × Nat)) :
@@ -142,8 +170,8 @@ theorem gidFinalCx_lower_G (dim N F : Nat) (env venv : List (String × Nat)) :
   show (FormalRV.QParam.unrollAsc
           (fun k => FormalRV.QParam.elabAt gidGadgets [] (F+6) (("i", 0+k) :: env)
             fcBody) N).toBaseCom [] dim venv 0 = _
-  rw [toBaseCom_unrollAsc [] dim venv 0 _ _
-        (fun k => fcCell_lower dim k F env venv) N, fcFold_eq_gateCom]
+  rw [toBaseCom_unrollAsc_gate [] venv 0 _ (fun k => Gate.CX (read_idx k) (target_idx k))
+        (fun k => fcCell_lower dim k F env venv) N, ← gidney_final_cx_eq_ascGate]
 
 theorem gidFinalCx_lower (dim N : Nat) :
     (FormalRV.QParam.elabAt gidGadgets [] 8 [("n", N)]

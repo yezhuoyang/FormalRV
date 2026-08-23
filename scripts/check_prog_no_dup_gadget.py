@@ -84,12 +84,32 @@ def arith_progs():
     return sorted(out)
 
 
+def design_progs():
+    """★★ THE DESIGN CORPUS, BY GLOB UNDER `FormalRV/QParamSpec/` — deliberately not a directory
+    constant.
+
+    ⚠⚠ MEASURED 2026-08-23: this function used to read one hardcoded directory
+    (`FormalRV/QParamSpec/QParam`).  When the corpus was restructured to
+    `FormalRV/QParamSpec/Corpus/<Name>/<file>.prog`, the check found ZERO files, printed a notice
+    and **still ran** — a duplicate-name gate covering nothing.  That is
+    `renames-silently-disable-check-scripts` in its most dangerous form: not a wrong answer, an
+    absent one.  Globbing removes the failure mode instead of re-pointing the constant."""
+    base = os.path.join(ROOT, 'FormalRV', 'QParamSpec')
+    out = []
+    for dp, dirs, fs in os.walk(base):
+        dirs[:] = [d for d in dirs if d != '.lake']
+        for f in sorted(fs):
+            if f.endswith('.prog'):
+                out.append(os.path.join(dp, f))
+    return sorted(out)
+
+
 def main():
-    design = [os.path.join(PROGS, f) for f in sorted(os.listdir(PROGS)) if f.endswith('.prog')]
+    design = design_progs()
     arith = arith_progs()
     if not design:
-        print("check_prog_no_dup_gadget: NO .prog FILES FOUND under %s — the check ran on nothing"
-              % os.path.relpath(PROGS, ROOT))
+        print("check_prog_no_dup_gadget: NO .prog FILES FOUND anywhere under "
+              "FormalRV/QParamSpec/ — the check ran on nothing.  This is a FAILURE, not a pass.")
         return 1
 
     # (1) one name, two files — WITHIN a scope group

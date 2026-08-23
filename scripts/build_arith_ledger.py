@@ -237,10 +237,21 @@ def corpus_mentions():
 
     ⚠ WORD-BOUNDARY EXACT, and `.claude/worktrees/` is excluded by construction (only the five
     `FormalRV/QParamSpec/Corpus*.lean` are read)."""
+    # ★★ BY GLOB, over the WHOLE `FormalRV/QParamSpec/` subtree.
+    # ⚠⚠ This read one FLAT directory listing for `Corpus*.lean`.  The 2026-08-23 restructure moved
+    #    every proof module to `Corpus/<Name>/Proof.lean`, so the listing matched only the two
+    #    `CorpusArith*` files and the ledger silently DEMOTED every def the design corpus pins:
+    #    PORT went 171 → 188 and ALREADY-CARRIED 24 → 7, with no error and no warning.
+    #    A wrong answer that still looks like a clean run — `renames-silently-disable-check-scripts`.
     texts = {}
-    for f in sorted(os.listdir(QSPEC)):
-        if f.startswith("Corpus") and f.endswith(".lean"):
-            texts[f] = io.open(os.path.join(QSPEC, f), encoding='utf-8').read().split('\n')
+    for dp, dirs, fs in os.walk(QSPEC):
+        dirs[:] = [d for d in dirs if d != '.lake']
+        for f in sorted(fs):
+            if not f.endswith('.lean'):
+                continue
+            if f == 'Proof.lean' or (f.startswith('Corpus') and f != 'CorpusRail.lean'):
+                rel = os.path.relpath(os.path.join(dp, f), QSPEC).replace(os.sep, '/')
+                texts[rel] = io.open(os.path.join(dp, f), encoding='utf-8').read().split('\n')
     return texts
 
 

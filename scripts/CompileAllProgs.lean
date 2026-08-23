@@ -35,14 +35,14 @@ open FormalRV.QParamPPM
 /-- Every `.prog` in the tree.  ⚠ Written out rather than globbed so that a file DISAPPEARING is a
 visible change to this list, not a silently shorter report. -/
 def allProgs : List String :=
-  [ "FormalRV/QParamSpec/QParam/01_primer.prog"
-  , "FormalRV/QParamSpec/QParam/10_DJ.prog"
-  , "FormalRV/QParamSpec/QParam/20_Grover.prog"
-  , "FormalRV/QParamSpec/QParam/30_MeasAdder.prog"
-  , "FormalRV/QParamSpec/QParam/40_Lookup.prog"
-  , "FormalRV/QParamSpec/QParam/50_Shor.prog"
-  , "FormalRV/QParamSpec/QParam/60_GE2021.prog"
-  , "FormalRV/QParamSpec/QParam/70_Gidney2025.prog"
+  [ "FormalRV/QParamSpec/Corpus/Primer/01_primer.prog"
+  , "FormalRV/QParamSpec/Corpus/DJ/10_DJ.prog"
+  , "FormalRV/QParamSpec/Corpus/Grover/20_Grover.prog"
+  , "FormalRV/QParamSpec/Corpus/MeasAdder/30_MeasAdder.prog"
+  , "FormalRV/QParamSpec/Corpus/Lookup/40_Lookup.prog"
+  , "FormalRV/QParamSpec/Corpus/Shor/50_Shor.prog"
+  , "FormalRV/QParamSpec/Corpus/GE2021/60_GE2021.prog"
+  , "FormalRV/QParamSpec/Corpus/Gidney2025/70_Gidney2025.prog"
   , "FormalRV/Arithmetic/Adder/cuccaro.prog"
   , "FormalRV/Arithmetic/Adder/gidney.prog"
   , "FormalRV/Arithmetic/ModMult/modmult.prog"

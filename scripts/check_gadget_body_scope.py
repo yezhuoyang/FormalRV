@@ -62,8 +62,18 @@ def scan(path, extra_scope=()):
             cur = None; continue
         if cur is not None and ln.strip():
             gadgets[cur][1].append(ln)
-    # every declared gadget/program name is callable
-    callable_names = set(gadgets) | maps
+    # ★★ EVERY DECLARED NAME IS CALLABLE — INCLUDING ONE WHOSE HEADER SPANS LINES.
+    # ⚠⚠ `gadgets` is keyed by the STRICT header regex, which needs `[…]:` on one line.  A gadget
+    #    declared across two lines is therefore absent from it, and every CALL to that gadget then
+    #    reads as a FREE NAME.  Measured 2026-08-23: 12 such phantoms across `60_GE2021.prog` and
+    #    `70_Gidney2025.prog` (`cosetPrepFromZero`, `gModExpIdealLoaded`, `ventPhaseup`, …) — all
+    #    false positives, and all hidden until those two files entered the default scan.
+    #    The NAME is collected with a loose regex; the BODY association still uses the strict one.
+    declared = set()
+    for ln in src:
+        m = re.match(r'^(?:gadget|program)\s+([A-Za-z_][A-Za-z0-9_]*)', ln)
+        if m: declared.add(m.group(1))
+    callable_names = set(gadgets) | maps | declared
     findings, skipped = [], []
     for name, (ps, body) in gadgets.items():
         # ⚠⚠ REFUSE RATHER THAN GUESS.  A gadget header whose `[…]` spans several source lines does
@@ -141,8 +151,22 @@ def arith_progs():
     return out
 
 
+def design_progs():
+    """★★ the design corpus BY GLOB.  `DESIGN`/`EXTRA` above are kept only as documentation of
+    what the suite used to be: after the 2026-08-23 restructure to `Corpus/<Name>/`, every name in
+    them resolved to nothing and the scope check silently covered only the Arithmetic files."""
+    base = os.path.join(ROOT, 'FormalRV', 'QParamSpec')
+    out = []
+    for dp, dirs, fs in os.walk(base):
+        dirs[:] = [d for d in dirs if d != '.lake']
+        for f in sorted(fs):
+            if f.endswith('.prog'):
+                out.append(os.path.join(dp, f))
+    return sorted(out)
+
+
 def main():
-    files = [os.path.join(PROGS, f) for f in DESIGN + (EXTRA if '--all' in sys.argv else [])]
+    files = design_progs()
     if '--design-only' not in sys.argv:
         files += arith_progs()
     bad = 0
