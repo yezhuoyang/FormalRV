@@ -157,15 +157,15 @@ gidney_adder_uncompute	FormalRV/Arithmetic/RippleCarryAdder/RippleCarryAdderCost
 gidney_adder_uncompute_proper	FormalRV/Arithmetic/RippleCarryAdder/RippleCarryAdderCostSkeleton.lean:65	Gate	RESOURCE-ONLY	RippleCarryAdderCostSkeleton.lean:4,7,16 'deliberately-WRONG ... WRONG logical action ... Do NOT build on anything in this file'
 gidney_adder_full	FormalRV/Arithmetic/RippleCarryAdder/RippleCarryAdderCostSkeleton.lean:73	Gate	RESOURCE-ONLY	RippleCarryAdderCostSkeleton.lean:4,7,16 'deliberately-WRONG ... WRONG logical action ... Do NOT build on anything in this file'
 gidney_final_cx_cascade	FormalRV/Arithmetic/RippleCarryAdder/RippleCarryAdderDef.lean:54	Gate	ALREADY-CARRIED	PINNED: CorpusArithGidney.lean:169; CorpusArithGidney.lean:180; CorpusArithGidney.lean:216
-gidney_adder_bit_step_faithful_interior	FormalRV/Arithmetic/RippleCarryAdder/RippleCarryAdderDef.lean:67	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+gidney_adder_bit_step_faithful_interior	FormalRV/Arithmetic/RippleCarryAdder/RippleCarryAdderDef.lean:67	Gate	PORT	DEMOTED from CLAIMED-UNPINNED — mentioned at CorpusArithGidney.lean:334 but in no `_lower`/`gateCom`/`abbrev` pin
 gidney_adder_bit_step_faithful_interior_reverse	FormalRV/Arithmetic/RippleCarryAdder/RippleCarryAdderDef.lean:77	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
-gidney_adder_bit_step_faithful_first	FormalRV/Arithmetic/RippleCarryAdder/RippleCarryAdderDef.lean:87	Gate	PORT	DEMOTED from CLAIMED-UNPINNED — mentioned at CorpusArithGidney.lean:129 but in no `_lower`/`gateCom`/`abbrev` pin
+gidney_adder_bit_step_faithful_first	FormalRV/Arithmetic/RippleCarryAdder/RippleCarryAdderDef.lean:87	Gate	ALREADY-CARRIED	PINNED: CorpusArithGidney.lean:329
 gidney_adder_bit_step_faithful_first_reverse	FormalRV/Arithmetic/RippleCarryAdder/RippleCarryAdderDef.lean:95	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
-gidney_adder_bit_step_faithful_last	FormalRV/Arithmetic/RippleCarryAdder/RippleCarryAdderDef.lean:103	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+gidney_adder_bit_step_faithful_last	FormalRV/Arithmetic/RippleCarryAdder/RippleCarryAdderDef.lean:103	Gate	PORT	DEMOTED from CLAIMED-UNPINNED — mentioned at CorpusArithGidney.lean:416; CorpusArithGidney.lean:429 but in no `_lower`/`gateCom`/`abbrev` pin
 gidney_adder_bit_step_faithful_last_reverse	FormalRV/Arithmetic/RippleCarryAdder/RippleCarryAdderDef.lean:109	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
 gidney_adder_forward_faithful_interior	FormalRV/Arithmetic/RippleCarryAdder/RippleCarryAdderDef.lean:118	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
-gidney_adder_forward_with_propagation	FormalRV/Arithmetic/RippleCarryAdder/RippleCarryAdderDef.lean:125	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
-gidney_adder_forward_faithful_full	FormalRV/Arithmetic/RippleCarryAdder/RippleCarryAdderDef.lean:133	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+gidney_adder_forward_with_propagation	FormalRV/Arithmetic/RippleCarryAdder/RippleCarryAdderDef.lean:125	Gate	PORT	DEMOTED from CLAIMED-UNPINNED — mentioned at CorpusArithGidney.lean:391; CorpusArithGidney.lean:396 but in no `_lower`/`gateCom`/`abbrev` pin
+gidney_adder_forward_faithful_full	FormalRV/Arithmetic/RippleCarryAdder/RippleCarryAdderDef.lean:133	Gate	PORT	DEMOTED from CLAIMED-UNPINNED — mentioned at CorpusArithGidney.lean:474; CorpusArithGidney.lean:478 but in no `_lower`/`gateCom`/`abbrev` pin
 gidney_adder_forward_with_propagation_reverse	FormalRV/Arithmetic/RippleCarryAdder/RippleCarryAdderDef.lean:140	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
 gidney_adder_forward_faithful_full_reverse	FormalRV/Arithmetic/RippleCarryAdder/RippleCarryAdderDef.lean:147	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
 gidney_adder_full_faithful_no_measurement	FormalRV/Arithmetic/RippleCarryAdder/RippleCarryAdderDef.lean:158	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
