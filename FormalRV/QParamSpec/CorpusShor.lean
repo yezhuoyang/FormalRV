@@ -49,6 +49,7 @@ import FormalRV.Arithmetic.Cuccaro.CuccaroSQIRStyle
 import FormalRV.Arithmetic.Cuccaro.CuccaroCompare
 import FormalRV.Arithmetic.BitReverseVal
 import FormalRV.Arithmetic.ModMult.ModMultCorrectness
+import FormalRV.Shor.ProgramAdapters.Semantics.Gate.CircTwoRailBridge
 
 namespace FormalRV.QParamSpec.CorpusShor
 
@@ -6901,5 +6902,63 @@ theorem modMulInPlace_row_is_satisfiable (F : Nat) (c : Ctx)
     (by omega) (by omega) (by norm_num) (by omega) (by norm_num) (by omega)
     0 [] [] _ (modMulInPlace_lower_G 15 3 3 1 1 0 [] [])
 
+
+
+/-! ## §N.34 ★★★★★ **THE `Gate` ARROW** — `modMulMCP`'s offset, solved by what already exists
+
+★★★ **THE OFFSET PROBLEM IS ALREADY SOLVED IN THE TREE, TWICE OVER.**
+`straightLine_c_eval_pureOf` (`CircTwoRailBridge.lean:88`) takes an `off` DIRECTLY and concludes
+`c_eval C (pureOf f) = pureOf (Gate.applyNat (gateShift off g) f)`.  And `Circ.toGate?` handles
+`.embed o b` by applying `gateShift (o.eval)` at its own arm (`GateLang.lean:1530`).  So `modMulMCP`
+does not need a `toBaseCom` transport at all — it needs the `Gate` arrow, which is offset-free, and
+lets the existing bridge supply the shift.
+
+⚠⚠ I built a Com-level `comShift` for this first and DELETED it (`dd2ba610`).  It was a SECOND RAIL:
+the tree already carries `gateShift` (`QParam/GateLang.lean:567`) and `Gate.shift`
+(`Arithmetic/ModMult/ModMultDef.lean:84`), which are CHARACTER-IDENTICAL to each other — a
+pre-existing duplicate — and `comShift` would have made a third.  **Search for the existing arrow
+before building a transport.**
+
+★ These two lemmas are the loop shape on the `Gate` arrow, twins of §10's `toBaseCom_unrollAsc`.
+`Circ.toGate?`'s arms are structurally parallel to `Circ.toBaseCom`'s, so every pin on the corpus's
+lowering tower has a short `toGate?` twin — no `dim`, no `Com`, no `off`.
+
+⚠ `straightLine` and `slFwd` BOTH exclude `.embed` (`| _ => false`), which is why the top-level
+`modMulMCP` body cannot be handed to `straightLine_c_eval_pureOf` whole.  Decompose the three
+statements with §13's `c_eval_useq_basis` and give the middle one to `embed_c_eval_pureOf`, which is
+written for exactly that shape: a straight-line body under one `embed`. -/
+
+section GateArrow
+open FormalRV.Shor.ProgramAdapters.CircBaseComGateFragment
+
+/-- the ASCENDING loop, through the `Gate` arrow — the twin of §10's `toBaseCom_unrollAsc`. -/
+theorem toGate?_unrollAsc (env : VarEnv) (aenv : ArrEnv)
+    (g : Nat → Circ) (gt : Nat → Gate)
+    (hg : ∀ k, (g k).toGate? env aenv = some (gt k)) : ∀ n,
+    (FormalRV.QParam.unrollAsc g n).toGate? env aenv
+      = some ((List.range n).foldl (fun acc k => Gate.seq acc (gt k)) Gate.I) := by
+  intro n
+  induction n with
+  | zero => rfl
+  | succ m ih =>
+      rw [FormalRV.QParam.unrollAsc_succ, List.range_succ, List.foldl_append,
+          List.foldl_cons, List.foldl_nil]
+      show (match (FormalRV.QParam.unrollAsc g m).toGate? env aenv, (g m).toGate? env aenv with
+            | some x, some y => some (Gate.seq x y)
+            | _, _ => none) = _
+      rw [ih, hg m]
+
+/-- the ascending loop stays inside the straight-line fragment. -/
+theorem straightLine_unrollAsc (g : Nat → Circ) (hg : ∀ k, straightLine (g k) = true) : ∀ n,
+    straightLine (FormalRV.QParam.unrollAsc g n) = true := by
+  intro n
+  induction n with
+  | zero => rfl
+  | succ m ih =>
+      rw [FormalRV.QParam.unrollAsc_succ]
+      show (straightLine _ && straightLine _) = true
+      rw [ih, hg m]; rfl
+
+end GateArrow
 
 end FormalRV.QParamSpec.CorpusShor
