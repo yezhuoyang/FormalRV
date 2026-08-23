@@ -1278,18 +1278,24 @@ where
             match ← argsOf inside with
             | [q, k] => return (Circ.Rz q k, rest)
             | _ => throw s!"Rz needs 2 arguments (`Rz(q, k)`, phase exp(-iπ/2^k)): {t}"
-          -- ★★★ ANYTHING ELSE IS A GADGET CALL, AND A GADGET CALL WITHOUT A PLACEMENT IS REFUSED.
-          -- A bare `g(args)` does not say which of the caller's wires the callee's local wires
-          -- land on — the one question a call raises — and the old grammar answered it silently
-          -- with the identity.  There is no default: write the map.
--- ★★★ A BARE CALL IS THE IDENTITY PLACEMENT.  `00_GRAMMAR.md` §9.5:623-625 rules on it:
-          --   "236 of the 252 placements in the corpus are `@ id()` … `@ id()` may be OMITTED; a
-          --   bare call means identity placement.  There is one identity and it needs no name."
-          --   Refusing it made every corpus file unparseable.
-          -- ★ THE DISCIPLINE IS UNCHANGED: a NON-identity landing must still be written, and
-          --   `MapExpr.idM` is a real placement carried in the term, so `Circ.call`'s third field
-          --   is always populated and every wire census still sees a map.
-          return (Circ.call nm (← argsOf inside) MapExpr.idM, rest)
+          -- ★★★★★ **A GADGET CALL WITHOUT A PLACEMENT IS REFUSED — OWNER RULING, 2026-08-22:
+          --   "@ map is a must!!  It cannot be omitted anywhere when calling a gadget."**
+          --
+          --   A bare `g(args)` does not say which of the caller's wires the callee's local wires
+          --   land on — the one question a call raises.  There is NO default.
+          --
+          --   ⚠ THIS WAS BRIEFLY RELAXED, AND THE RELAXATION IS REVERTED.  `00_GRAMMAR.md` §9.5
+          --   had claimed "`@ id()` may be OMITTED; a bare call means identity placement", which
+          --   contradicted §9.2's "mandatory placement" — and the permissive reading won only
+          --   because the corpus had been written against it.  Silently supplying `MapExpr.idM`
+          --   is exactly the hazard `@map`-is-semantics names: an unwritten placement is an
+          --   UNCHECKED one, and a mis-landing would look like a correct program.  All 243 bare
+          --   calls in `FormalRV/QParamSpec/QParam/*.prog` now write `@ id()`, and the five
+          --   `Exercise/programs/*.prog` files always did.
+          throw s!"a gadget call needs a PLACEMENT — write `{nm}(…) @ id()`, or the map that says \
+                   where the callee's wires land.  `@ map` is mandatory (`00_GRAMMAR.md` §9.2): a \
+                   bare call says nothing about which of this unit's wires the callee occupies, \
+                   and there is no silent default.  Got: {t}"
       | _ => throw s!"malformed invocation: {t}"
     throw s!"unparseable statement: {t}"
 

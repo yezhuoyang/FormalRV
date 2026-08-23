@@ -2,6 +2,10 @@ use 01_primer.prog
 
 params  n, a
 
+# ★ `@ map` IS MANDATORY on every gadget call (§9.2/§9.5) — there is no silent
+# default.  A call must say which of the caller's wires the callee's local wires land on.
+map id()(i) = i
+
 define djDepth(n, a)       = if popCountBelow(n, a) = 0 then 4 else popCountBelow(n, a) + 5
 
 program dj[q: n + 1, c: n]:
@@ -9,7 +13,7 @@ program dj[q: n + 1, c: n]:
     H(i)
   X(n)
   H(n)
-  djOracle(n, a)
+  djOracle(n, a) @ id()
   for 0 ≤ i < n:
     H(i)
   for 0 ≤ i < n:

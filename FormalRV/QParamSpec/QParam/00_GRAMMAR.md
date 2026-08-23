@@ -526,7 +526,7 @@ not a name.)
 
 ```
   stmt ::= GATE(e, …)                       a gate application (§9.4)
-         | <gadget>(e, …) [@ <map>(e, …)]   a call; `@ id()` may be OMITTED (§9.5)
+         | <gadget>(e, …) @ <map>(e, …)     a call, with a mandatory placement (§9.5)
          | for lo ≤ v < hi :  stmt⁺         v binds in the body only; runs hi−lo times, 0 if hi ≤ lo
          | if sprop :  stmt⁺  [else: stmt⁺] compile-time branch — see below
          | ctrl e :  stmt⁺                  quantum control on wire e
@@ -534,13 +534,12 @@ not a name.)
          | measure e -> c[e']               measure wire e in the Z basis, write slot e'
 ```
 
-- ⚠⚠ **THE PLACEMENT IS OPTIONAL, AND THIS LINE USED TO CONTRADICT §9.5.** It read "a call,
-  with a mandatory placement", while §9.5 rules that "`@ id()` may be **omitted**; a bare call
-  means identity placement. There is one identity and it needs no name." The reader follows §9.5 —
-  all eight corpus files write bare calls — so it was this line that was stale, and a control in
-  `ParserCheck.lean` was failing against it. ★ A bare call still CARRIES a placement: the parser
-  builds `MapExpr.idM`, so `Circ.call`'s third field is always populated and every wire census
-  still sees a map. A NON-identity landing must always be written.
+- ⚠⚠ **THE PLACEMENT IS MANDATORY — OWNER RULING, 2026-08-22: "`@ map` is a must!! It cannot be
+  omitted anywhere when calling a gadget."** §9.5 below briefly claimed the opposite ("`@ id()` may
+  be omitted; a bare call means identity placement") and the corpus had been written against that
+  reading; both are corrected. A bare call is a PARSE ERROR. The reason is the one §9.5 gives for
+  placements existing at all: an unwritten placement is an UNCHECKED one, and a mis-landing would
+  look like a correct program. 243 bare calls across the eight corpus files now write `@ id()`.
 - ⚠ `for` uses `≤` and `<` as written — Unicode `≤`, never ASCII `<=`. The rule at the top of this
   file ("no ASCII aliases") never reached the program sublanguage because the sublanguage did not
   exist; `<=` appears 75 times against `≤` 400, and `->` in `measure` is a **second arrow** unrelated
@@ -628,8 +627,12 @@ below the caller's own `[q: …]`. ⚠ **A placement acts on qubit wires only; r
 absolute (§9.6) and pass through unchanged**, which is what makes cross-gadget feed-forward work.
 
 ⚠ 236 of the 252 placements in the corpus are `@ id()`, and three files spell the identity
-differently (`id()(i) = i`, `id()(w) = w`, `shift(0)`). `@ id()` may be **omitted**; a bare call
-means identity placement. There is one identity and it needs no name.
+differently (`id()(i) = i`, `id()(w) = w`, `shift(0)`). ⚠⚠ **THAT DOES NOT MAKE IT OMISSIBLE.**
+This paragraph once continued "`@ id()` may be omitted; a bare call means identity placement" —
+contradicting §9.2 — and the reader was relaxed to match. **REVERSED by owner ruling 2026-08-22:
+`@ map` is mandatory everywhere a gadget is called.** The identity is COMMON, not implied: a
+placement the author never wrote is a placement nobody checked, which is the whole reason the
+`@` exists. Every file declares its own `map id()(i) = i` and writes it out.
 
 ### §9.6 The classical index space, and files
 

@@ -652,32 +652,18 @@ declare a width (§11 (iv)).  Stating the claim "every unit declares both widths
   expect "old `records <expr>` header line"
     "params n\nrecords 4\nmap id()(i) = i\n\nprogram[q: n + 4, c: 1]:\n  measure 0 -> c[0]\n"
     "parse error"
-  -- ⚠⚠ THIS CONTROL ASSERTED THE STALE HALF OF A SELF-CONTRADICTING GRAMMAR.  It demanded a
-  --   `parse error` for a bare call, citing §9.2's "mandatory placement" -- but §9.5:623 rules
-  --   that "`@ id()` may be OMITTED; a bare call means identity placement", and ALL EIGHT corpus
-  --   files write bare calls.  §9.2 was the stale line and is now reconciled.
-  -- ★ THE GUARANTEE THAT MATTERS IS PINNED BELOW instead: a bare call is not "no placement", it
-  --   is the IDENTITY placement, carried in the term.  An untested default is how a silent
-  --   mis-landing would hide.
-  expect "bare call (identity placement, §9.5)"
-    (hd ++ relSrc ++ "program[q: 4, c: 4]:\n  rel(4)\n") "accepted"
+  -- ★★★ `@ map` IS MANDATORY (owner ruling 2026-08-22).  A bare call is a PARSE ERROR: it says
+  --   nothing about which of the caller's wires the callee occupies, and there is no default.
+  --   ⚠ This control was briefly REAIMED at "accepted" while §9.5 claimed the placement was
+  --   omissible; the grammar and the reader are both corrected and it demands the refusal again.
+  expect "bare call with no `@map`"
+    (hd ++ relSrc ++ "program[q: 4, c: 4]:\n  rel(4)\n") "parse error"
   expect "`uncompute` with no `@map`"
     (hd ++ "gadget safe[q: 4](n):\n  CCX(0, 1, 2)\n\nprogram[q: n + 4, c: 4]:\n  \
      uncompute safe(n)\n") "parse error"
   -- ★ ATTRIBUTABLE: the same file with `q:`, no legacy header, and the map written out.
   expect "all three present"
     (hd ++ relSrc ++ "program[q: 4, c: 4]:\n  rel(4) @ id()\n") "accepted"
-  -- ★★ AND THE BARE FORM IS THE SAME TERM AS THE EXPLICIT ONE.  Acceptance alone would not say
-  --    WHICH placement a bare call got; this does, and it is what makes the omission safe.
-  let bare  := Exercise.Parser.parseFile (hd ++ relSrc ++ "program[q: 4, c: 4]:\n  rel(4)\n")
-  let spelt := Exercise.Parser.parseFile
-                 (hd ++ relSrc ++ "program[q: 4, c: 4]:\n  rel(4) @ id()\n")
-  match bare, spelt with
-  | .ok f, .ok g =>
-      if f.prog != g.prog then
-        throw <| IO.userError "bare-call control: `rel(4)` and `rel(4) @ id()` are DIFFERENT terms"
-      IO.println "  ✓ a bare call elaborates to exactly `… @ id()` — identity placement, pinned"
-  | _, _ => throw <| IO.userError "bare-call control: one of the two files failed to parse"
   IO.println "═══ grammar: 5 refusals + 1 accept ═══"
 
 /-! ## §14 ★★★ NEGATIVE CONTROLS FOR THE `spec` COLUMN — PHASE 1 (`requires` only)

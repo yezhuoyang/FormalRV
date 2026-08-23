@@ -2,9 +2,9 @@
 
 **167 gaps across 8 columns and 110 units.** Full unabridged list: [`99_GAPS_raw.md`](99_GAPS_raw.md).
 This file is the synthesis: the themes that recur across columns, ordered by how much they change
-the design in [`Exercise/SPEC_SYNTAX_DESIGN.md`](../Exercise/SPEC_SYNTAX_DESIGN.md).
+the design in [`FormalRV/QParamSpec/SPEC_SYNTAX_DESIGN.md`](../FormalRV/QParamSpec/SPEC_SYNTAX_DESIGN.md).
 
-★ **Read this before concluding the syntax is adequate.** The interesting result of `SpecTem/` is
+★ **Read this before concluding the syntax is adequate.** The interesting result of `QParamSpec/` is
 not that 110 units could be written down. It is *what could not be*.
 
 ---

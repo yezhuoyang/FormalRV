@@ -1,6 +1,10 @@
 params  n, k, s, anc, rec
 amps    α
 
+# ★ `@ map` IS MANDATORY on every gadget call (§9.2/§9.5) — there is no silent
+# default.  A call must say which of the caller's wires the callee's local wires land on.
+map id()(i) = i
+
 define bit(e, k)           = (e >> k) % 2
 define grvDelta(x, y)         = if x = y then 1 else 0
 
@@ -30,7 +34,7 @@ program groverProgram[q: rec + n, c: n]:
   for 0 ≤ i < n:
     H(i)
   for 0 ≤ r < k:
-    groverIterate(n, s, anc)
+    groverIterate(n, s, anc) @ id()
   for 0 ≤ i < n:
     measure i ↦ c[i]
     when c[i]:
@@ -53,8 +57,8 @@ spec groverProgram:
                qubits:    n + min(k, 1)*(n - 2) }
 
 gadget groverIterate[q: anc + n - 2](n, s, anc):
-  groverOracle(n, s, anc)
-  groverDiffusion(n, anc)
+  groverOracle(n, s, anc) @ id()
+  groverDiffusion(n, anc) @ id()
 spec groverIterate:
   ∀α .
     requires   2 ≤ n  ∧  s < 2^n  ∧  n ≤ anc  ∧  anc + n ≤ dim
@@ -76,7 +80,7 @@ gadget groverDiffusion[q: anc + n - 2](n, anc):
     H(i)
   for 0 ≤ i < n:
     X(i)
-  mcz(n, anc)
+  mcz(n, anc) @ id()
   for 0 ≤ i < n:
     X(i)
   for 0 ≤ i < n:
@@ -102,7 +106,7 @@ gadget groverOracle[q: anc + n - 2](n, s, anc):
   for 0 ≤ i < n:
     if (s >> i) % 2 = 0:
       X(i)
-  mcz(n, anc)
+  mcz(n, anc) @ id()
   for 0 ≤ i < n:
     if (s >> i) % 2 = 0:
       X(i)
@@ -125,9 +129,9 @@ spec groverOracle:
 
 gadget mcz[q: anc + n - 2](n, anc):
   if n - 2 ≠ 0:
-    andChain(n, anc)
+    andChain(n, anc) @ id()
     CZ(anc+n-3, n-1)
-    andChainRev(n, anc)
+    andChainRev(n, anc) @ id()
   else:
     CZ(0, 1)
 spec mcz:
@@ -190,8 +194,8 @@ spec andChainRev:
                  qubits:    2*n - 3 }
 
 gadget groverStep[q: anc + n - 2](n, s, anc):
-  groverOracle(n, s, anc)
-  groverDiffusion(n, anc)
+  groverOracle(n, s, anc) @ id()
+  groverDiffusion(n, anc) @ id()
 spec groverStep:
   ∀α .
     requires   2 ≤ n  ∧  s < 2^n  ∧  n ≤ anc  ∧  anc + n ≤ dim

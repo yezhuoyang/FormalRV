@@ -1,6 +1,6 @@
 # 98_AUDIT — two adversarial passes over the transcription
 
-Two auditors re-read `SpecTem/` against the repo, **opening cited lines** rather than accepting
+Two auditors re-read `QParamSpec/` against the repo, **opening cited lines** rather than accepting
 claims. Lens 1: *provenance and invention* — did each spec line come from a real requirement?
 Lens 2: *syntax conformance and cross-column consistency*.
 
@@ -135,7 +135,7 @@ evidence for a grammar addition:
 3. **A new discipline for the deliverable**: derived keys must be marked **on the line**. 18 Shor
    units and 11 MeasAdder units currently carry unmarked derivations, and §1.3 shows a derivation
    can be silently *wrong*.
-4. **A caution about this folder's own status.** `SpecTem/` is a requirement set, not a verified
+4. **A caution about this folder's own status.** `QParamSpec/` is a requirement set, not a verified
    artifact. One line was false, one gadget was dropped, one gadget's arithmetic was wrong three
    ways, and two GE2021 stages cite docstrings as if they were theorems. Treat every unmarked
    number as unverified until it names a theorem.

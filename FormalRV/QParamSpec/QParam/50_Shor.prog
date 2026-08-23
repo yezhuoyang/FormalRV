@@ -1,5 +1,9 @@
 params  m, bits, N, a, ainv, rec
 
+# ★ `@ map` IS MANDATORY on every gadget call (§9.2/§9.5) — there is no silent
+# default.  A call must say which of the caller's wires the callee's local wires land on.
+map id()(i) = i
+
 define bit(e, k)           = (e >> k) % 2
 define popc(n, x)                  = Σ b < n . bit(x, b)
 define nz(x)                       = if x = 0 then 0 else 1
@@ -28,7 +32,7 @@ define ofIter(k+1, a, N, o, m)     = if ofIter(k, a, N, o, m) ≠ 0
                                      then ofIter(k, a, N, o, m)
                                      else (if modexpF(a, cfStep(k, o, m), N) = 1
                                            then cfStep(k, o, m)
-                                           else 0)
+                                           else 0) @ id()
 define ofPost(a, N, o, m)          = ofIter((2 * m) + 2, a, N, o, m)
 define rFound(o, m, r, a, N)       = ofPost(a, N, rev(m, o), m) = r
 define cAddCliff(n, N, cst)        = nz(cst) * ((16 * n) + 3 + (2 * popc(n, cst))
@@ -47,24 +51,24 @@ define iqftT(n)                    = 3 * (n - 1)
 define iqftOps(n)                  = iqftCliff(n) + iqftRot(n)
 define powStep(x, N, m, j)         = x^(2^(m - 1 - j)) % N
 define shorTof(m, bits, N, a, ainv) = Σ j < m . mmTof(bits, N, powStep(a, N, m, j),
-                                                      powStep(ainv, N, m, j))
+                                                      powStep(ainv, N, m, j)) @ id()
 define shorCliff(m, bits, N, a, ainv) = Σ j < m . mmCliff(bits, N, powStep(a, N, m, j),
-                                                          powStep(ainv, N, m, j))
+                                                          powStep(ainv, N, m, j)) @ id()
 define shorOps(m, bits, N, a, ainv) = Σ j < m . (mmTof(bits, N, powStep(a, N, m, j),
-                                                       powStep(ainv, N, m, j))
+                                                       powStep(ainv, N, m, j)) @ id()
                                                  + mmCliff(bits, N, powStep(a, N, m, j),
                                                            powStep(ainv, N, m, j)))
 
 map shift(b)(i) = b + i
 
 program shor[q: rec + m, c: m]:
-  nparH(m, 0)
+  nparH(m, 0) @ id()
   for 0 ≤ j < m:
     ctrl j:
       @ shift(m):
-        modMulMCP(bits, N, a^(2^(m-1-j)) % N, ainv^(2^(m-1-j)) % N)
-  qftInv(m, 0)
-  measurePhase(m, 0, rec, 0)
+        modMulMCP(bits, N, a^(2^(m-1-j)) % N, ainv^(2^(m-1-j)) % N) @ id()
+  qftInv(m, 0) @ id()
+  measurePhase(m, 0, rec, 0) @ id()
 spec shor:
   ∀ r < N .
     requires   0 < m
@@ -99,10 +103,10 @@ spec nparH:
                qubits: n }
 
 gadget modMulMCP[q: 4*bits + 3](bits, N, a, ainv):
-  encodeAdapter(bits)
+  encodeAdapter(bits) @ id()
   @ shift(bits):
-    modMulInPlace(bits, N, a, ainv)
-  encodeAdapter(bits)
+    modMulInPlace(bits, N, a, ainv) @ id()
+  encodeAdapter(bits) @ id()
 spec modMulMCP:
   ∀ u < N .
     requires   1 ≤ bits  ∧  0 < N  ∧  2 * N ≤ 2^bits
@@ -118,9 +122,9 @@ spec modMulMCP:
                  ops:      mmTof(bits, N, a, ainv) + mmCliff(bits, N, a, ainv) }
 
 gadget modMulInPlace[q: 4*bits + 3](bits, N, a, ainv):
-  modMulConst(bits, N, a)
-  swapAccMult(bits)
-  modMulConst(bits, N, (N-ainv) % N)
+  modMulConst(bits, N, a) @ id()
+  swapAccMult(bits) @ id()
+  modMulConst(bits, N, (N-ainv) % N) @ id()
 spec modMulInPlace:
   ∀ u < N .
     requires   1 ≤ bits  ∧  0 < N  ∧  2 * N ≤ 2^bits
@@ -141,7 +145,7 @@ spec modMulInPlace:
 
 gadget modMulConst[q: 4*bits + 3](bits, N, a):
   for 0 ≤ w < bits:
-    cAddModN(bits, 2, N, (a*2^(w)) % N, 2+(2*bits+1)+w, 1)
+    cAddModN(bits, 2, N, (a*2^(w)) % N, 2+(2*bits+1)+w, 1) @ id()
 spec modMulConst:
   ∀ u < 2^bits . ∀ v < N .
     requires   1 ≤ bits  ∧  0 < N  ∧  2 * N ≤ 2^bits
@@ -163,10 +167,10 @@ spec modMulConst:
 
 gadget cAddModN[q: 4*bits + 3](bits, base, N, cst, ctrl, flag):
   if not c = 0:
-    condAdd(bits, q, c, ctrl)
-    compareConst(bits, q, N, flag)
-    condSub(bits, q, N, flag)
-    ctrlCompare(bits, q, c, ctrl, flag)
+    condAdd(bits, q, c, ctrl) @ id()
+    compareConst(bits, q, N, flag) @ id()
+    condSub(bits, q, N, flag) @ id()
+    ctrlCompare(bits, q, c, ctrl, flag) @ id()
     CX(ctrl, flag)
 spec cAddModN:
   ∀ u < N . ∀ d < 2 .
@@ -190,9 +194,9 @@ spec cAddModN:
                  ops:      (8 * bits) + cAddCliff(bits, N, cst) }
 
 gadget condAdd[q: base + 2*bits + 1](bits, base, cst, flag):
-  prepMasked(bits, q, c, flag)
-  adder(bits, q)
-  prepMasked(bits, q, c, flag)
+  prepMasked(bits, q, c, flag) @ id()
+  adder(bits, q) @ id()
+  prepMasked(bits, q, c, flag) @ id()
 spec condAdd:
   ∀ u < 2^bits . ∀ f < 2 .
     requires   1 ≤ bits  ∧  cst < 2^bits
@@ -210,8 +214,8 @@ spec condAdd:
                  ops:      (6 * bits) + (2 * popc(bits, cst)) }
 
 gadget adder[q: base + 2*n + 1](n, base):
-  majChain(n, q)
-  umaChainRev(n, q)
+  majChain(n, q) @ id()
+  umaChainRev(n, q) @ id()
 spec adder:
   ∀ u < 2^n . ∀ v < 2^n .
     requires   0 < n  ∧  base + (2 * n) + 1 ≤ dim
@@ -226,7 +230,7 @@ spec adder:
 
 gadget majChain[q: base + 2*n + 1](n, base):
   for 0 ≤ k < n headfirst:
-    MAJ(base+2*k, base+2*k+1, base+2*k+2)
+    MAJ(base+2*k, base+2*k+1, base+2*k+2) @ id()
 spec majChain:
   ∀ u < 2^n . ∀ v < 2^n .
     requires   0 < n  ∧  base + (2 * n) + 1 ≤ dim
@@ -256,7 +260,7 @@ spec MAJ:
 
 gadget umaChainRev[q: base + 2*n + 1](n, base):
   for n > k ≥ 0:
-    UMA(base+2*k, base+2*k+1, base+2*k+2)
+    UMA(base+2*k, base+2*k+1, base+2*k+2) @ id()
 spec umaChainRev:
   ∀ u < 2^n . ∀ v < 2^n .
     requires   0 < n  ∧  base + (2 * n) + 1 ≤ dim
@@ -287,11 +291,11 @@ spec UMA:
                  depth: 3, toffdepth: 1, width: 1, ops: 3 }
 
 gadget compareConst[q: base + 2*bits + 1](bits, base, N, flag):
-  prepConst(bits, q, 2^(bits)-N)
-  majChain(bits, q)
+  prepConst(bits, q, 2^(bits)-N) @ id()
+  majChain(bits, q) @ id()
   CX(base+2*bits, flag)
-  majChainInv(bits, q)
-  prepConst(bits, q, 2^(bits)-N)
+  majChainInv(bits, q) @ id()
+  prepConst(bits, q, 2^(bits)-N) @ id()
 spec compareConst:
   ∀ u < 2^bits . ∀ f < 2 .
     requires   0 < N  ∧  N ≤ 2^bits
@@ -310,7 +314,7 @@ spec compareConst:
                  ops:      (6 * bits) + 1 + (2 * popc(bits, 2^bits - N)) }
 
 gadget condSub[q: base + 2*bits + 1](bits, base, N, flag):
-  condAdd(bits, q, 2^(bits)-N, flag)
+  condAdd(bits, q, 2^(bits)-N, flag) @ id()
 spec condSub:
   ∀ u < 2^bits . ∀ f < 2 .
     requires   1 ≤ bits  ∧  0 < N  ∧  N ≤ 2^bits
@@ -329,11 +333,11 @@ spec condSub:
                  ops:      (6 * bits) + (2 * popc(bits, 2^bits - N)) }
 
 gadget ctrlCompare[q: base + 2*bits + 1](bits, base, cst, ctrl, flag):
-  prepMasked(bits, q, 2^(bits)-c, ctrl)
-  majChain(bits, q)
+  prepMasked(bits, q, 2^(bits)-c, ctrl) @ id()
+  majChain(bits, q) @ id()
   CX(base+2*bits, flag)
-  majChainInv(bits, q)
-  prepMasked(bits, q, 2^(bits)-c, ctrl)
+  majChainInv(bits, q) @ id()
+  prepMasked(bits, q, 2^(bits)-c, ctrl) @ id()
 spec ctrlCompare:
   ∀ u < 2^bits . ∀ f < 2 . ∀ d < 2 .
     requires   0 < cst  ∧  cst ≤ 2^bits
@@ -361,7 +365,7 @@ gadget qftInv[q: base + n](n, base):
         Rz(base+i, i-s)
     H(base+i)
   for 0 ≤ i < n // 2:
-    swapW(base+i, base+n-1-i)
+    swapW(base+i, base+n-1-i) @ id()
 spec qftInv:
   ∀ x < 2^n .
     requires   0 < n  ∧  base + n ≤ dim
@@ -419,7 +423,7 @@ spec qubitSwap:
 
 gadget revRegSwap[q: oA + oB + n](n, oA, oB):
   for 0 ≤ r < n:
-    qubitSwap(oA+r, oB+(n-1-r))
+    qubitSwap(oA+r, oB+(n-1-r)) @ id()
 spec revRegSwap:
   ∀ u < 2^n . ∀ v < 2^n .
     requires   0 < n
@@ -432,7 +436,7 @@ spec revRegSwap:
                  depth: 3, width: n, ops: 3 * n }
 
 gadget encodeAdapter[q: 4*bits + 3](bits):
-  revRegSwap(bits, 0, bits+(2+(2*bits+1)+0))
+  revRegSwap(bits, 0, bits+(2+(2*bits+1)+0)) @ id()
 spec encodeAdapter:
   ∀ u < 2^bits . ∀ v < 2^bits .
     requires   0 < bits  ∧  (4 * bits) + 3 ≤ dim
@@ -475,7 +479,7 @@ spec prepConst:
 
 gadget swapAccMult[q: 4*bits + 3](bits):
   for 0 ≤ s < bits:
-    qubitSwap(2+2*s+1, 2+(2*bits+1)+s)
+    qubitSwap(2+2*s+1, 2+(2*bits+1)+s) @ id()
 spec swapAccMult:
   ∀ u < 2^bits . ∀ v < 2^bits .
     requires   0 < bits  ∧  (4 * bits) + 3 ≤ dim
@@ -491,7 +495,7 @@ spec swapAccMult:
 
 gadget majChainInv[q: base + 2*n + 1](n, base):
   for n > k ≥ 0:
-    MAJinv(base+2*k, base+2*k+1, base+2*k+2)
+    MAJinv(base+2*k, base+2*k+1, base+2*k+2) @ id()
 spec majChainInv:
   ∀ u < 2^n . ∀ v < 2^n .
     requires   0 < n  ∧  base + (2 * n) + 1 ≤ dim

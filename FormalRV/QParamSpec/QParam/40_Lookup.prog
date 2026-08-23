@@ -2,6 +2,10 @@ params  d, W, addrBase, ancBase, posBase, posStride, ctlW
 arrays  T
 amps    α
 
+# ★ `@ map` IS MANDATORY on every gadget call (§9.2/§9.5) — there is no silent
+# default.  A call must say which of the caller's wires the callee's local wires land on.
+map id()(i) = i
+
 define bit(e, k)           = (e >> k) % 2
 define wordPop(n, x) = Σ m < n . bit(x, m)
 
@@ -19,7 +23,7 @@ define posUsed(rows, off, wd) = Σ j < wd . anyRowBit(rows, off, j)
 
 program lookup[q: ctlW + 1, c: 2^d - 1]:
   X(ctlW)
-  unaryQROMCoh(d, W, addrBase, ancBase, posBase, posStride, ctlW, 0, 0, 0)
+  unaryQROMCoh(d, W, addrBase, ancBase, posBase, posStride, ctlW, 0, 0, 0) @ id()
 spec lookup:
   ∀ y < 2^W . ∀α .
     requires  1 ≤ d
@@ -54,7 +58,7 @@ spec lookup:
                 qubits:    2 * d + 1 + posUsed(2^d, 0, W) }
 
 gadget unaryQROMCoh[q: ctlW + 1, c: cb + 2^d - 1](d, W, addrBase, ancBase, posBase, posStride, ctlW, base, tOff, cb):
-  unaryQROMSegCoh(d, W, addrBase, ancBase, posBase, posStride, W, 0, ctlW, base, tOff, cb)
+  unaryQROMSegCoh(d, W, addrBase, ancBase, posBase, posStride, W, 0, ctlW, base, tOff, cb) @ id()
 spec unaryQROMCoh:
   ∀ y < 2^W . ∀α .
     requires  1 ≤ d
@@ -91,9 +95,9 @@ spec unaryQROMCoh:
 gadget unaryQROMSegCoh[q: max(ctlW + 1, posBase + posStride * W), c: cb + 2^d - 1](d, W, addrBase, ancBase, posBase, posStride, segLen, segStride, ctlW, base, tOff, cb):
   if d ≠ 0:
     CCX(ctlW, addrBase+(d-1), ancBase+(d-1))
-    unaryQROMSegCoh(d-1, W, addrBase, ancBase, posBase, posStride, segLen, segStride, ancBase+(d-1), base+2^(d-1), tOff, cb)
+    unaryQROMSegCoh(d-1, W, addrBase, ancBase, posBase, posStride, segLen, segStride, ancBase+(d-1), base+2^(d-1), tOff, cb) @ id()
     CX(ctlW, ancBase+(d-1))
-    unaryQROMSegCoh(d-1, W, addrBase, ancBase, posBase, posStride, segLen, segStride, ancBase+(d-1), base, tOff, cb+2^(d-1)-1)
+    unaryQROMSegCoh(d-1, W, addrBase, ancBase, posBase, posStride, segLen, segStride, ancBase+(d-1), base, tOff, cb+2^(d-1)-1) @ id()
     CX(ctlW, ancBase+(d-1))
     H(ancBase+(d-1))
     measure ancBase+(d-1) ↦ c[cb+2^d-2]

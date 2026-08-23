@@ -13,6 +13,10 @@ arrays  T, Tbar
 
 amps    α
 
+# ★ `@ map` IS MANDATORY on every gadget call (§9.2/§9.5) — there is no silent
+# default.  A call must say which of the caller's wires the callee's local wires land on.
+map id()(i) = i
+
 
 define bit(e, k)           = (e >> k) % 2
 define popCount(x, n) = Σ i < n . bit(x, i)
@@ -134,20 +138,20 @@ define ge2021Layout(bits, pBase, wBase, accBase, addBase, addrZone, expWire, rec
 
 program ge2021Ideal[q: dim, c: dim]:
 
-  cosetPrepFromZero(bits, cm, N, Ninv, 1, pBase, accBase, addBase)
-  cosetPrepFromZero(bits, cm, N, Ninv, 0, wBase, accBase, addBase)
+  cosetPrepFromZero(bits, cm, N, Ninv, 1, pBase, accBase, addBase) @ id()
+  cosetPrepFromZero(bits, cm, N, Ninv, 0, wBase, accBase, addBase) @ id()
 
-  hadamards(expWire, numMults*wExp)
+  hadamards(expWire, numMults*wExp) @ id()
 
   X(ctrl)
 
   gModExpIdealLoaded(wExp, wMul, W, bits, gSep, pieceLen, pBase, wBase, addrZone,
                      expWire, recBase, numMults, numWin, numWinMul,
-                     tSize, ctrl, cb, nA)
+                     tSize, ctrl, cb, nA) @ id()
 
-  gIdealIQFT(wExp, expWire, numMults, nA)
+  gIdealIQFT(wExp, expWire, numMults, nA) @ id()
 
-  gExpAllMeasure(wExp, expWire, recBase, numMults)
+  gExpAllMeasure(wExp, expWire, recBase, numMults) @ id()
 
   for 0 ≤ i < ((((bits + gSep - 1)//gSep))*(2*pieceLen + 1)):
     measure pBase + (numMults%2)*(wBase - pBase) + i ↦ c[i]
@@ -196,14 +200,14 @@ spec ge2021Ideal:
 
 program ge2021Semiclassical[q: dim, c: dim]:
 
-  cosetPrepFromZero(bits, cm, N, Ninv, 1, pBase, accBase, addBase)
-  cosetPrepFromZero(bits, cm, N, Ninv, 0, wBase, accBase, addBase)
+  cosetPrepFromZero(bits, cm, N, Ninv, 1, pBase, accBase, addBase) @ id()
+  cosetPrepFromZero(bits, cm, N, Ninv, 0, wBase, accBase, addBase) @ id()
 
   X(ctrl)
 
   gModExpRwLoaded(wExp, wMul, W, bits, gSep, pieceLen, pBase, wBase, addrZone,
                   expWire, recBase, numMults, numWin, numWinMul,
-                  tSize, ctrl, cb, nA)
+                  tSize, ctrl, cb, nA) @ id()
 
   for 0 ≤ i < ((((bits + gSep - 1)//gSep))*(2*pieceLen + 1)):
     measure pBase + (numMults%2)*(wBase - pBase) + i ↦ c[i]
@@ -246,17 +250,17 @@ gadget gModExpRwLoaded[q: dim, c: dim](wExp, wMul, W, bits, gSep, pieceLen, pBas
                                        addrZone, expWire, recBase, numMults, numWin,
                                        numWinMul, tSize, ctrl, cb, nA):
   for 0 ≤ m < numMults:
-    gExpWindowPrep(wExp, expWire, recBase, m)
+    gExpWindowPrep(wExp, expWire, recBase, m) @ id()
     gMultiplicationRwLoaded(wExp, wMul, W, bits, gSep, pieceLen, pBase, wBase,
                             addrZone, expWire, 0, m, numWin, numWinMul,
-                            tSize, ctrl, cb)
-    gExpWindowRead(wExp, expWire, recBase, m, nA)
+                            tSize, ctrl, cb) @ id()
+    gExpWindowRead(wExp, expWire, recBase, m, nA) @ id()
 
 gadget cosetPrepFromZero[q: max(regBase + bits, max(accBase + bits, addBase + bits + 1))]
                         (bits, cm, N, Ninv, k, regBase, accBase, addBase):
-  hadamards(regBase, cm)
-  mulInPlaceConst(bits, N, Ninv, regBase, accBase, addBase)
-  addConstInto(bits, k, regBase, addBase)
+  hadamards(regBase, cm) @ id()
+  mulInPlaceConst(bits, N, Ninv, regBase, accBase, addBase) @ id()
+  addConstInto(bits, k, regBase, addBase) @ id()
 
 spec cosetPrepFromZero:
   requires  0 < cm  ∧  cm ≤ bits  ∧  k < N  ∧  N%2 = 1
@@ -277,23 +281,23 @@ spec cosetPrepFromZero:
               qubits: 3*bits + 1 }
 
 gadget mulInPlaceConst[q: addBase + bits + 1](bits, cst, cstInv, regBase, accBase, addBase):
-  mulAccConst(bits, cst, regBase, accBase, addBase)
-  accYSwapG(bits, regBase, 1, accBase, 1)
-  mulAccConst(bits, (2^bits - cstInv)%2^bits, regBase, accBase, addBase)
+  mulAccConst(bits, cst, regBase, accBase, addBase) @ id()
+  accYSwapG(bits, regBase, 1, accBase, 1) @ id()
+  mulAccConst(bits, (2^bits - cstInv)%2^bits, regBase, accBase, addBase) @ id()
 
 gadget mulAccConst[q: addBase + bits + 1](bits, cst, srcBase, accBase, addBase):
   for 0 ≤ i < bits:
-    ctrlAddConst(bits, (cst*2^i)%2^bits, srcBase + i, accBase, addBase)
+    ctrlAddConst(bits, (cst*2^i)%2^bits, srcBase + i, accBase, addBase) @ id()
 
 gadget ctrlAddConst[q: addBase + bits + 1](bits, cst, ctrlIdx, accBase, addBase):
-  cPrepMasked(ctrlIdx, addBase, cst, bits)
-  relocAdder(bits, accBase, addBase)
-  cPrepMasked(ctrlIdx, addBase, cst, bits)
+  cPrepMasked(ctrlIdx, addBase, cst, bits) @ id()
+  relocAdder(bits, accBase, addBase) @ id()
+  cPrepMasked(ctrlIdx, addBase, cst, bits) @ id()
 
 gadget addConstInto[q: addBase + bits + 1](bits, cst, accBase, addBase):
-  cPrepConst(addBase, cst, bits)
-  relocAdder(bits, accBase, addBase)
-  cPrepConst(addBase, cst, bits)
+  cPrepConst(addBase, cst, bits) @ id()
+  relocAdder(bits, accBase, addBase) @ id()
+  cPrepConst(addBase, cst, bits) @ id()
 
 gadget cPrepMasked[q: addBase + n](ctrlIdx, addBase, cst, n):
   for 0 ≤ i < n:
@@ -311,27 +315,27 @@ gadget cxCascade[q: max(cBase + cStride*n, tBase + tStride*n)](n, cStride, cBase
 
 gadget accYSwapG[q: max(aBase + aStride*bits, yBase + yStride*bits)]
                 (bits, aBase, aStride, yBase, yStride):
-  cxCascade(bits, aStride, aBase, yStride, yBase)
-  cxCascade(bits, yStride, yBase, aStride, aBase)
-  cxCascade(bits, aStride, aBase, yStride, yBase)
+  cxCascade(bits, aStride, aBase, yStride, yBase) @ id()
+  cxCascade(bits, yStride, yBase, aStride, aBase) @ id()
+  cxCascade(bits, aStride, aBase, yStride, yBase) @ id()
 
 gadget relocAdder[q: addBase + n + 1](n, accBase, addBase):
-  relocMajChain(n, accBase, addBase)
-  relocUmaChainRev(n, accBase, addBase)
+  relocMajChain(n, accBase, addBase) @ id()
+  relocUmaChainRev(n, accBase, addBase) @ id()
 
 gadget relocMajChain[q: addBase + n + 1](n, accBase, addBase):
   for 0 ≤ k < n:
     if k = 0:
-      cuccaroMAJ(addBase + n, accBase, addBase)
+      cuccaroMAJ(addBase + n, accBase, addBase) @ id()
     else:
-      cuccaroMAJ(addBase + k - 1, accBase + k, addBase + k)
+      cuccaroMAJ(addBase + k - 1, accBase + k, addBase + k) @ id()
 
 gadget relocUmaChainRev[q: addBase + n + 1](n, accBase, addBase):
   for 0 ≤ k < n:
     if n - 1 - k = 0:
-      cuccaroUMA(addBase + n, accBase, addBase)
+      cuccaroUMA(addBase + n, accBase, addBase) @ id()
     else:
-      cuccaroUMA(addBase + n - 2 - k, accBase + n - 1 - k, addBase + n - 1 - k)
+      cuccaroUMA(addBase + n - 2 - k, accBase + n - 1 - k, addBase + n - 1 - k) @ id()
 
 gadget cuccaroMAJ[q: max(a, max(b, cin)) + 1](a, b, cin):
   CX(cin, b)
@@ -391,7 +395,7 @@ gadget gModExpIdealLoaded[q: dim, c: dim](wExp, wMul, W, bits, gSep, pieceLen, p
   for 0 ≤ m < numMults:
     gMultiplicationRwLoaded(wExp, wMul, W, bits, gSep, pieceLen, pBase, wBase,
                             addrZone, expWire, m, m, numWin, numWinMul,
-                            tSize, ctrl, cb)
+                            tSize, ctrl, cb) @ id()
 
 spec gModExpIdealLoaded:
   requires  0 < numMults  ∧  0 < numWinMul  ∧  0 < wExp  ∧  0 < wMul
@@ -418,9 +422,9 @@ gadget gMultiplicationRwLoaded[q: dim, c: dim](wExp, wMul, W, bits, gSep, pieceL
                                                wBase, addrZone, eBase, eWin, m, numWin,
                                                numWinMul, tSize, ctrl, cb):
   gMultiplyAddRwLoaded(wExp, wMul, W, bits, gSep, pieceLen, pBase, wBase, addrZone,
-                       eBase, eWin, m, 0, numWin, numWinMul, tSize, ctrl, cb)
+                       eBase, eWin, m, 0, numWin, numWinMul, tSize, ctrl, cb) @ id()
   gMultiplyAddRwLoaded(wExp, wMul, W, bits, gSep, pieceLen, pBase, wBase, addrZone,
-                       eBase, eWin, m, 1, numWin, numWinMul, tSize, ctrl, cb)
+                       eBase, eWin, m, 1, numWin, numWinMul, tSize, ctrl, cb) @ id()
 
 gadget gMultiplyAddRwLoaded[q: dim, c: dim](wExp, wMul, W, bits, gSep, pieceLen, pBase,
                                             wBase, addrZone, eBase, eWin, m, pass, numWin,
@@ -431,7 +435,7 @@ gadget gMultiplyAddRwLoaded[q: dim, c: dim](wExp, wMul, W, bits, gSep, pieceLen,
                   pBase + ((m + pass + 1)%2)*(wBase - pBase),
                   addrZone, eBase, eWin, m, k, ctrl,
                   ((2*m + pass)*numWinMul + k)*tSize,
-                  cb)
+                  cb) @ id()
 
 spec gMultiplyAddRwLoaded:
   requires  0 < numWinMul  ∧  0 < wMul  ∧  0 < wExp  ∧  pass < 2
@@ -457,16 +461,16 @@ spec gMultiplyAddRwLoaded:
 
 gadget gLaRwAtLoaded[q: dim, c: dim](wExp, wMul, W, bits, gSep, pieceLen, srcBase, tgtBase,
                                      addrZone, eBase, eWin, m, k, ctrl, tOff, cb):
-  copyWindowTo(wExp, eBase,   eWin, (addrZone + k*(2*(wExp + wMul) + 2^((wExp + wMul)//2) + 2^((wExp + wMul) - (wExp + wMul)//2))))
-  copyWindowTo(wMul, srcBase, k,    (addrZone + k*(2*(wExp + wMul) + 2^((wExp + wMul)//2) + 2^((wExp + wMul) - (wExp + wMul)//2))) + wExp)
+  copyWindowTo(wExp, eBase,   eWin, (addrZone + k*(2*(wExp + wMul) + 2^((wExp + wMul)//2) + 2^((wExp + wMul) - (wExp + wMul)//2)))) @ id()
+  copyWindowTo(wMul, srcBase, k,    (addrZone + k*(2*(wExp + wMul) + 2^((wExp + wMul)//2) + 2^((wExp + wMul) - (wExp + wMul)//2))) + wExp) @ id()
   gLaRunwayAt(wExp + wMul, W, bits, gSep, pieceLen,
               (addrZone + k*(2*(wExp + wMul) + 2^((wExp + wMul)//2) + 2^((wExp + wMul) - (wExp + wMul)//2))),
               (addrZone + k*(2*(wExp + wMul) + 2^((wExp + wMul)//2) + 2^((wExp + wMul) - (wExp + wMul)//2))) + (wExp + wMul),
               (addrZone + k*(2*(wExp + wMul) + 2^((wExp + wMul)//2) + 2^((wExp + wMul) - (wExp + wMul)//2))) + 2*(wExp + wMul),
               (addrZone + k*(2*(wExp + wMul) + 2^((wExp + wMul)//2) + 2^((wExp + wMul) - (wExp + wMul)//2))) + 2*(wExp + wMul) + 2^((wExp + wMul)//2),
-              tgtBase, ctrl, tOff, cb)
-  copyWindowTo(wMul, srcBase, k,    (addrZone + k*(2*(wExp + wMul) + 2^((wExp + wMul)//2) + 2^((wExp + wMul) - (wExp + wMul)//2))) + wExp)
-  copyWindowTo(wExp, eBase,   eWin, (addrZone + k*(2*(wExp + wMul) + 2^((wExp + wMul)//2) + 2^((wExp + wMul) - (wExp + wMul)//2))))
+              tgtBase, ctrl, tOff, cb) @ id()
+  copyWindowTo(wMul, srcBase, k,    (addrZone + k*(2*(wExp + wMul) + 2^((wExp + wMul)//2) + 2^((wExp + wMul) - (wExp + wMul)//2))) + wExp) @ id()
+  copyWindowTo(wExp, eBase,   eWin, (addrZone + k*(2*(wExp + wMul) + 2^((wExp + wMul)//2) + 2^((wExp + wMul) - (wExp + wMul)//2)))) @ id()
 
 spec gLaRwAtLoaded:
   ∀ e < 2^wExp .
@@ -516,10 +520,10 @@ gadget gLaRunwayAt[q: dim, c: dim](w, W, bits, gSep, pieceLen, addrBase, ancBase
 
   unaryQROMSegCoh(w, W, addrBase, ancBase,
                   runBase + (((bits + gSep - 1)//gSep))*pieceLen, 1, gSep, pieceLen + 1,
-                  ctrl, 0, tOff, cb)
-  gRunwayAdd(bits, gSep, pieceLen, runBase)
+                  ctrl, 0, tOff, cb) @ id()
+  gRunwayAdd(bits, gSep, pieceLen, runBase) @ id()
   ge2021Unlookup(W, runBase + (((bits + gSep - 1)//gSep))*pieceLen, 1, gSep, pieceLen + 1,
-                 w, addrBase, ppLow, ppHigh, tOff)
+                 w, addrBase, ppLow, ppHigh, tOff) @ id()
 
 spec gLaRunwayAt:
   ∀ a < 2^w .
@@ -553,7 +557,7 @@ gadget gRunwayAdd[q: runBase + ((((bits + gSep - 1)//gSep))*(2*pieceLen + 1))](b
   for 0 ≤ p < (((bits + gSep - 1)//gSep)):
     relocAdder(pieceLen,
                runBase + p*pieceLen,
-               runBase + (((bits + gSep - 1)//gSep))*pieceLen + p*(pieceLen + 1))
+               runBase + (((bits + gSep - 1)//gSep))*pieceLen + p*(pieceLen + 1)) @ id()
 
 spec gRunwayAdd:
   ∀ p < pieceCount(bits, gSep) . ∀ x < 2^pieceLen . ∀ y < 2^pieceLen .
@@ -580,10 +584,10 @@ gadget unaryQROMSegCoh[q: dim, c: dim](d, W, addrBase, ancBase, posBase, posStri
   if d ≠ 0:
     CCX(ctrl, addrBase + d - 1, ancBase + d - 1)
     unaryQROMSegCoh(d - 1, W, addrBase, ancBase, posBase, posStride, segLen, segStride,
-                    ancBase + d - 1, base + 2^(d-1), tOff, cb)
+                    ancBase + d - 1, base + 2^(d-1), tOff, cb) @ id()
     CX(ctrl, ancBase + d - 1)
     unaryQROMSegCoh(d - 1, W, addrBase, ancBase, posBase, posStride, segLen, segStride,
-                    ancBase + d - 1, base, tOff, cb + 2^(d-1) - 1)
+                    ancBase + d - 1, base, tOff, cb + 2^(d-1) - 1) @ id()
     CX(ctrl, ancBase + d - 1)
 
     H(ancBase + d - 1)
@@ -628,16 +632,16 @@ gadget ge2021Unlookup[q: dim, c: dim](W, posBase, posStride, segLen, segStride,
     H((posBase + segStride*(i//segLen) + posStride*(i%segLen)))
     measure (posBase + segStride*(i//segLen) + posStride*(i%segLen)) ↦ c[(posBase + segStride*(i//segLen) + posStride*(i%segLen))]
 
-  powerProduct((w//2), addrBase,             ppLow)
-  powerProduct((w - w//2), addrBase + (w//2), ppHigh)
+  powerProduct((w//2), addrBase,             ppLow) @ id()
+  powerProduct((w - w//2), addrBase + (w//2), ppHigh) @ id()
 
   for 0 ≤ i < W:
     when c[(posBase + segStride*(i//segLen) + posStride*(i%segLen))]:
       maskedPhaseFlips((w//2), (w - w//2), ppLow, ppHigh,
-                       tOff*(W*2^(w//2)) + i*2^(w//2))
+                       tOff*(W*2^(w//2)) + i*2^(w//2)) @ id()
 
-  powerProductRelease((w//2), addrBase,             ppLow)
-  powerProductRelease((w - w//2), addrBase + (w//2), ppHigh)
+  powerProductRelease((w//2), addrBase,             ppLow) @ id()
+  powerProductRelease((w - w//2), addrBase + (w//2), ppHigh) @ id()
 
   for 0 ≤ i < W:
     when c[(posBase + segStride*(i//segLen) + posStride*(i%segLen))]:
@@ -724,7 +728,7 @@ spec maskedPhaseFlips:
 
 gadget gIdealIQFT[q: expWire + numMults*wExp](wExp, expWire, numMults, nA):
   for 0 ≤ m < numMults:
-    gIdealIQFTRead(wExp, expWire, m, nA)
+    gIdealIQFTRead(wExp, expWire, m, nA) @ id()
 
 gadget gIdealIQFTRead[q: expWire + (m + 1)*wExp](wExp, expWire, m, nA):
   for 0 ≤ i < wExp:
