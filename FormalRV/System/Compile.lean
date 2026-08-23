@@ -493,6 +493,9 @@ def opHold (d : Nat) : SysOpKind → Nat
   -- build rather than drifting silently.
   | .allocAncilla => allocHold d 1
   | .route => routeHold d 2
+  -- ★ THE ARITY-AWARE FORM IS `opHoldA` BELOW.  This table stays because `sched_matches_compiled`
+  --   and the span arithmetic are stated against it at the arities `schedStmt` emits; a physical
+  --   lowering, which routes an ancilla together with up to four data qubits, must use `opHoldA`.
   | .decodeSyndrome _ => d
   -- ⚠ ONE, NOT ZERO.  This read `0` — classical bookkeeping, no physical operation — and that is a
   -- ZERO-DURATION OCCUPANCY, the exact cheat `VM.Occ.OK` requires `0 < dur` to forbid and
@@ -502,6 +505,41 @@ def opHold (d : Nat) : SysOpKind → Nat
   -- against the VM's `Machine.durations`, which had 1 all along — seam 2 catching a defect on its
   -- first use, in the LEAN half.
   | .pauliFrameUpdate => 1
+
+/-- **THE ARITY-AWARE HOLD.**  `opHold` keyed on the opcode alone, and `Machine.dur_of` prices a
+`route` and an `allocAncilla` as `base + per_qubit × n`.  `opHold`'s own comment records that the
+table is sound ONLY while the compiler emits neither at any other width:
+
+> ⚠ THE MOMENT IT EMITS A `route` OR AN `allocAncilla`, `opHold` MUST TAKE THE ARITY TOO, or the
+> compiler's span arithmetic and the VM's occupancy will disagree by `per_qubit x n` per op.
+
+A physical lowering emits exactly those: one `allocAncilla` per syndrome ancilla and one `route`
+bringing that ancilla together with the up-to-four data qubits in its check's support.  At arity 5
+the keyed table answers `routeHold d 2 = d + 6` where the truth is `routeHold d 5 = d + 15` — an
+under-count of 9 cycles on EVERY check of EVERY round, which is the direction that flatters.
+
+★ `opHold` is left exactly as it was: `sched_matches_compiled` and the span theorems are stated
+against it at the arities `schedStmt` emits, and `opHold_eq_opHoldA_at_compiler_arities` below
+pins that the two agree there. -/
+def opHoldA (d : Nat) (arity : Nat) : SysOpKind -> Nat
+  | .allocAncilla => allocHold d arity
+  | .route => routeHold d arity
+  | k => opHold d k
+
+/-- The hold of an ACTUAL instruction, which knows its own operand count. -/
+def opHoldOf (d : Nat) (o : FormalRV.System.SysProg.SysOp) : Nat :=
+  opHoldA d o.qubits.length o.kind
+
+/-- ★ THE TWO AGREE AT THE ARITIES THE COMPILER EMITS — 1 for `allocAncilla`, 2 for `route`, which
+is what `magic_block_arities` pins.  So adding the arity-aware form changes NO existing number. -/
+theorem opHold_eq_opHoldA_at_compiler_arities (d : Nat) :
+    opHoldA d 1 .allocAncilla = opHold d .allocAncilla
+    /\ opHoldA d 2 .route = opHold d .route := ⟨rfl, rfl⟩
+
+/-- ⚠ AND THEY DISAGREE AWAY FROM THEM — so the arity is load-bearing, not decoration. -/
+theorem route_hold_grows_with_arity (d : Nat) :
+    opHoldA d 5 .route = d + 15 /\ opHold d .route = d + 6 := ⟨rfl, rfl⟩
+
 
 /-- The latest cycle any emitted op RELEASES its wires, at a given binding.
 

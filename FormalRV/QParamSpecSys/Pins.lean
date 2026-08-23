@@ -354,6 +354,32 @@ private def physFragment : SysProg :=
 /-! ⚠ AN EMPTY PROGRAM IS NOT A LOWERED PROGRAM. -/
 #guard fullyPhysical .skip == false
 
+/-! ## §5e. ★★★ THE FIRST PHYSICAL LISTING, AND THE FIRST PARAMETRIC LOOP.
+
+`90_PhysExtraction_d3.sysprog` is syndrome extraction for the `[[9,1,3]]` rotated surface patch as
+PHYSICAL system calls: every syndrome ancilla allocated by a system call, every check ROUTED before
+its CNOTs, inside `for 0 ≤ r < R every 252cy:` — a loop whose bound is a PARAMETER.
+
+★ It is the counter-example to the corpus: `physical_ops: 52, logical_ops: 0, gate2q: 24` against
+the six logical listings' `physical_ops: 0, gate2q: 0`. -/
+
+#sys_resource "FormalRV/System/Exercises/90_PhysExtraction_d3.sysprog" with R = 3
+
+/-! ⚠⚠ AND IT IS REFUSED WITHOUT A PARAMETER POINT.  `hasFreeIndex` sees the loop BOUND now — it
+walked `opsOf`, which discards `lo`/`hi`/`period`, so `for 0 ≤ r < R` answered `false`, `litEnv`
+sent `R` to 0, and the listing was priced at `span = 0`.  The construct most likely to be mispriced
+was the one construct the control could not see.  `Pins` cannot express "this command throws", so
+the property is pinned on the predicate instead. -/
+#guard hasFreeIndex (.forRange "r" (.lit 0) (.var "R") ⟨.lit 252, .cycles⟩
+         (.op { kind := .allocAncilla, qubits := [.lit 9], space := .physical,
+                startAt := ⟨.lit 0, .cycles⟩ })) == true
+
+/-! ★ AND A LOOP WITH LITERAL BOUNDS IS NOT FLAGGED — so the check is about FREE indices, not about
+loops.  Without this, `hasFreeIndex` returning `true` on everything would satisfy the line above. -/
+#guard hasFreeIndex (.forRange "r" (.lit 0) (.lit 27) ⟨.lit 252, .cycles⟩
+         (.op { kind := .allocAncilla, qubits := [.lit 9], space := .physical,
+                startAt := ⟨.lit 0, .cycles⟩ })) == false
+
 /-! ## §6. ★★ THE CROSS-LAYER EQUALITY — MAGIC CLAIMED IS MAGIC SCHEDULED.
 
 Each listing's header records what the PPM program it was compiled from required.  It now equals

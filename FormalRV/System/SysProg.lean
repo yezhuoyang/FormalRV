@@ -322,7 +322,11 @@ def SysProg.prettyAt (ind : Nat) : SysProg → String
   | .op o => indent ind ++ o.pretty
   | .seq a b => prettyAt ind a ++ "\n" ++ prettyAt ind b
   | .forRange v lo hi period body =>
-      indent ind ++ "for " ++ v ++ " in " ++ lo.pretty ++ " ..< " ++ hi.pretty
+      -- ★ THE `.prog` FORM, not `..<`.  `QParamSpec/Parser.lean`'s grammar table records the
+      --   decision -- "`..<` is gone; BOTH bounds are always written" -- and the corpus writes
+      --   `for 0 ≤ i < n:`.  A second spelling for one concept at a lower layer is the two-rails
+      --   shape this repo keeps finding defects in, so the system layer uses the same one.
+      indent ind ++ "for " ++ lo.pretty ++ " ≤ " ++ v ++ " < " ++ hi.pretty
         ++ " every " ++ period.pretty ++ ":\n" ++ prettyAt (ind + 2) body
 
 /-- **THE LISTING.**  Line-oriented, fixed shape, loops printed ONCE with their bounds and period. -/
@@ -387,7 +391,7 @@ where
     | (ind, .seq a b) :: rest => go ((ind, a) :: (ind, b) :: rest) acc
     | (ind, .forRange v lo hi period body) :: rest =>
         go ((ind + 2, body) :: rest)
-           ((indent ind ++ "for " ++ v ++ " in " ++ lo.pretty ++ " ..< " ++ hi.pretty
+           ((indent ind ++ "for " ++ lo.pretty ++ " ≤ " ++ v ++ " < " ++ hi.pretty
               ++ " every " ++ period.pretty ++ ":") :: acc)
   termination_by (stack.map (fun q => SysProg.nodes q.2)).sum
   decreasing_by all_goals (simp [SysProg.nodes]; try omega)

@@ -25,24 +25,34 @@ namespace FormalRV.QParamSpecSys
 open Lean Lean.Elab FormalRV.System.SysProg FormalRV.QParamSys FormalRV.QParamSys.Parser
 
 /-- `#sys_resource "…/f.sysprog"` — parse it, count it, and hold its `resource` line to the count.
-Reports the counted line so a listing's declaration can be DERIVED from its own parse. -/
-syntax (name := sysResource) "#sys_resource " str : command
+Reports the counted line so a listing's declaration can be DERIVED from its own parse.
+
+⚠ A PARAMETRIC LISTING CANNOT BE PRICED WITHOUT A PARAMETER POINT, and pretending otherwise is
+how `for r in 0 ..< R` came to be scored at `span = 0`.  The optional `with R=3, …` clause supplies
+one EXPLICITLY; without it every variable is 0 and `hasFreeIndex` refuses the file outright. -/
+syntax (name := sysResource) "#sys_resource " str (" with " ident " = " num)? : command
 
 open Lean.Elab.Command in
 @[command_elab sysResource]
 def elabSysResource : CommandElab := fun stx => do
   match stx with
-  | `(#sys_resource $path:str) => do
+  | `(#sys_resource $path:str $[with $v:ident = $n:num]?) => do
       let p := path.getString
+      -- ★ THE PARAMETER POINT, from the command itself.
+      let binds : List (String × Nat) :=
+        match v, n with
+        | some vi, some ni => [(vi.getId.toString, ni.getNat)]
+        | _, _ => []
+      let env : String → Nat := fun s => (binds.find? (fun q => q.1 == s)).map Prod.snd |>.getD 0
       let src ← liftM (m := IO) (FormalRV.QParamSpec.Core.SourceLoad.loadProg p)
       match Parser.parseFile src with
       | .error e => throwError s!"#sys_resource: {p} REFUSED — {e}"
       | .ok f =>
-        let v := verdictOf f litEnv
+        let v := verdictOf f env
         let rs := parseResource src
         -- ⚠ THE CONTROL FOR `litEnv`.  Every number below is computed with every variable at 0; if
         --   the listing carried a free index that would be silently wrong, so it is checked.
-        if hasFreeIndex f.body then
+        if hasFreeIndex f.body && binds.isEmpty then
           throwError s!"#sys_resource: {p} contains a FREE INDEX — `litEnv` would misprice it"
         -- (1) The declared keys must match the count.
         if !specSysCostOK f.body rs then

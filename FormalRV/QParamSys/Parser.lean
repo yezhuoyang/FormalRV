@@ -305,23 +305,28 @@ def parseOp (line : String) : Except String SysOp := do
 ⚠ INDENTATION IS THE DELIMITER, which is a decision the printer already made and documented: a
 body printed at its header's depth would leave the end of a loop unrecoverable. -/
 
-/-- `for v in LO ..< HI every P:` -/
+/-- `for LO ≤ v < HI every P:` — the `.prog` loop form, with the system layer's period.
+
+★ THE SPELLING IS THE ONE `QParamSpec/Parser.lean` FIXED: *"`..<` is gone; BOTH bounds are always
+written"*.  ⚠ `≤` is normalised to `<=` before splitting, exactly as the `.prog` reader does — that
+reader records that splitting on `"<"` without normalising made the Unicode form yield THREE parts
+and refused every corpus file. -/
 def parseFor (line : String) : Option (String × IdxExpr × IdxExpr × Time) := do
   let t := tr line
   if !t.startsWith "for " then none else
   if !t.endsWith ":" then none else
-  let body := tr (dpe 1 (drp 4 t))
-  match body.splitOn " in " with
-  | [v, rest] =>
-    match rest.splitOn " ..< " with
-    | [lo, rest'] =>
-      match rest'.splitOn " every " with
-      | [hi, per] => do
-        let l ← parseIdx (tr lo)
-        let h ← parseIdx (tr hi)
-        let p ← parseTime (tr per)
-        some (tr v, l, h, p)
-      | _ => none
+  let body := (tr (dpe 1 (drp 4 t))).replace "≤" "<="
+  match body.splitOn " every " with
+  | [rng, per] =>
+    match rng.splitOn "<" with
+    -- `lo <= v < hi` splits as ["lo ", "= v ", " hi"]
+    | [lo, mid, hi] => do
+      let m := tr mid
+      if !m.startsWith "=" then none else
+      let l ← parseIdx (tr lo)
+      let h ← parseIdx (tr hi)
+      let p ← parseTime (tr per)
+      some (tr (drp 1 m), l, h, p)
     | _ => none
   | _ => none
 

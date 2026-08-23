@@ -213,7 +213,10 @@ where
     | (_, .skip) :: rest => go rest acc
     | (off, .op o) :: rest =>
       let s := off + o.startAt.value.eval env
-      go rest ((s, s + FormalRV.System.Compile.opHold d o.kind, o) :: acc)
+      -- ★ `opHoldOf`, NOT `opHold`: a `route` costs `base + 3·n` and an `allocAncilla`
+      --   `base + n`, so pricing them by opcode alone under-charges every multi-qubit route.
+      --   `Compile.opHold`'s own comment demanded this the moment a lowering emits either.
+      go rest ((s, s + FormalRV.System.Compile.opHoldOf d o, o) :: acc)
     | (off, .seq a b) :: rest => go ((off, a) :: (off, b) :: rest) acc
     | (off, .forRange _ lo hi period body) :: rest =>
       let n := hi.eval env - lo.eval env
@@ -432,12 +435,35 @@ def idxHasVar : IdxExpr → Bool
   | .var _ => true
   | .add a b | .sub a b | .mul a b | .pow a b => idxHasVar a || idxHasVar b
 
-def hasFreeIndex (p : SysProg) : Bool :=
-  (opsOf p).any (fun o =>
-    idxHasVar o.startAt.value || o.qubits.any idxHasVar
-      || o.consumes.any idxHasVar
-      || o.writes.any (fun b => idxHasVar b.base || idxHasVar b.len)
-      || o.reads.any (fun b => idxHasVar b.base || idxHasVar b.len)
-      || (match o.kind with | .decodeSyndrome r => idxHasVar r | _ => false))
+/-- Does this instruction mention a variable? -/
+def opHasVar (o : SysOp) : Bool :=
+  idxHasVar o.startAt.value || o.qubits.any idxHasVar
+    || o.consumes.any idxHasVar
+    || o.writes.any (fun b => idxHasVar b.base || idxHasVar b.len)
+    || o.reads.any (fun b => idxHasVar b.base || idxHasVar b.len)
+    || (match o.kind with | .decodeSyndrome r => idxHasVar r | _ => false)
+
+/-- **DOES ANY NUMBER IN THIS LISTING DEPEND ON A PARAMETER?**  The control for `litEnv`: every
+figure computed at `litEnv` sends each variable to 0, which is sound only for a listing that has
+none.
+
+⚠⚠ **THIS WALKED `opsOf` AND SO COULD NOT SEE A LOOP BOUND.**  `opsOf` flattens to instructions
+and discards `lo`/`hi`/`period` — so `for r in 0 ..< R` answered `false`, `litEnv` sent `R` to 0,
+and the loop contributed NOTHING to the makespan.  A parametric listing was priced at `span = 0`
+and the check that exists to catch exactly that mispricing waved it through.  Found the moment the
+first genuinely parametric listing was emitted: the construct most likely to be mispriced was the
+one construct the control was blind to. -/
+def hasFreeIndex (p : SysProg) : Bool := go [p]
+where
+  go (stack : List SysProg) : Bool :=
+    match stack with
+    | [] => false
+    | .skip :: rest => go rest
+    | .op o :: rest => opHasVar o || go rest
+    | .seq a b :: rest => go (a :: b :: rest)
+    | .forRange _ lo hi period b :: rest =>
+        idxHasVar lo || idxHasVar hi || idxHasVar period.value || go (b :: rest)
+  termination_by (stack.map SysProg.nodes).sum
+  decreasing_by all_goals (simp [SysProg.nodes]; try omega)
 
 end FormalRV.QParamSpecSys
