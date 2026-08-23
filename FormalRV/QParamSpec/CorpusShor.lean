@@ -6971,4 +6971,43 @@ theorem comShift_gateCom {dim : Nat} (k : Nat) : ∀ (G : Gate),
   | CCX a b c => rfl
   | seq g h ihg ihh => show Com.useq _ _ = _; rw [ihg, ihh]; rfl
 
+
+/-! ### §N.34b the `gateCom` INVERSIONS — what makes the transport's hypothesis do the work
+
+★ Stating the transport as *"if it lowers to a `gateCom`, it lowers shifted"* rather than as a raw
+`Option.map` is what lets the MEASURE restriction be FREE: `gateCom` emits only
+`cskip`/`useq`/`embedU`, never `Com.meas`, so `gateCom_ne_meas` kills the `.measure` and `.cif` arms
+of the induction outright — no side predicate on the circuit, and hence no second induction to
+discharge one. -/
+
+theorem gateCom_ne_meas {dim : Nat} (G : Gate) (q : Nat) (a b : BaseCom dim) :
+    gateCom dim G ≠ Com.meas q a b := by
+  cases G <;> simp [gateCom]
+
+theorem gateCom_eq_cskip {dim : Nat} {G : Gate} (h : gateCom dim G = Com.cskip) :
+    G = Gate.I := by
+  cases G <;> simp [gateCom] at h ⊢
+
+theorem gateCom_eq_useq {dim : Nat} {G : Gate} {x y : BaseCom dim}
+    (h : gateCom dim G = Com.useq x y) :
+    ∃ g h', G = Gate.seq g h' ∧ gateCom dim g = x ∧ gateCom dim h' = y := by
+  cases G with
+  | I => simp [gateCom] at h
+  | X q => simp [gateCom] at h
+  | CX a b => simp [gateCom] at h
+  | CCX a b c => simp [gateCom] at h
+  | seq g h' => simp [gateCom] at h; exact ⟨g, h', rfl, h.1, h.2⟩
+
+theorem gateCom_eq_X {dim : Nat} {G : Gate} {w : Nat}
+    (h : gateCom dim G = Com.embedU (BaseUCom.X w)) : G = Gate.X w := by
+  cases G <;> simp [gateCom, BaseUCom.X, BaseUCom.CNOT, BaseUCom.CCX] at h ⊢; omega
+
+theorem gateCom_eq_CNOT {dim : Nat} {G : Gate} {a b : Nat}
+    (h : gateCom dim G = Com.embedU (BaseUCom.CNOT a b)) : G = Gate.CX a b := by
+  cases G <;> simp [gateCom, BaseUCom.X, BaseUCom.CNOT, BaseUCom.CCX] at h ⊢; omega
+
+theorem gateCom_eq_CCX {dim : Nat} {G : Gate} {a b c : Nat}
+    (h : gateCom dim G = Com.embedU (BaseUCom.CCX a b c)) : G = Gate.CCX a b c := by
+  cases G <;> simp [gateCom, BaseUCom.X, BaseUCom.CNOT, BaseUCom.CCX] at h ⊢; omega
+
 end FormalRV.QParamSpec.CorpusShor
