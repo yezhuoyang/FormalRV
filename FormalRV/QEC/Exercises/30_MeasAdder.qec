@@ -1,0 +1,995 @@
+# 30_MeasAdder — COMPILED TO SURFACE-CODE LATTICE SURGERY (d = 27).
+# GENERATED from FormalRV/QParamSpec/QParam/30_MeasAdder.prog — do not edit; regenerate with
+# scripts/EmitQecExercises.lean.  Parameter point: [(n, 3)].
+#
+# THE CHAIN.  .prog --parse--> Circ --toPPMSymN--> PPMSymN --eventsIn--> PPM (378 stmts)
+#   --Gidney21.compileToQEC--> 246 verified merges, one per logical measurement.
+#
+# WHAT IS PROVEN.  `compileToQEC`'s `hcorrect` field is `ScheduleFullyCorrect`: every merge
+# has correct syndrome extraction AND measures its target logical.  It is discharged for
+# EVERY input by `fullSchedule_fully_correct`, so it is a TOTAL proof — and a total proof is
+# worth exactly its COVERAGE, which is why the next line is here and not omitted.
+#
+# ⚠ COVERAGE.  246 logical measurements; the compiler gives one verified merge each.
+#   OF THOSE, 207 are written below as `.qec` statements and 39 are MIXED-AXIS and
+#   appear ONLY as comments — the `.qec` `merge` production is single-axis (`commonAxis`),
+#   while `Gidney21.mixedMerge` routes a mixed product as ONE gadget over a twisted
+#   composite code.  The gap is in this SURFACE SYNTAX, not in the compiler.
+#   T/CCZ magic injections in this program: 21.
+#   ⚠⚠ NON-ZERO — `stmtMeasurements` yields [] for `useT`/`useCCZ`, so these
+#   21 injections get NO merge and are NOT in the
+#   schedule below.  This file therefore covers the measurements and not the magic.
+#
+# ⚠ The `anc:` column is a STATED CONVENTION — (k-1)*(d+2) per k-patch seam, generalising
+#   07_merge_two_blocks.qec's 5 at d=3.  It is not a derived count; do not quote it.
+
+codes:
+  Q : 119 x rotatedSurface[[729,1,27]]
+
+program[q: 119, c: 5660928, anc: 2349]:
+  alloc anc[0,29)
+  mergedSurface[[1458,1,27]] T0 = merge Z[Q[2][0]] Z[Q[17][0]] with anc[0,29)
+  extract T0[0][0] rounds=27 -> c[0,39312)
+  Z[Q[2][0]] Z[Q[17][0]] = split T0
+  decode rounds=27 c[0,39312)
+
+  extract Q[17][0] rounds=27 -> c[39312,58968)
+  decode rounds=27 c[39312,58968)
+
+  # MIXED-AXIS, NOT EXPRESSIBLE IN THIS SURFACE: X[Q[2][0]] Z[Q[18][0]]
+  #   compiled by `mixedMerge` as ONE gadget over a twisted composite code;
+  #   the `.qec` `merge` production is single-axis (`commonAxis`).
+
+  extract Q[18][0] rounds=27 -> c[58968,78624)
+  decode rounds=27 c[58968,78624)
+
+  alloc anc[29,58)
+  mergedSurface[[1458,1,27]] T4 = merge Z[Q[2][0]] Z[Q[19][0]] with anc[29,58)
+  extract T4[0][0] rounds=27 -> c[78624,117936)
+  Z[Q[2][0]] Z[Q[19][0]] = split T4
+  decode rounds=27 c[78624,117936)
+
+  extract Q[19][0] rounds=27 -> c[117936,137592)
+  decode rounds=27 c[117936,137592)
+
+  alloc anc[58,87)
+  mergedSurface[[1458,1,27]] T6 = merge Z[Q[0][0]] Z[Q[20][0]] with anc[58,87)
+  extract T6[0][0] rounds=27 -> c[137592,176904)
+  Z[Q[0][0]] Z[Q[20][0]] = split T6
+  decode rounds=27 c[137592,176904)
+
+  extract Q[20][0] rounds=27 -> c[176904,196560)
+  decode rounds=27 c[176904,196560)
+
+  extract Q[20][0] rounds=27 -> c[196560,216216)
+  decode rounds=27 c[196560,216216)
+
+  alloc anc[87,116)
+  mergedSurface[[1458,1,27]] T9 = merge Z[Q[1][0]] Z[Q[21][0]] with anc[87,116)
+  extract T9[0][0] rounds=27 -> c[216216,255528)
+  Z[Q[1][0]] Z[Q[21][0]] = split T9
+  decode rounds=27 c[216216,255528)
+
+  extract Q[21][0] rounds=27 -> c[255528,275184)
+  decode rounds=27 c[255528,275184)
+
+  extract Q[21][0] rounds=27 -> c[275184,294840)
+  decode rounds=27 c[275184,294840)
+
+  alloc anc[116,145)
+  mergedSurface[[1458,1,27]] T12 = merge Z[Q[2][0]] Z[Q[22][0]] with anc[116,145)
+  extract T12[0][0] rounds=27 -> c[294840,334152)
+  Z[Q[2][0]] Z[Q[22][0]] = split T12
+  decode rounds=27 c[294840,334152)
+
+  extract Q[22][0] rounds=27 -> c[334152,353808)
+  decode rounds=27 c[334152,353808)
+
+  extract Q[22][0] rounds=27 -> c[353808,373464)
+  decode rounds=27 c[353808,373464)
+
+  alloc anc[145,203)
+  mergedSurface[[2187,1,27]] T15 = merge Z[Q[0][0]] Z[Q[1][0]] Z[Q[23][0]] with anc[145,203)
+  extract T15[0][0] rounds=27 -> c[373464,432432)
+  Z[Q[0][0]] Z[Q[1][0]] Z[Q[23][0]] = split T15
+  decode rounds=27 c[373464,432432)
+
+  extract Q[23][0] rounds=27 -> c[432432,452088)
+  decode rounds=27 c[432432,452088)
+
+  extract Q[23][0] rounds=27 -> c[452088,471744)
+  decode rounds=27 c[452088,471744)
+
+  alloc anc[203,261)
+  mergedSurface[[2187,1,27]] T18 = merge Z[Q[0][0]] Z[Q[2][0]] Z[Q[24][0]] with anc[203,261)
+  extract T18[0][0] rounds=27 -> c[471744,530712)
+  Z[Q[0][0]] Z[Q[2][0]] Z[Q[24][0]] = split T18
+  decode rounds=27 c[471744,530712)
+
+  extract Q[24][0] rounds=27 -> c[530712,550368)
+  decode rounds=27 c[530712,550368)
+
+  extract Q[24][0] rounds=27 -> c[550368,570024)
+  decode rounds=27 c[550368,570024)
+
+  alloc anc[261,319)
+  mergedSurface[[2187,1,27]] T21 = merge Z[Q[1][0]] Z[Q[2][0]] Z[Q[25][0]] with anc[261,319)
+  extract T21[0][0] rounds=27 -> c[570024,628992)
+  Z[Q[1][0]] Z[Q[2][0]] Z[Q[25][0]] = split T21
+  decode rounds=27 c[570024,628992)
+
+  extract Q[25][0] rounds=27 -> c[628992,648648)
+  decode rounds=27 c[628992,648648)
+
+  extract Q[25][0] rounds=27 -> c[648648,668304)
+  decode rounds=27 c[648648,668304)
+
+  alloc anc[319,406)
+  mergedSurface[[2916,1,27]] T24 = merge Z[Q[0][0]] Z[Q[1][0]] Z[Q[2][0]] Z[Q[26][0]] with anc[319,406)
+  extract T24[0][0] rounds=27 -> c[668304,746928)
+  Z[Q[0][0]] Z[Q[1][0]] Z[Q[2][0]] Z[Q[26][0]] = split T24
+  decode rounds=27 c[668304,746928)
+
+  extract Q[26][0] rounds=27 -> c[746928,766584)
+  decode rounds=27 c[746928,766584)
+
+  extract Q[26][0] rounds=27 -> c[766584,786240)
+  decode rounds=27 c[766584,786240)
+
+  alloc anc[406,435)
+  mergedSurface[[1458,1,27]] T27 = merge Z[Q[2][0]] Z[Q[27][0]] with anc[406,435)
+  extract T27[0][0] rounds=27 -> c[786240,825552)
+  Z[Q[2][0]] Z[Q[27][0]] = split T27
+  decode rounds=27 c[786240,825552)
+
+  extract Q[27][0] rounds=27 -> c[825552,845208)
+  decode rounds=27 c[825552,845208)
+
+  # MIXED-AXIS, NOT EXPRESSIBLE IN THIS SURFACE: X[Q[2][0]] Z[Q[28][0]]
+  #   compiled by `mixedMerge` as ONE gadget over a twisted composite code;
+  #   the `.qec` `merge` production is single-axis (`commonAxis`).
+
+  extract Q[28][0] rounds=27 -> c[845208,864864)
+  decode rounds=27 c[845208,864864)
+
+  alloc anc[435,464)
+  mergedSurface[[1458,1,27]] T31 = merge Z[Q[2][0]] Z[Q[29][0]] with anc[435,464)
+  extract T31[0][0] rounds=27 -> c[864864,904176)
+  Z[Q[2][0]] Z[Q[29][0]] = split T31
+  decode rounds=27 c[864864,904176)
+
+  extract Q[29][0] rounds=27 -> c[904176,923832)
+  decode rounds=27 c[904176,923832)
+
+  # MIXED-AXIS, NOT EXPRESSIBLE IN THIS SURFACE: Z[Q[2][0]] X[Q[3][0]] Z[Q[30][0]]
+  #   compiled by `mixedMerge` as ONE gadget over a twisted composite code;
+  #   the `.qec` `merge` production is single-axis (`commonAxis`).
+
+  extract Q[30][0] rounds=27 -> c[923832,943488)
+  decode rounds=27 c[923832,943488)
+
+  alloc anc[464,493)
+  mergedSurface[[1458,1,27]] T35 = merge Z[Q[2][0]] Z[Q[31][0]] with anc[464,493)
+  extract T35[0][0] rounds=27 -> c[943488,982800)
+  Z[Q[2][0]] Z[Q[31][0]] = split T35
+  decode rounds=27 c[943488,982800)
+
+  extract Q[31][0] rounds=27 -> c[982800,1002456)
+  decode rounds=27 c[982800,1002456)
+
+  # MIXED-AXIS, NOT EXPRESSIBLE IN THIS SURFACE: X[Q[3][0]] Z[Q[32][0]]
+  #   compiled by `mixedMerge` as ONE gadget over a twisted composite code;
+  #   the `.qec` `merge` production is single-axis (`commonAxis`).
+
+  extract Q[32][0] rounds=27 -> c[1002456,1022112)
+  decode rounds=27 c[1002456,1022112)
+
+  # MIXED-AXIS, NOT EXPRESSIBLE IN THIS SURFACE: Z[Q[2][0]] X[Q[4][0]] Z[Q[33][0]]
+  #   compiled by `mixedMerge` as ONE gadget over a twisted composite code;
+  #   the `.qec` `merge` production is single-axis (`commonAxis`).
+
+  extract Q[33][0] rounds=27 -> c[1022112,1041768)
+  decode rounds=27 c[1022112,1041768)
+
+  alloc anc[493,522)
+  mergedSurface[[1458,1,27]] T41 = merge Z[Q[2][0]] Z[Q[34][0]] with anc[493,522)
+  extract T41[0][0] rounds=27 -> c[1041768,1081080)
+  Z[Q[2][0]] Z[Q[34][0]] = split T41
+  decode rounds=27 c[1041768,1081080)
+
+  extract Q[34][0] rounds=27 -> c[1081080,1100736)
+  decode rounds=27 c[1081080,1100736)
+
+  # MIXED-AXIS, NOT EXPRESSIBLE IN THIS SURFACE: X[Q[4][0]] Z[Q[35][0]]
+  #   compiled by `mixedMerge` as ONE gadget over a twisted composite code;
+  #   the `.qec` `merge` production is single-axis (`commonAxis`).
+
+  extract Q[35][0] rounds=27 -> c[1100736,1120392)
+  decode rounds=27 c[1100736,1120392)
+
+  alloc anc[522,551)
+  mergedSurface[[1458,1,27]] T45 = merge Z[Q[5][0]] Z[Q[36][0]] with anc[522,551)
+  extract T45[0][0] rounds=27 -> c[1120392,1159704)
+  Z[Q[5][0]] Z[Q[36][0]] = split T45
+  decode rounds=27 c[1120392,1159704)
+
+  extract Q[36][0] rounds=27 -> c[1159704,1179360)
+  decode rounds=27 c[1159704,1179360)
+
+  # MIXED-AXIS, NOT EXPRESSIBLE IN THIS SURFACE: X[Q[5][0]] Z[Q[37][0]]
+  #   compiled by `mixedMerge` as ONE gadget over a twisted composite code;
+  #   the `.qec` `merge` production is single-axis (`commonAxis`).
+
+  extract Q[37][0] rounds=27 -> c[1179360,1199016)
+  decode rounds=27 c[1179360,1199016)
+
+  alloc anc[551,580)
+  mergedSurface[[1458,1,27]] T49 = merge Z[Q[5][0]] Z[Q[38][0]] with anc[551,580)
+  extract T49[0][0] rounds=27 -> c[1199016,1238328)
+  Z[Q[5][0]] Z[Q[38][0]] = split T49
+  decode rounds=27 c[1199016,1238328)
+
+  extract Q[38][0] rounds=27 -> c[1238328,1257984)
+  decode rounds=27 c[1238328,1257984)
+
+  alloc anc[580,609)
+  mergedSurface[[1458,1,27]] T51 = merge Z[Q[3][0]] Z[Q[39][0]] with anc[580,609)
+  extract T51[0][0] rounds=27 -> c[1257984,1297296)
+  Z[Q[3][0]] Z[Q[39][0]] = split T51
+  decode rounds=27 c[1257984,1297296)
+
+  extract Q[39][0] rounds=27 -> c[1297296,1316952)
+  decode rounds=27 c[1297296,1316952)
+
+  extract Q[39][0] rounds=27 -> c[1316952,1336608)
+  decode rounds=27 c[1316952,1336608)
+
+  alloc anc[609,638)
+  mergedSurface[[1458,1,27]] T54 = merge Z[Q[4][0]] Z[Q[40][0]] with anc[609,638)
+  extract T54[0][0] rounds=27 -> c[1336608,1375920)
+  Z[Q[4][0]] Z[Q[40][0]] = split T54
+  decode rounds=27 c[1336608,1375920)
+
+  extract Q[40][0] rounds=27 -> c[1375920,1395576)
+  decode rounds=27 c[1375920,1395576)
+
+  extract Q[40][0] rounds=27 -> c[1395576,1415232)
+  decode rounds=27 c[1395576,1415232)
+
+  alloc anc[638,667)
+  mergedSurface[[1458,1,27]] T57 = merge Z[Q[5][0]] Z[Q[41][0]] with anc[638,667)
+  extract T57[0][0] rounds=27 -> c[1415232,1454544)
+  Z[Q[5][0]] Z[Q[41][0]] = split T57
+  decode rounds=27 c[1415232,1454544)
+
+  extract Q[41][0] rounds=27 -> c[1454544,1474200)
+  decode rounds=27 c[1454544,1474200)
+
+  extract Q[41][0] rounds=27 -> c[1474200,1493856)
+  decode rounds=27 c[1474200,1493856)
+
+  alloc anc[667,725)
+  mergedSurface[[2187,1,27]] T60 = merge Z[Q[3][0]] Z[Q[4][0]] Z[Q[42][0]] with anc[667,725)
+  extract T60[0][0] rounds=27 -> c[1493856,1552824)
+  Z[Q[3][0]] Z[Q[4][0]] Z[Q[42][0]] = split T60
+  decode rounds=27 c[1493856,1552824)
+
+  extract Q[42][0] rounds=27 -> c[1552824,1572480)
+  decode rounds=27 c[1552824,1572480)
+
+  extract Q[42][0] rounds=27 -> c[1572480,1592136)
+  decode rounds=27 c[1572480,1592136)
+
+  alloc anc[725,783)
+  mergedSurface[[2187,1,27]] T63 = merge Z[Q[3][0]] Z[Q[5][0]] Z[Q[43][0]] with anc[725,783)
+  extract T63[0][0] rounds=27 -> c[1592136,1651104)
+  Z[Q[3][0]] Z[Q[5][0]] Z[Q[43][0]] = split T63
+  decode rounds=27 c[1592136,1651104)
+
+  extract Q[43][0] rounds=27 -> c[1651104,1670760)
+  decode rounds=27 c[1651104,1670760)
+
+  extract Q[43][0] rounds=27 -> c[1670760,1690416)
+  decode rounds=27 c[1670760,1690416)
+
+  alloc anc[783,841)
+  mergedSurface[[2187,1,27]] T66 = merge Z[Q[4][0]] Z[Q[5][0]] Z[Q[44][0]] with anc[783,841)
+  extract T66[0][0] rounds=27 -> c[1690416,1749384)
+  Z[Q[4][0]] Z[Q[5][0]] Z[Q[44][0]] = split T66
+  decode rounds=27 c[1690416,1749384)
+
+  extract Q[44][0] rounds=27 -> c[1749384,1769040)
+  decode rounds=27 c[1749384,1769040)
+
+  extract Q[44][0] rounds=27 -> c[1769040,1788696)
+  decode rounds=27 c[1769040,1788696)
+
+  alloc anc[841,928)
+  mergedSurface[[2916,1,27]] T69 = merge Z[Q[3][0]] Z[Q[4][0]] Z[Q[5][0]] Z[Q[45][0]] with anc[841,928)
+  extract T69[0][0] rounds=27 -> c[1788696,1867320)
+  Z[Q[3][0]] Z[Q[4][0]] Z[Q[5][0]] Z[Q[45][0]] = split T69
+  decode rounds=27 c[1788696,1867320)
+
+  extract Q[45][0] rounds=27 -> c[1867320,1886976)
+  decode rounds=27 c[1867320,1886976)
+
+  extract Q[45][0] rounds=27 -> c[1886976,1906632)
+  decode rounds=27 c[1886976,1906632)
+
+  alloc anc[928,957)
+  mergedSurface[[1458,1,27]] T72 = merge Z[Q[5][0]] Z[Q[46][0]] with anc[928,957)
+  extract T72[0][0] rounds=27 -> c[1906632,1945944)
+  Z[Q[5][0]] Z[Q[46][0]] = split T72
+  decode rounds=27 c[1906632,1945944)
+
+  extract Q[46][0] rounds=27 -> c[1945944,1965600)
+  decode rounds=27 c[1945944,1965600)
+
+  # MIXED-AXIS, NOT EXPRESSIBLE IN THIS SURFACE: X[Q[5][0]] Z[Q[47][0]]
+  #   compiled by `mixedMerge` as ONE gadget over a twisted composite code;
+  #   the `.qec` `merge` production is single-axis (`commonAxis`).
+
+  extract Q[47][0] rounds=27 -> c[1965600,1985256)
+  decode rounds=27 c[1965600,1985256)
+
+  alloc anc[957,986)
+  mergedSurface[[1458,1,27]] T76 = merge Z[Q[5][0]] Z[Q[48][0]] with anc[957,986)
+  extract T76[0][0] rounds=27 -> c[1985256,2024568)
+  Z[Q[5][0]] Z[Q[48][0]] = split T76
+  decode rounds=27 c[1985256,2024568)
+
+  extract Q[48][0] rounds=27 -> c[2024568,2044224)
+  decode rounds=27 c[2024568,2044224)
+
+  # MIXED-AXIS, NOT EXPRESSIBLE IN THIS SURFACE: Z[Q[2][0]] X[Q[5][0]] Z[Q[49][0]]
+  #   compiled by `mixedMerge` as ONE gadget over a twisted composite code;
+  #   the `.qec` `merge` production is single-axis (`commonAxis`).
+
+  extract Q[49][0] rounds=27 -> c[2044224,2063880)
+  decode rounds=27 c[2044224,2063880)
+
+  alloc anc[986,1015)
+  mergedSurface[[1458,1,27]] T80 = merge Z[Q[2][0]] Z[Q[50][0]] with anc[986,1015)
+  extract T80[0][0] rounds=27 -> c[2063880,2103192)
+  Z[Q[2][0]] Z[Q[50][0]] = split T80
+  decode rounds=27 c[2063880,2103192)
+
+  extract Q[50][0] rounds=27 -> c[2103192,2122848)
+  decode rounds=27 c[2103192,2122848)
+
+  # MIXED-AXIS, NOT EXPRESSIBLE IN THIS SURFACE: X[Q[5][0]] Z[Q[51][0]]
+  #   compiled by `mixedMerge` as ONE gadget over a twisted composite code;
+  #   the `.qec` `merge` production is single-axis (`commonAxis`).
+
+  extract Q[51][0] rounds=27 -> c[2122848,2142504)
+  decode rounds=27 c[2122848,2142504)
+
+  # MIXED-AXIS, NOT EXPRESSIBLE IN THIS SURFACE: Z[Q[5][0]] X[Q[6][0]] Z[Q[52][0]]
+  #   compiled by `mixedMerge` as ONE gadget over a twisted composite code;
+  #   the `.qec` `merge` production is single-axis (`commonAxis`).
+
+  extract Q[52][0] rounds=27 -> c[2142504,2162160)
+  decode rounds=27 c[2142504,2162160)
+
+  alloc anc[1015,1044)
+  mergedSurface[[1458,1,27]] T86 = merge Z[Q[5][0]] Z[Q[53][0]] with anc[1015,1044)
+  extract T86[0][0] rounds=27 -> c[2162160,2201472)
+  Z[Q[5][0]] Z[Q[53][0]] = split T86
+  decode rounds=27 c[2162160,2201472)
+
+  extract Q[53][0] rounds=27 -> c[2201472,2221128)
+  decode rounds=27 c[2201472,2221128)
+
+  # MIXED-AXIS, NOT EXPRESSIBLE IN THIS SURFACE: X[Q[6][0]] Z[Q[54][0]]
+  #   compiled by `mixedMerge` as ONE gadget over a twisted composite code;
+  #   the `.qec` `merge` production is single-axis (`commonAxis`).
+
+  extract Q[54][0] rounds=27 -> c[2221128,2240784)
+  decode rounds=27 c[2221128,2240784)
+
+  # MIXED-AXIS, NOT EXPRESSIBLE IN THIS SURFACE: Z[Q[5][0]] X[Q[7][0]] Z[Q[55][0]]
+  #   compiled by `mixedMerge` as ONE gadget over a twisted composite code;
+  #   the `.qec` `merge` production is single-axis (`commonAxis`).
+
+  extract Q[55][0] rounds=27 -> c[2240784,2260440)
+  decode rounds=27 c[2240784,2260440)
+
+  alloc anc[1044,1073)
+  mergedSurface[[1458,1,27]] T92 = merge Z[Q[5][0]] Z[Q[56][0]] with anc[1044,1073)
+  extract T92[0][0] rounds=27 -> c[2260440,2299752)
+  Z[Q[5][0]] Z[Q[56][0]] = split T92
+  decode rounds=27 c[2260440,2299752)
+
+  extract Q[56][0] rounds=27 -> c[2299752,2319408)
+  decode rounds=27 c[2299752,2319408)
+
+  # MIXED-AXIS, NOT EXPRESSIBLE IN THIS SURFACE: X[Q[7][0]] Z[Q[57][0]]
+  #   compiled by `mixedMerge` as ONE gadget over a twisted composite code;
+  #   the `.qec` `merge` production is single-axis (`commonAxis`).
+
+  extract Q[57][0] rounds=27 -> c[2319408,2339064)
+  decode rounds=27 c[2319408,2339064)
+
+  alloc anc[1073,1102)
+  mergedSurface[[1458,1,27]] T96 = merge Z[Q[8][0]] Z[Q[58][0]] with anc[1073,1102)
+  extract T96[0][0] rounds=27 -> c[2339064,2378376)
+  Z[Q[8][0]] Z[Q[58][0]] = split T96
+  decode rounds=27 c[2339064,2378376)
+
+  extract Q[58][0] rounds=27 -> c[2378376,2398032)
+  decode rounds=27 c[2378376,2398032)
+
+  # MIXED-AXIS, NOT EXPRESSIBLE IN THIS SURFACE: X[Q[8][0]] Z[Q[59][0]]
+  #   compiled by `mixedMerge` as ONE gadget over a twisted composite code;
+  #   the `.qec` `merge` production is single-axis (`commonAxis`).
+
+  extract Q[59][0] rounds=27 -> c[2398032,2417688)
+  decode rounds=27 c[2398032,2417688)
+
+  alloc anc[1102,1131)
+  mergedSurface[[1458,1,27]] T100 = merge Z[Q[8][0]] Z[Q[60][0]] with anc[1102,1131)
+  extract T100[0][0] rounds=27 -> c[2417688,2457000)
+  Z[Q[8][0]] Z[Q[60][0]] = split T100
+  decode rounds=27 c[2417688,2457000)
+
+  extract Q[60][0] rounds=27 -> c[2457000,2476656)
+  decode rounds=27 c[2457000,2476656)
+
+  alloc anc[1131,1160)
+  mergedSurface[[1458,1,27]] T102 = merge Z[Q[6][0]] Z[Q[61][0]] with anc[1131,1160)
+  extract T102[0][0] rounds=27 -> c[2476656,2515968)
+  Z[Q[6][0]] Z[Q[61][0]] = split T102
+  decode rounds=27 c[2476656,2515968)
+
+  extract Q[61][0] rounds=27 -> c[2515968,2535624)
+  decode rounds=27 c[2515968,2535624)
+
+  extract Q[61][0] rounds=27 -> c[2535624,2555280)
+  decode rounds=27 c[2535624,2555280)
+
+  alloc anc[1160,1189)
+  mergedSurface[[1458,1,27]] T105 = merge Z[Q[7][0]] Z[Q[62][0]] with anc[1160,1189)
+  extract T105[0][0] rounds=27 -> c[2555280,2594592)
+  Z[Q[7][0]] Z[Q[62][0]] = split T105
+  decode rounds=27 c[2555280,2594592)
+
+  extract Q[62][0] rounds=27 -> c[2594592,2614248)
+  decode rounds=27 c[2594592,2614248)
+
+  extract Q[62][0] rounds=27 -> c[2614248,2633904)
+  decode rounds=27 c[2614248,2633904)
+
+  alloc anc[1189,1218)
+  mergedSurface[[1458,1,27]] T108 = merge Z[Q[8][0]] Z[Q[63][0]] with anc[1189,1218)
+  extract T108[0][0] rounds=27 -> c[2633904,2673216)
+  Z[Q[8][0]] Z[Q[63][0]] = split T108
+  decode rounds=27 c[2633904,2673216)
+
+  extract Q[63][0] rounds=27 -> c[2673216,2692872)
+  decode rounds=27 c[2673216,2692872)
+
+  extract Q[63][0] rounds=27 -> c[2692872,2712528)
+  decode rounds=27 c[2692872,2712528)
+
+  alloc anc[1218,1276)
+  mergedSurface[[2187,1,27]] T111 = merge Z[Q[6][0]] Z[Q[7][0]] Z[Q[64][0]] with anc[1218,1276)
+  extract T111[0][0] rounds=27 -> c[2712528,2771496)
+  Z[Q[6][0]] Z[Q[7][0]] Z[Q[64][0]] = split T111
+  decode rounds=27 c[2712528,2771496)
+
+  extract Q[64][0] rounds=27 -> c[2771496,2791152)
+  decode rounds=27 c[2771496,2791152)
+
+  extract Q[64][0] rounds=27 -> c[2791152,2810808)
+  decode rounds=27 c[2791152,2810808)
+
+  alloc anc[1276,1334)
+  mergedSurface[[2187,1,27]] T114 = merge Z[Q[6][0]] Z[Q[8][0]] Z[Q[65][0]] with anc[1276,1334)
+  extract T114[0][0] rounds=27 -> c[2810808,2869776)
+  Z[Q[6][0]] Z[Q[8][0]] Z[Q[65][0]] = split T114
+  decode rounds=27 c[2810808,2869776)
+
+  extract Q[65][0] rounds=27 -> c[2869776,2889432)
+  decode rounds=27 c[2869776,2889432)
+
+  extract Q[65][0] rounds=27 -> c[2889432,2909088)
+  decode rounds=27 c[2889432,2909088)
+
+  alloc anc[1334,1392)
+  mergedSurface[[2187,1,27]] T117 = merge Z[Q[7][0]] Z[Q[8][0]] Z[Q[66][0]] with anc[1334,1392)
+  extract T117[0][0] rounds=27 -> c[2909088,2968056)
+  Z[Q[7][0]] Z[Q[8][0]] Z[Q[66][0]] = split T117
+  decode rounds=27 c[2909088,2968056)
+
+  extract Q[66][0] rounds=27 -> c[2968056,2987712)
+  decode rounds=27 c[2968056,2987712)
+
+  extract Q[66][0] rounds=27 -> c[2987712,3007368)
+  decode rounds=27 c[2987712,3007368)
+
+  alloc anc[1392,1479)
+  mergedSurface[[2916,1,27]] T120 = merge Z[Q[6][0]] Z[Q[7][0]] Z[Q[8][0]] Z[Q[67][0]] with anc[1392,1479)
+  extract T120[0][0] rounds=27 -> c[3007368,3085992)
+  Z[Q[6][0]] Z[Q[7][0]] Z[Q[8][0]] Z[Q[67][0]] = split T120
+  decode rounds=27 c[3007368,3085992)
+
+  extract Q[67][0] rounds=27 -> c[3085992,3105648)
+  decode rounds=27 c[3085992,3105648)
+
+  extract Q[67][0] rounds=27 -> c[3105648,3125304)
+  decode rounds=27 c[3105648,3125304)
+
+  alloc anc[1479,1508)
+  mergedSurface[[1458,1,27]] T123 = merge Z[Q[8][0]] Z[Q[68][0]] with anc[1479,1508)
+  extract T123[0][0] rounds=27 -> c[3125304,3164616)
+  Z[Q[8][0]] Z[Q[68][0]] = split T123
+  decode rounds=27 c[3125304,3164616)
+
+  extract Q[68][0] rounds=27 -> c[3164616,3184272)
+  decode rounds=27 c[3164616,3184272)
+
+  # MIXED-AXIS, NOT EXPRESSIBLE IN THIS SURFACE: X[Q[8][0]] Z[Q[69][0]]
+  #   compiled by `mixedMerge` as ONE gadget over a twisted composite code;
+  #   the `.qec` `merge` production is single-axis (`commonAxis`).
+
+  extract Q[69][0] rounds=27 -> c[3184272,3203928)
+  decode rounds=27 c[3184272,3203928)
+
+  alloc anc[1508,1537)
+  mergedSurface[[1458,1,27]] T127 = merge Z[Q[8][0]] Z[Q[70][0]] with anc[1508,1537)
+  extract T127[0][0] rounds=27 -> c[3203928,3243240)
+  Z[Q[8][0]] Z[Q[70][0]] = split T127
+  decode rounds=27 c[3203928,3243240)
+
+  extract Q[70][0] rounds=27 -> c[3243240,3262896)
+  decode rounds=27 c[3243240,3262896)
+
+  # MIXED-AXIS, NOT EXPRESSIBLE IN THIS SURFACE: Z[Q[5][0]] X[Q[8][0]] Z[Q[71][0]]
+  #   compiled by `mixedMerge` as ONE gadget over a twisted composite code;
+  #   the `.qec` `merge` production is single-axis (`commonAxis`).
+
+  extract Q[71][0] rounds=27 -> c[3262896,3282552)
+  decode rounds=27 c[3262896,3282552)
+
+  alloc anc[1537,1566)
+  mergedSurface[[1458,1,27]] T131 = merge Z[Q[5][0]] Z[Q[72][0]] with anc[1537,1566)
+  extract T131[0][0] rounds=27 -> c[3282552,3321864)
+  Z[Q[5][0]] Z[Q[72][0]] = split T131
+  decode rounds=27 c[3282552,3321864)
+
+  extract Q[72][0] rounds=27 -> c[3321864,3341520)
+  decode rounds=27 c[3321864,3341520)
+
+  # MIXED-AXIS, NOT EXPRESSIBLE IN THIS SURFACE: X[Q[8][0]] Z[Q[73][0]]
+  #   compiled by `mixedMerge` as ONE gadget over a twisted composite code;
+  #   the `.qec` `merge` production is single-axis (`commonAxis`).
+
+  extract Q[73][0] rounds=27 -> c[3341520,3361176)
+  decode rounds=27 c[3341520,3361176)
+
+  # MIXED-AXIS, NOT EXPRESSIBLE IN THIS SURFACE: Z[Q[0][0]] X[Q[1][0]] Z[Q[74][0]]
+  #   compiled by `mixedMerge` as ONE gadget over a twisted composite code;
+  #   the `.qec` `merge` production is single-axis (`commonAxis`).
+
+  extract Q[74][0] rounds=27 -> c[3361176,3380832)
+  decode rounds=27 c[3361176,3380832)
+
+  alloc anc[1566,1595)
+  mergedSurface[[1458,1,27]] T137 = merge Z[Q[0][0]] Z[Q[75][0]] with anc[1566,1595)
+  extract T137[0][0] rounds=27 -> c[3380832,3420144)
+  Z[Q[0][0]] Z[Q[75][0]] = split T137
+  decode rounds=27 c[3380832,3420144)
+
+  extract Q[75][0] rounds=27 -> c[3420144,3439800)
+  decode rounds=27 c[3420144,3439800)
+
+  # MIXED-AXIS, NOT EXPRESSIBLE IN THIS SURFACE: X[Q[1][0]] Z[Q[76][0]]
+  #   compiled by `mixedMerge` as ONE gadget over a twisted composite code;
+  #   the `.qec` `merge` production is single-axis (`commonAxis`).
+
+  extract Q[76][0] rounds=27 -> c[3439800,3459456)
+  decode rounds=27 c[3439800,3459456)
+
+  # MIXED-AXIS, NOT EXPRESSIBLE IN THIS SURFACE: Z[Q[3][0]] X[Q[4][0]] Z[Q[77][0]]
+  #   compiled by `mixedMerge` as ONE gadget over a twisted composite code;
+  #   the `.qec` `merge` production is single-axis (`commonAxis`).
+
+  extract Q[77][0] rounds=27 -> c[3459456,3479112)
+  decode rounds=27 c[3459456,3479112)
+
+  alloc anc[1595,1624)
+  mergedSurface[[1458,1,27]] T143 = merge Z[Q[3][0]] Z[Q[78][0]] with anc[1595,1624)
+  extract T143[0][0] rounds=27 -> c[3479112,3518424)
+  Z[Q[3][0]] Z[Q[78][0]] = split T143
+  decode rounds=27 c[3479112,3518424)
+
+  extract Q[78][0] rounds=27 -> c[3518424,3538080)
+  decode rounds=27 c[3518424,3538080)
+
+  # MIXED-AXIS, NOT EXPRESSIBLE IN THIS SURFACE: X[Q[4][0]] Z[Q[79][0]]
+  #   compiled by `mixedMerge` as ONE gadget over a twisted composite code;
+  #   the `.qec` `merge` production is single-axis (`commonAxis`).
+
+  extract Q[79][0] rounds=27 -> c[3538080,3557736)
+  decode rounds=27 c[3538080,3557736)
+
+  # MIXED-AXIS, NOT EXPRESSIBLE IN THIS SURFACE: Z[Q[6][0]] X[Q[7][0]] Z[Q[80][0]]
+  #   compiled by `mixedMerge` as ONE gadget over a twisted composite code;
+  #   the `.qec` `merge` production is single-axis (`commonAxis`).
+
+  extract Q[80][0] rounds=27 -> c[3557736,3577392)
+  decode rounds=27 c[3557736,3577392)
+
+  alloc anc[1624,1653)
+  mergedSurface[[1458,1,27]] T149 = merge Z[Q[6][0]] Z[Q[81][0]] with anc[1624,1653)
+  extract T149[0][0] rounds=27 -> c[3577392,3616704)
+  Z[Q[6][0]] Z[Q[81][0]] = split T149
+  decode rounds=27 c[3577392,3616704)
+
+  extract Q[81][0] rounds=27 -> c[3616704,3636360)
+  decode rounds=27 c[3616704,3636360)
+
+  # MIXED-AXIS, NOT EXPRESSIBLE IN THIS SURFACE: X[Q[7][0]] Z[Q[82][0]]
+  #   compiled by `mixedMerge` as ONE gadget over a twisted composite code;
+  #   the `.qec` `merge` production is single-axis (`commonAxis`).
+
+  extract Q[82][0] rounds=27 -> c[3636360,3656016)
+  decode rounds=27 c[3636360,3656016)
+
+  # MIXED-AXIS, NOT EXPRESSIBLE IN THIS SURFACE: Z[Q[5][0]] X[Q[8][0]] Z[Q[83][0]]
+  #   compiled by `mixedMerge` as ONE gadget over a twisted composite code;
+  #   the `.qec` `merge` production is single-axis (`commonAxis`).
+
+  extract Q[83][0] rounds=27 -> c[3656016,3675672)
+  decode rounds=27 c[3656016,3675672)
+
+  alloc anc[1653,1682)
+  mergedSurface[[1458,1,27]] T155 = merge Z[Q[5][0]] Z[Q[84][0]] with anc[1653,1682)
+  extract T155[0][0] rounds=27 -> c[3675672,3714984)
+  Z[Q[5][0]] Z[Q[84][0]] = split T155
+  decode rounds=27 c[3675672,3714984)
+
+  extract Q[84][0] rounds=27 -> c[3714984,3734640)
+  decode rounds=27 c[3714984,3734640)
+
+  # MIXED-AXIS, NOT EXPRESSIBLE IN THIS SURFACE: X[Q[8][0]] Z[Q[85][0]]
+  #   compiled by `mixedMerge` as ONE gadget over a twisted composite code;
+  #   the `.qec` `merge` production is single-axis (`commonAxis`).
+
+  extract Q[85][0] rounds=27 -> c[3734640,3754296)
+  decode rounds=27 c[3734640,3754296)
+
+  alloc anc[1682,1711)
+  mergedSurface[[1458,1,27]] T159 = merge Z[Q[8][0]] Z[Q[86][0]] with anc[1682,1711)
+  extract T159[0][0] rounds=27 -> c[3754296,3793608)
+  Z[Q[8][0]] Z[Q[86][0]] = split T159
+  decode rounds=27 c[3754296,3793608)
+
+  extract Q[86][0] rounds=27 -> c[3793608,3813264)
+  decode rounds=27 c[3793608,3813264)
+
+  # MIXED-AXIS, NOT EXPRESSIBLE IN THIS SURFACE: X[Q[8][0]] Z[Q[87][0]]
+  #   compiled by `mixedMerge` as ONE gadget over a twisted composite code;
+  #   the `.qec` `merge` production is single-axis (`commonAxis`).
+
+  extract Q[87][0] rounds=27 -> c[3813264,3832920)
+  decode rounds=27 c[3813264,3832920)
+
+  alloc anc[1711,1740)
+  mergedSurface[[1458,1,27]] T163 = merge Z[Q[8][0]] Z[Q[88][0]] with anc[1711,1740)
+  extract T163[0][0] rounds=27 -> c[3832920,3872232)
+  Z[Q[8][0]] Z[Q[88][0]] = split T163
+  decode rounds=27 c[3832920,3872232)
+
+  extract Q[88][0] rounds=27 -> c[3872232,3891888)
+  decode rounds=27 c[3872232,3891888)
+
+  extract Q[8][0] rounds=27 -> c[3891888,3911544)
+  decode rounds=27 c[3891888,3911544)
+
+  alloc anc[1740,1769)
+  mergedSurface[[1458,1,27]] T166 = merge Z[Q[6][0]] Z[Q[89][0]] with anc[1740,1769)
+  extract T166[0][0] rounds=27 -> c[3911544,3950856)
+  Z[Q[6][0]] Z[Q[89][0]] = split T166
+  decode rounds=27 c[3911544,3950856)
+
+  extract Q[16][0] rounds=27 -> c[3950856,3970512)
+  decode rounds=27 c[3950856,3970512)
+
+  extract Q[89][0] rounds=27 -> c[3970512,3990168)
+  decode rounds=27 c[3970512,3990168)
+
+  extract Q[16][0] rounds=27 -> c[3990168,4009824)
+  decode rounds=27 c[3990168,4009824)
+
+  alloc anc[1769,1798)
+  mergedSurface[[1458,1,27]] T170 = merge Z[Q[7][0]] Z[Q[90][0]] with anc[1769,1798)
+  extract T170[0][0] rounds=27 -> c[4009824,4049136)
+  Z[Q[7][0]] Z[Q[90][0]] = split T170
+  decode rounds=27 c[4009824,4049136)
+
+  extract Q[16][0] rounds=27 -> c[4049136,4068792)
+  decode rounds=27 c[4049136,4068792)
+
+  extract Q[90][0] rounds=27 -> c[4068792,4088448)
+  decode rounds=27 c[4068792,4088448)
+
+  extract Q[16][0] rounds=27 -> c[4088448,4108104)
+  decode rounds=27 c[4088448,4108104)
+
+  alloc anc[1798,1856)
+  mergedSurface[[2187,1,27]] T174 = merge Z[Q[6][0]] Z[Q[7][0]] Z[Q[91][0]] with anc[1798,1856)
+  extract T174[0][0] rounds=27 -> c[4108104,4167072)
+  Z[Q[6][0]] Z[Q[7][0]] Z[Q[91][0]] = split T174
+  decode rounds=27 c[4108104,4167072)
+
+  extract Q[16][0] rounds=27 -> c[4167072,4186728)
+  decode rounds=27 c[4167072,4186728)
+
+  extract Q[91][0] rounds=27 -> c[4186728,4206384)
+  decode rounds=27 c[4186728,4206384)
+
+  extract Q[16][0] rounds=27 -> c[4206384,4226040)
+  decode rounds=27 c[4206384,4226040)
+
+  # MIXED-AXIS, NOT EXPRESSIBLE IN THIS SURFACE: Z[Q[5][0]] X[Q[7][0]] Z[Q[92][0]]
+  #   compiled by `mixedMerge` as ONE gadget over a twisted composite code;
+  #   the `.qec` `merge` production is single-axis (`commonAxis`).
+
+  extract Q[92][0] rounds=27 -> c[4226040,4245696)
+  decode rounds=27 c[4226040,4245696)
+
+  alloc anc[1856,1885)
+  mergedSurface[[1458,1,27]] T180 = merge Z[Q[5][0]] Z[Q[93][0]] with anc[1856,1885)
+  extract T180[0][0] rounds=27 -> c[4245696,4285008)
+  Z[Q[5][0]] Z[Q[93][0]] = split T180
+  decode rounds=27 c[4245696,4285008)
+
+  extract Q[93][0] rounds=27 -> c[4285008,4304664)
+  decode rounds=27 c[4285008,4304664)
+
+  # MIXED-AXIS, NOT EXPRESSIBLE IN THIS SURFACE: X[Q[7][0]] Z[Q[94][0]]
+  #   compiled by `mixedMerge` as ONE gadget over a twisted composite code;
+  #   the `.qec` `merge` production is single-axis (`commonAxis`).
+
+  extract Q[94][0] rounds=27 -> c[4304664,4324320)
+  decode rounds=27 c[4304664,4324320)
+
+  # MIXED-AXIS, NOT EXPRESSIBLE IN THIS SURFACE: Z[Q[5][0]] X[Q[6][0]] Z[Q[95][0]]
+  #   compiled by `mixedMerge` as ONE gadget over a twisted composite code;
+  #   the `.qec` `merge` production is single-axis (`commonAxis`).
+
+  extract Q[95][0] rounds=27 -> c[4324320,4343976)
+  decode rounds=27 c[4324320,4343976)
+
+  alloc anc[1885,1914)
+  mergedSurface[[1458,1,27]] T186 = merge Z[Q[5][0]] Z[Q[96][0]] with anc[1885,1914)
+  extract T186[0][0] rounds=27 -> c[4343976,4383288)
+  Z[Q[5][0]] Z[Q[96][0]] = split T186
+  decode rounds=27 c[4343976,4383288)
+
+  extract Q[96][0] rounds=27 -> c[4383288,4402944)
+  decode rounds=27 c[4383288,4402944)
+
+  # MIXED-AXIS, NOT EXPRESSIBLE IN THIS SURFACE: X[Q[6][0]] Z[Q[97][0]]
+  #   compiled by `mixedMerge` as ONE gadget over a twisted composite code;
+  #   the `.qec` `merge` production is single-axis (`commonAxis`).
+
+  extract Q[97][0] rounds=27 -> c[4402944,4422600)
+  decode rounds=27 c[4402944,4422600)
+
+  # MIXED-AXIS, NOT EXPRESSIBLE IN THIS SURFACE: Z[Q[2][0]] X[Q[5][0]] Z[Q[98][0]]
+  #   compiled by `mixedMerge` as ONE gadget over a twisted composite code;
+  #   the `.qec` `merge` production is single-axis (`commonAxis`).
+
+  extract Q[98][0] rounds=27 -> c[4422600,4442256)
+  decode rounds=27 c[4422600,4442256)
+
+  alloc anc[1914,1943)
+  mergedSurface[[1458,1,27]] T192 = merge Z[Q[2][0]] Z[Q[99][0]] with anc[1914,1943)
+  extract T192[0][0] rounds=27 -> c[4442256,4481568)
+  Z[Q[2][0]] Z[Q[99][0]] = split T192
+  decode rounds=27 c[4442256,4481568)
+
+  extract Q[99][0] rounds=27 -> c[4481568,4501224)
+  decode rounds=27 c[4481568,4501224)
+
+  # MIXED-AXIS, NOT EXPRESSIBLE IN THIS SURFACE: X[Q[5][0]] Z[Q[100][0]]
+  #   compiled by `mixedMerge` as ONE gadget over a twisted composite code;
+  #   the `.qec` `merge` production is single-axis (`commonAxis`).
+
+  extract Q[100][0] rounds=27 -> c[4501224,4520880)
+  decode rounds=27 c[4501224,4520880)
+
+  alloc anc[1943,1972)
+  mergedSurface[[1458,1,27]] T196 = merge Z[Q[5][0]] Z[Q[101][0]] with anc[1943,1972)
+  extract T196[0][0] rounds=27 -> c[4520880,4560192)
+  Z[Q[5][0]] Z[Q[101][0]] = split T196
+  decode rounds=27 c[4520880,4560192)
+
+  extract Q[101][0] rounds=27 -> c[4560192,4579848)
+  decode rounds=27 c[4560192,4579848)
+
+  # MIXED-AXIS, NOT EXPRESSIBLE IN THIS SURFACE: X[Q[5][0]] Z[Q[102][0]]
+  #   compiled by `mixedMerge` as ONE gadget over a twisted composite code;
+  #   the `.qec` `merge` production is single-axis (`commonAxis`).
+
+  extract Q[102][0] rounds=27 -> c[4579848,4599504)
+  decode rounds=27 c[4579848,4599504)
+
+  alloc anc[1972,2001)
+  mergedSurface[[1458,1,27]] T200 = merge Z[Q[5][0]] Z[Q[103][0]] with anc[1972,2001)
+  extract T200[0][0] rounds=27 -> c[4599504,4638816)
+  Z[Q[5][0]] Z[Q[103][0]] = split T200
+  decode rounds=27 c[4599504,4638816)
+
+  extract Q[103][0] rounds=27 -> c[4638816,4658472)
+  decode rounds=27 c[4638816,4658472)
+
+  extract Q[5][0] rounds=27 -> c[4658472,4678128)
+  decode rounds=27 c[4658472,4678128)
+
+  alloc anc[2001,2030)
+  mergedSurface[[1458,1,27]] T203 = merge Z[Q[3][0]] Z[Q[104][0]] with anc[2001,2030)
+  extract T203[0][0] rounds=27 -> c[4678128,4717440)
+  Z[Q[3][0]] Z[Q[104][0]] = split T203
+  decode rounds=27 c[4678128,4717440)
+
+  extract Q[16][0] rounds=27 -> c[4717440,4737096)
+  decode rounds=27 c[4717440,4737096)
+
+  extract Q[104][0] rounds=27 -> c[4737096,4756752)
+  decode rounds=27 c[4737096,4756752)
+
+  extract Q[16][0] rounds=27 -> c[4756752,4776408)
+  decode rounds=27 c[4756752,4776408)
+
+  alloc anc[2030,2059)
+  mergedSurface[[1458,1,27]] T207 = merge Z[Q[4][0]] Z[Q[105][0]] with anc[2030,2059)
+  extract T207[0][0] rounds=27 -> c[4776408,4815720)
+  Z[Q[4][0]] Z[Q[105][0]] = split T207
+  decode rounds=27 c[4776408,4815720)
+
+  extract Q[16][0] rounds=27 -> c[4815720,4835376)
+  decode rounds=27 c[4815720,4835376)
+
+  extract Q[105][0] rounds=27 -> c[4835376,4855032)
+  decode rounds=27 c[4835376,4855032)
+
+  extract Q[16][0] rounds=27 -> c[4855032,4874688)
+  decode rounds=27 c[4855032,4874688)
+
+  alloc anc[2059,2117)
+  mergedSurface[[2187,1,27]] T211 = merge Z[Q[3][0]] Z[Q[4][0]] Z[Q[106][0]] with anc[2059,2117)
+  extract T211[0][0] rounds=27 -> c[4874688,4933656)
+  Z[Q[3][0]] Z[Q[4][0]] Z[Q[106][0]] = split T211
+  decode rounds=27 c[4874688,4933656)
+
+  extract Q[16][0] rounds=27 -> c[4933656,4953312)
+  decode rounds=27 c[4933656,4953312)
+
+  extract Q[106][0] rounds=27 -> c[4953312,4972968)
+  decode rounds=27 c[4953312,4972968)
+
+  extract Q[16][0] rounds=27 -> c[4972968,4992624)
+  decode rounds=27 c[4972968,4992624)
+
+  # MIXED-AXIS, NOT EXPRESSIBLE IN THIS SURFACE: Z[Q[2][0]] X[Q[4][0]] Z[Q[107][0]]
+  #   compiled by `mixedMerge` as ONE gadget over a twisted composite code;
+  #   the `.qec` `merge` production is single-axis (`commonAxis`).
+
+  extract Q[107][0] rounds=27 -> c[4992624,5012280)
+  decode rounds=27 c[4992624,5012280)
+
+  alloc anc[2117,2146)
+  mergedSurface[[1458,1,27]] T217 = merge Z[Q[2][0]] Z[Q[108][0]] with anc[2117,2146)
+  extract T217[0][0] rounds=27 -> c[5012280,5051592)
+  Z[Q[2][0]] Z[Q[108][0]] = split T217
+  decode rounds=27 c[5012280,5051592)
+
+  extract Q[108][0] rounds=27 -> c[5051592,5071248)
+  decode rounds=27 c[5051592,5071248)
+
+  # MIXED-AXIS, NOT EXPRESSIBLE IN THIS SURFACE: X[Q[4][0]] Z[Q[109][0]]
+  #   compiled by `mixedMerge` as ONE gadget over a twisted composite code;
+  #   the `.qec` `merge` production is single-axis (`commonAxis`).
+
+  extract Q[109][0] rounds=27 -> c[5071248,5090904)
+  decode rounds=27 c[5071248,5090904)
+
+  # MIXED-AXIS, NOT EXPRESSIBLE IN THIS SURFACE: Z[Q[2][0]] X[Q[3][0]] Z[Q[110][0]]
+  #   compiled by `mixedMerge` as ONE gadget over a twisted composite code;
+  #   the `.qec` `merge` production is single-axis (`commonAxis`).
+
+  extract Q[110][0] rounds=27 -> c[5090904,5110560)
+  decode rounds=27 c[5090904,5110560)
+
+  alloc anc[2146,2175)
+  mergedSurface[[1458,1,27]] T223 = merge Z[Q[2][0]] Z[Q[111][0]] with anc[2146,2175)
+  extract T223[0][0] rounds=27 -> c[5110560,5149872)
+  Z[Q[2][0]] Z[Q[111][0]] = split T223
+  decode rounds=27 c[5110560,5149872)
+
+  extract Q[111][0] rounds=27 -> c[5149872,5169528)
+  decode rounds=27 c[5149872,5169528)
+
+  # MIXED-AXIS, NOT EXPRESSIBLE IN THIS SURFACE: X[Q[3][0]] Z[Q[112][0]]
+  #   compiled by `mixedMerge` as ONE gadget over a twisted composite code;
+  #   the `.qec` `merge` production is single-axis (`commonAxis`).
+
+  extract Q[112][0] rounds=27 -> c[5169528,5189184)
+  decode rounds=27 c[5169528,5189184)
+
+  alloc anc[2175,2204)
+  mergedSurface[[1458,1,27]] T227 = merge Z[Q[2][0]] Z[Q[113][0]] with anc[2175,2204)
+  extract T227[0][0] rounds=27 -> c[5189184,5228496)
+  Z[Q[2][0]] Z[Q[113][0]] = split T227
+  decode rounds=27 c[5189184,5228496)
+
+  extract Q[113][0] rounds=27 -> c[5228496,5248152)
+  decode rounds=27 c[5228496,5248152)
+
+  # MIXED-AXIS, NOT EXPRESSIBLE IN THIS SURFACE: X[Q[2][0]] Z[Q[114][0]]
+  #   compiled by `mixedMerge` as ONE gadget over a twisted composite code;
+  #   the `.qec` `merge` production is single-axis (`commonAxis`).
+
+  extract Q[114][0] rounds=27 -> c[5248152,5267808)
+  decode rounds=27 c[5248152,5267808)
+
+  alloc anc[2204,2233)
+  mergedSurface[[1458,1,27]] T231 = merge Z[Q[2][0]] Z[Q[115][0]] with anc[2204,2233)
+  extract T231[0][0] rounds=27 -> c[5267808,5307120)
+  Z[Q[2][0]] Z[Q[115][0]] = split T231
+  decode rounds=27 c[5267808,5307120)
+
+  extract Q[115][0] rounds=27 -> c[5307120,5326776)
+  decode rounds=27 c[5307120,5326776)
+
+  extract Q[2][0] rounds=27 -> c[5326776,5346432)
+  decode rounds=27 c[5326776,5346432)
+
+  alloc anc[2233,2262)
+  mergedSurface[[1458,1,27]] T234 = merge Z[Q[0][0]] Z[Q[116][0]] with anc[2233,2262)
+  extract T234[0][0] rounds=27 -> c[5346432,5385744)
+  Z[Q[0][0]] Z[Q[116][0]] = split T234
+  decode rounds=27 c[5346432,5385744)
+
+  extract Q[16][0] rounds=27 -> c[5385744,5405400)
+  decode rounds=27 c[5385744,5405400)
+
+  extract Q[116][0] rounds=27 -> c[5405400,5425056)
+  decode rounds=27 c[5405400,5425056)
+
+  extract Q[16][0] rounds=27 -> c[5425056,5444712)
+  decode rounds=27 c[5425056,5444712)
+
+  alloc anc[2262,2291)
+  mergedSurface[[1458,1,27]] T238 = merge Z[Q[1][0]] Z[Q[117][0]] with anc[2262,2291)
+  extract T238[0][0] rounds=27 -> c[5444712,5484024)
+  Z[Q[1][0]] Z[Q[117][0]] = split T238
+  decode rounds=27 c[5444712,5484024)
+
+  extract Q[16][0] rounds=27 -> c[5484024,5503680)
+  decode rounds=27 c[5484024,5503680)
+
+  extract Q[117][0] rounds=27 -> c[5503680,5523336)
+  decode rounds=27 c[5503680,5523336)
+
+  extract Q[16][0] rounds=27 -> c[5523336,5542992)
+  decode rounds=27 c[5523336,5542992)
+
+  alloc anc[2291,2349)
+  mergedSurface[[2187,1,27]] T242 = merge Z[Q[0][0]] Z[Q[1][0]] Z[Q[118][0]] with anc[2291,2349)
+  extract T242[0][0] rounds=27 -> c[5542992,5601960)
+  Z[Q[0][0]] Z[Q[1][0]] Z[Q[118][0]] = split T242
+  decode rounds=27 c[5542992,5601960)
+
+  extract Q[16][0] rounds=27 -> c[5601960,5621616)
+  decode rounds=27 c[5601960,5621616)
+
+  extract Q[118][0] rounds=27 -> c[5621616,5641272)
+  decode rounds=27 c[5621616,5641272)
+
+  extract Q[16][0] rounds=27 -> c[5641272,5660928)
+  decode rounds=27 c[5641272,5660928)
+
