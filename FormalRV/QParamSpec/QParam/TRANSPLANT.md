@@ -229,8 +229,44 @@ separate lemmas where this has been the case.
 
 ### Still open, and the shape of the remaining work
 
-`condSub` is one `condAdd` call at `cst := 2^bits - N`, and `compareConst`/`ctrlCompare` share one
-shape (`prep ⨾ majChain ⨾ CX ⨾ majChainInv ⨾ prep`). The mechanical move for those is to state ONE
-shape lemma per body shape, parameterised over the `SExpr`s the writers use, and instantiate it per
-block — rather than repeating the state chain. `revRegSwap`/`encodeAdapter`/`swapAccMult` need a
-`qubitSwap` cell first.
+**Done since this file was written:** `condAdd` (the worked example above) and `condSub`.
+`condSub` cost NO new proof — its parsed `assumes` is byte-identical to `condAdd`'s and its
+`ensures` differs in one sub-expression, so it is `condAdd_shape_correct` at `Ce := 2^bits - N`.
+⚠ **That only worked because the shape lemma was stated over the `cst` SLOT, not over
+`.var "cst"`.** A shape lemma written against the variable NAME would not have applied. State
+shape lemmas over SLOTS.
+
+**`compareConst` / `ctrlCompare` share one body shape and the prior design already has most of it:**
+
+```
+prepConst(bits, base, 2^bits-N) ⨾ majChain ⨾ CX(base+2*bits, flag) ⨾ majChainInv ⨾ prepConst
+```
+
+★ `FormalRV/Arithmetic/Cuccaro/CuccaroCompare.lean` defines
+`cuccaro_compareConstForwardGate bits q_start N = seq (cuccaro_prepareConstRead bits q_start (2^bits - N)) (cuccaro_maj_chain bits q_start)`
+— **which is exactly the corpus's first two statements** — and proves
+`cuccaro_compareConstForward_top_carry`: the wire at `q_start + 2*bits` holds `decide (N ≤ x)`.
+So the only mathematics the row needs is ALREADY PROVED; the arithmetic
+(`add_twos_complement_carry_out_eq`) is there too.
+
+Three bridges make the fit exact. All three are proved clean (session `7303f207` scratchpad,
+2026-08-23) but deliberately NOT landed, because infrastructure without a consumer is dead:
+
+* `pcFold_eq_gateCom` — the corpus's `pcCell` fold IS `gateCom dim (cuccaro_prepareConstRead bits B C)`
+  (induction on `bits`; both are left-folds). ⚠ `cond` is a `match`, not an `if` — `rw [hb]` on the
+  scrutinee, `if_pos` will not fire.
+* `prepareConstRead_involutive` — it is a wall of `X`s, so the trailing `prepConst` undoes the
+  leading one. Immediate from `cuccaro_prepareConstRead_at_read`/`_at_other` by `funext`.
+* `prepareConstRead_within` — `gWithin lo hi` for the prepare gate, so §12d applies to the whole
+  forward gate.
+
+The state chain is then the same four steps as `condAdd`, with §12d carrying the `flag` through
+BOTH the forward gate and its inverse — the mid-body `CX` writes only `flag`, which is off-block by
+`requires`, so it commutes through the uncompute. `ctrlCompare` is the same with `prepMasked`
+(controlled) in place of `prepConst`, and its `ensures` multiplies by the control bit `d`.
+What remains genuinely new: the `cmpGE` value chain (`cmpGE(x,y) = if y ≤ x then 1 else 0`, a
+non-recursive `define`) and the five-statement lowering.
+
+`cAddModN` composes those four and is guarded by `if not cst = 0` — a compile-time branch on a
+PARAMETER, so the `prepConst` recipe (`by_cases` + `elab_ite`) applies.
+`revRegSwap`/`encodeAdapter`/`swapAccMult` need a `qubitSwap` cell first, which nothing has yet.
