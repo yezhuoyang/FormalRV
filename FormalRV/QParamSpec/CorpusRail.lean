@@ -419,4 +419,136 @@ theorem testBit_flip (x k j : Nat) :
     Nat.testBit (x ^^^ 2^k) j = (Nat.testBit x j ^^ decide (k = j)) := by
   rw [Nat.testBit_xor, Nat.testBit_two_pow]
 
+/-- ★★★ the corpus spells a bit as `(e >> k) % 2`; the semantics spells it `Nat.testBit`.  Every
+    `define` that reads a bit crosses this. -/
+theorem div_mod_two_eq_bit (a k : Nat) :
+    a / 2 ^ k % 2 = if Nat.testBit a k then 1 else 0 := by
+  have h : Nat.testBit a k = decide (a / 2 ^ k % 2 = 1) := by
+    rw [Nat.testBit_eq_decide_div_mod_eq]
+  have hlt : a / 2 ^ k % 2 < 2 := Nat.mod_lt _ (by norm_num)
+  rw [h]
+  by_cases hh : a / 2 ^ k % 2 = 1
+  · simp [hh]
+  · simp [hh]; omega
+
+/-- ★★ a SET bit bounds the number below — this is what discharges `valN_sub`'s `y ≤ x` on the
+    `true` branch of `flip`, where the corpus writes `x - 2^k`. -/
+theorem two_pow_le_of_testBit (x k : Nat) (h : Nat.testBit x k = true) : 2 ^ k ≤ x := by
+  by_contra hc
+  rw [Nat.testBit_lt_two_pow (by omega : x < 2 ^ k)] at h
+  exact Bool.noConfusion h
+
+/-! ## §8 ★★★★★★ THE NAT-VALUE CALCULUS — an `SExpr` THAT *MEANS* A NATURAL NUMBER
+
+⚠⚠ **`toN` IS LOSSY, SO A `toN`-ONLY LEMMA CANNOT COMPOSE.**  Every corpus `define` computes on ℕ,
+but `SExpr.evalF` computes in ℂ and `toN = ⌊·.re⌋.toNat` collapses everything negative to `0`.  A
+`define` whose argument is ANOTHER `define` — `cxV(u,w,x) = xorInto(x, w, bit(x,u))` is the corpus's
+own shape — needs the argument's ℂ VALUE, not its `toN`.  So the composable statement is the
+ℂ-level one, `evalF … = (n : ℂ)`, and `toN` is read off at the very end (`valN_toN`).
+
+★ THE PAYOFF: every arithmetic arm of `SExpr` gets ONE lemma here, and every `define` in every
+corpus file is then a chain of them.  `30_MeasAdder`'s six `define`s cost six applications; nothing
+about ℂ, `Int.fdiv` or `⌊·⌋` reaches a lane again.
+
+⚠ `.sub` is the ONE arm with a SIDE CONDITION: ℂ subtraction is honest and ℕ subtraction is monus,
+so they agree only under `y ≤ x`.  That is where `2^k ≤ x` enters the `flip` chain, discharged from
+`Nat.testBit x k = true` by `two_pow_le_of_testBit` above. -/
+
+theorem toI_cast (n : Nat) : toI ((n : ℂ)) = (n : ℤ) := by
+  simp [toI]
+
+theorem toN_cast (n : Nat) : toN ((n : ℂ)) = n := by
+  simp [toN, toI]
+
+/-- read a natural VALUE back out as a `toN` — the last step of every `define` chain. -/
+theorem valN_toN {de : DefEnv} {fuel : Nat} {c : Ctx} {e : SExpr} {n : Nat}
+    (h : SExpr.evalF de fuel c e = (n : ℂ)) : toN (SExpr.evalF de fuel c e) = n := by
+  rw [h]; exact toN_cast n
+
+theorem valN_lit (de : DefEnv) (fuel : Nat) (c : Ctx) (n : Nat) :
+    SExpr.evalF de fuel c (SExpr.lit n) = (n : ℂ) := by
+  simp only [SExpr.evalF]
+
+theorem valN_var (de : DefEnv) (fuel : Nat) (c : Ctx) (s : String) (n : Nat)
+    (h : c.lookupVar s = (n : ℂ)) : SExpr.evalF de fuel c (SExpr.var s) = (n : ℂ) := by
+  simp only [SExpr.evalF]; exact h
+
+theorem valN_add (de : DefEnv) (fuel : Nat) (c : Ctx) (a b : SExpr) (x y : Nat)
+    (ha : SExpr.evalF de fuel c a = (x : ℂ)) (hb : SExpr.evalF de fuel c b = (y : ℂ)) :
+    SExpr.evalF de fuel c (SExpr.add a b) = ((x + y : Nat) : ℂ) := by
+  simp only [SExpr.evalF, ha, hb]; push_cast; ring
+
+theorem valN_mul (de : DefEnv) (fuel : Nat) (c : Ctx) (a b : SExpr) (x y : Nat)
+    (ha : SExpr.evalF de fuel c a = (x : ℂ)) (hb : SExpr.evalF de fuel c b = (y : ℂ)) :
+    SExpr.evalF de fuel c (SExpr.mul a b) = ((x * y : Nat) : ℂ) := by
+  simp only [SExpr.evalF, ha, hb]; push_cast; ring
+
+/-- ⚠ THE ONE ARM WITH A SIDE CONDITION — ℂ subtraction is honest, ℕ subtraction is MONUS. -/
+theorem valN_sub (de : DefEnv) (fuel : Nat) (c : Ctx) (a b : SExpr) (x y : Nat)
+    (ha : SExpr.evalF de fuel c a = (x : ℂ)) (hb : SExpr.evalF de fuel c b = (y : ℂ))
+    (hle : y ≤ x) :
+    SExpr.evalF de fuel c (SExpr.sub a b) = ((x - y : Nat) : ℂ) := by
+  simp only [SExpr.evalF, ha, hb]
+  rw [Nat.cast_sub hle]
+
+theorem valN_pow (de : DefEnv) (fuel : Nat) (c : Ctx) (a b : SExpr) (x k : Nat)
+    (ha : SExpr.evalF de fuel c a = (x : ℂ)) (hb : SExpr.evalF de fuel c b = (k : ℂ)) :
+    SExpr.evalF de fuel c (SExpr.pow a b) = ((x ^ k : Nat) : ℂ) := by
+  simp only [SExpr.evalF, ha, hb, toI_cast]
+  rw [zpow_natCast]
+  push_cast
+  ring
+
+theorem valN_mod (de : DefEnv) (fuel : Nat) (c : Ctx) (a b : SExpr) (x y : Nat)
+    (ha : SExpr.evalF de fuel c a = (x : ℂ)) (hb : SExpr.evalF de fuel c b = (y : ℂ))
+    (hy : 0 < y) :
+    SExpr.evalF de fuel c (SExpr.mod a b) = ((x % y : Nat) : ℂ) := by
+  have hyz : ((y : ℤ)) ≠ 0 := by exact_mod_cast hy.ne'
+  simp only [SExpr.evalF, ha, hb, toI_cast]
+  rw [if_neg hyz]
+  norm_cast
+
+/-- ⚠ `>>` lowers to `Int.fdiv`, and `simp` will rewrite that to `Int./` before any bridge lemma
+    fires — so the bridge goes INTO the `simp only` set, not after it. -/
+theorem valN_shr (de : DefEnv) (fuel : Nat) (c : Ctx) (a b : SExpr) (x k : Nat)
+    (ha : SExpr.evalF de fuel c a = (x : ℂ)) (hb : SExpr.evalF de fuel c b = (k : ℂ)) :
+    SExpr.evalF de fuel c (SExpr.shr a b) = ((x / 2 ^ k : Nat) : ℂ) := by
+  have key : Int.fdiv (x : ℤ) ((2 : ℤ) ^ k) = ((x / 2 ^ k : Nat) : ℤ) := by
+    rw [show ((2 : ℤ) ^ k) = ((2 ^ k : Nat) : ℤ) by push_cast; ring, ← Int.ofNat_fdiv]
+  simp only [SExpr.evalF, ha, hb, toI_cast, toN_cast, key]
+  norm_cast
+
+theorem valN_xor (de : DefEnv) (fuel : Nat) (c : Ctx) (a b : SExpr) (x y : Nat)
+    (ha : SExpr.evalF de fuel c a = (x : ℂ)) (hb : SExpr.evalF de fuel c b = (y : ℂ)) :
+    SExpr.evalF de fuel c (SExpr.xor a b) = ((Nat.xor x y : Nat) : ℂ) := by
+  simp only [SExpr.evalF, ha, hb, toN_cast]
+
+/-- ★ the `=`-tested conditional.  `cmpHolds .eq` compares in ℂ, and `Nat.cast_inj` is what makes
+    that the SAME test as the ℕ one — which is the whole reason a lane may reason on ℕ. -/
+theorem valN_iteCmp_eq (de : DefEnv) (fuel : Nat) (c : Ctx) (l r a b : SExpr) (x y n : Nat)
+    (hl : SExpr.evalF de fuel c l = (x : ℂ)) (hr : SExpr.evalF de fuel c r = (y : ℂ))
+    (hthen : x = y → SExpr.evalF de fuel c a = (n : ℂ))
+    (helse : ¬ x = y → SExpr.evalF de fuel c b = (n : ℂ)) :
+    SExpr.evalF de fuel c (SExpr.iteCmp CmpOp.eq l r a b) = (n : ℂ) := by
+  have hstep : SExpr.evalF de fuel c (SExpr.iteCmp CmpOp.eq l r a b)
+      = if cmpHolds CmpOp.eq (SExpr.evalF de fuel c l) (SExpr.evalF de fuel c r)
+        then SExpr.evalF de fuel c a else SExpr.evalF de fuel c b := by
+    conv_lhs => rw [SExpr.evalF]
+  have hc : cmpHolds CmpOp.eq ((x : Nat) : ℂ) ((y : Nat) : ℂ) = decide (x = y) := by
+    simp [cmpHolds]
+  rw [hstep, hl, hr, hc]
+  by_cases h : x = y
+  · rw [if_pos (by simp [h])]; exact hthen h
+  · rw [if_neg (by simp [h])]; exact helse h
+
+/-- ⚠⚠ **THE ANTI-VACUITY WITNESS for §8** (`unsatisfiable-hypothesis-passes-every-gate`).
+    `valN_iteCmp_eq` is the only rule here with IMPLICATION hypotheses, and a rule whose two branch
+    obligations could never both be met would prove nothing and still go green.  This is a real
+    instance with both discharged. -/
+theorem valN_is_satisfiable (de : DefEnv) (fuel : Nat) (c : Ctx) :
+    SExpr.evalF de fuel c (SExpr.iteCmp CmpOp.eq (.lit 1) (.lit 1) (.lit 7) (.lit 7))
+      = ((7 : Nat) : ℂ) :=
+  valN_iteCmp_eq de fuel c _ _ _ _ 1 1 7 (valN_lit _ _ _ _) (valN_lit _ _ _ _)
+    (fun _ => valN_lit _ _ _ _) (fun _ => valN_lit _ _ _ _)
+
 end FormalRV.QParamSpec.CorpusRail

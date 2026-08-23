@@ -192,5 +192,451 @@ theorem vFirst_lookup : maDefs.find? (fun p => p.1 == "vFirst")
                                   SExpr.app "cxV" [.lit 2, .lit 3,
                                     SExpr.app "ccxV" [.lit 0, .lit 1, .lit 2, .var "x"]]] }) := rfl
 
+
+open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Framework.BaseCom Matrix FormalRV.BQAlgo
+
+/-! ## §4b ★★★ THE CELL MODEL — `cxV`/`ccxV` as Nat functions, and their BITS
+
+★ Named so a row can talk about the value; PINNED to the parse by `ma_cxV_value`/`ma_ccxV_value`
+below, so this is not a second model of the gates — it is the file's own `define`, read. -/
+
+def cxNat (u w x : Nat) : Nat := if Nat.testBit x u then x ^^^ 2 ^ w else x
+
+def ccxNat (u v w x : Nat) : Nat :=
+  if Nat.testBit x u && Nat.testBit x v then x ^^^ 2 ^ w else x
+
+theorem testBit_cxNat (u w x j : Nat) :
+    Nat.testBit (cxNat u w x) j = (Nat.testBit x j ^^ (Nat.testBit x u && decide (w = j))) := by
+  unfold cxNat
+  cases h : Nat.testBit x u
+  · simp [h]
+  · simp [h, Nat.testBit_xor, Nat.testBit_two_pow]
+
+theorem testBit_ccxNat (u v w x j : Nat) :
+    Nat.testBit (ccxNat u v w x) j
+      = (Nat.testBit x j ^^ ((Nat.testBit x u && Nat.testBit x v) && decide (w = j))) := by
+  unfold ccxNat
+  cases h : (Nat.testBit x u && Nat.testBit x v)
+  · simp [h]
+  · simp [h, Nat.testBit_xor, Nat.testBit_two_pow]
+
+/-! ## the FIVE bits of `vFirst` — the arithmetic side of the gidneyFirst row.
+    Circuit side is `CCX(0,1,2); CX(2,3); CX(2,4)`, i.e.
+      wire2 ↦ b2 ⊕ (b0∧b1),  wire3 ↦ b3 ⊕ wire2',  wire4 ↦ b4 ⊕ wire2'. -/
+
+/-- the five bits, all by ONE tactic: expose the cells with `simp only`, generalise the five input
+    bits to free `Bool`s, and the remainder is a 32-case Bool identity. -/
+macro "vfirst_bits " v:ident : tactic =>
+  `(tactic|
+    (simp only [testBit_cxNat, testBit_ccxNat]
+     generalize Nat.testBit $v 0 = b0
+     generalize Nat.testBit $v 1 = b1
+     generalize Nat.testBit $v 2 = b2
+     generalize Nat.testBit $v 3 = b3
+     generalize Nat.testBit $v 4 = b4
+     revert b0 b1 b2 b3 b4
+     decide))
+
+theorem vFirst_bit0 (x : Nat) :
+    Nat.testBit (cxNat 2 4 (cxNat 2 3 (ccxNat 0 1 2 x))) 0 = Nat.testBit x 0 := by
+  vfirst_bits x
+
+theorem vFirst_bit1 (x : Nat) :
+    Nat.testBit (cxNat 2 4 (cxNat 2 3 (ccxNat 0 1 2 x))) 1 = Nat.testBit x 1 := by
+  vfirst_bits x
+
+theorem vFirst_bit2 (x : Nat) :
+    Nat.testBit (cxNat 2 4 (cxNat 2 3 (ccxNat 0 1 2 x))) 2
+      = (Nat.testBit x 2 ^^ (Nat.testBit x 0 && Nat.testBit x 1)) := by
+  vfirst_bits x
+
+theorem vFirst_bit3 (x : Nat) :
+    Nat.testBit (cxNat 2 4 (cxNat 2 3 (ccxNat 0 1 2 x))) 3
+      = (Nat.testBit x 3 ^^ (Nat.testBit x 2 ^^ (Nat.testBit x 0 && Nat.testBit x 1))) := by
+  vfirst_bits x
+
+theorem vFirst_bit4 (x : Nat) :
+    Nat.testBit (cxNat 2 4 (cxNat 2 3 (ccxNat 0 1 2 x))) 4
+      = (Nat.testBit x 4 ^^ (Nat.testBit x 2 ^^ (Nat.testBit x 0 && Nat.testBit x 1))) := by
+  vfirst_bits x
+
+/-- ★ wires 5 and above are UNTOUCHED — the row needs this for `k ∉ {0,1,2,3,4}`. -/
+theorem vFirst_bit_high (x j : Nat) (hj : 5 ≤ j) :
+    Nat.testBit (cxNat 2 4 (cxNat 2 3 (ccxNat 0 1 2 x))) j = Nat.testBit x j := by
+  simp only [testBit_cxNat, testBit_ccxNat]
+  rw [decide_eq_false (by omega : ¬ (2 = j)), decide_eq_false (by omega : ¬ (3 = j)),
+      decide_eq_false (by omega : ¬ (4 = j))]
+  simp
+
+
+/-! ## §5 the six defines, as VALUES -/
+
+theorem ma_bit_unfold (F : Nat) (c : Ctx) (A K : SExpr) :
+    SExpr.evalF maDefs (F+1) c (SExpr.app "bit" [A, K])
+      = SExpr.evalF maDefs F
+          { c with vars := [("e", SExpr.evalF maDefs F c A),
+                            ("k", SExpr.evalF maDefs F c K)] ++ c.vars }
+          (SExpr.mod (SExpr.shr (.var "e") (.var "k")) (.lit 2)) := by
+  conv_lhs => rw [SExpr.evalF]
+  rw [bit_lookup]
+  rfl
+
+theorem ma_bit_value (F : Nat) (c : Ctx) (A K : SExpr) (a k : Nat)
+    (ha : SExpr.evalF maDefs F c A = (a : ℂ))
+    (hk : SExpr.evalF maDefs F c K = (k : ℂ)) :
+    SExpr.evalF maDefs (F+1) c (SExpr.app "bit" [A, K])
+      = ((if Nat.testBit a k then 1 else 0 : Nat) : ℂ) := by
+  rw [ma_bit_unfold, ha, hk]
+  set c' : Ctx := { c with vars := [("e", (a:ℂ)), ("k", (k:ℂ))] ++ c.vars } with hc'
+  have he : SExpr.evalF maDefs F c' (SExpr.var "e") = (a : ℂ) := valN_var _ _ _ _ _ rfl
+  have hkk : SExpr.evalF maDefs F c' (SExpr.var "k") = (k : ℂ) := valN_var _ _ _ _ _ rfl
+  rw [valN_mod maDefs F c' _ _ (a / 2 ^ k) 2
+        (valN_shr maDefs F c' _ _ a k he hkk) (valN_lit _ _ _ _) (by norm_num)]
+  rw [div_mod_two_eq_bit]
+
+theorem ma_flip_unfold (F : Nat) (c : Ctx) (X K : SExpr) :
+    SExpr.evalF maDefs (F+1) c (SExpr.app "flip" [X, K])
+      = SExpr.evalF maDefs F
+          { c with vars := [("x", SExpr.evalF maDefs F c X),
+                            ("k", SExpr.evalF maDefs F c K)] ++ c.vars }
+          (SExpr.iteCmp CmpOp.eq (SExpr.app "bit" [.var "x", .var "k"]) (.lit 1)
+            (SExpr.sub (.var "x") (SExpr.pow (.lit 2) (.var "k")))
+            (SExpr.add (.var "x") (SExpr.pow (.lit 2) (.var "k")))) := by
+  conv_lhs => rw [SExpr.evalF]
+  rw [flip_lookup]
+  rfl
+
+/-- ★★★ the corpus's ARITHMETIC flip IS bitwise XOR — `CorpusRail.flip_eq_xor` is the bridge, and
+    the `true` branch is where `valN_sub`'s `2^k ≤ x` side condition is discharged. -/
+theorem ma_flip_value (F : Nat) (c : Ctx) (X K : SExpr) (x k : Nat)
+    (hx : SExpr.evalF maDefs (F+1) c X = (x : ℂ))
+    (hk : SExpr.evalF maDefs (F+1) c K = (k : ℂ)) :
+    SExpr.evalF maDefs (F+2) c (SExpr.app "flip" [X, K]) = ((x ^^^ 2 ^ k : Nat) : ℂ) := by
+  rw [ma_flip_unfold (F+1) c X K, hx, hk]
+  set c' : Ctx := { c with vars := [("x", (x:ℂ)), ("k", (k:ℂ))] ++ c.vars } with hc'
+  have hvx : ∀ f, SExpr.evalF maDefs f c' (SExpr.var "x") = (x : ℂ) :=
+    fun f => valN_var _ _ _ _ _ rfl
+  have hvk : ∀ f, SExpr.evalF maDefs f c' (SExpr.var "k") = (k : ℂ) :=
+    fun f => valN_var _ _ _ _ _ rfl
+  have hpow : SExpr.evalF maDefs (F+1) c' (SExpr.pow (.lit 2) (.var "k")) = ((2 ^ k : Nat) : ℂ) :=
+    valN_pow maDefs (F+1) c' _ _ 2 k (valN_lit _ _ _ _) (hvk (F+1))
+  refine valN_iteCmp_eq maDefs (F+1) c' _ _ _ _
+    (if Nat.testBit x k then 1 else 0) 1 (x ^^^ 2 ^ k)
+    (ma_bit_value F c' (.var "x") (.var "k") x k (hvx F) (hvk F))
+    (valN_lit _ _ _ _) ?_ ?_
+  · intro hcond
+    have hb : Nat.testBit x k = true := by
+      by_cases h : Nat.testBit x k
+      · exact h
+      · simp [h] at hcond
+    rw [valN_sub maDefs (F+1) c' _ _ x (2 ^ k) (hvx (F+1)) hpow
+          (two_pow_le_of_testBit x k hb)]
+    have hfx := flip_eq_xor x k
+    rw [hb, if_pos rfl] at hfx
+    rw [hfx]
+  · intro hcond
+    have hb : Nat.testBit x k = false := by
+      by_cases h : Nat.testBit x k
+      · simp [h] at hcond
+      · simpa using h
+    rw [valN_add maDefs (F+1) c' _ _ x (2 ^ k) (hvx (F+1)) hpow]
+    have hfx := flip_eq_xor x k
+    rw [hb] at hfx
+    simp only [Bool.false_eq_true, if_false] at hfx
+    rw [hfx]
+
+theorem ma_xorInto_unfold (F : Nat) (c : Ctx) (X K V : SExpr) :
+    SExpr.evalF maDefs (F+1) c (SExpr.app "xorInto" [X, K, V])
+      = SExpr.evalF maDefs F
+          { c with vars := [("x", SExpr.evalF maDefs F c X),
+                            ("k", SExpr.evalF maDefs F c K),
+                            ("v", SExpr.evalF maDefs F c V)] ++ c.vars }
+          (SExpr.iteCmp CmpOp.eq (.var "v") (.lit 1)
+            (SExpr.app "flip" [.var "x", .var "k"]) (.var "x")) := by
+  conv_lhs => rw [SExpr.evalF]
+  rw [xorInto_lookup]
+  rfl
+
+theorem ma_xorInto_value (F : Nat) (c : Ctx) (X K V : SExpr) (x k v : Nat)
+    (hx : SExpr.evalF maDefs (F+2) c X = (x : ℂ))
+    (hk : SExpr.evalF maDefs (F+2) c K = (k : ℂ))
+    (hv : SExpr.evalF maDefs (F+2) c V = (v : ℂ)) :
+    SExpr.evalF maDefs (F+3) c (SExpr.app "xorInto" [X, K, V])
+      = ((if v = 1 then x ^^^ 2 ^ k else x : Nat) : ℂ) := by
+  rw [ma_xorInto_unfold (F+2) c X K V, hx, hk, hv]
+  set c' : Ctx := { c with vars := [("x", (x:ℂ)), ("k", (k:ℂ)), ("v", (v:ℂ))] ++ c.vars } with hc'
+  have hvx : ∀ f, SExpr.evalF maDefs f c' (SExpr.var "x") = (x : ℂ) :=
+    fun f => valN_var _ _ _ _ _ rfl
+  have hvk : ∀ f, SExpr.evalF maDefs f c' (SExpr.var "k") = (k : ℂ) :=
+    fun f => valN_var _ _ _ _ _ rfl
+  have hvv : ∀ f, SExpr.evalF maDefs f c' (SExpr.var "v") = (v : ℂ) :=
+    fun f => valN_var _ _ _ _ _ rfl
+  refine valN_iteCmp_eq maDefs (F+2) c' _ _ _ _ v 1
+    (if v = 1 then x ^^^ 2 ^ k else x) (hvv (F+2)) (valN_lit _ _ _ _) ?_ ?_
+  · intro hcond
+    rw [if_pos hcond]
+    exact ma_flip_value F c' (.var "x") (.var "k") x k (hvx (F+1)) (hvk (F+1))
+  · intro hcond
+    rw [if_neg hcond]
+    exact hvx (F+2)
+
+theorem ma_cxV_unfold (F : Nat) (c : Ctx) (U W X : SExpr) :
+    SExpr.evalF maDefs (F+1) c (SExpr.app "cxV" [U, W, X])
+      = SExpr.evalF maDefs F
+          { c with vars := [("u", SExpr.evalF maDefs F c U),
+                            ("w", SExpr.evalF maDefs F c W),
+                            ("x", SExpr.evalF maDefs F c X)] ++ c.vars }
+          (SExpr.app "xorInto"
+            [.var "x", .var "w", SExpr.app "bit" [.var "x", .var "u"]]) := by
+  conv_lhs => rw [SExpr.evalF]
+  rw [cxV_lookup]
+  rfl
+
+theorem ma_cxV_value (F : Nat) (c : Ctx) (U W X : SExpr) (u w x : Nat)
+    (hu : SExpr.evalF maDefs (F+3) c U = (u : ℂ))
+    (hw : SExpr.evalF maDefs (F+3) c W = (w : ℂ))
+    (hx : SExpr.evalF maDefs (F+3) c X = (x : ℂ)) :
+    SExpr.evalF maDefs (F+4) c (SExpr.app "cxV" [U, W, X]) = ((cxNat u w x : Nat) : ℂ) := by
+  rw [ma_cxV_unfold (F+3) c U W X, hu, hw, hx]
+  set c' : Ctx := { c with vars := [("u", (u:ℂ)), ("w", (w:ℂ)), ("x", (x:ℂ))] ++ c.vars } with hc'
+  have hvu : ∀ f, SExpr.evalF maDefs f c' (SExpr.var "u") = (u : ℂ) :=
+    fun f => valN_var _ _ _ _ _ rfl
+  have hvw : ∀ f, SExpr.evalF maDefs f c' (SExpr.var "w") = (w : ℂ) :=
+    fun f => valN_var _ _ _ _ _ rfl
+  have hvx : ∀ f, SExpr.evalF maDefs f c' (SExpr.var "x") = (x : ℂ) :=
+    fun f => valN_var _ _ _ _ _ rfl
+  rw [ma_xorInto_value F c' (.var "x") (.var "w") (SExpr.app "bit" [.var "x", .var "u"])
+        x w (if Nat.testBit x u then 1 else 0) (hvx (F+2)) (hvw (F+2))
+        (ma_bit_value (F+1) c' (.var "x") (.var "u") x u (hvx (F+1)) (hvu (F+1)))]
+  unfold cxNat
+  cases h : Nat.testBit x u <;> simp [h]
+
+theorem ma_ccxV_unfold (F : Nat) (c : Ctx) (U V W X : SExpr) :
+    SExpr.evalF maDefs (F+1) c (SExpr.app "ccxV" [U, V, W, X])
+      = SExpr.evalF maDefs F
+          { c with vars := [("u", SExpr.evalF maDefs F c U),
+                            ("v", SExpr.evalF maDefs F c V),
+                            ("w", SExpr.evalF maDefs F c W),
+                            ("x", SExpr.evalF maDefs F c X)] ++ c.vars }
+          (SExpr.app "xorInto"
+            [.var "x", .var "w",
+             SExpr.mul (SExpr.app "bit" [.var "x", .var "u"])
+                       (SExpr.app "bit" [.var "x", .var "v"])]) := by
+  conv_lhs => rw [SExpr.evalF]
+  rw [ccxV_lookup]
+  rfl
+
+theorem ma_ccxV_value (F : Nat) (c : Ctx) (U V W X : SExpr) (u v w x : Nat)
+    (hu : SExpr.evalF maDefs (F+3) c U = (u : ℂ))
+    (hv : SExpr.evalF maDefs (F+3) c V = (v : ℂ))
+    (hw : SExpr.evalF maDefs (F+3) c W = (w : ℂ))
+    (hx : SExpr.evalF maDefs (F+3) c X = (x : ℂ)) :
+    SExpr.evalF maDefs (F+4) c (SExpr.app "ccxV" [U, V, W, X])
+      = ((ccxNat u v w x : Nat) : ℂ) := by
+  rw [ma_ccxV_unfold (F+3) c U V W X, hu, hv, hw, hx]
+  set c' : Ctx := { c with vars := [("u", (u:ℂ)), ("v", (v:ℂ)), ("w", (w:ℂ)),
+                                    ("x", (x:ℂ))] ++ c.vars } with hc'
+  have hvu : ∀ f, SExpr.evalF maDefs f c' (SExpr.var "u") = (u : ℂ) :=
+    fun f => valN_var _ _ _ _ _ rfl
+  have hvv : ∀ f, SExpr.evalF maDefs f c' (SExpr.var "v") = (v : ℂ) :=
+    fun f => valN_var _ _ _ _ _ rfl
+  have hvw : ∀ f, SExpr.evalF maDefs f c' (SExpr.var "w") = (w : ℂ) :=
+    fun f => valN_var _ _ _ _ _ rfl
+  have hvx : ∀ f, SExpr.evalF maDefs f c' (SExpr.var "x") = (x : ℂ) :=
+    fun f => valN_var _ _ _ _ _ rfl
+  have hmul : SExpr.evalF maDefs (F+2) c'
+      (SExpr.mul (SExpr.app "bit" [.var "x", .var "u"])
+                 (SExpr.app "bit" [.var "x", .var "v"]))
+      = (((if Nat.testBit x u then 1 else 0) * (if Nat.testBit x v then 1 else 0) : Nat) : ℂ) :=
+    valN_mul maDefs (F+2) c' _ _ _ _
+      (ma_bit_value (F+1) c' (.var "x") (.var "u") x u (hvx (F+1)) (hvu (F+1)))
+      (ma_bit_value (F+1) c' (.var "x") (.var "v") x v (hvx (F+1)) (hvv (F+1)))
+  rw [ma_xorInto_value F c' (.var "x") (.var "w") _
+        x w ((if Nat.testBit x u then 1 else 0) * (if Nat.testBit x v then 1 else 0))
+        (hvx (F+2)) (hvw (F+2)) hmul]
+  unfold ccxNat
+  cases hbu : Nat.testBit x u <;> cases hbv : Nat.testBit x v <;> simp [hbu, hbv]
+
+theorem ma_vFirst_unfold (F : Nat) (c : Ctx) (X : SExpr) :
+    SExpr.evalF maDefs (F+1) c (SExpr.app "vFirst" [X])
+      = SExpr.evalF maDefs F
+          { c with vars := [("x", SExpr.evalF maDefs F c X)] ++ c.vars }
+          (SExpr.app "cxV" [.lit 2, .lit 4,
+            SExpr.app "cxV" [.lit 2, .lit 3,
+              SExpr.app "ccxV" [.lit 0, .lit 1, .lit 2, .var "x"]]]) := by
+  conv_lhs => rw [SExpr.evalF]
+  rw [vFirst_lookup]
+  rfl
+
+/-- ★★★★★ **`vFirst` IS THE BODY OF `gidneyFirst`, AS ARITHMETIC.**  Seven `.app` levels deep, so
+    `F+7`; each nested call is one §8 chain. -/
+theorem ma_vFirst_value (F : Nat) (c : Ctx) (X : SExpr) (x : Nat)
+    (hx : SExpr.evalF maDefs (F+6) c X = (x : ℂ)) :
+    SExpr.evalF maDefs (F+7) c (SExpr.app "vFirst" [X])
+      = ((cxNat 2 4 (cxNat 2 3 (ccxNat 0 1 2 x)) : Nat) : ℂ) := by
+  rw [ma_vFirst_unfold (F+6) c X, hx]
+  set c' : Ctx := { c with vars := [("x", (x:ℂ))] ++ c.vars } with hc'
+  have hvx : ∀ f, SExpr.evalF maDefs f c' (SExpr.var "x") = (x : ℂ) :=
+    fun f => valN_var _ _ _ _ _ rfl
+  have hccx := ma_ccxV_value F c' (.lit 0) (.lit 1) (.lit 2) (.var "x") 0 1 2 x
+    (valN_lit _ _ _ _) (valN_lit _ _ _ _) (valN_lit _ _ _ _) (hvx (F+3))
+  have hmid := ma_cxV_value (F+1) c' (.lit 2) (.lit 3) _ 2 3 (ccxNat 0 1 2 x)
+    (valN_lit _ _ _ _) (valN_lit _ _ _ _) hccx
+  exact ma_cxV_value (F+2) c' (.lit 2) (.lit 4) _ 2 4 (cxNat 2 3 (ccxNat 0 1 2 x))
+    (valN_lit _ _ _ _) (valN_lit _ _ _ _) hmid
+
+
+
+/-! ## §6 ★★★★★★ `gidneyFirst` — THE ROW -/
+
+
+
+theorem gidneyFirst_binders : maGidneyFirstReq.binders
+    = [("x", some (SExpr.pow (.lit 2) (.lit 5)))] := rfl
+
+theorem gidneyFirst_assumes : maGidneyFirstReq.assumes
+    = some { ket := .w (.ketE (.var "x") (.range .q (.lit 0) (.lit 5))) } := rfl
+
+theorem gidneyFirst_ensures : maGidneyFirstReq.ensures
+    = some { ket := .w (.ketE (.app "vFirst" [.var "x"]) (.range .q (.lit 0) (.lit 5))) } := rfl
+
+theorem gidneyFirst_lower (dim off : Nat) (env : VarEnv) :
+    (FormalRV.QParam.elabAt maGadgets [] 8 env
+        (Circ.call "gidneyFirst" [] MapExpr.idM)).toBaseCom [] dim env off
+      = some (Com.useq (Com.embedU (BaseUCom.CCX (off+0) (off+1) (off+2)))
+                (Com.useq (Com.embedU (BaseUCom.CNOT (off+2) (off+3)))
+                          (Com.embedU (BaseUCom.CNOT (off+2) (off+4))))) := rfl
+
+theorem gidneyFirst_wires (de : DefEnv) (F : Nat) (c : Ctx) :
+    Band.wires de F c (Band.range Space.q (SExpr.lit 0) (SExpr.lit 5)) = [0,1,2,3,4] := by
+  have h0 : toN (SExpr.evalF de F c (SExpr.lit 0)) = 0 := by simp [SExpr.evalF, toN, toI]
+  have h5 : toN (SExpr.evalF de F c (SExpr.lit 5)) = 5 := by simp [SExpr.evalF, toN, toI]
+  have hsp : ((Space.q == Space.c) = false) := by decide
+  simp only [Band.wires, h0, h5, hsp, Bool.false_eq_true, if_false]
+  decide
+
+/-! ### the five-wire band write, read back -/
+
+theorem wb5_0 (v : Nat) : writeBits [0,1,2,3,4] v (fun _ => false) 0 = Nat.testBit v 0 := by
+  simp [writeBits, List.zipIdx, setAt]
+theorem wb5_1 (v : Nat) : writeBits [0,1,2,3,4] v (fun _ => false) 1 = Nat.testBit v 1 := by
+  simp [writeBits, List.zipIdx, setAt]
+theorem wb5_2 (v : Nat) : writeBits [0,1,2,3,4] v (fun _ => false) 2 = Nat.testBit v 2 := by
+  simp [writeBits, List.zipIdx, setAt]
+theorem wb5_3 (v : Nat) : writeBits [0,1,2,3,4] v (fun _ => false) 3 = Nat.testBit v 3 := by
+  simp [writeBits, List.zipIdx, setAt]
+theorem wb5_4 (v : Nat) : writeBits [0,1,2,3,4] v (fun _ => false) 4 = Nat.testBit v 4 := by
+  simp [writeBits, List.zipIdx, setAt]
+
+theorem wb5_hi (v k : Nat) (hk : 5 ≤ k) :
+    writeBits [0,1,2,3,4] v (fun _ => false) k = false := by
+  have e0 : ¬ (k = 0) := by omega
+  have e1 : ¬ (k = 1) := by omega
+  have e2 : ¬ (k = 2) := by omega
+  have e3 : ¬ (k = 3) := by omega
+  have e4 : ¬ (k = 4) := by omega
+  simp [writeBits, List.zipIdx, setAt, e0, e1, e2, e3, e4]
+
+/-! ### THE ROW -/
+
+set_option maxHeartbeats 4000000 in
+theorem gidneyFirst_correct (F : Nat) (c : Ctx) (dim : Nat) (hdim : 5 ≤ dim) :
+    specTriple maGidneyFirstReq maDefs (F+7) c dim
+      (Com.useq (Com.embedU (BaseUCom.CCX 0 1 2))
+        (Com.useq (Com.embedU (BaseUCom.CNOT 2 3))
+                  (Com.embedU (BaseUCom.CNOT 2 4)))) := by
+  have d0 : (0:Nat) < dim := by omega
+  have d1 : (1:Nat) < dim := by omega
+  have d2 : (2:Nat) < dim := by omega
+  have d3 : (3:Nat) < dim := by omega
+  have d4 : (4:Nat) < dim := by omega
+  refine specTriple_of_basis_relabel maGidneyFirstReq maDefs (F+7) c dim _ _ _
+    (fun c' => writeBits [0,1,2,3,4]
+        (toN (SExpr.evalF maDefs (F+7) c' (SExpr.app "vFirst" [SExpr.var "x"]))) (fun _ => false))
+    gidneyFirst_assumes gidneyFirst_ensures rfl rfl ?_
+  rw [gidneyFirst_binders]
+  intro j _hj
+  set cc := c.withVar "x" ((j : Nat) : ℂ) with hcc
+  have hlx : cc.lookupVar "x" = ((j : Nat) : ℂ) := by rw [hcc]; rfl
+  have hvx : ∀ f, SExpr.evalF maDefs f cc (SExpr.var "x") = ((j : Nat) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ hlx
+  -- the ensures VALUE, through the `define` chain
+  have hV : toN (SExpr.evalF maDefs (F+7) cc (SExpr.app "vFirst" [SExpr.var "x"]))
+      = cxNat 2 4 (cxNat 2 3 (ccxNat 0 1 2 j)) :=
+    valN_toN (ma_vFirst_value F cc (SExpr.var "x") j (hvx (F+6)))
+  set V := cxNat 2 4 (cxNat 2 3 (ccxNat 0 1 2 j)) with hVdef
+  have hwir := gidneyFirst_wires maDefs (F+7) cc
+  refine ⟨?_, ?_⟩
+  · -- the ensures CELLS agree with `act`
+    intro p hp
+    simp only [writerCells, hwir, hV, List.zipIdx, List.map, List.mem_cons,
+               List.not_mem_nil, or_false] at hp
+    rcases hp with rfl | rfl | rfl | rfl | rfl
+    · exact ⟨d0, by simp only [hV]; simpa using wb5_0 V⟩
+    · exact ⟨d1, by simp only [hV]; simpa using wb5_1 V⟩
+    · exact ⟨d2, by simp only [hV]; simpa using wb5_2 V⟩
+    · exact ⟨d3, by simp only [hV]; simpa using wb5_3 V⟩
+    · exact ⟨d4, by simp only [hV]; simpa using wb5_4 V⟩
+  · -- the CHANNEL relabels
+    have hin : basisOf maDefs (F+7) cc
+        (Writer.ketE (SExpr.var "x") (Band.range Space.q (SExpr.lit 0) (SExpr.lit 5)))
+        (fun _ => false) = writeBits [0,1,2,3,4] j (fun _ => false) := by
+      simp only [basisOf, hwir, valN_toN (hvx (F+7))]
+    rw [hin]
+    simp only [hV]
+    set g := writeBits [0,1,2,3,4] j (fun _ => false) with hg
+    have g0 : g 0 = Nat.testBit j 0 := wb5_0 j
+    have g1 : g 1 = Nat.testBit j 1 := wb5_1 j
+    have g2 : g 2 = Nat.testBit j 2 := wb5_2 j
+    have g3 : g 3 = Nat.testBit j 3 := wb5_3 j
+    have g4 : g 4 = Nat.testBit j 4 := wb5_4 j
+    show c_eval (Com.embedU (BaseUCom.CNOT 2 4))
+           (c_eval (Com.embedU (BaseUCom.CNOT 2 3))
+             (c_eval (Com.embedU (BaseUCom.CCX 0 1 2))
+               (f_to_vec dim g * (f_to_vec dim g)ᴴ))) = _
+    rw [c_eval_ccx_basis dim 0 1 2 d0 d1 d2 (by omega) (by omega) (by omega) g]
+    set f1 := update g 2 (xor (g 2) (g 0 && g 1)) with hf1
+    rw [c_eval_cx_basis dim 2 3 d2 d3 (by omega) f1]
+    set f2 := update f1 3 (xor (f1 3) (f1 2)) with hf2
+    rw [c_eval_cx_basis dim 2 4 d2 d4 (by omega) f2]
+    have hfin : update f2 4 (xor (f2 4) (f2 2)) = writeBits [0,1,2,3,4] V (fun _ => false) := by
+      funext k
+      rcases (by omega : k = 0 ∨ k = 1 ∨ k = 2 ∨ k = 3 ∨ k = 4 ∨ 5 ≤ k) with
+        rfl | rfl | rfl | rfl | rfl | hk
+      · rw [wb5_0 V, hVdef, vFirst_bit0]
+        simp only [hf2, hf1, update]
+        simp [g0]
+      · rw [wb5_1 V, hVdef, vFirst_bit1]
+        simp only [hf2, hf1, update]
+        simp [g1]
+      · rw [wb5_2 V, hVdef, vFirst_bit2]
+        simp only [hf2, hf1, update]
+        simp [g0, g1, g2]
+      · rw [wb5_3 V, hVdef, vFirst_bit3]
+        simp only [hf2, hf1, update]
+        simp [g0, g1, g2, g3]
+      · rw [wb5_4 V, hVdef, vFirst_bit4]
+        simp only [hf2, hf1, update]
+        simp [g0, g1, g2, g4]
+      · rw [wb5_hi V k hk]
+        have n0 : ¬ (k = 2) := by omega
+        have n3 : ¬ (k = 3) := by omega
+        have n4 : ¬ (k = 4) := by omega
+        simp only [hf2, hf1, update]
+        simp [n0, n3, n4, hg, wb5_hi j k hk]
+    rw [hfin]
+    rfl
+
+/-- ★★★★★★ **THE TWO HALVES MEET** — the circuit is not named here; it is whatever the CORPUS
+    lowers to, and the spec is whatever the CORPUS parses. -/
+theorem gidneyFirst_meets_its_spec (F : Nat) (c : Ctx) (dim : Nat) (hdim : 5 ≤ dim)
+    (env : VarEnv) (C : BaseCom dim)
+    (hC : (FormalRV.QParam.elabAt maGadgets [] 8 env
+            (Circ.call "gidneyFirst" [] MapExpr.idM)).toBaseCom [] dim env 0 = some C) :
+    specTriple maGidneyFirstReq maDefs (F+7) c dim C := by
+  rw [gidneyFirst_lower] at hC
+  cases hC
+  exact gidneyFirst_correct F c dim hdim
+
 end FormalRV.QParamSpec.CorpusMeasAdder
 
