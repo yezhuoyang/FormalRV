@@ -169,7 +169,7 @@ program gidney2025[q: top, c: recTop]:
   for 0 ≤ b < m:
     H(expBase+b)
 
-  gApproxModexp()
+  gApproxModexp(cb)
 
   mzDescending(f+1, accBase+1, 3, cb)
 
@@ -208,7 +208,12 @@ spec gidney2025:
                    clifford: m + cliffApprox(P) + f + 1 + gradBits + min(gradBits, 2)
                              + cliffQft(mx, gradBits) + cliffQft(my, gradBits) }
 
-gadget gApproxModexp[q: top, c: recTop]():
+# ★ `cb` IS A FORMAL, not the file-level param read out of scope.  §9.6: a gadget's record
+# base is SUPPLIED BY THE CALLER.  Every gadget below this one already takes `cb` as a formal
+# (`gLoop1(…, cb)`, `mzDescending(…, cb)`); only the top one reached for the global, so
+# `recBaseOf` found no base PARAMETER, fell back to `.literal` (= base 0) and refused the unit
+# with "the first record slot … is c[cb], not c[0]".
+gadget gApproxModexp[q: top, c: recTop](cb):
 
   for 0 ≤ b < maskBits:
     H(accBase+3*b+1)

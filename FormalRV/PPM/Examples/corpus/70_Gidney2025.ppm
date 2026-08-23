@@ -5,7 +5,7 @@
 #   records, written by `c<j> := p<i>`.
 # ★ Gadgets were kept as CALLS in the parametric AST and expanded only at elaboration
 #   (`PPMSymN.eventsIn`), not inlined into the source program.
-# ⚠ DECLARATION CHECK (`checkFile`): REFUSED — `gApproxModexp`: the first record slot this unit is responsible for is c[cb], not c[0] -- slots are handed out FROM THE UNIT'S OWN BASE, in TIME order
+# ⚠ DECLARATION CHECK (`checkFile`): REFUSED — `gOnePrime`: two record origins both open at c[cb] -- they can both run and they collide.  Slots are handed out first-come-first-serve; give the secon
 # stmts=2585  width=755
 # PPM register  p0..  cwidth=1404
 # prog register c0..  rwidth=40
