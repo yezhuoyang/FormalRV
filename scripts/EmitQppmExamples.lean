@@ -150,12 +150,44 @@ def emit (nm : String) : IO Unit := do
         | .lit _ => s
         | .var _ => s
         | _      => "(" ++ s ++ ")"
+      -- ★★ **THE ERROR RIDES ON `ensures`, BECAUSE IT IS A PROPERTY OF THAT CLAUSE.**
+      --   A free-standing `within` line said nothing about WHAT was approximate.  The
+      --   postcondition is the thing that holds only approximately, so the bound belongs to it:
+      --
+      --       ensures  {{ … }}  within ‖·‖ ≤ (7+(n-2-1)·7)·epsT
+      --
+      -- ★★ THE MEASURE IS THE REPO'S OWN, NOT A NEW ONE.  `‖·‖` is the L2 OPERATOR NORM
+      --   (`Matrix.Norms.L2Operator`) — the measure `FormalRV/Core/ApproxQFT.lean` and
+      --   `FormalRV/Descent/ApproxError.lean` already state every approximation result in:
+      --
+      --     dropRotationError_le  : ‖e^{iθ} - 1‖ ≤ |θ|            the SMALL-ROTATION base case
+      --     prod_dist_le          : replacing gates inside a product changes it by at most the
+      --                             SUM of the individual changes
+      --     aqft_circuit_error_le : ‖Us.prod - Vs.prod‖ ≤ 2π/2^c  the assembled circuit bound
+      --
+      --   The T-injection budget is the same chain with a different per-item term: one `epsT`
+      --   per distilled state consumed, summed by `prod_dist_le`.  That is why the figure is
+      --   `magicT·epsT` and not something this emitter chose.
+      --
+      -- ★ AN EXACT POSTCONDITION CARRIES NO SUFFIX.  `within ‖·‖ ≤ 0` is noise; a Clifford-only
+      --   gadget consumes no magic and its `ensures` holds exactly, which the ABSENCE says.
+      --
+      -- ⚠⚠ AND A GADGET WITH NO `ensures` MUST NOT INHERIT THE SILENCE.  If the bound rides on
+      --   `ensures` and no `ensures` line exists, a magic-consuming gadget gets NO annotation —
+      --   which under the rule above reads as EXACT.  `unaryQROMSegCoh` consumes 49 magic states
+      --   and its source spec states only `requires`, so it claimed exactness by omission.
+      --   An explicit `ensures unspecified` line says both facts: no postcondition, and a
+      --   non-zero budget that would apply to one.
       let specLines (unitCounts : PPMCounts) (inherited : List String) : List String :=
         let m := foldE unitCounts.magicT
-        inherited
-          ++ [ "  within     " ++ (if m.pretty == "0" then "0  (Clifford only — exact)"
-                                   else paren m ++ "·epsT")
-             , "  paths      all  (2^" ++ paren unitCounts.meas ++ " outcome branches)" ]
+        if m.pretty == "0" then inherited
+        else
+          let bnd := "  within ‖·‖ ≤ " ++ paren m ++ "·epsT"
+          if inherited.any (fun l => l.trim.startsWith "ensures") then
+            inherited.map (fun l =>
+              if l.trim.startsWith "ensures" then l ++ bnd else l)
+          else
+            inherited ++ ["  ensures    unspecified" ++ bnd]
       -- the source `.prog`'s own spec blocks, by unit, kept as text
       let srcSpecs := specBlocksOf src
       let file : QppmFile :=

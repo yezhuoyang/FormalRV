@@ -146,8 +146,6 @@ spec probe:
   assumes    {{ |u⟩_q[0] ⊗ |v⟩_q[1] }}
   ensures    {{ |u⟩_q[0] ⊗ |u ⊕ v⟩_q[1] }}
   outcomes   none
-  within     0  (Clifford only — exact)
-  paths      all  (2^0 outcome branches)
   resource   { meas: 0, frame: 3, magicT: 0 }
 
 spec kickbackCX:
@@ -156,8 +154,6 @@ spec kickbackCX:
   assumes    {{ |v⟩_q[ctl] ⊗ |−⟩_q[tgt] }}
   ensures    {{ (-1)^v * ( |v⟩_q[ctl] ⊗ |−⟩_q[tgt] ) }}
   outcomes   none
-  within     0  (Clifford only — exact)
-  paths      all  (2^0 outcome branches)
   resource   { meas: 0, frame: 3, magicT: 0 }
 
 spec qubitSwap:
@@ -166,8 +162,6 @@ spec qubitSwap:
   assumes    {{ |u⟩_q[a] ⊗ |v⟩_q[b] }}
   ensures    {{ |v⟩_q[a] ⊗ |u⟩_q[b] }}
   outcomes   none
-  within     0  (Clifford only — exact)
-  paths      all  (2^0 outcome branches)
   resource   { meas: 0, frame: 9, magicT: 0 }
 
 spec nparH:
@@ -175,8 +169,6 @@ spec nparH:
   assumes    {{ |0⟩_q[base,base+n) }}
   ensures    {{ Σ x < 2^n . (1 / sqrt(2^n)) * |x⟩_q[base,base+n) }}
   outcomes   none
-  within     0  (Clifford only — exact)
-  paths      all  (2^0 outcome branches)
   resource   { meas: 0, frame: n·3, magicT: 0 }
 
 spec hLayerCollapsed:
@@ -185,27 +177,21 @@ spec hLayerCollapsed:
   assumes    {{ |v⟩_q[base] }}
   ensures    {{ Σ b < 2 . hIter(n, v, b) * |b⟩_q[base] }}
   outcomes   none
-  within     0  (Clifford only — exact)
-  paths      all  (2^0 outcome branches)
   resource   { meas: 0, frame: n·3, magicT: 0 }
 
 spec rzLadder:
   requires   q0 < dim  ∧  3 ≤ j
   assumes    {{ |0⟩_q[q0] + |1⟩_q[q0] }}
-  ensures    {{ |0⟩_q[q0] + (ω(-n, 2^(j+1)) * |1⟩_q[q0]) }}
+  ensures    {{ |0⟩_q[q0] + (ω(-n, 2^(j+1)) * |1⟩_q[q0]) }}  within ‖·‖ ≤ (n·tSynth[j+1])·epsT
   outcomes   none
-  within     (n·tSynth[j+1])·epsT
-  paths      all  (2^0 outcome branches)
   resource   { meas: 0, frame: 0, magicT: n·tSynth[j+1] }
 
 spec rungCell:
   ∀ u < 2 . ∀ v < 2 .
   requires   base + 1 + k < dim
   assumes    {{ |u⟩_q[base+1+k] ⊗ |v⟩_q[base] }}
-  ensures    {{ ω(-(u * v), 2^(k+2)) * ( |u⟩_q[base+1+k] ⊗ |v⟩_q[base] ) }}
+  ensures    {{ ω(-(u * v), 2^(k+2)) * ( |u⟩_q[base+1+k] ⊗ |v⟩_q[base] ) }}  within ‖·‖ ≤ (tSynth[k+1+2]+(tSynth[k+1+2]+tSynth[k+1+2]))·epsT
   outcomes   none
-  within     (tSynth[k+1+2]+(tSynth[k+1+2]+tSynth[k+1+2]))·epsT
-  paths      all  (2^0 outcome branches)
   resource   { meas: 0, frame: 0, magicT: tSynth[k+1+2]+(tSynth[k+1+2]+tSynth[k+1+2]) }
 
 spec MAJ:
@@ -213,10 +199,8 @@ spec MAJ:
   requires   a ≠ b  ∧  a ≠ cin  ∧  b ≠ cin
   ∧  a < dim  ∧  b < dim  ∧  cin < dim
   assumes    {{ |u⟩_q[a] ⊗ |v⟩_q[b] ⊗ |w⟩_q[cin] }}
-  ensures    {{ |u ⊕ w⟩_q[a] ⊗ |v ⊕ w⟩_q[b] ⊗ |maj3(u, v, w)⟩_q[cin] }}
+  ensures    {{ |u ⊕ w⟩_q[a] ⊗ |v ⊕ w⟩_q[b] ⊗ |maj3(u, v, w)⟩_q[cin] }}  within ‖·‖ ≤ 7·epsT
   outcomes   none
-  within     7·epsT
-  paths      all  (2^14 outcome branches)
   resource   { meas: 14, frame: 26, magicT: 7 }
 
 spec deferMz:
@@ -225,8 +209,6 @@ spec deferMz:
   assumes    {{ |v⟩_q[a] ⊗ |0⟩_q[w] }}
   ensures    {{ |0⟩_q[a] ⊗ |v⟩_q[w] }}
   outcomes   none
-  within     0  (Clifford only — exact)
-  paths      all  (2^0 outcome branches)
   resource   { meas: 0, frame: 6, magicT: 0 }
 
 spec mz:
@@ -235,8 +217,6 @@ spec mz:
   + ((ω(phaseNum, phaseDen) * sin(theta)) * |1⟩_q[q0]) }}
   ensures    {{ |0⟩_q[q0] }}
   outcomes   Pr[ c[0] = 0 ] = (cos(theta))^2  ∧  Pr[ c[0] = 1 ] = (sin(theta))^2
-  within     0  (Clifford only — exact)
-  paths      all  (2^1 outcome branches)
   resource   { meas: 1, frame: 1, magicT: 0 }
 
 spec gadgetPaper:
@@ -247,8 +227,6 @@ spec gadgetPaper:
   assumes    {{ Σ x < 2^n . α(x) * ( |x⟩_q[d,d+n) ⊗ |0⟩_q[a] ) }}
   ensures    {{ Σ x < 2^n . α(x) * ( |x⟩_q[d,d+n) ⊗ |0⟩_q[a] ) }}
   outcomes   none
-  within     0  (Clifford only — exact)
-  paths      all  (2^1 outcome branches)
   resource   { meas: 1, frame: n·3+(3+(n+1)), magicT: 0 }
 
 spec djOracle:
@@ -257,11 +235,7 @@ spec djOracle:
   assumes    {{ |x⟩_q[0,n) ⊗ |−⟩_q[n] }}
   ensures    {{ (-1)^(djF(n, a, x)) * ( |x⟩_q[0,n) ⊗ |−⟩_q[n] ) }}
   outcomes   none
-  within     0  (Clifford only — exact)
-  paths      all  (2^0 outcome branches)
   resource   { meas: 0, frame: n·3, magicT: 0 }
 
 spec program:
-  within     0  (Clifford only — exact)
-  paths      all  (2^0 outcome branches)
   resource   { meas: 0, frame: 0, magicT: 0, bound: library-no-entry-point }
