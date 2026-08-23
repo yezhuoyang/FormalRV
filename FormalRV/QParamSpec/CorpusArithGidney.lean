@@ -303,4 +303,109 @@ theorem gidFinalCx_row_is_satisfiable (F : Nat) (c : Ctx)
       (gateCom 8 (gidney_final_cx_cascade 2)) :=
   gidFinalCx_meets_its_spec F c 8 2 hnc (by omega) _ (gidFinalCx_lower 8 2)
 
+
+/-! ## §6 ★★★★★★ THE PER-BIT CELLS, AS `Gate`s THAT MATCH THE PARSE
+
+★ Each cell below is the RIGHT-nested gate the `.prog` body parses to.  The legacy
+`gidney_adder_bit_step_faithful_*` are the same gates LEFT-nested (§2b), so the two are
+interchangeable under `applyNat` and NOT under `gateCom` — which is exactly why the parse-side
+gate is defined here rather than the legacy one being quoted directly.
+
+⚠ `gidIntG i` uses `3*i - 1` where the legacy uses `carry_idx (i-1)`.  At `i ≥ 1` these are the
+same wire.  At `i = 0` they are NOT: ℕ-monus sends the legacy to `carry_idx 0 = 2` and the parse to
+`0`.  The cell family is therefore only claimed at `i ≥ 1`, which is where `gidForwardProp` calls
+it — and it is the same `i = 0` truncation that made `gidLast` emit `CX(q,q)` before its guard. -/
+
+def gidFirstG : Gate :=
+  Gate.seq (Gate.CCX 0 1 2) (Gate.seq (Gate.CX 2 3) (Gate.CX 2 4))
+
+def gidIntG (i : Nat) : Gate :=
+  Gate.seq (Gate.CCX (3*i) (3*i+1) (3*i+2))
+    (Gate.seq (Gate.CX (3*i-1) (3*i+2))
+      (Gate.seq (Gate.CX (3*i+2) (3*i+3)) (Gate.CX (3*i+2) (3*i+4))))
+
+/-- ★★★★★ the parse-side FIRST cell has the legacy's action — `rfl`, by §2b. -/
+theorem gidFirstG_applyNat (f : BasisFn) :
+    Gate.applyNat gidFirstG f = Gate.applyNat gidney_adder_bit_step_faithful_first f := rfl
+
+/-- ★★★★★ …and so does the INTERIOR cell, at every `i ≥ 1`. -/
+theorem gidIntG_applyNat (J : Nat) (f : BasisFn) :
+    Gate.applyNat (gidIntG (J+1)) f
+      = Gate.applyNat (gidney_adder_bit_step_faithful_interior (J+1)) f := by
+  show Gate.applyNat (Gate.CX (3*(J+1)+2) (3*(J+1)+4))
+        (Gate.applyNat (Gate.CX (3*(J+1)+2) (3*(J+1)+3))
+          (Gate.applyNat (Gate.CX (3*(J+1)-1) (3*(J+1)+2))
+            (Gate.applyNat (Gate.CCX (3*(J+1)) (3*(J+1)+1) (3*(J+1)+2)) f))) = _
+  have h : 3*(J+1) - 1 = 3*J + 2 := by omega
+  rw [h]
+  rfl
+
+/-! ### the CELL of `gidForwardProp`, by cases on the trip
+
+★ `if i ≠ 0` cannot be resolved at a symbolic `i`, but inside `unrollAsc` the index is a bound `k`,
+so a single `cases k` makes both branches `rfl` — the `gidneyForwardProp_lower` recipe from
+`Corpus/MeasAdder/Proof.lean` §10, reused unchanged. -/
+
+def gidPropCellG : Nat → Gate
+  | 0     => gidFirstG
+  | J + 1 => gidIntG (J+1)
+
+abbrev fpBody : Circ :=
+  Circ.ite (GPred.nonzero (GExpr.var "i"))
+    (Circ.call "gidInterior" [GExpr.var "i"] MapExpr.idM)
+    (Circ.call "gidFirst" [] MapExpr.idM)
+
+theorem gidPropCell_lower (dim k F : Nat) (env venv : List (String × Nat)) :
+    (FormalRV.QParam.elabAt gidGadgets [] (F+6) (("i", 0+k) :: env)
+        fpBody).toBaseCom [] dim venv 0
+      = some (gateCom dim (gidPropCellG k)) := by
+  rw [Nat.zero_add]
+  cases k with
+  | zero => rfl
+  | succ J =>
+      -- ⚠ the elaborator emits every wire as `0 + e`, and `Nat.add 0 e` does NOT reduce at a
+      --   symbolic `e`.  At `k = 0` the wires are literals so `rfl` closes it; at `J+1` they are
+      --   not, and `Nat.zero_add` is the only non-`rfl` step — the same one `fcCell_lower` pays.
+      show _ = some (gateCom dim (gidIntG (J+1)))
+      simp only [gidIntG, Nat.zero_add]
+      -- ⚠ `rfl` on the whole `Option` equality does NOT close it: the LHS is `toBaseCom (elabAt …)`,
+      --   which the elaborator will not unfold against a goal whose RHS still carries `0 + e`.
+      --   Pushing under `some` with `congrArg` lets `Nat.zero_add` fire on the payload first, and
+      --   then the two `BaseCom`s ARE definitionally equal.
+      exact congrArg some (by simp only [Nat.zero_add]; rfl)
+
+/-- ★★★★★★ **THE PARSE OF `gidForwardProp` IS `ascGate gidPropCellG`.** -/
+theorem gidForwardProp_lower_G (dim N F : Nat) (env venv : List (String × Nat)) :
+    (FormalRV.QParam.elabAt gidGadgets [] (F+8) env
+        (Circ.call "gidForwardProp" [GExpr.lit N] MapExpr.idM)).toBaseCom [] dim venv 0
+      = some (gateCom dim (ascGate gidPropCellG N)) := by
+  show (FormalRV.QParam.unrollAsc
+          (fun k => FormalRV.QParam.elabAt gidGadgets [] (F+6) (("i", 0+k) :: env)
+            fpBody) N).toBaseCom [] dim venv 0 = _
+  exact toBaseCom_unrollAsc_gate [] venv 0 _ gidPropCellG
+    (fun k => gidPropCell_lower dim k F env venv) N
+
+/-- ★★★★★★ **THE ASCENDING TREE HAS THE LEGACY CASCADE'S ACTION.**
+
+⚠ This is the bridge §2b exists for, and it is where the legacy's non-uniform base case is paid
+for.  `gidney_adder_forward_with_propagation` is `| 0 => I | 1 => first | n+2 => seq (prop …) …`,
+so at `n = 1` it is `first` while `ascGate` is `seq I first`.  They are DIFFERENT TERMS and the
+same FUNCTION; `applyNat` cannot tell them apart and `gateCom` can. -/
+theorem ascGate_prop_applyNat : ∀ (n : Nat) (f : BasisFn),
+    Gate.applyNat (ascGate gidPropCellG n) f
+      = Gate.applyNat (gidney_adder_forward_with_propagation n) f := by
+  intro n
+  induction n with
+  | zero => intro f; rfl
+  | succ m ih =>
+      intro f
+      cases m with
+      | zero =>
+          show Gate.applyNat (gidPropCellG 0) (Gate.applyNat (ascGate gidPropCellG 0) f) = _
+          exact gidFirstG_applyNat f
+      | succ J =>
+          show Gate.applyNat (gidPropCellG (J+1)) (Gate.applyNat (ascGate gidPropCellG (J+1)) f) = _
+          rw [ih f]
+          exact gidIntG_applyNat J _
+
 end FormalRV.QParamSpec.CorpusArithGidney
