@@ -202,6 +202,7 @@ import FormalRV.QParamSpec.CorpusMeasAdder
 -- ★★★★★ ADDED 2026-08-22.  50_Shor: 25 gadgets + all 26 spec blocks, program half INCLUDED.
 -- Unblocked by the `Parser.lean` requires/define fix in the same session.
 import FormalRV.QParamSpec.CorpusShor
+import FormalRV.QParamSpec.CorpusGrover
 import FormalRV.QParamSpec.MeasAdderGadgets
 -- ★★★★★★ ADDED 2026-08-21.  LOOKUP'S `resource` COLUMN, AS A PARSE.  The lane's `.prog` carried
 -- ONE spec line (`requires`) until today; the corpus's nine `define`s and its `resource` are
