@@ -8053,6 +8053,47 @@ theorem mcpCells (F : Nat) (c : Ctx) (dim bits jx : Nat) (val : SExpr)
       by simp only [hqe]; exact mcpEnc_off bits _ jx (bits + 1*q.2) (by omega) hanc⟩
 
 set_option maxHeartbeats 4000000 in
+theorem revRegSwap_wellTyped_tight (n oA oB dim : Nat)
+    (hA : oA + n ≤ dim) (hB : oB + n ≤ dim) (hdisj : oA + n ≤ oB) (hn : 0 < n) :
+    ∀ k, k ≤ n → Gate.WellTyped dim (reverse_register_swap_aux n oA oB k) := by
+  intro k
+  induction k with
+  | zero => intro _; show 0 < dim; omega
+  | succ m ih =>
+      intro hk
+      exact ⟨ih (by omega),
+        qubit_swap_wellTyped dim _ _ (by omega) (by omega) (by omega)⟩
+
+/-- ★★★ the adapter is well-typed at the corpus's OWN declared width. -/
+theorem encode_to_mult_adapter_wellTyped_tight (bits dim : Nat)
+    (hb1 : 1 ≤ bits) (hdim : 4*bits+3 ≤ dim) :
+    Gate.WellTyped dim (encode_to_mult_adapter bits) := by
+  show Gate.WellTyped dim (reverse_register_swap bits 0 (bits + mult_control_idx bits 0))
+  have hmc : bits + mult_control_idx bits 0 = 3*bits+3 := by
+    show bits + (2 + (2*bits + 1) + 0) = _; omega
+  rw [hmc]
+  exact revRegSwap_wellTyped_tight bits 0 (3*bits+3) dim (by omega) (by omega)
+    (by omega) (by omega) bits (le_refl _)
+
+/-- ⚠⚠ the row's `hC2` IS INHABITED — the corpus's `modMulMCP` really does lower. -/
+theorem modMulMCP_lowers (dim bits N a ainv G : Nat) (env venv : List (String × Nat)) :
+    ∃ Cm : BaseCom dim, (FormalRV.QParam.elabAt shGadgets [] (G+27) env
+        (Circ.call "modMulMCP"
+          [GExpr.lit bits, GExpr.lit N, GExpr.lit a, GExpr.lit ainv]
+          MapExpr.idM)).toBaseCom [] dim venv 0 = some Cm := by
+  obtain ⟨e', he'⟩ : ∃ e', (FormalRV.QParam.elabAt shGadgets [] (G+24) env
+      (Circ.call "modMulInPlace"
+        [GExpr.lit bits, GExpr.lit N, GExpr.lit a, GExpr.lit ainv]
+        MapExpr.idM)).toBaseCom [] dim venv (0 + bits) = some e' :=
+    Option.isSome_iff_exists.mp
+      (FormalRV.Shor.ProgramAdapters.CircBaseComGateFragment.straightLine_lowers dim [] _
+        (modMulInPlace_straightLine bits N a ainv G env) venv (0 + bits) _
+        (modMulInPlace_toGate bits N a ainv G env venv))
+  exact ⟨_, toBaseCom_seq [] venv 0 _ _ _ _
+    (encodeAdapter_lower_gate dim bits (G+14) env venv)
+    (toBaseCom_seq [] venv 0 _ _ _ _ he'
+      (encodeAdapter_lower_gate dim bits (G+13) env venv))⟩
+
 /-- ★★★★★★ **THE `modMulMCP` ROW** — the last basis row of the corpus.
 
     ⚠ Unlike every other `_correct`, this one takes the LOWERING as a hypothesis rather than
@@ -8065,13 +8106,14 @@ theorem modMulMCP_correct (F : Nat) (c : Ctx) (dim bits N a ainv : Nat)
     (hac : c.lookupVar "a" = (a : ℂ))
     (hd : 0 < dim) (hb1 : 1 ≤ bits) (hN0 : 0 < N) (h2N : 2*N ≤ 2^bits)
     (hle : ainv ≤ N) (hinv : (a * ainv) % N = 1) (hdim : 4*bits+3 ≤ dim)
-    (hwtA : Gate.WellTyped dim (encode_to_mult_adapter bits))
     (G : Nat) (env venv : List (String × Nat)) (Cm : BaseCom dim)
     (hC2 : (FormalRV.QParam.elabAt shGadgets [] (G+27) env
             (Circ.call "modMulMCP"
               [GExpr.lit bits, GExpr.lit N, GExpr.lit a, GExpr.lit ainv]
               MapExpr.idM)).toBaseCom [] dim venv 0 = some Cm) :
     specTriple shModMulMCPReq shDefs (F+(bits+2)) c dim Cm := by
+  have hwtA : Gate.WellTyped dim (encode_to_mult_adapter bits) :=
+    encode_to_mult_adapter_wellTyped_tight bits dim hb1 hdim
   refine specTriple_of_basis_relabel shModMulMCPReq shDefs (F+(bits+2)) c dim Cm _ _
     (fun c' => encodeDataZeroAnc bits (sqir_modmult_rev_anc bits)
       ((a * toN (SExpr.evalF shDefs (F+(bits+1)) c' (SExpr.var "u"))) % N))
@@ -8103,5 +8145,19 @@ theorem modMulMCP_correct (F : Nat) (c : Ctx) (dim bits N a ainv : Nat)
       modmult_MCP_gate_apply_encode bits N a ainv ju hb1 hN0 (by omega) h2N hle hjuN hinv]
 
 end GateArrow
+
+
+
+/-- ⚠⚠ **ANTI-VACUITY.**  Every hypothesis of `modMulMCP_correct` is inhabited at a real setting:
+    `bits=3, N=3, a=1, ainv=1` (so `(a*ainv) % N = 1`) at the block's declared `dim = 4*bits+3 = 15`,
+    with `hC2` supplied by the corpus's OWN lowering via `modMulMCP_lowers`. -/
+theorem modMulMCP_row_is_satisfiable (F : Nat) (c : Ctx)
+    (hnc : c.lookupVar "bits" = ((3 : Nat) : ℂ)) (hNc : c.lookupVar "N" = ((3 : Nat) : ℂ))
+    (hac : c.lookupVar "a" = ((1 : Nat) : ℂ)) :
+    ∃ Cm : BaseCom 15, specTriple shModMulMCPReq shDefs (F+(3+2)) c 15 Cm := by
+  obtain ⟨Cm, hCm⟩ := modMulMCP_lowers 15 3 3 1 1 0 [] []
+  exact ⟨Cm, modMulMCP_correct F c 15 3 3 1 1 hnc hNc hac
+    (by omega) (by omega) (by omega) (by norm_num) (by omega) (by norm_num) (by omega)
+    0 [] [] Cm hCm⟩
 
 end FormalRV.QParamSpec.CorpusShor
