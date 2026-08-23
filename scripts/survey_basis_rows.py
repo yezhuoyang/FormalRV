@@ -105,6 +105,13 @@ ALIAS = {
     ("50_Shor.prog",   "UMA"):        "uma",
     ("50_Shor.prog",   "MAJinv"):     "majinv",
     ("50_Shor.prog",   "qubitSwap"):  "qubitSwapW",
+    # ⚠⚠ CAUGHT 2026-08-23, AND IT INFLATED THE TOTAL BY ONE.  `01_primer` and `50_Shor` BOTH
+    # declare `nparH`, and `proved()` collects `_correct` stems GLOBALLY — so the moment
+    # `CorpusPrimer.nparH_correct` landed, this table's absence made the survey report Shor's
+    # `nparH` as proved too.  It is NOT: `Corpus/Shor/Proof.lean` parses `shNparHReq` and stops
+    # there.  The two blocks are not even the same parse — Shor's binder is `v`, the primer's is
+    # `x` — so they need two proofs, or one generic lemma applied twice.
+    ("50_Shor.prog",   "nparH"):      "shNparH",
 }
 
 
