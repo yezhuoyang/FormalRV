@@ -83,35 +83,44 @@ partial def parseStmt (ln ind : Nat) (l : String) (rest : Lines) :
   --   A rotation whose ANGLE IS A PARAMETER has no fixed Clifford+T sequence -- the T-count
   --   depends on the exponent -- so it declares its cost instead of pretending to a circuit.
   --   ⚠ Tested BEFORE `rot `, which is a prefix of it.
-  -- ★ `ppmrot(pi/2^e) <P> costs \{ t: _, clifford: _, qubits: _, cbits: _ }`
-  --   The ANGLE sits with the opcode; the axis follows as ordinary Pauli factors, each naming its
-  --   register (`Z q[0]`).  A rotation whose angle is a PARAMETER has no fixed Clifford+T
-  --   sequence, so it declares its cost instead of pretending to a circuit.
+  -- ★ `ppmrot(pi/2^e) <P> with <m> magic states anc[lo,hi) c[lo,hi)`
+  --   A rotation whose angle is a PARAMETER has no fixed Clifford+T sequence, so it names its
+  --   RESOURCE instead of pretending to a circuit -- and it names SITES, not counts: which ancilla
+  --   qubits and which classical bits, in the half-open form `.qec` writes for `alloc anc[0,5)`.
+  --   ⚠ The gate count is deliberately absent: it follows from the angle and the magic count.
+  --     The SITES do not follow from anything, which is why they must be written.
   else if l.startsWith "ppmrot(" then
     match (l.drop 7).toString.splitOn ")" with
     | angS :: restParts@(_ :: _) =>
       let a := angS.trim
       if !a.startsWith "pi/2^" then
-        .error s!"line {ln}: expected `ppmrot(pi/2^e) <P> costs \{ … }`"
+        .error s!"line {ln}: expected `ppmrot(pi/2^e) <P> with <m> magic states anc[lo,hi) c[lo,hi)`"
       else
         let e ← parseExpr (a.drop 5).toString
-        match (String.intercalate ")" restParts).splitOn " costs " with
-        | [pauli, costPart] =>
-          let c := costPart.trim
-          if !(c.startsWith "{" && c.endsWith "}") then
-            .error s!"line {ln}: expected a `costs \{ t: …, clifford: …, qubits: …, cbits: … }` block"
-          else
-            let fields := (((c.drop 1).toString.dropRight 1).splitOn ",").map String.trim
-            let get (k : String) : Except String GExpr :=
-              match fields.find? (fun f => f.startsWith (k ++ ":")) with
-              | some f => parseExpr (f.drop (k.length + 1)).toString
-              | none   => .error s!"line {ln}: `costs` is missing `{k}:`"
-            let P ← parsePauli pauli
-            if P.isEmpty then .error s!"line {ln}: `ppmrot` needs at least one Pauli factor"
-            else return (.ppmRot (P.map (fun f => (⟨f.2, f.1⟩ : PFactorS))) e
-                          (← get "t") (← get "clifford") (← get "qubits") (← get "cbits"), rest)
-        | _ => .error s!"line {ln}: a `ppmrot` must declare `costs \{ t: …, clifford: …, qubits: …, cbits: … }`"
-    | _ => .error s!"line {ln}: expected `ppmrot(pi/2^e) <P> costs \{ … }`"
+        match (String.intercalate ")" restParts).splitOn " with " with
+        | [pauli, res] =>
+          match res.trim.splitOn " magic states " with
+          | [mS, sites] =>
+            let m ← parseExpr mS
+            let parts := (sites.trim.splitOn " ").filter (fun x => !x.trim.isEmpty)
+            match parts with
+            | [ancS, cS] =>
+              let range (nm tag : String) : Except String (GExpr × GExpr) := do
+                let x := nm.trim
+                if !(x.startsWith (tag ++ "[") && x.endsWith ")") then
+                  .error s!"line {ln}: expected `{tag}[lo,hi)`, got `{x}`"
+                else match ((x.drop (tag.length + 1)).toString.dropRight 1).splitOn "," with
+                  | [lo, hi] => return (← parseExpr lo, ← parseExpr hi)
+                  | _ => .error s!"line {ln}: `{tag}[lo,hi)` needs two bounds, got `{x}`"
+              let (al, ah) ← range ancS "anc"
+              let (cl, ch) ← range cS "c"
+              let P ← parsePauli pauli
+              if P.isEmpty then .error s!"line {ln}: `ppmrot` needs at least one Pauli factor"
+              else return (.ppmRot (P.map (fun f => (⟨f.2, f.1⟩ : PFactorS))) e m al ah cl ch, rest)
+            | _ => .error s!"line {ln}: expected `anc[lo,hi) c[lo,hi)` after `magic states`"
+          | _ => .error s!"line {ln}: expected `<m> magic states anc[lo,hi) c[lo,hi)` after `with`"
+        | _ => .error s!"line {ln}: a `ppmrot` must say `with <m> magic states anc[lo,hi) c[lo,hi)`"
+    | _ => .error s!"line {ln}: expected `ppmrot(pi/2^e) <P> with …`"
   else if l.startsWith "rot " then
     match (l.drop 4).toString.splitOn " by " with
     | [pauli, ang] =>

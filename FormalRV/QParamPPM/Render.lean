@@ -103,11 +103,13 @@ def renderBody : Nat → PPMSymN → List String
   | i, .prepMagic sp d => [ind i ++ "prepare " ++ sp.pretty ++ " -> q[" ++ d.pretty ++ "]"]
   -- ★ THE PARAMETRIC ROTATION CARRIES ITS COST ON ITS OWN LINE.  A reader can price it without
   --   knowing a synthesis algorithm, and a checker can hold the program to what it wrote.
-  | i, .ppmRot ax e tc cl an cb =>
-      -- ★ THE ANGLE SITS WITH THE OPCODE, then the axis: `ppmrot(pi/2^k) Z q[0]`.
+  -- ★ THE SITES ARE NAMED, NOT COUNTED: `anc[lo,hi)` and `c[lo,hi)`, the same half-open form
+  --   `.qec` uses for `alloc anc[0,5)`.  A count cannot say whether two rotations collide.
+  | i, .ppmRot ax e m al ah cl ch =>
       [ind i ++ "ppmrot(pi/2^" ++ e.pretty ++ ") " ++ axisOf ax
-        ++ " costs { t: " ++ tc.pretty ++ ", clifford: " ++ cl.pretty
-        ++ ", qubits: " ++ an.pretty ++ ", cbits: " ++ cb.pretty ++ " }"]
+        ++ " with " ++ m.pretty ++ " magic states"
+        ++ " anc[" ++ al.pretty ++ "," ++ ah.pretty ++ ")"
+        ++ " c[" ++ cl.pretty ++ "," ++ ch.pretty ++ ")"]
   | i, .call nm as m   =>
       [ind i ++ nm ++ "(" ++ String.intercalate ", " (as.map GExpr.pretty) ++ ") " ++ mapOf m]
   | i, .app a b        => renderBody i a ++ renderBody i b
@@ -126,11 +128,9 @@ def renderBody : Nat → PPMSymN → List String
   | i, .ite p x y      =>
       -- ⚠ `predOf`, not `repr` (which prints the Lean CONSTRUCTOR PATH) and not `GPred.pretty`
       --   (which prints a RETIRED spelling the reader refuses).
-      -- ⚠⚠ AN EMPTY BRANCH MUST NOT BE PRINTED AS AN EMPTY BLOCK.  `ite p x .nop` is how a
-      --   one-armed `if` is stored, and emitting a bare `else:` under it produced `else` has an
-      --   empty body -- refused by the reader.  A `.nop` THEN-branch is printed by NEGATING the
-      --   predicate, which is exactly how `parsePred` stores `not p` (a polarity bit, no `GPred`
-      --   negation constructor).
+      -- ⚠⚠ AN EMPTY BRANCH MUST NOT BE PRINTED AS AN EMPTY BLOCK: a bare `else:` under a one-armed
+      --   `if` produced "`else` has an empty body", refused by the reader.  A `.nop` THEN-branch is
+      --   printed by NEGATING the predicate, which is how `parsePred` stores `not p`.
       let xs := renderBody (i + 2) x
       let ys := renderBody (i + 2) y
       if xs.isEmpty && ys.isEmpty then []

@@ -215,17 +215,21 @@ inductive PPMSymN where
   would be a fabricated circuit.  A FIXED angle is different — that compiles to a definite
   Clifford+T sequence with a known error — so only the parametric case needs this node.
 
-  ★ SO THE INSTRUCTION CARRIES ITS RESOURCE INSTEAD OF ITS CIRCUIT.  `tCount`, `cliffords`,
-  `ancillas` and `cbits` are `GExpr`s in the program's own parameters, so the cost of a parametric
-  rotation is STATED, parametric, and checkable — exactly the shape every other resource claim in
-  this repo has.
+  ★★ SO THE INSTRUCTION NAMES ITS RESOURCE INSTEAD OF CARRYING ITS CIRCUIT — AND IT NAMES RANGES,
+  NOT COUNTS.  `anc[lo,hi)` and `c[lo,hi)` say WHICH ancilla qubits and WHICH classical bits this
+  rotation uses, in the same half-open form `.qec` writes for `alloc anc[0,5)` and `-> c[0,48)`.
 
-  ⚠⚠ THE FOUR FIELDS ARE THE PROGRAM'S CLAIM, NOT THIS FILE'S DERIVATION.  Nothing here computes a
+  ⚠⚠ A COUNT IS NOT ENOUGH, and that is the whole reason this changed.  "4 ancillas" cannot tell
+  you whether two rotations in the same loop body land on the SAME four ancillas — the collision a
+  schedule has to avoid is a statement about ranges, and a number cannot express it.  The gate count
+  is left OUT because it can be inferred from the angle and the magic count; the SITES cannot.
+
+  ⚠⚠ THE FIELDS ARE THE PROGRAM'S CLAIM, NOT THIS FILE'S DERIVATION.  Nothing here computes a
   synthesis cost; a synthesis policy (Ross-Selinger, an exact ladder, a truncation) belongs to
   whatever produces the program, and the spec layer's job is to hold the listing to what it wrote.
   A number invented here would be a resource estimate with no source. -/
-  | ppmRot (axis : List PFactorS) (exp : GExpr)
-           (tCount cliffords ancillas cbits : GExpr)
+  | ppmRot (axis : List PFactorS) (exp : GExpr) (magic : GExpr)
+           (ancLo ancHi : GExpr) (cLo cHi : GExpr)
   deriving Repr, DecidableEq
 
 /-- **SUBSTITUTE A GADGET'S PARAMETERS.**  ⚠ Phase L0: inlining a `call` means replacing the
@@ -258,9 +262,9 @@ def PPMSymN.substE (σ : List (String × GExpr)) : PPMSymN → PPMSymN
   | .forRangeDown v h b   => .forRangeDown v (h.subst σ) (PPMSymN.substE σ b)
   | .call nm as m   => .call nm (as.map (fun a => a.subst σ)) m
   | .prepMagic sp d => .prepMagic sp (d.subst σ)
-  | .ppmRot ax e tc cl an cb =>
-      .ppmRot (ax.map (fun f => ⟨f.qubit.subst σ, f.kind⟩)) (e.subst σ)
-        (tc.subst σ) (cl.subst σ) (an.subst σ) (cb.subst σ)
+  | .ppmRot ax e m al ah cl ch =>
+      .ppmRot (ax.map (fun f => ⟨f.qubit.subst σ, f.kind⟩)) (e.subst σ) (m.subst σ)
+        (al.subst σ) (ah.subst σ) (cl.subst σ) (ch.subst σ)
 
 /-- A PPM gadget definition — the parametric analogue of `GadgetDef`. -/
 structure PPMGadget where
@@ -414,7 +418,7 @@ partial def PPMSymN.eventsIn (genv : PPMGadgetEnv) (env : VarEnv) (aenv : ArrEnv
   --   events to emit.  Its cost travels with the instruction instead (`tCount` and friends),
   --   and the spec layer reads it there.  Emitting an approximation here would put a
   --   fabricated circuit on the ground rail.
-  | .ppmRot _ _ _ _ _ _ => []
+  | .ppmRot _ _ _ _ _ _ _ => []
 
 /-- **★★★ CALLS THIS ELABORATION DROPPED.**  ⚠ THE COMPANION `eventsIn` HAD NO COUNTERPART.
 
@@ -460,7 +464,7 @@ partial def PPMSymN.callRefusals (genv : PPMGadgetEnv) (env : VarEnv) (aenv : Ar
   -- A magic preparation contains no call, so it refuses nothing.
   | .prepMagic _ _ => 0
   -- A parametric rotation contains no call.
-  | .ppmRot _ _ _ _ _ _ => 0
+  | .ppmRot _ _ _ _ _ _ _ => 0
 
 /-- **STAGE ONE, GADGET-FREE.**  ⚠ UNCHANGED behaviour: the `oldRoute = newRoute` `#guard`s ride
 on this function, so Phase L0 added `eventsIn` BESIDE it rather than rewriting it.  A `.call` here
@@ -503,7 +507,7 @@ def PPMSymN.events (env : VarEnv) (aenv : ArrEnv) (off : Nat) : PPMSymN → List
   --   events to emit.  Its cost travels with the instruction instead (`tCount` and friends),
   --   and the spec layer reads it there.  Emitting an approximation here would put a
   --   fabricated circuit on the ground rail.
-  | .ppmRot _ _ _ _ _ _ => []
+  | .ppmRot _ _ _ _ _ _ _ => []
 
 /-! ## §4. ★★★★ STAGE TWO — THE ALLOCATOR.
 
