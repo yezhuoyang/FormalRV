@@ -28,7 +28,8 @@ LEAN  = os.path.join(ROOT, "FormalRV", "QParamSpec")
 # the six DESIGN-corpus files.  60_GE2021 / 70_Gidney2025 are out of scope for the proof pass.
 FILES = ["01_primer.prog", "10_DJ.prog", "20_Grover.prog",
          "30_MeasAdder.prog", "40_Lookup.prog", "50_Shor.prog"]
-CORPUS_LEAN = ["CorpusPrimer.lean", "CorpusShor.lean", "CorpusMeasAdder.lean"]
+CORPUS_LEAN = ["CorpusPrimer.lean", "CorpusShor.lean", "CorpusMeasAdder.lean",
+               "CorpusGrover.lean"]
 
 # a gate with no basis action, or a construct that leaves the unitary basis fragment
 NONBASIS_GATE = re.compile(r'^\s*(H|Rz|Rx|Ry|S|T|Z|CZ|SWAP|measure|when|ctrl|uncompute)\b')
@@ -93,7 +94,12 @@ def proved():
     names = set()
     for f in CORPUS_LEAN:
         p = os.path.join(LEAN, f)
-        if not os.path.exists(p): continue
+        if not os.path.exists(p):
+            # ⚠ A MISSING FILE USED TO BE SILENT, so adding a Corpus* module (or renaming one)
+            # made its rows invisible and the survey under-reported without saying anything.
+            print("  ⚠ survey: %s is in CORPUS_LEAN but does not exist — its rows are NOT counted"
+                  % f)
+            continue
         for m in re.finditer(r'^theorem\s+([A-Za-z_][A-Za-z0-9_]*)_correct\b',
                              io.open(p, encoding='utf-8').read(), re.M):
             names.add(m.group(1).lower())
