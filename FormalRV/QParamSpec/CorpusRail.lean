@@ -695,6 +695,81 @@ theorem update_writeBits_range_is_satisfiable (W : Nat) (hW : 0 < W) :
     simp [Nat.testBit_succ])
 
 
+/-! ### §9d ★★★★★★ **THE SECOND DRIVER** — the corpus's dominant row shape, in ONE theorem
+
+⚠ Measured over the four rows written on 2026-08-22/23 (`gidneyFirst`, `gidneyInterior`,
+`gidneyLast`, `finalCxCascade`, `gidneyForwardProp`, `gidneyForward`): **~45 of ~60 lines per row
+were IDENTICAL** — `rw [X_binders]; intro`, the `withVar` lookups, `writerCells_range_mem` + `omega`
+for the ensures conjunct, and the `basisOf` / `wires_range_zero` rewrite for the assumes.  Only the
+band's value, the `define`'s value and the CHANNEL's action differ.
+
+★ `specTriple_of_basis_relabel` (§4) removed the MATRIX boilerplate.  This removes the BINDER and
+BAND boilerplate on top of it, for the shape
+
+      ∀ x < bd .  assumes |x⟩_q[0, E)   ensures |V⟩_q[0, E)
+
+which is every contiguous-band basis row in `30_MeasAdder` and the shape `60_GE2021` /
+`70_Gidney2025` use throughout.  A row is then THREE facts and nothing else:
+`E` means `W`, `V` means `vNat j`, and the channel carries the band write of `j` to that of
+`vNat j`.
+
+⚠ SCOPE, stated so it cannot become the next green-and-dead claim: ONE binder, assumes writer
+exactly `|x⟩_q[0, E)`.  `50_Shor` and `20_Grover` do NOT fit — their writers are TENSORS of
+`.one`/STRIDED bands at a non-zero base, and they need the tensor + stride counterparts of §9.
+That is the next mechanisation step, not a defect of this one. -/
+
+/-- ★★★★★★ **A CONTIGUOUS-BAND BASIS ROW IS THREE FACTS.**  Give the band's width, the `ensures`
+    value, and the channel's action on a band write; everything else is discharged here. -/
+theorem specTriple_of_range_row
+    (b : SpecBlock) (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (C : BaseCom dim)
+    (xv : String) (bd E Vexpr : SExpr) (W : Nat) (vNat : Nat → Nat)
+    (hB : b.binders = [(xv, some bd)])
+    (hA : b.assumes = some { ket := .w (.ketE (.var xv) (.range .q (.lit 0) E)) })
+    (hE : b.ensures = some { ket := .w (.ketE Vexpr (.range .q (.lit 0) E)) })
+    (hW : ∀ j : Nat, SExpr.evalF de fuel (c.withVar xv (j : ℂ)) E = (W : ℂ))
+    (hV : ∀ j : Nat, SExpr.evalF de fuel (c.withVar xv (j : ℂ)) Vexpr = ((vNat j : Nat) : ℂ))
+    (hdim : W ≤ dim)
+    (hrun : ∀ j : Nat,
+      c_eval C (pureOf dim (writeBits (List.range W) j (fun _ => false)))
+        = pureOf dim (writeBits (List.range W) (vNat j) (fun _ => false))) :
+    specTriple b de fuel c dim C := by
+  refine specTriple_of_basis_relabel b de fuel c dim C _ _
+    (fun c' => writeBits (List.range W) (toN (SExpr.evalF de fuel c' Vexpr)) (fun _ => false))
+    hA hE rfl rfl ?_
+  rw [hB]
+  intro j _hj
+  set cc := c.withVar xv ((j : Nat) : ℂ) with hcc
+  have hlx : SExpr.evalF de fuel cc (SExpr.var xv) = ((j : Nat) : ℂ) :=
+    valN_var _ _ _ _ _ (by simp [hcc, Ctx.withVar, Ctx.lookupVar])
+  have hVj : toN (SExpr.evalF de fuel cc Vexpr) = vNat j := valN_toN (hV j)
+  refine ⟨?_, ?_⟩
+  · intro p hp
+    obtain ⟨hlt, hval⟩ := writerCells_range_mem de fuel cc E Vexpr W (vNat j) (hW j) (hV j) p hp
+    refine ⟨by omega, ?_⟩
+    simp only [hVj, writeBits_range, if_pos hlt]
+    exact hval.symm
+  · have hin : basisOf de fuel cc
+        (Writer.ketE (SExpr.var xv) (Band.range Space.q (SExpr.lit 0) E)) (fun _ => false)
+        = writeBits (List.range W) j (fun _ => false) := by
+      simp only [basisOf, wires_range_zero de fuel cc E W (hW j), valN_toN hlx]
+    simp only [hin, hVj]
+    exact hrun j
+
+/-- ⚠⚠ ANTI-VACUITY for §9d.  A driver with five hypotheses could be met by nothing and still be
+    green; here every one is discharged at a REAL parse — `30_MeasAdder`'s `finalCxCascade` —
+    in `CorpusMeasAdder` §9.  This local witness only shows the shape is inhabited at all: the
+    IDENTITY channel on a one-wire band, with `vNat = id`. -/
+theorem specTriple_of_range_row_is_satisfiable
+    (b : SpecBlock) (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (hd : 1 ≤ dim)
+    (hB : b.binders = [("x", some (SExpr.lit 2))])
+    (hA : b.assumes = some { ket := .w (.ketE (.var "x") (.range .q (.lit 0) (.lit 1))) })
+    (hE : b.ensures = some { ket := .w (.ketE (.var "x") (.range .q (.lit 0) (.lit 1))) }) :
+    specTriple b de fuel c dim (Com.cskip : BaseCom dim) :=
+  specTriple_of_range_row b de fuel c dim _ "x" _ _ _ 1 id hB hA hE
+    (fun _ => valN_lit _ _ _ _)
+    (fun j => valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar]))
+    hd (fun _ => rfl)
+
 /-! ## §10 ★★★★★★ THE LOOP, **LOWERED** — the last gap between `elabAt` and `c_eval_loop_basis`
 
 ⚠ §5 already proves that a fold of RELABELLING CELLS relabels by the corresponding fold

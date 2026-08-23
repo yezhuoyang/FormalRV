@@ -1416,65 +1416,42 @@ theorem vCas_fold_eq (N jx : Nat) :
 
 /-! ### THE ROW -/
 
+/-! ★★★ **THROUGH `CorpusRail` §9d's DRIVER.**  ⚠ This row was 45 lines of binder/band plumbing
+plus 12 lines of content; the driver absorbs the plumbing and what is left below IS the content:
+the band width (`3*n-1`, where `requires 1 ≤ n` is spent on the MONUS), the `define`'s value, and
+the loop's action.  Every remaining contiguous-band row should be written this way. -/
+
 set_option maxHeartbeats 4000000 in
 theorem finalCxCascade_correct (F : Nat) (c : Ctx) (dim N : Nat)
     (hNc : c.lookupVar "n" = (N : ℂ)) (hN1 : 1 ≤ N) (hdim : 3*N-1 ≤ dim) :
     specTriple maFinalCxCascadeReq maDefs (F + (2*N+5)) c dim
       ((List.range N).foldl
         (fun acc k => Com.useq acc (Com.embedU (BaseUCom.CNOT (3*k) (3*k+1)))) Com.cskip) := by
-  refine specTriple_of_basis_relabel maFinalCxCascadeReq maDefs (F + (2*N+5)) c dim _ _ _
-    (fun c' => writeBits (List.range (3*N-1))
-        (toN (SExpr.evalF maDefs (F + (2*N+5)) c'
-                (SExpr.app "vCas" [SExpr.var "n", SExpr.var "x"])))
-        (fun _ => false))
-    finalCxCascade_assumes finalCxCascade_ensures rfl rfl ?_
-  rw [finalCxCascade_binders]
-  intro jx _hjx
-  set cc := c.withVar "x" ((jx : Nat) : ℂ) with hcc
   -- `n` is a GADGET PARAMETER, not a spec binder: it survives the `withVar "x"` untouched.
-  have hln : cc.lookupVar "n" = (N : ℂ) := by
-    rw [hcc]; simpa [Ctx.withVar, Ctx.lookupVar] using hNc
-  have hlx : cc.lookupVar "x" = ((jx : Nat) : ℂ) := by rw [hcc]; rfl
-  have hvn : ∀ f, SExpr.evalF maDefs f cc (SExpr.var "n") = ((N : Nat) : ℂ) :=
-    fun f => valN_var _ _ _ _ _ hln
-  have hvx : ∀ f, SExpr.evalF maDefs f cc (SExpr.var "x") = ((jx : Nat) : ℂ) :=
-    fun f => valN_var _ _ _ _ _ hlx
-  -- ⚠ the band width is MONUS; this is where `requires 1 ≤ n` is spent.
-  have hWd : ∀ f, SExpr.evalF maDefs f cc
-      (SExpr.sub (SExpr.mul (.lit 3) (.var "n")) (.lit 1)) = ((3*N-1 : Nat) : ℂ) :=
-    fun f => valN_sub _ _ _ _ _ (3*N) 1
-      (valN_mul _ _ _ _ _ 3 N (valN_lit _ _ _ _) (hvn f)) (valN_lit _ _ _ _) (by omega)
-  have hvalue := ma_vCas_value jx N F cc (SExpr.var "n") (SExpr.var "x") hvn hvx
-  have hV : toN (SExpr.evalF maDefs (F + (2*N+5)) cc
-      (SExpr.app "vCas" [SExpr.var "n", SExpr.var "x"])) = vCasNat N jx := valN_toN hvalue
-  refine ⟨?_, ?_⟩
-  · -- the ensures CELLS agree with `act` — by MEMBERSHIP, the band has no finite case list
-    intro p hp
-    obtain ⟨hlt, hval⟩ := writerCells_range_mem maDefs (F + (2*N+5)) cc _ _ (3*N-1)
-      (vCasNat N jx) (hWd _) hvalue p hp
-    refine ⟨by omega, ?_⟩
-    simp only [hV, writeBits_range, if_pos hlt]
-    exact hval.symm
-  · -- the CHANNEL relabels — one lowering fact and one CELL action, trip count symbolic
-    have hin : basisOf maDefs (F + (2*N+5)) cc
-        (Writer.ketE (SExpr.var "x")
-          (Band.range Space.q (SExpr.lit 0) (SExpr.sub (SExpr.mul (.lit 3) (.var "n")) (.lit 1))))
-        (fun _ => false) = writeBits (List.range (3*N-1)) jx (fun _ => false) := by
-      simp only [basisOf, wires_range_zero maDefs (F + (2*N+5)) cc _ (3*N-1) (hWd _),
-                 valN_toN (hvx _)]
-    rw [hin]
-    simp only [hV]
-    -- ⚠ the cell's wires GROW with `k`, so `c_eval_cx_basis`'s `< dim` is available only under
-    --   `k ∈ List.range N` — which is exactly why §5's hypothesis is bounded.
-    have hloop := c_eval_loop_basis (dim := dim)
-      (fun k => Com.embedU (BaseUCom.CNOT (3*k) (3*k+1)))
-      (fun k g => update g (3*k+1) (xor (g (3*k+1)) (g (3*k))))
-      (List.range N)
-      (fun k hk g => c_eval_cx_basis dim (3*k) (3*k+1)
-        (by have := List.mem_range.mp hk; omega)
-        (by have := List.mem_range.mp hk; omega) (by omega) g)
-      (writeBits (List.range (3*N-1)) jx (fun _ => false))
-    exact hloop.trans (congrArg (pureOf dim) (vCas_fold_eq N jx N (le_refl N)))
+  have hvn : ∀ (j : Nat) f, SExpr.evalF maDefs f (c.withVar "x" (j:ℂ)) (SExpr.var "n")
+      = ((N : Nat) : ℂ) :=
+    fun j f => valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hNc)
+  refine specTriple_of_range_row _ _ _ _ _ _ "x" _ _ _ (3*N-1) (vCasNat N)
+    finalCxCascade_binders finalCxCascade_assumes finalCxCascade_ensures
+    -- the band width — ⚠ MONUS, so `requires 1 ≤ n` is what lets `valN_sub` fire
+    (fun j => valN_sub _ _ _ _ _ (3*N) 1
+      (valN_mul _ _ _ _ _ 3 N (valN_lit _ _ _ _) (hvn j _)) (valN_lit _ _ _ _) (by omega))
+    -- the `define`'s value
+    (fun j => ma_vCas_value j N F _ _ _ (hvn j)
+      (fun f => valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar])))
+    hdim ?_
+  -- the CHANNEL: ⚠ the cell's wires GROW with `k`, so `c_eval_cx_basis`'s `< dim` is available
+  -- only under `k ∈ List.range N` — which is exactly why §5's hypothesis is bounded.
+  intro j
+  have hloop := c_eval_loop_basis (dim := dim)
+    (fun k => Com.embedU (BaseUCom.CNOT (3*k) (3*k+1)))
+    (fun k g => update g (3*k+1) (xor (g (3*k+1)) (g (3*k))))
+    (List.range N)
+    (fun k hk g => c_eval_cx_basis dim (3*k) (3*k+1)
+      (by have := List.mem_range.mp hk; omega)
+      (by have := List.mem_range.mp hk; omega) (by omega) g)
+    (writeBits (List.range (3*N-1)) j (fun _ => false))
+  exact hloop.trans (congrArg (pureOf dim) (vCas_fold_eq N j N (le_refl N)))
 
 /-- ★★★★★★ **THE TWO HALVES MEET**, over a `for` at a symbolic trip count. -/
 theorem finalCxCascade_meets_its_spec (F : Nat) (c : Ctx) (dim N : Nat)
