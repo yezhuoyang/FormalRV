@@ -174,13 +174,50 @@ structure RecordBand where
   len : IdxExpr
   deriving Repr
 
+/-- **WHICH INDEX SPACE AN INSTRUCTION'S SITES LIVE IN.**
+
+⚠⚠ **THIS DISTINCTION WAS MISSING AND IT MADE THE LISTINGS MISLABELLED.**  `qubits` was one
+undifferentiated index space, so `measure basis=0 [q[0], q[13]]` read as "measure two qubits" —
+which is not a physical operation at all.  It is a LATTICE-SURGERY MERGE of two logical patches,
+and the only reason it looked like a measurement is that nothing in the type said otherwise.  The
+give-away was in the resource line: `gate1q: 0, gate2q: 0` on every listing, while a genuine
+physical schedule is dominated by CNOTs.
+
+★ THE PRECEDENT IS THE REPO'S OWN.  `Circ` merged qubit and classical-record indices, and that
+merge is recorded as a defect that produced FALSE claims (`measAdder_R_space` was refuted once the
+record base moved).  The fix there was a DECLARED separate space with its own accessors; PPM did
+the same with its two 0-based registers (`p` outcomes, `c` records).  This is that fix for the
+system layer.
+
+⚠ THE TWO SPACES ARE INDEPENDENT AND BOTH 0-BASED: logical patch `0` and physical qubit `0` are
+different objects.  An instruction's sites are read in ITS OWN space, which is why the tag sits on
+the instruction rather than on each site. -/
+inductive SiteSpace where
+  /-- Sites are CODE PATCHES — one logical qubit each, at some distance.  A "measurement" here is a
+  lattice-surgery merge and its `d` rounds of extraction, held as an opaque duration. -/
+  | logical
+  /-- Sites are PHYSICAL qubits — data or syndrome ancilla.  This is the level at which a CNOT is a
+  CNOT and a measurement takes one cycle. -/
+  | physical
+  deriving DecidableEq, Repr
+
+def SiteSpace.pretty : SiteSpace → String
+  | .logical => "logical"
+  | .physical => "phys"
+
 /-- **ONE INSTRUCTION.**  Which qubits, and WHEN — both symbolic.
 
 ⚠ `startAt` is a field, not a decoration.  Without it the ownership check is vacuous. -/
 structure SysOp where
   kind : SysOpKind
-  /-- Explicitly named sites.  ⚠ Qubits are never fungible: there is no "give me an ancilla". -/
+  /-- Explicitly named sites.  ⚠ Qubits are never fungible: there is no "give me an ancilla".
+  ⚠⚠ READ THESE IN `space` — a bare index says nothing about whether it is a patch or a qubit. -/
   qubits : List IdxExpr
+  /-- **WHICH SPACE `qubits` NAMES.**  ⚠ Defaults to `.logical` because that is what every listing
+  emitted before this field existed actually was — the default is a true statement about them, not
+  a convenience.  A lowered listing carries `.physical` and `QParamSpecSys.fullyPhysical` is the
+  check that it does. -/
+  space : SiteSpace := .logical
   /-- WHEN this operation starts.  Parametric, so a loop body can say `base + i·period`.
   ⚠ Named `startAt` rather than `at` because `at` is a Lean keyword — the FIELD is the point, the
   spelling is not.  ⚠ It is a `Time`, not a `Nat`: a magnitude without a unit is not a time. -/
@@ -251,9 +288,15 @@ def fmtBands (bs : List RecordBand) : String :=
 
 /-- ⚠ THE RECORD CLAUSES ARE OMITTED WHEN EMPTY, and that is the honest default: an instruction
 that declares no bands moves no classical data, and the checker reports ZERO bits for it rather
-than crediting it with the volume its code would have produced. -/
+than crediting it with the volume its code would have produced.
+
+⚠ THE SPACE TAG IS OMITTED WHEN `logical`, and that is not cosmetic: every listing emitted
+before the field existed WAS logical, so the omission makes them byte-identical rather than
+retroactively rewriting them.  A physical instruction says `space=phys` explicitly, so the level a
+listing is at is visible on every line rather than inferred from the file it sits in. -/
 def SysOp.pretty (o : SysOp) : String :=
   "@" ++ o.startAt.pretty ++ "  " ++ o.kind.pretty
+    ++ (if o.space == .physical then "  space=phys" else "")
     ++ (if o.adaptive then "  adaptive=1" else "") ++ "  " ++ fmtSites o.qubits
     ++ (if o.writes.isEmpty then "" else "  -> " ++ fmtBands o.writes)
     ++ (if o.reads.isEmpty then "" else "  <- " ++ fmtBands o.reads)
@@ -515,7 +558,8 @@ needs `10⁹` records. -/
 theorem billion_trip_loop_is_cheap (env : String → Nat) (n : Nat) (hn : env "n" = n) :
     progSyscalls env
       (.forRange "i" (.lit 0) (.var "n") ⟨.lit 1, .cycles⟩
-        (.op ⟨.requestAncilla, [.var "i"], ⟨.mul (.var "i") (.lit 1), .cycles⟩, false, [], [], []⟩)) = n := by
+        (.op ⟨.requestAncilla, [.var "i"], .logical, ⟨.mul (.var "i") (.lit 1), .cycles⟩,
+            false, [], [], []⟩)) = n := by
   rw [progSyscalls_forRange_uniform env "i" (.lit 0) (.var "n") ⟨.lit 1, .cycles⟩ _ 1
         (fun _ => rfl)]
   simp [IdxExpr.eval, hn]

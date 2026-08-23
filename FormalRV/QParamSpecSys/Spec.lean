@@ -114,6 +114,37 @@ tail call. -/
 def costOf (p : SysProg) : SysCost :=
   (opsOf p).foldl (fun acc o => SysCost.add acc (kindCost o.kind)) SysCost.zero
 
+/-! ## §1b. ★★ WHICH LEVEL IS THIS LISTING ACTUALLY AT?
+
+⚠⚠ THE SIX SHIPPED LISTINGS ARE **LOGICAL**, NOT PHYSICAL, AND THEY WERE PRESENTED AS SYSTEM-LEVEL.
+A line reading `measure basis=0 [q[0], q[13]]` is not a measurement of two qubits — no such physical
+operation exists.  It is a LATTICE-SURGERY MERGE of two code patches, measuring Z̄⊗Z̄, whose `d`
+rounds of syndrome extraction are folded into an opaque 27-cycle hold.  The give-away is in the
+resource line: `gate1q: 0, gate2q: 0` on every one of them, while a genuine physical schedule is
+dominated by CNOTs.
+
+★ So the level stops being a matter of interpretation and becomes a COUNT.  `SysOp.space` tags each
+instruction's index space and these read it off; `#sys_resource` reports both, and a listing that
+claims to be lowered can be held to it. -/
+
+/-- Instructions whose sites are CODE PATCHES. -/
+def logicalOps (p : SysProg) : Nat :=
+  ((Parser.opsOf p).filter (fun o => o.space == .logical)).length
+
+/-- Instructions whose sites are PHYSICAL qubits — data or syndrome ancilla. -/
+def physicalOps (p : SysProg) : Nat :=
+  ((Parser.opsOf p).filter (fun o => o.space == .physical)).length
+
+/-- **IS THIS LISTING ACTUALLY LOWERED?**  Every instruction in the physical space, and at least
+one instruction — an empty program is not a lowered program, it is an empty one.
+
+⚠ THIS IS NECESSARY, NOT SUFFICIENT.  It says the listing SPEAKS about physical qubits.  It does
+not say the extraction circuits are correct, that every ancilla was allocated before use, or that
+operands were routed before a two-qubit gate acted on them — those are separate obligations. -/
+def fullyPhysical (p : SysProg) : Bool :=
+  let ops := Parser.opsOf p
+  !ops.isEmpty && ops.all (fun o => o.space == .physical)
+
 /-! ## §2. ⚠⚠ CLASSICAL VOLUME — the quantity that must be STATED, not reconstructed.
 
 `SysOp.writes`/`reads` exist because a decoder's input size reconstructed from `rounds × patches ×
@@ -326,12 +357,16 @@ def countedKeys (p : SysProg) : List (String × Nat) :=
    ("gate1q", c.gate1q), ("gate2q", c.gate2q), ("transits", c.transits),
    ("ancillas", c.ancillas), ("allocs", c.allocs), ("routes", c.routes),
    ("frame_updates", c.frameUpds), ("syscalls", c.syscalls),
-   ("decode_bits", v.readBits), ("record_bits", v.writeBits), ("bands_declared", v.declaring)]
+   ("decode_bits", v.readBits), ("record_bits", v.writeBits), ("bands_declared", v.declaring),
+   -- ★ THE LEVEL, AS A NUMBER.  A listing that calls itself system-level and reports
+   --   `physical_ops: 0` is contradicting itself in its own resource line.
+   ("logical_ops", logicalOps p), ("physical_ops", physicalOps p)]
 
 /-- The key NAMES, independent of any program. -/
 def keyNames : List String :=
   ["ops", "measures", "decodes", "magic", "gate1q", "gate2q", "transits", "ancillas", "allocs",
-   "routes", "frame_updates", "syscalls", "decode_bits", "record_bits", "bands_declared"]
+   "routes", "frame_updates", "syscalls", "decode_bits", "record_bits", "bands_declared",
+   "logical_ops", "physical_ops"]
 
 /-- **EVERY KEY THE LISTING WRITES MUST EQUAL WHAT THE PROGRAM COUNTS.**
 

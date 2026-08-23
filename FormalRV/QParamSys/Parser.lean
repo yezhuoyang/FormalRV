@@ -276,8 +276,16 @@ def parseOp (line : String) : Except String SysOp := do
       match parseKind rest with
       | none => .error s!"unknown opcode in `{line}`"
       | some (kind, rest') =>
-        let (adaptive, rest'') :=
+        -- ⚠ THE FLAGS ARE READ IN THE PRINTER'S ORDER — `space=phys` then `adaptive=1`.  Both are
+        --   OMITTED at their defaults (`logical`, `false`), which is what keeps every listing
+        --   written before these fields existed byte-identical.  A flag in the wrong order falls
+        --   through to the site parser and is REFUSED rather than silently ignored.
+        let (space, rest1) :=
           match rest' with
+          | "space=phys" :: r => (SiteSpace.physical, r)
+          | r => (SiteSpace.logical, r)
+        let (adaptive, rest'') :=
+          match rest1 with
           | "adaptive=1" :: r => (true, r)
           | r => (false, r)
         match rest'' with
@@ -289,8 +297,8 @@ def parseOp (line : String) : Except String SysOp := do
             match parseClauses clauses with
             | none => .error s!"bad record/consumes clause in `{line}`"
             | some (w, r, c) =>
-              .ok { kind := kind, qubits := qs, startAt := t, adaptive := adaptive,
-                    writes := w, reads := r, consumes := c }
+              .ok { kind := kind, qubits := qs, space := space, startAt := t,
+                    adaptive := adaptive, writes := w, reads := r, consumes := c }
 
 /-! ## §4. Blocks.
 

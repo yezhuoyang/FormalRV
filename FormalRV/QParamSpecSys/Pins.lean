@@ -32,6 +32,7 @@ namespace FormalRV.QParamSpecSys.Pins
 
 open FormalRV.System.SysProg FormalRV.QParamSys FormalRV.QParamSpecSys
 open FormalRV.QParamSys.ExampleCorpus
+open FormalRV.QEC.Parametric
 
 set_option maxRecDepth 1000000
 
@@ -294,6 +295,64 @@ Enumerating every trip is not available: `hi` is an `IdxExpr` and need not be a 
 Pinned as a LIMIT, so a green result here is not read as more than it is. -/
 #guard serialFits 27 litEnv looped4 == true
 #guard (windows 27 litEnv looped4).length == 2   -- ⚠ TWO windows for a FOUR-trip loop
+
+/-! ## §5d. ⚠⚠⚠ WHICH LEVEL THESE LISTINGS ARE ACTUALLY AT — PINNED, NOT ASSERTED.
+
+These files live under `System/` and were presented as system-level.  They are **LOGICAL**: every
+site names a CODE PATCH, and a line reading `measure basis=0 [q[0], q[13]]` is a lattice-surgery
+merge of two patches measuring Z̄⊗Z̄ — there is no physical operation that measures two qubits.
+Its `d` rounds of syndrome extraction are folded into an opaque 27-cycle hold.
+
+★ So the level is a COUNT now, pinned here and reported by `#sys_resource` on every build.  These
+lines are the honest statement of the gap, and they are what a lowering pass has to move. -/
+
+#guard logicalOps djSys.body      == 190 ∧ physicalOps djSys.body      == 0
+#guard logicalOps groverSys.body  == 176 ∧ physicalOps groverSys.body  == 0
+#guard logicalOps measAddSys.body == 777 ∧ physicalOps measAddSys.body == 0
+#guard logicalOps lookupSys.body  == 677 ∧ physicalOps lookupSys.body  == 0
+
+/-! ★ NOT ONE OF THEM IS LOWERED. -/
+#guard fullyPhysical djSys.body == false
+#guard fullyPhysical measAddSys.body == false
+
+/-! ⚠ THE CORROBORATING TELL: a physical schedule is dominated by CNOTs, and there is not ONE
+two-qubit gate in the whole corpus. -/
+#guard (costOf djSys.body).gate2q == 0
+#guard (costOf measAddSys.body).gate2q == 0
+#guard (costOf lookupSys.body).gate2q == 0
+
+/-! ⚠⚠ AND THE `measure` HOLD IS `d`, NOT 1 — which is what a LOGICAL measurement costs, because the
+`d` extraction rounds are hidden inside it.  A physical measurement takes one cycle. -/
+#guard FormalRV.System.Compile.opHold 27 (.measure 0) == 27
+#guard FormalRV.System.Compile.opHold 27 (.gate1q 0) == 1
+
+/-! ★★ THE CONTROLS — the field DISCRIMINATES, it is not a constant.
+
+A tag that read `.logical` for everything would satisfy every line above.  These construct both
+kinds and show the census and `fullyPhysical` separate them. -/
+
+private def physOp (k : SysOpKind) (qs : List Nat) (n : Nat) : SysProg :=
+  .op { kind := k, qubits := qs.map IdxExpr.lit, space := .physical,
+        startAt := ⟨.lit n, .cycles⟩ }
+
+/-- A three-instruction PHYSICAL fragment: allocate a syndrome ancilla, route it with its data
+qubit, then the CNOT.  ⚠ The route is not decoration — in this model a two-qubit gate is only
+permitted between qubits a `route` has brought together. -/
+private def physFragment : SysProg :=
+  Parser.spine [ physOp .allocAncilla [4] 0, physOp .route [0, 4] 1, physOp (.gate2q 0) [0, 4] 2 ]
+
+#guard physicalOps physFragment == 3
+#guard logicalOps physFragment == 0
+#guard fullyPhysical physFragment == true
+#guard (costOf physFragment).gate2q == 1 ∧ (costOf physFragment).routes == 1
+      ∧ (costOf physFragment).allocs == 1
+
+/-! ⚠ A MIXED listing is neither — so `fullyPhysical` is not merely "has a physical op". -/
+#guard fullyPhysical (Parser.spine [physOp .route [0, 4] 1,
+         .op { kind := .measure 0, qubits := [.lit 0], startAt := ⟨.lit 2, .cycles⟩ }]) == false
+
+/-! ⚠ AN EMPTY PROGRAM IS NOT A LOWERED PROGRAM. -/
+#guard fullyPhysical .skip == false
 
 /-! ## §6. ★★ THE CROSS-LAYER EQUALITY — MAGIC CLAIMED IS MAGIC SCHEDULED.
 

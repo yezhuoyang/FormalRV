@@ -78,10 +78,20 @@ def elabSysResource : CommandElab := fun stx => do
               else s!"⚠⚠ MAGIC UNSCHEDULED: header claims {c}, listing schedules \
                      {v.cost.magic} — magicSupplyOK is VACUOUS here"
             | none => "⚠ header states no magic claim"
+          -- ★★ THE LEVEL, REPORTED ON EVERY BUILD.  A listing under `System/` that is entirely
+          --   logical is a LATTICE-SURGERY schedule, not a physical one, and saying so on the
+          --   build line is the difference between a known gap and a mislabelled artifact.
+          let levelNote :=
+            if fullyPhysical f.body then
+              s!"★ LEVEL: physical ({physicalOps f.body} ops)"
+            else if physicalOps f.body == 0 then
+              s!"⚠⚠ LEVEL: LOGICAL — {logicalOps f.body} ops name CODE PATCHES, not physical qubits.                  Lattice surgery and syndrome extraction are NOT lowered; `gate2q: {v.cost.gate2q}`"
+            else
+              s!"⚠ LEVEL: MIXED — {logicalOps f.body} logical, {physicalOps f.body} physical"
           logInfo s!"✓ {p}\n    {renderResource f.body}\n    span={v.span}cy  {declaredNote}\n    \
             witnesses: magic={v.witness.magicDraws} adaptive={v.witness.adaptiveOps} \
             bands={v.witness.bandDecls} loops={v.witness.loops}  \
-            (⚠ a 0 here means the matching invariant checked nothing)\n    {magicNote}"
+            (⚠ a 0 here means the matching invariant checked nothing)\n    {magicNote}\n    {levelNote}"
   | _ => throwUnsupportedSyntax
 
 end FormalRV.QParamSpecSys
