@@ -526,7 +526,7 @@ not a name.)
 
 ```
   stmt ::= GATE(e, …)                       a gate application (§9.4)
-         | <gadget>(e, …) @ <map>(e, …)     a call, with a mandatory placement (§9.5)
+         | <gadget>(e, …) [@ <map>(e, …)]   a call; `@ id()` may be OMITTED (§9.5)
          | for lo ≤ v < hi :  stmt⁺         v binds in the body only; runs hi−lo times, 0 if hi ≤ lo
          | if sprop :  stmt⁺  [else: stmt⁺] compile-time branch — see below
          | ctrl e :  stmt⁺                  quantum control on wire e
@@ -534,6 +534,13 @@ not a name.)
          | measure e -> c[e']               measure wire e in the Z basis, write slot e'
 ```
 
+- ⚠⚠ **THE PLACEMENT IS OPTIONAL, AND THIS LINE USED TO CONTRADICT §9.5.** It read "a call,
+  with a mandatory placement", while §9.5 rules that "`@ id()` may be **omitted**; a bare call
+  means identity placement. There is one identity and it needs no name." The reader follows §9.5 —
+  all eight corpus files write bare calls — so it was this line that was stale, and a control in
+  `ParserCheck.lean` was failing against it. ★ A bare call still CARRIES a placement: the parser
+  builds `MapExpr.idM`, so `Circ.call`'s third field is always populated and every wire census
+  still sees a map. A NON-identity landing must always be written.
 - ⚠ `for` uses `≤` and `<` as written — Unicode `≤`, never ASCII `<=`. The rule at the top of this
   file ("no ASCII aliases") never reached the program sublanguage because the sublanguage did not
   exist; `<=` appears 75 times against `≤` 400, and `->` in `measure` is a **second arrow** unrelated
