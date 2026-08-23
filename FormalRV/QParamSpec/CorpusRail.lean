@@ -551,4 +551,66 @@ theorem valN_is_satisfiable (de : DefEnv) (fuel : Nat) (c : Ctx) :
   valN_iteCmp_eq de fuel c _ _ _ _ 1 1 7 (valN_lit _ _ _ _) (valN_lit _ _ _ _)
     (fun _ => valN_lit _ _ _ _) (fun _ => valN_lit _ _ _ _)
 
+/-! ## §9 ★★★★★★ THE CONTIGUOUS BAND, READ BY INDEX
+
+⚠ §6 gives the AGREEMENT machinery for an arbitrary list of writes, which is what a STRIDED band
+needs.  The overwhelmingly common shape in the corpus is simpler and was still missing: a
+contiguous `q[0, E)`, where wire `w` holds bit `w` and nothing else is touched.
+
+★ `gidneyFirst` could enumerate its five wires by hand.  NOTHING PARAMETRIC CAN — `gidneyInterior`'s
+band is `q[0, 3*i+5)` and its wires are `3*i-1 … 3*i+4`.  These two rules are what make a
+parametric row cost the same as a literal one, and they are stated on `List.range` so that
+`Band.wires` reduces to them once, here, rather than in every lane. -/
+
+/-- ★★★★★ **READING A WIRE OUT OF A CONTIGUOUS BAND WRITE.**  `q[0, n)` puts bit `w` of the value
+    at wire `w`, and leaves every wire at or above `n` exactly as it found it. -/
+theorem writeBits_range (v : Nat) : ∀ (n : Nat) (f : BasisFn) (w : Nat),
+    writeBits (List.range n) v f w = if w < n then Nat.testBit v w else f w := by
+  intro n
+  induction n with
+  | zero => intro f w; simp [writeBits]
+  | succ m ih =>
+      intro f w
+      have hz : (List.range (m+1)).zipIdx = (List.range m).zipIdx ++ [(m, m)] := by
+        rw [List.range_succ, List.zipIdx_append]
+        simp
+      simp only [writeBits, hz, List.foldl_append, List.foldl_cons, List.foldl_nil]
+      by_cases hw : w = m
+      · subst hw; simp [setAt]
+      · have hb : (w == m) = false := by simp [hw]
+        simp only [setAt, hb, Bool.false_eq_true, if_false]
+        have hprev := ih f w
+        simp only [writeBits] at hprev
+        rw [hprev]
+        by_cases h2 : w < m
+        · rw [if_pos h2, if_pos (by omega)]
+        · rw [if_neg h2, if_neg (by omega)]
+
+/-- ★★★★ …and a contiguous `q[0, E)` names exactly `List.range n`, whatever `E` evaluates to. -/
+theorem wires_range_zero (de : DefEnv) (F : Nat) (c : Ctx) (E : SExpr) (n : Nat)
+    (hE : SExpr.evalF de F c E = (n : ℂ)) :
+    Band.wires de F c (Band.range Space.q (SExpr.lit 0) E) = List.range n := by
+  have h0 : toN (SExpr.evalF de F c (SExpr.lit 0)) = 0 := valN_toN (valN_lit _ _ _ _)
+  have hn : toN (SExpr.evalF de F c E) = n := valN_toN hE
+  have hsp : ((Space.q == Space.c) = false) := by decide
+  simp only [Band.wires, h0, hn, hsp, Bool.false_eq_true, if_false]
+  simp
+
+/-- ★★★★★★ the two together, in the form a row consumes: the assignment `|e⟩_q[0, E)` prepares. -/
+theorem basisOf_range_eval (de : DefEnv) (F : Nat) (c : Ctx) (E e : SExpr) (n v w : Nat)
+    (hE : SExpr.evalF de F c E = (n : ℂ)) (he : SExpr.evalF de F c e = (v : ℂ)) :
+    basisOf de F c (Writer.ketE e (Band.range Space.q (SExpr.lit 0) E)) (fun _ => false) w
+      = if w < n then Nat.testBit v w else false := by
+  simp only [basisOf, wires_range_zero de F c E n hE, valN_toN he]
+  exact writeBits_range v n _ w
+
+/-- ⚠⚠ ANTI-VACUITY for §9: `hE`/`he` are INHABITED, and the rule then computes the assignment one
+    expects — bit 0 of `5` written across `q[0,3)` is `1`. -/
+theorem basisOf_range_is_satisfiable (de : DefEnv) (F : Nat) (c : Ctx) :
+    basisOf de F c (Writer.ketE (SExpr.lit 5) (Band.range Space.q (SExpr.lit 0) (SExpr.lit 3)))
+        (fun _ => false) 0 = true := by
+  rw [basisOf_range_eval de F c (SExpr.lit 3) (SExpr.lit 5) 3 5 0
+        (valN_lit _ _ _ _) (valN_lit _ _ _ _)]
+  decide
+
 end FormalRV.QParamSpec.CorpusRail
