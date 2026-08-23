@@ -583,26 +583,33 @@ this is why §8 had no Σ arm.
 ★ Needed by every Σ-`define` in the corpus — `20_Grover`'s `andChainOut`, `50_Shor`'s `majWord` /
 `popc` / `nzCnt`, `01_primer`'s `popCountBelow`. -/
 
-/-- the ℂ fold of a ℕ-valued body IS the ℕ fold, cast — the induction the Σ arm needs. -/
-theorem foldl_add_castC (bo : ℂ → ℂ) (g : Nat → Nat)
-    (hg : ∀ k : Nat, bo ((k : Nat) : ℂ) = ((g k : Nat) : ℂ)) :
-    ∀ (L : List Nat) (a : Nat),
+/-- the ℂ fold of a ℕ-valued body IS the ℕ fold, cast — the induction the Σ arm needs.
+    ⚠ BOUNDED: `hg` is required only ON THE LIST.  See `valN_sum`. -/
+theorem foldl_add_castC (bo : ℂ → ℂ) (g : Nat → Nat) :
+    ∀ (L : List Nat), (∀ k ∈ L, bo ((k : Nat) : ℂ) = ((g k : Nat) : ℂ)) → ∀ (a : Nat),
       (L.map (fun x : Nat => ((x : Nat) : ℂ))).foldl (fun acc k => acc + bo k) ((a : Nat) : ℂ)
         = ((L.foldl (fun acc k => acc + g k) a : Nat) : ℂ) := by
   intro L
   induction L with
-  | nil => intro a; rfl
+  | nil => intro _ a; rfl
   | cons k ks ih =>
-      intro a
+      intro hg a
       show (ks.map _).foldl _ (((a : Nat) : ℂ) + bo ((k : Nat) : ℂ)) = _
-      rw [hg k, ← Nat.cast_add]
-      exact ih (a + g k)
+      rw [hg k (by simp), ← Nat.cast_add]
+      exact ih (fun j hj => hg j (List.mem_cons_of_mem _ hj)) (a + g k)
 
-/-- ★★★★★ **THE Σ ARM.**  A `Σ v < bd . bo` whose body means a natural number means the ℕ fold. -/
+/-- ★★★★★ **THE Σ ARM.**  A `Σ v < bd . bo` whose body means a natural number means the ℕ fold.
+
+⚠⚠ **`hbo` IS BOUNDED BY `k < n`, AND THE FIRST REAL CONSUMER PROVED WHY.**  As first shipped this
+asked for `∀ k`, exactly the over-strength §5's loop rule had.  `50_Shor.prog`'s `majWord` is
+`Σ i < n . (carryAt(i,…) ⊕ bit(u,i)) * 2^i`, and `carryAt i` needs fuel `2*i+1`: at the body's fuel
+the equation holds for `i < n` and is FALSE beyond it.  An unbounded `hbo` is unmeetable by any
+fuel-bounded body — i.e. by every recursive `define` in the corpus. -/
 theorem valN_sum (de : DefEnv) (fuel : Nat) (c : Ctx) (v : String) (bd bo : SExpr)
     (n : Nat) (g : Nat → Nat)
     (hbd : SExpr.evalF de fuel c bd = (n : ℂ))
-    (hbo : ∀ k : Nat, SExpr.evalF de fuel (c.withVar v ((k : Nat) : ℂ)) bo = ((g k : Nat) : ℂ)) :
+    (hbo : ∀ k : Nat, k < n →
+      SExpr.evalF de fuel (c.withVar v ((k : Nat) : ℂ)) bo = ((g k : Nat) : ℂ)) :
     SExpr.evalF de fuel c (SExpr.sum v bd bo)
       = (((List.range n).foldl (fun acc k => acc + g k) 0 : Nat) : ℂ) := by
   have hstep : SExpr.evalF de fuel c (SExpr.sum v bd bo)
@@ -611,8 +618,8 @@ theorem valN_sum (de : DefEnv) (fuel : Nat) (c : Ctx) (v : String) (bd bo : SExp
     conv_lhs => rw [SExpr.evalF]
     simp [List.map_eq_flatMap]
   rw [hstep, valN_toN hbd]
-  have h := foldl_add_castC (fun z => SExpr.evalF de fuel (c.withVar v z) bo) g hbo
-    (List.range n) 0
+  have h := foldl_add_castC (fun z => SExpr.evalF de fuel (c.withVar v z) bo) g
+    (List.range n) (fun k hk => hbo k (List.mem_range.mp hk)) 0
   simpa using h
 
 /-- ⚠⚠ ANTI-VACUITY for §8b: it COMPUTES — `Σ i < 3 . i` is `3`. -/
@@ -620,7 +627,7 @@ theorem valN_sum_is_satisfiable (de : DefEnv) (fuel : Nat) (c : Ctx) :
     SExpr.evalF de fuel c (SExpr.sum "i" (SExpr.lit 3) (SExpr.var "i")) = ((3 : Nat) : ℂ) := by
   rw [valN_sum de fuel c "i" (SExpr.lit 3) (SExpr.var "i") 3 (fun k => k)
         (valN_lit _ _ _ _)
-        (fun k => valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar]))]
+        (fun k _ => valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar]))]
   congr 1
 
 /-- ⚠⚠ **THE ANTI-VACUITY WITNESS for §8** (`unsatisfiable-hypothesis-passes-every-gate`).

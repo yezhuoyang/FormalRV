@@ -1581,4 +1581,143 @@ theorem carryAtN_eq_cuccaro_carry (B u v : Nat) :
       rw [hb, ha, maj3N_eq_majority]
       rfl
 
+
+/-! ## §N.6 `majWord` — the Σ-define, and the last piece `majChain` was waiting on
+
+★ `testBit_majWordN` says bit `j` of `majWord n u v 0` is `c_j ⊕ a_j` — which is EXACTLY what
+`cuccaro_maj_chain_at_carry_a` says the even wires hold after the chain.  With
+`carryAtN_eq_cuccaro_carry` (§N.5) and `testBit_xorNN` (§N.4), all three of `majChain`'s `ensures`
+cell families now have both sides in the same form. -/
+
+/-! ## `majWord` -/
+
+def majWordN : Nat → Nat → Nat → Nat → Nat
+  | 0,     _, _, _   => 0
+  | n + 1, u, v, cin => majWordN n u v cin + (Nat.xor (carryAtN n u v cin) (bitN u n)) * 2^n
+
+theorem majWordN_foldl (u v cin : Nat) :
+    ∀ n, (List.range n).foldl
+            (fun acc i => acc + (Nat.xor (carryAtN i u v cin) (bitN u i)) * 2^i) 0
+          = majWordN n u v cin := by
+  intro n
+  induction n with
+  | zero => rfl
+  | succ m ih => rw [List.range_succ, List.foldl_append, ih]; rfl
+
+abbrev majWordBody : SExpr :=
+  SExpr.sum "i" (.var "n")
+    (SExpr.mul
+      (SExpr.xor (SExpr.app "carryAt" [.var "i", .var "u", .var "v", .var "cin"])
+                 (SExpr.app "bit" [.var "u", .var "i"]))
+      (SExpr.pow (.lit 2) (.var "i")))
+
+theorem majWord_lookup : shDefs.find? (fun p => p.1 == "majWord")
+    = some ("majWord", { params := ["n","u","v","cin"], body := majWordBody }) := rfl
+
+theorem sh_majWord_unfold (F : Nat) (c : Ctx) (Ne Ue Ve Ce : SExpr) :
+    SExpr.evalF shDefs (F+1) c (SExpr.app "majWord" [Ne, Ue, Ve, Ce])
+      = SExpr.evalF shDefs F
+          { c with vars := [("n", SExpr.evalF shDefs F c Ne),
+                            ("u", SExpr.evalF shDefs F c Ue),
+                            ("v", SExpr.evalF shDefs F c Ve),
+                            ("cin", SExpr.evalF shDefs F c Ce)] ++ c.vars }
+          majWordBody := by
+  conv_lhs => rw [SExpr.evalF]
+  rw [majWord_lookup]
+  rfl
+
+/-- ★★★★★ `majWord` AS A VALUE.  Fuel `F + (2*n+1)`: the Σ body calls `carryAt i` for `i < n`, and
+    the WORST of those needs `2*(n-1)+1 = 2*n-1`, so the body's `F + 2*n` covers every trip.
+    ⚠ This is exactly why §8b's `hbo` had to be BOUNDED — at `k ≥ n` the fuel does not suffice and
+    the equation is false. -/
+theorem sh_majWord_value (u v cin : Nat) (n F : Nat) (c : Ctx) (Ne Ue Ve Ce : SExpr)
+    (hN : ∀ f, SExpr.evalF shDefs f c Ne = (n : ℂ))
+    (hU : ∀ f, SExpr.evalF shDefs f c Ue = (u : ℂ))
+    (hV : ∀ f, SExpr.evalF shDefs f c Ve = (v : ℂ))
+    (hC : ∀ f, SExpr.evalF shDefs f c Ce = (cin : ℂ)) :
+    SExpr.evalF shDefs (F + (2*n+1)) c (SExpr.app "majWord" [Ne, Ue, Ve, Ce])
+      = ((majWordN n u v cin : Nat) : ℂ) := by
+  have hf : F + (2*n+1) = (F + 2*n) + 1 := by omega
+  rw [hf, sh_majWord_unfold (F + 2*n) c Ne Ue Ve Ce,
+      hN (F+2*n), hU (F+2*n), hV (F+2*n), hC (F+2*n)]
+  set c' : Ctx := { c with vars := [("n", (n:ℂ)), ("u", (u:ℂ)), ("v", (v:ℂ)),
+                                    ("cin", (cin:ℂ))] ++ c.vars } with hc'
+  have hvn : SExpr.evalF shDefs (F+2*n) c' (SExpr.var "n") = (n : ℂ) := valN_var _ _ _ _ _ rfl
+  rw [valN_sum shDefs (F+2*n) c' "i" _ _ n
+        (fun i => (Nat.xor (carryAtN i u v cin) (bitN u i)) * 2^i) hvn ?_,
+      majWordN_foldl u v cin n]
+  intro k hk
+  set d : Ctx := c'.withVar "i" ((k:Nat):ℂ) with hd
+  have hvi : ∀ f, SExpr.evalF shDefs f d (SExpr.var "i") = ((k:Nat):ℂ) :=
+    fun f => valN_var _ _ _ _ _ (by rw [hd]; rfl)
+  have hvu : ∀ f, SExpr.evalF shDefs f d (SExpr.var "u") = ((u:Nat):ℂ) :=
+    fun f => valN_var _ _ _ _ _ (by rw [hd]; simp [Ctx.withVar, Ctx.lookupVar, hc'])
+  have hvv : ∀ f, SExpr.evalF shDefs f d (SExpr.var "v") = ((v:Nat):ℂ) :=
+    fun f => valN_var _ _ _ _ _ (by rw [hd]; simp [Ctx.withVar, Ctx.lookupVar, hc'])
+  have hvc : ∀ f, SExpr.evalF shDefs f d (SExpr.var "cin") = ((cin:Nat):ℂ) :=
+    fun f => valN_var _ _ _ _ _ (by rw [hd]; simp [Ctx.withVar, Ctx.lookupVar, hc'])
+  have hca : SExpr.evalF shDefs (F+2*n) d
+      (SExpr.app "carryAt" [.var "i", .var "u", .var "v", .var "cin"])
+      = ((carryAtN k u v cin : Nat) : ℂ) := by
+    have e : F + 2*n = (F + (2*n - 2*k - 1)) + (2*k+1) := by omega
+    rw [e]
+    exact sh_carryAt_value u v cin k (F + (2*n - 2*k - 1)) d _ _ _ _ hvi hvu hvv hvc
+  have hbu : SExpr.evalF shDefs (F+2*n) d (SExpr.app "bit" [.var "u", .var "i"])
+      = ((bitN u k : Nat) : ℂ) := by
+    have e : F + 2*n = (F + 2*n - 1) + 1 := by omega
+    rw [e]
+    exact sh_bit_value (F + 2*n - 1) d _ _ u k (hvu _) (hvi _)
+  exact valN_mul _ _ _ _ _ _ _ (valN_xor _ _ _ _ _ _ _ hca hbu)
+    (valN_pow _ _ _ _ _ 2 k (valN_lit _ _ _ _) (hvi _))
+
+/-! ## the BIT form -/
+
+/-- one cell of `majWord`, as a 0/1 literal of a Bool. -/
+theorem majWord_cell_eq (B u v m : Nat) :
+    Nat.xor (carryAtN m u v 0) (bitN u m)
+      = if (cuccaro_carry (cuccaro_input_F B false u v) B m ^^ Nat.testBit u m) then 1 else 0 := by
+  rw [carryAtN_eq_cuccaro_carry B u v m]
+  unfold bitN
+  cases cuccaro_carry (cuccaro_input_F B false u v) B m <;> cases Nat.testBit u m <;> rfl
+
+theorem majWordN_lt (n u v : Nat) : majWordN n u v 0 < 2^n := by
+  induction n with
+  | zero => simp [majWordN]
+  | succ m ih =>
+      have hb : Nat.xor (carryAtN m u v 0) (bitN u m) ≤ 1 := by
+        rw [majWord_cell_eq 0 u v m]
+        cases (cuccaro_carry (cuccaro_input_F 0 false u v) 0 m ^^ Nat.testBit u m) <;> simp
+      have hp : (2:Nat)^(m+1) = 2^m + 2^m := by rw [pow_succ]; ring
+      show majWordN m u v 0 + (Nat.xor (carryAtN m u v 0) (bitN u m)) * 2^m < 2^(m+1)
+      have := Nat.mul_le_mul_right (2^m) hb
+      omega
+
+/-- ★★★★★ **`majWord n u v 0` IS THE CARRY-XOR-`a` WORD** — bit `j` is
+    `c_j ⊕ a_j`, which is exactly what `cuccaro_maj_chain_at_carry_a` says the even wires hold. -/
+theorem testBit_majWordN (B u v : Nat) :
+    ∀ (n j : Nat), j < n →
+      Nat.testBit (majWordN n u v 0) j
+        = (cuccaro_carry (cuccaro_input_F B false u v) B j ^^ Nat.testBit u j) := by
+  intro n
+  induction n with
+  | zero => intro j hj; omega
+  | succ m ih =>
+      intro j hj
+      have hlt : majWordN m u v 0 < 2^m := majWordN_lt m u v
+      show Nat.testBit (majWordN m u v 0 + (Nat.xor (carryAtN m u v 0) (bitN u m)) * 2^m) j = _
+      rw [majWord_cell_eq B u v m]
+      by_cases hb : (cuccaro_carry (cuccaro_input_F B false u v) B m ^^ Nat.testBit u m) = true
+      · rw [if_pos hb, Nat.one_mul, Nat.add_comm]
+        by_cases hjm : j = m
+        · subst hjm
+          rw [Nat.testBit_two_pow_add_eq, Nat.testBit_lt_two_pow hlt, hb]
+          rfl
+        · rw [Nat.testBit_two_pow_add_gt (by omega : j < m), ih j (by omega)]
+      · rw [Bool.not_eq_true] at hb
+        rw [if_neg (by simp [hb]), Nat.zero_mul, Nat.add_zero]
+        by_cases hjm : j = m
+        · subst hjm
+          rw [Nat.testBit_lt_two_pow hlt, hb]
+        · exact ih j (by omega)
+
 end FormalRV.QParamSpec.CorpusShor
