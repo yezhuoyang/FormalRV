@@ -1,0 +1,96 @@
+#!/usr/bin/env python3
+"""check_arith_progs.py — EVERY `.prog` UNDER `FormalRV/Arithmetic/` PARSES AND CHECKS.
+
+  ★ WHY THIS EXISTS.  The Arithmetic port writes `.prog` files next to the Lean they transcribe.
+  A `.prog` is not a Lean dependency, so NOTHING builds it: it can be syntactically broken, or
+  parse into a different circuit than it reads as, and every `lake build` stays green.  This runs
+  the REAL readers over every one of them.
+
+  ★ WHAT IT RUNS, and both halves matter:
+      `prog_env`        — `Parser.parseChecked` + `checkFile`: the grammar AND the declaration
+                          checks (wire bounds, call arity, the record discipline, `@map` mandatory).
+      `qparmspec_defs`  — the SPEC column: the `define` table, and every `spec` block's five lines.
+  A file that only satisfies the first is a program nobody has specified.
+
+  ⚠⚠ IT MUST BE `lake env lean`, NOT `lake build`.  Lake's module trace is the source hash plus
+  the imports' traces, with no input-file list, so a `.prog` edit does NOT invalidate an olean and
+  `lake build` REPLAYS a stale verdict.  `touch` does not help either (lake hashes content).
+  Direct elaboration has no olean to replay.  This is the same reason CI runs `ParserCheck.lean`
+  through `lake env lean`.
+
+  ⚠ THE FILE LIST IS A GLOB, DELIBERATELY.  `survey_basis_rows.py:29`,
+  `check_gadget_body_scope.py:20` and `check_one_grammar.py` all carry HARDCODED lists, and a
+  rename or an addition silently drops a file from those (`renames-silently-disable-check-scripts`).
+  A port that adds files continuously cannot afford that, so this one discovers them.
+
+  usage:  python scripts/check_arith_progs.py
+  exit 1 if any file is refused by either reader.
+"""
+import io, os, re, subprocess, sys, tempfile
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ARITH = os.path.join(ROOT, "FormalRV", "Arithmetic")
+
+
+def progs():
+    out = []
+    for dp, _, fs in os.walk(ARITH):
+        for f in sorted(fs):
+            if f.endswith(".prog"):
+                out.append(os.path.relpath(os.path.join(dp, f), ROOT).replace(os.sep, "/"))
+    return sorted(out)
+
+
+def main():
+    files = progs()
+    if not files:
+        print("check_arith_progs: no .prog files under FormalRV/Arithmetic/ — nothing checked.")
+        print("  ⚠ That is a FINDING, not a pass: PLAN_ARITHMETIC_PORT.md owes ~130 gadgets here.")
+        return 0
+
+    lines = ["import FormalRV.QParamSpec.QParamFromProg",
+             "import FormalRV.QParamSpec.FromProg", ""]
+    for i, f in enumerate(files):
+        lines.append('prog_env       ag%d from "%s"' % (i, f))
+        lines.append('qparmspec_defs ad%d from "%s"' % (i, f))
+    lines.append("")
+    for i, f in enumerate(files):
+        lines.append('#eval IO.println s!"  ok  %-52s {ag%d.length} gadgets, {ad%d.length} defines"'
+                     % (f, i, i))
+    src = "\n".join(lines) + "\n"
+
+    # ⚠ the generated file lives in the REPO, not /tmp: `lake env lean` resolves the `.prog` paths
+    #   relative to the working directory, and a temp file elsewhere would still work — but keeping
+    #   it here makes a failure reproducible by hand with the exact same command.
+    tmp = os.path.join(ROOT, ".arith_prog_check.lean")
+    io.open(tmp, "w", encoding="utf-8", newline="\n").write(src)
+    try:
+        print("check_arith_progs — %d file(s), through `lake env lean` (no olean to replay)"
+              % len(files))
+        r = subprocess.run(["lake", "env", "lean", tmp], cwd=ROOT,
+                           capture_output=True, text=True, encoding="utf-8", errors="replace")
+        out = (r.stdout or "") + (r.stderr or "")
+        # separate REFUSALS from Lean's ordinary noise, so a broken file is attributable
+        refusals = [l for l in out.split("\n") if "REFUSED" in l or "error" in l.lower()]
+        for l in out.split("\n"):
+            if l.strip().startswith("ok "):
+                print(l)
+        if r.returncode != 0 or refusals:
+            print()
+            print("REFUSED — %d file(s) did not survive both readers:" % len(files))
+            for l in refusals[:40]:
+                print("   " + l.strip()[:220])
+            print()
+            print("  reproduce with:  lake env lean %s" % os.path.basename(tmp))
+            return 1
+        print()
+        print("all %d Arithmetic .prog file(s) parse, check, and carry a readable spec column"
+              % len(files))
+        return 0
+    finally:
+        if os.path.exists(tmp) and "--keep" not in sys.argv:
+            os.remove(tmp)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

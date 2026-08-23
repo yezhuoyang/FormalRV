@@ -68,30 +68,60 @@ def scope_of(path, fuel=8, seen=()):
     return out
 
 
+def arith_progs():
+    """★ the ARITHMETIC-PORT corpus, by GLOB.  It is a SEPARATE SCOPE GROUP from the design corpus:
+    no design file `use`s an Arithmetic one or the other way round, and 00_GRAMMAR.md §9.6 forbids
+    a name declared twice **IN SCOPE**, not a name that happens to appear in two unrelated trees.
+    Collapsing the two groups would report `ccMAJ` against `MAJ`-style design names and make the
+    check unusable — so each group is counted on its own, and clause (2) below, which IS scope-
+    exact, spans everything."""
+    base = os.path.join(ROOT, "FormalRV", "Arithmetic")
+    out = []
+    for dp, _, fs in os.walk(base):
+        for f in sorted(fs):
+            if f.endswith('.prog'):
+                out.append(os.path.join(dp, f))
+    return sorted(out)
+
+
 def main():
-    files = sorted(f for f in os.listdir(PROGS) if f.endswith('.prog'))
-    if not files:
+    design = [os.path.join(PROGS, f) for f in sorted(os.listdir(PROGS)) if f.endswith('.prog')]
+    arith = arith_progs()
+    if not design:
         print("check_prog_no_dup_gadget: NO .prog FILES FOUND under %s — the check ran on nothing"
               % os.path.relpath(PROGS, ROOT))
         return 1
 
-    # (1) one name, two files
+    # (1) one name, two files — WITHIN a scope group
     owners = collections.defaultdict(set)
-    for f in files:
-        for name, loc in scope_of(os.path.join(PROGS, f)):
+    for p in design:
+        for name, loc in scope_of(p):
             owners[name].add(loc.split(':')[0])
     cross = sorted(n for n, s in owners.items() if len(s) > 1)
 
-    # (2) one name twice inside a single use-expanded scope
+    aowners = collections.defaultdict(set)
+    for p in arith:
+        for name, loc in scope_of(p):
+            aowners[name].add(loc.split(':')[0])
+    across = sorted(n for n, s in aowners.items() if len(s) > 1)
+
+    # (2) one name twice inside a single use-expanded scope — EVERY file, both groups
     inscope = []
-    for f in files:
-        c = collections.Counter(n for n, _ in scope_of(os.path.join(PROGS, f)))
+    for p in design + arith:
+        f = os.path.relpath(p, ROOT).replace(os.sep, '/')
+        c = collections.Counter(n for n, _ in scope_of(p))
         for n, k in sorted(c.items()):
             if k > 1:
                 inscope.append((f, n, k))
 
-    print("check_prog_no_dup_gadget — %d .prog files, %d distinct gadget names"
-          % (len(files), len(owners)))
+    files = design
+    print("check_prog_no_dup_gadget — design corpus: %d files, %d names; arithmetic port: %d "
+          "files, %d names" % (len(design), len(owners), len(arith), len(aowners)))
+    if across:
+        print()
+        print("  ARITHMETIC-PORT duplicates (%d):" % len(across))
+        for n in across:
+            print("      %-24s %s" % (n, ', '.join(sorted(aowners[n]))))
     print()
     print("(1) declared in TWO OR MORE FILES: %d" % len(cross))
     for n in cross:
@@ -104,6 +134,10 @@ def main():
     if len(cross) > BASELINE:
         print("FAIL: %d cross-file duplicates, ABOVE the baseline of %d — the port introduced a "
               "new collision" % (len(cross), BASELINE))
+        return 1
+    if across:
+        print("FAIL: %d gadget name(s) declared twice inside the ARITHMETIC port, which has no "
+              "baseline — it is new, so it starts and stays at 0." % len(across))
         return 1
     if inscope:
         print("FAIL: a name is declared twice in one scope — a call to it cannot resolve")

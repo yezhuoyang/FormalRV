@@ -74,9 +74,14 @@ def scan(path, extra_scope=()):
             skipped.append(name); continue
         # ★ a `for` binder is in scope for the REST of the body; collecting them all is the
         #   PERMISSIVE reading, so a name reported here is free under any bracketing.
+        # ⚠⚠ THE BOUND MAY BE A COMPOUND EXPRESSION.  This was `\S+`, which matches a SINGLE
+        #    whitespace-free token, so `for n - 1 > j ≥ 0:` did not match at all and `j` was
+        #    reported FREE — a false positive on a loop the real parser accepts.  `.+?` is
+        #    non-greedy, so it still stops at the FIRST comparison operator and the binder is the
+        #    identifier between the two.
         binders = set()
         for ln in body:
-            for m in re.finditer(r'for\s+\S+\s*[≤≥<>]\s*([A-Za-z_][A-Za-z0-9_]*)\s*[≤≥<>]', ln):
+            for m in re.finditer(r'for\s+.+?[≤≥<>]\s*([A-Za-z_][A-Za-z0-9_]*)\s*[≤≥<>]', ln):
                 binders.add(m.group(1))
 
         scope = set(ps) | set(fparams) | binders | KEYWORD | callable_names
@@ -90,13 +95,26 @@ def scan(path, extra_scope=()):
 
 
 def used_names(path):
-    """★ `10_DJ.prog` opens with `use 01_primer.prog`; its gadgets and params are in scope."""
+    """★ `10_DJ.prog` opens with `use 01_primer.prog`; its gadgets and params are in scope.
+
+    ⚠⚠ PATHS RESOLVE **SIBLING-RELATIVE FIRST, THEN REPO-ROOT** — that is what
+    `QParamSpec/Core/SourceLoad.lean:95-99 expandUses` does, and this function must match it or it
+    invents findings.  It previously resolved every `use` against the DESIGN directory only, so
+    `FormalRV/Arithmetic/ModMult/modmult.prog`'s `use ../Adder/cuccaro.prog` resolved to nothing
+    and every name it imports was reported FREE — six false positives on a file the real parser
+    accepts.  A checker that invents findings is as bad as one that misses them."""
     out = []
     for ln in io.open(path, encoding='utf-8').read().split('\n'):
         m = re.match(r'^use\s+(\S+)', ln)
         if not m: continue
-        q = os.path.join(PROGS, m.group(1).strip())
+        t = m.group(1).strip()
+        q = os.path.normpath(os.path.join(os.path.dirname(path), t))   # sibling-relative FIRST
+        if not os.path.exists(q):
+            q = os.path.join(ROOT, t)                                  # then repo-root
+        if not os.path.exists(q):
+            q = os.path.join(PROGS, t)                                 # then the design dir
         if not os.path.exists(q): continue
+        out += used_names(q)          # `use` is TRANSITIVE (expandUses recurses, fuel 8)
         for l2 in io.open(q, encoding='utf-8').read().split('\n'):
             m2 = re.match(r'^(?:gadget|program)\s+([A-Za-z_][A-Za-z0-9_]*)', l2)
             if m2: out.append(m2.group(1))
@@ -107,20 +125,38 @@ def used_names(path):
     return out
 
 
+def arith_progs():
+    """★★ EVERY `.prog` under `FormalRV/Arithmetic/`, BY GLOB — deliberately not a list.
+
+    ⚠⚠ `DESIGN`/`EXTRA` above are hardcoded, which is exactly the failure mode
+    `renames-silently-disable-check-scripts` records: a file nobody adds is a file nobody checks.
+    The Arithmetic port adds `.prog` files continuously, so this half is discovered from the tree
+    and a new gadget file is covered the moment it lands."""
+    base = os.path.join(ROOT, "FormalRV", "Arithmetic")
+    out = []
+    for dp, _, fs in os.walk(base):
+        for f in sorted(fs):
+            if f.endswith('.prog'):
+                out.append(os.path.join(dp, f))
+    return out
+
+
 def main():
-    files = DESIGN + (EXTRA if '--all' in sys.argv else [])
+    files = [os.path.join(PROGS, f) for f in DESIGN + (EXTRA if '--all' in sys.argv else [])]
+    if '--design-only' not in sys.argv:
+        files += arith_progs()
     bad = 0
-    for f in files:
-        p = os.path.join(PROGS, f)
+    for p in files:
+        f = os.path.relpath(p, ROOT).replace(os.sep, '/')
         if not os.path.exists(p): continue
         fs, skipped = scan(p, used_names(p))
         if skipped:
-            print("WARN %-18s multi-line gadget header, NOT SCANNED: %s"
+            print("WARN %-52s multi-line gadget header, NOT SCANNED: %s"
                   % (f, ', '.join(sorted(skipped))))
         if not fs:
-            print("OK   %-18s no free names in any gadget body" % f); continue
+            print("OK   %-52s no free names in any gadget body" % f); continue
         bad += len(fs)
-        print("FAIL %-18s %d free name(s):" % (f, len(fs)))
+        print("FAIL %-52s %d free name(s):" % (f, len(fs)))
         for (g, w, ln) in fs:
             print("       gadget %-14s free `%s`   ->  %s" % (g, w, ln.encode("ascii","replace").decode("ascii")))
     print()

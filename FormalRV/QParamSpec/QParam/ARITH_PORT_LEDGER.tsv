@@ -40,7 +40,7 @@ sqir_conditionalSubConstGate	FormalRV/Arithmetic/Cuccaro/CuccaroSQIRCondAdd.lean
 sqir_style_modAddConst_dirtyFlag_candidate	FormalRV/Arithmetic/Cuccaro/CuccaroSQIRCondAdd.lean:248	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
 sqir_style_modAddConst_clean_candidate	FormalRV/Arithmetic/Cuccaro/CuccaroSQIRDirtyFlag/CuccaroModularAddDefinitions.lean:29	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
 sqir_style_modAddConst_clean_gate	FormalRV/Arithmetic/Cuccaro/CuccaroSQIRDirtyFlag/CuccaroModularAddDefinitions.lean:43	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
-sqir_controlledCompareConst	FormalRV/Arithmetic/Cuccaro/CuccaroSQIRDirtyFlag/CuccaroModularAddDefinitions.lean:52	Gate	ALREADY-CARRIED	PINNED: CorpusShor.lean:6100
+sqir_controlledCompareConst	FormalRV/Arithmetic/Cuccaro/CuccaroSQIRDirtyFlag/CuccaroModularAddDefinitions.lean:52	Gate	ALREADY-CARRIED	PINNED: CorpusShor.lean:6100; CorpusShor.lean:6415
 sqir_style_controlledModAddConst_candidate	FormalRV/Arithmetic/Cuccaro/CuccaroSQIRDirtyFlag/CuccaroModularAddDefinitions.lean:61	Gate	ALREADY-CARRIED	PINNED: CorpusShor.lean:6112
 sqir_style_controlledModAddConst_gate	FormalRV/Arithmetic/Cuccaro/CuccaroSQIRDirtyFlag/CuccaroModularAddDefinitions.lean:70	Gate	ALREADY-CARRIED	PINNED: CorpusShor.lean:6137
 sqir_style_modAddConst_skeleton	FormalRV/Arithmetic/Cuccaro/CuccaroSQIRModAdd.lean:60	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
@@ -83,7 +83,7 @@ modmult_swap_acc_mult_qstart	FormalRV/Arithmetic/ModMult/Internal/QStart.lean:70
 modmult_inplace_candidate_qstart	FormalRV/Arithmetic/ModMult/Internal/QStart.lean:74	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
 modmult_step_gate	FormalRV/Arithmetic/ModMult/ModMultDef.lean:40	Gate	ALREADY-CARRIED	PINNED: CorpusShor.lean:6148; CorpusShor.lean:6161; CorpusShor.lean:6189
 modmult_prefix_gate	FormalRV/Arithmetic/ModMult/ModMultDef.lean:45	Gate	ALREADY-CARRIED	PINNED: CorpusShor.lean:6149; CorpusShor.lean:6162
-modmult_const_gate	FormalRV/Arithmetic/ModMult/ModMultDef.lean:50	Gate	ALREADY-CARRIED	PINNED: CorpusShor.lean:6162; CorpusShor.lean:6203
+modmult_const_gate	FormalRV/Arithmetic/ModMult/ModMultDef.lean:50	Gate	ALREADY-CARRIED	PINNED: CorpusShor.lean:6162; CorpusShor.lean:6203; CorpusShor.lean:6567
 modmult_swap_acc_mult_aux	FormalRV/Arithmetic/ModMult/ModMultDef.lean:59	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
 modmult_swap_acc_mult	FormalRV/Arithmetic/ModMult/ModMultDef.lean:65	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
 modmult_inplace_candidate	FormalRV/Arithmetic/ModMult/ModMultDef.lean:72	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
