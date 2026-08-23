@@ -3242,13 +3242,20 @@ abbrev caAssumesW : Writer :=
     (Writer.ketConst false caEven)).tensor
     (Writer.ketE (.var "f") (Band.one Space.q (.var "flag")))
 
-abbrev caEnsuresW : Writer :=
+/-- ★★★★★★ the `condAdd` ensures writer, OPEN IN THE `cst` SLOT.
+    ⚠ `condSub`'s parsed `assumes` is BYTE-IDENTICAL to `condAdd`'s and its `ensures` differs in
+    exactly this one sub-expression (`2^bits - N` instead of `cst`).  The row is therefore a
+    PARAMETERISATION, not a second proof — which is the general move for any gadget that is another
+    gadget at a different argument. -/
+abbrev caEnsuresWG (Ce : SExpr) : Writer :=
   (((Writer.ketConst false (Band.one Space.q (.var "base"))).tensor
       (Writer.ketE
-        (SExpr.mod (SExpr.add (.var "u") (SExpr.mul (.var "f") (.var "cst")))
+        (SExpr.mod (SExpr.add (.var "u") (SExpr.mul (.var "f") Ce))
           (SExpr.pow (.lit 2) (.var "bits"))) caOdd)).tensor
     (Writer.ketConst false caEven)).tensor
     (Writer.ketE (.var "f") (Band.one Space.q (.var "flag")))
+
+abbrev caEnsuresW : Writer := caEnsuresWG (.var "cst")
 
 theorem condAdd_assumes : shCondAddReq.assumes = some { ket := Ket.w caAssumesW } := rfl
 
@@ -3357,29 +3364,37 @@ noncomputable abbrev caPM (dim B C FL bits : Nat) : BaseCom dim :=
   (List.range bits).foldl (fun acc k => Com.useq acc (pmCell dim 0 B C FL k)) Com.cskip
 
 set_option maxHeartbeats 4000000 in
-theorem condAdd_correct (F : Nat) (c : Ctx) (dim bits B C FL : Nat)
+/-- ★★★★★★ **THE `condAdd` SHAPE**, stated once for every block that HAS it.  The `cst` slot is an
+    arbitrary `SExpr`; everything else — binders, `assumes`, the three bands, the control — is pinned
+    by the caller's own `rfl`s.  `condAdd` and `condSub` are both instances. -/
+theorem condAdd_shape_correct (b : SpecBlock) (Ce : SExpr)
+    (F : Nat) (c : Ctx) (dim bits B C FL : Nat)
+    (hBin : b.binders
+      = [("u", some (SExpr.pow (.lit 2) (.var "bits"))), ("f", some (SExpr.lit 2))])
+    (hA : b.assumes = some { ket := Ket.w caAssumesW })
+    (hE : b.ensures = some { ket := Ket.w (caEnsuresWG Ce) })
     (hnc : c.lookupVar "bits" = (bits : ℂ)) (hbc : c.lookupVar "base" = (B : ℂ))
-    (hcc : c.lookupVar "cst" = (C : ℂ)) (hfc : c.lookupVar "flag" = (FL : ℂ))
+    (hCe : ∀ x y : ℂ, SExpr.evalF shDefs F ((c.withVar "u" x).withVar "f" y) Ce = (C : ℂ))
+    (hfc : c.lookupVar "flag" = (FL : ℂ))
     (hCb : C < 2^bits) (hFLout : FL < B ∨ B + 2*bits + 1 ≤ FL)
     (hdim : B + 2*bits + 1 ≤ dim) (hfd : FL < dim) :
-    specTriple shCondAddReq shDefs F c dim
+    specTriple b shDefs F c dim
       (Com.useq (caPM dim B C FL bits)
         (Com.useq (gateCom dim (cuccaro_n_bit_adder_full bits B))
           (caPM dim B C FL bits))) := by
   have hoffb : ∀ i, i < bits → FL ≠ B + 2*i + 2 := fun i hi => by omega
-  refine specTriple_of_basis_relabel shCondAddReq shDefs F c dim _ _ _
+  refine specTriple_of_basis_relabel b shDefs F c dim _ _ _
     (fun c' => pmF B C FL bits (Gate.applyNat (cuccaro_n_bit_adder_full bits B)
         (pmF B C FL bits (basisOf shDefs F c' caAssumesW (fun _ => false)))))
-    condAdd_assumes condAdd_ensures rfl rfl ?_
-  rw [condAdd_binders]
+    hA hE rfl rfl ?_
+  rw [hBin]
   intro ju hju jf hjf
   set cc := (c.withVar "u" ((ju : Nat) : ℂ)).withVar "f" ((jf : Nat) : ℂ) with hccx
   have hb : SExpr.evalF shDefs F cc (SExpr.var "base") = (B : ℂ) :=
     valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using hbc)
   have hn : SExpr.evalF shDefs F cc (SExpr.var "bits") = (bits : ℂ) :=
     valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using hnc)
-  have hCe : SExpr.evalF shDefs F cc (SExpr.var "cst") = (C : ℂ) :=
-    valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using hcc)
+  have hCeq : SExpr.evalF shDefs F cc Ce = (C : ℂ) := by rw [hccx]; exact hCe _ _
   have hFLe : SExpr.evalF shDefs F cc (SExpr.var "flag") = (FL : ℂ) :=
     valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using hfc)
   have hu : SExpr.evalF shDefs F cc (SExpr.var "u") = ((ju : Nat) : ℂ) :=
@@ -3430,10 +3445,10 @@ theorem condAdd_correct (F : Nat) (c : Ctx) (dim bits B C FL : Nat)
   set A := Gate.applyNat (cuccaro_n_bit_adder_full bits B) (cuccaro_input_F B false (jf*C) ju)
     with hA
   have hV : toN (SExpr.evalF shDefs F cc
-      (SExpr.mod (SExpr.add (.var "u") (SExpr.mul (.var "f") (.var "cst")))
+      (SExpr.mod (SExpr.add (.var "u") (SExpr.mul (.var "f") Ce))
         (SExpr.pow (.lit 2) (.var "bits")))) = (ju + jf*C) % 2^bits :=
     valN_toN (valN_mod _ _ _ _ _ (ju + jf*C) (2^bits)
-      (valN_add _ _ _ _ _ ju (jf*C) hu (valN_mul _ _ _ _ _ jf C hfv hCe))
+      (valN_add _ _ _ _ _ ju (jf*C) hu (valN_mul _ _ _ _ _ jf C hfv hCeq))
       (valN_pow _ _ _ _ _ 2 bits (valN_lit _ _ _ _) hn) (Nat.two_pow_pos bits))
   have hpm : ∀ f, c_eval (caPM dim B C FL bits) (pureOf dim f)
       = pureOf dim (pmF B C FL bits f) := fun f =>
@@ -3490,6 +3505,21 @@ theorem condAdd_correct (F : Nat) (c : Ctx) (dim bits B C FL : Nat)
     exact c_eval_useq_basis _ _ _ _ hpm
       (fun g => c_eval_useq_basis _ _ _ _ (c_eval_gateCom _ hwt) hpm g) _
 
+/-- ★ `condAdd` is the shape at `Ce = cst`. -/
+theorem condAdd_correct (F : Nat) (c : Ctx) (dim bits B C FL : Nat)
+    (hnc : c.lookupVar "bits" = (bits : ℂ)) (hbc : c.lookupVar "base" = (B : ℂ))
+    (hcc : c.lookupVar "cst" = (C : ℂ)) (hfc : c.lookupVar "flag" = (FL : ℂ))
+    (hCb : C < 2^bits) (hFLout : FL < B ∨ B + 2*bits + 1 ≤ FL)
+    (hdim : B + 2*bits + 1 ≤ dim) (hfd : FL < dim) :
+    specTriple shCondAddReq shDefs F c dim
+      (Com.useq (caPM dim B C FL bits)
+        (Com.useq (gateCom dim (cuccaro_n_bit_adder_full bits B))
+          (caPM dim B C FL bits))) :=
+  condAdd_shape_correct shCondAddReq (.var "cst") F c dim bits B C FL
+    condAdd_binders condAdd_assumes condAdd_ensures hnc hbc
+    (fun _ _ => valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hcc))
+    hfc hCb hFLout hdim hfd
+
 /-- ★★★★★★ **THE TWO HALVES MEET** for `condAdd` — the corpus's first COMPOSITE row.
     ⚠ `G` (the elaboration fuel) and `F` (the spec fuel) are INDEPENDENT: the parse needs enough
     fuel to inline three statements, the obligation needs none at all because `condAdd`'s value
@@ -3520,5 +3550,86 @@ theorem condAdd_row_is_satisfiable (F : Nat) (c : Ctx)
         (Com.useq (gateCom 6 (cuccaro_n_bit_adder_full 2 0)) (caPM 6 0 3 5 2))) :=
   condAdd_meets_its_spec F c 6 2 0 3 5 hnc hbc hcc hfc (by norm_num) (Or.inr (by omega))
     (by omega) (by omega) 0 [] [] _ (condAdd_lower_G 6 2 0 3 5 0 [] [])
+
+
+/-! ## §N.14 ★★★★★★ **`condSub`** — a row with NO PROOF, only a PARAMETERISATION
+
+```
+gadget condSub[q: base + 2*bits + 1](bits, base, N, flag):
+  condAdd(bits, base, 2^(bits)-N, flag) @ id()
+```
+
+★ `condSub`'s parsed `assumes` is BYTE-IDENTICAL to `condAdd`'s, and its `ensures` differs in exactly
+one sub-expression: `2^bits - N` where `condAdd` has `cst`.  So the whole row is
+`condAdd_shape_correct` at `Ce := 2^bits - N`, plus `condAdd_lower_G` at `C := 2^bits - N` — the
+lowering is DEFEQ because `elabAt` literalises the arguments, so the caller's `2^(bits)-N`
+expression and the literal `2^bits - N` reduce to the same term in one step.
+
+★ **This is the general move for a gadget that IS another gadget at a different argument**, and the
+only reason it works is that the shape lemma was stated over the `cst` SLOT rather than over
+`.var "cst"`.  `0 < N` and `N ≤ 2^bits` (both from `requires`) are what make `2^bits - N < 2^bits`
+and what `valN_sub` needs — the truncated subtraction agrees with the ℂ-valued one only there. -/
+
+abbrev csCst : SExpr := SExpr.sub (SExpr.pow (.lit 2) (.var "bits")) (.var "N")
+
+theorem condSub_binders : shCondSubReq.binders
+    = [("u", some (SExpr.pow (.lit 2) (.var "bits"))), ("f", some (SExpr.lit 2))] := rfl
+
+theorem condSub_assumes : shCondSubReq.assumes = some { ket := Ket.w caAssumesW } := rfl
+
+theorem condSub_ensures : shCondSubReq.ensures = some { ket := Ket.w (caEnsuresWG csCst) } := rfl
+
+theorem condSub_lower_G (dim bits B N FL F : Nat) (env venv : List (String × Nat)) :
+    (FormalRV.QParam.elabAt shGadgets [] (F+12) env
+        (Circ.call "condSub"
+          [GExpr.lit bits, GExpr.lit B, GExpr.lit N, GExpr.lit FL]
+          MapExpr.idM)).toBaseCom [] dim venv 0
+      = some (Com.useq (caPM dim B (2^bits - N) FL bits)
+          (Com.useq (gateCom dim (cuccaro_n_bit_adder_full bits B))
+            (caPM dim B (2^bits - N) FL bits))) :=
+  condAdd_lower_G dim bits B (2^bits - N) FL F env venv
+
+theorem condSub_correct (F : Nat) (c : Ctx) (dim bits B N FL : Nat)
+    (hnc : c.lookupVar "bits" = (bits : ℂ)) (hbc : c.lookupVar "base" = (B : ℂ))
+    (hNc : c.lookupVar "N" = (N : ℂ)) (hfc : c.lookupVar "flag" = (FL : ℂ))
+    (hN0 : 0 < N) (hNb : N ≤ 2^bits)
+    (hFLout : FL < B ∨ B + 2*bits + 1 ≤ FL)
+    (hdim : B + 2*bits + 1 ≤ dim) (hfd : FL < dim) :
+    specTriple shCondSubReq shDefs F c dim
+      (Com.useq (caPM dim B (2^bits - N) FL bits)
+        (Com.useq (gateCom dim (cuccaro_n_bit_adder_full bits B))
+          (caPM dim B (2^bits - N) FL bits))) :=
+  condAdd_shape_correct shCondSubReq csCst F c dim bits B (2^bits - N) FL
+    condSub_binders condSub_assumes condSub_ensures hnc hbc
+    (fun _ _ => valN_sub _ _ _ _ _ (2^bits) N
+      (valN_pow _ _ _ _ _ 2 bits (valN_lit _ _ _ _)
+        (valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hnc)))
+      (valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hNc)) hNb)
+    hfc (by have := Nat.two_pow_pos bits; omega) hFLout hdim hfd
+
+theorem condSub_meets_its_spec (F : Nat) (c : Ctx) (dim bits B N FL : Nat)
+    (hnc : c.lookupVar "bits" = (bits : ℂ)) (hbc : c.lookupVar "base" = (B : ℂ))
+    (hNc : c.lookupVar "N" = (N : ℂ)) (hfc : c.lookupVar "flag" = (FL : ℂ))
+    (hN0 : 0 < N) (hNb : N ≤ 2^bits)
+    (hFLout : FL < B ∨ B + 2*bits + 1 ≤ FL)
+    (hdim : B + 2*bits + 1 ≤ dim) (hfd : FL < dim)
+    (G : Nat) (env venv : List (String × Nat)) (Cm : BaseCom dim)
+    (hC2 : (FormalRV.QParam.elabAt shGadgets [] (G+12) env
+            (Circ.call "condSub"
+              [GExpr.lit bits, GExpr.lit B, GExpr.lit N, GExpr.lit FL]
+              MapExpr.idM)).toBaseCom [] dim venv 0 = some Cm) :
+    specTriple shCondSubReq shDefs F c dim Cm := by
+  rw [condSub_lower_G] at hC2
+  cases hC2
+  exact condSub_correct F c dim bits B N FL hnc hbc hNc hfc hN0 hNb hFLout hdim hfd
+
+theorem condSub_row_is_satisfiable (F : Nat) (c : Ctx)
+    (hnc : c.lookupVar "bits" = ((2 : Nat) : ℂ)) (hbc : c.lookupVar "base" = ((0 : Nat) : ℂ))
+    (hNc : c.lookupVar "N" = ((3 : Nat) : ℂ)) (hfc : c.lookupVar "flag" = ((5 : Nat) : ℂ)) :
+    specTriple shCondSubReq shDefs F c 6
+      (Com.useq (caPM 6 0 (2^2 - 3) 5 2)
+        (Com.useq (gateCom 6 (cuccaro_n_bit_adder_full 2 0)) (caPM 6 0 (2^2 - 3) 5 2))) :=
+  condSub_meets_its_spec F c 6 2 0 3 5 hnc hbc hNc hfc (by omega) (by norm_num)
+    (Or.inr (by omega)) (by omega) (by omega) 0 [] [] _ (condSub_lower_G 6 2 0 3 5 0 [] [])
 
 end FormalRV.QParamSpec.CorpusShor
