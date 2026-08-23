@@ -181,17 +181,28 @@ that `requires` and the accumulator does not return to 0 — the claim becomes f
 
 ## WHICH BLOCKS HAVE NO `spec`, AND WHY
 
-⚠⚠ **`maModAddConst` IS THE CLEAREST CASE, AND IT IS A GAP IN THE LEGACY THEOREM, NOT IN THE PORT.**
-`modAddConst_correct` (`ModularAdder/Gidney/Correctness.lean:38`) is a five-part conjunction:
-`WellTyped`, `gidney_target_val bits … = (x + c) % N`, the read band restored, the carry band
-restored, and the flag restored.  It says **nothing about `target_idx bits`** — the TOP target
-wire, at width `bits + 1`.  That wire IS touched by the body, so §8.9 ("`ensures` constrains every
-wire the body touches") cannot be satisfied from this theorem, and writing an `ensures` over the
-low `bits` alone would leave a touched wire unmentioned — the forgotten-ancilla error.
-⇒ The block carries no `spec` until either the legacy theorem is strengthened or the top bit is
-derived (it *is* `0`, since `(x+c) % N < N ≤ 2^bits`, but that is not what the theorem states).
-`maCtrlModAddConst` has no such gap: `controlledModAddConst_correct` is a FULL STATE EQUALITY and
-therefore fixes every wire, which is why it is the one block in this file with a spec.
+⚠⚠ **A CORRECTION, LEFT VISIBLE BECAUSE THE MISTAKE IS INSTRUCTIVE.**  This section previously
+said `maModAddConst` could carry no `spec`: `modAddConst_correct`
+(`ModularAdder/Gidney/Correctness.lean:38`) is a five-part conjunction that says **nothing about
+`target_idx bits`** — the top target wire, which the body touches — so §8.9 could not be met.
+
+**That was wrong, and it was wrong because I read a WRAPPER and stopped.**  `Correctness.lean` says
+of itself: *"THE semantic-correctness theorems … surfaced here as thin wrappers; the heavy proofs
+live in the supporting files."*  The heavy proof is `modAddConstGate_state_eq`
+(`ForwardFaithfulness/ConditionalAddStateEq.lean:123`), and it is a **FULL STATE EQUALITY**:
+
+```
+Gate.applyNat (modAddConstGate bits N c) (adder_input_F (bits+1) 0 x)
+  = adder_input_F (bits+1) 0 ((x + c) % N)
+```
+
+which fixes **every** wire, top target bit included.  The five-part `modAddConst_correct` is a
+WEAKENING of it, and quoting the weakening is what created the phantom gap.
+★ `maModAddConst` therefore carries a full `spec`, exactly like `maCtrlModAddConst`.
+
+★★ **THE LESSON GENERALISES: A HEADLINE THEOREM MAY BE WEAKER THAN THE ONE IT WRAPS.**  Read the
+file the wrapper points at before concluding something is unprovable — a "gap in the legacy layer"
+is far more often a gap in what one has read.
 
 
 
