@@ -5284,4 +5284,83 @@ theorem cAddModN_lower_G (dim bits B N C CT FL F : Nat) (env venv : List (String
             (ctrlCompare_lower_G dim bits B C CT FL F env venv)
             (cxLit_lower_G dim CT FL (F+12) env venv))))
 
+
+/-! ## §N.21 ★★★★★★ **`cAddModN`'s MATHEMATICS** — obligation 3–4's content, ahead of its plumbing
+
+★ §N.20 discharged the CIRCUIT obligation.  This discharges the only part of the remaining two
+that is not plumbing: the Beauregard argument that the accumulator lands on `(u + d*cst) % N`
+**and the flag returns to ZERO**.  The second half is the whole point — a flag left dirty is not
+an uncompute, and it is the half that a hand-wave would get wrong.
+
+⚠ What is still OWED is the state plumbing: each of the five statements' basis ACTION at the
+SHARED state shape `update (update (cuccaro_input_F B false 0 v) flag bf) ctrl bd`, since a
+`specTriple` is not composable (§13).  Every ingredient exists — `pmF_eq_prep`,
+`applyNat_update_out`, `cuccaro_adder_correct_full`, `cuccaro_compareConstForward_top_carry`,
+`prepareConstRead_involutive` — they have not been assembled. -/
+
+/-! ## the BEAUREGARD arithmetic — `cAddModN`'s only real mathematics -/
+
+/-- ★★★★★★ **THE MODULAR ADDER'S CORRECTNESS, AS PURE ARITHMETIC.**
+
+`cAddModN` runs `acc += d*cst`, `flag ^= (acc ≥ N)`, `acc -= N if flag`, `flag ^= d*(acc ≥ cst)`,
+`flag ^= d`.  This says the accumulator ends at `(u + d*cst) % N` AND the flag ends at ZERO —
+the second half is the whole point, because a flag left dirty is not an uncompute.
+
+⚠ Every hypothesis is load-bearing and each comes from the block's own `requires`/binders:
+`2*N ≤ 2^bits` is what stops the FIRST addition wrapping (`u + d*cst < 2N ≤ 2^bits`), and
+`cst < N` together with `u < N` is what makes the flag cancel — with `cst ≥ N` the
+`ctrlCompare` step reads the wrong side of the comparison and the flag survives. -/
+theorem cAddModN_arith (bits N C u : Nat) (bd : Bool)
+    (hN : 0 < N) (h2N : 2*N ≤ 2^bits) (hC0 : 0 < C) (hCN : C < N) (hu : u < N) :
+    ((u + (if bd then 1 else 0)*C) % 2^bits
+        + (if decide (N ≤ (u + (if bd then 1 else 0)*C) % 2^bits) then 1 else 0)
+          * (2^bits - N)) % 2^bits
+      = (u + (if bd then 1 else 0)*C) % N
+    ∧ xor (xor (decide (N ≤ (u + (if bd then 1 else 0)*C) % 2^bits))
+            (bd && decide (C ≤
+              ((u + (if bd then 1 else 0)*C) % 2^bits
+                + (if decide (N ≤ (u + (if bd then 1 else 0)*C) % 2^bits) then 1 else 0)
+                  * (2^bits - N)) % 2^bits))) bd = false := by
+  -- the FIRST addition does not wrap
+  have hsum : u + (if bd then 1 else 0)*C < 2^bits := by
+    cases bd
+    · simp; omega
+    · simp; omega
+  have hv1 : (u + (if bd then 1 else 0)*C) % 2^bits = u + (if bd then 1 else 0)*C :=
+    Nat.mod_eq_of_lt hsum
+  rw [hv1]
+  set a := u + (if bd then 1 else 0)*C with ha
+  have haN : a < 2*N := by
+    rw [ha]; cases bd
+    · simp; omega
+    · simp; omega
+  by_cases hge : N ≤ a
+  · -- the conditional subtraction FIRES
+    rw [if_pos (by simp [hge]), Nat.one_mul,
+        show a + (2^bits - N) = (a - N) + 2^bits from by omega,
+        Nat.add_mod_right, Nat.mod_eq_of_lt (by omega : a - N < 2^bits)]
+    refine ⟨?_, ?_⟩
+    · rw [show a % N = a - N from by
+            rw [Nat.mod_eq_sub_mod hge, Nat.mod_eq_of_lt (by omega)]]
+    · rw [decide_eq_true hge]
+      cases bd with
+      | false =>
+          -- `bd = false` forces `a = u < N`, contradicting `hge`
+          exfalso; rw [ha] at hge; simp at hge; omega
+      | true => rw [show decide (C ≤ a - N) = false from by
+                      rw [decide_eq_false_iff_not]
+                      rw [ha]; simp; omega]
+                rfl
+  · -- no subtraction
+    rw [if_neg (by simp [hge]), Nat.zero_mul, Nat.add_zero,
+        Nat.mod_eq_of_lt (by omega : a < 2^bits)]
+    refine ⟨(Nat.mod_eq_of_lt (by omega : a < N)).symm, ?_⟩
+    rw [decide_eq_false (by simpa using hge)]
+    cases bd with
+    | false => rfl
+    | true =>
+        rw [show decide (C ≤ a) = true from by
+              rw [decide_eq_true_iff, ha]; simp]
+        rfl
+
 end FormalRV.QParamSpec.CorpusShor
