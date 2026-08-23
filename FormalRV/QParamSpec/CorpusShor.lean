@@ -5363,4 +5363,157 @@ theorem cAddModN_arith (bits N C u : Nat) (bd : Bool)
               rw [decide_eq_true_iff, ha]; simp]
         rfl
 
+
+/-! ## §N.22 ★★★★★★ **STATE NORMALISATION** — turning READINGS into a STATE MAP
+
+⚠ §13 says the composable unit is the basis ACTION, and §N.21 supplies the mathematics; what was
+missing between them is that the prior design gives its results as READINGS (`cuccaro_target_val`,
+`cuccaro_read_val`, the carry) rather than as an equation between STATES.  A composite cannot
+consume three numbers — the next statement takes a state.
+
+★ `prep_normalises` and `adder_normalises` close that gap: each maps one `cuccaro_input_F` to
+another, so a whole `condAdd` chain collapses to an arithmetic step on `(a, b)`.  Both are proved
+by `funext` over `input_F_cases` — every wire is the carry, an odd (`b`) wire, an even (`a`) wire,
+or outside the block, and there is no fifth case.
+
+★ `prep_normalises` is used TWICE per `condAdd`, in opposite directions: to LOAD (`a: 0 → K`) and
+to CLEAR (`a: K → 0`).  Both are the same lemma because the gate XORs — `K ^^^ K = 0` is the
+uncompute. -/
+
+/-- ⚠ off the block, `cuccaro_input_F` is `false` — for ANY `a`, `b` under `2^bits`. -/
+theorem input_F_out (B bits a b q : Nat) (ha : a < 2^bits) (hb : b < 2^bits)
+    (hout : q < B ∨ B + 2*bits + 1 ≤ q) :
+    cuccaro_input_F B false a b q = false := by
+  rcases hout with h | h
+  · simp [cuccaro_input_F, h]
+  · have h1 : ¬ (q < B) := by omega
+    have h2 : ¬ (q - B = 0) := by omega
+    simp only [cuccaro_input_F, if_neg h1, h2, if_false]
+    by_cases h3 : (q - B) % 2 = 1
+    · rw [if_pos h3]
+      exact Nat.testBit_lt_two_pow
+        (lt_of_lt_of_le hb (Nat.pow_le_pow_right (by omega) (by omega)))
+    · rw [if_neg h3]
+      exact Nat.testBit_lt_two_pow
+        (lt_of_lt_of_le ha (Nat.pow_le_pow_right (by omega) (by omega)))
+
+/-- every wire is the carry, an odd (`b`) wire, an even (`a`) wire, or outside the block. -/
+theorem input_F_cases (B bits q : Nat) :
+    q < B ∨ q = B ∨ (∃ j, j < bits ∧ q = B + 2*j + 1) ∨ (∃ j, j < bits ∧ q = B + 2*j + 2)
+      ∨ B + 2*bits + 1 ≤ q := by
+  by_cases h1 : q < B
+  · exact Or.inl h1
+  by_cases h2 : q = B
+  · exact Or.inr (Or.inl h2)
+  by_cases h3 : B + 2*bits + 1 ≤ q
+  · exact Or.inr (Or.inr (Or.inr (Or.inr h3)))
+  by_cases hpar : (q - B) % 2 = 1
+  · exact Or.inr (Or.inr (Or.inl ⟨(q - B - 1) / 2, by omega, by omega⟩))
+  · exact Or.inr (Or.inr (Or.inr (Or.inl ⟨(q - B - 2) / 2, by omega, by omega⟩)))
+
+/-- ★★★★★★ **THE PREPARE GATE, NORMALISED.**  `cuccaro_prepareConstRead` XORs the constant into the
+    `a` register and touches nothing else, so it maps one `cuccaro_input_F` to another.  This is
+    what lets a `condAdd`-shaped chain be read as a STATE MAP rather than a per-cell argument —
+    and it is used twice per `condAdd`: once to LOAD (`a = 0 → K`) and once to CLEAR
+    (`a = K → 0`), since `K ^^^ K = 0`. -/
+theorem prep_normalises (bits B K a b : Nat) (hK : K < 2^bits) (ha : a < 2^bits)
+    (hb : b < 2^bits) :
+    Gate.applyNat (cuccaro_prepareConstRead bits B K) (cuccaro_input_F B false a b)
+      = cuccaro_input_F B false (a ^^^ K) b := by
+  have hxor : a ^^^ K < 2^bits := Nat.xor_lt_two_pow ha hK
+  funext q
+  rcases input_F_cases B bits q with h | h | ⟨j, hj, rfl⟩ | ⟨j, hj, rfl⟩ | h
+  · rw [cuccaro_prepareConstRead_at_other bits B K q (fun i hi => by omega),
+        input_F_out B bits a b q ha hb (Or.inl h),
+        input_F_out B bits (a ^^^ K) b q hxor hb (Or.inl h)]
+  · rw [h, cuccaro_prepareConstRead_at_other bits B K B (fun i hi => by omega),
+        cuccaro_input_F_at_c_in, cuccaro_input_F_at_c_in]
+  · rw [cuccaro_prepareConstRead_at_other bits B K _ (fun i hi => by omega),
+        cuccaro_input_F_at_b, cuccaro_input_F_at_b]
+  · rw [cuccaro_prepareConstRead_at_read bits B K j hj,
+        cuccaro_input_F_at_a, cuccaro_input_F_at_a, Nat.testBit_xor]
+  · rw [cuccaro_prepareConstRead_at_other bits B K q (fun i hi => by omega),
+        input_F_out B bits a b q ha hb (Or.inr h),
+        input_F_out B bits (a ^^^ K) b q hxor hb (Or.inr h)]
+
+/-- ★★★★★★ **THE ADDER, NORMALISED.**  `cuccaro_adder_correct_full` gives three READINGS (target,
+    read register, carry); this turns them into ONE state equation, which is what a composite
+    needs — the next statement consumes a STATE, not three numbers. -/
+theorem adder_normalises (bits B a b : Nat) (ha : a < 2^bits) (hb : b < 2^bits) :
+    Gate.applyNat (cuccaro_n_bit_adder_full bits B) (cuccaro_input_F B false a b)
+      = cuccaro_input_F B false a ((a + b) % 2^bits) := by
+  have hmod : (a + b) % 2^bits < 2^bits := Nat.mod_lt _ (Nat.two_pow_pos bits)
+  have hfull := cuccaro_adder_correct_full bits B a b ha hb
+  funext q
+  rcases input_F_cases B bits q with h | h | ⟨j, hj, rfl⟩ | ⟨j, hj, rfl⟩ | h
+  · rw [cuccaro_n_bit_adder_full_frame_below bits B _ q h,
+        input_F_out B bits a b q ha hb (Or.inl h),
+        input_F_out B bits a ((a+b) % 2^bits) q ha hmod (Or.inl h)]
+  · subst h
+    rw [hfull.2.2.2, cuccaro_input_F_at_c_in]
+  · rw [cuccaro_input_F_at_b]
+    have hT := cuccaro_target_val_testBit bits B
+      (Gate.applyNat (cuccaro_n_bit_adder_full bits B) (cuccaro_input_F B false a b)) j hj
+    rw [hfull.2.1] at hT
+    exact hT.symm
+  · rw [cuccaro_input_F_at_a]
+    have hR := cuccaro_read_val_testBit bits B
+      (Gate.applyNat (cuccaro_n_bit_adder_full bits B) (cuccaro_input_F B false a b)) j hj
+    rw [hfull.2.2.1] at hR
+    exact hR.symm
+  · rw [cuccaro_n_bit_adder_full_frame_above bits B _ q h,
+        input_F_out B bits a b q ha hb (Or.inr h),
+        input_F_out B bits a ((a+b) % 2^bits) q ha hmod (Or.inr h)]
+
+
+/-! ## the `condAdd` STEP -/
+
+/-- ★★★★★★ **`condAdd` AS A STATE MAP** — the template every `cAddModN` statement follows.
+
+⚠ **THE CONTROL AND THE SPECTATOR ARE BOTH PARAMETERS, and that is not cosmetic.**  Inside
+`cAddModN` the two off-block wires SWAP ROLES: `condAdd(…, ctrl)` is controlled by `ctrl` with
+`flag` a spectator, and `condSub(…, flag)` is the SAME gadget controlled by `flag` with `ctrl` a
+spectator.  A lemma that fixed either wire would serve one statement and not the other.
+
+⚠ The spectator can only be pulled out through the two `Gate`s (§12d); it CANNOT be pulled out
+through `pmF`, because `pmF` READS its control wire — that is what `pmF_eq_prep` is for, and it
+must be applied BEFORE any update is moved. -/
+theorem condAdd_step (bits B C W1 W2 v : Nat) (b1 b2 : Bool)
+    (hC : C < 2^bits) (hv : v < 2^bits)
+    (hW1 : W1 < B ∨ B + 2*bits + 1 ≤ W1)
+    (hW2 : W2 < B ∨ B + 2*bits + 1 ≤ W2)
+    (hne : W2 ≠ W1) :
+    pmF B C W1 bits
+      (Gate.applyNat (cuccaro_n_bit_adder_full bits B)
+        (pmF B C W1 bits (update (update (cuccaro_input_F B false 0 v) W1 b1) W2 b2)))
+      = update (update (cuccaro_input_F B false 0
+          (((if b1 then C else 0) + v) % 2^bits)) W1 b1) W2 b2 := by
+  have hKb : (if b1 then C else 0) < 2^bits := by
+    by_cases h : b1
+    · rw [if_pos h]; exact hC
+    · rw [if_neg h]; exact Nat.two_pow_pos bits
+  have hmod : ((if b1 then C else 0) + v) % 2^bits < 2^bits :=
+    Nat.mod_lt _ (Nat.two_pow_pos bits)
+  have hW1b : ∀ i, i < bits → W1 ≠ B + 2*i + 2 := fun i hi => by omega
+  have hPw : gWithin B (B + 2*bits + 1)
+      (cuccaro_prepareConstRead bits B (if b1 then C else 0)) :=
+    prepareConstRead_within B (B + 2*bits + 1) B _ bits (le_refl B) (by omega)
+  have hAw : gWithin B (B + 2*bits + 1) (cuccaro_n_bit_adder_full bits B) :=
+    cuccaro_adder_within bits B B (B + 2*bits + 1) (le_refl B) (by omega)
+  -- STEP 1 — the controlled prepare LOADS `b1 * C`
+  have h1 : pmF B C W1 bits (update (update (cuccaro_input_F B false 0 v) W1 b1) W2 b2)
+      = update (update (cuccaro_input_F B false (if b1 then C else 0) v) W1 b1) W2 b2 := by
+    rw [pmF_eq_prep B C W1 bits _ hW1b, update_neq _ _ _ _ hne.symm, update_eq,
+        applyNat_update_out B (B + 2*bits + 1) _ hPw _ W2 b2 hW2,
+        applyNat_update_out B (B + 2*bits + 1) _ hPw _ W1 b1 hW1,
+        prep_normalises bits B _ 0 v hKb (Nat.two_pow_pos bits) hv, Nat.zero_xor]
+  -- STEP 2 — the adder, then STEP 3 — the second prepare CLEARS
+  rw [h1, applyNat_update_out B (B + 2*bits + 1) _ hAw _ W2 b2 hW2,
+      applyNat_update_out B (B + 2*bits + 1) _ hAw _ W1 b1 hW1,
+      adder_normalises bits B _ v hKb hv,
+      pmF_eq_prep B C W1 bits _ hW1b, update_neq _ _ _ _ hne.symm, update_eq,
+      applyNat_update_out B (B + 2*bits + 1) _ hPw _ W2 b2 hW2,
+      applyNat_update_out B (B + 2*bits + 1) _ hPw _ W1 b1 hW1,
+      prep_normalises bits B _ _ _ hKb hKb hmod, Nat.xor_self]
+
 end FormalRV.QParamSpec.CorpusShor
