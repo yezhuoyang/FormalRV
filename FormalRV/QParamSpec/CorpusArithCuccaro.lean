@@ -33,7 +33,7 @@
 
   No `sorry`, no `axiom`, no `native_decide`.
 -/
-import FormalRV.QParamSpec.CorpusShor
+import FormalRV.QParamSpec.Corpus.Shor.Proof
 
 namespace FormalRV.QParamSpec.CorpusArithCuccaro
 
@@ -61,7 +61,9 @@ qparmspec_def ccPrepReq from "FormalRV/Arithmetic/Adder/cuccaro.prog" for "ccPre
 
 /-- ⚠ ANTI-DRIFT: the file's gadget count, pinned.  A gadget added or removed breaks the build
     here rather than silently changing what the rows below are about. -/
-theorem ccGadgets_count : ccGadgets.length = 18 := rfl
+-- ★ IT FIRED, AND THAT IS THE POINT: 18 → 23 when `cuccaro.prog` gained the five SQIR mod-add
+--   blocks.  A silent count would have let the rows below drift onto a different file.
+theorem ccGadgets_count : ccGadgets.length = 23 := rfl
 
 theorem ccAdderReq_present : (ccAdderReq.assumes.isSome && ccAdderReq.ensures.isSome) = true := rfl
 theorem ccPrepReq_present : (ccPrepReq.assumes.isSome && ccPrepReq.ensures.isSome) = true := rfl

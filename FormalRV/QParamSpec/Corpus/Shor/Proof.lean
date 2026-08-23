@@ -1330,7 +1330,7 @@ theorem sh_bit_unfold (F : Nat) (c : Ctx) (A K : SExpr) :
   rw [sh_bit_lookup]
   rfl
 
-/-- the Nat reading of `bit`. -/
+-- (the docstring for `bitN` went with it.)
 -- ⚠⚠ `bitN` and `bit_value_gen` USED TO BE DEFINED HERE.  They moved to
 -- `CorpusRail` §8a on 2026-08-23 and resolve through this file's `open FormalRV.QParamSpec.CorpusRail`
 -- — the references below are unchanged.  They were always generic over the `DefEnv` ("one
@@ -8138,5 +8138,88 @@ theorem modMulMCP_row_is_satisfiable (F : Nat) (c : Ctx)
   exact ⟨Cm, modMulMCP_correct F c 15 3 3 1 1 hnc hNc hac
     (by omega) (by omega) (by omega) (by norm_num) (by omega) (by norm_num) (by omega)
     0 [] [] Cm hCm⟩
+
+/-! ## §N ★★★★★★ `nparH` — THE Σ ROW, AT **THIS** FILE'S BLOCK
+
+⚠⚠ **`50_Shor.prog` AND `01_primer.prog` BOTH DECLARE `nparH`, AND THEY ARE DIFFERENT PARSES** —
+this one binds `v`, the primer's binds `x` — over different `DefEnv`s.  `CorpusPrimer.nparH_correct`
+therefore says NOTHING about this block, and for one day the survey claimed otherwise: closing the
+primer's row made the corpus total jump by TWO (fixed by an `ALIAS` entry on 2026-08-23, which this
+theorem now retires).
+
+★ The driver is parametric in the binder name and lives in `CorpusRail` §14d precisely so this row
+is an instantiation and not a second copy of the proof. -/
+
+theorem shNparH_binders : shNparHReq.binders = [] := rfl
+
+theorem shNparH_assumes : shNparHReq.assumes
+    = some { ket := .w (.ketConst false
+        (.range .q (.var "base") ((SExpr.var "base").add (SExpr.var "n")))) } := rfl
+
+theorem shNparH_ensures : shNparHReq.ensures
+    = some { ket := (Ket.sum "v" ((SExpr.lit 2).pow (SExpr.var "n"))
+        (.smul ((SExpr.lit 1).div ((SExpr.lit 2).pow (SExpr.var "n")).sqrt)
+          (.w (.ketE (.var "v")
+            (.range .q (.var "base") ((SExpr.var "base").add (SExpr.var "n"))))))) } := rfl
+
+/-- ★★★ **`nparH`'s BODY IS `Ex1.hLayer`** here too — the same term the primer's is. -/
+theorem shNparH_body :
+    (shGadgets.find? (fun d => d.name == "nparH")).map GadgetDef.body
+      = some (FormalRV.QParam.Ex1.hLayer "base" "n" "i") := rfl
+
+theorem shNparH_lower (dim base n f : Nat) :
+    Circ.toBaseCom [] dim
+        (FormalRV.QParam.elabAt shGadgets [] (f + 2) [("base", base), ("n", n)]
+          (FormalRV.QParam.Ex1.hLayer "base" "n" "i"))
+        [("base", base), ("n", n)] 0
+      = some (FormalRV.QParam.Ex1.hBandCom dim base n) :=
+  FormalRV.QParam.Ex1.hLayer_lowers shGadgets [] f dim [("base", base), ("n", n)]
+    "base" "n" "i" (by decide) base n rfl rfl
+
+open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Framework.BaseCom Matrix FormalRV.BQAlgo in
+/-- ★★★★★★ **`50_Shor`'s `nparH` MEETS ITS SPEC.**  Rail §14d's driver, at this block. -/
+theorem shNparH_correct (de : DefEnv) (F : Nat) (c : Ctx) (dim base n : Nat)
+    (hfit : base + n ≤ dim)
+    (hB : ∀ z : ℂ, SExpr.evalF de F (c.withVar "v" z) (SExpr.var "base") = (base : ℂ))
+    (hH : ∀ z : ℂ, SExpr.evalF de F (c.withVar "v" z)
+            ((SExpr.var "base").add (SExpr.var "n")) = ((base + n : Nat) : ℂ))
+    (hbnd : toN (SExpr.evalF de F c ((SExpr.lit 2).pow (SExpr.var "n"))) = 2 ^ n)
+    (hS : ∀ z : ℂ, SExpr.evalF de F (c.withVar "v" z)
+            ((SExpr.lit 1).div ((SExpr.lit 2).pow (SExpr.var "n")).sqrt)
+              = ((1 : ℂ) / (Real.sqrt ((2 : ℝ) ^ n) : ℂ))) :
+    specTriple shNparHReq de F c dim (FormalRV.QParam.Ex1.hBandCom dim base n) :=
+  CorpusRail.specTriple_of_hband shNparHReq de F c dim "v" (.var "base") (.var "n") base n
+    shNparH_binders shNparH_assumes shNparH_ensures hfit hB hH hbnd hS
+
+/-- ⚠⚠ **THE ANTI-VACUITY WITNESS**, at `base = 0`, `n = 1`, `dim = 1`. -/
+theorem shNparH_row_is_satisfiable (de : DefEnv) (F : Nat) :
+    specTriple shNparHReq de F
+      { vars := [("base", ((0 : Nat) : ℂ)), ("n", ((1 : Nat) : ℂ))] } 1
+      (FormalRV.QParam.Ex1.hBandCom 1 0 1) := by
+  refine shNparH_correct de F _ 1 0 1 (by omega) ?_ ?_ ?_ ?_
+  · intro z
+    refine valN_var _ _ _ _ _ ?_; simp [Ctx.withVar, Ctx.lookupVar]
+  · intro z
+    refine valN_add _ _ _ _ _ 0 1 ?_ ?_ <;>
+      (refine valN_var _ _ _ _ _ ?_; simp [Ctx.withVar, Ctx.lookupVar])
+  · refine valN_toN ?_
+    refine valN_pow _ _ _ _ _ 2 1 (valN_lit _ _ _ _) ?_
+    refine valN_var _ _ _ _ _ ?_; simp [Ctx.lookupVar]
+  · intro z
+    set cc : Ctx :=
+      ({ vars := [("base", ((0 : Nat) : ℂ)), ("n", ((1 : Nat) : ℂ))] } : Ctx).withVar "v" z with hcc
+    have hp : SExpr.evalF de F cc ((SExpr.lit 2).pow (SExpr.var "n")) = ((2 ^ 1 : Nat) : ℂ) := by
+      refine valN_pow _ _ _ _ _ 2 1 (valN_lit _ _ _ _) ?_
+      refine valN_var _ _ _ _ _ ?_; rw [hcc]; simp [Ctx.withVar, Ctx.lookupVar]
+    rw [show SExpr.evalF de F cc ((SExpr.lit 1).div ((SExpr.lit 2).pow (SExpr.var "n")).sqrt)
+          = SExpr.evalF de F cc (SExpr.lit 1)
+            / SExpr.evalF de F cc ((SExpr.lit 2).pow (SExpr.var "n")).sqrt
+        from by conv_lhs => rw [SExpr.evalF]]
+    rw [valN_lit,
+        show SExpr.evalF de F cc ((SExpr.lit 2).pow (SExpr.var "n")).sqrt
+            = ((Real.sqrt (SExpr.evalF de F cc ((SExpr.lit 2).pow (SExpr.var "n"))).re : ℝ) : ℂ)
+          from by conv_lhs => rw [SExpr.evalF],
+        hp]
+    norm_num
 
 end FormalRV.QParamSpec.CorpusShor

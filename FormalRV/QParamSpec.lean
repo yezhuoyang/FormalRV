@@ -194,14 +194,14 @@ import FormalRV.QParamSpec.QParamCompose
 -- `define` (a `rfl` lookup pin, because `simp` cannot reduce a `String` `==`).
 -- ⚠ `CorpusPrimer` was NOT imported anywhere until today — it built only because scratch files
 -- imported it, which is exactly `a-green-module-can-be-dead-only-a-consumer-reveals-it`.
-import FormalRV.QParamSpec.CorpusRail
-import FormalRV.QParamSpec.CorpusPrimer
+import FormalRV.QParamSpec.Corpus.Rail
+import FormalRV.QParamSpec.Corpus.Primer.Proof
 -- ⚠ ADDED 2026-08-22.  30_MeasAdder's 13 spec blocks, bound and pinned.  SPEC half only — its
 -- `prog_env` is blocked by a REAL disagreement about where records are based (see the file).
-import FormalRV.QParamSpec.CorpusMeasAdder
+import FormalRV.QParamSpec.Corpus.MeasAdder.Proof
 -- ★★★★★ ADDED 2026-08-22.  50_Shor: 25 gadgets + all 26 spec blocks, program half INCLUDED.
 -- Unblocked by the `Parser.lean` requires/define fix in the same session.
-import FormalRV.QParamSpec.CorpusShor
+import FormalRV.QParamSpec.Corpus.Shor.Proof
 -- ★★★★★★ ADDED 2026-08-23.  THE FIRST `FormalRV/Arithmetic/` `.prog` BOUND TO LEAN.
 -- `Adder/cuccaro.prog`'s `ccAdder` row, discharged through `CorpusRail` §12c — the parse IS
 -- `cuccaro_n_bit_adder_full` and the row quotes `cuccaro_adder_correct_full`, proving no
@@ -213,7 +213,11 @@ import FormalRV.QParamSpec.CorpusArithCuccaro
 --   has a special case at `1` that costs one `Gate.I` against the uniform fold `unrollAsc`
 --   produces, so they need an `applyNat`-level bridge, not a `gateCom` equality.
 import FormalRV.QParamSpec.CorpusArithGidney
-import FormalRV.QParamSpec.CorpusGrover
+-- ★ ADDED 2026-08-23.  `ModularAdder/gidney_modadd.prog`'s two read-register preparations,
+-- lowered.  Both legacy families have the UNIFORM ascending recursion, so each bridge to
+-- `CorpusRail` §12b′'s `ascGate` is an induction whose step is `rfl`.
+import FormalRV.QParamSpec.CorpusArithModularAdder
+import FormalRV.QParamSpec.Corpus.Grover.Proof
 import FormalRV.QParamSpec.MeasAdderGadgets
 -- ★★★★★★ ADDED 2026-08-21.  LOOKUP'S `resource` COLUMN, AS A PARSE.  The lane's `.prog` carried
 -- ONE spec line (`requires`) until today; the corpus's nine `define`s and its `resource` are
