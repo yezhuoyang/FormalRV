@@ -14,7 +14,7 @@ define relV(w, x)         = if bit(x, w) = 1 then x - 2^w else x
 define vFirst(x)          = cxV(2, 4, cxV(2, 3, ccxV(0, 1, 2, x)))
 define vInt(i, x)         = cxV(3*i+2, 3*(i+1)+1,
                               cxV(3*i+2, 3*(i+1),
-                                cxV(3*(i-1)+2, 3*i+2, ccxV(3*i, 3*i+1, 3*i+2, x)))) @ id()
+                                cxV(3*(i-1)+2, 3*i+2, ccxV(3*i, 3*i+1, 3*i+2, x))))
 define vLast(i, x)        = cxV(3*(i-1)+2, 3*i+2, ccxV(3*i, 3*i+1, 3*i+2, x))
 
 define vFwd(0, x)         = vFirst(x)
@@ -26,14 +26,14 @@ define vCas(m+1, x)       = cxV(3*m, 3*m+1, vCas(m, x))
 define vMLast(i, x)       = relV(3*i+2, cxV(3*(i-1)+2, 3*i+2, x))
 define vMInt(i, x)        = relV(3*i+2,
                               cxV(3*(i-1)+2, 3*i+2,
-                                cxV(3*i+2, 3*(i+1), cxV(3*i+2, 3*(i+1)+1, x)))) @ id()
+                                cxV(3*i+2, 3*(i+1), cxV(3*i+2, 3*(i+1)+1, x))))
 define vMFirst(x)         = relV(2, cxV(2, 3, cxV(2, 4, x)))
 
 define vRevSeg(0, j, x)   = x
 define vRevSeg(m+1, j, x) = vMInt(j - m, vRevSeg(m, j, x))
 
 define vAll(j, x)         = vMFirst(vRevSeg(j, j,
-                              vMLast(j+1, vCas(j+2, vLast(j+1, vFwd(j, x)))))) @ id()
+                              vMLast(j+1, vCas(j+2, vLast(j+1, vFwd(j, x))))))
 
 program measAdder[q: 3*n, c: n]:
   gidneyAddMeasured(n, 0) @ id()

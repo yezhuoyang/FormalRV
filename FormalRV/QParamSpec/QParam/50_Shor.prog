@@ -32,7 +32,7 @@ define ofIter(k+1, a, N, o, m)     = if ofIter(k, a, N, o, m) ≠ 0
                                      then ofIter(k, a, N, o, m)
                                      else (if modexpF(a, cfStep(k, o, m), N) = 1
                                            then cfStep(k, o, m)
-                                           else 0) @ id()
+                                           else 0)
 define ofPost(a, N, o, m)          = ofIter((2 * m) + 2, a, N, o, m)
 define rFound(o, m, r, a, N)       = ofPost(a, N, rev(m, o), m) = r
 define cAddCliff(n, N, cst)        = nz(cst) * ((16 * n) + 3 + (2 * popc(n, cst))
@@ -51,11 +51,11 @@ define iqftT(n)                    = 3 * (n - 1)
 define iqftOps(n)                  = iqftCliff(n) + iqftRot(n)
 define powStep(x, N, m, j)         = x^(2^(m - 1 - j)) % N
 define shorTof(m, bits, N, a, ainv) = Σ j < m . mmTof(bits, N, powStep(a, N, m, j),
-                                                      powStep(ainv, N, m, j)) @ id()
+                                                      powStep(ainv, N, m, j))
 define shorCliff(m, bits, N, a, ainv) = Σ j < m . mmCliff(bits, N, powStep(a, N, m, j),
-                                                          powStep(ainv, N, m, j)) @ id()
+                                                          powStep(ainv, N, m, j))
 define shorOps(m, bits, N, a, ainv) = Σ j < m . (mmTof(bits, N, powStep(a, N, m, j),
-                                                       powStep(ainv, N, m, j)) @ id()
+                                                       powStep(ainv, N, m, j))
                                                  + mmCliff(bits, N, powStep(a, N, m, j),
                                                            powStep(ainv, N, m, j)))
 
