@@ -1404,4 +1404,181 @@ theorem sh_xorN_value_is_satisfiable (c : Ctx) :
   rw [e] at h
   exact h
 
+
+/-! ## §N.5 `maj3`, `carryAt`, AND THE CARRY BRIDGE
+
+⚠ THE FUEL RECURRENCES DIFFER PER DEFINE, and each must be read off its own body:
+`bit` → `F+1`; `maj3` → `F+1`; `xorN` → `F + (k+1)` (recursion at the SAME depth as its `bit`s);
+`carryAt` → `F + (2*k+1)` (recursion INSIDE a `maj3` call, so TWO per level, like `vCas`).
+Guessing costs a build; guessing LOW makes the claim false past the fuel.
+
+★★★ **THE CARRY BRIDGE.**  `carryAtN_eq_cuccaro_carry` is the last piece that made `majChain`'s
+`ensures` reachable out of existing work: the corpus's arithmetic `carryAt` IS
+`FormalRV/Arithmetic/`'s `cuccaro_carry` on `cuccaro_input_F`.  Its two halves were both already
+there — `maj3(u,v,w) = w ⊕ ((u⊕w)*(v⊕w))` is `Boolean.majority` on bits (`maj3N_eq_majority`, eight
+cases), and the register read-backs are `cuccaro_input_F_at_c_in` / `_at_b` / `_at_a`.
+
+⚠ The base case is NOT `rfl`: `cuccaro_input_F` opens with `if q < q_start`, and `B < B` does not
+reduce at a symbolic `B`.  `cuccaro_input_F_at_c_in` is what closes it. -/
+
+/-! ## `maj3` -/
+
+def maj3N (u v w : Nat) : Nat := Nat.xor w ((Nat.xor u w) * (Nat.xor v w))
+
+theorem maj3_lookup : shDefs.find? (fun p => p.1 == "maj3")
+    = some ("maj3", { params := ["u","v","w"],
+                      body := SExpr.xor (.var "w")
+                                (SExpr.mul (SExpr.xor (.var "u") (.var "w"))
+                                           (SExpr.xor (.var "v") (.var "w"))) }) := rfl
+
+theorem sh_maj3_unfold (F : Nat) (c : Ctx) (U V W : SExpr) :
+    SExpr.evalF shDefs (F+1) c (SExpr.app "maj3" [U, V, W])
+      = SExpr.evalF shDefs F
+          { c with vars := [("u", SExpr.evalF shDefs F c U),
+                            ("v", SExpr.evalF shDefs F c V),
+                            ("w", SExpr.evalF shDefs F c W)] ++ c.vars }
+          (SExpr.xor (.var "w")
+            (SExpr.mul (SExpr.xor (.var "u") (.var "w")) (SExpr.xor (.var "v") (.var "w")))) := by
+  conv_lhs => rw [SExpr.evalF]
+  rw [maj3_lookup]
+  rfl
+
+theorem sh_maj3_value (F : Nat) (c : Ctx) (U V W : SExpr) (u v w : Nat)
+    (hu : SExpr.evalF shDefs F c U = (u : ℂ))
+    (hv : SExpr.evalF shDefs F c V = (v : ℂ))
+    (hw : SExpr.evalF shDefs F c W = (w : ℂ)) :
+    SExpr.evalF shDefs (F+1) c (SExpr.app "maj3" [U, V, W]) = ((maj3N u v w : Nat) : ℂ) := by
+  rw [sh_maj3_unfold, hu, hv, hw]
+  set c' : Ctx := { c with vars := [("u", (u:ℂ)), ("v", (v:ℂ)), ("w", (w:ℂ))] ++ c.vars } with hc'
+  have hvu : SExpr.evalF shDefs F c' (SExpr.var "u") = (u : ℂ) := valN_var _ _ _ _ _ rfl
+  have hvv : SExpr.evalF shDefs F c' (SExpr.var "v") = (v : ℂ) := valN_var _ _ _ _ _ rfl
+  have hvw : SExpr.evalF shDefs F c' (SExpr.var "w") = (w : ℂ) := valN_var _ _ _ _ _ rfl
+  exact valN_xor _ _ _ _ _ _ _ hvw
+    (valN_mul _ _ _ _ _ _ _ (valN_xor _ _ _ _ _ _ _ hvu hvw) (valN_xor _ _ _ _ _ _ _ hvv hvw))
+
+/-- ★ the corpus's ARITHMETIC majority IS `Boolean.majority` on bits. -/
+theorem maj3N_eq_majority (a b cc : Bool) :
+    maj3N (if a then 1 else 0) (if b then 1 else 0) (if cc then 1 else 0)
+      = if Boolean.majority a b cc then 1 else 0 := by
+  unfold maj3N Boolean.majority
+  cases a <;> cases b <;> cases cc <;> rfl
+
+/-! ## `carryAt` -/
+
+def carryAtN : Nat → Nat → Nat → Nat → Nat
+  | 0,     _, _, cin => cin
+  | k + 1, u, v, cin => maj3N (carryAtN k u v cin) (bitN v k) (bitN u k)
+
+abbrev carryAtBody : SExpr :=
+  SExpr.iteCmp CmpOp.eq (.var "k") (.lit 0) (.var "cin")
+    (SExpr.app "maj3"
+      [SExpr.app "carryAt" [SExpr.sub (.var "k") (.lit 1), .var "u", .var "v", .var "cin"],
+       SExpr.app "bit" [.var "v", SExpr.sub (.var "k") (.lit 1)],
+       SExpr.app "bit" [.var "u", SExpr.sub (.var "k") (.lit 1)]])
+
+theorem carryAt_lookup : shDefs.find? (fun p => p.1 == "carryAt")
+    = some ("carryAt", { params := ["k","u","v","cin"], body := carryAtBody }) := rfl
+
+theorem sh_carryAt_unfold (F : Nat) (c : Ctx) (K U V C : SExpr) :
+    SExpr.evalF shDefs (F+1) c (SExpr.app "carryAt" [K, U, V, C])
+      = SExpr.evalF shDefs F
+          { c with vars := [("k", SExpr.evalF shDefs F c K),
+                            ("u", SExpr.evalF shDefs F c U),
+                            ("v", SExpr.evalF shDefs F c V),
+                            ("cin", SExpr.evalF shDefs F c C)] ++ c.vars }
+          carryAtBody := by
+  conv_lhs => rw [SExpr.evalF]
+  rw [carryAt_lookup]
+  rfl
+
+/-- ★★★★★ `carryAt` AS A VALUE.  Fuel `F + (2*k+1)`: the recursive call sits INSIDE a `maj3`
+    call, so each level costs TWO (unlike `xorN`, whose recursion is at the same depth as its
+    `bit`s). -/
+theorem sh_carryAt_value (u v cin : Nat) :
+    ∀ (k F : Nat) (c : Ctx) (Ke Ue Ve Ce : SExpr),
+      (∀ f, SExpr.evalF shDefs f c Ke = (k : ℂ)) →
+      (∀ f, SExpr.evalF shDefs f c Ue = (u : ℂ)) →
+      (∀ f, SExpr.evalF shDefs f c Ve = (v : ℂ)) →
+      (∀ f, SExpr.evalF shDefs f c Ce = (cin : ℂ)) →
+      SExpr.evalF shDefs (F + (2*k+1)) c (SExpr.app "carryAt" [Ke, Ue, Ve, Ce])
+        = ((carryAtN k u v cin : Nat) : ℂ) := by
+  intro k
+  induction k with
+  | zero =>
+      intro F c Ke Ue Ve Ce hK _ _ hC
+      have hf : F + (2*0+1) = F + 1 := by omega
+      rw [hf, sh_carryAt_unfold F c Ke Ue Ve Ce, hK F, hC F]
+      set c' : Ctx := { c with vars := [("k", ((0:Nat):ℂ)),
+                                        ("u", SExpr.evalF shDefs F c Ue),
+                                        ("v", SExpr.evalF shDefs F c Ve),
+                                        ("cin", (cin:ℂ))] ++ c.vars } with hc'
+      refine valN_iteCmp_eq shDefs F c' _ _ _ _ 0 0 (carryAtN 0 u v cin)
+        (valN_var _ _ _ _ _ rfl) (valN_lit _ _ _ _) ?_ ?_
+      · intro _; exact valN_var _ _ _ _ _ rfl
+      · intro hne; exact absurd rfl hne
+  | succ K ih =>
+      intro F c Ke Ue Ve Ce hK hU hV hC
+      have hf : F + (2*(K+1)+1) = (F + (2*K+2)) + 1 := by omega
+      rw [hf, sh_carryAt_unfold (F + (2*K+2)) c Ke Ue Ve Ce,
+          hK (F+(2*K+2)), hU (F+(2*K+2)), hV (F+(2*K+2)), hC (F+(2*K+2))]
+      set c' : Ctx := { c with vars := [("k", ((K+1:Nat):ℂ)), ("u", (u:ℂ)), ("v", (v:ℂ)),
+                                        ("cin", (cin:ℂ))] ++ c.vars } with hc'
+      have hvk : ∀ f, SExpr.evalF shDefs f c' (SExpr.var "k") = ((K+1:Nat):ℂ) :=
+        fun f => valN_var _ _ _ _ _ rfl
+      have hvu : ∀ f, SExpr.evalF shDefs f c' (SExpr.var "u") = ((u:Nat):ℂ) :=
+        fun f => valN_var _ _ _ _ _ rfl
+      have hvv : ∀ f, SExpr.evalF shDefs f c' (SExpr.var "v") = ((v:Nat):ℂ) :=
+        fun f => valN_var _ _ _ _ _ rfl
+      have hvc : ∀ f, SExpr.evalF shDefs f c' (SExpr.var "cin") = ((cin:Nat):ℂ) :=
+        fun f => valN_var _ _ _ _ _ rfl
+      have hpred : ∀ f, SExpr.evalF shDefs f c' (SExpr.sub (.var "k") (.lit 1)) = ((K:Nat):ℂ) := by
+        intro f
+        have h := valN_sub shDefs f c' (.var "k") (.lit 1) (K+1) 1 (hvk f)
+          (valN_lit _ _ _ _) (by omega)
+        simpa using h
+      have hrec : SExpr.evalF shDefs (F + (2*K+1)) c'
+          (SExpr.app "carryAt" [SExpr.sub (.var "k") (.lit 1), .var "u", .var "v", .var "cin"])
+          = ((carryAtN K u v cin : Nat) : ℂ) := ih F c' _ _ _ _ hpred hvu hvv hvc
+      have hbv : SExpr.evalF shDefs (F + (2*K+1)) c'
+          (SExpr.app "bit" [.var "v", SExpr.sub (.var "k") (.lit 1)])
+          = ((bitN v K : Nat) : ℂ) := by
+        have e : F + (2*K+1) = (F+2*K) + 1 := by omega
+        rw [e]; exact sh_bit_value (F+2*K) c' _ _ v K (hvv _) (hpred _)
+      have hbu : SExpr.evalF shDefs (F + (2*K+1)) c'
+          (SExpr.app "bit" [.var "u", SExpr.sub (.var "k") (.lit 1)])
+          = ((bitN u K : Nat) : ℂ) := by
+        have e : F + (2*K+1) = (F+2*K) + 1 := by omega
+        rw [e]; exact sh_bit_value (F+2*K) c' _ _ u K (hvu _) (hpred _)
+      refine valN_iteCmp_eq shDefs (F + (2*K+2)) c' _ _ _ _ (K+1) 0 (carryAtN (K+1) u v cin)
+        (hvk _) (valN_lit _ _ _ _) ?_ ?_
+      · intro hc0; exact absurd hc0 (by omega)
+      · intro _
+        have e : F + (2*K+2) = (F + (2*K+1)) + 1 := by omega
+        rw [e]
+        exact sh_maj3_value (F + (2*K+1)) c' _ _ _ _ _ _ hrec hbv hbu
+
+/-! ## ★★★★★★ THE CARRY BRIDGE — the corpus's `carryAt` IS Cuccaro's `cuccaro_carry` -/
+
+theorem carryAtN_eq_cuccaro_carry (B u v : Nat) :
+    ∀ k, carryAtN k u v 0
+      = if cuccaro_carry (cuccaro_input_F B false u v) B k then 1 else 0 := by
+  intro k
+  induction k with
+  | zero =>
+      show (0:Nat) = if cuccaro_carry (cuccaro_input_F B false u v) B 0 then 1 else 0
+      have h0 : cuccaro_carry (cuccaro_input_F B false u v) B 0 = false := by
+        show cuccaro_input_F B false u v B = false
+        exact cuccaro_input_F_at_c_in B false u v
+      rw [h0]
+      rfl
+  | succ m ih =>
+      show maj3N (carryAtN m u v 0) (bitN v m) (bitN u m) = _
+      rw [ih]
+      have hb : bitN v m = if cuccaro_input_F B false u v (B + 2*m + 1) then 1 else 0 := by
+        rw [cuccaro_input_F_at_b]; rfl
+      have ha : bitN u m = if cuccaro_input_F B false u v (B + 2*m + 2) then 1 else 0 := by
+        rw [cuccaro_input_F_at_a]; rfl
+      rw [hb, ha, maj3N_eq_majority]
+      rfl
+
 end FormalRV.QParamSpec.CorpusShor
