@@ -7817,6 +7817,104 @@ theorem modMulMCP_toGate (bits N a ainv F : Nat) (env1 env2 : VarEnv) :
   rw [gateShift_eq_shift]
   rfl
 
+
+/-! ### ★★★★★★ **THE `modMulMCP` CHANNEL** — the `@ shift(bits)` statement, discharged
+
+★ `straightLine` and `slFwd` both EXCLUDE `.embed`, so the body cannot go to
+`straightLine_c_eval_pureOf` whole.  Split the three statements with §13's `c_eval_useq_basis` and
+give the middle to `embed_c_eval_pureOf`, which is written for exactly that shape.  The two adapters
+sit at offset 0 and are ordinary `gateCom`s.
+
+⚠ `embed_c_eval_pureOf` uses ONE env for both the `toGate?` arrow and `toBaseCom`'s `venv`, so it
+must be instantiated at `venv` — and then its `hg` wants `modMulInPlace_toGate … env venv`, the
+elaboration env and the arrow env genuinely differing.
+⚠ The embedded command cannot be NAMED as a `gateCom` (that is the transport this rail does not
+have), so obtain it from `straightLine_lowers`' `isSome` and let `hC` determine `Cm`.
+⚠ `Gate.shift_wellTyped` concludes at `off + dim`, so `bits + (3*bits+3) = 4*bits+3` — exactly the
+block's declared width. -/
+
+theorem revSwapFold_eq_gateCom (dim n oA oB : Nat) : ∀ k,
+    (List.range k).foldl
+        (fun acc r => Com.useq acc (swapCom dim (oA + r) (oB + (n-1-r)))) Com.cskip
+      = gateCom dim (reverse_register_swap_aux n oA oB k) := by
+  intro k
+  induction k with
+  | zero => rfl
+  | succ m ih =>
+      rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil, ih]; rfl
+
+theorem encodeAdapter_lower_gate (dim bits F : Nat) (env venv : List (String × Nat)) :
+    (FormalRV.QParam.elabAt shGadgets [] (F+11) env
+        (Circ.call "encodeAdapter" [GExpr.lit bits] MapExpr.idM)).toBaseCom [] dim venv 0
+      = some (gateCom dim (encode_to_mult_adapter bits)) := by
+  rw [encodeAdapter_lower_G dim bits F env venv,
+      show (3*bits+3) = bits + (2 + (2*bits+1) + 0) from by omega,
+      revSwapFold_eq_gateCom dim bits 0 (bits + (2 + (2*bits+1) + 0)) bits]
+  rfl
+
+/-- ★★★★★★ **THE CHANNEL** — `modMulMCP`'s lowering relabels basis states by
+    `modmult_MCP_gate`.  The `@ shift(bits)` statement goes through `embed_c_eval_pureOf`;
+    the two adapters are ordinary `gateCom`s at offset 0. -/
+theorem modMulMCP_channel (dim bits N a ainv F : Nat) (env venv : List (String × Nat))
+    (hd : 0 < dim) (hb1 : 1 ≤ bits) (hN0 : 0 < N) (h2N : 2*N ≤ 2^bits)
+    (hdim : 4*bits+3 ≤ dim)
+    (hwtA : Gate.WellTyped dim (encode_to_mult_adapter bits))
+    (Cm : BaseCom dim)
+    (hC : (FormalRV.QParam.elabAt shGadgets [] (F+27) env
+            (Circ.call "modMulMCP"
+              [GExpr.lit bits, GExpr.lit N, GExpr.lit a, GExpr.lit ainv]
+              MapExpr.idM)).toBaseCom [] dim venv 0 = some Cm)
+    (f : Nat → Bool) :
+    c_eval Cm (pureOf dim f)
+      = pureOf dim (Gate.applyNat (modmult_MCP_gate bits N a ainv) f) := by
+  have hwtI : Gate.WellTyped dim (gateShift (0 + bits)
+      (modmult_inplace_candidate bits N a ainv)) := by
+    rw [gateShift_eq_shift, Nat.zero_add]
+    refine gate_wellTyped_mono (dim := bits + (3*bits+3)) ?_ (by omega)
+    exact Gate.shift_wellTyped
+      (modmult_inplace_candidate_wellTyped_tight bits N a ainv (3*bits+3) hb1 (le_refl _))
+  obtain ⟨e', he'⟩ : ∃ e', (FormalRV.QParam.elabAt shGadgets [] (F+24) env
+      (Circ.call "modMulInPlace"
+        [GExpr.lit bits, GExpr.lit N, GExpr.lit a, GExpr.lit ainv]
+        MapExpr.idM)).toBaseCom [] dim venv (0 + bits) = some e' :=
+    Option.isSome_iff_exists.mp
+      (straightLine_lowers dim [] _ (modMulInPlace_straightLine bits N a ainv F env) venv
+        (0 + bits) _ (modMulInPlace_toGate bits N a ainv F env venv))
+  have hE : (Circ.embed (GExpr.lit bits)
+      (FormalRV.QParam.elabAt shGadgets [] (F+24) env
+        (Circ.call "modMulInPlace"
+          [GExpr.lit bits, GExpr.lit N, GExpr.lit a, GExpr.lit ainv]
+          MapExpr.idM))).toBaseCom [] dim venv 0 = some e' := he'
+  have hCm : Cm = Com.useq (gateCom dim (encode_to_mult_adapter bits))
+      (Com.useq e' (gateCom dim (encode_to_mult_adapter bits))) := by
+    have hC' : (Circ.seq
+        (FormalRV.QParam.elabAt shGadgets [] (F+14+11) env
+          (Circ.call "encodeAdapter" [GExpr.lit bits] MapExpr.idM))
+        (Circ.seq
+          (Circ.embed (GExpr.lit bits)
+            (FormalRV.QParam.elabAt shGadgets [] (F+24) env
+              (Circ.call "modMulInPlace"
+                [GExpr.lit bits, GExpr.lit N, GExpr.lit a, GExpr.lit ainv]
+                MapExpr.idM)))
+          (FormalRV.QParam.elabAt shGadgets [] (F+13+11) env
+            (Circ.call "encodeAdapter" [GExpr.lit bits] MapExpr.idM)))).toBaseCom
+              [] dim venv 0 = some Cm := hC
+    rw [toBaseCom_seq [] venv 0 _ _ _ _ (encodeAdapter_lower_gate dim bits (F+14) env venv)
+          (toBaseCom_seq [] venv 0 _ _ _ _ hE
+            (encodeAdapter_lower_gate dim bits (F+13) env venv))] at hC'
+    exact (Option.some.inj hC').symm
+  subst hCm
+  rw [c_eval_useq_basis _ _ _ _ (fun g => c_eval_gateCom _ hwtA g)
+        (fun g => c_eval_useq_basis _ _ _ _
+          (fun h => FormalRV.Shor.ProgramAdapters.CircTwoRailBridge.embed_c_eval_pureOf
+            dim hd [] (GExpr.lit bits) _
+            (modMulInPlace_straightLine bits N a ainv F env) venv 0 _
+            (modMulInPlace_toGate bits N a ainv F env venv) hwtI _ hE h)
+          (fun h => c_eval_gateCom _ hwtA h) g) f]
+  show _ = pureOf dim (Gate.applyNat (Gate.seq _ (Gate.seq _ _)) f)
+  simp only [Gate.applyNat_seq, gateShift_eq_shift, Nat.zero_add]
+  rfl
+
 end GateArrow
 
 end FormalRV.QParamSpec.CorpusShor
