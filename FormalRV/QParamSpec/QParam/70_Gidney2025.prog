@@ -1072,9 +1072,9 @@ spec gradKickbackC:
     # ★ SAME MOVE AS `ventCorrectAt`: the measured word is STATE, so it is a `cband` WRITER
     #   (§6) in `assumes`, not a band READ used as a term in `requires` -- a form the
     #   proposition language does not have.
-    assumes      {{ |mrec⟩_c[base, base+w)
-                    ⊗ Σ k < 2^g . (1/sqrt(2^g)) * ω(-k, 2^g)
-                      * ( |1⟩_q[flag]
+    assumes      {{ Σ k < 2^g . (1/sqrt(2^g)) * ω(-k, 2^g)
+                      * ( |mrec⟩_c[base, base+w)
+                          ⊗ |1⟩_q[flag]
                           ⊗ |0⟩_q[gradBase, gradBase + 3*g : 3)
                           ⊗ |k⟩_q[gradBase+1, gradBase + 3*g + 1 : 3) ) }}
     ensures      {{ Σ k < 2^g . (1/sqrt(2^g)) * ω(gnConst(g, w, j, mrec) - k, 2^g)
