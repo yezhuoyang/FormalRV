@@ -43,6 +43,9 @@ import FormalRV.Arithmetic.Cuccaro.CuccaroAdderCorrectness
 -- for `cuccaro_target_val_testBit` / `cuccaro_read_val_testBit`: the BITWISE form
 -- the corpus's `ensures` cells are written in.
 import FormalRV.Arithmetic.Adder.Cuccaro
+-- for `cuccaro_maj_chain_inv` and `_after_chain_eq_id` — ⚠ the INVERSE chain lives here,
+-- not in `CuccaroFull.lean` alongside the forward one.
+import FormalRV.Arithmetic.Cuccaro.CuccaroSQIRStyle
 
 namespace FormalRV.QParamSpec.CorpusShor
 
@@ -2143,5 +2146,185 @@ theorem umaChainRev_row_is_satisfiable (F : Nat) (c : Ctx)
     specTriple shUmaChainRevReq shDefs (F + (2*1+1)) c 3
       (gateCom 3 (cuccaro_uma_chain_reverse 1 0)) :=
   umaChainRev_meets_its_spec F c 3 1 0 hnc hbc (by omega) _ (umaChainRev_lower 3 1 0)
+
+
+/-! ## §N.9 ★★★★★★ **THE `majChainInv` ROW** — the channel is the IDENTITY, and that is a theorem
+
+★★ Three more `rfl` pins:
+    `shMajChainInvReq.assumes = shMajChainReq.ensures`   — it starts where `majChain` ended
+    `shMajChainInvReq.ensures = shAdderReq.assumes`      — and lands back on the INPUT encoding
+    `shMajChainInvReq.binders = shAdderReq.binders`
+So this block says "the inverse chain undoes the chain", and
+`cuccaro_maj_chain_inv_after_chain_eq_id` says exactly that, already proved.  The `ensures` cells
+are then just `cuccaro_input_F_at_c_in` / `_at_b` / `_at_a` — the register read-backs.
+
+★ THE SHAPE IS `umaChainRev`'s, REUSED: `cuccaro_maj_chain_inv (n+1) q = seq (inv n (q+2)) (MAJ_inv q …)`
+peels the same end as `cuccaro_uma_chain_reverse`, so §12b's `downGate` / `toBaseCom_downFrom_gate`
+/ `downGate_succ_outer` apply unchanged.  `MAJinv`'s `.prog` body is `cuccaro_MAJ_inv` verbatim.
+
+⚠ `cuccaro_maj_chain_inv` lives in `CuccaroSQIRStyle.lean`, NOT `CuccaroFull.lean` — the forward
+chain and its inverse are in different files, which is why the first search for it came up empty. -/
+
+/-! ★ THE PINS — the corpus lines these up too -/
+
+theorem majChainInv_assumes : shMajChainInvReq.assumes = shMajChainReq.ensures := rfl
+theorem majChainInv_ensures : shMajChainInvReq.ensures = shAdderReq.assumes := rfl
+theorem majChainInv_binders : shMajChainInvReq.binders = shAdderReq.binders := rfl
+
+/-! ★ the SHAPE — `unrollDown` again, and `cuccaro_maj_chain_inv` peels the same way -/
+
+theorem cuccaro_maj_chain_inv_eq_downGate :
+    ∀ (n q : Nat),
+      cuccaro_maj_chain_inv n q
+        = downGate (fun k => cuccaro_MAJ_inv (q + 2*k) (q + 2*k + 1) (q + 2*k + 2)) Gate.I n := by
+  intro n
+  induction n with
+  | zero => intro q; rfl
+  | succ m ih =>
+      intro q
+      have hfun : (fun k => cuccaro_MAJ_inv (q + 2*(k+1)) (q + 2*(k+1) + 1) (q + 2*(k+1) + 2))
+                = (fun k => cuccaro_MAJ_inv ((q+2) + 2*k) ((q+2) + 2*k + 1) ((q+2) + 2*k + 2)) := by
+        funext k
+        have e : q + 2*(k+1) = (q+2) + 2*k := by omega
+        rw [e]
+      rw [downGate_succ_outer, hfun, ← ih (q+2)]
+      show Gate.seq (cuccaro_maj_chain_inv m (q+2)) (cuccaro_MAJ_inv q (q+1) (q+2))
+          = Gate.seq (cuccaro_maj_chain_inv m (q+2))
+              (cuccaro_MAJ_inv (q + 2*0) (q + 2*0 + 1) (q + 2*0 + 2))
+      norm_num
+
+theorem majinvCell_lower (dim N B k F : Nat) :
+    (FormalRV.QParam.elabAt shGadgets [] (F+4) [("k", k), ("n", N), ("base", B)]
+        (Circ.call "MAJinv" cellArgs MapExpr.idM)).toBaseCom [] dim [("n", N), ("base", B)] 0
+      = some (gateCom dim (cuccaro_MAJ_inv (B + 2*k) (B + 2*k + 1) (B + 2*k + 2))) := by
+  have h : (FormalRV.QParam.elabAt shGadgets [] (F+4) [("k", k), ("n", N), ("base", B)]
+      (Circ.call "MAJinv" cellArgs MapExpr.idM)).toBaseCom [] dim [("n", N), ("base", B)] 0
+      = some (Com.useq (Com.embedU (BaseUCom.CCX (0+(B+2*k)) (0+(B+2*k+1)) (0+(B+2*k+2))))
+               (Com.useq (Com.embedU (BaseUCom.CNOT (0+(B+2*k+2)) (0+(B+2*k))))
+                 (Com.embedU (BaseUCom.CNOT (0+(B+2*k+2)) (0+(B+2*k+1)))))) := rfl
+  rw [h]
+  simp only [Nat.zero_add]
+  rfl
+
+theorem majChainInv_lower (dim N B : Nat) :
+    (FormalRV.QParam.elabAt shGadgets [] 8 [("n", N), ("base", B)]
+        (Circ.call "majChainInv" [GExpr.var "n", GExpr.var "base"] MapExpr.idM)).toBaseCom
+          [] dim [("n", N), ("base", B)] 0
+      = some (gateCom dim (cuccaro_maj_chain_inv N B)) := by
+  show (FormalRV.QParam.unrollDown
+          (fun k => FormalRV.QParam.elabAt shGadgets [] 6 [("k", k), ("n", N), ("base", B)]
+            (Circ.call "MAJinv" cellArgs MapExpr.idM)) N).toBaseCom
+              [] dim [("n", N), ("base", B)] 0 = _
+  show (FormalRV.QParam.downFrom _ Circ.skip N).toBaseCom [] dim [("n", N), ("base", B)] 0 = _
+  rw [toBaseCom_downFrom_gate [] [("n", N), ("base", B)] 0 _
+        (fun k => cuccaro_MAJ_inv (B + 2*k) (B + 2*k + 1) (B + 2*k + 2))
+        (fun k => majinvCell_lower dim N B k 2) N Circ.skip Gate.I rfl,
+      cuccaro_maj_chain_inv_eq_downGate N B]
+
+/-! ## THE ROW -/
+
+set_option maxHeartbeats 4000000 in
+theorem majChainInv_correct (F : Nat) (c : Ctx) (dim N B : Nat)
+    (hnc : c.lookupVar "n" = (N : ℂ)) (hbc : c.lookupVar "base" = (B : ℂ))
+    (hdim : B + 2*N + 1 ≤ dim) :
+    specTriple shMajChainInvReq shDefs (F + (2*N+1)) c dim
+      (gateCom dim (cuccaro_maj_chain_inv N B)) := by
+  have hwt : Gate.WellTyped dim (cuccaro_maj_chain_inv N B) :=
+    cuccaro_maj_chain_inv_wellTyped N B dim (by omega)
+  refine specTriple_of_basis_relabel shMajChainInvReq shDefs (F + (2*N+1)) c dim _ _ _
+    (fun c' => Gate.applyNat (cuccaro_maj_chain_inv N B)
+        (basisOf shDefs (F + (2*N+1)) c'
+          (Writer.tensor
+            (Writer.tensor
+              (Writer.ketE (SExpr.app "majWord" [.var "n", .var "u", .var "v", .lit 0])
+                (Band.strided Space.q (.var "base")
+                  (SExpr.add (.var "base") (SExpr.mul (.lit 2) (.var "n"))) (.lit 2)))
+              (Writer.ketE (SExpr.app "xorN" [.var "n", .var "u", .var "v"])
+                (Band.strided Space.q (SExpr.add (.var "base") (.lit 1))
+                  (SExpr.add (.var "base") (SExpr.mul (.lit 2) (.var "n"))) (.lit 2))))
+            (Writer.ketE (SExpr.app "carryAt" [.var "n", .var "u", .var "v", .lit 0])
+              (Band.one Space.q (SExpr.add (.var "base") (SExpr.mul (.lit 2) (.var "n"))))))
+          (fun _ => false)))
+    majChainInv_assumes majChainInv_ensures rfl rfl ?_
+  rw [majChainInv_binders, adder_binders]
+  intro ju hju jv hjv
+  set cc := (c.withVar "u" ((ju : Nat) : ℂ)).withVar "v" ((jv : Nat) : ℂ) with hcc
+  have hb : SExpr.evalF shDefs (F + (2*N+1)) cc (SExpr.var "base") = (B : ℂ) :=
+    valN_var _ _ _ _ _ (by rw [hcc]; simpa [Ctx.withVar, Ctx.lookupVar] using hbc)
+  have hnA : ∀ f, SExpr.evalF shDefs f cc (SExpr.var "n") = (N : ℂ) :=
+    fun f => valN_var _ _ _ _ _ (by rw [hcc]; simpa [Ctx.withVar, Ctx.lookupVar] using hnc)
+  have hu : ∀ f, SExpr.evalF shDefs f cc (SExpr.var "u") = ((ju : Nat) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ (by rw [hcc]; simp [Ctx.withVar, Ctx.lookupVar])
+  have hv : ∀ f, SExpr.evalF shDefs f cc (SExpr.var "v") = ((jv : Nat) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ (by rw [hcc]; rfl)
+  have hpow : ∀ (d : Ctx), SExpr.evalF shDefs (F + (2*N+1)) d (SExpr.var "n") = (N : ℂ) →
+      toN (SExpr.evalF shDefs (F + (2*N+1)) d (SExpr.pow (.lit 2) (.var "n"))) = 2^N :=
+    fun d hd => valN_toN (valN_pow _ _ _ _ _ 2 N (valN_lit _ _ _ _) hd)
+  have hjuN : ju < 2^N := by rw [hpow c (valN_var _ _ _ _ _ hnc)] at hju; exact hju
+  have hjvN : jv < 2^N := by
+    rw [hpow (c.withVar "u" ((ju : Nat) : ℂ))
+        (valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hnc))] at hjv
+    exact hjv
+  have hMW : toN (SExpr.evalF shDefs (F + (2*N+1)) cc
+      (SExpr.app "majWord" [.var "n", .var "u", .var "v", .lit 0])) = majWordN N ju jv 0 :=
+    valN_toN (sh_majWord_value ju jv 0 N F cc _ _ _ _ hnA hu hv (fun f => valN_lit _ _ _ _))
+  have hXN : toN (SExpr.evalF shDefs (F + (2*N+1)) cc
+      (SExpr.app "xorN" [.var "n", .var "u", .var "v"])) = xorNN N ju jv := by
+    refine valN_toN ?_
+    have e : F + (2*N+1) = (F + N) + (N+1) := by omega
+    rw [e]
+    exact sh_xorN_value ju jv N (F+N) cc _ _ _ hnA hu hv
+  have hCA : toN (SExpr.evalF shDefs (F + (2*N+1)) cc
+      (SExpr.app "carryAt" [.var "n", .var "u", .var "v", .lit 0])) = carryAtN N ju jv 0 :=
+    valN_toN (sh_carryAt_value ju jv 0 N F cc _ _ _ _ hnA hu hv (fun f => valN_lit _ _ _ _))
+  have hmid := majChain_post_basisOf (F + (2*N+1)) cc B N ju jv hb (hnA _) hMW hXN hCA hjuN hjvN
+  -- ★ the inverse UNDOES the chain: the whole channel is the IDENTITY on the input encoding
+  have hid : Gate.applyNat (cuccaro_maj_chain_inv N B)
+      (Gate.applyNat (cuccaro_maj_chain N B) (cuccaro_input_F B false ju jv))
+      = cuccaro_input_F B false ju jv :=
+    cuccaro_maj_chain_inv_after_chain_eq_id N B _
+  refine ⟨?_, ?_⟩
+  · intro p hp
+    simp only [writerCells, wires_carry shDefs (F + (2*N+1)) cc B hb,
+               wires_odd shDefs (F + (2*N+1)) cc B N hb (hnA _),
+               wires_even shDefs (F + (2*N+1)) cc B N hb (hnA _),
+               valN_toN (hu _), valN_toN (hv _), List.mem_append] at hp
+    simp only [hmid, hid]
+    rcases hp with (hp | hp) | hp
+    · simp only [List.zipIdx, List.map, List.mem_cons, List.not_mem_nil, or_false] at hp
+      subst hp
+      exact ⟨by omega, cuccaro_input_F_at_c_in B false ju jv⟩
+    · simp only [List.mem_map] at hp
+      obtain ⟨q, hq, rfl⟩ := hp
+      obtain ⟨hlt, hqe⟩ := stride_zipIdx_mem (B+1) 2 N q hq
+      refine ⟨by simp only [hqe]; omega, ?_⟩
+      simp only [hqe, show B + 1 + 2 * q.2 = B + 2 * q.2 + 1 by omega]
+      exact cuccaro_input_F_at_b B q.2 false ju jv
+    · simp only [List.mem_map] at hp
+      obtain ⟨q, hq, rfl⟩ := hp
+      obtain ⟨hlt, hqe⟩ := stride_zipIdx_mem (B+2) 2 N q hq
+      refine ⟨by simp only [hqe]; omega, ?_⟩
+      simp only [hqe, show B + 2 + 2 * q.2 = B + 2 * q.2 + 2 by omega]
+      exact cuccaro_input_F_at_a B q.2 false ju jv
+  · exact c_eval_gateCom _ hwt _
+
+theorem majChainInv_meets_its_spec (F : Nat) (c : Ctx) (dim N B : Nat)
+    (hnc : c.lookupVar "n" = (N : ℂ)) (hbc : c.lookupVar "base" = (B : ℂ))
+    (hdim : B + 2*N + 1 ≤ dim) (C : BaseCom dim)
+    (hC : (FormalRV.QParam.elabAt shGadgets [] 8 [("n", N), ("base", B)]
+            (Circ.call "majChainInv" [GExpr.var "n", GExpr.var "base"] MapExpr.idM)).toBaseCom
+              [] dim [("n", N), ("base", B)] 0 = some C) :
+    specTriple shMajChainInvReq shDefs (F + (2*N+1)) c dim C := by
+  rw [majChainInv_lower] at hC
+  cases hC
+  exact majChainInv_correct F c dim N B hnc hbc hdim
+
+
+/-- ⚠⚠ ANTI-VACUITY at the smallest legal setting, `hC` from the corpus's own lowering. -/
+theorem majChainInv_row_is_satisfiable (F : Nat) (c : Ctx)
+    (hnc : c.lookupVar "n" = ((1 : Nat) : ℂ)) (hbc : c.lookupVar "base" = ((0 : Nat) : ℂ)) :
+    specTriple shMajChainInvReq shDefs (F + (2*1+1)) c 3
+      (gateCom 3 (cuccaro_maj_chain_inv 1 0)) :=
+  majChainInv_meets_its_spec F c 3 1 0 hnc hbc (by omega) _ (majChainInv_lower 3 1 0)
 
 end FormalRV.QParamSpec.CorpusShor
