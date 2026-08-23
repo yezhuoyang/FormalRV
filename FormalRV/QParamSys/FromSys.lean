@@ -106,7 +106,9 @@ def elabSysRoundTrip : CommandElab := fun stx => do
       match Parser.parseFile src with
       | .error e => throwError s!"#sys_roundtrip: {p} REFUSED — {e}"
       | .ok f =>
-        let printed := f.body.pretty
+        -- ⚠ `prettySafe`, not `pretty`: the latter overflows the stack on 60_GE2021.
+        --   RoundTrip.lean pins the two equal on everything small enough to compare.
+        let printed := Parser.prettySafe f.body
         let orig := bodyLines src
         let back := bodyLines printed
         -- (1) THE TEXT.  Line counts first, so a mismatch names a line rather than dumping a file.
@@ -119,10 +121,22 @@ def elabSysRoundTrip : CommandElab := fun stx => do
           match Parser.parseProg printed with
           | .error e => throwError s!"#sys_roundtrip: {p} reprint does NOT parse — {e}"
           | .ok q =>
-            if q != Parser.seqNorm f.body then
+            -- ★ COMPARED AGAINST `f.body` DIRECTLY, NOT `seqNorm f.body`, AND THAT IS STRICTER.
+            --   `seqNorm` is needed when the program came from somewhere else, because the listing
+            --   cannot carry `seq` association.  Here `f.body` IS parser output, and `spine` builds
+            --   a right-nested spine (loop bodies included), so it is already in normal form.
+            -- ⚠ AND IT IS COMPARED AS A FLATTENED INSTRUCTION LIST PLUS A LOOP COUNT, not with
+            --   `==` on the trees: the DERIVED `DecidableEq SysProg` recurses once per `seq` node
+            --   and overflows the stack at 9,728 instructions.  `opsOf` is the shared worklist
+            --   flattener; together the two comparisons fix every instruction, in order, and the
+            --   loop structure around them.
+            if Parser.opsOf q != Parser.opsOf f.body
+                 || Parser.countLoopsOf q != Parser.countLoopsOf f.body then
               throwError s!"#sys_roundtrip: {p} reprint parses to a DIFFERENT program"
             else
-              logInfo s!"✓ {p} round-trips: {orig.length} lines, {f.body.nodes} nodes"
+              -- ⚠ `opsOf`, not `SysProg.nodes`: `nodes` is itself a per-node recursion and would
+              --   overflow on exactly the listing this check exists to cover.
+              logInfo s!"✓ {p} round-trips: {orig.length} lines, \n                {(Parser.opsOf f.body).length} instructions, {Parser.countLoopsOf f.body} loops"
   | _ => throwUnsupportedSyntax
 
 end FormalRV.QParamSys

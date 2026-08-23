@@ -30,12 +30,15 @@ import FormalRV.QParamSpec.Core.SourceLoad
 import FormalRV.Descent.CoherentPPM
 import FormalRV.Resource.PPMCount
 import FormalRV.System.SurfacePPMListing
+import FormalRV.Audit.GidneyEkera2021.FullSyscallListing
 
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Descent.CoherentPPM
 open FormalRV.PPM.Prog FormalRV.Resource
 open FormalRV.QParamSpec.Core
 open FormalRV.System.SurfacePPMListing
+open FormalRV.System.SysProg
+open FormalRV.Audit.GidneyEkera2021.FullSyscall
 
 /-- d = 27, react = 10, one factory — the `ge2021-d27-1factory` machine. -/
 def DIST : Nat := 27
@@ -66,8 +69,20 @@ def emit (nm : String) (env : VarEnv) (dataW : Nat) : IO Unit := do
   | none => IO.println s!"{nm}: no PPM (the arrow refused the program)"
   | some prog =>
       let B    := surfaceSerial DIST (by decide) prog
-      let body := surfaceListing DIST REACT FACTORIES B
       let magic := countMagicT prog + countMagicCCZ prog
+      -- ⚠⚠ THE MAGIC-AWARE EMITTER, AND THE REASON THIS IS NOT `surfaceListing`.
+      --   `PPMListing.mergeOp` hard-codes `.measure 0` for EVERY statement, so a `useT`/`useCCZ`
+      --   came out as an ordinary logical measurement and the listing charged NO factory draw:
+      --   `60_GE2021` claimed 378 magic states in its own header and scheduled `request_magic`
+      --   ZERO times.  `FullSyscall.emitFull` already routes them (`magicOps`, factory `q % F`),
+      --   so the defect was choosing the wrong emitter, not a missing one.
+      -- ★ `mh = 0` WHEN THERE IS NO MAGIC, and that is exactly `emitLayer`: no `magicOps` are
+      --   emitted, the merge sits at `off`, and `periodFull 0 τ = 2τ`.  So DJ and Grover — which
+      --   genuinely draw none — keep byte-identical listings, and only the four that were
+      --   mispriced change.  That is the control for this edit.
+      let mh   := if magic == 0 then 0 else DIST + 2
+      let body := provenanceFull DIST REACT FACTORIES
+                    ++ SysProg.pretty (emitFull mh B.rounds FACTORIES B) ++ NL
       let prov :=
         s!"# {nm} — THE CORPUS EXAMPLE AT THE SYSTEM LEVEL.  GENERATED; regenerate with\n" ++
         s!"#   scripts/EmitSysExercises.lean.  Parameter point: {env}.\n" ++
@@ -75,8 +90,9 @@ def emit (nm : String) (env : VarEnv) (dataW : Nat) : IO Unit := do
         s!"#        -> LayeredPPM -> SysProg.  Every line below is a SYSTEM CALL at a cycle offset.\n" ++
         s!"# Logical measurements: {countMeas prog}.  T/CCZ magic: {magic}.\n" ++
         (if magic == 0 then "" else
-          s!"# ⚠ the {magic} magic injections are scheduled here as holds, but the QEC merge\n" ++
-          "#   schedule does not route them — see FormalRV/QEC/Exercises/.\n") ++
+          s!"# ★ the {magic} magic injections ARE SCHEDULED: one `request_magic` per useT/useCCZ,\n" ++
+          s!"#   drawn from factory `q % {FACTORIES}` at the head of its layer.  Layer period is\n" ++
+          s!"#   {DIST + 2} + 2*{DIST} — the magic hold, then the merge, then the decode.\n") ++
         "# ⚠ The two `# schedule`/`# holds` lines below are the COMPILER'S OWN TABLE (`surfaceHolds`\n" ++
         "#   is `opHold` at every opcode, for every d), not a transcription — the VM parses them.\n"
       IO.FS.writeFile s!"FormalRV/System/Exercises/{nm}.sysprog" (prov ++ body)

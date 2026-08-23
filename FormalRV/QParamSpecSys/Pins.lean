@@ -7,15 +7,22 @@
   `QParamSpecSys` holds it to its RESOURCE and its SYSTEM INVARIANTS: every key a `.sysprog` writes
   in `resource { … }` equals what the parse counts, and the schedule fits.
 
-  ⚠⚠ **READ §5 BEFORE QUOTING ANY GREEN RESULT FROM THIS FILE.**  Four of the five invariants are
-  satisfied on the shipped corpus by having nothing to check, and one of those vacuities is a real
-  gap in the artifact rather than a property of the algorithm: every listing but DJ and Grover
-  claims magic states in its own header that it never schedules.
+  ★★ **THE MAGIC DEFECT IS CLOSED, AND §6 IS NOW AN EQUALITY.**  Until `EmitSysExercises` was
+  switched to the magic-aware emitter, four of the six listings claimed magic states in their own
+  headers and scheduled `request_magic` ZERO times — `60_GE2021` claimed 378 and scheduled none.
+  The cause was `PPMListing.mergeOp`, which hard-codes `.measure 0` for EVERY statement, so a
+  `useT`/`useCCZ` came out as an ordinary logical measurement.  `FullSyscall.emitFull` already
+  routed them correctly; the defect was choosing the wrong emitter.  §6 now pins
+  `header claim = scheduled count` on all six, and `magicSupplyOK` is a REAL check on four of them.
+
+  ⚠⚠ **BUT READ §5 BEFORE QUOTING A GREEN RESULT.**  Three of the five invariants are still
+  satisfied by having nothing to check: no listing declares a record band, marks an instruction
+  adaptive, or contains a loop.
 
   ★ THE NUMBERS CROSS-VALIDATE ACROSS FOUR LAYERS.  The PPM statement counts measured independently
   in earlier work — DJ 95, Grover 88, MeasAdder 378, Lookup 328 — appear here as exactly one
-  `measure` and one `decode_syndrome` per PPM statement.  Nothing in this file was transcribed from
-  those; the agreement is what makes it evidence.
+  `measure` and one `decode_syndrome` per PPM statement, plus one `request_magic` per magic
+  injection.  Nothing here was transcribed from those; the agreement is what makes it evidence.
 -/
 import FormalRV.QParamSpecSys.Check
 import FormalRV.QParamSys.ExampleCorpus
@@ -47,29 +54,52 @@ mismatch.  This is the load-bearing check in this file. -/
 
 #guard costOf djSys.body      == ⟨190, 95, 95, 0, 0, 0, 0, 0, 0, 0, 0, 95⟩
 #guard costOf groverSys.body  == ⟨176, 88, 88, 0, 0, 0, 0, 0, 0, 0, 0, 88⟩
-#guard costOf measAddSys.body == ⟨756, 378, 378, 0, 0, 0, 0, 0, 0, 0, 0, 378⟩
-#guard costOf lookupSys.body  == ⟨656, 328, 328, 0, 0, 0, 0, 0, 0, 0, 0, 328⟩
+#guard costOf measAddSys.body == ⟨777, 378, 378, 21, 0, 0, 0, 0, 0, 0, 0, 399⟩
+#guard costOf lookupSys.body  == ⟨677, 328, 328, 21, 0, 0, 0, 0, 0, 0, 0, 349⟩
 
-/-! ★ ONE `measure` AND ONE `decode_syndrome` PER PPM STATEMENT — the cross-layer identity, stated
-as an equation rather than left for a reader to notice. -/
+/-! ★ ONE `measure` AND ONE `decode_syndrome` PER PPM STATEMENT, PLUS ONE `request_magic` PER MAGIC
+INJECTION — the cross-layer identity, stated as an equation rather than left for a reader to spot. -/
 #guard (costOf djSys.body).measures == 95   ∧ (costOf djSys.body).decodes == 95
 #guard (costOf groverSys.body).measures == 88 ∧ (costOf groverSys.body).decodes == 88
 #guard (costOf measAddSys.body).measures == 378 ∧ (costOf measAddSys.body).decodes == 378
 #guard (costOf lookupSys.body).measures == 328 ∧ (costOf lookupSys.body).decodes == 328
 
+/-! ★★ AND THE INSTRUCTION TOTAL IS EXACTLY `2 · measurements + magic` — so no instruction is
+unaccounted for and none is double-counted. -/
+#guard (costOf measAddSys.body).ops == 2 * 378 + 21
+#guard (costOf lookupSys.body).ops  == 2 * 328 + 21
+#guard (costOf djSys.body).ops      == 2 * 95 + 0
+
 /-! ⚠ `syscalls` IS NOT `ops`, and the gap is the point: `opSyscalls` counts DRAWS FROM A SUPPLY, so
-a `measure` costs none and only the decode does.  `System/Compile.lean` records that counting
-routes and resets here would make `sched_matches_compiled` false. -/
+a `measure` costs none while a decode and a magic request each cost one.  `System/Compile.lean`
+records that counting routes and resets here would make `sched_matches_compiled` false. -/
+#guard (costOf measAddSys.body).syscalls == 378 + 21
 #guard (costOf djSys.body).syscalls == 95
-#guard (costOf djSys.body).ops == 190
 #guard (costOf djSys.body).syscalls != (costOf djSys.body).ops
 
-/-! ## §3. Timing — reused from `System/Compile.lean`, not re-derived. -/
+/-! ## §3. Timing — the hold model reused from `System/Compile.lean`, not re-derived. -/
 
 #guard makespan 27 litEnv djSys.body      == 5130
 #guard makespan 27 litEnv groverSys.body  == 4752
-#guard makespan 27 litEnv measAddSys.body == 20412
-#guard makespan 27 litEnv lookupSys.body  == 17712
+#guard makespan 27 litEnv measAddSys.body == 31374
+#guard makespan 27 litEnv lookupSys.body  == 27224
+
+/-! ★★ AND `makespan` AGREES WITH `Compile.lastEndAt` — CHECKED, not asserted.
+
+`makespan` folds `Compile.opHold` over `opsOf` because `lastEndAt` recurses structurally and
+overflows on `60_GE2021`.  Two definitions of one quantity is the "two rails" shape this repo keeps
+finding defects in, so they are pinned equal on every listing where `lastEndAt` can run at all. -/
+#guard makespan 27 litEnv djSys.body      == FormalRV.System.Compile.lastEndAt 27 litEnv djSys.body
+#guard makespan 27 litEnv groverSys.body  == FormalRV.System.Compile.lastEndAt 27 litEnv groverSys.body
+#guard makespan 27 litEnv measAddSys.body == FormalRV.System.Compile.lastEndAt 27 litEnv measAddSys.body
+#guard makespan 27 litEnv lookupSys.body  == FormalRV.System.Compile.lastEndAt 27 litEnv lookupSys.body
+
+/-! ⚠ THE MAGIC PREFIX COSTS TIME, AND THAT IS THE POINT OF SCHEDULING IT.  A layer is now
+`29 + 2·27 = 83` cycles where a magic-free one is `2·27 = 54`, so MeasAdder's span rose 20412 →
+31374 when its 21 injections stopped being invisible.  ★ DJ and Grover are UNCHANGED — they draw
+none, `mh = 0`, and their listings are byte-identical across the fix. -/
+#guard makespan 27 litEnv measAddSys.body == 378 * 83
+#guard makespan 27 litEnv djSys.body == 95 * 54
 
 /-! ⚠ THE CONTROL FOR `litEnv`.  Every number above is computed with every variable at 0.  That is
 sound only because the listings are fully instantiated — which is CHECKED, not assumed. -/
@@ -86,6 +116,10 @@ sound only because the listings are fully instantiated — which is CHECKED, not
 #guard magicSupplyOK 27 1 litEnv djSys.body
 #guard reactionOK 27 10 litEnv djSys.body
 
+#guard startsMonotone 27 litEnv measAddSys.body
+#guard serialFits 27 litEnv measAddSys.body
+#guard siteExclusive 27 litEnv measAddSys.body
+#guard magicSupplyOK 27 1 litEnv measAddSys.body
 #guard startsMonotone 27 litEnv lookupSys.body
 #guard serialFits 27 litEnv lookupSys.body
 #guard siteExclusive 27 litEnv lookupSys.body
@@ -93,50 +127,53 @@ sound only because the listings are fully instantiated — which is CHECKED, not
 /-! ## §5. ⚠⚠⚠ WHAT THOSE GREENS ARE WORTH — the vacuity table.
 
 Every witness below is the number of instructions that COULD have falsified the matching invariant.
-Four of the five are zero on this corpus. -/
+★ `magicDraws` IS NO LONGER ZERO on the four listings that need magic — that column became real
+when the injections started being scheduled.  The other three are still zero. -/
 
 #guard witnessOf litEnv djSys.body      == ⟨190, 0, 0, 0, 0⟩
 #guard witnessOf litEnv groverSys.body  == ⟨176, 0, 0, 0, 0⟩
-#guard witnessOf litEnv measAddSys.body == ⟨756, 0, 0, 0, 0⟩
-#guard witnessOf litEnv lookupSys.body  == ⟨656, 0, 0, 0, 0⟩
+#guard witnessOf litEnv measAddSys.body == ⟨777, 21, 0, 0, 0⟩
+#guard witnessOf litEnv lookupSys.body  == ⟨677, 21, 0, 0, 0⟩
 
-/-! ⚠ `magicSupplyOK` CHECKED NOTHING — no listing draws a magic state. -/
-#guard (costOf measAddSys.body).magic == 0
+/-! ★ SO `magicSupplyOK` NOW CHECKS SOMETHING on MeasAdder: 21 draws against a supply of
+`⌊31374 / 135⌋ = 232` from one factory.  It is satisfied with room, and — unlike before — it is
+satisfied by ARITHMETIC rather than by having no draws to weigh. -/
+#guard (costOf measAddSys.body).magic == 21
+#guard 21 ≤ 1 * (makespan 27 litEnv measAddSys.body / distillPeriod)
 
-/-! ⚠ `reactionOK` CHECKED NOTHING — no instruction in the corpus is `adaptive`, so the check that
-distinguishes GE2021's reaction-limited regime from its distillation-limited one distinguishes
-nothing here. -/
+/-! ⚠ `reactionOK` STILL CHECKS NOTHING — no instruction in the corpus is `adaptive`, so the check
+that separates GE2021's reaction-limited regime from its distillation-limited one separates nothing
+here.  ⚠ Note `FullSyscall.magicOps` does NOT mark its requests adaptive, while
+`Compile.schedStmt`'s `magicT` arm DOES; the two magic emitters disagree on that field. -/
 #guard countAdaptive lookupSys.body == 0
+#guard countAdaptive measAddSys.body == 0
 
-/-! ⚠⚠ DECODE VOLUME IS ZERO-INFORMATION — not one instruction declares a record band, so the
-decoder's input size is once again a reconstruction from machine parameters, which is precisely the
-defect `SysProg.writes`/`reads` were added to remove. -/
+/-! ⚠⚠ DECODE VOLUME IS STILL ZERO-INFORMATION — not one instruction declares a record band, so the
+decoder's input size remains a reconstruction from machine parameters, which is precisely the defect
+`SysOp.writes`/`reads` were added to remove. -/
 #guard volumeOf litEnv djSys.body == ⟨0, 0, 0, 0⟩
 #guard volumeOf litEnv lookupSys.body == ⟨0, 0, 0, 0⟩
 
-/-! ⚠⚠ AND THE LOOPS ARE GONE.  `forRange` — and the affine-schedule obligation it carries — is
-exercised by NOTHING in this corpus.  `60_GE2021.sysprog` is 9,350 fully-unrolled instructions,
+/-! ⚠⚠ AND THE LOOPS ARE STILL GONE.  `forRange` — and the affine-schedule obligation it carries —
+is exercised by NOTHING in this corpus.  `60_GE2021.sysprog` is 9,728 fully-unrolled instructions,
 which is the artifact `SysProg.pretty` exists to prevent. -/
 #guard countLoops measAddSys.body == 0
 #guard measAddSys.body.periodOf == none
 
-/-! ## §6. ⚠⚠⚠ THE CROSS-LAYER DIVERGENCE — MAGIC IS CLAIMED AND NOT SCHEDULED.
+/-! ## §6. ★★ THE CROSS-LAYER EQUALITY — MAGIC CLAIMED IS MAGIC SCHEDULED.
 
-Each listing's own header records what the PPM program it was compiled from required.  For four of
-the six, the listing schedules NONE of it.  So `resource { magic: 0 }` is a TRUE statement about an
-INCOMPLETE schedule, and every downstream distillation figure computed from these listings is a
-figure for a computation that never asks for a magic state.
+Each listing's header records what the PPM program it was compiled from required.  It now equals
+what the listing schedules, on every one.  ⚠ This was FALSE before the emitter fix — the four
+non-zero rows all read `scheduled 0` — so these four lines are the regression test for it. -/
 
-★ DJ and Grover are the controls: they genuinely need none, and there the two agree. -/
+#guard djSys.header.claimedMagic      == some 0  ∧ (costOf djSys.body).magic == 0
+#guard groverSys.header.claimedMagic  == some 0  ∧ (costOf groverSys.body).magic == 0
+#guard measAddSys.header.claimedMagic == some 21 ∧ (costOf measAddSys.body).magic == 21
+#guard lookupSys.header.claimedMagic  == some 21 ∧ (costOf lookupSys.body).magic == 21
 
-#guard djSys.header.claimedMagic      == some 0    ∧ (costOf djSys.body).magic == 0
-#guard groverSys.header.claimedMagic  == some 0    ∧ (costOf groverSys.body).magic == 0
-#guard measAddSys.header.claimedMagic == some 21   ∧ (costOf measAddSys.body).magic == 0
-#guard lookupSys.header.claimedMagic  == some 21   ∧ (costOf lookupSys.body).magic == 0
-
-/-! ⚠ AND `claimedMeas` IS NOT THE SYSTEM-LEVEL `measures` COUNT.  The header's "Logical
-measurements" is `countMeas` over the PPM program — a different quantity under a confusingly
-similar name.  Pinned so the two are never read as the same number. -/
+/-! ⚠ `claimedMeas` IS STILL NOT THE SYSTEM-LEVEL `measures` COUNT.  The header's "Logical
+measurements" is `countMeas` over the PPM program — a different quantity under a confusingly similar
+name, and this one has NOT been reconciled.  Pinned so the two are never read as the same number. -/
 #guard djSys.header.claimedMeas == some 57
 #guard (costOf djSys.body).measures == 95
 
@@ -151,6 +188,8 @@ first. -/
 #guard specSysCostOK djSys.body [("decodes", 96)] == false
 #guard specSysCostOK djSys.body [("syscalls", 190)] == false
 #guard specSysCostOK djSys.body [("magic", 1)] == false
+#guard specSysCostOK measAddSys.body [("magic", 20)] == false
+#guard specSysCostOK measAddSys.body [("magic", 21)] == true
 #guard specSysCostOK djSys.body [("ops", 190), ("measures", 1)] == false
 
 /-! ⚠ AND THE INVARIANTS REFUSE.  A schedule whose time runs backwards, and one that overlaps a
@@ -181,7 +220,7 @@ private def parallelOK : SysProg :=
 #guard siteExclusive 27 litEnv parallelOK == true
 #guard serialFits 27 litEnv parallelOK == false
 
-/-! ⚠ AND MAGIC SUPPLY REFUSES.  30 draws in a 135-cycle span with one factory is one state of
+/-! ⚠ AND MAGIC SUPPLY REFUSES.  30 draws in a 900-cycle span with one factory is six states of
 supply — the check is not satisfied by arithmetic that always succeeds. -/
 private def magicHungry : SysProg :=
   Parser.spine ((List.range 30).map (fun i =>

@@ -95,18 +95,24 @@ def kindCost (k : SysOpKind) : SysCost :=
   | .route            => { base with routes := 1 }
   | .pauliFrameUpdate => { base with frameUpds := 1 }
 
-/-- **THE READ-OFF.**
+/-! ### ⚠⚠ THE WALKS ARE STACK-SAFE, AND THAT IS NOT A MICRO-OPTIMISATION.
 
-⚠ A `forRange` body is counted ONCE, not `hi - lo` times, and that is the honest choice for a
-SYMBOLIC bound: the trip count is an `IdxExpr` that need not be a literal.  It also means a
-resource figure over a looping listing is a figure PER TRIP.  No shipped listing loops (they are
-fully unrolled), so this arm is currently dead — `Pins.lean` says so rather than leaving it to be
-discovered. -/
-def costOf : SysProg → SysCost
-  | .skip => SysCost.zero
-  | .op o => kindCost o.kind
-  | .seq a b => SysCost.add (costOf a) (costOf b)
-  | .forRange _ _ _ _ b => costOf b
+A `.sysprog` is a RIGHT-NESTED `seq` spine one node deep per instruction, so the obvious structural
+walk `costOf (.seq a b) = add (costOf a) (costOf b)` recurses once per instruction.  At 9,350
+instructions that survived; at 9,728 — after `60_GE2021` gained its 378 `request_magic` calls — it
+overflowed the stack (Windows `0xC0000409`) and the whole obligation went dark on the largest
+listing in the corpus, which is exactly the one whose numbers matter most.
+
+⚠ A walk that dies on big inputs is a walk that silently stops checking the interesting cases.  So
+every walk below goes through `opsOf`, which flattens with an EXPLICIT WORKLIST and is a genuine
+tail call. -/
+
+/-! ★ `opsOf` and `countLoopsOf` live in `QParamSys.Parser` — ONE flattener, shared with
+`#sys_roundtrip`, rather than a second copy here that could drift from it. -/
+
+/-- **THE READ-OFF.**  A left fold over `opsOf` — no recursion on the program tree. -/
+def costOf (p : SysProg) : SysCost :=
+  (opsOf p).foldl (fun acc o => SysCost.add acc (kindCost o.kind)) SysCost.zero
 
 /-! ## §2. ⚠⚠ CLASSICAL VOLUME — the quantity that must be STATED, not reconstructed.
 
@@ -134,14 +140,11 @@ def Volume.add (x y : Volume) : Volume :=
   ⟨x.writeBits + y.writeBits, x.readBits + y.readBits, x.declaring + y.declaring,
    x.consuming + y.consuming⟩
 
-def volumeOf (env : String → Nat) : SysProg → Volume
-  | .skip => Volume.zero
-  | .op o =>
+def volumeOf (env : String → Nat) (p : SysProg) : Volume :=
+  (opsOf p).foldl (fun acc o => Volume.add acc
     ⟨bandBits env o.writes, bandBits env o.reads,
      (if o.writes.isEmpty && o.reads.isEmpty then 0 else 1),
-     (if o.consumes.isEmpty then 0 else 1)⟩
-  | .seq a b => Volume.add (volumeOf env a) (volumeOf env b)
-  | .forRange _ _ _ _ b => volumeOf env b
+     (if o.consumes.isEmpty then 0 else 1)⟩) Volume.zero
 
 /-! ## §3. Timing.
 
@@ -150,20 +153,24 @@ per-opcode hold and `lastEndAt` the makespan — and it is the model the emitted
 line reports.  A second timing walk here would be a rival rail for the resource judgment to
 disagree with. -/
 
-/-- The listing's makespan in cycles, at a parameter point.
-⚠ `lastEndAt` answers 0 on a `forRange`; loops are covered by `Compile.sched_forRange_ops_fit`, not
-here.  On the shipped corpus, which never loops, this is exact. -/
-def makespan (d : Nat) (env : String → Nat) (p : SysProg) : Nat :=
-  FormalRV.System.Compile.lastEndAt d env p
-
-/-- Every instruction's `[start, start + hold)` window, in listing order. -/
-def windows (d : Nat) (env : String → Nat) : SysProg → List (Nat × Nat × SysOp)
-  | .skip => []
-  | .op o =>
+/-- Every instruction's `[start, start + hold)` window, in listing order.
+★ THE HOLD MODEL IS `Compile.opHold` — reused, not re-chosen.  It is the same table the listing's
+own `# holds` header reports. -/
+def windows (d : Nat) (env : String → Nat) (p : SysProg) : List (Nat × Nat × SysOp) :=
+  (opsOf p).map (fun o =>
     let s := o.startAt.value.eval env
-    [(s, s + FormalRV.System.Compile.opHold d o.kind, o)]
-  | .seq a b => windows d env a ++ windows d env b
-  | .forRange _ _ _ _ b => windows d env b
+    (s, s + FormalRV.System.Compile.opHold d o.kind, o))
+
+/-- The listing's makespan in cycles: the last window to close.
+
+⚠ THIS IS NOT LITERALLY `Compile.lastEndAt`, AND THE DIFFERENCE IS STATED RATHER THAN HIDDEN.
+`lastEndAt` recurses structurally on the `seq` spine — which overflows the stack on `60_GE2021` —
+and it answers **0** on a `forRange`, leaving loop bodies to `Compile.sched_forRange_ops_fit`.  This
+folds `Compile.opHold` over `opsOf` instead, so it is stack-safe and it DOES see loop bodies.
+★ On any loop-free program the two agree, and `Pins.lean` checks that agreement against
+`lastEndAt` directly rather than asserting it. -/
+def makespan (d : Nat) (env : String → Nat) (p : SysProg) : Nat :=
+  (windows d env p).foldl (fun acc w => max acc w.2.1) 0
 
 /-! ## §4. ★★ THE SYSTEM INVARIANTS.
 
@@ -236,17 +243,11 @@ structure SysWitness where
   loops        : Nat
   deriving DecidableEq, Repr
 
-def countAdaptive : SysProg → Nat
-  | .skip => 0
-  | .op o => if o.adaptive then 1 else 0
-  | .seq a b => countAdaptive a + countAdaptive b
-  | .forRange _ _ _ _ b => countAdaptive b
+def countAdaptive (p : SysProg) : Nat :=
+  ((opsOf p).filter (fun o => o.adaptive)).length
 
-def countLoops : SysProg → Nat
-  | .skip => 0
-  | .op _ => 0
-  | .seq a b => countLoops a + countLoops b
-  | .forRange _ _ _ _ b => 1 + countLoops b
+/-- ⚠ Loops need their own walk: `opsOf` deliberately forgets that a body was a loop body. -/
+def countLoops (p : SysProg) : Nat := Parser.countLoopsOf p
 
 def witnessOf (env : String → Nat) (p : SysProg) : SysWitness :=
   ⟨(costOf p).ops, (costOf p).magic, countAdaptive p, (volumeOf env p).declaring, countLoops p⟩
@@ -346,14 +347,12 @@ def idxHasVar : IdxExpr → Bool
   | .var _ => true
   | .add a b | .sub a b | .mul a b | .pow a b => idxHasVar a || idxHasVar b
 
-def hasFreeIndex : SysProg → Bool
-  | .skip => false
-  | .op o => idxHasVar o.startAt.value || o.qubits.any idxHasVar
+def hasFreeIndex (p : SysProg) : Bool :=
+  (opsOf p).any (fun o =>
+    idxHasVar o.startAt.value || o.qubits.any idxHasVar
       || o.consumes.any idxHasVar
       || o.writes.any (fun b => idxHasVar b.base || idxHasVar b.len)
       || o.reads.any (fun b => idxHasVar b.base || idxHasVar b.len)
-      || (match o.kind with | .decodeSyndrome r => idxHasVar r | _ => false)
-  | .seq a b => hasFreeIndex a || hasFreeIndex b
-  | .forRange _ lo hi _ b => idxHasVar lo || idxHasVar hi || hasFreeIndex b
+      || (match o.kind with | .decodeSyndrome r => idxHasVar r | _ => false))
 
 end FormalRV.QParamSpecSys

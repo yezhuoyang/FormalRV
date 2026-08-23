@@ -160,6 +160,18 @@ def pLoops : SysProg :=
 silently unrolled would blow this up. -/
 #guard (pLoops.pretty.splitOn "\n").length == 9
 
+/-! ## §4b. ★★ THE SECOND PRINTER IS THE SAME PRINTER.
+
+`Parser.prettySafe` exists because `SysProg.pretty` overflows the stack on the largest listing.  A
+second printer is a second rail, so it is pinned equal to the first on every program here -- all ten
+opcodes, the clause grammar, compound index expressions, and nested loops. -/
+
+#guard prettySafe pAllOps  == pAllOps.pretty
+#guard prettySafe pClauses == pClauses.pretty
+#guard prettySafe pExprs   == pExprs.pretty
+#guard prettySafe pLoops   == pLoops.pretty
+#guard prettySafe .skip == (SysProg.skip).pretty
+
 /-! ## §5. ⚠⚠ THE NEGATIVE CONTROLS — the reader is SEEN to refuse.
 
 Without these, a `parseProg` that answered `.ok .skip` to everything would satisfy every check
@@ -212,6 +224,8 @@ private def deepLoops : Nat → SysProg
   | n + 1 => .forRange s!"i{n}" (.lit 0) (.lit 4) (cy 1) (deepLoops n)
 
 #guard rt (deepLoops 12)
+/-! ★ and the two printers agree at depth 12 too. -/
+#guard prettySafe (deepLoops 12) == (deepLoops 12).pretty
 
 /-! ## §7. ⚠ WHAT THE LISTING CANNOT CARRY, PINNED.
 

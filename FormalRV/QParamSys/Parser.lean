@@ -317,41 +317,52 @@ def parseFor (line : String) : Option (String × IdxExpr × IdxExpr × Time) := 
     | _ => none
   | _ => none
 
-/-- Right-nest a list of statements into a `seq` spine. -/
-def spine : List SysProg → SysProg
-  | []      => .skip
-  | [x]     => x
-  | x :: xs => .seq x (spine xs)
+/-- Right-nest a list of statements into a `seq` spine.
+
+⚠ BUILT FROM THE END WITH A `foldl`, NOT BY RECURSING ON THE HEAD.  The obvious
+`spine (x :: xs) = .seq x (spine xs)` recurses once per instruction, and `60_GE2021` is 9,728
+instructions — deep enough to overflow the elaborator's stack. -/
+def spine (l : List SysProg) : SysProg :=
+  match l.reverse with
+  | []           => .skip
+  | last :: rest => rest.foldl (fun acc p => .seq p acc) last
 
 /-- Parse every line at indentation `ind`, stopping at the first line indented LESS.
-⚠ Fuel is the remaining line count; every branch consumes at least one line. -/
-private def parseBlock : Nat → Nat → List (Nat × String) → Except String (List SysProg × List (Nat × String))
-  | 0, _, ls => .ok ([], ls)
-  | f + 1, ind, ls =>
+
+⚠ Fuel is the remaining line count; every branch consumes at least one line.
+
+⚠⚠ **THE SIBLING RECURSION IS AN ACCUMULATOR, AND THAT IS LOAD-BEARING AT CORPUS SCALE.**  Written
+the obvious way — recurse for the rest of the block, then cons onto the result — this descends once
+per LINE, and `60_GE2021` is 9,728 lines.  It overflowed the elaborator's stack the moment that
+listing grew by its 378 `request_magic` calls, taking the whole obligation down on the largest
+listing in the corpus.  With `acc` the sibling call is a tail call, and the only genuine recursion
+left is into a LOOP BODY — whose depth is the nesting depth, not the line count. -/
+private def parseBlockAcc : Nat → Nat → List (Nat × String) → List SysProg →
+    Except String (List SysProg × List (Nat × String))
+  | 0, _, ls, acc => .ok (acc.reverse, ls)
+  | f + 1, ind, ls, acc =>
     match ls with
-    | [] => .ok ([], [])
+    | [] => .ok (acc.reverse, [])
     | (i, l) :: rest =>
-      if i < ind then .ok ([], ls)
+      if i < ind then .ok (acc.reverse, ls)
       else if i > ind then .error s!"unexpected indentation before `{tr l}`"
       else
         match parseFor l with
         | some (v, lo, hi, per) =>
-          match parseBlock f (ind + 2) rest with
+          match parseBlockAcc f (ind + 2) rest [] with
           | .error e => .error e
           | .ok (body, rest') =>
             if body.isEmpty then .error s!"loop body is empty: `{tr l}`" else
-            match parseBlock f ind rest' with
-            | .error e => .error e
-            | .ok (siblings, rest'') => .ok (.forRange v lo hi per (spine body) :: siblings, rest'')
+            parseBlockAcc f ind rest' (.forRange v lo hi per (spine body) :: acc)
         | none =>
           let stmt : Except String SysProg :=
             if tr l == "skip" then .ok .skip else (parseOp l).map SysProg.op
           match stmt with
           | .error e => .error e
-          | .ok s =>
-            match parseBlock f ind rest with
-            | .error e => .error e
-            | .ok (siblings, rest') => .ok (s :: siblings, rest')
+          | .ok s => parseBlockAcc f ind rest (s :: acc)
+
+private def parseBlock (f ind : Nat) (ls : List (Nat × String)) :
+    Except String (List SysProg × List (Nat × String)) := parseBlockAcc f ind ls []
 
 /-! ## §5. The file.
 
@@ -434,6 +445,78 @@ def parseFile (src : String) : Except String SysFile :=
 
 /-- The program only. -/
 def parseProg (src : String) : Except String SysProg := (parseFile src).map SysFile.body
+
+/-- **EVERY INSTRUCTION, IN ORDER, WITHOUT RECURSION DEPTH.**
+
+⚠ A `forRange` body is visited ONCE, not `hi - lo` times, and that is the honest choice for a
+SYMBOLIC bound: the trip count is an `IdxExpr` that need not be a literal.  It also means a resource
+figure over a looping listing is a figure PER TRIP.  No shipped listing loops (they are fully
+unrolled), so this arm is currently dead — `Pins.lean` says so rather than leaving it to be
+discovered.
+
+⚠ THE MEASURE IS THE STACK'S TOTAL NODE COUNT, not its length — the length GROWS when a `seq` is
+split into its two halves.  `SysProg.nodes (seq a b) = 1 + nodes a + nodes b`, so replacing the
+`seq` by both children strictly drops the total. -/
+def opsOf (p : SysProg) : List SysOp := go [p] []
+where
+  go (stack : List SysProg) (acc : List SysOp) : List SysOp :=
+    match stack with
+    | [] => acc.reverse
+    | .skip :: rest => go rest acc
+    | .op o :: rest => go rest (o :: acc)
+    | .seq a b :: rest => go (a :: b :: rest) acc
+    | .forRange _ _ _ _ b :: rest => go (b :: rest) acc
+  termination_by (stack.map SysProg.nodes).sum
+  decreasing_by all_goals (simp [SysProg.nodes]; try omega)
+
+/-- Loops, counted on the same worklist.  ⚠ `opsOf` deliberately forgets that a body was a loop
+body, so this cannot be read off it. -/
+def countLoopsOf (p : SysProg) : Nat := go [p] 0
+where
+  go (stack : List SysProg) (n : Nat) : Nat :=
+    match stack with
+    | [] => n
+    | .skip :: rest => go rest n
+    | .op _ :: rest => go rest n
+    | .seq a b :: rest => go (a :: b :: rest) n
+    | .forRange _ _ _ _ b :: rest => go (b :: rest) (n + 1)
+  termination_by (stack.map SysProg.nodes).sum
+  decreasing_by all_goals (simp [SysProg.nodes]; try omega)
+
+/-! ## §5b. ⚠⚠ A STACK-SAFE PRINTER — and why it is HERE rather than in `System/SysProg.lean`.
+
+`SysProg.prettyAt` recurses once per node, so it overflows the elaborator's stack on
+`60_GE2021.sysprog` (9,728 instructions).  The obvious fix — rewriting it with a worklist — cannot
+be done there: `SurfacePPMListing.surfaceListing_demoParallel` pins the printer's exact output `by
+rfl`, and a well-founded definition does not reduce definitionally, so that proof would break.
+
+⚠ SO THIS IS A SECOND PRINTER, AND A SECOND PRINTER IS EXACTLY THE "TWO RAILS" SHAPE THIS REPO
+KEEPS FINDING DEFECTS IN.  It is admissible only because the two are held equal wherever the
+original can run at all: `RoundTrip.lean` pins `prettySafe p = p.pretty` on every synthetic program
+(all ten opcodes, the clause grammar, nested loops) and on the four corpus listings small enough to
+print.  The two largest are round-tripped against `prettySafe` alone, and that is the exact and only
+gap — stated here rather than discovered later. -/
+
+/-- The listing's lines, produced with an explicit worklist.
+⚠ Measure is the stack's total node count; `nodes (seq a b) = 1 + nodes a + nodes b`, so splitting a
+`seq` strictly drops it even though the stack gets longer. -/
+def prettyLines (p : SysProg) : List String := go [(0, p)] []
+where
+  go (stack : List (Nat × SysProg)) (acc : List String) : List String :=
+    match stack with
+    | [] => acc.reverse
+    | (ind, .skip) :: rest => go rest ((indent ind ++ "skip") :: acc)
+    | (ind, .op o) :: rest => go rest ((indent ind ++ o.pretty) :: acc)
+    | (ind, .seq a b) :: rest => go ((ind, a) :: (ind, b) :: rest) acc
+    | (ind, .forRange v lo hi per body) :: rest =>
+        go ((ind + 2, body) :: rest)
+           ((indent ind ++ "for " ++ v ++ " in " ++ lo.pretty ++ " ..< " ++ hi.pretty
+              ++ " every " ++ per.pretty ++ ":") :: acc)
+  termination_by (stack.map (fun q => SysProg.nodes q.2)).sum
+  decreasing_by all_goals (simp [SysProg.nodes]; try omega)
+
+/-- The listing, stack-safely.  ★ Pinned equal to `SysProg.pretty` in `RoundTrip.lean`. -/
+def prettySafe (p : SysProg) : String := String.intercalate "\n" (prettyLines p)
 
 /-! ## §6. ⚠ THE ASSOCIATIVITY NORMAL FORM — what the text CANNOT carry.
 

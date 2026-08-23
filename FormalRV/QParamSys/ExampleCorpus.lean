@@ -99,8 +99,8 @@ The instruction counts are in `QParamSpecSys/Pins.lean`, off the resource walk. 
 
 #guard djSys.body.nodes == 379
 #guard groverSys.body.nodes == 351
-#guard measAddSys.body.nodes == 1511
-#guard lookupSys.body.nodes == 1311
+#guard measAddSys.body.nodes == 1553
+#guard lookupSys.body.nodes == 1353
 
 /-! ## §5. ⚠ THE DEAD CONSTRUCTOR, PINNED AS DEAD.
 
