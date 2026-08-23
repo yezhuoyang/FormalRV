@@ -938,11 +938,16 @@ theorem stride_zipIdx_mem (a st n : Nat) (q : Nat × Nat)
   exact ⟨hlt, hget⟩
 
 /-- ★★★★★ **ONE UPDATE ON A STRIDED BAND** — §9c's twin, at stride 2 (the corpus's only stride).
-    Writing `w`'s bit `j` onto `v`'s band write yields `w`'s, provided they agree off bit `j`. -/
-theorem update_writeBits_stride (a n v w j : Nat) (hj : j < n)
+    Writing `w`'s bit `j` onto `v`'s band write yields `w`'s, provided they agree off bit `j`.
+
+    ⚠ The base state is ARBITRARY, not `fun _ => false`.  A gadget whose `assumes` is a TENSOR
+    (`prepMasked`: `|f⟩_q[flag] ⊗ |u⟩_band`) writes the band on top of the earlier factor, so the
+    band write's base carries the control qubit.  Nothing in the proof ever needed the zero base —
+    `writeBits_stride_at`/`_off` are already stated over any `f`. -/
+theorem update_writeBits_stride (a n v w j : Nat) (base : BasisFn) (hj : j < n)
     (hO : ∀ i, i ≠ j → Nat.testBit w i = Nat.testBit v i) :
-    update (writeBits (strideWires a 2 n) v (fun _ => false)) (a + 2*j) (Nat.testBit w j)
-      = writeBits (strideWires a 2 n) w (fun _ => false) := by
+    update (writeBits (strideWires a 2 n) v base) (a + 2*j) (Nat.testBit w j)
+      = writeBits (strideWires a 2 n) w base := by
   funext x
   by_cases hx : ∃ i, i < n ∧ x = a + 2*i
   · obtain ⟨i, hi, rfl⟩ := hx
@@ -959,6 +964,23 @@ theorem update_writeBits_stride (a n v w j : Nat) (hj : j < n)
     simp only [update, if_neg hnj]
     rw [writeBits_stride_off a 2 v n _ x (fun i hi h => absurd h (hx i hi)),
         writeBits_stride_off a 2 w n _ x (fun i hi h => absurd h (hx i hi))]
+
+/-- ★★★★★ **A ONE-WIRE BAND, AT ANY EXPRESSION.**  `wires_carry` was this at `.var "base"`;
+    `prepMasked` names its control with `.var "flag"`, so the wire expression must stay open. -/
+theorem wires_one_q (de : DefEnv) (F : Nat) (c : Ctx) (e : SExpr) (a : Nat)
+    (he : SExpr.evalF de F c e = (a : ℂ)) :
+    Band.wires de F c (Band.one Space.q e) = [a] := by
+  have hsp : ((Space.q == Space.c) = false) := by decide
+  simp only [Band.wires, valN_toN he, hsp, Bool.false_eq_true, if_false]
+  simp
+
+/-- ★★★★ the one-wire WRITE.  ⚠ `writeBits` closes over `setAt` (a `==` test) and `update` uses
+    `=`; the two are propositionally but NOT definitionally equal, so this needs the case split. -/
+theorem writeBits_one (w v : Nat) (f : BasisFn) :
+    writeBits [w] v f = update f w (Nat.testBit v 0) := by
+  funext x
+  simp only [writeBits, List.zipIdx, List.foldl_cons, List.foldl_nil, setAt, update]
+  by_cases hx : x = w <;> simp [hx]
 
 /-- ⚠⚠ ANTI-VACUITY for §9e: it COMPUTES.  `|5⟩` over `q[1, 7 : 2)` names wires 1, 3, 5 and
     `5 = 0b101`, so wire 5 (cell 2) is SET. -/

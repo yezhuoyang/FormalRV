@@ -945,12 +945,11 @@ stride it could not (see §9e). -/
 
 /-! ## the three bands of `adder`, as wire lists -/
 
+/-- ★ the carry wire.  Since §9e's `wires_one_q` this is a COROLLARY, not a second derivation. -/
 theorem wires_carry (de : DefEnv) (F : Nat) (c : Ctx) (B : Nat)
     (hb : SExpr.evalF de F c (SExpr.var "base") = (B : ℂ)) :
-    Band.wires de F c (Band.one Space.q (SExpr.var "base")) = [B] := by
-  have hsp : ((Space.q == Space.c) = false) := by decide
-  simp only [Band.wires, valN_toN hb, hsp, Bool.false_eq_true, if_false]
-  simp
+    Band.wires de F c (Band.one Space.q (SExpr.var "base")) = [B] :=
+  wires_one_q de F c _ B hb
 
 theorem wires_odd (de : DefEnv) (F : Nat) (c : Ctx) (B N : Nat)
     (hb : SExpr.evalF de F c (SExpr.var "base") = (B : ℂ))
@@ -2434,7 +2433,7 @@ theorem pc_fold (B C bits u : Nat) :
           simp [hb]
         have e : B + 2*m + 2 = (B+2) + 2*m := by omega
         rw [e, ← hxt]
-        refine update_writeBits_stride (B+2) bits _ _ m (by omega) ?_
+        refine update_writeBits_stride (B+2) bits _ _ m _ (by omega) ?_
         intro i hij
         rw [testBit_xorLow, testBit_xorLow]
         by_cases hlt : i < m
@@ -2588,5 +2587,276 @@ theorem prepConst_row_is_satisfiable (F : Nat) (c : Ctx)
     specTriple shPrepConstReq shDefs (F + (2+1)) c 5
       ((List.range 2).foldl (fun acc k => Com.useq acc (pcCell 5 0 0 3 k)) Com.cskip) :=
   prepConst_meets_its_spec F c 5 2 0 3 hnc hbc hcc (by omega) _ (prepConst_lower 5 2 0 3)
+
+
+/-! ## §N.11 ★★★★★★ **THE `prepMasked` ROW** — the FIRST row whose `assumes` is a TENSOR
+
+```
+gadget prepMasked[q: base + 2*bits + 1](bits, base, cst, flag):
+  for 0 <= b < bits:
+    if (cst >> b) % 2 = 1:
+      CX(flag, base+2*b+2)
+```
+
+★ `prepConst` (§N.10) with the `X` replaced by a `CX` off an EXTERNAL control.  Three things change,
+and all three are the general shape of a controlled gadget:
+
+1. **The base state is no longer `fun _ => false`.**  The `assumes` is
+   `|f⟩_q[flag] ⊗ |u⟩_band` and `basisOf (.tensor l r) = basisOf r ∘ basisOf l`, so the band write
+   sits ON TOP of the control write.  §9e's `update_writeBits_stride` was stated at the zero base;
+   it is now stated at an ARBITRARY base — nothing in its proof ever used the zero.
+2. **The control value must be shown INVARIANT.**  Every cell writes a band wire, and `flag` is off
+   the band by the block's own `requires` (`∀ i < bits . flag ≠ base + 2*i + 2`), so
+   `writeBits_stride_off` carries `init flag` through the whole fold.  ⚠ **Drop that `requires` and
+   the row is FALSE, not merely unprovable** — a `flag` inside the band would be flipped by its own
+   cascade.
+3. **The loop's constant is the PRODUCT `f * cst`, not `cst`.**  Rather than case-split the whole
+   row on `f`, `pm_fold` takes the constant ABSTRACTLY with
+   `hCm : ∀ k, Nat.testBit Cm k = (Nat.testBit C k && init flag)` — one hypothesis that says
+   "the branch fires iff the control is set".  The caller discharges it at `Cm := f * cst` by
+   `interval_cases f` (the binder gives `f < 2`), and the loop value is then LITERALLY the
+   `xorN(bits, u, f * cst)` the spec asks for, with no second bridge. -/
+
+/-! ## the cell and its action -/
+
+noncomputable def pmCell (dim off B C FL : Nat) (k : Nat) : BaseCom dim :=
+  if Nat.testBit C k then Com.embedU (BaseUCom.CNOT (off + FL) (off + (B + 2*k + 2)))
+  else Com.cskip
+
+def pmAct (B C FL : Nat) (k : Nat) (f : BasisFn) : BasisFn :=
+  if Nat.testBit C k then update f (B + 2*k + 2) (xor (f (B + 2*k + 2)) (f FL)) else f
+
+theorem pmCell_basis (dim B C FL k : Nat) (ht : B + 2*k + 2 < dim) (hf : FL < dim)
+    (hne : FL ≠ B + 2*k + 2) (f : BasisFn) :
+    c_eval (pmCell dim 0 B C FL k) (pureOf dim f) = pureOf dim (pmAct B C FL k f) := by
+  unfold pmCell pmAct
+  by_cases hb : Nat.testBit C k
+  · rw [if_pos hb, if_pos hb]
+    have e1 : (0 : Nat) + FL = FL := by omega
+    have e2 : (0 : Nat) + (B + 2*k + 2) = B + 2*k + 2 := by omega
+    rw [e1, e2]
+    exact c_eval_cx_basis dim FL (B + 2*k + 2) hf ht hne f
+  · rw [if_neg hb, if_neg hb]
+    exact c_eval_cskip_pure f
+
+/-! ## the value the loop computes -/
+
+theorem pm_fold (B C FL bits u : Nat) (init : BasisFn) (Cm : Nat)
+    (hCm : ∀ k, Nat.testBit Cm k = (Nat.testBit C k && init FL))
+    (hoff : ∀ i, i < bits → FL ≠ (B+2) + 2*i) :
+    ∀ k, k ≤ bits →
+      (List.range k).foldl (fun g i => pmAct B C FL i g)
+          (writeBits (strideWires (B+2) 2 bits) u init)
+        = writeBits (strideWires (B+2) 2 bits) (xorLow k u Cm) init := by
+  intro k
+  induction k with
+  | zero => intro _; rfl
+  | succ m ih =>
+      intro hm
+      rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil, ih (by omega)]
+      show pmAct B C FL m _ = _
+      unfold pmAct
+      by_cases hb : Nat.testBit C m
+      · rw [if_pos hb]
+        have hflag : writeBits (strideWires (B+2) 2 bits) (xorLow m u Cm) init FL = init FL :=
+          writeBits_stride_off (B+2) 2 _ bits init FL hoff
+        have e : B + 2*m + 2 = (B+2) + 2*m := by omega
+        have hv : writeBits (strideWires (B+2) 2 bits) (xorLow m u Cm) init (B + 2*m + 2)
+            = Nat.testBit (xorLow m u Cm) m := by
+          rw [e]
+          exact writeBits_stride_at (B+2) 2 (xorLow m u Cm) (by omega) bits init m (by omega)
+        rw [hflag, hv]
+        have hxt : xor (Nat.testBit (xorLow m u Cm) m) (init FL)
+            = Nat.testBit (xorLow (m+1) u Cm) m := by
+          rw [testBit_xorLow, testBit_xorLow,
+              if_pos (show m < m+1 by omega), if_neg (show ¬ (m < m) by omega),
+              hCm m, hb]
+          simp
+        rw [hxt, e]
+        refine update_writeBits_stride (B+2) bits _ _ m init (by omega) ?_
+        intro i hij
+        rw [testBit_xorLow, testBit_xorLow]
+        by_cases hlt : i < m
+        · rw [if_pos hlt, if_pos (by omega)]
+        · rw [if_neg hlt, if_neg (by omega)]
+      · rw [if_neg hb]
+        simp only [Bool.not_eq_true] at hb
+        have hCmm : ¬ (Nat.testBit Cm m = true) := by rw [hCm m, hb]; simp
+        show _ = writeBits _ (if Nat.testBit Cm m then _ else xorLow m u Cm) _
+        rw [if_neg hCmm]
+
+/-! ## the LOWERING -/
+
+abbrev pmBody : Circ :=
+  Circ.ite (GPred.testBit (GExpr.var "cst") (GExpr.var "b"))
+    (Circ.CX (GExpr.var "flag")
+      (GExpr.add (GExpr.add (GExpr.var "base") (GExpr.mul (GExpr.lit 2) (GExpr.var "b")))
+        (GExpr.lit 2)))
+    Circ.skip
+
+theorem pmCell_lower (dim bits B C FL k : Nat) :
+    (FormalRV.QParam.elabAt shGadgets [] 6
+        [("b", 0+k), ("bits", bits), ("base", B), ("cst", C), ("flag", FL)]
+        pmBody).toBaseCom [] dim
+          [("bits", bits), ("base", B), ("cst", C), ("flag", FL)] 0
+      = some (pmCell dim 0 B C FL k) := by
+  rw [Nat.zero_add]
+  unfold pmCell
+  by_cases hbit : Nat.testBit C k
+  · have hp : (GPred.testBit (GExpr.var "cst") (GExpr.var "b")).eval
+        [("b", k), ("bits", bits), ("base", B), ("cst", C), ("flag", FL)] [] = true := hbit
+    rw [if_pos hbit, FormalRV.QParam.elab_ite, hp]
+    rfl
+  · have hp : (GPred.testBit (GExpr.var "cst") (GExpr.var "b")).eval
+        [("b", k), ("bits", bits), ("base", B), ("cst", C), ("flag", FL)] [] = false := by
+      simpa using hbit
+    rw [if_neg hbit, FormalRV.QParam.elab_ite, hp]
+    rfl
+
+theorem prepMasked_lower (dim bits B C FL : Nat) :
+    (FormalRV.QParam.elabAt shGadgets [] 8
+        [("bits", bits), ("base", B), ("cst", C), ("flag", FL)]
+        (Circ.call "prepMasked"
+          [GExpr.var "bits", GExpr.var "base", GExpr.var "cst", GExpr.var "flag"]
+          MapExpr.idM)).toBaseCom [] dim
+            [("bits", bits), ("base", B), ("cst", C), ("flag", FL)] 0
+      = some ((List.range bits).foldl
+          (fun acc k => Com.useq acc (pmCell dim 0 B C FL k)) Com.cskip) := by
+  show (FormalRV.QParam.unrollAsc
+          (fun k => FormalRV.QParam.elabAt shGadgets [] 6
+            [("b", 0+k), ("bits", bits), ("base", B), ("cst", C), ("flag", FL)] pmBody)
+          bits).toBaseCom [] dim [("bits", bits), ("base", B), ("cst", C), ("flag", FL)] 0 = _
+  exact toBaseCom_unrollAsc [] dim [("bits", bits), ("base", B), ("cst", C), ("flag", FL)] 0 _ _
+    (pmCell_lower dim bits B C FL) bits
+
+/-! ## the three PINS -/
+
+theorem prepMasked_binders : shPrepMaskedReq.binders
+    = [("u", some (SExpr.pow (.lit 2) (.var "bits"))), ("f", some (SExpr.lit 2))] := rfl
+
+abbrev pmBand : Band :=
+  Band.strided Space.q (SExpr.add (.var "base") (.lit 2))
+    (SExpr.add (SExpr.add (.var "base") (SExpr.mul (.lit 2) (.var "bits"))) (.lit 1)) (.lit 2)
+
+theorem prepMasked_assumes : shPrepMaskedReq.assumes
+    = some { ket := .w ((Writer.ketE (.var "f") (Band.one Space.q (.var "flag"))).tensor
+        (Writer.ketE (.var "u") pmBand)) } := rfl
+
+theorem prepMasked_ensures : shPrepMaskedReq.ensures
+    = some { ket := .w ((Writer.ketE (.var "f") (Band.one Space.q (.var "flag"))).tensor
+        (Writer.ketE (SExpr.app "xorN" [.var "bits", .var "u", SExpr.mul (.var "f") (.var "cst")])
+          pmBand)) } := rfl
+
+/-! ## the ROW -/
+
+set_option maxHeartbeats 4000000 in
+theorem prepMasked_correct (F : Nat) (c : Ctx) (dim bits B C FL : Nat)
+    (hnc : c.lookupVar "bits" = (bits : ℂ)) (hbc : c.lookupVar "base" = (B : ℂ))
+    (hcc : c.lookupVar "cst" = (C : ℂ)) (hfc : c.lookupVar "flag" = (FL : ℂ))
+    (hoff : ∀ i, i < bits → FL ≠ (B+2) + 2*i)
+    (hdim : B + 2*bits + 1 ≤ dim) (hfd : FL < dim) :
+    specTriple shPrepMaskedReq shDefs (F + (bits+1)) c dim
+      ((List.range bits).foldl (fun acc k => Com.useq acc (pmCell dim 0 B C FL k)) Com.cskip) := by
+  refine specTriple_of_basis_relabel shPrepMaskedReq shDefs (F + (bits+1)) c dim _ _ _
+    (fun c' => (List.range bits).foldl (fun g i => pmAct B C FL i g)
+        (basisOf shDefs (F + (bits+1)) c'
+          ((Writer.ketE (.var "f") (Band.one Space.q (.var "flag"))).tensor
+            (Writer.ketE (.var "u") pmBand)) (fun _ => false)))
+    prepMasked_assumes prepMasked_ensures rfl rfl ?_
+  rw [prepMasked_binders]
+  intro ju hju jf hjf
+  set cc := (c.withVar "u" ((ju : Nat) : ℂ)).withVar "f" ((jf : Nat) : ℂ) with hccx
+  have hb : ∀ f, SExpr.evalF shDefs f cc (SExpr.var "base") = (B : ℂ) :=
+    fun f => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using hbc)
+  have hn : ∀ f, SExpr.evalF shDefs f cc (SExpr.var "bits") = (bits : ℂ) :=
+    fun f => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using hnc)
+  have hC : ∀ f, SExpr.evalF shDefs f cc (SExpr.var "cst") = (C : ℂ) :=
+    fun f => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using hcc)
+  have hFL : ∀ f, SExpr.evalF shDefs f cc (SExpr.var "flag") = (FL : ℂ) :=
+    fun f => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using hfc)
+  have hu : ∀ f, SExpr.evalF shDefs f cc (SExpr.var "u") = ((ju : Nat) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ (by rw [hccx]; simp [Ctx.withVar, Ctx.lookupVar])
+  have hf : ∀ f, SExpr.evalF shDefs f cc (SExpr.var "f") = ((jf : Nat) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ (by rw [hccx]; rfl)
+  have hjf2 : jf < 2 := by simpa [valN_toN (valN_lit shDefs (F + (bits+1))
+    (c.withVar "u" ((ju : Nat) : ℂ)) 2)] using hjf
+  -- the ASSUMES state, named
+  have hpre : basisOf shDefs (F + (bits+1)) cc
+      ((Writer.ketE (.var "f") (Band.one Space.q (.var "flag"))).tensor
+        (Writer.ketE (.var "u") pmBand)) (fun _ => false)
+      = writeBits (strideWires (B+2) 2 bits) ju
+          (update (fun _ => false) FL (Nat.testBit jf 0)) := by
+    show basisOf shDefs (F + (bits+1)) cc (Writer.ketE (.var "u") pmBand)
+        (basisOf shDefs (F + (bits+1)) cc
+          (Writer.ketE (.var "f") (Band.one Space.q (.var "flag"))) (fun _ => false)) = _
+    simp only [basisOf, wires_one_q shDefs (F + (bits+1)) cc _ FL (hFL _),
+               wires_pc shDefs (F + (bits+1)) cc B bits (hb _) (hn _),
+               valN_toN (hu _), valN_toN (hf _), writeBits_one]
+  have hinitFL : (update (fun _ => false) FL (Nat.testBit jf 0)) FL = Nat.testBit jf 0 := by
+    simp [update]
+  have hCm : ∀ k, Nat.testBit (jf * C) k
+      = (Nat.testBit C k && (update (fun (_ : Nat) => false) FL (Nat.testBit jf 0)) FL) := by
+    intro k
+    rw [hinitFL]
+    interval_cases jf <;> simp
+  have hXN : toN (SExpr.evalF shDefs (F + (bits+1)) cc
+      (SExpr.app "xorN" [.var "bits", .var "u", SExpr.mul (.var "f") (.var "cst")]))
+      = xorNN bits ju (jf * C) :=
+    valN_toN (sh_xorN_value ju (jf*C) bits F cc _ _ _ hn hu
+      (fun f => valN_mul _ _ _ _ _ jf C (hf f) (hC f)))
+  refine ⟨?_, ?_⟩
+  · intro p hp
+    simp only [writerCells, wires_one_q shDefs (F + (bits+1)) cc _ FL (hFL _),
+               wires_pc shDefs (F + (bits+1)) cc B bits (hb _) (hn _),
+               hXN, valN_toN (hf _), List.mem_append] at hp
+    rcases hp with hp | hp
+    · simp only [List.zipIdx, List.map, List.mem_cons, List.not_mem_nil, or_false] at hp
+      subst hp
+      refine ⟨hfd, ?_⟩
+      simp only [hpre, pm_fold B C FL bits ju _ (jf*C) hCm hoff bits (le_refl bits)]
+      rw [writeBits_stride_off (B+2) 2 _ bits _ FL hoff, hinitFL]
+    · simp only [List.mem_map] at hp
+      obtain ⟨q, hq, rfl⟩ := hp
+      obtain ⟨hlt, hqe⟩ := stride_zipIdx_mem (B+2) 2 bits q hq
+      refine ⟨by simp only [hqe]; omega, ?_⟩
+      simp only [hqe, hpre, pm_fold B C FL bits ju _ (jf*C) hCm hoff bits (le_refl bits)]
+      rw [writeBits_stride_at (B+2) 2 (xorLow bits ju (jf*C)) (by omega) bits _ q.2 hlt,
+          testBit_xorLow, if_pos hlt, testBit_xorNN ju (jf*C) bits q.2 hlt]
+  · simp only [hpre]
+    exact c_eval_loop_basis (dim := dim) (pmCell dim 0 B C FL) (pmAct B C FL)
+      (List.range bits)
+      (fun k hk f => by
+        have hk2 := List.mem_range.mp hk
+        exact pmCell_basis dim B C FL k (by omega) hfd
+          (by have := hoff k hk2; omega) f)
+      (writeBits (strideWires (B+2) 2 bits) ju (update (fun _ => false) FL (Nat.testBit jf 0)))
+
+theorem prepMasked_meets_its_spec (F : Nat) (c : Ctx) (dim bits B C FL : Nat)
+    (hnc : c.lookupVar "bits" = (bits : ℂ)) (hbc : c.lookupVar "base" = (B : ℂ))
+    (hcc : c.lookupVar "cst" = (C : ℂ)) (hfc : c.lookupVar "flag" = (FL : ℂ))
+    (hoff : ∀ i, i < bits → FL ≠ (B+2) + 2*i)
+    (hdim : B + 2*bits + 1 ≤ dim) (hfd : FL < dim) (Cm : BaseCom dim)
+    (hC2 : (FormalRV.QParam.elabAt shGadgets [] 8
+            [("bits", bits), ("base", B), ("cst", C), ("flag", FL)]
+            (Circ.call "prepMasked"
+              [GExpr.var "bits", GExpr.var "base", GExpr.var "cst", GExpr.var "flag"]
+              MapExpr.idM)).toBaseCom [] dim
+              [("bits", bits), ("base", B), ("cst", C), ("flag", FL)] 0 = some Cm) :
+    specTriple shPrepMaskedReq shDefs (F + (bits+1)) c dim Cm := by
+  rw [prepMasked_lower] at hC2
+  cases hC2
+  exact prepMasked_correct F c dim bits B C FL hnc hbc hcc hfc hoff hdim hfd
+
+
+/-- ⚠⚠ ANTI-VACUITY at a real setting, `hC` from the corpus's own lowering.  `flag = 5` is OFF the
+    band `q[2, 5 : 2)` = wires 2, 4 — the side condition is DISCHARGED, not assumed. -/
+theorem prepMasked_row_is_satisfiable (F : Nat) (c : Ctx)
+    (hnc : c.lookupVar "bits" = ((2 : Nat) : ℂ)) (hbc : c.lookupVar "base" = ((0 : Nat) : ℂ))
+    (hcc : c.lookupVar "cst" = ((3 : Nat) : ℂ)) (hfc : c.lookupVar "flag" = ((5 : Nat) : ℂ)) :
+    specTriple shPrepMaskedReq shDefs (F + (2+1)) c 6
+      ((List.range 2).foldl (fun acc k => Com.useq acc (pmCell 6 0 0 3 5 k)) Com.cskip) :=
+  prepMasked_meets_its_spec F c 6 2 0 3 5 hnc hbc hcc hfc
+    (fun i hi => by interval_cases i <;> omega) (by omega) (by omega) _
+    (prepMasked_lower 6 2 0 3 5)
 
 end FormalRV.QParamSpec.CorpusShor
