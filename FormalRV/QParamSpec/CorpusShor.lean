@@ -7194,6 +7194,158 @@ theorem umaChainRev_straightLine (N B F : Nat) (env : VarEnv) :
             (Circ.call "UMA" (litTriple (B + 2*k)) MapExpr.idM)) Circ.skip N) = true
   exact straightLine_downFrom _ (fun k => umaCell_straightLine _ (F+2) _) N Circ.skip rfl
 
+
+/-! ### the `Gate`-arrow tower, rungs 4–5: the PREP folds and `majChainInv`
+
+★ `pcGate` / `pmGate` are the Gate-arrow cells, and their folds are `cuccaro_prepareConstRead` and
+`sqir_prepareMaskedConstRead` on the nose — the same `List.range_succ` + `List.foldl_append`
+induction as §N.26's `caPM_eq_gateCom`, with `rfl` for the step.
+
+⚠ The prep bodies are the first cells whose CELL depends on `("b", k)`: `pcBodyL` / `pmBodyL` are
+`Circ.ite (GPred.testBit …)`, so the pin needs `FormalRV.QParam.elab_ite` and a `by_cases` on
+`Nat.testBit C k`, exactly as `pcCell_lower_G` does.  After elaboration the result is env-FREE
+(a literal `X`/`CX` or `skip`), which is why `toGate?`'s own env can still be arbitrary.
+⚠ `cuccaro_prepareConstRead` uses `cond`, not `if` — rewrite with the Bool equation
+(`hb : Nat.testBit C k = false`), not with the `¬` form `by_cases` hands you. -/
+
+def pcGate (B C k : Nat) : Gate := cond (Nat.testBit C k) (Gate.X (B + 2*k + 2)) Gate.I
+def pmGate (B C FL k : Nat) : Gate := cond (Nat.testBit C k) (Gate.CX FL (B + 2*k + 2)) Gate.I
+
+theorem pcCell_toGate (B C k F : Nat) (env1 env2 : VarEnv) :
+    (FormalRV.QParam.elabAt shGadgets [] (F+6) (("b", 0+k) :: env1)
+        (pcBodyL B C)).toGate? env2 [] = some (pcGate B C k) := by
+  rw [Nat.zero_add]
+  unfold pcGate
+  by_cases hbit : Nat.testBit C k
+  · have hp : (GPred.testBit (GExpr.lit C) (GExpr.var "b")).eval (("b", k) :: env1) [] = true := hbit
+    rw [FormalRV.QParam.elab_ite, hp, hbit]; rfl
+  · have hp : (GPred.testBit (GExpr.lit C) (GExpr.var "b")).eval (("b", k) :: env1) [] = false := by
+      simpa using hbit
+    have hb : Nat.testBit C k = false := by simpa using hbit
+    rw [FormalRV.QParam.elab_ite, hp, hb]; rfl
+
+theorem pmCell_toGate (B C FL k F : Nat) (env1 env2 : VarEnv) :
+    (FormalRV.QParam.elabAt shGadgets [] (F+6) (("b", 0+k) :: env1)
+        (pmBodyL B C FL)).toGate? env2 [] = some (pmGate B C FL k) := by
+  rw [Nat.zero_add]
+  unfold pmGate
+  by_cases hbit : Nat.testBit C k
+  · have hp : (GPred.testBit (GExpr.lit C) (GExpr.var "b")).eval (("b", k) :: env1) [] = true := hbit
+    rw [FormalRV.QParam.elab_ite, hp, hbit]; rfl
+  · have hp : (GPred.testBit (GExpr.lit C) (GExpr.var "b")).eval (("b", k) :: env1) [] = false := by
+      simpa using hbit
+    have hb : Nat.testBit C k = false := by simpa using hbit
+    rw [FormalRV.QParam.elab_ite, hp, hb]; rfl
+
+theorem pcCell_straightLine (B C k F : Nat) (env1 : VarEnv) :
+    straightLine (FormalRV.QParam.elabAt shGadgets [] (F+6) (("b", 0+k) :: env1)
+      (pcBodyL B C)) = true := by
+  rw [Nat.zero_add]
+  by_cases hbit : Nat.testBit C k
+  · have hp : (GPred.testBit (GExpr.lit C) (GExpr.var "b")).eval (("b", k) :: env1) [] = true := hbit
+    rw [FormalRV.QParam.elab_ite, hp]; rfl
+  · have hp : (GPred.testBit (GExpr.lit C) (GExpr.var "b")).eval (("b", k) :: env1) [] = false := by
+      simpa using hbit
+    rw [FormalRV.QParam.elab_ite, hp]; rfl
+
+theorem pmCell_straightLine (B C FL k F : Nat) (env1 : VarEnv) :
+    straightLine (FormalRV.QParam.elabAt shGadgets [] (F+6) (("b", 0+k) :: env1)
+      (pmBodyL B C FL)) = true := by
+  rw [Nat.zero_add]
+  by_cases hbit : Nat.testBit C k
+  · have hp : (GPred.testBit (GExpr.lit C) (GExpr.var "b")).eval (("b", k) :: env1) [] = true := hbit
+    rw [FormalRV.QParam.elab_ite, hp]; rfl
+  · have hp : (GPred.testBit (GExpr.lit C) (GExpr.var "b")).eval (("b", k) :: env1) [] = false := by
+      simpa using hbit
+    rw [FormalRV.QParam.elab_ite, hp]; rfl
+
+theorem pcGateFold (B C : Nat) : ∀ bits,
+    (List.range bits).foldl (fun acc k => Gate.seq acc (pcGate B C k)) Gate.I
+      = cuccaro_prepareConstRead bits B C := by
+  intro bits
+  induction bits with
+  | zero => rfl
+  | succ n ih =>
+      rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil, ih]; rfl
+
+theorem pmGateFold (B C FL : Nat) : ∀ bits,
+    (List.range bits).foldl (fun acc k => Gate.seq acc (pmGate B C FL k)) Gate.I
+      = sqir_prepareMaskedConstRead bits B C FL := by
+  intro bits
+  induction bits with
+  | zero => rfl
+  | succ n ih =>
+      rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil, ih]; rfl
+
+
+theorem prepConst_toGate (bits B C F : Nat) (env : VarEnv) :
+    (FormalRV.QParam.elabAt shGadgets [] (F+8) env
+        (Circ.call "prepConst" [GExpr.lit bits, GExpr.lit B, GExpr.lit C]
+          MapExpr.idM)).toGate? env []
+      = some (cuccaro_prepareConstRead bits B C) := by
+  show (FormalRV.QParam.unrollAsc
+          (fun k => FormalRV.QParam.elabAt shGadgets [] (F+6) (("b", 0+k) :: env)
+            (pcBodyL B C)) bits).toGate? env [] = _
+  rw [toGate?_unrollAsc env [] _ (fun k => pcGate B C k)
+        (fun k => pcCell_toGate B C k F env env) bits, pcGateFold]
+
+theorem prepMasked_toGate (bits B C FL F : Nat) (env : VarEnv) :
+    (FormalRV.QParam.elabAt shGadgets [] (F+8) env
+        (Circ.call "prepMasked" [GExpr.lit bits, GExpr.lit B, GExpr.lit C, GExpr.lit FL]
+          MapExpr.idM)).toGate? env []
+      = some (sqir_prepareMaskedConstRead bits B C FL) := by
+  show (FormalRV.QParam.unrollAsc
+          (fun k => FormalRV.QParam.elabAt shGadgets [] (F+6) (("b", 0+k) :: env)
+            (pmBodyL B C FL)) bits).toGate? env [] = _
+  rw [toGate?_unrollAsc env [] _ (fun k => pmGate B C FL k)
+        (fun k => pmCell_toGate B C FL k F env env) bits, pmGateFold]
+
+theorem prepConst_straightLine (bits B C F : Nat) (env : VarEnv) :
+    straightLine (FormalRV.QParam.elabAt shGadgets [] (F+8) env
+      (Circ.call "prepConst" [GExpr.lit bits, GExpr.lit B, GExpr.lit C] MapExpr.idM)) = true := by
+  show straightLine (FormalRV.QParam.unrollAsc
+          (fun k => FormalRV.QParam.elabAt shGadgets [] (F+6) (("b", 0+k) :: env)
+            (pcBodyL B C)) bits) = true
+  exact straightLine_unrollAsc _ (fun k => pcCell_straightLine B C k F env) bits
+
+theorem prepMasked_straightLine (bits B C FL F : Nat) (env : VarEnv) :
+    straightLine (FormalRV.QParam.elabAt shGadgets [] (F+8) env
+      (Circ.call "prepMasked" [GExpr.lit bits, GExpr.lit B, GExpr.lit C, GExpr.lit FL]
+        MapExpr.idM)) = true := by
+  show straightLine (FormalRV.QParam.unrollAsc
+          (fun k => FormalRV.QParam.elabAt shGadgets [] (F+6) (("b", 0+k) :: env)
+            (pmBodyL B C FL)) bits) = true
+  exact straightLine_unrollAsc _ (fun k => pmCell_straightLine B C FL k F env) bits
+
+theorem majinvCell_toGate (a F : Nat) (env1 env2 : VarEnv) :
+    (FormalRV.QParam.elabAt shGadgets [] (F+4) env1
+        (Circ.call "MAJinv" (litTriple a) MapExpr.idM)).toGate? env2 []
+      = some (cuccaro_MAJ_inv a (a+1) (a+2)) := rfl
+
+theorem majinvCell_straightLine (a F : Nat) (env1 : VarEnv) :
+    straightLine (FormalRV.QParam.elabAt shGadgets [] (F+4) env1
+      (Circ.call "MAJinv" (litTriple a) MapExpr.idM)) = true := rfl
+
+theorem majChainInv_toGate (N B F : Nat) (env : VarEnv) :
+    (FormalRV.QParam.elabAt shGadgets [] (F+8) env
+        (Circ.call "majChainInv" [GExpr.lit N, GExpr.lit B] MapExpr.idM)).toGate? env []
+      = some (cuccaro_maj_chain_inv N B) := by
+  show (FormalRV.QParam.downFrom
+          (fun k => FormalRV.QParam.elabAt shGadgets [] (F+2+4) (("k", k) :: env)
+            (Circ.call "MAJinv" (litTriple (B + 2*k)) MapExpr.idM)) Circ.skip N).toGate? env [] = _
+  rw [toGate?_downFrom env [] _
+        (fun k => cuccaro_MAJ_inv (B + 2*k) (B + 2*k + 1) (B + 2*k + 2))
+        (fun k => majinvCell_toGate (B + 2*k) (F+2) _ env) N Circ.skip Gate.I rfl,
+      cuccaro_maj_chain_inv_eq_downGate N B]
+
+theorem majChainInv_straightLine (N B F : Nat) (env : VarEnv) :
+    straightLine (FormalRV.QParam.elabAt shGadgets [] (F+8) env
+      (Circ.call "majChainInv" [GExpr.lit N, GExpr.lit B] MapExpr.idM)) = true := by
+  show straightLine (FormalRV.QParam.downFrom
+          (fun k => FormalRV.QParam.elabAt shGadgets [] (F+2+4) (("k", k) :: env)
+            (Circ.call "MAJinv" (litTriple (B + 2*k)) MapExpr.idM)) Circ.skip N) = true
+  exact straightLine_downFrom _ (fun k => majinvCell_straightLine _ (F+2) _) N Circ.skip rfl
+
 end GateArrow
 
 end FormalRV.QParamSpec.CorpusShor
