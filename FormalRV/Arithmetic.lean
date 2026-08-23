@@ -19,7 +19,6 @@ import FormalRV.Arithmetic.Cuccaro.CuccaroVariantsResource
 import FormalRV.Arithmetic.GateToUCom
 import FormalRV.Arithmetic.MCPBridge
 import FormalRV.Arithmetic.ModularAdder
-import FormalRV.Arithmetic.RCIR
 import FormalRV.Arithmetic.RippleCarryAdder.RippleCarryAdderDef
 import FormalRV.Arithmetic.RippleCarryAdder.RippleCarryAdderCorrectness
 import FormalRV.Arithmetic.RippleCarryAdder.RippleCarryAdderResource

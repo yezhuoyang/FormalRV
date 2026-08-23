@@ -36,7 +36,7 @@ cuccaro_subConstForwardOnlyGate	FormalRV/Arithmetic/Cuccaro/CuccaroModReduce.lea
 cuccaro_subConstReverseOnlyGate	FormalRV/Arithmetic/Cuccaro/CuccaroModReduce.lean:46	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
 sqir_prepareMaskedConstRead	FormalRV/Arithmetic/Cuccaro/CuccaroSQIRCondAdd.lean:36	Gate	ALREADY-CARRIED	PINNED: CorpusShor.lean:6110; CorpusShor.lean:6119
 sqir_conditionalAddConstGate	FormalRV/Arithmetic/Cuccaro/CuccaroSQIRCondAdd.lean:192	Gate	ALREADY-CARRIED	PINNED: CorpusShor.lean:6128
-sqir_conditionalSubConstGate	FormalRV/Arithmetic/Cuccaro/CuccaroSQIRCondAdd.lean:200	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+sqir_conditionalSubConstGate	FormalRV/Arithmetic/Cuccaro/CuccaroSQIRCondAdd.lean:200	Gate	ALREADY-CARRIED	PINNED: CorpusShor.lean:7554
 sqir_style_modAddConst_dirtyFlag_candidate	FormalRV/Arithmetic/Cuccaro/CuccaroSQIRCondAdd.lean:248	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
 sqir_style_modAddConst_clean_candidate	FormalRV/Arithmetic/Cuccaro/CuccaroSQIRDirtyFlag/CuccaroModularAddDefinitions.lean:29	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
 sqir_style_modAddConst_clean_gate	FormalRV/Arithmetic/Cuccaro/CuccaroSQIRDirtyFlag/CuccaroModularAddDefinitions.lean:43	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
@@ -88,9 +88,9 @@ modmult_swap_acc_mult_aux	FormalRV/Arithmetic/ModMult/ModMultDef.lean:59	Gate	AL
 modmult_swap_acc_mult	FormalRV/Arithmetic/ModMult/ModMultDef.lean:65	Gate	PORT	DEMOTED from CLAIMED-UNPINNED — mentioned at CorpusShor.lean:7059; CorpusShor.lean:7063 but in no `_lower`/`gateCom`/`abbrev` pin
 modmult_inplace_candidate	FormalRV/Arithmetic/ModMult/ModMultDef.lean:72	Gate	ALREADY-CARRIED	PINNED: CorpusShor.lean:6731; CorpusShor.lean:6741; CorpusShor.lean:6887
 Gate.shift	FormalRV/Arithmetic/ModMult/ModMultDef.lean:84	Gate	EXCLUDED-BY-RULE	index relabeller — in QParam this is `@ map` (00_GRAMMAR.md:615-627), a placement, not a gadget | WALL: non-ℕ formal `Gate`
-encode_to_mult_adapter	FormalRV/Arithmetic/ModMult/ModMultDef.lean:94	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+encode_to_mult_adapter	FormalRV/Arithmetic/ModMult/ModMultDef.lean:94	Gate	PORT	DEMOTED from CLAIMED-UNPINNED — mentioned at CorpusShor.lean:7766 but in no `_lower`/`gateCom`/`abbrev` pin
 modmult_inplace_shifted	FormalRV/Arithmetic/ModMult/ModMultDef.lean:98	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
-modmult_MCP_gate	FormalRV/Arithmetic/ModMult/ModMultDef.lean:105	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+modmult_MCP_gate	FormalRV/Arithmetic/ModMult/ModMultDef.lean:105	Gate	PORT	DEMOTED from CLAIMED-UNPINNED — mentioned at CorpusShor.lean:7707; CorpusShor.lean:7792; CorpusShor.lean:7799 but in no `_lower`/`gateCom`/`abbrev` pin
 modMultInPlaceShor	FormalRV/Arithmetic/ModMult/ShorOracle/Def.lean:21	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
 prepareMaskedConstRead	FormalRV/Arithmetic/ModularAdder/Gidney/Def.lean:200	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
 conditionalAddConstGate	FormalRV/Arithmetic/ModularAdder/Gidney/Def.lean:213	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
@@ -112,8 +112,8 @@ register_swap	FormalRV/Arithmetic/ModularAdder/Gidney/Def.lean:486	Gate	PORT	no 
 mult_target_swap_aux	FormalRV/Arithmetic/ModularAdder/Gidney/Def.lean:506	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
 mult_target_swap	FormalRV/Arithmetic/ModularAdder/Gidney/Def.lean:514	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
 modMultInPlace	FormalRV/Arithmetic/ModularAdder/Gidney/Def.lean:528	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
-reverse_register_swap_aux	FormalRV/Arithmetic/ModularAdder/Gidney/Def.lean:548	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
-reverse_register_swap	FormalRV/Arithmetic/ModularAdder/Gidney/Def.lean:556	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+reverse_register_swap_aux	FormalRV/Arithmetic/ModularAdder/Gidney/Def.lean:548	Gate	PORT	DEMOTED from CLAIMED-UNPINNED — mentioned at CorpusShor.lean:7734 but in no `_lower`/`gateCom`/`abbrev` pin
+reverse_register_swap	FormalRV/Arithmetic/ModularAdder/Gidney/Def.lean:556	Gate	PORT	DEMOTED from CLAIMED-UNPINNED — mentioned at CorpusShor.lean:7744 but in no `_lower`/`gateCom`/`abbrev` pin
 gidneyModAddRegMeasured	FormalRV/Arithmetic/ModularAdder/GidneyModAddReg.lean:44	EGate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
 loadConst	FormalRV/Arithmetic/ModularAdder/GidneySubtractFixup/Def.lean:69	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
 addConstMeasured	FormalRV/Arithmetic/ModularAdder/GidneySubtractFixup/Def.lean:78	EGate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
