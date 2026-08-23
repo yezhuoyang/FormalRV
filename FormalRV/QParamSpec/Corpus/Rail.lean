@@ -33,6 +33,9 @@ import FormalRV.Arithmetic.Correctness
 import FormalRV.QParamSpec.DJ
 -- for `unrollAsc` / `elab_forRange`, which §10 lowers.
 import FormalRV.QParam.Elab
+-- for `comUnitary` / `c_eval_of_comUnitary` — §14's CASCADE arm.  ⚠ This module is the CANONICAL
+-- re-export location; `SignedBasis` owns the constant and there is no second one.
+import FormalRV.QParam.Unitary
 -- for `underBinders_mp1`, the ONLY existing way to reason under a block's `∀` prefix.
 import FormalRV.QParamSpec.QParamCompose
 
@@ -1788,6 +1791,38 @@ theorem specTriple_of_phase_eigen
   show c_eval (Com.embedU U)
       (Ket.toVec de fuel c' dim pre * (Ket.toVec de fuel c' dim pre)ᴴ) = _
   rw [c_eval_embedU, conj_outer_product, hc', smul_outer_product, toVec_smul_outer]
+
+open FormalRV.Shor.MeasuredANDUncompute (conj_outer_product smul_outer_product) in
+/-- ★★★★★★ **THE PHASE DRIVER, OVER A WHOLE MEASUREMENT-FREE PROGRAM.**  `specTriple_of_phase_eigen`
+    takes a single `Com.embedU`; a corpus phase row almost never IS one.  `djOracle` lowers to a
+    `foldl` of `useq` over `cskip`, and so do `dj`, `mcz` and `groverOracle` — every loop does.
+
+    ★ `comUnitary` extracts the composite unitary of a measurement-free `BaseCom`, and
+    `c_eval_of_comUnitary` (`Shor/ProgramAdapters/SignedCircBridge.lean:67`) says that extraction is
+    FAITHFUL — the channel really is conjugation by it.  So the eigenvector hypothesis is stated
+    about the composite and the row is unchanged in shape.
+
+    ⚠ `0 < dim` is needed here and NOT in the `embedU` version, because `cskip`'s extracted unitary
+    is `SKIP` and `uc_eval SKIP = 1` only at a non-empty register.  Both drivers are kept: this one
+    is general, the other has strictly weaker hypotheses for the one-gate case. -/
+theorem specTriple_of_phase_eigen_com
+    (b : SpecBlock) (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (hd : 0 < dim)
+    (C : BaseCom dim) (U : BaseUCom dim) (hU : FormalRV.QParam.comUnitary C = some U)
+    (pre : Ket) (e : SExpr)
+    (hA : b.assumes = some { ket := pre })
+    (hE : b.ensures = some { ket := .smul e pre })
+    (hrun : underBinders de fuel b.binders c (fun c' =>
+        uc_eval U * Ket.toVec de fuel c' dim pre
+          = (SExpr.evalF de fuel c' e) • Ket.toVec de fuel c' dim pre)) :
+    specTriple b de fuel c dim C := by
+  unfold specTriple
+  refine underBinders_mp1 de fuel b.binders c _ _ ?_ hrun
+  intro c' hc'
+  rw [hA, hE]
+  simp only [Assertion.asWriter, Assertion.toVec]
+  show c_eval C (Ket.toVec de fuel c' dim pre * (Ket.toVec de fuel c' dim pre)ᴴ) = _
+  rw [FormalRV.QParam.c_eval_of_comUnitary hd C U hU, conj_outer_product, hc',
+      smul_outer_product, toVec_smul_outer]
 
 /-- ⚠⚠ **THE ANTI-VACUITY WITNESS.**  `hrun` is an EIGENVECTOR equation, and an unsatisfiable one
     would make the driver prove nothing while going green

@@ -41,21 +41,31 @@ somebody is editing breaks their next save. Move them the same way once that wor
 
 ---
 
-## 1. STATE: 34 / 34 BASIS ROWS CLOSED, 0 OPEN
+## 1. STATE: 35 / 63 BLOCKS PROVED — 34/34 basis, 1/29 phase
 
 ```
-01_primer   12 blocks    4 basis    4 proved
-10_DJ        1           0          0
-20_Grover    8           2          2
-30_MeasAdder 13          6          6
-40_Lookup    3           0          0
-50_Shor     26          22         22
-TOTAL       63          34         34      0 open
+file             blocks  basis proved  phase  ph.pr
+01_primer.prog       12      4      4      8      1
+10_DJ.prog            1      0      0      1      0
+20_Grover.prog        8      2      2      6      0
+30_MeasAdder.prog    13      6      6      7      0
+40_Lookup.prog        3      0      0      3      0
+50_Shor.prog         26     22     22      4      0
+TOTAL                63     34     34     29      1
+
+  basis rows    : 34 of 34 proved, 0 OPEN
+  phase/sum/meas: 1 of 29 proved, 28 OPEN
+  CORPUS TOTAL  : 35 of 63 blocks proved
 ```
 
-**The remaining 29 blocks are NOT basis-reachable.** They need the PHASE / SUM / MEASUREMENT
-layer, which does not exist yet. That is your job, and it is a different problem from everything
-above — see §4.
+⚠ **THE SURVEY GAINED A `phase` COLUMN ON 2026-08-23 AND YOU MUST QUOTE THAT.** Before it, the
+summary called every non-basis row "blocked on the PHASE/SUM/MEASUREMENT layer" — which stopped
+being true the moment §14 landed, and the survey went on reporting a PROVED row as outstanding
+work. Same failure class as the `ALIAS` table's, in the other direction.
+
+**THE PHASE LAYER NOW EXISTS** (`Corpus/Rail.lean` §14) and `kickbackCX` is closed through it. The
+remaining 28 are not blocked on missing machinery in the way they were — read §4 for what each
+one still owes.
 
 ---
 
@@ -114,9 +124,62 @@ one-liner; see §5.)
 
 ---
 
-## 4. WHAT IS ACTUALLY LEFT: THE PHASE / SUM / MEASUREMENT LAYER
+## 4. THE PHASE LAYER — **BUILT.** What is left is per-row work, not a missing rail
 
-Run the survey for the live list. The 29 blocked blocks fail `basis-reachable` because their
+### 4.0 ★★★★★★ WHAT LANDED 2026-08-23 — READ BEFORE WRITING ANYTHING PHASE-SHAPED
+
+**`Corpus/Rail.lean` §14: A PHASE ROW IS AN EIGENVALUE CLAIM, NOTHING MORE.**
+`ensures {{ e * ket }}` is not a writer, so `Assertion.asWriter` gives `none` and the obligation is
+`specTriple`'s state-EQUALITY arm. Both sides carry the same `λ * conj λ` factor, so it cancels
+**formally** — there is no `|λ| = 1` side condition anywhere. The row supplies ONE fact:
+
+    uc_eval U * toVec pre  =  λ • toVec pre
+
+Two arms, and **picking the wrong one is the first mistake to avoid**:
+
+| driver | takes | use it when |
+|---|---|---|
+| `specTriple_of_phase_eigen`     | `Com.embedU U`         | the row is ONE gate (`kickbackCX`) |
+| `specTriple_of_phase_eigen_com` | any measurement-free `BaseCom` | **anything with a LOOP** |
+
+Every corpus loop lowers to a `foldl` of `useq` over `cskip`, so `djOracle`, `dj`, `mcz` and
+`groverOracle` all need the `_com` arm. It goes through `FormalRV.QParam.comUnitary` +
+`c_eval_of_comUnitary` and needs `0 < dim` (because `cskip ↦ SKIP`).
+
+**§14b: the `|−⟩` arm of `toVec`.** `toVec_tensor_minus` — a basis writer tensored with `|−⟩_q[e]`
+IS `DJ.minusAt`. ⚠ `DJParsed.lean:619` had this recorded as **OWED, NOT PROVED**; it is proved now.
+The shape mismatch that stalled the previous attempt: `simp` normalises `1 / ↑√2` to `(↑√2)⁻¹`
+while `minusAt` is written `↑√2 / 2`. `inv_sqrt2_C` is that form and the whole normalisation then
+closes in ONE `simp`. `cx_minus_eigen` is the workhorse built on it.
+
+### 4.1 ⚠⚠ WHAT THE OBLIGATION DOES **NOT** CHECK
+
+**A global phase is invisible to `specTriple`.** `toVec (.smul e k) * (…)ᴴ = (e * conj e) • ρ`, so
+`ensures {{ (-1)^v * (…) }}` and `ensures {{ 1 * (…) }}` are **the same obligation** —
+`toVec_outer_phase_blind` proves it. That is not a defect to fix (a global phase is genuinely
+unobservable) but it IS why the driver demands the EIGENVECTOR equation rather than the density
+equality it could have got away with. **Do not "simplify" the driver to take the density
+equality** — every phase row would go vacuous in its most interesting coordinate.
+
+### 4.2 THE NEXT ROW IS `djOracle`, AND ITS CIRCUIT HALF IS ALREADY DONE
+
+`CorpusPrimer` §10 ships `djOracle_defines_corpus`, `djOracle_lower`, `djOracle_assumes`,
+`djOracle_ensures`. **Measured**: the corpus writes the guard as `(a >> i) % 2 = 1` and the parser
+turns it into `GPred.testBit`, so the parsed body is *character-identical* to
+`DJ.djOracle_defines`. `djOracle_lower` is `DJ.djOracle_lower_eq` transplanted.
+
+What it still owes is **only the eigenvalue**:
+* `oracle_eq_zprod` (`DJ.lean:2158`) — the oracle IS the `Z`-product on the `|−⟩` eigenspace, at
+  the OPERATOR level, ∀ width. Combine with `z_minusAt` (`DJ.lean:1717`) for the sign.
+* the sign is `(-1)^(djF n a x)`. ⚠⚠ **`djF` is a RECURSIVE `define`, so it is FUEL-BOUNDED** — a
+  `∀ n` claim about `djF(n,a,x)` is FALSE past the fuel (`recursive-defines-are-fuel-bounded`).
+  State the fuel relation; do not assume it away.
+* `assumes`' left leaf is a RANGE band `q[0,n)`, not `.one`. `isBasisWriter` is still true of it,
+  so §14b applies unchanged.
+
+### 4.3 THE REST
+
+Run the survey for the live list. The remaining blocks fail `basis-reachable` because their
 `assumes`/`ensures` contain something the basis rail cannot express:
 
 * `|+⟩` / `|−⟩` writers, `Σ`, `ω(...)`, `sqrt`, `cos`/`sin`, `(-1)^…`, `α` — the `NONBASIS_KET`
@@ -129,15 +192,26 @@ Run the survey for the live list. The 29 blocked blocks fail `basis-reachable` b
 * Rail §11 — `toVec_smul`, `toVec_sum`: the PHASE and Σ arms of the writer→vector map.
 * Rail §8b — `valN_sum`, `foldl_add_castC`: the Σ arm of the value calculus.
 * `Rail.lean` §1 `c_eval_pure_of_basis_action` is basis-only **by construction**. A phase row needs
-  a genuinely different driver; do not try to force it through §4.
+  a genuinely different driver; do not try to force it through §4. **That driver is §14 — it
+  exists now, §4.0 above.**
 * `kickback-must-be-an-operator-identity` (memory) — DJ's 9/9 closed by making kickback an
   **operator** identity rather than a state calculation. That is the shape to copy.
 * `grover_S_parsed` is the one obligation in the tree that is STATED but not PROVED (needs
   de Moivre). It is the natural first target for the phase layer.
 
-**Suggested order.** `01_primer` and `10_DJ` have the smallest phase blocks — start there, build the
-phase driver against them, then `20_Grover` (which needs `mcz`, and ⚠ `mcz` has **no matrix
-semantics** yet — see memory `mcz-has-no-matrix-semantics-blocks-two-obligations`).
+**Suggested order — REVISED, the driver is built.**
+
+1. **`djOracle`** (§4.2) — circuit half done, only the eigenvalue left. Highest ratio in the tree.
+2. **`10_DJ`'s `dj`** — the whole program. Everything it needs at the oracle is then in hand, and
+   `FormalRV/QParamSpec/DJ.lean` already proves the lane end to end (9/9) — the corpus row is a
+   TRANSPLANT of that, not a re-derivation. `djProg_lower_eq` (`DJ.lean:2460`) is the entry point.
+3. **`20_Grover`** — needs `mcz`, and ⚠ `mcz` has **no matrix semantics** yet (memory
+   `mcz-has-no-matrix-semantics-blocks-two-obligations`). That is a real gap, not effort.
+4. **The Σ rows** (`nparH`, `hLayerCollapsed`, `groverDiffusion`, `qftInv`) are a genuinely
+   different obligation — a RELATIVE phase, which unlike a global one the density DOES see (§4.1).
+   §11's `toVec_sum` and §8b's `valN_sum` are the arms; neither has a consumer yet.
+5. `grover_S_parsed` is still the one obligation in the tree STATED but not PROVED (needs
+   de Moivre).
 
 ---
 
@@ -160,7 +234,11 @@ semantics** yet — see memory `mcz-has-no-matrix-semantics-blocks-two-obligatio
 4. `check_spec_one_home.py` is **permanently RED** and that is an owner decision, not a bug: the
    corpus rows run on `SExpr`/`SpecBlock`, which that gate bans. ℂ-valued `SExpr` and Nat-valued
    `GExpr` cannot merge without giving `GExpr` a ℂ semantics.
-5. `modMulMCP_correct` is the one `_correct` that takes its lowering as a hypothesis instead of
+5. **`setAt_eq_update` now exists TWICE** — `DJParsed.lean:615` and `Rail.lean`'s private
+   `setAt_eq_update'`. Rail could not import `DJParsed` (another session had it open, and Rail is
+   the shared path — a dependency there costs every corpus proof). Re-point `DJParsed`'s to Rail's
+   when that module is next touched, and delete one.
+6. `modMulMCP_correct` is the one `_correct` that takes its lowering as a hypothesis instead of
    naming a `gateCom` — the embedded statement has no `Com` name on this rail. `modMulMCP_lowers`
    witnesses that the hypothesis is inhabited. Documented at the theorem.
 
@@ -186,6 +264,21 @@ semantics** yet — see memory `mcz-has-no-matrix-semantics-blocks-two-obligatio
   syntactic. Normalise with `show` first.
 * `cond` is a `match`, not an `if` — rewrite with the Bool equation, not the `¬` form `by_cases`
   hands you.
+* **After `intro`-ing a block's binders there is a RESIDUAL `underBinders … []`.** It is
+  *definitionally* the body — `refine`/`exact` see through it — but **`rw` is syntactic and does
+  not**, and its error names the whole `underBinders` term, which reads like the driver failed.
+  `show <the body>` is what strips it. Cost an entire debug cycle on `kickbackCX`.
+* **A `.pow` in a spec is an INTEGER `zpow`, not a complex `cpow`** (`QParamExpr.lean:394`:
+  `(evalF a) ^ toI (evalF b)`). So `(-1)^v` has no branch cut and needs no `Complex.cpow` lemma.
+  ⚠ But it elaborates as `(-↑1)`, not `(-1)` — `Nat.cast_one` in the `simp only` set, or the final
+  `exact` will not match.
+* **`(-1)^v = ±1` matching `Nat.testBit v 0` is a fact about the BINDER, not an identity.** It
+  needs `v < 2`. Carry the hypothesis explicitly (`neg_one_pow_eq_testBit`); a `decide` that
+  happens to work at the sampled values is how this goes silently wrong.
+* **`scripts/*.py` PRINTED strings must be ASCII.** The console here is cp1252: a `Σ`/`§` in a
+  `print` raises `UnicodeEncodeError` *after* the table has printed, so the script looks like it
+  ran and exits 1. Comments may use any character; prints may not. (This is why the survey's
+  summary line says "PHASE/SUM/MEASUREMENT".)
 
 ---
 
