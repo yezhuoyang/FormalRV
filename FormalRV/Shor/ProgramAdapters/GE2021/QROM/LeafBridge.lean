@@ -32,7 +32,7 @@
   needs, and it is the only place the ambient `dim` enters.
 -/
 import FormalRV.Shor.ProgramAdapters.EGateFlatten
-import FormalRV.Shor.Program.GateLang
+import FormalRV.QParam.GateLang
 import FormalRV.Shor.ProgramAdapters.Semantics.BaseCom.CircBaseComGateFragment
 import FormalRV.Shor.ProgramAdapters.ArrEnvIrrelevance
 import FormalRV.Arithmetic.Correctness

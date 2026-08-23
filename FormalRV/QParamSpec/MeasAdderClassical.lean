@@ -1,5 +1,5 @@
 /-
-  Exercise.Spec.MeasAdderClassical — ★★★★★★ **`measAdder_classical_S` IS CLOSED.**
+  FormalRV.QParamSpec.MeasAdderClassical — ★★★★★★ **`measAdder_classical_S` IS CLOSED.**
 
   `MeasAdderState.lean` reduced `hS` to `measAdder_classical_S` — a statement about the bit
   function `vAll j` with no `Circ`, no `BaseCom`, no `c_eval`, no `pureOf` and no `dim` in it.
@@ -81,7 +81,7 @@
   upstream, not a consequence of anything below.
 
   ⚠ **BUILD, AS DELIVERED: NOT GREEN, AND NOT BECAUSE OF THIS FILE.**  `lake build
-  Exercise.Spec.MeasAdderClassical` fails in `Exercise.Spec.MeasAdderStructure` (5 errors at
+  FormalRV.QParamSpec.MeasAdderClassical` fails in `FormalRV.QParamSpec.MeasAdderStructure` (5 errors at
   `:216 :238 :264 :444 :723`, then a `sorryAx` cascade through `measAdder_lowers_holds` and
   `measAdderSpec_structuralSlotsFilled`), which is upstream of this file and owned by another lane;
   `MeasAdderSpace` and `MeasAdderState` are red for the same change (`measAdder_N_moves_of_S` reads
@@ -89,7 +89,7 @@
   instead verified against the GREEN root on a temporary probe module — see the classification
   above for which measurements those were.
 -/
-import Exercise.Spec.MeasAdderState
+import FormalRV.QParamSpec.MeasAdderState
 import FormalRV.Arithmetic.MeasuredAdder.MeasuredAdderDef
 import FormalRV.Arithmetic.RippleCarryAdder.ClassicalBridge.InputEval
 import FormalRV.Arithmetic.RippleCarryAdder.UncomputeCascade.Correctness
@@ -102,7 +102,7 @@ set_option maxRecDepth 20000
 -- ⚠ A `theorem SENTINEL : (1:Nat) = 2 := rfl` sat here for every verification run of this file
 -- and ERRORED every time; it is removed only so the shipped file is EXIT=0.
 
-namespace Exercise.Spec.MeasAdder
+namespace FormalRV.QParamSpec.MeasAdder
 
 open FormalRV.Framework
 open FormalRV.BQAlgo
@@ -112,7 +112,7 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework.BaseCom (c_eval)
 open FormalRV.Shor.Program.GidneyPrograms (gidneyGadgets)
 open FormalRV.Shor.ProgramAdapters.CircTwoRailBridge (pureOf)
-open Exercise.Programs (measAdder)
+open FormalRV.QParamSpec.Programs (measAdder)
 
 /-! ## §W1. THE THREE MEASURED REVERSE CELLS ARE THE SHIPPED ONES
 
@@ -610,19 +610,19 @@ theorem measAdderSpec_nineSlotsFilled_prog
 #print axioms Frm_vAll
 #print axioms Cng_vAll
 #print axioms measAdder_classical_S_holds
-#verify_clean Exercise.Spec.MeasAdder.measured_reverse_eq_applyNat
-#verify_clean Exercise.Spec.MeasAdder.vAll_eq_unitary_off_carry
-#verify_clean Exercise.Spec.MeasAdder.Frm_vAll
-#verify_clean Exercise.Spec.MeasAdder.Cng_vAll
-#verify_clean Exercise.Spec.MeasAdder.gidney_read_val_eq_when_bits_match
-#verify_clean Exercise.Spec.MeasAdder.measAdder_classical_S_holds
+#verify_clean FormalRV.QParamSpec.MeasAdder.measured_reverse_eq_applyNat
+#verify_clean FormalRV.QParamSpec.MeasAdder.vAll_eq_unitary_off_carry
+#verify_clean FormalRV.QParamSpec.MeasAdder.Frm_vAll
+#verify_clean FormalRV.QParamSpec.MeasAdder.Cng_vAll
+#verify_clean FormalRV.QParamSpec.MeasAdder.gidney_read_val_eq_when_bits_match
+#verify_clean FormalRV.QParamSpec.MeasAdder.measAdder_classical_S_holds
 #print axioms measAdder_hS_holds
 #print axioms measAdder_N_moves_holds
-#verify_clean Exercise.Spec.MeasAdder.measAdder_hS_holds
-#verify_clean Exercise.Spec.MeasAdder.measAdder_N_moves_holds
-#verify_clean Exercise.Spec.MeasAdder.vAll_clears_carries
-#verify_clean Exercise.Spec.MeasAdder.measAdder_A1_holds
-#verify_clean Exercise.Spec.MeasAdder.measAdder_A1_at_the_inhabited_point
-#verify_clean Exercise.Spec.MeasAdder.measAdderSpec_nineSlotsFilled_prog
+#verify_clean FormalRV.QParamSpec.MeasAdder.measAdder_hS_holds
+#verify_clean FormalRV.QParamSpec.MeasAdder.measAdder_N_moves_holds
+#verify_clean FormalRV.QParamSpec.MeasAdder.vAll_clears_carries
+#verify_clean FormalRV.QParamSpec.MeasAdder.measAdder_A1_holds
+#verify_clean FormalRV.QParamSpec.MeasAdder.measAdder_A1_at_the_inhabited_point
+#verify_clean FormalRV.QParamSpec.MeasAdder.measAdderSpec_nineSlotsFilled_prog
 
-end Exercise.Spec.MeasAdder
+end FormalRV.QParamSpec.MeasAdder

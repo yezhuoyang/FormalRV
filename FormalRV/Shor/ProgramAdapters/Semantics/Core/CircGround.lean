@@ -68,7 +68,7 @@
   (a condition on the ENVIRONMENTS, false for arbitrary pairs); this one hypothesises `ground c`
   (a condition on the CIRCUIT) and then allows arbitrary environments.  Neither implies the other.
 -/
-import FormalRV.Shor.Program.GateLang
+import FormalRV.QParam.GateLang
 import FormalRV.Shor.ProgramAdapters.ArrEnvIrrelevance
 import FormalRV.Verifier.ProofGate
 

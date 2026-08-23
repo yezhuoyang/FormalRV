@@ -8,7 +8,7 @@
   `prepMaskedPBodyG_denote_congr`) are NOT general — they name gadget bodies defined in
   `Gidney2025/Program/Inline.lean` — so they live in `Gidney2025/Program/Loop2/BodyCongruence.lean`.
 -/
-import FormalRV.Shor.Program.GateLang
+import FormalRV.QParam.GateLang
 import FormalRV.Verifier.ProofGate
 
 set_option autoImplicit false

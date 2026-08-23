@@ -1,8 +1,8 @@
 /-
-  Exercise.Spec.ShorSlots — **§5 SHOR: THE SLOT LEDGER, THE POST-`W6` VACUITY AUDIT, AND THE
+  FormalRV.QParamSpec.ShorSlots — **§5 SHOR: THE SLOT LEDGER, THE POST-`W6` VACUITY AUDIT, AND THE
   CORRECTED `R` ADJUDICATION.**
 
-  `Exercise/Spec/Shor.lean` states the eight obligations; `Exercise/Spec/ShorNF4.lean` discharged
+  `FormalRV/QParamSpec/Shor.lean` states the eight obligations; `FormalRV/QParamSpec/ShorNF4.lean` discharged
   the eighth.  This file does the three things that were owed next and could be done without
   touching either the frozen program layer or the `.qprog` source:
 
@@ -23,7 +23,7 @@
   * `R_holds` does not mention `W` ⇒ UNAFFECTED (and still false, §3).
   * ⚠ `N_refuted` is ¬∃-over-`W` ⇒ EASIER, and it is the slot that was discharged.  §2.3 records
     what that costs: `shor_NF4_refuted` is proved from `W6` and `shor_S_cskip_iff`, and NEITHER
-    mentions `Exercise.Programs.shor`.  ⇒ **the `N` column, as discharged, carries no information
+    mentions `FormalRV.QParamSpec.Programs.shor`.  ⇒ **the `N` column, as discharged, carries no information
     about the program.**  That is not a defect of the discharge (`NF4`'s subject is `Com.cskip` by
     construction), but it IS a fact about what `shorSpec`'s eighth field now guards, and a reader
     who takes "N is closed" as "the program is non-trivial" is reading something that is not there.
@@ -57,14 +57,14 @@
   * **(R-b) THE CELL IS THE FROZEN PROGRAM'S OWN.**  `shorModexp_is_the_frozen_stage` (§3.1) proves
     by `rfl` that `shorModexpBody` is LITERALLY the modexp stage of
     `FormalRV.Shor.Program.shorProgram` — the FROZEN spec (`ShorFull.lean:33`), the object
-    `SPECS_SHOR.md` §I specifies and that `Exercise.Programs.shor` exists to be the sibling of.
+    `SPECS_SHOR.md` §I specifies and that `FormalRV.QParamSpec.Programs.shor` exists to be the sibling of.
     ⇒ "repair the program" is not a repair available to this exercise: it would indict the frozen
     program, and a sibling that stops matching it stops being the sibling (`SPECS.md` §5's whole
     premise, and `never-prove-a-paper-unfaithful-program` in the other direction).
 
   ⇒ **CORRECTED VERDICT: the guilty object is `xCtrlCost`'s DOMAIN** (`GateLang.lean` §9), not
   the program.  Shor's modexp cell was the second witness — the first on a shipped program's
-  critical path — to the coherence property `Exercise/Spec/Norm.lean` §1b.3 named:
+  critical path — to the coherence property `FormalRV/QParamSpec/Norm.lean` §1b.3 named:
   `CostTotalOnLowerable` (*a term the compiler accepts must have a cost*).
 
   ## ✅ 3-bis. **THE VERDICT WAS ACTED ON, 2026-08-20.  §3.4 IS NOW A POSITIVE THEOREM.**
@@ -106,20 +106,20 @@
     and the `Nat.log2`/`Nat.log 2` rewrite §4 flags are discharged here.
   * `shor_loopsLive` (the FIELD) is reduced to the groundness of the elaborate.
 -/
-import Exercise.Spec.ShorNF4
+import FormalRV.QParamSpec.ShorNF4
 import FormalRV.Shor.ProgramAdapters.VanillaRelaxed
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 set_option maxHeartbeats 1000000
 
-namespace Exercise.Spec.ShorSlots
+namespace FormalRV.QParamSpec.ShorSlots
 
-open Exercise.Spec
+open FormalRV.QParamSpec
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
 open FormalRV.Framework.BaseCom (c_eval)
-open FormalRV.Lang (elabAt isGround unitaryFrag)
+open FormalRV.QParam (elabAt isGround unitaryFrag)
 open FormalRV.Shor.ProgramAdapters.Denote (ShorCfg)
 open FormalRV.Shor.ProgramAdapters.DenoteU (denoteProbU)
 
@@ -130,7 +130,7 @@ open FormalRV.Shor.ProgramAdapters.DenoteU (denoteProbU)
 
 | # | argument | obligation | status | evidence |
 |---|----------|------------|--------|----------|
-| 1 | `hLow`   | `shor_lowers`        | **DISCHARGED** (2026-08-16, downstream) | `Exercise/Spec/ShorStructure.lean` §3.1 `shor_lowers_holds` — §3.3 below is the same fact at ONE pinned instance |
+| 1 | `hLow`   | `shor_lowers`        | **DISCHARGED** (2026-08-16, downstream) | `FormalRV/QParamSpec/ShorStructure.lean` §3.1 `shor_lowers_holds` — §3.3 below is the same fact at ONE pinned instance |
 | 2 | `hLoops` | `shor_loopsLive`     | **DISCHARGED** (2026-08-16, downstream) | `ShorStructure.shor_loopsLive_holds`, via §4.2's `shor_loopsLive_of_elab_isGround` |
 | 3 | `hS`     | `shor_S_holds`       | OPEN — reduced to ONE arrow | §5 `shor_S_holds_of_railBridge` |
 | 4 | `hA`     | `shor_A_holds`       | OPEN     | — |
@@ -142,7 +142,7 @@ open FormalRV.Shor.ProgramAdapters.DenoteU (denoteProbU)
 ★ EXTRA (not a record field): `shor_loopsLive_source` — **DISCHARGED here**, §4.1.
 
 ⚠ §2.4 records that slots 3 and 4 are REFUSAL-SATISFIABLE until slot 1 lands.  ★ **IT HAS LANDED**
-(`Exercise/Spec/ShorStructure.lean`, downstream of this file): the lowering EXISTS at every
+(`FormalRV/QParamSpec/ShorStructure.lean`, downstream of this file): the lowering EXISTS at every
 `W`-admitted point and does at least one operation, so that reading of `S`/`A` is closed off.  §2.4
 is kept as the record of the concern and of what answered it, not as an open item. -/
 
@@ -200,7 +200,7 @@ each proved once and ∀-parametrically in the obligation. -/
 `shor_N_refuted` is the slot the narrowing filled.  Its discharge routes through `NF4`, and `NF4`'s
 subject is `Com.cskip`.  The theorem below re-derives the discharge from `W6` ALONE, handed in as a
 hypothesis — so what it consumes is visible: a clause of the PRECONDITION, plus
-`ShorNF4.shor_S_cskip_iff`.  Neither mentions `Exercise.Programs.shor`.
+`ShorNF4.shor_S_cskip_iff`.  Neither mentions `FormalRV.QParamSpec.Programs.shor`.
 
 ⇒ the eighth field is a discrimination check on `shor_S`'s EVENT (can the identity channel clear
 the bound?), which is what `SPEC_NORM.md` §5 asks of it — and it is NOT, and after `W6` cannot be,
@@ -221,7 +221,7 @@ that REFUSES discharges both for free.  `shor_lowers` is the obligation that for
 `.ctrl` arm really does refuse some circuits that pass every syntactic guard, and Shor's program is
 one of the three in this suite that HAS a quantum control.
 
-★★ **ANSWERED 2026-08-16** — `Exercise/Spec/ShorStructure.lean`'s `shor_lowers_holds` proves the
+★★ **ANSWERED 2026-08-16** — `FormalRV/QParamSpec/ShorStructure.lean`'s `shor_lowers_holds` proves the
 lowering EXISTS at every `W`-admitted point, ∀ `dim`, and does at least one operation.  ⇒ neither
 `S` nor `A` can be satisfied by refusal.  ⚠ The refusal was a REAL possibility and not a paranoid
 one: the modexp cell's control genuinely is refused at `j ≥ m`, which is why `ShorStructure` needs
@@ -235,7 +235,7 @@ FALSE of this program. -/
 
 /-- ★★★ **`shorModexpBody` IS THE MODEXP STAGE OF `FormalRV.Shor.Program.shorProgram`.**  `rfl`.
 
-    `Shor.lean`'s `shorModexp_is_the_body` pins it to `Exercise.Programs.shor`; this pins the SAME
+    `Shor.lean`'s `shorModexp_is_the_body` pins it to `FormalRV.QParamSpec.Programs.shor`; this pins the SAME
     term to the FROZEN program (`ShorFull.lean:33`) that `SPECS_SHOR.md` §I specifies.  ⇒ the term
     whose cost is `none` is not an artefact of the exercise sibling: it is the repo's own frozen
     Shor, character for character, and §9a's *"the PROGRAM is at fault"* therefore indicts the
@@ -265,8 +265,8 @@ theorem controlled_toffoli_lowers {dim : Nat} (aenv : ArrEnv) (env : VarEnv) (of
     (c x y z : Nat) (h1 : c ≠ x) (h2 : c ≠ y) (h3 : c ≠ z) :
     ((Circ.ctrl (.lit c) (Circ.CCX (.lit x) (.lit y) (.lit z))).toBaseCom aenv dim env off).isSome
       = true := by
-  refine Exercise.Spec.lower_ctrl_of_fresh (dim := dim) aenv
-    (fun t k => by simp) rfl rfl rfl ?_ (Exercise.Spec.lower_CCX aenv _ _ _ env off)
+  refine FormalRV.QParamSpec.lower_ctrl_of_fresh (dim := dim) aenv
+    (fun t k => by simp) rfl rfl rfl ?_ (FormalRV.QParamSpec.lower_CCX aenv _ _ _ env off)
   intro u hu
   simp only [Circ.wires, GExpr.eval, List.mem_cons, List.not_mem_nil, or_false] at hu
   rcases hu with h | h | h <;> subst h <;> assumption
@@ -284,11 +284,11 @@ The general control rule, in the shape the modexp cell has (`ctrl j (embed m B)`
 theorem ctrl_embed_lowers {dim : Nat} (aenv : ArrEnv) (env : VarEnv) (off : Nat)
     (jE mE : GExpr) (B : Circ)
     (hg : isGround B = true) (hu : unitaryFrag B = true) (hcf : ctrlFree B = true)
-    (hml : FormalRV.Lang.isLitE mE = true)
+    (hml : FormalRV.QParam.isLitE mE = true)
     (hb : ((Circ.embed mE B).toBaseCom aenv dim env off).isSome = true)
     (hlt : jE.eval env aenv < mE.eval env aenv) :
     ((Circ.ctrl jE (Circ.embed mE B)).toBaseCom aenv dim env off).isSome = true := by
-  refine Exercise.Spec.lower_ctrl_of_fresh (dim := dim) aenv
+  refine FormalRV.QParamSpec.lower_ctrl_of_fresh (dim := dim) aenv
     (fun t k => by simp) (by simp [isGround, hml, hg]) (by simpa [unitaryFrag] using hu)
     (by simpa [ctrlFree] using hcf) ?_ hb
   intro u hu2
@@ -322,10 +322,10 @@ theorem shor_modexp_cell_lowers {dim : Nat} :
             (Circ.ctrl (GExpr.var "j") (Circ.embed (GExpr.var "m")
               (Circ.call "modMulMCP" _ MapExpr.idM)))).toBaseCom shorAenv dim cellEnv 0).isSome
         = true
-  rw [FormalRV.Lang.elab_ctrl, FormalRV.Lang.elab_embed]
+  rw [FormalRV.QParam.elab_ctrl, FormalRV.QParam.elab_embed]
   refine ctrl_embed_lowers shorAenv cellEnv 0 _ _ _ rfl rfl rfl rfl ?_
     (by exact (by omega : (0 : Nat) < 2))
-  exact Exercise.Spec.toBaseCom_isSome_of_comReady_ctrlFree shorAenv _ rfl rfl cellEnv 0
+  exact FormalRV.QParamSpec.toBaseCom_isSome_of_comReady_ctrlFree shorAenv _ rfl rfl cellEnv 0
 
 /-- …and it HAS a cost.  Kernel `rfl` on the same closed term.
 
@@ -348,13 +348,13 @@ theorem shor_modexp_cell_costs :
     2026-08-20; the cost model now prices the per-leaf control compile.
 
     ★ So the statement flips to the POSITIVE form, and it is no longer a special fact about this
-    cell: it is an instance of `Exercise.Spec.cost_is_total_on_lowerable`, proved ∀ `Circ`,
+    cell: it is an instance of `FormalRV.QParamSpec.cost_is_total_on_lowerable`, proved ∀ `Circ`,
     ∀ `env`, ∀ `off`, ∀ `dim`.  Kept instantiated HERE because the cell is the critical path of a
     shipped program, so this is the anti-vacuity witness that the general theorem is not empty. -/
 theorem shor_R_blocker_is_closed (dim : Nat) :
-    Exercise.Spec.CostTotalOnLowerable shorAenv dim
+    FormalRV.QParamSpec.CostTotalOnLowerable shorAenv dim
       (elabAt shorGenv shorAenv 64 cellEnv shorModexpBody) cellEnv 0 :=
-  Exercise.Spec.cost_is_total_on_lowerable shorAenv dim _ cellEnv 0
+  FormalRV.QParamSpec.cost_is_total_on_lowerable shorAenv dim _ cellEnv 0
 
 /-! ════════════════════════════════════════════════════════════════════════════════════════════
 ## §4. DISCHARGES
@@ -391,7 +391,7 @@ gate-free.  §4.1 is the obligation that does the work. -/
     `hasCall = false`, and Shor's source is four gadget calls. -/
 def ShorElabIsGround : Prop :=
   ∀ env : VarEnv,
-    isGround (elabAt shorGenv shorAenv (shorFuel env) env Exercise.Programs.shor) = true
+    isGround (elabAt shorGenv shorAenv (shorFuel env) env FormalRV.QParamSpec.Programs.shor) = true
 
 /-- ★ **`shor_loopsLive` FROM GROUNDNESS**, one line. -/
 theorem shor_loopsLive_of_elab_isGround (h : ShorElabIsGround) : shor_loopsLive :=
@@ -485,26 +485,26 @@ theorem shorSpec_nFilled_S_via_rail_carries_the_circuit
     (hA : shor_A_holds) (hR : shor_R_holds) (hRd : shor_R_depth_holds)
     (hN : shor_N_moves_holds) :
     (shorSpec_nFilled_S_via_rail hLow hLoops hBridge hA hR hRd hN).prog
-        = Exercise.Programs.shor
+        = FormalRV.QParamSpec.Programs.shor
       ∧ (shorSpec_nFilled_S_via_rail hLow hLoops hBridge hA hR hRd hN).N_refuted
         = ShorNF4.shor_N_refuted_holds :=
   ⟨rfl, rfl⟩
 
-#verify_clean Exercise.Spec.ShorSlots.order_unique
-#verify_clean Exercise.Spec.ShorSlots.witness_order_is_four
-#verify_clean Exercise.Spec.ShorSlots.witness_order_is_nondegenerate
-#verify_clean Exercise.Spec.ShorSlots.witness_order_is_unique
-#verify_clean Exercise.Spec.ShorSlots.shor_N_refuted_from_W6_alone
-#verify_clean Exercise.Spec.ShorSlots.shorModexp_is_the_frozen_stage
-#verify_clean Exercise.Spec.ShorSlots.controlled_toffoli_lowers
-#verify_clean Exercise.Spec.ShorSlots.ctrl_embed_lowers
-#verify_clean Exercise.Spec.ShorSlots.shor_modexp_cell_lowers
-#verify_clean Exercise.Spec.ShorSlots.shor_modexp_cell_costs
-#verify_clean Exercise.Spec.ShorSlots.shor_R_blocker_is_closed
-#verify_clean Exercise.Spec.ShorSlots.shor_loopsLiveSource_holds
-#verify_clean Exercise.Spec.ShorSlots.shor_loopsLive_of_elab_isGround
-#verify_clean Exercise.Spec.ShorSlots.kappa_is_the_repo_kappa
-#verify_clean Exercise.Spec.ShorSlots.shor_S_holds_of_railBridge
-#verify_clean Exercise.Spec.ShorSlots.shorSpec_nFilled_S_via_rail_carries_the_circuit
+#verify_clean FormalRV.QParamSpec.ShorSlots.order_unique
+#verify_clean FormalRV.QParamSpec.ShorSlots.witness_order_is_four
+#verify_clean FormalRV.QParamSpec.ShorSlots.witness_order_is_nondegenerate
+#verify_clean FormalRV.QParamSpec.ShorSlots.witness_order_is_unique
+#verify_clean FormalRV.QParamSpec.ShorSlots.shor_N_refuted_from_W6_alone
+#verify_clean FormalRV.QParamSpec.ShorSlots.shorModexp_is_the_frozen_stage
+#verify_clean FormalRV.QParamSpec.ShorSlots.controlled_toffoli_lowers
+#verify_clean FormalRV.QParamSpec.ShorSlots.ctrl_embed_lowers
+#verify_clean FormalRV.QParamSpec.ShorSlots.shor_modexp_cell_lowers
+#verify_clean FormalRV.QParamSpec.ShorSlots.shor_modexp_cell_costs
+#verify_clean FormalRV.QParamSpec.ShorSlots.shor_R_blocker_is_closed
+#verify_clean FormalRV.QParamSpec.ShorSlots.shor_loopsLiveSource_holds
+#verify_clean FormalRV.QParamSpec.ShorSlots.shor_loopsLive_of_elab_isGround
+#verify_clean FormalRV.QParamSpec.ShorSlots.kappa_is_the_repo_kappa
+#verify_clean FormalRV.QParamSpec.ShorSlots.shor_S_holds_of_railBridge
+#verify_clean FormalRV.QParamSpec.ShorSlots.shorSpec_nFilled_S_via_rail_carries_the_circuit
 
-end Exercise.Spec.ShorSlots
+end FormalRV.QParamSpec.ShorSlots

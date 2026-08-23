@@ -1,5 +1,5 @@
 /-
-  FormalRV.Lang.ExF_CallInvPrim — EXERCISE F of `FormalRV/Lang/SPECS.md`:
+  FormalRV.QParam.ExF_CallInvPrim — EXERCISE F of `FormalRV/QParam/SPECS.md`:
   **`call` (F1), `inv` (F2), `prim` (F3)** — the three constructors that are not gates.
 
   ════════════════════════════════════════════════════════════════════════════════════════════
@@ -70,18 +70,18 @@
   No `sorry`, no `admit`, no `decide`, no `native_decide`, no new axiom.  Concrete values appear
   only in §E.3, in a `#guard` column marked UNTRUSTED.
 -/
-import FormalRV.Lang.Unitary
-import FormalRV.Lang.Ex5_CallCapture
+import FormalRV.QParam.Unitary
+import FormalRV.QParam.Ex5_CallCapture
 import FormalRV.Verifier.ProofGate
 
-namespace FormalRV.Lang.ExF
+namespace FormalRV.QParam.ExF
 
 open FormalRV.Shor.Program.GateLang
-open FormalRV.Lang
+open FormalRV.QParam
 open FormalRV.Framework
 open FormalRV.Framework.BaseCom (c_eval)
 open FormalRV.Contract.CircIR (eval_var_here eval_var_skip eval_subst eval_subst_pred)
-open FormalRV.Lang.Ex5 (binders eval_cons_notFree)
+open FormalRV.QParam.Ex5 (binders eval_cons_notFree)
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -94,19 +94,19 @@ set_option relaxedAutoImplicit false
 ## What is CITED rather than restated (SPEC_NORM rule 4: one gadget, one spec, one place)
 
 * **F1's S rule** — `elab (call f args) = elab ((body f)[params ↦ args])` is `Elab.elab_call`
-  (`FormalRV/Lang/Elab.lean:200`), used verbatim in §C.
+  (`FormalRV/QParam/Elab.lean:200`), used verbatim in §C.
 * **F1's W(i) capture-freedom, W(ii) arity, W(iii) call resolution** — all three are proved in
-  `FormalRV/Lang/Ex5_CallCapture.lean`: the capture witness at §3 (`cap_diverges`), the general
+  `FormalRV/QParam/Ex5_CallCapture.lean`: the capture witness at §3 (`cap_diverges`), the general
   substitution theorem at §4c (`elab_substE_lit`), the arity truncation at §6
   (`arity_short_reads_caller`, `unbound_formal_reads_caller`, `arity_of_callsWellFormed`), and the
   unknown-name defect at §5 (`unknown_call_defeats_capture_freedom`).  This file does not restate
   them; it consumes W(iii) below and lifts the S rule to the canonical path in §C.
 * **F2's S rule** — `elab (inv b) = reverse (elab b)` is `Elab.elab_inv`
-  (`FormalRV/Lang/Elab.lean:189`); the FUEL SPLIT of `inv g ⨾ g` and its repair are
+  (`FormalRV/QParam/Elab.lean:189`); the FUEL SPLIT of `inv g ⨾ g` and its repair are
   `Ex4.elab_inv_seq_fuel_split` / `Ex4.elab_inv_seq_saturated`
-  (`FormalRV/Lang/Ex4_CtrlInvEmbed.lean:480,487`), and `Ex4.reverse_involutive_on_ground`.
+  (`FormalRV/QParam/Ex4_CtrlInvEmbed.lean:480,487`), and `Ex4.reverse_involutive_on_ground`.
 * **F3's S rule** — `elab (prim n args)` literalises the arguments and keeps the node,
-  `Elab.elab_prim` (`FormalRV/Lang/Elab.lean:134`).
+  `Elab.elab_prim` (`FormalRV/QParam/Elab.lean:134`).
 
 ## What is NEW here
 
@@ -602,7 +602,7 @@ ONLY THING THAT IS WRONG WITH IT.  IT IS *NOT* REPAIRED HERE.**  Read this befor
 reads the loop bounds' FREE VARIABLES — which substitution changes.  Substitution can therefore
 turn the guard from `false` to `true`, making the LEFT side `some` where the right side is `none`.
 A COMPILED counterexample is `ExC.substE_can_unblock_the_inv_guard`
-(`FormalRV/Lang/ExC_MeasCif.lean`, which unlike this file builds):
+(`FormalRV/QParam/ExC_MeasCif.lean`, which unlike this file builds):
 
     b  :=  forRange "j" 0 (var "x") (forRange "x" 0 2 (X 0))        -- bound reads a body binder
     revCostOk b = false,  revCostOk (b[x ↦ 3]) = true
@@ -900,7 +900,7 @@ identical (`Ex5.binders` ↔ `Circ.loopBinders`, same three loop conditions, sam
 -- ⚠⚠ DE-DUPLICATED 2026-08-17.  This file's own note asked for exactly this: "the canonical copy
 -- now lives in `GateLang.lean` §8b as `Circ.revCostOk` … two definitions of one guard is exactly
 -- the second rail this repo forbids; it is here under protest and with a date."  The canonical
--- copy had never actually been written, so `FormalRV/Lang/ExC_MeasCif.lean` consumed a
+-- copy had never actually been written, so `FormalRV/QParam/ExC_MeasCif.lean` consumed a
 -- `Circ.revCostOk` that did not exist and was RED.  It exists now; this is an abbreviation onto it.
 abbrev revCostOk : Circ → Bool := Circ.revCostOk
 
@@ -1019,7 +1019,7 @@ private theorem not_mem_of_contains_false {l : List String} {s : String}
         costN? n env aenv (reverse c)  =  costN? n env aenv c
 
 ∀-parametric: abstract circuit, abstract bounds, abstract environment, loops NOT unrolled.  This is
-`costN?_reverse`, which `FormalRV/Lang/SPECS.md` §F2 records as not existing — and its absence is
+`costN?_reverse`, which `FormalRV/QParam/SPECS.md` §F2 records as not existing — and its absence is
 why a program containing `inv` has no parametric cost at all (`Circ.costN?`'s `.inv` arm is
 `none`). -/
 theorem costN?_reverse : ∀ (c : Circ), revCostOk c = true →
@@ -1300,62 +1300,62 @@ reader can see the two tallies of §D.6's refutation without unfolding a fold by
 or on a custom axiom.  Every `theorem` of this file is listed — the count below equals the number
 of `theorem` declarations above, so a new theorem that is not gated is visible as a mismatch. -/
 
-#verify_clean FormalRV.Lang.ExF.reverseOk_refuses_what_reverse_returns_unchanged
-#verify_clean FormalRV.Lang.ExF.reverseOk_accepts_CX_on_one_wire
-#verify_clean FormalRV.Lang.ExF.elab_inv_call_residue_is_not_ground
-#verify_clean FormalRV.Lang.ExF.elab_inv_prim_residue_is_ground
-#verify_clean FormalRV.Lang.ExF.cancels_SKIP
-#verify_clean FormalRV.Lang.ExF.cancels_X
-#verify_clean FormalRV.Lang.ExF.cancels_H
-#verify_clean FormalRV.Lang.ExF.cancels_CNOT
-#verify_clean FormalRV.Lang.ExF.cancels_CCX
-#verify_clean FormalRV.Lang.ExF.cancels_seq
-#verify_clean FormalRV.Lang.ExF.not_cancels_of_zero
-#verify_clean FormalRV.Lang.ExF.not_cancels_X_out_of_band
-#verify_clean FormalRV.Lang.ExF.selfInv_cancels
-#verify_clean FormalRV.Lang.ExF.circUnitary?_call
-#verify_clean FormalRV.Lang.ExF.call_transports_every_property
-#verify_clean FormalRV.Lang.ExF.circUnitary?_prim
-#verify_clean FormalRV.Lang.ExF.EnvEq.cons
-#verify_clean FormalRV.Lang.ExF.eval_congr
-#verify_clean FormalRV.Lang.ExF.evalPred_congr
-#verify_clean FormalRV.Lang.ExF.envEq_shadow
-#verify_clean FormalRV.Lang.ExF.envEq_swap
-#verify_clean FormalRV.Lang.ExF.costN?_congr
-#verify_clean FormalRV.Lang.ExF.subst_nil
-#verify_clean FormalRV.Lang.ExF.substPred_nil
-#verify_clean FormalRV.Lang.ExF.substE_nil
-#verify_clean FormalRV.Lang.ExF.binders_substE
-#verify_clean FormalRV.Lang.ExF.eval_subst_one
-#verify_clean FormalRV.Lang.ExF.evalPred_subst_one
-#verify_clean FormalRV.Lang.ExF.costN?_substE_one
-#verify_clean FormalRV.Lang.ExF.cost_add_comm
-#verify_clean FormalRV.Lang.ExF.cost_add_assoc
-#verify_clean FormalRV.Lang.ExF.cost_add_right_comm
-#verify_clean FormalRV.Lang.ExF.foldCost_eq
-#verify_clean FormalRV.Lang.ExF.foldCost_congr
-#verify_clean FormalRV.Lang.ExF.foldCost_perm
-#verify_clean FormalRV.Lang.ExF.map_mirror_range
-#verify_clean FormalRV.Lang.ExF.binders_reverse_subset
-#verify_clean FormalRV.Lang.ExF.mirrorE_freeVars
-#verify_clean FormalRV.Lang.ExF.mem_mirrorE_freeVars
-#verify_clean FormalRV.Lang.ExF.costN?_reverse_forRange
-#verify_clean FormalRV.Lang.ExF.costN?_reverse
-#verify_clean FormalRV.Lang.ExF.revCostOk_of_isGround
-#verify_clean FormalRV.Lang.ExF.cost?_elab_call
-#verify_clean FormalRV.Lang.ExF.cost?_elab_prim
-#verify_clean FormalRV.Lang.ExF.loopWit_revCostOk
-#verify_clean FormalRV.Lang.ExF.loopWit_costs_differ
-#verify_clean FormalRV.Lang.ExF.loopWit_refutes_unconditional_reverse
-#verify_clean FormalRV.Lang.ExF.selfInv_inhabited
-#verify_clean FormalRV.Lang.ExF.selfInv_inhabited_embedded
-#verify_clean FormalRV.Lang.ExF.selfInv_unrollAsc_X
-#verify_clean FormalRV.Lang.ExF.xLayer_revCostOk
-#verify_clean FormalRV.Lang.ExF.xLayer_cost_reverse
-#verify_clean FormalRV.Lang.ExF.exF_moves_a_state
-#verify_clean FormalRV.Lang.ExF.selfInv_refutes_CX_on_one_wire
-#verify_clean FormalRV.Lang.ExF.selfInv_refutes_out_of_band
-#verify_clean FormalRV.Lang.ExF.selfInv_refutes_prim
+#verify_clean FormalRV.QParam.ExF.reverseOk_refuses_what_reverse_returns_unchanged
+#verify_clean FormalRV.QParam.ExF.reverseOk_accepts_CX_on_one_wire
+#verify_clean FormalRV.QParam.ExF.elab_inv_call_residue_is_not_ground
+#verify_clean FormalRV.QParam.ExF.elab_inv_prim_residue_is_ground
+#verify_clean FormalRV.QParam.ExF.cancels_SKIP
+#verify_clean FormalRV.QParam.ExF.cancels_X
+#verify_clean FormalRV.QParam.ExF.cancels_H
+#verify_clean FormalRV.QParam.ExF.cancels_CNOT
+#verify_clean FormalRV.QParam.ExF.cancels_CCX
+#verify_clean FormalRV.QParam.ExF.cancels_seq
+#verify_clean FormalRV.QParam.ExF.not_cancels_of_zero
+#verify_clean FormalRV.QParam.ExF.not_cancels_X_out_of_band
+#verify_clean FormalRV.QParam.ExF.selfInv_cancels
+#verify_clean FormalRV.QParam.ExF.circUnitary?_call
+#verify_clean FormalRV.QParam.ExF.call_transports_every_property
+#verify_clean FormalRV.QParam.ExF.circUnitary?_prim
+#verify_clean FormalRV.QParam.ExF.EnvEq.cons
+#verify_clean FormalRV.QParam.ExF.eval_congr
+#verify_clean FormalRV.QParam.ExF.evalPred_congr
+#verify_clean FormalRV.QParam.ExF.envEq_shadow
+#verify_clean FormalRV.QParam.ExF.envEq_swap
+#verify_clean FormalRV.QParam.ExF.costN?_congr
+#verify_clean FormalRV.QParam.ExF.subst_nil
+#verify_clean FormalRV.QParam.ExF.substPred_nil
+#verify_clean FormalRV.QParam.ExF.substE_nil
+#verify_clean FormalRV.QParam.ExF.binders_substE
+#verify_clean FormalRV.QParam.ExF.eval_subst_one
+#verify_clean FormalRV.QParam.ExF.evalPred_subst_one
+#verify_clean FormalRV.QParam.ExF.costN?_substE_one
+#verify_clean FormalRV.QParam.ExF.cost_add_comm
+#verify_clean FormalRV.QParam.ExF.cost_add_assoc
+#verify_clean FormalRV.QParam.ExF.cost_add_right_comm
+#verify_clean FormalRV.QParam.ExF.foldCost_eq
+#verify_clean FormalRV.QParam.ExF.foldCost_congr
+#verify_clean FormalRV.QParam.ExF.foldCost_perm
+#verify_clean FormalRV.QParam.ExF.map_mirror_range
+#verify_clean FormalRV.QParam.ExF.binders_reverse_subset
+#verify_clean FormalRV.QParam.ExF.mirrorE_freeVars
+#verify_clean FormalRV.QParam.ExF.mem_mirrorE_freeVars
+#verify_clean FormalRV.QParam.ExF.costN?_reverse_forRange
+#verify_clean FormalRV.QParam.ExF.costN?_reverse
+#verify_clean FormalRV.QParam.ExF.revCostOk_of_isGround
+#verify_clean FormalRV.QParam.ExF.cost?_elab_call
+#verify_clean FormalRV.QParam.ExF.cost?_elab_prim
+#verify_clean FormalRV.QParam.ExF.loopWit_revCostOk
+#verify_clean FormalRV.QParam.ExF.loopWit_costs_differ
+#verify_clean FormalRV.QParam.ExF.loopWit_refutes_unconditional_reverse
+#verify_clean FormalRV.QParam.ExF.selfInv_inhabited
+#verify_clean FormalRV.QParam.ExF.selfInv_inhabited_embedded
+#verify_clean FormalRV.QParam.ExF.selfInv_unrollAsc_X
+#verify_clean FormalRV.QParam.ExF.xLayer_revCostOk
+#verify_clean FormalRV.QParam.ExF.xLayer_cost_reverse
+#verify_clean FormalRV.QParam.ExF.exF_moves_a_state
+#verify_clean FormalRV.QParam.ExF.selfInv_refutes_CX_on_one_wire
+#verify_clean FormalRV.QParam.ExF.selfInv_refutes_out_of_band
+#verify_clean FormalRV.QParam.ExF.selfInv_refutes_prim
 
-end FormalRV.Lang.ExF
+end FormalRV.QParam.ExF
 

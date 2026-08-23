@@ -1,15 +1,15 @@
 /-
-  Exercise.Spec.ShorStructure — **THE STRUCTURAL COLUMN OF `Exercise/Spec/Shor.lean`.**
+  FormalRV.QParamSpec.ShorStructure — **THE STRUCTURAL COLUMN OF `FormalRV/QParamSpec/Shor.lean`.**
 
   Discharges `shorSpec`'s slots 1 and 2 —
 
     * `shor_lowers`    (slot 1, `hLow`)
     * `shor_loopsLive` (slot 2, `hLoops`, via `ShorSlots.ShorElabIsGround`)
 
-  — by the per-gadget ledger `Exercise/Spec/DJ.lean` §12.1–12.2 and
-  `Exercise/Spec/MeasAdderStructure.lean` §S1–§S4 already run twice: one `*_defines` + one
-  `*_elab_*` per gadget in `Exercise.Programs.shor`'s call closure, composed with
-  `FormalRV.Lang.isGround_unroll{Asc,Head,Down}` and `Exercise/Spec/Norm.lean`'s `lower_*`
+  — by the per-gadget ledger `FormalRV/QParamSpec/DJ.lean` §12.1–12.2 and
+  `FormalRV/QParamSpec/MeasAdderStructure.lean` §S1–§S4 already run twice: one `*_defines` + one
+  `*_elab_*` per gadget in `FormalRV.QParamSpec.Programs.shor`'s call closure, composed with
+  `FormalRV.QParam.isGround_unroll{Asc,Head,Down}` and `FormalRV/QParamSpec/Norm.lean`'s `lower_*`
   introduction rules.  Nothing here evaluates `m`, `bits`, `N`, `a`, `ainv`, `rec` or `dim`.
 
   ## ⚠ WHY THIS MATTERS BEYOND BEING ONE SLOT
@@ -23,7 +23,7 @@
 
   ## ⚠ THE THREE THINGS THAT ARE NEW HERE RELATIVE TO THE TWO PRIOR RUNS
 
-  1. **TWENTY-FIVE gadgets, and `FormalRV.Lang.ground_of_elab` discharges NONE of them whole.**
+  1. **TWENTY-FIVE gadgets, and `FormalRV.QParam.ground_of_elab` discharges NONE of them whole.**
      That theorem wants `hasCall = false`; Shor's tree is call-dense (`adder` calls `majChain`
      calls `MAJ`, six levels down from `modMulMCP`), so every level is the structural walk.
   2. **ALL THREE loop constructors occur** — `forRange` (eight gadgets: `nparH`, `qftInv` ×3,
@@ -59,22 +59,22 @@
   otherwise.  What matters for the slots is that `shorFuel = 64 = 33 + 31` clears it, so every
   statement below is about the object `shor_S`, `shor_A` and `shor_N_moves` are about, and
   `shorProg_elab_is_not_ground_at_28` is the attributable negative control that fuel is
-  load-bearing at all (`FormalRV.Lang.elab_fuel_zero`: under-fuelling is SILENT).
+  load-bearing at all (`FormalRV.QParam.elab_fuel_zero`: under-fuelling is SILENT).
 -/
-import Exercise.Spec.ShorSlots
-import Exercise.Core.Ledger
+import FormalRV.QParamSpec.ShorSlots
+import FormalRV.QParamSpec.Core.Ledger
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 set_option maxHeartbeats 1000000
 
-namespace Exercise.Spec.ShorStructure
+namespace FormalRV.QParamSpec.ShorStructure
 
-open Exercise.Spec
-open Exercise.Spec.ShorSlots
+open FormalRV.QParamSpec
+open FormalRV.QParamSpec.ShorSlots
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
-open FormalRV.Lang (elabAt isGround unitaryFrag)
+open FormalRV.QParam (elabAt isGround unitaryFrag)
 
 -- ⚠ A `theorem SENTINEL : (1:Nat) = 2 := rfl` sat in the scratch copy of this file for every
 -- verification run and ERRORED every time; it is absent only so the shipped file is EXIT=0.
@@ -99,7 +99,7 @@ def targIdx (i : GExpr) : GExpr := (n2.add (n2.mul i)).add n1
 
 /-! ### §0.1 ⚠ THE IDENTITY PLACEMENT SURVIVES SUBSTITUTION
 
-`FormalRV.Lang.elab_call_idM`'s hypothesis is `m.isId = true`.  Inside a gadget BODY the call's
+`FormalRV.QParam.elab_call_idM`'s hypothesis is `m.isId = true`.  Inside a gadget BODY the call's
 map has been through `MapExpr.subst`, and `(MapExpr.subst σ MapExpr.idM).isId = true` is NOT `rfl`
 at a symbolic `σ` — `MapExpr.subst` rewrites `.gen (.var "#i")` through `σ` with `#i` filtered out,
 and the filter is what has to be reasoned about.  Both prior runs sidestepped this by pinning the
@@ -133,13 +133,13 @@ theorem subst_idM_isId (σ : List (String × GExpr)) :
     is the rule the program actually satisfies. -/
 theorem lower_unrollAsc_lt {dim : Nat} (aenv : ArrEnv) {g : Nat → Circ} {env : VarEnv} {off : Nat} :
     ∀ n : Nat, (∀ k, k < n → ((g k).toBaseCom aenv dim env off).isSome = true) →
-      ((FormalRV.Lang.unrollAsc g n).toBaseCom aenv dim env off).isSome = true := by
+      ((FormalRV.QParam.unrollAsc g n).toBaseCom aenv dim env off).isSome = true := by
   intro n
   induction n with
   | zero => intro _; rfl
   | succ n ih =>
       intro hg
-      rw [FormalRV.Lang.unrollAsc_succ]
+      rw [FormalRV.QParam.unrollAsc_succ]
       exact lower_seq aenv (ih (fun k hk => hg k (by omega))) (hg n (by omega))
 
 /-! ### §0.3 THE `0 < comOps` PLUMBING
@@ -180,10 +180,10 @@ theorem lower_unrollAsc_ops {dim : Nat} (aenv : ArrEnv) {g : Nat → Circ} {env 
     (n : Nat) (hn : 0 < n)
     (hg : ∀ k, ((g k).toBaseCom aenv dim env off).isSome = true)
     (hlast : ∀ k, ∃ C : BaseCom dim, (g k).toBaseCom aenv dim env off = some C ∧ 0 < comOps C) :
-    ∃ C : BaseCom dim, (FormalRV.Lang.unrollAsc g n).toBaseCom aenv dim env off = some C
+    ∃ C : BaseCom dim, (FormalRV.QParam.unrollAsc g n).toBaseCom aenv dim env off = some C
       ∧ 0 < comOps C := by
   obtain ⟨p, rfl⟩ : ∃ p, n = p + 1 := ⟨n - 1, by omega⟩
-  rw [FormalRV.Lang.unrollAsc_succ]
+  rw [FormalRV.QParam.unrollAsc_succ]
   exact lower_seq_ops_right (lower_unrollAsc aenv hg p) (hlast p)
 
 /-! ════════════════════════════════════════════════════════════════════════════════════════════
@@ -218,14 +218,14 @@ theorem GA_ctrlRz (q t k : Nat) : GA (Circ.ctrl (.lit q) (Circ.Rz (.lit t) (.lit
   ⟨rfl, rfl, rfl, rfl⟩
 
 theorem GA_seq {a b : Circ} (ha : GA a) (hb : GA b) : GA (a ⨾ b) :=
-  ⟨by simp [FormalRV.Lang.isGround, ha.1, hb.1],
-   by simp [FormalRV.Lang.unitaryFrag, ha.2.1, hb.2.1],
+  ⟨by simp [FormalRV.QParam.isGround, ha.1, hb.1],
+   by simp [FormalRV.QParam.unitaryFrag, ha.2.1, hb.2.1],
    by simp [ctrlFree, ha.2.2.1, hb.2.2.1],
    by simp [Circ.comReady, ha.2.2.2, hb.2.2.2]⟩
 
 theorem GA_embed {o : Nat} {b : Circ} (hb : GA b) : GA (Circ.embed (.lit o) b) :=
-  ⟨by simp [FormalRV.Lang.isGround, hb.1, FormalRV.Lang.isLitE],
-   by simp [FormalRV.Lang.unitaryFrag, hb.2.1],
+  ⟨by simp [FormalRV.QParam.isGround, hb.1, FormalRV.QParam.isLitE],
+   by simp [FormalRV.QParam.unitaryFrag, hb.2.1],
    by simp [ctrlFree, hb.2.2.1],
    by simp [Circ.comReady, hb.2.2.2]⟩
 
@@ -238,38 +238,38 @@ theorem GA_ite {p : Prop} [Decidable p] {a b : Circ} (ha : GA a) (hb : GA b) :
   · rw [if_neg h]; exact hb
 
 /-- ★ Shor's gate-admissibility column as an instance of the ONE traversal — see
-    `Exercise/Core/Ledger.lean`. -/
-def GALedger : Exercise.Core.Ledger Unit :=
-  Exercise.Core.Ledger.ofProp GA GA_skip (fun ha hb => GA_seq ha hb)
+    `FormalRV/QParamSpec/Core/Ledger.lean`. -/
+def GALedger : FormalRV.QParamSpec.Core.Ledger Unit :=
+  FormalRV.QParamSpec.Core.Ledger.ofProp GA GA_skip (fun ha hb => GA_seq ha hb)
 
 theorem GA_unrollAsc {g : Nat → Circ} (hg : ∀ k, GA (g k)) (n : Nat) :
-    GA (FormalRV.Lang.unrollAsc g n) :=
+    GA (FormalRV.QParam.unrollAsc g n) :=
   GALedger.unrollAsc (fun _ => ()) (fun _ => ()) rfl (fun _ => rfl) n (fun k _ => hg k)
 
 /-- ⚠ Generalised over the cell family: `unrollHead` peels at the FRONT and re-indexes. -/
 theorem GA_unrollHead : ∀ (n : Nat) (g : Nat → Circ), (∀ k, GA (g k)) →
-    GA (FormalRV.Lang.unrollHead g n) := by
+    GA (FormalRV.QParam.unrollHead g n) := by
   intro n
   induction n with
   | zero => intro _ _; exact GA_skip
   | succ n ih =>
       intro g hg
-      rw [FormalRV.Lang.unrollHead_succ]
+      rw [FormalRV.QParam.unrollHead_succ]
       exact GA_seq (hg 0) (ih _ (fun k => hg (k + 1)))
 
 /-- ⚠ Generalised over the SEED: the descending shape has no seed-independent peel rule. -/
 theorem GA_downFrom : ∀ (n : Nat) (g : Nat → Circ) (seed : Circ), (∀ k, GA (g k)) → GA seed →
-    GA (FormalRV.Lang.downFrom g seed n) := by
+    GA (FormalRV.QParam.downFrom g seed n) := by
   intro n
   induction n with
   | zero => intro _ _ _ hs; exact hs
   | succ n ih =>
       intro g seed hg hs
-      rw [FormalRV.Lang.downFrom_succ]
+      rw [FormalRV.QParam.downFrom_succ]
       exact ih g _ hg (GA_seq hs (hg n))
 
 theorem GA_unrollDown (g : Nat → Circ) (n : Nat) (hg : ∀ k, GA (g k)) :
-    GA (FormalRV.Lang.unrollDown g n) := GA_downFrom n g Circ.skip hg GA_skip
+    GA (FormalRV.QParam.unrollDown g n) := GA_downFrom n g Circ.skip hg GA_skip
 
 /-- ★ **THE FRAGMENT LOWERS.**  `comReady && ctrlFree` is exactly `Norm.lean`'s totality
     hypothesis, so a `GA` term needs no separate lowering walk. -/
@@ -283,7 +283,7 @@ theorem GA_lowers {dim : Nat} (aenv : ArrEnv) {c : Circ} (h : GA c) (env : VarEn
 ⚠ `GadgetDef` carries `doc : String`, so a `genv.find nm = some ⟨…⟩` equation is prose-sensitive
 and a docstring edit breaks the build.  The `∃ d, find = some d ∧ d.params = … ∧ d.body = …` shape
 (`DJ.lean:930`) is the one to use, and this is it.  ★ Each `_defines` is `⟨_, rfl, rfl, rfl⟩`
-against `shorGenv = Exercise.GadgetLibrary.fullEnv`, so if a gadget body is edited, THIS FILE BREAKS —
+against `shorGenv = FormalRV.QParamSpec.GadgetLibrary.fullEnv`, so if a gadget body is edited, THIS FILE BREAKS —
 which is the point of transcribing them.
 
 ⚠ THE FUEL BUDGETS COMPOSE: leaves `4`, chains `6`, `adder 8`, `condAdd 11`, `cAddModN 17`,
@@ -303,9 +303,9 @@ theorem MAJ_elab_GA (aenv : ArrEnv) (env : VarEnv) (f : Nat) (args : List GExpr)
     GA (elabAt shorGenv aenv (f + 4) env (Circ.call "MAJ" args m)) := by
   obtain ⟨d, hfind, _, hbody⟩ := MAJ_defines
   show GA (elabAt shorGenv aenv (f + 3 + 1) env (Circ.call "MAJ" args m))
-  rw [FormalRV.Lang.elab_call_idM shorGenv aenv (f + 3) env hfind args hm, hbody,
+  rw [FormalRV.QParam.elab_call_idM shorGenv aenv (f + 3) env hfind args hm, hbody,
     show f + 3 = f+1+1+1 from rfl]
-  simp only [Circ.substE, FormalRV.Lang.elab_seq, FormalRV.Lang.elab_CX, FormalRV.Lang.elab_CCX]
+  simp only [Circ.substE, FormalRV.QParam.elab_seq, FormalRV.QParam.elab_CX, FormalRV.QParam.elab_CCX]
   exact GA_seq (GA_CX _ _) (GA_seq (GA_CX _ _) (GA_CCX _ _ _))
 
 theorem UMA_defines :
@@ -320,9 +320,9 @@ theorem UMA_elab_GA (aenv : ArrEnv) (env : VarEnv) (f : Nat) (args : List GExpr)
     GA (elabAt shorGenv aenv (f + 4) env (Circ.call "UMA" args m)) := by
   obtain ⟨d, hfind, _, hbody⟩ := UMA_defines
   show GA (elabAt shorGenv aenv (f + 3 + 1) env (Circ.call "UMA" args m))
-  rw [FormalRV.Lang.elab_call_idM shorGenv aenv (f + 3) env hfind args hm, hbody,
+  rw [FormalRV.QParam.elab_call_idM shorGenv aenv (f + 3) env hfind args hm, hbody,
     show f + 3 = f+1+1+1 from rfl]
-  simp only [Circ.substE, FormalRV.Lang.elab_seq, FormalRV.Lang.elab_CX, FormalRV.Lang.elab_CCX]
+  simp only [Circ.substE, FormalRV.QParam.elab_seq, FormalRV.QParam.elab_CX, FormalRV.QParam.elab_CCX]
   exact GA_seq (GA_CCX _ _ _) (GA_seq (GA_CX _ _) (GA_CX _ _))
 
 theorem MAJinv_defines :
@@ -337,9 +337,9 @@ theorem MAJinv_elab_GA (aenv : ArrEnv) (env : VarEnv) (f : Nat) (args : List GEx
     GA (elabAt shorGenv aenv (f + 4) env (Circ.call "MAJinv" args m)) := by
   obtain ⟨d, hfind, _, hbody⟩ := MAJinv_defines
   show GA (elabAt shorGenv aenv (f + 3 + 1) env (Circ.call "MAJinv" args m))
-  rw [FormalRV.Lang.elab_call_idM shorGenv aenv (f + 3) env hfind args hm, hbody,
+  rw [FormalRV.QParam.elab_call_idM shorGenv aenv (f + 3) env hfind args hm, hbody,
     show f + 3 = f+1+1+1 from rfl]
-  simp only [Circ.substE, FormalRV.Lang.elab_seq, FormalRV.Lang.elab_CX, FormalRV.Lang.elab_CCX]
+  simp only [Circ.substE, FormalRV.QParam.elab_seq, FormalRV.QParam.elab_CX, FormalRV.QParam.elab_CCX]
   exact GA_seq (GA_CCX _ _ _) (GA_seq (GA_CX _ _) (GA_CX _ _))
 
 theorem qubitSwap_defines :
@@ -354,13 +354,13 @@ theorem qubitSwap_elab_GA (aenv : ArrEnv) (env : VarEnv) (f : Nat) (args : List 
     GA (elabAt shorGenv aenv (f + 4) env (Circ.call "qubitSwap" args m)) := by
   obtain ⟨d, hfind, _, hbody⟩ := qubitSwap_defines
   show GA (elabAt shorGenv aenv (f + 3 + 1) env (Circ.call "qubitSwap" args m))
-  rw [FormalRV.Lang.elab_call_idM shorGenv aenv (f + 3) env hfind args hm, hbody,
+  rw [FormalRV.QParam.elab_call_idM shorGenv aenv (f + 3) env hfind args hm, hbody,
     show f + 3 = f+1+1+1 from rfl]
-  simp only [Circ.substE, FormalRV.Lang.elab_seq, FormalRV.Lang.elab_CX]
+  simp only [Circ.substE, FormalRV.QParam.elab_seq, FormalRV.QParam.elab_CX]
   exact GA_seq (GA_CX _ _) (GA_seq (GA_CX _ _) (GA_CX _ _))
 
-/-- ⚠ `swapW` is `Exercise.Oracles`'s, `qubitSwap` is `Gadgets`'s, and they are DIFFERENT ENTRIES
-    of `shorGenv` with the same body.  Both are reachable from `Exercise.Programs.shor`
+/-- ⚠ `swapW` is `FormalRV.QParamSpec.Oracles`'s, `qubitSwap` is `Gadgets`'s, and they are DIFFERENT ENTRIES
+    of `shorGenv` with the same body.  Both are reachable from `FormalRV.QParamSpec.Programs.shor`
     (`swapW` through `qftInv`'s bit reversal, `qubitSwap` through `revRegSwap`/`swapAccMult`), so
     both are in the ledger; the duplication is the environment's, not this file's. -/
 theorem swapW_defines :
@@ -375,9 +375,9 @@ theorem swapW_elab_GA (aenv : ArrEnv) (env : VarEnv) (f : Nat) (args : List GExp
     GA (elabAt shorGenv aenv (f + 4) env (Circ.call "swapW" args m)) := by
   obtain ⟨d, hfind, _, hbody⟩ := swapW_defines
   show GA (elabAt shorGenv aenv (f + 3 + 1) env (Circ.call "swapW" args m))
-  rw [FormalRV.Lang.elab_call_idM shorGenv aenv (f + 3) env hfind args hm, hbody,
+  rw [FormalRV.QParam.elab_call_idM shorGenv aenv (f + 3) env hfind args hm, hbody,
     show f + 3 = f+1+1+1 from rfl]
-  simp only [Circ.substE, FormalRV.Lang.elab_seq, FormalRV.Lang.elab_CX]
+  simp only [Circ.substE, FormalRV.QParam.elab_seq, FormalRV.QParam.elab_CX]
   exact GA_seq (GA_CX _ _) (GA_seq (GA_CX _ _) (GA_CX _ _))
 
 /-! ### §2.2 THE THREE RIPPLE CHAINS — one per loop constructor -/
@@ -396,9 +396,9 @@ theorem majChain_elab_GA (aenv : ArrEnv) (env : VarEnv) (f : Nat) (args : List G
     GA (elabAt shorGenv aenv (f + 6) env (Circ.call "majChain" args m)) := by
   obtain ⟨d, hfind, _, hbody⟩ := majChain_defines
   show GA (elabAt shorGenv aenv (f + 5 + 1) env (Circ.call "majChain" args m))
-  rw [FormalRV.Lang.elab_call_idM shorGenv aenv (f + 5) env hfind args hm, hbody,
+  rw [FormalRV.QParam.elab_call_idM shorGenv aenv (f + 5) env hfind args hm, hbody,
     show f + 5 = f+4+1 from rfl]
-  simp only [gc, Circ.substE, List.map_cons, List.map_nil, FormalRV.Lang.elab_forRangeH]
+  simp only [gc, Circ.substE, List.map_cons, List.map_nil, FormalRV.QParam.elab_forRangeH]
   exact GA_unrollHead _ _ (fun _ => MAJ_elab_GA aenv _ f _ _ (subst_idM_isId _))
 
 theorem majChainInv_defines :
@@ -415,9 +415,9 @@ theorem majChainInv_elab_GA (aenv : ArrEnv) (env : VarEnv) (f : Nat) (args : Lis
     GA (elabAt shorGenv aenv (f + 6) env (Circ.call "majChainInv" args m)) := by
   obtain ⟨d, hfind, _, hbody⟩ := majChainInv_defines
   show GA (elabAt shorGenv aenv (f + 5 + 1) env (Circ.call "majChainInv" args m))
-  rw [FormalRV.Lang.elab_call_idM shorGenv aenv (f + 5) env hfind args hm, hbody,
+  rw [FormalRV.QParam.elab_call_idM shorGenv aenv (f + 5) env hfind args hm, hbody,
     show f + 5 = f+4+1 from rfl]
-  simp only [gc, Circ.substE, List.map_cons, List.map_nil, FormalRV.Lang.elab_forRangeDown]
+  simp only [gc, Circ.substE, List.map_cons, List.map_nil, FormalRV.QParam.elab_forRangeDown]
   exact GA_unrollDown _ _ (fun _ => MAJinv_elab_GA aenv _ f _ _ (subst_idM_isId _))
 
 theorem umaChainRev_defines :
@@ -434,9 +434,9 @@ theorem umaChainRev_elab_GA (aenv : ArrEnv) (env : VarEnv) (f : Nat) (args : Lis
     GA (elabAt shorGenv aenv (f + 6) env (Circ.call "umaChainRev" args m)) := by
   obtain ⟨d, hfind, _, hbody⟩ := umaChainRev_defines
   show GA (elabAt shorGenv aenv (f + 5 + 1) env (Circ.call "umaChainRev" args m))
-  rw [FormalRV.Lang.elab_call_idM shorGenv aenv (f + 5) env hfind args hm, hbody,
+  rw [FormalRV.QParam.elab_call_idM shorGenv aenv (f + 5) env hfind args hm, hbody,
     show f + 5 = f+4+1 from rfl]
-  simp only [gc, Circ.substE, List.map_cons, List.map_nil, FormalRV.Lang.elab_forRangeDown]
+  simp only [gc, Circ.substE, List.map_cons, List.map_nil, FormalRV.QParam.elab_forRangeDown]
   exact GA_unrollDown _ _ (fun _ => UMA_elab_GA aenv _ f _ _ (subst_idM_isId _))
 
 theorem adder_defines :
@@ -450,9 +450,9 @@ theorem adder_elab_GA (aenv : ArrEnv) (env : VarEnv) (f : Nat) (args : List GExp
     GA (elabAt shorGenv aenv (f + 8) env (Circ.call "adder" args m)) := by
   obtain ⟨d, hfind, _, hbody⟩ := adder_defines
   show GA (elabAt shorGenv aenv (f + 7 + 1) env (Circ.call "adder" args m))
-  rw [FormalRV.Lang.elab_call_idM shorGenv aenv (f + 7) env hfind args hm, hbody,
+  rw [FormalRV.QParam.elab_call_idM shorGenv aenv (f + 7) env hfind args hm, hbody,
     show f + 7 = f+6+1 from rfl]
-  simp only [gc, Circ.substE, List.map_cons, List.map_nil, FormalRV.Lang.elab_seq]
+  simp only [gc, Circ.substE, List.map_cons, List.map_nil, FormalRV.QParam.elab_seq]
   exact GA_seq (majChain_elab_GA aenv env f _ _ (subst_idM_isId _))
     (umaChainRev_elab_GA aenv env f _ _ (subst_idM_isId _))
 
@@ -471,10 +471,10 @@ theorem prepConst_elab_GA (aenv : ArrEnv) (env : VarEnv) (f : Nat) (args : List 
     GA (elabAt shorGenv aenv (f + 4) env (Circ.call "prepConst" args m)) := by
   obtain ⟨d, hfind, _, hbody⟩ := prepConst_defines
   show GA (elabAt shorGenv aenv (f + 3 + 1) env (Circ.call "prepConst" args m))
-  rw [FormalRV.Lang.elab_call_idM shorGenv aenv (f + 3) env hfind args hm, hbody,
+  rw [FormalRV.QParam.elab_call_idM shorGenv aenv (f + 3) env hfind args hm, hbody,
     show f + 3 = f+1+1+1 from rfl]
-  simp only [Circ.substE, FormalRV.Lang.elab_forRange, FormalRV.Lang.elab_ite,
-    FormalRV.Lang.elab_X, FormalRV.Lang.elab_skip]
+  simp only [Circ.substE, FormalRV.QParam.elab_forRange, FormalRV.QParam.elab_ite,
+    FormalRV.QParam.elab_X, FormalRV.QParam.elab_skip]
   exact GA_unrollAsc (fun _ => GA_ite (GA_X _) GA_skip) _
 
 theorem prepMasked_defines :
@@ -490,10 +490,10 @@ theorem prepMasked_elab_GA (aenv : ArrEnv) (env : VarEnv) (f : Nat) (args : List
     GA (elabAt shorGenv aenv (f + 4) env (Circ.call "prepMasked" args m)) := by
   obtain ⟨d, hfind, _, hbody⟩ := prepMasked_defines
   show GA (elabAt shorGenv aenv (f + 3 + 1) env (Circ.call "prepMasked" args m))
-  rw [FormalRV.Lang.elab_call_idM shorGenv aenv (f + 3) env hfind args hm, hbody,
+  rw [FormalRV.QParam.elab_call_idM shorGenv aenv (f + 3) env hfind args hm, hbody,
     show f + 3 = f+1+1+1 from rfl]
-  simp only [Circ.substE, FormalRV.Lang.elab_forRange, FormalRV.Lang.elab_ite,
-    FormalRV.Lang.elab_CX, FormalRV.Lang.elab_skip]
+  simp only [Circ.substE, FormalRV.QParam.elab_forRange, FormalRV.QParam.elab_ite,
+    FormalRV.QParam.elab_CX, FormalRV.QParam.elab_skip]
   exact GA_unrollAsc (fun _ => GA_ite (GA_CX _ _) GA_skip) _
 
 /-! ### §2.4 THE ADD-CONSTANT FAMILY AND THE COMPARISONS -/
@@ -511,9 +511,9 @@ theorem condAdd_elab_GA (aenv : ArrEnv) (env : VarEnv) (f : Nat) (args : List GE
     GA (elabAt shorGenv aenv (f + 11) env (Circ.call "condAdd" args m)) := by
   obtain ⟨d, hfind, _, hbody⟩ := condAdd_defines
   show GA (elabAt shorGenv aenv (f + 10 + 1) env (Circ.call "condAdd" args m))
-  rw [FormalRV.Lang.elab_call_idM shorGenv aenv (f + 10) env hfind args hm, hbody,
+  rw [FormalRV.QParam.elab_call_idM shorGenv aenv (f + 10) env hfind args hm, hbody,
     show f + 10 = f+8+1+1 from rfl]
-  simp only [gc, Circ.substE, List.map_cons, List.map_nil, FormalRV.Lang.elab_seq]
+  simp only [gc, Circ.substE, List.map_cons, List.map_nil, FormalRV.QParam.elab_seq]
   exact GA_seq (prepMasked_elab_GA aenv env (f + 5) _ _ (subst_idM_isId _))
     (GA_seq (adder_elab_GA aenv env f _ _ (subst_idM_isId _))
       (prepMasked_elab_GA aenv env (f + 4) _ _ (subst_idM_isId _)))
@@ -529,7 +529,7 @@ theorem condSub_elab_GA (aenv : ArrEnv) (env : VarEnv) (f : Nat) (args : List GE
     GA (elabAt shorGenv aenv (f + 12) env (Circ.call "condSub" args m)) := by
   obtain ⟨d, hfind, _, hbody⟩ := condSub_defines
   show GA (elabAt shorGenv aenv (f + 11 + 1) env (Circ.call "condSub" args m))
-  rw [FormalRV.Lang.elab_call_idM shorGenv aenv (f + 11) env hfind args hm, hbody]
+  rw [FormalRV.QParam.elab_call_idM shorGenv aenv (f + 11) env hfind args hm, hbody]
   simp only [gc, Circ.substE, List.map_cons, List.map_nil]
   exact condAdd_elab_GA aenv env f _ _ (subst_idM_isId _)
 
@@ -548,10 +548,10 @@ theorem compareConst_elab_GA (aenv : ArrEnv) (env : VarEnv) (f : Nat) (args : Li
     GA (elabAt shorGenv aenv (f + 11) env (Circ.call "compareConst" args m)) := by
   obtain ⟨d, hfind, _, hbody⟩ := compareConst_defines
   show GA (elabAt shorGenv aenv (f + 10 + 1) env (Circ.call "compareConst" args m))
-  rw [FormalRV.Lang.elab_call_idM shorGenv aenv (f + 10) env hfind args hm, hbody,
+  rw [FormalRV.QParam.elab_call_idM shorGenv aenv (f + 10) env hfind args hm, hbody,
     show f + 10 = f+6+1+1+1+1 from rfl]
-  simp only [gc, Circ.substE, List.map_cons, List.map_nil, FormalRV.Lang.elab_seq,
-    FormalRV.Lang.elab_CX]
+  simp only [gc, Circ.substE, List.map_cons, List.map_nil, FormalRV.QParam.elab_seq,
+    FormalRV.QParam.elab_CX]
   exact GA_seq (prepConst_elab_GA aenv env (f + 5) _ _ (subst_idM_isId _))
     (GA_seq (majChain_elab_GA aenv env (f + 2) _ _ (subst_idM_isId _))
       (GA_seq (GA_CX _ _)
@@ -574,10 +574,10 @@ theorem ctrlCompare_elab_GA (aenv : ArrEnv) (env : VarEnv) (f : Nat) (args : Lis
     GA (elabAt shorGenv aenv (f + 11) env (Circ.call "ctrlCompare" args m)) := by
   obtain ⟨d, hfind, _, hbody⟩ := ctrlCompare_defines
   show GA (elabAt shorGenv aenv (f + 10 + 1) env (Circ.call "ctrlCompare" args m))
-  rw [FormalRV.Lang.elab_call_idM shorGenv aenv (f + 10) env hfind args hm, hbody,
+  rw [FormalRV.QParam.elab_call_idM shorGenv aenv (f + 10) env hfind args hm, hbody,
     show f + 10 = f+6+1+1+1+1 from rfl]
-  simp only [gc, Circ.substE, List.map_cons, List.map_nil, FormalRV.Lang.elab_seq,
-    FormalRV.Lang.elab_CX]
+  simp only [gc, Circ.substE, List.map_cons, List.map_nil, FormalRV.QParam.elab_seq,
+    FormalRV.QParam.elab_CX]
   exact GA_seq (prepMasked_elab_GA aenv env (f + 5) _ _ (subst_idM_isId _))
     (GA_seq (majChain_elab_GA aenv env (f + 2) _ _ (subst_idM_isId _))
       (GA_seq (GA_CX _ _)
@@ -607,10 +607,10 @@ theorem cAddModN_elab_GA (aenv : ArrEnv) (env : VarEnv) (f : Nat) (args : List G
     GA (elabAt shorGenv aenv (f + 17) env (Circ.call "cAddModN" args m)) := by
   obtain ⟨d, hfind, _, hbody⟩ := cAddModN_defines
   show GA (elabAt shorGenv aenv (f + 16 + 1) env (Circ.call "cAddModN" args m))
-  rw [FormalRV.Lang.elab_call_idM shorGenv aenv (f + 16) env hfind args hm, hbody,
+  rw [FormalRV.QParam.elab_call_idM shorGenv aenv (f + 16) env hfind args hm, hbody,
     show f + 16 = f+10+1+1+1+1+1+1 from rfl]
-  simp only [gc, Circ.substE, List.map_cons, List.map_nil, FormalRV.Lang.elab_ite,
-    FormalRV.Lang.elab_seq, FormalRV.Lang.elab_CX, FormalRV.Lang.elab_skip]
+  simp only [gc, Circ.substE, List.map_cons, List.map_nil, FormalRV.QParam.elab_ite,
+    FormalRV.QParam.elab_seq, FormalRV.QParam.elab_CX, FormalRV.QParam.elab_skip]
   refine GA_ite GA_skip ?_
   exact GA_seq (condAdd_elab_GA aenv env (f + 3) _ _ (subst_idM_isId _))
     (GA_seq (compareConst_elab_GA aenv env (f + 2) _ _ (subst_idM_isId _))
@@ -631,9 +631,9 @@ theorem swapAccMult_elab_GA (aenv : ArrEnv) (env : VarEnv) (f : Nat) (args : Lis
     GA (elabAt shorGenv aenv (f + 6) env (Circ.call "swapAccMult" args m)) := by
   obtain ⟨d, hfind, _, hbody⟩ := swapAccMult_defines
   show GA (elabAt shorGenv aenv (f + 5 + 1) env (Circ.call "swapAccMult" args m))
-  rw [FormalRV.Lang.elab_call_idM shorGenv aenv (f + 5) env hfind args hm, hbody,
+  rw [FormalRV.QParam.elab_call_idM shorGenv aenv (f + 5) env hfind args hm, hbody,
     show f + 5 = f+4+1 from rfl]
-  simp only [gc, Circ.substE, List.map_cons, List.map_nil, FormalRV.Lang.elab_forRange]
+  simp only [gc, Circ.substE, List.map_cons, List.map_nil, FormalRV.QParam.elab_forRange]
   exact GA_unrollAsc (fun _ => qubitSwap_elab_GA aenv _ f _ _ (subst_idM_isId _)) _
 
 theorem revRegSwap_defines :
@@ -649,9 +649,9 @@ theorem revRegSwap_elab_GA (aenv : ArrEnv) (env : VarEnv) (f : Nat) (args : List
     GA (elabAt shorGenv aenv (f + 6) env (Circ.call "revRegSwap" args m)) := by
   obtain ⟨d, hfind, _, hbody⟩ := revRegSwap_defines
   show GA (elabAt shorGenv aenv (f + 5 + 1) env (Circ.call "revRegSwap" args m))
-  rw [FormalRV.Lang.elab_call_idM shorGenv aenv (f + 5) env hfind args hm, hbody,
+  rw [FormalRV.QParam.elab_call_idM shorGenv aenv (f + 5) env hfind args hm, hbody,
     show f + 5 = f+4+1 from rfl]
-  simp only [gc, Circ.substE, List.map_cons, List.map_nil, FormalRV.Lang.elab_forRange]
+  simp only [gc, Circ.substE, List.map_cons, List.map_nil, FormalRV.QParam.elab_forRange]
   exact GA_unrollAsc (fun _ => qubitSwap_elab_GA aenv _ f _ _ (subst_idM_isId _)) _
 
 theorem encodeAdapter_defines :
@@ -665,7 +665,7 @@ theorem encodeAdapter_elab_GA (aenv : ArrEnv) (env : VarEnv) (f : Nat) (args : L
     GA (elabAt shorGenv aenv (f + 7) env (Circ.call "encodeAdapter" args m)) := by
   obtain ⟨d, hfind, _, hbody⟩ := encodeAdapter_defines
   show GA (elabAt shorGenv aenv (f + 6 + 1) env (Circ.call "encodeAdapter" args m))
-  rw [FormalRV.Lang.elab_call_idM shorGenv aenv (f + 6) env hfind args hm, hbody]
+  rw [FormalRV.QParam.elab_call_idM shorGenv aenv (f + 6) env hfind args hm, hbody]
   simp only [gc, Circ.substE, List.map_cons, List.map_nil]
   exact revRegSwap_elab_GA aenv env f _ _ (subst_idM_isId _)
 
@@ -687,9 +687,9 @@ theorem modMulConst_elab_GA (aenv : ArrEnv) (env : VarEnv) (f : Nat) (args : Lis
     GA (elabAt shorGenv aenv (f + 19) env (Circ.call "modMulConst" args m)) := by
   obtain ⟨d, hfind, _, hbody⟩ := modMulConst_defines
   show GA (elabAt shorGenv aenv (f + 18 + 1) env (Circ.call "modMulConst" args m))
-  rw [FormalRV.Lang.elab_call_idM shorGenv aenv (f + 18) env hfind args hm, hbody,
+  rw [FormalRV.QParam.elab_call_idM shorGenv aenv (f + 18) env hfind args hm, hbody,
     show f + 18 = f+17+1 from rfl]
-  simp only [gc, Circ.substE, List.map_cons, List.map_nil, FormalRV.Lang.elab_forRange]
+  simp only [gc, Circ.substE, List.map_cons, List.map_nil, FormalRV.QParam.elab_forRange]
   exact GA_unrollAsc (fun _ => cAddModN_elab_GA aenv _ f _ _ (subst_idM_isId _)) _
 
 theorem modMulInPlace_defines :
@@ -706,9 +706,9 @@ theorem modMulInPlace_elab_GA (aenv : ArrEnv) (env : VarEnv) (f : Nat) (args : L
     GA (elabAt shorGenv aenv (f + 22) env (Circ.call "modMulInPlace" args m)) := by
   obtain ⟨d, hfind, _, hbody⟩ := modMulInPlace_defines
   show GA (elabAt shorGenv aenv (f + 21 + 1) env (Circ.call "modMulInPlace" args m))
-  rw [FormalRV.Lang.elab_call_idM shorGenv aenv (f + 21) env hfind args hm, hbody,
+  rw [FormalRV.QParam.elab_call_idM shorGenv aenv (f + 21) env hfind args hm, hbody,
     show f + 21 = f+19+1+1 from rfl]
-  simp only [gc, Circ.substE, List.map_cons, List.map_nil, FormalRV.Lang.elab_seq]
+  simp only [gc, Circ.substE, List.map_cons, List.map_nil, FormalRV.QParam.elab_seq]
   exact GA_seq (modMulConst_elab_GA aenv env (f + 1) _ _ (subst_idM_isId _))
     (GA_seq (swapAccMult_elab_GA aenv env (f + 13) _ _ (subst_idM_isId _))
       (modMulConst_elab_GA aenv env f _ _ (subst_idM_isId _)))
@@ -736,18 +736,18 @@ theorem modMulMCP_elab_GA (aenv : ArrEnv) (env : VarEnv) (f : Nat) (args : List 
     GA (elabAt shorGenv aenv (f + 26) env (Circ.call "modMulMCP" args m)) := by
   obtain ⟨d, hfind, _, hbody⟩ := modMulMCP_defines
   show GA (elabAt shorGenv aenv (f + 25 + 1) env (Circ.call "modMulMCP" args m))
-  rw [FormalRV.Lang.elab_call_idM shorGenv aenv (f + 25) env hfind args hm, hbody,
+  rw [FormalRV.QParam.elab_call_idM shorGenv aenv (f + 25) env hfind args hm, hbody,
     show f + 25 = f+22+1+1+1 from rfl]
-  simp only [gc, Circ.substE, List.map_cons, List.map_nil, FormalRV.Lang.elab_seq,
-    FormalRV.Lang.elab_embed]
+  simp only [gc, Circ.substE, List.map_cons, List.map_nil, FormalRV.QParam.elab_seq,
+    FormalRV.QParam.elab_embed]
   exact GA_seq (encodeAdapter_elab_GA aenv env (f + 17) _ _ (subst_idM_isId _))
     (GA_seq (GA_embed (modMulInPlace_elab_GA aenv env f _ _ (subst_idM_isId _)))
       (encodeAdapter_elab_GA aenv env (f + 16) _ _ (subst_idM_isId _)))
 
 /-! ### §2.8 THE THREE STAGES THAT WERE `prim`s IN THE FROZEN PROGRAM
 
-⚠ `Exercise.Programs.shor` REPLACES `npar_H`, `QFTinv` and `measure_phase` by their DEFINITIONS
-(`Exercise/Emit.lean:99-101`), which is what puts it on the canonical path at all: `Circ.toBaseCom`
+⚠ `FormalRV.QParamSpec.Programs.shor` REPLACES `npar_H`, `QFTinv` and `measure_phase` by their DEFINITIONS
+(`FormalRV/QParamSpec/Emit.lean:99-101`), which is what puts it on the canonical path at all: `Circ.toBaseCom`
 refuses every `prim` (`Norm.lean`'s `lower_prim_never`).  These three theorems are the price and
 the payoff. -/
 
@@ -762,14 +762,14 @@ theorem nparH_defines :
     the trip count PINNED to `nE`'s value. -/
 theorem nparH_elab_shape (aenv : ArrEnv) (eenv : VarEnv) (f : Nat) (nE baseE : GExpr) :
     elabAt shorGenv aenv (f + 3) eenv (Circ.call "nparH" [nE, baseE] MapExpr.idM)
-      = FormalRV.Lang.unrollAsc
+      = FormalRV.QParam.unrollAsc
           (fun k => Circ.H (.lit (baseE.eval eenv aenv + k))) (nE.eval eenv aenv) := by
   obtain ⟨d, hfind, hparams, hbody⟩ := nparH_defines
   show elabAt shorGenv aenv (f + 2 + 1) eenv (Circ.call "nparH" [nE, baseE] MapExpr.idM) = _
-  rw [FormalRV.Lang.elab_call_idM shorGenv aenv (f + 2) eenv hfind [nE, baseE] rfl, hparams, hbody,
+  rw [FormalRV.QParam.elab_call_idM shorGenv aenv (f + 2) eenv hfind [nE, baseE] rfl, hparams, hbody,
     show f + 2 = f+1+1 from rfl]
-  simp [v, n0, Circ.substE, GExpr.subst, FormalRV.Lang.elab_forRange,
-    FormalRV.Lang.elab_H, GExpr.eval]
+  simp [v, n0, Circ.substE, GExpr.subst, FormalRV.QParam.elab_forRange,
+    FormalRV.QParam.elab_H, GExpr.eval]
 
 theorem nparH_elab_GA (aenv : ArrEnv) (eenv : VarEnv) (f : Nat) (nE baseE : GExpr) :
     GA (elabAt shorGenv aenv (f + 3) eenv (Circ.call "nparH" [nE, baseE] MapExpr.idM)) := by
@@ -814,11 +814,11 @@ theorem qftInv_elab_GA (aenv : ArrEnv) (env : VarEnv) (f : Nat) (args : List GEx
     GA (elabAt shorGenv aenv (f + 7) env (Circ.call "qftInv" args m)) := by
   obtain ⟨d, hfind, _, hbody⟩ := qftInv_defines
   show GA (elabAt shorGenv aenv (f + 6 + 1) env (Circ.call "qftInv" args m))
-  rw [FormalRV.Lang.elab_call_idM shorGenv aenv (f + 6) env hfind args hm, hbody,
+  rw [FormalRV.QParam.elab_call_idM shorGenv aenv (f + 6) env hfind args hm, hbody,
     show f + 6 = f+1+1+1+1+1+1 from rfl]
   simp only [gc, Circ.cphase, Circ.substE, List.map_cons, List.map_nil,
-    FormalRV.Lang.elab_seq, FormalRV.Lang.elab_forRange, FormalRV.Lang.elab_ctrl,
-    FormalRV.Lang.elab_Rz, FormalRV.Lang.elab_H]
+    FormalRV.QParam.elab_seq, FormalRV.QParam.elab_forRange, FormalRV.QParam.elab_ctrl,
+    FormalRV.QParam.elab_Rz, FormalRV.QParam.elab_H]
   refine GA_seq (GA_unrollAsc (fun _ => GA_seq (GA_unrollAsc (fun _ => GA_ctrlRz _ _ _) _)
     (GA_H _)) _) ?_
   exact GA_unrollAsc (fun _ => swapW_elab_GA aenv _ f _ _ (subst_idM_isId _)) _
@@ -826,7 +826,7 @@ theorem qftInv_elab_GA (aenv : ArrEnv) (env : VarEnv) (f : Nat) (args : List GEx
 /-- ⚠ **THE RECORD BASE IS A PARAMETER, `cb`, AND THE SLOT IS `cb + i` — NOT `rec + i`.**
     `measurePhase` is a SHARED library gadget: the same entry is inlined into programs of different
     widths, so it cannot know any one program's device layout, and its own slot namespace is
-    0-based.  `Exercise.Programs.shor` supplies `cb := rec + m` at the call site (`Shor.prog`:
+    0-based.  `FormalRV.QParamSpec.Programs.shor` supplies `cb := rec + m` at the call site (`Shor.prog`:
     `measurePhase(m, 0, rec, rec+m)`), which is where the program's records sit — immediately above
     its `rec + m` qubits.  ⚠ `rec` SURVIVES as the third parameter: it is the gadget's own
     `q: rec + n` width declaration, not a record index. -/
@@ -846,11 +846,11 @@ theorem measurePhase_elab_isGround (aenv : ArrEnv) (env : VarEnv) (f : Nat) (arg
     isGround (elabAt shorGenv aenv (f + 6) env (Circ.call "measurePhase" args m)) = true := by
   obtain ⟨d, hfind, _, hbody⟩ := measurePhase_defines
   show isGround (elabAt shorGenv aenv (f + 5 + 1) env (Circ.call "measurePhase" args m)) = true
-  rw [FormalRV.Lang.elab_call_idM shorGenv aenv (f + 5) env hfind args hm, hbody,
+  rw [FormalRV.QParam.elab_call_idM shorGenv aenv (f + 5) env hfind args hm, hbody,
     show f + 5 = f+1+1+1+1+1 from rfl]
-  simp only [Circ.mzInto, Circ.substE, FormalRV.Lang.elab_forRange, FormalRV.Lang.elab_seq,
-    FormalRV.Lang.elab_measure, FormalRV.Lang.elab_cif, FormalRV.Lang.elab_X]
-  refine FormalRV.Lang.isGround_unrollAsc (fun _ => ?_) _
+  simp only [Circ.mzInto, Circ.substE, FormalRV.QParam.elab_forRange, FormalRV.QParam.elab_seq,
+    FormalRV.QParam.elab_measure, FormalRV.QParam.elab_cif, FormalRV.QParam.elab_X]
+  refine FormalRV.QParam.isGround_unrollAsc (fun _ => ?_) _
   rfl
 
 /-- …and the second: the record band LOWERS.  One `Norm.lean` introduction rule per constructor —
@@ -869,10 +869,10 @@ theorem measurePhase_elab_lowers {dim : Nat} (aenv : ArrEnv) (eenv lenv : VarEnv
   obtain ⟨d, hfind, _, hbody⟩ := measurePhase_defines
   show ((elabAt shorGenv aenv (f + 5 + 1) eenv
     (Circ.call "measurePhase" args m)).toBaseCom aenv dim lenv off).isSome = true
-  rw [FormalRV.Lang.elab_call_idM shorGenv aenv (f + 5) eenv hfind args hm, hbody,
+  rw [FormalRV.QParam.elab_call_idM shorGenv aenv (f + 5) eenv hfind args hm, hbody,
     show f + 5 = f+1+1+1+1+1 from rfl]
-  simp only [Circ.mzInto, Circ.substE, FormalRV.Lang.elab_forRange, FormalRV.Lang.elab_seq,
-    FormalRV.Lang.elab_measure, FormalRV.Lang.elab_cif, FormalRV.Lang.elab_X]
+  simp only [Circ.mzInto, Circ.substE, FormalRV.QParam.elab_forRange, FormalRV.QParam.elab_seq,
+    FormalRV.QParam.elab_measure, FormalRV.QParam.elab_cif, FormalRV.QParam.elab_X]
   refine lower_unrollAsc aenv (fun _ => ?_) _
   exact lower_seq aenv (lower_measure aenv _ _ lenv off)
     (lower_cif aenv (lower_X aenv _ lenv off))
@@ -887,7 +887,7 @@ theorem eval_var_cons_ne {s t : String} (h : (t == s) = false) (k : Nat) (env : 
 
 theorem isGround_ctrl_embed {q o : Nat} {B : Circ} (h : isGround B = true) :
     isGround (Circ.ctrl (.lit q) (Circ.embed (.lit o) B)) = true := by
-  simp [FormalRV.Lang.isGround, FormalRV.Lang.isLitE, h]
+  simp [FormalRV.QParam.isGround, FormalRV.QParam.isLitE, h]
 
 /-- **★★★★★ THE WHOLE VANILLA-SHOR PROGRAM ELABORATES GROUND — ∀ `m`, `bits`, `N`, `a`, `ainv`,
     `rec`, ∀ `env`, ∀ `aenv`, ∀ fuel ≥ 31.**
@@ -898,15 +898,15 @@ theorem isGround_ctrl_embed {q o : Nat} {B : Circ} (h : isGround B = true) :
     of the closure are handled at abstract trip counts and the three compile-time `ite`s by
     `GA_ite`, so it is a ∀-width statement and not a measurement at one size. -/
 theorem shorProg_elab_isGround (aenv : ArrEnv) (env : VarEnv) (f : Nat) :
-    isGround (elabAt shorGenv aenv (f + 31) env Exercise.Programs.shor) = true := by
+    isGround (elabAt shorGenv aenv (f + 31) env FormalRV.QParamSpec.Programs.shor) = true := by
   rw [shorModexp_is_the_body, show f + 31 = f+26+1+1+1+1+1 from rfl]
-  simp only [shorModexpBody, FormalRV.Lang.elab_seq, FormalRV.Lang.elab_forRange,
-    FormalRV.Lang.elab_ctrl, FormalRV.Lang.elab_embed]
-  simp only [FormalRV.Lang.isGround, Bool.and_eq_true]
+  simp only [shorModexpBody, FormalRV.QParam.elab_seq, FormalRV.QParam.elab_forRange,
+    FormalRV.QParam.elab_ctrl, FormalRV.QParam.elab_embed]
+  simp only [FormalRV.QParam.isGround, Bool.and_eq_true]
   refine ⟨(nparH_elab_GA aenv env (f + 27) _ _).1, ?_,
           (qftInv_elab_GA aenv env (f + 21) _ _ rfl).1,
           measurePhase_elab_isGround aenv env (f + 22) _ _ rfl⟩
-  refine FormalRV.Lang.isGround_unrollAsc (fun _ => ?_) _
+  refine FormalRV.QParam.isGround_unrollAsc (fun _ => ?_) _
   exact isGround_ctrl_embed (modMulMCP_elab_GA aenv _ f _ _ rfl).1
 
 /-- ★ **DISCHARGED — `ShorSlots.ShorElabIsGround`.**  `shorFuel = 64 = 33 + 31`, so this is a
@@ -937,7 +937,7 @@ lowers at `k < m` and NOT beyond, which is why §0.2's bounded rule exists. -/
     This is the ∀-parametric version: the guards come from `modMulMCP_elab_GA`, and the freshness
     side condition from the loop bound alone. -/
 theorem shorModexpLoop_lowers {dim : Nat} (env : VarEnv) (f : Nat) :
-    ((FormalRV.Lang.unrollAsc
+    ((FormalRV.QParam.unrollAsc
         (fun k => elabAt shorGenv shorAenv (f + 28)
           (("j", (GExpr.lit 0).eval env shorAenv + k) :: env) shorModexpBody)
         ((GExpr.var "m").eval env shorAenv - (GExpr.lit 0).eval env shorAenv)).toBaseCom
@@ -946,7 +946,7 @@ theorem shorModexpLoop_lowers {dim : Nat} (env : VarEnv) (f : Nat) :
   show ((elabAt shorGenv shorAenv (f + 26 + 1 + 1)
       (("j", (GExpr.lit 0).eval env shorAenv + k) :: env) shorModexpBody).toBaseCom
     shorAenv dim env 0).isSome = true
-  simp only [shorModexpBody, FormalRV.Lang.elab_ctrl, FormalRV.Lang.elab_embed]
+  simp only [shorModexpBody, FormalRV.QParam.elab_ctrl, FormalRV.QParam.elab_embed]
   refine ctrl_embed_lowers shorAenv env 0 _ _ _
     (modMulMCP_elab_GA shorAenv _ f _ _ rfl).1
     (modMulMCP_elab_GA shorAenv _ f _ _ rfl).2.1
@@ -970,10 +970,10 @@ theorem shorModexpLoop_lowers {dim : Nat} (env : VarEnv) (f : Nat) :
 theorem shorProg_elab_lower_ops {dim : Nat} (env : VarEnv) (f : Nat)
     (hm : 0 < (GExpr.var "m").eval env shorAenv) :
     ∃ C : BaseCom dim,
-      (elabAt shorGenv shorAenv (f + 31) env Exercise.Programs.shor).toBaseCom
+      (elabAt shorGenv shorAenv (f + 31) env FormalRV.QParamSpec.Programs.shor).toBaseCom
         shorAenv dim env 0 = some C ∧ 0 < comOps C := by
   rw [shorModexp_is_the_body, show f + 31 = f+26+1+1+1+1+1 from rfl]
-  simp only [FormalRV.Lang.elab_seq, FormalRV.Lang.elab_forRange]
+  simp only [FormalRV.QParam.elab_seq, FormalRV.QParam.elab_forRange]
   refine lower_seq_ops_left
     (nparH_elab_lower_ops shorAenv env env (f + 27) _ _ 0 hm) (lower_seq shorAenv ?_ ?_)
   · exact shorModexpLoop_lowers env f
@@ -1007,7 +1007,7 @@ which over-counts wherever a caller's own `seq` nesting already covers a callee'
 rather than papered over: the bound is SOUND and it is not tight.
 
 ★ What the control below does establish, and it is the thing that matters: fuel is LOAD-BEARING.
-`FormalRV.Lang.elab_fuel_zero` makes under-elaboration SILENT — at fuel `0` elaboration is the
+`FormalRV.QParam.elab_fuel_zero` makes under-elaboration SILENT — at fuel `0` elaboration is the
 identity and hands back an un-inlined `call`, which `Circ.toBaseCom` then refuses with no
 diagnostic.  At `28`, at a real Shor instance, the program is NOT ground; so `shorFuel = 64` is
 doing work and is not decoration. -/
@@ -1021,12 +1021,12 @@ def fuelProbeEnv : VarEnv :=
 /-- ⚠ **NEGATIVE CONTROL, AND IT IS ATTRIBUTABLE.**  At `28` the elaborate is NOT ground — a
     closed `Bool` computation, so `rfl`. -/
 theorem shorProg_elab_is_not_ground_at_28 :
-    isGround (elabAt shorGenv [] 28 fuelProbeEnv Exercise.Programs.shor) = false := rfl
+    isGround (elabAt shorGenv [] 28 fuelProbeEnv FormalRV.QParamSpec.Programs.shor) = false := rfl
 
 /-- …and `29` is where it turns, at the same point.  The pair is what makes `28` a FLOOR
     observation rather than an isolated failure. -/
 theorem shorProg_elab_is_ground_at_29 :
-    isGround (elabAt shorGenv [] 29 fuelProbeEnv Exercise.Programs.shor) = true := rfl
+    isGround (elabAt shorGenv [] 29 fuelProbeEnv FormalRV.QParamSpec.Programs.shor) = true := rfl
 
 /-! ════════════════════════════════════════════════════════════════════════════════════════════
 ## §4. THE SLOT PIN -/
@@ -1041,7 +1041,7 @@ theorem hLow_discharged :
 theorem hLoops_discharged :
     ∀ (dim : Nat) (env : VarEnv), shor_W dim env →
       loopsRun shorAenv env
-        (elabAt shorGenv shorAenv (shorFuel env) env Exercise.Programs.shor) = true :=
+        (elabAt shorGenv shorAenv (shorFuel env) env FormalRV.QParamSpec.Programs.shor) = true :=
   shor_loopsLive_holds
 
 /-- **★★★★★★ `shorSpec` WITH SLOTS 1, 2 AND 8 SUPPLIED AND SLOT 3 REDUCED TO THE RAIL BRIDGE.**
@@ -1060,55 +1060,55 @@ noncomputable def shorSpec_structuralSlotsFilled
 theorem shorSpec_structuralSlotsFilled_carries_the_circuit
     (hBridge : ShorRailBridge) (hA : shor_A_holds) (hR : shor_R_holds)
     (hRd : shor_R_depth_holds) (hN : shor_N_moves_holds) :
-    (shorSpec_structuralSlotsFilled hBridge hA hR hRd hN).prog = Exercise.Programs.shor := rfl
+    (shorSpec_structuralSlotsFilled hBridge hA hR hRd hN).prog = FormalRV.QParamSpec.Programs.shor := rfl
 
 #print axioms shorProg_elab_isGround
 #print axioms shorProg_elab_lower_ops
 #print axioms shor_lowers_holds
 #print axioms shor_loopsLive_holds
 
-#verify_clean Exercise.Spec.ShorStructure.subst_idM
-#verify_clean Exercise.Spec.ShorStructure.lower_unrollAsc_lt
-#verify_clean Exercise.Spec.ShorStructure.lower_unrollAsc_ops
-#verify_clean Exercise.Spec.ShorStructure.GA_lowers
-#verify_clean Exercise.Spec.ShorStructure.MAJ_elab_GA
-#verify_clean Exercise.Spec.ShorStructure.UMA_elab_GA
-#verify_clean Exercise.Spec.ShorStructure.MAJinv_elab_GA
-#verify_clean Exercise.Spec.ShorStructure.qubitSwap_elab_GA
-#verify_clean Exercise.Spec.ShorStructure.swapW_elab_GA
-#verify_clean Exercise.Spec.ShorStructure.majChain_elab_GA
-#verify_clean Exercise.Spec.ShorStructure.majChainInv_elab_GA
-#verify_clean Exercise.Spec.ShorStructure.umaChainRev_elab_GA
-#verify_clean Exercise.Spec.ShorStructure.adder_elab_GA
-#verify_clean Exercise.Spec.ShorStructure.prepConst_elab_GA
-#verify_clean Exercise.Spec.ShorStructure.prepMasked_elab_GA
-#verify_clean Exercise.Spec.ShorStructure.condAdd_elab_GA
-#verify_clean Exercise.Spec.ShorStructure.condSub_elab_GA
-#verify_clean Exercise.Spec.ShorStructure.compareConst_elab_GA
-#verify_clean Exercise.Spec.ShorStructure.ctrlCompare_elab_GA
-#verify_clean Exercise.Spec.ShorStructure.cAddModN_elab_GA
-#verify_clean Exercise.Spec.ShorStructure.swapAccMult_elab_GA
-#verify_clean Exercise.Spec.ShorStructure.revRegSwap_elab_GA
-#verify_clean Exercise.Spec.ShorStructure.encodeAdapter_elab_GA
-#verify_clean Exercise.Spec.ShorStructure.modMulConst_elab_GA
-#verify_clean Exercise.Spec.ShorStructure.modMulInPlace_elab_GA
-#verify_clean Exercise.Spec.ShorStructure.modMulMCP_elab_GA
-#verify_clean Exercise.Spec.ShorStructure.nparH_elab_shape
-#verify_clean Exercise.Spec.ShorStructure.nparH_elab_lower_ops
-#verify_clean Exercise.Spec.ShorStructure.qftInv_elab_GA
-#verify_clean Exercise.Spec.ShorStructure.measurePhase_elab_isGround
-#verify_clean Exercise.Spec.ShorStructure.measurePhase_elab_lowers
-#verify_clean Exercise.Spec.ShorStructure.shorModexpLoop_lowers
-#verify_clean Exercise.Spec.ShorStructure.shorProg_elab_isGround
-#verify_clean Exercise.Spec.ShorStructure.shorElabIsGround_holds
-#verify_clean Exercise.Spec.ShorStructure.shor_loopsLive_holds
-#verify_clean Exercise.Spec.ShorStructure.shorProg_elab_lower_ops
-#verify_clean Exercise.Spec.ShorStructure.shor_lowers_holds
-#verify_clean Exercise.Spec.ShorStructure.shorProg_elab_is_not_ground_at_28
-#verify_clean Exercise.Spec.ShorStructure.shorProg_elab_is_ground_at_29
-#verify_clean Exercise.Spec.ShorStructure.hLow_discharged
-#verify_clean Exercise.Spec.ShorStructure.hLoops_discharged
-#verify_clean Exercise.Spec.ShorStructure.shorSpec_structuralSlotsFilled
-#verify_clean Exercise.Spec.ShorStructure.shorSpec_structuralSlotsFilled_carries_the_circuit
+#verify_clean FormalRV.QParamSpec.ShorStructure.subst_idM
+#verify_clean FormalRV.QParamSpec.ShorStructure.lower_unrollAsc_lt
+#verify_clean FormalRV.QParamSpec.ShorStructure.lower_unrollAsc_ops
+#verify_clean FormalRV.QParamSpec.ShorStructure.GA_lowers
+#verify_clean FormalRV.QParamSpec.ShorStructure.MAJ_elab_GA
+#verify_clean FormalRV.QParamSpec.ShorStructure.UMA_elab_GA
+#verify_clean FormalRV.QParamSpec.ShorStructure.MAJinv_elab_GA
+#verify_clean FormalRV.QParamSpec.ShorStructure.qubitSwap_elab_GA
+#verify_clean FormalRV.QParamSpec.ShorStructure.swapW_elab_GA
+#verify_clean FormalRV.QParamSpec.ShorStructure.majChain_elab_GA
+#verify_clean FormalRV.QParamSpec.ShorStructure.majChainInv_elab_GA
+#verify_clean FormalRV.QParamSpec.ShorStructure.umaChainRev_elab_GA
+#verify_clean FormalRV.QParamSpec.ShorStructure.adder_elab_GA
+#verify_clean FormalRV.QParamSpec.ShorStructure.prepConst_elab_GA
+#verify_clean FormalRV.QParamSpec.ShorStructure.prepMasked_elab_GA
+#verify_clean FormalRV.QParamSpec.ShorStructure.condAdd_elab_GA
+#verify_clean FormalRV.QParamSpec.ShorStructure.condSub_elab_GA
+#verify_clean FormalRV.QParamSpec.ShorStructure.compareConst_elab_GA
+#verify_clean FormalRV.QParamSpec.ShorStructure.ctrlCompare_elab_GA
+#verify_clean FormalRV.QParamSpec.ShorStructure.cAddModN_elab_GA
+#verify_clean FormalRV.QParamSpec.ShorStructure.swapAccMult_elab_GA
+#verify_clean FormalRV.QParamSpec.ShorStructure.revRegSwap_elab_GA
+#verify_clean FormalRV.QParamSpec.ShorStructure.encodeAdapter_elab_GA
+#verify_clean FormalRV.QParamSpec.ShorStructure.modMulConst_elab_GA
+#verify_clean FormalRV.QParamSpec.ShorStructure.modMulInPlace_elab_GA
+#verify_clean FormalRV.QParamSpec.ShorStructure.modMulMCP_elab_GA
+#verify_clean FormalRV.QParamSpec.ShorStructure.nparH_elab_shape
+#verify_clean FormalRV.QParamSpec.ShorStructure.nparH_elab_lower_ops
+#verify_clean FormalRV.QParamSpec.ShorStructure.qftInv_elab_GA
+#verify_clean FormalRV.QParamSpec.ShorStructure.measurePhase_elab_isGround
+#verify_clean FormalRV.QParamSpec.ShorStructure.measurePhase_elab_lowers
+#verify_clean FormalRV.QParamSpec.ShorStructure.shorModexpLoop_lowers
+#verify_clean FormalRV.QParamSpec.ShorStructure.shorProg_elab_isGround
+#verify_clean FormalRV.QParamSpec.ShorStructure.shorElabIsGround_holds
+#verify_clean FormalRV.QParamSpec.ShorStructure.shor_loopsLive_holds
+#verify_clean FormalRV.QParamSpec.ShorStructure.shorProg_elab_lower_ops
+#verify_clean FormalRV.QParamSpec.ShorStructure.shor_lowers_holds
+#verify_clean FormalRV.QParamSpec.ShorStructure.shorProg_elab_is_not_ground_at_28
+#verify_clean FormalRV.QParamSpec.ShorStructure.shorProg_elab_is_ground_at_29
+#verify_clean FormalRV.QParamSpec.ShorStructure.hLow_discharged
+#verify_clean FormalRV.QParamSpec.ShorStructure.hLoops_discharged
+#verify_clean FormalRV.QParamSpec.ShorStructure.shorSpec_structuralSlotsFilled
+#verify_clean FormalRV.QParamSpec.ShorStructure.shorSpec_structuralSlotsFilled_carries_the_circuit
 
-end Exercise.Spec.ShorStructure
+end FormalRV.QParamSpec.ShorStructure

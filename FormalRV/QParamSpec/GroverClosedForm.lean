@@ -1,7 +1,7 @@
 /-
-  Exercise.Spec.GroverClosedForm — **`grover_S` LEVEL 3: AMPLITUDES → CLOSED FORM.**
+  FormalRV.QParamSpec.GroverClosedForm — **`grover_S` LEVEL 3: AMPLITUDES → CLOSED FORM.**
   ══════════════════════════════════════════════════════════════════════════════════════════
-  ★ LANDED 2026-08-15.  Built with `lake build Exercise.Spec.GroverClosedForm`, EXIT=0.
+  ★ LANDED 2026-08-15.  Built with `lake build FormalRV.QParamSpec.GroverClosedForm`, EXIT=0.
 
   ## WHERE THIS SITS
 
@@ -59,9 +59,9 @@
   No `sorry`, no `decide`, no `native_decide`, no `#guard` — every control is a theorem.
 -/
 import Mathlib
-import Exercise.Spec.Grover
+import FormalRV.QParamSpec.Grover
 
-namespace Exercise.Spec.Grover.L3
+namespace FormalRV.QParamSpec.Grover.L3
 
 open Real
 
@@ -479,15 +479,15 @@ theorem groverAmp_three_one_snd_ne_zero : (groverAmp 3 1).2 ≠ 0 := by
   show (1:ℝ)/(2*Real.sqrt 8) ≠ 0
   positivity
 
-end Exercise.Spec.Grover.L3
+end FormalRV.QParamSpec.Grover.L3
 
 /-! ## §9.  THE VERIFIER GATE -/
 
-#verify_clean Exercise.Spec.Grover.L3.groverProb_eq_sq
-#verify_clean Exercise.Spec.Grover.L3.groverProb_eq_sq_of
-#verify_clean Exercise.Spec.Grover.L3.groverProb_eq_sq_of_ne_zero
-#verify_clean Exercise.Spec.Grover.L3.groverAmp_closed
-#verify_clean Exercise.Spec.Grover.L3.groverAmp_closed_of
-#verify_clean Exercise.Spec.Grover.L3.groverAmp_normalised
-#verify_clean Exercise.Spec.Grover.L3.twoTheta_satisfiable
-#verify_clean Exercise.Spec.Grover.L3.groverAmp_three_one_snd_ne_zero
+#verify_clean FormalRV.QParamSpec.Grover.L3.groverProb_eq_sq
+#verify_clean FormalRV.QParamSpec.Grover.L3.groverProb_eq_sq_of
+#verify_clean FormalRV.QParamSpec.Grover.L3.groverProb_eq_sq_of_ne_zero
+#verify_clean FormalRV.QParamSpec.Grover.L3.groverAmp_closed
+#verify_clean FormalRV.QParamSpec.Grover.L3.groverAmp_closed_of
+#verify_clean FormalRV.QParamSpec.Grover.L3.groverAmp_normalised
+#verify_clean FormalRV.QParamSpec.Grover.L3.twoTheta_satisfiable
+#verify_clean FormalRV.QParamSpec.Grover.L3.groverAmp_three_one_snd_ne_zero

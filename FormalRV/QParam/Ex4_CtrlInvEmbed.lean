@@ -1,10 +1,10 @@
 /-
-  FormalRV.Lang.Ex4_CtrlInvEmbed — **EXERCISE 4: `ctrl`, `inv`, `embed`.**
+  FormalRV.QParam.Ex4_CtrlInvEmbed — **EXERCISE 4: `ctrl`, `inv`, `embed`.**
 
   Three constructors, three recorded defects. This module VERIFIES or REFUTES each one, with the
   Layer-1 / Layer-2 split kept strict:
 
-    * LAYER 1 (elaboration) is `FormalRV.Lang.Elab.elabAt` — `Circ → Circ`, nothing quantum.
+    * LAYER 1 (elaboration) is `FormalRV.QParam.Elab.elabAt` — `Circ → Circ`, nothing quantum.
       Every rule below that mentions `elabAt` is an equation between `Circ`s.
     * LAYER 2 (state action) is NOT re-invented here. Where a target-level fact is needed this
       module uses a semantics the repo ALREADY ships — `Circ.toGate` / `Circ.toGate?` (the `Gate`
@@ -37,7 +37,7 @@
   | c2 | the `.embed` slot convention splits three rails | **CONFIRMED, all three proved** — §C.3 |
   | c3 | which convention is CORRECT? | **shift BOTH; `runAt` is the wrong one** — §C.4-§C.6 |
 -/
-import FormalRV.Lang.Elab
+import FormalRV.QParam.Elab
 import FormalRV.Shor.Program.GateLangLower
 import FormalRV.Verifier.ProofGate
 
@@ -46,10 +46,10 @@ import FormalRV.Verifier.ProofGate
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-namespace FormalRV.Lang.Ex4
+namespace FormalRV.QParam.Ex4
 
 open FormalRV.Shor.Program.GateLang
-open FormalRV.Lang
+open FormalRV.QParam
 open FormalRV.Framework
 
 /-! # §A. `ctrl`
@@ -561,7 +561,7 @@ only; predates H/Rz/measure").  It defined `RevCancels`, its five closure/leaf r
 
 It is REPLACED, on the canonical path, by
 
-    FormalRV.Lang.ExF.inv_then_forward_is_identity   (Lang/ExF_CallInvPrim.lean:358)
+    FormalRV.QParam.ExF.inv_then_forward_is_identity   (Lang/ExF_CallInvPrim.lean:358)
 
 which proves the same statement through `elabAt ⨟ Circ.toBaseCom ⨟ c_eval` at a `dim`-indexed
 `BaseCom`, i.e. on a rail that does NOT erase `H`/`Rz`/`measure`/`cif` — the erasure that made
@@ -964,69 +964,69 @@ theorem both_shift_keeps_classicalOK (d n : Nat) :
     Circ.classicalOK (flatAt d (.measure (.lit n) (.lit n))) = true := by
   simp [flatAt, shiftLit, Circ.classicalOK]
 
-end FormalRV.Lang.Ex4
+end FormalRV.QParam.Ex4
 
 /-! ## Verifier gate -/
 
-#verify_clean FormalRV.Lang.Ex4.elab_ctrl_X
-#verify_clean FormalRV.Lang.Ex4.elab_ctrl_X_ne_CX
-#verify_clean FormalRV.Lang.Ex4.toGate_ctrl_drops_control
-#verify_clean FormalRV.Lang.Ex4.toGate_ctrl_control_is_irrelevant
-#verify_clean FormalRV.Lang.Ex4.toGate_ctrl_X_is_a_bare_X
-#verify_clean FormalRV.Lang.Ex4.toGate_disagrees_with_toGate?_on_ctrl
-#verify_clean FormalRV.Lang.Ex4.toGate?_ctrl_X_is_CNOT
-#verify_clean FormalRV.Lang.Ex4.toGate?_ctrl_X_eq_CX
-#verify_clean FormalRV.Lang.Ex4.toGate?_ctrl_CX_is_Toffoli
-#verify_clean FormalRV.Lang.Ex4.toGate?_ctrl_CCX_refuses
-#verify_clean FormalRV.Lang.Ex4.toGate_ctrl_CCX_silently_uncontrols
-#verify_clean FormalRV.Lang.Ex4.toGate?_ctrl_seq_distributes
-#verify_clean FormalRV.Lang.Ex4.toGate?_ctrl_Rz_refuses
-#verify_clean FormalRV.Lang.Ex4.toGate?_ctrl_H_refuses
-#verify_clean FormalRV.Lang.Ex4.toBaseCom_ctrl_arm
-#verify_clean FormalRV.Lang.Ex4.toBaseCom_ctrl_ctrl_Rz_lowers
-#verify_clean FormalRV.Lang.Ex4.toBaseCom_ctrl_embed_Rz_lowers
-#verify_clean FormalRV.Lang.Ex4.toBaseCom_ctrl_seq_Rz_lowers
-#verify_clean FormalRV.Lang.Ex4.toBaseCom_ctrl_X_lowers
-#verify_clean FormalRV.Lang.Ex4.toBaseCom_ctrl_on_own_wire_is_refused
-#verify_clean FormalRV.Lang.Ex4.toGate?_ctrl_on_own_wire
-#verify_clean FormalRV.Lang.Ex4.ctrl_on_own_wire_is_not_injective
-#verify_clean FormalRV.Lang.Ex4.every_guard_accepts_ctrl_on_own_wire
-#verify_clean FormalRV.Lang.Ex4.cost_accepts_ctrl_on_own_wire
-#verify_clean FormalRV.Lang.Ex4.ctrlDisjoint_rejects_own_wire
-#verify_clean FormalRV.Lang.Ex4.ctrlDisjoint_accepts_disjoint
-#verify_clean FormalRV.Lang.Ex4.ctrlSeq_unrollAsc
-#verify_clean FormalRV.Lang.Ex4.elab_ctrl_forRange
-#verify_clean FormalRV.Lang.Ex4.elab_forRange_ctrl
-#verify_clean FormalRV.Lang.Ex4.ctrl_distributes_over_forRange
-#verify_clean FormalRV.Lang.Ex4.ctrl_distrib_hypotheses_are_satisfiable
-#verify_clean FormalRV.Lang.Ex4.ctrl_does_not_distribute_when_it_reads_the_binder
-#verify_clean FormalRV.Lang.Ex4.dropped_gadget_call_never_resolves
-#verify_clean FormalRV.Lang.Ex4.dropped_gadget_call_is_never_ground
-#verify_clean FormalRV.Lang.Ex4.envWit_hypotheses_hold
-#verify_clean FormalRV.Lang.Ex4.envWit_is_emptied_by_the_filter
-#verify_clean FormalRV.Lang.Ex4.gWit_depth
-#verify_clean FormalRV.Lang.Ex4.gWit_hasCall
-#verify_clean FormalRV.Lang.Ex4.gWit_elab_one
-#verify_clean FormalRV.Lang.Ex4.gWit_elab_two
-#verify_clean FormalRV.Lang.Ex4.gWit_fuel_cliff
-#verify_clean FormalRV.Lang.Ex4.gWit_unbound_binder_reads_wire_zero
-#verify_clean FormalRV.Lang.Ex4.reverse_involutive_on_ground
-#verify_clean FormalRV.Lang.Ex4.elab_embed_nested
-#verify_clean FormalRV.Lang.Ex4.elab_embed_sum
-#verify_clean FormalRV.Lang.Ex4.embed_offsets_do_not_fuse
-#verify_clean FormalRV.Lang.Ex4.embed_fusion_hypothesis_is_satisfiable
-#verify_clean FormalRV.Lang.Ex4.runAt_embed_cif_slot_is_unshifted
-#verify_clean FormalRV.Lang.Ex4.toBaseCom_embed_cif_slot_is_shifted
-#verify_clean FormalRV.Lang.Ex4.wires_embed_cif_slot_is_shifted
-#verify_clean FormalRV.Lang.Ex4.the_two_rails_name_different_slots
-#verify_clean FormalRV.Lang.Ex4.runAt_embedded_copies_collide_on_one_slot
-#verify_clean FormalRV.Lang.Ex4.shiftLit_eval
-#verify_clean FormalRV.Lang.Ex4.isLitE_shiftLit
-#verify_clean FormalRV.Lang.Ex4.shiftLit_assoc
-#verify_clean FormalRV.Lang.Ex4.flatAt_prim_is_unshifted
-#verify_clean FormalRV.Lang.Ex4.flatAt_comp
-#verify_clean FormalRV.Lang.Ex4.isFlat_flatAt
-#verify_clean FormalRV.Lang.Ex4.isGround_flatAt
-#verify_clean FormalRV.Lang.Ex4.classicalOK_flatAt
-#verify_clean FormalRV.Lang.Ex4.wire_only_shift_breaks_classicalOK
-#verify_clean FormalRV.Lang.Ex4.both_shift_keeps_classicalOK
+#verify_clean FormalRV.QParam.Ex4.elab_ctrl_X
+#verify_clean FormalRV.QParam.Ex4.elab_ctrl_X_ne_CX
+#verify_clean FormalRV.QParam.Ex4.toGate_ctrl_drops_control
+#verify_clean FormalRV.QParam.Ex4.toGate_ctrl_control_is_irrelevant
+#verify_clean FormalRV.QParam.Ex4.toGate_ctrl_X_is_a_bare_X
+#verify_clean FormalRV.QParam.Ex4.toGate_disagrees_with_toGate?_on_ctrl
+#verify_clean FormalRV.QParam.Ex4.toGate?_ctrl_X_is_CNOT
+#verify_clean FormalRV.QParam.Ex4.toGate?_ctrl_X_eq_CX
+#verify_clean FormalRV.QParam.Ex4.toGate?_ctrl_CX_is_Toffoli
+#verify_clean FormalRV.QParam.Ex4.toGate?_ctrl_CCX_refuses
+#verify_clean FormalRV.QParam.Ex4.toGate_ctrl_CCX_silently_uncontrols
+#verify_clean FormalRV.QParam.Ex4.toGate?_ctrl_seq_distributes
+#verify_clean FormalRV.QParam.Ex4.toGate?_ctrl_Rz_refuses
+#verify_clean FormalRV.QParam.Ex4.toGate?_ctrl_H_refuses
+#verify_clean FormalRV.QParam.Ex4.toBaseCom_ctrl_arm
+#verify_clean FormalRV.QParam.Ex4.toBaseCom_ctrl_ctrl_Rz_lowers
+#verify_clean FormalRV.QParam.Ex4.toBaseCom_ctrl_embed_Rz_lowers
+#verify_clean FormalRV.QParam.Ex4.toBaseCom_ctrl_seq_Rz_lowers
+#verify_clean FormalRV.QParam.Ex4.toBaseCom_ctrl_X_lowers
+#verify_clean FormalRV.QParam.Ex4.toBaseCom_ctrl_on_own_wire_is_refused
+#verify_clean FormalRV.QParam.Ex4.toGate?_ctrl_on_own_wire
+#verify_clean FormalRV.QParam.Ex4.ctrl_on_own_wire_is_not_injective
+#verify_clean FormalRV.QParam.Ex4.every_guard_accepts_ctrl_on_own_wire
+#verify_clean FormalRV.QParam.Ex4.cost_accepts_ctrl_on_own_wire
+#verify_clean FormalRV.QParam.Ex4.ctrlDisjoint_rejects_own_wire
+#verify_clean FormalRV.QParam.Ex4.ctrlDisjoint_accepts_disjoint
+#verify_clean FormalRV.QParam.Ex4.ctrlSeq_unrollAsc
+#verify_clean FormalRV.QParam.Ex4.elab_ctrl_forRange
+#verify_clean FormalRV.QParam.Ex4.elab_forRange_ctrl
+#verify_clean FormalRV.QParam.Ex4.ctrl_distributes_over_forRange
+#verify_clean FormalRV.QParam.Ex4.ctrl_distrib_hypotheses_are_satisfiable
+#verify_clean FormalRV.QParam.Ex4.ctrl_does_not_distribute_when_it_reads_the_binder
+#verify_clean FormalRV.QParam.Ex4.dropped_gadget_call_never_resolves
+#verify_clean FormalRV.QParam.Ex4.dropped_gadget_call_is_never_ground
+#verify_clean FormalRV.QParam.Ex4.envWit_hypotheses_hold
+#verify_clean FormalRV.QParam.Ex4.envWit_is_emptied_by_the_filter
+#verify_clean FormalRV.QParam.Ex4.gWit_depth
+#verify_clean FormalRV.QParam.Ex4.gWit_hasCall
+#verify_clean FormalRV.QParam.Ex4.gWit_elab_one
+#verify_clean FormalRV.QParam.Ex4.gWit_elab_two
+#verify_clean FormalRV.QParam.Ex4.gWit_fuel_cliff
+#verify_clean FormalRV.QParam.Ex4.gWit_unbound_binder_reads_wire_zero
+#verify_clean FormalRV.QParam.Ex4.reverse_involutive_on_ground
+#verify_clean FormalRV.QParam.Ex4.elab_embed_nested
+#verify_clean FormalRV.QParam.Ex4.elab_embed_sum
+#verify_clean FormalRV.QParam.Ex4.embed_offsets_do_not_fuse
+#verify_clean FormalRV.QParam.Ex4.embed_fusion_hypothesis_is_satisfiable
+#verify_clean FormalRV.QParam.Ex4.runAt_embed_cif_slot_is_unshifted
+#verify_clean FormalRV.QParam.Ex4.toBaseCom_embed_cif_slot_is_shifted
+#verify_clean FormalRV.QParam.Ex4.wires_embed_cif_slot_is_shifted
+#verify_clean FormalRV.QParam.Ex4.the_two_rails_name_different_slots
+#verify_clean FormalRV.QParam.Ex4.runAt_embedded_copies_collide_on_one_slot
+#verify_clean FormalRV.QParam.Ex4.shiftLit_eval
+#verify_clean FormalRV.QParam.Ex4.isLitE_shiftLit
+#verify_clean FormalRV.QParam.Ex4.shiftLit_assoc
+#verify_clean FormalRV.QParam.Ex4.flatAt_prim_is_unshifted
+#verify_clean FormalRV.QParam.Ex4.flatAt_comp
+#verify_clean FormalRV.QParam.Ex4.isFlat_flatAt
+#verify_clean FormalRV.QParam.Ex4.isGround_flatAt
+#verify_clean FormalRV.QParam.Ex4.classicalOK_flatAt
+#verify_clean FormalRV.QParam.Ex4.wire_only_shift_breaks_classicalOK
+#verify_clean FormalRV.QParam.Ex4.both_shift_keeps_classicalOK

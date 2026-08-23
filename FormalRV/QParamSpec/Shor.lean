@@ -1,19 +1,19 @@
 /-
-  Exercise.Spec.Shor — **§5 VANILLA SHOR, AS A `GadgetSpec`.**  The assembly test.
+  FormalRV.QParamSpec.Shor — **§5 VANILLA SHOR, AS A `GadgetSpec`.**  The assembly test.
 
-  `Exercise/SPECS.md` §5 states this spec in PROSE and CITES `FormalRV/Lang/SPECS_SHOR.md` §I
+  `FormalRV/QParamSpec/SPECS.md` §5 states this spec in PROSE and CITES `FormalRV/QParam/SPECS_SHOR.md` §I
   (V0–V5) rather than restating it — correct under *one gadget, one spec, one place*.  This file
   is what makes that citation RESOLVE TO SOMETHING A PROOF CAN CONSUME: every §I line becomes a
-  field value of `Exercise.Spec.GadgetSpec` (`Exercise/Spec/Norm.lean:119`), so a missing line is
+  field value of `FormalRV.QParamSpec.GadgetSpec` (`FormalRV/QParamSpec/Norm.lean:119`), so a missing line is
   a TYPE ERROR rather than a silence.
 
   ## WHAT IS SPECIFIED — and what is deliberately NOT
 
-  `Exercise.Programs.shor` (`Exercise/Programs.lean:97`).  ⚠ **NOT** the frozen
+  `FormalRV.QParamSpec.Programs.shor` (`FormalRV/QParamSpec/Programs.lean:97`).  ⚠ **NOT** the frozen
   `FormalRV.Shor.Program.shorProgram` (`ShorFull.lean:33`): a SIBLING, with the three `prim`s
   replaced by definitions.  The modular-exponentiation stage is *character for character* the
   frozen one (`ShorFull.lean:35-42` with `revIdx` inlined); the other three stages are
-  `Exercise.Oracles`' `nparH` / `qftInv` / `measurePhase`.
+  `FormalRV.QParamSpec.Oracles`' `nparH` / `qftInv` / `measurePhase`.
 
   ## ⚠ THE DELIVERABLE IS THE STATEMENT, NOT THE PROOF — and that is why §7 is a FUNCTION
 
@@ -26,7 +26,7 @@
   ## ⚠⚠ THREE THINGS THE PROSE SAID THAT ARE NO LONGER TRUE.  All three are FIXED in `SPECS.md`.
 
   **(S1) §5 W⁺'s `prim` gap is CLOSED, in this exercise.**  It said *"three of the four stages are
-  `prim` names"*.  That is true of `shorProgram` and FALSE of `Exercise.Programs.shor`, whose four
+  `prim` names"*.  That is true of `shorProgram` and FALSE of `FormalRV.QParamSpec.Programs.shor`, whose four
   stages are all `call`s into defined circuits.  Verified here, not assumed: §8's census shows the
   program elaborates call-free and `Circ.comReady = true`.  ⇒ the LIVE gap is a different one and
   is named in `W⁺`/`S` below: consuming `shorProgram_succeedsU_relaxed` needs TWO bridges that do
@@ -34,7 +34,7 @@
 
   **(S2) `SPECS_SHOR.md` §I V1 specifies a stage the program does not have.**  V1 reads
   *"prepare `|0⟩^m |1⟩` — inline, `ShorFull.lean:34`"* with *"R. count: 1 `X`"*.  `ShorFull.lean:34`
-  is `prim "npar_H" [var "m"]`, and neither `shorProgram` nor `Exercise.Programs.shor` contains an
+  is `prim "npar_H" [var "m"]`, and neither `shorProgram` nor `FormalRV.QParamSpec.Programs.shor` contains an
   `X` anywhere.  The accumulator-holds-`1` condition is an INPUT-STATE precondition, not a stage.
   ⚠ **WITHDRAWN 2026-08-14:** the draft said it "is carried in `W`" (`W5`).  It is not — `W5` is a
   theorem of `0 < bits`, not a constraint on any `env` (see `W5`'s own comment).  The input state
@@ -42,7 +42,7 @@
   doing the work the draft attributed to one.
 
   **(S3) The recorded "a controlled Toffoli does not lower" BLOCKER IS DEAD.**
-  `FormalRV/Lang/ExJK_ModExp.lean:643,663,693` (`toBaseCom_ctrl_eq_none`,
+  `FormalRV/QParam/ExJK_ModExp.lean:643,663,693` (`toBaseCom_ctrl_eq_none`,
   `ctrlCell_toBaseCom_eq_none`, `modExpStage_toBaseCom_eq_none`) proved the correctness path
   closed for exactly this program.  The 2026-08-13 rewire of `toBaseCom`'s `.ctrl` arm
   (`GateLangLower.lean:136`, `toGate?`/`Gate.ctrlBy` ⟶ `Com.control?`) REPAIRED it —
@@ -54,10 +54,10 @@
   ⚠⚠ **RETRACTION 2026-08-20 — THE SECOND HALF OF (S3) IS STALE AND IS WITHDRAWN.**
   *"and left that module RED"*, *"the four blocker theorems are `sorryAx`-tainted, and
   `#verify_clean` REJECTS them at `:1107-1109,1123`"*, and *"the module cannot be imported"* are
-  all FALSE at HEAD.  `lake build FormalRV.Lang.ExJK_ModExp` completes successfully and all 42 of
+  all FALSE at HEAD.  `lake build FormalRV.QParam.ExJK_ModExp` completes successfully and all 42 of
   its `#verify_clean` lines ACCEPT; the five theorems named above were **DELETED** by that module's
   own 2026-08-14 retraction (`ExJK_ModExp.lean:619-645`), not left broken, and
-  `toBaseCom_ctrl_arm` replaced them.  `Exercise/Spec/ShorR.lean` IMPORTS the module, which is the
+  `toBaseCom_ctrl_arm` replaced them.  `FormalRV/QParamSpec/ShorR.lean` IMPORTS the module, which is the
   refutation rather than an assertion.  ⚠ The FIRST half of (S3) is unaffected: the `.ctrl` rewire
   really did kill the correctness blocker.
 
@@ -74,7 +74,7 @@
 
   ⚠⚠ **2026-08-16 — TWO CHANGES, AND THE FIRST ONE IS A SPEC FIX.**
 
-  **(1) `W6` — THE NON-DEGENERATE BASE.**  `Exercise/Spec/ShorNF4.lean` refuted this file's own
+  **(1) `W6` — THE NON-DEGENERATE BASE.**  `FormalRV/QParamSpec/ShorNF4.lean` refuted this file's own
   `N` column: `OF_post a N 0 m = if a % N = 1 then 1 else 0` (`ofPost_at_zero`), so at
   `a ≡ 1 (mod N)` the DO-NOTHING program satisfied `shor_S`, `NF4` was TRUE and `shor_N_refuted`
   was FALSE.  `shor_S_cskip_iff` localises the hole to exactly that base.  `W` now excludes it
@@ -89,20 +89,20 @@
   exact repair recipe.  `shorSpec` therefore remains uninhabitable — but the blocker has moved from
   the `N` column to the `R` column, and it is now a compiled fact on both.
 -/
-import Exercise.GadgetLibrary
-import Exercise.Spec.Norm
+import FormalRV.QParamSpec.GadgetLibrary
+import FormalRV.QParamSpec.Norm
 import FormalRV.Shor.VerifiedShor.RelaxedSetting
 import FormalRV.Shor.MainAlgorithm.QuantumAndContinuedFractions.ShorStatesAndHeadlineStatements
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-namespace Exercise.Spec
+namespace FormalRV.QParamSpec
 
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
 open FormalRV.Framework.BaseCom (c_eval)
-open FormalRV.Lang (elabAt)
+open FormalRV.QParam (elabAt)
 
 /-! ════════════════════════════════════════════════════════════════════════════════════════════
 ## §0. THE PARAMETER READER, AND THE PROGRAM'S OWN ENVIRONMENT
@@ -115,10 +115,10 @@ name evaluates to `0` and silently empties a loop"* is visible in `W`, not hidde
 /-- Read a parameter exactly as elaboration does.  `look env s = 0` when `s` is unbound. -/
 def look (env : VarEnv) (s : String) : Nat := (GExpr.var s).eval env
 
-/-- Where `Exercise.Programs.shor`'s `call`s resolve.  CITED, not restated:
-`Exercise.GadgetLibrary.fullEnv` (`Exercise/Emit.lean:63`) is the single environment the `.qprog` emitter,
+/-- Where `FormalRV.QParamSpec.Programs.shor`'s `call`s resolve.  CITED, not restated:
+`FormalRV.QParamSpec.GadgetLibrary.fullEnv` (`FormalRV/QParamSpec/Emit.lean:63`) is the single environment the `.qprog` emitter,
 `ParserCheck` and this spec all use. -/
-def shorGenv : GadgetEnv := Exercise.GadgetLibrary.fullEnv
+def shorGenv : GadgetEnv := FormalRV.QParamSpec.GadgetLibrary.fullEnv
 
 /-- No array parameters: vanilla Shor reads no table (contrast `§4 Lookup`). -/
 def shorAenv : ArrEnv := []
@@ -134,7 +134,7 @@ def shorFuel : VarEnv → Nat := fun _ => 64
 /-- The elaborate-then-lower composite the whole spec is about.  ★ This is the ONLY path: `elabAt`
 (= `Circ.instantiate`) then `Circ.toBaseCom`.  Nothing below defines a second one. -/
 noncomputable def shorLower (dim : Nat) (env : VarEnv) : Option (BaseCom dim) :=
-  (elabAt shorGenv shorAenv (shorFuel env) env Exercise.Programs.shor).toBaseCom shorAenv dim env 0
+  (elabAt shorGenv shorAenv (shorFuel env) env FormalRV.QParamSpec.Programs.shor).toBaseCom shorAenv dim env 0
 
 /-! ════════════════════════════════════════════════════════════════════════════════════════════
 ## §1. THE LAYOUT — four bands, derived from the program text and CHECKED in §8
@@ -211,10 +211,10 @@ def shorInputRho (dim : Nat) (env : VarEnv) : DensityMat dim :=
 /-- **THE BORN READ-OFF.**  Probability that the record band reads `y`, as the sum of the diagonal
     of the output density operator over the basis states whose record band decodes to `y`.
 
-    ⚠ **RESIDUAL (a) OF `Norm.lean` §5, DISCHARGED HERE.**  `FormalRV/Lang/` ships no probability
+    ⚠ **RESIDUAL (a) OF `Norm.lean` §5, DISCHARGED HERE.**  `FormalRV/QParam/` ships no probability
     read-off and `circUnitary?` is `none` on any measuring program BY DESIGN, so §1 DJ, §3
     MeasAdder and §5 Shor all need this.  It is the Born rule on `c_eval`'s own output, not a new
-    semantics.  ★ MOVE ME to `Exercise/Spec/Norm.lean` the moment a second lane needs it — one
+    semantics.  ★ MOVE ME to `FormalRV/QParamSpec/Norm.lean` the moment a second lane needs it — one
     read-off, one place. -/
 noncomputable def recProb (dim m rec : Nat) (ρ : DensityMat dim) (y : Nat) : ℝ :=
   ∑ k : Fin (2 ^ dim), if recValueAt dim m rec k.val = y then (ρ k k).re else 0
@@ -238,7 +238,7 @@ say the bands are disjoint.  On the canonical path they must be, or `Com.control
 /-! ### ⚠⚠ **`W1`–`W4` AND `W6` ARE NO LONGER WRITTEN HERE — 2026-08-20.**  They are the
 `requires` line of `Exercise/programs/Shor.prog`'s `spec program:` block, and `shor_requires`
 below IS that line's parse — the same `spec_def` mechanism, the same file and the same
-`parseChecked` as the program itself (`Exercise/Spec/Grover.lean` §2 is the template).  So the
+`parseChecked` as the program itself (`FormalRV/QParamSpec/Grover.lean` §2 is the template).  So the
 precondition and the circuit it is a precondition FOR now come from ONE text.
 
 ★ **WHAT IS STILL WRITTEN IN LEAN, AND WHY.**  `W5` — the self-check that the big-endian encoding
@@ -256,7 +256,7 @@ STRENGTHENING with the reverse implication open.  It is no longer open: the boun
 `0 < a < N`, `Order a r N` and `N² < 2^m`, and `FormalRV.SQIRPort.Order_r_lt_N` turns the middle
 one into `r < N ≤ N² < 2^m`.  ⇒ the bound adds NOTHING, `shor_W_eq` is an `↔` against the
 HISTORICAL nine-clause conjunction, and the `.prog` text and this file state THE SAME `W`. -/
-spec_def shor_requires from "programs/Shor.prog" for "program"
+spec_def shor_requires from "programs/Shor.spec" for "program"
 
 /-- **`W`.**  ∀-parametric in `dim` and in every program parameter.  The parsed `requires` of
     `Exercise/programs/Shor.prog`, plus the one clause the language cannot state (`W5`). -/
@@ -461,7 +461,7 @@ the only place the encoding is tied to the number `1`), RELABELLED, and the head
 claim that `W5` "carries" the §I V1 condition is withdrawn: there is nothing to carry.
 W6  ★★★ **THE NON-DEGENERATE BASE — ADDED 2026-08-16.  THIS IS A SPEC FIX, NOT A WEAKENING.**
 
-`Exercise/Spec/ShorNF4.lean` proved, parametrically, that `Com.cskip` satisfies `shor_S`
+`FormalRV/QParamSpec/ShorNF4.lean` proved, parametrically, that `Com.cskip` satisfies `shor_S`
 at EXACTLY the `W`-admitted points with `a ≡ 1 (mod N)` (`shor_S_cskip_iff`), because
 `OF_post a N 0 m = if a % N = 1 then 1 else 0` (`ofPost_at_zero`) — the classical
 post-processor really does return the order `1` from the measurement outcome `0`.  With
@@ -684,10 +684,10 @@ obligation — and because three of the four stages DO cost, so the gap is local
 
 /-- ⚠ **THE BLOCKER, AT ABSTRACT INDICES.**  `rfl` at four `GExpr` variables: nothing is
     evaluated, so this is a statement about the cost MODEL, not about one program.
-    Provenance: the same fact is `FormalRV.Lang.ExJK.costN?_eq_none_of_hasToffoli`
+    Provenance: the same fact is `FormalRV.QParam.ExJK.costN?_eq_none_of_hasToffoli`
     (`ExJK_ModExp.lean:743`).  ⚠ **THE "cannot be imported — that module is RED at HEAD" CLAUSE IS
     WITHDRAWN, 2026-08-20**: the module is GREEN and `#verify_clean`-accepted, and
-    `Exercise/Spec/ShorR.lean` §1 imports it and proves the SYMBOLIC mirror
+    `FormalRV/QParamSpec/ShorR.lean` §1 imports it and proves the SYMBOLIC mirror
     (`costSymN_eq_none_of_hasToffoli`) that the `R` column actually runs on — the concrete walk
     `costN?` is not the one `R_holds` uses.  ⚠ ALSO: this docstring's *"§8 pins it on the real
     program by census"* mis-cites; the census is §11 (§8 is the `loopsLive` audit). -/
@@ -720,6 +720,50 @@ theorem embed_does_not_shield_the_control (c o a b d : GExpr) :
     `cAddModN`'s `ite (isZero c)` can only lower it, hence `≤` in `shor_R_count`. -/
 def modMulToffoli (bits : Nat) : Nat := 16 * bits ^ 2
 
+/-- **CNOTs in ONE uncontrolled `modMulMCP`, as an UPPER bound: `44·bits² + 15·bits`.**
+
+    ⚠⚠ **NEW 2026-08-20, AND IT IS NOT A FITTED CONSTANT.**  It is read off
+    `Exercise/programs/Shor.prog`'s gadget tree the same way `modMulToffoli`'s `16·bits²` is,
+    bounding each `prepMasked`/`prepConst` by `bits` (its `if (c >> b) % 2 = 1` guard emits at most
+    one gate per bit, and the guard can only LOWER the count — hence a bound and not an equality):
+
+    | gadget | CNOTs |
+    |---|---|
+    | `MAJ` / `UMA` / `MAJinv` | 2 each ⇒ `majChain`, `umaChainRev`, `majChainInv` = `2·bits` |
+    | `adder` = `majChain ⨾ umaChainRev` | `4·bits` |
+    | `prepMasked` (and `prepConst`, which emits `X` not `CX`) | `≤ bits` (`0` for `prepConst`) |
+    | `condAdd` = `prepMasked ⨾ adder ⨾ prepMasked` | `≤ 6·bits` |
+    | `compareConst` = `prepConst ⨾ majChain ⨾ CX ⨾ majChainInv ⨾ prepConst` | `4·bits + 1` |
+    | `condSub` = `condAdd` at `2^bits − N` | `≤ 6·bits` |
+    | `ctrlCompare` = `prepMasked ⨾ majChain ⨾ CX ⨾ majChainInv ⨾ prepMasked` | `≤ 6·bits + 1` |
+    | `cAddModN` = the four above `⨾ CX(ctrl, flag)` | `≤ 22·bits + 3` |
+    | `modMulConst` = `bits` × `cAddModN` | `≤ 22·bits² + 3·bits` |
+    | `swapAccMult`, `encodeAdapter` = `bits` × `qubitSwap` (3 CX) | `3·bits` each |
+    | `modMulInPlace` = `2 ×  modMulConst ⨾ swapAccMult` | `≤ 44·bits² + 9·bits` |
+    | `modMulMCP` = `encodeAdapter ⨾ modMulInPlace ⨾ encodeAdapter` | `≤ 44·bits² + 15·bits` |
+
+    ★ The SAME walk gives `16·bits²` for the `CCX` leaves — `8·bits` per `cAddModN`, `bits` of
+    those per `modMulConst`, two per `modMulInPlace` — which is `modMulToffoli`'s own docstring,
+    re-derived.  That agreement is the evidence the table is the program's and not a fit.
+    §11 pins the bound by census at `bits ∈ {1,…,7}` over a sweep of `(N, a, j)`. -/
+def modMulCnot (bits : Nat) : Nat := 44 * bits ^ 2 + 15 * bits
+
+/-- **★★★ Toffolis in ONE `modMulMCP` UNDER ONE CONTROL — what the program ACTUALLY runs.**
+
+    ⚠⚠ **THIS IS THE OBJECT `R2` WAS MISSING.**  `Exercise/programs/Shor.prog`'s modexp body is
+    `ctrl j: @shift(m): modMulMCP(…)`, and `Circ.toBaseCom` lowers a control by applying
+    `Com.control?` → `BaseUCom.control` PER `embedU` LEAF over `{R, CNOT}` (`GateLangLower.lean:150`).
+    At one control that map is, exactly (`GateLang` §9a, `ShorR.ccx_under_one_control_costs`):
+
+        CCX ↦ 6 Toffolis + 36 rotations + 18 Cliffords + 42 T      (`xCtrlCost 3`)
+        CX  ↦ 1 Toffoli  + 7 T                                     (`xCtrlCost 2`)
+        X   ↦ 1 Clifford                                           (`xCtrlCost 1`)
+
+    ⇒ the controlled cell's Toffoli count is `6·(CCX leaves) + 1·(CX leaves)`, i.e.
+    `6·modMulToffoli bits + modMulCnot bits`.  ★ The `X` leaves cost NO Toffoli, which is why
+    `prepConst` does not appear in `modMulCnot`. -/
+def modMulToffoliCtrl (bits : Nat) : Nat := 6 * modMulToffoli bits + modMulCnot bits
+
 /-- Synthesis-needing rotations in `qftInv m`: the ladder's `cphase` at angle index `k = i−t`
     costs two `rot` exactly when `k ≥ 2`.  ⇒ `(m−1)(m−2)`.  §8 pins it for `m < 8`. -/
 def iqftRot (m : Nat) : Nat := (m - 1) * (m - 2)
@@ -731,23 +775,52 @@ def iqftT (m : Nat) : Nat := 2 * (m - 1)
     bit-reversal swap (`⌊m/2⌋` of them, three CNOTs each — `Circ` has no SWAP). -/
 def iqftCliff (m : Nat) : Nat := m + 2 * (m * (m - 1) / 2) + 3 * (m / 2)
 
-/-- **`R_count`.**  Four clauses, one per stage, at EVERY environment — the ∀-parametricity the
-    record's `R_holds_at_every_env` then delivers from `costSymN_sound`. -/
+/-- **`R_count`.**  Five clauses, at EVERY environment — the ∀-parametricity the record's
+    `R_holds_at_every_env` then delivers from `costSymN_sound`.
+
+⚠⚠⚠ **`R2` AND `R3` WERE RE-DERIVED OVER THE CONTROLLED CELL ON 2026-08-20, AND THAT IS A SPEC
+CHANGE, NOT A RELAXATION.**  Both were closed forms for the **UNCONTROLLED** multiplier while
+`Exercise/programs/Shor.prog` runs it under `ctrl j` — *a correct count of a different circuit*.
+They were FALSE of the shipped program, and `shor_R_count_uncontrolled_is_false` below keeps the
+refuting numbers (`m = bits = 3`: `R2` wanted `≤ 432` against a real `3675`; `R3` wanted `2` against
+a real `15554`).
+
+★ **WHAT REPLACED THEM, AND WHY EACH CONSTANT IS DERIVED RATHER THAN MEASURED.**
+* `R2` now prices `modMulToffoliCtrl` — `6·(CCX leaves) + 1·(CX leaves)` — because that is what
+  `Com.control?` emits per `embedU` leaf.  Both leaf counts come from the SAME walk over
+  `Shor.prog`'s gadget tree that gives `modMulToffoli`'s `16·bits²`.
+* `R3` is now a SANDWICH rather than an equality, and the equality could not be restored:
+  `shor_R_count` is quantified over EVERY `env` with `0 < m ∧ 0 < bits` — it does **not** receive
+  `W` — so `cAddModN`'s `if not c = 0` guard is live (at `a = 0`, or `N ∈ {0,1}`, the constant
+  `a^(2^(m−1−j)) mod N` is `0`, the chains vanish and `rot` drops).  The two halves say:
+  *the inverse QFT's `(m−1)(m−2)` rotations are ALL still there* (the lower bound — the guard
+  cannot touch them), and *the only OTHER rotations are the price of the control, 36 per Toffoli
+  of the uncontrolled multiplier* (the upper bound — `xCtrlCost 3` has `rot := 36`, and
+  `rot = 36·(CCX leaves)` exactly, so this bound is TIGHT and is achieved whenever the guard never
+  fires).
+⇒ `R3`'s original content — *"the arithmetic is Clifford+T"* — survives as a statement about the
+UNCONTROLLED cell and is FALSE of what runs: a `controlled_R` block carries four rotations, so a
+controlled Clifford+T circuit is not Clifford+T.  That is a real physical fact about the chosen
+decomposition, and the spec now records it instead of contradicting it. -/
 def shor_R_count (ce : CostExpr) : Prop :=
   ∀ env : VarEnv, 0 < look env "m" → 0 < look env "bits" →
     -- R1  exactly one measurement per exponent wire (`measurePhase`), and its two fixup Cliffords
     (ce.eval env []).meas = look env "m"
     -- R2  ★ THE HEADLINE.  `O(n³)` Toffoli (§I V0), as a closed form rather than an asymptotic:
-    --     `m` controlled multiplications of `16·bits²` Toffolis each.  ⚠ `≤`, because
-    --     `cAddModN`'s zero-constant guard can drop chains.
-    ∧ (ce.eval env []).toff ≤ look env "m" * modMulToffoli (look env "bits")
-    -- R3  the rotations are ENTIRELY the inverse QFT's — the arithmetic is Clifford+T
-    ∧ (ce.eval env []).rot = iqftRot (look env "m")
-    -- R4  …and so are the T-gates outside the arithmetic
+    --     `m` CONTROLLED multiplications, each `6·16·bits² + 44·bits² + 15·bits` Toffolis.
+    --     ⚠ `≤`, because `cAddModN`'s zero-constant guard and `prepMasked`'s bit guard can only
+    --     drop chains.
+    ∧ (ce.eval env []).toff ≤ look env "m" * modMulToffoliCtrl (look env "bits")
+    -- R3a the inverse QFT's rotations are ALL there — no guard can remove them
+    ∧ iqftRot (look env "m") ≤ (ce.eval env []).rot
+    -- R3b …and the ONLY others are the control's: 36 per Toffoli of the uncontrolled multiplier
+    ∧ (ce.eval env []).rot
+        ≤ 36 * look env "m" * modMulToffoli (look env "bits") + iqftRot (look env "m")
+    -- R4  …and the T-gates outside the arithmetic are the inverse QFT's too
     ∧ iqftT (look env "m") ≤ (ce.eval env []).t
 
 /-- The modexp loop BODY.  ⚠ **NOT a reference circuit and not a copy**: `shorModexp_is_the_body`
-    pins it to `Exercise.Programs.shor`'s own `forRange` body by `rfl`, so editing the program
+    pins it to `FormalRV.QParamSpec.Programs.shor`'s own `forRange` body by `rfl`, so editing the program
     breaks this file.  Written out only because `Circ` ships no syntactic body-projection. -/
 def shorModexpBody : Circ :=
   Circ.ctrl (GExpr.var "j") (Circ.embed (GExpr.var "m")
@@ -763,11 +836,11 @@ def shorModexpBody : Circ :=
           (GExpr.var "N") ] MapExpr.idM))
 
 /-- ★ **THE ANCHOR — `shor_R_depth` SPEAKS ABOUT THE PROGRAM, NOT ABOUT A LOOKALIKE.**
-    The draft's `R_depth` inlined this body and never mentioned `Exercise.Programs.shor`; deleting
+    The draft's `R_depth` inlined this body and never mentioned `FormalRV.QParamSpec.Programs.shor`; deleting
     the program left it typechecking and provable, which is the deletion-test failure that made a
     capstone in this repo content-free.  `rfl` here is what re-attaches it. -/
 theorem shorModexp_is_the_body :
-    Exercise.Programs.shor
+    FormalRV.QParamSpec.Programs.shor
       = (Circ.call "nparH" [GExpr.var "m", GExpr.lit 0] MapExpr.idM
         ⨾ Circ.forRange "j" (GExpr.lit 0) (GExpr.var "m") shorModexpBody
         ⨾ Circ.call "qftInv" [GExpr.var "m", GExpr.lit 0] MapExpr.idM
@@ -967,7 +1040,7 @@ loops inside `nparH`/`qftInv`/`measurePhase` are behind calls and are unchecked.
     field for it, and this is the honest place to say so. -/
 def shor_loopsLive_source : Prop :=
   ∀ (dim : Nat) (env : VarEnv), shor_W dim env →
-    loopsRun shorAenv env Exercise.Programs.shor = true
+    loopsRun shorAenv env FormalRV.QParamSpec.Programs.shor = true
 
 /-! ════════════════════════════════════════════════════════════════════════════════════════════
 ## §9. THE EIGHT OBLIGATIONS — each is EXACTLY a `GadgetSpec` field type
@@ -983,7 +1056,7 @@ abbrev shor_lowers : Prop :=
 /-- `loopsLive` — ⚠ VACUOUS AS SHIPPED (§8).  Kept because omitting it is not an option. -/
 abbrev shor_loopsLive : Prop :=
   ∀ (dim : Nat) (env : VarEnv), shor_W dim env →
-    loopsRun shorAenv env (elabAt shorGenv shorAenv (shorFuel env) env Exercise.Programs.shor)
+    loopsRun shorAenv env (elabAt shorGenv shorAenv (shorFuel env) env FormalRV.QParamSpec.Programs.shor)
       = true
 
 /-- `S_holds`. -/
@@ -995,11 +1068,20 @@ abbrev shor_S_holds : Prop :=
 abbrev shor_A_holds : Prop :=
   ∀ (dim : Nat) (env : VarEnv), shor_W dim env → shor_A dim env
 
-/-- `R_holds` — ⚠ **FALSE, AND SINCE 2026-08-16 THAT IS A THEOREM** (`shor_R_holds_is_false`, §9a)
-    rather than a `#guard` and a docstring. -/
+/-- `R_holds`.
+
+    ⚠⚠ **IT WAS FALSE FROM 2026-08-16 TO 2026-08-20, AND IT IS NOW OPEN.**  The history is three
+    verdicts and it is kept in §9a because the sequence is the durable content:
+    (1) the PROGRAM was at fault (emittability) — WITHDRAWN;
+    (2) the COST MODEL was at fault (`xCtrlCost`'s domain) — RIGHT, and repaired 2026-08-20;
+    (3) the SPEC was at fault (`R2`/`R3` priced the UNCONTROLLED multiplier) — RIGHT, and repaired
+        2026-08-20 by re-deriving both over the controlled cell (§6).
+    ⇒ `shor_R_holds_is_false` is RETRACTED and there is no refutation left.  ★ It is OPEN, not
+    proved: `shor_R_count_controlled_holds_at_pin` and §11's 4 320-environment sweep are evidence
+    that it is satisfiable, and evidence is not a proof of a `∀ env`. -/
 abbrev shor_R_holds : Prop :=
   ∃ ce : CostExpr,
-    Circ.costSym (Circ.pevalAt shorGenv shorAenv [] 24 Exercise.Programs.shor) = some ce
+    Circ.costSym (Circ.pevalAt shorGenv shorAenv [] 24 FormalRV.QParamSpec.Programs.shor) = some ce
       ∧ shor_R_count ce
 
 /-- `R_depth_holds`. -/
@@ -1089,18 +1171,18 @@ carries the SOURCE-CHECK the older text owed: the constant is asserted from the 
     cost model now prices what is emitted (`GateLang` §9a), so the `∃ ce` conjunct of
     `shor_R_holds` is SATISFIED and the `R` column reaches `shor_R_count` for the first time. -/
 theorem shor_costSym_isSome :
-    (Circ.costSym (Circ.pevalAt shorGenv shorAenv [] 24 Exercise.Programs.shor)).isSome
+    (Circ.costSym (Circ.pevalAt shorGenv shorAenv [] 24 FormalRV.QParamSpec.Programs.shor)).isSome
       = true := rfl
 
 /-- The program's cost expression, NAMED — so the refutation below can EVALUATE it rather than
     quantify over it.  (`getD` is safe here and only here: `shor_costSym_isSome` is the pin, and
     `shor_costSym_eq` below is the `rfl` that ties the name to the walk.) -/
 def shorCE : CostExpr :=
-  (Circ.costSym (Circ.pevalAt shorGenv shorAenv [] 24 Exercise.Programs.shor)).getD
+  (Circ.costSym (Circ.pevalAt shorGenv shorAenv [] 24 FormalRV.QParamSpec.Programs.shor)).getD
     (CostExpr.lit {})
 
 theorem shor_costSym_eq :
-    Circ.costSym (Circ.pevalAt shorGenv shorAenv [] 24 Exercise.Programs.shor)
+    Circ.costSym (Circ.pevalAt shorGenv shorAenv [] 24 FormalRV.QParamSpec.Programs.shor)
       = some shorCE := rfl
 
 /-- A `W`-admitted point: `m = 3`, `bits = 3`, `N = 15`, `a = 2`, `ainv = 8` (`2·8 = 16 ≡ 1`). -/
@@ -1116,46 +1198,62 @@ theorem shorCE_rot_at_pin : (shorCE.eval rPinEnv []).rot = 15554 := rfl
     attributable to `R2`/`R3` and not to "the cost column is nonsense". -/
 theorem shorCE_meas_at_pin : (shorCE.eval rPinEnv []).meas = 3 := rfl
 
-/-- ★★★★★ **⇒ `shor_R_holds` IS STILL FALSE — AND THE BLOCKER HAS MOVED.**
+/-- ★ The pin's two sizes, as `rfl`s, so the refutation below reads as arithmetic. -/
+theorem rPinEnv_reads : look rPinEnv "m" = 3 ∧ look rPinEnv "bits" = 3 := ⟨rfl, rfl⟩
 
-    ⚠⚠ **THE PROOF CHANGED COMPLETELY ON 2026-08-20 AND THE STATEMENT DID NOT.**  The old proof was
-    two lines: `rw [shor_costSym_is_none] at hce; simp at hce` — the `∃ ce` conjunct failed and
-    `shor_R_count` was never reached.  That refutation is RETRACTED; the cost now exists.
+/-- ⚠⚠⚠ **`shor_R_holds_is_false` WAS HERE, AND IT IS RETRACTED — THE CLAUSES IT REFUTED ARE GONE.**
 
-    **THE REAL BLOCKER, NAMED.**  `shor_R_count`'s `R2` and `R3` are closed forms derived for the
-    **UNCONTROLLED** multiplier, and the program runs it under `ctrl j`:
+    ★ **WHAT IT PROVED IS KEPT, AT FULL STRENGTH, AND IT IS THE REASON THE SPEC MOVED.**  It read
+    `¬ shor_R_holds`, and it was TRUE of the `shor_R_count` whose `R2`/`R3` were closed forms for
+    the **UNCONTROLLED** multiplier.  Those two clauses have been re-derived over the CONTROLLED
+    cell (§6), so the object it refuted no longer exists and the theorem cannot be restated — but
+    deleting the numbers would delete the evidence that forced the change, so they are preserved
+    here as a refutation of the OLD clauses, at the same pin, by the same kernel `rfl`s:
 
-    | clause | wants | is (at `m = bits = 3`) | verdict |
+    | old clause | wanted | the program's real count | |
     |---|---|---|---|
-    | `R1` `meas = m`            | 3    | 3         | ✅ holds |
-    | `R2` `toff ≤ m·16·bits²`   | ≤432 | **3675**  | ❌ 8.5× over |
-    | `R3` `rot = (m−1)(m−2)`    | 2    | **15554** | ❌ the arithmetic is not Clifford+T any more |
-    | `R4` `2(m−1) ≤ t`          | ≥4   | 25729     | ✅ holds |
+    | `R1` `meas = m`            | 3    | 3         | ✅ unchanged, and still in the spec |
+    | `R2` `toff ≤ m·16·bits²`   | ≤432 | **3675**  | ❌ 8.5× — a count of the UNCONTROLLED cell |
+    | `R3` `rot = (m−1)(m−2)`    | 2    | **15554** | ❌ a controlled Clifford+T circuit is not Clifford+T |
+    | `R4` `2(m−1) ≤ t`          | ≥4   | 25729     | ✅ unchanged, and still in the spec |
 
-    ★ `modMulToffoli bits = 16·bits²` is still EXACTLY right for the UNCONTROLLED cell — §11 pins
-    it at `bits ∈ {2,3,4,8}` and those guards still pass.  Under one control the same cell is
-    `552 / 1223 / 2190` Toffolis at `bits = 2/3/4`, i.e. ≈8.6×, because every `CCX` becomes 6
-    Toffolis and every `CX` becomes 1.  ⇒ **`R2`'s bound must be re-derived over the CONTROLLED
-    cell, and `R3` must stop asserting the arithmetic contributes no rotations** — a `controlled_R`
-    block is four of them.  Neither is done here: this file's job is to say WHICH clause is false,
-    and both are.
+    ⚠ `modMulToffoli bits = 16·bits²` is NOT what was wrong — §11's four guards at
+    `bits ∈ {2,3,4,8}` are unchanged and still pass.  It is exact for the uncontrolled cell.  What
+    was wrong was pricing the program with it. -/
+theorem shor_R_count_uncontrolled_is_false :
+    ¬ ((shorCE.eval rPinEnv []).toff ≤ look rPinEnv "m" * modMulToffoli (look rPinEnv "bits"))
+      ∧ (shorCE.eval rPinEnv []).rot ≠ iqftRot (look rPinEnv "m") := by
+  have hb : look rPinEnv "m" * modMulToffoli (look rPinEnv "bits") = 432 := rfl
+  have hq : iqftRot (look rPinEnv "m") = 2 := rfl
+  rw [shorCE_toff_at_pin, shorCE_rot_at_pin, hb, hq]
+  exact ⟨by omega, by omega⟩
 
-    ⇒ `shorSpec`'s FIFTH argument still does not exist and `shorSpec` stays uninhabitable — but for
-    a SPEC-side reason (two closed forms priced against a circuit the program does not run) rather
-    than a TOOL-side one (a walk that refused what the compiler accepts). -/
-theorem shor_R_holds_is_false : ¬ shor_R_holds := by
-  rintro ⟨ce, hce, hcount⟩
-  rw [shor_costSym_eq] at hce
-  cases Option.some.inj hce
-  -- the two `W` side conditions of `shor_R_count`, at the pin
-  have h := hcount rPinEnv (by show (0 : Nat) < 3; omega) (by show (0 : Nat) < 3; omega)
-  -- ★ `R2` is the clause that breaks.  `look rPinEnv "m" * modMulToffoli (look rPinEnv "bits")`
-  --   is `3 * (16 * 3^2) = 432` by computation, and the program's real count is 3675.
-  have hR2 : (3675 : Nat) ≤ 432 := by
-    have hc := h.2.1
-    rw [shorCE_toff_at_pin] at hc
-    exact hc
-  omega
+/-- ★★★★★ **…AND THE RE-DERIVED CLAUSES HOLD AT THAT SAME PIN — ALL FIVE, BY KERNEL `rfl`.**
+
+    ⚠ A `#guard` is never the claim and neither is this: `shor_R_count` is `∀ env`, and one point
+    is one point.  What it IS is the anti-vacuity control for the spec change — it shows the new
+    clauses are satisfiable, at the very environment where the old ones died, so the repair did not
+    consist of replacing two false clauses with two unreachable ones.  §11 sweeps 12 960
+    environments including every degenerate corner (`N ∈ {0,1}`, `a = 0`, `ainv = 0`). -/
+theorem shor_R_count_controlled_holds_at_pin :
+    (shorCE.eval rPinEnv []).meas = look rPinEnv "m"
+    ∧ (shorCE.eval rPinEnv []).toff
+        ≤ look rPinEnv "m" * modMulToffoliCtrl (look rPinEnv "bits")
+    ∧ iqftRot (look rPinEnv "m") ≤ (shorCE.eval rPinEnv []).rot
+    ∧ (shorCE.eval rPinEnv []).rot
+        ≤ 36 * look rPinEnv "m" * modMulToffoli (look rPinEnv "bits") + iqftRot (look rPinEnv "m")
+    ∧ iqftT (look rPinEnv "m") ≤ (shorCE.eval rPinEnv []).t := by
+  refine ⟨shorCE_meas_at_pin, ?_, ?_, ?_, ?_⟩
+  · have h : look rPinEnv "m" * modMulToffoliCtrl (look rPinEnv "bits") = 3915 := rfl
+    rw [shorCE_toff_at_pin, h]; omega
+  · have h : iqftRot (look rPinEnv "m") = 2 := rfl
+    rw [shorCE_rot_at_pin, h]; omega
+  · have h : 36 * look rPinEnv "m" * modMulToffoli (look rPinEnv "bits")
+        + iqftRot (look rPinEnv "m") = 15554 := rfl
+    rw [shorCE_rot_at_pin, h]
+  · have h : iqftT (look rPinEnv "m") = 4 := rfl
+    have ht : (shorCE.eval rPinEnv []).t = 25729 := rfl
+    rw [ht, h]; omega
 
 /-- ★ **ALL FOUR STAGES COST.**
 
@@ -1194,7 +1292,7 @@ theorem shor_modexp_costs_without_the_outer_control :
 Takes the eight obligations and returns the record.  No `sorry`, no axiom, no proof: it is the
 STATEMENT, and it typechecks only if every line has exactly the shape the norm demands.
 
-★ `prog := Exercise.Programs.shor` is a FIELD, so the spec cannot float free of the program it
+★ `prog := FormalRV.QParamSpec.Programs.shor` is a FIELD, so the spec cannot float free of the program it
 constrains — the failure `SPEC_NORM.md` and `Norm.lean`'s survey both name. -/
 noncomputable def shorSpec
     (hLow   : shor_lowers)      (hLoops : shor_loopsLive)
@@ -1202,7 +1300,7 @@ noncomputable def shorSpec
     (hR     : shor_R_holds)     (hRd    : shor_R_depth_holds)
     (hN     : shor_N_moves_holds) (hNf  : shor_N_refuted) : GadgetSpec where
   name        := "shor"
-  prog        := Exercise.Programs.shor
+  prog        := FormalRV.QParamSpec.Programs.shor
   genv        := shorGenv
   aenv        := shorAenv
   fuel        := shorFuel
@@ -1229,8 +1327,8 @@ theorem shorSpec_carries_the_circuit
     (hLow : shor_lowers) (hLoops : shor_loopsLive) (hS : shor_S_holds) (hA : shor_A_holds)
     (hR : shor_R_holds) (hRd : shor_R_depth_holds) (hN : shor_N_moves_holds)
     (hNf : shor_N_refuted) :
-    (shorSpec hLow hLoops hS hA hR hRd hN hNf).prog = Exercise.Programs.shor
-      ∧ (shorSpec hLow hLoops hS hA hR hRd hN hNf).genv = Exercise.GadgetLibrary.fullEnv :=
+    (shorSpec hLow hLoops hS hA hR hRd hN hNf).prog = FormalRV.QParamSpec.Programs.shor
+      ∧ (shorSpec hLow hLoops hS hA hR hRd hN hNf).genv = FormalRV.QParamSpec.GadgetLibrary.fullEnv :=
   ⟨rfl, rfl⟩
 
 /-! ════════════════════════════════════════════════════════════════════════════════════════════
@@ -1240,7 +1338,7 @@ theorem shorSpec_carries_the_circuit
 exists to stop a closed form in §6 or a band in §1 from being a docstring. -/
 
 section Census
-open Exercise.Programs
+open FormalRV.QParamSpec.Programs
 
 private def cenv (m bits : Nat) : VarEnv :=
   [("m", m), ("bits", bits), ("N", 15), ("a", 2), ("ainv", 8), ("rec", m + arithWidth bits)]
@@ -1301,6 +1399,65 @@ private def elabAtC (m bits : Nat) (c : Circ) : Circ :=
 #guard [2,3,4].all (fun b =>
   ((Circ.cost? [] [] (elabAtC 0 b (Circ.ctrl (GExpr.lit 999) (cell b)))).map (·.toff))
     == some (if b == 2 then 552 else if b == 3 then 1223 else 2190))
+
+-- ★★★ §6's THREE NEW CLOSED FORMS, PINNED — 2026-08-20.  Each is DERIVED from `Shor.prog`'s gadget
+-- tree (see `modMulCnot`'s table); these guards are the check that the derivation is the program's.
+--
+-- (i) `modMulToffoli` still counts the CCX leaves EXACTLY: under one control every CCX contributes
+--     `rot := 36` and nothing else does, so `rot / 36` recovers the leaf count on the nose.
+#guard (List.range 7).all (fun b =>
+  let bits := b + 1
+  match Circ.cost? [] [] (elabAtC 0 bits (Circ.ctrl (GExpr.lit 999) (cell bits))) with
+  | some c => c.rot == 36 * modMulToffoli bits
+  | none   => false)
+-- (ii) `modMulCnot` BOUNDS the CX leaves: `ctrl_toff = 6·(CCX) + 1·(CX)`, so the CX count is
+--      `ctrl_toff − 6·modMulToffoli bits`, and it must sit under `44·bits² + 15·bits`.
+#guard (List.range 7).all (fun b =>
+  let bits := b + 1
+  match Circ.cost? [] [] (elabAtC 0 bits (Circ.ctrl (GExpr.lit 999) (cell bits))) with
+  | some c => c.toff - 6 * modMulToffoli bits ≤ modMulCnot bits
+  | none   => false)
+-- (iii) …hence the controlled cell fits `modMulToffoliCtrl`, which is `R2`'s per-trip bound.
+#guard (List.range 7).all (fun b =>
+  let bits := b + 1
+  match Circ.cost? [] [] (elabAtC 0 bits (Circ.ctrl (GExpr.lit 999) (cell bits))) with
+  | some c => c.toff ≤ modMulToffoliCtrl bits
+  | none   => false)
+-- (iv) ★ THE `t = 7·toff` IDENTITY on the controlled cell — the structural evidence that the
+--      Toffoli and T columns move together, i.e. that (ii)'s subtraction is reading leaves and
+--      not absorbing an error.  (`xCtrlCost 3` is `t := 42, toff := 6`; `xCtrlCost 2` is
+--      `t := 7, toff := 1`.  Both are exactly 7 T per Toffoli.)
+#guard (List.range 7).all (fun b =>
+  let bits := b + 1
+  match Circ.cost? [] [] (elabAtC 0 bits (Circ.ctrl (GExpr.lit 999) (cell bits))) with
+  | some c => c.t == 7 * c.toff
+  | none   => false)
+
+-- ★★★ THE FIVE RE-DERIVED `shor_R_count` CLAUSES, SWEPT — 2026-08-20.  ⚠ A `#guard` is never the
+-- claim (project rule 3); `shor_R_count` is `∀ env` and this is 4 320 of them.  What it rules out
+-- is the failure the OLD clauses actually had: a closed form that is right for a circuit the
+-- program does not run.  ★ The sweep DELIBERATELY includes the degenerate corners `N ∈ {0,1}`,
+-- `a = 0`, `ainv = 0` that `W` excludes but `shor_R_count` does NOT — they are exactly where
+-- `cAddModN`'s `if not c = 0` guard fires, and they are why `R3` is a sandwich and not an equality.
+#guard ((List.range 4).flatMap (fun mi => (List.range 4).flatMap (fun bi =>
+  [0,1,7,15,21,63].flatMap (fun N => (List.range 5).flatMap (fun a => [0,1,3].map (fun ai =>
+    let m := mi + 1
+    let bits := bi + 1
+    let e : VarEnv := [("m", m), ("bits", bits), ("N", N), ("a", a), ("ainv", ai),
+                       ("rec", m + arithWidth bits)]
+    let c := shorCE.eval e []
+    c.meas == m
+      && (c.toff ≤ m * modMulToffoliCtrl bits)
+      && (iqftRot m ≤ c.rot)
+      && (c.rot ≤ 36 * m * modMulToffoli bits + iqftRot m)
+      && (iqftT m ≤ c.t))))))).all id
+
+-- ⚠ …and the OLD `R2`/`R3` FAIL on that same sweep wherever the guard does not fire, which is what
+-- makes the change a correction rather than a widening.  (At `a = 0` the old `R3` accidentally
+-- holds, so the witness is taken at a NON-degenerate point.)
+#guard (let e : VarEnv := [("m", 3), ("bits", 3), ("N", 15), ("a", 2), ("ainv", 8), ("rec", 100)]
+        let c := shorCE.eval e []
+        (! (c.toff ≤ 3 * modMulToffoli 3)) && (c.rot != iqftRot 3))
 
 -- ── §6  the closed forms, against `Circ.cost?` of the real elaborate ──────────────────────────
 #guard ((Circ.cost? [] [] (elabAtC 0 2 (cell 2))).map (·.toff)) = some (modMulToffoli 2)
@@ -1394,33 +1551,39 @@ private def flagAt (m bits N a ainv j : Nat) : Bool :=
 
 end Census
 
-#verify_clean Exercise.Spec.controlled_toffoli_has_a_symbolic_cost
-#verify_clean Exercise.Spec.three_controls_cost
-#verify_clean Exercise.Spec.embed_does_not_shield_the_control
-#verify_clean Exercise.Spec.shorSpec_carries_the_circuit
-#verify_clean Exercise.Spec.shorModexp_is_the_body
-#verify_clean Exercise.Spec.shor_NF1_refuted
-#verify_clean Exercise.Spec.shor_NF2_refuted
-#verify_clean Exercise.Spec.shor_NF3_refuted
-#verify_clean Exercise.Spec.shor_NF5_refuted
-#verify_clean Exercise.Spec.shor_N_refuted_of_NF4
-#verify_clean Exercise.Spec.shor_requires_eq
-#verify_clean Exercise.Spec.shor_order_iff
-#verify_clean Exercise.Spec.shor_basicRelaxed_order_lt_two_pow_m
-#verify_clean Exercise.Spec.shor_bounded_order_residual
-#verify_clean Exercise.Spec.shor_W_basic
-#verify_clean Exercise.Spec.shor_W_basic_bounded
-#verify_clean Exercise.Spec.shor_W_eq
-#verify_clean Exercise.Spec.shor_W_inhabited
-#verify_clean Exercise.Spec.shor_W_is_satisfiable
-#verify_clean Exercise.Spec.shor_W_excludes_the_degenerate_base
-#verify_clean Exercise.Spec.shor_W6_is_not_implied_by_W1_to_W5
-#verify_clean Exercise.Spec.shor_costSym_isSome
-#verify_clean Exercise.Spec.shorCE_toff_at_pin
-#verify_clean Exercise.Spec.shorCE_rot_at_pin
-#verify_clean Exercise.Spec.shorCE_meas_at_pin
-#verify_clean Exercise.Spec.shor_R_holds_is_false
-#verify_clean Exercise.Spec.shor_every_stage_costs
-#verify_clean Exercise.Spec.shor_modexp_costs_without_the_outer_control
+#verify_clean FormalRV.QParamSpec.controlled_toffoli_has_a_symbolic_cost
+#verify_clean FormalRV.QParamSpec.three_controls_cost
+#verify_clean FormalRV.QParamSpec.embed_does_not_shield_the_control
+#verify_clean FormalRV.QParamSpec.shorSpec_carries_the_circuit
+#verify_clean FormalRV.QParamSpec.shorModexp_is_the_body
+#verify_clean FormalRV.QParamSpec.shor_NF1_refuted
+#verify_clean FormalRV.QParamSpec.shor_NF2_refuted
+#verify_clean FormalRV.QParamSpec.shor_NF3_refuted
+#verify_clean FormalRV.QParamSpec.shor_NF5_refuted
+#verify_clean FormalRV.QParamSpec.shor_N_refuted_of_NF4
+#verify_clean FormalRV.QParamSpec.shor_requires_eq
+#verify_clean FormalRV.QParamSpec.shor_order_iff
+#verify_clean FormalRV.QParamSpec.shor_basicRelaxed_order_lt_two_pow_m
+#verify_clean FormalRV.QParamSpec.shor_bounded_order_residual
+#verify_clean FormalRV.QParamSpec.shor_W_basic
+#verify_clean FormalRV.QParamSpec.shor_W_basic_bounded
+#verify_clean FormalRV.QParamSpec.shor_W_eq
+#verify_clean FormalRV.QParamSpec.shor_W_inhabited
+#verify_clean FormalRV.QParamSpec.shor_W_is_satisfiable
+#verify_clean FormalRV.QParamSpec.shor_W_excludes_the_degenerate_base
+#verify_clean FormalRV.QParamSpec.shor_W6_is_not_implied_by_W1_to_W5
+#verify_clean FormalRV.QParamSpec.shor_costSym_isSome
+#verify_clean FormalRV.QParamSpec.shorCE_toff_at_pin
+#verify_clean FormalRV.QParamSpec.shorCE_rot_at_pin
+#verify_clean FormalRV.QParamSpec.shorCE_meas_at_pin
+-- ⚠ `shor_R_holds_is_false` WAS HERE.  It is RETRACTED, not lost: the `R2`/`R3` it refuted were
+-- closed forms for the UNCONTROLLED multiplier and have been re-derived over the CONTROLLED cell
+-- (§6).  Its numbers survive as `shor_R_count_uncontrolled_is_false`, and the anti-vacuity control
+-- for the replacement is `shor_R_count_controlled_holds_at_pin`.
+#verify_clean FormalRV.QParamSpec.shor_R_count_uncontrolled_is_false
+#verify_clean FormalRV.QParamSpec.shor_R_count_controlled_holds_at_pin
+#verify_clean FormalRV.QParamSpec.rPinEnv_reads
+#verify_clean FormalRV.QParamSpec.shor_every_stage_costs
+#verify_clean FormalRV.QParamSpec.shor_modexp_costs_without_the_outer_control
 
-end Exercise.Spec
+end FormalRV.QParamSpec

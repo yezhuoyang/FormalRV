@@ -32,6 +32,16 @@ def main : IO Unit := do
     s!"# ★ THE LOOP BOUND IS THE PARAMETER `R`, not a literal.  This listing is the SAME SIZE at\n" ++
     s!"#   R = 3 and at R = 4096 — the property `nodes_independent_of_bounds` states.  A compressor\n" ++
     s!"#   over a flat listing could never produce it: it recovers a literal period, never `R`.\n" ++
+    s!"# ★ TIMES BELOW ARE REAL TIME.  The schedule is computed in surface-code cycles and
+" ++
+    s!"#   converted ONCE, here, at the machine's declared cycle duration: 1 cycle = 1 µs
+" ++
+    s!"#   (SYSTEM_MODEL_ASSUMPTIONS.md; ge2021_cycle_time_us = 1; ftq_vm cycle_ns = 1000),
+" ++
+    s!"#   so a cycle count and its µs figure share a numeral.  ⚠ THE UNIT IS THE CLAIM.
+" ++
+    s!"# cycle = 1000 ns
+" ++
     s!"# schedule d={D} react=10 factories=1\n" ++
     s!"# holds gate1q=1 gate2q={D} measure={D} transit={D} request_ancilla=1 " ++
     s!"request_magic={D + 2} decode_syndrome={D} pauli_frame_update=1\n"

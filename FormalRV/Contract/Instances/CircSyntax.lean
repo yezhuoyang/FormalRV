@@ -40,7 +40,7 @@
   buy nothing.
 -/
 import FormalRV.Contract.Transfer
-import FormalRV.Shor.Program.GateLang
+import FormalRV.QParam.GateLang
 -- `max_le_iff`, for `foldl_max_succ_le`.  It used to arrive incidentally through
 -- `GateIR -> Arithmetic.Correctness`; naming it directly is what lets this tier
 -- drop the semantic import rather than inherit a lemma from one.

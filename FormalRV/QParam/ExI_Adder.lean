@@ -1,7 +1,7 @@
 /-
-  FormalRV.Lang.ExI_Adder — **EXERCISE I1: THE RIPPLE-CARRY (CUCCARO) ADDER.**
+  FormalRV.QParam.ExI_Adder — **EXERCISE I1: THE RIPPLE-CARRY (CUCCARO) ADDER.**
 
-  Spec: `FormalRV/Lang/SPECS.md` §I1.  Five obligations, `W → S → A → R → N`, all ∀-parametric:
+  Spec: `FormalRV/QParam/SPECS.md` §I1.  Five obligations, `W → S → A → R → N`, all ∀-parametric:
 
     W.  the two operand bands and the carry ancilla are pairwise disjoint; equal widths.
     S.  `|a⟩|b⟩ ↦ |a⟩|a + b mod 2ⁿ⟩`, ∀ n ∀ a ∀ b.
@@ -63,8 +63,8 @@
   §3, never a headline.  `Gate.applyNat` is the TARGET IR's own bit-level semantics (`Gate`, not
   `Circ`) and is the object the repo's arithmetic proof is stated about.
 -/
-import FormalRV.Lang.Ex2_Adder
-import FormalRV.Lang.Unitary
+import FormalRV.QParam.Ex2_Adder
+import FormalRV.QParam.Unitary
 import FormalRV.Shor.Program.WiresFootprint
 import FormalRV.Arithmetic.Correctness
 import FormalRV.Arithmetic.Cuccaro.CuccaroAdderCorrectness
@@ -77,7 +77,7 @@ import FormalRV.Verifier.ProofGate
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-namespace FormalRV.Lang.ExI
+namespace FormalRV.QParam.ExI
 
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
@@ -993,7 +993,7 @@ theorem depth_model_is_attributable (n : Nat) (hn : 0 < n) :
     layerCount n (fun _ => 0) = 1 ∧ layerCount (2 * n) (fun i => i) = 2 * n :=
   ⟨(hBand_depth_one n 0 hn).2, (adder_R_depth_upper n 0 hn).2⟩
 
-end FormalRV.Lang.ExI
+end FormalRV.QParam.ExI
 
 /-! ## §8. UNTRUSTED COLUMN — `#guard` cross-checks against the SHIPPED scheduler
 
@@ -1004,7 +1004,7 @@ be visible rather than silent. -/
 
 open FormalRV.Shor.Program.GateLang in
 open FormalRV.Shor.Program.Layering in
-open FormalRV.Lang in
+open FormalRV.QParam in
 /-- The elaborated adder at a concrete width, over the shipped Cuccaro gadget library. -/
 private def guardCirc (n q : Nat) : Circ :=
   elabAt Ex2.cuccaroGadgets [] (n + 16) [] (ExI.adderProg n q)
@@ -1031,49 +1031,49 @@ open FormalRV.Shor.Program.Layering in
         Circ.skip
     toffoliDepth [] [] disjoint == 1 && maxLayerWidth [] [] disjoint == n
 
-#verify_clean FormalRV.Lang.ExI.adder_W_bands_disjoint
-#verify_clean FormalRV.Lang.ExI.adder_W_equal_widths
-#verify_clean FormalRV.Lang.ExI.adder_W_cell_distinct
-#verify_clean FormalRV.Lang.ExI.revLine_straightLine
-#verify_clean FormalRV.Lang.ExI.mem_wires_unrollHead
-#verify_clean FormalRV.Lang.ExI.mem_wires_unrollHead_of
-#verify_clean FormalRV.Lang.ExI.mem_wires_downFrom
-#verify_clean FormalRV.Lang.ExI.revLine_unrollHead
-#verify_clean FormalRV.Lang.ExI.revLine_downFrom
-#verify_clean FormalRV.Lang.ExI.revLine_elab_adder
-#verify_clean FormalRV.Lang.ExI.wellTyped_mono
-#verify_clean FormalRV.Lang.ExI.adder_wellTyped
-#verify_clean FormalRV.Lang.ExI.adderGate_acts_on_basis
-#verify_clean FormalRV.Lang.ExI.gateShift_zero
-#verify_clean FormalRV.Lang.ExI.revLine_collapse
-#verify_clean FormalRV.Lang.ExI.adderProg_circUnitary
-#verify_clean FormalRV.Lang.ExI.adder_S
-#verify_clean FormalRV.Lang.ExI.adder_A
-#verify_clean FormalRV.Lang.ExI.adder_S_density
-#verify_clean FormalRV.Lang.ExI.cost?_unrollHead
-#verify_clean FormalRV.Lang.ExI.cost?_downFrom
-#verify_clean FormalRV.Lang.ExI.adder_R_count
-#verify_clean FormalRV.Lang.ExI.adder_R_space_band
-#verify_clean FormalRV.Lang.ExI.adder_R_space_tight
-#verify_clean FormalRV.Lang.ExI.lt_layerCount
-#verify_clean FormalRV.Lang.ExI.layerCount_le
-#verify_clean FormalRV.Lang.ExI.layerCount_one_of_disjoint
-#verify_clean FormalRV.Lang.ExI.hBand_depth_one
-#verify_clean FormalRV.Lang.ExI.majCells_toffoli
-#verify_clean FormalRV.Lang.ExI.umaCells_toffoli
-#verify_clean FormalRV.Lang.ExI.wires_cell_toffoli
-#verify_clean FormalRV.Lang.ExI.opSupports_majCells
-#verify_clean FormalRV.Lang.ExI.opSupports_umaCells
-#verify_clean FormalRV.Lang.ExI.adderToffSupports_chain
-#verify_clean FormalRV.Lang.ExI.adder_R_depth_disjointness_fails
-#verify_clean FormalRV.Lang.ExI.chain_layer_ge
-#verify_clean FormalRV.Lang.ExI.adder_R_depth_lower
-#verify_clean FormalRV.Lang.ExI.adder_R_depth_upper
-#verify_clean FormalRV.Lang.ExI.adder_N_moves
-#verify_clean FormalRV.Lang.ExI.adder_N_aliased_cell_writes_xor
-#verify_clean FormalRV.Lang.ExI.adder_N_aliased_witness
-#verify_clean FormalRV.Lang.ExI.adder_N_aliased_cell_is_wrong
-#verify_clean FormalRV.Lang.ExI.adder_N_fit_is_load_bearing
-#verify_clean FormalRV.Lang.ExI.revLine_rejects
-#verify_clean FormalRV.Lang.ExI.revLine_accepts
-#verify_clean FormalRV.Lang.ExI.depth_model_is_attributable
+#verify_clean FormalRV.QParam.ExI.adder_W_bands_disjoint
+#verify_clean FormalRV.QParam.ExI.adder_W_equal_widths
+#verify_clean FormalRV.QParam.ExI.adder_W_cell_distinct
+#verify_clean FormalRV.QParam.ExI.revLine_straightLine
+#verify_clean FormalRV.QParam.ExI.mem_wires_unrollHead
+#verify_clean FormalRV.QParam.ExI.mem_wires_unrollHead_of
+#verify_clean FormalRV.QParam.ExI.mem_wires_downFrom
+#verify_clean FormalRV.QParam.ExI.revLine_unrollHead
+#verify_clean FormalRV.QParam.ExI.revLine_downFrom
+#verify_clean FormalRV.QParam.ExI.revLine_elab_adder
+#verify_clean FormalRV.QParam.ExI.wellTyped_mono
+#verify_clean FormalRV.QParam.ExI.adder_wellTyped
+#verify_clean FormalRV.QParam.ExI.adderGate_acts_on_basis
+#verify_clean FormalRV.QParam.ExI.gateShift_zero
+#verify_clean FormalRV.QParam.ExI.revLine_collapse
+#verify_clean FormalRV.QParam.ExI.adderProg_circUnitary
+#verify_clean FormalRV.QParam.ExI.adder_S
+#verify_clean FormalRV.QParam.ExI.adder_A
+#verify_clean FormalRV.QParam.ExI.adder_S_density
+#verify_clean FormalRV.QParam.ExI.cost?_unrollHead
+#verify_clean FormalRV.QParam.ExI.cost?_downFrom
+#verify_clean FormalRV.QParam.ExI.adder_R_count
+#verify_clean FormalRV.QParam.ExI.adder_R_space_band
+#verify_clean FormalRV.QParam.ExI.adder_R_space_tight
+#verify_clean FormalRV.QParam.ExI.lt_layerCount
+#verify_clean FormalRV.QParam.ExI.layerCount_le
+#verify_clean FormalRV.QParam.ExI.layerCount_one_of_disjoint
+#verify_clean FormalRV.QParam.ExI.hBand_depth_one
+#verify_clean FormalRV.QParam.ExI.majCells_toffoli
+#verify_clean FormalRV.QParam.ExI.umaCells_toffoli
+#verify_clean FormalRV.QParam.ExI.wires_cell_toffoli
+#verify_clean FormalRV.QParam.ExI.opSupports_majCells
+#verify_clean FormalRV.QParam.ExI.opSupports_umaCells
+#verify_clean FormalRV.QParam.ExI.adderToffSupports_chain
+#verify_clean FormalRV.QParam.ExI.adder_R_depth_disjointness_fails
+#verify_clean FormalRV.QParam.ExI.chain_layer_ge
+#verify_clean FormalRV.QParam.ExI.adder_R_depth_lower
+#verify_clean FormalRV.QParam.ExI.adder_R_depth_upper
+#verify_clean FormalRV.QParam.ExI.adder_N_moves
+#verify_clean FormalRV.QParam.ExI.adder_N_aliased_cell_writes_xor
+#verify_clean FormalRV.QParam.ExI.adder_N_aliased_witness
+#verify_clean FormalRV.QParam.ExI.adder_N_aliased_cell_is_wrong
+#verify_clean FormalRV.QParam.ExI.adder_N_fit_is_load_bearing
+#verify_clean FormalRV.QParam.ExI.revLine_rejects
+#verify_clean FormalRV.QParam.ExI.revLine_accepts
+#verify_clean FormalRV.QParam.ExI.depth_model_is_attributable

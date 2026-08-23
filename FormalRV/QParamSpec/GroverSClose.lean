@@ -1,7 +1,7 @@
 /-
-  Exercise.Spec.GroverSClose — ★★★★★★ **`grover_S` IS DISCHARGED.  GROVER IS 5 OF 6.**
+  FormalRV.QParamSpec.GroverSClose — ★★★★★★ **`grover_S` IS DISCHARGED.  GROVER IS 5 OF 6.**
 
-  `grover_S_holds : Exercise.Spec.Grover.grover_S` — the SHIPPED `def`, unedited: from `|0…0⟩`,
+  `grover_S_holds : FormalRV.QParamSpec.Grover.grover_S` — the SHIPPED `def`, unedited: from `|0…0⟩`,
   after `k` iterations, the probability the record band reads `s` is EXACTLY `sin²((2k+1)θ)`,
   ∀ `dim`, ∀ `n k s anc rec`, on the program's OWN lowering.
 
@@ -37,7 +37,7 @@
   convention, and re-plumbing the main chain is a separate, reviewable change.
 -/
 /-
-  Exercise.Spec.GroverSClose — ★★★★★★ `grover_S` IS A THEOREM.
+  FormalRV.QParamSpec.GroverSClose — ★★★★★★ `grover_S` IS A THEOREM.
 
   `GroverInit.grover_S_of_tripBody` reduces the SHIPPED `grover_S` to ONE hypothesis,
   `GroverTripBody`.  `GroverBridge.grover_iterate_lowering_is_the_L1_matrix_product` proves, about
@@ -55,37 +55,37 @@
   (`groverW_supplies_the_strict_dim_bound`), so §1–§3 no longer close a gap — see the block above.
   NOTHING IS WEAKENED: `grover_S` is the shipped `def`, unedited.
 -/
-import Exercise.Spec.GroverInit
-import Exercise.Spec.GroverBridge
-import Exercise.Spec.GroverBandSpan
-import Exercise.Spec.GroverAncilla
-import Exercise.Spec.GroverDepth
--- ★ §8 below reuses `Exercise.Spec.DJ`'s TWO generic `Cost`-fold lemmas (`foldl_const_cliff`,
--- `foldl_guard_cost`) rather than re-deriving them; `Exercise/Spec/MeasAdderResource.lean`
+import FormalRV.QParamSpec.GroverInit
+import FormalRV.QParamSpec.GroverBridge
+import FormalRV.QParamSpec.GroverBandSpan
+import FormalRV.QParamSpec.GroverAncilla
+import FormalRV.QParamSpec.GroverDepth
+-- ★ §8 below reuses `FormalRV.QParamSpec.DJ`'s TWO generic `Cost`-fold lemmas (`foldl_const_cliff`,
+-- `foldl_guard_cost`) rather than re-deriving them; `FormalRV/QParamSpec/MeasAdderResource.lean`
 -- consumes the same pair for the same purpose.  ONE cost calculus, three lanes.
-import Exercise.Spec.DJ
+import FormalRV.QParamSpec.DJ
 import FormalRV.Verifier.ProofGate
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 set_option maxHeartbeats 1000000
 
-namespace Exercise.Spec.GroverSClose
+namespace FormalRV.QParamSpec.GroverSClose
 
 open FormalRV.Framework
 open FormalRV.Framework.BaseCom (c_eval)
 open FormalRV.Shor.Program.GateLang
 open FormalRV.BQAlgo
-open FormalRV.Lang (elabAt)
+open FormalRV.QParam (elabAt)
 open FormalRV.Shor.ProgramAdapters.SignedBasis (comUnitary c_eval_of_comUnitary)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf)
 open FormalRV.Shor.ProgramAdapters.CircTwoRailBridge (pureOf)
-open FormalRV.Lang.Ex1 (bandMat bandAssign)
-open Exercise.Spec.Grover
-open Exercise.Spec.Grover.L1
-open Exercise.Spec.Grover.L2
-open Exercise.Spec.GroverMcz
-open Exercise.Spec.GroverInit
+open FormalRV.QParam.Ex1 (bandMat bandAssign)
+open FormalRV.QParamSpec.Grover
+open FormalRV.QParamSpec.Grover.L1
+open FormalRV.QParamSpec.Grover.L2
+open FormalRV.QParamSpec.GroverMcz
+open FormalRV.QParamSpec.GroverInit
 open GroverLowerBridge (LowersTo lowersTo_seq lowersTo_groverOracle lowersTo_groverDiffusion)
 open Matrix
 
@@ -137,7 +137,7 @@ theorem iterate_lowering_is_the_L1_matrix_product_le
     ∃ (C : BaseCom dim) (U : BaseUCom dim) (Dorc Dmcz : Square dim),
       (elabAt groverGenv aenv (fu + 14) env
           (Circ.call "groverOracle" [.var "n", .var "s", .var "anc"] MapExpr.idM
-            ⨾ Exercise.Programs.groverDiffusion)).toBaseCom aenv dim envL base = some C
+            ⨾ FormalRV.QParamSpec.Programs.groverDiffusion)).toBaseCom aenv dim envL base = some C
       ∧ comUnitary C = some U
       ∧ (∃ mark : (Nat → Bool) → Bool, BasisAct dim Dorc (signFlip mark) id
           ∧ ∀ x : Nat, x < 2 ^ n →
@@ -174,14 +174,14 @@ theorem iterate_lowering_is_the_L1_matrix_product_le
   have hIter : LowersTo (dim := dim) aenv envL base
       (elabAt groverGenv aenv (fu + 13 + 1) env
         (Circ.call "groverOracle" [.var "n", .var "s", .var "anc"] MapExpr.idM
-          ⨾ Exercise.Programs.groverDiffusion))
+          ⨾ FormalRV.QParamSpec.Programs.groverDiffusion))
       ((bandMat dim base n
           * (maskMat dim base (fun _ => false) n * uc_eval Um
               * maskMat dim base (fun _ => false) n)
           * bandMat dim base n)
         * (maskMat dim base (Nat.testBit s) n * uc_eval Uo
             * maskMat dim base (Nat.testBit s) n)) := by
-    rw [FormalRV.Lang.elab_seq]
+    rw [FormalRV.QParam.elab_seq]
     exact lowersTo_seq hOrc hDif
   obtain ⟨C, U, hC, hU, hUval⟩ := hIter
   exact ⟨C, U, uc_eval Uo, uc_eval Um, hC, hU, ⟨marko, hacto, fun x hx =>
@@ -201,7 +201,7 @@ theorem iterate_lowering_obeys_l1Update
     ∃ C : BaseCom dim,
       (elabAt groverGenv aenv (fu + 14) env
           (Circ.call "groverOracle" [.var "n", .var "s", .var "anc"] MapExpr.idM
-            ⨾ Exercise.Programs.groverDiffusion)).toBaseCom aenv dim envL base = some C
+            ⨾ FormalRV.QParamSpec.Programs.groverDiffusion)).toBaseCom aenv dim envL base = some C
       ∧ c_eval C (superOf dim (Finset.range (2 ^ n)) α (bandAssign base n))
           = superOf dim (Finset.range (2 ^ n)) (l1Update n s α) (bandAssign base n) := by
   obtain ⟨C, U, Dorc, Dmcz, hC, hU, ⟨mark, hact, hone⟩, hspec, hUval⟩ :=
@@ -209,7 +209,7 @@ theorem iterate_lowering_obeys_l1Update
       fu base n s anc hn hs hanc h2 hna hdim hsn
   refine ⟨C, hC, ?_⟩
   have hkey := grover_iterate_on_superOf_clean
-    Exercise.Spec.Grover.L1.BandSpanProof.bandSpan_holds dim base n (by omega) (Nat.testBit s)
+    FormalRV.QParamSpec.Grover.L1.BandSpanProof.bandSpan_holds dim base n (by omega) (Nat.testBit s)
     hact _ hspec α
   rw [c_eval_of_comUnitary hd C U hU, hUval]
   have hconj : ∀ (A B : Square dim) (ρ : Square dim),
@@ -250,7 +250,7 @@ theorem grover_tripBody_holds : GroverTripBody := by
 
 /-! ## §5. ★★★★★★★ `grover_S` — THE SHIPPED `def`, UNEDITED -/
 
-theorem grover_S_holds : Exercise.Spec.Grover.grover_S :=
+theorem grover_S_holds : FormalRV.QParamSpec.Grover.grover_S :=
   grover_S_of_tripBody grover_tripBody_holds
 
 /-! ## §6. ★ THE SLOT PIN — FIVE OF SIX SUPPLIED BY NAME, AS A TYPE
@@ -267,29 +267,29 @@ rather than deleted: it is the type-level evidence that the other five slots wer
 independently of the sixth, which `groverSpecFull` alone no longer shows. -/
 
 noncomputable def groverSpec_modulo_R_symbolic
-    (hRsym : Exercise.Spec.Grover.grover_R_count_symbolic) : Exercise.Spec.GadgetSpec :=
-  Exercise.Spec.Grover.groverSpec
-    Exercise.Spec.Grover.grover_W_holds
+    (hRsym : FormalRV.QParamSpec.Grover.grover_R_count_symbolic) : FormalRV.QParamSpec.GadgetSpec :=
+  FormalRV.QParamSpec.Grover.groverSpec
+    FormalRV.QParamSpec.Grover.grover_W_holds
     grover_S_holds
-    Exercise.Spec.GroverAncilla.grover_A_holds
+    FormalRV.QParamSpec.GroverAncilla.grover_A_holds
     hRsym
-    Exercise.Spec.Grover.grover_R_depth_holds
-    Exercise.Spec.Grover.grover_N_holds
+    FormalRV.QParamSpec.Grover.grover_R_depth_holds
+    FormalRV.QParamSpec.Grover.grover_N_holds
 
 /-- …and the record carries THE program, not a lookalike. -/
 theorem groverSpec_modulo_R_symbolic_prog
-    (hRsym : Exercise.Spec.Grover.grover_R_count_symbolic) :
-    (groverSpec_modulo_R_symbolic hRsym).prog = Exercise.Programs.grover := rfl
+    (hRsym : FormalRV.QParamSpec.Grover.grover_R_count_symbolic) :
+    (groverSpec_modulo_R_symbolic hRsym).prog = FormalRV.QParamSpec.Programs.grover := rfl
 
 /-- …and the `S` field really is the discharged one. -/
 theorem groverSpec_modulo_R_symbolic_S_is_holds
-    (hRsym : Exercise.Spec.Grover.grover_R_count_symbolic) :
+    (hRsym : FormalRV.QParamSpec.Grover.grover_R_count_symbolic) :
     (groverSpec_modulo_R_symbolic hRsym).S_holds = grover_S_holds := rfl
 
 /-! ## §7. CONTROLS -/
 
 /-- ★ CONTROL 1 — `grover_S_holds` IS the shipped `def`, not a restatement. -/
-theorem control_S_is_the_shipped_def : Exercise.Spec.Grover.grover_S := grover_S_holds
+theorem control_S_is_the_shipped_def : FormalRV.QParamSpec.Grover.grover_S := grover_S_holds
 
 /-- ★ CONTROL 2 — the trip body's `∀ C, … = some C → …` premise is REALLY met: at every `W`
     admitted point the trip body lowers, so `grover_tripBody_holds` is not refusal-satisfiable. -/
@@ -297,9 +297,9 @@ theorem control_trip_body_premise_is_met (dim n k s anc rec i : Nat) :
     ∃ Cb : BaseCom dim,
       (elabAt groverGenv [] 29 (("t", 0 + i) :: groverEnv n k s anc rec)
         (Circ.call "groverOracle" [.var "n", .var "s", .var "anc"] MapExpr.idM
-          ⨾ Exercise.Programs.groverDiffusion)).toBaseCom [] dim (groverEnv n k s anc rec) 0
+          ⨾ FormalRV.QParamSpec.Programs.groverDiffusion)).toBaseCom [] dim (groverEnv n k s anc rec) 0
         = some Cb :=
-  Exercise.Spec.GroverInit.control_trip_body_lowers n k s anc rec i
+  FormalRV.QParamSpec.GroverInit.control_trip_body_lowers n k s anc rec i
 
 /-- ★★ CONTROL 3 — ⚠⚠ **THIS CONTROL USED TO ASSERT THE OPPOSITE, AND IT WAS RIGHT AT THE TIME.**
 
@@ -366,13 +366,13 @@ theorem control_grover_finds_the_marked_string_with_certainty :
       (elabAt groverGenv [] (groverFuel (groverEnv 2 1 3 2 2)) (groverEnv 2 1 3 2 2)
           groverProg).toBaseCom [] 6 (groverEnv 2 1 3 2 2) 0 = some C
       ∧ readsProb 6 4 2 3 (c_eval C (pureOf 6 (fun _ => false))) = 1 := by
-  have hW : GroverW 6 2 1 3 2 2 := Exercise.Spec.Grover.grover_W_is_inhabited.1
+  have hW : GroverW 6 2 1 3 2 2 := FormalRV.QParamSpec.Grover.grover_W_is_inhabited.1
   obtain ⟨⟨C, hC, _⟩, _⟩ :=
-    Exercise.Spec.Grover.grover_W_holds 6 (groverEnv 2 1 3 2 2) ⟨2, 1, 3, 2, 2, rfl, hW⟩
+    FormalRV.QParamSpec.Grover.grover_W_holds 6 (groverEnv 2 1 3 2 2) ⟨2, 1, 3, 2, 2, rfl, hW⟩
   refine ⟨C, hC, ?_⟩
   have h1 : groverProb 2 1 = 1 := by
-    rw [Exercise.Spec.Grover.L3.groverProb_eq_sq (by norm_num) 1,
-      Exercise.Spec.Grover.L3.groverAmp_two_one]
+    rw [FormalRV.QParamSpec.Grover.L3.groverProb_eq_sq (by norm_num) 1,
+      FormalRV.QParamSpec.Grover.L3.groverAmp_two_one]
     norm_num
   rw [grover_S_holds 6 (groverEnv 2 1 3 2 2) ⟨2, 1, 3, 2, 2, rfl, hW⟩ C hC 2 1 3 2 2 rfl hW, h1]
   norm_num
@@ -470,8 +470,8 @@ private theorem mczCE_eval (E : VarEnv) (m : Nat)
   | succ m' =>
       simp only [mczCE, CostExpr.eval, GPred.eval, h, hl0, hl1, hcrz]
       simp only [bne_iff_ne, ne_eq, Nat.succ_ne_zero, not_false_eq_true, if_true]
-      simp only [Exercise.Spec.DJ.foldl_const_cliff, List.length_range]
-      simp only [Exercise.Spec.Grover.cost_add_eq, Cost.mk.injEq]
+      simp only [FormalRV.QParamSpec.DJ.foldl_const_cliff, List.length_range]
+      simp only [FormalRV.QParamSpec.Grover.cost_add_eq, Cost.mk.injEq]
       refine ⟨by omega, by omega, by omega, by omega, by omega⟩
 
 /-- An `H`/`X` band over `n` wires costs `n` Clifford. -/
@@ -480,7 +480,7 @@ private theorem hBandCE_eval (E : VarEnv) (n : Nat)
     hBandCE.eval E [] = { cliff := n } := by
   have hl0 : GExpr.eval E [] (GExpr.lit 0) = 0 := rfl
   simp only [hBandCE, CostExpr.eval, h, hl0, Nat.sub_zero]
-  simp only [Exercise.Spec.DJ.foldl_const_cliff, List.length_range]
+  simp only [FormalRV.QParamSpec.DJ.foldl_const_cliff, List.length_range]
   simp
 
 /-- The record band costs `n` measurements and `n` Clifford. -/
@@ -489,8 +489,8 @@ private theorem recCE_eval (E : VarEnv) (n : Nat)
     recCE.eval E [] = { cliff := n, meas := n } := by
   have hl0 : GExpr.eval E [] (GExpr.lit 0) = 0 := rfl
   simp only [recCE, CostExpr.eval, h, hl0, Nat.sub_zero]
-  simp only [Exercise.Spec.DJ.foldl_const_cliff, List.length_range]
-  simp [Exercise.Spec.Grover.cost_add_eq]
+  simp only [FormalRV.QParamSpec.DJ.foldl_const_cliff, List.length_range]
+  simp [FormalRV.QParamSpec.Grover.cost_add_eq]
 
 /-- ★ **THE X-MASK IS `zeroBits`, ON THE NOSE** — the masked fold's `filter` length is literally
     `Grover.zeroBits s n`, which is what makes `R` read the marked string. -/
@@ -498,7 +498,7 @@ private theorem xMaskCE_eval (E : VarEnv) (n s : Nat)
     (h : GExpr.eval E [] (GExpr.var "n") = n)
     (hs : ∀ kk : Nat, GExpr.eval (("i", 0 + kk) :: E) [] (GExpr.var "s") = s)
     (hi : ∀ kk : Nat, GExpr.eval (("i", 0 + kk) :: E) [] (GExpr.var "i") = kk) :
-    xMaskCE.eval E [] = { cliff := Exercise.Spec.Grover.zeroBits s n } := by
+    xMaskCE.eval E [] = { cliff := FormalRV.QParamSpec.Grover.zeroBits s n } := by
   have hl0 : GExpr.eval E [] (GExpr.lit 0) = 0 := rfl
   have hflip : ∀ kk : Nat,
       (if GPred.eval (("i", 0 + kk) :: E) [] (GPred.testBit (GExpr.var "s") (GExpr.var "i")) = true
@@ -508,8 +508,8 @@ private theorem xMaskCE_eval (E : VarEnv) (n s : Nat)
     simp only [GPred.eval, hs, hi]
     cases hb : s.testBit kk <;> simp
   simp only [xMaskCE, CostExpr.eval, h, hl0, Nat.sub_zero, hflip]
-  simp only [Exercise.Spec.DJ.foldl_guard_cost]
-  simp only [Exercise.Spec.Grover.zeroBits]
+  simp only [FormalRV.QParamSpec.DJ.foldl_guard_cost]
+  simp only [FormalRV.QParamSpec.Grover.zeroBits]
   simp
 
 /-- ★★ **ONE ITERATION**, at abstract `n = m + 2` and abstract `s`: `28(n−2)` T, `4(n−2)` Toffoli,
@@ -520,7 +520,7 @@ private theorem iterCE_eval (E : VarEnv) (m s : Nat)
     (hi : ∀ kk : Nat, GExpr.eval (("i", 0 + kk) :: E) [] (GExpr.var "i") = kk) :
     iterCE.eval E []
       = { t := 28 * m, toff := 4 * m,
-          cliff := 4 * (m + 2) + 2 * Exercise.Spec.Grover.zeroBits s (m + 2) + 6 } := by
+          cliff := 4 * (m + 2) + 2 * FormalRV.QParamSpec.Grover.zeroBits s (m + 2) + 6 } := by
   have hsub : GExpr.eval E [] (GExpr.sub (GExpr.var "n") (GExpr.lit 2)) = m := by
     show GExpr.eval E [] (GExpr.var "n") - 2 = m
     rw [hn]; omega
@@ -529,7 +529,7 @@ private theorem iterCE_eval (E : VarEnv) (m s : Nat)
         = CostExpr.eval E [] a + CostExpr.eval E [] b := fun _ _ => rfl
   simp only [iterCE, hadd, mczCE_eval E m hsub, hBandCE_eval E (m + 2) hn,
     xMaskCE_eval E (m + 2) s hn hs hi]
-  simp only [Exercise.Spec.Grover.cost_add_eq, Cost.mk.injEq]
+  simp only [FormalRV.QParamSpec.Grover.cost_add_eq, Cost.mk.injEq]
   refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> first | trivial | omega
 
 /-- ★★★★★★ **DISCHARGED — `groverSpec`'s LAST HYPOTHESIS.**  The symbolic cost of the
@@ -547,7 +547,7 @@ private theorem iterCE_eval (E : VarEnv) (m s : Nat)
     `Circ.costN?` over the ELABORATE (loops unrolled at a concrete `env`); this one walks
     `Circ.costSym` over `Circ.pevalAt` (loops kept SYMBOLIC) and produces a single expression.
     Two objects, two walks — and they agree, which is the point. -/
-theorem grover_R_holds : Exercise.Spec.Grover.grover_R_count_symbolic := by
+theorem grover_R_holds : FormalRV.QParamSpec.Grover.grover_R_count_symbolic := by
   refine ⟨groverCE, grover_costSym_eq, ?_⟩
   intro n k s anc rec hn
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 2 := ⟨n - 2, by omega⟩
@@ -559,18 +559,18 @@ theorem grover_R_holds : Exercise.Spec.Grover.grover_R_count_symbolic := by
   have hbody : ∀ j : Nat,
       iterCE.eval (("t", 0 + j) :: groverEnv (m + 2) k s anc rec) []
         = { t := 28 * m, toff := 4 * m,
-            cliff := 4 * (m + 2) + 2 * Exercise.Spec.Grover.zeroBits s (m + 2) + 6 } := by
+            cliff := 4 * (m + 2) + 2 * FormalRV.QParamSpec.Grover.zeroBits s (m + 2) + 6 } := by
     intro j
     refine iterCE_eval _ m s rfl (fun kk => rfl) (fun kk => ?_)
     show 0 + kk = kk
     omega
   show CostExpr.eval (groverEnv (m + 2) k s anc rec) [] groverCE
-      = Exercise.Spec.Grover.groverCost (m + 2) k s
+      = FormalRV.QParamSpec.Grover.groverCost (m + 2) k s
   simp only [groverCE, CostExpr.eval, hk, hl0, Nat.sub_zero]
   simp only [hBandCE_eval _ (m + 2) hn', recCE_eval _ (m + 2) hn', hbody]
-  simp only [Exercise.Spec.DJ.foldl_const_cliff, List.length_range]
-  simp only [Exercise.Spec.Grover.groverCost, Nat.add_sub_cancel,
-    Exercise.Spec.Grover.cost_add_eq, Cost.mk.injEq]
+  simp only [FormalRV.QParamSpec.DJ.foldl_const_cliff, List.length_range]
+  simp only [FormalRV.QParamSpec.Grover.groverCost, Nat.add_sub_cancel,
+    FormalRV.QParamSpec.Grover.cost_add_eq, Cost.mk.injEq]
   refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> first | trivial | ring
 
 /-! ## §9. ★★★★★★★ **THE RECORD IS INHABITED — `groverSpec` WITH ZERO HYPOTHESES.**
@@ -580,11 +580,11 @@ theorem, and if any one of the six were a weakened restatement this would be a T
 
 /-- ★★★★★★★ **`GadgetSpec` FOR GROVER, FULLY INHABITED.**  No hypotheses, no `sorry`, no axiom
     beyond Lean's three. -/
-noncomputable def groverSpecFull : Exercise.Spec.GadgetSpec :=
+noncomputable def groverSpecFull : FormalRV.QParamSpec.GadgetSpec :=
   groverSpec_modulo_R_symbolic grover_R_holds
 
 /-- …and it carries THE program, not a lookalike. -/
-theorem groverSpecFull_prog : groverSpecFull.prog = Exercise.Programs.grover := rfl
+theorem groverSpecFull_prog : groverSpecFull.prog = FormalRV.QParamSpec.Programs.grover := rfl
 
 /-- …and its `R_holds` slot really is the theorem above, at `rknown := []`. -/
 theorem groverSpecFull_R_is_holds : groverSpecFull.R_holds = grover_R_holds := rfl
@@ -596,7 +596,7 @@ theorem groverSpecFull_rknown_is_empty : groverSpecFull.rknown = [] := rfl
 theorem groverSpecFull_S_is_holds : groverSpecFull.S_holds = grover_S_holds := rfl
 
 /-- ★ TYPE-LEVEL PIN: `grover_R_holds` inhabits EXACTLY `groverSpec`'s `hRsym` slot. -/
-theorem hRsym_discharged : Exercise.Spec.Grover.grover_R_count_symbolic := grover_R_holds
+theorem hRsym_discharged : FormalRV.QParamSpec.Grover.grover_R_count_symbolic := grover_R_holds
 
 #print axioms mcz_gadget_basisAct_le
 #print axioms iterate_lowering_is_the_L1_matrix_product_le
@@ -610,32 +610,32 @@ theorem hRsym_discharged : Exercise.Spec.Grover.grover_R_count_symbolic := grove
 #print axioms grover_R_holds
 #print axioms groverSpecFull
 
-end Exercise.Spec.GroverSClose
+end FormalRV.QParamSpec.GroverSClose
 
-#verify_clean Exercise.Spec.GroverSClose.mcz_gadget_basisAct_le
-#verify_clean Exercise.Spec.GroverSClose.iterate_lowering_is_the_L1_matrix_product_le
-#verify_clean Exercise.Spec.GroverSClose.iterate_lowering_obeys_l1Update
-#verify_clean Exercise.Spec.GroverSClose.grover_tripBody_holds
--- ★★★ the headline: the type of this one IS the shipped `Exercise.Spec.Grover.grover_S`.
-#verify_clean Exercise.Spec.GroverSClose.grover_S_holds
+#verify_clean FormalRV.QParamSpec.GroverSClose.mcz_gadget_basisAct_le
+#verify_clean FormalRV.QParamSpec.GroverSClose.iterate_lowering_is_the_L1_matrix_product_le
+#verify_clean FormalRV.QParamSpec.GroverSClose.iterate_lowering_obeys_l1Update
+#verify_clean FormalRV.QParamSpec.GroverSClose.grover_tripBody_holds
+-- ★★★ the headline: the type of this one IS the shipped `FormalRV.QParamSpec.Grover.grover_S`.
+#verify_clean FormalRV.QParamSpec.GroverSClose.grover_S_holds
 -- ★ the slot pin: five of six `groverSpec` hypotheses supplied by name.
-#verify_clean Exercise.Spec.GroverSClose.groverSpec_modulo_R_symbolic
-#verify_clean Exercise.Spec.GroverSClose.groverSpec_modulo_R_symbolic_prog
-#verify_clean Exercise.Spec.GroverSClose.groverSpec_modulo_R_symbolic_S_is_holds
-#verify_clean Exercise.Spec.GroverSClose.control_S_is_the_shipped_def
-#verify_clean Exercise.Spec.GroverSClose.control_trip_body_premise_is_met
-#verify_clean Exercise.Spec.GroverSClose.groverW_supplies_the_strict_dim_bound
-#verify_clean Exercise.Spec.GroverSClose.groverW_beats_the_strict_bound_by_two
-#verify_clean Exercise.Spec.GroverSClose.control_S_at_the_sharp_two_qubit_point
-#verify_clean Exercise.Spec.GroverSClose.control_grover_finds_the_marked_string_with_certainty
+#verify_clean FormalRV.QParamSpec.GroverSClose.groverSpec_modulo_R_symbolic
+#verify_clean FormalRV.QParamSpec.GroverSClose.groverSpec_modulo_R_symbolic_prog
+#verify_clean FormalRV.QParamSpec.GroverSClose.groverSpec_modulo_R_symbolic_S_is_holds
+#verify_clean FormalRV.QParamSpec.GroverSClose.control_S_is_the_shipped_def
+#verify_clean FormalRV.QParamSpec.GroverSClose.control_trip_body_premise_is_met
+#verify_clean FormalRV.QParamSpec.GroverSClose.groverW_supplies_the_strict_dim_bound
+#verify_clean FormalRV.QParamSpec.GroverSClose.groverW_beats_the_strict_bound_by_two
+#verify_clean FormalRV.QParamSpec.GroverSClose.control_S_at_the_sharp_two_qubit_point
+#verify_clean FormalRV.QParamSpec.GroverSClose.control_grover_finds_the_marked_string_with_certainty
 -- ★★★★★★ §8 — the LAST obligation.  `grover_costSym_eq` is the shipped walk's output pinned by
 -- `rfl`; `grover_R_holds` is `Grover.grover_R_count_symbolic`, the shipped `def`, unedited.
-#verify_clean Exercise.Spec.GroverSClose.grover_costSym_eq
-#verify_clean Exercise.Spec.GroverSClose.grover_R_holds
-#verify_clean Exercise.Spec.GroverSClose.hRsym_discharged
+#verify_clean FormalRV.QParamSpec.GroverSClose.grover_costSym_eq
+#verify_clean FormalRV.QParamSpec.GroverSClose.grover_R_holds
+#verify_clean FormalRV.QParamSpec.GroverSClose.hRsym_discharged
 -- ★★★★★★★ §9 — the record, INHABITED WITH ZERO HYPOTHESES.
-#verify_clean Exercise.Spec.GroverSClose.groverSpecFull
-#verify_clean Exercise.Spec.GroverSClose.groverSpecFull_prog
-#verify_clean Exercise.Spec.GroverSClose.groverSpecFull_R_is_holds
-#verify_clean Exercise.Spec.GroverSClose.groverSpecFull_rknown_is_empty
-#verify_clean Exercise.Spec.GroverSClose.groverSpecFull_S_is_holds
+#verify_clean FormalRV.QParamSpec.GroverSClose.groverSpecFull
+#verify_clean FormalRV.QParamSpec.GroverSClose.groverSpecFull_prog
+#verify_clean FormalRV.QParamSpec.GroverSClose.groverSpecFull_R_is_holds
+#verify_clean FormalRV.QParamSpec.GroverSClose.groverSpecFull_rknown_is_empty
+#verify_clean FormalRV.QParamSpec.GroverSClose.groverSpecFull_S_is_holds

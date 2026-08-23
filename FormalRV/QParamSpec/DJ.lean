@@ -1,9 +1,9 @@
 /-
-  Exercise.Spec.DJ — **§1 DEUTSCH–JOZSA, AS A `GadgetSpec`.**  STATEMENT ONLY; NOTHING IS PROVED
+  FormalRV.QParamSpec.DJ — **§1 DEUTSCH–JOZSA, AS A `GadgetSpec`.**  STATEMENT ONLY; NOTHING IS PROVED
   HERE THAT IS NOT MARKED AS PROVED.
 
-  `Exercise/SPECS.md` §1 states five lines in PROSE.  Prose cannot be discharged.  This file turns
-  each into a FIELD of `Exercise.Spec.GadgetSpec` (`Exercise/Spec/Norm.lean:119`), so that a missing
+  `FormalRV/QParamSpec/SPECS.md` §1 states five lines in PROSE.  Prose cannot be discharged.  This file turns
+  each into a FIELD of `FormalRV.QParamSpec.GadgetSpec` (`FormalRV/QParamSpec/Norm.lean:119`), so that a missing
   line is a TYPE ERROR rather than an omission nobody notices.
 
   ## How "statement without proof, and no `sorry`" is achieved
@@ -70,7 +70,7 @@
 
   ## ⚠⚠ THIRD PASS — 2026-08-17.  THE RECORD BAND MOVED, AND THREE CLAIMS CHANGED WITH IT
 
-  `programs/DJ.prog` now declares `program[q: rec + n, c: n]` and `Exercise/Parser.lean` resolves a
+  `programs/DJ.prog` now declares `program[q: rec + n, c: n]` and `FormalRV/QParamSpec/Parser.lean` resolves a
   program's PRIVATE, 0-based classical register immediately above its qubit width.  So record slot
   `i` is the physical wire `(rec + n) + i` where it was `rec + i`.  ★ `rec` is no longer a wire
   index at all; `djRecBase env = djRec env + djN env` is (§0).
@@ -112,12 +112,12 @@
   `mzInto` has no `CX` leg.  Replaced by two `#guard`s on what `W4` actually excludes now: at
   `rec = 0` record slot `0` IS the target wire `n`.
 -/
-import Exercise.Spec.Norm
-import Exercise.Programs
+import FormalRV.QParamSpec.Norm
+import FormalRV.QParamSpec.Programs
 -- ★ REUSE, NOT REBUILD: `circDepth` is the repo's own ASAP depth model, whose docstring
 -- (`ExH_QFT.lean:938-946`) says in as many words that it is "the merge the depth clause of `R`
 -- requires".  Verified green at HEAD before importing.
-import FormalRV.Lang.ExH_QFT
+import FormalRV.QParam.ExH_QFT
 -- ★ REUSE: `outcomeProb` is the repo's Born read-off over `c_eval` output, and `pureOf` is its
 -- basis state.  §3 generalises `outcomeProb` from one wire to a BAND and proves the two agree.
 import FormalRV.Shor.ProgramAdapters.Semantics.Measured.CircBornRail
@@ -125,29 +125,29 @@ import FormalRV.Shor.ProgramAdapters.Semantics.Measured.CircBornRail
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-namespace Exercise.Spec.DJ
+namespace FormalRV.QParamSpec.DJ
 
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
 open FormalRV.Framework.BaseCom (c_eval)
-open FormalRV.Lang (elabAt)
-open FormalRV.Lang.ExH (circDepth)
+open FormalRV.QParam (elabAt)
+open FormalRV.QParam.ExH (circDepth)
 open FormalRV.Shor.Program.Layering (opSupports)
 open FormalRV.Shor.ProgramAdapters.CircBornRail (outcomeProb)
 open FormalRV.Shor.ProgramAdapters.CircTwoRailBridge (pureOf)
-open Exercise.Spec (GadgetSpec comOps loopsRun)
+open FormalRV.QParamSpec (GadgetSpec comOps loopsRun)
 open Matrix
 
 /-! ## §0. The object under spec, and its three parameters
 
-⚠ `djProg` is an `abbrev` of `Exercise.Programs.dj`, NOT a copy.  One program, one place
+⚠ `djProg` is an `abbrev` of `FormalRV.QParamSpec.Programs.dj`, NOT a copy.  One program, one place
 (`SPEC_NORM.md` rule 4); `djSpec_prog` (§8) pins the identity by `rfl`. -/
 
-/-- **THE CIRCUIT.**  `Exercise/Programs.lean:35`. -/
-abbrev djProg : Circ := Exercise.Programs.dj
+/-- **THE CIRCUIT.**  `FormalRV/QParamSpec/Programs.lean:35`. -/
+abbrev djProg : Circ := FormalRV.QParamSpec.Programs.dj
 
-/-- **WHERE ITS ONE `call` RESOLVES.**  `djOracle` is `Exercise/Oracles.lean:71`. -/
-abbrev djGenv : GadgetEnv := Exercise.Oracles.exerciseGadgets
+/-- **WHERE ITS ONE `call` RESOLVES.**  `djOracle` is `FormalRV/QParamSpec/Oracles.lean:71`. -/
+abbrev djGenv : GadgetEnv := FormalRV.QParamSpec.Oracles.exerciseGadgets
 
 /-- The input-band width, read out of the environment exactly as the program reads it. -/
 def djN (env : VarEnv) : Nat := (GExpr.var "n").eval env []
@@ -155,7 +155,7 @@ def djN (env : VarEnv) : Nat := (GExpr.var "n").eval env []
 def djA (env : VarEnv) : Nat := (GExpr.var "a").eval env []
 /-- The `rec` parameter.  ⚠⚠ **IT IS NO LONGER THE BASE OF THE RECORD BAND — CHANGED 2026-08-17.**
     `programs/DJ.prog` now declares `program[q: rec + n, c: n]`: `rec + n` is the program's QUBIT
-    width and `c` is a PRIVATE, 0-BASED classical register that `Exercise/Parser.lean` places
+    width and `c` is a PRIVATE, 0-BASED classical register that `FormalRV/QParamSpec/Parser.lean` places
     immediately above it.  So `rec` is the width of the data-plus-padding band and the records
     start at `rec + n`.  Use `djRecBase`, never `djRec`, wherever a WIRE is meant. -/
 def djRec (env : VarEnv) : Nat := (GExpr.var "rec").eval env []
@@ -172,12 +172,12 @@ def djRecBase (env : VarEnv) : Nat := djRec env + djN env
 /-- Elaboration fuel.  ⚠ A CONSTANT, and that is a claim: `Circ.instantiate` unrolls a loop at ONE
     fuel level (`GateLang.lean:1261`, the `foldl` passes `fuel` unchanged into the body), so the
     fuel this program needs is bounded by its AST depth and does NOT grow with `n`.  `64` is the
-    same figure `Exercise/DJ.lean:32` already uses; the `lowers` obligation is what checks it. -/
+    same figure `FormalRV/QParamSpec/DJ.lean:32` already uses; the `lowers` obligation is what checks it. -/
 def djFuel : VarEnv → Nat := fun _ => 64
 
 /-! ## §1. ★★★★★★ THE PROMISE IS A THEOREM, NOT A HYPOTHESIS
 
-`djOracle` is DEFINED (`Exercise/Oracles.lean:71`): one `CX i n` for each `i < n` with bit `i` of
+`djOracle` is DEFINED (`FormalRV/QParamSpec/Oracles.lean:71`): one `CX i n` for each `i < n` with bit `i` of
 `a` set.  So the function it realises is the 𝔽₂-linear functional `f_a(x) = ⟨a, x⟩ mod 2`, and the
 Deutsch–Jozsa promise — *constant or balanced* — is a fact about a NUMBER.
 
@@ -377,7 +377,7 @@ Each clause is here because WITHOUT IT the rest of the spec is about a different
     precondition FOR now come from one text, and the copy that could drift is gone.
     `dj_W_eq` immediately below pins that the meaning did not move — by `Iff.rfl`, i.e. the two
     are DEFINITIONALLY equal, not merely equivalent. -/
-spec_def dj_requires from "programs/DJ.prog" for "program"
+spec_def dj_requires from "programs/DJ.spec" for "program"
 
 /-- **`dj_W dim env` — the precondition, as the record's `W` field.**  The `holds` of the parsed
     `requires`; see the five clauses above and in the `.prog` file. -/
@@ -403,8 +403,8 @@ theorem dj_W_eq (dim : Nat) (env : VarEnv) :
 
 /-! ## §3. THE ONE DEFINITION THIS LANE ADDS — and it is a MERGE, not a rail
 
-⚠ `Exercise/Spec/Norm.lean:296` records the residual: *"`S` for a measured program has no helper
-yet … `FormalRV/Lang/` ships no probability read-off"*.  That is half right.  `FormalRV/Shor/
+⚠ `FormalRV/QParamSpec/Norm.lean:296` records the residual: *"`S` for a measured program has no helper
+yet … `FormalRV/QParam/` ships no probability read-off"*.  That is half right.  `FormalRV/Shor/
 ProgramAdapters/Semantics/Measured/CircBornRail.lean:49` DOES ship one —
 
     `outcomeProb dim ρ n b = (Tr (P_b ρ P_bᴴ)).re`
@@ -601,9 +601,9 @@ def dj_R_depth : Prop :=
 
 /-! ## §7. `N` — NON-VACUITY.  A STATE IT MOVES, AND A CONFIGURATION WHERE IT IS FALSE -/
 
-/-- The balanced demo: `n = 3`, `a = 1` (`f(x) = x₀`), records at `4`.  `Exercise/DJ.lean:28`. -/
+/-- The balanced demo: `n = 3`, `a = 1` (`f(x) = x₀`), records at `4`.  `FormalRV/QParamSpec/DJ.lean:28`. -/
 def djEnvBalanced : VarEnv := [("n", 3), ("a", 1), ("rec", 4)]
-/-- The constant demo: `n = 3`, `a = 0` (`f ≡ 0`), records at `4`.  `Exercise/DJ.lean:30`. -/
+/-- The constant demo: `n = 3`, `a = 0` (`f ≡ 0`), records at `4`.  `FormalRV/QParamSpec/DJ.lean:30`. -/
 def djEnvConstant : VarEnv := [("n", 3), ("a", 0), ("rec", 4)]
 
 /-- **`dj_N_moves` — the record's `N_moves` field.  MAXIMAL SEPARATION, WITNESSED.**
@@ -782,7 +782,7 @@ structure DJObligations : Prop where
   -- field here in the first draft.  It is now `dj_promise` (§1), PROVED, so it is a hypothesis of
   -- nothing.  ⚠ Removing a discharged obligation is the only kind of shrinkage this ledger allows.
 
-/-- **★★★★★★ THE DELIVERABLE.**  `Exercise/SPECS.md` §1, as an inhabitant of the spec record —
+/-- **★★★★★★ THE DELIVERABLE.**  `FormalRV/QParamSpec/SPECS.md` §1, as an inhabitant of the spec record —
     modulo exactly the obligations listed above, and nothing else.
 
     Every one of the five categories is a FIELD here.  Delete any line and this does not compile;
@@ -812,14 +812,14 @@ def djSpec (h : DJObligations) : GadgetSpec where
   N_refuted  := h.N_refuted
 
 /-- **PROVED — THE SPEC CARRIES *THIS* CIRCUIT.**  By `rfl`, so no restatement can drift. -/
-theorem djSpec_prog (h : DJObligations) : (djSpec h).prog = Exercise.Programs.dj := rfl
+theorem djSpec_prog (h : DJObligations) : (djSpec h).prog = FormalRV.QParamSpec.Programs.dj := rfl
 
 /-- **PROVED — AND *THIS* ORACLE.**  `genv` is a field, so the oracle is part of the spec rather
     than an assumption about an unnamed environment. -/
-theorem djSpec_genv (h : DJObligations) : (djSpec h).genv = Exercise.Oracles.exerciseGadgets := rfl
+theorem djSpec_genv (h : DJObligations) : (djSpec h).genv = FormalRV.QParamSpec.Oracles.exerciseGadgets := rfl
 
 /-- **PROVED — THE PAYOFF, FOR FREE.**  `GadgetSpec.S_on_the_circuit` applies verbatim: at every
-    `W`-admitted point the elaboration of `Exercise.Programs.dj` lowers, does at least one
+    `W`-admitted point the elaboration of `FormalRV.QParamSpec.Programs.dj` lowers, does at least one
     operation, and satisfies `dj_S`.  No extra hypothesis, no second statement of the spec. -/
 theorem djSpec_S_on_the_circuit (h : DJObligations) (dim : Nat) (env : VarEnv)
     (hw : dj_W dim env) :
@@ -868,7 +868,7 @@ theorem dj_decides_constancy (h : DJObligations) (dim : Nat) (env : VarEnv) (hw 
 
 /-! ## §9. ⚠⚠ TWO VACUITY FINDINGS, AS COMPILED FACTS
 
-Both are about GUARDS that do not guard.  Neither is repairable from `Exercise/Spec/DJ.lean`; both
+Both are about GUARDS that do not guard.  Neither is repairable from `FormalRV/QParamSpec/DJ.lean`; both
 are stated here so they cannot close by assertion. -/
 
 /-- The zero-trip environment: `n = 0`, `a = 1`, records at `4`. -/
@@ -1004,25 +1004,25 @@ private def envAt (n a rec : Nat) : VarEnv := [("n", n), ("a", a), ("rec", rec)]
 
 /-! ## §10b. VERIFIER GATE — every theorem this file STATES AS PROVED -/
 
-#verify_clean Exercise.Spec.DJ.djF_zero
-#verify_clean Exercise.Spec.DJ.djF_congr
-#verify_clean Exercise.Spec.DJ.djF_flip
-#verify_clean Exercise.Spec.DJ.djF_exists_set_bit
-#verify_clean Exercise.Spec.DJ.djF_balanced
-#verify_clean Exercise.Spec.DJ.dj_promise_balanced_holds
-#verify_clean Exercise.Spec.DJ.dj_promise
-#verify_clean Exercise.Spec.DJ.probAllRecordsZero_one
-#verify_clean Exercise.Spec.DJ.recProj_zero
-#verify_clean Exercise.Spec.DJ.djEnvOverflow_params
-#verify_clean Exercise.Spec.DJ.djEnvBalanced_params
-#verify_clean Exercise.Spec.DJ.djEnvConstant_params
-#verify_clean Exercise.Spec.DJ.dj_W_is_satisfiable
-#verify_clean Exercise.Spec.DJ.dj_decides_constancy
+#verify_clean FormalRV.QParamSpec.DJ.djF_zero
+#verify_clean FormalRV.QParamSpec.DJ.djF_congr
+#verify_clean FormalRV.QParamSpec.DJ.djF_flip
+#verify_clean FormalRV.QParamSpec.DJ.djF_exists_set_bit
+#verify_clean FormalRV.QParamSpec.DJ.djF_balanced
+#verify_clean FormalRV.QParamSpec.DJ.dj_promise_balanced_holds
+#verify_clean FormalRV.QParamSpec.DJ.dj_promise
+#verify_clean FormalRV.QParamSpec.DJ.probAllRecordsZero_one
+#verify_clean FormalRV.QParamSpec.DJ.recProj_zero
+#verify_clean FormalRV.QParamSpec.DJ.djEnvOverflow_params
+#verify_clean FormalRV.QParamSpec.DJ.djEnvBalanced_params
+#verify_clean FormalRV.QParamSpec.DJ.djEnvConstant_params
+#verify_clean FormalRV.QParamSpec.DJ.dj_W_is_satisfiable
+#verify_clean FormalRV.QParamSpec.DJ.dj_decides_constancy
 -- ★ the two that tie this file to `programs/DJ.prog`'s `spec program:` block
-#verify_clean Exercise.Spec.DJ.dj_W_eq
-#verify_clean Exercise.Spec.DJ.djEnvOverflow_violates_dj_W
-#verify_clean Exercise.Spec.DJ.djEnvOverflow_violates_exactly_W5
-#verify_clean Exercise.Spec.DJ.djF_overflow_is_constant
+#verify_clean FormalRV.QParamSpec.DJ.dj_W_eq
+#verify_clean FormalRV.QParamSpec.DJ.djEnvOverflow_violates_dj_W
+#verify_clean FormalRV.QParamSpec.DJ.djEnvOverflow_violates_exactly_W5
+#verify_clean FormalRV.QParamSpec.DJ.djF_overflow_is_constant
 
 /-! ════════════════════════════════════════════════════════════════════════════════════════════
 ## §12. ★ THE PROOF LANE — obligations DISCHARGED
@@ -1050,24 +1050,24 @@ bundle is closed.
 theorem dj_loopsLiveSource_holds (dim : Nat) (env : VarEnv) (hw : dj_W dim env) :
     loopsRun [] env djProg = true := by
   have hn : 0 < djN env := hw.1
-  simp [djProg, Exercise.Programs.dj, Exercise.Programs.v, Exercise.Programs.n0,
-    Exercise.Programs.gc, Circ.mzInto, loopsRun]
+  simp [djProg, FormalRV.QParamSpec.Programs.dj, FormalRV.QParamSpec.Programs.v, FormalRV.QParamSpec.Programs.n0,
+    FormalRV.QParamSpec.Programs.gc, Circ.mzInto, loopsRun]
   exact hn
 
 
-#verify_clean Exercise.Spec.DJ.djSpec_prog
-#verify_clean Exercise.Spec.DJ.djSpec_genv
-#verify_clean Exercise.Spec.DJ.djSpec_S_on_the_circuit
-#verify_clean Exercise.Spec.DJ.djSpec_R_at_every_env
-#verify_clean Exercise.Spec.DJ.loopsLive_is_vacuous_on_the_elaborated_term
-#verify_clean Exercise.Spec.DJ.djEnvZero_is_a_real_degeneracy
-#verify_clean Exercise.Spec.DJ.circDepth_is_vacuous_on_an_uninlined_call
+#verify_clean FormalRV.QParamSpec.DJ.djSpec_prog
+#verify_clean FormalRV.QParamSpec.DJ.djSpec_genv
+#verify_clean FormalRV.QParamSpec.DJ.djSpec_S_on_the_circuit
+#verify_clean FormalRV.QParamSpec.DJ.djSpec_R_at_every_env
+#verify_clean FormalRV.QParamSpec.DJ.loopsLive_is_vacuous_on_the_elaborated_term
+#verify_clean FormalRV.QParamSpec.DJ.djEnvZero_is_a_real_degeneracy
+#verify_clean FormalRV.QParamSpec.DJ.circDepth_is_vacuous_on_an_uninlined_call
 
 /-! ### §12.1 GROUNDNESS — the Layer-1 half of `lowers`, at ABSTRACT `n` and `a`
 
 `GadgetSpec.lowers` asks for a `BaseCom`.  `Circ.toBaseCom` returns `none` on any surviving
 `.call`, `.ite`, `forRange*` or `.inv`, so the FIRST thing `lowers` needs is that elaboration has
-removed all four — which is exactly `FormalRV.Lang.isGround`.  Nothing below evaluates `n` or `a`:
+removed all four — which is exactly `FormalRV.QParam.isGround`.  Nothing below evaluates `n` or `a`:
 the loops are handled by `isGround_unrollAsc` at an abstract trip count and the oracle's
 compile-time `ite` by a case split on its predicate, so this is a ∀-width statement.
 -/
@@ -1090,7 +1090,7 @@ theorem djOracle_defines :
     so each cell is either a ground `CX` or `skip`; `isGround_unrollAsc` then lifts that to the
     whole unrolling at an ABSTRACT trip count. -/
 theorem djOracle_elab_isGround (aenv : ArrEnv) (env : VarEnv) (f : Nat) (nE aE : GExpr) :
-    FormalRV.Lang.isGround
+    FormalRV.QParam.isGround
       (elabAt djGenv aenv (f + 4) env (Circ.call "djOracle" [nE, aE] MapExpr.idM)) = true := by
   obtain ⟨d, hfind, hparams, hbody⟩ := djOracle_defines
   -- ⚠ THE FUEL IS A SHAPE, `f + 4`, AND ALL FOUR LEVELS ARE FORCED: one for the `call`, one for
@@ -1100,38 +1100,38 @@ theorem djOracle_elab_isGround (aenv : ArrEnv) (env : VarEnv) (f : Nat) (nE aE :
   -- the fourth level does not make this theorem harder to prove; it makes it FALSE.
   -- `f + 4` and `f + 1 + 1 + 1 + 1` are defeq but not syntactically equal and `rw` matches
   -- syntactically, so `show` is what re-associates them.
-  show FormalRV.Lang.isGround
+  show FormalRV.QParam.isGround
     (elabAt djGenv aenv (f + 1 + 1 + 1 + 1) env (Circ.call "djOracle" [nE, aE] MapExpr.idM)) = true
-  rw [FormalRV.Lang.elab_call_idM djGenv aenv (f + 1 + 1 + 1) env hfind [nE, aE]
+  rw [FormalRV.QParam.elab_call_idM djGenv aenv (f + 1 + 1 + 1) env hfind [nE, aE]
         (m := MapExpr.idM) rfl, hparams, hbody]
   -- the callee body, arguments literalised: the loop bound is now a `.lit`
-  show FormalRV.Lang.isGround
+  show FormalRV.QParam.isGround
     (elabAt djGenv aenv (f + 1 + 1 + 1) env
       (Circ.forRange "i" (.lit 0) (.lit (nE.eval env aenv))
         (Circ.ite (GPred.testBit (.lit (aE.eval env aenv)) (.var "i"))
           (Circ.CX (.var "i") (.lit (nE.eval env aenv))) Circ.skip))) = true
-  rw [FormalRV.Lang.elab_forRange]
+  rw [FormalRV.QParam.elab_forRange]
   -- ★ ABSTRACT TRIP COUNT — nothing here evaluates `n`
-  refine FormalRV.Lang.isGround_unrollAsc (fun k => ?_) _
+  refine FormalRV.QParam.isGround_unrollAsc (fun k => ?_) _
   -- ★ ONE CELL: the compile-time branch RESOLVES, and both arms are ground
-  rw [FormalRV.Lang.elab_ite]
+  rw [FormalRV.QParam.elab_ite]
   cases (GPred.testBit (GExpr.lit (aE.eval env aenv)) (GExpr.var "i")).eval
       (("i", (GExpr.lit 0).eval env aenv + k) :: env) aenv
-  · simp only [Bool.false_eq_true, if_false, FormalRV.Lang.elab_skip]
+  · simp only [Bool.false_eq_true, if_false, FormalRV.QParam.elab_skip]
     rfl
-  · simp only [if_true, FormalRV.Lang.elab_CX]
+  · simp only [if_true, FormalRV.QParam.elab_CX]
     rfl
 
 
 /-- An `H` layer over `[0, n)` elaborates ground, ∀ trip count, ∀ fuel ≥ 2.  Shared by DJ's two
     `H` bands and — verbatim in shape — by Grover's. -/
 theorem hBand_elab_isGround (aenv : ArrEnv) (env : VarEnv) (g : Nat) (nE : GExpr) :
-    FormalRV.Lang.isGround
+    FormalRV.QParam.isGround
       (elabAt djGenv aenv (g + 2) env
         (Circ.forRange "i" (.lit 0) nE (Circ.H (.var "i")))) = true := by
-  rw [FormalRV.Lang.elab_forRange]
-  refine FormalRV.Lang.isGround_unrollAsc (fun k => ?_) _
-  rw [FormalRV.Lang.elab_H]
+  rw [FormalRV.QParam.elab_forRange]
+  refine FormalRV.QParam.isGround_unrollAsc (fun k => ?_) _
+  rw [FormalRV.QParam.elab_H]
   rfl
 
 /-- **★ THE JOINT READOUT BAND ELABORATES GROUND**, ∀ trip count, ∀ fuel ≥ 5.
@@ -1142,15 +1142,15 @@ theorem hBand_elab_isGround (aenv : ArrEnv) (env : VarEnv) (g : Nat) (nE : GExpr
     object", at its Layer-1 half.  ⚠ FIVE fuel levels, and they are all forced: `forRange`, the
     `seq`, the `cif`, the `seq` inside it, and the leaf. -/
 theorem recordBand_elab_isGround (aenv : ArrEnv) (env : VarEnv) (g : Nat) (nE recE : GExpr) :
-    FormalRV.Lang.isGround
+    FormalRV.QParam.isGround
       (elabAt djGenv aenv (g + 5) env
         (Circ.forRange "i" (.lit 0) nE (Circ.mzInto (.var "i") (recE.add (.var "i"))))) = true := by
-  rw [FormalRV.Lang.elab_forRange]
-  refine FormalRV.Lang.isGround_unrollAsc (fun k => ?_) _
+  rw [FormalRV.QParam.elab_forRange]
+  refine FormalRV.QParam.isGround_unrollAsc (fun k => ?_) _
   -- ★ one step shorter than it was: `mzInto` has no `CX` layer, so the old
   --   `elab_seq ; elab_CX` pair inside the `cif` body is gone.
-  rw [Circ.mzInto, FormalRV.Lang.elab_seq, FormalRV.Lang.elab_measure, FormalRV.Lang.elab_cif,
-    FormalRV.Lang.elab_X]
+  rw [Circ.mzInto, FormalRV.QParam.elab_seq, FormalRV.QParam.elab_measure, FormalRV.QParam.elab_cif,
+    FormalRV.QParam.elab_X]
   rfl
 
 /-- **★★★★★ THE WHOLE DEUTSCH–JOZSA PROGRAM ELABORATES GROUND — ∀ `n`, ∀ `a`, ∀ `rec`, ∀ fuel ≥ 10.**
@@ -1164,8 +1164,8 @@ theorem recordBand_elab_isGround (aenv : ArrEnv) (env : VarEnv) (g : Nat) (nE re
     ⚠ TEN fuel levels, and the bound is TIGHT in shape, not generous: five `.seq` nodes peel one
     level each, and the deepest component (the record band) then needs five of its own. -/
 theorem djProg_elab_isGround (env : VarEnv) (f : Nat) :
-    FormalRV.Lang.isGround (elabAt djGenv [] (f + 10) env djProg) = true := by
-  show FormalRV.Lang.isGround
+    FormalRV.QParam.isGround (elabAt djGenv [] (f + 10) env djProg) = true := by
+  show FormalRV.QParam.isGround
     (elabAt djGenv [] (f + 10) env
       (Circ.forRange "i" (.lit 0) (.var "n") (Circ.H (.var "i"))
         ⨾ Circ.X (.var "n") ⨾ Circ.H (.var "n")
@@ -1173,16 +1173,16 @@ theorem djProg_elab_isGround (env : VarEnv) (f : Nat) :
         ⨾ Circ.forRange "i" (.lit 0) (.var "n") (Circ.H (.var "i"))
         ⨾ Circ.forRange "i" (.lit 0) (.var "n")
             (Circ.mzInto (.var "i") (((GExpr.var "rec").add (.var "n")).add (.var "i"))))) = true
-  rw [FormalRV.Lang.elab_seq, FormalRV.Lang.elab_seq, FormalRV.Lang.elab_seq,
-    FormalRV.Lang.elab_seq, FormalRV.Lang.elab_seq]
-  simp only [FormalRV.Lang.isGround, Bool.and_eq_true]
+  rw [FormalRV.QParam.elab_seq, FormalRV.QParam.elab_seq, FormalRV.QParam.elab_seq,
+    FormalRV.QParam.elab_seq, FormalRV.QParam.elab_seq]
+  simp only [FormalRV.QParam.isGround, Bool.and_eq_true]
   -- ⚠ `⨾` is `infixr:25` (`GateLang.lean:423`), so the `isGround` conjunction nests to the RIGHT.
   refine ⟨hBand_elab_isGround [] env (f + 7) _,
           ?_, ?_, djOracle_elab_isGround [] env (f + 2) _ _,
           hBand_elab_isGround [] env (f + 3) _,
           recordBand_elab_isGround [] env f _ _⟩
-  · rw [FormalRV.Lang.elab_X]; rfl
-  · rw [FormalRV.Lang.elab_H]; rfl
+  · rw [FormalRV.QParam.elab_X]; rfl
+  · rw [FormalRV.QParam.elab_H]; rfl
 
 
 /-- **★ DISCHARGED — `DJObligations.loopsLive`.**  Immediate from `djProg_elab_isGround` and
@@ -1210,8 +1210,8 @@ theorem hBand_elab_lowers {dim : Nat} (env : VarEnv) (g : Nat) (nE : GExpr) (off
     ((elabAt djGenv [] (g + 2) env
         (Circ.forRange "i" (.lit 0) nE (Circ.H (.var "i")))).toBaseCom [] dim env off).isSome
       = true := by
-  rw [FormalRV.Lang.elab_forRange]
-  exact lower_unrollAsc [] (fun k => by rw [FormalRV.Lang.elab_H]; exact lower_H [] _ env off) _
+  rw [FormalRV.QParam.elab_forRange]
+  exact lower_unrollAsc [] (fun k => by rw [FormalRV.QParam.elab_H]; exact lower_H [] _ env off) _
 
 /-- The oracle lowers: each cell is a `CX` or a `skip`. -/
 theorem djOracle_elab_lowers {dim : Nat} (env : VarEnv) (f : Nat) (nE aE : GExpr) (off : Nat) :
@@ -1220,21 +1220,21 @@ theorem djOracle_elab_lowers {dim : Nat} (env : VarEnv) (f : Nat) (nE aE : GExpr
   obtain ⟨d, hfind, hparams, hbody⟩ := djOracle_defines
   show (((elabAt djGenv [] (f + 1 + 1 + 1 + 1) env
       (Circ.call "djOracle" [nE, aE] MapExpr.idM))).toBaseCom [] dim env off).isSome = true
-  rw [FormalRV.Lang.elab_call_idM djGenv [] (f + 1 + 1 + 1) env hfind [nE, aE]
+  rw [FormalRV.QParam.elab_call_idM djGenv [] (f + 1 + 1 + 1) env hfind [nE, aE]
         (m := MapExpr.idM) rfl, hparams, hbody]
   show ((elabAt djGenv [] (f + 1 + 1 + 1) env
       (Circ.forRange "i" (.lit 0) (.lit (nE.eval env []))
         (Circ.ite (GPred.testBit (.lit (aE.eval env [])) (.var "i"))
           (Circ.CX (.var "i") (.lit (nE.eval env []))) Circ.skip))).toBaseCom [] dim env off).isSome
       = true
-  rw [FormalRV.Lang.elab_forRange]
+  rw [FormalRV.QParam.elab_forRange]
   refine lower_unrollAsc [] (fun k => ?_) _
-  rw [FormalRV.Lang.elab_ite]
+  rw [FormalRV.QParam.elab_ite]
   cases (GPred.testBit (GExpr.lit (aE.eval env [])) (GExpr.var "i")).eval
       (("i", (GExpr.lit 0).eval env [] + k) :: env) []
-  · simp only [Bool.false_eq_true, if_false, FormalRV.Lang.elab_skip]
+  · simp only [Bool.false_eq_true, if_false, FormalRV.QParam.elab_skip]
     exact lower_skip [] env off
-  · simp only [if_true, FormalRV.Lang.elab_CX]
+  · simp only [if_true, FormalRV.QParam.elab_CX]
     exact lower_CX [] _ _ env off
 
 /-- ★ The joint readout band lowers: `measure ⨾ cif (CX ⨾ X)`, one rule per constructor. -/
@@ -1243,11 +1243,11 @@ theorem recordBand_elab_lowers {dim : Nat} (env : VarEnv) (g : Nat) (nE recE : G
         (Circ.forRange "i" (.lit 0) nE
           (Circ.mzInto (.var "i") (recE.add (.var "i"))))).toBaseCom [] dim env off).isSome
       = true := by
-  rw [FormalRV.Lang.elab_forRange]
+  rw [FormalRV.QParam.elab_forRange]
   refine lower_unrollAsc [] (fun k => ?_) _
   -- ★ no `CX` leg any more: the measurement writes the record itself.
-  rw [Circ.mzInto, FormalRV.Lang.elab_seq, FormalRV.Lang.elab_measure, FormalRV.Lang.elab_cif,
-    FormalRV.Lang.elab_X]
+  rw [Circ.mzInto, FormalRV.QParam.elab_seq, FormalRV.QParam.elab_measure, FormalRV.QParam.elab_cif,
+    FormalRV.QParam.elab_X]
   exact lower_seq [] (lower_measure [] _ _ env off) (lower_cif [] (lower_X [] _ env off))
 
 /-- **★★★★★ DISCHARGED — `DJObligations.lowers`.**  ∀ `dim`, ∀ `env`, at every `W`-admitted point:
@@ -1266,7 +1266,7 @@ theorem dj_lowers_holds (dim : Nat) (env : VarEnv) (_hw : dj_W dim env) :
     (hBand_elab_lowers (dim := dim) env 61 (.var "n") 0)
   obtain ⟨C3, h3⟩ := Option.isSome_iff_exists.mp
     (show ((elabAt djGenv [] (60 + 1) env (Circ.H (.var "n"))).toBaseCom [] dim env 0).isSome = true
-      by rw [FormalRV.Lang.elab_H]; exact lower_H [] _ env 0)
+      by rw [FormalRV.QParam.elab_H]; exact lower_H [] _ env 0)
   obtain ⟨C4, h4⟩ := Option.isSome_iff_exists.mp
     (djOracle_elab_lowers (dim := dim) env 56 (.var "n") (.var "a") 0)
   obtain ⟨C5, h5⟩ := Option.isSome_iff_exists.mp
@@ -1277,7 +1277,7 @@ theorem dj_lowers_holds (dim : Nat) (env : VarEnv) (_hw : dj_W dim env) :
     (recordBand_elab_lowers (dim := dim) env 54 (.var "n") ((GExpr.var "rec").add (.var "n")) 0)
   have h2 : (elabAt djGenv [] (61 + 1) env (Circ.X (.var "n"))).toBaseCom [] dim env 0
       = some (Com.embedU (BaseUCom.X (0 + (GExpr.var "n").eval env []))) := by
-    rw [FormalRV.Lang.elab_X]; rfl
+    rw [FormalRV.QParam.elab_X]; rfl
   -- ★ the witness is NAMED, so `0 < comOps` is a computation on it and not a second existential
   have heq : (elabAt djGenv [] (djFuel env) env djProg).toBaseCom [] dim env 0
       = some (Com.useq C1 (Com.useq (Com.embedU (BaseUCom.X (0 + (GExpr.var "n").eval env [])))
@@ -1290,8 +1290,8 @@ theorem dj_lowers_holds (dim : Nat) (env : VarEnv) (_hw : dj_W dim env) :
         ⨾ Circ.forRange "i" (.lit 0) (.var "n")
             (Circ.mzInto (.var "i") (((GExpr.var "rec").add (.var "n")).add (.var "i"))))).toBaseCom
       [] dim env 0) = _
-    rw [FormalRV.Lang.elab_seq, FormalRV.Lang.elab_seq, FormalRV.Lang.elab_seq,
-      FormalRV.Lang.elab_seq, FormalRV.Lang.elab_seq]
+    rw [FormalRV.QParam.elab_seq, FormalRV.QParam.elab_seq, FormalRV.QParam.elab_seq,
+      FormalRV.QParam.elab_seq, FormalRV.QParam.elab_seq]
     exact lower_seq_eq [] h1 (lower_seq_eq [] h2 (lower_seq_eq [] h3
       (lower_seq_eq [] h4 (lower_seq_eq [] h5 h6))))
   refine ⟨_, heq, ?_⟩
@@ -1400,30 +1400,30 @@ theorem dj_R_holds : ∃ ce : CostExpr,
   -- why it is not a `@[simp]` lemma.
   simp only [CostExpr.eval]
   simp only [foldl_const_cliff, foldl_guard_cost]
-  simp [cost_add_eq, List.length_range, djCost, djN, djA, Exercise.Programs.v,
-    Exercise.Programs.n0, Exercise.Oracles.v, Exercise.Oracles.n0, GPred.subst, GExpr.subst,
+  simp [cost_add_eq, List.length_range, djCost, djN, djA, FormalRV.QParamSpec.Programs.v,
+    FormalRV.QParamSpec.Programs.n0, FormalRV.QParamSpec.Oracles.v, FormalRV.QParamSpec.Oracles.n0, GPred.subst, GExpr.subst,
     GPred.eval, GExpr.eval, Nat.sub_zero, Nat.zero_add, popCountBelow_eq_filter_length,
     Cost.mk.injEq]
   omega
 
 
-#verify_clean Exercise.Spec.DJ.dj_loopsLiveSource_holds
-#verify_clean Exercise.Spec.DJ.djOracle_defines
-#verify_clean Exercise.Spec.DJ.djOracle_elab_isGround
-#verify_clean Exercise.Spec.DJ.hBand_elab_isGround
-#verify_clean Exercise.Spec.DJ.recordBand_elab_isGround
-#verify_clean Exercise.Spec.DJ.djProg_elab_isGround
-#verify_clean Exercise.Spec.DJ.dj_loopsLive_holds
-#verify_clean Exercise.Spec.DJ.hBand_elab_lowers
-#verify_clean Exercise.Spec.DJ.djOracle_elab_lowers
-#verify_clean Exercise.Spec.DJ.recordBand_elab_lowers
-#verify_clean Exercise.Spec.DJ.dj_lowers_holds
-#verify_clean Exercise.Spec.DJ.cost_add_eq
-#verify_clean Exercise.Spec.DJ.costSum_const
-#verify_clean Exercise.Spec.DJ.foldl_const_cliff
-#verify_clean Exercise.Spec.DJ.foldl_guard_cost
-#verify_clean Exercise.Spec.DJ.popCountBelow_eq_filter_length
-#verify_clean Exercise.Spec.DJ.dj_R_holds
+#verify_clean FormalRV.QParamSpec.DJ.dj_loopsLiveSource_holds
+#verify_clean FormalRV.QParamSpec.DJ.djOracle_defines
+#verify_clean FormalRV.QParamSpec.DJ.djOracle_elab_isGround
+#verify_clean FormalRV.QParamSpec.DJ.hBand_elab_isGround
+#verify_clean FormalRV.QParamSpec.DJ.recordBand_elab_isGround
+#verify_clean FormalRV.QParamSpec.DJ.djProg_elab_isGround
+#verify_clean FormalRV.QParamSpec.DJ.dj_loopsLive_holds
+#verify_clean FormalRV.QParamSpec.DJ.hBand_elab_lowers
+#verify_clean FormalRV.QParamSpec.DJ.djOracle_elab_lowers
+#verify_clean FormalRV.QParamSpec.DJ.recordBand_elab_lowers
+#verify_clean FormalRV.QParamSpec.DJ.dj_lowers_holds
+#verify_clean FormalRV.QParamSpec.DJ.cost_add_eq
+#verify_clean FormalRV.QParamSpec.DJ.costSum_const
+#verify_clean FormalRV.QParamSpec.DJ.foldl_const_cliff
+#verify_clean FormalRV.QParamSpec.DJ.foldl_guard_cost
+#verify_clean FormalRV.QParamSpec.DJ.popCountBelow_eq_filter_length
+#verify_clean FormalRV.QParamSpec.DJ.dj_R_holds
 
 
 /-! ### §12.4 `N_refuted` — THE BORN READ-OFF AT THE FALSIFYING CONFIGURATION
@@ -1650,17 +1650,17 @@ theorem dj_N_refuted_holds : ¬ dj_N_false_at := by
     ov_probAllRecordsZero, show djA djEnvOverflow = 2 from rfl] at hS
   norm_num at hS
 
-#verify_clean Exercise.Spec.DJ.meas_on_clear_wire
-#verify_clean Exercise.Spec.DJ.trace_two_term
-#verify_clean Exercise.Spec.DJ.djEnvOverflow_lowering
-#verify_clean Exercise.Spec.DJ.ov_prefix_vector
-#verify_clean Exercise.Spec.DJ.proj0_true_ovPsi
-#verify_clean Exercise.Spec.DJ.proj0_false_ovPsi
-#verify_clean Exercise.Spec.DJ.proj3_false_ovPsi
-#verify_clean Exercise.Spec.DJ.ovCom_channel
-#verify_clean Exercise.Spec.DJ.ovPsi_trace
-#verify_clean Exercise.Spec.DJ.ov_probAllRecordsZero
-#verify_clean Exercise.Spec.DJ.dj_N_refuted_holds
+#verify_clean FormalRV.QParamSpec.DJ.meas_on_clear_wire
+#verify_clean FormalRV.QParamSpec.DJ.trace_two_term
+#verify_clean FormalRV.QParamSpec.DJ.djEnvOverflow_lowering
+#verify_clean FormalRV.QParamSpec.DJ.ov_prefix_vector
+#verify_clean FormalRV.QParamSpec.DJ.proj0_true_ovPsi
+#verify_clean FormalRV.QParamSpec.DJ.proj0_false_ovPsi
+#verify_clean FormalRV.QParamSpec.DJ.proj3_false_ovPsi
+#verify_clean FormalRV.QParamSpec.DJ.ovCom_channel
+#verify_clean FormalRV.QParamSpec.DJ.ovPsi_trace
+#verify_clean FormalRV.QParamSpec.DJ.ov_probAllRecordsZero
+#verify_clean FormalRV.QParamSpec.DJ.dj_N_refuted_holds
 
 
 /-! ### §12.5 ★★★★★★ THE PHASE-KICKBACK CALCULUS — the shared layer `S` was missing
@@ -1908,7 +1908,7 @@ def recStep (f : Nat → Bool) (i r : Nat) : Nat → Bool :=
     does NOT compute `recStep`. The old cell could not see this because it re-measured the qubit
     rather than the record, so its guard never depended on `f r` at all.
 
-    ⇒ This is the same contract `Exercise/Parser.lean`'s `checkFile` enforces syntactically
+    ⇒ This is the same contract `FormalRV/QParamSpec/Parser.lean`'s `checkFile` enforces syntactically
     (write-once + slots in time order); here it appears as the semantic side condition it is. -/
 theorem recCell_minusAt (dim i r c : Nat) (hi : i < dim) (hr : r < dim) (hir : i ≠ r)
     (hic : i ≠ c) (hrc : r ≠ c) (f : Nat → Bool) (hr0 : f r = false) :
@@ -2003,27 +2003,27 @@ theorem probAllRecordsZero_minusAt (dim rec c n : Nat) (hc : c < dim)
 
 theorem ovPsi_eq_minusAt : ovPsi = minusAt 4 1 (fun _ => false) := rfl
 
-#verify_clean Exercise.Spec.DJ.minusAt_update_self
-#verify_clean Exercise.Spec.DJ.cnot_minusAt
-#verify_clean Exercise.Spec.DJ.z_minusAt
-#verify_clean Exercise.Spec.DJ.x_minusAt
-#verify_clean Exercise.Spec.DJ.funbool_to_nat_eq_imp
-#verify_clean Exercise.Spec.DJ.funbool_to_nat_update_ne
-#verify_clean Exercise.Spec.DJ.sqrt2_half_sq
-#verify_clean Exercise.Spec.DJ.trace_minusAt
-#verify_clean Exercise.Spec.DJ.proj_minusAt
-#verify_clean Exercise.Spec.DJ.minusProj_f_to_vec
-#verify_clean Exercise.Spec.DJ.minusProj_minusAt
-#verify_clean Exercise.Spec.DJ.minusProj_eq_pad
-#verify_clean Exercise.Spec.DJ.pad_comm_minusProj
-#verify_clean Exercise.Spec.DJ.cnot_minusProj
-#verify_clean Exercise.Spec.DJ.meas_on_set_wire
-#verify_clean Exercise.Spec.DJ.cnot_off_minusAt
-#verify_clean Exercise.Spec.DJ.recCell_minusAt
-#verify_clean Exercise.Spec.DJ.recProj_succ
-#verify_clean Exercise.Spec.DJ.recProj_minusAt
-#verify_clean Exercise.Spec.DJ.probAllRecordsZero_minusAt
-#verify_clean Exercise.Spec.DJ.ovPsi_eq_minusAt
+#verify_clean FormalRV.QParamSpec.DJ.minusAt_update_self
+#verify_clean FormalRV.QParamSpec.DJ.cnot_minusAt
+#verify_clean FormalRV.QParamSpec.DJ.z_minusAt
+#verify_clean FormalRV.QParamSpec.DJ.x_minusAt
+#verify_clean FormalRV.QParamSpec.DJ.funbool_to_nat_eq_imp
+#verify_clean FormalRV.QParamSpec.DJ.funbool_to_nat_update_ne
+#verify_clean FormalRV.QParamSpec.DJ.sqrt2_half_sq
+#verify_clean FormalRV.QParamSpec.DJ.trace_minusAt
+#verify_clean FormalRV.QParamSpec.DJ.proj_minusAt
+#verify_clean FormalRV.QParamSpec.DJ.minusProj_f_to_vec
+#verify_clean FormalRV.QParamSpec.DJ.minusProj_minusAt
+#verify_clean FormalRV.QParamSpec.DJ.minusProj_eq_pad
+#verify_clean FormalRV.QParamSpec.DJ.pad_comm_minusProj
+#verify_clean FormalRV.QParamSpec.DJ.cnot_minusProj
+#verify_clean FormalRV.QParamSpec.DJ.meas_on_set_wire
+#verify_clean FormalRV.QParamSpec.DJ.cnot_off_minusAt
+#verify_clean FormalRV.QParamSpec.DJ.recCell_minusAt
+#verify_clean FormalRV.QParamSpec.DJ.recProj_succ
+#verify_clean FormalRV.QParamSpec.DJ.recProj_minusAt
+#verify_clean FormalRV.QParamSpec.DJ.probAllRecordsZero_minusAt
+#verify_clean FormalRV.QParamSpec.DJ.ovPsi_eq_minusAt
 
 
 /-! ### §12.6 ★★★★★★ `S_holds` — THE SEMANTIC OBLIGATION, AT ABSTRACT WIDTH AND ABSTRACT SECRET
@@ -2331,17 +2331,17 @@ theorem recBand_minusAt (dim c rec : Nat) : ∀ n, n ≤ rec →
 
 /-! ## §6. The syntactic bridge: what the elaborated program lowers TO -/
 
-/-- The EQUATIONAL companion of `Exercise.Spec.lower_unrollAsc` — it names the term. -/
+/-- The EQUATIONAL companion of `FormalRV.QParamSpec.lower_unrollAsc` — it names the term. -/
 theorem lower_unrollAsc_eq {dim : Nat} {aenv : ArrEnv} {g : Nat → Circ} {cell : Nat → BaseCom dim}
     {env : VarEnv} {off : Nat}
     (hg : ∀ k, (g k).toBaseCom aenv dim env off = some (cell k)) :
-    ∀ n, (FormalRV.Lang.unrollAsc g n).toBaseCom aenv dim env off
+    ∀ n, (FormalRV.QParam.unrollAsc g n).toBaseCom aenv dim env off
           = some ((List.range n).foldl (fun acc k => Com.useq acc (cell k)) Com.cskip) := by
   intro n
   induction n with
   | zero => rfl
   | succ k ih =>
-      rw [FormalRV.Lang.unrollAsc_succ, Exercise.Spec.lower_seq_eq aenv ih (hg k),
+      rw [FormalRV.QParam.unrollAsc_succ, FormalRV.QParamSpec.lower_seq_eq aenv ih (hg k),
         List.range_succ, List.foldl_append]
       rfl
 
@@ -2372,8 +2372,8 @@ theorem hBand_lower_eq {dim : Nat} (env : VarEnv) (g : Nat) (nE : GExpr) (off : 
         (Circ.forRange "i" (.lit 0) nE (Circ.H (.var "i")))).toBaseCom [] dim env off
       = some ((List.range (nE.eval env [])).foldl
           (fun acc k => Com.useq acc (Com.embedU (BaseUCom.H (off + (0 + k))))) Com.cskip) := by
-  rw [FormalRV.Lang.elab_forRange]
-  exact lower_unrollAsc_eq (fun k => by rw [FormalRV.Lang.elab_H]; rfl) _
+  rw [FormalRV.QParam.elab_forRange]
+  exact lower_unrollAsc_eq (fun k => by rw [FormalRV.QParam.elab_H]; rfl) _
 
 /-- The DJ oracle `forRange i ∈ [0,n) (ite (testBit a i) (CX i n) skip)`. -/
 theorem djOracle_lower_eq {dim : Nat} (env : VarEnv) (f : Nat) (nE aE : GExpr) (off : Nat) :
@@ -2387,27 +2387,27 @@ theorem djOracle_lower_eq {dim : Nat} (env : VarEnv) (f : Nat) (nE aE : GExpr) (
   obtain ⟨d, hfind, hparams, hbody⟩ := djOracle_defines
   show ((elabAt djGenv [] (f + 1 + 1 + 1 + 1) env
       (Circ.call "djOracle" [nE, aE] MapExpr.idM)).toBaseCom [] dim env off) = _
-  rw [FormalRV.Lang.elab_call_idM djGenv [] (f + 1 + 1 + 1) env hfind [nE, aE]
+  rw [FormalRV.QParam.elab_call_idM djGenv [] (f + 1 + 1 + 1) env hfind [nE, aE]
         (m := MapExpr.idM) rfl, hparams, hbody]
   show ((elabAt djGenv [] (f + 1 + 1 + 1) env
       (Circ.forRange "i" (.lit 0) (.lit (nE.eval env []))
         (Circ.ite (GPred.testBit (.lit (aE.eval env [])) (.var "i"))
           (Circ.CX (.var "i") (.lit (nE.eval env []))) Circ.skip))).toBaseCom [] dim env off) = _
-  rw [FormalRV.Lang.elab_forRange]
+  rw [FormalRV.QParam.elab_forRange]
   exact lower_unrollAsc_eq (fun k => by
-    rw [FormalRV.Lang.elab_ite]
+    rw [FormalRV.QParam.elab_ite]
     by_cases hb : (aE.eval env []).testBit (0 + k)
     · rw [show (GPred.testBit (GExpr.lit (aE.eval env [])) (GExpr.var "i")).eval
             (("i", (GExpr.lit 0).eval env [] + k) :: env) [] = true from by
         show Nat.testBit (aE.eval env []) (0 + k) = true
         exact hb]
-      rw [if_pos rfl, if_pos hb, FormalRV.Lang.elab_CX]
+      rw [if_pos rfl, if_pos hb, FormalRV.QParam.elab_CX]
       rfl
     · rw [show (GPred.testBit (GExpr.lit (aE.eval env [])) (GExpr.var "i")).eval
             (("i", (GExpr.lit 0).eval env [] + k) :: env) [] = false from by
         show Nat.testBit (aE.eval env []) (0 + k) = false
         simpa using hb]
-      rw [if_neg (by simp), if_neg hb, FormalRV.Lang.elab_skip]
+      rw [if_neg (by simp), if_neg hb, FormalRV.QParam.elab_skip]
       rfl) _
 
 /-- The joint readout band `forRange i ∈ [0,n) (mzInto i (rec+i))`, at offset `0`.
@@ -2421,13 +2421,13 @@ theorem recordBand_lower_eq {dim : Nat} (env : VarEnv) (g : Nat) :
             (((GExpr.var "rec").add (.var "n")).add (.var "i"))))).toBaseCom [] dim env 0
       = some ((List.range (djN env)).foldl
           (fun acc k => Com.useq acc (recCellCom dim k (djRecBase env + k))) Com.cskip) := by
-  rw [FormalRV.Lang.elab_forRange]
+  rw [FormalRV.QParam.elab_forRange]
   rw [lower_unrollAsc_eq (cell := fun k =>
         -- ⚠ the QUBIT index carries the offset, the RECORD index does not — that asymmetry is the
         -- lowering's, and writing `0 + …` on the record here would simply not be the emitted term.
         recCellCom dim (0 + (0 + k)) (djRecBase env + (0 + k))) (fun k => by
-    rw [Circ.mzInto, FormalRV.Lang.elab_seq, FormalRV.Lang.elab_measure, FormalRV.Lang.elab_cif,
-      FormalRV.Lang.elab_X]
+    rw [Circ.mzInto, FormalRV.QParam.elab_seq, FormalRV.QParam.elab_measure, FormalRV.QParam.elab_cif,
+      FormalRV.QParam.elab_X]
     rfl) _]
   simp only [Nat.zero_add]
   rfl
@@ -2483,25 +2483,25 @@ theorem djProg_lower_eq {dim : Nat} (env : VarEnv) :
         ⨾ Circ.forRange "i" (.lit 0) (.var "n")
             (Circ.mzInto (.var "i") (((GExpr.var "rec").add (.var "n")).add (.var "i"))))).toBaseCom
     [] dim env 0) = _
-  rw [FormalRV.Lang.elab_seq, FormalRV.Lang.elab_seq, FormalRV.Lang.elab_seq,
-    FormalRV.Lang.elab_seq, FormalRV.Lang.elab_seq]
+  rw [FormalRV.QParam.elab_seq, FormalRV.QParam.elab_seq, FormalRV.QParam.elab_seq,
+    FormalRV.QParam.elab_seq, FormalRV.QParam.elab_seq]
   have hX : (elabAt djGenv [] 62 env (Circ.X (.var "n"))).toBaseCom [] dim env 0
       = some (Com.embedU (BaseUCom.X (djN env))) := by
-    rw [FormalRV.Lang.elab_X]
+    rw [FormalRV.QParam.elab_X]
     show some (Com.embedU (BaseUCom.X (0 + (GExpr.var "n").eval env []))) = _
     simp only [Nat.zero_add]
     rfl
   have hH : (elabAt djGenv [] 61 env (Circ.H (.var "n"))).toBaseCom [] dim env 0
       = some (Com.embedU (BaseUCom.H (djN env))) := by
-    rw [FormalRV.Lang.elab_H]
+    rw [FormalRV.QParam.elab_H]
     show some (Com.embedU (BaseUCom.H (0 + (GExpr.var "n").eval env []))) = _
     simp only [Nat.zero_add]
     rfl
-  exact Exercise.Spec.lower_seq_eq [] (hBand_lower_eq0 env 61)
-    (Exercise.Spec.lower_seq_eq [] hX
-      (Exercise.Spec.lower_seq_eq [] hH
-        (Exercise.Spec.lower_seq_eq [] (djOracle_lower_eq0 env 56)
-          (Exercise.Spec.lower_seq_eq [] (hBand_lower_eq0 env 57)
+  exact FormalRV.QParamSpec.lower_seq_eq [] (hBand_lower_eq0 env 61)
+    (FormalRV.QParamSpec.lower_seq_eq [] hX
+      (FormalRV.QParamSpec.lower_seq_eq [] hH
+        (FormalRV.QParamSpec.lower_seq_eq [] (djOracle_lower_eq0 env 56)
+          (FormalRV.QParamSpec.lower_seq_eq [] (hBand_lower_eq0 env 57)
             (recordBand_lower_eq env 54)))))
 
 /-- `X n` then `H n` on the all-zero state prepares `|−⟩` on the target. -/
@@ -2662,33 +2662,33 @@ theorem dj_S_holds (dim : Nat) (env : VarEnv) (hw : dj_W dim env) (C : BaseCom d
   · rw [if_pos (hcond.mpr h0), if_pos h0]
   · rw [if_neg (fun hc => h0 (hcond.mp hc)), if_neg h0]
 
-#verify_clean Exercise.Spec.DJ.prodAsc_comm
-#verify_clean Exercise.Spec.DJ.hMat_comm
-#verify_clean Exercise.Spec.DJ.hMat_comm_zMat
-#verify_clean Exercise.Spec.DJ.zMat_comm_hMat
-#verify_clean Exercise.Spec.DJ.hzh_one
-#verify_clean Exercise.Spec.DJ.hband_sandwich
-#verify_clean Exercise.Spec.DJ.oracle_eq_zprod
-#verify_clean Exercise.Spec.DJ.bandAssign_zero
-#verify_clean Exercise.Spec.DJ.xprod_minusAt
-#verify_clean Exercise.Spec.DJ.recBandAssign_unchanged
-#verify_clean Exercise.Spec.DJ.recBandAssign_input
-#verify_clean Exercise.Spec.DJ.recBandAssign_rec
-#verify_clean Exercise.Spec.DJ.recBand_minusAt
-#verify_clean Exercise.Spec.DJ.lower_unrollAsc_eq
-#verify_clean Exercise.Spec.DJ.c_eval_foldl_conj
-#verify_clean Exercise.Spec.DJ.conj_pure
-#verify_clean Exercise.Spec.DJ.hBand_lower_eq
-#verify_clean Exercise.Spec.DJ.djOracle_lower_eq
-#verify_clean Exercise.Spec.DJ.recordBand_lower_eq
-#verify_clean Exercise.Spec.DJ.hBand_lower_eq0
-#verify_clean Exercise.Spec.DJ.djOracle_lower_eq0
-#verify_clean Exercise.Spec.DJ.djProg_lower_eq
-#verify_clean Exercise.Spec.DJ.xh_prepares_minus
-#verify_clean Exercise.Spec.DJ.dj_front_vector
-#verify_clean Exercise.Spec.DJ.dj_channel
-#verify_clean Exercise.Spec.DJ.djFinal_rec
-#verify_clean Exercise.Spec.DJ.dj_S_holds
+#verify_clean FormalRV.QParamSpec.DJ.prodAsc_comm
+#verify_clean FormalRV.QParamSpec.DJ.hMat_comm
+#verify_clean FormalRV.QParamSpec.DJ.hMat_comm_zMat
+#verify_clean FormalRV.QParamSpec.DJ.zMat_comm_hMat
+#verify_clean FormalRV.QParamSpec.DJ.hzh_one
+#verify_clean FormalRV.QParamSpec.DJ.hband_sandwich
+#verify_clean FormalRV.QParamSpec.DJ.oracle_eq_zprod
+#verify_clean FormalRV.QParamSpec.DJ.bandAssign_zero
+#verify_clean FormalRV.QParamSpec.DJ.xprod_minusAt
+#verify_clean FormalRV.QParamSpec.DJ.recBandAssign_unchanged
+#verify_clean FormalRV.QParamSpec.DJ.recBandAssign_input
+#verify_clean FormalRV.QParamSpec.DJ.recBandAssign_rec
+#verify_clean FormalRV.QParamSpec.DJ.recBand_minusAt
+#verify_clean FormalRV.QParamSpec.DJ.lower_unrollAsc_eq
+#verify_clean FormalRV.QParamSpec.DJ.c_eval_foldl_conj
+#verify_clean FormalRV.QParamSpec.DJ.conj_pure
+#verify_clean FormalRV.QParamSpec.DJ.hBand_lower_eq
+#verify_clean FormalRV.QParamSpec.DJ.djOracle_lower_eq
+#verify_clean FormalRV.QParamSpec.DJ.recordBand_lower_eq
+#verify_clean FormalRV.QParamSpec.DJ.hBand_lower_eq0
+#verify_clean FormalRV.QParamSpec.DJ.djOracle_lower_eq0
+#verify_clean FormalRV.QParamSpec.DJ.djProg_lower_eq
+#verify_clean FormalRV.QParamSpec.DJ.xh_prepares_minus
+#verify_clean FormalRV.QParamSpec.DJ.dj_front_vector
+#verify_clean FormalRV.QParamSpec.DJ.dj_channel
+#verify_clean FormalRV.QParamSpec.DJ.djFinal_rec
+#verify_clean FormalRV.QParamSpec.DJ.dj_S_holds
 
 
 /-! ### §12.7 `A_holds`, `N_moves_holds`, AND THE BUNDLE — EIGHT OF NINE
@@ -2782,7 +2782,7 @@ def djObligations_of_R_depth (h : dj_R_depth) : DJObligations where
   N_refuted       := dj_N_refuted_holds
 
 /-- ★★★★★★ **THE PAYOFF, NOW ABOUT THE CIRCUIT.**  Under `dj_R_depth` alone: at every `W`-admitted
-    parameter point the elaboration of `Exercise.Programs.dj` lowers, does at least one operation,
+    parameter point the elaboration of `FormalRV.QParamSpec.Programs.dj` lowers, does at least one operation,
     and its record band reads all-zero with probability `1` iff `f_a` is CONSTANT — with ONE oracle
     query.  ∀ `dim`, ∀ `n`, ∀ `a`, ∀ `rec`. -/
 theorem dj_decides_constancy_of_R_depth (h : dj_R_depth) (dim : Nat) (env : VarEnv)
@@ -2796,11 +2796,11 @@ theorem dj_decides_constancy_of_R_depth (h : dj_R_depth) (dim : Nat) (env : VarE
   obtain ⟨C, hC, hops⟩ := dj_lowers_holds dim env hw
   exact ⟨C, hC, hops, dj_decides_constancy (djObligations_of_R_depth h) dim env hw C hC⟩
 
-#verify_clean Exercise.Spec.DJ.proj_minusAt_own
-#verify_clean Exercise.Spec.DJ.trace_half
-#verify_clean Exercise.Spec.DJ.dj_A_holds
-#verify_clean Exercise.Spec.DJ.dj_N_moves_holds
-#verify_clean Exercise.Spec.DJ.dj_decides_constancy_of_R_depth
+#verify_clean FormalRV.QParamSpec.DJ.proj_minusAt_own
+#verify_clean FormalRV.QParamSpec.DJ.trace_half
+#verify_clean FormalRV.QParamSpec.DJ.dj_A_holds
+#verify_clean FormalRV.QParamSpec.DJ.dj_N_moves_holds
+#verify_clean FormalRV.QParamSpec.DJ.dj_decides_constancy_of_R_depth
 
 
 /-! ### §12.8 `R_depth` — THE NON-VACUITY CLAUSE DISCHARGED, AND THE RESIDUAL MADE ARITHMETIC
@@ -3009,7 +3009,7 @@ def djWires (env : VarEnv) : List (List Nat) :=
   ++ concatMap (fun k => [[k, djRecBase env + k], [k, djRecBase env + k]]) (djN env)))))
 
 theorem opWires_djPeval (env : VarEnv) :
-    FormalRV.Lang.ExH.opWires env [] (Circ.pevalAt djGenv [] dj_rknown dj_rfuel djProg)
+    FormalRV.QParam.ExH.opWires env [] (Circ.pevalAt djGenv [] dj_rknown dj_rfuel djProg)
       = djWires env := by
   show ((opSupports env [] 0 [] [] (Circ.pevalAt djGenv [] dj_rknown dj_rfuel djProg)).getD
       []).map Prod.snd = _
@@ -3049,22 +3049,22 @@ theorem dj_R_depth_of_depth_eq
     ASAP fold over `djWires`, so the residual is `Nat` arithmetic with no `Circ` in it. -/
 theorem circDepth_djPeval (env : VarEnv) :
     circDepth env [] (Circ.pevalAt djGenv [] dj_rknown dj_rfuel djProg)
-      = (FormalRV.Lang.ExH.schedAll ⟨fun _ => 0, 0⟩ (djWires env)).depth := by
+      = (FormalRV.QParam.ExH.schedAll ⟨fun _ => 0, 0⟩ (djWires env)).depth := by
   rw [circDepth, opWires_djPeval env]
 
-#verify_clean Exercise.Spec.DJ.djPeval_eq
-#verify_clean Exercise.Spec.DJ.opSupports_forRange
-#verify_clean Exercise.Spec.DJ.concatMap_congr
-#verify_clean Exercise.Spec.DJ.opSupports_seq
-#verify_clean Exercise.Spec.DJ.opSupports_hBand
-#verify_clean Exercise.Spec.DJ.opSupports_oracle
-#verify_clean Exercise.Spec.DJ.opSupports_recBand
-#verify_clean Exercise.Spec.DJ.djPeval_opSupports
-#verify_clean Exercise.Spec.DJ.dj_R_depth_sups
-#verify_clean Exercise.Spec.DJ.concatMap_map
-#verify_clean Exercise.Spec.DJ.opWires_djPeval
-#verify_clean Exercise.Spec.DJ.dj_R_depth_of_depth_eq
-#verify_clean Exercise.Spec.DJ.circDepth_djPeval
+#verify_clean FormalRV.QParamSpec.DJ.djPeval_eq
+#verify_clean FormalRV.QParamSpec.DJ.opSupports_forRange
+#verify_clean FormalRV.QParamSpec.DJ.concatMap_congr
+#verify_clean FormalRV.QParamSpec.DJ.opSupports_seq
+#verify_clean FormalRV.QParamSpec.DJ.opSupports_hBand
+#verify_clean FormalRV.QParamSpec.DJ.opSupports_oracle
+#verify_clean FormalRV.QParamSpec.DJ.opSupports_recBand
+#verify_clean FormalRV.QParamSpec.DJ.djPeval_opSupports
+#verify_clean FormalRV.QParamSpec.DJ.dj_R_depth_sups
+#verify_clean FormalRV.QParamSpec.DJ.concatMap_map
+#verify_clean FormalRV.QParamSpec.DJ.opWires_djPeval
+#verify_clean FormalRV.QParamSpec.DJ.dj_R_depth_of_depth_eq
+#verify_clean FormalRV.QParamSpec.DJ.circDepth_djPeval
 
 
 
@@ -3077,7 +3077,7 @@ def djObligations_of_depth_eq
            else popCountBelow (djN env) (djA env) + 5)) : DJObligations :=
   djObligations_of_R_depth (dj_R_depth_of_depth_eq h)
 
-#verify_clean Exercise.Spec.DJ.dj_R_depth_sups
+#verify_clean FormalRV.QParamSpec.DJ.dj_R_depth_sups
 
 
 /-! ### §12.9 THE ASAP SCHEDULER — the three load-bearing band lemmas
@@ -3108,7 +3108,7 @@ copy), and the composition of the six bands through `schedAll_append`, evaluatin
 at each stage.  ~150–200 lines on this evidence.
 -/
 
-open FormalRV.Lang.ExH (Sched stepAll schedAll)
+open FormalRV.QParam.ExH (Sched stepAll schedAll)
 
 theorem schedAll_append (st : Sched) (l1 l2 : List (List Nat)) :
     schedAll st (l1 ++ l2) = schedAll (schedAll st l1) l2 := List.foldl_append
@@ -3309,12 +3309,12 @@ theorem sched_oracleBand (st : Sched) (a c : Nat)
             · simp [hqk, hb]
             · simp [hqc, hlt, show ¬ q < k + 1 by omega]
 
-#verify_clean Exercise.Spec.DJ.sched_oracleBand
-#verify_clean Exercise.Spec.DJ.sched_singleWireBand
-#verify_clean Exercise.Spec.DJ.popCountBelow_succ
-#verify_clean Exercise.Spec.DJ.popCountBelow_mono
-#verify_clean Exercise.Spec.DJ.popCountBelow_lt_of_testBit
-#verify_clean Exercise.Spec.DJ.popCountBelow_last
+#verify_clean FormalRV.QParamSpec.DJ.sched_oracleBand
+#verify_clean FormalRV.QParamSpec.DJ.sched_singleWireBand
+#verify_clean FormalRV.QParamSpec.DJ.popCountBelow_succ
+#verify_clean FormalRV.QParamSpec.DJ.popCountBelow_mono
+#verify_clean FormalRV.QParamSpec.DJ.popCountBelow_lt_of_testBit
+#verify_clean FormalRV.QParamSpec.DJ.popCountBelow_last
 
 
 
@@ -3506,7 +3506,7 @@ theorem maxUpTo_const (c d n : Nat) (hn : 0 < n) : maxUpTo (fun _ => c) n d = ma
     when the readout starts", which `W4` gives at `rec + n` exactly as it gave at `rec`.  Both
     `#guard`s below re-measured to the same numbers; there is no delta here to report. -/
 theorem dj_depth_eq (env : VarEnv) (hn : 0 < djN env) (hnr : djN env < djRec env) :
-    (FormalRV.Lang.ExH.schedAll ⟨fun _ => 0, 0⟩ (djWires env)).depth
+    (FormalRV.QParam.ExH.schedAll ⟨fun _ => 0, 0⟩ (djWires env)).depth
       = (if popCountBelow (djN env) (djA env) = 0 then 4
          else popCountBelow (djN env) (djA env) + 5) := by
   -- ★ the record band starts STRICTLY above the target: `rec + n > n` because `rec > n ≥ 1`.
@@ -3629,17 +3629,17 @@ theorem dj_R_depth_holds : dj_R_depth :=
 /-- ★★★★★★★ **ALL NINE OBLIGATIONS, DISCHARGED.**  No hypothesis remains. -/
 def djObligations_proved : DJObligations := djObligations_of_R_depth dj_R_depth_holds
 
-/-- ★★★★★★★ **THE DELIVERABLE.**  `Exercise/SPECS.md` §1 as an INHABITED `GadgetSpec` —
+/-- ★★★★★★★ **THE DELIVERABLE.**  `FormalRV/QParamSpec/SPECS.md` §1 as an INHABITED `GadgetSpec` —
     W/S/A/R/N, every line a field, every field a theorem. -/
-noncomputable def djSpecProved : Exercise.Spec.GadgetSpec := djSpec djObligations_proved
+noncomputable def djSpecProved : FormalRV.QParamSpec.GadgetSpec := djSpec djObligations_proved
 
 /-- ★★★★★★★ **DEUTSCH–JOZSA IS DECIDED, UNCONDITIONALLY.**  ∀ `dim`, ∀ `n`, ∀ secret `a`,
     ∀ record base, at every `W`-admitted point: the program lowers, does at least one operation,
     and its record band reads all-zero **iff `f_a` is CONSTANT** — with ONE oracle query. -/
 theorem dj_decides_constancy_final (dim : Nat) (env : VarEnv) (hw : dj_W dim env) :
     ∃ C : FormalRV.Framework.BaseCom dim,
-      (FormalRV.Lang.elabAt djGenv [] (djFuel env) env djProg).toBaseCom [] dim env 0 = some C
-        ∧ 0 < Exercise.Spec.comOps C
+      (FormalRV.QParam.elabAt djGenv [] (djFuel env) env djProg).toBaseCom [] dim env 0 = some C
+        ∧ 0 < FormalRV.QParamSpec.comOps C
         ∧ (probAllRecordsZero dim
               (FormalRV.Framework.BaseCom.c_eval C
                 (FormalRV.Shor.ProgramAdapters.CircTwoRailBridge.pureOf dim (fun _ => false)))
@@ -3647,19 +3647,19 @@ theorem dj_decides_constancy_final (dim : Nat) (env : VarEnv) (hw : dj_W dim env
             ↔ ∀ x, djF (djN env) (djA env) x = false) :=
   dj_decides_constancy_of_R_depth dj_R_depth_holds dim env hw
 
-#verify_clean Exercise.Spec.DJ.maxUpTo_eq_max
-#verify_clean Exercise.Spec.DJ.sched_recordBand
-#verify_clean Exercise.Spec.DJ.dj_depth_eq
-#verify_clean Exercise.Spec.DJ.dj_R_depth_holds
-#verify_clean Exercise.Spec.DJ.dj_decides_constancy_final
+#verify_clean FormalRV.QParamSpec.DJ.maxUpTo_eq_max
+#verify_clean FormalRV.QParamSpec.DJ.sched_recordBand
+#verify_clean FormalRV.QParamSpec.DJ.dj_depth_eq
+#verify_clean FormalRV.QParamSpec.DJ.dj_R_depth_holds
+#verify_clean FormalRV.QParamSpec.DJ.dj_decides_constancy_final
 -- ⚠ THESE TWO WERE UNGATED.  `djSpecProved` is the suite's ONE inhabited `GadgetSpec` and the
 -- file's headline deliverable, and nothing was checking its axioms.  An obligation that is not
 -- under the verifier is not a closed obligation, however green the build looks.
-#verify_clean Exercise.Spec.DJ.djObligations_proved
-#verify_clean Exercise.Spec.DJ.djSpecProved
+#verify_clean FormalRV.QParamSpec.DJ.djObligations_proved
+#verify_clean FormalRV.QParamSpec.DJ.djSpecProved
 
 
-end Exercise.Spec.DJ
+end FormalRV.QParamSpec.DJ
 
 /-! ## §11. ⚠ THE RESIDUAL LEDGER — what a reviewer must not assume is done
 
@@ -3703,7 +3703,7 @@ end Exercise.Spec.DJ
      instead of by whether the circuit ENTANGLES.  It does not.  ⚠ What the entry got right: `dj_S`
      IS true, and `§10`'s numerical endpoints were consistent with it.
 
-  4. **`Exercise/Spec/Norm.lean:154`'s `loopsLive` is vacuous** (`§9`, compiled).  Repaired here by
+  4. **`FormalRV/QParamSpec/Norm.lean:154`'s `loopsLive` is vacuous** (`§9`, compiled).  Repaired here by
      an EXTRA obligation, not by editing another lane's file.
 
   5. **`Layering.supportsOf`'s `.getD []` makes `circDepth` report `0` on an un-inlined program**

@@ -143,10 +143,10 @@ def annotate (d : Nat) (p : SysProg) : SysProg :=
 
 private def m (n : Nat) (qs : List Nat) : SysOp :=
   { kind := .measure 0, qubits := qs.map (fun q => Site.patchAt (.lit q)),
-    startAt := ⟨.lit n, .cycles⟩ }
+    startAt := ⟨.lit n, .us⟩ }
 private def dec (n : Nat) (qs : List Nat) : SysOp :=
   { kind := .decodeSyndrome (.lit 27), qubits := qs.map (fun q => Site.patchAt (.lit q)),
-    startAt := ⟨.lit n, .cycles⟩ }
+    startAt := ⟨.lit n, .us⟩ }
 
 /-! ★ THE NUMBER THE `.qec` LAYER ALREADY COMMITS TO.  `10_DJ.qec` writes
 `extract T0[0][0] rounds=27 -> c[0,39312)` for a two-patch merge at `d = 27`. -/
@@ -181,7 +181,7 @@ confused — which is the whole content of "the listing states its decode volume
 #guard ((nth (annotateOps 27 [dec 0 [0]]) 0).map (fun o => bands o.reads)) == some []
 
 /-! ⚠ A LOOPING PROGRAM IS RETURNED UNCHANGED, and `annotatable` says so. -/
-#guard annotatable (.forRange "i" (.lit 0) (.lit 4) ⟨.lit 27, .cycles⟩ (.op (m 0 [0]))) == false
+#guard annotatable (.forRange "i" (.lit 0) (.lit 4) ⟨.lit 27, .us⟩ (.op (m 0 [0]))) == false
 #guard annotatable (.seq (.op (m 0 [0])) (.op (dec 27 [0]))) == true
 
 end FormalRV.System.RecordBands

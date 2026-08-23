@@ -1,5 +1,5 @@
 /-
-  Exercise.Spec.GroverInit — ★★★★★ THE INITIAL STATE AND THE k-LOOP, ON THE PROGRAM'S OWN LOWERING.
+  FormalRV.QParamSpec.GroverInit — ★★★★★ THE INITIAL STATE AND THE k-LOOP, ON THE PROGRAM'S OWN LOWERING.
 
   (a) the opening H band on `|0…0⟩` gives the UNIFORM `superOf`;
   (b) the `k`-loop applies L1's iterate `k` times, at ABSTRACT trip count.
@@ -11,27 +11,27 @@
   ★ Mirrors `Spec/GroverAncilla.lean`'s `PZ`/`KZ`/`kz_unrollAsc` transport calculus on the
   AMPLITUDE rail (`PSk`/`KSk`/`ks_unrollAsc`), so it is the same structure, not a second one.
 -/
-import Exercise.Spec.GroverAncilla
-import Exercise.Spec.GroverL2
-import Exercise.Spec.GroverRead
+import FormalRV.QParamSpec.GroverAncilla
+import FormalRV.QParamSpec.GroverL2
+import FormalRV.QParamSpec.GroverRead
 import FormalRV.Verifier.ProofGate
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 set_option maxHeartbeats 1000000
 
-namespace Exercise.Spec.GroverInit
+namespace FormalRV.QParamSpec.GroverInit
 
 open FormalRV.Framework
 open FormalRV.Framework.BaseCom (c_eval)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf superOf)
 open FormalRV.Shor.ProgramAdapters.CircTwoRailBridge (pureOf)
-open FormalRV.Lang.Ex1 (bandMat bandAssign uniformBand zeroKet hBandCom)
+open FormalRV.QParam.Ex1 (bandMat bandAssign uniformBand zeroKet hBandCom)
 open FormalRV.Shor.Program.GateLang
-open FormalRV.Lang (elabAt)
-open Exercise.Spec.Grover
-open Exercise.Spec.Grover.L1
-open Exercise.Spec.Grover.L2
+open FormalRV.QParam (elabAt)
+open FormalRV.QParamSpec.Grover
+open FormalRV.QParamSpec.Grover.L1
+open FormalRV.QParamSpec.Grover.L2
 open Matrix
 
 /-! ## §A. THE UNIFORM BAND STATE **IS** `superOf` AT THE UNIFORM AMPLITUDE. -/
@@ -68,7 +68,7 @@ theorem hBandCom_on_zeros_superOf (dim base n : Nat) (hfit : base + n ≤ dim) :
     c_eval (hBandCom dim base n) (pureOf dim (fun _ => false))
       = superOf dim (Finset.range (2 ^ n)) (uniformAmp n) (bandAssign base n) := by
   show c_eval (hBandCom dim base n) (zeroKet dim * (zeroKet dim)ᴴ) = _
-  rw [FormalRV.Lang.Ex1.hBandCom_makes_uniform dim base n hfit,
+  rw [FormalRV.QParam.Ex1.hBandCom_makes_uniform dim base n hfit,
     uniformBand_outer_eq_superOf]
 
 /-- `hBandCom` is a LEFT fold, the shape `Grover.hBand_lowers_eq` produces. -/
@@ -91,7 +91,7 @@ theorem hBand_is_hBandCom {dim : Nat} (aenv : ArrEnv) (env : VarEnv) (g off : Na
     (elabAt groverGenv aenv (g + 2) env
         (Circ.forRange "i" (.lit 0) nE (Circ.H (.var "i")))).toBaseCom aenv dim env off
       = some (hBandCom dim off (nE.eval env aenv)) := by
-  rw [Exercise.Spec.Grover.hBand_lowers_eq aenv env g off nE, hBandCom_eq_foldl]
+  rw [FormalRV.QParamSpec.Grover.hBand_lowers_eq aenv env g off nE, hBandCom_eq_foldl]
   congr 1
   show (List.range (nE.eval env aenv - 0)).foldl
       (fun acc k => Com.useq acc (Com.embedU (BaseUCom.H (off + (0 + k))))) Com.cskip
@@ -150,15 +150,15 @@ theorem ks_seq {dim base n s m₁ m₂ : Nat} {aenv : ArrEnv} {envL : VarEnv} {o
     (hb : KSk dim base n s m₂ aenv envL off b) :
     KSk dim base n s (m₁ + m₂) aenv envL off (a ⨾ b) := by
   intro C hC
-  obtain ⟨Ca, Cb, hA, hB, rfl⟩ := Exercise.Spec.GroverAncilla.lower_seq_inv aenv hC
+  obtain ⟨Ca, Cb, hA, hB, rfl⟩ := FormalRV.QParamSpec.GroverAncilla.lower_seq_inv aenv hC
   exact psk_useq (ha Ca hA) (hb Cb hB)
 
-/-- ★ **`KSk` IS AN INSTANCE OF THE ONE TRAVERSAL** (`Exercise/Core/Ledger.lean`) — the `Nat`
+/-- ★ **`KSk` IS AN INSTANCE OF THE ONE TRAVERSAL** (`FormalRV/QParamSpec/Core/Ledger.lean`) — the `Nat`
     addition ledger.  The carrier is the ITERATE COUNT, so `⨾` adds and `skip` is `0`; that is
     the whole content of "the loop advances the amplitudes once per trip". -/
 def ksLedger (dim base n s : Nat) (aenv : ArrEnv) (envL : VarEnv) (off : Nat) :
-    Exercise.Core.Ledger Nat :=
-  Exercise.Core.Ledger.ofNat (fun c m => KSk dim base n s m aenv envL off c)
+    FormalRV.QParamSpec.Core.Ledger Nat :=
+  FormalRV.QParamSpec.Core.Ledger.ofNat (fun c m => KSk dim base n s m aenv envL off c)
     (ks_skip aenv envL off) (fun ha hb => ks_seq ha hb)
 
 /-- ★★★ **THE LOOP RULE AT ABSTRACT TRIP COUNT.**  `m` is a VARIABLE; nothing is unrolled at a
@@ -167,7 +167,7 @@ def ksLedger (dim base n s : Nat) (aenv : ArrEnv) (envL : VarEnv) (off : Nat) :
 theorem ks_unrollAsc {dim base n s : Nat} {aenv : ArrEnv} {envL : VarEnv} {off : Nat}
     {g : Nat → Circ} :
     ∀ m : Nat, (∀ i, i < m → KSk dim base n s 1 aenv envL off (g i)) →
-      KSk dim base n s m aenv envL off (FormalRV.Lang.unrollAsc g m) :=
+      KSk dim base n s m aenv envL off (FormalRV.QParam.unrollAsc g m) :=
   (ksLedger dim base n s aenv envL off).unrollAsc (fun _ => 1) (fun m => m) rfl (fun _ => rfl)
 
 /-- ★★★★★ **(b) ON THE LANGUAGE'S OWN `forRange`.**  A `for t in 0 ..< kE` loop whose body is one
@@ -178,9 +178,9 @@ theorem ks_forRange_zero_lo {dim base n s : Nat} {aenv : ArrEnv} {envL : VarEnv}
       KSk dim base n s 1 aenv envL off (elabAt groverGenv aenv g ((t, 0 + i) :: env) body)) :
     KSk dim base n s (kE.eval env aenv) aenv envL off
       (elabAt groverGenv aenv (g + 1) env (Circ.forRange t (.lit 0) kE body)) := by
-  rw [FormalRV.Lang.elab_forRange]
+  rw [FormalRV.QParam.elab_forRange]
   show KSk dim base n s (kE.eval env aenv) aenv envL off
-    (FormalRV.Lang.unrollAsc
+    (FormalRV.QParam.unrollAsc
       (fun i => elabAt groverGenv aenv g ((t, 0 + i) :: env) body) (kE.eval env aenv - 0))
   rw [Nat.sub_zero]
   exact ks_unrollAsc _ hbody
@@ -248,7 +248,7 @@ theorem grover_S_of_trip_body (dim n k s anc rec : Nat) (hW : GroverW dim n k s 
     (hbody : ∀ i, i < k → KSk dim 0 n s 1 [] (groverEnv n k s anc rec) 0
       (elabAt groverGenv [] 29 (("t", 0 + i) :: groverEnv n k s anc rec)
         (Circ.call "groverOracle" [.var "n", .var "s", .var "anc"] MapExpr.idM
-          ⨾ Exercise.Programs.groverDiffusion)))
+          ⨾ FormalRV.QParamSpec.Programs.groverDiffusion)))
     (C : BaseCom dim)
     (hC : (elabAt groverGenv [] (groverFuel (groverEnv n k s anc rec))
             (groverEnv n k s anc rec) groverProg).toBaseCom [] dim
@@ -267,13 +267,13 @@ theorem grover_S_of_trip_body (dim n k s anc rec : Nat) (hW : GroverW dim n k s 
         (Circ.forRange "i" (.lit 0) (.var "n") (Circ.H (.var "i"))
           ⨾ Circ.forRange "t" (.lit 0) (.var "k")
               (Circ.call "groverOracle" [.var "n", .var "s", .var "anc"] MapExpr.idM
-                ⨾ Exercise.Programs.groverDiffusion)
+                ⨾ FormalRV.QParamSpec.Programs.groverDiffusion)
           ⨾ Circ.forRange "i" (.lit 0) (.var "n")
               (Circ.mzInto (.var "i")
                 (((GExpr.var "rec").add (.var "n")).add (.var "i")))) from rfl,
-    FormalRV.Lang.elab_seq, FormalRV.Lang.elab_seq] at hC
-  obtain ⟨Ch, Crest, hCh, hCrest, rfl⟩ := Exercise.Spec.GroverAncilla.lower_seq_inv [] hC
-  obtain ⟨Cloop, Crec, hCloop, hCrec, rfl⟩ := Exercise.Spec.GroverAncilla.lower_seq_inv [] hCrest
+    FormalRV.QParam.elab_seq, FormalRV.QParam.elab_seq] at hC
+  obtain ⟨Ch, Crest, hCh, hCrest, rfl⟩ := FormalRV.QParamSpec.GroverAncilla.lower_seq_inv [] hC
+  obtain ⟨Cloop, Crec, hCloop, hCrec, rfl⟩ := FormalRV.QParamSpec.GroverAncilla.lower_seq_inv [] hCrest
   -- 2.  (a): the opening band makes the uniform `superOf`.
   have hstate0 : c_eval Ch (pureOf dim (fun _ => false))
       = superOf dim (Finset.range (2 ^ n)) (uniformAmp n) (bandAssign 0 n) :=
@@ -282,7 +282,7 @@ theorem grover_S_of_trip_body (dim n k s anc rec : Nat) (hW : GroverW dim n k s 
   have hloop : PSk dim 0 n s k Cloop := by
     refine ks_forRange_zero_lo (groverEnv n k s anc rec) 29 "t" (.var "k")
       (Circ.call "groverOracle" [.var "n", .var "s", .var "anc"] MapExpr.idM
-        ⨾ Exercise.Programs.groverDiffusion) ?_ Cloop hCloop
+        ⨾ FormalRV.QParamSpec.Programs.groverDiffusion) ?_ Cloop hCloop
     intro i hi
     exact hbody i hi
   -- 4.  Compose, then read.
@@ -291,13 +291,13 @@ theorem grover_S_of_trip_body (dim n k s anc rec : Nat) (hW : GroverW dim n k s 
   -- hypothesis `n ≤ rec` was discharged here by `omega` and is gone, because at band base
   -- `rec + n` it reads `n ≤ rec + n` and no caller could fail it.
   rw [hstate0, hloop _,
-    Exercise.Spec.Grover.Read.grover_readsProb_of_premeasurement dim n k s anc rec 25
+    FormalRV.QParamSpec.Grover.Read.grover_readsProb_of_premeasurement dim n k s anc rec 25
       hdim hs _ Crec hCrec,
     iterate_l1Update_uniform n s hs k]
   -- 5.  The amplitude at `s`, squared.
   show ((-1 : ℂ) ^ k * twoValR s (L3.groverAmp n k) s)
       * star ((-1 : ℂ) ^ k * twoValR s (L3.groverAmp n k) s) = _
-  rw [marked_amp_eq n s k, Exercise.Spec.Grover.L3.groverProb_eq_sq hn k]
+  rw [marked_amp_eq n s k, FormalRV.QParamSpec.Grover.L3.groverProb_eq_sq hn k]
   have hstar : star ((-1 : ℂ) ^ k) = (-1 : ℂ) ^ k := by
     rw [star_pow]; norm_num
   rw [star_mul', hstar, Complex.star_def, Complex.conj_ofReal]
@@ -320,11 +320,11 @@ def GroverTripBody : Prop :=
     KSk dim 0 n s 1 [] (groverEnv n k s anc rec) 0
       (elabAt groverGenv [] 29 (("t", 0 + i) :: groverEnv n k s anc rec)
         (Circ.call "groverOracle" [.var "n", .var "s", .var "anc"] MapExpr.idM
-          ⨾ Exercise.Programs.groverDiffusion))
+          ⨾ FormalRV.QParamSpec.Programs.groverDiffusion))
 
 /-- ★★★★★★ **`grover_S` — THE SHIPPED `def`, UNEDITED — FOLLOWS FROM `GroverTripBody` ALONE.**
     (a) and (b) and the read-off are discharged; nothing else is assumed. -/
-theorem grover_S_of_tripBody (h : GroverTripBody) : Exercise.Spec.Grover.grover_S := by
+theorem grover_S_of_tripBody (h : GroverTripBody) : FormalRV.QParamSpec.Grover.grover_S := by
   intro dim env _hw C hC n k s anc rec henv hW
   subst henv
   exact grover_S_of_trip_body dim n k s anc rec hW
@@ -338,16 +338,16 @@ theorem control_trip_body_lowers {dim : Nat} (n k s anc rec i : Nat) :
     ∃ Cb : BaseCom dim,
       (elabAt groverGenv [] 29 (("t", 0 + i) :: groverEnv n k s anc rec)
         (Circ.call "groverOracle" [.var "n", .var "s", .var "anc"] MapExpr.idM
-          ⨾ Exercise.Programs.groverDiffusion)).toBaseCom [] dim (groverEnv n k s anc rec) 0
+          ⨾ FormalRV.QParamSpec.Programs.groverDiffusion)).toBaseCom [] dim (groverEnv n k s anc rec) 0
         = some Cb := by
   refine Option.isSome_iff_exists.mp ?_
   show ((elabAt groverGenv [] (28 + 1) (("t", 0 + i) :: groverEnv n k s anc rec)
       (Circ.call "groverOracle" [.var "n", .var "s", .var "anc"] MapExpr.idM
-        ⨾ Exercise.Programs.groverDiffusion)).toBaseCom [] dim
+        ⨾ FormalRV.QParamSpec.Programs.groverDiffusion)).toBaseCom [] dim
       (groverEnv n k s anc rec) 0).isSome = true
-  rw [FormalRV.Lang.elab_seq]
-  exact Exercise.Spec.lower_seq [] (Exercise.Spec.Grover.groverOracle_lowers [] _ _ 16 0 _ _ _)
-    (Exercise.Spec.Grover.groverDiffusion_lowers [] _ _ 15 0)
+  rw [FormalRV.QParam.elab_seq]
+  exact FormalRV.QParamSpec.lower_seq [] (FormalRV.QParamSpec.Grover.groverOracle_lowers [] _ _ 16 0 _ _ _)
+    (FormalRV.QParamSpec.Grover.groverDiffusion_lowers [] _ _ 15 0)
 
 /-- ★ CONTROL 2 — ONE trip is not the identity on amplitudes, so `KSk … 1` is a real constraint
     and §C is not iterating `id`.  (L2's own control, at `Function.iterate 1`.) -/
@@ -368,7 +368,7 @@ theorem control_hBand_lowering_exists (dim n k s anc rec : Nat) :
     `2^(-n)`, not `1`: if (a) had produced `|0…0⟩` the value would be `1` at `s = 0`. -/
 theorem control_zero_trips_value (n : Nat) (hn : 2 ≤ n) :
     groverProb n 0 = (1 / Real.sqrt ((2 : ℝ) ^ n)) ^ 2 := by
-  rw [Exercise.Spec.Grover.L3.groverProb_eq_sq hn 0]
+  rw [FormalRV.QParamSpec.Grover.L3.groverProb_eq_sq hn 0]
   rfl
 
 theorem control_zero_trips_is_not_certainty : groverProb 2 0 ≠ 1 := by
@@ -383,8 +383,8 @@ theorem control_zero_trips_is_not_certainty : groverProb 2 0 ≠ 1 := by
     abstract trip count is not transporting a constant. -/
 theorem control_one_trip_changes_the_value : groverProb 2 1 ≠ groverProb 2 0 := by
   have h1 : groverProb 2 1 = 1 := by
-    rw [Exercise.Spec.Grover.L3.groverProb_eq_sq (by norm_num) 1,
-      Exercise.Spec.Grover.L3.groverAmp_two_one]
+    rw [FormalRV.QParamSpec.Grover.L3.groverProb_eq_sq (by norm_num) 1,
+      FormalRV.QParamSpec.Grover.L3.groverAmp_two_one]
     norm_num
   rw [h1]
   exact fun hc => control_zero_trips_is_not_certainty hc.symm
@@ -403,19 +403,19 @@ theorem control_one_trip_changes_the_value : groverProb 2 1 ≠ groverProb 2 0 :
 #print axioms control_zero_trips_is_not_certainty
 #print axioms control_one_trip_changes_the_value
 
-end Exercise.Spec.GroverInit
+end FormalRV.QParamSpec.GroverInit
 
-#verify_clean Exercise.Spec.GroverInit.uniformBand_outer_eq_superOf
-#verify_clean Exercise.Spec.GroverInit.hBandCom_on_zeros_superOf
-#verify_clean Exercise.Spec.GroverInit.hBand_is_hBandCom
-#verify_clean Exercise.Spec.GroverInit.grover_hBand_makes_uniform
-#verify_clean Exercise.Spec.GroverInit.ks_unrollAsc
-#verify_clean Exercise.Spec.GroverInit.ks_forRange_zero_lo
-#verify_clean Exercise.Spec.GroverInit.iterate_l1Update_uniform
-#verify_clean Exercise.Spec.GroverInit.grover_S_of_trip_body
--- ★ the slot pin: the type of this one IS the shipped `Exercise.Spec.Grover.grover_S`.
-#verify_clean Exercise.Spec.GroverInit.grover_S_of_tripBody
-#verify_clean Exercise.Spec.GroverInit.control_trip_body_lowers
-#verify_clean Exercise.Spec.GroverInit.control_one_trip_is_not_the_identity
-#verify_clean Exercise.Spec.GroverInit.control_zero_trips_is_not_certainty
-#verify_clean Exercise.Spec.GroverInit.control_one_trip_changes_the_value
+#verify_clean FormalRV.QParamSpec.GroverInit.uniformBand_outer_eq_superOf
+#verify_clean FormalRV.QParamSpec.GroverInit.hBandCom_on_zeros_superOf
+#verify_clean FormalRV.QParamSpec.GroverInit.hBand_is_hBandCom
+#verify_clean FormalRV.QParamSpec.GroverInit.grover_hBand_makes_uniform
+#verify_clean FormalRV.QParamSpec.GroverInit.ks_unrollAsc
+#verify_clean FormalRV.QParamSpec.GroverInit.ks_forRange_zero_lo
+#verify_clean FormalRV.QParamSpec.GroverInit.iterate_l1Update_uniform
+#verify_clean FormalRV.QParamSpec.GroverInit.grover_S_of_trip_body
+-- ★ the slot pin: the type of this one IS the shipped `FormalRV.QParamSpec.Grover.grover_S`.
+#verify_clean FormalRV.QParamSpec.GroverInit.grover_S_of_tripBody
+#verify_clean FormalRV.QParamSpec.GroverInit.control_trip_body_lowers
+#verify_clean FormalRV.QParamSpec.GroverInit.control_one_trip_is_not_the_identity
+#verify_clean FormalRV.QParamSpec.GroverInit.control_zero_trips_is_not_certainty
+#verify_clean FormalRV.QParamSpec.GroverInit.control_one_trip_changes_the_value

@@ -1,7 +1,7 @@
 /-
-  Exercise.Spec.GroverDiffusion — **`grover_S` L1: `hDmid` INHABITED AT ∀ `n`… ON A CORRECTED SPEC.**
+  FormalRV.QParamSpec.GroverDiffusion — **`grover_S` L1: `hDmid` INHABITED AT ∀ `n`… ON A CORRECTED SPEC.**
   ══════════════════════════════════════════════════════════════════════════════════════════
-  ★ LANDED 2026-08-15.  `lake build Exercise.Spec.GroverDiffusion`, EXIT=0.
+  ★ LANDED 2026-08-15.  `lake build FormalRV.QParamSpec.GroverDiffusion`, EXIT=0.
 
   ## ⚠⚠⚠ THE HEADLINE IS A SPEC DEFECT, NOT A PROOF
 
@@ -70,32 +70,32 @@
   it is not proved here.  And L2 (state → amplitudes) is still not landed, so **`grover_S` is NOT
   discharged.**
 
-  ⚠ NAMESPACE: this module declares into `Exercise.Spec.GroverMcz`, continuing the namespace
-  `Exercise/Spec/GroverMcz.lean` opens rather than forking a second one — it IS the `mcz` semantic
+  ⚠ NAMESPACE: this module declares into `FormalRV.QParamSpec.GroverMcz`, continuing the namespace
+  `FormalRV/QParamSpec/GroverMcz.lean` opens rather than forking a second one — it IS the `mcz` semantic
   column, split across two files only because a module cannot import itself.
 
   Verified by the orchestrator: built with a deliberately failing sentinel (it errored); no `sorry`,
   `decide`, `native_decide` or `axiom` anywhere in the block.
 -/
-import Exercise.Spec.GroverMcz
+import FormalRV.QParamSpec.GroverMcz
 
 open FormalRV.Framework
 open FormalRV.Framework.BaseCom (c_eval)
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Shor.ProgramAdapters.CircTwoRailBridge (pureOf c_eval_embedU_pureOf)
 open FormalRV.BQAlgo
-open FormalRV.Lang (elabAt comUnitary_useq)
-open Exercise.Spec.Grover (groverGenv andChain_defines mcz_defines lower_unrollAsc_eq)
-open Exercise.Spec.Grover.L1
+open FormalRV.QParam (elabAt comUnitary_useq)
+open FormalRV.QParamSpec.Grover (groverGenv andChain_defines mcz_defines lower_unrollAsc_eq)
+open FormalRV.QParamSpec.Grover.L1
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf superOf)
-open FormalRV.Lang.Ex1 (bandMat bandAssign uniformBand zeroKet)
+open FormalRV.QParam.Ex1 (bandMat bandAssign uniformBand zeroKet)
 open FormalRV.Shor.ProgramAdapters.SignedBasis (comUnitary comUnitary_embedU comUnitary_cskip)
 open Matrix
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-namespace Exercise.Spec.GroverMcz
+namespace FormalRV.QParamSpec.GroverMcz
 
 /-! ############ LANE MATERIAL (kick lane) — reproduced so this compiles standalone ############ -/
 
@@ -276,7 +276,7 @@ theorem kick_lowered_eq {dim : Nat} (aenv : ArrEnv) (env envL : VarEnv) (fu off 
           (-(Real.pi / (2 : ℝ) ^ (0 : Nat))))) := by
   show ((elabAt groverGenv aenv (fu + 1 + 1) env
     (Circ.ctrl qE (Circ.Rz tE (.lit 0)))).toBaseCom aenv dim envL off) = _
-  rw [FormalRV.Lang.elab_ctrl, FormalRV.Lang.elab_Rz]
+  rw [FormalRV.QParam.elab_ctrl, FormalRV.QParam.elab_Rz]
   rfl
 
 theorem basisAct_kickU (dim cq ct : Nat) (hcq : cq < dim) (hct : ct < dim) (hne : cq ≠ ct) :
@@ -387,7 +387,7 @@ theorem mcz_chain_arm {dim : Nat} (aenv : ArrEnv) (env envL : VarEnv) (fu off : 
     comUnitary_mczBodyCom _ _ _ _⟩
   · show ((elabAt groverGenv aenv (fu + 8 + 1) env
       (Circ.call "mcz" [nE, ancE] MapExpr.idM)).toBaseCom aenv dim envL off) = _
-    rw [FormalRV.Lang.elab_call_idM groverGenv aenv (fu + 8) env hfind [nE, ancE]
+    rw [FormalRV.QParam.elab_call_idM groverGenv aenv (fu + 8) env hfind [nE, ancE]
           (m := MapExpr.idM) rfl, hparams, hbody]
     show ((elabAt groverGenv aenv (fu + 7 + 1) env
       (Circ.ite (GPred.nonzero ((GExpr.lit (nE.eval env aenv)).sub (.lit 2)))
@@ -398,7 +398,7 @@ theorem mcz_chain_arm {dim : Nat} (aenv : ArrEnv) (env envL : VarEnv) (fu off : 
           ⨾ Circ.callRev "andChain"
               [.lit (nE.eval env aenv), .lit (ancE.eval env aenv)] MapExpr.idM)
         (Circ.CZ (.lit 0) (.lit 1)))).toBaseCom aenv dim envL off) = _
-    rw [FormalRV.Lang.elab_ite, if_pos hbr]
+    rw [FormalRV.QParam.elab_ite, if_pos hbr]
     show ((elabAt groverGenv aenv (fu + 5 + 1 + 1) env
       (Circ.call "andChain" [.lit (nE.eval env aenv), .lit (ancE.eval env aenv)] MapExpr.idM
         ⨾ Circ.ctrl (((GExpr.lit (ancE.eval env aenv)).add
@@ -407,12 +407,12 @@ theorem mcz_chain_arm {dim : Nat} (aenv : ArrEnv) (env envL : VarEnv) (fu off : 
         ⨾ Circ.callRev "andChain"
             [.lit (nE.eval env aenv), .lit (ancE.eval env aenv)] MapExpr.idM)).toBaseCom
               aenv dim envL off) = _
-    rw [FormalRV.Lang.elab_seq, FormalRV.Lang.elab_seq]
-    refine Exercise.Spec.lower_seq_eq aenv
+    rw [FormalRV.QParam.elab_seq, FormalRV.QParam.elab_seq]
+    refine FormalRV.QParamSpec.lower_seq_eq aenv
       (andChain_lowered_eq aenv env envL (fu + 2) off _ _) ?_
-    refine Exercise.Spec.lower_seq_eq aenv hkicklow ?_
+    refine FormalRV.QParamSpec.lower_seq_eq aenv hkicklow ?_
     -- ⚠ FUEL SHIFTED BY ONE — see `GroverDepth.mcz_supports_chain`.
-    rw [FormalRV.Lang.elab_callRev groverGenv aenv _ env rfl]
+    rw [FormalRV.QParam.elab_callRev groverGenv aenv _ env rfl]
     exact andChain_reverse_lowered_eq aenv env envL (fu + 1) off _ _
 
 theorem mcz_cz_arm {dim : Nat} (aenv : ArrEnv) (env envL : VarEnv) (fu off : Nat)
@@ -432,7 +432,7 @@ theorem mcz_cz_arm {dim : Nat} (aenv : ArrEnv) (env envL : VarEnv) (fu off : Nat
     comUnitary_embedU _⟩
   · show ((elabAt groverGenv aenv (fu + 8 + 1) env
       (Circ.call "mcz" [nE, ancE] MapExpr.idM)).toBaseCom aenv dim envL off) = _
-    rw [FormalRV.Lang.elab_call_idM groverGenv aenv (fu + 8) env hfind [nE, ancE]
+    rw [FormalRV.QParam.elab_call_idM groverGenv aenv (fu + 8) env hfind [nE, ancE]
           (m := MapExpr.idM) rfl, hparams, hbody]
     show ((elabAt groverGenv aenv (fu + 7 + 1) env
       (Circ.ite (GPred.nonzero ((GExpr.lit (nE.eval env aenv)).sub (.lit 2)))
@@ -443,7 +443,7 @@ theorem mcz_cz_arm {dim : Nat} (aenv : ArrEnv) (env envL : VarEnv) (fu off : Nat
           ⨾ Circ.callRev "andChain"
               [.lit (nE.eval env aenv), .lit (ancE.eval env aenv)] MapExpr.idM)
         (Circ.CZ (.lit 0) (.lit 1)))).toBaseCom aenv dim envL off) = _
-    rw [FormalRV.Lang.elab_ite, if_neg hbr]
+    rw [FormalRV.QParam.elab_ite, if_neg hbr]
     exact kick_lowered_eq (dim := dim) aenv env envL (fu + 5) off (GExpr.lit 0) (GExpr.lit 1)
 
 def gDirty : Nat → Bool
@@ -473,32 +473,32 @@ theorem mcz_body_identity_on_a_marked_label (dim : Nat) (hdim : 4 < dim) :
   simp
 
 theorem mcz_masked_body_is_not_a_MidSpec (dim : Nat) (hdim : 4 < dim) :
-    ¬ Exercise.Spec.Grover.L1.MidSpec dim 0 3
-        (Exercise.Spec.Grover.L1.maskMat dim 0 (fun _ => false) 3
+    ¬ FormalRV.QParamSpec.Grover.L1.MidSpec dim 0 3
+        (FormalRV.QParamSpec.Grover.L1.maskMat dim 0 (fun _ => false) 3
           * uc_eval (mczBodyU dim 0 4 0)
-          * Exercise.Spec.Grover.L1.maskMat dim 0 (fun _ => false) 3) := by
+          * FormalRV.QParamSpec.Grover.L1.maskMat dim 0 (fun _ => false) 3) := by
   intro hMid
-  have hMask := Exercise.Spec.Grover.L1.BasisAct.maskedOracle dim 0 (fun _ => false) 3 (by omega)
+  have hMask := FormalRV.QParamSpec.Grover.L1.BasisAct.maskedOracle dim 0 (fun _ => false) 3 (by omega)
     (mcz_body_basisAct dim 0 4 0 (by omega) (by omega))
-  have hact := hMask (Exercise.Spec.Grover.L1.maskPerm 0 (fun _ => false) 3 gDirty)
+  have hact := hMask (FormalRV.QParamSpec.Grover.L1.maskPerm 0 (fun _ => false) 3 gDirty)
   simp only [id_eq] at hact
-  have hscalar : Exercise.Spec.Grover.L1.signFlip
-      (fun g => mczMark 0 4 0 (Exercise.Spec.Grover.L1.maskPerm 0 (fun _ => false) 3 g))
-      (Exercise.Spec.Grover.L1.maskPerm 0 (fun _ => false) 3 gDirty) = (1 : ℂ) := by
-    show (if mczMark 0 4 0 (Exercise.Spec.Grover.L1.maskPerm 0 (fun _ => false) 3
-        (Exercise.Spec.Grover.L1.maskPerm 0 (fun _ => false) 3 gDirty)) = true
+  have hscalar : FormalRV.QParamSpec.Grover.L1.signFlip
+      (fun g => mczMark 0 4 0 (FormalRV.QParamSpec.Grover.L1.maskPerm 0 (fun _ => false) 3 g))
+      (FormalRV.QParamSpec.Grover.L1.maskPerm 0 (fun _ => false) 3 gDirty) = (1 : ℂ) := by
+    show (if mczMark 0 4 0 (FormalRV.QParamSpec.Grover.L1.maskPerm 0 (fun _ => false) 3
+        (FormalRV.QParamSpec.Grover.L1.maskPerm 0 (fun _ => false) 3 gDirty)) = true
       then (-1 : ℂ) else 1) = 1
-    rw [Exercise.Spec.Grover.L1.maskPerm_involutive, control_mczMark_ne_conjUpto.1]
+    rw [FormalRV.QParamSpec.Grover.L1.maskPerm_involutive, control_mczMark_ne_conjUpto.1]
     rfl
   rw [hscalar, one_smul] at hact
   have hband : ∀ i, i < 3 →
-      Exercise.Spec.Grover.L1.maskPerm 0 (fun _ => false) 3 gDirty (0 + i) = false := by
+      FormalRV.QParamSpec.Grover.L1.maskPerm 0 (fun _ => false) 3 gDirty (0 + i) = false := by
     intro i hi
     interval_cases i <;> rfl
-  have hmid := hMid (Exercise.Spec.Grover.L1.maskPerm 0 (fun _ => false) 3 gDirty)
+  have hmid := hMid (FormalRV.QParamSpec.Grover.L1.maskPerm 0 (fun _ => false) 3 gDirty)
   rw [if_pos hband, hact, neg_one_zsmul] at hmid
   have h2 : (2 : ℂ) • f_to_vec dim
-      (Exercise.Spec.Grover.L1.maskPerm 0 (fun _ => false) 3 gDirty) = 0 := by
+      (FormalRV.QParamSpec.Grover.L1.maskPerm 0 (fun _ => false) 3 gDirty) = 0 := by
     rw [two_smul]
     nth_rewrite 2 [hmid]
     exact add_neg_cancel _
@@ -655,8 +655,8 @@ theorem diffusion_from_bandSpan_clean (dim base n : Nat) (hfit : base + n ≤ di
     Matrix.mul_sub, ← Matrix.mul_assoc, bandMat_involutive dim base n hfit, Matrix.one_mul,
     Matrix.mul_smul, bandAssign_zero_idx,
     show f_to_vec dim (fun _ => false) = zeroKet dim from rfl,
-    FormalRV.Lang.Ex1.bandMat_on_zeros_norm dim base n hfit, hc0,
-    FormalRV.Lang.Ex1.uniformBand, ← scalar_fact n]
+    FormalRV.QParam.Ex1.bandMat_on_zeros_norm dim base n hfit, hc0,
+    FormalRV.QParam.Ex1.uniformBand, ← scalar_fact n]
   congr 1
   module
 
@@ -982,39 +982,39 @@ theorem control_capstone_chain_setting (hBS : BandSpan) (α : Nat → ℂ) :
 #print axioms control_midSpecOffBandZero_not_identity
 #print axioms control_capstone_chain_setting
 
-end Exercise.Spec.GroverMcz
+end FormalRV.QParamSpec.GroverMcz
 
-#verify_clean Exercise.Spec.GroverMcz.conjUpto_eq_true_iff
-#verify_clean Exercise.Spec.GroverMcz.conjUpto_band_iff
-#verify_clean Exercise.Spec.GroverMcz.conjUpto_maskPerm_all_zero
-#verify_clean Exercise.Spec.GroverMcz.midSpecOffBandZero_of_midSpec
-#verify_clean Exercise.Spec.GroverMcz.bandAssign_off_band_zero
-#verify_clean Exercise.Spec.GroverMcz.midSpecOffBandZero_of_basisAct
-#verify_clean Exercise.Spec.GroverMcz.mid_on_bandSpan_clean
-#verify_clean Exercise.Spec.GroverMcz.diffusion_from_bandSpan_clean
-#verify_clean Exercise.Spec.GroverMcz.diffusion_half_of_bandSpan_clean
-#verify_clean Exercise.Spec.GroverMcz.grover_iterate_on_superOf_clean
-#verify_clean Exercise.Spec.GroverMcz.mcz_gadget_basisAct
-#verify_clean Exercise.Spec.GroverMcz.midSpecOffBandZero_of_masked_gadget
-#verify_clean Exercise.Spec.GroverMcz.midSpecOffBandZero_mcz
-#verify_clean Exercise.Spec.GroverMcz.midSpecOffBandZero_forall_n
-#verify_clean Exercise.Spec.GroverMcz.superOf_congr
-#verify_clean Exercise.Spec.GroverMcz.mcz_masked_marks_exactly_one
-#verify_clean Exercise.Spec.GroverMcz.grover_iterate_mcz_forall_n
-#verify_clean Exercise.Spec.GroverMcz.control_midSpec_chain_nonempty
-#verify_clean Exercise.Spec.GroverMcz.control_midSpecOffBandZero_both_branches
-#verify_clean Exercise.Spec.GroverMcz.control_restriction_is_strict
-#verify_clean Exercise.Spec.GroverMcz.control_n2_recovers_full_midSpec
-#verify_clean Exercise.Spec.GroverMcz.control_midSpecOffBandZero_not_identity
-#verify_clean Exercise.Spec.GroverMcz.control_capstone_chain_setting
+#verify_clean FormalRV.QParamSpec.GroverMcz.conjUpto_eq_true_iff
+#verify_clean FormalRV.QParamSpec.GroverMcz.conjUpto_band_iff
+#verify_clean FormalRV.QParamSpec.GroverMcz.conjUpto_maskPerm_all_zero
+#verify_clean FormalRV.QParamSpec.GroverMcz.midSpecOffBandZero_of_midSpec
+#verify_clean FormalRV.QParamSpec.GroverMcz.bandAssign_off_band_zero
+#verify_clean FormalRV.QParamSpec.GroverMcz.midSpecOffBandZero_of_basisAct
+#verify_clean FormalRV.QParamSpec.GroverMcz.mid_on_bandSpan_clean
+#verify_clean FormalRV.QParamSpec.GroverMcz.diffusion_from_bandSpan_clean
+#verify_clean FormalRV.QParamSpec.GroverMcz.diffusion_half_of_bandSpan_clean
+#verify_clean FormalRV.QParamSpec.GroverMcz.grover_iterate_on_superOf_clean
+#verify_clean FormalRV.QParamSpec.GroverMcz.mcz_gadget_basisAct
+#verify_clean FormalRV.QParamSpec.GroverMcz.midSpecOffBandZero_of_masked_gadget
+#verify_clean FormalRV.QParamSpec.GroverMcz.midSpecOffBandZero_mcz
+#verify_clean FormalRV.QParamSpec.GroverMcz.midSpecOffBandZero_forall_n
+#verify_clean FormalRV.QParamSpec.GroverMcz.superOf_congr
+#verify_clean FormalRV.QParamSpec.GroverMcz.mcz_masked_marks_exactly_one
+#verify_clean FormalRV.QParamSpec.GroverMcz.grover_iterate_mcz_forall_n
+#verify_clean FormalRV.QParamSpec.GroverMcz.control_midSpec_chain_nonempty
+#verify_clean FormalRV.QParamSpec.GroverMcz.control_midSpecOffBandZero_both_branches
+#verify_clean FormalRV.QParamSpec.GroverMcz.control_restriction_is_strict
+#verify_clean FormalRV.QParamSpec.GroverMcz.control_n2_recovers_full_midSpec
+#verify_clean FormalRV.QParamSpec.GroverMcz.control_midSpecOffBandZero_not_identity
+#verify_clean FormalRV.QParamSpec.GroverMcz.control_capstone_chain_setting
 
 /-! ## §M8.  THE VERIFIER GATE -/
 
-#verify_clean Exercise.Spec.GroverMcz.mcz_gadget_basisAct
-#verify_clean Exercise.Spec.GroverMcz.midSpecOffBandZero_forall_n
-#verify_clean Exercise.Spec.GroverMcz.grover_iterate_mcz_forall_n
-#verify_clean Exercise.Spec.GroverMcz.mcz_masked_body_is_not_a_MidSpec
-#verify_clean Exercise.Spec.GroverMcz.control_restriction_is_strict
-#verify_clean Exercise.Spec.GroverMcz.control_n2_recovers_full_midSpec
-#verify_clean Exercise.Spec.GroverMcz.diffusion_half_of_bandSpan_clean
-#verify_clean Exercise.Spec.GroverMcz.grover_iterate_on_superOf_clean
+#verify_clean FormalRV.QParamSpec.GroverMcz.mcz_gadget_basisAct
+#verify_clean FormalRV.QParamSpec.GroverMcz.midSpecOffBandZero_forall_n
+#verify_clean FormalRV.QParamSpec.GroverMcz.grover_iterate_mcz_forall_n
+#verify_clean FormalRV.QParamSpec.GroverMcz.mcz_masked_body_is_not_a_MidSpec
+#verify_clean FormalRV.QParamSpec.GroverMcz.control_restriction_is_strict
+#verify_clean FormalRV.QParamSpec.GroverMcz.control_n2_recovers_full_midSpec
+#verify_clean FormalRV.QParamSpec.GroverMcz.diffusion_half_of_bandSpan_clean
+#verify_clean FormalRV.QParamSpec.GroverMcz.grover_iterate_on_superOf_clean

@@ -1,5 +1,5 @@
 /-
-  FormalRV.Lang.Ex1_ParallelH — **EXERCISE 1: THE PARALLEL HADAMARD LAYER.**
+  FormalRV.QParam.Ex1_ParallelH — **EXERCISE 1: THE PARALLEL HADAMARD LAYER.**
 
   The reference worked example for the two-layer discipline. One parametric gadget — a band of
   Hadamards written as a `forRange` — carried from syntax to a state claim, with the two layers
@@ -21,7 +21,7 @@
   ## WE DO NOT ADD A SEVENTEENTH SEMANTICS
 
   There is no function from `Circ` to anything quantum in this file. The only `Circ`-consuming
-  functions used are `FormalRV.Lang.elabAt` (= the shipped `Circ.instantiate`, Layer 1) and the
+  functions used are `FormalRV.QParam.elabAt` (= the shipped `Circ.instantiate`, Layer 1) and the
   shipped `Circ.toBaseCom` (Layer 2's entry point). `bandMat` and `bandAssign` (§4) are
   `Nat → Square dim` and `Nat → (Nat → Bool)`: they never see a `Circ`.
 
@@ -53,7 +53,7 @@
   witnessed here as `elab_hLayer_unbound_width` (§6, D1): a *misspelled* width parameter also
   yields zero trips, so a vacuous "success" is one typo away.
 -/
-import FormalRV.Lang.Elab
+import FormalRV.QParam.Elab
 import FormalRV.Shor.Program.GateLangLower
 import FormalRV.Core.DensitySem
 
@@ -62,12 +62,12 @@ import FormalRV.Core.DensitySem
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-namespace FormalRV.Lang.Ex1
+namespace FormalRV.QParam.Ex1
 
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
 open FormalRV.Framework.BaseCom (c_eval c_eval_embedU)
-open FormalRV.Lang
+open FormalRV.QParam
 
 /-! ## §1. THE GADGET — syntax only
 
@@ -647,45 +647,45 @@ theorem elab_hLayer_capture (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat) (env : 
   show (GExpr.add (.var bv) (.var bv)).eval ((bv, 0 + k) :: env) aenv = _
   simp [GExpr.eval, List.find?]
 
-end FormalRV.Lang.Ex1
+end FormalRV.QParam.Ex1
 
 /-! ## §7. Verifier gate -/
 
-#verify_clean FormalRV.Lang.Ex1.hLayer_owner
-#verify_clean FormalRV.Lang.Ex1.eval_var_cons_ne
-#verify_clean FormalRV.Lang.Ex1.eval_var_cons_self
-#verify_clean FormalRV.Lang.Ex1.eval_var_unbound
-#verify_clean FormalRV.Lang.Ex1.elab_hLayer
-#verify_clean FormalRV.Lang.Ex1.elab_hLayer_zero_trip
-#verify_clean FormalRV.Lang.Ex1.elab_hLayer_peel
-#verify_clean FormalRV.Lang.Ex1.elab_hLayer_unbound_width
-#verify_clean FormalRV.Lang.Ex1.elab_hLayer_capture
-#verify_clean FormalRV.Lang.Ex1.toBaseCom_unrollAsc_H
-#verify_clean FormalRV.Lang.Ex1.hLayer_lowers
-#verify_clean FormalRV.Lang.Ex1.bandAssign_inj
-#verify_clean FormalRV.Lang.Ex1.funbool_to_nat_inj_lt
-#verify_clean FormalRV.Lang.Ex1.basis_vector_inj
-#verify_clean FormalRV.Lang.Ex1.f_to_vec_bandAssign_inj
-#verify_clean FormalRV.Lang.Ex1.bandAssign_zero
-#verify_clean FormalRV.Lang.Ex1.bandAssign_at_top
-#verify_clean FormalRV.Lang.Ex1.bandAssign_snoc_false
-#verify_clean FormalRV.Lang.Ex1.bandAssign_snoc_true
-#verify_clean FormalRV.Lang.Ex1.bandMat_zero
-#verify_clean FormalRV.Lang.Ex1.bandMat_succ
-#verify_clean FormalRV.Lang.Ex1.uc_eval_H_eq_pad
-#verify_clean FormalRV.Lang.Ex1.bandMat_eq_npar
-#verify_clean FormalRV.Lang.Ex1.bandMat_zero_base_eq_npar_H
-#verify_clean FormalRV.Lang.Ex1.bandMat_out_of_range
-#verify_clean FormalRV.Lang.Ex1.zeroKet_eq_kron_zeros
-#verify_clean FormalRV.Lang.Ex1.uniformBand_zero
-#verify_clean FormalRV.Lang.Ex1.sqrt_two_pow
-#verify_clean FormalRV.Lang.Ex1.sqrt2_half_eq_inv
-#verify_clean FormalRV.Lang.Ex1.sqrt2_half_pow
-#verify_clean FormalRV.Lang.Ex1.bandMat_on_zeros
-#verify_clean FormalRV.Lang.Ex1.bandMat_on_zeros_norm
-#verify_clean FormalRV.Lang.Ex1.c_eval_hBandCom
-#verify_clean FormalRV.Lang.Ex1.conj_pure
-#verify_clean FormalRV.Lang.Ex1.hBandCom_makes_uniform
-#verify_clean FormalRV.Lang.Ex1.hLayer_uniform_superposition
-#verify_clean FormalRV.Lang.Ex1.hLayer_uniform_superposition_owner
-#verify_clean FormalRV.Lang.Ex1.hLayer_zero_trip
+#verify_clean FormalRV.QParam.Ex1.hLayer_owner
+#verify_clean FormalRV.QParam.Ex1.eval_var_cons_ne
+#verify_clean FormalRV.QParam.Ex1.eval_var_cons_self
+#verify_clean FormalRV.QParam.Ex1.eval_var_unbound
+#verify_clean FormalRV.QParam.Ex1.elab_hLayer
+#verify_clean FormalRV.QParam.Ex1.elab_hLayer_zero_trip
+#verify_clean FormalRV.QParam.Ex1.elab_hLayer_peel
+#verify_clean FormalRV.QParam.Ex1.elab_hLayer_unbound_width
+#verify_clean FormalRV.QParam.Ex1.elab_hLayer_capture
+#verify_clean FormalRV.QParam.Ex1.toBaseCom_unrollAsc_H
+#verify_clean FormalRV.QParam.Ex1.hLayer_lowers
+#verify_clean FormalRV.QParam.Ex1.bandAssign_inj
+#verify_clean FormalRV.QParam.Ex1.funbool_to_nat_inj_lt
+#verify_clean FormalRV.QParam.Ex1.basis_vector_inj
+#verify_clean FormalRV.QParam.Ex1.f_to_vec_bandAssign_inj
+#verify_clean FormalRV.QParam.Ex1.bandAssign_zero
+#verify_clean FormalRV.QParam.Ex1.bandAssign_at_top
+#verify_clean FormalRV.QParam.Ex1.bandAssign_snoc_false
+#verify_clean FormalRV.QParam.Ex1.bandAssign_snoc_true
+#verify_clean FormalRV.QParam.Ex1.bandMat_zero
+#verify_clean FormalRV.QParam.Ex1.bandMat_succ
+#verify_clean FormalRV.QParam.Ex1.uc_eval_H_eq_pad
+#verify_clean FormalRV.QParam.Ex1.bandMat_eq_npar
+#verify_clean FormalRV.QParam.Ex1.bandMat_zero_base_eq_npar_H
+#verify_clean FormalRV.QParam.Ex1.bandMat_out_of_range
+#verify_clean FormalRV.QParam.Ex1.zeroKet_eq_kron_zeros
+#verify_clean FormalRV.QParam.Ex1.uniformBand_zero
+#verify_clean FormalRV.QParam.Ex1.sqrt_two_pow
+#verify_clean FormalRV.QParam.Ex1.sqrt2_half_eq_inv
+#verify_clean FormalRV.QParam.Ex1.sqrt2_half_pow
+#verify_clean FormalRV.QParam.Ex1.bandMat_on_zeros
+#verify_clean FormalRV.QParam.Ex1.bandMat_on_zeros_norm
+#verify_clean FormalRV.QParam.Ex1.c_eval_hBandCom
+#verify_clean FormalRV.QParam.Ex1.conj_pure
+#verify_clean FormalRV.QParam.Ex1.hBandCom_makes_uniform
+#verify_clean FormalRV.QParam.Ex1.hLayer_uniform_superposition
+#verify_clean FormalRV.QParam.Ex1.hLayer_uniform_superposition_owner
+#verify_clean FormalRV.QParam.Ex1.hLayer_zero_trip

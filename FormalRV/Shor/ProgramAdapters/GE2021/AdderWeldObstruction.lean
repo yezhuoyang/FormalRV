@@ -145,7 +145,7 @@ theorem branches_admissible_and_disagree (r t c : Nat)
 /-! ## §3. ⚠★★★★★ THE OBSTRUCTION -/
 
 /-- **⚠★★★★★ THE SUPERSEDED Z-BASIS RELEASE AND THE PHYSICAL X-BASIS RELEASE ARE DIFFERENT
-CHANNELS.**  (Name kept for the citations in `Exercise/Spec/MeasAdder.lean:44` and
+CHANNELS.**  (Name kept for the citations in `FormalRV/QParamSpec/MeasAdder.lean:44` and
 `Seam/MeasuredEndToEnd.lean:311`; "frozen" here means the release the program carried BEFORE
 2026-08-14, not the one it ships now.)
 

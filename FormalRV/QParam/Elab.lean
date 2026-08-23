@@ -1,5 +1,5 @@
 /-
-  FormalRV.Lang.Elab — **LAYER 1: THE ELABORATION SEMANTICS OF `Circ`.**
+  FormalRV.QParam.Elab — **LAYER 1: THE ELABORATION SEMANTICS OF `Circ`.**
 
   ## What this module is
 
@@ -68,7 +68,7 @@
   is restated cleanly and generalised (that module proves the `.seq` case only, at one fixed
   program; §3-§5 below cover all eighteen constructors at abstract circuits).
 -/
-import FormalRV.Shor.Program.GateLang
+import FormalRV.QParam.GateLang
 import FormalRV.Verifier.ProofGate
 
 -- ⚠ This package does NOT disable `autoImplicit` globally, and an auto-bound implicit is a
@@ -77,7 +77,7 @@ import FormalRV.Verifier.ProofGate
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-namespace FormalRV.Lang
+namespace FormalRV.QParam
 
 open FormalRV.Shor.Program.GateLang
 
@@ -834,56 +834,56 @@ theorem elab_saturates :
 
 /-! ## §8. Verifier gate -/
 
-end FormalRV.Lang
+end FormalRV.QParam
 
-#verify_clean FormalRV.Lang.elabAt_eq_instantiate
-#verify_clean FormalRV.Lang.elab_fuel_zero
-#verify_clean FormalRV.Lang.elab_skip
-#verify_clean FormalRV.Lang.elab_X
-#verify_clean FormalRV.Lang.elab_CX
-#verify_clean FormalRV.Lang.elab_CCX
-#verify_clean FormalRV.Lang.elab_H
-#verify_clean FormalRV.Lang.elab_Rz
-#verify_clean FormalRV.Lang.elab_measure
-#verify_clean FormalRV.Lang.elab_prim
-#verify_clean FormalRV.Lang.elab_seq
-#verify_clean FormalRV.Lang.elab_embed
-#verify_clean FormalRV.Lang.elab_ctrl
-#verify_clean FormalRV.Lang.elab_cif
-#verify_clean FormalRV.Lang.elab_ite
-#verify_clean FormalRV.Lang.elab_ite_true
-#verify_clean FormalRV.Lang.elab_ite_false
-#verify_clean FormalRV.Lang.elab_call
-#verify_clean FormalRV.Lang.elab_call_idM
-#verify_clean FormalRV.Lang.elab_call_placed
-#verify_clean FormalRV.Lang.elab_call_place_refuses_is_the_identity
-#verify_clean FormalRV.Lang.elab_call_place_refuses_is_not_ground
-#verify_clean FormalRV.Lang.elab_call_unknown
-#verify_clean FormalRV.Lang.elab_embed_is_not_flattened
-#verify_clean FormalRV.Lang.depth_substE
-#verify_clean FormalRV.Lang.elab_forRange_peel
-#verify_clean FormalRV.Lang.elab_forRange
-#verify_clean FormalRV.Lang.elab_forRangeH
-#verify_clean FormalRV.Lang.elab_forRangeDown
-#verify_clean FormalRV.Lang.unrollAsc_zero
-#verify_clean FormalRV.Lang.unrollHead_zero
-#verify_clean FormalRV.Lang.unrollDown_zero
-#verify_clean FormalRV.Lang.unrollAsc_succ
-#verify_clean FormalRV.Lang.unrollHead_succ
-#verify_clean FormalRV.Lang.downFrom_succ
-#verify_clean FormalRV.Lang.unrollDown_succ
-#verify_clean FormalRV.Lang.unrollAsc_map
-#verify_clean FormalRV.Lang.unrollAsc_ne_unrollHead
-#verify_clean FormalRV.Lang.depth_pos
-#verify_clean FormalRV.Lang.isLitE_lit
-#verify_clean FormalRV.Lang.lit_eval_of_isLitE
-#verify_clean FormalRV.Lang.map_lit_eval_of_all
-#verify_clean FormalRV.Lang.elab_id_of_ground
-#verify_clean FormalRV.Lang.isGround_unrollAsc
-#verify_clean FormalRV.Lang.isGround_unrollHead
-#verify_clean FormalRV.Lang.isGround_downFrom
-#verify_clean FormalRV.Lang.isGround_unrollDown
-#verify_clean FormalRV.Lang.isGround_reverse
-#verify_clean FormalRV.Lang.ground_of_elab
-#verify_clean FormalRV.Lang.elab_idem
-#verify_clean FormalRV.Lang.elab_saturates
+#verify_clean FormalRV.QParam.elabAt_eq_instantiate
+#verify_clean FormalRV.QParam.elab_fuel_zero
+#verify_clean FormalRV.QParam.elab_skip
+#verify_clean FormalRV.QParam.elab_X
+#verify_clean FormalRV.QParam.elab_CX
+#verify_clean FormalRV.QParam.elab_CCX
+#verify_clean FormalRV.QParam.elab_H
+#verify_clean FormalRV.QParam.elab_Rz
+#verify_clean FormalRV.QParam.elab_measure
+#verify_clean FormalRV.QParam.elab_prim
+#verify_clean FormalRV.QParam.elab_seq
+#verify_clean FormalRV.QParam.elab_embed
+#verify_clean FormalRV.QParam.elab_ctrl
+#verify_clean FormalRV.QParam.elab_cif
+#verify_clean FormalRV.QParam.elab_ite
+#verify_clean FormalRV.QParam.elab_ite_true
+#verify_clean FormalRV.QParam.elab_ite_false
+#verify_clean FormalRV.QParam.elab_call
+#verify_clean FormalRV.QParam.elab_call_idM
+#verify_clean FormalRV.QParam.elab_call_placed
+#verify_clean FormalRV.QParam.elab_call_place_refuses_is_the_identity
+#verify_clean FormalRV.QParam.elab_call_place_refuses_is_not_ground
+#verify_clean FormalRV.QParam.elab_call_unknown
+#verify_clean FormalRV.QParam.elab_embed_is_not_flattened
+#verify_clean FormalRV.QParam.depth_substE
+#verify_clean FormalRV.QParam.elab_forRange_peel
+#verify_clean FormalRV.QParam.elab_forRange
+#verify_clean FormalRV.QParam.elab_forRangeH
+#verify_clean FormalRV.QParam.elab_forRangeDown
+#verify_clean FormalRV.QParam.unrollAsc_zero
+#verify_clean FormalRV.QParam.unrollHead_zero
+#verify_clean FormalRV.QParam.unrollDown_zero
+#verify_clean FormalRV.QParam.unrollAsc_succ
+#verify_clean FormalRV.QParam.unrollHead_succ
+#verify_clean FormalRV.QParam.downFrom_succ
+#verify_clean FormalRV.QParam.unrollDown_succ
+#verify_clean FormalRV.QParam.unrollAsc_map
+#verify_clean FormalRV.QParam.unrollAsc_ne_unrollHead
+#verify_clean FormalRV.QParam.depth_pos
+#verify_clean FormalRV.QParam.isLitE_lit
+#verify_clean FormalRV.QParam.lit_eval_of_isLitE
+#verify_clean FormalRV.QParam.map_lit_eval_of_all
+#verify_clean FormalRV.QParam.elab_id_of_ground
+#verify_clean FormalRV.QParam.isGround_unrollAsc
+#verify_clean FormalRV.QParam.isGround_unrollHead
+#verify_clean FormalRV.QParam.isGround_downFrom
+#verify_clean FormalRV.QParam.isGround_unrollDown
+#verify_clean FormalRV.QParam.isGround_reverse
+#verify_clean FormalRV.QParam.ground_of_elab
+#verify_clean FormalRV.QParam.elab_idem
+#verify_clean FormalRV.QParam.elab_saturates

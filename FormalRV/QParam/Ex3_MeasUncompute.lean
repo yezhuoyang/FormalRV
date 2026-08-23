@@ -1,5 +1,5 @@
 /-
-  FormalRV.Lang.Ex3_MeasUncompute — **MEASUREMENT-BASED UNCOMPUTATION, IN TWO LAYERS.**
+  FormalRV.QParam.Ex3_MeasUncompute — **MEASUREMENT-BASED UNCOMPUTATION, IN TWO LAYERS.**
 
   ## The question this file answers
 
@@ -64,7 +64,7 @@
 
   ## The two layers are kept apart
 
-  Layer 1 (`FormalRV.Lang.Elab`) is elaboration: `Circ → Circ`. §2-§4 live there and contain no
+  Layer 1 (`FormalRV.QParam.Elab`) is elaboration: `Circ → Circ`. §2-§4 live there and contain no
   quantum object of any kind. Layer 2 is ordinary linear algebra on the TARGET IR reached by the
   shipped `Circ.toBaseCom`; §5-§9 live there and mention no `Circ`. The bridge is §5, one `rfl`
   per gadget. No new `Circ → state` function is defined anywhere in this file.
@@ -85,7 +85,7 @@
     living in `Core/UnitaryOps.lean`. Routing through `H`/`CX` keeps this file's dependency
     closure inside the sorry-free part of the semantics.
 -/
-import FormalRV.Lang.Elab
+import FormalRV.QParam.Elab
 import FormalRV.Shor.Program.GateLangLower
 import FormalRV.Core.NDSem
 
@@ -100,11 +100,11 @@ set_option relaxedAutoImplicit false
 -- check in §11 is what the correctness claim rests on.
 set_option linter.unusedSimpArgs false
 
-namespace FormalRV.Lang.Ex3
+namespace FormalRV.QParam.Ex3
 
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
-open FormalRV.Lang
+open FormalRV.QParam
 
 /-! ## §1. Two-by-two kernel algebra
 
@@ -1101,113 +1101,113 @@ theorem toBaseCom_gadgetPaperDeferred1_eq_paperCom (dim : Nat) (d a w : GExpr) (
 
 end Meet
 
-end FormalRV.Lang.Ex3
+end FormalRV.QParam.Ex3
 
 /-! ## §11. Verifier gate -/
 
-#verify_clean FormalRV.Lang.Ex3.σx_mul_proj0
-#verify_clean FormalRV.Lang.Ex3.σx_mul_proj1
-#verify_clean FormalRV.Lang.Ex3.σx_mul_k10
-#verify_clean FormalRV.Lang.Ex3.proj0_mul_k10
-#verify_clean FormalRV.Lang.Ex3.proj1_mul_k10
-#verify_clean FormalRV.Lang.Ex3.proj1_mul_k01
-#verify_clean FormalRV.Lang.Ex3.proj0_mul_k01
-#verify_clean FormalRV.Lang.Ex3.proj1_mul_σx_mul_proj1
-#verify_clean FormalRV.Lang.Ex3.proj0_mul_σx
-#verify_clean FormalRV.Lang.Ex3.k01_mul_proj0
-#verify_clean FormalRV.Lang.Ex3.k01_mul_σx
-#verify_clean FormalRV.Lang.Ex3.σi_mul
-#verify_clean FormalRV.Lang.Ex3.mul_σi
-#verify_clean FormalRV.Lang.Ex3.proj1_mul_σx
-#verify_clean FormalRV.Lang.Ex3.k10_mul_proj0
-#verify_clean FormalRV.Lang.Ex3.k10_mul_proj1
-#verify_clean FormalRV.Lang.Ex3.k01_mul_proj1
-#verify_clean FormalRV.Lang.Ex3.σz_mul_proj0
-#verify_clean FormalRV.Lang.Ex3.σz_mul_proj1
-#verify_clean FormalRV.Lang.Ex3.hMatrix_mul_σx
-#verify_clean FormalRV.Lang.Ex3.hMatrix_mul_σx_mul_hMatrix
-#verify_clean FormalRV.Lang.Ex3.hMatrix_mul_proj0
-#verify_clean FormalRV.Lang.Ex3.proj0_mul_hMatrix_mul_proj0
-#verify_clean FormalRV.Lang.Ex3.proj1_mul_hMatrix_mul_proj0
-#verify_clean FormalRV.Lang.Ex3.proj0_mul_hMatrix_mul_k10
-#verify_clean FormalRV.Lang.Ex3.proj1_mul_hMatrix_mul_k10
-#verify_clean FormalRV.Lang.Ex3.cell_mul
-#verify_clean FormalRV.Lang.Ex3.cell_zero_x
-#verify_clean FormalRV.Lang.Ex3.cell_zero_y
-#verify_clean FormalRV.Lang.Ex3.cell_zero_z
-#verify_clean FormalRV.Lang.Ex3.cell_add_x
-#verify_clean FormalRV.Lang.Ex3.cell_add_z
-#verify_clean FormalRV.Lang.Ex3.cell_neg_x
-#verify_clean FormalRV.Lang.Ex3.cell_neg_y
-#verify_clean FormalRV.Lang.Ex3.cell_smul_x
-#verify_clean FormalRV.Lang.Ex3.cell_smul_y
-#verify_clean FormalRV.Lang.Ex3.cell_smul_z
-#verify_clean FormalRV.Lang.Ex3.pad_u_x_eq_cell
-#verify_clean FormalRV.Lang.Ex3.pad_u_y_eq_cell
-#verify_clean FormalRV.Lang.Ex3.pad_u_z_eq_cell
-#verify_clean FormalRV.Lang.Ex3.elab_computeInto
-#verify_clean FormalRV.Lang.Ex3.elab_computeInto_peel
-#verify_clean FormalRV.Lang.Ex3.elab_mz
-#verify_clean FormalRV.Lang.Ex3.mz_not_classicalFree
-#verify_clean FormalRV.Lang.Ex3.gadgetNaive_not_classicalFree
-#verify_clean FormalRV.Lang.Ex3.gadgetPaper_not_classicalFree
-#verify_clean FormalRV.Lang.Ex3.deferMz_classicalFree
-#verify_clean FormalRV.Lang.Ex3.deferMz_reverseOk
-#verify_clean FormalRV.Lang.Ex3.mz_not_reverseOk
-#verify_clean FormalRV.Lang.Ex3.deferMz_basisDefined
-#verify_clean FormalRV.Lang.Ex3.deferMz_comReady
-#verify_clean FormalRV.Lang.Ex3.gadgetPaperDeferred_classicalFree
-#verify_clean FormalRV.Lang.Ex3.gadgetPaperDeferred_comReady
-#verify_clean FormalRV.Lang.Ex3.gadgetPaperDeferred_not_basisDefined
-#verify_clean FormalRV.Lang.Ex3.cif_else_is_always_skip
-#verify_clean FormalRV.Lang.Ex3.mz_cif_body_touches_only_the_ancilla
-#verify_clean FormalRV.Lang.Ex3.paper_cif_body_touches_the_data
-#verify_clean FormalRV.Lang.Ex3.writeWires_misses_the_phase_fixup
-#verify_clean FormalRV.Lang.Ex3.mzRecord_writes_a_second_wire
-#verify_clean FormalRV.Lang.Ex3.toBaseCom_mz
-#verify_clean FormalRV.Lang.Ex3.toBaseCom_deferMz
-#verify_clean FormalRV.Lang.Ex3.toBaseCom_czHCH
-#verify_clean FormalRV.Lang.Ex3.uc_eval_CNOT
-#verify_clean FormalRV.Lang.Ex3.uc_eval_X
-#verify_clean FormalRV.Lang.Ex3.uc_eval_H
-#verify_clean FormalRV.Lang.Ex3.proj_eq_pad_true
-#verify_clean FormalRV.Lang.Ex3.proj_eq_pad_false
-#verify_clean FormalRV.Lang.Ex3.cnot_xy_cell
-#verify_clean FormalRV.Lang.Ex3.cnot_yz_cell
-#verify_clean FormalRV.Lang.Ex3.cnot_zy_cell
-#verify_clean FormalRV.Lang.Ex3.cz_zx_cell
-#verify_clean FormalRV.Lang.Ex3.had_y_cell
-#verify_clean FormalRV.Lang.Ex3.move_theorem_cell
-#verify_clean FormalRV.Lang.Ex3.move_theorem
-#verify_clean FormalRV.Lang.Ex3.defer_clean
-#verify_clean FormalRV.Lang.Ex3.defer_clean_state
-#verify_clean FormalRV.Lang.Ex3.nd_eval_deferMz
-#verify_clean FormalRV.Lang.Ex3.nd_eval_deferMz_unique
-#verify_clean FormalRV.Lang.Ex3.mz_clean_nd
-#verify_clean FormalRV.Lang.Ex3.cell2_mul
-#verify_clean FormalRV.Lang.Ex3.cell2_zero_x
-#verify_clean FormalRV.Lang.Ex3.cell2_zero_y
-#verify_clean FormalRV.Lang.Ex3.cnot_xy_cell2
-#verify_clean FormalRV.Lang.Ex3.proj_y_false_cell2
-#verify_clean FormalRV.Lang.Ex3.proj_y_true_cell2
-#verify_clean FormalRV.Lang.Ex3.padX_y_cell2
-#verify_clean FormalRV.Lang.Ex3.naive_branch0_op
-#verify_clean FormalRV.Lang.Ex3.naive_branch1_op
-#verify_clean FormalRV.Lang.Ex3.naive_branch_tf_op
-#verify_clean FormalRV.Lang.Ex3.naive_branch_ft_op
-#verify_clean FormalRV.Lang.Ex3.naive_reaches_data_proj0
-#verify_clean FormalRV.Lang.Ex3.naive_reaches_data_proj1
-#verify_clean FormalRV.Lang.Ex3.naive_every_branch_projects_the_data
-#verify_clean FormalRV.Lang.Ex3.hMatrix_conj_σx
-#verify_clean FormalRV.Lang.Ex3.cz_eq_pad_ctrl
-#verify_clean FormalRV.Lang.Ex3.paper_uncompute_factors
-#verify_clean FormalRV.Lang.Ex3.paper_uncompute_factors_unpacked
-#verify_clean FormalRV.Lang.Ex3.paper_clean
-#verify_clean FormalRV.Lang.Ex3.paper_data_untouched
-#verify_clean FormalRV.Lang.Ex3.gadgetPaperDeferred1_classicalFree
-#verify_clean FormalRV.Lang.Ex3.gadgetPaperDeferred1_comReady
-#verify_clean FormalRV.Lang.Ex3.toBaseCom_gadgetPaperDeferred1_eq_paperCom
-#verify_clean FormalRV.Lang.Ex3.cz_HCH_pad
-#verify_clean FormalRV.Lang.Ex3.cz_HCH_app
-#verify_clean FormalRV.Lang.Ex3.paper_uncompute_factors_left
-#verify_clean FormalRV.Lang.Ex3.nd_eval_paperCom
+#verify_clean FormalRV.QParam.Ex3.σx_mul_proj0
+#verify_clean FormalRV.QParam.Ex3.σx_mul_proj1
+#verify_clean FormalRV.QParam.Ex3.σx_mul_k10
+#verify_clean FormalRV.QParam.Ex3.proj0_mul_k10
+#verify_clean FormalRV.QParam.Ex3.proj1_mul_k10
+#verify_clean FormalRV.QParam.Ex3.proj1_mul_k01
+#verify_clean FormalRV.QParam.Ex3.proj0_mul_k01
+#verify_clean FormalRV.QParam.Ex3.proj1_mul_σx_mul_proj1
+#verify_clean FormalRV.QParam.Ex3.proj0_mul_σx
+#verify_clean FormalRV.QParam.Ex3.k01_mul_proj0
+#verify_clean FormalRV.QParam.Ex3.k01_mul_σx
+#verify_clean FormalRV.QParam.Ex3.σi_mul
+#verify_clean FormalRV.QParam.Ex3.mul_σi
+#verify_clean FormalRV.QParam.Ex3.proj1_mul_σx
+#verify_clean FormalRV.QParam.Ex3.k10_mul_proj0
+#verify_clean FormalRV.QParam.Ex3.k10_mul_proj1
+#verify_clean FormalRV.QParam.Ex3.k01_mul_proj1
+#verify_clean FormalRV.QParam.Ex3.σz_mul_proj0
+#verify_clean FormalRV.QParam.Ex3.σz_mul_proj1
+#verify_clean FormalRV.QParam.Ex3.hMatrix_mul_σx
+#verify_clean FormalRV.QParam.Ex3.hMatrix_mul_σx_mul_hMatrix
+#verify_clean FormalRV.QParam.Ex3.hMatrix_mul_proj0
+#verify_clean FormalRV.QParam.Ex3.proj0_mul_hMatrix_mul_proj0
+#verify_clean FormalRV.QParam.Ex3.proj1_mul_hMatrix_mul_proj0
+#verify_clean FormalRV.QParam.Ex3.proj0_mul_hMatrix_mul_k10
+#verify_clean FormalRV.QParam.Ex3.proj1_mul_hMatrix_mul_k10
+#verify_clean FormalRV.QParam.Ex3.cell_mul
+#verify_clean FormalRV.QParam.Ex3.cell_zero_x
+#verify_clean FormalRV.QParam.Ex3.cell_zero_y
+#verify_clean FormalRV.QParam.Ex3.cell_zero_z
+#verify_clean FormalRV.QParam.Ex3.cell_add_x
+#verify_clean FormalRV.QParam.Ex3.cell_add_z
+#verify_clean FormalRV.QParam.Ex3.cell_neg_x
+#verify_clean FormalRV.QParam.Ex3.cell_neg_y
+#verify_clean FormalRV.QParam.Ex3.cell_smul_x
+#verify_clean FormalRV.QParam.Ex3.cell_smul_y
+#verify_clean FormalRV.QParam.Ex3.cell_smul_z
+#verify_clean FormalRV.QParam.Ex3.pad_u_x_eq_cell
+#verify_clean FormalRV.QParam.Ex3.pad_u_y_eq_cell
+#verify_clean FormalRV.QParam.Ex3.pad_u_z_eq_cell
+#verify_clean FormalRV.QParam.Ex3.elab_computeInto
+#verify_clean FormalRV.QParam.Ex3.elab_computeInto_peel
+#verify_clean FormalRV.QParam.Ex3.elab_mz
+#verify_clean FormalRV.QParam.Ex3.mz_not_classicalFree
+#verify_clean FormalRV.QParam.Ex3.gadgetNaive_not_classicalFree
+#verify_clean FormalRV.QParam.Ex3.gadgetPaper_not_classicalFree
+#verify_clean FormalRV.QParam.Ex3.deferMz_classicalFree
+#verify_clean FormalRV.QParam.Ex3.deferMz_reverseOk
+#verify_clean FormalRV.QParam.Ex3.mz_not_reverseOk
+#verify_clean FormalRV.QParam.Ex3.deferMz_basisDefined
+#verify_clean FormalRV.QParam.Ex3.deferMz_comReady
+#verify_clean FormalRV.QParam.Ex3.gadgetPaperDeferred_classicalFree
+#verify_clean FormalRV.QParam.Ex3.gadgetPaperDeferred_comReady
+#verify_clean FormalRV.QParam.Ex3.gadgetPaperDeferred_not_basisDefined
+#verify_clean FormalRV.QParam.Ex3.cif_else_is_always_skip
+#verify_clean FormalRV.QParam.Ex3.mz_cif_body_touches_only_the_ancilla
+#verify_clean FormalRV.QParam.Ex3.paper_cif_body_touches_the_data
+#verify_clean FormalRV.QParam.Ex3.writeWires_misses_the_phase_fixup
+#verify_clean FormalRV.QParam.Ex3.mzRecord_writes_a_second_wire
+#verify_clean FormalRV.QParam.Ex3.toBaseCom_mz
+#verify_clean FormalRV.QParam.Ex3.toBaseCom_deferMz
+#verify_clean FormalRV.QParam.Ex3.toBaseCom_czHCH
+#verify_clean FormalRV.QParam.Ex3.uc_eval_CNOT
+#verify_clean FormalRV.QParam.Ex3.uc_eval_X
+#verify_clean FormalRV.QParam.Ex3.uc_eval_H
+#verify_clean FormalRV.QParam.Ex3.proj_eq_pad_true
+#verify_clean FormalRV.QParam.Ex3.proj_eq_pad_false
+#verify_clean FormalRV.QParam.Ex3.cnot_xy_cell
+#verify_clean FormalRV.QParam.Ex3.cnot_yz_cell
+#verify_clean FormalRV.QParam.Ex3.cnot_zy_cell
+#verify_clean FormalRV.QParam.Ex3.cz_zx_cell
+#verify_clean FormalRV.QParam.Ex3.had_y_cell
+#verify_clean FormalRV.QParam.Ex3.move_theorem_cell
+#verify_clean FormalRV.QParam.Ex3.move_theorem
+#verify_clean FormalRV.QParam.Ex3.defer_clean
+#verify_clean FormalRV.QParam.Ex3.defer_clean_state
+#verify_clean FormalRV.QParam.Ex3.nd_eval_deferMz
+#verify_clean FormalRV.QParam.Ex3.nd_eval_deferMz_unique
+#verify_clean FormalRV.QParam.Ex3.mz_clean_nd
+#verify_clean FormalRV.QParam.Ex3.cell2_mul
+#verify_clean FormalRV.QParam.Ex3.cell2_zero_x
+#verify_clean FormalRV.QParam.Ex3.cell2_zero_y
+#verify_clean FormalRV.QParam.Ex3.cnot_xy_cell2
+#verify_clean FormalRV.QParam.Ex3.proj_y_false_cell2
+#verify_clean FormalRV.QParam.Ex3.proj_y_true_cell2
+#verify_clean FormalRV.QParam.Ex3.padX_y_cell2
+#verify_clean FormalRV.QParam.Ex3.naive_branch0_op
+#verify_clean FormalRV.QParam.Ex3.naive_branch1_op
+#verify_clean FormalRV.QParam.Ex3.naive_branch_tf_op
+#verify_clean FormalRV.QParam.Ex3.naive_branch_ft_op
+#verify_clean FormalRV.QParam.Ex3.naive_reaches_data_proj0
+#verify_clean FormalRV.QParam.Ex3.naive_reaches_data_proj1
+#verify_clean FormalRV.QParam.Ex3.naive_every_branch_projects_the_data
+#verify_clean FormalRV.QParam.Ex3.hMatrix_conj_σx
+#verify_clean FormalRV.QParam.Ex3.cz_eq_pad_ctrl
+#verify_clean FormalRV.QParam.Ex3.paper_uncompute_factors
+#verify_clean FormalRV.QParam.Ex3.paper_uncompute_factors_unpacked
+#verify_clean FormalRV.QParam.Ex3.paper_clean
+#verify_clean FormalRV.QParam.Ex3.paper_data_untouched
+#verify_clean FormalRV.QParam.Ex3.gadgetPaperDeferred1_classicalFree
+#verify_clean FormalRV.QParam.Ex3.gadgetPaperDeferred1_comReady
+#verify_clean FormalRV.QParam.Ex3.toBaseCom_gadgetPaperDeferred1_eq_paperCom
+#verify_clean FormalRV.QParam.Ex3.cz_HCH_pad
+#verify_clean FormalRV.QParam.Ex3.cz_HCH_app
+#verify_clean FormalRV.QParam.Ex3.paper_uncompute_factors_left
+#verify_clean FormalRV.QParam.Ex3.nd_eval_paperCom

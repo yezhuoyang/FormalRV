@@ -1,6 +1,6 @@
-# PROOF_AUDIT — `FormalRV/Lang/`
+# PROOF_AUDIT — `FormalRV/QParam/`
 
-**Date:** 2026-08-14. **Scope:** the 20 `.lean` modules in `FormalRV/Lang/` only.
+**Date:** 2026-08-14. **Scope:** the 20 `.lean` modules in `FormalRV/QParam/` only.
 **Method:** static reading of sources + LSP diagnostics on ONE module (`Elab.lean`). **No full build
 was run and none is claimed.** Every number below is measured, with the command or the file:line
 that produced it. Docstrings, headers and handoff notes were treated as claims, not facts — several
@@ -8,7 +8,7 @@ are refuted below.
 
 **Measured size of the column:** 20 modules, 22,130 lines, **1,105** `theorem`/`lemma` declarations,
 **1,029** `#verify_clean` gates.
-> ⚠ First drift: `FormalRV/Lang.lean:11` and `FormalRV.lean:1751` both say **"915 gates"**. The
+> ⚠ First drift: `FormalRV/QParam.lean:11` and `FormalRV.lean:1751` both say **"915 gates"**. The
 > actual count is 1,029. The aggregator's own census of itself is wrong by 114.
 
 ---
@@ -97,7 +97,7 @@ covering **29 of the 85 obligations**. Per entry:
    `c_eval` or `uc_eval`; it stops at the Gate IR and states its conclusion about
    `Gate.applyNat g (cuccaro_input_F …)`. It is **superseded but not retired**: `ExI.adder_S:464` /
    `ExI.adder_A:480` prove the same Cuccaro adder canonically on `circUnitary?`, and
-   `FormalRV/Lang.lean` imports **both**. One gadget, two S/A proofs, two rails, no theorem relating
+   `FormalRV/QParam.lean` imports **both**. One gadget, two S/A proofs, two rails, no theorem relating
    them — SPEC_NORM rule 4 violated inside the aggregator.
 
 2. **`Ex3_MeasUncompute.lean` — 107 gates, 29 `nd_eval` sites — OFF-RAIL, and the governing
@@ -137,8 +137,9 @@ four times, in four sibling files, as four different functions with four differe
 - `ExE.circLayerDepth` (`ExE_Loops.lean:1124`)
 - `ExH.circDepth` (`ExH_QFT.lean:965`)
 
-**No theorem in the column relates any two of them.** The column's own scratch file says so and
-proves it by failure — `CertifyProbe.lean:56-58`:
+**No theorem in the column relates any two of them.** The column's own scratch file said so and
+proved it by failure. That file (`FormalRV/QParam/CertifyProbe.lean`) has since been DELETED as
+audit scratch that asserted nothing; the record it carried is preserved verbatim here:
 
 ```lean
 -- ExA vs ExB: both are ASAP over the SHIPPED `Layering.opSupports`.  NOT definitionally equal,
@@ -154,7 +155,7 @@ stated on one of these four private functions; none is on the canonical resource
 ### One thing that is clean, in one line
 
 `SignedBasisAction` and `CircuitCert` — the signed-basis-permutation rail that cannot certify any
-program containing a Hadamard — **appear nowhere in `FormalRV/Lang/`** (grep: zero hits). That
+program containing a Hadamard — **appear nowhere in `FormalRV/QParam/`** (grep: zero hits). That
 contamination did not spread here.
 
 ---
@@ -186,7 +187,7 @@ refusal theorem below therefore has a witness against it.
 | 1 | `ExJK.toBaseCom_ctrl_general` | `ExJK_ModExp.lean:623` | states the retired arm; proved `cases b <;> first \| rfl \| …`, which is why it silently tracked the old definition |
 | 2 | `ExJK.toBaseCom_ctrl_eq_none` | `:643` | `∀ b, hasToffoli b → lowering = none`. The body lowers; `Com.control?` succeeds at any control outside the body's leaf supports. Was true **only by refusal**; now a false universal. Gated at `:1107` |
 | 3 | `ExJK.ctrlCell_toBaseCom_eq_none` | `:663` | direct consumer of #2. Gated `:1108` |
-| 4 | `ExJK.modExpStage_toBaseCom_eq_none` | `:693` | the whole modexp stage. Gated `:1109`. Also `#print axioms`-censused in `CertifyProbe.lean:50` |
+| 4 | `ExJK.modExpStage_toBaseCom_eq_none` | `:693` | the whole modexp stage. Gated `:1109` |
 | 5 | `ExJK.ctrl_majCell_toBaseCom_eq_none` | `:1012` | the file's own **non-vacuity witness** ("the blocker bites on a real gadget"). Body `CX c b ⨾ CX c a ⨾ CCX a b c` at literal wires, ∀ q — instantiate q outside `{a,b,c}` and it lowers. Gated `:1123` |
 | 6 | `ExD.toBaseCom_ctrl_general` | `ExD_CtrlEmbedIte.lean:560` | two witnesses. At `b := .X t`: RHS is `embedU (CNOT (off+c) (off+t))`, actual value is `embedU (controlled_R … π 0 π)`, the six-gate ABC term (`Core/UnitaryOps.lean:993`). At `b := .CCX a b c` with its `toGate? = some (Gate.CCX …)` hypothesis satisfied: RHS is `none` (Gate has no 3-control arm), actual value is `some` |
 | 7 | `Ex4.toBaseCom_ctrl_ctrl_Rz_refuses` | `Ex4_CtrlInvEmbed.lean:174` | inner node takes the controlled-phase arm ⇒ `some`; outer `control?` succeeds when `q ∉ {r,t}`. `:= rfl`. Gated `:1005` |
@@ -215,7 +216,7 @@ refusal theorem below therefore has a witness against it.
   `Elab.lean:338, 352, 367, 442, 500, 543, 637`; `Unitary.lean:509, 587, 605, 666, 848, 862`;
   `Ex4:546, 785, 826, 889, 938`; `Ex5:435, 791`; `ExD:625, 1254`;
   `ExF:337, 605, 621, 937, 1056, 1144`; `ExI:165, 427`; `ExJK:522, 794`; `ExE:1131, 1134`;
-  `ExA:1018, 1026`; `Ex2_Adder` (~20 term sites); `Ex2_AdderCorrect:64`; `CertifyProbe:64`.
+  `ExA:1018, 1026`; `Ex2_Adder` (~20 term sites); `Ex2_AdderCorrect:64`.
   Mechanical; the claims survive.
 - **`ExD`'s entire D1 column — the file's own header table marks it "PROVED".** `ctrl_S:731`,
   `ctrl_S_matrix:787`, `ctrl_S_inhabited:835`, `ctrl_S_density:849`, `ctrl_A:885`,
@@ -241,7 +242,7 @@ Under the OLD arm `Circ.toGate?` returned `none` at seven of eighteen constructo
   provable on the canonical path as that path exists today … the frozen Shor program's entire
   arithmetic stage has neither a meaning nor a gate count on the canonical path."* **Half of that is
   now false.** The repair the header itself specifies at lines 36-46 ("lower the body, extract,
-  control it on the target") **was made**, in a stronger per-leaf form. `Exercise/Spec/Shor.lean:45`
+  control it on the target") **was made**, in a stronger per-leaf form. `FormalRV/QParamSpec/Shor.lean:45`
   cites `modExpStage_toBaseCom_eq_none` as the Shor blocker; that citation is now dead.
 - **D1's `ctrl_S` was a spec for a three-gate fragment presenting as the `ctrl` constructor's spec.**
   `Gate.ctrlBy` succeeds only on Gate terms over `{I, X, CX, seq}` — no `H`, no `Rz`, no `CCX`, no
@@ -257,9 +258,9 @@ Under the OLD arm `Circ.toGate?` returned `none` at seven of eighteen constructo
 
 ### DRIFTED — statement fine, citations/docstrings/line numbers wrong
 
-- **`GateLangLower.lean:134-135` cites two things that do not exist.** `FormalRV/Lang/CtrlRewire.lean`
+- **`GateLangLower.lean:134-135` cites two things that do not exist.** `FormalRV/QParam/CtrlRewire.lean`
   (claimed home of the projector formula for the compiled term) is **absent from the tree**, and
-  `FormalRV.Lang.ExD.ctrl_rewire_regression` (the named regression test) **does not exist** —
+  `FormalRV.QParam.ExD.ctrl_rewire_regression` (the named regression test) **does not exist** —
   repo-wide grep hits only the comment itself. **The new `.ctrl` arm is asserted-correct via two
   dangling citations.** The only adequacy in the tree is at `BaseUCom`, one level below `Circ`.
 - **`CANONICAL.md` is wrong in eight places.** §0.1/§0.2.1/§A❸/§E: "`toBaseCom` calls `toGate?` …
@@ -267,9 +268,9 @@ Under the OLD arm `Circ.toGate?` returned `none` at seven of eighteen constructo
   *sole* justification for `toGate?`'s CANONICAL-HELPER allowlist tag, which is now unearned.
   §A❸/§G-M6: the `lowerReady`/`ctrlRz` analysis is written against the retired arm. §D/§G-M7:
   "depth does not exist" — it exists four times. §G-M6: `circUnitary?_isSome_of_source'` landed at
-  `Unitary.lean:702`. §G-M10: "nothing outside `FormalRV/Lang` imports any Lang module, while
+  `Unitary.lean:702`. §G-M10: "nothing outside `FormalRV/QParam` imports any Lang module, while
   `FormalRV.lean` imports none of them" — fixed (`FormalRV.lean:1756`; plus
-  `Exercise/Spec/{DJ,MeasAdder,Norm}.lean`). §F: "`nd_eval` is allowed" contradicts `SPECS.md`.
+  `FormalRV/QParamSpec/{DJ,MeasAdder,Norm}.lean`). §F: "`nd_eval` is allowed" contradicts `SPECS.md`.
   §F's `.getD` grep misses `GateLang.lean:1528`. §0.4.3 says "41 allowlisted, budget still 42" while
   §E of the same file says "39 entries, `ALLOWLIST_BUDGET = 39`" — **self-contradictory**; the file
   `SEMANTICS_ALLOWLIST.txt` actually has **39** entries. §B's proposed `elabG` does not exist (grep
@@ -290,7 +291,7 @@ Under the OLD arm `Circ.toGate?` returned `none` at seven of eighteen constructo
 ### STALE-C3 — none
 
 The Gidney measured-release cells (`measANDNRelease`, `zBasisReleaseOLD`) are referenced nowhere in
-`FormalRV/Lang/`. This column is clean on that axis.
+`FormalRV/QParam/`. This column is clean on that axis.
 
 ---
 
@@ -364,8 +365,8 @@ asserting the opposite of the truth, and the green signal that would have caught
 for a day.
 
 This is nonetheless **the best-disciplined proof column in the tree**, and the discipline is why the
-audit is this precise: the norms exist, the gates exist, `CertifyProbe.lean` documents its own
-four-way semantic split rather than hiding it, and the canonical spine (`circUnitary?_sound`,
+audit is this precise: the norms exist, the gates exist, the four-way semantic split was
+documented rather than hidden, and the canonical spine (`circUnitary?_sound`,
 `circCostSym?_sound`, `qft_S_*`, `adder_S/A`, `nested_S/A`, `uncompute_S/A`) is real, ∀-parametric,
 and consumes the circuit. The problem is coverage and currency, not competence: **34% of the
 declared obligations have a theorem, 0 of 17 gadgets have a complete spec, `W` and `N` are ~5%

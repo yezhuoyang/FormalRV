@@ -1,7 +1,7 @@
 /-
-  Exercise.Spec.GroverDepth — ★★★★★ **`grover_R_depth` IS DISCHARGED.**
+  FormalRV.QParamSpec.GroverDepth — ★★★★★ **`grover_R_depth` IS DISCHARGED.**
   ══════════════════════════════════════════════════════════════════════════════════════════
-  ★ LANDED 2026-08-15.  `lake build Exercise.Spec.GroverDepth`, EXIT=0.
+  ★ LANDED 2026-08-15.  `lake build FormalRV.QParamSpec.GroverDepth`, EXIT=0.
   ★ RE-LANDED 2026-08-17 on the `Circ.mzInto` readout cell — see "THE READOUT CELL CHANGED" below.
 
   `grover_R_depth_holds : grover_R_depth` — the SHIPPED field (`Grover.lean:669` → `groverRdepth`,
@@ -22,7 +22,7 @@
   hypothesis, `hrip`.  This file proves `hrip` and passes it to that shipped bridge — so the target
   could not be restated even by accident.  The `Layering.Serial` rungs below are declared INTO
   `FormalRV.Shor.Program.Layering.Serial`, extending the canonical serialisation layer
-  (`FormalRV/Lang/DepthOne.lean`); nothing here forks it, and no new scheduler, depth function or
+  (`FormalRV/QParam/DepthOne.lean`); nothing here forks it, and no new scheduler, depth function or
   supports walk is defined.  The one genuinely new general rule is `opSupports_reverse` — `Circ.reverse`
   reverses the supports list — under the SAME `cRev` guard `cost_reverse` (`Grover.lean:1607`) uses.
   ⚠ NARROWED 2026-08-20 to `ctrls = []`; the ∀-`ctrls` form became FALSE when a leaf under `n`
@@ -95,7 +95,7 @@
 
   ## ⚠ THE RECORD INDEX MOVED (2026-08-17b) — `rec + i` -> `(rec + n) + i`.  RE-MEASURED.
 
-  The surface's classical register is PRIVATE and 0-BASED, and `Exercise/Parser.lean` resolves a
+  The surface's classical register is PRIVATE and 0-BASED, and `FormalRV/QParamSpec/Parser.lean` resolves a
   PROGRAM's `c[k]` to the physical wire `<program qubits> + k`.  Grover's program width is
   `rec + n`, so its readout cell is now
   `Circ.mzInto (var "i") (((var "rec").add (var "n")).add (var "i"))`.  Three things in this file
@@ -140,11 +140,11 @@
   `example : grover_R_depth := grover_R_depth_holds` type-checks, which is what proves the delivered
   result IS the shipped Prop.
 -/
-import Exercise.Spec.Grover
+import FormalRV.QParamSpec.Grover
 
 /-! ═══════════════════════════════════════════════════════════════════════════════════════════
     SCRATCH — ASSEMBLY LANE.  PART 0 = the four block lanes' `Layering.Serial` rungs, merged and
-    DEDUPED.  PART 1 = their `Exercise.Spec.Grover` blocks.  PART 2 = MY assembly.
+    DEDUPED.  PART 1 = their `FormalRV.QParamSpec.Grover` blocks.  PART 2 = MY assembly.
     ═══════════════════════════════════════════════════════════════════════════════════════════ -/
 
 set_option autoImplicit false
@@ -206,7 +206,7 @@ theorem opSupports_foldl_seq (env : VarEnv) (aenv : ArrEnv) (off : Nat) (ctrls d
 theorem opSupports_unrollAsc (env : VarEnv) (aenv : ArrEnv) (off : Nat) (ctrls deps : List Nat)
     (g : Nat → Circ) (L : Nat → List (Bool × List Nat)) (m : Nat)
     (h : ∀ k, k < m → opSupports env aenv off ctrls deps (g k) = some (L k)) :
-    opSupports env aenv off ctrls deps (FormalRV.Lang.unrollAsc g m)
+    opSupports env aenv off ctrls deps (FormalRV.QParam.unrollAsc g m)
       = some ((List.range m).foldl (fun a k => a ++ L k) []) :=
   opSupports_foldl_seq env aenv off ctrls deps g L (List.range m)
     (fun k hk => h k (List.mem_range.mp hk)) Circ.skip [] rfl
@@ -227,11 +227,11 @@ private def f1Good (_ : Nat) : Circ := Circ.X (.lit 0)
 private def f1Bad (k : Nat) : Circ := if k = 1 then Circ.prim "bad" [] else Circ.X (.lit 0)
 
 theorem f1_positive_control :
-    opSupports [] [] 0 [] [] (FormalRV.Lang.unrollAsc f1Good 3)
+    opSupports [] [] 0 [] [] (FormalRV.QParam.unrollAsc f1Good 3)
       = some [(false, [0]), (false, [0]), (false, [0])] := rfl
 
 theorem f1_negative_control :
-    opSupports [] [] 0 [] [] (FormalRV.Lang.unrollAsc f1Bad 3) = none := rfl
+    opSupports [] [] 0 [] [] (FormalRV.QParam.unrollAsc f1Bad 3) = none := rfl
 
 /-! ## §I. F2 — `Ripple` under the loop fold.  (FOUNDATION LANE) -/
 
@@ -286,7 +286,7 @@ theorem Ripple_unrollAsc (bound : Nat) (env : VarEnv) (aenv : ArrEnv) (off : Nat
     (hsome : ∀ k, k < m → opSupports env aenv off ctrls deps (g k) = some (L k))
     (hstep : ∀ k, k < m → ∀ q, P k q → Ripple bound q (L k) ∧ P (k + 1) (lastTagged q (L k)))
     (h0 : P 0 p) :
-    opSupports env aenv off ctrls deps (FormalRV.Lang.unrollAsc g m)
+    opSupports env aenv off ctrls deps (FormalRV.QParam.unrollAsc g m)
         = some ((List.range m).foldl (fun a k => a ++ L k) [])
       ∧ Ripple bound p ((List.range m).foldl (fun a k => a ++ L k) [])
       ∧ P m (lastTagged p ((List.range m).foldl (fun a k => a ++ L k) [])) := by
@@ -537,7 +537,7 @@ theorem lastTagged_map_range_true_succ (S : Nat → List Nat) (j : Nat) (p : Opt
 theorem opSupports_unrollAsc_map (env : VarEnv) (aenv : ArrEnv) (off : Nat) (ctrls deps : List Nat)
     (g : Nat → Circ) (e : Nat → Bool × List Nat) (m : Nat)
     (h : ∀ k, k < m → opSupports env aenv off ctrls deps (g k) = some [e k]) :
-    opSupports env aenv off ctrls deps (FormalRV.Lang.unrollAsc g m)
+    opSupports env aenv off ctrls deps (FormalRV.QParam.unrollAsc g m)
       = some ((List.range m).map e) := by
   rw [opSupports_unrollAsc env aenv off ctrls deps g (fun k => [e k]) m h]
   exact congrArg some ((foldl_append_singleton e (List.range m) []).trans (List.nil_append _))
@@ -712,7 +712,7 @@ theorem Ripple_unrollAsc_repeat (bound : Nat) (env : VarEnv) (aenv : ArrEnv) (of
     (hrip : Ripple bound none B)
     (hseam : ∀ e, lastTagged none B = some e → ∀ fr, firstTagged B = some fr →
       ∃ w, w ∈ e ∧ w ∈ fr ∧ w < bound) :
-    opSupports env aenv off ctrls deps (FormalRV.Lang.unrollAsc g m)
+    opSupports env aenv off ctrls deps (FormalRV.QParam.unrollAsc g m)
         = some ((List.range m).foldl (fun a _ => a ++ B) [])
       ∧ Ripple bound none ((List.range m).foldl (fun a _ => a ++ B) [])
       ∧ lastTagged none ((List.range m).foldl (fun a _ => a ++ B) [])
@@ -722,7 +722,7 @@ theorem Ripple_unrollAsc_repeat (bound : Nat) (env : VarEnv) (aenv : ArrEnv) (of
 
 theorem opSupports_unrollAsc_zero (env : VarEnv) (aenv : ArrEnv) (off : Nat)
     (ctrls deps : List Nat) (g : Nat → Circ) :
-    opSupports env aenv off ctrls deps (FormalRV.Lang.unrollAsc g 0) = some [] := rfl
+    opSupports env aenv off ctrls deps (FormalRV.QParam.unrollAsc g 0) = some [] := rfl
 
 private def mBlk : List (Bool × List Nat) :=
   [(true, [0,1,6]), (true, [2,6,7]), (true, [3,7,8]), (true, [4,8,9]),
@@ -823,13 +823,13 @@ theorem mem_foldl_append_of_mem {α : Type} (L : Nat → List α) (x : α) :
 end FormalRV.Shor.Program.Layering.Serial
 
 /-! ═══════════════════════════════════════════════════════════════════════════════════════════
-    PART 1 — the four block lanes' `Exercise.Spec.Grover` blocks.
+    PART 1 — the four block lanes' `FormalRV.QParamSpec.Grover` blocks.
     ═══════════════════════════════════════════════════════════════════════════════════════════ -/
 
-namespace Exercise.Spec.Grover
+namespace FormalRV.QParamSpec.Grover
 
 open FormalRV.Shor.Program.GateLang
-open FormalRV.Lang (elabAt)
+open FormalRV.QParam (elabAt)
 open FormalRV.Shor.Program.Layering
 open FormalRV.Shor.Program.Layering.Serial
 
@@ -918,7 +918,7 @@ theorem andChain_cell_supports (aenv : ArrEnv) (env : VarEnv) (f : Nat) (anc off
             (((GExpr.lit anc).add (GExpr.var "j")).sub (.lit 1))
             ((GExpr.lit anc).add (GExpr.var "j"))))
       = some [andChainCell off anc deps k] := by
-  rw [FormalRV.Lang.elab_CCX]
+  rw [FormalRV.QParam.elab_CCX]
   show some [((true : Bool), (off + (1 + k + 1)) :: (off + (anc + (1 + k) - 1))
     :: (off + (anc + (1 + k))) :: deps)] = _
   have e1 : 1 + k + 1 = k + 2 := by omega
@@ -935,7 +935,7 @@ theorem andChain_supports (aenv : ArrEnv) (env : VarEnv) (f : Nat) (nE ancE : GE
   obtain ⟨d, hfind, hparams, hbody⟩ := andChain_defines
   show opSupports env aenv off [] deps (elabAt groverGenv aenv (f + 1 + 1 + 1 + 1) env
     (Circ.call "andChain" [nE, ancE] MapExpr.idM)) = _
-  rw [FormalRV.Lang.elab_call_idM groverGenv aenv (f + 1 + 1 + 1) env hfind [nE, ancE]
+  rw [FormalRV.QParam.elab_call_idM groverGenv aenv (f + 1 + 1 + 1) env hfind [nE, ancE]
         (m := MapExpr.idM) rfl, hparams, hbody]
   show opSupports env aenv off [] deps (elabAt groverGenv aenv (f + 1 + 1 + 1) env
     (Circ.CCX (.lit 0) (.lit 1) (.lit (ancE.eval env aenv))
@@ -943,7 +943,7 @@ theorem andChain_supports (aenv : ArrEnv) (env : VarEnv) (f : Nat) (nE ancE : GE
           (Circ.CCX ((GExpr.var "j").add (.lit 1))
             (((GExpr.lit (ancE.eval env aenv)).add (GExpr.var "j")).sub (.lit 1))
             ((GExpr.lit (ancE.eval env aenv)).add (GExpr.var "j"))))) = _
-  rw [FormalRV.Lang.elab_seq, FormalRV.Lang.elab_CCX, FormalRV.Lang.elab_forRange]
+  rw [FormalRV.QParam.elab_seq, FormalRV.QParam.elab_CCX, FormalRV.QParam.elab_forRange]
   have hseed : ∀ (a b c : Nat), opSupports env aenv off [] deps
       (Circ.CCX (.lit a) (.lit b) (.lit c))
       = some [((true : Bool), (off + a) :: (off + b) :: (off + c) :: deps)] :=
@@ -1084,7 +1084,7 @@ Both were re-pointed on 2026-08-20 at what `Circ.toBaseCom` actually emits (`Gat
 control — 6 Toffoli blocks per `CCX` instead of 1.
 
 ★ It is DELETED rather than inverted because it had zero consumers and its content was entirely the
-refusal: the positive statement is `Exercise.Spec.Grover.opSupports_isSome_iff_costN_isSome`
+refusal: the positive statement is `FormalRV.QParamSpec.Grover.opSupports_isSome_iff_costN_isSome`
 composed with `xCtrlCost`'s totality, which is general and already proved.  ⚠ Note what this
 closes: `supportsOf` is `(opSupports …).getD []`, so a controlled AND chain used to report
 `toffoliDepth = 0` — the `supportsof-getd-makes-every-depth-claim-refusal-satisfiable` vacuity, on
@@ -1145,7 +1145,7 @@ theorem mcz_supports_pos (aenv : ArrEnv) (env : VarEnv) (f : Nat) (nE ancE : GEx
   obtain ⟨d, hfind, hparams, hbody⟩ := mcz_defines
   show opSupports env aenv off [] deps
     (elabAt groverGenv aenv (f + 8 + 1) env (Circ.call "mcz" [nE, ancE] MapExpr.idM)) = _
-  rw [FormalRV.Lang.elab_call_idM groverGenv aenv (f + 8) env hfind [nE, ancE]
+  rw [FormalRV.QParam.elab_call_idM groverGenv aenv (f + 8) env hfind [nE, ancE]
         (m := MapExpr.idM) rfl, hparams, hbody]
   show opSupports env aenv off [] deps (elabAt groverGenv aenv (f + 7 + 1) env
     (Circ.ite (GPred.nonzero ((GExpr.lit (nE.eval env aenv)).sub (.lit 2)))
@@ -1156,11 +1156,11 @@ theorem mcz_supports_pos (aenv : ArrEnv) (env : VarEnv) (f : Nat) (nE ancE : GEx
         ⨾ Circ.callRev "andChain"
             [.lit (nE.eval env aenv), .lit (ancE.eval env aenv)] MapExpr.idM)
       (Circ.CZ (.lit 0) (.lit 1)))) = _
-  rw [FormalRV.Lang.elab_ite]
+  rw [FormalRV.QParam.elab_ite]
   have hb : (GPred.nonzero ((GExpr.lit (nE.eval env aenv)).sub (.lit 2))).eval env aenv = true := by
     simp only [GPred.eval, GExpr.eval, bne_iff_ne, ne_eq]
     omega
-  rw [if_pos hb, FormalRV.Lang.elab_seq, FormalRV.Lang.elab_seq]
+  rw [if_pos hb, FormalRV.QParam.elab_seq, FormalRV.QParam.elab_seq]
   have hA : opSupports env aenv off [] deps
       (elabAt groverGenv aenv (f + 6) env
         (Circ.call "andChain" [GExpr.lit (nE.eval env aenv), GExpr.lit (ancE.eval env aenv)]
@@ -1178,7 +1178,7 @@ theorem mcz_supports_pos (aenv : ArrEnv) (env : VarEnv) (f : Nat) (nE ancE : GEx
       = some A.reverse := by
     -- ⚠ FUEL SHIFTED BY ONE: `elab_inv` consumed a level (the node was a node); `elab_callRev`
     -- peels a NAME and leaves the call at the same fuel, so both helpers move up one.
-    rw [FormalRV.Lang.elab_callRev groverGenv aenv _ env rfl,
+    rw [FormalRV.QParam.elab_callRev groverGenv aenv _ env rfl,
       opSupports_reverse env aenv _ off deps (andChain_elab_cRev aenv env (f + 1) _ _),
       hchain (f + 1)]
     rfl
@@ -1193,7 +1193,7 @@ theorem mcz_supports_two (aenv : ArrEnv) (env : VarEnv) (f : Nat) (nE ancE : GEx
   obtain ⟨d, hfind, hparams, hbody⟩ := mcz_defines
   show opSupports env aenv off [] deps
     (elabAt groverGenv aenv (f + 8 + 1) env (Circ.call "mcz" [nE, ancE] MapExpr.idM)) = _
-  rw [FormalRV.Lang.elab_call_idM groverGenv aenv (f + 8) env hfind [nE, ancE]
+  rw [FormalRV.QParam.elab_call_idM groverGenv aenv (f + 8) env hfind [nE, ancE]
         (m := MapExpr.idM) rfl, hparams, hbody]
   show opSupports env aenv off [] deps (elabAt groverGenv aenv (f + 7 + 1) env
     (Circ.ite (GPred.nonzero ((GExpr.lit (nE.eval env aenv)).sub (.lit 2)))
@@ -1204,7 +1204,7 @@ theorem mcz_supports_two (aenv : ArrEnv) (env : VarEnv) (f : Nat) (nE ancE : GEx
         ⨾ Circ.callRev "andChain"
             [.lit (nE.eval env aenv), .lit (ancE.eval env aenv)] MapExpr.idM)
       (Circ.CZ (.lit 0) (.lit 1)))) = _
-  rw [FormalRV.Lang.elab_ite]
+  rw [FormalRV.QParam.elab_ite]
   have hb : ¬ (GPred.nonzero ((GExpr.lit (nE.eval env aenv)).sub (.lit 2))).eval env aenv = true := by
     simp only [GPred.eval, GExpr.eval, bne_iff_ne, ne_eq, not_not]
     omega
@@ -1412,7 +1412,7 @@ theorem lastTagged_cliff_wrap (A M B : List (Bool × List Nat)) (p : Option (Lis
 theorem cliffBand_supports (env : VarEnv) (aenv : ArrEnv) (off : Nat) (ctrls deps : List Nat)
     (g : Nat → Circ) (m : Nat)
     (h : ∀ k, k < m → ∃ Lk, opSupports env aenv off ctrls deps (g k) = some Lk ∧ CliffOnly Lk) :
-    ∃ S, opSupports env aenv off ctrls deps (FormalRV.Lang.unrollAsc g m) = some S
+    ∃ S, opSupports env aenv off ctrls deps (FormalRV.QParam.unrollAsc g m) = some S
       ∧ CliffOnly S := by
   refine ⟨(List.range m).foldl
       (fun a k => a ++ (opSupports env aenv off ctrls deps (g k)).getD []) [], ?_, ?_⟩
@@ -1432,22 +1432,22 @@ theorem hBand_supports (aenv : ArrEnv) (env : VarEnv) (f off : Nat) (deps : List
     ∃ S, opSupports env aenv off [] deps
         (elabAt groverGenv aenv (f + 2) env
           (Circ.forRange "i" (.lit 0) nE (Circ.H (.var "i")))) = some S ∧ CliffOnly S := by
-  rw [FormalRV.Lang.elab_forRange]
+  rw [FormalRV.QParam.elab_forRange]
   refine cliffBand_supports env aenv off [] deps _ _ (fun k _ => ?_)
   refine ⟨[(false, (off + ((GExpr.lit 0).eval env aenv + k)) :: deps)], ?_,
     CliffOnly_singleton _⟩
-  rw [FormalRV.Lang.elab_H]; rfl
+  rw [FormalRV.QParam.elab_H]; rfl
 
 theorem xBand_supports (aenv : ArrEnv) (env : VarEnv) (f off : Nat) (deps : List Nat)
     (nE : GExpr) :
     ∃ S, opSupports env aenv off [] deps
         (elabAt groverGenv aenv (f + 2) env
           (Circ.forRange "i" (.lit 0) nE (Circ.X (.var "i")))) = some S ∧ CliffOnly S := by
-  rw [FormalRV.Lang.elab_forRange]
+  rw [FormalRV.QParam.elab_forRange]
   refine cliffBand_supports env aenv off [] deps _ _ (fun k _ => ?_)
   refine ⟨[(false, (off + ((GExpr.lit 0).eval env aenv + k)) :: deps)], ?_,
     CliffOnly_singleton _⟩
-  rw [FormalRV.Lang.elab_X]; rfl
+  rw [FormalRV.QParam.elab_X]; rfl
 
 theorem xMask_supports (aenv : ArrEnv) (env : VarEnv) (f off : Nat) (deps : List Nat)
     (nE : GExpr) (sv : Nat) :
@@ -1456,9 +1456,9 @@ theorem xMask_supports (aenv : ArrEnv) (env : VarEnv) (f off : Nat) (deps : List
           (Circ.forRange "i" (.lit 0) nE
             (Circ.ite (GPred.testBit (.lit sv) (.var "i")) Circ.skip (Circ.X (.var "i")))))
       = some S ∧ CliffOnly S := by
-  rw [FormalRV.Lang.elab_forRange]
+  rw [FormalRV.QParam.elab_forRange]
   refine cliffBand_supports env aenv off [] deps _ _ (fun k _ => ?_)
-  rw [FormalRV.Lang.elab_ite]
+  rw [FormalRV.QParam.elab_ite]
   by_cases hk : sv.testBit k = true
   · rw [if_pos (show (GPred.testBit (GExpr.lit sv) (GExpr.var "i")).eval
         (("i", (GExpr.lit 0).eval env aenv + k) :: env) aenv = true from by
@@ -1495,7 +1495,7 @@ theorem recordBand_supports (aenv : ArrEnv) (env : VarEnv) (f off : Nat) (deps :
         (elabAt groverGenv aenv (f + 5) env
           (Circ.forRange "i" (.lit 0) nE (Circ.mzInto (.var "i") (recE.add (.var "i")))))
       = some S ∧ CliffOnly S := by
-  rw [FormalRV.Lang.elab_forRange]
+  rw [FormalRV.QParam.elab_forRange]
   refine cliffBand_supports env aenv off [] deps _ _ (fun k _ => ?_)
   exact mzInto_cell_supports aenv (("i", (GExpr.lit 0).eval env aenv + k) :: env) f off deps
     (.var "i") (recE.add (.var "i"))
@@ -1515,7 +1515,7 @@ theorem groverOracle_supports (aenv : ArrEnv) (env : VarEnv) (f off : Nat) (deps
       (elabAt groverGenv aenv (f + 11 + 1) env
         (Circ.call "groverOracle" [nE, sE, ancE] MapExpr.idM)) = some (A ++ (M ++ B))
     ∧ CliffOnly A ∧ CliffOnly B
-  rw [FormalRV.Lang.elab_call_idM groverGenv aenv (f + 11) env hfind [nE, sE, ancE]
+  rw [FormalRV.QParam.elab_call_idM groverGenv aenv (f + 11) env hfind [nE, sE, ancE]
         (m := MapExpr.idM) rfl, hparams, hbody]
   show ∃ A B, opSupports env aenv off [] deps
       (elabAt groverGenv aenv (f + 10 + 1) env
@@ -1527,7 +1527,7 @@ theorem groverOracle_supports (aenv : ArrEnv) (env : VarEnv) (f off : Nat) (deps
               (Circ.ite (GPred.testBit (.lit (sE.eval env aenv)) (.var "i")) Circ.skip
                 (Circ.X (.var "i"))))) = some (A ++ (M ++ B))
     ∧ CliffOnly A ∧ CliffOnly B
-  rw [FormalRV.Lang.elab_seq, FormalRV.Lang.elab_seq]
+  rw [FormalRV.QParam.elab_seq, FormalRV.QParam.elab_seq]
   obtain ⟨A, hA, hAc⟩ := xMask_supports aenv env (f + 7) off deps
     (.lit (nE.eval env aenv)) (sE.eval env aenv)
   obtain ⟨B, hB, hBc⟩ := xMask_supports aenv env (f + 6) off deps
@@ -1541,7 +1541,7 @@ theorem groverDiffusion_supports (aenv : ArrEnv) (env : VarEnv) (f off : Nat) (d
         (elabAt groverGenv aenv (f + 9) env
           (Circ.call "mcz" [.var "n", .var "anc"] MapExpr.idM)) = some M) :
     ∃ A B, opSupports env aenv off [] deps
-        (elabAt groverGenv aenv (f + 12) env Exercise.Programs.groverDiffusion)
+        (elabAt groverGenv aenv (f + 12) env FormalRV.QParamSpec.Programs.groverDiffusion)
       = some (A ++ (M ++ B)) ∧ CliffOnly A ∧ CliffOnly B := by
   show ∃ A B, opSupports env aenv off [] deps
       (elabAt groverGenv aenv (f + 11 + 1) env
@@ -1551,8 +1551,8 @@ theorem groverDiffusion_supports (aenv : ArrEnv) (env : VarEnv) (f off : Nat) (d
           ⨾ Circ.forRange "i" (.lit 0) (.var "n") (Circ.X (.var "i"))
           ⨾ Circ.forRange "i" (.lit 0) (.var "n") (Circ.H (.var "i")))) = some (A ++ (M ++ B))
     ∧ CliffOnly A ∧ CliffOnly B
-  rw [FormalRV.Lang.elab_seq, FormalRV.Lang.elab_seq, FormalRV.Lang.elab_seq,
-    FormalRV.Lang.elab_seq]
+  rw [FormalRV.QParam.elab_seq, FormalRV.QParam.elab_seq, FormalRV.QParam.elab_seq,
+    FormalRV.QParam.elab_seq]
   obtain ⟨H1, hH1, hH1c⟩ := hBand_supports aenv env (f + 9) off deps (.var "n")
   obtain ⟨X1, hX1, hX1c⟩ := xBand_supports aenv env (f + 8) off deps (.var "n")
   obtain ⟨X2, hX2, hX2c⟩ := xBand_supports aenv env (f + 6) off deps (.var "n")
@@ -1587,7 +1587,7 @@ theorem groverDiffusion_ripple (bound : Nat) (aenv : ArrEnv) (env : VarEnv) (f o
           (Circ.call "mcz" [.var "n", .var "anc"] MapExpr.idM)) = some M)
     (hrip : Ripple bound p M) :
     ∃ S, opSupports env aenv off [] deps
-        (elabAt groverGenv aenv (f + 12) env Exercise.Programs.groverDiffusion) = some S
+        (elabAt groverGenv aenv (f + 12) env FormalRV.QParamSpec.Programs.groverDiffusion) = some S
       ∧ Ripple bound p S ∧ lastTagged p S = lastTagged p M := by
   obtain ⟨A, B, hS, hAc, hBc⟩ := groverDiffusion_supports aenv env f off deps M hM
   exact ⟨A ++ (M ++ B), hS, (Ripple_cliff_wrap bound A M B p hAc hBc).mpr hrip,
@@ -1612,18 +1612,18 @@ theorem band_ctrls_H_is_one_untagged_block (env : VarEnv) (aenv : ArrEnv) (off q
 
 def groverIterBody : Circ :=
   Circ.call "groverOracle" [.var "n", .var "s", .var "anc"] MapExpr.idM
-    ⨾ Exercise.Programs.groverDiffusion
+    ⨾ FormalRV.QParamSpec.Programs.groverDiffusion
 
 theorem groverIterBody_eq :
     groverIterBody
       = (Circ.call "groverOracle" [.var "n", .var "s", .var "anc"] MapExpr.idM
-          ⨾ Exercise.Programs.groverDiffusion) := rfl
+          ⨾ FormalRV.QParamSpec.Programs.groverDiffusion) := rfl
 
 /-- ⚠ **THE RECORD SLOT IS `(rec + n) + i`, NOT `rec + i`** (2026-08-17: the classical register is
-    PRIVATE and 0-BASED at the surface, and `Exercise/Parser.lean` resolves a PROGRAM's `c[k]` to
+    PRIVATE and 0-BASED at the surface, and `FormalRV/QParamSpec/Parser.lean` resolves a PROGRAM's `c[k]` to
     the physical wire `<program qubits> + k`; Grover's program width is `rec + n`, so the record
     band sits immediately above the data band).  This `rfl` is the drift detector against the
-    shipped `Exercise.Programs.grover`: if the parse of `Grover.prog` ever stops having this
+    shipped `FormalRV.QParamSpec.Programs.grover`: if the parse of `Grover.prog` ever stops having this
     shape, THIS line fails, not something downstream. -/
 theorem groverProg_kLoop_eq :
     groverProg = (Circ.forRange "i" (.lit 0) (.var "n") (Circ.H (.var "i"))
@@ -1652,7 +1652,7 @@ theorem kLoop_ripple (bound : Nat) (aenv : ArrEnv) (env : VarEnv) (f off : Nat)
   show opSupports env aenv off ctrls deps
       (elabAt groverGenv aenv (f + 14 + 1) env
         (Circ.forRange "t" (.lit 0) (.var "k") groverIterBody)) = _ ∧ _ ∧ _
-  rw [FormalRV.Lang.elab_forRange, h0, Nat.sub_zero]
+  rw [FormalRV.QParam.elab_forRange, h0, Nat.sub_zero]
   have hfun : (fun j => elabAt groverGenv aenv (f + 14) (("t", 0 + j) :: env) groverIterBody)
       = (fun j => elabAt groverGenv aenv (f + 14) (("t", j) :: env) groverIterBody) := by
     funext j; rw [Nat.zero_add]
@@ -1663,7 +1663,7 @@ theorem kLoop_supports_at_k_zero (aenv : ArrEnv) (env : VarEnv) (f off : Nat)
     (ctrls deps : List Nat) (b : Circ) (hk : (GExpr.var "k").eval env aenv = 0) :
     opSupports env aenv off ctrls deps
       (elabAt groverGenv aenv (f + 1) env (Circ.forRange "t" (.lit 0) (.var "k") b)) = some [] := by
-  rw [FormalRV.Lang.elab_forRange, hk]
+  rw [FormalRV.QParam.elab_forRange, hk]
   rfl
 
 theorem grover_ripple_at_k_zero (n s anc rec : Nat) (hn : 2 ≤ n) :
@@ -1680,7 +1680,7 @@ theorem grover_ripple_at_n_two (k s anc rec : Nat) :
   rw [grover_supports_toffCount 2 k s anc rec (Nat.le_refl 2)]
   simp
 
-end Exercise.Spec.Grover
+end FormalRV.QParamSpec.Grover
 
 
 
@@ -1691,10 +1691,10 @@ end Exercise.Spec.Grover
     PART 2 — THE ASSEMBLY.
     ═══════════════════════════════════════════════════════════════════════════════════════════ -/
 
-namespace Exercise.Spec.Grover
+namespace FormalRV.QParamSpec.Grover
 
 open FormalRV.Shor.Program.GateLang
-open FormalRV.Lang (elabAt)
+open FormalRV.QParam (elabAt)
 open FormalRV.Shor.Program.Layering
 open FormalRV.Shor.Program.Layering.Serial
 
@@ -1703,11 +1703,11 @@ set_option maxRecDepth 40000
 /-! ### §24.1  THE SUPPORTS WALK DOES NOT READ THE ENVIRONMENT ON A GROUND ELABORATE. -/
 
 theorem eval_lit_env_irrel (aenv : ArrEnv) (env env' : VarEnv) (q : GExpr)
-    (h : FormalRV.Lang.isLitE q = true) : q.eval env aenv = q.eval env' aenv := by
-  cases q <;> first | rfl | (simp [FormalRV.Lang.isLitE] at h)
+    (h : FormalRV.QParam.isLitE q = true) : q.eval env aenv = q.eval env' aenv := by
+  cases q <;> first | rfl | (simp [FormalRV.QParam.isLitE] at h)
 
 theorem opSupports_env_irrel (aenv : ArrEnv) (env env' : VarEnv) : ∀ (c : Circ),
-    FormalRV.Lang.isGround c = true → ∀ (off : Nat) (ctrls deps : List Nat),
+    FormalRV.QParam.isGround c = true → ∀ (off : Nat) (ctrls deps : List Nat),
       opSupports env aenv off ctrls deps c = opSupports env' aenv off ctrls deps c := by
   intro c
   induction c with
@@ -1717,12 +1717,12 @@ theorem opSupports_env_irrel (aenv : ArrEnv) (env env' : VarEnv) : ∀ (c : Circ
       simp only [opSupports, eval_lit_env_irrel aenv env env' q h]
   | CX a b =>
       intro h off ctrls deps
-      simp only [FormalRV.Lang.isGround, Bool.and_eq_true] at h
+      simp only [FormalRV.QParam.isGround, Bool.and_eq_true] at h
       simp only [opSupports, eval_lit_env_irrel aenv env env' a h.1,
         eval_lit_env_irrel aenv env env' b h.2]
   | CCX a b c =>
       intro h off ctrls deps
-      simp only [FormalRV.Lang.isGround, Bool.and_eq_true] at h
+      simp only [FormalRV.QParam.isGround, Bool.and_eq_true] at h
       simp only [opSupports, eval_lit_env_irrel aenv env env' a h.1.1,
         eval_lit_env_irrel aenv env env' b h.1.2, eval_lit_env_irrel aenv env env' c h.2]
   | H q =>
@@ -1730,37 +1730,37 @@ theorem opSupports_env_irrel (aenv : ArrEnv) (env env' : VarEnv) : ∀ (c : Circ
       simp only [opSupports, eval_lit_env_irrel aenv env env' q h]
   | Rz q r =>
       intro h off ctrls deps
-      simp only [FormalRV.Lang.isGround, Bool.and_eq_true] at h
+      simp only [FormalRV.QParam.isGround, Bool.and_eq_true] at h
       simp only [opSupports, eval_lit_env_irrel aenv env env' q h.1]
   | measure q c =>
       intro h off ctrls deps
-      simp only [FormalRV.Lang.isGround, Bool.and_eq_true] at h
+      simp only [FormalRV.QParam.isGround, Bool.and_eq_true] at h
       simp only [opSupports, eval_lit_env_irrel aenv env env' q h.1,
         eval_lit_env_irrel aenv env env' c h.2]
   | prim _ _ => intro _ _ _ _; rfl
   | cif ce b ih =>
       intro h off ctrls deps
-      simp only [FormalRV.Lang.isGround, Bool.and_eq_true] at h
+      simp only [FormalRV.QParam.isGround, Bool.and_eq_true] at h
       simp only [opSupports, eval_lit_env_irrel aenv env env' ce h.1, ih h.2]
   | ctrl q b ih =>
       intro h off ctrls deps
-      simp only [FormalRV.Lang.isGround, Bool.and_eq_true] at h
+      simp only [FormalRV.QParam.isGround, Bool.and_eq_true] at h
       simp only [opSupports, eval_lit_env_irrel aenv env env' q h.1, ih h.2]
   | embed o b ih =>
       intro h off ctrls deps
-      simp only [FormalRV.Lang.isGround, Bool.and_eq_true] at h
+      simp only [FormalRV.QParam.isGround, Bool.and_eq_true] at h
       simp only [opSupports, eval_lit_env_irrel aenv env env' o h.1, ih h.2]
   | seq a b iha ihb =>
       intro h off ctrls deps
-      simp only [FormalRV.Lang.isGround, Bool.and_eq_true] at h
+      simp only [FormalRV.QParam.isGround, Bool.and_eq_true] at h
       simp only [opSupports, iha h.1, ihb h.2]
   | call _ _ _ | ite _ _ _ _ _ | forRange _ _ _ _ _ | forRangeH _ _ _ _ _
-  | forRangeDown _ _ _ _ => intro h; simp [FormalRV.Lang.isGround] at h
+  | forRangeDown _ _ _ _ => intro h; simp [FormalRV.QParam.isGround] at h
 
 /-! ### §24.2  ★★★ THE MISSING RUNG: EVERY WIRE OF A SUPPORT ENTRY IS A WIRE OF THE CIRCUIT. -/
 
 theorem opSupports_mem_wires (env : VarEnv) (aenv : ArrEnv) : ∀ (c : Circ),
-    FormalRV.Lang.isGround c = true → ∀ (off : Nat) (ctrls deps : List Nat)
+    FormalRV.QParam.isGround c = true → ∀ (off : Nat) (ctrls deps : List Nat)
       (L : List (Bool × List Nat)), opSupports env aenv off ctrls deps c = some L →
       ∀ e ∈ L, ∀ w ∈ e.2,
         (∃ x, x ∈ Circ.wires env aenv c ∧ w = off + x) ∨ w ∈ ctrls ∨ w ∈ deps := by
@@ -1901,7 +1901,7 @@ theorem opSupports_mem_wires (env : VarEnv) (aenv : ArrEnv) : ∀ (c : Circ),
       simp at hnone
   | cif ce b ih =>
       intro h off ctrls deps L hL e he w hw
-      simp only [FormalRV.Lang.isGround, Bool.and_eq_true] at h
+      simp only [FormalRV.QParam.isGround, Bool.and_eq_true] at h
       have hL' : opSupports env aenv off [] ((off + ce.eval env aenv) :: deps) b = some L := by
         rcases ctrls with _ | ⟨c1, ct⟩
         · exact hL
@@ -1916,7 +1916,7 @@ theorem opSupports_mem_wires (env : VarEnv) (aenv : ArrEnv) : ∀ (c : Circ),
         · exact Or.inr (Or.inr h')
   | ctrl q b ih =>
       intro h off ctrls deps L hL e he w hw
-      simp only [FormalRV.Lang.isGround, Bool.and_eq_true] at h
+      simp only [FormalRV.QParam.isGround, Bool.and_eq_true] at h
       have hL' : opSupports env aenv off ((off + q.eval env aenv) :: ctrls) deps b = some L := hL
       rcases ih h.2 off ((off + q.eval env aenv) :: ctrls) deps L hL' e he w hw with
         ⟨x, hx, rfl⟩ | hc | hd
@@ -1927,7 +1927,7 @@ theorem opSupports_mem_wires (env : VarEnv) (aenv : ArrEnv) : ∀ (c : Circ),
       · exact Or.inr (Or.inr hd)
   | embed o b ih =>
       intro h off ctrls deps L hL e he w hw
-      simp only [FormalRV.Lang.isGround, Bool.and_eq_true] at h
+      simp only [FormalRV.QParam.isGround, Bool.and_eq_true] at h
       have hL' : opSupports env aenv (off + o.eval env aenv) ctrls deps b = some L := hL
       rcases ih h.2 (off + o.eval env aenv) ctrls deps L hL' e he w hw with
         ⟨x, hx, rfl⟩ | hc | hd
@@ -1938,7 +1938,7 @@ theorem opSupports_mem_wires (env : VarEnv) (aenv : ArrEnv) : ∀ (c : Circ),
       · exact Or.inr (Or.inr hd)
   | seq a b iha ihb =>
       intro h off ctrls deps L hL e he w hw
-      simp only [FormalRV.Lang.isGround, Bool.and_eq_true] at h
+      simp only [FormalRV.QParam.isGround, Bool.and_eq_true] at h
       have hL' : (match opSupports env aenv off ctrls deps a,
                         opSupports env aenv off ctrls deps b with
                   | some x, some y => some (x ++ y)
@@ -1968,12 +1968,12 @@ theorem opSupports_mem_wires (env : VarEnv) (aenv : ArrEnv) : ∀ (c : Circ),
                 · exact Or.inr (Or.inl hc)
                 · exact Or.inr (Or.inr hd)
   | call _ _ _ | ite _ _ _ _ _ | forRange _ _ _ _ _ | forRangeH _ _ _ _ _
-  | forRangeDown _ _ _ _ => intro h; simp [FormalRV.Lang.isGround] at h
+  | forRangeDown _ _ _ _ => intro h; simp [FormalRV.QParam.isGround] at h
 
 /-- ★★ **A SUPPORT WIRE IS BELOW THE BOARD**, at the top of the walk.  This is the rung the four
     block lanes left open: every `w < bound` side condition in the ledger is discharged from it. -/
 theorem supports_wire_succ_le_wireBound (env : VarEnv) (aenv : ArrEnv) (c : Circ)
-    (hg : FormalRV.Lang.isGround c = true) (L : List (Bool × List Nat))
+    (hg : FormalRV.QParam.isGround c = true) (L : List (Bool × List Nat))
     (hL : opSupports env aenv 0 [] [] c = some L) (e : Bool × List Nat) (he : e ∈ L)
     (w : Nat) (hw : w ∈ e.2) : w + 1 ≤ Circ.wireBound env aenv c := by
   rcases opSupports_mem_wires env aenv c hg 0 [] [] L hL e he w hw with ⟨x, hx, hwx⟩ | hc | hd
@@ -2100,17 +2100,17 @@ theorem grover_iter_block (n k s anc rec j : Nat) (h3 : 3 ≤ n) :
     show opSupports (("t", j) :: groverEnv n k s anc rec) [] 0 [] []
       (elabAt groverGenv [] (28 + 1) (("t", j) :: groverEnv n k s anc rec)
         (Circ.call "groverOracle" [.var "n", .var "s", .var "anc"] MapExpr.idM
-          ⨾ Exercise.Programs.groverDiffusion)) = _
-    rw [FormalRV.Lang.elab_seq]
+          ⨾ FormalRV.QParamSpec.Programs.groverDiffusion)) = _
+    rw [FormalRV.QParam.elab_seq]
     exact opSupports_seq_eq _ [] 0 [] [] _ _ _ _ hOval hDval
-  have hground : FormalRV.Lang.isGround
+  have hground : FormalRV.QParam.isGround
       (elabAt groverGenv [] 29 (("t", j) :: groverEnv n k s anc rec) groverIterBody) = true := by
-    show FormalRV.Lang.isGround (elabAt groverGenv [] (28 + 1)
+    show FormalRV.QParam.isGround (elabAt groverGenv [] (28 + 1)
       (("t", j) :: groverEnv n k s anc rec)
       (Circ.call "groverOracle" [.var "n", .var "s", .var "anc"] MapExpr.idM
-        ⨾ Exercise.Programs.groverDiffusion)) = true
-    rw [FormalRV.Lang.elab_seq]
-    simp only [FormalRV.Lang.isGround, Bool.and_eq_true]
+        ⨾ FormalRV.QParamSpec.Programs.groverDiffusion)) = true
+    rw [FormalRV.QParam.elab_seq]
+    simp only [FormalRV.QParam.isGround, Bool.and_eq_true]
     exact ⟨groverOracle_elab_isGround [] (("t", j) :: groverEnv n k s anc rec) 16 _ _ _,
       groverDiffusion_elab_isGround [] (("t", j) :: groverEnv n k s anc rec) 15⟩
   have hS : opSupports (groverEnv n k s anc rec) [] 0 [] []
@@ -2161,7 +2161,7 @@ theorem grover_kLoop_value (n k s anc rec : Nat) (h3 : 3 ≤ n) :
   show opSupports (groverEnv n k s anc rec) [] 0 [] []
     (elabAt groverGenv [] (29 + 1) (groverEnv n k s anc rec)
       (Circ.forRange "t" (.lit 0) (.var "k") groverIterBody)) = _
-  rw [FormalRV.Lang.elab_forRange]
+  rw [FormalRV.QParam.elab_forRange]
   have h0 : (GExpr.lit 0).eval (groverEnv n k s anc rec) [] = 0 := rfl
   have hk : (GExpr.var "k").eval (groverEnv n k s anc rec) [] = k := rfl
   rw [h0, hk, Nat.sub_zero]
@@ -2208,7 +2208,7 @@ theorem grover_supports_value (n k s anc rec : Nat) (h3 : 3 ≤ n) :
         ⨾ Circ.forRange "t" (.lit 0) (.var "k") groverIterBody
         ⨾ Circ.forRange "i" (.lit 0) (.var "n")
             (Circ.mzInto (.var "i") (((GExpr.var "rec").add (.var "n")).add (.var "i"))))) = _
-  rw [FormalRV.Lang.elab_seq, FormalRV.Lang.elab_seq]
+  rw [FormalRV.QParam.elab_seq, FormalRV.QParam.elab_seq]
   exact opSupports_seq_eq _ [] 0 [] [] _ _ H _ hHval
     (opSupports_seq_eq _ [] 0 [] [] _ _ _ R (grover_kLoop_value n k s anc rec h3) hRval)
 
@@ -2232,7 +2232,7 @@ theorem grover_anc_lt_bound (n k s anc rec : Nat) (h3 : 3 ≤ n) (hk : 1 ≤ k) 
   have hmem : (false, mczKickSup 0 n anc [])
       ∈ H ++ (groverKLoopSups n k s anc rec ++ R) :=
     List.mem_append_right _ (List.mem_append_left _ hmemK)
-  have hg : FormalRV.Lang.isGround (groverElab n k s anc rec) = true :=
+  have hg : FormalRV.QParam.isGround (groverElab n k s anc rec) = true :=
     groverProg_elab_isGround (groverEnv n k s anc rec) 15
   have hle := supports_wire_succ_le_wireBound (groverEnv n k s anc rec) []
     (groverElab n k s anc rec) hg _ hWval _ hmem (0 + (anc + n - 3))
@@ -2300,7 +2300,7 @@ theorem grover_R_depth_unfolded (n k s anc rec : Nat) (hn : 2 ≤ n) :
 
 ⚠⚠ **WHAT THIS SECTION DOES AND, JUST AS IMPORTANTLY, WHAT IT CANNOT DO.**
 
-`FormalRV/Lang/DepthOne.lean` establishes ONE depth path and names `Layering.circDepth?` canonical
+`FormalRV/QParam/DepthOne.lean` establishes ONE depth path and names `Layering.circDepth?` canonical
 *because it REFUSES*: `toffoliDepth`, `maxLayerWidth` and `supportsOf` all end in `.getD []`, so on a
 program the walk cannot analyse they read `0`, `0` and `[]` — the `supportsof-getd` class.
 
@@ -2360,7 +2360,7 @@ theorem grover_R_depth_on_the_accepted_walk (n k s anc rec : Nat) (hn : 2 ≤ n)
   rfl
 
 
-end Exercise.Spec.Grover
+end FormalRV.QParamSpec.Grover
 
 /-! ### THE GATE. -/
 
@@ -2372,45 +2372,45 @@ end Exercise.Spec.Grover
 #verify_clean FormalRV.Shor.Program.Layering.Serial.Ripple_unrollAsc
 #verify_clean FormalRV.Shor.Program.Layering.Serial.Ripple_foldl_range
 #verify_clean FormalRV.Shor.Program.Layering.Serial.lastTagged_of_all_cliff
-#verify_clean Exercise.Spec.Grover.opSupports_reverse
-#verify_clean Exercise.Spec.Grover.andChain_supports
-#verify_clean Exercise.Spec.Grover.andChain_ripple
-#verify_clean Exercise.Spec.Grover.mcz_supports_pos
-#verify_clean Exercise.Spec.Grover.mcz_ripple_pos
-#verify_clean Exercise.Spec.Grover.groverOracle_supports
-#verify_clean Exercise.Spec.Grover.groverDiffusion_supports
-#verify_clean Exercise.Spec.Grover.Ripple_cliff_wrap
-#verify_clean Exercise.Spec.Grover.lastTagged_cliff_wrap
-#verify_clean Exercise.Spec.Grover.hBand_supports
-#verify_clean Exercise.Spec.Grover.recordBand_supports
-#verify_clean Exercise.Spec.Grover.eval_lit_env_irrel
-#verify_clean Exercise.Spec.Grover.opSupports_env_irrel
-#verify_clean Exercise.Spec.Grover.opSupports_mem_wires
-#verify_clean Exercise.Spec.Grover.supports_wire_succ_le_wireBound
-#verify_clean Exercise.Spec.Grover.firstTagged_of_all_cliff
-#verify_clean Exercise.Spec.Grover.firstTagged_cliff_wrap
-#verify_clean Exercise.Spec.Grover.groverM_firstTagged
-#verify_clean Exercise.Spec.Grover.groverM_lastTagged
-#verify_clean Exercise.Spec.Grover.groverM_kick_mem
-#verify_clean Exercise.Spec.Grover.groverM_ripple
-#verify_clean Exercise.Spec.Grover.groverM_ripple_none
-#verify_clean Exercise.Spec.Grover.groverM_ripple_seed
-#verify_clean Exercise.Spec.Grover.groverEnv_n
-#verify_clean Exercise.Spec.Grover.groverEnv_anc
-#verify_clean Exercise.Spec.Grover.grover_iter_block
-#verify_clean Exercise.Spec.Grover.groverEnv_top_n
-#verify_clean Exercise.Spec.Grover.groverEnv_top_k
-#verify_clean Exercise.Spec.Grover.grover_kLoop_value
-#verify_clean Exercise.Spec.Grover.grover_kLoop_ripple
-#verify_clean Exercise.Spec.Grover.grover_supports_value
-#verify_clean Exercise.Spec.Grover.grover_anc_lt_bound
-#verify_clean Exercise.Spec.Grover.grover_ripple_core
-#verify_clean Exercise.Spec.Grover.grover_hrip
-#verify_clean Exercise.Spec.Grover.groverRdepthFixed_holds
-#verify_clean Exercise.Spec.Grover.grover_R_depth_holds
-#verify_clean Exercise.Spec.Grover.grover_R_depth_unfolded
-#verify_clean Exercise.Spec.Grover.grover_supportsOf_is_the_accepted_walk
-#verify_clean Exercise.Spec.Grover.grover_circDepth_canonical
-#verify_clean Exercise.Spec.Grover.grover_R_depth_on_the_accepted_walk
+#verify_clean FormalRV.QParamSpec.Grover.opSupports_reverse
+#verify_clean FormalRV.QParamSpec.Grover.andChain_supports
+#verify_clean FormalRV.QParamSpec.Grover.andChain_ripple
+#verify_clean FormalRV.QParamSpec.Grover.mcz_supports_pos
+#verify_clean FormalRV.QParamSpec.Grover.mcz_ripple_pos
+#verify_clean FormalRV.QParamSpec.Grover.groverOracle_supports
+#verify_clean FormalRV.QParamSpec.Grover.groverDiffusion_supports
+#verify_clean FormalRV.QParamSpec.Grover.Ripple_cliff_wrap
+#verify_clean FormalRV.QParamSpec.Grover.lastTagged_cliff_wrap
+#verify_clean FormalRV.QParamSpec.Grover.hBand_supports
+#verify_clean FormalRV.QParamSpec.Grover.recordBand_supports
+#verify_clean FormalRV.QParamSpec.Grover.eval_lit_env_irrel
+#verify_clean FormalRV.QParamSpec.Grover.opSupports_env_irrel
+#verify_clean FormalRV.QParamSpec.Grover.opSupports_mem_wires
+#verify_clean FormalRV.QParamSpec.Grover.supports_wire_succ_le_wireBound
+#verify_clean FormalRV.QParamSpec.Grover.firstTagged_of_all_cliff
+#verify_clean FormalRV.QParamSpec.Grover.firstTagged_cliff_wrap
+#verify_clean FormalRV.QParamSpec.Grover.groverM_firstTagged
+#verify_clean FormalRV.QParamSpec.Grover.groverM_lastTagged
+#verify_clean FormalRV.QParamSpec.Grover.groverM_kick_mem
+#verify_clean FormalRV.QParamSpec.Grover.groverM_ripple
+#verify_clean FormalRV.QParamSpec.Grover.groverM_ripple_none
+#verify_clean FormalRV.QParamSpec.Grover.groverM_ripple_seed
+#verify_clean FormalRV.QParamSpec.Grover.groverEnv_n
+#verify_clean FormalRV.QParamSpec.Grover.groverEnv_anc
+#verify_clean FormalRV.QParamSpec.Grover.grover_iter_block
+#verify_clean FormalRV.QParamSpec.Grover.groverEnv_top_n
+#verify_clean FormalRV.QParamSpec.Grover.groverEnv_top_k
+#verify_clean FormalRV.QParamSpec.Grover.grover_kLoop_value
+#verify_clean FormalRV.QParamSpec.Grover.grover_kLoop_ripple
+#verify_clean FormalRV.QParamSpec.Grover.grover_supports_value
+#verify_clean FormalRV.QParamSpec.Grover.grover_anc_lt_bound
+#verify_clean FormalRV.QParamSpec.Grover.grover_ripple_core
+#verify_clean FormalRV.QParamSpec.Grover.grover_hrip
+#verify_clean FormalRV.QParamSpec.Grover.groverRdepthFixed_holds
+#verify_clean FormalRV.QParamSpec.Grover.grover_R_depth_holds
+#verify_clean FormalRV.QParamSpec.Grover.grover_R_depth_unfolded
+#verify_clean FormalRV.QParamSpec.Grover.grover_supportsOf_is_the_accepted_walk
+#verify_clean FormalRV.QParamSpec.Grover.grover_circDepth_canonical
+#verify_clean FormalRV.QParamSpec.Grover.grover_R_depth_on_the_accepted_walk
 
 

@@ -1,7 +1,7 @@
 /-
-  FormalRV.Lang.ExG_NestedShape — **EXERCISE G1: THE NESTED SHAPE.**
+  FormalRV.QParam.ExG_NestedShape — **EXERCISE G1: THE NESTED SHAPE.**
 
-  The spec is `FormalRV/Lang/SPECS.md` §G1, and it is the compositionality test:
+  The spec is `FormalRV/QParam/SPECS.md` §G1, and it is the compositionality test:
 
       outer `forRange` over `m`, inner `forRange` over `k`, body a `call` that BORROWS AND
       RETURNS an ancilla, all under an `embed`.
@@ -65,11 +65,11 @@
 
   ## Provenance — what is REUSED and not re-derived
 
-  * `FormalRV.Lang.Elab` — `elab_embed`, `elab_forRange`, `elab_call`, `unrollAsc`,
+  * `FormalRV.QParam.Elab` — `elab_embed`, `elab_forRange`, `elab_call`, `unrollAsc`,
     `unrollAsc_succ`. Every Layer-1 rule comes from there.
-  * `FormalRV.Lang.Unitary` — `comUnitary`, `comUnitary_useq`, `c_eval_pureOf_label`. The
+  * `FormalRV.QParam.Unitary` — `comUnitary`, `comUnitary_useq`, `c_eval_pureOf_label`. The
     `BaseCom → BaseUCom` extractor is that module's; this file does not define a second.
-  * `FormalRV.Lang.Ex1_ParallelH` — `eval_var_cons_ne` / `eval_var_cons_self` (binder
+  * `FormalRV.QParam.Ex1_ParallelH` — `eval_var_cons_ne` / `eval_var_cons_self` (binder
     discipline) and `funbool_to_nat_inj_lt` / `basis_vector_inj` (what upgrades §5's
     action-level counterexample into a refutation of the SPEC).
   * `FormalRV.Framework` — `f_to_vec_CCX`, `f_to_vec_CNOT_proved`, `update_*`.
@@ -81,9 +81,9 @@
   `Circ.denote`, `Circ.applyNat`, `dSem`, `Circ.runAt`, `toEGate`, `Circ.toGate`, `toGate!`,
   `Circ.toBaseCom!`, `denoteU`, `nd_eval`, `flatC` appear nowhere below except in this header.
 -/
-import FormalRV.Lang.Elab
-import FormalRV.Lang.Unitary
-import FormalRV.Lang.Ex1_ParallelH
+import FormalRV.QParam.Elab
+import FormalRV.QParam.Unitary
+import FormalRV.QParam.Ex1_ParallelH
 import FormalRV.Shor.Program.WiresFootprint
 import FormalRV.Shor.Program.Layering
 import FormalRV.Core.GateDecompositions
@@ -94,14 +94,14 @@ import FormalRV.Verifier.ProofGate
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-namespace FormalRV.Lang.ExG
+namespace FormalRV.QParam.ExG
 
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
 open FormalRV.Framework.BaseCom (c_eval)
 open FormalRV.Shor.ProgramAdapters.CircTwoRailBridge (pureOf)
 open FormalRV.Shor.Program.Layering
-open FormalRV.Lang
+open FormalRV.QParam
 open Matrix
 
 /-! ## §1. LAYER 1 — PURE STRUCTURE
@@ -1425,98 +1425,98 @@ theorem nested_R_space_nonvacuous (aenv : ArrEnv) (f : Nat) (env : VarEnv)
   exact (mem_footprint_iff env aenv _ (off + anc)).mpr
     (nested_mem_anc env aenv off M K xb yb acc anc hM hK)
 
-end FormalRV.Lang.ExG
+end FormalRV.QParam.ExG
 
 /-! ## §6. Verifier gate — every theorem above, axiom-checked -/
 
-#verify_clean FormalRV.Lang.ExG.cellEnv_find
-#verify_clean FormalRV.Lang.ExG.nested_W_binders
-#verify_clean FormalRV.Lang.ExG.eval_thru_binders
-#verify_clean FormalRV.Lang.ExG.elab_cellCall
-#verify_clean FormalRV.Lang.ExG.elab_nested
-#verify_clean FormalRV.Lang.ExG.ActsOnBasis_cskip
-#verify_clean FormalRV.Lang.ExG.ActsOnBasis_useq
-#verify_clean FormalRV.Lang.ExG.ActsOnBasis_CCX
-#verify_clean FormalRV.Lang.ExG.ActsOnBasis_CX
-#verify_clean FormalRV.Lang.ExG.cellAct_ancilla
-#verify_clean FormalRV.Lang.ExG.cellAct_off_target
-#verify_clean FormalRV.Lang.ExG.cellCom_acts
-#verify_clean FormalRV.Lang.ExG.foldAct_zero
-#verify_clean FormalRV.Lang.ExG.foldAct_succ
-#verify_clean FormalRV.Lang.ExG.foldAct_fixes
-#verify_clean FormalRV.Lang.ExG.nestedAct_eq_partial
-#verify_clean FormalRV.Lang.ExG.partialAct_ancilla
-#verify_clean FormalRV.Lang.ExG.nestedAct_confined
-#verify_clean FormalRV.Lang.ExG.Realises_skip
-#verify_clean FormalRV.Lang.ExG.Realises_seq
-#verify_clean FormalRV.Lang.ExG.Realises_embed
-#verify_clean FormalRV.Lang.ExG.Realises_unrollAsc
-#verify_clean FormalRV.Lang.ExG.toBaseCom_cellCirc
-#verify_clean FormalRV.Lang.ExG.Realises_cellCirc
-#verify_clean FormalRV.Lang.ExG.nested_W_inhabited
-#verify_clean FormalRV.Lang.ExG.nested_S
-#verify_clean FormalRV.Lang.ExG.nested_S_c_eval
-#verify_clean FormalRV.Lang.ExG.nested_S_confined
-#verify_clean FormalRV.Lang.ExG.nested_A
-#verify_clean FormalRV.Lang.ExG.nested_A_at_end
-#verify_clean FormalRV.Lang.ExG.cost_scale_zero
-#verify_clean FormalRV.Lang.ExG.cost_scale_succ
-#verify_clean FormalRV.Lang.ExG.costN?_unrollAsc
-#verify_clean FormalRV.Lang.ExG.costN?_cellCirc
-#verify_clean FormalRV.Lang.ExG.nested_R_count
-#verify_clean FormalRV.Lang.ExG.nodup_eraseDupsBy_loop
-#verify_clean FormalRV.Lang.ExG.nodup_eraseDups
-#verify_clean FormalRV.Lang.ExG.footprint_nodup
-#verify_clean FormalRV.Lang.ExG.mem_footprint_iff
-#verify_clean FormalRV.Lang.ExG.footprint_length_le
-#verify_clean FormalRV.Lang.ExG.wires_unrollAsc_subset
-#verify_clean FormalRV.Lang.ExG.wires_cellCirc
-#verify_clean FormalRV.Lang.ExG.wireBudget_length
-#verify_clean FormalRV.Lang.ExG.mem_wireBudget_x
-#verify_clean FormalRV.Lang.ExG.mem_wireBudget_y
-#verify_clean FormalRV.Lang.ExG.mem_wireBudget_acc
-#verify_clean FormalRV.Lang.ExG.mem_wireBudget_anc
-#verify_clean FormalRV.Lang.ExG.nested_wires_subset
-#verify_clean FormalRV.Lang.ExG.nested_R_space
-#verify_clean FormalRV.Lang.ExG.nested_R_space_vs_count
-#verify_clean FormalRV.Lang.ExG.getD_modify_cases
-#verify_clean FormalRV.Lang.ExG.getD_modify_eq
-#verify_clean FormalRV.Lang.ExG.getD_modify_ne
-#verify_clean FormalRV.Lang.ExG.getD_replicate_zero
-#verify_clean FormalRV.Lang.ExG.foldl_modify_size
-#verify_clean FormalRV.Lang.ExG.foldl_modify_notMem
-#verify_clean FormalRV.Lang.ExG.foldl_modify_mem
-#verify_clean FormalRV.Lang.ExG.foldl_modify_cases
-#verify_clean FormalRV.Lang.ExG.foldl_max_le
-#verify_clean FormalRV.Lang.ExG.le_foldl_max
-#verify_clean FormalRV.Lang.ExG.mem_le_foldl_max
-#verify_clean FormalRV.Lang.ExG.foldl_max_eq
-#verify_clean FormalRV.Lang.ExG.stepSched_toff
-#verify_clean FormalRV.Lang.ExG.stepSched_cliff
-#verify_clean FormalRV.Lang.ExG.stepSched_serial
-#verify_clean FormalRV.Lang.ExG.foldl_stepSched_serial
-#verify_clean FormalRV.Lang.ExG.layerWidthsOf_serial
-#verify_clean FormalRV.Lang.ExG.opSupports_cellCirc
-#verify_clean FormalRV.Lang.ExG.opSupports_unrollAsc_props
-#verify_clean FormalRV.Lang.ExG.nested_supports
-#verify_clean FormalRV.Lang.ExG.mem_wires_unrollAsc_of
-#verify_clean FormalRV.Lang.ExG.nested_mem_anc
-#verify_clean FormalRV.Lang.ExG.foldl_max_replicate_one
-#verify_clean FormalRV.Lang.ExG.nested_R_depth
-#verify_clean FormalRV.Lang.ExG.nested_N_moves
-#verify_clean FormalRV.Lang.ExG.nested_N_moves_ne
-#verify_clean FormalRV.Lang.ExG.nested_N_zero_trip
-#verify_clean FormalRV.Lang.ExG.nested_N_binder_capture
-#verify_clean FormalRV.Lang.ExG.aliasComp_acts
-#verify_clean FormalRV.Lang.ExG.cell_alias_A_fails
-#verify_clean FormalRV.Lang.ExG.cell_alias_S_holds
-#verify_clean FormalRV.Lang.ExG.f_to_vec_agree_lt
-#verify_clean FormalRV.Lang.ExG.twoHot_x
-#verify_clean FormalRV.Lang.ExG.twoHot_y
-#verify_clean FormalRV.Lang.ExG.twoHot_other
-#verify_clean FormalRV.Lang.ExG.nested_N_false_at_alias
-#verify_clean FormalRV.Lang.ExG.layoutEnv_reads
-#verify_clean FormalRV.Lang.ExG.nested_all_fire
-#verify_clean FormalRV.Lang.ExG.nested_R_space_nonvacuous
-#verify_clean FormalRV.Lang.ExG.Realises_nestedPrefix
-#verify_clean FormalRV.Lang.ExG.nested_A_program
+#verify_clean FormalRV.QParam.ExG.cellEnv_find
+#verify_clean FormalRV.QParam.ExG.nested_W_binders
+#verify_clean FormalRV.QParam.ExG.eval_thru_binders
+#verify_clean FormalRV.QParam.ExG.elab_cellCall
+#verify_clean FormalRV.QParam.ExG.elab_nested
+#verify_clean FormalRV.QParam.ExG.ActsOnBasis_cskip
+#verify_clean FormalRV.QParam.ExG.ActsOnBasis_useq
+#verify_clean FormalRV.QParam.ExG.ActsOnBasis_CCX
+#verify_clean FormalRV.QParam.ExG.ActsOnBasis_CX
+#verify_clean FormalRV.QParam.ExG.cellAct_ancilla
+#verify_clean FormalRV.QParam.ExG.cellAct_off_target
+#verify_clean FormalRV.QParam.ExG.cellCom_acts
+#verify_clean FormalRV.QParam.ExG.foldAct_zero
+#verify_clean FormalRV.QParam.ExG.foldAct_succ
+#verify_clean FormalRV.QParam.ExG.foldAct_fixes
+#verify_clean FormalRV.QParam.ExG.nestedAct_eq_partial
+#verify_clean FormalRV.QParam.ExG.partialAct_ancilla
+#verify_clean FormalRV.QParam.ExG.nestedAct_confined
+#verify_clean FormalRV.QParam.ExG.Realises_skip
+#verify_clean FormalRV.QParam.ExG.Realises_seq
+#verify_clean FormalRV.QParam.ExG.Realises_embed
+#verify_clean FormalRV.QParam.ExG.Realises_unrollAsc
+#verify_clean FormalRV.QParam.ExG.toBaseCom_cellCirc
+#verify_clean FormalRV.QParam.ExG.Realises_cellCirc
+#verify_clean FormalRV.QParam.ExG.nested_W_inhabited
+#verify_clean FormalRV.QParam.ExG.nested_S
+#verify_clean FormalRV.QParam.ExG.nested_S_c_eval
+#verify_clean FormalRV.QParam.ExG.nested_S_confined
+#verify_clean FormalRV.QParam.ExG.nested_A
+#verify_clean FormalRV.QParam.ExG.nested_A_at_end
+#verify_clean FormalRV.QParam.ExG.cost_scale_zero
+#verify_clean FormalRV.QParam.ExG.cost_scale_succ
+#verify_clean FormalRV.QParam.ExG.costN?_unrollAsc
+#verify_clean FormalRV.QParam.ExG.costN?_cellCirc
+#verify_clean FormalRV.QParam.ExG.nested_R_count
+#verify_clean FormalRV.QParam.ExG.nodup_eraseDupsBy_loop
+#verify_clean FormalRV.QParam.ExG.nodup_eraseDups
+#verify_clean FormalRV.QParam.ExG.footprint_nodup
+#verify_clean FormalRV.QParam.ExG.mem_footprint_iff
+#verify_clean FormalRV.QParam.ExG.footprint_length_le
+#verify_clean FormalRV.QParam.ExG.wires_unrollAsc_subset
+#verify_clean FormalRV.QParam.ExG.wires_cellCirc
+#verify_clean FormalRV.QParam.ExG.wireBudget_length
+#verify_clean FormalRV.QParam.ExG.mem_wireBudget_x
+#verify_clean FormalRV.QParam.ExG.mem_wireBudget_y
+#verify_clean FormalRV.QParam.ExG.mem_wireBudget_acc
+#verify_clean FormalRV.QParam.ExG.mem_wireBudget_anc
+#verify_clean FormalRV.QParam.ExG.nested_wires_subset
+#verify_clean FormalRV.QParam.ExG.nested_R_space
+#verify_clean FormalRV.QParam.ExG.nested_R_space_vs_count
+#verify_clean FormalRV.QParam.ExG.getD_modify_cases
+#verify_clean FormalRV.QParam.ExG.getD_modify_eq
+#verify_clean FormalRV.QParam.ExG.getD_modify_ne
+#verify_clean FormalRV.QParam.ExG.getD_replicate_zero
+#verify_clean FormalRV.QParam.ExG.foldl_modify_size
+#verify_clean FormalRV.QParam.ExG.foldl_modify_notMem
+#verify_clean FormalRV.QParam.ExG.foldl_modify_mem
+#verify_clean FormalRV.QParam.ExG.foldl_modify_cases
+#verify_clean FormalRV.QParam.ExG.foldl_max_le
+#verify_clean FormalRV.QParam.ExG.le_foldl_max
+#verify_clean FormalRV.QParam.ExG.mem_le_foldl_max
+#verify_clean FormalRV.QParam.ExG.foldl_max_eq
+#verify_clean FormalRV.QParam.ExG.stepSched_toff
+#verify_clean FormalRV.QParam.ExG.stepSched_cliff
+#verify_clean FormalRV.QParam.ExG.stepSched_serial
+#verify_clean FormalRV.QParam.ExG.foldl_stepSched_serial
+#verify_clean FormalRV.QParam.ExG.layerWidthsOf_serial
+#verify_clean FormalRV.QParam.ExG.opSupports_cellCirc
+#verify_clean FormalRV.QParam.ExG.opSupports_unrollAsc_props
+#verify_clean FormalRV.QParam.ExG.nested_supports
+#verify_clean FormalRV.QParam.ExG.mem_wires_unrollAsc_of
+#verify_clean FormalRV.QParam.ExG.nested_mem_anc
+#verify_clean FormalRV.QParam.ExG.foldl_max_replicate_one
+#verify_clean FormalRV.QParam.ExG.nested_R_depth
+#verify_clean FormalRV.QParam.ExG.nested_N_moves
+#verify_clean FormalRV.QParam.ExG.nested_N_moves_ne
+#verify_clean FormalRV.QParam.ExG.nested_N_zero_trip
+#verify_clean FormalRV.QParam.ExG.nested_N_binder_capture
+#verify_clean FormalRV.QParam.ExG.aliasComp_acts
+#verify_clean FormalRV.QParam.ExG.cell_alias_A_fails
+#verify_clean FormalRV.QParam.ExG.cell_alias_S_holds
+#verify_clean FormalRV.QParam.ExG.f_to_vec_agree_lt
+#verify_clean FormalRV.QParam.ExG.twoHot_x
+#verify_clean FormalRV.QParam.ExG.twoHot_y
+#verify_clean FormalRV.QParam.ExG.twoHot_other
+#verify_clean FormalRV.QParam.ExG.nested_N_false_at_alias
+#verify_clean FormalRV.QParam.ExG.layoutEnv_reads
+#verify_clean FormalRV.QParam.ExG.nested_all_fire
+#verify_clean FormalRV.QParam.ExG.nested_R_space_nonvacuous
+#verify_clean FormalRV.QParam.ExG.Realises_nestedPrefix
+#verify_clean FormalRV.QParam.ExG.nested_A_program

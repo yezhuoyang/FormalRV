@@ -1,9 +1,9 @@
 /-
-  FormalRV.Lang.Unitary — **THE MISSING ARROW: `BaseCom → BaseUCom`, MERGED INTO THE ONE PATH.**
+  FormalRV.QParam.Unitary — **THE MISSING ARROW: `BaseCom → BaseUCom`, MERGED INTO THE ONE PATH.**
 
   ## The gap this closes, and the correction of record it forces
 
-  `FormalRV/Lang/NORM.md` §3 records the one gap that pushes people off the canonical path:
+  `FormalRV/QParam/NORM.md` §3 records the one gap that pushes people off the canonical path:
 
     > ⚠ **The known gap that pushes people off-path:** there is no `Com → BaseUCom` extractor, so a
     > purely unitary circuit can currently only be spoken about through the density semantics. That
@@ -12,7 +12,7 @@
 
   ⚠ **CORRECTION OF RECORD — the premise is FALSE, and it is false in a way that made things
   worse, not better.** The tree does not have zero `Com → BaseUCom` extractors. It has **TWO**,
-  in two different columns, and neither is reachable from `FormalRV/Lang/`:
+  in two different columns, and neither is reachable from `FormalRV/QParam/`:
 
     1. `SignedBasis.comUnitary` (`Shor/ProgramAdapters/SignedCircBridge.lean:46`) — PARTIAL and
        SOUND: `Option (BaseUCom dim)`, `none` exactly at `Com.meas`. Used by the GE2021 capstone.
@@ -35,7 +35,7 @@
 
   §1 `export`s the shipped one. It is NOT re-defined and NOT aliased: `NORM.md` §4 says in terms
   that *"a new **name** for an existing rail is itself a violation"*, so the lane's proposed name
-  `comUnitary?` is deliberately NOT introduced — `FormalRV.Lang.comUnitary` IS
+  `comUnitary?` is deliberately NOT introduced — `FormalRV.QParam.comUnitary` IS
   `FormalRV.Shor.ProgramAdapters.SignedBasis.comUnitary`, the same constant, and its four arms are
   already exactly the four the lane specifies (`cskip ↦ SKIP`, `embedU u ↦ u`,
   `useq a b ↦ seq <$> _ <*> _`, `meas ↦ none`).
@@ -97,7 +97,7 @@
   Kernel-clean: no `sorry` / `decide` / `native_decide` / new axiom; `#verify_clean` on every
   deliverable.
 -/
-import FormalRV.Lang.Elab
+import FormalRV.QParam.Elab
 import FormalRV.Shor.Program.GateLangLower
 import FormalRV.Shor.Program.CostSym
 import FormalRV.Shor.ProgramAdapters.SignedCircBridge
@@ -109,7 +109,7 @@ import FormalRV.Verifier.ProofGate
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-namespace FormalRV.Lang
+namespace FormalRV.QParam
 
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
@@ -125,7 +125,7 @@ did not exist; that separation is the design under test. -/
 
 /-! ### **THE `BaseCom → BaseUCom` EXTRACTOR**, re-exported into the canonical location.
 
-`FormalRV.Lang.comUnitary` IS `FormalRV.Shor.ProgramAdapters.SignedBasis.comUnitary` — the same
+`FormalRV.QParam.comUnitary` IS `FormalRV.Shor.ProgramAdapters.SignedBasis.comUnitary` — the same
 constant, not a copy and not an alias. Its four arms:
 
     cskip ↦ some SKIP     embedU u ↦ some u     useq a b ↦ seq <$> · <*> ·     meas ↦ none -/
@@ -1046,37 +1046,37 @@ theorem circCostSym?_call_eq_none (n : String) (args : List GExpr) (env : VarEnv
   `(circUnitary? …).isSome` — the caller names the lowered command, which is honest but is one
   obligation more than "check the syntax". -/
 
-end FormalRV.Lang
+end FormalRV.QParam
 
-#verify_clean FormalRV.Lang.comUnitary_useq
-#verify_clean FormalRV.Lang.comUnitary_useq_inv
-#verify_clean FormalRV.Lang.comUnitary_eq_some_iff
-#verify_clean FormalRV.Lang.comUnitary_isSome_iff
-#verify_clean FormalRV.Lang.comUnitary_of_measFreeB
-#verify_clean FormalRV.Lang.c_eval_pure_of_comUnitary
-#verify_clean FormalRV.Lang.c_eval_pureOf_of_comUnitary
-#verify_clean FormalRV.Lang.c_eval_pureOf_label
-#verify_clean FormalRV.Lang.circUnitary?_eq
-#verify_clean FormalRV.Lang.circUnitary?_sound
-#verify_clean FormalRV.Lang.circUnitary?_pureOf
-#verify_clean FormalRV.Lang.circUnitary?_fuel_saturates
-#verify_clean FormalRV.Lang.circUnitary?_default_fuel_grounds
-#verify_clean FormalRV.Lang.measFreeB_toBaseCom
-#verify_clean FormalRV.Lang.circUnitary?_isSome_of_unitaryFrag
-#verify_clean FormalRV.Lang.unitaryFrag_substE
-#verify_clean FormalRV.Lang.unitaryFrag_reverse
-#verify_clean FormalRV.Lang.unitaryFrag_elabAt
-#verify_clean FormalRV.Lang.circUnitary?_isSome_of_source
-#verify_clean FormalRV.Lang.circCostSym?_default
-#verify_clean FormalRV.Lang.circCostSym?_sound
-#verify_clean FormalRV.Lang.circCost?_eq_cost?
-#verify_clean FormalRV.Lang.circUnitary?_H
-#verify_clean FormalRV.Lang.circUnitary?_seq_H
-#verify_clean FormalRV.Lang.circUnitary?_measure_eq_none
-#verify_clean FormalRV.Lang.circUnitary?_cif_eq_none
-#verify_clean FormalRV.Lang.unitaryFrag_stricter_than_cost_measFree
-#verify_clean FormalRV.Lang.unitaryFrag_forRange
-#verify_clean FormalRV.Lang.circUnitary?_isSome_of_source_inhabited
-#verify_clean FormalRV.Lang.circUnitary?_call_eq_none
-#verify_clean FormalRV.Lang.circCostSym?_forRange_H
-#verify_clean FormalRV.Lang.circCostSym?_call_eq_none
+#verify_clean FormalRV.QParam.comUnitary_useq
+#verify_clean FormalRV.QParam.comUnitary_useq_inv
+#verify_clean FormalRV.QParam.comUnitary_eq_some_iff
+#verify_clean FormalRV.QParam.comUnitary_isSome_iff
+#verify_clean FormalRV.QParam.comUnitary_of_measFreeB
+#verify_clean FormalRV.QParam.c_eval_pure_of_comUnitary
+#verify_clean FormalRV.QParam.c_eval_pureOf_of_comUnitary
+#verify_clean FormalRV.QParam.c_eval_pureOf_label
+#verify_clean FormalRV.QParam.circUnitary?_eq
+#verify_clean FormalRV.QParam.circUnitary?_sound
+#verify_clean FormalRV.QParam.circUnitary?_pureOf
+#verify_clean FormalRV.QParam.circUnitary?_fuel_saturates
+#verify_clean FormalRV.QParam.circUnitary?_default_fuel_grounds
+#verify_clean FormalRV.QParam.measFreeB_toBaseCom
+#verify_clean FormalRV.QParam.circUnitary?_isSome_of_unitaryFrag
+#verify_clean FormalRV.QParam.unitaryFrag_substE
+#verify_clean FormalRV.QParam.unitaryFrag_reverse
+#verify_clean FormalRV.QParam.unitaryFrag_elabAt
+#verify_clean FormalRV.QParam.circUnitary?_isSome_of_source
+#verify_clean FormalRV.QParam.circCostSym?_default
+#verify_clean FormalRV.QParam.circCostSym?_sound
+#verify_clean FormalRV.QParam.circCost?_eq_cost?
+#verify_clean FormalRV.QParam.circUnitary?_H
+#verify_clean FormalRV.QParam.circUnitary?_seq_H
+#verify_clean FormalRV.QParam.circUnitary?_measure_eq_none
+#verify_clean FormalRV.QParam.circUnitary?_cif_eq_none
+#verify_clean FormalRV.QParam.unitaryFrag_stricter_than_cost_measFree
+#verify_clean FormalRV.QParam.unitaryFrag_forRange
+#verify_clean FormalRV.QParam.circUnitary?_isSome_of_source_inhabited
+#verify_clean FormalRV.QParam.circUnitary?_call_eq_none
+#verify_clean FormalRV.QParam.circCostSym?_forRange_H
+#verify_clean FormalRV.QParam.circCostSym?_call_eq_none

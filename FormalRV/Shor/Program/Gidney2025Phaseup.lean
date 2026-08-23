@@ -51,7 +51,7 @@
 
   No `sorry`, no `native_decide`, no new `axiom`.
 -/
-import FormalRV.Shor.Program.GateLang
+import FormalRV.QParam.GateLang
 
 namespace FormalRV.Shor.Program.Gidney2025Phaseup
 

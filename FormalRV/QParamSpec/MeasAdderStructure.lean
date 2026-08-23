@@ -1,27 +1,27 @@
 /-
-  Exercise.Spec.MeasAdderStructure — THE STRUCTURAL COLUMN OF `Exercise/Spec/MeasAdder.lean`.
+  FormalRV.QParamSpec.MeasAdderStructure — THE STRUCTURAL COLUMN OF `FormalRV/QParamSpec/MeasAdder.lean`.
 
   Discharges TWO of the ten hypotheses of `measAdderSpec`:
     * `hLoopsLive` — `measAdder_loopsLive_holds`
     * `hLowers`    — `measAdder_lowers_holds`
   via the Layer-1 fact both rest on, `measAdderProg_elab_isGround`.
 
-  Mirrors `Exercise/Spec/DJ.lean` §12.1–§12.2 one-for-one: one `*_defines` +
+  Mirrors `FormalRV/QParamSpec/DJ.lean` §12.1–§12.2 one-for-one: one `*_defines` +
   one `*_elab_isGround` + one `*_elab_lowers` per gadget in `measAdder`'s call
-  closure, composed with `FormalRV.Lang.isGround_unrollAsc` and `Exercise/Spec/Norm.lean`'s
+  closure, composed with `FormalRV.QParam.isGround_unrollAsc` and `FormalRV/QParamSpec/Norm.lean`'s
   `lower_*` introduction rules.  Nothing here evaluates `n`, `cb` or `dim`.
 -/
-import Exercise.Spec.MeasAdder
+import FormalRV.QParamSpec.MeasAdder
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-namespace Exercise.Spec.MeasAdder
+namespace FormalRV.QParamSpec.MeasAdder
 
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
-open FormalRV.Lang (elabAt)
-open Exercise.Programs (measAdder)
+open FormalRV.QParam (elabAt)
+open FormalRV.QParamSpec.Programs (measAdder)
 
 -- ⚠ A `theorem SENTINEL : (1:Nat) = 2 := rfl` sat here for every verification run of this
 -- file and ERRORED every time; it is removed only so the shipped file is EXIT=0.
@@ -34,7 +34,7 @@ open Exercise.Programs (measAdder)
 THIS `rfl` IS WHAT CAUGHT IT.**  `cb` left `MeasAdder.prog`'s `params`: a program's slot `c[j]` IS
 record wire `qubits + j`, so the record base it hands its callee must be its OWN declared qubit
 width `3·n` and can no longer be a free parameter.  The old statement was a `rfl` against the
-shipped `Exercise.Programs.measAdder`, so it FAILED loudly ("Not a definitional equality") rather
+shipped `FormalRV.QParamSpec.Programs.measAdder`, so it FAILED loudly ("Not a definitional equality") rather
 than drifting — which is the entire reason this theorem exists and is not a docstring.
 
 ★ Every §S2/§S4 proof below that names the argument list is repaired to match; the two that do
@@ -55,8 +55,8 @@ theorem measAdder_call_base_is_cbOf (env : VarEnv) :
 /-- A compile-time branch is ground when both arms are.  Generic in the (decidable) predicate:
     the branch is never evaluated, so this is what keeps §S2 ∀-parametric. -/
 private theorem ite_ground {p : Prop} [Decidable p] {a b : Circ}
-    (ha : FormalRV.Lang.isGround a = true) (hb : FormalRV.Lang.isGround b = true) :
-    FormalRV.Lang.isGround (if p then a else b) = true := by
+    (ha : FormalRV.QParam.isGround a = true) (hb : FormalRV.QParam.isGround b = true) :
+    FormalRV.QParam.isGround (if p then a else b) = true := by
   by_cases h : p
   · rw [if_pos h]; exact ha
   · rw [if_neg h]; exact hb
@@ -150,7 +150,7 @@ transcription that named the old slot is exactly what failed to compile, and the
 and did NOT move — recorded so that "all three release cells changed" is not inferred.
 
 ★ NOTHING ELSE MOVED.  The fuel budgets (`+4`/`+5`/`+8`/`+10`/`+11`/`+12`/`+16`/`+19`) are
-unchanged: `FormalRV.Lang.depth_substE` makes `Circ` depth blind to the GExpr an argument carries,
+unchanged: `FormalRV.QParam.depth_substE` makes `Circ` depth blind to the GExpr an argument carries,
 so `measure q (.var "cb")`, `measure q (cb+i)` and `measure q q` all have the same constructor
 depth.  MEASURED, not argued: the negative control `measAdder_elab_is_not_ground_at_18` below is
 still `false` at fuel `18`, so `19` is still the floor and not slack.  `cb` is still a `.var` HERE,
@@ -317,7 +317,7 @@ THE GADGETS, where `cb` still exists)
 `Circ.toBaseCom` returns `none` on any surviving `.call`, `.ite`, `forRange*` or `.inv`, so the
 FIRST thing `lowers` needs is that elaboration has removed all four — which is `isGround`.
 
-★ SEVEN of the eleven gadget bodies are CALL-FREE, so `FormalRV.Lang.ground_of_elab` — the repo's
+★ SEVEN of the eleven gadget bodies are CALL-FREE, so `FormalRV.QParam.ground_of_elab` — the repo's
 own groundness theorem, whose only hypotheses are `hasCall = false` and `depth ≤ fuel` — discharges
 them WHOLE, `ite` arms and release cell included.  Only the four that call (`gidneyAddMeasured`,
 `gidneyForward`, `gidneyForwardProp`, `gidneyMeasReverse`) need the structural walk, and there the
@@ -331,86 +331,86 @@ they compose to `19`, which is exactly the measured floor recorded at `elabFuel`
 
 theorem gidneyFirst_elab_isGround (aenv : ArrEnv) (env : VarEnv) (f : Nat) (args : List GExpr)
     (m : MapExpr) (hm : m.isId = true) :
-    FormalRV.Lang.isGround
+    FormalRV.QParam.isGround
       (elabAt genv aenv (f + 4) env (Circ.call "gidneyFirst" args m)) = true := by
   obtain ⟨d, hfind, _, hbody⟩ := gidneyFirst_defines
-  show FormalRV.Lang.isGround
+  show FormalRV.QParam.isGround
     (elabAt genv aenv (f + 3 + 1) env (Circ.call "gidneyFirst" args m)) = true
-  rw [FormalRV.Lang.elab_call_idM genv aenv (f + 3) env hfind args hm, hbody]
-  refine FormalRV.Lang.ground_of_elab genv aenv _ rfl _ ?_ env
-  rw [FormalRV.Lang.depth_substE]
+  rw [FormalRV.QParam.elab_call_idM genv aenv (f + 3) env hfind args hm, hbody]
+  refine FormalRV.QParam.ground_of_elab genv aenv _ rfl _ ?_ env
+  rw [FormalRV.QParam.depth_substE]
   exact Nat.le_add_left _ _
 
 theorem gidneyInterior_elab_isGround (aenv : ArrEnv) (env : VarEnv) (f : Nat) (args : List GExpr)
     (m : MapExpr) (hm : m.isId = true) :
-    FormalRV.Lang.isGround
+    FormalRV.QParam.isGround
       (elabAt genv aenv (f + 5) env (Circ.call "gidneyInterior" args m)) = true := by
   obtain ⟨d, hfind, _, hbody⟩ := gidneyInterior_defines
-  show FormalRV.Lang.isGround
+  show FormalRV.QParam.isGround
     (elabAt genv aenv (f + 4 + 1) env (Circ.call "gidneyInterior" args m)) = true
-  rw [FormalRV.Lang.elab_call_idM genv aenv (f + 4) env hfind args hm, hbody]
-  refine FormalRV.Lang.ground_of_elab genv aenv _ rfl _ ?_ env
-  rw [FormalRV.Lang.depth_substE]
+  rw [FormalRV.QParam.elab_call_idM genv aenv (f + 4) env hfind args hm, hbody]
+  refine FormalRV.QParam.ground_of_elab genv aenv _ rfl _ ?_ env
+  rw [FormalRV.QParam.depth_substE]
   exact Nat.le_add_left _ _
 
 theorem gidneyLast_elab_isGround (aenv : ArrEnv) (env : VarEnv) (f : Nat) (args : List GExpr)
     (m : MapExpr) (hm : m.isId = true) :
-    FormalRV.Lang.isGround
+    FormalRV.QParam.isGround
       (elabAt genv aenv (f + 4) env (Circ.call "gidneyLast" args m)) = true := by
   obtain ⟨d, hfind, _, hbody⟩ := gidneyLast_defines
-  show FormalRV.Lang.isGround
+  show FormalRV.QParam.isGround
     (elabAt genv aenv (f + 3 + 1) env (Circ.call "gidneyLast" args m)) = true
-  rw [FormalRV.Lang.elab_call_idM genv aenv (f + 3) env hfind args hm, hbody]
-  refine FormalRV.Lang.ground_of_elab genv aenv _ rfl _ ?_ env
-  rw [FormalRV.Lang.depth_substE]
+  rw [FormalRV.QParam.elab_call_idM genv aenv (f + 3) env hfind args hm, hbody]
+  refine FormalRV.QParam.ground_of_elab genv aenv _ rfl _ ?_ env
+  rw [FormalRV.QParam.depth_substE]
   exact Nat.le_add_left _ _
 
 theorem finalCxCascade_elab_isGround (aenv : ArrEnv) (env : VarEnv) (f : Nat) (args : List GExpr)
     (m : MapExpr) (hm : m.isId = true) :
-    FormalRV.Lang.isGround
+    FormalRV.QParam.isGround
       (elabAt genv aenv (f + 3) env (Circ.call "finalCxCascade" args m)) = true := by
   obtain ⟨d, hfind, _, hbody⟩ := finalCxCascade_defines
-  show FormalRV.Lang.isGround
+  show FormalRV.QParam.isGround
     (elabAt genv aenv (f + 2 + 1) env (Circ.call "finalCxCascade" args m)) = true
-  rw [FormalRV.Lang.elab_call_idM genv aenv (f + 2) env hfind args hm, hbody]
-  refine FormalRV.Lang.ground_of_elab genv aenv _ rfl _ ?_ env
-  rw [FormalRV.Lang.depth_substE]
+  rw [FormalRV.QParam.elab_call_idM genv aenv (f + 2) env hfind args hm, hbody]
+  refine FormalRV.QParam.ground_of_elab genv aenv _ rfl _ ?_ env
+  rw [FormalRV.QParam.depth_substE]
   exact Nat.le_add_left _ _
 
 theorem gidneyMeasLastRev_elab_isGround (aenv : ArrEnv) (env : VarEnv) (f : Nat)
     (args : List GExpr) (m : MapExpr) (hm : m.isId = true) :
-    FormalRV.Lang.isGround
+    FormalRV.QParam.isGround
       (elabAt genv aenv (f + 10) env (Circ.call "gidneyMeasLastRev" args m)) = true := by
   obtain ⟨d, hfind, _, hbody⟩ := gidneyMeasLastRev_defines
-  show FormalRV.Lang.isGround
+  show FormalRV.QParam.isGround
     (elabAt genv aenv (f + 9 + 1) env (Circ.call "gidneyMeasLastRev" args m)) = true
-  rw [FormalRV.Lang.elab_call_idM genv aenv (f + 9) env hfind args hm, hbody]
-  refine FormalRV.Lang.ground_of_elab genv aenv _ rfl _ ?_ env
-  rw [FormalRV.Lang.depth_substE]
+  rw [FormalRV.QParam.elab_call_idM genv aenv (f + 9) env hfind args hm, hbody]
+  refine FormalRV.QParam.ground_of_elab genv aenv _ rfl _ ?_ env
+  rw [FormalRV.QParam.depth_substE]
   exact Nat.le_add_left _ _
 
 theorem gidneyMeasInteriorRev_elab_isGround (aenv : ArrEnv) (env : VarEnv) (f : Nat)
     (args : List GExpr) (m : MapExpr) (hm : m.isId = true) :
-    FormalRV.Lang.isGround
+    FormalRV.QParam.isGround
       (elabAt genv aenv (f + 12) env (Circ.call "gidneyMeasInteriorRev" args m)) = true := by
   obtain ⟨d, hfind, _, hbody⟩ := gidneyMeasInteriorRev_defines
-  show FormalRV.Lang.isGround
+  show FormalRV.QParam.isGround
     (elabAt genv aenv (f + 11 + 1) env (Circ.call "gidneyMeasInteriorRev" args m)) = true
-  rw [FormalRV.Lang.elab_call_idM genv aenv (f + 11) env hfind args hm, hbody]
-  refine FormalRV.Lang.ground_of_elab genv aenv _ rfl _ ?_ env
-  rw [FormalRV.Lang.depth_substE]
+  rw [FormalRV.QParam.elab_call_idM genv aenv (f + 11) env hfind args hm, hbody]
+  refine FormalRV.QParam.ground_of_elab genv aenv _ rfl _ ?_ env
+  rw [FormalRV.QParam.depth_substE]
   exact Nat.le_add_left _ _
 
 theorem gidneyMeasFirstRev_elab_isGround (aenv : ArrEnv) (env : VarEnv) (f : Nat)
     (args : List GExpr) (m : MapExpr) (hm : m.isId = true) :
-    FormalRV.Lang.isGround
+    FormalRV.QParam.isGround
       (elabAt genv aenv (f + 11) env (Circ.call "gidneyMeasFirstRev" args m)) = true := by
   obtain ⟨d, hfind, _, hbody⟩ := gidneyMeasFirstRev_defines
-  show FormalRV.Lang.isGround
+  show FormalRV.QParam.isGround
     (elabAt genv aenv (f + 10 + 1) env (Circ.call "gidneyMeasFirstRev" args m)) = true
-  rw [FormalRV.Lang.elab_call_idM genv aenv (f + 10) env hfind args hm, hbody]
-  refine FormalRV.Lang.ground_of_elab genv aenv _ rfl _ ?_ env
-  rw [FormalRV.Lang.depth_substE]
+  rw [FormalRV.QParam.elab_call_idM genv aenv (f + 10) env hfind args hm, hbody]
+  refine FormalRV.QParam.ground_of_elab genv aenv _ rfl _ ?_ env
+  rw [FormalRV.QParam.depth_substE]
   exact Nat.le_add_left _ _
 
 /-- **★ THE FORWARD PROPAGATION LOOP ELABORATES GROUND**, ∀ trip count, ∀ fuel ≥ 8.
@@ -421,49 +421,49 @@ theorem gidneyMeasFirstRev_elab_isGround (aenv : ArrEnv) (env : VarEnv) (f : Nat
     that to the whole unrolling at an ABSTRACT trip count. -/
 theorem gidneyForwardProp_elab_isGround (aenv : ArrEnv) (env : VarEnv) (f : Nat) (mE : GExpr)
     (m : MapExpr) (hm : m.isId = true) :
-    FormalRV.Lang.isGround
+    FormalRV.QParam.isGround
       (elabAt genv aenv (f + 8) env (Circ.call "gidneyForwardProp" [mE] m)) = true := by
   obtain ⟨d, hfind, hparams, hbody⟩ := gidneyForwardProp_defines
-  show FormalRV.Lang.isGround
+  show FormalRV.QParam.isGround
     (elabAt genv aenv (f + 7 + 1) env (Circ.call "gidneyForwardProp" [mE] m)) = true
-  rw [FormalRV.Lang.elab_call_idM genv aenv (f + 7) env hfind [mE] hm, hparams, hbody,
+  rw [FormalRV.QParam.elab_call_idM genv aenv (f + 7) env hfind [mE] hm, hparams, hbody,
     show f + 7 = f+1+1+1+1+1+1+1 from rfl]
-  simp only [Circ.substE, List.map_cons, List.map_nil, FormalRV.Lang.elab_forRange]
-  refine FormalRV.Lang.isGround_unrollAsc (fun k => ?_) _
-  simp only [FormalRV.Lang.elab_ite]
+  simp only [Circ.substE, List.map_cons, List.map_nil, FormalRV.QParam.elab_forRange]
+  refine FormalRV.QParam.isGround_unrollAsc (fun k => ?_) _
+  simp only [FormalRV.QParam.elab_ite]
   refine ite_ground ?_ ?_
   · exact gidneyInterior_elab_isGround aenv _ f _ _ rfl
   · exact gidneyFirst_elab_isGround aenv _ (f + 1) _ _ rfl
 
 theorem gidneyForward_elab_isGround (aenv : ArrEnv) (env : VarEnv) (f : Nat) (nE : GExpr)
     (m : MapExpr) (hm : m.isId = true) :
-    FormalRV.Lang.isGround
+    FormalRV.QParam.isGround
       (elabAt genv aenv (f + 10) env (Circ.call "gidneyForward" [nE] m)) = true := by
   obtain ⟨d, hfind, hparams, hbody⟩ := gidneyForward_defines
-  show FormalRV.Lang.isGround
+  show FormalRV.QParam.isGround
     (elabAt genv aenv (f + 9 + 1) env (Circ.call "gidneyForward" [nE] m)) = true
-  rw [FormalRV.Lang.elab_call_idM genv aenv (f + 9) env hfind [nE] hm, hparams, hbody,
+  rw [FormalRV.QParam.elab_call_idM genv aenv (f + 9) env hfind [nE] hm, hparams, hbody,
     show f + 9 = f+1+1+1+1+1+1+1+1+1 from rfl]
-  simp only [Circ.substE, List.map_cons, List.map_nil, FormalRV.Lang.elab_seq]
-  simp only [FormalRV.Lang.isGround, Bool.and_eq_true]
+  simp only [Circ.substE, List.map_cons, List.map_nil, FormalRV.QParam.elab_seq]
+  simp only [FormalRV.QParam.isGround, Bool.and_eq_true]
   exact ⟨gidneyForwardProp_elab_isGround aenv env f _ _ rfl,
          gidneyLast_elab_isGround aenv env (f + 4) _ _ rfl⟩
 
 theorem gidneyMeasReverse_elab_isGround (aenv : ArrEnv) (env : VarEnv) (f : Nat)
     (nE cbE : GExpr) (m : MapExpr) (hm : m.isId = true) :
-    FormalRV.Lang.isGround
+    FormalRV.QParam.isGround
       (elabAt genv aenv (f + 16) env (Circ.call "gidneyMeasReverse" [nE, cbE] m)) = true := by
   obtain ⟨d, hfind, hparams, hbody⟩ := gidneyMeasReverse_defines
-  show FormalRV.Lang.isGround
+  show FormalRV.QParam.isGround
     (elabAt genv aenv (f + 15 + 1) env (Circ.call "gidneyMeasReverse" [nE, cbE] m)) = true
-  rw [FormalRV.Lang.elab_call_idM genv aenv (f + 15) env hfind [nE, cbE] hm, hparams, hbody,
+  rw [FormalRV.QParam.elab_call_idM genv aenv (f + 15) env hfind [nE, cbE] hm, hparams, hbody,
     show f + 15 = f+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1 from rfl]
-  simp only [Circ.substE, List.map_cons, List.map_nil, FormalRV.Lang.elab_seq,
-    FormalRV.Lang.elab_forRange]
-  simp only [FormalRV.Lang.isGround, Bool.and_eq_true]
+  simp only [Circ.substE, List.map_cons, List.map_nil, FormalRV.QParam.elab_seq,
+    FormalRV.QParam.elab_forRange]
+  simp only [FormalRV.QParam.isGround, Bool.and_eq_true]
   refine ⟨gidneyMeasLastRev_elab_isGround aenv env (f + 4) _ _ rfl, ?_,
           gidneyMeasFirstRev_elab_isGround aenv env (f + 2) _ _ rfl⟩
-  refine FormalRV.Lang.isGround_unrollAsc (fun k => ?_) _
+  refine FormalRV.QParam.isGround_unrollAsc (fun k => ?_) _
   exact gidneyMeasInteriorRev_elab_isGround aenv _ f _ _ rfl
 
 /-- **★★★★★ THE WHOLE MEASURED ADDER ELABORATES GROUND — ∀ `env`, ∀ fuel ≥ 19.**
@@ -484,18 +484,18 @@ theorem gidneyMeasReverse_elab_isGround (aenv : ArrEnv) (env : VarEnv) (f : Nat)
     components).  It reproduces `MeasAdder.lean`'s MEASURED floor of `19` at `n ≥ 3` exactly, from
     the definition rather than from a `#guard`. -/
 theorem measAdderProg_elab_isGround (aenv : ArrEnv) (env : VarEnv) (f : Nat) :
-    FormalRV.Lang.isGround (elabAt genv aenv (f + 19) env measAdder) = true := by
+    FormalRV.QParam.isGround (elabAt genv aenv (f + 19) env measAdder) = true := by
   obtain ⟨d, hfind, hparams, hbody⟩ := gidneyAddMeasured_defines
   rw [measAdder_is_the_call]
-  show FormalRV.Lang.isGround
+  show FormalRV.QParam.isGround
     (elabAt genv aenv (f + 18 + 1) env
       (Circ.call "gidneyAddMeasured"
         [GExpr.var "n", GExpr.mul (GExpr.lit 3) (GExpr.var "n")] MapExpr.idM)) = true
-  rw [FormalRV.Lang.elab_call_idM genv aenv (f + 18) env hfind
+  rw [FormalRV.QParam.elab_call_idM genv aenv (f + 18) env hfind
         [GExpr.var "n", GExpr.mul (GExpr.lit 3) (GExpr.var "n")] rfl, hparams, hbody,
     show f + 18 = f+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1 from rfl]
-  simp only [Circ.substE, List.map_cons, List.map_nil, FormalRV.Lang.elab_seq]
-  simp only [FormalRV.Lang.isGround, Bool.and_eq_true]
+  simp only [Circ.substE, List.map_cons, List.map_nil, FormalRV.QParam.elab_seq]
+  simp only [FormalRV.QParam.isGround, Bool.and_eq_true]
   exact ⟨gidneyForward_elab_isGround aenv env (f + 7) _ _ rfl,
          finalCxCascade_elab_isGround aenv env (f + 13) _ _ rfl,
          gidneyMeasReverse_elab_isGround aenv env f _ _ _ rfl⟩
@@ -516,7 +516,7 @@ theorem measAdderProg_elab_isGround (aenv : ArrEnv) (env : VarEnv) (f : Nat) :
     `measAdderSpec` has NO source-side field, so on this lane nothing at all constrains the trip
     counts — and on the object that does keep loops symbolic (`Circ.pevalAt genv [] [] rFuel
     measAdder`) `loopsRun` is FALSE at `n = 2`, because the interior loop is genuinely empty there
-    (`MeasAdder.lean` §7).  Repairing that is a change to `Exercise/Spec/Norm.lean`'s record, not
+    (`MeasAdder.lean` §7).  Repairing that is a change to `FormalRV/QParamSpec/Norm.lean`'s record, not
     to this file, and this docstring is the honest statement of the gap, not its concealment. -/
 theorem measAdder_loopsLive_holds (dim : Nat) (env : VarEnv) (_hw : measAdder_W dim env) :
     loopsRun [] env (elabProg env) = true :=
@@ -544,7 +544,7 @@ refuses EVERY `.ctrl` node (`Norm.lean:168`), so `ctrlFree (elabProg env) = fals
 (`GateLangLower.lean:105`) PRECEDES the general `.ctrl` arm and always succeeds, which is why
 `Norm.lean:625`'s `lower_ctrl_Rz` is a bare `rfl` with no side condition.  Grover records the same
 finding as a compiled theorem
-(`Exercise.Spec.Grover.ctrlFree_refuses_a_shape_the_lowering_always_accepts`, `Grover.lean:1003`).
+(`FormalRV.QParamSpec.Grover.ctrlFree_refuses_a_shape_the_lowering_always_accepts`, `Grover.lean:1003`).
 So the route here is Grover §11's: `lower_ctrl_Rz` at each `Circ.CZ` leaf, and the ordinary
 `lower_seq`/`lower_cif`/`lower_measure`/`lower_H`/`lower_X`/`lower_CX`/`lower_CCX`/`lower_skip`/
 `lower_unrollAsc` everywhere else.  `lower_ctrl_of_fresh` is ALSO unusable — the program measures,
@@ -557,9 +557,9 @@ theorem gidneyFirst_elab_lowers {dim : Nat} (aenv : ArrEnv) (eenv lenv : VarEnv)
   obtain ⟨d, hfind, _, hbody⟩ := gidneyFirst_defines
   show ((elabAt genv aenv (f + 3 + 1) eenv (Circ.call "gidneyFirst" args m)).toBaseCom
     aenv dim lenv off).isSome = true
-  rw [FormalRV.Lang.elab_call_idM genv aenv (f + 3) eenv hfind args hm, hbody,
+  rw [FormalRV.QParam.elab_call_idM genv aenv (f + 3) eenv hfind args hm, hbody,
     show f + 3 = f+1+1+1 from rfl]
-  simp only [Circ.substE, FormalRV.Lang.elab_seq, FormalRV.Lang.elab_CCX, FormalRV.Lang.elab_CX]
+  simp only [Circ.substE, FormalRV.QParam.elab_seq, FormalRV.QParam.elab_CCX, FormalRV.QParam.elab_CX]
   exact lower_seq aenv
     (lower_seq aenv (lower_CCX aenv _ _ _ lenv off) (lower_CX aenv _ _ lenv off))
     (lower_CX aenv _ _ lenv off)
@@ -571,9 +571,9 @@ theorem gidneyInterior_elab_lowers {dim : Nat} (aenv : ArrEnv) (eenv lenv : VarE
   obtain ⟨d, hfind, _, hbody⟩ := gidneyInterior_defines
   show ((elabAt genv aenv (f + 4 + 1) eenv (Circ.call "gidneyInterior" args m)).toBaseCom
     aenv dim lenv off).isSome = true
-  rw [FormalRV.Lang.elab_call_idM genv aenv (f + 4) eenv hfind args hm, hbody,
+  rw [FormalRV.QParam.elab_call_idM genv aenv (f + 4) eenv hfind args hm, hbody,
     show f + 4 = f+1+1+1+1 from rfl]
-  simp only [Circ.substE, FormalRV.Lang.elab_seq, FormalRV.Lang.elab_CCX, FormalRV.Lang.elab_CX]
+  simp only [Circ.substE, FormalRV.QParam.elab_seq, FormalRV.QParam.elab_CCX, FormalRV.QParam.elab_CX]
   exact lower_seq aenv (lower_seq aenv
       (lower_seq aenv (lower_CCX aenv _ _ _ lenv off) (lower_CX aenv _ _ lenv off))
       (lower_CX aenv _ _ lenv off))
@@ -592,10 +592,10 @@ theorem gidneyLast_elab_lower_ops {dim : Nat} (aenv : ArrEnv) (eenv lenv : VarEn
   show ∃ C : BaseCom dim,
     (elabAt genv aenv (f + 3 + 1) eenv (Circ.call "gidneyLast" args m)).toBaseCom aenv dim lenv off
       = some C ∧ 0 < comOps C
-  rw [FormalRV.Lang.elab_call_idM genv aenv (f + 3) eenv hfind args hm, hbody,
+  rw [FormalRV.QParam.elab_call_idM genv aenv (f + 3) eenv hfind args hm, hbody,
     show f + 3 = f+1+1+1 from rfl]
-  simp only [Circ.substE, FormalRV.Lang.elab_seq, FormalRV.Lang.elab_CCX, FormalRV.Lang.elab_ite,
-    FormalRV.Lang.elab_CX, FormalRV.Lang.elab_skip]
+  simp only [Circ.substE, FormalRV.QParam.elab_seq, FormalRV.QParam.elab_CCX, FormalRV.QParam.elab_ite,
+    FormalRV.QParam.elab_CX, FormalRV.QParam.elab_skip]
   refine lower_seq_ops_left (lower_CCX_ops aenv _ _ _ lenv off) ?_
   exact ite_lower (lower_CX aenv _ _ lenv off) (lower_skip aenv lenv off)
 
@@ -614,11 +614,11 @@ theorem finalCxCascade_elab_lowers {dim : Nat} (aenv : ArrEnv) (eenv lenv : VarE
   obtain ⟨d, hfind, hparams, hbody⟩ := finalCxCascade_defines
   show ((elabAt genv aenv (f + 2 + 1) eenv (Circ.call "finalCxCascade" [nE] m)).toBaseCom
     aenv dim lenv off).isSome = true
-  rw [FormalRV.Lang.elab_call_idM genv aenv (f + 2) eenv hfind [nE] hm, hparams, hbody,
+  rw [FormalRV.QParam.elab_call_idM genv aenv (f + 2) eenv hfind [nE] hm, hparams, hbody,
     show f + 2 = f+1+1 from rfl]
-  simp only [Circ.substE, List.map_cons, List.map_nil, FormalRV.Lang.elab_forRange]
+  simp only [Circ.substE, List.map_cons, List.map_nil, FormalRV.QParam.elab_forRange]
   refine lower_unrollAsc aenv (fun k => ?_) _
-  simp only [FormalRV.Lang.elab_CX]
+  simp only [FormalRV.QParam.elab_CX]
   exact lower_CX aenv _ _ lenv off
 
 /-- **★ THE X-BASIS MEASURED AND-UNCOMPUTE RELEASE LOWERS**, ∀ `r`, `t`, `c`, `s`, ∀ offset,
@@ -649,8 +649,8 @@ theorem release_elab_lowers {dim : Nat} (aenv : ArrEnv) (eenv lenv : VarEnv) (f 
           ((Circ.X t ⨾ (Circ.ctrl r (Circ.Rz t (.lit 0)) ⨾ Circ.X t))
             ⨾ Circ.X c)))).toBaseCom aenv dim lenv off).isSome = true := by
   rw [show f + 8 = f+1+1+1+1+1+1+1+1 from rfl]
-  simp only [FormalRV.Lang.elab_seq, FormalRV.Lang.elab_H, FormalRV.Lang.elab_measure,
-    FormalRV.Lang.elab_cif, FormalRV.Lang.elab_X, FormalRV.Lang.elab_ctrl, FormalRV.Lang.elab_Rz]
+  simp only [FormalRV.QParam.elab_seq, FormalRV.QParam.elab_H, FormalRV.QParam.elab_measure,
+    FormalRV.QParam.elab_cif, FormalRV.QParam.elab_X, FormalRV.QParam.elab_ctrl, FormalRV.QParam.elab_Rz]
   exact lower_seq aenv (lower_H aenv _ lenv off)
     (lower_seq aenv (lower_measure aenv _ _ lenv off)
       (lower_cif aenv
@@ -666,11 +666,11 @@ theorem gidneyMeasLastRev_elab_lowers {dim : Nat} (aenv : ArrEnv) (eenv lenv : V
   obtain ⟨d, hfind, _, hbody⟩ := gidneyMeasLastRev_defines
   show ((elabAt genv aenv (f + 9 + 1) eenv (Circ.call "gidneyMeasLastRev" args m)).toBaseCom
     aenv dim lenv off).isSome = true
-  rw [FormalRV.Lang.elab_call_idM genv aenv (f + 9) eenv hfind args hm, hbody,
+  rw [FormalRV.QParam.elab_call_idM genv aenv (f + 9) eenv hfind args hm, hbody,
     show f + 9 = f+1+1+1+1+1+1+1+1+1 from rfl]
-  simp only [Circ.substE, FormalRV.Lang.elab_seq]
+  simp only [Circ.substE, FormalRV.QParam.elab_seq]
   refine lower_seq aenv ?_ (release_elab_lowers aenv eenv lenv f _ _ _ _ off)
-  simp only [FormalRV.Lang.elab_ite, FormalRV.Lang.elab_CX, FormalRV.Lang.elab_skip]
+  simp only [FormalRV.QParam.elab_ite, FormalRV.QParam.elab_CX, FormalRV.QParam.elab_skip]
   exact ite_lower (lower_CX aenv _ _ lenv off) (lower_skip aenv lenv off)
 
 theorem gidneyMeasInteriorRev_elab_lowers {dim : Nat} (aenv : ArrEnv) (eenv lenv : VarEnv)
@@ -680,9 +680,9 @@ theorem gidneyMeasInteriorRev_elab_lowers {dim : Nat} (aenv : ArrEnv) (eenv lenv
   obtain ⟨d, hfind, _, hbody⟩ := gidneyMeasInteriorRev_defines
   show ((elabAt genv aenv (f + 11 + 1) eenv (Circ.call "gidneyMeasInteriorRev" args m)).toBaseCom
     aenv dim lenv off).isSome = true
-  rw [FormalRV.Lang.elab_call_idM genv aenv (f + 11) eenv hfind args hm, hbody,
+  rw [FormalRV.QParam.elab_call_idM genv aenv (f + 11) eenv hfind args hm, hbody,
     show f + 11 = f+1+1+1+1+1+1+1+1+1+1+1 from rfl]
-  simp only [Circ.substE, FormalRV.Lang.elab_seq, FormalRV.Lang.elab_CX]
+  simp only [Circ.substE, FormalRV.QParam.elab_seq, FormalRV.QParam.elab_CX]
   exact lower_seq aenv (lower_CX aenv _ _ lenv off)
     (lower_seq aenv (lower_CX aenv _ _ lenv off)
       (lower_seq aenv (lower_CX aenv _ _ lenv off)
@@ -695,9 +695,9 @@ theorem gidneyMeasFirstRev_elab_lowers {dim : Nat} (aenv : ArrEnv) (eenv lenv : 
   obtain ⟨d, hfind, _, hbody⟩ := gidneyMeasFirstRev_defines
   show ((elabAt genv aenv (f + 10 + 1) eenv (Circ.call "gidneyMeasFirstRev" args m)).toBaseCom
     aenv dim lenv off).isSome = true
-  rw [FormalRV.Lang.elab_call_idM genv aenv (f + 10) eenv hfind args hm, hbody,
+  rw [FormalRV.QParam.elab_call_idM genv aenv (f + 10) eenv hfind args hm, hbody,
     show f + 10 = f+1+1+1+1+1+1+1+1+1+1 from rfl]
-  simp only [Circ.substE, FormalRV.Lang.elab_seq, FormalRV.Lang.elab_CX]
+  simp only [Circ.substE, FormalRV.QParam.elab_seq, FormalRV.QParam.elab_CX]
   exact lower_seq aenv (lower_CX aenv _ _ lenv off)
     (lower_seq aenv (lower_CX aenv _ _ lenv off)
       (release_elab_lowers aenv eenv lenv f _ _ _ _ off))
@@ -709,11 +709,11 @@ theorem gidneyForwardProp_elab_lowers {dim : Nat} (aenv : ArrEnv) (eenv lenv : V
   obtain ⟨d, hfind, hparams, hbody⟩ := gidneyForwardProp_defines
   show ((elabAt genv aenv (f + 7 + 1) eenv (Circ.call "gidneyForwardProp" [mE] m)).toBaseCom
     aenv dim lenv off).isSome = true
-  rw [FormalRV.Lang.elab_call_idM genv aenv (f + 7) eenv hfind [mE] hm, hparams, hbody,
+  rw [FormalRV.QParam.elab_call_idM genv aenv (f + 7) eenv hfind [mE] hm, hparams, hbody,
     show f + 7 = f+1+1+1+1+1+1+1 from rfl]
-  simp only [Circ.substE, List.map_cons, List.map_nil, FormalRV.Lang.elab_forRange]
+  simp only [Circ.substE, List.map_cons, List.map_nil, FormalRV.QParam.elab_forRange]
   refine lower_unrollAsc aenv (fun k => ?_) _
-  simp only [FormalRV.Lang.elab_ite]
+  simp only [FormalRV.QParam.elab_ite]
   refine ite_lower ?_ ?_
   · refine gidneyInterior_elab_lowers aenv _ lenv f _ _ ?_ off
     rfl
@@ -730,9 +730,9 @@ theorem gidneyForward_elab_lower_ops {dim : Nat} (aenv : ArrEnv) (eenv lenv : Va
   show ∃ C : BaseCom dim,
     (elabAt genv aenv (f + 9 + 1) eenv (Circ.call "gidneyForward" [nE] m)).toBaseCom
         aenv dim lenv off = some C ∧ 0 < comOps C
-  rw [FormalRV.Lang.elab_call_idM genv aenv (f + 9) eenv hfind [nE] hm, hparams, hbody,
+  rw [FormalRV.QParam.elab_call_idM genv aenv (f + 9) eenv hfind [nE] hm, hparams, hbody,
     show f + 9 = f+1+1+1+1+1+1+1+1+1 from rfl]
-  simp only [Circ.substE, List.map_cons, List.map_nil, FormalRV.Lang.elab_seq]
+  simp only [Circ.substE, List.map_cons, List.map_nil, FormalRV.QParam.elab_seq]
   refine lower_seq_ops_right ?_ ?_
   · refine gidneyForwardProp_elab_lowers aenv eenv lenv f _ _ ?_ off
     rfl
@@ -746,10 +746,10 @@ theorem gidneyMeasReverse_elab_lowers {dim : Nat} (aenv : ArrEnv) (eenv lenv : V
   obtain ⟨d, hfind, hparams, hbody⟩ := gidneyMeasReverse_defines
   show ((elabAt genv aenv (f + 15 + 1) eenv (Circ.call "gidneyMeasReverse" [nE, cbE] m)).toBaseCom
     aenv dim lenv off).isSome = true
-  rw [FormalRV.Lang.elab_call_idM genv aenv (f + 15) eenv hfind [nE, cbE] hm, hparams, hbody,
+  rw [FormalRV.QParam.elab_call_idM genv aenv (f + 15) eenv hfind [nE, cbE] hm, hparams, hbody,
     show f + 15 = f+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1 from rfl]
-  simp only [Circ.substE, List.map_cons, List.map_nil, FormalRV.Lang.elab_seq,
-    FormalRV.Lang.elab_forRange]
+  simp only [Circ.substE, List.map_cons, List.map_nil, FormalRV.QParam.elab_seq,
+    FormalRV.QParam.elab_forRange]
   refine lower_seq aenv ?_ (lower_seq aenv ?_ ?_)
   · refine gidneyMeasLastRev_elab_lowers aenv eenv lenv (f + 4) _ _ ?_ off
     rfl
@@ -780,10 +780,10 @@ theorem measAdderProg_elab_lower_ops {dim : Nat} (aenv : ArrEnv) (eenv lenv : Va
       (Circ.call "gidneyAddMeasured"
         [GExpr.var "n", GExpr.mul (GExpr.lit 3) (GExpr.var "n")] MapExpr.idM)).toBaseCom
         aenv dim lenv off = some C ∧ 0 < comOps C
-  rw [FormalRV.Lang.elab_call_idM genv aenv (f + 18) eenv hfind
+  rw [FormalRV.QParam.elab_call_idM genv aenv (f + 18) eenv hfind
         [GExpr.var "n", GExpr.mul (GExpr.lit 3) (GExpr.var "n")] rfl, hparams, hbody,
     show f + 18 = f+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1 from rfl]
-  simp only [Circ.substE, List.map_cons, List.map_nil, FormalRV.Lang.elab_seq]
+  simp only [Circ.substE, List.map_cons, List.map_nil, FormalRV.QParam.elab_seq]
   -- the forward pass carries the named `CCX` leaf; the other two only have to lower
   refine lower_seq_ops_left ?_ (lower_seq aenv ?_ ?_)
   · refine gidneyForward_elab_lower_ops aenv eenv lenv (f + 7) _ _ ?_ off
@@ -807,7 +807,7 @@ theorem measAdder_lowers_holds (dim : Nat) (env : VarEnv) (_hw : measAdder_W dim
     about the object `measAdder_S`, `measAdder_A`, `measAdder_R_depth`, `measAdder_R_space` and
     `measAdder_R_same_object` are all about, and not about some other fuel. -/
 theorem measAdderProg_elab_isGround_at_shipped_fuel (env : VarEnv) :
-    FormalRV.Lang.isGround (elabProg env) = true :=
+    FormalRV.QParam.isGround (elabProg env) = true :=
   measAdderProg_elab_isGround [] env 5
 
 /-- ⚠ NEGATIVE CONTROL, AND IT IS ATTRIBUTABLE: `19` is the floor, not slack.  At `n = 3` — the
@@ -826,7 +826,7 @@ theorem measAdderProg_elab_isGround_at_shipped_fuel (env : VarEnv) :
     theorem, not as prose.  ★ `[("n", 3)]` is also `MeasAdder.lean` §7's canonical `E 3`, so the
     control and the guards are now at the same point. -/
 theorem measAdder_elab_is_not_ground_at_18 :
-    FormalRV.Lang.isGround (elabAt genv [] 18 [("n", 3)] measAdder) = false := rfl
+    FormalRV.QParam.isGround (elabAt genv [] 18 [("n", 3)] measAdder) = false := rfl
 
 /-- ★ **THE OLD WITNESS, KEPT AND MEASURED: A `"cb"` BINDING CHANGES THE TERM BY NOTHING.**  The
     environment the negative control above used until 2026-08-19 produces the SAME `Circ`, so the
@@ -921,24 +921,24 @@ theorem measAdder_loopsLive_at_the_inhabited_point :
 #print axioms measAdder_lowers_at_the_inhabited_point
 #print axioms measAdder_loopsLive_at_the_inhabited_point
 
-#verify_clean Exercise.Spec.MeasAdder.measAdderProg_elab_isGround
-#verify_clean Exercise.Spec.MeasAdder.measAdderProg_elab_isGround_at_shipped_fuel
-#verify_clean Exercise.Spec.MeasAdder.measAdderProg_elab_lower_ops
-#verify_clean Exercise.Spec.MeasAdder.measAdder_loopsLive_holds
-#verify_clean Exercise.Spec.MeasAdder.measAdder_lowers_holds
-#verify_clean Exercise.Spec.MeasAdder.hLowers_discharged
-#verify_clean Exercise.Spec.MeasAdder.hLoopsLive_discharged
-#verify_clean Exercise.Spec.MeasAdder.measAdder_elab_is_not_ground_at_18
-#verify_clean Exercise.Spec.MeasAdder.measAdder_elab_at_18_is_blind_to_a_cb_binding
-#verify_clean Exercise.Spec.MeasAdder.ctrlFree_admits_the_release_fixup
-#verify_clean Exercise.Spec.MeasAdder.release_elab_lowers
-#verify_clean Exercise.Spec.MeasAdder.gidneyForward_elab_lower_ops
-#verify_clean Exercise.Spec.MeasAdder.gidneyMeasReverse_elab_lowers
-#verify_clean Exercise.Spec.MeasAdder.measAdder_is_the_call
-#verify_clean Exercise.Spec.MeasAdder.measAdder_call_base_is_cbOf
-#verify_clean Exercise.Spec.MeasAdder.gidneyMeasReverse_defines
-#verify_clean Exercise.Spec.MeasAdder.measAdder_lowers_at_the_inhabited_point
-#verify_clean Exercise.Spec.MeasAdder.measAdder_loopsLive_at_the_inhabited_point
+#verify_clean FormalRV.QParamSpec.MeasAdder.measAdderProg_elab_isGround
+#verify_clean FormalRV.QParamSpec.MeasAdder.measAdderProg_elab_isGround_at_shipped_fuel
+#verify_clean FormalRV.QParamSpec.MeasAdder.measAdderProg_elab_lower_ops
+#verify_clean FormalRV.QParamSpec.MeasAdder.measAdder_loopsLive_holds
+#verify_clean FormalRV.QParamSpec.MeasAdder.measAdder_lowers_holds
+#verify_clean FormalRV.QParamSpec.MeasAdder.hLowers_discharged
+#verify_clean FormalRV.QParamSpec.MeasAdder.hLoopsLive_discharged
+#verify_clean FormalRV.QParamSpec.MeasAdder.measAdder_elab_is_not_ground_at_18
+#verify_clean FormalRV.QParamSpec.MeasAdder.measAdder_elab_at_18_is_blind_to_a_cb_binding
+#verify_clean FormalRV.QParamSpec.MeasAdder.ctrlFree_admits_the_release_fixup
+#verify_clean FormalRV.QParamSpec.MeasAdder.release_elab_lowers
+#verify_clean FormalRV.QParamSpec.MeasAdder.gidneyForward_elab_lower_ops
+#verify_clean FormalRV.QParamSpec.MeasAdder.gidneyMeasReverse_elab_lowers
+#verify_clean FormalRV.QParamSpec.MeasAdder.measAdder_is_the_call
+#verify_clean FormalRV.QParamSpec.MeasAdder.measAdder_call_base_is_cbOf
+#verify_clean FormalRV.QParamSpec.MeasAdder.gidneyMeasReverse_defines
+#verify_clean FormalRV.QParamSpec.MeasAdder.measAdder_lowers_at_the_inhabited_point
+#verify_clean FormalRV.QParamSpec.MeasAdder.measAdder_loopsLive_at_the_inhabited_point
 
 /-- **★★★★★★ THE RECORD ACCEPTS BOTH, IN ITS OWN SLOTS.**  `measAdderSpec`'s NINE hypotheses, with
     `hLowers` and `hLoopsLive` SUPPLIED and the other seven still open.  (⚠ It was TEN until
@@ -957,7 +957,7 @@ noncomputable def measAdderSpec_structuralSlotsFilled
   measAdderSpec measAdder_lowers_holds measAdder_loopsLive_holds h3 h4 h5 h6 h6b h6c h7
 
 #print axioms measAdderSpec_structuralSlotsFilled
-#verify_clean Exercise.Spec.MeasAdder.measAdderSpec_structuralSlotsFilled
+#verify_clean FormalRV.QParamSpec.MeasAdder.measAdderSpec_structuralSlotsFilled
 
 /-! ## §S6. THE MEASUREMENTS THIS FILE'S PROSE RESTS ON — 2026-08-19, ON THE DELIVERED FILE
 
@@ -979,7 +979,7 @@ fuel budgets and the `19` floor — are ALSO compiled facts (`measAdderProg_elab
   control is at the only plateau that can carry it, and `17` is `false` at `n = 3` too.
 * **EVERY PER-GADGET BUDGET (`+3`/`+4`/`+5`/`+8`/`+10`/`+11`/`+12`/`+16`/`+19`) IS UNCHANGED** —
   DERIVED from the fact that §S1–§S4 compile with the same numerals they carried before the change,
-  which is what `FormalRV.Lang.depth_substE` predicts (Circ depth is blind to the `GExpr` an
+  which is what `FormalRV.QParam.depth_substE` predicts (Circ depth is blind to the `GExpr` an
   argument carries).  Labelled DERIVED because no probe isolates a single gadget's floor.
 
 ═══ MOVED ═══
@@ -1016,6 +1016,6 @@ theorem measAdder_elab_is_its_callee_at_base_3n :
           (Circ.call "gidneyAddMeasured" [GExpr.lit 3, GExpr.lit 9] MapExpr.idM) := rfl
 
 #print axioms measAdder_elab_is_its_callee_at_base_3n
-#verify_clean Exercise.Spec.MeasAdder.measAdder_elab_is_its_callee_at_base_3n
+#verify_clean FormalRV.QParamSpec.MeasAdder.measAdder_elab_is_its_callee_at_base_3n
 
-end Exercise.Spec.MeasAdder
+end FormalRV.QParamSpec.MeasAdder

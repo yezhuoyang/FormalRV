@@ -56,7 +56,7 @@ def refuses (src : String) : Bool :=
   | .ok _ => false
   | .error _ => true
 
-private def cy (n : Nat) : Time := ⟨.lit n, .cycles⟩
+private def cy (n : Nat) : Time := ⟨.lit n, .us⟩
 private def op (k : SysOpKind) (qs : List IdxExpr) (n : Nat) : SysProg :=
   .op { kind := k, qubits := qs.map Site.patchAt, startAt := cy n }
 
@@ -178,38 +178,38 @@ Without these, a `parseProg` that answered `.ok .skip` to everything would satis
 above except the tree comparisons, and a `parseProg` returning its input unexamined would satisfy
 those too. -/
 
-#guard refuses "@0 cycles  frobnicate  [q[0]]"            -- unknown opcode
-#guard refuses "0 cycles  measure  basis=0  [q[0]]"       -- no `@`
+#guard refuses "@0 µs  frobnicate  [q[0]]"            -- unknown opcode
+#guard refuses "0 µs  measure  basis=0  [q[0]]"       -- no `@`
 #guard refuses "@0  measure  basis=0  [q[0]]"        -- ⚠ a bare number is NOT a time
-#guard refuses "@0 cycles  measure  basis=0"              -- names no sites
-#guard refuses "@0 cycles  measure  [q[0]]"               -- `basis=` missing
-#guard refuses "@0 cycles  measure  basis=0  [r[0]]"      -- sites are `q[…]`
-#guard refuses "@0 cycles  measure  basis=0  [q[0]]  -> [s[0]]"      -- band needs `base:len`
-#guard refuses "@0 cycles  measure  basis=0  [q[0]]  ~> [s[0:1]]"    -- unknown clause
-#guard refuses "@0 cycles  measure  basis=0  [q[(0]]"     -- unbalanced parenthesis
-#guard refuses "@0 cycles  measure  basis=0  [q[0]]  -> [s[0:1]]  -> [s[2:1]]"  -- clause repeated
+#guard refuses "@0 µs  measure  basis=0"              -- names no sites
+#guard refuses "@0 µs  measure  [q[0]]"               -- `basis=` missing
+#guard refuses "@0 µs  measure  basis=0  [r[0]]"      -- sites are `q[…]`
+#guard refuses "@0 µs  measure  basis=0  [q[0]]  -> [s[0]]"      -- band needs `base:len`
+#guard refuses "@0 µs  measure  basis=0  [q[0]]  ~> [s[0:1]]"    -- unknown clause
+#guard refuses "@0 µs  measure  basis=0  [q[(0]]"     -- unbalanced parenthesis
+#guard refuses "@0 µs  measure  basis=0  [q[0]]  -> [s[0:1]]  -> [s[2:1]]"  -- clause repeated
 #guard refuses "skip\n  skip"                        -- ⚠ indentation is structure, not decoration
-#guard refuses "for 0 ≤ i < 4 every 27 cycles:"           -- empty loop body
+#guard refuses "for 0 ≤ i < 4 every 27 µs:"           -- empty loop body
 #guard refuses "for 0 ≤ i < 4 27cy:\n  skip"         -- no `every` period
 #guard refuses "for 0 ≤ i < 4 every 27cy\n  skip"    -- no trailing colon
 
 /-! ⚠ AND IT ACCEPTS THE MINIMAL WELL-FORMED CASES — a reader that refused everything would pass
 every line above. -/
 #guard !refuses "skip"
-#guard !refuses "@0 cycles  measure  basis=0  [q[0]]"
-#guard !refuses "for 0 ≤ i < 4 every 27 cycles:\n  skip"
+#guard !refuses "@0 µs  measure  basis=0  [q[0]]"
+#guard !refuses "for 0 ≤ i < 4 every 27 µs:\n  skip"
 #guard !refuses ""
 
 /-! ★ THE `<=` SPELLING IS ACCEPTED TOO, because this reader normalises `≤` to `<=` before
 splitting — exactly as the `.prog` reader does.  ⚠ That reader records what happens without the
 normalisation: splitting on `"<"` made the Unicode form yield THREE parts and refused every corpus
 file. -/
-#guard !refuses "for 0 <= i < 4 every 27 cycles:\n  skip"
+#guard !refuses "for 0 <= i < 4 every 27 µs:\n  skip"
 
 /-! ⚠⚠ AND THE RETIRED `..<` SPELLING IS REFUSED.  `QParamSpec/Parser.lean`'s grammar table dropped
 it at the `.prog` layer — "`..<` is gone; BOTH bounds are always written" — so a listing written in
 the abandoned form fails here rather than being accepted by a SECOND grammar for one concept. -/
-#guard refuses "for i in 0 ..< 4 every 27 cycles:\n  skip"
+#guard refuses "for i in 0 ..< 4 every 27 µs:\n  skip"
 
 /-! ## §6. ⚠ THE FUEL, EXERCISED.
 

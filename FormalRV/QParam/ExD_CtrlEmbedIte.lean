@@ -1,6 +1,6 @@
 /-
-  FormalRV.Lang.ExD_CtrlEmbedIte — **EXERCISE D: `ctrl`, `embed`, `ite`.**
-  Specs: `FormalRV/Lang/SPECS.md` §D1 (`ctrl`) and §D2 (`embed` and `ite`).
+  FormalRV.QParam.ExD_CtrlEmbedIte — **EXERCISE D: `ctrl`, `embed`, `ite`.**
+  Specs: `FormalRV/QParam/SPECS.md` §D1 (`ctrl`) and §D2 (`embed` and `ite`).
 
   ONE PATH ONLY.  Everything below travels
 
@@ -9,7 +9,7 @@
            --[extract = comUnitary, Lang/Unitary.lean]--> BaseUCom dim
            --[uc_eval / c_eval]--> matrices
 
-  and the one-call entry point `FormalRV.Lang.circUnitary?` is used, not re-derived.  No legacy
+  and the one-call entry point `FormalRV.QParam.circUnitary?` is used, not re-derived.  No legacy
   rail (`denote`, `applyNat` on `Circ`, `dSem`, `runAt`, `toGate`, `toGate!`, `toBaseCom!`,
   `denoteU`, `flatC`, `nd_eval`) appears in any proof or any statement.
 
@@ -89,7 +89,7 @@
 
   No `sorry`, no `admit`, no `decide` / `native_decide`, no new axiom.
 -/
-import FormalRV.Lang.Unitary
+import FormalRV.QParam.Unitary
 import FormalRV.Arithmetic.Correctness
 import FormalRV.Shor.Program.Layering
 import FormalRV.Verifier.ProofGate
@@ -99,10 +99,10 @@ import FormalRV.Verifier.ProofGate
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-namespace FormalRV.Lang.ExD
+namespace FormalRV.QParam.ExD
 
 open FormalRV.Shor.Program.GateLang
-open FormalRV.Lang
+open FormalRV.QParam
 open FormalRV.Framework
 open FormalRV.BQAlgo
 open FormalRV.Framework.BaseCom (c_eval)
@@ -1513,63 +1513,63 @@ separate from every theorem above (GATE 0). -/
 
 /-! ## §7. KERNEL GATE -/
 
-#verify_clean FormalRV.Lang.ExD.ctrl_W_loop_binder_is_the_outer_one
-#verify_clean FormalRV.Lang.ExD.ctrl_W_loop_binder_inside_is_the_trip
-#verify_clean FormalRV.Lang.ExD.ctrl_W_unbound_control_is_wire_zero
-#verify_clean FormalRV.Lang.ExD.embed_S_compose_is_not_syntactic
-#verify_clean FormalRV.Lang.ExD.embed_elab_keeps_both_nodes
-#verify_clean FormalRV.Lang.ExD.ite_S_elab
-#verify_clean FormalRV.Lang.ExD.ite_S_predicate_is_erased
-#verify_clean FormalRV.Lang.ExD.ite_W_unbound_predicate_takes_the_then_branch
-#verify_clean FormalRV.Lang.ExD.gateShift_gateShift
-#verify_clean FormalRV.Lang.ExD.gateShift_zero
-#verify_clean FormalRV.Lang.ExD.gateShift_ctrlBy
-#verify_clean FormalRV.Lang.ExD.applyNat_not_write
-#verify_clean FormalRV.Lang.ExD.ctrlBy_applyNat
-#verify_clean FormalRV.Lang.ExD.ctrl_W
-#verify_clean FormalRV.Lang.ExD.applyNat_gateShift
-#verify_clean FormalRV.Lang.ExD.applyNat_gateShift_below
-#verify_clean FormalRV.Lang.ExD.cnot_self_annihilates
-#verify_clean FormalRV.Lang.ExD.cnot_self_doubles
-#verify_clean FormalRV.Lang.ExD.x_out_of_range_is_zero
-#verify_clean FormalRV.Lang.ExD.f_to_vec_ne_of_code_ne
-#verify_clean FormalRV.Lang.ExD.f_to_vec_flip_ne
-#verify_clean FormalRV.Lang.ExD.toBaseCom_ctrl_general
-#verify_clean FormalRV.Lang.ExD.toBaseCom_acts_as_gate
-#verify_clean FormalRV.Lang.ExD.circUnitary?_acts_as_gate
-#verify_clean FormalRV.Lang.ExD.ctrl_S
-#verify_clean FormalRV.Lang.ExD.ctrl_S_matrix
-#verify_clean FormalRV.Lang.ExD.ctrl_S_inhabited
-#verify_clean FormalRV.Lang.ExD.ctrl_S_density
-#verify_clean FormalRV.Lang.ExD.ctrl_A
-#verify_clean FormalRV.Lang.ExD.embed_lower
-#verify_clean FormalRV.Lang.ExD.embed_S
-#verify_clean FormalRV.Lang.ExD.embed_S_inhabited
-#verify_clean FormalRV.Lang.ExD.embed_S_compose
-#verify_clean FormalRV.Lang.ExD.embed_S_compose_unitary
-#verify_clean FormalRV.Lang.ExD.embed_A
-#verify_clean FormalRV.Lang.ExD.embed_S_classical_index
-#verify_clean FormalRV.Lang.ExD.embed_S_measure_cif_agree
-#verify_clean FormalRV.Lang.ExD.ite_S_lowering
-#verify_clean FormalRV.Lang.ExD.ite_S
-#verify_clean FormalRV.Lang.ExD.ite_A
-#verify_clean FormalRV.Lang.ExD.ctrl_R_count
-#verify_clean FormalRV.Lang.ExD.ctrl_R_count_strict_at_CX
-#verify_clean FormalRV.Lang.ExD.ctrl_R_count_at_three_controls
-#verify_clean FormalRV.Lang.ExD.embed_R_count
-#verify_clean FormalRV.Lang.ExD.ite_R_count
-#verify_clean FormalRV.Lang.ExD.ctrl_R_depth_arm
-#verify_clean FormalRV.Lang.ExD.ctrl_R_depth_shares_the_control
-#verify_clean FormalRV.Lang.ExD.ctrl_R_depth
-#verify_clean FormalRV.Lang.ExD.ctrl_R_depth_inhabited
-#verify_clean FormalRV.Lang.ExD.embed_R_depth
-#verify_clean FormalRV.Lang.ExD.ite_R_depth
-#verify_clean FormalRV.Lang.ExD.embed_R_space
-#verify_clean FormalRV.Lang.ExD.ctrl_N_moves
-#verify_clean FormalRV.Lang.ExD.ctrl_N_false_at_control_in_support
-#verify_clean FormalRV.Lang.ExD.embed_N_moves
-#verify_clean FormalRV.Lang.ExD.embed_N_false_at_band_overruns_dim
-#verify_clean FormalRV.Lang.ExD.embed_N_false_at_unshifted_classical
-#verify_clean FormalRV.Lang.ExD.ite_N
+#verify_clean FormalRV.QParam.ExD.ctrl_W_loop_binder_is_the_outer_one
+#verify_clean FormalRV.QParam.ExD.ctrl_W_loop_binder_inside_is_the_trip
+#verify_clean FormalRV.QParam.ExD.ctrl_W_unbound_control_is_wire_zero
+#verify_clean FormalRV.QParam.ExD.embed_S_compose_is_not_syntactic
+#verify_clean FormalRV.QParam.ExD.embed_elab_keeps_both_nodes
+#verify_clean FormalRV.QParam.ExD.ite_S_elab
+#verify_clean FormalRV.QParam.ExD.ite_S_predicate_is_erased
+#verify_clean FormalRV.QParam.ExD.ite_W_unbound_predicate_takes_the_then_branch
+#verify_clean FormalRV.QParam.ExD.gateShift_gateShift
+#verify_clean FormalRV.QParam.ExD.gateShift_zero
+#verify_clean FormalRV.QParam.ExD.gateShift_ctrlBy
+#verify_clean FormalRV.QParam.ExD.applyNat_not_write
+#verify_clean FormalRV.QParam.ExD.ctrlBy_applyNat
+#verify_clean FormalRV.QParam.ExD.ctrl_W
+#verify_clean FormalRV.QParam.ExD.applyNat_gateShift
+#verify_clean FormalRV.QParam.ExD.applyNat_gateShift_below
+#verify_clean FormalRV.QParam.ExD.cnot_self_annihilates
+#verify_clean FormalRV.QParam.ExD.cnot_self_doubles
+#verify_clean FormalRV.QParam.ExD.x_out_of_range_is_zero
+#verify_clean FormalRV.QParam.ExD.f_to_vec_ne_of_code_ne
+#verify_clean FormalRV.QParam.ExD.f_to_vec_flip_ne
+#verify_clean FormalRV.QParam.ExD.toBaseCom_ctrl_general
+#verify_clean FormalRV.QParam.ExD.toBaseCom_acts_as_gate
+#verify_clean FormalRV.QParam.ExD.circUnitary?_acts_as_gate
+#verify_clean FormalRV.QParam.ExD.ctrl_S
+#verify_clean FormalRV.QParam.ExD.ctrl_S_matrix
+#verify_clean FormalRV.QParam.ExD.ctrl_S_inhabited
+#verify_clean FormalRV.QParam.ExD.ctrl_S_density
+#verify_clean FormalRV.QParam.ExD.ctrl_A
+#verify_clean FormalRV.QParam.ExD.embed_lower
+#verify_clean FormalRV.QParam.ExD.embed_S
+#verify_clean FormalRV.QParam.ExD.embed_S_inhabited
+#verify_clean FormalRV.QParam.ExD.embed_S_compose
+#verify_clean FormalRV.QParam.ExD.embed_S_compose_unitary
+#verify_clean FormalRV.QParam.ExD.embed_A
+#verify_clean FormalRV.QParam.ExD.embed_S_classical_index
+#verify_clean FormalRV.QParam.ExD.embed_S_measure_cif_agree
+#verify_clean FormalRV.QParam.ExD.ite_S_lowering
+#verify_clean FormalRV.QParam.ExD.ite_S
+#verify_clean FormalRV.QParam.ExD.ite_A
+#verify_clean FormalRV.QParam.ExD.ctrl_R_count
+#verify_clean FormalRV.QParam.ExD.ctrl_R_count_strict_at_CX
+#verify_clean FormalRV.QParam.ExD.ctrl_R_count_at_three_controls
+#verify_clean FormalRV.QParam.ExD.embed_R_count
+#verify_clean FormalRV.QParam.ExD.ite_R_count
+#verify_clean FormalRV.QParam.ExD.ctrl_R_depth_arm
+#verify_clean FormalRV.QParam.ExD.ctrl_R_depth_shares_the_control
+#verify_clean FormalRV.QParam.ExD.ctrl_R_depth
+#verify_clean FormalRV.QParam.ExD.ctrl_R_depth_inhabited
+#verify_clean FormalRV.QParam.ExD.embed_R_depth
+#verify_clean FormalRV.QParam.ExD.ite_R_depth
+#verify_clean FormalRV.QParam.ExD.embed_R_space
+#verify_clean FormalRV.QParam.ExD.ctrl_N_moves
+#verify_clean FormalRV.QParam.ExD.ctrl_N_false_at_control_in_support
+#verify_clean FormalRV.QParam.ExD.embed_N_moves
+#verify_clean FormalRV.QParam.ExD.embed_N_false_at_band_overruns_dim
+#verify_clean FormalRV.QParam.ExD.embed_N_false_at_unshifted_classical
+#verify_clean FormalRV.QParam.ExD.ite_N
 
-end FormalRV.Lang.ExD
+end FormalRV.QParam.ExD

@@ -31,7 +31,7 @@
 -/
 
 -- the language, the lowering, and the frozen programs
-import FormalRV.Shor.Program.GateLang
+import FormalRV.QParam.GateLang
 import FormalRV.Shor.Program.GateLangLower
 import FormalRV.Shor.Program.GidneyPrograms
 

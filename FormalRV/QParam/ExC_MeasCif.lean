@@ -1,5 +1,5 @@
 /-
-  FormalRV.Lang.ExC_MeasCif — **EXERCISE C (`measure`, `cif`): `SPECS.md` §C1, AT EVERY WIDTH.**
+  FormalRV.QParam.ExC_MeasCif — **EXERCISE C (`measure`, `cif`): `SPECS.md` §C1, AT EVERY WIDTH.**
 
   ## The spec being proved (SPECS.md §C1, quoted, not restated)
 
@@ -14,7 +14,7 @@
 
   ## What was already closed, and what this file adds
 
-  `FormalRV/Lang/Ex3_MeasUncompute.lean` proved `A` on the real `measure`+`cif` circuit
+  `FormalRV/QParam/Ex3_MeasUncompute.lean` proved `A` on the real `measure`+`cif` circuit
   (`mz_clean_nd`), and proved `S` for GE2021's gadget **at ONE data wire, and only after DEFERRING
   the measurement** (`paper_uncompute_factors`).  Its own honest-scope note reads: *"the Layer-2
   lift of §9 from one data wire to `n` is an induction over the fixup loop that is NOT performed
@@ -57,9 +57,9 @@
   Kernel-clean: no `sorry`, no `admit`, no `decide` / `native_decide`, no new axiom.  `#verify_clean`
   on every declaration in §9.
 -/
-import FormalRV.Lang.Ex3_MeasUncompute
+import FormalRV.QParam.Ex3_MeasUncompute
 import FormalRV.Core.DensitySem
-import FormalRV.Lang.Unitary
+import FormalRV.QParam.Unitary
 import FormalRV.Shor.Program.WiresFootprint
 import FormalRV.Verifier.ProofGate
 
@@ -68,12 +68,12 @@ import FormalRV.Verifier.ProofGate
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-namespace FormalRV.Lang.ExC
+namespace FormalRV.QParam.ExC
 
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
-open FormalRV.Lang
-open FormalRV.Lang.Ex3
+open FormalRV.QParam
+open FormalRV.QParam.Ex3
 open FormalRV.Framework.BaseCom (c_eval c_eval_useq c_eval_meas c_eval_embedU c_eval_skip)
 open Matrix
 
@@ -1114,61 +1114,61 @@ end NonVacuity
 
 ## §9. Verifier gate — every public declaration of this module -/
 
-end FormalRV.Lang.ExC
+end FormalRV.QParam.ExC
 
-#verify_clean FormalRV.Lang.ExC.UncomputeSpec
-#verify_clean FormalRV.Lang.ExC.uncomputeCom
-#verify_clean FormalRV.Lang.ExC.uncomputeBlock
-#verify_clean FormalRV.Lang.ExC.bandZ
-#verify_clean FormalRV.Lang.ExC.bandE
-#verify_clean FormalRV.Lang.ExC.bandV
-#verify_clean FormalRV.Lang.ExC.comChain
-#verify_clean FormalRV.Lang.ExC.matChain
-#verify_clean FormalRV.Lang.ExC.elab_gadgetPaper
-#verify_clean FormalRV.Lang.ExC.mem_wires_computeInto_iff
-#verify_clean FormalRV.Lang.ExC.branch0_op
-#verify_clean FormalRV.Lang.ExC.branch1_op
-#verify_clean FormalRV.Lang.ExC.compute_branch0_pre
-#verify_clean FormalRV.Lang.ExC.compute_branch1_pre
-#verify_clean FormalRV.Lang.ExC.comm_phase
-#verify_clean FormalRV.Lang.ExC.hc_mul_conj
-#verify_clean FormalRV.Lang.ExC.uncompute_channel
-#verify_clean FormalRV.Lang.ExC.c_eval_comChain
-#verify_clean FormalRV.Lang.ExC.uncompute_A
-#verify_clean FormalRV.Lang.ExC.uncompute_S
-#verify_clean FormalRV.Lang.ExC.proj0_sub_proj1
-#verify_clean FormalRV.Lang.ExC.bandZ_comm
-#verify_clean FormalRV.Lang.ExC.bandZ_sq
-#verify_clean FormalRV.Lang.ExC.bandE_sum
-#verify_clean FormalRV.Lang.ExC.bandE_diff
-#verify_clean FormalRV.Lang.ExC.bandE_comm
-#verify_clean FormalRV.Lang.ExC.bandV_compute
-#verify_clean FormalRV.Lang.ExC.bandSpec
-#verify_clean FormalRV.Lang.ExC.bandSpec_E0
-#verify_clean FormalRV.Lang.ExC.bandSpec_E1
-#verify_clean FormalRV.Lang.ExC.bandSpec_V
-#verify_clean FormalRV.Lang.ExC.matChain_eq_bandV
-#verify_clean FormalRV.Lang.ExC.matChain_eq_bandZ
-#verify_clean FormalRV.Lang.ExC.toBaseCom_unrollAsc
-#verify_clean FormalRV.Lang.ExC.rotation_negPi
-#verify_clean FormalRV.Lang.ExC.uc_eval_Z
-#verify_clean FormalRV.Lang.ExC.toBaseCom_elab_gadgetPaper
-#verify_clean FormalRV.Lang.ExC.gadgetPaper_C_spec
-#verify_clean FormalRV.Lang.ExC.gadgetPaper_split
-#verify_clean FormalRV.Lang.ExC.cost_seq
-#verify_clean FormalRV.Lang.ExC.cost_computeInto
-#verify_clean FormalRV.Lang.ExC.cost_phaseFixup
-#verify_clean FormalRV.Lang.ExC.uncomputeBlock_R_count
-#verify_clean FormalRV.Lang.ExC.gadgetPaper_R_count
-#verify_clean FormalRV.Lang.ExC.gadgetPaper_R_measure_one
-#verify_clean FormalRV.Lang.ExC.uncompute_cheaper_than_reverse
-#verify_clean FormalRV.Lang.ExC.mem_wires_phaseFixup_iff
-#verify_clean FormalRV.Lang.ExC.gadgetPaper_space
-#verify_clean FormalRV.Lang.ExC.fixup_cells_wire_disjoint
-#verify_clean FormalRV.Lang.ExC.hc_ne_zero
-#verify_clean FormalRV.Lang.ExC.uncompute_moves
-#verify_clean FormalRV.Lang.ExC.naive_branch0_op
-#verify_clean FormalRV.Lang.ExC.naive_branch1_op
-#verify_clean FormalRV.Lang.ExC.naive_S_fails
-#verify_clean FormalRV.Lang.ExC.no_fixup_branch1_op
-#verify_clean FormalRV.Lang.ExC.band_zero_degenerate
+#verify_clean FormalRV.QParam.ExC.UncomputeSpec
+#verify_clean FormalRV.QParam.ExC.uncomputeCom
+#verify_clean FormalRV.QParam.ExC.uncomputeBlock
+#verify_clean FormalRV.QParam.ExC.bandZ
+#verify_clean FormalRV.QParam.ExC.bandE
+#verify_clean FormalRV.QParam.ExC.bandV
+#verify_clean FormalRV.QParam.ExC.comChain
+#verify_clean FormalRV.QParam.ExC.matChain
+#verify_clean FormalRV.QParam.ExC.elab_gadgetPaper
+#verify_clean FormalRV.QParam.ExC.mem_wires_computeInto_iff
+#verify_clean FormalRV.QParam.ExC.branch0_op
+#verify_clean FormalRV.QParam.ExC.branch1_op
+#verify_clean FormalRV.QParam.ExC.compute_branch0_pre
+#verify_clean FormalRV.QParam.ExC.compute_branch1_pre
+#verify_clean FormalRV.QParam.ExC.comm_phase
+#verify_clean FormalRV.QParam.ExC.hc_mul_conj
+#verify_clean FormalRV.QParam.ExC.uncompute_channel
+#verify_clean FormalRV.QParam.ExC.c_eval_comChain
+#verify_clean FormalRV.QParam.ExC.uncompute_A
+#verify_clean FormalRV.QParam.ExC.uncompute_S
+#verify_clean FormalRV.QParam.ExC.proj0_sub_proj1
+#verify_clean FormalRV.QParam.ExC.bandZ_comm
+#verify_clean FormalRV.QParam.ExC.bandZ_sq
+#verify_clean FormalRV.QParam.ExC.bandE_sum
+#verify_clean FormalRV.QParam.ExC.bandE_diff
+#verify_clean FormalRV.QParam.ExC.bandE_comm
+#verify_clean FormalRV.QParam.ExC.bandV_compute
+#verify_clean FormalRV.QParam.ExC.bandSpec
+#verify_clean FormalRV.QParam.ExC.bandSpec_E0
+#verify_clean FormalRV.QParam.ExC.bandSpec_E1
+#verify_clean FormalRV.QParam.ExC.bandSpec_V
+#verify_clean FormalRV.QParam.ExC.matChain_eq_bandV
+#verify_clean FormalRV.QParam.ExC.matChain_eq_bandZ
+#verify_clean FormalRV.QParam.ExC.toBaseCom_unrollAsc
+#verify_clean FormalRV.QParam.ExC.rotation_negPi
+#verify_clean FormalRV.QParam.ExC.uc_eval_Z
+#verify_clean FormalRV.QParam.ExC.toBaseCom_elab_gadgetPaper
+#verify_clean FormalRV.QParam.ExC.gadgetPaper_C_spec
+#verify_clean FormalRV.QParam.ExC.gadgetPaper_split
+#verify_clean FormalRV.QParam.ExC.cost_seq
+#verify_clean FormalRV.QParam.ExC.cost_computeInto
+#verify_clean FormalRV.QParam.ExC.cost_phaseFixup
+#verify_clean FormalRV.QParam.ExC.uncomputeBlock_R_count
+#verify_clean FormalRV.QParam.ExC.gadgetPaper_R_count
+#verify_clean FormalRV.QParam.ExC.gadgetPaper_R_measure_one
+#verify_clean FormalRV.QParam.ExC.uncompute_cheaper_than_reverse
+#verify_clean FormalRV.QParam.ExC.mem_wires_phaseFixup_iff
+#verify_clean FormalRV.QParam.ExC.gadgetPaper_space
+#verify_clean FormalRV.QParam.ExC.fixup_cells_wire_disjoint
+#verify_clean FormalRV.QParam.ExC.hc_ne_zero
+#verify_clean FormalRV.QParam.ExC.uncompute_moves
+#verify_clean FormalRV.QParam.ExC.naive_branch0_op
+#verify_clean FormalRV.QParam.ExC.naive_branch1_op
+#verify_clean FormalRV.QParam.ExC.naive_S_fails
+#verify_clean FormalRV.QParam.ExC.no_fixup_branch1_op
+#verify_clean FormalRV.QParam.ExC.band_zero_degenerate

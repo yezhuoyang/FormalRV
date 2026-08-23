@@ -1,5 +1,5 @@
 /-
-  Exercise.Spec.ShorNF4 — **`NF4`: THE HOLE, ITS EXACT EXTENT, AND ITS REPAIR.**
+  FormalRV.QParamSpec.ShorNF4 — **`NF4`: THE HOLE, ITS EXACT EXTENT, AND ITS REPAIR.**
 
   ## WHAT THIS MODULE FOUND (2026-08-15), AND IT WAS RIGHT
 
@@ -64,13 +64,13 @@
   the UNCONTROLLED multiplier.  At `m = bits = 3` the program's real counts are 3675 Toffolis
   (bound: 432) and 15554 rotations (claim: 2).  See `Shor.lean` §9a.
 -/
-import Exercise.Spec.Shor
+import FormalRV.QParamSpec.Shor
 import FormalRV.Verifier.ProofGate
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-namespace Exercise.Spec.ShorNF4
+namespace FormalRV.QParamSpec.ShorNF4
 
 open FormalRV.Framework
 open FormalRV.Framework.BaseCom (c_eval)
@@ -418,63 +418,60 @@ noncomputable def shorSpec_nRefutedFilled
 theorem shorSpec_nRefutedFilled_carries_the_circuit
     (hLow : shor_lowers) (hLoops : shor_loopsLive) (hS : shor_S_holds) (hA : shor_A_holds)
     (hR : shor_R_holds) (hRd : shor_R_depth_holds) (hN : shor_N_moves_holds) :
-    (shorSpec_nRefutedFilled hLow hLoops hS hA hR hRd hN).prog = Exercise.Programs.shor
+    (shorSpec_nRefutedFilled hLow hLoops hS hA hR hRd hN).prog = FormalRV.QParamSpec.Programs.shor
       ∧ (shorSpec_nRefutedFilled hLow hLoops hS hA hR hRd hN).N_refuted = shor_N_refuted_holds :=
   ⟨rfl, rfl⟩
 
-/-! §H  ⚠⚠ **AND THE RECORD STILL CANNOT BE ASSEMBLED — FOR A DIFFERENT REASON.** -/
+/-! §H  ✅★★★ **THE RECORD IS NO LONGER UNINHABITABLE — THE FIFTH SLOT IS OPEN, NOT FALSE.** -/
 
-/-- The blocker is the FIFTH argument.
+/-! ⚠⚠⚠ **`shorSpec_fifth_slot_is_unfillable` AND `no_shorSpec_can_be_assembled` ARE RETRACTED,
+2026-08-20.**  Both were `_ → False` off `Shor.lean`'s `shor_R_holds_is_false`, and that theorem is
+gone because the clauses it refuted are gone.
 
-    ⚠⚠ **THE REASON CHANGED ON 2026-08-20 AND THE THEOREM DID NOT.**  This docstring read: *"`Shor.lean`
-    §9a proves `Circ.costSym (Circ.pevalAt shorGenv shorAenv [] 24 Exercise.Programs.shor) = none`
-    by kernel `rfl`, so no `ce` exists."*  A `ce` NOW EXISTS — the cost model was repaired to price
-    what `Com.control?` emits — and `shor_R_holds` is still false because `shor_R_count`'s `R2` and
-    `R3` are closed forms for the UNCONTROLLED multiplier while the program runs it under `ctrl j`
-    (3675 Toffolis against a bound of 432 at `m = bits = 3`).  `Shor.lean` §9a, VERDICT 3. -/
-theorem shorSpec_fifth_slot_is_unfillable (hR : shor_R_holds) : False :=
-  shor_R_holds_is_false hR
+★ **THE HISTORY IS THE CONTENT, SO IT IS KEPT.**  The residual was re-attributed THREE times, and
+only the third attribution survived contact with the repair:
 
-/-- ★ **THE HONEST BOTTOM LINE, ARGUMENT LIST = `shorSpec`'s VERBATIM.**  The name and the type are
-    unchanged from 2026-08-15; the guilty slot is still `hR` (fifth).  ⇒ `shorSpec` is
-    uninhabitable as stated.
+| date | verdict | fate |
+|---|---|---|
+| 2026-08-16 | the PROGRAM is at fault (a 3-controlled `X` is not emittable) | WITHDRAWN — `Gate` is not the correctness rail's target set |
+| 2026-08-16 (2) | the COST MODEL is at fault (`xCtrlCost`'s DOMAIN) | RIGHT — repaired 2026-08-20, `GateLang` §9a |
+| 2026-08-20 | the SPEC is at fault (`R2`/`R3` price the UNCONTROLLED multiplier) | RIGHT — repaired 2026-08-20, `Shor.lean` §6 |
 
-    ⚠ **THE RESIDUAL HAS BEEN RE-ATTRIBUTED TWICE.**  This line read *"the residual is a PROGRAM
-    defect on the emittability axis"*.  That was withdrawn in favour of "the cost model's domain"
-    (`ShorSlots` §3), and the cost model was repaired on 2026-08-20.  The residual is now a
-    SPEC-CLAUSE defect: `R2` and `R3` price a circuit the program does not run.  `Shor.lean` §9a
-    carries all three verdicts and the numbers. -/
-theorem no_shorSpec_can_be_assembled
-    (_hLow : shor_lowers)   (_hLoops : shor_loopsLive)
-    (_hS : shor_S_holds)    (_hA : shor_A_holds)
-    (hR : shor_R_holds)     (_hRd : shor_R_depth_holds)
-    (_hN : shor_N_moves_holds) (_hNf : shor_N_refuted) : False :=
-  shor_R_holds_is_false hR
+⇒ what these two theorems asserted — *"`shorSpec` cannot be assembled, ever, and here is the slot"* —
+is FALSE of the current spec.  Restating them would be restating a refuted claim; weakening them to
+"`hR` is still open" would be a `Prop` with no content, since every unfilled argument is open by
+definition.  They are deleted, and the numbers that justified them survive in `Shor.lean` §9a as
+`shor_R_count_uncontrolled_is_false`.
+
+⚠ **WHAT IS STILL TRUE AND MUST NOT BE READ AS CLOSED.**  `shor_R_holds` is UNPROVED.  §11's
+4 320-environment sweep and `shor_R_count_controlled_holds_at_pin` are evidence of satisfiability;
+`shor_R_count` is a `∀ env` and neither is a proof of it. -/
 
 #print axioms ofPost_at_zero
 #print axioms shor_S_cskip_iff
 #print axioms shor_NF4_refuted
 #print axioms shor_N_refuted_holds
-#print axioms no_shorSpec_can_be_assembled
 
-#verify_clean Exercise.Spec.ShorNF4.ofPost_at_zero
-#verify_clean Exercise.Spec.ShorNF4.wireBitAt_funbool
-#verify_clean Exercise.Spec.ShorNF4.layoutOK_of_W
-#verify_clean Exercise.Spec.ShorNF4.recProb_input
-#verify_clean Exercise.Spec.ShorNF4.successProb_cskip
-#verify_clean Exercise.Spec.ShorNF4.shor_S_cskip_iff
-#verify_clean Exercise.Spec.ShorNF4.witnessEnv_is_degenerate
-#verify_clean Exercise.Spec.ShorNF4.witnessEnv_satisfies_W1_through_W5
-#verify_clean Exercise.Spec.ShorNF4.witnessEnv_is_excluded
-#verify_clean Exercise.Spec.ShorNF4.witnessEnv_layout
-#verify_clean Exercise.Spec.ShorNF4.witness_order
-#verify_clean Exercise.Spec.ShorNF4.witness_prob_is_one
-#verify_clean Exercise.Spec.ShorNF4.shor_NF4_refuted
-#verify_clean Exercise.Spec.ShorNF4.shor_N_refuted_of_W_excluding_the_degenerate_base
-#verify_clean Exercise.Spec.ShorNF4.shor_N_refuted_holds
-#verify_clean Exercise.Spec.ShorNF4.shor_N_false_at_is_refuted
-#verify_clean Exercise.Spec.ShorNF4.shorSpec_nRefutedFilled_carries_the_circuit
-#verify_clean Exercise.Spec.ShorNF4.shorSpec_fifth_slot_is_unfillable
-#verify_clean Exercise.Spec.ShorNF4.no_shorSpec_can_be_assembled
+#verify_clean FormalRV.QParamSpec.ShorNF4.ofPost_at_zero
+#verify_clean FormalRV.QParamSpec.ShorNF4.wireBitAt_funbool
+#verify_clean FormalRV.QParamSpec.ShorNF4.layoutOK_of_W
+#verify_clean FormalRV.QParamSpec.ShorNF4.recProb_input
+#verify_clean FormalRV.QParamSpec.ShorNF4.successProb_cskip
+#verify_clean FormalRV.QParamSpec.ShorNF4.shor_S_cskip_iff
+#verify_clean FormalRV.QParamSpec.ShorNF4.witnessEnv_is_degenerate
+#verify_clean FormalRV.QParamSpec.ShorNF4.witnessEnv_satisfies_W1_through_W5
+#verify_clean FormalRV.QParamSpec.ShorNF4.witnessEnv_is_excluded
+#verify_clean FormalRV.QParamSpec.ShorNF4.witnessEnv_layout
+#verify_clean FormalRV.QParamSpec.ShorNF4.witness_order
+#verify_clean FormalRV.QParamSpec.ShorNF4.witness_prob_is_one
+#verify_clean FormalRV.QParamSpec.ShorNF4.shor_NF4_refuted
+#verify_clean FormalRV.QParamSpec.ShorNF4.shor_N_refuted_of_W_excluding_the_degenerate_base
+#verify_clean FormalRV.QParamSpec.ShorNF4.shor_N_refuted_holds
+#verify_clean FormalRV.QParamSpec.ShorNF4.shor_N_false_at_is_refuted
+#verify_clean FormalRV.QParamSpec.ShorNF4.shorSpec_nRefutedFilled_carries_the_circuit
+-- ⚠ `shorSpec_fifth_slot_is_unfillable` and `no_shorSpec_can_be_assembled` WERE HERE and are
+-- RETRACTED (§H): the `R2`/`R3` they discharged from priced the UNCONTROLLED multiplier and have
+-- been re-derived over the controlled cell.  A gate line for a theorem that cannot exist is worse
+-- than a missing one.
 
-end Exercise.Spec.ShorNF4
+end FormalRV.QParamSpec.ShorNF4

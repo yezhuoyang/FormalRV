@@ -1,7 +1,7 @@
 /-
-  FormalRV.Lang.ExA_Reversible — **EXERCISE A: `skip`, `seq`, `X`, `CX`, `CCX`.**
+  FormalRV.QParam.ExA_Reversible — **EXERCISE A: `skip`, `seq`, `X`, `CX`, `CCX`.**
 
-  The contract is `FormalRV/Lang/SPECS.md` §A1 (`skip`), §A2 (`seq`), §A3 (`X`/`CX`/`CCX`).
+  The contract is `FormalRV/QParam/SPECS.md` §A1 (`skip`), §A2 (`seq`), §A3 (`X`/`CX`/`CCX`).
   Everything below is stated on the canonical path and nowhere else:
 
       Circ --[elabAt = Circ.instantiate]--> Circ --[Circ.toBaseCom]--> BaseCom --[c_eval]--> state
@@ -10,7 +10,7 @@
   `elab` and never from the correctness path. No legacy rail is used: `Circ.denote`,
   `Circ.applyNat`, `dSem`, `Circ.runAt`, `toEGate`, `Circ.toGate`, `toGate?`, `toBaseCom!`,
   `nd_eval`, `flatC`, `denoteU` appear in this file only inside prose (grep-checked). The one-call
-  entry points of `FormalRV/Lang/Unitary.lean` (`circUnitary?`, `circCostSym?`) are REUSED, not
+  entry points of `FormalRV/QParam/Unitary.lean` (`circUnitary?`, `circCostSym?`) are REUSED, not
   re-derived.
 
   ⚠ One name deserves care, because it is one letter from a forbidden rail: `Gate.applyNat`
@@ -54,7 +54,7 @@
 
   ## ⚠ ONE CORRECTION OF RECORD ABOUT THIS LANE'S OWN INFRASTRUCTURE
 
-  `FormalRV/Lang/Unitary.lean` §7 records "there is no `Circ → layers` function in the tree at
+  `FormalRV/QParam/Unitary.lean` §7 records "there is no `Circ → layers` function in the tree at
   all". That is FALSE: `FormalRV/Shor/Program/Layering.lean` has been shipping `opSupports`,
   `stepSched`, `layerWidths` and `toffoliDepth` — a full ASAP scheduler on `Circ` — since before
   this suite existed. What is true is narrower and is why §4 below exists: `toffoliDepth` counts
@@ -67,7 +67,7 @@
   Kernel-clean: no `sorry`, no `admit`, no `decide` / `native_decide`, no new axiom;
   `#verify_clean` on every deliverable.
 -/
-import FormalRV.Lang.Unitary
+import FormalRV.QParam.Unitary
 import FormalRV.Arithmetic.Correctness
 import FormalRV.Shor.Program.Layering
 import FormalRV.Shor.Program.WiresFootprint
@@ -78,7 +78,7 @@ import FormalRV.Verifier.ProofGate
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-namespace FormalRV.Lang.ExA
+namespace FormalRV.QParam.ExA
 
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
@@ -93,7 +93,7 @@ open Matrix
     No matrix, no state, no ket, no `dim` appears in this section. Every statement here is an
     equation or a disequation between `Circ`s.
 
-    The five elaboration rules this exercise needs are ALREADY PROVED in `FormalRV/Lang/Elab.lean`
+    The five elaboration rules this exercise needs are ALREADY PROVED in `FormalRV/QParam/Elab.lean`
     (`elab_skip`, `elab_X`, `elab_CX`, `elab_CCX`, `elab_seq`) and are used, not restated — §1 adds
     only what those rules do not say.
     ############################################################################################ -/
@@ -1061,70 +1061,70 @@ theorem seq_call_cost_none (q : GExpr) (n : String) (args : List GExpr) (env : V
       reader may expect `A3` to compose with `D1`.
     ############################################################################################ -/
 
-end FormalRV.Lang.ExA
+end FormalRV.QParam.ExA
 
 /-! ## §7. Verifier gate -/
 
-#verify_clean FormalRV.Lang.ExA.seq_skip_left_ne
-#verify_clean FormalRV.Lang.ExA.seq_skip_right_ne
-#verify_clean FormalRV.Lang.ExA.elab_seq_skip_left
-#verify_clean FormalRV.Lang.ExA.elab_seq_skip_left_ne
-#verify_clean FormalRV.Lang.ExA.elab_CX_lit_distinct
-#verify_clean FormalRV.Lang.ExA.elab_CCX_lit_distinct
-#verify_clean FormalRV.Lang.ExA.reverseOk_CX_self
-#verify_clean FormalRV.Lang.ExA.reverseOk_CCX_self
-#verify_clean FormalRV.Lang.ExA.c_eval_embedU_toUCom_pureOf
-#verify_clean FormalRV.Lang.ExA.X_target
-#verify_clean FormalRV.Lang.ExA.CX_target
-#verify_clean FormalRV.Lang.ExA.CCX_target
-#verify_clean FormalRV.Lang.ExA.cskip_target
-#verify_clean FormalRV.Lang.ExA.uc_eval_seq_target
-#verify_clean FormalRV.Lang.ExA.c_eval_useq_target
-#verify_clean FormalRV.Lang.ExA.uc_eval_SKIP_left
-#verify_clean FormalRV.Lang.ExA.uc_eval_SKIP_right
-#verify_clean FormalRV.Lang.ExA.CX_involutive
-#verify_clean FormalRV.Lang.ExA.CX_self_resets
-#verify_clean FormalRV.Lang.ExA.CX_self_not_involutive
-#verify_clean FormalRV.Lang.ExA.CCX_control_eq_target_resets
-#verify_clean FormalRV.Lang.ExA.f_to_vec_ne_of_flip
-#verify_clean FormalRV.Lang.ExA.pureOf_ne_of_flip
-#verify_clean FormalRV.Lang.ExA.circUnitary?_skip
-#verify_clean FormalRV.Lang.ExA.circUnitary?_X
-#verify_clean FormalRV.Lang.ExA.circUnitary?_CX
-#verify_clean FormalRV.Lang.ExA.circUnitary?_CCX
-#verify_clean FormalRV.Lang.ExA.circUnitary?_seq
-#verify_clean FormalRV.Lang.ExA.skip_S
-#verify_clean FormalRV.Lang.ExA.X_S
-#verify_clean FormalRV.Lang.ExA.CX_S
-#verify_clean FormalRV.Lang.ExA.CCX_S
-#verify_clean FormalRV.Lang.ExA.seq_S
-#verify_clean FormalRV.Lang.ExA.seq_skip_left_S
-#verify_clean FormalRV.Lang.ExA.seq_skip_right_S
-#verify_clean FormalRV.Lang.ExA.seq_X_X_identity
-#verify_clean FormalRV.Lang.ExA.skip_R_count
-#verify_clean FormalRV.Lang.ExA.X_R_count
-#verify_clean FormalRV.Lang.ExA.CX_R_count
-#verify_clean FormalRV.Lang.ExA.CCX_R_count
-#verify_clean FormalRV.Lang.ExA.seq_R_count
-#verify_clean FormalRV.Lang.ExA.R_count_symbolic
-#verify_clean FormalRV.Lang.ExA.asapDepth_append_le
-#verify_clean FormalRV.Lang.ExA.toffoliDepth_blind_to_cliffords
-#verify_clean FormalRV.Lang.ExA.skip_R_depth
-#verify_clean FormalRV.Lang.ExA.X_R_depth
-#verify_clean FormalRV.Lang.ExA.CX_R_depth
-#verify_clean FormalRV.Lang.ExA.CCX_R_depth
-#verify_clean FormalRV.Lang.ExA.circDepth?_seq_le
-#verify_clean FormalRV.Lang.ExA.circDepth?_seq_eq_of_meet
-#verify_clean FormalRV.Lang.ExA.circDepth?_seq_lt_of_disjoint
-#verify_clean FormalRV.Lang.ExA.depth_meet_but_strictly_less
-#verify_clean FormalRV.Lang.ExA.skip_R_space
-#verify_clean FormalRV.Lang.ExA.X_R_space
-#verify_clean FormalRV.Lang.ExA.CX_R_space
-#verify_clean FormalRV.Lang.ExA.CCX_R_space
-#verify_clean FormalRV.Lang.ExA.CX_R_space_false_at_self
-#verify_clean FormalRV.Lang.ExA.seq_R_space
-#verify_clean FormalRV.Lang.ExA.X_moves
-#verify_clean FormalRV.Lang.ExA.skip_N_pair
-#verify_clean FormalRV.Lang.ExA.CX_N_false_at_self
-#verify_clean FormalRV.Lang.ExA.seq_call_eq_none
-#verify_clean FormalRV.Lang.ExA.seq_call_cost_none
+#verify_clean FormalRV.QParam.ExA.seq_skip_left_ne
+#verify_clean FormalRV.QParam.ExA.seq_skip_right_ne
+#verify_clean FormalRV.QParam.ExA.elab_seq_skip_left
+#verify_clean FormalRV.QParam.ExA.elab_seq_skip_left_ne
+#verify_clean FormalRV.QParam.ExA.elab_CX_lit_distinct
+#verify_clean FormalRV.QParam.ExA.elab_CCX_lit_distinct
+#verify_clean FormalRV.QParam.ExA.reverseOk_CX_self
+#verify_clean FormalRV.QParam.ExA.reverseOk_CCX_self
+#verify_clean FormalRV.QParam.ExA.c_eval_embedU_toUCom_pureOf
+#verify_clean FormalRV.QParam.ExA.X_target
+#verify_clean FormalRV.QParam.ExA.CX_target
+#verify_clean FormalRV.QParam.ExA.CCX_target
+#verify_clean FormalRV.QParam.ExA.cskip_target
+#verify_clean FormalRV.QParam.ExA.uc_eval_seq_target
+#verify_clean FormalRV.QParam.ExA.c_eval_useq_target
+#verify_clean FormalRV.QParam.ExA.uc_eval_SKIP_left
+#verify_clean FormalRV.QParam.ExA.uc_eval_SKIP_right
+#verify_clean FormalRV.QParam.ExA.CX_involutive
+#verify_clean FormalRV.QParam.ExA.CX_self_resets
+#verify_clean FormalRV.QParam.ExA.CX_self_not_involutive
+#verify_clean FormalRV.QParam.ExA.CCX_control_eq_target_resets
+#verify_clean FormalRV.QParam.ExA.f_to_vec_ne_of_flip
+#verify_clean FormalRV.QParam.ExA.pureOf_ne_of_flip
+#verify_clean FormalRV.QParam.ExA.circUnitary?_skip
+#verify_clean FormalRV.QParam.ExA.circUnitary?_X
+#verify_clean FormalRV.QParam.ExA.circUnitary?_CX
+#verify_clean FormalRV.QParam.ExA.circUnitary?_CCX
+#verify_clean FormalRV.QParam.ExA.circUnitary?_seq
+#verify_clean FormalRV.QParam.ExA.skip_S
+#verify_clean FormalRV.QParam.ExA.X_S
+#verify_clean FormalRV.QParam.ExA.CX_S
+#verify_clean FormalRV.QParam.ExA.CCX_S
+#verify_clean FormalRV.QParam.ExA.seq_S
+#verify_clean FormalRV.QParam.ExA.seq_skip_left_S
+#verify_clean FormalRV.QParam.ExA.seq_skip_right_S
+#verify_clean FormalRV.QParam.ExA.seq_X_X_identity
+#verify_clean FormalRV.QParam.ExA.skip_R_count
+#verify_clean FormalRV.QParam.ExA.X_R_count
+#verify_clean FormalRV.QParam.ExA.CX_R_count
+#verify_clean FormalRV.QParam.ExA.CCX_R_count
+#verify_clean FormalRV.QParam.ExA.seq_R_count
+#verify_clean FormalRV.QParam.ExA.R_count_symbolic
+#verify_clean FormalRV.QParam.ExA.asapDepth_append_le
+#verify_clean FormalRV.QParam.ExA.toffoliDepth_blind_to_cliffords
+#verify_clean FormalRV.QParam.ExA.skip_R_depth
+#verify_clean FormalRV.QParam.ExA.X_R_depth
+#verify_clean FormalRV.QParam.ExA.CX_R_depth
+#verify_clean FormalRV.QParam.ExA.CCX_R_depth
+#verify_clean FormalRV.QParam.ExA.circDepth?_seq_le
+#verify_clean FormalRV.QParam.ExA.circDepth?_seq_eq_of_meet
+#verify_clean FormalRV.QParam.ExA.circDepth?_seq_lt_of_disjoint
+#verify_clean FormalRV.QParam.ExA.depth_meet_but_strictly_less
+#verify_clean FormalRV.QParam.ExA.skip_R_space
+#verify_clean FormalRV.QParam.ExA.X_R_space
+#verify_clean FormalRV.QParam.ExA.CX_R_space
+#verify_clean FormalRV.QParam.ExA.CCX_R_space
+#verify_clean FormalRV.QParam.ExA.CX_R_space_false_at_self
+#verify_clean FormalRV.QParam.ExA.seq_R_space
+#verify_clean FormalRV.QParam.ExA.X_moves
+#verify_clean FormalRV.QParam.ExA.skip_N_pair
+#verify_clean FormalRV.QParam.ExA.CX_N_false_at_self
+#verify_clean FormalRV.QParam.ExA.seq_call_eq_none
+#verify_clean FormalRV.QParam.ExA.seq_call_cost_none

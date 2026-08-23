@@ -39,7 +39,7 @@
   It is a congruence about the language's own semantics, which is why it sits beside the other rail
   bridges rather than in a gadget folder.
 -/
-import FormalRV.Shor.Program.GateLang
+import FormalRV.QParam.GateLang
 import FormalRV.Contract.Instances.CircIR
 import FormalRV.Verifier.ProofGate
 

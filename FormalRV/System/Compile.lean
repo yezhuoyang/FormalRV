@@ -389,7 +389,7 @@ def cczOps (d react F : Nat) (a b c mA mB mC : IdxExpr) : SysProg :=
   -- serves all eight; a bank of `F` buys DELIVERY RATE, which lives in `factory_period`.
   let blk (k : Nat) (q m : IdxExpr) : SysProg :=
     .op { kind := .requestMagic (k % F), qubits := [Site.patchAt q, Site.patchAt m],
-          startAt := ⟨.lit (k * strideF d react F), .cycles⟩, adaptive := true }
+          startAt := ⟨.lit (k * strideF d react F), .us⟩, adaptive := true }
   .seq (blk 0 a mA) (.seq (blk 1 b mB) (.seq (blk 2 c mC) (.seq (blk 3 a mA)
     (.seq (blk 4 b mB) (.seq (blk 5 c mC) (.seq (blk 6 a mA) (blk 7 b mB)))))))
 
@@ -397,16 +397,16 @@ def cczOps (d react F : Nat) (a b c mA mB mC : IdxExpr) : SysProg :=
 def schedStmt (d react F : Nat) : QecStmtS → SysProg
   | .magicT q m =>
       .op { kind := .requestMagic 0, qubits := [Site.patchAt q, Site.patchAt m],
-            startAt := ⟨.lit 0, .cycles⟩, adaptive := true }
+            startAt := ⟨.lit 0, .us⟩, adaptive := true }
   | .magicCCZ a b c mA mB mC => cczOps d react F a b c mA mB mC
   | .meas _ op =>
-      .op { kind := .measure 0, qubits := op.wires.map Site.patchAt, startAt := ⟨.lit 0, .cycles⟩ }
+      .op { kind := .measure 0, qubits := op.wires.map Site.patchAt, startAt := ⟨.lit 0, .us⟩ }
   | .measSel _ _ opT _ =>
       -- ⚠ ADAPTIVE: selective destruction chooses its axis from earlier outcomes, so it cannot
       -- start until they resolve.  This is the one source constructor that is inherently
       -- reaction-limited, and the marker is where that becomes checkable.
       .op { kind := .measure 0, qubits := opT.wires.map Site.patchAt,
-            startAt := ⟨.lit 0, .cycles⟩, adaptive := true }
+            startAt := ⟨.lit 0, .us⟩, adaptive := true }
   | .frameUpd _ => .skip
   | .condFrame _ _ => .skip
 
@@ -445,7 +445,7 @@ def schedIn (d react F : Nat) (ctx : List (String × IdxExpr)) : QecProgS → Sy
       -- ⚠ The period DOMINATES every trip's span rather than equalling it.  For a body whose span
       -- is loop-variable-free the two coincide; for a triangular nest the cap is the only thing
       -- expressible, since a `forRange` has ONE period for all its trips.
-      .forRange v lo hi ⟨spanCapAll ((v, hi) :: ctx) (spanE d react F body), .cycles⟩
+      .forRange v lo hi ⟨spanCapAll ((v, hi) :: ctx) (spanE d react F body), .us⟩
         (schedIn d react F ((v, hi) :: ctx) body)
 
 /-! ## §5b. ★★ THE SPAN IS ABOUT THE EMITTED OPS — closing the "spanE has no consumer" seam.
@@ -889,9 +889,9 @@ and `schedInit` is what a listing is emitted from. -/
 /-- Allocate the `W` data wires, one per trip.  Each `allocAncilla` names ONE wire, which is the
 arity `opHold` is keyed to. -/
 def initPrologue (d : Nat) (W : IdxExpr) : SysProg :=
-  .forRange "z" (.lit 0) W ⟨.lit (allocHold d 1), .cycles⟩
+  .forRange "z" (.lit 0) W ⟨.lit (allocHold d 1), .us⟩
     (.op { kind := .allocAncilla, qubits := [Site.patchAt (.var "z")],
-            startAt := ⟨.lit 0, .cycles⟩ })
+            startAt := ⟨.lit 0, .us⟩ })
 
 /-- Cycles the prologue occupies: `W` resets of one wire each. -/
 def initSpan (d : Nat) (W : IdxExpr) : IdxExpr := .mul W (.lit (allocHold d 1))
@@ -1002,7 +1002,7 @@ theorem sched_matches_compiled (L : FormalRV.QEC.Kernel.Compile.Layout) (d react
 /-- What `sched` emits for a top-level loop, by definition. -/
 theorem sched_forRange (d react F : Nat) (v : String) (lo hi : IdxExpr) (body : QecProgS) :
     sched d react F (.forRange v lo hi body)
-      = .forRange v lo hi ⟨spanCapCore v hi (spanE d react F body), .cycles⟩
+      = .forRange v lo hi ⟨spanCapCore v hi (spanE d react F body), .us⟩
           (schedIn d react F [(v, hi)] body) := rfl
 
 /-- **★★★ THE EMITTED PERIOD DOMINATES THE BODY'S SPAN AT EVERY TRIP.**
@@ -1031,7 +1031,7 @@ very expression `sched` puts in the loop's `period` field, not over a reconstruc
 theorem sched_period_is_the_bound (d react F : Nat) (v : String) (lo hi : IdxExpr)
     (body : QecProgS) :
     (sched d react F (.forRange v lo hi body)).periodOf
-      = some ⟨spanCapCore v hi (spanE d react F body), .cycles⟩ := rfl
+      = some ⟨spanCapCore v hi (spanE d react F body), .us⟩ := rfl
 
 /-! ## §6. THE GATE. -/
 

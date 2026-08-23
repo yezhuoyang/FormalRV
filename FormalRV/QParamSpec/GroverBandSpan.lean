@@ -1,7 +1,7 @@
 /-
-  Exercise.Spec.GroverBandSpan — ★★★★★ **`BandSpan` IS A THEOREM.**  Grover's L1 is UNCONDITIONAL.
+  FormalRV.QParamSpec.GroverBandSpan — ★★★★★ **`BandSpan` IS A THEOREM.**  Grover's L1 is UNCONDITIONAL.
 
-  `Exercise/Spec/GroverIterate.lean:683` states `BandSpan` — `H^⊗n` maps a band basis state into
+  `FormalRV/QParamSpec/GroverIterate.lean:683` states `BandSpan` — `H^⊗n` maps a band basis state into
   the SPAN of the band's basis states — and every L1 result took it as a HYPOTHESIS.  Its own
   §3 header called it "the only remaining hypothesis".  It is now discharged, so
   `grover_iterate_on_superOf` and the four results below it lose their last hypothesis.
@@ -16,21 +16,21 @@
   ⚠ WHAT THIS DOES **NOT** CLOSE — `grover_S` is still open.  L1 is the circuit→state level only.
   Untouched: (a) `MidSpec` proper still has circuit witnesses at band width ≤ 2 (the `mcz` route is
   moot — `GroverDiffusion` inhabits `MidSpecOffBandZero` at ∀ `n` from the gadget's own lowering);
-  (b) NOTHING here connects `Exercise.Programs.grover`'s `toBaseCom` to these matrices; (c) L2 is
+  (b) NOTHING here connects `FormalRV.QParamSpec.Programs.grover`'s `toBaseCom` to these matrices; (c) L2 is
   still not landed.  Do not read "L1 is unconditional" as "S is proved".
 -/
 /-
-  SCRATCH — `Exercise.Spec.Grover.L1.BandSpan` IS A THEOREM, and the unconditional corollaries.
+  SCRATCH — `FormalRV.QParamSpec.Grover.L1.BandSpan` IS A THEOREM, and the unconditional corollaries.
 -/
-import Exercise.Spec.GroverDiffusion
+import FormalRV.QParamSpec.GroverDiffusion
 import FormalRV.Verifier.ProofGate
 
 set_option autoImplicit false
 
-namespace Exercise.Spec.Grover.L1.BandSpanProof
+namespace FormalRV.QParamSpec.Grover.L1.BandSpanProof
 
 open FormalRV.Framework
-open FormalRV.Lang.Ex1 (bandMat bandAssign bandMat_succ)
+open FormalRV.QParam.Ex1 (bandMat bandAssign bandMat_succ)
 open Matrix
 
 /-! ## §1. The band update -/
@@ -160,7 +160,7 @@ theorem bandMat_span (dim base : Nat) :
 /-- ★★★★★★ **`BandSpan` IS A THEOREM.**  The last free-`Prop` hypothesis of
     `grover_iterate_on_superOf` is discharged, ∀-parametrically in `dim`, `base`, `n`, `x`.
     (`x < 2 ^ n` is not even needed.) -/
-theorem bandSpan_holds : Exercise.Spec.Grover.L1.BandSpan := by
+theorem bandSpan_holds : FormalRV.QParamSpec.Grover.L1.BandSpan := by
   intro dim base n x hfit _
   obtain ⟨c, hc⟩ := bandMat_span dim base n hfit (bandAssign base n x)
   refine ⟨c, ?_⟩
@@ -171,10 +171,10 @@ theorem bandSpan_holds : Exercise.Spec.Grover.L1.BandSpan := by
 
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf)
 open FormalRV.Shor.Program.GateLang
-open FormalRV.Lang (elabAt)
+open FormalRV.QParam (elabAt)
 open FormalRV.Shor.ProgramAdapters.SignedBasis (comUnitary)
-open Exercise.Spec.Grover (groverGenv)
-open Exercise.Spec.Grover.L1
+open FormalRV.QParamSpec.Grover (groverGenv)
+open FormalRV.QParamSpec.Grover.L1
 
 /-- `diffusion_half_of_bandSpan` with `hBS` removed. -/
 theorem diffusion_half_unconditional
@@ -263,7 +263,7 @@ theorem grover_iterate_mcz_forall_n_unconditional {dim : Nat} (aenv : ArrEnv)
               - 2 * ((∑ y ∈ Finset.range (2 ^ nE.eval env aenv),
                   (if y = s then -(α y) else α y)) / ((2 : ℂ) ^ nE.eval env aenv)))
             (bandAssign base (nE.eval env aenv)) :=
-  Exercise.Spec.GroverMcz.grover_iterate_mcz_forall_n bandSpan_holds aenv env envL fu base
+  FormalRV.QParamSpec.GroverMcz.grover_iterate_mcz_forall_n bandSpan_holds aenv env envL fu base
     nE ancE s h2 hna hdim hs α
 
 /-- The `n = 6`, `anc = 7`, `dim = 20` chain control, unconditional. -/
@@ -272,7 +272,7 @@ theorem control_capstone_chain_setting_unconditional (α : Nat → ℂ) :
       (elabAt groverGenv [] (0 + 9) []
           (Circ.call "mcz" [GExpr.lit 6, GExpr.lit 7] MapExpr.idM)).toBaseCom [] 20 [] 0 = some M
       ∧ comUnitary M = some U :=
-  Exercise.Spec.GroverMcz.control_capstone_chain_setting bandSpan_holds α
+  FormalRV.QParamSpec.GroverMcz.control_capstone_chain_setting bandSpan_holds α
 
 #print axioms bandMat_span
 #print axioms bandSpan_holds
@@ -282,11 +282,11 @@ theorem control_capstone_chain_setting_unconditional (α : Nat → ℂ) :
 #print axioms grover_iterate_mcz_forall_n_unconditional
 #print axioms control_capstone_chain_setting_unconditional
 
-#verify_clean Exercise.Spec.Grover.L1.BandSpanProof.bandSpan_holds
-#verify_clean Exercise.Spec.Grover.L1.BandSpanProof.diffusion_half_unconditional
-#verify_clean Exercise.Spec.Grover.L1.BandSpanProof.grover_iterate_on_superOf_unconditional
-#verify_clean Exercise.Spec.Grover.L1.BandSpanProof.grover_iterate_language_n2_unconditional
-#verify_clean Exercise.Spec.Grover.L1.BandSpanProof.grover_iterate_mcz_forall_n_unconditional
-#verify_clean Exercise.Spec.Grover.L1.BandSpanProof.control_capstone_chain_setting_unconditional
+#verify_clean FormalRV.QParamSpec.Grover.L1.BandSpanProof.bandSpan_holds
+#verify_clean FormalRV.QParamSpec.Grover.L1.BandSpanProof.diffusion_half_unconditional
+#verify_clean FormalRV.QParamSpec.Grover.L1.BandSpanProof.grover_iterate_on_superOf_unconditional
+#verify_clean FormalRV.QParamSpec.Grover.L1.BandSpanProof.grover_iterate_language_n2_unconditional
+#verify_clean FormalRV.QParamSpec.Grover.L1.BandSpanProof.grover_iterate_mcz_forall_n_unconditional
+#verify_clean FormalRV.QParamSpec.Grover.L1.BandSpanProof.control_capstone_chain_setting_unconditional
 
-end Exercise.Spec.Grover.L1.BandSpanProof
+end FormalRV.QParamSpec.Grover.L1.BandSpanProof

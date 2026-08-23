@@ -1,5 +1,5 @@
 /-
-  FormalRV.Lang.ExH_QFT — **EXERCISE H1 of `FormalRV/Lang/SPECS.md`: `QFT_n` / `IQFT_n`.**
+  FormalRV.QParam.ExH_QFT — **EXERCISE H1 of `FormalRV/QParam/SPECS.md`: `QFT_n` / `IQFT_n`.**
 
   ## What is proved, and against which spec
 
@@ -19,7 +19,7 @@
       Circ  --elabAt (= Circ.instantiate)-->  Circ  --Circ.toBaseCom-->  BaseCom
             --comUnitary-->  BaseUCom  --uc_eval-->  matrix
 
-  the first three arrows being exactly `FormalRV.Lang.circUnitary?` (`Lang/Unitary.lean`). No
+  the first three arrows being exactly `FormalRV.QParam.circUnitary?` (`Lang/Unitary.lean`). No
   legacy rail (`denote`, `applyNat`, `dSem`, `runAt`, `toEGate`, `toGate`, `toBaseCom!`, `nd_eval`,
   `flatC`, `denoteU`) appears in any proof; `uc_eval` is the TARGET's own semantics, which `NORM.md`
   §1 names as the endpoint of the one path.
@@ -61,7 +61,7 @@
     `pad_u` theory, which this exercise does not develop. That is PATH GAP 2, recorded in §10.
   * `SPECS.md` §H1's `R` says `depth: O(n)`. §9 REFUTES it. The spec is wrong, not the proof.
 -/
-import FormalRV.Lang.Unitary
+import FormalRV.QParam.Unitary
 import FormalRV.QFT.IQFTCorrectness
 import FormalRV.QFT.ControlledRzCommute
 import FormalRV.Shor.Program.Layering
@@ -73,13 +73,13 @@ import FormalRV.Verifier.ProofGate
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-namespace FormalRV.Lang.ExH
+namespace FormalRV.QParam.ExH
 
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
 open FormalRV.Framework.BaseCom (c_eval)
 open FormalRV.Shor.ProgramAdapters.CircBaseComMeasFragment (measFreeB flattenU)
-open FormalRV.Lang
+open FormalRV.QParam
 open Matrix
 
 -- ⚠ `open FormalRV.SQIRPort` is DELIBERATELY not used: that namespace has its own `uc_eval` and
@@ -1348,61 +1348,61 @@ the receipt, and an EXIT code is reported alongside it — a clean print alone i
 this file are the two `funbool_to_nat` `rfl`s of §8's counterexample, which are kernel reductions,
 not a decision procedure. -/
 
-#verify_clean FormalRV.Lang.ExH.iqftLadder_unfold
-#verify_clean FormalRV.Lang.ExH.elab_iqftLadder
-#verify_clean FormalRV.Lang.ExH.elab_iqftLadder_zero
-#verify_clean FormalRV.Lang.ExH.elab_iqftLadder_capture
-#verify_clean FormalRV.Lang.ExH.toBaseCom_rungChain
-#verify_clean FormalRV.Lang.ExH.toBaseCom_ladderCell
-#verify_clean FormalRV.Lang.ExH.toBaseCom_downFrom
-#verify_clean FormalRV.Lang.ExH.iqftLadder_lowers
-#verify_clean FormalRV.Lang.ExH.bitRev_eq_applySwapsFrom
-#verify_clean FormalRV.Lang.ExH.bitRev_bitRev
-#verify_clean FormalRV.Lang.ExH.uc_eval_rungCom
-#verify_clean FormalRV.Lang.ExH.uc_eval_ladderCom
-#verify_clean FormalRV.Lang.ExH.uc_eval_downCom
-#verify_clean FormalRV.Lang.ExH.downCom_acts
-#verify_clean FormalRV.Lang.ExH.measFreeB_rungCom
-#verify_clean FormalRV.Lang.ExH.measFreeB_downCom
-#verify_clean FormalRV.Lang.ExH.circUnitary_iqftLadder
-#verify_clean FormalRV.Lang.ExH.qft_S
-#verify_clean FormalRV.Lang.ExH.qft_S_entry
-#verify_clean FormalRV.Lang.ExH.qft_S_density
-#verify_clean FormalRV.Lang.ExH.qft_S_total
-#verify_clean FormalRV.Lang.ExH.depth_iqftLadder
-#verify_clean FormalRV.Lang.ExH.wires_rungCell
-#verify_clean FormalRV.Lang.ExH.qft_A
-#verify_clean FormalRV.Lang.ExH.qft_A_gadget
-#verify_clean FormalRV.Lang.ExH.cost_unrollAsc_rung
-#verify_clean FormalRV.Lang.ExH.cost_ladderCell
-#verify_clean FormalRV.Lang.ExH.cost_downFrom
-#verify_clean FormalRV.Lang.ExH.cost_iqftLadder
-#verify_clean FormalRV.Lang.ExH.rungSum_closed
-#verify_clean FormalRV.Lang.ExH.rsum_tail
-#verify_clean FormalRV.Lang.ExH.rsum_zero_closed
-#verify_clean FormalRV.Lang.ExH.qft_R_count
-#verify_clean FormalRV.Lang.ExH.qft_R_count_reading
-#verify_clean FormalRV.Lang.ExH.qft_N_moves
-#verify_clean FormalRV.Lang.ExH.qft_N_not_identity
-#verify_clean FormalRV.Lang.ExH.funbool_gWit
-#verify_clean FormalRV.Lang.ExH.funbool_bitRev_gWit
-#verify_clean FormalRV.Lang.ExH.qft_N_bitRev_required
-#verify_clean FormalRV.Lang.ExH.qft_N_bitRev_required_total
-#verify_clean FormalRV.Lang.ExH.stepAll_chain
-#verify_clean FormalRV.Lang.ExH.opSupports_rungChain
-#verify_clean FormalRV.Lang.ExH.opSupports_ladderCell
-#verify_clean FormalRV.Lang.ExH.opSupports_downFrom
-#verify_clean FormalRV.Lang.ExH.opWires_iqftLadder
-#verify_clean FormalRV.Lang.ExH.sched_rungWires
-#verify_clean FormalRV.Lang.ExH.sched_ladderWires
-#verify_clean FormalRV.Lang.ExH.sched_downWires
-#verify_clean FormalRV.Lang.ExH.length_downWires
-#verify_clean FormalRV.Lang.ExH.foldSum_closed
-#verify_clean FormalRV.Lang.ExH.qft_R_depth
-#verify_clean FormalRV.Lang.ExH.qft_R_depth_eq_gateCount
-#verify_clean FormalRV.Lang.ExH.qft_R_depth_closed
-#verify_clean FormalRV.Lang.ExH.inv_does_not_conjugate_Rz
-#verify_clean FormalRV.Lang.ExH.rz_angle_neg
-#verify_clean FormalRV.Lang.ExH.rz_chain_angle_sum
+#verify_clean FormalRV.QParam.ExH.iqftLadder_unfold
+#verify_clean FormalRV.QParam.ExH.elab_iqftLadder
+#verify_clean FormalRV.QParam.ExH.elab_iqftLadder_zero
+#verify_clean FormalRV.QParam.ExH.elab_iqftLadder_capture
+#verify_clean FormalRV.QParam.ExH.toBaseCom_rungChain
+#verify_clean FormalRV.QParam.ExH.toBaseCom_ladderCell
+#verify_clean FormalRV.QParam.ExH.toBaseCom_downFrom
+#verify_clean FormalRV.QParam.ExH.iqftLadder_lowers
+#verify_clean FormalRV.QParam.ExH.bitRev_eq_applySwapsFrom
+#verify_clean FormalRV.QParam.ExH.bitRev_bitRev
+#verify_clean FormalRV.QParam.ExH.uc_eval_rungCom
+#verify_clean FormalRV.QParam.ExH.uc_eval_ladderCom
+#verify_clean FormalRV.QParam.ExH.uc_eval_downCom
+#verify_clean FormalRV.QParam.ExH.downCom_acts
+#verify_clean FormalRV.QParam.ExH.measFreeB_rungCom
+#verify_clean FormalRV.QParam.ExH.measFreeB_downCom
+#verify_clean FormalRV.QParam.ExH.circUnitary_iqftLadder
+#verify_clean FormalRV.QParam.ExH.qft_S
+#verify_clean FormalRV.QParam.ExH.qft_S_entry
+#verify_clean FormalRV.QParam.ExH.qft_S_density
+#verify_clean FormalRV.QParam.ExH.qft_S_total
+#verify_clean FormalRV.QParam.ExH.depth_iqftLadder
+#verify_clean FormalRV.QParam.ExH.wires_rungCell
+#verify_clean FormalRV.QParam.ExH.qft_A
+#verify_clean FormalRV.QParam.ExH.qft_A_gadget
+#verify_clean FormalRV.QParam.ExH.cost_unrollAsc_rung
+#verify_clean FormalRV.QParam.ExH.cost_ladderCell
+#verify_clean FormalRV.QParam.ExH.cost_downFrom
+#verify_clean FormalRV.QParam.ExH.cost_iqftLadder
+#verify_clean FormalRV.QParam.ExH.rungSum_closed
+#verify_clean FormalRV.QParam.ExH.rsum_tail
+#verify_clean FormalRV.QParam.ExH.rsum_zero_closed
+#verify_clean FormalRV.QParam.ExH.qft_R_count
+#verify_clean FormalRV.QParam.ExH.qft_R_count_reading
+#verify_clean FormalRV.QParam.ExH.qft_N_moves
+#verify_clean FormalRV.QParam.ExH.qft_N_not_identity
+#verify_clean FormalRV.QParam.ExH.funbool_gWit
+#verify_clean FormalRV.QParam.ExH.funbool_bitRev_gWit
+#verify_clean FormalRV.QParam.ExH.qft_N_bitRev_required
+#verify_clean FormalRV.QParam.ExH.qft_N_bitRev_required_total
+#verify_clean FormalRV.QParam.ExH.stepAll_chain
+#verify_clean FormalRV.QParam.ExH.opSupports_rungChain
+#verify_clean FormalRV.QParam.ExH.opSupports_ladderCell
+#verify_clean FormalRV.QParam.ExH.opSupports_downFrom
+#verify_clean FormalRV.QParam.ExH.opWires_iqftLadder
+#verify_clean FormalRV.QParam.ExH.sched_rungWires
+#verify_clean FormalRV.QParam.ExH.sched_ladderWires
+#verify_clean FormalRV.QParam.ExH.sched_downWires
+#verify_clean FormalRV.QParam.ExH.length_downWires
+#verify_clean FormalRV.QParam.ExH.foldSum_closed
+#verify_clean FormalRV.QParam.ExH.qft_R_depth
+#verify_clean FormalRV.QParam.ExH.qft_R_depth_eq_gateCount
+#verify_clean FormalRV.QParam.ExH.qft_R_depth_closed
+#verify_clean FormalRV.QParam.ExH.inv_does_not_conjugate_Rz
+#verify_clean FormalRV.QParam.ExH.rz_angle_neg
+#verify_clean FormalRV.QParam.ExH.rz_chain_angle_sum
 
-end FormalRV.Lang.ExH
+end FormalRV.QParam.ExH

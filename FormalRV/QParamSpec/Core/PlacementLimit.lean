@@ -1,5 +1,5 @@
 /-
-  Exercise.Core.PlacementLimit — ⚠⚠⚠ WHY THE `@map` PLACEMENT PORT CANNOT REMOVE THE 68 SIDE
+  FormalRV.QParamSpec.Core.PlacementLimit — ⚠⚠⚠ WHY THE `@map` PLACEMENT PORT CANNOT REMOVE THE 68 SIDE
   CONDITIONS, MEASURED.  Three compiled facts, and the third is the one that decides it.
 
   THE PLAN UNDER TEST (`.refactor/SYNTAX_PROPOSAL_2026-08-15.md` §1/§2, and the standing brief):
@@ -14,7 +14,7 @@
   normalising, and therefore that **"THE FIX IS A NORMALISER … not a new `MapExpr` constructor, and
   not named bands."**
 
-  `Exercise.Core.normE` (`Syntax.lean` §7b) is that normaliser, with `normE_eval` proving it changes
+  `FormalRV.QParamSpec.Core.normE` (`Syntax.lean` §7b) is that normaliser, with `normE_eval` proving it changes
   no value.  It is not enough, and §1 below is the counterexample.
 
   ══════════════════════════════════════════════════════════════════════════════════════════════
@@ -40,13 +40,13 @@
   §3  ⚠⚠ AND THEY STILL CANNOT PORT EXACTLY — ℕ TRUNCATION IN THE FROZEN CIRCUIT'S OWN ARITHMETIC
   ══════════════════════════════════════════════════════════════════════════════════════════════
   Under named bands, `andChain`'s second control is band-relative: ancilla slot `j-1`, i.e.
-  `anc + (j-1)`.  The frozen circuit writes `(anc + j) - 1` (`Exercise/Oracles.lean:56`).
+  `anc + (j-1)`.  The frozen circuit writes `(anc + j) - 1` (`FormalRV/QParamSpec/Oracles.lean:56`).
   These are DIFFERENT FUNCTIONS over ℕ — at `j = 0` they are `anc` and `anc-1` — and §3 below
   exhibits the split at `anc = 5`.  They agree only on the loop's actual range `j ≥ 1`.
 
   ⇒ No sound normaliser can identify them (`normE` deliberately has no `a-b+b = a` rule; that law
   is FALSE in ℕ, which is the same trap `affineOf` refuses `sub` for).
-  ⇒ **PORTS-EXACTLY — `elabCirc … = .ok Exercise.Programs.<p>` — CANNOT SURVIVE THE PORT.**
+  ⇒ **PORTS-EXACTLY — `elabCirc … = .ok FormalRV.QParamSpec.Programs.<p>` — CANNOT SURVIVE THE PORT.**
 
   ══════════════════════════════════════════════════════════════════════════════════════════════
   WHAT THIS LEAVES, HONESTLY
@@ -62,13 +62,13 @@
   ⚠ None of these is "add a normaliser", which is what the brief budgeted.  `normE` is landed and
   sound and is worth having (§2), but it does not buy the 68.
 -/
-import Exercise.Core.Normalise
+import FormalRV.QParamSpec.Core.Normalise
 import FormalRV.Verifier.ProofGate
 
-namespace Exercise.Core.PlacementLimit
+namespace FormalRV.QParamSpec.Core.PlacementLimit
 
 open FormalRV.Shor.Program.GateLang
-open Exercise.Core
+open FormalRV.QParamSpec.Core
 
 private def V (s : String) : GExpr := .var s
 private def L (n : Nat) : GExpr := .lit n
@@ -110,7 +110,7 @@ theorem per_band_shift_folds_general : normE (.add (V "anc") (L 0)) = V "anc" :=
 
 /-- The band-relative second control of `andChain`. -/
 def bandRel : GExpr := .add (V "anc") (.sub (V "j") (L 1))
-/-- What the frozen circuit writes (`Exercise/Oracles.lean:56`). -/
+/-- What the frozen circuit writes (`FormalRV/QParamSpec/Oracles.lean:56`). -/
 def frozenRel : GExpr := .sub (.add (V "anc") (V "j")) (L 1)
 
 /-- ★★★ THEY ARE DIFFERENT FUNCTIONS.  At `j = 0`, `anc = 5`: `5` against `4`.  ℕ truncation, in
@@ -130,14 +130,14 @@ theorem bandRel_agrees_off_zero :
 -- ★ The normaliser's soundness is the load-bearing fact for any placement work: it licenses
 -- rewriting a placed wire without changing what the circuit means.  Gated HERE rather than in
 -- `Syntax.lean`, which is a base module and does not import the verifier.
-#verify_clean Exercise.Core.normE_eval
-#verify_clean Exercise.Core.PlacementLimit.band_folds_at_zero
-#verify_clean Exercise.Core.PlacementLimit.band_does_not_fold_at_one
-#verify_clean Exercise.Core.PlacementLimit.band_does_not_fold_at_the_ancilla
-#verify_clean Exercise.Core.PlacementLimit.band_does_not_fold_at_a_loop_index
-#verify_clean Exercise.Core.PlacementLimit.per_band_shift_folds
-#verify_clean Exercise.Core.PlacementLimit.per_band_shift_folds_general
-#verify_clean Exercise.Core.PlacementLimit.bandRel_ne_frozenRel_at_zero
-#verify_clean Exercise.Core.PlacementLimit.bandRel_agrees_off_zero
+#verify_clean FormalRV.QParamSpec.Core.normE_eval
+#verify_clean FormalRV.QParamSpec.Core.PlacementLimit.band_folds_at_zero
+#verify_clean FormalRV.QParamSpec.Core.PlacementLimit.band_does_not_fold_at_one
+#verify_clean FormalRV.QParamSpec.Core.PlacementLimit.band_does_not_fold_at_the_ancilla
+#verify_clean FormalRV.QParamSpec.Core.PlacementLimit.band_does_not_fold_at_a_loop_index
+#verify_clean FormalRV.QParamSpec.Core.PlacementLimit.per_band_shift_folds
+#verify_clean FormalRV.QParamSpec.Core.PlacementLimit.per_band_shift_folds_general
+#verify_clean FormalRV.QParamSpec.Core.PlacementLimit.bandRel_ne_frozenRel_at_zero
+#verify_clean FormalRV.QParamSpec.Core.PlacementLimit.bandRel_agrees_off_zero
 
-end Exercise.Core.PlacementLimit
+end FormalRV.QParamSpec.Core.PlacementLimit

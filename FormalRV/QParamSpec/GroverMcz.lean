@@ -1,11 +1,11 @@
 /-
-  Exercise.Spec.GroverMcz — **`mcz` GETS A SEMANTICS, ON THE CANONICAL PATH.**
+  FormalRV.QParamSpec.GroverMcz — **`mcz` GETS A SEMANTICS, ON THE CANONICAL PATH.**
   ══════════════════════════════════════════════════════════════════════════════════════════
-  ★ LANDED 2026-08-15.  `lake build Exercise.Spec.GroverMcz`, EXIT=0.
+  ★ LANDED 2026-08-15.  `lake build FormalRV.QParamSpec.GroverMcz`, EXIT=0.
 
   ## ⚠⚠⚠ READ THIS FIRST — WHY THIS IS NOT A SECOND SEMANTICS
 
-  `mcz` had NO semantics anywhere in the repo: it was syntax in `Exercise/Oracles.lean` and
+  `mcz` had NO semantics anywhere in the repo: it was syntax in `FormalRV/QParamSpec/Oracles.lean` and
   `GateLang.lean` and nothing else, so a gadget could be built, lowered and COSTED with no theorem
   saying what it COMPUTES.  This file closes that — and the ONE thing that must not happen while
   closing it is the invention of a second evaluator.
@@ -58,7 +58,7 @@
   precisely Grover's actual input after the `H` band.
 
   ⇒ THE REMAINING BRIDGE, and it is what `grover_S` and `grover_A` both need: lift these to the
-  VECTOR level as a `Exercise.Spec.Grover.L1.BasisAct`, i.e.
+  VECTOR level as a `FormalRV.QParamSpec.Grover.L1.BasisAct`, i.e.
 
       BasisAct dim U_mcz (fun g => if <conjunction of g on the band> then -1 else 1) id
 
@@ -78,23 +78,23 @@
   No `sorry`, no `decide`, no `native_decide`.  Verified by a real `lake env lean` run carrying a
   deliberately failing sentinel (it errored, so the run was not a false green).
 -/
-import Exercise.Spec.Grover
+import FormalRV.QParamSpec.Grover
 import FormalRV.Arithmetic.Correctness
-import Exercise.Spec.GroverIterate
+import FormalRV.QParamSpec.GroverIterate
 
 open FormalRV.Framework
 open FormalRV.Framework.BaseCom (c_eval)
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Shor.ProgramAdapters.CircTwoRailBridge (pureOf c_eval_embedU_pureOf)
 open FormalRV.BQAlgo
-open FormalRV.Lang (elabAt)
-open Exercise.Spec.Grover (groverGenv andChain_defines lower_unrollAsc_eq)
+open FormalRV.QParam (elabAt)
+open FormalRV.QParamSpec.Grover (groverGenv andChain_defines lower_unrollAsc_eq)
 open Matrix
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-namespace Exercise.Spec.GroverMcz
+namespace FormalRV.QParamSpec.GroverMcz
 
 /-! ## §1. THE GENERIC TRANSPORT LAYER — parametric in the cell family AND the bit-action -/
 
@@ -129,16 +129,16 @@ def revRun (step : Nat → (Nat → Bool) → (Nat → Bool)) : Nat → (Nat →
 theorem lower_reverse_unrollAsc_eq {dim : Nat} {aenv : ArrEnv} {g : Nat → Circ}
     {cell : Nat → BaseCom dim} {env : VarEnv} {off : Nat}
     (hg : ∀ k, (Circ.reverse (g k)).toBaseCom aenv dim env off = some (cell k)) :
-    ∀ m, (Circ.reverse (FormalRV.Lang.unrollAsc g m)).toBaseCom aenv dim env off
+    ∀ m, (Circ.reverse (FormalRV.QParam.unrollAsc g m)).toBaseCom aenv dim env off
           = some (revChain cell m) := by
   intro m
   induction m with
   | zero => rfl
   | succ m ih =>
-      rw [FormalRV.Lang.unrollAsc_succ]
+      rw [FormalRV.QParam.unrollAsc_succ]
       show ((Circ.seq (Circ.reverse (g m))
-        (Circ.reverse (FormalRV.Lang.unrollAsc g m))).toBaseCom aenv dim env off) = _
-      rw [Exercise.Spec.lower_seq_eq aenv (hg m) ih]
+        (Circ.reverse (FormalRV.QParam.unrollAsc g m))).toBaseCom aenv dim env off) = _
+      rw [FormalRV.QParamSpec.lower_seq_eq aenv (hg m) ih]
       rfl
 
 /-- ★ Basis-state transport for the reversed shape. -/
@@ -260,7 +260,7 @@ theorem andChain_lowered_eq {dim : Nat} (aenv : ArrEnv) (env envL : VarEnv) (fu 
   obtain ⟨d, hfind, hparams, hbody⟩ := andChain_defines
   show ((elabAt groverGenv aenv (fu + 1 + 1 + 1 + 1) env
     (Circ.call "andChain" [nE, ancE] MapExpr.idM)).toBaseCom aenv dim envL off) = _
-  rw [FormalRV.Lang.elab_call_idM groverGenv aenv (fu + 1 + 1 + 1) env hfind [nE, ancE]
+  rw [FormalRV.QParam.elab_call_idM groverGenv aenv (fu + 1 + 1 + 1) env hfind [nE, ancE]
         (m := MapExpr.idM) rfl, hparams, hbody]
   show ((elabAt groverGenv aenv (fu + 1 + 1 + 1) env
     (Circ.CCX (.lit 0) (.lit 1) (.lit (ancE.eval env aenv))
@@ -269,11 +269,11 @@ theorem andChain_lowered_eq {dim : Nat} (aenv : ArrEnv) (env envL : VarEnv) (fu 
             (((GExpr.lit (ancE.eval env aenv)).add (GExpr.var "j")).sub (.lit 1))
             ((GExpr.lit (ancE.eval env aenv)).add (GExpr.var "j"))))).toBaseCom
               aenv dim envL off) = _
-  rw [FormalRV.Lang.elab_seq]
-  refine Exercise.Spec.lower_seq_eq aenv ?_ ?_
-  · rw [FormalRV.Lang.elab_CCX]; rfl
-  · rw [FormalRV.Lang.elab_forRange]
-    exact lower_unrollAsc_eq (fun k => by rw [FormalRV.Lang.elab_CCX]; rfl) _
+  rw [FormalRV.QParam.elab_seq]
+  refine FormalRV.QParamSpec.lower_seq_eq aenv ?_ ?_
+  · rw [FormalRV.QParam.elab_CCX]; rfl
+  · rw [FormalRV.QParam.elab_forRange]
+    exact lower_unrollAsc_eq (fun k => by rw [FormalRV.QParam.elab_CCX]; rfl) _
 
 /-- ★★ THE UNCOMPUTE, LOWERED.  ⚠ `elab_inv` gives `(elabAt … f env b).reverse`, so this is
     exactly the object `mcz`'s `Circ.inv (gc "andChain" …)` produces (checked against source). -/
@@ -292,7 +292,7 @@ theorem andChain_reverse_lowered_eq {dim : Nat} (aenv : ArrEnv) (env envL : VarE
   obtain ⟨d, hfind, hparams, hbody⟩ := andChain_defines
   show ((Circ.reverse (elabAt groverGenv aenv (fu + 1 + 1 + 1 + 1) env
     (Circ.call "andChain" [nE, ancE] MapExpr.idM))).toBaseCom aenv dim envL off) = _
-  rw [FormalRV.Lang.elab_call_idM groverGenv aenv (fu + 1 + 1 + 1) env hfind [nE, ancE]
+  rw [FormalRV.QParam.elab_call_idM groverGenv aenv (fu + 1 + 1 + 1) env hfind [nE, ancE]
         (m := MapExpr.idM) rfl, hparams, hbody]
   show ((Circ.reverse (elabAt groverGenv aenv (fu + 1 + 1 + 1) env
     (Circ.CCX (.lit 0) (.lit 1) (.lit (ancE.eval env aenv))
@@ -301,7 +301,7 @@ theorem andChain_reverse_lowered_eq {dim : Nat} (aenv : ArrEnv) (env envL : VarE
             (((GExpr.lit (ancE.eval env aenv)).add (GExpr.var "j")).sub (.lit 1))
             ((GExpr.lit (ancE.eval env aenv)).add (GExpr.var "j")))))).toBaseCom
               aenv dim envL off) = _
-  rw [FormalRV.Lang.elab_seq]
+  rw [FormalRV.QParam.elab_seq]
   show ((Circ.seq
       (Circ.reverse (elabAt groverGenv aenv (fu + 1 + 1) env
         (Circ.forRange "j" (.lit 1) ((GExpr.lit (nE.eval env aenv)).sub (.lit 2))
@@ -311,10 +311,10 @@ theorem andChain_reverse_lowered_eq {dim : Nat} (aenv : ArrEnv) (env envL : VarE
       (Circ.reverse (elabAt groverGenv aenv (fu + 1 + 1) env
         (Circ.CCX (.lit 0) (.lit 1) (.lit (ancE.eval env aenv)))))).toBaseCom
           aenv dim envL off) = _
-  refine Exercise.Spec.lower_seq_eq aenv ?_ ?_
-  · rw [FormalRV.Lang.elab_forRange]
-    exact lower_reverse_unrollAsc_eq (fun k => by rw [FormalRV.Lang.elab_CCX]; rfl) _
-  · rw [FormalRV.Lang.elab_CCX]; rfl
+  refine FormalRV.QParamSpec.lower_seq_eq aenv ?_ ?_
+  · rw [FormalRV.QParam.elab_forRange]
+    exact lower_reverse_unrollAsc_eq (fun k => by rw [FormalRV.QParam.elab_CCX]; rfl) _
+  · rw [FormalRV.QParam.elab_CCX]; rfl
 
 /-! ## §5. THE CONTRACT — THE CHAIN'S BASIS ACTION -/
 
@@ -654,18 +654,18 @@ theorem control_conjUpto_is_real (off : Nat) (f : Nat → Bool) :
   rw [show off+0+2 = off+2 by omega, show off+1+2 = off+3 by omega,
     show off+2+2 = off+4 by omega]
 
-end Exercise.Spec.GroverMcz
+end FormalRV.QParamSpec.GroverMcz
 
 /-! ## §12.  THE VERIFIER GATE -/
 
-#verify_clean Exercise.Spec.GroverMcz.andChain_basis_action
-#verify_clean Exercise.Spec.GroverMcz.andChainRun_band
-#verify_clean Exercise.Spec.GroverMcz.andChainRun_off_band
-#verify_clean Exercise.Spec.GroverMcz.andChain_compute_uncompute
-#verify_clean Exercise.Spec.GroverMcz.kick_scalar
-#verify_clean Exercise.Spec.GroverMcz.kick_scalar_neg_pi
-#verify_clean Exercise.Spec.GroverMcz.mcz_kick_scalar_is_conjunction
-#verify_clean Exercise.Spec.GroverMcz.mcz_body_identity_on_basis
-#verify_clean Exercise.Spec.GroverMcz.control_hC_satisfiable
-#verify_clean Exercise.Spec.GroverMcz.control_loop_nonempty
-#verify_clean Exercise.Spec.GroverMcz.control_conjUpto_is_real
+#verify_clean FormalRV.QParamSpec.GroverMcz.andChain_basis_action
+#verify_clean FormalRV.QParamSpec.GroverMcz.andChainRun_band
+#verify_clean FormalRV.QParamSpec.GroverMcz.andChainRun_off_band
+#verify_clean FormalRV.QParamSpec.GroverMcz.andChain_compute_uncompute
+#verify_clean FormalRV.QParamSpec.GroverMcz.kick_scalar
+#verify_clean FormalRV.QParamSpec.GroverMcz.kick_scalar_neg_pi
+#verify_clean FormalRV.QParamSpec.GroverMcz.mcz_kick_scalar_is_conjunction
+#verify_clean FormalRV.QParamSpec.GroverMcz.mcz_body_identity_on_basis
+#verify_clean FormalRV.QParamSpec.GroverMcz.control_hC_satisfiable
+#verify_clean FormalRV.QParamSpec.GroverMcz.control_loop_nonempty
+#verify_clean FormalRV.QParamSpec.GroverMcz.control_conjUpto_is_real

@@ -1,5 +1,5 @@
 /-
-  FormalRV.Lang.Ex2_AdderCorrect — **EXERCISE 2, LAYER 2: THE ARITHMETIC.**
+  FormalRV.QParam.Ex2_AdderCorrect — **EXERCISE 2, LAYER 2: THE ARITHMETIC.**
 
   ## What this file does, and how little of it there is
 
@@ -43,7 +43,7 @@
     on-syntax bit-value interpretations; the point of the exercise is that a correctness theorem for
     a parametric program does not need any of them.
 -/
-import FormalRV.Lang.Ex2_Adder
+import FormalRV.QParam.Ex2_Adder
 import FormalRV.Arithmetic.Cuccaro.CuccaroAdderCorrectness
 import FormalRV.Arithmetic.Cuccaro.CuccaroAdderResource
 import FormalRV.Verifier.ProofGate
@@ -51,7 +51,7 @@ import FormalRV.Verifier.ProofGate
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-namespace FormalRV.Lang.Ex2
+namespace FormalRV.QParam.Ex2
 
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
@@ -167,13 +167,13 @@ theorem adder_program_env_irrelevant (h : IsCuccaroEnv genv) (n q : Nat)
     g = g' := by
   rw [adderGate_eq genv aenv env f h n q g hg, adderGate_eq genv aenv' env' f h n q g' hg']
 
-end FormalRV.Lang.Ex2
+end FormalRV.QParam.Ex2
 
-#verify_clean FormalRV.Lang.Ex2.adderProgram_lowering_succeeds
-#verify_clean FormalRV.Lang.Ex2.adderGate_eq
-#verify_clean FormalRV.Lang.Ex2.adder_program_correct
-#verify_clean FormalRV.Lang.Ex2.adder_program_preserves_read
-#verify_clean FormalRV.Lang.Ex2.adder_program_restores_carry
-#verify_clean FormalRV.Lang.Ex2.adder_program_verified
-#verify_clean FormalRV.Lang.Ex2.adder_program_fuel_irrelevant
-#verify_clean FormalRV.Lang.Ex2.adder_program_env_irrelevant
+#verify_clean FormalRV.QParam.Ex2.adderProgram_lowering_succeeds
+#verify_clean FormalRV.QParam.Ex2.adderGate_eq
+#verify_clean FormalRV.QParam.Ex2.adder_program_correct
+#verify_clean FormalRV.QParam.Ex2.adder_program_preserves_read
+#verify_clean FormalRV.QParam.Ex2.adder_program_restores_carry
+#verify_clean FormalRV.QParam.Ex2.adder_program_verified
+#verify_clean FormalRV.QParam.Ex2.adder_program_fuel_irrelevant
+#verify_clean FormalRV.QParam.Ex2.adder_program_env_irrelevant

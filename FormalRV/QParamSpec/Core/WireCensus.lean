@@ -1,7 +1,7 @@
 /-
-  Exercise.Core.WireCensus — THE CENSUS, AS CHECKED FACTS.
+  FormalRV.QParamSpec.Core.WireCensus — THE CENSUS, AS CHECKED FACTS.
   ═══════════════════════════════════════════════════════
-  `Exercise/Core/Disjoint.lean` §0 states counts.  A count in a comment is a CLAIM; this file makes
+  `FormalRV/QParamSpec/Core/Disjoint.lean` §0 states counts.  A count in a comment is a CLAIM; this file makes
   it a `#guard`.  It walks every wire-position `GExpr` in the five programs and the transitive
   gadget closure of each, classifies it, and asserts the totals.  If a gadget body changes, the
   guard fails and the design note stops being true silently.
@@ -17,10 +17,10 @@
   a call substitutes an expression in the caller's loop variable for the parameter, and affine ∘
   affine is affine only when both links are affine.
 -/
-import Exercise.Programs
+import FormalRV.QParamSpec.Programs
 import FormalRV.Shor.Program.Gadgets
 
-namespace Exercise.Core.WireCensus
+namespace FormalRV.QParamSpec.Core.WireCensus
 
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Shor.Program
@@ -29,10 +29,10 @@ set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
 /-- Oracles + the Gidney library + the vanilla-Shor gadgets — the environment the five programs
-    resolve against (identical to `Exercise.GadgetLibrary.fullEnv`, restated to avoid importing the emitter,
+    resolve against (identical to `FormalRV.QParamSpec.GadgetLibrary.fullEnv`, restated to avoid importing the emitter,
     whose top-level `#eval` rewrites the `.qprog` files). -/
 def fullEnv : GadgetEnv :=
-  Exercise.Oracles.exerciseGadgets
+  FormalRV.QParamSpec.Oracles.exerciseGadgets
     ++ GidneyPrograms.gidneyGadgets
     ++ Gadgets.shorGadgets
 
@@ -256,11 +256,11 @@ def hitsOf (c : Circ) (label : String) : List Hit :=
 
 def count (hs : List Hit) (k : Cls) : Nat := (hs.filter (fun h => clsOf h == k)).length
 
-def djH     : List Hit := hitsOf Exercise.Programs.dj "DJ"
-def groverH : List Hit := hitsOf Exercise.Programs.grover "Grover"
-def maH     : List Hit := hitsOf Exercise.Programs.measAdder "MeasAdder"
-def lookupH : List Hit := hitsOf Exercise.Programs.lookup "Lookup"
-def shorH   : List Hit := hitsOf Exercise.Programs.shor "Shor"
+def djH     : List Hit := hitsOf FormalRV.QParamSpec.Programs.dj "DJ"
+def groverH : List Hit := hitsOf FormalRV.QParamSpec.Programs.grover "Grover"
+def maH     : List Hit := hitsOf FormalRV.QParamSpec.Programs.measAdder "MeasAdder"
+def lookupH : List Hit := hitsOf FormalRV.QParamSpec.Programs.lookup "Lookup"
+def shorH   : List Hit := hitsOf FormalRV.QParamSpec.Programs.shor "Shor"
 def allH    : List Hit := djH ++ groverH ++ maH ++ lookupH ++ shorH
 
 /-! ## §5. THE ASSERTED CENSUS
@@ -268,19 +268,19 @@ def allH    : List Hit := djH ++ groverH ++ maH ++ lookupH ++ shorH
 ⚠ These are the numbers `Disjoint.lean` §0 quotes.  They are checked here, not asserted there. -/
 
 -- gadget closure sizes: the `.qprog` listings report 1, 3, 11, 2, 25.
-#guard (closure fullEnv Exercise.Programs.dj).length        == 1
-#guard (closure fullEnv Exercise.Programs.grover).length    == 3
-#guard (closure fullEnv Exercise.Programs.measAdder).length == 11
-#guard (closure fullEnv Exercise.Programs.lookup).length    == 2
-#guard (closure fullEnv Exercise.Programs.shor).length      == 25
+#guard (closure fullEnv FormalRV.QParamSpec.Programs.dj).length        == 1
+#guard (closure fullEnv FormalRV.QParamSpec.Programs.grover).length    == 3
+#guard (closure fullEnv FormalRV.QParamSpec.Programs.measAdder).length == 11
+#guard (closure fullEnv FormalRV.QParamSpec.Programs.lookup).length    == 2
+#guard (closure fullEnv FormalRV.QParamSpec.Programs.shor).length      == 25
 
 -- ★ the five closures are PAIRWISE DISJOINT (42 distinct gadgets), so the per-program wire counts
 --   below add up with no double counting.
-#guard (closure fullEnv Exercise.Programs.dj
-        ++ closure fullEnv Exercise.Programs.grover
-        ++ closure fullEnv Exercise.Programs.measAdder
-        ++ closure fullEnv Exercise.Programs.lookup
-        ++ closure fullEnv Exercise.Programs.shor).eraseDups.length == 42
+#guard (closure fullEnv FormalRV.QParamSpec.Programs.dj
+        ++ closure fullEnv FormalRV.QParamSpec.Programs.grover
+        ++ closure fullEnv FormalRV.QParamSpec.Programs.measAdder
+        ++ closure fullEnv FormalRV.QParamSpec.Programs.lookup
+        ++ closure fullEnv FormalRV.QParamSpec.Programs.shor).eraseDups.length == 42
 
 /-! ⚠★ **RE-COUNTED 2026-08-14 — the MeasAdder column moved because the PROGRAM was corrected.**
 
@@ -307,7 +307,7 @@ gadget-closure sizes and `subExprs` below are untouched.
 
 ★★ SECOND MOVE, 2026-08-16 — LOOKUP'S RELEASE.  `Exercise/programs/Lookup.qprog` was repointed from
 `unaryQROM` / `unaryQROMSeg` (Z-basis `Circ.mz` release, which MEASURES THE ADDRESS BIT — see
-`Exercise/Spec/Lookup.lean` §10a-bis) to `unaryQROMCoh` / `unaryQROMSegCoh` (Gidney's X-basis
+`FormalRV/QParamSpec/Lookup.lean` §10a-bis) to `unaryQROMCoh` / `unaryQROMSegCoh` (Gidney's X-basis
 measured AND-uncompute).  The corrected release adds five wire expressions per node
 (`H(anc)`, `H(addr)` twice, the `CX(ctrl, addr)` pair, `X(anc)`), all of them `unit` class, and the
 sole non-affine expression is now owned by `unaryQROMSegCoh`.
@@ -525,7 +525,7 @@ private def instAt (i : Nat) (c : Circ) : Circ :=
 #guard (aliases (instAdder 8)) == []
 
 private def instMcz (n anc : Nat) : Circ :=
-  Circ.instantiate Exercise.Oracles.exerciseGadgets [] 256 [("n", n), ("anc", anc)]
+  Circ.instantiate FormalRV.QParamSpec.Oracles.exerciseGadgets [] 256 [("n", n), ("anc", anc)]
     (Circ.call "mcz" [.var "n", .var "anc"] MapExpr.idM)
 
 /-! The Grover placement precondition `anc ≥ n` is REAL: below it the multi-controlled Z aliases.
@@ -536,4 +536,4 @@ private def instMcz (n anc : Nat) : Circ :=
 #guard (aliases (instMcz 4 4)) == []
 #guard (aliases (instMcz 8 8)) == []
 
-end Exercise.Core.WireCensus
+end FormalRV.QParamSpec.Core.WireCensus

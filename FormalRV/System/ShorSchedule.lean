@@ -264,8 +264,8 @@ serves all eight, and what a bank of `F` buys is DELIVERY RATE, which lives in `
 Round-robin `k % F` is the honest label — `k` at `F = 28`, all-zero at `F = 1`. -/
 def tBlockOp (R N d j t a k : Nat) : SysProg.SysOp :=
   { kind := .requestMagic 0        -- `k % F` at the `F = 1` this concrete block is built for
-    qubits := [.lit (xw j), .lit (yw R t), .lit (ww R N a), .lit (mw R N N k)]
-    startAt := ⟨.mul (.lit k) (.lit (blockCycles d)), .cycles⟩ }
+    qubits := [SysProg.Site.patchAt (.lit (xw j)), SysProg.Site.patchAt (.lit (yw R t)), SysProg.Site.patchAt (.lit (ww R N a)), SysProg.Site.patchAt (.lit (mw R N N k))]
+    startAt := ⟨.mul (.lit k) (.lit (blockCycles d)), .us⟩ }
 
 /-- The Toffoli body in the fixed IR: eight blocks in series. -/
 def toffoliProg (R N d j t a : Nat) : SysProg.SysProg :=
@@ -273,7 +273,7 @@ def toffoliProg (R N d j t a : Nat) : SysProg.SysProg :=
 
 /-- The inner adder loop: `T` Toffolis, one every `toffoliCycles d`. -/
 def adderLoop (R N d j a T : Nat) : SysProg.SysProg :=
-  .forRange "t" (.lit 0) (.lit T) ⟨.lit (toffoliCycles d), .cycles⟩ (toffoliProg R N d j 0 a)
+  .forRange "t" (.lit 0) (.lit T) ⟨.lit (toffoliCycles d), .us⟩ (toffoliProg R N d j 0 a)
 
 /-- **★★ THE BODY IS EIGHT SYSCALLS** — read by the IR's own walk, not by the trace. -/
 theorem toffoliProg_syscalls (env : String → Nat) :
@@ -284,7 +284,7 @@ adder — this is one rewrite. -/
 theorem adderLoop_syscalls (env : String → Nat) (T : Nat) :
     SysProg.progSyscalls env (adderLoop 8 4 27 0 0 T) = T * 8 := by
   rw [adderLoop, SysProg.progSyscalls_forRange_uniform env "t" (.lit 0) (.lit T)
-        ⟨.lit (toffoliCycles 27), .cycles⟩ _ 8 (fun _ => rfl)]
+        ⟨.lit (toffoliCycles 27), .us⟩ _ 8 (fun _ => rfl)]
   simp [IdxExpr.eval]
 
 /-- **★★ THE LISTING IS BOUNDED** — the adder loop prints its body once, so `T = 4095` and `T = 4`
@@ -297,7 +297,7 @@ listing cannot mistake surface-code cycles for a wall-clock time, which is the c
 produced two contradictory magic-bank definitions in this repository (`12000 µs` against
 `135 cycles`, both stored as bare `Nat`s; see `SysProg.unit_mismatch_is_caught`). -/
 theorem printed_period_has_units :
-    SysProg.Time.pretty ⟨.lit (toffoliCycles 27), .cycles⟩ = "1080cy" := by
+    SysProg.Time.pretty ⟨.lit (toffoliCycles 27), .us⟩ = "1080 µs" := by
   rw [toffoli_cycles_27]; rfl
 
 /-! ## §7. ★★ THE FULLY PARAMETRIC LOOP — the artifact the VM actually reads.
@@ -327,24 +327,22 @@ def tBlockOpP (d F k : Nat) : SysProg.SysOp :=
     -- ⚠ A8: `k % F`, not `k` — see `tBlockOp` above.  Eight serial blocks do not need eight
     -- factory POSITIONS; a bank of `F` buys delivery RATE, which lives in `factory_period`.
     kind := .requestMagic (k % F)
-    qubits := [.var "j", .add (.var "R") (.var "t"),
-               .add (.add (.var "R") (.var "T")) (.var "a"),
-               .add (.add (.add (.var "R") (.var "T")) (.var "A")) (.lit k)]
-    startAt := ⟨.mul (.lit k) (.lit (blockCyclesF d F)), .cycles⟩ }
+    qubits := [SysProg.Site.patchAt (.var "j"), SysProg.Site.patchAt (.add (.var "R") (.var "t")), SysProg.Site.patchAt (.add (.add (.var "R") (.var "T")) (.var "a")), SysProg.Site.patchAt (.add (.add (.add (.var "R") (.var "T")) (.var "A")) (.lit k))]
+    startAt := ⟨.mul (.lit k) (.lit (blockCyclesF d F)), .us⟩ }
 
 def toffoliProgP (d F : Nat) : SysProg.SysProg :=
   (List.range 8).foldr (fun k acc => .seq (.op (tBlockOpP d F k)) acc) .skip
 
 /-- The inner adder loop with a SYMBOLIC trip count. -/
 def adderLoopP (d F : Nat) : SysProg.SysProg :=
-  .forRange "t" (.lit 0) (.var "T") ⟨.lit (toffoliCyclesF d F), .cycles⟩ (toffoliProgP d F)
+  .forRange "t" (.lit 0) (.var "T") ⟨.lit (toffoliCyclesF d F), .us⟩ (toffoliProgP d F)
 
 /-- **★★ PRICED AT EVERY TRIP COUNT AT ONCE.**  Not `T` for a fixed `T`: the bound is a variable, so
 this one statement covers `env "T" = 4095` and every other binding. -/
 theorem adderLoopP_syscalls (env : String → Nat) (F : Nat) :
     SysProg.progSyscalls env (adderLoopP 27 F) = env "T" * 8 := by
   rw [adderLoopP, SysProg.progSyscalls_forRange_uniform env "t" (.lit 0) (.var "T")
-        ⟨.lit (toffoliCyclesF 27 F), .cycles⟩ _ 8 (fun _ => rfl)]
+        ⟨.lit (toffoliCyclesF 27 F), .us⟩ _ 8 (fun _ => rfl)]
   simp [IdxExpr.eval]
 
 -- ⚠ NO THEOREM HERE ABOUT THE LISTING BEING PARAMETER-FREE.  `SysProg.pretty` takes no environment,
@@ -385,28 +383,28 @@ makes that true at every level. -/
 /-- The modular multiplication loop: `A` adders, one every `T · toffoliCycles` cycles. -/
 def modMulLoopP (d F : Nat) : SysProg.SysProg :=
   .forRange "a" (.lit 0) (.var "A")
-    ⟨.mul (.var "T") (.lit (toffoliCyclesF d F)), .cycles⟩ (adderLoopP d F)
+    ⟨.mul (.var "T") (.lit (toffoliCyclesF d F)), .us⟩ (adderLoopP d F)
 
 /-- The modular exponentiation loop: `R` multiplications, one every `A · T · toffoliCycles`. -/
 def modExpLoopP (d F : Nat) : SysProg.SysProg :=
   .forRange "j" (.lit 0) (.var "R")
-    ⟨.mul (.var "A") (.mul (.var "T") (.lit (toffoliCyclesF d F))), .cycles⟩ (modMulLoopP d F)
+    ⟨.mul (.var "A") (.mul (.var "T") (.lit (toffoliCyclesF d F))), .us⟩ (modMulLoopP d F)
 
 /-- **★★ THE WHOLE MODEXP, PRICED WITHOUT ENTERING IT.**  `R · A · T · 8` system calls, from three
 rewrites — one per loop.  At RSA-2048 that is a number no enumeration could reach. -/
 theorem modExpLoopP_syscalls (env : String → Nat) (F : Nat) :
     SysProg.progSyscalls env (modExpLoopP 27 F) = env "R" * (env "A" * (env "T" * 8)) := by
   rw [modExpLoopP, SysProg.progSyscalls_forRange_uniform env "j" (.lit 0) (.var "R")
-        ⟨.mul (.var "A") (.mul (.var "T") (.lit (toffoliCyclesF 27 F))), .cycles⟩ _
+        ⟨.mul (.var "A") (.mul (.var "T") (.lit (toffoliCyclesF 27 F))), .us⟩ _
         (env "A" * (env "T" * 8)) ?uni]
   · simp [IdxExpr.eval]
   · intro i
     rw [modMulLoopP, SysProg.progSyscalls_forRange_uniform _ "a" (.lit 0) (.var "A")
-          ⟨.mul (.var "T") (.lit (toffoliCyclesF 27 F)), .cycles⟩ _ (env "T" * 8) ?uni2]
+          ⟨.mul (.var "T") (.lit (toffoliCyclesF 27 F)), .us⟩ _ (env "T" * 8) ?uni2]
     · simp [IdxExpr.eval, upd]
     · intro i'
       rw [adderLoopP, SysProg.progSyscalls_forRange_uniform _ "t" (.lit 0) (.var "T")
-            ⟨.lit (toffoliCyclesF 27 F), .cycles⟩ _ 8 (fun _ => rfl)]
+            ⟨.lit (toffoliCyclesF 27 F), .us⟩ _ 8 (fun _ => rfl)]
       simp [IdxExpr.eval, upd]
 
 /-- **★★ AND THE LISTING IS STILL NINE LINES.**  Three nested loops add three nodes, not `R·A·T`
@@ -455,8 +453,8 @@ theorem rotation_count_never_truncates (env : String → Nat) (h : env "k" < env
 syntax and does NOT sequence time — every start is declared, never inferred. -/
 def rotOp (base : IdxExpr) : SysProg.SysOp :=
   { kind := .requestMagic 0
-    qubits := [.var "i", .add (.add (.var "R") (.var "T")) (.var "A")]
-    startAt := ⟨base, .cycles⟩ }
+    qubits := [SysProg.Site.patchAt (.var "i"), SysProg.Site.patchAt (.add (.add (.var "R") (.var "T")) (.var "A"))]
+    startAt := ⟨base, .us⟩ }
 
 /-- Cycles the whole modular exponentiation occupies: `R · A · T · toffoliCycles`. -/
 def modExpSpan (d F : Nat) : IdxExpr :=
@@ -467,9 +465,9 @@ def iqftLoopP (d F : Nat) : SysProg.SysProg :=
   let pu : IdxExpr := .lit (blockCyclesF d F)
   let pk : IdxExpr := .mul (.mul (.lit 2) (.var "R")) pu
   let pi : IdxExpr := .mul (.var "R") pk
-  .forRange "i" (.lit 0) (.var "R") ⟨pi, .cycles⟩
-    (.forRange "k" (.lit 0) (.var "i") ⟨pk, .cycles⟩
-      (.forRange "%u" (.lit 0) rotWeightE ⟨pu, .cycles⟩
+  .forRange "i" (.lit 0) (.var "R") ⟨pi, .us⟩
+    (.forRange "k" (.lit 0) (.var "i") ⟨pk, .us⟩
+      (.forRange "%u" (.lit 0) rotWeightE ⟨pu, .us⟩
         (.op (rotOp (modExpSpan d F)))))
 
 /-! ### §9b. ★★ THE IQFT'S SERIALISER IS THE MAGIC BAND, NOT THE ALGORITHM.
@@ -492,16 +490,16 @@ speedup.  The honest statement is a trade-off, not an optimisation. -/
 /-- The same rotation, drawn from a magic site indexed by the exponent wire. -/
 def rotOpWide (base : IdxExpr) : SysProg.SysOp :=
   { kind := .requestMagic 0
-    qubits := [.var "i", .add (.add (.add (.var "R") (.var "T")) (.var "A")) (.var "i")]
-    startAt := ⟨base, .cycles⟩ }
+    qubits := [SysProg.Site.patchAt (.var "i"), SysProg.Site.patchAt (.add (.add (.add (.var "R") (.var "T")) (.var "A")) (.var "i"))]
+    startAt := ⟨base, .us⟩ }
 
 /-- The inverse QFT over a magic band of width `R`, one site per exponent wire. -/
 def iqftLoopWideP (d F : Nat) : SysProg.SysProg :=
   let pu : IdxExpr := .lit (blockCyclesF d F)
   let pk : IdxExpr := .mul (.mul (.lit 2) (.var "R")) pu
-  .forRange "i" (.lit 0) (.var "R") ⟨pu, .cycles⟩
-    (.forRange "k" (.lit 0) (.var "i") ⟨pk, .cycles⟩
-      (.forRange "%u" (.lit 0) rotWeightE ⟨pu, .cycles⟩
+  .forRange "i" (.lit 0) (.var "R") ⟨pu, .us⟩
+    (.forRange "k" (.lit 0) (.var "i") ⟨pk, .us⟩
+      (.forRange "%u" (.lit 0) rotWeightE ⟨pu, .us⟩
         (.op (rotOpWide (modExpSpan d F)))))
 
 /-- **★★ THE WIDE BAND HAS NO COMMON WIRE.**  Two rotations on different exponent wires share

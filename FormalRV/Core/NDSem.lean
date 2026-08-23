@@ -18,7 +18,7 @@
   What survives is what is actually used: the state-vector vocabulary
   (`StateVec`, `basisState`, `prob_outcome`) — 78 / 42 external sites — and the
   `nd_eval` inductive itself, whose one consumer is
-  `FormalRV/Lang/Ex3_MeasUncompute.lean`.  ★ Do NOT re-grow the equivalence
+  `FormalRV/QParam/Ex3_MeasUncompute.lean`.  ★ Do NOT re-grow the equivalence
   algebra here: `Core/DensitySem.lean`'s `c_equiv` is the surviving one.
 -/
 import FormalRV.Core.UnitaryOps

@@ -1,5 +1,5 @@
 /-
-  Exercise.Spec.MeasAdderSpace — ★★★ `hRspace` CLOSED, `R_space_split` CLOSED, `hNmoves` reduced,
+  FormalRV.QParamSpec.MeasAdderSpace — ★★★ `hRspace` CLOSED, `R_space_split` CLOSED, `hNmoves` reduced,
   and a compiled REPAIR for `hNrefuted`.
 
   ★ `measAdder_R_space_holds` — both directions, ∀ `dim`, `env`, `n ≥ 2`, on BOTH index spaces.
@@ -90,7 +90,7 @@
      summand — `CX 2 4` at `dim = 3` is `P₀` on wire 2, NOT the zero matrix
      (`measAdder_cx24_at_dim3_is_proj0`), and since wire 2 was just released to `|0⟩` it acts as
      the IDENTITY (`cx_out_of_band_channel_is_identity`).
-  ⇒ THE REPAIR IS PROVED — and, since 2026-08-16, LANDED IN `Exercise/Spec/MeasAdder.lean` §5a–§5c
+  ⇒ THE REPAIR IS PROVED — and, since 2026-08-16, LANDED IN `FormalRV/QParamSpec/MeasAdder.lean` §5a–§5c
   rather than declared here: `measAdder_N_false_at` IS the four-limb `n = 1` disjunction,
   `measAdder_N_refuted_holds` refutes all four, and `measAdderSpec` no longer takes `hNrefuted`.
   A replacement declared in THIS file could not fill a field of a record declared upstream of it.
@@ -98,7 +98,7 @@
   SATISFIES; they survive as `measAdder_coherence_at_n2` / `measAdder_S_at_width_one` (positive
   properties, believed true, OPEN) and `measAdder_N_retired` still carries their disjunction.
 -/
-import Exercise.Spec.MeasAdderDepth
+import FormalRV.QParamSpec.MeasAdderDepth
 import FormalRV.Shor.Program.Elaborate
 import FormalRV.Arithmetic.Adder.Gidney
 import FormalRV.Arithmetic.RippleCarryAdder.ClassicalBridge.InputEval
@@ -109,15 +109,15 @@ set_option autoImplicit false
 set_option relaxedAutoImplicit false
 set_option maxRecDepth 8000
 
-namespace Exercise.Spec.MeasAdder
+namespace FormalRV.QParamSpec.MeasAdder
 
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
-open FormalRV.Lang (elabAt)
-open Exercise.Programs (measAdder)
+open FormalRV.QParam (elabAt)
+open FormalRV.QParamSpec.Programs (measAdder)
 open FormalRV.BQAlgo (adder_input_F adder_input_F_at_read_idx adder_input_F_at_target_idx
   adder_input_F_at_carry_idx gidney_target_val_testBit)
-open FormalRV.Lang.ExH (circDepth opWires)
+open FormalRV.QParam.ExH (circDepth opWires)
 open FormalRV.Shor.Program.GidneyPrograms (gidneyGadgets)
 
 /-! ## §W1. THE WIRE LISTS, IN CLOSED FORM
@@ -187,33 +187,33 @@ theorem WirL_seq {env : VarEnv} {aenv : ArrEnv} {a b : Circ} {La Lb : List Nat}
 
 theorem WirL_skip {env : VarEnv} {aenv : ArrEnv} : WirL env aenv Circ.skip [] := rfl
 
-/-- ★ **`WirL` IS AN INSTANCE OF THE ONE TRAVERSAL** (`Exercise/Core/Ledger.lean`). -/
-def wirLLedger (env : VarEnv) (aenv : ArrEnv) : Exercise.Core.Ledger (List Nat) :=
-  Exercise.Core.Ledger.ofList (WirL env aenv) WirL_skip (fun ha hb => WirL_seq ha hb)
+/-- ★ **`WirL` IS AN INSTANCE OF THE ONE TRAVERSAL** (`FormalRV/QParamSpec/Core/Ledger.lean`). -/
+def wirLLedger (env : VarEnv) (aenv : ArrEnv) : FormalRV.QParamSpec.Core.Ledger (List Nat) :=
+  FormalRV.QParamSpec.Core.Ledger.ofList (WirL env aenv) WirL_skip (fun ha hb => WirL_seq ha hb)
 
 private theorem wl_elab_ite_pos {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) (p : GPred)
     (a b : Circ) (hp : p.eval eenv aenv = true) {L : List Nat}
     (ha : WirL lenv aenv (elabAt genv aenv f eenv a) L) :
     WirL lenv aenv (elabAt genv aenv (f + 1) eenv (Circ.ite p a b)) L :=
-  Exercise.Core.Ledger.elab_ite_pos (Q := fun c => WirL lenv aenv c L) genv aenv f eenv a b hp ha
+  FormalRV.QParamSpec.Core.Ledger.elab_ite_pos (Q := fun c => WirL lenv aenv c L) genv aenv f eenv a b hp ha
 
 private theorem wl_elab_ite_neg {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) (p : GPred)
     (a b : Circ) (hp : p.eval eenv aenv = false) {L : List Nat}
     (hbb : WirL lenv aenv (elabAt genv aenv f eenv b) L) :
     WirL lenv aenv (elabAt genv aenv (f + 1) eenv (Circ.ite p a b)) L :=
-  Exercise.Core.Ledger.elab_ite_neg (Q := fun c => WirL lenv aenv c L) genv aenv f eenv a b hp hbb
+  FormalRV.QParamSpec.Core.Ledger.elab_ite_neg (Q := fun c => WirL lenv aenv c L) genv aenv f eenv a b hp hbb
 
 theorem WirL_unrollAsc (env : VarEnv) (aenv : ArrEnv) {g : Nat → Circ}
     (F : Nat → List Nat) (hg : ∀ k, WirL env aenv (g k) (F k))
     (G : Nat → List Nat) (h0 : G 0 = []) (hs : ∀ m, G (m+1) = G m ++ F m) :
-    ∀ m, WirL env aenv (FormalRV.Lang.unrollAsc g m) (G m) :=
+    ∀ m, WirL env aenv (FormalRV.QParam.unrollAsc g m) (G m) :=
   fun m => (wirLLedger env aenv).unrollAsc F G h0 hs m (fun k _ => hg k)
 
 theorem WirL_unrollAsc_head_rest (env : VarEnv) (aenv : ArrEnv) {g : Nat → Circ}
     (L0 : List Nat) (F : Nat → List Nat)
     (h0 : WirL env aenv (g 0) L0) (hs : ∀ k, WirL env aenv (g (k+1)) (F k))
     (G : Nat → List Nat) (hG0 : G 0 = L0) (hGs : ∀ m, G (m+1) = G m ++ F m) :
-    ∀ m, WirL env aenv (FormalRV.Lang.unrollAsc g (m+1)) (G m) :=
+    ∀ m, WirL env aenv (FormalRV.QParam.unrollAsc g (m+1)) (G m) :=
   fun m => (wirLLedger env aenv).unrollAsc_head_rest L0 F G hG0 hGs m h0 (fun k _ => hs k)
 
 /-! ## §W3. THE PER-GADGET WIRE LEDGER -/
@@ -223,7 +223,7 @@ theorem gidneyFirst_elab_wl {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) (args
     WirL lenv aenv (elabAt genv aenv (f + 4) eenv (Circ.call "gidneyFirst" args mp)) wFirst := by
   obtain ⟨d, hfind, _, hbody⟩ := gidneyFirst_defines
   show WirL lenv aenv (elabAt genv aenv (f + 3 + 1) eenv (Circ.call "gidneyFirst" args mp)) wFirst
-  rw [FormalRV.Lang.elab_call_idM genv aenv (f + 3) eenv hfind args hm, hbody]
+  rw [FormalRV.QParam.elab_call_idM genv aenv (f + 3) eenv hfind args hm, hbody]
   rfl
 
 theorem gidneyInterior_elab_wl {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) (iE : GExpr)
@@ -233,7 +233,7 @@ theorem gidneyInterior_elab_wl {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) (i
   obtain ⟨d, hfind, hparams, hbody⟩ := gidneyInterior_defines
   show WirL lenv aenv (elabAt genv aenv (f + 4 + 1) eenv (Circ.call "gidneyInterior" [iE] mp))
     (wInt i)
-  rw [FormalRV.Lang.elab_call_idM genv aenv (f + 4) eenv hfind [iE] hm, hparams, hbody]
+  rw [FormalRV.QParam.elab_call_idM genv aenv (f + 4) eenv hfind [iE] hm, hparams, hbody]
   simp only [List.map_cons, List.map_nil]
   rw [hi]
   rfl
@@ -245,7 +245,7 @@ theorem gidneyLast_elab_wl {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) (iE : 
   obtain ⟨d, hfind, hparams, hbody⟩ := gidneyLast_defines
   show WirL lenv aenv (elabAt genv aenv (f + 3 + 1) eenv (Circ.call "gidneyLast" [iE] mp))
     (wLast i)
-  rw [FormalRV.Lang.elab_call_idM genv aenv (f + 3) eenv hfind [iE] hm, hparams, hbody]
+  rw [FormalRV.QParam.elab_call_idM genv aenv (f + 3) eenv hfind [iE] hm, hparams, hbody]
   simp only [List.map_cons, List.map_nil]
   rw [hi]
   refine WirL_seq (La := [3*i, 3*i+1, 3*i+2]) (Lb := [3*(i-1)+2, 3*i+2]) rfl
@@ -260,10 +260,10 @@ theorem finalCxCascade_elab_wl {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) (n
   obtain ⟨d, hfind, hparams, hbody⟩ := finalCxCascade_defines
   show WirL lenv aenv (elabAt genv aenv (f + 2 + 1) eenv (Circ.call "finalCxCascade" [nE] mp))
     (wCas nv)
-  rw [FormalRV.Lang.elab_call_idM genv aenv (f + 2) eenv hfind [nE] hm, hparams, hbody,
+  rw [FormalRV.QParam.elab_call_idM genv aenv (f + 2) eenv hfind [nE] hm, hparams, hbody,
     show f + 2 = f+1+1 from rfl]
-  simp only [Circ.substE, List.map_cons, List.map_nil, FormalRV.Lang.elab_forRange]
-  show WirL lenv aenv (FormalRV.Lang.unrollAsc
+  simp only [Circ.substE, List.map_cons, List.map_nil, FormalRV.QParam.elab_forRange]
+  show WirL lenv aenv (FormalRV.QParam.unrollAsc
       (fun k => elabAt genv aenv (f+1) (("i", (0:Nat) + k) :: eenv)
         (Circ.CX (GExpr.mul (.lit 3) (.var "i"))
                  (GExpr.add (GExpr.mul (.lit 3) (.var "i")) (.lit 1))))
@@ -288,9 +288,9 @@ theorem release_elab_wl {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) (r t c s 
             ⨾ Circ.X c)))) (wRel sv i) := by
   rw [show f + 8 = f+1+1+1+1+1+1+1+1 from rfl]
   show Circ.wires lenv aenv _ = wRel sv i
-  simp [Circ.wires, wRel, hr, ht, hc, hs, FormalRV.Lang.elab_seq, FormalRV.Lang.elab_H,
-    FormalRV.Lang.elab_measure, FormalRV.Lang.elab_cif, FormalRV.Lang.elab_X,
-    FormalRV.Lang.elab_ctrl, FormalRV.Lang.elab_Rz]
+  simp [Circ.wires, wRel, hr, ht, hc, hs, FormalRV.QParam.elab_seq, FormalRV.QParam.elab_H,
+    FormalRV.QParam.elab_measure, FormalRV.QParam.elab_cif, FormalRV.QParam.elab_X,
+    FormalRV.QParam.elab_ctrl, FormalRV.QParam.elab_Rz]
   and_intros <;> rfl
 
 /-- ⚠ 2026-08-19 — the second argument is a SLOT, not a base: the cell records into the `v "cb"`
@@ -304,7 +304,7 @@ theorem gidneyMeasLastRev_elab_wl {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
   obtain ⟨d, hfind, hparams, hbody⟩ := gidneyMeasLastRev_defines
   show WirL lenv aenv
     (elabAt genv aenv (f + 9 + 1) eenv (Circ.call "gidneyMeasLastRev" [iE, sE] mp)) (wMLast s i)
-  rw [FormalRV.Lang.elab_call_idM genv aenv (f + 9) eenv hfind [iE, sE] hm, hparams, hbody]
+  rw [FormalRV.QParam.elab_call_idM genv aenv (f + 9) eenv hfind [iE, sE] hm, hparams, hbody]
   simp only [List.map_cons, List.map_nil]
   rw [hi, hs, show f + 9 = f+8+1 from rfl]
   refine WirL_seq (La := [3*(i-1)+2, 3*i+2]) (Lb := wRel s i)
@@ -323,7 +323,7 @@ theorem gidneyMeasInteriorRev_elab_wl {aenv : ArrEnv} (eenv lenv : VarEnv) (f : 
   show WirL lenv aenv
     (elabAt genv aenv (f + 11 + 1) eenv (Circ.call "gidneyMeasInteriorRev" [iE, sE] mp))
     (wMInt s i)
-  rw [FormalRV.Lang.elab_call_idM genv aenv (f + 11) eenv hfind [iE, sE] hm, hparams, hbody]
+  rw [FormalRV.QParam.elab_call_idM genv aenv (f + 11) eenv hfind [iE, sE] hm, hparams, hbody]
   simp only [List.map_cons, List.map_nil]
   rw [hi, hs, show f + 11 = f+8+1+1+1 from rfl]
   exact WirL_seq (La := [3*i+2, 3*(i+1)+1]) rfl
@@ -343,7 +343,7 @@ theorem gidneyMeasFirstRev_elab_wl {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat
   obtain ⟨d, hfind, hparams, hbody⟩ := gidneyMeasFirstRev_defines
   show WirL lenv aenv
     (elabAt genv aenv (f + 10 + 1) eenv (Circ.call "gidneyMeasFirstRev" [sE] mp)) (wMFirst s)
-  rw [FormalRV.Lang.elab_call_idM genv aenv (f + 10) eenv hfind [sE] hm, hparams, hbody]
+  rw [FormalRV.QParam.elab_call_idM genv aenv (f + 10) eenv hfind [sE] hm, hparams, hbody]
   simp only [List.map_cons, List.map_nil]
   rw [hs, show f + 10 = f+8+1+1 from rfl]
   exact WirL_seq (La := [2, 4]) rfl
@@ -357,10 +357,10 @@ theorem gidneyForwardProp_elab_wl {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
   obtain ⟨d, hfind, hparams, hbody⟩ := gidneyForwardProp_defines
   show WirL lenv aenv
     (elabAt genv aenv (f + 7 + 1) eenv (Circ.call "gidneyForwardProp" [mE] mp)) (wFwd j)
-  rw [FormalRV.Lang.elab_call_idM genv aenv (f + 7) eenv hfind [mE] hm, hparams, hbody,
+  rw [FormalRV.QParam.elab_call_idM genv aenv (f + 7) eenv hfind [mE] hm, hparams, hbody,
     show f + 7 = f+6+1 from rfl]
-  simp only [Circ.substE, List.map_cons, List.map_nil, FormalRV.Lang.elab_forRange]
-  show WirL lenv aenv (FormalRV.Lang.unrollAsc
+  simp only [Circ.substE, List.map_cons, List.map_nil, FormalRV.QParam.elab_forRange]
+  show WirL lenv aenv (FormalRV.QParam.unrollAsc
       (fun k => elabAt genv aenv (f+6) (("i", (0:Nat) + k) :: eenv)
         (Circ.ite (GPred.nonzero (.var "i"))
           (Circ.call "gidneyInterior" [.var "i"] MapExpr.idM)
@@ -384,7 +384,7 @@ theorem gidneyForward_elab_wl {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) (nE
   obtain ⟨d, hfind, hparams, hbody⟩ := gidneyForward_defines
   show WirL lenv aenv (elabAt genv aenv (f + 9 + 1) eenv (Circ.call "gidneyForward" [nE] mp))
     (wFwd j ++ wLast (j+1))
-  rw [FormalRV.Lang.elab_call_idM genv aenv (f + 9) eenv hfind [nE] hm, hparams, hbody,
+  rw [FormalRV.QParam.elab_call_idM genv aenv (f + 9) eenv hfind [nE] hm, hparams, hbody,
     show f + 9 = f+8+1 from rfl]
   refine WirL_seq (gidneyForwardProp_elab_wl eenv lenv f _ _ rfl j ?_)
     (gidneyLast_elab_wl eenv lenv (f+4) _ _ rfl (j+1) ?_ (by omega))
@@ -407,7 +407,7 @@ theorem gidneyMeasReverse_elab_wl {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
   show WirL lenv aenv
     (elabAt genv aenv (f + 15 + 1) eenv (Circ.call "gidneyMeasReverse" [nE, cbE] mp))
     (wMLast cb (j+1) ++ (wRevSeg cb j j ++ wMFirst (cb+j+1)))
-  rw [FormalRV.Lang.elab_call_idM genv aenv (f + 15) eenv hfind [nE, cbE] hm, hparams, hbody,
+  rw [FormalRV.QParam.elab_call_idM genv aenv (f + 15) eenv hfind [nE, cbE] hm, hparams, hbody,
     show f + 15 = f+14+1 from rfl]
   have hloop :
       WirL lenv aenv
@@ -417,8 +417,8 @@ theorem gidneyMeasReverse_elab_wl {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
               [GExpr.sub (GExpr.sub (.lit (nE.eval eenv aenv)) (.lit 2)) (.var "k"),
                GExpr.add (GExpr.add (.lit (cbE.eval eenv aenv)) (.lit 1)) (.var "k")]
               MapExpr.idM))) (wRevSeg cb j j) := by
-    rw [show f + 13 = f+12+1 from rfl, FormalRV.Lang.elab_forRange, hnE, hcb]
-    show WirL lenv aenv (FormalRV.Lang.unrollAsc
+    rw [show f + 13 = f+12+1 from rfl, FormalRV.QParam.elab_forRange, hnE, hcb]
+    show WirL lenv aenv (FormalRV.QParam.unrollAsc
         (fun k => elabAt genv aenv (f+12) (("k", (0:Nat) + k) :: eenv)
           (Circ.call "gidneyMeasInteriorRev"
             [GExpr.sub (GExpr.sub (.lit (j+2)) (.lit 2)) (.var "k"),
@@ -453,7 +453,7 @@ theorem measAdderProg_elab_wl {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) (j 
   show WirL lenv aenv (elabAt genv aenv (f + 18 + 1) eenv
     (Circ.call "gidneyAddMeasured" [GExpr.var "n", GExpr.mul (GExpr.lit 3) (GExpr.var "n")]
       MapExpr.idM)) (wAll cb j)
-  rw [FormalRV.Lang.elab_call_idM genv aenv (f + 18) eenv hfind
+  rw [FormalRV.QParam.elab_call_idM genv aenv (f + 18) eenv hfind
         [GExpr.var "n", GExpr.mul (GExpr.lit 3) (GExpr.var "n")] rfl, hparams, hbody,
     show f + 18 = f+17+1 from rfl]
   exact WirL_seq (gidneyForward_elab_wl eenv lenv (f+7) (GExpr.var "n") MapExpr.idM rfl j hn)
@@ -763,7 +763,7 @@ theorem measAdder_cx24_at_dim3_is_proj0 :
 file — so the record went on taking `hNrefuted` as an open hypothesis while a compiled proof of a
 lookalike sat in a downstream module.  That is the "second rail" shape, and it is now closed.
 
-⇒ The repair has been LANDED where the record is.  `Exercise/Spec/MeasAdder.lean` §5a–§5c carries
+⇒ The repair has been LANDED where the record is.  `FormalRV/QParamSpec/MeasAdder.lean` §5a–§5c carries
 `measAdder_N_false_at` (the four-limb `n = 1` disjunction), all four refutations — including the
 space limb, moved from here — and `measAdder_N_refuted_holds`; `measAdderSpec` supplies the field
 itself and has NINE hypotheses instead of ten.  The two retired disjuncts survive there as
@@ -862,33 +862,33 @@ theorem QubL_seq {env : VarEnv} {aenv : ArrEnv} {a b : Circ} {La Lb : List Nat}
 
 theorem QubL_skip {env : VarEnv} {aenv : ArrEnv} : QubL env aenv Circ.skip [] := rfl
 
-/-- ★ **`QubL` IS AN INSTANCE OF THE ONE TRAVERSAL** (`Exercise/Core/Ledger.lean`). -/
-def qubLLedger (env : VarEnv) (aenv : ArrEnv) : Exercise.Core.Ledger (List Nat) :=
-  Exercise.Core.Ledger.ofList (QubL env aenv) QubL_skip (fun ha hb => QubL_seq ha hb)
+/-- ★ **`QubL` IS AN INSTANCE OF THE ONE TRAVERSAL** (`FormalRV/QParamSpec/Core/Ledger.lean`). -/
+def qubLLedger (env : VarEnv) (aenv : ArrEnv) : FormalRV.QParamSpec.Core.Ledger (List Nat) :=
+  FormalRV.QParamSpec.Core.Ledger.ofList (QubL env aenv) QubL_skip (fun ha hb => QubL_seq ha hb)
 
 private theorem ql_elab_ite_pos {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) (p : GPred)
     (a b : Circ) (hp : p.eval eenv aenv = true) {L : List Nat}
     (ha : QubL lenv aenv (elabAt genv aenv f eenv a) L) :
     QubL lenv aenv (elabAt genv aenv (f + 1) eenv (Circ.ite p a b)) L :=
-  Exercise.Core.Ledger.elab_ite_pos (Q := fun c => QubL lenv aenv c L) genv aenv f eenv a b hp ha
+  FormalRV.QParamSpec.Core.Ledger.elab_ite_pos (Q := fun c => QubL lenv aenv c L) genv aenv f eenv a b hp ha
 
 private theorem ql_elab_ite_neg {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) (p : GPred)
     (a b : Circ) (hp : p.eval eenv aenv = false) {L : List Nat}
     (hbb : QubL lenv aenv (elabAt genv aenv f eenv b) L) :
     QubL lenv aenv (elabAt genv aenv (f + 1) eenv (Circ.ite p a b)) L :=
-  Exercise.Core.Ledger.elab_ite_neg (Q := fun c => QubL lenv aenv c L) genv aenv f eenv a b hp hbb
+  FormalRV.QParamSpec.Core.Ledger.elab_ite_neg (Q := fun c => QubL lenv aenv c L) genv aenv f eenv a b hp hbb
 
 theorem QubL_unrollAsc (env : VarEnv) (aenv : ArrEnv) {g : Nat → Circ}
     (F : Nat → List Nat) (hg : ∀ k, QubL env aenv (g k) (F k))
     (G : Nat → List Nat) (h0 : G 0 = []) (hs : ∀ m, G (m+1) = G m ++ F m) :
-    ∀ m, QubL env aenv (FormalRV.Lang.unrollAsc g m) (G m) :=
+    ∀ m, QubL env aenv (FormalRV.QParam.unrollAsc g m) (G m) :=
   fun m => (qubLLedger env aenv).unrollAsc F G h0 hs m (fun k _ => hg k)
 
 theorem QubL_unrollAsc_head_rest (env : VarEnv) (aenv : ArrEnv) {g : Nat → Circ}
     (L0 : List Nat) (F : Nat → List Nat)
     (h0 : QubL env aenv (g 0) L0) (hs : ∀ k, QubL env aenv (g (k+1)) (F k))
     (G : Nat → List Nat) (hG0 : G 0 = L0) (hGs : ∀ m, G (m+1) = G m ++ F m) :
-    ∀ m, QubL env aenv (FormalRV.Lang.unrollAsc g (m+1)) (G m) :=
+    ∀ m, QubL env aenv (FormalRV.QParam.unrollAsc g (m+1)) (G m) :=
   fun m => (qubLLedger env aenv).unrollAsc_head_rest L0 F G hG0 hGs m h0 (fun k _ => hs k)
 
 /-! ## §Q3. THE PER-GADGET WIRE LEDGER -/
@@ -898,7 +898,7 @@ theorem gidneyFirst_elab_ql {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) (args
     QubL lenv aenv (elabAt genv aenv (f + 4) eenv (Circ.call "gidneyFirst" args mp)) qFirst := by
   obtain ⟨d, hfind, _, hbody⟩ := gidneyFirst_defines
   show QubL lenv aenv (elabAt genv aenv (f + 3 + 1) eenv (Circ.call "gidneyFirst" args mp)) qFirst
-  rw [FormalRV.Lang.elab_call_idM genv aenv (f + 3) eenv hfind args hm, hbody]
+  rw [FormalRV.QParam.elab_call_idM genv aenv (f + 3) eenv hfind args hm, hbody]
   rfl
 
 theorem gidneyInterior_elab_ql {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) (iE : GExpr)
@@ -908,7 +908,7 @@ theorem gidneyInterior_elab_ql {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) (i
   obtain ⟨d, hfind, hparams, hbody⟩ := gidneyInterior_defines
   show QubL lenv aenv (elabAt genv aenv (f + 4 + 1) eenv (Circ.call "gidneyInterior" [iE] mp))
     (qInt i)
-  rw [FormalRV.Lang.elab_call_idM genv aenv (f + 4) eenv hfind [iE] hm, hparams, hbody]
+  rw [FormalRV.QParam.elab_call_idM genv aenv (f + 4) eenv hfind [iE] hm, hparams, hbody]
   simp only [List.map_cons, List.map_nil]
   rw [hi]
   rfl
@@ -920,7 +920,7 @@ theorem gidneyLast_elab_ql {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) (iE : 
   obtain ⟨d, hfind, hparams, hbody⟩ := gidneyLast_defines
   show QubL lenv aenv (elabAt genv aenv (f + 3 + 1) eenv (Circ.call "gidneyLast" [iE] mp))
     (qLast i)
-  rw [FormalRV.Lang.elab_call_idM genv aenv (f + 3) eenv hfind [iE] hm, hparams, hbody]
+  rw [FormalRV.QParam.elab_call_idM genv aenv (f + 3) eenv hfind [iE] hm, hparams, hbody]
   simp only [List.map_cons, List.map_nil]
   rw [hi]
   refine QubL_seq (La := [3*i, 3*i+1, 3*i+2]) (Lb := [3*(i-1)+2, 3*i+2]) rfl
@@ -935,10 +935,10 @@ theorem finalCxCascade_elab_ql {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) (n
   obtain ⟨d, hfind, hparams, hbody⟩ := finalCxCascade_defines
   show QubL lenv aenv (elabAt genv aenv (f + 2 + 1) eenv (Circ.call "finalCxCascade" [nE] mp))
     (qCas nv)
-  rw [FormalRV.Lang.elab_call_idM genv aenv (f + 2) eenv hfind [nE] hm, hparams, hbody,
+  rw [FormalRV.QParam.elab_call_idM genv aenv (f + 2) eenv hfind [nE] hm, hparams, hbody,
     show f + 2 = f+1+1 from rfl]
-  simp only [Circ.substE, List.map_cons, List.map_nil, FormalRV.Lang.elab_forRange]
-  show QubL lenv aenv (FormalRV.Lang.unrollAsc
+  simp only [Circ.substE, List.map_cons, List.map_nil, FormalRV.QParam.elab_forRange]
+  show QubL lenv aenv (FormalRV.QParam.unrollAsc
       (fun k => elabAt genv aenv (f+1) (("i", (0:Nat) + k) :: eenv)
         (Circ.CX (GExpr.mul (.lit 3) (.var "i"))
                  (GExpr.add (GExpr.mul (.lit 3) (.var "i")) (.lit 1))))
@@ -962,9 +962,9 @@ theorem release_elab_ql {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) (r t c s 
             ⨾ Circ.X c)))) (qRel i) := by
   rw [show f + 8 = f+1+1+1+1+1+1+1+1 from rfl]
   show Circ.qubitWires lenv aenv _ = qRel i
-  simp [Circ.qubitWires, qRel, hr, ht, hc, FormalRV.Lang.elab_seq, FormalRV.Lang.elab_H,
-    FormalRV.Lang.elab_measure, FormalRV.Lang.elab_cif, FormalRV.Lang.elab_X,
-    FormalRV.Lang.elab_ctrl, FormalRV.Lang.elab_Rz]
+  simp [Circ.qubitWires, qRel, hr, ht, hc, FormalRV.QParam.elab_seq, FormalRV.QParam.elab_H,
+    FormalRV.QParam.elab_measure, FormalRV.QParam.elab_cif, FormalRV.QParam.elab_X,
+    FormalRV.QParam.elab_ctrl, FormalRV.QParam.elab_Rz]
   and_intros <;> rfl
 
 theorem gidneyMeasLastRev_elab_ql {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
@@ -975,7 +975,7 @@ theorem gidneyMeasLastRev_elab_ql {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
   obtain ⟨d, hfind, hparams, hbody⟩ := gidneyMeasLastRev_defines
   show QubL lenv aenv
     (elabAt genv aenv (f + 9 + 1) eenv (Circ.call "gidneyMeasLastRev" [iE, cbE] mp)) (qMLast i)
-  rw [FormalRV.Lang.elab_call_idM genv aenv (f + 9) eenv hfind [iE, cbE] hm, hparams, hbody]
+  rw [FormalRV.QParam.elab_call_idM genv aenv (f + 9) eenv hfind [iE, cbE] hm, hparams, hbody]
   simp only [List.map_cons, List.map_nil]
   rw [hi, show f + 9 = f+8+1 from rfl]
   refine QubL_seq (La := [3*(i-1)+2, 3*i+2]) (Lb := qRel i)
@@ -994,7 +994,7 @@ theorem gidneyMeasInteriorRev_elab_ql {aenv : ArrEnv} (eenv lenv : VarEnv) (f : 
   show QubL lenv aenv
     (elabAt genv aenv (f + 11 + 1) eenv (Circ.call "gidneyMeasInteriorRev" [iE, cbE] mp))
     (qMInt i)
-  rw [FormalRV.Lang.elab_call_idM genv aenv (f + 11) eenv hfind [iE, cbE] hm, hparams, hbody]
+  rw [FormalRV.QParam.elab_call_idM genv aenv (f + 11) eenv hfind [iE, cbE] hm, hparams, hbody]
   simp only [List.map_cons, List.map_nil]
   rw [hi, show f + 11 = f+8+1+1+1 from rfl]
   exact QubL_seq (La := [3*i+2, 3*(i+1)+1]) rfl
@@ -1009,7 +1009,7 @@ theorem gidneyMeasFirstRev_elab_ql {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat
   obtain ⟨d, hfind, _, hbody⟩ := gidneyMeasFirstRev_defines
   show QubL lenv aenv
     (elabAt genv aenv (f + 10 + 1) eenv (Circ.call "gidneyMeasFirstRev" args mp)) qMFirst
-  rw [FormalRV.Lang.elab_call_idM genv aenv (f + 10) eenv hfind args hm, hbody,
+  rw [FormalRV.QParam.elab_call_idM genv aenv (f + 10) eenv hfind args hm, hbody,
     show f + 10 = f+8+1+1 from rfl]
   exact QubL_seq (La := [2, 4]) rfl
     (QubL_seq (La := [2, 3]) rfl
@@ -1022,10 +1022,10 @@ theorem gidneyForwardProp_elab_ql {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
   obtain ⟨d, hfind, hparams, hbody⟩ := gidneyForwardProp_defines
   show QubL lenv aenv
     (elabAt genv aenv (f + 7 + 1) eenv (Circ.call "gidneyForwardProp" [mE] mp)) (qFwd j)
-  rw [FormalRV.Lang.elab_call_idM genv aenv (f + 7) eenv hfind [mE] hm, hparams, hbody,
+  rw [FormalRV.QParam.elab_call_idM genv aenv (f + 7) eenv hfind [mE] hm, hparams, hbody,
     show f + 7 = f+6+1 from rfl]
-  simp only [Circ.substE, List.map_cons, List.map_nil, FormalRV.Lang.elab_forRange]
-  show QubL lenv aenv (FormalRV.Lang.unrollAsc
+  simp only [Circ.substE, List.map_cons, List.map_nil, FormalRV.QParam.elab_forRange]
+  show QubL lenv aenv (FormalRV.QParam.unrollAsc
       (fun k => elabAt genv aenv (f+6) (("i", (0:Nat) + k) :: eenv)
         (Circ.ite (GPred.nonzero (.var "i"))
           (Circ.call "gidneyInterior" [.var "i"] MapExpr.idM)
@@ -1049,7 +1049,7 @@ theorem gidneyForward_elab_ql {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) (nE
   obtain ⟨d, hfind, hparams, hbody⟩ := gidneyForward_defines
   show QubL lenv aenv (elabAt genv aenv (f + 9 + 1) eenv (Circ.call "gidneyForward" [nE] mp))
     (qFwd j ++ qLast (j+1))
-  rw [FormalRV.Lang.elab_call_idM genv aenv (f + 9) eenv hfind [nE] hm, hparams, hbody,
+  rw [FormalRV.QParam.elab_call_idM genv aenv (f + 9) eenv hfind [nE] hm, hparams, hbody,
     show f + 9 = f+8+1 from rfl]
   refine QubL_seq (gidneyForwardProp_elab_ql eenv lenv f _ _ rfl j ?_)
     (gidneyLast_elab_ql eenv lenv (f+4) _ _ rfl (j+1) ?_ (by omega))
@@ -1067,7 +1067,7 @@ theorem gidneyMeasReverse_elab_ql {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
   show QubL lenv aenv
     (elabAt genv aenv (f + 15 + 1) eenv (Circ.call "gidneyMeasReverse" [nE, cbE] mp))
     (qMLast (j+1) ++ (qRevSeg j j ++ qMFirst))
-  rw [FormalRV.Lang.elab_call_idM genv aenv (f + 15) eenv hfind [nE, cbE] hm, hparams, hbody,
+  rw [FormalRV.QParam.elab_call_idM genv aenv (f + 15) eenv hfind [nE, cbE] hm, hparams, hbody,
     show f + 15 = f+14+1 from rfl]
   have hloop :
       QubL lenv aenv
@@ -1077,8 +1077,8 @@ theorem gidneyMeasReverse_elab_ql {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
               [GExpr.sub (GExpr.sub (.lit (nE.eval eenv aenv)) (.lit 2)) (.var "k"),
                GExpr.add (GExpr.add (.lit (cbE.eval eenv aenv)) (.lit 1)) (.var "k")]
               MapExpr.idM))) (qRevSeg j j) := by
-    rw [show f + 13 = f+12+1 from rfl, FormalRV.Lang.elab_forRange, hnE]
-    show QubL lenv aenv (FormalRV.Lang.unrollAsc
+    rw [show f + 13 = f+12+1 from rfl, FormalRV.QParam.elab_forRange, hnE]
+    show QubL lenv aenv (FormalRV.QParam.unrollAsc
         (fun k => elabAt genv aenv (f+12) (("k", (0:Nat) + k) :: eenv)
           (Circ.call "gidneyMeasInteriorRev"
             [GExpr.sub (GExpr.sub (.lit (j+2)) (.lit 2)) (.var "k"),
@@ -1106,7 +1106,7 @@ theorem measAdderProg_elab_ql {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) (j 
   show QubL lenv aenv (elabAt genv aenv (f + 18 + 1) eenv
     (Circ.call "gidneyAddMeasured" [GExpr.var "n", GExpr.mul (GExpr.lit 3) (GExpr.var "n")]
       MapExpr.idM)) (qAll j)
-  rw [FormalRV.Lang.elab_call_idM genv aenv (f + 18) eenv hfind
+  rw [FormalRV.QParam.elab_call_idM genv aenv (f + 18) eenv hfind
         [GExpr.var "n", GExpr.mul (GExpr.lit 3) (GExpr.var "n")] rfl, hparams, hbody,
     show f + 18 = f+17+1 from rfl]
   exact QubL_seq (gidneyForward_elab_ql eenv lenv (f+7) (GExpr.var "n") MapExpr.idM rfl j hn)
@@ -1394,40 +1394,40 @@ theorem SloL_seq {env : VarEnv} {aenv : ArrEnv} {a b : Circ} {La Lb : List Nat}
 
 theorem SloL_skip {env : VarEnv} {aenv : ArrEnv} : SloL env aenv Circ.skip [] := rfl
 
-/-- ★ **`SloL` IS AN INSTANCE OF THE ONE TRAVERSAL** (`Exercise/Core/Ledger.lean`). -/
-def sloLLedger (env : VarEnv) (aenv : ArrEnv) : Exercise.Core.Ledger (List Nat) :=
-  Exercise.Core.Ledger.ofList (SloL env aenv) SloL_skip (fun ha hb => SloL_seq ha hb)
+/-- ★ **`SloL` IS AN INSTANCE OF THE ONE TRAVERSAL** (`FormalRV/QParamSpec/Core/Ledger.lean`). -/
+def sloLLedger (env : VarEnv) (aenv : ArrEnv) : FormalRV.QParamSpec.Core.Ledger (List Nat) :=
+  FormalRV.QParamSpec.Core.Ledger.ofList (SloL env aenv) SloL_skip (fun ha hb => SloL_seq ha hb)
 
 private theorem sl_elab_ite_pos {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) (p : GPred)
     (a b : Circ) (hp : p.eval eenv aenv = true) {L : List Nat}
     (ha : SloL lenv aenv (elabAt genv aenv f eenv a) L) :
     SloL lenv aenv (elabAt genv aenv (f + 1) eenv (Circ.ite p a b)) L :=
-  Exercise.Core.Ledger.elab_ite_pos (Q := fun c => SloL lenv aenv c L) genv aenv f eenv a b hp ha
+  FormalRV.QParamSpec.Core.Ledger.elab_ite_pos (Q := fun c => SloL lenv aenv c L) genv aenv f eenv a b hp ha
 
 private theorem sl_elab_ite_any {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) (p : GPred)
     (a b : Circ)
     (ha : SloL lenv aenv (elabAt genv aenv f eenv a) [])
     (hb : SloL lenv aenv (elabAt genv aenv f eenv b) []) :
     SloL lenv aenv (elabAt genv aenv (f + 1) eenv (Circ.ite p a b)) [] :=
-  Exercise.Core.Ledger.elab_ite_any (Q := fun c => SloL lenv aenv c []) genv aenv f eenv p a b ha hb
+  FormalRV.QParamSpec.Core.Ledger.elab_ite_any (Q := fun c => SloL lenv aenv c []) genv aenv f eenv p a b ha hb
 
 private theorem sl_elab_ite_neg {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) (p : GPred)
     (a b : Circ) (hp : p.eval eenv aenv = false) {L : List Nat}
     (hbb : SloL lenv aenv (elabAt genv aenv f eenv b) L) :
     SloL lenv aenv (elabAt genv aenv (f + 1) eenv (Circ.ite p a b)) L :=
-  Exercise.Core.Ledger.elab_ite_neg (Q := fun c => SloL lenv aenv c L) genv aenv f eenv a b hp hbb
+  FormalRV.QParamSpec.Core.Ledger.elab_ite_neg (Q := fun c => SloL lenv aenv c L) genv aenv f eenv a b hp hbb
 
 theorem SloL_unrollAsc (env : VarEnv) (aenv : ArrEnv) {g : Nat → Circ}
     (F : Nat → List Nat) (hg : ∀ k, SloL env aenv (g k) (F k))
     (G : Nat → List Nat) (h0 : G 0 = []) (hs : ∀ m, G (m+1) = G m ++ F m) :
-    ∀ m, SloL env aenv (FormalRV.Lang.unrollAsc g m) (G m) :=
+    ∀ m, SloL env aenv (FormalRV.QParam.unrollAsc g m) (G m) :=
   fun m => (sloLLedger env aenv).unrollAsc F G h0 hs m (fun k _ => hg k)
 
 theorem SloL_unrollAsc_head_rest (env : VarEnv) (aenv : ArrEnv) {g : Nat → Circ}
     (L0 : List Nat) (F : Nat → List Nat)
     (h0 : SloL env aenv (g 0) L0) (hs : ∀ k, SloL env aenv (g (k+1)) (F k))
     (G : Nat → List Nat) (hG0 : G 0 = L0) (hGs : ∀ m, G (m+1) = G m ++ F m) :
-    ∀ m, SloL env aenv (FormalRV.Lang.unrollAsc g (m+1)) (G m) :=
+    ∀ m, SloL env aenv (FormalRV.QParam.unrollAsc g (m+1)) (G m) :=
   fun m => (sloLLedger env aenv).unrollAsc_head_rest L0 F G hG0 hGs m h0 (fun k _ => hs k)
 
 def sNone : Nat → List Nat
@@ -1439,7 +1439,7 @@ theorem gidneyFirst_elab_sl {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) (args
     SloL lenv aenv (elabAt genv aenv (f + 4) eenv (Circ.call "gidneyFirst" args mp)) [] := by
   obtain ⟨d, hfind, _, hbody⟩ := gidneyFirst_defines
   show SloL lenv aenv (elabAt genv aenv (f + 3 + 1) eenv (Circ.call "gidneyFirst" args mp)) []
-  rw [FormalRV.Lang.elab_call_idM genv aenv (f + 3) eenv hfind args hm, hbody]
+  rw [FormalRV.QParam.elab_call_idM genv aenv (f + 3) eenv hfind args hm, hbody]
   rfl
 
 theorem gidneyInterior_elab_sl {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) (iE : GExpr)
@@ -1447,7 +1447,7 @@ theorem gidneyInterior_elab_sl {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) (i
     SloL lenv aenv (elabAt genv aenv (f + 5) eenv (Circ.call "gidneyInterior" [iE] mp)) [] := by
   obtain ⟨d, hfind, hparams, hbody⟩ := gidneyInterior_defines
   show SloL lenv aenv (elabAt genv aenv (f + 4 + 1) eenv (Circ.call "gidneyInterior" [iE] mp)) []
-  rw [FormalRV.Lang.elab_call_idM genv aenv (f + 4) eenv hfind [iE] hm, hparams, hbody]
+  rw [FormalRV.QParam.elab_call_idM genv aenv (f + 4) eenv hfind [iE] hm, hparams, hbody]
   rfl
 
 theorem gidneyLast_elab_sl {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) (iE : GExpr)
@@ -1455,7 +1455,7 @@ theorem gidneyLast_elab_sl {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) (iE : 
     SloL lenv aenv (elabAt genv aenv (f + 4) eenv (Circ.call "gidneyLast" [iE] mp)) [] := by
   obtain ⟨d, hfind, hparams, hbody⟩ := gidneyLast_defines
   show SloL lenv aenv (elabAt genv aenv (f + 3 + 1) eenv (Circ.call "gidneyLast" [iE] mp)) []
-  rw [FormalRV.Lang.elab_call_idM genv aenv (f + 3) eenv hfind [iE] hm, hparams, hbody,
+  rw [FormalRV.QParam.elab_call_idM genv aenv (f + 3) eenv hfind [iE] hm, hparams, hbody,
     show f + 3 = f+1+1+1 from rfl]
   exact SloL_seq (La := []) (Lb := []) rfl
     (sl_elab_ite_any eenv lenv (f+1) _ _ _ rfl rfl)
@@ -1467,10 +1467,10 @@ theorem finalCxCascade_elab_sl {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) (n
   obtain ⟨d, hfind, hparams, hbody⟩ := finalCxCascade_defines
   show SloL lenv aenv (elabAt genv aenv (f + 2 + 1) eenv (Circ.call "finalCxCascade" [nE] mp))
     (sNone nv)
-  rw [FormalRV.Lang.elab_call_idM genv aenv (f + 2) eenv hfind [nE] hm, hparams, hbody,
+  rw [FormalRV.QParam.elab_call_idM genv aenv (f + 2) eenv hfind [nE] hm, hparams, hbody,
     show f + 2 = f+1+1 from rfl]
-  simp only [Circ.substE, List.map_cons, List.map_nil, FormalRV.Lang.elab_forRange]
-  show SloL lenv aenv (FormalRV.Lang.unrollAsc
+  simp only [Circ.substE, List.map_cons, List.map_nil, FormalRV.QParam.elab_forRange]
+  show SloL lenv aenv (FormalRV.QParam.unrollAsc
       (fun k => elabAt genv aenv (f+1) (("i", (0:Nat) + k) :: eenv)
         (Circ.CX (GExpr.mul (.lit 3) (.var "i"))
                  (GExpr.add (GExpr.mul (.lit 3) (.var "i")) (.lit 1))))
@@ -1490,9 +1490,9 @@ theorem release_elab_sl {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) (r t c s 
             ⨾ Circ.X c)))) (sRel sv) := by
   rw [show f + 8 = f+1+1+1+1+1+1+1+1 from rfl]
   show Circ.measSlots _ lenv aenv = sRel sv
-  simp [Circ.measSlots, sRel, hs, FormalRV.Lang.elab_seq, FormalRV.Lang.elab_H,
-    FormalRV.Lang.elab_measure, FormalRV.Lang.elab_cif, FormalRV.Lang.elab_X,
-    FormalRV.Lang.elab_ctrl, FormalRV.Lang.elab_Rz]
+  simp [Circ.measSlots, sRel, hs, FormalRV.QParam.elab_seq, FormalRV.QParam.elab_H,
+    FormalRV.QParam.elab_measure, FormalRV.QParam.elab_cif, FormalRV.QParam.elab_X,
+    FormalRV.QParam.elab_ctrl, FormalRV.QParam.elab_Rz]
   rfl
 
 /-- ⚠ 2026-08-19 — `i` NO LONGER APPEARS IN THE CONCLUSION.  The cell writes the slot it is handed,
@@ -1506,7 +1506,7 @@ theorem gidneyMeasLastRev_elab_sl {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
   obtain ⟨d, hfind, hparams, hbody⟩ := gidneyMeasLastRev_defines
   show SloL lenv aenv
     (elabAt genv aenv (f + 9 + 1) eenv (Circ.call "gidneyMeasLastRev" [iE, sE] mp)) (sMLast s)
-  rw [FormalRV.Lang.elab_call_idM genv aenv (f + 9) eenv hfind [iE, sE] hm, hparams, hbody]
+  rw [FormalRV.QParam.elab_call_idM genv aenv (f + 9) eenv hfind [iE, sE] hm, hparams, hbody]
   simp only [List.map_cons, List.map_nil]
   rw [hi, hs, show f + 9 = f+8+1 from rfl]
   exact SloL_seq (La := []) (Lb := sRel s)
@@ -1523,7 +1523,7 @@ theorem gidneyMeasInteriorRev_elab_sl {aenv : ArrEnv} (eenv lenv : VarEnv) (f : 
   show SloL lenv aenv
     (elabAt genv aenv (f + 11 + 1) eenv (Circ.call "gidneyMeasInteriorRev" [iE, sE] mp))
     (sMInt s)
-  rw [FormalRV.Lang.elab_call_idM genv aenv (f + 11) eenv hfind [iE, sE] hm, hparams, hbody]
+  rw [FormalRV.QParam.elab_call_idM genv aenv (f + 11) eenv hfind [iE, sE] hm, hparams, hbody]
   simp only [List.map_cons, List.map_nil]
   rw [hi, hs, show f + 11 = f+8+1+1+1 from rfl]
   exact SloL_seq (La := []) rfl
@@ -1542,7 +1542,7 @@ theorem gidneyMeasFirstRev_elab_sl {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat
   obtain ⟨d, hfind, hparams, hbody⟩ := gidneyMeasFirstRev_defines
   show SloL lenv aenv
     (elabAt genv aenv (f + 10 + 1) eenv (Circ.call "gidneyMeasFirstRev" [sE] mp)) (sMFirst s)
-  rw [FormalRV.Lang.elab_call_idM genv aenv (f + 10) eenv hfind [sE] hm, hparams, hbody]
+  rw [FormalRV.QParam.elab_call_idM genv aenv (f + 10) eenv hfind [sE] hm, hparams, hbody]
   simp only [List.map_cons, List.map_nil]
   rw [hs, show f + 10 = f+8+1+1 from rfl]
   exact SloL_seq (La := []) rfl
@@ -1556,10 +1556,10 @@ theorem gidneyForwardProp_elab_sl {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
   obtain ⟨d, hfind, hparams, hbody⟩ := gidneyForwardProp_defines
   show SloL lenv aenv
     (elabAt genv aenv (f + 7 + 1) eenv (Circ.call "gidneyForwardProp" [mE] mp)) (sNone j)
-  rw [FormalRV.Lang.elab_call_idM genv aenv (f + 7) eenv hfind [mE] hm, hparams, hbody,
+  rw [FormalRV.QParam.elab_call_idM genv aenv (f + 7) eenv hfind [mE] hm, hparams, hbody,
     show f + 7 = f+6+1 from rfl]
-  simp only [Circ.substE, List.map_cons, List.map_nil, FormalRV.Lang.elab_forRange]
-  show SloL lenv aenv (FormalRV.Lang.unrollAsc
+  simp only [Circ.substE, List.map_cons, List.map_nil, FormalRV.QParam.elab_forRange]
+  show SloL lenv aenv (FormalRV.QParam.unrollAsc
       (fun k => elabAt genv aenv (f+6) (("i", (0:Nat) + k) :: eenv)
         (Circ.ite (GPred.nonzero (.var "i"))
           (Circ.call "gidneyInterior" [.var "i"] MapExpr.idM)
@@ -1581,7 +1581,7 @@ theorem gidneyForward_elab_sl {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) (nE
   obtain ⟨d, hfind, hparams, hbody⟩ := gidneyForward_defines
   show SloL lenv aenv (elabAt genv aenv (f + 9 + 1) eenv (Circ.call "gidneyForward" [nE] mp))
     (sNone j ++ [])
-  rw [FormalRV.Lang.elab_call_idM genv aenv (f + 9) eenv hfind [nE] hm, hparams, hbody,
+  rw [FormalRV.QParam.elab_call_idM genv aenv (f + 9) eenv hfind [nE] hm, hparams, hbody,
     show f + 9 = f+8+1 from rfl]
   refine SloL_seq (gidneyForwardProp_elab_sl eenv lenv f _ _ rfl j ?_)
     (gidneyLast_elab_sl eenv lenv (f+4) _ _ rfl)
@@ -1600,7 +1600,7 @@ theorem gidneyMeasReverse_elab_sl {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
   show SloL lenv aenv
     (elabAt genv aenv (f + 15 + 1) eenv (Circ.call "gidneyMeasReverse" [nE, cbE] mp))
     (sMLast cb ++ (sRevSeg cb j ++ sMFirst (cb + j + 1)))
-  rw [FormalRV.Lang.elab_call_idM genv aenv (f + 15) eenv hfind [nE, cbE] hm, hparams, hbody,
+  rw [FormalRV.QParam.elab_call_idM genv aenv (f + 15) eenv hfind [nE, cbE] hm, hparams, hbody,
     show f + 15 = f+14+1 from rfl]
   have hloop :
       SloL lenv aenv
@@ -1610,8 +1610,8 @@ theorem gidneyMeasReverse_elab_sl {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
               [GExpr.sub (GExpr.sub (.lit (nE.eval eenv aenv)) (.lit 2)) (.var "k"),
                GExpr.add (GExpr.add (.lit (cbE.eval eenv aenv)) (.lit 1)) (.var "k")]
               MapExpr.idM))) (sRevSeg cb j) := by
-    rw [show f + 13 = f+12+1 from rfl, FormalRV.Lang.elab_forRange, hnE, hcb]
-    show SloL lenv aenv (FormalRV.Lang.unrollAsc
+    rw [show f + 13 = f+12+1 from rfl, FormalRV.QParam.elab_forRange, hnE, hcb]
+    show SloL lenv aenv (FormalRV.QParam.unrollAsc
         (fun k => elabAt genv aenv (f+12) (("k", (0:Nat) + k) :: eenv)
           (Circ.call "gidneyMeasInteriorRev"
             [GExpr.sub (GExpr.sub (.lit (j+2)) (.lit 2)) (.var "k"),
@@ -1642,7 +1642,7 @@ theorem measAdderProg_elab_sl {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) (j 
     (Circ.call "gidneyAddMeasured" [GExpr.var "n", GExpr.mul (GExpr.lit 3) (GExpr.var "n")]
       MapExpr.idM))
     ((sNone j ++ []) ++ (sNone (j+2) ++ sAll cb j))
-  rw [FormalRV.Lang.elab_call_idM genv aenv (f + 18) eenv hfind
+  rw [FormalRV.QParam.elab_call_idM genv aenv (f + 18) eenv hfind
         [GExpr.var "n", GExpr.mul (GExpr.lit 3) (GExpr.var "n")] rfl, hparams, hbody,
     show f + 18 = f+17+1 from rfl]
   exact SloL_seq (gidneyForward_elab_sl eenv lenv (f+7) (GExpr.var "n") MapExpr.idM rfl j hn)
@@ -1875,7 +1875,7 @@ theorem measAdder_wires_escape_the_qubit_band (env : VarEnv) (hn : 2 ≤ nOf env
   omega
 
 #print axioms wAll_records_escape_the_qubit_band
-#verify_clean Exercise.Spec.MeasAdder.wAll_records_escape_the_qubit_band
+#verify_clean FormalRV.QParamSpec.MeasAdder.wAll_records_escape_the_qubit_band
 
 #print axioms measAdder_R_space_holds
 #print axioms measAdder_N_moves_of_S
@@ -1883,38 +1883,38 @@ theorem measAdder_wires_escape_the_qubit_band (env : VarEnv) (hn : 2 ≤ nOf env
 #print axioms measAdderSpec_repairedN
 #print axioms measAdderSpec_sixSlotsFilled
 
-#verify_clean Exercise.Spec.MeasAdder.measAdder_elab_wires
-#verify_clean Exercise.Spec.MeasAdder.wAll_bnd
-#verify_clean Exercise.Spec.MeasAdder.wAll_lower
-#verify_clean Exercise.Spec.MeasAdder.measAdder_R_space_holds
-#verify_clean Exercise.Spec.MeasAdder.encodes_one_one
-#verify_clean Exercise.Spec.MeasAdder.measAdder_N_moves_of_S
-#verify_clean Exercise.Spec.MeasAdder.cx_out_of_band_target_is_proj0
-#verify_clean Exercise.Spec.MeasAdder.measAdder_cx24_at_dim3_is_proj0
-#verify_clean Exercise.Spec.MeasAdder.cx_out_of_band_target_acts_as_identity
-#verify_clean Exercise.Spec.MeasAdder.cx_out_of_band_channel_is_identity
-#verify_clean Exercise.Spec.MeasAdder.measAdder_N_refuted'
-#verify_clean Exercise.Spec.MeasAdder.measAdderSpec_repairedN
-#verify_clean Exercise.Spec.MeasAdder.measAdderSpec_sixSlotsFilled
+#verify_clean FormalRV.QParamSpec.MeasAdder.measAdder_elab_wires
+#verify_clean FormalRV.QParamSpec.MeasAdder.wAll_bnd
+#verify_clean FormalRV.QParamSpec.MeasAdder.wAll_lower
+#verify_clean FormalRV.QParamSpec.MeasAdder.measAdder_R_space_holds
+#verify_clean FormalRV.QParamSpec.MeasAdder.encodes_one_one
+#verify_clean FormalRV.QParamSpec.MeasAdder.measAdder_N_moves_of_S
+#verify_clean FormalRV.QParamSpec.MeasAdder.cx_out_of_band_target_is_proj0
+#verify_clean FormalRV.QParamSpec.MeasAdder.measAdder_cx24_at_dim3_is_proj0
+#verify_clean FormalRV.QParamSpec.MeasAdder.cx_out_of_band_target_acts_as_identity
+#verify_clean FormalRV.QParamSpec.MeasAdder.cx_out_of_band_channel_is_identity
+#verify_clean FormalRV.QParamSpec.MeasAdder.measAdder_N_refuted'
+#verify_clean FormalRV.QParamSpec.MeasAdder.measAdderSpec_repairedN
+#verify_clean FormalRV.QParamSpec.MeasAdder.measAdderSpec_sixSlotsFilled
 
 #print axioms measAdder_elab_qubitWires
 #print axioms measAdder_elab_measSlots
 #print axioms measAdder_R_space_split_holds
-#verify_clean Exercise.Spec.MeasAdder.measAdder_elab_qubitWires
-#verify_clean Exercise.Spec.MeasAdder.measAdder_elab_measSlots
-#verify_clean Exercise.Spec.MeasAdder.measAdder_R_space_split_holds
+#verify_clean FormalRV.QParamSpec.MeasAdder.measAdder_elab_qubitWires
+#verify_clean FormalRV.QParamSpec.MeasAdder.measAdder_elab_measSlots
+#verify_clean FormalRV.QParamSpec.MeasAdder.measAdder_R_space_split_holds
 
 -- ★ 2026-08-19 — the seven declarations the two program-layer changes added or made load-bearing.
 #print axioms sAll_eq_map_range
 #print axioms measAdder_measSlots_ascending
 #print axioms measAdder_wires_escape_the_qubit_band
-#verify_clean Exercise.Spec.MeasAdder.sRevSeg_eq_map
-#verify_clean Exercise.Spec.MeasAdder.sAll_eq_map_range
-#verify_clean Exercise.Spec.MeasAdder.measAdder_measSlots_ascending
-#verify_clean Exercise.Spec.MeasAdder.sAll_is_not_the_old_descending_order
-#verify_clean Exercise.Spec.MeasAdder.cb_mem_wAll
-#verify_clean Exercise.Spec.MeasAdder.measAdder_wires_escape_the_qubit_band
-#verify_clean Exercise.Spec.MeasAdder.wAll_bnd_of_cb_small_excludes_the_program
+#verify_clean FormalRV.QParamSpec.MeasAdder.sRevSeg_eq_map
+#verify_clean FormalRV.QParamSpec.MeasAdder.sAll_eq_map_range
+#verify_clean FormalRV.QParamSpec.MeasAdder.measAdder_measSlots_ascending
+#verify_clean FormalRV.QParamSpec.MeasAdder.sAll_is_not_the_old_descending_order
+#verify_clean FormalRV.QParamSpec.MeasAdder.cb_mem_wAll
+#verify_clean FormalRV.QParamSpec.MeasAdder.measAdder_wires_escape_the_qubit_band
+#verify_clean FormalRV.QParamSpec.MeasAdder.wAll_bnd_of_cb_small_excludes_the_program
 
 
-end Exercise.Spec.MeasAdder
+end FormalRV.QParamSpec.MeasAdder

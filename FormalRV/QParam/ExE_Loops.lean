@@ -1,8 +1,8 @@
 /-
-  FormalRV.Lang.ExE_Loops — **EXERCISE E1: `forRange`, `forRangeH`, `forRangeDown`,
+  FormalRV.QParam.ExE_Loops — **EXERCISE E1: `forRange`, `forRangeH`, `forRangeDown`,
   AND THE DESIGN DECISION.**
 
-  Spec: `FormalRV/Lang/SPECS.md` §E1.  Every obligation below is stated at an ABSTRACT body, an
+  Spec: `FormalRV/QParam/SPECS.md` §E1.  Every obligation below is stated at an ABSTRACT body, an
   ABSTRACT trip count, an ABSTRACT environment and an ABSTRACT fuel.  No loop is ever unrolled at
   a number; there is no `decide`, no `native_decide`, no `rfl` on an instantiated program.
 
@@ -57,7 +57,7 @@
 
   ## WE DO NOT ADD A SEVENTEENTH SEMANTICS
 
-  The only `Circ`-consuming functions used are `FormalRV.Lang.elabAt` (= the shipped
+  The only `Circ`-consuming functions used are `FormalRV.QParam.elabAt` (= the shipped
   `Circ.instantiate`), the shipped `Circ.toBaseCom`, the shipped `Circ.costSymN` / `Circ.wires`,
   and `cellsOf` (§5) — which is a STATIC ANALYSIS of the syntax returning `List (List Nat)`, in
   the same class as `wires` / `cost?` / `footprint`, not a semantics (`NORM.md` §2).  No forbidden
@@ -76,7 +76,7 @@
     * `Lang/Ex2_Adder.lean` has `downFrom_peel` (the OUTER peel of a descending loop).  It is a
       different lemma from `unrollDown_eq_unrollAsc_rev` and that module is not imported here.
 -/
-import FormalRV.Lang.Unitary
+import FormalRV.QParam.Unitary
 import FormalRV.Shor.Program.WiresFootprint
 
 -- Same hygiene as `Lang/Elab.lean`: an auto-bound implicit in a THEOREM STATEMENT is a vacuity
@@ -84,12 +84,12 @@ import FormalRV.Shor.Program.WiresFootprint
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-namespace FormalRV.Lang.ExE
+namespace FormalRV.QParam.ExE
 
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
 open FormalRV.Framework.BaseCom (c_eval)
-open FormalRV.Lang
+open FormalRV.QParam
 
 /-! # §1. LAYER 1 — THE ELABORATION OF THE THREE LOOPS
 
@@ -1515,87 +1515,87 @@ of the source rather than a proof.
   `circLayerDepth_forRange_call_none`), so a loop over an un-inlined body has NO depth rather than
   depth `0`. -/
 
-end FormalRV.Lang.ExE
+end FormalRV.QParam.ExE
 
 /-! # §8. Verifier gate -/
 
-#verify_clean FormalRV.Lang.ExE.elab_forRange_at
-#verify_clean FormalRV.Lang.ExE.elab_forRangeH_at
-#verify_clean FormalRV.Lang.ExE.elab_forRangeDown_at
-#verify_clean FormalRV.Lang.ExE.unrollDown_eq_unrollAsc_rev
-#verify_clean FormalRV.Lang.ExE.elab_forRangeDown_as_unrollAsc
-#verify_clean FormalRV.Lang.ExE.elab_loops_zero_trip
-#verify_clean FormalRV.Lang.ExE.elab_loops_unbound_bound
-#verify_clean FormalRV.Lang.ExE.elab_forRange_backwards
-#verify_clean FormalRV.Lang.ExE.elab_forRange_bound_reads_outer
-#verify_clean FormalRV.Lang.ExE.unrollAsc_one_ne_skip
-#verify_clean FormalRV.Lang.ExE.unrollDown_ne_unrollAsc
-#verify_clean FormalRV.Lang.ExE.forRangeH_elaborates_differently
-#verify_clean FormalRV.Lang.ExE.elab_hBandLoop
-#verify_clean FormalRV.Lang.ExE.c_eval_comAsc
-#verify_clean FormalRV.Lang.ExE.applyCells_shift
-#verify_clean FormalRV.Lang.ExE.c_eval_comHead
-#verify_clean FormalRV.Lang.ExE.c_eval_comAsc_eq_comHead
-#verify_clean FormalRV.Lang.ExE.applyCells_preserves
-#verify_clean FormalRV.Lang.ExE.comAsc_preserves
-#verify_clean FormalRV.Lang.ExE.comHead_preserves
-#verify_clean FormalRV.Lang.ExE.uc_eval_ucAsc
-#verify_clean FormalRV.Lang.ExE.matProd_shift
-#verify_clean FormalRV.Lang.ExE.uc_eval_ucHead
-#verify_clean FormalRV.Lang.ExE.uc_eval_ucAsc_eq_ucHead
-#verify_clean FormalRV.Lang.ExE.comUnitary_comAsc
-#verify_clean FormalRV.Lang.ExE.comUnitary_comHead
-#verify_clean FormalRV.Lang.ExE.toBaseCom_unrollAsc
-#verify_clean FormalRV.Lang.ExE.toBaseCom_unrollHead
-#verify_clean FormalRV.Lang.ExE.toBaseCom_unrollDown
-#verify_clean FormalRV.Lang.ExE.forRange_lowers
-#verify_clean FormalRV.Lang.ExE.forRangeH_lowers
-#verify_clean FormalRV.Lang.ExE.forRangeDown_lowers
-#verify_clean FormalRV.Lang.ExE.forRangeH_same_channel
-#verify_clean FormalRV.Lang.ExE.forRangeH_same_unitary
-#verify_clean FormalRV.Lang.ExE.forRange_preserves
-#verify_clean FormalRV.Lang.ExE.costSym_forRange_eq_forRangeH
-#verify_clean FormalRV.Lang.ExE.circCostSym?_forRange
-#verify_clean FormalRV.Lang.ExE.circCostSym?_forRangeDown
-#verify_clean FormalRV.Lang.ExE.foldl_cost_const
-#verify_clean FormalRV.Lang.ExE.eval_sum_const
-#verify_clean FormalRV.Lang.ExE.eval_sumDown_const
-#verify_clean FormalRV.Lang.ExE.Sched.peak_mem
-#verify_clean FormalRV.Lang.ExE.Sched.peak_le
-#verify_clean FormalRV.Lang.ExE.Sched.peak_append
-#verify_clean FormalRV.Lang.ExE.Sched.peak_congr
-#verify_clean FormalRV.Lang.ExE.Sched.run_append
-#verify_clean FormalRV.Lang.ExE.Sched.run_outside
-#verify_clean FormalRV.Lang.ExE.Sched.run_congr
-#verify_clean FormalRV.Lang.ExE.Sched.layerDepth_append_of_disjoint
-#verify_clean FormalRV.Lang.ExE.Sched.run_shared_ge
-#verify_clean FormalRV.Lang.ExE.Sched.length_le_layerDepth
-#verify_clean FormalRV.Lang.ExE.Sched.layerDepth_of_all_singleton
-#verify_clean FormalRV.Lang.ExE.Sched.layerDepth_single
-#verify_clean FormalRV.Lang.ExE.Sched.concatUpto_shift
-#verify_clean FormalRV.Lang.ExE.Sched.mem_flatten_concatUpto
-#verify_clean FormalRV.Lang.ExE.Sched.mem_concatUpto
-#verify_clean FormalRV.Lang.ExE.Sched.length_concatUpto
-#verify_clean FormalRV.Lang.ExE.Sched.layerDepth_concatUpto_of_disjoint
-#verify_clean FormalRV.Lang.ExE.Sched.maxUpto_const
-#verify_clean FormalRV.Lang.ExE.cellsOf_call
-#verify_clean FormalRV.Lang.ExE.circLayerDepth_call
-#verify_clean FormalRV.Lang.ExE.cellsOf_seq
-#verify_clean FormalRV.Lang.ExE.cellsOf_unrollAsc
-#verify_clean FormalRV.Lang.ExE.cellsOf_unrollHead
-#verify_clean FormalRV.Lang.ExE.circLayerDepth_forRangeH_eq
-#verify_clean FormalRV.Lang.ExE.hBand_depth_one
-#verify_clean FormalRV.Lang.ExE.hBand_gate_count
-#verify_clean FormalRV.Lang.ExE.sameWire_ladder_depth_n
-#verify_clean FormalRV.Lang.ExE.loop_depth_ge_of_shared_wire
-#verify_clean FormalRV.Lang.ExE.hBandLoop_count_and_depth
-#verify_clean FormalRV.Lang.ExE.hBandLoop_cost
-#verify_clean FormalRV.Lang.ExE.layerDepth_nondegenerate
-#verify_clean FormalRV.Lang.ExE.index_blind_body_aliases
-#verify_clean FormalRV.Lang.ExE.comAsc_preserves_inhabited
-#verify_clean FormalRV.Lang.ExE.forRange_lowers_inhabited
-#verify_clean FormalRV.Lang.ExE.forRangeH_same_channel_inhabited
-#verify_clean FormalRV.Lang.ExE.forRangeH_same_unitary_inhabited
-#verify_clean FormalRV.Lang.ExE.loops_zero_trip_lower
-#verify_clean FormalRV.Lang.ExE.circCostSym?_forRange_call_none
-#verify_clean FormalRV.Lang.ExE.circLayerDepth_forRange_call_none
+#verify_clean FormalRV.QParam.ExE.elab_forRange_at
+#verify_clean FormalRV.QParam.ExE.elab_forRangeH_at
+#verify_clean FormalRV.QParam.ExE.elab_forRangeDown_at
+#verify_clean FormalRV.QParam.ExE.unrollDown_eq_unrollAsc_rev
+#verify_clean FormalRV.QParam.ExE.elab_forRangeDown_as_unrollAsc
+#verify_clean FormalRV.QParam.ExE.elab_loops_zero_trip
+#verify_clean FormalRV.QParam.ExE.elab_loops_unbound_bound
+#verify_clean FormalRV.QParam.ExE.elab_forRange_backwards
+#verify_clean FormalRV.QParam.ExE.elab_forRange_bound_reads_outer
+#verify_clean FormalRV.QParam.ExE.unrollAsc_one_ne_skip
+#verify_clean FormalRV.QParam.ExE.unrollDown_ne_unrollAsc
+#verify_clean FormalRV.QParam.ExE.forRangeH_elaborates_differently
+#verify_clean FormalRV.QParam.ExE.elab_hBandLoop
+#verify_clean FormalRV.QParam.ExE.c_eval_comAsc
+#verify_clean FormalRV.QParam.ExE.applyCells_shift
+#verify_clean FormalRV.QParam.ExE.c_eval_comHead
+#verify_clean FormalRV.QParam.ExE.c_eval_comAsc_eq_comHead
+#verify_clean FormalRV.QParam.ExE.applyCells_preserves
+#verify_clean FormalRV.QParam.ExE.comAsc_preserves
+#verify_clean FormalRV.QParam.ExE.comHead_preserves
+#verify_clean FormalRV.QParam.ExE.uc_eval_ucAsc
+#verify_clean FormalRV.QParam.ExE.matProd_shift
+#verify_clean FormalRV.QParam.ExE.uc_eval_ucHead
+#verify_clean FormalRV.QParam.ExE.uc_eval_ucAsc_eq_ucHead
+#verify_clean FormalRV.QParam.ExE.comUnitary_comAsc
+#verify_clean FormalRV.QParam.ExE.comUnitary_comHead
+#verify_clean FormalRV.QParam.ExE.toBaseCom_unrollAsc
+#verify_clean FormalRV.QParam.ExE.toBaseCom_unrollHead
+#verify_clean FormalRV.QParam.ExE.toBaseCom_unrollDown
+#verify_clean FormalRV.QParam.ExE.forRange_lowers
+#verify_clean FormalRV.QParam.ExE.forRangeH_lowers
+#verify_clean FormalRV.QParam.ExE.forRangeDown_lowers
+#verify_clean FormalRV.QParam.ExE.forRangeH_same_channel
+#verify_clean FormalRV.QParam.ExE.forRangeH_same_unitary
+#verify_clean FormalRV.QParam.ExE.forRange_preserves
+#verify_clean FormalRV.QParam.ExE.costSym_forRange_eq_forRangeH
+#verify_clean FormalRV.QParam.ExE.circCostSym?_forRange
+#verify_clean FormalRV.QParam.ExE.circCostSym?_forRangeDown
+#verify_clean FormalRV.QParam.ExE.foldl_cost_const
+#verify_clean FormalRV.QParam.ExE.eval_sum_const
+#verify_clean FormalRV.QParam.ExE.eval_sumDown_const
+#verify_clean FormalRV.QParam.ExE.Sched.peak_mem
+#verify_clean FormalRV.QParam.ExE.Sched.peak_le
+#verify_clean FormalRV.QParam.ExE.Sched.peak_append
+#verify_clean FormalRV.QParam.ExE.Sched.peak_congr
+#verify_clean FormalRV.QParam.ExE.Sched.run_append
+#verify_clean FormalRV.QParam.ExE.Sched.run_outside
+#verify_clean FormalRV.QParam.ExE.Sched.run_congr
+#verify_clean FormalRV.QParam.ExE.Sched.layerDepth_append_of_disjoint
+#verify_clean FormalRV.QParam.ExE.Sched.run_shared_ge
+#verify_clean FormalRV.QParam.ExE.Sched.length_le_layerDepth
+#verify_clean FormalRV.QParam.ExE.Sched.layerDepth_of_all_singleton
+#verify_clean FormalRV.QParam.ExE.Sched.layerDepth_single
+#verify_clean FormalRV.QParam.ExE.Sched.concatUpto_shift
+#verify_clean FormalRV.QParam.ExE.Sched.mem_flatten_concatUpto
+#verify_clean FormalRV.QParam.ExE.Sched.mem_concatUpto
+#verify_clean FormalRV.QParam.ExE.Sched.length_concatUpto
+#verify_clean FormalRV.QParam.ExE.Sched.layerDepth_concatUpto_of_disjoint
+#verify_clean FormalRV.QParam.ExE.Sched.maxUpto_const
+#verify_clean FormalRV.QParam.ExE.cellsOf_call
+#verify_clean FormalRV.QParam.ExE.circLayerDepth_call
+#verify_clean FormalRV.QParam.ExE.cellsOf_seq
+#verify_clean FormalRV.QParam.ExE.cellsOf_unrollAsc
+#verify_clean FormalRV.QParam.ExE.cellsOf_unrollHead
+#verify_clean FormalRV.QParam.ExE.circLayerDepth_forRangeH_eq
+#verify_clean FormalRV.QParam.ExE.hBand_depth_one
+#verify_clean FormalRV.QParam.ExE.hBand_gate_count
+#verify_clean FormalRV.QParam.ExE.sameWire_ladder_depth_n
+#verify_clean FormalRV.QParam.ExE.loop_depth_ge_of_shared_wire
+#verify_clean FormalRV.QParam.ExE.hBandLoop_count_and_depth
+#verify_clean FormalRV.QParam.ExE.hBandLoop_cost
+#verify_clean FormalRV.QParam.ExE.layerDepth_nondegenerate
+#verify_clean FormalRV.QParam.ExE.index_blind_body_aliases
+#verify_clean FormalRV.QParam.ExE.comAsc_preserves_inhabited
+#verify_clean FormalRV.QParam.ExE.forRange_lowers_inhabited
+#verify_clean FormalRV.QParam.ExE.forRangeH_same_channel_inhabited
+#verify_clean FormalRV.QParam.ExE.forRangeH_same_unitary_inhabited
+#verify_clean FormalRV.QParam.ExE.loops_zero_trip_lower
+#verify_clean FormalRV.QParam.ExE.circCostSym?_forRange_call_none
+#verify_clean FormalRV.QParam.ExE.circLayerDepth_forRange_call_none

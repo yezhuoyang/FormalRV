@@ -45,7 +45,7 @@
 
   No `sorry`, no `axiom`, no `native_decide`.
 -/
-import FormalRV.Shor.Program.GateLang
+import FormalRV.QParam.GateLang
 
 namespace FormalRV.Shor.Program.Layering
 
@@ -69,7 +69,7 @@ paper neglects their time — main.tex:760) but they PROPAGATE ready-times, whic
     each occupying a layer) and `r` `controlled_R` blocks (Clifford+rotation, tagged `false`,
     occupying no layer but propagating ready-times).  `countP (·.1)` of this list is `x`, which is
     exactly `(GateLang.blocksCost p).toff` — that equation is what keeps
-    `Exercise.Spec.Grover.opSupports_countP_eq_costN_toff` true after the widening.
+    `FormalRV.QParamSpec.Grover.opSupports_countP_eq_costN_toff` true after the widening.
 
     ⚠ **THE DECLARED COARSENESS.**  Every emitted block is given the SAME support `s` (target
     wires ∪ controls ∪ classical deps).  The real `CCX` tree touches only three of those wires and
@@ -82,7 +82,7 @@ def blockSupports (s : List Nat) (p : Nat × Nat) : List (Bool × List Nat) :=
 /-- ★★ **THE BRIDGE THAT KEEPS THE THREE WALKS PAIRED.**  The tagged-operation count of a block
     census IS its `Cost.toff`.  Every new arm of `opSupports` is a `blockSupports` of exactly the
     `ctrlBlocks` census its `costN?` twin prices, so this single lemma discharges all five of the
-    widened cases of `Exercise.Spec.Grover.opSupports_countP_eq_costN_toff`. -/
+    widened cases of `FormalRV.QParamSpec.Grover.opSupports_countP_eq_costN_toff`. -/
 @[simp] theorem countP_blockSupports (s : List Nat) (p : Nat × Nat) :
     (blockSupports s p).countP (fun q => q.1) = (blocksCost p).toff := by
   obtain ⟨r, x⟩ := p
@@ -111,7 +111,7 @@ theorem mem_blockSupports_snd {s : List Nat} {p : Nat × Nat} {e : Bool × List 
     create a dependency without raising the class.  Both appear in every support.
 
     `none` in exactly the positions `Circ.costN?` gives `none`, and that is a THEOREM
-    (`Exercise.Spec.Grover.opSupports_isSome_iff_costN_isSome`), not a comment.
+    (`FormalRV.QParamSpec.Grover.opSupports_isSome_iff_costN_isSome`), not a comment.
 
     ⚠⚠ **2026-08-20 — WIDENED IN LOCKSTEP WITH THE TWO COST WALKS.**  This walk used to refuse
     every control depth past `Gate`'s three-gate ceiling (`.X` at 3+, `.CX` at 2+, `.CCX` at 1+),
@@ -136,7 +136,7 @@ def opSupports (env : VarEnv) (aenv : ArrEnv) (off : Nat) (ctrls deps : List Nat
   -- ⚠⚠ **EVERY ARM THE OLD WALK ACCEPTED IS WRITTEN OUT VERBATIM, NOT ROUTED THROUGH
   -- `blockSupports`.**  The `blockSupports` form is DEFINITIONALLY equal at those depths
   -- (`blockSupports_one_toffoli`), but it is not `simp`-transparent, and ~15 shipped proofs in
-  -- `Exercise/Spec/{Grover,MeasAdder}Depth.lean` close their supports goals with `simp; rfl`.
+  -- `FormalRV/QParamSpec/{Grover,MeasAdder}Depth.lean` close their supports goals with `simp; rfl`.
   -- Keeping the accepted domain textually identical is what makes "no existing supports list
   -- moved" checkable by reading rather than by trusting a `rfl`.
   | .X q         =>
@@ -177,7 +177,7 @@ def opSupports (env : VarEnv) (aenv : ArrEnv) (off : Nat) (ctrls deps : List Nat
   | .prim _ _    => none
   | .call _ _ _  => none
   -- ★★ PAIRED with the two cost walks: `opSupports_countP_eq_costN_toff`
-  -- (`Exercise/Spec/Grover.lean`) relates this to `costN?`, so leaving this at `none` while
+  -- (`FormalRV/QParamSpec/Grover.lean`) relates this to `costN?`, so leaving this at `none` while
   -- `costN?` charges the body would REFUTE that theorem at `.inv (.CCX a b d)`.
   | .cif c b     =>
       if ctrls.isEmpty then opSupports env aenv off [] ((off + c.eval env aenv) :: deps) b else none
@@ -405,10 +405,10 @@ private def sharedControlLayer (n : Nat) : Circ :=
       && batchCount 1160 [2048, 1535, 767, 383] == 2 + 2 + 1 + 1)
 
 
-/-! ## §5. THE ASAP SCHEDULER, HOISTED FROM `FormalRV/Lang/ExA_Reversible.lean`
+/-! ## §5. THE ASAP SCHEDULER, HOISTED FROM `FormalRV/QParam/ExA_Reversible.lean`
 
 ⚠ RECONSTRUCTED 2026-08-16 after this section was lost from the working tree (it was uncommitted).
-Every definition below is PINNED BY A PROOF IN `FormalRV/Lang/DepthOne.lean`, which is why this is
+Every definition below is PINNED BY A PROOF IN `FormalRV/QParam/DepthOne.lean`, which is why this is
 a reconstruction and not a guess:
 
   * `tickOf` / `readyAfter` — `DepthOne.stepAll_eq` rewrites `ExH.stepAll` into

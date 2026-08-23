@@ -16,7 +16,7 @@
   `mz` (measure-and-reset) is likewise no longer primitive: it is
   `measure q c ; cif c (X q)` — which is also what Gidney's measured uncompute physically does.
 -/
-import FormalRV.Shor.Program.GateLang
+import FormalRV.QParam.GateLang
 
 namespace FormalRV.Shor.Program.GidneyPrograms
 
@@ -193,7 +193,7 @@ def gidneyGadgets : GadgetEnv :=
     -- ⚠★ TRUNCATION GUARD (fixed 2026-08-14).  `3·(i-1)+2` is `Nat` subtraction, so at `i = 0` it
     -- TRUNCATES to `2`, which is the SAME wire as `3·i+2` — and this gadget IS called at `i = 0`,
     -- namely by `gidneyForward` at `n = 1`.  The shipped term therefore emitted `CX(2, 2)`, a CNOT
-    -- whose control is its target (`Exercise/Core/WireCensus.lean:342`, `Disjoint.lean` §8.3).
+    -- whose control is its target (`FormalRV/QParamSpec/Core/WireCensus.lean:342`, `Disjoint.lean` §8.3).
     -- `ite (nz i)` is not a patch over a symptom: at `i = 0` there is genuinely NO incoming carry
     -- to XOR in — `c₀ = 0` — so the correct `n = 1` forward sweep is the bare `CCX(0,1,2)`.
     -- For every `i ≥ 1` the emitted list is unchanged, so the `gidneyForward` welds at n = 5/12/24
@@ -218,7 +218,7 @@ def gidneyGadgets : GadgetEnv :=
     --
     -- These three cells used to end in `Circ.mz (3i+2)`, and the comment that stood here claimed
     -- that "`mz` is DERIVED (measure ; cif ; X) — which is exactly what Gidney's measured uncompute
-    -- physically is".  ⚠ THAT WAS FALSE, and it was the headline defect of `Exercise/SPECS.md` §3
+    -- physically is".  ⚠ THAT WAS FALSE, and it was the headline defect of `FormalRV/QParamSpec/SPECS.md` §3
     -- `A`, which says each AND ancilla is released by "X-basis measurement + a conditional phase
     -- fixup".  `Circ.mz q = measure q q ⨾ cif q (X q)` (`GateLang.lean:226`) is a
     -- COMPUTATIONAL-BASIS measure-and-reset: no `H`, no `CZ`, no phase fixup at all.
@@ -1845,7 +1845,7 @@ private def truncatedChainCxOLD (i : GExpr) : Circ :=
     (aliasingGates bad == ["CX(2, 2)"] && (aliasingGates ok).isEmpty)
 
 -- ★★ PIN (1b) — `gidneyAddMeasured 1` NO LONGER SELF-LOOPS.  The recorded old value was
--- `["CX(2, 2)", "CX(2, 2)"]` (`Exercise/Core/WireCensus.lean:342`): one from `gidneyLast 0`, one
+-- `["CX(2, 2)", "CX(2, 2)"]` (`FormalRV/QParamSpec/Core/WireCensus.lean:342`): one from `gidneyLast 0`, one
 -- from `gidneyMeasLastRev 0`.  n = 2, 3, 8 were clean before and must stay clean.
 #guard
   chk! s!"n=1 adder has NO self-loop (was [\"CX(2, 2)\", \"CX(2, 2)\"]): now {aliasingGates (instAdder 1)}"
@@ -2052,11 +2052,11 @@ asserted.  Per release cell the tally moves by exactly `+6` Clifford and by noth
 see a Clifford.  The one column that moves is `cliff`, and it moves for the honest reason: the
 program gained the phase fixup the paper always specified and the shipped term never had.
 
-⚠ THE `8n − 6` FIGURE IS QUOTED IN TWO PLACES OUTSIDE THIS MODULE — `Exercise/SPECS.md` §3 `R`
-and `Exercise/Spec/MeasAdder.lean` (`measAdder_R_count`, and three `#guard`s).  Both are updated
+⚠ THE `8n − 6` FIGURE IS QUOTED IN TWO PLACES OUTSIDE THIS MODULE — `FormalRV/QParamSpec/SPECS.md` §3 `R`
+and `FormalRV/QParamSpec/MeasAdder.lean` (`measAdder_R_count`, and three `#guard`s).  Both are updated
 to `14n − 6`.  ⚠ The DEPTH figures in the same `R` line (`7n − 4` ASAP depth against `10n − 6`
 operations) also move and are NOT re-derived here: `circDepth`/`opWires` come from
-`FormalRV.Lang.ExH`, which does not currently compile (a concurrent lane's `Circ.call` placement
+`FormalRV.QParam.ExH`, which does not currently compile (a concurrent lane's `Circ.call` placement
 field).  They are flagged there, not silently left. -/
 
 -- ★ PIN (3d) — THE FROZEN COPY OF `gidneyLast`'s BODY IS RE-SYNCED.

@@ -65,10 +65,10 @@ the VM now checks bank membership.  `F ≥ 1` is the caller's obligation (`listi
 def magicOps (F off : Nat) : PPMStmt → List SysOp
   | .useT q =>
       [{ kind := .requestMagic (q % F), qubits := siteExprs (.useT q),
-         startAt := ⟨.lit off, .cycles⟩ }]
+         startAt := ⟨.lit off, .us⟩ }]
   | .useCCZ a b c =>
       [{ kind := .requestMagic (a % F), qubits := siteExprs (.useCCZ a b c),
-         startAt := ⟨.lit off, .cycles⟩ }]
+         startAt := ⟨.lit off, .us⟩ }]
   | _ => []
 
 /-- One layer, with its syscalls: magic requests, then merges, then decodes. -/
@@ -218,11 +218,11 @@ def allProgQubits (p : List PPMStmt) : List Site :=
 
 /-- **THE ALLOCATION PROLOGUE.**  One `alloc_ancilla` naming every patch the program will touch. -/
 def allocOp (p : List PPMStmt) : SysOp :=
-  { kind := .allocAncilla, qubits := allProgQubits p, startAt := ⟨.lit 0, .cycles⟩ }
+  { kind := .allocAncilla, qubits := allProgQubits p, startAt := ⟨.lit 0, .us⟩ }
 
 /-- **THE ROUTING CALL** for one statement: bring its patches mutually operable. -/
 def routeOp (off : Nat) (s : PPMStmt) : SysOp :=
-  { kind := .route, qubits := siteExprs s, startAt := ⟨.lit off, .cycles⟩ }
+  { kind := .route, qubits := siteExprs s, startAt := ⟨.lit off, .us⟩ }
 
 /-- One layer with ALL FOUR syscalls: route, magic, merge, decode. -/
 def emitLayerSys (rs mh τ F off : Nat) (L : List PPMStmt) : SysProg :=

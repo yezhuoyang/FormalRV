@@ -1,5 +1,5 @@
 /-
-  Exercise.Spec.GroverAssembly — the `grover_S` assembly and its honest residual.
+  FormalRV.QParamSpec.GroverAssembly — the `grover_S` assembly and its honest residual.
 
   ⚠ Produced in parallel with `GroverInit.lean`, which reduces `grover_S` to a SINGLE hypothesis;
   this module's `grover_S_of_pieces` takes two.  Both are kept: they are independent reductions of
@@ -21,23 +21,23 @@
   this file, the module compiles clean, and what states its standing is the five `#verify_clean`
   lines at the foot.
 -/
-import Exercise.Spec.GroverL2
-import Exercise.Spec.GroverRead
+import FormalRV.QParamSpec.GroverL2
+import FormalRV.QParamSpec.GroverRead
 import FormalRV.Verifier.ProofGate
 
 
-namespace Exercise.Spec.Grover.Assemble
+namespace FormalRV.QParamSpec.Grover.Assemble
 
 open FormalRV.Framework
 open FormalRV.Framework.BaseCom (c_eval)
 open FormalRV.Shor.Program.GateLang
-open FormalRV.Lang (elabAt unrollAsc)
+open FormalRV.QParam (elabAt unrollAsc)
 open FormalRV.Shor.ProgramAdapters.CircTwoRailBridge (pureOf)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf)
-open FormalRV.Lang.Ex1 (bandAssign hBandCom uniformBand zeroKet toBaseCom_unrollAsc_H
+open FormalRV.QParam.Ex1 (bandAssign hBandCom uniformBand zeroKet toBaseCom_unrollAsc_H
   hBandCom_makes_uniform)
-open Exercise.Programs (v gc n0 groverDiffusion)
-open Exercise.Spec.Grover
+open FormalRV.QParamSpec.Programs (v gc n0 groverDiffusion)
+open FormalRV.QParamSpec.Grover
 open Matrix
 
 set_option autoImplicit false
@@ -76,7 +76,7 @@ theorem groverElab_split (env : VarEnv) :
     elabAt groverGenv [] 32 env groverProg
       = (elabAt groverGenv [] 31 env gH
           ⨾ (elabAt groverGenv [] 30 env gK ⨾ elabAt groverGenv [] 30 env gR)) := by
-  rw [groverProg_split, FormalRV.Lang.elab_seq, FormalRV.Lang.elab_seq]
+  rw [groverProg_split, FormalRV.QParam.elab_seq, FormalRV.QParam.elab_seq]
 
 /-- The structural inverse of the `.seq` case of `Circ.toBaseCom`. -/
 theorem seq_lower_inv (a b : Circ) (aenv : ArrEnv) (dim : Nat) (env : VarEnv) (off : Nat)
@@ -119,7 +119,7 @@ def HBandUniform : Prop :=
 
 /-! ### ✅ PIECE 1 IS **NOT** OWED — it is `Ex1_ParallelH` plus a three-lemma bridge.
 
-`FormalRV/Lang/Ex1_ParallelH.lean` already proves the H-band's lowering (`toBaseCom_unrollAsc_H`)
+`FormalRV/QParam/Ex1_ParallelH.lean` already proves the H-band's lowering (`toBaseCom_unrollAsc_H`)
 and its action on `|0…0⟩⟨0…0|` (`hBandCom_makes_uniform`), ∀-parametrically.  What was missing is
 only that Grover's band is written `H(i)`, not `H(base + i)`, and that the two files spell the
 output state differently (`uniformBand * uniformBandᴴ` vs `superOf`). -/
@@ -129,7 +129,7 @@ theorem elab_gH (aenv : ArrEnv) (f : Nat) (env : VarEnv) (n : Nat)
     (hn : (v "n").eval env aenv = n) :
     elabAt groverGenv aenv (f + 2) env gH
       = unrollAsc (fun k => Circ.H (.lit (0 + k))) n := by
-  rw [gH, FormalRV.Lang.elab_forRange, show (v "n").eval env aenv = n from hn]
+  rw [gH, FormalRV.QParam.elab_forRange, show (v "n").eval env aenv = n from hn]
   rfl
 
 /-- …and therefore lowers to `Ex1_ParallelH`'s `hBandCom dim 0 n`. -/
@@ -282,10 +282,10 @@ theorem loop_lowers_at_every_W (dim n k s anc rec : Nat) (hw : GroverW dim n k s
 
 #print axioms loop_lowers_at_every_W
 
-#verify_clean Exercise.Spec.Grover.Assemble.hBandUniform_holds
-#verify_clean Exercise.Spec.Grover.Assemble.grover_S_of_pieces
-#verify_clean Exercise.Spec.Grover.Assemble.grover_S_of_loop
-#verify_clean Exercise.Spec.Grover.Assemble.loopIsIterate_interface_is_inhabited
-#verify_clean Exercise.Spec.Grover.Assemble.loop_lowers_at_every_W
+#verify_clean FormalRV.QParamSpec.Grover.Assemble.hBandUniform_holds
+#verify_clean FormalRV.QParamSpec.Grover.Assemble.grover_S_of_pieces
+#verify_clean FormalRV.QParamSpec.Grover.Assemble.grover_S_of_loop
+#verify_clean FormalRV.QParamSpec.Grover.Assemble.loopIsIterate_interface_is_inhabited
+#verify_clean FormalRV.QParamSpec.Grover.Assemble.loop_lowers_at_every_W
 
-end Exercise.Spec.Grover.Assemble
+end FormalRV.QParamSpec.Grover.Assemble

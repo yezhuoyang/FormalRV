@@ -24,7 +24,7 @@
   Binder convention (capture-avoidance): gadget bodies bind only `k`,`b`,`w`,`s`,`r`; no gadget
   PARAMETER uses those names, and callers bind `j` — so no argument is ever captured.
 -/
-import FormalRV.Shor.Program.GateLang
+import FormalRV.QParam.GateLang
 
 namespace FormalRV.Shor.Program.Gadgets
 

@@ -160,7 +160,7 @@ theorem costN_argument_is_control_depth :
     The theorem SURVIVES because `gOnePrime` also contains `Circ.mz`, i.e. `measure ⨾ cif`, and
     BOTH walks still refuse a measurement under a quantum control: `Com.control?`'s `meas` arm is
     `none` and a controlled measurement is not a controlled unitary.  That refusal is shared by the
-    lowering, which is exactly why `Exercise.Spec.cost_is_total_on_lowerable` remains true. -/
+    lowering, which is exactly why `FormalRV.QParamSpec.cost_is_total_on_lowerable` remains true. -/
 theorem the_frozen_program_at_depth_seven_is_none :
     (Circ.expand envReady 7 (gOnePrime (GExpr.lit 0))).costN? 7 tinyEnv tinyA = none := rfl
 

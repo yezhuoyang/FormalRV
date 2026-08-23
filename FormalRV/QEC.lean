@@ -105,18 +105,18 @@ import FormalRV.QEC.Circuit.ExtractionCount
 -- The `.qec` surface's physical resource model (`QEC_SURFACE_DESIGN.md`).  ⚠ Wired in here on
 -- purpose: a module with no importer is an ORPHAN, invisible to the root build and to every gate,
 -- so its `#print axioms`-clean theorems would never be re-checked by CI.
-import FormalRV.QEC.Surface.ResourceModel
-import FormalRV.QEC.Surface.ResourceModelPins
-import FormalRV.QEC.Surface.Layout
-import FormalRV.QEC.Surface.LayoutPins
-import FormalRV.QEC.Surface.Statements
-import FormalRV.QEC.Surface.StatementsPins
-import FormalRV.QEC.Surface.Parser
-import FormalRV.QEC.Surface.ParserProgram
-import FormalRV.QEC.Surface.FromQec
-import FormalRV.QEC.Surface.FromQecPins
-import FormalRV.QEC.Surface.ExampleCorpus
-import FormalRV.QEC.Surface.Examples
+import FormalRV.QParamQEC.ResourceModel
+import FormalRV.QParamQEC.ResourceModelPins
+import FormalRV.QParamQEC.Layout
+import FormalRV.QParamQEC.LayoutPins
+import FormalRV.QParamQEC.Statements
+import FormalRV.QParamQEC.StatementsPins
+import FormalRV.QParamQEC.Parser
+import FormalRV.QParamQEC.ParserProgram
+import FormalRV.QParamQEC.FromQec
+import FormalRV.QParamQEC.FromQecPins
+import FormalRV.QParamQEC.ExampleCorpus
+import FormalRV.QParamQEC.Examples
 import FormalRV.QEC.Circuit.CircuitSemantics
 import FormalRV.QEC.Time.LogicalCycle
 import FormalRV.QEC.LatticeSurgery.XSurgeryBuilder

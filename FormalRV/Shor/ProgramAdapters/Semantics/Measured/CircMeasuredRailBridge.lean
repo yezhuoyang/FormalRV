@@ -143,7 +143,7 @@ record wire `r` is flipped exactly when the measured wire `j` reads 1.
 
 ⚠ It is a *flip*, not an assignment — `Com` has no clear instruction.  That is why the language
 contract is RECORDS START AT 0 and a slot is WRITTEN AT MOST ONCE (`GateLangLower.lean`'s `.measure`
-arm; enforced by `Exercise/Parser.lean`'s `checkFile`).  Under `f r = false` the flip IS the
+arm; enforced by `FormalRV/QParamSpec/Parser.lean`'s `checkFile`).  Under `f r = false` the flip IS the
 assignment `r := f j`, which is the form every consumer below uses. -/
 theorem writeCell_pureOf (dim j r : Nat) (hj : j < dim) (hr : r < dim) (f : Nat → Bool) :
     c_eval (writeCell dim j r) (pureOf dim f)

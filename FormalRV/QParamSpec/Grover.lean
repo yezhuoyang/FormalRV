@@ -1,8 +1,8 @@
 /-
-  Exercise.Spec.Grover — **`SPECS.md` §2 (GROVER, ONE SOLUTION) AS A LEAN OBJECT.**
+  FormalRV.QParamSpec.Grover — **`SPECS.md` §2 (GROVER, ONE SOLUTION) AS A LEAN OBJECT.**
 
   The prose spec cannot be discharged by a proof.  This file turns each of its five lines into a
-  FIELD VALUE of `Exercise.Spec.GadgetSpec` (`Exercise/Spec/Norm.lean:119`), so that a missing line
+  FIELD VALUE of `FormalRV.QParamSpec.GadgetSpec` (`FormalRV/QParamSpec/Norm.lean:119`), so that a missing line
   is a TYPE ERROR and the circuit is carried, not cited.
 
   ## WHAT IS STATED HERE, AND WHAT IS NOT
@@ -19,8 +19,8 @@
 
   ## THE PROGRAM
 
-  `Exercise.Programs.grover` (`Exercise/Programs.lean:61`), resolved in
-  `Exercise.Oracles.exerciseGadgets` — the call closure is `groverOracle → mcz → andChain`, all
+  `FormalRV.QParamSpec.Programs.grover` (`FormalRV/QParamSpec/Programs.lean:61`), resolved in
+  `FormalRV.QParamSpec.Oracles.exerciseGadgets` — the call closure is `groverOracle → mcz → andChain`, all
   three defined there, so `genv` may be the oracle library rather than `Emit.fullEnv` (which is
   `exerciseGadgets ++ …`; `GadgetEnv.find` takes the first match, so the two agree on all three
   names, and importing `Emit` would run its file-writing `#eval` on every build).
@@ -31,8 +31,8 @@
 
   ⚠⚠ **`rec` IS NO LONGER THE RECORD BASE — IT IS `rec + n`.**  The `.prog` surface declares the
   program's classical register PRIVATELY and 0-BASED (`program[q: rec + n, c: n]`), and
-  `Exercise/Parser.lean` resolves the program's `c[i]` to the physical wire
-  `<program qubits> + i = (rec + n) + i`.  So the readout band of `Exercise.Programs.grover` is
+  `FormalRV/QParamSpec/Parser.lean` resolves the program's `c[i]` to the physical wire
+  `<program qubits> + i = (rec + n) + i`.  So the readout band of `FormalRV.QParamSpec.Programs.grover` is
   `Circ.mzInto (v "i") (add (add (v "rec") (v "n")) (v "i"))`, and everything in this file that
   named a record wire moved by `+ n`: `GroverW.hdim` (§2) and `groverS` (§3).  The `dim = 6`
   configurations of `N` (§6) are re-based from `rec = 4` to `rec = 2` so that the PHYSICAL layout
@@ -52,7 +52,7 @@
 
   2. **`W`: "The oracle entry realises the phase flip … for exactly ONE `s`" is DELETED as a
      hypothesis.**  It is not a hypothesis in this exercise: `groverOracle` is DEFINED
-     (`Exercise/Oracles.lean:80`) and `s` is a NUMBER.  What survives is `s < 2^n`.  This is a
+     (`FormalRV/QParamSpec/Oracles.lean:80`) and `s` is a NUMBER.  What survives is `s < 2^n`.  This is a
      STRENGTHENING (the same removal §1 DJ already makes for `a`), and it is why the two-solution
      falsifier of `N` has to be stated as a claim about the VALUE and not about an environment.
 
@@ -176,18 +176,18 @@
     is still stated at `n = 2` — it is the point where Grover is EXACT, which is what makes it
     provable by hand — so the movement claim still exercises no ancilla.
   * ⚠⚠ **CORRECTED 2026-08-15 — THE NOTE THAT WAS HERE WAS STALE AND WRONG ON BOTH COUNTS.**  It
-    read: *"THIS FILE IS OUTSIDE `lake build Exercise`.  It is untracked, and `Exercise.lean` does
-    not import `Exercise.Spec.*`."*  `Exercise.lean:79` DOES import `Exercise.Spec.Grover` (all five
+    read: *"THIS FILE IS OUTSIDE `lake build Exercise`.  It is untracked, and `FormalRV.QParamSpec.lean` does
+    not import `FormalRV.QParamSpec.*`."*  `FormalRV.QParamSpec.lean:79` DOES import `FormalRV.QParamSpec.Grover` (all five
     spec files were wired in on 2026-08-14), the file IS tracked (`git status` reports `A`), and
     `lake build Exercise` builds it.  ⇒ the verification quoted for this module is the LIBRARY
     build, not a single-module one.  A note claiming weaker coverage than actually exists is the
     same defect class as one claiming more: it invites a reviewer to discount a real green.
 -/
-import Exercise.Spec.Norm
-import Exercise.Programs
--- ★ THE ONE STRUCTURAL TRAVERSAL (`Exercise/Core/Ledger.lean`): §13.3's cost loop rule is an
+import FormalRV.QParamSpec.Norm
+import FormalRV.QParamSpec.Programs
+-- ★ THE ONE STRUCTURAL TRAVERSAL (`FormalRV/QParamSpec/Core/Ledger.lean`): §13.3's cost loop rule is an
 -- INSTANCE of it, at the `Cost` carrier, and so is MeasAdder's head/rest variant.
-import Exercise.Core.Ledger
+import FormalRV.QParamSpec.Core.Ledger
 import FormalRV.Shor.Program.Layering
 -- ⚠ §12 ONLY: `pad_u_conjTranspose` (the projector is Hermitian) and the SHIPPED Born read-off.
 -- The second is what makes §2's `readsProb` an extension of the canonical read-off rather than a
@@ -199,31 +199,31 @@ import FormalRV.Shor.ProgramAdapters.Semantics.Measured.CircBornRail
 -- explicitly rather than the angle being smuggled in as a free variable with a `sin θ = …` side
 -- condition — which would let a proof pick a `θ` that suits it.
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
--- ★ §21's ripple rule: the GENERAL scheduling lemma lives in `FormalRV.Lang.DepthOne`, beside the
--- depth merge, NOT in this spec file. Acyclic: nothing under `FormalRV/` imports `Exercise/`.
-import FormalRV.Lang.DepthOne
+-- ★ §21's ripple rule: the GENERAL scheduling lemma lives in `FormalRV.QParam.DepthOne`, beside the
+-- depth merge, NOT in this spec file. Acyclic: nothing under `FormalRV/` imports `FormalRV/QParamSpec/`.
+import FormalRV.QParam.DepthOne
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-namespace Exercise.Spec.Grover
+namespace FormalRV.QParamSpec.Grover
 
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
 open FormalRV.Framework.BaseCom (c_eval)
 open FormalRV.Framework.BaseUCom (proj)
-open FormalRV.Lang (elabAt)
+open FormalRV.QParam (elabAt)
 open FormalRV.Shor.ProgramAdapters.CircTwoRailBridge (pureOf)
 open FormalRV.Shor.Program.Layering (toffoliDepth maxLayerWidth)
-open Exercise.Spec (GadgetSpec comOps loopsRun)
+open FormalRV.QParamSpec (GadgetSpec comOps loopsRun)
 
 /-! ## §1. THE PROGRAM, ITS ENVIRONMENT, AND ITS FUEL — the `GadgetSpec` data fields -/
 
-/-- ★ **THE CIRCUIT.**  Not a copy: the canonical term of `Exercise/Programs.lean`. -/
-def groverProg : Circ := Exercise.Programs.grover
+/-- ★ **THE CIRCUIT.**  Not a copy: the canonical term of `FormalRV/QParamSpec/Programs.lean`. -/
+def groverProg : Circ := FormalRV.QParamSpec.Programs.grover
 
 /-- ★ Where its `call`s resolve.  Closure: `groverOracle → mcz → andChain`. -/
-def groverGenv : GadgetEnv := Exercise.Oracles.exerciseGadgets
+def groverGenv : GadgetEnv := FormalRV.QParamSpec.Oracles.exerciseGadgets
 
 /-- The parameter point, as the program's five names.  `Circ` reads parameters out of a `VarEnv`,
 so every obligation below is stated at `groverEnv n k s anc rec` and is therefore ∀-parametric in
@@ -294,7 +294,7 @@ changed is that the five types are now DERIVED from the file rather than declare
 ⚠ ONE CONSTRUCTION SITE PER FILE HAD TO MOVE: `{ hn := …, hs := … }` structure-instance syntax
 does not apply to a `def`, so the three sites that used it now call `GroverW.mk` (§2b), which takes
 the same five proofs in the same order. -/
-spec_def grover_requires from "programs/Grover.prog" for "program"
+spec_def grover_requires from "programs/Grover.spec" for "program"
 
 /-- ★ **THE PRECONDITIONS**, on the NUMBERS — the `holds` of the parsed `requires` at this lane's
     parameter point.  See the five clauses above and in the `.prog` file. -/
@@ -384,7 +384,7 @@ The obligation is about `C`, the program's own lowering — the circuit is not d
 ⚠⚠ **THE BAND BASE MOVED FROM `rec` TO `rec + n`, AND THE CLAIM'S CONTENT MOVED WITH IT.**  The
 `.prog` surface writes `measure i -> c[i]` into the program's PRIVATE, 0-based classical register,
 and the parser resolves `c[i]` to the physical wire `<program qubits> + i`; with
-`program[q: rec + n, c: n]` that is `(rec + n) + i`.  `Exercise.Programs.grover`'s readout band is
+`program[q: rec + n, c: n]` that is `(rec + n) + i`.  `FormalRV.QParamSpec.Programs.grover`'s readout band is
 therefore `Circ.mzInto (v "i") (add (add (v "rec") (v "n")) (v "i"))`, and an `S` still reading
 `[rec, rec+n)` would be a claim about `n` wires the program never writes — TRUE and empty at every
 `W`-admitted point rather than false, which is the worse failure.  Re-pointed, not weakened. -/
@@ -840,7 +840,7 @@ types are the record's field types at Grover's field values.  A missing or mis-q
 below would be a TYPE ERROR here, which is the whole point of turning prose into a record.
 
 ★★★★★★ **AND IT IS NOW APPLIED, AT THE FIELD VALUES CHOSEN BELOW, WITH ZERO HYPOTHESES.**
-`Exercise/Spec/GroverSClose.lean` §9's `groverSpecFull` is this record with all six obligations
+`FormalRV/QParamSpec/GroverSClose.lean` §9's `groverSpecFull` is this record with all six obligations
 supplied by name — `grover_R_holds` (§8 there) discharges `hRsym` at `rknown := []`, the honest
 point, with `groverRcount`'s `∀ n k s anc rec, 2 ≤ n` intact.
 
@@ -883,18 +883,18 @@ noncomputable def groverSpec
 theorem groverSpec_prog
     (hW : grover_W) (hS : grover_S) (hA : grover_A)
     (hRsym : grover_R_count_symbolic) (hRd : grover_R_depth) (hN : grover_N) :
-    (groverSpec hW hS hA hRsym hRd hN).prog = Exercise.Programs.grover := rfl
+    (groverSpec hW hS hA hRsym hRd hN).prog = FormalRV.QParamSpec.Programs.grover := rfl
 
-#verify_clean Exercise.Spec.Grover.grover_symbolic_cost_is_available
-#verify_clean Exercise.Spec.Grover.grover_symbolic_cost_needs_no_rknown_pin
-#verify_clean Exercise.Spec.Grover.grover_loopsLive_is_vacuous
-#verify_clean Exercise.Spec.Grover.grover_zero_trip_guard_is_alive_at_source
-#verify_clean Exercise.Spec.Grover.grover_fuel_threshold
-#verify_clean Exercise.Spec.Grover.grover_prog_is_not_comReady
-#verify_clean Exercise.Spec.Grover.grover_W_is_inhabited
-#verify_clean Exercise.Spec.Grover.grover_W_is_inhabited_with_a_live_chain
-#verify_clean Exercise.Spec.Grover.grover_W_separates
-#verify_clean Exercise.Spec.Grover.groverSpec_prog
+#verify_clean FormalRV.QParamSpec.Grover.grover_symbolic_cost_is_available
+#verify_clean FormalRV.QParamSpec.Grover.grover_symbolic_cost_needs_no_rknown_pin
+#verify_clean FormalRV.QParamSpec.Grover.grover_loopsLive_is_vacuous
+#verify_clean FormalRV.QParamSpec.Grover.grover_zero_trip_guard_is_alive_at_source
+#verify_clean FormalRV.QParamSpec.Grover.grover_fuel_threshold
+#verify_clean FormalRV.QParamSpec.Grover.grover_prog_is_not_comReady
+#verify_clean FormalRV.QParamSpec.Grover.grover_W_is_inhabited
+#verify_clean FormalRV.QParamSpec.Grover.grover_W_is_inhabited_with_a_live_chain
+#verify_clean FormalRV.QParamSpec.Grover.grover_W_separates
+#verify_clean FormalRV.QParamSpec.Grover.groverSpec_prog
 
 
 /-! ## §10. ★ THE PROOF LANE — GROUNDNESS, AT ABSTRACT `n`, `k`, `s`, `anc`, `rec`
@@ -957,42 +957,42 @@ theorem groverOracle_defines :
 /-! ### §1. The AND chain elaborates ground, ∀ width -/
 
 theorem andChain_elab_isGround (aenv : ArrEnv) (env : VarEnv) (f : Nat) (nE ancE : GExpr) :
-    FormalRV.Lang.isGround
+    FormalRV.QParam.isGround
       (elabAt groverGenv aenv (f + 4) env
         (Circ.call "andChain" [nE, ancE] MapExpr.idM)) = true := by
   obtain ⟨d, hfind, hparams, hbody⟩ := andChain_defines
-  show FormalRV.Lang.isGround
+  show FormalRV.QParam.isGround
     (elabAt groverGenv aenv (f + 1 + 1 + 1 + 1) env
       (Circ.call "andChain" [nE, ancE] MapExpr.idM)) = true
-  rw [FormalRV.Lang.elab_call_idM groverGenv aenv (f + 1 + 1 + 1) env hfind [nE, ancE]
+  rw [FormalRV.QParam.elab_call_idM groverGenv aenv (f + 1 + 1 + 1) env hfind [nE, ancE]
         (m := MapExpr.idM) rfl, hparams, hbody]
-  show FormalRV.Lang.isGround
+  show FormalRV.QParam.isGround
     (elabAt groverGenv aenv (f + 1 + 1 + 1) env
       (Circ.CCX (.lit 0) (.lit 1) (.lit (ancE.eval env aenv))
         ⨾ Circ.forRange "j" (.lit 1) ((GExpr.lit (nE.eval env aenv)).sub (.lit 2))
             (Circ.CCX ((GExpr.var "j").add (.lit 1))
               (((GExpr.lit (ancE.eval env aenv)).add (GExpr.var "j")).sub (.lit 1))
               ((GExpr.lit (ancE.eval env aenv)).add (GExpr.var "j"))))) = true
-  rw [FormalRV.Lang.elab_seq]
-  simp only [FormalRV.Lang.isGround, Bool.and_eq_true]
+  rw [FormalRV.QParam.elab_seq]
+  simp only [FormalRV.QParam.isGround, Bool.and_eq_true]
   refine ⟨?_, ?_⟩
-  · rw [FormalRV.Lang.elab_CCX]; rfl
-  · rw [FormalRV.Lang.elab_forRange]
-    refine FormalRV.Lang.isGround_unrollAsc (fun j => ?_) _
-    rw [FormalRV.Lang.elab_CCX]; rfl
+  · rw [FormalRV.QParam.elab_CCX]; rfl
+  · rw [FormalRV.QParam.elab_forRange]
+    refine FormalRV.QParam.isGround_unrollAsc (fun j => ?_) _
+    rw [FormalRV.QParam.elab_CCX]; rfl
 
 /-! ### §2. `mcz` elaborates ground — BOTH branches of its compile-time `ite` -/
 
 theorem mcz_elab_isGround (aenv : ArrEnv) (env : VarEnv) (f : Nat) (nE ancE : GExpr) :
-    FormalRV.Lang.isGround
+    FormalRV.QParam.isGround
       (elabAt groverGenv aenv (f + 9) env
         (Circ.call "mcz" [nE, ancE] MapExpr.idM)) = true := by
   obtain ⟨d, hfind, hparams, hbody⟩ := mcz_defines
-  show FormalRV.Lang.isGround
+  show FormalRV.QParam.isGround
     (elabAt groverGenv aenv (f + 8 + 1) env (Circ.call "mcz" [nE, ancE] MapExpr.idM)) = true
-  rw [FormalRV.Lang.elab_call_idM groverGenv aenv (f + 8) env hfind [nE, ancE]
+  rw [FormalRV.QParam.elab_call_idM groverGenv aenv (f + 8) env hfind [nE, ancE]
         (m := MapExpr.idM) rfl, hparams, hbody]
-  show FormalRV.Lang.isGround
+  show FormalRV.QParam.isGround
     (elabAt groverGenv aenv (f + 7 + 1) env
       (Circ.ite (GPred.nonzero ((GExpr.lit (nE.eval env aenv)).sub (.lit 2)))
         (Circ.call "andChain" [.lit (nE.eval env aenv), .lit (ancE.eval env aenv)] MapExpr.idM
@@ -1002,33 +1002,33 @@ theorem mcz_elab_isGround (aenv : ArrEnv) (env : VarEnv) (f : Nat) (nE ancE : GE
           ⨾ Circ.callRev "andChain"
               [.lit (nE.eval env aenv), .lit (ancE.eval env aenv)] MapExpr.idM)
         (Circ.CZ (.lit 0) (.lit 1)))) = true
-  rw [FormalRV.Lang.elab_ite]
+  rw [FormalRV.QParam.elab_ite]
   -- ★ THE COMPILE-TIME BRANCH.  At `n = 2` the chain, the ancillas and the `.inv` all vanish.
   by_cases hb : (GPred.nonzero ((GExpr.lit (nE.eval env aenv)).sub (.lit 2))).eval env aenv = true
   · rw [if_pos hb]
-    show FormalRV.Lang.isGround
+    show FormalRV.QParam.isGround
       (elabAt groverGenv aenv (f + 5 + 1 + 1) env
         (Circ.call "andChain" [_, _] MapExpr.idM ⨾ _ ⨾ Circ.callRev "andChain" [_, _] MapExpr.idM)) = true
-    rw [FormalRV.Lang.elab_seq, FormalRV.Lang.elab_seq]
-    simp only [FormalRV.Lang.isGround, Bool.and_eq_true]
+    rw [FormalRV.QParam.elab_seq, FormalRV.QParam.elab_seq]
+    simp only [FormalRV.QParam.isGround, Bool.and_eq_true]
     refine ⟨andChain_elab_isGround aenv env (f + 1) _ _, ?_, ?_⟩
     · -- the controlled phase: `Circ.Z t = Rz t 0`, a leaf
-      rw [FormalRV.Lang.elab_ctrl]
-      show (FormalRV.Lang.isLitE _ && FormalRV.Lang.isGround
+      rw [FormalRV.QParam.elab_ctrl]
+      show (FormalRV.QParam.isLitE _ && FormalRV.QParam.isGround
         (elabAt groverGenv aenv (f + 5) env (Circ.Rz _ (.lit 0)))) = true
-      rw [FormalRV.Lang.elab_Rz]
+      rw [FormalRV.QParam.elab_Rz]
       rfl
     · -- the uncompute: elaborate THEN reverse, and `reverse` keeps a ground term ground
-      rw [FormalRV.Lang.elab_callRev groverGenv aenv _ env rfl]
-      exact FormalRV.Lang.isGround_reverse _ (andChain_elab_isGround aenv env (f + 1) _ _)
+      rw [FormalRV.QParam.elab_callRev groverGenv aenv _ env rfl]
+      exact FormalRV.QParam.isGround_reverse _ (andChain_elab_isGround aenv env (f + 1) _ _)
   · rw [if_neg hb]
-    show FormalRV.Lang.isGround
+    show FormalRV.QParam.isGround
       (elabAt groverGenv aenv (f + 6 + 1) env (Circ.ctrl (.lit 0) (Circ.Rz (.lit 1) (.lit 0))))
         = true
-    rw [FormalRV.Lang.elab_ctrl]
-    show (FormalRV.Lang.isLitE _ && FormalRV.Lang.isGround
+    rw [FormalRV.QParam.elab_ctrl]
+    show (FormalRV.QParam.isLitE _ && FormalRV.QParam.isGround
       (elabAt groverGenv aenv (f + 6) env (Circ.Rz (.lit 1) (.lit 0)))) = true
-    rw [FormalRV.Lang.elab_Rz]
+    rw [FormalRV.QParam.elab_Rz]
     rfl
 
 /-! ### §3. The bands, and the X-mask -/
@@ -1037,58 +1037,58 @@ theorem mcz_elab_isGround (aenv : ArrEnv) (env : VarEnv) (f : Nat) (nE ancE : GE
 theorem leafBand_elab_isGround (aenv : ArrEnv) (env : VarEnv) (g : Nat) (nE : GExpr)
     (cell : GExpr → Circ)
     (hc : ∀ (e : GExpr) (env' : VarEnv) (g' : Nat),
-      FormalRV.Lang.isGround (elabAt groverGenv aenv (g' + 1) env' (cell e)) = true) :
-    FormalRV.Lang.isGround
+      FormalRV.QParam.isGround (elabAt groverGenv aenv (g' + 1) env' (cell e)) = true) :
+    FormalRV.QParam.isGround
       (elabAt groverGenv aenv (g + 2) env
         (Circ.forRange "i" (.lit 0) nE (cell (.var "i")))) = true := by
-  rw [FormalRV.Lang.elab_forRange]
-  exact FormalRV.Lang.isGround_unrollAsc (fun k => hc _ _ g) _
+  rw [FormalRV.QParam.elab_forRange]
+  exact FormalRV.QParam.isGround_unrollAsc (fun k => hc _ _ g) _
 
 theorem hBand_isGround (aenv : ArrEnv) (env : VarEnv) (g : Nat) (nE : GExpr) :
-    FormalRV.Lang.isGround
+    FormalRV.QParam.isGround
       (elabAt groverGenv aenv (g + 2) env
         (Circ.forRange "i" (.lit 0) nE (Circ.H (.var "i")))) = true :=
   leafBand_elab_isGround aenv env g nE Circ.H (fun e env' g' => by
-    rw [FormalRV.Lang.elab_H]; rfl)
+    rw [FormalRV.QParam.elab_H]; rfl)
 
 theorem xBand_isGround (aenv : ArrEnv) (env : VarEnv) (g : Nat) (nE : GExpr) :
-    FormalRV.Lang.isGround
+    FormalRV.QParam.isGround
       (elabAt groverGenv aenv (g + 2) env
         (Circ.forRange "i" (.lit 0) nE (Circ.X (.var "i")))) = true :=
   leafBand_elab_isGround aenv env g nE Circ.X (fun e env' g' => by
-    rw [FormalRV.Lang.elab_X]; rfl)
+    rw [FormalRV.QParam.elab_X]; rfl)
 
 /-- ★ The X-MASK: `ite (testBit s i) skip (X i)` — the compile-time branch on the loop BINDER,
     the same shape as DJ's oracle and `unaryQROMSeg`'s leaf. -/
 theorem xMask_isGround (aenv : ArrEnv) (env : VarEnv) (g : Nat) (nE sE : GExpr) :
-    FormalRV.Lang.isGround
+    FormalRV.QParam.isGround
       (elabAt groverGenv aenv (g + 3) env
         (Circ.forRange "i" (.lit 0) nE
           (Circ.ite (GPred.testBit sE (.var "i")) Circ.skip (Circ.X (.var "i"))))) = true := by
-  rw [FormalRV.Lang.elab_forRange]
-  refine FormalRV.Lang.isGround_unrollAsc (fun k => ?_) _
-  rw [FormalRV.Lang.elab_ite]
+  rw [FormalRV.QParam.elab_forRange]
+  refine FormalRV.QParam.isGround_unrollAsc (fun k => ?_) _
+  rw [FormalRV.QParam.elab_ite]
   cases (GPred.testBit sE (GExpr.var "i")).eval
       (("i", (GExpr.lit 0).eval env aenv + k) :: env) aenv
-  · simp only [Bool.false_eq_true, if_false, FormalRV.Lang.elab_X]
+  · simp only [Bool.false_eq_true, if_false, FormalRV.QParam.elab_X]
     rfl
-  · simp only [if_true, FormalRV.Lang.elab_skip]
+  · simp only [if_true, FormalRV.QParam.elab_skip]
     rfl
 
 /-! ### §4. The oracle and the diffusion -/
 
 theorem groverOracle_elab_isGround (aenv : ArrEnv) (env : VarEnv) (f : Nat)
     (nE sE ancE : GExpr) :
-    FormalRV.Lang.isGround
+    FormalRV.QParam.isGround
       (elabAt groverGenv aenv (f + 12) env
         (Circ.call "groverOracle" [nE, sE, ancE] MapExpr.idM)) = true := by
   obtain ⟨d, hfind, hparams, hbody⟩ := groverOracle_defines
-  show FormalRV.Lang.isGround
+  show FormalRV.QParam.isGround
     (elabAt groverGenv aenv (f + 11 + 1) env
       (Circ.call "groverOracle" [nE, sE, ancE] MapExpr.idM)) = true
-  rw [FormalRV.Lang.elab_call_idM groverGenv aenv (f + 11) env hfind [nE, sE, ancE]
+  rw [FormalRV.QParam.elab_call_idM groverGenv aenv (f + 11) env hfind [nE, sE, ancE]
         (m := MapExpr.idM) rfl, hparams, hbody]
-  show FormalRV.Lang.isGround
+  show FormalRV.QParam.isGround
     (elabAt groverGenv aenv (f + 9 + 1 + 1) env
       (Circ.forRange "i" (.lit 0) (.lit (nE.eval env aenv))
           (Circ.ite (GPred.testBit (.lit (sE.eval env aenv)) (.var "i")) Circ.skip
@@ -1097,24 +1097,24 @@ theorem groverOracle_elab_isGround (aenv : ArrEnv) (env : VarEnv) (f : Nat)
         ⨾ Circ.forRange "i" (.lit 0) (.lit (nE.eval env aenv))
             (Circ.ite (GPred.testBit (.lit (sE.eval env aenv)) (.var "i")) Circ.skip
               (Circ.X (.var "i"))))) = true
-  rw [FormalRV.Lang.elab_seq, FormalRV.Lang.elab_seq]
-  simp only [FormalRV.Lang.isGround, Bool.and_eq_true]
+  rw [FormalRV.QParam.elab_seq, FormalRV.QParam.elab_seq]
+  simp only [FormalRV.QParam.isGround, Bool.and_eq_true]
   exact ⟨xMask_isGround aenv env (f + 6) _ _, mcz_elab_isGround aenv env f _ _,
          xMask_isGround aenv env (f + 6) _ _⟩
 
 theorem groverDiffusion_elab_isGround (aenv : ArrEnv) (env : VarEnv) (f : Nat) :
-    FormalRV.Lang.isGround
-      (elabAt groverGenv aenv (f + 13) env Exercise.Programs.groverDiffusion) = true := by
-  show FormalRV.Lang.isGround
+    FormalRV.QParam.isGround
+      (elabAt groverGenv aenv (f + 13) env FormalRV.QParamSpec.Programs.groverDiffusion) = true := by
+  show FormalRV.QParam.isGround
     (elabAt groverGenv aenv (f + 9 + 1 + 1 + 1 + 1) env
       (Circ.forRange "i" (.lit 0) (.var "n") (Circ.H (.var "i"))
         ⨾ Circ.forRange "i" (.lit 0) (.var "n") (Circ.X (.var "i"))
         ⨾ Circ.call "mcz" [.var "n", .var "anc"] MapExpr.idM
         ⨾ Circ.forRange "i" (.lit 0) (.var "n") (Circ.X (.var "i"))
         ⨾ Circ.forRange "i" (.lit 0) (.var "n") (Circ.H (.var "i")))) = true
-  rw [FormalRV.Lang.elab_seq, FormalRV.Lang.elab_seq, FormalRV.Lang.elab_seq,
-    FormalRV.Lang.elab_seq]
-  simp only [FormalRV.Lang.isGround, Bool.and_eq_true]
+  rw [FormalRV.QParam.elab_seq, FormalRV.QParam.elab_seq, FormalRV.QParam.elab_seq,
+    FormalRV.QParam.elab_seq]
+  simp only [FormalRV.QParam.isGround, Bool.and_eq_true]
   exact ⟨hBand_isGround aenv env (f + 10) _, xBand_isGround aenv env (f + 10) _,
          mcz_elab_isGround aenv env f _ _,
          xBand_isGround aenv env (f + 10) _, hBand_isGround aenv env (f + 10) _⟩
@@ -1127,33 +1127,33 @@ theorem groverDiffusion_elab_isGround (aenv : ArrEnv) (env : VarEnv) (f : Nat) :
     The elaboration chain is one step shorter than it was: `mzInto` has no `CX` copy inside the
     `cif` body, so the old `elab_seq ; elab_CX` pair is gone. -/
 theorem recordBand_isGround (aenv : ArrEnv) (env : VarEnv) (g : Nat) (nE recE : GExpr) :
-    FormalRV.Lang.isGround
+    FormalRV.QParam.isGround
       (elabAt groverGenv aenv (g + 5) env
         (Circ.forRange "i" (.lit 0) nE (Circ.mzInto (.var "i") (recE.add (.var "i"))))) = true := by
-  rw [FormalRV.Lang.elab_forRange]
-  refine FormalRV.Lang.isGround_unrollAsc (fun k => ?_) _
-  rw [Circ.mzInto, FormalRV.Lang.elab_seq, FormalRV.Lang.elab_measure, FormalRV.Lang.elab_cif,
-    FormalRV.Lang.elab_X]
+  rw [FormalRV.QParam.elab_forRange]
+  refine FormalRV.QParam.isGround_unrollAsc (fun k => ?_) _
+  rw [Circ.mzInto, FormalRV.QParam.elab_seq, FormalRV.QParam.elab_measure, FormalRV.QParam.elab_cif,
+    FormalRV.QParam.elab_X]
   rfl
 
 theorem groverProg_elab_isGround (env : VarEnv) (f : Nat) :
-    FormalRV.Lang.isGround (elabAt groverGenv [] (f + 17) env groverProg) = true := by
-  show FormalRV.Lang.isGround
+    FormalRV.QParam.isGround (elabAt groverGenv [] (f + 17) env groverProg) = true := by
+  show FormalRV.QParam.isGround
     (elabAt groverGenv [] (f + 15 + 1 + 1) env
       (Circ.forRange "i" (.lit 0) (.var "n") (Circ.H (.var "i"))
         ⨾ Circ.forRange "t" (.lit 0) (.var "k")
             (Circ.call "groverOracle" [.var "n", .var "s", .var "anc"] MapExpr.idM
-              ⨾ Exercise.Programs.groverDiffusion)
+              ⨾ FormalRV.QParamSpec.Programs.groverDiffusion)
         ⨾ Circ.forRange "i" (.lit 0) (.var "n")
             (Circ.mzInto (.var "i") (((GExpr.var "rec").add (.var "n")).add (.var "i"))))) = true
-  rw [FormalRV.Lang.elab_seq, FormalRV.Lang.elab_seq]
-  simp only [FormalRV.Lang.isGround, Bool.and_eq_true]
+  rw [FormalRV.QParam.elab_seq, FormalRV.QParam.elab_seq]
+  simp only [FormalRV.QParam.isGround, Bool.and_eq_true]
   refine ⟨hBand_isGround [] env (f + 13) _, ?_, recordBand_isGround [] env (f + 10) _ _⟩
   -- ★ the `k`-LOOP, at an ABSTRACT iteration count
-  rw [FormalRV.Lang.elab_forRange]
-  refine FormalRV.Lang.isGround_unrollAsc (fun t => ?_) _
-  rw [FormalRV.Lang.elab_seq]
-  simp only [FormalRV.Lang.isGround, Bool.and_eq_true]
+  rw [FormalRV.QParam.elab_forRange]
+  refine FormalRV.QParam.isGround_unrollAsc (fun t => ?_) _
+  rw [FormalRV.QParam.elab_seq]
+  simp only [FormalRV.QParam.isGround, Bool.and_eq_true]
   exact ⟨groverOracle_elab_isGround [] _ (f + 2) _ _ _,
          groverDiffusion_elab_isGround [] _ (f + 1)⟩
 
@@ -1175,7 +1175,7 @@ theorem groverProg_elab_isGround (env : VarEnv) (f : Nat) :
     the old statement false, so the statement has been replaced by the fact it was arguing for. -/
 theorem ctrlFree_admits_the_shape_the_lowering_always_accepts
     {dim : Nat} (aenv : ArrEnv) (env : VarEnv) (off : Nat) (q t k : GExpr) :
-    Exercise.Spec.ctrlFree (Circ.ctrl q (Circ.Rz t k)) = true
+    FormalRV.QParamSpec.ctrlFree (Circ.ctrl q (Circ.Rz t k)) = true
       ∧ ((Circ.ctrl q (Circ.Rz t k)).toBaseCom aenv dim env off).isSome = true :=
   ⟨rfl, rfl⟩
 
@@ -1185,28 +1185,28 @@ theorem ctrlFree_admits_the_shape_the_lowering_always_accepts
     `.ctrl` would make `toBaseCom_isSome_of_comReady_ctrlFree` FALSE rather than merely
     inapplicable.  Widening the PHASE arm did not widen the guard into vacuity. -/
 theorem ctrlFree_still_refuses_general_control (q t : GExpr) :
-    Exercise.Spec.ctrlFree (Circ.ctrl q (Circ.X t)) = false := rfl
+    FormalRV.QParamSpec.ctrlFree (Circ.ctrl q (Circ.X t)) = false := rfl
 
 /-- …and the shape is REACHED by Grover: `mcz`'s phase kick is a controlled `Rz`. -/
 theorem grover_mcz_uses_a_controlled_phase (ancE nE : GExpr) :
     Circ.ctrl ancE (Circ.Z nE) = Circ.ctrl ancE (Circ.Rz nE (.lit 0)) := rfl
 
-#verify_clean Exercise.Spec.Grover.andChain_defines
-#verify_clean Exercise.Spec.Grover.mcz_defines
-#verify_clean Exercise.Spec.Grover.groverOracle_defines
-#verify_clean Exercise.Spec.Grover.andChain_elab_isGround
-#verify_clean Exercise.Spec.Grover.mcz_elab_isGround
-#verify_clean Exercise.Spec.Grover.leafBand_elab_isGround
-#verify_clean Exercise.Spec.Grover.hBand_isGround
-#verify_clean Exercise.Spec.Grover.xBand_isGround
-#verify_clean Exercise.Spec.Grover.xMask_isGround
-#verify_clean Exercise.Spec.Grover.groverOracle_elab_isGround
-#verify_clean Exercise.Spec.Grover.groverDiffusion_elab_isGround
-#verify_clean Exercise.Spec.Grover.recordBand_isGround
-#verify_clean Exercise.Spec.Grover.groverProg_elab_isGround
-#verify_clean Exercise.Spec.Grover.ctrlFree_admits_the_shape_the_lowering_always_accepts
-#verify_clean Exercise.Spec.Grover.ctrlFree_still_refuses_general_control
-#verify_clean Exercise.Spec.Grover.grover_mcz_uses_a_controlled_phase
+#verify_clean FormalRV.QParamSpec.Grover.andChain_defines
+#verify_clean FormalRV.QParamSpec.Grover.mcz_defines
+#verify_clean FormalRV.QParamSpec.Grover.groverOracle_defines
+#verify_clean FormalRV.QParamSpec.Grover.andChain_elab_isGround
+#verify_clean FormalRV.QParamSpec.Grover.mcz_elab_isGround
+#verify_clean FormalRV.QParamSpec.Grover.leafBand_elab_isGround
+#verify_clean FormalRV.QParamSpec.Grover.hBand_isGround
+#verify_clean FormalRV.QParamSpec.Grover.xBand_isGround
+#verify_clean FormalRV.QParamSpec.Grover.xMask_isGround
+#verify_clean FormalRV.QParamSpec.Grover.groverOracle_elab_isGround
+#verify_clean FormalRV.QParamSpec.Grover.groverDiffusion_elab_isGround
+#verify_clean FormalRV.QParamSpec.Grover.recordBand_isGround
+#verify_clean FormalRV.QParamSpec.Grover.groverProg_elab_isGround
+#verify_clean FormalRV.QParamSpec.Grover.ctrlFree_admits_the_shape_the_lowering_always_accepts
+#verify_clean FormalRV.QParamSpec.Grover.ctrlFree_still_refuses_general_control
+#verify_clean FormalRV.QParamSpec.Grover.grover_mcz_uses_a_controlled_phase
 
 
 /-! ## §11. ★★★★★ `grover_W` — DISCHARGED.  The program LOWERS, and no loop is empty
@@ -1272,19 +1272,19 @@ theorem lower_revOK {dim : Nat} (aenv : ArrEnv) : ∀ (c : Circ) (env : VarEnv) 
   | seq a b iha ihb =>
       intro env off h
       simp only [revOK, Bool.and_eq_true] at h
-      exact Exercise.Spec.lower_seq aenv (iha env off h.1) (ihb env off h.2)
+      exact FormalRV.QParamSpec.lower_seq aenv (iha env off h.1) (ihb env off h.2)
   | prim _ _ | call _ _ _ | cif _ _ _ | ctrl _ _ _ | embed _ _ _ | ite _ _ _ _ _
   | forRange _ _ _ _ _ | forRangeH _ _ _ _ _ | forRangeDown _ _ _ _ =>
       intro _ _ h; simp [revOK] at h
 
 /-- ★ The `revOK` structural column as an instance of the ONE traversal (carrier `Unit`: a
-    property, no value) — see `Exercise/Core/Ledger.lean`. -/
-def revOKLedger : Exercise.Core.Ledger Unit :=
-  Exercise.Core.Ledger.ofProp (fun c => revOK c = true) rfl
+    property, no value) — see `FormalRV/QParamSpec/Core/Ledger.lean`. -/
+def revOKLedger : FormalRV.QParamSpec.Core.Ledger Unit :=
+  FormalRV.QParamSpec.Core.Ledger.ofProp (fun c => revOK c = true) rfl
     (fun ha hb => by simp only [revOK, Bool.and_eq_true]; exact ⟨ha, hb⟩)
 
 theorem revOK_unrollAsc {g : Nat → Circ} (hg : ∀ k, revOK (g k) = true) :
-    ∀ n, revOK (FormalRV.Lang.unrollAsc g n) = true :=
+    ∀ n, revOK (FormalRV.QParam.unrollAsc g n) = true :=
   fun n => revOKLedger.unrollAsc (fun _ => ()) (fun _ => ()) rfl (fun _ => rfl) n
     (fun k _ => hg k)
 
@@ -1296,7 +1296,7 @@ theorem andChain_elab_revOK (aenv : ArrEnv) (env : VarEnv) (f : Nat) (nE ancE : 
   obtain ⟨d, hfind, hparams, hbody⟩ := andChain_defines
   show revOK (elabAt groverGenv aenv (f + 1 + 1 + 1 + 1) env
     (Circ.call "andChain" [nE, ancE] MapExpr.idM)) = true
-  rw [FormalRV.Lang.elab_call_idM groverGenv aenv (f + 1 + 1 + 1) env hfind [nE, ancE]
+  rw [FormalRV.QParam.elab_call_idM groverGenv aenv (f + 1 + 1 + 1) env hfind [nE, ancE]
         (m := MapExpr.idM) rfl, hparams, hbody]
   show revOK (elabAt groverGenv aenv (f + 1 + 1 + 1) env
     (Circ.CCX (.lit 0) (.lit 1) (.lit (ancE.eval env aenv))
@@ -1304,12 +1304,12 @@ theorem andChain_elab_revOK (aenv : ArrEnv) (env : VarEnv) (f : Nat) (nE ancE : 
           (Circ.CCX ((GExpr.var "j").add (.lit 1))
             (((GExpr.lit (ancE.eval env aenv)).add (GExpr.var "j")).sub (.lit 1))
             ((GExpr.lit (ancE.eval env aenv)).add (GExpr.var "j"))))) = true
-  rw [FormalRV.Lang.elab_seq]
+  rw [FormalRV.QParam.elab_seq]
   simp only [revOK, Bool.and_eq_true]
   refine ⟨?_, ?_⟩
-  · rw [FormalRV.Lang.elab_CCX]; rfl
-  · rw [FormalRV.Lang.elab_forRange]
-    exact revOK_unrollAsc (fun j => by rw [FormalRV.Lang.elab_CCX]; rfl) _
+  · rw [FormalRV.QParam.elab_CCX]; rfl
+  · rw [FormalRV.QParam.elab_forRange]
+    exact revOK_unrollAsc (fun j => by rw [FormalRV.QParam.elab_CCX]; rfl) _
 
 theorem andChain_uncompute_lowers {dim : Nat} (aenv : ArrEnv) (env envL : VarEnv) (off f : Nat)
     (nE ancE : GExpr) :
@@ -1323,13 +1323,13 @@ theorem andChain_uncompute_lowers {dim : Nat} (aenv : ArrEnv) (env envL : VarEnv
 theorem lower_unrollAsc_eq {dim : Nat} {aenv : ArrEnv} {g : Nat → Circ}
     {cell : Nat → BaseCom dim} {env : VarEnv} {off : Nat}
     (hg : ∀ k, (g k).toBaseCom aenv dim env off = some (cell k)) :
-    ∀ n, (FormalRV.Lang.unrollAsc g n).toBaseCom aenv dim env off
+    ∀ n, (FormalRV.QParam.unrollAsc g n).toBaseCom aenv dim env off
           = some ((List.range n).foldl (fun acc k => Com.useq acc (cell k)) Com.cskip) := by
   intro n
   induction n with
   | zero => rfl
   | succ k ih =>
-      rw [FormalRV.Lang.unrollAsc_succ, Exercise.Spec.lower_seq_eq aenv ih (hg k),
+      rw [FormalRV.QParam.unrollAsc_succ, FormalRV.QParamSpec.lower_seq_eq aenv ih (hg k),
         List.range_succ, List.foldl_append]
       rfl
 
@@ -1353,17 +1353,17 @@ theorem hBand_lowers {dim : Nat} (aenv : ArrEnv) (env envL : VarEnv) (g off : Na
     ((elabAt groverGenv aenv (g + 2) env
         (Circ.forRange "i" (.lit 0) nE (Circ.H (.var "i")))).toBaseCom aenv dim envL off).isSome
       = true := by
-  rw [FormalRV.Lang.elab_forRange]
-  exact Exercise.Spec.lower_unrollAsc aenv
-    (fun k => by rw [FormalRV.Lang.elab_H]; exact Exercise.Spec.lower_H aenv _ envL off) _
+  rw [FormalRV.QParam.elab_forRange]
+  exact FormalRV.QParamSpec.lower_unrollAsc aenv
+    (fun k => by rw [FormalRV.QParam.elab_H]; exact FormalRV.QParamSpec.lower_H aenv _ envL off) _
 
 theorem xBand_lowers {dim : Nat} (aenv : ArrEnv) (env envL : VarEnv) (g off : Nat) (nE : GExpr) :
     ((elabAt groverGenv aenv (g + 2) env
         (Circ.forRange "i" (.lit 0) nE (Circ.X (.var "i")))).toBaseCom aenv dim envL off).isSome
       = true := by
-  rw [FormalRV.Lang.elab_forRange]
-  exact Exercise.Spec.lower_unrollAsc aenv
-    (fun k => by rw [FormalRV.Lang.elab_X]; exact Exercise.Spec.lower_X aenv _ envL off) _
+  rw [FormalRV.QParam.elab_forRange]
+  exact FormalRV.QParamSpec.lower_unrollAsc aenv
+    (fun k => by rw [FormalRV.QParam.elab_X]; exact FormalRV.QParamSpec.lower_X aenv _ envL off) _
 
 theorem xMask_lowers {dim : Nat} (aenv : ArrEnv) (env envL : VarEnv) (g off : Nat)
     (nE sE : GExpr) :
@@ -1371,15 +1371,15 @@ theorem xMask_lowers {dim : Nat} (aenv : ArrEnv) (env envL : VarEnv) (g off : Na
         (Circ.forRange "i" (.lit 0) nE
           (Circ.ite (GPred.testBit sE (.var "i")) Circ.skip
             (Circ.X (.var "i"))))).toBaseCom aenv dim envL off).isSome = true := by
-  rw [FormalRV.Lang.elab_forRange]
-  refine Exercise.Spec.lower_unrollAsc aenv (fun k => ?_) _
-  rw [FormalRV.Lang.elab_ite]
+  rw [FormalRV.QParam.elab_forRange]
+  refine FormalRV.QParamSpec.lower_unrollAsc aenv (fun k => ?_) _
+  rw [FormalRV.QParam.elab_ite]
   cases (GPred.testBit sE (GExpr.var "i")).eval
       (("i", (GExpr.lit 0).eval env aenv + k) :: env) aenv
-  · simp only [Bool.false_eq_true, if_false, FormalRV.Lang.elab_X]
-    exact Exercise.Spec.lower_X aenv _ envL off
-  · simp only [if_true, FormalRV.Lang.elab_skip]
-    exact Exercise.Spec.lower_skip aenv envL off
+  · simp only [Bool.false_eq_true, if_false, FormalRV.QParam.elab_X]
+    exact FormalRV.QParamSpec.lower_X aenv _ envL off
+  · simp only [if_true, FormalRV.QParam.elab_skip]
+    exact FormalRV.QParamSpec.lower_skip aenv envL off
 
 theorem andChain_lowers {dim : Nat} (aenv : ArrEnv) (env envL : VarEnv) (f off : Nat)
     (nE ancE : GExpr) :
@@ -1395,7 +1395,7 @@ theorem mcz_lowers {dim : Nat} (aenv : ArrEnv) (env envL : VarEnv) (f off : Nat)
   obtain ⟨d, hfind, hparams, hbody⟩ := mcz_defines
   show ((elabAt groverGenv aenv (f + 8 + 1) env
     (Circ.call "mcz" [nE, ancE] MapExpr.idM)).toBaseCom aenv dim envL off).isSome = true
-  rw [FormalRV.Lang.elab_call_idM groverGenv aenv (f + 8) env hfind [nE, ancE]
+  rw [FormalRV.QParam.elab_call_idM groverGenv aenv (f + 8) env hfind [nE, ancE]
         (m := MapExpr.idM) rfl, hparams, hbody]
   show ((elabAt groverGenv aenv (f + 7 + 1) env
     (Circ.ite (GPred.nonzero ((GExpr.lit (nE.eval env aenv)).sub (.lit 2)))
@@ -1406,28 +1406,28 @@ theorem mcz_lowers {dim : Nat} (aenv : ArrEnv) (env envL : VarEnv) (f off : Nat)
         ⨾ Circ.callRev "andChain"
             [.lit (nE.eval env aenv), .lit (ancE.eval env aenv)] MapExpr.idM)
       (Circ.CZ (.lit 0) (.lit 1)))).toBaseCom aenv dim envL off).isSome = true
-  rw [FormalRV.Lang.elab_ite]
+  rw [FormalRV.QParam.elab_ite]
   by_cases hb : (GPred.nonzero ((GExpr.lit (nE.eval env aenv)).sub (.lit 2))).eval env aenv = true
   · rw [if_pos hb]
     show ((elabAt groverGenv aenv (f + 5 + 1 + 1) env
       (Circ.call "andChain" [_, _] MapExpr.idM ⨾ _ ⨾ Circ.callRev "andChain" [_, _] MapExpr.idM)).toBaseCom aenv dim envL off).isSome = true
-    rw [FormalRV.Lang.elab_seq, FormalRV.Lang.elab_seq]
-    refine Exercise.Spec.lower_seq aenv (andChain_lowers aenv env envL (f + 1) off _ _)
-      (Exercise.Spec.lower_seq aenv ?_ ?_)
-    · rw [FormalRV.Lang.elab_ctrl]
+    rw [FormalRV.QParam.elab_seq, FormalRV.QParam.elab_seq]
+    refine FormalRV.QParamSpec.lower_seq aenv (andChain_lowers aenv env envL (f + 1) off _ _)
+      (FormalRV.QParamSpec.lower_seq aenv ?_ ?_)
+    · rw [FormalRV.QParam.elab_ctrl]
       show ((Circ.ctrl _ (elabAt groverGenv aenv (f + 5) env (Circ.Rz _ (.lit 0)))).toBaseCom
         aenv dim envL off).isSome = true
-      rw [FormalRV.Lang.elab_Rz]
+      rw [FormalRV.QParam.elab_Rz]
       exact lower_ctrl_Rz aenv _ _ _ envL off
-    · rw [FormalRV.Lang.elab_callRev groverGenv aenv _ env rfl]
+    · rw [FormalRV.QParam.elab_callRev groverGenv aenv _ env rfl]
       exact andChain_uncompute_lowers aenv env envL off (f + 1) _ _
   · rw [if_neg hb]
     show ((elabAt groverGenv aenv (f + 6 + 1) env
       (Circ.ctrl (.lit 0) (Circ.Rz (.lit 1) (.lit 0)))).toBaseCom aenv dim envL off).isSome = true
-    rw [FormalRV.Lang.elab_ctrl]
+    rw [FormalRV.QParam.elab_ctrl]
     show ((Circ.ctrl _ (elabAt groverGenv aenv (f + 6) env (Circ.Rz (.lit 1) (.lit 0)))).toBaseCom
       aenv dim envL off).isSome = true
-    rw [FormalRV.Lang.elab_Rz]
+    rw [FormalRV.QParam.elab_Rz]
     exact lower_ctrl_Rz aenv _ _ _ envL off
 
 theorem groverOracle_lowers {dim : Nat} (aenv : ArrEnv) (env envL : VarEnv) (f off : Nat)
@@ -1439,7 +1439,7 @@ theorem groverOracle_lowers {dim : Nat} (aenv : ArrEnv) (env envL : VarEnv) (f o
   show ((elabAt groverGenv aenv (f + 11 + 1) env
     (Circ.call "groverOracle" [nE, sE, ancE] MapExpr.idM)).toBaseCom aenv dim envL off).isSome
       = true
-  rw [FormalRV.Lang.elab_call_idM groverGenv aenv (f + 11) env hfind [nE, sE, ancE]
+  rw [FormalRV.QParam.elab_call_idM groverGenv aenv (f + 11) env hfind [nE, sE, ancE]
         (m := MapExpr.idM) rfl, hparams, hbody]
   show ((elabAt groverGenv aenv (f + 9 + 1 + 1) env
     (Circ.forRange "i" (.lit 0) (.lit (nE.eval env aenv))
@@ -1449,14 +1449,14 @@ theorem groverOracle_lowers {dim : Nat} (aenv : ArrEnv) (env envL : VarEnv) (f o
       ⨾ Circ.forRange "i" (.lit 0) (.lit (nE.eval env aenv))
           (Circ.ite (GPred.testBit (.lit (sE.eval env aenv)) (.var "i")) Circ.skip
             (Circ.X (.var "i"))))).toBaseCom aenv dim envL off).isSome = true
-  rw [FormalRV.Lang.elab_seq, FormalRV.Lang.elab_seq]
-  exact Exercise.Spec.lower_seq aenv (xMask_lowers aenv env envL (f + 6) off _ _)
-    (Exercise.Spec.lower_seq aenv (mcz_lowers aenv env envL f off _ _)
+  rw [FormalRV.QParam.elab_seq, FormalRV.QParam.elab_seq]
+  exact FormalRV.QParamSpec.lower_seq aenv (xMask_lowers aenv env envL (f + 6) off _ _)
+    (FormalRV.QParamSpec.lower_seq aenv (mcz_lowers aenv env envL f off _ _)
       (xMask_lowers aenv env envL (f + 6) off _ _))
 
 theorem groverDiffusion_lowers {dim : Nat} (aenv : ArrEnv) (env envL : VarEnv) (f off : Nat) :
     ((elabAt groverGenv aenv (f + 13) env
-        Exercise.Programs.groverDiffusion).toBaseCom aenv dim envL off).isSome = true := by
+        FormalRV.QParamSpec.Programs.groverDiffusion).toBaseCom aenv dim envL off).isSome = true := by
   show ((elabAt groverGenv aenv (f + 9 + 1 + 1 + 1 + 1) env
     (Circ.forRange "i" (.lit 0) (.var "n") (Circ.H (.var "i"))
       ⨾ Circ.forRange "i" (.lit 0) (.var "n") (Circ.X (.var "i"))
@@ -1464,12 +1464,12 @@ theorem groverDiffusion_lowers {dim : Nat} (aenv : ArrEnv) (env envL : VarEnv) (
       ⨾ Circ.forRange "i" (.lit 0) (.var "n") (Circ.X (.var "i"))
       ⨾ Circ.forRange "i" (.lit 0) (.var "n")
           (Circ.H (.var "i")))).toBaseCom aenv dim envL off).isSome = true
-  rw [FormalRV.Lang.elab_seq, FormalRV.Lang.elab_seq, FormalRV.Lang.elab_seq,
-    FormalRV.Lang.elab_seq]
-  exact Exercise.Spec.lower_seq aenv (hBand_lowers aenv env envL (f + 10) off _)
-    (Exercise.Spec.lower_seq aenv (xBand_lowers aenv env envL (f + 10) off _)
-      (Exercise.Spec.lower_seq aenv (mcz_lowers aenv env envL f off _ _)
-        (Exercise.Spec.lower_seq aenv (xBand_lowers aenv env envL (f + 10) off _)
+  rw [FormalRV.QParam.elab_seq, FormalRV.QParam.elab_seq, FormalRV.QParam.elab_seq,
+    FormalRV.QParam.elab_seq]
+  exact FormalRV.QParamSpec.lower_seq aenv (hBand_lowers aenv env envL (f + 10) off _)
+    (FormalRV.QParamSpec.lower_seq aenv (xBand_lowers aenv env envL (f + 10) off _)
+      (FormalRV.QParamSpec.lower_seq aenv (mcz_lowers aenv env envL f off _ _)
+        (FormalRV.QParamSpec.lower_seq aenv (xBand_lowers aenv env envL (f + 10) off _)
           (hBand_lowers aenv env envL (f + 10) off _))))
 
 /-- ⚠ The cell is `Circ.mzInto`: no `CX` leg any more, because the measurement writes the record
@@ -1480,12 +1480,12 @@ theorem recordBand_lowers {dim : Nat} (aenv : ArrEnv) (env envL : VarEnv) (g off
         (Circ.forRange "i" (.lit 0) nE
           (Circ.mzInto (.var "i") (recE.add (.var "i"))))).toBaseCom aenv dim envL off).isSome
       = true := by
-  rw [FormalRV.Lang.elab_forRange]
-  refine Exercise.Spec.lower_unrollAsc aenv (fun k => ?_) _
-  rw [Circ.mzInto, FormalRV.Lang.elab_seq, FormalRV.Lang.elab_measure, FormalRV.Lang.elab_cif,
-    FormalRV.Lang.elab_X]
-  exact Exercise.Spec.lower_seq aenv (Exercise.Spec.lower_measure aenv _ _ envL off)
-    (Exercise.Spec.lower_cif aenv (Exercise.Spec.lower_X aenv _ envL off))
+  rw [FormalRV.QParam.elab_forRange]
+  refine FormalRV.QParamSpec.lower_unrollAsc aenv (fun k => ?_) _
+  rw [Circ.mzInto, FormalRV.QParam.elab_seq, FormalRV.QParam.elab_measure, FormalRV.QParam.elab_cif,
+    FormalRV.QParam.elab_X]
+  exact FormalRV.QParamSpec.lower_seq aenv (FormalRV.QParamSpec.lower_measure aenv _ _ envL off)
+    (FormalRV.QParamSpec.lower_cif aenv (FormalRV.QParamSpec.lower_X aenv _ envL off))
 
 /-! ### §5. ★★★★★ `grover_W` — the program LOWERS, does something, and no loop is empty -/
 
@@ -1497,11 +1497,11 @@ theorem hBand_lowers_eq {dim : Nat} (aenv : ArrEnv) (env : VarEnv) (g off : Nat)
       = some ((List.range (nE.eval env aenv - (GExpr.lit 0).eval env aenv)).foldl
           (fun acc k => Com.useq acc
             (Com.embedU (BaseUCom.H (off + ((GExpr.lit 0).eval env aenv + k))))) Com.cskip) := by
-  rw [FormalRV.Lang.elab_forRange]
-  exact lower_unrollAsc_eq (fun k => by rw [FormalRV.Lang.elab_H]; rfl) _
+  rw [FormalRV.QParam.elab_forRange]
+  exact lower_unrollAsc_eq (fun k => by rw [FormalRV.QParam.elab_H]; rfl) _
 
 /-- ★★★★★ **DISCHARGED — `grover_W`.**  ∀ `dim`, ∀ `env`, at every `W`-admitted point: the
-    elaboration of `Exercise.Programs.grover` LOWERS into the canonical IR, the lowering does at
+    elaboration of `FormalRV.QParamSpec.Programs.grover` LOWERS into the canonical IR, the lowering does at
     least one operation, and `loopsRun` accepts it.
 
     ⚠ `0 < comOps` is where `W`'s `2 ≤ n` earns its keep on this line: EVERY band of Grover is
@@ -1526,29 +1526,29 @@ theorem grover_W_holds : grover_W := by
         (Circ.forRange "i" (.lit 0) (.var "n") (Circ.H (.var "i"))
           ⨾ Circ.forRange "t" (.lit 0) (.var "k")
               (Circ.call "groverOracle" [.var "n", .var "s", .var "anc"] MapExpr.idM
-                ⨾ Exercise.Programs.groverDiffusion)
+                ⨾ FormalRV.QParamSpec.Programs.groverDiffusion)
           ⨾ Circ.forRange "i" (.lit 0) (.var "n")
               (Circ.mzInto (.var "i")
                 (((GExpr.var "rec").add (.var "n")).add (.var "i"))))).toBaseCom [] dim
         (groverEnv n k s anc rec) 0 = some C ∧ 0 < comOps C
-    rw [FormalRV.Lang.elab_seq, FormalRV.Lang.elab_seq]
+    rw [FormalRV.QParam.elab_seq, FormalRV.QParam.elab_seq]
     obtain ⟨C2, h2⟩ := Option.isSome_iff_exists.mp
       (show ((elabAt groverGenv [] 15 (groverEnv n k s anc rec)
           (Circ.forRange "t" (.lit 0) (.var "k")
             (Circ.call "groverOracle" [.var "n", .var "s", .var "anc"] MapExpr.idM
-              ⨾ Exercise.Programs.groverDiffusion))).toBaseCom [] dim
+              ⨾ FormalRV.QParamSpec.Programs.groverDiffusion))).toBaseCom [] dim
           (groverEnv n k s anc rec) 0).isSome = true by
-        rw [FormalRV.Lang.elab_forRange]
-        refine Exercise.Spec.lower_unrollAsc [] (fun t => ?_) _
-        rw [FormalRV.Lang.elab_seq]
-        exact Exercise.Spec.lower_seq [] (groverOracle_lowers [] _ _ 1 0 _ _ _)
+        rw [FormalRV.QParam.elab_forRange]
+        refine FormalRV.QParamSpec.lower_unrollAsc [] (fun t => ?_) _
+        rw [FormalRV.QParam.elab_seq]
+        exact FormalRV.QParamSpec.lower_seq [] (groverOracle_lowers [] _ _ 1 0 _ _ _)
           (groverDiffusion_lowers [] _ _ 0 0))
     obtain ⟨C3, h3⟩ := Option.isSome_iff_exists.mp
       (recordBand_lowers (dim := dim) [] (groverEnv n k s anc rec) (groverEnv n k s anc rec) 10 0
         (.var "n") ((GExpr.var "rec").add (.var "n")))
-    refine ⟨_, Exercise.Spec.lower_seq_eq []
+    refine ⟨_, FormalRV.QParamSpec.lower_seq_eq []
       (hBand_lowers_eq (dim := dim) [] (groverEnv n k s anc rec) 14 0 (.var "n"))
-      (Exercise.Spec.lower_seq_eq [] h2 h3), ?_⟩
+      (FormalRV.QParamSpec.lower_seq_eq [] h2 h3), ?_⟩
     simp only [comOps]
     -- ⚠ `exact` (defeq), not `omega`: the fold appears with `Com.useq acc _` in one place and the
     -- dot-notation `acc.useq _` in the other, and `omega` treats those as DIFFERENT atoms.
@@ -1559,27 +1559,27 @@ theorem grover_W_holds : grover_W := by
         (fun _ => by simp [comOps]) n hn)
       (Nat.le_add_right _ _)
   · -- ── loopsLive: a GROUND circuit has no loop to run ──
-    exact Exercise.Spec.loopsRun_of_isGround _ (groverProg_elab_isGround _ 15) []
+    exact FormalRV.QParamSpec.loopsRun_of_isGround _ (groverProg_elab_isGround _ 15) []
       (groverEnv n k s anc rec)
 
-#verify_clean Exercise.Spec.Grover.lower_ctrl_Rz
-#verify_clean Exercise.Spec.Grover.revOK_reverse
-#verify_clean Exercise.Spec.Grover.lower_revOK
-#verify_clean Exercise.Spec.Grover.revOK_unrollAsc
-#verify_clean Exercise.Spec.Grover.andChain_elab_revOK
-#verify_clean Exercise.Spec.Grover.andChain_uncompute_lowers
-#verify_clean Exercise.Spec.Grover.lower_unrollAsc_eq
-#verify_clean Exercise.Spec.Grover.comOps_foldl_pos
-#verify_clean Exercise.Spec.Grover.hBand_lowers
-#verify_clean Exercise.Spec.Grover.xBand_lowers
-#verify_clean Exercise.Spec.Grover.xMask_lowers
-#verify_clean Exercise.Spec.Grover.andChain_lowers
-#verify_clean Exercise.Spec.Grover.mcz_lowers
-#verify_clean Exercise.Spec.Grover.groverOracle_lowers
-#verify_clean Exercise.Spec.Grover.groverDiffusion_lowers
-#verify_clean Exercise.Spec.Grover.recordBand_lowers
-#verify_clean Exercise.Spec.Grover.hBand_lowers_eq
-#verify_clean Exercise.Spec.Grover.grover_W_holds
+#verify_clean FormalRV.QParamSpec.Grover.lower_ctrl_Rz
+#verify_clean FormalRV.QParamSpec.Grover.revOK_reverse
+#verify_clean FormalRV.QParamSpec.Grover.lower_revOK
+#verify_clean FormalRV.QParamSpec.Grover.revOK_unrollAsc
+#verify_clean FormalRV.QParamSpec.Grover.andChain_elab_revOK
+#verify_clean FormalRV.QParamSpec.Grover.andChain_uncompute_lowers
+#verify_clean FormalRV.QParamSpec.Grover.lower_unrollAsc_eq
+#verify_clean FormalRV.QParamSpec.Grover.comOps_foldl_pos
+#verify_clean FormalRV.QParamSpec.Grover.hBand_lowers
+#verify_clean FormalRV.QParamSpec.Grover.xBand_lowers
+#verify_clean FormalRV.QParamSpec.Grover.xMask_lowers
+#verify_clean FormalRV.QParamSpec.Grover.andChain_lowers
+#verify_clean FormalRV.QParamSpec.Grover.mcz_lowers
+#verify_clean FormalRV.QParamSpec.Grover.groverOracle_lowers
+#verify_clean FormalRV.QParamSpec.Grover.groverDiffusion_lowers
+#verify_clean FormalRV.QParamSpec.Grover.recordBand_lowers
+#verify_clean FormalRV.QParamSpec.Grover.hBand_lowers_eq
+#verify_clean FormalRV.QParamSpec.Grover.grover_W_holds
 
 
 
@@ -1600,7 +1600,7 @@ maintain."*  They do NOT disagree — but the reason is a THEOREM, and nothing i
 
 ★ **`readsProb_eq_born_sandwich` is that theorem**, and `readsProb_one` closes the loop to the
 SHIPPED one-wire read-off `CircBornRail.outcomeProb` — the exact counterpart of
-`Exercise.Spec.DJ.probAllRecordsZero_one`.  ⇒ §2's `readsProb` is an EXTENSION of the canonical
+`FormalRV.QParamSpec.DJ.probAllRecordsZero_one`.  ⇒ §2's `readsProb` is an EXTENSION of the canonical
 read-off, not a second one, and that is now compiled rather than asserted.
 
 ⚠ §3's docstring already CLAIMED `recProj` "is itself a projector".  That was prose; §12.2 is the
@@ -1699,7 +1699,7 @@ theorem readsProb_eq_born_sandwich (dim rec n s : Nat) (ρ : DensityMat dim) :
     ← Matrix.mul_assoc, recProj_herm, recProj_idem]
 
 /-- …and therefore the shipped one-wire read-off `CircBornRail.outcomeProb` agrees with Grover's at
-    a single record wire, exactly as `Exercise.Spec.DJ.probAllRecordsZero_one` does for DJ.  ★ This
+    a single record wire, exactly as `FormalRV.QParamSpec.DJ.probAllRecordsZero_one` does for DJ.  ★ This
     is the evidence that §2's `readsProb` is an EXTENSION of the canonical read-off and not a
     second one. -/
 theorem readsProb_one (dim r : Nat) (s : Nat) (ρ : DensityMat dim) :
@@ -1711,13 +1711,13 @@ theorem readsProb_one (dim r : Nat) (s : Nat) (ρ : DensityMat dim) :
     rw [recProj_succ]; show (1 : Square dim) * _ = _; rw [Matrix.one_mul]]
   simp [FormalRV.Shor.ProgramAdapters.CircBornRail.outcomeProb]
 
-#verify_clean Exercise.Spec.Grover.proj_herm
-#verify_clean Exercise.Spec.Grover.recProj_succ
-#verify_clean Exercise.Spec.Grover.recProj_comm
-#verify_clean Exercise.Spec.Grover.recProj_herm
-#verify_clean Exercise.Spec.Grover.recProj_idem
-#verify_clean Exercise.Spec.Grover.readsProb_eq_born_sandwich
-#verify_clean Exercise.Spec.Grover.readsProb_one
+#verify_clean FormalRV.QParamSpec.Grover.proj_herm
+#verify_clean FormalRV.QParamSpec.Grover.recProj_succ
+#verify_clean FormalRV.QParamSpec.Grover.recProj_comm
+#verify_clean FormalRV.QParamSpec.Grover.recProj_herm
+#verify_clean FormalRV.QParamSpec.Grover.recProj_idem
+#verify_clean FormalRV.QParamSpec.Grover.readsProb_eq_born_sandwich
+#verify_clean FormalRV.QParamSpec.Grover.readsProb_one
 
 
 
@@ -1757,7 +1757,7 @@ redundant with `grover_R_count_holds` and are kept only as a cheap regression tr
 ⚠ This section does NOT touch `grover_R_count_symbolic`: the two are different statements about
 different objects — the concrete walk on the ELABORATE versus a single `CostExpr` witnessing it
 symbolically — and nothing HERE makes the latter true.  ⚠⚠ **BUT THE LATTER IS TRUE AND PROVED**,
-in `Exercise/Spec/GroverSClose.lean` §8 (`grover_R_holds`), by re-walking the SYMBOLIC object with
+in `FormalRV/QParamSpec/GroverSClose.lean` §8 (`grover_R_holds`), by re-walking the SYMBOLIC object with
 the same fold lemmas.  This sentence used to end "…which §8 records as FALSE at `rknown := []`",
 which was stale from 2026-08-17 (the `.inv` widening) and is now refuted by proof.
 -/
@@ -1810,13 +1810,13 @@ theorem cost_reverse (env : VarEnv) (aenv : ArrEnv) : ∀ (c : Circ) (n : Nat), 
       intro _ h; simp [cRev] at h
 
 /-- ★ The `cRev` structural column as an instance of the ONE traversal (carrier `Unit`: a
-    property, no value) — see `Exercise/Core/Ledger.lean`. -/
-def cRevLedger : Exercise.Core.Ledger Unit :=
-  Exercise.Core.Ledger.ofProp (fun c => cRev c = true) rfl
+    property, no value) — see `FormalRV/QParamSpec/Core/Ledger.lean`. -/
+def cRevLedger : FormalRV.QParamSpec.Core.Ledger Unit :=
+  FormalRV.QParamSpec.Core.Ledger.ofProp (fun c => cRev c = true) rfl
     (fun ha hb => by simp only [cRev, Bool.and_eq_true]; exact ⟨ha, hb⟩)
 
 theorem cRev_unrollAsc {g : Nat → Circ} (hg : ∀ k, cRev (g k) = true) :
-    ∀ n, cRev (FormalRV.Lang.unrollAsc g n) = true :=
+    ∀ n, cRev (FormalRV.QParam.unrollAsc g n) = true :=
   fun n => cRevLedger.unrollAsc (fun _ => ()) (fun _ => ()) rfl (fun _ => rfl) n
     (fun k _ => hg k)
 
@@ -1833,11 +1833,11 @@ theorem cost_seq {a b : Circ} {n : Nat} {env : VarEnv} {aenv : ArrEnv} {x y : Co
         | some u, some v => some (u + v) | _, _ => none) = _
   rw [ha, hb]
 
-/-- ★ **THE RESOURCE COLUMN IS AN INSTANCE OF THE ONE TRAVERSAL** (`Exercise/Core/Ledger.lean`).
+/-- ★ **THE RESOURCE COLUMN IS AN INSTANCE OF THE ONE TRAVERSAL** (`FormalRV/QParamSpec/Core/Ledger.lean`).
     Carrier `Cost`, unit `{}` (`cost_zero_add`), compose `+` (`cost_seq`).  The `unrollAsc` rules
     below — and `MeasAdderResource`'s head/rest variant — are that generic walk, not a second
     induction: the SAME theorem that carries `KZ`'s projector fact and `StL`'s state map. -/
-def costLedger (n : Nat) (env : VarEnv) (aenv : ArrEnv) : Exercise.Core.Ledger Cost where
+def costLedger (n : Nat) (env : VarEnv) (aenv : ArrEnv) : FormalRV.QParamSpec.Core.Ledger Cost where
   P := fun c x => c.costN? n env aenv = some x
   one := {}
   mul := (· + ·)
@@ -1849,7 +1849,7 @@ def costLedger (n : Nat) (env : VarEnv) (aenv : ArrEnv) : Exercise.Core.Ledger C
     is what `elabAt` produces (going through the raw `List.range` fold is unnecessary). -/
 theorem cost_unrollAsc_const (env : VarEnv) (aenv : ArrEnv) (n : Nat) (c : Cost)
     {g : Nat → Circ} (hg : ∀ k, (g k).costN? n env aenv = some c) :
-    ∀ m, (FormalRV.Lang.unrollAsc g m).costN? n env aenv
+    ∀ m, (FormalRV.QParam.unrollAsc g m).costN? n env aenv
       = some { t := m * c.t, toff := m * c.toff, cliff := m * c.cliff, rot := m * c.rot,
                meas := m * c.meas } :=
   fun m => (costLedger n env aenv).unrollAsc (fun _ => c)
@@ -1877,7 +1877,7 @@ theorem andChain_cost (aenv : ArrEnv) (env : VarEnv) (f : Nat) (nE ancE : GExpr)
   obtain ⟨d, hfind, hparams, hbody⟩ := andChain_defines
   show (elabAt groverGenv aenv (f + 1 + 1 + 1 + 1) env
     (Circ.call "andChain" [nE, ancE] MapExpr.idM)).costN? 0 env aenv = _
-  rw [FormalRV.Lang.elab_call_idM groverGenv aenv (f + 1 + 1 + 1) env hfind [nE, ancE]
+  rw [FormalRV.QParam.elab_call_idM groverGenv aenv (f + 1 + 1 + 1) env hfind [nE, ancE]
         (m := MapExpr.idM) rfl, hparams, hbody]
   show (elabAt groverGenv aenv (f + 1 + 1 + 1) env
     (Circ.CCX (.lit 0) (.lit 1) (.lit (ancE.eval env aenv))
@@ -1885,7 +1885,7 @@ theorem andChain_cost (aenv : ArrEnv) (env : VarEnv) (f : Nat) (nE ancE : GExpr)
           (Circ.CCX ((GExpr.var "j").add (.lit 1))
             (((GExpr.lit (ancE.eval env aenv)).add (GExpr.var "j")).sub (.lit 1))
             ((GExpr.lit (ancE.eval env aenv)).add (GExpr.var "j"))))).costN? 0 env aenv = _
-  rw [FormalRV.Lang.elab_seq, FormalRV.Lang.elab_CCX, FormalRV.Lang.elab_forRange]
+  rw [FormalRV.QParam.elab_seq, FormalRV.QParam.elab_CCX, FormalRV.QParam.elab_forRange]
   -- ⚠ `g` must be given EXPLICITLY: `rw` cannot infer the cell family from the hypothesis alone.
   have hloop := cost_unrollAsc_const env aenv 0 ({ t := 7, toff := 1 } : Cost)
     (g := fun k => elabAt groverGenv aenv (f + 1)
@@ -1893,9 +1893,9 @@ theorem andChain_cost (aenv : ArrEnv) (env : VarEnv) (f : Nat) (nE ancE : GExpr)
       (Circ.CCX ((GExpr.var "j").add (.lit 1))
         (((GExpr.lit (ancE.eval env aenv)).add (GExpr.var "j")).sub (.lit 1))
         ((GExpr.lit (ancE.eval env aenv)).add (GExpr.var "j"))))
-    (fun k => by simp only []; rw [FormalRV.Lang.elab_CCX]; rfl)
+    (fun k => by simp only []; rw [FormalRV.QParam.elab_CCX]; rfl)
   show (match (Circ.CCX (.lit _) (.lit _) (.lit _)).costN? 0 env aenv,
-          (FormalRV.Lang.unrollAsc _ _).costN? 0 env aenv with
+          (FormalRV.QParam.unrollAsc _ _).costN? 0 env aenv with
         | some x, some y => some (x + y) | _, _ => none) = _
   rw [hloop]
   show (match some ({ t := 7, toff := 1 } : Cost), some _ with
@@ -1903,13 +1903,13 @@ theorem andChain_cost (aenv : ArrEnv) (env : VarEnv) (f : Nat) (nE ancE : GExpr)
   simp only [cost_add_eq, Option.some_inj, Cost.mk.injEq, GExpr.eval]
   omega
 
-#verify_clean Exercise.Spec.Grover.cost_add_eq
-#verify_clean Exercise.Spec.Grover.cost_add_comm
-#verify_clean Exercise.Spec.Grover.cost_zero_add
-#verify_clean Exercise.Spec.Grover.cost_reverse
-#verify_clean Exercise.Spec.Grover.cRev_unrollAsc
-#verify_clean Exercise.Spec.Grover.cost_unrollAsc_const
-#verify_clean Exercise.Spec.Grover.andChain_cost
+#verify_clean FormalRV.QParamSpec.Grover.cost_add_eq
+#verify_clean FormalRV.QParamSpec.Grover.cost_add_comm
+#verify_clean FormalRV.QParamSpec.Grover.cost_zero_add
+#verify_clean FormalRV.QParamSpec.Grover.cost_reverse
+#verify_clean FormalRV.QParamSpec.Grover.cRev_unrollAsc
+#verify_clean FormalRV.QParamSpec.Grover.cost_unrollAsc_const
+#verify_clean FormalRV.QParamSpec.Grover.andChain_cost
 
 
 /-! #### §13.4 Sequencing, and `mcz`'s cost — the compile-time `ite` and the uncompute -/
@@ -1921,7 +1921,7 @@ theorem andChain_elab_cRev (aenv : ArrEnv) (env : VarEnv) (f : Nat) (nE ancE : G
   obtain ⟨d, hfind, hparams, hbody⟩ := andChain_defines
   show cRev (elabAt groverGenv aenv (f + 1 + 1 + 1 + 1) env
     (Circ.call "andChain" [nE, ancE] MapExpr.idM)) = true
-  rw [FormalRV.Lang.elab_call_idM groverGenv aenv (f + 1 + 1 + 1) env hfind [nE, ancE]
+  rw [FormalRV.QParam.elab_call_idM groverGenv aenv (f + 1 + 1 + 1) env hfind [nE, ancE]
         (m := MapExpr.idM) rfl, hparams, hbody]
   show cRev (elabAt groverGenv aenv (f + 1 + 1 + 1) env
     (Circ.CCX (.lit 0) (.lit 1) (.lit (ancE.eval env aenv))
@@ -1929,12 +1929,12 @@ theorem andChain_elab_cRev (aenv : ArrEnv) (env : VarEnv) (f : Nat) (nE ancE : G
           (Circ.CCX ((GExpr.var "j").add (.lit 1))
             (((GExpr.lit (ancE.eval env aenv)).add (GExpr.var "j")).sub (.lit 1))
             ((GExpr.lit (ancE.eval env aenv)).add (GExpr.var "j"))))) = true
-  rw [FormalRV.Lang.elab_seq]
+  rw [FormalRV.QParam.elab_seq]
   simp only [cRev, Bool.and_eq_true]
   refine ⟨?_, ?_⟩
-  · rw [FormalRV.Lang.elab_CCX]; rfl
-  · rw [FormalRV.Lang.elab_forRange]
-    exact cRev_unrollAsc (fun j => by rw [FormalRV.Lang.elab_CCX]; rfl) _
+  · rw [FormalRV.QParam.elab_CCX]; rfl
+  · rw [FormalRV.QParam.elab_forRange]
+    exact cRev_unrollAsc (fun j => by rw [FormalRV.QParam.elab_CCX]; rfl) _
 
 /-- ★★★★ **`mcz`'s COST AT ABSTRACT `n`, UNCOMPUTE INCLUDED — ONE FORMULA FOR `n ≥ 2`.**
 
@@ -1958,7 +1958,7 @@ theorem mcz_cost (aenv : ArrEnv) (env : VarEnv) (f : Nat) (nE ancE : GExpr)
   obtain ⟨d, hfind, hparams, hbody⟩ := mcz_defines
   show (elabAt groverGenv aenv (f + 8 + 1) env
     (Circ.call "mcz" [nE, ancE] MapExpr.idM)).costN? 0 env aenv = _
-  rw [FormalRV.Lang.elab_call_idM groverGenv aenv (f + 8) env hfind [nE, ancE]
+  rw [FormalRV.QParam.elab_call_idM groverGenv aenv (f + 8) env hfind [nE, ancE]
         (m := MapExpr.idM) rfl, hparams, hbody]
   show (elabAt groverGenv aenv (f + 7 + 1) env
     (Circ.ite (GPred.nonzero ((GExpr.lit (nE.eval env aenv)).sub (.lit 2)))
@@ -1969,7 +1969,7 @@ theorem mcz_cost (aenv : ArrEnv) (env : VarEnv) (f : Nat) (nE ancE : GExpr)
         ⨾ Circ.callRev "andChain"
             [.lit (nE.eval env aenv), .lit (ancE.eval env aenv)] MapExpr.idM)
       (Circ.CZ (.lit 0) (.lit 1)))).costN? 0 env aenv = _
-  rw [FormalRV.Lang.elab_ite]
+  rw [FormalRV.QParam.elab_ite]
   by_cases hb : (GPred.nonzero ((GExpr.lit (nE.eval env aenv)).sub (.lit 2))).eval env aenv = true
   · -- ── `n ≥ 3`: the chain, the phase kick, and the uncompute ──
     have hn3 : 3 ≤ nE.eval env aenv := by
@@ -1977,7 +1977,7 @@ theorem mcz_cost (aenv : ArrEnv) (env : VarEnv) (f : Nat) (nE ancE : GExpr)
         simpa [GPred.eval, GExpr.eval] using hb
       omega
     have hlit : (GExpr.lit (nE.eval env aenv)).eval env aenv = nE.eval env aenv := rfl
-    rw [if_pos hb, FormalRV.Lang.elab_seq, FormalRV.Lang.elab_seq]
+    rw [if_pos hb, FormalRV.QParam.elab_seq, FormalRV.QParam.elab_seq]
     -- the chain, at the fuel the two `elab_seq` steps leave it
     have hA : (elabAt groverGenv aenv (f + 6) env
         (Circ.call "andChain" [GExpr.lit (nE.eval env aenv), GExpr.lit (ancE.eval env aenv)]
@@ -1997,7 +1997,7 @@ theorem mcz_cost (aenv : ArrEnv) (env : VarEnv) (f : Nat) (nE ancE : GExpr)
           [GExpr.lit (nE.eval env aenv), GExpr.lit (ancE.eval env aenv)] MapExpr.idM)).costN? 0
           env aenv
         = some { t := 7 * (nE.eval env aenv - 2), toff := nE.eval env aenv - 2 } := by
-      rw [FormalRV.Lang.elab_callRev groverGenv aenv _ env rfl,
+      rw [FormalRV.QParam.elab_callRev groverGenv aenv _ env rfl,
         cost_reverse env aenv _ 0 (andChain_elab_cRev aenv env (f + 1) _ _)]
       have := andChain_cost aenv env (f + 1) (.lit (nE.eval env aenv))
         (.lit (ancE.eval env aenv)) (by rw [hlit]; exact hn3)
@@ -2027,7 +2027,7 @@ theorem hBand_cost (aenv : ArrEnv) (env : VarEnv) (f : Nat) (nE : GExpr) :
     (elabAt groverGenv aenv (f + 2) env
         (Circ.forRange "i" (.lit 0) nE (Circ.H (.var "i")))).costN? 0 env aenv
       = some { cliff := nE.eval env aenv } := by
-  rw [FormalRV.Lang.elab_forRange,
+  rw [FormalRV.QParam.elab_forRange,
     cost_unrollAsc_const env aenv 0 ({ cliff := 1 } : Cost)
       (g := fun k => elabAt groverGenv aenv (f + 1)
         (("i", (GExpr.lit 0).eval env aenv + k) :: env) (Circ.H (.var "i")))
@@ -2039,7 +2039,7 @@ theorem xBand_cost (aenv : ArrEnv) (env : VarEnv) (f : Nat) (nE : GExpr) :
     (elabAt groverGenv aenv (f + 2) env
         (Circ.forRange "i" (.lit 0) nE (Circ.X (.var "i")))).costN? 0 env aenv
       = some { cliff := nE.eval env aenv } := by
-  rw [FormalRV.Lang.elab_forRange,
+  rw [FormalRV.QParam.elab_forRange,
     cost_unrollAsc_const env aenv 0 ({ cliff := 1 } : Cost)
       (g := fun k => elabAt groverGenv aenv (f + 1)
         (("i", (GExpr.lit 0).eval env aenv + k) :: env) (Circ.X (.var "i")))
@@ -2053,14 +2053,14 @@ theorem xBand_cost (aenv : ArrEnv) (env : VarEnv) (f : Nat) (nE : GExpr) :
 theorem cost_unrollAsc_maskIf (env : VarEnv) (aenv : ArrEnv) (p : Nat → Bool) {g : Nat → Circ}
     (hg : ∀ k, (g k).costN? 0 env aenv
       = some (if p k then ({} : Cost) else { cliff := 1 })) :
-    ∀ m, (FormalRV.Lang.unrollAsc g m).costN? 0 env aenv
+    ∀ m, (FormalRV.QParam.unrollAsc g m).costN? 0 env aenv
       = some { cliff := ((List.range m).filter (fun i => ! p i)).length } := by
   intro m
   induction m with
   | zero => rfl
   | succ k ih =>
-      rw [FormalRV.Lang.unrollAsc_succ]
-      show (match (FormalRV.Lang.unrollAsc g k).costN? 0 env aenv, (g k).costN? 0 env aenv with
+      rw [FormalRV.QParam.unrollAsc_succ]
+      show (match (FormalRV.QParam.unrollAsc g k).costN? 0 env aenv, (g k).costN? 0 env aenv with
             | some x, some y => some (x + y) | _, _ => none) = _
       rw [ih, hg k, List.range_succ, List.filter_append]
       by_cases hp : p k = true
@@ -2076,14 +2076,14 @@ theorem xMask_cost (aenv : ArrEnv) (env : VarEnv) (f : Nat) (nE : GExpr) (sv : N
           (Circ.ite (GPred.testBit (.lit sv) (.var "i")) Circ.skip
             (Circ.X (.var "i"))))).costN? 0 env aenv
       = some { cliff := zeroBits sv (nE.eval env aenv) } := by
-  rw [FormalRV.Lang.elab_forRange,
+  rw [FormalRV.QParam.elab_forRange,
     cost_unrollAsc_maskIf env aenv (fun k => sv.testBit k)
       (g := fun k => elabAt groverGenv aenv (f + 2)
         (("i", (GExpr.lit 0).eval env aenv + k) :: env)
         (Circ.ite (GPred.testBit (.lit sv) (.var "i")) Circ.skip (Circ.X (.var "i"))))
       (fun k => by
         simp only []
-        rw [FormalRV.Lang.elab_ite]
+        rw [FormalRV.QParam.elab_ite]
         by_cases hk : sv.testBit k = true
         · rw [if_pos (show (GPred.testBit (GExpr.lit sv) (GExpr.var "i")).eval
               (("i", (GExpr.lit 0).eval env aenv + k) :: env) aenv = true from by
@@ -2107,7 +2107,7 @@ theorem groverOracle_cost (aenv : ArrEnv) (env : VarEnv) (f : Nat) (nE sE ancE :
   obtain ⟨d, hfind, hparams, hbody⟩ := groverOracle_defines
   show (elabAt groverGenv aenv (f + 11 + 1) env
     (Circ.call "groverOracle" [nE, sE, ancE] MapExpr.idM)).costN? 0 env aenv = _
-  rw [FormalRV.Lang.elab_call_idM groverGenv aenv (f + 11) env hfind [nE, sE, ancE]
+  rw [FormalRV.QParam.elab_call_idM groverGenv aenv (f + 11) env hfind [nE, sE, ancE]
         (m := MapExpr.idM) rfl, hparams, hbody]
   show (elabAt groverGenv aenv (f + 10 + 1) env
     (Circ.forRange "i" (.lit 0) (.lit (nE.eval env aenv))
@@ -2118,7 +2118,7 @@ theorem groverOracle_cost (aenv : ArrEnv) (env : VarEnv) (f : Nat) (nE sE ancE :
           (Circ.ite (GPred.testBit (.lit (sE.eval env aenv)) (.var "i")) Circ.skip
             (Circ.X (.var "i"))))).costN? 0 env aenv = _
   have hlit : (GExpr.lit (nE.eval env aenv)).eval env aenv = nE.eval env aenv := rfl
-  rw [FormalRV.Lang.elab_seq, FormalRV.Lang.elab_seq]
+  rw [FormalRV.QParam.elab_seq, FormalRV.QParam.elab_seq]
   have hm1 := xMask_cost aenv env (f + 7) (.lit (nE.eval env aenv)) (sE.eval env aenv)
   have hm2 := xMask_cost aenv env (f + 6) (.lit (nE.eval env aenv)) (sE.eval env aenv)
   have hz := mcz_cost aenv env f (.lit (nE.eval env aenv)) (.lit (ancE.eval env aenv))
@@ -2131,7 +2131,7 @@ theorem groverOracle_cost (aenv : ArrEnv) (env : VarEnv) (f : Nat) (nE sE ancE :
 /-- ★★ **THE DIFFUSION'S COST**: four uniform bands and one `mcz`. -/
 theorem groverDiffusion_cost (aenv : ArrEnv) (env : VarEnv) (f : Nat)
     (hn : 2 ≤ (GExpr.var "n").eval env aenv) :
-    (elabAt groverGenv aenv (f + 12) env Exercise.Programs.groverDiffusion).costN? 0 env aenv
+    (elabAt groverGenv aenv (f + 12) env FormalRV.QParamSpec.Programs.groverDiffusion).costN? 0 env aenv
       = some { t := 14 * ((GExpr.var "n").eval env aenv - 2),
                toff := 2 * ((GExpr.var "n").eval env aenv - 2),
                cliff := 4 * (GExpr.var "n").eval env aenv + 3 } := by
@@ -2141,8 +2141,8 @@ theorem groverDiffusion_cost (aenv : ArrEnv) (env : VarEnv) (f : Nat)
       ⨾ Circ.call "mcz" [.var "n", .var "anc"] MapExpr.idM
       ⨾ Circ.forRange "i" (.lit 0) (.var "n") (Circ.X (.var "i"))
       ⨾ Circ.forRange "i" (.lit 0) (.var "n") (Circ.H (.var "i")))).costN? 0 env aenv = _
-  rw [FormalRV.Lang.elab_seq, FormalRV.Lang.elab_seq, FormalRV.Lang.elab_seq,
-    FormalRV.Lang.elab_seq]
+  rw [FormalRV.QParam.elab_seq, FormalRV.QParam.elab_seq, FormalRV.QParam.elab_seq,
+    FormalRV.QParam.elab_seq]
   rw [cost_seq (hBand_cost aenv env (f + 9) (.var "n"))
       (cost_seq (xBand_cost aenv env (f + 8) (.var "n"))
         (cost_seq (mcz_cost aenv env f (.var "n") (.var "anc") hn)
@@ -2160,35 +2160,35 @@ theorem groverDiffusion_cost (aenv : ArrEnv) (env : VarEnv) (f : Nat)
     It is not a workaround: it says the RESOURCE reading of an ELABORATED program is a property of
     the term alone, which is exactly why `R` can be an independent column. -/
 theorem costN_env_irrel (aenv : ArrEnv) (env env' : VarEnv) : ∀ (c : Circ),
-    FormalRV.Lang.isGround c = true → ∀ n, c.costN? n env aenv = c.costN? n env' aenv := by
+    FormalRV.QParam.isGround c = true → ∀ n, c.costN? n env aenv = c.costN? n env' aenv := by
   intro c
   induction c with
   | skip | X _ | CX _ _ | CCX _ _ _ | H _ | measure _ _ | prim _ _ => intro _ _; rfl
   | Rz q k =>
       intro h n
-      have hk : FormalRV.Lang.isLitE k = true := by
-        simp only [FormalRV.Lang.isGround, Bool.and_eq_true] at h; exact h.2
-      cases k <;> simp [FormalRV.Lang.isLitE] at hk
+      have hk : FormalRV.QParam.isLitE k = true := by
+        simp only [FormalRV.QParam.isGround, Bool.and_eq_true] at h; exact h.2
+      cases k <;> simp [FormalRV.QParam.isLitE] at hk
       rfl
   | call _ _ _ | ite _ _ _ _ _ | forRange _ _ _ _ _ | forRangeH _ _ _ _ _
-  | forRangeDown _ _ _ _ => intro h; simp [FormalRV.Lang.isGround] at h
+  | forRangeDown _ _ _ _ => intro h; simp [FormalRV.QParam.isGround] at h
   | cif c b ih =>
       intro h n
-      simp only [FormalRV.Lang.isGround, Bool.and_eq_true] at h
+      simp only [FormalRV.QParam.isGround, Bool.and_eq_true] at h
       show (if n == 0 then b.costN? 0 env aenv else none)
         = (if n == 0 then b.costN? 0 env' aenv else none)
       rw [ih h.2 0]
   | ctrl q b ih =>
       intro h n
-      simp only [FormalRV.Lang.isGround, Bool.and_eq_true] at h
+      simp only [FormalRV.QParam.isGround, Bool.and_eq_true] at h
       exact ih h.2 (n + 1)
   | embed o b ih =>
       intro h n
-      simp only [FormalRV.Lang.isGround, Bool.and_eq_true] at h
+      simp only [FormalRV.QParam.isGround, Bool.and_eq_true] at h
       exact ih h.2 n
   | seq a b iha ihb =>
       intro h n
-      simp only [FormalRV.Lang.isGround, Bool.and_eq_true] at h
+      simp only [FormalRV.QParam.isGround, Bool.and_eq_true] at h
       show (match a.costN? n env aenv, b.costN? n env aenv with
               | some x, some y => some (x + y) | _, _ => none)
         = (match a.costN? n env' aenv, b.costN? n env' aenv with
@@ -2201,22 +2201,22 @@ theorem iter_cost (aenv : ArrEnv) (envE envC : VarEnv) (f : Nat)
     (hn : 2 ≤ (GExpr.var "n").eval envE aenv) :
     (elabAt groverGenv aenv (f + 14) envE
         (Circ.call "groverOracle" [.var "n", .var "s", .var "anc"] MapExpr.idM
-          ⨾ Exercise.Programs.groverDiffusion)).costN? 0 envC aenv
+          ⨾ FormalRV.QParamSpec.Programs.groverDiffusion)).costN? 0 envC aenv
       = some { t := 28 * ((GExpr.var "n").eval envE aenv - 2),
                toff := 4 * ((GExpr.var "n").eval envE aenv - 2),
                cliff := 4 * (GExpr.var "n").eval envE aenv
                  + 2 * zeroBits ((GExpr.var "s").eval envE aenv)
                      ((GExpr.var "n").eval envE aenv) + 6 } := by
-  have hground : FormalRV.Lang.isGround (elabAt groverGenv aenv (f + 13 + 1) envE
+  have hground : FormalRV.QParam.isGround (elabAt groverGenv aenv (f + 13 + 1) envE
       (Circ.call "groverOracle" [.var "n", .var "s", .var "anc"] MapExpr.idM
-        ⨾ Exercise.Programs.groverDiffusion)) = true := by
-    rw [FormalRV.Lang.elab_seq]
-    simp only [FormalRV.Lang.isGround, Bool.and_eq_true]
+        ⨾ FormalRV.QParamSpec.Programs.groverDiffusion)) = true := by
+    rw [FormalRV.QParam.elab_seq]
+    simp only [FormalRV.QParam.isGround, Bool.and_eq_true]
     exact ⟨groverOracle_elab_isGround aenv envE (f + 1) _ _ _,
       groverDiffusion_elab_isGround aenv envE f⟩
   rw [costN_env_irrel aenv envC envE _ hground 0]
   show (elabAt groverGenv aenv (f + 13 + 1) envE _).costN? 0 envE aenv = _
-  rw [FormalRV.Lang.elab_seq,
+  rw [FormalRV.QParam.elab_seq,
     cost_seq (groverOracle_cost aenv envE (f + 1) (.var "n") (.var "s") (.var "anc") hn)
       (groverDiffusion_cost aenv envE (f + 1) hn)]
   simp only [cost_add_eq, Option.some_inj, Cost.mk.injEq]
@@ -2230,14 +2230,14 @@ theorem kLoop_cost (aenv : ArrEnv) (env : VarEnv) (f : Nat)
     (elabAt groverGenv aenv (f + 15) env
         (Circ.forRange "t" (.lit 0) (.var "k")
           (Circ.call "groverOracle" [.var "n", .var "s", .var "anc"] MapExpr.idM
-            ⨾ Exercise.Programs.groverDiffusion))).costN? 0 env aenv
+            ⨾ FormalRV.QParamSpec.Programs.groverDiffusion))).costN? 0 env aenv
       = some { t := (GExpr.var "k").eval env aenv * (28 * ((GExpr.var "n").eval env aenv - 2)),
                toff := (GExpr.var "k").eval env aenv * (4 * ((GExpr.var "n").eval env aenv - 2)),
                cliff := (GExpr.var "k").eval env aenv
                  * (4 * (GExpr.var "n").eval env aenv
                      + 2 * zeroBits ((GExpr.var "s").eval env aenv)
                          ((GExpr.var "n").eval env aenv) + 6) } := by
-  rw [FormalRV.Lang.elab_forRange,
+  rw [FormalRV.QParam.elab_forRange,
     cost_unrollAsc_const env aenv 0
       ({ t := 28 * ((GExpr.var "n").eval env aenv - 2),
          toff := 4 * ((GExpr.var "n").eval env aenv - 2),
@@ -2247,7 +2247,7 @@ theorem kLoop_cost (aenv : ArrEnv) (env : VarEnv) (f : Nat)
       (g := fun j => elabAt groverGenv aenv (f + 14)
         (("t", (GExpr.lit 0).eval env aenv + j) :: env)
         (Circ.call "groverOracle" [.var "n", .var "s", .var "anc"] MapExpr.idM
-          ⨾ Exercise.Programs.groverDiffusion))
+          ⨾ FormalRV.QParamSpec.Programs.groverDiffusion))
       (fun j => iter_cost aenv (("t", (GExpr.lit 0).eval env aenv + j) :: env) env f hn)]
   simp [GExpr.eval]
 
@@ -2263,7 +2263,7 @@ theorem recordBand_cost (aenv : ArrEnv) (env : VarEnv) (f : Nat) (nE recE : GExp
         (Circ.forRange "i" (.lit 0) nE
           (Circ.mzInto (.var "i") (recE.add (.var "i"))))).costN? 0 env aenv
       = some { cliff := nE.eval env aenv, meas := nE.eval env aenv } := by
-  rw [FormalRV.Lang.elab_forRange,
+  rw [FormalRV.QParam.elab_forRange,
     cost_unrollAsc_const env aenv 0 ({ cliff := 1, meas := 1 } : Cost)
       (g := fun k => elabAt groverGenv aenv (f + 4)
         (("i", (GExpr.lit 0).eval env aenv + k) :: env)
@@ -2288,11 +2288,11 @@ theorem groverProg_cost (aenv : ArrEnv) (env : VarEnv) (f : Nat)
     (Circ.forRange "i" (.lit 0) (.var "n") (Circ.H (.var "i"))
       ⨾ Circ.forRange "t" (.lit 0) (.var "k")
           (Circ.call "groverOracle" [.var "n", .var "s", .var "anc"] MapExpr.idM
-            ⨾ Exercise.Programs.groverDiffusion)
+            ⨾ FormalRV.QParamSpec.Programs.groverDiffusion)
       ⨾ Circ.forRange "i" (.lit 0) (.var "n")
           (Circ.mzInto (.var "i")
             (((GExpr.var "rec").add (.var "n")).add (.var "i"))))).costN? 0 env aenv = _
-  rw [FormalRV.Lang.elab_seq, FormalRV.Lang.elab_seq,
+  rw [FormalRV.QParam.elab_seq, FormalRV.QParam.elab_seq,
     cost_seq (hBand_cost aenv env (f + 14) (.var "n"))
       (cost_seq (kLoop_cost aenv env f hn)
         (recordBand_cost aenv env (f + 10) (.var "n") ((GExpr.var "rec").add (.var "n"))))]
@@ -2315,21 +2315,21 @@ theorem grover_R_count_holds : grover_R_count := by
   rfl
 
 
-#verify_clean Exercise.Spec.Grover.cost_seq
-#verify_clean Exercise.Spec.Grover.andChain_elab_cRev
-#verify_clean Exercise.Spec.Grover.mcz_cost
-#verify_clean Exercise.Spec.Grover.hBand_cost
-#verify_clean Exercise.Spec.Grover.xBand_cost
-#verify_clean Exercise.Spec.Grover.cost_unrollAsc_maskIf
-#verify_clean Exercise.Spec.Grover.xMask_cost
-#verify_clean Exercise.Spec.Grover.groverOracle_cost
-#verify_clean Exercise.Spec.Grover.groverDiffusion_cost
-#verify_clean Exercise.Spec.Grover.costN_env_irrel
-#verify_clean Exercise.Spec.Grover.iter_cost
-#verify_clean Exercise.Spec.Grover.kLoop_cost
-#verify_clean Exercise.Spec.Grover.recordBand_cost
-#verify_clean Exercise.Spec.Grover.groverProg_cost
-#verify_clean Exercise.Spec.Grover.grover_R_count_holds
+#verify_clean FormalRV.QParamSpec.Grover.cost_seq
+#verify_clean FormalRV.QParamSpec.Grover.andChain_elab_cRev
+#verify_clean FormalRV.QParamSpec.Grover.mcz_cost
+#verify_clean FormalRV.QParamSpec.Grover.hBand_cost
+#verify_clean FormalRV.QParamSpec.Grover.xBand_cost
+#verify_clean FormalRV.QParamSpec.Grover.cost_unrollAsc_maskIf
+#verify_clean FormalRV.QParamSpec.Grover.xMask_cost
+#verify_clean FormalRV.QParamSpec.Grover.groverOracle_cost
+#verify_clean FormalRV.QParamSpec.Grover.groverDiffusion_cost
+#verify_clean FormalRV.QParamSpec.Grover.costN_env_irrel
+#verify_clean FormalRV.QParamSpec.Grover.iter_cost
+#verify_clean FormalRV.QParamSpec.Grover.kLoop_cost
+#verify_clean FormalRV.QParamSpec.Grover.recordBand_cost
+#verify_clean FormalRV.QParamSpec.Grover.groverProg_cost
+#verify_clean FormalRV.QParamSpec.Grover.grover_R_count_holds
 
 
 
@@ -2431,14 +2431,14 @@ theorem groverNfalse_reduces_to_the_two_circuit_disjuncts :
   · exact absurd h grover_N_R_blind_is_false
 
 
-#verify_clean Exercise.Spec.Grover.groverAngle_two
-#verify_clean Exercise.Spec.Grover.groverProb_two_one
-#verify_clean Exercise.Spec.Grover.groverProb_two_zero
-#verify_clean Exercise.Spec.Grover.groverProbTwo_two_one
-#verify_clean Exercise.Spec.Grover.grover_N_prob_shift_is_false
-#verify_clean Exercise.Spec.Grover.grover_N_two_solution_is_false
-#verify_clean Exercise.Spec.Grover.grover_N_R_blind_is_false
-#verify_clean Exercise.Spec.Grover.groverNfalse_reduces_to_the_two_circuit_disjuncts
+#verify_clean FormalRV.QParamSpec.Grover.groverAngle_two
+#verify_clean FormalRV.QParamSpec.Grover.groverProb_two_one
+#verify_clean FormalRV.QParamSpec.Grover.groverProb_two_zero
+#verify_clean FormalRV.QParamSpec.Grover.groverProbTwo_two_one
+#verify_clean FormalRV.QParamSpec.Grover.grover_N_prob_shift_is_false
+#verify_clean FormalRV.QParamSpec.Grover.grover_N_two_solution_is_false
+#verify_clean FormalRV.QParamSpec.Grover.grover_N_R_blind_is_false
+#verify_clean FormalRV.QParamSpec.Grover.groverNfalse_reduces_to_the_two_circuit_disjuncts
 
 
 
@@ -2512,7 +2512,7 @@ the second measurement guards on the RECORD, so:
     already set the two cancel: the guard reads `false` on a SET qubit, the reset never fires, and
     the cell does NOT release `q`.  This is a real precondition of the cell that the old shape hid,
     not a convenience added to make a proof go through.  (It is the same contract
-    `Exercise/Parser.lean`'s `checkFile` enforces syntactically as write-once.)
+    `FormalRV/QParamSpec/Parser.lean`'s `checkFile` enforces syntactically as write-once.)
   * `hqr : q ≠ r` and `hr : r < dim` — the two wires are distinct and the record exists.  `W`'s
     band layout (`n ≤ anc`, `anc + (n−2) ≤ rec`, `rec + n + n ≤ dim`) gives both, now that the
     record wire is `(rec+n)+i` and `hdim` bounds `rec + 2n`. -/
@@ -2626,19 +2626,19 @@ theorem grover_N_of_k0_and_k1
       norm_num at hx
 
 
-#verify_clean Exercise.Spec.Grover.gN_conj_pure
-#verify_clean Exercise.Spec.Grover.gN_pure_zero
-#verify_clean Exercise.Spec.Grover.gN_meas_pure
-#verify_clean Exercise.Spec.Grover.gN_embedU_pure
+#verify_clean FormalRV.QParamSpec.Grover.gN_conj_pure
+#verify_clean FormalRV.QParamSpec.Grover.gN_pure_zero
+#verify_clean FormalRV.QParamSpec.Grover.gN_meas_pure
+#verify_clean FormalRV.QParamSpec.Grover.gN_embedU_pure
 -- ★ the two algebraic facts the migrated readout cell added
-#verify_clean Exercise.Spec.Grover.proj_X_swap
-#verify_clean Exercise.Spec.Grover.proj_pair_comm
-#verify_clean Exercise.Spec.Grover.gN_recCell_pure
-#verify_clean Exercise.Spec.Grover.gN_lower
-#verify_clean Exercise.Spec.Grover.gN_k0_exists
-#verify_clean Exercise.Spec.Grover.gN_k1_exists
-#verify_clean Exercise.Spec.Grover.gN_read_of_zeroAt
-#verify_clean Exercise.Spec.Grover.grover_N_of_k0_and_k1
+#verify_clean FormalRV.QParamSpec.Grover.proj_X_swap
+#verify_clean FormalRV.QParamSpec.Grover.proj_pair_comm
+#verify_clean FormalRV.QParamSpec.Grover.gN_recCell_pure
+#verify_clean FormalRV.QParamSpec.Grover.gN_lower
+#verify_clean FormalRV.QParamSpec.Grover.gN_k0_exists
+#verify_clean FormalRV.QParamSpec.Grover.gN_k1_exists
+#verify_clean FormalRV.QParamSpec.Grover.gN_read_of_zeroAt
+#verify_clean FormalRV.QParamSpec.Grover.grover_N_of_k0_and_k1
 
 
 /-! ## §16. THE `A` LANE — a `ZeroAt` TRANSPORT CALCULUS.  ⚠ `grover_A` IS NOT DISCHARGED.
@@ -2649,7 +2649,7 @@ transport calculus on the canonical path: conjugation by a COMMUTING unitary, th
 leaves, `useq`, `+`, `meas`, and the initial state `pureOf`.
 
 ⚠⚠ **WHAT THEY DO NOT DO, AND WHY `grover_A` IS STILL OPEN.**  `zeroAt_conj`'s hypothesis is FULL
-commutation — and `mcz`'s phase kick is controlled on wire `anc + n − 3` (`Exercise/Oracles.lean:65`),
+commutation — and `mcz`'s phase kick is controlled on wire `anc + n − 3` (`FormalRV/QParamSpec/Oracles.lean:65`),
 the LAST ancilla, which is INSIDE the band `groverA` quantifies over (`j < n − 2`).  So at `j = n−3`
 the kick does NOT commute past that wire's own projector, and the `mcz` block is exactly where the
 obligation remains.  A lane that claims the kick is harmless should be checked against that line.
@@ -2661,9 +2661,9 @@ nine lemmas below are at a SINGLE wire; no bridge between the two shapes exists 
 -- The `ZeroAt` transport calculus.
 -- CORRECTED: 7 shipped theorems (all re-verified, unchanged) + 2 that the submission's own
 -- roadmap requires and did not ship (`zeroAt_conj_range`, `zeroAt_cskip`), + honest docstrings.
--- ALL NINE re-verified together by lean_multi_attempt at Exercise/Spec/Grover.lean:2205
+-- ALL NINE re-verified together by lean_multi_attempt at FormalRV/QParamSpec/Grover.lean:2205
 -- (no diagnostic at any snippet line). No new imports. No sorry / decide / native_decide.
--- PLACEMENT: immediately before `end Exercise.Spec.Grover` (line 2224); must sit after
+-- PLACEMENT: immediately before `end FormalRV.QParamSpec.Grover` (line 2224); must sit after
 -- `open Matrix` (line 1429) because `ᴴ` is scoped notation.
 
 /-- ★★★★ **CONJUGATION BY A COMMUTING UNITARY.**  Hypothesis is FULL commutation. -/
@@ -2780,15 +2780,15 @@ theorem lower_ctrl_Rz_eq :
             (-(Real.pi / (2 : ℝ) ^ (k.eval env aenv))))) :=
   fun _ _ _ _ _ _ _ => rfl
 
-#verify_clean Exercise.Spec.Grover.zeroAt_conj
-#verify_clean Exercise.Spec.Grover.zeroAt_conj_range
-#verify_clean Exercise.Spec.Grover.zeroAt_cskip
-#verify_clean Exercise.Spec.Grover.zeroAt_embedU_fresh
-#verify_clean Exercise.Spec.Grover.zeroAt_useq
-#verify_clean Exercise.Spec.Grover.zeroAt_add
-#verify_clean Exercise.Spec.Grover.zeroAt_meas
-#verify_clean Exercise.Spec.Grover.zeroAt_pureOf
-#verify_clean Exercise.Spec.Grover.lower_ctrl_Rz_eq
+#verify_clean FormalRV.QParamSpec.Grover.zeroAt_conj
+#verify_clean FormalRV.QParamSpec.Grover.zeroAt_conj_range
+#verify_clean FormalRV.QParamSpec.Grover.zeroAt_cskip
+#verify_clean FormalRV.QParamSpec.Grover.zeroAt_embedU_fresh
+#verify_clean FormalRV.QParamSpec.Grover.zeroAt_useq
+#verify_clean FormalRV.QParamSpec.Grover.zeroAt_add
+#verify_clean FormalRV.QParamSpec.Grover.zeroAt_meas
+#verify_clean FormalRV.QParamSpec.Grover.zeroAt_pureOf
+#verify_clean FormalRV.QParamSpec.Grover.lower_ctrl_Rz_eq
 
 
 
@@ -2796,8 +2796,8 @@ theorem lower_ctrl_Rz_eq :
 /-! ## §17. `hk0` IS DISCHARGED — THE `k = 0` RECORD-BAND MARGINAL IS EXACTLY `1/4`.
 
 INDEPENDENT RE-RUN, 2026-08-15.  Every declaration below was re-elaborated VERBATIM, as ONE
-snippet, by `lean_multi_attempt` at `Exercise/Spec/Grover.lean:2517` — i.e. immediately before
-`end Exercise.Spec.Grover` (:2519) and therefore after `open Matrix` (:1429), which the `ᴴ`
+snippet, by `lean_multi_attempt` at `FormalRV/QParamSpec/Grover.lean:2517` — i.e. immediately before
+`end FormalRV.QParamSpec.Grover` (:2519) and therefore after `open Matrix` (:1429), which the `ᴴ`
 notation needs.  Result: zero errors, zero warnings.  `#verify_clean` ACCEPTS both public
 theorems, axioms `[propext, Quot.sound, Classical.choice]` — no `sorryAx`.  No `sorry`, no
 `decide`, no `native_decide`, no second semantics: the path is
@@ -2832,7 +2832,7 @@ been elaborated with `hk0` supplied as a local hypothesis rather than as the nam
 caveat is REFUTED and has been deleted: `grover_N_of_k0_and_k1 gN_k0_reads hk1` was elaborated
 here with the actual named `gN_k0_reads`, and `#verify_clean` accepts the result.
 
-PLACEMENT: inside `namespace Exercise.Spec.Grover`, after `open Matrix` (:1429); verified at
+PLACEMENT: inside `namespace FormalRV.QParamSpec.Grover`, after `open Matrix` (:1429); verified at
 :2517.  EXACTLY WHAT WAS RUN, so the lead can audit the claim: (i) the code below, verbatim and
 in one snippet, clean; (ii) every comment line below, verbatim, followed by a probe theorem,
 clean.  Only `--` and `/-! -/` comments appear and NO doc-comment is attached to any declaration,
@@ -3113,8 +3113,8 @@ theorem grover_N_of_k1
     grover_N :=
   grover_N_of_k0_and_k1 gN_k0_reads hk1
 
-#verify_clean Exercise.Spec.Grover.gN_k0_reads
-#verify_clean Exercise.Spec.Grover.grover_N_of_k1
+#verify_clean FormalRV.QParamSpec.Grover.gN_k0_reads
+#verify_clean FormalRV.QParamSpec.Grover.grover_N_of_k1
 
 
 /-! ## §17. ★★★★★ `hk1` — THE `k = 1` MARGINAL IS EXACTLY `1`.  `gN_k1_reads` IS DISCHARGED.
@@ -3513,52 +3513,52 @@ theorem gN_k1_grover_N_now_needs_only_k0
     grover_N :=
   grover_N_of_k0_and_k1 hk0 gN_k1_reads
 
-#verify_clean Exercise.Spec.Grover.gk1_gb0
-#verify_clean Exercise.Spec.Grover.gk1_gb1
-#verify_clean Exercise.Spec.Grover.gk1_upd0
-#verify_clean Exercise.Spec.Grover.gk1_upd1
-#verify_clean Exercise.Spec.Grover.gk1_gb_ff
-#verify_clean Exercise.Spec.Grover.gk1_H_false
-#verify_clean Exercise.Spec.Grover.gk1_H_true
-#verify_clean Exercise.Spec.Grover.gk1_st_congr
-#verify_clean Exercise.Spec.Grover.gk1_stH0
-#verify_clean Exercise.Spec.Grover.gk1_stH1
-#verify_clean Exercise.Spec.Grover.gk1_stX0
-#verify_clean Exercise.Spec.Grover.gk1_stX1
-#verify_clean Exercise.Spec.Grover.gk1_CZ_gen
-#verify_clean Exercise.Spec.Grover.gk1_stCZ
-#verify_clean Exercise.Spec.Grover.gk1_sqrt2
-#verify_clean Exercise.Spec.Grover.gk1_v1
-#verify_clean Exercise.Spec.Grover.gk1_v2
-#verify_clean Exercise.Spec.Grover.gk1_v3
-#verify_clean Exercise.Spec.Grover.gk1_v4
-#verify_clean Exercise.Spec.Grover.gk1_v5
-#verify_clean Exercise.Spec.Grover.gk1_v6
-#verify_clean Exercise.Spec.Grover.gk1_v7
-#verify_clean Exercise.Spec.Grover.gk1_v8
-#verify_clean Exercise.Spec.Grover.gk1_v9
-#verify_clean Exercise.Spec.Grover.gk1_v10
-#verify_clean Exercise.Spec.Grover.gk1_v11
-#verify_clean Exercise.Spec.Grover.gk1_v12
-#verify_clean Exercise.Spec.Grover.gk1_init
-#verify_clean Exercise.Spec.Grover.gk1_final
-#verify_clean Exercise.Spec.Grover.gk1_useq
-#verify_clean Exercise.Spec.Grover.gk1_cskip
-#verify_clean Exercise.Spec.Grover.gN_k1_lower
-#verify_clean Exercise.Spec.Grover.gN_k1_prefix
-#verify_clean Exercise.Spec.Grover.gN_k1_cell0
-#verify_clean Exercise.Spec.Grover.gN_k1_cell1
-#verify_clean Exercise.Spec.Grover.gN_k1_recband_pure
-#verify_clean Exercise.Spec.Grover.gN_k1_read
-#verify_clean Exercise.Spec.Grover.gN_k1_reads
-#verify_clean Exercise.Spec.Grover.gN_k1_grover_N_now_needs_only_k0
+#verify_clean FormalRV.QParamSpec.Grover.gk1_gb0
+#verify_clean FormalRV.QParamSpec.Grover.gk1_gb1
+#verify_clean FormalRV.QParamSpec.Grover.gk1_upd0
+#verify_clean FormalRV.QParamSpec.Grover.gk1_upd1
+#verify_clean FormalRV.QParamSpec.Grover.gk1_gb_ff
+#verify_clean FormalRV.QParamSpec.Grover.gk1_H_false
+#verify_clean FormalRV.QParamSpec.Grover.gk1_H_true
+#verify_clean FormalRV.QParamSpec.Grover.gk1_st_congr
+#verify_clean FormalRV.QParamSpec.Grover.gk1_stH0
+#verify_clean FormalRV.QParamSpec.Grover.gk1_stH1
+#verify_clean FormalRV.QParamSpec.Grover.gk1_stX0
+#verify_clean FormalRV.QParamSpec.Grover.gk1_stX1
+#verify_clean FormalRV.QParamSpec.Grover.gk1_CZ_gen
+#verify_clean FormalRV.QParamSpec.Grover.gk1_stCZ
+#verify_clean FormalRV.QParamSpec.Grover.gk1_sqrt2
+#verify_clean FormalRV.QParamSpec.Grover.gk1_v1
+#verify_clean FormalRV.QParamSpec.Grover.gk1_v2
+#verify_clean FormalRV.QParamSpec.Grover.gk1_v3
+#verify_clean FormalRV.QParamSpec.Grover.gk1_v4
+#verify_clean FormalRV.QParamSpec.Grover.gk1_v5
+#verify_clean FormalRV.QParamSpec.Grover.gk1_v6
+#verify_clean FormalRV.QParamSpec.Grover.gk1_v7
+#verify_clean FormalRV.QParamSpec.Grover.gk1_v8
+#verify_clean FormalRV.QParamSpec.Grover.gk1_v9
+#verify_clean FormalRV.QParamSpec.Grover.gk1_v10
+#verify_clean FormalRV.QParamSpec.Grover.gk1_v11
+#verify_clean FormalRV.QParamSpec.Grover.gk1_v12
+#verify_clean FormalRV.QParamSpec.Grover.gk1_init
+#verify_clean FormalRV.QParamSpec.Grover.gk1_final
+#verify_clean FormalRV.QParamSpec.Grover.gk1_useq
+#verify_clean FormalRV.QParamSpec.Grover.gk1_cskip
+#verify_clean FormalRV.QParamSpec.Grover.gN_k1_lower
+#verify_clean FormalRV.QParamSpec.Grover.gN_k1_prefix
+#verify_clean FormalRV.QParamSpec.Grover.gN_k1_cell0
+#verify_clean FormalRV.QParamSpec.Grover.gN_k1_cell1
+#verify_clean FormalRV.QParamSpec.Grover.gN_k1_recband_pure
+#verify_clean FormalRV.QParamSpec.Grover.gN_k1_read
+#verify_clean FormalRV.QParamSpec.Grover.gN_k1_reads
+#verify_clean FormalRV.QParamSpec.Grover.gN_k1_grover_N_now_needs_only_k0
 
 /-
   ═══════════════════════════════════════════════════════════════════════════════════════════════
   ASSEMBLY NOTE FOR THE LEAD
 
-  PLACEMENT: paste this block into `Exercise/Spec/Grover.lean` immediately before
-  `end Exercise.Spec.Grover` (currently line 2519).  It must sit AFTER `open Matrix` (line 1429,
+  PLACEMENT: paste this block into `FormalRV/QParamSpec/Grover.lean` immediately before
+  `end FormalRV.QParamSpec.Grover` (currently line 2519).  It must sit AFTER `open Matrix` (line 1429,
   `ᴴ` is scoped notation) and AFTER §15 (`gN_embedU_pure`, `gN_recCell_pure`,
   `grover_N_of_k0_and_k1`).  NO new imports: everything used is already in the closure —
   `f_to_vec_H_uc_eval` / `f_to_vec_X_uc_eval` / `f_to_vec_CNOT_proved` / `f_to_vec_proj_eq` /
@@ -3566,7 +3566,7 @@ theorem gN_k1_grover_N_now_needs_only_k0
   `FormalRV.SQIRPort.controlled_Rz_acts_on_basis_correct` (QPE/ControlledGates), and
   `CircBornRail.trace_pureOf`.
 
-  VERIFIED by `lean_multi_attempt` at `Exercise/Spec/Grover.lean:2518` — the whole block in ONE
+  VERIFIED by `lean_multi_attempt` at `FormalRV/QParamSpec/Grover.lean:2518` — the whole block in ONE
   snippet, zero `diagnostics` of severity error, and all 38 `#verify_clean` reporting
   `✓ verifier ACCEPTS … (axioms: [propext, Quot.sound, Classical.choice])`.  No `sorry`, no
   `decide`, no `native_decide`.  `gN_k1_lower` is `rfl` on `groverLower`, so no second evaluator is
@@ -3578,7 +3578,7 @@ theorem gN_k1_grover_N_now_needs_only_k0
 /-- ★★★★★ **`grover_N` — DISCHARGED**, by feeding both marginals to §15's reduction. -/
 theorem grover_N_holds : grover_N := grover_N_of_k0_and_k1 gN_k0_reads gN_k1_reads
 
-#verify_clean Exercise.Spec.Grover.grover_N_holds
+#verify_clean FormalRV.QParamSpec.Grover.grover_N_holds
 
 
 
@@ -3890,17 +3890,17 @@ theorem groverRdepthFixed_sups_half :
         (groverElab n k s anc rec) = some sups :=
   fun n k s anc rec hn => grover_R_depth_sups n k s anc rec hn
 
-#verify_clean Exercise.Spec.Grover.costToff_add
-#verify_clean Exercise.Spec.Grover.rzCost_toff_zero
-#verify_clean Exercise.Spec.Grover.crzCost_toff_zero
-#verify_clean Exercise.Spec.Grover.opSupports_countP_seq
-#verify_clean Exercise.Spec.Grover.opSupports_countP_fold
-#verify_clean Exercise.Spec.Grover.opSupports_countP_eq_costN_toff
-#verify_clean Exercise.Spec.Grover.opSupports_isSome_iff_costN_isSome
-#verify_clean Exercise.Spec.Grover.grover_R_depth_sups
-#verify_clean Exercise.Spec.Grover.grover_supports_toffCount
-#verify_clean Exercise.Spec.Grover.grover_R_depth_clause_is_not_decoration
-#verify_clean Exercise.Spec.Grover.groverRdepthFixed_sups_half
+#verify_clean FormalRV.QParamSpec.Grover.costToff_add
+#verify_clean FormalRV.QParamSpec.Grover.rzCost_toff_zero
+#verify_clean FormalRV.QParamSpec.Grover.crzCost_toff_zero
+#verify_clean FormalRV.QParamSpec.Grover.opSupports_countP_seq
+#verify_clean FormalRV.QParamSpec.Grover.opSupports_countP_fold
+#verify_clean FormalRV.QParamSpec.Grover.opSupports_countP_eq_costN_toff
+#verify_clean FormalRV.QParamSpec.Grover.opSupports_isSome_iff_costN_isSome
+#verify_clean FormalRV.QParamSpec.Grover.grover_R_depth_sups
+#verify_clean FormalRV.QParamSpec.Grover.grover_supports_toffCount
+#verify_clean FormalRV.QParamSpec.Grover.grover_R_depth_clause_is_not_decoration
+#verify_clean FormalRV.QParamSpec.Grover.groverRdepthFixed_sups_half
 
 /-
   -- RESIDUAL ------------------------------------------------------------------------------------
@@ -3948,9 +3948,9 @@ theorem groverRdepthFixed_sups_half :
       Formalising it needs an EXPLICIT symbolic `opSupports` of `groverElab` at abstract `n`,`k`
       (the analogue of `DJ.djPeval_opSupports`, but through two nested loops and a `Circ.reverse`),
       plus a multi-wire serialisation lemma for `stepSched`.
-      ⚠ `FormalRV.Lang.ExG.layerWidthsOf_serial` (`ExG_NestedShape.lean:1077`) does NOT apply: it
+      ⚠ `FormalRV.QParam.ExG.layerWidthsOf_serial` (`ExG_NestedShape.lean:1077`) does NOT apply: it
       requires ONE wire in EVERY op and Grover's ops carry three or four.  (Importing
-      `FormalRV.Lang.ExG_NestedShape` into `Exercise/Spec/Grover.lean` IS acyclic — verified: no
+      `FormalRV.QParam.ExG_NestedShape` into `FormalRV/QParamSpec/Grover.lean` IS acyclic — verified: no
       file under `FormalRV/` imports `Exercise` — but it buys nothing for this obligation.)
 -/
 
@@ -4285,30 +4285,30 @@ theorem grover_R_depth_at_n4_k1 :
         (groverElab 4 1 9 4 6)).countP (fun (p : Bool × List Nat) => p.1) = 8 :=
   ⟨rfl, rfl, rfl⟩
 
-#verify_clean Exercise.Spec.Grover.listModify_nil
-#verify_clean Exercise.Spec.Grover.listModify_zero
-#verify_clean Exercise.Spec.Grover.listModify_succ
-#verify_clean Exercise.Spec.Grover.listModify_sum
-#verify_clean Exercise.Spec.Grover.arrModify_sum
-#verify_clean Exercise.Spec.Grover.arrPush_sum
-#verify_clean Exercise.Spec.Grover.stepSum
-#verify_clean Exercise.Spec.Grover.layerSum
-#verify_clean Exercise.Spec.Grover.layerWidthsOf_sum
-#verify_clean Exercise.Spec.Grover.listModify_pos
-#verify_clean Exercise.Spec.Grover.arrModify_pos
-#verify_clean Exercise.Spec.Grover.arrPush_pos
-#verify_clean Exercise.Spec.Grover.stepPos
-#verify_clean Exercise.Spec.Grover.foldPos
-#verify_clean Exercise.Spec.Grover.layerWidthsOf_pos
-#verify_clean Exercise.Spec.Grover.foldMaxMono
-#verify_clean Exercise.Spec.Grover.memLeFoldMax
-#verify_clean Exercise.Spec.Grover.sumEqLen
-#verify_clean Exercise.Spec.Grover.depth_of_width
-#verify_clean Exercise.Spec.Grover.grover_depth_of_width
-#verify_clean Exercise.Spec.Grover.grover_R_depth_at_n2
-#verify_clean Exercise.Spec.Grover.grover_R_depth_at_n3_k1
-#verify_clean Exercise.Spec.Grover.grover_R_depth_at_n3_k2
-#verify_clean Exercise.Spec.Grover.grover_R_depth_at_n4_k1
+#verify_clean FormalRV.QParamSpec.Grover.listModify_nil
+#verify_clean FormalRV.QParamSpec.Grover.listModify_zero
+#verify_clean FormalRV.QParamSpec.Grover.listModify_succ
+#verify_clean FormalRV.QParamSpec.Grover.listModify_sum
+#verify_clean FormalRV.QParamSpec.Grover.arrModify_sum
+#verify_clean FormalRV.QParamSpec.Grover.arrPush_sum
+#verify_clean FormalRV.QParamSpec.Grover.stepSum
+#verify_clean FormalRV.QParamSpec.Grover.layerSum
+#verify_clean FormalRV.QParamSpec.Grover.layerWidthsOf_sum
+#verify_clean FormalRV.QParamSpec.Grover.listModify_pos
+#verify_clean FormalRV.QParamSpec.Grover.arrModify_pos
+#verify_clean FormalRV.QParamSpec.Grover.arrPush_pos
+#verify_clean FormalRV.QParamSpec.Grover.stepPos
+#verify_clean FormalRV.QParamSpec.Grover.foldPos
+#verify_clean FormalRV.QParamSpec.Grover.layerWidthsOf_pos
+#verify_clean FormalRV.QParamSpec.Grover.foldMaxMono
+#verify_clean FormalRV.QParamSpec.Grover.memLeFoldMax
+#verify_clean FormalRV.QParamSpec.Grover.sumEqLen
+#verify_clean FormalRV.QParamSpec.Grover.depth_of_width
+#verify_clean FormalRV.QParamSpec.Grover.grover_depth_of_width
+#verify_clean FormalRV.QParamSpec.Grover.grover_R_depth_at_n2
+#verify_clean FormalRV.QParamSpec.Grover.grover_R_depth_at_n3_k1
+#verify_clean FormalRV.QParamSpec.Grover.grover_R_depth_at_n3_k2
+#verify_clean FormalRV.QParamSpec.Grover.grover_R_depth_at_n4_k1
 
 /-
   -- CORRECTED RESIDUAL ---------------------------------------------------------------------------
@@ -4337,11 +4337,11 @@ theorem grover_R_depth_at_n4_k1 :
     (i)  an EXPLICIT symbolic `opSupports` of `groverElab` at abstract `n`, `k` — the analogue of
          `DJ.djPeval_opSupports`, but through two nested loops and a `Circ.reverse`; and
     (ii) a serialisation lemma for `stepSched` at MULTI-wire supports.
-  ⚠ `FormalRV.Lang.ExG.layerWidthsOf_serial` (`ExG_NestedShape.lean:1077`) still does not apply —
+  ⚠ `FormalRV.QParam.ExG.layerWidthsOf_serial` (`ExG_NestedShape.lean:1077`) still does not apply —
   it wants ONE wire per op and Grover's carry three or four.  I did not re-verify that claim; it is
   the submission's, and it is the one claim of its residual note I left unchecked.
 
-  ⚠ UNRELATED DEFECT SPOTTED WHILE READING, worth a separate fix: `Exercise/Spec/Grover.lean`
+  ⚠ UNRELATED DEFECT SPOTTED WHILE READING, worth a separate fix: `FormalRV/QParamSpec/Grover.lean`
   lines 2499-2507 and 2508-2516 are a DUPLICATED `#verify_clean` block (`zeroAt_conj` ...
   `lower_ctrl_Rz_eq`, nine lines, listed twice).  Harmless but it inflates the ACCEPT count, so a
   census that counts `#verify_clean` lines will over-report this file by nine.
@@ -4350,7 +4350,7 @@ theorem grover_R_depth_at_n4_k1 :
 
 /-! ## §21. ★★★★ **`grover_R_depth` REDUCED TO ONE RIPPLE HYPOTHESIS.**
 
-★ The general rule is `FormalRV.Shor.Program.Layering.Serial` (in `FormalRV/Lang/DepthOne.lean`):
+★ The general rule is `FormalRV.Shor.Program.Layering.Serial` (in `FormalRV/QParam/DepthOne.lean`):
 `ExG.layerWidthsOf_serial` needs ONE wire in EVERY operation, which Grover's elaborate does not have
 (its opening `H` band contributes pairwise-disjoint singletons).  What the AND chain DOES satisfy is
 a RIPPLE — each operation shares a wire with its PREDECESSOR.
@@ -4432,13 +4432,13 @@ theorem grover_maxWidth_4_1_degenerate :
 #verify_clean FormalRV.Shor.Program.Layering.Serial.Ripple_of_common_wire
 #verify_clean FormalRV.Shor.Program.Layering.Serial.opSupports_seq_eq
 #verify_clean FormalRV.Shor.Program.Layering.Serial.Ripple_seq
-#verify_clean Exercise.Spec.Grover.groverRdepthFixed_of_ripple
-#verify_clean Exercise.Spec.Grover.grover_widths_4_1
-#verify_clean Exercise.Spec.Grover.grover_maxWidth_4_1
-#verify_clean Exercise.Spec.Grover.grover_depth_5_2
-#verify_clean Exercise.Spec.Grover.grover_maxWidth_5_2
-#verify_clean Exercise.Spec.Grover.grover_maxWidth_6_1
-#verify_clean Exercise.Spec.Grover.grover_maxWidth_4_1_degenerate
+#verify_clean FormalRV.QParamSpec.Grover.groverRdepthFixed_of_ripple
+#verify_clean FormalRV.QParamSpec.Grover.grover_widths_4_1
+#verify_clean FormalRV.QParamSpec.Grover.grover_maxWidth_4_1
+#verify_clean FormalRV.QParamSpec.Grover.grover_depth_5_2
+#verify_clean FormalRV.QParamSpec.Grover.grover_maxWidth_5_2
+#verify_clean FormalRV.QParamSpec.Grover.grover_maxWidth_6_1
+#verify_clean FormalRV.QParamSpec.Grover.grover_maxWidth_4_1_degenerate
 
 /-
   ════════════════════════════════════════════════════════════════════════════════════════════════
@@ -4462,7 +4462,7 @@ theorem grover_maxWidth_4_1_degenerate :
   §19's `opSupports_countP_eq_costN_toff` does NOT shortcut this: it transports the COUNT between
   the two walks and says nothing about WHICH WIRES each operation touches.
 
-  The witnesses the ledger has to certify (`Exercise/Oracles.lean:53-57`, `:65-70`) — PROSE, not
+  The witnesses the ledger has to certify (`FormalRV/QParamSpec/Oracles.lean:53-57`, `:65-70`) — PROSE, not
   proof: `andChain n anc` emits `CCX 0 1 anc` then `CCX (j+1) (anc+j-1) (anc+j)`, so cell `j` and
   cell `j+1` share `anc+j`; `mcz`'s `ctrl Z` is tagged Clifford and imposes nothing; the `inv`
   chain's first cell IS the forward chain's last cell; and both `mcz`s of an iteration — and
@@ -4479,7 +4479,7 @@ basis, so it preserves `ZeroAt` at every wire with NO commutation hypothesis.  T
 problem.
 
 ⚠ **THE REAL OBSTACLE IS THE AND CHAIN.**  Its `CCX`s have their TARGETS inside the band
-(`Circ.CCX 0 1 anc`, then `Circ.CCX (j+1) (anc+j−1) (anc+j)` — `Exercise/Oracles.lean:53-57`), so no
+(`Circ.CCX 0 1 anc`, then `Circ.CCX (j+1) (anc+j−1) (anc+j)` — `FormalRV/QParamSpec/Oracles.lean:53-57`), so no
 per-gate rule can hold there: the chain deliberately DIRTIES the ancillas.  Cleanliness comes only
 from the `Circ.inv` uncompute putting them back.  `proj_comm_uncompute` reduces the whole
 `andChain ⨾ kick ⨾ inv(andChain)` block to exactly one residual commutation, and that is where
@@ -4496,8 +4496,8 @@ band `j < n − 2` is `j < 0`, so `groverA` says NOTHING there.  That is not a c
 -- RE-RUN AND REFUTE PASS over close_A.lean  (grover-A lane).
 --
 -- WHAT I PERSONALLY RE-RAN.  Every declaration below was elaborated by `lean_multi_attempt`
--- against `Exercise/Spec/Grover.lean` at line 4000 (the blank line before the file's final
--- `end Exercise.Spec.Grover` at 4001), inside `namespace Exercise.Spec.Grover`, after
+-- against `FormalRV/QParamSpec/Grover.lean` at line 4000 (the blank line before the file's final
+-- `end FormalRV.QParamSpec.Grover` at 4001), inside `namespace FormalRV.QParamSpec.Grover`, after
 -- `open Matrix` (line 1429).  Runs performed:
 --   * chunk A  (5 thms, §21.1)                     -> diagnostics: []
 --   * chunk B  (8 thms, §21.1+§21.2)               -> diagnostics: []
@@ -4548,11 +4548,11 @@ hypothesis at all.  The new lemma's `hqt : q ≠ ct` is therefore not necessary 
 its `pad_ctrl` proof route.  The two are incomparable in hypotheses (existing: three `< dim`
 bounds + `j ≠ t'`; new: none of those, but `q ≠ ct`), so this is not a strict duplicate, but
 whoever lands §21 should know the diagonality rail exists.  NOT a name clash: I checked, that
-module is NOT in `Exercise/Spec/Grover.lean`'s import closure.
+module is NOT in `FormalRV/QParamSpec/Grover.lean`'s import closure.
 ⚠ Consequence: §16's blocker is refuted TWICE OVER, by two independent proofs.
 
 **§16'S BLOCKER SENTENCE IS GENUINELY FALSE -- CONFIRMED AGAINST THE SOURCE.**
-`Exercise/Oracles.lean` `mcz` body is
+`FormalRV/QParamSpec/Oracles.lean` `mcz` body is
     `Circ.ite (nonzero (n-2)) (andChain ⨾ Circ.ctrl (anc+n-3) (Circ.Z (n-1)) ⨾ inv andChain) (CZ 0 1)`
 so the kick's CONTROL is `anc+n-3` (= band wire `j = n-3`, since the band is `j < n-2`) and its
 TARGET is `n-1`.  §16's factual premise (control is inside the band) is CORRECT; its conclusion
@@ -4589,8 +4589,8 @@ from these abstract lemmas to `mcz` itself still needs `lower_ctrl_Rz_eq` instan
 `groverLower`, so its NAME is ahead of its STATEMENT.
 -/
 
--- PLACEMENT: append inside `namespace Exercise.Spec.Grover`, immediately before the file's final
--- `end Exercise.Spec.Grover`.  NO new imports.  Requires `open Matrix` (in force from §1429).
+-- PLACEMENT: append inside `namespace FormalRV.QParamSpec.Grover`, immediately before the file's final
+-- `end FormalRV.QParamSpec.Grover`.  NO new imports.  Requires `open Matrix` (in force from §1429).
 
 section GroverAncillaDiagonalLane
 open FormalRV.Framework.BaseUCom
@@ -4793,21 +4793,21 @@ example : (3:Nat) ≤ 3 ∧ (0:Nat) < 3 - 2 ∧ (2:Nat) = 0 + (3-1) ∧ (3+0 : N
 example (n anc j ct : Nat) (hanc : n ≤ anc) (hj : j < n - 2) (hct : ct = 0 + (n - 1)) :
     anc + j ≠ ct := by omega
 
-#verify_clean Exercise.Spec.Grover.comm_mul
-#verify_clean Exercise.Spec.Grover.rotation_comm_bool_to_matrix
-#verify_clean Exercise.Spec.Grover.proj_comm_pad_u_rotation
-#verify_clean Exercise.Spec.Grover.proj_comm_pad_ctrl_control
-#verify_clean Exercise.Spec.Grover.proj_comm_pad_ctrl_off_target
-#verify_clean Exercise.Spec.Grover.proj_comm_controlled_Rz
-#verify_clean Exercise.Spec.Grover.zeroAt_embedU_controlled_Rz
-#verify_clean Exercise.Spec.Grover.zeroAt_mcz_kick
-#verify_clean Exercise.Spec.Grover.proj_comm_uncompute
-#verify_clean Exercise.Spec.Grover.proj_comm_uncompute_converse
-#verify_clean Exercise.Spec.Grover.zeroAt_uncompute
-#verify_clean Exercise.Spec.Grover.recProj_zero_succ
-#verify_clean Exercise.Spec.Grover.proj_mul_recProj_zero
-#verify_clean Exercise.Spec.Grover.recProj_zero_of_zeroAt_band
-#verify_clean Exercise.Spec.Grover.zeroAt_band_of_recProj_zero
-#verify_clean Exercise.Spec.Grover.groverA_band_is_empty_at_n_two
+#verify_clean FormalRV.QParamSpec.Grover.comm_mul
+#verify_clean FormalRV.QParamSpec.Grover.rotation_comm_bool_to_matrix
+#verify_clean FormalRV.QParamSpec.Grover.proj_comm_pad_u_rotation
+#verify_clean FormalRV.QParamSpec.Grover.proj_comm_pad_ctrl_control
+#verify_clean FormalRV.QParamSpec.Grover.proj_comm_pad_ctrl_off_target
+#verify_clean FormalRV.QParamSpec.Grover.proj_comm_controlled_Rz
+#verify_clean FormalRV.QParamSpec.Grover.zeroAt_embedU_controlled_Rz
+#verify_clean FormalRV.QParamSpec.Grover.zeroAt_mcz_kick
+#verify_clean FormalRV.QParamSpec.Grover.proj_comm_uncompute
+#verify_clean FormalRV.QParamSpec.Grover.proj_comm_uncompute_converse
+#verify_clean FormalRV.QParamSpec.Grover.zeroAt_uncompute
+#verify_clean FormalRV.QParamSpec.Grover.recProj_zero_succ
+#verify_clean FormalRV.QParamSpec.Grover.proj_mul_recProj_zero
+#verify_clean FormalRV.QParamSpec.Grover.recProj_zero_of_zeroAt_band
+#verify_clean FormalRV.QParamSpec.Grover.zeroAt_band_of_recProj_zero
+#verify_clean FormalRV.QParamSpec.Grover.groverA_band_is_empty_at_n_two
 
-end Exercise.Spec.Grover
+end FormalRV.QParamSpec.Grover

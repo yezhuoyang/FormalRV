@@ -54,7 +54,7 @@ inductive GExpr where
 
       A gadget that owns both inputs `[0,n)` and ancillas `[n, 2n-2)` is placed by
       `i ↦ if i < n then i else anc + (i - n)`, and before this constructor that map was **not
-      expressible**: `Exercise/Core/PlacementLimit.lean` §1 compiles the refutation of the
+      expressible**: `FormalRV/QParamSpec/Core/PlacementLimit.lean` §1 compiles the refutation of the
       arithmetic encoding `[i ≥ n] = (i-(n-1)) - (i-n)` — the indicator folds at literal `0` and at
       no symbolic index, because folding it is a CASE ANALYSIS on a symbolic comparison and `GExpr`
       had no way to write one.  So the missing feature was never a `MapExpr` constructor; it was
@@ -104,7 +104,7 @@ printed `a+b-c` — two different trees, one string.  That is not cosmetic: `Nat
 TRUNCATES, so at `b = 0` the readings are `a` and `a-1`.  A wire index silently off by one, and
 invisible in the printed circuit.
 
-Found 2026-08-14 by the `Exercise/` round-trip harness, which could not read the shipped library
+Found 2026-08-14 by the `FormalRV/QParamSpec/` round-trip harness, which could not read the shipped library
 back.  The sibling index language already did this correctly — see
 `FormalRV/QEC/Parametric/RenderCheck.lean:185-186`, pinning `A - (t + 1)` against `A - t + 1`. -/
 def GExpr.prettyP (paren : Bool) : GExpr → String
@@ -112,7 +112,7 @@ def GExpr.prettyP (paren : Bool) : GExpr → String
   | .lit n   => toString n
   -- ⚠ NO `+ 0` / `0 +` SIMPLIFICATION.  It was display-only and it made `x+0` and `x` print
   -- identically — harmless arithmetically (0 is a unit) but it broke faithful round-tripping:
-  -- `Exercise/`'s harness could not read `encodeAdapter` back, because its index really is
+  -- `FormalRV/QParamSpec/`'s harness could not read `encodeAdapter` back, because its index really is
   -- `… + 0`.  A printer that hides structure misleads its reader; the extra `+0` is the price.
   | .add a b => (if paren then "(" else "") ++ a.prettyP false ++ "+" ++ b.prettyP b.isAddSub ++ (if paren then ")" else "")
   | .sub a b => (if paren then "(" else "") ++ a.prettyP false ++ "-" ++ b.prettyP b.isAddSub ++ (if paren then ")" else "")
@@ -362,7 +362,7 @@ def comp (o : MapExpr) : MapExpr → Option MapExpr
 `comp` returns `Option` because a `table` OUTER map has no entry at a symbolic index.  A `gen`
 outer map — and `shift o` is one — never fails, so a normaliser that post-composes a shift needs no
 fallback and therefore cannot silently drop a placement.  That is proved here rather than assumed:
-`Circ.place`'s `embed` arm and `Exercise/Core/Programs2.wireShiftC` both rely on it. -/
+`Circ.place`'s `embed` arm and `FormalRV/QParamSpec/Core/Programs2.wireShiftC` both rely on it. -/
 
 private theorem compTable_gen_isSome (e : GExpr) : ∀ (es : List GExpr),
     (compTable (MapExpr.gen e) es).isSome = true := by
@@ -518,7 +518,7 @@ def Circ.mzRecord (q rec : GExpr) : Circ :=
 
     ⚠ THE RECORD MUST START AT |0>, and must not be written twice: a write is
     `rec := rec XOR outcome` (`GateLangLower.lean`, `.measure` arm), so one write assigns and two
-    cancel.  `Exercise/Parser.lean`'s `checkFile` refuses a double write. -/
+    cancel.  `FormalRV/QParamSpec/Parser.lean`'s `checkFile` refuses a double write. -/
 def Circ.mzInto (q rec : GExpr) : Circ :=
   .seq (.measure q rec) (.cif rec (.X q))
 
@@ -633,7 +633,7 @@ def Circ.render (ind : String) : Circ → List String
   | .seq a b     => Circ.render ind a ++ Circ.render ind b
   -- ⚠ `forH`, not `for`: `forRangeH` and `forRange` are DIFFERENT terms (head- vs tail-nested
   -- `seq`) and printed identically before 2026-08-14, so a printed circuit could not be read back.
-  -- They are semantically equal (same unitary, same cost — proved in `Exercise/`), but a PRINTER
+  -- They are semantically equal (same unitary, same cost — proved in `FormalRV/QParamSpec/`), but a PRINTER
   -- must still distinguish them or the text is not a faithful record of the term.
   | .forRangeH v lo hi b =>
       (ind ++ "forH " ++ v ++ " in " ++ lo.pretty ++ " ..< " ++ hi.pretty ++ " do")
@@ -778,7 +778,7 @@ CONSTRUCTION — the direction travels WITH the call and is resolved where the b
 there is no window in which a reversal can be applied to something that has not been inlined yet.
 
 ★ THE MARKER IS UNFORGEABLE.  `!` is not admitted in a surface identifier
-(`Exercise/Parser.lean`'s atom rule takes alphanumerics and `_` only), so `!rev!g` cannot be
+(`FormalRV/QParamSpec/Parser.lean`'s atom rule takes alphanumerics and `_` only), so `!rev!g` cannot be
 written in a `.prog` file and can only arise from `Circ.reverse`. -/
 
 /-- The prefix marking a gadget name as "run this gadget backwards", as a `List Char`.
@@ -988,7 +988,7 @@ def Circ.renderG (genv : GadgetEnv) (ind : String) : Circ → List String
   | .seq a b       => Circ.renderG genv ind a ++ Circ.renderG genv ind b
   -- ⚠ `forH`, not `for`: `forRangeH` and `forRange` are DIFFERENT terms (head- vs tail-nested
   -- `seq`) and printed identically before 2026-08-14, so a printed circuit could not be read back.
-  -- They are semantically equal (same unitary, same cost — proved in `Exercise/`), but a PRINTER
+  -- They are semantically equal (same unitary, same cost — proved in `FormalRV/QParamSpec/`), but a PRINTER
   -- must still distinguish them or the text is not a faithful record of the term.
   | .forRangeH v lo hi b =>
       (ind ++ "forH " ++ v ++ " in " ++ lo.pretty ++ " ..< " ++ hi.pretty ++ " do")
@@ -1085,7 +1085,7 @@ def Circ.reverseOk : Circ → Bool
                            and the reversal survives to the inlining site.
 
     ⇒ `reverseDOk` is the right guard for an `uncompute` at the SURFACE (the checker can close over
-    the callee transitively — `Exercise/Parser.lean`'s `reverseClosureOk`).  `reverseOk` is the
+    the callee transitively — `FormalRV/QParamSpec/Parser.lean`'s `reverseClosureOk`).  `reverseOk` is the
     right guard for a walk that must decide LOCALLY, and it is the CONSERVATIVE one: it refuses
     some terms it could now accept and nothing more.  Widening it would loosen a guard eleven
     consumer files rely on to exclude calls — the repo's permissive-constant vacuity shape.
@@ -1598,7 +1598,7 @@ and calls `Com.control?` (`Core/ControlCompile.lean` §4), which controls **each
 with `BaseUCom.control` (`Core/UnitaryOps.lean:991`).  `{R, CNOT}` **is** closed under one
 control, so there is no depth limit at all — the compiler ACCEPTS `ctrl c (CCX x y z)` while the
 cost walk REFUSED it.  `toGate?` survives only on the PPM / contract-IR rail, which is why
-`Exercise/Spec/ShorR.lean` §2.1 can exhibit, on one term and ∀ wires ∀ dim,
+`FormalRV/QParamSpec/ShorR.lean` §2.1 can exhibit, on one term and ∀ wires ∀ dim,
 `toGate? = none` (DEAD rail) beside `toBaseCom = isSome` (LIVE rail).
 
 **WHAT `BaseUCom.control` EMITS, per leaf** (this is the whole cost model):
@@ -1622,7 +1622,7 @@ another — the two-rail failure re-created inside the cost model.
 `Com.control?` additionally refuses when the control wire lies in a leaf's `support`, and
 `Circ.costSymN` takes no `VarEnv`/`ArrEnv` so it cannot evaluate a wire to test that.  The
 freshness side condition is a `W`-level obligation and stays there.  What IS closed is
-`Exercise.Spec.Norm.cost_is_total_on_lowerable`: **if the program lowers, the cost is defined.** -/
+`FormalRV.QParamSpec.Norm.cost_is_total_on_lowerable`: **if the program lowers, the cost is defined.** -/
 
 /-- **The blocks the control compiler emits**, as a pair `(r, x)`: `r` `controlled_R` blocks and
     `x` `CCX` trees.  `ctrlBlocks k p` applies `k` further controls to a term whose current block
@@ -1683,7 +1683,7 @@ def xCtrlCost : Nat → Option Cost
     `n = 0` is the frozen `{ cliff := 1 }`.
 
     This arm used to be `none` for every `n ≥ 1`, and `ctrl 0 (H 1)` was the shipped witness of
-    `Exercise.Spec.Norm.cost_is_not_total_on_lowerable` — a term `toBaseCom` accepts and the cost
+    `FormalRV.QParamSpec.Norm.cost_is_not_total_on_lowerable` — a term `toBaseCom` accepts and the cost
     walk refused. -/
 def hCtrlCost : Nat → Option Cost
   | 0     => some { cliff := 1 }                       -- H
@@ -1732,9 +1732,9 @@ def rzCtrlCost (k : Nat) : Cost := blocksCost (ctrlBlocks k (3, 2))
 
 ⚠⚠ **BOTH OF THESE WERE DEFINED DOWNSTREAM, IN DUPLICATE, AND `Circ.costN?` COULD NOT SEE EITHER.**
 `loopBinders` existed character-for-character twice (`FormalRV/Descent/CallInv.lean` and
-`FormalRV/Lang/EmbedIsAMap.lean`); `revCostOk` existed once, in `FormalRV/Lang/ExF_CallInvPrim.lean`,
+`FormalRV/QParam/EmbedIsAMap.lean`); `revCostOk` existed once, in `FormalRV/QParam/ExF_CallInvPrim.lean`,
 under a note saying the canonical copy "now lives in `GateLang.lean` §8b" — which it did not, so
-`FormalRV/Lang/ExC_MeasCif.lean` consumed a `Circ.revCostOk` that was never declared and was RED.
+`FormalRV/QParam/ExC_MeasCif.lean` consumed a `Circ.revCostOk` that was never declared and was RED.
 Landed here, once, 2026-08-17. -/
 
 /-- Every loop binder a term introduces. -/
@@ -2010,7 +2010,7 @@ def Circ.costN? (n : Nat) (env : VarEnv) (aenv : ArrEnv) : Circ → Option Cost
   | .call _ _ _    => none
   -- ★★ REVERSAL PRESERVES THE TALLY, so an `.inv` over a reversal-safe body costs its body.  This
   -- arm used to be `none` outright, which made `Circ.costSym` REFUSE every uncompute — the reason
-  -- `Exercise/Spec/Grover.lean`'s `grover_R_count_symbolic` is open, since `mcz` uncomputes its
+  -- `FormalRV/QParamSpec/Grover.lean`'s `grover_R_count_symbolic` is open, since `mcz` uncomputes its
   -- AND-chain with `.inv`.  The guard is not decoration: `revCostOk` is FALSE on a nested `.inv`
   -- and on a loop whose bounds read a rebound name, and on those `Circ.reverse` really does change
   -- the tally.
@@ -2133,7 +2133,7 @@ theorem rzCtrlCost_zero : rzCtrlCost 0 = { t := 14, toff := 2, cliff := 6, rot :
 theorem rzCtrlCost_one : rzCtrlCost 1 = { t := 126, toff := 18, cliff := 60, rot := 120 } := rfl
 
 /-- ★★ **THE THREE WIDENED ARMS ARE NOW TOTAL.**  Together with the `.CCX`/`.CX` offsets this is
-    what makes `Exercise.Spec.Norm.cost_is_total_on_lowerable` reachable: no leaf the compiler
+    what makes `FormalRV.QParamSpec.Norm.cost_is_total_on_lowerable` reachable: no leaf the compiler
     accepts is refused by depth any more.  The `none`s that remain — `.prim`, `.call`,
     `.measure`/`.cif` under a control — are refusals the LOWERING shares. -/
 theorem xCtrlCost_isSome (n : Nat) : (xCtrlCost n).isSome := by
@@ -2199,7 +2199,7 @@ def Circ.instantiate (genv : GadgetEnv) (aenv : ArrEnv) : Nat → VarEnv → Cir
               -- flip it a third time — so the result would depend on the PARITY OF REMAINING FUEL
               -- (measured: true,false,true,false,… at fuel 0,1,2,3).  Handing back the FORWARD
               -- call means the inner recursion adds no reversal of its own and the single outer
-              -- flip applies exactly once.  This is surface-reachable: `Exercise/Parser.lean`
+              -- flip applies exactly once.  This is surface-reachable: `FormalRV/QParamSpec/Parser.lean`
               -- makes a placement MANDATORY on every `uncompute`.
               (if m.isId then body else (Circ.place m body).getD (.call (if isRev n then dropRev n else n) args m))
             -- ★★★ INSTANTIATE FULLY, *THEN* `Circ.reverse` — byte-for-byte what the deleted `.inv`

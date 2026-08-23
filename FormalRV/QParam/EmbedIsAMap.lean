@@ -1,5 +1,5 @@
 /-
-  FormalRV.Lang.EmbedIsAMap — ★ MIGRATION THEOREM 1 OF 4: `Circ.embed` IS A WIRE MAP.
+  FormalRV.QParam.EmbedIsAMap — ★ MIGRATION THEOREM 1 OF 4: `Circ.embed` IS A WIRE MAP.
 
   The `Circ.call` node now carries a mandatory `place : MapExpr`, and `Circ.place` applies an
   arbitrary map to a circuit.  `Circ.embed o b` is then redundant: it is the SHIFT map applied to
@@ -62,7 +62,7 @@
 
   ## ⚠ HOW THIS AVOIDS LAUNDERING THE `wireShiftC` BUG
 
-  `Exercise/Core/Programs2.wireShiftC`'s `.call` arm used to read `| .call n as => .call n as` —
+  `FormalRV/QParamSpec/Core/Programs2.wireShiftC`'s `.call` arm used to read `| .call n as => .call n as` —
   it DROPPED the offset, and `wireShiftC_drops_the_offset_on_a_call` was the `rfl` theorem pinning
   the loss.  A migration theorem stated over a normaliser with that arm would be an equivalence
   between two circuits that had BOTH forgotten where the callee goes.
@@ -78,7 +78,7 @@
 import FormalRV.Shor.Program.GateLangLower
 import FormalRV.Verifier.ProofGate
 
-namespace FormalRV.Lang.EmbedMap
+namespace FormalRV.QParam.EmbedMap
 
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
@@ -618,7 +618,7 @@ theorem translation_fixes_a_record_only_if_zero {aenv : ArrEnv} {m : MapExpr} {d
 ⚠⚠ `place_toBaseCom` below is stated for `MapTranslatesBy` — a map that is a TRANSLATION by
 `d : VarEnv → Nat` — and `translates_gen` PROVES a `table` map can never satisfy it (it refuses a
 non-closed wire at `q := var "z"`).  So the placement transport covers `shift` and nothing else,
-which is exactly the gap `Exercise/Spec/Placement.lean` records: for a `pair`/`table`/permutation
+which is exactly the gap `FormalRV/QParamSpec/Placement.lean` records: for a `pair`/`table`/permutation
 map there is no `toBaseCom` theorem, and those are the maps the placement field was introduced for.
 
 The obstruction was never the induction; it was that the CONCLUSION had no shape.  For a
@@ -1255,53 +1255,53 @@ the tree is `Com.embedU`, a constructor of the target IR that this refactor does
   4. **22 files mention both `Circ.embed` and `toBaseCom`** — the class §4 is actually about.
      **20 files mention `Circ.embed` and NEITHER a value rail nor `toBaseCom`**: pure syntax and
      resource, covered by §3 with no side condition at all.
-  5. `Circ.pushEmbed` and `Exercise/Core/Programs2.wireShiftC` are hand-rolled special cases of
+  5. `Circ.pushEmbed` and `FormalRV/QParamSpec/Core/Programs2.wireShiftC` are hand-rolled special cases of
      `Circ.place`.  They should be DELETED and repointed, not migrated — migration theorem 2. -/
 
 
 /-! ## §7. THE GATE — every theorem above, axiom-checked -/
 
-#verify_clean FormalRV.Lang.EmbedMap.subst_notFree
-#verify_clean FormalRV.Lang.EmbedMap.eval_cons_notFree
-#verify_clean FormalRV.Lang.EmbedMap.subst_subst_single
-#verify_clean FormalRV.Lang.EmbedMap.shift_translates
-#verify_clean FormalRV.Lang.EmbedMap.translates_gen
-#verify_clean FormalRV.Lang.EmbedMap.comp_shift_translates
-#verify_clean FormalRV.Lang.EmbedMap.foldl_congr_fn
-#verify_clean FormalRV.Lang.EmbedMap.foldr_congr_fn
-#verify_clean FormalRV.Lang.EmbedMap.place_costN
-#verify_clean FormalRV.Lang.EmbedMap.embed_place_cost
-#verify_clean FormalRV.Lang.EmbedMap.headIsRz_eq
-#verify_clean FormalRV.Lang.EmbedMap.headIsRz_ne
-#verify_clean FormalRV.Lang.EmbedMap.place_not_Rz
-#verify_clean FormalRV.Lang.EmbedMap.toBaseCom_ctrl_general
-#verify_clean FormalRV.Lang.EmbedMap.translate_eval
-#verify_clean FormalRV.Lang.EmbedMap.translation_fixes_a_record_only_if_zero
-#verify_clean FormalRV.Lang.EmbedMap.place_toBaseCom
-#verify_clean FormalRV.Lang.EmbedMap.embed_is_a_wire_map
-#verify_clean FormalRV.Lang.EmbedMap.place_rdBody
-#verify_clean FormalRV.Lang.EmbedMap.place_rdBody_moves_the_slot
-#verify_clean FormalRV.Lang.EmbedMap.embRd_lowers
-#verify_clean FormalRV.Lang.EmbedMap.plcRd_lowers
-#verify_clean FormalRV.Lang.EmbedMap.embRd_lowering
-#verify_clean FormalRV.Lang.EmbedMap.plcRd_lowering
-#verify_clean FormalRV.Lang.EmbedMap.canonical_rail_refutes_the_migration
-#verify_clean FormalRV.Lang.EmbedMap.place_freeBody
-#verify_clean FormalRV.Lang.EmbedMap.place_freeBody_moves_the_wires
-#verify_clean FormalRV.Lang.EmbedMap.freeBody_lowers
-#verify_clean FormalRV.Lang.EmbedMap.plcFreeBody_lowers
-#verify_clean FormalRV.Lang.EmbedMap.canonical_rail_accepts_record_free
-#verify_clean FormalRV.Lang.EmbedMap.recordFree_rejects_rdBody
-#verify_clean FormalRV.Lang.EmbedMap.migration_theorem_applies
-#verify_clean FormalRV.Lang.EmbedMap.place_loopBody
-#verify_clean FormalRV.Lang.EmbedMap.loopBody_lowers
-#verify_clean FormalRV.Lang.EmbedMap.loop_migration_holds
-#verify_clean FormalRV.Lang.EmbedMap.runAt_rail_refutes_the_migration
-#verify_clean FormalRV.Lang.EmbedMap.denote_rail_refutes_the_migration
-#verify_clean FormalRV.Lang.EmbedMap.runAt_rail_agrees_without_a_classical_read
-#verify_clean FormalRV.Lang.EmbedMap.ctrlArm_rejects_embed_over_Rz
-#verify_clean FormalRV.Lang.EmbedMap.ctrlArm_admits_frozen_stage_two
-#verify_clean FormalRV.Lang.EmbedMap.embedsCaptureFree_frozen_stage_two
-#verify_clean FormalRV.Lang.EmbedMap.embedsCaptureFree_rejects_loop_capture
+#verify_clean FormalRV.QParam.EmbedMap.subst_notFree
+#verify_clean FormalRV.QParam.EmbedMap.eval_cons_notFree
+#verify_clean FormalRV.QParam.EmbedMap.subst_subst_single
+#verify_clean FormalRV.QParam.EmbedMap.shift_translates
+#verify_clean FormalRV.QParam.EmbedMap.translates_gen
+#verify_clean FormalRV.QParam.EmbedMap.comp_shift_translates
+#verify_clean FormalRV.QParam.EmbedMap.foldl_congr_fn
+#verify_clean FormalRV.QParam.EmbedMap.foldr_congr_fn
+#verify_clean FormalRV.QParam.EmbedMap.place_costN
+#verify_clean FormalRV.QParam.EmbedMap.embed_place_cost
+#verify_clean FormalRV.QParam.EmbedMap.headIsRz_eq
+#verify_clean FormalRV.QParam.EmbedMap.headIsRz_ne
+#verify_clean FormalRV.QParam.EmbedMap.place_not_Rz
+#verify_clean FormalRV.QParam.EmbedMap.toBaseCom_ctrl_general
+#verify_clean FormalRV.QParam.EmbedMap.translate_eval
+#verify_clean FormalRV.QParam.EmbedMap.translation_fixes_a_record_only_if_zero
+#verify_clean FormalRV.QParam.EmbedMap.place_toBaseCom
+#verify_clean FormalRV.QParam.EmbedMap.embed_is_a_wire_map
+#verify_clean FormalRV.QParam.EmbedMap.place_rdBody
+#verify_clean FormalRV.QParam.EmbedMap.place_rdBody_moves_the_slot
+#verify_clean FormalRV.QParam.EmbedMap.embRd_lowers
+#verify_clean FormalRV.QParam.EmbedMap.plcRd_lowers
+#verify_clean FormalRV.QParam.EmbedMap.embRd_lowering
+#verify_clean FormalRV.QParam.EmbedMap.plcRd_lowering
+#verify_clean FormalRV.QParam.EmbedMap.canonical_rail_refutes_the_migration
+#verify_clean FormalRV.QParam.EmbedMap.place_freeBody
+#verify_clean FormalRV.QParam.EmbedMap.place_freeBody_moves_the_wires
+#verify_clean FormalRV.QParam.EmbedMap.freeBody_lowers
+#verify_clean FormalRV.QParam.EmbedMap.plcFreeBody_lowers
+#verify_clean FormalRV.QParam.EmbedMap.canonical_rail_accepts_record_free
+#verify_clean FormalRV.QParam.EmbedMap.recordFree_rejects_rdBody
+#verify_clean FormalRV.QParam.EmbedMap.migration_theorem_applies
+#verify_clean FormalRV.QParam.EmbedMap.place_loopBody
+#verify_clean FormalRV.QParam.EmbedMap.loopBody_lowers
+#verify_clean FormalRV.QParam.EmbedMap.loop_migration_holds
+#verify_clean FormalRV.QParam.EmbedMap.runAt_rail_refutes_the_migration
+#verify_clean FormalRV.QParam.EmbedMap.denote_rail_refutes_the_migration
+#verify_clean FormalRV.QParam.EmbedMap.runAt_rail_agrees_without_a_classical_read
+#verify_clean FormalRV.QParam.EmbedMap.ctrlArm_rejects_embed_over_Rz
+#verify_clean FormalRV.QParam.EmbedMap.ctrlArm_admits_frozen_stage_two
+#verify_clean FormalRV.QParam.EmbedMap.embedsCaptureFree_frozen_stage_two
+#verify_clean FormalRV.QParam.EmbedMap.embedsCaptureFree_rejects_loop_capture
 
-end FormalRV.Lang.EmbedMap
+end FormalRV.QParam.EmbedMap

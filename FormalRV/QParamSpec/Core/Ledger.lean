@@ -1,5 +1,5 @@
 /-
-  Exercise.Core.Ledger — ★★★ THE ONE STRUCTURAL TRAVERSAL OF AN ELABORATED `Circ`.
+  FormalRV.QParamSpec.Core.Ledger — ★★★ THE ONE STRUCTURAL TRAVERSAL OF AN ELABORATED `Circ`.
 
   ⚠ WHY THIS FILE EXISTS.  The suite grew EIGHT structurally identical walks over the elaborated
   circuit, one per lane and per column:
@@ -34,16 +34,16 @@
   EXCLUDE `StL` (whose `mul` is `flip (· ∘ ·)` on a non-`Monoid` function type, associative but
   not registered) and would buy nothing — the fold is left-nested and never re-associates.
 -/
-import FormalRV.Lang.Elab
+import FormalRV.QParam.Elab
 import FormalRV.Verifier.ProofGate
 
 open FormalRV.Shor.Program.GateLang
-open FormalRV.Lang (elabAt unrollAsc unrollAsc_succ elab_ite_true elab_ite_false)
+open FormalRV.QParam (elabAt unrollAsc unrollAsc_succ elab_ite_true elab_ite_false)
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-namespace Exercise.Core
+namespace FormalRV.QParamSpec.Core
 
 universe u
 
@@ -71,7 +71,7 @@ variable {M : Type u}
 
 /-! ## §2. THE TWO LOOP RULES, DERIVED ONCE
 
-`elabAt` turns `Circ.forRange` into `FormalRV.Lang.unrollAsc`, whose peel is at the TAIL
+`elabAt` turns `Circ.forRange` into `FormalRV.QParam.unrollAsc`, whose peel is at the TAIL
 (`unrollAsc_succ`).  So a loop's ledger value is the left-nested fold `G`, given by its own
 recursion `G 0 = one`, `G (m+1) = mul (G m) (F m)` — supplied by the caller as a CLOSED FORM plus
 the two equations it satisfies, which is what lets every instance state its answer in the shape
@@ -81,13 +81,13 @@ its lane already uses (`m * c`, `wCas n`, `(l1Update n s)^[m]`, …) rather than
 /-- **THE LOOP RULE.**  Abstract trip count `m`: nothing is unrolled at a number. -/
 theorem Ledger.unrollAsc (L : Ledger M) {g : Nat → Circ} (F G : Nat → M)
     (h0 : G 0 = L.one) (hs : ∀ m, G (m + 1) = L.mul (G m) (F m)) :
-    ∀ m, (∀ k, k < m → L.P (g k) (F k)) → L.P (FormalRV.Lang.unrollAsc g m) (G m) := by
+    ∀ m, (∀ k, k < m → L.P (g k) (F k)) → L.P (FormalRV.QParam.unrollAsc g m) (G m) := by
   intro m
   induction m with
   | zero => intro _; rw [h0]; exact L.skip
   | succ k ih =>
       intro hg
-      rw [FormalRV.Lang.unrollAsc_succ, hs k]
+      rw [FormalRV.QParam.unrollAsc_succ, hs k]
       exact L.seq (ih (fun j hj => hg j (Nat.lt_succ_of_lt hj))) (hg k (Nat.lt_succ_self k))
 
 /-- **THE HEAD/REST LOOP RULE.**  For the one loop shape in the suite whose FIRST cell differs
@@ -96,18 +96,18 @@ theorem Ledger.unrollAsc (L : Ledger M) {g : Nat → Circ} (F G : Nat → M)
 theorem Ledger.unrollAsc_head_rest (L : Ledger M) {g : Nat → Circ} (x₀ : M) (F G : Nat → M)
     (hG0 : G 0 = x₀) (hGs : ∀ m, G (m + 1) = L.mul (G m) (F m)) :
     ∀ m, L.P (g 0) x₀ → (∀ k, k < m → L.P (g (k + 1)) (F k)) →
-      L.P (FormalRV.Lang.unrollAsc g (m + 1)) (G m) := by
+      L.P (FormalRV.QParam.unrollAsc g (m + 1)) (G m) := by
   intro m
   induction m with
   | zero =>
       intro h0 _
-      rw [FormalRV.Lang.unrollAsc_succ, hG0]
+      rw [FormalRV.QParam.unrollAsc_succ, hG0]
       have h := L.seq L.skip h0
       rw [L.one_mul] at h
       exact h
   | succ k ih =>
       intro h0 hg
-      rw [FormalRV.Lang.unrollAsc_succ, hGs k]
+      rw [FormalRV.QParam.unrollAsc_succ, hGs k]
       exact L.seq (ih h0 (fun j hj => hg j (Nat.lt_succ_of_lt hj)))
         (hg k (Nat.lt_succ_self k))
 
@@ -124,14 +124,14 @@ theorem Ledger.elab_ite_pos {Q : Circ → Prop} (genv : GadgetEnv) (aenv : ArrEn
     (eenv : VarEnv) {p : GPred} (a b : Circ) (hp : p.eval eenv aenv = true)
     (ha : Q (elabAt genv aenv f eenv a)) :
     Q (elabAt genv aenv (f + 1) eenv (Circ.ite p a b)) := by
-  rw [FormalRV.Lang.elab_ite_true genv aenv f eenv hp]; exact ha
+  rw [FormalRV.QParam.elab_ite_true genv aenv f eenv hp]; exact ha
 
 /-- …and a FALSE predicate as its `else` arm. -/
 theorem Ledger.elab_ite_neg {Q : Circ → Prop} (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat)
     (eenv : VarEnv) {p : GPred} (a b : Circ) (hp : p.eval eenv aenv = false)
     (hb : Q (elabAt genv aenv f eenv b)) :
     Q (elabAt genv aenv (f + 1) eenv (Circ.ite p a b)) := by
-  rw [FormalRV.Lang.elab_ite_false genv aenv f eenv hp]; exact hb
+  rw [FormalRV.QParam.elab_ite_false genv aenv f eenv hp]; exact hb
 
 /-- When BOTH arms read the same, the branch reads that way without deciding the predicate. -/
 theorem Ledger.elab_ite_any {Q : Circ → Prop} (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat)
@@ -195,10 +195,10 @@ def Ledger.ofEndo {α : Type u} (P : Circ → (α → α) → Prop) (hskip : P C
 
 /-! ## §5. THE GATE -/
 
-#verify_clean Exercise.Core.Ledger.unrollAsc
-#verify_clean Exercise.Core.Ledger.unrollAsc_head_rest
-#verify_clean Exercise.Core.Ledger.elab_ite_pos
-#verify_clean Exercise.Core.Ledger.elab_ite_neg
-#verify_clean Exercise.Core.Ledger.elab_ite_any
+#verify_clean FormalRV.QParamSpec.Core.Ledger.unrollAsc
+#verify_clean FormalRV.QParamSpec.Core.Ledger.unrollAsc_head_rest
+#verify_clean FormalRV.QParamSpec.Core.Ledger.elab_ite_pos
+#verify_clean FormalRV.QParamSpec.Core.Ledger.elab_ite_neg
+#verify_clean FormalRV.QParamSpec.Core.Ledger.elab_ite_any
 
-end Exercise.Core
+end FormalRV.QParamSpec.Core

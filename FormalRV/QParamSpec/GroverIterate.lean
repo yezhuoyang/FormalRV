@@ -1,14 +1,14 @@
 /-
-  Exercise.Spec.GroverIterate — **`grover_S` LEVEL 1: CIRCUIT → STATE.**  ⚠ REDUCED, NOT CLOSED.
+  FormalRV.QParamSpec.GroverIterate — **`grover_S` LEVEL 1: CIRCUIT → STATE.**  ⚠ REDUCED, NOT CLOSED.
   ══════════════════════════════════════════════════════════════════════════════════════════
-  ★ LANDED 2026-08-15.  `lake build Exercise.Spec.GroverIterate`, EXIT=0.
+  ★ LANDED 2026-08-15.  `lake build FormalRV.QParamSpec.GroverIterate`, EXIT=0.
 
   ## WHERE THIS SITS, AND WHAT IT IS NOT
 
   The owner's design for `grover_S` is L1 (circuit → state), L2 (state → amplitudes), L3 (closed
   form), and the rule is **translate the mathematics into a concrete quantum STATE specification the
   framework already carries** — no rank-2 projector, no `|ψ⟩⟨ψ|`, no `2|ψ⟩⟨ψ| − I` object.
-  `Exercise/Spec/GroverClosedForm.lean` is L3 and is closed.  **THIS FILE IS L1, AND IT IS A
+  `FormalRV/QParamSpec/GroverClosedForm.lean` is L3 and is closed.  **THIS FILE IS L1, AND IT IS A
   REDUCTION, NOT A DISCHARGE.**  L2 is not landed.  `grover_S` IS NOT PROVED.
 
   ★ The design rule was FOLLOWED, and the audit below checked it: `superOf_eq_ket` re-associates
@@ -40,13 +40,13 @@
      repairs it by INHABITING both from real language gates **at band width ≤ 2**, which is
      instantiation, not a proof (`SPEC_NORM.md` rule 3).  The ∀-`n` inhabitant needs a
      multi-controlled Z, and **`mcz` HAS NO MATRIX SEMANTICS IN THIS REPO** — it is syntax in
-     `Exercise/Spec/Grover.lean` and `GateLang.lean` and nothing else.  ⇒ a SECOND gap, of the same
+     `FormalRV/QParamSpec/Grover.lean` and `GateLang.lean` and nothing else.  ⇒ a SECOND gap, of the same
      size as `BandSpan`, and it is the same missing `mcz` semantic contract that blocks `grover_A`.
 
   3. ⚠ A THIRD gap this file does not close and does not claim to: nothing here says the PROGRAM's
      lowering IS these matrices.  The statements are about `bandMat … * Dmid * bandMat …` with
      `Dmid` characterised by its action on basis vectors; connecting that to
-     `Exercise.Programs.grover`'s `toBaseCom` is still owed.
+     `FormalRV.QParamSpec.Programs.grover`'s `toBaseCom` is still owed.
 
   ## ⚠ ONE TRAP FOR ANYONE RESTATING `hDmid`
 
@@ -63,18 +63,18 @@
 -/
 import FormalRV.Shor.ProgramAdapters.Semantics.Pair.CircPairRail
 import FormalRV.QPE.ControlledGates
-import FormalRV.Lang.Ex1_ParallelH
+import FormalRV.QParam.Ex1_ParallelH
 import FormalRV.Core.UComUnitary
 import FormalRV.Verifier.ProofGate
 
 set_option autoImplicit false
 
-namespace Exercise.Spec.Grover.L1
+namespace FormalRV.QParamSpec.Grover.L1
 
 open FormalRV.Framework
 open FormalRV.Framework.BaseCom
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf superOf)
-open FormalRV.Lang.Ex1 (bandMat bandAssign uniformBand zeroKet)
+open FormalRV.QParam.Ex1 (bandMat bandAssign uniformBand zeroKet)
 open Matrix
 
 /-! ## §0. THE TRANSPORT ALGEBRA
@@ -414,10 +414,10 @@ theorem pad_comm_bandMat (dim base j : Nat) (A : Matrix (Fin 2) (Fin 2) ℂ) :
       pad_u dim j A * bandMat dim base k = bandMat dim base k * pad_u dim j A := by
   intro k
   induction k with
-  | zero => intro _; rw [FormalRV.Lang.Ex1.bandMat_zero, Matrix.mul_one, Matrix.one_mul]
+  | zero => intro _; rw [FormalRV.QParam.Ex1.bandMat_zero, Matrix.mul_one, Matrix.one_mul]
   | succ k ih =>
       intro hne
-      rw [FormalRV.Lang.Ex1.bandMat_succ, ← Matrix.mul_assoc,
+      rw [FormalRV.QParam.Ex1.bandMat_succ, ← Matrix.mul_assoc,
         pad_u_disjoint_comm' dim j (base + k) A hMatrix (fun h => hne k (by omega) h.symm),
         Matrix.mul_assoc, ih (fun i hi => hne i (by omega)), ← Matrix.mul_assoc]
 
@@ -426,9 +426,9 @@ theorem bandMat_herm (dim base : Nat) :
     ∀ n, (bandMat dim base n)ᴴ = bandMat dim base n := by
   intro n
   induction n with
-  | zero => rw [FormalRV.Lang.Ex1.bandMat_zero, Matrix.conjTranspose_one]
+  | zero => rw [FormalRV.QParam.Ex1.bandMat_zero, Matrix.conjTranspose_one]
   | succ k ih =>
-      rw [FormalRV.Lang.Ex1.bandMat_succ, Matrix.conjTranspose_mul, ih,
+      rw [FormalRV.QParam.Ex1.bandMat_succ, Matrix.conjTranspose_mul, ih,
         pad_u_conjTranspose, hMatrix_herm,
         pad_comm_bandMat dim base (base + k) hMatrix k (fun i hi => by omega)]
 
@@ -437,11 +437,11 @@ theorem bandMat_involutive (dim base : Nat) :
     ∀ n, base + n ≤ dim → bandMat dim base n * bandMat dim base n = 1 := by
   intro n
   induction n with
-  | zero => intro _; rw [FormalRV.Lang.Ex1.bandMat_zero, Matrix.mul_one]
+  | zero => intro _; rw [FormalRV.QParam.Ex1.bandMat_zero, Matrix.mul_one]
   | succ k ih =>
       intro hfit
       have hk : base + k < dim := by omega
-      rw [FormalRV.Lang.Ex1.bandMat_succ]
+      rw [FormalRV.QParam.Ex1.bandMat_succ]
       rw [Matrix.mul_assoc, ← Matrix.mul_assoc (bandMat dim base k),
         ← pad_comm_bandMat dim base (base + k) hMatrix k (fun i hi => by omega),
         ← Matrix.mul_assoc, ← Matrix.mul_assoc, pad_u_mul_pad_u, hMatrix_mul_hMatrix,
@@ -476,7 +476,7 @@ theorem bandAssign_orthonormal (dim base n y z : Nat) (hfit : base + n ≤ dim)
     exact FormalRV.Shor.ProgramAdapters.CircPairRail.f_to_vec_unit dim _
   · rw [if_neg h]
     refine f_to_vec_ortho dim _ _ (fun hc => h ?_)
-    exact (FormalRV.Lang.Ex1.f_to_vec_bandAssign_inj dim base n z y hfit hz hy
+    exact (FormalRV.QParam.Ex1.f_to_vec_bandAssign_inj dim base n z y hfit hz hy
       (by unfold f_to_vec; rw [hc])).symm
 
 theorem bandAssign_zero_idx (base n : Nat) : bandAssign base n 0 = (fun _ => false) := by
@@ -492,7 +492,7 @@ theorem star_coeff (n : Nat) :
 theorem uniform_overlap (dim base n x : Nat) (hfit : base + n ≤ dim) (hx : x < 2 ^ n) :
     (uniformBand dim base n)ᴴ * f_to_vec dim (bandAssign base n x)
       = ((1 : ℂ) / (Real.sqrt ((2 : ℝ) ^ n) : ℂ)) • (1 : Matrix (Fin 1) (Fin 1) ℂ) := by
-  simp only [FormalRV.Lang.Ex1.uniformBand]
+  simp only [FormalRV.QParam.Ex1.uniformBand]
   rw [Matrix.conjTranspose_smul, star_coeff, Matrix.smul_mul, Matrix.conjTranspose_sum,
     Matrix.sum_mul]
   congr 1
@@ -560,7 +560,7 @@ theorem c_zero_eq (dim base n x : Nat) (hfit : base + n ≤ dim) (hx : x < 2 ^ n
   have hpos : 0 < 2 ^ n := Nat.two_pow_pos n
   have h1 : (f_to_vec dim (bandAssign base n 0))ᴴ * bandMat dim base n
       = (uniformBand dim base n)ᴴ := by
-    rw [← FormalRV.Lang.Ex1.bandMat_on_zeros_norm dim base n hfit,
+    rw [← FormalRV.QParam.Ex1.bandMat_on_zeros_norm dim base n hfit,
       Matrix.conjTranspose_mul, bandMat_herm, bandAssign_zero_idx]
     rfl
   have key : (f_to_vec dim (bandAssign base n 0))ᴴ
@@ -619,8 +619,8 @@ theorem diffusion_from_bandSpan (dim base n : Nat) (hfit : base + n ≤ dim)
     Matrix.mul_sub, ← Matrix.mul_assoc, bandMat_involutive dim base n hfit, Matrix.one_mul,
     Matrix.mul_smul, bandAssign_zero_idx,
     show f_to_vec dim (fun _ => false) = zeroKet dim from rfl,
-    FormalRV.Lang.Ex1.bandMat_on_zeros_norm dim base n hfit, hc0,
-    FormalRV.Lang.Ex1.uniformBand, ← scalar_fact n]
+    FormalRV.QParam.Ex1.bandMat_on_zeros_norm dim base n hfit, hc0,
+    FormalRV.QParam.Ex1.uniformBand, ← scalar_fact n]
   congr 1
   module
 
@@ -814,7 +814,7 @@ match it.
 
 `hDmid` is a diagonal ±1 unitary whose `-1` locus is "the whole band is zero" — i.e. an
 `n`-controlled Z conjugated by X's.  The repo has NO matrix semantics for a multi-controlled Z
-(`grep` finds `mcz` only as SYNTAX in `Exercise/Spec/Grover.lean` and `GateLang.lean`; no
+(`grep` finds `mcz` only as SYNTAX in `FormalRV/QParamSpec/Grover.lean` and `GateLang.lean`; no
 `multi_controlled` / `mcz_eval` under `FormalRV/`).  So `hDmid` is inhabited from real language
 gates only up to band width 2, and closing it ∀ n is a SECOND residual of comparable size to
 `BandSpan`.  It is NOT unsatisfiable, so §4 is conditional-but-not-vacuous. -/
@@ -930,15 +930,15 @@ theorem grover_iterate_language_n2 (hBS : BandSpan) (dim base : Nat) (hfit : bas
 #print axioms midSpec_two
 #print axioms grover_iterate_language_n2
 
-end Exercise.Spec.Grover.L1
+end FormalRV.QParamSpec.Grover.L1
 
 /-! ## §7.  THE VERIFIER GATE -/
 
-#verify_clean Exercise.Spec.Grover.L1.grover_iterate_on_superOf
-#verify_clean Exercise.Spec.Grover.L1.diffusion_half_of_bandSpan
-#verify_clean Exercise.Spec.Grover.L1.diffusion_on_superOf
-#verify_clean Exercise.Spec.Grover.L1.superOf_transport
-#verify_clean Exercise.Spec.Grover.L1.oracle_half_is_inhabited
-#verify_clean Exercise.Spec.Grover.L1.oracle_half_degenerates_at_empty_mark
-#verify_clean Exercise.Spec.Grover.L1.grover_iterate_language_n2
-#verify_clean Exercise.Spec.Grover.L1.masked_marks_exactly_one
+#verify_clean FormalRV.QParamSpec.Grover.L1.grover_iterate_on_superOf
+#verify_clean FormalRV.QParamSpec.Grover.L1.diffusion_half_of_bandSpan
+#verify_clean FormalRV.QParamSpec.Grover.L1.diffusion_on_superOf
+#verify_clean FormalRV.QParamSpec.Grover.L1.superOf_transport
+#verify_clean FormalRV.QParamSpec.Grover.L1.oracle_half_is_inhabited
+#verify_clean FormalRV.QParamSpec.Grover.L1.oracle_half_degenerates_at_empty_mark
+#verify_clean FormalRV.QParamSpec.Grover.L1.grover_iterate_language_n2
+#verify_clean FormalRV.QParamSpec.Grover.L1.masked_marks_exactly_one

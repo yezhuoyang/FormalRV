@@ -50,7 +50,7 @@
 
   So: the CODE is right and the table row is a simplification. `bodyAddr = 2 * w₃` below.
 -/
-import FormalRV.Shor.Program.GateLang
+import FormalRV.QParam.GateLang
 
 namespace FormalRV.Shor.Program.Gidney2025PaperCost
 

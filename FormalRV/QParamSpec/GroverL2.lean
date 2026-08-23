@@ -1,5 +1,5 @@
 /-
-  Exercise.Spec.GroverL2 — ★★★★★ **L2: STATE ⟶ AMPLITUDES.**  The missing middle level of
+  FormalRV.QParamSpec.GroverL2 — ★★★★★ **L2: STATE ⟶ AMPLITUDES.**  The missing middle level of
   `grover_S`.
 
   L1 (`GroverIterate.lean`, now UNCONDITIONAL via `GroverBandSpan.bandSpan_holds`) says one Grover
@@ -11,7 +11,7 @@
   was the only copy and "land L2" meant PROVE it, not move it.
 -/
 /-
-  Exercise.Spec.GroverTwoReal — **`grover_S` LEVEL 2: STATE → AMPLITUDES.**
+  FormalRV.QParamSpec.GroverTwoReal — **`grover_S` LEVEL 2: STATE → AMPLITUDES.**
   ══════════════════════════════════════════════════════════════════════════════════════════
 
   ## WHAT WAS MISSING
@@ -37,13 +37,13 @@
      **exactly `L3.rawStep`**, up to a GLOBAL sign that `L1.superOf_neg` cancels.
   3. `iterate_of_l1Step` / `from_uniform_of_l1Step` — the `k`-fold composite: after `k` iterates
      from the uniform state the marked amplitude is `(L3.groverAmp n k).1`, by induction on `k`.
-  4. `prob_of_l1Step` — its square is the SHIPPED `Exercise.Spec.Grover.groverProb n k`, via L3's
+  4. `prob_of_l1Step` — its square is the SHIPPED `FormalRV.QParamSpec.Grover.groverProb n k`, via L3's
      `groverProb_eq_sq_of_ne_zero`.  That is the reference value inside `groverS`.
 
   ## ⚠ WHAT IS STILL NOT DISCHARGED — READ BEFORE QUOTING
 
   * `grover_S` is NOT proved.  `grover_S` quantifies over the PROGRAM's own lowering
-    (`Exercise.Programs.grover` → `toBaseCom`) and reads a Born probability off `c_eval`; this file
+    (`FormalRV.QParamSpec.Programs.grover` → `toBaseCom`) and reads a Born probability off `c_eval`; this file
     stops at `superOf`.  The circuit→state arrow is L1's, and L1's third residual — "nothing says
     the program's lowering IS these matrices" (`GroverIterate.lean:46`) — is untouched here.
   * The interface consumed is `L1Step` (§4), one matrix `G` whose conjugation is L1's update.
@@ -58,22 +58,22 @@
   * No `sorry`, no `decide`, no `native_decide`.  Every control is a theorem.  Compiled with a
     deliberately failing `SENTINEL` in the same compilation unit; the sentinel errored.
 -/
-import Exercise.Spec.GroverBandSpan
+import FormalRV.QParamSpec.GroverBandSpan
 import FormalRV.Verifier.ProofGate
-import Exercise.Spec.GroverClosedForm
+import FormalRV.QParamSpec.GroverClosedForm
 
 set_option autoImplicit false
 
-namespace Exercise.Spec.Grover.L2
+namespace FormalRV.QParamSpec.Grover.L2
 
 open FormalRV.Framework
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf superOf)
-open FormalRV.Lang.Ex1 (bandMat bandAssign)
+open FormalRV.QParam.Ex1 (bandMat bandAssign)
 open FormalRV.Shor.Program.GateLang
-open FormalRV.Lang (elabAt)
+open FormalRV.QParam (elabAt)
 open FormalRV.Shor.ProgramAdapters.SignedBasis (comUnitary)
-open Exercise.Spec.Grover (groverGenv)
-open Exercise.Spec.Grover.L1
+open FormalRV.QParamSpec.Grover (groverGenv)
+open FormalRV.QParamSpec.Grover.L1
 open Matrix
 
 /-! ## §1.  TWO-VALUED AMPLITUDE VECTORS
@@ -289,7 +289,7 @@ theorem l1Step_groverG
     L1Step (groverG base n s D Dmid) base n s := by
   intro α
   rw [groverG, conjBy_mul]
-  refine (Exercise.Spec.Grover.L1.BandSpanProof.grover_iterate_on_superOf_unconditional
+  refine (FormalRV.QParamSpec.Grover.L1.BandSpanProof.grover_iterate_on_superOf_unconditional
     dim base n hfit (Nat.testBit s) hD Dmid hDmid α).trans ?_
   exact superOf_congr dim _ _ (l1Update n s α) _
     (fun x hx => l1_amp_eq_l1Update hmark hs α (Finset.mem_range.mp hx))
@@ -346,11 +346,11 @@ theorem mcz_l1Step {dim : Nat} (aenv : ArrEnv) (env envL : VarEnv) (fu base : Na
       ∧ comUnitary M = some U
       ∧ L1Step (mczG base (nE.eval env aenv) s (uc_eval U)) base (nE.eval env aenv) s := by
   obtain ⟨M, U, hM, hU, _⟩ :=
-    Exercise.Spec.Grover.L1.BandSpanProof.grover_iterate_mcz_forall_n_unconditional
+    FormalRV.QParamSpec.Grover.L1.BandSpanProof.grover_iterate_mcz_forall_n_unconditional
       aenv env envL fu base nE ancE s h2 hna hdim hs (fun _ => 0)
   refine ⟨M, U, hM, hU, fun α => ?_⟩
   obtain ⟨M', U', hM', hU', heq⟩ :=
-    Exercise.Spec.Grover.L1.BandSpanProof.grover_iterate_mcz_forall_n_unconditional
+    FormalRV.QParamSpec.Grover.L1.BandSpanProof.grover_iterate_mcz_forall_n_unconditional
       aenv env envL fu base nE ancE s h2 hna hdim hs α
   have hMM : M' = M := Option.some.inj (hM'.symm.trans hM)
   subst hMM
@@ -469,27 +469,27 @@ theorem control_l1Update_not_identity :
   simp only [hsq]
   norm_num
 
-#verify_clean Exercise.Spec.Grover.L2.mcz_l1Step
-#verify_clean Exercise.Spec.Grover.L2.mcz_from_uniform
-#verify_clean Exercise.Spec.Grover.L2.control_sum_count_three
-#verify_clean Exercise.Spec.Grover.L2.control_sum_count_is_not_two_pow
-#verify_clean Exercise.Spec.Grover.L2.control_rawStep_three
-#verify_clean Exercise.Spec.Grover.L2.control_l1Update_three
-#verify_clean Exercise.Spec.Grover.L2.control_l1Update_not_identity
+#verify_clean FormalRV.QParamSpec.Grover.L2.mcz_l1Step
+#verify_clean FormalRV.QParamSpec.Grover.L2.mcz_from_uniform
+#verify_clean FormalRV.QParamSpec.Grover.L2.control_sum_count_three
+#verify_clean FormalRV.QParamSpec.Grover.L2.control_sum_count_is_not_two_pow
+#verify_clean FormalRV.QParamSpec.Grover.L2.control_rawStep_three
+#verify_clean FormalRV.QParamSpec.Grover.L2.control_l1Update_three
+#verify_clean FormalRV.QParamSpec.Grover.L2.control_l1Update_not_identity
 
-end Exercise.Spec.Grover.L2
+end FormalRV.QParamSpec.Grover.L2
 
 /-! ## §9.  THE GATE -/
 
-#print axioms Exercise.Spec.Grover.L2.sum_twoVal
-#print axioms Exercise.Spec.Grover.L2.l1Update_twoVal
-#print axioms Exercise.Spec.Grover.L2.l1Update_twoValR
-#print axioms Exercise.Spec.Grover.L2.iterate_of_l1Step
-#print axioms Exercise.Spec.Grover.L2.from_uniform_of_l1Step
-#print axioms Exercise.Spec.Grover.L2.prob_of_l1Step
-#print axioms Exercise.Spec.Grover.L2.l1Step_groverG
-#print axioms Exercise.Spec.Grover.L2.nonvacuous_at_n2
-#print axioms Exercise.Spec.Grover.L2.mcz_l1Step
-#print axioms Exercise.Spec.Grover.L2.mcz_from_uniform
-#print axioms Exercise.Spec.Grover.L2.control_l1Update_three
-#print axioms Exercise.Spec.Grover.L2.control_l1Update_not_identity
+#print axioms FormalRV.QParamSpec.Grover.L2.sum_twoVal
+#print axioms FormalRV.QParamSpec.Grover.L2.l1Update_twoVal
+#print axioms FormalRV.QParamSpec.Grover.L2.l1Update_twoValR
+#print axioms FormalRV.QParamSpec.Grover.L2.iterate_of_l1Step
+#print axioms FormalRV.QParamSpec.Grover.L2.from_uniform_of_l1Step
+#print axioms FormalRV.QParamSpec.Grover.L2.prob_of_l1Step
+#print axioms FormalRV.QParamSpec.Grover.L2.l1Step_groverG
+#print axioms FormalRV.QParamSpec.Grover.L2.nonvacuous_at_n2
+#print axioms FormalRV.QParamSpec.Grover.L2.mcz_l1Step
+#print axioms FormalRV.QParamSpec.Grover.L2.mcz_from_uniform
+#print axioms FormalRV.QParamSpec.Grover.L2.control_l1Update_three
+#print axioms FormalRV.QParamSpec.Grover.L2.control_l1Update_not_identity

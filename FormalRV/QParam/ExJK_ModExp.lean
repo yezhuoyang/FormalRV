@@ -1,8 +1,8 @@
 /-
-  FormalRV.Lang.ExJK_ModExp — **EXERCISES J1 + K1: CONTROLLED MODULAR MULTIPLICATION, AND
+  FormalRV.QParam.ExJK_ModExp — **EXERCISES J1 + K1: CONTROLLED MODULAR MULTIPLICATION, AND
   MODULAR EXPONENTIATION AS ITS COMPOSITION OVER THE EXPONENT BITS.**
 
-  Specs: `FormalRV/Lang/SPECS.md` §J1 and §K1, written to `SPEC_NORM.md` (`W`→`S`→`A`→`R`→`N`).
+  Specs: `FormalRV/QParam/SPECS.md` §J1 and §K1, written to `SPEC_NORM.md` (`W`→`S`→`A`→`R`→`N`).
 
   ════════════════════════════════════════════════════════════════════════════════════════════
   ## THE HEADLINE, STATED BEFORE ANYTHING ELSE
@@ -101,8 +101,8 @@
   No `sorry` / `admit` / `decide` / `native_decide` / new axiom.  The single `#guard` is in a
   clearly-marked UNTRUSTED column and nothing depends on it.
 -/
-import FormalRV.Lang.Elab
-import FormalRV.Lang.Unitary
+import FormalRV.QParam.Elab
+import FormalRV.QParam.Unitary
 import FormalRV.Shor.Program.GateLangLower
 import FormalRV.Shor.Program.WiresFootprint
 import FormalRV.Shor.Program.ShorFull
@@ -114,7 +114,7 @@ import FormalRV.Verifier.ProofGate
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-namespace FormalRV.Lang.ExJK
+namespace FormalRV.QParam.ExJK
 
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework (Gate)
@@ -633,9 +633,9 @@ Until 2026-08-13 this section proved, by `rfl` on the then-current lowering:
 `.ctrl` arm off `toGate?`/`Gate.ctrlBy` and onto `Com.control?`, which lowers the body RECURSIVELY
 and controls it per `embedU` leaf.  `Gate`'s missing three-control arm — the entire mechanism this
 section was about — is no longer on the path.  The correct statement of the arm, and the positive
-facts that replace these, are `FormalRV.Lang.Ex4.toBaseCom_ctrl_arm` and its four companions.
+facts that replace these, are `FormalRV.QParam.Ex4.toBaseCom_ctrl_arm` and its four companions.
 
-⇒ **This unblocks J1's and K1's `S`.**  `Exercise/Spec/Shor.lean:45` cited
+⇒ **This unblocks J1's and K1's `S`.**  `FormalRV/QParamSpec/Shor.lean:45` cited
 `modExpStage_toBaseCom_eq_none` as the Shor blocker; that citation is dead and the file's §S3
 already records it.  Nothing here proves J1/K1 — it stops asserting they are impossible.
 
@@ -648,7 +648,7 @@ costs, or the lowering must refuse what the cost model refuses."*
 The FIRST branch was taken.  `costN?` and `costSymN` gained the arm, in lockstep, priced at what
 `Com.control?` → `BaseUCom.control` actually emits per `embedU` leaf.  §5's theorem is now
 `ctrl_majCell_cost` and carries a NUMBER.  The general statement is
-`Exercise.Spec.cost_is_total_on_lowerable`: **a term the compiler accepts has a cost.** -/
+`FormalRV.QParamSpec.cost_is_total_on_lowerable`: **a term the compiler accepts has a cost.** -/
 
 /-- **THE GENERAL `.ctrl` ARM, AS IT NOW IS** — kept because §4 and §5 below still name the arm.
     The body is lowered first and the result controlled; the `.ctrl q (.Rz t k)` arm precedes it,
@@ -761,7 +761,7 @@ retraction predicted: the resource path was the one that was wrong. -/
     positive theorem of that shape is true, because `hasToffoli (CCX ⨾ call f) = true` while the
     `call` still refuses.  The honest statement is about the ARM, and the composition rules
     (`.seq`, `.embed`, `.ctrl`, the loop folds) carry it upward — which is what
-    `Exercise.Spec.cost_is_total_on_lowerable` does once and for all. -/
+    `FormalRV.QParamSpec.cost_is_total_on_lowerable` does once and for all. -/
 theorem costN?_ctrl_CCX (n : Nat) (env' : VarEnv) (aenv' : ArrEnv) (a b c : GExpr) :
     Circ.costN? (n + 1) env' aenv' (Circ.CCX a b c)
       = some (blocksCost (ctrlBlocks (n + 1) (0, 1))) := rfl
@@ -1048,48 +1048,48 @@ def probeEnv : VarEnv := [("bits", 1), ("N", 3), ("a", 2), ("ainv", 2), ("m", 1)
 #guard hasToffoli
   (elabAt FormalRV.Shor.Program.Gadgets.shorGadgets [] 24 probeEnv shorMulCall) = true
 
-end FormalRV.Lang.ExJK
+end FormalRV.QParam.ExJK
 
-#verify_clean FormalRV.Lang.ExJK.shorProgram_factors
-#verify_clean FormalRV.Lang.ExJK.elab_ctrlMulCell
-#verify_clean FormalRV.Lang.ExJK.elab_ctrlMulCell_at
-#verify_clean FormalRV.Lang.ExJK.elab_modExpStage
-#verify_clean FormalRV.Lang.ExJK.modExpStage_peel
-#verify_clean FormalRV.Lang.ExJK.modExpStage_zero
-#verify_clean FormalRV.Lang.ExJK.cellConst_eval
-#verify_clean FormalRV.Lang.ExJK.ctrlMulVal_zero
-#verify_clean FormalRV.Lang.ExJK.ctrlMulVal_one
-#verify_clean FormalRV.Lang.ExJK.ctrlMulVal_moves
-#verify_clean FormalRV.Lang.ExJK.ctrlMul_left_inverse
-#verify_clean FormalRV.Lang.ExJK.ctrlMul_not_injective_of_common_divisor
-#verify_clean FormalRV.Lang.ExJK.ladder_invariant
-#verify_clean FormalRV.Lang.ExJK.ladder_eq_pow
-#verify_clean FormalRV.Lang.ExJK.ladder_moves
-#verify_clean FormalRV.Lang.ExJK.ladder_false_at_N_one
-#verify_clean FormalRV.Lang.ExJK.baseUnitary_three_is_empty
-#verify_clean FormalRV.Lang.ExJK.ucomHasApp3_eq_false
-#verify_clean FormalRV.Lang.ExJK.toUCom_no_app3
-#verify_clean FormalRV.Lang.ExJK.ctrlBy_eq_none_of_gateHasToffoli
-#verify_clean FormalRV.Lang.ExJK.gateHasToffoli_of_toGate?
-#verify_clean FormalRV.Lang.ExJK.toBaseCom_ctrl_arm
-#verify_clean FormalRV.Lang.ExJK.toGate?_ctrl_eq_none
-#verify_clean FormalRV.Lang.ExJK.unitaryFrag_modExpStage
-#verify_clean FormalRV.Lang.ExJK.shorGadgets_unitaryFrag
-#verify_clean FormalRV.Lang.ExJK.modExpStage_measurement_free
-#verify_clean FormalRV.Lang.ExJK.costN?_ctrl_CCX
-#verify_clean FormalRV.Lang.ExJK.costN?_ctrl_CCX_one
-#verify_clean FormalRV.Lang.ExJK.cost?_ctrlCell_eq_body
-#verify_clean FormalRV.Lang.ExJK.costN?_unrollAsc_const
-#verify_clean FormalRV.Lang.ExJK.modExpStage_trips_share_a_wire
-#verify_clean FormalRV.Lang.ExJK.wires_skip
-#verify_clean FormalRV.Lang.ExJK.modExpStage_wires_iff
-#verify_clean FormalRV.Lang.ExJK.modExpStage_exponent_band_live
-#verify_clean FormalRV.Lang.ExJK.modExpStage_arith_band_disjoint
-#verify_clean FormalRV.Lang.ExJK.modExpStage_recycled_wires_iff
-#verify_clean FormalRV.Lang.ExJK.hasToffoli_majCellGround
-#verify_clean FormalRV.Lang.ExJK.ctrl_majCell_cost
-#verify_clean FormalRV.Lang.ExJK.majCell_alone_is_fine
-#verify_clean FormalRV.Lang.ExJK.costN?_unrollAsc_toffoli_chain
-#verify_clean FormalRV.Lang.ExJK.elabAt_skip
-#verify_clean FormalRV.Lang.ExJK.modExpStage_wires_skip
-#verify_clean FormalRV.Lang.ExJK.trips_share_hypothesis_inhabited
+#verify_clean FormalRV.QParam.ExJK.shorProgram_factors
+#verify_clean FormalRV.QParam.ExJK.elab_ctrlMulCell
+#verify_clean FormalRV.QParam.ExJK.elab_ctrlMulCell_at
+#verify_clean FormalRV.QParam.ExJK.elab_modExpStage
+#verify_clean FormalRV.QParam.ExJK.modExpStage_peel
+#verify_clean FormalRV.QParam.ExJK.modExpStage_zero
+#verify_clean FormalRV.QParam.ExJK.cellConst_eval
+#verify_clean FormalRV.QParam.ExJK.ctrlMulVal_zero
+#verify_clean FormalRV.QParam.ExJK.ctrlMulVal_one
+#verify_clean FormalRV.QParam.ExJK.ctrlMulVal_moves
+#verify_clean FormalRV.QParam.ExJK.ctrlMul_left_inverse
+#verify_clean FormalRV.QParam.ExJK.ctrlMul_not_injective_of_common_divisor
+#verify_clean FormalRV.QParam.ExJK.ladder_invariant
+#verify_clean FormalRV.QParam.ExJK.ladder_eq_pow
+#verify_clean FormalRV.QParam.ExJK.ladder_moves
+#verify_clean FormalRV.QParam.ExJK.ladder_false_at_N_one
+#verify_clean FormalRV.QParam.ExJK.baseUnitary_three_is_empty
+#verify_clean FormalRV.QParam.ExJK.ucomHasApp3_eq_false
+#verify_clean FormalRV.QParam.ExJK.toUCom_no_app3
+#verify_clean FormalRV.QParam.ExJK.ctrlBy_eq_none_of_gateHasToffoli
+#verify_clean FormalRV.QParam.ExJK.gateHasToffoli_of_toGate?
+#verify_clean FormalRV.QParam.ExJK.toBaseCom_ctrl_arm
+#verify_clean FormalRV.QParam.ExJK.toGate?_ctrl_eq_none
+#verify_clean FormalRV.QParam.ExJK.unitaryFrag_modExpStage
+#verify_clean FormalRV.QParam.ExJK.shorGadgets_unitaryFrag
+#verify_clean FormalRV.QParam.ExJK.modExpStage_measurement_free
+#verify_clean FormalRV.QParam.ExJK.costN?_ctrl_CCX
+#verify_clean FormalRV.QParam.ExJK.costN?_ctrl_CCX_one
+#verify_clean FormalRV.QParam.ExJK.cost?_ctrlCell_eq_body
+#verify_clean FormalRV.QParam.ExJK.costN?_unrollAsc_const
+#verify_clean FormalRV.QParam.ExJK.modExpStage_trips_share_a_wire
+#verify_clean FormalRV.QParam.ExJK.wires_skip
+#verify_clean FormalRV.QParam.ExJK.modExpStage_wires_iff
+#verify_clean FormalRV.QParam.ExJK.modExpStage_exponent_band_live
+#verify_clean FormalRV.QParam.ExJK.modExpStage_arith_band_disjoint
+#verify_clean FormalRV.QParam.ExJK.modExpStage_recycled_wires_iff
+#verify_clean FormalRV.QParam.ExJK.hasToffoli_majCellGround
+#verify_clean FormalRV.QParam.ExJK.ctrl_majCell_cost
+#verify_clean FormalRV.QParam.ExJK.majCell_alone_is_fine
+#verify_clean FormalRV.QParam.ExJK.costN?_unrollAsc_toffoli_chain
+#verify_clean FormalRV.QParam.ExJK.elabAt_skip
+#verify_clean FormalRV.QParam.ExJK.modExpStage_wires_skip
+#verify_clean FormalRV.QParam.ExJK.trips_share_hypothesis_inhabited

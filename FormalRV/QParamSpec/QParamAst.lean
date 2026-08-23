@@ -1,0 +1,229 @@
+/-
+  FormalRV.QParamSpec.QParamAst — **`FormalRV/QParamSpec/QParam/00_GRAMMAR.md` §6 (STATE ASSERTIONS) AND §7 (THE SURFACE),
+  AS DATA, WITH ONE INTERPRETER EACH.**
+
+  Layer 2 of the spec language.  Layer 1 is `FormalRV/QParamSpec/QParamExpr.lean` (§1's numeric tower
+  and §2's logic); this file adds the two things that had NOTHING behind them: the 408 kets / 270
+  `⊗`s / 220 `{{ … }}` assertions of §6, and the five surface lines of §7.
+
+  ## ★ §6 IS LAYERED, AND THE LAYERING IS LOAD-BEARING
+
+  The grammar does not define `⊗` on states.  It defines it on WRITERS:
+
+  > `⊗` is legal **between writers only**, on **disjoint** bands.  A writer denotes a band-writing
+  > function, so `⊗` is composition — no Kronecker product exists in this repo for arbitrary bands.
+  > Two superpositions cannot be `⊗`-ed; write the double sum.
+
+  So the three levels are DIFFERENT TYPES here, exactly as they are in the grammar — `Band`,
+  `Writer`, `Ket` — and `⊗` lives on `Writer` alone.  Collapsing them into one type would make
+  `superposition ⊗ superposition` writable, which is the thing the grammar forbids and which no
+  Kronecker product in this repo could interpret.
+
+  ## THE DENOTATION
+
+  A writer denotes `BasisFn → Superposition`: given the ambient basis assignment it returns a
+  formal superposition, because `|+⟩` and `|−⟩` are PRIMITIVE writers (§6) that return two terms,
+  not one.  ⚠ They were previously called "sugar" for a `ket`, which made `writer ⊗ |−⟩`
+  ungrammatical and ruled out the phase-kickback idiom at 7 sites; they are primitive here.
+
+  ⚠ **BIT ORDER IS LSB-FIRST, FOR EVERY BAND FORM** (§6): `|x⟩_q[a,b)` gives bit 0 to wire `a`,
+  and `|x⟩_q[lo,hi : s)` gives bit `j` to wire `lo + s*j`.  The strided case was previously
+  undefined, which left every strided ket in `30_MeasAdder` and `70_Gidney2025` ambiguous.
+-/
+import FormalRV.QParamSpec.QParamExpr
+
+set_option autoImplicit false
+set_option relaxedAutoImplicit false
+
+namespace FormalRV.QParamSpec.QParamSpec
+
+/-! ## §0 CARRIERS -/
+
+/-- A computational-basis assignment.  Wires and record slots share ONE index space, which is the
+    repo's own convention (`records-are-zero-based-and-private-per-gadget`). -/
+abbrev BasisFn := Nat → Bool
+
+/-- A FORMAL superposition: a list of (amplitude, basis assignment) terms.  ⚠ Deliberately a list
+    and not a function — `Σ v < e . ket` and `ket + ket` are CONCATENATION, so the representation
+    must keep terms apart rather than pre-summing them. -/
+abbrev Superposition := List (ℂ × BasisFn)
+
+/-- Write bit `b` at wire `w`. -/
+def setAt (f : BasisFn) (w : Nat) (b : Bool) : BasisFn :=
+  fun k => if k == w then b else f k
+
+/-! ## §1 BANDS — `00_GRAMMAR.md` §6, three forms, on `q` and on `c` -/
+
+-- ⚠ `Space` is LAYER 1's (`QParamExpr.lean`): a band is read as a VALUE there
+-- (`SExpr.bandRead`) and written as a WRITER target here, and one notion must serve both.
+-- `|x⟩_c[…]` remains ILLEGAL (§7) — `c` bands appear only on `outcomes` — and the checker
+-- refuses it rather than silently accepting a ket over the classical register.
+
+/-- `q[e₁,e₂)` · `q[e₁,e₂ : s)` · `q[e]` -/
+inductive Band where
+  /-- `q[lo, hi)` — contiguous -/
+  | range  (sp : Space) (lo hi : SExpr)
+  /-- `q[lo, hi : s)` — STRIDED: `lo, lo+s, lo+2s, … < hi`, i.e. `max(0, ceil((hi-lo)/s))` wires -/
+  | strided (sp : Space) (lo hi s : SExpr)
+  /-- `q[e]` — a single wire -/
+  | one    (sp : Space) (e : SExpr)
+  deriving Repr, Inhabited, Lean.ToExpr
+
+/-- The record base: `q[j]` is wire `j`; `c[j]` is wire `rbase + j`.  See `Ctx.rbase` for why this
+    is a FIELD and not a lookup of a variable called `rec`. -/
+def Ctx.recBase (c : Ctx) : Nat := c.rbase
+
+/-- The wires a band names, LSB-first, **in the one index space shared by qubits and records**. -/
+noncomputable def Band.wires (de : DefEnv) (fuel : Nat) (c : Ctx) : Band → List Nat
+  | .range sp lo hi =>
+      let o := if sp == .c then c.recBase else 0
+      let a := toN (SExpr.evalF de fuel c lo)
+      let b := toN (SExpr.evalF de fuel c hi)
+      (List.range (b - a)).map (fun j => o + a + j)
+  | .strided sp lo hi s =>
+      let o := if sp == .c then c.recBase else 0
+      let a := toN (SExpr.evalF de fuel c lo)
+      let b := toN (SExpr.evalF de fuel c hi)
+      let st := toN (SExpr.evalF de fuel c s)
+      if st == 0 then [] else
+        (List.range ((b - a + st - 1) / st)).map (fun j => o + a + st * j)
+  | .one sp e => [(if sp == .c then c.recBase else 0) + toN (SExpr.evalF de fuel c e)]
+
+/-! ## §2 WRITERS — `00_GRAMMAR.md` §6.  `⊗` LIVES HERE AND NOWHERE ELSE. -/
+
+inductive Writer where
+  /-- `|e⟩_band` — the LSB-first binary expansion of `e` across the band's wires -/
+  | ketE  (e : SExpr) (b : Band)
+  /-- `|0⟩_band` / `|1⟩_band` — every wire of the band at that bit -/
+  | ketConst (bit : Bool) (b : Band)
+  /-- ★ `|+⟩_band` and `|−⟩_band` are PRIMITIVE, not sugar.  Meaning (§6):
+      `|+⟩_q[k] ≡ Σ b < 2 . (1/√2)·|b⟩`, `|−⟩_q[k] ≡ Σ b < 2 . ((-1)^b/√2)·|b⟩`. -/
+  | ketPlus  (b : Band)
+  | ketMinus (b : Band)
+  /-- `writer ⊗ writer` — composition on DISJOINT bands. -/
+  | tensor (l r : Writer)
+  deriving Repr, Inhabited, Lean.ToExpr
+
+/-- Write the LSB-first expansion of `v` across `ws`. -/
+def writeBits (ws : List Nat) (v : Nat) (f : BasisFn) : BasisFn :=
+  (ws.zipIdx).foldl (fun g p => setAt g p.1 (Nat.testBit v p.2)) f
+
+/-- Every basis assignment of a band, with the `±`-writer amplitudes. -/
+noncomputable def branchOver (ws : List Nat) (sign : Bool) : List (ℂ × (BasisFn → BasisFn)) :=
+  ws.foldl
+    (fun acc w =>
+      acc.flatMap (fun p =>
+        [ (p.1 * (1 / (Real.sqrt 2 : ℝ)), fun f => setAt (p.2 f) w false)
+        , (p.1 * ((if sign then -1 else 1) / (Real.sqrt 2 : ℝ)), fun f => setAt (p.2 f) w true) ]))
+    [((1 : ℂ), id)]
+
+/-- ★ **THE ONE DENOTATION OF A WRITER.**  `BasisFn → Superposition`, because `|+⟩`/`|−⟩` are
+    primitive and return two terms per wire.  `⊗` is COMPOSITION — the right writer runs on each
+    branch the left produced, which is exactly "no Kronecker product" (§6). -/
+noncomputable def Writer.denote (de : DefEnv) (fuel : Nat) (c : Ctx) :
+    Writer → BasisFn → Superposition
+  | .ketE e b, f =>
+      [(1, writeBits (b.wires de fuel c) (toN (SExpr.evalF de fuel c e)) f)]
+  | .ketConst bit b, f =>
+      [(1, (b.wires de fuel c).foldl (fun g w => setAt g w bit) f)]
+  | .ketPlus b, f  => (branchOver (b.wires de fuel c) false).map (fun p => (p.1, p.2 f))
+  | .ketMinus b, f => (branchOver (b.wires de fuel c) true).map  (fun p => (p.1, p.2 f))
+  | .tensor l r, f =>
+      (Writer.denote de fuel c l f).flatMap (fun p =>
+        (Writer.denote de fuel c r p.2).map (fun q => (p.1 * q.1, q.2)))
+
+/-! ## §3 KETS — `ket ::= writer | e * ket | Σ v < e . ket | ket + ket | α(e)` -/
+
+inductive Ket where
+  | w      (x : Writer)
+  | smul   (e : SExpr) (k : Ket)
+  | sum    (v : String) (bound : SExpr) (k : Ket)
+  | add    (l r : Ket)
+  /-- `α(e)` — an amplitude application standing alone as a coefficient. -/
+  | ampAt  (name : String) (i : SExpr)
+  deriving Repr, Inhabited, Lean.ToExpr
+
+noncomputable def Ket.denote (de : DefEnv) (fuel : Nat) : Ctx → Ket → BasisFn → Superposition
+  | c, .w x,        f => Writer.denote de fuel c x f
+  | c, .smul e k,   f =>
+      let s := SExpr.evalF de fuel c e
+      (Ket.denote de fuel c k f).map (fun p => (s * p.1, p.2))
+  | c, .add l r,    f => Ket.denote de fuel c l f ++ Ket.denote de fuel c r f
+  | c, .ampAt nm i, f => [(c.lookupAmp nm (toN (SExpr.evalF de fuel c i)), f)]
+  | c, .sum v bd k, f =>
+      let n := toN (SExpr.evalF de fuel c bd)
+      (List.range n).flatMap (fun j => Ket.denote de fuel (c.withVar v (j : ℂ)) k f)
+
+/-- `assert ::= {{ ket }}` -/
+structure Assertion where
+  ket : Ket
+  deriving Repr, Inhabited, Lean.ToExpr
+
+/-! ## §4 THE SURFACE — `00_GRAMMAR.md` §7, EXACTLY FIVE LINES -/
+
+/-- The ten `resource` keys.  ⚠ ONE KEY, ONE METRIC (§7): `depth:` is total-operation ASAP depth,
+    `toffdepth:` is Toffoli-layer depth, `width:` is max layer width, `qubits:` is a COUNT of
+    distinct wires touched — NOT a band, and NOT `width:`. -/
+inductive ResKey where
+  | toffoli | t | clifford | rot | meas
+  | depth | toffdepth | width | ops | qubits
+  deriving Repr, DecidableEq, Inhabited, Lean.ToExpr
+
+/-- ⚠ A key MAY be omitted — EXCEPT the five `Cost` keys, where an omitted `toffoli:` would read
+    as *a claim of zero* (§7).  So this is an association list and "absent" is a real state the
+    elaborator can see, not a default. -/
+abbrev Resource := List (ResKey × SExpr)
+
+/-- `outcomes` — either `none`, or `Pr[ event ] ⋈ e`. -/
+inductive Outcomes where
+  | none
+  /-- `Pr[ cband = e ] ⋈ bound` — the classical-register read-off, LSB-first (§6). -/
+  | prCmp (band : Band) (val : SExpr) (op : CmpOp) (bound : SExpr)
+  /-- `Pr[ P ] ⋈ bound` for a general parsed predicate, e.g. `rFound(c[0,m), m, r, a, N)`. -/
+  | prPred (pred : SProp') (op : CmpOp) (bound : SExpr)
+  /-- ★★ `Pr[…] ⋈ e ∧ Pr[…] ⋈ e` — outcomes may be a CONJUNCTION of probability claims.
+      `01_primer.prog` writes `Pr[ c[0] = 0 ] = (cos(theta))^2 ∧ Pr[ c[0] = 1 ] = (sin(theta))^2`.
+      ⚠ FOUND BY RUNNING THE PARSER OVER THE CORPUS, not by reading §7: the single-claim type
+      silently could not state a two-outcome distribution, which is the most ordinary thing a
+      measurement has. -/
+  | and (l r : Outcomes)
+  deriving Inhabited, Repr, Lean.ToExpr
+
+/-- ★★★ **A SPEC BLOCK — the five lines, and nothing else.**
+    ⚠ `requires` is the only line that was ever read before this file existed. -/
+structure SpecBlock where
+  unit     : String
+  /-- the `∀ v < e .` / `∀α .` prefix binders the block opens with -/
+  binders  : List (String × Option SExpr)  -- (name, some bound) = ∀v<e ; (name, none) = ∀α
+  requires : SProp'
+  assumes  : Option Assertion
+  ensures  : Option Assertion
+  outcomes : Outcomes
+  resource : Resource
+  /-- ★ The `q:` expression of the unit's declaration line — `program[q: rec + n, c: n]` gives
+      `some (rec + n)`.  THIS is the record base: `c[j]` is wire `qWidth + j`.  Parsed from the
+      file, so a lane never supplies it. -/
+  qWidth   : Option SExpr := none
+  deriving Inhabited, Lean.ToExpr
+
+/-! ## §5 ★★★ THE ONE INTERPRETER FOR A SPEC BLOCK
+
+⚠ There is exactly one function from `SpecBlock` to `Prop`, and it is this one.  Every column of
+`GadgetSpec` must be a projection of it, never a Lean restatement — that is the law this whole
+file exists to make satisfiable. -/
+
+/-- Apply the block's prefix binders to a body. -/
+noncomputable def underBinders (de : DefEnv) (fuel : Nat) :
+    List (String × Option SExpr) → Ctx → (Ctx → Prop) → Prop
+  | [],                  c, k => k c
+  | (v, some bd) :: bs,  c, k =>
+      ∀ j : Nat, j < toN (SExpr.evalF de fuel c bd) →
+        underBinders de fuel bs (c.withVar v (j : ℂ)) k
+  | (a, none) :: bs,     c, k =>
+      ∀ g : ℕ → ℂ, underBinders de fuel bs { c with amps := (a, g) :: c.amps } k
+
+/-- The precondition column, as a `Prop`. -/
+noncomputable def SpecBlock.pre (b : SpecBlock) (de : DefEnv) (fuel : Nat) (c : Ctx) : Prop :=
+  underBinders de fuel b.binders c (fun c' => SProp'.holds de fuel c' b.requires)
+
+end FormalRV.QParamSpec.QParamSpec

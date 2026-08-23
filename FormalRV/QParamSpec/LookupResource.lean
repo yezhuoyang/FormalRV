@@ -1,5 +1,5 @@
 /-
-  Exercise.Spec.LookupResource — **THE `R` COUNT COLUMN OF `Exercise/Spec/Lookup.lean`, ∀ `d`.**
+  FormalRV.QParamSpec.LookupResource — **THE `R` COUNT COLUMN OF `FormalRV/QParamSpec/Lookup.lean`, ∀ `d`.**
 
   ## What lands here
 
@@ -13,7 +13,7 @@
   `Circ.costSym (Circ.pevalAt …) = some ce` for ONE literal `ce`, because those three programs call
   NON-RECURSIVE gadgets, so `Circ.pevalAt` reaches its fixpoint in a bounded number of passes
   whatever the parameters are.  **Lookup is the one lane where that is false.**
-  `unaryQROMSegCoh` recurses on `d`, and `Exercise/Spec/Lookup.lean` §6 puts `d` in `rknown`
+  `unaryQROMSegCoh` recurses on `d`, and `FormalRV/QParamSpec/Lookup.lean` §6 puts `d` in `rknown`
   precisely so `Circ.peval1` can FOLD the recursion guard — which means the partially evaluated
   term is a TREE OF DEPTH `d` whose `CostExpr` has `2^d` leaves.  At symbolic `d` there is no
   literal `ce` to write down and the kernel cannot reduce anything.
@@ -38,7 +38,7 @@
      hypothesis is actually spent.
 
   2. **`seg_ConvC` (§3) — the induction on the `unaryQROMSegCoh` recursion, on the `R` rail.**
-     The sibling of `Exercise/Spec/LookupStructure.lean`'s `segCall_OKb`, which runs the same
+     The sibling of `FormalRV/QParamSpec/LookupStructure.lean`'s `segCall_OKb`, which runs the same
      induction on the `elabAt` rail for the SYNTACTIC guards.  Same `∀ e` extra-fuel
      generalisation, and the same 12 argument EXPRESSIONS — not literals.  `Circ.peval1`
      substitutes expressions, which is exactly why the shipped `CostExpr` still contains
@@ -78,13 +78,13 @@
 
   No `sorry`, no `axiom`, no `decide`, no `native_decide`.
 -/
-import Exercise.Spec.LookupStructure
-import Exercise.Spec.DJ
+import FormalRV.QParamSpec.LookupStructure
+import FormalRV.QParamSpec.DJ
 
-namespace Exercise.Spec.Lookup
+namespace FormalRV.QParamSpec.Lookup
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
-open FormalRV.Lang (elabAt)
+open FormalRV.QParam (elabAt)
 
 /-! ## §1. THE GADGET BODY AT SYMBOLIC ARGUMENTS — pinned to the frozen gadget -/
 
@@ -527,7 +527,7 @@ theorem segCE_eval
           omega
         rw [hg]
       simp only [hbody, hW0, Nat.sub_zero]
-      rw [Exercise.Spec.DJ.foldl_guard_cost]
+      rw [FormalRV.QParamSpec.DJ.foldl_guard_cost]
       simp only [Nat.pow_zero, Nat.sub_self, Nat.mul_zero, Nat.zero_add]
       have : rangeSum 1 (fun k => wordPop W (Tf (tOff + base + k))) = wordPop W (Tf (tOff + base)) := by
         simp [rangeSum]
@@ -572,7 +572,7 @@ theorem segCE_eval
       have h1 : 1 ≤ 2 ^ d := Nat.one_le_two_pow
       have hpow : (2:Nat) ^ (d + 1) = 2 ^ d + 2 ^ d := by ring
       rw [hsplit, hpow]
-      simp only [CostExpr.eval, Exercise.Spec.DJ.cost_add_eq, Cost.mk.injEq]
+      simp only [CostExpr.eval, FormalRV.QParamSpec.DJ.cost_add_eq, Cost.mk.injEq]
       refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> first | trivial | omega
 
 end Eval
@@ -611,7 +611,7 @@ theorem lookup_R_count_holds (d : Nat) (tbl : List Nat) : lookup_R_count d tbl :
       rfl (fun _ => rfl) (fun _ => rfl) (fun _ => rfl) (fun _ => rfl)]
     rw [rangeSum_eq_tablePop d W tbl]
     show ({ cliff := 1 } : Cost) + _ = _
-    simp only [Exercise.Spec.DJ.cost_add_eq, lookupCost, Cost.mk.injEq]
+    simp only [FormalRV.QParamSpec.DJ.cost_add_eq, lookupCost, Cost.mk.injEq]
     refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> first | trivial | omega
 
 /-- ★ …and in the record's own `R_holds` shape. -/
@@ -643,13 +643,13 @@ noncomputable def lookupSpec_fiveSlotsFilled (d : Nat) (tbl : List Nat)
     (hS : ∀ (dim : Nat) (env : VarEnv), lookupW d tbl dim env → ∀ C : BaseCom dim,
       (elabAt lookupGenv (lookupAenv tbl) (lookupFuel d env) env lookupProg).toBaseCom
         (lookupAenv tbl) dim env 0 = some C → lookupS_recorded d tbl dim env C)
-    (hRdepth : lookupRdepth d tbl) : Exercise.Spec.GadgetSpec :=
+    (hRdepth : lookupRdepth d tbl) : FormalRV.QParamSpec.GadgetSpec :=
   lookupSpec_fourSlotsFilled d tbl hS (lookup_R_count_holds d tbl) hRdepth
 
 /-- ★ The slot-pinned record still carries THE program, THE table and THE fuel. -/
 theorem lookupSpec_fiveSlotsFilled_prog (d : Nat) (tbl : List Nat) (hS : _)
     (hRdepth : lookupRdepth d tbl) :
-    (lookupSpec_fiveSlotsFilled d tbl hS hRdepth).prog = Exercise.Programs.lookup
+    (lookupSpec_fiveSlotsFilled d tbl hS hRdepth).prog = FormalRV.QParamSpec.Programs.lookup
       ∧ (lookupSpec_fiveSlotsFilled d tbl hS hRdepth).aenv = lookupAenv tbl
       ∧ (lookupSpec_fiveSlotsFilled d tbl hS hRdepth).fuel [] = 6 * d + 10 :=
   ⟨rfl, rfl, rfl⟩
@@ -710,30 +710,30 @@ theorem lookupW_at_d_zero_is_empty (tbl : List Nat) (dim : Nat) (env : VarEnv) :
 #print axioms lookup_R_count_holds
 #print axioms lookup_R_count_at_every_d_holds
 
-#verify_clean Exercise.Spec.Lookup.segCohE_defines
-#verify_clean Exercise.Spec.Lookup.pevalAt_fix
-#verify_clean Exercise.Spec.Lookup.pevalAt_noCall
-#verify_clean Exercise.Spec.Lookup.Reach.pred
-#verify_clean Exercise.Spec.Lookup.Reach.seq
-#verify_clean Exercise.Spec.Lookup.ConvC.seq
-#verify_clean Exercise.Spec.Lookup.peval1_segNodeE
-#verify_clean Exercise.Spec.Lookup.peval1_segLeafE
-#verify_clean Exercise.Spec.Lookup.peval1_segBodyE_zero
-#verify_clean Exercise.Spec.Lookup.peval1_segBodyE_succ
-#verify_clean Exercise.Spec.Lookup.seg_ConvC
-#verify_clean Exercise.Spec.Lookup.peval1_lookupProg
-#verify_clean Exercise.Spec.Lookup.peval1_lookupProg2
-#verify_clean Exercise.Spec.Lookup.lookup_ConvC
-#verify_clean Exercise.Spec.Lookup.range_map_rev
-#verify_clean Exercise.Spec.Lookup.filter_rev_len
-#verify_clean Exercise.Spec.Lookup.rangeSum_add
-#verify_clean Exercise.Spec.Lookup.segCE_eval
-#verify_clean Exercise.Spec.Lookup.rangeSum_eq_tablePop
-#verify_clean Exercise.Spec.Lookup.lookup_R_count_holds
-#verify_clean Exercise.Spec.Lookup.lookup_R_holds
-#verify_clean Exercise.Spec.Lookup.lookup_R_count_at_every_d_holds
-#verify_clean Exercise.Spec.Lookup.lookup_S_at_d_zero_is_vacuous
-#verify_clean Exercise.Spec.Lookup.lookupW_at_d_zero_is_empty
-#verify_clean Exercise.Spec.Lookup.lookupSpec_fiveSlotsFilled_prog
+#verify_clean FormalRV.QParamSpec.Lookup.segCohE_defines
+#verify_clean FormalRV.QParamSpec.Lookup.pevalAt_fix
+#verify_clean FormalRV.QParamSpec.Lookup.pevalAt_noCall
+#verify_clean FormalRV.QParamSpec.Lookup.Reach.pred
+#verify_clean FormalRV.QParamSpec.Lookup.Reach.seq
+#verify_clean FormalRV.QParamSpec.Lookup.ConvC.seq
+#verify_clean FormalRV.QParamSpec.Lookup.peval1_segNodeE
+#verify_clean FormalRV.QParamSpec.Lookup.peval1_segLeafE
+#verify_clean FormalRV.QParamSpec.Lookup.peval1_segBodyE_zero
+#verify_clean FormalRV.QParamSpec.Lookup.peval1_segBodyE_succ
+#verify_clean FormalRV.QParamSpec.Lookup.seg_ConvC
+#verify_clean FormalRV.QParamSpec.Lookup.peval1_lookupProg
+#verify_clean FormalRV.QParamSpec.Lookup.peval1_lookupProg2
+#verify_clean FormalRV.QParamSpec.Lookup.lookup_ConvC
+#verify_clean FormalRV.QParamSpec.Lookup.range_map_rev
+#verify_clean FormalRV.QParamSpec.Lookup.filter_rev_len
+#verify_clean FormalRV.QParamSpec.Lookup.rangeSum_add
+#verify_clean FormalRV.QParamSpec.Lookup.segCE_eval
+#verify_clean FormalRV.QParamSpec.Lookup.rangeSum_eq_tablePop
+#verify_clean FormalRV.QParamSpec.Lookup.lookup_R_count_holds
+#verify_clean FormalRV.QParamSpec.Lookup.lookup_R_holds
+#verify_clean FormalRV.QParamSpec.Lookup.lookup_R_count_at_every_d_holds
+#verify_clean FormalRV.QParamSpec.Lookup.lookup_S_at_d_zero_is_vacuous
+#verify_clean FormalRV.QParamSpec.Lookup.lookupW_at_d_zero_is_empty
+#verify_clean FormalRV.QParamSpec.Lookup.lookupSpec_fiveSlotsFilled_prog
 
-end Exercise.Spec.Lookup
+end FormalRV.QParamSpec.Lookup

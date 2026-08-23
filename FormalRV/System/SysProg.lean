@@ -101,12 +101,24 @@ either type said so.
 A bare number is not a time.  Every time in this syntax carries its unit, and the printed form shows
 it. -/
 
-/-- The units a system program may quote time in. -/
+/-- **THE UNITS A SYSTEM PROGRAM MAY QUOTE TIME IN — ALL OF THEM REAL TIME.**
+
+⚠⚠ THE UNIT USED TO BE THE SURFACE-CODE CYCLE, AND THAT WAS THE WRONG KIND OF QUANTITY.  A cycle is
+a unit of the CODE, not of the machine: it says nothing until a reader also knows the cycle
+duration, and the listing did not carry one.  Worse, it is not even the right granularity at the
+physical level, where a CNOT is tens of nanoseconds and a code cycle is a thousand.
+
+★ SO A TIME IN A LISTING IS NOW A TIME.  `1000 ns`, `252 µs`, `4 ms`, `7 s` — standard notation,
+and the reader needs nothing else to know how long it is.
+
+⚠ The conversion from the schedule's cycle counts happens ONCE, in the emitter, at the machine's
+DECLARED cycle duration (`# cycle = …` in the provenance header).  `SYSTEM_MODEL_ASSUMPTIONS.md`
+and `ge2021_cycle_time_us` both put that at **1 µs**, and `ftq_vm` at `cycle_ns = 1000`. -/
 inductive TimeUnit where
-  /-- Surface-code cycles / QEC rounds — the natural unit for a schedule. -/
-  | cycles
-  /-- Nanoseconds — the natural unit for hardware. -/
   | ns
+  | us
+  | ms
+  | sec
   deriving DecidableEq, Repr
 
 /-- ⚠ THE UNIT IS A WORD, AND IT IS SEPARATED FROM THE MAGNITUDE.  It used to print `252cy`, which
@@ -114,8 +126,10 @@ is two problems at once: `cy` is an opaque abbreviation for a surface-code cycle
 stabiliser measurement), and running it onto the number made `r*252 + 4cy` read as if `4cy` were a
 term.  A listing exists to be read. -/
 def TimeUnit.pretty : TimeUnit → String
-  | .cycles => "cycles"
   | .ns => "ns"
+  | .us => "µs"
+  | .ms => "ms"
+  | .sec => "s"
 
 /-- **A TIME.**  A parametric magnitude AND its unit.  Neither is optional. -/
 structure Time where
@@ -128,12 +142,14 @@ def Time.pretty (t : Time) : String := t.value.pretty ++ " " ++ t.unit.pretty
 /-- Two times are comparable only in the same unit. -/
 def sameUnit (a b : Time) : Bool := a.unit == b.unit
 
-/-- **CONVERSION**, given the machine's clock.  The ONLY way to mix units — explicitly, through a
-declared `cycleTimeNs`. -/
-def Time.toNs (cycleTimeNs : Nat) (env : String → Nat) (t : Time) : Nat :=
+/-- **EVERY UNIT IN NANOSECONDS.**  ⚠ No longer takes a cycle duration: every unit here is real
+time, so the conversion is exact and machine-independent.  That is the point of the change. -/
+def Time.toNs (env : String → Nat) (t : Time) : Nat :=
   match t.unit with
-  | .cycles => t.value.eval env * cycleTimeNs
   | .ns => t.value.eval env
+  | .us => t.value.eval env * 1000
+  | .ms => t.value.eval env * 1000000
+  | .sec => t.value.eval env * 1000000000
 
 /-! ## §2. ★★ THE FIXED INSTRUCTION SET. -/
 
@@ -613,10 +629,10 @@ theorem progSyscalls_forRange_uniform (env : String → Nat) (v : String) (lo hi
 needs `10⁹` records. -/
 theorem billion_trip_loop_is_cheap (env : String → Nat) (n : Nat) (hn : env "n" = n) :
     progSyscalls env
-      (.forRange "i" (.lit 0) (.var "n") ⟨.lit 1, .cycles⟩
+      (.forRange "i" (.lit 0) (.var "n") ⟨.lit 1, .us⟩
         (.op ⟨.requestAncilla, [Site.ancAt (.var "i")],
-            ⟨.mul (.var "i") (.lit 1), .cycles⟩, false, [], [], []⟩)) = n := by
-  rw [progSyscalls_forRange_uniform env "i" (.lit 0) (.var "n") ⟨.lit 1, .cycles⟩ _ 1
+            ⟨.mul (.var "i") (.lit 1), .us⟩, false, [], [], []⟩)) = n := by
+  rw [progSyscalls_forRange_uniform env "i" (.lit 0) (.var "n") ⟨.lit 1, .us⟩ _ 1
         (fun _ => rfl)]
   simp [IdxExpr.eval, hn]
 
@@ -643,34 +659,38 @@ values.
 
 This is why a time is not a number. -/
 theorem unit_mismatch_is_caught :
-    sameUnit ⟨.lit 135, .cycles⟩ ⟨.lit 12000000, .ns⟩ = false
-      ∧ sameUnit ⟨.lit 135, .cycles⟩ ⟨.lit 1392, .cycles⟩ = true := by
+    sameUnit ⟨.lit 135, .us⟩ ⟨.lit 12000000, .ns⟩ = false
+      ∧ sameUnit ⟨.lit 135, .us⟩ ⟨.lit 1392, .us⟩ = true := by
   refine ⟨rfl, rfl⟩
 
-/-- **★★ AND CONVERSION IS EXPLICIT.**  At GE2021's `1000 ns` cycle, `135 cycles` IS `135000 ns` —
-but only because a clock was supplied.  Nothing converts silently. -/
-theorem conversion_needs_a_clock (env : String → Nat) :
-    Time.toNs 1000 env ⟨.lit 135, .cycles⟩ = 135000
-      ∧ Time.toNs 1000 env ⟨.lit 135, .ns⟩ = 135 := by
-  refine ⟨by norm_num [Time.toNs, IdxExpr.eval], by norm_num [Time.toNs, IdxExpr.eval]⟩
+/-- **★★ CONVERSION IS EXACT AND NEEDS NO CLOCK.**  Every unit is real time, so `135 µs` IS
+`135000 ns` as arithmetic — where the old `135 cycles` meant nothing until a reader was ALSO told the
+cycle duration, which the listing never carried. -/
+theorem conversion_is_exact (env : String → Nat) :
+    Time.toNs env ⟨.lit 135, .us⟩ = 135000
+      ∧ Time.toNs env ⟨.lit 135, .ns⟩ = 135
+      ∧ Time.toNs env ⟨.lit 4, .ms⟩ = 4000000
+      ∧ Time.toNs env ⟨.lit 7, .sec⟩ = 7000000000 := by
+  refine ⟨by norm_num [Time.toNs, IdxExpr.eval], by norm_num [Time.toNs, IdxExpr.eval],
+          by norm_num [Time.toNs, IdxExpr.eval], by norm_num [Time.toNs, IdxExpr.eval]⟩
 
 /-- **★ THE SAME MAGNITUDE IN TWO UNITS IS TWO DIFFERENT TIMES**, on any machine with a clock longer
 than one nanosecond — so the unit is load-bearing, not annotation. -/
 theorem unit_changes_the_meaning (env : String → Nat) :
-    Time.toNs 1000 env ⟨.lit 135, .cycles⟩ ≠ Time.toNs 1000 env ⟨.lit 135, .ns⟩ := by
+    Time.toNs env ⟨.lit 135, .us⟩ ≠ Time.toNs env ⟨.lit 135, .ns⟩ := by
   norm_num [Time.toNs, IdxExpr.eval]
 
 /-- **★ AND THE PRINTED FORM SHOWS IT.**  A reader auditing the listing sees the unit on every time,
 so the ambiguity cannot survive into the artifact. -/
 theorem printed_form_shows_units :
-    Time.pretty ⟨.lit 1392, .cycles⟩ = "1392 cycles"
+    Time.pretty ⟨.lit 1392, .us⟩ = "1392 µs"
       ∧ Time.pretty ⟨.lit 1392, .ns⟩ = "1392 ns" := by
   refine ⟨rfl, rfl⟩
 
 /-! ## §7. THE GATE. -/
 
 #verify_clean unit_mismatch_is_caught
-#verify_clean conversion_needs_a_clock
+#verify_clean conversion_is_exact
 #verify_clean unit_changes_the_meaning
 #verify_clean printed_form_shows_units
 #verify_clean pretty_is_bounded

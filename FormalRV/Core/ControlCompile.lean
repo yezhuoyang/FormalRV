@@ -241,8 +241,8 @@ a controlled measurement is not a controlled unitary.
 
 ⚠⚠ ADEQUACY IS OPEN, AND THE FILE THIS USED TO CITE DOES NOT EXIST.  The sentence here read
 "Adequacy (the projector formula for the compiled term) lives downstream where the extractor
-is visible (`FormalRV/Lang/CtrlRewire.lean`)".  Checked 2026-08-14: **`FormalRV/Lang/CtrlRewire.lean`
-has never existed**, and neither does the regression `FormalRV.Lang.ExD.ctrl_rewire_regression`
+is visible (`FormalRV/QParam/CtrlRewire.lean`)".  Checked 2026-08-14: **`FormalRV/QParam/CtrlRewire.lean`
+has never existed**, and neither does the regression `FormalRV.QParam.ExD.ctrl_rewire_regression`
 that `GateLangLower.lean:134-135` cited beside it — the two strings occurred nowhere but in the
 two comments, each pointing at the other's subject.  This section is the compiler and its
 syntax-level lemmas, and that is ALL that is proved: no theorem anywhere says the term

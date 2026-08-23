@@ -59,7 +59,7 @@
   the pure-arithmetic core: the Cuccaro MAJ/UMA chains, `cuccaroAdder`, `copyWindowTo`, `cxCascade`,
   `powerProduct`, and hence `gRunwayAdd` — the leaf of GE2021's carry-runway adder.
 -/
-import FormalRV.Shor.Program.GateLang
+import FormalRV.QParam.GateLang
 import FormalRV.Arithmetic.GateShift
 import FormalRV.Verifier.ProofGate
 

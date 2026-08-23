@@ -1,5 +1,5 @@
 /-
-  Exercise.Spec.GroverRead — ★★★★★ **THE LAST LINK OF `grover_S`: `readsProb` of the final state.**
+  FormalRV.QParamSpec.GroverRead — ★★★★★ **THE LAST LINK OF `grover_S`: `readsProb` of the final state.**
 
   `groverS` concludes `readsProb dim rec n s (c_eval C |0…0⟩) = groverProb n k`.  Every other level
   produces a `superOf` with known amplitudes; this connects that to the Born read-off
@@ -15,7 +15,7 @@
       legs).  The second measurement now guards on the RECORD, not on a wire the first one already
       projected, so the branch is no longer decided by algebra alone.  This is the
       record-starts-at-`|0⟩` / write-once contract appearing as the side condition it always was
-      (`Exercise/Parser.lean`'s `checkFile` enforces it syntactically);
+      (`FormalRV/QParamSpec/Parser.lean`'s `checkFile` enforces it syntactically);
     * the record index is NOT shifted by the lowering's `off` (the qubit index is), so
       `recordBand_lowers_eq` names `recE.eval … + (0 + k)` where it named `off + (…)`.  At the
       program's own `off = 0` the two coincide, so `grover_recordBand_is_recLoop` is unchanged in
@@ -27,7 +27,7 @@
   `qubits + j`, and `grover` declares `q: rec + n`; its readout cell is now
   `mzInto i ((rec + n) + i)`.  The two CONCRETE theorems at the foot (`grover_recordBand_is_recLoop`
   and `grover_readsProb_of_premeasurement`) had `(GExpr.var "rec").add (.var "i")` baked in, so
-  after the `.prog` change their `hC` hypothesis was unsatisfiable at `Exercise.Programs.grover`:
+  after the `.prog` change their `hC` hypothesis was unsatisfiable at `FormalRV.QParamSpec.Programs.grover`:
   the module still compiled, the `#verify_clean` lines still passed, and NOTHING in the file was
   about the program any more.  It surfaced only because two consumers failed to typecheck.
   ★ The generic layer needed no change — `recordBand_lowers_eq` was already parametric in `recE`,
@@ -35,7 +35,7 @@
   name the program were wrong, which is the point of keeping the pins separate from the algebra.
   `grover_readsProb_of_premeasurement` also DROPPED `hnr : n ≤ rec`: at base `rec + n` the
   separation it asserted is `n ≤ rec + n`, true for every `rec`, i.e. a hypothesis no caller could
-  fail.  See `Exercise/Spec/GroverAncilla.lean`'s `kz_groverProg` for the same shape.
+  fail.  See `FormalRV/QParamSpec/GroverAncilla.lean`'s `kz_groverProg` for the same shape.
 -/
 /-
   LANE: Grover — `readsProb` of the final state, the LAST link of `grover_S`.
@@ -44,19 +44,19 @@
   has not been one for some time — the module compiles clean, and the five `#verify_clean` lines at
   the foot are what state its standing.
 -/
-import Exercise.Spec.Grover
+import FormalRV.QParamSpec.Grover
 import FormalRV.Verifier.ProofGate
-import Exercise.Spec.GroverIterate
-import Exercise.Spec.GroverBandSpan
+import FormalRV.QParamSpec.GroverIterate
+import FormalRV.QParamSpec.GroverBandSpan
 
-namespace Exercise.Spec.Grover.Read
+namespace FormalRV.QParamSpec.Grover.Read
 
 open FormalRV.Framework
 open FormalRV.Framework.BaseCom (c_eval)
 open FormalRV.Framework.BaseUCom (proj)
 open FormalRV.Shor.ProgramAdapters.CircTwoRailBridge (pureOf)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf superOf)
-open FormalRV.Lang.Ex1 (bandAssign)
+open FormalRV.QParam.Ex1 (bandAssign)
 open Matrix
 
 
@@ -106,7 +106,7 @@ theorem embedU_outer {dim : Nat} (u : BaseUCom dim) (x y : Matrix (Fin (2 ^ dim)
         is `r := r XOR outcome` (`GateLangLower.lean`, `.measure` arm), so on a state where `r` is
         already set the two cancel, the guard reads `false`, the reset never fires and the cell does
         NOT release `q`.  This is a genuine precondition the old shape hid, not a convenience.
-        (Same contract `Exercise/Parser.lean`'s `checkFile` enforces syntactically as write-once.)
+        (Same contract `FormalRV/QParamSpec/Parser.lean`'s `checkFile` enforces syntactically as write-once.)
       * `hr : r < dim` and `hqr : q ≠ r` — the record exists and is a different wire.
 
     The `CNOT q r` in the conclusion is likewise replaced by `X r`: the measurement deposits the
@@ -499,7 +499,7 @@ theorem recLoop_eq_foldl (dim rec : Nat) : ∀ m : Nat,
       rfl
 
 open FormalRV.Shor.Program.GateLang
-open FormalRV.Lang (elabAt)
+open FormalRV.QParam (elabAt)
 
 /-- ★★ THE ELABORATED RECORD BAND LOWERS TO A FOLD OF `recCell`s — the EQUATIONAL companion of
     `Grover.recordBand_lowers`, which only says `isSome`.
@@ -522,10 +522,10 @@ theorem recordBand_lowers_eq {dim : Nat} (aenv : ArrEnv) (env envL : VarEnv) (g 
           (fun acc k => Com.useq acc
             (recCell dim (off + (0 + k))
               (recE.eval (("i", 0 + k) :: env) aenv + (0 + k)))) Com.cskip) := by
-  rw [FormalRV.Lang.elab_forRange]
-  exact Exercise.Spec.Grover.lower_unrollAsc_eq (fun k => by
-    rw [Circ.mzInto, FormalRV.Lang.elab_seq, FormalRV.Lang.elab_measure,
-      FormalRV.Lang.elab_cif, FormalRV.Lang.elab_X]
+  rw [FormalRV.QParam.elab_forRange]
+  exact FormalRV.QParamSpec.Grover.lower_unrollAsc_eq (fun k => by
+    rw [Circ.mzInto, FormalRV.QParam.elab_seq, FormalRV.QParam.elab_measure,
+      FormalRV.QParam.elab_cif, FormalRV.QParam.elab_X]
     rfl) _
 
 /-- ★★★ AT GROVER'S OWN ENVIRONMENT the record band IS `recLoop dim (rec + n) n`.
@@ -534,7 +534,7 @@ theorem recordBand_lowers_eq {dim : Nat} (aenv : ArrEnv) (env envL : VarEnv) (g 
     convention a program's surface slot `c[j]` denotes record wire `qubits + j`, and `grover`
     declares `q: rec + n` — so its readout cell is `mzInto i ((rec + n) + i)`.  Stating this at
     `rec` was not merely a weaker claim: `(GExpr.var "rec").add (.var "i")` is a DIFFERENT term
-    from the program's, so `hC` could not be discharged at `Exercise.Programs.grover` at all and
+    from the program's, so `hC` could not be discharged at `FormalRV.QParamSpec.Programs.grover` at all and
     the lane below was unreachable while still compiling.  That is the vacuity shape this file
     exists to rule out, so it is fixed here rather than worked around at the call sites.
     `recordBand_lowers_eq` needed no change — it was already parametric in `recE`. -/
@@ -577,7 +577,7 @@ theorem grover_readsProb_of_premeasurement
   exact readsProb_recLoop_superOf dim n (rec + n) s (Nat.le_add_left n rec) hfit hs α
 
 /-- ⚠ NON-VACUITY ANCHOR: `recLoop 6 4 2` is LITERALLY the record-band subterm of
-    `Grover.gN_lower` (`Exercise/Spec/Grover.lean`), by `rfl`.
+    `Grover.gN_lower` (`FormalRV/QParamSpec/Grover.lean`), by `rfl`.
 
     ⚠ **THE TERM CHANGED WITH THE CELL, AND IT WAS RE-READ OFF `gN_lower`, NOT GUESSED.**  Each
     cell was `meas q cskip cskip ⨾ meas q (CNOT q r ⨾ X q) cskip`; it is now
@@ -598,10 +598,10 @@ theorem recLoop_matches_gN_lower :
 #print axioms grover_readsProb_of_premeasurement
 #print axioms recLoop_matches_gN_lower
 
-#verify_clean Exercise.Spec.Grover.Read.pair_read
-#verify_clean Exercise.Spec.Grover.Read.readsProb_recLoop_superOf
-#verify_clean Exercise.Spec.Grover.Read.readsProb_recLoop_superOf_normSq
-#verify_clean Exercise.Spec.Grover.Read.grover_recordBand_is_recLoop
-#verify_clean Exercise.Spec.Grover.Read.grover_readsProb_of_premeasurement
+#verify_clean FormalRV.QParamSpec.Grover.Read.pair_read
+#verify_clean FormalRV.QParamSpec.Grover.Read.readsProb_recLoop_superOf
+#verify_clean FormalRV.QParamSpec.Grover.Read.readsProb_recLoop_superOf_normSq
+#verify_clean FormalRV.QParamSpec.Grover.Read.grover_recordBand_is_recLoop
+#verify_clean FormalRV.QParamSpec.Grover.Read.grover_readsProb_of_premeasurement
 
-end Exercise.Spec.Grover.Read
+end FormalRV.QParamSpec.Grover.Read

@@ -1,20 +1,20 @@
 /-
-  Exercise.Core.Normalise — `normE`, the ℕ-SOUND wire-expression normaliser, and its soundness.
+  FormalRV.QParamSpec.Core.Normalise — `normE`, the ℕ-SOUND wire-expression normaliser, and its soundness.
 
-  ⚠ THIS IS ALL THAT SURVIVES OF `Exercise/Core/Syntax.lean`.  That module defined `SCirc`, a
+  ⚠ THIS IS ALL THAT SURVIVES OF `FormalRV/QParamSpec/Core/Syntax.lean`.  That module defined `SCirc`, a
   SECOND surface AST with its own elaborator (`Core/Elab.lean`), sitting beside the `.qprog`
   parser — two concrete syntaxes for one circuit language, which is the shape
-  `one-canonical-proof-path-no-second-rail` forbids.  `Exercise/Parser.lean` is now the ONE
+  `one-canonical-proof-path-no-second-rail` forbids.  `FormalRV/QParamSpec/Parser.lean` is now the ONE
   grammar and it targets `Circ` directly, so the whole `SCirc` column is deleted.
 
   `normE` is kept because it is not about `SCirc` at all: it is a `GExpr → GExpr` fact, and it is
-  the load-bearing lemma of `Exercise/Core/PlacementLimit.lean` — the compiled REFUTATION of the
+  the load-bearing lemma of `FormalRV/QParamSpec/Core/PlacementLimit.lean` — the compiled REFUTATION of the
   recorded plan to remove the 68 `hsep`/`hdim` side conditions with a normaliser.  Deleting it
   would delete the evidence, not the scaffolding.
 -/
-import FormalRV.Shor.Program.GateLang
+import FormalRV.QParam.GateLang
 
-namespace Exercise.Core
+namespace FormalRV.QParamSpec.Core
 
 open FormalRV.Shor.Program.GateLang
 
@@ -128,4 +128,4 @@ theorem normE_eval : ∀ (e : GExpr) (env : VarEnv) (aenv : ArrEnv),
       · next p q hx hy => simp only [hx, hy, GExpr.eval]; split <;> rfl
       · simp [GExpr.eval]
 
-end Exercise.Core
+end FormalRV.QParamSpec.Core

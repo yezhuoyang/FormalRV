@@ -186,13 +186,18 @@ def parseIdx (s : String) : Option IdxExpr := do
 /-- `<expr>cy` or `<expr>ns`.  ⚠ A bare number is NOT a time; the unit is part of the grammar. -/
 def parseTime (s : String) : Option Time := do
   let t := tr s
-  -- ⚠ THE UNIT IS A WORD: `252 cycles`, `100 ns`.  The retired `252cy` form is REFUSED rather than
-  --   accepted alongside — two spellings for one concept is the shape this repo keeps finding
-  --   defects in, and `RoundTrip.lean` carries the control.
-  if t.endsWith " cycles" then
-    (parseIdx (tr (dpe 7 t))).map (fun v => (⟨v, .cycles⟩ : Time))
-  else if t.endsWith " ns" then
+  -- ⚠ REAL TIME, STANDARD NOTATION: `1000 ns`, `252 µs`, `4 ms`, `7 s`.  The retired `cycles`
+  --   unit is REFUSED — a surface-code cycle is a unit of the CODE, not of the machine, and it
+  --   said nothing until a reader was also told the cycle duration, which no listing carried.
+  -- ⚠ `µs`/`ms` are tested BEFORE the bare `s` so a `µs` suffix is not read as seconds.
+  if t.endsWith " ns" then
     (parseIdx (tr (dpe 3 t))).map (fun v => (⟨v, .ns⟩ : Time))
+  else if t.endsWith " µs" then
+    (parseIdx (tr (dpe 3 t))).map (fun v => (⟨v, .us⟩ : Time))
+  else if t.endsWith " ms" then
+    (parseIdx (tr (dpe 3 t))).map (fun v => (⟨v, .ms⟩ : Time))
+  else if t.endsWith " s" then
+    (parseIdx (tr (dpe 2 t))).map (fun v => (⟨v, .sec⟩ : Time))
   else none
 
 /-- Strip one layer of `[...]`. -/

@@ -1,5 +1,5 @@
 /-
-  Exercise.Core.Disjoint — THE AFFINE-STRIDED DECISION PROCEDURE.
+  FormalRV.QParamSpec.Core.Disjoint — THE AFFINE-STRIDED DECISION PROCEDURE.
   ══════════════════════════════════════════════════════════════
   LANE DECIDE.  `LANGUAGE.md` §3 concedes that wire disjointness "is not decidable by inspection"
   and that the checker must "emit the rest as proof obligations".  This file tests the hypothesis
@@ -36,14 +36,14 @@ import Mathlib.Tactic.NormNum
 import Mathlib.Order.MinMax
 import Mathlib.Algebra.Order.Ring.Defs
 
-namespace Exercise.Core
+namespace FormalRV.QParamSpec.Core
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
 /-! ## §0. THE CENSUS THIS PROCEDURE IS BUILT FOR
 
-Mechanical walk of every wire-position `GExpr` in `Exercise.Programs.{dj,grover,measAdder,lookup,
+Mechanical walk of every wire-position `GExpr` in `FormalRV.QParamSpec.Programs.{dj,grover,measAdder,lookup,
 shor}` together with the transitive gadget closure of each (1, 3, 11, 2, 25 gadgets — the counts
 the `.qprog` listings report).  A wire position is `X.q`, `H.q`, `Rz.q`, `CX.{a,b}`,
 `CCX.{a,b,c}`, `measure.q`, `ctrl.c`, `embed.off`, and every CALL ARGUMENT that lands in a wire
@@ -82,7 +82,7 @@ in the whole corpus that leaves Presburger arithmetic at all: no other wire ment
 ⚠ It does NOT fully collapse at its call site.  `unaryQROM` instantiates `segLen := W`,
 `segStride := 0`, which together with the range fact `j < W` reduces it to
 `posBase + posStride·(W-1-j)` — affine in `j`, but with the SYMBOLIC stride `posStride`, which
-`Exercise.Programs.lookup` leaves as a free program parameter.  The exception therefore survives as
+`FormalRV.QParamSpec.Programs.lookup` leaves as a free program parameter.  The exception therefore survives as
 an affine-with-symbolic-stride register rather than a literal-strided one.  §8.6 records exactly
 what the procedure can and cannot say about it.
 
@@ -453,7 +453,7 @@ is what caught it.
 ★ THE PROGRAM WAS THEN CORRECTED, not the check.  Both carriers now wrap the chained-carry `CX` in
 `ite (nonzero i)`; at `i = 0` there is genuinely no incoming carry (`c₀ = 0`), so `gidneyForward 1`
 is the bare `CCX(0,1,2)`, and for `i ≥ 1` the emitted list is byte-identical to before.
-`Exercise/Core/WireCensus.lean` §7 now measures
+`FormalRV/QParamSpec/Core/WireCensus.lean` §7 now measures
 
     gidneyAddMeasured n=1  aliasing gates: []            (n = 2, 3, 8 likewise, as before)
 
@@ -483,7 +483,7 @@ theorem truncation_creates_the_alias :
 
 /-! ### §8.4 Grover — inputs `[0,n)` vs AND-chain ancillas `[anc, anc+n-2)`
 
-`Exercise/Oracles.lean:47-53` (`andChain`).  Both strides are `1`, so `gcd = 1` divides everything
+`FormalRV/QParamSpec/Oracles.lean:47-53` (`andChain`).  Both strides are `1`, so `gcd = 1` divides everything
 and the congruence arm is USELESS here.  The box arm decides it — GIVEN the placement precondition
 `anc ≥ n`, which is a linear inequality over the parameters, not an injectivity obligation. -/
 
@@ -508,7 +508,7 @@ theorem grover_bad_placement_declined :
 /-! ### §8.5 Shor's phase / arithmetic split, and the register swaps -/
 
 /-- The phase register `[0, m)` and the arithmetic register placed at offset `m`
-    (`Exercise/Programs.lean:101`, `Circ.embed (v "m") …`). -/
+    (`FormalRV/QParamSpec/Programs.lean:101`, `Circ.embed (v "m") …`). -/
 theorem shor_phase_arith (m bits : Nat) : Disj ⟨0, 1, m⟩ ⟨(m : Int), 1, bits⟩ := by
   refine disj_of_below ?_
   intro i j hi _
@@ -699,4 +699,4 @@ theorem arms_agree_with_oracle :
        ⟨0,1,8⟩, ⟨8,1,8⟩, ⟨8,0,1⟩, ⟨3,2,8⟩, ⟨19,1,8⟩, ⟨107,-1,8⟩]).all id = true := by
   rfl
 
-end Exercise.Core
+end FormalRV.QParamSpec.Core

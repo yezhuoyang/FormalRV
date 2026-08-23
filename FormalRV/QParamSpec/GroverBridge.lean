@@ -1,5 +1,5 @@
 /-
-  Exercise.Spec.GroverBridge — ★★★★★ THE CIRCUIT ⟶ MATRIX BRIDGE.
+  FormalRV.QParamSpec.GroverBridge — ★★★★★ THE CIRCUIT ⟶ MATRIX BRIDGE.
 
   `Spec/GroverIterate.lean` §6 records a "third, unclaimed gap": *"nothing here says the PROGRAM's
   lowering IS these matrices."*  L1 reasons about `bandMat`/`Dmid`; `grover_S` is about `c_eval C`
@@ -13,21 +13,21 @@
   SCRATCH — the CIRCUIT ⟶ MATRIX bridge for one Grover iterate.
   `GroverIterate.lean` §6 residual 3: "nothing here says the PROGRAM's lowering IS these matrices."
 -/
-import Exercise.Spec.GroverDiffusion
+import FormalRV.QParamSpec.GroverDiffusion
 import FormalRV.Verifier.ProofGate
 
 open FormalRV.Framework
 open FormalRV.Framework.BaseCom (c_eval)
 open FormalRV.Shor.Program.GateLang
 open FormalRV.BQAlgo
-open FormalRV.Lang (elabAt unrollAsc comUnitary_useq)
+open FormalRV.QParam (elabAt unrollAsc comUnitary_useq)
 open FormalRV.Shor.ProgramAdapters.SignedBasis
   (comUnitary c_eval_of_comUnitary comUnitary_embedU comUnitary_cskip)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf)
-open FormalRV.Lang.Ex1 (bandMat bandAssign)
-open Exercise.Spec.Grover (groverGenv groverOracle_defines)
-open Exercise.Spec.Grover.L1
-open Exercise.Spec.GroverMcz
+open FormalRV.QParam.Ex1 (bandMat bandAssign)
+open FormalRV.QParamSpec.Grover (groverGenv groverOracle_defines)
+open FormalRV.QParamSpec.Grover.L1
+open FormalRV.QParamSpec.GroverMcz
 open Matrix
 
 set_option autoImplicit false
@@ -60,7 +60,7 @@ theorem lowersTo_seq {dim : Nat} {aenv : ArrEnv} {envL : VarEnv} {off : Nat} {a 
     LowersTo aenv envL off (a ⨾ b) (B * A) := by
   obtain ⟨Ca, ua, hCa, hua, hA⟩ := ha
   obtain ⟨Cb, ub, hCb, hub, hB⟩ := hb
-  exact ⟨Com.useq Ca Cb, UCom.seq ua ub, Exercise.Spec.lower_seq_eq aenv hCa hCb,
+  exact ⟨Com.useq Ca Cb, UCom.seq ua ub, FormalRV.QParamSpec.lower_seq_eq aenv hCa hCb,
     comUnitary_useq hua hub, by rw [uc_eval_seq, hA, hB]⟩
 
 theorem lowersTo_congr {dim : Nat} {aenv : ArrEnv} {envL : VarEnv} {off : Nat} {c : Circ}
@@ -74,7 +74,7 @@ theorem lowersTo_band {dim : Nat} (hd : 0 < dim) (aenv : ArrEnv) (envL : VarEnv)
   induction n with
   | zero => exact lowersTo_skip hd aenv envL off
   | succ k ih =>
-      rw [FormalRV.Lang.unrollAsc_succ]
+      rw [FormalRV.QParam.unrollAsc_succ]
       exact lowersTo_seq ih (hcell k)
 
 /-! ## §2. `bandMat` and `maskMat` ARE `UBand`s of gate matrices -/
@@ -88,7 +88,7 @@ theorem bandMat_eq_UBand (dim base : Nat) :
   | succ k ih =>
       show pad_u dim (base + k) hMatrix * bandMat dim base k
         = uc_eval (BaseUCom.H (base + k) : BaseUCom dim) * UBand _ k
-      rw [ih, FormalRV.Lang.Ex1.uc_eval_H_eq_pad]
+      rw [ih, FormalRV.QParam.Ex1.uc_eval_H_eq_pad]
 
 theorem maskMat_eq_UBand (dim base : Nat) (p : Nat → Bool) :
     ∀ n, maskMat dim base p n
@@ -110,7 +110,7 @@ theorem lowersTo_Hcell {dim : Nat} (aenv : ArrEnv) (env envL : VarEnv) (f off k 
     LowersTo (dim := dim) aenv envL off
       (elabAt groverGenv aenv (f + 1) (("i", 0 + k) :: env) (Circ.H (GExpr.var "i")))
       (uc_eval (BaseUCom.H (off + k) : BaseUCom dim)) := by
-  rw [FormalRV.Lang.elab_H, FormalRV.Lang.Ex1.eval_var_cons_self]
+  rw [FormalRV.QParam.elab_H, FormalRV.QParam.Ex1.eval_var_cons_self]
   refine ⟨_, _, rfl, comUnitary_embedU _, ?_⟩
   show uc_eval (BaseUCom.H (off + (0 + k)) : BaseUCom dim) = _
   rw [Nat.zero_add]
@@ -119,7 +119,7 @@ theorem lowersTo_Xcell {dim : Nat} (aenv : ArrEnv) (env envL : VarEnv) (f off k 
     LowersTo (dim := dim) aenv envL off
       (elabAt groverGenv aenv (f + 1) (("i", 0 + k) :: env) (Circ.X (GExpr.var "i")))
       (uc_eval (BaseUCom.X (off + k) : BaseUCom dim)) := by
-  rw [FormalRV.Lang.elab_X, FormalRV.Lang.Ex1.eval_var_cons_self]
+  rw [FormalRV.QParam.elab_X, FormalRV.QParam.Ex1.eval_var_cons_self]
   refine ⟨_, _, rfl, comUnitary_embedU _, ?_⟩
   show uc_eval (BaseUCom.X (off + (0 + k)) : BaseUCom dim) = _
   rw [Nat.zero_add]
@@ -135,10 +135,10 @@ theorem lowersTo_maskCell {dim : Nat} (hd : 0 < dim) (aenv : ArrEnv) (env envL :
       = Nat.testBit s k := by
     show Nat.testBit (sE.eval (("i", 0 + k) :: env) aenv)
         ((GExpr.var "i").eval (("i", 0 + k) :: env) aenv) = _
-    rw [hsE, FormalRV.Lang.Ex1.eval_var_cons_self, Nat.zero_add]
-  rw [FormalRV.Lang.elab_ite, hp]
+    rw [hsE, FormalRV.QParam.Ex1.eval_var_cons_self, Nat.zero_add]
+  rw [FormalRV.QParam.elab_ite, hp]
   by_cases hb : Nat.testBit s k
-  · rw [if_pos hb, if_pos hb, FormalRV.Lang.elab_skip]
+  · rw [if_pos hb, if_pos hb, FormalRV.QParam.elab_skip]
     exact lowersTo_skip hd aenv envL off
   · rw [if_neg hb, if_neg hb]
     exact lowersTo_Xcell aenv env envL f off k
@@ -151,7 +151,7 @@ theorem lowersTo_hBand {dim : Nat} (hd : 0 < dim) (aenv : ArrEnv) (env envL : Va
       (elabAt groverGenv aenv (f + 2) env
         (Circ.forRange "i" (.lit 0) nE (Circ.H (GExpr.var "i"))))
       (bandMat dim off (nE.eval env aenv)) := by
-  rw [FormalRV.Lang.elab_forRange]
+  rw [FormalRV.QParam.elab_forRange]
   show LowersTo aenv envL off
     (unrollAsc (fun k => elabAt groverGenv aenv (f + 1) (("i", 0 + k) :: env)
       (Circ.H (GExpr.var "i"))) (nE.eval env aenv - 0)) _
@@ -164,7 +164,7 @@ theorem lowersTo_xBand {dim : Nat} (hd : 0 < dim) (aenv : ArrEnv) (env envL : Va
       (elabAt groverGenv aenv (f + 2) env
         (Circ.forRange "i" (.lit 0) nE (Circ.X (GExpr.var "i"))))
       (maskMat dim off (fun _ => false) (nE.eval env aenv)) := by
-  rw [FormalRV.Lang.elab_forRange]
+  rw [FormalRV.QParam.elab_forRange]
   show LowersTo aenv envL off
     (unrollAsc (fun k => elabAt groverGenv aenv (f + 1) (("i", 0 + k) :: env)
       (Circ.X (GExpr.var "i"))) (nE.eval env aenv - 0)) _
@@ -181,7 +181,7 @@ theorem lowersTo_xMaskBand {dim : Nat} (hd : 0 < dim) (aenv : ArrEnv) (env envL 
         (Circ.forRange "i" (.lit 0) nE
           (Circ.ite (GPred.testBit sE (GExpr.var "i")) Circ.skip (Circ.X (GExpr.var "i")))))
       (maskMat dim off (Nat.testBit s) (nE.eval env aenv)) := by
-  rw [FormalRV.Lang.elab_forRange]
+  rw [FormalRV.QParam.elab_forRange]
   show LowersTo aenv envL off
     (unrollAsc (fun k => elabAt groverGenv aenv (f + 2) (("i", 0 + k) :: env)
       (Circ.ite (GPred.testBit sE (GExpr.var "i")) Circ.skip (Circ.X (GExpr.var "i"))))
@@ -205,7 +205,7 @@ theorem lowersTo_groverOracle {dim : Nat} (hd : 0 < dim) (aenv : ArrEnv) (env en
   obtain ⟨d, hfind, hparams, hbody⟩ := groverOracle_defines
   show LowersTo aenv envL off (elabAt groverGenv aenv (fu + 11 + 1) env
     (Circ.call "groverOracle" [nE, sE, ancE] MapExpr.idM)) _
-  rw [FormalRV.Lang.elab_call_idM groverGenv aenv (fu + 11) env hfind [nE, sE, ancE]
+  rw [FormalRV.QParam.elab_call_idM groverGenv aenv (fu + 11) env hfind [nE, sE, ancE]
         (m := MapExpr.idM) rfl, hparams, hbody]
   show LowersTo aenv envL off (elabAt groverGenv aenv (fu + 9 + 1 + 1) env
     (Circ.forRange "i" (.lit 0) (.lit (nE.eval env aenv))
@@ -215,7 +215,7 @@ theorem lowersTo_groverOracle {dim : Nat} (hd : 0 < dim) (aenv : ArrEnv) (env en
       ⨾ Circ.forRange "i" (.lit 0) (.lit (nE.eval env aenv))
           (Circ.ite (GPred.testBit (.lit (sE.eval env aenv)) (.var "i")) Circ.skip
             (Circ.X (.var "i"))))) _
-  rw [FormalRV.Lang.elab_seq, FormalRV.Lang.elab_seq]
+  rw [FormalRV.QParam.elab_seq, FormalRV.QParam.elab_seq]
   have hm1 := lowersTo_xMaskBand (dim := dim) hd aenv env envL (fu + 7) off
     (.lit (nE.eval env aenv)) (.lit (sE.eval env aenv)) (sE.eval env aenv) (fun _ => rfl)
   have hm2 := lowersTo_xMaskBand (dim := dim) hd aenv env envL (fu + 6) off
@@ -228,7 +228,7 @@ theorem lowersTo_groverDiffusion {dim : Nat} (hd : 0 < dim) (aenv : ArrEnv) (env
       (elabAt groverGenv aenv (fu + 10) env
         (Circ.call "mcz" [.var "n", .var "anc"] MapExpr.idM)) V) :
     LowersTo (dim := dim) aenv envL off
-      (elabAt groverGenv aenv (fu + 13) env Exercise.Programs.groverDiffusion)
+      (elabAt groverGenv aenv (fu + 13) env FormalRV.QParamSpec.Programs.groverDiffusion)
       (bandMat dim off ((GExpr.var "n").eval env aenv)
         * (maskMat dim off (fun _ => false) ((GExpr.var "n").eval env aenv) * V
             * maskMat dim off (fun _ => false) ((GExpr.var "n").eval env aenv))
@@ -239,8 +239,8 @@ theorem lowersTo_groverDiffusion {dim : Nat} (hd : 0 < dim) (aenv : ArrEnv) (env
       ⨾ Circ.call "mcz" [.var "n", .var "anc"] MapExpr.idM
       ⨾ Circ.forRange "i" (.lit 0) (.var "n") (Circ.X (.var "i"))
       ⨾ Circ.forRange "i" (.lit 0) (.var "n") (Circ.H (.var "i")))) _
-  rw [FormalRV.Lang.elab_seq, FormalRV.Lang.elab_seq, FormalRV.Lang.elab_seq,
-    FormalRV.Lang.elab_seq]
+  rw [FormalRV.QParam.elab_seq, FormalRV.QParam.elab_seq, FormalRV.QParam.elab_seq,
+    FormalRV.QParam.elab_seq]
   have hH1 := lowersTo_hBand (dim := dim) hd aenv env envL (fu + 10) off (.var "n")
   have hX1 := lowersTo_xBand (dim := dim) hd aenv env envL (fu + 9) off (.var "n")
   have hX2 := lowersTo_xBand (dim := dim) hd aenv env envL (fu + 7) off (.var "n")
@@ -279,7 +279,7 @@ theorem grover_iterate_lowering_is_the_L1_matrix_product
       -- (1) the ITERATE — the program's own loop body — lowers, measurement-free
       (elabAt groverGenv aenv (fu + 14) env
           (Circ.call "groverOracle" [.var "n", .var "s", .var "anc"] MapExpr.idM
-            ⨾ Exercise.Programs.groverDiffusion)).toBaseCom aenv dim envL base = some C
+            ⨾ FormalRV.QParamSpec.Programs.groverDiffusion)).toBaseCom aenv dim envL base = some C
       ∧ comUnitary C = some U
       -- (2) `Dorc` / `Dmcz` are the `mcz` GADGET's own extracted unitaries: L1's `hD` / `hDmid`
       ∧ (∃ mark : (Nat → Bool) → Bool, BasisAct dim Dorc (signFlip mark) id
@@ -318,14 +318,14 @@ theorem grover_iterate_lowering_is_the_L1_matrix_product
   have hIter : LowersTo (dim := dim) aenv envL base
       (elabAt groverGenv aenv (fu + 13 + 1) env
         (Circ.call "groverOracle" [.var "n", .var "s", .var "anc"] MapExpr.idM
-          ⨾ Exercise.Programs.groverDiffusion))
+          ⨾ FormalRV.QParamSpec.Programs.groverDiffusion))
       ((bandMat dim base n
           * (maskMat dim base (fun _ => false) n * uc_eval Um
               * maskMat dim base (fun _ => false) n)
           * bandMat dim base n)
         * (maskMat dim base (Nat.testBit s) n * uc_eval Uo
             * maskMat dim base (Nat.testBit s) n)) := by
-    rw [FormalRV.Lang.elab_seq]
+    rw [FormalRV.QParam.elab_seq]
     exact lowersTo_seq hOrc hDif
   obtain ⟨C, U, hC, hU, hUval⟩ := hIter
   exact ⟨C, U, uc_eval Uo, uc_eval Um, hC, hU, ⟨marko, hacto, fun x hx =>
@@ -346,7 +346,7 @@ theorem grover_iterate_lowering_is_the_L1_product
       -- (1) the ITERATE — the program's own loop body — lowers, measurement-free
       (elabAt groverGenv aenv (fu + 14) env
           (Circ.call "groverOracle" [.var "n", .var "s", .var "anc"] MapExpr.idM
-            ⨾ Exercise.Programs.groverDiffusion)).toBaseCom aenv dim envL base = some C
+            ⨾ FormalRV.QParamSpec.Programs.groverDiffusion)).toBaseCom aenv dim envL base = some C
       ∧ comUnitary C = some U
       -- (2) `Dorc` / `Dmcz` are the `mcz` GADGET's own extracted unitaries, and each is a
       --     diagonal sign flip — L1's `hD` / `hDmid` inputs
@@ -396,7 +396,7 @@ theorem grover_iterate_lowering_is_the_L1_product
 /-! ## §7. CONTROLS -/
 
 /-- ★ CONTROL 1 — **THE OBJECT IS THE PROGRAM'S OWN LOOP BODY.**  `rfl` against the PARSED
-    `Exercise.Programs.grover`, so the term §6 is about is not a lookalike written here.
+    `FormalRV.QParamSpec.Programs.grover`, so the term §6 is about is not a lookalike written here.
 
     ⚠ **THE READOUT CELL IS `Circ.mzInto`, NOT `Circ.mzRecord`, AND ITS SLOT IS `(rec+n)+i`.**
     The tail band is `Circ.mzInto i ((rec+n)+i)` = `measure i ((rec+n)+i) ⨾ cif ((rec+n)+i) (X i)`
@@ -407,11 +407,11 @@ theorem grover_iterate_lowering_is_the_L1_product
     either change because §6 is about the ITERATE (`groverOracle ⨾ groverDiffusion`), which
     contains no measurement and is therefore the same term before and after. -/
 theorem control_iterate_is_the_program_loop_body :
-    Exercise.Programs.grover
+    FormalRV.QParamSpec.Programs.grover
       = (Circ.forRange "i" (.lit 0) (.var "n") (Circ.H (.var "i"))
           ⨾ Circ.forRange "t" (.lit 0) (.var "k")
               (Circ.call "groverOracle" [.var "n", .var "s", .var "anc"] MapExpr.idM
-                ⨾ Exercise.Programs.groverDiffusion)
+                ⨾ FormalRV.QParamSpec.Programs.groverDiffusion)
           ⨾ Circ.forRange "i" (.lit 0) (.var "n")
               (Circ.mzInto (.var "i")
                 (((GExpr.var "rec").add (.var "n")).add (.var "i")))) := rfl
@@ -423,7 +423,7 @@ theorem control_iterate_at_a_chain_setting (hBS : BandSpan) (α : Nat → ℂ) :
     ∃ C : BaseCom 20,
       (elabAt groverGenv [] 14 [("n", 6), ("s", 5), ("anc", 7)]
           (Circ.call "groverOracle" [.var "n", .var "s", .var "anc"] MapExpr.idM
-            ⨾ Exercise.Programs.groverDiffusion)).toBaseCom [] 20 [] 0 = some C
+            ⨾ FormalRV.QParamSpec.Programs.groverDiffusion)).toBaseCom [] 20 [] 0 = some C
       ∧ c_eval C (superOf 20 (Finset.range (2 ^ 6)) α (bandAssign 0 6))
           = superOf 20 (Finset.range (2 ^ 6))
               (fun x => (if x = 5 then -(α x) else α x)

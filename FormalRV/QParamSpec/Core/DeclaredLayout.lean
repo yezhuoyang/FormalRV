@@ -1,5 +1,5 @@
 /-
-  Exercise.Core.DeclaredLayout — ★★★ WHAT THE DECLARED WIDTH ACTUALLY BUYS, AS A NUMBER AND AS
+  FormalRV.QParamSpec.Core.DeclaredLayout — ★★★ WHAT THE DECLARED WIDTH ACTUALLY BUYS, AS A NUMBER AND AS
   THEOREMS.  With ancillas INSIDE the gadget's own declared width, the placement-shaped side
   conditions become CONSEQUENCES OF `W`; the fit-shaped ones do not, and cannot.
 
@@ -54,7 +54,7 @@
 -/
 import FormalRV.Verifier.ProofGate
 
-namespace Exercise.Core.DeclaredLayout
+namespace FormalRV.QParamSpec.Core.DeclaredLayout
 
 /-! ### §1. The placement-shaped conditions, DISCHARGED under the declared layout -/
 
@@ -91,10 +91,10 @@ theorem fit_still_required (off n dim k : Nat)
 theorem fit_is_independent_of_the_layout :
     (0 + 2 < 4) ∧ (2 ≤ 4) ∧ ¬ (10 + (2 * 4 - 2) ≤ 12) := ⟨by omega, by omega, by omega⟩
 
-#verify_clean Exercise.Core.DeclaredLayout.hsep_of_loop_bound
-#verify_clean Exercise.Core.DeclaredLayout.hanc_of_W
-#verify_clean Exercise.Core.DeclaredLayout.hsep_is_instantiated_at_n_four
-#verify_clean Exercise.Core.DeclaredLayout.fit_still_required
-#verify_clean Exercise.Core.DeclaredLayout.fit_is_independent_of_the_layout
+#verify_clean FormalRV.QParamSpec.Core.DeclaredLayout.hsep_of_loop_bound
+#verify_clean FormalRV.QParamSpec.Core.DeclaredLayout.hanc_of_W
+#verify_clean FormalRV.QParamSpec.Core.DeclaredLayout.hsep_is_instantiated_at_n_four
+#verify_clean FormalRV.QParamSpec.Core.DeclaredLayout.fit_still_required
+#verify_clean FormalRV.QParamSpec.Core.DeclaredLayout.fit_is_independent_of_the_layout
 
-end Exercise.Core.DeclaredLayout
+end FormalRV.QParamSpec.Core.DeclaredLayout

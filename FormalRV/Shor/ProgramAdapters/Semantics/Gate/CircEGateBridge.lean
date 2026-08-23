@@ -70,7 +70,7 @@
 
   No `sorry`, no `native_decide`, no axioms beyond the prelude (enforced by `#verify_clean`).
 -/
-import FormalRV.Shor.Program.GateLang
+import FormalRV.QParam.GateLang
 import FormalRV.Shor.Program.GidneyPrograms
 import FormalRV.Shor.EGateShift
 import FormalRV.Shor.ProgramAdapters.EGateFlatten

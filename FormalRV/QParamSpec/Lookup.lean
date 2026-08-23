@@ -1,8 +1,8 @@
 /-
-  Exercise.Spec.Lookup — **`SPECS.md` §4 (WINDOWED TABLE LOOKUP / QROM) AS A LEAN OBJECT.**
+  FormalRV.QParamSpec.Lookup — **`SPECS.md` §4 (WINDOWED TABLE LOOKUP / QROM) AS A LEAN OBJECT.**
 
   The prose spec cannot be discharged by a proof.  This file turns each of its five lines into a
-  FIELD VALUE of `Exercise.Spec.GadgetSpec` (`Exercise/Spec/Norm.lean:119`), so that a missing line
+  FIELD VALUE of `FormalRV.QParamSpec.GadgetSpec` (`FormalRV/QParamSpec/Norm.lean:119`), so that a missing line
   is a TYPE ERROR and the circuit is carried, not cited.
 
   ## WHAT IS STATED HERE, AND WHAT IS NOT
@@ -16,7 +16,7 @@
   EXIT=0 and this file contributes 41 `#verify_clean` ACCEPTs (19 when that note was written;
   the count is re-measured, not carried forward).**  The previous note here said the
   opposite — that an in-flight change to `Circ.call`'s arity had `CostSym`, `Lang/Elab`, `Layering`
-  and `GateLangLower` red, that `lake build Exercise.Spec.Lookup` exited `1` without reaching this
+  and `GateLangLower` red, that `lake build FormalRV.QParamSpec.Lookup` exited `1` without reaching this
   file, and that every "compiled" / "`#verify_clean`" / "`#guard`" claim below should be read as a
   claim about the last green build.  That lane has landed; the claims below are about today's tree.
   §11 item 4 is closed.
@@ -59,12 +59,12 @@
 
   ### THE REPAIR, AND WHAT IT COST
 
-  `Exercise/programs/Lookup.qprog` — the SOURCE of `Exercise.Programs.lookup` — now calls
+  `Exercise/programs/Lookup.qprog` — the SOURCE of `FormalRV.QParamSpec.Programs.lookup` — now calls
   `unaryQROMCoh` / `unaryQROMSegCoh` instead of `unaryQROM` / `unaryQROMSeg`.  ⚠ **NO FROZEN FILE
   WAS EDITED.**  Both corrected gadgets already existed in `FormalRV/Shor/Program/GidneyPrograms.lean`
   (shipped 2026-07-30 for exactly this repair), so the change is the gadget name in the `.qprog`
-  source plus the two surface ports that mirror it (`Exercise/Core/Programs3.lean`,
-  `Exercise/Core/WireCensus.lean`).  `Exercise/ProgramsQ.lean`'s library gate checks the file's
+  source plus the two surface ports that mirror it (`FormalRV/QParamSpec/Core/Programs3.lean`,
+  `FormalRV/QParamSpec/Core/WireCensus.lean`).  `FormalRV/QParamSpec/ProgramsQ.lean`'s library gate checks the file's
   gadget blocks against the frozen library, so the two cannot drift.
 
   ⚠ **AND IT WAS NOT FREE — TWO LINES MOVED, exactly as §11 item 1 predicted for the first and did
@@ -226,8 +226,8 @@
   load here is `W` (clauses `hd`, `hW`), and the evidence that those clauses are not decoration is
   §8's two degeneracy theorems.
 -/
-import Exercise.Spec.Norm
-import Exercise.Programs
+import FormalRV.QParamSpec.Norm
+import FormalRV.QParamSpec.Programs
 import FormalRV.Shor.Program.Layering
 -- ★ 2026-08-18: `Circ.measSlots` — the classical slots a program WRITES, in program order and
 -- DELIBERATELY NOT deduplicated.  `Circ.wires` and `Layering.opSupports` merge qubit indices with
@@ -235,7 +235,7 @@ import FormalRV.Shor.Program.Layering
 -- every index-space claim has to name which of the two spaces it is about.  §10a-ter-bis and §10b.
 import FormalRV.Shor.Program.Elaborate
 -- `outcomeProb` — the shipped single-wire Born read-off; `N` reads ONE target wire, so no band
--- generalisation is needed here (contrast `Exercise/Spec/DJ.lean` §3, which had to add one).
+-- generalisation is needed here (contrast `FormalRV/QParamSpec/DJ.lean` §3, which had to add one).
 -- Its closure also supplies `CircTwoRailBridge.pureOf`.
 import FormalRV.Shor.ProgramAdapters.Semantics.Measured.CircBornRail
 -- ★ 2026-08-16: the corrected release.  `measANDUncompute_perfect` was the coherence theorem for
@@ -256,30 +256,30 @@ import FormalRV.Shor.ProgramAdapters.Semantics.BaseCom.RecordedRelease
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-namespace Exercise.Spec.Lookup
+namespace FormalRV.QParamSpec.Lookup
 
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
 open FormalRV.Framework.BaseCom (c_eval)
 open FormalRV.Framework.BaseUCom (proj)
-open FormalRV.Lang (elabAt)
+open FormalRV.QParam (elabAt)
 open FormalRV.Shor.Program.Layering (toffoliDepth maxLayerWidth opSupports)
 open FormalRV.Shor.ProgramAdapters.CircBornRail (outcomeProb)
 open FormalRV.Shor.ProgramAdapters.CircTwoRailBridge (pureOf)
-open Exercise.Spec (GadgetSpec comOps loopsRun)
+open FormalRV.QParamSpec (GadgetSpec comOps loopsRun)
 open Matrix
 
 /-! ## §1. THE PROGRAM, ITS ENVIRONMENTS, AND ITS FUEL — the `GadgetSpec` data fields -/
 
-/-- ★ **THE CIRCUIT.**  Not a copy: the canonical term of `Exercise/Programs.lean:81`. -/
-def lookupProg : Circ := Exercise.Programs.lookup
+/-- ★ **THE CIRCUIT.**  Not a copy: the canonical term of `FormalRV/QParamSpec/Programs.lean:81`. -/
+def lookupProg : Circ := FormalRV.QParamSpec.Programs.lookup
 
 /-- ★ Where its `call`s resolve.  Closure: `unaryQROM → unaryQROMSeg` (self-recursive), both in the
-Gidney library.  `Exercise.Oracles.exerciseGadgets` is prepended for uniformity with the other four
+Gidney library.  `FormalRV.QParamSpec.Oracles.exerciseGadgets` is prepended for uniformity with the other four
 lanes; `GadgetEnv.find` takes the first match and the two share no name, so this is the same
-environment `Exercise.GadgetLibrary.fullEnv` would give — without running `Emit`'s file-writing `#eval`. -/
+environment `FormalRV.QParamSpec.GadgetLibrary.fullEnv` would give — without running `Emit`'s file-writing `#eval`. -/
 def lookupGenv : GadgetEnv :=
-  Exercise.Oracles.exerciseGadgets ++ FormalRV.Shor.Program.GidneyPrograms.gidneyGadgets
+  FormalRV.QParamSpec.Oracles.exerciseGadgets ++ FormalRV.Shor.Program.GidneyPrograms.gidneyGadgets
 
 /-- ★ **THE TABLE, AND THE ZERO-PADDING TRAP MADE EXPLICIT.**
 
@@ -326,7 +326,7 @@ DJ's and Grover's are constant.  `6·d + 10` is the threshold at which the elabo
 and it is TIGHT at every `d ≥ 1` — §10b's measured minima are `16, 22, 28` at `d = 1, 2, 3`.
 ⚠⚠ **THIS DOCSTRING SAID `6·d + 7`, WHICH IS THE SUPERSEDED PROGRAM'S LAW AND IS FALSE OF THIS
 ONE**; the X-basis release is four fuel deeper (§10a-bis).  ★★ AND THE `isGround` CLAIM IS NO LONGER
-A `#guard`: `Exercise/Spec/LookupStructure.lean`'s `lookupElab_isGround` proves it ∀ `d`, ∀ `W`,
+A `#guard`: `FormalRV/QParamSpec/LookupStructure.lean`'s `lookupElab_isGround` proves it ∀ `d`, ∀ `W`,
 ∀ layout, ∀ table, by INDUCTION on the `unaryQROMSegCoh` recursion — the kernel never has to reduce
 `isGround` on a concrete term.  The law does not depend on `W` or on the layout, and that is now
 proved rather than measured.  ⚠ Fuel is the knob that fails SILENTLY (`elab_fuel_zero`); here it cannot,
@@ -356,11 +356,11 @@ operator (`SPEC_NORM.md` §1).
 So the precondition and the circuit it is about cannot come from two different texts.
 
 ⚠ **ONE CLAUSE IS NOT IN THE `.prog` FILE AND STAYS AS LEAN-SIDE GLUE** — exactly as
-`Exercise/Spec/Grover.lean` leaves `env = groverEnv …` outside its parse.  It is conjoined to the
+`FormalRV/QParamSpec/Grover.lean` leaves `env = groverEnv …` outside its parse.  It is conjoined to the
 parse in `LookupW` below, so nothing downstream is weakened; what changed is only WHERE it is
 written.
 
-  * **`hlen : tbl.length = 2 ^ d` — NOT EXPRESSIBLE, BY DESIGN.**  `SpecTem/00_GRAMMAR.md` §4
+  * **`hlen : tbl.length = 2 ^ d` — NOT EXPRESSIBLE, BY DESIGN.**  `FormalRV/QParamSpec/QParam/00_GRAMMAR.md` §4
     declares array parameters TOTAL (*"indexed `T[e]`, total — `T[k]` defined ∀ k"*), and the
     interpreter's `ArrEnv` is `List (String × (Nat → Nat))` with no length at all.  A length
     operator would be a NEW `GExpr` constructor — a machinery change this lane does not own, and
@@ -373,9 +373,9 @@ arm is literally `∀ x, x < b.eval … → holdsIn ((v,x) :: env) …`).  What 
 `SProp.holds` passed `ArrEnv := []`, and `GExpr.eval`'s `.idx` arm silently returns `0` for an
 absent table.  TWO things changed, together:
 
-  1. `Exercise/Parser.lean` now CONDITIONS that refusal on the file's `arrays` line — a read of a
+  1. `FormalRV/QParamSpec/Parser.lean` now CONDITIONS that refusal on the file's `arrays` line — a read of a
      DECLARED array is admitted, an undeclared name is still refused.  Both directions are
-     controls in `Exercise/ParserCheck.lean` ((ii), (ii-b), (ii-c)), differing in exactly one
+     controls in `FormalRV/QParamSpec/ParserCheck.lean` ((ii), (ii-b), (ii-c)), differing in exactly one
      header line, so the refusal stays attributable to the DECLARATION.
   2. `LookupW` below stops passing `[]` and passes the real supplier `lookupAenv tbl`.
 
@@ -415,7 +415,7 @@ precondition is not merely equivalent to the one this lane always proved under, 
 which names `GExpr.eval (("dim", dim) :: lookupEnv …) [] …` rather than `d`.  Those are defeq, but
 `omega` matches atoms SYNTACTICALLY, so a projection whose result feeds `omega` must go through
 `(LookupW_eq …).mp` to recover the bare-variable spelling.  Doing it HERE, once, is what keeps
-every downstream `hW.hanc`/`hW.hdim` site — including `Exercise/Spec/LookupStructure.lean`'s —
+every downstream `hW.hanc`/`hW.hdim` site — including `FormalRV/QParamSpec/LookupStructure.lean`'s —
 untouched.
 
 ⚠ ONE CONSTRUCTION SHAPE HAD TO MOVE: `{ hd := …, hW := … }` structure-instance syntax does not
@@ -696,7 +696,7 @@ nothing about it.  At the shipped demo layout the band overlaps the ADDRESS band
 is false there too.  ⇒ It becomes provable only together with the two missing well-formedness
 clauses …: the record band must be disjoint from the qubit bands, and `cleanInput` must put it in
 `|0⟩` … Those clauses are NOT added here because `lookupW`/`cleanInput` are read by
-`Exercise/Spec/LookupStructure.lean` as well."*  Both clauses are now IN: disjointness is
+`FormalRV/QParamSpec/LookupStructure.lean` as well."*  Both clauses are now IN: disjointness is
 STRUCTURAL (the record base IS the program's qubit width `ctrl + 1`, so no layout can overlap) plus
 `LookupW.hdim`'s `ctrl + 2^d ≤ dim`; cleanliness is `cleanInput`'s third clause.
 
@@ -769,7 +769,7 @@ real only because `S` is not yet proved in general. -/
   DIRTY.  `SPECS.md` §4's `A` line does not mention this wire at all; `A3` is what makes the
   omission refutable rather than rhetorical.  Its hypothesis `∃ k < 2^d, α k ≠ 0` is not decoration:
   at `α = 0` the state is the zero matrix and every support claim holds trivially.
-  ⚠ **AND `A3` IS NOT AN INDEPENDENT GUARD** — the same honesty `Exercise/Spec/DJ.lean` records
+  ⚠ **AND `A3` IS NOT AN INDEPENDENT GUARD** — the same honesty `FormalRV/QParamSpec/DJ.lean` records
   about its own `A3`.  Given `A2` and a non-zero state, `A3` follows (a state cannot be supported in
   both eigenspaces of one wire).  It is kept for its documentary role — deleting it is what a
   "tidying" hand would have to do — and must not be counted as a third independent clause.
@@ -874,7 +874,7 @@ the record's own `d`.  That is not cosmetic — the `CostExpr` produced by `peva
 free occurrences of `d` inside the table indices, so evaluating it at an environment binding a
 DIFFERENT `d` gives a different and wrong number (`rknown_must_carry_d`, second conjunct).  Residual
 (a); `lookup_R_count_at_every_d` (§10) is the ∀-`d` reading — ★ and it is a THEOREM since
-2026-08-20 (`Exercise/Spec/LookupResource.lean`), so residual (a) is closed for the COUNT half.
+2026-08-20 (`FormalRV/QParamSpec/LookupResource.lean`), so residual (a) is closed for the COUNT half.
 ⚠ It is NOT closed for `lookupRdepth`, which is a different obstruction (§11 item 6). -/
 def lookupRcount (d : Nat) (tbl : List Nat) (ce : CostExpr) : Prop :=
   ∀ W addrBase ancBase posBase posStride ctrl : Nat,
@@ -1061,7 +1061,7 @@ so a reader cannot tell which obligations are the real blockers.  ⇒ proved her
 "eight fields, not nine": the DELETION was right and the ARITHMETIC was wrong — count them at §9
 (`lowers`, `loopsLive`, `S_holds`, `A_holds`, `R_holds`, `R_depth_holds`, `N_moves_holds`).
 Corrected 2026-08-16, by the lane that discharged four of the seven
-(`Exercise/Spec/LookupStructure.lean`).
+(`FormalRV/QParamSpec/LookupStructure.lean`).
 
 Nothing new is proved: the five disjuncts were already discharged, one theorem each, and this
 assembles them.  That it is four lines is the point — the cost of the overstatement was never the
@@ -1180,9 +1180,9 @@ and it is removed rather than left as an uncompiled number (adversarial review 2
 
 ★★★ **SUPERSEDED 2026-08-16 — THE `isGround` HALF IS NOW A THEOREM, AND ∀-PARAMETRIC.**  This
 paragraph used to read *"the `isGround` half is a `#guard` in §10b rather than a theorem: the kernel
-does not reduce `FormalRV.Lang.isGround` on these terms (`rfl` fails)"*.  That diagnosis was right
+does not reduce `FormalRV.QParam.isGround` on these terms (`rfl` fails)"*.  That diagnosis was right
 about `rfl` and wrong about the conclusion: the route is not REDUCTION but INDUCTION on the
-recursion, and `Exercise/Spec/LookupStructure.lean`'s `segCall_OKb` / `lookupElab_isGround` take it
+recursion, and `FormalRV/QParamSpec/LookupStructure.lean`'s `segCall_OKb` / `lookupElab_isGround` take it
 at ABSTRACT `d`, `W`, layout and table.  ⚠ This theorem is not thereby obsolete — it is the only
 kernel-checked NEGATIVE control (`comReady` FAILS at `6d + 3`), and `lookupElab_isGround` says
 nothing about insufficiency. -/
@@ -1242,7 +1242,7 @@ structure LookupObligations (d : Nat) (tbl : List Nat) : Prop where
 
       ⚠⚠★★★★★★ **THE FIELD WAS `lookupS` UNTIL 2026-08-20 AND THAT WAS A FALSE CLAUSE, NOT A HARD
       ONE.**  `lookupS_fails_at_the_shipped_lowering` and `lookupS_holds_is_refuted_at_demoTbl`
-      (`Exercise/Spec/LookupStructure.lean`) PROVE the old field uninhabited at
+      (`FormalRV/QParamSpec/LookupStructure.lean`) PROVE the old field uninhabited at
       `(d, tbl) = (1, demoTbl)`, and the reason is structural — Gidney's X-basis measured
       AND-uncompute performs `2^d − 1` measurements, `Circ` keeps record slots and qubit wires in
       ONE index space, so the output is rank `≥ 2` on the record band while `lookupS` demands a
@@ -1271,14 +1271,14 @@ structure LookupObligations (d : Nat) (tbl : List Nat) : Prop where
   supplies it directly, so the bundle is SEVEN fields (⚠ this said EIGHT and was miscounted).
   ⇒ every remaining field is a real blocker, which is what makes this ledger readable.
 
-  ★★ 2026-08-16 — FOUR OF THE SEVEN ARE DISCHARGED, in `Exercise/Spec/LookupStructure.lean`:
+  ★★ 2026-08-16 — FOUR OF THE SEVEN ARE DISCHARGED, in `FormalRV/QParamSpec/LookupStructure.lean`:
   `lowers` and `loopsLive` ∀-parametrically (off an induction on the `unaryQROMSegCoh` recursion),
   `N_moves_holds` outright (which CLOSES `lookup_N`), and `A_holds` GIVEN `S_holds`.  ⚠ `loopsLive`
   is bookkeeping (§8 proves the field cannot fail) and `A_holds` is a corollary, not an independent
   proof.  THREE are owed: `S_holds`, `R_holds`, `R_depth_holds`. -/
   N_moves_holds : lookupNmoves
 
-/-- **★★★★★★ THE DELIVERABLE.**  `Exercise/SPECS.md` §4 as an inhabitant of the spec record —
+/-- **★★★★★★ THE DELIVERABLE.**  `FormalRV/QParamSpec/SPECS.md` §4 as an inhabitant of the spec record —
 modulo exactly the obligations above, and nothing else.  A FAMILY indexed by the address width and
 the table (residual (a)); every one of the five categories is a FIELD. -/
 noncomputable def lookupSpec (d : Nat) (tbl : List Nat) (h : LookupObligations d tbl) :
@@ -1311,7 +1311,7 @@ noncomputable def lookupSpec (d : Nat) (tbl : List Nat) (h : LookupObligations d
 
 /-- **PROVED — THE SPEC CARRIES *THIS* CIRCUIT.**  By `rfl`, so no restatement can drift. -/
 theorem lookupSpec_prog (d : Nat) (tbl : List Nat) (h : LookupObligations d tbl) :
-    (lookupSpec d tbl h).prog = Exercise.Programs.lookup := rfl
+    (lookupSpec d tbl h).prog = FormalRV.QParamSpec.Programs.lookup := rfl
 
 /-- **PROVED — AND *THIS* TABLE.**  `aenv` is a field, so the table is part of the spec rather than
 an assumption about an unnamed environment — the field `CircuitCert` has and `LoweringCert` needed
@@ -1321,7 +1321,7 @@ theorem lookupSpec_aenv (d : Nat) (tbl : List Nat) (h : LookupObligations d tbl)
 
 /-- ⚠⚠ **NOT A PAYOFF — A CONDITIONAL WITH AN ANTECEDENT THIS FILE ARGUES IS UNSATISFIABLE.**
 
-At every `W`-admitted point the elaboration of `Exercise.Programs.lookup` lowers, does at least one
+At every `W`-admitted point the elaboration of `FormalRV.QParamSpec.Programs.lookup` lowers, does at least one
 operation, and satisfies `lookupS_recorded` — *given* `h : LookupObligations d tbl`.  ⚠ It said
 `lookupS` until 2026-08-20; that clause is REFUTED (`LookupObligations.S_holds`), so the antecedent
 was not merely unproved but uninhabitable, and everything here was vacuous for a second reason on
@@ -1350,7 +1350,7 @@ theorem lookupSpec_S_on_the_circuit (d : Nat) (tbl : List Nat) (h : LookupObliga
 `d` inside one record; this states what the family says.  ⚠ Its hypothesis is the whole family of
 `R_holds`, so it is not free — it is the shape a ∀-`d` proof must deliver.
 
-★★★★★★ **DISCHARGED 2026-08-20 — `Exercise/Spec/LookupResource.lean`'s
+★★★★★★ **DISCHARGED 2026-08-20 — `FormalRV/QParamSpec/LookupResource.lean`'s
 `lookup_R_count_at_every_d_holds`.**  ⚠ The two hypotheses (`1 ≤ d`, `tbl.length = 2^d`) are NOT
 used: the proof holds at every `d` including `0` and at every `tbl` including a short one, because
 `R` reads the table only through `lookupAenv`'s total padding function.  They are kept in the
@@ -1507,7 +1507,7 @@ open FormalRV.Shor.ProgramAdapters.CircMzFragment (dRev dFrag dSem dSafeB dSafe_
 open FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge (mzChan)
 open FormalRV.Framework.BaseCom (c_eval_add c_eval_smul)
 
-/-- ⚠★★★★★ **THE SUPERSEDED PROGRAM.**  `Exercise.Programs.lookup` exactly as it stood until
+/-- ⚠★★★★★ **THE SUPERSEDED PROGRAM.**  `FormalRV.QParamSpec.Programs.lookup` exactly as it stood until
 2026-08-16: the same `X(ctrl)` and the same ten arguments, calling the Z-basis-release gadget
 `unaryQROM` instead of `unaryQROMCoh`.  Written out here rather than cited, so the negative control
 below is a theorem about an object that exists in this file.
@@ -1572,7 +1572,7 @@ def lookup_S_OLD (d : Nat) (tbl : List Nat) : Prop :=
 
 /-- The demo elaborate's REVERSIBLE PREFIX — everything up to the release's `measure`.  Written out
 rather than cited, and pinned to the elaborator by `demoPreComOLD_is_the_lowering`.  It is the term
-`Exercise/Spec/Lookup.lean`'s own `#eval` of `lookupElabOLD demoTbl 1 1 0 1 2 1 3` prints, minus its
+`FormalRV/QParamSpec/Lookup.lean`'s own `#eval` of `lookupElabOLD demoTbl 1 1 0 1 2 1 3` prints, minus its
 last two nodes: `X ctrl ; CCX ctrl addr anc ; (skip ; CX anc pos) ; CX ctrl anc ; (skip ; skip) ;
 CX ctrl anc`. -/
 def demoPreOLD : Circ :=
@@ -2261,7 +2261,7 @@ read, and PROVED,
 band, so the two are jointly satisfiable and the missing clause is real rather than
 hypothetical"*.  Its docstring proposed a `posBase + posStride·W + 1 ≤ cb`-style disjointness
 clause and deferred it, because `lookupW`/`cleanInput` are read by
-`Exercise/Spec/LookupStructure.lean` too.
+`FormalRV/QParamSpec/LookupStructure.lean` too.
 
 **ALL THREE CONJUNCTS ARE NOW FALSE, and each for a different reason** — which is why this is a
 restatement and not a repoint:
@@ -2499,7 +2499,7 @@ objects, so the refutation of the old one is not automatically a statement about
 longer carries a proof that it is right, and §10a-ter-bis says why.
 
 ⚠⚠ **AND SINCE 2026-08-19 THE FILE CARRIES MORE THAN "OPEN" — THE NAME UNDERSTATES IT.**
-`Exercise/Spec/LookupStructure.lean`'s `lookupS_fails_at_the_shipped_lowering` REFUTES
+`FormalRV/QParamSpec/LookupStructure.lean`'s `lookupS_fails_at_the_shipped_lowering` REFUTES
 `lookupS 1 demoTbl 5 demoEnv demoCom` outright, and `lookupS_holds_is_refuted_at_demoTbl` reads
 `¬ S_holds` off it.  The name is kept because the theorem below is unchanged and because the
 refutation lives downstream; do not read "stands open" as "no verdict".  ⚠ The verdict is about
@@ -2711,30 +2711,30 @@ private def lookupFootprint (tbl : List Nat) (d W ab nb pb ps c : Nat) : List Na
 --
 -- against `lookupFuel d = 6d + 10 = 10, 16, 22, 28`.  So the law is LOOSE at `d = 0` (where there
 -- is no recursion at all) and EXACT at every `d ≥ 1` — the opposite of what the old text said, and
--- the reason `Exercise/Spec/LookupStructure.lean`'s induction only closes in its
+-- the reason `FormalRV/QParamSpec/LookupStructure.lean`'s induction only closes in its
 -- extra-fuel-quantified form.  ★★ THESE GUARDS ARE NOW THE NEGATIVE HALF ONLY: the POSITIVE half
 -- (`isGround` at `6d + 10`) is the THEOREM `LookupStructure.lookupElab_isGround`, ∀ `d`, ∀ `W`,
 -- ∀ layout, ∀ table.  The `= false` guards below remain evaluation, not proof.
-#guard FormalRV.Lang.isGround (lookupElab demoTbl 0 2 0 0 0 1 2) = true
-#guard FormalRV.Lang.isGround (Circ.instantiate lookupGenv (lookupAenv demoTbl) 6
+#guard FormalRV.QParam.isGround (lookupElab demoTbl 0 2 0 0 0 1 2) = true
+#guard FormalRV.QParam.isGround (Circ.instantiate lookupGenv (lookupAenv demoTbl) 6
          (lookupEnv 0 2 0 0 0 1 2) lookupProg) = true      -- the measured minimum at d = 0
-#guard FormalRV.Lang.isGround (Circ.instantiate lookupGenv (lookupAenv demoTbl) 5
+#guard FormalRV.QParam.isGround (Circ.instantiate lookupGenv (lookupAenv demoTbl) 5
          (lookupEnv 0 2 0 0 0 1 2) lookupProg) = false     -- …and one below it
 
-#guard FormalRV.Lang.isGround (lookupElab demoTbl 1 1 0 1 2 1 3) = true
-#guard FormalRV.Lang.isGround (Circ.instantiate lookupGenv (lookupAenv demoTbl) 16
+#guard FormalRV.QParam.isGround (lookupElab demoTbl 1 1 0 1 2 1 3) = true
+#guard FormalRV.QParam.isGround (Circ.instantiate lookupGenv (lookupAenv demoTbl) 16
          (lookupEnv 1 1 0 1 2 1 3) lookupProg) = true      -- the measured minimum at d = 1
-#guard FormalRV.Lang.isGround (Circ.instantiate lookupGenv (lookupAenv demoTbl) 15
+#guard FormalRV.QParam.isGround (Circ.instantiate lookupGenv (lookupAenv demoTbl) 15
          (lookupEnv 1 1 0 1 2 1 3) lookupProg) = false     -- …and one below it
-#guard FormalRV.Lang.isGround (lookupElab [1,2,3,0,3,1,2,2] 2 2 0 2 4 1 7) = true
-#guard FormalRV.Lang.isGround (Circ.instantiate lookupGenv (lookupAenv [1,2,3,0,3,1,2,2]) 22
+#guard FormalRV.QParam.isGround (lookupElab [1,2,3,0,3,1,2,2] 2 2 0 2 4 1 7) = true
+#guard FormalRV.QParam.isGround (Circ.instantiate lookupGenv (lookupAenv [1,2,3,0,3,1,2,2]) 22
          (lookupEnv 2 2 0 2 4 1 7) lookupProg) = true      -- the measured minimum at d = 2
-#guard FormalRV.Lang.isGround (Circ.instantiate lookupGenv (lookupAenv [1,2,3,0,3,1,2,2]) 21
+#guard FormalRV.QParam.isGround (Circ.instantiate lookupGenv (lookupAenv [1,2,3,0,3,1,2,2]) 21
          (lookupEnv 2 2 0 2 4 1 7) lookupProg) = false
-#guard FormalRV.Lang.isGround (lookupElab [1,2,3,0,3,1,2,2] 3 2 0 3 6 1 9) = true
-#guard FormalRV.Lang.isGround (Circ.instantiate lookupGenv (lookupAenv [1,2,3,0,3,1,2,2]) 28
+#guard FormalRV.QParam.isGround (lookupElab [1,2,3,0,3,1,2,2] 3 2 0 3 6 1 9) = true
+#guard FormalRV.QParam.isGround (Circ.instantiate lookupGenv (lookupAenv [1,2,3,0,3,1,2,2]) 28
          (lookupEnv 3 2 0 3 6 1 9) lookupProg) = true      -- the measured minimum at d = 3
-#guard FormalRV.Lang.isGround (Circ.instantiate lookupGenv (lookupAenv [1,2,3,0,3,1,2,2]) 27
+#guard FormalRV.QParam.isGround (Circ.instantiate lookupGenv (lookupAenv [1,2,3,0,3,1,2,2]) 27
          (lookupEnv 3 2 0 3 6 1 9) lookupProg) = false
 
 -- ★ THE `d = 2` RELEASE SITES: three measurements, one per internal node, and the TOP one measures
@@ -2762,65 +2762,65 @@ private def lookupFootprint (tbl : List Nat) (d W ab nb pb ps c : Nat) : List Na
 
 /-! ### §10c. VERIFIER GATE — every theorem this file STATES AS PROVED -/
 
-#verify_clean Exercise.Spec.Lookup.lookupProg_is_lookupProgOLD_with_the_coherent_release
-#verify_clean Exercise.Spec.Lookup.demoComOLD_is_the_lowering
-#verify_clean Exercise.Spec.Lookup.demoPreComOLD_is_the_lowering
-#verify_clean Exercise.Spec.Lookup.demoComOLD_splits
-#verify_clean Exercise.Spec.Lookup.pureOf_bit_eq
-#verify_clean Exercise.Spec.Lookup.demoPreOLD_channel
-#verify_clean Exercise.Spec.Lookup.constPreOLD_channel
-#verify_clean Exercise.Spec.Lookup.oldRelease_reads_the_address
-#verify_clean Exercise.Spec.Lookup.oldChannel_is_the_mixture
-#verify_clean Exercise.Spec.Lookup.lookupOLD_S_false_at_demo
-#verify_clean Exercise.Spec.Lookup.lookupOLD_S_false_at_a_constant_table
+#verify_clean FormalRV.QParamSpec.Lookup.lookupProg_is_lookupProgOLD_with_the_coherent_release
+#verify_clean FormalRV.QParamSpec.Lookup.demoComOLD_is_the_lowering
+#verify_clean FormalRV.QParamSpec.Lookup.demoPreComOLD_is_the_lowering
+#verify_clean FormalRV.QParamSpec.Lookup.demoComOLD_splits
+#verify_clean FormalRV.QParamSpec.Lookup.pureOf_bit_eq
+#verify_clean FormalRV.QParamSpec.Lookup.demoPreOLD_channel
+#verify_clean FormalRV.QParamSpec.Lookup.constPreOLD_channel
+#verify_clean FormalRV.QParamSpec.Lookup.oldRelease_reads_the_address
+#verify_clean FormalRV.QParamSpec.Lookup.oldChannel_is_the_mixture
+#verify_clean FormalRV.QParamSpec.Lookup.lookupOLD_S_false_at_demo
+#verify_clean FormalRV.QParamSpec.Lookup.lookupOLD_S_false_at_a_constant_table
 -- ★ THE NEGATIVE CONTROL FOR THE CORRECTED `S` FIELD — the corrected line is not satisfiable for
 -- free: the superseded Z-basis release fails it at an INHABITED `W` point (`d = 1`).
-#verify_clean Exercise.Spec.Lookup.demoRec_zero_is_demoLoad
-#verify_clean Exercise.Spec.Lookup.demoRec_indices
-#verify_clean Exercise.Spec.Lookup.lookupS_recorded_fails_at_the_old_lowering
-#verify_clean Exercise.Spec.Lookup.oldConstChannel_is_the_mixture
-#verify_clean Exercise.Spec.Lookup.demoCom_is_the_lowering
-#verify_clean Exercise.Spec.Lookup.demo_release_is_measStep
-#verify_clean Exercise.Spec.Lookup.demoRelease_is_the_lowering
-#verify_clean Exercise.Spec.Lookup.demoRelease_records_into_a_private_slot
-#verify_clean Exercise.Spec.Lookup.LookupW_constrains_the_record_band
-#verify_clean Exercise.Spec.Lookup.demoCom_splits
-#verify_clean Exercise.Spec.Lookup.demoPrefix_transports_the_superposition
-#verify_clean Exercise.Spec.Lookup.demoLab5_is_the_AND
-#verify_clean Exercise.Spec.Lookup.demoLab5_released_is_the_load
+#verify_clean FormalRV.QParamSpec.Lookup.demoRec_zero_is_demoLoad
+#verify_clean FormalRV.QParamSpec.Lookup.demoRec_indices
+#verify_clean FormalRV.QParamSpec.Lookup.lookupS_recorded_fails_at_the_old_lowering
+#verify_clean FormalRV.QParamSpec.Lookup.oldConstChannel_is_the_mixture
+#verify_clean FormalRV.QParamSpec.Lookup.demoCom_is_the_lowering
+#verify_clean FormalRV.QParamSpec.Lookup.demo_release_is_measStep
+#verify_clean FormalRV.QParamSpec.Lookup.demoRelease_is_the_lowering
+#verify_clean FormalRV.QParamSpec.Lookup.demoRelease_records_into_a_private_slot
+#verify_clean FormalRV.QParamSpec.Lookup.LookupW_constrains_the_record_band
+#verify_clean FormalRV.QParamSpec.Lookup.demoCom_splits
+#verify_clean FormalRV.QParamSpec.Lookup.demoPrefix_transports_the_superposition
+#verify_clean FormalRV.QParamSpec.Lookup.demoLab5_is_the_AND
+#verify_clean FormalRV.QParamSpec.Lookup.demoLab5_released_is_the_load
 -- ⚠ `demoChannel_is_the_coherent_load`, `lookup_S_holds_at_demo` and
 -- `the_release_is_exactly_what_S_separates` STOOD HERE.  All three are WITHDRAWN on 2026-08-18 —
 -- see §10a-ter-bis for the statements and the two independent reasons each is false.
 -- `lookup_S_stands_open` is what this file now claims in their place.
-#verify_clean Exercise.Spec.Lookup.lookup_S_stands_open
-#verify_clean Exercise.Spec.Lookup.pureVec_is_pureOf
-#verify_clean Exercise.Spec.Lookup.lookupProg_is_not_comReady
-#verify_clean Exercise.Spec.Lookup.lookupW_is_inhabited
-#verify_clean Exercise.Spec.Lookup.lookupW_refusals_are_attributable
-#verify_clean Exercise.Spec.Lookup.lookupCost_sees_the_table
-#verify_clean Exercise.Spec.Lookup.lookup_N_refuted
-#verify_clean Exercise.Spec.Lookup.lookup_N_iff_moves
-#verify_clean Exercise.Spec.Lookup.lookup_release_measures_the_address
-#verify_clean Exercise.Spec.Lookup.lookup_loopsLive_is_vacuous
-#verify_clean Exercise.Spec.Lookup.d_zero_is_a_real_degeneracy
-#verify_clean Exercise.Spec.Lookup.W_zero_is_table_blind
-#verify_clean Exercise.Spec.Lookup.short_table_is_indistinguishable
-#verify_clean Exercise.Spec.Lookup.overwide_word_is_indistinguishable
-#verify_clean Exercise.Spec.Lookup.stride_zero_collides
-#verify_clean Exercise.Spec.Lookup.lookup_fuel_threshold
-#verify_clean Exercise.Spec.Lookup.rknown_must_carry_d
-#verify_clean Exercise.Spec.Lookup.lookupSpec_prog
-#verify_clean Exercise.Spec.Lookup.lookupSpec_aenv
-#verify_clean Exercise.Spec.Lookup.lookupSpec_S_on_the_circuit
+#verify_clean FormalRV.QParamSpec.Lookup.lookup_S_stands_open
+#verify_clean FormalRV.QParamSpec.Lookup.pureVec_is_pureOf
+#verify_clean FormalRV.QParamSpec.Lookup.lookupProg_is_not_comReady
+#verify_clean FormalRV.QParamSpec.Lookup.lookupW_is_inhabited
+#verify_clean FormalRV.QParamSpec.Lookup.lookupW_refusals_are_attributable
+#verify_clean FormalRV.QParamSpec.Lookup.lookupCost_sees_the_table
+#verify_clean FormalRV.QParamSpec.Lookup.lookup_N_refuted
+#verify_clean FormalRV.QParamSpec.Lookup.lookup_N_iff_moves
+#verify_clean FormalRV.QParamSpec.Lookup.lookup_release_measures_the_address
+#verify_clean FormalRV.QParamSpec.Lookup.lookup_loopsLive_is_vacuous
+#verify_clean FormalRV.QParamSpec.Lookup.d_zero_is_a_real_degeneracy
+#verify_clean FormalRV.QParamSpec.Lookup.W_zero_is_table_blind
+#verify_clean FormalRV.QParamSpec.Lookup.short_table_is_indistinguishable
+#verify_clean FormalRV.QParamSpec.Lookup.overwide_word_is_indistinguishable
+#verify_clean FormalRV.QParamSpec.Lookup.stride_zero_collides
+#verify_clean FormalRV.QParamSpec.Lookup.lookup_fuel_threshold
+#verify_clean FormalRV.QParamSpec.Lookup.rknown_must_carry_d
+#verify_clean FormalRV.QParamSpec.Lookup.lookupSpec_prog
+#verify_clean FormalRV.QParamSpec.Lookup.lookupSpec_aenv
+#verify_clean FormalRV.QParamSpec.Lookup.lookupSpec_S_on_the_circuit
 
-end Exercise.Spec.Lookup
+end FormalRV.QParamSpec.Lookup
 
 /-! ## §11. ⚠ THE RESIDUAL LEDGER — what a reviewer must not assume is done
 
 1. ★★★★★ **CLOSED-AND-REOPENED-SMALLER 2026-08-16 — `S` IS NO LONGER REFUTED; IT IS UNPROVED IN
    GENERAL AND PROVED AT THE DEMO POINT.**  This item used to read *"`S` IS EXPECTED FALSE, AND THE
    FIX IS TO THE PROGRAM, NOT TO THIS FILE … repointing the call is an edit to
-   `Exercise/Programs.lean`, which is not this lane's file; it is recorded rather than taken."*  The
+   `FormalRV/QParamSpec/Programs.lean`, which is not this lane's file; it is recorded rather than taken."*  The
    repair has now been taken, in `Exercise/programs/Lookup.qprog` (the program's SOURCE since
    `qprog_def`): `unaryQROM` ⟶ `unaryQROMCoh`.  ⚠ Its two predictions were both right — the
    Clifford tally moved `3 → 7` per node — and one thing it did NOT predict also moved: the fuel,
@@ -2870,7 +2870,7 @@ end Exercise.Spec.Lookup
    ∀-PARAMETRIC IN `d` (residual (a)).  `lookup_R_count_at_every_d` states the family reading;
    nothing proves it.  A structural fix would be a `Circ` node for bounded recursion, which
    `costSymN` could sum over the way it sums over `forRange`."*
-   `Exercise/Spec/LookupResource.lean` proves `lookup_R_count_holds : ∀ d tbl, lookup_R_count d tbl`
+   `FormalRV/QParamSpec/LookupResource.lean` proves `lookup_R_count_holds : ∀ d tbl, lookup_R_count d tbl`
    and `lookup_R_count_at_every_d_holds`, and **the prescribed structural fix was not needed**: no
    new `Circ` node, no change to `costSymN`, no second cost model.  What was actually missing was a
    convergence algebra for `Circ.pevalAt` (`Reach` / `ConvC`) — `pevalAt` is a whole-tree fixpoint
@@ -2883,11 +2883,11 @@ end Exercise.Spec.Lookup
 4. ★★ **CLOSED 2026-08-15 — THE FILE BUILDS.**  `lake build Exercise` is EXIT=0 and this file
    contributes 41 `#verify_clean` ACCEPTs (measured 2026-08-18; the note said 19).  This item used to read "THE FILE DOES NOT CURRENTLY
    BUILD": the `Circ.call` placement refactor (`(place : MapExpr)`) had left `CostSym.lean`,
-   `FormalRV/Lang/Elab.lean`, `Layering.lean`, `GateLangLower.lean` and
+   `FormalRV/QParam/Elab.lean`, `Layering.lean`, `GateLangLower.lean` and
    `Contract/Instances/CircSyntax.lean` unmigrated, so every "compiles today", every
    `#verify_clean` ACCEPT and every `#guard` in this file was UNVERIFIED.  That lane has landed and
    they have all now been run.  ⚠ Keep the shape of this item in mind rather than deleting it: the
-   file was right to say so, and the same class of note in `Exercise/Spec/MeasAdder.lean` turned out
+   file was right to say so, and the same class of note in `FormalRV/QParamSpec/MeasAdder.lean` turned out
    to be hiding three wrong numbers behind it.
 
 5. ⚠⚠ **REVISED AGAIN 2026-08-18 — THE SEMANTIC THEOREMS THIS ITEM POINTED AT ARE ABOUT THE
@@ -2990,7 +2990,7 @@ end Exercise.Spec.Lookup
     `lookupProg_is_lookupProgOLD_with_the_coherent_release`'s `rfl`.  Do not delete that theorem.
 
 11. ★★★★★ **NEW, 2026-08-16 — THE SYNTACTIC HALF OF THE RECURSION IS NOW AN INDUCTION.**
-    `Exercise/Spec/LookupStructure.lean`'s `segCall_OKb` is an induction on `d` over
+    `FormalRV/QParamSpec/LookupStructure.lean`'s `segCall_OKb` is an induction on `d` over
     `unaryQROMSegCoh`'s own `Circ.call` recursion, proving `isGround && comReady && ctrlFree` of the
     elaborate at EVERY `d`, `W`, layout and table.  ⚠ **THIS DOES NOT WEAKEN ITEM 1, AND MUST NOT BE
     READ AS PROGRESS ON IT.**  Item 1's obstruction is SEMANTIC: at `d ≥ 2` the release cells are

@@ -135,7 +135,7 @@ restate it in `GateLang.lean` — `GateLang.lean:789` promises the name in prose
    (`c_eval_of_comUnitary`). Gap **M8**.)
 
 2. **"There is no `Com → BaseUCom` extractor" (`NORM.md` §3). — STALE.**
-   There were two, and `FormalRV/Lang/Unitary.lean:174` (`comUnitary_eq_some_iff`) proves they are
+   There were two, and `FormalRV/QParam/Unitary.lean:174` (`comUnitary_eq_some_iff`) proves they are
    one function on one fragment. `NORM.md` §3's warning paragraph must be deleted.
 
 3. **"42 allowlisted rails." — It is 41.** `python scripts/check_semantics_rails.py` today:
@@ -159,14 +159,14 @@ restate it in `GateLang.lean` — `GateLang.lean:789` promises the name in prose
 ```
    Circ  (parametric source)
      │
-     │  ❶ ELABORATE   FormalRV.Lang.elabAt genv aenv fuel env c            Lang/Elab.lean:91
+     │  ❶ ELABORATE   FormalRV.QParam.elabAt genv aenv fuel env c            Lang/Elab.lean:91
      │                (definitionally Circ.instantiate, GateLang.lean:1203)
      │                Circ → Circ.  Structure only: no state, no matrix, no probability.
      │     rules      Lang/Elab.lean — 49 theorems, all #verify_clean
      │     justify    elab_seq :144 · elab_call :200 · elab_forRange/H/Down :239/:245/:251
      │                elab_ite_true/false :178/:182 · elab_inv :189 · elab_fuel_zero :101
      │
-     │  ❷ GROUNDNESS GUARD   FormalRV.Lang.isGround                         Lang/Elab.lean:329
+     │  ❷ GROUNDNESS GUARD   FormalRV.QParam.isGround                         Lang/Elab.lean:329
      │     justify    ground_of_elab :524   — elaboration REACHES the form (call-free, fuel ≥ depth)
      │                elab_id_of_ground :401 — the form is a FIXED POINT at every fuel
      │                elab_saturates :627   — fuel above `depth` is a no-op (call-free)
@@ -184,7 +184,7 @@ restate it in `GateLang.lean` — `GateLang.lean:789` promises the name in prose
    BaseCom dim
      │
      ├─❹u UNITARY FRAGMENT   comUnitary                    SignedCircBridge.lean:46
-     │      re-exported as FormalRV.Lang.comUnitary        Lang/Unitary.lean:132
+     │      re-exported as FormalRV.QParam.comUnitary        Lang/Unitary.lean:132
      │      justify  comUnitary_eq_some_iff  Lang/Unitary.lean:174   (= flattenU on measFreeB)
      │               comUnitary_isSome_iff   Lang/Unitary.lean:216
      │               measFreeB_toBaseCom     Lang/Unitary.lean:471   (syntax ⇒ measurement-free)
@@ -290,7 +290,7 @@ today. What `elabG` buys is three things the guard set cannot give:
 
 ```lean
 def sane (c : Circ) : Bool :=
-  lowerReady c && !c.hasCall && c.classicalOK && FormalRV.Lang.isGround c
+  lowerReady c && !c.hasCall && c.classicalOK && FormalRV.QParam.isGround c
 ```
 
 Layering permits it: `Lang/Elab.lean` imports only `GateLang` + `ProofGate`, so there is no cycle
@@ -310,21 +310,21 @@ tags refer to `SPEC_NORM.md`; every spec obligation must appear, `none` being a 
 
 ```lean
 /-
-  FormalRV.Lang.<Ex>_<Gadget> — <one line>.
+  FormalRV.QParam.<Ex>_<Gadget> — <one line>.
   SPEC: SPECS.md §<id>, quoted not restated.
   PATH: Circ --[elabAt]--> Circ (ground) --[isGround]--> --[toBaseCom]--> BaseCom --[comUnitary|nd_eval]-->
   Kernel-clean: no sorry / decide / native_decide / new axiom.  #verify_clean on every deliverable.
 -/
-import FormalRV.Lang.Unitary          -- brings Elab + GateLangLower + CostSym + the extractor
+import FormalRV.QParam.Unitary          -- brings Elab + GateLangLower + CostSym + the extractor
 import FormalRV.Verifier.ProofGate
 
 set_option autoImplicit false          -- MANDATORY: an auto-bound implicit is a vacuity hazard
 set_option relaxedAutoImplicit false
 
-namespace FormalRV.Lang.<Ex>
+namespace FormalRV.QParam.<Ex>
 
 open FormalRV.Shor.Program.GateLang
-open FormalRV.Lang
+open FormalRV.QParam
 open FormalRV.Framework
 
 /-! ## §0. THE PROGRAM, and the hypothesis on the caller's gadget library.
@@ -398,9 +398,9 @@ theorem prog_R_sound … := circCostSym?_sound (prog n q) env genv aenv <fuel> _
 /-- the hypothesis is not unsatisfiable -/ theorem prog_hyps_inhabited … := …
 /-- the guard really constrains -/ theorem not_isEnv_nil : ¬ IsEnv [] := …
 
-end FormalRV.Lang.<Ex>
+end FormalRV.QParam.<Ex>
 
-#verify_clean FormalRV.Lang.<Ex>.<every deliverable, one line each>
+#verify_clean FormalRV.QParam.<Ex>.<every deliverable, one line each>
 ```
 
 ### Where the template came from
@@ -605,7 +605,7 @@ theorem elabG_isSome_iff (genv aenv fuel env c) :
 (`elab_embed_is_not_flattened`, `Elab.lean:160`), so every gadget written inside a register embedding
 is currently outside the collapse fragment. The arm is `| .embed _ b => straightLine b`; the proof
 obligation is `gateShift_gateShift : gateShift o₁ (gateShift o₂ g) = gateShift (o₁+o₂) g`, which is
-**already proved** — but only in `FormalRV/Lang/ScratchD.lean:36`, a scratch file. Promote it to
+**already proved** — but only in `FormalRV/QParam/ScratchD.lean:36`, a scratch file. Promote it to
 `GateLang.lean` or `Core/GateToUComDef.lean` first.
 
 **M5 — restate the collapse on the `some` form.** `toBaseCom_c_equiv_embedU_toGate` and
@@ -670,8 +670,8 @@ lives in `genv`.
 **M10 — housekeeping the path implies.** Not lemmas, but they block the ratchet:
 `NORM.md` §1/§3 are stale (§0.4.2); `ALLOWLIST_BUDGET` should drop 42 → 41; ~20 docstrings name the
 deleted `Circ.toBaseCom!`; `inst_seq` is duplicated between `IdealQFT/Semantics.lean:176` and
-`IdealQFT/StageNestInst.lean:212`; and **nothing outside `FormalRV/Lang/` imports any `Lang` module,
+`IdealQFT/StageNestInst.lean:212`; and **nothing outside `FormalRV/QParam/` imports any `Lang` module,
 while `FormalRV.lean` — the sole `defaultTarget` — imports none of them.** The canonical path is
 currently an island: `lake build` does not compile it, and CI's Lean job does not cover it. Adding
-`import FormalRV.Lang.Unitary` to `FormalRV.lean` is the smallest change that makes "the canonical
+`import FormalRV.QParam.Unitary` to `FormalRV.lean` is the smallest change that makes "the canonical
 path is green" a statement about the shipped build.

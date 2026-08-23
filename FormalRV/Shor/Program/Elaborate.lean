@@ -5,7 +5,7 @@
 
   It used to define `Circ.elab : Nat → VarEnv → ArrEnv → Circ → Option (List Instr)`, a SECOND
   elaborator, together with its own flat `Instr` IR.  Both are DELETED.  `Circ.elab` was one of
-  the sixteen rival `Circ` semantics the one-semantics norm (`FormalRV/Lang/NORM.md`) exists to
+  the sixteen rival `Circ` semantics the one-semantics norm (`FormalRV/QParam/NORM.md`) exists to
   retire: it took a circuit as data and returned a rival target IR, so "what this program means"
   had one more possible answer.  It was on the allowlist as LEGACY and is now off it.
 
@@ -13,10 +13,10 @@
 
       Circ --Circ.instantiate--> Circ (ground) --Circ.toBaseCom--> BaseCom --c_eval--> state
 
-  (`FormalRV/Lang/CANONICAL.md`) does everything `elab` did and reaches a state, which `elab`
+  (`FormalRV/QParam/CANONICAL.md`) does everything `elab` did and reaches a state, which `elab`
   could not.  In particular `elab`'s only theorem, the H-band structure theorem `elab_H_band`
   (`∀ m base`, the parametric band elaborates to `[H base, …, H (base+m-1)]`), is STRICTLY
-  SUPERSEDED by `FormalRV/Lang/Ex1_ParallelH.lean`, which proves the same band statement on the
+  SUPERSEDED by `FormalRV/QParam/Ex1_ParallelH.lean`, which proves the same band statement on the
   canonical path — `elab_hBand_toBaseCom` (the lowering, at arbitrary offset) composed with
   `hBandCom_makes_uniform` (`c_eval` of the band on `|0…0⟩` is the uniform superposition, ∀ base,
   under `base + n ≤ dim`).  `elab_H_band` stopped at a `List Instr` and had to state its physics
@@ -37,7 +37,7 @@
 
   PURE DATA, COMPUTABLE — every claim here is `#guard`-able.  No amplitude, no `ℂ`, no state.
 -/
-import FormalRV.Shor.Program.GateLang
+import FormalRV.QParam.GateLang
 
 namespace FormalRV.Shor.Program.GateLang
 

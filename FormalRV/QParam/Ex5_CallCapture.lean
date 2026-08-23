@@ -1,9 +1,9 @@
 /-
-  FormalRV.Lang.Ex5_CallCapture — **EXERCISE 5: CALLS, SUBSTITUTION AND CAPTURE.**
+  FormalRV.QParam.Ex5_CallCapture — **EXERCISE 5: CALLS, SUBSTITUTION AND CAPTURE.**
 
   Everything here is LAYER 1. Every statement is an equation (or disequation) between `Circ`s.
   No state, no ket, no matrix, no `applyNat`, no `uc_eval`. The elaboration semantics is the one
-  from `FormalRV.Lang.Elab` (`elabAt = Circ.instantiate`); this module does not define a second.
+  from `FormalRV.QParam.Elab` (`elabAt = Circ.instantiate`); this module does not define a second.
 
   ## What the exercise asked, and what was found
 
@@ -52,15 +52,15 @@
   Its capture witness (`substE_capture`) is also discharged by `decide`, which this lane forbids;
   `cap_diverges` is proved by `injection` at abstract fuel instead.
 -/
-import FormalRV.Lang.Elab
+import FormalRV.QParam.Elab
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-namespace FormalRV.Lang.Ex5
+namespace FormalRV.QParam.Ex5
 
 open FormalRV.Shor.Program.GateLang
-open FormalRV.Lang
+open FormalRV.QParam
 
 /-! ## §1. Literalised substitutions — the one thing `instantiate` does that `expand` does not -/
 
@@ -831,7 +831,7 @@ theorem call_rule_wf_fires (aenv : ArrEnv) (f : Nat) (env : VarEnv) (x y : GExpr
 rather than inferred from the theorem statements above. -/
 
 section Illustration
-open FormalRV.Lang.Ex5
+open FormalRV.QParam.Ex5
 
 -- (b) CAPTURE. `expand1` first, then elaborate: the caller's `i = 5` has been overwritten by the
 -- callee's loop index. Prints `X(0) X(1)`.
@@ -851,51 +851,51 @@ open FormalRV.Lang.Ex5
 
 end Illustration
 
-end FormalRV.Lang.Ex5
+end FormalRV.QParam.Ex5
 
 /-! ## §8. Verifier gate -/
 
-#verify_clean FormalRV.Lang.Ex5.litσ_zip
-#verify_clean FormalRV.Lang.Ex5.call_rule
-#verify_clean FormalRV.Lang.Ex5.expand1_call
-#verify_clean FormalRV.Lang.Ex5.call_rule_expand1
-#verify_clean FormalRV.Lang.Ex5.call_rule_by_value
-#verify_clean FormalRV.Lang.Ex5.call_rule_nested
-#verify_clean FormalRV.Lang.Ex5.capGenv_find
-#verify_clean FormalRV.Lang.Ex5.cap_elab
-#verify_clean FormalRV.Lang.Ex5.cap_expand1
-#verify_clean FormalRV.Lang.Ex5.cap_agree_of_stable
-#verify_clean FormalRV.Lang.Ex5.cap_diverges
-#verify_clean FormalRV.Lang.Ex5.Avoids.mono
-#verify_clean FormalRV.Lang.Ex5.Avoids.filter
-#verify_clean FormalRV.Lang.Ex5.succ_of_depth_le'
-#verify_clean FormalRV.Lang.Ex5.find?_litσ
-#verify_clean FormalRV.Lang.Ex5.litσ_filter
-#verify_clean FormalRV.Lang.Ex5.eval_subst_litσ
-#verify_clean FormalRV.Lang.Ex5.eval_subst_litσ_pred
-#verify_clean FormalRV.Lang.Ex5.eval_cons_notFree
-#verify_clean FormalRV.Lang.Ex5.litσ_cons_of_avoids
-#verify_clean FormalRV.Lang.Ex5.elab_substE_lit
-#verify_clean FormalRV.Lang.Ex5.call_rule_raw
-#verify_clean FormalRV.Lang.Ex5.cap_raw_ok
-#verify_clean FormalRV.Lang.Ex5.missGenv_find
-#verify_clean FormalRV.Lang.Ex5.unknown_call_defeats_capture_freedom
-#verify_clean FormalRV.Lang.Ex5.arityGenv_find
-#verify_clean FormalRV.Lang.Ex5.arity_short
-#verify_clean FormalRV.Lang.Ex5.arity_short_is_silent_default
-#verify_clean FormalRV.Lang.Ex5.arity_short_reads_zero
-#verify_clean FormalRV.Lang.Ex5.arity_short_reads_caller
-#verify_clean FormalRV.Lang.Ex5.arity_short_captured_by_caller_loop
-#verify_clean FormalRV.Lang.Ex5.arity_zero_reads_caller
-#verify_clean FormalRV.Lang.Ex5.arity_long_drops
-#verify_clean FormalRV.Lang.Ex5.unrollAsc_two
-#verify_clean FormalRV.Lang.Ex5.litArgs_map_subst
-#verify_clean FormalRV.Lang.Ex5.unbound_formal_fires
-#verify_clean FormalRV.Lang.Ex5.call_rule_wf_fires
-#verify_clean FormalRV.Lang.Ex5.zip_keys
-#verify_clean FormalRV.Lang.Ex5.find?_eq_none_of_not_mem_keys
-#verify_clean FormalRV.Lang.Ex5.unbound_formal_reads_caller
-#verify_clean FormalRV.Lang.Ex5.every_formal_bound
-#verify_clean FormalRV.Lang.Ex5.arity_of_callsWellFormed
-#verify_clean FormalRV.Lang.Ex5.callsResolve_of_callsWellFormed
-#verify_clean FormalRV.Lang.Ex5.call_rule_wf
+#verify_clean FormalRV.QParam.Ex5.litσ_zip
+#verify_clean FormalRV.QParam.Ex5.call_rule
+#verify_clean FormalRV.QParam.Ex5.expand1_call
+#verify_clean FormalRV.QParam.Ex5.call_rule_expand1
+#verify_clean FormalRV.QParam.Ex5.call_rule_by_value
+#verify_clean FormalRV.QParam.Ex5.call_rule_nested
+#verify_clean FormalRV.QParam.Ex5.capGenv_find
+#verify_clean FormalRV.QParam.Ex5.cap_elab
+#verify_clean FormalRV.QParam.Ex5.cap_expand1
+#verify_clean FormalRV.QParam.Ex5.cap_agree_of_stable
+#verify_clean FormalRV.QParam.Ex5.cap_diverges
+#verify_clean FormalRV.QParam.Ex5.Avoids.mono
+#verify_clean FormalRV.QParam.Ex5.Avoids.filter
+#verify_clean FormalRV.QParam.Ex5.succ_of_depth_le'
+#verify_clean FormalRV.QParam.Ex5.find?_litσ
+#verify_clean FormalRV.QParam.Ex5.litσ_filter
+#verify_clean FormalRV.QParam.Ex5.eval_subst_litσ
+#verify_clean FormalRV.QParam.Ex5.eval_subst_litσ_pred
+#verify_clean FormalRV.QParam.Ex5.eval_cons_notFree
+#verify_clean FormalRV.QParam.Ex5.litσ_cons_of_avoids
+#verify_clean FormalRV.QParam.Ex5.elab_substE_lit
+#verify_clean FormalRV.QParam.Ex5.call_rule_raw
+#verify_clean FormalRV.QParam.Ex5.cap_raw_ok
+#verify_clean FormalRV.QParam.Ex5.missGenv_find
+#verify_clean FormalRV.QParam.Ex5.unknown_call_defeats_capture_freedom
+#verify_clean FormalRV.QParam.Ex5.arityGenv_find
+#verify_clean FormalRV.QParam.Ex5.arity_short
+#verify_clean FormalRV.QParam.Ex5.arity_short_is_silent_default
+#verify_clean FormalRV.QParam.Ex5.arity_short_reads_zero
+#verify_clean FormalRV.QParam.Ex5.arity_short_reads_caller
+#verify_clean FormalRV.QParam.Ex5.arity_short_captured_by_caller_loop
+#verify_clean FormalRV.QParam.Ex5.arity_zero_reads_caller
+#verify_clean FormalRV.QParam.Ex5.arity_long_drops
+#verify_clean FormalRV.QParam.Ex5.unrollAsc_two
+#verify_clean FormalRV.QParam.Ex5.litArgs_map_subst
+#verify_clean FormalRV.QParam.Ex5.unbound_formal_fires
+#verify_clean FormalRV.QParam.Ex5.call_rule_wf_fires
+#verify_clean FormalRV.QParam.Ex5.zip_keys
+#verify_clean FormalRV.QParam.Ex5.find?_eq_none_of_not_mem_keys
+#verify_clean FormalRV.QParam.Ex5.unbound_formal_reads_caller
+#verify_clean FormalRV.QParam.Ex5.every_formal_bound
+#verify_clean FormalRV.QParam.Ex5.arity_of_callsWellFormed
+#verify_clean FormalRV.QParam.Ex5.callsResolve_of_callsWellFormed
+#verify_clean FormalRV.QParam.Ex5.call_rule_wf

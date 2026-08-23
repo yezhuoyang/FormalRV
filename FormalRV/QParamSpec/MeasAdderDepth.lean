@@ -1,5 +1,5 @@
 /-
-  Exercise.Spec.MeasAdderDepth — ⚠⚠ `measAdder_R_depth` IS **REFUTED**, AND DISCHARGED UP TO ONE
+  FormalRV.QParamSpec.MeasAdderDepth — ⚠⚠ `measAdder_R_depth` IS **REFUTED**, AND DISCHARGED UP TO ONE
   SIDE CONDITION ON THE RECORD BASE.  MeasAdder is 4 of 10 through this route, not 5.
 
   ⚠⚠⚠ **2026-08-18 — THE HEADLINE CHANGED, AND IT IS NOT A WEAKENING.**  `GateLangLower` now
@@ -22,7 +22,7 @@
   (re-measured: `22, 36, 50, 64` at `n = 2…5`, and `cb`-blind).  What moved is the SIDE CONDITION.
 
   ⚠ THE PRIOR RECON SAID A CHAIN INDUCTION "EXISTS NOWHERE" AND THAT WAS HALF WRONG — but the
-  correction is not simply "use `stepAll_chain`".  `FormalRV.Lang.ExH.stepAll_chain`
+  correction is not simply "use `stepAll_chain`".  `FormalRV.QParam.ExH.stepAll_chain`
   (`ExH_QFT.lean:1004`) is USABLE and NOT SUFFICIENT, for two measured reasons:
     1. it has NO FRAME CLAUSE — it says nothing about wires outside the op's support, and measAdder
        needs the frame in four places (the final CX cascade must not disturb the carry `3(n−1)+2`;
@@ -41,24 +41,24 @@
   explanation.
 -/
 /-
-  Exercise.Spec.MeasAdderDepth — `measAdder_R_depth` CONJUNCT 2:
+  FormalRV.QParamSpec.MeasAdderDepth — `measAdder_R_depth` CONJUNCT 2:
   `circDepth env [] (elabProg env) = 12 * nOf env - 5`, ∀-parametrically under `measAdder_W`.
 -/
-import Exercise.Spec.MeasAdderResource
+import FormalRV.QParamSpec.MeasAdderResource
 import FormalRV.Verifier.ProofGate
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 set_option maxRecDepth 8000
 
-namespace Exercise.Spec.MeasAdder
+namespace FormalRV.QParamSpec.MeasAdder
 
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
-open FormalRV.Lang (elabAt)
-open FormalRV.Lang.ExH (Sched stepAll schedAll circDepth opWires)
+open FormalRV.QParam (elabAt)
+open FormalRV.QParam.ExH (Sched stepAll schedAll circDepth opWires)
 open FormalRV.Shor.Program.Layering (opSupports)
-open Exercise.Programs (measAdder)
+open FormalRV.QParamSpec.Programs (measAdder)
 
 /-! ## §D1. THE SCHEDULER STEP, EXACTLY -/
 
@@ -633,29 +633,29 @@ theorem SupW_seq {env : VarEnv} {aenv : ArrEnv} {a b : Circ} {La Lb : List (List
 
 theorem SupW_skip {env : VarEnv} {aenv : ArrEnv} : SupW env aenv Circ.skip [] := ⟨[], rfl, rfl⟩
 
-/-- ★ **`SupW` IS AN INSTANCE OF THE ONE TRAVERSAL** (`Exercise/Core/Ledger.lean`): the
+/-- ★ **`SupW` IS AN INSTANCE OF THE ONE TRAVERSAL** (`FormalRV/QParamSpec/Core/Ledger.lean`): the
     list-concatenation ledger, with `SupW_skip`/`SupW_seq` as its two facts.  Everything below
     that walks the elaborate — both loop rules and both `ite` arms — comes from there. -/
-def supWLedger (env : VarEnv) (aenv : ArrEnv) : Exercise.Core.Ledger (List (List Nat)) :=
-  Exercise.Core.Ledger.ofList (SupW env aenv) SupW_skip (fun ha hb => SupW_seq ha hb)
+def supWLedger (env : VarEnv) (aenv : ArrEnv) : FormalRV.QParamSpec.Core.Ledger (List (List Nat)) :=
+  FormalRV.QParamSpec.Core.Ledger.ofList (SupW env aenv) SupW_skip (fun ha hb => SupW_seq ha hb)
 
 private theorem sw_elab_ite_pos {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) (p : GPred)
     (a b : Circ) (hp : p.eval eenv aenv = true) {L : List (List Nat)}
     (ha : SupW lenv aenv (elabAt genv aenv f eenv a) L) :
     SupW lenv aenv (elabAt genv aenv (f + 1) eenv (Circ.ite p a b)) L :=
-  Exercise.Core.Ledger.elab_ite_pos (Q := fun c => SupW lenv aenv c L) genv aenv f eenv a b hp ha
+  FormalRV.QParamSpec.Core.Ledger.elab_ite_pos (Q := fun c => SupW lenv aenv c L) genv aenv f eenv a b hp ha
 
 private theorem sw_elab_ite_neg {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) (p : GPred)
     (a b : Circ) (hp : p.eval eenv aenv = false) {L : List (List Nat)}
     (hbb : SupW lenv aenv (elabAt genv aenv f eenv b) L) :
     SupW lenv aenv (elabAt genv aenv (f + 1) eenv (Circ.ite p a b)) L :=
-  Exercise.Core.Ledger.elab_ite_neg (Q := fun c => SupW lenv aenv c L) genv aenv f eenv a b hp hbb
+  FormalRV.QParamSpec.Core.Ledger.elab_ite_neg (Q := fun c => SupW lenv aenv c L) genv aenv f eenv a b hp hbb
 
 /-- An unrolled loop emits the concatenation of its cells' supports, at abstract trip count. -/
 theorem SupW_unrollAsc (env : VarEnv) (aenv : ArrEnv) {g : Nat → Circ}
     (F : Nat → List (List Nat)) (hg : ∀ k, SupW env aenv (g k) (F k))
     (G : Nat → List (List Nat)) (h0 : G 0 = []) (hs : ∀ m, G (m+1) = G m ++ F m) :
-    ∀ m, SupW env aenv (FormalRV.Lang.unrollAsc g m) (G m) :=
+    ∀ m, SupW env aenv (FormalRV.QParam.unrollAsc g m) (G m) :=
   fun m => (supWLedger env aenv).unrollAsc F G h0 hs m (fun k _ => hg k)
 
 /-- …and the head/rest variant, for `measAdder`'s forward loop — the one loop in the suite whose
@@ -664,7 +664,7 @@ theorem SupW_unrollAsc_head_rest (env : VarEnv) (aenv : ArrEnv) {g : Nat → Cir
     (L0 : List (List Nat)) (F : Nat → List (List Nat))
     (h0 : SupW env aenv (g 0) L0) (hs : ∀ k, SupW env aenv (g (k+1)) (F k))
     (G : Nat → List (List Nat)) (hG0 : G 0 = L0) (hGs : ∀ m, G (m+1) = G m ++ F m) :
-    ∀ m, SupW env aenv (FormalRV.Lang.unrollAsc g (m+1)) (G m) :=
+    ∀ m, SupW env aenv (FormalRV.QParam.unrollAsc g (m+1)) (G m) :=
   fun m => (supWLedger env aenv).unrollAsc_head_rest L0 F G hG0 hGs m h0 (fun k _ => hs k)
 
 /-! ### The per-gadget ledger -/
@@ -674,7 +674,7 @@ theorem gidneyFirst_elab_sw {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) (args
     SupW lenv aenv (elabAt genv aenv (f + 4) eenv (Circ.call "gidneyFirst" args mp)) dwFirst := by
   obtain ⟨d, hfind, _, hbody⟩ := gidneyFirst_defines
   show SupW lenv aenv (elabAt genv aenv (f + 3 + 1) eenv (Circ.call "gidneyFirst" args mp)) dwFirst
-  rw [FormalRV.Lang.elab_call_idM genv aenv (f + 3) eenv hfind args hm, hbody]
+  rw [FormalRV.QParam.elab_call_idM genv aenv (f + 3) eenv hfind args hm, hbody]
   exact ⟨_, rfl, rfl⟩
 
 theorem gidneyInterior_elab_sw {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) (iE : GExpr)
@@ -684,7 +684,7 @@ theorem gidneyInterior_elab_sw {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) (i
   obtain ⟨d, hfind, hparams, hbody⟩ := gidneyInterior_defines
   show SupW lenv aenv (elabAt genv aenv (f + 4 + 1) eenv (Circ.call "gidneyInterior" [iE] mp))
     (dwInt i)
-  rw [FormalRV.Lang.elab_call_idM genv aenv (f + 4) eenv hfind [iE] hm, hparams, hbody]
+  rw [FormalRV.QParam.elab_call_idM genv aenv (f + 4) eenv hfind [iE] hm, hparams, hbody]
   simp only [List.map_cons, List.map_nil]
   rw [hi]
   exact ⟨_, rfl, by simp [dwInt]; and_intros <;> rfl⟩
@@ -698,7 +698,7 @@ theorem gidneyLast_elab_sw {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) (iE : 
   obtain ⟨d, hfind, hparams, hbody⟩ := gidneyLast_defines
   show SupW lenv aenv (elabAt genv aenv (f + 3 + 1) eenv (Circ.call "gidneyLast" [iE] mp))
     (dwLast i)
-  rw [FormalRV.Lang.elab_call_idM genv aenv (f + 3) eenv hfind [iE] hm, hparams, hbody]
+  rw [FormalRV.QParam.elab_call_idM genv aenv (f + 3) eenv hfind [iE] hm, hparams, hbody]
   simp only [List.map_cons, List.map_nil]
   rw [hi]
   refine SupW_seq (La := [[3*i, 3*i+1, 3*i+2]]) (Lb := [[3*(i-1)+2, 3*i+2]])
@@ -714,10 +714,10 @@ theorem finalCxCascade_elab_sw {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) (n
   obtain ⟨d, hfind, hparams, hbody⟩ := finalCxCascade_defines
   show SupW lenv aenv (elabAt genv aenv (f + 2 + 1) eenv (Circ.call "finalCxCascade" [nE] mp))
     (dwCas nv)
-  rw [FormalRV.Lang.elab_call_idM genv aenv (f + 2) eenv hfind [nE] hm, hparams, hbody,
+  rw [FormalRV.QParam.elab_call_idM genv aenv (f + 2) eenv hfind [nE] hm, hparams, hbody,
     show f + 2 = f+1+1 from rfl]
-  simp only [Circ.substE, List.map_cons, List.map_nil, FormalRV.Lang.elab_forRange]
-  show SupW lenv aenv (FormalRV.Lang.unrollAsc
+  simp only [Circ.substE, List.map_cons, List.map_nil, FormalRV.QParam.elab_forRange]
+  show SupW lenv aenv (FormalRV.QParam.unrollAsc
       (fun k => elabAt genv aenv (f+1) (("i", (0:Nat) + k) :: eenv)
         (Circ.CX (GExpr.mul (.lit 3) (.var "i"))
                  (GExpr.add (GExpr.mul (.lit 3) (.var "i")) (.lit 1))))
@@ -755,7 +755,7 @@ theorem gidneyMeasLastRev_elab_sw {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
   obtain ⟨d, hfind, hparams, hbody⟩ := gidneyMeasLastRev_defines
   show SupW lenv aenv
     (elabAt genv aenv (f + 9 + 1) eenv (Circ.call "gidneyMeasLastRev" [iE, cbE] mp)) (dwMLast cb i)
-  rw [FormalRV.Lang.elab_call_idM genv aenv (f + 9) eenv hfind [iE, cbE] hm, hparams, hbody]
+  rw [FormalRV.QParam.elab_call_idM genv aenv (f + 9) eenv hfind [iE, cbE] hm, hparams, hbody]
   simp only [List.map_cons, List.map_nil]
   rw [hi, hcb, show f + 9 = f+8+1 from rfl]
   refine SupW_seq (La := [[3*(i-1)+2, 3*i+2]]) (Lb := dwRel i cb)
@@ -774,7 +774,7 @@ theorem gidneyMeasInteriorRev_elab_sw {aenv : ArrEnv} (eenv lenv : VarEnv) (f : 
   show SupW lenv aenv
     (elabAt genv aenv (f + 11 + 1) eenv (Circ.call "gidneyMeasInteriorRev" [iE, cbE] mp))
     (dwMInt cb i)
-  rw [FormalRV.Lang.elab_call_idM genv aenv (f + 11) eenv hfind [iE, cbE] hm, hparams, hbody]
+  rw [FormalRV.QParam.elab_call_idM genv aenv (f + 11) eenv hfind [iE, cbE] hm, hparams, hbody]
   simp only [List.map_cons, List.map_nil]
   rw [hi, hcb, show f + 11 = f+8+1+1+1 from rfl]
   exact SupW_seq (La := [[3*i+2, 3*(i+1)+1]]) ⟨_, rfl, by simp; and_intros <;> rfl⟩
@@ -794,7 +794,7 @@ theorem gidneyMeasFirstRev_elab_sw {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat
   obtain ⟨d, hfind, hparams, hbody⟩ := gidneyMeasFirstRev_defines
   show SupW lenv aenv
     (elabAt genv aenv (f + 10 + 1) eenv (Circ.call "gidneyMeasFirstRev" [cbE] mp)) (dwMFirst cb)
-  rw [FormalRV.Lang.elab_call_idM genv aenv (f + 10) eenv hfind [cbE] hm, hparams, hbody]
+  rw [FormalRV.QParam.elab_call_idM genv aenv (f + 10) eenv hfind [cbE] hm, hparams, hbody]
   simp only [List.map_cons, List.map_nil]
   rw [hcb, show f + 10 = f+8+1+1 from rfl]
   exact SupW_seq (La := [[2, 4]]) ⟨_, rfl, rfl⟩
@@ -808,10 +808,10 @@ theorem gidneyForwardProp_elab_sw {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
   obtain ⟨d, hfind, hparams, hbody⟩ := gidneyForwardProp_defines
   show SupW lenv aenv
     (elabAt genv aenv (f + 7 + 1) eenv (Circ.call "gidneyForwardProp" [mE] mp)) (dwFwd j)
-  rw [FormalRV.Lang.elab_call_idM genv aenv (f + 7) eenv hfind [mE] hm, hparams, hbody,
+  rw [FormalRV.QParam.elab_call_idM genv aenv (f + 7) eenv hfind [mE] hm, hparams, hbody,
     show f + 7 = f+6+1 from rfl]
-  simp only [Circ.substE, List.map_cons, List.map_nil, FormalRV.Lang.elab_forRange]
-  show SupW lenv aenv (FormalRV.Lang.unrollAsc
+  simp only [Circ.substE, List.map_cons, List.map_nil, FormalRV.QParam.elab_forRange]
+  show SupW lenv aenv (FormalRV.QParam.unrollAsc
       (fun k => elabAt genv aenv (f+6) (("i", (0:Nat) + k) :: eenv)
         (Circ.ite (GPred.nonzero (.var "i"))
           (Circ.call "gidneyInterior" [.var "i"] MapExpr.idM)
@@ -835,7 +835,7 @@ theorem gidneyForward_elab_sw {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) (nE
   obtain ⟨d, hfind, hparams, hbody⟩ := gidneyForward_defines
   show SupW lenv aenv (elabAt genv aenv (f + 9 + 1) eenv (Circ.call "gidneyForward" [nE] mp))
     (dwFwd j ++ dwLast (j+1))
-  rw [FormalRV.Lang.elab_call_idM genv aenv (f + 9) eenv hfind [nE] hm, hparams, hbody,
+  rw [FormalRV.QParam.elab_call_idM genv aenv (f + 9) eenv hfind [nE] hm, hparams, hbody,
     show f + 9 = f+8+1 from rfl]
   refine SupW_seq (gidneyForwardProp_elab_sw eenv lenv f _ _ rfl j ?_)
     (gidneyLast_elab_sw eenv lenv (f+4) _ _ rfl (j+1) ?_ (by omega))
@@ -855,7 +855,7 @@ theorem gidneyMeasReverse_elab_sw {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
   show SupW lenv aenv
     (elabAt genv aenv (f + 15 + 1) eenv (Circ.call "gidneyMeasReverse" [nE, cbE] mp))
     (dwMLast cb (j+1) ++ (dwRevSeg cb j j ++ dwMFirst (cb+j+1)))
-  rw [FormalRV.Lang.elab_call_idM genv aenv (f + 15) eenv hfind [nE, cbE] hm, hparams, hbody,
+  rw [FormalRV.QParam.elab_call_idM genv aenv (f + 15) eenv hfind [nE, cbE] hm, hparams, hbody,
     show f + 15 = f+14+1 from rfl]
   have hloop :
       SupW lenv aenv
@@ -865,8 +865,8 @@ theorem gidneyMeasReverse_elab_sw {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
               [GExpr.sub (GExpr.sub (.lit (nE.eval eenv aenv)) (.lit 2)) (.var "k"),
                GExpr.add (GExpr.add (.lit (cbE.eval eenv aenv)) (.lit 1)) (.var "k")]
               MapExpr.idM))) (dwRevSeg cb j j) := by
-    rw [show f + 13 = f+12+1 from rfl, FormalRV.Lang.elab_forRange, hnE, hcb]
-    show SupW lenv aenv (FormalRV.Lang.unrollAsc
+    rw [show f + 13 = f+12+1 from rfl, FormalRV.QParam.elab_forRange, hnE, hcb]
+    show SupW lenv aenv (FormalRV.QParam.unrollAsc
         (fun k => elabAt genv aenv (f+12) (("k", (0:Nat) + k) :: eenv)
           (Circ.call "gidneyMeasInteriorRev"
             [GExpr.sub (GExpr.sub (.lit (j+2)) (.lit 2)) (.var "k"),
@@ -905,7 +905,7 @@ theorem measAdderProg_elab_sw {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) (j 
   show SupW lenv aenv (elabAt genv aenv (f + 18 + 1) eenv
     (Circ.call "gidneyAddMeasured" [GExpr.var "n", GExpr.mul (GExpr.lit 3) (GExpr.var "n")]
       MapExpr.idM)) (dwAll cb j)
-  rw [FormalRV.Lang.elab_call_idM genv aenv (f + 18) eenv hfind
+  rw [FormalRV.QParam.elab_call_idM genv aenv (f + 18) eenv hfind
         [GExpr.var "n", GExpr.mul (GExpr.lit 3) (GExpr.var "n")] rfl, hparams, hbody,
     show f + 18 = f+17+1 from rfl]
   exact SupW_seq (gidneyForward_elab_sw eenv lenv (f+7) (GExpr.var "n") MapExpr.idM rfl j hn)
@@ -916,9 +916,9 @@ theorem measAdderProg_elab_sw {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) (j 
 /-! ## §D5. `hRdepth` CONJUNCT 2, DISCHARGED — **ON THE CANONICAL DEPTH OBJECT**
 
 ⚠⚠ **THE OBJECT CHANGED HERE ON 2026-08-16, THE NUMBER DID NOT.**  Every depth number below used to
-be proved directly about `FormalRV.Lang.ExH.circDepth`, which is a SECOND scheduler
+be proved directly about `FormalRV.QParam.ExH.circDepth`, which is a SECOND scheduler
 (`ExH.schedAll`/`ExH.stepAll`) reading the walk through `Layering.supportsOf = (opSupports …).getD
-[]`.  `FormalRV/Lang/DepthOne.lean` proves that scheduler EQUAL to `Layering`'s
+[]`.  `FormalRV/QParam/DepthOne.lean` proves that scheduler EQUAL to `Layering`'s
 (`DepthOne.schedAll_eq`) and `ExH.circDepth` equal to `(Layering.circDepth?).getD 0`
 (`DepthOne.exH_circDepth_eq`), and its own docstring records which of the two is canonical:
 `circDepth?` REFUSES where the walk refuses, `ExH.circDepth` reports `0`.
@@ -991,7 +991,7 @@ theorem measAdder_RecSep_holds (env : VarEnv) (hpos : 1 ≤ nOf env) :
 theorem measAdder_asapDepth_dwAll (cb j : Nat) (hsep : RecSep cb (j+1)) :
     FormalRV.Shor.Program.Layering.asapDepth (dwAll cb j) = 12 * j + 19 := by
   rw [FormalRV.Shor.Program.Layering.asapDepth_eq_acc,
-    ← FormalRV.Lang.DepthOne.schedAll_eq (dwAll cb j) (fun _ => 0) 0]
+    ← FormalRV.QParam.DepthOne.schedAll_eq (dwAll cb j) (fun _ => 0) 0]
   exact sched_dwAll cb j hsep
 
 /-- **★★★★★ THE DEPTH CLAIM, ON `Layering.circDepth?` — THE CANONICAL, REFUSING OBJECT.**
@@ -1036,7 +1036,7 @@ theorem measAdder_R_depth_canonical (dim : Nat) (env : VarEnv) (hw : measAdder_W
 theorem measAdder_R_depth_depth (dim : Nat) (env : VarEnv) (hw : measAdder_W dim env)
     (hsep : measAdder_RecSep env) :
     circDepth env [] (elabProg env) = 12 * nOf env - 5 := by
-  rw [FormalRV.Lang.DepthOne.exH_circDepth_eq, measAdder_R_depth_canonical dim env hw hsep]
+  rw [FormalRV.QParam.DepthOne.exH_circDepth_eq, measAdder_R_depth_canonical dim env hw hsep]
   rfl
 
 /-- **★★ THE NON-VACUITY GUARD, AND IT NEEDS NO SEPARATION.**  ⚠ 2026-08-18 — this used to be a
@@ -1059,7 +1059,7 @@ theorem measAdder_R_depth_supports_of_canonical (dim : Nat) (env : VarEnv)
 
 ⚠ **ATTRIBUTABLE NEGATIVE CONTROL, MOVED 2026-08-16** — `measAdder_depth_at_width_one` /
 `measAdder_depth_false_at_width_one` (the ASAP depth at `n = 1` is `15`, not `12·1 − 5 = 7`) are
-LIMB 2 of the repaired `measAdder_N_false_at` and live in `Exercise/Spec/MeasAdder.lean` §5c.
+LIMB 2 of the repaired `measAdder_N_false_at` and live in `FormalRV/QParamSpec/MeasAdder.lean` §5c.
 
 The control below is a DIFFERENT one and it bites INSIDE `W`: `n = 2` is admitted, `dim = 6` is
 admitted, and the depth is still not `12n − 5`.  It is attributable to the record base alone — the
@@ -1081,7 +1081,7 @@ a comparison with nothing on either side.
 ★ WHAT REPLACES IT: the inertness itself, pinned by `rfl`.  A future change that lets `"cb"`
 reach the program again breaks `measAdder_cb_binding_is_inert` loudly.  The depth-vs-base
 evidence lives where the base is still a free parameter — on the GADGET, in §7 of
-`Exercise/Spec/MeasAdder.lean`, which sweeps it. -/
+`FormalRV/QParamSpec/MeasAdder.lean`, which sweeps it. -/
 def envAlias : VarEnv := [("n", 2), ("cb", 1)]
 
 def envSep : VarEnv := [("n", 2), ("cb", 0)]
@@ -1261,56 +1261,56 @@ theorem measAdder_depth_lt_ops (dim : Nat) (env : VarEnv) (hw : measAdder_W dim 
 #print axioms measAdderSpec_fiveSlotsFilled
 #print axioms measAdder_depth_lt_ops
 
-#verify_clean Exercise.Spec.MeasAdder.stepAll_exact
-#verify_clean Exercise.Spec.MeasAdder.chainStep
-#verify_clean Exercise.Spec.MeasAdder.quietStep
-#verify_clean Exercise.Spec.MeasAdder.quietStepLe
-#verify_clean Exercise.Spec.MeasAdder.recSep_of_even_is_false
-#verify_clean Exercise.Spec.MeasAdder.recSep_of_high
-#verify_clean Exercise.Spec.MeasAdder.sched_dwRel
-#verify_clean Exercise.Spec.MeasAdder.sched_dwInt
-#verify_clean Exercise.Spec.MeasAdder.sched_dwLast
-#verify_clean Exercise.Spec.MeasAdder.sched_dwFwd
-#verify_clean Exercise.Spec.MeasAdder.sched_dwCas
-#verify_clean Exercise.Spec.MeasAdder.sched_dwMLast
-#verify_clean Exercise.Spec.MeasAdder.sched_dwMInt
-#verify_clean Exercise.Spec.MeasAdder.sched_dwMFirst
-#verify_clean Exercise.Spec.MeasAdder.sched_dwRevSeg
-#verify_clean Exercise.Spec.MeasAdder.sched_dwAll
-#verify_clean Exercise.Spec.MeasAdder.SupW_seq
-#verify_clean Exercise.Spec.MeasAdder.SupW_unrollAsc
-#verify_clean Exercise.Spec.MeasAdder.SupW_unrollAsc_head_rest
-#verify_clean Exercise.Spec.MeasAdder.gidneyFirst_elab_sw
-#verify_clean Exercise.Spec.MeasAdder.gidneyInterior_elab_sw
-#verify_clean Exercise.Spec.MeasAdder.gidneyLast_elab_sw
-#verify_clean Exercise.Spec.MeasAdder.finalCxCascade_elab_sw
-#verify_clean Exercise.Spec.MeasAdder.release_elab_sw
-#verify_clean Exercise.Spec.MeasAdder.gidneyMeasLastRev_elab_sw
-#verify_clean Exercise.Spec.MeasAdder.gidneyMeasInteriorRev_elab_sw
-#verify_clean Exercise.Spec.MeasAdder.gidneyMeasFirstRev_elab_sw
-#verify_clean Exercise.Spec.MeasAdder.gidneyForwardProp_elab_sw
-#verify_clean Exercise.Spec.MeasAdder.gidneyForward_elab_sw
-#verify_clean Exercise.Spec.MeasAdder.gidneyMeasReverse_elab_sw
-#verify_clean Exercise.Spec.MeasAdder.measAdderProg_elab_sw
-#verify_clean Exercise.Spec.MeasAdder.measAdder_elab_opWires
-#verify_clean Exercise.Spec.MeasAdder.measAdder_asapDepth_dwAll
-#verify_clean Exercise.Spec.MeasAdder.measAdder_R_depth_canonical
-#verify_clean Exercise.Spec.MeasAdder.measAdder_R_depth_supports_of_canonical
-#verify_clean Exercise.Spec.MeasAdder.measAdder_R_depth_depth
-#verify_clean Exercise.Spec.MeasAdder.measAdder_depth_lt_ops
-#verify_clean Exercise.Spec.MeasAdder.measAdder_RecSep_holds
-#verify_clean Exercise.Spec.MeasAdder.measAdder_cb_binding_is_inert
-#verify_clean Exercise.Spec.MeasAdder.measAdder_envAlias_is_admitted_at_its_real_width
-#verify_clean Exercise.Spec.MeasAdder.measAdder_RecSep_of_high
-#verify_clean Exercise.Spec.MeasAdder.measAdder_depth_at_cb_one
-#verify_clean Exercise.Spec.MeasAdder.measAdder_depth_at_cb_zero
-#verify_clean Exercise.Spec.MeasAdder.measAdder_R_depth_unguarded_now_holds
-#verify_clean Exercise.Spec.MeasAdder.measAdder_envAlias_is_excluded_by_the_new_W
-#verify_clean Exercise.Spec.MeasAdder.measAdder_R_depth_holds
-#verify_clean Exercise.Spec.MeasAdder.hd_discharged
-#verify_clean Exercise.Spec.MeasAdder.hd_discharged_sep
-#verify_clean Exercise.Spec.MeasAdder.measAdder_R_depth_holds_sep
-#verify_clean Exercise.Spec.MeasAdder.measAdderSpec_fiveSlotsFilled
+#verify_clean FormalRV.QParamSpec.MeasAdder.stepAll_exact
+#verify_clean FormalRV.QParamSpec.MeasAdder.chainStep
+#verify_clean FormalRV.QParamSpec.MeasAdder.quietStep
+#verify_clean FormalRV.QParamSpec.MeasAdder.quietStepLe
+#verify_clean FormalRV.QParamSpec.MeasAdder.recSep_of_even_is_false
+#verify_clean FormalRV.QParamSpec.MeasAdder.recSep_of_high
+#verify_clean FormalRV.QParamSpec.MeasAdder.sched_dwRel
+#verify_clean FormalRV.QParamSpec.MeasAdder.sched_dwInt
+#verify_clean FormalRV.QParamSpec.MeasAdder.sched_dwLast
+#verify_clean FormalRV.QParamSpec.MeasAdder.sched_dwFwd
+#verify_clean FormalRV.QParamSpec.MeasAdder.sched_dwCas
+#verify_clean FormalRV.QParamSpec.MeasAdder.sched_dwMLast
+#verify_clean FormalRV.QParamSpec.MeasAdder.sched_dwMInt
+#verify_clean FormalRV.QParamSpec.MeasAdder.sched_dwMFirst
+#verify_clean FormalRV.QParamSpec.MeasAdder.sched_dwRevSeg
+#verify_clean FormalRV.QParamSpec.MeasAdder.sched_dwAll
+#verify_clean FormalRV.QParamSpec.MeasAdder.SupW_seq
+#verify_clean FormalRV.QParamSpec.MeasAdder.SupW_unrollAsc
+#verify_clean FormalRV.QParamSpec.MeasAdder.SupW_unrollAsc_head_rest
+#verify_clean FormalRV.QParamSpec.MeasAdder.gidneyFirst_elab_sw
+#verify_clean FormalRV.QParamSpec.MeasAdder.gidneyInterior_elab_sw
+#verify_clean FormalRV.QParamSpec.MeasAdder.gidneyLast_elab_sw
+#verify_clean FormalRV.QParamSpec.MeasAdder.finalCxCascade_elab_sw
+#verify_clean FormalRV.QParamSpec.MeasAdder.release_elab_sw
+#verify_clean FormalRV.QParamSpec.MeasAdder.gidneyMeasLastRev_elab_sw
+#verify_clean FormalRV.QParamSpec.MeasAdder.gidneyMeasInteriorRev_elab_sw
+#verify_clean FormalRV.QParamSpec.MeasAdder.gidneyMeasFirstRev_elab_sw
+#verify_clean FormalRV.QParamSpec.MeasAdder.gidneyForwardProp_elab_sw
+#verify_clean FormalRV.QParamSpec.MeasAdder.gidneyForward_elab_sw
+#verify_clean FormalRV.QParamSpec.MeasAdder.gidneyMeasReverse_elab_sw
+#verify_clean FormalRV.QParamSpec.MeasAdder.measAdderProg_elab_sw
+#verify_clean FormalRV.QParamSpec.MeasAdder.measAdder_elab_opWires
+#verify_clean FormalRV.QParamSpec.MeasAdder.measAdder_asapDepth_dwAll
+#verify_clean FormalRV.QParamSpec.MeasAdder.measAdder_R_depth_canonical
+#verify_clean FormalRV.QParamSpec.MeasAdder.measAdder_R_depth_supports_of_canonical
+#verify_clean FormalRV.QParamSpec.MeasAdder.measAdder_R_depth_depth
+#verify_clean FormalRV.QParamSpec.MeasAdder.measAdder_depth_lt_ops
+#verify_clean FormalRV.QParamSpec.MeasAdder.measAdder_RecSep_holds
+#verify_clean FormalRV.QParamSpec.MeasAdder.measAdder_cb_binding_is_inert
+#verify_clean FormalRV.QParamSpec.MeasAdder.measAdder_envAlias_is_admitted_at_its_real_width
+#verify_clean FormalRV.QParamSpec.MeasAdder.measAdder_RecSep_of_high
+#verify_clean FormalRV.QParamSpec.MeasAdder.measAdder_depth_at_cb_one
+#verify_clean FormalRV.QParamSpec.MeasAdder.measAdder_depth_at_cb_zero
+#verify_clean FormalRV.QParamSpec.MeasAdder.measAdder_R_depth_unguarded_now_holds
+#verify_clean FormalRV.QParamSpec.MeasAdder.measAdder_envAlias_is_excluded_by_the_new_W
+#verify_clean FormalRV.QParamSpec.MeasAdder.measAdder_R_depth_holds
+#verify_clean FormalRV.QParamSpec.MeasAdder.hd_discharged
+#verify_clean FormalRV.QParamSpec.MeasAdder.hd_discharged_sep
+#verify_clean FormalRV.QParamSpec.MeasAdder.measAdder_R_depth_holds_sep
+#verify_clean FormalRV.QParamSpec.MeasAdder.measAdderSpec_fiveSlotsFilled
 
 
-end Exercise.Spec.MeasAdder
+end FormalRV.QParamSpec.MeasAdder

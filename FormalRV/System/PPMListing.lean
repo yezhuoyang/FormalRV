@@ -112,14 +112,14 @@ def stmtAdaptive : PPMStmt → Bool
 for both `.meas` and `.measSel`, with the basis hard-coded to `0`.  ⚠ The Pauli axis has nowhere to
 go; see `PPMBridge`'s header. -/
 def mergeOp (start : Nat) (s : PPMStmt) : SysOp :=
-  { kind := .measure 0, qubits := siteExprs s, startAt := ⟨.lit start, .cycles⟩,
+  { kind := .measure 0, qubits := siteExprs s, startAt := ⟨.lit start, .us⟩,
     adaptive := stmtAdaptive s }
 
 /-- **ITS DECODE OBLIGATION**, starting when the merge releases its patches.  `rounds = τ` is what
 the merge accumulated, so the VM's `RoundsMismatch` check compares equal. -/
 def decodeOp (start τ : Nat) (s : PPMStmt) : SysOp :=
   { kind := .decodeSyndrome (.lit τ), qubits := siteExprs s,
-    startAt := ⟨.lit (start + τ), .cycles⟩ }
+    startAt := ⟨.lit (start + τ), .us⟩ }
 
 /-- **THE SEAM, AS A THEOREM.**  The merge this module PRINTS names exactly the sites `PPMBridge`'s
 `occOf` reasons about, at exactly that occupancy's start.  Without this the transfer theorem would be
@@ -308,10 +308,10 @@ theorem demoParallel_listing :
     listing 20 demoParallel =
 "# schedule d=20 react=10 factories=1
 # holds gate1q=1 gate2q=14 measure=14 transit=14 request_ancilla=1 request_magic=14 decode_syndrome=14 pauli_frame_update=1
-@0 cycles  measure  basis=0  [q[0], q[1]]
-@0 cycles  measure  basis=0  [q[2], q[3]]
-@14 cycles  decode_syndrome  rounds=14  [q[0], q[1]]
-@14 cycles  decode_syndrome  rounds=14  [q[2], q[3]]
+@0 µs  measure  basis=0  [q[0], q[1]]
+@0 µs  measure  basis=0  [q[2], q[3]]
+@14 µs  decode_syndrome  rounds=14  [q[0], q[1]]
+@14 µs  decode_syndrome  rounds=14  [q[2], q[3]]
 " := by rfl
 
 /-! ## §7. ★★★★★★ THE SCHEDULED WIDTH-2 SCHEDULE — PARALLELISM ON THE *REAL* PROGRAM.
@@ -548,9 +548,9 @@ def loopBodyAt (τ base : Nat) (v : String) (A : AffineLoop) : SysProg :=
     let sites := ((siteNats q.1.1).zip q.1.2).map
                    (fun s => Site.patchAt (affineSite v s.1 s.2))
     [SysProg.op { kind := .measure 0, qubits := sites,
-                  startAt := ⟨.lit ((base + q.2) * (2 * τ)), .cycles⟩ },
+                  startAt := ⟨.lit ((base + q.2) * (2 * τ)), .us⟩ },
      SysProg.op { kind := .decodeSyndrome (.lit τ), qubits := sites,
-                  startAt := ⟨.lit ((base + q.2) * (2 * τ) + τ), .cycles⟩ }]))
+                  startAt := ⟨.lit ((base + q.2) * (2 * τ) + τ), .us⟩ }]))
 
 /-- The whole-program case: the loop is the entire schedule, so it starts at index 0. -/
 def loopBody (τ : Nat) (v : String) (A : AffineLoop) : SysProg := loopBodyAt τ 0 v A
@@ -558,12 +558,12 @@ def loopBody (τ : Nat) (v : String) (A : AffineLoop) : SysProg := loopBodyAt τ
 /-- **★★★★ THE PARAMETRIC PROGRAM.**  One loop header for the whole schedule. -/
 def loopProg (τ : Nat) (A : AffineLoop) : SysProg :=
   .forRange "k" (.lit 0) (.lit A.count)
-    ⟨.lit (A.body.length * (2 * τ)), .cycles⟩ (loopBody τ "k" A)
+    ⟨.lit (A.body.length * (2 * τ)), .us⟩ (loopBody τ "k" A)
 
 /-- The period `loopProg` emits is the body's own extent — so trip `k+1`'s first merge starts exactly
 when trip `k`'s last decode ends, and no two trips share a cycle. -/
 theorem loopProg_period (τ : Nat) (A : AffineLoop) :
-    (loopProg τ A).periodOf = some ⟨.lit (A.body.length * (2 * τ)), .cycles⟩ := rfl
+    (loopProg τ A).periodOf = some ⟨.lit (A.body.length * (2 * τ)), .us⟩ := rfl
 
 /-- **THE PARAMETRIC ARTIFACT.**  `none` when the program has no certified loop — which, per §8's
 measurement, is the case for the oracle and is reported rather than papered over. -/
@@ -692,7 +692,7 @@ def Seg.emit (τ base : Nat) : Seg → SysProg
       [SysProg.op (mergeOp ((base + q.2) * (2 * τ)) q.1),
        SysProg.op (decodeOp ((base + q.2) * (2 * τ)) τ q.1)]))
   | .loop v A => .forRange v (.lit 0) (.lit A.count)
-      ⟨.lit (A.body.length * (2 * τ)), .cycles⟩ (loopBodyAt τ base v A)
+      ⟨.lit (A.body.length * (2 * τ)), .us⟩ (loopBodyAt τ base v A)
 
 /-- **THE SEGMENTED PROGRAM.**  Each segment placed after the one before it. -/
 def emitSegs (τ : Nat) (segs : List Seg) : SysProg :=

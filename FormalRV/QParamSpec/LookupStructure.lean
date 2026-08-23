@@ -1,13 +1,13 @@
 /-
-  Exercise.Spec.LookupStructure — **THE STRUCTURAL AND NON-VACUITY COLUMNS OF
-  `Exercise/Spec/Lookup.lean`, AND THE `A`-FROM-`S` RULE.**
+  FormalRV.QParamSpec.LookupStructure — **THE STRUCTURAL AND NON-VACUITY COLUMNS OF
+  `FormalRV/QParamSpec/Lookup.lean`, AND THE `A`-FROM-`S` RULE.**
 
-  Mirrors `Exercise/Spec/MeasAdderStructure.lean` for the QROM lane, and adds two things that lane
+  Mirrors `FormalRV/QParamSpec/MeasAdderStructure.lean` for the QROM lane, and adds two things that lane
   did not need.  What lands here, and what each is worth:
 
   ## ★★★★★★ 1. THE INDUCTION ON THE `unaryQROMSegCoh` RECURSION — `segCall_OKb`
 
-  `Exercise/Spec/Lookup.lean`'s residual (a) and §11 item 1 record the obstruction as
+  `FormalRV/QParamSpec/Lookup.lean`'s residual (a) and §11 item 1 record the obstruction as
   *"`Circ.instantiate` cannot unroll `unaryQROMSegCoh` at symbolic `d`, so `lookupElab` is not a term
   a ∀-`d` induction can see"*.  **That is true of the SEMANTIC column and false of the SYNTACTIC
   one, and the difference is now compiled.**  `segCall_OKb` is an induction on `d` over exactly that
@@ -17,11 +17,11 @@
         OKb (elabAt lookupGenv aenv (6·d + 8 + e) env (call "unaryQROMSegCoh" [a₀ … a₁₁] idM))
 
   where `OKb c = isGround c && c.comReady && ctrlFree c`.  The `∀ e` is not decoration — the fuel
-  law is TIGHT (`Exercise/Spec/Lookup.lean` §10b measures the minimum ground fuel as `16, 22, 28` at
+  law is TIGHT (`FormalRV/QParamSpec/Lookup.lean` §10b measures the minimum ground fuel as `16, 22, 28` at
   `d = 1, 2, 3`, i.e. exactly `6d + 10`), so the induction step spends its two recursive calls at
   `6d+8+(e+2)` and `6d+8+e` with NO slack, and only the extra-fuel-quantified statement closes.
 
-  ⇒ `lookupElab_OKb`: the elaborate of `Exercise.Programs.lookup` is ground, `comReady` and
+  ⇒ `lookupElab_OKb`: the elaborate of `FormalRV.QParamSpec.Programs.lookup` is ground, `comReady` and
   `ctrlFree` at EVERY address width, EVERY word width, EVERY layout and EVERY table.  Nothing is
   instantiated; no `#guard` is consulted.
 
@@ -193,24 +193,24 @@
   * NEW: `lookupS_fails_at_the_shipped_lowering`, and `lookupS_holds_is_refuted_at_demoTbl` re-proved
     from it.
 -/
-import Exercise.Spec.Lookup
+import FormalRV.QParamSpec.Lookup
 import FormalRV.Arithmetic.BitReverseVal
-import Exercise.Core.Ledger
+import FormalRV.QParamSpec.Core.Ledger
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-namespace Exercise.Spec.Lookup
+namespace FormalRV.QParamSpec.Lookup
 
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
 open FormalRV.Framework.BaseCom (c_eval)
 open FormalRV.Framework.BaseUCom (proj)
-open FormalRV.Lang (elabAt isGround isLitE unrollAsc unrollAsc_succ)
+open FormalRV.QParam (elabAt isGround isLitE unrollAsc unrollAsc_succ)
 open FormalRV.Shor.ProgramAdapters.CircBornRail (outcomeProb trace_pureOf)
 open FormalRV.Shor.ProgramAdapters.CircTwoRailBridge (pureOf)
 open FormalRV.Shor.MeasuredANDUncompute (conj_outer_product smul_outer_product f_to_vec_CZ)
-open Exercise.Spec (comOps loopsRun ctrlFree)
+open FormalRV.QParamSpec (comOps loopsRun ctrlFree)
 open Matrix
 
 
@@ -235,10 +235,10 @@ theorem OKb_cif {c : Nat} {b : Circ} (hb : OKb b = true) : OKb (Circ.cif (.lit c
     true_and] using hb
 
 /-- ★ Lookup's structural column as an instance of the ONE traversal — see
-    `Exercise/Core/Ledger.lean`.  Same walk as Grover's `revOK`, MeasAdder's `WirL` and the
+    `FormalRV/QParamSpec/Core/Ledger.lean`.  Same walk as Grover's `revOK`, MeasAdder's `WirL` and the
     semantic columns; only the carrier differs (here `Unit`: a property, no value). -/
-def OKbLedger : Exercise.Core.Ledger Unit :=
-  Exercise.Core.Ledger.ofProp (fun c => OKb c = true) rfl (fun ha hb => OKb_seq ha hb)
+def OKbLedger : FormalRV.QParamSpec.Core.Ledger Unit :=
+  FormalRV.QParamSpec.Core.Ledger.ofProp (fun c => OKb c = true) rfl (fun ha hb => OKb_seq ha hb)
 
 theorem OKb_unrollAsc {g : Nat → Circ} (hg : ∀ k, OKb (g k) = true) :
     ∀ n, OKb (unrollAsc g n) = true :=
@@ -317,7 +317,7 @@ theorem elab_segCall (aenv : ArrEnv) (env : VarEnv) (f : Nat)
     (a2.eval env aenv) (a3.eval env aenv) (a4.eval env aenv) (a5.eval env aenv)
     (a6.eval env aenv) (a7.eval env aenv) (a8.eval env aenv) (a9.eval env aenv)
     (a10.eval env aenv) (a11.eval env aenv)
-  rw [FormalRV.Lang.elab_call_idM lookupGenv aenv f env hfind
+  rw [FormalRV.QParam.elab_call_idM lookupGenv aenv f env hfind
         [a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11] rfl]
   simp only [List.map_cons, List.map_nil]
   rw [hsub]
@@ -361,30 +361,30 @@ theorem OKb_e_cif (h : f = g + 1) (c : GExpr) {b : Circ}
     (hb : OKb (elabAt lookupGenv aenv g env b) = true) :
     OKb (elabAt lookupGenv aenv f env (Circ.cif c b)) = true := by
   subst h
-  rw [FormalRV.Lang.elab_cif]
+  rw [FormalRV.QParam.elab_cif]
   exact OKb_cif hb
 
 theorem eite_true (h : f = g + 1) {p : GPred} (hp : p.eval env aenv = true) (a b : Circ) :
     elabAt lookupGenv aenv f env (Circ.ite p a b) = elabAt lookupGenv aenv g env a := by
-  subst h; exact FormalRV.Lang.elab_ite_true lookupGenv aenv g env hp a b
+  subst h; exact FormalRV.QParam.elab_ite_true lookupGenv aenv g env hp a b
 
 theorem eite_false (h : f = g + 1) {p : GPred} (hp : p.eval env aenv = false) (a b : Circ) :
     elabAt lookupGenv aenv f env (Circ.ite p a b) = elabAt lookupGenv aenv g env b := by
-  subst h; exact FormalRV.Lang.elab_ite_false lookupGenv aenv g env hp a b
+  subst h; exact FormalRV.QParam.elab_ite_false lookupGenv aenv g env hp a b
 
 theorem OKb_e_ite (h : f = g + 1) (p : GPred) {a b : Circ}
     (ha : OKb (elabAt lookupGenv aenv g env a) = true)
     (hb : OKb (elabAt lookupGenv aenv g env b) = true) :
     OKb (elabAt lookupGenv aenv f env (Circ.ite p a b)) = true := by
   subst h
-  rw [FormalRV.Lang.elab_ite]
+  rw [FormalRV.QParam.elab_ite]
   exact OKb_ite ha hb
 
 theorem eforRange (h : f = g + 1) (v : String) (lo hi : GExpr) (b : Circ) :
     elabAt lookupGenv aenv f env (Circ.forRange v lo hi b)
       = unrollAsc (fun k => elabAt lookupGenv aenv g ((v, lo.eval env aenv + k) :: env) b)
           (hi.eval env aenv - lo.eval env aenv) := by
-  subst h; exact FormalRV.Lang.elab_forRange lookupGenv aenv g env v lo hi b
+  subst h; exact FormalRV.QParam.elab_forRange lookupGenv aenv g env v lo hi b
 
 theorem ecall (h : f = g + 1) (a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 : GExpr) :
     elabAt lookupGenv aenv f env
@@ -495,7 +495,7 @@ theorem ecallCoh {aenv : ArrEnv} {env : VarEnv} {f g : Nat} (h : f = g + 1)
   obtain ⟨gd, hfind, hsub⟩ := unaryQROMCoh_defines (a0.eval env aenv) (a1.eval env aenv)
     (a2.eval env aenv) (a3.eval env aenv) (a4.eval env aenv) (a5.eval env aenv)
     (a6.eval env aenv) (a7.eval env aenv) (a8.eval env aenv) (a9.eval env aenv)
-  rw [FormalRV.Lang.elab_call_idM lookupGenv aenv g env hfind
+  rw [FormalRV.QParam.elab_call_idM lookupGenv aenv g env hfind
         [a0,a1,a2,a3,a4,a5,a6,a7,a8,a9] rfl]
   simp only [List.map_cons, List.map_nil]
   rw [hsub]
@@ -563,13 +563,13 @@ theorem lookupLower_isSome_ops (tbl : List Nat) (dim d W ab nb pb ps c : Nat) :
   have hR := OKb_seq_right hOK
   simp only [OKb, Bool.and_eq_true] at hR
   obtain ⟨CR, hCR⟩ := Option.isSome_iff_exists.mp
-    (Exercise.Spec.toBaseCom_isSome_of_comReady_ctrlFree (dim := dim) (lookupAenv tbl) _
+    (FormalRV.QParamSpec.toBaseCom_isSome_of_comReady_ctrlFree (dim := dim) (lookupAenv tbl) _
       hR.1.2 hR.2 (lookupEnv d W ab nb pb ps c) 0)
   refine ⟨Com.useq (Com.embedU (BaseUCom.X (0 + c))) CR, ?_, ?_⟩
   · show (lookupElab tbl d W ab nb pb ps c).toBaseCom (lookupAenv tbl) dim
         (lookupEnv d W ab nb pb ps c) 0 = _
     rw [hhead]
-    exact Exercise.Spec.lower_seq_eq (lookupAenv tbl) (Ca := Com.embedU (BaseUCom.X (0 + c))) rfl hCR
+    exact FormalRV.QParamSpec.lower_seq_eq (lookupAenv tbl) (Ca := Com.embedU (BaseUCom.X (0 + c))) rfl hCR
   · simp only [comOps]
     omega
 
@@ -577,10 +577,10 @@ theorem lookupLower_isSome_ops (tbl : List Nat) (dim d W ab nb pb ps c : Nat) :
 NODE at all, so this says nothing about a trip count (`lookup_loopsLive_is_vacuous`). -/
 theorem lookup_loopsLive_holds (d : Nat) (tbl : List Nat) :
     ∀ (dim : Nat) (env : VarEnv), lookupW d tbl dim env →
-      Exercise.Spec.loopsRun (lookupAenv tbl) env
+      FormalRV.QParamSpec.loopsRun (lookupAenv tbl) env
         (elabAt lookupGenv (lookupAenv tbl) (lookupFuel d env) env lookupProg) = true := by
   rintro dim env ⟨W, ab, nb, pb, ps, c, rfl, -⟩
-  exact Exercise.Spec.loopsRun_of_isGround _ (lookupElab_isGround tbl d W ab nb pb ps c) _ _
+  exact FormalRV.QParamSpec.loopsRun_of_isGround _ (lookupElab_isGround tbl d W ab nb pb ps c) _ _
 
 /-- ★★★★★★ **`lowers` — DISCHARGED, ∀ `dim`, ∀ `env`.** -/
 theorem lookup_lowers_holds (d : Nat) (tbl : List Nat) :
@@ -630,7 +630,7 @@ private theorem inVec_indicator (k : Nat) (hk : k < 2) :
 **(2026-08-18) `demoCom_on_branch` USED TO READ
 `c_eval demoCom (pureOf 4 (demoIn k)) = pureOf 4 (demoLoad k)`, AND THAT IS FALSE.**  It is
 restated below rather than deleted, and its old proof — one application of
-`Exercise/Spec/Lookup.lean`'s `demoChannel_is_the_coherent_load` at the two indicator amplitude
+`FormalRV/QParamSpec/Lookup.lean`'s `demoChannel_is_the_coherent_load` at the two indicator amplitude
 vectors — no longer exists, because that theorem was WITHDRAWN in the same lane (`Lookup.lean`
 §10a-ter-bis).  The cause is the one the whole lane turns on: `Circ.toBaseCom` now honours
 `Circ.measure`'s RECORD INDEX, so the release's outcome lands on a WIRE and the output is a
@@ -1224,7 +1224,7 @@ theorem lookup_A_holds_of_S (d : Nat) (tbl : List Nat)
 /-! ### ⚠⚠⚠ TWO THEOREMS STOOD HERE.  ONE IS WITHDRAWN; THE OTHER SURVIVES BY A NEW ROUTE.
 
 **(a) `lookup_A_at_demo : lookupA 1 demoTbl 4 demoEnv` stood here until 2026-08-18.**  It was
-`lookupA_pointwise` applied to `Exercise/Spec/Lookup.lean`'s `lookup_S_holds_at_demo`, and that
+`lookupA_pointwise` applied to `FormalRV/QParamSpec/Lookup.lean`'s `lookup_S_holds_at_demo`, and that
 theorem was WITHDRAWN in the same lane (`Lookup.lean` §10a-ter-bis).
 
 **(b) `lookup_A_fails_at_demo : ¬ lookupA 1 demoTbl 4 demoEnv` replaced it, and IS NOW WITHDRAWN IN
@@ -1298,7 +1298,7 @@ theorem lookupS_holds_is_refuted_at_demoTbl :
 
 /-! ## §A5. ★★★★★★ THE SLOT-PIN — FOUR OF SEVEN FIELDS SUPPLIED
 
-The pattern of `Exercise.Spec.MeasAdder.measAdderSpec_sixSlotsFilled`.  ⚠ The bundle has SEVEN
+The pattern of `FormalRV.QParamSpec.MeasAdder.measAdderSpec_sixSlotsFilled`.  ⚠ The bundle has SEVEN
 proof fields, not the "eight" `LookupObligations`' docstring claims; after this file THREE are
 owed, and they are named in the signature.
 
@@ -1338,7 +1338,7 @@ noncomputable def lookupSpec_fourSlotsFilled (d : Nat) (tbl : List Nat)
 /-- ★ The slot-pinned record is about the SAME circuit, table and fuel. -/
 theorem lookupSpec_fourSlotsFilled_prog (d : Nat) (tbl : List Nat) (hS : _) (hR : _)
     (hRdepth : lookupRdepth d tbl) :
-    (lookupSpec_fourSlotsFilled d tbl hS hR hRdepth).prog = Exercise.Programs.lookup
+    (lookupSpec_fourSlotsFilled d tbl hS hR hRdepth).prog = FormalRV.QParamSpec.Programs.lookup
       ∧ (lookupSpec_fourSlotsFilled d tbl hS hR hRdepth).aenv = lookupAenv tbl
       ∧ (lookupSpec_fourSlotsFilled d tbl hS hR hRdepth).fuel [] = 6 * d + 10 :=
   ⟨rfl, rfl, rfl⟩
@@ -1357,42 +1357,42 @@ theorem lookupSpec_fourSlotsFilled_prog (d : Nat) (tbl : List Nat) (hS : _) (hR 
 #print axioms lookupS_holds_is_refuted_at_demoTbl
 #print axioms lookupSpec_fourSlotsFilled
 
-#verify_clean Exercise.Spec.Lookup.segCall_OKb
-#verify_clean Exercise.Spec.Lookup.lookupElab_OKb
-#verify_clean Exercise.Spec.Lookup.lookupElab_isGround
-#verify_clean Exercise.Spec.Lookup.lookupLower_isSome_ops
-#verify_clean Exercise.Spec.Lookup.lookup_lowers_holds
-#verify_clean Exercise.Spec.Lookup.lookup_loopsLive_holds
-#verify_clean Exercise.Spec.Lookup.outcomeProb_pureOf
-#verify_clean Exercise.Spec.Lookup.outcomeProb_add
-#verify_clean Exercise.Spec.Lookup.outcomeProb_half
-#verify_clean Exercise.Spec.Lookup.demoCorr_on_basis
-#verify_clean Exercise.Spec.Lookup.demoGuard_on_basis
-#verify_clean Exercise.Spec.Lookup.demoRelease_on_basis
-#verify_clean Exercise.Spec.Lookup.demoPre_on_branch
-#verify_clean Exercise.Spec.Lookup.demoCom_on_branch
-#verify_clean Exercise.Spec.Lookup.demoRelease_cleans_the_ancilla
-#verify_clean Exercise.Spec.Lookup.demoCom_record_false_slice_is_half
-#verify_clean Exercise.Spec.Lookup.demoCom_is_not_the_coherent_load
-#verify_clean Exercise.Spec.Lookup.demoOut_target_reads_the_table
-#verify_clean Exercise.Spec.Lookup.lookup_N_moves_holds
-#verify_clean Exercise.Spec.Lookup.lookup_N_holds
-#verify_clean Exercise.Spec.Lookup.loadAt_on_anc
-#verify_clean Exercise.Spec.Lookup.loadAt_on_ctrl
-#verify_clean Exercise.Spec.Lookup.loadAt_on_addr
-#verify_clean Exercise.Spec.Lookup.loadAt_labels_inj
-#verify_clean Exercise.Spec.Lookup.pureVec_sum_ne_zero
+#verify_clean FormalRV.QParamSpec.Lookup.segCall_OKb
+#verify_clean FormalRV.QParamSpec.Lookup.lookupElab_OKb
+#verify_clean FormalRV.QParamSpec.Lookup.lookupElab_isGround
+#verify_clean FormalRV.QParamSpec.Lookup.lookupLower_isSome_ops
+#verify_clean FormalRV.QParamSpec.Lookup.lookup_lowers_holds
+#verify_clean FormalRV.QParamSpec.Lookup.lookup_loopsLive_holds
+#verify_clean FormalRV.QParamSpec.Lookup.outcomeProb_pureOf
+#verify_clean FormalRV.QParamSpec.Lookup.outcomeProb_add
+#verify_clean FormalRV.QParamSpec.Lookup.outcomeProb_half
+#verify_clean FormalRV.QParamSpec.Lookup.demoCorr_on_basis
+#verify_clean FormalRV.QParamSpec.Lookup.demoGuard_on_basis
+#verify_clean FormalRV.QParamSpec.Lookup.demoRelease_on_basis
+#verify_clean FormalRV.QParamSpec.Lookup.demoPre_on_branch
+#verify_clean FormalRV.QParamSpec.Lookup.demoCom_on_branch
+#verify_clean FormalRV.QParamSpec.Lookup.demoRelease_cleans_the_ancilla
+#verify_clean FormalRV.QParamSpec.Lookup.demoCom_record_false_slice_is_half
+#verify_clean FormalRV.QParamSpec.Lookup.demoCom_is_not_the_coherent_load
+#verify_clean FormalRV.QParamSpec.Lookup.demoOut_target_reads_the_table
+#verify_clean FormalRV.QParamSpec.Lookup.lookup_N_moves_holds
+#verify_clean FormalRV.QParamSpec.Lookup.lookup_N_holds
+#verify_clean FormalRV.QParamSpec.Lookup.loadAt_on_anc
+#verify_clean FormalRV.QParamSpec.Lookup.loadAt_on_ctrl
+#verify_clean FormalRV.QParamSpec.Lookup.loadAt_on_addr
+#verify_clean FormalRV.QParamSpec.Lookup.loadAt_labels_inj
+#verify_clean FormalRV.QParamSpec.Lookup.pureVec_sum_ne_zero
 -- ★ THE FOUR LEMMAS THE RECORD-SLICED `S` NEEDED (2026-08-20).
-#verify_clean Exercise.Spec.Lookup.sum_labels_entry
-#verify_clean Exercise.Spec.Lookup.writeAddr_below_base
-#verify_clean Exercise.Spec.Lookup.supported_of_sum
-#verify_clean Exercise.Spec.Lookup.annihilated_of_sum
-#verify_clean Exercise.Spec.Lookup.weighted_pureVec_sum_ne_zero
-#verify_clean Exercise.Spec.Lookup.lookupA_pointwise
-#verify_clean Exercise.Spec.Lookup.lookup_A_holds_of_S
-#verify_clean Exercise.Spec.Lookup.lookupS_fails_at_the_shipped_lowering
-#verify_clean Exercise.Spec.Lookup.lookupS_holds_is_refuted_at_demoTbl
-#verify_clean Exercise.Spec.Lookup.lookupSpec_fourSlotsFilled_prog
+#verify_clean FormalRV.QParamSpec.Lookup.sum_labels_entry
+#verify_clean FormalRV.QParamSpec.Lookup.writeAddr_below_base
+#verify_clean FormalRV.QParamSpec.Lookup.supported_of_sum
+#verify_clean FormalRV.QParamSpec.Lookup.annihilated_of_sum
+#verify_clean FormalRV.QParamSpec.Lookup.weighted_pureVec_sum_ne_zero
+#verify_clean FormalRV.QParamSpec.Lookup.lookupA_pointwise
+#verify_clean FormalRV.QParamSpec.Lookup.lookup_A_holds_of_S
+#verify_clean FormalRV.QParamSpec.Lookup.lookupS_fails_at_the_shipped_lowering
+#verify_clean FormalRV.QParamSpec.Lookup.lookupS_holds_is_refuted_at_demoTbl
+#verify_clean FormalRV.QParamSpec.Lookup.lookupSpec_fourSlotsFilled_prog
 
-end Exercise.Spec.Lookup
+end FormalRV.QParamSpec.Lookup
 

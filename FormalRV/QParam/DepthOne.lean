@@ -1,5 +1,5 @@
 /-
-  FormalRV.Lang.DepthOne — ★★★★★ ONE DEPTH PATH, AND THE PROOF THAT IT IS ONE.
+  FormalRV.QParam.DepthOne — ★★★★★ ONE DEPTH PATH, AND THE PROOF THAT IT IS ONE.
   ══════════════════════════════════════════════════════════════════════════════
 
   ⚠⚠ **THE DEFECT THIS MODULE CLOSES.**  The all-gate ASAP depth of a `Circ` was implemented FOUR
@@ -12,7 +12,7 @@
     | `ExH.circDepth`       | `ExH_QFT.lean:965`        | `schedAll`/`stepAll`     | `Layering.supportsOf` |
     | `ExE.circLayerDepth`  | `ExE_Loops.lean:1124`     | `ExE.Sched.layerDepth`   | `ExE.cellsOf` ⚠ SECOND |
 
-  and the five `R_depth` spec fields in `Exercise/Spec/` then sat on three of these notions with NO
+  and the five `R_depth` spec fields in `FormalRV/QParamSpec/` then sat on three of these notions with NO
   theorem relating any two of them.  A depth claim is only as good as the one model everybody means
   by it; four unrelated models is the "same concept N times, no bridge" pattern.
 
@@ -36,15 +36,15 @@
   ⚠ An earlier draft of this header said bridging `ExE` "requires proving `cellsOf` agrees with
   `opSupports`".  That is refuted by §5 below: they do not agree, so no such proof exists.
 -/
-import FormalRV.Lang.ExA_Reversible
-import FormalRV.Lang.ExB_HPhase
-import FormalRV.Lang.ExE_Loops
-import FormalRV.Lang.ExH_QFT
+import FormalRV.QParam.ExA_Reversible
+import FormalRV.QParam.ExB_HPhase
+import FormalRV.QParam.ExE_Loops
+import FormalRV.QParam.ExH_QFT
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-namespace FormalRV.Lang.DepthOne
+namespace FormalRV.QParam.DepthOne
 
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Shor.Program.Layering
@@ -55,36 +55,36 @@ open FormalRV.Shor.Program.Layering
     two bodies are character-identical — but they are separately compiled structural recursions, and
     two such recursors are not definitionally equal.  The induction is the price of the hoist. -/
 theorem exA_dep_eq : ∀ (l : List (List Nat)) (st : Nat → Nat),
-    FormalRV.Lang.ExA.dep st l = asapFrom st l := by
+    FormalRV.QParam.ExA.dep st l = asapFrom st l := by
   intro l
   induction l with
   | nil => intro st; rfl
   | cons s r ih =>
       intro st
-      show max (FormalRV.Lang.ExA.tick st s)
-        (FormalRV.Lang.ExA.dep (FormalRV.Lang.ExA.sstep st s) r) = _
+      show max (FormalRV.QParam.ExA.tick st s)
+        (FormalRV.QParam.ExA.dep (FormalRV.QParam.ExA.sstep st s) r) = _
       rw [ih]
       rfl
 
 theorem exA_asapDepth_eq (l : List (List Nat)) :
-    FormalRV.Lang.ExA.asapDepth l = asapDepth l := exA_dep_eq l _
+    FormalRV.QParam.ExA.asapDepth l = asapDepth l := exA_dep_eq l _
 
 /-- ★ **`ExA.circDepth?` IS the canonical depth**, on the nose — same extractor, same refusal. -/
 theorem exA_circDepth_eq (env : VarEnv) (aenv : ArrEnv) (c : Circ) :
-    FormalRV.Lang.ExA.circDepth? env aenv c = circDepth? env aenv c := by
+    FormalRV.QParam.ExA.circDepth? env aenv c = circDepth? env aenv c := by
   show (opSupports env aenv 0 [] [] c).map
-    (fun sups => FormalRV.Lang.ExA.asapDepth (sups.map Prod.snd)) = _
+    (fun sups => FormalRV.QParam.ExA.asapDepth (sups.map Prod.snd)) = _
   rw [circDepth?]
   cases opSupports env aenv 0 [] [] c with
   | none => rfl
   | some sups => exact congrArg some (exA_asapDepth_eq _)
 
-/-! ## §2. `ExH` — the accumulator scheduler `Exercise/Spec/DJ.lean` depends on -/
+/-! ## §2. `ExH` — the accumulator scheduler `FormalRV/QParamSpec/DJ.lean` depends on -/
 
 /-- One `ExH` step is one canonical step: the `ready` update differs only in spelling
     (`List.contains` versus `∈`), and the `depth` field is the running maximum. -/
 theorem stepAll_eq (ready : Nat → Nat) (d : Nat) (s : List Nat) :
-    FormalRV.Lang.ExH.stepAll ⟨ready, d⟩ s
+    FormalRV.QParam.ExH.stepAll ⟨ready, d⟩ s
       = ⟨readyAfter ready s, max d (tickOf ready s)⟩ := by
   have hf : (fun q => if s.contains q then 1 + s.foldl (fun a r => max a (ready r)) 0 else ready q)
       = readyAfter ready s := by
@@ -94,19 +94,19 @@ theorem stepAll_eq (ready : Nat → Nat) (d : Nat) (s : List Nat) :
       rw [readyAfter, if_pos hq, tickOf]
     · rw [if_neg (by simpa using hq)]
       rw [readyAfter, if_neg hq]
-  show FormalRV.Lang.ExH.Sched.mk _ _ = _
+  show FormalRV.QParam.ExH.Sched.mk _ _ = _
   rw [hf]
   rfl
 
 /-- `ExH`'s whole run is the canonical accumulator run. -/
 theorem schedAll_eq : ∀ (l : List (List Nat)) (ready : Nat → Nat) (d : Nat),
-    (FormalRV.Lang.ExH.schedAll ⟨ready, d⟩ l).depth = (asapAcc (d, ready) l).1 := by
+    (FormalRV.QParam.ExH.schedAll ⟨ready, d⟩ l).depth = (asapAcc (d, ready) l).1 := by
   intro l
   induction l with
   | nil => intro ready d; rfl
   | cons s r ih =>
       intro ready d
-      show (FormalRV.Lang.ExH.schedAll (FormalRV.Lang.ExH.stepAll ⟨ready, d⟩ s) r).depth = _
+      show (FormalRV.QParam.ExH.schedAll (FormalRV.QParam.ExH.stepAll ⟨ready, d⟩ s) r).depth = _
       rw [stepAll_eq]
       exact ih (readyAfter ready s) (max d (tickOf ready s))
 
@@ -114,12 +114,12 @@ theorem schedAll_eq : ∀ (l : List (List Nat)) (ready : Nat → Nat) (d : Nat),
 
     ⚠ The `getD 0` is not incidental: `ExH.circDepth` goes through `Layering.supportsOf`, which is
     `(opSupports …).getD []`, so it reports `0` on a program the walk REFUSED.  That is exactly the
-    vacuity `Exercise/Spec/DJ.lean`'s `circDepth_is_vacuous_on_an_uninlined_call` compiles, and it is
+    vacuity `FormalRV/QParamSpec/DJ.lean`'s `circDepth_is_vacuous_on_an_uninlined_call` compiles, and it is
     why `circDepth?` — which refuses — is the canonical one and this is the derived reading. -/
 theorem exH_circDepth_eq (env : VarEnv) (aenv : ArrEnv) (c : Circ) :
-    FormalRV.Lang.ExH.circDepth env aenv c = (circDepth? env aenv c).getD 0 := by
-  show (FormalRV.Lang.ExH.schedAll ⟨fun _ => 0, 0⟩
-    (FormalRV.Lang.ExH.opWires env aenv c)).depth = _
+    FormalRV.QParam.ExH.circDepth env aenv c = (circDepth? env aenv c).getD 0 := by
+  show (FormalRV.QParam.ExH.schedAll ⟨fun _ => 0, 0⟩
+    (FormalRV.QParam.ExH.opWires env aenv c)).depth = _
   rw [schedAll_eq, ← asapDepth_eq_acc]
   show asapDepth ((supportsOf env aenv c).map Prod.snd) = _
   rw [circDepth?, supportsOf]
@@ -129,40 +129,40 @@ theorem exH_circDepth_eq (env : VarEnv) (aenv : ArrEnv) (c : Circ) :
 
 /-- One `ExB` step is one canonical step. -/
 theorem exB_step_eq (ready : Nat → Nat) (d : Nat) (s : List Nat) :
-    FormalRV.Lang.ExB.Sched.step ⟨ready, d⟩ s
+    FormalRV.QParam.ExB.Sched.step ⟨ready, d⟩ s
       = ⟨readyAfter ready s, max d (tickOf ready s)⟩ := by
-  have htick : FormalRV.Lang.ExB.startAt ready s + 1 = tickOf ready s := by
-    rw [tickOf, FormalRV.Lang.ExB.startAt, Nat.add_comm]
-  show FormalRV.Lang.ExB.Sched.mk
-      (fun q => if q ∈ s then FormalRV.Lang.ExB.startAt ready s + 1 else ready q)
-      (max d (FormalRV.Lang.ExB.startAt ready s + 1)) = _
+  have htick : FormalRV.QParam.ExB.startAt ready s + 1 = tickOf ready s := by
+    rw [tickOf, FormalRV.QParam.ExB.startAt, Nat.add_comm]
+  show FormalRV.QParam.ExB.Sched.mk
+      (fun q => if q ∈ s then FormalRV.QParam.ExB.startAt ready s + 1 else ready q)
+      (max d (FormalRV.QParam.ExB.startAt ready s + 1)) = _
   -- ⚠ the `ready` field needs no work: `readyAfter` unfolds to exactly `ExB`'s lambda.
   rw [htick]
   rfl
 
 theorem exB_run_eq : ∀ (l : List (List Nat)) (ready : Nat → Nat) (d : Nat),
-    (FormalRV.Lang.ExB.Sched.run l ⟨ready, d⟩).depth = (asapAcc (d, ready) l).1 := by
+    (FormalRV.QParam.ExB.Sched.run l ⟨ready, d⟩).depth = (asapAcc (d, ready) l).1 := by
   intro l
   induction l with
   | nil => intro ready d; rfl
   | cons s r ih =>
       intro ready d
-      show (FormalRV.Lang.ExB.Sched.run r (FormalRV.Lang.ExB.Sched.step ⟨ready, d⟩ s)).depth = _
+      show (FormalRV.QParam.ExB.Sched.run r (FormalRV.QParam.ExB.Sched.step ⟨ready, d⟩ s)).depth = _
       rw [exB_step_eq]
       exact ih (readyAfter ready s) (max d (tickOf ready s))
 
 /-- ★★ **`ExB.gateDepth` IS the canonical depth.**  Here there is NO `getD`: `ExB.opWires` maps over
     the `Option`, so the refusal survives and the equality is on the nose. -/
 theorem exB_gateDepth_eq (env : VarEnv) (aenv : ArrEnv) (c : Circ) :
-    FormalRV.Lang.ExB.gateDepth env aenv c = circDepth? env aenv c := by
-  show (FormalRV.Lang.ExB.opWires env aenv c).map FormalRV.Lang.ExB.depthOfOps = _
-  rw [FormalRV.Lang.ExB.opWires, circDepth?, Option.map_map]
+    FormalRV.QParam.ExB.gateDepth env aenv c = circDepth? env aenv c := by
+  show (FormalRV.QParam.ExB.opWires env aenv c).map FormalRV.QParam.ExB.depthOfOps = _
+  rw [FormalRV.QParam.ExB.opWires, circDepth?, Option.map_map]
   cases opSupports env aenv 0 [] [] c with
   | none => rfl
   | some sups =>
-      show some (FormalRV.Lang.ExB.depthOfOps (sups.map Prod.snd)) = _
-      rw [FormalRV.Lang.ExB.depthOfOps]
-      show some (FormalRV.Lang.ExB.Sched.run (sups.map Prod.snd)
+      show some (FormalRV.QParam.ExB.depthOfOps (sups.map Prod.snd)) = _
+      rw [FormalRV.QParam.ExB.depthOfOps]
+      show some (FormalRV.QParam.ExB.Sched.run (sups.map Prod.snd)
         ⟨fun _ => 0, 0⟩).depth = _
       rw [exB_run_eq, ← asapDepth_eq_acc]
       rfl
@@ -173,21 +173,21 @@ theorem exB_gateDepth_eq (env : VarEnv) (aenv : ArrEnv) (c : Circ) :
     repository's canonical extractor are ONE function.  ⚠ `ExE.circLayerDepth` is deliberately absent
     — see this module's header; it folds a second extractor and is not yet bridged. -/
 theorem all_gate_depth_is_one (env : VarEnv) (aenv : ArrEnv) (c : Circ) :
-    FormalRV.Lang.ExA.circDepth? env aenv c = circDepth? env aenv c
-      ∧ FormalRV.Lang.ExB.gateDepth env aenv c = circDepth? env aenv c
-      ∧ FormalRV.Lang.ExH.circDepth env aenv c = (circDepth? env aenv c).getD 0 :=
+    FormalRV.QParam.ExA.circDepth? env aenv c = circDepth? env aenv c
+      ∧ FormalRV.QParam.ExB.gateDepth env aenv c = circDepth? env aenv c
+      ∧ FormalRV.QParam.ExH.circDepth env aenv c = (circDepth? env aenv c).getD 0 :=
   ⟨exA_circDepth_eq env aenv c, exB_gateDepth_eq env aenv c, exH_circDepth_eq env aenv c⟩
 
-#verify_clean FormalRV.Lang.DepthOne.exA_dep_eq
-#verify_clean FormalRV.Lang.DepthOne.exA_asapDepth_eq
-#verify_clean FormalRV.Lang.DepthOne.exA_circDepth_eq
-#verify_clean FormalRV.Lang.DepthOne.stepAll_eq
-#verify_clean FormalRV.Lang.DepthOne.schedAll_eq
-#verify_clean FormalRV.Lang.DepthOne.exH_circDepth_eq
-#verify_clean FormalRV.Lang.DepthOne.exB_step_eq
-#verify_clean FormalRV.Lang.DepthOne.exB_run_eq
-#verify_clean FormalRV.Lang.DepthOne.exB_gateDepth_eq
-#verify_clean FormalRV.Lang.DepthOne.all_gate_depth_is_one
+#verify_clean FormalRV.QParam.DepthOne.exA_dep_eq
+#verify_clean FormalRV.QParam.DepthOne.exA_asapDepth_eq
+#verify_clean FormalRV.QParam.DepthOne.exA_circDepth_eq
+#verify_clean FormalRV.QParam.DepthOne.stepAll_eq
+#verify_clean FormalRV.QParam.DepthOne.schedAll_eq
+#verify_clean FormalRV.QParam.DepthOne.exH_circDepth_eq
+#verify_clean FormalRV.QParam.DepthOne.exB_step_eq
+#verify_clean FormalRV.QParam.DepthOne.exB_run_eq
+#verify_clean FormalRV.QParam.DepthOne.exB_gateDepth_eq
+#verify_clean FormalRV.QParam.DepthOne.all_gate_depth_is_one
 
 
 /-! ## §5. ⚠⚠ **`ExE.circLayerDepth` CANNOT BE BRIDGED — IT DISAGREES.**
@@ -205,9 +205,9 @@ and on a program with a `cif` it returns a different number.  Two arms of `ExE.c
 
 ⇒ **the merge for `ExE` is a DELETION, not a bridge theorem.**  `Circ.mzRecord` is
 `measure ⨾ cif …` (`GateLang.lean:450`), so every record band in the suite hits arm 1 — this is not
-an exotic corner.  ⚠ `FormalRV/Lang/CertifyProbe.lean:67-69` already `#eval`s exactly this
-comparison and prints the disagreement into the build log, where nothing asserts it.  The two
-theorems below are those `#eval`s turned into claims.
+an exotic corner.  The disagreement used to be an `#eval` in an audit scratch file that printed it
+into the build log where nothing asserted it; the two theorems below are those `#eval`s turned into
+claims, which is why that scratch file has been deleted.
 
 ⚠ The first is a NEGATIVE CONTROL and it is what makes the second ATTRIBUTABLE: on three disjoint
 `H`s the two models agree, so the gap at `probeCif` is the `cif` arm and not a constant offset. -/
@@ -218,25 +218,25 @@ private def probeCif : Circ :=
 
 /-- The control: with no `cif`, the two models agree. -/
 theorem exE_agrees_without_cif :
-    FormalRV.Lang.ExE.circLayerDepth [] [] probeH = some 1
+    FormalRV.QParam.ExE.circLayerDepth [] [] probeH = some 1
       ∧ circDepth? [] [] probeH = some 1 := ⟨rfl, rfl⟩
 
 /-- ★★ **THE DISAGREEMENT, COMPILED.**  One `cif`, one extra layer. -/
 theorem exE_disagrees_on_cif :
-    FormalRV.Lang.ExE.circLayerDepth [] [] probeCif = some 3
+    FormalRV.QParam.ExE.circLayerDepth [] [] probeCif = some 3
       ∧ circDepth? [] [] probeCif = some 2 := ⟨rfl, rfl⟩
 
 /-- ★★★ **THE FOURTH MODEL IS NOT THE CANONICAL ONE**, as a single statement. -/
 theorem exE_circLayerDepth_ne_circDepth :
-    FormalRV.Lang.ExE.circLayerDepth [] [] probeCif ≠ circDepth? [] [] probeCif := by
+    FormalRV.QParam.ExE.circLayerDepth [] [] probeCif ≠ circDepth? [] [] probeCif := by
   rw [exE_disagrees_on_cif.1, exE_disagrees_on_cif.2]
   exact fun h => absurd (Option.some.inj h) (by omega)
 
-#verify_clean FormalRV.Lang.DepthOne.exE_agrees_without_cif
-#verify_clean FormalRV.Lang.DepthOne.exE_disagrees_on_cif
-#verify_clean FormalRV.Lang.DepthOne.exE_circLayerDepth_ne_circDepth
+#verify_clean FormalRV.QParam.DepthOne.exE_agrees_without_cif
+#verify_clean FormalRV.QParam.DepthOne.exE_disagrees_on_cif
+#verify_clean FormalRV.QParam.DepthOne.exE_circLayerDepth_ne_circDepth
 
-end FormalRV.Lang.DepthOne
+end FormalRV.QParam.DepthOne
 
 /-! ## §6. ★★★ **THE RIPPLE RULE** — a strict generalisation of `ExG.layerWidthsOf_serial`.
 
@@ -259,7 +259,7 @@ open FormalRV.Shor.Program.GateLang
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-/-! ## §A. Scheduler helpers — ⚠ DUPLICATES of `FormalRV.Lang.ExG`; delete on integration. -/
+/-! ## §A. Scheduler helpers — ⚠ DUPLICATES of `FormalRV.QParam.ExG`; delete on integration. -/
 
 theorem getD_modify_cases (arr : Array Nat) (i q v : Nat) :
     (arr.modify i (fun _ => v)).getD q 0 = v
@@ -518,7 +518,7 @@ theorem foldl_stepSched_ripple (bound : Nat) :
     wire with the PREVIOUS Toffoli-tagged one, the ASAP layer histogram is exactly `toffCount`
     layers of width one.  No two Toffolis ever share a layer.
 
-    Strictly generalises `FormalRV.Lang.ExG.layerWidthsOf_serial` — and that claim is now PROVED,
+    Strictly generalises `FormalRV.QParam.ExG.layerWidthsOf_serial` — and that claim is now PROVED,
     not asserted: see `Ripple_of_common_wire` in §F. -/
 theorem layerWidthsOf_ripple (bound : Nat) (sups : List (Bool × List Nat))
     (h : Ripple bound none sups) :
@@ -547,7 +547,7 @@ theorem foldl_max_replicate_one : ∀ (m acc : Nat), acc ≤ 1 →
 /-- ★★★★ **RIPPLE ⇒ FULLY SERIAL, AT THE CIRCUIT LEVEL.**
 
     ⚠ REDUNDANCY NOTE (mine, not the submission's): the FIRST conjunct duplicates
-    `Exercise.Spec.Grover.depth_of_width` (`Grover.lean:3839`), which derives the same equation
+    `FormalRV.QParamSpec.Grover.depth_of_width` (`Grover.lean:3839`), which derives the same equation
     from `maxLayerWidth ≤ 1` alone.  On integration keep the WIDTH half here and route depth
     through `grover_depth_of_width` — one rail, not two. -/
 theorem depth_and_width_of_ripple (env : VarEnv) (aenv : ArrEnv) (c : Circ)

@@ -1,7 +1,7 @@
 /-
-  FormalRV.Lang.ExB_HPhase — **EXERCISE B: `H` AND `Rz`.**
+  FormalRV.QParam.ExB_HPhase — **EXERCISE B: `H` AND `Rz`.**
 
-  The two gadgets of `FormalRV/Lang/SPECS.md` §B1 and §B2, carried along the canonical path
+  The two gadgets of `FormalRV/QParam/SPECS.md` §B1 and §B2, carried along the canonical path
 
       Circ --[elabAt = Circ.instantiate]--> Circ --[Circ.toBaseCom]--> BaseCom --[uc_eval/c_eval]--> state
 
@@ -11,7 +11,7 @@
 
   ## WHAT IS NEW HERE, AND WHAT IS CITED
 
-  §B1's `S` (the uniform superposition) is ALREADY PROVED, in `FormalRV/Lang/Ex1_ParallelH.lean`
+  §B1's `S` (the uniform superposition) is ALREADY PROVED, in `FormalRV/QParam/Ex1_ParallelH.lean`
   (`Ex1.hLayer_uniform_superposition`).  `SPEC_NORM.md` rule 4 — *one gadget, one spec, one place* —
   forbids restating it, so this file CITES it (§5.1) and never re-proves it.  What this file adds:
 
@@ -44,7 +44,7 @@
   ## NO SEVENTEENTH SEMANTICS
 
   Nothing in this file maps `Circ` to anything quantum.  The `Circ`-consuming functions used are
-  `FormalRV.Lang.elabAt` (= the shipped `Circ.instantiate`), the shipped `Circ.toBaseCom`,
+  `FormalRV.QParam.elabAt` (= the shipped `Circ.instantiate`), the shipped `Circ.toBaseCom`,
   `Circ.cost?`, `Circ.wires`, `Circ.writeWires` and `Layering.opSupports` — the last five are
   static analyses of the SYNTAX returning `Cost` / `List Nat` / `Option (List (Bool × List Nat))`,
   which `NORM.md` §2 explicitly excludes from the one-semantics rule.  `gateDepth` (§3.2) returns
@@ -52,8 +52,8 @@
 
   No `sorry`, no `admit`, no `decide`, no `native_decide`, no new axiom.
 -/
-import FormalRV.Lang.Ex1_ParallelH
-import FormalRV.Lang.Unitary
+import FormalRV.QParam.Ex1_ParallelH
+import FormalRV.QParam.Unitary
 import FormalRV.Shor.Program.Layering
 import FormalRV.Verifier.ProofGate
 
@@ -62,12 +62,12 @@ import FormalRV.Verifier.ProofGate
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-namespace FormalRV.Lang.ExB
+namespace FormalRV.QParam.ExB
 
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
 open FormalRV.Framework.BaseCom (c_eval)
-open FormalRV.Lang
+open FormalRV.QParam
 open FormalRV.Shor.Program.Layering (opSupports supportsOf stepSched SchedSt layerWidthsOf
   layerWidths toffoliDepth)
 open Matrix
@@ -848,7 +848,7 @@ noncomputable def rzChainU (dim q : Nat) (θ : Nat → ℝ) : Nat → BaseUCom d
   | 0     => BaseUCom.SKIP
   | k + 1 => UCom.seq (rzChainU dim q θ k) (BaseUCom.Rz (θ k) q)
 
-/-- **THE CHAIN IS UNITARY.**  Discharged on `FormalRV.Lang.comUnitary`, the repo's `BaseCom →
+/-- **THE CHAIN IS UNITARY.**  Discharged on `FormalRV.QParam.comUnitary`, the repo's `BaseCom →
     BaseUCom` extractor — not on a new one. -/
 theorem comUnitary_rzChainCom (dim q : Nat) (θ : Nat → ℝ) :
     ∀ n, comUnitary (rzChainCom dim q θ n) = some (rzChainU dim q θ n) := by
@@ -974,7 +974,7 @@ a state appear in the same statement. -/
 
 /-! ## §5.1 §B1's `S` — CITED, NOT RESTATED
 
-`Ex1.hLayer_uniform_superposition` (`FormalRV/Lang/Ex1_ParallelH.lean`) already proves, at abstract
+`Ex1.hLayer_uniform_superposition` (`FormalRV/QParam/Ex1_ParallelH.lean`) already proves, at abstract
 `dim`, abstract `base`, abstract `n` with `base + n ≤ dim`, that the gadget lowers to the Hadamard
 band and takes |0…0⟩ to the uniform superposition over that band.  `SPEC_NORM.md` rule 4 forbids
 restating it here.  What this file contributes to §B1 is its `R` (§3), which did not exist.  The
@@ -1220,65 +1220,65 @@ theorem rzLadder_depths_disagree (env : VarEnv) (aenv : ArrEnv) (q : Nat) (m : N
 
 /-! # §8. VERIFIER GATE -/
 
-#verify_clean FormalRV.Lang.ExB.elab_rzLadder
-#verify_clean FormalRV.Lang.ExB.elab_rzLadder_zero_trip
-#verify_clean FormalRV.Lang.ExB.elab_hLayerCollapsed
-#verify_clean FormalRV.Lang.ExB.cost_succ_cliff
-#verify_clean FormalRV.Lang.ExB.cost_unrollAsc_H
-#verify_clean FormalRV.Lang.ExB.cost_unrollAsc_H_const
-#verify_clean FormalRV.Lang.ExB.hLayer_R_count
-#verify_clean FormalRV.Lang.ExB.hLayerCollapsed_R_count
-#verify_clean FormalRV.Lang.ExB.cost_unrollAsc_Rz
-#verify_clean FormalRV.Lang.ExB.rzCost_ge_three
-#verify_clean FormalRV.Lang.ExB.rzCost_two
-#verify_clean FormalRV.Lang.ExB.rzCost_zero
-#verify_clean FormalRV.Lang.ExB.rzLadderCost_rot
-#verify_clean FormalRV.Lang.ExB.rzLadderCost_cliff
-#verify_clean FormalRV.Lang.ExB.rzLadder_R_count
-#verify_clean FormalRV.Lang.ExB.foldl_max_of_le
-#verify_clean FormalRV.Lang.ExB.startAt_eq_zero
-#verify_clean FormalRV.Lang.ExB.startAt_singleton
-#verify_clean FormalRV.Lang.ExB.run_depth_of_pairwiseDisjoint
-#verify_clean FormalRV.Lang.ExB.run_ready_of_sameWire
-#verify_clean FormalRV.Lang.ExB.run_depth_of_sameWire
-#verify_clean FormalRV.Lang.ExB.opSupports_unrollAsc_H
-#verify_clean FormalRV.Lang.ExB.opSupports_unrollAsc_H_const
-#verify_clean FormalRV.Lang.ExB.opSupports_unrollAsc_Rz
-#verify_clean FormalRV.Lang.ExB.bandOps_pairwiseDisjoint
-#verify_clean FormalRV.Lang.ExB.bandOps_ne_nil
-#verify_clean FormalRV.Lang.ExB.depthOfOps_band
-#verify_clean FormalRV.Lang.ExB.depthOfOps_sameWire
-#verify_clean FormalRV.Lang.ExB.hLayer_R_depth
-#verify_clean FormalRV.Lang.ExB.hLayer_R_depth_zero
-#verify_clean FormalRV.Lang.ExB.rzLadder_R_depth
-#verify_clean FormalRV.Lang.ExB.hLayerCollapsed_R_depth
-#verify_clean FormalRV.Lang.ExB.stepSched_counts_of_false
-#verify_clean FormalRV.Lang.ExB.foldl_stepSched_counts_of_false
-#verify_clean FormalRV.Lang.ExB.hBand_toffoliDepth_blind
-#verify_clean FormalRV.Lang.ExB.rzLadder_toffoliDepth_blind
-#verify_clean FormalRV.Lang.ExB.wires_unrollAsc_H
-#verify_clean FormalRV.Lang.ExB.hLayer_A_and_space
-#verify_clean FormalRV.Lang.ExB.wires_unrollAsc_Rz
-#verify_clean FormalRV.Lang.ExB.rzLadder_A_and_space
-#verify_clean FormalRV.Lang.ExB.comUnitary_rzChainCom
-#verify_clean FormalRV.Lang.ExB.uc_eval_Rz_eq_pad
-#verify_clean FormalRV.Lang.ExB.rzChainU_on_basis
-#verify_clean FormalRV.Lang.ExB.rzChainU_out_of_range
-#verify_clean FormalRV.Lang.ExB.f_to_vec_ne_zero
-#verify_clean FormalRV.Lang.ExB.rzChainU_relative_phase
-#verify_clean FormalRV.Lang.ExB.rzChainU_moves
-#verify_clean FormalRV.Lang.ExB.ladderAngle_zero_phase
-#verify_clean FormalRV.Lang.ExB.hLayer_S_and_R
-#verify_clean FormalRV.Lang.ExB.toBaseCom_unrollAsc_Rz
-#verify_clean FormalRV.Lang.ExB.rzLadder_lowers
-#verify_clean FormalRV.Lang.ExB.rzLadder_S
-#verify_clean FormalRV.Lang.ExB.rzLadder_S_density
-#verify_clean FormalRV.Lang.ExB.rzLadder_N_moves
-#verify_clean FormalRV.Lang.ExB.rzLadder_N_not_identity
-#verify_clean FormalRV.Lang.ExB.rzLadder_N_false_at_out_of_range
-#verify_clean FormalRV.Lang.ExB.rzLadder_N_false_at_zero_angle
-#verify_clean FormalRV.Lang.ExB.rz_invisible_to_writeWires
-#verify_clean FormalRV.Lang.ExB.rz_visible_to_wires
-#verify_clean FormalRV.Lang.ExB.rzLadder_depths_disagree
+#verify_clean FormalRV.QParam.ExB.elab_rzLadder
+#verify_clean FormalRV.QParam.ExB.elab_rzLadder_zero_trip
+#verify_clean FormalRV.QParam.ExB.elab_hLayerCollapsed
+#verify_clean FormalRV.QParam.ExB.cost_succ_cliff
+#verify_clean FormalRV.QParam.ExB.cost_unrollAsc_H
+#verify_clean FormalRV.QParam.ExB.cost_unrollAsc_H_const
+#verify_clean FormalRV.QParam.ExB.hLayer_R_count
+#verify_clean FormalRV.QParam.ExB.hLayerCollapsed_R_count
+#verify_clean FormalRV.QParam.ExB.cost_unrollAsc_Rz
+#verify_clean FormalRV.QParam.ExB.rzCost_ge_three
+#verify_clean FormalRV.QParam.ExB.rzCost_two
+#verify_clean FormalRV.QParam.ExB.rzCost_zero
+#verify_clean FormalRV.QParam.ExB.rzLadderCost_rot
+#verify_clean FormalRV.QParam.ExB.rzLadderCost_cliff
+#verify_clean FormalRV.QParam.ExB.rzLadder_R_count
+#verify_clean FormalRV.QParam.ExB.foldl_max_of_le
+#verify_clean FormalRV.QParam.ExB.startAt_eq_zero
+#verify_clean FormalRV.QParam.ExB.startAt_singleton
+#verify_clean FormalRV.QParam.ExB.run_depth_of_pairwiseDisjoint
+#verify_clean FormalRV.QParam.ExB.run_ready_of_sameWire
+#verify_clean FormalRV.QParam.ExB.run_depth_of_sameWire
+#verify_clean FormalRV.QParam.ExB.opSupports_unrollAsc_H
+#verify_clean FormalRV.QParam.ExB.opSupports_unrollAsc_H_const
+#verify_clean FormalRV.QParam.ExB.opSupports_unrollAsc_Rz
+#verify_clean FormalRV.QParam.ExB.bandOps_pairwiseDisjoint
+#verify_clean FormalRV.QParam.ExB.bandOps_ne_nil
+#verify_clean FormalRV.QParam.ExB.depthOfOps_band
+#verify_clean FormalRV.QParam.ExB.depthOfOps_sameWire
+#verify_clean FormalRV.QParam.ExB.hLayer_R_depth
+#verify_clean FormalRV.QParam.ExB.hLayer_R_depth_zero
+#verify_clean FormalRV.QParam.ExB.rzLadder_R_depth
+#verify_clean FormalRV.QParam.ExB.hLayerCollapsed_R_depth
+#verify_clean FormalRV.QParam.ExB.stepSched_counts_of_false
+#verify_clean FormalRV.QParam.ExB.foldl_stepSched_counts_of_false
+#verify_clean FormalRV.QParam.ExB.hBand_toffoliDepth_blind
+#verify_clean FormalRV.QParam.ExB.rzLadder_toffoliDepth_blind
+#verify_clean FormalRV.QParam.ExB.wires_unrollAsc_H
+#verify_clean FormalRV.QParam.ExB.hLayer_A_and_space
+#verify_clean FormalRV.QParam.ExB.wires_unrollAsc_Rz
+#verify_clean FormalRV.QParam.ExB.rzLadder_A_and_space
+#verify_clean FormalRV.QParam.ExB.comUnitary_rzChainCom
+#verify_clean FormalRV.QParam.ExB.uc_eval_Rz_eq_pad
+#verify_clean FormalRV.QParam.ExB.rzChainU_on_basis
+#verify_clean FormalRV.QParam.ExB.rzChainU_out_of_range
+#verify_clean FormalRV.QParam.ExB.f_to_vec_ne_zero
+#verify_clean FormalRV.QParam.ExB.rzChainU_relative_phase
+#verify_clean FormalRV.QParam.ExB.rzChainU_moves
+#verify_clean FormalRV.QParam.ExB.ladderAngle_zero_phase
+#verify_clean FormalRV.QParam.ExB.hLayer_S_and_R
+#verify_clean FormalRV.QParam.ExB.toBaseCom_unrollAsc_Rz
+#verify_clean FormalRV.QParam.ExB.rzLadder_lowers
+#verify_clean FormalRV.QParam.ExB.rzLadder_S
+#verify_clean FormalRV.QParam.ExB.rzLadder_S_density
+#verify_clean FormalRV.QParam.ExB.rzLadder_N_moves
+#verify_clean FormalRV.QParam.ExB.rzLadder_N_not_identity
+#verify_clean FormalRV.QParam.ExB.rzLadder_N_false_at_out_of_range
+#verify_clean FormalRV.QParam.ExB.rzLadder_N_false_at_zero_angle
+#verify_clean FormalRV.QParam.ExB.rz_invisible_to_writeWires
+#verify_clean FormalRV.QParam.ExB.rz_visible_to_wires
+#verify_clean FormalRV.QParam.ExB.rzLadder_depths_disagree
 
-end FormalRV.Lang.ExB
+end FormalRV.QParam.ExB

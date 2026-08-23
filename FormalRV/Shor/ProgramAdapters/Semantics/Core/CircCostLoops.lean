@@ -26,7 +26,7 @@
 
   Every theorem below moved VERBATIM out of `GE2021RunwayCertificate` §5.
 -/
-import FormalRV.Shor.Program.GateLang
+import FormalRV.QParam.GateLang
 import Mathlib.Tactic.Ring
 import FormalRV.Verifier.ProofGate
 

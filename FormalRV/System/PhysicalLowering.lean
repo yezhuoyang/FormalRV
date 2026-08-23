@@ -86,7 +86,7 @@ def checkOps (d : Nat) (isX : Bool) (anc : IdxExpr) (supp : List Nat) (t : IdxEx
     | .add x (.lit m) => .add x (.lit (m + k))
     | .lit m => .lit (m + k)
     | _ => .add b (.lit k)
-  let tAt (base : IdxExpr) (k : Nat) : Time := ⟨addLit base k, .cycles⟩
+  let tAt (base : IdxExpr) (k : Nat) : Time := ⟨addLit base k, .us⟩
   let op (kind : SysOpKind) (qs : List Site) (k : Nat) : SysOp :=
     { kind := kind, qubits := qs, startAt := tAt t k }
   let a : Site := Site.ancAt anc
@@ -142,7 +142,7 @@ def extractionLoop (d : Nat) (c : CSSCode) (rounds : IdxExpr) : SysProg :=
   --   every instruction inside says `@(r*P + k)cy` and the listing states its ABSOLUTE schedule
   --   rather than leaving a reader to add the trip offset.
   let (ops, _) := roundOps d c (.mul (.var "r") (.lit period))
-  .forRange "r" (.lit 0) rounds ⟨.lit period, .cycles⟩ (spineOf (ops.map SysProg.op))
+  .forRange "r" (.lit 0) rounds ⟨.lit period, .us⟩ (spineOf (ops.map SysProg.op))
 
 
 /-! ## §4. Pins. -/

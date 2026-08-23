@@ -1,5 +1,5 @@
 /-
-  Exercise.Oracles — EVERY ORACLE, EXPLICITLY DEFINED AS A PARAMETRIC CIRCUIT.
+  FormalRV.QParamSpec.Oracles — EVERY ORACLE, EXPLICITLY DEFINED AS A PARAMETRIC CIRCUIT.
   ═══════════════════════════════════════════════════════════════════════════
   ⚠ NO `prim` ANYWHERE IN THE EXERCISE SUITE.  Every name a program calls is defined here, in the
   language itself, as a `Circ` parametric in its inputs.  This is not tidiness: `Circ.toBaseCom`
@@ -9,7 +9,7 @@
 
   ⚠⚠ CONSEQUENCE FOR §5: the repo's frozen `shorProgram` (ShorFull.lean:33) uses THREE prims —
   `npar_H`, `QFTinv`, `measure_phase` — whose meaning lives in a name→definition dictionary, not in
-  a circuit.  `Exercise.Programs.shor` is therefore NOT that term: it is the same algorithm with the
+  a circuit.  `FormalRV.QParamSpec.Programs.shor` is therefore NOT that term: it is the same algorithm with the
   three primitives REPLACED BY THEIR DEFINITIONS.  A sibling, deliberately, and the exercise says so
   rather than pretending to prove things about the frozen object.
 
@@ -17,9 +17,9 @@
   — the compile-time branch.  So one gadget covers the whole family of oracles, and the spec's `W`
   quantifies over the parameter instead of over an opaque environment.
 -/
-import FormalRV.Shor.Program.GateLang
+import FormalRV.QParam.GateLang
 
-namespace Exercise.Oracles
+namespace FormalRV.QParamSpec.Oracles
 
 open FormalRV.Shor.Program.GateLang
 open GExpr Circ
@@ -122,4 +122,4 @@ def exerciseGadgets : GadgetEnv :=
                 (Circ.mzInto (add (v "base") (v "i")) (add (v "cb") (v "i"))) }
   ]
 
-end Exercise.Oracles
+end FormalRV.QParamSpec.Oracles

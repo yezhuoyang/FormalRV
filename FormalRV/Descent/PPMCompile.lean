@@ -61,7 +61,7 @@
   the frozen program and is labelled as such.
 -/
 import FormalRV.PauliRotation.Compiler.ToPPM.GadgetLowering
-import FormalRV.Shor.Program.GateLang
+import FormalRV.QParam.GateLang
 import FormalRV.Shor.Program.Gadgets
 import FormalRV.Arithmetic.Correctness
 import FormalRV.Verifier.ProofGate

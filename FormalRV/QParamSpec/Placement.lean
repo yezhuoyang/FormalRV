@@ -1,7 +1,7 @@
 /-
-  Exercise.Spec.Placement — **THE `@map` ON A GADGET CALL IS PART OF THE SEMANTICS.**
+  FormalRV.QParamSpec.Placement — **THE `@map` ON A GADGET CALL IS PART OF THE SEMANTICS.**
   ══════════════════════════════════════════════════════════════════════════════════════════
-  ★ LANDED 2026-08-15.  `lake build Exercise.Spec.Placement`, EXIT=0.
+  ★ LANDED 2026-08-15.  `lake build FormalRV.QParamSpec.Placement`, EXIT=0.
 
   ## ⚠⚠⚠ THE FINDING THIS FILE EXISTS FOR
 
@@ -9,8 +9,8 @@
   map into the caller's circuit.  Without it a call has no meaning: `Circ.applyNat`'s own `.call`
   arm is `fun f => f` with the comment *"a call has no meaning until inlined"*.
 
-  **AND THE FIVE EXERCISE PROGRAMS NEVER USE IT.**  Census over `Exercise/Programs.lean` and
-  `Exercise/Oracles.lean`: `MapExpr.idM` twice, non-identity ZERO.  Across the whole spec column,
+  **AND THE FIVE EXERCISE PROGRAMS NEVER USE IT.**  Census over `FormalRV/QParamSpec/Programs.lean` and
+  `FormalRV/QParamSpec/Oracles.lean`: `MapExpr.idM` twice, non-identity ZERO.  Across the whole spec column,
   178 `idM` and no non-identity placement anywhere.  ⇒ **a mandatory field exercised only at its
   identity is a field whose defects cannot surface**, and the suite that is supposed to justify the
   language design was not testing the design.  This file is the repair: the placement is exercised,
@@ -18,10 +18,10 @@
 
   ⚠ AND THE REASON IT WENT UNNOTICED IS WORTH RECORDING.  The five programs place their gadgets by
   passing WIRE INDICES AS PARAMETERS (`andChain n anc` — `anc` IS the placement) instead of by a
-  map.  That is why `Exercise/Spec/GroverIterate.lean` and `GroverMcz.lean` between them thread
+  map.  That is why `FormalRV/QParamSpec/GroverIterate.lean` and `GroverMcz.lean` between them thread
   **62** hand-rolled `hsep`/`hdim`/`hfit`/`hanc` side conditions: placement smuggled through
   parameters has to be re-proved collision-free at every single lemma.  A placement that is a MAP,
-  with a transport theorem, discharges that once at the gadget.  ★ Note `Exercise/Spec/GroverDepth.lean`
+  with a transport theorem, discharges that once at the gadget.  ★ Note `FormalRV/QParamSpec/GroverDepth.lean`
   has ZERO such conditions — the RESOURCE column never needs placement, because wire SHARING is read
   off the support list.  So this is a cost of the semantics column specifically.
 
@@ -35,7 +35,7 @@
 
   ## §2  THE ELABORATION SEMANTICS ALREADY EXISTS, AND ITS FAILURE MODE IS PINNED
 
-  `FormalRV/Lang/Elab.lean` states all three arms: `elab_call_idM` (identity — the body as written,
+  `FormalRV/QParam/Elab.lean` states all three arms: `elab_call_idM` (identity — the body as written,
   so every program predating the field elaborates unchanged), `elab_call_placed` (the placement is
   realised and *no longer exists as a field*), and ⚠ `elab_call_place_refuses_is_the_identity` —
   `Circ.place` REFUSES on a `prim`, and on a `table` map met by a symbolic wire, and the
@@ -63,7 +63,7 @@
       .cif c b      ↦  Com.meas (c.eval …) b' Com.cskip
 
   — the QUBIT index is shifted by `off`; the RECORD index is **not**.  Records are ONE FLAT
-  NAMESPACE for the whole circuit (`Exercise/Parser.lean`'s `checkFile` allocates the slots
+  NAMESPACE for the whole circuit (`FormalRV/QParamSpec/Parser.lean`'s `checkFile` allocates the slots
   globally and a write is an XOR, so each slot is written at most once).  A gadget placed at a
   different offset therefore keeps writing and reading the SAME slot BY DESIGN: a placement moves
   where the gadget LIVES, not who owns its classical outcomes.
@@ -102,20 +102,20 @@
   * `place` commuting with `elabAt` (so a placed CALL, not a placed BODY, composes directly with a
     gadget contract) is not proved here.
 -/
-import Exercise.Spec.GroverMcz
-import FormalRV.Lang.EmbedIsAMap
+import FormalRV.QParamSpec.GroverMcz
+import FormalRV.QParam.EmbedIsAMap
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 set_option maxRecDepth 8000
-namespace Exercise.Spec.Placement
+namespace FormalRV.QParamSpec.Placement
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
 open FormalRV.Framework.BaseCom (c_eval)
-open FormalRV.Lang (elabAt)
-open FormalRV.Lang.EmbedMap
+open FormalRV.QParam (elabAt)
+open FormalRV.QParam.EmbedMap
 open FormalRV.Shor.ProgramAdapters.CircTwoRailBridge (pureOf)
-open Exercise.Spec.Grover (groverGenv)
-open Exercise.Spec.GroverMcz (andChainRun)
+open FormalRV.QParamSpec.Grover (groverGenv)
+open FormalRV.QParamSpec.GroverMcz (andChainRun)
 
 def callId : Circ := Circ.call "andChain" [.lit 5, .lit 8] MapExpr.idM
 def callAt3 : Circ := Circ.call "andChain" [.lit 5, .lit 8] (MapExpr.shift (.lit 3))
@@ -131,7 +131,7 @@ theorem placement_is_realised_in_the_wires :
 
 theorem placed_call_is_ground :
     (elabAt groverGenv [] 20 [] callAt3).hasCall = false
-      ∧ FormalRV.Lang.isGround (elabAt groverGenv [] 20 [] callAt3) = true := by
+      ∧ FormalRV.QParam.isGround (elabAt groverGenv [] 20 [] callAt3) = true := by
   constructor <;> rfl
 
 theorem place_refuses_a_prim :
@@ -173,14 +173,14 @@ theorem placed_gadget_is_inside_the_transport :
     RecordFree (elabAt groverGenv [] 20 [] callId) :=
   ⟨trivial, ⟨⟨trivial, trivial⟩, trivial⟩⟩
 
-end Exercise.Spec.Placement
+end FormalRV.QParamSpec.Placement
 
 /-! ## §4  THE VERIFIER GATE -/
 
-#verify_clean Exercise.Spec.Placement.placement_changes_the_circuit
-#verify_clean Exercise.Spec.Placement.placement_is_realised_in_the_wires
-#verify_clean Exercise.Spec.Placement.placed_call_is_ground
-#verify_clean Exercise.Spec.Placement.place_refuses_a_prim
-#verify_clean Exercise.Spec.Placement.shift_placed_lowers_at_shifted_offset
-#verify_clean Exercise.Spec.Placement.mzInto_is_outside_the_transport
-#verify_clean Exercise.Spec.Placement.placed_gadget_is_inside_the_transport
+#verify_clean FormalRV.QParamSpec.Placement.placement_changes_the_circuit
+#verify_clean FormalRV.QParamSpec.Placement.placement_is_realised_in_the_wires
+#verify_clean FormalRV.QParamSpec.Placement.placed_call_is_ground
+#verify_clean FormalRV.QParamSpec.Placement.place_refuses_a_prim
+#verify_clean FormalRV.QParamSpec.Placement.shift_placed_lowers_at_shifted_offset
+#verify_clean FormalRV.QParamSpec.Placement.mzInto_is_outside_the_transport
+#verify_clean FormalRV.QParamSpec.Placement.placed_gadget_is_inside_the_transport

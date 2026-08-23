@@ -1,5 +1,5 @@
 /-
-  FormalRV.Lang.Ex2_Adder — **EXERCISE 2: THE PARAMETRIC RIPPLE-CARRY ADDER, TWO LAYERS.**
+  FormalRV.QParam.Ex2_Adder — **EXERCISE 2: THE PARAMETRIC RIPPLE-CARRY ADDER, TWO LAYERS.**
 
   ## The claim, and where each half of it lives
 
@@ -50,14 +50,14 @@
   `Gate`-level adder (`Arithmetic/Cuccaro/CuccaroAdderDef.lean`), the one its correctness and
   resource theorems are about.
 -/
-import FormalRV.Lang.Elab
+import FormalRV.QParam.Elab
 import FormalRV.Arithmetic.Cuccaro.CuccaroAdderDef
 import FormalRV.Verifier.ProofGate
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-namespace FormalRV.Lang.Ex2
+namespace FormalRV.QParam.Ex2
 
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework (Gate)
@@ -476,25 +476,25 @@ theorem not_isCuccaroEnv_nil : ¬ IsCuccaroEnv [] := by
   obtain ⟨d, hbad, _, _⟩ := h.add
   simp [GadgetEnv.find] at hbad
 
-end FormalRV.Lang.Ex2
+end FormalRV.QParam.Ex2
 
-#verify_clean FormalRV.Lang.Ex2.downFrom_peel
-#verify_clean FormalRV.Lang.Ex2.unrollDown_peel
-#verify_clean FormalRV.Lang.Ex2.isCuccaroEnv_cuccaroGadgets
-#verify_clean FormalRV.Lang.Ex2.elab_call_of_Defines
-#verify_clean FormalRV.Lang.Ex2.elab_MAJ
-#verify_clean FormalRV.Lang.Ex2.elab_UMA
-#verify_clean FormalRV.Lang.Ex2.elab_majChain
-#verify_clean FormalRV.Lang.Ex2.elab_umaChainRev
-#verify_clean FormalRV.Lang.Ex2.elab_adder
-#verify_clean FormalRV.Lang.Ex2.elab_adder_saturates
-#verify_clean FormalRV.Lang.Ex2.toGate?_majCell
-#verify_clean FormalRV.Lang.Ex2.toGate?_umaCell
-#verify_clean FormalRV.Lang.Ex2.toGate?_unrollHead_majCells
-#verify_clean FormalRV.Lang.Ex2.toGate?_unrollDown_umaCells
-#verify_clean FormalRV.Lang.Ex2.adder_lowers_to_cuccaro
-#verify_clean FormalRV.Lang.Ex2.maj_chain_needs_forRangeH
-#verify_clean FormalRV.Lang.Ex2.uma_chain_needs_descending
-#verify_clean FormalRV.Lang.Ex2.majCell_wiring_is_load_bearing
-#verify_clean FormalRV.Lang.Ex2.depth_underestimates_fuel_silently
-#verify_clean FormalRV.Lang.Ex2.not_isCuccaroEnv_nil
+#verify_clean FormalRV.QParam.Ex2.downFrom_peel
+#verify_clean FormalRV.QParam.Ex2.unrollDown_peel
+#verify_clean FormalRV.QParam.Ex2.isCuccaroEnv_cuccaroGadgets
+#verify_clean FormalRV.QParam.Ex2.elab_call_of_Defines
+#verify_clean FormalRV.QParam.Ex2.elab_MAJ
+#verify_clean FormalRV.QParam.Ex2.elab_UMA
+#verify_clean FormalRV.QParam.Ex2.elab_majChain
+#verify_clean FormalRV.QParam.Ex2.elab_umaChainRev
+#verify_clean FormalRV.QParam.Ex2.elab_adder
+#verify_clean FormalRV.QParam.Ex2.elab_adder_saturates
+#verify_clean FormalRV.QParam.Ex2.toGate?_majCell
+#verify_clean FormalRV.QParam.Ex2.toGate?_umaCell
+#verify_clean FormalRV.QParam.Ex2.toGate?_unrollHead_majCells
+#verify_clean FormalRV.QParam.Ex2.toGate?_unrollDown_umaCells
+#verify_clean FormalRV.QParam.Ex2.adder_lowers_to_cuccaro
+#verify_clean FormalRV.QParam.Ex2.maj_chain_needs_forRangeH
+#verify_clean FormalRV.QParam.Ex2.uma_chain_needs_descending
+#verify_clean FormalRV.QParam.Ex2.majCell_wiring_is_load_bearing
+#verify_clean FormalRV.QParam.Ex2.depth_underestimates_fuel_silently
+#verify_clean FormalRV.QParam.Ex2.not_isCuccaroEnv_nil

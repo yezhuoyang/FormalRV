@@ -34,7 +34,7 @@
   evaluated.  That is a property of the repo's quantum IR, not of this lowering — and it is
   precisely why the reversible fragment was the part we could check numerically.
 -/
-import FormalRV.Shor.Program.GateLang
+import FormalRV.QParam.GateLang
 import FormalRV.Core.GateToUComDef
 import FormalRV.Core.ControlCompile
 
@@ -96,7 +96,7 @@ noncomputable def Circ.toBaseCom (aenv : ArrEnv) (dim : Nat) :
   --        assignment.  It is a precondition on the INPUT STATE, not something this arm can
   --        enforce — nothing in `toBaseCom` inspects the initial value of wire `c`.
   --   (ii) A SLOT IS WRITTEN AT MOST ONCE.  A second `measure _ -> c[k]` would XOR the second
-  --        outcome onto the first and destroy both.  `Exercise/Parser.lean`'s `checkFile` REFUSES
+  --        outcome onto the first and destroy both.  `FormalRV/QParamSpec/Parser.lean`'s `checkFile` REFUSES
   --        a program that writes a slot twice, which is where (ii) is actually enforced.
   -- Under (i) and (ii) the record holds the outcome, and a `cif` on it reads exactly that.
   --
@@ -160,9 +160,9 @@ noncomputable def Circ.toBaseCom (aenv : ArrEnv) (dim : Nat) :
   -- semantics — the caller must restructure, not this arm reinterpret.
   --
   -- ⚠⚠ ADEQUACY IS NOT PROVED, AND THE TWO CITATIONS THAT SAID IT WAS DID NOT EXIST.
-  -- This comment used to read: "Adequacy: `FormalRV/Lang/CtrlRewire.lean` (projector
+  -- This comment used to read: "Adequacy: `FormalRV/QParam/CtrlRewire.lean` (projector
   -- formula for the compiled term); regression vs the old route:
-  -- `FormalRV.Lang.ExD.ctrl_rewire_regression`."  Checked 2026-08-14: the FILE has never
+  -- `FormalRV.QParam.ExD.ctrl_rewire_regression`."  Checked 2026-08-14: the FILE has never
   -- existed, and the named regression is declared NOWHERE — the only occurrence of either
   -- string in the repository was this comment pointing at itself.  So every controlled body
   -- this arm brings into range has a `BaseCom` term and NO theorem saying that term means
@@ -170,9 +170,9 @@ noncomputable def Circ.toBaseCom (aenv : ArrEnv) (dim : Nat) :
   -- side ("Adequacy ... lives downstream where the extractor is visible").
   --
   -- WHAT IS ACTUALLY PROVED about this arm, and it is syntax only:
-  --   `FormalRV.Lang.Ex4.toBaseCom_ctrl_arm`                     — what the arm emits
-  --   `FormalRV.Lang.Ex4.toBaseCom_ctrl_{ctrl_Rz,embed_Rz,seq_Rz,X}_lowers`
-  --   `FormalRV.Lang.Ex4.toBaseCom_ctrl_on_own_wire_is_refused`  — the `CX q q` gain
+  --   `FormalRV.QParam.Ex4.toBaseCom_ctrl_arm`                     — what the arm emits
+  --   `FormalRV.QParam.Ex4.toBaseCom_ctrl_{ctrl_Rz,embed_Rz,seq_Rz,X}_lowers`
+  --   `FormalRV.QParam.Ex4.toBaseCom_ctrl_on_own_wire_is_refused`  — the `CX q q` gain
   -- The SEMANTIC obligation — `c_eval` of the compiled term is the controlled channel — is
   -- OPEN.  Do not cite this arm as adequate until it is discharged.
   | .ctrl q b,  env, off =>

@@ -1,7 +1,7 @@
 /-
-  Exercise.Spec.GroverAncilla — ★★★★★ `grover_A` IS DISCHARGED.  Grover is 5 of 6.
+  FormalRV.QParamSpec.GroverAncilla — ★★★★★ `grover_A` IS DISCHARGED.  Grover is 5 of 6.
 
-  `grover_A_holds : Exercise.Spec.Grover.grover_A` — the SHIPPED `def` (`Grover.lean:706`),
+  `grover_A_holds : FormalRV.QParamSpec.Grover.grover_A` — the SHIPPED `def` (`Grover.lean:706`),
   unedited, unconditional: ∀ dim, ∀ env, ∀ n k s anc rec, ∀ t ≤ k, ∀ lowering C, ∀ j < n−2.
 
   ⚠⚠ THE RECORDED ROUTE WAS WRONG, AND THE FILE ALREADY SAID SO.  `Grover.lean` §22's header
@@ -53,9 +53,9 @@
 
   NO MECHANISM MOVED; ONE SLOT EXPRESSION DID.  The `.prog` surface declares the program's
   classical register PRIVATELY and 0-BASED (`program[q: rec + n, c: n]` in
-  `Exercise/programs/Grover.prog`), and `Exercise/Parser.lean` resolves the PROGRAM's slot `c[i]`
+  `Exercise/programs/Grover.prog`), and `FormalRV/QParamSpec/Parser.lean` resolves the PROGRAM's slot `c[i]`
   to the physical wire `<program qubits> + i = (rec + n) + i`.  So
-  `Exercise.Programs.grover`'s readout band is `Circ.mzInto (v "i") (add (add (v "rec") (v "n"))
+  `FormalRV.QParamSpec.Programs.grover`'s readout band is `Circ.mzInto (v "i") (add (add (v "rec") (v "n"))
   (v "i"))`, and the record band is `[rec+n, rec+2n)`.  Two things in THIS file follow it:
 
    * `kz_groverProg`'s `show` term and its freshness hypothesis `hr`, which is now stated at
@@ -85,10 +85,10 @@
   EXTRACTED from the lowering by the shipped `comUnitary`, and the only bridge is the shipped
   `c_eval_of_comUnitary`.
 -/
-import Exercise.Spec.GroverDiffusion
+import FormalRV.QParamSpec.GroverDiffusion
 -- ★ THE ONE STRUCTURAL TRAVERSAL: `KZ`'s `skip`/`⨾`/`unrollAsc` walk is an INSTANCE of
--- `Exercise.Core.Ledger`, shared with `KSk` (GroverInit) and MeasAdder's five columns.
-import Exercise.Core.Ledger
+-- `FormalRV.QParamSpec.Core.Ledger`, shared with `KSk` (GroverInit) and MeasAdder's five columns.
+import FormalRV.QParamSpec.Core.Ledger
 import FormalRV.Verifier.ProofGate
 
 open FormalRV.Framework
@@ -97,12 +97,12 @@ open FormalRV.Framework.BaseUCom (proj)
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Shor.ProgramAdapters.CircTwoRailBridge (pureOf)
 open FormalRV.BQAlgo
-open FormalRV.Lang (elabAt)
+open FormalRV.QParam (elabAt)
 open FormalRV.Shor.ProgramAdapters.SignedBasis (comUnitary c_eval_of_comUnitary)
-open Exercise.Spec.Grover
-open Exercise.Spec.Grover.L1
-open Exercise.Spec.GroverMcz
-open Exercise.Spec (comOps)
+open FormalRV.QParamSpec.Grover
+open FormalRV.QParamSpec.Grover.L1
+open FormalRV.QParamSpec.GroverMcz
+open FormalRV.QParamSpec (comOps)
 open Matrix
 
 set_option autoImplicit false
@@ -111,7 +111,7 @@ set_option relaxedAutoImplicit false
 -- stood here was headroom for `Circ.mzRecord`'s longer readout cell and is no longer needed.
 set_option maxHeartbeats 200000
 
-namespace Exercise.Spec.GroverAncilla
+namespace FormalRV.QParamSpec.GroverAncilla
 
 /-! ## §1. A DIAGONAL `BasisAct` COMMUTES WITH EVERY COMPUTATIONAL-BASIS PROJECTOR. -/
 
@@ -204,19 +204,78 @@ theorem kz_seq {dim q : Nat} {aenv : ArrEnv} {envL : VarEnv} {off : Nat} {a b : 
   obtain ⟨Ca, Cb, hA, hB, rfl⟩ := lower_seq_inv aenv hC
   exact pz_useq (ha Ca hA) (hb Cb hB)
 
-/-- ★ **`KZ` IS AN INSTANCE OF THE ONE TRAVERSAL** (`Exercise/Core/Ledger.lean`).  The carrier is
+/-- ★ **`KZ` IS AN INSTANCE OF THE ONE TRAVERSAL** (`FormalRV/QParamSpec/Core/Ledger.lean`).  The carrier is
     `Unit`: this column transports a PROPERTY (ancilla cleanliness at wire `q`), not a value, so
     the monoid is the trivial one.  The walk itself — `skip`, `⨾`, `unrollAsc` — is the same walk
     the amplitude column (`KSk`) and MeasAdder's five columns use, and it is derived once. -/
 def kzLedger (dim q : Nat) (aenv : ArrEnv) (envL : VarEnv) (off : Nat) :
-    Exercise.Core.Ledger Unit :=
-  Exercise.Core.Ledger.ofProp (KZ dim q aenv envL off) (kz_skip aenv envL off)
+    FormalRV.QParamSpec.Core.Ledger Unit :=
+  FormalRV.QParamSpec.Core.Ledger.ofProp (KZ dim q aenv envL off) (kz_skip aenv envL off)
     (fun ha hb => kz_seq ha hb)
 
 theorem kz_unrollAsc {dim q : Nat} {aenv : ArrEnv} {envL : VarEnv} {off : Nat} {g : Nat → Circ} :
     ∀ m : Nat, (∀ i, i < m → KZ dim q aenv envL off (g i)) →
-      KZ dim q aenv envL off (FormalRV.Lang.unrollAsc g m) :=
+      KZ dim q aenv envL off (FormalRV.QParam.unrollAsc g m) :=
   (kzLedger dim q aenv envL off).unrollAsc (fun _ => ()) (fun _ => ()) rfl (fun _ => rfl)
+
+/-! ### §2.2b ★★★★★★ **THE LOOP RELEASE RULE — one cell ESTABLISHES, the others PRESERVE**
+
+⚠⚠ **`kz_unrollAsc` CANNOT DO THIS, AND THE REASON IS STRUCTURAL, NOT A GAP.**  `kzLedger` is a
+`Ledger Unit`, so its loop rule transports a **uniform** property: every cell must satisfy the same
+`KZ`.  A release loop is not uniform — cell `i` is the one that DRIVES wire `q i` to `|0⟩`, and the
+other cells merely have to not disturb it.  That asymmetry is the whole content, so it needs its own
+induction rather than another `Ledger` instance.
+
+★ **WHY IT IS STILL ONE RULE AND NOT A LANE THEOREM.**  Nothing below mentions Grover, MeasAdder,
+`mzInto`, or a record band.  It is stated over an arbitrary cell family `g`, an arbitrary released
+wire `q` and an arbitrary slot `sl`; a lane supplies three freshness facts and the cell, never a
+rule.  Grover's readout loop and MeasAdder's release loop are both instances. -/
+
+/-- `EZ dim q sl … c` — the lowered `c` **DRIVES** wire `q` to `|0⟩`, from every input state that is
+    clean at the slot `sl`.  The `ZeroAt dim sl ρ` premise is what makes this the honest form: a
+    release conditioned on a record reading is FALSE from a dirty slot
+    (`MeasAdderAncilla.zeroAt_release_cell`). -/
+def EZ (dim q sl : Nat) (aenv : ArrEnv) (envL : VarEnv) (off : Nat) (c : Circ) : Prop :=
+  ∀ C : BaseCom dim, c.toBaseCom aenv dim envL off = some C →
+    ∀ ρ : DensityMat dim, ZeroAt dim sl ρ → ZeroAt dim q (c_eval C ρ)
+
+/-- ★★★★★★ **THE RULE.**  In a loop of `m` cells, if
+
+  * cell `i` releases wire `q` given a clean slot `sl`  (`hEst`),
+  * every LATER cell `j > i` leaves `q` alone           (`hPresQ`),
+  * every EARLIER cell `j < i` leaves the slot alone    (`hPresSl`),
+
+then the whole loop leaves `q` at `|0⟩`, from every input clean at `sl`.
+
+★ THE INDUCTION IS ON THE LOOP BOUND AND IT SPLITS AT `i`, which is exactly what `unrollAsc_succ`
+(TAIL peel — `unrollAsc g (m+1) = unrollAsc g m ⨾ g m`) makes available: above `i` the peeled cell
+is a PRESERVER and the IH carries the claim; at `i` the prefix `unrollAsc g i` is a uniform
+preserver of the SLOT — that part IS `kz_unrollAsc` — and cell `i` then fires.
+
+⚠ `hPresSl` is quantified only over `j < i`, NOT over all `j ≠ i`: cells above `i` may write the
+slot freely, because by the time they run the release has already happened.  Demanding more would
+make the rule unusable for a loop whose slots are a moving band. -/
+theorem ez_unrollAsc_release {dim : Nat} {aenv : ArrEnv} {envL : VarEnv} {off : Nat}
+    {g : Nat → Circ} {q sl : Nat} :
+    ∀ (m i : Nat), i < m →
+      EZ dim q sl aenv envL off (g i) →
+      (∀ j, i < j → j < m → KZ dim q aenv envL off (g j)) →
+      (∀ j, j < i → KZ dim sl aenv envL off (g j)) →
+      EZ dim q sl aenv envL off (FormalRV.QParam.unrollAsc g m) := by
+  intro m
+  induction m with
+  | zero => intro i hi; exact absurd hi (Nat.not_lt_zero i)
+  | succ m ih =>
+      intro i hi hEst hPQ hPS C hC ρ hρ
+      rw [FormalRV.QParam.unrollAsc_succ] at hC
+      obtain ⟨Ca, Cb, hA, hB, rfl⟩ := lower_seq_inv aenv hC
+      rcases Nat.lt_succ_iff_lt_or_eq.mp hi with hlt | heq
+      · -- `i < m`: the IH releases `q` in the prefix, and the peeled cell `g m` preserves it.
+        exact hPQ m (by omega) (by omega) Cb hB _
+          (ih i hlt hEst (fun j hj hjm => hPQ j hj (by omega)) hPS Ca hA ρ hρ)
+      · -- `i = m`: the prefix is a UNIFORM slot-preserver, so `kz_unrollAsc` applies, then `g i`.
+        subst heq
+        exact hEst Cb hB _ (kz_unrollAsc i hPS Ca hA ρ hρ)
 
 theorem kz_X {dim q : Nat} (aenv : ArrEnv) (envL : VarEnv) (off : Nat) (e : GExpr)
     (h : q ≠ off + e.eval envL aenv) : KZ dim q aenv envL off (Circ.X e) := by
@@ -265,6 +324,145 @@ theorem kz_cif {dim q : Nat} {aenv : ArrEnv} {envL : VarEnv} {off : Nat} {e : GE
   obtain ⟨Cb, hCb, rfl⟩ := lower_cif_inv aenv hC
   exact pz_meas h (hb Cb hCb) (pz_cskip dim q)
 
+/-! ### §2.3 ★★★★★ **LEAF FRESHNESS — THE STRENGTHENING `.ctrl` NEEDS, AND WHY `PZ` COULD NOT DO IT**
+
+⚠⚠ **THIS IS NOT A SECOND RAIL AND NOT A NEW SEMANTICS.**  `FreshC` is a SYNTACTIC predicate on the
+SAME `BaseCom` that the SAME `c_eval` runs; it sits one notch above `PZ` in the SAME calculus and
+`pz_of_freshC` is the arrow back down.  Nothing here defines an evaluation, a lowering, or an
+elaboration route.
+
+★ **WHY IT IS NEEDED.**  `KZ` had no `.ctrl` rule, and it could not have one: `Circ.toBaseCom`'s
+general `.ctrl` arm lowers the body and then hands it to `Com.control?`, which **rebuilds every
+`embedU` leaf** (`app1 R ↦ controlled_R`, `app2 CNOT ↦ CCX`).  Knowing that a term PRESERVES
+`ZeroAt` says nothing about its leaves, so `PZ` cannot survive that rebuild.  Leaf freshness can.
+
+★★ **AND THE HARD STEP IS REUSE, NOT NEW WORK.**  `Core/ControlCompile.support_control_subset` is
+already exactly *"the compiler adds only the control wire"*, and `not_mem_support_iff_is_fresh` is
+already its bridge to `is_fresh`.  `freshC_control?` is those two, composed. -/
+
+/-- Every `embedU` leaf of the lowered term is `is_fresh` at `q`, and every measurement wire
+    differs from `q`.  ★ Strictly stronger than `PZ` (`pz_of_freshC`), and unlike `PZ` it is
+    preserved by `Com.control?`. -/
+def FreshC (dim q : Nat) : BaseCom dim → Prop
+  | Com.cskip      => True
+  | Com.embedU u   => BaseUCom.is_fresh q u
+  | Com.useq a b   => FreshC dim q a ∧ FreshC dim q b
+  | Com.meas m a b => q ≠ m ∧ FreshC dim q a ∧ FreshC dim q b
+
+/-- ★ **THE ARROW BACK INTO THE EXISTING CALCULUS.**  Leaf freshness ⇒ zero-preservation, by the
+    four `pz_*` rules above and nothing else. -/
+theorem pz_of_freshC {dim q : Nat} : ∀ C : BaseCom dim, FreshC dim q C → PZ dim q C
+  | Com.cskip,      _ => pz_cskip dim q
+  | Com.embedU _,   h => pz_embedU _ h
+  | Com.useq a b,   h => pz_useq (pz_of_freshC a h.1) (pz_of_freshC b h.2)
+  | Com.meas _ a b, h => pz_meas h.1 (pz_of_freshC a h.2.1) (pz_of_freshC b h.2.2)
+
+/-- ★★★★★ **LEAF FRESHNESS SURVIVES THE CONTROL COMPILER.**  ∀ body, ∀ control wire `c ≠ q`.
+    ⚠ The `.meas` case is VACUOUS and that is the semantics, not a gap: `Com.control?` REFUSES a
+    measured body outright (`Com.control?_meas`), because a controlled measurement is not a
+    controlled unitary. -/
+theorem freshC_control? {dim q c : Nat} (hqc : q ≠ c) :
+    ∀ (C C' : BaseCom dim), Com.control? c C = some C' → FreshC dim q C → FreshC dim q C'
+  | Com.cskip, C', h, _ => by
+      cases Option.some.inj h; trivial
+  | Com.embedU u, C', h, hf => by
+      by_cases hc : c ∈ u.support
+      · rw [show Com.control? c (Com.embedU u) = none by simp [Com.control?, hc]] at h
+        exact absurd h (by simp)
+      · rw [Com.control?_embedU_of_not_mem c u hc] at h
+        cases Option.some.inj h
+        show BaseUCom.is_fresh q (BaseUCom.control c u)
+        rw [← FormalRV.Framework.not_mem_support_iff_is_fresh]
+        intro hmem
+        rcases FormalRV.Framework.support_control_subset c u q hmem with h' | h'
+        · exact hqc h'
+        · exact ((FormalRV.Framework.not_mem_support_iff_is_fresh q u).mpr hf) h'
+  | Com.useq a b, C', h, hf => by
+      revert h
+      cases ha : Com.control? c a with
+      | none => intro h; exact absurd h (by simp [Com.control?, ha])
+      | some a' =>
+        cases hb : Com.control? c b with
+        | none => intro h; exact absurd h (by simp [Com.control?, ha, hb])
+        | some b' =>
+          intro h
+          have hu : Com.control? c (Com.useq a b) = some (Com.useq a' b') := by
+            simp [Com.control?, ha, hb]
+          rw [hu] at h
+          cases Option.some.inj h
+          exact ⟨freshC_control? hqc a a' ha hf.1, freshC_control? hqc b b' hb hf.2⟩
+  | Com.meas _ _ _, _, h, _ => absurd h (by simp)
+
+/-- The circuit-level twin of `FreshC`, exactly as `KZ` is `PZ`'s. -/
+def KF (dim q : Nat) (aenv : ArrEnv) (envL : VarEnv) (off : Nat) (c : Circ) : Prop :=
+  ∀ C : BaseCom dim, c.toBaseCom aenv dim envL off = some C → FreshC dim q C
+
+theorem kz_of_kf {dim q : Nat} {aenv : ArrEnv} {envL : VarEnv} {off : Nat} {c : Circ}
+    (h : KF dim q aenv envL off c) : KZ dim q aenv envL off c :=
+  fun C hC => pz_of_freshC C (h C hC)
+
+theorem kf_skip {dim q : Nat} (aenv : ArrEnv) (envL : VarEnv) (off : Nat) :
+    KF dim q aenv envL off Circ.skip := by
+  intro C hC; cases Option.some.inj hC; trivial
+
+theorem kf_X {dim q : Nat} (aenv : ArrEnv) (envL : VarEnv) (off : Nat) (e : GExpr)
+    (h : q ≠ off + e.eval envL aenv) : KF dim q aenv envL off (Circ.X e) := by
+  intro C hC; cases Option.some.inj hC; exact h
+
+theorem kf_H {dim q : Nat} (aenv : ArrEnv) (envL : VarEnv) (off : Nat) (e : GExpr)
+    (h : q ≠ off + e.eval envL aenv) : KF dim q aenv envL off (Circ.H e) := by
+  intro C hC; cases Option.some.inj hC; exact h
+
+theorem kf_Rz {dim q : Nat} (aenv : ArrEnv) (envL : VarEnv) (off : Nat) (e k : GExpr)
+    (h : q ≠ off + e.eval envL aenv) : KF dim q aenv envL off (Circ.Rz e k) := by
+  intro C hC; cases Option.some.inj hC; exact h
+
+theorem kf_CX {dim q : Nat} (aenv : ArrEnv) (envL : VarEnv) (off : Nat) (a b : GExpr)
+    (ha : q ≠ off + a.eval envL aenv) (hb : q ≠ off + b.eval envL aenv) :
+    KF dim q aenv envL off (Circ.CX a b) := by
+  intro C hC; cases Option.some.inj hC; exact ⟨ha, hb⟩
+
+theorem kf_seq {dim q : Nat} {aenv : ArrEnv} {envL : VarEnv} {off : Nat} {a b : Circ}
+    (ha : KF dim q aenv envL off a) (hb : KF dim q aenv envL off b) :
+    KF dim q aenv envL off (a ⨾ b) := by
+  intro C hC
+  obtain ⟨Ca, Cb, hA, hB, rfl⟩ := lower_seq_inv aenv hC
+  exact ⟨ha Ca hA, hb Cb hB⟩
+
+/-- ⚠ `.embed` is a pure `off` shift on this rail — the lowering recurses at `off + o`, so the
+    rule is a DEFINITIONAL identity and carries no side condition. -/
+theorem kf_embed {dim q : Nat} {aenv : ArrEnv} {envL : VarEnv} {off : Nat} {o : GExpr} {b : Circ}
+    (hb : KF dim q aenv envL (off + o.eval envL aenv) b) :
+    KF dim q aenv envL off (Circ.embed o b) := hb
+
+/-- ★★★★★★ **THE GENERAL `.ctrl` ARM, AT LEAF STRENGTH.**  This is what `KZ` could not state. -/
+theorem kf_ctrl_general {dim q : Nat} {aenv : ArrEnv} {envL : VarEnv} {off : Nat} {e : GExpr}
+    {b : Circ} (hq : q ≠ off + e.eval envL aenv) (hb : KF dim q aenv envL off b)
+    (Cb : BaseCom dim) (hCb : b.toBaseCom aenv dim envL off = some Cb)
+    (C : BaseCom dim) (hC : Com.control? (off + e.eval envL aenv) Cb = some C) :
+    FreshC dim q C :=
+  freshC_control? hq Cb C hC (hb Cb hCb)
+
+/-- ★★★★★ **…AND THE `Rz` ARM THE LOWERING SPECIAL-CASES.**  `Circ.toBaseCom` matches
+    `.ctrl q (.Rz t k)` BEFORE the general arm and emits the five-gate ABC expansion directly, so
+    this arm never reaches `Com.control?`; it is discharged by freshness of the five leaves.
+    ⚠ Both arms must exist or the calculus silently covers only one of them — the shape
+    `FormalRV/QParamSpec/Norm.lean`'s survey calls a permissive constant. -/
+theorem kf_ctrl_Rz {dim q : Nat} (aenv : ArrEnv) (envL : VarEnv) (off : Nat) (e t k : GExpr)
+    (hq : q ≠ off + e.eval envL aenv) (ht : q ≠ off + t.eval envL aenv) :
+    KF dim q aenv envL off (Circ.ctrl e (Circ.Rz t k)) := by
+  intro C hC
+  cases Option.some.inj hC
+  exact ⟨hq, ⟨hq, ht⟩, ht, ⟨hq, ht⟩, ht⟩
+
+/-- ★ …and the new rules really do reach `KZ`, which is the point of `pz_of_freshC`.  ⚠ This is
+    the CONSUMER that keeps §2.3 from being green-and-dead: without it nothing downstream would
+    reveal whether `FreshC` is inhabited at a real constructor. -/
+theorem kz_ctrl_Rz {dim q : Nat} (aenv : ArrEnv) (envL : VarEnv) (off : Nat) (e t k : GExpr)
+    (hq : q ≠ off + e.eval envL aenv) (ht : q ≠ off + t.eval envL aenv) :
+    KZ dim q aenv envL off (Circ.ctrl e (Circ.Rz t k)) :=
+  kz_of_kf (kf_ctrl_Rz aenv envL off e t k hq ht)
+
 /-! ## §3. ★★★ THE `mcz` BLOCK KEEPS EVERY WIRE CLEAN — BOTH ARMS OF ITS COMPILE-TIME `ite`. -/
 
 theorem kz_mcz_call {dim q : Nat} (aenv : ArrEnv) (env envL : VarEnv) (fu off : Nat)
@@ -294,9 +492,9 @@ theorem kz_hBand {dim q : Nat} (aenv : ArrEnv) (env envL : VarEnv) (g off : Nat)
     KZ dim q aenv envL off
       (elabAt groverGenv aenv (g + 2) env
         (Circ.forRange "i" (.lit 0) nE (Circ.H (.var "i")))) := by
-  rw [FormalRV.Lang.elab_forRange]
+  rw [FormalRV.QParam.elab_forRange]
   refine kz_unrollAsc _ (fun i hi => ?_)
-  rw [FormalRV.Lang.elab_H]
+  rw [FormalRV.QParam.elab_H]
   refine kz_H aenv envL off _ ?_
   have hh := h i (by omega)
   show q ≠ off + (0 + i)
@@ -307,9 +505,9 @@ theorem kz_xBand {dim q : Nat} (aenv : ArrEnv) (env envL : VarEnv) (g off : Nat)
     KZ dim q aenv envL off
       (elabAt groverGenv aenv (g + 2) env
         (Circ.forRange "i" (.lit 0) nE (Circ.X (.var "i")))) := by
-  rw [FormalRV.Lang.elab_forRange]
+  rw [FormalRV.QParam.elab_forRange]
   refine kz_unrollAsc _ (fun i hi => ?_)
-  rw [FormalRV.Lang.elab_X]
+  rw [FormalRV.QParam.elab_X]
   refine kz_X aenv envL off _ ?_
   have hh := h i (by omega)
   show q ≠ off + (0 + i)
@@ -321,14 +519,14 @@ theorem kz_xMask {dim q : Nat} (aenv : ArrEnv) (env envL : VarEnv) (g off : Nat)
       (elabAt groverGenv aenv (g + 3) env
         (Circ.forRange "i" (.lit 0) nE
           (Circ.ite (GPred.testBit sE (.var "i")) Circ.skip (Circ.X (.var "i"))))) := by
-  rw [FormalRV.Lang.elab_forRange]
+  rw [FormalRV.QParam.elab_forRange]
   refine kz_unrollAsc _ (fun i hi => ?_)
-  rw [FormalRV.Lang.elab_ite]
+  rw [FormalRV.QParam.elab_ite]
   by_cases hb : (GPred.testBit sE (GExpr.var "i")).eval
       (("i", (GExpr.lit 0).eval env aenv + i) :: env) aenv = true
-  · rw [if_pos hb, FormalRV.Lang.elab_skip]
+  · rw [if_pos hb, FormalRV.QParam.elab_skip]
     exact kz_skip aenv envL off
-  · rw [if_neg hb, FormalRV.Lang.elab_X]
+  · rw [if_neg hb, FormalRV.QParam.elab_X]
     refine kz_X aenv envL off _ ?_
     have hh := h i (by omega)
     show q ≠ off + (0 + i)
@@ -368,13 +566,13 @@ theorem kz_recordBand {dim q : Nat} (aenv : ArrEnv) (env envL : VarEnv) (g off :
       (elabAt groverGenv aenv (g + 5) env
         (Circ.forRange "i" (.lit 0) nE
           (Circ.mzInto (.var "i") (recE.add (.var "i"))))) := by
-  rw [FormalRV.Lang.elab_forRange]
+  rw [FormalRV.QParam.elab_forRange]
   refine kz_unrollAsc _ (fun i hi => ?_)
   have hh := h i (by omega)
   have hhr := hr (0 + i) i (by omega)
   -- ★ ONE STEP SHORTER: no `elab_seq`/`elab_CX` pair inside the `cif` body any more.
-  rw [Circ.mzInto, FormalRV.Lang.elab_seq, FormalRV.Lang.elab_measure,
-    FormalRV.Lang.elab_cif, FormalRV.Lang.elab_X]
+  rw [Circ.mzInto, FormalRV.QParam.elab_seq, FormalRV.QParam.elab_measure,
+    FormalRV.QParam.elab_cif, FormalRV.QParam.elab_X]
   refine kz_seq (kz_measure aenv envL off _ _ ?_ ?_) (kz_cif ?_ (kz_X aenv envL off _ ?_))
   · show q ≠ off + (0 + i); omega
   · show q ≠ recE.eval (("i", 0 + i) :: env) aenv + (0 + i); omega
@@ -394,7 +592,7 @@ theorem kz_groverOracle_call {dim q : Nat} (aenv : ArrEnv) (env envL : VarEnv) (
   obtain ⟨d, hfind, hparams, hbody⟩ := groverOracle_defines
   show KZ dim q aenv envL off (elabAt groverGenv aenv (fu + 11 + 1) env
     (Circ.call "groverOracle" [nE, sE, ancE] MapExpr.idM))
-  rw [FormalRV.Lang.elab_call_idM groverGenv aenv (fu + 11) env hfind [nE, sE, ancE]
+  rw [FormalRV.QParam.elab_call_idM groverGenv aenv (fu + 11) env hfind [nE, sE, ancE]
         (m := MapExpr.idM) rfl, hparams, hbody]
   show KZ dim q aenv envL off (elabAt groverGenv aenv (fu + 9 + 1 + 1) env
     (Circ.forRange "i" (.lit 0) (.lit (nE.eval env aenv))
@@ -404,7 +602,7 @@ theorem kz_groverOracle_call {dim q : Nat} (aenv : ArrEnv) (env envL : VarEnv) (
       ⨾ Circ.forRange "i" (.lit 0) (.lit (nE.eval env aenv))
           (Circ.ite (GPred.testBit (.lit (sE.eval env aenv)) (.var "i")) Circ.skip
             (Circ.X (.var "i")))))
-  rw [FormalRV.Lang.elab_seq, FormalRV.Lang.elab_seq]
+  rw [FormalRV.QParam.elab_seq, FormalRV.QParam.elab_seq]
   exact kz_seq (kz_xMask aenv env envL _ off _ _ h)
     (kz_seq (kz_mcz_call aenv env envL _ off _ _ hq hn hanc hfit)
       (kz_xMask aenv env envL _ off _ _ h))
@@ -417,20 +615,57 @@ theorem kz_groverDiffusion {dim q : Nat} (aenv : ArrEnv) (env envL : VarEnv) (fu
       + ((GExpr.var "n").eval env aenv - 2 - 1) < dim)
     (h : ∀ w : Nat, w < (GExpr.var "n").eval env aenv → q ≠ off + w) :
     KZ dim q aenv envL off
-      (elabAt groverGenv aenv (fu + 13) env Exercise.Programs.groverDiffusion) := by
+      (elabAt groverGenv aenv (fu + 13) env FormalRV.QParamSpec.Programs.groverDiffusion) := by
   show KZ dim q aenv envL off (elabAt groverGenv aenv (fu + 9 + 1 + 1 + 1 + 1) env
     (Circ.forRange "i" (.lit 0) (.var "n") (Circ.H (.var "i"))
       ⨾ Circ.forRange "i" (.lit 0) (.var "n") (Circ.X (.var "i"))
       ⨾ Circ.call "mcz" [.var "n", .var "anc"] MapExpr.idM
       ⨾ Circ.forRange "i" (.lit 0) (.var "n") (Circ.X (.var "i"))
       ⨾ Circ.forRange "i" (.lit 0) (.var "n") (Circ.H (.var "i"))))
-  rw [FormalRV.Lang.elab_seq, FormalRV.Lang.elab_seq, FormalRV.Lang.elab_seq,
-    FormalRV.Lang.elab_seq]
+  rw [FormalRV.QParam.elab_seq, FormalRV.QParam.elab_seq, FormalRV.QParam.elab_seq,
+    FormalRV.QParam.elab_seq]
   exact kz_seq (kz_hBand aenv env envL _ off _ h)
     (kz_seq (kz_xBand aenv env envL _ off _ h)
       (kz_seq (kz_mcz_call aenv env envL _ off _ _ hq hn hanc hfit)
         (kz_seq (kz_xBand aenv env envL _ off _ h)
           (kz_hBand aenv env envL _ off _ h))))
+
+/-- ★★★★★ **THE `k` DIFFUSION ITERATIONS ALONE — AND NOTE WHAT IS *NOT* A HYPOTHESIS.**
+
+⚠⚠ **THERE IS NO `hr` HERE.**  That is the whole point of factoring this out.  `kz_groverProg`
+below takes `hr` — freshness against the RECORD band `[rec+n, rec+2n)` — but `hr` is consumed by
+exactly one of its three factors, `kz_recordBand` (the readout loop).  The `H` band and the
+iterations never address a record wire, so their `KZ` holds at a record wire too, and that is
+precisely the fact the input-band release needs: the slot `rec+n+i` must still be CLEAN when trip
+`i` of the readout loop runs.
+
+★ SO THIS IS A STRENGTHENING BY SUBTRACTION, not a new proof — the body below is `kz_groverProg`'s
+middle factor, moved, unchanged.  `kz_groverProg` now calls it. -/
+theorem kz_groverIterations {dim q : Nat} (env envL : VarEnv) (fu : Nat)
+    (hq : q < dim)
+    (hn : 2 ≤ (GExpr.var "n").eval env [])
+    (hanc : (GExpr.var "n").eval env [] ≤ (GExpr.var "anc").eval env [])
+    (hfit : 0 + (GExpr.var "anc").eval env [] + ((GExpr.var "n").eval env [] - 2 - 1) < dim)
+    (h : ∀ w : Nat, w < (GExpr.var "n").eval env [] → q ≠ 0 + w)
+    (hkn : ∀ x : Nat, (GExpr.var "n").eval (("t", x) :: env) [] = (GExpr.var "n").eval env [])
+    (hka : ∀ x : Nat, (GExpr.var "anc").eval (("t", x) :: env) [] = (GExpr.var "anc").eval env []) :
+    KZ dim q [] envL 0 (elabAt groverGenv [] (fu + 15) env
+      (Circ.forRange "t" (.lit 0) (.var "k")
+        (Circ.call "groverOracle" [.var "n", .var "s", .var "anc"] MapExpr.idM
+          ⨾ FormalRV.QParamSpec.Programs.groverDiffusion))) := by
+  rw [FormalRV.QParam.elab_forRange]
+  refine kz_unrollAsc _ (fun i _ => ?_)
+  rw [FormalRV.QParam.elab_seq]
+  refine kz_seq (kz_groverOracle_call [] _ envL _ 0 _ _ _ hq ?_ ?_ ?_ ?_)
+    (kz_groverDiffusion [] _ envL _ 0 hq ?_ ?_ ?_ ?_)
+  · rw [hkn]; exact hn
+  · rw [hkn, hka]; exact hanc
+  · rw [hkn, hka]; exact hfit
+  · rw [hkn]; exact h
+  · rw [hkn]; exact hn
+  · rw [hkn, hka]; exact hanc
+  · rw [hkn, hka]; exact hfit
+  · rw [hkn]; exact h
 
 theorem kz_groverProg {dim q : Nat} (env envL : VarEnv) (fu : Nat)
     (hq : q < dim)
@@ -439,7 +674,7 @@ theorem kz_groverProg {dim q : Nat} (env envL : VarEnv) (fu : Nat)
     (hfit : 0 + (GExpr.var "anc").eval env [] + ((GExpr.var "n").eval env [] - 2 - 1) < dim)
     (h : ∀ w : Nat, w < (GExpr.var "n").eval env [] → q ≠ 0 + w)
     -- ⚠⚠ THE RECORD BAND BASE IS `rec + n`, NOT `rec`.  The program's classical register is
-    -- PRIVATE and 0-BASED (`program[q: rec + n, c: n]`), so `Exercise/Parser.lean` resolves slot
+    -- PRIVATE and 0-BASED (`program[q: rec + n, c: n]`), so `FormalRV/QParamSpec/Parser.lean` resolves slot
     -- `c[i]` to the physical wire `<program qubits> + i = (rec + n) + i`.  Freshness stated at
     -- `rec + w` would be freshness at wires the program never writes — TRUE for free at every
     -- `W`-admitted point, and the proof below would then have nothing to feed `kz_recordBand`.
@@ -456,29 +691,18 @@ theorem kz_groverProg {dim q : Nat} (env envL : VarEnv) (fu : Nat)
     (Circ.forRange "i" (.lit 0) (.var "n") (Circ.H (.var "i"))
       ⨾ Circ.forRange "t" (.lit 0) (.var "k")
           (Circ.call "groverOracle" [.var "n", .var "s", .var "anc"] MapExpr.idM
-            ⨾ Exercise.Programs.groverDiffusion)
+            ⨾ FormalRV.QParamSpec.Programs.groverDiffusion)
       ⨾ Circ.forRange "i" (.lit 0) (.var "n")
           (Circ.mzInto (.var "i") (((GExpr.var "rec").add (.var "n")).add (.var "i")))))
-  rw [FormalRV.Lang.elab_seq, FormalRV.Lang.elab_seq]
-  refine kz_seq (kz_hBand [] env envL _ 0 _ h) (kz_seq ?_
-    (kz_recordBand [] env envL _ 0 _ _ h (fun x w hw => by rw [hkr x]; exact hr w hw)))
-  rw [FormalRV.Lang.elab_forRange]
-  refine kz_unrollAsc _ (fun i _ => ?_)
-  rw [FormalRV.Lang.elab_seq]
-  refine kz_seq (kz_groverOracle_call [] _ envL _ 0 _ _ _ hq ?_ ?_ ?_ ?_)
-    (kz_groverDiffusion [] _ envL _ 0 hq ?_ ?_ ?_ ?_)
-  · rw [hkn]; exact hn
-  · rw [hkn, hka]; exact hanc
-  · rw [hkn, hka]; exact hfit
-  · rw [hkn]; exact h
-  · rw [hkn]; exact hn
-  · rw [hkn, hka]; exact hanc
-  · rw [hkn, hka]; exact hfit
-  · rw [hkn]; exact h
+  rw [FormalRV.QParam.elab_seq, FormalRV.QParam.elab_seq]
+  -- ★ THREE FACTORS, AND ONLY THE LAST ONE NEEDS `hr` — see `kz_groverIterations`.
+  exact kz_seq (kz_hBand [] env envL _ 0 _ h)
+    (kz_seq (kz_groverIterations env envL fu hq hn hanc hfit h hkn hka)
+      (kz_recordBand [] env envL _ 0 _ _ h (fun x w hw => by rw [hkr x]; exact hr w hw)))
 
 /-! ## §6. ★★★★★ `grover_A` -/
 
-theorem grover_A_holds : Exercise.Spec.Grover.grover_A := by
+theorem grover_A_holds : FormalRV.QParamSpec.Grover.grover_A := by
   intro dim env _hw n k s anc rec _henv hW t _ht C hC j hj
   have hn := hW.hn
   have hanc := hW.hanc
@@ -504,6 +728,79 @@ theorem grover_A_holds : Exercise.Spec.Grover.grover_A := by
       show anc + j ≠ rec + n + w
       omega
   exact hkz C hC _ (zeroAt_pureOf dim (anc + j) _ hqd rfl)
+
+/-! ## §6b. ★★★★★ THE WHOLE BAND `[n, rec + n)` — ANCILLAS **AND** PADDING, IN ONE THEOREM
+
+⚠⚠ **THIS NEEDED NO NEW ARGUMENT, AND THE HANDOFF SAID IT DID.**  `Exercise/HANDOFF_PARSED_OBLIGATIONS.md`
+listed "the untouched padding bands `[n, anc)` and `[anc + n − 2, rec + n)`" as a second unnamed
+fact owed alongside the ancillas.  They are the SAME fact: `kz_groverProg` is stated at a GENERAL
+wire `q` and excludes only the input band (`h`) and the record band (`hr`), so every wire between
+them is covered by one instantiation.  `grover_A_holds` above is this theorem at `q = anc + j`.
+
+★ THE ARITHMETIC IS ALL THAT DIFFERS, AND IT COMES STRAIGHT FROM `GroverW`:
+  * `q < dim` — from `q < rec + n` and `hdim : rec + n + n ≤ dim`;
+  * `q ∉ [0, n)` — from `hlo : n ≤ q`, which is the hypothesis;
+  * `q ∉ [rec + n, rec + 2n)` — from `hhi : q < rec + n`, likewise.
+So the three bands the `ensures` names above the inputs are ONE claim, not three.
+
+⚠ WHAT IT DOES **NOT** COVER: the input band `[0, n)`.  That band is genuinely different — it is
+not untouched, it is MEASURED and reset by `Circ.mzInto`, so it needs the release-cell rule
+(`MeasAdderAncilla.zeroAt_mzInto_cell`) and a loop invariant, not a freshness argument.  Excluding
+it here is the hypothesis `hlo`, not an oversight. -/
+theorem grover_zeroAt_above_inputs (dim n k s anc rec : Nat)
+    (hW : GroverW dim n k s anc rec) (q : Nat) (hlo : n ≤ q) (hhi : q < rec + n)
+    (C : BaseCom dim) (hC : groverLower dim n k s anc rec = some C) :
+    ZeroAt dim q (c_eval C (pureOf dim (fun _ => false))) := by
+  have hn := hW.hn
+  have hanc := hW.hanc
+  have hrec := hW.hrec
+  have hdimW := hW.hdim
+  have hqd : q < dim := by omega
+  have hkz : KZ dim q [] (groverEnv n k s anc rec) 0
+      (elabAt groverGenv [] 32 (groverEnv n k s anc rec) groverProg) := by
+    refine kz_groverProg (groverEnv n k s anc rec) (groverEnv n k s anc rec) 15 hqd
+      ?_ ?_ ?_ ?_ ?_ (fun _ => rfl) (fun _ => rfl) (fun _ => rfl)
+    · show 2 ≤ n; omega
+    · show n ≤ anc; omega
+    · show 0 + anc + (n - 2 - 1) < dim; omega
+    · intro w hw'
+      have : w < n := hw'
+      show q ≠ 0 + w
+      omega
+    · intro w hw'
+      have : w < n := hw'
+      show q ≠ rec + n + w
+      omega
+  exact hkz C hC _ (zeroAt_pureOf dim q _ hqd rfl)
+
+/-- ★ **CONTROL — THE BAND IS INHABITED, AND BY WIRES `grover_A_holds` CANNOT REACH.**
+
+⚠ A `∀ C, … = some C → …` is met by REFUSAL, which is why §7 below exists; this control therefore
+exhibits the lowering FIRST and only then reads the band.
+
+★ THE POINT IS CHOSEN SO THAT ALL THREE SUB-BANDS ARE NON-EMPTY, which the `n = 4, anc = 4` point
+used elsewhere in this file cannot do — there `[n, anc) = [4,4)` is EMPTY and the "padding below the
+ancillas" case would be vacuously true.  At `dim = 15, n = 4, k = 1, s = 9, anc = 5, rec = 7`:
+
+    inputs   [0, 4)      ← NOT covered here (measured, see §6b's ⚠)
+    padding  [4, 5)      = {4}          ← below the ancillas
+    ancillas [5, 7)      = {5, 6}       ← the only wires `grover_A_holds` gives
+    padding  [7, 11)     = {7,…,10}     ← above the ancillas
+    records  [11, 15)
+
+Wires `4` and `9` are outside `[anc, anc + n − 2)`, so `grover_A_holds` — which quantifies
+`j < n − 2` at `anc + j` — cannot produce either.  That is what makes this ATTRIBUTABLE to §6b. -/
+theorem grover_zeroAt_above_inputs_covers_padding :
+    (∃ C : BaseCom 15, groverLower 15 4 1 9 5 7 = some C ∧ 0 < comOps C)
+      ∧ ∀ C : BaseCom 15, groverLower 15 4 1 9 5 7 = some C →
+          ZeroAt 15 4 (c_eval C (pureOf 15 (fun _ => false)))
+            ∧ ZeroAt 15 9 (c_eval C (pureOf 15 (fun _ => false))) := by
+  have hW : GroverW 15 4 1 9 5 7 :=
+    GroverW.mk (by omega) (by norm_num) (by omega) (by omega) (by omega)
+  refine ⟨(grover_W_holds 15 (groverEnv 4 1 9 5 7) ⟨4, 1, 9, 5, 7, rfl, hW⟩).1, ?_⟩
+  intro C hC
+  exact ⟨grover_zeroAt_above_inputs 15 4 1 9 5 7 hW 4 (by omega) (by omega) C hC,
+    grover_zeroAt_above_inputs 15 4 1 9 5 7 hW 9 (by omega) (by omega) C hC⟩
 
 /-! ## §7. ANTI-VACUITY CONTROLS — `grover_A`'s `∀ C, … = some C → …` is not met by refusal -/
 
@@ -559,20 +856,34 @@ theorem control_chain_alone_is_not_the_identity_permutation :
     in the `hA` slot with `grover_W_holds` already in the `hW` slot.  If `grover_A_holds` were a
     weakened restatement this would be a type error. -/
 noncomputable def grover_A_fills_the_record
-    (hS : Exercise.Spec.Grover.grover_S)
-    (hRsym : Exercise.Spec.Grover.grover_R_count_symbolic)
-    (hRd : Exercise.Spec.Grover.grover_R_depth)
-    (hN : Exercise.Spec.Grover.grover_N) : Exercise.Spec.GadgetSpec :=
-  Exercise.Spec.Grover.groverSpec Exercise.Spec.Grover.grover_W_holds hS grover_A_holds
+    (hS : FormalRV.QParamSpec.Grover.grover_S)
+    (hRsym : FormalRV.QParamSpec.Grover.grover_R_count_symbolic)
+    (hRd : FormalRV.QParamSpec.Grover.grover_R_depth)
+    (hN : FormalRV.QParamSpec.Grover.grover_N) : FormalRV.QParamSpec.GadgetSpec :=
+  FormalRV.QParamSpec.Grover.groverSpec FormalRV.QParamSpec.Grover.grover_W_holds hS grover_A_holds
     hRsym hRd hN
 
-end Exercise.Spec.GroverAncilla
+end FormalRV.QParamSpec.GroverAncilla
 
-#verify_clean Exercise.Spec.GroverAncilla.grover_A_holds
-#verify_clean Exercise.Spec.GroverAncilla.proj_comm_of_basisAct_id
-#verify_clean Exercise.Spec.GroverAncilla.kz_mcz_call
-#verify_clean Exercise.Spec.GroverAncilla.grover_A_premise_is_satisfiable
-#verify_clean Exercise.Spec.GroverAncilla.grover_A_two_clean_ancillas
-#verify_clean Exercise.Spec.GroverAncilla.control_chain_alone_is_not_the_identity_permutation
+#verify_clean FormalRV.QParamSpec.GroverAncilla.grover_A_holds
+#verify_clean FormalRV.QParamSpec.GroverAncilla.ez_unrollAsc_release
+#verify_clean FormalRV.QParamSpec.GroverAncilla.kz_groverIterations
+#verify_clean FormalRV.QParamSpec.GroverAncilla.grover_zeroAt_above_inputs
+#verify_clean FormalRV.QParamSpec.GroverAncilla.grover_zeroAt_above_inputs_covers_padding
+#verify_clean FormalRV.QParamSpec.GroverAncilla.proj_comm_of_basisAct_id
+#verify_clean FormalRV.QParamSpec.GroverAncilla.kz_mcz_call
+#verify_clean FormalRV.QParamSpec.GroverAncilla.grover_A_premise_is_satisfiable
+#verify_clean FormalRV.QParamSpec.GroverAncilla.grover_A_two_clean_ancillas
+#verify_clean FormalRV.QParamSpec.GroverAncilla.control_chain_alone_is_not_the_identity_permutation
 -- ★ the slot pin: this is what proves `grover_A_holds` IS the record field and not a lookalike.
-#verify_clean Exercise.Spec.GroverAncilla.grover_A_fills_the_record
+#verify_clean FormalRV.QParamSpec.GroverAncilla.grover_A_fills_the_record
+
+-- ★★★★★ §2.3 — LEAF FRESHNESS, the strengthening the `.ctrl` arm needs
+#verify_clean FormalRV.QParamSpec.GroverAncilla.pz_of_freshC
+#verify_clean FormalRV.QParamSpec.GroverAncilla.freshC_control?
+#verify_clean FormalRV.QParamSpec.GroverAncilla.kz_of_kf
+#verify_clean FormalRV.QParamSpec.GroverAncilla.kf_seq
+#verify_clean FormalRV.QParamSpec.GroverAncilla.kf_embed
+#verify_clean FormalRV.QParamSpec.GroverAncilla.kf_ctrl_general
+#verify_clean FormalRV.QParamSpec.GroverAncilla.kf_ctrl_Rz
+#verify_clean FormalRV.QParamSpec.GroverAncilla.kz_ctrl_Rz

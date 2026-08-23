@@ -39,7 +39,7 @@
 
   Kernel-clean: no `sorry` / `decide` / `native_decide` / new axiom; `#verify_clean` each deliverable.
 -/
-import FormalRV.Shor.Program.GateLang
+import FormalRV.QParam.GateLang
 import FormalRV.Verifier.ProofGate
 
 namespace FormalRV.Shor.ProgramAdapters.CircHasCallFold

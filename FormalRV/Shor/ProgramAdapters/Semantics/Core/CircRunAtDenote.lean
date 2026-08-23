@@ -40,7 +40,7 @@
   `offset_is_load_bearing` pins that the reconciliation is real: the two semantics are NOT the same
   function on the nose.
 -/
-import FormalRV.Shor.Program.GateLang
+import FormalRV.QParam.GateLang
 import FormalRV.Verifier.ProofGate
 
 namespace FormalRV.Shor.ProgramAdapters.CircRunAtDenote

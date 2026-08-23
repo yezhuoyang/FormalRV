@@ -1,11 +1,11 @@
 /-
-  Exercise.Spec.MeasAdder — **`Exercise/SPECS.md` §3, AS AN OBJECT A PROOF CAN DISCHARGE.**
+  FormalRV.QParamSpec.MeasAdder — **`FormalRV/QParamSpec/SPECS.md` §3, AS AN OBJECT A PROOF CAN DISCHARGE.**
   ════════════════════════════════════════════════════════════════════════════════════════
-  The five prose lines of §3 become the five FIELDS of `Exercise.Spec.GadgetSpec`
-  (`Exercise/Spec/Norm.lean:119`), so a missing line is a TYPE ERROR rather than a silence.
+  The five prose lines of §3 become the five FIELDS of `FormalRV.QParamSpec.GadgetSpec`
+  (`FormalRV/QParamSpec/Norm.lean:119`), so a missing line is a TYPE ERROR rather than a silence.
 
-  THE PROGRAM: `Exercise.Programs.measAdder = call "gidneyAddMeasured" [n, 3·n]`
-  (`Exercise/Programs.lean:73`), resolving in `GidneyPrograms.gidneyGadgets` to
+  THE PROGRAM: `FormalRV.QParamSpec.Programs.measAdder = call "gidneyAddMeasured" [n, 3·n]`
+  (`FormalRV/QParamSpec/Programs.lean:73`), resolving in `GidneyPrograms.gidneyGadgets` to
   `gidneyForward ⨾ finalCxCascade ⨾ gidneyMeasReverse` (`GidneyPrograms.lean:269`).
   Interleaved layout, base 0: `read i = 3i`, `target i = 3i+1`, `carry i = 3i+2` — the repo's
   own `read_idx`/`target_idx`/`carry_idx` (`RippleCarryAdderDef.lean:40/43/46`), REUSED, not restated.
@@ -181,7 +181,7 @@
   NOT repaired, and why:
   * ⚠ **`GadgetSpec.loopsLive` IS STRUCTURALLY VACUOUS FOR THIS PROGRAM.**  `elabAt` unrolls every
     loop, so the elaborated term contains no `forRange` and `loopsRun` hits its `_ => true`
-    catch-all.  The guard cannot fire.  This is a defect of the RECORD (`Exercise/Spec/Norm.lean`),
+    catch-all.  The guard cannot fire.  This is a defect of the RECORD (`FormalRV/QParamSpec/Norm.lean`),
     owned by the survey lane; repairing it means stating `loopsLive` on the `pevalAt` object, where
     it is genuinely `false` at `n = 2`.  Recorded, not silently inherited.
   * ⚠ **`GadgetSpec` HAS NO `R_space` FIELD.**  `measAdder_R_space` and `measAdder_R_same_object`
@@ -190,14 +190,14 @@
   * ⚠ **`W` CANNOT CARRY AN INPUT-STATE PRECONDITION** (`W : Nat → VarEnv → Prop`), so "carries
     start `|0⟩`" lives in `Encodes`.  Same record-level limitation.
 
-  ★ WIRED INTO `Exercise.lean` (`:80`), so `lake build Exercise` DOES cover it.  ⚠ The line above
+  ★ WIRED INTO `FormalRV.QParamSpec.lean` (`:80`), so `lake build Exercise` DOES cover it.  ⚠ The line above
   used to say the opposite ("NOT WIRED IN … `lake build Exercise` does NOT cover it"); that has been
   false since 2026-08-14, and a note claiming WEAKER coverage than exists is the same defect class as
   one claiming more — it invites the next lane to skip the build that would have caught the fuel bug
   below.
 
   ★★ **BUILD STATUS, 2026-08-15 — THE ARGUED GUARDS HAVE NOW BEEN RUN, AND THREE OF THEM FAILED.**
-  The previous box recorded that the `Circ.call` placement refactor had left `FormalRV.Lang.Elab`
+  The previous box recorded that the `Circ.call` placement refactor had left `FormalRV.QParam.Elab`
   red, that every repair here was therefore STATEMENT-LEVEL only, and that "the `#guard`s in §7 in
   particular are ARGUED, not measured, and the next lane to get a green tree must run them before
   believing them."  That lane has landed and they have been run.  What measurement found:
@@ -225,8 +225,8 @@
   the `n`-independence of the fuel floor — was wrong in the most expensive way, because the argument
   was CORRECT (`n`-independent on `n ≥ 3`) and simply did not apply at the constant that shipped.
 -/
-import Exercise.Spec.Norm
-import Exercise.Programs
+import FormalRV.QParamSpec.Norm
+import FormalRV.QParamSpec.Programs
 -- ★ 2026-08-17: for `Circ.measSlots` — the RECORD-slot analysis.  It became load-bearing the day
 -- the lowering started honouring `Circ.measure`'s second index: `Circ.wires` merges qubit indices
 -- and record slots into one list, so once the release writes slot `cb + i` instead of aliasing the
@@ -235,27 +235,27 @@ import Exercise.Programs
 import FormalRV.Shor.Program.Elaborate
 import FormalRV.Arithmetic.RippleCarryAdder.RippleCarryAdderSpec
 import FormalRV.Shor.ProgramAdapters.Semantics.Measured.CircBornRail
-import FormalRV.Lang.ExH_QFT
+import FormalRV.QParam.ExH_QFT
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 set_option maxRecDepth 8000
 
-namespace Exercise.Spec.MeasAdder
+namespace FormalRV.QParamSpec.MeasAdder
 
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
 open FormalRV.Framework.BaseCom (c_eval)
 open FormalRV.Framework.BaseUCom (proj)
-open FormalRV.Lang (elabAt)
-open FormalRV.Lang.ExH (circDepth opWires)
+open FormalRV.QParam (elabAt)
+open FormalRV.QParam.ExH (circDepth opWires)
 open FormalRV.Shor.Program.Layering (opSupports)
 open FormalRV.Shor.Program.GidneyPrograms (gidneyGadgets)
 open FormalRV.Shor.ProgramAdapters.CircTwoRailBridge (pureOf)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf)
 open FormalRV.Shor.ProgramAdapters.CircBornRail (outcomeProb)
 open FormalRV.BQAlgo (read_idx target_idx carry_idx adder_input_F gidney_read_val gidney_target_val)
-open Exercise.Programs (measAdder)
+open FormalRV.QParamSpec.Programs (measAdder)
 open Matrix
 
 /-! ## §0. THE FIXED DATA — environment, fuel, and the parameter reader
@@ -264,12 +264,12 @@ Everything below is a function of these four constants, so the spec cannot silen
 different elaboration than the one the guards measure. -/
 
 /-- **WHERE `measAdder`'s ONE `call` RESOLVES.**  The minimal environment that resolves it — the
-`Exercise/DJ.lean` house convention (`exerciseGadgets` there, the Gidney library here).
+`FormalRV/QParamSpec/DJ.lean` house convention (`exerciseGadgets` there, the Gidney library here).
 
-⚠ `Exercise.GadgetLibrary.fullEnv` is `exerciseGadgets ++ gidneyGadgets ++ shorGadgets`.  `GadgetEnv.find`
+⚠ `FormalRV.QParamSpec.GadgetLibrary.fullEnv` is `exerciseGadgets ++ gidneyGadgets ++ shorGadgets`.  `GadgetEnv.find`
 takes the FIRST match, so the `shorGadgets` suffix can never shadow, and the `exerciseGadgets`
 prefix defines none of the eleven names in `measAdder`'s closure.  `#guard` §7 checks the two
-elaborations agree, so this is a measured claim rather than an assumed one.  `Exercise.GadgetLibrary` is not
+elaborations agree, so this is a measured claim rather than an assumed one.  `FormalRV.QParamSpec.GadgetLibrary` is not
 imported: it writes files at elaboration time and a spec file must have no side effects. -/
 def genv : GadgetEnv := gidneyGadgets
 
@@ -332,7 +332,7 @@ instead of aliasing it onto the carry wire.
 program's slot `c[j]` IS record wire `qubits + j`, so the base a program hands its callee cannot be
 a free parameter: it must be that program's OWN declared qubit width.  `MeasAdder.prog` now reads
 `params n` / `program[q: 3·n, c: n]:` with body `gidneyAddMeasured(n, 3·n) @ id()`, and MEASURED
-(`repr` of the shipped `Exercise.Programs.measAdder`) the term is
+(`repr` of the shipped `FormalRV.QParamSpec.Programs.measAdder`) the term is
 
   `Circ.call "gidneyAddMeasured" [.var "n", .mul (.lit 3) (.var "n")] MapExpr.idM`.
 
@@ -378,7 +378,7 @@ theorem lowerProg_def (dim : Nat) (env : VarEnv) :
 
 ⚠ 2026-08-20 — THIS IS A MODULE DOC, NOT A DOCSTRING, AND IT HAS TO BE: it now ends at a `spec_def`
 command, which is not a declaration and cannot carry a doc comment (`unexpected token 'spec_def';
-expected 'lemma'`).  `Exercise/Spec/DJ.lean` §2 has the same shape for the same reason.
+expected 'lemma'`).  `FormalRV/QParamSpec/DJ.lean` §2 has the same shape for the same reason.
 ⚠ AND NOTHING IN HERE MAY SPELL A COMMENT OPENER, even inside backticks: Lean block comments NEST,
 so one costs the file an `unterminated comment` at EOF.
 
@@ -386,7 +386,7 @@ so one costs the file an `unterminated comment` at EOF.
 opening example is the failure it prevents.  `gidneyLast i` and `gidneyMeasLastRev i` read the
 PREVIOUS carry at `3(i−1)+2`; at `i = 0` ℕ-subtraction truncates and that is `3·0+2` — the gate is
 `CX 2 2`, a self-controlled CNOT, whose `uc_eval` is `pad_ctrl dim 2 2 σx` and is NOT a
-permutation (`FormalRV.Lang.ExD.cnot_self_annihilates` / `_doubles`,
+permutation (`FormalRV.QParam.ExD.cnot_self_annihilates` / `_doubles`,
 `ExD_CtrlEmbedIte.lean:496/507`: it annihilates the `f 2 = true` half of the basis and DOUBLES the
 other).  ⚠ That module does not build today (`:565:26 unsolved goals`, `sorryAx`, pre-existing and
 git-clean), so it is cited, not imported; `measAdder_n_one_is_degenerate` below carries the part of
@@ -470,7 +470,7 @@ expression the program actually passes.  That is not a paraphrase: `cbOf` is DEF
 `GExpr.mul (GExpr.lit 3) (GExpr.var "n")`, which is exactly the sub-tree the parser produces for
 `3·n` (MEASURED, `repr` of the parse), and that is why `measAdder_W_eq` is an `Iff.rfl` rather
 than an `omega`. -/
-spec_def measAdder_requires from "programs/MeasAdder.prog" for "program"
+spec_def measAdder_requires from "programs/MeasAdder.spec" for "program"
 
 /-- **`measAdder_W dim env` — the precondition, as the record's `W` field.**  The `holds` of the
 parsed `requires`; see the three clauses above and in the `.prog` file. -/
@@ -618,7 +618,7 @@ theorem measAdder_Encodes_at_the_encoder (n a b : Nat) (ha : a < 2 ^ n) (hb : b 
 satisfiable only because the old lowering DISCARDED the record: the release measured the carry into
 ITSELF and then reset it, so the outcome was destroyed and the channel really was pure.  Keeping
 the outcome — the entire point of a classical register — makes the state CLASSICAL-QUANTUM, and
-`Exercise/Spec/MeasAdderState.lean` PROVES it: one release gives
+`FormalRV/QParamSpec/MeasAdderState.lean` PROVES it: one release gives
 `½ • pureOf (update (relA c f) s true) + ½ • pureOf (relA c f)` (`release_channel`) and
 `mxInto_output_not_pureOf` shows NO `pureOf` equals it.  ⇒ the pure-state `S` was an UNSATISFIABLE
 obligation of `measAdderSpec`, not merely an unproved one.
@@ -740,7 +740,7 @@ theorem bandMix_zero (dim cb : Nat) (g : Nat → Bool) : bandMix dim cb 0 g = pu
 
 /-- **★★★★★★ `S`: `|a⟩|b⟩ ↦ |a⟩|(a+b) mod 2ⁿ⟩`, ON THE CANONICAL PATH, ∀ n ≥ 2, ∀ a, b, ∀ dim.**
 
-Identical in content to the Cuccaro line (`SPECS.md` §I1 / `FormalRV.Lang.ExI.adder_S`) — that
+Identical in content to the Cuccaro line (`SPECS.md` §I1 / `FormalRV.QParam.ExI.adder_S`) — that
 identity IS §3's point: same `S`, different `A` and `R`.  Shaped after `ExI.adder_S_density`
 (`ExI_Adder.lean:492`), the repo's own `c_eval` form of an adder's action, and using its decoders
 `gidney_read_val` / `gidney_target_val` (`RippleCarryAdderSpec.lean:77`) rather than new ones.
@@ -791,10 +791,28 @@ which is a fact about the OLD lowering, where the release destroyed its own outc
 it does not need the branches to collapse to one, it asserts the carry is clean in ALL of them.
 That is what "the ancilla is returned" has to mean for a measured release.
 
-**`A2` — OUTCOME-AVERAGED, i.e. THE CHANNEL.**  ∀ `ρ` whose RECORD SLOT `cb + i` starts at `|0⟩`,
-written as `proj (cb+i) dim false * ρ = ρ`.  ★ `ρ` is otherwise arbitrary — not a basis state, not
-a pure state, not even normalised — so this is a genuine channel claim and remains strictly
-stronger than `A1`.
+**`A2` — OUTCOME-AVERAGED, i.e. THE CHANNEL.**  ∀ `ρ` whose RECORD SLOT `cb + (n − 1 − i)` starts at
+`|0⟩`, written as `proj (cb + (n−1−i)) dim false * ρ = ρ`.  ★ `ρ` is otherwise arbitrary — not a
+basis state, not a pure state, not even normalised — so this is a genuine channel claim and remains
+strictly stronger than `A1`.
+
+⚠⚠⚠ **THE SLOT INDEX WAS `cb + i` UNTIL 2026-08-20, AND AT THAT INDEX THIS CLAUSE WAS FALSE — NOT
+MERELY UNPROVED.**  `gidneyMeasReverse` allocates record slots in TIME order and releases carry
+`n−1` FIRST, so the cell that releases carry `i` writes slot `cb + (n − 1 − i)`
+(`MeasAdderAncilla.cz_gidneyMeasReverse`; `GidneyPrograms.lean:268-284`).  The old clause
+conditioned the conclusion on a slot the release of carry `i` NEVER TOUCHES, and
+`MeasAdderAncilla` §8a exhibits the refuting configuration: `n = 2`, `dim = 8`, `cb = 6`, `i = 0`,
+`ρ` the basis state reading `0` at slot `6` and `1` at slot `7`.  On a dirty slot the release
+INVERTS — the outcome-`0` branch leaves the guard set and `X` drives the carry to `|1⟩` in all of
+the weight — so the conclusion fails at every `i` with `2i ≠ n − 1`.  ⚠ A hypothesis about the
+wrong wire is not a weaker hypothesis; it is a false theorem, and it made `measAdder_A` UNINHABITED
+at every `W`-admitted point.  ⇒ `measAdder_A_holds` and `measAdderSpecProved` were WITHDRAWN from
+`MeasAdderAncilla` §8a on 2026-08-19 and are restored there by this one-token repair.
+★ It is the STRONGEST of the two repairs §8a offered: it assumes ONE slot clean rather than the
+whole band, and it makes `A2` the one clause in this spec that PINS the record's slot allocation.
+`MeasAdderAncilla.measAdder_A2_holds` discharges it verbatim, and
+`measAdder_A2_slot_map_is_not_the_identity` is the compiled proof that the two index maps really do
+disagree somewhere `W` admits.
 
 ⚠⚠⚠ **THE `∀ ρ` WITH *NO* PRECONDITION IS FALSE OF THE SHIPPED PROGRAM, 2026-08-18.**  It was true
 while the lowering DISCARDED `Circ.measure`'s record index: the release measured the carry INTO
@@ -822,9 +840,10 @@ def measAdder_A (dim : Nat) (env : VarEnv) : Prop :=
     (∀ (a b : Nat) (f : Nat → Bool), Encodes env a b f →
         ∃ g : Nat → Bool, c_eval C (pureOf dim f) = bandMix dim (cbOf env) (nOf env) g
           ∧ ∀ i, i < nOf env → g (carry_idx i) = false)
-    -- A2: outcome-averaged (the channel), for EVERY RECORD-CLEAN input state
+    -- A2: outcome-averaged (the channel), for EVERY input state clean at the slot the release
+    --     of carry `i` ACTUALLY WRITES — `cb + (n − 1 − i)`, not `cb + i`
     ∧ (∀ (ρ : DensityMat dim) (i : Nat), i < nOf env →
-        proj (cbOf env + i) dim false * ρ = ρ →
+        proj (cbOf env + (nOf env - 1 - i)) dim false * ρ = ρ →
           proj (carry_idx i) dim true * c_eval C ρ * (proj (carry_idx i) dim true)ᴴ = 0)
 
 /-- **`A2` HAS THE PHYSICAL READING IT CLAIMS.**  From the projector clause, the Born probability of
@@ -864,7 +883,7 @@ COLUMN", with a per-cell attribution guard separating the `H` from the fixup.
 ★★ **THE `14n−6` IS NOW VERIFIED AT THIS OBJECT, 2026-08-15 — AND ON BOTH `R`-SIDE OBJECTS.**  It
 was previously measured only on `inst gidneyGadgets` (the `costOf` object in `GidneyPrograms.lean`)
 while this file states `R_count` on `Circ.pevalAt` and its `#guard`s measure `elabProg`, and the
-blocker was that `FormalRV.Lang.Elab` did not compile.  That lane has landed.  Measured at
+blocker was that `FormalRV.QParam.Elab` did not compile.  That lane has landed.  Measured at
 `n ∈ {2,…,8}`, on BOTH objects, agreeing everywhere:
 
 `Circ.costN? 0 (E n) [] (elabProg (E n))`
@@ -925,13 +944,13 @@ def measAdder_R_count (ce : CostExpr) : Prop :=
 An earlier draft of `SPECS.md` §3 said "depth: `O(n)`" (§3 now carries the exact figure, corrected
 against this file).  At `14n−6` operations, `O(n)` is not a parallelism claim at all — it is implied
 by the count and cannot fail.  So it is sharpened to the exact ASAP depth of the shipped scheduler
-(`FormalRV.Lang.ExH.circDepth`, the same object `qft_R_depth` (`ExH_QFT.lean:1265`) is stated on),
+(`FormalRV.QParam.ExH.circDepth`, the same object `qft_R_depth` (`ExH_QFT.lean:1265`) is stated on),
 and the operation count is carried alongside so that `depth < count` is visible and falsifiable.
 
 ⚠⚠⚠ **RE-DERIVED 2026-08-15.  THE PREVIOUS FIGURES (`7n−4` DEPTH, `10n−6` OPERATIONS) WERE WRONG,
 AND THIS FILE SAID SO.**  §4's header flagged them as "STALE AND NOT RE-DERIVED … left
 WRONG-AND-FLAGGED rather than replaced by a guess", because `ExH.circDepth` could not be run while a
-concurrent lane held `FormalRV.Lang.Elab` red.  That lane has landed.  Measured on the real
+concurrent lane held `FormalRV.QParam.Elab` red.  That lane has landed.  Measured on the real
 elaborate, at `elabFuel = 24` (⚠ the old `16` under-elaborated everything from `n = 3` up, so the
 old figures were not merely stale — they were measured on a DIFFERENT TERM):
 
@@ -1080,7 +1099,7 @@ half is true, and their conjunction says nothing about any single circuit.  Stat
 the shipped concrete cost on the two objects, ∀-parametric, at every `W`-admitted point.
 
 ⚠ This is also the honest place to record that the depth line goes THROUGH `elabAt`, contrary to the
-`R`-path discipline in `Norm.lean`'s header.  It is not repairable inside `Exercise/`: the fix is a
+`R`-path discipline in `Norm.lean`'s header.  It is not repairable inside `FormalRV/QParamSpec/`: the fix is a
 symbolic `opSupports`, and `FormalRV/` is frozen. -/
 def measAdder_R_same_object : Prop :=
   ∀ (dim : Nat) (env : VarEnv), measAdder_W dim env →
@@ -1144,7 +1163,7 @@ re-derives the `N` line from configurations that are actually false.
   X-basis release and its `CZ` fixup … the same equation would HOLD") and then kept the equation
   as a falsifier anyway.  ⇒ RELABELLED: believed TRUE, OPEN.
 * **`measAdder_S_at_width_one` (was `measAdder_N_false_at_width_one`).**  Its ONE surviving route
-  is REFUTED, compiled, in `Exercise/Spec/MeasAdderSpace.lean` §N1/§N3.  The route read: "at
+  is REFUTED, compiled, in `FormalRV/QParamSpec/MeasAdderSpace.lean` §N1/§N3.  The route read: "at
   `dim = 3` or `4` the program writes wires `3`/`4` and `pad_u` off the register is the ZERO
   matrix".  But `pad_ctrl dim m n M = pad_u dim m proj0 + pad_u dim m proj1 * pad_u dim n M`, so an
   out-of-band TARGET kills only the SECOND summand: `measAdder_cx24_at_dim3_is_proj0` proves
@@ -1517,7 +1536,7 @@ constituent facts SURVIVE and one is DEAD:
 
 * ☠ **`CX 2 2` — DEAD.**  Both carriers of `3·(i-1)+2` now wrap that `CX` in `ite (nonzero i)`, and
   at `i = 0` there is genuinely no incoming carry, so the guarded arm is the honest circuit.
-  `Exercise/Core/WireCensus.lean` §7 measures `aliases (instAdder 1) = []` (with two attributable
+  `FormalRV/QParamSpec/Core/WireCensus.lean` §7 measures `aliases (instAdder 1) = []` (with two attributable
   negative controls, and a `callCount = 0` pin against a fuel-starved vacuous pass).
   ⇒ THE FIRST OF THE THREE REASONS `2 ≤ n` WAS LOAD-BEARING NO LONGER HOLDS.
 * ✔ **The single carry is released TWICE — SURVIVES.**  At `n = 1` the ripple has one rung, so
@@ -1537,7 +1556,7 @@ is STILL invisible to the basis-state rail (`runAt` sends `H` to the identity an
 to the identity), so "visible only on the canonical path" is if anything more true than before.
 
 ★★ **REPAIRED 2026-08-15, BY THE FOUR STEPS THIS NOTE PRESCRIBED.**  The `Circ.call` placement lane
-landed; `lake build Exercise.Spec.MeasAdder` reaches this file; the term below was PRINTED from
+landed; `lake build FormalRV.QParamSpec.MeasAdder` reaches this file; the term below was PRINTED from
 `elabAt gidneyGadgets [] 24 [("n",1)] measAdder` (⚠ RE-PRINTED 2026-08-19 after `cb` left `params`
 — the two `measure`/`cif` record indices moved from `0` to `3` and NOTHING else in the term moved)
 and transcribed, and the `CX 2 2` claim is deleted rather than preserved.  ⚠ A fifth step the note did not anticipate was needed: at
@@ -1603,7 +1622,7 @@ rule out:
   interior cell, so its interior loop is genuinely empty.  It is exactly the situation
   `rots-some-is-vacuous-at-zero-trips` warns about, and it is benign here BECAUSE `S`, `A` and `R`
   are all checked at `n = 2` independently.  ⚠ The FIELD is still a dead guard, and repairing that
-  is a change to `Exercise/Spec/Norm.lean`, not to this file.
+  is a change to `FormalRV/QParamSpec/Norm.lean`, not to this file.
 
 ⚠ **THE `R_depth` SLOT CARRIES THREE NAMED PROPS**, because `GadgetSpec` has `R_count` and
 `R_depth` and no `R_space`: `measAdder_R_depth ∧ measAdder_R_space ∧ measAdder_R_same_object`.
@@ -1661,7 +1680,7 @@ variable
   (h6 : measAdder_R_depth) (h6b : measAdder_R_space) (h6c : measAdder_R_same_object)
   (h7 : measAdder_N_moves)
 
-/-- **THE SPEC IS ABOUT `Exercise.Programs.measAdder`** — the circuit is a field, and it is this
+/-- **THE SPEC IS ABOUT `FormalRV.QParamSpec.Programs.measAdder`** — the circuit is a field, and it is this
 circuit.  `rfl`, so it breaks loudly if the program is repointed. -/
 theorem measAdderSpec_prog :
     (measAdderSpec h1 h2 h3 h4 h5 h6 h6b h6c h7).prog = measAdder := rfl
@@ -1743,9 +1762,9 @@ private def gadgetAt (n cb : Nat) : Circ :=
 private def cbs : List Nat := [0, 1, 5, 37]
 
 
--- ── the environment: no shadowing, so `genv` and `Exercise.GadgetLibrary.fullEnv` elaborate the same term ──
+-- ── the environment: no shadowing, so `genv` and `FormalRV.QParamSpec.GadgetLibrary.fullEnv` elaborate the same term ──
 #guard rep "measAdder: exerciseGadgets prefix does not shadow the Gidney library"
-  (elabAt (Exercise.Oracles.exerciseGadgets ++ gidneyGadgets) [] elabFuel (E 4) measAdder
+  (elabAt (FormalRV.QParamSpec.Oracles.exerciseGadgets ++ gidneyGadgets) [] elabFuel (E 4) measAdder
     == elabAt gidneyGadgets [] elabFuel (E 4) measAdder)
 
 -- ── the fuel: 24 is stable across widths; 18 is not; and `hasCall` is NOT a guard ──
@@ -2008,38 +2027,38 @@ private def runRec (n a b : Nat) : Nat → Bool :=
 -- ★★ NEW 2026-08-19 — THE ANTI-VACUITY COLUMN IS GATED TOO.  `cbOf`'s docstring explains why a
 -- silently-uninhabited `W` is the largest failure mode this file has; these are the theorems that
 -- close it, so they are on the gate rather than merely in the file.
-#verify_clean Exercise.Spec.MeasAdder.cbOf_eq
-#verify_clean Exercise.Spec.MeasAdder.measAdder_recSep
+#verify_clean FormalRV.QParamSpec.MeasAdder.cbOf_eq
+#verify_clean FormalRV.QParamSpec.MeasAdder.measAdder_recSep
 -- ★ 2026-08-20 — the PIN that `W` still means what this file proves under, now that the three
 -- clauses are read out of `Exercise/programs/MeasAdder.prog`.
-#verify_clean Exercise.Spec.MeasAdder.measAdder_W_eq
-#verify_clean Exercise.Spec.MeasAdder.measAdder_W_at
-#verify_clean Exercise.Spec.MeasAdder.measAdder_W_inhabited
-#verify_clean Exercise.Spec.MeasAdder.measAdder_W_false_at_width_one
-#verify_clean Exercise.Spec.MeasAdder.measAdder_W_false_at_dim_seven
-#verify_clean Exercise.Spec.MeasAdder.measAdder_Encodes_at_the_encoder
-#verify_clean Exercise.Spec.MeasAdder.bandMix_succ_low
-#verify_clean Exercise.Spec.MeasAdder.bandMix_two_peels_agree
-#verify_clean Exercise.Spec.MeasAdder.lowerProg_def
-#verify_clean Exercise.Spec.MeasAdder.measAdder_A2_gives_zero_born_probability
-#verify_clean Exercise.Spec.MeasAdder.measAdder_n_one_is_degenerate
-#verify_clean Exercise.Spec.MeasAdder.measAdder_cost_at_width_one
-#verify_clean Exercise.Spec.MeasAdder.measAdder_R_count_is_false_at_width_one
-#verify_clean Exercise.Spec.MeasAdder.measAdder_depth_at_width_one
-#verify_clean Exercise.Spec.MeasAdder.measAdder_depth_false_at_width_one
-#verify_clean Exercise.Spec.MeasAdder.measAdder_ops_at_width_one
-#verify_clean Exercise.Spec.MeasAdder.measAdder_ops_false_at_width_one
-#verify_clean Exercise.Spec.MeasAdder.measAdder_wires_at_width_one_escape
-#verify_clean Exercise.Spec.MeasAdder.measAdder_space_false_at_width_one
-#verify_clean Exercise.Spec.MeasAdder.measAdder_slots_at_width_one
-#verify_clean Exercise.Spec.MeasAdder.measAdder_slots_false_at_width_one
-#verify_clean Exercise.Spec.MeasAdder.measAdder_N_refuted_holds
-#verify_clean Exercise.Spec.MeasAdder.measAdderSpec
-#verify_clean Exercise.Spec.MeasAdder.measAdderSpec_prog
-#verify_clean Exercise.Spec.MeasAdder.measAdderSpec_genv_and_fuel
-#verify_clean Exercise.Spec.MeasAdder.measAdder_S_on_the_circuit
-#verify_clean Exercise.Spec.MeasAdder.measAdder_R_at_every_env
-#verify_clean Exercise.Spec.MeasAdder.measAdder_R_lines_are_one_circuit
+#verify_clean FormalRV.QParamSpec.MeasAdder.measAdder_W_eq
+#verify_clean FormalRV.QParamSpec.MeasAdder.measAdder_W_at
+#verify_clean FormalRV.QParamSpec.MeasAdder.measAdder_W_inhabited
+#verify_clean FormalRV.QParamSpec.MeasAdder.measAdder_W_false_at_width_one
+#verify_clean FormalRV.QParamSpec.MeasAdder.measAdder_W_false_at_dim_seven
+#verify_clean FormalRV.QParamSpec.MeasAdder.measAdder_Encodes_at_the_encoder
+#verify_clean FormalRV.QParamSpec.MeasAdder.bandMix_succ_low
+#verify_clean FormalRV.QParamSpec.MeasAdder.bandMix_two_peels_agree
+#verify_clean FormalRV.QParamSpec.MeasAdder.lowerProg_def
+#verify_clean FormalRV.QParamSpec.MeasAdder.measAdder_A2_gives_zero_born_probability
+#verify_clean FormalRV.QParamSpec.MeasAdder.measAdder_n_one_is_degenerate
+#verify_clean FormalRV.QParamSpec.MeasAdder.measAdder_cost_at_width_one
+#verify_clean FormalRV.QParamSpec.MeasAdder.measAdder_R_count_is_false_at_width_one
+#verify_clean FormalRV.QParamSpec.MeasAdder.measAdder_depth_at_width_one
+#verify_clean FormalRV.QParamSpec.MeasAdder.measAdder_depth_false_at_width_one
+#verify_clean FormalRV.QParamSpec.MeasAdder.measAdder_ops_at_width_one
+#verify_clean FormalRV.QParamSpec.MeasAdder.measAdder_ops_false_at_width_one
+#verify_clean FormalRV.QParamSpec.MeasAdder.measAdder_wires_at_width_one_escape
+#verify_clean FormalRV.QParamSpec.MeasAdder.measAdder_space_false_at_width_one
+#verify_clean FormalRV.QParamSpec.MeasAdder.measAdder_slots_at_width_one
+#verify_clean FormalRV.QParamSpec.MeasAdder.measAdder_slots_false_at_width_one
+#verify_clean FormalRV.QParamSpec.MeasAdder.measAdder_N_refuted_holds
+#verify_clean FormalRV.QParamSpec.MeasAdder.measAdderSpec
+#verify_clean FormalRV.QParamSpec.MeasAdder.measAdderSpec_prog
+#verify_clean FormalRV.QParamSpec.MeasAdder.measAdderSpec_genv_and_fuel
+#verify_clean FormalRV.QParamSpec.MeasAdder.measAdder_S_on_the_circuit
+#verify_clean FormalRV.QParamSpec.MeasAdder.measAdder_R_at_every_env
+#verify_clean FormalRV.QParamSpec.MeasAdder.measAdder_R_lines_are_one_circuit
 
 
-end Exercise.Spec.MeasAdder
+end FormalRV.QParamSpec.MeasAdder

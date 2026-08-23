@@ -56,7 +56,7 @@
   these lemmas use.  A footprint claim under an `.inv` must reduce it; there is no peel lemma here
   and deliberately no vacuous one.
 -/
-import FormalRV.Shor.Program.GateLang
+import FormalRV.QParam.GateLang
 import FormalRV.Verifier.ProofGate
 
 namespace FormalRV.Shor.Program.GateLang

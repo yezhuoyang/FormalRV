@@ -1,5 +1,5 @@
 /-
-  Exercise.Spec.MeasAdderAncilla — ★★★★★★ **`A2` IS DISCHARGED AT THE SLOT THE PROGRAM ACTUALLY
+  FormalRV.QParamSpec.MeasAdderAncilla — ★★★★★★ **`A2` IS DISCHARGED AT THE SLOT THE PROGRAM ACTUALLY
   WRITES.  ⚠⚠⚠ `measAdder_A` AND `measAdderSpecProved` ARE WITHDRAWN — the record's `A2` CLAUSE IS
   FALSE UNDER THE 2026-08-19 SLOT ALLOCATION.  MeasAdder is 9/10 + 1 REFUTED, not 10/10.**
 
@@ -10,7 +10,7 @@
 
   **(1) `cb` LEFT `MeasAdder.prog`'s `params`.**  A program's slot `c[j]` IS record wire
   `qubits + j`, so the base a program hands its callee must be its OWN declared qubit width.
-  `Exercise.Programs.measAdder` is now `call "gidneyAddMeasured" [.var "n", .mul (.lit 3) (.var "n")]`
+  `FormalRV.QParamSpec.Programs.measAdder` is now `call "gidneyAddMeasured" [.var "n", .mul (.lit 3) (.var "n")]`
   (`MeasAdder.measAdder_is_the_call`).  ⇒ §7's `cz_measAdderProg` LOST its `∀ cb` and its
   `hcb : (GExpr.var "cb").eval … = cb`.  ⚠ Keeping that hypothesis would have been the vacuity
   trap in its exact measured form: `GExpr.eval`'s var arm returns `0` for an UNBOUND variable, so
@@ -66,12 +66,12 @@
   A second ledger over the SAME `unrollAsc` peeling `MeasAdderState` §S1–§S5 built for `StL`, but
   carrying `GroverAncilla`'s `PZ`/`KZ` (preserves `ZeroAt` at wire `q`) instead of a bit function.
   ⚠ THAT CALCULUS IS REUSED, NOT RE-DERIVED — `PZ`, `KZ`, `kz_seq`, `kz_unrollAsc`, `kz_CX`,
-  `lower_seq_inv` and the four `pz_*` leaves are `Exercise.Spec.GroverAncilla`'s, imported.  The
+  `lower_seq_inv` and the four `pz_*` leaves are `FormalRV.QParamSpec.GroverAncilla`'s, imported.  The
   only new predicate is `CZc` ("clears `q` from EVERY input"), with three composition rules:
   `CZc b → CZc (a ⨾ b)`, `CZc a → KZ b → CZc (a ⨾ b)`, and `cz_unrollAsc` (one distinguished trip
   clears, every LATER trip preserves).
-  ★ Importing Grover's column costs nothing: `Exercise.Spec.MeasAdderResource` already imports
-  `Exercise.Spec.Grover`, so `Grover.olean` was in MeasAdder's closure before this file existed.
+  ★ Importing Grover's column costs nothing: `FormalRV.QParamSpec.MeasAdderResource` already imports
+  `FormalRV.QParamSpec.Grover`, so `Grover.olean` was in MeasAdder's closure before this file existed.
 
   ★★ WHY THE TAIL IS OFF-WIRE, CONCRETELY.  All three reverse gadgets END with their own release:
   `gidneyMeasLastRev i`, `gidneyMeasInteriorRev i` and `gidneyMeasFirstRev` (carry `0`).  After the
@@ -98,8 +98,8 @@
    * ⚠ This file proves the LEAN `Prop` `measAdder_A`.  The prose "the ancillas are clean" is the
      same statement here (unlike Grover's `A`, whose prose is strictly stronger than its `Prop`).
 -/
-import Exercise.Spec.MeasAdderClassical
-import Exercise.Spec.GroverAncilla
+import FormalRV.QParamSpec.MeasAdderClassical
+import FormalRV.QParamSpec.GroverAncilla
 import FormalRV.Verifier.ProofGate
 
 set_option autoImplicit false
@@ -109,18 +109,19 @@ set_option maxRecDepth 20000
 -- ⚠ A `theorem SENTINEL : (1:Nat) = 2 := rfl` sat here for every verification run of this file and
 -- ERRORED every time; it is removed only so the shipped file is EXIT=0.
 
-namespace Exercise.Spec.MeasAdderAncilla
+namespace FormalRV.QParamSpec.MeasAdderAncilla
 
 open FormalRV.Framework
 open FormalRV.Framework.BaseCom (c_eval)
 open FormalRV.Framework.BaseUCom (proj)
 open FormalRV.Shor.Program.GateLang
-open FormalRV.Lang (elabAt)
+open FormalRV.QParam (elabAt)
 open FormalRV.Shor.ProgramAdapters.CircMzFragment (mxRzCell)
-open Exercise.Spec.Grover (ZeroAt zeroAt_add zeroAt_embedU_fresh)
-open Exercise.Spec.GroverAncilla (PZ KZ pz_cskip pz_useq pz_embedU pz_meas
-  lower_seq_inv lower_cif_inv kz_skip kz_seq kz_unrollAsc kz_X kz_H kz_CX kz_measure kz_cif)
-open Exercise.Spec.MeasAdder (genv maFix maFix_toBaseCom release_elab_eq mxIntoCell
+open FormalRV.QParamSpec.Grover (ZeroAt zeroAt_add zeroAt_embedU_fresh)
+open FormalRV.QParamSpec.GroverAncilla (PZ KZ EZ pz_cskip pz_useq pz_embedU pz_meas
+  lower_seq_inv lower_cif_inv kz_skip kz_seq kz_unrollAsc kz_X kz_H kz_CX kz_measure kz_cif
+  ez_unrollAsc_release)
+open FormalRV.QParamSpec.MeasAdder (genv maFix maFix_toBaseCom release_elab_eq mxIntoCell
   mxIntoCell_toBaseCom)
 open Matrix
 
@@ -230,6 +231,84 @@ theorem zeroAt_meas_fix_X (dim q : Nat) (Pc : BaseCom dim)
     rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, BaseUCom.proj_mul_proj]
     rfl
 
+/-- ★★ **`X` TURNS A `|1⟩` SUPPORT INTO A `|0⟩` SUPPORT.**  The one-line fact every fixup ends in,
+    factored out so the release rule below can be stated for an arbitrary fixup `F`. -/
+theorem zeroAt_X_of_oneAt (dim qc : Nat) (σ : DensityMat dim) (h : OneAt dim qc σ) :
+    ZeroAt dim qc (c_eval (Com.embedU (BaseUCom.X qc) : BaseCom dim) σ) := by
+  show proj qc dim false * (uc_eval (BaseUCom.X qc : BaseUCom dim) * σ
+      * (uc_eval (BaseUCom.X qc : BaseUCom dim))ᴴ) = _
+  rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, proj_false_X dim qc,
+    Matrix.mul_assoc (uc_eval (BaseUCom.X qc : BaseUCom dim)) (proj qc dim true) σ, h]
+  rfl
+
+/-- ★★★★★★ **THE RELEASE CELL RULE — measure into a CLEAN slot, then let the slot drive the fixup.**
+
+⚠⚠ **THIS IS THE META-RULE, AND THE TWO SHIPPED RELEASE CELLS ARE ITS INSTANCES.**  It was written
+because the tree had grown a second copy of the same 40-line argument for Grover's readout loop:
+`zeroAt_release_into` (MeasAdder, with an `H` prefix and a `Pc` fixup) and `zeroAt_mzInto_cell`
+(Grover, bare) differ ONLY in the fixup `F` and in what precedes them.  Both are now three lines.
+
+**THE STATEMENT.**  Measure `qc` into slot `sl`; then measure `sl` and, on outcome `1`, run `F`.
+If `F` clears a `|1⟩` carry, and the slot starts clean, `qc` ends at `|0⟩` — from EVERY input state
+clean at `sl`.
+
+**THE ARGUMENT, IN FOUR LINES.**  The carry measurement splits the state into `A` (carry `1`, and
+`X sl` has just made the slot `1`) and `B` (carry `0`, slot still `0`).  The slot measurement
+therefore SELECTS: its `1` branch is exactly `A`, where `F` runs and clears the carry; its `0`
+branch is exactly `B`, where the carry is already `|0⟩`.  Both branches end clean.
+
+⚠⚠ **`ZeroAt dim sl ρ` CANNOT BE DROPPED, AND `∀ ρ` IS FALSE WITHOUT IT.**  The cell used to alias
+its record to the carry (`measure c c`), so the reset was conditioned on the very wire it reset and
+no hypothesis was needed.  The lowering honours the record index now (`measure c s`), so on an input
+whose slot already holds `1` the two branches SWAP: the write XORs back to `0`, the guard selects
+the wrong branch, and the carry ends at `|1⟩` in ALL of the weight.  This is the density-level form
+of the language's own "RECORDS DEFAULT TO 0" rule.
+◻ OWED: that refutation is an ARGUMENT here, not a compiled control.  The witness is explicit —
+`ρ = |qc=0, sl=1⟩⟨qc=0, sl=1|`, on which the `qc` measurement leaves `A = 0` and `B = ρ`, the `sl`
+measurement then selects the `1` branch, and `F = X qc` drives the carry to `|1⟩` — so writing it
+is instantiation, not discovery.  Do not cite this paragraph as machine-checked. -/
+theorem zeroAt_release_cell (dim qc sl : Nat) (hqs : qc ≠ sl) (F : BaseCom dim)
+    (hF : ∀ σ : DensityMat dim, OneAt dim qc σ → ZeroAt dim qc (c_eval F σ))
+    (ρ : DensityMat dim) (hρ : ZeroAt dim sl ρ) :
+    ZeroAt dim qc
+      (c_eval (Com.useq (Com.meas qc (Com.embedU (BaseUCom.X sl)) Com.cskip)
+        (Com.meas sl F Com.cskip)) ρ) := by
+  have hsq : sl ≠ qc := Ne.symm hqs
+  set M : DensityMat dim := proj qc dim true * ρ * (proj qc dim true)ᴴ with hMdef
+  set B : DensityMat dim := proj qc dim false * ρ * (proj qc dim false)ᴴ with hBdef
+  set A : DensityMat dim := uc_eval (BaseUCom.X sl : BaseUCom dim) * M
+      * (uc_eval (BaseUCom.X sl : BaseUCom dim))ᴴ with hAdef
+  have hMqc : OneAt dim qc M := projAt_self dim qc true ρ
+  have hMsl : ZeroAt dim sl M := projAt_conj_proj dim sl qc false true hsq ρ hρ
+  have hBqc : ZeroAt dim qc B := projAt_self dim qc false ρ
+  have hBsl : ZeroAt dim sl B := projAt_conj_proj dim sl qc false false hsq ρ hρ
+  have hAqc : OneAt dim qc A :=
+    projAt_conj_comm dim qc true (uc_eval (BaseUCom.X sl : BaseUCom dim))
+      (FormalRV.SQIRPort.pad_u_comm_uc_eval_of_fresh qc (BaseUCom.X sl) hqs _) M hMqc
+  have hAsl : OneAt dim sl A := by
+    show proj sl dim true * (uc_eval (BaseUCom.X sl : BaseUCom dim) * M
+        * (uc_eval (BaseUCom.X sl : BaseUCom dim))ᴴ) = _
+    rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, proj_true_X dim sl,
+      Matrix.mul_assoc (uc_eval (BaseUCom.X sl : BaseUCom dim)) (proj sl dim false) M]
+    show uc_eval (BaseUCom.X sl : BaseUCom dim) * (proj sl dim false * M)
+        * (uc_eval (BaseUCom.X sl : BaseUCom dim))ᴴ = _
+    rw [hMsl]
+  have hsplit1 : proj sl dim true * (A + B) * (proj sl dim true)ᴴ
+      = proj sl dim true * A * (proj sl dim true)ᴴ := by
+    rw [Matrix.mul_add, Matrix.add_mul, projAt_kill dim sl false true (by simp) B hBsl, add_zero]
+  have hsplit0 : proj sl dim false * (A + B) * (proj sl dim false)ᴴ
+      = proj sl dim false * B * (proj sl dim false)ᴴ := by
+    rw [Matrix.mul_add, Matrix.add_mul, projAt_kill dim sl true false (by simp) A hAsl, zero_add]
+  have hT1 : OneAt dim qc (proj sl dim true * A * (proj sl dim true)ᴴ) :=
+    projAt_conj_proj dim qc sl true true hqs A hAqc
+  have hT0 : ZeroAt dim qc (proj sl dim false * B * (proj sl dim false)ᴴ) :=
+    projAt_conj_proj dim qc sl false false hqs B hBqc
+  show ZeroAt dim qc
+    (c_eval F (proj sl dim true * (A + B) * (proj sl dim true)ᴴ)
+      + c_eval Com.cskip (proj sl dim false * (A + B) * (proj sl dim false)ᴴ))
+  rw [hsplit1, hsplit0]
+  exact zeroAt_add dim qc _ _ (hF _ hT1) hT0
+
 /-- ★ `ZeroAt` IS `A2`'s CLAUSE.  `P₁·P₀ = 0`. -/
 theorem a2_of_zeroAt (dim q : Nat) (σ : DensityMat dim) (h : ZeroAt dim q σ) :
     proj q dim true * σ * (proj q dim true)ᴴ = 0 := by
@@ -261,54 +340,54 @@ theorem zeroAt_release_into (dim qc sl : Nat) (hqs : qc ≠ sl) (Pc : BaseCom di
     ZeroAt dim qc
       (c_eval (Com.useq (Com.embedU (BaseUCom.H qc))
         (Com.useq (Com.meas qc (Com.embedU (BaseUCom.X sl)) Com.cskip)
-          (Com.meas sl (Com.useq Pc (Com.embedU (BaseUCom.X qc))) Com.cskip))) ρ) := by
-  have hsq : sl ≠ qc := Ne.symm hqs
-  have h1 : ZeroAt dim sl (c_eval (Com.embedU (BaseUCom.H qc) : BaseCom dim) ρ) :=
-    zeroAt_embedU_fresh dim sl (BaseUCom.H qc) hsq ρ hρ
-  set σ1 : DensityMat dim := c_eval (Com.embedU (BaseUCom.H qc) : BaseCom dim) ρ with hσ1
-  set M : DensityMat dim := proj qc dim true * σ1 * (proj qc dim true)ᴴ with hMdef
-  set B : DensityMat dim := proj qc dim false * σ1 * (proj qc dim false)ᴴ with hBdef
-  set A : DensityMat dim := uc_eval (BaseUCom.X sl : BaseUCom dim) * M
-      * (uc_eval (BaseUCom.X sl : BaseUCom dim))ᴴ with hAdef
-  have hMqc : OneAt dim qc M := projAt_self dim qc true σ1
-  have hMsl : ZeroAt dim sl M := projAt_conj_proj dim sl qc false true hsq σ1 h1
-  have hBqc : ZeroAt dim qc B := projAt_self dim qc false σ1
-  have hBsl : ZeroAt dim sl B := projAt_conj_proj dim sl qc false false hsq σ1 h1
-  have hAqc : OneAt dim qc A :=
-    projAt_conj_comm dim qc true (uc_eval (BaseUCom.X sl : BaseUCom dim))
-      (FormalRV.SQIRPort.pad_u_comm_uc_eval_of_fresh qc (BaseUCom.X sl) hqs _) M hMqc
-  have hAsl : OneAt dim sl A := by
-    show proj sl dim true * (uc_eval (BaseUCom.X sl : BaseUCom dim) * M
-        * (uc_eval (BaseUCom.X sl : BaseUCom dim))ᴴ) = _
-    rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, proj_true_X dim sl,
-      Matrix.mul_assoc (uc_eval (BaseUCom.X sl : BaseUCom dim)) (proj sl dim false) M]
-    show uc_eval (BaseUCom.X sl : BaseUCom dim) * (proj sl dim false * M)
-        * (uc_eval (BaseUCom.X sl : BaseUCom dim))ᴴ = _
-    rw [hMsl]
-  have hsplit1 : proj sl dim true * (A + B) * (proj sl dim true)ᴴ
-      = proj sl dim true * A * (proj sl dim true)ᴴ := by
-    rw [Matrix.mul_add, Matrix.add_mul, projAt_kill dim sl false true (by simp) B hBsl, add_zero]
-  have hsplit0 : proj sl dim false * (A + B) * (proj sl dim false)ᴴ
-      = proj sl dim false * B * (proj sl dim false)ᴴ := by
-    rw [Matrix.mul_add, Matrix.add_mul, projAt_kill dim sl true false (by simp) A hAsl, zero_add]
-  have hT1 : OneAt dim qc (proj sl dim true * A * (proj sl dim true)ᴴ) :=
-    projAt_conj_proj dim qc sl true true hqs A hAqc
-  have hT0 : ZeroAt dim qc (proj sl dim false * B * (proj sl dim false)ᴴ) :=
-    projAt_conj_proj dim qc sl false false hqs B hBqc
-  show ZeroAt dim qc
-    (c_eval (Com.useq Pc (Com.embedU (BaseUCom.X qc)))
-        (proj sl dim true * (A + B) * (proj sl dim true)ᴴ)
-      + c_eval Com.cskip (proj sl dim false * (A + B) * (proj sl dim false)ᴴ))
-  rw [hsplit1, hsplit0]
-  refine zeroAt_add dim qc _ _ ?_ hT0
-  have hfix := hP _ hT1
-  show proj qc dim false * (uc_eval (BaseUCom.X qc : BaseUCom dim)
-      * c_eval Pc (proj sl dim true * A * (proj sl dim true)ᴴ)
-      * (uc_eval (BaseUCom.X qc : BaseUCom dim))ᴴ) = _
-  rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, proj_false_X dim qc,
-    Matrix.mul_assoc (uc_eval (BaseUCom.X qc : BaseUCom dim)) (proj qc dim true)
-      (c_eval Pc (proj sl dim true * A * (proj sl dim true)ᴴ)), hfix]
-  rfl
+          (Com.meas sl (Com.useq Pc (Com.embedU (BaseUCom.X qc))) Com.cskip))) ρ) :=
+  zeroAt_release_cell dim qc sl hqs _
+    (fun σ h => zeroAt_X_of_oneAt dim qc (c_eval Pc σ) (hP σ h))
+    (c_eval (Com.embedU (BaseUCom.H qc) : BaseCom dim) ρ)
+    (zeroAt_embedU_fresh dim sl (BaseUCom.H qc) (Ne.symm hqs) ρ hρ)
+
+/-- ★★★ **THE READOUT CELL OF `Circ.mzInto` — the SAME rule, with no `H` and no fixup prefix.**
+
+`Circ.mzInto q rec = measure q rec ⨾ cif rec (X q)` (`GateLang.lean:522`) lowers to exactly the
+shape `zeroAt_release_cell` takes, at `F := X q`.  So Grover's readout loop and MeasAdder's
+recorded release are **one theorem**, not two — which is the point of stating the rule.
+
+⚠ THE `ZeroAt dim R ρ` HYPOTHESIS IS LOAD-BEARING, NOT BOOKKEEPING — the refutation is spelled out
+on `zeroAt_release_cell`.  It is discharged for a *program* by the record band starting at `|0⟩`
+(`Ket.toVec`'s ambient `fun _ => false`) plus the parser's own no-double-write check.
+◻ OWED: a compiled negative control exhibiting the dirty-slot state whose carry ends at `|1⟩`.
+Until it exists this paragraph is an ARGUMENT, not a machine-checked refutation. -/
+theorem zeroAt_mzInto_cell (dim Q R : Nat) (hQR : Q ≠ R) (ρ : DensityMat dim)
+    (hρ : ZeroAt dim R ρ) :
+    ZeroAt dim Q
+      (c_eval (Com.useq (Com.meas Q (Com.embedU (BaseUCom.X R)) Com.cskip)
+        (Com.meas R (Com.embedU (BaseUCom.X Q)) Com.cskip)) ρ) :=
+  zeroAt_release_cell dim Q R hQR _ (zeroAt_X_of_oneAt dim Q) ρ hρ
+
+/-- ★★★★★ **`Circ.mzInto` IS AN `EZ` CELL — the rule meets the SURFACE SYNTAX.**
+
+This is the arrow from `GroverAncilla.EZ` (the loop rule's premise) to the `.prog` language's own
+readout statement.  `Circ.mzInto e c'` is what `measure i -> c[i]` + `when c[i]: X(i)` parses to
+(`GateLang.lean:522`), so a lane that writes those two lines gets `EZ` with NO further argument —
+only the wire-distinctness side condition, which the parser's own `checkFile` already enforces.
+
+⚠ **AND IT IS THE NON-VACUITY WITNESS FOR `EZ`.**  A predicate on lowered circuits that nothing
+inhabits would make `ez_unrollAsc_release` a rule about the empty set; this exhibits an inhabitant
+that is a SHIPPED surface construct, not a hand-built term. -/
+theorem ez_mzInto {dim : Nat} (aenv : ArrEnv) (envL : VarEnv) (off : Nat) (e c' : GExpr)
+    (h : off + e.eval envL aenv ≠ c'.eval envL aenv) :
+    EZ dim (off + e.eval envL aenv) (c'.eval envL aenv) aenv envL off (Circ.mzInto e c') := by
+  intro C hC ρ hρ
+  obtain ⟨Ca, Cb, hA, hB, rfl⟩ := lower_seq_inv aenv hC
+  have hA' : (Com.meas (off + e.eval envL aenv)
+      (Com.embedU (BaseUCom.X (c'.eval envL aenv))) Com.cskip : BaseCom dim) = Ca :=
+    Option.some.inj hA
+  obtain ⟨Cx, hCx, rfl⟩ := lower_cif_inv aenv hB
+  have hCx' : (Com.embedU (BaseUCom.X (off + e.eval envL aenv)) : BaseCom dim) = Cx :=
+    Option.some.inj hCx
+  cases hA'
+  cases hCx'
+  exact zeroAt_mzInto_cell dim _ _ h ρ hρ
 
 /-! ## §1. THE FIXUP PRESERVES `OneAt` AT ITS OWN CARRY WIRE -/
 
@@ -339,10 +418,19 @@ record slot already holds `1` the release's two branches swap and the carry ends
 writes, and its inputs are the states that are clean there.  Everything downstream — `A2`, and the
 `A` line of `SPECS.md` §3 — is restated to match. -/
 
-/-- `c` drives wire `q` to `|0⟩` from every input whose RECORD SLOT `sl` starts at `|0⟩`. -/
+/-- `c` drives wire `q` to `|0⟩` from every input whose RECORD SLOT `sl` starts at `|0⟩`.
+
+⚠⚠ **THIS IS NOW `GroverAncilla.EZ` AT `off := 0`, AND THAT MERGE WAS OWED.**  An adversarial audit
+found `EZ` (added 2026-08-21) and `CZc` were CHARACTER-IDENTICAL bodies — two live rails for one
+judgment, which `ONE CANONICAL PROOF PATH` forbids.  The author of `EZ` had the memory that says
+*find the parametric calculus first* and did not apply it.
+
+★ `EZ` is the general form because it carries the placement offset `off`, matching `KZ`'s signature;
+`CZc` pinned it to `0`.  So the merge keeps the STRONGER statement and makes `CZc` a definitional
+specialisation — `CZc … c` and `EZ … 0 c` are the same proposition up to delta, so every existing
+`intro`/`show` against `CZc` still elaborates unchanged. -/
 def CZc (dim q sl : Nat) (aenv : ArrEnv) (lenv : VarEnv) (c : Circ) : Prop :=
-  ∀ C : BaseCom dim, c.toBaseCom aenv dim lenv 0 = some C →
-    ∀ ρ : DensityMat dim, ZeroAt dim sl ρ → ZeroAt dim q (c_eval C ρ)
+  EZ dim q sl aenv lenv 0 c
 
 /-- ⚠ The prefix must now PRESERVE the record slot's cleanliness — `KZ dim sl` — where before it
     needed no hypothesis at all.  That is the composition rule the record change costs. -/
@@ -364,19 +452,12 @@ theorem cz_unrollAsc {dim q sl : Nat} {aenv : ArrEnv} {lenv : VarEnv} {g : Nat �
     ∀ (m k0 : Nat), k0 < m → CZc dim q sl aenv lenv (g k0) →
       (∀ k, k < k0 → KZ dim sl aenv lenv 0 (g k)) →
       (∀ k, k0 < k → k < m → KZ dim q aenv lenv 0 (g k)) →
-        CZc dim q sl aenv lenv (FormalRV.Lang.unrollAsc g m) := by
-  intro m
-  induction m with
-  | zero => intro k0 hk0 _ _ _; exact absurd hk0 (by omega)
-  | succ m ih =>
-      intro k0 hk0 hcz hbefore hkz
-      rw [FormalRV.Lang.unrollAsc_succ]
-      rcases Nat.lt_or_ge k0 m with h | h
-      · exact cz_seq_left (ih k0 h hcz hbefore (fun k h1 h2 => hkz k h1 (by omega)))
-          (hkz m h (by omega))
-      · have hm : k0 = m := by omega
-        subst hm
-        exact cz_seq_right (kz_unrollAsc _ (fun k hk => hbefore k hk)) hcz
+        CZc dim q sl aenv lenv (FormalRV.QParam.unrollAsc g m) :=
+  -- ★ THE MERGE: this WAS a 12-line induction character-identical to `ez_unrollAsc_release`'s.
+  -- It is now that rule, with the two preservation premises supplied in the other order —
+  -- `ez_unrollAsc_release` takes (cell, AFTER, BEFORE); `cz_unrollAsc` took (cell, BEFORE, AFTER).
+  fun m k0 hk0 hcell hbefore hafter =>
+    ez_unrollAsc_release m k0 hk0 hcell hafter hbefore
 
 /-! ## §3. THE RELEASE CELL, BOTH WAYS
 
@@ -469,14 +550,14 @@ private theorem kz_elab_ite_pos {dim q : Nat} {aenv : ArrEnv} (eenv lenv : VarEn
     (p : GPred) (a b : Circ) (hp : p.eval eenv aenv = true)
     (ha : KZ dim q aenv lenv 0 (elabAt genv aenv f eenv a)) :
     KZ dim q aenv lenv 0 (elabAt genv aenv (f + 1) eenv (Circ.ite p a b)) :=
-  Exercise.Core.Ledger.elab_ite_pos (Q := fun c => KZ dim q aenv lenv 0 c)
+  FormalRV.QParamSpec.Core.Ledger.elab_ite_pos (Q := fun c => KZ dim q aenv lenv 0 c)
     genv aenv f eenv a b hp ha
 
 private theorem kz_elab_ite_neg {dim q : Nat} {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (p : GPred) (a b : Circ) (hp : p.eval eenv aenv = false)
     (hbb : KZ dim q aenv lenv 0 (elabAt genv aenv f eenv b)) :
     KZ dim q aenv lenv 0 (elabAt genv aenv (f + 1) eenv (Circ.ite p a b)) :=
-  Exercise.Core.Ledger.elab_ite_neg (Q := fun c => KZ dim q aenv lenv 0 c)
+  FormalRV.QParamSpec.Core.Ledger.elab_ite_neg (Q := fun c => KZ dim q aenv lenv 0 c)
     genv aenv f eenv a b hp hbb
 
 theorem cz_release {dim : Nat} {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
@@ -511,9 +592,9 @@ with one uniform side condition: the wire is above the gadget's own footprint. -
 theorem kz_gidneyFirst {dim q : Nat} {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (args : List GExpr) (mp : MapExpr) (hm : mp.isId = true) (hq : 4 < q) :
     KZ dim q aenv lenv 0 (elabAt genv aenv (f + 4) eenv (Circ.call "gidneyFirst" args mp)) := by
-  obtain ⟨d, hfind, _, hbody⟩ := Exercise.Spec.MeasAdder.gidneyFirst_defines
+  obtain ⟨d, hfind, _, hbody⟩ := FormalRV.QParamSpec.MeasAdder.gidneyFirst_defines
   show KZ dim q aenv lenv 0 (elabAt genv aenv (f + 3 + 1) eenv (Circ.call "gidneyFirst" args mp))
-  rw [FormalRV.Lang.elab_call_idM genv aenv (f + 3) eenv hfind args hm, hbody]
+  rw [FormalRV.QParam.elab_call_idM genv aenv (f + 3) eenv hfind args hm, hbody]
   exact kz_seq (kz_seq (kzCCX aenv lenv _ _ _ 0 1 2 rfl rfl rfl (by omega) (by omega) (by omega))
       (kzCX aenv lenv _ _ 2 3 rfl rfl (by omega) (by omega)))
     (kzCX aenv lenv _ _ 2 4 rfl rfl (by omega) (by omega))
@@ -523,10 +604,10 @@ theorem kz_gidneyInterior {dim q : Nat} {aenv : ArrEnv} (eenv lenv : VarEnv) (f 
     (hq : 3*i+4 < q) :
     KZ dim q aenv lenv 0
       (elabAt genv aenv (f + 5) eenv (Circ.call "gidneyInterior" [iE] mp)) := by
-  obtain ⟨d, hfind, hparams, hbody⟩ := Exercise.Spec.MeasAdder.gidneyInterior_defines
+  obtain ⟨d, hfind, hparams, hbody⟩ := FormalRV.QParamSpec.MeasAdder.gidneyInterior_defines
   show KZ dim q aenv lenv 0
     (elabAt genv aenv (f + 4 + 1) eenv (Circ.call "gidneyInterior" [iE] mp))
-  rw [FormalRV.Lang.elab_call_idM genv aenv (f + 4) eenv hfind [iE] hm, hparams, hbody]
+  rw [FormalRV.QParam.elab_call_idM genv aenv (f + 4) eenv hfind [iE] hm, hparams, hbody]
   simp only [List.map_cons, List.map_nil]
   rw [hi]
   exact kz_seq (kz_seq (kz_seq
@@ -540,9 +621,9 @@ theorem kz_gidneyLast {dim q : Nat} {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Na
     (mp : MapExpr) (hm : mp.isId = true) (i : Nat) (hi : iE.eval eenv aenv = i) (hi0 : i ≠ 0)
     (hq : 3*i+2 < q) :
     KZ dim q aenv lenv 0 (elabAt genv aenv (f + 4) eenv (Circ.call "gidneyLast" [iE] mp)) := by
-  obtain ⟨d, hfind, hparams, hbody⟩ := Exercise.Spec.MeasAdder.gidneyLast_defines
+  obtain ⟨d, hfind, hparams, hbody⟩ := FormalRV.QParamSpec.MeasAdder.gidneyLast_defines
   show KZ dim q aenv lenv 0 (elabAt genv aenv (f + 3 + 1) eenv (Circ.call "gidneyLast" [iE] mp))
-  rw [FormalRV.Lang.elab_call_idM genv aenv (f + 3) eenv hfind [iE] hm, hparams, hbody]
+  rw [FormalRV.QParam.elab_call_idM genv aenv (f + 3) eenv hfind [iE] hm, hparams, hbody]
   simp only [List.map_cons, List.map_nil]
   rw [hi, show f + 3 = f+2+1 from rfl]
   exact kz_seq
@@ -557,13 +638,13 @@ theorem kz_gidneyForwardProp {dim q : Nat} {aenv : ArrEnv} (eenv lenv : VarEnv) 
     (hmE : mE.eval eenv aenv = j + 1) (hq : 3*j+4 < q) :
     KZ dim q aenv lenv 0
       (elabAt genv aenv (f + 8) eenv (Circ.call "gidneyForwardProp" [mE] mp)) := by
-  obtain ⟨d, hfind, hparams, hbody⟩ := Exercise.Spec.MeasAdder.gidneyForwardProp_defines
+  obtain ⟨d, hfind, hparams, hbody⟩ := FormalRV.QParamSpec.MeasAdder.gidneyForwardProp_defines
   show KZ dim q aenv lenv 0
     (elabAt genv aenv (f + 7 + 1) eenv (Circ.call "gidneyForwardProp" [mE] mp))
-  rw [FormalRV.Lang.elab_call_idM genv aenv (f + 7) eenv hfind [mE] hm, hparams, hbody,
+  rw [FormalRV.QParam.elab_call_idM genv aenv (f + 7) eenv hfind [mE] hm, hparams, hbody,
     show f + 7 = f+6+1 from rfl]
-  simp only [Circ.substE, List.map_cons, List.map_nil, FormalRV.Lang.elab_forRange]
-  show KZ dim q aenv lenv 0 (FormalRV.Lang.unrollAsc
+  simp only [Circ.substE, List.map_cons, List.map_nil, FormalRV.QParam.elab_forRange]
+  show KZ dim q aenv lenv 0 (FormalRV.QParam.unrollAsc
       (fun k => elabAt genv aenv (f+6) (("i", (0:Nat) + k) :: eenv)
         (Circ.ite (GPred.nonzero (.var "i"))
           (Circ.call "gidneyInterior" [.var "i"] MapExpr.idM)
@@ -585,10 +666,10 @@ theorem kz_gidneyForward {dim q : Nat} {aenv : ArrEnv} (eenv lenv : VarEnv) (f :
     (mp : MapExpr) (hm : mp.isId = true) (j : Nat) (hnE : nE.eval eenv aenv = j + 2)
     (hq : 3*j+6 ≤ q) :
     KZ dim q aenv lenv 0 (elabAt genv aenv (f + 10) eenv (Circ.call "gidneyForward" [nE] mp)) := by
-  obtain ⟨d, hfind, hparams, hbody⟩ := Exercise.Spec.MeasAdder.gidneyForward_defines
+  obtain ⟨d, hfind, hparams, hbody⟩ := FormalRV.QParamSpec.MeasAdder.gidneyForward_defines
   show KZ dim q aenv lenv 0
     (elabAt genv aenv (f + 9 + 1) eenv (Circ.call "gidneyForward" [nE] mp))
-  rw [FormalRV.Lang.elab_call_idM genv aenv (f + 9) eenv hfind [nE] hm, hparams, hbody,
+  rw [FormalRV.QParam.elab_call_idM genv aenv (f + 9) eenv hfind [nE] hm, hparams, hbody,
     show f + 9 = f+8+1 from rfl]
   refine kz_seq (kz_gidneyForwardProp eenv lenv f _ _ rfl j ?_ (by omega))
     (kz_gidneyLast eenv lenv (f+4) _ _ rfl (j+1) ?_ (by omega) (by omega))
@@ -602,13 +683,13 @@ theorem kz_finalCxCascade {dim q : Nat} {aenv : ArrEnv} (eenv lenv : VarEnv) (f 
     (hq : ∀ k, k < nv → 3*k+1 < q) :
     KZ dim q aenv lenv 0
       (elabAt genv aenv (f + 3) eenv (Circ.call "finalCxCascade" [nE] mp)) := by
-  obtain ⟨d, hfind, hparams, hbody⟩ := Exercise.Spec.MeasAdder.finalCxCascade_defines
+  obtain ⟨d, hfind, hparams, hbody⟩ := FormalRV.QParamSpec.MeasAdder.finalCxCascade_defines
   show KZ dim q aenv lenv 0
     (elabAt genv aenv (f + 2 + 1) eenv (Circ.call "finalCxCascade" [nE] mp))
-  rw [FormalRV.Lang.elab_call_idM genv aenv (f + 2) eenv hfind [nE] hm, hparams, hbody,
+  rw [FormalRV.QParam.elab_call_idM genv aenv (f + 2) eenv hfind [nE] hm, hparams, hbody,
     show f + 2 = f+1+1 from rfl]
-  simp only [Circ.substE, List.map_cons, List.map_nil, FormalRV.Lang.elab_forRange]
-  show KZ dim q aenv lenv 0 (FormalRV.Lang.unrollAsc
+  simp only [Circ.substE, List.map_cons, List.map_nil, FormalRV.QParam.elab_forRange]
+  show KZ dim q aenv lenv 0 (FormalRV.QParam.unrollAsc
       (fun k => elabAt genv aenv (f+1) (("i", (0:Nat) + k) :: eenv)
         (Circ.CX (GExpr.mul (.lit 3) (.var "i"))
                  (GExpr.add (GExpr.mul (.lit 3) (.var "i")) (.lit 1))))
@@ -652,10 +733,10 @@ theorem cz_gidneyMeasFirstRev {dim : Nat} {aenv : ArrEnv} (eenv lenv : VarEnv) (
     (hcb : cbE.eval eenv aenv = cb) (hbnd : 4 < cb) :
     CZc dim 2 cb aenv lenv
       (elabAt genv aenv (f + 11) eenv (Circ.call "gidneyMeasFirstRev" [cbE] mp)) := by
-  obtain ⟨d, hfind, hparams, hbody⟩ := Exercise.Spec.MeasAdder.gidneyMeasFirstRev_defines
+  obtain ⟨d, hfind, hparams, hbody⟩ := FormalRV.QParamSpec.MeasAdder.gidneyMeasFirstRev_defines
   show CZc dim 2 cb aenv lenv
     (elabAt genv aenv (f + 10 + 1) eenv (Circ.call "gidneyMeasFirstRev" [cbE] mp))
-  rw [FormalRV.Lang.elab_call_idM genv aenv (f + 10) eenv hfind [cbE] hm, hparams, hbody]
+  rw [FormalRV.QParam.elab_call_idM genv aenv (f + 10) eenv hfind [cbE] hm, hparams, hbody]
   simp only [List.map_cons, List.map_nil]
   rw [hcb, show f + 10 = f+8+1+1 from rfl]
   exact cz_seq_right (kzCX aenv lenv _ _ 2 4 rfl rfl (by omega) (by omega))
@@ -667,10 +748,10 @@ theorem kz_gidneyMeasFirstRev {dim q : Nat} {aenv : ArrEnv} (eenv lenv : VarEnv)
     (hcb : cbE.eval eenv aenv = cb) (hq : 4 < q) (hqs : q ≠ cb) :
     KZ dim q aenv lenv 0
       (elabAt genv aenv (f + 11) eenv (Circ.call "gidneyMeasFirstRev" [cbE] mp)) := by
-  obtain ⟨d, hfind, hparams, hbody⟩ := Exercise.Spec.MeasAdder.gidneyMeasFirstRev_defines
+  obtain ⟨d, hfind, hparams, hbody⟩ := FormalRV.QParamSpec.MeasAdder.gidneyMeasFirstRev_defines
   show KZ dim q aenv lenv 0
     (elabAt genv aenv (f + 10 + 1) eenv (Circ.call "gidneyMeasFirstRev" [cbE] mp))
-  rw [FormalRV.Lang.elab_call_idM genv aenv (f + 10) eenv hfind [cbE] hm, hparams, hbody]
+  rw [FormalRV.QParam.elab_call_idM genv aenv (f + 10) eenv hfind [cbE] hm, hparams, hbody]
   simp only [List.map_cons, List.map_nil]
   rw [hcb, show f + 10 = f+8+1+1 from rfl]
   exact kz_seq (kzCX aenv lenv _ _ 2 4 rfl rfl (by omega) (by omega))
@@ -686,10 +767,10 @@ theorem cz_gidneyMeasInteriorRev {dim : Nat} {aenv : ArrEnv} (eenv lenv : VarEnv
     (hi : iE.eval eenv aenv = i) (hcb : cbE.eval eenv aenv = cb) (hbnd : 3*i+4 < cb) :
     CZc dim (3*i+2) cb aenv lenv
       (elabAt genv aenv (f + 12) eenv (Circ.call "gidneyMeasInteriorRev" [iE, cbE] mp)) := by
-  obtain ⟨d, hfind, hparams, hbody⟩ := Exercise.Spec.MeasAdder.gidneyMeasInteriorRev_defines
+  obtain ⟨d, hfind, hparams, hbody⟩ := FormalRV.QParamSpec.MeasAdder.gidneyMeasInteriorRev_defines
   show CZc dim (3*i+2) cb aenv lenv
     (elabAt genv aenv (f + 11 + 1) eenv (Circ.call "gidneyMeasInteriorRev" [iE, cbE] mp))
-  rw [FormalRV.Lang.elab_call_idM genv aenv (f + 11) eenv hfind [iE, cbE] hm, hparams, hbody]
+  rw [FormalRV.QParam.elab_call_idM genv aenv (f + 11) eenv hfind [iE, cbE] hm, hparams, hbody]
   simp only [List.map_cons, List.map_nil]
   rw [hi, hcb, show f + 11 = f+8+1+1+1 from rfl]
   exact cz_seq_right
@@ -704,10 +785,10 @@ theorem kz_gidneyMeasInteriorRev {dim q : Nat} {aenv : ArrEnv} (eenv lenv : VarE
     (hqs : q ≠ cb) :
     KZ dim q aenv lenv 0
       (elabAt genv aenv (f + 12) eenv (Circ.call "gidneyMeasInteriorRev" [iE, cbE] mp)) := by
-  obtain ⟨d, hfind, hparams, hbody⟩ := Exercise.Spec.MeasAdder.gidneyMeasInteriorRev_defines
+  obtain ⟨d, hfind, hparams, hbody⟩ := FormalRV.QParamSpec.MeasAdder.gidneyMeasInteriorRev_defines
   show KZ dim q aenv lenv 0
     (elabAt genv aenv (f + 11 + 1) eenv (Circ.call "gidneyMeasInteriorRev" [iE, cbE] mp))
-  rw [FormalRV.Lang.elab_call_idM genv aenv (f + 11) eenv hfind [iE, cbE] hm, hparams, hbody]
+  rw [FormalRV.QParam.elab_call_idM genv aenv (f + 11) eenv hfind [iE, cbE] hm, hparams, hbody]
   simp only [List.map_cons, List.map_nil]
   rw [hi, hcb, show f + 11 = f+8+1+1+1 from rfl]
   exact kz_seq (kzCX aenv lenv _ _ (3*i+2) (3*(i+1)+1) rfl rfl (by omega) (by omega))
@@ -724,14 +805,14 @@ theorem cz_gidneyMeasLastRev {dim : Nat} {aenv : ArrEnv} (eenv lenv : VarEnv) (f
     (hi : iE.eval eenv aenv = i) (hcb : cbE.eval eenv aenv = cb) (hbnd : 3*i+2 < cb) :
     CZc dim (3*i+2) cb aenv lenv
       (elabAt genv aenv (f + 10) eenv (Circ.call "gidneyMeasLastRev" [iE, cbE] mp)) := by
-  obtain ⟨d, hfind, hparams, hbody⟩ := Exercise.Spec.MeasAdder.gidneyMeasLastRev_defines
+  obtain ⟨d, hfind, hparams, hbody⟩ := FormalRV.QParamSpec.MeasAdder.gidneyMeasLastRev_defines
   show CZc dim (3*i+2) cb aenv lenv
     (elabAt genv aenv (f + 9 + 1) eenv (Circ.call "gidneyMeasLastRev" [iE, cbE] mp))
-  rw [FormalRV.Lang.elab_call_idM genv aenv (f + 9) eenv hfind [iE, cbE] hm, hparams, hbody]
+  rw [FormalRV.QParam.elab_call_idM genv aenv (f + 9) eenv hfind [iE, cbE] hm, hparams, hbody]
   simp only [List.map_cons, List.map_nil]
   rw [hi, hcb, show f + 9 = f+8+1 from rfl]
   refine cz_seq_right ?_ (cz_release eenv lenv f _ _ _ _ i cb rfl rfl rfl rfl (by omega))
-  exact Exercise.Core.Ledger.elab_ite_any (Q := fun c => KZ dim cb aenv lenv 0 c)
+  exact FormalRV.QParamSpec.Core.Ledger.elab_ite_any (Q := fun c => KZ dim cb aenv lenv 0 c)
     genv aenv (f+7) eenv _ _ _
     (kzCX aenv lenv _ _ (3*(i-1)+2) (3*i+2) rfl rfl (by omega) (by omega))
     (kz_skip aenv lenv 0)
@@ -742,15 +823,15 @@ theorem kz_gidneyMeasLastRev {dim q : Nat} {aenv : ArrEnv} (eenv lenv : VarEnv) 
     (hqs : q ≠ cb) :
     KZ dim q aenv lenv 0
       (elabAt genv aenv (f + 10) eenv (Circ.call "gidneyMeasLastRev" [iE, cbE] mp)) := by
-  obtain ⟨d, hfind, hparams, hbody⟩ := Exercise.Spec.MeasAdder.gidneyMeasLastRev_defines
+  obtain ⟨d, hfind, hparams, hbody⟩ := FormalRV.QParamSpec.MeasAdder.gidneyMeasLastRev_defines
   show KZ dim q aenv lenv 0
     (elabAt genv aenv (f + 9 + 1) eenv (Circ.call "gidneyMeasLastRev" [iE, cbE] mp))
-  rw [FormalRV.Lang.elab_call_idM genv aenv (f + 9) eenv hfind [iE, cbE] hm, hparams, hbody]
+  rw [FormalRV.QParam.elab_call_idM genv aenv (f + 9) eenv hfind [iE, cbE] hm, hparams, hbody]
   simp only [List.map_cons, List.map_nil]
   rw [hi, hcb, show f + 9 = f+8+1 from rfl]
   refine kz_seq ?_ (kz_release eenv lenv f _ _ _ _ i cb rfl rfl rfl rfl
     (by omega) (by omega) (by omega) hqs)
-  exact Exercise.Core.Ledger.elab_ite_any (Q := fun c => KZ dim q aenv lenv 0 c)
+  exact FormalRV.QParamSpec.Core.Ledger.elab_ite_any (Q := fun c => KZ dim q aenv lenv 0 c)
     genv aenv (f+7) eenv _ _ _
     (kzCX aenv lenv _ _ (3*(i-1)+2) (3*i+2) rfl rfl (by omega) (by omega))
     (kz_skip aenv lenv 0)
@@ -783,7 +864,7 @@ theorem cz_gidneyMeasReverse {dim : Nat} {aenv : ArrEnv} (eenv lenv : VarEnv) (f
     (i sl : Nat) (hi : i < j + 2) (hsl : sl + i = cb + j + 1) :
     CZc dim (3*i+2) sl aenv lenv
       (elabAt genv aenv (f + 16) eenv (Circ.call "gidneyMeasReverse" [nE, cbE] mp)) := by
-  obtain ⟨d, hfind, hparams, hbody⟩ := Exercise.Spec.MeasAdder.gidneyMeasReverse_defines
+  obtain ⟨d, hfind, hparams, hbody⟩ := FormalRV.QParamSpec.MeasAdder.gidneyMeasReverse_defines
   have hloopKZ : ∀ q : Nat, 3*j+4 < q → (∀ k, k < j → q ≠ cb + 1 + k) → KZ dim q aenv lenv 0
       (elabAt genv aenv (f + 13) eenv
         (Circ.forRange "k" (.lit 0) (GExpr.sub (.lit (nE.eval eenv aenv)) (.lit 2))
@@ -792,8 +873,8 @@ theorem cz_gidneyMeasReverse {dim : Nat} {aenv : ArrEnv} (eenv lenv : VarEnv) (f
              GExpr.add (GExpr.add (.lit (cbE.eval eenv aenv)) (.lit 1)) (.var "k")]
             MapExpr.idM))) := by
     intro q hq hqs
-    rw [show f + 13 = f+12+1 from rfl, FormalRV.Lang.elab_forRange, hnE]
-    show KZ dim q aenv lenv 0 (FormalRV.Lang.unrollAsc
+    rw [show f + 13 = f+12+1 from rfl, FormalRV.QParam.elab_forRange, hnE]
+    show KZ dim q aenv lenv 0 (FormalRV.QParam.unrollAsc
         (fun k => elabAt genv aenv (f+12) (("k", (0:Nat) + k) :: eenv)
           (Circ.call "gidneyMeasInteriorRev"
             [GExpr.sub (GExpr.sub (.lit (j+2)) (.lit 2)) (.var "k"),
@@ -817,8 +898,8 @@ theorem cz_gidneyMeasReverse {dim : Nat} {aenv : ArrEnv} (eenv lenv : VarEnv) (f
              GExpr.add (GExpr.add (.lit (cbE.eval eenv aenv)) (.lit 1)) (.var "k")]
             MapExpr.idM))) := by
     intro i' sl' h1 h2 hsl'
-    rw [show f + 13 = f+12+1 from rfl, FormalRV.Lang.elab_forRange, hnE]
-    show CZc dim (3*i'+2) sl' aenv lenv (FormalRV.Lang.unrollAsc
+    rw [show f + 13 = f+12+1 from rfl, FormalRV.QParam.elab_forRange, hnE]
+    show CZc dim (3*i'+2) sl' aenv lenv (FormalRV.QParam.unrollAsc
         (fun k => elabAt genv aenv (f+12) (("k", (0:Nat) + k) :: eenv)
           (Circ.call "gidneyMeasInteriorRev"
             [GExpr.sub (GExpr.sub (.lit (j+2)) (.lit 2)) (.var "k"),
@@ -848,7 +929,7 @@ theorem cz_gidneyMeasReverse {dim : Nat} {aenv : ArrEnv} (eenv lenv : VarEnv) (f
         omega
   show CZc dim (3*i+2) sl aenv lenv
     (elabAt genv aenv (f + 15 + 1) eenv (Circ.call "gidneyMeasReverse" [nE, cbE] mp))
-  rw [FormalRV.Lang.elab_call_idM genv aenv (f + 15) eenv hfind [nE, cbE] hm, hparams, hbody,
+  rw [FormalRV.QParam.elab_call_idM genv aenv (f + 15) eenv hfind [nE, cbE] hm, hparams, hbody,
     show f + 15 = f+14+1 from rfl]
   rcases Nat.eq_zero_or_pos i with rfl | hpos
   · -- ★ CARRY `0` — released LAST, into the TOP slot `(cb+n)−1 = cb+j+1`.  It was `cb` before.
@@ -891,7 +972,7 @@ theorem cz_gidneyMeasReverse {dim : Nat} {aenv : ArrEnv} (eenv lenv : VarEnv) (f
 This theorem used to take `(cb : Nat)` with `hcb : (GExpr.var "cb").eval eenv aenv = cb` and
 `hcbn : 3*j+6 ≤ cb`.  `cb` LEFT `MeasAdder.prog`'s `params` on 2026-08-19 — a program's slot `c[j]`
 IS record wire `qubits + j`, so the base it hands its callee must be its own declared width — and
-`Exercise.Programs.measAdder` is now
+`FormalRV.QParamSpec.Programs.measAdder` is now
 `Circ.call "gidneyAddMeasured" [.var "n", .mul (.lit 3) (.var "n")] MapExpr.idM`
 (`MeasAdder.measAdder_is_the_call`, a `rfl` pin, used below so this proof inherits its loud
 failure).
@@ -906,13 +987,13 @@ theorem cz_measAdderProg {dim : Nat} {aenv : ArrEnv} (eenv lenv : VarEnv) (f : N
     (hn : (GExpr.var "n").eval eenv aenv = j + 2)
     (i sl : Nat) (hi : i < j + 2) (hsl : sl + i = 3*(j+2) + j + 1) :
     CZc dim (3*i+2) sl aenv lenv
-      (elabAt genv aenv (f + 19) eenv Exercise.Programs.measAdder) := by
-  obtain ⟨d, hfind, hparams, hbody⟩ := Exercise.Spec.MeasAdder.gidneyAddMeasured_defines
-  rw [Exercise.Spec.MeasAdder.measAdder_is_the_call]
+      (elabAt genv aenv (f + 19) eenv FormalRV.QParamSpec.Programs.measAdder) := by
+  obtain ⟨d, hfind, hparams, hbody⟩ := FormalRV.QParamSpec.MeasAdder.gidneyAddMeasured_defines
+  rw [FormalRV.QParamSpec.MeasAdder.measAdder_is_the_call]
   show CZc dim (3*i+2) sl aenv lenv (elabAt genv aenv (f + 18 + 1) eenv
     (Circ.call "gidneyAddMeasured"
       [GExpr.var "n", GExpr.mul (GExpr.lit 3) (GExpr.var "n")] MapExpr.idM))
-  rw [FormalRV.Lang.elab_call_idM genv aenv (f + 18) eenv hfind
+  rw [FormalRV.QParam.elab_call_idM genv aenv (f + 18) eenv hfind
         [GExpr.var "n", GExpr.mul (GExpr.lit 3) (GExpr.var "n")] rfl, hparams, hbody,
     show f + 18 = f+17+1 from rfl]
   refine cz_seq_right
@@ -944,7 +1025,7 @@ strength where `S` is false.  What it is not is a claim about states the languag
 
 open FormalRV.BQAlgo (carry_idx)
 open FormalRV.Shor.ProgramAdapters.CircBornRail (outcomeProb)
-open Exercise.Spec.MeasAdder (measAdder_W measAdder_W_eq measAdder_A nOf cbOf lowerProg
+open FormalRV.QParamSpec.MeasAdder (measAdder_W measAdder_W_eq measAdder_A nOf cbOf lowerProg
   measAdder_A1_holds measAdderSpec_nineSlotsFilled measAdder_A2_gives_zero_born_probability
   measAdder_lowers_holds)
 
@@ -975,9 +1056,9 @@ theorem measAdder_A2_holds (dim : Nat) (env : VarEnv) (hw : measAdder_W dim env)
   -- `GExpr.eval (("dim", dim) :: env) …` — defeq to `nOf env`, but `omega` matches SYNTACTICALLY.
   obtain ⟨hn2, -, -⟩ := (measAdder_W_eq dim env).mp hw
   obtain ⟨j, hj⟩ : ∃ j, nOf env = j + 2 := ⟨nOf env - 2, by omega⟩
-  have hcb : cbOf env = 3 * (j + 2) := by rw [Exercise.Spec.MeasAdder.cbOf_eq, hj]
+  have hcb : cbOf env = 3 * (j + 2) := by rw [FormalRV.QParamSpec.MeasAdder.cbOf_eq, hj]
   have hcz : CZc dim (3*i+2) (cbOf env + (nOf env - 1 - i)) [] env
-      (elabAt genv [] (5 + 19) env Exercise.Programs.measAdder) :=
+      (elabAt genv [] (5 + 19) env FormalRV.QParamSpec.Programs.measAdder) :=
     cz_measAdderProg (dim := dim) (aenv := []) env env 5 j hj i _ (by omega) (by omega)
   exact a2_of_zeroAt dim (carry_idx i) _ (hcz C hC ρ hrec)
 
@@ -995,7 +1076,22 @@ theorem measAdder_A2_holds_band (dim : Nat) (env : VarEnv) (hw : measAdder_W dim
   obtain ⟨hn2, -, -⟩ := (measAdder_W_eq dim env).mp hw
   omega
 
-/-! ### ⚠⚠⚠ §8a. **`measAdder_A_holds` AND `measAdderSpecProved` ARE WITHDRAWN — `measAdder_A`'s
+/-! ### ✅★★★★★★ §8a. **THE WITHDRAWAL IS LIFTED, 2026-08-20 — THE ONE-TOKEN UPSTREAM FIX LANDED.**
+
+Everything below the next rule was written to DIAGNOSE a false spec clause, and the diagnosis was
+right.  `FormalRV/QParamSpec/MeasAdder.lean`'s `measAdder_A` now conditions `A2` on
+`proj (cbOf env + (nOf env − 1 − i))` — option **(a)**, the STRONGER of the two repairs this section
+offered — so `measAdder_A2_holds` discharges it verbatim and `measAdder_A1_holds` is unaffected, as
+predicted.  `measAdder_A_holds` and `measAdderSpecProved` are RESTORED at the end of this section,
+unchanged from the forms named below.
+
+⚠ **THE DIAGNOSIS IS KEPT VERBATIM**, because the refuting configuration is the durable content:
+it is what makes the new index a measured fact rather than a preference, and
+`measAdder_A2_slot_map_is_not_the_identity` (§9, CONTROL 4) is its compiled residue.
+
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+### ⚠⚠⚠ THE DIAGNOSIS, AS WRITTEN ON 2026-08-19 — **`measAdder_A`'s
 `A2` CLAUSE IS NOW FALSE, AND I COULD NOT REPAIR IT FROM THIS FILE.**
 
 `MeasAdder.lean:749-751` states `A2` as
@@ -1038,7 +1134,36 @@ is strictly stronger than the false clause in every direction except the index i
 The moment either lands, `measAdder_A_holds` is
 `fun dim env hw C hC => ⟨measAdder_A1_holds dim env hw C hC, measAdder_A2_holds dim env hw C hC⟩`
 and `measAdderSpecProved` comes back unchanged.  ⚠ Reported upstream rather than reached across:
-`MeasAdder.lean` is another lane's file. -/
+`MeasAdder.lean` is another lane's file.
+
+✅ **(a) LANDED, 2026-08-20.**  The prediction above is discharged LITERALLY — the term below is the
+one this paragraph names, character for character, and it typechecks only because `A2`'s new index
+is exactly `measAdder_A2_holds`'s. -/
+
+/-! ### ★★★★★★ §8b. `measAdder_A`, DISCHARGED — BOTH CONJUNCTS, AT EVERY `W`-ADMITTED POINT -/
+
+/-- **★★★★★★ `A`, DISCHARGED.**  `A1` (per-branch, `MeasAdderClassical`) and `A2` (the
+    outcome-averaged channel, §8) in one term.  ⚠ Neither half implies the other and neither is
+    weakened here: this is the record's own `measAdder_A`, unedited, taken as the goal. -/
+theorem measAdder_A_holds :
+    ∀ (dim : Nat) (env : VarEnv), measAdder_W dim env → measAdder_A dim env :=
+  fun dim env hw C hC =>
+    ⟨measAdder_A1_holds dim env hw C hC, measAdder_A2_holds dim env hw C hC⟩
+
+/-- ★★★★★★★ **THE DELIVERABLE — `FormalRV/QParamSpec/SPECS.md` §3 AS AN INHABITED `GadgetSpec`.**
+    A `def` with ZERO arguments: every W/S/A/R/N field is a discharged theorem, and if any one of
+    the ten were a weakened restatement this would be a TYPE ERROR.
+    ⚠ WITHDRAWN 2026-08-19 (§8a) and restored here — not re-derived: the withdrawal was a false
+    clause upstream, and the repair is the one §8a prescribed. -/
+noncomputable def measAdderSpecProved : GadgetSpec :=
+  measAdderSpec_nineSlotsFilled measAdder_A_holds
+
+/-- ★ …and the inhabited record carries THE program, THE gadget library and THE fuel. -/
+theorem measAdderSpecProved_pins :
+    measAdderSpecProved.prog = FormalRV.QParamSpec.Programs.measAdder
+      ∧ measAdderSpecProved.genv = FormalRV.Shor.Program.GidneyPrograms.gidneyGadgets
+      ∧ measAdderSpecProved.fuel [] = 24 :=
+  FormalRV.QParamSpec.MeasAdder.measAdderSpec_nineSlotsFilled_prog measAdder_A_holds
 
 /-! ## §9. ANTI-VACUITY -/
 
@@ -1072,9 +1197,9 @@ theorem measAdder_A2_precondition_holds_at_the_encoder (dim : Nat) (env : VarEnv
       FormalRV.Shor.ProgramAdapters.CircTwoRailBridge.pureOf dim
         (FormalRV.BQAlgo.adder_input_F (nOf env) a b) := by
   obtain ⟨hn2, -, hcont⟩ := (measAdder_W_eq dim env).mp hw
-  refine Exercise.Spec.Grover.zeroAt_pureOf dim (cbOf env + (nOf env - 1 - i)) _ (by omega) ?_
-  exact Exercise.Spec.MeasAdder.adder_input_F_above_band (nOf env) a b _
-    (by have := Exercise.Spec.MeasAdder.measAdder_recSep env; omega)
+  refine FormalRV.QParamSpec.Grover.zeroAt_pureOf dim (cbOf env + (nOf env - 1 - i)) _ (by omega) ?_
+  exact FormalRV.QParamSpec.MeasAdder.adder_input_F_above_band (nOf env) a b _
+    (by have := FormalRV.QParamSpec.MeasAdder.measAdder_recSep env; omega)
 
 /-- ★ CONTROL 3.  `A2` has the physical reading it claims, at EVERY carry and EVERY record-clean
 input state: the Born probability of reading `1` on carry `i` is exactly `0`
@@ -1100,6 +1225,9 @@ theorem measAdder_A2_slot_map_is_not_the_identity :
 /-! ## §V. THE VERIFIER GATE -/
 
 #print axioms zeroAt_meas_fix_X
+#print axioms zeroAt_X_of_oneAt
+#print axioms zeroAt_release_cell
+#print axioms zeroAt_mzInto_cell
 #print axioms zeroAt_release_into
 #print axioms kz_gidneyForward
 #print axioms kz_finalCxCascade
@@ -1109,40 +1237,46 @@ theorem measAdder_A2_slot_map_is_not_the_identity :
 #print axioms measAdder_A2_holds
 #print axioms measAdder_A2_holds_band
 
-end Exercise.Spec.MeasAdderAncilla
+end FormalRV.QParamSpec.MeasAdderAncilla
 
-#verify_clean Exercise.Spec.MeasAdderAncilla.zeroAt_meas_fix_X
-#verify_clean Exercise.Spec.MeasAdderAncilla.projAt_conj_proj
-#verify_clean Exercise.Spec.MeasAdderAncilla.projAt_kill
-#verify_clean Exercise.Spec.MeasAdderAncilla.proj_X_swap
+#verify_clean FormalRV.QParamSpec.MeasAdderAncilla.zeroAt_meas_fix_X
+#verify_clean FormalRV.QParamSpec.MeasAdderAncilla.zeroAt_release_cell
+#verify_clean FormalRV.QParamSpec.MeasAdderAncilla.zeroAt_mzInto_cell
+#verify_clean FormalRV.QParamSpec.MeasAdderAncilla.ez_mzInto
+#verify_clean FormalRV.QParamSpec.MeasAdderAncilla.projAt_conj_proj
+#verify_clean FormalRV.QParamSpec.MeasAdderAncilla.projAt_kill
+#verify_clean FormalRV.QParamSpec.MeasAdderAncilla.proj_X_swap
 -- ★★★★★★ the two-wire release: the carry is cleared, and it needs the record contract
-#verify_clean Exercise.Spec.MeasAdderAncilla.zeroAt_release_into
+#verify_clean FormalRV.QParamSpec.MeasAdderAncilla.zeroAt_release_into
 -- ★ the FORWARD sweep at a foreign wire — new, and the price of the record
-#verify_clean Exercise.Spec.MeasAdderAncilla.kz_gidneyFirst
-#verify_clean Exercise.Spec.MeasAdderAncilla.kz_gidneyInterior
-#verify_clean Exercise.Spec.MeasAdderAncilla.kz_gidneyLast
-#verify_clean Exercise.Spec.MeasAdderAncilla.kz_gidneyForwardProp
-#verify_clean Exercise.Spec.MeasAdderAncilla.kz_gidneyForward
-#verify_clean Exercise.Spec.MeasAdderAncilla.kz_finalCxCascade
-#verify_clean Exercise.Spec.MeasAdderAncilla.kz_gidneyMeasLastRev
-#verify_clean Exercise.Spec.MeasAdderAncilla.oneAt_maFix
-#verify_clean Exercise.Spec.MeasAdderAncilla.a2_of_zeroAt
-#verify_clean Exercise.Spec.MeasAdderAncilla.cz_release_cell
-#verify_clean Exercise.Spec.MeasAdderAncilla.kz_release_cell
-#verify_clean Exercise.Spec.MeasAdderAncilla.cz_unrollAsc
+#verify_clean FormalRV.QParamSpec.MeasAdderAncilla.kz_gidneyFirst
+#verify_clean FormalRV.QParamSpec.MeasAdderAncilla.kz_gidneyInterior
+#verify_clean FormalRV.QParamSpec.MeasAdderAncilla.kz_gidneyLast
+#verify_clean FormalRV.QParamSpec.MeasAdderAncilla.kz_gidneyForwardProp
+#verify_clean FormalRV.QParamSpec.MeasAdderAncilla.kz_gidneyForward
+#verify_clean FormalRV.QParamSpec.MeasAdderAncilla.kz_finalCxCascade
+#verify_clean FormalRV.QParamSpec.MeasAdderAncilla.kz_gidneyMeasLastRev
+#verify_clean FormalRV.QParamSpec.MeasAdderAncilla.oneAt_maFix
+#verify_clean FormalRV.QParamSpec.MeasAdderAncilla.a2_of_zeroAt
+#verify_clean FormalRV.QParamSpec.MeasAdderAncilla.cz_release_cell
+#verify_clean FormalRV.QParamSpec.MeasAdderAncilla.kz_release_cell
+#verify_clean FormalRV.QParamSpec.MeasAdderAncilla.cz_unrollAsc
 -- ★★ the slot map, at the gadget that decides it and at the whole program
-#verify_clean Exercise.Spec.MeasAdderAncilla.cz_gidneyMeasInteriorRev
-#verify_clean Exercise.Spec.MeasAdderAncilla.cz_gidneyMeasFirstRev
-#verify_clean Exercise.Spec.MeasAdderAncilla.cz_gidneyMeasReverse
-#verify_clean Exercise.Spec.MeasAdderAncilla.cz_measAdderProg
--- ★★★★★★ the deliverables that SURVIVE.  ⚠ `measAdder_A_holds`, `measAdderSpecProved` and
--- `measAdderSpecProved_pins` USED TO BE HERE and are WITHDRAWN, not lost: `measAdder_A`'s `A2`
--- clause is false at the shipped slot allocation (§8a).  A gate line for a theorem that cannot
--- exist is worse than a missing one, so they are removed and the reason is in §8a, not here.
-#verify_clean Exercise.Spec.MeasAdderAncilla.measAdder_A2_holds
-#verify_clean Exercise.Spec.MeasAdderAncilla.measAdder_A2_holds_band
+#verify_clean FormalRV.QParamSpec.MeasAdderAncilla.cz_gidneyMeasInteriorRev
+#verify_clean FormalRV.QParamSpec.MeasAdderAncilla.cz_gidneyMeasFirstRev
+#verify_clean FormalRV.QParamSpec.MeasAdderAncilla.cz_gidneyMeasReverse
+#verify_clean FormalRV.QParamSpec.MeasAdderAncilla.cz_measAdderProg
+-- ★★★★★★ the deliverables.  ⚠ `measAdder_A_holds`, `measAdderSpecProved` and
+-- `measAdderSpecProved_pins` were WITHDRAWN on 2026-08-19 — `measAdder_A`'s `A2` clause was false
+-- at the shipped slot allocation — and are RESTORED here, unchanged, by the one-token upstream
+-- repair §8a prescribed and §8b applies.
+#verify_clean FormalRV.QParamSpec.MeasAdderAncilla.measAdder_A2_holds
+#verify_clean FormalRV.QParamSpec.MeasAdderAncilla.measAdder_A2_holds_band
+#verify_clean FormalRV.QParamSpec.MeasAdderAncilla.measAdder_A_holds
+#verify_clean FormalRV.QParamSpec.MeasAdderAncilla.measAdderSpecProved
+#verify_clean FormalRV.QParamSpec.MeasAdderAncilla.measAdderSpecProved_pins
 -- ★ anti-vacuity
-#verify_clean Exercise.Spec.MeasAdderAncilla.measAdder_A_premise_is_satisfiable
-#verify_clean Exercise.Spec.MeasAdderAncilla.measAdder_A2_precondition_holds_at_the_encoder
-#verify_clean Exercise.Spec.MeasAdderAncilla.measAdder_A2_zero_born_at_every_carry
-#verify_clean Exercise.Spec.MeasAdderAncilla.measAdder_A2_slot_map_is_not_the_identity
+#verify_clean FormalRV.QParamSpec.MeasAdderAncilla.measAdder_A_premise_is_satisfiable
+#verify_clean FormalRV.QParamSpec.MeasAdderAncilla.measAdder_A2_precondition_holds_at_the_encoder
+#verify_clean FormalRV.QParamSpec.MeasAdderAncilla.measAdder_A2_zero_born_at_every_carry
+#verify_clean FormalRV.QParamSpec.MeasAdderAncilla.measAdder_A2_slot_map_is_not_the_identity

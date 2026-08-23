@@ -18,7 +18,7 @@ just coarser than the tree.)*
   Circ (parametric)
      |  elab   = Circ.instantiate            GateLang.lean:1203   (alias: elabAt, Lang/Elab.lean:91)
      v          THE language semantics. Circ → Circ. Structure only: no state, no matrix,
-  Circ (ground)  no probability. Rules: FormalRV/Lang/Elab.lean  (49 theorems, EXIT=0).
+  Circ (ground)  no probability. Rules: FormalRV/QParam/Elab.lean  (49 theorems, EXIT=0).
      |  lower  = Circ.toBaseCom              GateLangLower.lean:64
      v          THE single lowering. The only one covering the whole language
   BaseCom dim    (H, Rz, measure, cif). `Circ.toGate?` is NOT a rival: `toBaseCom` calls it
@@ -34,7 +34,7 @@ Order is load-bearing: `toBaseCom` **refuses** `.call` / `.inv` / `.prim`
 ## 2. THE RULE
 
 > **A theorem about a program is stated about `Circ.toBaseCom … (Circ.instantiate … p)` and proved
-> from Layer-1 rules (`FormalRV/Lang/Elab.lean`) plus facts about the target — and NO FUNCTION MAY
+> from Layer-1 rules (`FormalRV/QParam/Elab.lean`) plus facts about the target — and NO FUNCTION MAY
 > BE DEFINED FROM `Circ` DIRECTLY TO ANYTHING QUANTUM.**
 
 Anything quantum means: a state, a matrix, a density operator, a superoperator, a probability
@@ -49,7 +49,7 @@ and are not restricted — their results are `Bool` / `Nat` / `List Nat` / `Cost
 If the canonical path cannot express what you need, **you extend the canonical path.** Adding a
 parallel rail is forbidden. Concretely, in order of preference:
 
-1. prove a new Layer-1 rule in `FormalRV/Lang/Elab.lean`;
+1. prove a new Layer-1 rule in `FormalRV/QParam/Elab.lean`;
 2. extend `Circ.toBaseCom` (a new arm, or a lemma about an existing one);
 3. add the missing arrow on the **target** side and use it from the canonical path.
 
@@ -70,7 +70,7 @@ see §5. It is not something to do quietly at 3am because a proof would not clos
   three-letter name, local to one file, for a whole rival meaning of the language. A new *name* for
   an existing rail is itself a violation and the checker flags it (rule C).
 
-## 5. THE LEGACY ALLOWLIST — `FormalRV/Lang/SEMANTICS_ALLOWLIST.txt`
+## 5. THE LEGACY ALLOWLIST — `FormalRV/QParam/SEMANTICS_ALLOWLIST.txt`
 
 One file, 42 entries: every `Circ → semantics` function in the tree today, each tagged
 `CANONICAL` / `CANONICAL-HELPER` / `LEGACY` with the reason it exists. **It may only ever shrink.**
