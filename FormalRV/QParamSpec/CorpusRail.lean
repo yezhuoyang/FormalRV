@@ -1039,4 +1039,69 @@ theorem toVec_sum_is_satisfiable (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat
   simp
 
 
+/-! ## §12 ★★★★★★ THE `Gate` LAYER, ON THE CORPUS RAIL — **REUSE, DO NOT RE-PROVE**
+
+⚠⚠ **`FormalRV/Arithmetic/` ALREADY CONTAINS THE SEMANTIC CORRECTNESS OF VANILLA SHOR'S
+ARITHMETIC** — the previous design's `Gate` IR, with `Cuccaro/`, `RippleCarryAdder/`,
+`ModularAdder/`, `ModMult/`, `ModExp/` and their headline theorems (`cuccaro_adder_correct`,
+`cuccaro_adder_correct_full`, `gidney_adder_forward_with_propagation_applyNat`, …).  Those are the
+SAME circuits `50_Shor.prog` and `30_MeasAdder.prog` describe: `cuccaro_MAJ a b c` is
+`CX c b ; CX c a ; CCX a b c`, which is the corpus's `MAJ` gadget verbatim, and
+`cuccaro_n_bit_adder_full` is `majChain ⨾ umaChainRev`, which is the corpus's `adder`.
+Re-deriving any of it here would be the largest second rail in the tree
+(`search-for-the-parametric-calculus-before-hand-rolling`).
+
+★ AND THE JOIN IS ONE INDUCTION, because the two layers already agree on the BASIS ACTION:
+`Gate.applyNat`'s arms are LITERALLY §2's conclusions —
+`Gate.applyNat (CX c t) f = update f t (xor (f t) (f c))` is `c_eval_cx_basis`'s right-hand side.
+So the `Gate` tree's `Com` lowering relabels by `Gate.applyNat`, and every theorem in
+`FormalRV/Arithmetic/` about `Gate.applyNat` becomes a statement about `c_eval`.
+
+⚠ WHAT THIS DOES **NOT** DO.  It does not connect a `.prog` gadget to a `Gate` tree — that is the
+row's job, and for a loop gadget it is an induction relating `unrollHead`/`unrollDown`'s lowering
+to `cuccaro_maj_chain`/`cuccaro_uma_chain_reverse`'s recursion.  This section removes the
+SEMANTICS from that job and leaves only the SHAPE. -/
+
+/-- the `Com` chain a `Gate` tree lowers to — the shape `Circ.toBaseCom` produces for a `.seq`
+    chain of gate leaves. -/
+noncomputable def gateCom (dim : Nat) : Gate → BaseCom dim
+  | .I         => Com.cskip
+  | .X q       => Com.embedU (BaseUCom.X q)
+  | .CX c t    => Com.embedU (BaseUCom.CNOT c t)
+  | .CCX a b c => Com.embedU (BaseUCom.CCX a b c)
+  | .seq g h   => Com.useq (gateCom dim g) (gateCom dim h)
+
+/-- ★★★★★★ **A WELL-TYPED `Gate` TREE RELABELS BY `Gate.applyNat`.**  One induction, four leaves,
+    each of which is one of §2's corollaries applied verbatim.  This is the whole bridge from the
+    `FormalRV/Arithmetic/` correctness layer onto `c_eval`. -/
+theorem c_eval_gateCom {dim : Nat} : ∀ (g : Gate), Gate.WellTyped dim g → ∀ (f : BasisFn),
+    c_eval (gateCom dim g) (pureOf dim f) = pureOf dim (Gate.applyNat g f) := by
+  intro g
+  induction g with
+  | I => intro _ f; rfl
+  | X q => intro h f; exact c_eval_x_basis dim q h f
+  | CX c t =>
+      intro h f
+      obtain ⟨hc, ht, hct⟩ := h
+      exact c_eval_cx_basis dim c t hc ht hct f
+  | CCX a b c =>
+      intro h f
+      obtain ⟨ha, hb, hc, hab, hac, hbc⟩ := h
+      exact c_eval_ccx_basis dim a b c ha hb hc hab hac hbc f
+  | seq g1 g2 ih1 ih2 =>
+      intro h f
+      obtain ⟨h1, h2⟩ := h
+      show c_eval (gateCom dim g2) (c_eval (gateCom dim g1) (pureOf dim f)) = _
+      rw [ih1 h1 f, ih2 h2 (Gate.applyNat g1 f)]
+      rfl
+
+/-- ⚠⚠ ANTI-VACUITY for §12: `Gate.WellTyped` is INHABITED at a real tree and the rule computes —
+    a `CX 0 1` on two wires relabels exactly as `c_eval_cx_basis` says.
+    ★ The load-bearing consumer is `CorpusShor`'s `cuccaro_meets_the_corpus_rail`, where the
+    hypothesis is discharged for the whole Cuccaro adder. -/
+theorem c_eval_gateCom_is_satisfiable (dim : Nat) (h : 1 < dim) (f : BasisFn) :
+    c_eval (gateCom dim (Gate.CX 0 1)) (pureOf dim f)
+      = pureOf dim (update f 1 (xor (f 1) (f 0))) :=
+  c_eval_gateCom (Gate.CX 0 1) ⟨by omega, h, by omega⟩ f
+
 end FormalRV.QParamSpec.CorpusRail

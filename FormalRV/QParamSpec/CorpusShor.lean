@@ -37,6 +37,9 @@
 import FormalRV.QParamSpec.CorpusRail
 import FormalRV.QParamSpec.QParamFromProg
 import FormalRV.QParamSpec.FromProg
+-- ★★ THE PREVIOUS DESIGN'S VERIFIED ARITHMETIC.  `50_Shor.prog`'s `MAJ`/`majChain`/
+--    `umaChainRev`/`adder` ARE the Cuccaro tree; reuse it, never re-derive it.
+import FormalRV.Arithmetic.Cuccaro.CuccaroAdderCorrectness
 
 namespace FormalRV.QParamSpec.CorpusShor
 
@@ -719,5 +722,52 @@ theorem majinv_correct (de : DefEnv) (fuel : Nat) (c : Ctx) (dim A B CW : Nat)
         simp_all [hAB, hAC, hBC, Ne.symm hAB, Ne.symm hAC, Ne.symm hBC] <;> try decide
     rw [hfin]
     rfl
+
+
+/-! ## §N ★★★★★★ THE VERIFIED ARITHMETIC LAYER, SPEAKING ON THE CORPUS RAIL
+
+⚠⚠ **DO NOT RE-PROVE THE ADDER.**  `FormalRV/Arithmetic/Cuccaro/` already carries the semantic
+correctness of the previous design's Vanilla Shor arithmetic, and it is the SAME CIRCUIT this file's
+`.prog` describes:
+
+| `50_Shor.prog`                                    | `FormalRV/Arithmetic/Cuccaro/`                |
+|---------------------------------------------------|-----------------------------------------------|
+| `MAJ(a,b,cw) = CX(cw,b); CX(cw,a); CCX(a,b,cw)`   | `cuccaro_MAJ a b c` — VERBATIM                |
+| `majChain(n, base)` (`headfirst`, right-nested)    | `cuccaro_maj_chain n q_start`                 |
+| `umaChainRev(n, base)` (descending)                | `cuccaro_uma_chain_reverse n q_start`         |
+| `adder(n, base) = majChain ⨾ umaChainRev`          | `cuccaro_n_bit_adder_full n q_start`          |
+
+`cuccaro_adder_correct` gives `(a + b) % 2^bits` on the target register, with the read register
+preserved and the carry restored (`cuccaro_adder_correct_full`).  `CorpusRail` §12's
+`c_eval_gateCom` carries that from `Gate.applyNat` onto `c_eval`, because the two layers already
+agree on the basis action — `Gate.applyNat (CX c t) f = update f t (xor (f t) (f c))` IS
+`c_eval_cx_basis`'s right-hand side.
+
+★ SO THE `adder` ROW'S REMAINING JOB IS **SHAPE, NOT SEMANTICS**: an induction relating the
+lowering of `Circ`'s `unrollHead` / `unrollDown` to `cuccaro_maj_chain` /
+`cuccaro_uma_chain_reverse`'s recursion, and then §9e's strided-band reader to move between
+`cuccaro_target_val` and `|·⟩_q[base+1, base + 2*n : 2)`.  That is the next row, and it is bounded.
+
+⚠ NOT YET DONE, stated so it cannot be read as more than it is: the theorem below is the
+ARITHMETIC half on the rail at an ARBITRARY well-typed `dim`.  It is not yet bound to
+`maAdderReq`/`shAdderReq`'s parse — no `_lower` pin connects `Circ.call "adder"` to
+`cuccaro_n_bit_adder_full` yet, so this closes NO row and is not counted as one. -/
+
+theorem cuccaro_meets_the_corpus_rail (bits q_start a b dim : Nat)
+    (ha : a < 2 ^ bits) (hb : b < 2 ^ bits)
+    (hwt : Gate.WellTyped dim (cuccaro_n_bit_adder_full bits q_start)) :
+    c_eval (gateCom dim (cuccaro_n_bit_adder_full bits q_start))
+        (pureOf dim (cuccaro_input_F q_start false a b))
+      = pureOf dim (Gate.applyNat (cuccaro_n_bit_adder_full bits q_start)
+          (cuccaro_input_F q_start false a b))
+    ∧ cuccaro_target_val bits q_start
+        (Gate.applyNat (cuccaro_n_bit_adder_full bits q_start)
+          (cuccaro_input_F q_start false a b)) = (a + b) % 2 ^ bits
+    ∧ cuccaro_read_val bits q_start
+        (Gate.applyNat (cuccaro_n_bit_adder_full bits q_start)
+          (cuccaro_input_F q_start false a b)) = a :=
+  ⟨c_eval_gateCom _ hwt _,
+   cuccaro_adder_correct bits q_start a b ha hb,
+   (cuccaro_adder_correct_full bits q_start a b ha hb).2.2.1⟩
 
 end FormalRV.QParamSpec.CorpusShor
