@@ -75,9 +75,32 @@ trusted** — a swap of two X-type rotations reads DIFFER, and the self-test pin
 proved); the matrix column `applyMat` carries `compileGates` (proved at ground level, bridged by
 the check above). No second semantics is needed.
 
-**The remaining work is now finite and named**: turn the 38-case check into a theorem —
-`gateRotsSym_eval_eq_gateRots` for the EXACT cases, plus a commutation lemma for the CCX
-permutation. That is a proof obligation with a known shape, not a design question.
+### ✅ AND THREE OF THE FOUR CASES ARE NOW **PROVED** — `FormalRV/QParamPPM/DictBridge.lean`
+
+| theorem | scope |
+|---|---|
+| `bridge_I` | `rfl` |
+| `bridge_X` | unconditional — a singleton axis has nothing to sort |
+| `bridge_CX` | unconditional **given `c ≠ t`** |
+
+⚠⚠ **THE `c ≠ t` IS `opsOK`, AND IT IS EXHIBITED DOING WORK.** On a self-loop `CX q q` the two
+dictionaries genuinely differ — and in the KINDS, not the indices: `mk2`'s `<` test fails and swaps
+to `[⟨q,X⟩, ⟨q,Z⟩]` while `mergeSort` is stable and keeps `[⟨q,Z⟩, ⟨q,X⟩]`.
+`bridge_CX_needs_distinct` exhibits it; `bridge_CX_is_satisfiable` shows the hypothesis is
+satisfiable. That precondition is exactly the one `gateRots_denote_applyNat` already carries, so
+the bridge INHERITS it rather than inventing one — and the degenerate case is not hypothetical,
+since `gidneyAddMeasured 1` is on record emitting `CX(2,2)`.
+
+**What is left is `CCX` only.** The ground side sorts its OPERANDS with `sort3` and `cczRotsSym`
+cannot, so list equality holds when the operands are already sorted and is otherwise a permutation
+of all-`Z` (hence commuting) rotations. Two ways to finish it: prove the sorted case by the same
+route as `bridge_CX`, then a `List.Perm` lemma for the rest; or prove the CCZ block's product is
+permutation-invariant directly, which is the more reusable fact.
+
+⚠ Tactic notes, both paid for: `decide` gets STUCK on the `Decidable` instance for `mergeSort`
+under a `GExpr.eval` (and `native_decide` is not admitted here) — use `simp` with the unfoldings.
+And the `mergeSort` pair lemmas must be SEPARATE lemmas: inlining them lets the surrounding `simp`
+consume the ordering hypothesis before the comparison is reached, leaving `omega` blind.
 
 ⚠ **BUT IT IS NOT A ONE-LINER, AND HERE IS WHY** — worth knowing before starting. `RotSym.eval`
 `mergeSort`s each axis by qubit index, and the ground `cnotGate`/`cczGate` build theirs in a fixed
@@ -229,10 +252,10 @@ like the cause.
    precisely and proves there is no third option.
 3. **The 89 unspecified units.** They are a `.prog`-lane job, not a PPM one. `30_MeasAdder`,
    `40_Lookup` and all of `ex_` state no `assumes`/`ensures` at all.
-4. **Prove the dictionary bridge** — `gateRotsSym_eval_eq_gateRots` for the EXACT cases and a
-   commutation lemma for the CCX permutation. `scripts/CheckGateDictionaryBridge.lean` already
-   holds it over 38 cases; turning that into a theorem closes `compileGates` against
-   `gateRots_denote_applyNat` and completes the chain from `.prog` to the artifact.
+4. **Finish the dictionary bridge — `CCX` is the only case left.** `I`/`X`/`CX` are proved in
+   `FormalRV/QParamPPM/DictBridge.lean`; `scripts/CheckGateDictionaryBridge.lean` holds all four
+   over 38 cases. Closing `CCX` completes `compileGates` against `gateRots_denote_applyNat` and
+   with it the chain from `.prog` to the artifact.
 5. Quantum control (old defect 5) still blocks `50_Shor` and `ex_Shor`, one site each,
    `ctrl a (embed off (call …))`. Unchanged.
 6. `magicCount`'s `call` arm still returns 0 (old defect 6). `PPMCounts.countsWith` supersedes it.
