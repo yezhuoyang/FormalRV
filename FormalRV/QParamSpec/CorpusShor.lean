@@ -7703,6 +7703,120 @@ theorem modMulInPlace_straightLine (bits N a ainv F : Nat) (env1 : VarEnv) :
     (straightLine_seq _ _ (swapAccMult_straightLine bits (F+11) env1)
       (modMulConst_straightLine bits N ((N - ainv) % N) F env1))
 
+
+/-! ### the `Gate`-arrow tower, CAPSTONE: `modMulMCP`'s parse IS `modmult_MCP_gate`
+
+★★★ `Circ.toGate?` applies `gateShift` at its OWN `.embed` arm, so the `@ shift(bits)` block costs
+nothing here — `toGate?_embed` is three lines and the offset comes out of the arrow itself.  This is
+what made the Com-level transport unnecessary.
+
+⚠ `gateShift` (`QParam/GateLang.lean:567`) and `Gate.shift` (`ModMult/ModMultDef.lean:84`) are
+character-identical but SEPARATE defs, so they are not defeq at a symbolic gate —
+`gateShift_eq_shift` is the five-line induction that joins them.  See
+[[gate-wire-shift-exists-four-times]]: there is a THIRD copy (`shiftGate`) with the offset on the
+right.
+
+⚠ The embed passes fuel THROUGH: from an outer `F+27` the statements sit at `F+25`, `F+24`, `F+24`,
+and the `modMulInPlace` call inside the embed is also at `F+24`. -/
+
+/-- the corpus's `gateShift` and `Arithmetic`'s `Gate.shift` are the same function. -/
+theorem gateShift_eq_shift (k : Nat) : ∀ g : Gate, gateShift k g = Gate.shift k g := by
+  intro g; induction g with
+  | I => rfl
+  | X q => rfl
+  | CX a b => rfl
+  | CCX a b c => rfl
+  | seq x y ihx ihy => show Gate.seq _ _ = _; rw [ihx, ihy]; rfl
+
+theorem revSwapGateFold (n oA oB : Nat) : ∀ k,
+    (List.range k).foldl
+        (fun acc r => Gate.seq acc (qubit_swap (oA + r) (oB + (n-1-r)))) Gate.I
+      = reverse_register_swap_aux n oA oB k := by
+  intro k; induction k with
+  | zero => rfl
+  | succ m ih =>
+      rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil, ih]; rfl
+
+theorem revRegSwap_toGate (n oA oB F : Nat) (env1 env2 : VarEnv) :
+    (FormalRV.QParam.elabAt shGadgets [] (F+10) env1
+        (Circ.call "revRegSwap" [GExpr.lit n, GExpr.lit oA, GExpr.lit oB]
+          MapExpr.idM)).toGate? env2 []
+      = some (reverse_register_swap n oA oB) := by
+  show (FormalRV.QParam.unrollAsc
+          (fun r => FormalRV.QParam.elabAt shGadgets [] (F+8) (("r", 0+r) :: env1)
+            (Circ.call "qubitSwap"
+              [GExpr.lit (oA + (0+r)), GExpr.lit (oB + (n-1-(0+r)))] MapExpr.idM))
+          n).toGate? env2 [] = _
+  rw [toGate?_unrollAsc env2 [] _ (fun r => qubit_swap (oA + r) (oB + (n-1-r)))
+        (fun r => by simpa using qubitSwap_toGate (oA + (0+r)) (oB + (n-1-(0+r))) F _ env2) n,
+      revSwapGateFold]
+  rfl
+
+theorem revRegSwap_straightLine (n oA oB F : Nat) (env1 : VarEnv) :
+    straightLine (FormalRV.QParam.elabAt shGadgets [] (F+10) env1
+      (Circ.call "revRegSwap" [GExpr.lit n, GExpr.lit oA, GExpr.lit oB] MapExpr.idM)) = true := by
+  show straightLine (FormalRV.QParam.unrollAsc
+          (fun r => FormalRV.QParam.elabAt shGadgets [] (F+8) (("r", 0+r) :: env1)
+            (Circ.call "qubitSwap" _ MapExpr.idM)) n) = true
+  exact straightLine_unrollAsc _ (fun r => qubitSwap_straightLine _ _ F _) n
+
+theorem encodeAdapter_toGate (bits F : Nat) (env1 env2 : VarEnv) :
+    (FormalRV.QParam.elabAt shGadgets [] (F+11) env1
+        (Circ.call "encodeAdapter" [GExpr.lit bits] MapExpr.idM)).toGate? env2 []
+      = some (encode_to_mult_adapter bits) := by
+  show (FormalRV.QParam.elabAt shGadgets [] (F+10) env1
+          (Circ.call "revRegSwap"
+            [GExpr.lit bits, GExpr.lit 0, GExpr.lit (bits + (2 + (2*bits+1) + 0))]
+            MapExpr.idM)).toGate? env2 [] = _
+  rw [revRegSwap_toGate bits 0 (bits + (2 + (2*bits+1) + 0)) F env1 env2]
+  rfl
+
+theorem encodeAdapter_straightLine (bits F : Nat) (env1 : VarEnv) :
+    straightLine (FormalRV.QParam.elabAt shGadgets [] (F+11) env1
+      (Circ.call "encodeAdapter" [GExpr.lit bits] MapExpr.idM)) = true := by
+  show straightLine (FormalRV.QParam.elabAt shGadgets [] (F+10) env1
+          (Circ.call "revRegSwap"
+            [GExpr.lit bits, GExpr.lit 0, GExpr.lit (bits + (2 + (2*bits+1) + 0))]
+            MapExpr.idM)) = true
+  exact revRegSwap_straightLine bits 0 (bits + (2 + (2*bits+1) + 0)) F env1
+
+
+theorem toGate?_embed (env : VarEnv) (aenv : ArrEnv) (o : GExpr) (b : Circ) (g : Gate)
+    (h : b.toGate? env aenv = some g) :
+    (Circ.embed o b).toGate? env aenv = some (gateShift (o.eval env aenv) g) := by
+  show (match b.toGate? env aenv with
+        | some g => some (gateShift (o.eval env aenv) g)
+        | none => none) = _
+  rw [h]
+
+/-- ★★★★★★ **`modMulMCP`'s PARSE IS `modmult_MCP_gate`** — the `@ shift(bits)` included,
+    because `Circ.toGate?` applies `gateShift` at its own `.embed` arm. -/
+theorem modMulMCP_toGate (bits N a ainv F : Nat) (env1 env2 : VarEnv) :
+    (FormalRV.QParam.elabAt shGadgets [] (F+27) env1
+      (Circ.call "modMulMCP"
+        [GExpr.lit bits, GExpr.lit N, GExpr.lit a, GExpr.lit ainv]
+        MapExpr.idM)).toGate? env2 []
+      = some (modmult_MCP_gate bits N a ainv) := by
+  show (Circ.seq
+      (FormalRV.QParam.elabAt shGadgets [] (F+14+11) env1
+        (Circ.call "encodeAdapter" [GExpr.lit bits] MapExpr.idM))
+      (Circ.seq
+        (Circ.embed (GExpr.lit bits)
+          (FormalRV.QParam.elabAt shGadgets [] (F+24) env1
+            (Circ.call "modMulInPlace"
+              [GExpr.lit bits, GExpr.lit N, GExpr.lit a, GExpr.lit ainv]
+              MapExpr.idM)))
+        (FormalRV.QParam.elabAt shGadgets [] (F+13+11) env1
+          (Circ.call "encodeAdapter" [GExpr.lit bits] MapExpr.idM)))).toGate? env2 [] = _
+  rw [toGate?_seq env2 [] _ _ _ _ (encodeAdapter_toGate bits (F+14) env1 env2)
+        (toGate?_seq env2 [] _ _ _ _
+          (toGate?_embed env2 [] (GExpr.lit bits) _ _
+            (modMulInPlace_toGate bits N a ainv F env1 env2))
+          (encodeAdapter_toGate bits (F+13) env1 env2))]
+  show some (Gate.seq _ (Gate.seq (gateShift bits _) _)) = _
+  rw [gateShift_eq_shift]
+  rfl
+
 end GateArrow
 
 end FormalRV.QParamSpec.CorpusShor
