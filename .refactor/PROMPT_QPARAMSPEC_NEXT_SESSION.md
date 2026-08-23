@@ -41,31 +41,36 @@ somebody is editing breaks their next save. Move them the same way once that wor
 
 ---
 
-## 1. STATE: 35 / 63 BLOCKS PROVED — 34/34 basis, 1/29 phase
+## 1. STATE: 36 / 63 BLOCKS PROVED — 34/34 basis, 2/29 phase
 
 ```
 file             blocks  basis proved  phase  ph.pr
-01_primer.prog       12      4      4      8      1
+01_primer.prog       12      4      4      8      2
 10_DJ.prog            1      0      0      1      0
 20_Grover.prog        8      2      2      6      0
 30_MeasAdder.prog    13      6      6      7      0
 40_Lookup.prog        3      0      0      3      0
 50_Shor.prog         26     22     22      4      0
-TOTAL                63     34     34     29      1
+TOTAL                63     34     34     29      2
 
   basis rows    : 34 of 34 proved, 0 OPEN
-  phase/sum/meas: 1 of 29 proved, 28 OPEN
-  CORPUS TOTAL  : 35 of 63 blocks proved
+  phase/sum/meas: 2 of 29 proved, 27 OPEN
+  CORPUS TOTAL  : 36 of 63 blocks proved
 ```
+
+★ The two closed phase rows are `kickbackCX` and `djOracle` — **both of the blocks whose survey
+signature is `NONBASIS-KET` with no `NONBASIS-GATE`**. Every remaining phase block also has a
+non-basis GATE in its body (`H`, `Rz`, `CZ`, `measure`, …), so the next one is a step up in kind,
+not merely in size.
 
 ⚠ **THE SURVEY GAINED A `phase` COLUMN ON 2026-08-23 AND YOU MUST QUOTE THAT.** Before it, the
 summary called every non-basis row "blocked on the PHASE/SUM/MEASUREMENT layer" — which stopped
 being true the moment §14 landed, and the survey went on reporting a PROVED row as outstanding
 work. Same failure class as the `ALIAS` table's, in the other direction.
 
-**THE PHASE LAYER NOW EXISTS** (`Corpus/Rail.lean` §14) and `kickbackCX` is closed through it. The
-remaining 28 are not blocked on missing machinery in the way they were — read §4 for what each
-one still owes.
+**THE PHASE LAYER EXISTS** (`Corpus/Rail.lean` §14) and two rows are closed through it. The
+remaining 27 are not blocked on a missing rail in the way they were — read §4 for what each one
+still owes.
 
 ---
 
@@ -161,21 +166,24 @@ unobservable) but it IS why the driver demands the EIGENVECTOR equation rather t
 equality it could have got away with. **Do not "simplify" the driver to take the density
 equality** — every phase row would go vacuous in its most interesting coordinate.
 
-### 4.2 THE NEXT ROW IS `djOracle`, AND ITS CIRCUIT HALF IS ALREADY DONE
+### 4.2 `djOracle` IS CLOSED — what it cost, and what it left behind
 
-`CorpusPrimer` §10 ships `djOracle_defines_corpus`, `djOracle_lower`, `djOracle_assumes`,
-`djOracle_ensures`. **Measured**: the corpus writes the guard as `(a >> i) % 2 = 1` and the parser
-turns it into `GPred.testBit`, so the parsed body is *character-identical* to
-`DJ.djOracle_defines`. `djOracle_lower` is `DJ.djOracle_lower_eq` transplanted.
+`CorpusPrimer` §10/§10b/§10c. **Measured**: the corpus writes the guard as `(a >> i) % 2 = 1` and
+the parser turns it into `GPred.testBit`, so the parsed body is *character-identical* to
+`DJ.djOracle_defines`; `djOracle_lower` is `DJ.djOracle_lower_eq` transplanted. The eigenvalue is
+Rail §14c `cnotCascade_minusAt`, the band read is Rail §9 `basisOf_range_eval`, and the value step
+is `djF_eq_maskParity`.
 
-What it still owes is **only the eigenvalue**:
-* `oracle_eq_zprod` (`DJ.lean:2158`) — the oracle IS the `Z`-product on the `|−⟩` eigenspace, at
-  the OPERATOR level, ∀ width. Combine with `z_minusAt` (`DJ.lean:1717`) for the sign.
-* the sign is `(-1)^(djF n a x)`. ⚠⚠ **`djF` is a RECURSIVE `define`, so it is FUEL-BOUNDED** — a
-  `∀ n` claim about `djF(n,a,x)` is FALSE past the fuel (`recursive-defines-are-fuel-bounded`).
-  State the fuel relation; do not assume it away.
-* `assumes`' left leaf is a RANGE band `q[0,n)`, not `.one`. `isBasisWriter` is still true of it,
-  so §14b applies unchanged.
+⚠⚠ **THE FUEL BOUND IS IN THE STATEMENT AND IT IS REAL.** `djF` is a recursive `define`, `.app` is
+the only fuel-consuming arm of `SExpr.evalF`, so `djF(N,a,x)` needs `N < F`. Past the fuel it
+bottoms out at `0` silently. `djF_eq_maskParity_needs_the_fuel` **refutes** the theorem at
+`N = F = 1` — the parse gives `0` where the parity is `1`. Copy that pattern: when a row cites a
+recursive `define`, ship the refutation alongside the bound, or the bound reads as defensive
+boilerplate nobody trusts.
+
+★ REUSABLE, ALREADY BUILT: `CorpusRail.maskParity` (+ `maskParity_congr`, which is what lets a row
+hand the parsed band assignment to a `Nat.testBit` statement), `cnotCascade_minusAt`,
+`djF_unfold` / `djctx_*` (the `maj3_unfold` idiom at a RECURSIVE define).
 
 ### 4.3 THE REST
 
@@ -201,8 +209,8 @@ Run the survey for the live list. The remaining blocks fail `basis-reachable` be
 
 **Suggested order — REVISED, the driver is built.**
 
-1. **`djOracle`** (§4.2) — circuit half done, only the eigenvalue left. Highest ratio in the tree.
-2. **`10_DJ`'s `dj`** — the whole program. Everything it needs at the oracle is then in hand, and
+1. ~~`djOracle`~~ — **CLOSED** (§4.2).
+2. **`10_DJ`'s `dj`** — the whole program, and the natural next one. Everything it needs at the oracle is then in hand, and
    `FormalRV/QParamSpec/DJ.lean` already proves the lane end to end (9/9) — the corpus row is a
    TRANSPLANT of that, not a re-derivation. `djProg_lower_eq` (`DJ.lean:2460`) is the entry point.
 3. **`20_Grover`** — needs `mcz`, and ⚠ `mcz` has **no matrix semantics** yet (memory
