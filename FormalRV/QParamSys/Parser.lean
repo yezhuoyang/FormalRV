@@ -1,0 +1,420 @@
+/-
+  FormalRV.QParamSys.Parser
+  ─────────────────────────
+  **THE `.sysprog` READER — the system layer's listing becomes a PROGRAM again.**
+
+  ## Why this file exists
+
+  `FormalRV/System/SysProg.lean` can PRINT a system program and nothing in Lean could read one back.
+  Its own docstring says so, and says what that costs:
+
+  > ⚠ That the listing genuinely ROUND-TRIPS is checked OUTSIDE Lean, by the VM's parser
+  > (`ftq_vm/backend/parse_listing.py`), which reads this printer's output and re-derives the
+  > resources.  A Lean theorem about indentation would only restate this definition; parsing it is
+  > the real test.
+
+  That is the correct diagnosis and this is the missing half.  Every layer above the system layer
+  holds itself to the rule that **the obligation must BE the parse** — `qparmspec_def` for `.prog`,
+  `qppm_file_def` for `.qppm`, `qec_def` for `.qec`.  At the system layer the listing was
+  WRITE-ONLY from Lean's side: a `.sysprog` was an output artifact, and the only reader was Python.
+  So a Lean claim about a listing was a claim about the term that printed it, never about the text.
+
+  ⚠⚠ **THIS PARSER IS WRITTEN AGAINST THE GRAMMAR, NOT AGAINST THE PRINTER.**  That is the whole
+  point.  A reader derived case-by-case from `SysOp.pretty` would make `parse (pretty p) = p` a
+  restatement of the printer — exactly the vacuity `SysProg.lean` warns about.  This one is an
+  ordinary recursive-descent reader over a field grammar (§2–§4) with its own precedence climber
+  for `IdxExpr` (§1), and it can fail: `parseFile` returns `Except`, and `RoundTrip.lean` runs the
+  negative controls that show it really refuses.
+
+  ## The one thing the round-trip does NOT recover, stated plainly
+
+  ⚠ `SysProg.seq` IS NOT RECOVERABLE FROM THE TEXT.  `pretty` renders `seq a b` as `a ⏎ b`, so
+  `seq (seq a b) c` and `seq a (seq b c)` print the SAME LINES.  No reader can distinguish them and
+  this one does not pretend to: it returns the right-nested spine.  The honest statement is
+  therefore `parseFile (pretty p) = seqNorm p`, with `seqNorm` defined in §6 and
+  `pretty_seqNorm_eq` proving that re-association changes no character of the listing.  Quoting a
+  bare "it round-trips" without that qualifier would be false.
+
+  ## Fuel
+
+  ⚠ Two recursions carry fuel (`lexAux`, `pExpr`/`pClimb`) because neither is structural on its
+  argument.  In both the fuel is derived from the input length at the call site and is therefore
+  never the binding constraint — but a fuel-bounded function is one whose totality claim is only as
+  good as its budget, so `RoundTrip.lean` pins the budget with a deep-nesting control rather than
+  asserting the bound is generous.
+-/
+import FormalRV.System.SysProg
+import FormalRV.QEC.Parametric.Syntax
+
+namespace FormalRV.QParamSys.Parser
+
+open FormalRV.System.SysProg FormalRV.QEC.Parametric
+
+/-! ## §0. String helpers.
+
+⚠ `String.trim`/`drop`/`dropEnd` yield a `String.Slice` in this toolchain; left implicit they
+type-error deep inside a `filterMap`, far from the line that caused it.  Every step is brought back
+to `String` here, once, exactly as `QParamSpecQEC/Spec.lean` does. -/
+
+/-- Trim to a `String`. -/
+def tr (s : String) : String := s.trim
+
+/-- Drop `n` leading characters, as a `String`. -/
+def drp (n : Nat) (s : String) : String := (s.drop n).toString
+
+/-- Drop `n` trailing characters, as a `String`. -/
+def dpe (n : Nat) (s : String) : String := (s.dropEnd n).toString
+
+/-- Strip a trailing comment. -/
+def noComment (s : String) : String := (s.splitOn "#").headD s
+
+/-- **THE FIELD SPLIT.**  `SysOp.pretty` joins its fields with TWO spaces and no field contains a
+double space — `IdxExpr` prints single spaces around `+`/`-`, none around `*`/`^`, and a site list
+separates with `", "`.  So a run of two-or-more spaces is exactly the field boundary. -/
+def fields (s : String) : List String :=
+  ((s.splitOn "  ").map tr).filter (fun x => !x.isEmpty)
+
+/-- How many leading spaces — the block delimiter. -/
+def indentOf (s : String) : Nat := ((s.takeWhile (fun c => c == ' ')).toString).length
+
+/-! ## §1. `IdxExpr`, by precedence climbing. -/
+
+/-- Lexical tokens of an index expression. -/
+inductive Tok where
+  | num (n : Nat)
+  | name (s : String)
+  | plus | minus | star | caret | lpar | rpar
+  deriving DecidableEq, Repr
+
+private def isIdentStart (c : Char) : Bool := c.isAlpha || c == '_'
+private def isIdentCont (c : Char) : Bool := c.isAlphanum || c == '_'
+
+/-- ⚠ Fuel decreases once per character consumed, and every branch consumes at least one, so
+`lexAux s.length` is always enough. -/
+private def lexAux : Nat → List Char → Option (List Tok)
+  | 0, cs => if cs.isEmpty then some [] else none
+  | _, [] => some []
+  | f + 1, c :: rest =>
+    if c == ' ' then lexAux f rest
+    else if c == '+' then (lexAux f rest).map (Tok.plus :: ·)
+    else if c == '-' then (lexAux f rest).map (Tok.minus :: ·)
+    else if c == '*' then (lexAux f rest).map (Tok.star :: ·)
+    else if c == '^' then (lexAux f rest).map (Tok.caret :: ·)
+    else if c == '(' then (lexAux f rest).map (Tok.lpar :: ·)
+    else if c == ')' then (lexAux f rest).map (Tok.rpar :: ·)
+    else if c.isDigit then
+      let ds := (c :: rest).takeWhile Char.isDigit
+      let tl := (c :: rest).dropWhile Char.isDigit
+      match (String.ofList ds).toNat? with
+      | none => none
+      | some n => (lexAux f tl).map (Tok.num n :: ·)
+    else if isIdentStart c then
+      let ds := (c :: rest).takeWhile isIdentCont
+      let tl := (c :: rest).dropWhile isIdentCont
+      (lexAux f tl).map (Tok.name (String.ofList ds) :: ·)
+    else none
+
+def lex (s : String) : Option (List Tok) := lexAux (s.length + 1) s.toList
+
+/-- Binding power and associativity of an infix operator, matching `IdxExpr.fmt`: `+`/`-` at 10 and
+`*` at 20 print their right operand one level tighter (LEFT associative); `^` prints its right
+operand at its OWN level and its left one tighter (RIGHT associative). -/
+private def opInfo : Tok → Option (Nat × Bool × (IdxExpr → IdxExpr → IdxExpr))
+  | .plus  => some (10, false, .add)
+  | .minus => some (10, false, .sub)
+  | .star  => some (20, false, .mul)
+  | .caret => some (30, true,  .pow)
+  | _      => none
+
+mutual
+
+/-- Parse an expression whose operators must bind at least as tight as `minPrec`. -/
+private def pExpr (fuel : Nat) (minPrec : Nat) (ts : List Tok) : Option (IdxExpr × List Tok) :=
+  match fuel with
+  | 0 => none
+  | f + 1 =>
+    match ts with
+    | .num n :: rest  => pClimb f minPrec (.lit n) rest
+    | .name s :: rest => pClimb f minPrec (.var s) rest
+    | .lpar :: rest =>
+      match pExpr f 0 rest with
+      | some (e, .rpar :: rest') => pClimb f minPrec e rest'
+      | _ => none
+    | _ => none
+termination_by fuel
+
+/-- Absorb trailing infix operators into `lhs` while they bind tightly enough. -/
+private def pClimb (fuel : Nat) (minPrec : Nat) (lhs : IdxExpr) (ts : List Tok)
+    : Option (IdxExpr × List Tok) :=
+  match fuel with
+  | 0 => some (lhs, ts)
+  | f + 1 =>
+    match ts with
+    | t :: rest =>
+      match opInfo t with
+      | none => some (lhs, ts)
+      | some (prec, rightAssoc, mk) =>
+        if prec < minPrec then some (lhs, ts)
+        else
+          match pExpr f (if rightAssoc then prec else prec + 1) rest with
+          | some (rhs, rest') => pClimb f minPrec (mk lhs rhs) rest'
+          | none => none
+    | [] => some (lhs, ts)
+termination_by fuel
+
+end
+
+/-- **AN INDEX EXPRESSION.**  Every token must be consumed — a trailing `)` is a refusal, not a
+silent truncation. -/
+def parseIdx (s : String) : Option IdxExpr := do
+  let ts ← lex s
+  match pExpr (4 * ts.length + 8) 0 ts with
+  | some (e, []) => some e
+  | _ => none
+
+/-! ## §2. Times, sites, bands. -/
+
+/-- `<expr>cy` or `<expr>ns`.  ⚠ A bare number is NOT a time; the unit is part of the grammar. -/
+def parseTime (s : String) : Option Time := do
+  let t := tr s
+  if t.endsWith "cy" then
+    let v ← parseIdx (tr ((t.dropEnd 2).toString))
+    some ⟨v, .cycles⟩
+  else if t.endsWith "ns" then
+    let v ← parseIdx (tr ((t.dropEnd 2).toString))
+    some ⟨v, .ns⟩
+  else none
+
+/-- Strip one layer of `[...]`. -/
+private def unbracket (s : String) : Option String :=
+  let t := tr s
+  if t.startsWith "[" && t.endsWith "]" then some (tr (dpe 1 (drp 1 t))) else none
+
+/-- `[q[E], q[E], …]`.  ⚠ `IdxExpr` contains no comma, so splitting on `,` is exact. -/
+def parseSites (s : String) : Option (List IdxExpr) := do
+  let inner ← unbracket s
+  if inner.isEmpty then some [] else
+  (inner.splitOn ",").mapM (fun e => do
+    let t := tr e
+    if t.startsWith "q[" && t.endsWith "]" then parseIdx (tr (dpe 1 (drp 2 t))) else none)
+
+/-- `[s[B:L], …]`.  ⚠ `IdxExpr` contains no colon, so splitting on `:` is exact. -/
+def parseBands (s : String) : Option (List RecordBand) := do
+  let inner ← unbracket s
+  if inner.isEmpty then some [] else
+  (inner.splitOn ",").mapM (fun e => do
+    let t := tr e
+    if t.startsWith "s[" && t.endsWith "]" then
+      match (tr (dpe 1 (drp 2 t))).splitOn ":" with
+      | [b, l] => do
+        let bi ← parseIdx (tr b)
+        let li ← parseIdx (tr l)
+        some (⟨bi, li⟩ : RecordBand)
+      | _ => none
+    else none)
+
+/-- `key=value`, value a `Nat`. -/
+private def kvNat (key : String) (s : String) : Option Nat :=
+  if s.startsWith (key ++ "=") then (drp (key.length + 1) s).toNat? else none
+
+/-- `key=value`, value an `IdxExpr`. -/
+private def kvIdx (key : String) (s : String) : Option IdxExpr :=
+  if s.startsWith (key ++ "=") then parseIdx (drp (key.length + 1) s) else none
+
+/-! ## §3. The opcode.
+
+★ ALL TEN, not the two the shipped corpus happens to use.  A reader that covered only the opcodes
+some file contains would report success on that file and silently refuse the rest of the language;
+`RoundTrip.lean` exercises every constructor here for exactly that reason. -/
+
+/-- Read the opcode and its argument field, returning the rest of the fields. -/
+def parseKind : List String → Option (SysOpKind × List String)
+  | "gate1q" :: a :: rest             => (kvNat "gate" a).map (fun g => (.gate1q g, rest))
+  | "gate2q" :: a :: rest             => (kvNat "gate" a).map (fun g => (.gate2q g, rest))
+  | "measure" :: a :: rest            => (kvNat "basis" a).map (fun b => (.measure b, rest))
+  | "transit" :: a :: rest            => (kvNat "channel" a).map (fun c => (.transit c, rest))
+  | "request_magic" :: a :: rest      => (kvNat "factory" a).map (fun f => (.requestMagic f, rest))
+  | "decode_syndrome" :: a :: rest    => (kvIdx "rounds" a).map (fun r => (.decodeSyndrome r, rest))
+  | "request_ancilla" :: rest         => some (.requestAncilla, rest)
+  | "alloc_ancilla" :: rest           => some (.allocAncilla, rest)
+  | "route" :: rest                   => some (.route, rest)
+  | "pauli_frame_update" :: rest      => some (.pauliFrameUpdate, rest)
+  | _                                 => none
+
+/-- The optional clauses, in the order the printer emits them but read POSITION-FREELY: a listing
+that names `consumes` before `<-` is still read correctly, and a repeated clause is a refusal. -/
+private def parseClauses : List String → Option (List RecordBand × List RecordBand × List IdxExpr)
+  | [] => some ([], [], [])
+  | f :: rest => do
+    let (w, r, c) ← parseClauses rest
+    if f.startsWith "-> " then
+      if w.isEmpty then (parseBands (drp 3 f)).map (fun b => (b, r, c)) else none
+    else if f.startsWith "<- " then
+      if r.isEmpty then (parseBands (drp 3 f)).map (fun b => (w, b, c)) else none
+    else if f.startsWith "consumes " then
+      if c.isEmpty then (parseSites (drp 9 f)).map (fun s => (w, r, s)) else none
+    else none
+
+/-- **ONE INSTRUCTION LINE.** -/
+def parseOp (line : String) : Except String SysOp := do
+  match fields (tr line) with
+  | [] => .error "empty instruction"
+  | atField :: rest =>
+    if !atField.startsWith "@" then .error s!"instruction must begin with `@`: `{line}`" else
+    match parseTime (drp 1 atField) with
+    | none => .error s!"bad start time `{atField}`"
+    | some t =>
+      match parseKind rest with
+      | none => .error s!"unknown opcode in `{line}`"
+      | some (kind, rest') =>
+        let (adaptive, rest'') :=
+          match rest' with
+          | "adaptive=1" :: r => (true, r)
+          | r => (false, r)
+        match rest'' with
+        | [] => .error s!"instruction names no sites: `{line}`"
+        | sitesField :: clauses =>
+          match parseSites sitesField with
+          | none => .error s!"bad site list `{sitesField}`"
+          | some qs =>
+            match parseClauses clauses with
+            | none => .error s!"bad record/consumes clause in `{line}`"
+            | some (w, r, c) =>
+              .ok { kind := kind, qubits := qs, startAt := t, adaptive := adaptive,
+                    writes := w, reads := r, consumes := c }
+
+/-! ## §4. Blocks.
+
+⚠ INDENTATION IS THE DELIMITER, which is a decision the printer already made and documented: a
+body printed at its header's depth would leave the end of a loop unrecoverable. -/
+
+/-- `for v in LO ..< HI every P:` -/
+def parseFor (line : String) : Option (String × IdxExpr × IdxExpr × Time) := do
+  let t := tr line
+  if !t.startsWith "for " then none else
+  if !t.endsWith ":" then none else
+  let body := tr (dpe 1 (drp 4 t))
+  match body.splitOn " in " with
+  | [v, rest] =>
+    match rest.splitOn " ..< " with
+    | [lo, rest'] =>
+      match rest'.splitOn " every " with
+      | [hi, per] => do
+        let l ← parseIdx (tr lo)
+        let h ← parseIdx (tr hi)
+        let p ← parseTime (tr per)
+        some (tr v, l, h, p)
+      | _ => none
+    | _ => none
+  | _ => none
+
+/-- Right-nest a list of statements into a `seq` spine. -/
+def spine : List SysProg → SysProg
+  | []      => .skip
+  | [x]     => x
+  | x :: xs => .seq x (spine xs)
+
+/-- Parse every line at indentation `ind`, stopping at the first line indented LESS.
+⚠ Fuel is the remaining line count; every branch consumes at least one line. -/
+private def parseBlock : Nat → Nat → List (Nat × String) → Except String (List SysProg × List (Nat × String))
+  | 0, _, ls => .ok ([], ls)
+  | f + 1, ind, ls =>
+    match ls with
+    | [] => .ok ([], [])
+    | (i, l) :: rest =>
+      if i < ind then .ok ([], ls)
+      else if i > ind then .error s!"unexpected indentation before `{tr l}`"
+      else
+        match parseFor l with
+        | some (v, lo, hi, per) =>
+          match parseBlock f (ind + 2) rest with
+          | .error e => .error e
+          | .ok (body, rest') =>
+            if body.isEmpty then .error s!"loop body is empty: `{tr l}`" else
+            match parseBlock f ind rest' with
+            | .error e => .error e
+            | .ok (siblings, rest'') => .ok (.forRange v lo hi per (spine body) :: siblings, rest'')
+        | none =>
+          let stmt : Except String SysProg :=
+            if tr l == "skip" then .ok .skip else (parseOp l).map SysProg.op
+          match stmt with
+          | .error e => .error e
+          | .ok s =>
+            match parseBlock f ind rest with
+            | .error e => .error e
+            | .ok (siblings, rest') => .ok (s :: siblings, rest')
+
+/-! ## §5. The file.
+
+The two `#` header lines are the MACHINE PARAMETER POINT.  They are comments to the printer and
+DATA to every reader — the VM parses them, and so does `QParamSpecSys`, which cannot state a
+factory-supply or backlog invariant without them. -/
+
+/-- `# schedule d=27 react=10 factories=1` and `# holds …`. -/
+structure SysHeader where
+  d         : Option Nat := none
+  react     : Option Nat := none
+  factories : Option Nat := none
+  /-- `opcode ↦ cycles held`, straight from the `# holds` line. -/
+  holds     : List (String × Nat) := []
+  deriving Repr, DecidableEq
+
+/-- A parsed listing: its machine parameters and its program. -/
+structure SysFile where
+  header : SysHeader
+  body   : SysProg
+  deriving Repr
+
+private def parseHeaderLine (h : SysHeader) (l : String) : SysHeader :=
+  let ws := ((tr l).splitOn " ").filter (fun x => !x.isEmpty)
+  match ws with
+  | "#" :: "schedule" :: rest =>
+    rest.foldl (fun acc w =>
+      match kvNat "d" w, kvNat "react" w, kvNat "factories" w with
+      | some v, _, _ => { acc with d := some v }
+      | _, some v, _ => { acc with react := some v }
+      | _, _, some v => { acc with factories := some v }
+      | _, _, _ => acc) h
+  | "#" :: "holds" :: rest =>
+    { h with holds := h.holds ++ rest.filterMap (fun w =>
+        match w.splitOn "=" with
+        | [k, v] => (v.toNat?).map (fun n => (k, n))
+        | _ => none) }
+  | _ => h
+
+/-- **THE READER.**  Comments and blank lines are dropped; the two header comments are harvested
+first, so a listing keeps its machine parameters even though they are written as comments. -/
+def parseFile (src : String) : Except String SysFile :=
+  let raw := src.splitOn "\n"
+  let header := raw.foldl parseHeaderLine {}
+  let ls : List (Nat × String) := raw.filterMap (fun l =>
+    let t := tr l
+    if t.isEmpty || t.startsWith "#" then none else some (indentOf l, noComment l))
+  match parseBlock (ls.length + 1) 0 ls with
+  | .error e => .error e
+  | .ok (stmts, []) => .ok ⟨header, spine stmts⟩
+  | .ok (_, (_, l) :: _) => .error s!"trailing text at `{tr l}`"
+
+/-- The program only. -/
+def parseProg (src : String) : Except String SysProg := (parseFile src).map SysFile.body
+
+/-! ## §6. ⚠ THE ASSOCIATIVITY NORMAL FORM — what the text CANNOT carry.
+
+`pretty` renders `seq` as a line break, so the tree shape of a `seq` spine is not in the listing.
+`seqNorm` is the right-nested representative the reader returns, and `pretty_seqNorm_eq` (proved
+in `RoundTrip.lean`) is the statement that this loses nothing OBSERVABLE: the two print alike. -/
+
+mutual
+
+/-- Flatten a `seq` spine, normalising loop bodies too. -/
+def flatten : SysProg → List SysProg
+  | .seq a b => flatten a ++ flatten b
+  | .forRange v lo hi p b => [.forRange v lo hi p (seqNorm b)]
+  | p => [p]
+
+/-- The right-nested representative of a program's `seq` spine. -/
+def seqNorm (p : SysProg) : SysProg := spine (flatten p)
+
+end
+
+end FormalRV.QParamSys.Parser

@@ -1,0 +1,240 @@
+/-
+  FormalRV.QParamSys.RoundTrip
+  ────────────────────────────
+  **THE TEST `System/SysProg.lean` ASKED FOR, RUN INSIDE LEAN.**
+
+  > ⚠ That the listing genuinely ROUND-TRIPS is checked OUTSIDE Lean, by the VM's parser …  A Lean
+  > theorem about indentation would only restate this definition; parsing it is the real test.
+  >                                                          — `SysProg.prettyAt`, before this file
+
+  The objection is right and it is the reason `Parser.lean` is written against the GRAMMAR rather
+  than case-by-case against `SysOp.pretty`.  Two independent programs now agree on the text:
+
+      p  ──pretty──▶  listing  ──parseProg──▶  seqNorm p
+
+  ## What is checked, and what each check would catch
+
+  §1  EVERY CONSTRUCTOR, one per line.  ⚠ The shipped corpus uses TWO of the ten opcodes
+      (`measure`, `decode_syndrome`); a reader tested only on it would refuse the other eight and
+      report success.  `pAllOps` is the control for that.
+  §2  The clause grammar — `adaptive`, `-> `, `<- `, `consumes` — which NO shipped listing exercises.
+  §3  `IdxExpr` precedence, including the cases where `fmt` must emit parentheses.  If the climber
+      got associativity wrong, `a - (b + 1)` and `a^b^c` are where it shows.
+  §4  Loops, nested, since indentation is the block delimiter.
+  §5  ⚠⚠ THE NEGATIVE CONTROLS.  A parser never seen to REFUSE is not known to parse anything: if
+      `parseProg` returned `.ok .skip` on garbage, every check above would still pass.
+  §6  ⚠ THE FUEL, exercised rather than asserted to be generous.
+
+  ⚠ `seqNorm`, not `p`, on the right — and that is not a weakening of convenience.  `pretty` writes
+  `seq` as a line break, so `seq (seq a b) c` and `seq a (seq b c)` are THE SAME TEXT and no reader
+  can tell them apart.  §7 pins that this is invisible: both associations print identically.
+-/
+import FormalRV.QParamSys.FromSys
+
+namespace FormalRV.QParamSys.RoundTrip
+
+open FormalRV.System.SysProg FormalRV.QParamSys.Parser FormalRV.QEC.Parametric
+
+/-! ## §0. The two directions. -/
+
+/-- **THE ROUND-TRIP.**  Print, read back, compare as TREES. -/
+def rt (p : SysProg) : Bool :=
+  match Parser.parseProg p.pretty with
+  | .ok q => q == seqNorm p
+  | .error _ => false
+
+/-- The weaker string-level check, kept because it needs no normal form: whatever the reader
+returns must PRINT the same listing it was given. -/
+def rtText (p : SysProg) : Bool :=
+  match Parser.parseProg p.pretty with
+  | .ok q => q.pretty == p.pretty
+  | .error _ => false
+
+/-- Did the reader refuse? -/
+def refuses (src : String) : Bool :=
+  match Parser.parseProg src with
+  | .ok _ => false
+  | .error _ => true
+
+private def cy (n : Nat) : Time := ⟨.lit n, .cycles⟩
+private def op (k : SysOpKind) (qs : List IdxExpr) (n : Nat) : SysProg :=
+  .op { kind := k, qubits := qs, startAt := cy n }
+
+/-! ## §1. ★ ALL TEN OPCODES. -/
+
+def pAllOps : SysProg :=
+  Parser.spine [
+    op (.gate1q 3) [.lit 0] 0,
+    op (.gate2q 7) [.lit 0, .lit 1] 1,
+    op (.measure 0) [.lit 2] 2,
+    op (.transit 5) [.lit 3] 3,
+    op .requestAncilla [.lit 4] 4,
+    op .allocAncilla [.lit 5] 5,
+    op .route [.lit 6, .lit 7] 6,
+    op (.requestMagic 2) [.lit 8] 7,
+    op (.decodeSyndrome (.lit 27)) [.lit 9] 8,
+    op .pauliFrameUpdate [.lit 10] 9 ]
+
+#guard rt pAllOps
+#guard rtText pAllOps
+
+/-! ## §2. ★ THE CLAUSES NO SHIPPED LISTING USES.
+
+⚠ `writes`/`reads` are the fields that make decode volume DATA rather than a reconstruction from
+machine parameters — `SysProg.lean` records that the VM's syndrome figure was invariant to an 8×
+swing in decode volume precisely because the listing did not state it.  A reader that dropped these
+would restore that defect silently. -/
+
+def pClauses : SysProg :=
+  Parser.spine [
+    .op { kind := .measure 1, qubits := [.lit 0, .lit 1], startAt := cy 12, adaptive := true,
+          writes := [⟨.lit 0, .lit 2⟩, ⟨.var "b", .var "n"⟩],
+          reads  := [⟨.lit 4, .lit 1⟩],
+          consumes := [.lit 1] },
+    .op { kind := .decodeSyndrome (.var "d"), qubits := [.lit 0], startAt := cy 39,
+          reads := [⟨.lit 0, .mul (.var "d") (.var "checks")⟩] },
+    -- ⚠ a NON-adaptive op with only `consumes`, so the clause reader is not merely following the
+    --   printer's fixed order.
+    .op { kind := .gate2q 1, qubits := [.lit 2, .lit 3], startAt := cy 66, consumes := [.lit 3] } ]
+
+#guard rt pClauses
+#guard rtText pClauses
+
+/-! ## §3. ★ `IdxExpr` PRECEDENCE — the cases that need parentheses. -/
+
+private def e1 : IdxExpr := .mul (.add (.var "a") (.var "b")) (.var "c")      -- (a + b)*c
+private def e2 : IdxExpr := .sub (.var "a") (.add (.var "b") (.lit 1))        -- a - (b + 1)
+private def e3 : IdxExpr := .add (.sub (.var "a") (.var "b")) (.lit 1)        -- a - b + 1
+private def e4 : IdxExpr := .pow (.var "a") (.pow (.var "b") (.var "c"))      -- a^b^c
+private def e5 : IdxExpr := .pow (.pow (.var "a") (.var "b")) (.var "c")      -- (a^b)^c
+private def e6 : IdxExpr := .add (.mul (.var "a") (.var "b")) (.var "c")      -- a*b + c
+
+/-! ⚠ The printed forms are pinned too — if `fmt` ever stopped parenthesising, the round-trip would
+still pass (both sides would change together) while the listing became ambiguous. -/
+#guard e1.pretty == "(a + b)*c"
+#guard e2.pretty == "a - (b + 1)"
+#guard e3.pretty == "a - b + 1"
+#guard e4.pretty == "a^b^c"
+#guard e5.pretty == "(a^b)^c"
+#guard e6.pretty == "a*b + c"
+
+#guard Parser.parseIdx e1.pretty == some e1
+#guard Parser.parseIdx e2.pretty == some e2
+#guard Parser.parseIdx e3.pretty == some e3
+#guard Parser.parseIdx e4.pretty == some e4
+#guard Parser.parseIdx e5.pretty == some e5
+#guard Parser.parseIdx e6.pretty == some e6
+
+/-! ⚠⚠ AND THE TWO ASSOCIATIONS ARE DIFFERENT TREES, so the checks above are not comparing a term
+with itself: `a^b^c` and `(a^b)^c` print differently AND parse apart. -/
+#guard e4 != e5
+#guard e2 != e3
+
+/-- An operation whose every symbolic slot is a compound expression. -/
+def pExprs : SysProg :=
+  Parser.spine [
+    .op { kind := .decodeSyndrome e1, qubits := [e2, e3, e4], startAt := ⟨e5, .ns⟩,
+          writes := [⟨e6, e1⟩] } ]
+
+#guard rt pExprs
+#guard rtText pExprs
+
+/-! ## §4. ★ LOOPS, NESTED — indentation is the delimiter. -/
+
+def pLoops : SysProg :=
+  Parser.spine [
+    op (.measure 0) [.lit 0] 0,
+    .forRange "i" (.lit 0) (.var "R") (cy 27) (Parser.spine [
+      op (.measure 0) [.var "i"] 1,
+      .forRange "j" (.lit 0) (.var "n") (cy 3) (Parser.spine [
+        op (.gate2q 0) [.var "i", .var "j"] 2,
+        op .pauliFrameUpdate [.var "j"] 3 ]),
+      op (.decodeSyndrome (.lit 27)) [.var "i"] 4 ]),
+    .skip,
+    op .route [.lit 1] 5 ]
+
+#guard rt pLoops
+#guard rtText pLoops
+
+/-! ⚠ The loop really is printed ONCE — the property `SysProg.pretty` exists for.  A reader that
+silently unrolled would blow this up. -/
+#guard (pLoops.pretty.splitOn "\n").length == 9
+
+/-! ## §5. ⚠⚠ THE NEGATIVE CONTROLS — the reader is SEEN to refuse.
+
+Without these, a `parseProg` that answered `.ok .skip` to everything would satisfy every check
+above except the tree comparisons, and a `parseProg` returning its input unexamined would satisfy
+those too. -/
+
+#guard refuses "@0cy  frobnicate  [q[0]]"            -- unknown opcode
+#guard refuses "0cy  measure  basis=0  [q[0]]"       -- no `@`
+#guard refuses "@0  measure  basis=0  [q[0]]"        -- ⚠ a bare number is NOT a time
+#guard refuses "@0cy  measure  basis=0"              -- names no sites
+#guard refuses "@0cy  measure  [q[0]]"               -- `basis=` missing
+#guard refuses "@0cy  measure  basis=0  [r[0]]"      -- sites are `q[…]`
+#guard refuses "@0cy  measure  basis=0  [q[0]]  -> [s[0]]"      -- band needs `base:len`
+#guard refuses "@0cy  measure  basis=0  [q[0]]  ~> [s[0:1]]"    -- unknown clause
+#guard refuses "@0cy  measure  basis=0  [q[(0]]"     -- unbalanced parenthesis
+#guard refuses "@0cy  measure  basis=0  [q[0]]  -> [s[0:1]]  -> [s[2:1]]"  -- clause repeated
+#guard refuses "skip\n  skip"                        -- ⚠ indentation is structure, not decoration
+#guard refuses "for i in 0 ..< 4 every 27cy:"        -- empty loop body
+#guard refuses "for i in 0 ..< 4 27cy:\n  skip"      -- malformed loop header
+
+/-! ⚠ AND IT ACCEPTS THE MINIMAL WELL-FORMED CASES — a reader that refused everything would pass
+every line above. -/
+#guard !refuses "skip"
+#guard !refuses "@0cy  measure  basis=0  [q[0]]"
+#guard !refuses "for i in 0 ..< 4 every 27cy:\n  skip"
+#guard !refuses ""
+
+/-! ## §6. ⚠ THE FUEL, EXERCISED.
+
+`lexAux` and `pExpr`/`pClimb` are fuel-bounded, so their totality is only as good as the budget.
+These are deliberately deeper than anything a compiler emits. -/
+
+/-- `((((a^b)^b)^b)…)^b`, 24 deep — every level forces a parenthesis, so the lexer sees 24 nested
+`(` and the climber recurses 24 times. -/
+private def deepPow : Nat → IdxExpr
+  | 0 => .var "a"
+  | n + 1 => .pow (deepPow n) (.var "b")
+
+/-- A 40-term sum. -/
+private def longSum : Nat → IdxExpr
+  | 0 => .var "a"
+  | n + 1 => .add (longSum n) (.lit n)
+
+#guard Parser.parseIdx (deepPow 24).pretty == some (deepPow 24)
+#guard Parser.parseIdx (longSum 40).pretty == some (longSum 40)
+
+/-- Loop nesting to depth 12 — `parseBlock`'s fuel is the remaining line count. -/
+private def deepLoops : Nat → SysProg
+  | 0 => op (.measure 0) [.lit 0] 0
+  | n + 1 => .forRange s!"i{n}" (.lit 0) (.lit 4) (cy 1) (deepLoops n)
+
+#guard rt (deepLoops 12)
+
+/-! ## §7. ⚠ WHAT THE LISTING CANNOT CARRY, PINNED.
+
+`seq` association is not in the text.  These two programs are DIFFERENT TREES that print the SAME
+LISTING, which is exactly why §0 compares against `seqNorm`.  Pinning it here means the day someone
+claims a bare `parse ∘ pretty = id`, this file contradicts them. -/
+
+private def a1 : SysProg := op (.measure 0) [.lit 0] 0
+private def a2 : SysProg := op (.measure 0) [.lit 1] 1
+private def a3 : SysProg := op (.measure 0) [.lit 2] 2
+
+private def leftNest  : SysProg := .seq (.seq a1 a2) a3
+private def rightNest : SysProg := .seq a1 (.seq a2 a3)
+
+#guard leftNest != rightNest                         -- ⚠ genuinely different trees
+#guard leftNest.pretty == rightNest.pretty           -- ⚠ …and the SAME text
+#guard seqNorm leftNest == rightNest                 -- the reader's representative
+#guard rt leftNest
+#guard rt rightNest
+
+/-! ★ AND NORMALISING CHANGES NO CHARACTER OF THE LISTING — so the normal form loses nothing that
+the system layer's audit artifact records. -/
+#guard (seqNorm leftNest).pretty == leftNest.pretty
+#guard (seqNorm pLoops).pretty == pLoops.pretty
+
+end FormalRV.QParamSys.RoundTrip
