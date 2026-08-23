@@ -21,11 +21,17 @@ import FormalRV.QParamSpec.Parser
 import FormalRV.QParamSpec.Core.SourceLoad
 import FormalRV.QParamPPM.Render
 import FormalRV.QParamPPM.File
+import FormalRV.QParamSpecPPM.SourceSpecs
 
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Descent.CoherentPPM
 open FormalRV.QParamSpec.Core
 open FormalRV.QParamPPM
+-- ★ ONE COPY OF THE SOURCE SLICER.  `specBlocksOf`/`srcOf` moved to
+--   `FormalRV/QParamSpecPPM/SourceSpecs.lean` so the emitter and
+--   `scripts/CheckQppmClauseTransfer.lean` cut the source the SAME way -- two copies of a
+--   four-rule line slicer is how a checker ends up agreeing with the bug it should catch.
+open FormalRV.QParamSpecPPM.SourceSpecs
 
 /-- Count gadget calls and loops, so the round-trip compares STRUCTURE and not just bytes. -/
 partial def shape : PPMSymN → Nat × Nat
@@ -38,72 +44,6 @@ partial def shape : PPMSymN → Nat × Nat
   | .embed _ b         => shape b
   | .ite _ x y         => let (c1, l1) := shape x; let (c2, l2) := shape y; (c1 + c2, l1 + l2)
   | _                  => (0, 0)
-
-/-- ★★ THE SOURCE `.prog`'s SPEC BLOCKS, BY UNIT, AS TEXT.
-
-⚠ WHY TEXT AND NOT `parseSpecBlock`.  The clauses are transferred UNCHANGED, so re-parsing them
-into `Assertion` only to print them back would need an `Assertion` printer that agrees with the
-reader exactly -- a round-trip this corpus has already been bitten by nine times.  Reading the
-lines out and writing the same lines cannot disagree with itself.
-
-⚠ `resource` IS DROPPED.  The `.prog` block prices a CIRCUIT (`toffoli`, `t`, `depth`); a PPM
-program has different units entirely, and carrying the circuit's numbers into a PPM file would
-state a cost the file does not have. -/
-def specBlocksOf (src : String) : List (String × List String) := Id.run do
-  -- CRLF-TOLERANT: a corpus file has been committed with CRLF before, and a stray carriage
-  --   return would then ride into every emitted spec line.
-  let ls := (src.splitOn "\n").map (fun l => l.replace "\r" "")
-  let mut out : List (String × List String) := []
-  let mut cur : Option String := none
-  let mut acc : List String := []
-  let mut inRes := false
-  for l in ls do
-    let tl := l.trim
-    if l.startsWith "spec " && tl.endsWith ":" then
-      if let some u := cur then out := out ++ [(u, acc)]
-      cur := some ((tl.drop 5).toString.dropRight 1).trim
-      acc := []; inRes := false
-    else if l.startsWith " " then
-      if cur.isSome then
-        -- ⚠ the `.prog` `resource` line SPANS SEVERAL LINES; skip it and its continuations.
-        --   It prices a CIRCUIT (`toffoli`, `t`, `depth`) and has no meaning at PPM.
-        if tl.startsWith "resource" then
-          inRes := !tl.endsWith "}"
-        else if inRes then
-          if tl.endsWith "}" then inRes := false
-        -- ⚠⚠ A `#` COMMENT MUST NOT RIDE INTO THE ARTIFACT.  `Render.lean`'s directive is that a
-        --   `.qppm` carries no comments — it is read as a PROGRAM — and the reader enforces that
-        --   by STRIPPING `#` to end-of-line.  Ten commentary lines were being copied verbatim out
-        --   of `70_Gidney2025.prog`'s spec blocks, and the reader then deleted them: the one file
-        --   in the corpus that still would not round-trip after the reader was fixed.
-        else if !tl.isEmpty && !tl.startsWith "#" then acc := acc ++ ["  " ++ tl]
-    else
-      if let some u := cur then out := out ++ [(u, acc)]
-      cur := none; acc := []; inRes := false
-  if let some u := cur then out := out ++ [(u, acc)]
-  return out
-
-/-- ★ WHERE EACH PROGRAM LIVES.  The corpus is NOT one directory: the arithmetic libraries sit
-beside the code they belong to, and `Exercise/` is a separate lineage.
-
-⚠ THE CORPUS MOVED.  `FormalRV/QParamSpec/QParam/*.prog` became
-`FormalRV/QParamSpec/Corpus/<Subject>/*.prog`.  This emitter kept pointing at the old directory and
-wrote NOTHING — no error, just an empty run, because a missing source reads as empty text. -/
-def srcOf (nm : String) : String :=
-  if nm == "cuccaro" || nm == "gidney" then s!"FormalRV/Arithmetic/Adder/{nm}.prog"
-  else if nm == "modmult" then "FormalRV/Arithmetic/ModMult/modmult.prog"
-  else if nm.startsWith "ex_" then s!"Exercise/programs/{nm.drop 3}.prog"
-  else
-    let subject :=
-      if nm == "01_primer" then "Primer"
-      else if nm == "10_DJ" then "DJ"
-      else if nm == "20_Grover" then "Grover"
-      else if nm == "30_MeasAdder" then "MeasAdder"
-      else if nm == "40_Lookup" then "Lookup"
-      else if nm == "50_Shor" then "Shor"
-      else if nm == "60_GE2021" then "GE2021"
-      else "Gidney2025"
-    s!"FormalRV/QParamSpec/Corpus/{subject}/{nm}.prog"
 
 def emit (nm : String) : IO Unit := do
   -- ⚠⚠ A MISSING OR UNREADABLE SOURCE MUST REFUSE **THIS FILE**, NOT KILL THE RUN.
