@@ -3765,12 +3765,19 @@ theorem ccCX_basis (dim B bits FL : Nat) (hc : B + 2*bits < dim) (ht : FL < dim)
       = pureOf dim (ccAct B bits FL f) :=
   c_eval_cx_basis dim (B + 2*bits) FL hc ht hne f
 
+/-- ★★★★ a bare `CX` at two LITERAL wires — `ccCX_lower` was this at one fixed control. -/
+theorem cxLit_lower_G (dim A T F : Nat) (env venv : List (String × Nat)) :
+    (FormalRV.QParam.elabAt shGadgets [] (F+1) env
+        (Circ.CX (GExpr.lit A) (GExpr.lit T))).toBaseCom [] dim venv 0
+      = some (Com.embedU (BaseUCom.CNOT A T)) := by
+  show some (Com.embedU (BaseUCom.CNOT (0+A) (0+T))) = _
+  simp only [Nat.zero_add]
+
 theorem ccCX_lower (dim B bits FL F : Nat) (env venv : List (String × Nat)) :
     (FormalRV.QParam.elabAt shGadgets [] (F+1) env
         (Circ.CX (GExpr.lit (B + 2*bits)) (GExpr.lit FL))).toBaseCom [] dim venv 0
-      = some (Com.embedU (BaseUCom.CNOT (B + 2*bits) FL)) := by
-  show some (Com.embedU (BaseUCom.CNOT (0 + (B + 2*bits)) (0 + FL))) = _
-  simp only [Nat.zero_add]
+      = some (Com.embedU (BaseUCom.CNOT (B + 2*bits) FL)) :=
+  cxLit_lower_G dim (B + 2*bits) FL F env venv
 
 /-! ## the LOWERING -/
 
@@ -5142,5 +5149,119 @@ theorem swapAccMult_row_is_satisfiable (F : Nat) (c : Ctx)
         (fun acc s => Com.useq acc (swapCom 11 (saA s) (saB 2 s))) Com.cskip) :=
   swapAccMult_meets_its_spec F c 11 2 hnc (by omega) (by omega) 0 [] [] _
     (swapAccMult_lower_G 11 2 0 [] [])
+
+
+/-! ## §N.20 ★★★★★★ **`cAddModN`, OBLIGATION 1 OF 4** — the corpus's DEEPEST parse, discharged
+
+```
+gadget cAddModN[q: 4*bits + 3](bits, base, N, cst, ctrl, flag):
+  if not cst = 0:
+    condAdd(bits, base, cst, ctrl) @ id()
+    compareConst(bits, base, N, flag) @ id()
+    condSub(bits, base, N, flag) @ id()
+    ctrlCompare(bits, base, cst, ctrl, flag) @ id()
+    CX(ctrl, flag)
+```
+
+★ FIVE statements, FOUR of them composites that are themselves multi-statement, under a
+COMPILE-TIME BRANCH — and the lowering is four `toBaseCom_seq` plus four pin quotes.  Every pin is
+one that already existed; nothing about this parse needed new machinery.  That is the whole return
+on making the pins ENV-, ARG- and FUEL-general back in `62c70414`.
+
+⚠ **THE FUEL BUDGET IS THE ONLY DELICATE PART.**  `.seq` decrements and the body is right-nested,
+so from an outer `F+19` the five statements land at `F+16, F+15, F+14, F+13, F+13` — and the
+`ite` costs one on top of the call.  `ctrlCompare` needs `+13` and `compareConst` `+13`, which is
+what forces `+19` rather than something smaller.
+
+⚠ The guard parses as `ite (isZero cst) skip (chain)` — the TRUE branch is the EMPTY circuit, so
+the two branches are `cskip` and the chain, in that order.  At a symbolic `cst` it does not reduce:
+`by_cases` then `elab_ite`, the `prepConst` recipe.
+
+★★ This is obligation 1 of the four (CIRCUIT).  Obligation 2 (SEMANTICS) is free via §13.
+Obligations 3–4 need each sub-gadget's basis ACTION as a standalone lemma — a `specTriple` is NOT
+composable — plus the Beauregard uncompute argument.  See `TRANSPLANT.md`.
+
+⚠ `ccCX_lower` is REFOLDED onto `cxLit_lower_G`: it was that lemma at one fixed control. -/
+
+/-! ## the four sub-gadget commands, named -/
+
+noncomputable abbrev cmCondAdd (dim bits B C CT : Nat) : BaseCom dim :=
+  Com.useq (caPM dim B C CT bits)
+    (Com.useq (gateCom dim (cuccaro_n_bit_adder_full bits B)) (caPM dim B C CT bits))
+
+noncomputable abbrev cmCompare (dim bits B N FL : Nat) : BaseCom dim :=
+  Com.useq (gateCom dim (ccPrep bits B N))
+    (Com.useq (gateCom dim (cuccaro_maj_chain bits B))
+      (Com.useq (Com.embedU (BaseUCom.CNOT (B + 2*bits) FL))
+        (Com.useq (gateCom dim (cuccaro_maj_chain_inv bits B))
+          (gateCom dim (ccPrep bits B N)))))
+
+noncomputable abbrev cmCtrlCompare (dim bits B C CT FL : Nat) : BaseCom dim :=
+  Com.useq (caPM dim B (2^bits - C) CT bits)
+    (Com.useq (gateCom dim (cuccaro_maj_chain bits B))
+      (Com.useq (Com.embedU (BaseUCom.CNOT (B + 2*bits) FL))
+        (Com.useq (gateCom dim (cuccaro_maj_chain_inv bits B))
+          (caPM dim B (2^bits - C) CT bits))))
+
+/-! ## THE LOWERING -/
+
+theorem cAddModN_lower_G (dim bits B N C CT FL F : Nat) (env venv : List (String × Nat)) :
+    (FormalRV.QParam.elabAt shGadgets [] (F+19) env
+        (Circ.call "cAddModN"
+          [GExpr.lit bits, GExpr.lit B, GExpr.lit N, GExpr.lit C, GExpr.lit CT, GExpr.lit FL]
+          MapExpr.idM)).toBaseCom [] dim venv 0
+      = some (if C = 0 then Com.cskip
+              else Com.useq (cmCondAdd dim bits B C CT)
+                (Com.useq (cmCompare dim bits B N FL)
+                  (Com.useq (cmCondAdd dim bits B (2^bits - N) FL)
+                    (Com.useq (cmCtrlCompare dim bits B C CT FL)
+                      (Com.embedU (BaseUCom.CNOT CT FL)))))) := by
+  show (FormalRV.QParam.elabAt shGadgets [] (F+18) env
+          (Circ.ite (GPred.isZero (GExpr.lit C)) Circ.skip
+            (Circ.seq
+              (Circ.call "condAdd"
+                [GExpr.lit bits, GExpr.lit B, GExpr.lit C, GExpr.lit CT] MapExpr.idM)
+              (Circ.seq
+                (Circ.call "compareConst"
+                  [GExpr.lit bits, GExpr.lit B, GExpr.lit N, GExpr.lit FL] MapExpr.idM)
+                (Circ.seq
+                  (Circ.call "condSub"
+                    [GExpr.lit bits, GExpr.lit B, GExpr.lit N, GExpr.lit FL] MapExpr.idM)
+                  (Circ.seq
+                    (Circ.call "ctrlCompare"
+                      [GExpr.lit bits, GExpr.lit B, GExpr.lit C, GExpr.lit CT, GExpr.lit FL]
+                      MapExpr.idM)
+                    (Circ.CX (GExpr.lit CT) (GExpr.lit FL)))))))).toBaseCom [] dim venv 0 = _
+  rw [FormalRV.QParam.elab_ite]
+  by_cases hC : C = 0
+  · rw [if_pos (show (GPred.isZero (GExpr.lit C)).eval env [] = true by simp [GPred.eval, GExpr.eval, hC]), if_pos hC]
+    rfl
+  · rw [if_neg (show ¬ ((GPred.isZero (GExpr.lit C)).eval env [] = true) by simp [GPred.eval, GExpr.eval, hC]),
+        if_neg hC]
+    show (Circ.seq
+            (FormalRV.QParam.elabAt shGadgets [] (F+16) env
+              (Circ.call "condAdd"
+                [GExpr.lit bits, GExpr.lit B, GExpr.lit C, GExpr.lit CT] MapExpr.idM))
+            (Circ.seq
+              (FormalRV.QParam.elabAt shGadgets [] (F+15) env
+                (Circ.call "compareConst"
+                  [GExpr.lit bits, GExpr.lit B, GExpr.lit N, GExpr.lit FL] MapExpr.idM))
+              (Circ.seq
+                (FormalRV.QParam.elabAt shGadgets [] (F+14) env
+                  (Circ.call "condSub"
+                    [GExpr.lit bits, GExpr.lit B, GExpr.lit N, GExpr.lit FL] MapExpr.idM))
+                (Circ.seq
+                  (FormalRV.QParam.elabAt shGadgets [] (F+13) env
+                    (Circ.call "ctrlCompare"
+                      [GExpr.lit bits, GExpr.lit B, GExpr.lit C, GExpr.lit CT, GExpr.lit FL]
+                      MapExpr.idM))
+                  (FormalRV.QParam.elabAt shGadgets [] (F+13) env
+                    (Circ.CX (GExpr.lit CT) (GExpr.lit FL))))))).toBaseCom [] dim venv 0 = _
+    exact toBaseCom_seq [] venv 0 _ _ _ _ (condAdd_lower_G dim bits B C CT (F+5) env venv)
+      (toBaseCom_seq [] venv 0 _ _ _ _ (compareConst_lower_G dim bits B N FL (F+2) env venv)
+        (toBaseCom_seq [] venv 0 _ _ _ _ (condSub_lower_G dim bits B N FL (F+2) env venv)
+          (toBaseCom_seq [] venv 0 _ _ _ _
+            (ctrlCompare_lower_G dim bits B C CT FL F env venv)
+            (cxLit_lower_G dim CT FL (F+12) env venv))))
 
 end FormalRV.QParamSpec.CorpusShor
