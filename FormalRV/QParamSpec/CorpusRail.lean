@@ -1426,7 +1426,14 @@ theorem c_eval_useq_basis {dim : Nat} (C1 C2 : BaseCom dim) (a1 a2 : BasisFn →
 /-- ★★★★★ **A `⨾` LOWERS TO A `useq`** — the structural half of §13.  `c_eval_useq_basis` composes
     the SEMANTICS; this composes the LOWERING, and a `k`-statement gadget body needs exactly `k-1`
     of it.  ⚠ `Circ.toBaseCom` is an `Option`, so the two halves cannot simply be juxtaposed: the
-    `some`-ness has to be carried, which is what makes this a lemma rather than a rewrite. -/
+    `some`-ness has to be carried, which is what makes this a lemma rather than a rewrite.
+
+    ⚠⚠ **THIS COPY IS DELIBERATE — DO NOT "CONSOLIDATE" IT BY IMPORTING THE OTHER ONE.**
+    `GE2021/IdealQFT/PinnedSeam.lean:248` and `GE2021/IdealQFT/CertInstances.lean:273` hold the
+    same lemma with the same proof.  Neither imports `QParamSpec`, and importing either here would
+    drag the whole GE2021 IdealQFT chain into the corpus rail — a dependency the rail must not have.
+    (Those two DO duplicate each other, in the same directory; that one is a real defect, in that
+    lane, not this one.) -/
 theorem toBaseCom_seq {dim : Nat} (aenv : ArrEnv) (venv : List (String × Nat)) (off : Nat)
     (a b : Circ) (x y : BaseCom dim)
     (ha : a.toBaseCom aenv dim venv off = some x)
