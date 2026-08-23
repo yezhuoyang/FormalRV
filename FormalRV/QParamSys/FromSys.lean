@@ -87,11 +87,10 @@ what it read and demands the ORIGINAL CHARACTERS back, line for line.
 compare it — would put half a megabyte of `60_GE2021.sysprog` into the build for a check that only
 ever needs to run once, at the moment the file is read. -/
 
-/-- The lines a listing's program occupies: comments and blanks removed, nothing else touched. -/
+/-- The lines a listing's program occupies.  ⚠ Uses `Parser.isBodyLine` rather than repeating the
+predicate: a second copy that drifted would make a listing fail to round-trip against itself. -/
 private def bodyLines (src : String) : List String :=
-  (src.splitOn "\n").filter (fun l =>
-    let t := Parser.tr l
-    !t.isEmpty && !t.startsWith "#")
+  (src.splitOn "\n").filter Parser.isBodyLine
 
 /-- `#sys_roundtrip "…/f.sysprog"` — parse it, re-print it, and REFUSE unless the text comes back
 character-identical and the re-parse yields the same tree. -/

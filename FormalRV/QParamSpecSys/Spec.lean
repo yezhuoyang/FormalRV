@@ -1,0 +1,359 @@
+/-
+  FormalRV.QParamSpecSys.Spec
+  ───────────────────────────
+  **THE SPEC LANGUAGE OVER `QParamSys` — what a `.sysprog` may CLAIM, and the check that holds it
+  to it.**
+
+  At every layer above, the spec rail asks the same question in the layer's own currency:
+  `QParamSpec` asks what a `.prog` computes, `QParamSpecPPM` and `QParamSpecQEC` ask what a block
+  costs.  At the system layer the currency changes, and the user's framing is the right one: what
+  survives here is **resource and system invariant**.  A listing is already a fully-placed, fully-
+  timed schedule — there is no semantics left to state that the layers above have not stated.  What
+  there IS to state is whether the schedule FITS: whether it draws more magic than the factories
+  produce, whether two operations hold the same patch at the same time, whether time runs forward.
+
+  ## Two-reader split
+
+  ⚠ `QParamSys.Parser` SKIPS the `resource { … }` block (`isBodyLine`) because THIS reader owns it
+  — the same split `.qec` uses for `resource` and `.prog` uses for `define`.
+
+  ## What a claim is worth here
+
+  ⚠⚠ **AN ABSENT `resource` LINE PASSES VACUOUSLY**, exactly as at PPM and QEC.  `specSysCostOK` is
+  a conjunction over the keys a file WRITES.  `resourceKeysPresent` is the companion that makes
+  that visible and no listing should be called checked without it.
+
+  ⚠⚠⚠ **AND THERE IS A SECOND, SHARPER VACUITY HERE THAT DOES NOT EXIST AT THE LAYERS ABOVE.**  An
+  invariant over a listing that never exercises the resource it constrains is REFUSAL-SATISFIABLE:
+  `magicSupplyOK` is trivially true of a program that requests no magic, and `decodeBits` is 0 for
+  a program that declares no record bands — which is every listing currently shipped.  `SysProg`'s
+  own docstring records what that costs: *"the VM's syndrome figure was invariant to an 8× swing in
+  decode volume"* precisely because the quantity was reconstructed rather than stated.  So every
+  invariant in §4 is returned BESIDE its exercise count in `SysWitness`, and `Pins.lean` quotes the
+  two together.  A `true` whose witness is `0` is a claim about nothing.
+-/
+import FormalRV.QParamSys.FromSys
+import FormalRV.System.Compile
+
+namespace FormalRV.QParamSpecSys
+
+open FormalRV.System.SysProg FormalRV.QParamSys FormalRV.QParamSys.Parser
+open FormalRV.QEC.Parametric
+
+/-! ## §1. The counted resource of a parsed listing.
+
+Every field is a TREE-WALK over the operations the parser produced.  Nothing is declared, assumed
+or transcribed — the same rule `QParamSpecQEC.costOf` follows. -/
+
+/-- The resource of a `.sysprog`, counted. -/
+structure SysCost where
+  /-- Instructions, all kinds. -/
+  ops        : Nat
+  /-- Logical measurements — at the system layer, one lattice-surgery merge readout. -/
+  measures   : Nat
+  /-- Decoder invocations. -/
+  decodes    : Nat
+  /-- Magic-state draws from a factory. -/
+  magic      : Nat
+  /-- One- and two-qubit physical Clifford gates. -/
+  gate1q     : Nat
+  gate2q     : Nat
+  /-- Transits between zones. -/
+  transits   : Nat
+  /-- Fresh-ancilla requests and in-place allocations. -/
+  ancillas   : Nat
+  allocs     : Nat
+  /-- Routing groups. -/
+  routes     : Nat
+  /-- Pauli-frame updates. -/
+  frameUpds  : Nat
+  /-- ★ `opSyscalls` — DRAWS FROM A SUPPLY, which is deliberately NOT the instruction count.
+  `System/Compile.lean` records why `route` and `alloc_ancilla` count zero: their cost is a
+  latency, charged by `opHold`, and counting them here would make `sched_matches_compiled` false. -/
+  syscalls   : Nat
+  deriving DecidableEq, Repr
+
+def SysCost.zero : SysCost := ⟨0,0,0,0,0,0,0,0,0,0,0,0⟩
+
+def SysCost.add (x y : SysCost) : SysCost :=
+  ⟨x.ops + y.ops, x.measures + y.measures, x.decodes + y.decodes, x.magic + y.magic,
+   x.gate1q + y.gate1q, x.gate2q + y.gate2q, x.transits + y.transits, x.ancillas + y.ancillas,
+   x.allocs + y.allocs, x.routes + y.routes, x.frameUpds + y.frameUpds, x.syscalls + y.syscalls⟩
+
+/-- One instruction's contribution. -/
+def kindCost (k : SysOpKind) : SysCost :=
+  let base : SysCost := { SysCost.zero with ops := 1, syscalls := opSyscalls k }
+  match k with
+  | .measure _        => { base with measures := 1 }
+  | .decodeSyndrome _ => { base with decodes := 1 }
+  | .requestMagic _   => { base with magic := 1 }
+  | .gate1q _         => { base with gate1q := 1 }
+  | .gate2q _         => { base with gate2q := 1 }
+  | .transit _        => { base with transits := 1 }
+  | .requestAncilla   => { base with ancillas := 1 }
+  | .allocAncilla     => { base with allocs := 1 }
+  | .route            => { base with routes := 1 }
+  | .pauliFrameUpdate => { base with frameUpds := 1 }
+
+/-- **THE READ-OFF.**
+
+⚠ A `forRange` body is counted ONCE, not `hi - lo` times, and that is the honest choice for a
+SYMBOLIC bound: the trip count is an `IdxExpr` that need not be a literal.  It also means a
+resource figure over a looping listing is a figure PER TRIP.  No shipped listing loops (they are
+fully unrolled), so this arm is currently dead — `Pins.lean` says so rather than leaving it to be
+discovered. -/
+def costOf : SysProg → SysCost
+  | .skip => SysCost.zero
+  | .op o => kindCost o.kind
+  | .seq a b => SysCost.add (costOf a) (costOf b)
+  | .forRange _ _ _ _ b => costOf b
+
+/-! ## §2. ⚠⚠ CLASSICAL VOLUME — the quantity that must be STATED, not reconstructed.
+
+`SysOp.writes`/`reads` exist because a decoder's input size reconstructed from `rounds × patches ×
+checks_per_round` reports the MODEL's number whatever the program does.  These walks read the
+program's own declaration instead — and return, beside the total, HOW MANY instructions declared
+anything at all. -/
+
+/-- Total declared band width, at a parameter point. -/
+def bandBits (env : String → Nat) (bs : List RecordBand) : Nat :=
+  bs.foldl (fun acc b => acc + b.len.eval env) 0
+
+/-- Bits written, bits read, and ⚠ THE NUMBER OF INSTRUCTIONS THAT DECLARED A BAND AT ALL. -/
+structure Volume where
+  writeBits : Nat
+  readBits  : Nat
+  /-- ★ THE ANTI-VACUITY COMPANION.  Zero means every bit total above is a claim about nothing. -/
+  declaring : Nat
+  /-- Instructions naming a `consumes` list. -/
+  consuming : Nat
+  deriving DecidableEq, Repr
+
+def Volume.zero : Volume := ⟨0, 0, 0, 0⟩
+def Volume.add (x y : Volume) : Volume :=
+  ⟨x.writeBits + y.writeBits, x.readBits + y.readBits, x.declaring + y.declaring,
+   x.consuming + y.consuming⟩
+
+def volumeOf (env : String → Nat) : SysProg → Volume
+  | .skip => Volume.zero
+  | .op o =>
+    ⟨bandBits env o.writes, bandBits env o.reads,
+     (if o.writes.isEmpty && o.reads.isEmpty then 0 else 1),
+     (if o.consumes.isEmpty then 0 else 1)⟩
+  | .seq a b => Volume.add (volumeOf env a) (volumeOf env b)
+  | .forRange _ _ _ _ b => volumeOf env b
+
+/-! ## §3. Timing.
+
+⚠ REUSED, NOT RE-DERIVED.  `System/Compile.lean` already owns the timing model — `opHold` is the
+per-opcode hold and `lastEndAt` the makespan — and it is the model the emitted `# holds` header
+line reports.  A second timing walk here would be a rival rail for the resource judgment to
+disagree with. -/
+
+/-- The listing's makespan in cycles, at a parameter point.
+⚠ `lastEndAt` answers 0 on a `forRange`; loops are covered by `Compile.sched_forRange_ops_fit`, not
+here.  On the shipped corpus, which never loops, this is exact. -/
+def makespan (d : Nat) (env : String → Nat) (p : SysProg) : Nat :=
+  FormalRV.System.Compile.lastEndAt d env p
+
+/-- Every instruction's `[start, start + hold)` window, in listing order. -/
+def windows (d : Nat) (env : String → Nat) : SysProg → List (Nat × Nat × SysOp)
+  | .skip => []
+  | .op o =>
+    let s := o.startAt.value.eval env
+    [(s, s + FormalRV.System.Compile.opHold d o.kind, o)]
+  | .seq a b => windows d env a ++ windows d env b
+  | .forRange _ _ _ _ b => windows d env b
+
+/-! ## §4. ★★ THE SYSTEM INVARIANTS.
+
+Each is a decidable check over the parsed listing, and each is reported beside the count of
+instructions that could have violated it. -/
+
+/-- Time runs forward: starts are non-decreasing down the listing.
+★ NOT refusal-satisfiable in an interesting way — every instruction is a chance to violate it. -/
+def startsMonotone (d : Nat) (env : String → Nat) (p : SysProg) : Bool :=
+  let ss := (windows d env p).map (fun w => w.1)
+  (ss.zip (ss.drop 1)).all (fun q => q.1 ≤ q.2)
+
+/-- **NO TWO CONSECUTIVE INSTRUCTIONS OVERLAP.**  ⚠ This is a SERIAL-schedule property, not a
+soundness requirement: a genuinely parallel listing SHOULD violate it, and the parallel-PPM work
+exists to produce exactly that.  It is stated because every shipped listing IS serial, and a
+regression that started overlapping windows would otherwise be invisible. -/
+def serialFits (d : Nat) (env : String → Nat) (p : SysProg) : Bool :=
+  let ws := windows d env p
+  (ws.zip (ws.drop 1)).all (fun q => q.1.2.1 ≤ q.2.1)
+
+/-- Instructions sharing a named site must not hold it at the same time.
+
+⚠ O(n²) in the worst case — it compares each instruction against LATER ones sharing a site.  Use
+it on listings of a few thousand instructions; `Pins.lean` records which corpora it was run on. -/
+def siteExclusive (d : Nat) (env : String → Nat) (p : SysProg) : Bool :=
+  let ws := (windows d env p).map (fun w => (w.1, w.2.1, w.2.2.qubits.map (fun q => q.eval env)))
+  let rec go : List (Nat × Nat × List Nat) → Bool
+    | [] => true
+    | (s, e, qs) :: rest =>
+      rest.all (fun w => w.1 ≥ e || w.2.1 ≤ s || (w.2.2.all (fun q => !qs.contains q)))
+        && go rest
+  go ws
+
+/-- **MAGIC SUPPLY.**  `F` factories each yield one state every `distillPeriod` cycles, so a
+schedule of makespan `M` may draw at most `F · ⌊M / distillPeriod⌋`.
+
+⚠ `135` is `System/Compile.lean`'s own distillation period — the constant in `strideF`'s
+`(135 + F - 1) / F`.  Quoted from there rather than re-chosen, so the two cannot drift.
+⚠⚠ REFUSAL-SATISFIABLE: trivially true when `magic = 0`, which is every shipped listing.  Always
+quote `SysWitness.magicDraws` beside it. -/
+def distillPeriod : Nat := 135
+
+def magicSupplyOK (d F : Nat) (env : String → Nat) (p : SysProg) : Bool :=
+  (costOf p).magic ≤ F * (makespan d env p / distillPeriod)
+
+/-- **DECODER BACKLOG.**  A decode must finish within the reaction budget before anything may
+condition on it, so an ADAPTIVE instruction must start at least `react` cycles after the end of the
+decode that precedes it.
+
+⚠⚠ REFUSAL-SATISFIABLE, and severely: no shipped listing marks a single instruction `adaptive`, so
+this is true of all of them by having nothing to check.  `SysWitness.adaptiveOps` is the companion.
+This is the check that distinguishes GE2021's "reaction limited" from "distillation limited", and
+on the current corpus it distinguishes nothing. -/
+def reactionOK (d react : Nat) (env : String → Nat) (p : SysProg) : Bool :=
+  let ws := windows d env p
+  let decodeEnds := ws.filterMap (fun w =>
+    match w.2.2.kind with | .decodeSyndrome _ => some w.2.1 | _ => none)
+  ws.all (fun w =>
+    if w.2.2.adaptive then
+      (decodeEnds.filter (fun e => e ≤ w.1)).all (fun e => e + react ≤ w.1)
+    else true)
+
+/-- ⚠ THE EXERCISE COUNTS.  Every invariant above is returned with the number of instructions that
+could have falsified it; a `true` beside a `0` is a claim about nothing. -/
+structure SysWitness where
+  instructions : Nat
+  magicDraws   : Nat
+  adaptiveOps  : Nat
+  bandDecls    : Nat
+  loops        : Nat
+  deriving DecidableEq, Repr
+
+def countAdaptive : SysProg → Nat
+  | .skip => 0
+  | .op o => if o.adaptive then 1 else 0
+  | .seq a b => countAdaptive a + countAdaptive b
+  | .forRange _ _ _ _ b => countAdaptive b
+
+def countLoops : SysProg → Nat
+  | .skip => 0
+  | .op _ => 0
+  | .seq a b => countLoops a + countLoops b
+  | .forRange _ _ _ _ b => 1 + countLoops b
+
+def witnessOf (env : String → Nat) (p : SysProg) : SysWitness :=
+  ⟨(costOf p).ops, (costOf p).magic, countAdaptive p, (volumeOf env p).declaring, countLoops p⟩
+
+/-! ## §5. The `resource` line, read off the same text. -/
+
+private def noComment (s : String) : String := (s.splitOn "#").headD s
+
+/-- Parse `resource { ops: 190, measures: 95, … }`.  Tolerant of the block spanning lines. -/
+def parseResource (src : String) : List (String × Nat) :=
+  let ls : List String := (src.splitOn "\n").map (fun l => tr (noComment l))
+  let bodies : List String := ls.filterMap (fun l =>
+    if l.startsWith "resource" then
+      let r := tr (drp 8 l)
+      let r := if r.startsWith "{" then tr (drp 1 r) else r
+      let r := if r.endsWith "}" then tr (dpe 1 r) else r
+      some r
+    else none)
+  (bodies.flatMap (fun b => b.splitOn ",")).filterMap (fun kv =>
+    match kv.splitOn ":" with
+    | [k, v] => ((tr v).toNat?).map (fun n => (tr k, n))
+    | _      => none)
+
+/-- Look up a declared key. -/
+def declared (rs : List (String × Nat)) (k : String) : Option Nat :=
+  (rs.find? (fun p => p.1 == k)).map Prod.snd
+
+/-- The twelve countable keys, paired with what the program says. -/
+def countedKeys (c : SysCost) : List (String × Nat) :=
+  [("ops", c.ops), ("measures", c.measures), ("decodes", c.decodes), ("magic", c.magic),
+   ("gate1q", c.gate1q), ("gate2q", c.gate2q), ("transits", c.transits),
+   ("ancillas", c.ancillas), ("allocs", c.allocs), ("routes", c.routes),
+   ("frame_updates", c.frameUpds), ("syscalls", c.syscalls)]
+
+/-- **EVERY KEY THE LISTING WRITES MUST EQUAL WHAT THE PROGRAM COUNTS.**
+
+⚠ A key the listing does NOT write is not checked, so a listing writing nothing passes.  That is
+why `resourceKeysPresent` exists and why no listing may be called checked without it. -/
+def specSysCostOK (p : SysProg) (rs : List (String × Nat)) : Bool :=
+  (countedKeys (costOf p)).all (fun kv =>
+    match declared rs kv.1 with
+    | some dv => dv == kv.2
+    | none    => true)
+
+/-- Which countable keys the listing actually writes.  ★ The anti-vacuity companion. -/
+def resourceKeysPresent (rs : List (String × Nat)) : List String :=
+  (countedKeys SysCost.zero).filterMap (fun kv =>
+    if (declared rs kv.1).isSome then some kv.1 else none)
+
+/-- Render the counted resource line — ★ so a listing's declaration can be DERIVED from its own
+parse rather than from an emitter's private bookkeeping.  `QParamSpecQEC` records why that matters:
+its emitter computed the line from its own counters and was wrong on two keys. -/
+def renderResource (c : SysCost) : String :=
+  "resource { " ++ String.intercalate ", "
+    ((countedKeys c).map (fun kv => kv.1 ++ ": " ++ toString kv.2)) ++ " }"
+
+/-! ## §6. The whole obligation, over a parsed file. -/
+
+/-- The verdict for one listing: cost, volume, timing, invariants, and the witnesses that say
+whether any of it was exercised. -/
+structure SysVerdict where
+  cost      : SysCost
+  volume    : Volume
+  witness   : SysWitness
+  span      : Nat
+  monotone  : Bool
+  serial    : Bool
+  exclusive : Bool
+  magicOK   : Bool
+  reaction  : Bool
+  deriving DecidableEq, Repr
+
+/-- ⚠ `d`, `react` and `F` come from the listing's OWN header (`# schedule …`), not from a caller's
+choice — a verdict computed at a different distance than the one the listing was compiled at is the
+defect `system-layer` errata already found once (a d=27 schedule priced as d=51). -/
+def verdictOf (f : SysFile) (env : String → Nat) : SysVerdict :=
+  let d := f.header.d.getD 27
+  let react := f.header.react.getD 10
+  let F := f.header.factories.getD 1
+  { cost := costOf f.body, volume := volumeOf env f.body, witness := witnessOf env f.body,
+    span := makespan d env f.body,
+    monotone := startsMonotone d env f.body,
+    serial := serialFits d env f.body,
+    exclusive := siteExclusive d env f.body,
+    magicOK := magicSupplyOK d F env f.body,
+    reaction := reactionOK d react env f.body }
+
+/-- The parameter point the shipped corpus was emitted at.  ⚠ Every symbolic name resolves to 0
+here because the listings are fully instantiated — they contain no free variable.  `Pins.lean`
+checks that claim rather than assuming it. -/
+def litEnv : String → Nat := fun _ => 0
+
+/-- Does the program mention any variable?  ★ The control for `litEnv`: if a listing DID contain a
+free index, every number computed at `litEnv` would silently be wrong. -/
+def idxHasVar : IdxExpr → Bool
+  | .lit _ => false
+  | .var _ => true
+  | .add a b | .sub a b | .mul a b | .pow a b => idxHasVar a || idxHasVar b
+
+def hasFreeIndex : SysProg → Bool
+  | .skip => false
+  | .op o => idxHasVar o.startAt.value || o.qubits.any idxHasVar
+      || o.consumes.any idxHasVar
+      || o.writes.any (fun b => idxHasVar b.base || idxHasVar b.len)
+      || o.reads.any (fun b => idxHasVar b.base || idxHasVar b.len)
+      || (match o.kind with | .decodeSyndrome r => idxHasVar r | _ => false)
+  | .seq a b => hasFreeIndex a || hasFreeIndex b
+  | .forRange _ lo hi _ b => idxHasVar lo || idxHasVar hi || hasFreeIndex b
+
+end FormalRV.QParamSpecSys

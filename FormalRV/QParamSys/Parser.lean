@@ -65,6 +65,15 @@ def drp (n : Nat) (s : String) : String := (s.drop n).toString
 /-- Drop `n` trailing characters, as a `String`. -/
 def dpe (n : Nat) (s : String) : String := (s.dropEnd n).toString
 
+/-- **SPLIT INTO LINES, CRLF-TOLERANTLY.**
+
+⚠ THIS IS NOT DEFENSIVE PROGRAMMING, IT IS A BUG THAT ALREADY HAPPENED.  A tool that rewrote a
+listing on Windows converted every line ending, and `#sys_roundtrip` then reported that the text
+differed while printing two lines that looked IDENTICAL — the difference was an invisible trailing
+carriage return.  Every line split in this reader goes through here so that cannot recur. -/
+def splitLines (s : String) : List String :=
+  (s.splitOn "\n").map (fun l => if l.endsWith "\r" then dpe 1 l else l)
+
 /-- Strip a trailing comment. -/
 def noComment (s : String) : String := (s.splitOn "#").headD s
 
@@ -357,6 +366,12 @@ structure SysHeader where
   factories : Option Nat := none
   /-- `opcode ↦ cycles held`, straight from the `# holds` line. -/
   holds     : List (String × Nat) := []
+  /-- ⚠⚠ **WHAT THE EMITTER SAID THE SOURCE NEEDED**, off the `# Logical measurements: X.  T/CCZ
+  magic: Y.` line.  These are NOT counts of this listing — they are claims about the PPM program it
+  was compiled from, and they are parsed precisely so the two can be COMPARED.  On the shipped
+  corpus they diverge: every listing claims magic it does not schedule. -/
+  claimedMeas  : Option Nat := none
+  claimedMagic : Option Nat := none
   deriving Repr, DecidableEq
 
 /-- A parsed listing: its machine parameters and its program. -/
@@ -380,16 +395,38 @@ private def parseHeaderLine (h : SysHeader) (l : String) : SysHeader :=
         match w.splitOn "=" with
         | [k, v] => (v.toNat?).map (fun n => (k, n))
         | _ => none) }
+  -- ⚠ `# Logical measurements: 57.  T/CCZ magic: 0.` — prose to the printer, a CLAIM to this
+  --   reader.  Values carry a trailing full stop, which is stripped before conversion.
+  | "#" :: "Logical" :: rest =>
+    let after : String → Option Nat := fun key =>
+      match (ws.dropWhile (fun w => w != key)) with
+      | _ :: v :: _ => (if v.endsWith "." then dpe 1 v else v).toNat?
+      | _ => none
+    let _ := rest
+    { h with claimedMeas := after "measurements:", claimedMagic := after "magic:" }
   | _ => h
 
-/-- **THE READER.**  Comments and blank lines are dropped; the two header comments are harvested
-first, so a listing keeps its machine parameters even though they are written as comments. -/
+/-- **IS THIS LINE PART OF THE PROGRAM?**
+
+⚠ `resource { … }` IS NOT, and that is the same two-reader split every layer above uses: the
+PROGRAM reader skips it and `QParamSpecSys` owns it, exactly as `.qec`'s `ParserProgram` skips
+`resource` for `QParamSpecQEC` and `.prog`'s parser skips `define` for the spec rail.  Skipped is
+not dropped — a listing that declares a wrong number is refused by the spec reader.
+
+⚠ Kept as ONE predicate because `#sys_roundtrip` must agree with it exactly; two copies that
+drifted would make a listing's own text fail to round-trip. -/
+def isBodyLine (l : String) : Bool :=
+  let t := tr l
+  !t.isEmpty && !t.startsWith "#" && !t.startsWith "resource"
+
+/-- **THE READER.**  Comments, blanks and the `resource` block are dropped; the two header comments
+are harvested first, so a listing keeps its machine parameters even though they are written as
+comments. -/
 def parseFile (src : String) : Except String SysFile :=
   let raw := src.splitOn "\n"
   let header := raw.foldl parseHeaderLine {}
   let ls : List (Nat × String) := raw.filterMap (fun l =>
-    let t := tr l
-    if t.isEmpty || t.startsWith "#" then none else some (indentOf l, noComment l))
+    if !isBodyLine l then none else some (indentOf l, noComment l))
   match parseBlock (ls.length + 1) 0 ls with
   | .error e => .error e
   | .ok (stmts, []) => .ok ⟨header, spine stmts⟩

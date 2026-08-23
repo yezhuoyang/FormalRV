@@ -9,6 +9,13 @@
 #   is `opHold` at every opcode, for every d), not a transcription — the VM parses them.
 # schedule d=27 react=10 factories=1
 # holds gate1q=1 gate2q=27 measure=27 transit=27 request_ancilla=1 request_magic=29 decode_syndrome=27 pauli_frame_update=1
+# RESOURCE — DERIVED BY PARSING THIS FILE (QParamSpecSys), never from emitter bookkeeping.
+#   Every key is checked against the parse by `#sys_resource`; a wrong number is a build error.
+#   magic/gate1q/gate2q/transits/ancillas/allocs/routes/frame_updates are all 0 because this
+#   listing uses only `measure` and `decode_syndrome` -- those eight keys are DECLARED BUT
+#   VACUOUS here, and say nothing about a schedule that would use them.
+resource { ops: 656, measures: 328, decodes: 328, magic: 0, gate1q: 0, gate2q: 0, transits: 0, ancillas: 0, allocs: 0, routes: 0, frame_updates: 0, syscalls: 328 }
+
 @0cy  measure  basis=0  [q[20]]
 @27cy  decode_syndrome  rounds=27  [q[20]]
 @54cy  measure  basis=0  [q[9], q[29]]
