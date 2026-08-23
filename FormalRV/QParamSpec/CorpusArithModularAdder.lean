@@ -86,9 +86,11 @@ theorem prepareConstRead_eq_ascGate (cst : Nat) : ∀ n : Nat,
       show Gate.seq (prepareConstRead m cst) _ = Gate.seq (ascGate _ m) _
       rw [ih]
       unfold maPrepConstCellG read_idx
+      -- ⚠ `by_cases` alone closes BOTH branches: it reduces the `if` on each side to the same
+      --   gate, so the goal is already `rfl`-true and an `if_pos`/`if_neg` rewrite finds nothing.
       by_cases hb : Nat.testBit cst m
-      · rw [if_pos hb, if_pos hb]
-      · rw [if_neg hb, if_neg hb]
+      · rfl
+      · rfl
 
 /-- ★★★★★ …and the masked CX-cascade likewise. -/
 theorem prepareMaskedConstRead_eq_ascGate (N flag : Nat) : ∀ n : Nat,
@@ -101,8 +103,8 @@ theorem prepareMaskedConstRead_eq_ascGate (N flag : Nat) : ∀ n : Nat,
       rw [ih]
       unfold maPrepMaskedCellG read_idx
       by_cases hb : Nat.testBit N m
-      · rw [if_pos hb, if_pos hb]
-      · rw [if_neg hb, if_neg hb]
+      · rfl
+      · rfl
 
 /-! ### the cells, lowered -/
 
