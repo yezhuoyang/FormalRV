@@ -918,4 +918,136 @@ theorem umaChainRev_lower (dim N B : Nat) :
       = some (gateCom dim (cuccaro_uma_chain_reverse N B)) :=
   umaChainRev_unroll_lower dim N B 2
 
+
+/-! ### §N.2 THE WRITER SIDE — the corpus's `assumes` assignment IS Cuccaro's input encoding
+
+⚠ This is the half `adder_lower` does NOT give.  `adder`'s `assumes` is a left-associated TENSOR of
+three writers — `|0⟩_q[base]`, `|v⟩_q[base+1, base+2n : 2)`, `|u⟩_q[base+2, base+2n+1 : 2)` — and
+`basisOf (.tensor l r) f = basisOf r (basisOf l f)`, so reading a wire back means knowing which
+band owns it.  §9e's `writeBits_stride_at` / `_off` are exactly that, and no further machinery is
+needed.
+
+★ THE ENCODINGS ALREADY AGREE, which is the whole reason this is short: `cuccaro_input_F` puts the
+carry at offset `0`, `b` on the ODD offsets and `a` on the EVEN ones.  So Cuccaro's `b` is the
+corpus's `v` and Cuccaro's `a` is the corpus's `u`, wire for wire.
+
+⚠ `u < 2^n` and `v < 2^n` — the block's own binder bounds — are load-bearing OFF the band: past
+`base + 2*n` the corpus writes nothing (`false`) while `cuccaro_input_F` still reads
+`v.testBit ((i-1)/2)`, and only the bound makes those agree.
+⚠ `omega` does the parity/range arithmetic because the stride is the LITERAL `2`; at a symbolic
+stride it could not (see §9e). -/
+
+/-! ## the three bands of `adder`, as wire lists -/
+
+theorem wires_carry (de : DefEnv) (F : Nat) (c : Ctx) (B : Nat)
+    (hb : SExpr.evalF de F c (SExpr.var "base") = (B : ℂ)) :
+    Band.wires de F c (Band.one Space.q (SExpr.var "base")) = [B] := by
+  have hsp : ((Space.q == Space.c) = false) := by decide
+  simp only [Band.wires, valN_toN hb, hsp, Bool.false_eq_true, if_false]
+  simp
+
+theorem wires_odd (de : DefEnv) (F : Nat) (c : Ctx) (B N : Nat)
+    (hb : SExpr.evalF de F c (SExpr.var "base") = (B : ℂ))
+    (hn : SExpr.evalF de F c (SExpr.var "n") = (N : ℂ)) :
+    Band.wires de F c
+        (Band.strided Space.q (SExpr.add (SExpr.var "base") (SExpr.lit 1))
+          (SExpr.add (SExpr.var "base") (SExpr.mul (SExpr.lit 2) (SExpr.var "n")))
+          (SExpr.lit 2))
+      = strideWires (B+1) 2 N := by
+  rw [wires_strided_q de F c _ _ _ (B+1) (B+2*N) 2
+        (valN_add _ _ _ _ _ B 1 hb (valN_lit _ _ _ _))
+        (valN_add _ _ _ _ _ B (2*N) hb (valN_mul _ _ _ _ _ 2 N (valN_lit _ _ _ _) hn))
+        (valN_lit _ _ _ _) (by omega)]
+  congr 1
+  omega
+
+theorem wires_even (de : DefEnv) (F : Nat) (c : Ctx) (B N : Nat)
+    (hb : SExpr.evalF de F c (SExpr.var "base") = (B : ℂ))
+    (hn : SExpr.evalF de F c (SExpr.var "n") = (N : ℂ)) :
+    Band.wires de F c
+        (Band.strided Space.q (SExpr.add (SExpr.var "base") (SExpr.lit 2))
+          (SExpr.add (SExpr.add (SExpr.var "base") (SExpr.mul (SExpr.lit 2) (SExpr.var "n")))
+            (SExpr.lit 1))
+          (SExpr.lit 2))
+      = strideWires (B+2) 2 N := by
+  rw [wires_strided_q de F c _ _ _ (B+2) (B+2*N+1) 2
+        (valN_add _ _ _ _ _ B 2 hb (valN_lit _ _ _ _))
+        (valN_add _ _ _ _ _ (B+2*N) 1
+          (valN_add _ _ _ _ _ B (2*N) hb (valN_mul _ _ _ _ _ 2 N (valN_lit _ _ _ _) hn))
+          (valN_lit _ _ _ _))
+        (valN_lit _ _ _ _) (by omega)]
+  congr 1
+  omega
+
+/-! ## ★★★★★★ the corpus's `assumes` assignment IS Cuccaro's input encoding -/
+
+theorem adder_basisOf (de : DefEnv) (F : Nat) (c : Ctx) (B N u v : Nat)
+    (hb : SExpr.evalF de F c (SExpr.var "base") = (B : ℂ))
+    (hn : SExpr.evalF de F c (SExpr.var "n") = (N : ℂ))
+    (hu : SExpr.evalF de F c (SExpr.var "u") = (u : ℂ))
+    (hv : SExpr.evalF de F c (SExpr.var "v") = (v : ℂ))
+    (hul : u < 2^N) (hvl : v < 2^N) :
+    basisOf de F c
+        (Writer.tensor
+          (Writer.tensor (Writer.ketConst false (Band.one Space.q (SExpr.var "base")))
+            (Writer.ketE (SExpr.var "v")
+              (Band.strided Space.q (SExpr.add (SExpr.var "base") (SExpr.lit 1))
+                (SExpr.add (SExpr.var "base") (SExpr.mul (SExpr.lit 2) (SExpr.var "n")))
+                (SExpr.lit 2))))
+          (Writer.ketE (SExpr.var "u")
+            (Band.strided Space.q (SExpr.add (SExpr.var "base") (SExpr.lit 2))
+              (SExpr.add (SExpr.add (SExpr.var "base") (SExpr.mul (SExpr.lit 2) (SExpr.var "n")))
+                (SExpr.lit 1))
+              (SExpr.lit 2))))
+        (fun _ => false)
+      = cuccaro_input_F B false u v := by
+  funext w
+  show writeBits (Band.wires de F c _) (toN (SExpr.evalF de F c (SExpr.var "u")))
+        (writeBits (Band.wires de F c _) (toN (SExpr.evalF de F c (SExpr.var "v")))
+          ((Band.wires de F c _).foldl (fun g q => setAt g q false) (fun _ => false))) w = _
+  rw [wires_carry de F c B hb, wires_odd de F c B N hb hn, wires_even de F c B N hb hn,
+      valN_toN hu, valN_toN hv]
+  -- the carry wire's write is the only non-band one
+  show writeBits (strideWires (B+2) 2 N) u
+        (writeBits (strideWires (B+1) 2 N) v (setAt (fun _ => false) B false)) w = _
+  have hzero : setAt (fun _ => false) B false = (fun _ => false) := by
+    funext x; simp [setAt]
+  rw [hzero]
+  unfold cuccaro_input_F
+  by_cases hlt : w < B
+  · rw [if_pos hlt]
+    rw [writeBits_stride_off (B+2) 2 u N _ w (fun i _ => by omega),
+        writeBits_stride_off (B+1) 2 v N _ w (fun i _ => by omega)]
+  · rw [if_neg hlt]
+    simp only []
+    by_cases hi0 : w - B = 0
+    · rw [if_pos hi0]
+      rw [writeBits_stride_off (B+2) 2 u N _ w (fun i _ => by omega),
+          writeBits_stride_off (B+1) 2 v N _ w (fun i _ => by omega)]
+    · rw [if_neg hi0]
+      by_cases hpar : (w - B) % 2 = 1
+      · -- ODD offset: the `v` band, if in range
+        rw [if_pos hpar]
+        rw [writeBits_stride_off (B+2) 2 u N _ w (fun i _ => by omega)]
+        by_cases hrange : (w - B - 1)/2 < N
+        · have hw : w = (B+1) + 2 * ((w - B - 1)/2) := by omega
+          rw [hw, writeBits_stride_at (B+1) 2 v (by omega) N _ ((w - B - 1)/2) hrange]
+          congr 1
+          omega
+        · rw [writeBits_stride_off (B+1) 2 v N _ w (fun i hi => by omega),
+              Nat.testBit_lt_two_pow (lt_of_lt_of_le hvl (Nat.pow_le_pow_right (by omega)
+                (by omega)))]
+      · -- EVEN offset: the `u` band, if in range
+        rw [if_neg hpar]
+        by_cases hrange : (w - B - 2)/2 < N
+        · have hw : w = (B+2) + 2 * ((w - B - 2)/2) := by omega
+          rw [hw, writeBits_stride_at (B+2) 2 u (by omega) N _ ((w - B - 2)/2) hrange]
+          congr 1
+          omega
+        · rw [writeBits_stride_off (B+2) 2 u N _ w (fun i hi => by omega),
+              writeBits_stride_off (B+1) 2 v N _ w (fun i hi => by omega),
+              Nat.testBit_lt_two_pow (lt_of_lt_of_le hul (Nat.pow_le_pow_right (by omega)
+                (by omega)))]
+
+
 end FormalRV.QParamSpec.CorpusShor
