@@ -46,7 +46,7 @@ def elabSysResource : CommandElab := fun stx => do
           throwError s!"#sys_resource: {p} contains a FREE INDEX — `litEnv` would misprice it"
         -- (1) The declared keys must match the count.
         if !specSysCostOK f.body rs then
-          let bad := (countedKeys v.cost).filterMap (fun kv =>
+          let bad := (countedKeys f.body).filterMap (fun kv =>
             match declared rs kv.1 with
             | some dv => if dv == kv.2 then none else some s!"{kv.1}: declared {dv}, counted {kv.2}"
             | none => none)
@@ -66,7 +66,7 @@ def elabSysResource : CommandElab := fun stx => do
           let keys := resourceKeysPresent rs
           let declaredNote :=
             if keys.isEmpty then "⚠ DECLARES NOTHING (vacuous)"
-            else s!"{keys.length}/12 keys checked"
+            else s!"{keys.length}/{keyNames.length} keys checked"
           -- ⚠⚠ THE CROSS-LAYER DIVERGENCE, SURFACED RATHER THAN ABSORBED.  The header records what
           --   the PPM program the listing was compiled from needed.  When the listing schedules
           --   fewer magic states than that, `magic: 0` is a true statement about an INCOMPLETE
@@ -78,7 +78,7 @@ def elabSysResource : CommandElab := fun stx => do
               else s!"⚠⚠ MAGIC UNSCHEDULED: header claims {c}, listing schedules \
                      {v.cost.magic} — magicSupplyOK is VACUOUS here"
             | none => "⚠ header states no magic claim"
-          logInfo s!"✓ {p}\n    {renderResource v.cost}\n    span={v.span}cy  {declaredNote}\n    \
+          logInfo s!"✓ {p}\n    {renderResource f.body}\n    span={v.span}cy  {declaredNote}\n    \
             witnesses: magic={v.witness.magicDraws} adaptive={v.witness.adaptiveOps} \
             bands={v.witness.bandDecls} loops={v.witness.loops}  \
             (⚠ a 0 here means the matching invariant checked nothing)\n    {magicNote}"

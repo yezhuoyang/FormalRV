@@ -313,6 +313,45 @@ theorem nodes_independent_of_bounds (v : String) (lo hi lo' hi' : IdxExpr) (peri
     (SysProg.forRange v lo hi period b).nodes
       = (SysProg.forRange v lo' hi' period b).nodes := rfl
 
+/-! ### ⚠⚠ THE SAME LISTING, PRINTED WITHOUT RECURSION DEPTH.
+
+`prettyAt` descends once per `seq` node, and a listing is one `seq` node per instruction.  At 9,350
+instructions it exhausts the stack — `libc++abi: deep recursion was detected at 'interpreter'`, with
+a 9,000-frame trace and no hint which of the walks over a listing was at fault.  That is not an
+edge case: `60_GE2021.sysprog` is the largest artifact in the corpus and the one whose numbers
+matter most, so the printer failed exactly where it was needed.
+
+⚠ **`prettyAt` IS NOT REWRITTEN, AND THAT IS DELIBERATE.**
+`SurfacePPMListing.surfaceListing_demoParallel` pins the printer's exact output `by rfl`, and a
+well-founded definition does not reduce definitionally, so rewriting it in place would break that
+proof.  `prettySafe` is an ADDITION, and the two are held equal by
+`QParamSys/RoundTrip.lean` on every program small enough for `prettyAt` to run at all.
+
+★ ONE stack-safe printer, HERE, so the emitter and the reader share it.  An earlier version of this
+work kept a private copy inside `QParamSys.Parser`, which is precisely the two-rails shape that
+drifts. -/
+
+/-- The listing's lines, produced with an explicit worklist.
+⚠ The measure is the stack's total `nodes`: splitting a `seq` into its two children strictly drops
+it (`nodes (seq a b) = 1 + nodes a + nodes b`) even though the stack gets one entry longer. -/
+def SysProg.prettyLines (p : SysProg) : List String := go [(0, p)] []
+where
+  go (stack : List (Nat × SysProg)) (acc : List String) : List String :=
+    match stack with
+    | [] => acc.reverse
+    | (ind, .skip) :: rest => go rest ((indent ind ++ "skip") :: acc)
+    | (ind, .op o) :: rest => go rest ((indent ind ++ o.pretty) :: acc)
+    | (ind, .seq a b) :: rest => go ((ind, a) :: (ind, b) :: rest) acc
+    | (ind, .forRange v lo hi period body) :: rest =>
+        go ((ind + 2, body) :: rest)
+           ((indent ind ++ "for " ++ v ++ " in " ++ lo.pretty ++ " ..< " ++ hi.pretty
+              ++ " every " ++ period.pretty ++ ":") :: acc)
+  termination_by (stack.map (fun q => SysProg.nodes q.2)).sum
+  decreasing_by all_goals (simp [SysProg.nodes]; try omega)
+
+/-- **THE LISTING, AT ANY SIZE.**  ★ Pinned equal to `SysProg.pretty` wherever the latter runs. -/
+def SysProg.prettySafe (p : SysProg) : String := String.intercalate "\n" p.prettyLines
+
 /-! ## §4. ★★ CODE-AGNOSTIC RESOURCE WALKS. -/
 
 def opSyscalls : SysOpKind → Nat

@@ -483,40 +483,19 @@ where
   termination_by (stack.map SysProg.nodes).sum
   decreasing_by all_goals (simp [SysProg.nodes]; try omega)
 
-/-! ## §5b. ⚠⚠ A STACK-SAFE PRINTER — and why it is HERE rather than in `System/SysProg.lean`.
+/-! ## §5b. THE STACK-SAFE PRINTER — NOW SHARED, NOT A SECOND COPY.
 
-`SysProg.prettyAt` recurses once per node, so it overflows the elaborator's stack on
-`60_GE2021.sysprog` (9,728 instructions).  The obvious fix — rewriting it with a worklist — cannot
-be done there: `SurfacePPMListing.surfaceListing_demoParallel` pins the printer's exact output `by
-rfl`, and a well-founded definition does not reduce definitionally, so that proof would break.
+`SysProg.prettyAt` descends once per `seq` node and dies on `60_GE2021` (9,728 instructions).  This
+module briefly carried its own worklist printer, which made TWO printers for one listing format —
+exactly the shape that drifts.  The stack-safe one now lives beside the original in
+`System/SysProg.lean`, and this is an alias so there is one definition and one place to fix.
 
-⚠ SO THIS IS A SECOND PRINTER, AND A SECOND PRINTER IS EXACTLY THE "TWO RAILS" SHAPE THIS REPO
-KEEPS FINDING DEFECTS IN.  It is admissible only because the two are held equal wherever the
-original can run at all: `RoundTrip.lean` pins `prettySafe p = p.pretty` on every synthetic program
-(all ten opcodes, the clause grammar, nested loops) and on the four corpus listings small enough to
-print.  The two largest are round-tripped against `prettySafe` alone, and that is the exact and only
-gap — stated here rather than discovered later. -/
-
-/-- The listing's lines, produced with an explicit worklist.
-⚠ Measure is the stack's total node count; `nodes (seq a b) = 1 + nodes a + nodes b`, so splitting a
-`seq` strictly drops it even though the stack gets longer. -/
-def prettyLines (p : SysProg) : List String := go [(0, p)] []
-where
-  go (stack : List (Nat × SysProg)) (acc : List String) : List String :=
-    match stack with
-    | [] => acc.reverse
-    | (ind, .skip) :: rest => go rest ((indent ind ++ "skip") :: acc)
-    | (ind, .op o) :: rest => go rest ((indent ind ++ o.pretty) :: acc)
-    | (ind, .seq a b) :: rest => go ((ind, a) :: (ind, b) :: rest) acc
-    | (ind, .forRange v lo hi per body) :: rest =>
-        go ((ind + 2, body) :: rest)
-           ((indent ind ++ "for " ++ v ++ " in " ++ lo.pretty ++ " ..< " ++ hi.pretty
-              ++ " every " ++ per.pretty ++ ":") :: acc)
-  termination_by (stack.map (fun q => SysProg.nodes q.2)).sum
-  decreasing_by all_goals (simp [SysProg.nodes]; try omega)
+⚠ `prettyAt` itself is NOT rewritten: `SurfacePPMListing.surfaceListing_demoParallel` pins its
+output `by rfl`, and a well-founded definition does not reduce.  `RoundTrip.lean` holds the two
+equal on every program small enough for `prettyAt` to run. -/
 
 /-- The listing, stack-safely.  ★ Pinned equal to `SysProg.pretty` in `RoundTrip.lean`. -/
-def prettySafe (p : SysProg) : String := String.intercalate "\n" (prettyLines p)
+def prettySafe (p : SysProg) : String := p.prettySafe
 
 /-! ## §6. ⚠ THE ASSOCIATIVITY NORMAL FORM — what the text CANNOT carry.
 

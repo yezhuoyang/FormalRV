@@ -31,6 +31,7 @@ import FormalRV.Descent.CoherentPPM
 import FormalRV.Resource.PPMCount
 import FormalRV.System.SurfacePPMListing
 import FormalRV.Audit.GidneyEkera2021.FullSyscallListing
+import FormalRV.System.RecordBands
 
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Descent.CoherentPPM
@@ -81,8 +82,17 @@ def emit (nm : String) (env : VarEnv) (dataW : Nat) : IO Unit := do
       --   genuinely draw none — keep byte-identical listings, and only the four that were
       --   mispriced change.  That is the control for this edit.
       let mh   := if magic == 0 then 0 else DIST + 2
-      let body := provenanceFull DIST REACT FACTORIES
-                    ++ SysProg.pretty (emitFull mh B.rounds FACTORIES B) ++ NL
+      -- ★★ THE SYNDROME BANDS.  `SysOp.writes`/`reads` were added because a decode volume
+      --   RECONSTRUCTED from machine parameters reports the model's number whatever the program
+      --   does -- the VM's syndrome figure was once invariant to an 8x swing in it.  The fields
+      --   were then never populated by anything, so every listing declared no band and the
+      --   quantity went back to being recomputed.  `annotate` writes it into the artifact: each
+      --   merge declares the band it produces, each decode the band it ingests.
+      -- ★ The width agrees with what the `.qec` layer already commits to for the same event --
+      --   `10_DJ.qec` writes `-> c[0,39312)` where this writes `s[0:39312]`.
+      let sys  := FormalRV.System.RecordBands.annotate DIST (emitFull mh B.rounds FACTORIES B)
+      -- ⚠ `prettySafe`: `SysProg.pretty` descends once per instruction and dies at 9,350.
+      let body := provenanceFull DIST REACT FACTORIES ++ SysProg.prettySafe sys ++ NL
       let prov :=
         s!"# {nm} — THE CORPUS EXAMPLE AT THE SYSTEM LEVEL.  GENERATED; regenerate with\n" ++
         s!"#   scripts/EmitSysExercises.lean.  Parameter point: {env}.\n" ++

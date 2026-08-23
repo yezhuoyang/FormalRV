@@ -26,6 +26,7 @@
 -/
 import FormalRV.QParamSpecSys.Check
 import FormalRV.QParamSys.ExampleCorpus
+import FormalRV.System.RecordBands
 
 namespace FormalRV.QParamSpecSys.Pins
 
@@ -127,13 +128,20 @@ sound only because the listings are fully instantiated — which is CHECKED, not
 /-! ## §5. ⚠⚠⚠ WHAT THOSE GREENS ARE WORTH — the vacuity table.
 
 Every witness below is the number of instructions that COULD have falsified the matching invariant.
-★ `magicDraws` IS NO LONGER ZERO on the four listings that need magic — that column became real
-when the injections started being scheduled.  The other three are still zero. -/
+★ TWO OF THE FOUR COLUMNS ARE NOW REAL.  `magicDraws` became non-zero when the injections started
+being scheduled; `bandDecls` became non-zero when the listings started declaring their syndrome
+bands.  `adaptiveOps` and `loops` are still zero, and the invariants keyed on them still check
+nothing — which is why the table is here rather than a bare tick. -/
 
-#guard witnessOf litEnv djSys.body      == ⟨190, 0, 0, 0, 0⟩
-#guard witnessOf litEnv groverSys.body  == ⟨176, 0, 0, 0, 0⟩
-#guard witnessOf litEnv measAddSys.body == ⟨777, 21, 0, 0, 0⟩
-#guard witnessOf litEnv lookupSys.body  == ⟨677, 21, 0, 0, 0⟩
+#guard witnessOf litEnv djSys.body      == ⟨190, 0, 0, 190, 0⟩
+#guard witnessOf litEnv groverSys.body  == ⟨176, 0, 0, 176, 0⟩
+#guard witnessOf litEnv measAddSys.body == ⟨777, 21, 0, 756, 0⟩
+#guard witnessOf litEnv lookupSys.body  == ⟨677, 21, 0, 656, 0⟩
+
+/-! ⚠ THE 21 MAGIC DRAWS DECLARE NO BAND, and that is correct: a factory request moves no
+classical record.  `777 = 756 + 21` is the arithmetic that says so. -/
+#guard (costOf measAddSys.body).ops
+         == (volumeOf litEnv measAddSys.body).declaring + (costOf measAddSys.body).magic
 
 /-! ★ SO `magicSupplyOK` NOW CHECKS SOMETHING on MeasAdder: 21 draws against a supply of
 `⌊31374 / 135⌋ = 232` from one factory.  It is satisfied with room, and — unlike before — it is
@@ -148,11 +156,45 @@ here.  ⚠ Note `FullSyscall.magicOps` does NOT mark its requests adaptive, whil
 #guard countAdaptive lookupSys.body == 0
 #guard countAdaptive measAddSys.body == 0
 
-/-! ⚠⚠ DECODE VOLUME IS STILL ZERO-INFORMATION — not one instruction declares a record band, so the
-decoder's input size remains a reconstruction from machine parameters, which is precisely the defect
-`SysOp.writes`/`reads` were added to remove. -/
-#guard volumeOf litEnv djSys.body == ⟨0, 0, 0, 0⟩
-#guard volumeOf litEnv lookupSys.body == ⟨0, 0, 0, 0⟩
+/-! ## ★★ DECODE VOLUME IS NO LONGER ZERO-INFORMATION.
+
+`SysOp.writes`/`reads` were added because a decoder input size RECONSTRUCTED from `rounds × patches
+× checks` reports the model's number whatever the program does — measurably: the VM's syndrome
+figure was invariant to an 8× swing in it.  The fields were then populated by NOTHING, so every
+listing declared no band and the quantity went straight back to being recomputed.
+`System/RecordBands.lean` now writes it into the artifact, and `decode_bits` is a CHECKED key. -/
+
+#guard (volumeOf litEnv djSys.body).declaring == 190
+#guard (volumeOf litEnv lookupSys.body).declaring == 656
+#guard (volumeOf litEnv djSys.body).readBits == 2417688
+#guard (volumeOf litEnv lookupSys.body).readBits == 10221120
+
+/-! ★ EVERY MERGE DECLARES A BAND AND EVERY DECODE CONSUMES ONE — so `declaring` is exactly the
+instruction count, and no decode is left ingesting syndrome nothing produced. -/
+#guard (volumeOf litEnv djSys.body).declaring == (costOf djSys.body).ops
+#guard (volumeOf litEnv measAddSys.body).declaring
+         == (costOf measAddSys.body).measures + (costOf measAddSys.body).decodes
+
+/-! ★★ AND WHAT IS WRITTEN IS WHAT IS READ.  A merge's band and its decode's band are the same
+range, so the totals agree — a listing whose decodes ingested more or less than its merges produced
+would break this without breaking any count above. -/
+#guard (volumeOf litEnv djSys.body).readBits == (volumeOf litEnv djSys.body).writeBits
+#guard (volumeOf litEnv measAddSys.body).readBits == (volumeOf litEnv measAddSys.body).writeBits
+
+/-! ★ THE WIDTH AGREES WITH THE `.qec` LAYER on the same event: `10_DJ.qec` writes
+`extract T0[0][0] rounds=27 -> c[0,39312)` where the listing writes `s[0:39312]`, and
+`39312 = 27 · 728 · 2`. -/
+#guard FormalRV.System.RecordBands.bandWidth 27 2 == 39312
+#guard FormalRV.System.RecordBands.patchChecks 27 == 728
+
+/-! ⚠ THE COMPANION IS STILL MANDATORY.  `decode_bits: 0` is also what a listing declaring nothing
+looks like; only `bands_declared` separates the two.  Pinned by CONSTRUCTING the vacuous case. -/
+#guard (volumeOf litEnv (Parser.spine
+          [.op { kind := .decodeSyndrome (.lit 27), qubits := [.lit 0],
+                 startAt := ⟨.lit 0, .cycles⟩ }])).readBits == 0
+#guard (volumeOf litEnv (Parser.spine
+          [.op { kind := .decodeSyndrome (.lit 27), qubits := [.lit 0],
+                 startAt := ⟨.lit 0, .cycles⟩ }])).declaring == 0
 
 /-! ⚠⚠ AND THE LOOPS ARE STILL GONE.  `forRange` — and the affine-schedule obligation it carries —
 is exercised by NOTHING in this corpus.  `60_GE2021.sysprog` is 9,728 fully-unrolled instructions,
@@ -191,6 +233,13 @@ first. -/
 #guard specSysCostOK measAddSys.body [("magic", 20)] == false
 #guard specSysCostOK measAddSys.body [("magic", 21)] == true
 #guard specSysCostOK djSys.body [("ops", 190), ("measures", 1)] == false
+/-! ⚠ AND THE NEW VOLUME KEYS REFUSE TOO — a column added without a control is a column that has
+never been seen to check anything. -/
+#guard specSysCostOK djSys.body [("decode_bits", 2417688)] == true
+#guard specSysCostOK djSys.body [("decode_bits", 2417687)] == false
+#guard specSysCostOK djSys.body [("bands_declared", 190)] == true
+#guard specSysCostOK djSys.body [("bands_declared", 0)] == false
+#guard specSysCostOK djSys.body [("record_bits", 0)] == false
 
 /-! ⚠ AND THE INVARIANTS REFUSE.  A schedule whose time runs backwards, and one that overlaps a
 site, are REJECTED — without these, `startsMonotone` returning `true` unconditionally would pass

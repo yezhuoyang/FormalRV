@@ -275,34 +275,54 @@ def parseResource (src : String) : List (String × Nat) :=
 def declared (rs : List (String × Nat)) (k : String) : Option Nat :=
   (rs.find? (fun p => p.1 == k)).map Prod.snd
 
-/-- The twelve countable keys, paired with what the program says. -/
-def countedKeys (c : SysCost) : List (String × Nat) :=
+/-- Every countable key, paired with what the program says.
+
+★★ THE LAST THREE ARE THE CLASSICAL VOLUME, AND THEY ARE THE POINT OF THIS LAYER.  `decode_bits`
+is the total width of the bands the DECODES declare they ingest — read off the listing, not
+recomputed from `rounds × patches × checks`.  `System/SysProg.lean` records what the recomputed
+version was worth: *"the VM's syndrome figure was invariant to an 8× swing in decode volume"*.
+Once the listing states it, a wrong program yields a wrong number and the two can DISAGREE.
+
+⚠ `bands_declared` travels with them and must be quoted alongside: `decode_bits: 0` is what a
+listing declaring nothing looks like, and it is indistinguishable from a listing that genuinely
+decodes nothing unless the band count is beside it.
+
+⚠ Evaluated at `litEnv`.  Sound because the listings carry no free index — `hasFreeIndex` is the
+control for exactly that, and `Pins.lean` runs it. -/
+def countedKeys (p : SysProg) : List (String × Nat) :=
+  let c := costOf p
+  let v := volumeOf (fun _ => 0) p
   [("ops", c.ops), ("measures", c.measures), ("decodes", c.decodes), ("magic", c.magic),
    ("gate1q", c.gate1q), ("gate2q", c.gate2q), ("transits", c.transits),
    ("ancillas", c.ancillas), ("allocs", c.allocs), ("routes", c.routes),
-   ("frame_updates", c.frameUpds), ("syscalls", c.syscalls)]
+   ("frame_updates", c.frameUpds), ("syscalls", c.syscalls),
+   ("decode_bits", v.readBits), ("record_bits", v.writeBits), ("bands_declared", v.declaring)]
+
+/-- The key NAMES, independent of any program. -/
+def keyNames : List String :=
+  ["ops", "measures", "decodes", "magic", "gate1q", "gate2q", "transits", "ancillas", "allocs",
+   "routes", "frame_updates", "syscalls", "decode_bits", "record_bits", "bands_declared"]
 
 /-- **EVERY KEY THE LISTING WRITES MUST EQUAL WHAT THE PROGRAM COUNTS.**
 
 ⚠ A key the listing does NOT write is not checked, so a listing writing nothing passes.  That is
 why `resourceKeysPresent` exists and why no listing may be called checked without it. -/
 def specSysCostOK (p : SysProg) (rs : List (String × Nat)) : Bool :=
-  (countedKeys (costOf p)).all (fun kv =>
+  (countedKeys p).all (fun kv =>
     match declared rs kv.1 with
     | some dv => dv == kv.2
     | none    => true)
 
 /-- Which countable keys the listing actually writes.  ★ The anti-vacuity companion. -/
 def resourceKeysPresent (rs : List (String × Nat)) : List String :=
-  (countedKeys SysCost.zero).filterMap (fun kv =>
-    if (declared rs kv.1).isSome then some kv.1 else none)
+  keyNames.filter (fun k => (declared rs k).isSome)
 
 /-- Render the counted resource line — ★ so a listing's declaration can be DERIVED from its own
 parse rather than from an emitter's private bookkeeping.  `QParamSpecQEC` records why that matters:
 its emitter computed the line from its own counters and was wrong on two keys. -/
-def renderResource (c : SysCost) : String :=
+def renderResource (p : SysProg) : String :=
   "resource { " ++ String.intercalate ", "
-    ((countedKeys c).map (fun kv => kv.1 ++ ": " ++ toString kv.2)) ++ " }"
+    ((countedKeys p).map (fun kv => kv.1 ++ ": " ++ toString kv.2)) ++ " }"
 
 /-! ## §6. The whole obligation, over a parsed file. -/
 
