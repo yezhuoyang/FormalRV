@@ -938,8 +938,16 @@ substituted argument may be a loop binder of the program being substituted into.
 impossible exactly then, and `q + 2·k` is fine as long as the callee does not itself bind `k`.
 §2h proves that this suffices, so §2c's rules fire all the way down. -/
 
-/-- Every loop binder a program introduces. -/
+-- Every loop binder a program introduces.
 -- ⚠⚠ DE-DUPLICATED 2026-08-17 — canonical definition is `Circ.loopBinders` (`GateLang.lean` §8b).
+-- ⚠ 2026-08-23: the de-duplication deleted the `def` but LEFT ITS `/-- … -/` BEHIND, which is a
+--   PARSE ERROR ("unexpected token '/--'; expected 'lemma'").  Demoted to a line comment;
+--   `scripts/check_orphan_docstring.py` now catches this class repo-wide.
+-- ⚠⚠ THIS FIX DOES **NOT** MAKE THE MODULE BUILD, and measuring said so: the count of
+--   `verifier REJECTS … sorryAx` is 20 BEFORE the fix and 20 AFTER.  Those 20 come from the OTHER
+--   breakage in the same 2707ddde commit — three missing `ifLt` match alternatives (:489, :617,
+--   :968), `pm` unbound (:913, :1078), and `Rot_denote_inv_mul` / `demoInvC` referenced after
+--   deletion.  `lake build FormalRV.Descent.CallInv` still exits 1 with 37 errors.
 
 /-- **CAPTURE-FREEDOM**: no argument mentions any of `vs`. -/
 def AvoidsB (σ : List (String × GExpr)) (vs : List String) : Prop :=
@@ -1390,7 +1398,9 @@ both halves at once — the compiled form, and the fact that it is the EXACT inv
 That pairing is the point: a compiler arm that produced the right list but the wrong operator
 would pass the first half and fail the second. -/
 
-/-- `[R-Inv]`  **Assume the body compiles to `rs`; then `inv body` compiles to `revRots rs`.** -/
+-- `[R-Inv]`  **Assume the body compiles to `rs`; then `inv body` compiles to `revRots rs`.**
+-- ⚠ 2026-08-23: likewise orphaned — the rule this described is gone and the docstring stayed,
+--   giving "unexpected token '/-!'; expected 'lemma'".  Demoted to a line comment.
 -- WARNING (audit 2026-07-28): this rule DEFINES the compiler's treatment of `.inv` as `revRots`
 -- (reverse the list, flip each `Rot.neg`), and `R_Inv_denote` shows the two rotation sequences are
 -- exact mutual inverses.  It does NOT connect that to the LANGUAGE's own meaning of `.inv`:
