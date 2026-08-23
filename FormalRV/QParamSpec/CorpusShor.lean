@@ -7537,6 +7537,172 @@ theorem ctrlCompare_straightLine (bits B C CT FL F : Nat) (env : VarEnv) :
         (straightLine_seq _ _ (majChainInv_straightLine bits B F env)
           (prepMasked_straightLine bits B (2^bits - C) CT F env))))
 
+
+/-! ### the `Gate`-arrow tower, TOP: `cAddModN` → `modMulConst` → `modMulInPlace`
+
+★ The tower is complete: `modMulInPlace`'s parse, on the `Gate` arrow, IS
+`modmult_inplace_candidate` — and it is straight-line, which is the pair
+`embed_c_eval_pureOf` asks for.  `modMulMCP`'s embedded statement is now reachable.
+
+⚠ `mcCell_toGate` is where the TWO envs earn their keep: the cell is elaborated under
+`("w", 0+k) :: env1` and its `toGate?` runs at `env2`.  Everything below it inherits the split. -/
+
+theorem condSub_toGate (bits B N FL F : Nat) (env1 env2 : VarEnv) :
+    (FormalRV.QParam.elabAt shGadgets [] (F+12) env1
+        (Circ.call "condSub" [GExpr.lit bits, GExpr.lit B, GExpr.lit N, GExpr.lit FL]
+          MapExpr.idM)).toGate? env2 []
+      = some (sqir_conditionalSubConstGate bits B N FL) :=
+  condAdd_toGate bits B (2^bits - N) FL F env1 env2
+
+theorem condSub_straightLine (bits B N FL F : Nat) (env : VarEnv) :
+    straightLine (FormalRV.QParam.elabAt shGadgets [] (F+12) env
+      (Circ.call "condSub" [GExpr.lit bits, GExpr.lit B, GExpr.lit N, GExpr.lit FL]
+        MapExpr.idM)) = true :=
+  condAdd_straightLine bits B (2^bits - N) FL F env
+
+set_option maxHeartbeats 1000000 in
+theorem cAddModN_toGate (bits B N C CT FL F : Nat) (env1 env2 : VarEnv) :
+    (FormalRV.QParam.elabAt shGadgets [] (F+19) env1
+        (Circ.call "cAddModN"
+          [GExpr.lit bits, GExpr.lit B, GExpr.lit N, GExpr.lit C, GExpr.lit CT, GExpr.lit FL]
+          MapExpr.idM)).toGate? env2 []
+      = some (sqir_style_controlledModAddConst_gate bits B N C CT FL) := by
+  show (FormalRV.QParam.elabAt shGadgets [] (F+18) env1
+          (Circ.ite (GPred.isZero (GExpr.lit C)) Circ.skip _)).toGate? env2 [] = _
+  rw [FormalRV.QParam.elab_ite]
+  unfold sqir_style_controlledModAddConst_gate
+  by_cases hC : C = 0
+  · rw [if_pos (show (GPred.isZero (GExpr.lit C)).eval env1 [] = true by
+          simp [GPred.eval, GExpr.eval, hC]), if_pos hC]
+    rfl
+  · rw [if_neg (show ¬ ((GPred.isZero (GExpr.lit C)).eval env1 [] = true) by
+          simp [GPred.eval, GExpr.eval, hC]), if_neg hC]
+    show (Circ.seq _ (Circ.seq _ (Circ.seq _ (Circ.seq _ _)))).toGate? env2 [] = _
+    exact toGate?_seq env2 [] _ _ _ _ (condAdd_toGate bits B C CT (F+5) env1 env2)
+      (toGate?_seq env2 [] _ _ _ _ (compareConst_toGate bits B N FL (F+2) env1 env2)
+        (toGate?_seq env2 [] _ _ _ _ (condSub_toGate bits B N FL (F+2) env1 env2)
+          (toGate?_seq env2 [] _ _ _ _ (ctrlCompare_toGate bits B C CT FL F env1 env2)
+            (cxLit_toGate CT FL (F+12) env1 env2))))
+
+set_option maxHeartbeats 1000000 in
+theorem cAddModN_straightLine (bits B N C CT FL F : Nat) (env : VarEnv) :
+    straightLine (FormalRV.QParam.elabAt shGadgets [] (F+19) env
+      (Circ.call "cAddModN"
+        [GExpr.lit bits, GExpr.lit B, GExpr.lit N, GExpr.lit C, GExpr.lit CT, GExpr.lit FL]
+        MapExpr.idM)) = true := by
+  show straightLine (FormalRV.QParam.elabAt shGadgets [] (F+18) env
+          (Circ.ite (GPred.isZero (GExpr.lit C)) Circ.skip _)) = true
+  rw [FormalRV.QParam.elab_ite]
+  by_cases hC : C = 0
+  · rw [if_pos (show (GPred.isZero (GExpr.lit C)).eval env [] = true by
+          simp [GPred.eval, GExpr.eval, hC])]
+    rfl
+  · rw [if_neg (show ¬ ((GPred.isZero (GExpr.lit C)).eval env [] = true) by
+          simp [GPred.eval, GExpr.eval, hC])]
+    show straightLine (Circ.seq _ (Circ.seq _ (Circ.seq _ (Circ.seq _ _)))) = true
+    exact straightLine_seq _ _ (condAdd_straightLine bits B C CT (F+5) env)
+      (straightLine_seq _ _ (compareConst_straightLine bits B N FL (F+2) env)
+        (straightLine_seq _ _ (condSub_straightLine bits B N FL (F+2) env)
+          (straightLine_seq _ _ (ctrlCompare_straightLine bits B C CT FL F env)
+            (cxLit_straightLine CT FL (F+12) env))))
+
+theorem prefixGateFold (bits N a : Nat) : ∀ n,
+    (List.range n).foldl (fun acc k => Gate.seq acc (modmult_step_gate bits N a k)) Gate.I
+      = modmult_prefix_gate bits N a n := by
+  intro n
+  induction n with
+  | zero => rfl
+  | succ m ih =>
+      rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil, ih]; rfl
+
+
+theorem mcCell_toGate (bits N a k F : Nat) (env1 env2 : VarEnv) :
+    (FormalRV.QParam.elabAt shGadgets [] (F+19) (("w", 0+k) :: env1)
+      (Circ.call "cAddModN"
+        [GExpr.lit bits, GExpr.lit 2, GExpr.lit N,
+         ((GExpr.lit a).mul ((GExpr.lit 2).pow (GExpr.var "w"))).mod (GExpr.lit N),
+         ((GExpr.lit 2).add (((GExpr.lit 2).mul (GExpr.lit bits)).add
+            (GExpr.lit 1))).add (GExpr.var "w"),
+         GExpr.lit 1]
+        (MapExpr.gen (GExpr.var "#i")))).toGate? env2 []
+      = some (modmult_step_gate bits N a k) := by
+  have h : modmult_step_gate bits N a k
+      = sqir_style_controlledModAddConst_gate bits 2 N
+          ((a * 2^(0+k)) % N) (2 + (2*bits+1) + (0+k)) 1 := by
+    rw [Nat.zero_add]; rfl
+  rw [h]
+  exact cAddModN_toGate bits 2 N ((a * 2^(0+k)) % N)
+    (2 + (2*bits+1) + (0+k)) 1 F (("w", 0+k) :: env1) env2
+
+theorem mcCell_straightLine (bits N a k F : Nat) (env1 : VarEnv) :
+    straightLine (FormalRV.QParam.elabAt shGadgets [] (F+19) (("w", 0+k) :: env1)
+      (Circ.call "cAddModN"
+        [GExpr.lit bits, GExpr.lit 2, GExpr.lit N,
+         ((GExpr.lit a).mul ((GExpr.lit 2).pow (GExpr.var "w"))).mod (GExpr.lit N),
+         ((GExpr.lit 2).add (((GExpr.lit 2).mul (GExpr.lit bits)).add
+            (GExpr.lit 1))).add (GExpr.var "w"),
+         GExpr.lit 1]
+        (MapExpr.gen (GExpr.var "#i")))) = true :=
+  cAddModN_straightLine bits 2 N ((a * 2^(0+k)) % N)
+    (2 + (2*bits+1) + (0+k)) 1 F (("w", 0+k) :: env1)
+
+theorem modMulConst_toGate (bits N a F : Nat) (env1 env2 : VarEnv) :
+    (FormalRV.QParam.elabAt shGadgets [] (F+21) env1
+        (Circ.call "modMulConst" [GExpr.lit bits, GExpr.lit N, GExpr.lit a]
+          MapExpr.idM)).toGate? env2 []
+      = some (modmult_const_gate bits N a) := by
+  show (FormalRV.QParam.unrollAsc
+          (fun k => FormalRV.QParam.elabAt shGadgets [] (F+19) (("w", 0+k) :: env1)
+            (Circ.call "cAddModN"
+              [GExpr.lit bits, GExpr.lit 2, GExpr.lit N,
+               ((GExpr.lit a).mul ((GExpr.lit 2).pow (GExpr.var "w"))).mod (GExpr.lit N),
+               ((GExpr.lit 2).add (((GExpr.lit 2).mul (GExpr.lit bits)).add
+                  (GExpr.lit 1))).add (GExpr.var "w"),
+               GExpr.lit 1]
+              (MapExpr.gen (GExpr.var "#i")))) bits).toGate? env2 [] = _
+  rw [toGate?_unrollAsc env2 [] _ (fun k => modmult_step_gate bits N a k)
+        (fun k => mcCell_toGate bits N a k F env1 env2) bits, prefixGateFold]
+  rfl
+
+theorem modMulConst_straightLine (bits N a F : Nat) (env1 : VarEnv) :
+    straightLine (FormalRV.QParam.elabAt shGadgets [] (F+21) env1
+      (Circ.call "modMulConst" [GExpr.lit bits, GExpr.lit N, GExpr.lit a]
+        MapExpr.idM)) = true := by
+  show straightLine (FormalRV.QParam.unrollAsc
+          (fun k => FormalRV.QParam.elabAt shGadgets [] (F+19) (("w", 0+k) :: env1)
+            (Circ.call "cAddModN" _ (MapExpr.gen (GExpr.var "#i")))) bits) = true
+  exact straightLine_unrollAsc _ (fun k => mcCell_straightLine bits N a k F env1) bits
+
+theorem modMulInPlace_toGate (bits N a ainv F : Nat) (env1 env2 : VarEnv) :
+    (FormalRV.QParam.elabAt shGadgets [] (F+24) env1
+        (Circ.call "modMulInPlace"
+          [GExpr.lit bits, GExpr.lit N, GExpr.lit a, GExpr.lit ainv]
+          MapExpr.idM)).toGate? env2 []
+      = some (modmult_inplace_candidate bits N a ainv) := by
+  show (Circ.seq
+      (FormalRV.QParam.elabAt shGadgets [] (F+1+21) env1
+        (Circ.call "modMulConst" [GExpr.lit bits, GExpr.lit N, GExpr.lit a] MapExpr.idM))
+      (Circ.seq
+        (FormalRV.QParam.elabAt shGadgets [] (F+11+10) env1
+          (Circ.call "swapAccMult" [GExpr.lit bits] MapExpr.idM))
+        (FormalRV.QParam.elabAt shGadgets [] (F+21) env1
+          (Circ.call "modMulConst"
+            [GExpr.lit bits, GExpr.lit N, GExpr.lit ((N - ainv) % N)]
+            MapExpr.idM)))).toGate? env2 [] = _
+  exact toGate?_seq env2 [] _ _ _ _ (modMulConst_toGate bits N a (F+1) env1 env2)
+    (toGate?_seq env2 [] _ _ _ _ (swapAccMult_toGate_gate bits (F+11) env1 env2)
+      (modMulConst_toGate bits N ((N - ainv) % N) F env1 env2))
+
+theorem modMulInPlace_straightLine (bits N a ainv F : Nat) (env1 : VarEnv) :
+    straightLine (FormalRV.QParam.elabAt shGadgets [] (F+24) env1
+      (Circ.call "modMulInPlace"
+        [GExpr.lit bits, GExpr.lit N, GExpr.lit a, GExpr.lit ainv]
+        MapExpr.idM)) = true := by
+  show straightLine (Circ.seq _ (Circ.seq _ _)) = true
+  exact straightLine_seq _ _ (modMulConst_straightLine bits N a (F+1) env1)
+    (straightLine_seq _ _ (swapAccMult_straightLine bits (F+11) env1)
+      (modMulConst_straightLine bits N ((N - ainv) % N) F env1))
+
 end GateArrow
 
 end FormalRV.QParamSpec.CorpusShor
