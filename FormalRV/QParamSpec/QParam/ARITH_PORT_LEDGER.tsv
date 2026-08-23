@@ -1,0 +1,238 @@
+name	file:line	IR	list	evidence
+relabelGate	FormalRV/Arithmetic/Adder/ContiguousTransport.lean:40	Gate	EXCLUDED-BY-RULE	index relabeller — in QParam this is `@ map` (00_GRAMMAR.md:615-627), a placement, not a gadget | WALL: non-ℕ formal `Nat → Nat`, `Gate`
+contiguousAdderCircuit	FormalRV/Arithmetic/Adder/ContiguousTransport.lean:234	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+Gate.shiftBy	FormalRV/Arithmetic/Adder/Gidney.lean:37	Gate	EXCLUDED-BY-RULE	index relabeller — in QParam this is `@ map` (00_GRAMMAR.md:615-627), a placement, not a gadget | WALL: non-ℕ formal `Gate`
+gidneyCircuit	FormalRV/Arithmetic/Adder/Gidney.lean:541	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+relocatedAdderCircuit	FormalRV/Arithmetic/Adder/RelocatedTransport.lean:106	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+impl	FormalRV/Arithmetic/AdderContract.lean:86	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+leafCopyFrom	FormalRV/Arithmetic/BabbushQROM/BabbushQROMDef.lean:109	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean | WALL: non-ℕ formal `Nat → Nat`
+leafCopy	FormalRV/Arithmetic/BabbushQROM/BabbushQROMDef.lean:119	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean | WALL: non-ℕ formal `Nat → Nat`
+qromTree	FormalRV/Arithmetic/BabbushQROM/BabbushQROMDef.lean:144	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean | WALL: non-ℕ formal `Nat → Nat`
+babbushQROMRead	FormalRV/Arithmetic/BabbushQROM/BabbushQROMDef.lean:167	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean | WALL: non-ℕ formal `Nat → Nat`
+babbushLookupAdd	FormalRV/Arithmetic/BabbushQROM/BabbushQROMLookupAdd.lean:68	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean | WALL: non-ℕ formal `Nat → Nat`
+prepStep	FormalRV/Arithmetic/BasisPrepGate.lean:32	Gate	EXCLUDED-BY-RULE	takes a `Gate`/`EGate` argument — a circuit rewrite; no `.prog` production expresses one (00_GRAMMAR.md §9.2) | WALL: non-ℕ formal `Nat → Bool`, `Gate`
+prepBasisGate	FormalRV/Arithmetic/BasisPrepGate.lean:39	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean | WALL: non-ℕ formal `Nat → Bool`
+impl	FormalRV/Arithmetic/ControlledModAdd/Generic.lean:93	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+optimize_ccx_pair_top	FormalRV/Arithmetic/Cuccaro/Cuccaro.lean:110	Gate	EXCLUDED-BY-RULE	takes a `Gate`/`EGate` argument — a circuit rewrite; no `.prog` production expresses one (00_GRAMMAR.md §9.2) | WALL: non-ℕ formal `Gate`
+optimize_ccx_pairs_deep	FormalRV/Arithmetic/Cuccaro/Cuccaro.lean:183	Gate	EXCLUDED-BY-RULE	takes a `Gate`/`EGate` argument — a circuit rewrite; no `.prog` production expresses one (00_GRAMMAR.md §9.2) | WALL: non-ℕ formal `Gate`
+optimize_ccx_iter	FormalRV/Arithmetic/Cuccaro/Cuccaro.lean:230	Gate	EXCLUDED-BY-RULE	takes a `Gate`/`EGate` argument — a circuit rewrite; no `.prog` production expresses one (00_GRAMMAR.md §9.2) | WALL: non-ℕ formal `Gate`
+optimize_I_top	FormalRV/Arithmetic/Cuccaro/Cuccaro.lean:263	Gate	EXCLUDED-BY-RULE	takes a `Gate`/`EGate` argument — a circuit rewrite; no `.prog` production expresses one (00_GRAMMAR.md §9.2) | WALL: non-ℕ formal `Gate`
+optimize_I_pairs_deep	FormalRV/Arithmetic/Cuccaro/Cuccaro.lean:322	Gate	EXCLUDED-BY-RULE	takes a `Gate`/`EGate` argument — a circuit rewrite; no `.prog` production expresses one (00_GRAMMAR.md §9.2) | WALL: non-ℕ formal `Gate`
+optimize_full	FormalRV/Arithmetic/Cuccaro/Cuccaro.lean:349	Gate	EXCLUDED-BY-RULE	takes a `Gate`/`EGate` argument — a circuit rewrite; no `.prog` production expresses one (00_GRAMMAR.md §9.2) | WALL: non-ℕ formal `Gate`
+optimize_full_iter	FormalRV/Arithmetic/Cuccaro/Cuccaro.lean:378	Gate	EXCLUDED-BY-RULE	takes a `Gate`/`EGate` argument — a circuit rewrite; no `.prog` production expresses one (00_GRAMMAR.md §9.2) | WALL: non-ℕ formal `Gate`
+optimize_to_fixpoint	FormalRV/Arithmetic/Cuccaro/Cuccaro.lean:721	Gate	EXCLUDED-BY-RULE	takes a `Gate`/`EGate` argument — a circuit rewrite; no `.prog` production expresses one (00_GRAMMAR.md §9.2) | WALL: non-ℕ formal `Gate`
+assoc_right_step	FormalRV/Arithmetic/Cuccaro/Cuccaro.lean:807	Gate	EXCLUDED-BY-RULE	takes a `Gate`/`EGate` argument — a circuit rewrite; no `.prog` production expresses one (00_GRAMMAR.md §9.2) | WALL: non-ℕ formal `Gate`
+assoc_right_iter	FormalRV/Arithmetic/Cuccaro/Cuccaro.lean:848	Gate	EXCLUDED-BY-RULE	takes a `Gate`/`EGate` argument — a circuit rewrite; no `.prog` production expresses one (00_GRAMMAR.md §9.2) | WALL: non-ℕ formal `Gate`
+cuccaro_prepareConstRead	FormalRV/Arithmetic/Cuccaro/CuccaroAddConst.lean:38	Gate	ALREADY-CARRIED	PINNED: CorpusShor.lean:3679; CorpusShor.lean:3696; CorpusShor.lean:3703
+cuccaro_addConstGate	FormalRV/Arithmetic/Cuccaro/CuccaroAddConst.lean:173	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+cuccaro_MAJ	FormalRV/Arithmetic/Cuccaro/CuccaroAdderDef.lean:33	Gate	ALREADY-CARRIED	PINNED: CorpusShor.lean:854; CorpusShor.lean:941; CorpusShor.lean:3116
+cuccaro_UMA	FormalRV/Arithmetic/Cuccaro/CuccaroAdderDef.lean:37	Gate	ALREADY-CARRIED	PINNED: CorpusShor.lean:867; CorpusShor.lean:947; CorpusShor.lean:3122
+cuccaro_maj_chain	FormalRV/Arithmetic/Cuccaro/CuccaroAdderDef.lean:44	Gate	ALREADY-CARRIED	PINNED: CorpusShor.lean:883; CorpusShor.lean:903; CorpusShor.lean:956
+cuccaro_uma_chain_reverse	FormalRV/Arithmetic/Cuccaro/CuccaroAdderDef.lean:52	Gate	ALREADY-CARRIED	PINNED: CorpusShor.lean:893; CorpusShor.lean:909; CorpusShor.lean:963
+cuccaro_n_bit_adder_full	FormalRV/Arithmetic/Cuccaro/CuccaroAdderDef.lean:66	Gate	ALREADY-CARRIED	PINNED: CorpusShor.lean:768; CorpusShor.lean:915; CorpusShor.lean:974
+cuccaroBoundedReduceGate	FormalRV/Arithmetic/Cuccaro/CuccaroBoundedReduce.lean:82	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+cuccaro_compareConstForwardGate	FormalRV/Arithmetic/Cuccaro/CuccaroCompare.lean:102	Gate	PORT	DEMOTED from CLAIMED-UNPINNED — mentioned at CorpusShor.lean:3672; CorpusShor.lean:3922; CorpusShor.lean:3924 but in no `_lower`/`gateCom`/`abbrev` pin
+cuccaro_subConstForwardOnlyGate	FormalRV/Arithmetic/Cuccaro/CuccaroModReduce.lean:40	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+cuccaro_subConstReverseOnlyGate	FormalRV/Arithmetic/Cuccaro/CuccaroModReduce.lean:46	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+sqir_prepareMaskedConstRead	FormalRV/Arithmetic/Cuccaro/CuccaroSQIRCondAdd.lean:36	Gate	ALREADY-CARRIED	PINNED: CorpusShor.lean:6093; CorpusShor.lean:6102
+sqir_conditionalAddConstGate	FormalRV/Arithmetic/Cuccaro/CuccaroSQIRCondAdd.lean:192	Gate	ALREADY-CARRIED	PINNED: CorpusShor.lean:6111
+sqir_conditionalSubConstGate	FormalRV/Arithmetic/Cuccaro/CuccaroSQIRCondAdd.lean:200	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+sqir_style_modAddConst_dirtyFlag_candidate	FormalRV/Arithmetic/Cuccaro/CuccaroSQIRCondAdd.lean:248	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+sqir_style_modAddConst_clean_candidate	FormalRV/Arithmetic/Cuccaro/CuccaroSQIRDirtyFlag/CuccaroModularAddDefinitions.lean:29	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+sqir_style_modAddConst_clean_gate	FormalRV/Arithmetic/Cuccaro/CuccaroSQIRDirtyFlag/CuccaroModularAddDefinitions.lean:43	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+sqir_controlledCompareConst	FormalRV/Arithmetic/Cuccaro/CuccaroSQIRDirtyFlag/CuccaroModularAddDefinitions.lean:52	Gate	ALREADY-CARRIED	PINNED: CorpusShor.lean:6123
+sqir_style_controlledModAddConst_candidate	FormalRV/Arithmetic/Cuccaro/CuccaroSQIRDirtyFlag/CuccaroModularAddDefinitions.lean:61	Gate	ALREADY-CARRIED	PINNED: CorpusShor.lean:6135
+sqir_style_controlledModAddConst_gate	FormalRV/Arithmetic/Cuccaro/CuccaroSQIRDirtyFlag/CuccaroModularAddDefinitions.lean:70	Gate	ALREADY-CARRIED	PINNED: CorpusShor.lean:6160
+sqir_style_modAddConst_skeleton	FormalRV/Arithmetic/Cuccaro/CuccaroSQIRModAdd.lean:60	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+cuccaro_MAJ_inv	FormalRV/Arithmetic/Cuccaro/CuccaroSQIRStyle.lean:54	Gate	ALREADY-CARRIED	PINNED: CorpusShor.lean:2302; CorpusShor.lean:2332; CorpusShor.lean:3128
+cuccaro_maj_chain_inv	FormalRV/Arithmetic/Cuccaro/CuccaroSQIRStyle.lean:65	Gate	ALREADY-CARRIED	PINNED: CorpusShor.lean:2316; CorpusShor.lean:2326; CorpusShor.lean:2339
+sqir_style_compareConst_candidate	FormalRV/Arithmetic/Cuccaro/CuccaroSQIRStyle.lean:257	Gate	ALREADY-CARRIED	PINNED: CorpusShor.lean:6118
+cuccaro_subConstGate	FormalRV/Arithmetic/Cuccaro/CuccaroSubConst.lean:38	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+shiftGate	FormalRV/Arithmetic/GateShift.lean:28	Gate	EXCLUDED-BY-RULE	index relabeller — in QParam this is `@ map` (00_GRAMMAR.md:615-627), a placement, not a gadget | WALL: non-ℕ formal `Gate`
+gidneyMeasFirstReverse	FormalRV/Arithmetic/MeasuredAdder/MeasuredAdderDef.lean:80	EGate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+gidneyMeasInteriorReverse	FormalRV/Arithmetic/MeasuredAdder/MeasuredAdderDef.lean:88	EGate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+gidneyMeasLastReverse	FormalRV/Arithmetic/MeasuredAdder/MeasuredAdderDef.lean:97	EGate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+gidneyMeasPropReverse	FormalRV/Arithmetic/MeasuredAdder/MeasuredAdderDef.lean:138	EGate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+gidneyMeasFullReverse	FormalRV/Arithmetic/MeasuredAdder/MeasuredAdderDef.lean:145	EGate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+gidneyAdderMeasured	FormalRV/Arithmetic/MeasuredAdder/MeasuredAdderDef.lean:368	EGate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+ctrlMaskRead	FormalRV/Arithmetic/MeasuredAdder/MeasuredAdderDef.lean:640	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+gidneyAdderMeasuredControlled	FormalRV/Arithmetic/MeasuredAdder/MeasuredAdderDef.lean:825	EGate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+measuredLookupAdd	FormalRV/Arithmetic/MeasuredSqrtUnlookup/MeasuredLookupAdd.lean:107	BaseCom	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean | WALL: non-ℕ formal `Nat → Nat`
+measuredLookupAddSkeleton	FormalRV/Arithmetic/MeasuredSqrtUnlookup/MeasuredLookupAdd.lean:181	Gate	RESOURCE-ONLY	MeasuredLookupAdd.lean:181 Gate-level cost skeleton of the BaseCom `measuredLookupAdd` | WALL: non-ℕ formal `Nat → Nat`
+measuredLookupAddShared	FormalRV/Arithmetic/MeasuredSqrtUnlookup/MeasuredLookupAddShared.lean:101	BaseCom	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean | WALL: non-ℕ formal `Nat → Nat`
+measuredLookupAddSharedSkeleton	FormalRV/Arithmetic/MeasuredSqrtUnlookup/MeasuredLookupAddShared.lean:356	EGate	RESOURCE-ONLY	MeasuredLookupAddShared.lean:356 cost skeleton twin | WALL: non-ℕ formal `Nat → Nat`
+measuredLookupAddUnary	FormalRV/Arithmetic/MeasuredSqrtUnlookup/MeasuredLookupAddUnary.lean:117	BaseCom	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean | WALL: non-ℕ formal `Nat → Nat`
+measuredLookupAddUnarySkeleton	FormalRV/Arithmetic/MeasuredSqrtUnlookup/MeasuredLookupAddUnary.lean:142	EGate	RESOURCE-ONLY	MeasuredLookupAddUnary.lean:142 cost skeleton twin | WALL: non-ℕ formal `Nat → Nat`
+sharedRelAuxSplitPC	FormalRV/Arithmetic/MeasuredSqrtUnlookup/MeasuredLookupAddUnarySplitPC.lean:109	BaseCom	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean | WALL: non-ℕ formal `Nat → Nat`
+sharedWordReleaseSplitPC	FormalRV/Arithmetic/MeasuredSqrtUnlookup/MeasuredLookupAddUnarySplitPC.lean:123	BaseCom	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean | WALL: non-ℕ formal `Nat → Nat`
+measuredLookupAddUnarySplitPC	FormalRV/Arithmetic/MeasuredSqrtUnlookup/MeasuredLookupAddUnarySplitPC.lean:363	BaseCom	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean | WALL: non-ℕ formal `Nat → Nat`
+our_modmult_family	FormalRV/Arithmetic/ModExp/ModExpDef.lean:22	BaseUCom	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+modexpOracleFamily	FormalRV/Arithmetic/ModExp/ModExpDef.lean:55	BaseUCom	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean | WALL: non-ℕ formal `Nat → Nat`
+modexpFamilyMCP	FormalRV/Arithmetic/ModExp/ModExpDef.lean:61	BaseUCom	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+shorModExpChain	FormalRV/Arithmetic/ModExp/ModExpResource.lean:41	Gate	RESOURCE-ONLY	ModExpResource.lean:20-26 'NEITHER chain has a proof that it computes a^x mod N ... both chains are SCAFFOLDED (count-only)'
+shorModExp	FormalRV/Arithmetic/ModExp/ModExpResource.lean:61	Gate	RESOURCE-ONLY	ModExpResource.lean:20-26 'NEITHER chain has a proof that it computes a^x mod N ... both chains are SCAFFOLDED (count-only)'
+shorModExpMCPChain	FormalRV/Arithmetic/ModExp/ModExpResource.lean:92	Gate	RESOURCE-ONLY	ModExpResource.lean:20-26 'NEITHER chain has a proof that it computes a^x mod N ... both chains are SCAFFOLDED (count-only)'
+shorModExpVerified	FormalRV/Arithmetic/ModExp/ModExpResource.lean:111	Gate	RESOURCE-ONLY	ModExpResource.lean:20-26 'NEITHER chain has a proof that it computes a^x mod N ... both chains are SCAFFOLDED (count-only)'
+f_modmult_circuit_verified	FormalRV/Arithmetic/ModMult/Internal/Family.lean:16	BaseUCom	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+f_modmult_circuit_verified_bits	FormalRV/Arithmetic/ModMult/Internal/Family.lean:23	BaseUCom	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+modmult_step_gate_qstart	FormalRV/Arithmetic/ModMult/Internal/QStart.lean:29	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+modmult_prefix_gate_qstart	FormalRV/Arithmetic/ModMult/Internal/QStart.lean:50	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+modmult_const_gate_qstart	FormalRV/Arithmetic/ModMult/Internal/QStart.lean:56	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+modmult_swap_acc_mult_aux_qstart	FormalRV/Arithmetic/ModMult/Internal/QStart.lean:63	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+modmult_swap_acc_mult_qstart	FormalRV/Arithmetic/ModMult/Internal/QStart.lean:70	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+modmult_inplace_candidate_qstart	FormalRV/Arithmetic/ModMult/Internal/QStart.lean:74	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+modmult_step_gate	FormalRV/Arithmetic/ModMult/ModMultDef.lean:40	Gate	ALREADY-CARRIED	PINNED: CorpusShor.lean:6171; CorpusShor.lean:6184; CorpusShor.lean:6212
+modmult_prefix_gate	FormalRV/Arithmetic/ModMult/ModMultDef.lean:45	Gate	ALREADY-CARRIED	PINNED: CorpusShor.lean:6172; CorpusShor.lean:6185
+modmult_const_gate	FormalRV/Arithmetic/ModMult/ModMultDef.lean:50	Gate	ALREADY-CARRIED	PINNED: CorpusShor.lean:6185; CorpusShor.lean:6226
+modmult_swap_acc_mult_aux	FormalRV/Arithmetic/ModMult/ModMultDef.lean:59	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+modmult_swap_acc_mult	FormalRV/Arithmetic/ModMult/ModMultDef.lean:65	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+modmult_inplace_candidate	FormalRV/Arithmetic/ModMult/ModMultDef.lean:72	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+Gate.shift	FormalRV/Arithmetic/ModMult/ModMultDef.lean:84	Gate	EXCLUDED-BY-RULE	index relabeller — in QParam this is `@ map` (00_GRAMMAR.md:615-627), a placement, not a gadget | WALL: non-ℕ formal `Gate`
+encode_to_mult_adapter	FormalRV/Arithmetic/ModMult/ModMultDef.lean:94	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+modmult_inplace_shifted	FormalRV/Arithmetic/ModMult/ModMultDef.lean:98	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+modmult_MCP_gate	FormalRV/Arithmetic/ModMult/ModMultDef.lean:105	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+modMultInPlaceShor	FormalRV/Arithmetic/ModMult/ShorOracle/Def.lean:21	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+prepareMaskedConstRead	FormalRV/Arithmetic/ModularAdder/Gidney/Def.lean:200	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+conditionalAddConstGate	FormalRV/Arithmetic/ModularAdder/Gidney/Def.lean:213	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+prepareConstRead	FormalRV/Arithmetic/ModularAdder/Gidney/Def.lean:240	Gate	PORT	DEMOTED from CLAIMED-UNPINNED — mentioned at CorpusShor.lean:4064; CorpusShor.lean:4264 but in no `_lower`/`gateCom`/`abbrev` pin
+addConstGate	FormalRV/Arithmetic/ModularAdder/Gidney/Def.lean:251	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+subConstGate	FormalRV/Arithmetic/ModularAdder/Gidney/Def.lean:259	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+copyTargetHighBitToFlag	FormalRV/Arithmetic/ModularAdder/Gidney/Def.lean:278	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+modAddConstGate_dirtyFlag	FormalRV/Arithmetic/ModularAdder/Gidney/Def.lean:289	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+flagUncomputeGate	FormalRV/Arithmetic/ModularAdder/Gidney/Def.lean:300	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+modAddConstGate	FormalRV/Arithmetic/ModularAdder/Gidney/Def.lean:309	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+controlledModAddConstGate	FormalRV/Arithmetic/ModularAdder/Gidney/Def.lean:343	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+modMultConstGateAux	FormalRV/Arithmetic/ModularAdder/Gidney/Def.lean:373	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+modMultConstGate	FormalRV/Arithmetic/ModularAdder/Gidney/Def.lean:386	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+f_modmult_step_gate	FormalRV/Arithmetic/ModularAdder/Gidney/Def.lean:446	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+f_modmult_gate_family	FormalRV/Arithmetic/ModularAdder/Gidney/Def.lean:457	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+qubit_swap	FormalRV/Arithmetic/ModularAdder/Gidney/Def.lean:470	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+register_swap_aux	FormalRV/Arithmetic/ModularAdder/Gidney/Def.lean:478	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+register_swap	FormalRV/Arithmetic/ModularAdder/Gidney/Def.lean:486	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+mult_target_swap_aux	FormalRV/Arithmetic/ModularAdder/Gidney/Def.lean:506	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+mult_target_swap	FormalRV/Arithmetic/ModularAdder/Gidney/Def.lean:514	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+modMultInPlace	FormalRV/Arithmetic/ModularAdder/Gidney/Def.lean:528	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+reverse_register_swap_aux	FormalRV/Arithmetic/ModularAdder/Gidney/Def.lean:548	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+reverse_register_swap	FormalRV/Arithmetic/ModularAdder/Gidney/Def.lean:556	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+gidneyModAddRegMeasured	FormalRV/Arithmetic/ModularAdder/GidneyModAddReg.lean:44	EGate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+loadConst	FormalRV/Arithmetic/ModularAdder/GidneySubtractFixup/Def.lean:69	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+addConstMeasured	FormalRV/Arithmetic/ModularAdder/GidneySubtractFixup/Def.lean:78	EGate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+prepareMaskedP	FormalRV/Arithmetic/ModularAdder/GidneySubtractFixup/Def.lean:99	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+conditionalAddP	FormalRV/Arithmetic/ModularAdder/GidneySubtractFixup/Def.lean:109	EGate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+gidneyModAddFixup	FormalRV/Arithmetic/ModularAdder/GidneySubtractFixup/Def.lean:135	EGate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+shiftGate	FormalRV/Arithmetic/ObliviousRunwayAdder/ParallelDepth/Shift.lean:28	Gate	EXCLUDED-BY-RULE	index relabeller — in QParam this is `@ map` (00_GRAMMAR.md:615-627), a placement, not a gadget | WALL: non-ℕ formal `Gate`
+segAdd	FormalRV/Arithmetic/ObliviousRunwayAdder/RunwayAdderFunctional/KSegment.lean:40	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+runwayAddK	FormalRV/Arithmetic/ObliviousRunwayAdder/RunwayAdderFunctional/KSegment.lean:44	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+lowAdd	FormalRV/Arithmetic/ObliviousRunwayAdder/RunwayAdderFunctional/TwoSegment.lean:38	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+highAdd	FormalRV/Arithmetic/ObliviousRunwayAdder/RunwayAdderFunctional/TwoSegment.lean:41	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+runwayAdd2	FormalRV/Arithmetic/ObliviousRunwayAdder/RunwayAdderFunctional/TwoSegment.lean:45	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+iterGate	FormalRV/Arithmetic/ObliviousRunwayAdder/RunwayAdderMultiAdd/Preserve.lean:26	Gate	EXCLUDED-BY-RULE	takes a `Gate`/`EGate` argument — a circuit rewrite; no `.prog` production expresses one (00_GRAMMAR.md §9.2) | WALL: non-ℕ formal `Gate`
+phaseup	FormalRV/Arithmetic/Phaseup/PhaseupDef.lean:53	BaseUCom	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean | WALL: non-ℕ formal `Nat → Bool`
+phaseupFull	FormalRV/Arithmetic/Phaseup/PhaseupDef.lean:59	BaseUCom	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean | WALL: non-ℕ formal `Nat → Bool`
+phaseupSkeleton	FormalRV/Arithmetic/Phaseup/PhaseupDef.lean:66	Gate	RESOURCE-ONLY	PhaseupDef.lean:63-66 cost skeleton — the Gate-level twin of the BaseUCom `phaseup`
+phaseupFullSkeleton	FormalRV/Arithmetic/Phaseup/PhaseupDef.lean:70	Gate	RESOURCE-ONLY	PhaseupDef.lean:69-70 cost skeleton twin of `phaseupFull`
+multiTargetANDWrite	FormalRV/Arithmetic/PowerProductLookup/MultiTargetWrite.lean:65	BaseCom	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+seqOf	FormalRV/Arithmetic/PowerProductLookup/SplitLookup6Def.lean:44	BaseCom	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+computeLowStages	FormalRV/Arithmetic/PowerProductLookup/SplitLookup6Def.lean:177	List BaseCom	EXCLUDED-BY-RULE	result type is `List (BaseCom dim)` — a stage list, folded by SplitLookup6Def.lean:44 `seqOf`; not a circuit
+computeLowProducts	FormalRV/Arithmetic/PowerProductLookup/SplitLookup6Def.lean:183	BaseCom	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+computeHighStages	FormalRV/Arithmetic/PowerProductLookup/SplitLookup6Def.lean:186	List BaseCom	EXCLUDED-BY-RULE	result type is `List (BaseCom dim)` — a stage list, folded by SplitLookup6Def.lean:44 `seqOf`; not a circuit
+computeHighProducts	FormalRV/Arithmetic/PowerProductLookup/SplitLookup6Def.lean:192	BaseCom	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+constantWrite	FormalRV/Arithmetic/PowerProductLookup/SplitLookup6Def.lean:195	BaseCom	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean | WALL: non-ℕ formal `Nat → Nat`
+lowOnlyStages	FormalRV/Arithmetic/PowerProductLookup/SplitLookup6Def.lean:199	List BaseCom	EXCLUDED-BY-RULE	result type is `List (BaseCom dim)` — a stage list, folded by SplitLookup6Def.lean:44 `seqOf`; not a circuit | WALL: non-ℕ formal `Nat → Nat`
+lowOnlyWrites	FormalRV/Arithmetic/PowerProductLookup/SplitLookup6Def.lean:202	BaseCom	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean | WALL: non-ℕ formal `Nat → Nat`
+highOnlyStages	FormalRV/Arithmetic/PowerProductLookup/SplitLookup6Def.lean:204	List BaseCom	EXCLUDED-BY-RULE	result type is `List (BaseCom dim)` — a stage list, folded by SplitLookup6Def.lean:44 `seqOf`; not a circuit | WALL: non-ℕ formal `Nat → Nat`
+highOnlyWrites	FormalRV/Arithmetic/PowerProductLookup/SplitLookup6Def.lean:207	BaseCom	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean | WALL: non-ℕ formal `Nat → Nat`
+crossStages	FormalRV/Arithmetic/PowerProductLookup/SplitLookup6Def.lean:213	List BaseCom	EXCLUDED-BY-RULE	result type is `List (BaseCom dim)` — a stage list, folded by SplitLookup6Def.lean:44 `seqOf`; not a circuit | WALL: non-ℕ formal `Nat → Nat`
+crossWritesPadded	FormalRV/Arithmetic/PowerProductLookup/SplitLookup6Def.lean:218	BaseCom	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean | WALL: non-ℕ formal `Nat → Nat`
+cleanupHighStages	FormalRV/Arithmetic/PowerProductLookup/SplitLookup6Def.lean:249	List BaseCom	EXCLUDED-BY-RULE	result type is `List (BaseCom dim)` — a stage list, folded by SplitLookup6Def.lean:44 `seqOf`; not a circuit
+cleanupHighProducts	FormalRV/Arithmetic/PowerProductLookup/SplitLookup6Def.lean:255	BaseCom	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+cleanupLowStages	FormalRV/Arithmetic/PowerProductLookup/SplitLookup6Def.lean:258	List BaseCom	EXCLUDED-BY-RULE	result type is `List (BaseCom dim)` — a stage list, folded by SplitLookup6Def.lean:44 `seqOf`; not a circuit
+cleanupLowProducts	FormalRV/Arithmetic/PowerProductLookup/SplitLookup6Def.lean:264	BaseCom	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+splitLookup6Padded	FormalRV/Arithmetic/PowerProductLookup/SplitLookup6Def.lean:269	BaseCom	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean | WALL: non-ℕ formal `Nat → Nat`
+crossMk	FormalRV/Arithmetic/PowerProductLookup/SplitLookup6Semantics.lean:155	BaseCom	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean | WALL: non-ℕ formal `Nat → Nat`
+gidney_adder_bit_step	FormalRV/Arithmetic/RippleCarryAdder/RippleCarryAdderCostSkeleton.lean:34	Gate	RESOURCE-ONLY	RippleCarryAdderCostSkeleton.lean:4,7,16 'deliberately-WRONG ... WRONG logical action ... Do NOT build on anything in this file'
+gidney_adder_bit_step_reverse	FormalRV/Arithmetic/RippleCarryAdder/RippleCarryAdderCostSkeleton.lean:44	Gate	RESOURCE-ONLY	RippleCarryAdderCostSkeleton.lean:4,7,16 'deliberately-WRONG ... WRONG logical action ... Do NOT build on anything in this file'
+gidney_adder_forward	FormalRV/Arithmetic/RippleCarryAdder/RippleCarryAdderCostSkeleton.lean:53	Gate	RESOURCE-ONLY	RippleCarryAdderCostSkeleton.lean:4,7,16 'deliberately-WRONG ... WRONG logical action ... Do NOT build on anything in this file'
+gidney_adder_uncompute	FormalRV/Arithmetic/RippleCarryAdder/RippleCarryAdderCostSkeleton.lean:59	Gate	RESOURCE-ONLY	RippleCarryAdderCostSkeleton.lean:4,7,16 'deliberately-WRONG ... WRONG logical action ... Do NOT build on anything in this file'
+gidney_adder_uncompute_proper	FormalRV/Arithmetic/RippleCarryAdder/RippleCarryAdderCostSkeleton.lean:65	Gate	RESOURCE-ONLY	RippleCarryAdderCostSkeleton.lean:4,7,16 'deliberately-WRONG ... WRONG logical action ... Do NOT build on anything in this file'
+gidney_adder_full	FormalRV/Arithmetic/RippleCarryAdder/RippleCarryAdderCostSkeleton.lean:73	Gate	RESOURCE-ONLY	RippleCarryAdderCostSkeleton.lean:4,7,16 'deliberately-WRONG ... WRONG logical action ... Do NOT build on anything in this file'
+gidney_final_cx_cascade	FormalRV/Arithmetic/RippleCarryAdder/RippleCarryAdderDef.lean:54	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+gidney_adder_bit_step_faithful_interior	FormalRV/Arithmetic/RippleCarryAdder/RippleCarryAdderDef.lean:67	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+gidney_adder_bit_step_faithful_interior_reverse	FormalRV/Arithmetic/RippleCarryAdder/RippleCarryAdderDef.lean:77	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+gidney_adder_bit_step_faithful_first	FormalRV/Arithmetic/RippleCarryAdder/RippleCarryAdderDef.lean:87	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+gidney_adder_bit_step_faithful_first_reverse	FormalRV/Arithmetic/RippleCarryAdder/RippleCarryAdderDef.lean:95	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+gidney_adder_bit_step_faithful_last	FormalRV/Arithmetic/RippleCarryAdder/RippleCarryAdderDef.lean:103	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+gidney_adder_bit_step_faithful_last_reverse	FormalRV/Arithmetic/RippleCarryAdder/RippleCarryAdderDef.lean:109	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+gidney_adder_forward_faithful_interior	FormalRV/Arithmetic/RippleCarryAdder/RippleCarryAdderDef.lean:118	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+gidney_adder_forward_with_propagation	FormalRV/Arithmetic/RippleCarryAdder/RippleCarryAdderDef.lean:125	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+gidney_adder_forward_faithful_full	FormalRV/Arithmetic/RippleCarryAdder/RippleCarryAdderDef.lean:133	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+gidney_adder_forward_with_propagation_reverse	FormalRV/Arithmetic/RippleCarryAdder/RippleCarryAdderDef.lean:140	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+gidney_adder_forward_faithful_full_reverse	FormalRV/Arithmetic/RippleCarryAdder/RippleCarryAdderDef.lean:147	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+gidney_adder_full_faithful_no_measurement	FormalRV/Arithmetic/RippleCarryAdder/RippleCarryAdderDef.lean:158	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+gidney_adder	FormalRV/Arithmetic/RippleCarryAdder/RippleCarryAdderDef.lean:169	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+gidney_adder_bit_step_faithful_first_reverse_patched	FormalRV/Arithmetic/RippleCarryAdder/RippleCarryAdderDef.lean:178	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+gidney_adder_bit_step_faithful_interior_reverse_patched	FormalRV/Arithmetic/RippleCarryAdder/RippleCarryAdderDef.lean:183	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+gidney_adder_bit_step_faithful_last_reverse_patched	FormalRV/Arithmetic/RippleCarryAdder/RippleCarryAdderDef.lean:188	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+gidney_adder_forward_with_propagation_reverse_patched	FormalRV/Arithmetic/RippleCarryAdder/RippleCarryAdderDef.lean:193	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+gidney_adder_forward_faithful_full_reverse_patched	FormalRV/Arithmetic/RippleCarryAdder/RippleCarryAdderDef.lean:201	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+gidney_adder_full_faithful_no_measurement_patched	FormalRV/Arithmetic/RippleCarryAdder/RippleCarryAdderDef.lean:210	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+unary_lookup_stub	FormalRV/Arithmetic/UnaryLookup/UnaryLookupDefinitions.lean:63	Gate	RESOURCE-ONLY	UnaryLookupDefinitions.lean:63 STUB — named a stub by its own definition
+prefix_and_step	FormalRV/Arithmetic/UnaryLookup/UnaryLookupDefinitions.lean:85	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+prefix_and_cascade	FormalRV/Arithmetic/UnaryLookup/UnaryLookupDefinitions.lean:93	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+prefix_and_uncompute_step	FormalRV/Arithmetic/UnaryLookup/UnaryLookupDefinitions.lean:121	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+prefix_and_uncompute	FormalRV/Arithmetic/UnaryLookup/UnaryLookupDefinitions.lean:126	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+prefix_and_compute_and_uncompute	FormalRV/Arithmetic/UnaryLookup/UnaryLookupDefinitions.lean:134	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+x_gates_from_indices	FormalRV/Arithmetic/UnaryLookup/UnaryLookupDefinitions.lean:155	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+cx_gates_from_indices	FormalRV/Arithmetic/UnaryLookup/UnaryLookupDefinitions.lean:160	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+unary_lookup_iteration	FormalRV/Arithmetic/UnaryLookup/UnaryLookupDefinitions.lean:169	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+unary_lookup_multi_iteration	FormalRV/Arithmetic/UnaryLookup/UnaryLookupDefinitions.lean:196	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+grayWalk	FormalRV/Arithmetic/UnaryLookup/UnaryLookupGrayCode.lean:171	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean | WALL: non-ℕ formal `Nat → Nat`
+grayLookupReadAt	FormalRV/Arithmetic/UnaryLookup/UnaryLookupGrayCode.lean:188	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean | WALL: non-ℕ formal `Nat → Nat`
+lookupReadAt	FormalRV/Arithmetic/Windowed/WindowedCircuit.lean:51	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean | WALL: non-ℕ formal `Nat → Nat`
+copyWindow	FormalRV/Arithmetic/Windowed/WindowedCircuit.lean:57	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+lookupAddAtOf	FormalRV/Arithmetic/Windowed/WindowedCircuit.lean:78	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean | WALL: non-ℕ formal `Adder` record, `Nat → Nat`
+windowStepOf	FormalRV/Arithmetic/Windowed/WindowedCircuit.lean:85	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean | WALL: non-ℕ formal `Adder` record
+windowedMulOf	FormalRV/Arithmetic/Windowed/WindowedCircuit.lean:91	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean | WALL: non-ℕ formal `Adder` record
+windowedMulCircuitOf	FormalRV/Arithmetic/Windowed/WindowedCircuit.lean:100	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean | WALL: non-ℕ formal `Adder` record
+windowStepTOf	FormalRV/Arithmetic/Windowed/WindowedCircuit.lean:115	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean | WALL: non-ℕ formal `Adder` record, `Nat → Nat`
+windowedMulTOf	FormalRV/Arithmetic/Windowed/WindowedCircuit.lean:122	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean | WALL: non-ℕ formal `Adder` record, `Nat → Nat`
+windowedMulCircuitTOf	FormalRV/Arithmetic/Windowed/WindowedCircuit.lean:131	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean | WALL: non-ℕ formal `Adder` record, `Nat → Nat`
+lookupAddAt	FormalRV/Arithmetic/Windowed/WindowedCircuit.lean:152	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean | WALL: non-ℕ formal `Nat → Nat`
+windowStep	FormalRV/Arithmetic/Windowed/WindowedCircuit.lean:157	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+windowedMul	FormalRV/Arithmetic/Windowed/WindowedCircuit.lean:162	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+windowedMulCircuit	FormalRV/Arithmetic/Windowed/WindowedCircuit.lean:174	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+composedModExp	FormalRV/Arithmetic/Windowed/WindowedCircuit.lean:365	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+windowedExpInPlaceQAt	FormalRV/Arithmetic/Windowed/WindowedExpAt.lean:68	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+expWindowInPlaceOf	FormalRV/Arithmetic/Windowed/WindowedExpInPlaceQ.lean:959	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean | WALL: non-ℕ formal `Adder` record
+windowedExpInPlaceQ	FormalRV/Arithmetic/Windowed/WindowedExpInPlaceQ.lean:1153	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean | WALL: non-ℕ formal `Adder` record
+copyWindowAt	FormalRV/Arithmetic/Windowed/WindowedExpStep.lean:43	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+expWindowStepOf	FormalRV/Arithmetic/Windowed/WindowedExpStep.lean:172	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean | WALL: non-ℕ formal `Adder` record, `Nat → Nat`
+expWindowPassOf	FormalRV/Arithmetic/Windowed/WindowedExpStep.lean:183	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean | WALL: non-ℕ formal `Adder` record, `Nat → Nat`
+twoBaseWindowedExpGateAsym	FormalRV/Arithmetic/Windowed/WindowedExpTwoBaseAsym.lean:49	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+twoBaseWindowedExpGate	FormalRV/Arithmetic/Windowed/WindowedExpUcEval.lean:26	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+grayLookupAddAtOf	FormalRV/Arithmetic/Windowed/WindowedGrayLookup.lean:74	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean | WALL: non-ℕ formal `Adder` record, `Nat → Nat`
+grayWindowStepTOf	FormalRV/Arithmetic/Windowed/WindowedGrayLookup.lean:85	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean | WALL: non-ℕ formal `Adder` record, `Nat → Nat`
+grayWindowedMulTOf	FormalRV/Arithmetic/Windowed/WindowedGrayLookup.lean:94	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean | WALL: non-ℕ formal `Adder` record, `Nat → Nat`
+grayWindowedMulCircuitTOf	FormalRV/Arithmetic/Windowed/WindowedGrayLookup.lean:104	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean | WALL: non-ℕ formal `Adder` record, `Nat → Nat`
+grayWindowStepOf	FormalRV/Arithmetic/Windowed/WindowedGrayLookup.lean:112	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean | WALL: non-ℕ formal `Adder` record
+grayWindowedMulOf	FormalRV/Arithmetic/Windowed/WindowedGrayLookup.lean:118	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean | WALL: non-ℕ formal `Adder` record
+grayWindowedMulCircuitOf	FormalRV/Arithmetic/Windowed/WindowedGrayLookup.lean:127	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean | WALL: non-ℕ formal `Adder` record
+cxCascade	FormalRV/Arithmetic/Windowed/WindowedInPlace.lean:327	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean | WALL: non-ℕ formal `Nat → Nat`
+accYSwap	FormalRV/Arithmetic/Windowed/WindowedInPlace.lean:333	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean | WALL: non-ℕ formal `Adder` record
+windowedMulInPlace	FormalRV/Arithmetic/Windowed/WindowedInPlace.lean:522	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean | WALL: non-ℕ formal `Adder` record
+windowedMulInPlaceSeq	FormalRV/Arithmetic/Windowed/WindowedInPlace.lean:663	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean | WALL: non-ℕ formal `Adder` record, `Nat → Nat`
+windowedExpInPlace	FormalRV/Arithmetic/Windowed/WindowedInPlace.lean:721	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean | WALL: non-ℕ formal `Adder` record, `Nat → Nat`
+lookupRead	FormalRV/Arithmetic/Windowed/WindowedLookupAdd.lean:54	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean | WALL: non-ℕ formal `Nat → Nat`
+lookupAddGate	FormalRV/Arithmetic/Windowed/WindowedLookupAdd.lean:74	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean | WALL: non-ℕ formal `Nat → Nat`
+regCompareXor	FormalRV/Arithmetic/Windowed/WindowedModN/Comparators.lean:125	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+targetComplement	FormalRV/Arithmetic/Windowed/WindowedModN/Helpers.lean:104	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+modNReduceFlag	FormalRV/Arithmetic/Windowed/WindowedModN/Reduction.lean:31	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+modNLookupAddStep	FormalRV/Arithmetic/Windowed/WindowedModN/Step.lean:22	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean | WALL: non-ℕ formal `Nat → Nat`
+windowedModNStep	FormalRV/Arithmetic/Windowed/WindowedModN/Step.lean:33	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+windowedModNMul	FormalRV/Arithmetic/Windowed/WindowedModN/Step.lean:40	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+windowedModNMulCircuit	FormalRV/Arithmetic/Windowed/WindowedModN/Step.lean:48	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+windowedModNMulInPlace	FormalRV/Arithmetic/Windowed/WindowedModNInPlace.lean:209	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+windowedModNMulInPlaceSeq	FormalRV/Arithmetic/Windowed/WindowedModNInPlace.lean:379	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean | WALL: non-ℕ formal `Nat → Nat`
+windowedModNMulGate	FormalRV/Arithmetic/Windowed/WindowedModNInPlace.lean:436	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
+modGrayWindowStepTOf	FormalRV/Arithmetic/Windowed/WindowedModularGrayFold.lean:122	Gate	EXCLUDED-BY-RULE	takes a `Gate`/`EGate` argument — a circuit rewrite; no `.prog` production expresses one (00_GRAMMAR.md §9.2) | WALL: non-ℕ formal `Adder` record, `Nat → Nat`, `Gate`
+modGrayWindowedFoldTOf	FormalRV/Arithmetic/Windowed/WindowedModularGrayFold.lean:131	Gate	EXCLUDED-BY-RULE	takes a `Gate`/`EGate` argument — a circuit rewrite; no `.prog` production expresses one (00_GRAMMAR.md §9.2) | WALL: non-ℕ formal `Adder` record, `Nat → Nat`, `Gate`
