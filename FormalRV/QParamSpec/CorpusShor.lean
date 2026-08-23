@@ -1209,4 +1209,199 @@ theorem adder_row_is_satisfiable (F : Nat) (c : Ctx)
     specTriple shAdderReq shDefs F c 3 (gateCom 3 (cuccaro_n_bit_adder_full 1 0)) :=
   adder_meets_its_spec F c 3 1 0 hnc hbc (by omega) _ (adder_lower 3 1 0)
 
+
+/-! ## §N.4 THE `define` CHAINS — `bit` and `xorN`
+
+★ `xorN` is `50_Shor.prog`'s most-reused `define`: `prepConst`, `prepMasked`, `majChain` and
+`umaChainRev` all state an `ensures` in terms of it.  Read through `CorpusRail` §8 exactly as
+`30_MeasAdder`'s `vCas`/`vFwd` were (`recursive-defines-are-fuel-bounded`).
+
+⚠ THE FUEL IS `F + (k+1)`, NOT `2*k+…`.  `vCas` cost TWO per level because its body nested a
+`cxV` call inside the recursive call; `xorN`'s recursive call sits at the SAME depth as its two
+`bit` calls, so the bound grows by ONE.  Reading the recurrence off the body is the whole method —
+guessing it costs a build.
+
+★ `testBit_xorNN` is what a ROW consumes: the corpus's `ensures` cells are BITWISE, so a value
+theorem alone is not enough.  Its proof is the `cuccaro_target_val_testBit` pattern —
+`Nat.testBit_two_pow_add_eq` / `_gt` over a value bounded by `2^k`.
+⚠ `bitN_xor_eq` is factored out because a `cases Nat.testBit x k` does NOT substitute into a
+hypothesis that mentions the same term; splitting in place left four unprovable-looking goals. -/
+
+/-! ## `bit`, for `50_Shor.prog` -/
+
+theorem sh_bit_lookup : shDefs.find? (fun p => p.1 == "bit")
+    = some ("bit", { params := ["e","k"],
+                     body := SExpr.mod (SExpr.shr (.var "e") (.var "k")) (.lit 2) }) := rfl
+
+theorem sh_bit_unfold (F : Nat) (c : Ctx) (A K : SExpr) :
+    SExpr.evalF shDefs (F+1) c (SExpr.app "bit" [A, K])
+      = SExpr.evalF shDefs F
+          { c with vars := [("e", SExpr.evalF shDefs F c A),
+                            ("k", SExpr.evalF shDefs F c K)] ++ c.vars }
+          (SExpr.mod (SExpr.shr (.var "e") (.var "k")) (.lit 2)) := by
+  conv_lhs => rw [SExpr.evalF]
+  rw [sh_bit_lookup]
+  rfl
+
+/-- the Nat reading of `bit`. -/
+def bitN (e k : Nat) : Nat := if Nat.testBit e k then 1 else 0
+
+theorem sh_bit_value (F : Nat) (c : Ctx) (A K : SExpr) (a k : Nat)
+    (ha : SExpr.evalF shDefs F c A = (a : ℂ))
+    (hk : SExpr.evalF shDefs F c K = (k : ℂ)) :
+    SExpr.evalF shDefs (F+1) c (SExpr.app "bit" [A, K]) = ((bitN a k : Nat) : ℂ) := by
+  rw [sh_bit_unfold, ha, hk]
+  set c' : Ctx := { c with vars := [("e", (a:ℂ)), ("k", (k:ℂ))] ++ c.vars } with hc'
+  have he : SExpr.evalF shDefs F c' (SExpr.var "e") = (a : ℂ) := valN_var _ _ _ _ _ rfl
+  have hkk : SExpr.evalF shDefs F c' (SExpr.var "k") = (k : ℂ) := valN_var _ _ _ _ _ rfl
+  rw [valN_mod shDefs F c' _ _ (a / 2 ^ k) 2
+        (valN_shr shDefs F c' _ _ a k he hkk) (valN_lit _ _ _ _) (by norm_num)]
+  rw [div_mod_two_eq_bit]
+  rfl
+
+/-! ## `xorN` — the corpus's low-`k` bitwise XOR -/
+
+def xorNN : Nat → Nat → Nat → Nat
+  | 0,     _, _ => 0
+  | k + 1, x, y => xorNN k x y + (Nat.xor (bitN x k) (bitN y k)) * 2^k
+
+abbrev xorNBody : SExpr :=
+  SExpr.iteCmp CmpOp.eq (.var "k") (.lit 0) (.lit 0)
+    (SExpr.add (SExpr.app "xorN" [SExpr.sub (.var "k") (.lit 1), .var "x", .var "y"])
+      (SExpr.mul
+        (SExpr.xor (SExpr.app "bit" [.var "x", SExpr.sub (.var "k") (.lit 1)])
+                   (SExpr.app "bit" [.var "y", SExpr.sub (.var "k") (.lit 1)]))
+        (SExpr.pow (.lit 2) (SExpr.sub (.var "k") (.lit 1)))))
+
+theorem xorN_lookup : shDefs.find? (fun p => p.1 == "xorN")
+    = some ("xorN", { params := ["k","x","y"], body := xorNBody }) := rfl
+
+theorem sh_xorN_unfold (F : Nat) (c : Ctx) (K X Y : SExpr) :
+    SExpr.evalF shDefs (F+1) c (SExpr.app "xorN" [K, X, Y])
+      = SExpr.evalF shDefs F
+          { c with vars := [("k", SExpr.evalF shDefs F c K),
+                            ("x", SExpr.evalF shDefs F c X),
+                            ("y", SExpr.evalF shDefs F c Y)] ++ c.vars }
+          xorNBody := by
+  conv_lhs => rw [SExpr.evalF]
+  rw [xorN_lookup]
+  rfl
+
+/-- ★★★★★ `xorN` AS A VALUE.  Fuel `F + (k+1)`: entering costs 1 and the recursive call sits at
+    the SAME depth as the two `bit` calls, so the bound grows by ONE per level (unlike `vCas`, whose
+    nested `cxV` cost 2). -/
+theorem sh_xorN_value (x y : Nat) :
+    ∀ (k F : Nat) (c : Ctx) (Ke Xe Ye : SExpr),
+      (∀ f, SExpr.evalF shDefs f c Ke = (k : ℂ)) →
+      (∀ f, SExpr.evalF shDefs f c Xe = (x : ℂ)) →
+      (∀ f, SExpr.evalF shDefs f c Ye = (y : ℂ)) →
+      SExpr.evalF shDefs (F + (k+1)) c (SExpr.app "xorN" [Ke, Xe, Ye])
+        = ((xorNN k x y : Nat) : ℂ) := by
+  intro k
+  induction k with
+  | zero =>
+      intro F c Ke Xe Ye hK _ _
+      have hf : F + (0+1) = F + 1 := by omega
+      rw [hf, sh_xorN_unfold F c Ke Xe Ye, hK F]
+      set c' : Ctx := { c with vars := [("k", ((0:Nat):ℂ)),
+                                        ("x", SExpr.evalF shDefs F c Xe),
+                                        ("y", SExpr.evalF shDefs F c Ye)] ++ c.vars } with hc'
+      refine valN_iteCmp_eq shDefs F c' _ _ _ _ 0 0 (xorNN 0 x y)
+        (valN_var _ _ _ _ _ rfl) (valN_lit _ _ _ _) ?_ ?_
+      · intro _; exact valN_lit _ _ _ _
+      · intro hne; exact absurd rfl hne
+  | succ K ih =>
+      intro F c Ke Xe Ye hK hX hY
+      have hf : F + (K+1+1) = (F + (K+1)) + 1 := by omega
+      rw [hf, sh_xorN_unfold (F + (K+1)) c Ke Xe Ye, hK (F+(K+1)), hX (F+(K+1)), hY (F+(K+1))]
+      set c' : Ctx := { c with vars := [("k", ((K+1:Nat):ℂ)), ("x", (x:ℂ)), ("y", (y:ℂ))]
+                              ++ c.vars } with hc'
+      have hvk : ∀ f, SExpr.evalF shDefs f c' (SExpr.var "k") = ((K+1:Nat):ℂ) :=
+        fun f => valN_var _ _ _ _ _ rfl
+      have hvx : ∀ f, SExpr.evalF shDefs f c' (SExpr.var "x") = ((x:Nat):ℂ) :=
+        fun f => valN_var _ _ _ _ _ rfl
+      have hvy : ∀ f, SExpr.evalF shDefs f c' (SExpr.var "y") = ((y:Nat):ℂ) :=
+        fun f => valN_var _ _ _ _ _ rfl
+      have hpred : ∀ f, SExpr.evalF shDefs f c' (SExpr.sub (.var "k") (.lit 1)) = ((K:Nat):ℂ) := by
+        intro f
+        have h := valN_sub shDefs f c' (.var "k") (.lit 1) (K+1) 1 (hvk f)
+          (valN_lit _ _ _ _) (by omega)
+        simpa using h
+      have hrec : SExpr.evalF shDefs (F + (K+1)) c'
+          (SExpr.app "xorN" [SExpr.sub (.var "k") (.lit 1), .var "x", .var "y"])
+          = ((xorNN K x y : Nat) : ℂ) := ih F c' _ _ _ hpred hvx hvy
+      have hbx : SExpr.evalF shDefs (F + (K+1)) c'
+          (SExpr.app "bit" [.var "x", SExpr.sub (.var "k") (.lit 1)])
+          = ((bitN x K : Nat) : ℂ) := by
+        have e : F + (K+1) = (F+K) + 1 := by omega
+        rw [e]; exact sh_bit_value (F+K) c' _ _ x K (hvx _) (hpred _)
+      have hby : SExpr.evalF shDefs (F + (K+1)) c'
+          (SExpr.app "bit" [.var "y", SExpr.sub (.var "k") (.lit 1)])
+          = ((bitN y K : Nat) : ℂ) := by
+        have e : F + (K+1) = (F+K) + 1 := by omega
+        rw [e]; exact sh_bit_value (F+K) c' _ _ y K (hvy _) (hpred _)
+      refine valN_iteCmp_eq shDefs (F + (K+1)) c' _ _ _ _ (K+1) 0 (xorNN (K+1) x y)
+        (hvk _) (valN_lit _ _ _ _) ?_ ?_
+      · intro hc0; exact absurd hc0 (by omega)
+      · intro _
+        exact valN_add _ _ _ _ _ (xorNN K x y) ((Nat.xor (bitN x K) (bitN y K)) * 2^K) hrec
+          (valN_mul _ _ _ _ _ _ _ (valN_xor _ _ _ _ _ _ _ hbx hby)
+            (valN_pow _ _ _ _ _ 2 K (valN_lit _ _ _ _) (hpred _)))
+
+/-! ## the BIT characterisation — what a row actually reads -/
+
+theorem xorNN_lt (k x y : Nat) : xorNN k x y < 2^k := by
+  induction k with
+  | zero => simp [xorNN]
+  | succ m ih =>
+      have hb : Nat.xor (bitN x m) (bitN y m) ≤ 1 := by
+        unfold bitN
+        cases Nat.testBit x m <;> cases Nat.testBit y m <;> decide
+      have : (2:Nat)^(m+1) = 2^m + 2^m := by rw [pow_succ]; ring
+      show xorNN m x y + (Nat.xor (bitN x m) (bitN y m)) * 2^m < 2^(m+1)
+      have := Nat.mul_le_mul_right (2^m) hb
+      omega
+
+/-- the `Nat`-valued xor of two BITS is the `Bool` xor, as a 0/1 literal. -/
+theorem bitN_xor_eq (x y k : Nat) :
+    Nat.xor (bitN x k) (bitN y k)
+      = if (Nat.testBit x k ^^ Nat.testBit y k) then 1 else 0 := by
+  unfold bitN
+  cases Nat.testBit x k <;> cases Nat.testBit y k <;> rfl
+
+/-- ★★★★★ **`xorN k x y` IS THE LOW-`k` BITWISE XOR.**  Bit `j < k` is `x_j ⊕ y_j`.  This is the
+    form the corpus's `ensures` cells are written in. -/
+theorem testBit_xorNN (x y : Nat) :
+    ∀ (k j : Nat), j < k → Nat.testBit (xorNN k x y) j = (Nat.testBit x j ^^ Nat.testBit y j) := by
+  intro k
+  induction k with
+  | zero => intro j hj; omega
+  | succ m ih =>
+      intro j hj
+      have hlt : xorNN m x y < 2^m := xorNN_lt m x y
+      show Nat.testBit (xorNN m x y + (Nat.xor (bitN x m) (bitN y m)) * 2^m) j = _
+      rw [bitN_xor_eq]
+      by_cases hb : (Nat.testBit x m ^^ Nat.testBit y m) = true
+      · rw [if_pos hb, Nat.one_mul, Nat.add_comm]
+        by_cases hjm : j = m
+        · subst hjm
+          rw [Nat.testBit_two_pow_add_eq, Nat.testBit_lt_two_pow hlt, hb]
+          rfl
+        · rw [Nat.testBit_two_pow_add_gt (by omega : j < m), ih j (by omega)]
+      · rw [Bool.not_eq_true] at hb
+        rw [if_neg (by simp [hb]), Nat.zero_mul, Nat.add_zero]
+        by_cases hjm : j = m
+        · subst hjm
+          rw [Nat.testBit_lt_two_pow hlt, hb]
+        · exact ih j (by omega)
+
+theorem sh_xorN_value_is_satisfiable (c : Ctx) :
+    SExpr.evalF shDefs 3 c (SExpr.app "xorN" [SExpr.lit 2, SExpr.lit 1, SExpr.lit 3])
+      = ((2 : Nat) : ℂ) := by
+  have h := sh_xorN_value 1 3 2 0 c (SExpr.lit 2) (SExpr.lit 1) (SExpr.lit 3)
+    (fun _ => valN_lit _ _ _ _) (fun _ => valN_lit _ _ _ _) (fun _ => valN_lit _ _ _ _)
+  have e : xorNN 2 1 3 = 2 := by decide
+  rw [e] at h
+  exact h
+
 end FormalRV.QParamSpec.CorpusShor
