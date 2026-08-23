@@ -15,11 +15,11 @@ the measurement is cited and the document is named as stale.
                               1370 `✓ verifier ACCEPTS`,  0 `error:`,  0 `declaration uses 'sorry'`,
                               0 verifier REJECTs.        wall clock ≈ 14 min (not a replay)
 
-`Exercise/SPECS.md` §D and D12 say the opposite — *"all six `Exercise.Spec.*` modules are EXIT 1
-today"*, blamed on `CostSym.lean` / `FormalRV/Lang/Elab.lean`. **That is stale.** The frozen-tree
+`FormalRV/QParamSpec/SPECS.md` §D and D12 say the opposite — *"all six `FormalRV.QParamSpec.*` modules are EXIT 1
+today"*, blamed on `CostSym.lean` / `FormalRV/QParam/Elab.lean`. **That is stale.** The frozen-tree
 breakage it describes is fixed. §D must be re-taken before anyone plans around it.
 
-All 16 occurrences of the token `sorry` under `Exercise/` are in prose. There are no real ones.
+All 16 occurrences of the token `sorry` under `FormalRV/QParamSpec/` are in prose. There are no real ones.
 
 Size: **1900 theorems · 1235 `#verify_clean` · 300 `#guard` · 42k lines.**
 
@@ -27,13 +27,13 @@ Size: **1900 theorems · 1235 `#verify_clean` · 300 `#guard` · 42k lines.**
 
 Verified three independent ways:
 
-    git ls-tree -r HEAD --name-only -- Exercise Exercise.lean   →  0 files
-    git log --all --oneline        -- Exercise Exercise.lean    →  EMPTY (all local + origin/*)
+    git ls-tree -r HEAD --name-only -- Exercise FormalRV.QParamSpec.lean   →  0 files
+    git log --all --oneline        -- Exercise FormalRV.QParamSpec.lean    →  EMPTY (all local + origin/*)
     git rev-parse --abbrev-ref @{u}                             →  no upstream configured
 
 * **63 paths are staged-only** (`git diff --cached`) — present in the index, in no commit.
-* **2 paths are fully untracked**: `Exercise/Core/Ledger.lean`, `Exercise/Spec/MeasAdderAncilla.lean`.
-* `Exercise.lean` in the **index does not import either of them**; the worktree copy imports both
+* **2 paths are fully untracked**: `FormalRV/QParamSpec/Core/Ledger.lean`, `FormalRV/QParamSpec/MeasAdderAncilla.lean`.
+* `FormalRV.QParamSpec.lean` in the **index does not import either of them**; the worktree copy imports both
   (`:69`, `:138`). So even `git commit` as things stand produces a tree that does not build.
 * `MeasAdderAncilla.lean` is where `measAdderSpecProved : GadgetSpec` lives — **the "MeasAdder is
   10 of 10" headline is carried entirely by an untracked file.**
@@ -61,7 +61,7 @@ term with no remaining hypotheses.
 | 4 | **Lookup** | `lookupSpec_fourSlotsFilled d tbl hS hR hRdepth` | **3** — `S_holds` ∀, `R_holds`, `R_depth_holds` | `Spec/LookupStructure.lean:727` |
 | 5 | **Shor** | `shorSpec_structuralSlotsFilled hBridge hA hR hRd hN` | **5**, one **provably FALSE** | `Spec/ShorStructure.lean:1044` |
 
-`Exercise/SPECS.md` §A is stale in the **pessimistic** direction on three rows: it lists Grover's
+`FormalRV/QParamSpec/SPECS.md` §A is stale in the **pessimistic** direction on three rows: it lists Grover's
 `S` as *"the suite's last open line"* (discharged — `grover_S_holds`, `GroverSClose.lean:244`),
 MeasAdder as 8/10 (now 10/10), and Lookup's `S` as `⚠REFUTED` (repaired by the
 `unaryQROM → unaryQROMCoh` repoint; `lookup_S_holds_at_demo` is proved at the demo point).
@@ -103,7 +103,7 @@ loops-symbolic `pevalAt` object, where `loopsRun` is *false* at `n = 2`.
   hand-written Lean AST     ──Core/Elab────▶ Circ            ← THE DESIGN.  No reader exists.
 ```
 
-`Exercise/Parser.lean` builds `Circ` directly and contains **zero** references to `SCirc`,
+`FormalRV/QParamSpec/Parser.lean` builds `Circ` directly and contains **zero** references to `SCirc`,
 `SGadgetDef` or `MapDef`. Its grammar is the inverse of the legacy `Circ` pretty-printer:
 
 | `.qprog` accepts | emits | LANGUAGE.md says |
@@ -117,7 +117,7 @@ loops-symbolic `pevalAt` object, where `loopsRun` is *false* at `n = 2`.
 | `name(args)` (`:247`) | `Circ.call nm args **MapExpr.idM**` | `g[w] @ m` |
 | `prims` header (`:246`) | `Circ.prim` | **DELETED** — canonical lowering refuses it |
 
-And the `.qprog` files **are** the programs — `Exercise/Programs.lean` declares all five with
+And the `.qprog` files **are** the programs — `FormalRV/QParamSpec/Programs.lean` declares all five with
 `qprog_def`, and `scripts/check_qprog_sole_source.py` (a CI step) refuses a hand-written Lean term
 creeping back in. ⇒ **the sole source of every program in the suite is written in the language the
 design document deleted.**
@@ -141,7 +141,7 @@ design document deleted.**
 
 Census: **615 `idM` mentions, 22 non-identity `MapExpr` constructions**, and *not one of them is in
 a shipped program* — the 22 are all in `Spec/Placement.lean` and `Core/Smoke.lean`, i.e. in the
-files written to demonstrate the feature. `Exercise/Spec/Placement.lean:12-17` states this itself:
+files written to demonstrate the feature. `FormalRV/QParamSpec/Placement.lean:12-17` states this itself:
 
 > **AND THE FIVE EXERCISE PROGRAMS NEVER USE IT.** … *a mandatory field exercised only at its
 > identity is a field whose defects cannot surface, and the suite that is supposed to justify the
@@ -194,7 +194,7 @@ buildable tree and names its own acceptance test.
 
 | # | action | acceptance |
 |---|---|---|
-| 0.1 | `git add Exercise/Core/Ledger.lean Exercise/Spec/MeasAdderAncilla.lean Exercise.lean lakefile.toml .github/workflows/lean_action_ci.yml scripts/check_qprog_sole_source.py` | `git status --porcelain -- Exercise` is empty |
+| 0.1 | `git add FormalRV/QParamSpec/Core/Ledger.lean FormalRV/QParamSpec/MeasAdderAncilla.lean FormalRV.QParamSpec.lean lakefile.toml .github/workflows/lean_action_ci.yml scripts/check_qprog_sole_source.py` | `git status --porcelain -- Exercise` is empty |
 | 0.2 | commit **all 65 paths in one commit** | `git ls-tree -r HEAD -- Exercise \| wc -l` = 65 |
 | 0.3 | verify the committed tree builds **from a clean worktree**, not from this directory | `git worktree add /tmp/x HEAD && cd /tmp/x && lake build Exercise` → EXIT 0 |
 | 0.4 | push; set upstream | `git rev-parse --abbrev-ref @{u}` resolves |
@@ -213,10 +213,10 @@ directory cannot distinguish "committed" from "present on disk".
 | 1.1 | add `lake build Exercise` to `lean_action_ci.yml` | today CI builds only `FormalRV`; the two Exercise steps that exist (`ParserCheck`, `ProgramsQ`) do not import `Spec/` |
 | 1.2 | add a step that **fails on a `#verify_clean` REJECT** | 1235 `#verify_clean` are currently checked only as a side effect of `lake build`, which does not re-emit cached messages on a replay |
 | 1.3 | extend `scripts/check_semantics_rails.py`'s `SCAN_DIRS` (`:65`) from `["FormalRV"]` to include `Exercise` | the one-semantics guard has never scanned the directory that defines a whole new elaboration column |
-| 1.4 | add a `sorry`/`decide`/`native_decide`-in-theorem lint over `Exercise/` | there is **one live violation**: `Spec/Lookup.lean:1159` uses `decide` inside `lookupProg_is_lookupProgOLD_with_the_coherent_release`, while the suite's own ban is written out at `MeasAdderResource.lean:595` and asserted satisfied in 12 docstrings |
+| 1.4 | add a `sorry`/`decide`/`native_decide`-in-theorem lint over `FormalRV/QParamSpec/` | there is **one live violation**: `Spec/Lookup.lean:1159` uses `decide` inside `lookupProg_is_lookupProgOLD_with_the_coherent_release`, while the suite's own ban is written out at `MeasAdderResource.lean:595` and asserted satisfied in 12 docstrings |
 | 1.5 | fix 1.4's finding | replace with `Circ`-level `rfl` on a closed `Bool`, the pattern `Placement.lean:91` already uses |
 
-**Acceptance:** a deliberately broken `Exercise/Spec/DJ.lean` turns CI red. Test it — a gate never
+**Acceptance:** a deliberately broken `FormalRV/QParamSpec/DJ.lean` turns CI red. Test it — a gate never
 observed failing is not a gate.
 
 **Effort: ~half a day.**
@@ -232,10 +232,10 @@ This is the structural item. Today the suite has two concrete languages and a ru
   TARGET
   ──────
   Exercise/programs/*.prog
-        │  Exercise/Parser.lean          (retargeted)
+        │  FormalRV/QParamSpec/Parser.lean          (retargeted)
         ▼
   SCirc + SGadgetEnv + SMapEnv
-        │  Exercise/Core/Elab.lean       (unchanged — widths, cwidths, maps, obligations)
+        │  FormalRV/QParamSpec/Core/Elab.lean       (unchanged — widths, cwidths, maps, obligations)
         ▼
   Circ  ──toBaseCom──▶ BaseCom ──c_eval──▶ density semantics
                       └──costSym / opSupports──▶ resource
@@ -243,7 +243,7 @@ This is the structural item. Today the suite has two concrete languages and a ru
 
 | # | deliverable | note |
 |---|---|---|
-| 2.1 | `Exercise/Parser.lean` → `Except String (SGadgetEnv × SMapEnv × SCirc × Option GExpr)` | the `Option GExpr` is the top-level `c:` declaration |
+| 2.1 | `FormalRV/QParamSpec/Parser.lean` → `Except String (SGadgetEnv × SMapEnv × SCirc × Option GExpr)` | the `Option GExpr` is the top-level `c:` declaration |
 | 2.2 | grammar for the **declaration** forms: `gadget g[q: W, c: K](p₁,…):` and `map f(a)(i) = e` | `SGadgetDef.width`/`.cwidth` and `MapDef` already exist; this is a reader, not a design change |
 | 2.3 | grammar for the **call** form `g[w] @ m` and the sugar `@ (a ..< b)` | item 6 of §1.2 — currently absent from the AST too, so `SMap` gains a width or `callG` gains one |
 | 2.4 | `when s[k]:` / `measure q -> s[k]` / `for lo <= i < hi:` / `for lo < i < hi:` | replaces `if c[q]:` / `measure(q) → c[i]` / `..<` |
@@ -258,7 +258,7 @@ This is the structural item. Today the suite has two concrete languages and a ru
 **identical with and without the `c:` declaration**. Phase 2 must extend that to all five:
 
     theorem <p>_prog_file_is_the_program :
-      elabCirc <genv> <menv> <width> (parse "programs/<P>.prog") = .ok Exercise.Programs.<p>  := rfl
+      elabCirc <genv> <menv> <width> (parse "programs/<P>.prog") = .ok FormalRV.QParamSpec.Programs.<p>  := rfl
 
 ⇒ **Phase 2 changes no circuit and therefore invalidates no spec proof.** That is the whole reason
 it comes before Phase 4.
@@ -268,7 +268,7 @@ it comes before Phase 4.
 soundness theorem, referenced only in those two files; and `desugarD`'s `CX → ctrl (X)` rewrite is
 **not free on the canonical rail** — `toBaseCom` gives `CX a b` a dedicated `Com.embedU (CNOT a b)`
 arm while `ctrl a (X b)` goes through the general `.ctrl` arm, and nothing identifies them. If the
-five acceptance theorems above land as raw `rfl` against `Exercise.Programs.<p>` (not against
+five acceptance theorems above land as raw `rfl` against `FormalRV.QParamSpec.Programs.<p>` (not against
 `refF …`), both risks disappear. **Aim for that; if a program will not close without `refF`, that
 is a finding, not a detail.**
 
@@ -286,7 +286,7 @@ These are prerequisites for trusting anything Phase 5 concludes.
 | 3.2 | symbolic `cwidth` is never checked — `litWidth e = none` ⇒ `slotErr` admits every slot; `cwidthViolations` has the same hole | emit a residual `Obligation` instead of admitting | major |
 | 3.3 | top-level classical declaration is **off by default** (`Ctx.top` `cw := none`; 4 of 75 `elabCirc` sites pass `some`) | make `cw` mandatory at `elabProgram`, `none` an explicit `Option` the caller must write | major |
 | 3.4 | "call arity — width mismatch = parse error" is unimplemented; `WF.callArityRefusals` exists but is never called from `elabProgram` | give `callG` a width and wire `callArityRefusals` into `elabProgram` | major |
-| 3.5 | `Core/WireCensus.lean` is 43 `#guard`s / **0 theorems**, and its traversals are `partial def` (no equation lemmas, un-reasonable-about in the kernel) — yet `Exercise.lean:55-61` cites it as the licence for the whole `Disjoint` procedure | either make the walk structural (`Core/Ledger.lean` already derives one traversal from a unit + binary compose — reuse it) or demote the citation | major |
+| 3.5 | `Core/WireCensus.lean` is 43 `#guard`s / **0 theorems**, and its traversals are `partial def` (no equation lemmas, un-reasonable-about in the kernel) — yet `FormalRV.QParamSpec.lean:55-61` cites it as the licence for the whole `Disjoint` procedure | either make the walk structural (`Core/Ledger.lean` already derives one traversal from a unit + binary compose — reuse it) or demote the citation | major |
 
 **Effort: 3–4 days. 3.1 first — it is the only one that can make a *discharged* obligation wrong.**
 

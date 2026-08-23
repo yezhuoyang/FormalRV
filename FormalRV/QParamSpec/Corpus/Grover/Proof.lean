@@ -1,4 +1,4 @@
-import FormalRV.QParamSpec.CorpusShor
+import FormalRV.QParamSpec.Corpus.Shor.Proof
 
 /-!
 # `20_Grover.prog` MEETS THE CORPUS RAIL — the AND-chain's VALUE COLUMN
@@ -31,9 +31,9 @@ open FormalRV.QParamSpec.CorpusRail
 open FormalRV.QParamSpec.CorpusShor
 open FormalRV.BQAlgo
 
-prog_env grGadgets from "FormalRV/QParamSpec/QParam/20_Grover.prog"
-qparmspec_defs grDefs from "FormalRV/QParamSpec/QParam/20_Grover.prog"
-qparmspec_def grAndChainReq from "FormalRV/QParamSpec/QParam/20_Grover.prog" for "andChain"
+prog_env grGadgets from "FormalRV/QParamSpec/Corpus/Grover/20_Grover.prog"
+qparmspec_defs grDefs from "FormalRV/QParamSpec/Corpus/Grover/20_Grover.prog"
+qparmspec_def grAndChainReq from "FormalRV/QParamSpec/Corpus/Grover/20_Grover.prog" for "andChain"
 
 theorem grAndChainReq_present :
     (grAndChainReq.assumes.isSome && grAndChainReq.ensures.isSome) = true := rfl
@@ -593,7 +593,7 @@ branch needs no conversion — but `rw [show anc = anc + 0 …]` rewrites EVERY 
 ones inside `acRFold anc` and `strideWires anc`, and the goal stops matching.  Normalise the
 HYPOTHESIS with `Nat.add_zero` instead. -/
 
-qparmspec_def grAndChainRevReq from "FormalRV/QParamSpec/QParam/20_Grover.prog" for "andChainRev"
+qparmspec_def grAndChainRevReq from "FormalRV/QParamSpec/Corpus/Grover/20_Grover.prog" for "andChainRev"
 
 theorem grAndChainRevReq_present :
     (grAndChainRevReq.assumes.isSome && grAndChainRevReq.ensures.isSome) = true := rfl

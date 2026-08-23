@@ -40,10 +40,10 @@ Three things, in priority order. The third is the point; the first two exist to 
 
 ## WHERE THINGS ACTUALLY STAND
 
-A full proof audit ran (`FormalRV/Lang/PROOF_AUDIT.md`, summarised in the handoff). Two numbers set
+A full proof audit ran (`FormalRV/QParam/PROOF_AUDIT.md`, summarised in the handoff). Two numbers set
 the agenda:
 
-- **0 of 1,029 `#verify_clean` gates in `FormalRV/Lang/` currently pass.** The Layer-1 module that 19
+- **0 of 1,029 `#verify_clean` gates in `FormalRV/QParam/` currently pass.** The Layer-1 module that 19
   of 20 modules import has two `sorry`-valued definitions.
 - **97.2% of the tree's 21,372 theorems are tied to no spec at all**, and at the algorithm level the
   three audit columns are 100% free-standing.
@@ -54,7 +54,7 @@ opposite of the truth. Nothing screamed because the column has not compiled in a
 
 ## START HERE
 
-**Step 1 — fix two match arms.** `FormalRV/Lang/Elab.lean:338` (`isGround`) and `:352` (`depth`) need
+**Step 1 — fix two match arms.** `FormalRV/QParam/Elab.lean:338` (`isGround`) and `:352` (`depth`) need
 the new `MapExpr` field. This un-`sorry`s both definitions, returns 11 of the 13 rejecting gates, and
 stops `circUnitary?`'s `fuel := depth c` being a `sorry`. **Nothing in the project is checkable until
 this lands.** Half a day.
@@ -75,9 +75,9 @@ Then one reconciliation build; report a single verdict with the exit code.
 
 **Step 3 — delete or restate the 10 now-false theorems** (handoff, repair order item 4). `ExJK`'s five
 should be **deleted**: the blocker they document is gone, and one of them is what
-`Exercise/Spec/Shor.lean:45` cites as the Shor blocker. This is the largest single spec gain available
+`FormalRV/QParamSpec/Shor.lean:45` cites as the Shor blocker. This is the largest single spec gain available
 — it makes J1 and K1 provable at all. Then write or delete the two dangling citations at
-`GateLangLower.lean:134-135`; `FormalRV/Lang/CtrlRewire.lean` has never existed, so the rewired arm is
+`GateLangLower.lean:134-135`; `FormalRV/QParam/CtrlRewire.lean` has never existed, so the rewired arm is
 currently asserted-correct by a comment pointing at a missing file.
 
 **Step 4 — verify the congruence repair** (`CircBaseComCongr.lean`, five named declarations), then fix

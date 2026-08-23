@@ -13,7 +13,7 @@
 >   invariant, proved for every surface program by `elabCore_classicalOK`.
 >   ★ Separately: the SURFACE already cannot alias — `SCirc.measure`'s destination is a `String`,
 >   so no wire index is writable there.  The proposal's "BEFORE" snippet is
->   `Exercise/Parser.lean`, which emits frozen `Circ` and never touches `Elab.lean`.
+>   `FormalRV/QParamSpec/Parser.lean`, which emits frozen `Circ` and never touches `Elab.lean`.
 >
 > * **§3 "`R_space` splits into two independently checkable numbers" — TRUE, AND IT NEEDS NO
 >   LANGUAGE CHANGE.**  `Circ.qubitWires`/`qubitFootprint` (`GateLang.lean:1115`/`:1142`) and
@@ -36,9 +36,9 @@
 
 **Principle.** Every one of these is the same move: *declare what the checker can decide, instead of
 leaving it in wire arithmetic for the prover to re-establish.* Nothing here is a new notation —
-each is an extension of something `Exercise/LANGUAGE.md` or `Exercise/Core/Syntax.lean` already has.
+each is an extension of something `FormalRV/QParamSpec/LANGUAGE.md` or `FormalRV/QParamSpec/Core/Syntax.lean` already has.
 
-Measured motivation: `Exercise/Spec/GroverIterate.lean` (35) and `GroverMcz.lean` (27) between them
+Measured motivation: `FormalRV/QParamSpec/GroverIterate.lean` (35) and `GroverMcz.lean` (27) between them
 thread **62** hand-rolled `hsep`/`hdim`/`hfit`/`hanc` side conditions. `GroverDepth.lean` has **0** —
 the resource column never needs them. This is a semantics-column cost, and it is all placement.
 
@@ -46,7 +46,7 @@ the resource column never needs them. This is a semantics-column cost, and it is
 
 ## 1. GADGET WIDTH — the field already exists, the surface does not use it
 
-`Exercise/Core/Syntax.lean:534` already declares `SGadgetDef.width : GExpr` with the comment *"The
+`FormalRV/QParamSpec/Core/Syntax.lean:534` already declares `SGadgetDef.width : GExpr` with the comment *"The
 body may mention only local wires `0 … width-1`"*. No `.qprog` gadget uses it.
 
 ### BEFORE — `Exercise/programs/Grover.qprog`
@@ -73,7 +73,7 @@ gadget andChain[q: 2·n - 2](n):
 ```
 
 The ancillas are *inside the gadget's own width*. Disjointness is now a property of the DECLARATION,
-decided once by `Exercise/Core/Disjoint.lean` — which already *"DECIDES rather than defers to a proof
+decided once by `FormalRV/QParamSpec/Core/Disjoint.lean` — which already *"DECIDES rather than defers to a proof
 obligation"* (`:257`) and is decided *"for every `n` and every placement"* (`:367`).
 
 ⇒ `hsep : m + 2 < anc` and `hdim : off + anc + m < dim` stop existing. That is the 62.
@@ -251,8 +251,8 @@ so it is a LAYOUT parameter, not a placement. The criterion must distinguish "ad
 
 ### 5.2 Where it goes — reuse the walk, do not add one
 
-`Exercise/Core/WireCensus.lean` already walks all 251 wire expressions of the five programs and
-their gadget closures; `Exercise/Core/Disjoint.lean` already DECIDES affine disjointness (`:257`,
+`FormalRV/QParamSpec/Core/WireCensus.lean` already walks all 251 wire expressions of the five programs and
+their gadget closures; `FormalRV/QParamSpec/Core/Disjoint.lean` already DECIDES affine disjointness (`:257`,
 `:367`). The checker is a CLASSIFIER over that same walk:
 
     def placementParams : SGadgetDef → List String   -- params occurring ONLY in wire positions
@@ -271,14 +271,14 @@ and it is the same shape as the `#guard`s that already pin the cost column.
 * **Do not ship the guard before the port.** Today all five programs FAIL it — that is the finding,
   not a regression. A guard added early is a red build that teaches nothing.
 * **A refusal must be ATTRIBUTABLE.** `placementParams` must name the parameter AND a witnessing
-  occurrence, not merely return `false`. `Exercise/Core/WF.lean:22` is explicit that *"a refusal that
+  occurrence, not merely return `false`. `FormalRV/QParamSpec/Core/WF.lean:22` is explicit that *"a refusal that
   says 'I could not discharge injectivity' is indistinguishable from a bug"*, which is why that lane
   emits CHECKED WITNESSES. Same standard here.
 
 ### 5.5 The payoff, as a number rather than an argument
 
-After the port, re-count `hsep`/`hdim`/`hfit`/`hanc` in `Exercise/Spec/GroverMcz.lean` (**27** today)
-and `Exercise/Spec/GroverIterate.lean` (**35** today). **If those numbers do not fall, the design did
+After the port, re-count `hsep`/`hdim`/`hfit`/`hanc` in `FormalRV/QParamSpec/GroverMcz.lean` (**27** today)
+and `FormalRV/QParamSpec/GroverIterate.lean` (**35** today). **If those numbers do not fall, the design did
 not pay, and the port should be reconsidered rather than defended.** That is the acceptance test for
-this whole proposal — and `Exercise/Spec/GroverDepth.lean`'s **0** is the control showing the metric
+this whole proposal — and `FormalRV/QParamSpec/GroverDepth.lean`'s **0** is the control showing the metric
 is not vacuous.

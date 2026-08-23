@@ -17,11 +17,11 @@ the tree contains.
 
 | target | result |
 |---|---|
-| `Exercise.Spec.DJ` | **9 of 9 CLOSED**, 129 gates, EXIT=0 |
-| `Exercise.Spec.Grover` | **3 of 6** — `W`, `R_count`, `N` — 217 gates, EXIT=0, 0 REJECT |
-| `Exercise.Spec.MeasAdder` | **RED**, pre-existing (`:614` `rfl` fails; `measAdder_n_one_is_degenerate` REJECTS) |
-| `Exercise.Spec.Lookup`, `Exercise.Spec.Shor` | build, obligations largely open |
-| `FormalRV.Lang.DepthOne` | NEW this session, tracked, in `FormalRV/Lang.lean`, EXIT=0 |
+| `FormalRV.QParamSpec.DJ` | **9 of 9 CLOSED**, 129 gates, EXIT=0 |
+| `FormalRV.QParamSpec.Grover` | **3 of 6** — `W`, `R_count`, `N` — 217 gates, EXIT=0, 0 REJECT |
+| `FormalRV.QParamSpec.MeasAdder` | **RED**, pre-existing (`:614` `rfl` fails; `measAdder_n_one_is_degenerate` REJECTS) |
+| `FormalRV.QParamSpec.Lookup`, `FormalRV.QParamSpec.Shor` | build, obligations largely open |
+| `FormalRV.QParam.DepthOne` | NEW this session, tracked, in `FormalRV/QParam.lean`, EXIT=0 |
 | `lake build Exercise` | EXIT=1 — **only** MeasAdder |
 
 ⚠ `Ex5_CallCapture` and `ExD_CtrlEmbedIte` are red in the **inherited** working tree from an
@@ -79,7 +79,7 @@ none of the recent additions.
 
 ### MeasAdder — RED, fix first if you want the library green
 
-`Exercise/Spec/MeasAdder.lean:614` `rfl` failure plus a `sorryAx` REJECT. Untouched this session.
+`FormalRV/QParamSpec/MeasAdder.lean:614` `rfl` failure plus a `sorryAx` REJECT. Untouched this session.
 
 ### Lookup, Shor — largely open
 
@@ -128,7 +128,7 @@ is exactly `trace_superOf`'s only side condition). Grover does not import Ex1; *
 ## ★★ THE CONSOLIDATION WORK (this is the second half of the mission)
 
 ### Canonical path — depth is merged, two items remain
-`Layering` §5 is now the canonical all-gate ASAP depth; `FormalRV/Lang/DepthOne.lean` PROVES
+`Layering` §5 is now the canonical all-gate ASAP depth; `FormalRV/QParam/DepthOne.lean` PROVES
 `ExA.circDepth? = ExB.gateDepth = Layering.circDepth?` and `ExH.circDepth = (circDepth?).getD 0`.
 - ⚠ **`ExE.circLayerDepth` is PROVED to DISAGREE** (`exE_disagrees_on_cif`: `some 3` vs `some 2` on
   one `measure ⨾ cif`). Its `cellsOf` emits a spurious cell per `.cif` and never refuses.
@@ -180,7 +180,7 @@ Build each in a scratch module before believing any of it.
 
 - **Do not hand-roll an instance-specific lemma family.** `gN_k1_reads` was proved with ~39
   `n = 2`-specific lemmas while `superOf`/`trace_superOf`/`c_eval_finset_sum` sat ALREADY IMPORTED
-  and unused (`grep -c superOf Exercise/Spec/Grover.lean` was `0`). Instance families **cannot reach
+  and unused (`grep -c superOf FormalRV/QParamSpec/Grover.lean` was `0`). Instance families **cannot reach
   `∀n`** — which is exactly where `grover_S` stalled. Before the SECOND lemma of a state family,
   grep the import closure for a parametric object and instantiate it.
 - **Do not build a new operator layer** when the framework can express the STATE. See the L1/L2/L3

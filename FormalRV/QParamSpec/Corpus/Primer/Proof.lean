@@ -25,7 +25,7 @@ import FormalRV.QParamSpec.FromProg
 import FormalRV.QParamSpec.QParamMeaning
 -- ★★★★★★ THE ONE PROOF PATH.  `c_eval_pure_of_basis_action` and its gate corollaries live there,
 -- NOT here — a row that re-derives them is building a second rail.
-import FormalRV.QParamSpec.CorpusRail
+import FormalRV.QParamSpec.Corpus.Rail
 
 namespace FormalRV.QParamSpec.CorpusPrimer
 
@@ -40,15 +40,15 @@ open FormalRV.QParamSpec.CorpusRail
 `program` section, which `00_GRAMMAR.md` explicitly sanctions ("Shared cells belong in
 `01_primer.prog`, which every other file `use`s"). `prog_def` would have nothing to name. -/
 
-prog_env primerGadgets from "FormalRV/QParamSpec/QParam/01_primer.prog"
+prog_env primerGadgets from "FormalRV/QParamSpec/Corpus/Primer/01_primer.prog"
 
 /-! ## §2 THE SPEC HALF — the corpus's blocks, as `SpecBlock`s
 
 Read by `qparmspec_def` through `QParamParser`, which resolves the `define` table (`bit`, `delta`,
 `popCountBelow`, `maj3`, `hIter`, `djF`) that the program reader deliberately does not read. -/
 
-qparmspec_def probeReq  from "FormalRV/QParamSpec/QParam/01_primer.prog" for "probe"
-qparmspec_defs primerDefs from "FormalRV/QParamSpec/QParam/01_primer.prog"
+qparmspec_def probeReq  from "FormalRV/QParamSpec/Corpus/Primer/01_primer.prog" for "probe"
+qparmspec_defs primerDefs from "FormalRV/QParamSpec/Corpus/Primer/01_primer.prog"
 
 /-! ## §3 ★★★ THE FIRST PINS — the corpus is really what these constants say
 
@@ -238,7 +238,7 @@ duplicating.  The rule it needs — `c_eval_cx_basis` — does NOT live here: it
 The hypotheses below are exactly the block's own `requires` (`a ≠ w ∧ a < dim ∧ w < dim`); nothing
 stronger is assumed, and `hA`/`hW` merely NAME what the context reads those two variables as. -/
 
-qparmspec_def deferMzReq from "FormalRV/QParamSpec/QParam/01_primer.prog" for "deferMz"
+qparmspec_def deferMzReq from "FormalRV/QParamSpec/Corpus/Primer/01_primer.prog" for "deferMz"
 
 /-- ★★★ **`deferMz` LOWERS TO TWO CNOTs** — `Com.useq`, from the corpus's `CX(a,w); CX(w,a)`. -/
 theorem deferMz_lower (dim A W off : Nat) :
@@ -322,7 +322,7 @@ theorem deferMz_correct (de : DefEnv) (fuel : Nat) (c : Ctx) (dim A W : Nat)
 ⚠ The corpus nests `;` to the RIGHT — `seq A (seq B C)`, not `seq (seq A B) C`.  The left-nested
 pin was refused by `rfl`, which is the parser telling the truth about its own output. -/
 
-qparmspec_def qubitSwapReq from "FormalRV/QParamSpec/QParam/01_primer.prog" for "qubitSwap"
+qparmspec_def qubitSwapReq from "FormalRV/QParamSpec/Corpus/Primer/01_primer.prog" for "qubitSwap"
 
 theorem qubitSwap_binders :
     qubitSwapReq.binders = [("u", some (.lit 2)), ("v", some (.lit 2))] := rfl
@@ -442,7 +442,7 @@ a `String` `==`, and a bare `rw [SExpr.evalF]` hits the RIGHT-hand side first. -
 
 open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Framework.BaseCom Matrix FormalRV.BQAlgo
 
-qparmspec_def majReq from "FormalRV/QParamSpec/QParam/01_primer.prog" for "MAJ"
+qparmspec_def majReq from "FormalRV/QParamSpec/Corpus/Primer/01_primer.prog" for "MAJ"
 
 theorem maj_binders : majReq.binders
     = [("u", some (.lit 2)), ("v", some (.lit 2)), ("w", some (.lit 2))] := rfl

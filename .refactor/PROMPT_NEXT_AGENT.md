@@ -33,10 +33,10 @@ claims that must be rewritten in the same pass.
   the canonical path. ★ Test every new declaration: *"delete the `c_eval`/`costN?` side — does this
   still mean anything?"* If yes it is a second semantics; reject it.
   You MAY define `(Nat → Bool) → …` label functions as the RIGHT-hand sides of `c_eval` equations —
-  that is the sanctioned state-spec pattern (`Exercise/Spec/GroverMcz.lean`).
+  that is the sanctioned state-spec pattern (`FormalRV/QParamSpec/GroverMcz.lean`).
 * **`FormalRV/` IS FROZEN.** Do not touch `Circ`, `toBaseCom`, `Circ.call`. It is shared with
   Shor/GE2021/Gidney/PPM; a change there breaks the repository. All language work lives in
-  `Exercise/Core/`.
+  `FormalRV/QParamSpec/Core/`.
 * **SPEC NORM W → S → A → R → N**, priority-ordered, every line present, all ∀-parametric. `A` never
   folded into `S`. `N` must name a config where the spec is FALSE.
 * **NEVER WEAKEN A SPEC.** A theorem BESIDE the unweakened obligation is fine; editing the obligation
@@ -55,7 +55,7 @@ claims that must be rewritten in the same pass.
 4. **Agent reports are unreliable.** Build before merging, and re-verify the headline yourself: the
    decisive check is that `example : <the shipped Prop> := <delivered theorem>` type-checks.
 5. Fast iteration: scratch file importing the module, `lake env lean scratch_x.lean` (~25 s). A full
-   `lake build Exercise.Spec.Grover` is ~3 min.
+   `lake build FormalRV.QParamSpec.Grover` is ~3 min.
 
 ## THE LANGUAGE WORK — AND THE REAL BLOCKER, WHICH IS NOT WHERE IT LOOKS
 
@@ -64,13 +64,13 @@ CLASSICAL width, and named bands — and callers supply placement via `@map`.** 
 formalization EASIER and wrong parametric programs unwritable, not to add ceremony.
 
 ### What is already there (do not rebuild it)
-* `Exercise/Core/Syntax.lean`: `SGadgetDef.width : GExpr`; `SCirc.measure (q) (s : String)` — the
+* `FormalRV/QParamSpec/Core/Syntax.lean`: `SGadgetDef.width : GExpr`; `SCirc.measure (q) (s : String)` — the
   classical record is a **NAME**; `SCirc.when_ (s : String)`; `SCirc.callG (g) (args) (m : SMap)`.
 * `LANGUAGE.md:21-22,58` already specifies `measure q -> s` / `when s: b` with `s` a separate symbol.
-* `Exercise/Core/Programs3.lean` ports all five programs onto the surface AND proves each elaborates
-  to the frozen circuit ON THE NOSE (`elabCirc … = .ok Exercise.Programs.<p>`). **Those PORTS-EXACTLY
+* `FormalRV/QParamSpec/Core/Programs3.lean` ports all five programs onto the surface AND proves each elaborates
+  to the frozen circuit ON THE NOSE (`elabCirc … = .ok FormalRV.QParamSpec.Programs.<p>`). **Those PORTS-EXACTLY
   theorems are the acceptance criterion. Never weaken one.**
-* `Exercise/Core/Disjoint.lean` already DECIDES affine disjointness (`:257`, `:367`);
+* `FormalRV/QParamSpec/Core/Disjoint.lean` already DECIDES affine disjointness (`:257`, `:367`);
   `WireCensus.lean` already walks all 251 wire expressions.
 
 ### ★★★ THE BLOCKER, MEASURED AND CORRECTED — START HERE

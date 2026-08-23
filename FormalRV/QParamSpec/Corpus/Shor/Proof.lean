@@ -34,7 +34,7 @@
 
   No `sorry`, no `axiom`, no `native_decide`.
 -/
-import FormalRV.QParamSpec.CorpusRail
+import FormalRV.QParamSpec.Corpus.Rail
 import FormalRV.QParamSpec.QParamFromProg
 import FormalRV.QParamSpec.FromProg
 -- ★★ THE PREVIOUS DESIGN'S VERIFIED ARITHMETIC.  `50_Shor.prog`'s `MAJ`/`majChain`/
@@ -65,37 +65,37 @@ open FormalRV.QParamSpec.CorpusRail
 dependency. After editing `50_Shor.prog`, change THIS file (not just `touch` it: lake hashes
 content) or the constants below silently keep the OLD parse. -/
 
-prog_env shGadgets from "FormalRV/QParamSpec/QParam/50_Shor.prog"
-qparmspec_defs shDefs from "FormalRV/QParamSpec/QParam/50_Shor.prog"
+prog_env shGadgets from "FormalRV/QParamSpec/Corpus/Shor/50_Shor.prog"
+qparmspec_defs shDefs from "FormalRV/QParamSpec/Corpus/Shor/50_Shor.prog"
 
 /-! ## §2 THE TWENTY-SIX BLOCKS -/
 
-qparmspec_def shShorReq from "FormalRV/QParamSpec/QParam/50_Shor.prog" for "shor"
-qparmspec_def shNparHReq from "FormalRV/QParamSpec/QParam/50_Shor.prog" for "nparH"
-qparmspec_def shModMulMCPReq from "FormalRV/QParamSpec/QParam/50_Shor.prog" for "modMulMCP"
-qparmspec_def shModMulInPlaceReq from "FormalRV/QParamSpec/QParam/50_Shor.prog" for "modMulInPlace"
-qparmspec_def shModMulConstReq from "FormalRV/QParamSpec/QParam/50_Shor.prog" for "modMulConst"
-qparmspec_def shCAddModNReq from "FormalRV/QParamSpec/QParam/50_Shor.prog" for "cAddModN"
-qparmspec_def shCondAddReq from "FormalRV/QParamSpec/QParam/50_Shor.prog" for "condAdd"
-qparmspec_def shAdderReq from "FormalRV/QParamSpec/QParam/50_Shor.prog" for "adder"
-qparmspec_def shMajChainReq from "FormalRV/QParamSpec/QParam/50_Shor.prog" for "majChain"
-qparmspec_def shMAJReq from "FormalRV/QParamSpec/QParam/50_Shor.prog" for "MAJ"
-qparmspec_def shUmaChainRevReq from "FormalRV/QParamSpec/QParam/50_Shor.prog" for "umaChainRev"
-qparmspec_def shUMAReq from "FormalRV/QParamSpec/QParam/50_Shor.prog" for "UMA"
-qparmspec_def shCompareConstReq from "FormalRV/QParamSpec/QParam/50_Shor.prog" for "compareConst"
-qparmspec_def shCondSubReq from "FormalRV/QParamSpec/QParam/50_Shor.prog" for "condSub"
-qparmspec_def shCtrlCompareReq from "FormalRV/QParamSpec/QParam/50_Shor.prog" for "ctrlCompare"
-qparmspec_def shQftInvReq from "FormalRV/QParamSpec/QParam/50_Shor.prog" for "qftInv"
-qparmspec_def shSwapWReq from "FormalRV/QParamSpec/QParam/50_Shor.prog" for "swapW"
-qparmspec_def shMeasurePhaseReq from "FormalRV/QParamSpec/QParam/50_Shor.prog" for "measurePhase"
-qparmspec_def shQubitSwapReq from "FormalRV/QParamSpec/QParam/50_Shor.prog" for "qubitSwap"
-qparmspec_def shRevRegSwapReq from "FormalRV/QParamSpec/QParam/50_Shor.prog" for "revRegSwap"
-qparmspec_def shEncodeAdapterReq from "FormalRV/QParamSpec/QParam/50_Shor.prog" for "encodeAdapter"
-qparmspec_def shPrepMaskedReq from "FormalRV/QParamSpec/QParam/50_Shor.prog" for "prepMasked"
-qparmspec_def shPrepConstReq from "FormalRV/QParamSpec/QParam/50_Shor.prog" for "prepConst"
-qparmspec_def shSwapAccMultReq from "FormalRV/QParamSpec/QParam/50_Shor.prog" for "swapAccMult"
-qparmspec_def shMajChainInvReq from "FormalRV/QParamSpec/QParam/50_Shor.prog" for "majChainInv"
-qparmspec_def shMAJinvReq from "FormalRV/QParamSpec/QParam/50_Shor.prog" for "MAJinv"
+qparmspec_def shShorReq from "FormalRV/QParamSpec/Corpus/Shor/50_Shor.prog" for "shor"
+qparmspec_def shNparHReq from "FormalRV/QParamSpec/Corpus/Shor/50_Shor.prog" for "nparH"
+qparmspec_def shModMulMCPReq from "FormalRV/QParamSpec/Corpus/Shor/50_Shor.prog" for "modMulMCP"
+qparmspec_def shModMulInPlaceReq from "FormalRV/QParamSpec/Corpus/Shor/50_Shor.prog" for "modMulInPlace"
+qparmspec_def shModMulConstReq from "FormalRV/QParamSpec/Corpus/Shor/50_Shor.prog" for "modMulConst"
+qparmspec_def shCAddModNReq from "FormalRV/QParamSpec/Corpus/Shor/50_Shor.prog" for "cAddModN"
+qparmspec_def shCondAddReq from "FormalRV/QParamSpec/Corpus/Shor/50_Shor.prog" for "condAdd"
+qparmspec_def shAdderReq from "FormalRV/QParamSpec/Corpus/Shor/50_Shor.prog" for "adder"
+qparmspec_def shMajChainReq from "FormalRV/QParamSpec/Corpus/Shor/50_Shor.prog" for "majChain"
+qparmspec_def shMAJReq from "FormalRV/QParamSpec/Corpus/Shor/50_Shor.prog" for "MAJ"
+qparmspec_def shUmaChainRevReq from "FormalRV/QParamSpec/Corpus/Shor/50_Shor.prog" for "umaChainRev"
+qparmspec_def shUMAReq from "FormalRV/QParamSpec/Corpus/Shor/50_Shor.prog" for "UMA"
+qparmspec_def shCompareConstReq from "FormalRV/QParamSpec/Corpus/Shor/50_Shor.prog" for "compareConst"
+qparmspec_def shCondSubReq from "FormalRV/QParamSpec/Corpus/Shor/50_Shor.prog" for "condSub"
+qparmspec_def shCtrlCompareReq from "FormalRV/QParamSpec/Corpus/Shor/50_Shor.prog" for "ctrlCompare"
+qparmspec_def shQftInvReq from "FormalRV/QParamSpec/Corpus/Shor/50_Shor.prog" for "qftInv"
+qparmspec_def shSwapWReq from "FormalRV/QParamSpec/Corpus/Shor/50_Shor.prog" for "swapW"
+qparmspec_def shMeasurePhaseReq from "FormalRV/QParamSpec/Corpus/Shor/50_Shor.prog" for "measurePhase"
+qparmspec_def shQubitSwapReq from "FormalRV/QParamSpec/Corpus/Shor/50_Shor.prog" for "qubitSwap"
+qparmspec_def shRevRegSwapReq from "FormalRV/QParamSpec/Corpus/Shor/50_Shor.prog" for "revRegSwap"
+qparmspec_def shEncodeAdapterReq from "FormalRV/QParamSpec/Corpus/Shor/50_Shor.prog" for "encodeAdapter"
+qparmspec_def shPrepMaskedReq from "FormalRV/QParamSpec/Corpus/Shor/50_Shor.prog" for "prepMasked"
+qparmspec_def shPrepConstReq from "FormalRV/QParamSpec/Corpus/Shor/50_Shor.prog" for "prepConst"
+qparmspec_def shSwapAccMultReq from "FormalRV/QParamSpec/Corpus/Shor/50_Shor.prog" for "swapAccMult"
+qparmspec_def shMajChainInvReq from "FormalRV/QParamSpec/Corpus/Shor/50_Shor.prog" for "majChainInv"
+qparmspec_def shMAJinvReq from "FormalRV/QParamSpec/Corpus/Shor/50_Shor.prog" for "MAJinv"
 
 /-! ## §3 ★★★ THE PINS -/
 

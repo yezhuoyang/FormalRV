@@ -37,7 +37,7 @@ hardest possible semantics. Grep before you believe a difficulty estimate.
 
 ## ★ PRIORITY 1, BEFORE ANYTHING ELSE: FINISH DJ
 
-`Exercise/Spec/DJ.lean` §12. **4 of 9 obligations are discharged and `#verify_clean`-accepted:**
+`FormalRV/QParamSpec/DJ.lean` §12. **4 of 9 obligations are discharged and `#verify_clean`-accepted:**
 `loopsLiveSource`, `loopsLive`, `lowers`, `R_holds`. Five remain. Do them in this order.
 
 ### (a) `N_refuted` — smallest, do it first to warm up the Born machinery
@@ -61,7 +61,7 @@ Every ingredient exists — do **not** rebuild any of them:
 | phase kickback | `f_to_vec_H_CNOT` (`ChainValidationAndCCXPrefix.lean:55`) — specialise at `f c = true` |
 | `H · Z · H = X` | `H_Z_H_eq_X` (`SevenTPhaseCancellation.lean:260`), basis form `f_to_vec_H_Z_H` |
 | `H · H = 1` | `H_H_eq_one` (`CCXToffoliComplete.lean:638`) |
-| the H band, peel + injectivity | `FormalRV/Lang/Ex1_ParallelH.lean` §3/§4 |
+| the H band, peel + injectivity | `FormalRV/QParam/Ex1_ParallelH.lean` §3/§4 |
 | Born read-off | `CircBornRail`: `trace_pureOf`, `trace_outerOf_delta`, `totalWeight_pureOf`; §3 of `Spec/DJ.lean` already generalises `outcomeProb` to a band and proves agreement at one wire |
 
 ### (c) `A_holds` — falls out of (b)
@@ -91,14 +91,14 @@ Whole-tree builds cost **45 minutes**. Last session lost most of its time to the
   Seconds, not minutes.
 * ⚠ If the LSP says *"Imports are out of date"*, one `lake build <the changed dependency>` fixes it.
   That is the only routine reason to build.
-* `lake build <single module>` to confirm a file is genuinely green (`Exercise.Spec.DJ` ≈ 20-40 s).
+* `lake build <single module>` to confirm a file is genuinely green (`FormalRV.QParamSpec.DJ` ≈ 20-40 s).
 * Whole-tree `lake build` **only** when closing out, and report the wall clock with the verdict —
   a fast "N jobs" green is a cache replay, not a build.
 * ⚠ Never edit files while a build is running. That produced false reds.
 
 ## WHAT LANDED LAST SESSION THAT YOU SHOULD USE, NOT REBUILD
 
-`Exercise/Spec/Norm.lean` §1b is now the **compilation domain algebra** — introduction rules for
+`FormalRV/QParamSpec/Norm.lean` §1b is now the **compilation domain algebra** — introduction rules for
 "this term compiles", one per constructor, all `#verify_clean`-accepted, all ∀ in circuit /
 dimension / environment / offset, loops at an ABSTRACT trip count:
 
@@ -130,7 +130,7 @@ is forced; copy it.
    controlled Hadamard has a denotation and no cost. Policy call — it moves published numbers.
 4. **`GE2021QCLA`'s cost pins are stale** and were already recorded stale on 2026-08-12
    (`GE2021Paper.lean:2032`). Do **not** re-pin numbers you cannot attribute.
-5. `Exercise.Spec.MeasAdder` is red on four pins that moved with the authorised program correction;
+5. `FormalRV.QParamSpec.MeasAdder` is red on four pins that moved with the authorised program correction;
    one of them still expects the pre-repair `CX(2,2)` self-loop.
 
 ## AFTER DJ
