@@ -28,6 +28,9 @@
 -/
 import FormalRV.QParamSpec.QParamMeaning
 import FormalRV.Arithmetic.Correctness
+-- for `minusAt` / `cnot_minusAt`, the `|−⟩` calculus §14b joins `toVec` to.  ⚠ NOT a cycle:
+-- nothing in `DJ.lean`'s closure imports `Corpus.*` (checked 2026-08-23).
+import FormalRV.QParamSpec.DJ
 -- for `unrollAsc` / `elab_forRange`, which §10 lowers.
 import FormalRV.QParam.Elab
 -- for `underBinders_mp1`, the ONLY existing way to reason under a block's `∀` prefix.
@@ -1808,6 +1811,73 @@ theorem specTriple_of_phase_eigen_is_satisfiable
     simp [basisOf, hw]
   rw [toVec_of_isBasis _ _ _ _ _ rfl, hb, f_to_vec_Z_uc_eval dim 0 hd]
   simp [setAt]
+
+/-! ### §14b ★★★★★★ THE `|−⟩` ARM OF `toVec` — the normalisation every phase row needs
+
+⚠⚠ `DJParsed.lean:619` recorded this as **OWED, NOT PROVED**: "`branchOver` over a one-wire band
+emits exactly `minusAt`'s two branches and the coefficients agree (`1/√2 = √2/2`) … but the
+`List.map`/`List.sum` normalisation and the `•`-scalar matching did not close under `simp`/`ring_nf`
+in the time budgeted.  It is a COMPUTATION, not a mathematical gap."  Discharged here.
+
+★ IN RAIL, NOT IN `DJParsed`, because `kickbackCX`, `djOracle`, `dj`, `mcz` and `groverOracle` all
+need the SAME object.  Stated against DJ's `minusAt` rather than re-spelling its two branches, so
+there is one `|−⟩` state in the tree and not two (`one-canonical-proof-path-no-second-rail`). -/
+
+private theorem one_div_sqrt2_C :
+    (1 : ℂ) / ((Real.sqrt 2 : ℝ) : ℂ) = ((Real.sqrt 2 : ℝ) : ℂ) / 2 := by
+  have hpos : (0 : ℝ) < Real.sqrt 2 := Real.sqrt_pos.mpr (by norm_num)
+  have hne : ((Real.sqrt 2 : ℝ) : ℂ) ≠ 0 := by exact_mod_cast hpos.ne'
+  rw [div_eq_div_iff hne (two_ne_zero), one_mul, ← Complex.ofReal_mul,
+      Real.mul_self_sqrt (by norm_num : (0:ℝ) ≤ 2)]
+  norm_num
+
+private theorem neg_one_div_sqrt2_C :
+    (-1 : ℂ) / ((Real.sqrt 2 : ℝ) : ℂ) = (-1 : ℂ) * (((Real.sqrt 2 : ℝ) : ℂ) / 2) := by
+  rw [← one_div_sqrt2_C]; ring
+
+/-- ⚠ `simp` normalises `1 / ↑√2` to `(↑√2)⁻¹`, and `minusAt` is written `↑√2 / 2`.  This is the
+    form the normalisation actually lands in — the SHAPE mismatch that stalled the previous
+    attempt at this bridge. -/
+private theorem inv_sqrt2_C :
+    (((Real.sqrt 2 : ℝ) : ℂ))⁻¹ = ((Real.sqrt 2 : ℝ) : ℂ) / 2 := by
+  rw [← one_div_sqrt2_C, one_div]
+
+/-- `setAt` (Bool `==`) and `update` (Prop `=`) are the same function.  ⚠ `DJParsed.lean:615` has
+    a second copy; it predates this file and should be re-pointed here when that module is next
+    touched (`one-canonical-proof-path-no-second-rail`). -/
+private theorem setAt_eq_update' (f : BasisFn) (q : Nat) (b : Bool) :
+    setAt f q b = FormalRV.Framework.update f q b := by
+  funext k; simp [setAt, FormalRV.Framework.update]
+
+/-- ★★★★★★ **`|−⟩_q[e]` ON TOP OF A BASIS WRITER IS DJ's `minusAt`.**  The `⊗` runs the right
+    writer on the single branch the left one produced, so the whole state is `minusAt` at the
+    `|−⟩` wire over the basis assignment the left writer wrote. -/
+theorem toVec_tensor_minus (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
+    (w : Writer) (hw : isBasisWriter w = true) (e : SExpr) :
+    Ket.toVec de fuel c dim (.w (.tensor w (.ketMinus (.one .q e))))
+      = FormalRV.QParamSpec.DJ.minusAt dim (toN (SExpr.evalF de fuel c e))
+          (basisOf de fuel c w (fun _ => false)) := by
+  simp [Ket.toVec, Ket.denote, Writer.denote, denote_singleton_of_isBasis de fuel c w hw,
+        Band.wires, branchOver, FormalRV.QParamSpec.DJ.minusAt, neg_one_div_sqrt2_C,
+        setAt_eq_update', inv_sqrt2_C]
+
+/-- ★★★★★★ **THE KICKBACK, ON THE CORPUS RAIL — the phase rows' workhorse.**  A `CX` whose TARGET
+    carries the `|−⟩` has the parsed `assumes` state as an EIGENVECTOR, with eigenvalue `±1` read
+    off the CONTROL's bit.  §14's driver wants exactly this shape, so a kickback row is now this
+    lemma plus a value-calculus step and nothing else.
+
+    ★ This is `cnot_minusAt` (DJ.lean:1698) lifted from `minusAt` onto the PARSE, which is what
+    `the-obligation-must-BE-the-parse` asks for. -/
+theorem cx_minus_eigen (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
+    (w : Writer) (hw : isBasisWriter w = true) (e : SExpr) (b : Nat)
+    (hb : b < dim) (ht : toN (SExpr.evalF de fuel c e) < dim)
+    (hbt : b ≠ toN (SExpr.evalF de fuel c e)) :
+    uc_eval (BaseUCom.CNOT b (toN (SExpr.evalF de fuel c e)) : BaseUCom dim)
+        * Ket.toVec de fuel c dim (.w (.tensor w (.ketMinus (.one .q e))))
+      = (if (basisOf de fuel c w (fun _ => false)) b then (-1 : ℂ) else 1)
+          • Ket.toVec de fuel c dim (.w (.tensor w (.ketMinus (.one .q e)))) := by
+  rw [toVec_tensor_minus de fuel c dim w hw e]
+  exact FormalRV.QParamSpec.DJ.cnot_minusAt dim b _ hb ht hbt _
 
 
 end FormalRV.QParamSpec.CorpusRail
