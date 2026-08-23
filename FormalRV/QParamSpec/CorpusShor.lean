@@ -48,6 +48,7 @@ import FormalRV.Arithmetic.Adder.Cuccaro
 import FormalRV.Arithmetic.Cuccaro.CuccaroSQIRStyle
 import FormalRV.Arithmetic.Cuccaro.CuccaroCompare
 import FormalRV.Arithmetic.BitReverseVal
+import FormalRV.Arithmetic.ModMult.ModMultCorrectness
 
 namespace FormalRV.QParamSpec.CorpusShor
 
@@ -6056,5 +6057,83 @@ theorem cAddModN_row_is_satisfiable (F : Nat) (c : Ctx)
     (by omega) (by norm_num) (by omega) (by omega)
     (Or.inr (by omega)) (Or.inr (by omega)) (by omega) (by omega) (by omega) (by omega)
     0 [] [] _ (cAddModN_lower_G 9 3 0 4 1 8 7 0 [] [])
+
+
+/-! ## §N.26 ★★★★★★ **THE BRIDGE TO `FormalRV/Arithmetic/ModMult/`** — a SHAPE identity
+
+★★★ **THE PREVIOUS DESIGN ALREADY PROVES THE MODULAR MULTIPLIER.**  `50_Shor.prog`'s `cAddModN`
+body is a TRANSCRIPTION of `sqir_style_controlledModAddConst_candidate`
+(`Cuccaro/CuccaroSQIRDirtyFlag/CuccaroModularAddDefinitions.lean:61`): five statements, same order,
+same arguments.  The tell was `modMulConst`'s control expression — the `.prog` writes
+`2+(2*bits+1)+w` and `mult_control_idx bits j := 2 + (2*bits+1) + j` is that text CHARACTER FOR
+CHARACTER.  When a corpus expression looks oddly un-simplified, grep `FormalRV/Arithmetic/` for it
+VERBATIM before proving anything.
+
+⚠⚠ I re-derived the accumulator arithmetic from scratch against Mathlib before searching —
+`modmult_acc_spec_from` (`ModMult/Internal/Spec.lean:20`) was already my definition, exactly.  All of
+it was discarded unlanded.  SEARCH FIRST.
+
+What this section buys: `c_eval_gateCom` (§12) turns every `Gate.applyNat` theorem in
+`FormalRV/Arithmetic/` into a `c_eval` theorem, so once the corpus's lowered command IS a `gateCom`,
+the whole `ModMult/` layer applies to the corpus rail — in particular
+`modmult_prefix_state_eq_from` (the loop invariant AT STATE LEVEL) and
+`modmult_acc_spec_from_eq_add_mul_mod` (`= (acc + a*m) % N`), which between them ARE the
+`modMulConst` row.
+
+⚠ `gateCom` distributes over `seq` DEFINITIONALLY, and `gateCom dim Gate.I = Com.cskip`, so three of
+the four pins below are `rfl` once `caPM` is rewritten.  Only the `prepMasked` fold needs an
+induction: `caPM` is a `List.foldl` over `List.range bits` and `sqir_prepareMaskedConstRead` is a
+structural recursion, so `List.range_succ` + `List.foldl_append` line the two peels up.
+
+⚠ `pmCell` takes an `off` and `caPM` passes `0`; `0 + FL` is NOT defeq to `FL` at symbolic `FL`, so
+`Nat.zero_add` has to be in the `simp` set even though the offset is a literal zero. -/
+
+/-- the `prepMasked` FOLD **is** the `sqir` masked-prep GATE, lowered. -/
+theorem caPM_eq_gateCom (dim B C FL : Nat) : ∀ bits,
+    caPM dim B C FL bits = gateCom dim (sqir_prepareMaskedConstRead bits B C FL) := by
+  intro bits
+  induction bits with
+  | zero => rfl
+  | succ n ih =>
+      show (List.range (n+1)).foldl _ _ = _
+      rw [List.range_succ, List.foldl_append]
+      show Com.useq (caPM dim B C FL n) (pmCell dim 0 B C FL n) = _
+      rw [ih]
+      show _ = Com.useq (gateCom dim (sqir_prepareMaskedConstRead n B C FL))
+                        (gateCom dim (cond (Nat.testBit C n) (Gate.CX FL (B + 2*n + 2)) Gate.I))
+      congr 1
+      unfold pmCell
+      cases Nat.testBit C n <;> simp only [cond_true, cond_false, if_true,
+        if_false, Nat.zero_add, Bool.false_eq_true] <;> rfl
+
+/-- `condAdd`'s lowered command IS the `sqir` conditional-add gate. -/
+theorem cmCondAdd_eq (dim bits B C CT : Nat) :
+    cmCondAdd dim bits B C CT = gateCom dim (sqir_conditionalAddConstGate bits B C CT) := by
+  show Com.useq (caPM dim B C CT bits) (Com.useq _ (caPM dim B C CT bits)) = _
+  rw [caPM_eq_gateCom]; rfl
+
+/-- `compareConst`'s lowered command IS the `sqir` compare candidate — `rfl`, because
+    `ccPrep bits B N` is `cuccaro_prepareConstRead bits B (2^bits - N)` on the nose. -/
+theorem cmCompare_eq (dim bits B N FL : Nat) :
+    cmCompare dim bits B N FL = gateCom dim (sqir_style_compareConst_candidate bits B N FL) := rfl
+
+/-- `ctrlCompare`'s lowered command IS the `sqir` controlled-compare gate. -/
+theorem cmCtrlCompare_eq (dim bits B C CT FL : Nat) :
+    cmCtrlCompare dim bits B C CT FL
+      = gateCom dim (sqir_controlledCompareConst bits B C CT FL) := by
+  show Com.useq (caPM dim B (2^bits - C) CT bits) _ = _
+  rw [caPM_eq_gateCom]; rfl
+
+/-- ★★★★★★ **THE BRIDGE**: the corpus's five-statement `cAddModN` body, lowered, IS the previous
+    design's `sqir_style_controlledModAddConst_candidate`.  A SHAPE identity — no mathematics. -/
+theorem cAddModN_com_eq_gateCom (dim bits B N C CT FL : Nat) :
+    Com.useq (cmCondAdd dim bits B C CT)
+      (Com.useq (cmCompare dim bits B N FL)
+        (Com.useq (cmCondAdd dim bits B (2^bits - N) FL)
+          (Com.useq (cmCtrlCompare dim bits B C CT FL)
+            (Com.embedU (BaseUCom.CNOT CT FL)))))
+      = gateCom dim (sqir_style_controlledModAddConst_candidate bits B N C CT FL) := by
+  rw [cmCondAdd_eq, cmCompare_eq, cmCondAdd_eq, cmCtrlCompare_eq]
+  rfl
 
 end FormalRV.QParamSpec.CorpusShor
