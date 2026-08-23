@@ -41,17 +41,43 @@ form does not. A CNOT really IS three `π/4` rotations (`cxRotsSym`, mirroring t
 `GateDictionary`), but **no bit-value column can see an individual `π/4`** — the same reason
 `denote` erases `H`. The composite is basis-preserving; the pieces are not.
 
-⇒ the theorem reaches `toPPMSymN`'s output, **not the artifact on disk**, which is written after
-`compileGates.synthesise.injectT`. **Closing the `.qppm` semantic column needs an explicit CHOICE,
-and it is a design call for the owner:**
+⇒ the Bool-valued column reaches `toPPMSymN`'s output, **not the artifact on disk**, which is
+written after `compileGates.synthesise.injectT`.
 
-  **(a)** attach the semantic column BEFORE `compileGates` — let the `.qppm` keep `gate` lines and
-  treat the rotation expansion as a later, resource-only pass; or
+### ✅ …AND THE FIX IS NEITHER (a) NOR (b): THE SEMANTICS ALREADY EXISTS AT GROUND LEVEL
 
-  **(b)** give `PPMSymN` a stabilizer / Pauli-frame semantics, in which a `π/4` rotation IS
-  meaningful, and prove `compileGates` sound against THAT.
+`PauliRotation/Correctness/Assembly.lean:179` proves
 
-Option (a) changes what the artifact contains; (b) is a second semantics. Neither is free.
+```
+gateRots_denote_applyNat : seqDenote n (gateRots g) = gphase g • applyMat n g
+```
+
+— the compiled rotation sequence DOES denote the gate's Boolean semantics, up to a global phase.
+So `compileGates` is correct by TRANSPORT, provided the symbolic dictionary instantiates to the
+ground one. Nothing had asked that; `scripts/CheckGateDictionaryBridge.lean` now does, over 38
+cases (I/X/CX/CCX, every ordering of three wires, two offsets):
+
+```
+EXACT     18
+COMMUTING 20   multiset-equal, and every rotation that moved is all-Z
+DIFFER     0
+```
+
+⚠ The COMMUTING class is real and was predicted: `gateRots (.CCX a b t)` SORTS its operands and
+`cczRotsSym` cannot — `GExpr` indices are not comparable until an environment exists.
+`CoherentPPM.lean` claimed *"the sort only picks a canonical printing order"*; that is now MEASURED
+rather than asserted, and it is a claim about MULTISETS — the lists genuinely differ in ORDER
+whenever the operands are unsorted. The reorder is harmless because every rotation that moves has
+an all-`Z` axis and all-`Z` Pauli rotations commute pairwise. **That condition is checked, not
+trusted** — a swap of two X-type rotations reads DIFFER, and the self-test pins it.
+
+⇒ **Two columns, each carrying the pass it can:** the Bool column carries `toPPMSymN` (§4 above,
+proved); the matrix column `applyMat` carries `compileGates` (proved at ground level, bridged by
+the check above). No second semantics is needed.
+
+**The remaining work is now finite and named**: turn the 38-case check into a theorem —
+`gateRotsSym_eval_eq_gateRots` for the EXACT cases, plus a commutation lemma for the CCX
+permutation. That is a proof obligation with a known shape, not a design question.
 
 ---
 
@@ -195,9 +221,10 @@ like the cause.
    precisely and proves there is no third option.
 3. **The 89 unspecified units.** They are a `.prog`-lane job, not a PPM one. `30_MeasAdder`,
    `40_Lookup` and all of `ex_` state no `assumes`/`ensures` at all.
-4. **The semantic column: pick (a) or (b) above.** The denotation and the `toPPMSymN` arrow are
-   DONE; what is open is that the artifact on disk sits past `compileGates`, which the value column
-   cannot see. That is a design decision, not a proof effort.
+4. **Prove the dictionary bridge** — `gateRotsSym_eval_eq_gateRots` for the EXACT cases and a
+   commutation lemma for the CCX permutation. `scripts/CheckGateDictionaryBridge.lean` already
+   holds it over 38 cases; turning that into a theorem closes `compileGates` against
+   `gateRots_denote_applyNat` and completes the chain from `.prog` to the artifact.
 5. Quantum control (old defect 5) still blocks `50_Shor` and `ex_Shor`, one site each,
    `ctrl a (embed off (call …))`. Unchanged.
 6. `magicCount`'s `call` arm still returns 0 (old defect 6). `PPMCounts.countsWith` supersedes it.
