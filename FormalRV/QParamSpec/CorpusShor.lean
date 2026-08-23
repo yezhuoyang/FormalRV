@@ -7346,6 +7346,197 @@ theorem majChainInv_straightLine (N B F : Nat) (env : VarEnv) :
             (Circ.call "MAJinv" (litTriple (B + 2*k)) MapExpr.idM)) Circ.skip N) = true
   exact straightLine_downFrom _ (fun k => majinvCell_straightLine _ (F+2) _) N Circ.skip rfl
 
+
+/-! ### the `Gate`-arrow tower, rungs 6–7: `adder` and `cAddModN`'s four statements
+
+★ `toGate?_seq` / `straightLine_seq` are the twins of §13's `toBaseCom_seq`, and with them a
+five-statement gadget is ONE `show` naming the `Circ.seq` spine plus one nested `exact`.
+
+⚠ A LEAF PIN NEEDS A LITERAL SUCCESSOR IN ITS FUEL.  `cxLit_toGate` at a bare `F` is not `rfl`:
+`elabAt` matches on the fuel first, so a symbolic `F` is stuck.  State it at `F+1`.
+⚠ `adder`'s cells are at `F+4` from an outer `F+8`, but a STANDALONE `majChain` call at `F+8` has
+its cells at `F+6`.  Hence the unroll-level lemmas alongside the gadget-level ones. -/
+
+theorem toGate?_seq (env : VarEnv) (aenv : ArrEnv) (a b : Circ) (x y : Gate)
+    (ha : a.toGate? env aenv = some x) (hb : b.toGate? env aenv = some y) :
+    (Circ.seq a b).toGate? env aenv = some (Gate.seq x y) := by
+  show (match a.toGate? env aenv, b.toGate? env aenv with
+        | some x, some y => some (Gate.seq x y)
+        | _, _ => none) = _
+  rw [ha, hb]
+
+theorem straightLine_seq (a b : Circ) (ha : straightLine a = true) (hb : straightLine b = true) :
+    straightLine (Circ.seq a b) = true := by
+  show (straightLine a && straightLine b) = true
+  rw [ha, hb]; rfl
+
+theorem majChain_unroll_toGate (N B F : Nat) (env : VarEnv) :
+    (FormalRV.QParam.unrollHead
+        (fun k => FormalRV.QParam.elabAt shGadgets [] (F+4) (("k", 0+k) :: env)
+          (Circ.call "MAJ" (litTriple (B + 2*(0+k))) MapExpr.idM)) N).toGate? env []
+      = some (cuccaro_maj_chain N B) := by
+  rw [toGate?_unrollHead env [] N _
+        (fun k => cuccaro_MAJ (B + 2*k) (B + 2*k + 1) (B + 2*k + 2))
+        (fun k => by simpa using majCell_toGate (B + 2*(0+k)) F _ env),
+      cuccaro_maj_chain_eq_headGate N B]
+
+theorem umaChainRev_unroll_toGate (N B F : Nat) (env : VarEnv) :
+    (FormalRV.QParam.unrollDown
+        (fun k => FormalRV.QParam.elabAt shGadgets [] (F+4) (("k", k) :: env)
+          (Circ.call "UMA" (litTriple (B + 2*k)) MapExpr.idM)) N).toGate? env []
+      = some (cuccaro_uma_chain_reverse N B) := by
+  show (FormalRV.QParam.downFrom _ Circ.skip N).toGate? env [] = _
+  rw [toGate?_downFrom env [] _
+        (fun k => cuccaro_UMA (B + 2*k) (B + 2*k + 1) (B + 2*k + 2))
+        (fun k => umaCell_toGate (B + 2*k) F _ env) N Circ.skip Gate.I rfl,
+      cuccaro_uma_chain_reverse_eq_downGate N B]
+
+theorem majChain_unroll_straightLine (N B F : Nat) (env : VarEnv) :
+    straightLine (FormalRV.QParam.unrollHead
+        (fun k => FormalRV.QParam.elabAt shGadgets [] (F+4) (("k", 0+k) :: env)
+          (Circ.call "MAJ" (litTriple (B + 2*(0+k))) MapExpr.idM)) N) = true :=
+  straightLine_unrollHead _ (fun k => majCell_straightLine _ F _) N
+
+theorem umaChainRev_unroll_straightLine (N B F : Nat) (env : VarEnv) :
+    straightLine (FormalRV.QParam.unrollDown
+        (fun k => FormalRV.QParam.elabAt shGadgets [] (F+4) (("k", k) :: env)
+          (Circ.call "UMA" (litTriple (B + 2*k)) MapExpr.idM)) N) = true :=
+  straightLine_downFrom _ (fun k => umaCell_straightLine _ F _) N Circ.skip rfl
+
+theorem adder_toGate (N B F : Nat) (env : VarEnv) :
+    (FormalRV.QParam.elabAt shGadgets [] (F+8) env
+        (Circ.call "adder" [GExpr.lit N, GExpr.lit B] MapExpr.idM)).toGate? env []
+      = some (cuccaro_n_bit_adder_full N B) := by
+  show (match (FormalRV.QParam.unrollHead
+                 (fun k => FormalRV.QParam.elabAt shGadgets [] (F+4) (("k", 0+k) :: env)
+                   (Circ.call "MAJ" (litTriple (B + 2*(0+k))) MapExpr.idM)) N).toGate? env [],
+              (FormalRV.QParam.unrollDown
+                 (fun k => FormalRV.QParam.elabAt shGadgets [] (F+4) (("k", k) :: env)
+                   (Circ.call "UMA" (litTriple (B + 2*k)) MapExpr.idM)) N).toGate? env [] with
+         | some x, some y => some (Gate.seq x y)
+         | _, _ => none) = _
+  rw [majChain_unroll_toGate N B F env, umaChainRev_unroll_toGate N B F env]
+  rfl
+
+theorem adder_straightLine (N B F : Nat) (env : VarEnv) :
+    straightLine (FormalRV.QParam.elabAt shGadgets [] (F+8) env
+      (Circ.call "adder" [GExpr.lit N, GExpr.lit B] MapExpr.idM)) = true := by
+  show (straightLine (FormalRV.QParam.unrollHead
+          (fun k => FormalRV.QParam.elabAt shGadgets [] (F+4) (("k", 0+k) :: env)
+            (Circ.call "MAJ" (litTriple (B + 2*(0+k))) MapExpr.idM)) N)
+        && straightLine (FormalRV.QParam.unrollDown
+          (fun k => FormalRV.QParam.elabAt shGadgets [] (F+4) (("k", k) :: env)
+            (Circ.call "UMA" (litTriple (B + 2*k)) MapExpr.idM)) N)) = true
+  rw [majChain_unroll_straightLine N B F env, umaChainRev_unroll_straightLine N B F env]; rfl
+
+
+theorem condAdd_toGate (bits B C FL F : Nat) (env : VarEnv) :
+    (FormalRV.QParam.elabAt shGadgets [] (F+11) env
+        (Circ.call "condAdd" [GExpr.lit bits, GExpr.lit B, GExpr.lit C, GExpr.lit FL]
+          MapExpr.idM)).toGate? env []
+      = some (sqir_conditionalAddConstGate bits B C FL) := by
+  show (match (FormalRV.QParam.elabAt shGadgets [] (F+9) env
+                (Circ.call "prepMasked"
+                  [GExpr.lit bits, GExpr.lit B, GExpr.lit C, GExpr.lit FL]
+                  MapExpr.idM)).toGate? env [],
+              (Circ.seq
+                (FormalRV.QParam.elabAt shGadgets [] (F+8) env
+                  (Circ.call "adder" [GExpr.lit bits, GExpr.lit B] MapExpr.idM))
+                (FormalRV.QParam.elabAt shGadgets [] (F+8) env
+                  (Circ.call "prepMasked"
+                    [GExpr.lit bits, GExpr.lit B, GExpr.lit C, GExpr.lit FL]
+                    MapExpr.idM))).toGate? env [] with
+         | some x, some y => some (Gate.seq x y)
+         | _, _ => none) = _
+  rw [prepMasked_toGate bits B C FL (F+1) env]
+  show (match (some _ : Option Gate),
+              (match (FormalRV.QParam.elabAt shGadgets [] (F+8) env
+                        (Circ.call "adder" [GExpr.lit bits, GExpr.lit B]
+                          MapExpr.idM)).toGate? env [],
+                    (FormalRV.QParam.elabAt shGadgets [] (F+8) env
+                        (Circ.call "prepMasked"
+                          [GExpr.lit bits, GExpr.lit B, GExpr.lit C, GExpr.lit FL]
+                          MapExpr.idM)).toGate? env [] with
+               | some x, some y => some (Gate.seq x y)
+               | _, _ => none) with
+         | some x, some y => some (Gate.seq x y)
+         | _, _ => none) = _
+  rw [adder_toGate bits B F env, prepMasked_toGate bits B C FL F env]
+  rfl
+
+theorem condAdd_straightLine (bits B C FL F : Nat) (env : VarEnv) :
+    straightLine (FormalRV.QParam.elabAt shGadgets [] (F+11) env
+      (Circ.call "condAdd" [GExpr.lit bits, GExpr.lit B, GExpr.lit C, GExpr.lit FL]
+        MapExpr.idM)) = true := by
+  show (straightLine (FormalRV.QParam.elabAt shGadgets [] (F+9) env
+          (Circ.call "prepMasked"
+            [GExpr.lit bits, GExpr.lit B, GExpr.lit C, GExpr.lit FL] MapExpr.idM))
+        && (straightLine (FormalRV.QParam.elabAt shGadgets [] (F+8) env
+              (Circ.call "adder" [GExpr.lit bits, GExpr.lit B] MapExpr.idM))
+            && straightLine (FormalRV.QParam.elabAt shGadgets [] (F+8) env
+              (Circ.call "prepMasked"
+                [GExpr.lit bits, GExpr.lit B, GExpr.lit C, GExpr.lit FL]
+                MapExpr.idM)))) = true
+  rw [prepMasked_straightLine bits B C FL (F+1) env, adder_straightLine bits B F env,
+      prepMasked_straightLine bits B C FL F env]; rfl
+
+
+theorem cxLit_toGate (a b F : Nat) (env1 env2 : VarEnv) :
+    (FormalRV.QParam.elabAt shGadgets [] (F+1) env1
+      (Circ.CX (GExpr.lit a) (GExpr.lit b))).toGate? env2 [] = some (Gate.CX a b) := rfl
+
+theorem cxLit_straightLine (a b F : Nat) (env1 : VarEnv) :
+    straightLine (FormalRV.QParam.elabAt shGadgets [] (F+1) env1
+      (Circ.CX (GExpr.lit a) (GExpr.lit b))) = true := rfl
+
+theorem compareConst_toGate (bits B N FL F : Nat) (env : VarEnv) :
+    (FormalRV.QParam.elabAt shGadgets [] (F+13) env
+        (Circ.call "compareConst" [GExpr.lit bits, GExpr.lit B, GExpr.lit N, GExpr.lit FL]
+          MapExpr.idM)).toGate? env []
+      = some (sqir_style_compareConst_candidate bits B N FL) := by
+  show (Circ.seq _ (Circ.seq _ (Circ.seq _ (Circ.seq _ _)))).toGate? env [] = _
+  exact toGate?_seq env [] _ _ _ _ (prepConst_toGate bits B (2^bits - N) (F+3) env)
+    (toGate?_seq env [] _ _ _ _ (majChain_toGate bits B (F+2) env)
+      (toGate?_seq env [] _ _ _ _ (cxLit_toGate (B + 2*bits) FL (F+8) env env)
+        (toGate?_seq env [] _ _ _ _ (majChainInv_toGate bits B F env)
+          (prepConst_toGate bits B (2^bits - N) F env))))
+
+theorem compareConst_straightLine (bits B N FL F : Nat) (env : VarEnv) :
+    straightLine (FormalRV.QParam.elabAt shGadgets [] (F+13) env
+      (Circ.call "compareConst" [GExpr.lit bits, GExpr.lit B, GExpr.lit N, GExpr.lit FL]
+        MapExpr.idM)) = true := by
+  show straightLine (Circ.seq _ (Circ.seq _ (Circ.seq _ (Circ.seq _ _)))) = true
+  exact straightLine_seq _ _ (prepConst_straightLine bits B (2^bits - N) (F+3) env)
+    (straightLine_seq _ _ (majChain_straightLine bits B (F+2) env)
+      (straightLine_seq _ _ (cxLit_straightLine (B + 2*bits) FL (F+8) env)
+        (straightLine_seq _ _ (majChainInv_straightLine bits B F env)
+          (prepConst_straightLine bits B (2^bits - N) F env))))
+
+theorem ctrlCompare_toGate (bits B C CT FL F : Nat) (env : VarEnv) :
+    (FormalRV.QParam.elabAt shGadgets [] (F+13) env
+        (Circ.call "ctrlCompare"
+          [GExpr.lit bits, GExpr.lit B, GExpr.lit C, GExpr.lit CT, GExpr.lit FL]
+          MapExpr.idM)).toGate? env []
+      = some (sqir_controlledCompareConst bits B C CT FL) := by
+  show (Circ.seq _ (Circ.seq _ (Circ.seq _ (Circ.seq _ _)))).toGate? env [] = _
+  exact toGate?_seq env [] _ _ _ _ (prepMasked_toGate bits B (2^bits - C) CT (F+3) env)
+    (toGate?_seq env [] _ _ _ _ (majChain_toGate bits B (F+2) env)
+      (toGate?_seq env [] _ _ _ _ (cxLit_toGate (B + 2*bits) FL (F+8) env env)
+        (toGate?_seq env [] _ _ _ _ (majChainInv_toGate bits B F env)
+          (prepMasked_toGate bits B (2^bits - C) CT F env))))
+
+theorem ctrlCompare_straightLine (bits B C CT FL F : Nat) (env : VarEnv) :
+    straightLine (FormalRV.QParam.elabAt shGadgets [] (F+13) env
+      (Circ.call "ctrlCompare"
+        [GExpr.lit bits, GExpr.lit B, GExpr.lit C, GExpr.lit CT, GExpr.lit FL]
+        MapExpr.idM)) = true := by
+  show straightLine (Circ.seq _ (Circ.seq _ (Circ.seq _ (Circ.seq _ _)))) = true
+  exact straightLine_seq _ _ (prepMasked_straightLine bits B (2^bits - C) CT (F+3) env)
+    (straightLine_seq _ _ (majChain_straightLine bits B (F+2) env)
+      (straightLine_seq _ _ (cxLit_straightLine (B + 2*bits) FL (F+8) env)
+        (straightLine_seq _ _ (majChainInv_straightLine bits B F env)
+          (prepMasked_straightLine bits B (2^bits - C) CT F env))))
+
 end GateArrow
 
 end FormalRV.QParamSpec.CorpusShor
