@@ -196,6 +196,11 @@ import FormalRV.QParamSpec.QParamCompose
 -- imported it, which is exactly `a-green-module-can-be-dead-only-a-consumer-reveals-it`.
 import FormalRV.QParamSpec.Corpus.Rail
 import FormalRV.QParamSpec.Corpus.Primer.Proof
+-- ★★★★★ ADDED 2026-08-23.  `10_DJ`, bound at last — and its §2 is a MEASUREMENT, not a proof:
+-- the corpus program and the shipped `programs/DJ.prog` have CHARACTER-IDENTICAL bodies and are
+-- still not the same term, because the header puts the record base at `n + 1` where the shipped
+-- one has `rec + n`.  Imported so the module cannot go green-and-dead.
+import FormalRV.QParamSpec.Corpus.DJ.Proof
 -- ⚠ ADDED 2026-08-22.  30_MeasAdder's 13 spec blocks, bound and pinned.  SPEC half only — its
 -- `prog_env` is blocked by a REAL disagreement about where records are based (see the file).
 import FormalRV.QParamSpec.Corpus.MeasAdder.Proof
