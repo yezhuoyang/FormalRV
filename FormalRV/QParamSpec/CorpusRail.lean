@@ -655,6 +655,45 @@ theorem writerCells_range_mem (de : DefEnv) (F : Nat) (c : Ctx) (E e : SExpr) (n
   simp only [List.getElem_range, Nat.sub_zero] at hget
   exact ⟨by omega, by simp [hget]⟩
 
+/-! ### §9c ★★★★★★ WRITING ONE WIRE OF A CONTIGUOUS BAND — what a straight-line row open-coded
+
+⚠ `gidneyFirst`, `gidneyInterior` and `gidneyLast` each end with a `funext k` and a case split
+proving "the update chain equals the band write of the arithmetic value".  All three are instances
+of ONE fact: a band write is determined by the BITS of the value it writes, so updating wire `t` to
+`w`'s bit `t` turns the band write of `v` into the band write of `w` — provided `v` and `w` agree
+off `t`.  That side condition is exactly what a `testBit_*` lemma supplies, and it is the whole
+content of those three case splits.
+
+★ It also says why the band cannot be dropped: OUTSIDE the band both sides are `false`, so a cell
+whose target escaped `W` would break the equality on a wire nothing writes. -/
+
+/-- ★★★★★★ **ONE UPDATE ON A CONTIGUOUS BAND.**  If `w` agrees with `v` on every bit but `t`, then
+    writing `w`'s bit `t` onto `v`'s band write yields `w`'s band write. -/
+theorem update_writeBits_range (W t v w : Nat) (ht : t < W)
+    (hO : ∀ j, j ≠ t → Nat.testBit w j = Nat.testBit v j) :
+    update (writeBits (List.range W) v (fun _ => false)) t (Nat.testBit w t)
+      = writeBits (List.range W) w (fun _ => false) := by
+  funext k
+  by_cases hk : k = t
+  · subst hk; simp [update, writeBits_range, ht]
+  · simp only [update, if_neg hk, writeBits_range]
+    by_cases hlt : k < W
+    · rw [if_pos hlt, if_pos hlt]; exact (hO k hk).symm
+    · rw [if_neg hlt, if_neg hlt]
+
+/-- ⚠⚠ ANTI-VACUITY for §9c: `hO` is INHABITED at a value that really does differ in one bit —
+    `0` and `1` agree everywhere but bit `0` — and the rule then computes.
+    ★ The load-bearing discharge is at the INTENDED CALLER, which is what actually detects a
+    vacuous hypothesis (`unsatisfiable-hypothesis-passes-every-gate`): `CorpusMeasAdder` §4c's
+    `cxAct_band` / `ccxAct_band` meet `hO` from `testBit_cxNat` / `testBit_ccxNat`. -/
+theorem update_writeBits_range_is_satisfiable (W : Nat) (hW : 0 < W) :
+    update (writeBits (List.range W) 0 (fun _ => false)) 0 (Nat.testBit 1 0)
+      = writeBits (List.range W) 1 (fun _ => false) :=
+  update_writeBits_range W 0 0 1 hW (by
+    intro j hj
+    obtain ⟨i, rfl⟩ : ∃ i, j = i + 1 := ⟨j-1, by omega⟩
+    simp [Nat.testBit_succ])
+
 
 /-! ## §10 ★★★★★★ THE LOOP, **LOWERED** — the last gap between `elabAt` and `c_eval_loop_basis`
 
