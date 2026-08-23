@@ -4884,4 +4884,263 @@ theorem encodeAdapter_row_is_satisfiable (F : Nat) (c : Ctx)
   encodeAdapter_meets_its_spec F c 11 2 hnc (by omega) (by omega) 0 [] [] _
     (encodeAdapter_lower_G 11 2 0 [] [])
 
+
+/-! ## §N.19 ★★★★★★ **`swapAccMult`** — §S's fold at a STRIDED/CONTIGUOUS wire pair
+
+```
+gadget swapAccMult[q: 4*bits + 3](bits):
+  for 0 ≤ s < bits:
+    qubitSwap(2+2*s+1, 2+(2*bits+1)+s) @ id()
+```
+
+★ Third and last user of §S.  The point of stating `swapFold_at` over ARBITRARY maps is visible
+here: `revRegSwap` pairs contiguous-with-reversed-contiguous, this one pairs a STRIDED odd band
+with a CONTIGUOUS accumulator, and the fold lemma is quoted unchanged.  Injectivity and
+disjointness are pure `omega` at these maps.
+
+⚠ The `assumes` is a SIX-factor tensor and three of the factors are never touched — wires 0,1,2
+and the whole EVEN band.  Those cost four `z`-reads, and the even band is disjoint from the swap
+only because the swapped wires are ODD (`2+2s+1`); nothing in the `requires` says so, it is forced
+by the wire ARITHMETIC.
+
+⚠ Do NOT put `List.mem_map` in the outer `simp only … at hp`: it rewrites the three SINGLETON
+bands' membership into an existential too, and the `subst` for those branches then fails.  Split
+it per branch. -/
+
+abbrev saA (s : Nat) : Nat := 2 + 2*s + 1
+abbrev saB (bits s : Nat) : Nat := 2 + (2*bits + 1) + s
+
+abbrev saOdd : Band :=
+  Band.strided Space.q (.lit 3) (SExpr.add (SExpr.mul (.lit 2) (.var "bits")) (.lit 2)) (.lit 2)
+abbrev saEven : Band :=
+  Band.strided Space.q (.lit 4) (SExpr.add (SExpr.mul (.lit 2) (.var "bits")) (.lit 3)) (.lit 2)
+abbrev saAcc : Band :=
+  Band.range Space.q (SExpr.add (SExpr.mul (.lit 2) (.var "bits")) (.lit 3))
+    (SExpr.add (SExpr.mul (.lit 3) (.var "bits")) (.lit 3))
+
+abbrev saW (x y : SExpr) : Writer :=
+  (((((Writer.ketConst false (Band.one Space.q (.lit 0))).tensor
+        (Writer.ketConst false (Band.one Space.q (.lit 1)))).tensor
+      (Writer.ketConst false (Band.one Space.q (.lit 2)))).tensor
+    (Writer.ketE x saOdd)).tensor
+    (Writer.ketConst false saEven)).tensor
+    (Writer.ketE y saAcc)
+
+theorem swapAccMult_binders : shSwapAccMultReq.binders
+    = [("u", some (SExpr.pow (.lit 2) (.var "bits"))),
+       ("v", some (SExpr.pow (.lit 2) (.var "bits")))] := rfl
+
+theorem swapAccMult_assumes : shSwapAccMultReq.assumes
+    = some { ket := Ket.w (saW (.var "v") (.var "u")) } := rfl
+
+theorem swapAccMult_ensures : shSwapAccMultReq.ensures
+    = some { ket := Ket.w (saW (.var "u") (.var "v")) } := rfl
+
+theorem wires_saOdd (F : Nat) (c : Ctx) (bits : Nat) (hb0 : 0 < bits)
+    (hn : SExpr.evalF shDefs F c (SExpr.var "bits") = (bits : ℂ)) :
+    Band.wires shDefs F c saOdd = strideWires 3 2 bits := by
+  rw [wires_strided_q shDefs F c _ _ _ 3 (2*bits+2) 2 (valN_lit _ _ _ _)
+        (valN_add _ _ _ _ _ (2*bits) 2 (valN_mul _ _ _ _ _ 2 bits (valN_lit _ _ _ _) hn)
+          (valN_lit _ _ _ _)) (valN_lit _ _ _ _) (by omega)]
+  congr 1
+  omega
+
+theorem wires_saEven (F : Nat) (c : Ctx) (bits : Nat) (hb0 : 0 < bits)
+    (hn : SExpr.evalF shDefs F c (SExpr.var "bits") = (bits : ℂ)) :
+    Band.wires shDefs F c saEven = strideWires 4 2 bits := by
+  rw [wires_strided_q shDefs F c _ _ _ 4 (2*bits+3) 2 (valN_lit _ _ _ _)
+        (valN_add _ _ _ _ _ (2*bits) 3 (valN_mul _ _ _ _ _ 2 bits (valN_lit _ _ _ _) hn)
+          (valN_lit _ _ _ _)) (valN_lit _ _ _ _) (by omega)]
+  congr 1
+  omega
+
+theorem wires_saAcc (F : Nat) (c : Ctx) (bits : Nat)
+    (hn : SExpr.evalF shDefs F c (SExpr.var "bits") = (bits : ℂ)) :
+    Band.wires shDefs F c saAcc = strideWires (2*bits+3) 1 bits :=
+  wires_range2 shDefs F c _ _ (2*bits+3) bits
+    (valN_add _ _ _ _ _ (2*bits) 3 (valN_mul _ _ _ _ _ 2 bits (valN_lit _ _ _ _) hn)
+      (valN_lit _ _ _ _))
+    (by rw [show 2*bits+3+bits = 3*bits+3 from by omega]
+        exact valN_add _ _ _ _ _ (3*bits) 3
+          (valN_mul _ _ _ _ _ 3 bits (valN_lit _ _ _ _) hn) (valN_lit _ _ _ _))
+
+theorem swapAccMult_lower_G (dim bits F : Nat) (env venv : List (String × Nat)) :
+    (FormalRV.QParam.elabAt shGadgets [] (F+10) env
+        (Circ.call "swapAccMult" [GExpr.lit bits] MapExpr.idM)).toBaseCom [] dim venv 0
+      = some ((List.range bits).foldl
+          (fun acc s => Com.useq acc (swapCom dim (saA s) (saB bits s))) Com.cskip) := by
+  show (FormalRV.QParam.unrollAsc
+          (fun s => FormalRV.QParam.elabAt shGadgets [] (F+8) (("s", 0+s) :: env)
+            (Circ.call "qubitSwap"
+              [GExpr.lit (2 + 2*(0+s) + 1), GExpr.lit (2 + (2*bits+1) + (0+s))]
+              MapExpr.idM)) bits).toBaseCom [] dim venv 0 = _
+  exact toBaseCom_unrollAsc [] dim venv 0 _ _
+    (fun s => by
+      simpa using qubitSwap_lower_G dim (2 + 2*(0+s) + 1) (2 + (2*bits+1) + (0+s)) F _ venv) bits
+
+set_option maxHeartbeats 4000000 in
+theorem swapAccMult_correct (F : Nat) (c : Ctx) (dim bits : Nat)
+    (hnc : c.lookupVar "bits" = (bits : ℂ))
+    (hb0 : 0 < bits) (hdim : 4*bits + 3 ≤ dim) :
+    specTriple shSwapAccMultReq shDefs F c dim
+      ((List.range bits).foldl
+        (fun acc s => Com.useq acc (swapCom dim (saA s) (saB bits s))) Com.cskip) := by
+  have hwaI : ∀ i j, i < bits → j < bits → saA i = saA j → i = j := by
+    intro i j _ _ h; simp only [saA] at h; omega
+  have hwbI : ∀ i j, i < bits → j < bits → saB bits i = saB bits j → i = j := by
+    intro i j _ _ h; simp only [saB] at h; omega
+  have hab : ∀ i j, i < bits → j < bits → saA i ≠ saB bits j := by
+    intro i j hi hj; simp only [saA, saB]; omega
+  refine specTriple_of_basis_relabel shSwapAccMultReq shDefs F c dim _ _ _
+    (fun c' => swapFold saA (saB bits) bits
+        (basisOf shDefs F c' (saW (.var "v") (.var "u")) (fun _ => false)))
+    swapAccMult_assumes swapAccMult_ensures rfl rfl ?_
+  rw [swapAccMult_binders]
+  intro ju hju jv hjv
+  set cc := (c.withVar "u" ((ju : Nat) : ℂ)).withVar "v" ((jv : Nat) : ℂ) with hccx
+  have hn : ∀ g, SExpr.evalF shDefs g cc (SExpr.var "bits") = (bits : ℂ) :=
+    fun g => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using hnc)
+  have hu : ∀ g, SExpr.evalF shDefs g cc (SExpr.var "u") = ((ju : Nat) : ℂ) :=
+    fun g => valN_var _ _ _ _ _ (by rw [hccx]; simp [Ctx.withVar, Ctx.lookupVar])
+  have hv : ∀ g, SExpr.evalF shDefs g cc (SExpr.var "v") = ((jv : Nat) : ℂ) :=
+    fun g => valN_var _ _ _ _ _ (by rw [hccx]; rfl)
+  have hw1 : Band.wires shDefs F cc (Band.one Space.q (.lit 0)) = [0] :=
+    wires_one_q shDefs F cc _ 0 (valN_lit _ _ _ _)
+  have hw2 : Band.wires shDefs F cc (Band.one Space.q (.lit 1)) = [1] :=
+    wires_one_q shDefs F cc _ 1 (valN_lit _ _ _ _)
+  have hw3 : Band.wires shDefs F cc (Band.one Space.q (.lit 2)) = [2] :=
+    wires_one_q shDefs F cc _ 2 (valN_lit _ _ _ _)
+  have hwO := wires_saOdd F cc bits hb0 (hn _)
+  have hwE := wires_saEven F cc bits hb0 (hn _)
+  have hwA := wires_saAcc F cc bits (hn _)
+  -- the ASSUMES state, named
+  set z : BasisFn :=
+    writeBits (strideWires (2*bits+3) 1 bits) ju
+      ((strideWires 4 2 bits).foldl (fun g q => setAt g q false)
+        (writeBits (strideWires 3 2 bits) jv
+          ([2].foldl (fun g q => setAt g q false)
+            ([1].foldl (fun g q => setAt g q false)
+              ([0].foldl (fun g q => setAt g q false) (fun _ => false)))))) with hzd
+  have hs0 : basisOf shDefs F cc (saW (.var "v") (.var "u")) (fun _ => false) = z := by
+    show writeBits (Band.wires shDefs F cc saAcc) (toN (SExpr.evalF shDefs F cc (.var "u")))
+          ((Band.wires shDefs F cc saEven).foldl (fun g q => setAt g q false)
+            (writeBits (Band.wires shDefs F cc saOdd)
+              (toN (SExpr.evalF shDefs F cc (.var "v")))
+              ((Band.wires shDefs F cc (Band.one Space.q (.lit 2))).foldl
+                (fun g q => setAt g q false)
+                ((Band.wires shDefs F cc (Band.one Space.q (.lit 1))).foldl
+                  (fun g q => setAt g q false)
+                  ((Band.wires shDefs F cc (Band.one Space.q (.lit 0))).foldl
+                    (fun g q => setAt g q false) (fun _ => false)))))) = _
+    rw [hw1, hw2, hw3, hwO, hwE, hwA, valN_toN (hu _), valN_toN (hv _), hzd]
+  -- the four reads of `z`
+  have hzB : ∀ j, j < bits → z (saB bits j) = Nat.testBit ju j := by
+    intro j hj
+    rw [hzd, show saB bits j = (2*bits+3) + 1*j from by simp only [saB]; omega,
+        writeBits_stride_at (2*bits+3) 1 ju (by omega) bits _ j hj]
+  have hzA : ∀ j, j < bits → z (saA j) = Nat.testBit jv j := by
+    intro j hj
+    rw [hzd, writeBits_stride_off (2*bits+3) 1 ju bits _ (saA j)
+          (fun i hi => by simp only [saA]; omega),
+        foldl_setAtC_notMem false _ _ _ (by
+          intro q hq
+          obtain ⟨i, hi, rfl⟩ := List.mem_map.mp hq
+          have := List.mem_range.mp hi
+          simp only [saA]; omega),
+        show saA j = 3 + 2*j from by simp only [saA]; omega,
+        writeBits_stride_at 3 2 jv (by omega) bits _ j hj]
+  have hzE : ∀ j, j < bits → z (4 + 2*j) = false := by
+    intro j hj
+    rw [hzd, writeBits_stride_off (2*bits+3) 1 ju bits _ (4 + 2*j) (fun i hi => by omega),
+        foldl_setAtC_mem false (strideWires 4 2 bits) _ (4 + 2*j)
+          (List.mem_map.mpr ⟨j, List.mem_range.mpr hj, rfl⟩)]
+  have hzL : ∀ w, w < 3 → z w = false := by
+    intro w hw
+    rw [hzd, writeBits_stride_off (2*bits+3) 1 ju bits _ w (fun i hi => by omega),
+        foldl_setAtC_notMem false _ _ _ (by
+          intro q hq
+          obtain ⟨i, hi, rfl⟩ := List.mem_map.mp hq
+          omega),
+        writeBits_stride_off 3 2 jv bits _ w (fun i hi => by omega)]
+    interval_cases w
+    · rw [foldl_setAtC_notMem false [2] _ _ (by intro q hq; simp at hq; omega),
+          foldl_setAtC_notMem false [1] _ _ (by intro q hq; simp at hq; omega),
+          foldl_setAtC_mem false [0] _ _ (by simp)]
+    · rw [foldl_setAtC_notMem false [2] _ _ (by intro q hq; simp at hq; omega),
+          foldl_setAtC_mem false [1] _ _ (by simp)]
+    · rw [foldl_setAtC_mem false [2] _ _ (by simp)]
+  refine ⟨?_, ?_⟩
+  · intro p hp
+    simp only [writerCells, hw1, hw2, hw3, hwO, hwE, hwA, valN_toN (hu _), valN_toN (hv _),
+               List.mem_append] at hp
+    simp only [hs0]
+    rcases hp with (((((hp | hp) | hp) | hp) | hp) | hp)
+    · simp only [List.zipIdx, List.map, List.mem_cons, List.not_mem_nil, or_false] at hp
+      subst hp
+      exact ⟨by omega, by
+        rw [swapFold_off saA (saB bits) z 0 bits (fun i hi => by
+              simp only [saA, saB]; exact ⟨by omega, by omega⟩), hzL 0 (by omega)]⟩
+    · simp only [List.zipIdx, List.map, List.mem_cons, List.not_mem_nil, or_false] at hp
+      subst hp
+      exact ⟨by omega, by
+        rw [swapFold_off saA (saB bits) z 1 bits (fun i hi => by
+              simp only [saA, saB]; exact ⟨by omega, by omega⟩), hzL 1 (by omega)]⟩
+    · simp only [List.zipIdx, List.map, List.mem_cons, List.not_mem_nil, or_false] at hp
+      subst hp
+      exact ⟨by omega, by
+        rw [swapFold_off saA (saB bits) z 2 bits (fun i hi => by
+              simp only [saA, saB]; exact ⟨by omega, by omega⟩), hzL 2 (by omega)]⟩
+    · -- the ODD band now holds `u`
+      simp only [List.mem_map] at hp
+      obtain ⟨q, hq, rfl⟩ := hp
+      obtain ⟨hlt, hqe⟩ := stride_zipIdx_mem 3 2 bits q hq
+      refine ⟨by simp only [hqe]; omega, ?_⟩
+      simp only [hqe, show 3 + 2*q.2 = saA q.2 from by simp only [saA]; omega]
+      rw [(swapFold_at saA (saB bits) z bits hwaI hwbI hab bits (le_refl bits) q.2 hlt).1,
+          hzB q.2 hlt]
+    · -- the ZERO band, untouched
+      simp only [List.mem_map] at hp
+      obtain ⟨q, hq, rfl⟩ := hp
+      obtain ⟨hlt, hqe⟩ := stride_zipIdx_mem 4 2 bits q hq
+      refine ⟨by simp only [hqe]; omega, ?_⟩
+      simp only [hqe]
+      rw [swapFold_off saA (saB bits) z (4 + 2*q.2) bits (fun i hi => by
+            simp only [saA, saB]; exact ⟨by omega, by omega⟩), hzE q.2 hlt]
+    · -- the ACCUMULATOR now holds `v`
+      simp only [List.mem_map] at hp
+      obtain ⟨q, hq, rfl⟩ := hp
+      obtain ⟨hlt, hqe⟩ := stride_zipIdx_mem (2*bits+3) 1 bits q hq
+      refine ⟨by simp only [hqe]; omega, ?_⟩
+      simp only [hqe, show (2*bits+3) + 1*q.2 = saB bits q.2 from by simp only [saB]; omega]
+      rw [(swapFold_at saA (saB bits) z bits hwaI hwbI hab bits (le_refl bits) q.2 hlt).2,
+          hzA q.2 hlt]
+  · simp only [hs0]
+    exact c_eval_loop_basis (dim := dim)
+      (fun s => swapCom dim (saA s) (saB bits s))
+      (fun s => swapAct (saA s) (saB bits s)) (List.range bits)
+      (fun s hs g => by
+        have hsn := List.mem_range.mp hs
+        exact swapCell_basis dim (saA s) (saB bits s)
+          (by simp only [saA]; omega) (by simp only [saB]; omega) (hab s s hsn hsn) g) _
+
+theorem swapAccMult_meets_its_spec (F : Nat) (c : Ctx) (dim bits : Nat)
+    (hnc : c.lookupVar "bits" = (bits : ℂ))
+    (hb0 : 0 < bits) (hdim : 4*bits + 3 ≤ dim)
+    (G : Nat) (env venv : List (String × Nat)) (Cm : BaseCom dim)
+    (hC2 : (FormalRV.QParam.elabAt shGadgets [] (G+10) env
+            (Circ.call "swapAccMult" [GExpr.lit bits] MapExpr.idM)).toBaseCom
+              [] dim venv 0 = some Cm) :
+    specTriple shSwapAccMultReq shDefs F c dim Cm := by
+  rw [swapAccMult_lower_G] at hC2
+  cases hC2
+  exact swapAccMult_correct F c dim bits hnc hb0 hdim
+
+theorem swapAccMult_row_is_satisfiable (F : Nat) (c : Ctx)
+    (hnc : c.lookupVar "bits" = ((2 : Nat) : ℂ)) :
+    specTriple shSwapAccMultReq shDefs F c 11
+      ((List.range 2).foldl
+        (fun acc s => Com.useq acc (swapCom 11 (saA s) (saB 2 s))) Com.cskip) :=
+  swapAccMult_meets_its_spec F c 11 2 hnc (by omega) (by omega) 0 [] [] _
+    (swapAccMult_lower_G 11 2 0 [] [])
+
 end FormalRV.QParamSpec.CorpusShor
