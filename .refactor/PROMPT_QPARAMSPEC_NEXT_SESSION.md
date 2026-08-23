@@ -232,10 +232,31 @@ Run the survey for the live list. The remaining blocks fail `basis-reachable` be
 **Suggested order — REVISED, the driver is built.**
 
 1. ~~`djOracle`~~, ~~`nparH`~~ (both files) — **CLOSED**.
-2. **`10_DJ`'s `dj`** — the whole program. `FormalRV/QParamSpec/DJ.lean` proves the lane end to end
-   (9/9) and `dj_channel` is stated at abstract `dim`/`env`, so the corpus row is a TRANSPLANT.
-   ⚠ Its `ensures` is a bare WRITER, so it takes `satisfiesWriter`, NOT the state-equality arm —
-   it is not a §14 row despite the survey calling it phase-blocked. Everything it needs at the oracle is then in hand, and
+2. **`10_DJ`'s `dj`** — the whole program. `Corpus/DJ/Proof.lean` now exists and §2 of it is the
+   MEASUREMENT you need before starting; read it first.
+
+   ⚠⚠ **THE BODIES ARE CHARACTER-IDENTICAL TO `programs/DJ.prog` AND THE PROGRAMS ARE STILL NOT
+   THE SAME TERM.** The header differs (`params n, a, rec` / `q: rec + n` versus `params n, a` /
+   `q: n + 1`), and `c` is a private 0-based register the parser places immediately above the
+   qubit width — so the RECORD BASE is baked into the parse. Measured: the two parses differ in
+   exactly one place, the measure/cif target, `(rec + n) + i` vs `(n + 1) + i`. Everything else,
+   `MapExpr.gen (GExpr.var "#i")` included, is identical.
+
+   ⇒ `DJ.lean`'s `dj_channel` transplants **only** at an environment where `rec` reads as `1`.
+   `recBase_agree` states it, and `recBase_disagree_without_rec` REFUTES the `rec = 0` case an
+   environment that forgets to bind `rec` lands in — where the base collapses to `n` and the
+   record write silently lands on the target wire.
+
+   ⚠ ITS `ensures` IS A BARE WRITER (`djC_ensures_is_a_writer`, `rfl`), so `specTriple` takes the
+   `satisfiesWriter` band-STABILISATION branch, **NOT** the state-equality arm the §14 drivers
+   feed. The survey files `dj` under `phase` because its BODY carries `H`/`measure`. Reaching for
+   `specTriple_of_conjugation` here is a category error.
+
+   WHAT IS ACTUALLY LEFT: `DJ.lean`'s component lemmas (`hBand_lower_eq0`, `djOracle_lower_eq0`,
+   `recordBand_lower_eq`, `dj_channel`) are all stated over `djGenv`, so they do not apply to
+   `djGadgets` as written. Either generalise them over the gadget environment — they only need
+   `djOracle` to resolve the same way, which `djOracle_defines_corpus` already gives — or prove the
+   corpus lowering directly with the same ingredients. Everything it needs at the oracle is then in hand, and
    `FormalRV/QParamSpec/DJ.lean` already proves the lane end to end (9/9) — the corpus row is a
    TRANSPLANT of that, not a re-derivation. `djProg_lower_eq` (`DJ.lean:2460`) is the entry point.
 3. **`20_Grover`** — needs `mcz`, and ⚠ `mcz` has **no matrix semantics** yet (memory
