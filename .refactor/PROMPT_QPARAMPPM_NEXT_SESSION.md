@@ -79,6 +79,14 @@ the check above). No second semantics is needed.
 `gateRotsSym_eval_eq_gateRots` for the EXACT cases, plus a commutation lemma for the CCX
 permutation. That is a proof obligation with a known shape, not a design question.
 
+⚠ **BUT IT IS NOT A ONE-LINER, AND HERE IS WHY** — worth knowing before starting. `RotSym.eval`
+`mergeSort`s each axis by qubit index, and the ground `cnotGate`/`cczGate` build theirs in a fixed
+operand order. So the two agree **only once the indices are concrete enough to compare**: at
+symbolic `c`, `t` there is no fact of the matter about which way `mergeSort` puts `Z c , X t`.
+That is exactly why this ships as a check over instantiations rather than an unconditional theorem
+— the honest statement is per-environment, with a case split on the index order (or a hypothesis
+like `c < t`). Do not expect `rfl` to close the `CX` case in general; it closes each *instance*.
+
 ---
 
 
