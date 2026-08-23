@@ -8053,8 +8053,14 @@ theorem mcpCells (F : Nat) (c : Ctx) (dim bits jx : Nat) (val : SExpr)
       by simp only [hqe]; exact mcpEnc_off bits _ jx (bits + 1*q.2) (by omega) hanc⟩
 
 set_option maxHeartbeats 4000000 in
-/-- ★★★★★★ **THE `modMulMCP` ROW** — the last basis row of the corpus. -/
-theorem modMulMCP_meets_its_spec (F : Nat) (c : Ctx) (dim bits N a ainv : Nat)
+/-- ★★★★★★ **THE `modMulMCP` ROW** — the last basis row of the corpus.
+
+    ⚠ Unlike every other `_correct`, this one takes the LOWERING as a hypothesis rather than
+    naming its command as a `gateCom`.  The middle statement sits under an `embed`, and the rail
+    has no `toBaseCom` transport to a non-zero offset — `embed_c_eval_pureOf` gives its CHANNEL
+    without ever naming its `Com`.  So `hC2` plays the role `_meets_its_spec` plays elsewhere, and
+    there is no separate `_meets_its_spec` for this row. -/
+theorem modMulMCP_correct (F : Nat) (c : Ctx) (dim bits N a ainv : Nat)
     (hnc : c.lookupVar "bits" = (bits : ℂ)) (hNc : c.lookupVar "N" = (N : ℂ))
     (hac : c.lookupVar "a" = (a : ℂ))
     (hd : 0 < dim) (hb1 : 1 ≤ bits) (hN0 : 0 < N) (h2N : 2*N ≤ 2^bits)
