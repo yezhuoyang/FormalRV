@@ -828,6 +828,107 @@ theorem specTriple_of_range_row_is_satisfiable
     (fun j => valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar]))
     hd (fun _ => rfl)
 
+/-! ### §9e ★★★★★★ THE **STRIDED** BAND — `q[lo, hi : s)`, which §9 could not read
+
+⚠ §9's `writeBits_range` reads a CONTIGUOUS band at base 0.  That is `30_MeasAdder`'s shape and
+essentially nothing else's: `50_Shor`'s adder writes `|v⟩_q[base+1, base + 2*n : 2)` — a band at a
+non-zero base with stride 2 — and 17 of the corpus's 19 remaining basis rows are in that file.
+Without this section none of them can even state its `assumes`.
+
+★ ONE NOTION, NOT TWO.  `strideWires a st n` covers both: the contiguous band is `st = 1`, and
+`strideWires_zero_one` pins §9's `List.range n` as the `a = 0, st = 1` case, so this is a
+generalisation of §9 rather than a second rail beside it.
+
+★ Stated as the two facts a row actually uses — READ AT A CELL and UNTOUCHED OFF THE BAND — rather
+than as one `if` over a divisibility test.  Both avoid division entirely, which matters because
+`omega` cannot reason about `/` or `%` by a VARIABLE stride. -/
+
+/-- the wires a band of `n` cells at base `a` and stride `st` names, LSB-first. -/
+def strideWires (a st n : Nat) : List Nat := (List.range n).map (fun j => a + st * j)
+
+theorem strideWires_length (a st n : Nat) : (strideWires a st n).length = n := by
+  simp [strideWires]
+
+/-- ★ **§9 IS THE `a = 0, st = 1` CASE** — the two sections are one notion. -/
+theorem strideWires_zero_one (n : Nat) : strideWires 0 1 n = List.range n := by
+  simp [strideWires]
+
+theorem strideWires_succ (a st m : Nat) :
+    strideWires a st (m+1) = strideWires a st m ++ [a + st * m] := by
+  simp [strideWires, List.range_succ]
+
+/-- ★★★★★ **READING A WIRE OUT OF A STRIDED BAND WRITE.**  Cell `j` holds bit `j`.
+    ⚠ `0 < st` is what makes the cells DISTINCT; at `st = 0` every cell is the same wire and only
+    the last write survives. -/
+theorem writeBits_stride_at (a st v : Nat) (hst : 0 < st) :
+    ∀ (n : Nat) (f : BasisFn) (j : Nat), j < n →
+      writeBits (strideWires a st n) v f (a + st * j) = Nat.testBit v j := by
+  intro n
+  induction n with
+  | zero => intro f j hj; omega
+  | succ m ih =>
+      intro f j hj
+      have hz : (strideWires a st (m+1)).zipIdx
+          = (strideWires a st m).zipIdx ++ [(a + st * m, m)] := by
+        rw [strideWires_succ, List.zipIdx_append, strideWires_length]
+        simp
+      simp only [writeBits, hz, List.foldl_append, List.foldl_cons, List.foldl_nil]
+      by_cases hj' : j = m
+      · subst hj'; simp [setAt]
+      · have hb : ((a + st * j) == (a + st * m)) = false := by
+          simp
+          exact ⟨hj', by omega⟩
+        simp only [setAt, hb, Bool.false_eq_true, if_false]
+        exact ih f j (by omega)
+
+/-- ★★★★★ …and a wire the band does NOT name keeps its old value.  ⚠ No `0 < st` needed: this is
+    the `foldl_setAt_notMem` direction, which never has to distinguish the cells. -/
+theorem writeBits_stride_off (a st v : Nat) :
+    ∀ (n : Nat) (f : BasisFn) (w : Nat),
+      (∀ i, i < n → w ≠ a + st * i) →
+      writeBits (strideWires a st n) v f w = f w := by
+  intro n
+  induction n with
+  | zero => intro f w _; rfl
+  | succ m ih =>
+      intro f w h
+      have hz : (strideWires a st (m+1)).zipIdx
+          = (strideWires a st m).zipIdx ++ [(a + st * m, m)] := by
+        rw [strideWires_succ, List.zipIdx_append, strideWires_length]
+        simp
+      simp only [writeBits, hz, List.foldl_append, List.foldl_cons, List.foldl_nil]
+      have hb : (w == (a + st * m)) = false := by simp [h m (by omega)]
+      simp only [setAt, hb, Bool.false_eq_true, if_false]
+      exact ih f w (fun i hi => h i (by omega))
+
+/-- ★★★★ a CONTIGUOUS band at ANY base — §9's `wires_range_zero` generalised off `lo = 0`. -/
+theorem wires_range_q (de : DefEnv) (F : Nat) (c : Ctx) (lo hi : SExpr) (a b : Nat)
+    (hlo : SExpr.evalF de F c lo = (a : ℂ)) (hhi : SExpr.evalF de F c hi = (b : ℂ)) :
+    Band.wires de F c (Band.range Space.q lo hi) = strideWires a 1 (b - a) := by
+  have hsp : ((Space.q == Space.c) = false) := by decide
+  simp only [Band.wires, valN_toN hlo, valN_toN hhi, hsp, Bool.false_eq_true, if_false]
+  simp [strideWires]
+
+/-- ★★★★ …and the STRIDED band.  ⚠ The cell count is `⌈(hi-lo)/st⌉`, written as
+    `(b - a + st - 1) / st` exactly as `Band.wires` computes it — a row must not re-derive it. -/
+theorem wires_strided_q (de : DefEnv) (F : Nat) (c : Ctx) (lo hi s : SExpr) (a b st : Nat)
+    (hlo : SExpr.evalF de F c lo = (a : ℂ)) (hhi : SExpr.evalF de F c hi = (b : ℂ))
+    (hs : SExpr.evalF de F c s = (st : ℂ)) (hst : 0 < st) :
+    Band.wires de F c (Band.strided Space.q lo hi s)
+      = strideWires a st ((b - a + st - 1) / st) := by
+  have hsp : ((Space.q == Space.c) = false) := by decide
+  have hst0 : (st == 0) = false := by simp; omega
+  simp only [Band.wires, valN_toN hlo, valN_toN hhi, valN_toN hs, hsp, hst0,
+             Bool.false_eq_true, if_false]
+  simp [strideWires]
+
+/-- ⚠⚠ ANTI-VACUITY for §9e: it COMPUTES.  `|5⟩` over `q[1, 7 : 2)` names wires 1, 3, 5 and
+    `5 = 0b101`, so wire 5 (cell 2) is SET. -/
+theorem writeBits_stride_is_satisfiable :
+    writeBits (strideWires 1 2 3) 5 (fun _ => false) 5 = true := by
+  have h := writeBits_stride_at 1 2 5 (by omega) 3 (fun _ => false) 2 (by omega)
+  simpa using h
+
 /-! ## §10 ★★★★★★ THE LOOP, **LOWERED** — the last gap between `elabAt` and `c_eval_loop_basis`
 
 ⚠ §5 already proves that a fold of RELABELLING CELLS relabels by the corresponding fold
