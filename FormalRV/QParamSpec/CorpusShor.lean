@@ -799,55 +799,123 @@ theorem cuccaro_maj_chain_eq_headGate :
       rw [hfun, ← ih (q+2)]
       norm_num
 
-/-- the `MAJ` cell of `majChain`, lowered.  ⚠ Staged: the elaborator emits `0 + (base + 2*(0+k))`
-    and `0 + x` is NOT defeq to `x`, so the `rfl` pin has to be taken at the emitted form first and
-    normalised after — a direct `rfl` to the clean form fails. -/
-theorem majCell_lower (dim N B k : Nat) :
-    (FormalRV.QParam.elabAt shGadgets [] 6 [("k", 0+k), ("n", N), ("base", B)]
-        (Circ.call "MAJ"
-          [GExpr.add (GExpr.var "base") (GExpr.mul (GExpr.lit 2) (GExpr.var "k")),
-           GExpr.add (GExpr.add (GExpr.var "base") (GExpr.mul (GExpr.lit 2) (GExpr.var "k")))
-             (GExpr.lit 1),
-           GExpr.add (GExpr.add (GExpr.var "base") (GExpr.mul (GExpr.lit 2) (GExpr.var "k")))
-             (GExpr.lit 2)] MapExpr.idM)).toBaseCom [] dim [("n", N), ("base", B)] 0
+/-- ★★★★★ **THE CORPUS'S `umaChainRev` RECURSION *IS* `cuccaro_uma_chain_reverse`'s.** -/
+theorem cuccaro_uma_chain_reverse_eq_downGate :
+    ∀ (n q : Nat),
+      cuccaro_uma_chain_reverse n q
+        = downGate (fun k => cuccaro_UMA (q + 2*k) (q + 2*k + 1) (q + 2*k + 2)) Gate.I n := by
+  intro n
+  induction n with
+  | zero => intro q; rfl
+  | succ m ih =>
+      intro q
+      have hfun : (fun k => cuccaro_UMA (q + 2*(k+1)) (q + 2*(k+1) + 1) (q + 2*(k+1) + 2))
+                = (fun k => cuccaro_UMA ((q+2) + 2*k) ((q+2) + 2*k + 1) ((q+2) + 2*k + 2)) := by
+        funext k
+        have e : q + 2*(k+1) = (q+2) + 2*k := by omega
+        rw [e]
+      rw [downGate_succ_outer, hfun, ← ih (q+2)]
+      show Gate.seq (cuccaro_uma_chain_reverse m (q+2)) (cuccaro_UMA q (q+1) (q+2))
+          = Gate.seq (cuccaro_uma_chain_reverse m (q+2))
+              (cuccaro_UMA (q + 2*0) (q + 2*0 + 1) (q + 2*0 + 2))
+      norm_num
+
+/-! the two cell call-terms, named once -/
+
+abbrev cellArgs : List GExpr :=
+  [GExpr.add (GExpr.var "base") (GExpr.mul (GExpr.lit 2) (GExpr.var "k")),
+   GExpr.add (GExpr.add (GExpr.var "base") (GExpr.mul (GExpr.lit 2) (GExpr.var "k"))) (GExpr.lit 1),
+   GExpr.add (GExpr.add (GExpr.var "base") (GExpr.mul (GExpr.lit 2) (GExpr.var "k"))) (GExpr.lit 2)]
+
+/-- ⚠ FUEL-GENERALISED at `F+4` — the body is `seq _ (seq _ _)`, so four `+1`s are needed before
+    every leaf literalises.  A cell lemma at a LITERAL fuel cannot be reused inside a composite,
+    which is the `gidneyForward` lesson. -/
+theorem majCell_lower (dim N B k F : Nat) :
+    (FormalRV.QParam.elabAt shGadgets [] (F+4) [("k", k), ("n", N), ("base", B)]
+        (Circ.call "MAJ" cellArgs MapExpr.idM)).toBaseCom [] dim [("n", N), ("base", B)] 0
       = some (gateCom dim (cuccaro_MAJ (B + 2*k) (B + 2*k + 1) (B + 2*k + 2))) := by
-  have h : (FormalRV.QParam.elabAt shGadgets [] 6 [("k", 0+k), ("n", N), ("base", B)]
-      (Circ.call "MAJ"
-        [GExpr.add (GExpr.var "base") (GExpr.mul (GExpr.lit 2) (GExpr.var "k")),
-         GExpr.add (GExpr.add (GExpr.var "base") (GExpr.mul (GExpr.lit 2) (GExpr.var "k")))
-           (GExpr.lit 1),
-         GExpr.add (GExpr.add (GExpr.var "base") (GExpr.mul (GExpr.lit 2) (GExpr.var "k")))
-           (GExpr.lit 2)] MapExpr.idM)).toBaseCom [] dim [("n", N), ("base", B)] 0
-      = some (Com.useq (Com.embedU (BaseUCom.CNOT (0+(B+2*(0+k)+2)) (0+(B+2*(0+k)+1))))
-               (Com.useq (Com.embedU (BaseUCom.CNOT (0+(B+2*(0+k)+2)) (0+(B+2*(0+k)))))
-                 (Com.embedU (BaseUCom.CCX (0+(B+2*(0+k))) (0+(B+2*(0+k)+1))
-                                           (0+(B+2*(0+k)+2)))))) := rfl
+  have h : (FormalRV.QParam.elabAt shGadgets [] (F+4) [("k", k), ("n", N), ("base", B)]
+      (Circ.call "MAJ" cellArgs MapExpr.idM)).toBaseCom [] dim [("n", N), ("base", B)] 0
+      = some (Com.useq (Com.embedU (BaseUCom.CNOT (0+(B+2*k+2)) (0+(B+2*k+1))))
+               (Com.useq (Com.embedU (BaseUCom.CNOT (0+(B+2*k+2)) (0+(B+2*k))))
+                 (Com.embedU (BaseUCom.CCX (0+(B+2*k)) (0+(B+2*k+1)) (0+(B+2*k+2)))))) := rfl
   rw [h]
   simp only [Nat.zero_add]
   rfl
 
-/-- ★★★★★★ **THE PIN: `50_Shor.prog`'s `majChain` IS THE VERIFIED `cuccaro_maj_chain`.**
-    The corpus's parse, elaborated and lowered, IS the `Gate` tree `FormalRV/Arithmetic/Cuccaro/`
-    proves things about — so §12's `c_eval_gateCom` now carries `cuccaro_maj_chain`'s facts onto
-    this gadget's `c_eval` with no arithmetic re-derived.
-    ⚠ Still not a ROW: `majChain`'s `ensures` is a TENSOR of three strided bands
-    (`majWord`/`xorN`/`carryAt`), and §9e reads one band at a time.  That, plus `underBinders` at
-    two binders, is what the row still owes — and it is now the ONLY thing it owes. -/
+theorem umaCell_lower (dim N B k F : Nat) :
+    (FormalRV.QParam.elabAt shGadgets [] (F+4) [("k", k), ("n", N), ("base", B)]
+        (Circ.call "UMA" cellArgs MapExpr.idM)).toBaseCom [] dim [("n", N), ("base", B)] 0
+      = some (gateCom dim (cuccaro_UMA (B + 2*k) (B + 2*k + 1) (B + 2*k + 2))) := by
+  have h : (FormalRV.QParam.elabAt shGadgets [] (F+4) [("k", k), ("n", N), ("base", B)]
+      (Circ.call "UMA" cellArgs MapExpr.idM)).toBaseCom [] dim [("n", N), ("base", B)] 0
+      = some (Com.useq (Com.embedU (BaseUCom.CCX (0+(B+2*k)) (0+(B+2*k+1)) (0+(B+2*k+2))))
+               (Com.useq (Com.embedU (BaseUCom.CNOT (0+(B+2*k+2)) (0+(B+2*k))))
+                 (Com.embedU (BaseUCom.CNOT (0+(B+2*k)) (0+(B+2*k+1)))))) := rfl
+  rw [h]
+  simp only [Nat.zero_add]
+  rfl
+
+/-! ### the chain lowerings, FUEL-GENERALISED so both callers can use them -/
+
+theorem majChain_unroll_lower (dim N B F : Nat) :
+    (FormalRV.QParam.unrollHead
+        (fun k => FormalRV.QParam.elabAt shGadgets [] (F+4) [("k", 0+k), ("n", N), ("base", B)]
+          (Circ.call "MAJ" cellArgs MapExpr.idM)) N).toBaseCom [] dim [("n", N), ("base", B)] 0
+      = some (gateCom dim (cuccaro_maj_chain N B)) := by
+  rw [toBaseCom_unrollHead_gate [] [("n", N), ("base", B)] 0 N _
+        (fun k => cuccaro_MAJ (B + 2*k) (B + 2*k + 1) (B + 2*k + 2))
+        (fun k => by simpa using majCell_lower dim N B (0+k) F),
+      cuccaro_maj_chain_eq_headGate N B]
+
+theorem umaChainRev_unroll_lower (dim N B F : Nat) :
+    (FormalRV.QParam.unrollDown
+        (fun k => FormalRV.QParam.elabAt shGadgets [] (F+4) [("k", k), ("n", N), ("base", B)]
+          (Circ.call "UMA" cellArgs MapExpr.idM)) N).toBaseCom [] dim [("n", N), ("base", B)] 0
+      = some (gateCom dim (cuccaro_uma_chain_reverse N B)) := by
+  show (FormalRV.QParam.downFrom _ Circ.skip N).toBaseCom [] dim [("n", N), ("base", B)] 0 = _
+  rw [toBaseCom_downFrom_gate [] [("n", N), ("base", B)] 0 _
+        (fun k => cuccaro_UMA (B + 2*k) (B + 2*k + 1) (B + 2*k + 2))
+        (fun k => umaCell_lower dim N B k F) N Circ.skip Gate.I rfl,
+      cuccaro_uma_chain_reverse_eq_downGate N B]
+
+
+
+theorem adder_lower (dim N B : Nat) :
+    (FormalRV.QParam.elabAt shGadgets [] 8 [("n", N), ("base", B)]
+        (Circ.call "adder" [GExpr.var "n", GExpr.var "base"] MapExpr.idM)).toBaseCom
+          [] dim [("n", N), ("base", B)] 0
+      = some (gateCom dim (cuccaro_n_bit_adder_full N B)) := by
+  show (match (FormalRV.QParam.unrollHead
+                 (fun k => FormalRV.QParam.elabAt shGadgets [] 4
+                   [("k", 0+k), ("n", N), ("base", B)]
+                   (Circ.call "MAJ" cellArgs MapExpr.idM)) N).toBaseCom
+                     [] dim [("n", N), ("base", B)] 0,
+               (FormalRV.QParam.unrollDown
+                 (fun k => FormalRV.QParam.elabAt shGadgets [] 4
+                   [("k", k), ("n", N), ("base", B)]
+                   (Circ.call "UMA" cellArgs MapExpr.idM)) N).toBaseCom
+                     [] dim [("n", N), ("base", B)] 0 with
+         | some x, some y => some (Com.useq x y)
+         | _, _ => none) = _
+  rw [majChain_unroll_lower dim N B 0, umaChainRev_unroll_lower dim N B 0]
+  rfl
+
+
+/-- ★★★★★★ **`50_Shor.prog`'s `majChain` IS THE VERIFIED `cuccaro_maj_chain`.** -/
 theorem majChain_lower (dim N B : Nat) :
     (FormalRV.QParam.elabAt shGadgets [] 8 [("n", N), ("base", B)]
         (Circ.call "majChain" [GExpr.var "n", GExpr.var "base"] MapExpr.idM)).toBaseCom
           [] dim [("n", N), ("base", B)] 0
-      = some (gateCom dim (cuccaro_maj_chain N B)) := by
-  show (FormalRV.QParam.unrollHead
-          (fun k => FormalRV.QParam.elabAt shGadgets [] 6 [("k", 0+k), ("n", N), ("base", B)]
-            (Circ.call "MAJ"
-              [GExpr.add (GExpr.var "base") (GExpr.mul (GExpr.lit 2) (GExpr.var "k")),
-               GExpr.add (GExpr.add (GExpr.var "base") (GExpr.mul (GExpr.lit 2) (GExpr.var "k")))
-                 (GExpr.lit 1),
-               GExpr.add (GExpr.add (GExpr.var "base") (GExpr.mul (GExpr.lit 2) (GExpr.var "k")))
-                 (GExpr.lit 2)] MapExpr.idM)) N).toBaseCom [] dim [("n", N), ("base", B)] 0 = _
-  rw [toBaseCom_unrollHead_gate [] [("n", N), ("base", B)] 0 N _
-        (fun k => cuccaro_MAJ (B + 2*k) (B + 2*k + 1) (B + 2*k + 2)) (majCell_lower dim N B),
-      cuccaro_maj_chain_eq_headGate N B]
+      = some (gateCom dim (cuccaro_maj_chain N B)) :=
+  majChain_unroll_lower dim N B 2
+
+/-- ★★★★★★ **…and `umaChainRev` IS `cuccaro_uma_chain_reverse`.** -/
+theorem umaChainRev_lower (dim N B : Nat) :
+    (FormalRV.QParam.elabAt shGadgets [] 8 [("n", N), ("base", B)]
+        (Circ.call "umaChainRev" [GExpr.var "n", GExpr.var "base"] MapExpr.idM)).toBaseCom
+          [] dim [("n", N), ("base", B)] 0
+      = some (gateCom dim (cuccaro_uma_chain_reverse N B)) :=
+  umaChainRev_unroll_lower dim N B 2
 
 end FormalRV.QParamSpec.CorpusShor

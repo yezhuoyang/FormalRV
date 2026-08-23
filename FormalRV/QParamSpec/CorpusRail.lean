@@ -1131,6 +1131,45 @@ theorem toBaseCom_unrollHead_gate {dim : Nat} (aenv : ArrEnv) (env : VarEnv) (of
       rw [hg 0, ih (fun k => g (k+1)) (fun k => gt (k+1)) (fun k => hg (k+1))]
       rfl
 
+/-- the `Gate` tree a DESCENDING loop builds, from an explicit seed — `downFrom`'s shape. -/
+def downGate (gt : Nat → Gate) : Gate → Nat → Gate
+  | seed, 0     => seed
+  | seed, n + 1 => downGate gt (Gate.seq seed (gt n)) n
+
+/-- ★★★★★ a DESCENDING `Circ` loop lowers to the matching `Gate` tree.
+    ⚠ A THIRD distinct induction: `downFrom_succ` changes the SEED, not the tail, so the seed must
+    be generalised — `Elab.lean` says outright that the descending shape has no seed-independent
+    peel rule. -/
+theorem toBaseCom_downFrom_gate {dim : Nat} (aenv : ArrEnv) (env : VarEnv) (off : Nat)
+    (g : Nat → Circ) (gt : Nat → Gate)
+    (hg : ∀ k, (g k).toBaseCom aenv dim env off = some (gateCom dim (gt k))) :
+    ∀ (n : Nat) (seedC : Circ) (seedG : Gate),
+      seedC.toBaseCom aenv dim env off = some (gateCom dim seedG) →
+      (FormalRV.QParam.downFrom g seedC n).toBaseCom aenv dim env off
+        = some (gateCom dim (downGate gt seedG n)) := by
+  intro n
+  induction n with
+  | zero => intro seedC seedG hs; exact hs
+  | succ m ih =>
+      intro seedC seedG hs
+      rw [FormalRV.QParam.downFrom_succ]
+      refine ih (seedC ⨾ g m) (Gate.seq seedG (gt m)) ?_
+      show (match seedC.toBaseCom aenv dim env off, (g m).toBaseCom aenv dim env off with
+            | some x, some y => some (Com.useq x y)
+            | _, _ => none) = _
+      rw [hs, hg m]
+      rfl
+
+/-- ★ the descending tree ALSO peels its LOWEST index at the OUTSIDE — which is the end
+    `cuccaro_uma_chain_reverse` peels.  ⚠ Generalise the seed; the two ends are different. -/
+theorem downGate_succ_outer (gt : Nat → Gate) :
+    ∀ (n : Nat) (seed : Gate),
+      downGate gt seed (n+1) = Gate.seq (downGate (fun k => gt (k+1)) seed n) (gt 0) := by
+  intro n
+  induction n with
+  | zero => intro seed; rfl
+  | succ m ih => intro seed; exact ih (Gate.seq seed (gt (m+1)))
+
 /-- ⚠⚠ ANTI-VACUITY for §12: `Gate.WellTyped` is INHABITED at a real tree and the rule computes —
     a `CX 0 1` on two wires relabels exactly as `c_eval_cx_basis` says.
     ★ The load-bearing consumer is `CorpusShor`'s `cuccaro_meets_the_corpus_rail`, where the
