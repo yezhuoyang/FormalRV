@@ -141,7 +141,10 @@ private def sameDef (a b : GadgetDef) : Bool :=
     `FormalRV/QParamSpec/Placement.lean` was written to correct. -/
 private def checkSrc (file src : String) (expected : LegacyCensus)
     (expPlaced expId expBlocks : Nat) : Except String String :=
-  match parseFile src with
+  -- ⚠ RESOLVE BEFORE CHECKING.  `parseChecked` resolves surface record-base arguments to
+  --   physical ones (§9.6); a raw `parseFile` has not, and `checkFile` then refuses three
+  --   conforming files.  See `Parser.resolveRecArgs`.
+  match (parseFile src).map Exercise.Parser.resolveRecArgs with
   | .error e => .error s!"{file}: PARSE ERROR — {e}"
   | .ok f =>
     match checkFile f with
@@ -240,11 +243,14 @@ def errTag : Exercise.Parser.Err → String
   | .specDefineArity ..           => "specDefineArity"
   | .specDefineForwardRef ..      => "specDefineForwardRef"
   | .specDefineKind ..            => "specDefineKind"
-  | .specDefineNotRead ..         => "specDefineNotRead"
 
 /-- The verdict on a whole source, as a CLAUSE NAME.  `parse error` is kept separate from every
     checker clause: a grammar refusal and a check refusal are different guarantees. -/
 def verdictOf (src : String) : String :=
+  -- ⚠ NOT resolved here, deliberately.  These synthetic sources exercise INDIVIDUAL
+  --   `checkFile` clauses and write their record bases literally; the surface⟶physical
+  --   resolution belongs to the whole-file pipeline and is applied at the acceptance gate,
+  --   which is where the REAL `.prog` files are read.
   match Exercise.Parser.parseFile src with
   | .error _ => "parse error"
   | .ok f    => match Exercise.Parser.checkFile f with
@@ -856,9 +862,14 @@ private def corpusDefines : String :=
   -- (S1b) `amps` too — it gates §5's function-valued `define f(…)(x)`
   expect "an `amps` header"
     "amps α" "spec program:\n  requires  0 < n\n" "accepted"
-  -- (S3) ⚠⚠ THE SAFETY NET.  DECLARED here, NOT READ here, and CALLED from `requires`.
-  expect "a `requires` calling a DECLARED but unread `define`"
-    corpusDefines "spec program:\n  requires  0 < popCountBelow(n, m)\n" "specDefineNotRead"
+  -- (S3) ⚠⚠ THE SAFETY NET, REAIMED.  It used to demand `specDefineNotRead` — a refusal for
+  --   "declared here, NOT read here".  This reader NOW READS the `define` column and EXPANDS
+  --   the call, so that clause can no longer fire and its constructor no longer exists; the
+  --   control was asserting a guarantee the design had deliberately replaced.  The guarantee
+  --   that matters is unchanged in spirit: the call must not be silently read as 0.  So the
+  --   expectation is ACCEPTANCE, and (S3b) below shows the expansion is REAL.
+  expect "a `requires` calling a DECLARED `define`"
+    corpusDefines "spec program:\n  requires  0 < popCountBelow(n, m)\n" "accepted"
   -- (S4) …and a name nothing declares is still the OTHER refusal, so (S3) is attributable
   expect "a `requires` calling a name NOTHING declares"
     corpusDefines "spec program:\n  requires  nosuch(n) = 1\n" "specDefineUnknown"

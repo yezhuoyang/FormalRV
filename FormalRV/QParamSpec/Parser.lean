@@ -1571,6 +1571,22 @@ partial def parseFile (src : String) : Except String ProgFile := do
     else if t.startsWith "qubits " || t.startsWith "records " then
       throw s!"`qubits`/`records` header lines are gone — declare them like a gadget: \
                `program[q: <expr>, c: <expr>]:`"
+    -- ⚠⚠★★★ **A `spec` BLOCK IN HEADER POSITION IS REFUSED — IT USED TO VANISH.**
+    --   Pass 2 begins at `lines.drop nHdr`, i.e. at the FIRST `gadget`/`program` line, so a
+    --   `spec <unit>:` written ABOVE that line can never be read.  It was not refused either: the
+    --   fall-through below is guarded by `!inSkipped`, and ANY preceding `define`/`amps` latches
+    --   that flag TRUE.  The file therefore parsed CLEAN with the whole block GONE — a spec that
+    --   claims nothing, silently.
+    --   ⚠ The five shipped files escaped by ACCIDENT OF ORDERING, not by design: each happens to
+    --   end its header with a `map` line, which clears the flag.  The design corpus is already in
+    --   the vulnerable shape — `10_DJ`, `20_Grover`, `30_MeasAdder` and `40_Lookup` all end their
+    --   headers with a `define`.  Tested by `ParserCheck.lean`'s header-spec control, which
+    --   discriminates: the vulnerable shape must REFUSE and the legal placement must still be
+    --   ACCEPTED *with its spec present*.
+    else if t.startsWith "spec " then
+      throw s!"a `spec` block must come AFTER the unit it is about — this one sits in the HEADER, \
+               above the first `gadget`/`program` line, where the reader would never see it.  \
+               Move it below its unit; got: {t}"
     -- ⚠ a WRAPPED `define` continues onto the next line; `inSkipped` is that rule.
     else if !t.isEmpty && !inSkipped then throw s!"unknown header line: {t}"
     nHdr := nHdr + 1
@@ -2222,6 +2238,24 @@ partial def Circ.rebaseRecArgs (rb : String → Option Nat) (base : GExpr) : Cir
   | .forRangeDown v hi b => .forRangeDown v hi (Circ.rebaseRecArgs rb base b)
   | c                    => c
 
+/-- ★★ **THE RESOLUTION STEP, SHARED.**  Surface record-base arguments ⟶ physical, for EVERY
+program (§9.6).  `parseChecked` applies it — and so must any consumer that runs `checkFile` on a
+raw `parseFile`, or the checker sees an unresolved surface index and refuses a conforming file.
+
+⚠ THAT IS NOT HYPOTHETICAL: `ParserCheck.lean`'s acceptance gate calls `parseFile` then
+`checkFile` directly, and reported `MeasAdder`/`Lookup`/`Shor` as *"record origin c[0] is not in
+this unit's own record band"* — three false refusals of files that `parseChecked` accepts.  ⚠ It is
+NOT idempotent (a second application would add the base twice), so it belongs in exactly one place
+per pipeline. -/
+def resolveRecArgs (f : ProgFile) : ProgFile :=
+  let rb := recBaseTable f.gadgets
+  let ps := f.programs.map (fun (d : ProgramDecl) =>
+              { d with body := Circ.rebaseRecArgs rb d.qubits d.body })
+  match ps.head? with
+  | none   => { f with programs := ps }
+  | some d => { f with programs := ps, prog := d.body }
+
+
 
 /-- A unit's own record base as the checker sees it.  The program and a gadget genuinely differ
     (`#rec` is SUBSTITUTED for one and STRIPPED for the other, `parseFile` above), so the union is
@@ -2492,12 +2526,7 @@ def parseChecked (src : String) : Except String ProgFile := do
   -- and not in `parseFile` because it needs `recBaseTable`, a FIXPOINT over the gadget list
   -- that cannot be computed until every gadget is read.  `parseChecked` is documented above
   -- as the only door into this tree, so no consumer sees the unresolved form.
-  let rb := recBaseTable f.gadgets
-  let f := { f with programs := f.programs.map (fun (d : ProgramDecl) =>
-                      { d with body := Circ.rebaseRecArgs rb d.qubits d.body }) }
-  let f := match f.programs.head? with
-           | none   => f
-           | some d => { f with prog := d.body }
+  let f := resolveRecArgs f
   match checkFile f with
   | .error e => throw e.pretty
   | .ok _    => return f
