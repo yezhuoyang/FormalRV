@@ -84,4 +84,71 @@ theorem truncation_circuit_bound {d : ℕ} (c n : ℕ) (hcn : c ≤ n)
     ‖Us.prod - Vs.prod‖ ≤ 2 * Real.pi / 2 ^ c :=
   FormalRV.Descent.Approx.aqft_circuit_error_le c n hcn Us Vs hone hlen hU hV hdrop
 
+/-! ## §2. ★★ THE TIGHT POLICY — ROSS–SELINGER, **ASSUMED**.
+
+§1's `π/2^k` is truncation: sound, proved, and it emits no `T` gates at all, so it is the bound you
+get for spending nothing.  A real synthesiser spends `T` gates and does exponentially better.
+
+★★ ROSS–SELINGER (2016, *Optimal ancilla-free Clifford+T approximation of z-rotations*): for any
+`z`-rotation and any `ε > 0` there is an ancilla-free Clifford+T circuit within `ε` using
+
+    T-count  ≤  3·log₂(1/ε) + O(log log(1/ε))
+
+which inverted says a budget of `t` T gates buys error about `2^(−(t−K)/3)`.
+
+⚠⚠ **THIS IS ASSUMED, NOT PROVED, AND IT IS CARRIED AS A HYPOTHESIS RATHER THAN AN `axiom`.**
+`#verify_clean` fails on any custom axiom, so declaring one would silently cost every downstream
+result its clean-proof status.  A structure costs nothing globally and forces each use site to say
+that it is relying on this — which is what "assumed" should look like.
+
+★ IT IS THE RIGHT SHAPE FOR THE ARTIFACT.  A `ppmrot` already declares `tSynth[e]`, its T-count.
+Under this policy the ERROR IS A FUNCTION OF THAT DECLARED BUDGET — the file's own number — rather
+than of the angle.  Truncation cannot say that: it spends no T gates, so its error is fixed by `k`
+alone and no budget can improve it. -/
+
+/-- **The Ross–Selinger synthesis law, as a hypothesis.**  A policy supplying, for each T-budget
+`t`, an achievable error `eps t`, subject to the assumed scaling. -/
+structure RSPolicy where
+  /-- The additive constant absorbing the `O(log log(1/ε))` term. -/
+  K : ℝ
+  /-- The error achievable with a budget of `t` T gates. -/
+  eps : ℕ → ℝ
+  /-- ⚠ A ZERO OR NEGATIVE BUDGET WOULD MAKE `within` SATISFIABLE BY ANYTHING. -/
+  eps_pos : ∀ t, 0 < eps t
+  /-- ★★ THE ASSUMED LAW: `t` T gates buy error at most `2^(−(t−K)/3)`. -/
+  eps_le : ∀ t : ℕ, eps t ≤ (2 : ℝ) ^ (-((t : ℝ) - K) / 3)
+
+/-- ★ **THE BUDGET IS MONOTONE — MORE `T` GATES CANNOT BUY A WORSE BOUND.**
+
+⚠ Not free from `eps_le`, which bounds each `eps t` separately and would permit a policy whose
+error JUMPED UP at a larger budget.  A `within` clause built on such a policy could be tightened by
+spending less, which is nonsense; so this is proved about the BOUND itself, which is what the
+artifact's figure is compared against. -/
+theorem rs_bound_antitone (P : RSPolicy) {s t : ℕ} (h : s ≤ t) :
+    (2 : ℝ) ^ (-((t : ℝ) - P.K) / 3) ≤ (2 : ℝ) ^ (-((s : ℝ) - P.K) / 3) := by
+  apply Real.rpow_le_rpow_of_exponent_le (by norm_num)
+  have : (s : ℝ) ≤ (t : ℝ) := Nat.cast_le.mpr h
+  linarith
+
+/-- ★★ **THE TIGHTER `synthEps`, AS THE ARTIFACT SHOULD BIND IT.**  Under an `RSPolicy`, the error
+of a `ppmrot` follows from the `tSynth[e]` the instruction already declares. -/
+noncomputable def synthEpsRS (P : RSPolicy) (tSynth : ℕ) : ℝ := P.eps tSynth
+
+theorem synthEpsRS_pos (P : RSPolicy) (t : ℕ) : 0 < synthEpsRS P t := P.eps_pos t
+
+theorem synthEpsRS_le (P : RSPolicy) (t : ℕ) :
+    synthEpsRS P t ≤ (2 : ℝ) ^ (-((t : ℝ) - P.K) / 3) := P.eps_le t
+
+/-- ⚠⚠ **AND A WITNESS THAT THE HYPOTHESIS IS SATISFIABLE.**
+
+An unsatisfiable hypothesis proves everything and is the highest-value vacuity in this repo.
+`RSPolicy` is a bundle of assumptions, so it is worth exhibiting ONE inhabitant — otherwise every
+theorem above is about an empty type.  This one takes the bound itself as the achieved error, which
+is admissible and makes `eps_le` hold with equality. -/
+noncomputable def RSPolicy.tight (K : ℝ) : RSPolicy where
+  K := K
+  eps := fun t => (2 : ℝ) ^ (-((t : ℝ) - K) / 3)
+  eps_pos := fun _ => Real.rpow_pos_of_pos (by norm_num) _
+  eps_le := fun _ => le_refl _
+
 end FormalRV.QParamSpecPPM.SynthError
