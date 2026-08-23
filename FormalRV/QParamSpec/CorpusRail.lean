@@ -1095,6 +1095,42 @@ theorem c_eval_gateCom {dim : Nat} : ∀ (g : Gate), Gate.WellTyped dim g → �
       rw [ih1 h1 f, ih2 h2 (Gate.applyNat g1 f)]
       rfl
 
+/-! ### §12b THE HEAD-FIRST LOOP, AS A `Gate` TREE — the SHAPE half of the reuse
+
+★ §12 removed the SEMANTICS from a reused row; this removes the SHAPE for the head-first loop,
+which is the one `FormalRV/Arithmetic/`'s chains are written in.  The two recursions already line
+up: `unrollHead_succ` peels the FRONT with a SHIFTED body, and `cuccaro_maj_chain (n+1) q` is
+`MAJ q ⨾ cuccaro_maj_chain n (q+2)` — the same peel, with the shift realised as `q ↦ q+2`.
+
+⚠ This is the HEAD-first analogue of §10's `toBaseCom_unrollAsc`, and it is a genuinely different
+induction: `unrollAsc` appends at the END (seed-independent), `unrollHead` prepends and shifts, so
+the trip function must be generalised in the induction. -/
+
+/-- the `Gate` tree a HEAD-FIRST loop builds. -/
+def headGate (gt : Nat → Gate) : Nat → Gate
+  | 0     => Gate.I
+  | n + 1 => Gate.seq (gt 0) (headGate (fun k => gt (k + 1)) n)
+
+/-- ★★★★★ **A HEAD-FIRST `Circ` LOOP LOWERS TO THE MATCHING `Gate` TREE.**  With §12 this is a
+    reused chain's whole obligation: give the CELL's `Gate`, get the loop's. -/
+theorem toBaseCom_unrollHead_gate {dim : Nat} (aenv : ArrEnv) (env : VarEnv) (off : Nat) :
+    ∀ (n : Nat) (g : Nat → Circ) (gt : Nat → Gate),
+      (∀ k, (g k).toBaseCom aenv dim env off = some (gateCom dim (gt k))) →
+      (FormalRV.QParam.unrollHead g n).toBaseCom aenv dim env off
+        = some (gateCom dim (headGate gt n)) := by
+  intro n
+  induction n with
+  | zero => intro g gt _; rfl
+  | succ m ih =>
+      intro g gt hg
+      rw [FormalRV.QParam.unrollHead_succ]
+      show (match (g 0).toBaseCom aenv dim env off,
+                  (FormalRV.QParam.unrollHead (fun k => g (k+1)) m).toBaseCom aenv dim env off with
+            | some x, some y => some (Com.useq x y)
+            | _, _ => none) = _
+      rw [hg 0, ih (fun k => g (k+1)) (fun k => gt (k+1)) (fun k => hg (k+1))]
+      rfl
+
 /-- ⚠⚠ ANTI-VACUITY for §12: `Gate.WellTyped` is INHABITED at a real tree and the rule computes —
     a `CX 0 1` on two wires relabels exactly as `c_eval_cx_basis` says.
     ★ The load-bearing consumer is `CorpusShor`'s `cuccaro_meets_the_corpus_rail`, where the
