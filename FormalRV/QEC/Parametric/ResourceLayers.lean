@@ -86,6 +86,12 @@ def stmtRes : PPMStmt → PPMRes
   | .frame _                => ⟨0, 0, 0, 1, 0⟩
   | .correct _ _ _          => ⟨0, 0, 0, 1, 0⟩
   | .correctQ _ _ _         => ⟨0, 0, 0, 1, 0⟩
+  -- ★ A RECORD COSTS NOTHING ON EVERY AXIS.  `c<dst> := p<src>` names an outcome the `p` register
+  -- already holds: no measurement, no magic, no frame update, and it binds no PPM SLOT (its own
+  -- `c` register is counted by `PPMProg.rwidth`, not here).  ⚠ All five zeros are load-bearing —
+  -- this walk is the INDEPENDENT one, and `Resource/PPMCount.lean` must agree with it statement
+  -- for statement, which is what the `rfl` laws below check.
+  | .record _ _             => ⟨0, 0, 0, 0, 0⟩
   | .useT _                 => ⟨0, 1, 0, 0, 0⟩
   | .useCCZ _ _ _           => ⟨0, 0, 1, 0, 0⟩
 
