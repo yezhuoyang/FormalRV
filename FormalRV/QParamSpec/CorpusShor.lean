@@ -6633,4 +6633,272 @@ theorem modMulConst_row_is_satisfiable (F : Nat) (c : Ctx)
     (by omega) (by omega) (by norm_num) (by omega)
     0 [] [] _ (modMulConst_lower_G 15 3 3 1 0 [] [])
 
+
+/-! ## §N.33 ★★★★★★ **THE `modMulInPlace` ROW, CLOSED** — three statements, all off the shelf
+
+★ `modmult_inplace_candidate bits N a ainv` IS the corpus's three statements
+(`ModMultDef.lean:72`): `seq (const_gate a) (seq swap_acc_mult (const_gate ((N-ainv)%N)))`.  And
+`modmult_inplace_candidate_state_eq` maps `modmult_input_F bits u 0` to
+`modmult_input_F bits ((a*u)%N) 0` — exactly the block's `assumes` and `ensures`, accumulator
+cleared and all.  No arithmetic was proved here.
+
+★ The writer differs from `modMulConst`'s in ONE factor: the accumulator band is a `ketConst false`
+rather than a `ketE`, because the in-place row starts from a clean accumulator.  Hence `mcW0` /
+`mcCells0` alongside `mcWv` / `mcCells`; the five point-value lemmas (`mmI_*`) serve both, which is
+why they were factored out.
+
+⚠ **`ainv` NEEDS NO `Ctx` BINDING.**  It appears in the CIRCUIT (as the uncompute constant
+`(N-ainv)%N`) but never in the spec's `assumes`/`ensures`, so `c.lookupVar "ainv"` is not a
+hypothesis of this row — the linter caught it as unused, and removing it is right, not a weakening.
+`(a*ainv)%N = 1` is still required: it is what makes the third statement CLEAR the accumulator.
+
+⚠ The three statements sit at fuels `F+22, F+21, F+21` from an outer `F+24` (at `F+23` they are
+`F+21, F+20, F+20`, and the LAST one then cannot reach `modMulConst_lower_G`'s `_+21`).  Choose the
+outer fuel so every statement lands on the offset its cell lemma is stated at.
+⚠ `rw [toBaseCom_seq]` CANNOT fire — the lemma takes the two sub-lowerings as arguments, and the
+goal's `MapExpr.gen (GExpr.var "#i")` / `F+1+21` / literal-vs-expression arguments are defeq but not
+syntactic.  Normalise with `show` onto the cell lemmas' exact spelling first. -/
+
+theorem swapCom_eq_gateCom (dim A B : Nat) : swapCom dim A B = gateCom dim (qubit_swap A B) := rfl
+
+theorem swapFold_eq_gateCom (dim bits : Nat) : ∀ k,
+    (List.range k).foldl
+        (fun acc s => Com.useq acc (swapCom dim (saA s) (saB bits s))) Com.cskip
+      = gateCom dim (modmult_swap_acc_mult_aux bits k) := by
+  intro k
+  induction k with
+  | zero => rfl
+  | succ n ih =>
+      rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil, ih]
+      rfl
+
+theorem modmult_swap_acc_mult_wellTyped_tight (bits dim : Nat) (hb1 : 1 ≤ bits)
+    (hdim : 3*bits+3 ≤ dim) :
+    ∀ k, k ≤ bits → Gate.WellTyped dim (modmult_swap_acc_mult_aux bits k) := by
+  intro k
+  induction k with
+  | zero => intro _; show 0 < dim; omega
+  | succ n ih =>
+      intro hk
+      refine ⟨ih (by omega), ?_⟩
+      have ht : modmult_target_idx n = 2 + 2*n + 1 := rfl
+      have hc : mult_control_idx bits n = 2 + (2*bits + 1) + n := rfl
+      exact qubit_swap_wellTyped dim _ _ (by rw [ht]; omega) (by rw [hc]; omega)
+        (by rw [ht, hc]; omega)
+
+theorem modmult_inplace_candidate_wellTyped_tight (bits N a ainv dim : Nat)
+    (hb1 : 1 ≤ bits) (hdim : 3*bits+3 ≤ dim) :
+    Gate.WellTyped dim (modmult_inplace_candidate bits N a ainv) :=
+  ⟨modmult_prefix_gate_wellTyped_tight bits N a dim hb1 hdim bits (le_refl _),
+   modmult_swap_acc_mult_wellTyped_tight bits dim hb1 hdim bits (le_refl _),
+   modmult_prefix_gate_wellTyped_tight bits N ((N - ainv) % N) dim hb1 hdim bits (le_refl _)⟩
+
+theorem modMulInPlace_lower_G (dim bits N a ainv F : Nat) (env venv : List (String × Nat)) :
+    (FormalRV.QParam.elabAt shGadgets [] (F+24) env
+        (Circ.call "modMulInPlace"
+          [GExpr.lit bits, GExpr.lit N, GExpr.lit a, GExpr.lit ainv]
+          MapExpr.idM)).toBaseCom [] dim venv 0
+      = some (gateCom dim (modmult_inplace_candidate bits N a ainv)) := by
+  show (Circ.seq
+      (FormalRV.QParam.elabAt shGadgets [] (F+1+21) env
+        (Circ.call "modMulConst" [GExpr.lit bits, GExpr.lit N, GExpr.lit a] MapExpr.idM))
+      (Circ.seq
+        (FormalRV.QParam.elabAt shGadgets [] (F+11+10) env
+          (Circ.call "swapAccMult" [GExpr.lit bits] MapExpr.idM))
+        (FormalRV.QParam.elabAt shGadgets [] (F+21) env
+          (Circ.call "modMulConst"
+            [GExpr.lit bits, GExpr.lit N, GExpr.lit ((N - ainv) % N)]
+            MapExpr.idM)))).toBaseCom [] dim venv 0 = _
+  rw [toBaseCom_seq [] venv 0 _ _ _ _
+        (modMulConst_lower_G dim bits N a (F+1) env venv)
+        (toBaseCom_seq [] venv 0 _ _ _ _
+          (by rw [swapAccMult_lower_G dim bits (F+11) env venv,
+                  swapFold_eq_gateCom dim bits bits])
+          (modMulConst_lower_G dim bits N ((N - ainv) % N) F env venv))]
+  rfl
+
+
+/-- `modMulInPlace`'s writer: the accumulator band is a `ketConst`, not a `ketE`. -/
+abbrev mcW0 (uval : SExpr) : Writer :=
+  ((((((Writer.ketConst false (Band.one Space.q (SExpr.lit 0))).tensor
+      (Writer.ketConst false (Band.one Space.q (SExpr.lit 1)))).tensor
+      (Writer.ketConst false (Band.one Space.q (SExpr.lit 2)))).tensor
+      (Writer.ketConst false mcOdd)).tensor
+      (Writer.ketConst false mcEven)).tensor
+      (Writer.ketE uval mcU))
+
+theorem modMulInPlace_assumes :
+    shModMulInPlaceReq.assumes = some { ket := Ket.w (mcW0 (SExpr.var "u")) } := rfl
+
+theorem modMulInPlace_ensures :
+    shModMulInPlaceReq.ensures
+      = some { ket := Ket.w (mcW0 (SExpr.mod (SExpr.mul (.var "a") (.var "u")) (.var "N"))) } := rfl
+
+theorem modMulInPlace_binders :
+    shModMulInPlaceReq.binders = [("u", some (SExpr.var "N"))] := rfl
+
+theorem mcCells0 (F : Nat) (c : Ctx) (dim bits ju : Nat) (val : SExpr)
+    (hn : SExpr.evalF shDefs F c (SExpr.var "bits") = (bits : ℂ))
+    (hval : toN (SExpr.evalF shDefs F c val) = ju)
+    (hb1 : 1 ≤ bits) (hdim : 3*bits+3 ≤ dim) :
+    ∀ p ∈ writerCells shDefs F c (mcW0 val),
+      p.1 < dim ∧ modmult_input_F bits ju 0 p.1 = p.2 := by
+  intro p hp
+  simp only [writerCells, List.mem_append,
+    wires_one_q shDefs F c _ 0 (valN_lit _ _ _ _),
+    wires_one_q shDefs F c _ 1 (valN_lit _ _ _ _),
+    wires_one_q shDefs F c _ 2 (valN_lit _ _ _ _),
+    wires_mc_odd shDefs F c bits hn hb1, wires_mc_even shDefs F c bits hn hb1,
+    wires_mc_u shDefs F c bits hn, hval, List.mem_map] at hp
+  rcases hp with ((((h | h) | h) | ⟨q, hq, rfl⟩) | ⟨q, hq, rfl⟩) | ⟨q, hq, rfl⟩
+  · obtain ⟨x, hx, rfl⟩ := h; fin_cases hx
+    exact ⟨by omega, mmI_lt2 bits ju 0 0 (by omega)⟩
+  · obtain ⟨x, hx, rfl⟩ := h; fin_cases hx
+    exact ⟨by omega, mmI_lt2 bits ju 0 1 (by omega)⟩
+  · obtain ⟨x, hx, rfl⟩ := h; fin_cases hx
+    exact ⟨by omega, mmI_carry bits ju 0⟩
+  · obtain ⟨hlt, hqe⟩ := stride_zipIdx_mem 3 2 bits q hq
+    refine ⟨by simp only [hqe]; omega, ?_⟩
+    simp only [hqe]; rw [mmI_odd bits ju 0 q.2 hlt]; simp
+  · obtain ⟨hlt, hqe⟩ := stride_zipIdx_mem 4 2 bits q hq
+    exact ⟨by simp only [hqe]; omega, by simp only [hqe]; exact mmI_even bits ju 0 q.2 hlt⟩
+  · obtain ⟨hlt, hqe⟩ := stride_zipIdx_mem (2*bits+3) 1 bits q hq
+    exact ⟨by simp only [hqe]; omega, by simp only [hqe]; exact mmI_u bits ju 0 q.2 hlt⟩
+
+
+theorem modMulInPlace_basisOf (F : Nat) (c : Ctx) (bits ju : Nat)
+    (hn : SExpr.evalF shDefs F c (SExpr.var "bits") = (bits : ℂ))
+    (hu : toN (SExpr.evalF shDefs F c (SExpr.var "u")) = ju)
+    (hb1 : 1 ≤ bits) :
+    basisOf shDefs F c (mcW0 (SExpr.var "u")) (fun _ => false)
+      = modmult_input_F bits ju 0 := by
+  show writeBits (Band.wires shDefs F c mcU) (toN (SExpr.evalF shDefs F c (SExpr.var "u")))
+        ((Band.wires shDefs F c mcEven).foldl (fun g q => setAt g q false)
+          ((Band.wires shDefs F c mcOdd).foldl (fun g q => setAt g q false)
+            ((Band.wires shDefs F c (Band.one Space.q (SExpr.lit 2))).foldl
+              (fun g q => setAt g q false)
+              ((Band.wires shDefs F c (Band.one Space.q (SExpr.lit 1))).foldl
+                (fun g q => setAt g q false)
+                ((Band.wires shDefs F c (Band.one Space.q (SExpr.lit 0))).foldl
+                  (fun g q => setAt g q false) (fun _ => false)))))) = _
+  rw [wires_mc_u shDefs F c bits hn, wires_mc_even shDefs F c bits hn hb1,
+      wires_mc_odd shDefs F c bits hn hb1,
+      wires_one_q shDefs F c _ 0 (valN_lit _ _ _ _),
+      wires_one_q shDefs F c _ 1 (valN_lit _ _ _ _),
+      wires_one_q shDefs F c _ 2 (valN_lit _ _ _ _), hu]
+  have hz : ([(2:Nat)].foldl (fun g q => setAt g q false)
+      ([(1:Nat)].foldl (fun g q => setAt g q false)
+        ([(0:Nat)].foldl (fun g q => setAt g q false) (fun _ => false))))
+      = (fun _ : Nat => false) := by funext x; simp [setAt]
+  rw [hz]
+  funext q
+  show _ = modmult_input_F bits ju 0 q
+  have hOoff : ∀ (G : BasisFn) x, (∀ i, i < bits → x ≠ 3 + 2*i) →
+      (strideWires 3 2 bits).foldl (fun g q => setAt g q false) G x = G x := by
+    intro G x hx
+    exact foldl_setAtC_notMem false _ _ x (by
+      intro y hy; obtain ⟨i, hi, rfl⟩ := List.mem_map.mp hy
+      exact (hx i (List.mem_range.mp hi)).symm)
+  have hEoff : ∀ (G : BasisFn) x, (∀ i, i < bits → x ≠ 4 + 2*i) →
+      (strideWires 4 2 bits).foldl (fun g q => setAt g q false) G x = G x := by
+    intro G x hx
+    exact foldl_setAtC_notMem false _ _ x (by
+      intro y hy; obtain ⟨i, hi, rfl⟩ := List.mem_map.mp hy
+      exact (hx i (List.mem_range.mp hi)).symm)
+  rcases input_F_cases 2 bits q with h | h | ⟨j, hj, rfl⟩ | ⟨j, hj, rfl⟩ | h
+  · rw [writeBits_stride_off (2*bits+3) 1 ju bits _ q (by intro i hi; omega),
+        hEoff _ q (by intro i hi; omega), hOoff _ q (by intro i hi; omega),
+        mmI_lt2 bits ju 0 q h]
+  · rw [h, writeBits_stride_off (2*bits+3) 1 ju bits _ 2 (by intro i hi; omega),
+        hEoff _ 2 (by intro i hi; omega), hOoff _ 2 (by intro i hi; omega),
+        mmI_carry bits ju 0]
+  · have he : 2 + 2*j + 1 = 3 + 2*j := by omega
+    rw [he, writeBits_stride_off (2*bits+3) 1 ju bits _ (3+2*j) (by intro i hi; omega),
+        hEoff _ (3+2*j) (by intro i hi; omega),
+        foldl_setAtC_mem false (strideWires 3 2 bits) _ (3+2*j)
+          (show (3 + 2*j) ∈ strideWires 3 2 bits from
+            List.mem_map.mpr ⟨j, List.mem_range.mpr hj, rfl⟩),
+        mmI_odd bits ju 0 j hj]
+    simp
+  · have he : 2 + 2*j + 2 = 4 + 2*j := by omega
+    rw [he, writeBits_stride_off (2*bits+3) 1 ju bits _ (4+2*j) (by intro i hi; omega),
+        foldl_setAtC_mem false (strideWires 4 2 bits) _ (4+2*j)
+          (show (4 + 2*j) ∈ strideWires 4 2 bits from
+            List.mem_map.mpr ⟨j, List.mem_range.mpr hj, rfl⟩),
+        mmI_even bits ju 0 j hj]
+  · by_cases hlt : q < 3*bits+3
+    · obtain ⟨j, hj, rfl⟩ : ∃ j, j < bits ∧ q = (2*bits+3) + 1*j :=
+        ⟨q - (2*bits+3), by omega, by omega⟩
+      rw [writeBits_stride_at (2*bits+3) 1 ju (by omega) bits _ j hj, mmI_u bits ju 0 j hj]
+    · rw [writeBits_stride_off (2*bits+3) 1 ju bits _ q (by intro i hi; omega),
+          hEoff _ q (by intro i hi; omega), hOoff _ q (by intro i hi; omega)]
+      show false = _
+      show _ = (if q < 2 + 2*bits + 1 then _ else if q < 2 + 2*bits + 1 + bits then _ else _)
+      rw [if_neg (by omega), if_neg (by omega)]
+
+
+set_option maxHeartbeats 4000000 in
+theorem modMulInPlace_correct (F : Nat) (c : Ctx) (dim bits N a ainv : Nat)
+    (hnc : c.lookupVar "bits" = (bits : ℂ)) (hNc : c.lookupVar "N" = (N : ℂ))
+    (hac : c.lookupVar "a" = (a : ℂ))
+    (hb1 : 1 ≤ bits) (hN0 : 0 < N) (h2N : 2*N ≤ 2^bits)
+    (hle : ainv ≤ N) (hinv : (a * ainv) % N = 1) (hdim : 3*bits+3 ≤ dim) :
+    specTriple shModMulInPlaceReq shDefs F c dim
+      (gateCom dim (modmult_inplace_candidate bits N a ainv)) := by
+  refine specTriple_of_gate_transplant shModMulInPlaceReq shDefs F c dim
+    (modmult_inplace_candidate bits N a ainv) _ _
+    (fun c' => modmult_input_F bits (toN (SExpr.evalF shDefs F c' (.var "u"))) 0)
+    rfl modMulInPlace_ensures rfl rfl
+    (modmult_inplace_candidate_wellTyped_tight bits N a ainv dim hb1 hdim) ?_
+  rw [modMulInPlace_binders]
+  intro ju hju
+  set cc := c.withVar "u" ((ju : Nat) : ℂ) with hccx
+  have hn : ∀ f, SExpr.evalF shDefs f cc (SExpr.var "bits") = (bits : ℂ) :=
+    fun f => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using hnc)
+  have hN : ∀ f, SExpr.evalF shDefs f cc (SExpr.var "N") = (N : ℂ) :=
+    fun f => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using hNc)
+  have ha : ∀ f, SExpr.evalF shDefs f cc (SExpr.var "a") = (a : ℂ) :=
+    fun f => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using hac)
+  have hu : ∀ f, SExpr.evalF shDefs f cc (SExpr.var "u") = ((ju : Nat) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ (by rw [hccx]; rfl)
+  have hjuN : ju < N := by
+    rwa [valN_toN (valN_var _ _ _ _ N (by simpa [Ctx.lookupVar] using hNc))] at hju
+  have hens : toN (SExpr.evalF shDefs F cc
+      (SExpr.mod (SExpr.mul (.var "a") (.var "u")) (.var "N"))) = (a * ju) % N :=
+    valN_toN (valN_mod _ _ _ _ _ (a*ju) N
+      (valN_mul _ _ _ _ _ a ju (ha _) (hu _)) (hN _) hN0)
+  refine ⟨?_, ?_⟩
+  · simp only [valN_toN (hu _)]
+    exact modMulInPlace_basisOf F cc bits ju (hn _) (valN_toN (hu _)) hb1
+  · intro p hp
+    simp only [valN_toN (hu _)]
+    rw [modmult_inplace_candidate_state_eq bits N a ainv ju hb1 hN0 (by omega) h2N hle hjuN hinv]
+    exact mcCells0 F cc dim bits ((a*ju) % N) _ (hn _) hens hb1 hdim p hp
+
+theorem modMulInPlace_meets_its_spec (F : Nat) (c : Ctx) (dim bits N a ainv : Nat)
+    (hnc : c.lookupVar "bits" = (bits : ℂ)) (hNc : c.lookupVar "N" = (N : ℂ))
+    (hac : c.lookupVar "a" = (a : ℂ))
+    (hb1 : 1 ≤ bits) (hN0 : 0 < N) (h2N : 2*N ≤ 2^bits)
+    (hle : ainv ≤ N) (hinv : (a * ainv) % N = 1) (hdim : 3*bits+3 ≤ dim)
+    (G : Nat) (env venv : List (String × Nat)) (Cm : BaseCom dim)
+    (hC2 : (FormalRV.QParam.elabAt shGadgets [] (G+24) env
+            (Circ.call "modMulInPlace"
+              [GExpr.lit bits, GExpr.lit N, GExpr.lit a, GExpr.lit ainv]
+              MapExpr.idM)).toBaseCom [] dim venv 0 = some Cm) :
+    specTriple shModMulInPlaceReq shDefs F c dim Cm := by
+  rw [modMulInPlace_lower_G] at hC2
+  cases hC2
+  exact modMulInPlace_correct F c dim bits N a ainv hnc hNc hac
+    hb1 hN0 h2N hle hinv hdim
+
+/-- ⚠⚠ ANTI-VACUITY at a real setting, `hC` from the corpus's OWN lowering. -/
+theorem modMulInPlace_row_is_satisfiable (F : Nat) (c : Ctx)
+    (hnc : c.lookupVar "bits" = ((3 : Nat) : ℂ)) (hNc : c.lookupVar "N" = ((3 : Nat) : ℂ))
+    (hac : c.lookupVar "a" = ((1 : Nat) : ℂ)) :
+    specTriple shModMulInPlaceReq shDefs F c 15
+      (gateCom 15 (modmult_inplace_candidate 3 3 1 1)) :=
+  modMulInPlace_meets_its_spec F c 15 3 3 1 1 hnc hNc hac
+    (by omega) (by omega) (by norm_num) (by omega) (by norm_num) (by omega)
+    0 [] [] _ (modMulInPlace_lower_G 15 3 3 1 1 0 [] [])
+
 end FormalRV.QParamSpec.CorpusShor
