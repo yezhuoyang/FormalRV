@@ -20,7 +20,7 @@
 #   logical_ops/physical_ops say WHICH LEVEL this listing is at.  physical_ops: 0 means
 #   every site here names a CODE PATCH, not a physical qubit -- lattice surgery and
 #   syndrome extraction are NOT lowered.  gate2q: 0 is the corroborating tell.
-resource { ops: 677, measures: 328, decodes: 328, magic: 21, gate1q: 0, gate2q: 0, transits: 0, ancillas: 0, allocs: 0, routes: 0, frame_updates: 0, syscalls: 349, decode_bits: 10221120, record_bits: 10221120, bands_declared: 656, logical_ops: 677, physical_ops: 0 }
+resource { ops: 677, measures: 328, decodes: 328, magic: 21, gate1q: 0, gate2q: 0, transits: 0, ancillas: 0, allocs: 0, routes: 0, frame_updates: 0, syscalls: 349, decode_bits: 10221120, record_bits: 10221120, bands_declared: 656, logical_ops: 671, physical_ops: 0 }
 
 @29cy  measure  basis=0  [q[20]]  -> [s[0:19656]]
 @56cy  decode_syndrome  rounds=27  [q[20]]  <- [s[0:19656]]

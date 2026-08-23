@@ -213,8 +213,8 @@ theorem emitFull_magic_count (mh τ F : Nat) (B : LayeredPPM) :
         established by a prior `route`. -/
 
 /-- Every qubit the program names, allocated once. -/
-def allProgQubits (p : List PPMStmt) : List FormalRV.QEC.Parametric.IdxExpr :=
-  ((p.flatMap stmtQubits).dedup).map FormalRV.QEC.Parametric.IdxExpr.lit
+def allProgQubits (p : List PPMStmt) : List Site :=
+  ((p.flatMap stmtQubits).dedup).map (fun q => Site.patchAt (.lit q))
 
 /-- **THE ALLOCATION PROLOGUE.**  One `alloc_ancilla` naming every patch the program will touch. -/
 def allocOp (p : List PPMStmt) : SysOp :=
@@ -247,7 +247,7 @@ def listingSys (d react F allocSlot rs : Nat) (B : LayeredPPM) : String :=
 
 /-- ★ Every patch the program touches is allocated exactly once, in the prologue. -/
 theorem allocOp_names_every_qubit (p : List PPMStmt) :
-    (allocOp p).qubits = ((p.flatMap stmtQubits).dedup).map FormalRV.QEC.Parametric.IdxExpr.lit := rfl
+    (allocOp p).qubits = ((p.flatMap stmtQubits).dedup).map (fun q => Site.patchAt (.lit q)) := rfl
 
 /-- ★ The routing call names exactly the statement's own patches — the ones its merge will join. -/
 theorem routeOp_names_merge_sites (off : Nat) (s : PPMStmt) :

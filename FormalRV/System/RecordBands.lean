@@ -142,9 +142,11 @@ def annotate (d : Nat) (p : SysProg) : SysProg :=
 /-! ## §4. Pins. -/
 
 private def m (n : Nat) (qs : List Nat) : SysOp :=
-  { kind := .measure 0, qubits := qs.map IdxExpr.lit, startAt := ⟨.lit n, .cycles⟩ }
+  { kind := .measure 0, qubits := qs.map (fun q => Site.patchAt (.lit q)),
+    startAt := ⟨.lit n, .cycles⟩ }
 private def dec (n : Nat) (qs : List Nat) : SysOp :=
-  { kind := .decodeSyndrome (.lit 27), qubits := qs.map IdxExpr.lit, startAt := ⟨.lit n, .cycles⟩ }
+  { kind := .decodeSyndrome (.lit 27), qubits := qs.map (fun q => Site.patchAt (.lit q)),
+    startAt := ⟨.lit n, .cycles⟩ }
 
 /-! ★ THE NUMBER THE `.qec` LAYER ALREADY COMMITS TO.  `10_DJ.qec` writes
 `extract T0[0][0] rounds=27 -> c[0,39312)` for a two-patch merge at `d = 27`. -/

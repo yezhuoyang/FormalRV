@@ -58,7 +58,7 @@ def refuses (src : String) : Bool :=
 
 private def cy (n : Nat) : Time := ⟨.lit n, .cycles⟩
 private def op (k : SysOpKind) (qs : List IdxExpr) (n : Nat) : SysProg :=
-  .op { kind := k, qubits := qs, startAt := cy n }
+  .op { kind := k, qubits := qs.map Site.patchAt, startAt := cy n }
 
 /-! ## §1. ★ ALL TEN OPCODES. -/
 
@@ -87,15 +87,15 @@ would restore that defect silently. -/
 
 def pClauses : SysProg :=
   Parser.spine [
-    .op { kind := .measure 1, qubits := [.lit 0, .lit 1], startAt := cy 12, adaptive := true,
+    .op { kind := .measure 1, qubits := ([.lit 0, .lit 1] : List IdxExpr).map Site.patchAt, startAt := cy 12, adaptive := true,
           writes := [⟨.lit 0, .lit 2⟩, ⟨.var "b", .var "n"⟩],
           reads  := [⟨.lit 4, .lit 1⟩],
-          consumes := [.lit 1] },
-    .op { kind := .decodeSyndrome (.var "d"), qubits := [.lit 0], startAt := cy 39,
+          consumes := [Site.patchAt (.lit 1)] },
+    .op { kind := .decodeSyndrome (.var "d"), qubits := ([.lit 0] : List IdxExpr).map Site.patchAt, startAt := cy 39,
           reads := [⟨.lit 0, .mul (.var "d") (.var "checks")⟩] },
     -- ⚠ a NON-adaptive op with only `consumes`, so the clause reader is not merely following the
     --   printer's fixed order.
-    .op { kind := .gate2q 1, qubits := [.lit 2, .lit 3], startAt := cy 66, consumes := [.lit 3] } ]
+    .op { kind := .gate2q 1, qubits := ([.lit 2, .lit 3] : List IdxExpr).map Site.patchAt, startAt := cy 66, consumes := [Site.patchAt (.lit 3)] } ]
 
 #guard rt pClauses
 #guard rtText pClauses
@@ -133,7 +133,7 @@ with itself: `a^b^c` and `(a^b)^c` print differently AND parse apart. -/
 /-- An operation whose every symbolic slot is a compound expression. -/
 def pExprs : SysProg :=
   Parser.spine [
-    .op { kind := .decodeSyndrome e1, qubits := [e2, e3, e4], startAt := ⟨e5, .ns⟩,
+    .op { kind := .decodeSyndrome e1, qubits := ([e2, e3, e4] : List IdxExpr).map Site.patchAt, startAt := ⟨e5, .ns⟩,
           writes := [⟨e6, e1⟩] } ]
 
 #guard rt pExprs

@@ -35,7 +35,8 @@ modules; an instance may live anywhere, so it lives with the command that needs 
 deriving instance Lean.ToExpr for TimeUnit
 deriving instance Lean.ToExpr for Time
 deriving instance Lean.ToExpr for RecordBand
-deriving instance Lean.ToExpr for SiteSpace
+deriving instance Lean.ToExpr for Reg
+deriving instance Lean.ToExpr for Site
 deriving instance Lean.ToExpr for SysOpKind
 deriving instance Lean.ToExpr for SysOp
 deriving instance Lean.ToExpr for SysProg

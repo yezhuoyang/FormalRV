@@ -86,7 +86,8 @@ open FormalRV.System.VM
 
 /-- The sites a merge names, as index expressions.  Deduplicated, because `stmtQubits` appends
 branch supports and the VM raises `AliasedSites` on a repeat. -/
-def siteExprs (s : PPMStmt) : List IdxExpr := ((stmtQubits s).dedup).map IdxExpr.lit
+def siteExprs (s : PPMStmt) : List Site :=
+  ((stmtQubits s).dedup).map (fun q => Site.patchAt (.lit q))
 
 /-- **DOES THIS STATEMENT'S MERGE HAVE TO WAIT FOR A DECISION?**
 
@@ -124,7 +125,7 @@ def decodeOp (start τ : Nat) (s : PPMStmt) : SysOp :=
 `occOf` reasons about, at exactly that occupancy's start.  Without this the transfer theorem would be
 about a different object than the listing — the classic two-rails-that-never-meet failure. -/
 theorem mergeOp_is_occOf (start τ : Nat) (s : PPMStmt) :
-    (mergeOp start s).qubits = ((occOf start τ s).qubits).map IdxExpr.lit
+    (mergeOp start s).qubits = ((occOf start τ s).qubits).map (fun q => Site.patchAt (.lit q))
     ∧ (mergeOp start s).startAt.value = IdxExpr.lit (occOf start τ s).start := by
   constructor <;> rfl
 
@@ -544,7 +545,8 @@ at `lo ≠ 0` would therefore need the body shifted by `−lo · period`, which 
 subtraction would silently clamp.  §8's walker refuses such a loop and unrolls it instead. -/
 def loopBodyAt (τ base : Nat) (v : String) (A : AffineLoop) : SysProg :=
   seqAll (((A.body.zip A.deltas).zipIdx).flatMap (fun q =>
-    let sites := ((siteNats q.1.1).zip q.1.2).map (fun s => affineSite v s.1 s.2)
+    let sites := ((siteNats q.1.1).zip q.1.2).map
+                   (fun s => Site.patchAt (affineSite v s.1 s.2))
     [SysProg.op { kind := .measure 0, qubits := sites,
                   startAt := ⟨.lit ((base + q.2) * (2 * τ)), .cycles⟩ },
      SysProg.op { kind := .decodeSyndrome (.lit τ), qubits := sites,

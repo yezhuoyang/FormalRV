@@ -17,7 +17,7 @@ def D : Nat := 3
 
 def main : IO Unit := do
   let c := surf3
-  let body := extractionLoop D c c.n (.var "R")
+  let body := extractionLoop D c (.var "R")
   let hdr :=
     s!"# 90_PhysExtraction_d3 — SYNDROME EXTRACTION AT THE PHYSICAL LEVEL.  GENERATED; regenerate\n" ++
     s!"#   with scripts/EmitPhysExtraction.lean.\n" ++
@@ -37,4 +37,4 @@ def main : IO Unit := do
     s!"request_magic={D + 2} decode_syndrome={D} pauli_frame_update=1\n"
   let txt := hdr ++ SysProg.prettySafe body ++ "\n"
   IO.FS.writeFile "FormalRV/System/Exercises/90_PhysExtraction_d3.sysprog" txt
-  IO.println s!"90_PhysExtraction_d3: {(txt.splitOn "\n").length} lines, round period {roundPeriod D c} cycles"
+  IO.println s!"90_PhysExtraction_d3: {(txt.splitOn "\n").length} lines, round period {roundPeriodOf D c} cycles"

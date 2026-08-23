@@ -192,9 +192,9 @@ positive reaction budget.  Constructed, because the corpus has no such listing �
 no `measureSel`, and every program that does also draws magic. -/
 private def tightAdaptive : SysProg :=
   Parser.spine [
-    .op { kind := .measure 0, qubits := [.lit 0], startAt := ⟨.lit 0, .cycles⟩ },
-    .op { kind := .decodeSyndrome (.lit 27), qubits := [.lit 0], startAt := ⟨.lit 27, .cycles⟩ },
-    .op { kind := .measure 0, qubits := [.lit 0], startAt := ⟨.lit 54, .cycles⟩, adaptive := true } ]
+    .op { kind := .measure 0, qubits := [Site.patchAt (.lit 0)], startAt := ⟨.lit 0, .cycles⟩ },
+    .op { kind := .decodeSyndrome (.lit 27), qubits := [Site.patchAt (.lit 0)], startAt := ⟨.lit 27, .cycles⟩ },
+    .op { kind := .measure 0, qubits := [Site.patchAt (.lit 0)], startAt := ⟨.lit 54, .cycles⟩, adaptive := true } ]
 
 #guard reactionOK 27 0 litEnv tightAdaptive == true    -- a zero budget is always met
 #guard reactionOK 27 1 litEnv tightAdaptive == false   -- ★ one cycle of reaction is NOT afforded
@@ -233,10 +233,10 @@ would break this without breaking any count above. -/
 /-! ⚠ THE COMPANION IS STILL MANDATORY.  `decode_bits: 0` is also what a listing declaring nothing
 looks like; only `bands_declared` separates the two.  Pinned by CONSTRUCTING the vacuous case. -/
 #guard (volumeOf litEnv (Parser.spine
-          [.op { kind := .decodeSyndrome (.lit 27), qubits := [.lit 0],
+          [.op { kind := .decodeSyndrome (.lit 27), qubits := [Site.patchAt (.lit 0)],
                  startAt := ⟨.lit 0, .cycles⟩ }])).readBits == 0
 #guard (volumeOf litEnv (Parser.spine
-          [.op { kind := .decodeSyndrome (.lit 27), qubits := [.lit 0],
+          [.op { kind := .decodeSyndrome (.lit 27), qubits := [Site.patchAt (.lit 0)],
                  startAt := ⟨.lit 0, .cycles⟩ }])).declaring == 0
 
 /-! ⚠⚠ AND THE LOOPS ARE STILL GONE.  `forRange` — and the affine-schedule obligation it carries —
@@ -259,8 +259,8 @@ loop-preserving emitter would have to reproduce. -/
 /-- A 4-trip loop, period 54: one merge and its decode per trip. -/
 private def looped4 : SysProg :=
   .forRange "i" (.lit 0) (.lit 4) ⟨.lit 54, .cycles⟩ (Parser.spine [
-    .op { kind := .measure 0, qubits := [.var "i"], startAt := ⟨.lit 0, .cycles⟩ },
-    .op { kind := .decodeSyndrome (.lit 27), qubits := [.var "i"],
+    .op { kind := .measure 0, qubits := [Site.patchAt (.var "i")], startAt := ⟨.lit 0, .cycles⟩ },
+    .op { kind := .decodeSyndrome (.lit 27), qubits := [Site.patchAt (.var "i")],
           startAt := ⟨.lit 27, .cycles⟩ } ])
 
 /-! ★★ THE MAKESPAN IS THE WHOLE LOOP, NOT ONE TRIP: `(4-1)·54 + 54 = 216`.
@@ -271,8 +271,8 @@ private def looped4 : SysProg :=
 /-! ⚠ AND IT SCALES WITH THE TRIP COUNT — a makespan that ignored the loop would be equal for both. -/
 #guard makespan 27 litEnv
   (.forRange "i" (.lit 0) (.lit 8) ⟨.lit 54, .cycles⟩ (Parser.spine [
-    .op { kind := .measure 0, qubits := [.var "i"], startAt := ⟨.lit 0, .cycles⟩ },
-    .op { kind := .decodeSyndrome (.lit 27), qubits := [.var "i"],
+    .op { kind := .measure 0, qubits := [Site.patchAt (.var "i")], startAt := ⟨.lit 0, .cycles⟩ },
+    .op { kind := .decodeSyndrome (.lit 27), qubits := [Site.patchAt (.var "i")],
           startAt := ⟨.lit 27, .cycles⟩ } ])) == 7 * 54 + 54
 
 /-! ⚠ `costOf` COUNTS THE BODY ONCE — a resource figure over a looping listing is PER TRIP.  That is
@@ -286,7 +286,7 @@ number is never read as a whole-program total. -/
 would wrap around on `Nat`. -/
 #guard makespan 27 litEnv
   (.forRange "i" (.lit 0) (.lit 0) ⟨.lit 54, .cycles⟩
-    (.op { kind := .measure 0, qubits := [.lit 0], startAt := ⟨.lit 0, .cycles⟩ })) == 0
+    (.op { kind := .measure 0, qubits := [Site.patchAt (.lit 0)], startAt := ⟨.lit 0, .cycles⟩ })) == 0
 
 /-! ⚠⚠ WHAT THE LOOP ARM DOES **NOT** CHECK.  `windows` visits ONE representative trip, so
 `serialFits`/`siteExclusive` say nothing about conflicts BETWEEN trips — that is
@@ -306,10 +306,23 @@ Its `d` rounds of syndrome extraction are folded into an opaque 27-cycle hold.
 ★ So the level is a COUNT now, pinned here and reported by `#sys_resource` on every build.  These
 lines are the honest statement of the gap, and they are what a lowering pass has to move. -/
 
-#guard logicalOps djSys.body      == 190 ∧ physicalOps djSys.body      == 0
-#guard logicalOps groverSys.body  == 176 ∧ physicalOps groverSys.body  == 0
-#guard logicalOps measAddSys.body == 777 ∧ physicalOps measAddSys.body == 0
-#guard logicalOps lookupSys.body  == 677 ∧ physicalOps lookupSys.body  == 0
+#guard logicalOps djSys.body      == 184 ∧ physicalOps djSys.body      == 0
+#guard logicalOps groverSys.body  == 172 ∧ physicalOps groverSys.body  == 0
+#guard logicalOps measAddSys.body == 771 ∧ physicalOps measAddSys.body == 0
+#guard logicalOps lookupSys.body  == 671 ∧ physicalOps lookupSys.body  == 0
+
+/-! ⚠⚠ AND THE COLUMNS DO NOT SUM TO `ops` — SIX DJ INSTRUCTIONS NAME NO QUBIT AT ALL.
+
+`measure []` and `decode_syndrome []`, emitted for `PPMStmt.record` statements whose `stmtQubits` is
+empty: a record names classical slots and touches no qubit, so the lowering produced a merge and a
+decode over NOTHING.  The site-register split is what made them visible — under one undifferentiated
+index space they counted as ordinary logical ops.  ★ The accounting identity is pinned so the three
+columns cannot drift apart again. -/
+#guard logicalOps djSys.body + physicalOps djSys.body + siteless djSys.body
+         == (costOf djSys.body).ops
+#guard siteless djSys.body == 6
+#guard siteless measAddSys.body == 6
+#guard siteless lookupSys.body == 6
 
 /-! ★ NOT ONE OF THEM IS LOWERED. -/
 #guard fullyPhysical djSys.body == false
@@ -331,15 +344,14 @@ two-qubit gate in the whole corpus. -/
 A tag that read `.logical` for everything would satisfy every line above.  These construct both
 kinds and show the census and `fullyPhysical` separate them. -/
 
-private def physOp (k : SysOpKind) (qs : List Nat) (n : Nat) : SysProg :=
-  .op { kind := k, qubits := qs.map IdxExpr.lit, space := .physical,
-        startAt := ⟨.lit n, .cycles⟩ }
+private def physOp (k : SysOpKind) (qs : List Site) (n : Nat) : SysProg :=
+  .op { kind := k, qubits := qs, startAt := ⟨.lit n, .cycles⟩ }
 
 /-- A three-instruction PHYSICAL fragment: allocate a syndrome ancilla, route it with its data
 qubit, then the CNOT.  ⚠ The route is not decoration — in this model a two-qubit gate is only
 permitted between qubits a `route` has brought together. -/
 private def physFragment : SysProg :=
-  Parser.spine [ physOp .allocAncilla [4] 0, physOp .route [0, 4] 1, physOp (.gate2q 0) [0, 4] 2 ]
+  Parser.spine [ physOp .allocAncilla [Site.ancAt (.lit 0)] 0, physOp .route [Site.ancAt (.lit 0), Site.dataAt (.lit 0)] 1, physOp (.gate2q 0) [Site.ancAt (.lit 0), Site.dataAt (.lit 0)] 2 ]
 
 #guard physicalOps physFragment == 3
 #guard logicalOps physFragment == 0
@@ -348,8 +360,8 @@ private def physFragment : SysProg :=
       ∧ (costOf physFragment).allocs == 1
 
 /-! ⚠ A MIXED listing is neither — so `fullyPhysical` is not merely "has a physical op". -/
-#guard fullyPhysical (Parser.spine [physOp .route [0, 4] 1,
-         .op { kind := .measure 0, qubits := [.lit 0], startAt := ⟨.lit 2, .cycles⟩ }]) == false
+#guard fullyPhysical (Parser.spine [physOp .route [Site.ancAt (.lit 0), Site.dataAt (.lit 0)] 1,
+         .op { kind := .measure 0, qubits := [Site.patchAt (.lit 0)], startAt := ⟨.lit 2, .cycles⟩ }]) == false
 
 /-! ⚠ AN EMPTY PROGRAM IS NOT A LOWERED PROGRAM. -/
 #guard fullyPhysical .skip == false
@@ -371,13 +383,13 @@ sent `R` to 0, and the listing was priced at `span = 0`.  The construct most lik
 was the one construct the control could not see.  `Pins` cannot express "this command throws", so
 the property is pinned on the predicate instead. -/
 #guard hasFreeIndex (.forRange "r" (.lit 0) (.var "R") ⟨.lit 252, .cycles⟩
-         (.op { kind := .allocAncilla, qubits := [.lit 9], space := .physical,
+         (.op { kind := .allocAncilla, qubits := [Site.ancAt (.lit 0)],
                 startAt := ⟨.lit 0, .cycles⟩ })) == true
 
 /-! ★ AND A LOOP WITH LITERAL BOUNDS IS NOT FLAGGED — so the check is about FREE indices, not about
 loops.  Without this, `hasFreeIndex` returning `true` on everything would satisfy the line above. -/
 #guard hasFreeIndex (.forRange "r" (.lit 0) (.lit 27) ⟨.lit 252, .cycles⟩
-         (.op { kind := .allocAncilla, qubits := [.lit 9], space := .physical,
+         (.op { kind := .allocAncilla, qubits := [Site.ancAt (.lit 0)],
                 startAt := ⟨.lit 0, .cycles⟩ })) == false
 
 /-! ## §6. ★★ THE CROSS-LAYER EQUALITY — MAGIC CLAIMED IS MAGIC SCHEDULED.
@@ -425,13 +437,13 @@ every check in §4. -/
 
 private def badTime : SysProg :=
   Parser.spine [
-    .op { kind := .measure 0, qubits := [.lit 0], startAt := ⟨.lit 100, .cycles⟩ },
-    .op { kind := .measure 0, qubits := [.lit 0], startAt := ⟨.lit 0, .cycles⟩ } ]
+    .op { kind := .measure 0, qubits := [Site.patchAt (.lit 0)], startAt := ⟨.lit 100, .cycles⟩ },
+    .op { kind := .measure 0, qubits := [Site.patchAt (.lit 0)], startAt := ⟨.lit 0, .cycles⟩ } ]
 
 private def badOverlap : SysProg :=
   Parser.spine [
-    .op { kind := .measure 0, qubits := [.lit 3], startAt := ⟨.lit 0, .cycles⟩ },
-    .op { kind := .measure 0, qubits := [.lit 3], startAt := ⟨.lit 1, .cycles⟩ } ]
+    .op { kind := .measure 0, qubits := [Site.patchAt (.lit 3)], startAt := ⟨.lit 0, .cycles⟩ },
+    .op { kind := .measure 0, qubits := [Site.patchAt (.lit 3)], startAt := ⟨.lit 1, .cycles⟩ } ]
 
 #guard startsMonotone 27 litEnv badTime == false
 #guard serialFits 27 litEnv badOverlap == false
@@ -441,8 +453,8 @@ private def badOverlap : SysProg :=
 DIFFERENT sites are exclusive-OK while still failing the serial check. -/
 private def parallelOK : SysProg :=
   Parser.spine [
-    .op { kind := .measure 0, qubits := [.lit 3], startAt := ⟨.lit 0, .cycles⟩ },
-    .op { kind := .measure 0, qubits := [.lit 4], startAt := ⟨.lit 1, .cycles⟩ } ]
+    .op { kind := .measure 0, qubits := [Site.patchAt (.lit 3)], startAt := ⟨.lit 0, .cycles⟩ },
+    .op { kind := .measure 0, qubits := [Site.patchAt (.lit 4)], startAt := ⟨.lit 1, .cycles⟩ } ]
 
 #guard siteExclusive 27 litEnv parallelOK == true
 #guard serialFits 27 litEnv parallelOK == false
@@ -451,7 +463,7 @@ private def parallelOK : SysProg :=
 supply — the check is not satisfied by arithmetic that always succeeds. -/
 private def magicHungry : SysProg :=
   Parser.spine ((List.range 30).map (fun i =>
-    (.op { kind := .requestMagic 0, qubits := [.lit 0], startAt := ⟨.lit (i * 30), .cycles⟩ } : SysProg)))
+    (.op { kind := .requestMagic 0, qubits := [Site.patchAt (.lit 0)], startAt := ⟨.lit (i * 30), .cycles⟩ } : SysProg)))
 
 #guard (costOf magicHungry).magic == 30
 #guard magicSupplyOK 27 1 litEnv magicHungry == false

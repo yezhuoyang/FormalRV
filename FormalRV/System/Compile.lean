@@ -388,7 +388,7 @@ def cczOps (d react F : Nat) (a b c mA mB mC : IdxExpr) : SysProg :=
   -- MEMBERSHIP.  The eight blocks are serial (`strideF` apart, holding `d + 2`), so one factory
   -- serves all eight; a bank of `F` buys DELIVERY RATE, which lives in `factory_period`.
   let blk (k : Nat) (q m : IdxExpr) : SysProg :=
-    .op { kind := .requestMagic (k % F), qubits := [q, m],
+    .op { kind := .requestMagic (k % F), qubits := [Site.patchAt q, Site.patchAt m],
           startAt := ⟨.lit (k * strideF d react F), .cycles⟩, adaptive := true }
   .seq (blk 0 a mA) (.seq (blk 1 b mB) (.seq (blk 2 c mC) (.seq (blk 3 a mA)
     (.seq (blk 4 b mB) (.seq (blk 5 c mC) (.seq (blk 6 a mA) (blk 7 b mB)))))))
@@ -396,16 +396,17 @@ def cczOps (d react F : Nat) (a b c mA mB mC : IdxExpr) : SysProg :=
 /-- One statement, scheduled at offset zero. -/
 def schedStmt (d react F : Nat) : QecStmtS → SysProg
   | .magicT q m =>
-      .op { kind := .requestMagic 0, qubits := [q, m],
+      .op { kind := .requestMagic 0, qubits := [Site.patchAt q, Site.patchAt m],
             startAt := ⟨.lit 0, .cycles⟩, adaptive := true }
   | .magicCCZ a b c mA mB mC => cczOps d react F a b c mA mB mC
   | .meas _ op =>
-      .op { kind := .measure 0, qubits := op.wires, startAt := ⟨.lit 0, .cycles⟩ }
+      .op { kind := .measure 0, qubits := op.wires.map Site.patchAt, startAt := ⟨.lit 0, .cycles⟩ }
   | .measSel _ _ opT _ =>
       -- ⚠ ADAPTIVE: selective destruction chooses its axis from earlier outcomes, so it cannot
       -- start until they resolve.  This is the one source constructor that is inherently
       -- reaction-limited, and the marker is where that becomes checkable.
-      .op { kind := .measure 0, qubits := opT.wires, startAt := ⟨.lit 0, .cycles⟩, adaptive := true }
+      .op { kind := .measure 0, qubits := opT.wires.map Site.patchAt,
+            startAt := ⟨.lit 0, .cycles⟩, adaptive := true }
   | .frameUpd _ => .skip
   | .condFrame _ _ => .skip
 
@@ -655,7 +656,7 @@ theorem opHold_pos (d : Nat) (hd : 0 < d) (k : SysOpKind) : 0 < opHold d k := by
 seam 2 and it is unchanged — this closes the DENOTATION gap, not the duration-model one. -/
 def toTrace (d : Nat) : SysProg → (String → Nat) → VM.Trace
   | .skip, _ => []
-  | .op o, env => [{ qubits := o.qubits.map (fun q => q.eval env),
+  | .op o, env => [{ qubits := o.qubits.map (fun q => q.idx.eval env),
                      start := o.startAt.value.eval env,
                      dur := opHold d o.kind }]
   | .seq a b, env => toTrace d a env ++ toTrace d b env
@@ -889,7 +890,8 @@ and `schedInit` is what a listing is emitted from. -/
 arity `opHold` is keyed to. -/
 def initPrologue (d : Nat) (W : IdxExpr) : SysProg :=
   .forRange "z" (.lit 0) W ⟨.lit (allocHold d 1), .cycles⟩
-    (.op { kind := .allocAncilla, qubits := [.var "z"], startAt := ⟨.lit 0, .cycles⟩ })
+    (.op { kind := .allocAncilla, qubits := [Site.patchAt (.var "z")],
+            startAt := ⟨.lit 0, .cycles⟩ })
 
 /-- Cycles the prologue occupies: `W` resets of one wire each. -/
 def initSpan (d : Nat) (W : IdxExpr) : IdxExpr := .mul W (.lit (allocHold d 1))

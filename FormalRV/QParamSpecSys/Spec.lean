@@ -127,13 +127,21 @@ dominated by CNOTs.
 instruction's index space and these read it off; `#sys_resource` reports both, and a listing that
 claims to be lowered can be held to it. -/
 
-/-- Instructions whose sites are CODE PATCHES. -/
+/-- Instructions naming at least one CODE PATCH.
+★ Read off the SITES, since that is where the register lives — an op-level tag could not express a
+`CNOT a[0], d[1]`, which names an ancilla and a data qubit at once. -/
 def logicalOps (p : SysProg) : Nat :=
-  ((Parser.opsOf p).filter (fun o => o.space == .logical)).length
+  ((Parser.opsOf p).filter (fun o => o.qubits.any (fun q => q.reg == .patch))).length
 
-/-- Instructions whose sites are PHYSICAL qubits — data or syndrome ancilla. -/
+/-- Instructions naming at least one PHYSICAL qubit — data or syndrome ancilla.
+
+⚠⚠ THESE TWO DO NOT SUM TO `ops`, AND THE GAP IS A FINDING.  An instruction naming NO SITE AT ALL is
+in neither census, and the shipped corpus has some: `10_DJ` carries SIX (`measure []`,
+`decode_syndrome []`), which come from `PPMStmt.record` statements whose `stmtQubits` is empty — a
+record names classical slots and touches no qubit, so the lowering emitted a merge and a decode over
+nothing.  `siteless` counts them rather than letting the two columns quietly not add up. -/
 def physicalOps (p : SysProg) : Nat :=
-  ((Parser.opsOf p).filter (fun o => o.space == .physical)).length
+  ((Parser.opsOf p).filter (fun o => !o.qubits.isEmpty && o.qubits.all Site.isPhysical)).length
 
 /-- **IS THIS LISTING ACTUALLY LOWERED?**  Every instruction in the physical space, and at least
 one instruction — an empty program is not a lowered program, it is an empty one.
@@ -141,9 +149,15 @@ one instruction — an empty program is not a lowered program, it is an empty on
 ⚠ THIS IS NECESSARY, NOT SUFFICIENT.  It says the listing SPEAKS about physical qubits.  It does
 not say the extraction circuits are correct, that every ancilla was allocated before use, or that
 operands were routed before a two-qubit gate acted on them — those are separate obligations. -/
+
 def fullyPhysical (p : SysProg) : Bool :=
   let ops := Parser.opsOf p
-  !ops.isEmpty && ops.all (fun o => o.space == .physical)
+  !ops.isEmpty && ops.all (fun o => !o.qubits.isEmpty && o.qubits.all Site.isPhysical)
+
+/-- Instructions naming NO site.  ⚠ `logicalOps + physicalOps + siteless = ops` is the accounting
+identity; `Pins` checks it so the three cannot drift. -/
+def siteless (p : SysProg) : Nat :=
+  ((Parser.opsOf p).filter (fun o => o.qubits.isEmpty)).length
 
 /-! ## §2. ⚠⚠ CLASSICAL VOLUME — the quantity that must be STATED, not reconstructed.
 
@@ -260,8 +274,10 @@ def serialFits (d : Nat) (env : String → Nat) (p : SysProg) : Bool :=
 ⚠ O(n²) in the worst case — it compares each instruction against LATER ones sharing a site.  Use
 it on listings of a few thousand instructions; `Pins.lean` records which corpora it was run on. -/
 def siteExclusive (d : Nat) (env : String → Nat) (p : SysProg) : Bool :=
-  let ws := (windows d env p).map (fun w => (w.1, w.2.1, w.2.2.qubits.map (fun q => q.eval env)))
-  let rec go : List (Nat × Nat × List Nat) → Bool
+  let ws := (windows d env p).map (fun w => (w.1, w.2.1, -- ★ a site is identified by its REGISTER AND index: `a[0]` and `d[0]` are different
+  --   qubits, so exclusivity must not confuse them.
+  w.2.2.qubits.map (fun q => (q.reg, q.idx.eval env))))
+  let rec go : List (Nat × Nat × List (Reg × Nat)) → Bool
     | [] => true
     | (s, e, qs) :: rest =>
       rest.all (fun w => w.1 ≥ e || w.2.1 ≤ s || (w.2.2.all (fun q => !qs.contains q)))
@@ -437,8 +453,8 @@ def idxHasVar : IdxExpr → Bool
 
 /-- Does this instruction mention a variable? -/
 def opHasVar (o : SysOp) : Bool :=
-  idxHasVar o.startAt.value || o.qubits.any idxHasVar
-    || o.consumes.any idxHasVar
+  idxHasVar o.startAt.value || o.qubits.any (fun q => idxHasVar q.idx)
+    || o.consumes.any (fun q => idxHasVar q.idx)
     || o.writes.any (fun b => idxHasVar b.base || idxHasVar b.len)
     || o.reads.any (fun b => idxHasVar b.base || idxHasVar b.len)
     || (match o.kind with | .decodeSyndrome r => idxHasVar r | _ => false)

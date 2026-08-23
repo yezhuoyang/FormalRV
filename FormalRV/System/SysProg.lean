@@ -192,18 +192,42 @@ system layer.
 ⚠ THE TWO SPACES ARE INDEPENDENT AND BOTH 0-BASED: logical patch `0` and physical qubit `0` are
 different objects.  An instruction's sites are read in ITS OWN space, which is why the tag sits on
 the instruction rather than on each site. -/
-inductive SiteSpace where
-  /-- Sites are CODE PATCHES — one logical qubit each, at some distance.  A "measurement" here is a
-  lattice-surgery merge and its `d` rounds of extraction, held as an opaque duration. -/
-  | logical
-  /-- Sites are PHYSICAL qubits — data or syndrome ancilla.  This is the level at which a CNOT is a
-  CNOT and a measurement takes one cycle. -/
-  | physical
+inductive Reg where
+  /-- A LOGICAL code patch — one logical qubit, at some distance.  Printed `q[..]`.  A
+  "measurement" on these is a lattice-surgery merge and its `d` rounds of extraction, held as an
+  opaque duration. -/
+  | patch
+  /-- A PHYSICAL DATA qubit of a code block.  Printed `d[..]`. -/
+  | data
+  /-- A PHYSICAL SYNDROME ANCILLA.  Printed `a[..]`.
+
+  ⚠ ITS OWN 0-BASED INDEX SPACE, separate from the data qubits'.  `a[0]` and `d[0]` are DIFFERENT
+  QUBITS.  Sharing one index range is how a listing comes to look like it measures two qubits at
+  once — the reader cannot tell a syndrome ancilla from a data qubit if both are `q[..]`. -/
+  | anc
   deriving DecidableEq, Repr
 
-def SiteSpace.pretty : SiteSpace → String
-  | .logical => "logical"
-  | .physical => "phys"
+/-- **ONE SITE — a register AND an index in it.**
+
+⚠⚠ THE REGISTER IS ON THE SITE, NOT ON THE INSTRUCTION, and it has to be: a `CNOT` acts on a
+syndrome ancilla AND a data qubit in the SAME instruction, so an op-level tag cannot express it.
+An earlier version of this file tagged the op and was wrong for exactly that reason. -/
+structure Site where
+  reg : Reg
+  idx : IdxExpr
+  deriving DecidableEq, Repr
+
+/-- `d[3]`, `a[0]`, `q[13]` — the register is visible in every site, on every line. -/
+def Site.pretty (s : Site) : String :=
+  (match s.reg with | .patch => "q" | .data => "d" | .anc => "a")
+    ++ "[" ++ s.idx.pretty ++ "]"
+
+def Site.patchAt (e : IdxExpr) : Site := ⟨.patch, e⟩
+def Site.dataAt (e : IdxExpr) : Site := ⟨.data, e⟩
+def Site.ancAt (e : IdxExpr) : Site := ⟨.anc, e⟩
+
+/-- Is this a physical qubit rather than a logical patch? -/
+def Site.isPhysical (s : Site) : Bool := s.reg != .patch
 
 /-- **ONE INSTRUCTION.**  Which qubits, and WHEN — both symbolic.
 
@@ -211,13 +235,9 @@ def SiteSpace.pretty : SiteSpace → String
 structure SysOp where
   kind : SysOpKind
   /-- Explicitly named sites.  ⚠ Qubits are never fungible: there is no "give me an ancilla".
-  ⚠⚠ READ THESE IN `space` — a bare index says nothing about whether it is a patch or a qubit. -/
-  qubits : List IdxExpr
-  /-- **WHICH SPACE `qubits` NAMES.**  ⚠ Defaults to `.logical` because that is what every listing
-  emitted before this field existed actually was — the default is a true statement about them, not
-  a convenience.  A lowered listing carries `.physical` and `QParamSpecSys.fullyPhysical` is the
-  check that it does. -/
-  space : SiteSpace := .logical
+  ★ EACH SITE CARRIES ITS REGISTER, so `CNOT a[0], d[1]` reads correctly and a listing's LEVEL is
+  visible per line rather than declared once at the top of a file. -/
+  qubits : List Site
   /-- WHEN this operation starts.  Parametric, so a loop body can say `base + i·period`.
   ⚠ Named `startAt` rather than `at` because `at` is a Lean keyword — the FIELD is the point, the
   spelling is not.  ⚠ It is a `Time`, not a `Nat`: a magnitude without a unit is not a time. -/
@@ -250,7 +270,7 @@ structure SysOp where
   a rule keyed on the opcode must either destroy the data (forcing a correct schedule to re-prepare
   its own register mid-computation) or destroy nothing.  The VM's blanket
   `ALLOC_CONSUMING = {"measure"}` was the first of those and is retired. -/
-  consumes : List IdxExpr := []
+  consumes : List Site := []
   deriving Repr
 
 /-- **A PARAMETRIC SYSTEM PROGRAM.**
@@ -267,9 +287,39 @@ inductive SysProg where
 
 /-! ## §3. ★★ THE PRINTED FORM — what is audited is what is printed. -/
 
+/-- **THE CLIFFORD GATE TABLE.**  ⚠ Still a TABLE, not constructors — adding `S` or `CZ` changes
+this function and not the IR, which is why `gate1q`/`gate2q` take an id.  What changed is the
+PRINTED form: the listing names the gate.  `gate1q gate=0` told a reader nothing; `H` does. -/
+def gate1qName : Nat → String
+  | 0 => "H"
+  | 1 => "S"
+  | 2 => "X"
+  | 3 => "Z"
+  | n => "g1q" ++ toString n
+
+def gate2qName : Nat → String
+  | 0 => "CNOT"
+  | 1 => "CZ"
+  | n => "g2q" ++ toString n
+
+/-- The inverse tables, so the printed name reads back.  ⚠ Kept beside the forward ones: a name
+table and its inverse in different files is how a printer and a reader come to disagree. -/
+def gate1qId (g : String) : Option Nat :=
+  match g with
+  | "H" => some 0 | "S" => some 1 | "X" => some 2 | "Z" => some 3
+  -- ⚠ THE FALLBACK NAME MUST READ BACK TOO.  `gate1qName` prints `g1q7` for an id with no name, and
+  --   a printer whose fallback the reader rejects makes the round-trip fail on exactly the gates
+  --   nobody thought about — which is where it matters.
+  | _ => if g.startsWith "g1q" then ((g.drop 3).toString).toNat? else none
+
+def gate2qId (g : String) : Option Nat :=
+  match g with
+  | "CNOT" => some 0 | "CZ" => some 1
+  | _ => if g.startsWith "g2q" then ((g.drop 3).toString).toNat? else none
+
 def SysOpKind.pretty : SysOpKind → String
-  | .gate1q g => "gate1q   gate=" ++ toString g
-  | .gate2q g => "gate2q   gate=" ++ toString g
+  | .gate1q g => gate1qName g
+  | .gate2q g => gate2qName g
   | .measure b => "measure  basis=" ++ toString b
   | .transit c => "transit  channel=" ++ toString c
   | .requestAncilla => "request_ancilla"
@@ -279,8 +329,8 @@ def SysOpKind.pretty : SysOpKind → String
   | .decodeSyndrome r => "decode_syndrome  rounds=" ++ r.pretty
   | .pauliFrameUpdate => "pauli_frame_update"
 
-def fmtSites (qs : List IdxExpr) : String :=
-  "[" ++ String.intercalate ", " (qs.map (fun q => "q[" ++ q.pretty ++ "]")) ++ "]"
+def fmtSites (qs : List Site) : String :=
+  "[" ++ String.intercalate ", " (qs.map Site.pretty) ++ "]"
 
 /-- `s[base:len]` — the printed form the VM's parser reads back as a record band. -/
 def fmtBands (bs : List RecordBand) : String :=
@@ -290,13 +340,11 @@ def fmtBands (bs : List RecordBand) : String :=
 that declares no bands moves no classical data, and the checker reports ZERO bits for it rather
 than crediting it with the volume its code would have produced.
 
-⚠ THE SPACE TAG IS OMITTED WHEN `logical`, and that is not cosmetic: every listing emitted
-before the field existed WAS logical, so the omission makes them byte-identical rather than
-retroactively rewriting them.  A physical instruction says `space=phys` explicitly, so the level a
-listing is at is visible on every line rather than inferred from the file it sits in. -/
+★ THERE IS NO SPACE TAG.  The register is in every site — `q[..]` a patch, `d[..]` a data qubit,
+`a[..]` a syndrome ancilla — so a logical listing prints exactly as it always did and a physical one
+needs no extra field to be readable. -/
 def SysOp.pretty (o : SysOp) : String :=
   "@" ++ o.startAt.pretty ++ "  " ++ o.kind.pretty
-    ++ (if o.space == .physical then "  space=phys" else "")
     ++ (if o.adaptive then "  adaptive=1" else "") ++ "  " ++ fmtSites o.qubits
     ++ (if o.writes.isEmpty then "" else "  -> " ++ fmtBands o.writes)
     ++ (if o.reads.isEmpty then "" else "  <- " ++ fmtBands o.reads)
@@ -562,8 +610,8 @@ needs `10⁹` records. -/
 theorem billion_trip_loop_is_cheap (env : String → Nat) (n : Nat) (hn : env "n" = n) :
     progSyscalls env
       (.forRange "i" (.lit 0) (.var "n") ⟨.lit 1, .cycles⟩
-        (.op ⟨.requestAncilla, [.var "i"], .logical, ⟨.mul (.var "i") (.lit 1), .cycles⟩,
-            false, [], [], []⟩)) = n := by
+        (.op ⟨.requestAncilla, [Site.ancAt (.var "i")],
+            ⟨.mul (.var "i") (.lit 1), .cycles⟩, false, [], [], []⟩)) = n := by
   rw [progSyscalls_forRange_uniform env "i" (.lit 0) (.var "n") ⟨.lit 1, .cycles⟩ _ 1
         (fun _ => rfl)]
   simp [IdxExpr.eval, hn]

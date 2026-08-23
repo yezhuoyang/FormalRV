@@ -200,12 +200,24 @@ private def unbracket (s : String) : Option String :=
   if t.startsWith "[" && t.endsWith "]" then some (tr (dpe 1 (drp 1 t))) else none
 
 /-- `[q[E], q[E], …]`.  ⚠ `IdxExpr` contains no comma, so splitting on `,` is exact. -/
-def parseSites (s : String) : Option (List IdxExpr) := do
+def parseSites (s : String) : Option (List Site) := do
   let inner ← unbracket s
   if inner.isEmpty then some [] else
   (inner.splitOn ",").mapM (fun e => do
     let t := tr e
-    if t.startsWith "q[" && t.endsWith "]" then parseIdx (tr (dpe 1 (drp 2 t))) else none)
+    if !t.endsWith "]" then none else
+    -- ★ THE REGISTER LETTER IS PART OF THE SITE: `q` a logical code patch, `d` a physical data
+    --   qubit, `a` a physical syndrome ancilla.  `a[0]` and `d[0]` are DIFFERENT QUBITS in
+    --   different 0-based spaces, which is what lets `CNOT a[0], d[1]` read correctly and makes a
+    --   listing's LEVEL visible on every line instead of declared once at the top of a file.
+    let reg : Option Reg :=
+      if t.startsWith "q[" then some .patch
+      else if t.startsWith "d[" then some .data
+      else if t.startsWith "a[" then some .anc
+      else none
+    match reg with
+    | none => none
+    | some r => (parseIdx (tr (dpe 1 (drp 2 t)))).map (fun i => (⟨r, i⟩ : Site)))
 
 /-- `[s[B:L], …]`.  ⚠ `IdxExpr` contains no colon, so splitting on `:` is exact. -/
 def parseBands (s : String) : Option (List RecordBand) := do
@@ -248,11 +260,18 @@ def parseKind : List String → Option (SysOpKind × List String)
   | "alloc_ancilla" :: rest           => some (.allocAncilla, rest)
   | "route" :: rest                   => some (.route, rest)
   | "pauli_frame_update" :: rest      => some (.pauliFrameUpdate, rest)
+  -- ★ A GATE IS NAMED, AND THE NAME IS THE OPCODE: `H`, `CNOT`.  The numeric id survives only
+  --   inside the IR, where the table lives; `gate1q gate=0` told a reader nothing.
+  | g :: rest =>
+    match gate1qId g, gate2qId g with
+    | some i, _ => some (.gate1q i, rest)
+    | _, some i => some (.gate2q i, rest)
+    | _, _ => none
   | _                                 => none
 
 /-- The optional clauses, in the order the printer emits them but read POSITION-FREELY: a listing
 that names `consumes` before `<-` is still read correctly, and a repeated clause is a refusal. -/
-private def parseClauses : List String → Option (List RecordBand × List RecordBand × List IdxExpr)
+private def parseClauses : List String → Option (List RecordBand × List RecordBand × List Site)
   | [] => some ([], [], [])
   | f :: rest => do
     let (w, r, c) ← parseClauses rest
@@ -276,16 +295,10 @@ def parseOp (line : String) : Except String SysOp := do
       match parseKind rest with
       | none => .error s!"unknown opcode in `{line}`"
       | some (kind, rest') =>
-        -- ⚠ THE FLAGS ARE READ IN THE PRINTER'S ORDER — `space=phys` then `adaptive=1`.  Both are
-        --   OMITTED at their defaults (`logical`, `false`), which is what keeps every listing
-        --   written before these fields existed byte-identical.  A flag in the wrong order falls
-        --   through to the site parser and is REFUSED rather than silently ignored.
-        let (space, rest1) :=
-          match rest' with
-          | "space=phys" :: r => (SiteSpace.physical, r)
-          | r => (SiteSpace.logical, r)
+        -- ⚠ `adaptive=1` is OMITTED at its default, which keeps every listing written before the
+        --   field existed byte-identical.  ★ There is no space flag: the register is in the SITE.
         let (adaptive, rest'') :=
-          match rest1 with
+          match rest' with
           | "adaptive=1" :: r => (true, r)
           | r => (false, r)
         match rest'' with
@@ -297,7 +310,7 @@ def parseOp (line : String) : Except String SysOp := do
             match parseClauses clauses with
             | none => .error s!"bad record/consumes clause in `{line}`"
             | some (w, r, c) =>
-              .ok { kind := kind, qubits := qs, space := space, startAt := t,
+              .ok { kind := kind, qubits := qs, startAt := t,
                     adaptive := adaptive, writes := w, reads := r, consumes := c }
 
 /-! ## §4. Blocks.
