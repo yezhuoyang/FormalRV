@@ -6387,22 +6387,80 @@ theorem modMulConst_basisOf (F : Nat) (c : Ctx) (bits ju jv : Nat)
           hmmOut q (by omega)]
 
 
+
+/-! ## §N.31 ★★★★★★ **THE TIGHT `WellTyped`** — closing §N.30's dimension gap
+
+★ §N.30 was proved under `hwide : sqir_modmult_rev_anc bits ≤ dim`, i.e. `3*bits+11 ≤ dim`, which
+the block's `requires` (`(4*bits)+3 ≤ dim`) does NOT imply for `bits < 8`.  This proves the gate
+well-typed at `3*bits+3` instead — one MORE than its highest wire, the top of the `u` band at
+`(2*bits+3) + (bits-1) = 3*bits+2` — so `hwide` disappears and the row closes from the corpus's own
+`requires` alone.
+
+★ Nothing here is new mathematics: every sub-gate ALREADY has a dim-parametric `_wellTyped`
+(`sqir_conditionalAddConstGate_wellTyped`, `sqir_style_compareConst_candidate_wellTyped`,
+`sqir_conditionalSubConstGate_wellTyped`, `sqir_prepareMaskedConstRead_wellTyped`,
+`cuccaro_maj_chain{,_inv}_wellTyped`).  Only `sqir_controlledCompareConst` lacked one, and it is
+five conjuncts of lemmas that exist.
+
+⚠ **THE SHIPPED `modmult_prefix_gate_wellTyped` IS NOT WRONG, IT IS STATED AT A ROOMIER DIMENSION**
+(`sqir_modmult_rev_anc bits = 3*bits + 11`, `CuccaroSQIRStyle.lean:105`).  `gate_wellTyped_mono`
+only ever RAISES a dimension, so it cannot recover the tight bound — the lemma has to be re-derived
+from the sub-gates.  Check what dimension a borrowed `WellTyped` concludes at BEFORE building a row
+on it; `3*bits+11 ≤ 4*bits+3` silently demands `bits ≥ 8`. -/
+
+theorem ctrlCompare_wellTyped (bits q_start c controlIdx flagPos dim : Nat)
+    (hw : q_start + 2*bits + 1 ≤ dim) (hc : controlIdx < dim) (hf : flagPos < dim)
+    (hcd : ∀ i, i < bits → controlIdx ≠ q_start + 2*i + 2)
+    (hne : q_start + 2*bits ≠ flagPos) :
+    Gate.WellTyped dim (sqir_controlledCompareConst bits q_start c controlIdx flagPos) :=
+  ⟨sqir_prepareMaskedConstRead_wellTyped bits q_start (2^bits - c) controlIdx dim hw hc hcd,
+   cuccaro_maj_chain_wellTyped bits q_start dim hw,
+   ⟨by omega, hf, hne⟩,
+   cuccaro_maj_chain_inv_wellTyped bits q_start dim hw,
+   sqir_prepareMaskedConstRead_wellTyped bits q_start (2^bits - c) controlIdx dim hw hc hcd⟩
+
+theorem modmult_step_gate_wellTyped_tight (bits N a j dim : Nat)
+    (hb1 : 1 ≤ bits) (hj : j < bits) (hdim : 3*bits+3 ≤ dim) :
+    Gate.WellTyped dim (modmult_step_gate bits N a j) := by
+  have hmc : mult_control_idx bits j = 2*bits + 3 + j := by
+    show 2 + (2*bits + 1) + j = _; omega
+  show Gate.WellTyped dim (sqir_style_controlledModAddConst_gate bits 2 N
+      ((a * 2^j) % N) (mult_control_idx bits j) 1)
+  unfold sqir_style_controlledModAddConst_gate
+  by_cases hz : (a * 2^j) % N = 0
+  · rw [if_pos hz]; show 0 < dim; omega
+  · rw [if_neg hz]
+    refine ⟨?_, ?_, ?_, ?_, ?_⟩
+    · exact sqir_conditionalAddConstGate_wellTyped bits 2 _ (mult_control_idx bits j) dim
+        (by omega) (by rw [hmc]; omega) (by intro i hi; rw [hmc]; omega)
+    · exact sqir_style_compareConst_candidate_wellTyped bits 2 N 1 dim
+        (by omega) (by omega) (by omega)
+    · exact sqir_conditionalSubConstGate_wellTyped bits 2 N 1 dim
+        (by omega) (by omega) (by intro i hi; omega)
+    · exact ctrlCompare_wellTyped bits 2 _ (mult_control_idx bits j) 1 dim
+        (by omega) (by rw [hmc]; omega) (by omega)
+        (by intro i hi; rw [hmc]; omega) (by omega)
+    · exact ⟨by rw [hmc]; omega, by omega, by rw [hmc]; omega⟩
+
+/-- ★★★★★★ **THE TIGHT `WellTyped`** — at the CORPUS's declared width, not `3*bits+11`. -/
+theorem modmult_prefix_gate_wellTyped_tight (bits N a dim : Nat)
+    (hb1 : 1 ≤ bits) (hdim : 3*bits+3 ≤ dim) :
+    ∀ k, k ≤ bits → Gate.WellTyped dim (modmult_prefix_gate bits N a k) := by
+  intro k
+  induction k with
+  | zero => intro _; show 0 < dim; omega
+  | succ n ih =>
+      intro hk
+      exact ⟨ih (by omega), modmult_step_gate_wellTyped_tight bits N a n dim hb1 (by omega) hdim⟩
+
 /-! ## §N.30 ★★★★★ **`modMulConst_correct`** — proved, but NOT YET THE ROW
 
 ★ §12c's transplant driver, `modMulConst_basisOf` for the encoding bridge, and `mcCells` for the
 per-cell obligation.  The mathematics is entirely the previous design's:
 `modmult_prefix_state_eq_from` then `modmult_acc_spec_from_eq_add_mul_mod`.
 
-⚠⚠ **THIS IS NOT `_meets_its_spec`, AND THE MISSING PIECE IS A DIMENSION, NOT A PROOF.**  The
-shipped `modmult_prefix_gate_wellTyped` concludes at `sqir_modmult_rev_anc bits = 3*bits + 11`, but
-the corpus block's `requires` gives only `(4*bits)+3 ≤ dim`, and `3*bits+11 ≤ 4*bits+3` demands
-`bits ≥ 8`.  So `hwide` here is STRICTLY STRONGER than the spec, and a row closed with it would be
-proving something the block does not claim.
-
-The gate really is well-typed at the corpus's width — its highest wire is the top of the `u` band,
-`(2*bits+3) + (bits-1) = 3*bits+2`, which is below `4*bits+3` for every `bits`.  What is missing is a
-TIGHT `Gate.WellTyped (3*bits+3) (modmult_prefix_gate bits N a k)`; the shipped lemma is merely
-stated at a roomier dimension.  Prove that, drop `hwide`, and the row closes.
+✅✅ **THE ROW IS CLOSED** (§N.32).  This was originally proved under a `hwide` hypothesis that the
+block's `requires` did not imply; §N.31's tight `WellTyped` removed it.
 
 ⚠ `valN_mod` carries a `0 < N` side condition that `valN_add`/`valN_mul` do not — the arity differs
 from its siblings.
@@ -6504,8 +6562,7 @@ set_option maxHeartbeats 4000000 in
 theorem modMulConst_correct (F : Nat) (c : Ctx) (dim bits N a : Nat)
     (hnc : c.lookupVar "bits" = (bits : ℂ)) (hNc : c.lookupVar "N" = (N : ℂ))
     (hac : c.lookupVar "a" = (a : ℂ))
-    (hb1 : 1 ≤ bits) (hN0 : 0 < N) (h2N : 2*N ≤ 2^bits) (hdim : 3*bits+3 ≤ dim)
-    (hwide : sqir_modmult_rev_anc bits ≤ dim) :
+    (hb1 : 1 ≤ bits) (hN0 : 0 < N) (h2N : 2*N ≤ 2^bits) (hdim : 3*bits+3 ≤ dim) :
     specTriple shModMulConstReq shDefs F c dim
       (gateCom dim (modmult_const_gate bits N a)) := by
   refine specTriple_of_gate_transplant shModMulConstReq shDefs F c dim
@@ -6513,8 +6570,7 @@ theorem modMulConst_correct (F : Nat) (c : Ctx) (dim bits N a : Nat)
     (fun c' => modmult_input_F bits (toN (SExpr.evalF shDefs F c' (.var "u")))
                                     (toN (SExpr.evalF shDefs F c' (.var "v"))))
     rfl modMulConst_ensures rfl rfl
-    (gate_wellTyped_mono
-      (modmult_prefix_gate_wellTyped bits N a bits hb1 hN0 (by omega) h2N (le_refl _)) hwide) ?_
+    (modmult_prefix_gate_wellTyped_tight bits N a dim hb1 hdim bits (le_refl _)) ?_
   rw [modMulConst_binders]
   intro ju hju jv hjv
   set cc := (c.withVar "u" ((ju : Nat) : ℂ)).withVar "v" ((jv : Nat) : ℂ) with hccx
@@ -6549,5 +6605,32 @@ theorem modMulConst_correct (F : Nat) (c : Ctx) (dim bits N a : Nat)
         modmult_acc_spec_from_eq_add_mul_mod bits N a ju jv hN0 hjvN hjuP]
     exact mcCells F cc dim bits ju ((jv + a*ju) % N) mcEnsE (hn _) hens
       (valN_toN (hu _)) hb1 hdim p hp
+
+
+/-! ## §N.32 ★★★★★★ **THE `modMulConst` ROW, CLOSED** -/
+
+/-- ★★★★★★ **THE TWO HALVES MEET** for `modMulConst`. -/
+theorem modMulConst_meets_its_spec (F : Nat) (c : Ctx) (dim bits N a : Nat)
+    (hnc : c.lookupVar "bits" = (bits : ℂ)) (hNc : c.lookupVar "N" = (N : ℂ))
+    (hac : c.lookupVar "a" = (a : ℂ))
+    (hb1 : 1 ≤ bits) (hN0 : 0 < N) (h2N : 2*N ≤ 2^bits) (hdim : 3*bits+3 ≤ dim)
+    (G : Nat) (env venv : List (String × Nat)) (Cm : BaseCom dim)
+    (hC2 : (FormalRV.QParam.elabAt shGadgets [] (G+21) env
+            (Circ.call "modMulConst" [GExpr.lit bits, GExpr.lit N, GExpr.lit a]
+              MapExpr.idM)).toBaseCom [] dim venv 0 = some Cm) :
+    specTriple shModMulConstReq shDefs F c dim Cm := by
+  rw [modMulConst_lower_G] at hC2
+  cases hC2
+  exact modMulConst_correct F c dim bits N a hnc hNc hac hb1 hN0 h2N hdim
+
+/-- ⚠⚠ ANTI-VACUITY at a real setting, `hC` from the corpus's OWN lowering.  `bits=3, N=3` keeps
+    `2*N ≤ 2^bits` honest (6 ≤ 8) and `dim = 15` is the block's declared `(4*bits)+3`. -/
+theorem modMulConst_row_is_satisfiable (F : Nat) (c : Ctx)
+    (hnc : c.lookupVar "bits" = ((3 : Nat) : ℂ)) (hNc : c.lookupVar "N" = ((3 : Nat) : ℂ))
+    (hac : c.lookupVar "a" = ((1 : Nat) : ℂ)) :
+    specTriple shModMulConstReq shDefs F c 15 (gateCom 15 (modmult_const_gate 3 3 1)) :=
+  modMulConst_meets_its_spec F c 15 3 3 1 hnc hNc hac
+    (by omega) (by omega) (by norm_num) (by omega)
+    0 [] [] _ (modMulConst_lower_G 15 3 3 1 0 [] [])
 
 end FormalRV.QParamSpec.CorpusShor
