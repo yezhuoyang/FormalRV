@@ -1245,6 +1245,54 @@ theorem downGate_succ_outer (gt : Nat → Gate) :
   | zero => intro seed; rfl
   | succ m ih => intro seed; exact ih (Gate.seq seed (gt (m+1)))
 
+/-! ### §12b′ ★★★★★★ THE **ASCENDING** ARM — the shape §12b was missing, and it is the common one
+
+⚠⚠ **§12b SHIPPED `headGate` AND `downGate` AND NO ASCENDING ANALOGUE**, although `unrollAsc` (§10)
+is by far the most frequent loop shape in the corpus.  The consequence was three hand-written
+copies of one induction, each re-proving that a `foldl` of `Com.useq`s is a `gateCom` of a
+left-nested `Gate.seq`:
+
+  * `CorpusShor.pcFold_eq_gateCom`      — `prepConst`'s `X`-wall
+  * `CorpusShor.prefixFold_eq_gateCom`  — `modmult_prefix_gate`
+  * `CorpusArithGidney.fcFold_eq_gateCom` — `gidney_final_cx_cascade`
+
+They differ only in which `Nat → Gate` they name.  This is the one lemma; each of the three is an
+instance of it plus a `rfl`-shaped identification of the family.
+
+★ `ascGate` is the SAME recursion the corpus's ascending families already use —
+`| 0 => I | n+1 => seq (acc n) (cell n)`.  A family written that way lowers by `rfl` at the step.
+⚠ A family written with a SPECIAL CASE at `1` (as `RippleCarryAdderDef.lean`'s three cascades are)
+does **not**: it differs from `ascGate` by exactly one leading `Gate.I`, and since
+`gateCom dim Gate.I = Com.cskip` while `Com.useq Com.cskip x` is not `x` as a TERM, such a family
+cannot be pinned by a `gateCom` equality at all.  It needs an `applyNat`-level bridge, where the
+`I` vanishes.  That is a property of the definition, not of this rule. -/
+
+/-- the `Gate` tree an ASCENDING loop builds — left-nested, seeded at `I`. -/
+def ascGate (gt : Nat → Gate) : Nat → Gate
+  | 0     => Gate.I
+  | n + 1 => Gate.seq (ascGate gt n) (gt n)
+
+/-- ★★★★★ **AN ASCENDING `Circ` LOOP LOWERS TO THE MATCHING `Gate` TREE** — the third and last of
+    §12b's three inductions, and the one its consumers had been open-coding. -/
+theorem toBaseCom_unrollAsc_gate {dim : Nat} (aenv : ArrEnv) (env : VarEnv) (off : Nat)
+    (g : Nat → Circ) (gt : Nat → Gate)
+    (hg : ∀ k, (g k).toBaseCom aenv dim env off = some (gateCom dim (gt k))) :
+    ∀ n, (FormalRV.QParam.unrollAsc g n).toBaseCom aenv dim env off
+        = some (gateCom dim (ascGate gt n)) := by
+  intro n
+  rw [toBaseCom_unrollAsc aenv dim env off g (fun k => gateCom dim (gt k)) hg n]
+  congr 1
+  induction n with
+  | zero => rfl
+  | succ m ih =>
+      rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil, ih]
+      rfl
+
+/-- ⚠⚠ ANTI-VACUITY for §12b′: the ascending tree is INHABITED and the rule computes — two `X`
+    cells really do fold to `I ⨾ X ⨾ X`. -/
+theorem toBaseCom_unrollAsc_gate_is_satisfiable (dim : Nat) :
+    ascGate (fun _ => Gate.X 0) 2 = Gate.seq (Gate.seq Gate.I (Gate.X 0)) (Gate.X 0) := rfl
+
 /-- ⚠⚠ ANTI-VACUITY for §12: `Gate.WellTyped` is INHABITED at a real tree and the rule computes —
     a `CX 0 1` on two wires relabels exactly as `c_eval_cx_basis` says.
     ★ The load-bearing consumer is `CorpusShor`'s `cuccaro_meets_the_corpus_rail`, where the
