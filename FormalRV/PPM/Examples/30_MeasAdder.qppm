@@ -1,0 +1,105 @@
+params  n
+
+gadget gidneyAddMeasured(n, cb):
+  gidneyForward(n) @ id()
+  finalCxCascade(n) @ id()
+  gidneyMeasReverse(n, cb) @ id()
+
+gadget gidneyForward(n):
+  gidneyForwardProp(n-1) @ id()
+  gidneyLast(n-1) @ id()
+
+gadget gidneyForwardProp(m):
+  for 0 <= i < m:
+    if i != 0:
+      gidneyInterior(i) @ id()
+    else:
+      gidneyFirst() @ id()
+
+gadget gidneyInterior(i):
+  gate CCX[3·i, 3·i+1, 3·i+2]
+  gate CX[3·(i-1)+2, 3·i+2]
+  gate CX[3·i+2, 3·(i+1)]
+  gate CX[3·i+2, 3·(i+1)+1]
+
+gadget gidneyFirst():
+  gate CCX[0, 1, 2]
+  gate CX[2, 3]
+  gate CX[2, 4]
+
+gadget gidneyLast(i):
+  gate CCX[3·i, 3·i+1, 3·i+2]
+  if i != 0:
+    gate CX[3·(i-1)+2, 3·i+2]
+
+gadget finalCxCascade(n):
+  for 0 <= i < n:
+    gate CX[3·i, 3·i+1]
+
+gadget gidneyMeasReverse(n, cb):
+  gidneyMeasLastRev(n-1, cb) @ id()
+  for 0 <= k < n-2:
+    gidneyMeasInteriorRev(n-2-k, cb+1+k) @ id()
+  gidneyMeasFirstRev(cb+n-1) @ id()
+
+gadget gidneyMeasLastRev(i, cb):
+  if i != 0:
+    gate CX[3·(i-1)+2, 3·i+2]
+  rot Z[3·i+2] by pi/2^2
+  rot X[3·i+2] by pi/2^2
+  rot Z[3·i+2] by pi/2^2
+  measure Z[3·i+2] -> c[cb]
+  when c[cb]:
+    gate X[3·i+1]
+    rot Z[3·i] by -pi/2^0+2
+    rot Z[3·i+1] by -pi/2^0+2
+    rot Z[3·i]Z[3·i+1] by pi/2^0+2
+    gate X[3·i+1]
+    gate X[3·i+2]
+
+gadget gidneyMeasInteriorRev(i, cb):
+  gate CX[3·i+2, 3·(i+1)+1]
+  gate CX[3·i+2, 3·(i+1)]
+  gate CX[3·(i-1)+2, 3·i+2]
+  rot Z[3·i+2] by pi/2^2
+  rot X[3·i+2] by pi/2^2
+  rot Z[3·i+2] by pi/2^2
+  measure Z[3·i+2] -> c[cb]
+  when c[cb]:
+    gate X[3·i+1]
+    rot Z[3·i] by -pi/2^0+2
+    rot Z[3·i+1] by -pi/2^0+2
+    rot Z[3·i]Z[3·i+1] by pi/2^0+2
+    gate X[3·i+1]
+    gate X[3·i+2]
+
+gadget gidneyMeasFirstRev(cb):
+  gate CX[2, 4]
+  gate CX[2, 3]
+  rot Z[2] by pi/2^2
+  rot X[2] by pi/2^2
+  rot Z[2] by pi/2^2
+  measure Z[2] -> c[cb]
+  when c[cb]:
+    gate X[1]
+    rot Z[0] by -pi/2^0+2
+    rot Z[1] by -pi/2^0+2
+    rot Z[0]Z[1] by pi/2^0+2
+    gate X[1]
+    gate X[2]
+
+gadget measANDNRelease(r, tgt, anc, s):
+  rot Z[anc] by pi/2^2
+  rot X[anc] by pi/2^2
+  rot Z[anc] by pi/2^2
+  measure Z[anc] -> c[s]
+  when c[s]:
+    gate X[tgt]
+    rot Z[r] by -pi/2^0+2
+    rot Z[tgt] by -pi/2^0+2
+    rot Z[r]Z[tgt] by pi/2^0+2
+    gate X[tgt]
+    gate X[anc]
+
+program[q: 3·n, c: 3·n+n]:
+  gidneyAddMeasured(n, 0) @ id()

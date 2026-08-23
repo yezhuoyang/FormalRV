@@ -25,6 +25,7 @@ open Lean Lean.Elab FormalRV.QParamPPM FormalRV.Descent.CoherentPPM
 open FormalRV.Shor.Program.GateLang FormalRV.PPM.Prog
 
 /-! ## Reflection instances — derived HERE, not by editing the shared types. -/
+deriving instance Lean.ToExpr for FormalRV.Descent.CoherentPPM.MagicSpecies
 deriving instance Lean.ToExpr for PKind
 deriving instance Lean.ToExpr for GExpr
 deriving instance Lean.ToExpr for GPred

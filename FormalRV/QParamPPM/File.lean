@@ -36,8 +36,14 @@ def parseFor (l : String) : Except String (String × GExpr × GExpr) := do
   let t := ((l.drop 4).toString.trim).dropRight 1
   match t.splitOn "<=" with
   | [lo, rest] =>
+      -- ⚠ SPLIT ON THE **FIRST** `<` AND REJOIN THE REST.  `splitOn "<"` cuts at every one, and an
+      --   upper bound may CONTAIN one: `GExpr.ifLt` prints `(if x < y then a else b)`.  Written as
+      --   `[v, hi]` the bound `i < (if w1 < m then …)` yielded three parts, so `hi` was the
+      --   fragment `(if w1 ` and the expression reader failed on "malformed conditional".
+      --   Same defect class as `parseCall` splitting on every `(`.
       match rest.splitOn "<" with
-      | [v, hi] => return (v.trim, ← parseExpr lo, ← parseExpr hi)
+      | v :: hiParts@(_ :: _) =>
+          return (v.trim, ← parseExpr lo, ← parseExpr (String.intercalate "<" hiParts))
       | _ => .error s!"expected `for lo <= v < hi:` in `{l}`"
   | _ => .error s!"expected `for lo <= v < hi:` in `{l}`"
 
@@ -61,16 +67,90 @@ partial def parseStmt (ln ind : Nat) (l : String) (rest : Lines) :
     | _ => .error s!"line {ln}: expected `measure <P> -> c[e]`"
   else if l.startsWith "frame " then
     return (← frameStmt (← parsePauli (l.drop 6).toString), rest)
+  -- ★ THE TWO LEAVES THE GRAMMAR USED TO LACK.  Both are tested BEFORE the gadget-call branch,
+  --   which matches anything ending in `)`.
+  else if l.startsWith "gate " then
+    match (l.drop 5).toString.trim.splitOn "[" with
+    | [nm, argsS] =>
+        let args := ((argsS.dropRight 1).splitOn ",").map String.trim
+        let es ← (args.filter (fun a => !a.isEmpty)).mapM parseExpr
+        return (← gateStmt nm.trim es, rest)
+    | _ => .error s!"line {ln}: expected `gate X[q]`, `gate CX[a,b]` or `gate CCX[a,b,c]`"
+  else if l.startsWith "rot " then
+    match (l.drop 4).toString.splitOn " by " with
+    | [pauli, ang] =>
+        let a := ang.trim
+        let (neg, a) := if a.startsWith "-" then (true, (a.drop 1).toString.trim) else (false, a)
+        if !a.startsWith "pi/2^" then
+          .error s!"line {ln}: expected `rot <P> by [-]pi/2^e`, got angle `{a}`"
+        else
+          let e ← parseExpr (a.drop 5).toString
+          return (← rotStmt neg e (← parsePauli pauli), rest)
+    | _ => .error s!"line {ln}: expected `rot <P> by [-]pi/2^e`"
+  -- ★ `prepare |T> -> q[e]` / `prepare |CCZ> -> q[e]` -- THE DISTILLED RESOURCE, NAMED.
+  --   Clifford is free at this layer; the non-Clifford power enters only by consuming one of
+  --   these, and a `T` with no `prepare` before it is a `T` nobody paid for.
+  else if l.startsWith "prepare " then
+    match (l.drop 8).toString.splitOn "->" with
+    | [sp, dst] =>
+        let spT := sp.trim
+        let species :=
+          if spT == "|T>" then some MagicSpecies.tState
+          else if spT == "|CCZ>" then some MagicSpecies.cczState
+          else none
+        match species with
+        | none => .error s!"line {ln}: unknown magic species `{spT}` (|T> or |CCZ>)"
+        | some sp2 =>
+          let d := dst.trim
+          if !(d.startsWith "q[" && d.endsWith "]") then
+            .error s!"line {ln}: expected `prepare |T> -> q[e]`"
+          else return (.prepMagic sp2 (← parseExpr ((d.drop 2).toString.dropRight 1)), rest)
+    | _ => .error s!"line {ln}: expected `prepare |T> -> q[e]`"
   else if l.startsWith "when " && l.endsWith ":" then
     let sel ← parseSlot ((l.drop 5).toString.dropRight 1)
     let (body, rest') ← parseBlock ind rest
     if body.isEmpty then .error s!"line {ln}: `when` has an empty body"
     else return (.cond sel (seqAll body), rest')
   else if l.startsWith "for " && l.endsWith ":" then
-    let (v, lo, hi) ← parseFor l
-    let (body, rest') ← parseBlock ind rest
-    if body.isEmpty then .error s!"line {ln}: `for` has an empty body"
-    else return (.forRange v lo hi (seqAll body), rest')
+    -- ★ ALL THREE LOOP FORMS, matching the `.prog` grammar exactly:
+    --     for lo <= v < hi:              ascending          (PPMSymN.forRange)
+    --     for lo <= v < hi headfirst:    ascending, `seq`-associated the other way (forRangeH)
+    --     for hi > v >= 0:               DESCENDING         (PPMSymN.forRangeDown)
+    -- ⚠ Only the first had a production, so a program using `forRangeDown` could be built by
+    --   `Circ.toPPMSymN` and not written down -- the same hole `gate`/`rot`/`ite` had.
+    let d := (l.drop 4).toString.trim.dropRight 1
+    if d.endsWith ">= 0" then
+      match (d.dropRight 4).splitOn ">" with
+      | hi :: vParts@(_ :: _) =>
+          let v := (String.intercalate ">" vParts).trim
+          let hiE ← parseExpr hi
+          let (body, rest') ← parseBlock ind rest
+          if body.isEmpty then .error s!"line {ln}: `for` has an empty body"
+          else return (.forRangeDown v hiE (seqAll body), rest')
+      | _ => .error s!"line {ln}: expected `for hi > v >= 0:`"
+    else
+      let headFirst := d.endsWith " headfirst"
+      let l' := if headFirst then "for " ++ d.dropRight 10 ++ ":" else l
+      let (v, lo, hi) ← parseFor l'
+      let (body, rest') ← parseBlock ind rest
+      if body.isEmpty then .error s!"line {ln}: `for` has an empty body"
+      else return (if headFirst then .forRangeH v lo hi (seqAll body)
+                   else .forRange v lo hi (seqAll body), rest')
+  -- ★ `if <pred>:` with an optional `else:` at the SAME indent -- `PPMSymN.ite`, which also had
+  --   no production.  `parsePred` is the `.prog` reader's, reused: one predicate grammar.
+  else if l.startsWith "if " && l.endsWith ":" then
+    let (p, neg) ← Exercise.Parser.parsePred ((l.drop 3).toString.dropRight 1)
+    let (thenB, rest') ← parseBlock ind rest
+    if thenB.isEmpty then .error s!"line {ln}: `if` has an empty body" else
+    match rest' with
+    | (ln2, i2, l2) :: more =>
+      if i2 == ind && l2.trim == "else:" then
+        let (elseB, rest'') ← parseBlock ind more
+        if elseB.isEmpty then .error s!"line {ln2}: `else` has an empty body"
+        else return (if neg then .ite p (seqAll elseB) (seqAll thenB)
+                     else .ite p (seqAll thenB) (seqAll elseB), rest'')
+      else return (if neg then .ite p .nop (seqAll thenB) else .ite p (seqAll thenB) .nop, rest')
+    | [] => return (if neg then .ite p .nop (seqAll thenB) else .ite p (seqAll thenB) .nop, rest')
   else if l.startsWith "@ shift(" && l.endsWith "):" then
     let off ← parseExpr ((l.drop 8).toString.dropRight 2)
     let (body, rest') ← parseBlock ind rest
@@ -94,8 +174,12 @@ partial def parseStmt (ln ind : Nat) (l : String) (rest : Lines) :
 
 /-- `name(a, b)` → a `PPMSymN.call`. -/
 partial def parseCall (ln : Nat) (s : String) (m : MapExpr) : Except String (Body × Lines) := do
+  -- ⚠ SPLIT ON THE **FIRST** `(` ONLY.  `splitOn "("` cuts at every one, so an argument that
+  --   needs parentheses -- `(a + b)*c`, which `GExpr.pretty` emits whenever precedence demands --
+  --   yielded THREE parts and the call was refused.  Found by the emitter parsing its own output.
   match s.trim.splitOn "(" with
-  | [nm, argsS] =>
+  | nm :: rest@(_ :: _) =>
+      let argsS := String.intercalate "(" rest
       let args := ((argsS.dropRight 1).splitOn ",").map String.trim
       let es ← (args.filter (fun a => !a.isEmpty)).mapM parseExpr
       return (.call nm.trim es m, [])

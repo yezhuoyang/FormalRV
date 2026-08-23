@@ -691,6 +691,14 @@ where
               return some (String.mk (cs.take i), op, String.mk (cs.drop (i + ol)))
     return none
   addLevel (s : String) : ExpM GExpr := do
+    -- ⚠⚠ THE CONDITIONAL IS CHECKED **BEFORE** THE `+`/`-` SPLIT, AND IT HAS TO BE.
+    --   `splitTop` is depth-aware, so it never cuts inside brackets — but once the bracket rule
+    --   has STRIPPED an `(if …)` and re-entered here, the body is bare, and a `-` in either arm is
+    --   then a top-level operator.  `if w1 < m-j·w1 then w1 else m-j·w1` was split at `m-j` into
+    --   `if w1 < m` and `j·w1 then …`, and the conditional arm below reported "malformed
+    --   conditional: if w1 < m" — an error naming a string the author never wrote.
+    --   Measured on `70_Gidney2025.prog`'s `cxCascade((if w1 < m-j·w1 then w1 else m-j·w1), …)`.
+    if s.trim.startsWith "if " then powLevel s.trim else
     match splitTop s ["+", "-"] with
     | some (l, "+", r) => return .add (← addLevel l.trim) (← mulLevel r.trim)
     | some (l, "-", r) => return .sub (← addLevel l.trim) (← mulLevel r.trim)

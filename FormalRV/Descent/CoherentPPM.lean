@@ -148,6 +148,20 @@ def RotSym.eval (env : VarEnv) (aenv : ArrEnv) (off : Nat) (r : RotSym) : RotN :
    (r.axis.map (fun f => (⟨off + f.qubit.eval env aenv, f.kind⟩ : PFactor))).mergeSort
      (fun a b => a.qubit ≤ b.qubit)⟩
 
+/-- **WHICH DISTILLED RESOURCE A `prepMagic` DRAWS.**
+
+⚠ Clifford gates are free at this layer; `T` and `CCZ` are NOT, and the distinction is the whole
+reason a magic state is a first-class instruction rather than an accounting note.  A program that
+uses `T` without naming where the state came from cannot be charged for it. -/
+inductive MagicSpecies where
+  | tState
+  | cczState
+  deriving DecidableEq, Repr, Inhabited
+
+def MagicSpecies.pretty : MagicSpecies → String
+  | .tState   => "|T>"
+  | .cczState => "|CCZ>"
+
 /-- **THE PARAMETRIC PPM PROGRAM, COHERENT FRAGMENT.**  Loops stay loops; `m` stays `m`. -/
 inductive PPMSymN where
   /-- A reversible leaf: `X` / `CX` / `CCX`, via `gateRots`. -/
@@ -182,6 +196,18 @@ inductive PPMSymN where
 
   ⚠ The placement `m` is realised at ELABORATION, not here — see `events`. -/
   | call (nm : String) (args : List GExpr) (m : MapExpr)
+  /-- **PREPARE A DISTILLED MAGIC STATE** on wire `dst`.  ⚠ ADDED 2026-08-23.
+
+  ★ THIS IS WHAT MAKES THE LAYER UNIVERSAL AND HONEST AT THE SAME TIME.  PPM over Clifford
+  operations is efficiently simulable; the non-Clifford power enters ONLY by consuming a distilled
+  state, and until now nothing in this IR said where one came from.  A `T` that appears without a
+  `prepMagic` before it is a `T` nobody paid for.
+
+  ⚠ APPENDED AT THE END OF THE INDUCTIVE, NEVER IN THE MIDDLE.  Inserting a constructor shifts the
+  indices of everything after it, and a module compiled against the older inductive then MISREADS
+  one constructor as its neighbour — this repo has been bitten by exactly that twice, most recently
+  when `.record` was read as `.useT` and invented three magic states out of nothing. -/
+  | prepMagic (sp : MagicSpecies) (dst : GExpr)
   deriving Repr, DecidableEq
 
 /-- **SUBSTITUTE A GADGET'S PARAMETERS.**  ⚠ Phase L0: inlining a `call` means replacing the
@@ -213,6 +239,7 @@ def PPMSymN.substE (σ : List (String × GExpr)) : PPMSymN → PPMSymN
   | .forRangeH v l h b    => .forRangeH v (l.subst σ) (h.subst σ) (PPMSymN.substE σ b)
   | .forRangeDown v h b   => .forRangeDown v (h.subst σ) (PPMSymN.substE σ b)
   | .call nm as m   => .call nm (as.map (fun a => a.subst σ)) m
+  | .prepMagic sp d => .prepMagic sp (d.subst σ)
 
 /-- A PPM gadget definition — the parametric analogue of `GadgetDef`. -/
 structure PPMGadget where
@@ -355,6 +382,12 @@ partial def PPMSymN.eventsIn (genv : PPMGadgetEnv) (env : VarEnv) (aenv : ArrEnv
       -- The four `paramPPM = groundPPM` `#guard`s ride on `events` below and could not see this.
       ((List.range (hi.eval env aenv)).reverse).foldl
         (fun acc k => acc ++ PPMSymN.eventsIn genv ((v, k) :: env) aenv off b) []
+  -- ⚠⚠ A PREPARED MAGIC STATE IS INVISIBLE ON THE GROUND RAIL, and that is a REAL GAP, not a
+  --   convention.  `Event` has no magic constructor, so there is nothing here to emit; the
+  --   ground `PPMStmt` records only the CONSUMPTION (`useT`/`useCCZ`) and never the draw.
+  --   Anything pricing distillation off `events`/`eventsIn` is therefore counting consumers,
+  --   not supply -- pair it with a `prepMagic` count taken from the PARAMETRIC program.
+  | .prepMagic _ _ => []
 
 /-- **★★★ CALLS THIS ELABORATION DROPPED.**  ⚠ THE COMPANION `eventsIn` HAD NO COUNTERPART.
 
@@ -397,6 +430,8 @@ partial def PPMSymN.callRefusals (genv : PPMGadgetEnv) (env : VarEnv) (aenv : Ar
   | .forRangeDown v hi b =>
       (List.range (hi.eval env aenv)).foldl
         (fun acc k => acc + PPMSymN.callRefusals genv ((v, k) :: env) aenv b) 0
+  -- A magic preparation contains no call, so it refuses nothing.
+  | .prepMagic _ _ => 0
 
 /-- **STAGE ONE, GADGET-FREE.**  ⚠ UNCHANGED behaviour: the `oldRoute = newRoute` `#guard`s ride
 on this function, so Phase L0 added `eventsIn` BESIDE it rather than rewriting it.  A `.call` here
@@ -428,6 +463,12 @@ def PPMSymN.events (env : VarEnv) (aenv : ArrEnv) (off : Nat) : PPMSymN → List
   | .forRangeDown v hi b =>
       ((List.range (hi.eval env aenv)).reverse).foldl
         (fun acc k => acc ++ PPMSymN.events ((v, k) :: env) aenv off b) []
+  -- ⚠⚠ A PREPARED MAGIC STATE IS INVISIBLE ON THE GROUND RAIL, and that is a REAL GAP, not a
+  --   convention.  `Event` has no magic constructor, so there is nothing here to emit; the
+  --   ground `PPMStmt` records only the CONSUMPTION (`useT`/`useCCZ`) and never the draw.
+  --   Anything pricing distillation off `events`/`eventsIn` is therefore counting consumers,
+  --   not supply -- pair it with a `prepMagic` count taken from the PARAMETRIC program.
+  | .prepMagic _ _ => []
 
 /-! ## §4. ★★★★ STAGE TWO — THE ALLOCATOR.
 

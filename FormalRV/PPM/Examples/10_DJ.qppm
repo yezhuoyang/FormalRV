@@ -1,29 +1,83 @@
-# DJ AT THE PPM LAYER, PARAMETRIC — the .prog structure with PPM leaves.
-#
-# Compare Exercise/programs/DJ.prog: same `params`, same `program[q:,c:]`, same `for` and `when`.
-# Only the leaves differ. The loop is a LOOP and the gadget is a CALL; neither is inlined, so this
-# file's size is independent of n.
-#
-# ⚠⚠ THIS IS THE READ-OFF PHASE ONLY, AND THAT IS A GRAMMAR LIMIT, NOT AN OVERSIGHT.
-#    DJ's body is H / X / CX. At PPM those become ROTATIONS at symbolic depth (PPMSymN.rot), and
-#    this grammar deliberately does NOT expose a rotation production: a rotation is what the
-#    Circ -> PPM compiler EMITS, and a surface form for it would invite hand-written rotations no
-#    Circ ever produced. So the gate phase of DJ is compiler output, not source, and only the
-#    measurement/correction phase is writable here.
-#
-# ⚠ The flat 10_DJ.ppm beside this file is the OLD artifact: ground `PPMProg.render` output at one
-#   parameter point, 92 statements, loops gone. It is OUTPUT, not source, and is superseded.
-params  n, rec
+params  theta, phaseNum, phaseDen, n, a
 
-gadget readOff(i):
-  measure Z[i] -> c[0]
-  when c[0]:
-    frame X[i]
+gadget probe():
+  gate CX[0, 1]
 
-program[q: rec + n, c: n]:
+gadget kickbackCX(ctl, tgt):
+  gate CX[ctl, tgt]
+
+gadget qubitSwap(a, b):
+  gate CX[a, b]
+  gate CX[b, a]
+  gate CX[a, b]
+
+gadget nparH(n, base):
   for 0 <= i < n:
-    readOff(i) @ id()
+    rot Z[base+i] by pi/2^2
+    rot X[base+i] by pi/2^2
+    rot Z[base+i] by pi/2^2
 
-spec program:
-  requires  0 < n
-  resource  { meas: n, correct: n, magicT: 0, magicCCZ: 0 }
+gadget hLayerCollapsed(n, base):
+  for 0 <= i < n:
+    rot Z[base] by pi/2^2
+    rot X[base] by pi/2^2
+    rot Z[base] by pi/2^2
+
+gadget rzLadder(n, q0, j):
+  for 0 <= i < n:
+    rot Z[q0] by -pi/2^j+1
+
+gadget rungCell(base, k):
+  rot Z[base+1+k] by -pi/2^k+1+2
+  rot Z[base] by -pi/2^k+1+2
+  rot Z[base+1+k]Z[base] by pi/2^k+1+2
+
+gadget MAJ(a, b, cin):
+  gate CX[cin, b]
+  gate CX[cin, a]
+  gate CCX[a, b, cin]
+
+gadget deferMz(a, w):
+  gate CX[a, w]
+  gate CX[w, a]
+
+gadget mz(q0):
+  measure Z[q0] -> c[0]
+  when c[0]:
+    gate X[q0]
+
+gadget gadgetPaper(d, a, n):
+  for 0 <= i < n:
+    gate CX[d+i, a]
+  rot Z[a] by pi/2^2
+  rot X[a] by pi/2^2
+  rot Z[a] by pi/2^2
+  measure Z[a] -> c[0]
+  when c[0]:
+    for 0 <= i < n:
+      rot Z[d+i] by -pi/2^0+1
+    gate X[a]
+
+gadget djOracle(n, a):
+  for 0 <= i < n:
+    if (a >> i) % 2 = 1:
+      gate CX[i, n]
+
+program[q: n+1, c: n+1+n]:
+  for 0 <= i < n:
+    rot Z[i] by pi/2^2
+    rot X[i] by pi/2^2
+    rot Z[i] by pi/2^2
+  gate X[n]
+  rot Z[n] by pi/2^2
+  rot X[n] by pi/2^2
+  rot Z[n] by pi/2^2
+  djOracle(n, a) @ id()
+  for 0 <= i < n:
+    rot Z[i] by pi/2^2
+    rot X[i] by pi/2^2
+    rot Z[i] by pi/2^2
+  for 0 <= i < n:
+    measure Z[i] -> c[n+1+i]
+    when c[n+1+i]:
+      gate X[i]

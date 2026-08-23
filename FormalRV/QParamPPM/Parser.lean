@@ -22,16 +22,26 @@
 
   ## What is NOT shared: the leaves
 
-      measure <P> -> c[e]      a Pauli-product measurement into classical slot `e`
-      frame <P>                a Pauli-frame update
-      when c[e]: <stmt>        the outcome-conditioned form  (PPMSymN.cond)
-      @ shift(e): <stmt>       placement                      (PPMSymN.embed)
-      for lo <= v < hi:        the loop                       (PPMSymN.forRange)
+      measure <P> -> c[e]      a Pauli-product measurement into slot `e`   (PPMSymN.measP)
+      frame <P>                a Pauli-frame update                        (PPMSymN.frameP)
+      gate X[q] | CX[a,b] | CCX[a,b,c]     a reversible leaf               (PPMSymN.gate)
+      rot <P> by [-]pi/2^e     a rotation leaf                             (PPMSymN.rot)
+      when c[e]: <stmt>        the outcome-conditioned form                (PPMSymN.cond)
+      @ shift(e): <stmt>       placement                                   (PPMSymN.embed)
+      for lo <= v < hi:        the loop                                    (PPMSymN.forRange)
+      name(args) @ map         a GADGET CALL                               (PPMSymN.call)
 
   A Pauli product is juxtaposed factors: `Z[0]Z[1]`, `X[i]`.
 
-  ⚠ **NO GADGETS.**  `PPMSymN` has no `call`, so this grammar has no gadget production — a missing
-  CONSTRUCTOR, not a missing keyword.  See `Ast.lean`.
+  ★★ **ONE LANGUAGE AT THIS LAYER, AND THE GRAMMAR IS NOW TOTAL OVER IT.**  `Body = PPMSymN`, so
+  the `.qppm` surface and the descent AST are the SAME object — that is why the syntax ratchet did
+  not grow when this layer was added.  But the grammar was not total over it: `.gate` and `.rot` had
+  NO production, so a program `Circ.toPPMSymN` produced could be built and not written down.  That
+  is what forced the corpus through `eventsIn` (the INLINER) instead, which flattened every gadget
+  and every loop — `20_Grover.prog`'s 7 gadgets and 11 loops became 0 and 0.
+
+  ⚠ A grammar that cannot express its own AST's leaves is not a smaller language, it is a language
+  with a hole that something else has to route around.
 -/
 import FormalRV.QParamPPM.Ast
 import FormalRV.QParamSpec.Parser
@@ -100,6 +110,28 @@ no `Circ` ever produced. -/
 not express its own ground layer's principal leaf; `PPMSymN.measP` was added for exactly this. -/
 def measStmt (P : List (PKind × GExpr)) (dst : GExpr) : Except String Body :=
   if P.isEmpty then .error "`measure` needs at least one Pauli factor" else .ok (.measP P dst)
+
+/-- **`gate X[q]` / `gate CX[a,b]` / `gate CCX[a,b,c]`** — the reversible leaf.
+
+⚠ `Circ.toPPMSymN` maps `.X`/`.CX`/`.CCX` straight to `PPMSymN.gate`, so without this production a
+gadget body containing a single CNOT was unprintable. -/
+def gateStmt (nm : String) (args : List GExpr) : Except String Body :=
+  match nm, args with
+  | "X",   [q]       => .ok (.gate (.X q))
+  | "CX",  [a, b]    => .ok (.gate (.CX a b))
+  | "CCX", [a, b, c] => .ok (.gate (.CCX a b c))
+  | "X", _   => .error "`gate X` takes one wire"
+  | "CX", _  => .error "`gate CX` takes two wires"
+  | "CCX", _ => .error "`gate CCX` takes three wires"
+  | n, _     => .error s!"unknown gate `{n}` (X, CX, CCX)"
+
+/-- **`rot <P> by [-]pi/2^e`** — a rotation leaf.
+
+⚠ `Circ.toPPMSymN` lowers `H q` to THREE of these (the Z-X-Z Euler decomposition at `e = 2`) and
+`Rz q k` to one, so this is the production that makes a Clifford+T gadget body printable. -/
+def rotStmt (neg : Bool) (exp : GExpr) (P : List (PKind × GExpr)) : Except String Body :=
+  if P.isEmpty then .error "`rot` needs at least one Pauli factor"
+  else .ok (.rot ⟨neg, exp, P.map (fun f => (⟨f.2, f.1⟩ : PFactorS))⟩)
 
 /-- **`frame <P>`** — a Pauli-frame update.  Classical, zero physical operations. -/
 def frameStmt (P : List (PKind × GExpr)) : Except String Body :=
