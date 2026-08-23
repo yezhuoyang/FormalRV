@@ -36,6 +36,9 @@ import FormalRV.QParam.Elab
 -- for `comUnitary` / `c_eval_of_comUnitary` — §14's CASCADE arm.  ⚠ This module is the CANONICAL
 -- re-export location; `SignedBasis` owns the constant and there is no second one.
 import FormalRV.QParam.Unitary
+-- for `uniformBand` / `bandAssign` / `bandMat_on_zeros_norm` — §14d's Σ arm.  ⚠ Its whole import
+-- list (`QParam.Elab`, `GateLangLower`, `Core.DensitySem`) is already in this file's closure.
+import FormalRV.QParam.Ex1_ParallelH
 -- for `underBinders_mp1`, the ONLY existing way to reason under a block's `∀` prefix.
 import FormalRV.QParamSpec.QParamCompose
 
@@ -1827,19 +1830,61 @@ theorem specTriple_of_phase_eigen
       (Ket.toVec de fuel c' dim pre * (Ket.toVec de fuel c' dim pre)ᴴ) = _
   rw [c_eval_embedU, conj_outer_product, hc', smul_outer_product, toVec_smul_outer]
 
-open FormalRV.Shor.MeasuredANDUncompute (conj_outer_product smul_outer_product) in
-/-- ★★★★★★ **THE PHASE DRIVER, OVER A WHOLE MEASUREMENT-FREE PROGRAM.**  `specTriple_of_phase_eigen`
-    takes a single `Com.embedU`; a corpus phase row almost never IS one.  `djOracle` lowers to a
-    `foldl` of `useq` over `cskip`, and so do `dj`, `mcz` and `groverOracle` — every loop does.
+open FormalRV.Shor.MeasuredANDUncompute (conj_outer_product) in
+/-- ★★★★★★ **THE GENERAL DRIVER — A ROW WHOSE `ensures` IS A KET IS A STATE MAP, NOTHING MORE.**
 
-    ★ `comUnitary` extracts the composite unitary of a measurement-free `BaseCom`, and
-    `c_eval_of_comUnitary` (`Shor/ProgramAdapters/SignedCircBridge.lean:67`) says that extraction is
-    FAITHFUL — the channel really is conjugation by it.  So the eigenvector hypothesis is stated
-    about the composite and the row is unchanged in shape.
+`specTriple_of_phase_eigen` takes a single `Com.embedU`; a corpus row almost never IS one.
+`djOracle` lowers to a `foldl` of `useq` over `cskip`, and so do `dj`, `nparH`, `mcz` and
+`groverOracle` — every loop does.  `comUnitary` extracts the composite unitary of a
+measurement-free `BaseCom` and `c_eval_of_comUnitary`
+(`Shor/ProgramAdapters/SignedCircBridge.lean:67`) says that extraction is FAITHFUL, so the whole
+obligation becomes one equation between VECTORS:
 
-    ⚠ `0 < dim` is needed here and NOT in the `embedU` version, because `cskip`'s extracted unitary
-    is `SKIP` and `uc_eval SKIP = 1` only at a non-empty register.  Both drivers are kept: this one
-    is general, the other has strictly weaker hypotheses for the one-gate case. -/
+    uc_eval U * toVec pre  =  toVec post
+
+★ THIS SUBSUMES THE PHASE DRIVER.  At `post = .smul e pre` the right-hand side is
+`evalF e • toVec pre` (§11 `toVec_smul`), which is exactly the eigenvector equation — so
+`specTriple_of_phase_eigen_com` is now a two-line corollary and no longer carries its own proof.
+It also covers the Σ rows, where `post` is not a scalar multiple of `pre` at all (`nparH`).
+
+⚠ `0 < dim` is needed here and NOT in the `embedU` version, because `cskip`'s extracted unitary is
+`SKIP` and `uc_eval SKIP = 1` only at a non-empty register. -/
+theorem specTriple_of_conjugation
+    (b : SpecBlock) (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
+    (C : BaseCom dim) (M : Matrix (Fin (2 ^ dim)) (Fin (2 ^ dim)) ℂ)
+    (hC : ∀ ρ, c_eval C ρ = M * ρ * Mᴴ)
+    (pre post : Ket)
+    (hA : b.assumes = some { ket := pre })
+    (hE : b.ensures = some { ket := post })
+    (hpost : Assertion.asWriter { ket := post } = none)
+    (hrun : underBinders de fuel b.binders c (fun c' =>
+        M * Ket.toVec de fuel c' dim pre = Ket.toVec de fuel c' dim post)) :
+    specTriple b de fuel c dim C := by
+  unfold specTriple
+  refine underBinders_mp1 de fuel b.binders c _ _ ?_ hrun
+  intro c' hc'
+  rw [hA, hE]
+  simp only [hpost, Assertion.toVec]
+  rw [hC, conj_outer_product, hc']
+
+/-- ★★★★★ …and the `comUnitary` form, for a row that has the extracted unitary rather than the
+    conjugation.  ⚠ `0 < dim` enters HERE and not above, via `c_eval_of_comUnitary`. -/
+theorem specTriple_of_state_map
+    (b : SpecBlock) (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (hd : 0 < dim)
+    (C : BaseCom dim) (U : BaseUCom dim) (hU : FormalRV.QParam.comUnitary C = some U)
+    (pre post : Ket)
+    (hA : b.assumes = some { ket := pre })
+    (hE : b.ensures = some { ket := post })
+    (hpost : Assertion.asWriter { ket := post } = none)
+    (hrun : underBinders de fuel b.binders c (fun c' =>
+        uc_eval U * Ket.toVec de fuel c' dim pre = Ket.toVec de fuel c' dim post)) :
+    specTriple b de fuel c dim C :=
+  specTriple_of_conjugation b de fuel c dim C (uc_eval U)
+    (FormalRV.QParam.c_eval_of_comUnitary hd C U hU) pre post hA hE hpost hrun
+
+/-- ★★★★★ **THE PHASE ARM, AS A COROLLARY OF THE STATE MAP.**  Kept under its own name because it
+    is what a phase row wants to cite, and because the `.smul` shape is what makes the eigenvector
+    reading obvious — but it no longer duplicates the proof. -/
 theorem specTriple_of_phase_eigen_com
     (b : SpecBlock) (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (hd : 0 < dim)
     (C : BaseCom dim) (U : BaseUCom dim) (hU : FormalRV.QParam.comUnitary C = some U)
@@ -1849,15 +1894,10 @@ theorem specTriple_of_phase_eigen_com
     (hrun : underBinders de fuel b.binders c (fun c' =>
         uc_eval U * Ket.toVec de fuel c' dim pre
           = (SExpr.evalF de fuel c' e) • Ket.toVec de fuel c' dim pre)) :
-    specTriple b de fuel c dim C := by
-  unfold specTriple
-  refine underBinders_mp1 de fuel b.binders c _ _ ?_ hrun
-  intro c' hc'
-  rw [hA, hE]
-  simp only [Assertion.asWriter, Assertion.toVec]
-  show c_eval C (Ket.toVec de fuel c' dim pre * (Ket.toVec de fuel c' dim pre)ᴴ) = _
-  rw [FormalRV.QParam.c_eval_of_comUnitary hd C U hU, conj_outer_product, hc',
-      smul_outer_product, toVec_smul_outer]
+    specTriple b de fuel c dim C :=
+  specTriple_of_state_map b de fuel c dim hd C U hU pre (.smul e pre) hA hE rfl
+    (underBinders_mp1 de fuel b.binders c _ _
+      (fun c' h => by rw [h, toVec_smul]) hrun)
 
 /-- ⚠⚠ **THE ANTI-VACUITY WITNESS.**  `hrun` is an EIGENVECTOR equation, and an unsatisfiable one
     would make the driver prove nothing while going green
@@ -2037,6 +2077,86 @@ theorem cnotCascade_minusAt (dim N a : Nat) (hd : 0 < dim) (hN : N < dim) (g : N
           · rw [if_neg hb, uc_eval_SKIP_eq_one hd, Matrix.one_mul]
             simp [hb]
         rw [hcell, smul_smul, maskParity, sign_xor, mul_comm]
+
+/-! ### §14d ★★★★★★ THE **Σ** ARM — a uniform-superposition row
+
+§14/§14b/§14c are the PHASE half of the phase/Σ/measurement layer.  This is the Σ half, and it has
+the same shape: §11 built `toVec_sum` and, like `toVec_smul` before it, nothing consumed it.
+
+★ THE OBSERVATION.  `ensures {{ Σ x < 2^n . (1/sqrt(2^n)) * |x⟩_q[base,base+n) }}` is a `Ket.sum`,
+so `Assertion.asWriter` is `none` and the row lands in the state-EQUALITY arm — the same arm the
+phase rows use, reached by a different §11 lemma.  And the state it names is ALREADY BUILT:
+`FormalRV.QParam.Ex1.uniformBand`, whose `bandMat_on_zeros_norm` is `H^⊗n |0…0⟩` at abstract `dim`,
+`base` and `n`.  So a Σ row is a TRANSPLANT, exactly as `djOracle` was — the work is joining the
+parse to that object, not doing the linear algebra. -/
+
+/-- ⚠ `toVec_sum`'s `(j : ℂ)` is elaborated as a coercion of the LIST, not of the element, so its
+    right-hand side is a `List.flatMap (fun a => [↑a])` and not the `List.map` it reads as. This
+    turns it back into a map over ℕ, which is the form a row's per-branch lemma matches. -/
+private theorem map_flatMap_singleton {α β γ : Type*} (g : β → γ) (h : α → β) (l : List α) :
+    List.map g (l.flatMap (fun a => [h a])) = List.map (fun a => g (h a)) l := by
+  induction l with
+  | nil => rfl
+  | cons a t ih => simp [ih]
+
+/-- `toVec_sum` produces a `List.range` sum; `uniformBand` is a `Finset.range` sum. -/
+theorem finset_range_sum_eq_list {β : Type*} [AddCommMonoid β] (f : Nat → β) :
+    ∀ n, ∑ x ∈ Finset.range n, f x = ((List.range n).map f).sum := by
+  intro n
+  induction n with
+  | zero => simp
+  | succ k ih => rw [Finset.sum_range_succ, ih, List.range_succ, List.map_append]; simp
+
+/-- ★★★★★ **THE PARSED CONTIGUOUS BAND WRITE IS `Ex1.bandAssign`.**  `q[base, base+n)` is
+    `strideWires base 1 n`, and writing `v` across it is exactly what `bandAssign` names. -/
+theorem writeBits_range_base (base n v : Nat) :
+    writeBits (strideWires base 1 n) v (fun _ => false)
+      = FormalRV.QParam.Ex1.bandAssign base n v := by
+  funext j
+  by_cases h : base ≤ j ∧ j < base + n
+  · obtain ⟨h1, h2⟩ := h
+    have hj : j = base + 1 * (j - base) := by omega
+    rw [hj, writeBits_stride_at base 1 v (by omega) n _ (j - base) (by omega)]
+    simp only [FormalRV.QParam.Ex1.bandAssign]
+    rw [if_pos (by omega)]
+    congr 1
+    omega
+  · rw [writeBits_stride_off base 1 v n _ j (fun i hi => by omega)]
+    simp only [FormalRV.QParam.Ex1.bandAssign]
+    rw [if_neg h]
+
+/-- ★★★★★★ **THE PARSED UNIFORM SUPERPOSITION *IS* `Ex1.uniformBand`.**  The Σ counterpart of
+    §14b's `toVec_tensor_minus`: one lemma, and the row never writes a `2ⁿ`-term sum itself.
+
+    ⚠ The hypotheses are stated under `c.withVar xv z` for an ARBITRARY `z`, because `toVec_sum`
+    re-reads the band expressions once per branch — a hypothesis at the OUTER `c` would not reach
+    them.  Same trap as §14c's `hn`/`ha`. -/
+theorem toVec_uniform_band (de : DefEnv) (F : Nat) (c : Ctx) (dim : Nat)
+    (xv : String) (NE BE HE SE : SExpr) (base n : Nat)
+    (hN : toN (SExpr.evalF de F c NE) = 2 ^ n)
+    (hB : ∀ z : ℂ, SExpr.evalF de F (c.withVar xv z) BE = (base : ℂ))
+    (hH : ∀ z : ℂ, SExpr.evalF de F (c.withVar xv z) HE = ((base + n : Nat) : ℂ))
+    (hX : ∀ j : Nat, toN (SExpr.evalF de F (c.withVar xv (j : ℂ)) (SExpr.var xv)) = j)
+    (hS : ∀ z : ℂ, SExpr.evalF de F (c.withVar xv z) SE
+            = ((1 : ℂ) / (Real.sqrt ((2 : ℝ) ^ n) : ℂ))) :
+    Ket.toVec de F c dim
+        (.sum xv NE (.smul SE (.w (.ketE (.var xv) (.range .q BE HE)))))
+      = FormalRV.QParam.Ex1.uniformBand dim base n := by
+  rw [toVec_sum, hN]
+  have hbr : ∀ j : Nat,
+      Ket.toVec de F (c.withVar xv (j : ℂ)) dim (.smul SE (.w (.ketE (.var xv) (.range .q BE HE))))
+        = ((1 : ℂ) / (Real.sqrt ((2 : ℝ) ^ n) : ℂ))
+          • f_to_vec dim (FormalRV.QParam.Ex1.bandAssign base n j) := by
+    intro j
+    rw [toVec_smul, hS, toVec_of_isBasis _ _ _ _ _ rfl]
+    congr 2
+    simp only [basisOf,
+      wires_range_q de F _ BE HE base (base + n) (hB _) (hH _), Nat.add_sub_cancel_left, hX j]
+    exact writeBits_range_base base n j
+  -- ⚠ `simp`, not `rw`: the `do`-notation form is not SYNTACTICALLY a `flatMap`, so `rw` cannot
+  -- match `map_flatMap_singleton` against it, though `simp` normalises it first.
+  simp [hbr, List.smul_sum, FormalRV.QParam.Ex1.uniformBand, finset_range_sum_eq_list,
+        map_flatMap_singleton, Function.comp_def]
 
 /-- ⚠⚠ **ANTI-VACUITY.**  `cnotCascade_minusAt`'s bounded hypothesis is inhabited AND the sign is
     really `-1` somewhere — a witness at parity `false` would be met by the identity and would not
