@@ -2147,25 +2147,43 @@ def recBaseVarsOf (rb : String → Option Nat) (d : GadgetDecl) : List (Option S
                  | none   => none)
   es.map (fun e => (baseVarOf (normE e)).filter (fun v => d.params.contains v))
 
-def recBaseRound (gs : List GadgetDecl) (rb : String → Option Nat) : String → Option Nat :=
-  fun nm => match gs.find? (fun d => d.name == nm) with
-    | none   => none
-    | some d => match recBaseVarsOf rb d with
-      | []       => none
-      | v0 :: vs =>
-          if vs.all (fun x => x == v0) then v0.bind (fun v => d.params.findIdx? (fun y => y == v))
-          else none
+/-- ⚠⚠★★★ **THE FIXPOINT IS ITERATED OVER A TABLE OF DATA, NOT A CHAIN OF CLOSURES — AND THAT IS
+THE WHOLE POINT.**
+
+It used to build `gs.length + 1` NESTED CLOSURES, each round being `fun nm => … recBaseVarsOf rb d`
+with `rb` the round below.  Nothing was memoised, so evaluating the top layer at ONE name called
+the layer beneath it ONCE PER CALL SITE in that gadget's body — making the cost
+`(call sites) ^ (gadgets + 1)`.
+
+The five live files have 11 gadgets and thin bodies, so it merely looked slow-free.
+`60_GE2021.prog` has 35 gadgets, i.e. 36 layers over bodies with several calls each, and
+`checkFile` **did not terminate on it** — measured: no result in 10 minutes, localised to the
+first `rb` lookup that actually RESOLVES (`wireExprsB` forces one per call site).
+
+A `List (String × Nat)` threaded through the same number of rounds computes the identical fixpoint
+in O(rounds × gadgets × call sites): each round reads the PREVIOUS table instead of re-deriving it.
+⚠ The iteration count and the meaning are unchanged — only the sharing. -/
+def recBaseRoundL (gs : List GadgetDecl) (tbl : List (String × Nat)) : List (String × Nat) :=
+  let look : String → Option Nat := fun nm => (tbl.find? (fun q => q.1 == nm)).map Prod.snd
+  gs.filterMap (fun d =>
+    match recBaseVarsOf look d with
+    | []       => none
+    | v0 :: vs =>
+        if vs.all (fun x => x == v0) then
+          (v0.bind (fun v => d.params.findIdx? (fun y => y == v))).map (fun i => (d.name, i))
+        else none)
 
 /-- ⚠ A FIXPOINT, NOT A PASS.  `unaryQROMSegCoh` calls ITSELF, and `gidneyAddMeasured` inherits
     its base from a gadget declared eight blocks LATER -- so neither declaration order nor a
     single pass is enough.  Fuel is `gs.length + 1`; running out leaves `none`, which REFUSES the
     caller rather than admitting it. -/
-def recBaseIter (gs : List GadgetDecl) : Nat → (String → Option Nat) → (String → Option Nat)
+def recBaseIterL (gs : List GadgetDecl) : Nat → List (String × Nat) → List (String × Nat)
   | 0,     t => t
-  | k + 1, t => recBaseIter gs k (recBaseRound gs t)
+  | k + 1, t => recBaseIterL gs k (recBaseRoundL gs t)
 
 def recBaseTable (gs : List GadgetDecl) : String → Option Nat :=
-  recBaseIter gs (gs.length + 1) (fun _ => none)
+  let tbl := recBaseIterL gs (gs.length + 1) []
+  fun nm => (tbl.find? (fun q => q.1 == nm)).map Prod.snd
 
 /-- ★★★★★ **RESOLVE A PROGRAM-LEVEL RECORD-BASE ARGUMENT FROM SURFACE TO PHYSICAL.**
 
