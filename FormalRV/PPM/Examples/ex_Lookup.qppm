@@ -5,91 +5,94 @@ gadget unaryQROMCoh(d, W, addrBase, ancBase, posBase, posStride, ctrl, base, tOf
 
 gadget unaryQROMSegCoh(d, W, addrBase, ancBase, posBase, posStride, segLen, segStride, ctrl, base, tOff, cb):
   if d != 0:
-    rot Z q[ancBase+(d-1)] by pi/2^2
-    rot X q[ancBase+(d-1)] by pi/2^2
-    rot Z q[ancBase+(d-1)] by pi/2^2
+    frame(pi/2^2) Z q[ancBase+(d-1)]
+    frame(pi/2^2) X q[ancBase+(d-1)]
+    frame(pi/2^2) Z q[ancBase+(d-1)]
     prepare |T> -> anc[0]
     measure Z q[ctrl] Z anc[0] -> m[0]
     when m[0]:
-      rot Z q[ctrl] by pi/2^2
+      frame(pi/2^2) Z q[ctrl]
     measure X anc[0] -> m[1]
     when m[1]:
       frame Z q[ctrl]
     prepare |T> -> anc[0]
     measure Z q[addrBase+(d-1)] Z anc[0] -> m[0]
     when m[0]:
-      rot Z q[addrBase+(d-1)] by pi/2^2
+      frame(pi/2^2) Z q[addrBase+(d-1)]
     measure X anc[0] -> m[1]
     when m[1]:
       frame Z q[addrBase+(d-1)]
     prepare |T> -> anc[0]
     measure Z q[ancBase+(d-1)] Z anc[0] -> m[0]
     when m[0]:
-      rot Z q[ancBase+(d-1)] by pi/2^2
+      frame(pi/2^2) Z q[ancBase+(d-1)]
     measure X anc[0] -> m[1]
     when m[1]:
       frame Z q[ancBase+(d-1)]
     prepare |T> -> anc[0]
     measure Z q[ctrl] Z q[addrBase+(d-1)] Z anc[0] -> m[0]
     when m[0]:
-      rot Z q[ctrl] Z q[addrBase+(d-1)] by -pi/2^2
+      frame(-pi/2^2) Z q[ctrl] Z q[addrBase+(d-1)]
     measure X anc[0] -> m[1]
     when m[1]:
       frame Z q[ctrl] Z q[addrBase+(d-1)]
     prepare |T> -> anc[0]
     measure Z q[ctrl] Z q[ancBase+(d-1)] Z anc[0] -> m[0]
     when m[0]:
-      rot Z q[ctrl] Z q[ancBase+(d-1)] by -pi/2^2
+      frame(-pi/2^2) Z q[ctrl] Z q[ancBase+(d-1)]
     measure X anc[0] -> m[1]
     when m[1]:
       frame Z q[ctrl] Z q[ancBase+(d-1)]
     prepare |T> -> anc[0]
     measure Z q[addrBase+(d-1)] Z q[ancBase+(d-1)] Z anc[0] -> m[0]
     when m[0]:
-      rot Z q[addrBase+(d-1)] Z q[ancBase+(d-1)] by -pi/2^2
+      frame(-pi/2^2) Z q[addrBase+(d-1)] Z q[ancBase+(d-1)]
     measure X anc[0] -> m[1]
     when m[1]:
       frame Z q[addrBase+(d-1)] Z q[ancBase+(d-1)]
     prepare |T> -> anc[0]
     measure Z q[ctrl] Z q[addrBase+(d-1)] Z q[ancBase+(d-1)] Z anc[0] -> m[0]
     when m[0]:
-      rot Z q[ctrl] Z q[addrBase+(d-1)] Z q[ancBase+(d-1)] by pi/2^2
+      frame(pi/2^2) Z q[ctrl] Z q[addrBase+(d-1)] Z q[ancBase+(d-1)]
     measure X anc[0] -> m[1]
     when m[1]:
       frame Z q[ctrl] Z q[addrBase+(d-1)] Z q[ancBase+(d-1)]
-    rot Z q[ancBase+(d-1)] by pi/2^2
-    rot X q[ancBase+(d-1)] by pi/2^2
-    rot Z q[ancBase+(d-1)] by pi/2^2
+    frame(pi/2^2) Z q[ancBase+(d-1)]
+    frame(pi/2^2) X q[ancBase+(d-1)]
+    frame(pi/2^2) Z q[ancBase+(d-1)]
     unaryQROMSegCoh(d-1, W, addrBase, ancBase, posBase, posStride, segLen, segStride, ancBase+(d-1), base+2^(d-1), tOff, cb) @ id()
-    rot Z q[ctrl] X q[ancBase+(d-1)] by pi/2^2
-    rot Z q[ctrl] by -pi/2^2
-    rot X q[ancBase+(d-1)] by -pi/2^2
+    frame(pi/2^2) Z q[ctrl] X q[ancBase+(d-1)]
+    frame(-pi/2^2) Z q[ctrl]
+    frame(-pi/2^2) X q[ancBase+(d-1)]
     unaryQROMSegCoh(d-1, W, addrBase, ancBase, posBase, posStride, segLen, segStride, ancBase+(d-1), base, tOff, cb+2^(d-1)-1) @ id()
-    rot Z q[ctrl] X q[ancBase+(d-1)] by pi/2^2
-    rot Z q[ctrl] by -pi/2^2
-    rot X q[ancBase+(d-1)] by -pi/2^2
-    rot Z q[ancBase+(d-1)] by pi/2^2
-    rot X q[ancBase+(d-1)] by pi/2^2
-    rot Z q[ancBase+(d-1)] by pi/2^2
+    frame(pi/2^2) Z q[ctrl] X q[ancBase+(d-1)]
+    frame(-pi/2^2) Z q[ctrl]
+    frame(-pi/2^2) X q[ancBase+(d-1)]
+    frame(pi/2^2) Z q[ancBase+(d-1)]
+    frame(pi/2^2) X q[ancBase+(d-1)]
+    frame(pi/2^2) Z q[ancBase+(d-1)]
     measure Z q[ancBase+(d-1)] -> c[cb+2^(d)-2]
     when c[cb+2^(d)-2]:
-      rot Z q[addrBase+(d-1)] by pi/2^2
-      rot X q[addrBase+(d-1)] by pi/2^2
-      rot Z q[addrBase+(d-1)] by pi/2^2
-      rot Z q[ctrl] X q[addrBase+(d-1)] by pi/2^2
-      rot Z q[ctrl] by -pi/2^2
-      rot X q[addrBase+(d-1)] by -pi/2^2
-      rot Z q[addrBase+(d-1)] by pi/2^2
-      rot X q[addrBase+(d-1)] by pi/2^2
-      rot Z q[addrBase+(d-1)] by pi/2^2
-      rot X q[ancBase+(d-1)] by pi/2^1
+      frame(pi/2^2) Z q[addrBase+(d-1)]
+      frame(pi/2^2) X q[addrBase+(d-1)]
+      frame(pi/2^2) Z q[addrBase+(d-1)]
+      frame(pi/2^2) Z q[ctrl] X q[addrBase+(d-1)]
+      frame(-pi/2^2) Z q[ctrl]
+      frame(-pi/2^2) X q[addrBase+(d-1)]
+      frame(pi/2^2) Z q[addrBase+(d-1)]
+      frame(pi/2^2) X q[addrBase+(d-1)]
+      frame(pi/2^2) Z q[addrBase+(d-1)]
+      frame X q[ancBase+(d-1)]
   else:
     for 0 <= j < W:
       if (T[tOff+base] >> W-1-j) % 2 = 1:
-        rot Z q[ctrl] X q[posBase+segStride·((W-1-j)/segLen)+posStride·((W-1-j) mod segLen)] by pi/2^2
-        rot Z q[ctrl] by -pi/2^2
-        rot X q[posBase+segStride·((W-1-j)/segLen)+posStride·((W-1-j) mod segLen)] by -pi/2^2
+        frame(pi/2^2) Z q[ctrl] X q[posBase+segStride·((W-1-j)/segLen)+posStride·((W-1-j) mod segLen)]
+        frame(-pi/2^2) Z q[ctrl]
+        frame(-pi/2^2) X q[posBase+segStride·((W-1-j)/segLen)+posStride·((W-1-j) mod segLen)]
 
 program[q: ctrl+1, c: ctrl+1+(2^(d)-1)]:
-  rot X q[ctrl] by pi/2^1
+  frame X q[ctrl]
   unaryQROMCoh(d, W, addrBase, ancBase, posBase, posStride, ctrl, 0, 0, 0) @ id()
+
+spec program:
+  resource  { meas: 15, frame: 1+(39+W·3), magicT: 7, bound: lower-bound }

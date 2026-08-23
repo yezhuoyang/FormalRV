@@ -62,15 +62,40 @@ def emit (nm : String) : IO Unit := do
     match (Circ.toPPMSymN pf.prog).map (fun p => p.compileGates.synthesise.injectT) with
     | none => IO.println s!"{nm}: toPPMSymN refused the top-level program"
     | some prog =>
+      -- ★★ THE QParamSpecPPM SPEC, DERIVED FROM THE PROGRAM -- never hand-written.
+      --   Every key is COUNTED off the parametric program with calls resolved through the gadget
+      --   memo, so the file states what it actually costs rather than what someone believed.
+      let memo := buildMemo gs
+      let c := (prog.countsWith memo).fold
+      let rec_ := recursiveGadgets gs
+      -- ⚠ A RECURSIVE GADGET MAKES THE FIGURE A LOWER BOUND, and the file must say so rather
+      --   than print a number that looks exact.  `unaryQROMSegCoh` calls itself.
+      -- ⚠⚠ A LIBRARY HAS NO ENTRY POINT, SO ITS TOP-LEVEL COUNT IS ZERO — AND `meas: 0, frame: 0,
+      --   magicT: 0` IS TRIVIALLY TRUE.  `cuccaro`, `gidney` and `modmult` define gadgets and no
+      --   program; their cost lives in the gadgets, which nothing calls from inside the file.
+      --   Shipping the zeros unlabelled would put a vacuous claim next to thirteen real ones and
+      --   make the corpus look uniformly specified.  The label says which it is.
+      let isLib := (Render.renderBody 2 prog).isEmpty
+      let bound := if isLib then "library-no-entry-point"
+                   else if rec_.isEmpty then "exact" else "lower-bound"
+      let resource : List (String × String) :=
+        [ ("meas",   c.meas.pretty)
+        , ("frame",  c.frame.pretty)
+        , ("magicT", c.magicT.pretty)
+        , ("bound",  bound) ]
       let file : QppmFile :=
         { params := pf.params, qubits := pf.qubits, cwidth := pf.records,
-          gadgets := gs, prog := prog }
+          gadgets := gs, prog := prog, resource? := some resource }
       -- ★★ THE Clifford+T GATE, AT THE POINT OF PRODUCTION.  Not a separate `check_*.py`: a
       --   rename silently disables one of those, and this invariant is the owner's central rule.
       --   Nothing is written if any rotation is neither π/2, π/4 nor π/8.
-      let stray := prog.nonCliffordT ++ gs.flatMap (fun g => g.body.nonCliffordT)
+      -- ★★ **PPM HAS NO ROTATION INSTRUCTION.**  The only physical operation is a joint Pauli
+      --   measurement; a Clifford is commuted into the frame, never executed.  `rot Z q[i] by
+      --   pi/2^2` in an artifact wrote an S-type Clifford as if the hardware had one.  1165 such
+      --   lines were being emitted.  Nothing is written if a single one survives.
+      let stray := prog.strayRots ++ gs.flatMap (fun g => g.body.strayRots)
       if !stray.isEmpty then
-        IO.println s!"{nm}: ⚠ NOT Clifford+T — {stray.length} stray rotation(s), exps = {(stray.map (fun r => r.exp.pretty)).eraseDups}"
+        IO.println s!"{nm}: ⚠ ROTATIONS SURVIVE — {stray.length}, exps = {(stray.map (fun r => r.exp.pretty)).eraseDups.take 5}"
       else
       let txt := Render.renderFile file
       let (calls, loops) := shape prog
@@ -95,8 +120,23 @@ def selfTest : IO Bool := do
   let buried := PPMSymN.forRange "i" (.lit 0) (.var "n") (.cond ⟨.lit 0, .c⟩ deep)  -- and it looks INSIDE
   let ok := fine.nonCliffordT.isEmpty && deep.nonCliffordT.length == 1
             && param.nonCliffordT.length == 1 && buried.nonCliffordT.length == 1
-  IO.println s!"[self-test] Clifford+T detector fires on π/32, on a parametric angle, and through a loop+cond: {if ok then "4/4 OK" else "FAILED"}"
-  pure ok
+  -- ★★ AND THE NO-ROTATION GATE.  PPM has no rotation instruction, so `strayRots` returning `[]`
+  --   on the corpus is the RESULT -- and also what a detector that never looked would return.
+  --   Each angle class the pass must remove is shown BEING removed, and the detector is shown
+  --   SEEING one before the pass runs.
+  let pauli  := PPMSymN.rot ⟨false, .lit 1, [⟨.var "q", .z, .q⟩]⟩      -- π/2: the Pauli itself
+  let sType  := PPMSymN.rot ⟨true,  .lit 2, [⟨.var "q", .z, .q⟩]⟩      -- π/4: S-type Clifford
+  let nested := PPMSymN.forRange "i" (.lit 0) (.var "n") (.cond ⟨.lit 0, .c⟩ sType)
+  let sees   := pauli.strayRots.length == 1 && sType.strayRots.length == 1
+                && fine.strayRots.length == 1 && nested.strayRots.length == 1
+  let clears := pauli.injectT.strayRots.isEmpty && sType.injectT.strayRots.isEmpty
+                && fine.injectT.strayRots.isEmpty && nested.injectT.strayRots.isEmpty
+  let v1 := if ok then "4/4 OK" else "FAILED"
+  let v2 := if sees && clears then "8/8 OK" else "FAILED"
+  IO.println s!"[self-test] Clifford+T detector: {v1}"
+  IO.println s!"[self-test] no-rotation gate — sees π/2, π/4, π/8 and one under a loop+cond, \
+and the pass clears all four: {v2}"
+  pure (ok && sees && clears)
 
 def main : IO Unit := do
   unless ← selfTest do

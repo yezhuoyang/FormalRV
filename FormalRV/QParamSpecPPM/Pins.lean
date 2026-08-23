@@ -210,14 +210,23 @@ being "some block that mentions a magic state". -/
 #guard (PPMSymN.rot t8).injectT ==
   .app (.prepMagic .tState (.lit 0))
   (.app (.measP [⟨.var "d", PKind.z, .q⟩, ⟨.lit 0, PKind.z, .anc⟩] ⟨.lit 0, .m⟩)
-  (.app (.cond ⟨.lit 0, .m⟩ (.rot ⟨false, .lit 2, [⟨.var "d", PKind.z, .q⟩]⟩))
+  (.app (.cond ⟨.lit 0, .m⟩ (.frameC ⟨false, .lit 2, [⟨.var "d", PKind.z, .q⟩]⟩))
         (.app (.measP [⟨.lit 0, PKind.x, .anc⟩] ⟨.lit 1, .m⟩)
               (.cond ⟨.lit 1, .m⟩ (.frameP [⟨.var "d", PKind.z, .q⟩])))))
 
-/-! ★ A CLIFFORD ROTATION IS UNTOUCHED.  Without this the pin above passes for a pass that
-rewrites EVERY rotation. -/
-#guard (PPMSymN.rot ⟨false, .lit 2, [⟨.var "d", PKind.z, .q⟩]⟩).injectT
-        == .rot ⟨false, .lit 2, [⟨.var "d", PKind.z, .q⟩]⟩
+/-! ★★ AND A CLIFFORD BECOMES A **FRAME UPDATE**, NOT A ROTATION.  PPM has no rotation
+instruction: `π/2` is the Pauli itself and `π/4` is an S-type Clifford, and neither is ever
+EXECUTED -- both are commuted into the frame, which is why Litinski calls Cliffords free. -/
+#guard (PPMSymN.rot ⟨false, .lit 1, [⟨.var "d", PKind.z, .q⟩]⟩).injectT
+        == .frameP [⟨.var "d", PKind.z, .q⟩]
+#guard (PPMSymN.rot ⟨true, .lit 2, [⟨.var "d", PKind.z, .q⟩]⟩).injectT
+        == .frameC ⟨true, .lit 2, [⟨.var "d", PKind.z, .q⟩]⟩
+
+/-! ★ SO NOTHING THE PASS TOUCHES LEAVES A ROTATION BEHIND -- the property the emitter gates on. -/
+#guard (PPMSymN.rot ⟨false, .lit 1, [⟨.var "d", PKind.z, .q⟩]⟩).injectT.strayRots.isEmpty
+#guard (PPMSymN.rot ⟨true,  .lit 2, [⟨.var "d", PKind.z, .q⟩]⟩).injectT.strayRots.isEmpty
+#guard (PPMSymN.rot t8).injectT.strayRots.isEmpty
+#guard (PPMSymN.rot t8).strayRots.length == 1
 
 /-! ★★ THE COUNT IS INVARIANT.  Before the pass the demand is carried by π/8 rotations, after it
 by prepared states.  If `prepMagic` scored 0, injection would look like it REMOVED the cost. -/
@@ -247,5 +256,52 @@ the register a site lives in. -/
 #guard (⟨.lit 1, .c⟩ : CSite).eval [] [("mBase", fun _ => 64)] == 1
 
 end TInjection
+
+
+/-! ## ★★ THE PARAMETRIC RESOURCE COUNT, AND THE TWO HOLES IT MUST REPORT. -/
+
+section Counts
+open FormalRV.Descent.CoherentPPM FormalRV.Shor.Program.GateLang FormalRV.Descent
+
+private def gInner : PPMGadget := ⟨"inner", ["a"], PPMSymN.measP [⟨.var "a", PKind.z, .q⟩] ⟨.lit 0, .m⟩⟩
+private def gOuter : PPMGadget :=
+  ⟨"outer", ["n"], PPMSymN.forRange "i" (.lit 0) (.var "n") (.call "inner" [.var "i"] MapExpr.idM)⟩
+
+/-! ★ A CALL IS RESOLVED THROUGH THE MEMO -- the callee counted once, its ARGUMENTS substituted.
+Scoring a call 0 is what made `20_Grover`'s top level read `0 magic`. -/
+#guard ((PPMSymN.call "inner" [.lit 5] MapExpr.idM).countsWith (buildMemo [gInner])).meas.pretty == "1"
+#guard (((PPMSymN.call "outer" [.var "w"] MapExpr.idM).countsWith
+          (buildMemo [gInner, gOuter])).fold).meas.pretty == "w"
+
+/-! ⚠⚠ **A FORWARD REFERENCE NEEDS THE FIXPOINT.**  Declared in the other order, ONE pass scores
+the call 0 -- a plausible number, not an error.  This is `40_Lookup`, whose whole magic count read
+zero because `unaryQROMCoh` is declared before the `unaryQROMSegCoh` it calls. -/
+#guard (((PPMSymN.call "outer" [.var "w"] MapExpr.idM).countsWith
+          (buildMemo [gOuter, gInner])).fold).meas.pretty == "w"
+#guard (((PPMSymN.call "outer" [.var "w"] MapExpr.idM).countsWith
+          (memoPass [gOuter, gInner] [])).fold).meas.pretty == "0"
+
+/-! ★★ AND RECURSION IS FOUND IN THE CALL GRAPH, NOT IN THE MEMO.  After the fixpoint a
+recursive gadget IS in the memo, so no call looks unresolved -- what the memo holds for it is a
+BOUNDED UNROLLING.  Both directions pinned: the recursive one is named, the plain one is not. -/
+#guard recursiveGadgets [gInner, gOuter] == []
+#guard recursiveGadgets
+        [⟨"loopy", ["n"], PPMSymN.call "loopy" [.var "n"] MapExpr.idM⟩] == ["loopy"]
+#guard (recursiveGadgets
+        [ ⟨"a", [], PPMSymN.call "b" [] MapExpr.idM⟩
+        , ⟨"b", [], PPMSymN.call "a" [] MapExpr.idM⟩ ]).length == 2   -- MUTUAL recursion too
+
+/-! ⚠ A BRANCH IS THE **SUM**, NOT THE MAX -- this is a resource CEILING, and which arm runs is
+not known until the outcome is. -/
+#guard ((PPMSymN.ite (.isZero (.var "x"))
+           (PPMSymN.measP [⟨.lit 0, PKind.z, .q⟩] ⟨.lit 0, .m⟩)
+           (PPMSymN.measP [⟨.lit 1, PKind.z, .q⟩] ⟨.lit 0, .m⟩)).countsWith []).meas.pretty == "1+1"
+
+/-! ★ A FRAME UPDATE IS COUNTED AS A FRAME AND NOT AS A MEASUREMENT: it is classical, and the
+whole point of removing the rotations was that it costs no physical operation. -/
+#guard ((PPMSymN.frameC ⟨false, .lit 2, [⟨.lit 0, PKind.z, .q⟩]⟩).countsWith []).meas.pretty == "0"
+#guard ((PPMSymN.frameC ⟨false, .lit 2, [⟨.lit 0, PKind.z, .q⟩]⟩).countsWith []).frame.pretty == "1"
+
+end Counts
 
 end FormalRV.QParamSpecPPM

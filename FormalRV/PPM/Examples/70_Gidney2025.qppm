@@ -2,9 +2,9 @@ params  P, m, mx, my, D, cl, ell, f, w1, W1, w3, W3a, W3b, w4, W4, trunc, maskBi
 
 gadget gApproxModexp(cb):
   for 0 <= b < maskBits:
-    rot Z q[accBase+3·b+1] by pi/2^2
-    rot X q[accBase+3·b+1] by pi/2^2
-    rot Z q[accBase+3·b+1] by pi/2^2
+    frame(pi/2^2) Z q[accBase+3·b+1]
+    frame(pi/2^2) X q[accBase+3·b+1]
+    frame(pi/2^2) Z q[accBase+3·b+1]
   for 0 <= i < P:
     gOnePrime(i) @ id()
   gLoop1(W1, w1, m, D, expBase, dlogBase, addrBase, ppBase, P·primeStride, cb) @ id()
@@ -104,12 +104,12 @@ gadget gUnloop3Step(w3, ell, modulus, dlogBase, resBase, addrBase, ppBase, helpB
   @ shift(helpBase):
     gidneyModAddBack(ell, modulus, cb) @ id()
   when c[3·(ell+1)+2]:
-    rot X q[helpBase+3·(ell+1)+2] by pi/2^1
+    frame X q[helpBase+3·(ell+1)+2]
   when c[rslot]:
-    rot X q[helpBase+3·(ell+1)+2] by pi/2^1
+    frame X q[helpBase+3·(ell+1)+2]
   measure Z q[helpBase+3·(ell+1)+2] -> c[xslot]
   when c[xslot]:
-    rot X q[helpBase+3·(ell+1)+2] by pi/2^1
+    frame X q[helpBase+3·(ell+1)+2]
   when c[xslot]:
     lookupPP(2·w3, ell+1, addrBase, ppBase, helpBase, 3, tOff+2^(2·w3)) @ id()
     @ shift(helpBase):
@@ -135,27 +135,27 @@ gadget gUnloop3(w3, W3a, W3b, ell, modulus, dlogBase, resBase, addrBase, ppBase,
 
 gadget mxDescending(W, base, stride, cb):
   for 0 <= k < W:
-    rot Z q[base+stride·(W-1-k)] by pi/2^2
-    rot X q[base+stride·(W-1-k)] by pi/2^2
-    rot Z q[base+stride·(W-1-k)] by pi/2^2
+    frame(pi/2^2) Z q[base+stride·(W-1-k)]
+    frame(pi/2^2) X q[base+stride·(W-1-k)]
+    frame(pi/2^2) Z q[base+stride·(W-1-k)]
     measure Z q[base+stride·(W-1-k)] -> c[cb+(W-1-k)]
     when c[cb+(W-1-k)]:
-      rot X q[base+stride·(W-1-k)] by pi/2^1
+      frame X q[base+stride·(W-1-k)]
 
 gadget mzDescending(W, base, stride, cb):
   for 0 <= k < W:
     measure Z q[base+stride·(W-1-k)] -> c[cb+(W-1-k)]
     when c[cb+(W-1-k)]:
-      rot X q[base+stride·(W-1-k)] by pi/2^1
+      frame X q[base+stride·(W-1-k)]
 
 gadget lookupPP(a, W, addrBase, ppBase, posBase, posStride, tOff):
   powerProduct(a, addrBase, ppBase) @ id()
   for 0 <= S < 2^(a):
     for 0 <= jOut < W:
       if (Tanf[tOff+S] >> jOut) % 2 = 1:
-        rot Z q[ppBase+S] X q[posBase+posStride·jOut] by pi/2^2
-        rot Z q[ppBase+S] by -pi/2^2
-        rot X q[posBase+posStride·jOut] by -pi/2^2
+        frame(pi/2^2) Z q[ppBase+S] X q[posBase+posStride·jOut]
+        frame(-pi/2^2) Z q[ppBase+S]
+        frame(-pi/2^2) X q[posBase+posStride·jOut]
   powerProductRelease(a, addrBase, ppBase) @ id()
 
 gadget ventPhaseup(n, W, addrBase, ppLow, ppHigh, tOff, mBase, mStride):
@@ -171,41 +171,41 @@ gadget maskedPhaseFlips(kL, kH, ppLow, ppHigh, tOff):
   for 0 <= mL < 2^(kL):
     for 0 <= mH < 2^(kH):
       if (Tbar[tOff+mL] >> mH) % 2 = 1:
-        rot Z q[ppLow+mL] by -pi/2^(0+2)
-        rot Z q[ppHigh+mH] by -pi/2^(0+2)
-        rot Z q[ppLow+mL] Z q[ppHigh+mH] by pi/2^(0+2)
+        frame(-pi/2^(0+2)) Z q[ppLow+mL]
+        frame(-pi/2^(0+2)) Z q[ppHigh+mH]
+        frame(pi/2^(0+2)) Z q[ppLow+mL] Z q[ppHigh+mH]
 
 gadget ventCorrectAt(mBase, stride, width, tgtBase, tgtStride):
   for 0 <= b < width:
     when c[mBase+stride·b]:
-      rot Z q[tgtBase+tgtStride·b] by -pi/2^(0+1)
+      frame Z q[tgtBase+tgtStride·b]
 
 gadget gidneyModAddSub(bits, cb):
   gidneyAddNoCarry(bits+1, cb) @ id()
 
 gadget gidneyModAddBack(bits, p, cb):
-  rot Z q[3·bits+1] X q[3·(bits+1)+2] by pi/2^2
-  rot Z q[3·bits+1] by -pi/2^2
-  rot X q[3·(bits+1)+2] by -pi/2^2
+  frame(pi/2^2) Z q[3·bits+1] X q[3·(bits+1)+2]
+  frame(-pi/2^2) Z q[3·bits+1]
+  frame(-pi/2^2) X q[3·(bits+1)+2]
   conditionalAddPNC(bits+1, 3·(bits+1)+2, p, cb) @ id()
-  rot Z q[3·(bits+1)+2] by pi/2^2
-  rot X q[3·(bits+1)+2] by pi/2^2
-  rot Z q[3·(bits+1)+2] by pi/2^2
+  frame(pi/2^2) Z q[3·(bits+1)+2]
+  frame(pi/2^2) X q[3·(bits+1)+2]
+  frame(pi/2^2) Z q[3·(bits+1)+2]
   measure Z q[3·(bits+1)+2] -> c[3·(bits+1)+2]
   when c[3·(bits+1)+2]:
-    rot X q[3·(bits+1)+2] by pi/2^1
+    frame X q[3·(bits+1)+2]
 
 gadget gidneyModAddBackRec(bits, p, rslot, cb):
-  rot Z q[3·bits+1] X q[3·(bits+1)+2] by pi/2^2
-  rot Z q[3·bits+1] by -pi/2^2
-  rot X q[3·(bits+1)+2] by -pi/2^2
+  frame(pi/2^2) Z q[3·bits+1] X q[3·(bits+1)+2]
+  frame(-pi/2^2) Z q[3·bits+1]
+  frame(-pi/2^2) X q[3·(bits+1)+2]
   conditionalAddPNC(bits+1, 3·(bits+1)+2, p, cb) @ id()
-  rot Z q[3·(bits+1)+2] by pi/2^2
-  rot X q[3·(bits+1)+2] by pi/2^2
-  rot Z q[3·(bits+1)+2] by pi/2^2
+  frame(pi/2^2) Z q[3·(bits+1)+2]
+  frame(pi/2^2) X q[3·(bits+1)+2]
+  frame(pi/2^2) Z q[3·(bits+1)+2]
   measure Z q[3·(bits+1)+2] -> c[rslot]
   when c[rslot]:
-    rot X q[3·(bits+1)+2] by pi/2^1
+    frame X q[3·(bits+1)+2]
 
 gadget gidneyAddNoCarry(n, cb):
   gidneyForwardProp(n-1) @ id()
@@ -231,200 +231,200 @@ gadget gidneyForwardProp(nSeg):
       gidneyFirst() @ id()
 
 gadget gidneyFirst():
-  rot Z q[2] by pi/2^2
-  rot X q[2] by pi/2^2
-  rot Z q[2] by pi/2^2
+  frame(pi/2^2) Z q[2]
+  frame(pi/2^2) X q[2]
+  frame(pi/2^2) Z q[2]
   prepare |T> -> anc[0]
   measure Z q[0] Z anc[0] -> m[0]
   when m[0]:
-    rot Z q[0] by pi/2^2
+    frame(pi/2^2) Z q[0]
   measure X anc[0] -> m[1]
   when m[1]:
     frame Z q[0]
   prepare |T> -> anc[0]
   measure Z q[1] Z anc[0] -> m[0]
   when m[0]:
-    rot Z q[1] by pi/2^2
+    frame(pi/2^2) Z q[1]
   measure X anc[0] -> m[1]
   when m[1]:
     frame Z q[1]
   prepare |T> -> anc[0]
   measure Z q[2] Z anc[0] -> m[0]
   when m[0]:
-    rot Z q[2] by pi/2^2
+    frame(pi/2^2) Z q[2]
   measure X anc[0] -> m[1]
   when m[1]:
     frame Z q[2]
   prepare |T> -> anc[0]
   measure Z q[0] Z q[1] Z anc[0] -> m[0]
   when m[0]:
-    rot Z q[0] Z q[1] by -pi/2^2
+    frame(-pi/2^2) Z q[0] Z q[1]
   measure X anc[0] -> m[1]
   when m[1]:
     frame Z q[0] Z q[1]
   prepare |T> -> anc[0]
   measure Z q[0] Z q[2] Z anc[0] -> m[0]
   when m[0]:
-    rot Z q[0] Z q[2] by -pi/2^2
+    frame(-pi/2^2) Z q[0] Z q[2]
   measure X anc[0] -> m[1]
   when m[1]:
     frame Z q[0] Z q[2]
   prepare |T> -> anc[0]
   measure Z q[1] Z q[2] Z anc[0] -> m[0]
   when m[0]:
-    rot Z q[1] Z q[2] by -pi/2^2
+    frame(-pi/2^2) Z q[1] Z q[2]
   measure X anc[0] -> m[1]
   when m[1]:
     frame Z q[1] Z q[2]
   prepare |T> -> anc[0]
   measure Z q[0] Z q[1] Z q[2] Z anc[0] -> m[0]
   when m[0]:
-    rot Z q[0] Z q[1] Z q[2] by pi/2^2
+    frame(pi/2^2) Z q[0] Z q[1] Z q[2]
   measure X anc[0] -> m[1]
   when m[1]:
     frame Z q[0] Z q[1] Z q[2]
-  rot Z q[2] by pi/2^2
-  rot X q[2] by pi/2^2
-  rot Z q[2] by pi/2^2
-  rot Z q[2] X q[3] by pi/2^2
-  rot Z q[2] by -pi/2^2
-  rot X q[3] by -pi/2^2
-  rot Z q[2] X q[4] by pi/2^2
-  rot Z q[2] by -pi/2^2
-  rot X q[4] by -pi/2^2
+  frame(pi/2^2) Z q[2]
+  frame(pi/2^2) X q[2]
+  frame(pi/2^2) Z q[2]
+  frame(pi/2^2) Z q[2] X q[3]
+  frame(-pi/2^2) Z q[2]
+  frame(-pi/2^2) X q[3]
+  frame(pi/2^2) Z q[2] X q[4]
+  frame(-pi/2^2) Z q[2]
+  frame(-pi/2^2) X q[4]
 
 gadget gidneyInterior(i):
-  rot Z q[3·i+2] by pi/2^2
-  rot X q[3·i+2] by pi/2^2
-  rot Z q[3·i+2] by pi/2^2
+  frame(pi/2^2) Z q[3·i+2]
+  frame(pi/2^2) X q[3·i+2]
+  frame(pi/2^2) Z q[3·i+2]
   prepare |T> -> anc[0]
   measure Z q[3·i] Z anc[0] -> m[0]
   when m[0]:
-    rot Z q[3·i] by pi/2^2
+    frame(pi/2^2) Z q[3·i]
   measure X anc[0] -> m[1]
   when m[1]:
     frame Z q[3·i]
   prepare |T> -> anc[0]
   measure Z q[3·i+1] Z anc[0] -> m[0]
   when m[0]:
-    rot Z q[3·i+1] by pi/2^2
+    frame(pi/2^2) Z q[3·i+1]
   measure X anc[0] -> m[1]
   when m[1]:
     frame Z q[3·i+1]
   prepare |T> -> anc[0]
   measure Z q[3·i+2] Z anc[0] -> m[0]
   when m[0]:
-    rot Z q[3·i+2] by pi/2^2
+    frame(pi/2^2) Z q[3·i+2]
   measure X anc[0] -> m[1]
   when m[1]:
     frame Z q[3·i+2]
   prepare |T> -> anc[0]
   measure Z q[3·i] Z q[3·i+1] Z anc[0] -> m[0]
   when m[0]:
-    rot Z q[3·i] Z q[3·i+1] by -pi/2^2
+    frame(-pi/2^2) Z q[3·i] Z q[3·i+1]
   measure X anc[0] -> m[1]
   when m[1]:
     frame Z q[3·i] Z q[3·i+1]
   prepare |T> -> anc[0]
   measure Z q[3·i] Z q[3·i+2] Z anc[0] -> m[0]
   when m[0]:
-    rot Z q[3·i] Z q[3·i+2] by -pi/2^2
+    frame(-pi/2^2) Z q[3·i] Z q[3·i+2]
   measure X anc[0] -> m[1]
   when m[1]:
     frame Z q[3·i] Z q[3·i+2]
   prepare |T> -> anc[0]
   measure Z q[3·i+1] Z q[3·i+2] Z anc[0] -> m[0]
   when m[0]:
-    rot Z q[3·i+1] Z q[3·i+2] by -pi/2^2
+    frame(-pi/2^2) Z q[3·i+1] Z q[3·i+2]
   measure X anc[0] -> m[1]
   when m[1]:
     frame Z q[3·i+1] Z q[3·i+2]
   prepare |T> -> anc[0]
   measure Z q[3·i] Z q[3·i+1] Z q[3·i+2] Z anc[0] -> m[0]
   when m[0]:
-    rot Z q[3·i] Z q[3·i+1] Z q[3·i+2] by pi/2^2
+    frame(pi/2^2) Z q[3·i] Z q[3·i+1] Z q[3·i+2]
   measure X anc[0] -> m[1]
   when m[1]:
     frame Z q[3·i] Z q[3·i+1] Z q[3·i+2]
-  rot Z q[3·i+2] by pi/2^2
-  rot X q[3·i+2] by pi/2^2
-  rot Z q[3·i+2] by pi/2^2
-  rot Z q[3·(i-1)+2] X q[3·i+2] by pi/2^2
-  rot Z q[3·(i-1)+2] by -pi/2^2
-  rot X q[3·i+2] by -pi/2^2
-  rot Z q[3·i+2] X q[3·(i+1)] by pi/2^2
-  rot Z q[3·i+2] by -pi/2^2
-  rot X q[3·(i+1)] by -pi/2^2
-  rot Z q[3·i+2] X q[3·(i+1)+1] by pi/2^2
-  rot Z q[3·i+2] by -pi/2^2
-  rot X q[3·(i+1)+1] by -pi/2^2
+  frame(pi/2^2) Z q[3·i+2]
+  frame(pi/2^2) X q[3·i+2]
+  frame(pi/2^2) Z q[3·i+2]
+  frame(pi/2^2) Z q[3·(i-1)+2] X q[3·i+2]
+  frame(-pi/2^2) Z q[3·(i-1)+2]
+  frame(-pi/2^2) X q[3·i+2]
+  frame(pi/2^2) Z q[3·i+2] X q[3·(i+1)]
+  frame(-pi/2^2) Z q[3·i+2]
+  frame(-pi/2^2) X q[3·(i+1)]
+  frame(pi/2^2) Z q[3·i+2] X q[3·(i+1)+1]
+  frame(-pi/2^2) Z q[3·i+2]
+  frame(-pi/2^2) X q[3·(i+1)+1]
 
 gadget gidneyLast(i):
-  rot Z q[3·i+2] by pi/2^2
-  rot X q[3·i+2] by pi/2^2
-  rot Z q[3·i+2] by pi/2^2
+  frame(pi/2^2) Z q[3·i+2]
+  frame(pi/2^2) X q[3·i+2]
+  frame(pi/2^2) Z q[3·i+2]
   prepare |T> -> anc[0]
   measure Z q[3·i] Z anc[0] -> m[0]
   when m[0]:
-    rot Z q[3·i] by pi/2^2
+    frame(pi/2^2) Z q[3·i]
   measure X anc[0] -> m[1]
   when m[1]:
     frame Z q[3·i]
   prepare |T> -> anc[0]
   measure Z q[3·i+1] Z anc[0] -> m[0]
   when m[0]:
-    rot Z q[3·i+1] by pi/2^2
+    frame(pi/2^2) Z q[3·i+1]
   measure X anc[0] -> m[1]
   when m[1]:
     frame Z q[3·i+1]
   prepare |T> -> anc[0]
   measure Z q[3·i+2] Z anc[0] -> m[0]
   when m[0]:
-    rot Z q[3·i+2] by pi/2^2
+    frame(pi/2^2) Z q[3·i+2]
   measure X anc[0] -> m[1]
   when m[1]:
     frame Z q[3·i+2]
   prepare |T> -> anc[0]
   measure Z q[3·i] Z q[3·i+1] Z anc[0] -> m[0]
   when m[0]:
-    rot Z q[3·i] Z q[3·i+1] by -pi/2^2
+    frame(-pi/2^2) Z q[3·i] Z q[3·i+1]
   measure X anc[0] -> m[1]
   when m[1]:
     frame Z q[3·i] Z q[3·i+1]
   prepare |T> -> anc[0]
   measure Z q[3·i] Z q[3·i+2] Z anc[0] -> m[0]
   when m[0]:
-    rot Z q[3·i] Z q[3·i+2] by -pi/2^2
+    frame(-pi/2^2) Z q[3·i] Z q[3·i+2]
   measure X anc[0] -> m[1]
   when m[1]:
     frame Z q[3·i] Z q[3·i+2]
   prepare |T> -> anc[0]
   measure Z q[3·i+1] Z q[3·i+2] Z anc[0] -> m[0]
   when m[0]:
-    rot Z q[3·i+1] Z q[3·i+2] by -pi/2^2
+    frame(-pi/2^2) Z q[3·i+1] Z q[3·i+2]
   measure X anc[0] -> m[1]
   when m[1]:
     frame Z q[3·i+1] Z q[3·i+2]
   prepare |T> -> anc[0]
   measure Z q[3·i] Z q[3·i+1] Z q[3·i+2] Z anc[0] -> m[0]
   when m[0]:
-    rot Z q[3·i] Z q[3·i+1] Z q[3·i+2] by pi/2^2
+    frame(pi/2^2) Z q[3·i] Z q[3·i+1] Z q[3·i+2]
   measure X anc[0] -> m[1]
   when m[1]:
     frame Z q[3·i] Z q[3·i+1] Z q[3·i+2]
-  rot Z q[3·i+2] by pi/2^2
-  rot X q[3·i+2] by pi/2^2
-  rot Z q[3·i+2] by pi/2^2
+  frame(pi/2^2) Z q[3·i+2]
+  frame(pi/2^2) X q[3·i+2]
+  frame(pi/2^2) Z q[3·i+2]
   if i != 0:
-    rot Z q[3·(i-1)+2] X q[3·i+2] by pi/2^2
-    rot Z q[3·(i-1)+2] by -pi/2^2
-    rot X q[3·i+2] by -pi/2^2
+    frame(pi/2^2) Z q[3·(i-1)+2] X q[3·i+2]
+    frame(-pi/2^2) Z q[3·(i-1)+2]
+    frame(-pi/2^2) X q[3·i+2]
 
 gadget finalCxCascade(n):
   for 0 <= i < n:
-    rot Z q[3·i] X q[3·i+1] by pi/2^2
-    rot Z q[3·i] by -pi/2^2
-    rot X q[3·i+1] by -pi/2^2
+    frame(pi/2^2) Z q[3·i] X q[3·i+1]
+    frame(-pi/2^2) Z q[3·i]
+    frame(-pi/2^2) X q[3·i+1]
 
 gadget gidneyMeasReverse(n, cb):
   gidneyMeasLastRev(n-1, cb) @ id()
@@ -434,73 +434,73 @@ gadget gidneyMeasReverse(n, cb):
 
 gadget gidneyMeasLastRev(i, cb):
   if i != 0:
-    rot Z q[3·(i-1)+2] X q[3·i+2] by pi/2^2
-    rot Z q[3·(i-1)+2] by -pi/2^2
-    rot X q[3·i+2] by -pi/2^2
-  rot Z q[3·i+2] by pi/2^2
-  rot X q[3·i+2] by pi/2^2
-  rot Z q[3·i+2] by pi/2^2
+    frame(pi/2^2) Z q[3·(i-1)+2] X q[3·i+2]
+    frame(-pi/2^2) Z q[3·(i-1)+2]
+    frame(-pi/2^2) X q[3·i+2]
+  frame(pi/2^2) Z q[3·i+2]
+  frame(pi/2^2) X q[3·i+2]
+  frame(pi/2^2) Z q[3·i+2]
   measure Z q[3·i+2] -> c[cb]
   when c[cb]:
-    rot X q[3·i+1] by pi/2^1
-    rot Z q[3·i] by -pi/2^(0+2)
-    rot Z q[3·i+1] by -pi/2^(0+2)
-    rot Z q[3·i] Z q[3·i+1] by pi/2^(0+2)
-    rot X q[3·i+1] by pi/2^1
-    rot X q[3·i+2] by pi/2^1
+    frame X q[3·i+1]
+    frame(-pi/2^(0+2)) Z q[3·i]
+    frame(-pi/2^(0+2)) Z q[3·i+1]
+    frame(pi/2^(0+2)) Z q[3·i] Z q[3·i+1]
+    frame X q[3·i+1]
+    frame X q[3·i+2]
 
 gadget gidneyMeasInteriorRev(i, cb):
-  rot Z q[3·i+2] X q[3·(i+1)+1] by pi/2^2
-  rot Z q[3·i+2] by -pi/2^2
-  rot X q[3·(i+1)+1] by -pi/2^2
-  rot Z q[3·i+2] X q[3·(i+1)] by pi/2^2
-  rot Z q[3·i+2] by -pi/2^2
-  rot X q[3·(i+1)] by -pi/2^2
-  rot Z q[3·(i-1)+2] X q[3·i+2] by pi/2^2
-  rot Z q[3·(i-1)+2] by -pi/2^2
-  rot X q[3·i+2] by -pi/2^2
-  rot Z q[3·i+2] by pi/2^2
-  rot X q[3·i+2] by pi/2^2
-  rot Z q[3·i+2] by pi/2^2
+  frame(pi/2^2) Z q[3·i+2] X q[3·(i+1)+1]
+  frame(-pi/2^2) Z q[3·i+2]
+  frame(-pi/2^2) X q[3·(i+1)+1]
+  frame(pi/2^2) Z q[3·i+2] X q[3·(i+1)]
+  frame(-pi/2^2) Z q[3·i+2]
+  frame(-pi/2^2) X q[3·(i+1)]
+  frame(pi/2^2) Z q[3·(i-1)+2] X q[3·i+2]
+  frame(-pi/2^2) Z q[3·(i-1)+2]
+  frame(-pi/2^2) X q[3·i+2]
+  frame(pi/2^2) Z q[3·i+2]
+  frame(pi/2^2) X q[3·i+2]
+  frame(pi/2^2) Z q[3·i+2]
   measure Z q[3·i+2] -> c[cb]
   when c[cb]:
-    rot X q[3·i+1] by pi/2^1
-    rot Z q[3·i] by -pi/2^(0+2)
-    rot Z q[3·i+1] by -pi/2^(0+2)
-    rot Z q[3·i] Z q[3·i+1] by pi/2^(0+2)
-    rot X q[3·i+1] by pi/2^1
-    rot X q[3·i+2] by pi/2^1
+    frame X q[3·i+1]
+    frame(-pi/2^(0+2)) Z q[3·i]
+    frame(-pi/2^(0+2)) Z q[3·i+1]
+    frame(pi/2^(0+2)) Z q[3·i] Z q[3·i+1]
+    frame X q[3·i+1]
+    frame X q[3·i+2]
 
 gadget gidneyMeasFirstRev(cb):
-  rot Z q[2] X q[4] by pi/2^2
-  rot Z q[2] by -pi/2^2
-  rot X q[4] by -pi/2^2
-  rot Z q[2] X q[3] by pi/2^2
-  rot Z q[2] by -pi/2^2
-  rot X q[3] by -pi/2^2
-  rot Z q[2] by pi/2^2
-  rot X q[2] by pi/2^2
-  rot Z q[2] by pi/2^2
+  frame(pi/2^2) Z q[2] X q[4]
+  frame(-pi/2^2) Z q[2]
+  frame(-pi/2^2) X q[4]
+  frame(pi/2^2) Z q[2] X q[3]
+  frame(-pi/2^2) Z q[2]
+  frame(-pi/2^2) X q[3]
+  frame(pi/2^2) Z q[2]
+  frame(pi/2^2) X q[2]
+  frame(pi/2^2) Z q[2]
   measure Z q[2] -> c[cb]
   when c[cb]:
-    rot X q[1] by pi/2^1
-    rot Z q[0] by -pi/2^(0+2)
-    rot Z q[1] by -pi/2^(0+2)
-    rot Z q[0] Z q[1] by pi/2^(0+2)
-    rot X q[1] by pi/2^1
-    rot X q[2] by pi/2^1
+    frame X q[1]
+    frame(-pi/2^(0+2)) Z q[0]
+    frame(-pi/2^(0+2)) Z q[1]
+    frame(pi/2^(0+2)) Z q[0] Z q[1]
+    frame X q[1]
+    frame X q[2]
 
 gadget prepMaskedP(W, p, flag):
   for 0 <= j < W:
     if (p >> j) % 2 = 1:
-      rot Z q[flag] X q[3·j] by pi/2^2
-      rot Z q[flag] by -pi/2^2
-      rot X q[3·j] by -pi/2^2
+      frame(pi/2^2) Z q[flag] X q[3·j]
+      frame(-pi/2^2) Z q[flag]
+      frame(-pi/2^2) X q[3·j]
 
 gadget prepConst(W, d):
   for 0 <= j < W:
     if (d >> j) % 2 = 1:
-      rot X q[3·j] by pi/2^1
+      frame X q[3·j]
 
 gadget conditionalAddPNC(W, flag, p, cb):
   prepMaskedP(W, p, flag) @ id()
@@ -514,20 +514,20 @@ gadget addConstMeasured(W, d, cb):
 
 gadget gidneyCompare(n, cb):
   gidneyForward(n) @ id()
-  rot Z q[3·(n-1)+2] X q[3·n+2] by pi/2^2
-  rot Z q[3·(n-1)+2] by -pi/2^2
-  rot X q[3·n+2] by -pi/2^2
-  rot Z q[3·n+2] by -pi/2^(0+1)
-  rot Z q[3·(n-1)+2] X q[3·n+2] by pi/2^2
-  rot Z q[3·(n-1)+2] by -pi/2^2
-  rot X q[3·n+2] by -pi/2^2
+  frame(pi/2^2) Z q[3·(n-1)+2] X q[3·n+2]
+  frame(-pi/2^2) Z q[3·(n-1)+2]
+  frame(-pi/2^2) X q[3·n+2]
+  frame Z q[3·n+2]
+  frame(pi/2^2) Z q[3·(n-1)+2] X q[3·n+2]
+  frame(-pi/2^2) Z q[3·(n-1)+2]
+  frame(-pi/2^2) X q[3·n+2]
   gidneyMeasReverse(n, cb) @ id()
 
 gadget cxCascade(n, cStride, cBase, tStride, tBase):
   for 0 <= i < n:
-    rot Z q[cBase+cStride·i] X q[tBase+tStride·i] by pi/2^2
-    rot Z q[cBase+cStride·i] by -pi/2^2
-    rot X q[tBase+tStride·i] by -pi/2^2
+    frame(pi/2^2) Z q[cBase+cStride·i] X q[tBase+tStride·i]
+    frame(-pi/2^2) Z q[cBase+cStride·i]
+    frame(-pi/2^2) X q[tBase+tStride·i]
 
 gadget tailAfterPrimes():
   gLoop1(W1, w1, m, D, expBase, dlogBase, addrBase, ppBase, P·primeStride, cb) @ id()
@@ -539,24 +539,24 @@ gadget tailAfterPrimes():
 
 gadget scatterBand():
   for 0 <= b < maskBits:
-    rot Z q[accBase+3·b+1] by pi/2^2
-    rot X q[accBase+3·b+1] by pi/2^2
-    rot Z q[accBase+3·b+1] by pi/2^2
+    frame(pi/2^2) Z q[accBase+3·b+1]
+    frame(pi/2^2) X q[accBase+3·b+1]
+    frame(pi/2^2) Z q[accBase+3·b+1]
 
 gadget gGradientPrep(g, gradBase):
   for 0 <= i < g:
-    rot Z q[gradBase+3·i+1] by pi/2^2
-    rot X q[gradBase+3·i+1] by pi/2^2
-    rot Z q[gradBase+3·i+1] by pi/2^2
+    frame(pi/2^2) Z q[gradBase+3·i+1]
+    frame(pi/2^2) X q[gradBase+3·i+1]
+    frame(pi/2^2) Z q[gradBase+3·i+1]
   for 0 <= i < g:
     ppmrot(pi/2^(g-i-1+1)) Z q[gradBase+3·i+1] with tSynth[g-i-1+1] magic states anc[0,synthAnc[g-i-1+1]) c[0,synthBits[g-i-1+1])
 
 gadget gradLoadC(g, gradBase, flag, base, j, w):
   for 1 <= d < (if g < w-j then g else w-j):
     when c[base+j+d]:
-      rot Z q[flag] X q[gradBase+3·(g-d-1)] by pi/2^2
-      rot Z q[flag] by -pi/2^2
-      rot X q[gradBase+3·(g-d-1)] by -pi/2^2
+      frame(pi/2^2) Z q[flag] X q[gradBase+3·(g-d-1)]
+      frame(-pi/2^2) Z q[flag]
+      frame(-pi/2^2) X q[gradBase+3·(g-d-1)]
 
 gadget gradKickbackC(g, gradBase, flag, base, j, w, cb):
   gradLoadC(g, gradBase, flag, base, j, w) @ id()
@@ -567,9 +567,9 @@ gadget gradKickbackC(g, gradBase, flag, base, j, w, cb):
 gadget gQftStage(base, k, w, gradBase, g, cb):
   if w-1-k != 0:
     gradKickbackC(g, gradBase, base+k, base, k, w, cb) @ id()
-  rot Z q[base+k] by pi/2^2
-  rot X q[base+k] by pi/2^2
-  rot Z q[base+k] by pi/2^2
+  frame(pi/2^2) Z q[base+k]
+  frame(pi/2^2) X q[base+k]
+  frame(pi/2^2) Z q[base+k]
   measure Z q[base+k] -> c[base+k]
 
 gadget gQftMeasure(base, w, gradBase, g, cb):
@@ -577,88 +577,88 @@ gadget gQftMeasure(base, w, gradBase, g, cb):
     gQftStage(base, k, w, gradBase, g, cb) @ id()
 
 gadget powerProduct(k, addrBase, ppBase):
-  rot X q[ppBase] by pi/2^1
-  rot Z q[addrBase] X q[ppBase+1] by pi/2^2
-  rot Z q[addrBase] by -pi/2^2
-  rot X q[ppBase+1] by -pi/2^2
+  frame X q[ppBase]
+  frame(pi/2^2) Z q[addrBase] X q[ppBase+1]
+  frame(-pi/2^2) Z q[addrBase]
+  frame(-pi/2^2) X q[ppBase+1]
   for 1 <= i < k:
-    rot Z q[addrBase+i] X q[ppBase+2^(i)] by pi/2^2
-    rot Z q[addrBase+i] by -pi/2^2
-    rot X q[ppBase+2^(i)] by -pi/2^2
+    frame(pi/2^2) Z q[addrBase+i] X q[ppBase+2^(i)]
+    frame(-pi/2^2) Z q[addrBase+i]
+    frame(-pi/2^2) X q[ppBase+2^(i)]
     for 1 <= S < 2^(i):
-      rot Z q[ppBase+S+2^(i)] by pi/2^2
-      rot X q[ppBase+S+2^(i)] by pi/2^2
-      rot Z q[ppBase+S+2^(i)] by pi/2^2
+      frame(pi/2^2) Z q[ppBase+S+2^(i)]
+      frame(pi/2^2) X q[ppBase+S+2^(i)]
+      frame(pi/2^2) Z q[ppBase+S+2^(i)]
       prepare |T> -> anc[0]
       measure Z q[ppBase+S] Z anc[0] -> m[0]
       when m[0]:
-        rot Z q[ppBase+S] by pi/2^2
+        frame(pi/2^2) Z q[ppBase+S]
       measure X anc[0] -> m[1]
       when m[1]:
         frame Z q[ppBase+S]
       prepare |T> -> anc[0]
       measure Z q[addrBase+i] Z anc[0] -> m[0]
       when m[0]:
-        rot Z q[addrBase+i] by pi/2^2
+        frame(pi/2^2) Z q[addrBase+i]
       measure X anc[0] -> m[1]
       when m[1]:
         frame Z q[addrBase+i]
       prepare |T> -> anc[0]
       measure Z q[ppBase+S+2^(i)] Z anc[0] -> m[0]
       when m[0]:
-        rot Z q[ppBase+S+2^(i)] by pi/2^2
+        frame(pi/2^2) Z q[ppBase+S+2^(i)]
       measure X anc[0] -> m[1]
       when m[1]:
         frame Z q[ppBase+S+2^(i)]
       prepare |T> -> anc[0]
       measure Z q[ppBase+S] Z q[addrBase+i] Z anc[0] -> m[0]
       when m[0]:
-        rot Z q[ppBase+S] Z q[addrBase+i] by -pi/2^2
+        frame(-pi/2^2) Z q[ppBase+S] Z q[addrBase+i]
       measure X anc[0] -> m[1]
       when m[1]:
         frame Z q[ppBase+S] Z q[addrBase+i]
       prepare |T> -> anc[0]
       measure Z q[ppBase+S] Z q[ppBase+S+2^(i)] Z anc[0] -> m[0]
       when m[0]:
-        rot Z q[ppBase+S] Z q[ppBase+S+2^(i)] by -pi/2^2
+        frame(-pi/2^2) Z q[ppBase+S] Z q[ppBase+S+2^(i)]
       measure X anc[0] -> m[1]
       when m[1]:
         frame Z q[ppBase+S] Z q[ppBase+S+2^(i)]
       prepare |T> -> anc[0]
       measure Z q[addrBase+i] Z q[ppBase+S+2^(i)] Z anc[0] -> m[0]
       when m[0]:
-        rot Z q[addrBase+i] Z q[ppBase+S+2^(i)] by -pi/2^2
+        frame(-pi/2^2) Z q[addrBase+i] Z q[ppBase+S+2^(i)]
       measure X anc[0] -> m[1]
       when m[1]:
         frame Z q[addrBase+i] Z q[ppBase+S+2^(i)]
       prepare |T> -> anc[0]
       measure Z q[ppBase+S] Z q[addrBase+i] Z q[ppBase+S+2^(i)] Z anc[0] -> m[0]
       when m[0]:
-        rot Z q[ppBase+S] Z q[addrBase+i] Z q[ppBase+S+2^(i)] by pi/2^2
+        frame(pi/2^2) Z q[ppBase+S] Z q[addrBase+i] Z q[ppBase+S+2^(i)]
       measure X anc[0] -> m[1]
       when m[1]:
         frame Z q[ppBase+S] Z q[addrBase+i] Z q[ppBase+S+2^(i)]
-      rot Z q[ppBase+S+2^(i)] by pi/2^2
-      rot X q[ppBase+S+2^(i)] by pi/2^2
-      rot Z q[ppBase+S+2^(i)] by pi/2^2
+      frame(pi/2^2) Z q[ppBase+S+2^(i)]
+      frame(pi/2^2) X q[ppBase+S+2^(i)]
+      frame(pi/2^2) Z q[ppBase+S+2^(i)]
 
 gadget powerProductRelease(k, addrBase, ppBase):
   for 0 <= i < k:
     for 1 <= S < 2^(k-1-i):
-      rot Z q[ppBase+S+2^(k-1-i)] by pi/2^2
-      rot X q[ppBase+S+2^(k-1-i)] by pi/2^2
-      rot Z q[ppBase+S+2^(k-1-i)] by pi/2^2
+      frame(pi/2^2) Z q[ppBase+S+2^(k-1-i)]
+      frame(pi/2^2) X q[ppBase+S+2^(k-1-i)]
+      frame(pi/2^2) Z q[ppBase+S+2^(k-1-i)]
       measure Z q[ppBase+S+2^(k-1-i)] -> c[ppBase+S+2^(k-1-i)]
       when c[ppBase+S+2^(k-1-i)]:
-        rot Z q[ppBase+S] by -pi/2^(0+2)
-        rot Z q[addrBase+k-1-i] by -pi/2^(0+2)
-        rot Z q[ppBase+S] Z q[addrBase+k-1-i] by pi/2^(0+2)
-        rot X q[ppBase+S+2^(k-1-i)] by pi/2^1
+        frame(-pi/2^(0+2)) Z q[ppBase+S]
+        frame(-pi/2^(0+2)) Z q[addrBase+k-1-i]
+        frame(pi/2^(0+2)) Z q[ppBase+S] Z q[addrBase+k-1-i]
+        frame X q[ppBase+S+2^(k-1-i)]
   for 0 <= i < k:
-    rot Z q[addrBase+i] X q[ppBase+2^(i)] by pi/2^2
-    rot Z q[addrBase+i] by -pi/2^2
-    rot X q[ppBase+2^(i)] by -pi/2^2
-  rot X q[ppBase] by pi/2^1
+    frame(pi/2^2) Z q[addrBase+i] X q[ppBase+2^(i)]
+    frame(-pi/2^2) Z q[addrBase+i]
+    frame(-pi/2^2) X q[ppBase+2^(i)]
+  frame X q[ppBase]
 
 gadget accYSwapG(bits, aBase, aStride, yBase, yStride):
   cxCascade(bits, aStride, aBase, yStride, yBase) @ id()
@@ -667,11 +667,14 @@ gadget accYSwapG(bits, aBase, aStride, yBase, yStride):
 
 program[q: top, c: top+recTop]:
   for 0 <= b < m:
-    rot Z q[expBase+b] by pi/2^2
-    rot X q[expBase+b] by pi/2^2
-    rot Z q[expBase+b] by pi/2^2
+    frame(pi/2^2) Z q[expBase+b]
+    frame(pi/2^2) X q[expBase+b]
+    frame(pi/2^2) Z q[expBase+b]
   gApproxModexp(cb) @ id()
   mzDescending(f+1, accBase+1, 3, cb) @ id()
   gGradientPrep(gradBits, gradBase) @ id()
   gQftMeasure(expBase, mx, gradBase, gradBits, cb) @ id()
   gQftMeasure(expBase+mx, my, gradBase, gradBits, cb) @ id()
+
+spec program:
+  resource  { meas: P·(W1·((w1-1)·((2^(i)-1)·14)+w1·(2^(w1-1-i)-1)+((D-1)·28+((if 0 < D-2 then D-2 else 0)+1)+D))+((D-cl)·((D-1-u+1-1)·28+14+(1+((if 0 < D-1-u+1-2 then D-1-u+1-2 else 0)+1))+((D-1-u-1)·28+((if 0 < D-1-u-2 then D-1-u-2 else 0)+1)))+((2·w3-1)·((2^(i)-1)·14)+(2·w3)·(2^(2·w3-1-i)-1)+((W3a-2)·(W3b·((2·w3-1)·((2^(i)-1)·14)+(2·w3)·(2^(2·w3-1-i)-1)+((ell+1-1)·28+((if 0 < ell+1-2 then ell+1-2 else 0)+1)+(ell+1+((ell+1-1)·28+((if 0 < ell+1-2 then ell+1-2 else 0)+1)+1))))+(ell+1))+(ell+1))+(W4·((w4-1)·((2^(i)-1)·14)+w4·(2^(w4-1-i)-1)+((f+1-1)·28+((if 0 < f+1-2 then f+1-2 else 0)+1)+(f+1+((f+1-1)·28+((if 0 < f+1-2 then f+1-2 else 0)+1)+1+((w4-1)·((2^(i)-1)·14)+w4·(2^(w4-1-i)-1)+((f+1-1)·28+14+(1+((if 0 < f+1-2 then f+1-2 else 0)+1))+(f+1))+((w4/2-1)·((2^(i)-1)·14)+((w4-w4/2-1)·((2^(i)-1)·14)+((w4/2)·(2^(w4/2-1-i)-1)+(w4-w4/2)·(2^(w4-w4/2-1-i)-1)))))))))+((W3a-2)·(W3b·((2·w3-1)·((2^(i)-1)·14)+(2·w3)·(2^(2·w3-1-i)-1)+((ell+1-1)·28+((if 0 < ell+1-2 then ell+1-2 else 0)+1)+(ell+1+((ell+1-1)·28+((if 0 < ell+1-2 then ell+1-2 else 0)+1)+1+(1+((2·w3-1)·((2^(i)-1)·14)+(2·w3)·(2^(2·w3-1-i)-1)+((ell+1-1)·28+14+(1+((if 0 < ell+1-2 then ell+1-2 else 0)+1))+(ell+1))+(((2·w3)/2-1)·((2^(i)-1)·14)+((2·w3-(2·w3)/2-1)·((2^(i)-1)·14)+(((2·w3)/2)·(2^((2·w3)/2-1-i)-1)+(2·w3-(2·w3)/2)·(2^(2·w3-(2·w3)/2-1-i)-1))))))))))+W3b·((2·w3-1)·((2^(i)-1)·14)+(2·w3)·(2^(2·w3-1-i)-1)+((ell+1-1)·28+((if 0 < ell+1-2 then ell+1-2 else 0)+1)+(ell+1+((ell+1-1)·28+((if 0 < ell+1-2 then ell+1-2 else 0)+1)+1+(1+((2·w3-1)·((2^(i)-1)·14)+(2·w3)·(2^(2·w3-1-i)-1)+((ell+1-1)·28+14+(1+((if 0 < ell+1-2 then ell+1-2 else 0)+1))+(ell+1))+(((2·w3)/2-1)·((2^(i)-1)·14)+((2·w3-(2·w3)/2-1)·((2^(i)-1)·14)+(((2·w3)/2)·(2^((2·w3)/2-1-i)-1)+(2·w3-(2·w3)/2)·(2^(2·w3-(2·w3)/2-1-i)-1)))))))))))+(ell+1+(ell+1+(((2·w3)/2-1)·((2^(i)-1)·14)+((2·w3-(2·w3)/2-1)·((2^(i)-1)·14)+(((2·w3)/2)·(2^((2·w3)/2-1-i)-1)+(2·w3-(2·w3)/2)·(2^(2·w3-(2·w3)/2-1-i)-1))))))+(D-cl)·((cl+u-1)·28+((if 0 < cl+u-2 then cl+u-2 else 0)+1)+((cl+u+1-1)·28+14+(1+((if 0 < cl+u+1-2 then cl+u+1-2 else 0)+1)))))))))+(W1·((w1-1)·((2^(i)-1)·14)+w1·(2^(w1-1-i)-1)+((D-1)·28+((if 0 < D-2 then D-2 else 0)+1)+D))+(D+W1·((w1/2-1)·((2^(i)-1)·14)+((w1-w1/2-1)·((2^(i)-1)·14)+((w1/2)·(2^(w1/2-1-i)-1)+(w1-w1/2)·(2^(w1-w1/2-1-i)-1))))))+(f+1+(mx·((gradBits-1)·28+((if 0 < gradBits-2 then gradBits-2 else 0)+1)+1)+my·((gradBits-1)·28+((if 0 < gradBits-2 then gradBits-2 else 0)+1)+1))), frame: m·3+(maskBits·3+(P·(W1·((if w1 < m-j·w1 then w1 else m-j·w1)·3+(1+(3+(w1-1)·(3+(2^(i)-1)·20))+(2^(w1)·(D·3)+(w1·((2^(w1-1-i)-1)·7)+(w1·3+1)))+((D-1)·55+(D·3+((if 0 < D-2 then D-2 else 0)·18+15))+(D·4+(if w1 < m-j·w1 then w1 else m-j·w1)·3))))+((D-cl)·(D-1-u+1+((D-1-u+1-1)·55+23+((D-1-u+1)·3+(12+((if 0 < D-1-u+1-2 then D-1-u+1-2 else 0)·18+15)))+(D-1-u+1))+((D-1-u)·3+((D-1-u-1)·55+((D-1-u)·3+((if 0 < D-1-u-2 then D-1-u-2 else 0)·18+15))+(D-1-u)·3)))+((2·w3)·3+(1+(3+(2·w3-1)·(3+(2^(i)-1)·20))+(2^(2·w3)·((ell+1)·3)+((2·w3)·((2^(2·w3-1-i)-1)·7)+((2·w3)·3+1)))+((2·w3)·3+((W3a-2)·(W3b·(w3·3+(w3·3+(1+(3+(2·w3-1)·(3+(2^(i)-1)·20))+(2^(2·w3)·((ell+1)·3)+((2·w3)·((2^(2·w3-1-i)-1)·7)+((2·w3)·3+1)))+((ell+1-1)·55+((ell+1)·3+((if 0 < ell+1-2 then ell+1-2 else 0)·18+15))+((ell+1)·4+(3+((ell+1)·3+((ell+1-1)·55+((ell+1)·3+((if 0 < ell+1-2 then ell+1-2 else 0)·18+15))+(ell+1)·3)+4)+(w3·3+w3·3)))))))+((ell+1)·3+((ell+1)·3+(ell+1)·3)+(ell+1)·4))+(ell+1))))+(W4·(w4·3+(1+(3+(w4-1)·(3+(2^(i)-1)·20))+(2^(w4)·((f+1)·3)+(w4·((2^(w4-1-i)-1)·7)+(w4·3+1)))+((f+1-1)·55+((f+1)·3+((if 0 < f+1-2 then f+1-2 else 0)·18+15))+((f+1)·4+(3+((f+1)·3+((f+1-1)·55+((f+1)·3+((if 0 < f+1-2 then f+1-2 else 0)·18+15))+(f+1)·3)+4)+(1+(3+(w4-1)·(3+(2^(i)-1)·20))+(2^(w4)·((f+1)·3)+(w4·((2^(w4-1-i)-1)·7)+(w4·3+1)))+((f+1-1)·55+23+(3+(1+(3+(12+((if 0 < f+1-2 then f+1-2 else 0)·18+15)))))+(f+1)·4)+(1+(3+(w4/2-1)·(3+(2^(i)-1)·20))+(1+(3+(w4-w4/2-1)·(3+(2^(i)-1)·20))+((f+1)·(2^(w4/2)·(2^(w4-w4/2)·3))+((w4/2)·((2^(w4/2-1-i)-1)·7)+((w4/2)·3+1)+((w4-w4/2)·((2^(w4-w4/2-1-i)-1)·7)+((w4-w4/2)·3+1)))))+w4·3)))))))+((W3a-2)·(W3b·(w3·3+(w3·3+(1+(3+(2·w3-1)·(3+(2^(i)-1)·20))+(2^(2·w3)·((ell+1)·3)+((2·w3)·((2^(2·w3-1-i)-1)·7)+((2·w3)·3+1)))+((ell+1-1)·55+((ell+1)·3+((if 0 < ell+1-2 then ell+1-2 else 0)·18+15))+((ell+1)·4+(3+((ell+1)·3+((ell+1-1)·55+((ell+1)·3+((if 0 < ell+1-2 then ell+1-2 else 0)·18+15))+(ell+1)·3)+4)+(1+(1+(1+(1+(3+(2·w3-1)·(3+(2^(i)-1)·20))+(2^(2·w3)·((ell+1)·3)+((2·w3)·((2^(2·w3-1-i)-1)·7)+((2·w3)·3+1)))+((ell+1-1)·55+23+(3+(1+(3+(12+((if 0 < ell+1-2 then ell+1-2 else 0)·18+15)))))+(ell+1)·4)+(1+(3+((2·w3)/2-1)·(3+(2^(i)-1)·20))+(1+(3+(2·w3-(2·w3)/2-1)·(3+(2^(i)-1)·20))+((ell+1)·(2^((2·w3)/2)·(2^(2·w3-(2·w3)/2)·3))+(((2·w3)/2)·((2^((2·w3)/2-1-i)-1)·7)+(((2·w3)/2)·3+1)+((2·w3-(2·w3)/2)·((2^(2·w3-(2·w3)/2-1-i)-1)·7)+((2·w3-(2·w3)/2)·3+1)))))+(w3·3+w3·3))))))))))))+(ell+1+((ell+1)·3+((ell+1)·3+(ell+1)·3)+W3b·(w3·3+(w3·3+(1+(3+(2·w3-1)·(3+(2^(i)-1)·20))+(2^(2·w3)·((ell+1)·3)+((2·w3)·((2^(2·w3-1-i)-1)·7)+((2·w3)·3+1)))+((ell+1-1)·55+((ell+1)·3+((if 0 < ell+1-2 then ell+1-2 else 0)·18+15))+((ell+1)·4+(3+((ell+1)·3+((ell+1-1)·55+((ell+1)·3+((if 0 < ell+1-2 then ell+1-2 else 0)·18+15))+(ell+1)·3)+4)+(1+(1+(1+(1+(3+(2·w3-1)·(3+(2^(i)-1)·20))+(2^(2·w3)·((ell+1)·3)+((2·w3)·((2^(2·w3-1-i)-1)·7)+((2·w3)·3+1)))+((ell+1-1)·55+23+(3+(1+(3+(12+((if 0 < ell+1-2 then ell+1-2 else 0)·18+15)))))+(ell+1)·4)+(1+(3+((2·w3)/2-1)·(3+(2^(i)-1)·20))+(1+(3+(2·w3-(2·w3)/2-1)·(3+(2^(i)-1)·20))+((ell+1)·(2^((2·w3)/2)·(2^(2·w3-(2·w3)/2)·3))+(((2·w3)/2)·((2^((2·w3)/2-1-i)-1)·7)+(((2·w3)/2)·3+1)+((2·w3-(2·w3)/2)·((2^(2·w3-(2·w3)/2-1-i)-1)·7)+((2·w3-(2·w3)/2)·3+1)))))+(w3·3+w3·3)))))))))))))))+(ell+1+((ell+1)·4+((2·w3)·3+(1+(3+((2·w3)/2-1)·(3+(2^(i)-1)·20))+(1+(3+(2·w3-(2·w3)/2-1)·(3+(2^(i)-1)·20))+((ell+1)·(2^((2·w3)/2)·(2^(2·w3-(2·w3)/2)·3))+(((2·w3)/2)·((2^((2·w3)/2-1-i)-1)·7)+(((2·w3)/2)·3+1)+((2·w3-(2·w3)/2)·((2^(2·w3-(2·w3)/2-1-i)-1)·7)+((2·w3-(2·w3)/2)·3+1)))))+(2·w3)·3))))+(D-cl)·((cl+u)·3+((cl+u-1)·55+((cl+u)·3+((if 0 < cl+u-2 then cl+u-2 else 0)·18+15))+(cl+u)·3)+(cl+u+1+((cl+u+1-1)·55+23+((cl+u+1)·3+(12+((if 0 < cl+u+1-2 then cl+u+1-2 else 0)·18+15)))+(cl+u+1)))))))))+(W1·((if w1 < m-j·w1 then w1 else m-j·w1)·3+(1+(3+(w1-1)·(3+(2^(i)-1)·20))+(2^(w1)·(D·3)+(w1·((2^(w1-1-i)-1)·7)+(w1·3+1)))+((D-1)·55+(D·3+((if 0 < D-2 then D-2 else 0)·18+15))+(D·4+(if w1 < m-j·w1 then w1 else m-j·w1)·3))))+(D+W1·(w1·3+(1+(3+(w1/2-1)·(3+(2^(i)-1)·20))+(1+(3+(w1-w1/2-1)·(3+(2^(i)-1)·20))+(D·(2^(w1/2)·(2^(w1-w1/2)·3))+((w1/2)·((2^(w1/2-1-i)-1)·7)+((w1/2)·3+1)+((w1-w1/2)·((2^(w1-w1/2-1-i)-1)·7)+((w1-w1/2)·3+1)))))+w1·3)))))+(f+1+(gradBits·3+(mx·(((if gradBits < mx-k then gradBits else mx-k)-1)·3+((gradBits-1)·55+(gradBits·3+((if 0 < gradBits-2 then gradBits-2 else 0)·18+15))+((if gradBits < mx-k then gradBits else mx-k)-1)·3)+3)+my·(((if gradBits < my-k then gradBits else my-k)-1)·3+((gradBits-1)·55+(gradBits·3+((if 0 < gradBits-2 then gradBits-2 else 0)·18+15))+((if gradBits < my-k then gradBits else my-k)-1)·3)+3))))), magicT: P·(W1·((w1-1)·((2^(i)-1)·7)+(D-1)·14)+((D-cl)·((D-1-u+1-1)·14+7+(D-1-u-1)·14)+((2·w3-1)·((2^(i)-1)·7)+(W3a-2)·(W3b·((2·w3-1)·((2^(i)-1)·7)+((ell+1-1)·14+(ell+1-1)·14)))+(W4·((w4-1)·((2^(i)-1)·7)+((f+1-1)·14+((f+1-1)·14+((w4-1)·((2^(i)-1)·7)+((f+1-1)·14+7)+((w4/2-1)·((2^(i)-1)·7)+(w4-w4/2-1)·((2^(i)-1)·7))))))+((W3a-2)·(W3b·((2·w3-1)·((2^(i)-1)·7)+((ell+1-1)·14+((ell+1-1)·14+((2·w3-1)·((2^(i)-1)·7)+((ell+1-1)·14+7)+(((2·w3)/2-1)·((2^(i)-1)·7)+(2·w3-(2·w3)/2-1)·((2^(i)-1)·7))))))+W3b·((2·w3-1)·((2^(i)-1)·7)+((ell+1-1)·14+((ell+1-1)·14+((2·w3-1)·((2^(i)-1)·7)+((ell+1-1)·14+7)+(((2·w3)/2-1)·((2^(i)-1)·7)+(2·w3-(2·w3)/2-1)·((2^(i)-1)·7)))))))+(((2·w3)/2-1)·((2^(i)-1)·7)+(2·w3-(2·w3)/2-1)·((2^(i)-1)·7))+(D-cl)·((cl+u-1)·14+((cl+u+1-1)·14+7)))))))+(W1·((w1-1)·((2^(i)-1)·7)+(D-1)·14)+W1·((w1/2-1)·((2^(i)-1)·7)+(w1-w1/2-1)·((2^(i)-1)·7)))+(gradBits·tSynth[gradBits-i-1+1]+(mx·((gradBits-1)·14)+my·((gradBits-1)·14))), bound: exact }

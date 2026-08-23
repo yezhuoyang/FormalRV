@@ -308,6 +308,20 @@ inductive PPMSymN where
   A number invented here would be a resource estimate with no source. -/
   | ppmRot (axis : List PFactorS) (exp : GExpr) (magic : GExpr)
            (ancLo ancHi : GExpr) (cLo cHi : GExpr)
+  /-- **A CLIFFORD FRAME UPDATE** — `frame(pi/2^2) Z q[0]`.  ⚠⚠ ADDED 2026-08-23, AT THE END.
+
+  ★★ PPM HAS NO ROTATION INSTRUCTION.  The only physical operation is a joint Pauli
+  measurement; a Clifford is never EXECUTED, it is commuted into the frame, which is exactly why
+  Litinski calls Clifford gates free.  Leaving `rot Z q[i] by pi/2^2` in the artifact wrote an
+  S-type Clifford as though the hardware had an instruction for it.  It does not.
+
+  ★ `frameP` carries a PAULI frame update; this carries a CLIFFORD one, and they are different
+  groups, so they are different instructions rather than one with a flag.  Zero physical
+  operations either way.
+
+  ⚠ It reuses `RotSym` so the SIGN survives: `P_{-π/4}` and `P_{π/4}` are different frame
+  updates, and 380 of the corpus's 1032 S-type rotations are negative. -/
+  | frameC (r : RotSym)
   deriving Repr, DecidableEq
 
 /-- **SUBSTITUTE A GADGET'S PARAMETERS.**  ⚠ Phase L0: inlining a `call` means replacing the
@@ -323,6 +337,8 @@ def PPMSymN.substE (σ : List (String × GExpr)) : PPMSymN → PPMSymN
   | .meas q c       => .meas (q.subst σ) (c.subst σ)
   | .measP P d      => .measP (P.map (fun f => ⟨f.qubit.subst σ, f.kind, f.reg⟩)) (d.subst σ)
   | .frameP P       => .frameP (P.map (fun f => ⟨f.qubit.subst σ, f.kind, f.reg⟩))
+  | .frameC r       => .frameC ⟨r.neg, r.exp.subst σ,
+                                r.axis.map (fun f => ⟨f.qubit.subst σ, f.kind, f.reg⟩)⟩
   | .cond c b       => .cond (c.subst σ) (PPMSymN.substE σ b)
   | .app a b        => .app (PPMSymN.substE σ a) (PPMSymN.substE σ b)
   | .embed o b      => .embed (o.subst σ) (PPMSymN.substE σ b)
@@ -632,17 +648,45 @@ to every `q` factor, so an injection ancilla in the `q` space would move with th
 -- straight into another gadget's data.  Same for the outcome bits: `m[0]`/`m[1]` are the PPM
 outcome register, so a gadget body never has to know the program's record width to avoid it. -/
 
-/-- One π/8 rotation, replaced by the injection that performs it. -/
+/-- One π/8 rotation, replaced by the injection that performs it.
+
+⚠ THE CORRECTION IS A **FRAME** UPDATE, NOT A ROTATION.  Writing it as `rot <P> by pi/2^2` would
+put an S-type Clifford back into the artifact -- the very thing this pass removes -- and since that
+rotation would itself need eliminating, the pass would not terminate. -/
 def injectTRot (a : GExpr) (r : RotSym) : PPMSymN :=
   .app (.prepMagic .tState a) <|
   .app (.measP (r.axis ++ [⟨a, .z, .anc⟩]) ⟨.lit 0, .m⟩) <|
-  .app (.cond ⟨.lit 0, .m⟩ (.rot ⟨r.neg, .lit 2, r.axis⟩)) <|
+  .app (.cond ⟨.lit 0, .m⟩ (.frameC ⟨r.neg, .lit 2, r.axis⟩)) <|
   .app (.measP [⟨a, .x, .anc⟩] ⟨.lit 1, .m⟩)
        (.cond ⟨.lit 1, .m⟩ (.frameP r.axis))
 
-/-- **THE T-INJECTION PASS.**  Structure-preserving: loops stay loops, calls stay calls. -/
+/-- **THE PASS THAT REMOVES EVERY ROTATION.**  Structure-preserving: loops stay loops, calls stay
+calls.
+
+★★ PPM HAS NO ROTATION INSTRUCTION -- the only physical operation is a joint Pauli measurement.
+So each rotation goes to what it actually IS:
+
+    e = 1   π/2   the Pauli `P` itself      →  a PAULI frame update, zero operations
+    e = 2   π/4   S-type Clifford          →  a CLIFFORD frame update, zero operations
+    e = 3   π/8   non-Clifford             →  T-INJECTION: a prepared state and two measurements
+
+★ THIS MAKES THE ARTIFACT CHEAPER, NOT DEARER.  A Clifford is never executed in PPM; it is
+commuted into the frame, which is exactly why Litinski calls Clifford gates free.  The corpus's
+1032 S-type and 75 Pauli-type rotations were being written as if the hardware had an instruction
+for them, and they cost nothing at all.
+
+⚠ WHY NOT COMMUTE THEM TO THE END, as Litinski does?  **BECAUSE THAT IS AN OPTIMISATION, AND
+THIS COMPILER DOES NOT OPTIMISE -- IT ENFORCES CORRECTNESS.**  Commuting Cliffords past the π/8
+rotations is what makes a PPM schedule SHORT; it is not what makes it a PPM program.  A local frame
+update already says the right thing: the Clifford is not executed.  Reordering it would be a
+transformation whose correctness this layer would then owe a proof of, bought for a speed-up
+nothing here asked for. -/
 def PPMSymN.injectT : PPMSymN → PPMSymN
-  | .rot r              => if r.isTType then injectTRot (.lit 0) r else .rot r
+  | .rot r              =>
+      if r.isTType then injectTRot (.lit 0) r
+      else if closedE r.exp && r.exp.eval [] [] == 1 then .frameP r.axis
+      else if closedE r.exp && r.exp.eval [] [] == 2 then .frameC r
+      else .rot r
   | .app a b            => .app a.injectT b.injectT
   | .cond c b           => .cond c b.injectT
   | .embed o b          => .embed o b.injectT
@@ -651,6 +695,178 @@ def PPMSymN.injectT : PPMSymN → PPMSymN
   | .forRangeH v l h b  => .forRangeH v l h b.injectT
   | .forRangeDown v h b => .forRangeDown v h b.injectT
   | p                   => p
+
+/-! ## §2g. ★★ THE PARAMETRIC RESOURCE COUNT -- WITH CALLS RESOLVED.
+
+⚠⚠ THE `call` ARM WAS THE WHOLE PROBLEM.  `magicCount` scored a call as **0**, so `20_Grover`'s
+top-level read `0 magic` -- every one of its Toffolis is behind a gadget call.  A per-body count is
+useless as a program figure while calls are invisible.
+
+★ RESOLVING ONE NEEDS THE GADGET ENVIRONMENT AND A FUEL BOUND.  A callee is looked up and counted
+with its arguments SUBSTITUTED, so the count stays in the caller's parameters.  Recursion
+(`unaryQROMSegCoh` calls itself) makes this a recurrence rather than a lookup, and fuel is what
+makes it terminate -- so the figure is a count of the call tree UP TO `fuel` levels, which
+`countsExhausted` reports rather than hides. -/
+
+structure PPMCounts where
+  meas    : GExpr := .lit 0     -- joint Pauli measurements: the only PHYSICAL operation
+  frame   : GExpr := .lit 0     -- frame updates, Pauli and Clifford: zero physical operations
+  magicT  : GExpr := .lit 0     -- `|T⟩` states consumed
+  deriving Repr
+
+-- ⚠ `GExpr` has no `Inhabited`, so the record cannot derive one; `partial` needs it to build the
+--   recursor's default.  The zero count IS the natural inhabitant.
+instance : Inhabited PPMCounts := ⟨⟨.lit 0, .lit 0, .lit 0⟩⟩
+
+def PPMCounts.add (a b : PPMCounts) : PPMCounts :=
+  ⟨.add a.meas b.meas, .add a.frame b.frame, .add a.magicT b.magicT⟩
+
+def PPMCounts.scale (k : GExpr) (a : PPMCounts) : PPMCounts :=
+  ⟨.mul k a.meas, .mul k a.frame, .mul k a.magicT⟩
+
+def PPMCounts.fold (a : PPMCounts) : PPMCounts :=
+  ⟨foldE a.meas, foldE a.frame, foldE a.magicT⟩
+
+/-- ⚠⚠ **A MEMO TABLE, NOT A RE-EXPANSION.**  Counting a call by walking the callee AGAIN at every
+call site is exponential in the call graph: `20_Grover` with fuel 24 did not finish in ten minutes.
+Each gadget is counted ONCE, in ITS OWN parameters; a call then just SUBSTITUTES its arguments into
+that finished expression.  Linear in the program, and it is the same number. -/
+abbrev CountMemo := List (String × (List String × PPMCounts))
+
+/-- Count one body against a memo of already-counted gadgets.
+
+⚠ A CALL THE MEMO CANNOT ANSWER SCORES ZERO -- a forward reference, or a gadget that CALLS
+ITSELF.  That is a genuine hole and `countsGap` reports it; it is not silently a number. -/
+def PPMSymN.countsWith (memo : CountMemo) : PPMSymN → PPMCounts
+  | .meas _ _           => ⟨.lit 1, .lit 0, .lit 0⟩
+  | .measP _ _          => ⟨.lit 1, .lit 0, .lit 0⟩
+  | .frameP _           => ⟨.lit 0, .lit 1, .lit 0⟩
+  | .frameC _           => ⟨.lit 0, .lit 1, .lit 0⟩
+  | .prepMagic _ _      => ⟨.lit 0, .lit 0, .lit 1⟩
+  | .ppmRot _ _ m _ _ _ _ => ⟨.lit 0, .lit 0, m⟩
+  -- ⚠ A ROTATION IS NOT COUNTED: after `injectT` there are none, and the emitter refuses a file
+  --   that still has one.  Pricing it would give the illegal instruction a cost.
+  | .app a b            => (a.countsWith memo).add (b.countsWith memo)
+  | .cond _ b           => b.countsWith memo
+  | .embed _ b          => b.countsWith memo
+  -- ⚠ A BRANCH IS THE **SUM**, NOT THE MAX: this is a resource CEILING.  Which arm runs is not
+  --   known until the outcome is, so a max would understate the requirement.
+  | .ite _ x y          => (x.countsWith memo).add (y.countsWith memo)
+  | .forRange _ lo hi b => PPMCounts.scale (.sub hi lo) (b.countsWith memo)
+  | .forRangeH _ lo hi b => PPMCounts.scale (.sub hi lo) (b.countsWith memo)
+  | .forRangeDown _ hi b => PPMCounts.scale hi (b.countsWith memo)
+  | .call nm as _ =>
+      match memo.find? (fun e => e.1 == nm) with
+      | none => ⟨.lit 0, .lit 0, .lit 0⟩
+      | some (_, (ps, c)) =>
+          let σ := ps.zip as
+          ⟨c.meas.subst σ, c.frame.subst σ, c.magicT.subst σ⟩
+  -- ⚠ `nop`, `gate` and `rot` score ZERO and are written out rather than caught by a wildcard:
+  --   a `gate` means `compileGates` did not run and a `rot` means `injectT` did not, and both are
+  --   refused upstream.  A silent `_ => 0` would price a broken pipeline as a correct one.
+  | .nop | .gate _ | .rot _ => ⟨.lit 0, .lit 0, .lit 0⟩
+
+/-- One pass: each gadget counted against what this pass has produced so far, plus `seed`. -/
+def memoPass (gs : List PPMGadget) (seed : CountMemo) : CountMemo :=
+  gs.foldl (fun memo g =>
+    let m := memo ++ seed.filter (fun e => (memo.find? (fun x => x.1 == e.1)).isNone)
+    memo ++ [(g.name, (g.params, (g.body.countsWith m).fold))]) []
+
+/-- ★★ **THE MEMO, TO A FIXPOINT.**
+
+⚠⚠ ONE PASS IN DECLARATION ORDER IS NOT ENOUGH, AND THE FAILURE IS SILENT.  `40_Lookup` declares
+`unaryQROMCoh` BEFORE the `unaryQROMSegCoh` it calls, so a single forward pass scored that call `0`
+and the whole file's magic count read `0` — a plausible number, not an error.  Iterating lets a
+forward reference resolve on a later pass.
+
+⚠ TRUE RECURSION NEVER RESOLVES, and must not be made to look as though it had.
+`unaryQROMSegCoh` calls ITSELF, so each pass would add one level of the recurrence.  The count is a
+LOWER BOUND and `memoGaps` names the gadget rather than letting the number stand unqualified. -/
+def buildMemo (gs : List PPMGadget) : CountMemo :=
+  (List.range (min gs.length 8)).foldl (fun seed _ => memoPass gs seed) []
+
+/-- ⚠⚠ **THE HOLE, REPORTED RATHER THAN HIDDEN.**  Every call this count could not answer --
+a gadget not yet in the memo, which is a forward reference or RECURSION.  `unaryQROMSegCoh` calls
+itself, so its count is the body's own operations and NOT its recursive descendants: a LOWER BOUND.
+A number with an unreported gap is worse than no number. -/
+def PPMSymN.countsGap (memo : CountMemo) : PPMSymN → List String
+  | .call nm _ _        => if (memo.find? (fun e => e.1 == nm)).isSome then [] else [nm]
+  | .app a b            => a.countsGap memo ++ b.countsGap memo
+  | .cond _ b           => b.countsGap memo
+  | .embed _ b          => b.countsGap memo
+  | .ite _ x y          => x.countsGap memo ++ y.countsGap memo
+  | .forRange _ _ _ b   => b.countsGap memo
+  | .forRangeH _ _ _ b  => b.countsGap memo
+  | .forRangeDown _ _ b => b.countsGap memo
+  | _                   => []
+
+/-- Every gadget name this body calls, directly. -/
+def PPMSymN.calleesOf : PPMSymN → List String
+  | .call nm _ _        => [nm]
+  | .app a b            => a.calleesOf ++ b.calleesOf
+  | .cond _ b           => b.calleesOf
+  | .embed _ b          => b.calleesOf
+  | .ite _ x y          => x.calleesOf ++ y.calleesOf
+  | .forRange _ _ _ b   => b.calleesOf
+  | .forRangeH _ _ _ b  => b.calleesOf
+  | .forRangeDown _ _ b => b.calleesOf
+  | _                   => []
+
+/-- ★★ **THE RECURSIVE GADGETS -- the ones whose count is a LOWER BOUND.**
+
+⚠⚠ `memoGaps` CANNOT FIND THESE, and believing otherwise is the trap.  After the fixpoint a
+recursive gadget IS in the memo -- put there by an earlier pass -- so no call looks unresolved.
+What the memo holds for it is a BOUNDED UNROLLING of its recurrence, not its count.  Recursion has
+to be found in the CALL GRAPH, which is what this does: transitive closure, then self-membership. -/
+def recursiveGadgets (gs : List PPMGadget) : List String :=
+  let direct : List (String × List String) :=
+    gs.map (fun g => (g.name, g.body.calleesOf.eraseDups))
+  -- transitive closure by iteration; `gs.length` rounds suffice for a graph of that size
+  let step := fun (m : List (String × List String)) =>
+    m.map (fun (n, cs) =>
+      (n, (cs ++ cs.flatMap (fun c =>
+            match m.find? (fun e => e.1 == c) with
+            | some (_, cs') => cs'
+            | none => [])).eraseDups))
+  let closed := (List.range (min gs.length 8)).foldl (fun m _ => step m) direct
+  (closed.filter (fun (n, cs) => cs.contains n)).map Prod.fst
+
+/-- ⚠⚠ **THE CALLS THE COUNT COULD NOT ANSWER, PER GADGET.**  A gadget still unresolved after the
+fixpoint is genuinely recursive (directly or mutually), so its caller's figure is a LOWER BOUND.
+
+⚠ Measured against the FIXPOINT memo.  Measuring against a single forward pass' final table is
+what let `40_Lookup` report a clean `[]` beside a magic count of zero: the entry was added AFTER
+the gadget that needed it, so nothing looked missing. -/
+def memoGaps (gs : List PPMGadget) : List (String × String) :=
+  let memo := buildMemo gs
+  gs.flatMap (fun g => (g.body.countsGap memo).eraseDups.map (fun c => (g.name, c)))
+
+/-- ⚠ DOES THIS PROGRAM CARRY A CLIFFORD FRAME UPDATE?  The ground `PPMStmt` layer models PAULI
+frames only, so `eventsIn` DROPS these rather than mis-writing them as Paulis.  A consumer that
+grounds a program must check this first. -/
+def PPMSymN.needsCliffordFrame : PPMSymN → Bool
+  | .frameC _           => true
+  | .cond _ b           => b.needsCliffordFrame
+  | .app a b            => a.needsCliffordFrame || b.needsCliffordFrame
+  | .embed _ b          => b.needsCliffordFrame
+  | .ite _ x y          => x.needsCliffordFrame || y.needsCliffordFrame
+  | .forRange _ _ _ b   => b.needsCliffordFrame
+  | .forRangeH _ _ _ b  => b.needsCliffordFrame
+  | .forRangeDown _ _ b => b.needsCliffordFrame
+  | _                   => false
+
+/-- ★★ EVERY ROTATION STILL IN THE PROGRAM.  PPM has no rotation instruction, so after the pass
+this MUST be empty -- the emitter refuses to write a file otherwise. -/
+def PPMSymN.strayRots : PPMSymN → List RotSym
+  | .rot r              => [r]
+  | .cond _ b           => b.strayRots
+  | .app a b            => a.strayRots ++ b.strayRots
+  | .embed _ b          => b.strayRots
+  | .ite _ x y          => x.strayRots ++ y.strayRots
+  | .forRange _ _ _ b   => b.strayRots
+  | .forRangeH _ _ _ b  => b.strayRots
+  | .forRangeDown _ _ b => b.strayRots
+  | _                   => []
 
 /-- ⚠ DOES THIS PROGRAM USE THE `m` REGISTER?  A consumer that grounds it MUST bind `mBase` first,
 or the outcome bits land on top of the records. -/
@@ -746,6 +962,11 @@ partial def PPMSymN.eventsIn (genv : PPMGadgetEnv) (env : VarEnv) (aenv : ArrEnv
                               (fun a b => a.qubit ≤ b.qubit)) (dst.eval env aenv)]
   | .frameP P    => [.frameP ((P.map (fun f => (⟨f.reg.offset off + f.qubit.eval env aenv, f.kind⟩ : PFactor))).mergeSort
                               (fun a b => a.qubit ≤ b.qubit))]
+  -- ⚠⚠ A CLIFFORD FRAME UPDATE HAS NO GROUND `PPMStmt`.  `PPMStmt.frame` carries a PAULI, and
+  --   emitting one here would write `Z` where the program said `S` -- a WRONG instruction, not a
+  --   lossy one.  So it produces nothing, and the loss is reported by `needsCliffordFrame` rather
+  --   than defended by a default; a consumer that grounds a program must check it first.
+  | .frameC _    => []
   | .cond c b    => [.cond (c.eval env aenv) (PPMSymN.eventsIn genv env aenv off b)]
   | .app p q     => PPMSymN.eventsIn genv env aenv off p ++ PPMSymN.eventsIn genv env aenv off q
   | .embed o b   => PPMSymN.eventsIn genv env aenv (off + o.eval env aenv) b
@@ -793,6 +1014,7 @@ the calls that THIS elaboration actually dropped — a call inside a zero-trip l
 and is not counted.  Pair it with `refusals` at every count; neither alone is sound. -/
 partial def PPMSymN.callRefusals (genv : PPMGadgetEnv) (env : VarEnv) (aenv : ArrEnv) :
     PPMSymN → Nat
+  | .frameC _ => 0
   | .call nm as m =>
       match genv.find? (fun g => g.name == nm) with
       | none   => 1
@@ -842,6 +1064,11 @@ def PPMSymN.events (env : VarEnv) (aenv : ArrEnv) (off : Nat) : PPMSymN → List
                               (fun a b => a.qubit ≤ b.qubit)) (dst.eval env aenv)]
   | .frameP P    => [.frameP ((P.map (fun f => (⟨f.reg.offset off + f.qubit.eval env aenv, f.kind⟩ : PFactor))).mergeSort
                               (fun a b => a.qubit ≤ b.qubit))]
+  -- ⚠⚠ A CLIFFORD FRAME UPDATE HAS NO GROUND `PPMStmt`.  `PPMStmt.frame` carries a PAULI, and
+  --   emitting one here would write `Z` where the program said `S` -- a WRONG instruction, not a
+  --   lossy one.  So it produces nothing, and the loss is reported by `needsCliffordFrame` rather
+  --   than defended by a default; a consumer that grounds a program must check it first.
+  | .frameC _    => []
   | .cond c b    => [.cond (c.eval env aenv) (PPMSymN.events env aenv off b)]
   | .app p q     => PPMSymN.events env aenv off p ++ PPMSymN.events env aenv off q
   | .embed o b   => PPMSymN.events env aenv (off + o.eval env aenv) b

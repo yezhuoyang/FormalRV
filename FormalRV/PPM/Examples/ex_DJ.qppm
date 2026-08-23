@@ -3,25 +3,28 @@ params  n, a, rec
 gadget djOracle(n, a):
   for 0 <= i < n:
     if (a >> i) % 2 = 1:
-      rot Z q[i] X q[n] by pi/2^2
-      rot Z q[i] by -pi/2^2
-      rot X q[n] by -pi/2^2
+      frame(pi/2^2) Z q[i] X q[n]
+      frame(-pi/2^2) Z q[i]
+      frame(-pi/2^2) X q[n]
 
 program[q: rec+n, c: rec+n+n]:
   for 0 <= i < n:
-    rot Z q[i] by pi/2^2
-    rot X q[i] by pi/2^2
-    rot Z q[i] by pi/2^2
-  rot X q[n] by pi/2^1
-  rot Z q[n] by pi/2^2
-  rot X q[n] by pi/2^2
-  rot Z q[n] by pi/2^2
+    frame(pi/2^2) Z q[i]
+    frame(pi/2^2) X q[i]
+    frame(pi/2^2) Z q[i]
+  frame X q[n]
+  frame(pi/2^2) Z q[n]
+  frame(pi/2^2) X q[n]
+  frame(pi/2^2) Z q[n]
   djOracle(n, a) @ id()
   for 0 <= i < n:
-    rot Z q[i] by pi/2^2
-    rot X q[i] by pi/2^2
-    rot Z q[i] by pi/2^2
+    frame(pi/2^2) Z q[i]
+    frame(pi/2^2) X q[i]
+    frame(pi/2^2) Z q[i]
   for 0 <= i < n:
     measure Z q[i] -> c[rec+n+i]
     when c[rec+n+i]:
-      rot X q[i] by pi/2^1
+      frame X q[i]
+
+spec program:
+  resource  { meas: n, frame: n·3+(1+(3+(n·3+(n·3+n)))), magicT: 0, bound: exact }

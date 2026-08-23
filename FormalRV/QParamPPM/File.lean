@@ -70,6 +70,35 @@ partial def parseStmt (ln ind : Nat) (l : String) (rest : Lines) :
     match (l.drop 8).toString.splitOn "->" with
     | [p, dst] => return (← measStmt (← parsePauli p) (← parseSlot dst), rest)
     | _ => .error s!"line {ln}: expected `measure <P> -> c[e]` or `-> m[e]`"
+  -- ★ `frame(pi/2^e) <P>` — a CLIFFORD frame update.  Tested BEFORE `frame `, since `frame(` does
+  --   not start with `frame ` but a careless reorder would still shadow it.
+  else if l.startsWith "frame(" then
+    -- ⚠⚠ THE ANGLE'S OWN PARENTHESES MUST BE MATCHED, NOT SPLIT ON.  `rzRotSym` builds
+    --   `exp = k+1`, so a folded exponent prints as `frame(pi/2^(0+2)) Z q[0]` and `splitOn ")"`
+    --   cuts at the INNER `)`, leaving the angle `pi/2^(0+2` -- "unparseable index expression: (0".
+    --   The NINTH occurrence of this defect class here (`parseCall` on `(`, `parseFor` on `<`,
+    --   `ppmrot` on `)`), and the round-trip caught it the first time it ran.
+    let afterOpen := (l.drop 6).toString
+    let closeAt : Option Nat := Id.run do
+      let mut depth := 0
+      for (c, i) in afterOpen.toList.zipIdx do
+        if c == '(' then depth := depth + 1
+        else if c == ')' then
+          if depth == 0 then return some i else depth := depth - 1
+      return none
+    match closeAt with
+    | none => .error s!"line {ln}: `frame(` has no matching `)`"
+    | some ci =>
+        let pauli := String.ofList (afterOpen.toList.drop (ci + 1))
+        let a := (String.ofList (afterOpen.toList.take ci)).trim
+        let (neg, body) := if a.startsWith "-" then (true, (a.drop 1).toString) else (false, a)
+        if !body.startsWith "pi/2^" then
+          .error s!"line {ln}: expected `frame(pi/2^e) <P>`, got angle `{a}`"
+        else do
+          let e ← parseExpr (body.drop 5).toString
+          let P ← parsePauli pauli
+          if P.isEmpty then .error s!"line {ln}: `frame(…)` needs at least one Pauli factor"
+          else return (.frameC ⟨neg, e, P⟩, rest)
   else if l.startsWith "frame " then
     return (← frameStmt (← parsePauli (l.drop 6).toString), rest)
   -- ★ THE TWO LEAVES THE GRAMMAR USED TO LACK.  Both are tested BEFORE the gadget-call branch,

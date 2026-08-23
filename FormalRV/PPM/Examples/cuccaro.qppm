@@ -1,193 +1,193 @@
 params  n, bits, base, cst, N, flag
 
 gadget ccMAJ(a, b, cw):
-  rot Z q[cw] X q[b] by pi/2^2
-  rot Z q[cw] by -pi/2^2
-  rot X q[b] by -pi/2^2
-  rot Z q[cw] X q[a] by pi/2^2
-  rot Z q[cw] by -pi/2^2
-  rot X q[a] by -pi/2^2
-  rot Z q[cw] by pi/2^2
-  rot X q[cw] by pi/2^2
-  rot Z q[cw] by pi/2^2
+  frame(pi/2^2) Z q[cw] X q[b]
+  frame(-pi/2^2) Z q[cw]
+  frame(-pi/2^2) X q[b]
+  frame(pi/2^2) Z q[cw] X q[a]
+  frame(-pi/2^2) Z q[cw]
+  frame(-pi/2^2) X q[a]
+  frame(pi/2^2) Z q[cw]
+  frame(pi/2^2) X q[cw]
+  frame(pi/2^2) Z q[cw]
   prepare |T> -> anc[0]
   measure Z q[a] Z anc[0] -> m[0]
   when m[0]:
-    rot Z q[a] by pi/2^2
+    frame(pi/2^2) Z q[a]
   measure X anc[0] -> m[1]
   when m[1]:
     frame Z q[a]
   prepare |T> -> anc[0]
   measure Z q[b] Z anc[0] -> m[0]
   when m[0]:
-    rot Z q[b] by pi/2^2
+    frame(pi/2^2) Z q[b]
   measure X anc[0] -> m[1]
   when m[1]:
     frame Z q[b]
   prepare |T> -> anc[0]
   measure Z q[cw] Z anc[0] -> m[0]
   when m[0]:
-    rot Z q[cw] by pi/2^2
+    frame(pi/2^2) Z q[cw]
   measure X anc[0] -> m[1]
   when m[1]:
     frame Z q[cw]
   prepare |T> -> anc[0]
   measure Z q[a] Z q[b] Z anc[0] -> m[0]
   when m[0]:
-    rot Z q[a] Z q[b] by -pi/2^2
+    frame(-pi/2^2) Z q[a] Z q[b]
   measure X anc[0] -> m[1]
   when m[1]:
     frame Z q[a] Z q[b]
   prepare |T> -> anc[0]
   measure Z q[a] Z q[cw] Z anc[0] -> m[0]
   when m[0]:
-    rot Z q[a] Z q[cw] by -pi/2^2
+    frame(-pi/2^2) Z q[a] Z q[cw]
   measure X anc[0] -> m[1]
   when m[1]:
     frame Z q[a] Z q[cw]
   prepare |T> -> anc[0]
   measure Z q[b] Z q[cw] Z anc[0] -> m[0]
   when m[0]:
-    rot Z q[b] Z q[cw] by -pi/2^2
+    frame(-pi/2^2) Z q[b] Z q[cw]
   measure X anc[0] -> m[1]
   when m[1]:
     frame Z q[b] Z q[cw]
   prepare |T> -> anc[0]
   measure Z q[a] Z q[b] Z q[cw] Z anc[0] -> m[0]
   when m[0]:
-    rot Z q[a] Z q[b] Z q[cw] by pi/2^2
+    frame(pi/2^2) Z q[a] Z q[b] Z q[cw]
   measure X anc[0] -> m[1]
   when m[1]:
     frame Z q[a] Z q[b] Z q[cw]
-  rot Z q[cw] by pi/2^2
-  rot X q[cw] by pi/2^2
-  rot Z q[cw] by pi/2^2
+  frame(pi/2^2) Z q[cw]
+  frame(pi/2^2) X q[cw]
+  frame(pi/2^2) Z q[cw]
 
 gadget ccUMA(a, b, cw):
-  rot Z q[cw] by pi/2^2
-  rot X q[cw] by pi/2^2
-  rot Z q[cw] by pi/2^2
+  frame(pi/2^2) Z q[cw]
+  frame(pi/2^2) X q[cw]
+  frame(pi/2^2) Z q[cw]
   prepare |T> -> anc[0]
   measure Z q[a] Z anc[0] -> m[0]
   when m[0]:
-    rot Z q[a] by pi/2^2
+    frame(pi/2^2) Z q[a]
   measure X anc[0] -> m[1]
   when m[1]:
     frame Z q[a]
   prepare |T> -> anc[0]
   measure Z q[b] Z anc[0] -> m[0]
   when m[0]:
-    rot Z q[b] by pi/2^2
+    frame(pi/2^2) Z q[b]
   measure X anc[0] -> m[1]
   when m[1]:
     frame Z q[b]
   prepare |T> -> anc[0]
   measure Z q[cw] Z anc[0] -> m[0]
   when m[0]:
-    rot Z q[cw] by pi/2^2
+    frame(pi/2^2) Z q[cw]
   measure X anc[0] -> m[1]
   when m[1]:
     frame Z q[cw]
   prepare |T> -> anc[0]
   measure Z q[a] Z q[b] Z anc[0] -> m[0]
   when m[0]:
-    rot Z q[a] Z q[b] by -pi/2^2
+    frame(-pi/2^2) Z q[a] Z q[b]
   measure X anc[0] -> m[1]
   when m[1]:
     frame Z q[a] Z q[b]
   prepare |T> -> anc[0]
   measure Z q[a] Z q[cw] Z anc[0] -> m[0]
   when m[0]:
-    rot Z q[a] Z q[cw] by -pi/2^2
+    frame(-pi/2^2) Z q[a] Z q[cw]
   measure X anc[0] -> m[1]
   when m[1]:
     frame Z q[a] Z q[cw]
   prepare |T> -> anc[0]
   measure Z q[b] Z q[cw] Z anc[0] -> m[0]
   when m[0]:
-    rot Z q[b] Z q[cw] by -pi/2^2
+    frame(-pi/2^2) Z q[b] Z q[cw]
   measure X anc[0] -> m[1]
   when m[1]:
     frame Z q[b] Z q[cw]
   prepare |T> -> anc[0]
   measure Z q[a] Z q[b] Z q[cw] Z anc[0] -> m[0]
   when m[0]:
-    rot Z q[a] Z q[b] Z q[cw] by pi/2^2
+    frame(pi/2^2) Z q[a] Z q[b] Z q[cw]
   measure X anc[0] -> m[1]
   when m[1]:
     frame Z q[a] Z q[b] Z q[cw]
-  rot Z q[cw] by pi/2^2
-  rot X q[cw] by pi/2^2
-  rot Z q[cw] by pi/2^2
-  rot Z q[cw] X q[a] by pi/2^2
-  rot Z q[cw] by -pi/2^2
-  rot X q[a] by -pi/2^2
-  rot Z q[a] X q[b] by pi/2^2
-  rot Z q[a] by -pi/2^2
-  rot X q[b] by -pi/2^2
+  frame(pi/2^2) Z q[cw]
+  frame(pi/2^2) X q[cw]
+  frame(pi/2^2) Z q[cw]
+  frame(pi/2^2) Z q[cw] X q[a]
+  frame(-pi/2^2) Z q[cw]
+  frame(-pi/2^2) X q[a]
+  frame(pi/2^2) Z q[a] X q[b]
+  frame(-pi/2^2) Z q[a]
+  frame(-pi/2^2) X q[b]
 
 gadget ccMAJinv(a, b, cw):
-  rot Z q[cw] by pi/2^2
-  rot X q[cw] by pi/2^2
-  rot Z q[cw] by pi/2^2
+  frame(pi/2^2) Z q[cw]
+  frame(pi/2^2) X q[cw]
+  frame(pi/2^2) Z q[cw]
   prepare |T> -> anc[0]
   measure Z q[a] Z anc[0] -> m[0]
   when m[0]:
-    rot Z q[a] by pi/2^2
+    frame(pi/2^2) Z q[a]
   measure X anc[0] -> m[1]
   when m[1]:
     frame Z q[a]
   prepare |T> -> anc[0]
   measure Z q[b] Z anc[0] -> m[0]
   when m[0]:
-    rot Z q[b] by pi/2^2
+    frame(pi/2^2) Z q[b]
   measure X anc[0] -> m[1]
   when m[1]:
     frame Z q[b]
   prepare |T> -> anc[0]
   measure Z q[cw] Z anc[0] -> m[0]
   when m[0]:
-    rot Z q[cw] by pi/2^2
+    frame(pi/2^2) Z q[cw]
   measure X anc[0] -> m[1]
   when m[1]:
     frame Z q[cw]
   prepare |T> -> anc[0]
   measure Z q[a] Z q[b] Z anc[0] -> m[0]
   when m[0]:
-    rot Z q[a] Z q[b] by -pi/2^2
+    frame(-pi/2^2) Z q[a] Z q[b]
   measure X anc[0] -> m[1]
   when m[1]:
     frame Z q[a] Z q[b]
   prepare |T> -> anc[0]
   measure Z q[a] Z q[cw] Z anc[0] -> m[0]
   when m[0]:
-    rot Z q[a] Z q[cw] by -pi/2^2
+    frame(-pi/2^2) Z q[a] Z q[cw]
   measure X anc[0] -> m[1]
   when m[1]:
     frame Z q[a] Z q[cw]
   prepare |T> -> anc[0]
   measure Z q[b] Z q[cw] Z anc[0] -> m[0]
   when m[0]:
-    rot Z q[b] Z q[cw] by -pi/2^2
+    frame(-pi/2^2) Z q[b] Z q[cw]
   measure X anc[0] -> m[1]
   when m[1]:
     frame Z q[b] Z q[cw]
   prepare |T> -> anc[0]
   measure Z q[a] Z q[b] Z q[cw] Z anc[0] -> m[0]
   when m[0]:
-    rot Z q[a] Z q[b] Z q[cw] by pi/2^2
+    frame(pi/2^2) Z q[a] Z q[b] Z q[cw]
   measure X anc[0] -> m[1]
   when m[1]:
     frame Z q[a] Z q[b] Z q[cw]
-  rot Z q[cw] by pi/2^2
-  rot X q[cw] by pi/2^2
-  rot Z q[cw] by pi/2^2
-  rot Z q[cw] X q[a] by pi/2^2
-  rot Z q[cw] by -pi/2^2
-  rot X q[a] by -pi/2^2
-  rot Z q[cw] X q[b] by pi/2^2
-  rot Z q[cw] by -pi/2^2
-  rot X q[b] by -pi/2^2
+  frame(pi/2^2) Z q[cw]
+  frame(pi/2^2) X q[cw]
+  frame(pi/2^2) Z q[cw]
+  frame(pi/2^2) Z q[cw] X q[a]
+  frame(-pi/2^2) Z q[cw]
+  frame(-pi/2^2) X q[a]
+  frame(pi/2^2) Z q[cw] X q[b]
+  frame(-pi/2^2) Z q[cw]
+  frame(-pi/2^2) X q[b]
 
 gadget ccMajChain(n, base):
   for 0 <= k < n headfirst:
@@ -208,7 +208,7 @@ gadget ccAdder(n, base):
 gadget ccPrepareConstRead(bits, base, cst):
   for 0 <= b < bits:
     if (cst >> b) % 2 = 1:
-      rot X q[base+2·b+2] by pi/2^1
+      frame X q[base+2·b+2]
 
 gadget ccAddConst(bits, base, cst):
   ccPrepareConstRead(bits, base, cst) @ id()
@@ -228,18 +228,18 @@ gadget ccSubConstReverseOnly(bits, base, N):
 
 gadget ccCompareConst(bits, base, N, flag):
   ccCompareConstForward(bits, base, N) @ id()
-  rot Z q[base+2·bits] X q[flag] by pi/2^2
-  rot Z q[base+2·bits] by -pi/2^2
-  rot X q[flag] by -pi/2^2
+  frame(pi/2^2) Z q[base+2·bits] X q[flag]
+  frame(-pi/2^2) Z q[base+2·bits]
+  frame(-pi/2^2) X q[flag]
   ccMajChainInv(bits, base) @ id()
   ccPrepareConstRead(bits, base, 2^(bits)-N) @ id()
 
 gadget ccPrepareMaskedConstRead(bits, base, cst, ctl):
   for 0 <= b < bits:
     if (cst >> b) % 2 = 1:
-      rot Z q[ctl] X q[base+2·b+2] by pi/2^2
-      rot Z q[ctl] by -pi/2^2
-      rot X q[base+2·b+2] by -pi/2^2
+      frame(pi/2^2) Z q[ctl] X q[base+2·b+2]
+      frame(-pi/2^2) Z q[ctl]
+      frame(-pi/2^2) X q[base+2·b+2]
 
 gadget ccCondAdd(bits, base, cst, ctl):
   ccPrepareMaskedConstRead(bits, base, cst, ctl) @ id()
@@ -252,9 +252,9 @@ gadget ccCondSub(bits, base, N, ctl):
 gadget ccCtrlCompareConst(bits, base, cst, ctl, flag):
   ccPrepareMaskedConstRead(bits, base, 2^(bits)-cst, ctl) @ id()
   ccMajChain(bits, base) @ id()
-  rot Z q[base+2·bits] X q[flag] by pi/2^2
-  rot Z q[base+2·bits] by -pi/2^2
-  rot X q[flag] by -pi/2^2
+  frame(pi/2^2) Z q[base+2·bits] X q[flag]
+  frame(-pi/2^2) Z q[base+2·bits]
+  frame(-pi/2^2) X q[flag]
   ccMajChainInv(bits, base) @ id()
   ccPrepareMaskedConstRead(bits, base, 2^(bits)-cst, ctl) @ id()
 
@@ -264,7 +264,10 @@ gadget ccCtrlModAddConst(bits, base, N, cst, ctl, flag):
     ccCompareConst(bits, base, N, flag) @ id()
     ccCondSub(bits, base, N, flag) @ id()
     ccCtrlCompareConst(bits, base, cst, ctl, flag) @ id()
-    rot Z q[ctl] X q[flag] by pi/2^2
-    rot Z q[ctl] by -pi/2^2
-    rot X q[flag] by -pi/2^2
+    frame(pi/2^2) Z q[ctl] X q[flag]
+    frame(-pi/2^2) Z q[ctl]
+    frame(-pi/2^2) X q[flag]
 
+
+spec program:
+  resource  { meas: 0, frame: 0, magicT: 0, bound: library-no-entry-point }

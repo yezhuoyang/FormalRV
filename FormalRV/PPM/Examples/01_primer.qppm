@@ -1,37 +1,37 @@
 params  theta, phaseNum, phaseDen
 
 gadget probe():
-  rot Z q[0] X q[1] by pi/2^2
-  rot Z q[0] by -pi/2^2
-  rot X q[1] by -pi/2^2
+  frame(pi/2^2) Z q[0] X q[1]
+  frame(-pi/2^2) Z q[0]
+  frame(-pi/2^2) X q[1]
 
 gadget kickbackCX(ctl, tgt):
-  rot Z q[ctl] X q[tgt] by pi/2^2
-  rot Z q[ctl] by -pi/2^2
-  rot X q[tgt] by -pi/2^2
+  frame(pi/2^2) Z q[ctl] X q[tgt]
+  frame(-pi/2^2) Z q[ctl]
+  frame(-pi/2^2) X q[tgt]
 
 gadget qubitSwap(a, b):
-  rot Z q[a] X q[b] by pi/2^2
-  rot Z q[a] by -pi/2^2
-  rot X q[b] by -pi/2^2
-  rot Z q[b] X q[a] by pi/2^2
-  rot Z q[b] by -pi/2^2
-  rot X q[a] by -pi/2^2
-  rot Z q[a] X q[b] by pi/2^2
-  rot Z q[a] by -pi/2^2
-  rot X q[b] by -pi/2^2
+  frame(pi/2^2) Z q[a] X q[b]
+  frame(-pi/2^2) Z q[a]
+  frame(-pi/2^2) X q[b]
+  frame(pi/2^2) Z q[b] X q[a]
+  frame(-pi/2^2) Z q[b]
+  frame(-pi/2^2) X q[a]
+  frame(pi/2^2) Z q[a] X q[b]
+  frame(-pi/2^2) Z q[a]
+  frame(-pi/2^2) X q[b]
 
 gadget nparH(n, base):
   for 0 <= i < n:
-    rot Z q[base+i] by pi/2^2
-    rot X q[base+i] by pi/2^2
-    rot Z q[base+i] by pi/2^2
+    frame(pi/2^2) Z q[base+i]
+    frame(pi/2^2) X q[base+i]
+    frame(pi/2^2) Z q[base+i]
 
 gadget hLayerCollapsed(n, base):
   for 0 <= i < n:
-    rot Z q[base] by pi/2^2
-    rot X q[base] by pi/2^2
-    rot Z q[base] by pi/2^2
+    frame(pi/2^2) Z q[base]
+    frame(pi/2^2) X q[base]
+    frame(pi/2^2) Z q[base]
 
 gadget rzLadder(n, q0, j):
   for 0 <= i < n:
@@ -43,99 +43,102 @@ gadget rungCell(base, k):
   ppmrot(pi/2^(k+1+2)) Z q[base+1+k] Z q[base] with tSynth[k+1+2] magic states anc[0,synthAnc[k+1+2]) c[0,synthBits[k+1+2])
 
 gadget MAJ(a, b, cin):
-  rot Z q[cin] X q[b] by pi/2^2
-  rot Z q[cin] by -pi/2^2
-  rot X q[b] by -pi/2^2
-  rot Z q[cin] X q[a] by pi/2^2
-  rot Z q[cin] by -pi/2^2
-  rot X q[a] by -pi/2^2
-  rot Z q[cin] by pi/2^2
-  rot X q[cin] by pi/2^2
-  rot Z q[cin] by pi/2^2
+  frame(pi/2^2) Z q[cin] X q[b]
+  frame(-pi/2^2) Z q[cin]
+  frame(-pi/2^2) X q[b]
+  frame(pi/2^2) Z q[cin] X q[a]
+  frame(-pi/2^2) Z q[cin]
+  frame(-pi/2^2) X q[a]
+  frame(pi/2^2) Z q[cin]
+  frame(pi/2^2) X q[cin]
+  frame(pi/2^2) Z q[cin]
   prepare |T> -> anc[0]
   measure Z q[a] Z anc[0] -> m[0]
   when m[0]:
-    rot Z q[a] by pi/2^2
+    frame(pi/2^2) Z q[a]
   measure X anc[0] -> m[1]
   when m[1]:
     frame Z q[a]
   prepare |T> -> anc[0]
   measure Z q[b] Z anc[0] -> m[0]
   when m[0]:
-    rot Z q[b] by pi/2^2
+    frame(pi/2^2) Z q[b]
   measure X anc[0] -> m[1]
   when m[1]:
     frame Z q[b]
   prepare |T> -> anc[0]
   measure Z q[cin] Z anc[0] -> m[0]
   when m[0]:
-    rot Z q[cin] by pi/2^2
+    frame(pi/2^2) Z q[cin]
   measure X anc[0] -> m[1]
   when m[1]:
     frame Z q[cin]
   prepare |T> -> anc[0]
   measure Z q[a] Z q[b] Z anc[0] -> m[0]
   when m[0]:
-    rot Z q[a] Z q[b] by -pi/2^2
+    frame(-pi/2^2) Z q[a] Z q[b]
   measure X anc[0] -> m[1]
   when m[1]:
     frame Z q[a] Z q[b]
   prepare |T> -> anc[0]
   measure Z q[a] Z q[cin] Z anc[0] -> m[0]
   when m[0]:
-    rot Z q[a] Z q[cin] by -pi/2^2
+    frame(-pi/2^2) Z q[a] Z q[cin]
   measure X anc[0] -> m[1]
   when m[1]:
     frame Z q[a] Z q[cin]
   prepare |T> -> anc[0]
   measure Z q[b] Z q[cin] Z anc[0] -> m[0]
   when m[0]:
-    rot Z q[b] Z q[cin] by -pi/2^2
+    frame(-pi/2^2) Z q[b] Z q[cin]
   measure X anc[0] -> m[1]
   when m[1]:
     frame Z q[b] Z q[cin]
   prepare |T> -> anc[0]
   measure Z q[a] Z q[b] Z q[cin] Z anc[0] -> m[0]
   when m[0]:
-    rot Z q[a] Z q[b] Z q[cin] by pi/2^2
+    frame(pi/2^2) Z q[a] Z q[b] Z q[cin]
   measure X anc[0] -> m[1]
   when m[1]:
     frame Z q[a] Z q[b] Z q[cin]
-  rot Z q[cin] by pi/2^2
-  rot X q[cin] by pi/2^2
-  rot Z q[cin] by pi/2^2
+  frame(pi/2^2) Z q[cin]
+  frame(pi/2^2) X q[cin]
+  frame(pi/2^2) Z q[cin]
 
 gadget deferMz(a, w):
-  rot Z q[a] X q[w] by pi/2^2
-  rot Z q[a] by -pi/2^2
-  rot X q[w] by -pi/2^2
-  rot Z q[w] X q[a] by pi/2^2
-  rot Z q[w] by -pi/2^2
-  rot X q[a] by -pi/2^2
+  frame(pi/2^2) Z q[a] X q[w]
+  frame(-pi/2^2) Z q[a]
+  frame(-pi/2^2) X q[w]
+  frame(pi/2^2) Z q[w] X q[a]
+  frame(-pi/2^2) Z q[w]
+  frame(-pi/2^2) X q[a]
 
 gadget mz(q0):
   measure Z q[q0] -> c[0]
   when c[0]:
-    rot X q[q0] by pi/2^1
+    frame X q[q0]
 
 gadget gadgetPaper(d, a, n):
   for 0 <= i < n:
-    rot Z q[d+i] X q[a] by pi/2^2
-    rot Z q[d+i] by -pi/2^2
-    rot X q[a] by -pi/2^2
-  rot Z q[a] by pi/2^2
-  rot X q[a] by pi/2^2
-  rot Z q[a] by pi/2^2
+    frame(pi/2^2) Z q[d+i] X q[a]
+    frame(-pi/2^2) Z q[d+i]
+    frame(-pi/2^2) X q[a]
+  frame(pi/2^2) Z q[a]
+  frame(pi/2^2) X q[a]
+  frame(pi/2^2) Z q[a]
   measure Z q[a] -> c[0]
   when c[0]:
     for 0 <= i < n:
-      rot Z q[d+i] by -pi/2^(0+1)
-    rot X q[a] by pi/2^1
+      frame Z q[d+i]
+    frame X q[a]
 
 gadget djOracle(n, a):
   for 0 <= i < n:
     if (a >> i) % 2 = 1:
-      rot Z q[i] X q[n] by pi/2^2
-      rot Z q[i] by -pi/2^2
-      rot X q[n] by -pi/2^2
+      frame(pi/2^2) Z q[i] X q[n]
+      frame(-pi/2^2) Z q[i]
+      frame(-pi/2^2) X q[n]
 
+
+spec program:
+  resource  { meas: 0, frame: 0, magicT: 0, bound: library-no-entry-point }

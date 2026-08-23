@@ -114,6 +114,10 @@ def renderBody : Nat → PPMSymN → List String
   | i, .meas q c       => [ind i ++ "measure Z q[" ++ q.pretty ++ "] -> c[" ++ c.pretty ++ "]"]
   | i, .measP P dst    => [ind i ++ "measure " ++ axisOf P ++ " -> " ++ dst.pretty]
   | i, .frameP P       => [ind i ++ "frame " ++ axisOf P]
+  -- ★ THE CLIFFORD FRAME NAMES ITS ANGLE.  `frame Z q[0]` is a PAULI update; an S-type one is a
+  --   different group element and must not print the same.
+  | i, .frameC r       => [ind i ++ "frame(" ++ (if r.neg then "-" else "") ++ "pi/2^"
+                             ++ expOf r.exp ++ ") " ++ axisOf r.axis]
   -- ★ A MAGIC STATE ARRIVES IN THE RESOURCE REGISTER, ALWAYS.  It is handed over by a factory,
   --   it is not one of the program's qubits, and an `anc` site is the one a call's `@ shift` does
   --   not move.  There is no `prepare ... -> q[..]` form.
@@ -180,6 +184,20 @@ def renderFile (f : QppmFile) : String :=
   let body := renderBody 2 f.prog
   let prog := if body.isEmpty then [] else
     ("program[q: " ++ f.qubits.pretty ++ ", c: " ++ f.cwidth.pretty ++ "]:") :: body
-  String.intercalate "\n" (hdr ++ gs ++ prog) ++ "\n"
+  -- ★★ THE QParamSpecPPM BLOCK.  ⚠ The printer emitted NO spec at all, so every `.qppm` written
+  --   so far claimed nothing — and `specPPMCostOK` passes VACUOUSLY on a file with no `resource`
+  --   line.  All fourteen artifacts were silently unspecified while appearing to be checked.
+  let spec :=
+    match f.requires?, f.resource? with
+    | none, none => []
+    | rq, rs =>
+        ["", "spec program:"]
+        ++ (match rq with | some r => ["  requires  " ++ r] | none => [])
+        ++ (match rs with
+            | some kvs =>
+                ["  resource  { " ++ String.intercalate ", "
+                   (kvs.map (fun kv => kv.1 ++ ": " ++ kv.2)) ++ " }"]
+            | none => [])
+  String.intercalate "\n" (hdr ++ gs ++ prog ++ spec) ++ "\n"
 
 end FormalRV.QParamPPM.Render
