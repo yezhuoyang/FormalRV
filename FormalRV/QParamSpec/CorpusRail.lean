@@ -1437,4 +1437,44 @@ theorem toBaseCom_seq {dim : Nat} (aenv : ArrEnv) (venv : List (String × Nat)) 
         | _, _ => none) = _
   rw [ha, hb]
 
+/-! ### ★★★★ reading a `ketConst` BAND
+
+⚠ §6's `foldl_setAt_*` are about `List (Nat × Bool)` — the shape `writerCells` produces.  `basisOf`'s
+`.ketConst` arm folds over a bare `List Nat` instead, and no lemma covered it, which is why the
+first row whose `assumes` writes `|0⟩` over a BAND (`condAdd`) had nothing to read it with. -/
+
+/-- a `ketConst` band leaves a wire it does not name alone. -/
+theorem foldl_setAtC_notMem (bit : Bool) :
+    ∀ (ws : List Nat) (f : BasisFn) (w : Nat), (∀ q ∈ ws, q ≠ w) →
+      (ws.foldl (fun g q => setAt g q bit) f) w = f w := by
+  intro ws
+  induction ws with
+  | nil => intro f w _; rfl
+  | cons a ws ih =>
+      intro f w h
+      show (ws.foldl _ (setAt f a bit)) w = f w
+      rw [ih (setAt f a bit) w (fun q hq => h q (List.mem_cons_of_mem _ hq))]
+      have hne : w ≠ a := fun hh => (h a (by simp)) hh.symm
+      simp [setAt, hne]
+
+/-- …and writes `bit` on one it does. -/
+theorem foldl_setAtC_mem (bit : Bool) :
+    ∀ (ws : List Nat) (f : BasisFn) (w : Nat), w ∈ ws →
+      (ws.foldl (fun g q => setAt g q bit) f) w = bit := by
+  intro ws
+  induction ws with
+  | nil => intro _ w h; cases h
+  | cons a ws ih =>
+      intro f w h
+      show (ws.foldl _ (setAt f a bit)) w = bit
+      by_cases hlater : w ∈ ws
+      · exact ih (setAt f a bit) w hlater
+      · have hwa : w = a := by
+          rcases List.mem_cons.mp h with rfl | h' 
+          · rfl
+          · exact absurd h' hlater
+        rw [foldl_setAtC_notMem bit ws (setAt f a bit) w (fun q hq hqw => hlater (hqw ▸ hq)),
+            hwa]
+        simp [setAt]
+
 end FormalRV.QParamSpec.CorpusRail
