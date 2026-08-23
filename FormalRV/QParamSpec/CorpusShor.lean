@@ -6901,4 +6901,74 @@ theorem modMulInPlace_row_is_satisfiable (F : Nat) (c : Ctx)
     (by omega) (by omega) (by norm_num) (by omega) (by norm_num) (by omega)
     0 [] [] _ (modMulInPlace_lower_G 15 3 3 1 1 0 [] [])
 
+
+/-! ## §N.34 ★★★★★ **`comShift`** — the wire-offset transport, half built
+
+★ `modMulMCP` is the LAST open basis row, and it is blocked on an OFFSET, not on mathematics.
+`modmult_MCP_gate` (`ModMultDef.lean:105`) IS the row — `seq encode_to_mult_adapter (seq
+modmult_inplace_shifted encode_to_mult_adapter)` — and `modmult_MCP_gate_apply_encode` already proves
+it on `encodeDataZeroAnc bits anc x`, which is reversed-order `x` on `[0,bits)` with zeros above:
+the corpus's `|rev(bits,u)⟩_q[0,bits) ⊗ |0⟩` exactly, and `anc`-INDEPENDENT as a function, so the
+corpus's `4*bits+3` and the layer's `3*bits+11` agree by `funext`.
+
+★ The blocker: `@ shift(bits):` parses to **`Circ.embed`**, and `toBaseCom`'s embed arm recurses at
+`off + o` (`GateLangLower.lean:182`), threading the offset into every leaf as `off + q`.  Every leaf
+pin on the rail is stated at `off = 0`.  **The rail's COMBINATORS are already offset-general**
+(`toBaseCom_unrollAsc`, `toBaseCom_seq`, `toBaseCom_unrollHead_gate`, `toBaseCom_downFrom_gate` all
+take `off`), so ONE transport lemma carries all of them — no per-lemma refactor is needed.
+
+What is here: `ucomShift` / `comShift` (four arms each — `UCom` is `seq|app1|app2|app3`, `Com` is
+`cskip|useq|embedU|meas`) and `comShift_gateCom`, which is `rfl` in all five `Gate` arms, `CCX`
+included.
+
+⚠⚠ **THE TRANSPORT `toBaseCom aenv dim env (k+off) = (toBaseCom aenv dim env off).map (comShift k)`
+IS FALSE FOR `.measure`, AND DELIBERATELY SO.**  The measure arm lowers to
+`Com.meas (off + q) (embedU (X (c.eval env aenv))) cskip` — the RECORD index `c` is NOT shifted,
+because `Circ.runAt` does not shift it either, so the arm is the arm-for-arm image of the reference
+semantics (`GateLangLower.lean:102-107`).  `.cif` reads its record unshifted for the same reason.
+The lowering's own comment records that ZERO measurements sit under an `embed` anywhere in the five
+programs or their gadget closure — so the restriction costs nothing, but the transport must CARRY it
+rather than pretend otherwise.
+
+⚠ Remaining for the transport: the `.forRange` / `.forRangeH` / `.forRangeDown` arms fold
+`toBaseCom` of the body over a range, so they need a fold-congruence under the IH.  Elaborated
+circuits never contain them (`elabAt` unrolls to `Circ.seq` chains), but the induction must still
+discharge them. -/
+
+/-- shift every wire index of a unitary circuit up by `k`. -/
+def ucomShift {dim : Nat} (k : Nat) : BaseUCom dim → BaseUCom dim
+  | .seq a b      => .seq (ucomShift k a) (ucomShift k b)
+  | .app1 u q     => .app1 u (k + q)
+  | .app2 u a b   => .app2 u (k + a) (k + b)
+  | .app3 u a b c => .app3 u (k + a) (k + b) (k + c)
+
+/-- shift every wire index of a command up by `k`. -/
+noncomputable def comShift {dim : Nat} (k : Nat) : BaseCom dim → BaseCom dim
+  | .cskip      => .cskip
+  | .useq a b   => .useq (comShift k a) (comShift k b)
+  | .embedU u   => .embedU (ucomShift k u)
+  | .meas q a b => .meas (k + q) (comShift k a) (comShift k b)
+
+@[simp] theorem ucomShift_X {dim : Nat} (k w : Nat) :
+    ucomShift (dim := dim) k (BaseUCom.X w) = BaseUCom.X (k + w) := rfl
+@[simp] theorem ucomShift_CNOT {dim : Nat} (k a b : Nat) :
+    ucomShift (dim := dim) k (BaseUCom.CNOT a b) = BaseUCom.CNOT (k + a) (k + b) := rfl
+@[simp] theorem ucomShift_CCX {dim : Nat} (k a b c : Nat) :
+    ucomShift (dim := dim) k (BaseUCom.CCX a b c) = BaseUCom.CCX (k + a) (k + b) (k + c) := rfl
+@[simp] theorem ucomShift_H {dim : Nat} (k w : Nat) :
+    ucomShift (dim := dim) k (BaseUCom.H w) = BaseUCom.H (k + w) := rfl
+@[simp] theorem ucomShift_Rz {dim : Nat} (k : Nat) (t : Real) (w : Nat) :
+    ucomShift (dim := dim) k (BaseUCom.Rz t w) = BaseUCom.Rz t (k + w) := rfl
+
+/-- ★★★★★★ **`comShift` COMMUTES WITH `gateCom`** — all five arms by `rfl`, `CCX` included. -/
+theorem comShift_gateCom {dim : Nat} (k : Nat) : ∀ (G : Gate),
+    comShift k (gateCom dim G) = gateCom dim (Gate.shift k G) := by
+  intro G
+  induction G with
+  | I => rfl
+  | X q => rfl
+  | CX a b => rfl
+  | CCX a b c => rfl
+  | seq g h ihg ihh => show Com.useq _ _ = _; rw [ihg, ihh]; rfl
+
 end FormalRV.QParamSpec.CorpusShor
