@@ -2452,7 +2452,7 @@ theorem majChainInv_row_is_satisfiable (F : Nat) (c : Ctx)
   majChainInv_meets_its_spec F c 3 1 0 hnc hbc (by omega) _ (majChainInv_lower 3 1 0)
 
 
-/-! ## §N.10 ★★★★★★ **THE `prepConst` ROW** — a loop whose CELL IS A COMPILE-TIME BRANCH
+/-! ## §N.10 ★★★★★★ **THE `prepConst` ROW** — the FIRST CONSUMER OF §12c, THE TRANSPLANT DRIVER
 
 ```
 gadget prepConst[q: base + 2*bits + 1](bits, base, cst):
@@ -2471,31 +2471,76 @@ compile-time branch on a PARAMETER rather than on the loop index.
 at a symbolic `p` — pushing a function through an `ite` needs the case split.  Do the `by_cases`
 FIRST, then `elab_ite`.
 
-⚠ The loop VALUE is not `xorN` directly: after `k` steps the band holds `u` with only bits `< k`
-flipped, which is `xorLow k u C`.  `xorN bits u C` is the `k = bits` case, and the two agree
-bit-by-bit via `testBit_xorLow` + `testBit_xorNN`.  Trying to run the induction on `xorN` itself
-fails — `xorN k` ZEROES the bits above `k`, the partial state does not. -/
+★★★ **2026-08-23 — THIS ROW WAS RE-DERIVED THROUGH `specTriple_of_gate_transplant` (§12c), WHICH
+UNTIL THAT DAY HAD ZERO CONSUMERS** (`PLAN_ARITHMETIC_PORT.md` §H0).  The measurement, because the
+whole `FormalRV/Arithmetic/` port is costed against it:
 
-/-! ## the cell and its action -/
+| | hand-rolled | via §12c |
+|---|---:|---:|
+| row proof | 53 | 46 (40 of tactic + 6 of comment) |
+| loop-semantics machinery it needs | 50 — `pcAct` 2, `pcCell_basis` 10, `pc_fold` 38 | **0** |
+| **total, row-specific** | **103** | **46** |
+
+⚠ HONEST CAVEAT: `pcFold_eq_gateCom` (23 lines) is counted at ZERO because it ALREADY EXISTED —
+`compareConst` (§N.15) wrote it.  A row with no such bridge yet must write one, so the fair range
+for a FRESH transplant is **46–69 against 103**: a 33–55% reduction, and the floor is what a family
+pays once, not per row (one bridge serves every gadget over the same `Gate`).
+
+⚠⚠ **AND THE 50 DELETED LINES ARE THE WHOLE POINT, NOT THE 7.**  The row proof barely moved; what
+vanished is the LOOP INDUCTION.  The hand-rolled version had to invent `xorLow` — the partial value
+after `k` steps — because the `ensures` value `xorN bits u C` is FALSE at every intermediate step
+(`xorN k` zeroes the bits above `k`; the partial state does not).  Choosing that invariant is the
+one part of a transplant `TRANSPLANT.md` calls *not mechanical*.  §12c deletes the question: the
+loop is lowered to ONE `Gate` by `pcFold_eq_gateCom`, and `cuccaro_prepareConstRead_at_read`
+(`CuccaroAddConst.lean:82`) — a theorem that already existed — is read per cell.
+
+★ What the row now owes is exactly `TRANSPLANT.md`'s two obligations and nothing else:
+  (A) the ENCODING BRIDGE — and it is `simp only [basisOf, wires_pc]`, ONE line, because
+      `basisOf`'s `.ketE` arm (`QParamMeaning.lean:90`) IS a `writeBits` of the same value;
+  (B) the OLD THEOREM per cell — 5 lines, of which 4 are index arithmetic.
+`Gate.WellTyped` came free off the shelf (`cuccaro_prepareConstRead_wellTyped`), and the SEMANTICS
+(obligation 2) never appears: no `c_eval` step survives into this file.
+
+⚠ `xorLow`/`testBit_xorLow` are NOT deleted — `prepMasked` (§N.11) still states its fold with them. -/
+
+/-! ## the cell, and the FOLD-IS-A-GATE bridge -/
 
 noncomputable def pcCell (dim off B C : Nat) (k : Nat) : BaseCom dim :=
   if Nat.testBit C k then Com.embedU (BaseUCom.X (off + (B + 2*k + 2))) else Com.cskip
 
-def pcAct (B C : Nat) (k : Nat) (f : BasisFn) : BasisFn :=
-  if Nat.testBit C k then update f (B + 2*k + 2) (!f (B + 2*k + 2)) else f
+/-- ★★★★★ the corpus's `pcCell` FOLD **is** `cuccaro_prepareConstRead`, lowered.  This is
+    obligation 1 of `TRANSPLANT.md` for the whole loop, and once it holds the loop's SEMANTICS is
+    §12's `c_eval_gateCom` and nothing else — no `pcAct`, no per-cell basis lemma, no induction on
+    the partial value.
+    ⚠ `cond` is a `match`, not an `if`: `rw [hb]` on the SCRUTINEE; `if_pos` does not fire. -/
+theorem pcFold_eq_gateCom (dim B C : Nat) : ∀ bits : Nat,
+    (List.range bits).foldl (fun acc k => Com.useq acc (pcCell dim 0 B C k)) Com.cskip
+      = gateCom dim (cuccaro_prepareConstRead bits B C) := by
+  intro bits
+  induction bits with
+  | zero => rfl
+  | succ m ih =>
+      rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil, ih]
+      show Com.useq _ (pcCell dim 0 B C m)
+        = Com.useq (gateCom dim (cuccaro_prepareConstRead m B C))
+            (gateCom dim (cond (C.testBit m) (Gate.X (B + 2 * m + 2)) Gate.I))
+      congr 1
+      unfold pcCell cond
+      by_cases hb : Nat.testBit C m
+      · rw [if_pos hb, hb]
+        show Com.embedU (BaseUCom.X (0 + (B + 2*m + 2))) = _
+        rw [Nat.zero_add]
+        rfl
+      · rw [if_neg hb]
+        simp only [Bool.not_eq_true] at hb
+        rw [hb]
+        rfl
 
-theorem pcCell_basis (dim B C k : Nat) (h : B + 2*k + 2 < dim) (f : BasisFn) :
-    c_eval (pcCell dim 0 B C k) (pureOf dim f) = pureOf dim (pcAct B C k f) := by
-  unfold pcCell pcAct
-  by_cases hb : Nat.testBit C k
-  · rw [if_pos hb, if_pos hb]
-    have e : (0 : Nat) + (B + 2*k + 2) = B + 2*k + 2 := by omega
-    rw [e]
-    exact c_eval_x_basis dim (B + 2*k + 2) h f
-  · rw [if_neg hb, if_neg hb]
-    exact c_eval_cskip_pure f
+/-! ## the value the `ensures` names
 
-/-! ## the value the loop computes -/
+⚠ `xorLow` and `testBit_xorLow` are NOT `prepConst`'s.  `prepMasked` (§N.11) runs the SAME loop
+under an external control and states its fold with them (`pm_fold`, `:2867`), so they stay here
+even though `prepConst` itself no longer needs them. -/
 
 def xorLow : Nat → Nat → Nat → Nat
   | 0,     u, _ => u
@@ -2528,46 +2573,6 @@ theorem testBit_xorLow (u C : Nat) :
         · by_cases hlt : j < m
           · rw [if_pos hlt, if_pos (by omega)]
           · rw [if_neg hlt, if_neg (by omega)]
-
-/-- the loop's fold IS the band write of `xorLow`. -/
-theorem pc_fold (B C bits u : Nat) :
-    ∀ k, k ≤ bits →
-      (List.range k).foldl (fun g i => pcAct B C i g)
-          (writeBits (strideWires (B+2) 2 bits) u (fun _ => false))
-        = writeBits (strideWires (B+2) 2 bits) (xorLow k u C) (fun _ => false) := by
-  intro k
-  induction k with
-  | zero => intro _; rfl
-  | succ m ih =>
-      intro hm
-      rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil, ih (by omega)]
-      show pcAct B C m _ = _
-      unfold pcAct
-      by_cases hb : Nat.testBit C m
-      · rw [if_pos hb]
-        have hv : writeBits (strideWires (B+2) 2 bits) (xorLow m u C) (fun _ => false)
-            (B + 2*m + 2) = Nat.testBit (xorLow m u C) m := by
-          have e : B + 2*m + 2 = (B+2) + 2*m := by omega
-          rw [e]
-          exact writeBits_stride_at (B+2) 2 (xorLow m u C) (by omega) bits
-            (fun _ => false) m (by omega)
-        rw [hv]
-        have hxt : Nat.testBit (xorLow (m+1) u C) m = !(Nat.testBit (xorLow m u C) m) := by
-          rw [testBit_xorLow, testBit_xorLow,
-              if_pos (show m < m+1 by omega), if_neg (show ¬ (m < m) by omega)]
-          simp [hb]
-        have e : B + 2*m + 2 = (B+2) + 2*m := by omega
-        rw [e, ← hxt]
-        refine update_writeBits_stride (B+2) bits _ _ m _ (by omega) ?_
-        intro i hij
-        rw [testBit_xorLow, testBit_xorLow]
-        by_cases hlt : i < m
-        · rw [if_pos hlt, if_pos (by omega)]
-        · rw [if_neg hlt, if_neg (by omega)]
-      · rw [if_neg hb]
-        show _ = writeBits _ (if Nat.testBit C m then _ else xorLow m u C) _
-        rw [if_neg hb]
-
 
 abbrev pcBody : Circ :=
   Circ.ite (GPred.testBit (GExpr.var "cst") (GExpr.var "b"))
@@ -2678,15 +2683,13 @@ theorem prepConst_correct (F : Nat) (c : Ctx) (dim bits B C : Nat)
     (hnc : c.lookupVar "bits" = (bits : ℂ)) (hbc : c.lookupVar "base" = (B : ℂ))
     (hcc : c.lookupVar "cst" = (C : ℂ)) (hdim : B + 2*bits + 1 ≤ dim) :
     specTriple shPrepConstReq shDefs (F + (bits+1)) c dim
-      ((List.range bits).foldl (fun acc k => Com.useq acc (pcCell dim 0 B C k)) Com.cskip) := by
-  refine specTriple_of_basis_relabel shPrepConstReq shDefs (F + (bits+1)) c dim _ _ _
-    (fun c' => (List.range bits).foldl (fun g i => pcAct B C i g)
-        (basisOf shDefs (F + (bits+1)) c'
-          (Writer.ketE (.var "u")
-            (Band.strided Space.q (SExpr.add (.var "base") (.lit 2))
-              (SExpr.add (SExpr.add (.var "base") (SExpr.mul (.lit 2) (.var "bits"))) (.lit 1))
-              (.lit 2))) (fun _ => false)))
-    prepConst_assumes prepConst_ensures rfl rfl ?_
+      (gateCom dim (cuccaro_prepareConstRead bits B C)) := by
+  refine specTriple_of_gate_transplant shPrepConstReq shDefs (F + (bits+1)) c dim
+    (cuccaro_prepareConstRead bits B C) _ _
+    (fun c' => writeBits (strideWires (B+2) 2 bits)
+        (toN (SExpr.evalF shDefs (F + (bits+1)) c' (.var "u"))) (fun _ => false))
+    prepConst_assumes prepConst_ensures rfl rfl
+    (cuccaro_prepareConstRead_wellTyped bits B C dim (by omega)) ?_
   rw [prepConst_binders]
   intro ju hju
   set cc := c.withVar "u" ((ju : Nat) : ℂ) with hccx
@@ -2701,31 +2704,27 @@ theorem prepConst_correct (F : Nat) (c : Ctx) (dim bits B C : Nat)
   have hXN : toN (SExpr.evalF shDefs (F + (bits+1)) cc
       (SExpr.app "xorN" [.var "bits", .var "u", .var "cst"])) = xorNN bits ju C :=
     valN_toN (sh_xorN_value ju C bits F cc _ _ _ hn hu hC)
-  have hpre : basisOf shDefs (F + (bits+1)) cc
-      (Writer.ketE (.var "u")
-        (Band.strided Space.q (SExpr.add (.var "base") (.lit 2))
-          (SExpr.add (SExpr.add (.var "base") (SExpr.mul (.lit 2) (.var "bits"))) (.lit 1))
-          (.lit 2))) (fun _ => false)
-      = writeBits (strideWires (B+2) 2 bits) ju (fun _ => false) := by
-    simp only [basisOf, wires_pc shDefs (F + (bits+1)) cc B bits (hb _) (hn _), valN_toN (hu _)]
   refine ⟨?_, ?_⟩
-  · intro p hp
+  · -- (A) THE ENCODING BRIDGE.  `basisOf`'s `.ketE` arm IS a `writeBits` of exactly this value
+    --     (`QParamMeaning.lean:90`), so the bridge is the BAND rewrite and nothing else.
+    simp only [basisOf, wires_pc shDefs (F + (bits+1)) cc B bits (hb _) (hn _)]
+  · -- (B) THE OLD THEOREM, PER CELL.  `cuccaro_prepareConstRead_at_read` (`CuccaroAddConst.lean:82`)
+    --     IS the content; the corpus supplies only the band index and the `define` value.
+    intro p hp
     simp only [writerCells, wires_pc shDefs (F + (bits+1)) cc B bits (hb _) (hn _), hXN,
                List.mem_map] at hp
     obtain ⟨q, hq, rfl⟩ := hp
     obtain ⟨hlt, hqe⟩ := stride_zipIdx_mem (B+2) 2 bits q hq
     refine ⟨by simp only [hqe]; omega, ?_⟩
-    simp only [hqe, hpre, pc_fold B C bits ju bits (le_refl bits)]
-    rw [writeBits_stride_at (B+2) 2 (xorLow bits ju C) (by omega) bits (fun _ => false) q.2 hlt,
-        testBit_xorLow, if_pos hlt, testBit_xorNN ju C bits q.2 hlt]
-  · simp only [hpre]
-    have hloop := c_eval_loop_basis (dim := dim) (pcCell dim 0 B C) (pcAct B C)
-      (List.range bits)
-      (fun k hk f => by
-        have := List.mem_range.mp hk
-        exact pcCell_basis dim B C k (by omega) f)
-      (writeBits (strideWires (B+2) 2 bits) ju (fun _ => false))
-    exact hloop
+    -- ⚠ the two shelves index the SAME wire in two spellings: `cuccaro_prepareConstRead_at_read`
+    --   wants `B + 2*j + 2` (the prior design's read position) and `writeBits_stride_at` wants
+    --   `(B+2) + 2*j` (a stride band from `B+2`).  Both `rw`s are needed, in this order.
+    simp only [hqe, valN_toN (hu _)]
+    rw [show B + 2 + 2 * q.2 = B + 2 * q.2 + 2 by omega,
+        cuccaro_prepareConstRead_at_read bits B C q.2 hlt,
+        show B + 2 * q.2 + 2 = B + 2 + 2 * q.2 by omega,
+        writeBits_stride_at (B+2) 2 ju (by omega) bits (fun _ => false) q.2 hlt,
+        testBit_xorNN ju C bits q.2 hlt]
 
 theorem prepConst_meets_its_spec (F : Nat) (c : Ctx) (dim bits B C : Nat)
     (hnc : c.lookupVar "bits" = (bits : ℂ)) (hbc : c.lookupVar "base" = (B : ℂ))
@@ -2735,7 +2734,7 @@ theorem prepConst_meets_its_spec (F : Nat) (c : Ctx) (dim bits B C : Nat)
               MapExpr.idM)).toBaseCom [] dim [("bits", bits), ("base", B), ("cst", C)] 0
               = some Cm) :
     specTriple shPrepConstReq shDefs (F + (bits+1)) c dim Cm := by
-  rw [prepConst_lower] at hC2
+  rw [prepConst_lower, pcFold_eq_gateCom] at hC2
   cases hC2
   exact prepConst_correct F c dim bits B C hnc hbc hcc hdim
 
@@ -2745,8 +2744,9 @@ theorem prepConst_row_is_satisfiable (F : Nat) (c : Ctx)
     (hnc : c.lookupVar "bits" = ((2 : Nat) : ℂ)) (hbc : c.lookupVar "base" = ((0 : Nat) : ℂ))
     (hcc : c.lookupVar "cst" = ((3 : Nat) : ℂ)) :
     specTriple shPrepConstReq shDefs (F + (2+1)) c 5
-      ((List.range 2).foldl (fun acc k => Com.useq acc (pcCell 5 0 0 3 k)) Com.cskip) :=
-  prepConst_meets_its_spec F c 5 2 0 3 hnc hbc hcc (by omega) _ (prepConst_lower 5 2 0 3)
+      (gateCom 5 (cuccaro_prepareConstRead 2 0 3)) :=
+  prepConst_meets_its_spec F c 5 2 0 3 hnc hbc hcc (by omega) _
+    (by rw [prepConst_lower 5 2 0 3, pcFold_eq_gateCom])
 
 
 /-! ## §N.11 ★★★★★★ **THE `prepMasked` ROW** — the FIRST row whose `assumes` is a TENSOR
@@ -3690,29 +3690,6 @@ and involutivity collapses 1 and 5, leaving exactly `update (input) flag (f ⊕ 
 `decide (N ≤ u)` — the `define` and the prior theorem meet at the BIT, not at the number. -/
 
 /-! ## the three BRIDGES to `CuccaroCompare` -/
-
-theorem pcFold_eq_gateCom (dim B C : Nat) : ∀ bits : Nat,
-    (List.range bits).foldl (fun acc k => Com.useq acc (pcCell dim 0 B C k)) Com.cskip
-      = gateCom dim (cuccaro_prepareConstRead bits B C) := by
-  intro bits
-  induction bits with
-  | zero => rfl
-  | succ m ih =>
-      rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil, ih]
-      show Com.useq _ (pcCell dim 0 B C m)
-        = Com.useq (gateCom dim (cuccaro_prepareConstRead m B C))
-            (gateCom dim (cond (C.testBit m) (Gate.X (B + 2 * m + 2)) Gate.I))
-      congr 1
-      unfold pcCell cond
-      by_cases hb : Nat.testBit C m
-      · rw [if_pos hb, hb]
-        show Com.embedU (BaseUCom.X (0 + (B + 2*m + 2))) = _
-        rw [Nat.zero_add]
-        rfl
-      · rw [if_neg hb]
-        simp only [Bool.not_eq_true] at hb
-        rw [hb]
-        rfl
 
 theorem prepareConstRead_involutive (bits B C : Nat) (f : BasisFn) :
     Gate.applyNat (cuccaro_prepareConstRead bits B C)
@@ -6238,5 +6215,175 @@ theorem modMulConst_lower_G (dim bits N a F : Nat) (env venv : List (String × N
         (fun k => mcCell_lower_G dim bits N a k F env venv) bits,
       prefixFold_eq_gateCom]
   rfl
+
+
+
+/-! ## §N.29 ★★★★★★ **`modMulConst`'s `assumes` IS `modmult_input_F`** — the ASSUMES obligation
+
+★ Six tensor factors, and they tile `[0, 3*bits+3)` EXACTLY: wires 0/1/2, the stride-2 odd band at
+3 carrying `v`, the stride-2 even band at 4 carrying zero, and the CONTIGUOUS band at `2*bits+3`
+carrying `u`.  `input_F_cases 2 bits q` is precisely the right five-way split — `q < 2`, `q = 2`,
+`q = 2+2j+1`, `q = 2+2j+2`, `2*bits+3 ≤ q` — with the last case sub-split on the `u` band.
+
+★ `modmult_input_F` agrees for a reason worth keeping: wires 0 and 1 come out `false` because
+`cuccaro_input_F` returns `false` BELOW its base, and the base here is 2.  The corpus's
+`|0⟩_q[0] ⊗ |0⟩_q[1]` is not decoration — it is what makes the two encodings equal off the block.
+
+⚠ **`hju : ju < 2^bits` IS NOT NEEDED, and that is a genuine asymmetry.**  `hjv` IS needed (the
+strided odd band feeds `input_F_out`, which reads `jv` off-band), but the `u` band is CONTIGUOUS: it
+writes exactly `bits` wires and `modmult_input_F` reads `Nat.testBit ju` on exactly those, so both
+sides truncate identically and the bound earns nothing.  Contrast
+[[arithmetic-layer-already-proves-vanilla-shor]], where the binder bounds were load-bearing off the
+band in THREE separate lemmas — check which it is, do not assume.
+
+⚠ The `u` band is `strideWires (2*bits+3) 1 bits`, so its reads are at `(2*bits+3) + 1*j` and `1*j`
+does NOT reduce at symbolic `j`.  Produce the witness in that exact form (`⟨q - (2*bits+3), _, _⟩`)
+rather than rewriting afterwards. -/
+
+abbrev mcOdd : Band := Band.strided Space.q (SExpr.lit 3)
+  (((SExpr.lit 2).mul (SExpr.var "bits")).add (SExpr.lit 2)) (SExpr.lit 2)
+abbrev mcEven : Band := Band.strided Space.q (SExpr.lit 4)
+  (((SExpr.lit 2).mul (SExpr.var "bits")).add (SExpr.lit 3)) (SExpr.lit 2)
+abbrev mcU : Band := Band.range Space.q
+  (((SExpr.lit 2).mul (SExpr.var "bits")).add (SExpr.lit 3))
+  (((SExpr.lit 3).mul (SExpr.var "bits")).add (SExpr.lit 3))
+
+theorem wires_mc_odd (de : DefEnv) (F : Nat) (c : Ctx) (bits : Nat)
+    (hn : SExpr.evalF de F c (SExpr.var "bits") = (bits : ℂ)) (hb1 : 1 ≤ bits) :
+    Band.wires de F c mcOdd = strideWires 3 2 bits := by
+  rw [wires_strided_q de F c _ _ _ 3 (2*bits+2) 2 (valN_lit _ _ _ _)
+        (valN_add _ _ _ _ _ (2*bits) 2 (valN_mul _ _ _ _ _ 2 bits (valN_lit _ _ _ _) hn)
+          (valN_lit _ _ _ _)) (valN_lit _ _ _ _) (by omega)]
+  congr 1; omega
+
+theorem wires_mc_even (de : DefEnv) (F : Nat) (c : Ctx) (bits : Nat)
+    (hn : SExpr.evalF de F c (SExpr.var "bits") = (bits : ℂ)) (hb1 : 1 ≤ bits) :
+    Band.wires de F c mcEven = strideWires 4 2 bits := by
+  rw [wires_strided_q de F c _ _ _ 4 (2*bits+3) 2 (valN_lit _ _ _ _)
+        (valN_add _ _ _ _ _ (2*bits) 3 (valN_mul _ _ _ _ _ 2 bits (valN_lit _ _ _ _) hn)
+          (valN_lit _ _ _ _)) (valN_lit _ _ _ _) (by omega)]
+  congr 1; omega
+
+theorem wires_mc_u (de : DefEnv) (F : Nat) (c : Ctx) (bits : Nat)
+    (hn : SExpr.evalF de F c (SExpr.var "bits") = (bits : ℂ)) :
+    Band.wires de F c mcU = strideWires (2*bits+3) 1 bits := by
+  rw [wires_range_q de F c _ _ (2*bits+3) (3*bits+3)
+        (valN_add _ _ _ _ _ (2*bits) 3 (valN_mul _ _ _ _ _ 2 bits (valN_lit _ _ _ _) hn)
+          (valN_lit _ _ _ _))
+        (valN_add _ _ _ _ _ (3*bits) 3 (valN_mul _ _ _ _ _ 3 bits (valN_lit _ _ _ _) hn)
+          (valN_lit _ _ _ _))]
+  congr 1; omega
+
+abbrev mcW : Writer :=
+  ((((((Writer.ketConst false (Band.one Space.q (SExpr.lit 0))).tensor
+      (Writer.ketConst false (Band.one Space.q (SExpr.lit 1)))).tensor
+      (Writer.ketConst false (Band.one Space.q (SExpr.lit 2)))).tensor
+      (Writer.ketE (SExpr.var "v") mcOdd)).tensor
+      (Writer.ketConst false mcEven)).tensor
+      (Writer.ketE (SExpr.var "u") mcU))
+
+theorem modMulConst_assumes : shModMulConstReq.assumes = some { ket := Ket.w mcW } := rfl
+
+theorem modMulConst_basisOf (F : Nat) (c : Ctx) (bits ju jv : Nat)
+    (hn : SExpr.evalF shDefs F c (SExpr.var "bits") = (bits : ℂ))
+    (hu : toN (SExpr.evalF shDefs F c (SExpr.var "u")) = ju)
+    (hv : toN (SExpr.evalF shDefs F c (SExpr.var "v")) = jv)
+    (hb1 : 1 ≤ bits) (hjv : jv < 2^bits) :
+    basisOf shDefs F c mcW (fun _ => false) = modmult_input_F bits ju jv := by
+  show writeBits (Band.wires shDefs F c mcU) (toN (SExpr.evalF shDefs F c (SExpr.var "u")))
+        ((Band.wires shDefs F c mcEven).foldl (fun g q => setAt g q false)
+          (writeBits (Band.wires shDefs F c mcOdd)
+            (toN (SExpr.evalF shDefs F c (SExpr.var "v")))
+            ((Band.wires shDefs F c (Band.one Space.q (SExpr.lit 2))).foldl
+              (fun g q => setAt g q false)
+              ((Band.wires shDefs F c (Band.one Space.q (SExpr.lit 1))).foldl
+                (fun g q => setAt g q false)
+                ((Band.wires shDefs F c (Band.one Space.q (SExpr.lit 0))).foldl
+                  (fun g q => setAt g q false) (fun _ => false)))))) = _
+  rw [wires_mc_u shDefs F c bits hn, wires_mc_even shDefs F c bits hn hb1,
+      wires_mc_odd shDefs F c bits hn hb1,
+      wires_one_q shDefs F c _ 0 (valN_lit _ _ _ _),
+      wires_one_q shDefs F c _ 1 (valN_lit _ _ _ _),
+      wires_one_q shDefs F c _ 2 (valN_lit _ _ _ _), hu, hv]
+  have hz : ([(2:Nat)].foldl (fun g q => setAt g q false)
+      ([(1:Nat)].foldl (fun g q => setAt g q false)
+        ([(0:Nat)].foldl (fun g q => setAt g q false) (fun _ => false))))
+      = (fun _ : Nat => false) := by funext x; simp [setAt]
+  rw [hz]
+  funext q
+  show _ = modmult_input_F bits ju jv q
+  -- the RHS, band by band
+  have hmmIn : ∀ x, x < 2*bits+3 ->
+      modmult_input_F bits ju jv x = cuccaro_input_F 2 false 0 jv x := by
+    intro x hx
+    show (if x < 2 + 2*bits + 1 then _ else _) = _
+    rw [if_pos (by omega)]
+  have hmmU : ∀ x, 2*bits+3 <= x -> x < 3*bits+3 ->
+      modmult_input_F bits ju jv x = Nat.testBit ju (x - (2*bits+3)) := by
+    intro x h1 h2
+    show (if x < 2 + 2*bits + 1 then _ else if x < 2 + 2*bits + 1 + bits then _ else _) = _
+    rw [if_neg (by omega), if_pos (by omega)]
+    congr 1; omega
+  have hmmOut : ∀ x, 3*bits+3 <= x -> modmult_input_F bits ju jv x = false := by
+    intro x h1
+    show (if x < 2 + 2*bits + 1 then _ else if x < 2 + 2*bits + 1 + bits then _ else _) = _
+    rw [if_neg (by omega), if_neg (by omega)]
+  -- the LHS: the u band is OFF for every wire below 2*bits+3
+  have hUoff : ∀ (G : BasisFn) x, x < 2*bits+3 ->
+      writeBits (strideWires (2*bits+3) 1 bits) ju G x = G x := by
+    intro G x hx
+    exact writeBits_stride_off (2*bits+3) 1 ju bits G x (by intro i hi; omega)
+  have hEoff : ∀ (G : BasisFn) x, (∀ i, i < bits -> x ≠ 4 + 2*i) ->
+      (strideWires 4 2 bits).foldl (fun g q => setAt g q false) G x = G x := by
+    intro G x hx
+    exact foldl_setAtC_notMem false _ _ x (by
+      intro y hy
+      obtain ⟨i, hi, rfl⟩ := List.mem_map.mp hy
+      exact (hx i (List.mem_range.mp hi)).symm)
+  rcases input_F_cases 2 bits q with h | h | ⟨j, hj, rfl⟩ | ⟨j, hj, rfl⟩ | h
+  · rw [hUoff _ q (by omega), hEoff _ q (by intro i hi; omega),
+        writeBits_stride_off 3 2 jv bits _ q (by intro i hi; omega),
+        hmmIn q (by omega), input_F_out 2 bits 0 jv q (Nat.two_pow_pos bits) hjv (Or.inl h)]
+  · rw [h, hUoff _ 2 (by omega), hEoff _ 2 (by intro i hi; omega),
+        writeBits_stride_off 3 2 jv bits _ 2 (by intro i hi; omega),
+        hmmIn 2 (by omega)]
+    show false = cuccaro_input_F 2 false 0 jv 2
+    simp [cuccaro_input_F]
+  · have he : 2 + 2*j + 1 = 3 + 2*j := by omega
+    rw [he, hUoff _ (3 + 2*j) (by omega), hEoff _ (3 + 2*j) (by intro i hi; omega),
+        writeBits_stride_at 3 2 jv (by omega) bits _ j hj,
+        hmmIn (3 + 2*j) (by omega)]
+    show _ = cuccaro_input_F 2 false 0 jv (3 + 2*j)
+    have : cuccaro_input_F 2 false 0 jv (3 + 2*j) = Nat.testBit jv j := by
+      show (if 3 + 2*j < 2 then _ else _) = _
+      rw [if_neg (by omega)]
+      have h1 : 3 + 2*j - 2 = 2*j + 1 := by omega
+      simp only [h1]
+      rw [if_neg (by omega), if_pos (by omega)]
+      congr 1; omega
+    rw [this]
+  · have he : 2 + 2*j + 2 = 4 + 2*j := by omega
+    rw [he, hUoff _ (4 + 2*j) (by omega)]
+    rw [show ((strideWires 4 2 bits).foldl (fun g q => setAt g q false)
+          (writeBits (strideWires 3 2 bits) jv (fun _ => false)) (4 + 2*j)) = false from by
+      exact foldl_setAtC_mem false _ _ (4 + 2*j) (List.mem_map.mpr ⟨j, List.mem_range.mpr hj, rfl⟩)]
+    rw [hmmIn (4 + 2*j) (by omega)]
+    show false = cuccaro_input_F 2 false 0 jv (4 + 2*j)
+    have h1 : 4 + 2*j - 2 = 2*j + 2 := by omega
+    show false = (if 4 + 2*j < 2 then _ else _)
+    rw [if_neg (by omega)]
+    simp only [h1]
+    rw [if_neg (by omega), if_neg (by omega)]
+    simp
+  · by_cases hlt : q < 3*bits+3
+    · obtain ⟨j, hj, rfl⟩ : ∃ j, j < bits ∧ q = (2*bits+3) + 1*j :=
+        ⟨q - (2*bits+3), by omega, by omega⟩
+      rw [writeBits_stride_at (2*bits+3) 1 ju (by omega) bits _ j hj,
+          hmmU _ (by omega) (by omega)]
+      congr 1; omega
+    · rw [writeBits_stride_off (2*bits+3) 1 ju bits _ q (by intro i hi; omega),
+          hEoff _ q (by intro i hi; omega),
+          writeBits_stride_off 3 2 jv bits _ q (by intro i hi; omega),
+          hmmOut q (by omega)]
 
 end FormalRV.QParamSpec.CorpusShor
