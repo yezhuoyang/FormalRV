@@ -1,17 +1,3 @@
-# ⚠⚠ OUTPUT, NOT SOURCE — regenerate with scripts/EmitCorpusPPM.lean.
-# 30_MeasAdder.prog compiled to PPM at [(n, 3)].
-# ★ TWO CLASSICAL REGISTERS, both 0-based: `p0, p1, …` are the PPM machine's own measurement
-#   outcomes (three per `H`, from gate teleportation); `c0, c1, …` are THIS ALGORITHM'S
-#   records, written by `c<j> := p<i>`.
-# ★ Gadgets were kept as CALLS in the parametric AST and expanded only at elaboration
-#   (`PPMSymN.eventsIn`), not inlined into the source program.
-# ⚠ DECLARATION CHECK (`checkFile`): passed
-# stmts=378  width=119
-# PPM register  p0..  cwidth=207
-# prog register c0..  rwidth=3
-# meas=207  correct=117  magicT=21
-# wf=true  rwf=true  wfAll=true
-# refusals=0  callRefusals=0
 
 p0 = Measure Z[2]Z[17];
 p1 = Measure X[17];

@@ -1,25 +1,3 @@
-# 10_DJ — COMPILED TO SURFACE-CODE LATTICE SURGERY (d = 27).
-# GENERATED from FormalRV/QParamSpec/QParam/10_DJ.prog — do not edit; regenerate with
-# scripts/EmitQecExercises.lean.  Parameter point: [(theta, 1), (phaseNum, 1), (phaseDen, 2), (n, 3), (a, 5)].
-#
-# THE CHAIN.  .prog --parse--> Circ --toPPMSymN--> PPMSymN --eventsIn--> PPM (95 stmts)
-#   --Gidney21.compileToQEC--> 57 verified merges, one per logical measurement.
-#
-# WHAT IS PROVEN.  `compileToQEC`'s `hcorrect` field is `ScheduleFullyCorrect`: every merge
-# has correct syndrome extraction AND measures its target logical.  It is discharged for
-# EVERY input by `fullSchedule_fully_correct`, so it is a TOTAL proof — and a total proof is
-# worth exactly its COVERAGE, which is why the next line is here and not omitted.
-#
-# ⚠ COVERAGE.  57 logical measurements; the compiler gives one verified merge each.
-#   OF THOSE, 46 are written below as `.qec` statements and 11 are MIXED-AXIS and
-#   appear ONLY as comments — the `.qec` `merge` production is single-axis (`commonAxis`),
-#   while `Gidney21.mixedMerge` routes a mixed product as ONE gadget over a twisted
-#   composite code.  The gap is in this SURFACE SYNTAX, not in the compiler.
-#   T/CCZ magic injections in this program: 0.
-#   Zero, so the schedule covers the whole program.
-#
-# ⚠ The `anc:` column is a STATED CONVENTION — (k-1)*(d+2) per k-patch seam, generalising
-#   07_merge_two_blocks.qec's 5 at d=3.  It is not a derived count; do not quote it.
 
 codes:
   Q : 40 x rotatedSurface[[729,1,27]]
@@ -33,10 +11,6 @@ program[q: 40, c: 1218672, anc: 464]:
 
   extract Q[13][0] rounds=27 -> c[39312,58968)
   decode rounds=27 c[39312,58968)
-
-  # MIXED-AXIS, NOT EXPRESSIBLE IN THIS SURFACE: X[Q[0][0]] Z[Q[14][0]]
-  #   compiled by `mixedMerge` as ONE gadget over a twisted composite code;
-  #   the `.qec` `merge` production is single-axis (`commonAxis`).
 
   extract Q[14][0] rounds=27 -> c[58968,78624)
   decode rounds=27 c[58968,78624)
@@ -59,10 +33,6 @@ program[q: 40, c: 1218672, anc: 464]:
   extract Q[16][0] rounds=27 -> c[176904,196560)
   decode rounds=27 c[176904,196560)
 
-  # MIXED-AXIS, NOT EXPRESSIBLE IN THIS SURFACE: X[Q[1][0]] Z[Q[17][0]]
-  #   compiled by `mixedMerge` as ONE gadget over a twisted composite code;
-  #   the `.qec` `merge` production is single-axis (`commonAxis`).
-
   extract Q[17][0] rounds=27 -> c[196560,216216)
   decode rounds=27 c[196560,216216)
 
@@ -83,10 +53,6 @@ program[q: 40, c: 1218672, anc: 464]:
 
   extract Q[19][0] rounds=27 -> c[314496,334152)
   decode rounds=27 c[314496,334152)
-
-  # MIXED-AXIS, NOT EXPRESSIBLE IN THIS SURFACE: X[Q[2][0]] Z[Q[20][0]]
-  #   compiled by `mixedMerge` as ONE gadget over a twisted composite code;
-  #   the `.qec` `merge` production is single-axis (`commonAxis`).
 
   extract Q[20][0] rounds=27 -> c[334152,353808)
   decode rounds=27 c[334152,353808)
@@ -109,10 +75,6 @@ program[q: 40, c: 1218672, anc: 464]:
   extract Q[22][0] rounds=27 -> c[452088,471744)
   decode rounds=27 c[452088,471744)
 
-  # MIXED-AXIS, NOT EXPRESSIBLE IN THIS SURFACE: X[Q[3][0]] Z[Q[23][0]]
-  #   compiled by `mixedMerge` as ONE gadget over a twisted composite code;
-  #   the `.qec` `merge` production is single-axis (`commonAxis`).
-
   extract Q[23][0] rounds=27 -> c[471744,491400)
   decode rounds=27 c[471744,491400)
 
@@ -124,10 +86,6 @@ program[q: 40, c: 1218672, anc: 464]:
 
   extract Q[24][0] rounds=27 -> c[530712,550368)
   decode rounds=27 c[530712,550368)
-
-  # MIXED-AXIS, NOT EXPRESSIBLE IN THIS SURFACE: Z[Q[0][0]] X[Q[3][0]] Z[Q[25][0]]
-  #   compiled by `mixedMerge` as ONE gadget over a twisted composite code;
-  #   the `.qec` `merge` production is single-axis (`commonAxis`).
 
   extract Q[25][0] rounds=27 -> c[550368,570024)
   decode rounds=27 c[550368,570024)
@@ -141,16 +99,8 @@ program[q: 40, c: 1218672, anc: 464]:
   extract Q[26][0] rounds=27 -> c[609336,628992)
   decode rounds=27 c[609336,628992)
 
-  # MIXED-AXIS, NOT EXPRESSIBLE IN THIS SURFACE: X[Q[3][0]] Z[Q[27][0]]
-  #   compiled by `mixedMerge` as ONE gadget over a twisted composite code;
-  #   the `.qec` `merge` production is single-axis (`commonAxis`).
-
   extract Q[27][0] rounds=27 -> c[628992,648648)
   decode rounds=27 c[628992,648648)
-
-  # MIXED-AXIS, NOT EXPRESSIBLE IN THIS SURFACE: Z[Q[2][0]] X[Q[3][0]] Z[Q[28][0]]
-  #   compiled by `mixedMerge` as ONE gadget over a twisted composite code;
-  #   the `.qec` `merge` production is single-axis (`commonAxis`).
 
   extract Q[28][0] rounds=27 -> c[648648,668304)
   decode rounds=27 c[648648,668304)
@@ -164,10 +114,6 @@ program[q: 40, c: 1218672, anc: 464]:
   extract Q[29][0] rounds=27 -> c[707616,727272)
   decode rounds=27 c[707616,727272)
 
-  # MIXED-AXIS, NOT EXPRESSIBLE IN THIS SURFACE: X[Q[3][0]] Z[Q[30][0]]
-  #   compiled by `mixedMerge` as ONE gadget over a twisted composite code;
-  #   the `.qec` `merge` production is single-axis (`commonAxis`).
-
   extract Q[30][0] rounds=27 -> c[727272,746928)
   decode rounds=27 c[727272,746928)
 
@@ -179,10 +125,6 @@ program[q: 40, c: 1218672, anc: 464]:
 
   extract Q[31][0] rounds=27 -> c[786240,805896)
   decode rounds=27 c[786240,805896)
-
-  # MIXED-AXIS, NOT EXPRESSIBLE IN THIS SURFACE: X[Q[0][0]] Z[Q[32][0]]
-  #   compiled by `mixedMerge` as ONE gadget over a twisted composite code;
-  #   the `.qec` `merge` production is single-axis (`commonAxis`).
 
   extract Q[32][0] rounds=27 -> c[805896,825552)
   decode rounds=27 c[805896,825552)
@@ -205,10 +147,6 @@ program[q: 40, c: 1218672, anc: 464]:
   extract Q[34][0] rounds=27 -> c[923832,943488)
   decode rounds=27 c[923832,943488)
 
-  # MIXED-AXIS, NOT EXPRESSIBLE IN THIS SURFACE: X[Q[1][0]] Z[Q[35][0]]
-  #   compiled by `mixedMerge` as ONE gadget over a twisted composite code;
-  #   the `.qec` `merge` production is single-axis (`commonAxis`).
-
   extract Q[35][0] rounds=27 -> c[943488,963144)
   decode rounds=27 c[943488,963144)
 
@@ -229,10 +167,6 @@ program[q: 40, c: 1218672, anc: 464]:
 
   extract Q[37][0] rounds=27 -> c[1061424,1081080)
   decode rounds=27 c[1061424,1081080)
-
-  # MIXED-AXIS, NOT EXPRESSIBLE IN THIS SURFACE: X[Q[2][0]] Z[Q[38][0]]
-  #   compiled by `mixedMerge` as ONE gadget over a twisted composite code;
-  #   the `.qec` `merge` production is single-axis (`commonAxis`).
 
   extract Q[38][0] rounds=27 -> c[1081080,1100736)
   decode rounds=27 c[1081080,1100736)

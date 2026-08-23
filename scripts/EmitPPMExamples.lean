@@ -27,6 +27,26 @@ import FormalRV.PPM.Syntax.Notation
 import FormalRV.Resource.PPMCount
 open FormalRV.Shor.Program FormalRV.Shor.Program.GateLang
 open FormalRV.Descent.CoherentPPM FormalRV.PPM.Prog FormalRV.Resource
+
+/-- **STRIP THE COMMENTS.**  Owner directive: these exercise artifacts are to be read as PROGRAMS,
+not as essays about themselves.  Every `#` line is dropped; runs of blank lines collapse to one.
+
+⚠ Safe HERE and not in general: the `.ppm` and `.qec` readers treat `#` as a comment to the end
+of line and carry no data in one.  `.sysprog` is DIFFERENT -- its `# schedule` / `# holds` /
+`# cycle` lines are PARSED, so the same strip there would delete the machine parameter point.
+
+⚠ An ACCUMULATOR, not head recursion: these files are thousands of lines and the obvious
+`a :: squash rest` overflowed the interpreter stack on the first run. -/
+def stripComments (s : String) : String :=
+  let keep := (s.splitOn "
+").filter (fun l => !(l.trim.startsWith "#"))
+  let squash := keep.foldl (fun acc l =>
+    match acc with
+    | prev :: _ => if prev.trim.isEmpty && l.trim.isEmpty then acc else l :: acc
+    | [] => [l]) []
+  String.intercalate "
+" squash.reverse
+
 def genvOf (pf : Exercise.Parser.ProgFile) : GadgetEnv :=
   pf.gadgets.map (fun g => ({ name := g.name, params := g.params, body := g.body } : GadgetDef))
 /-- ⚠⚠ THE BANNER EVERY GENERATED FILE CARRIES, AND WHY IT LIVES HERE.
@@ -56,7 +76,7 @@ def emit (nm out : String) (env : VarEnv) (dataW : Nat) (hdr : String) : IO Unit
                        s!"# prog register c0..   rwidth={PPMProg.rwidth p}  (THIS ALGORITHM'S RECORDS)\n" ++
                        s!"# meas={countMeas p}  correct={countCorrect p}  magicT={countMagicT p}  magicCCZ={countMagicCCZ p}\n" ++
                        s!"# wf={PPMProg.wf p}  rwf={PPMProg.rwf p}\n"
-          IO.FS.writeFile s!"FormalRV/PPM/Examples/{out}" (banner ++ hdr ++ stats ++ "\n" ++ PPMProg.render p ++ "\n")
+          IO.FS.writeFile s!"FormalRV/PPM/Examples/{out}" (stripComments (banner ++ hdr ++ stats ++ "\n" ++ PPMProg.render p ++ "\n"))
           IO.println s!"  wrote {out}  stmts={p.length} width={PPMProg.width p} meas={countMeas p} wf={PPMProg.wf p}"
 def main : IO Unit := do
   emit "DJ" "10_DJ.ppm" [("n",3),("a",5),("rec",8)] 20

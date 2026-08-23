@@ -1,16 +1,3 @@
-# ⚠⚠ OUTPUT, NOT SOURCE — do not edit; regenerate with scripts/EmitPPMExamples.lean.
-# Ground `PPMProg.render` at ONE parameter point: loops unrolled, gadgets inlined, and nothing
-# parses it back. ⇒ The PARAMETRIC form is the `.qppm` corpus in FormalRV/QParamSpecPPM/QParamPPM/.
-# ★ TWO CLASSICAL REGISTERS, both 0-based: `p0, p1, …` are the PPM machine's own measurement
-#   outcomes (three per `H`, from gate teleportation); `c0, c1, …` are THIS ALGORITHM'S records,
-#   written by `c<j> := p<i>`. Before they were split, one flat `c` register held both and an
-#   algorithm's answer sat at an index determined by how many rotations happened to precede it.
-# Lookup
-# stmts=328  width=118
-# PPM register  p0..   cwidth=189  (the machine's own outcomes)
-# prog register c0..   rwidth=3  (THIS ALGORITHM'S RECORDS)
-# meas=189  correct=102  magicT=21  magicCCZ=0
-# wf=true  rwf=true
 
 frame X[20];
 p0 = Measure Z[9]Z[25];

@@ -1,17 +1,3 @@
-# ⚠⚠ OUTPUT, NOT SOURCE — regenerate with scripts/EmitCorpusPPM.lean.
-# 70_Gidney2025.prog compiled to PPM at [(P, 1), (m, 2), (mx, 1), (my, 1), (D, 2), (cl, 1), (ell, 1), (f, 1), (w1, 1), (W1, 2), (w3, 1), (W3a, 1), (W3b, 1), (w4, 1), (W4, 1), (trunc, 1), (maskBits, 1), (gradBits, 1), (top, 64), (recTop, 64), (ehLogD, 1), (expBase, 0), (dlogBase, 8), (accBase, 16), (resBase, 24), (helpBase, 32), (addrBase, 40), (ppBase, 44), (recBase, 48), (gradBase, 52), (cb, 0), (primeStride, 4), (offL1, 0), (offL3a, 0), (offL3b, 0), (offL3c, 0), (offL4, 0)].
-# ★ TWO CLASSICAL REGISTERS, both 0-based: `p0, p1, …` are the PPM machine's own measurement
-#   outcomes (three per `H`, from gate teleportation); `c0, c1, …` are THIS ALGORITHM'S
-#   records, written by `c<j> := p<i>`.
-# ★ Gadgets were kept as CALLS in the parametric AST and expanded only at elaboration
-#   (`PPMSymN.eventsIn`), not inlined into the source program.
-# ⚠ DECLARATION CHECK (`checkFile`): REFUSED — `gOnePrime`: two record origins both open at c[cb] -- they can both run and they collide.  Slots are handed out first-come-first-serve; give the secon
-# stmts=2585  width=755
-# PPM register  p0..  cwidth=1404
-# prog register c0..  rwidth=40
-# meas=1404  correct=801  magicT=91
-# wf=true  rwf=true  wfAll=true
-# refusals=0  callRefusals=0
 
 p0 = Measure Z[0]Z[73];
 p1 = Measure X[73];

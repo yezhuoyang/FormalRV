@@ -102,6 +102,24 @@ def renderMeas (idx : Nat) (P : PauliProduct) (cLo ancLo : Nat)
      , s!"  decode rounds={DIST} c[{cLo},{cLo + bits})"
      , "" ], cLo + bits, ancLo + anc, true)
 
+/-- **STRIP THE COMMENTS.**  Owner directive: these exercise artifacts are to be read as PROGRAMS,
+not as essays about themselves.  Every `#` line is dropped and runs of blank lines collapse to one.
+
+⚠ Safe HERE and not in general: the `.ppm` and `.qec` readers treat `#` as a comment to the end of
+line and carry no data in one.  `.sysprog` is DIFFERENT -- its `# schedule` / `# holds` / `# cycle`
+lines are parsed, so the same strip there would delete the machine parameter point. -/
+def stripComments (s : String) : String :=
+  let keep := (s.splitOn "
+").filter (fun l => !(l.trim.startsWith "#"))
+  -- ⚠ ACCUMULATOR, NOT HEAD RECURSION: a `.qec` exercise is thousands of lines and the obvious
+  --   `a :: squash rest` overflowed the interpreter stack on the first run.
+  let squash := keep.foldl (fun acc l =>
+    match acc with
+    | prev :: _ => if prev.trim.isEmpty && l.trim.isEmpty then acc else l :: acc
+    | [] => [l]) []
+  String.intercalate "
+" squash.reverse
+
 def emit (nm : String) (env : VarEnv) (dataW : Nat) : IO Unit := do
   match ← buildPPM nm env dataW with
   | none => IO.println s!"{nm}: no PPM (the arrow refused the program)"
@@ -195,7 +213,7 @@ def emit (nm : String) (env : VarEnv) (dataW : Nat) : IO Unit := do
             let c := FormalRV.QParamSpecQEC.costOf sts
             s!"\n  resource \{ merges: {c.merges}, extracts: {c.extracts}, decodes: {c.decodes}, magic: {c.magic} }\n"
       let txt := txt0 ++ res
-      IO.FS.writeFile s!"FormalRV/QEC/Exercises/{nm}.qec" txt
+      IO.FS.writeFile s!"FormalRV/QEC/Exercises/{nm}.qec" (stripComments (txt))
       -- ★ PARSE IT BACK.  The emitter is not trusted; the parser is.
       match FormalRV.QParamQEC.Parser.parseProgram txt with
       | .error e => IO.println s!"{nm}: ⚠ EMITTED BUT REFUSED BY THE PARSER — {e.take 160}"

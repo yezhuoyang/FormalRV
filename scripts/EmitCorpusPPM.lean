@@ -39,6 +39,26 @@ open FormalRV.Descent.CoherentPPM
 open FormalRV.PPM.Prog FormalRV.Resource
 open FormalRV.QParamSpec.Core
 
+/-- **STRIP THE COMMENTS.**  Owner directive: these exercise artifacts are to be read as PROGRAMS,
+not as essays about themselves.  Every `#` line is dropped; runs of blank lines collapse to one.
+
+⚠ Safe HERE and not in general: the `.ppm` and `.qec` readers treat `#` as a comment to the end
+of line and carry no data in one.  `.sysprog` is DIFFERENT -- its `# schedule` / `# holds` /
+`# cycle` lines are PARSED, so the same strip there would delete the machine parameter point.
+
+⚠ An ACCUMULATOR, not head recursion: these files are thousands of lines and the obvious
+`a :: squash rest` overflowed the interpreter stack on the first run. -/
+def stripComments (s : String) : String :=
+  let keep := (s.splitOn "
+").filter (fun l => !(l.trim.startsWith "#"))
+  let squash := keep.foldl (fun acc l =>
+    match acc with
+    | prev :: _ => if prev.trim.isEmpty && l.trim.isEmpty then acc else l :: acc
+    | [] => [l]) []
+  String.intercalate "
+" squash.reverse
+
+
 def ppmGenvOf (pf : Exercise.Parser.ProgFile) : PPMGadgetEnv :=
   pf.gadgets.filterMap (fun g =>
     (Circ.toPPMSymN g.body).map (fun b =>
@@ -82,7 +102,7 @@ def emit (nm : String) (env : VarEnv) (dataW : Nat) : IO Unit := do
             s!"# wf={PPMProg.wf prog}  rwf={PPMProg.rwf prog}  wfAll={PPMProg.wfAll prog}\n" ++
             s!"# refusals={refusals ev}  callRefusals={cref}\n"
           IO.FS.writeFile s!"FormalRV/PPM/Examples/corpus/{nm}.ppm"
-            (banner nm verdict env ++ stats ++ "\n" ++ PPMProg.render prog ++ "\n")
+            (stripComments (banner nm verdict env ++ stats ++ "\n" ++ PPMProg.render prog ++ "\n"))
           IO.println s!"{nm}: stmts={prog.length} p={PPMProg.cwidth prog} c={PPMProg.rwidth prog} \
 wfAll={PPMProg.wfAll prog} refusals={refusals ev} callRefusals={cref}  [check: {verdict.take 30}]"
 
