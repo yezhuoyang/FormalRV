@@ -46,6 +46,7 @@ import FormalRV.Arithmetic.Adder.Cuccaro
 -- for `cuccaro_maj_chain_inv` and `_after_chain_eq_id` — ⚠ the INVERSE chain lives here,
 -- not in `CuccaroFull.lean` alongside the forward one.
 import FormalRV.Arithmetic.Cuccaro.CuccaroSQIRStyle
+import FormalRV.Arithmetic.Cuccaro.CuccaroCompare
 
 namespace FormalRV.QParamSpec.CorpusShor
 
@@ -3631,5 +3632,373 @@ theorem condSub_row_is_satisfiable (F : Nat) (c : Ctx)
         (Com.useq (gateCom 6 (cuccaro_n_bit_adder_full 2 0)) (caPM 6 0 (2^2 - 3) 5 2))) :=
   condSub_meets_its_spec F c 6 2 0 3 5 hnc hbc hNc hfc (by omega) (by norm_num)
     (Or.inr (by omega)) (by omega) (by omega) 0 [] [] _ (condSub_lower_G 6 2 0 3 5 0 [] [])
+
+
+/-! ## §N.15 ★★★★★★ **`compareConst`** — the MATHEMATICS WAS ALREADY PROVED
+
+```
+gadget compareConst[q: base + 2*bits + 1](bits, base, N, flag):
+  prepConst(bits, base, 2^(bits)-N) @ id()
+  majChain(bits, base) @ id()
+  CX(base+2*bits, flag)
+  majChainInv(bits, base) @ id()
+  prepConst(bits, base, 2^(bits)-N) @ id()
+```
+
+★★ `FormalRV/Arithmetic/Cuccaro/CuccaroCompare.lean` defines
+
+    cuccaro_compareConstForwardGate bits q N
+      = seq (cuccaro_prepareConstRead bits q (2^bits - N)) (cuccaro_maj_chain bits q)
+
+which **IS** this gadget's first two statements, and proves `cuccaro_compareConstForward_top_carry`:
+the wire at `q + 2*bits` holds `decide (N ≤ x)`.  So the row needed NO new mathematics — not the
+two's-complement trick, not the carry-out identity.  Three BRIDGES make the fit exact:
+
+* `pcFold_eq_gateCom` — the corpus's `pcCell` fold IS `gateCom dim (cuccaro_prepareConstRead …)`.
+  ⚠ `cond` is a `match`, not an `if`: `rw [hb]` on the SCRUTINEE; `if_pos` does not fire.
+* `prepareConstRead_involutive` — it is a wall of `X`s, so statement 5 undoes statement 1.
+* `prepareConstRead_within` — `gWithin`, so §12d applies to the whole forward gate.
+
+★ The state chain is four rewrites, and §12d does the work TWICE: the mid-body `CX` writes only
+`flag`, which `requires` puts OFF the block, so it rides through the forward gate AND through the
+uncompute untouched.  `cuccaro_maj_chain_inv_after_chain_eq_id` then collapses statements 2 and 4,
+and involutivity collapses 1 and 5, leaving exactly `update (input) flag (f ⊕ decide (N ≤ u))`.
+
+⚠ The obligation's flag value is `f ⊕ cmpGE(u, N)`, and `Nat.testBit (cmpGEN u N) 0` is
+`decide (N ≤ u)` — the `define` and the prior theorem meet at the BIT, not at the number. -/
+
+/-! ## the three BRIDGES to `CuccaroCompare` -/
+
+theorem pcFold_eq_gateCom (dim B C : Nat) : ∀ bits : Nat,
+    (List.range bits).foldl (fun acc k => Com.useq acc (pcCell dim 0 B C k)) Com.cskip
+      = gateCom dim (cuccaro_prepareConstRead bits B C) := by
+  intro bits
+  induction bits with
+  | zero => rfl
+  | succ m ih =>
+      rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil, ih]
+      show Com.useq _ (pcCell dim 0 B C m)
+        = Com.useq (gateCom dim (cuccaro_prepareConstRead m B C))
+            (gateCom dim (cond (C.testBit m) (Gate.X (B + 2 * m + 2)) Gate.I))
+      congr 1
+      unfold pcCell cond
+      by_cases hb : Nat.testBit C m
+      · rw [if_pos hb, hb]
+        show Com.embedU (BaseUCom.X (0 + (B + 2*m + 2))) = _
+        rw [Nat.zero_add]
+        rfl
+      · rw [if_neg hb]
+        simp only [Bool.not_eq_true] at hb
+        rw [hb]
+        rfl
+
+theorem prepareConstRead_involutive (bits B C : Nat) (f : BasisFn) :
+    Gate.applyNat (cuccaro_prepareConstRead bits B C)
+      (Gate.applyNat (cuccaro_prepareConstRead bits B C) f) = f := by
+  funext q
+  by_cases hq : ∃ j, j < bits ∧ q = B + 2*j + 2
+  · obtain ⟨j, hj, rfl⟩ := hq
+    rw [cuccaro_prepareConstRead_at_read bits B C j hj,
+        cuccaro_prepareConstRead_at_read bits B C j hj]
+    cases f (B + 2*j + 2) <;> cases Nat.testBit C j <;> simp
+  · push_neg at hq
+    rw [cuccaro_prepareConstRead_at_other bits B C q hq,
+        cuccaro_prepareConstRead_at_other bits B C q hq]
+
+theorem prepareConstRead_within (lo hi B C : Nat) : ∀ bits : Nat,
+    lo ≤ B → B + 2*bits + 1 ≤ hi → gWithin lo hi (cuccaro_prepareConstRead bits B C) := by
+  intro bits
+  induction bits with
+  | zero => intro _ _; trivial
+  | succ m ih =>
+      intro h1 h2
+      refine ⟨ih h1 (by omega), ?_⟩
+      unfold cond
+      by_cases hb : Nat.testBit C m
+      · rw [hb]; exact ⟨by omega, by omega⟩
+      · simp only [Bool.not_eq_true] at hb
+        rw [hb]; trivial
+
+/-! ## the `cmpGE` value chain -/
+
+def cmpGEN (x y : Nat) : Nat := if y ≤ x then 1 else 0
+
+theorem sh_cmpGE_lookup : shDefs.find? (fun p => p.1 == "cmpGE")
+    = some ("cmpGE", { params := ["x","y"],
+                       body := SExpr.iteCmp CmpOp.le (.var "y") (.var "x") (.lit 1) (.lit 0) }) :=
+  rfl
+
+theorem sh_cmpGE_unfold (F : Nat) (c : Ctx) (X Y : SExpr) :
+    SExpr.evalF shDefs (F+1) c (SExpr.app "cmpGE" [X, Y])
+      = SExpr.evalF shDefs F
+          { c with vars := [("x", SExpr.evalF shDefs F c X),
+                            ("y", SExpr.evalF shDefs F c Y)] ++ c.vars }
+          (SExpr.iteCmp CmpOp.le (.var "y") (.var "x") (.lit 1) (.lit 0)) := by
+  conv_lhs => rw [SExpr.evalF]
+  rw [sh_cmpGE_lookup]
+  rfl
+
+theorem sh_cmpGE_value (F : Nat) (c : Ctx) (X Y : SExpr) (x y : Nat)
+    (hx : SExpr.evalF shDefs F c X = (x : ℂ))
+    (hy : SExpr.evalF shDefs F c Y = (y : ℂ)) :
+    SExpr.evalF shDefs (F+1) c (SExpr.app "cmpGE" [X, Y]) = ((cmpGEN x y : Nat) : ℂ) := by
+  rw [sh_cmpGE_unfold, hx, hy]
+  set c' : Ctx := { c with vars := [("x", (x:ℂ)), ("y", (y:ℂ))] ++ c.vars } with hc'
+  refine valN_iteCmp_le shDefs F c' _ _ _ _ y x (cmpGEN x y)
+    (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl) ?_ ?_
+  · intro h; rw [show cmpGEN x y = 1 by unfold cmpGEN; rw [if_pos h]]; exact valN_lit _ _ _ _
+  · intro h; rw [show cmpGEN x y = 0 by unfold cmpGEN; rw [if_neg h]]; exact valN_lit _ _ _ _
+
+theorem testBit_cmpGEN (x y : Nat) : Nat.testBit (cmpGEN x y) 0 = decide (y ≤ x) := by
+  unfold cmpGEN
+  by_cases h : y ≤ x <;> simp [h]
+
+/-! ## the CX statement -/
+
+def ccAct (B bits FL : Nat) (f : BasisFn) : BasisFn :=
+  update f FL (xor (f FL) (f (B + 2*bits)))
+
+theorem ccCX_basis (dim B bits FL : Nat) (hc : B + 2*bits < dim) (ht : FL < dim)
+    (hne : B + 2*bits ≠ FL) (f : BasisFn) :
+    c_eval (Com.embedU (BaseUCom.CNOT (B + 2*bits) FL)) (pureOf dim f)
+      = pureOf dim (ccAct B bits FL f) :=
+  c_eval_cx_basis dim (B + 2*bits) FL hc ht hne f
+
+theorem ccCX_lower (dim B bits FL F : Nat) (env venv : List (String × Nat)) :
+    (FormalRV.QParam.elabAt shGadgets [] (F+1) env
+        (Circ.CX (GExpr.lit (B + 2*bits)) (GExpr.lit FL))).toBaseCom [] dim venv 0
+      = some (Com.embedU (BaseUCom.CNOT (B + 2*bits) FL)) := by
+  show some (Com.embedU (BaseUCom.CNOT (0 + (B + 2*bits)) (0 + FL))) = _
+  simp only [Nat.zero_add]
+
+/-! ## the LOWERING -/
+
+abbrev ccPrep (bits B N : Nat) : Gate := cuccaro_prepareConstRead bits B (2^bits - N)
+
+theorem compareConst_lower_G (dim bits B N FL F : Nat) (env venv : List (String × Nat)) :
+    (FormalRV.QParam.elabAt shGadgets [] (F+13) env
+        (Circ.call "compareConst"
+          [GExpr.lit bits, GExpr.lit B, GExpr.lit N, GExpr.lit FL]
+          MapExpr.idM)).toBaseCom [] dim venv 0
+      = some (Com.useq (gateCom dim (ccPrep bits B N))
+          (Com.useq (gateCom dim (cuccaro_maj_chain bits B))
+            (Com.useq (Com.embedU (BaseUCom.CNOT (B + 2*bits) FL))
+              (Com.useq (gateCom dim (cuccaro_maj_chain_inv bits B))
+                (gateCom dim (ccPrep bits B N)))))) := by
+  have hpc : ∀ G : Nat,
+      (FormalRV.QParam.elabAt shGadgets [] (G+8) env
+        (Circ.call "prepConst"
+          [GExpr.lit bits, GExpr.lit B, GExpr.lit (2^bits - N)] MapExpr.idM)).toBaseCom
+            [] dim venv 0 = some (gateCom dim (ccPrep bits B N)) := by
+    intro G
+    rw [prepConst_lower_G dim bits B (2^bits - N) G env venv, pcFold_eq_gateCom]
+  show (Circ.seq
+          (FormalRV.QParam.elabAt shGadgets [] (F+11) env
+            (Circ.call "prepConst"
+              [GExpr.lit bits, GExpr.lit B, GExpr.lit (2^bits - N)] MapExpr.idM))
+          (Circ.seq
+            (FormalRV.QParam.elabAt shGadgets [] (F+10) env
+              (Circ.call "majChain" [GExpr.lit bits, GExpr.lit B] MapExpr.idM))
+            (Circ.seq
+              (FormalRV.QParam.elabAt shGadgets [] (F+9) env
+                (Circ.CX (GExpr.lit (B + 2*bits)) (GExpr.lit FL)))
+              (Circ.seq
+                (FormalRV.QParam.elabAt shGadgets [] (F+8) env
+                  (Circ.call "majChainInv" [GExpr.lit bits, GExpr.lit B] MapExpr.idM))
+                (FormalRV.QParam.elabAt shGadgets [] (F+8) env
+                  (Circ.call "prepConst"
+                    [GExpr.lit bits, GExpr.lit B, GExpr.lit (2^bits - N)]
+                    MapExpr.idM)))))).toBaseCom [] dim venv 0 = _
+  exact toBaseCom_seq [] venv 0 _ _ _ _ (hpc (F+3))
+    (toBaseCom_seq [] venv 0 _ _ _ _ (majChain_lower_G dim bits B (F+2) env venv)
+      (toBaseCom_seq [] venv 0 _ _ _ _ (ccCX_lower dim B bits FL (F+8) env venv)
+        (toBaseCom_seq [] venv 0 _ _ _ _ (majChainInv_lower_G dim bits B F env venv)
+          (hpc F))))
+
+/-! ## the PINS -/
+
+theorem compareConst_binders : shCompareConstReq.binders
+    = [("u", some (SExpr.pow (.lit 2) (.var "bits"))), ("f", some (SExpr.lit 2))] := rfl
+
+theorem compareConst_assumes : shCompareConstReq.assumes
+    = some { ket := Ket.w caAssumesW } := rfl
+
+abbrev ccEnsuresW : Writer :=
+  (((Writer.ketConst false (Band.one Space.q (.var "base"))).tensor
+      (Writer.ketE (.var "u") caOdd)).tensor
+    (Writer.ketConst false caEven)).tensor
+    (Writer.ketE (SExpr.xor (.var "f") (SExpr.app "cmpGE" [.var "u", .var "N"]))
+      (Band.one Space.q (.var "flag")))
+
+theorem compareConst_ensures : shCompareConstReq.ensures
+    = some { ket := Ket.w ccEnsuresW } := rfl
+
+/-! ## THE ROW -/
+
+set_option maxHeartbeats 4000000 in
+theorem compareConst_correct (F : Nat) (c : Ctx) (dim bits B N FL : Nat)
+    (hnc : c.lookupVar "bits" = (bits : ℂ)) (hbc : c.lookupVar "base" = (B : ℂ))
+    (hNc : c.lookupVar "N" = (N : ℂ)) (hfc : c.lookupVar "flag" = (FL : ℂ))
+    (hN0 : 0 < N) (hNb : N ≤ 2^bits)
+    (hFLout : FL < B ∨ B + 2*bits + 1 ≤ FL)
+    (hdim : B + 2*bits + 1 ≤ dim) (hfd : FL < dim) :
+    specTriple shCompareConstReq shDefs (F+1) c dim
+      (Com.useq (gateCom dim (ccPrep bits B N))
+        (Com.useq (gateCom dim (cuccaro_maj_chain bits B))
+          (Com.useq (Com.embedU (BaseUCom.CNOT (B + 2*bits) FL))
+            (Com.useq (gateCom dim (cuccaro_maj_chain_inv bits B))
+              (gateCom dim (ccPrep bits B N)))))) := by
+  have hPw : gWithin B (B + 2*bits + 1) (ccPrep bits B N) :=
+    prepareConstRead_within B (B + 2*bits + 1) B (2^bits - N) bits (le_refl B) (by omega)
+  have hMw : gWithin B (B + 2*bits + 1) (cuccaro_maj_chain bits B) :=
+    cuccaro_maj_chain_within bits B B (B + 2*bits + 1) (le_refl B) (by omega)
+  have hMIw : gWithin B (B + 2*bits + 1) (cuccaro_maj_chain_inv bits B) :=
+    cuccaro_maj_chain_inv_within bits B B (B + 2*bits + 1) (le_refl B) (by omega)
+  have hPwt : Gate.WellTyped dim (ccPrep bits B N) :=
+    cuccaro_prepareConstRead_wellTyped bits B (2^bits - N) dim (by omega)
+  have hMwt : Gate.WellTyped dim (cuccaro_maj_chain bits B) :=
+    cuccaro_maj_chain_wellTyped bits B dim (by omega)
+  have hMIwt : Gate.WellTyped dim (cuccaro_maj_chain_inv bits B) :=
+    cuccaro_maj_chain_inv_wellTyped bits B dim (by omega)
+  refine specTriple_of_basis_relabel shCompareConstReq shDefs (F+1) c dim _ _ _
+    (fun c' => Gate.applyNat (ccPrep bits B N)
+        (Gate.applyNat (cuccaro_maj_chain_inv bits B)
+          (ccAct B bits FL
+            (Gate.applyNat (cuccaro_maj_chain bits B)
+              (Gate.applyNat (ccPrep bits B N)
+                (basisOf shDefs (F+1) c' caAssumesW (fun _ => false)))))))
+    compareConst_assumes compareConst_ensures rfl rfl ?_
+  rw [compareConst_binders]
+  intro ju hju jf hjf
+  set cc := (c.withVar "u" ((ju : Nat) : ℂ)).withVar "f" ((jf : Nat) : ℂ) with hccx
+  have hb : ∀ g, SExpr.evalF shDefs g cc (SExpr.var "base") = (B : ℂ) :=
+    fun g => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using hbc)
+  have hn : ∀ g, SExpr.evalF shDefs g cc (SExpr.var "bits") = (bits : ℂ) :=
+    fun g => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using hnc)
+  have hNe : ∀ g, SExpr.evalF shDefs g cc (SExpr.var "N") = (N : ℂ) :=
+    fun g => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using hNc)
+  have hFLe : ∀ g, SExpr.evalF shDefs g cc (SExpr.var "flag") = (FL : ℂ) :=
+    fun g => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using hfc)
+  have hu : ∀ g, SExpr.evalF shDefs g cc (SExpr.var "u") = ((ju : Nat) : ℂ) :=
+    fun g => valN_var _ _ _ _ _ (by rw [hccx]; simp [Ctx.withVar, Ctx.lookupVar])
+  have hfv : ∀ g, SExpr.evalF shDefs g cc (SExpr.var "f") = ((jf : Nat) : ℂ) :=
+    fun g => valN_var _ _ _ _ _ (by rw [hccx]; rfl)
+  have hjuN : ju < 2^bits := by
+    rw [valN_toN (valN_pow shDefs (F+1) c _ _ 2 bits (valN_lit _ _ _ _)
+      (valN_var _ _ _ _ _ hnc))] at hju
+    exact hju
+  have hs0 := condAdd_basisOf (F+1) cc B bits FL ju jf (hb _) (hn _) (hu _) (hfv _) (hFLe _) hjuN
+  -- the four steps
+  have hcx : ccAct B bits FL
+      (update (Gate.applyNat (cuccaro_compareConstForwardGate bits B N)
+        (cuccaro_input_F B false 0 ju)) FL (Nat.testBit jf 0))
+      = update (Gate.applyNat (cuccaro_compareConstForwardGate bits B N)
+          (cuccaro_input_F B false 0 ju)) FL
+          (xor (Nat.testBit jf 0) (decide (N ≤ ju))) := by
+    unfold ccAct
+    rw [update_eq, update_neq _ _ _ _ (show B + 2*bits ≠ FL by omega),
+        cuccaro_compareConstForward_top_carry bits B N ju hN0 hNb hjuN, update_update]
+  have hchain : Gate.applyNat (ccPrep bits B N)
+        (Gate.applyNat (cuccaro_maj_chain_inv bits B)
+          (ccAct B bits FL
+            (Gate.applyNat (cuccaro_maj_chain bits B)
+              (Gate.applyNat (ccPrep bits B N)
+                (update (cuccaro_input_F B false 0 ju) FL (Nat.testBit jf 0))))))
+      = update (cuccaro_input_F B false 0 ju) FL
+          (xor (Nat.testBit jf 0) (decide (N ≤ ju))) := by
+    rw [applyNat_update_out B (B + 2*bits + 1) _ hPw _ FL _ hFLout,
+        applyNat_update_out B (B + 2*bits + 1) _ hMw _ FL _ hFLout]
+    rw [show Gate.applyNat (cuccaro_maj_chain bits B)
+              (Gate.applyNat (ccPrep bits B N) (cuccaro_input_F B false 0 ju))
+            = Gate.applyNat (cuccaro_compareConstForwardGate bits B N)
+                (cuccaro_input_F B false 0 ju) from rfl]
+    rw [hcx, applyNat_update_out B (B + 2*bits + 1) _ hMIw _ FL _ hFLout]
+    rw [show Gate.applyNat (cuccaro_maj_chain_inv bits B)
+              (Gate.applyNat (cuccaro_compareConstForwardGate bits B N)
+                (cuccaro_input_F B false 0 ju))
+            = Gate.applyNat (ccPrep bits B N) (cuccaro_input_F B false 0 ju) from
+          cuccaro_maj_chain_inv_after_chain_eq_id bits B _]
+    rw [applyNat_update_out B (B + 2*bits + 1) _ hPw _ FL _ hFLout,
+        prepareConstRead_involutive]
+  have hV : toN (SExpr.evalF shDefs (F+1) cc
+      (SExpr.xor (.var "f") (SExpr.app "cmpGE" [.var "u", .var "N"])))
+      = Nat.xor jf (cmpGEN ju N) :=
+    valN_toN (valN_xor _ _ _ _ _ jf (cmpGEN ju N) (hfv _)
+      (sh_cmpGE_value F cc _ _ ju N (hu _) (hNe _)))
+  refine ⟨?_, ?_⟩
+  · intro p hp
+    simp only [writerCells, wires_carry shDefs (F+1) cc B (hb _),
+               wires_one_q shDefs (F+1) cc _ FL (hFLe _),
+               wires_ca_odd shDefs (F+1) cc B bits (hb _) (hn _),
+               wires_pc shDefs (F+1) cc B bits (hb _) (hn _),
+               hV, valN_toN (hu _), List.mem_append] at hp
+    simp only [hs0, hchain]
+    rcases hp with ((hp | hp) | hp) | hp
+    · -- the CARRY wire
+      simp only [List.zipIdx, List.map, List.mem_cons, List.not_mem_nil, or_false] at hp
+      subst hp
+      exact ⟨by omega, by
+        rw [update_neq _ _ _ _ (show B ≠ FL by omega)]
+        exact cuccaro_input_F_at_c_in B false 0 ju⟩
+    · -- the INPUT band, untouched
+      simp only [List.mem_map] at hp
+      obtain ⟨q, hq, rfl⟩ := hp
+      obtain ⟨hlt, hqe⟩ := stride_zipIdx_mem (B+1) 2 bits q hq
+      refine ⟨by simp only [hqe]; omega, ?_⟩
+      simp only [hqe, show B + 1 + 2 * q.2 = B + 2 * q.2 + 1 by omega]
+      rw [update_neq _ _ _ _ (show B + 2*q.2 + 1 ≠ FL by omega)]
+      exact cuccaro_input_F_at_b B q.2 false 0 ju
+    · -- the WORKSPACE band, restored to zero
+      simp only [List.mem_map] at hp
+      obtain ⟨q, hq, rfl⟩ := hp
+      obtain ⟨hlt, hqe⟩ := stride_zipIdx_mem (B+2) 2 bits q hq
+      refine ⟨by simp only [hqe]; omega, ?_⟩
+      simp only [hqe, show B + 2 + 2 * q.2 = B + 2 * q.2 + 2 by omega]
+      rw [update_neq _ _ _ _ (show B + 2*q.2 + 2 ≠ FL by omega),
+          cuccaro_input_F_at_a B q.2 false 0 ju]
+      simp
+    · -- the FLAG — the whole point of the gadget
+      simp only [List.zipIdx, List.map, List.mem_cons, List.not_mem_nil, or_false] at hp
+      subst hp
+      refine ⟨hfd, ?_⟩
+      rw [update_eq]
+      show (Nat.testBit jf 0 ^^ decide (N ≤ ju)) = Nat.testBit (jf ^^^ cmpGEN ju N) 0
+      rw [Nat.testBit_xor, testBit_cmpGEN]
+  · -- the CHANNEL: §13, four times
+    simp only [hs0]
+    exact c_eval_useq_basis _ _ _ _ (c_eval_gateCom _ hPwt)
+      (fun g => c_eval_useq_basis _ _ _ _ (c_eval_gateCom _ hMwt)
+        (fun h => c_eval_useq_basis _ _ _ _
+          (fun k => ccCX_basis dim B bits FL (by omega) hfd (by omega) k)
+          (fun k => c_eval_useq_basis _ _ _ _ (c_eval_gateCom _ hMIwt)
+            (c_eval_gateCom _ hPwt) k) h) g) _
+
+theorem compareConst_meets_its_spec (F : Nat) (c : Ctx) (dim bits B N FL : Nat)
+    (hnc : c.lookupVar "bits" = (bits : ℂ)) (hbc : c.lookupVar "base" = (B : ℂ))
+    (hNc : c.lookupVar "N" = (N : ℂ)) (hfc : c.lookupVar "flag" = (FL : ℂ))
+    (hN0 : 0 < N) (hNb : N ≤ 2^bits)
+    (hFLout : FL < B ∨ B + 2*bits + 1 ≤ FL)
+    (hdim : B + 2*bits + 1 ≤ dim) (hfd : FL < dim)
+    (G : Nat) (env venv : List (String × Nat)) (Cm : BaseCom dim)
+    (hC2 : (FormalRV.QParam.elabAt shGadgets [] (G+13) env
+            (Circ.call "compareConst"
+              [GExpr.lit bits, GExpr.lit B, GExpr.lit N, GExpr.lit FL]
+              MapExpr.idM)).toBaseCom [] dim venv 0 = some Cm) :
+    specTriple shCompareConstReq shDefs (F+1) c dim Cm := by
+  rw [compareConst_lower_G] at hC2
+  cases hC2
+  exact compareConst_correct F c dim bits B N FL hnc hbc hNc hfc hN0 hNb hFLout hdim hfd
+
+theorem compareConst_row_is_satisfiable (F : Nat) (c : Ctx)
+    (hnc : c.lookupVar "bits" = ((2 : Nat) : ℂ)) (hbc : c.lookupVar "base" = ((0 : Nat) : ℂ))
+    (hNc : c.lookupVar "N" = ((3 : Nat) : ℂ)) (hfc : c.lookupVar "flag" = ((5 : Nat) : ℂ)) :
+    specTriple shCompareConstReq shDefs (F+1) c 6
+      (Com.useq (gateCom 6 (ccPrep 2 0 3))
+        (Com.useq (gateCom 6 (cuccaro_maj_chain 2 0))
+          (Com.useq (Com.embedU (BaseUCom.CNOT (0 + 2*2) 5))
+            (Com.useq (gateCom 6 (cuccaro_maj_chain_inv 2 0))
+              (gateCom 6 (ccPrep 2 0 3)))))) :=
+  compareConst_meets_its_spec F c 6 2 0 3 5 hnc hbc hNc hfc (by omega) (by norm_num)
+    (Or.inr (by omega)) (by omega) (by omega) 0 [] [] _ (compareConst_lower_G 6 2 0 3 5 0 [] [])
 
 end FormalRV.QParamSpec.CorpusShor

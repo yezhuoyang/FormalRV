@@ -1477,4 +1477,34 @@ theorem foldl_setAtC_mem (bit : Bool) :
             hwa]
         simp [setAt]
 
+/-! ### ★★★★ two more arms of the calculus
+
+⚠ `valN_iteCmp_eq` was the only comparison arm, and `50_Shor`'s `cmpGE` tests with `≤`.
+`cmpHolds .le` compares the REAL PARTS in ℂ, and `Nat.cast_le` is what makes that the same test as
+the ℕ one — the same bridge `_eq` needs from `Nat.cast_inj`.  Adding the arm is EXTENDING THE
+CALCULUS, not adding spec syntax: `≤` was already in the grammar and already parsed. -/
+
+theorem valN_iteCmp_le (de : DefEnv) (fuel : Nat) (c : Ctx) (l r a b : SExpr) (x y n : Nat)
+    (hl : SExpr.evalF de fuel c l = (x : ℂ)) (hr : SExpr.evalF de fuel c r = (y : ℂ))
+    (hthen : x ≤ y → SExpr.evalF de fuel c a = (n : ℂ))
+    (helse : ¬ x ≤ y → SExpr.evalF de fuel c b = (n : ℂ)) :
+    SExpr.evalF de fuel c (SExpr.iteCmp CmpOp.le l r a b) = (n : ℂ) := by
+  have hstep : SExpr.evalF de fuel c (SExpr.iteCmp CmpOp.le l r a b)
+      = if cmpHolds CmpOp.le (SExpr.evalF de fuel c l) (SExpr.evalF de fuel c r)
+        then SExpr.evalF de fuel c a else SExpr.evalF de fuel c b := by
+    conv_lhs => rw [SExpr.evalF]
+  have hc : cmpHolds CmpOp.le ((x : Nat) : ℂ) ((y : Nat) : ℂ) = decide (x ≤ y) := by
+    simp [cmpHolds]
+  rw [hstep, hl, hr, hc]
+  by_cases h : x ≤ y
+  · rw [if_pos (by simp [h])]; exact hthen h
+  · rw [if_neg (by simp [h])]; exact helse h
+
+theorem update_update (f : BasisFn) (w : Nat) (a b : Bool) :
+    update (update f w a) w b = update f w b := by
+  funext x
+  by_cases hx : x = w
+  · subst hx; rw [update_eq, update_eq]
+  · rw [update_neq _ _ _ _ hx, update_neq _ _ _ _ hx, update_neq _ _ _ _ hx]
+
 end FormalRV.QParamSpec.CorpusRail
