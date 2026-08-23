@@ -1232,4 +1232,50 @@ theorem c_eval_gateCom_is_satisfiable (dim : Nat) (h : 1 < dim) (f : BasisFn) :
       = pureOf dim (update f 1 (xor (f 1) (f 0))) :=
   c_eval_gateCom (Gate.CX 0 1) ⟨by omega, h, by omega⟩ f
 
+/-! ### §12c ★★★★★★ **THE TRANSPLANT DRIVER** — a reused row owes exactly TWO facts
+
+★ §4 removed the MATRIX boilerplate, §9d the BINDER+BAND boilerplate for one shape, §12 the
+SEMANTICS of a `Gate`-level reuse.  This packages what is left: give the `Gate`, the two writer
+pins, `Gate.WellTyped`, and the ENCODING the old proof is stated over, and the row reduces to
+
+    (A)  basisOf de fuel c' pre (fun _ => false) = enc c'          the ENCODING BRIDGE
+    (B)  ∀ p ∈ writerCells de fuel c' post,
+           p.1 < dim ∧ Gate.applyNat G (enc c') p.1 = p.2          the OLD THEOREM, per cell
+
+under the block's own binders, and nothing else.  (A) is the only genuinely new work; (B) is the
+prior theorem read bitwise.  Validated by refolding `CorpusShor.majChainInv_correct`.
+
+⚠ **`enc` IS THE STATE THE GADGET'S CIRCUIT IS APPLIED TO, NOT THE PIPELINE'S INPUT.**  For a
+mid-pipeline gadget like `majChainInv` the `assumes` is the MID state, so
+`enc = Gate.applyNat cuccaro_maj_chain (cuccaro_input_F …)`.  Getting this wrong is the first thing
+that goes wrong, and it type-errors rather than misleading — but the error is large.
+
+⚠ Write `enc` as a function of the CONTEXT (the binder values live there), normalise it once with
+`have henc : … cc = … := by simp only [valN_toN …]`, and `rw [henc]` **inside each branch**:
+`underBinders … []` is only DEFEQ to its body, so a rewrite before the `refine ⟨_,_⟩` finds nothing.
+
+★ The full recipe, including what "not cheating" means, is
+`FormalRV/QParamSpec/QParam/TRANSPLANT.md`. -/
+
+/-- ★★★★★★ **THE TRANSPLANT DRIVER.**  A row that reuses an already-proved `Gate`-level theorem
+    owes exactly TWO facts, and this says so. -/
+theorem specTriple_of_gate_transplant
+    (b : SpecBlock) (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
+    (G : Gate) (pre post : Writer) (enc : Ctx → BasisFn)
+    (hA : b.assumes = some { ket := .w pre })
+    (hE : b.ensures = some { ket := .w post })
+    (hpre : isBasisWriter pre = true) (hpost : isBasisWriter post = true)
+    (hwt : Gate.WellTyped dim G)
+    (hrun : underBinders de fuel b.binders c (fun c' =>
+        basisOf de fuel c' pre (fun _ => false) = enc c'
+        ∧ ∀ p ∈ writerCells de fuel c' post,
+            p.1 < dim ∧ Gate.applyNat G (enc c') p.1 = p.2)) :
+    specTriple b de fuel c dim (gateCom dim G) := by
+  refine specTriple_of_basis_relabel b de fuel c dim (gateCom dim G) pre post
+    (fun c' => Gate.applyNat G (enc c')) hA hE hpre hpost ?_
+  refine underBinders_mp1 de fuel b.binders c _ _ ?_ hrun
+  intro c' h
+  exact ⟨h.2, by rw [h.1]; exact c_eval_gateCom G hwt (enc c')⟩
+
+
 end FormalRV.QParamSpec.CorpusRail
