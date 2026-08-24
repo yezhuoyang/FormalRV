@@ -3241,5 +3241,103 @@ theorem groverDiffusion_row_is_satisfiable (F : Nat) (c : Ctx)
 #print axioms gdMid_flips_the_zero_word
 #print axioms grvNegDiffuse_is_not_the_identity
 
+/-! ## §16 ★★★★ THE THREE REMAINING GROVER BLOCKS, **BOUND** — and their arms, pinned
+
+⚠⚠ **THESE THREE ROWS WERE NOT "UNPROVED". THEY WERE UNSTATABLE.**  `specTriple <Req> …` needs a
+`Req`, and until this section `20_Grover.prog`'s `groverStep`, `groverIterate` and `groverProgram`
+had NO `qparmspec_def` anywhere in the tree — so no theorem about them could be written down at
+all.  The survey counted them as ordinary open rows and every handoff costed them as glue.
+`scripts/survey_basis_rows.py` now separates the two grades and names them.
+
+★ Binding them is also the only compiled proof that the blocks PARSE.  All three elaborate.
+
+★★ **THE PINS BELOW ARE THE POINT, NOT DECORATION.**  Each is `rfl` against the `qparmspec_def`
+constant, so it states what the FILE says — and it is what turns a `.prog` edit, or a change to
+`Parser.lean` underneath, from a silent re-meaning into a RED build.  (`20_Grover.prog` was edited
+at `e4bb41dc` and `prog-edit-does-not-invalidate-the-olean` means a green build can be reading the
+old text; these pins are the counter-measure.) -/
+
+qparmspec_def grStepReq    from "FormalRV/QParamSpec/Corpus/Grover/20_Grover.prog" for "groverStep"
+qparmspec_def grIterReq    from "FormalRV/QParamSpec/Corpus/Grover/20_Grover.prog" for "groverIterate"
+qparmspec_def grProgramReq from "FormalRV/QParamSpec/Corpus/Grover/20_Grover.prog" for "groverProgram"
+
+/-- ★ the two gadget blocks open with the AMPLITUDE binder `∀α`; the PROGRAM opens with none. -/
+theorem grStep_binders    : grStepReq.binders    = [("α", none)] := rfl
+theorem grIter_binders    : grIterReq.binders    = [("α", none)] := rfl
+theorem grProgram_binders : grProgramReq.binders = []            := rfl
+
+/-! ### §16a ★★★★★ **WHICH `specTriple` ARM EACH ROW TAKES — one `rfl` decides the bucket**
+
+`specTriple` dispatches on `Assertion.asWriter ensures`: `some w` is BAND STABILISATION (a
+measurement on wires the `ensures` does not name is harmless), `none` is a FULL `dim`-wire
+rank-one DENSITY EQUALITY.  For a block that MEASURES, the `none` arm is false by construction —
+the record band carries a mixture the `ensures` grammar cannot name.  So this pair of facts, and
+not a reading of the gadget body, is what sorts a row into "reachable" or "blocked". -/
+
+/-- ⚠ `none` arm — but `groverStep` does NOT measure, so the equality is sound for it.  ★ An
+    EQUALITY composes by transitivity, which is exactly the route: `groverOracle ⨾ groverDiffusion`. -/
+theorem grStep_ensures_is_not_a_writer :
+    grStepReq.ensures.map (fun a => (Assertion.asWriter a).isSome) = some false := rfl
+
+theorem grIter_ensures_is_not_a_writer :
+    grIterReq.ensures.map (fun a => (Assertion.asWriter a).isSome) = some false := rfl
+
+/-- ★★★ **AND THE PROGRAM IS THE OTHER WAY ROUND.**  `groverProgram` measures every data wire and
+    conditionally resets it, yet its `ensures` is the bare writer `|0⟩_q[0, rec+n)` — so it takes
+    the STABILISATION arm, which ignores the record band.  That is why a measuring PROGRAM is
+    reachable while the measuring gadget `gadgetPaper` is not: the difference is the shape of the
+    `ensures`, not the presence of a measurement. -/
+theorem grProgram_ensures_is_a_writer :
+    grProgramReq.ensures.map (fun a => (Assertion.asWriter a).isSome) = some true := rfl
+
+/-! ### §16b ⚠ `groverStep` and `groverIterate` are NOT equal as blocks — the transfer is at the
+OBLIGATION
+
+The two blocks are written identically in `20_Grover.prog` (bodies and spec columns alike), and a
+handoff recorded them as "field-for-field equal".  **They are not**: `grStepReq = grIterReq` is
+NOT a definitional equality — at minimum the `name` field differs, and `SpecBlock` carries more
+than the three fields the obligation reads.
+
+★ What IS true is better, because it is exactly what a row needs: `specTriple` reads `binders`,
+`assumes` and `ensures` and nothing else, and those three ARE `rfl`-equal.  So ONE proof discharges
+BOTH rows — via `specTriple_grStep_eq_grIter` below, not via block equality. -/
+
+theorem grStep_assumes_eq_grIter  : grStepReq.assumes  = grIterReq.assumes  := rfl
+theorem grStep_ensures_eq_grIter  : grStepReq.ensures  = grIterReq.ensures  := rfl
+theorem grStep_requires_eq_grIter : grStepReq.requires = grIterReq.requires := rfl
+theorem grStep_binders_eq_grIter  : grStepReq.binders  = grIterReq.binders  := rfl
+
+/-- ★★★★★ **ONE PROOF CLOSES BOTH ROWS.**  The two obligations are the SAME `Prop`, definitionally
+    — so whichever of `groverStep` / `groverIterate` is proved first, this transports it to the
+    other with no second argument.  ⚠ Stated as an equality of `Prop`s rather than an `Iff` so it
+    can be used by `rw` in either direction. -/
+theorem specTriple_grStep_eq_grIter (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
+    (C : FormalRV.Framework.BaseCom dim) :
+    specTriple grStepReq de fuel c dim C = specTriple grIterReq de fuel c dim C := rfl
+
+/-- ⚠⚠ **ANTI-VACUITY FOR §16.**  Every theorem above is an `rfl`, and an `rfl` about a constant
+    that failed to parse would still typecheck if the constant were a default/empty block.  This
+    witnesses that the three `Req`s carry REAL content: each has both an `assumes` and an
+    `ensures`, and the two gadget blocks really do carry the `∀α` prefix (an empty binder list
+    would make `grStep_binders` above vacuously agree with `grProgram_binders`). -/
+theorem grNewRows_are_present :
+    (grStepReq.assumes.isSome    && grStepReq.ensures.isSome
+  && grIterReq.assumes.isSome    && grIterReq.ensures.isSome
+  && grProgramReq.assumes.isSome && grProgramReq.ensures.isSome) = true := rfl
+
+/-- ★ and the two binder pins are not the SAME pin: the gadget prefix and the program's really do
+    differ, so `grStep_binders` is not vacuously agreeing with `grProgram_binders`.
+    ⚠ `SpecBlock`/`SExpr` have no `DecidableEq` (a `decide` here fails to synthesise one), so this
+    goes through the two `rfl` pins rather than through a decision procedure. -/
+theorem grStep_binders_ne_grProgram : grStepReq.binders ≠ grProgramReq.binders := by
+  rw [grStep_binders, grProgram_binders]
+  simp
+
+#print axioms grStep_binders
+#print axioms grProgram_binders
+#print axioms grStep_ensures_is_not_a_writer
+#print axioms grProgram_ensures_is_a_writer
+#print axioms specTriple_grStep_eq_grIter
+
 
 end FormalRV.QParamSpec.CorpusGrover
