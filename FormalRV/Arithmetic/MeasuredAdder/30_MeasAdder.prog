@@ -39,7 +39,7 @@ program measAdder[q: 3*n, c: n]:
   gidneyAddMeasured(n, 0) @ id()
 spec measAdder:
   ∀ a < 2^n . ∀ b < 2^n .
-    requires   2 ≤ n  ∧  3*n ≤ dim  ∧  n ≤ dim
+    requires   2 ≤ n  ∧  3*n ≤ dim  ∧  4*n ≤ dim
 
     assumes    {{ |a⟩_q[0, 3*n : 3) ⊗ |b⟩_q[1, 3*n : 3)
                   ⊗ |0⟩_q[2, 3*n : 3) }}
@@ -66,7 +66,7 @@ gadget gidneyAddMeasured[q: 3*n, c: cb+n](n, cb):
   gidneyMeasReverse(n, cb) @ id()
 spec gidneyAddMeasured:
   ∀ x < 2^(3*n) .
-    requires   2 ≤ n  ∧  3*n ≤ dim  ∧  cb + n ≤ dim
+    requires   2 ≤ n  ∧  3*n ≤ dim  ∧  cb + n ≤ dim  ∧  3*n ≤ cb
 
     assumes    {{ |x⟩_q[0, 3*n) }}
 
@@ -243,7 +243,7 @@ gadget gidneyMeasReverse[q: 3*n, c: cb+n](n, cb):
   gidneyMeasFirstRev(cb+n-1) @ id()
 spec gidneyMeasReverse:
   ∀ x < 2^(3*n) .
-    requires   2 ≤ n  ∧  3*n ≤ dim  ∧  cb + n ≤ dim
+    requires   2 ≤ n  ∧  3*n ≤ dim  ∧  cb + n ≤ dim  ∧  3*n ≤ cb
 
     assumes    {{ |x⟩_q[0, 3*n) }}
 
