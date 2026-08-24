@@ -15,3 +15,21 @@ params  regBase
 
 gadget mrGidneyBackend[q: max((3 * bits) + 5, max(ctl + 1, flag + 1))](bits, N, cst, ctl, flag):
   maCtrlModAddConst(bits, N, cst, ctl, flag) @ id()
+# ★ THE ALIAS CARRIES THE CALLEE'S CONTRACT VERBATIM.  The body is `maCtrlModAddConst` at the
+# IDENTITY placement with the formals passed straight through, so its `spec` is this one — copied,
+# not re-derived, because a second wording of one claim is a second rail.  It transcribes
+# `controlledModAddConst_correct` (`ModularAdder/Gidney/Correctness.lean:59`).
+# ⚠ Every hypothesis is load-bearing: `cst < N` together with `x < N` is what makes the flag CANCEL.
+spec mrGidneyBackend:
+  ∀ x < N . ∀ d < 2 .
+    requires   1 ≤ bits  ∧  0 < N  ∧  N ≤ 2^bits  ∧  0 < cst  ∧  cst < N
+               ∧  (3 * bits) + 5 ≤ ctl  ∧  ctl < flag  ∧  flag < dim
+    assumes    {{ |0⟩_q[0, 3*bits + 3 : 3) ⊗ |x⟩_q[1, 3*bits + 4 : 3)
+                    ⊗ |0⟩_q[2, 3*bits + 5 : 3) ⊗ |d⟩_q[ctl] ⊗ |0⟩_q[flag] }}
+    ensures    {{ |0⟩_q[0, 3*bits + 3 : 3)
+                    ⊗ |(if d = 1 then (x + cst) % N else x)⟩_q[1, 3*bits + 4 : 3)
+                    ⊗ |0⟩_q[2, 3*bits + 5 : 3) ⊗ |d⟩_q[ctl] ⊗ |0⟩_q[flag] }}
+    outcomes   none
+    resource   { toffoli: 10 * (bits + 1), t: 70 * (bits + 1),
+                 clifford: (40 * (bits + 1)) + 3, rot: 0, meas: 0,
+                 ops: (50 * (bits + 1)) + 3 }

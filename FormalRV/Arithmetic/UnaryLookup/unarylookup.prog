@@ -3,37 +3,95 @@
 # needs BOTH this file and `ccAdder`, and a `.prog` may carry only ONE `use` whose target has header
 # lines (`params`/`arrays`/`map`) — a SECOND such `use` puts those headers where the reader expects a
 # `gadget`.  A transitive CHAIN does resolve, so the edge is parked here.  See PROGS.md §UnaryLookup.
-# ★ `map id()(i) = i` now comes from cuccaro.prog; `params` must precede `arrays` (also PROGS.md).
+# ★ `map id()(i) = i`, `bit`, `popc`, `cmpGE` all come from cuccaro.prog; `params` precedes `arrays`.
 use ../Cuccaro/cuccaro.prog
 
 params  w, W
 
 arrays  T
 
+# The prefix-AND ladder value.  `and_k = ctrl ∧ addr_0 ∧ … ∧ addr_k`, so at ctrl = 1 the ladder
+# holds the running AND-prefix of the address bits (`UnaryLookupDefinitions.lean:72-76`).
+define andPrefix(0, a)   = bit(a, 0)
+define andPrefix(k+1, a) = andPrefix(k, a) * bit(a, k + 1)
+define andWord(n, a)     = Σ k < n . andPrefix(k, a) * 2^k
+
+# `[a = v]` as a 0/1 value, built from cuccaro.prog's `cmpGE(x, y) = [y ≤ x]`.
+define eqAt(a, v)        = cmpGE(a, v) * cmpGE(v, a)
+
 gadget ulPrefixStep[q: (2 * i) + 3](i):
   CCX((2 * i), (2 * i) + 1, (2 * i) + 2)
+spec ulPrefixStep:
+  ∀ p < 2 . ∀ a < 2 . ∀ c < 2 .
+    requires   (2 * i) + 3 ≤ dim
+    assumes    {{ |p⟩_q[2 * i] ⊗ |a⟩_q[(2 * i) + 1] ⊗ |c⟩_q[(2 * i) + 2] }}
+    ensures    {{ |p⟩_q[2 * i] ⊗ |a⟩_q[(2 * i) + 1] ⊗ |c ⊕ (p * a)⟩_q[(2 * i) + 2] }}
+    outcomes   none
+    resource   { toffoli: 1, t: 7, clifford: 0, rot: 0, meas: 0, ops: 1, qubits: 3 }
 
 gadget ulPrefixCascade[q: (2 * n) + 1](n):
   for 0 ≤ k < n:
     ulPrefixStep(k) @ id()
+spec ulPrefixCascade:
+  ∀ a < 2^n .
+    requires   0 < n  ∧  (2 * n) + 1 ≤ dim
+    assumes    {{ |1⟩_q[0] ⊗ |a⟩_q[1, 2 * n : 2) ⊗ |0⟩_q[2, (2 * n) + 1 : 2) }}
+    ensures    {{ |1⟩_q[0] ⊗ |a⟩_q[1, 2 * n : 2) ⊗ |andWord(n, a)⟩_q[2, (2 * n) + 1 : 2) }}
+    outcomes   none
+    resource   { toffoli: n, t: 7 * n, clifford: 0, rot: 0, meas: 0,
+                 ops: n, qubits: (2 * n) + 1 }
 
 gadget ulPrefixUncompute[q: (2 * n) + 1](n):
   for 0 ≤ k < n:
     ulPrefixStep((n - 1) - k) @ id()
+spec ulPrefixUncompute:
+  ∀ a < 2^n .
+    requires   0 < n  ∧  (2 * n) + 1 ≤ dim
+    assumes    {{ |1⟩_q[0] ⊗ |a⟩_q[1, 2 * n : 2) ⊗ |andWord(n, a)⟩_q[2, (2 * n) + 1 : 2) }}
+    ensures    {{ |1⟩_q[0] ⊗ |a⟩_q[1, 2 * n : 2) ⊗ |0⟩_q[2, (2 * n) + 1 : 2) }}
+    outcomes   none
+    resource   { toffoli: n, t: 7 * n, clifford: 0, rot: 0, meas: 0,
+                 ops: n, qubits: (2 * n) + 1 }
 
 gadget ulPrefixComputeUncompute[q: (2 * n) + 1](n):
   ulPrefixCascade(n) @ id()
   ulPrefixUncompute(n) @ id()
+spec ulPrefixComputeUncompute:
+  ∀ a < 2^n .
+    requires   0 < n  ∧  (2 * n) + 1 ≤ dim
+    assumes    {{ |1⟩_q[0] ⊗ |a⟩_q[1, 2 * n : 2) ⊗ |0⟩_q[2, (2 * n) + 1 : 2) }}
+    ensures    {{ |1⟩_q[0] ⊗ |a⟩_q[1, 2 * n : 2) ⊗ |0⟩_q[2, (2 * n) + 1 : 2) }}
+    outcomes   none
+    resource   { toffoli: 2 * n, t: 14 * n, clifford: 0, rot: 0, meas: 0,
+                 ops: 2 * n, qubits: (2 * n) + 1 }
 
 gadget ulAddrFlips[q: (2 * w) + 1](w, v):
   for 0 ≤ k < w:
     if (v >> ((w - 1) - k)) % 2 = 0:
       X(1 + (2 * ((w - 1) - k)))
+spec ulAddrFlips:
+  ∀ a < 2^w .
+    requires   0 < w  ∧  v < 2^w  ∧  2 * w ≤ dim
+    assumes    {{ |a⟩_q[1, 2 * w : 2) }}
+    ensures    {{ |xorN(w, a, (2^w - 1) - v)⟩_q[1, 2 * w : 2) }}
+    outcomes   none
+    resource   { toffoli: 0, t: 0, clifford: w - popc(w, v), rot: 0, meas: 0,
+                 ops: w - popc(w, v), qubits: w - popc(w, v) }
 
 gadget ulWordCnots[q: max((2 * w) + 1, posBase + (posStride * W))](w, W, posBase, posStride, tOff, v):
   for 0 ≤ k < W:
     if (T[tOff + v] >> ((W - 1) - k)) % 2 = 1:
       CX((2 * w), posBase + (posStride * ((W - 1) - k)))
+spec ulWordCnots:
+  ∀ y < 2^W . ∀ s < 2 .
+    requires   0 < w  ∧  0 < W  ∧  1 ≤ posStride  ∧  T[tOff + v] < 2^W
+               ∧  (2 * w) + 1 ≤ posBase  ∧  posBase + (posStride * W) ≤ dim
+    assumes    {{ |s⟩_q[2 * w] ⊗ |y⟩_q[posBase, posBase + (posStride * W) : posStride) }}
+    ensures    {{ |s⟩_q[2 * w]
+                    ⊗ |xorN(W, y, s * T[tOff + v])⟩_q[posBase, posBase + (posStride * W) : posStride) }}
+    outcomes   none
+    resource   { toffoli: 0, t: 0, clifford: popc(W, T[tOff + v]), rot: 0, meas: 0,
+                 ops: popc(W, T[tOff + v]), qubits: popc(W, T[tOff + v]) + 1 }
 
 gadget ulIteration[q: max((2 * w) + 1, posBase + (posStride * W))](w, W, posBase, posStride, tOff, v):
   ulAddrFlips(w, v) @ id()
@@ -41,11 +99,43 @@ gadget ulIteration[q: max((2 * w) + 1, posBase + (posStride * W))](w, W, posBase
   ulWordCnots(w, W, posBase, posStride, tOff, v) @ id()
   ulPrefixUncompute(w) @ id()
   ulAddrFlips(w, v) @ id()
+spec ulIteration:
+  ∀ a < 2^w . ∀ y < 2^W .
+    requires   0 < w  ∧  0 < W  ∧  v < 2^w  ∧  1 ≤ posStride  ∧  T[tOff + v] < 2^W
+               ∧  (2 * w) + 1 ≤ posBase  ∧  posBase + (posStride * W) ≤ dim
+    assumes    {{ |1⟩_q[0] ⊗ |a⟩_q[1, 2 * w : 2) ⊗ |0⟩_q[2, (2 * w) + 1 : 2)
+                    ⊗ |y⟩_q[posBase, posBase + (posStride * W) : posStride) }}
+    ensures    {{ |1⟩_q[0] ⊗ |a⟩_q[1, 2 * w : 2) ⊗ |0⟩_q[2, (2 * w) + 1 : 2)
+                    ⊗ |xorN(W, y, eqAt(a, v) * T[tOff + v])⟩_q[posBase, posBase + (posStride * W) : posStride) }}
+    outcomes   none
+    resource   { toffoli: 2 * w, t: 14 * w,
+                 clifford: (2 * (w - popc(w, v))) + popc(W, T[tOff + v]),
+                 rot: 0, meas: 0,
+                 ops: (2 * w) + (2 * (w - popc(w, v))) + popc(W, T[tOff + v]),
+                 qubits: (2 * w) + 1 + popc(W, T[tOff + v]) }
 
 gadget ulMultiIteration[q: max((2 * w) + 1, posBase + (posStride * W))](w, W, posBase, posStride, tOff):
   for 0 ≤ k < 2^w:
     ulIteration(w, W, posBase, posStride, tOff, ((2^w) - 1) - k) @ id()
+spec ulMultiIteration:
+  ∀ a < 2^w . ∀ y < 2^W .
+    requires   0 < w  ∧  0 < W  ∧  1 ≤ posStride
+               ∧  (∀ k < 2^w . T[tOff + k] < 2^W)
+               ∧  (2 * w) + 1 ≤ posBase  ∧  posBase + (posStride * W) ≤ dim
+    assumes    {{ |1⟩_q[0] ⊗ |a⟩_q[1, 2 * w : 2) ⊗ |0⟩_q[2, (2 * w) + 1 : 2)
+                    ⊗ |y⟩_q[posBase, posBase + (posStride * W) : posStride) }}
+    ensures    {{ |1⟩_q[0] ⊗ |a⟩_q[1, 2 * w : 2) ⊗ |0⟩_q[2, (2 * w) + 1 : 2)
+                    ⊗ |xorN(W, y, T[tOff + a])⟩_q[posBase, posBase + (posStride * W) : posStride) }}
+    outcomes   none
+    resource   { toffoli: 2 * w * 2^w, t: 14 * w * 2^w,
+                 clifford: Σ v < 2^w . ((2 * (w - popc(w, v))) + popc(W, T[tOff + v])),
+                 rot: 0, meas: 0,
+                 ops: (2 * w * 2^w) + (Σ v < 2^w . ((2 * (w - popc(w, v))) + popc(W, T[tOff + v]))) }
 
+# ⚠ NO `spec` ON `ulGrayWalk`, AND THAT IS THE HONEST FORM.  A subtree at level `i` with `d` levels
+# left is entered with `parent` already holding the branch conjunction of the levels ABOVE it and
+# `vPrefix` the path taken to get there — its contract is stated relative to a caller, not to the
+# register.  The root call `ulGrayRead` is where the contract closes, and it carries the spec.
 gadget ulGrayWalk[q: max((2 * (i + d)) + 1, posBase + (posStride * W))](d, i, parent, vPrefix, W, posBase, posStride, tOff):
   if d != 0:
     X(1 + (2 * i))
@@ -62,3 +152,16 @@ gadget ulGrayWalk[q: max((2 * (i + d)) + 1, posBase + (posStride * W))](d, i, pa
 
 gadget ulGrayRead[q: max((2 * w) + 1, posBase + (posStride * W))](w, W, posBase, posStride, tOff):
   ulGrayWalk(w, 0, 0, 0, W, posBase, posStride, tOff) @ id()
+spec ulGrayRead:
+  ∀ a < 2^w . ∀ y < 2^W .
+    requires   0 < w  ∧  0 < W  ∧  1 ≤ posStride
+               ∧  (∀ k < 2^w . T[tOff + k] < 2^W)
+               ∧  (2 * w) + 1 ≤ posBase  ∧  posBase + (posStride * W) ≤ dim
+    assumes    {{ |1⟩_q[0] ⊗ |a⟩_q[1, 2 * w : 2) ⊗ |0⟩_q[2, (2 * w) + 1 : 2)
+                    ⊗ |y⟩_q[posBase, posBase + (posStride * W) : posStride) }}
+    ensures    {{ |1⟩_q[0] ⊗ |a⟩_q[1, 2 * w : 2) ⊗ |0⟩_q[2, (2 * w) + 1 : 2)
+                    ⊗ |xorN(W, y, T[tOff + a])⟩_q[posBase, posBase + (posStride * W) : posStride) }}
+    outcomes   none
+    resource   { toffoli: 2 * (2^w - 1), t: 14 * (2^w - 1),
+                 clifford: (3 * (2^w - 1)) + (Σ v < 2^w . popc(W, T[tOff + v])),
+                 rot: 0, meas: 0 }

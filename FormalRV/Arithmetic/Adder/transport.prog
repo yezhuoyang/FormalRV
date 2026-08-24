@@ -2,9 +2,37 @@ use ../RippleCarryAdder/gidney.prog
 
 map shift(b)(i) = b + i
 
+# `[y ≤ x]` and `[n = 1]` as 0/1 values — the three arms of `gidneyCircuit`'s `match` have
+# different gate counts, and `resource` is an EXACT count, so the branch has to be arithmetic.
+define ge(x, y)  = if y ≤ x then 1 else 0
+define isOne(n)  = ge(n, 1) * ge(1, n)
+
 gadget adGidneyAt[q: base + (3 * bits) + 2](bits, base):
   if bits != 0:
     if bits - 1 != 0:
       gidAdder(bits) @ shift(base)
     else:
       CX(base, base + 1)
+# ★ GROUNDED IN `gidneyAdder : Adder` (`Adder/Gidney.lean:574`), whose fields are PROVED for EVERY
+# `n` — `span n = 3n+2`, `addendIdx q i = q+3i`, `augendIdx q i = q+3i+1`,
+# `ancClean f n q = ∀ i < n . f (q+3i+2) = false`, `circuit = gidneyCircuit`, plus `sumCorrect`
+# and `addendRestored`.  So the state claim below is total, not restricted to the `bits ≥ 2` arm:
+# at `bits = 1` the body is `CX(base, base+1)` and `(a+b) % 2 = a ⊕ b`; at `bits = 0` both bands
+# are empty.  The carry band returns clean by `gidney_adder_correct_full …2.2.2` for `bits ≥ 2`,
+# and by not being touched at all for `bits ≤ 1`.
+spec adGidneyAt:
+  ∀ a < 2^bits . ∀ b < 2^bits .
+    requires   base + (3 * bits) + 2 ≤ dim
+    assumes    {{ |a⟩_q[base, base + (3 * bits) : 3)
+                    ⊗ |b⟩_q[base + 1, base + (3 * bits) + 1 : 3)
+                    ⊗ |0⟩_q[base + 2, base + (3 * bits) + 2 : 3) }}
+    ensures    {{ |a⟩_q[base, base + (3 * bits) : 3)
+                    ⊗ |(a + b) % 2^bits⟩_q[base + 1, base + (3 * bits) + 1 : 3)
+                    ⊗ |0⟩_q[base + 2, base + (3 * bits) + 2 : 3) }}
+    outcomes   none
+    resource   { toffoli: ge(bits, 2) * (2 * bits),
+                 t: ge(bits, 2) * (14 * bits),
+                 clifford: isOne(bits) + (ge(bits, 2) * ((8 * bits) - 6)),
+                 rot: 0, meas: 0,
+                 ops: isOne(bits) + (ge(bits, 2) * ((10 * bits) - 6)),
+                 qubits: isOne(bits) * 2 + (ge(bits, 2) * ((3 * bits) + 2)) }

@@ -25,3 +25,19 @@ gadget msuMeasWordUncompute[q: dim, c: W](W, posBase, posStride, w1, w2, base, t
 gadget msuAddThenUnlookup[q: dim, c: W](W, bits, qStart, w1, w2, base, tOff):
   ccAdder(bits, qStart) @ id()
   msuMeasWordUncompute(W, qStart + 2, 2, w1, w2, base, tOff) @ id()
+
+# ⚠⚠⚠ NO `spec` IN THIS FILE, AND REFUSING TO WRITE ONE IS THE FINDING.
+# `measBitUncompute` (`Shor/MeasuredLookupUncompute.lean:75`) is `H q ; meas q { P ; X q }`: an
+# X-BASIS measurement whose outcome is uniformly random, followed by a CONDITIONAL PHASE FIXUP.
+# Its content is therefore
+#   (a) an `outcomes` claim — `Pr[c[0] = 1] = 1/2`, not a `= 1` — and
+#   (b) a COHERENCE claim: the fixup makes the two branches agree up to no phase, which is why the
+#       file's own docstring calls it "coherence-preserving — NOT a Z-basis collapse".
+# (b) is the whole point and it is NOT a basis-state equality, so it does not fit `assumes`/`ensures`
+# as a pair of kets; the theorem that carries it is in `MeasuredLookupUncompute`, which this session
+# did not read.  Writing a `spec` here would be a conjecture wearing five legal lines — and the
+# standing rule is explicit that a gadget with NO spec is legal and is the honest form.
+# ★ WHAT WOULD CLOSE IT: read `measBitUncompute`'s correctness theorem, then state `outcomes` with a
+# `Pr[…] = 1/2` and put the branch agreement in the ket, per §7's "a fact about the computed VALUE
+# goes INSIDE the ket".
+

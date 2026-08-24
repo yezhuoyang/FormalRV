@@ -2,10 +2,61 @@ use ../ModularAdder/gidney_modadd.prog
 
 params  multBits, i
 
+# ⚠⚠⚠ BIT ORDER IS NOT A DETAIL HERE, AND WRITING `|x⟩_q[0, multBits)` WOULD BE FALSE.
+# `modMultInPlaceShor_correct` (`ShorOracle/Correctness.lean:46`) is stated on
+# `encodeDataZeroAnc multBits anc x = nat_to_funbool (multBits + anc) (x * 2^anc)`, and
+# `nat_to_funbool n j i = (j / 2^(n - 1 - i)) % 2` (`Core/PadAction/PadActionDefinitions.lean:54`)
+# is **MSB-FIRST**: wire 0 carries the TOP bit.  Every `.prog` band is **LSB-FIRST** (§6:
+# `|x⟩_q[a,b)` gives bit 0 to wire `a`) and there is no reversing band form.  So the value the
+# band literally holds is the bit-reversal, and that is what is written.
+define revN(n, x) = Σ i < n . bit(x, i) * 2^((n - 1) - i)
+
 gadget mxModMultShor[q: max((3 * bits) + 6 + multBits, 3 * multBits)](bits, N, a, ainv, multBits):
   maRevRegSwap(multBits, 0, (3 * bits) + 5) @ id()
   maModMultInPlace(bits, N, a, ainv, multBits) @ id()
   maRevRegSwap(multBits, 0, (3 * bits) + 5) @ id()
+# ★ EVERY `requires` CONJUNCT BELOW IS A HYPOTHESIS OF `modMultInPlaceShor_correct`, in its order.
+spec mxModMultShor:
+  ∀ x < N .
+    requires   1 ≤ bits  ∧  0 < N  ∧  N ≤ 2^bits
+               ∧  multBits ≤ bits + 1  ∧  0 < multBits  ∧  N ≤ 2^multBits
+               ∧  0 < a  ∧  a < N  ∧  0 < ainv  ∧  ainv < N
+               ∧  (a * ainv) % N = 1
+               ∧  (∀ j < multBits . 0 < ((a * 2^j) % N))
+               ∧  (∀ j < multBits . 0 < (((((N - ainv) % N)) * 2^j) % N))
+               ∧  multBits + (3 * bits) + 6 ≤ dim
+    assumes    {{ |revN(multBits, x)⟩_q[0, multBits)
+                    ⊗ |0⟩_q[multBits, multBits + (3 * bits) + 6) }}
+    ensures    {{ |revN(multBits, (a * x) % N)⟩_q[0, multBits)
+                    ⊗ |0⟩_q[multBits, multBits + (3 * bits) + 6) }}
+    outcomes   none
+    resource   { toffoli: 20 * multBits * (bits + 1),
+                 t: 140 * multBits * (bits + 1),
+                 clifford: (2 * multBits * ((40 * (bits + 1)) + 3)) + (9 * multBits),
+                 rot: 0, meas: 0,
+                 ops: (2 * multBits * ((50 * (bits + 1)) + 3)) + (9 * multBits) }
 
 gadget mxModMultFamily[q: max((3 * bits) + 6 + multBits, 3 * multBits)](bits, N, a, ainv, multBits, i):
   mxModMultShor(bits, N, (a^(2^i)) % N, (ainv^(2^i)) % N, multBits) @ id()
+# ★ `our_modmult_family` (`ModExpDef.lean:22`) is `modMultInPlaceShor` at the SQUARED constants, so
+# this row is the one above instantiated at `a^(2^i) % N` — and the multiplier it realises is
+# `a^(2^i) % N`, which is what the QPE iterate `i` needs.  ⚠ The `0 < …` conjuncts must be
+# re-imposed AT THE SQUARED CONSTANTS: they are hypotheses of the theorem, not consequences of it.
+spec mxModMultFamily:
+  ∀ x < N .
+    requires   1 ≤ bits  ∧  0 < N  ∧  N ≤ 2^bits
+               ∧  multBits ≤ bits + 1  ∧  0 < multBits  ∧  N ≤ 2^multBits
+               ∧  0 < ((a^(2^i)) % N)  ∧  0 < ((ainv^(2^i)) % N)
+               ∧  (((a^(2^i)) % N) * ((ainv^(2^i)) % N)) % N = 1
+               ∧  (∀ j < multBits . 0 < (((((a^(2^i)) % N)) * 2^j) % N))
+               ∧  multBits + (3 * bits) + 6 ≤ dim
+    assumes    {{ |revN(multBits, x)⟩_q[0, multBits)
+                    ⊗ |0⟩_q[multBits, multBits + (3 * bits) + 6) }}
+    ensures    {{ |revN(multBits, ((a^(2^i)) % N) * x % N)⟩_q[0, multBits)
+                    ⊗ |0⟩_q[multBits, multBits + (3 * bits) + 6) }}
+    outcomes   none
+    resource   { toffoli: 20 * multBits * (bits + 1),
+                 t: 140 * multBits * (bits + 1),
+                 clifford: (2 * multBits * ((40 * (bits + 1)) + 3)) + (9 * multBits),
+                 rot: 0, meas: 0,
+                 ops: (2 * multBits * ((50 * (bits + 1)) + 3)) + (9 * multBits) }
