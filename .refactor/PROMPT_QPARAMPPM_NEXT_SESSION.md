@@ -163,9 +163,26 @@ pair, `hRule_truth_table` by `decide`) and `cnotGadget` (3 measurements, `cnotRu
 **Compile a Clifford to its measurement gadget instead of to `frameC`.** Expressible in the
 EXISTING grammar, so no new `PPMStmt`, no `Event` change, no edit to the shared lowering.
 
-⚠ Caveats in `DJTransport.lean` §8: `hGadget` is the **+1/+1 branch only**; resource states need
-allocation (`prepMagic` has no `|H⟩` spelling — a small grammar addition); and every `resource`
-line moves, which is the point.
+### ✅ CAVEAT 1 IS NOW CLOSED — `FormalRV/QParamSpecPPM/CliffordBranches.lean`
+
+The H-teleport correction table is DERIVED (16 entries, all `[propext]`):
+
+    outcome of X_d X_a = −1  ⇒  apply X on b
+    outcome of Z_d Z_a = −1  ⇒  apply Z on b
+
+**Both are PAULI corrections**, so both are `when m[k]: frame X q[b]` / `frame Z q[b]` — a
+production `20_ZZmerge.qppm` already uses and which the ground layer CARRIES (`frameP` survives;
+`frameC` does not). ⇒ **the H gadget is expressible on EVERY branch with no new constructor.**
+
+⚠⚠ AND THAT WORK FOUND A TRAP: `CliffordPPMRules.outputB` reads a generator that still acts on `d`
+and `a`, so it returns the **same value on all four branches** — right on one, wrong on three.
+`hRule_truth_table` is fine (it is about the `+/+` branch), but anyone EXTENDING it — which a
+Clifford compilation must — gets silently wrong answers. Use `effectiveB`, which searches the
+generated GROUP for an element that is identity on `d`,`a`.
+
+⚠ STILL OPEN: the `|H⟩` resource pair has no spelling (`prepMagic` names only `|T⟩`/`|CCZ⟩`) and
+needs ancilla allocation; and **`cnotGadget`'s branches have NOT been tabulated the same way — do
+that first**, the same way, before using it. Every `resource` line will move, which is the point.
 
 ### Two more findings from the same work
 
