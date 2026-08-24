@@ -77,9 +77,27 @@ def main():
                 print(l)
         if r.returncode != 0 or refusals:
             print()
-            print("REFUSED — %d file(s) did not survive both readers:" % len(files))
-            for l in refusals[:40]:
-                print("   " + l.strip()[:220])
+            # ⚠⚠ THIS USED TO PRINT `len(files)` — the TOTAL — as if every file had failed, and it
+            #   printed it even when `refusals` was EMPTY.  Measured 2026-08-24: a transient olean
+            #   deletion under a concurrent `lake build` made this say "REFUSED — 18 file(s) did not
+            #   survive both readers" with ZERO refusal lines under it, while the very next run of
+            #   the same command was green.  Reading that as "my edit broke 18 files" is the natural
+            #   mistake and it is the script's fault.  Report what actually happened: how many files
+            #   the reader NAMED, and — separately — whether the harness itself fell over.
+            ok_count = len([l for l in out.split("\n") if l.strip().startswith("ok ")])
+            named = sorted({f for f in files if any(f in l for l in refusals)})
+            if refusals:
+                print("REFUSED — %d of %d file(s) named in an error; %d read ok:"
+                      % (len(named) if named else len(refusals), len(files), ok_count))
+                for l in refusals[:40]:
+                    print("   " + l.strip()[:220])
+            else:
+                print("HARNESS FAILED — lean exited %d with NO error line, and %d of %d file(s)"
+                      % (r.returncode, ok_count, len(files)))
+                print("  still read ok.  This is NOT a refusal.  The usual cause is another")
+                print("  session deleting an olean mid-run (`object file … does not exist`),")
+                print("  which is indistinguishable from a real failure — RE-RUN against a")
+                print("  settled build before believing it.")
             print()
             print("  reproduce with:  lake env lean %s" % os.path.basename(tmp))
             return 1
