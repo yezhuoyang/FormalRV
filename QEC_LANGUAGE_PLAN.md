@@ -948,3 +948,113 @@ Append `IdxExpr.div`/`.mod` **at the end** of the inductive (a mid-inductive ins
 10. **No `physQubits`, `cnots` or `duration` key.** `totalPhys`/`stabCx`/`idleCxOver` need the `CSSCode`, which `QecFile` deliberately does not reflect (a `bb18` reflection crashed the kernel at 647 s). Duration needs a schedule this surface does not express. That remains the gap `ResourceModel.lean:11-13` names, and this plan does not pretend to close it.
 11. **Nothing here is semantics, by charter.** `MagicWeld.lean:31-34` — "there is no state-level denotation of `QECProg` anywhere in this repository" — remains true. Every number is conditional on the compilation being correct, which is assumed at PPM.
 12. **The `merges`-for-a-batch re-baseline is a deliberate meaning change**, resolving a live in-tree contradiction between `Spec.stmtCost` and `Resource.stmtMerges`. Nothing outside `QParamSpecQEC` reads the old number today, but the change should be called out in the commit message, not discovered later.
+---
+
+# §7 `ppmrotQEC` — A DECLARED ROTATION, AND WHY THAT IS FORCED
+
+*Owner-adjudicated 2026-08-24. Supersedes anything above that treats a `ppmrot` as unlowerable.*
+
+## 7.1 The instruction
+
+```
+ppmrotQEC(pi/2^(j+1)) Z[Q[q0][0]] with tSynth[j+1] magic states anc[0, synthAnc[j+1]) c[0, synthBits[j+1])
+```
+
+Structurally the `.qppm` line, with the two QEC substitutions: the operand is a **logical address**
+`Z[Q[q0][0]]` rather than a wire `Z q[q0]`, and the ancilla range names **logical patches** rather
+than physical qubits.
+
+## 7.2 ⚠ IT IS NOT A PRIMITIVE — it desugars, and `QECStmt` stays at 11 arms
+
+```
+ppmrotQEC(pi/2^e) Z[Q[q0][0]] with m magic states anc[lo,hi) c[cl,ch)
+  ⇓
+alloc anc[lo, hi):
+  for 0 <= k < m:
+    magic |T> x1 -> anc[lo+k, lo+k+1)
+    merged[[18,1,3]] R = merge Z[Q[q0][0]] Z[A[lo+k][0]] with anc[lo+k, lo+k+1):
+      extract R[0][0] rounds=3 -> c[cl + k*w, cl + (k+1)*w)
+      decode  rounds=3          c[cl + k*w, cl + (k+1)*w)
+```
+
+giving, straight from the loop law, `magic = merges = extracts = decodes = m` and `allocs = 1`.
+
+**This is a RESOURCE identity, not a synthesis commitment.** What a synthesis choice varies is the
+Clifford tail, and Cliffords cost zero at this layer — the same reason `QECStmt` has no frame node.
+What it does not vary is that consuming one `|T⟩` is one teleportation seam.
+
+⚠⚠ **IT DOES NOT GENERALISE TO `|CCZ⟩`.**  `QecStmtS.magicCCZ` consumes ONE magic state through
+THREE joint merges, so there `magic ≠ merges` and this desugaring would misprice it by 3×.
+`useCCZ` is a different instruction and stays one.
+
+## 7.3 ★★ WHY THE ANGLE IS DECLARED RATHER THAN EXPANDED — the owner's ruling, with the measurement
+
+> *"In principle this primitive could be lowered — especially when the angle becomes concrete, you
+> should generate a concrete program. The problem is that when the angle is symbolic, we don't have
+> a way to explicitly write down the sequence of the T/Clifford program, even symbolically. So this
+> is not a sloppy decision, but a necessary tradeoff. Good news is that we don't lose the exactness
+> in terms of resource verification."*
+
+**Measured, and it confirms the ruling.** `tSynth`, `synthAnc`, `synthBits` and `synthEps` are
+**defined nowhere** in the `.prog` or `.qppm` corpus — they are FREE ARRAY PARAMETERS. That is not
+an omission: the T-count of a `pi/2^e` rotation depends on the SYNTHESIZER and its error budget,
+which is why `synthEps` travels beside `tSynth`. It is **data, not a formula**.
+
+⚠ `Descent/LowerRotN.rotAncN` gives `e − 2` magic wires at depth `e ≥ 4`, and it is tempting to read
+that as the closed form the declaration could be replaced by. **It is not.** That is the count for
+the EXACT adaptive cascade; an approximate small-angle synthesis has no such expression.
+
+## 7.4 ★★ THE OBLIGATION THAT KEEPS §7.3 HONEST
+
+A declared form never compared against a concrete one can declare anything.  So:
+
+> **At a CONCRETE angle, `ppmrotQEC` must still lower concretely, and the two must AGREE.**
+
+`LowerRotN` already carries the concrete path — depth 2 → 1 magic, depth 3 → 1, depth `k+4` →
+`k+3`.  The pin is therefore:
+
+```lean
+-- at every ground exponent e in a checked window, the DECLARED cost equals the CONCRETE lowering's
+theorem ppmrotQEC_declared_agrees_with_concrete (e : Nat) (he : e ≤ 8) :
+    declaredMagic (ppmrotQEC_at e) = rotAncN (rotAt e) := by decide
+```
+
+⚠ Without this, §7.2's `m` is a number the file supplies to itself and nothing checks — the exact
+shape of the defect `qec_resource_def` was written to close for the `resource` line.
+
+## 7.5 THE ARRAY PARAMETER IS THEREFORE UNAVOIDABLE
+
+Because the counts are data, `IdxExpr` must be able to NAME a table entry:
+
+```
+IdxExpr.arr (name : String) (i : IdxExpr)
+IdxExpr.eval (env : String → Nat) (aenv : ArrEnv := []) : IdxExpr → Nat
+```
+
+★ The defaulted `aenv` is copied verbatim from `GExpr.eval` (`QParam/GateLang.lean:78`), which
+solved this same problem one layer up.  **The default is what keeps the blast radius small**: every
+existing `IdxExpr.eval` call site compiles unchanged, and only the exhaustive `match`es on
+`IdxExpr` need a new arm.
+
+And the `.qec` file names its own tables, so the artifact stays self-contained:
+
+```
+params  j, q0
+arrays  tSynth, synthAnc, synthBits
+witness j=2, q0=0, tSynth=[0,0,1,1,2,3], synthAnc=[0,0,1,1,2,3], synthBits=[0,0,2,2,4,6]
+```
+
+⚠ A `.qec` that referenced `tSynth[j+1]` without declaring the table would denote nothing to a human
+reading it — the artifact must not depend on an environment supplied somewhere else.
+
+## 7.6 WHAT THIS DOES TO THE CORPUS
+
+| | files |
+|---|---|
+| lower with zero refusals | 8 of 14 — `20_Grover`, `30_MeasAdder`, `ex_DJ`, `ex_Grover`, `ex_MeasAdder`, `cuccaro`, `gidney`, `modmult` |
+| need only `IdxExpr.arr` | 4 — `01_primer`, `10_DJ`, `60_GE2021`, `70_Gidney2025` (the `ppmrot` files) |
+| need `arr` **and** a bit test | 2 — `40_Lookup`, `ex_Lookup`: `if (T[tOff+base] >> W-1-j) % 2 = 1` |
+
+The last two fail on something genuinely different — a bit test inside a PREDICATE — and are left
+**refused by name** rather than approximated.  `IdxExpr` gains no `div`/`mod`/`shift` until
+something forces it.
