@@ -93,10 +93,19 @@ That run also factors the problem, and the factoring is the useful part:
   (`quarterRot_born_weights` — ⚠ the anti-vacuity line, since `∃ c` is satisfied by `c = 0`).
   ⚠ The amplitudes were cross-checked numerically: `ring` will close an equation whose two sides
   are wrong the same way.
-* ⚠ **WHAT (b2) DOES NOT COVER — the honest remainder.** It is the **single-qubit `Z` axis only**.
-  The general Pauli-product axis (`Z⊗X`, …), which is what `cxRotsSym` actually emits, is still
-  validated numerically only (680/680 at 1/2/3 data qubits, both signs). Generalising means
-  redoing §2 with `pauliProj` at `Fin (2^n)` instead of the concrete `Fin 4` matrices.
+* ✅ **(b2) ALSO PROVED AT THE `X` AXIS** (`687e445f`) — which is the other half of `H`, since
+  `hRotsSym` compiles it to **Z, X, Z**. Amplitudes `(1+i)/4, (1+i)/4, (−1+i)/4, (1−i)/4`.
+  ★ The target is written UNNORMALISED on purpose: `exp(-iπX/4) = (I - iX)/√2`, and a normalised
+  one would put a second `1/√2` against `yKet`'s — `√2·√2 = 2` is not something `ring` knows.
+  Folding it into the amplitude keeps `1/√2` linear and the amplitudes rational.
+  ⚠ The Born line is correspondingly harder (`‖SXdataU ψ‖² = 2‖ψ‖²`, so a branch weighs `‖c‖²·2`)
+  and is stated via `normSq` so no `√2` appears.
+* ⚠ **WHAT IS STILL NOT COVERED — the honest remainder.** Both proved axes are **single-qubit**.
+  The MULTI-FACTOR axis (`Z⊗X`), which is what `cxRotsSym` emits and therefore what every `CX` in
+  the corpus needs, is still validated numerically only (680/680 at 1/2/3 data qubits, both
+  signs). Generalising means redoing §2/§4 with `pauliProj` at `Fin (2^n)` rather than concrete
+  `Fin 4` matrices — ★ or, better, proving it once abstractly for any Hermitian `P` with `P² = I`,
+  which is what the two concrete instances suggest is available.
 
 ★ Then instantiate at `10_DJ`: magic-free (`dj_program_prepares_no_magic`), its program translates
 under `toCircFresh`, and its 54 record writes are all distinct.
