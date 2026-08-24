@@ -211,27 +211,40 @@ theorem dj_artifact_has_no_bare_meas : hasBareMeas djQppm.prog = false := by dec
 theorem dj_compilation_does_have_bare_meas :
     (compilePPM djProgC).any hasBareMeas = true := by decide
 
-/-! ## §4. ⚠⚠ THE ONE REMAINING LINK, NAMED.
+/-! ## §4. ⚠⚠ WHAT IS LEFT — INVENTORIED, NOT GUESSED.
 
 §1 + §2 give: the artifact is the compilation of the circuit `djC_channel` is about, and the
-compilation contributes NO error term.  So at PPM, DJ's postcondition is claimed EXACTLY, and the
-question "is the PPM version correct up to approximation error?" reduces to "is it correct?", with
-the error budget provably zero.
+compilation contributes NO error term.  So "is the PPM version correct up to approximation error?"
+reduces, for DJ, to "is it correct?" — with the error budget PROVED zero.
 
-What remains is a **channel semantics for `PPMSymN`**.  The bit-value column cannot serve: DJ's
-`ensures` names `|−⟩`, and `Denote.lean` erases `H` on both rails (deliberately — that is why
-`toPPMSymN_denote` is unconditional).
+★★ **THE UNITARY LEG IS ALREADY FULLY COVERED**, which is not what an earlier draft of this file
+guessed.  Every gate DJ uses has a verified matrix-level decomposition in the tree ALREADY:
 
-★ THE SHAPE OF THE MISSING PIECE IS KNOWN, and it is not a second `BaseCom`:
+| leaf | theorem | file |
+|---|---|---|
+| `H` | `hGate_denote` — three π/4 rotations = the Hadamard, with the explicit global phase `−i` | `PauliRotation/Correctness/CircuitIdentities.lean:176` |
+| `X`, `CX`, `CCX` | `gateRots_denote_applyNat` — `seqDenote n (gateRots g) = gphase g • applyMat n g` | `PauliRotation/Correctness/Assembly.lean:179` |
+| symbolic → ground | `bridge_I` / `bridge_X` / `bridge_CX` (the last given `opsOK`) | `QParamPPM/DictBridge.lean` |
 
-  * the reversible leaves are already carried — `QParamPPM/DictBridge.lean` proves the symbolic
-    dictionary instantiates to the VERIFIED ground one for `I`/`X`/`CX` (given `opsOK`), and
-    `PauliRotation/Correctness/Assembly.lean`'s `gateRots_denote_applyNat` gives them their matrix
-    semantics;
-  * so the gap is the **sequencing and measurement** arms — `measP`, `cond` and the Clifford
-    `frameC` — over the same `seqDenote`/`applyMat` objects that theorem already uses;
-  * and for DJ specifically the program is Clifford + measurement, which is the fragment
-    `PPM/Semantics/ProgramSemantics.lean`'s `run` over `StabilizerState` already interprets.
--/
+⇒ so the missing piece is NOT the rotation decompositions, and NOT a `Circ`→PPM arrow.
+
+⚠⚠ **IT IS THE TWO NON-UNITARY THINGS THE PPM LAYER EXISTS FOR:**
+
+  1. **`injectT` commutes Cliffords into the FRAME.**  A `frameC` is not an executed gate — it is
+     a bookkeeping update, which is the whole point of Pauli-based computation (`Render.lean`: *"a
+     Clifford is commuted into the frame, never executed"*).  So the meaning of a PPM program is
+     the circuit's meaning **modulo an accumulated frame**, and stating that correspondence is the
+     first real obligation.  ★ DJ is the cleanest possible place to state it: after `injectT` its
+     program is frames + measurement and NOTHING else (§2).
+
+  2. **`measP` and `cond`** — measurement and feed-forward, which no unitary semantics carries.
+     `PPM/Semantics/ProgramSemantics.lean`'s `run` over `StabilizerState` already interprets
+     exactly this fragment at ground level, and DJ's program is Clifford + measurement, so it is
+     IN that fragment.
+
+⇒ **The next step is a channel semantics for `PPMSymN` carrying a frame**, related to
+`Circ.toBaseCom` — not another dictionary lemma.  Attempting it on the bit-value column is ruled
+out: `Denote.lean` §6 exhibits `compileGates` erasing a `CX` there, and DJ's `H` band puts the
+program outside that column at its first instruction. -/
 
 end FormalRV.QParamSpecPPM.DJTransport
