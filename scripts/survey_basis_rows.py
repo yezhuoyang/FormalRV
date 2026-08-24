@@ -74,6 +74,29 @@ def parse(path):
     return gadgets, specs
 
 
+# ⚠⚠ A BLOCK'S `outcomes` LINE IS COVERED BY NOTHING.  `specTriple` checks `requires`/`assumes`/
+# `ensures`; `specCostOK` checks 5 of the 10 `resource` keys; NOTHING checks `outcomes`, and
+# `QParamMeaning.lean` says so outright ("`outcomes` is NOT here yet ... stating it wrongly is
+# worse than leaving the hole visible").  For the handful of blocks whose POINT is the measurement
+# statistics, "proved" therefore means the STATE half only.  Measured, printed, and not rounded off.
+OUTCOMES = re.compile(r'^\s*outcomes\s+(.*)$')
+
+
+def outcomes_blocks(path):
+    """spec names in `path` whose `outcomes` line is not `none`."""
+    out, cur = [], None
+    for ln in io.open(path, encoding='utf-8').read().splitlines():
+        m = re.match(r'^spec\s+([A-Za-z_][A-Za-z0-9_]*)\s*:', ln)
+        if m:
+            cur = m.group(1); continue
+        m2 = OUTCOMES.match(ln)
+        if m2 and cur is not None:
+            if m2.group(1).strip() != 'none':
+                out.append(cur)
+            cur = None
+    return out
+
+
 def classify(fname):
     gadgets, specs = parse(fname)
     # ★ TRANSITIVE: a gadget that CALLS a measuring gadget is itself off the basis rail.
@@ -143,6 +166,7 @@ def proved():
 def main():
     done = proved()
     tb = tr = tp = tph = tphp = 0
+    outcomes_warn = []
     print("%-16s %6s %6s %6s %6s %6s   %s"
           % ("file", "blocks", "basis", "proved", "phase", "ph.pr", "OPEN basis rows"))
     print("-" * 110)
@@ -163,6 +187,9 @@ def main():
         print("%-16s %6d %6d %6d %6d %6d   %s"
               % (base, len(rows), len(reach), p, len(phase), len(php), ', '.join(openr) or '-'))
         tb += len(rows); tr += len(reach); tp += p; tph += len(phase); tphp += len(php)
+        for nm in outcomes_blocks(f):
+            if ALIAS.get((base, nm), nm).lower() in done:
+                outcomes_warn.append((base, nm))
     print("-" * 110)
     print("%-16s %6d %6d %6d %6d %6d" % ("TOTAL", tb, tr, tp, tph, tphp))
     print()
@@ -175,6 +202,15 @@ def main():
     print("  phase/sum/meas: %d of %d proved, %d OPEN   (CorpusRail S14 specTriple_of_phase_eigen)"
           % (tphp, tph, tph - tphp))
     print("  CORPUS TOTAL  : %d of %d blocks proved" % (tp + tphp, tb))
+    # ⚠⚠ ASCII ONLY in printed strings (cp1252 console) - see the note in main() below.
+    if outcomes_warn:
+        print()
+        print("  !! %d PROVED block(s) carry an `outcomes` line that NOTHING checks."
+              % len(outcomes_warn))
+        print("     `specTriple` covers requires/assumes/ensures only, so for these the proved")
+        print("     column means the STATE half. The measurement statistics are NOT verified:")
+        for a, b in outcomes_warn:
+            print("       %-18s %s" % (a, b))
 
 
 if __name__ == "__main__":
