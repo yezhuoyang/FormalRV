@@ -430,4 +430,58 @@ theorem, exactly as `gateRots_denote_applyNat` was for the unitary leg.
    Every `resource` line in the corpus would move.  ★ That is the POINT — the current numbers
    price a program whose Cliffords were deleted. -/
 
+/-! ## §9. ⚠⚠⚠ **STABILISER SEMANTICS IS NOT ENOUGH — THE LAYER HAS MAGIC STATES.**
+
+§8 pointed at `PPM/Rules/CliffordPPMRules.lean`, whose `hGadget`/`cnotGadget` are verified over
+`StabilizerState`.  **As the general semantic target that is a DEAD END, and the reason is the
+whole point of this layer:** a distilled `|T⟩` is NOT a stabiliser state, so the moment
+`prepMagic` appears no list of Pauli generators can represent the state at all.
+
+★ `injectT`'s own docstring says it: *"the non-Clifford power enters ONLY by consuming a distilled
+state"*.  A semantics that cannot hold one covers the free part and stops exactly where the
+interesting part begins.
+
+⇒ **THE TARGET IS THE CHANNEL COLUMN — density matrices and Kraus operators — and it is already
+substantially built.**  Inventory, so nobody re-derives it:
+
+| need | what exists | where |
+|---|---|---|
+| measurement | `pauliProj`, `pauliProj_idem`, `pauliProj_herm`, **`pauliProj_resolution`** (Σ = 1), `pauliProj_orthogonal` | `PPM/Semantics/PPMDenote.lean` |
+| T-injection | `tKraus`, `tKraus_eq_smul_U`, **`tBorn_normSq_sum`**, `tChannel`, **`tChannel_eq_unitaryChannel`** | `PPM/Semantics/GadgetChannel.lean` |
+| T, both outcomes | `tGadget_denote_outcome_0` / `_1`, `tGadget_data_outcome_independent`, **`tGadget_outcome1_correction_bridge`** | `PPM/Semantics/PPMDenote.lean` |
+| CCZ injection | `injectCCZ`, `cczKraus000`, `cczKraus000_eq_smul_U` | `PPM/Semantics/GadgetChannel.lean` |
+| Clifford leaves | `hGate_denote`, `gateRots_denote_applyNat` | `PauliRotation/Correctness/` |
+| composition | `unitaryChannel`, `unitaryChannel_comp` | `PPM/Semantics/GadgetChannel.lean` |
+
+★★ AND `tGadget_outcome1_correction_bridge` IS THE MAGIC ANALOGUE OF THE H TABLE in
+`QParamSpecPPM/CliffordBranches.lean`: outcome-dependent correction, stated on the branch it
+actually applies to.  The same discipline, already done for T.  ⇒ the branch/correction shape of
+§8's repair is right; only the SEMANTIC OBJECT has to be the channel one, not the stabiliser one.
+
+⚠ **DJ IS THE MAGIC-FREE SPECIAL CASE, WHICH IS WHY IT IS THE RIGHT FIRST TARGET — AND WHY IT MUST
+NOT BE THE LAST.**  §2 proves DJ's program consumes no magic.  But the FILE DJ lives in already
+carries magic-bearing gadgets, so even here a stabiliser-only semantics would not cover the
+artifact — pinned below. -/
+
+/-- Distilled resource states a body prepares. -/
+def prepMagics : PPMSymN → Nat
+  | .prepMagic _ _        => 1
+  | .app a b | .ite _ a b => prepMagics a + prepMagics b
+  | .cond _ b | .embed _ b => prepMagics b
+  | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => prepMagics b
+  | _ => 0
+
+/-- ★★ **DJ's PROGRAM IS MAGIC-FREE** — so the Clifford/stabiliser fragment does cover IT. -/
+theorem dj_program_prepares_no_magic : prepMagics djQppm.prog = 0 := by decide
+
+/-- ⚠⚠ **BUT THE FILE IT LIVES IN IS NOT.**  `10_DJ.qppm` carries the primer's gadget library, and
+`MAJ` prepares a `|T⟩`.  So a stabiliser-only semantics does not even cover this artifact, let
+alone `20_Grover` or `70_Gidney2025`.
+
+★ This is the anti-vacuity companion to `dj_program_prepares_no_magic`: without it, "DJ needs no
+magic" could be misread as "the corpus needs no magic". -/
+theorem dj_file_carries_magic_bearing_gadgets :
+    (djQppm.gadgets.filter (fun g => g.name == "MAJ")).any
+      (fun g => 0 < prepMagics g.body) = true := by decide
+
 end FormalRV.QParamSpecPPM.DJTransport
