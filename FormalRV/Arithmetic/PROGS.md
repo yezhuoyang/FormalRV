@@ -26,6 +26,7 @@ so a new `.prog` is covered the moment it lands.
 | [`Adder/gidney.prog`](Adder/gidney.prog) | `RippleCarryAdder/RippleCarryAdderDef.lean` | 15 | 11 | `gidney_adder_correct_full` (`…Correctness.lean:78`) |
 | [`ModMult/modmult.prog`](ModMult/modmult.prog) | `ModMult/ModMultDef.lean` (+ `use ../Adder/cuccaro.prog`) | 5 own | 4 | `modmult_inplace_candidate_state_eq` (`…/InverseAndInPlace.lean:87`) |
 | [`ModularAdder/gidney_modadd.prog`](ModularAdder/gidney_modadd.prog) | `ModularAdder/Gidney/Def.lean` (+ `use ../Adder/gidney.prog`) | 15 own | 3 | `controlledModAddConst_correct` (`Gidney/Correctness.lean:59`) |
+| [`ObliviousRunwayAdder/runway.prog`](ObliviousRunwayAdder/runway.prog) | `RunwayAdderFunctional/{TwoSegment,KSegment}.lean` (+ `use ../Adder/cuccaro.prog`) | 5 own | 3 | — ⚠ the headline is a deviation BOUND (see below) |
 
 ## ★ WHERE THE PROOFS LIVE — **under `FormalRV/Arithmetic/`, with the `.prog` files** (2026-08-24)
 
@@ -369,6 +370,32 @@ under-generalised: fix it there, do not fork it here.
 reviewed transcriptions, not as theorems.
 
 ---
+
+## ✨ `ObliviousRunwayAdder/runway.prog` — WHY THIS FOLDER WAS CHEAP, AND WHERE ITS SPEC STOPS
+
+Added 2026-08-24, the first `.prog` in a folder that had none. It cost almost nothing, and the
+reason is worth reusing: **`cuccaroAdder.circuit` is `fun n q => cuccaro_n_bit_adder_full n q`**
+(`Adder/Cuccaro.lean:147`), and that is exactly what `ccAdder` already transcribes and proves. So
+all five defs are `ccAdder` at a shifted base, and the file is one `use` line plus five blocks:
+
+| gadget | Lean def |
+|---|---|
+| `orwSegAdd` | `segAdd` (`KSegment.lean:40`) — `ccAdder(gSep+1, j*(2*gSep+3))` |
+| `orwRunwayAddK` | `runwayAddK` (`:44`) — ⚠ the `ascGate` shape again; §12b‴ applies verbatim |
+| `orwLowAdd` / `orwHighAdd` | `lowAdd` / `highAdd` (`TwoSegment.lean:38,41`) |
+| `orwRunwayAdd2` | `runwayAdd2` (`:45`) |
+
+★ **THE THREE LEAF BLOCKS CARRY A SPEC; THE TWO COMPOSITES DO NOT, AND THAT IS THE HONEST SPLIT.**
+Each leaf's contract IS `ccAdder`'s at a shifted base — a faithful transcription of
+`cuccaro_adder_correct_full`, not a conjecture. The composites' headline is an **oblivious-carry
+deviation BOUND** (the runway is deposited and deliberately NOT folded), and `specTriple` cannot
+express a bound — so they get no `spec`, which is the form this file already uses for a contract
+that is not a state equality.
+
+⚠ `requires 0 < gSep` appears on all three leaves. For `orwHighAdd` it is FORCED (`ccAdder` needs
+`0 < n` and there `n = gSep`). For the other two `n = gSep+1` is positive anyway, so it is a
+MODELLING choice, not a necessity: at `gSep = 0` a segment has no data bits and is nothing but its
+runway. Recorded rather than left to look load-bearing.
 
 ## THE LAYOUTS — read this before any band in any file
 
