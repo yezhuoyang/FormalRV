@@ -1,15 +1,22 @@
 # NEXT SESSION — close the `.qppm` Examples, and build the PPM semantics properly
 
-Your job in one line: **give the PPM leaves a real interpretation on `Circ.toBaseCom`, fix the pass
-that deletes Cliffords, then prove the corpus.** Everything below is a green gate you can rely on, a
-defect that is measured and pinned, or a design decision already settled with evidence.
+Your job in one line, AS OF 2026-08-24: **prove the π/4 gadget at a MULTI-FACTOR Pauli axis, then
+compose along the chain and instantiate at `10_DJ`.** Everything below is a green gate you can rely
+on, a defect that is measured and pinned, or a design decision already settled with evidence.
+
+⚠ The original one-liner — *"give the PPM leaves a real interpretation on `Circ.toBaseCom`, fix the
+pass that deletes Cliffords, then prove the corpus"* — is kept in the sections below as HISTORY.
+Its first two clauses are done; the third is the remainder above.
 
 ---
 
-## ✅ STATUS UPDATE 2026-08-23 — STEPS 1 AND 2 OF §4 ARE **DONE**; 3 AND 4 ARE NOT STARTED
+## ✅ STATUS 2026-08-24 — §4 STEPS 1, 2, 3, 3b DONE; STEP 4 IS PARTLY DONE
 
-Commits `3ee49872` (repair) and `94ce6e01` (verification). Read this before §1, which is now
-history rather than a live defect.
+Commits `3ee49872`, `94ce6e01`, `c2f0646e`, `da9b801d`, `6e4840c6`, `3f2505b2`, `f16c5fef`,
+`3bbbb0da`, `687e445f`. Read this before §1, which is now history rather than a live defect.
+
+⚠ **THE ONE REMAINING TASK IS AT THE BOTTOM OF THIS SECTION** (step 4, "what is still not
+covered"). Everything above it is a record of what is already true.
 
 * **§1's Clifford deletion is FIXED.** `injectT`'s π/4 arm emits `CoherentPPM.quarterRot`, the
   measurement gadget. `MagicSpecies.yState` / `prepare |Y+>` exists, appended at the end of the
@@ -44,11 +51,12 @@ history rather than a live defect.
   8.9e-16). Seven negative controls, all firing.
 
 * **STEP 3 IS ALSO DONE** (`c2f0646e`) — `FormalRV/QParamPPM/ToCirc.lean`, the `PPMSymN → Circ`
-  arrow that `Circ.toBaseCom` then lowers. See §4 step 3 for the leaf dictionary, the measured
-  refusal census (199/227 units translate) and what is still missing.
+  arrow that `Circ.toBaseCom` then lowers. See §4 step 3 for the leaf dictionary and the measured
+  refusal census. ⚠ Use `toCircFresh` (step 3b) — plain `toCirc` reaches 199/227 units but is
+  SOUND on only 14 of them.
 
-⇒ **START AT STEP 3b — SLOT FRESHENING — NOT AT THE AGREEMENT THEOREM.** §2 (the semantics design)
-is unchanged and still correct; §2(b)'s leaf table now needs a fifth row,
+⇒ §2 (the semantics design) is unchanged and still correct; §2(b)'s leaf table now needs a fifth
+row,
 `prepMagic .yState a ↦ H a ⨾ S a`, and the `frameC` row is dead in practice since nothing emits
 one any more.
 
@@ -65,7 +73,7 @@ slot and every LOOP TRIP its own block, so the index is an expression in the bin
 * ⚠ STILL A CALLER OBLIGATION, uncheckable inside the arrow: data qubits, `ancBase`, `measAnc` and
   the `mBase` band must be pairwise disjoint.
 
-**4. ← START HERE: the agreement theorem — AND IT IS NOW EXACTLY ONE OBLIGATION.**
+**4. THE AGREEMENT THEOREM — mostly proved; the open part is flagged ← START HERE below.**
 
 ★ The composite has been validated end to end
 (`.recycle_design/validate_ppm_composite_gate.py`): `H` on **384/384** outcome branches, `CX` on
@@ -100,7 +108,8 @@ That run also factors the problem, and the factoring is the useful part:
   Folding it into the amplitude keeps `1/√2` linear and the amplitudes rational.
   ⚠ The Born line is correspondingly harder (`‖SXdataU ψ‖² = 2‖ψ‖²`, so a branch weighs `‖c‖²·2`)
   and is stated via `normSq` so no `√2` appears.
-* ⚠ **WHAT IS STILL NOT COVERED — the honest remainder.** Both proved axes are **single-qubit**.
+* ⚠ **← START HERE. WHAT IS STILL NOT COVERED — the honest remainder.** Both proved axes are
+  **single-qubit**.
   The MULTI-FACTOR axis (`Z⊗X`), which is what `cxRotsSym` emits and therefore what every `CX` in
   the corpus needs, is still validated numerically only (680/680 at 1/2/3 data qubits, both
   signs). Generalising means redoing §2/§4 with `pauliProj` at `Fin (2^n)` rather than concrete
@@ -117,7 +126,7 @@ after a compiler change.
 
 ---
 
-## 0. RUN THESE FIRST — five gates, all green, each with firing self-tests
+## 0. RUN THESE FIRST — four Lean gates and four validators, all green, all with firing self-tests
 
 ```
 LEAN_NUM_THREADS=4 lake env lean --run scripts/CheckQppmRoundTrip.lean
@@ -125,22 +134,39 @@ LEAN_NUM_THREADS=4 lake env lean --run scripts/CheckQppmSpecs.lean
 LEAN_NUM_THREADS=4 lake env lean --run scripts/CheckQppmClauseTransfer.lean
 LEAN_NUM_THREADS=4 lake env lean --run scripts/CheckGateDictionaryBridge.lean
 PYTHONIOENCODING=utf-8 python3 .recycle_design/validate_ppm_clifford_and_magic.py
+PYTHONIOENCODING=utf-8 python3 .recycle_design/validate_ppm_quarter_arm.py
+PYTHONIOENCODING=utf-8 python3 .recycle_design/validate_ppm_leaf_circuits.py
+PYTHONIOENCODING=utf-8 python3 .recycle_design/validate_ppm_composite_gate.py
 ```
 
 ```
 ALL 14 ARTIFACTS ROUND-TRIP EXACTLY — render (parse t) = t
-ALL SPECS AGREE WITH THEIR PROGRAMS — 217 units across 14 files
-EVERY .qppm SPEC IS ITS .prog SPEC, VERBATIM — 217 units, 128 with a full triple
+ALL SPECS AGREE WITH THEIR PROGRAMS — 227 units across 14 files
+EVERY .qppm SPEC IS ITS .prog SPEC, VERBATIM — 227 units, 128 with a full triple
 THE SYMBOLIC DICTIONARY IS THE VERIFIED ONE across 38 cases
-VERDICT: ALL PASS, every branch covered, every negative control fires
+VERDICT: ALL PASS  (×4, one per validator)
+```
+
+⚠ **227, NOT the 217 this file used to say.** The extra ten are other sessions' `.prog` edits to
+`cuccaro`/`modmult`, not anything in this lane. `128 with a full triple` is unchanged.
+
+★ FOUR MORE, WORTH RUNNING WHEN YOU TOUCH THE LOWERING OR THE ARROW:
+```
+LEAN_NUM_THREADS=4 lake env lean --run scripts/CheckCliffordsSurviveLowering.lean
+LEAN_NUM_THREADS=4 lake env lean --run scripts/CheckPPMToCircCoverage.lean
+LEAN_NUM_THREADS=4 lake env lean --run scripts/CheckFreshSlotsDisjoint.lean
+LEAN_NUM_THREADS=4 lake env lean --run scripts/CheckMSlotSingleAssignment.lean
 ```
 
 ⚠ **A green gate here is not a proved corpus.** These check text, counts and clause transfer. The
-SEMANTIC column is what you are building.
+SEMANTIC column is what you are building — and it is now partly built: see the status block.
 
 ---
 
-## 1. ⚠⚠⚠ THE BLOCKING DEFECT — the ground lowering DELETES every Clifford
+## 1. ✅ (HISTORY, FIXED `3ee49872`) THE BLOCKING DEFECT — the ground lowering DELETED every Clifford
+
+⚠ KEPT FOR THE PATTERN, NOT AS A LIVE DEFECT — see the status block at the top of this file.
+The measurements below are what the repair was made against.
 
 `PPMSymN.events` and `eventsIn` both carry `| .frameC _ => []`, and `injectT` turns **every π/4
 rotation into a `frameC`**. A CNOT is three π/4 rotations; an H is three more.
@@ -304,14 +330,20 @@ stale-olean memory first.
      The corpus wrote **1428 `m` slots into 30 distinct ones** (`10_DJ` ×27, `20_Grover` ×161).
      ⚠⚠ I reported that 199 as if reach were correctness. It was not. The census now prints both
      columns so the two can never be confused again — **do not repeat that mistake.**
-4. **Then prove the corpus.** Start with DJ (magic-free: `dj_program_prepares_no_magic`), then
+3b. ✅ **DONE** (`6e4840c6`) — `toCircFresh` allocates the `m` slots; see the status block.
+4. **The agreement theorem — PARTLY DONE.** (a) dictionary already proved; (b1) correction algebra
+   proved (`f16c5fef`); (b2) channel identity proved at the `Z` and `X` axes (`3bbbb0da`,
+   `687e445f`). ⚠ **← THE OPEN PART**: the MULTI-FACTOR axis (`Z⊗X`, what `cxRotsSym` emits), and
+   (c) composition along the chain. Full detail in the status block at the top.
+5. **Then prove the corpus.** Start with DJ (magic-free: `dj_program_prepares_no_magic`), then
    Grover, then GE2021/Gidney.
-   ⚠ **THE CEILING IS 128, NOT 217**: only 128 units have BOTH an `assumes` and an `ensures`, and
-   `specTriple` reads a missing `ensures` as **False**. The other 89 have no triple to prove —
-   `30_MeasAdder` (13), `40_Lookup` (3) and the whole `ex_` lineage (21) state **zero** of each.
-   That is a `.prog`-lane job, not a PPM one.
-5. **Quantum control** still blocks `50_Shor`/`ex_Shor` — one site each,
-   `ctrl a (embed off (call …))`.
+   ⚠ **THE CEILING IS 128, NOT 227**: only 128 units have BOTH an `assumes` and an `ensures`, and
+   `specTriple` reads a missing `ensures` as **False**. The other 99 have no triple to prove —
+   `40_Lookup` (3) and the whole `ex_` lineage state **zero** of each. That is a `.prog`-lane job,
+   not a PPM one. ⚠ The figure was `128 of 217`; the corpus is now 227 units after other sessions'
+   `.prog` edits, and 128 is unchanged.
+6. **Quantum control** still blocks `50_Shor`/`ex_Shor` — one site each,
+   `ctrl a (embed off (call …))`. Neither has a `.qppm` at all.
 
 ---
 
