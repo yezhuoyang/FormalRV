@@ -221,6 +221,29 @@ branches while printing a pass — caught only by its own `Born … (want 1)` li
 ` (bit twice,
 once truncating the file) — use Write/Edit for source, as this file already warns.
 
+### ★★★ AND THE REPAIR IS ALREADY IN THE TREE — `Descent/LowerRotN.lean`
+
+`lowerRotN` compiles EVERY rotation depth into ground PPM:
+
+    exp = 1 (π/2) -> [.frame axis]                            a PAULI frame
+    exp = 2 (π/4) -> measure (P⊗Z_a) ; measure X_a ; correct [c,c+1] P
+    exp = 3 (π/8) -> .useT ; measure ; .measureSel [c] (c+1) Y_a X_a ; correct
+    exp >= 4      -> headBlock ++ cascTail
+
+⇒ the measurement-based Clifford form **does not need building**. And `measureSel` exists for
+exactly the reason `PPMStmt`'s docstring gives — the π/8 block's branches differ by a π/4 rotation
+that no Pauli frame can express.
+
+**§5 of the validator confirms the `exp = 2` block: 32/32 branches equal `S|ψ⟩`.**
+
+⚠⚠ AND IT PINS AN UNWRITTEN PRESUPPOSITION: the block consumes a **`|Y+⟩`** ancilla
+(`|0⟩` 4/28, `|+⟩` 8/32, `|Y−⟩` 8/32, **`|Y+⟩` 32/32**). `PPMStmt` has `.useT`/`.useCCZ` and **no
+`.useY`** — nothing prepares or prices it. Same class `prepMagic` prevents, for `|Y⟩`.
+
+⇒ **THE FIX, precisely:** `injectT` maps π/4 to a single `frameC` that the lowering DELETES;
+`lowerRotN` maps it to two measurements + a correction that SURVIVE. Make `injectT` emit what
+`lowerRotN` already emits (expressible as `measP`/`cond`/`frameP`), and give `|Y+⟩` a spelling.
+
 ⚠ STILL OPEN: the `|H⟩` resource pair has no spelling (`prepMagic` names only `|T⟩`/`|CCZ⟩`) and
 needs ancilla allocation; and **`cnotGadget`'s branches have NOT been tabulated the same way — do
 that first**, the same way, before using it. Every `resource` line will move, which is the point.
