@@ -108,6 +108,29 @@ That run also factors the problem, and the factoring is the useful part:
   Folding it into the amplitude keeps `1/√2` linear and the amplitudes rational.
   ⚠ The Born line is correspondingly harder (`‖SXdataU ψ‖² = 2‖ψ‖²`, so a branch weighs `‖c‖²·2`)
   and is stated via `normSq` so no `√2` appears.
+⚠⚠⚠ **AND BEFORE ANY OF THAT — READ THIS. A `.qppm` `assumes`/`ensures` CANNOT BE PROVED TODAY.**
+
+`QppmFile.specs : List (String × List String)` (`QParamPPM/Ast.lean:76`) is **RAW TEXT**, and its
+only consumers are the reader that splits it and the renderer that prints it back. There is **no
+`specTriple`, no `SpecAST`, no obligation of any kind** in `FormalRV/QParamSpecPPM/`.
+⇒ the semantic clauses are COMMENTS. `CheckQppmSpecs` checks the **resource** column only;
+`CheckQppmClauseTransfer` checks **text** identity. **"227 units, 128 with a full triple" counts
+units that HAVE THE TEXT, not units with a provable obligation.**
+
+★ THE ROUTE, AND THE REUSE IS ALMOST FREE:
+1. `QParamSpec/Parser.lean:1490` `parseSpecBlock (ctx) (unit) (ls : List String)` takes EXACTLY the
+   `(unit, lines)` pair `QppmFile.specs` already stores. ⚠ It is `private`, and that file is
+   heavily shared — get quiescence. ⚠⚠ It yields `SpecDecl` (`Core/SpecAst.lean:284`) but
+   `specTriple` takes `SpecBlock` (`QParamAst.lean:194`) — TWO LIVE RAILS, do not conflate them.
+   ⚠ Do NOT shortcut via the `.prog`'s already-parsed spec on the grounds that clause-transfer
+   proves the text identical: that gate is a SCRIPT, not a Lean theorem.
+2. The denotation is BUILT — `toCircFresh` then `Circ.toBaseCom`.
+3. State `specTriple` over it; 4. prove by TRANSPORT from the proved `.prog` triple.
+
+★ **SIMPLEST UNITS FIRST (owner, 2026-08-24).** `70_Gidney2025` is the LAST target — 51 units, 120
+calls, 4 that do not translate. Start at `10_DJ`, or a single `01_primer` gadget whose rotations
+are single-qubit. ⚠ `probe` is a CNOT ⇒ multi-factor axis ⇒ blocked on the item below.
+
 * ⚠ **← START HERE. WHAT IS STILL NOT COVERED — the honest remainder.** Both proved axes are
   **single-qubit**.
   The MULTI-FACTOR axis (`Z⊗X`), which is what `cxRotsSym` emits and therefore what every `CX` in
