@@ -2,6 +2,11 @@ use ../RippleCarryAdder/gidney.prog
 
 params  bits, N, cst, ctl, flag
 
+# `reverse_register_swap` pairs `offA + k` with `offB + (n-1-k)`, so the value that lands in the
+# other band is the BIT-REVERSAL of what left this one.  Bands are LSB-first (§6), so this has to
+# be written down rather than absorbed into the band form.
+define revN(n, x) = Σ i < n . bit(x, i) * 2^((n - 1) - i)
+
 define popc(n, x) = Σ b < n . bit(x, b)
 
 gadget maPrepMasked[q: max(3*bits, flag + 1)](bits, N, flag):
@@ -107,6 +112,20 @@ gadget maMultTargetSwap[q: max(3*bits + 5 + multBits, 3*multBits)](bits, multBit
     CX(3*bits + 5 + k, 3*k + 1)
     CX(3*k + 1, 3*bits + 5 + k)
     CX(3*bits + 5 + k, 3*k + 1)
+# ★ THE MULTIPLIER BAND IS CONTIGUOUS AND THE ADDER TARGET BAND IS STRIDE-3, which is exactly why
+# `mult_target_swap` cannot reuse `register_swap`: the target band is INTERLEAVED with read/carry,
+# so the pairs are non-contiguous.  Index `k` matches index `k`, so no reversal here.
+spec maMultTargetSwap:
+  ∀ m < 2^multBits . ∀ t < 2^multBits .
+    requires   0 < multBits  ∧  3 * multBits ≤ (3 * bits) + 5
+               ∧  (3 * bits) + 5 + multBits ≤ dim
+    assumes    {{ |m⟩_q[(3 * bits) + 5, (3 * bits) + 5 + multBits)
+                    ⊗ |t⟩_q[1, (3 * multBits) + 1 : 3) }}
+    ensures    {{ |t⟩_q[(3 * bits) + 5, (3 * bits) + 5 + multBits)
+                    ⊗ |m⟩_q[1, (3 * multBits) + 1 : 3) }}
+    outcomes   none
+    resource   { toffoli: 0, t: 0, clifford: 3 * multBits, rot: 0, meas: 0,
+                 ops: 3 * multBits, qubits: 2 * multBits }
 
 gadget maModMultInPlace[q: max(3*bits + 6 + multBits, 3*multBits)](bits, N, a, ainv, multBits):
   maModMultConst(bits, N, a, multBits) @ id()
@@ -118,9 +137,28 @@ gadget maRegSwap[q: max(offA + n, offB + n)](n, offA, offB):
     CX(offA + k, offB + k)
     CX(offB + k, offA + k)
     CX(offA + k, offB + k)
+spec maRegSwap:
+  ∀ u < 2^n . ∀ v < 2^n .
+    requires   0 < n  ∧  offA + n ≤ offB  ∧  offB + n ≤ dim
+    assumes    {{ |u⟩_q[offA, offA + n) ⊗ |v⟩_q[offB, offB + n) }}
+    ensures    {{ |v⟩_q[offA, offA + n) ⊗ |u⟩_q[offB, offB + n) }}
+    outcomes   none
+    resource   { toffoli: 0, t: 0, clifford: 3 * n, rot: 0, meas: 0,
+                 ops: 3 * n, qubits: 2 * n }
 
 gadget maRevRegSwap[q: max(offA + n, offB + n)](n, offA, offB):
   for 0 ≤ k < n:
     CX(offA + k, offB + (n - 1 - k))
     CX(offB + (n - 1 - k), offA + k)
     CX(offA + k, offB + (n - 1 - k))
+# ⚠ THE PAIRING IS `offA + k` WITH `offB + (n-1-k)`, NOT `offB + k` — that is the whole difference
+# from `maRegSwap`, and it is why the value arrives BIT-REVERSED.  ⚠ At `n = 1` the forward and
+# reversed pairings COINCIDE, so a one-trip witness proves nothing about the reversal.
+spec maRevRegSwap:
+  ∀ u < 2^n . ∀ v < 2^n .
+    requires   0 < n  ∧  offA + n ≤ offB  ∧  offB + n ≤ dim
+    assumes    {{ |u⟩_q[offA, offA + n) ⊗ |v⟩_q[offB, offB + n) }}
+    ensures    {{ |revN(n, v)⟩_q[offA, offA + n) ⊗ |revN(n, u)⟩_q[offB, offB + n) }}
+    outcomes   none
+    resource   { toffoli: 0, t: 0, clifford: 3 * n, rot: 0, meas: 0,
+                 ops: 3 * n, qubits: 2 * n }
