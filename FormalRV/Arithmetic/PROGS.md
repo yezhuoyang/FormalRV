@@ -25,7 +25,7 @@ so a new `.prog` is covered the moment it lands.
 | [`Adder/cuccaro.prog`](Adder/cuccaro.prog) | `Cuccaro/CuccaroAdderDef.lean`, `CuccaroAddConst`, `CuccaroSubConst`, `CuccaroCompare`, `CuccaroModReduce`, `CuccaroSQIRCondAdd`, `CuccaroSQIRStyle`, `CuccaroSQIRDirtyFlag/` | 18 | 17 | `cuccaro_adder_correct_full` |
 | [`Adder/gidney.prog`](Adder/gidney.prog) | `RippleCarryAdder/RippleCarryAdderDef.lean` | 15 | 11 | `gidney_adder_correct_full` (`…Correctness.lean:78`) |
 | [`ModMult/modmult.prog`](ModMult/modmult.prog) | `ModMult/ModMultDef.lean` (+ `use ../Adder/cuccaro.prog`) | 5 own | 4 | `modmult_inplace_candidate_state_eq` (`…/InverseAndInPlace.lean:87`) |
-| [`ModularAdder/gidney_modadd.prog`](ModularAdder/gidney_modadd.prog) | `ModularAdder/Gidney/Def.lean` (+ `use ../Adder/gidney.prog`) | 11 own | 3 | `controlledModAddConst_correct` (`Gidney/Correctness.lean:59`) |
+| [`ModularAdder/gidney_modadd.prog`](ModularAdder/gidney_modadd.prog) | `ModularAdder/Gidney/Def.lean` (+ `use ../Adder/gidney.prog`) | 15 own | 3 | `controlledModAddConst_correct` (`Gidney/Correctness.lean:59`) |
 
 **Read `Adder/cuccaro.prog` first.** It is the base of the other two and carries the layout
 convention every file here uses.
@@ -44,7 +44,9 @@ which is imported by `FormalRV/QParamSpec.lean` — so it is built, not green-an
 | `ccPrepareConstRead` | `ccPrep_correct` / `ccPrep_meets_its_spec` | `CorpusRail` §12c + `cuccaro_prepareConstRead_at_read` |
 | `gidFinalCxCascade` | `gidFinalCx_correct` / `gidFinalCx_meets_its_spec` | `CorpusRail` §12c + `gidney_final_cx_cascade_applyNat` / `_target_action` / `_preserves_read` |
 | `gidAdder` | `gidAdder_correct` / `gidAdder_meets_its_spec` | `CorpusRail` §12c + **`gidney_adder_correct_full`** + `gidney_target_val_testBit` |
-| `maModAddConst` | `maModAddConst_correct` / `_meets_its_spec` | `CorpusRail` §12c + **§11b** + **`modAddConstGate_state_eq`** |
+| `maModAddConst` | `maModAddConst_correct` / `_meets_its_spec` | `CorpusRail` §12c (`specTriple_of_gate_transplant`) + the FILE-LOCAL **`maRegister_basisOf`** (`:611`) + **`modAddConstGate_state_eq`** |
+
+⚠ That row used to be credited to `CorpusRail` §11b `basisOf_ketConst_of_agrees`. **Checked 2026-08-24: that name does not occur in `CorpusArithModularAdder.lean` at all.** §11b is real and is on the rail; the band→`adder_input_F` bridge this row actually uses is the file-local one, and that is the one a multiplier row should reuse.
 
 (the Gidney row lives in [`../QParamSpec/CorpusArithGidney.lean`](../QParamSpec/CorpusArithGidney.lean),
 the modular one in [`../QParamSpec/CorpusArithModularAdder.lean`](../QParamSpec/CorpusArithModularAdder.lean))
@@ -609,6 +611,55 @@ RIGHT verdict reached for the wrong reason — term mode is the natural way to w
 nothing was distorted to obtain it, and removing it would make the ledger *more* wrong.
 `register_swap`'s non-credit is the WRONG verdict, and it was NOT manufactured away. **The instrument
 is reported, not tuned.**
+
+## ★★★ THE SPEC HALF OF THE MULTIPLIER ROWS — surveyed 2026-08-24, and it is ASSEMBLY, not a hole
+
+The five gadgets added 2026-08-24 carry their CIRCUIT obligation only. Before the next session
+writes a `spec` block, here is what was checked — **statements read, not wrappers quoted** (the
+mistake this file records for `modAddConst_correct`):
+
+| gadget | the legacy semantics | shape |
+|---|---|---|
+| `maModMultConst` | `modMultConstGate_correct`, `modMultConstGate_on_init_correct` (`ControlledPipeline/MultiplierCorrectness.lean`) | state equality |
+| `maMultTargetSwap` | `mult_target_swap_on_mult_input_F` (`Gidney/SwapSemantics.lean`) | state equality |
+| `maModMultInPlace` | **`modMultInPlace_correct`** (`Gidney/SwapSemantics.lean:167`) | **FULL state equality** |
+| `maRegSwap` / `maRevRegSwap` | `register_swap_aux_at_A/at_B/at_other`, `reverse_register_swap_aux_at_A/at_B/at_other` + `reverse_register_swap_involution` | per-index bundles |
+
+★★ **`modMultInPlace_correct` IS THE RIGHT SHAPE** — not a conjunction of projections:
+
+```
+Gate.applyNat (modMultInPlace bits N a ainv multBits) (mult_state_init bits multBits x)
+  = mult_input_F bits multBits 0 ((a * x) % N)
+```
+
+★★★ **AND ITS ENCODING IS ALREADY THIS FILE'S BAND FORM.**
+`mult_input_F bits multBits x m` is `adder_input_F (bits+1) 0 x` — the stride-3 adder block, target
+`x` — with a **contiguous** multiplier band written at `adder_n_qubits (bits+1) + j = 3*bits + 5 + j`.
+`mult_state_init bits multBits x` is that at target `0`, multiplier `x`. So:
+
+* the **adder-block half of the bridge already exists, in this same corpus file**:
+  **`maRegister_basisOf`** (`CorpusArithModularAdder.lean:611`) maps the three-band spec shape onto
+  `adder_input_F (bits+1) 0 x`, and `maModAddConst_correct` consumes it through
+  `specTriple_of_gate_transplant` (§12c). `maCtrlModAddConst`'s `spec` already writes that block as
+  `|0⟩_q[0, 3*bits+3 : 3) ⊗ |x⟩_q[1, 3*bits+4 : 3) ⊗ |0⟩_q[2, 3*bits+5 : 3)`.
+  ⚠ This table used to say the row went through `CorpusRail` §11b `basisOf_ketConst_of_agrees`.
+  **It does not** — that name does not occur in `CorpusArithModularAdder.lean` at all (checked).
+  §11b is real and is on the rail, but the lemma this row actually uses is the file-local one, and
+  the file-local one is what a multiplier row should reuse;
+* the **only new piece is the multiplier band**, which is plain contiguous `q[3*bits+5, 3*bits+5+multBits)`
+  — §9's ordinary band reader, not a strided one.
+
+⚠ **SO THE SPEC HALF IS BLOCKED ON ASSEMBLY, NOT ON A MISSING RAIL CAPABILITY.** That is the
+opposite of `mmInPlace`'s old status and worth saying plainly, because the two look alike from
+outside.
+
+⚠⚠ **NO `spec` BLOCK WAS WRITTEN, DELIBERATELY.** A `spec` is a CLAIM: it must satisfy §8.9 (every
+wire the body touches is constrained), and an unverified band boundary here would be a false claim
+in a file whose other rows are proved. `modMultInPlace_correct` carries **thirteen** hypotheses
+(`SwapSemantics.lean:169-177`) — twelve side conditions plus the `∀ x < N` binder bound — including
+`multBits ≤ bits + 1`, `N ≤ 2^multBits`, and BOTH `0 < (a * 2^j) % N` and
+`0 < ((N - ainv) % N * 2^j) % N` for every `j < multBits`. Dropping any makes the row false, not
+merely unproved. **Transcribe from the theorem, counting them; do not paraphrase.**
 
 ## ⚠⚠⚠ TWO OF `GidneySubtractFixup`'s FIVE "PORT" ROWS ARE THE SAME CIRCUIT TWICE — proved 2026-08-24
 
