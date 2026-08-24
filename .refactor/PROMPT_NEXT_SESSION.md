@@ -29,7 +29,30 @@ moved three lanes (`CainXu2026` → `Audit/`, the paper lanes → `Audit/`, **`3
 
 ---
 
-## 2. START HERE — `measurePhase`, and it is fully de-risked
+## 2. ✅ DONE — `measurePhase` IS CLOSED (2026-08-24). 50 → **51 of 63**.
+
+`CorpusShor.measurePhase_correct` + `measurePhase_row_is_satisfiable`, axiom-clean, in
+`Corpus/Shor/Proof.lean` §17. The survey confirms `measurePhase` has left the OPEN list.
+
+⚠⚠ **THE HANDOFF'S ROUTE BELOW WAS WRONG IN ITS KEY STEP, AND THE `#eval` IS WHAT CAUGHT IT.**
+`GroverReadout.ez_recordBand` **does not apply to `measurePhase`**: its loop body is
+`Circ.mzInto (.var "i") (recE.add (.var "i"))` — it measures the **bare loop variable** — while
+`measurePhase` measures `base + i`. The text below calls these "same shape, base offset", but `off`
+CANNOT absorb a base: `off` is the wire shift `toBaseCom` applies to the whole lowered circuit, and
+the lowering shifts the QUBIT index and deliberately **not** the RECORD index
+(`GateLangLower.lean:108`), so folding `base` into `off` moves the record slot too.
+★ The fix is `GroverReadout.ez_recordBandAt` (commit `ac4868f0`) — the index expressions become
+parameters; `ez_recordBand` is now **derived** from it, so this is one rail, not two.
+★ ALSO WRONG BELOW: `ez_recordBand` is **not** pinned to `groverGenv`. Its `{genv}` binder is free,
+and its own docstring (lines 19-27) records that the `groverGenv` was an accidental `autoImplicit`
+and was fixed. It was citable for a corpus row all along.
+★ One more trap, for the next band row: `show` CANNOT unfold the obligation inline — the goal is
+`underBinders … [] c (fun c => match …)` and the unifier will not simultaneously reduce the
+`underBinders` arm, unfold the `qparmspec_def` constant and iota-reduce two nested matches (measured:
+it fails even with every subterm written out). State it as a top-level `rfl` (`mp_obligation`) and
+`rw` with that — the KERNEL does it without complaint.
+
+The original route, kept because its ingredient list was otherwise accurate:
 
 `.refactor/PROMPT_CLOSE_REMAINING_SPECS.md` **§0.12** has the whole route. Summary:
 
@@ -63,11 +86,29 @@ gadget body. `some w` → band STABILISATION (a measurement on unnamed wires is 
 
 | bucket | rows | what it needs |
 |---|---|---|
-| **A — reachable** | `measurePhase`, `gidneyMeasReverse`, `gidneyAddMeasured`, `measAdder`, `groverStep`, `groverIterate`, `groverProgram` | proof work; specs now repaired and rows now bound |
+| ✅ **CLOSED 2026-08-24** | ~~`measurePhase`~~ | **DONE — 51 of 63.** See §2. |
+| **A — reachable** | `gidneyMeasReverse`, `groverStep`, `groverIterate`, `groverProgram` | proof work; specs repaired and rows bound |
+| **A′ — reachable but with a named structural blocker** | `gidneyAddMeasured` | a BAND mismatch, not arithmetic — see below |
 | **B — needs a `specTriple` arm** | `gadgetPaper`, `lookup`, `unaryQROMCoh`, `unaryQROMSegCoh` | the record-marginal arm — §7.1 |
 | **C — missing semantics** | `shor`, `qftInv` | construction jobs — §7.2, §7.3 |
+| **D — NO BOUND CIRCUIT** | `measAdder` | a `prog_def`, before anything else |
 
-⚠ **`qftInv` IS BUCKET C, NOT A** (an earlier handoff said A). ⚠ **`measurePhase` IS E→A, NOT C.**
+⚠ **`qftInv` IS BUCKET C, NOT A** (an earlier handoff said A). ✅ **`measurePhase` IS CLOSED.**
+
+⚠⚠ **`measAdder` WAS IN BUCKET A AND THAT WAS WRONG — IT CANNOT BE STATED.**
+`#eval GadgetEnv.find maGadgets "measAdder"` returns **`none`**. It is a `program` block, and
+`prog_env` binds only the GADGET blocks (`f.env`); a program body is `f.prog` and needs a
+**`prog_def`**, which `Corpus/MeasAdder/Proof.lean` does not have. So it has a bound spec
+(`maMeasAdderReq`) and no circuit for that spec to be about. ⚠ The survey does not catch this — it
+flags only rows with no `qparmspec_def`, and `measAdder` HAS one. **`#eval GadgetEnv.find` before
+planning any row.** Its binders are also TWO (`a`, `b`), where every proved row in that file has one.
+
+⚠ **`gidneyAddMeasured`'s blocker is a BAND mismatch, not the value chain.** The three sub-gadget
+`ensures` do not chain: `gidneyForward` pins `q[0,3n)`, `finalCxCascade` pins `q[0,3n-1)`, and
+`gidneyMeasReverse` pins `q[0,3n)` — so wire `3n-1` needs a frame step across the middle link that
+no lemma in that file supplies. Separately, "`vAll(j,x)` at `j = n-2` IS the composite" is FALSE
+syntactically (`repr` comparison ran `false`: `(n-2)+1` vs `n-1`); it holds in VALUE only under the
+`2 ≤ n` its `requires` does carry, so it needs an explicit ℕ-monus step, not `rfl`.
 
 ★ `groverStep`/`groverIterate` take the **equality** arm but never measure — sound for them, **and
 an equality composes by transitivity**, which is the route: `groverOracle ⨾ groverDiffusion`.
@@ -77,9 +118,23 @@ difference is the shape of the `ensures`, not the presence of a measurement.
 
 ### Verified structural facts you may build on (do not re-derive)
 
-* **Grover composes definitionally.** `grvNegDiffuse(n, grvMark(s,α))(x)` is `l1Update(n,s,α)(x)`
-  character for character. `grDefs` really holds the **fixed** `l1Update` (`#eval`'d — the
-  `e4bb41dc` repair is live in the olean).
+⚠⚠ **THIS SECTION IS NOT TRUSTWORTHY AS WRITTEN — THREE OF ITS CLAIMS FAILED WHEN RUN (2026-08-24).**
+Corrections are inline below. Treat every remaining bullet as a LEAD and `#eval` the parse before
+spending a row on it.
+
+* ~~**Grover composes definitionally.** `grvNegDiffuse(n, grvMark(s,α))(x)` is `l1Update(n,s,α)(x)`
+  character for character.~~ ⚠⚠ **REFUTED — AND IT RESTATES A DELETED DEFECT.**
+  `git show e4bb41dc` is titled "`l1Update` silently DISCARDED the oracle — **the eighth false
+  spec**" and its entire content is replacing `grvNegDiffuse(n, grvMark(s, α))(x)` with the
+  written-out `grvMark(s, α)(x) - 2 * (Σ y < 2^n . grvMark(s, α)(y)) / 2^n`, plus a
+  `# ⚠⚠ l1Update MUST WRITE THE DIFFUSION OUT` comment. Fed to the real parser the composed form
+  yields `.appFun "grvNegDiffuse" [n, .app "grvMark" [s,α]] x` — the inner `grvMark` is a **scalar
+  `.app`**, so the amplitude family is dropped and **the oracle vanishes**. `.appFun`'s eval arm
+  binds args through `vars` while `α(y)` reads `c.amps` (`QParamExpr.lean:451-463`); they never meet.
+  ★ The SECOND half of the old bullet IS correct: `grDefs` holds the fixed, written-out `l1Update`.
+  ★ The semantic composition is real — `grvNegDiffuse(n,β)(x) = β(x) - 2·(Σ_y β(y))/2^n` at
+  `β := grvMark(s,α)` — but it is **inexpressible as a nested call** and is **proved nowhere in
+  Lean**. So `groverStep`'s route is NOT "compose the two sub-gadget ensures definitionally".
 * **`∀α` is not a trap.** `underBinders`' amplitude arm (`QParamAst.lean:222`) quantifies over an
   arbitrary Lean `g : ℕ → ℂ`, so instantiating at the derived family `grvMark(s,α)` is available.
 * **`groverStep` and `groverIterate` are NOT equal as blocks** — `grStepReq = grIterReq` fails
