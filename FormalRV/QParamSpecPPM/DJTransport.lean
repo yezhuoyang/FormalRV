@@ -381,4 +381,53 @@ theorem commutation_is_not_a_parametric_fact :
   ∧ antiComm (symPair 0 1).1 (symPair 0 1).2 = false := by
   constructor <;> rfl
 
+/-! ## §8. ★★★★ **THE REPAIR, FOUND BY READING THE SMALL EXAMPLES — AND IT NEEDS NO NEW IR.**
+
+§5–§7 said the frame must reach the ground layer and sized that as a new `PPMStmt` constructor.
+**That sizing was wrong, and the four small `.qppm` files in `QParamSpecPPM/QParamPPM/` say why.**
+
+Every one of them lives in the fragment the ground layer represents natively — joint Pauli
+measurements and Pauli corrections — and every one checks end to end:
+
+| file | what it is |
+|---|---|
+| `20_ZZmerge.qppm` | ONE joint `Z⊗Z` measurement + a `when`-gated Pauli correction: a lattice-surgery MERGE |
+| `30_LoopMerge.qppm` | the same, under a loop |
+| `40_GadgetLoop.qppm` | the same, behind a parametric gadget call |
+| `10_DJ.qppm` (the small one) | ⚠ **DJ's READ-OFF PHASE ONLY** — measure each wire, correct it |
+
+★ AND THAT LAST ROW IS THE TELL.  The hand-written small DJ contains no `H`, no `CNOT` and no
+oracle — and the read-off phase is EXACTLY what survives when the big compiled `10_DJ.qppm` is
+lowered (§5: 7 events, three `measP`, one `frameP`).  **The compiled program silently degenerates
+into the hand-written one.**
+
+## ⇒ A CLIFFORD IN PPM IS A MEASUREMENT, NOT A FRAME — AND BOTH GATES DJ NEEDS ARE ALREADY BUILT
+
+`FormalRV/PPM/Rules/CliffordPPMRules.lean` ships them, with truth tables proved by `decide`:
+
+| gate | construction | proved |
+|---|---|---|
+| `hGadget` | two Pauli measurements (`X_d X_a`, `Z_d Z_a`) against an `\|H⟩` resource pair | `hRule_truth_table` — `\|0⟩↦\|+⟩`, `\|1⟩↦\|−⟩`, `\|+⟩↦\|0⟩`, `\|−⟩↦\|1⟩`; plus `hGadget_valid_*` and `hGadget_measZZ_mem_input0` |
+| `cnotGadget` | three measurements (`Z_cZ_anc`, `X_ancX_t`, `Z_anc`) with an ancilla | `cnotRule_00/01/10/11` |
+
+⇒ **THE REPAIR IS TO COMPILE A CLIFFORD TO ITS MEASUREMENT GADGET INSTEAD OF TO `frameC`.**  That
+target is expressible in the EXISTING grammar — `measure <P> -> c[k]` and `when c[k]: frame <P>`,
+which is all the small files use — so it needs **no new `PPMStmt` constructor, no `Event` change,
+and no edit to the shared lowering at all**.  The gate-level correctness is already someone else's
+theorem, exactly as `gateRots_denote_applyNat` was for the unitary leg.
+
+## ⚠ THREE HONEST CAVEATS BEFORE ANYONE STARTS
+
+1. **`hGadget` is the `+1/+1` OUTCOME BRANCH ONLY** (its own docstring says so).  The other three
+   branches need Pauli corrections, which the `when c[k]:` machinery expresses but which are not
+   written yet.  A compilation that emits only the lucky branch would be wrong in the same
+   silent way `frameC` is.
+2. **RESOURCE STATES AND WIDTH.**  `hGadget` consumes an `\|H⟩` pair and `cnotGadget` an ancilla, so
+   the compiled program needs ancilla ALLOCATION.  The `anc` register exists and `@ shift` already
+   leaves it unmoved, but `prepMagic` currently names only `\|T⟩`/`\|CCZ⟩` — an `\|H⟩` resource has no
+   spelling yet.  That is a small grammar addition, not an IR one.
+3. **COST CHANGES, AND HONESTLY SO.**  A Clifford stops being free: it becomes real measurements.
+   Every `resource` line in the corpus would move.  ★ That is the POINT — the current numbers
+   price a program whose Cliffords were deleted. -/
+
 end FormalRV.QParamSpecPPM.DJTransport
