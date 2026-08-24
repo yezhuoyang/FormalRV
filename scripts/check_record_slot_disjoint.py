@@ -231,8 +231,70 @@ def read_requires(path):
 # ── the rule ────────────────────────────────────────────────────────────────────────────────
 
 def is_measuring(cw, slots):
-    """A unit is MEASURING iff it declares a `c:` band and writes at least one slot into it."""
+    """A unit is MEASURING iff it declares a `c:` band and writes at least one slot into it.
+
+    ⚠ DIRECTLY.  This sees only the unit's OWN body text — see `measuring_names` for why that is
+    not enough on its own."""
     return cw is not None and bool(slots)
+
+
+CALLSITE = re.compile(r'^\s*([A-Za-z_][A-Za-z0-9_]*)\s*\(')
+
+
+def call_graph(text, names):
+    """unit -> the OTHER DECLARED units its body calls.
+
+    ⚠ The callee must be a DECLARED unit name.  `bulk-sweeps-over-prog-hit-define-bodies` is about
+    exactly this: a bare `ident(` regex reads a wrapped `define` continuation as a call.  Requiring
+    the name to be a unit removes that whole class rather than guarding against it.
+    """
+    out = {n: set() for n in names}
+    cur = None
+    for raw in text.splitlines():
+        t = strip_comment(raw).strip()
+        m = UNIT.match(t)
+        if m:
+            cur = m.group(2)
+            continue
+        if SPEC.match(t) or t.startswith(('define', 'params', 'map', 'use')):
+            cur = None
+            continue
+        if cur is None:
+            continue
+        c = CALLSITE.match(t)
+        if c and c.group(1) in names and c.group(1) != cur:
+            out.setdefault(cur, set()).add(c.group(1))
+    return out
+
+
+def measuring_names(units, text):
+    """★★★ **MEASURING, TRANSITIVELY** — the set this guard must actually range over.
+
+    ⚠⚠ **A GADGET THAT MEASURES ONLY THROUGH A CALL WAS INVISIBLE TO THIS CHECK.**  `is_measuring`
+    reads the unit's own body, so a wrapper whose body is nothing but calls has no `c[...]` of its
+    own and was SKIPPED — even though it declares a `c:` band, really does own record wires, and is
+    subject to the identical rule.  On 2026-08-24 that hid THREE blocks in `30_MeasAdder.prog`
+    alone (`gidneyMeasReverse`, `gidneyAddMeasured`, `measAdder`), each a pure-call wrapper over
+    measuring cells; the guard printed their sub-gadgets and said nothing about them.
+
+    ★ `scripts/survey_basis_rows.py` already did this ("★ TRANSITIVE: a gadget that CALLS a
+    measuring gadget is itself off the basis rail").  The two scripts disagreed and this one was
+    the weaker; they now use the same closure.
+
+    ⚠ A unit is included only if it DECLARES a `c:` band — the obligation is to constrain ITS OWN
+    record base, and a caller with no `c:` of its own has none to constrain.
+    """
+    names = {n for (_k, n, _q, _c, _p, _s) in units}
+    meas = {n for (_k, n, _q, cw, _p, slots) in units if is_measuring(cw, slots)}
+    g = call_graph(text, names)
+    changed = True
+    while changed:                      # a fixpoint: wrappers may nest (measAdder -> … -> cell)
+        changed = False
+        for (_k, n, _q, cw, _p, _s) in units:
+            if n not in meas and cw is not None and (g.get(n) or set()) & meas:
+                meas.add(n)
+                changed = True
+    return meas
 
 
 def record_roots(slots, params):
@@ -419,10 +481,12 @@ spec fxNotMeasuring:
 def run_fixture(text, name):
     """Drive the REAL pipeline over an in-memory `.prog`.  -> (status, base, params)."""
     reqs = parse_requires(text)
-    for kind, nm, qw, cw, params, slots in parse_units(text):
+    units = parse_units(text)
+    meas = measuring_names(units, text)          # ★ same closure `main` uses, so fixtures test it
+    for kind, nm, qw, cw, params, slots in units:
         if nm != name:
             continue
-        if not is_measuring(cw, slots):
+        if nm not in meas:
             return 'not measuring', '', params
         status, base = classify(kind, qw, params, slots, reqs.get(nm, ''))
         return status, base, params
@@ -511,15 +575,37 @@ def main():
     selftest()
     print()
     flagged, checked, exempt, nospec, seen = [], 0, 0, [], {}
+    wrappers = []          # transitively measuring, no `c[...]` of their own — see the walk below
     print("  unit                      kind     q:                     record base   base BOUNDED vs q:?")
     print("  " + "-" * 104)
     for p in PROGS:
         rel = os.path.relpath(p, ROOT).replace('\\', '/')
         base_fn = os.path.basename(p)
         reqs = read_requires(p)
+        _text = io.open(p, encoding='utf-8').read()
+        _units = parse_units(_text)
+        _meas = measuring_names(_units, _text)    # ★ TRANSITIVE — see `measuring_names`
         rows = []
-        for kind, name, qw, cw, params, slots in read_units(p):
+        for kind, name, qw, cw, params, slots in _units:
+            if name not in _meas:
+                continue
+            # ★★ TRANSITIVE-ONLY WRAPPERS ARE **REPORTED, NOT REFUSED**.  `measuring_names` makes
+            # them visible (they were skipped entirely before), but a unit with no `c[...]` of its
+            # own gives `record_roots` nothing to work with, so `classify` would FLAG all 24 of
+            # them for want of a base rather than on the merits.  ⚠ That is the failure mode
+            # `renames-silently-disable-check-scripts` names in its "Why": a gate that fails on
+            # everything carries no information, so people learn to ignore it — WORSE than one
+            # that is vacuously green, because the red is expected.
+            # ⚠⚠ AND DERIVING THE BASE FROM THE `c:` WIDTH DOES NOT RESCUE IT.  For
+            # `gidneyMeasReverse[q: 3*n, c: cb+n]` that yields roots {cb, n}, and the requires
+            # conjunct `cb + n ≤ dim` then names a base root AND a `q:` symbol — so the present
+            # SYNTACTIC rule ("a conjunct naming BOTH") would read it CLEAN.  It is not clean: the
+            # separation it needs is `3*n ≤ cb`, and `cb + n ≤ dim` is a TOP bound in the opposite
+            # direction.  Deciding these needs a DIRECTION-AWARE rule, which this script does not
+            # have.  Until it does, refusing them would be guessing and clearing them would be
+            # lying — so they are listed, with the gap stated.
             if not is_measuring(cw, slots):
+                wrappers.append((rel, name, qw, cw))
                 continue
             checked += 1
             req = reqs.get(name, '')
@@ -550,6 +636,24 @@ def main():
         print("       see scripts/check_prog_no_dup_gadget.py.")
         for a, b in nospec:
             print("       %-22s %s" % (b, a.split('/')[-1]))
+    if wrappers:
+        print()
+        print("  note %d unit(s) measure ONLY THROUGH A CALL - reported, NOT refused." % len(wrappers))
+        print("       They declare a `c:` band and really do own record wires, but write no")
+        print("       `c[...]` in their OWN body, so this script has no base expression to test.")
+        print("       ** THEY WERE INVISIBLE ALTOGETHER BEFORE 2026-08-24 ** -- `is_measuring` read")
+        print("       only the unit's own body, so a pure-call wrapper was skipped even though the")
+        print("       identical obligation applies to it.  `survey_basis_rows.py` had the")
+        print("       transitive closure and this script did not; they now agree.")
+        print("       !! DECIDING THESE NEEDS A DIRECTION-AWARE RULE THIS SCRIPT DOES NOT HAVE.")
+        print("       Taking the base from the `c:` width does NOT work: for")
+        print("       `gidneyMeasReverse[q: 3*n, c: cb+n]` the conjunct `cb + n <= dim` names a")
+        print("       base root AND a `q:` symbol, so the syntactic rule would call it CLEAN -- but")
+        print("       the separation it needs is `3*n <= cb`, a bound in the OPPOSITE direction.")
+        print("       Refusing them would be guessing; clearing them would be lying.")
+        for a, b, qw, cw in wrappers:
+            print("       %-22s %-28s q: %-22s c: %s"
+                  % (b, a.split('/')[-1], (qw or '?')[:22], cw or '?'))
     if flagged:
         print()
         print("REFUSED: %d measuring GADGET(s) do not constrain their record base in `requires`."
