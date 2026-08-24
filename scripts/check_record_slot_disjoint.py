@@ -92,7 +92,27 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # ⚠ GLOB, never a hand-written file list.  A hand-written list is what `renames-silently-disable-
 #   check-scripts` is about: the corpus moved to `Corpus/<Lane>/` and a stale constant would make
 #   this script report a green verdict over an empty set.
-PROGS = sorted(glob.glob(os.path.join(ROOT, "FormalRV", "QParamSpec", "Corpus", "*", "*.prog")))
+#
+# ⚠⚠ **AND A GLOB IS NOT ENOUGH IF IT IS ROOTED AT ONE SUBTREE — THAT IS THE SAME DEFECT WEARING
+#   A GLOB'S CLOTHES, AND IT HAPPENED HERE.**  This was
+#     glob(ROOT/FormalRV/QParamSpec/Corpus/*/*.prog)
+#   which was right on 2026-08-23, when the paper lanes lived under `Corpus/`.  They were moved to
+#   `FormalRV/Audit/<Paper>/` on 2026-08-24, and from that commit this guard silently STOPPED
+#   SEEING THEM: the handoff records "10 real refusals, all in 60_GE2021 / 70_Gidney2025", and the
+#   run after the move reported ONE refusal in total.  Ten live false specs vanished from the
+#   output and the exit code went the RIGHT way, which is the worst possible combination.
+#   ⇒ WALK THE WHOLE TREE.  A `.prog` anywhere is a `.prog` this rule applies to, and the run
+#   now PRINTS the roots and the file count so a future move is visible instead of silent.
+def _all_progs():
+    out = []
+    for top in ("FormalRV", "Exercise"):
+        for dp, dirs, fs in os.walk(os.path.join(ROOT, top)):
+            dirs[:] = [d for d in dirs if d != '.lake']
+            out += [os.path.join(dp, f) for f in fs if f.endswith('.prog')]
+    return sorted(out)
+
+
+PROGS = _all_progs()
 
 UNIT = re.compile(r'^(gadget|program)\s+([A-Za-z_][A-Za-z0-9_]*)\s*\[(.*)$')
 SPEC = re.compile(r'^spec\s+([A-Za-z_][A-Za-z0-9_]*)\s*:')
