@@ -89,10 +89,36 @@ against `3*k` would silently be about different wires and nothing would flag it.
 rows that are "the same loop of three-CNOT swaps over DIFFERENT wire maps". `swapAct`,
 `swapAct_at_A/at_B/off`, `swapCell_basis`, `swapFold`, `swapFold_at` all already existed.
 
-⚠ **`mmStep` / `mmConstGate` / `mmInPlace` ARE BLOCKED, and not by one step.** All three sit on
-`ccCtrlModAddConst`, which (a) is guarded by `if not cst = 0:` — a conditional, not a straight
-body — and (b) depends on `ccCondAdd`, `ccCompareConst`, `ccCondSub` and `ccCtrlCompareConst`, none
-of which are lowered yet. That is the next chunk of Cuccaro work, not a finishing touch here.
+### ✅ THE CUCCARO CHAIN UNDER `ModMult` IS COMPLETE
+
+All nine gadgets `ModMult` depends on are lowered in
+[`../QParamSpec/CorpusArithCuccaro.lean`](../QParamSpec/CorpusArithCuccaro.lean) §M–§M7:
+
+`ccPrepareMaskedConstRead` → `ccCondAdd` → `ccCondSub` → `ccCompareConstForward` →
+`ccSubConstReverseOnly` → `ccMajChainInv` → `ccCompareConst` → `ccCtrlCompareConst` →
+`ccCtrlModAddConst`
+
+⚠⚠ **A PARSER FACT WORTH KNOWING BEFORE WRITING ANY GUARD.** `ccCtrlModAddConst`'s source reads
+`if not cst = 0:` and the PARSE is `Circ.ite (GPred.isZero (var "cst")) Circ.skip <body>` — the
+predicate is `isZero` and the **branches are swapped**. `GPred` has only three constructors
+(`testBit`, `isZero`, `nonzero`, `GateLang.lean:169`): there is no `not` and no `eq`, so a negation
+is normalised into the branch ORDER. Guessing `GPred.nonzero` from the source text does not
+elaborate. **Read the parse, not the text.**
+
+⚠ Two rewrite walls, both live for any future conditional body:
+* `elab_ite` is stated at `?f + 1`, and a **numeral fuel does not match that pattern** — use `F+k`.
+* after `elab_call_idM` the body is still wrapped in `Circ.substE`, so its head is not syntactically
+  a `Circ.ite` and `elab_ite` cannot fire. A `show` performing the substitution is what unblocks it.
+
+★ **LEAF vs COMPOSITE FUEL.** A leaf lowering (body must fully reduce to a `Com`) needs a NUMERAL;
+a composite takes `F + k` and its sub-lemmas absorb the offset. Six composites here were written at
+numerals first and had to be re-generalised — an `n`-statement caller puts its callees at `n`
+different depths and one numeral cannot serve them all.
+
+⚠ **`mmStep` / `mmConstGate` / `mmInPlace` remain open, now for ONE reason only**: `mmGadgets` is
+not `ccGadgets`, so a `ccCtrlModAddConst` lowering does not transfer for free — the same
+environment question `gidAdder_env_agrees_at17` settled for the Gidney side, and it is `rfl`-true
+only at a CONCRETE fuel.
 
 ⚠ `x ≠ y` in `mmQubitSwap` is LOAD-BEARING: at `x = y` the three CNOTs are self-loops and the gate
 is not a swap at all — the same `CX(q,q)` degeneracy `gidLast` had at `i = 0`. And the loop's
