@@ -1,0 +1,429 @@
+/-
+  FormalRV/QParamPPM/ToCirc.lean — **THE PPM LEAVES, AS CIRCUITS.**
+
+  ★★★ THIS IS THE INTERPRETATION `Circ.toBaseCom` LOWERS.  It is NOT a second lowering.
+
+  ⚠⚠ A PREVIOUS ATTEMPT (`toBaseComP`, deleted in `c33d42e5`) MIRRORED `Circ.toBaseCom` ARM FOR
+  ARM, and the owner's correction named why that was wrong twice over: it breaks the standing
+  one-canonical-path rule, and **a mirror agrees with its original BY CONSTRUCTION**, so its
+  agreement theorem carried almost no physics — its own audit had to record that it interpreted no
+  PPM-specific leaf at all.
+
+  ★ SO THE ARROW GOES `PPMSymN → Circ`, AND `Circ.toBaseCom` IS REUSED VERBATIM.  There is exactly
+  one lowering into `BaseCom` in this repo and this file does not add another.  Every arm below is
+  either a LEAF INTERPRETATION — the physics — or a structure-preserving passthrough that says
+  nothing.
+
+  ⚠⚠ AND THE COMPOSITE IS NOT THE IDENTITY, which is what makes the eventual agreement theorem
+  worth stating.  `Circ.toPPMSymN` then `compileGates` then `injectT` turns an `H` into a
+  measurement gadget against a `|Y+>` ancilla; `toCirc` sends THAT to a circuit of measurements and
+  conditional Paulis, not back to `H`.  Proving the two agree on the data wires IS the
+  H-teleportation identity, not a rearrangement.
+
+  ## EVERY LEAF INTERPRETATION HERE IS VALIDATED NUMERICALLY BEFORE IT IS WRITTEN
+
+  `.recycle_design/validate_ppm_leaf_circuits.py`, against exact operators and state vectors,
+  sharing no code with this tree:
+
+  | leaf | interpretation | evidence |
+  |---|---|---|
+  | `measP P dst` | basis-change ; CNOT ladder onto a `\|0>` ancilla ; measure it ; undo | §G — 216/216 vs the exact projector `(I ± P)/2`, Born agreeing to 5.6e-16, ancilla returned to `\|0>` exactly |
+  | `prepMagic .tState a` | `H ; T` from `\|0>` | §H |
+  | `prepMagic .yState a` | `H ; S` from `\|0>` | §H |
+  | `frameP P` | the Pauli product itself | §I |
+  | `Z`, `Y`, `S`, `T` from `Circ` | `Circ` has no `Z`/`Y`/`S`/`T` gate; each is built from `Rz`, whose angle is always NEGATIVE | §I + the decomposition check |
+
+  ⚠ FOUR NEGATIVE CONTROLS FIRE (§J): dropping the un-basis-change, dropping one ladder rung, and
+  starting the measurement ancilla in `\|1>` or `\|+>` all break the check.  **The `\|0>` ancilla is a
+  PRECONDITION of the interpretation, not a detail** — `MeasAncZero` below states it.
+
+  ## ⚠ THE LEAVES THIS REFUSES — read this before believing any theorem stated over it
+
+  `.rot`, `.ppmRot`, `.frameC`, `.prepMagic .cczState`, `.call`.
+
+  ★★ THE AUDIT THAT MATTERS IS MEASURED, NOT ASSERTED.  `scripts/CheckPPMToCircCoverage.lean` walks
+  all fourteen artifacts — every gadget body and every program, 227 units — and counts them:
+
+      rot        0     ★ every rotation was compiled; `injectT` ran everywhere
+      frameC     0     ★ the π/4 repair holds corpus-wide
+      cczState   0
+      ppmRot    13     ⚠ OCCURS
+      call     316     ⚠ OCCURS
+
+      199/227 units translate once `inlineCalls` removes the calls (93/227 without it)
+
+  ⚠⚠ AN EARLIER DRAFT OF THIS HEADER CLAIMED "none of them occurs in the compiled corpus".  THAT
+  WAS FALSE and the census above is what refuted it — the exact reason the audit is a script and
+  not a sentence.  The two that occur are different in kind:
+
+  * `.call` is STRUCTURAL.  `Circ.toBaseCom` refuses an un-inlined call too, so this arrow is no
+    narrower than the rail it feeds, and `inlineCalls` (§4b) removes it wherever the gadget
+    resolves.  What remains is `40_Lookup`/`ex_Lookup`, whose `unaryQROMSegCoh` calls ITSELF —
+    a recurrence, bounded by fuel, and reported rather than hidden.
+  * `.ppmRot` is PHYSICAL and must stay refused.  A rotation at SYMBOLIC depth has no exact
+    Clifford+T form (`ExactSynthesisImpossible.QFTinv_not_exactly_cliffordT`), so any circuit
+    written for it would be fabricated.  Those 13 units cannot reach `BaseCom`, and that is a fact
+    about the mathematics rather than a gap in this file.
+
+  ★ `rot`/`frameC` reading zero are the REGRESSION DETECTORS: a nonzero `rot` would mean `injectT`
+  did not run, and a nonzero `frameC` would mean the π/4 repair regressed.  This walk is independent
+  of `frameRefusals` — a different traversal over the parsed artifact — so the two agreeing is
+  evidence rather than a tautology.
+-/
+import FormalRV.Descent.CoherentPPM
+import FormalRV.Shor.Program.GateLangLower
+
+namespace FormalRV.QParamPPM.ToCirc
+
+open FormalRV.Descent.CoherentPPM
+open FormalRV.Shor.Program.GateLang
+open FormalRV.Descent (GateS)
+open FormalRV.PPM.Prog (PKind)
+
+/-! ## §1. THE WIRE AND RECORD MAPS.
+
+⚠⚠ **`anc` MUST NOT MOVE UNDER A PLACEMENT, AND `Circ.embed` CANNOT EXPRESS THAT.**  `PReg.offset`
+discards the offset for `anc` — a resource site is not one of the program's own qubits, and an
+injection ancilla that slid with a caller's `@ shift` would land in another gadget's data.  But
+`Circ.embed off body` shifts EVERYTHING inside it.
+
+★ SO THE OFFSET IS ACCUMULATED AND APPLIED HERE, PER FACTOR, instead of being re-emitted as a
+`Circ.embed`.  That is exactly what `PPMSymN.eventsIn` already does, so this arrow places sites the
+same way the ground lowering does rather than inventing a second discipline. -/
+
+/-- The flat wire a symbolic Pauli factor names, at accumulated placement `off`. -/
+def wireOf (ancBase off : GExpr) (f : PFactorS) : GExpr :=
+  match f.reg with
+  | .q   => .add off f.qubit
+  | .anc => .add ancBase f.qubit
+
+/-- The flat record wire a classical site names.  ⚠ `Circ.toBaseCom` keeps records on WIRES and
+does NOT shift them by the placement offset, so neither does this. -/
+def recOf (mBase : GExpr) (s : CSite) : GExpr :=
+  match s.reg with
+  | .c => s.idx
+  | .m => .add mBase s.idx
+
+/-! ## §2. ⚠ THE GATES `Circ` DOES NOT HAVE.
+
+`Circ`'s only phase gate is `Rz q k`, and `Circ.toBaseCom` reads it as `BaseUCom.Rz (-(π/2^k))` —
+**the angle is always NEGATIVE**.  So `Z`, `S` and `T` all have to be built, and each is only equal
+to its target UP TO A GLOBAL PHASE.  ★ That is harmless here and the reason is worth stating: a
+global phase is unobservable, and where these appear under a `cif` the branches are distinguished
+by a CLASSICAL record, so even the branch-relative phase is unobservable.  Validated as operator
+identities up to phase. -/
+
+/-- `Z q` — `Rz q 0` carries angle `-π`, i.e. `i·Z`. -/
+def zGate (q : GExpr) : Circ := .Rz q (.lit 0)
+
+/-- `S† q` — `Rz q 1` carries angle `-π/2`. -/
+def sdgGate (q : GExpr) : Circ := .Rz q (.lit 1)
+
+/-- `T† q` — `Rz q 2` carries angle `-π/4`. -/
+def tdgGate (q : GExpr) : Circ := .Rz q (.lit 2)
+
+/-- `S q ≐ Z ; S†` — `diag(1,-1)·diag(1,-i) = diag(1,i)`. -/
+def sGate (q : GExpr) : Circ := .seq (zGate q) (sdgGate q)
+
+/-- `T q ≐ T† ; Z ; S†` — `diag(1,e^{-iπ/4})·diag(1,-1)·diag(1,-i) = diag(1,e^{iπ/4})`. -/
+def tGate (q : GExpr) : Circ := .seq (tdgGate q) (sGate q)
+
+/-- One Pauli factor as a gate.  ⚠ `Y ≐ Z ; X` (they differ by `i`). -/
+def pauliGate (w : GExpr) : PKind → Circ
+  | .x => .X w
+  | .z => zGate w
+  | .y => .seq (zGate w) (.X w)
+
+/-! ## §3. THE LEAF INTERPRETATIONS. -/
+
+/-- `frameP P` — **the frame IS applied.**  ⚠ Deferring a Pauli frame instead of applying it is an
+implementation choice that does not change the channel, so the honest interpretation is the Pauli
+product itself.  (This is also the leaf whose DELETION was the defect `quarterRot` repaired: a
+frame that is dropped rather than carried is a frame that was never applied.) -/
+def frameCirc (ancBase off : GExpr) (P : List PFactorS) : Circ :=
+  P.foldl (fun acc f => .seq acc (pauliGate (wireOf ancBase off f) f.kind)) .skip
+
+/-- The Clifford sending factor `f`'s axis to `Z`: `H X H = Z`, and `H S† Y S H = H X H = Z`. -/
+def toZBasis (w : GExpr) : PKind → Circ
+  | .z => .skip
+  | .x => .H w
+  | .y => .seq (sdgGate w) (.H w)
+
+/-- Its inverse, applied after the measurement. -/
+def fromZBasis (w : GExpr) : PKind → Circ
+  | .z => .skip
+  | .x => .H w
+  | .y => .seq (.H w) (sGate w)
+
+/-- **`measP P dst` — A NON-DESTRUCTIVE JOINT PAULI MEASUREMENT.**
+
+    basis-change every factor to Z
+    CX q_i -> measAnc     for each factor        the parity ladder
+    measure measAnc -> dst
+    CX q_i -> measAnc     in reverse             restores measAnc to |0>
+    un-basis-change
+
+★★ THE LADDER IS WHAT MAKES IT NON-DESTRUCTIVE, and that is the whole content of the leaf.
+Measuring each qubit in Z would collapse them individually; copying the PARITY onto a fresh ancilla
+and measuring THAT leaves the eigenspace coherent — which is exactly what `(I ± P)/2` does.
+Validated §G: 216/216 against the exact projector, Born to 5.6e-16.
+
+★ AND ONE ANCILLA WIRE SERVES THE WHOLE PROGRAM.  Undoing the ladder XORs the parity back into
+`measAnc`, which by then HOLDS the parity, so it returns to `|0>` exactly (§G measures the residual
+`|1>` amplitude as 0.00e+00).  Same argument that lets one injection site serve every `T`: `.app`
+is sequential, so each measurement completes before the next begins.
+
+⚠ `measAnc` MUST START IN `|0>` — §J's controls show `|1>` and `|+>` both break it on every
+branch.  Nothing in this file can enforce that; `MeasAncZero` states it. -/
+def measPCirc (ancBase off mBase measAnc : GExpr) (P : List PFactorS) (dst : CSite) : Circ :=
+  let ws   := P.map (fun f => (wireOf ancBase off f, f.kind))
+  let pre  := ws.foldl (fun acc wk => .seq acc (toZBasis wk.1 wk.2)) Circ.skip
+  let lad  := ws.foldl (fun acc wk => .seq acc (Circ.CX wk.1 measAnc)) Circ.skip
+  let unl  := ws.reverse.foldl (fun acc wk => .seq acc (Circ.CX wk.1 measAnc)) Circ.skip
+  let post := ws.foldl (fun acc wk => .seq acc (fromZBasis wk.1 wk.2)) Circ.skip
+  .seq pre (.seq lad (.seq (.measure measAnc (recOf mBase dst)) (.seq unl post)))
+
+/-- A symbolic gate leaf.  ⚠ After `compileGates` there are none left in a corpus artifact; the arm
+exists because `Circ.toPPMSymN` produces them and refusing would make this arrow narrower than the
+IR for no reason. -/
+def gateCirc (off : GExpr) : GateS → Circ
+  | .I         => .skip
+  | .X q       => .X (.add off q)
+  | .CX a b    => .CX (.add off a) (.add off b)
+  | .CCX a b c => .CCX (.add off a) (.add off b) (.add off c)
+
+/-- **`prepMagic sp a` — THE RESOURCE STATE, PREPARED FROM `|0>`.**
+
+    |T>  = T·H|0>        `.tState`
+    |Y+> = S·H|0>        `.yState`
+
+⚠ UNDER A STATED `|0>` PRECONDITION ON THE WIRE — `PrepFromZero` below.  Nothing in `Circ` clears a
+wire, so this is a condition on the input state, exactly as `Circ.toBaseCom`'s own `measure` arm
+needs records to start at `|0>` for its XOR to be an assignment.
+
+⚠⚠ `.cczState` IS REFUSED.  A `|CCZ>` resource is a THREE-qubit state and `prepMagic` names ONE
+wire, so there is nothing here to write that would be true.  Refusing is the correct semantics; the
+IR would have to name the other two wires first.  No corpus artifact prepares one. -/
+def prepCirc (ancBase a : GExpr) : MagicSpecies → Option Circ
+  | .tState   => some (.seq (.H (.add ancBase a)) (tGate (.add ancBase a)))
+  | .yState   => some (.seq (.H (.add ancBase a)) (sGate (.add ancBase a)))
+  | .cczState => none
+
+/-! ## §4. ★★★ THE ARROW. -/
+
+/-- **`PPMSymN → Circ`, at an accumulated placement offset.**
+
+★ `ancBase` is where the `anc` register starts, `mBase` where the `m` outcome register starts in
+the record space, and `measAnc` is the ONE wire §3's parity ladder borrows.  All three are the
+caller's to choose and must be disjoint from the data.
+
+⚠ THE FIVE REFUSALS ARE DELIBERATE AND EACH HAS A REASON:
+* `.rot` / `.ppmRot` — PPM has no rotation instruction.  A surviving `.rot` means `injectT` did not
+  run and a `.ppmRot` has no exact expansion at all; the EMITTER refuses both (`strayRots`), so a
+  corpus artifact cannot contain one.
+* `.frameC` — an S-type Clifford frame.  Nothing emits one since the π/4 repair, `frameRefusals`
+  forbids it, and giving it a circuit here would resurrect the constructor by the back door.
+* `.prepMagic .cczState` — see `prepCirc`.
+* `.call` — `Circ.toBaseCom` refuses an un-inlined call too, so this is the rail's existing
+  boundary rather than a new one.  Inline with `PPMSymN.substE` first. -/
+def toCircAt (ancBase mBase measAnc : GExpr) : GExpr → PPMSymN → Option Circ
+  | _,   .nop            => some .skip
+  | off, .gate g         => some (gateCirc off g)
+  | off, .meas q c       => some (.measure (.add off q) (recOf mBase ⟨c, .c⟩))
+  | off, .measP P dst    => some (measPCirc ancBase off mBase measAnc P dst)
+  | off, .frameP P       => some (frameCirc ancBase off P)
+  | _,   .prepMagic sp a => prepCirc ancBase a sp
+  | off, .cond cs b      => (toCircAt ancBase mBase measAnc off b).map (Circ.cif (recOf mBase cs))
+  | off, .embed o b      => toCircAt ancBase mBase measAnc (.add off o) b
+  | off, .app a b        =>
+      match toCircAt ancBase mBase measAnc off a, toCircAt ancBase mBase measAnc off b with
+      | some a', some b' => some (.seq a' b')
+      | _, _             => none
+  | off, .ite p x y      =>
+      match toCircAt ancBase mBase measAnc off x, toCircAt ancBase mBase measAnc off y with
+      | some x', some y' => some (.ite p x' y')
+      | _, _             => none
+  | off, .forRange v lo hi b  =>
+      (toCircAt ancBase mBase measAnc off b).map (Circ.forRange v lo hi)
+  | off, .forRangeH v lo hi b =>
+      (toCircAt ancBase mBase measAnc off b).map (Circ.forRangeH v lo hi)
+  | off, .forRangeDown v hi b =>
+      (toCircAt ancBase mBase measAnc off b).map (Circ.forRangeDown v hi)
+  -- the five refusals
+  | _,   .rot _                 => none
+  | _,   .ppmRot _ _ _ _ _ _ _  => none
+  | _,   .frameC _              => none
+  | _,   .call _ _ _            => none
+
+/-- The arrow at the top level: no accumulated placement yet. -/
+def toCirc (ancBase mBase measAnc : GExpr) (p : PPMSymN) : Option Circ :=
+  toCircAt ancBase mBase measAnc (.lit 0) p
+
+/-! ## §4b. ⚠ INLINING, BECAUSE `.call` IS WHERE THE COVERAGE ACTUALLY STOPS.
+
+Measured before this existed (`scripts/CheckPPMToCircCoverage.lean`): **93 of 227 corpus units
+translated**, and the refusal census said `rot 0`, `frameC 0`, `cczState 0`, `ppmRot 13`,
+**`call 316`**.  So the arrow was almost entirely blocked by one leaf, and that leaf is a structural
+boundary rather than a physical one.
+
+★ A CALL IS INLINED BY `substE` PLUS AN `embed`, NOT BY A NEW PLACEMENT RULE.  `@ shift(e)` becomes
+`PPMSymN.embed e`, which §4's `.embed` arm already handles correctly — it accumulates the offset and
+applies it to `.q` factors only, leaving `anc` sites where they are.  Mapping `.call` to
+`Circ.call` instead would be UNSOUND: `Circ`'s own inliner shifts everything inside a placement,
+including the `anc` wires that must not move.
+
+⚠⚠ FUEL, AND IT IS REPORTED RATHER THAN HIDDEN.  `40_Lookup`'s `unaryQROMSegCoh` calls ITSELF, so
+this is a recurrence and not a lookup; at fuel 0 an unexpanded call remains and `toCirc` then
+refuses it, exactly as it refuses any other call.  ★ That is the honest failure mode: running out
+of fuel makes the arrow REFUSE, never silently drop the callee — which is the defect
+(`| .frameC _ => []`) this whole lane exists to have fixed.
+
+⚠⚠ **THE FUEL DECREASES ON EVERY ARM, INCLUDING THE STRUCTURAL ONES, AND THAT IS DELIBERATE.**
+Keeping it constant while recursing into `.app`/`.cond`/loops would make this a LEXICOGRAPHIC
+recursion, which Lean compiles by well-founded recursion — and `WellFounded.fix` does not reduce in
+the kernel, so every `decide` about it gets stuck.  Decrementing everywhere makes the recursion
+structural on `Nat` and keeps the whole thing reducible.
+
+★ THE PRICE, STATED: the fuel now bounds the AST **DEPTH**, not the call nesting.  A term deeper
+than the fuel is returned with its inner calls unexpanded — which makes `toCirc` REFUSE it, never
+silently drop it.  `scripts/CheckPPMToCircCoverage.lean` passes 64 and reports what still
+refuses. -/
+def inlineCalls (genv : PPMGadgetEnv) : Nat → PPMSymN → PPMSymN
+  | 0,      p => p                    -- ⚠ out of fuel: the `.call` REMAINS, and `toCirc` refuses it
+  | fuel+1, p =>
+      match p with
+      | .call nm as m =>
+          match genv.find? (fun g => g.name == nm) with
+          | none   => .call nm as m   -- unresolved: kept, so `toCirc` refuses rather than drops
+          | some g =>
+              let body := PPMSymN.substE (g.params.zip as) g.body
+              match m with
+              | .gen (.var v)          =>
+                  if v == idxVar then inlineCalls genv fuel body else .call nm as m
+              | .gen (.add (.var v) e) =>
+                  if v == idxVar then .embed e (inlineCalls genv fuel body) else .call nm as m
+              | .gen (.add e (.var v)) =>
+                  if v == idxVar then .embed e (inlineCalls genv fuel body) else .call nm as m
+              | _ => .call nm as m
+      | .app a b            => .app (inlineCalls genv fuel a) (inlineCalls genv fuel b)
+      | .ite p' x y         => .ite p' (inlineCalls genv fuel x) (inlineCalls genv fuel y)
+      | .cond c b           => .cond c (inlineCalls genv fuel b)
+      | .embed o b          => .embed o (inlineCalls genv fuel b)
+      | .forRange v lo hi b => .forRange v lo hi (inlineCalls genv fuel b)
+      | .forRangeH v lo hi b => .forRangeH v lo hi (inlineCalls genv fuel b)
+      | .forRangeDown v hi b => .forRangeDown v hi (inlineCalls genv fuel b)
+      | q                   => q
+
+/-- The arrow, with gadget calls inlined first. -/
+def toCircInlined (genv : PPMGadgetEnv) (fuel : Nat) (ancBase mBase measAnc : GExpr)
+    (p : PPMSymN) : Option Circ :=
+  toCirc ancBase mBase measAnc (inlineCalls genv fuel p)
+
+/-- **★★ THE COMPOSITE — and there is still only ONE lowering into `BaseCom`.** -/
+noncomputable def toBaseComVia (aenv : ArrEnv) (dim : Nat) (ancBase mBase measAnc : GExpr)
+    (env : VarEnv) (p : PPMSymN) : Option (FormalRV.Framework.BaseCom dim) :=
+  (toCirc ancBase mBase measAnc p).bind (fun c => c.toBaseCom aenv dim env 0)
+
+/-! ## §5. ⚠ THE PRECONDITIONS, STATED.
+
+Neither can be enforced by a translation — both are conditions on the INPUT STATE — so they are
+written down as predicates a consumer must discharge, in the same spirit as `Circ.toBaseCom`'s
+"records start at `|0>`" contract. -/
+
+/-- **THE PARITY ANCILLA STARTS IN `|0>`.**  ⚠ Without it `measPCirc` is not the measurement it
+claims to be: §J measured `|1>` and `|+>` at 0/32 branches correct. -/
+def MeasAncZero (measAnc : Nat) (f : Nat → Bool) : Prop := f measAnc = false
+
+/-- **A PREPARED RESOURCE WIRE STARTS IN `|0>`.**  `H ; T` is `|T>` only from `|0>`. -/
+def PrepFromZero (w : Nat) (f : Nat → Bool) : Prop := f w = false
+
+/-! ## §6. ★ PINS — the leaf shapes, and the refusals.
+
+⚠ These pin the SHAPE, not a count.  A translation that produced "some circuit mentioning the right
+wires" would pass a count. -/
+
+private def dz : List PFactorS := [⟨.var "d", PKind.z, .q⟩]
+private def dx : List PFactorS := [⟨.var "d", PKind.x, .q⟩]
+private def cfg : GExpr × GExpr × GExpr := (.lit 100, .lit 200, .lit 99)
+
+/-- A single-`Z` measurement needs NO basis change — the ladder and the measurement are all of it.
+
+⚠ THE `.skip`s ARE NOT NOISE, and writing this pin without them is how it was first written and
+`decide` REFUTED it.  Each stage is a `List.foldl` seeded with `Circ.skip`, so a stage that does
+nothing is `.seq .skip .skip` and NOT `.skip` — the identity is there twice, once from the seed and
+once from the Z factor needing no basis change.  ★ A pin that is only checked by eye would have
+recorded the wrong shape here. -/
+example : toCirc cfg.1 cfg.2.1 cfg.2.2 (.measP dz ⟨.lit 0, .m⟩)
+    = some (.seq (.seq .skip .skip)
+        (.seq (.seq .skip (.CX (.add (.lit 0) (.var "d")) (.lit 99)))
+          (.seq (.measure (.lit 99) (.add (.lit 200) (.lit 0)))
+            (.seq (.seq .skip (.CX (.add (.lit 0) (.var "d")) (.lit 99)))
+                  (.seq .skip .skip))))) := by decide
+
+/-- ⚠ AN `X` FACTOR DOES: `H` before and `H` after.  This is the arm a "conjugate by V" comment
+would leave unchecked. -/
+example : toCirc cfg.1 cfg.2.1 cfg.2.2 (.measP dx ⟨.lit 0, .m⟩)
+    = some (.seq (.seq .skip (.H (.add (.lit 0) (.var "d"))))
+        (.seq (.seq .skip (.CX (.add (.lit 0) (.var "d")) (.lit 99)))
+          (.seq (.measure (.lit 99) (.add (.lit 200) (.lit 0)))
+            (.seq (.seq .skip (.CX (.add (.lit 0) (.var "d")) (.lit 99)))
+              (.seq .skip (.H (.add (.lit 0) (.var "d")))))))) := by decide
+
+/-- ★ AND THE TWO ARE DIFFERENT PROGRAMS — the negative control for the pair above. -/
+example : toCirc cfg.1 cfg.2.1 cfg.2.2 (.measP dz ⟨.lit 0, .m⟩)
+        ≠ toCirc cfg.1 cfg.2.1 cfg.2.2 (.measP dx ⟨.lit 0, .m⟩) := by decide
+
+/-- ⚠⚠ **AN `anc` FACTOR IGNORES THE PLACEMENT AND A `q` FACTOR DOES NOT.**  This is the arm that
+would silently slide an injection ancilla into another gadget's data. -/
+example : toCircAt cfg.1 cfg.2.1 cfg.2.2 (.lit 7) (.frameP [⟨.lit 3, PKind.x, .q⟩])
+    = some (.seq .skip (.X (.add (.lit 7) (.lit 3)))) := by decide
+example : toCircAt cfg.1 cfg.2.1 cfg.2.2 (.lit 7) (.frameP [⟨.lit 3, PKind.x, .anc⟩])
+    = some (.seq .skip (.X (.add (.lit 100) (.lit 3)))) := by decide
+
+/-- ★ THE TWO RESOURCE SPECIES ARE DIFFERENT CIRCUITS, and `|CCZ>` is refused. -/
+example : toCirc cfg.1 cfg.2.1 cfg.2.2 (.prepMagic .tState (.lit 0))
+        ≠ toCirc cfg.1 cfg.2.1 cfg.2.2 (.prepMagic .yState (.lit 0)) := by decide
+example : toCirc cfg.1 cfg.2.1 cfg.2.2 (.prepMagic .cczState (.lit 0)) = none := by decide
+
+/-- ⚠ THE REFUSALS, pinned so none of them can be quietly given a circuit. -/
+example : toCirc cfg.1 cfg.2.1 cfg.2.2 (.rot ⟨false, .lit 2, dz⟩) = none := by decide
+example : toCirc cfg.1 cfg.2.1 cfg.2.2 (.frameC ⟨false, .lit 2, dz⟩) = none := by decide
+example : toCirc cfg.1 cfg.2.1 cfg.2.2 (.ppmRot dz (.lit 3) (.lit 1) (.lit 0) (.lit 1) (.lit 0) (.lit 1))
+        = none := by decide
+example : toCirc cfg.1 cfg.2.1 cfg.2.2 (.call "g" [] MapExpr.idM) = none := by decide
+
+/-- ⚠⚠ AND A REFUSAL PROPAGATES THROUGH THE STRUCTURE — a `.seq` with one bad half is `none`, not
+the good half.  Without this the arrow could silently DROP the leaf it cannot interpret, which is
+the exact failure mode (`| .frameC _ => []`) that this whole lane exists to have fixed. -/
+example : toCirc cfg.1 cfg.2.1 cfg.2.2 (.app (.frameP dz) (.rot ⟨false, .lit 2, dz⟩)) = none := by decide
+example : toCirc cfg.1 cfg.2.1 cfg.2.2 (.cond ⟨.lit 0, .m⟩ (.rot ⟨false, .lit 2, dz⟩)) = none := by decide
+example : toCirc cfg.1 cfg.2.1 cfg.2.2
+            (.forRange "i" (.lit 0) (.var "n") (.rot ⟨false, .lit 2, dz⟩)) = none := by decide
+
+/-- ★★ **THE WHOLE π/4 GADGET TRANSLATES** — the leaf-by-leaf pins above are worth little if the
+composite one the corpus actually contains does not go through. -/
+example : (toCirc cfg.1 cfg.2.1 cfg.2.2 (quarterRot (.lit 0) 0 1 ⟨false, .lit 2, dz⟩)).isSome := by
+  decide
+
+/-- ★★ INLINING TURNS A REFUSAL INTO A TRANSLATION — and running out of fuel turns it back, which
+is the property that makes the fuel honest rather than a silent truncation. -/
+private def gEnv : PPMGadgetEnv := [⟨"g", ["x"], .frameP [⟨.var "x", PKind.z, .q⟩]⟩]
+
+example : toCirc cfg.1 cfg.2.1 cfg.2.2 (.call "g" [.lit 3] MapExpr.idM) = none := by decide
+example : (toCircInlined gEnv 4 cfg.1 cfg.2.1 cfg.2.2 (.call "g" [.lit 3] MapExpr.idM)).isSome := by
+  decide
+example : toCircInlined gEnv 0 cfg.1 cfg.2.1 cfg.2.2 (.call "g" [.lit 3] MapExpr.idM) = none := by
+  decide
+/-- ⚠ AN UNKNOWN GADGET IS **KEPT**, so the arrow REFUSES rather than dropping the callee.  Dropping
+it is precisely the failure mode (`| .frameC _ => []`, `eventsIn`'s silent `[]` for an unresolved
+call) that this lane exists to have fixed. -/
+example : toCircInlined gEnv 4 cfg.1 cfg.2.1 cfg.2.2 (.call "nope" [] MapExpr.idM) = none := by
+  decide
+
+/-- ★★ AND SO DOES THE T-INJECTION, at BOTH signs. -/
+example : (toCirc cfg.1 cfg.2.1 cfg.2.2 ((PPMSymN.rot ⟨false, .lit 3, dz⟩).injectT)).isSome := by
+  decide
+example : (toCirc cfg.1 cfg.2.1 cfg.2.2 ((PPMSymN.rot ⟨true, .lit 3, dz⟩).injectT)).isSome := by
+  decide
+
+end FormalRV.QParamPPM.ToCirc
