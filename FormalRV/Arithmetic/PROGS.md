@@ -72,6 +72,33 @@ legacy gate does*.
 binders, and its control band is `ketE (.var "d")` — a *variable* value — so the encoding is not
 plain `adder_input_F` and §11's bridge does not cover it as written.  A genuine gap, not assembly.
 
+### `ModMult/modmult.prog` — ⚠ **CUCCARO LAYOUT, NOT GIDNEY**
+
+Bound in [`../QParamSpec/CorpusArithModMult.lean`](../QParamSpec/CorpusArithModMult.lean).
+`modmult.prog` opens `use ../Adder/cuccaro.prog` and its steps call `ccCtrlModAddConst`, so the
+register is **stride-2** (base = carry-in, `base+2i+1` target, `base+2i+2` read) — **not** the
+stride-3 layout every row in `CorpusArithModularAdder` is written against. Reading a band here
+against `3*k` would silently be about different wires and nothing would flag it.
+
+| gadget | lowering | action |
+|---|---|---|
+| `mmQubitSwap` | `mmQubitSwap_lower` | `mmSwapG_applyNat` → `CorpusRail` §S `swapAct` |
+| `mmSwapAccMult` | `mmSwapAccMult_lower` | `mmSwapAccMultG_applyNat` → §S `swapFold` |
+
+★★ `CorpusRail` §S was written **for** this file — its banner names `swapAccMult` as one of three
+rows that are "the same loop of three-CNOT swaps over DIFFERENT wire maps". `swapAct`,
+`swapAct_at_A/at_B/off`, `swapCell_basis`, `swapFold`, `swapFold_at` all already existed.
+
+⚠ **`mmStep` / `mmConstGate` / `mmInPlace` ARE BLOCKED, and not by one step.** All three sit on
+`ccCtrlModAddConst`, which (a) is guarded by `if not cst = 0:` — a conditional, not a straight
+body — and (b) depends on `ccCondAdd`, `ccCompareConst`, `ccCondSub` and `ccCtrlCompareConst`, none
+of which are lowered yet. That is the next chunk of Cuccaro work, not a finishing touch here.
+
+⚠ `x ≠ y` in `mmQubitSwap` is LOAD-BEARING: at `x = y` the three CNOTs are self-loops and the gate
+is not a swap at all — the same `CX(q,q)` degeneracy `gidLast` had at `i = 0`. And the loop's
+disjointness bound is TIGHT: `2*r+3 < 2*bits+3+r` holds for `r < bits` and FAILS at `r = bits`,
+where `2*bits+3` is exactly `wb 0`.
+
 ### ⚠⚠ TWO REUSE BOUNDARIES FOUND HERE, both easy to get wrong
 
 1. **`WellTyped` DOES NOT TRANSFER FROM THE LEGACY.**  `Correctness.lean:41` proves
