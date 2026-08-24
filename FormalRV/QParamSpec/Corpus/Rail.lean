@@ -2529,4 +2529,56 @@ theorem cnotCascade_minusAt_is_satisfiable :
   simp [maskParity]
 
 
+/-! ## §15 ★★★★★★ THE BAND BORN READ-OFF — the ONE ingredient `outcomes` was missing
+
+⚠⚠⚠ **NOTHING IN THIS TREE CHECKS A BLOCK'S `outcomes` LINE.**  `specTriple` covers
+`requires`/`assumes`/`ensures`; `specCostOK` covers 5 of the 10 `resource` keys; `outcomes` has no
+checker, and `QParamMeaning.lean` says so outright — *"it needs the Born read-off
+(`CircBornRail.outcomeProb`) against a `c`-band decode, and stating it wrongly is worse than
+leaving the hole visible."*  FIVE of the 63 corpus blocks carry a real `outcomes` line (`dj`,
+`groverProgram`, `mz`, `shor`, `measurePhase`), and for each of them the measurement statistics ARE
+the point of the block.
+
+★ **WHAT WAS ACTUALLY MISSING WAS ONE DEFINITION.**  `CircBornRail.outcomeProb` is PER-WIRE, and
+every corpus `outcomes` line is a JOINT claim over a `c` band (`Pr[ c[0,n) = a ]`) — which is not a
+product of marginals.  `bandProj` already builds the joint projector; only the trace read-off was
+absent.  It is here now.
+
+⚠⚠ **AND THAT IS ALL THIS SECTION DECIDES.**  Interpreting the `Outcomes` AST — in particular its
+`prPred` arm (`Pr[ rFound(c[0,m), m, r, a, N) ]`, which needs a decode of the band to a value and
+then an `SProp'` evaluation) — is a SEMANTIC choice that every future row would be measured
+against, and the owner's own note says a wrong statement there is worse than the hole.  Deliberately
+NOT made here.  ⚠ Folding an outcomes column into `specTriple` would also make every
+already-proved row owe a new obligation, i.e. change what a shipped number means — ask first. -/
+
+/-- ★★★★★ **THE JOINT PROBABILITY THAT A BAND READS A GIVEN BIT PATTERN.**  The band generalisation
+    of `CircBornRail.outcomeProb`, built on the SAME `bandProj` that `Writer.proj` uses — so the
+    `ensures` column and the `outcomes` column would read the same projector. -/
+noncomputable def bandOutcomeProb (dim : Nat) (ρ : DensityMat dim)
+    (ws : List Nat) (bitAt : Nat → Bool) : ℝ :=
+  (Matrix.trace (bandProj dim ws bitAt * ρ * (bandProj dim ws bitAt)ᴴ)).re
+
+/-- ★★★★★ **IT AGREES WITH THE SHIPPED PER-WIRE READ-OFF ON A SINGLETON BAND** — so this is a
+    generalisation of `CircBornRail.outcomeProb`, not a second definition of it
+    (`one-canonical-proof-path-no-second-rail`). -/
+theorem bandOutcomeProb_singleton (dim : Nat) (ρ : DensityMat dim) (w : Nat) (b : Bool) :
+    bandOutcomeProb dim ρ [w] (fun _ => b)
+      = FormalRV.Shor.ProgramAdapters.CircBornRail.outcomeProb dim ρ w b := by
+  show (Matrix.trace (bandProj dim [w] (fun _ => b) * ρ
+      * (bandProj dim [w] (fun _ => b))ᴴ)).re = _
+  rw [show bandProj dim [w] (fun _ => b) = BaseUCom.proj w dim b from by
+        show (1 : Square dim) * BaseUCom.proj w dim b = _
+        rw [Matrix.one_mul]]
+  rfl
+
+/-- ⚠⚠ **ANTI-VACUITY: THE EMPTY BAND IS THE TOTAL WEIGHT, NOT `0` OR `1`.**  A read-off that
+    returned a constant would satisfy every `outcomes` line and check nothing; this one returns
+    `Tr ρ` when the band constrains nothing, which is the only right answer. -/
+theorem bandOutcomeProb_nil (dim : Nat) (ρ : DensityMat dim) (bitAt : Nat → Bool) :
+    bandOutcomeProb dim ρ [] bitAt
+      = FormalRV.Shor.ProgramAdapters.CircBornRail.totalWeight dim ρ := by
+  show (Matrix.trace (bandProj dim [] bitAt * ρ * (bandProj dim [] bitAt)ᴴ)).re = _
+  rw [show bandProj dim [] bitAt = (1 : Square dim) from rfl]
+  simp [FormalRV.Shor.ProgramAdapters.CircBornRail.totalWeight]
+
 end FormalRV.QParamSpec.CorpusRail
