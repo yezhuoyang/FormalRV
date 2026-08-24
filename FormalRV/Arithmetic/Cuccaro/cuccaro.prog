@@ -310,20 +310,131 @@ gadget ccBoundedReduce[q: max(base + 2*bits + 1, flag + 1)](bits, base, M, flag)
   ccCondSub(bits, base, M, flag) @ id()
   ccCompareConst(bits, base, M, flag) @ id()
 
+# ★★ THE THREE MODULAR-ADD ROWS ARE THE SAME CIRCUIT AT THREE LENGTHS, AND WHAT SEPARATES THEM IS
+# THE FLAG.  `ccModAddSkeleton` stops before the reduction; `ccModAddDirty` reduces but LEAVES the
+# comparison bit standing; `ccModAddClean` spends a second comparison to retire it.  Writing the
+# dirty flag's VALUE is what makes them three different claims rather than three copies.
+#
+# ⚠⚠ `2*N ≤ 2^bits` IS LOAD-BEARING, NOT HOUSEKEEPING.  The register is `bits` wide with no spare
+# bit, so `x + cst` must not wrap before the comparison sees it.  Counterexample at `bits = 2`,
+# `N = 3`, `x = cst = 2`: `x + cst = 4` wraps to `0`, `cmpGE(0,3) = 0` fires no subtraction, and
+# the row would claim `0` where `(2+2) % 3 = 1`.  Brute-forced over `2 ≤ bits ≤ 7`: 102615 cases
+# clean WITH the hypothesis, 202437 failures out of 707259 WITHOUT it.
+#
+# ⚠ THE WIRE-SEPARATION CONJUNCTS ARE STRONGER THAN THE COMPONENTS' OWN.  `ccCompareConst` and
+# `ccCondSub` exclude `flag` from the READ band and the top carry only; a `flag` landing in the
+# VALUE band or on `base` would make the `⊗` in these assertions name one wire twice, which the
+# grammar does not forbid.  Excluding all four is free here and keeps the row true by construction.
+
 gadget ccModAddSkeleton[q: max(base + 2*bits + 1, flag + 1)](bits, base, N, cst, flag):
   ccAddConst(bits, base, cst) @ id()
   ccCompareConst(bits, base, N, flag) @ id()
+spec ccModAddSkeleton:
+  ∀ x < N .
+    requires   0 < bits  ∧  0 < N  ∧  (2 * N) ≤ 2^bits  ∧  cst < N
+               ∧  base + (2 * bits) + 1 ≤ dim  ∧  flag < dim
+               ∧  flag ≠ base  ∧  flag ≠ base + (2 * bits)
+               ∧  (∀ i < bits . flag ≠ base + (2 * i) + 1)
+               ∧  (∀ i < bits . flag ≠ base + (2 * i) + 2)
+    assumes    {{ |0⟩_q[base] ⊗ |x⟩_q[base+1, base + (2 * bits) : 2)
+                    ⊗ |0⟩_q[base+2, base + (2 * bits) + 1 : 2) ⊗ |0⟩_q[flag] }}
+    ensures    {{ |0⟩_q[base] ⊗ |x + cst⟩_q[base+1, base + (2 * bits) : 2)
+                    ⊗ |0⟩_q[base+2, base + (2 * bits) + 1 : 2)
+                    ⊗ |cmpGE(x + cst, N)⟩_q[flag] }}
+    outcomes   none
+    resource   { toffoli: 4 * bits, t: 28 * bits,
+                 clifford: (8 * bits) + 1 + (2 * popc(bits, cst))
+                           + (2 * popc(bits, 2^bits - N)),
+                 rot: 0, meas: 0,
+                 ops: (12 * bits) + 1 + (2 * popc(bits, cst))
+                      + (2 * popc(bits, 2^bits - N)),
+                 qubits: (2 * bits) + 2 }
 
 gadget ccModAddDirty[q: max(base + 2*bits + 1, flag + 1)](bits, base, N, cst, flag):
   ccAddConst(bits, base, cst) @ id()
   ccCompareConst(bits, base, N, flag) @ id()
   ccCondSub(bits, base, N, flag) @ id()
+# ★ THE FLAG IS LEFT DIRTY ON PURPOSE AND ITS VALUE IS `[x + cst ≥ N]`.  The conditional subtract
+# consumes the comparison bit but does not erase it, so the row records WHICH branch fired — that
+# is the whole reason `ccModAddClean` exists.
+spec ccModAddDirty:
+  ∀ x < N .
+    requires   0 < bits  ∧  0 < N  ∧  (2 * N) ≤ 2^bits  ∧  cst < N
+               ∧  base + (2 * bits) + 1 ≤ dim  ∧  flag < dim
+               ∧  flag ≠ base  ∧  flag ≠ base + (2 * bits)
+               ∧  (∀ i < bits . flag ≠ base + (2 * i) + 1)
+               ∧  (∀ i < bits . flag ≠ base + (2 * i) + 2)
+    assumes    {{ |0⟩_q[base] ⊗ |x⟩_q[base+1, base + (2 * bits) : 2)
+                    ⊗ |0⟩_q[base+2, base + (2 * bits) + 1 : 2) ⊗ |0⟩_q[flag] }}
+    ensures    {{ |0⟩_q[base] ⊗ |(x + cst) % N⟩_q[base+1, base + (2 * bits) : 2)
+                    ⊗ |0⟩_q[base+2, base + (2 * bits) + 1 : 2)
+                    ⊗ |cmpGE(x + cst, N)⟩_q[flag] }}
+    outcomes   none
+    resource   { toffoli: 6 * bits, t: 42 * bits,
+                 clifford: (12 * bits) + 1 + (2 * popc(bits, cst))
+                           + (4 * popc(bits, 2^bits - N)),
+                 rot: 0, meas: 0,
+                 ops: (18 * bits) + 1 + (2 * popc(bits, cst))
+                      + (4 * popc(bits, 2^bits - N)),
+                 qubits: (2 * bits) + 2 }
 
 gadget ccModAddClean[q: max(base + 2*bits + 1, flag + 1)](bits, base, N, cst, flag):
   ccModAddDirty(bits, base, N, cst, flag) @ id()
   ccCompareConst(bits, base, cst, flag) @ id()
   X(flag)
+# ★ WHY THE SECOND COMPARISON RETIRES THE FLAG.  The two branches are distinguishable AFTER the
+# reduction: if `x + cst < N` the result is `x + cst ≥ cst`, and if `x + cst ≥ N` the result is
+# `x + cst - N < cst` (because `x < N`).  So `cmpGE(result, cst)` is the COMPLEMENT of the dirty
+# flag, and `⊕` then `X` drives it to `0`.  ⚠ `0 < cst` IS REQUIRED — the inner
+# `ccCompareConst(bits, base, cst, flag)` demands a positive constant.
+spec ccModAddClean:
+  ∀ x < N .
+    requires   0 < bits  ∧  0 < N  ∧  (2 * N) ≤ 2^bits  ∧  0 < cst  ∧  cst < N
+               ∧  base + (2 * bits) + 1 ≤ dim  ∧  flag < dim
+               ∧  flag ≠ base  ∧  flag ≠ base + (2 * bits)
+               ∧  (∀ i < bits . flag ≠ base + (2 * i) + 1)
+               ∧  (∀ i < bits . flag ≠ base + (2 * i) + 2)
+    assumes    {{ |0⟩_q[base] ⊗ |x⟩_q[base+1, base + (2 * bits) : 2)
+                    ⊗ |0⟩_q[base+2, base + (2 * bits) + 1 : 2) ⊗ |0⟩_q[flag] }}
+    ensures    {{ |0⟩_q[base] ⊗ |(x + cst) % N⟩_q[base+1, base + (2 * bits) : 2)
+                    ⊗ |0⟩_q[base+2, base + (2 * bits) + 1 : 2) ⊗ |0⟩_q[flag] }}
+    outcomes   none
+    resource   { toffoli: 8 * bits, t: 56 * bits,
+                 clifford: (16 * bits) + 3 + (2 * popc(bits, cst))
+                           + (4 * popc(bits, 2^bits - N))
+                           + (2 * popc(bits, 2^bits - cst)),
+                 rot: 0, meas: 0,
+                 ops: (24 * bits) + 3 + (2 * popc(bits, cst))
+                      + (4 * popc(bits, 2^bits - N))
+                      + (2 * popc(bits, 2^bits - cst)),
+                 qubits: (2 * bits) + 2 }
 
 gadget ccModAddCleanGate[q: 2*bits + 3](bits, N, cst):
   if not cst = 0:
     ccModAddClean(bits, 2, N, cst, 1) @ id()
+# ⚠ THE `requires` CARRIES `0 < cst`, SO THIS ROW IS ABOUT THE FIRING ARM ONLY, DELIBERATELY.
+# The guard exists to make `cst = 0` a no-op, and the state columns WOULD hold there too
+# (`(x + 0) % N = x` for `x < N`, and the empty body is the identity) — but the `resource` line
+# would not: an unfired body costs nothing, so an unconditional count is false at `cst = 0`.
+# Rather than write a conditional cost — `if` is parsed at the wrong precedence in this grammar —
+# the row states the arm it can state truthfully in ALL FIVE columns.
+# ★ The wire layout is fixed here: `base = 2`, `flag = 1`, so the separation conjuncts of
+# `ccModAddClean` discharge to arithmetic on literals rather than being assumed.
+spec ccModAddCleanGate:
+  ∀ x < N .
+    requires   0 < bits  ∧  0 < N  ∧  (2 * N) ≤ 2^bits  ∧  0 < cst  ∧  cst < N
+               ∧  (2 * bits) + 3 ≤ dim
+    assumes    {{ |0⟩_q[2] ⊗ |x⟩_q[3, (2 * bits) + 2 : 2)
+                    ⊗ |0⟩_q[4, (2 * bits) + 3 : 2) ⊗ |0⟩_q[1] }}
+    ensures    {{ |0⟩_q[2] ⊗ |(x + cst) % N⟩_q[3, (2 * bits) + 2 : 2)
+                    ⊗ |0⟩_q[4, (2 * bits) + 3 : 2) ⊗ |0⟩_q[1] }}
+    outcomes   none
+    resource   { toffoli: 8 * bits, t: 56 * bits,
+                 clifford: (16 * bits) + 3 + (2 * popc(bits, cst))
+                           + (4 * popc(bits, 2^bits - N))
+                           + (2 * popc(bits, 2^bits - cst)),
+                 rot: 0, meas: 0,
+                 ops: (24 * bits) + 3 + (2 * popc(bits, cst))
+                      + (4 * popc(bits, 2^bits - N))
+                      + (2 * popc(bits, 2^bits - cst)),
+                 qubits: (2 * bits) + 2 }
