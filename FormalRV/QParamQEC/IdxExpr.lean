@@ -73,6 +73,18 @@ inductive IdxExpr where
   closed form this constructor could be avoided by.  It is NOT — that is the count for the exact
   adaptive cascade only. -/
   | arr (name : String) (i : IdxExpr)
+  /-- **TRUNCATING DIVISION** and **REMAINDER** — `Nat`'s, so `x / 0 = 0` and `x % 0 = x`.
+
+  ★ ADDED FOR A PREDICATE, NOT AN INDEX.  `GPred.testBit c n` IS `(c / 2^n) % 2 = 1` — that is
+  pinned as `testBit_is_shift_mod` (`QParamSpec/Parser.lean:1045`), not a modelling choice.  And a
+  bit test is not an exotic corner: **`bit i of a` IS the Deutsch–Jozsa oracle**, so without these
+  the entire DJ family is unlowerable.
+
+  ⚠ A corpus census that scans INDEX POSITIONS will report `div`/`mod` as confined to one file.
+  That is what happened here, and it was wrong: `testBit` is a PREDICATE CONSTRUCTOR, neither an
+  index nor an operand, so an index-position sweep looks straight past it. -/
+  | div (a b : IdxExpr)
+  | mod (a b : IdxExpr)
   deriving DecidableEq, Repr, Inhabited
 
 namespace IdxExpr
@@ -100,6 +112,8 @@ def eval (env : String → Nat) (aenv : IdxArrEnv := []) : IdxExpr → Nat
   | .mul a b => eval env aenv a * eval env aenv b
   | .pow a b => eval env aenv a ^ eval env aenv b
   | .arr nm i => (((aenv.find? (fun p => p.1 == nm)).map Prod.snd).getD (fun _ => 0)) (eval env aenv i)
+  | .div a b => eval env aenv a / eval env aenv b
+  | .mod a b => eval env aenv a % eval env aenv b
 
 /-- Parenthesise when the context binds tighter than the operator. -/
 def wrapP (b : Bool) (s : String) : String := if b then "(" ++ s ++ ")" else s
@@ -117,6 +131,10 @@ def fmt (prec : Nat) : IdxExpr → String
   -- ★ A table read binds tighter than every operator and needs no parentheses of its own: the
   --   brackets ARE the delimiter.  Printed at prec 0 INSIDE them, so `tSynth[j+1]` keeps its `+`.
   | .arr nm i => nm ++ "[" ++ fmt 0 i ++ "]"
+  -- `/` and `%` bind exactly as `*` does (level 20, LEFT associative), matching every
+  -- conventional reading of `a / b * c`.  The reader's `opInfo` carries the same table.
+  | .div a b => wrapP (prec > 20) (fmt 20 a ++ "/" ++ fmt 21 b)
+  | .mod a b => wrapP (prec > 20) (fmt 20 a ++ "%" ++ fmt 21 b)
 
 /-- Top-level rendering. -/
 def pretty (e : IdxExpr) : String := fmt 0 e

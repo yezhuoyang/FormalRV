@@ -178,23 +178,15 @@ def ofGExpr : GExpr → Except String IdxExpr
   | .sub a b => do return .sub (← ofGExpr a) (← ofGExpr b)
   | .mul a b => do return .mul (← ofGExpr a) (← ofGExpr b)
   | .pow a b => do return .pow (← ofGExpr a) (← ofGExpr b)
-  | .div a b =>
-      refuse "ofGExpr: GExpr.div"
-        ("floor division at a symbolic divisor is not expressible from lit/var/add/sub/mul/pow — "
-          ++ "monus and multiplication give no ⌊a/b⌋, and IdxExpr has no div arm")
-        (GExpr.pretty (.div a b))
-  | .mod a b =>
-      refuse "ofGExpr: GExpr.mod"
-        ("a mod b unfolds to a - b*(a/b), which needs GExpr.div — also absent from IdxExpr")
-        (GExpr.pretty (.mod a b))
-  | .idx n i =>
-      refuse "ofGExpr: GExpr.idx"
-        ("the array parameter `" ++ n ++ "` is read from an ArrEnv (GateLang.lean:34, 87-90) and "
-          ++ "NO consumer on the QEC side threads a table environment — not AddrE.at, not "
-          ++ "RangeE.widthAt, not QecFile.points, not the Resource columns — so a translated "
-          ++ "table read would ground to 0 in silence, and these tables have no closed form to "
-          ++ "write instead (GateLang.lean:49-51)")
-        (GExpr.pretty (.idx n i))
+  -- ★ `IdxExpr` GAINED `div`/`mod`, so these translate rather than refuse.  Both are `Nat`'s on
+  --   BOTH sides — same truncation, same `x/0 = 0` and `x%0 = x` — so the image is exact, not a
+  --   model.  See `OfGExprPins` for the evaluation agreement.
+  | .div a b => do return .div (← ofGExpr a) (← ofGExpr b)
+  | .mod a b => do return .mod (← ofGExpr a) (← ofGExpr b)
+  -- ★ AND `IdxExpr` GAINED `arr`, so a table read translates too.  ⚠ The table must be DECLARED
+  --   by the `.qec` file and supplied at each `witness` point; an unbound table reads `0`, exactly
+  --   as an unbound `var` does, and it is the PARSER that must refuse the gap — not this function.
+  | .idx n i => do return .arr n (← ofGExpr i)
   -- ★ THE DERIVED ARM.  `ltI x y * a + (1 - ltI x y) * b`; see §C and `ifLt_image_eval`.
   | .ifLt x y a b => do
       let x' ← ofGExpr x
@@ -216,13 +208,16 @@ def ofGPred : GPred → Except String IdxExpr
   | .isZero e  => do return eqI (← ofGExpr e) (.lit 0)
   -- `ltI 0 e` rather than `notI (eqI e 0)`: same function, one copy of `e` instead of two.
   | .nonzero e => do return ltI (.lit 0) (← ofGExpr e)
-  | .testBit c n =>
-      refuse "ofGPred: GPred.testBit"
-        ("testBit c n IS (c / 2^n) % 2 = 1 (pinned: testBit_is_shift_mod, "
-          ++ "QParamSpec/Parser.lean:1045), so it needs BOTH GExpr.div and GExpr.mod, and IdxExpr "
-          ++ "has neither; the surface `(e >> k) % 2 = 1` parses straight to this predicate "
-          ++ "(QParamSpec/Parser.lean:1022-1028), so there is no shift to keep instead")
-        (GPred.pretty (.testBit c n))
+  -- ★★ `testBit c n` IS `(c / 2^n) % 2 = 1` — pinned as `testBit_is_shift_mod`
+  --    (`QParamSpec/Parser.lean:1045`), so this is the DEFINITION unfolded, not a model of it.
+  --    Now that `IdxExpr` has `div` and `mod`, the guard is that expression compared to 1.
+  -- ⚠ THIS ARM IS WHY `div`/`mod` WERE ADDED AT ALL.  `bit i of a` IS the Deutsch-Jozsa oracle,
+  --    so refusing it made the whole DJ family unlowerable — and an index-position census does
+  --    NOT reveal that, because `testBit` is a predicate constructor, not an index.
+  | .testBit c n => do
+      let c' ← ofGExpr c
+      let n' ← ofGExpr n
+      return eqI (.mod (.div c' (.pow (.lit 2) n')) (.lit 2)) (.lit 1)
 
 /-! ## §4. Convenience: the whole list, or the first refusal.
 

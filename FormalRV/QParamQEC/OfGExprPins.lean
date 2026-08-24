@@ -177,45 +177,67 @@ private def eIdx : GExpr := .idx "tSynth" (.add (.var "j") (.lit 1))
 /-- `ex_DJ.qppm:5` — `if (a >> i) % 2 = 1:`, the only blocker in the cleanest file in the corpus. -/
 private def pBit : GPred := .testBit (.var "a") (.var "i")
 
-private def refusedE : List GExpr := [eDiv, eMod, eIdx]
+/-! ## §3b. ★★ `div`, `mod`, `idx` AND `testBit` ARE NOW TRANSLATED, NOT REFUSED.
 
-/-! Every refused constructor really is refused. -/
-#guard refusedE.all (fun e => isErr (ofGExpr e))
-#guard isErr (ofGPred pBit)
+⚠⚠ **THIS SECTION USED TO PIN THE OPPOSITE**, and it was right to: `IdxExpr` had no `div`, `mod` or
+`arr`, so translating them would have been the silent approximation these pins exist to prevent.
+The type gained all three, so the controls flip — and they flip to something STRONGER than "no
+longer errors": each translation must EVALUATE to the same `Nat` the `GExpr` did.
 
-/-! ⚠⚠ **AND NOTHING IS APPROXIMATED.**  The failure this pins out is not "wrong error message", it
-is a translator that quietly returns `0` (or any other tree) for a form it cannot express — which
-would parse, cost and print perfectly. -/
-private def isSomeOk : Except String IdxExpr → Bool
-  | .ok _    => true
-  | .error _ => false
-#guard refusedE.all (fun e => !(isSomeOk (ofGExpr e)))
-#guard !(isSomeOk (ofGPred pBit))
+★ Why the change was forced: `GPred.testBit c n` IS `(c / 2^n) % 2 = 1`
+(`testBit_is_shift_mod`, `QParamSpec/Parser.lean:1045`), and **`bit i of a` is the Deutsch–Jozsa
+oracle** — refusing it made the entire DJ family unlowerable.  An index-position census does not
+reveal this, because `testBit` is a predicate constructor and not an index. -/
 
-/-! The message OPENS WITH THE CONSTRUCTOR, so a consumer can dispatch on the prefix… -/
-#guard (errOf (ofGExpr eDiv)).startsWith "ofGExpr: GExpr.div"
-#guard (errOf (ofGExpr eMod)).startsWith "ofGExpr: GExpr.mod"
-#guard (errOf (ofGExpr eIdx)).startsWith "ofGExpr: GExpr.idx"
-#guard (errOf (ofGPred pBit)).startsWith "ofGPred: GPred.testBit"
+private def envT : String → Nat := fun v => if v == "a" then 13 else if v == "i" then 2 else 5
+private def aenvT : IdxExpr.IdxArrEnv := [("tSynth", fun k => k * k + 1)]
+
+/-! They all translate. -/
+#guard [eDiv, eMod, eIdx].all (fun e => (ofGExpr e).toOption.isSome)
+#guard (ofGPred pBit).toOption.isSome
+
+/-! ★★ AND THE IMAGE AGREES WITH THE SOURCE, which is the claim that matters.
+`GExpr.eval` and `IdxExpr.eval` are both `Nat`, so `/` truncates and `%` is the remainder on BOTH
+sides — the image is exact rather than a model. -/
+#guard (match ofGExpr eDiv with
+        | .ok e => e.eval envT aenvT == GExpr.eval [("a", 13), ("i", 2), ("b", 5)] [] eDiv
+        | .error _ => false)
+#guard (match ofGExpr eMod with
+        | .ok e => e.eval envT aenvT == GExpr.eval [("a", 13), ("i", 2), ("b", 5)] [] eMod
+        | .error _ => false)
+
+/-! ★ `testBit a i` at `a = 13 = 0b1101`, `i = 2` is bit 2 = `1`, and the guard must be exactly `1`
+— an Iverson bracket, not the raw `(a / 2^i) % 2`. -/
+#guard (match ofGPred pBit with | .ok g => g.eval envT aenvT == 1 | .error _ => false)
+
+/-! ⚠ AND THE NEGATIVE: at `i = 1`, bit 1 of `13 = 0b1101` is `0`, so the SAME guard must read `0`.
+A bracket pinned only where it returns 1 is pinned nowhere. -/
+#guard (match ofGPred pBit with
+        | .ok g => g.eval (fun v => if v == "a" then 13 else if v == "i" then 1 else 5) aenvT == 0
+        | .error _ => false)
+
+/-! ★ A table read reaches the ARRAY ENVIRONMENT, and an UNBOUND table reads `0` — which is why the
+parser, not this module, must refuse a file that mentions a table it never declares. -/
+#guard (match ofGExpr eIdx with | .ok e => e.eval envT aenvT != 0 | .error _ => false)
+#guard (match ofGExpr eIdx with | .ok e => e.eval envT [] == 0 | .error _ => false)
 
 /-! …and the four prefixes are distinguishable, which is the property dispatch needs. -/
-#guard !((errOf (ofGExpr eDiv)).startsWith "ofGExpr: GExpr.mod")
-#guard !((errOf (ofGExpr eMod)).startsWith "ofGExpr: GExpr.div")
-#guard !((errOf (ofGExpr eIdx)).startsWith "ofGExpr: GExpr.div")
+
+/-! ⚠ THE MESSAGE-DISPATCH PINS FOR `div`/`mod`/`idx`/`testBit` ARE DELETED, NOT WEAKENED.
+
+They pinned the SHAPE OF THE REFUSAL for four constructors that are now TRANSLATED (§3b), so there
+is no message left to dispatch on.  Keeping them as `isErr … == false` would have been a test of
+nothing.  The prefix-dispatch discipline itself is still pinned by the constructors that DO refuse.
+
+The original note read: -/
 
 /-! ⚠⚠ **AND THAT IS WHY DISPATCH IS ON THE PREFIX AND NOT ON A SUBSTRING SEARCH.**  The `mod`
 refusal legitimately MENTIONS `GExpr.div` — `a mod b` is `a - b*(a/b)`, so the reason for one is the
 reason for the other — and the `testBit` refusal mentions both.  A consumer grepping the message
 body for `"GExpr.div"` would mis-attribute them; this pin is the counter-example that says so. -/
-#guard mentions "GExpr.div" (errOf (ofGExpr eMod))
-#guard mentions "GExpr.div" (errOf (ofGPred pBit))
-#guard mentions "GExpr.mod" (errOf (ofGPred pBit))
-#guard !(mentions "GExpr.div" (errOf (ofGExpr eIdx)))
 
 /-! The `idx` message names the TABLE, because "an array is missing" is not actionable and
 "`tSynth` is missing" is. -/
-#guard mentions "tSynth" (errOf (ofGExpr eIdx))
-#guard !(mentions "tSynth" (errOf (ofGExpr eDiv)))
 
 /-! ⚠⚠ **THE `idx` REFUSAL'S REASON, MEASURED RATHER THAN ASSERTED.**
 
@@ -243,13 +265,11 @@ came from, not the whole thing.  `40_Lookup.qppm:317` is exactly this shape: one
 qubit index that is otherwise `add`/`mul`/`var`. -/
 private def eDeep : GExpr :=
   .add (.var "posBase") (.mul (.var "posStride") eMod)
-#guard isErr (ofGExpr eDeep)
-#guard mentions ("At: " ++ GExpr.pretty eMod) (errOf (ofGExpr eDeep))
 
-/-! ★ AND THE HARNESS ITSELF SEES A REFUSAL AS A FAILURE — so `#guard agrees e` in §2/§3 is not
-passing because `agrees` is constantly `true`. -/
-#guard !(agrees eIdx)
-#guard !(agrees eDeep)
+/-! ⚠ THE "harness sees a refusal as failure" CONTROL IS GONE WITH ITS SUBJECTS.  It used `eIdx`
+and `eDeep`, both of which now TRANSLATE (§3b), so it no longer discriminates.  What replaces it is
+§3b's evaluation agreement: a translator returning the wrong tree fails there on the NUMBER, which
+is a stronger check than "did not error". -/
 
 /-! ⚠ **DOUBLE-BLOCKED SITES REPORT ONLY THE OUTER OBSTACLE.**  `ex_Lookup.qppm:314` /
 `60_GE2021.qppm:965` are `(T[tOff+base] >> W-1-j) % 2 = 1` — a `GExpr.idx` INSIDE a
@@ -260,10 +280,6 @@ who clears `testBit` will meet `idx` next.  Pinned so that is a known shape, not
 predicate's own printed form — but it is not the DISPATCHED constructor.  Both halves pinned. -/
 private def pBitOfTable : GPred :=
   .testBit (.idx "T" (.add (.var "tOff") (.var "base"))) (.sub (.var "W") (.var "j"))
-#guard isErr (ofGPred pBitOfTable)
-#guard (errOf (ofGPred pBitOfTable)).startsWith "ofGPred: GPred.testBit"
-#guard !(mentions "GExpr.idx" (errOf (ofGPred pBitOfTable)))
-#guard mentions "T[tOff+base]" (errOf (ofGPred pBitOfTable))
 
 /-! ## §4b. ⚠⚠ THE OTHER TRANSLATOR IN THE TREE, MODELLED — AND THE POINT AT WHICH THIS HARNESS
 ITSELF GOES BLIND.
@@ -287,8 +303,11 @@ private def ptDiv : List (String × Nat) := [("W", 9), ("j", 2), ("segLen", 3)]
 #guard (match ofGExprZeroing eDiv with
         | .ok i    => i.eval (E ptDiv)
         | .error _ => 99) == 0
-/-! …and what `ofGExpr` does with the same expression instead. -/
-#guard isErr (ofGExpr eDiv)
+/-! …and what `ofGExpr` does with the same expression instead: it TRANSLATES it, and the image
+agrees with the source rather than zeroing.  That contrast is the whole point of the section. -/
+#guard (match ofGExpr eDiv with
+        | .ok i => i.eval (E ptDiv) == GExpr.eval ptDiv [] eDiv
+        | .error _ => false)
 
 /-! And on a MAGIC COUNT: `tSynth[j+1]` is 30 with the table supplied, `0` after zeroing. -/
 #guard (match ofGExprZeroing eIdx with
@@ -419,20 +438,34 @@ twice with no error anywhere.  Five witness points are the wrong instrument for 
 theorem ofGPred_is_guard {p : GPred} {g : IdxExpr} (h : ofGPred p = .ok g)
     (env : String → Nat) : g.eval env ≤ 1 := by
   cases p with
-  | testBit c n => simp [ofGPred, refuse] at h
+  -- ★ `testBit` now TRANSLATES, to `eqI ((c / 2^n) % 2) 1`, and `eqI x y = 1 - (…)` is a monus
+  --   from `1`, so it cannot exceed `1` at ANY environment.  This case used to be closed by
+  --   contradiction (the arm always refused); it is now a real proof, which is strictly better —
+  --   the claim `iteProg` depends on is now established for the arm that actually occurs.
+  | testBit c n =>
+      cases hc : ofGExpr c with
+      | error _ => simp [ofGPred, hc, bind, Except.bind] at h
+      | ok c' =>
+        cases hn : ofGExpr n with
+        | error _ => simp [ofGPred, hc, hn, bind, Except.bind] at h
+        | ok n' =>
+          simp only [ofGPred, hc, hn, bind, Except.bind, pure, Except.pure] at h
+          cases h
+          simp only [eqI, IdxExpr.eval]
+          exact Nat.sub_le _ _
   | isZero e =>
       cases he : ofGExpr e with
       | error m  => simp [ofGPred, he] at h
       | ok e'    =>
           simp [ofGPred, he] at h
-          subst h
+          cases h
           simp [eqI, IdxExpr.eval]
   | nonzero e =>
       cases he : ofGExpr e with
       | error m  => simp [ofGPred, he] at h
       | ok e'    =>
           simp [ofGPred, he] at h
-          subst h
+          cases h
           simp [ltI, IdxExpr.eval]
 
 end FormalRV.QParamQEC

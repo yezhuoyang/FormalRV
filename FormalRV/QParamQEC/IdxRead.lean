@@ -30,8 +30,7 @@
   * **Every token must be consumed.**  A trailing `)` is a REFUSAL, not a silent truncation — the
     defect class that made `.qppm`'s `parseFor` read `i < (if w1 < m then …)` as the fragment
     `(if w1 `.
-  * It does NOT know about `div` or `mod`: `IdxExpr` has no such constructor.  A `/` or `%` in the
-    source is a lex error, which is the honest outcome until the type gains them.
+  * `/` and `%` bind at `*`'s level and are LEFT associative, matching `IdxExpr.fmt`.
 
   ⚠ Two recursions carry fuel (`lexAux`, `pExpr`/`pClimb`) because neither is structural on its
   argument.  Both bounds are derived from the token count, so neither can silently truncate: the
@@ -50,6 +49,8 @@ inductive Tok where
   | num (n : Nat)
   | name (s : String)
   | plus | minus | star | caret | lpar | rpar
+  /-- `/` and `%` -- truncating division and remainder, at `*`'s precedence. -/
+  | slash | percent
   /-- `[` and `]` -- the delimiters of a TABLE READ `name[e]`.  They are their own tokens rather
   than part of the identifier, so the index may be an arbitrary expression. -/
   | lbrack | rbrack
@@ -68,6 +69,8 @@ private def lexAux : Nat → List Char → Option (List Tok)
     else if c == '+' then (lexAux f rest).map (Tok.plus :: ·)
     else if c == '-' then (lexAux f rest).map (Tok.minus :: ·)
     else if c == '*' then (lexAux f rest).map (Tok.star :: ·)
+    else if c == '/' then (lexAux f rest).map (Tok.slash :: ·)
+    else if c == '%' then (lexAux f rest).map (Tok.percent :: ·)
     else if c == '^' then (lexAux f rest).map (Tok.caret :: ·)
     else if c == '(' then (lexAux f rest).map (Tok.lpar :: ·)
     else if c == ')' then (lexAux f rest).map (Tok.rpar :: ·)
@@ -94,6 +97,8 @@ private def opInfo : Tok → Option (Nat × Bool × (IdxExpr → IdxExpr → Idx
   | .plus  => some (10, false, .add)
   | .minus => some (10, false, .sub)
   | .star  => some (20, false, .mul)
+  | .slash => some (20, false, .div)
+  | .percent => some (20, false, .mod)
   | .caret => some (30, true,  .pow)
   | _      => none
 
