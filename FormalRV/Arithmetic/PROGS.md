@@ -677,6 +677,39 @@ DIFFERENT shape: the `applyNat`-level action folds (`ascGate_prop_applyNat`,
 (`cuccaro_maj_chain_inv_eq_downGate`, `applyNat_downGate_seed`, `downGate_propRev_applyNat`). The
 descending one is the obvious next meta-rule — same argument, `downFrom`'s seed instead of `I`.
 
+## ⚠⚠⚠ RETRACTED — "`BaseUCom`-valued, a different IR from the `Circ`→`Gate` path" IS FALSE
+
+I wrote that about `ModExp/` and `Phaseup/` as though their `BaseUCom` type made them unportable.
+**It is backwards, and the definitions say so in one line each:**
+
+```
+our_modmult_family bits N a ainv multBits i
+  = Gate.toUCom dim (modMultInPlaceShor bits N (a^(2^i) % N) (ainv^(2^i) % N) multBits)
+
+splitPhaseLookup dim F w1 w2 base                       -- = `phaseup`
+  = UCom.seq (UCom.seq (Gate.toUCom dim (oneHotRead w1 w2 base))
+                       (czPhaseLoLookup dim F w1 w2 base))
+             (Gate.toUCom dim (oneHotRead w1 w2 base))
+```
+
+★★ **`BaseUCom` IS A COMPILATION TARGET REACHED *FROM* `Gate`, NOT A RIVAL SOURCE IR.**
+`Gate.toUCom` is the arrow. Every one of these is built out of `Gate`s and then compiled; the
+`Gate`-level twins even exist under their own names (`splitPhaseLookupSkeleton`,
+`phaseupSkeleton`). So the port is the ordinary one — write the `.prog` for the `Gate`, and the
+`BaseUCom` sits one step downstream of it.
+
+⚠ **THE LESSON IS THE ONE THIS FILE KEEPS RE-LEARNING: A DEF'S TYPE IS NOT ITS BLOCKER.** I read
+`: BaseUCom` in a signature and inferred a second rail without opening the body — the same mistake
+as reading a wrapper theorem and concluding a row was unprovable (`modAddConst_correct`, above).
+**There is ONE canonical path and every folder is on it.** No folder is exempt for being
+`BaseUCom`-valued, and no `.prog` may be skipped on that ground.
+
+⚠ SEPARATELY, AND STILL TRUE: `ControlledModAdd/Generic.lean:93`'s `impl` is
+`fun c => I.gate s.bits s.modulus s.addend c.controlIdx` — a projection out of an `(I : Impl)`
+RECORD, i.e. a contract INTERFACE, not a circuit. That is the same class as `Windowed/`'s `*Of`
+family (`(A : Adder)`), and it is arguably mis-binned as `PORT` rather than `EXCLUDED-BY-RULE`;
+a record projection is no more a circuit than `A.circuit` is.
+
 ## The honest coverage number
 
 `FormalRV/QParamSpec/QParam/ARITH_PORT_LEDGER.tsv` partitions all **237** circuit-valued defs in
