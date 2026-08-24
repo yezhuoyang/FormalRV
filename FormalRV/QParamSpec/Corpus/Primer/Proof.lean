@@ -1226,4 +1226,166 @@ theorem hLayer_lower (dim : Nat) (env : VarEnv) (g off : Nat) :
   exact FormalRV.QParamSpec.DJ.lower_unrollAsc_eq (fun k => by
     rw [FormalRV.QParam.elab_H]; rfl) _
 
+/-! ### §12b THE VALUE STEP — the parsed `hIter` IS the parity case split
+
+`hIter` is NOT recursive (unlike `djF`), so there is no fuel bound to carry — but it CALLS
+`delta`, so it costs two `.app` levels rather than one.  That is why the statements below are at
+`F + 2`. -/
+
+private abbrev hIterBody : SExpr :=
+  .add (.mul (.sub (.lit 1) (.mod (.var "n") (.lit 2)))
+             (.app "delta" [.var "b", .var "v"]))
+       (.mul (.mod (.var "n") (.lit 2))
+             (.div (.pow (.neg (.lit 1)) (.mul (.var "v") (.var "b")))
+                   (.sqrt (.lit 2))))
+
+theorem hIter_lookup : primerDefs.find? (fun p => p.1 == "hIter")
+    = some ("hIter", { params := ["n", "v", "b"], body := hIterBody }) := rfl
+
+theorem delta_lookup : primerDefs.find? (fun p => p.1 == "delta")
+    = some ("delta", { params := ["x", "y"],
+                       body := SExpr.iteCmp CmpOp.eq (.var "x") (.var "y") (.lit 1) (.lit 0) }) :=
+  rfl
+
+theorem hIter_unfold (F : Nat) (c : Ctx) (nE vE bE : SExpr) :
+    SExpr.evalF primerDefs (F + 1) c (SExpr.app "hIter" [nE, vE, bE])
+      = SExpr.evalF primerDefs F
+          { c with vars := [("n", SExpr.evalF primerDefs F c nE),
+                            ("v", SExpr.evalF primerDefs F c vE),
+                            ("b", SExpr.evalF primerDefs F c bE)] ++ c.vars }
+          hIterBody := by
+  conv_lhs => rw [SExpr.evalF]
+  rw [hIter_lookup]
+  rfl
+
+theorem delta_unfold (F : Nat) (c : Ctx) (xE yE : SExpr) :
+    SExpr.evalF primerDefs (F + 1) c (SExpr.app "delta" [xE, yE])
+      = SExpr.evalF primerDefs F
+          { c with vars := [("x", SExpr.evalF primerDefs F c xE),
+                            ("y", SExpr.evalF primerDefs F c yE)] ++ c.vars }
+          (SExpr.iteCmp CmpOp.eq (.var "x") (.var "y") (.lit 1) (.lit 0)) := by
+  conv_lhs => rw [SExpr.evalF]
+  rw [delta_lookup]
+  rfl
+
+theorem hctx_n (c : Ctx) (p q r : ℂ) :
+    ({ c with vars := [("n",p),("v",q),("b",r)] ++ c.vars } : Ctx).lookupVar "n" = p := rfl
+theorem hctx_v (c : Ctx) (p q r : ℂ) :
+    ({ c with vars := [("n",p),("v",q),("b",r)] ++ c.vars } : Ctx).lookupVar "v" = q := rfl
+theorem hctx_b (c : Ctx) (p q r : ℂ) :
+    ({ c with vars := [("n",p),("v",q),("b",r)] ++ c.vars } : Ctx).lookupVar "b" = r := rfl
+
+/-- ★★★★★ **`delta` IS THE KRONECKER DELTA**, over any argument expressions with known values. -/
+theorem delta_value_gen (F : Nat) (c : Ctx) (xE yE : SExpr) (x y : Nat)
+    (hx : SExpr.evalF primerDefs F c xE = (x : ℂ))
+    (hy : SExpr.evalF primerDefs F c yE = (y : ℂ)) :
+    SExpr.evalF primerDefs (F + 1) c (SExpr.app "delta" [xE, yE])
+      = (if x = y then (1 : ℂ) else 0) := by
+  rw [delta_unfold, hx, hy]
+  refine (valN_iteCmp_eq primerDefs F _ _ _ _ _ x y (if x = y then 1 else 0)
+    (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl)
+    (fun h => by rw [if_pos h]; exact valN_lit _ _ _ _)
+    (fun h => by rw [if_neg h]; exact valN_lit _ _ _ _)).trans ?_
+  by_cases h : x = y <;> simp [h]
+
+theorem delta_value (F : Nat) (c : Ctx) (x y : Nat) :
+    SExpr.evalF primerDefs (F + 1) c (SExpr.app "delta" [.lit x, .lit y])
+      = (if x = y then (1 : ℂ) else 0) :=
+  delta_value_gen F c _ _ x y (valN_lit _ _ _ _) (valN_lit _ _ _ _)
+
+/-- ★★★★★★ **THE PARSED `hIter` IS THE PARITY CASE SPLIT — stated as the FILE writes it.**
+
+No case analysis here: the theorem is the `.prog` expression with its three sub-values named, so a
+row that consumes it does the splitting.  ⚠ Two `.app` levels (`hIter` calls `delta`), hence
+`F + 2`; but `hIter` is NOT recursive, so unlike `djF` there is no fuel BOUND to carry. -/
+theorem hIter_value (F : Nat) (c : Ctx) (N v b : Nat) :
+    SExpr.evalF primerDefs (F + 2) c (SExpr.app "hIter" [.lit N, .lit v, .lit b])
+      = (1 - ((N % 2 : Nat) : ℂ)) * (if b = v then (1 : ℂ) else 0)
+        + ((N % 2 : Nat) : ℂ)
+          * (((-1 : ℂ) ^ ((v * b : Nat) : ℤ)) / (Real.sqrt 2 : ℂ)) := by
+  rw [hIter_unfold (F + 1) c, valN_lit, valN_lit, valN_lit]
+  set c' : Ctx :=
+    { c with vars := [("n", ((N : Nat) : ℂ)), ("v", ((v : Nat) : ℂ)), ("b", ((b : Nat) : ℂ))]
+               ++ c.vars } with hc'
+  -- ⚠ FUEL-GENERAL: `delta` is called one level down, so a fuel-`F+1`-only fact does not reach it.
+  have hnv : ∀ G, SExpr.evalF primerDefs G c' (SExpr.var "n") = ((N : Nat) : ℂ) :=
+    fun _ => valN_var _ _ _ _ _ (hctx_n c _ _ _)
+  have hvv : ∀ G, SExpr.evalF primerDefs G c' (SExpr.var "v") = ((v : Nat) : ℂ) :=
+    fun _ => valN_var _ _ _ _ _ (hctx_v c _ _ _)
+  have hbv : ∀ G, SExpr.evalF primerDefs G c' (SExpr.var "b") = ((b : Nat) : ℂ) :=
+    fun _ => valN_var _ _ _ _ _ (hctx_b c _ _ _)
+  have hmod : SExpr.evalF primerDefs (F + 1) c' ((SExpr.var "n").mod (SExpr.lit 2))
+      = ((N % 2 : Nat) : ℂ) :=
+    valN_mod primerDefs (F + 1) c' _ _ N 2 (hnv _) (valN_lit _ _ _ _) (by norm_num)
+  have hdel : SExpr.evalF primerDefs (F + 1) c' (SExpr.app "delta" [.var "b", .var "v"])
+      = (if b = v then (1 : ℂ) else 0) :=
+    delta_value_gen F c' _ _ b v (hbv _) (hvv _)
+  have hneg1 : SExpr.evalF primerDefs (F + 1) c' (SExpr.neg (SExpr.lit 1)) = (-1 : ℂ) := by
+    rw [show SExpr.evalF primerDefs (F + 1) c' (SExpr.neg (SExpr.lit 1))
+          = -(SExpr.evalF primerDefs (F + 1) c' (SExpr.lit 1))
+        from by conv_lhs => rw [SExpr.evalF], valN_lit]
+    norm_num
+  have hexp : SExpr.evalF primerDefs (F + 1) c'
+        ((SExpr.neg (SExpr.lit 1)).pow ((SExpr.var "v").mul (SExpr.var "b")))
+      = ((-1 : ℂ) ^ ((v * b : Nat) : ℤ)) := by
+    rw [show SExpr.evalF primerDefs (F + 1) c'
+            ((SExpr.neg (SExpr.lit 1)).pow ((SExpr.var "v").mul (SExpr.var "b")))
+          = (SExpr.evalF primerDefs (F + 1) c' (SExpr.neg (SExpr.lit 1)))
+            ^ toI (SExpr.evalF primerDefs (F + 1) c' ((SExpr.var "v").mul (SExpr.var "b")))
+        from by conv_lhs => rw [SExpr.evalF],
+        hneg1, valN_mul primerDefs (F + 1) c' _ _ v b (hvv _) (hbv _),
+        show ∀ m : Nat, toI ((m : ℂ)) = (m : ℤ) from by intro m; simp [toI]]
+  have hsq : SExpr.evalF primerDefs (F + 1) c' (SExpr.sqrt (SExpr.lit 2))
+      = (Real.sqrt 2 : ℂ) := by
+    rw [show SExpr.evalF primerDefs (F + 1) c' (SExpr.sqrt (SExpr.lit 2))
+          = ((Real.sqrt (SExpr.evalF primerDefs (F + 1) c' (SExpr.lit 2)).re : ℝ) : ℂ)
+        from by conv_lhs => rw [SExpr.evalF], valN_lit]
+    norm_num
+  have hsub : SExpr.evalF primerDefs (F + 1) c'
+        ((SExpr.lit 1).sub ((SExpr.var "n").mod (SExpr.lit 2)))
+      = 1 - ((N % 2 : Nat) : ℂ) := by
+    rw [show SExpr.evalF primerDefs (F + 1) c'
+            ((SExpr.lit 1).sub ((SExpr.var "n").mod (SExpr.lit 2)))
+          = SExpr.evalF primerDefs (F + 1) c' (SExpr.lit 1)
+            - SExpr.evalF primerDefs (F + 1) c' ((SExpr.var "n").mod (SExpr.lit 2))
+        from by conv_lhs => rw [SExpr.evalF], valN_lit, hmod]
+    norm_num
+  have hdiv : SExpr.evalF primerDefs (F + 1) c'
+        (((SExpr.neg (SExpr.lit 1)).pow ((SExpr.var "v").mul (SExpr.var "b"))).div
+          (SExpr.sqrt (SExpr.lit 2)))
+      = ((-1 : ℂ) ^ ((v * b : Nat) : ℤ)) / (Real.sqrt 2 : ℂ) := by
+    rw [show SExpr.evalF primerDefs (F + 1) c'
+            (((SExpr.neg (SExpr.lit 1)).pow ((SExpr.var "v").mul (SExpr.var "b"))).div
+              (SExpr.sqrt (SExpr.lit 2)))
+          = SExpr.evalF primerDefs (F + 1) c'
+              ((SExpr.neg (SExpr.lit 1)).pow ((SExpr.var "v").mul (SExpr.var "b")))
+            / SExpr.evalF primerDefs (F + 1) c' (SExpr.sqrt (SExpr.lit 2))
+        from by conv_lhs => rw [SExpr.evalF], hexp, hsq]
+  rw [show SExpr.evalF primerDefs (F + 1) c' hIterBody
+        = SExpr.evalF primerDefs (F + 1) c'
+            (((SExpr.lit 1).sub ((SExpr.var "n").mod (SExpr.lit 2))).mul
+              (SExpr.app "delta" [.var "b", .var "v"]))
+          + SExpr.evalF primerDefs (F + 1) c'
+            (((SExpr.var "n").mod (SExpr.lit 2)).mul
+              (((SExpr.neg (SExpr.lit 1)).pow ((SExpr.var "v").mul (SExpr.var "b"))).div
+                (SExpr.sqrt (SExpr.lit 2))))
+      from by conv_lhs => rw [SExpr.evalF]]
+  rw [show SExpr.evalF primerDefs (F + 1) c'
+          (((SExpr.lit 1).sub ((SExpr.var "n").mod (SExpr.lit 2))).mul
+            (SExpr.app "delta" [.var "b", .var "v"]))
+        = SExpr.evalF primerDefs (F + 1) c'
+            ((SExpr.lit 1).sub ((SExpr.var "n").mod (SExpr.lit 2)))
+          * SExpr.evalF primerDefs (F + 1) c' (SExpr.app "delta" [.var "b", .var "v"])
+      from by conv_lhs => rw [SExpr.evalF],
+      show SExpr.evalF primerDefs (F + 1) c'
+          (((SExpr.var "n").mod (SExpr.lit 2)).mul
+            (((SExpr.neg (SExpr.lit 1)).pow ((SExpr.var "v").mul (SExpr.var "b"))).div
+              (SExpr.sqrt (SExpr.lit 2))))
+        = SExpr.evalF primerDefs (F + 1) c' ((SExpr.var "n").mod (SExpr.lit 2))
+          * SExpr.evalF primerDefs (F + 1) c'
+            ((((SExpr.neg (SExpr.lit 1)).pow ((SExpr.var "v").mul (SExpr.var "b"))).div
+              (SExpr.sqrt (SExpr.lit 2))))
+      from by conv_lhs => rw [SExpr.evalF],
+      hsub, hdel, hmod, hdiv]
+
 end FormalRV.QParamSpec.CorpusPrimer
