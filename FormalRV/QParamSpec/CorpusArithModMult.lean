@@ -240,4 +240,43 @@ theorem mmConstGate_lower (dim bits N a : Nat) (env venv : List (String × Nat))
       rw [Nat.zero_add]
       exact mmStep_lower dim bits N a k _ venv) bits
 
+/-! ## §6 `mmInPlace` — THE GATE, defined; the LOWERING is BLOCKED and not claimed
+
+★ THE MATHEMATICS IS THE POINT OF THE FILE: multiply-accumulate by `a`, swap accumulator and
+multiplier, then multiply-accumulate by `(N - ainv) % N` — which UNDOES the multiplier register
+because `a * ainv ≡ 1 (mod N)`.  That is why the spec's `requires` carries `(a * ainv) % N = 1`;
+without it the third statement subtracts the wrong multiple and the block leaks.
+
+⚠⚠ **THE LOWERING IS NOT PROVED HERE, AND THE REASON IS STRUCTURAL, NOT EFFORT.**  Three statements
+put the callees at `G-2`, `G-3`, `G-3`, so the TWO `mmConstGate` calls land at DIFFERENT depths —
+but `mmConstGate_lower` is pinned to the numeral 22 (its cells must be at 20 for `mmStep_lower`,
+which is pinned to 20 because `ccCtrlModAddConst_env_agrees_at19` is `rfl` only at 19), and
+`mmSwapAccMult_lower` is pinned to 5 (`mmSwapCell_lower` is a LEAF).  **The `use`-boundary and
+every leaf are where symbolic fuel stops.**
+
+⚠ Duplicating each chain per fuel WOULD close it and is the WRONG shape — it multiplies lemmas by
+call depth.  The right fix is a rail lemma for `elabAt` fuel stability, whose two obvious
+formulations are BOTH FALSE (`elab_fuel_zero` refutes the call-free one, `elab_seq` the fixed-point
+one — counterexamples in `FormalRV/Arithmetic/PROGS.md`).  The correct shape is a STRUCTURAL
+predicate over `Circ`, by induction on the term.
+
+★ The gate is defined anyway, so the next session states the row against a fixed term rather than
+re-deriving the composition — and so this file records the shape it is owed. -/
+
+def mmInPlaceG (bits N a ainv : Nat) : Gate :=
+  Gate.seq (mmConstGateG bits N a)
+    (Gate.seq (mmSwapAccMultG bits) (mmConstGateG bits N ((N - ainv) % N)))
+
+/-- ⚠ ANTI-VACUITY for the definition: `mmInPlaceG` is NOT a fold of `Gate.I` — at `bits = 1` its
+    middle factor already moves data (wire 3 takes what wire 5 held), so the composition below is
+    about a real three-part tree. -/
+theorem mmInPlaceG_middle_is_not_trivial :
+    Gate.applyNat (mmSwapAccMultG 1) (fun k => k == 5) 3 = true := by
+  rw [mmSwapAccMultG_applyNat 1 _]
+  have h := (swapFold_at mmAccW (mmMulW 1) (fun k => k == 5) 1
+    (fun i j hi hj h => by simp only [mmAccW] at h; omega)
+    (fun i j hi hj h => by simp only [mmMulW] at h; omega)
+    (fun i j hi hj => by show 2*i + 3 ≠ 2*1 + 3 + j; omega) 1 (le_refl _) 0 (by omega)).1
+  simpa using h
+
 end FormalRV.QParamSpec.CorpusArithModMult
