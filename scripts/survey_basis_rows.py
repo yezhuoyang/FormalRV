@@ -56,10 +56,60 @@ def _glob(root, pred):
 
 
 _QS = os.path.join(ROOT, "FormalRV", "QParamSpec")
-FILES = [p for p in _glob(_QS, lambda f: f.endswith('.prog'))
-         if not any(k in os.path.basename(p) for k in SKIP)]
 CORPUS_LEAN = _glob(_QS, lambda f: f == 'Proof.lean' or
                     (f.startswith('Corpus') and f.endswith('.lean') and f != 'CorpusRail.lean'))
+
+
+# ═══════════════════════════════════════════════════════════════════════════════════════════════
+# ★★★ THE CORPUS IS **WHAT THE LEAN FILES BIND**, NOT WHAT LIVES IN ONE DIRECTORY.
+#
+#   ⚠⚠ THIS LIST USED TO BE `glob(FormalRV/QParamSpec/**/*.prog)`, AND IT SILENTLY LOST A WHOLE
+#   LANE ON 2026-08-24.  Another session moved `30_MeasAdder.prog` to
+#   `FormalRV/Arithmetic/MeasuredAdder/` (its Lean binder was updated and still builds green).  The
+#   survey's root did not move, so the file simply stopped being seen:
+#       TOTAL 63 -> 50 blocks,  proved 50 -> 40.
+#   TEN PROVED ROWS LEFT THE LEDGER AND THE SCRIPT EXITED 0.  They were never unproved — they were
+#   unscanned.  A ledger that quietly drops ten green rows is the same class of defect as one that
+#   inflates: `gmfr_correct`/`gdiff_correct` all over again, by a different route.
+#
+#   ★ THIS IS THE THIRD INSTANCE IN ONE SESSION (`CainXu2026` -> `Audit/`, the paper lanes ->
+#   `Audit/`, `MeasAdder` -> `Arithmetic/`), and the SECOND script to have it — see
+#   `scripts/check_record_slot_disjoint.py`, fixed the same day for the same reason.
+#   **A GLOB ROOTED AT ONE SUBTREE IS A HARDCODED PATH WITH EXTRA STEPS.**
+#
+#   ★ THE FIX IS NOT A WIDER GLOB — it is to FOLLOW THE BINDING.  A row's identity already rests on
+#   `qparmspec_def <Req> from "<path>.prog" for "<block>"`, and that path is checked by the
+#   elaborator: if a lane moves and its binder is not updated, the BUILD breaks, loudly.  So the
+#   binder is the one authority that cannot silently drift.  Deriving the file list from it makes
+#   this survey move-proof by construction.
+#
+#   ⚠ UNION, not replacement.  A `.prog` sitting in `Corpus/` with NO binding at all must still be
+#   counted, or it vanishes from the denominator and its rows stop being reported as open —
+#   `40_Lookup.prog` is exactly that file (no `qparmspec_defs` table anywhere; see the UNSTATABLE
+#   warning below).  Dropping it would hide three open rows instead of naming them.
+# ═══════════════════════════════════════════════════════════════════════════════════════════════
+_BOUND_PROG = re.compile(r'from\s+"([^"]*\.prog)"')
+
+
+def _bound_progs():
+    """every `.prog` a Corpus Lean file BINDS, as an absolute path (deduped, existing only)."""
+    out = set()
+    for f in CORPUS_LEAN:
+        try:
+            t = io.open(f, encoding='utf-8').read()
+        except OSError:
+            continue
+        for rel in _BOUND_PROG.findall(t):
+            p = os.path.join(ROOT, rel.replace('/', os.sep))
+            if os.path.exists(p):
+                out.add(os.path.abspath(p))
+    return out
+
+
+_CORPUS_DIR_PROGS = {os.path.abspath(p)
+                     for p in _glob(os.path.join(_QS, "Corpus"), lambda f: f.endswith('.prog'))}
+FILES = sorted(p for p in (_bound_progs() | _CORPUS_DIR_PROGS)
+               if not any(k in os.path.basename(p) for k in SKIP))
 
 # a gate with no basis action, or a construct that leaves the unitary basis fragment
 NONBASIS_GATE = re.compile(r'^\s*(H|Rz|Rx|Ry|S|T|Z|CZ|SWAP|measure|when|ctrl|uncompute)\b')
