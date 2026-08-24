@@ -999,4 +999,188 @@ theorem maCtrlModAddConst_basisOf (de : DefEnv) (F : Nat) (c : Ctx)
         rw [if_neg (by omega)]
         exact adder_input_F_false_above bits x flag (by omega)), hreg]
 
+/-! ## §16 ★★★★★★ **THE CONTROLLED ROW** -/
+
+theorem maCtrlModAddConst_binders : maCtrlModAddConstReq.binders
+    = [("x", some (SExpr.var "N")), ("d", some (SExpr.lit 2))] := rfl
+
+theorem maCtrlModAddConst_assumes : maCtrlModAddConstReq.assumes
+    = some { ket := .w (Writer.tensor (Writer.tensor (Writer.tensor (Writer.tensor
+        (Writer.ketConst false maReadBand)
+        (Writer.ketE (.var "x") maTargetBand))
+        (Writer.ketConst false maCarryBand))
+        (Writer.ketE (.var "d") maCtlBand))
+        (Writer.ketConst false maCtlFlagBand)) } := rfl
+
+theorem maCtrlModAddConst_ensures : maCtrlModAddConstReq.ensures
+    = some { ket := .w (Writer.tensor (Writer.tensor (Writer.tensor (Writer.tensor
+        (Writer.ketConst false maReadBand)
+        (Writer.ketE (SExpr.iteCmp CmpOp.eq (.var "d") (.lit 1)
+            (SExpr.mod (SExpr.add (.var "x") (.var "cst")) (.var "N")) (.var "x")) maTargetBand))
+        (Writer.ketConst false maCarryBand))
+        (Writer.ketE (.var "d") maCtlBand))
+        (Writer.ketConst false maCtlFlagBand)) } := rfl
+
+set_option maxHeartbeats 1000000 in
+theorem maCtrlModAddConst_correct (F : Nat) (c : Ctx) (dim bits N cst ctl flag : Nat)
+    (hbc : c.lookupVar "bits" = (bits : ℂ)) (hNc : c.lookupVar "N" = (N : ℂ))
+    (hcc : c.lookupVar "cst" = (cst : ℂ)) (hlc : c.lookupVar "ctl" = (ctl : ℂ))
+    (hfc : c.lookupVar "flag" = (flag : ℂ))
+    (hb1 : 1 ≤ bits) (hNpos : 0 < N) (hNle : N ≤ 2^bits)
+    (hcpos : 0 < cst) (hclt : cst < N)
+    (hctl : 3*bits + 5 ≤ ctl) (hcf : ctl < flag) (hfd : flag < dim) :
+    specTriple maCtrlModAddConstReq maDefs F c dim
+      (gateCom dim (maCtrlModAddConstG bits N cst ctl flag)) := by
+  refine specTriple_of_gate_transplant maCtrlModAddConstReq maDefs F c dim
+    (maCtrlModAddConstG bits N cst ctl flag) _ _
+    (fun c' => update (adder_input_F (bits+1) 0 (toN (SExpr.evalF maDefs F c' (SExpr.var "x"))))
+                 ctl (Nat.testBit (toN (SExpr.evalF maDefs F c' (SExpr.var "d"))) 0))
+    maCtrlModAddConst_assumes maCtrlModAddConst_ensures rfl rfl
+    (maCtrlModAddConstG_wt dim bits N cst ctl flag hb1 hctl hcf hfd) ?_
+  rw [maCtrlModAddConst_binders]
+  intro jx hjx jd hjd
+  set cd := (c.withVar "x" ((jx : Nat) : ℂ)).withVar "d" ((jd : Nat) : ℂ) with hcd
+  have hbx : SExpr.evalF maDefs F cd (SExpr.var "bits") = (bits : ℂ) :=
+    valN_var _ _ _ _ _ (by rw [hcd]; simpa [Ctx.withVar, Ctx.lookupVar] using hbc)
+  have hNx : SExpr.evalF maDefs F cd (SExpr.var "N") = (N : ℂ) :=
+    valN_var _ _ _ _ _ (by rw [hcd]; simpa [Ctx.withVar, Ctx.lookupVar] using hNc)
+  have hcx : SExpr.evalF maDefs F cd (SExpr.var "cst") = (cst : ℂ) :=
+    valN_var _ _ _ _ _ (by rw [hcd]; simpa [Ctx.withVar, Ctx.lookupVar] using hcc)
+  have hlx : SExpr.evalF maDefs F cd (SExpr.var "ctl") = (ctl : ℂ) :=
+    valN_var _ _ _ _ _ (by rw [hcd]; simpa [Ctx.withVar, Ctx.lookupVar] using hlc)
+  have hfx : SExpr.evalF maDefs F cd (SExpr.var "flag") = (flag : ℂ) :=
+    valN_var _ _ _ _ _ (by rw [hcd]; simpa [Ctx.withVar, Ctx.lookupVar] using hfc)
+  have hxx : SExpr.evalF maDefs F cd (SExpr.var "x") = ((jx : Nat) : ℂ) :=
+    valN_var _ _ _ _ _ (by rw [hcd]; simpa [Ctx.withVar, Ctx.lookupVar] using rfl)
+  have hdx : SExpr.evalF maDefs F cd (SExpr.var "d") = ((jd : Nat) : ℂ) :=
+    valN_var _ _ _ _ _ (by rw [hcd]; rfl)
+  have hjxN : jx < N := by
+    rw [valN_toN (valN_var maDefs F c _ _ hNc)] at hjx; exact hjx
+  -- ⚠ `simpa using hjd` does NOT work: the binder bound is `toN (evalF … (lit 2))`, and `simp`
+  --   has no way to reduce `toN` on a `ℂ`.  The value rule is what discharges it.
+  have hjd2 : jd < 2 := by
+    rw [valN_toN (valN_lit maDefs F (c.withVar "x" ((jx : Nat) : ℂ)) 2)] at hjd; exact hjd
+  have henc : update (adder_input_F (bits+1) 0 (toN (SExpr.evalF maDefs F cd (SExpr.var "x"))))
+        ctl (Nat.testBit (toN (SExpr.evalF maDefs F cd (SExpr.var "d"))) 0)
+      = update (adder_input_F (bits+1) 0 jx) ctl (Nat.testBit jd 0) := by
+    rw [valN_toN hxx, valN_toN hdx]
+  -- ★ THE OLD THEOREM — a full state equality PARAMETERISED BY THE CONTROL BIT
+  have hstate : Gate.applyNat (maCtrlModAddConstG bits N cst ctl flag)
+        (update (adder_input_F (bits+1) 0 jx) ctl (Nat.testBit jd 0))
+      = update (adder_input_F (bits+1) 0
+          (if Nat.testBit jd 0 then (jx + cst) % N else jx)) ctl (Nat.testBit jd 0) := by
+    obtain ⟨m, rfl⟩ : ∃ m, bits = m + 1 := ⟨bits - 1, by omega⟩
+    rw [maCtrlModAddConstG_applyNat m N cst ctl flag _]
+    exact controlledModAddConstGate_correct (m+1) N cst jx (Nat.testBit jd 0) ctl flag
+      hb1 hNpos hNle hjxN hcpos hclt (by show 3*(m+1) + 5 ≤ ctl; omega) hcf
+  -- the ensures' `if d = 1` and the state's `testBit jd 0` agree because `jd < 2`
+  have hbit : Nat.testBit jd 0 = decide (jd = 1) := by
+    interval_cases jd <;> rfl
+  have hV : toN (SExpr.evalF maDefs F cd (SExpr.iteCmp CmpOp.eq (.var "d") (.lit 1)
+        (SExpr.mod (SExpr.add (.var "x") (.var "cst")) (.var "N")) (.var "x")))
+      = (if Nat.testBit jd 0 then (jx + cst) % N else jx) := by
+    refine valN_toN (valN_iteCmp_eq _ _ _ _ _ _ _ jd 1 _ hdx (valN_lit _ _ _ _) ?_ ?_)
+    · intro h
+      rw [hbit, decide_eq_true h, if_pos rfl]
+      exact valN_mod _ _ _ _ _ (jx + cst) N (valN_add _ _ _ _ _ jx cst hxx hcx) hNx hNpos
+    · intro h
+      rw [hbit, decide_eq_false h, if_neg (by simp)]
+      exact hxx
+  refine ⟨?_, ?_⟩
+  · -- (A) the FIVE-BAND bridge — §15
+    simp only [henc]
+    exact maCtrlModAddConst_basisOf maDefs F cd bits jx jd ctl flag hbx hxx hdx hlx hfx hctl hcf
+  · -- (B) the OLD THEOREM, per cell, over FIVE bands
+    intro p hp
+    simp only [henc]
+    simp only [writerCells, wires_ma_read maDefs F cd bits hbx,
+               wires_ma_target maDefs F cd bits hbx, wires_ma_carry maDefs F cd bits hbx,
+               wires_ma_ctl maDefs F cd ctl hlx, wires_ma_ctlflag maDefs F cd flag hfx,
+               hV, valN_toN hdx, List.mem_append, List.mem_map] at hp
+    rcases hp with (((hp | hp) | hp) | hp) | hp
+    · -- READ — cleared
+      obtain ⟨q, hq, rfl⟩ := hp
+      obtain ⟨hlt, hqe⟩ := stride_zipIdx_mem 0 3 (bits+1) q hq
+      refine ⟨by simp only [hqe]; omega, ?_⟩
+      simp only [hqe, hstate]
+      show (if 0 + 3*q.2 = ctl then _ else _) = false
+      rw [if_neg (by omega)]
+      show (match (0 + 3*q.2) % 3 with
+            | 0 => decide ((0+3*q.2)/3 < bits+1) && Nat.testBit 0 ((0+3*q.2)/3)
+            | 1 => _ | _ => false) = false
+      rw [show (0 + 3*q.2) % 3 = 0 by omega]
+      simp
+    · -- TARGET — the conditional modular sum
+      obtain ⟨q, hq, rfl⟩ := hp
+      obtain ⟨hlt, hqe⟩ := stride_zipIdx_mem 1 3 (bits+1) q hq
+      refine ⟨by simp only [hqe]; omega, ?_⟩
+      simp only [hqe, hstate]
+      show (if 1 + 3*q.2 = ctl then _ else _) = _
+      rw [if_neg (by omega)]
+      show (match (1 + 3*q.2) % 3 with
+            | 0 => _
+            | 1 => decide ((1+3*q.2)/3 < bits+1)
+                     && Nat.testBit (if Nat.testBit jd 0 then (jx+cst)%N else jx) ((1+3*q.2)/3)
+            | _ => false) = _
+      rw [show (1 + 3*q.2) % 3 = 1 by omega, show (1 + 3*q.2)/3 = q.2 by omega,
+          decide_eq_true hlt]
+      rfl
+    · -- CARRY — cleared
+      obtain ⟨q, hq, rfl⟩ := hp
+      obtain ⟨hlt, hqe⟩ := stride_zipIdx_mem 2 3 (bits+1) q hq
+      refine ⟨by simp only [hqe]; omega, ?_⟩
+      simp only [hqe, hstate]
+      show (if 2 + 3*q.2 = ctl then _ else _) = false
+      rw [if_neg (by omega)]
+      show (match (2 + 3*q.2) % 3 with | 0 => _ | 1 => _ | _ => false) = false
+      rw [show (2 + 3*q.2) % 3 = 2 by omega]
+    · -- CONTROL — returned UNCHANGED, which is the point of a controlled gate
+      obtain ⟨q, hq, rfl⟩ := hp
+      have hq1 : q.1 = ctl := by
+        have h := List.mem_singleton.mp (by simpa using hq); rw [h]
+      have hq2 : q.2 = 0 := by
+        have h := List.mem_singleton.mp (by simpa using hq); rw [h]
+      refine ⟨by simp only [hq1]; omega, ?_⟩
+      simp only [hq1, hq2, hstate]
+      show (if ctl = ctl then _ else _) = _
+      rw [if_pos rfl]
+    · -- FLAG — the borrowed ancilla, RETURNED CLEAN
+      obtain ⟨q, hq, rfl⟩ := hp
+      have hq1 : q.1 = flag := by
+        have h := List.mem_singleton.mp (by simpa using hq); rw [h]
+      refine ⟨by simp only [hq1]; omega, ?_⟩
+      simp only [hq1, hstate]
+      show (if flag = ctl then _ else _) = false
+      rw [if_neg (by omega)]
+      exact adder_input_F_false_above bits _ flag (by omega)
+
+/-- ★★★★★★ **THE CONTROLLED ROW, BOUND TO THE FILE.** -/
+theorem maCtrlModAddConst_meets_its_spec (F : Nat) (c : Ctx) (dim bits N cst ctl flag : Nat)
+    (hbc : c.lookupVar "bits" = (bits : ℂ)) (hNc : c.lookupVar "N" = (N : ℂ))
+    (hcc : c.lookupVar "cst" = (cst : ℂ)) (hlc : c.lookupVar "ctl" = (ctl : ℂ))
+    (hfc : c.lookupVar "flag" = (flag : ℂ))
+    (hb1 : 1 ≤ bits) (hNpos : 0 < N) (hNle : N ≤ 2^bits)
+    (hcpos : 0 < cst) (hclt : cst < N)
+    (hctl : 3*bits + 5 ≤ ctl) (hcf : ctl < flag) (hfd : flag < dim) (C : BaseCom dim)
+    (hC : (FormalRV.QParam.elabAt maGadgets [] 28 [] (Circ.call "maCtrlModAddConst"
+            [GExpr.lit bits, GExpr.lit N, GExpr.lit cst, GExpr.lit ctl, GExpr.lit flag]
+            MapExpr.idM)).toBaseCom [] dim [] 0 = some C) :
+    specTriple maCtrlModAddConstReq maDefs F c dim C := by
+  rw [maCtrlModAddConst_lower dim bits N cst ctl flag _ _] at hC
+  cases hC
+  exact maCtrlModAddConst_correct F c dim bits N cst ctl flag hbc hNc hcc hlc hfc
+    hb1 hNpos hNle hcpos hclt hctl hcf hfd
+
+/-- ⚠⚠ ANTI-VACUITY.  `bits=1, N=2, cst=1, ctl=8, flag=9, dim=10` meets EVERY side condition —
+including the tight ones, `3*1+5 = 8 ≤ ctl` and `ctl < flag < dim`. -/
+theorem maCtrlModAddConst_row_is_satisfiable (F : Nat) (c : Ctx)
+    (hbc : c.lookupVar "bits" = ((1 : Nat) : ℂ)) (hNc : c.lookupVar "N" = ((2 : Nat) : ℂ))
+    (hcc : c.lookupVar "cst" = ((1 : Nat) : ℂ)) (hlc : c.lookupVar "ctl" = ((8 : Nat) : ℂ))
+    (hfc : c.lookupVar "flag" = ((9 : Nat) : ℂ)) :
+    specTriple maCtrlModAddConstReq maDefs F c 10
+      (gateCom 10 (maCtrlModAddConstG 1 2 1 8 9)) :=
+  maCtrlModAddConst_meets_its_spec F c 10 1 2 1 8 9 hbc hNc hcc hlc hfc
+    (by omega) (by omega) (by norm_num) (by omega) (by omega) (by omega) (by omega) (by omega)
+    _ (maCtrlModAddConst_lower 10 1 2 1 8 9 _ _)
+
 end FormalRV.QParamSpec.CorpusArithModularAdder
