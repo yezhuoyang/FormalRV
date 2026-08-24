@@ -205,22 +205,105 @@ open FormalRV.Descent.CoherentPPM FormalRV.Shor.Program.GateLang FormalRV.Descen
 
 private def t8 : RotSym := ⟨false, .lit 3, [⟨.var "d", PKind.z, .q⟩]⟩
 
+private def dZ : List PFactorS := [⟨.var "d", PKind.z, .q⟩]
+
 /-! ★ THE GADGET, WRITTEN OUT.  Pinning the SHAPE (not just a count) is what stops the pass from
-being "some block that mentions a magic state". -/
+being "some block that mentions a magic state".
+
+⚠⚠ THIS PIN CHANGED WHEN THE π/4 ARM WAS REPAIRED, and the OLD shape is the defect: it read
+`.cond m[0] (.frameC ⟨false, 2, …⟩)`, and `events`/`eventsIn` map `.frameC _ => []`, so **half of
+every T-injection lost its S-correction on the way to the ground layer**.  The correction is now
+the measurement gadget `quarterRot`, every piece of which survives lowering.
+
+★ AND THE `measure X anc` MOVED AHEAD OF THE CORRECTION.  That measurement is what FREES the
+ancilla site, so hoisting it lets the S-correction REUSE the site instead of demanding a second
+one.  Legal because the two commute on disjoint support -- validated, not asserted
+(`validate_ppm_quarter_arm.py` §C 360/360, §E worst entanglement defect 8.9e-16). -/
 #guard (PPMSymN.rot t8).injectT ==
   .app (.prepMagic .tState (.lit 0))
   (.app (.measP [⟨.var "d", PKind.z, .q⟩, ⟨.lit 0, PKind.z, .anc⟩] ⟨.lit 0, .m⟩)
-  (.app (.cond ⟨.lit 0, .m⟩ (.frameC ⟨false, .lit 2, [⟨.var "d", PKind.z, .q⟩]⟩))
-        (.app (.measP [⟨.lit 0, PKind.x, .anc⟩] ⟨.lit 1, .m⟩)
-              (.cond ⟨.lit 1, .m⟩ (.frameP [⟨.var "d", PKind.z, .q⟩])))))
+  (.app (.measP [⟨.lit 0, PKind.x, .anc⟩] ⟨.lit 1, .m⟩)
+  (.app (.cond ⟨.lit 1, .m⟩ (.frameP dZ))
+        (.cond ⟨.lit 0, .m⟩ (quarterRot (.lit 0) 2 3 ⟨false, .lit 2, dZ⟩)))))
 
-/-! ★★ AND A CLIFFORD BECOMES A **FRAME UPDATE**, NOT A ROTATION.  PPM has no rotation
-instruction: `π/2` is the Pauli itself and `π/4` is an S-type Clifford, and neither is ever
-EXECUTED -- both are commuted into the frame, which is why Litinski calls Cliffords free. -/
-#guard (PPMSymN.rot ⟨false, .lit 1, [⟨.var "d", PKind.z, .q⟩]⟩).injectT
-        == .frameP [⟨.var "d", PKind.z, .q⟩]
-#guard (PPMSymN.rot ⟨true, .lit 2, [⟨.var "d", PKind.z, .q⟩]⟩).injectT
-        == .frameC ⟨true, .lit 2, [⟨.var "d", PKind.z, .q⟩]⟩
+/-! ⚠⚠⚠ **AND THE NEGATIVE π/8 ROTATION GETS AN EXTRA, UNCONDITIONAL `S†`.**
+
+`|T>` is prepared whatever the sign, so the gadget performs `exp(-iπP/8)`; letting `r.neg` enter
+only as the SIGN of the S-correction -- which is what the old code did -- fixes nothing, because
+`cond m[0]` fires on the branch that is already `T†` and leaves the `T` branch alone.  Measured
+(`validate_ppm_quarter_arm.py` §F): the old shape matched the target on **0 of 120** branches at
+`neg = true`, with Born probabilities summing to exactly 1 on every one, so no normalisation check
+could see it.  **108 of the corpus's 252 T-injections are negative.**
+
+★ `exp(-iπP/8)·exp(+iπP/4) = exp(+iπP/8)`, so one unconditional `S†` after the positive injection
+is the whole repair.  §F: 480/480. -/
+#guard (PPMSymN.rot ⟨true, .lit 3, dZ⟩).injectT ==
+  .app (.prepMagic .tState (.lit 0))
+  (.app (.measP [⟨.var "d", PKind.z, .q⟩, ⟨.lit 0, PKind.z, .anc⟩] ⟨.lit 0, .m⟩)
+  (.app (.measP [⟨.lit 0, PKind.x, .anc⟩] ⟨.lit 1, .m⟩)
+  (.app (.cond ⟨.lit 1, .m⟩ (.frameP dZ))
+  (.app (.cond ⟨.lit 0, .m⟩ (quarterRot (.lit 0) 2 3 ⟨false, .lit 2, dZ⟩))
+        (quarterRot (.lit 0) 4 5 ⟨true, .lit 2, dZ⟩)))))
+
+/-! ⚠ AND THE TWO SIGNS ARE DIFFERENT PROGRAMS.  A pin that passed for both would be pinning
+nothing -- this is the negative control for the one above. -/
+#guard (PPMSymN.rot t8).injectT != (PPMSymN.rot ⟨true, .lit 3, dZ⟩).injectT
+
+/-! ★★ A `π/2` CLIFFORD BECOMES A **PAULI FRAME UPDATE**, NOT A ROTATION.  PPM has no rotation
+instruction, and at `π/2` the rotation IS the Pauli, so a frame update says exactly the right
+thing and costs nothing. -/
+#guard (PPMSymN.rot ⟨false, .lit 1, dZ⟩).injectT == .frameP dZ
+
+/-! ⚠⚠⚠ **AND `π/4` BECOMES A MEASUREMENT GADGET, NOT A `frameC` — THIS IS THE HEADLINE REPAIR.**
+
+The arm used to read `.frameC r`.  `events`/`eventsIn` both carry `| .frameC _ => []`, so the
+instruction had NO ground form and every Clifford in the corpus vanished on the way down: a `CX` is
+three π/4 rotations and an `H` is three more.  Measured on DJ at `n = 3`: **12 Cliffords in, 0
+out** — while `refusals` and `callRefusals` both reported CLEAN, because each takes a `List Event`
+and a dropped `frameC` produces no event to count.
+
+★ A CLIFFORD IN PPM IS A MEASUREMENT.  Every piece of the gadget below survives lowering. -/
+#guard (PPMSymN.rot ⟨true, .lit 2, dZ⟩).injectT == quarterRot (.lit 0) 0 1 ⟨true, .lit 2, dZ⟩
+#guard (PPMSymN.rot ⟨true, .lit 2, dZ⟩).injectT ==
+  .app (.prepMagic .yState (.lit 0))
+  (.app (.measP [⟨.var "d", PKind.z, .q⟩, ⟨.lit 0, PKind.z, .anc⟩] ⟨.lit 0, .m⟩)
+  (.app (.measP [⟨.lit 0, PKind.x, .anc⟩] ⟨.lit 1, .m⟩)
+  (.app (.cond ⟨.lit 0, .m⟩ (.frameP dZ))
+  (.app (.cond ⟨.lit 1, .m⟩ (.frameP dZ))
+        (.frameP dZ)))))          -- ⚠ the trailing unconditional frame IS the `neg` arm
+
+/-! ⚠ THE `neg` ARM IS LOAD-BEARING: `exp(+iπP/4) ≐ exp(-iπP/4)·P`, so the positive rotation must
+NOT carry that trailing frame.  380 of the corpus's 1032 S-type rotations are negative. -/
+#guard (PPMSymN.rot ⟨false, .lit 2, dZ⟩).injectT != (PPMSymN.rot ⟨true, .lit 2, dZ⟩).injectT
+
+/-! ⚠⚠ **NO `frameC` SURVIVES THE PASS — the property the whole repair exists to establish.**
+`frameRefusals` (`QParamSpecPPM/Spec.lean`) counts exactly what the ground lowering would drop. -/
+#guard (PPMSymN.rot ⟨false, .lit 1, dZ⟩).injectT.needsCliffordFrame == false
+#guard (PPMSymN.rot ⟨false, .lit 2, dZ⟩).injectT.needsCliffordFrame == false
+#guard (PPMSymN.rot ⟨true,  .lit 2, dZ⟩).injectT.needsCliffordFrame == false
+#guard (PPMSymN.rot t8).injectT.needsCliffordFrame == false
+#guard (PPMSymN.rot ⟨true, .lit 3, dZ⟩).injectT.needsCliffordFrame == false
+/-! ★ and the detector is shown SEEING one, so the five `false`s above are a result and not the
+answer of a check that never looks. -/
+#guard (PPMSymN.frameC ⟨false, .lit 2, dZ⟩).needsCliffordFrame == true
+
+/-! ⚠⚠ **`|Y+>` IS NOT MAGIC.**  The π/4 gadget consumes a `|Y+>` ancilla, which is a STABILISER
+state -- a Clifford makes one from `|0>` and no factory is involved.  Charging for it would invent
+magic the program never drew: the corpus has 1032 S-type rotations, so it would roughly TRIPLE
+every T count.  ★ The discrimination is on the SPECIES (`MagicSpecies.isMagic`), never on the
+`prepMagic` constructor. -/
+#guard MagicSpecies.isMagic .tState == true
+#guard MagicSpecies.isMagic .cczState == true
+#guard MagicSpecies.isMagic .yState == false
+#guard (PPMSymN.prepMagic .yState (.lit 0)).magicCount.eval [] [] == 0
+#guard (PPMSymN.prepMagic .tState (.lit 0)).magicCount.eval [] [] == 1
+#guard ((PPMSymN.prepMagic .yState (.lit 0)).countsWith []).magicT.eval [] [] == 0
+#guard ((PPMSymN.prepMagic .tState (.lit 0)).countsWith []).magicT.eval [] [] == 1
+/-! ★ SO A π/4 ROTATION STILL COSTS NO MAGIC -- it costs MEASUREMENTS, which is the true statement
+the `frameC` erased.  ⚠ Before the repair this was 0 magic and 1 frame; it is now 0 magic and
+**2 measurements**, and every `resource` line in the corpus moved accordingly. -/
+#guard (PPMSymN.rot ⟨false, .lit 2, dZ⟩).injectT.magicCount.eval [] [] == 0
+#guard (((PPMSymN.rot ⟨false, .lit 2, dZ⟩).injectT.countsWith []).meas).eval [] [] == 2
 
 /-! ★ SO NOTHING THE PASS TOUCHES LEAVES A ROTATION BEHIND -- the property the emitter gates on. -/
 #guard (PPMSymN.rot ⟨false, .lit 1, [⟨.var "d", PKind.z, .q⟩]⟩).injectT.strayRots.isEmpty
@@ -248,7 +331,14 @@ the register a site lives in. -/
 /-! ★ AFTER INJECTION THE PROGRAM USES THE `m` REGISTER, and a consumer that grounds it must bind
 `mBase` first or the outcome bits land on top of the records. -/
 #guard (PPMSymN.rot t8).injectT.needsMBase == true
-#guard (PPMSymN.rot ⟨false, .lit 2, [⟨.var "d", PKind.z, .q⟩]⟩).injectT.needsMBase == false
+/-! ⚠⚠ **AND NOW A π/4 ROTATION NEEDS IT TOO** — it did not before.  The π/4 arm used to be a
+single `frameC`, which reads no outcome; it is now a measurement gadget with two `m` sites.  So
+**every Clifford-bearing program in the corpus needs `mBase` bound**, where previously only the
+magic-bearing ones did.  A consumer that grounds one without binding it lands the outcome bits on
+top of the records. -/
+#guard (PPMSymN.rot ⟨false, .lit 2, [⟨.var "d", PKind.z, .q⟩]⟩).injectT.needsMBase == true
+/-! ★ THE CONTRAST IS NOW `π/2`, the only rotation depth that still lowers to a bare frame. -/
+#guard (PPMSymN.rot ⟨false, .lit 1, [⟨.var "d", PKind.z, .q⟩]⟩).injectT.needsMBase == false
 
 /-! ⚠ AND `mBase` REALLY MOVES THE BIT.  Unbound it is 0 -- the collision `needsMBase` guards. -/
 #guard (⟨.lit 1, .m⟩ : CSite).eval [] [("mBase", fun _ => 64)] == 65

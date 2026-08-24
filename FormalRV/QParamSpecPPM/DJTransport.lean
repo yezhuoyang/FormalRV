@@ -161,7 +161,12 @@ instance in this very tree. -/
 def approxSources : PPMSymN → Nat
   | .ppmRot _ _ _ _ _ _ _ => 1
   | .rot _                => 1
-  | .prepMagic _ _        => 1
+  -- ⚠⚠ THE SPECIES DECIDES.  A DISTILLED state carries an infidelity, so `|T>`/`|CCZ>` count; a
+  --   `|Y+>` is a STABILISER state prepared exactly by a Clifford, so it does not.  This arm read
+  --   `.prepMagic _ _ => 1` before `yState` existed, and leaving it that way would have made every
+  --   Clifford-bearing program in the corpus look approximate the moment the π/4 gadget landed --
+  --   DJ's program alone prepares nine `|Y+>`.
+  | .prepMagic sp _       => if sp.isMagic then 1 else 0
   | .app a b | .ite _ a b => approxSources a + approxSources b
   | .cond _ b | .embed _ b => approxSources b
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => approxSources b
@@ -248,34 +253,37 @@ guessed.  Every gate DJ uses has a verified matrix-level decomposition in the tr
 out: `Denote.lean` §6 exhibits `compileGates` erasing a `CX` there, and DJ's `H` band puts the
 program outside that column at its first instruction. -/
 
-/-! ## §5. ⚠⚠⚠ **AND THE GROUND LOWERING DELETES EVERY CLIFFORD.**
+/-! ## §5. ✅ **THE GROUND LOWERING USED TO DELETE EVERY CLIFFORD.  IT NO LONGER DOES.**
 
-This is not the abstract "a channel semantics is missing" of §4.  It is one arm returning `[]`.
+⚠ KEPT AS A RECORD, because the numbers are the reason the repair was made and a future edit that
+reintroduces a `frameC` producer would silently reinstate the loss.
 
-`PPMSymN.events` and `PPMSymN.eventsIn` — the two lowerings to the ground event/`PPMProg` layer,
-and the ones `QParamSpecPPM/Spec.lean`'s `lowerAt` (hence `specPPMCostOK`) go through — both map
+**THE DEFECT.**  `PPMSymN.events` and `PPMSymN.eventsIn` — the two lowerings to the ground
+event/`PPMProg` layer, and the ones `QParamSpecPPM/Spec.lean`'s `lowerAt` (hence `specPPMCostOK`)
+go through — both map
 
     | .frameC _ => []
 
-and `injectT` turns EVERY π/4 rotation into a `.frameC`.  A `CNOT` is three π/4 rotations and an
-`H` is three more, so **every Clifford in the corpus vanishes on the way down**.
+and `injectT` turned EVERY π/4 rotation into a `.frameC`.  A `CNOT` is three π/4 rotations and an
+`H` is three more, so **every Clifford in the corpus vanished on the way down**.
 
-MEASURED on DJ at `n = 3`: the `.qppm` program carries **9 `frameC`** and 2 `frameP`; `eventsIn`
-returns **7 events**, of which one `frameP` and three `measP`.  All nine Cliffords are gone — DJ's
-`H` band and its CNOTs with them.  What survives is the measurement skeleton.
+MEASURED on DJ at `n = 3` BEFORE the repair: the `.qppm` program carried **9 `frameC`** and 2
+`frameP`; `eventsIn` returned **7 events**, of which one `frameP` and three `measP`.  All nine
+Cliffords gone — DJ's `H` band and its CNOTs with them.  What survived was the measurement
+skeleton, which is to say the hand-written read-off-only `10_DJ.qppm` (§8).
 
-⚠ TWO COUNTERS DISAGREE ABOUT THE SAME PROGRAM, which is this tree's standard tell: the PARAMETRIC
-counter scores `frame = n·3 + …` (it counts `frameC`, `PPMCounts` line `.frameC _ => ⟨0,1,0,0⟩`)
-while the GROUND lowering emits none at all.
+⚠ TWO COUNTERS DISAGREED ABOUT THE SAME PROGRAM, this tree's standard tell: the PARAMETRIC counter
+scored `frame = n·3 + …` (`PPMCounts` line `.frameC _ => ⟨0,1,0,0⟩`) while the GROUND lowering
+emitted none at all.  It is not that the Clifford is "free" — free means zero COST, not zero
+EFFECT.  A frame that is dropped rather than carried is a frame that was never applied.
 
-⇒ **No semantic claim about DJ can be routed through `events`/`eventsIn` as they stand.**  It is
-not that the Clifford is "free" — free means zero COST, not zero EFFECT.  A frame that is dropped
-rather than carried is a frame that was never applied.
+★★ **THE REPAIR (§8) WAS TAKEN: a Clifford now compiles to its MEASUREMENT GADGET.**  `injectT`'s
+π/4 arm emits `quarterRot` — two Pauli measurements against a `|Y+>` ancilla plus two `when`-gated
+Pauli corrections — every piece of which survives lowering.  ⚠ NOT the frame-carrying route §7
+analyses; that one is impossible at the parametric layer and §7's refutation still stands.
 
-★ THE FIX IS NOT TO EXECUTE THE CLIFFORD.  It is to carry it: the frame must be accumulated and
-subsequent measurement axes conjugated by it (`P ↦ F P F†`), which is closed because a Clifford
-conjugates a Pauli to a Pauli.  That is the object §4 asks for, and this section says exactly where
-it has to attach. -/
+⇒ the arms below are unchanged and still pinned: `frameC` IS still dropped, which is precisely why
+nothing may emit one. -/
 
 /-- ⚠ THE ARM ITSELF, pinned so a future edit cannot quietly keep it. -/
 theorem frameC_is_dropped_by_events (env : VarEnv) (aenv : ArrEnv) (off : Nat) (r : RotSym) :
@@ -300,18 +308,28 @@ def frameCs : PPMSymN → Nat
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => frameCs b
   | _ => 0
 
-/-- ⚠⚠ **DJ's ARTIFACT CARRIES NINE CLIFFORD FRAME UPDATES**, every one of which the ground
-lowering discards.  Stated as a number so the loss is a fact, not an impression. -/
-theorem dj_carries_nine_clifford_frames : frameCs djQppm.prog = 9 := by decide
+/-- ✅ **DJ's ARTIFACT NOW CARRIES NO CLIFFORD FRAME UPDATE AT ALL** — it carried NINE, every one of
+which the ground lowering discarded.  Stated as a number so the repair is a fact, not an
+impression, and so that reintroducing a `frameC` producer breaks this file. -/
+theorem dj_carries_no_clifford_frames : frameCs djQppm.prog = 0 := by decide
 
-/-! ## §6. ★★ THE DETECTOR, AND IT IS SHOWN FIRING.
+/-- ⚠ AND THE COUNTER IS NOT BLIND.  `dj_carries_no_clifford_frames` would read `0` just as happily
+if `frameCs` never looked, so it is shown counting one.  (The nine it used to find were real; this
+is the control that says the zero is too.) -/
+theorem frameCs_sees_a_clifford_frame :
+    frameCs (.frameC ⟨false, .lit 2, [⟨.lit 0, FormalRV.PPM.Prog.PKind.z, PReg.q⟩]⟩) = 1 := rfl
 
-`QParamSpecPPM/Spec.lean` now carries `frameRefusals`, the third member of the
+/-! ## §6. ★★ THE DETECTOR, AND IT IS SHOWN FIRING — THEN SHOWN SATISFIED.
+
+`QParamSpecPPM/Spec.lean` carries `frameRefusals`, the third member of the
 `refusals` / `callRefusals` pair — an AST walk, because a DROPPED `frameC` produces no event for
 `refusals` to count, exactly as a dropped call produces none.
 
-⚠⚠ **THE OLD PAIR REPORTED DJ CLEAN WHILE TWELVE CLIFFORDS WERE BEING DELETED.**  That is the
-whole finding in one line, and the two `#guard`s below are the before and after.
+⚠⚠ **THE OLD PAIR REPORTED DJ CLEAN WHILE TWELVE CLIFFORDS WERE BEING DELETED.**  That is the whole
+finding in one line: `refusals + callRefusals = 0` and `frameRefusals = 12`, on the same program.
+
+★★ AFTER THE REPAIR ALL THREE READ ZERO, and the third one reading zero is now MEANINGFUL rather
+than blind — the same walk that found 12 finds 0.
 
 ⚠ `#guard`, not `theorem`: `eventsIn`, `callRefusals` and `frameRefusals` are all `partial def`s
 (the call arm recurses on a SUBSTITUTED body, which is not structural), so they are opaque to `rfl`
@@ -320,22 +338,23 @@ reason. -/
 
 def djEnv : FormalRV.Shor.Program.GateLang.VarEnv := [("n", 3), ("a", 5), ("dim", 8)]
 
--- ⚠⚠ BEFORE: the two shipped counters saw NOTHING wrong.
+-- ★ the two original counters still see nothing wrong — they never could.
 #guard (refusals (PPMSymN.eventsIn djQppm.gadgets djEnv [] 0 djQppm.prog)
           + PPMSymN.callRefusals djQppm.gadgets djEnv [] djQppm.prog) == 0
 
--- ★ AFTER: twelve Clifford frame updates, every one of them discarded by the lowering.
-#guard frameRefusals djQppm.gadgets djEnv [] djQppm.prog == 12
+-- ★★ AND NOW THE THIRD ONE AGREES: was 12 (nine in the body, three more through the call), now 0.
+#guard frameRefusals djQppm.gadgets djEnv [] djQppm.prog == 0
 
--- ★★ so `refusalsAt` — which `specPPMCostOK` requires to be ZERO — now REFUSES to answer for DJ
---    rather than pricing a program with its Cliffords deleted.
-#guard refusalsAt djQppm djEnv == 12
+-- ★★ so `refusalsAt` — which `specPPMCostOK` requires to be ZERO — now ANSWERS for DJ, and answers
+--    about the program the artifact actually states rather than about its Clifford-free remains.
+#guard refusalsAt djQppm djEnv == 0
 
--- ⚠ AND THE DETECTOR IS NOT JUST "COUNT EVERYTHING": a Pauli frame is CARRIED by the lowering and
---   must NOT be counted as refused.  `01_primer`-style `frameP` nodes exist in DJ's program too
---   (`when c[..]: frame X q[i]`), and they are not in the 12.
-#guard frameCs djQppm.prog == 9        -- 9 in the program body …
-#guard frameRefusals djQppm.gadgets djEnv [] djQppm.prog == 12   -- … plus 3 reached through the call
+-- ⚠⚠ AND THE DETECTOR IS NOT JUST "RETURN ZERO".  Shown finding a `frameC` reached through a
+--    gadget CALL, which is the arm that produced 3 of the original 12 and the one a naive
+--    body-only walk misses.
+#guard frameCs djQppm.prog == 0
+#guard frameRefusals [⟨"g", [], .frameC ⟨false, .lit 2, [⟨.lit 0, FormalRV.PPM.Prog.PKind.z, PReg.q⟩]⟩⟩]
+         djEnv [] (.call "g" [] FormalRV.Shor.Program.GateLang.MapExpr.idM) == 1
 
 /-! ## §7. ⚠⚠⚠ **AND THE FRAME CANNOT BE COMMUTED AWAY AT THE PARAMETRIC LAYER.**
 
@@ -413,22 +432,36 @@ into the hand-written one.**
 ⇒ **THE REPAIR IS TO COMPILE A CLIFFORD TO ITS MEASUREMENT GADGET INSTEAD OF TO `frameC`.**  That
 target is expressible in the EXISTING grammar — `measure <P> -> c[k]` and `when c[k]: frame <P>`,
 which is all the small files use — so it needs **no new `PPMStmt` constructor, no `Event` change,
-and no edit to the shared lowering at all**.  The gate-level correctness is already someone else's
-theorem, exactly as `gateRots_denote_applyNat` was for the unitary leg.
+and no edit to the shared lowering at all**.
 
-## ⚠ THREE HONEST CAVEATS BEFORE ANYONE STARTS
+## ✅ DONE — and NOT via `hGadget`/`cnotGadget`
 
-1. **`hGadget` is the `+1/+1` OUTCOME BRANCH ONLY** (its own docstring says so).  The other three
-   branches need Pauli corrections, which the `when c[k]:` machinery expresses but which are not
-   written yet.  A compilation that emits only the lucky branch would be wrong in the same
-   silent way `frameC` is.
-2. **RESOURCE STATES AND WIDTH.**  `hGadget` consumes an `\|H⟩` pair and `cnotGadget` an ancilla, so
-   the compiled program needs ancilla ALLOCATION.  The `anc` register exists and `@ shift` already
-   leaves it unmoved, but `prepMagic` currently names only `\|T⟩`/`\|CCZ⟩` — an `\|H⟩` resource has no
-   spelling yet.  That is a small grammar addition, not an IR one.
-3. **COST CHANGES, AND HONESTLY SO.**  A Clifford stops being free: it becomes real measurements.
-   Every `resource` line in the corpus would move.  ★ That is the POINT — the current numbers
-   price a program whose Cliffords were deleted. -/
+⚠ The route above named the per-GATE gadgets.  What shipped is one level lower and strictly more
+general: `injectT` no longer sees gates at all (`compileGates` has already turned each one into
+Pauli ROTATIONS), so the repair is at the ROTATION, in `CoherentPPM.quarterRot` — one gadget that
+covers every Clifford there will ever be, instead of one gadget per gate.
+
+    prepare |Y+> -> anc[a]
+    measure <P> Z anc[a] -> m[k]
+    measure X anc[a]     -> m[k+1]
+    when m[k]:   frame <P>
+    when m[k+1]: frame <P>
+    (if neg)     frame <P>
+
+★ The three caveats the earlier plan listed were all real, and all three are discharged:
+
+1. **ALL FOUR BRANCHES, not the lucky one.**  `hGadget`'s truth table is the `+1/+1` branch only,
+   and emitting just that would have been wrong the same silent way `frameC` is.  `quarterRot`
+   corrects every branch: the two `when`s apply `P` once per set outcome, and `P·P = I`, so they
+   are the XOR parity that `PPMSymN`'s one-site `.cond` cannot express directly.  Validated on
+   every branch at 1, 2 and 3 data qubits and at both signs
+   (`.recycle_design/validate_ppm_quarter_arm.py` §A/§B, 680/680, with firing negative controls).
+2. **THE RESOURCE STATE HAS A SPELLING NOW.**  `MagicSpecies.yState` / `prepare |Y+>`, appended at
+   the END of the inductive.  ⚠ It is NOT charged as magic (`MagicSpecies.isMagic`): `|Y+>` is a
+   stabiliser state, and charging it would roughly triple every T count in the corpus.
+3. **COST CHANGED, AND HONESTLY SO.**  A Clifford is no longer free: 1032 S-type rotations became
+   2064 measurements plus 1032 `|Y+>` preparations, and every `resource` line in the corpus moved.
+   ★ That is the POINT — the old numbers priced a program whose Cliffords had been deleted. -/
 
 /-! ## §9. ⚠⚠⚠ **STABILISER SEMANTICS IS NOT ENOUGH — THE LAYER HAS MAGIC STATES.**
 
@@ -463,9 +496,14 @@ NOT BE THE LAST.**  §2 proves DJ's program consumes no magic.  But the FILE DJ 
 carries magic-bearing gadgets, so even here a stabiliser-only semantics would not cover the
 artifact — pinned below. -/
 
-/-- Distilled resource states a body prepares. -/
+/-- Distilled resource states a body prepares.
+
+⚠⚠ **DISTILLED**, so `|Y+>` DOES NOT COUNT — it is a stabiliser state and the π/4 gadget's ancilla,
+and the whole reason `dj_program_prepares_no_magic` is interesting is that it says DJ's program is
+inside the Clifford fragment.  Counting `|Y+>` would make that theorem false and, worse, would make
+it false for a reason that has nothing to do with magic. -/
 def prepMagics : PPMSymN → Nat
-  | .prepMagic _ _        => 1
+  | .prepMagic sp _       => if sp.isMagic then 1 else 0
   | .app a b | .ite _ a b => prepMagics a + prepMagics b
   | .cond _ b | .embed _ b => prepMagics b
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => prepMagics b
@@ -473,6 +511,34 @@ def prepMagics : PPMSymN → Nat
 
 /-- ★★ **DJ's PROGRAM IS MAGIC-FREE** — so the Clifford/stabiliser fragment does cover IT. -/
 theorem dj_program_prepares_no_magic : prepMagics djQppm.prog = 0 := by decide
+
+/-- Every resource state a body prepares, magic or not. -/
+def prepAll : PPMSymN → Nat
+  | .prepMagic _ _        => 1
+  | .app a b | .ite _ a b => prepAll a + prepAll b
+  | .cond _ b | .embed _ b => prepAll b
+  | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => prepAll b
+  | _ => 0
+
+/-- ⚠⚠ **"MAGIC-FREE" DOES NOT MEAN "PREPARES NOTHING", AND AFTER THE π/4 REPAIR THAT MATTERS.**
+
+DJ's program prepares **nine** resource states — one per Clifford that used to be a deleted
+`frameC` — and every one of them is a `|Y+>`.  Without this line `dj_program_prepares_no_magic`
+reads as "DJ's program prepares no states", which is now false; with it, the theorem says the
+true and stronger thing: nine preparations, none of them distilled.
+
+★ It is also the anti-vacuity control for `prepMagics`' species test — a discriminator that
+answered `0` for everything would satisfy `dj_program_prepares_no_magic` too. -/
+theorem dj_program_prepares_nine_stabiliser_states :
+    prepAll djQppm.prog = 9 ∧ prepMagics djQppm.prog = 0 := by
+  constructor <;> decide
+
+/-- ⚠ AND THE DISCRIMINATION ITSELF, at the leaf, both ways. -/
+theorem prepMagics_discriminates_on_species :
+    prepMagics (.prepMagic .yState (.lit 0)) = 0
+  ∧ prepMagics (.prepMagic .tState (.lit 0)) = 1
+  ∧ prepMagics (.prepMagic .cczState (.lit 0)) = 1 := by
+  refine ⟨rfl, rfl, rfl⟩
 
 /-- ⚠⚠ **BUT THE FILE IT LIVES IN IS NOT.**  `10_DJ.qppm` carries the primer's gadget library, and
 `MAJ` prepares a `|T⟩`.  So a stabiliser-only semantics does not even cover this artifact, let

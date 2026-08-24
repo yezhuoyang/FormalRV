@@ -183,6 +183,10 @@ partial def parseStmt (ln ind : Nat) (l : String) (rest : Lines) :
   -- ★ `prepare |T> -> q[e]` / `prepare |CCZ> -> q[e]` -- THE DISTILLED RESOURCE, NAMED.
   --   Clifford is free at this layer; the non-Clifford power enters only by consuming one of
   --   these, and a `T` with no `prepare` before it is a `T` nobody paid for.
+  -- ⚠ `|Y+>` IS ALSO SPELT HERE AND IS **NOT** DISTILLED.  It is the π/4 gadget's ancilla and a
+  --   stabiliser state; it shares this production because the instruction that hands a resource
+  --   state to a gadget is the same instruction, and `MagicSpecies.isMagic` -- not this parser --
+  --   is what decides whether it costs anything.
   else if l.startsWith "prepare " then
     match (l.drop 8).toString.splitOn "->" with
     | [sp, dst] =>
@@ -190,9 +194,10 @@ partial def parseStmt (ln ind : Nat) (l : String) (rest : Lines) :
         let species :=
           if spT == "|T>" then some MagicSpecies.tState
           else if spT == "|CCZ>" then some MagicSpecies.cczState
+          else if spT == "|Y+>" then some MagicSpecies.yState
           else none
         match species with
-        | none => .error s!"line {ln}: unknown magic species `{spT}` (|T> or |CCZ>)"
+        | none => .error s!"line {ln}: unknown resource species `{spT}` (|T>, |CCZ> or |Y+>)"
         | some sp2 =>
           let d := dst.trim
           -- ★ `anc[e]`, NOT `q[e]`: a magic state is factory-supplied resource, never one of the

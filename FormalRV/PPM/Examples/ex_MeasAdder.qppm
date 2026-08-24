@@ -17,200 +17,646 @@ gadget gidneyForwardProp(m):
       gidneyFirst() @ id()
 
 gadget gidneyInterior(i):
-  frame(pi/2^2) Z q[3·i+2]
-  frame(pi/2^2) X q[3·i+2]
-  frame(pi/2^2) Z q[3·i+2]
-  prepare |T> -> anc[0]
-  measure Z q[3·i] Z anc[0] -> m[0]
-  when m[0]:
-    frame(pi/2^2) Z q[3·i]
-  measure X anc[0] -> m[1]
-  when m[1]:
-    frame Z q[3·i]
-  prepare |T> -> anc[0]
-  measure Z q[3·i+1] Z anc[0] -> m[0]
-  when m[0]:
-    frame(pi/2^2) Z q[3·i+1]
-  measure X anc[0] -> m[1]
-  when m[1]:
-    frame Z q[3·i+1]
-  prepare |T> -> anc[0]
+  prepare |Y+> -> anc[0]
   measure Z q[3·i+2] Z anc[0] -> m[0]
-  when m[0]:
-    frame(pi/2^2) Z q[3·i+2]
   measure X anc[0] -> m[1]
+  when m[0]:
+    frame Z q[3·i+2]
+  when m[1]:
+    frame Z q[3·i+2]
+  prepare |Y+> -> anc[0]
+  measure X q[3·i+2] Z anc[0] -> m[0]
+  measure X anc[0] -> m[1]
+  when m[0]:
+    frame X q[3·i+2]
+  when m[1]:
+    frame X q[3·i+2]
+  prepare |Y+> -> anc[0]
+  measure Z q[3·i+2] Z anc[0] -> m[0]
+  measure X anc[0] -> m[1]
+  when m[0]:
+    frame Z q[3·i+2]
   when m[1]:
     frame Z q[3·i+2]
   prepare |T> -> anc[0]
-  measure Z q[3·i] Z q[3·i+1] Z anc[0] -> m[0]
+  measure Z q[3·i] Z anc[0] -> m[0]
+  measure X anc[0] -> m[1]
+  when m[1]:
+    frame Z q[3·i]
   when m[0]:
-    frame(-pi/2^2) Z q[3·i] Z q[3·i+1]
+    prepare |Y+> -> anc[0]
+    measure Z q[3·i] Z anc[0] -> m[2]
+    measure X anc[0] -> m[3]
+    when m[2]:
+      frame Z q[3·i]
+    when m[3]:
+      frame Z q[3·i]
+  prepare |T> -> anc[0]
+  measure Z q[3·i+1] Z anc[0] -> m[0]
+  measure X anc[0] -> m[1]
+  when m[1]:
+    frame Z q[3·i+1]
+  when m[0]:
+    prepare |Y+> -> anc[0]
+    measure Z q[3·i+1] Z anc[0] -> m[2]
+    measure X anc[0] -> m[3]
+    when m[2]:
+      frame Z q[3·i+1]
+    when m[3]:
+      frame Z q[3·i+1]
+  prepare |T> -> anc[0]
+  measure Z q[3·i+2] Z anc[0] -> m[0]
+  measure X anc[0] -> m[1]
+  when m[1]:
+    frame Z q[3·i+2]
+  when m[0]:
+    prepare |Y+> -> anc[0]
+    measure Z q[3·i+2] Z anc[0] -> m[2]
+    measure X anc[0] -> m[3]
+    when m[2]:
+      frame Z q[3·i+2]
+    when m[3]:
+      frame Z q[3·i+2]
+  prepare |T> -> anc[0]
+  measure Z q[3·i] Z q[3·i+1] Z anc[0] -> m[0]
   measure X anc[0] -> m[1]
   when m[1]:
     frame Z q[3·i] Z q[3·i+1]
+  when m[0]:
+    prepare |Y+> -> anc[0]
+    measure Z q[3·i] Z q[3·i+1] Z anc[0] -> m[2]
+    measure X anc[0] -> m[3]
+    when m[2]:
+      frame Z q[3·i] Z q[3·i+1]
+    when m[3]:
+      frame Z q[3·i] Z q[3·i+1]
+  prepare |Y+> -> anc[0]
+  measure Z q[3·i] Z q[3·i+1] Z anc[0] -> m[4]
+  measure X anc[0] -> m[5]
+  when m[4]:
+    frame Z q[3·i] Z q[3·i+1]
+  when m[5]:
+    frame Z q[3·i] Z q[3·i+1]
+  frame Z q[3·i] Z q[3·i+1]
   prepare |T> -> anc[0]
   measure Z q[3·i] Z q[3·i+2] Z anc[0] -> m[0]
-  when m[0]:
-    frame(-pi/2^2) Z q[3·i] Z q[3·i+2]
   measure X anc[0] -> m[1]
   when m[1]:
     frame Z q[3·i] Z q[3·i+2]
+  when m[0]:
+    prepare |Y+> -> anc[0]
+    measure Z q[3·i] Z q[3·i+2] Z anc[0] -> m[2]
+    measure X anc[0] -> m[3]
+    when m[2]:
+      frame Z q[3·i] Z q[3·i+2]
+    when m[3]:
+      frame Z q[3·i] Z q[3·i+2]
+  prepare |Y+> -> anc[0]
+  measure Z q[3·i] Z q[3·i+2] Z anc[0] -> m[4]
+  measure X anc[0] -> m[5]
+  when m[4]:
+    frame Z q[3·i] Z q[3·i+2]
+  when m[5]:
+    frame Z q[3·i] Z q[3·i+2]
+  frame Z q[3·i] Z q[3·i+2]
   prepare |T> -> anc[0]
   measure Z q[3·i+1] Z q[3·i+2] Z anc[0] -> m[0]
-  when m[0]:
-    frame(-pi/2^2) Z q[3·i+1] Z q[3·i+2]
   measure X anc[0] -> m[1]
   when m[1]:
     frame Z q[3·i+1] Z q[3·i+2]
+  when m[0]:
+    prepare |Y+> -> anc[0]
+    measure Z q[3·i+1] Z q[3·i+2] Z anc[0] -> m[2]
+    measure X anc[0] -> m[3]
+    when m[2]:
+      frame Z q[3·i+1] Z q[3·i+2]
+    when m[3]:
+      frame Z q[3·i+1] Z q[3·i+2]
+  prepare |Y+> -> anc[0]
+  measure Z q[3·i+1] Z q[3·i+2] Z anc[0] -> m[4]
+  measure X anc[0] -> m[5]
+  when m[4]:
+    frame Z q[3·i+1] Z q[3·i+2]
+  when m[5]:
+    frame Z q[3·i+1] Z q[3·i+2]
+  frame Z q[3·i+1] Z q[3·i+2]
   prepare |T> -> anc[0]
   measure Z q[3·i] Z q[3·i+1] Z q[3·i+2] Z anc[0] -> m[0]
-  when m[0]:
-    frame(pi/2^2) Z q[3·i] Z q[3·i+1] Z q[3·i+2]
   measure X anc[0] -> m[1]
   when m[1]:
     frame Z q[3·i] Z q[3·i+1] Z q[3·i+2]
-  frame(pi/2^2) Z q[3·i+2]
-  frame(pi/2^2) X q[3·i+2]
-  frame(pi/2^2) Z q[3·i+2]
-  frame(pi/2^2) Z q[3·(i-1)+2] X q[3·i+2]
-  frame(-pi/2^2) Z q[3·(i-1)+2]
-  frame(-pi/2^2) X q[3·i+2]
-  frame(pi/2^2) Z q[3·i+2] X q[3·(i+1)]
-  frame(-pi/2^2) Z q[3·i+2]
-  frame(-pi/2^2) X q[3·(i+1)]
-  frame(pi/2^2) Z q[3·i+2] X q[3·(i+1)+1]
-  frame(-pi/2^2) Z q[3·i+2]
-  frame(-pi/2^2) X q[3·(i+1)+1]
+  when m[0]:
+    prepare |Y+> -> anc[0]
+    measure Z q[3·i] Z q[3·i+1] Z q[3·i+2] Z anc[0] -> m[2]
+    measure X anc[0] -> m[3]
+    when m[2]:
+      frame Z q[3·i] Z q[3·i+1] Z q[3·i+2]
+    when m[3]:
+      frame Z q[3·i] Z q[3·i+1] Z q[3·i+2]
+  prepare |Y+> -> anc[0]
+  measure Z q[3·i+2] Z anc[0] -> m[0]
+  measure X anc[0] -> m[1]
+  when m[0]:
+    frame Z q[3·i+2]
+  when m[1]:
+    frame Z q[3·i+2]
+  prepare |Y+> -> anc[0]
+  measure X q[3·i+2] Z anc[0] -> m[0]
+  measure X anc[0] -> m[1]
+  when m[0]:
+    frame X q[3·i+2]
+  when m[1]:
+    frame X q[3·i+2]
+  prepare |Y+> -> anc[0]
+  measure Z q[3·i+2] Z anc[0] -> m[0]
+  measure X anc[0] -> m[1]
+  when m[0]:
+    frame Z q[3·i+2]
+  when m[1]:
+    frame Z q[3·i+2]
+  prepare |Y+> -> anc[0]
+  measure Z q[3·(i-1)+2] X q[3·i+2] Z anc[0] -> m[0]
+  measure X anc[0] -> m[1]
+  when m[0]:
+    frame Z q[3·(i-1)+2] X q[3·i+2]
+  when m[1]:
+    frame Z q[3·(i-1)+2] X q[3·i+2]
+  prepare |Y+> -> anc[0]
+  measure Z q[3·(i-1)+2] Z anc[0] -> m[0]
+  measure X anc[0] -> m[1]
+  when m[0]:
+    frame Z q[3·(i-1)+2]
+  when m[1]:
+    frame Z q[3·(i-1)+2]
+  frame Z q[3·(i-1)+2]
+  prepare |Y+> -> anc[0]
+  measure X q[3·i+2] Z anc[0] -> m[0]
+  measure X anc[0] -> m[1]
+  when m[0]:
+    frame X q[3·i+2]
+  when m[1]:
+    frame X q[3·i+2]
+  frame X q[3·i+2]
+  prepare |Y+> -> anc[0]
+  measure Z q[3·i+2] X q[3·(i+1)] Z anc[0] -> m[0]
+  measure X anc[0] -> m[1]
+  when m[0]:
+    frame Z q[3·i+2] X q[3·(i+1)]
+  when m[1]:
+    frame Z q[3·i+2] X q[3·(i+1)]
+  prepare |Y+> -> anc[0]
+  measure Z q[3·i+2] Z anc[0] -> m[0]
+  measure X anc[0] -> m[1]
+  when m[0]:
+    frame Z q[3·i+2]
+  when m[1]:
+    frame Z q[3·i+2]
+  frame Z q[3·i+2]
+  prepare |Y+> -> anc[0]
+  measure X q[3·(i+1)] Z anc[0] -> m[0]
+  measure X anc[0] -> m[1]
+  when m[0]:
+    frame X q[3·(i+1)]
+  when m[1]:
+    frame X q[3·(i+1)]
+  frame X q[3·(i+1)]
+  prepare |Y+> -> anc[0]
+  measure Z q[3·i+2] X q[3·(i+1)+1] Z anc[0] -> m[0]
+  measure X anc[0] -> m[1]
+  when m[0]:
+    frame Z q[3·i+2] X q[3·(i+1)+1]
+  when m[1]:
+    frame Z q[3·i+2] X q[3·(i+1)+1]
+  prepare |Y+> -> anc[0]
+  measure Z q[3·i+2] Z anc[0] -> m[0]
+  measure X anc[0] -> m[1]
+  when m[0]:
+    frame Z q[3·i+2]
+  when m[1]:
+    frame Z q[3·i+2]
+  frame Z q[3·i+2]
+  prepare |Y+> -> anc[0]
+  measure X q[3·(i+1)+1] Z anc[0] -> m[0]
+  measure X anc[0] -> m[1]
+  when m[0]:
+    frame X q[3·(i+1)+1]
+  when m[1]:
+    frame X q[3·(i+1)+1]
+  frame X q[3·(i+1)+1]
 
 gadget gidneyFirst():
-  frame(pi/2^2) Z q[2]
-  frame(pi/2^2) X q[2]
-  frame(pi/2^2) Z q[2]
-  prepare |T> -> anc[0]
-  measure Z q[0] Z anc[0] -> m[0]
-  when m[0]:
-    frame(pi/2^2) Z q[0]
-  measure X anc[0] -> m[1]
-  when m[1]:
-    frame Z q[0]
-  prepare |T> -> anc[0]
-  measure Z q[1] Z anc[0] -> m[0]
-  when m[0]:
-    frame(pi/2^2) Z q[1]
-  measure X anc[0] -> m[1]
-  when m[1]:
-    frame Z q[1]
-  prepare |T> -> anc[0]
+  prepare |Y+> -> anc[0]
   measure Z q[2] Z anc[0] -> m[0]
-  when m[0]:
-    frame(pi/2^2) Z q[2]
   measure X anc[0] -> m[1]
+  when m[0]:
+    frame Z q[2]
+  when m[1]:
+    frame Z q[2]
+  prepare |Y+> -> anc[0]
+  measure X q[2] Z anc[0] -> m[0]
+  measure X anc[0] -> m[1]
+  when m[0]:
+    frame X q[2]
+  when m[1]:
+    frame X q[2]
+  prepare |Y+> -> anc[0]
+  measure Z q[2] Z anc[0] -> m[0]
+  measure X anc[0] -> m[1]
+  when m[0]:
+    frame Z q[2]
   when m[1]:
     frame Z q[2]
   prepare |T> -> anc[0]
-  measure Z q[0] Z q[1] Z anc[0] -> m[0]
+  measure Z q[0] Z anc[0] -> m[0]
+  measure X anc[0] -> m[1]
+  when m[1]:
+    frame Z q[0]
   when m[0]:
-    frame(-pi/2^2) Z q[0] Z q[1]
+    prepare |Y+> -> anc[0]
+    measure Z q[0] Z anc[0] -> m[2]
+    measure X anc[0] -> m[3]
+    when m[2]:
+      frame Z q[0]
+    when m[3]:
+      frame Z q[0]
+  prepare |T> -> anc[0]
+  measure Z q[1] Z anc[0] -> m[0]
+  measure X anc[0] -> m[1]
+  when m[1]:
+    frame Z q[1]
+  when m[0]:
+    prepare |Y+> -> anc[0]
+    measure Z q[1] Z anc[0] -> m[2]
+    measure X anc[0] -> m[3]
+    when m[2]:
+      frame Z q[1]
+    when m[3]:
+      frame Z q[1]
+  prepare |T> -> anc[0]
+  measure Z q[2] Z anc[0] -> m[0]
+  measure X anc[0] -> m[1]
+  when m[1]:
+    frame Z q[2]
+  when m[0]:
+    prepare |Y+> -> anc[0]
+    measure Z q[2] Z anc[0] -> m[2]
+    measure X anc[0] -> m[3]
+    when m[2]:
+      frame Z q[2]
+    when m[3]:
+      frame Z q[2]
+  prepare |T> -> anc[0]
+  measure Z q[0] Z q[1] Z anc[0] -> m[0]
   measure X anc[0] -> m[1]
   when m[1]:
     frame Z q[0] Z q[1]
+  when m[0]:
+    prepare |Y+> -> anc[0]
+    measure Z q[0] Z q[1] Z anc[0] -> m[2]
+    measure X anc[0] -> m[3]
+    when m[2]:
+      frame Z q[0] Z q[1]
+    when m[3]:
+      frame Z q[0] Z q[1]
+  prepare |Y+> -> anc[0]
+  measure Z q[0] Z q[1] Z anc[0] -> m[4]
+  measure X anc[0] -> m[5]
+  when m[4]:
+    frame Z q[0] Z q[1]
+  when m[5]:
+    frame Z q[0] Z q[1]
+  frame Z q[0] Z q[1]
   prepare |T> -> anc[0]
   measure Z q[0] Z q[2] Z anc[0] -> m[0]
-  when m[0]:
-    frame(-pi/2^2) Z q[0] Z q[2]
   measure X anc[0] -> m[1]
   when m[1]:
     frame Z q[0] Z q[2]
+  when m[0]:
+    prepare |Y+> -> anc[0]
+    measure Z q[0] Z q[2] Z anc[0] -> m[2]
+    measure X anc[0] -> m[3]
+    when m[2]:
+      frame Z q[0] Z q[2]
+    when m[3]:
+      frame Z q[0] Z q[2]
+  prepare |Y+> -> anc[0]
+  measure Z q[0] Z q[2] Z anc[0] -> m[4]
+  measure X anc[0] -> m[5]
+  when m[4]:
+    frame Z q[0] Z q[2]
+  when m[5]:
+    frame Z q[0] Z q[2]
+  frame Z q[0] Z q[2]
   prepare |T> -> anc[0]
   measure Z q[1] Z q[2] Z anc[0] -> m[0]
-  when m[0]:
-    frame(-pi/2^2) Z q[1] Z q[2]
   measure X anc[0] -> m[1]
   when m[1]:
     frame Z q[1] Z q[2]
+  when m[0]:
+    prepare |Y+> -> anc[0]
+    measure Z q[1] Z q[2] Z anc[0] -> m[2]
+    measure X anc[0] -> m[3]
+    when m[2]:
+      frame Z q[1] Z q[2]
+    when m[3]:
+      frame Z q[1] Z q[2]
+  prepare |Y+> -> anc[0]
+  measure Z q[1] Z q[2] Z anc[0] -> m[4]
+  measure X anc[0] -> m[5]
+  when m[4]:
+    frame Z q[1] Z q[2]
+  when m[5]:
+    frame Z q[1] Z q[2]
+  frame Z q[1] Z q[2]
   prepare |T> -> anc[0]
   measure Z q[0] Z q[1] Z q[2] Z anc[0] -> m[0]
-  when m[0]:
-    frame(pi/2^2) Z q[0] Z q[1] Z q[2]
   measure X anc[0] -> m[1]
   when m[1]:
     frame Z q[0] Z q[1] Z q[2]
-  frame(pi/2^2) Z q[2]
-  frame(pi/2^2) X q[2]
-  frame(pi/2^2) Z q[2]
-  frame(pi/2^2) Z q[2] X q[3]
-  frame(-pi/2^2) Z q[2]
-  frame(-pi/2^2) X q[3]
-  frame(pi/2^2) Z q[2] X q[4]
-  frame(-pi/2^2) Z q[2]
-  frame(-pi/2^2) X q[4]
+  when m[0]:
+    prepare |Y+> -> anc[0]
+    measure Z q[0] Z q[1] Z q[2] Z anc[0] -> m[2]
+    measure X anc[0] -> m[3]
+    when m[2]:
+      frame Z q[0] Z q[1] Z q[2]
+    when m[3]:
+      frame Z q[0] Z q[1] Z q[2]
+  prepare |Y+> -> anc[0]
+  measure Z q[2] Z anc[0] -> m[0]
+  measure X anc[0] -> m[1]
+  when m[0]:
+    frame Z q[2]
+  when m[1]:
+    frame Z q[2]
+  prepare |Y+> -> anc[0]
+  measure X q[2] Z anc[0] -> m[0]
+  measure X anc[0] -> m[1]
+  when m[0]:
+    frame X q[2]
+  when m[1]:
+    frame X q[2]
+  prepare |Y+> -> anc[0]
+  measure Z q[2] Z anc[0] -> m[0]
+  measure X anc[0] -> m[1]
+  when m[0]:
+    frame Z q[2]
+  when m[1]:
+    frame Z q[2]
+  prepare |Y+> -> anc[0]
+  measure Z q[2] X q[3] Z anc[0] -> m[0]
+  measure X anc[0] -> m[1]
+  when m[0]:
+    frame Z q[2] X q[3]
+  when m[1]:
+    frame Z q[2] X q[3]
+  prepare |Y+> -> anc[0]
+  measure Z q[2] Z anc[0] -> m[0]
+  measure X anc[0] -> m[1]
+  when m[0]:
+    frame Z q[2]
+  when m[1]:
+    frame Z q[2]
+  frame Z q[2]
+  prepare |Y+> -> anc[0]
+  measure X q[3] Z anc[0] -> m[0]
+  measure X anc[0] -> m[1]
+  when m[0]:
+    frame X q[3]
+  when m[1]:
+    frame X q[3]
+  frame X q[3]
+  prepare |Y+> -> anc[0]
+  measure Z q[2] X q[4] Z anc[0] -> m[0]
+  measure X anc[0] -> m[1]
+  when m[0]:
+    frame Z q[2] X q[4]
+  when m[1]:
+    frame Z q[2] X q[4]
+  prepare |Y+> -> anc[0]
+  measure Z q[2] Z anc[0] -> m[0]
+  measure X anc[0] -> m[1]
+  when m[0]:
+    frame Z q[2]
+  when m[1]:
+    frame Z q[2]
+  frame Z q[2]
+  prepare |Y+> -> anc[0]
+  measure X q[4] Z anc[0] -> m[0]
+  measure X anc[0] -> m[1]
+  when m[0]:
+    frame X q[4]
+  when m[1]:
+    frame X q[4]
+  frame X q[4]
 
 gadget gidneyLast(i):
-  frame(pi/2^2) Z q[3·i+2]
-  frame(pi/2^2) X q[3·i+2]
-  frame(pi/2^2) Z q[3·i+2]
-  prepare |T> -> anc[0]
-  measure Z q[3·i] Z anc[0] -> m[0]
-  when m[0]:
-    frame(pi/2^2) Z q[3·i]
-  measure X anc[0] -> m[1]
-  when m[1]:
-    frame Z q[3·i]
-  prepare |T> -> anc[0]
-  measure Z q[3·i+1] Z anc[0] -> m[0]
-  when m[0]:
-    frame(pi/2^2) Z q[3·i+1]
-  measure X anc[0] -> m[1]
-  when m[1]:
-    frame Z q[3·i+1]
-  prepare |T> -> anc[0]
+  prepare |Y+> -> anc[0]
   measure Z q[3·i+2] Z anc[0] -> m[0]
-  when m[0]:
-    frame(pi/2^2) Z q[3·i+2]
   measure X anc[0] -> m[1]
+  when m[0]:
+    frame Z q[3·i+2]
+  when m[1]:
+    frame Z q[3·i+2]
+  prepare |Y+> -> anc[0]
+  measure X q[3·i+2] Z anc[0] -> m[0]
+  measure X anc[0] -> m[1]
+  when m[0]:
+    frame X q[3·i+2]
+  when m[1]:
+    frame X q[3·i+2]
+  prepare |Y+> -> anc[0]
+  measure Z q[3·i+2] Z anc[0] -> m[0]
+  measure X anc[0] -> m[1]
+  when m[0]:
+    frame Z q[3·i+2]
   when m[1]:
     frame Z q[3·i+2]
   prepare |T> -> anc[0]
-  measure Z q[3·i] Z q[3·i+1] Z anc[0] -> m[0]
+  measure Z q[3·i] Z anc[0] -> m[0]
+  measure X anc[0] -> m[1]
+  when m[1]:
+    frame Z q[3·i]
   when m[0]:
-    frame(-pi/2^2) Z q[3·i] Z q[3·i+1]
+    prepare |Y+> -> anc[0]
+    measure Z q[3·i] Z anc[0] -> m[2]
+    measure X anc[0] -> m[3]
+    when m[2]:
+      frame Z q[3·i]
+    when m[3]:
+      frame Z q[3·i]
+  prepare |T> -> anc[0]
+  measure Z q[3·i+1] Z anc[0] -> m[0]
+  measure X anc[0] -> m[1]
+  when m[1]:
+    frame Z q[3·i+1]
+  when m[0]:
+    prepare |Y+> -> anc[0]
+    measure Z q[3·i+1] Z anc[0] -> m[2]
+    measure X anc[0] -> m[3]
+    when m[2]:
+      frame Z q[3·i+1]
+    when m[3]:
+      frame Z q[3·i+1]
+  prepare |T> -> anc[0]
+  measure Z q[3·i+2] Z anc[0] -> m[0]
+  measure X anc[0] -> m[1]
+  when m[1]:
+    frame Z q[3·i+2]
+  when m[0]:
+    prepare |Y+> -> anc[0]
+    measure Z q[3·i+2] Z anc[0] -> m[2]
+    measure X anc[0] -> m[3]
+    when m[2]:
+      frame Z q[3·i+2]
+    when m[3]:
+      frame Z q[3·i+2]
+  prepare |T> -> anc[0]
+  measure Z q[3·i] Z q[3·i+1] Z anc[0] -> m[0]
   measure X anc[0] -> m[1]
   when m[1]:
     frame Z q[3·i] Z q[3·i+1]
+  when m[0]:
+    prepare |Y+> -> anc[0]
+    measure Z q[3·i] Z q[3·i+1] Z anc[0] -> m[2]
+    measure X anc[0] -> m[3]
+    when m[2]:
+      frame Z q[3·i] Z q[3·i+1]
+    when m[3]:
+      frame Z q[3·i] Z q[3·i+1]
+  prepare |Y+> -> anc[0]
+  measure Z q[3·i] Z q[3·i+1] Z anc[0] -> m[4]
+  measure X anc[0] -> m[5]
+  when m[4]:
+    frame Z q[3·i] Z q[3·i+1]
+  when m[5]:
+    frame Z q[3·i] Z q[3·i+1]
+  frame Z q[3·i] Z q[3·i+1]
   prepare |T> -> anc[0]
   measure Z q[3·i] Z q[3·i+2] Z anc[0] -> m[0]
-  when m[0]:
-    frame(-pi/2^2) Z q[3·i] Z q[3·i+2]
   measure X anc[0] -> m[1]
   when m[1]:
     frame Z q[3·i] Z q[3·i+2]
+  when m[0]:
+    prepare |Y+> -> anc[0]
+    measure Z q[3·i] Z q[3·i+2] Z anc[0] -> m[2]
+    measure X anc[0] -> m[3]
+    when m[2]:
+      frame Z q[3·i] Z q[3·i+2]
+    when m[3]:
+      frame Z q[3·i] Z q[3·i+2]
+  prepare |Y+> -> anc[0]
+  measure Z q[3·i] Z q[3·i+2] Z anc[0] -> m[4]
+  measure X anc[0] -> m[5]
+  when m[4]:
+    frame Z q[3·i] Z q[3·i+2]
+  when m[5]:
+    frame Z q[3·i] Z q[3·i+2]
+  frame Z q[3·i] Z q[3·i+2]
   prepare |T> -> anc[0]
   measure Z q[3·i+1] Z q[3·i+2] Z anc[0] -> m[0]
-  when m[0]:
-    frame(-pi/2^2) Z q[3·i+1] Z q[3·i+2]
   measure X anc[0] -> m[1]
   when m[1]:
     frame Z q[3·i+1] Z q[3·i+2]
+  when m[0]:
+    prepare |Y+> -> anc[0]
+    measure Z q[3·i+1] Z q[3·i+2] Z anc[0] -> m[2]
+    measure X anc[0] -> m[3]
+    when m[2]:
+      frame Z q[3·i+1] Z q[3·i+2]
+    when m[3]:
+      frame Z q[3·i+1] Z q[3·i+2]
+  prepare |Y+> -> anc[0]
+  measure Z q[3·i+1] Z q[3·i+2] Z anc[0] -> m[4]
+  measure X anc[0] -> m[5]
+  when m[4]:
+    frame Z q[3·i+1] Z q[3·i+2]
+  when m[5]:
+    frame Z q[3·i+1] Z q[3·i+2]
+  frame Z q[3·i+1] Z q[3·i+2]
   prepare |T> -> anc[0]
   measure Z q[3·i] Z q[3·i+1] Z q[3·i+2] Z anc[0] -> m[0]
-  when m[0]:
-    frame(pi/2^2) Z q[3·i] Z q[3·i+1] Z q[3·i+2]
   measure X anc[0] -> m[1]
   when m[1]:
     frame Z q[3·i] Z q[3·i+1] Z q[3·i+2]
-  frame(pi/2^2) Z q[3·i+2]
-  frame(pi/2^2) X q[3·i+2]
-  frame(pi/2^2) Z q[3·i+2]
+  when m[0]:
+    prepare |Y+> -> anc[0]
+    measure Z q[3·i] Z q[3·i+1] Z q[3·i+2] Z anc[0] -> m[2]
+    measure X anc[0] -> m[3]
+    when m[2]:
+      frame Z q[3·i] Z q[3·i+1] Z q[3·i+2]
+    when m[3]:
+      frame Z q[3·i] Z q[3·i+1] Z q[3·i+2]
+  prepare |Y+> -> anc[0]
+  measure Z q[3·i+2] Z anc[0] -> m[0]
+  measure X anc[0] -> m[1]
+  when m[0]:
+    frame Z q[3·i+2]
+  when m[1]:
+    frame Z q[3·i+2]
+  prepare |Y+> -> anc[0]
+  measure X q[3·i+2] Z anc[0] -> m[0]
+  measure X anc[0] -> m[1]
+  when m[0]:
+    frame X q[3·i+2]
+  when m[1]:
+    frame X q[3·i+2]
+  prepare |Y+> -> anc[0]
+  measure Z q[3·i+2] Z anc[0] -> m[0]
+  measure X anc[0] -> m[1]
+  when m[0]:
+    frame Z q[3·i+2]
+  when m[1]:
+    frame Z q[3·i+2]
   if i != 0:
-    frame(pi/2^2) Z q[3·(i-1)+2] X q[3·i+2]
-    frame(-pi/2^2) Z q[3·(i-1)+2]
-    frame(-pi/2^2) X q[3·i+2]
+    prepare |Y+> -> anc[0]
+    measure Z q[3·(i-1)+2] X q[3·i+2] Z anc[0] -> m[0]
+    measure X anc[0] -> m[1]
+    when m[0]:
+      frame Z q[3·(i-1)+2] X q[3·i+2]
+    when m[1]:
+      frame Z q[3·(i-1)+2] X q[3·i+2]
+    prepare |Y+> -> anc[0]
+    measure Z q[3·(i-1)+2] Z anc[0] -> m[0]
+    measure X anc[0] -> m[1]
+    when m[0]:
+      frame Z q[3·(i-1)+2]
+    when m[1]:
+      frame Z q[3·(i-1)+2]
+    frame Z q[3·(i-1)+2]
+    prepare |Y+> -> anc[0]
+    measure X q[3·i+2] Z anc[0] -> m[0]
+    measure X anc[0] -> m[1]
+    when m[0]:
+      frame X q[3·i+2]
+    when m[1]:
+      frame X q[3·i+2]
+    frame X q[3·i+2]
 
 gadget finalCxCascade(n):
   for 0 <= i < n:
-    frame(pi/2^2) Z q[3·i] X q[3·i+1]
-    frame(-pi/2^2) Z q[3·i]
-    frame(-pi/2^2) X q[3·i+1]
+    prepare |Y+> -> anc[0]
+    measure Z q[3·i] X q[3·i+1] Z anc[0] -> m[0]
+    measure X anc[0] -> m[1]
+    when m[0]:
+      frame Z q[3·i] X q[3·i+1]
+    when m[1]:
+      frame Z q[3·i] X q[3·i+1]
+    prepare |Y+> -> anc[0]
+    measure Z q[3·i] Z anc[0] -> m[0]
+    measure X anc[0] -> m[1]
+    when m[0]:
+      frame Z q[3·i]
+    when m[1]:
+      frame Z q[3·i]
+    frame Z q[3·i]
+    prepare |Y+> -> anc[0]
+    measure X q[3·i+1] Z anc[0] -> m[0]
+    measure X anc[0] -> m[1]
+    when m[0]:
+      frame X q[3·i+1]
+    when m[1]:
+      frame X q[3·i+1]
+    frame X q[3·i+1]
 
 gadget gidneyMeasReverse(n, cb):
   gidneyMeasLastRev(n-1, cb) @ id()
@@ -220,59 +666,293 @@ gadget gidneyMeasReverse(n, cb):
 
 gadget gidneyMeasLastRev(i, cb):
   if i != 0:
-    frame(pi/2^2) Z q[3·(i-1)+2] X q[3·i+2]
-    frame(-pi/2^2) Z q[3·(i-1)+2]
-    frame(-pi/2^2) X q[3·i+2]
-  frame(pi/2^2) Z q[3·i+2]
-  frame(pi/2^2) X q[3·i+2]
-  frame(pi/2^2) Z q[3·i+2]
+    prepare |Y+> -> anc[0]
+    measure Z q[3·(i-1)+2] X q[3·i+2] Z anc[0] -> m[0]
+    measure X anc[0] -> m[1]
+    when m[0]:
+      frame Z q[3·(i-1)+2] X q[3·i+2]
+    when m[1]:
+      frame Z q[3·(i-1)+2] X q[3·i+2]
+    prepare |Y+> -> anc[0]
+    measure Z q[3·(i-1)+2] Z anc[0] -> m[0]
+    measure X anc[0] -> m[1]
+    when m[0]:
+      frame Z q[3·(i-1)+2]
+    when m[1]:
+      frame Z q[3·(i-1)+2]
+    frame Z q[3·(i-1)+2]
+    prepare |Y+> -> anc[0]
+    measure X q[3·i+2] Z anc[0] -> m[0]
+    measure X anc[0] -> m[1]
+    when m[0]:
+      frame X q[3·i+2]
+    when m[1]:
+      frame X q[3·i+2]
+    frame X q[3·i+2]
+  prepare |Y+> -> anc[0]
+  measure Z q[3·i+2] Z anc[0] -> m[0]
+  measure X anc[0] -> m[1]
+  when m[0]:
+    frame Z q[3·i+2]
+  when m[1]:
+    frame Z q[3·i+2]
+  prepare |Y+> -> anc[0]
+  measure X q[3·i+2] Z anc[0] -> m[0]
+  measure X anc[0] -> m[1]
+  when m[0]:
+    frame X q[3·i+2]
+  when m[1]:
+    frame X q[3·i+2]
+  prepare |Y+> -> anc[0]
+  measure Z q[3·i+2] Z anc[0] -> m[0]
+  measure X anc[0] -> m[1]
+  when m[0]:
+    frame Z q[3·i+2]
+  when m[1]:
+    frame Z q[3·i+2]
   measure Z q[3·i+2] -> c[cb]
   when c[cb]:
     frame X q[3·i+1]
-    frame(-pi/2^(0+2)) Z q[3·i]
-    frame(-pi/2^(0+2)) Z q[3·i+1]
-    frame(pi/2^(0+2)) Z q[3·i] Z q[3·i+1]
+    prepare |Y+> -> anc[0]
+    measure Z q[3·i] Z anc[0] -> m[0]
+    measure X anc[0] -> m[1]
+    when m[0]:
+      frame Z q[3·i]
+    when m[1]:
+      frame Z q[3·i]
+    frame Z q[3·i]
+    prepare |Y+> -> anc[0]
+    measure Z q[3·i+1] Z anc[0] -> m[0]
+    measure X anc[0] -> m[1]
+    when m[0]:
+      frame Z q[3·i+1]
+    when m[1]:
+      frame Z q[3·i+1]
+    frame Z q[3·i+1]
+    prepare |Y+> -> anc[0]
+    measure Z q[3·i] Z q[3·i+1] Z anc[0] -> m[0]
+    measure X anc[0] -> m[1]
+    when m[0]:
+      frame Z q[3·i] Z q[3·i+1]
+    when m[1]:
+      frame Z q[3·i] Z q[3·i+1]
     frame X q[3·i+1]
     frame X q[3·i+2]
 
 gadget gidneyMeasInteriorRev(i, cb):
-  frame(pi/2^2) Z q[3·i+2] X q[3·(i+1)+1]
-  frame(-pi/2^2) Z q[3·i+2]
-  frame(-pi/2^2) X q[3·(i+1)+1]
-  frame(pi/2^2) Z q[3·i+2] X q[3·(i+1)]
-  frame(-pi/2^2) Z q[3·i+2]
-  frame(-pi/2^2) X q[3·(i+1)]
-  frame(pi/2^2) Z q[3·(i-1)+2] X q[3·i+2]
-  frame(-pi/2^2) Z q[3·(i-1)+2]
-  frame(-pi/2^2) X q[3·i+2]
-  frame(pi/2^2) Z q[3·i+2]
-  frame(pi/2^2) X q[3·i+2]
-  frame(pi/2^2) Z q[3·i+2]
+  prepare |Y+> -> anc[0]
+  measure Z q[3·i+2] X q[3·(i+1)+1] Z anc[0] -> m[0]
+  measure X anc[0] -> m[1]
+  when m[0]:
+    frame Z q[3·i+2] X q[3·(i+1)+1]
+  when m[1]:
+    frame Z q[3·i+2] X q[3·(i+1)+1]
+  prepare |Y+> -> anc[0]
+  measure Z q[3·i+2] Z anc[0] -> m[0]
+  measure X anc[0] -> m[1]
+  when m[0]:
+    frame Z q[3·i+2]
+  when m[1]:
+    frame Z q[3·i+2]
+  frame Z q[3·i+2]
+  prepare |Y+> -> anc[0]
+  measure X q[3·(i+1)+1] Z anc[0] -> m[0]
+  measure X anc[0] -> m[1]
+  when m[0]:
+    frame X q[3·(i+1)+1]
+  when m[1]:
+    frame X q[3·(i+1)+1]
+  frame X q[3·(i+1)+1]
+  prepare |Y+> -> anc[0]
+  measure Z q[3·i+2] X q[3·(i+1)] Z anc[0] -> m[0]
+  measure X anc[0] -> m[1]
+  when m[0]:
+    frame Z q[3·i+2] X q[3·(i+1)]
+  when m[1]:
+    frame Z q[3·i+2] X q[3·(i+1)]
+  prepare |Y+> -> anc[0]
+  measure Z q[3·i+2] Z anc[0] -> m[0]
+  measure X anc[0] -> m[1]
+  when m[0]:
+    frame Z q[3·i+2]
+  when m[1]:
+    frame Z q[3·i+2]
+  frame Z q[3·i+2]
+  prepare |Y+> -> anc[0]
+  measure X q[3·(i+1)] Z anc[0] -> m[0]
+  measure X anc[0] -> m[1]
+  when m[0]:
+    frame X q[3·(i+1)]
+  when m[1]:
+    frame X q[3·(i+1)]
+  frame X q[3·(i+1)]
+  prepare |Y+> -> anc[0]
+  measure Z q[3·(i-1)+2] X q[3·i+2] Z anc[0] -> m[0]
+  measure X anc[0] -> m[1]
+  when m[0]:
+    frame Z q[3·(i-1)+2] X q[3·i+2]
+  when m[1]:
+    frame Z q[3·(i-1)+2] X q[3·i+2]
+  prepare |Y+> -> anc[0]
+  measure Z q[3·(i-1)+2] Z anc[0] -> m[0]
+  measure X anc[0] -> m[1]
+  when m[0]:
+    frame Z q[3·(i-1)+2]
+  when m[1]:
+    frame Z q[3·(i-1)+2]
+  frame Z q[3·(i-1)+2]
+  prepare |Y+> -> anc[0]
+  measure X q[3·i+2] Z anc[0] -> m[0]
+  measure X anc[0] -> m[1]
+  when m[0]:
+    frame X q[3·i+2]
+  when m[1]:
+    frame X q[3·i+2]
+  frame X q[3·i+2]
+  prepare |Y+> -> anc[0]
+  measure Z q[3·i+2] Z anc[0] -> m[0]
+  measure X anc[0] -> m[1]
+  when m[0]:
+    frame Z q[3·i+2]
+  when m[1]:
+    frame Z q[3·i+2]
+  prepare |Y+> -> anc[0]
+  measure X q[3·i+2] Z anc[0] -> m[0]
+  measure X anc[0] -> m[1]
+  when m[0]:
+    frame X q[3·i+2]
+  when m[1]:
+    frame X q[3·i+2]
+  prepare |Y+> -> anc[0]
+  measure Z q[3·i+2] Z anc[0] -> m[0]
+  measure X anc[0] -> m[1]
+  when m[0]:
+    frame Z q[3·i+2]
+  when m[1]:
+    frame Z q[3·i+2]
   measure Z q[3·i+2] -> c[cb]
   when c[cb]:
     frame X q[3·i+1]
-    frame(-pi/2^(0+2)) Z q[3·i]
-    frame(-pi/2^(0+2)) Z q[3·i+1]
-    frame(pi/2^(0+2)) Z q[3·i] Z q[3·i+1]
+    prepare |Y+> -> anc[0]
+    measure Z q[3·i] Z anc[0] -> m[0]
+    measure X anc[0] -> m[1]
+    when m[0]:
+      frame Z q[3·i]
+    when m[1]:
+      frame Z q[3·i]
+    frame Z q[3·i]
+    prepare |Y+> -> anc[0]
+    measure Z q[3·i+1] Z anc[0] -> m[0]
+    measure X anc[0] -> m[1]
+    when m[0]:
+      frame Z q[3·i+1]
+    when m[1]:
+      frame Z q[3·i+1]
+    frame Z q[3·i+1]
+    prepare |Y+> -> anc[0]
+    measure Z q[3·i] Z q[3·i+1] Z anc[0] -> m[0]
+    measure X anc[0] -> m[1]
+    when m[0]:
+      frame Z q[3·i] Z q[3·i+1]
+    when m[1]:
+      frame Z q[3·i] Z q[3·i+1]
     frame X q[3·i+1]
     frame X q[3·i+2]
 
 gadget gidneyMeasFirstRev(cb):
-  frame(pi/2^2) Z q[2] X q[4]
-  frame(-pi/2^2) Z q[2]
-  frame(-pi/2^2) X q[4]
-  frame(pi/2^2) Z q[2] X q[3]
-  frame(-pi/2^2) Z q[2]
-  frame(-pi/2^2) X q[3]
-  frame(pi/2^2) Z q[2]
-  frame(pi/2^2) X q[2]
-  frame(pi/2^2) Z q[2]
+  prepare |Y+> -> anc[0]
+  measure Z q[2] X q[4] Z anc[0] -> m[0]
+  measure X anc[0] -> m[1]
+  when m[0]:
+    frame Z q[2] X q[4]
+  when m[1]:
+    frame Z q[2] X q[4]
+  prepare |Y+> -> anc[0]
+  measure Z q[2] Z anc[0] -> m[0]
+  measure X anc[0] -> m[1]
+  when m[0]:
+    frame Z q[2]
+  when m[1]:
+    frame Z q[2]
+  frame Z q[2]
+  prepare |Y+> -> anc[0]
+  measure X q[4] Z anc[0] -> m[0]
+  measure X anc[0] -> m[1]
+  when m[0]:
+    frame X q[4]
+  when m[1]:
+    frame X q[4]
+  frame X q[4]
+  prepare |Y+> -> anc[0]
+  measure Z q[2] X q[3] Z anc[0] -> m[0]
+  measure X anc[0] -> m[1]
+  when m[0]:
+    frame Z q[2] X q[3]
+  when m[1]:
+    frame Z q[2] X q[3]
+  prepare |Y+> -> anc[0]
+  measure Z q[2] Z anc[0] -> m[0]
+  measure X anc[0] -> m[1]
+  when m[0]:
+    frame Z q[2]
+  when m[1]:
+    frame Z q[2]
+  frame Z q[2]
+  prepare |Y+> -> anc[0]
+  measure X q[3] Z anc[0] -> m[0]
+  measure X anc[0] -> m[1]
+  when m[0]:
+    frame X q[3]
+  when m[1]:
+    frame X q[3]
+  frame X q[3]
+  prepare |Y+> -> anc[0]
+  measure Z q[2] Z anc[0] -> m[0]
+  measure X anc[0] -> m[1]
+  when m[0]:
+    frame Z q[2]
+  when m[1]:
+    frame Z q[2]
+  prepare |Y+> -> anc[0]
+  measure X q[2] Z anc[0] -> m[0]
+  measure X anc[0] -> m[1]
+  when m[0]:
+    frame X q[2]
+  when m[1]:
+    frame X q[2]
+  prepare |Y+> -> anc[0]
+  measure Z q[2] Z anc[0] -> m[0]
+  measure X anc[0] -> m[1]
+  when m[0]:
+    frame Z q[2]
+  when m[1]:
+    frame Z q[2]
   measure Z q[2] -> c[cb]
   when c[cb]:
     frame X q[1]
-    frame(-pi/2^(0+2)) Z q[0]
-    frame(-pi/2^(0+2)) Z q[1]
-    frame(pi/2^(0+2)) Z q[0] Z q[1]
+    prepare |Y+> -> anc[0]
+    measure Z q[0] Z anc[0] -> m[0]
+    measure X anc[0] -> m[1]
+    when m[0]:
+      frame Z q[0]
+    when m[1]:
+      frame Z q[0]
+    frame Z q[0]
+    prepare |Y+> -> anc[0]
+    measure Z q[1] Z anc[0] -> m[0]
+    measure X anc[0] -> m[1]
+    when m[0]:
+      frame Z q[1]
+    when m[1]:
+      frame Z q[1]
+    frame Z q[1]
+    prepare |Y+> -> anc[0]
+    measure Z q[0] Z q[1] Z anc[0] -> m[0]
+    measure X anc[0] -> m[1]
+    when m[0]:
+      frame Z q[0] Z q[1]
+    when m[1]:
+      frame Z q[0] Z q[1]
     frame X q[1]
     frame X q[2]
 
@@ -280,37 +960,37 @@ program[q: 3·n, c: 3·n+n]:
   gidneyAddMeasured(n, 0) @ id()
 
 spec gidneyAddMeasured:
-  resource   { meas: (n-1)·28+14+(1+(n-2+1)), frame: (n-1)·55+23+(n·3+(12+((n-2)·18+15))), magicT: (n-1)·14+7, synthEps: 0 }
+  resource   { meas: (n-1)·122+52+(n·6+(19+((n-2)·31+25))), frame: (n-1)·124+50+(n·8+(25+((n-2)·41+33))), magicT: (n-1)·14+7, synthEps: 0 }
 
 spec gidneyForward:
-  resource   { meas: (n-1)·28+14, frame: (n-1)·55+23, magicT: (n-1)·14+7, synthEps: 0 }
+  resource   { meas: (n-1)·122+52, frame: (n-1)·124+50, magicT: (n-1)·14+7, synthEps: 0 }
 
 spec gidneyForwardProp:
-  resource   { meas: m·28, frame: m·55, magicT: m·14, synthEps: 0 }
+  resource   { meas: m·122, frame: m·124, magicT: m·14, synthEps: 0 }
 
 spec gidneyInterior:
-  resource   { meas: 14, frame: 29, magicT: 7, synthEps: 0 }
+  resource   { meas: 64, frame: 66, magicT: 7, synthEps: 0 }
 
 spec gidneyFirst:
-  resource   { meas: 14, frame: 26, magicT: 7, synthEps: 0 }
+  resource   { meas: 58, frame: 58, magicT: 7, synthEps: 0 }
 
 spec gidneyLast:
-  resource   { meas: 14, frame: 23, magicT: 7, synthEps: 0 }
+  resource   { meas: 52, frame: 50, magicT: 7, synthEps: 0 }
 
 spec finalCxCascade:
-  resource   { meas: 0, frame: n·3, magicT: 0, synthEps: 0 }
+  resource   { meas: n·6, frame: n·8, magicT: 0, synthEps: 0 }
 
 spec gidneyMeasReverse:
-  resource   { meas: 1+(n-2+1), frame: 12+((n-2)·18+15), magicT: 0, synthEps: 0 }
+  resource   { meas: 19+((n-2)·31+25), frame: 25+((n-2)·41+33), magicT: 0, synthEps: 0 }
 
 spec gidneyMeasLastRev:
-  resource   { meas: 1, frame: 12, magicT: 0, synthEps: 0 }
+  resource   { meas: 19, frame: 25, magicT: 0, synthEps: 0 }
 
 spec gidneyMeasInteriorRev:
-  resource   { meas: 1, frame: 18, magicT: 0, synthEps: 0 }
+  resource   { meas: 31, frame: 41, magicT: 0, synthEps: 0 }
 
 spec gidneyMeasFirstRev:
-  resource   { meas: 1, frame: 15, magicT: 0, synthEps: 0 }
+  resource   { meas: 25, frame: 33, magicT: 0, synthEps: 0 }
 
 spec program:
-  resource   { meas: (n-1)·28+14+(1+(n-2+1)), frame: (n-1)·55+23+(n·3+(12+((n-2)·18+15))), magicT: (n-1)·14+7, synthEps: 0, bound: exact }
+  resource   { meas: (n-1)·122+52+(n·6+(19+((n-2)·31+25))), frame: (n-1)·124+50+(n·8+(25+((n-2)·41+33))), magicT: (n-1)·14+7, synthEps: 0, bound: exact }

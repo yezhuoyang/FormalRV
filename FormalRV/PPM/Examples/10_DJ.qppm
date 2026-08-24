@@ -1,37 +1,173 @@
 params  theta, phaseNum, phaseDen, n, a
 
 gadget probe():
-  frame(pi/2^2) Z q[0] X q[1]
-  frame(-pi/2^2) Z q[0]
-  frame(-pi/2^2) X q[1]
+  prepare |Y+> -> anc[0]
+  measure Z q[0] X q[1] Z anc[0] -> m[0]
+  measure X anc[0] -> m[1]
+  when m[0]:
+    frame Z q[0] X q[1]
+  when m[1]:
+    frame Z q[0] X q[1]
+  prepare |Y+> -> anc[0]
+  measure Z q[0] Z anc[0] -> m[0]
+  measure X anc[0] -> m[1]
+  when m[0]:
+    frame Z q[0]
+  when m[1]:
+    frame Z q[0]
+  frame Z q[0]
+  prepare |Y+> -> anc[0]
+  measure X q[1] Z anc[0] -> m[0]
+  measure X anc[0] -> m[1]
+  when m[0]:
+    frame X q[1]
+  when m[1]:
+    frame X q[1]
+  frame X q[1]
 
 gadget kickbackCX(ctl, tgt):
-  frame(pi/2^2) Z q[ctl] X q[tgt]
-  frame(-pi/2^2) Z q[ctl]
-  frame(-pi/2^2) X q[tgt]
+  prepare |Y+> -> anc[0]
+  measure Z q[ctl] X q[tgt] Z anc[0] -> m[0]
+  measure X anc[0] -> m[1]
+  when m[0]:
+    frame Z q[ctl] X q[tgt]
+  when m[1]:
+    frame Z q[ctl] X q[tgt]
+  prepare |Y+> -> anc[0]
+  measure Z q[ctl] Z anc[0] -> m[0]
+  measure X anc[0] -> m[1]
+  when m[0]:
+    frame Z q[ctl]
+  when m[1]:
+    frame Z q[ctl]
+  frame Z q[ctl]
+  prepare |Y+> -> anc[0]
+  measure X q[tgt] Z anc[0] -> m[0]
+  measure X anc[0] -> m[1]
+  when m[0]:
+    frame X q[tgt]
+  when m[1]:
+    frame X q[tgt]
+  frame X q[tgt]
 
 gadget qubitSwap(a, b):
-  frame(pi/2^2) Z q[a] X q[b]
-  frame(-pi/2^2) Z q[a]
-  frame(-pi/2^2) X q[b]
-  frame(pi/2^2) Z q[b] X q[a]
-  frame(-pi/2^2) Z q[b]
-  frame(-pi/2^2) X q[a]
-  frame(pi/2^2) Z q[a] X q[b]
-  frame(-pi/2^2) Z q[a]
-  frame(-pi/2^2) X q[b]
+  prepare |Y+> -> anc[0]
+  measure Z q[a] X q[b] Z anc[0] -> m[0]
+  measure X anc[0] -> m[1]
+  when m[0]:
+    frame Z q[a] X q[b]
+  when m[1]:
+    frame Z q[a] X q[b]
+  prepare |Y+> -> anc[0]
+  measure Z q[a] Z anc[0] -> m[0]
+  measure X anc[0] -> m[1]
+  when m[0]:
+    frame Z q[a]
+  when m[1]:
+    frame Z q[a]
+  frame Z q[a]
+  prepare |Y+> -> anc[0]
+  measure X q[b] Z anc[0] -> m[0]
+  measure X anc[0] -> m[1]
+  when m[0]:
+    frame X q[b]
+  when m[1]:
+    frame X q[b]
+  frame X q[b]
+  prepare |Y+> -> anc[0]
+  measure Z q[b] X q[a] Z anc[0] -> m[0]
+  measure X anc[0] -> m[1]
+  when m[0]:
+    frame Z q[b] X q[a]
+  when m[1]:
+    frame Z q[b] X q[a]
+  prepare |Y+> -> anc[0]
+  measure Z q[b] Z anc[0] -> m[0]
+  measure X anc[0] -> m[1]
+  when m[0]:
+    frame Z q[b]
+  when m[1]:
+    frame Z q[b]
+  frame Z q[b]
+  prepare |Y+> -> anc[0]
+  measure X q[a] Z anc[0] -> m[0]
+  measure X anc[0] -> m[1]
+  when m[0]:
+    frame X q[a]
+  when m[1]:
+    frame X q[a]
+  frame X q[a]
+  prepare |Y+> -> anc[0]
+  measure Z q[a] X q[b] Z anc[0] -> m[0]
+  measure X anc[0] -> m[1]
+  when m[0]:
+    frame Z q[a] X q[b]
+  when m[1]:
+    frame Z q[a] X q[b]
+  prepare |Y+> -> anc[0]
+  measure Z q[a] Z anc[0] -> m[0]
+  measure X anc[0] -> m[1]
+  when m[0]:
+    frame Z q[a]
+  when m[1]:
+    frame Z q[a]
+  frame Z q[a]
+  prepare |Y+> -> anc[0]
+  measure X q[b] Z anc[0] -> m[0]
+  measure X anc[0] -> m[1]
+  when m[0]:
+    frame X q[b]
+  when m[1]:
+    frame X q[b]
+  frame X q[b]
 
 gadget nparH(n, base):
   for 0 <= i < n:
-    frame(pi/2^2) Z q[base+i]
-    frame(pi/2^2) X q[base+i]
-    frame(pi/2^2) Z q[base+i]
+    prepare |Y+> -> anc[0]
+    measure Z q[base+i] Z anc[0] -> m[0]
+    measure X anc[0] -> m[1]
+    when m[0]:
+      frame Z q[base+i]
+    when m[1]:
+      frame Z q[base+i]
+    prepare |Y+> -> anc[0]
+    measure X q[base+i] Z anc[0] -> m[0]
+    measure X anc[0] -> m[1]
+    when m[0]:
+      frame X q[base+i]
+    when m[1]:
+      frame X q[base+i]
+    prepare |Y+> -> anc[0]
+    measure Z q[base+i] Z anc[0] -> m[0]
+    measure X anc[0] -> m[1]
+    when m[0]:
+      frame Z q[base+i]
+    when m[1]:
+      frame Z q[base+i]
 
 gadget hLayerCollapsed(n, base):
   for 0 <= i < n:
-    frame(pi/2^2) Z q[base]
-    frame(pi/2^2) X q[base]
-    frame(pi/2^2) Z q[base]
+    prepare |Y+> -> anc[0]
+    measure Z q[base] Z anc[0] -> m[0]
+    measure X anc[0] -> m[1]
+    when m[0]:
+      frame Z q[base]
+    when m[1]:
+      frame Z q[base]
+    prepare |Y+> -> anc[0]
+    measure X q[base] Z anc[0] -> m[0]
+    measure X anc[0] -> m[1]
+    when m[0]:
+      frame X q[base]
+    when m[1]:
+      frame X q[base]
+    prepare |Y+> -> anc[0]
+    measure Z q[base] Z anc[0] -> m[0]
+    measure X anc[0] -> m[1]
+    when m[0]:
+      frame Z q[base]
+    when m[1]:
+      frame Z q[base]
 
 gadget rzLadder(n, q0, j):
   for 0 <= i < n:
@@ -43,75 +179,257 @@ gadget rungCell(base, k):
   ppmrot(pi/2^(k+1+2)) Z q[base+1+k] Z q[base] with tSynth[k+1+2] magic states anc[0,synthAnc[k+1+2]) c[0,synthBits[k+1+2])
 
 gadget MAJ(a, b, cin):
-  frame(pi/2^2) Z q[cin] X q[b]
-  frame(-pi/2^2) Z q[cin]
-  frame(-pi/2^2) X q[b]
-  frame(pi/2^2) Z q[cin] X q[a]
-  frame(-pi/2^2) Z q[cin]
-  frame(-pi/2^2) X q[a]
-  frame(pi/2^2) Z q[cin]
-  frame(pi/2^2) X q[cin]
-  frame(pi/2^2) Z q[cin]
-  prepare |T> -> anc[0]
-  measure Z q[a] Z anc[0] -> m[0]
-  when m[0]:
-    frame(pi/2^2) Z q[a]
+  prepare |Y+> -> anc[0]
+  measure Z q[cin] X q[b] Z anc[0] -> m[0]
   measure X anc[0] -> m[1]
-  when m[1]:
-    frame Z q[a]
-  prepare |T> -> anc[0]
-  measure Z q[b] Z anc[0] -> m[0]
   when m[0]:
-    frame(pi/2^2) Z q[b]
-  measure X anc[0] -> m[1]
+    frame Z q[cin] X q[b]
   when m[1]:
-    frame Z q[b]
-  prepare |T> -> anc[0]
+    frame Z q[cin] X q[b]
+  prepare |Y+> -> anc[0]
   measure Z q[cin] Z anc[0] -> m[0]
-  when m[0]:
-    frame(pi/2^2) Z q[cin]
   measure X anc[0] -> m[1]
+  when m[0]:
+    frame Z q[cin]
+  when m[1]:
+    frame Z q[cin]
+  frame Z q[cin]
+  prepare |Y+> -> anc[0]
+  measure X q[b] Z anc[0] -> m[0]
+  measure X anc[0] -> m[1]
+  when m[0]:
+    frame X q[b]
+  when m[1]:
+    frame X q[b]
+  frame X q[b]
+  prepare |Y+> -> anc[0]
+  measure Z q[cin] X q[a] Z anc[0] -> m[0]
+  measure X anc[0] -> m[1]
+  when m[0]:
+    frame Z q[cin] X q[a]
+  when m[1]:
+    frame Z q[cin] X q[a]
+  prepare |Y+> -> anc[0]
+  measure Z q[cin] Z anc[0] -> m[0]
+  measure X anc[0] -> m[1]
+  when m[0]:
+    frame Z q[cin]
+  when m[1]:
+    frame Z q[cin]
+  frame Z q[cin]
+  prepare |Y+> -> anc[0]
+  measure X q[a] Z anc[0] -> m[0]
+  measure X anc[0] -> m[1]
+  when m[0]:
+    frame X q[a]
+  when m[1]:
+    frame X q[a]
+  frame X q[a]
+  prepare |Y+> -> anc[0]
+  measure Z q[cin] Z anc[0] -> m[0]
+  measure X anc[0] -> m[1]
+  when m[0]:
+    frame Z q[cin]
+  when m[1]:
+    frame Z q[cin]
+  prepare |Y+> -> anc[0]
+  measure X q[cin] Z anc[0] -> m[0]
+  measure X anc[0] -> m[1]
+  when m[0]:
+    frame X q[cin]
+  when m[1]:
+    frame X q[cin]
+  prepare |Y+> -> anc[0]
+  measure Z q[cin] Z anc[0] -> m[0]
+  measure X anc[0] -> m[1]
+  when m[0]:
+    frame Z q[cin]
   when m[1]:
     frame Z q[cin]
   prepare |T> -> anc[0]
-  measure Z q[a] Z q[b] Z anc[0] -> m[0]
+  measure Z q[a] Z anc[0] -> m[0]
+  measure X anc[0] -> m[1]
+  when m[1]:
+    frame Z q[a]
   when m[0]:
-    frame(-pi/2^2) Z q[a] Z q[b]
+    prepare |Y+> -> anc[0]
+    measure Z q[a] Z anc[0] -> m[2]
+    measure X anc[0] -> m[3]
+    when m[2]:
+      frame Z q[a]
+    when m[3]:
+      frame Z q[a]
+  prepare |T> -> anc[0]
+  measure Z q[b] Z anc[0] -> m[0]
+  measure X anc[0] -> m[1]
+  when m[1]:
+    frame Z q[b]
+  when m[0]:
+    prepare |Y+> -> anc[0]
+    measure Z q[b] Z anc[0] -> m[2]
+    measure X anc[0] -> m[3]
+    when m[2]:
+      frame Z q[b]
+    when m[3]:
+      frame Z q[b]
+  prepare |T> -> anc[0]
+  measure Z q[cin] Z anc[0] -> m[0]
+  measure X anc[0] -> m[1]
+  when m[1]:
+    frame Z q[cin]
+  when m[0]:
+    prepare |Y+> -> anc[0]
+    measure Z q[cin] Z anc[0] -> m[2]
+    measure X anc[0] -> m[3]
+    when m[2]:
+      frame Z q[cin]
+    when m[3]:
+      frame Z q[cin]
+  prepare |T> -> anc[0]
+  measure Z q[a] Z q[b] Z anc[0] -> m[0]
   measure X anc[0] -> m[1]
   when m[1]:
     frame Z q[a] Z q[b]
+  when m[0]:
+    prepare |Y+> -> anc[0]
+    measure Z q[a] Z q[b] Z anc[0] -> m[2]
+    measure X anc[0] -> m[3]
+    when m[2]:
+      frame Z q[a] Z q[b]
+    when m[3]:
+      frame Z q[a] Z q[b]
+  prepare |Y+> -> anc[0]
+  measure Z q[a] Z q[b] Z anc[0] -> m[4]
+  measure X anc[0] -> m[5]
+  when m[4]:
+    frame Z q[a] Z q[b]
+  when m[5]:
+    frame Z q[a] Z q[b]
+  frame Z q[a] Z q[b]
   prepare |T> -> anc[0]
   measure Z q[a] Z q[cin] Z anc[0] -> m[0]
-  when m[0]:
-    frame(-pi/2^2) Z q[a] Z q[cin]
   measure X anc[0] -> m[1]
   when m[1]:
     frame Z q[a] Z q[cin]
+  when m[0]:
+    prepare |Y+> -> anc[0]
+    measure Z q[a] Z q[cin] Z anc[0] -> m[2]
+    measure X anc[0] -> m[3]
+    when m[2]:
+      frame Z q[a] Z q[cin]
+    when m[3]:
+      frame Z q[a] Z q[cin]
+  prepare |Y+> -> anc[0]
+  measure Z q[a] Z q[cin] Z anc[0] -> m[4]
+  measure X anc[0] -> m[5]
+  when m[4]:
+    frame Z q[a] Z q[cin]
+  when m[5]:
+    frame Z q[a] Z q[cin]
+  frame Z q[a] Z q[cin]
   prepare |T> -> anc[0]
   measure Z q[b] Z q[cin] Z anc[0] -> m[0]
-  when m[0]:
-    frame(-pi/2^2) Z q[b] Z q[cin]
   measure X anc[0] -> m[1]
   when m[1]:
     frame Z q[b] Z q[cin]
+  when m[0]:
+    prepare |Y+> -> anc[0]
+    measure Z q[b] Z q[cin] Z anc[0] -> m[2]
+    measure X anc[0] -> m[3]
+    when m[2]:
+      frame Z q[b] Z q[cin]
+    when m[3]:
+      frame Z q[b] Z q[cin]
+  prepare |Y+> -> anc[0]
+  measure Z q[b] Z q[cin] Z anc[0] -> m[4]
+  measure X anc[0] -> m[5]
+  when m[4]:
+    frame Z q[b] Z q[cin]
+  when m[5]:
+    frame Z q[b] Z q[cin]
+  frame Z q[b] Z q[cin]
   prepare |T> -> anc[0]
   measure Z q[a] Z q[b] Z q[cin] Z anc[0] -> m[0]
-  when m[0]:
-    frame(pi/2^2) Z q[a] Z q[b] Z q[cin]
   measure X anc[0] -> m[1]
   when m[1]:
     frame Z q[a] Z q[b] Z q[cin]
-  frame(pi/2^2) Z q[cin]
-  frame(pi/2^2) X q[cin]
-  frame(pi/2^2) Z q[cin]
+  when m[0]:
+    prepare |Y+> -> anc[0]
+    measure Z q[a] Z q[b] Z q[cin] Z anc[0] -> m[2]
+    measure X anc[0] -> m[3]
+    when m[2]:
+      frame Z q[a] Z q[b] Z q[cin]
+    when m[3]:
+      frame Z q[a] Z q[b] Z q[cin]
+  prepare |Y+> -> anc[0]
+  measure Z q[cin] Z anc[0] -> m[0]
+  measure X anc[0] -> m[1]
+  when m[0]:
+    frame Z q[cin]
+  when m[1]:
+    frame Z q[cin]
+  prepare |Y+> -> anc[0]
+  measure X q[cin] Z anc[0] -> m[0]
+  measure X anc[0] -> m[1]
+  when m[0]:
+    frame X q[cin]
+  when m[1]:
+    frame X q[cin]
+  prepare |Y+> -> anc[0]
+  measure Z q[cin] Z anc[0] -> m[0]
+  measure X anc[0] -> m[1]
+  when m[0]:
+    frame Z q[cin]
+  when m[1]:
+    frame Z q[cin]
 
 gadget deferMz(a, w):
-  frame(pi/2^2) Z q[a] X q[w]
-  frame(-pi/2^2) Z q[a]
-  frame(-pi/2^2) X q[w]
-  frame(pi/2^2) Z q[w] X q[a]
-  frame(-pi/2^2) Z q[w]
-  frame(-pi/2^2) X q[a]
+  prepare |Y+> -> anc[0]
+  measure Z q[a] X q[w] Z anc[0] -> m[0]
+  measure X anc[0] -> m[1]
+  when m[0]:
+    frame Z q[a] X q[w]
+  when m[1]:
+    frame Z q[a] X q[w]
+  prepare |Y+> -> anc[0]
+  measure Z q[a] Z anc[0] -> m[0]
+  measure X anc[0] -> m[1]
+  when m[0]:
+    frame Z q[a]
+  when m[1]:
+    frame Z q[a]
+  frame Z q[a]
+  prepare |Y+> -> anc[0]
+  measure X q[w] Z anc[0] -> m[0]
+  measure X anc[0] -> m[1]
+  when m[0]:
+    frame X q[w]
+  when m[1]:
+    frame X q[w]
+  frame X q[w]
+  prepare |Y+> -> anc[0]
+  measure Z q[w] X q[a] Z anc[0] -> m[0]
+  measure X anc[0] -> m[1]
+  when m[0]:
+    frame Z q[w] X q[a]
+  when m[1]:
+    frame Z q[w] X q[a]
+  prepare |Y+> -> anc[0]
+  measure Z q[w] Z anc[0] -> m[0]
+  measure X anc[0] -> m[1]
+  when m[0]:
+    frame Z q[w]
+  when m[1]:
+    frame Z q[w]
+  frame Z q[w]
+  prepare |Y+> -> anc[0]
+  measure X q[a] Z anc[0] -> m[0]
+  measure X anc[0] -> m[1]
+  when m[0]:
+    frame X q[a]
+  when m[1]:
+    frame X q[a]
+  frame X q[a]
 
 gadget mz(q0):
   measure Z q[q0] -> c[0]
@@ -120,12 +438,50 @@ gadget mz(q0):
 
 gadget gadgetPaper(d, a, n):
   for 0 <= i < n:
-    frame(pi/2^2) Z q[d+i] X q[a]
-    frame(-pi/2^2) Z q[d+i]
-    frame(-pi/2^2) X q[a]
-  frame(pi/2^2) Z q[a]
-  frame(pi/2^2) X q[a]
-  frame(pi/2^2) Z q[a]
+    prepare |Y+> -> anc[0]
+    measure Z q[d+i] X q[a] Z anc[0] -> m[0]
+    measure X anc[0] -> m[1]
+    when m[0]:
+      frame Z q[d+i] X q[a]
+    when m[1]:
+      frame Z q[d+i] X q[a]
+    prepare |Y+> -> anc[0]
+    measure Z q[d+i] Z anc[0] -> m[0]
+    measure X anc[0] -> m[1]
+    when m[0]:
+      frame Z q[d+i]
+    when m[1]:
+      frame Z q[d+i]
+    frame Z q[d+i]
+    prepare |Y+> -> anc[0]
+    measure X q[a] Z anc[0] -> m[0]
+    measure X anc[0] -> m[1]
+    when m[0]:
+      frame X q[a]
+    when m[1]:
+      frame X q[a]
+    frame X q[a]
+  prepare |Y+> -> anc[0]
+  measure Z q[a] Z anc[0] -> m[0]
+  measure X anc[0] -> m[1]
+  when m[0]:
+    frame Z q[a]
+  when m[1]:
+    frame Z q[a]
+  prepare |Y+> -> anc[0]
+  measure X q[a] Z anc[0] -> m[0]
+  measure X anc[0] -> m[1]
+  when m[0]:
+    frame X q[a]
+  when m[1]:
+    frame X q[a]
+  prepare |Y+> -> anc[0]
+  measure Z q[a] Z anc[0] -> m[0]
+  measure X anc[0] -> m[1]
+  when m[0]:
+    frame Z q[a]
+  when m[1]:
+    frame Z q[a]
   measure Z q[a] -> c[0]
   when c[0]:
     for 0 <= i < n:
@@ -135,24 +491,98 @@ gadget gadgetPaper(d, a, n):
 gadget djOracle(n, a):
   for 0 <= i < n:
     if (a >> i) % 2 = 1:
-      frame(pi/2^2) Z q[i] X q[n]
-      frame(-pi/2^2) Z q[i]
-      frame(-pi/2^2) X q[n]
+      prepare |Y+> -> anc[0]
+      measure Z q[i] X q[n] Z anc[0] -> m[0]
+      measure X anc[0] -> m[1]
+      when m[0]:
+        frame Z q[i] X q[n]
+      when m[1]:
+        frame Z q[i] X q[n]
+      prepare |Y+> -> anc[0]
+      measure Z q[i] Z anc[0] -> m[0]
+      measure X anc[0] -> m[1]
+      when m[0]:
+        frame Z q[i]
+      when m[1]:
+        frame Z q[i]
+      frame Z q[i]
+      prepare |Y+> -> anc[0]
+      measure X q[n] Z anc[0] -> m[0]
+      measure X anc[0] -> m[1]
+      when m[0]:
+        frame X q[n]
+      when m[1]:
+        frame X q[n]
+      frame X q[n]
 
 program[q: n+1, c: n+1+n]:
   for 0 <= i < n:
-    frame(pi/2^2) Z q[i]
-    frame(pi/2^2) X q[i]
-    frame(pi/2^2) Z q[i]
+    prepare |Y+> -> anc[0]
+    measure Z q[i] Z anc[0] -> m[0]
+    measure X anc[0] -> m[1]
+    when m[0]:
+      frame Z q[i]
+    when m[1]:
+      frame Z q[i]
+    prepare |Y+> -> anc[0]
+    measure X q[i] Z anc[0] -> m[0]
+    measure X anc[0] -> m[1]
+    when m[0]:
+      frame X q[i]
+    when m[1]:
+      frame X q[i]
+    prepare |Y+> -> anc[0]
+    measure Z q[i] Z anc[0] -> m[0]
+    measure X anc[0] -> m[1]
+    when m[0]:
+      frame Z q[i]
+    when m[1]:
+      frame Z q[i]
   frame X q[n]
-  frame(pi/2^2) Z q[n]
-  frame(pi/2^2) X q[n]
-  frame(pi/2^2) Z q[n]
+  prepare |Y+> -> anc[0]
+  measure Z q[n] Z anc[0] -> m[0]
+  measure X anc[0] -> m[1]
+  when m[0]:
+    frame Z q[n]
+  when m[1]:
+    frame Z q[n]
+  prepare |Y+> -> anc[0]
+  measure X q[n] Z anc[0] -> m[0]
+  measure X anc[0] -> m[1]
+  when m[0]:
+    frame X q[n]
+  when m[1]:
+    frame X q[n]
+  prepare |Y+> -> anc[0]
+  measure Z q[n] Z anc[0] -> m[0]
+  measure X anc[0] -> m[1]
+  when m[0]:
+    frame Z q[n]
+  when m[1]:
+    frame Z q[n]
   djOracle(n, a) @ id()
   for 0 <= i < n:
-    frame(pi/2^2) Z q[i]
-    frame(pi/2^2) X q[i]
-    frame(pi/2^2) Z q[i]
+    prepare |Y+> -> anc[0]
+    measure Z q[i] Z anc[0] -> m[0]
+    measure X anc[0] -> m[1]
+    when m[0]:
+      frame Z q[i]
+    when m[1]:
+      frame Z q[i]
+    prepare |Y+> -> anc[0]
+    measure X q[i] Z anc[0] -> m[0]
+    measure X anc[0] -> m[1]
+    when m[0]:
+      frame X q[i]
+    when m[1]:
+      frame X q[i]
+    prepare |Y+> -> anc[0]
+    measure Z q[i] Z anc[0] -> m[0]
+    measure X anc[0] -> m[1]
+    when m[0]:
+      frame Z q[i]
+    when m[1]:
+      frame Z q[i]
   for 0 <= i < n:
     measure Z q[i] -> c[n+1+i]
     when c[n+1+i]:
@@ -164,7 +594,7 @@ spec probe:
   assumes    {{ |u⟩_q[0] ⊗ |v⟩_q[1] }}
   ensures    {{ |u⟩_q[0] ⊗ |u ⊕ v⟩_q[1] }}
   outcomes   none
-  resource   { meas: 0, frame: 3, magicT: 0, synthEps: 0 }
+  resource   { meas: 6, frame: 8, magicT: 0, synthEps: 0 }
 
 spec kickbackCX:
   ∀ v < 2 .
@@ -172,7 +602,7 @@ spec kickbackCX:
   assumes    {{ |v⟩_q[ctl] ⊗ |−⟩_q[tgt] }}
   ensures    {{ (-1)^v * ( |v⟩_q[ctl] ⊗ |−⟩_q[tgt] ) }}
   outcomes   none
-  resource   { meas: 0, frame: 3, magicT: 0, synthEps: 0 }
+  resource   { meas: 6, frame: 8, magicT: 0, synthEps: 0 }
 
 spec qubitSwap:
   ∀ u < 2 . ∀ v < 2 .
@@ -180,14 +610,14 @@ spec qubitSwap:
   assumes    {{ |u⟩_q[a] ⊗ |v⟩_q[b] }}
   ensures    {{ |v⟩_q[a] ⊗ |u⟩_q[b] }}
   outcomes   none
-  resource   { meas: 0, frame: 9, magicT: 0, synthEps: 0 }
+  resource   { meas: 18, frame: 24, magicT: 0, synthEps: 0 }
 
 spec nparH:
   requires   0 < n  ∧  base + n ≤ dim
   assumes    {{ |0⟩_q[base,base+n) }}
   ensures    {{ Σ x < 2^n . (1 / sqrt(2^n)) * |x⟩_q[base,base+n) }}
   outcomes   none
-  resource   { meas: 0, frame: n·3, magicT: 0, synthEps: 0 }
+  resource   { meas: n·6, frame: n·6, magicT: 0, synthEps: 0 }
 
 spec hLayerCollapsed:
   ∀ v < 2 .
@@ -195,7 +625,7 @@ spec hLayerCollapsed:
   assumes    {{ |v⟩_q[base] }}
   ensures    {{ Σ b < 2 . hIter(n, v, b) * |b⟩_q[base] }}
   outcomes   none
-  resource   { meas: 0, frame: n·3, magicT: 0, synthEps: 0 }
+  resource   { meas: n·6, frame: n·6, magicT: 0, synthEps: 0 }
 
 spec rzLadder:
   requires   q0 < dim  ∧  3 ≤ j
@@ -219,7 +649,7 @@ spec MAJ:
   assumes    {{ |u⟩_q[a] ⊗ |v⟩_q[b] ⊗ |w⟩_q[cin] }}
   ensures    {{ |u ⊕ w⟩_q[a] ⊗ |v ⊕ w⟩_q[b] ⊗ |maj3(u, v, w)⟩_q[cin] }}
   outcomes   none
-  resource   { meas: 14, frame: 26, magicT: 7, synthEps: 0 }
+  resource   { meas: 58, frame: 58, magicT: 7, synthEps: 0 }
 
 spec deferMz:
   ∀ v < 2 .
@@ -227,7 +657,7 @@ spec deferMz:
   assumes    {{ |v⟩_q[a] ⊗ |0⟩_q[w] }}
   ensures    {{ |0⟩_q[a] ⊗ |v⟩_q[w] }}
   outcomes   none
-  resource   { meas: 0, frame: 6, magicT: 0, synthEps: 0 }
+  resource   { meas: 12, frame: 16, magicT: 0, synthEps: 0 }
 
 spec mz:
   requires   q0 < dim  ∧  0 < phaseDen
@@ -245,7 +675,7 @@ spec gadgetPaper:
   assumes    {{ Σ x < 2^n . α(x) * ( |x⟩_q[d,d+n) ⊗ |0⟩_q[a] ) }}
   ensures    {{ Σ x < 2^n . α(x) * ( |x⟩_q[d,d+n) ⊗ |0⟩_q[a] ) }}
   outcomes   none
-  resource   { meas: 1, frame: n·3+(3+(n+1)), magicT: 0, synthEps: 0 }
+  resource   { meas: n·6+7, frame: n·8+(6+(n+1)), magicT: 0, synthEps: 0 }
 
 spec djOracle:
   ∀ x < 2^n .
@@ -253,11 +683,11 @@ spec djOracle:
   assumes    {{ |x⟩_q[0,n) ⊗ |−⟩_q[n] }}
   ensures    {{ (-1)^(djF(n, a, x)) * ( |x⟩_q[0,n) ⊗ |−⟩_q[n] ) }}
   outcomes   none
-  resource   { meas: 0, frame: n·3, magicT: 0, synthEps: 0 }
+  resource   { meas: n·6, frame: n·8, magicT: 0, synthEps: 0 }
 
 spec program:
   requires   0 < n  ∧  n + 1 ≤ dim  ∧  a < 2^n
   assumes    {{ |0⟩_q[0, n+1) }}
   ensures    {{ |0⟩_q[0,n) ⊗ |−⟩_q[n] }}
   outcomes   Pr[ c[0,n) = a ] = 1
-  resource   { meas: n, frame: n·3+(1+(3+(n·3+(n·3+n)))), magicT: 0, synthEps: 0, bound: exact }
+  resource   { meas: n·6+(6+(n·6+(n·6+n))), frame: n·6+(1+(6+(n·8+(n·6+n)))), magicT: 0, synthEps: 0, bound: exact }

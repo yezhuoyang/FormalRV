@@ -226,19 +226,51 @@ def RotSym.eval (env : VarEnv) (aenv : ArrEnv) (off : Nat) (r : RotSym) : RotN :
    (r.axis.map (fun f => (⟨f.reg.offset off + f.qubit.eval env aenv, f.kind⟩ : PFactor))).mergeSort
      (fun a b => a.qubit ≤ b.qubit)⟩
 
-/-- **WHICH DISTILLED RESOURCE A `prepMagic` DRAWS.**
+/-- **WHICH RESOURCE STATE A `prepMagic` DRAWS.**
 
 ⚠ Clifford gates are free at this layer; `T` and `CCZ` are NOT, and the distinction is the whole
 reason a magic state is a first-class instruction rather than an accounting note.  A program that
-uses `T` without naming where the state came from cannot be charged for it. -/
+uses `T` without naming where the state came from cannot be charged for it.
+
+⚠⚠ **AND ONE MEMBER IS DELIBERATELY NOT MAGIC.**  `yState` is the `+1` eigenstate of `Y`, which is
+a STABILISER state: a Clifford makes one from `|0>`, no factory is involved, and charging for it
+would inflate every `T` count in the corpus.  It lives here anyway because the INSTRUCTION that
+supplies a resource state to a measurement gadget is the same instruction whatever the state is,
+and splitting it would duplicate the wire plumbing, the `prepare` production and the renderer for
+no gain.  ★ THE COST DISCRIMINATION IS THEREFORE ON THE SPECIES, NOT ON THE CONSTRUCTOR --
+`isMagic` below is the single place that decides, and `magicCountRaw` / `countsWith` both route
+through it.  Anything that pattern-matches `.prepMagic _ _` and charges 1 is WRONG. -/
 inductive MagicSpecies where
   | tState
   | cczState
+  /-- **`|Y+>` -- THE π/4 GADGET'S RESOURCE.**  ⚠ APPENDED AT THE END OF THE INDUCTIVE, NEVER IN
+  THE MIDDLE: inserting a constructor shifts the indices of everything after it and a module
+  compiled against the older inductive then MISREADS one constructor as its neighbour.
+
+  ★ WHY IT HAD TO EXIST.  `injectT`'s π/4 arm used to emit a `frameC`, which the ground lowering
+  DELETES; the replacement is a measurement gadget, and that gadget consumes a `|Y+>` ancilla.
+  Validated `.recycle_design/validate_ppm_quarter_arm.py` §A: with `|0>` the block is right on
+  4/28 branches, with `|+>` 8/32, with `|Y->` 8/32, with `|Y+>` **32/32**.  The state is not a
+  free choice; it is what makes the gadget the rotation it claims to be.
+
+  ⚠ NOT COUNTED BY `magicCount` -- see `isMagic`. -/
+  | yState
   deriving DecidableEq, Repr, Inhabited
 
 def MagicSpecies.pretty : MagicSpecies → String
   | .tState   => "|T>"
   | .cczState => "|CCZ>"
+  | .yState   => "|Y+>"
+
+/-- **IS THIS SPECIES A DISTILLED RESOURCE, i.e. does it cost anything?**
+
+⚠ `|Y+>` is a stabiliser state and answers `false`; `|T>` and `|CCZ>` answer `true`.  ★ Written as
+an explicit match rather than `!= .yState` so that a species added later has to be classified
+rather than defaulting into "free". -/
+def MagicSpecies.isMagic : MagicSpecies → Bool
+  | .tState   => true
+  | .cczState => true
+  | .yState   => false
 
 /-- **THE PARAMETRIC PPM PROGRAM, COHERENT FRAGMENT.**  Loops stay loops; `m` stays `m`. -/
 inductive PPMSymN where
@@ -607,7 +639,11 @@ def PPMSymN.magicCountRaw : PPMSymN → GExpr
   -- ★★ ONE, NOT ZERO -- and that is what makes the count INVARIANT UNDER `injectT`.  Before the
   --   pass the demand is carried by the π/8 rotations; after it, by the prepared states.  Scoring
   --   `prepMagic` as 0 would make injection look like it eliminated the cost it actually NAMES.
-  | .prepMagic _ _      => .lit 1
+  -- ⚠⚠ BUT IT DISCRIMINATES ON THE SPECIES, and it did not have to before `yState` existed.
+  --   `|Y+>` is a STABILISER state -- the π/4 gadget's ancilla, made by a Clifford from `|0>` with
+  --   no factory anywhere -- so charging for it would invent magic the program never drew.  The
+  --   corpus has 1032 S-type rotations, so scoring them 1 each would roughly TRIPLE the T count.
+  | .prepMagic sp _     => if sp.isMagic then .lit 1 else .lit 0
   | .app a b            => .add a.magicCountRaw b.magicCountRaw
   | .cond _ b           => b.magicCountRaw
   | .embed _ b          => b.magicCountRaw
@@ -648,17 +684,73 @@ to every `q` factor, so an injection ancilla in the `q` space would move with th
 -- straight into another gadget's data.  Same for the outcome bits: `m[0]`/`m[1]` are the PPM
 outcome register, so a gadget body never has to know the program's record width to avoid it. -/
 
+/-- **ONE π/4 (S-TYPE) ROTATION, AS THE MEASUREMENT GADGET THAT PERFORMS IT.**
+
+⚠⚠ THIS REPLACES A `frameC`, AND THE `frameC` WAS DELETED ON THE WAY DOWN.  `events`/`eventsIn`
+both map `.frameC _ => []` -- correctly, because `PPMStmt.frame` carries a PAULI and emitting one
+would write `Z` where the program said `S`.  So the old π/4 arm produced an instruction with no
+ground form at all, and EVERY Clifford in the corpus vanished: a `CX` is three π/4 rotations and an
+`H` is three more.  Measured on DJ at `n = 3`: 12 Cliffords in, **0** out.
+
+★ A CLIFFORD IN PPM IS A MEASUREMENT, NOT A FRAME.  The gadget is
+
+    prepare |Y+> -> anc[a]
+    measure <P> Z anc[a] -> m[m0]      the joint measurement: data AND resource in ONE product
+    measure X anc[a]     -> m[m1]      consume the ancilla; this is what frees the site
+    when m[m0]: frame <P>
+    when m[m1]: frame <P>
+    (if neg)    frame <P>
+
+★★ TWO INDEPENDENT `when`s ARE THE XOR PARITY.  `lowerRotN` corrects this rotation with
+`.correct [c, c+1] P`, an XOR of two outcomes, and `PPMSymN` has no parity condition -- `.cond`
+takes ONE site and nesting gives AND, not XOR.  But a Pauli applied twice is the identity, so
+applying `P` once per set outcome applies `P^(m0+m1) = P^(m0 XOR m1)`.  No new constructor.
+
+⚠ THE ANCILLA MUST BE `|Y+>`, AND NOTHING IN THE IR USED TO PREPARE ONE.  Validated in
+`.recycle_design/validate_ppm_quarter_arm.py` §A over a general Pauli-product axis on 1, 2 and 3
+data qubits: `|0>` 4/28 branches, `|+>` 8/32, `|Y->` 8/32, **`|Y+>` 32/32** — and 340/340 across
+the multi-qubit sweep.  ⚠ `|Y+>` is a STABILISER state, so it is NOT charged as magic
+(`MagicSpecies.isMagic`).
+
+⚠ THE `neg` ARM IS A SEPARATE CLAIM and it is `exp(+iπP/4) ≐ exp(-iπP/4)·P`, validated §B
+(340/340).  It was previously untested at every axis and both signs; 380 of the corpus's 1032
+S-type rotations are negative, so it is not a corner. -/
+def quarterRot (a : GExpr) (m0 m1 : Nat) (r : RotSym) : PPMSymN :=
+  PPMSymN.seqAll <|
+    [ .prepMagic .yState a
+    , .measP (r.axis ++ [⟨a, .z, .anc⟩]) ⟨.lit m0, .m⟩
+    , .measP [⟨a, .x, .anc⟩] ⟨.lit m1, .m⟩
+    , .cond ⟨.lit m0, .m⟩ (.frameP r.axis)
+    , .cond ⟨.lit m1, .m⟩ (.frameP r.axis)
+    ] ++ (if r.neg then [.frameP r.axis] else [])
+
 /-- One π/8 rotation, replaced by the injection that performs it.
 
-⚠ THE CORRECTION IS A **FRAME** UPDATE, NOT A ROTATION.  Writing it as `rot <P> by pi/2^2` would
-put an S-type Clifford back into the artifact -- the very thing this pass removes -- and since that
-rotation would itself need eliminating, the pass would not terminate. -/
+★ THE ORDER IS NOT THE TEXTBOOK ONE, AND THE REASON IS THE ANCILLA SITE.  `measure X anc[a]` is
+what FREES the site, so it is moved ahead of the S-correction; the correction is then a `quarterRot`
+gadget that reuses the SAME site instead of demanding a second one.  Both moves are legal because
+the operations commute: `measure X anc[a]` acts on the ancilla alone and the correction on the data
+alone, and the two data-side corrections are both generated by `P`.  ⚠ VALIDATED, not asserted --
+§C (360/360 branches equal `exp(-iπP/8)`) and §E (the site is unentangled when handed back, worst
+defect 8.9e-16).
+
+⚠⚠ **AND THE NEGATIVE ROTATION WAS WRONG ON EVERY BRANCH.**  `|T>` is prepared whatever the sign,
+so the gadget performs `exp(-iπP/8)`; the old code let `r.neg` enter only as the SIGN of the
+S-correction, which fixes nothing -- `cond m[0]` fires on the branch that is already `T†` and
+leaves the `T` branch alone.  Measured §F: at `neg = true` the old shape matched the target on
+**0 of 120** branches, with Born probabilities summing to exactly 1 on every one of them, so no
+normalisation check could see it.  **108 of the corpus's 252 T-injections are negative.**
+
+★ THE FIX IS ONE UNCONDITIONAL S†, because `exp(-iπP/8)·exp(+iπP/4) = exp(+iπP/8)` -- i.e. run the
+positive injection, which lands on `T` on every branch, then apply `S†` once.  §F: 480/480. -/
 def injectTRot (a : GExpr) (r : RotSym) : PPMSymN :=
-  .app (.prepMagic .tState a) <|
-  .app (.measP (r.axis ++ [⟨a, .z, .anc⟩]) ⟨.lit 0, .m⟩) <|
-  .app (.cond ⟨.lit 0, .m⟩ (.frameC ⟨r.neg, .lit 2, r.axis⟩)) <|
-  .app (.measP [⟨a, .x, .anc⟩] ⟨.lit 1, .m⟩)
-       (.cond ⟨.lit 1, .m⟩ (.frameP r.axis))
+  PPMSymN.seqAll <|
+    [ .prepMagic .tState a
+    , .measP (r.axis ++ [⟨a, .z, .anc⟩]) ⟨.lit 0, .m⟩
+    , .measP [⟨a, .x, .anc⟩] ⟨.lit 1, .m⟩
+    , .cond ⟨.lit 1, .m⟩ (.frameP r.axis)
+    , .cond ⟨.lit 0, .m⟩ (quarterRot a 2 3 ⟨false, .lit 2, r.axis⟩)
+    ] ++ (if r.neg then [quarterRot a 4 5 ⟨true, .lit 2, r.axis⟩] else [])
 
 /-- **THE PASS THAT REMOVES EVERY ROTATION.**  Structure-preserving: loops stay loops, calls stay
 calls.
@@ -685,7 +777,14 @@ def PPMSymN.injectT : PPMSymN → PPMSymN
   | .rot r              =>
       if r.isTType then injectTRot (.lit 0) r
       else if closedE r.exp && r.exp.eval [] [] == 1 then .frameP r.axis
-      else if closedE r.exp && r.exp.eval [] [] == 2 then .frameC r
+      -- ⚠⚠ THIS ARM USED TO READ `.frameC r`, AND THAT DELETED EVERY CLIFFORD IN THE CORPUS.
+      --   `events`/`eventsIn` map `.frameC _ => []`, so the instruction had no ground form; a `CX`
+      --   is three π/4 rotations and an `H` is three more, and all of them vanished on the way
+      --   down while `refusals`/`callRefusals` reported CLEAN (both take a `List Event`, and a
+      --   dropped `frameC` produces no event to count).  ★ `lowerRotN` has compiled this rotation
+      --   into two measurements and a correction all along; `injectT` ran FIRST and reached for
+      --   the one constructor the lowering drops.  See `quarterRot`.
+      else if closedE r.exp && r.exp.eval [] [] == 2 then quarterRot (.lit 0) 0 1 r
       else .rot r
   | .app a b            => .app a.injectT b.injectT
   | .cond c b           => .cond c b.injectT
@@ -758,7 +857,11 @@ def PPMSymN.countsWith (memo : CountMemo) : PPMSymN → PPMCounts
   | .measP _ _          => ⟨.lit 1, .lit 0, .lit 0, .lit 0⟩
   | .frameP _           => ⟨.lit 0, .lit 1, .lit 0, .lit 0⟩
   | .frameC _           => ⟨.lit 0, .lit 1, .lit 0, .lit 0⟩
-  | .prepMagic _ _      => ⟨.lit 0, .lit 0, .lit 1, .lit 0⟩
+  -- ⚠⚠ THE SPECIES DECIDES, NOT THE CONSTRUCTOR -- `|Y+>` is a stabiliser state and costs nothing.
+  --   See `MagicSpecies.isMagic`; `magicCountRaw` makes the same discrimination and the two must
+  --   not drift apart (`prepY_costs_no_magic` below pins them together).
+  | .prepMagic sp _     => if sp.isMagic then ⟨.lit 0, .lit 0, .lit 1, .lit 0⟩
+                                         else ⟨.lit 0, .lit 0, .lit 0, .lit 0⟩
   -- ★ THE ONLY SOURCE OF APPROXIMATION ERROR IN THE LAYER.
   | .ppmRot _ e m _ _ _ _ => ⟨.lit 0, .lit 0, m, .idx "synthEps" e⟩
   -- ⚠ A ROTATION IS NOT COUNTED: after `injectT` there are none, and the emitter refuses a file
