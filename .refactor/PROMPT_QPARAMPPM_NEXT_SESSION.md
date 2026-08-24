@@ -113,6 +113,60 @@ like `c < t`). Do not expect `rfl` to close the `CX` case in general; it closes 
 ---
 
 
+## ⚠⚠⚠ START HERE — DJ, AND THE DEFECT IT UNCOVERED
+
+`FormalRV/QParamSpecPPM/DJTransport.lean`. Three of the four pieces of DJ's PPM correctness are
+proved; the fourth is blocked on a **defect**, not on missing machinery.
+
+### ✅ Proved
+
+* **`dj_artifact_is_the_compilation`** — `10_DJ.qppm`'s program IS
+  `(toPPMSymN djProgC).compileGates.synthesise.injectT`. **Nothing had connected the artifact to
+  the circuit `djC_channel` is about**; a spec transported without this is about a look-alike.
+* **DJ's error budget is ZERO** — syntactically (`approxSources`), with anti-vacuity
+  (`dj_library_does_approximate`: `rzLadder` in the same file DOES approximate).
+* **The unitary leg is already covered** — `hGate_denote` (H, explicit phase `−i`),
+  `gateRots_denote_applyNat` (X/CX/CCX), `DictBridge` (symbolic → ground).
+
+### ⚠⚠⚠ THE DEFECT: THE GROUND LOWERING DELETES EVERY CLIFFORD
+
+`PPMSymN.events` and `eventsIn` both carry `| .frameC _ => []`, and `injectT` turns EVERY π/4
+rotation into a `frameC`. A CNOT is three, an H is three more.
+
+**MEASURED on DJ at `n = 3`: 12 Cliffords in, 0 out.** And the two shipped counters reported it
+CLEAN — `refusals` takes a `List Event`, so a dropped `frameC` produces nothing to count, exactly
+as a dropped call does. `QParamSpecPPM/Spec.lean` now ships **`frameRefusals`**, the third member
+of the pair, so `specPPMCostOK` REFUSES instead of pricing the remains.
+
+★ "A Clifford is free" means zero COST, not zero EFFECT. A frame that is dropped rather than
+CARRIED is a frame that was never applied.
+
+### ⚠⚠ AND THE OBVIOUS REPAIR IS IMPOSSIBLE — do not try it
+
+`commutation_is_not_a_parametric_fact` exhibits it: conjugating `P` by the Clifford about `Q` is a
+case split on whether they commute, which is an equality test on qubit INDICES — and one symbolic
+pair gives OPPOSITE answers at `a = b` and `a ≠ b`. **No parametric `commuteFrames` pass exists.**
+Same wall `cczRotsSym` hit; same shape as `Core/PlacementLimit.lean`'s refutation.
+
+⇒ **The frame must be carried to the GROUND layer**, where indices are `Nat`. That is an
+owner-level decision: `PPMStmt.frame` holds a **Pauli**, so a Clifford frame needs a NEW `PPMStmt`
+constructor, cascading through `PPM/Syntax`, `ProgramSemantics`, `Resource/PPMCount` and the
+QASM/QEC emitters. `Event` itself is cheap (only `alloc`/`refusals`/`census` match on it, all in
+`Descent/CoherentPPM.lean`) — but `alloc` is where the missing `PPMStmt` bites. **Sized, not done**:
+the tree was not quiescent (another lane committed mid-session; 64 files dirty).
+
+### Two more findings from the same work
+
+* ⚠ **`parse ∘ render` is NOT the identity on terms.** The round-trip gate checks
+  `render (parse t) = t`; the other composition collapses `PPMSymN.meas` into `.measP` (both print
+  the same line) and re-associates `.app` (rendering flattens it). **`PPMSymN.meas` is therefore
+  unreachable on the `.qppm` rail** — two constructors for one concept.
+* ⚠ `eventsIn`, `callRefusals`, `frameRefusals` are all `partial def` (the call arm recurses on a
+  SUBSTITUTED body), hence **opaque to `rfl`/`decide`** — only `#guard`-style evaluation works. The
+  lowering the spec layer actually calls cannot be reasoned about definitionally.
+
+---
+
 ## ✅ WHAT THIS SESSION CLOSED (all three gates green, all with negative controls)
 
 Run all three; each ships a self-test that is shown FIRING before any verdict is believed.
