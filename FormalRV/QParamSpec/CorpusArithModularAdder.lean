@@ -25,6 +25,8 @@
   No `sorry`, no `axiom`, no `native_decide`.
 -/
 import FormalRV.QParamSpec.CorpusArithGidney
+-- §16 only: the two `GidneySubtractFixup` defs that duplicate this file's prep walls.
+import FormalRV.Arithmetic.ModularAdder.GidneySubtractFixup.Def
 import FormalRV.Arithmetic.ModularAdder.Gidney.Correctness
 
 namespace FormalRV.QParamSpec.CorpusArithModularAdder
@@ -1595,5 +1597,79 @@ theorem maRegSwapG_and_reverse_differ :
     ∧ maRevRegSwapG 2 10 20 = Gate.seq (Gate.seq Gate.I (qubit_swap 10 21)) (qubit_swap 11 20)
     ∧ maRegSwapG 2 10 20 ≠ maRevRegSwapG 2 10 20 := by
   refine ⟨by decide, by decide, by decide⟩
+
+/-! ## §16 ⚠⚠⚠ TWO OF `GidneySubtractFixup`'s FIVE "PORT" ROWS ARE **DUPLICATE DEFINITIONS**
+
+★ Found while working the last item of the Arithmetic-port list.  `GidneySubtractFixup/Def.lean`
+declares `loadConst` and `prepareMaskedP`; `ModularAdder/Gidney/Def.lean` declares
+`prepareConstRead` and `prepareMaskedConstRead`.  **They are the same two functions.**  Compare:
+
+    loadConst           | 0,_ => I | k+1, d => seq (loadConst k d)           (if d.testBit k then X (read_idx k) else I)
+    prepareConstRead    | 0,_ => I | k+1, c => seq (prepareConstRead k c)    (if c.testBit k then X (read_idx k) else I)
+
+— identical but for the name and the binder letter; and `prepareMaskedP` is
+`prepareMaskedConstRead` with its arguments permuted (`flagIdx` curried first instead of last).
+
+⚠⚠ **THE LEDGER COUNTS THE SAME CIRCUIT TWICE — once CARRIED, once OWED.**
+`prepareConstRead` and `prepareMaskedConstRead` are `ALREADY-CARRIED` (pinned by
+`prepareConstRead_eq_ascGate` / `prepareMaskedConstRead_eq_ascGate` above); `loadConst` and
+`prepareMaskedP` sit in `PORT`.  So two of the five rows the port list calls new work are **not new
+work at all**: the `.prog` already contains this circuit, as `maPrepConst` and `maPrepMasked`.
+
+★ **NO NEW GADGET IS ADDED HERE, AND THAT IS THE POINT.**  Writing `maLoadConst` would put a third
+copy of the same X-wall in the tree.  What is added is the two equalities, so the duplication is a
+CHECKED fact rather than an observation — and so a future session cannot "port" these two rows by
+writing the circuit a third time.
+
+⚠ Whether the legacy duplicates should be DELETED is not decided here: `loadConst` and
+`prepareMaskedP` have consumers inside `GidneySubtractFixup/Correctness.lean`, and the repo rule is
+to delete by CONSUMER COUNT, never by observation.  The measurement is recorded; the deletion is the
+owner's call. -/
+
+theorem loadConst_eq_prepareConstRead (d : Nat) : ∀ (n : Nat),
+    FormalRV.Arithmetic.ModularAdder.GidneySubtractFixup.loadConst n d = prepareConstRead n d := by
+  intro n
+  induction n with
+  | zero => rfl
+  | succ m ih =>
+      show Gate.seq (FormalRV.Arithmetic.ModularAdder.GidneySubtractFixup.loadConst m d)
+              (if d.testBit m then Gate.X (read_idx m) else Gate.I)
+            = Gate.seq (prepareConstRead m d)
+              (if d.testBit m then Gate.X (read_idx m) else Gate.I)
+      rw [ih]
+
+theorem prepareMaskedP_eq_prepareMaskedConstRead (p flagIdx : Nat) : ∀ (n : Nat),
+    FormalRV.Arithmetic.ModularAdder.GidneySubtractFixup.prepareMaskedP flagIdx n p
+      = prepareMaskedConstRead n p flagIdx := by
+  intro n
+  induction n with
+  | zero => rfl
+  | succ m ih =>
+      show Gate.seq
+              (FormalRV.Arithmetic.ModularAdder.GidneySubtractFixup.prepareMaskedP flagIdx m p)
+              (if p.testBit m then Gate.CX flagIdx (read_idx m) else Gate.I)
+            = Gate.seq (prepareMaskedConstRead m p flagIdx)
+              (if p.testBit m then Gate.CX flagIdx (read_idx m) else Gate.I)
+      rw [ih]
+
+/-- ★ AND THEREFORE the `.prog`'s `maPrepConst` block already carries `loadConst`: its parse lowers
+    to `ascGate (maPrepConstCellG cst) bits`, which IS this circuit. -/
+theorem loadConst_eq_ascGate (d n : Nat) :
+    FormalRV.Arithmetic.ModularAdder.GidneySubtractFixup.loadConst n d
+      = ascGate (maPrepConstCellG d) n := by
+  rw [loadConst_eq_prepareConstRead d n, prepareConstRead_eq_ascGate d n]
+
+theorem prepareMaskedP_eq_ascGate (p flagIdx n : Nat) :
+    FormalRV.Arithmetic.ModularAdder.GidneySubtractFixup.prepareMaskedP flagIdx n p
+      = ascGate (maPrepMaskedCellG p flagIdx) n := by
+  rw [prepareMaskedP_eq_prepareMaskedConstRead p flagIdx n,
+    prepareMaskedConstRead_eq_ascGate p flagIdx n]
+
+/-- ⚠ ANTI-VACUITY: the shared circuit is NOT `Gate.I`.  At `d = 1` (bit 0 set) it is one `X` on
+    `read_idx 0 = 0`, so these equalities are not two names for the empty gate. -/
+theorem loadConst_is_not_trivial :
+    FormalRV.Arithmetic.ModularAdder.GidneySubtractFixup.loadConst 1 1 = Gate.seq Gate.I (Gate.X 0)
+    ∧ FormalRV.Arithmetic.ModularAdder.GidneySubtractFixup.prepareMaskedP 7 1 1
+        = Gate.seq Gate.I (Gate.CX 7 0) := ⟨rfl, rfl⟩
 
 end FormalRV.QParamSpec.CorpusArithModularAdder

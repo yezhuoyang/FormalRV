@@ -610,6 +610,34 @@ nothing was distorted to obtain it, and removing it would make the ledger *more*
 `register_swap`'s non-credit is the WRONG verdict, and it was NOT manufactured away. **The instrument
 is reported, not tuned.**
 
+## ⚠⚠⚠ TWO OF `GidneySubtractFixup`'s FIVE "PORT" ROWS ARE THE SAME CIRCUIT TWICE — proved 2026-08-24
+
+The port list names five `GidneySubtractFixup` defs as owed. **Two of them are duplicate
+definitions of circuits this tree already carries.**
+
+    loadConst        | 0,_ => I | k+1,d => seq (loadConst k d)        (if d.testBit k then X (read_idx k) else I)
+    prepareConstRead | 0,_ => I | k+1,c => seq (prepareConstRead k c) (if c.testBit k then X (read_idx k) else I)
+
+Identical but for the name and the binder letter. `prepareMaskedP` is likewise
+`prepareMaskedConstRead` with its arguments permuted (`flagIdx` curried first instead of last).
+
+⚠⚠ **AND THE LEDGER COUNTS THE SAME CIRCUIT TWICE — once CARRIED, once OWED.**
+`prepareConstRead`/`prepareMaskedConstRead` are `ALREADY-CARRIED`; `loadConst`/`prepareMaskedP` sit
+in `PORT`. So the port is measured as owing work that **does not exist**: the `.prog` already
+contains this circuit, as `maPrepConst` and `maPrepMasked`.
+
+★ **NO NEW GADGET WAS ADDED, DELIBERATELY.** Writing `maLoadConst` would put a *third* copy of the
+same X-wall in the tree. What was added is the four equalities (§16 of `CorpusArithModularAdder`),
+so the duplication is a CHECKED fact — and a future session cannot "port" these two rows by writing
+the circuit a third time.
+
+⚠ Whether the legacy duplicates should be **deleted** is NOT decided here: `loadConst` and
+`prepareMaskedP` have consumers in `GidneySubtractFixup/Correctness.lean`, and the rule is to delete
+by CONSUMER COUNT, never by observation. The measurement is recorded; the deletion is the owner's.
+
+★ The other three (`addConstMeasured`, `conditionalAddP`, `gidneyModAddFixup`) are `EGate`-valued —
+they carry the MEASURED adder, so they are behind hole H3, not behind effort.
+
 ## The honest coverage number
 
 `FormalRV/QParamSpec/QParam/ARITH_PORT_LEDGER.tsv` partitions all **237** circuit-valued defs in
