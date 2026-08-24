@@ -86,4 +86,95 @@ theorem mmSwapG_applyNat_is_satisfiable :
     ∧ Gate.applyNat (mmSwapG 0 1) (fun k => k == 0) 1 = true := by
   constructor <;> rw [mmSwapG_applyNat 0 1 (by decide)] <;> rfl
 
+/-! ## §3 `mmSwapAccMult` — THE SWAP FOLD, which is §S's whole reason for existing
+
+★★ The loop is `for 0 ≤ k < bits: mmQubitSwap(2*k + 3, 2*bits + 3 + k)` — a STRIDED map paired
+with a CONTIGUOUS one, exactly the case §S's banner names.  So the shape is §12b′'s `ascGate` and
+the action is §S's `swapFold`, and this section is only the join between them.
+
+⚠ THE TWO MAPS ARE DISJOINT BY ARITHMETIC, and that is what `mmSwapG_applyNat` needs at every
+cell: for `r < bits`, `2*r + 3 ≤ 2*bits + 1 < 2*bits + 3 ≤ 2*bits + 3 + r`.  At `r = bits` it would
+FAIL — `2*bits + 3` is exactly `wb 0` — so the bound is not slack. -/
+
+abbrev mmAccW (k : Nat) : Nat := 2*k + 3
+abbrev mmMulW (bits k : Nat) : Nat := 2*bits + 3 + k
+
+def mmSwapAccMultG (bits : Nat) : Gate :=
+  ascGate (fun k => mmSwapG (mmAccW k) (mmMulW bits k)) bits
+
+/-- ★★★★★ **THE PARSE OF THE LOOP ACTS AS §S's `swapFold`.**
+
+⚠ Stated over ARBITRARY `wa`/`wb` rather than the two concrete maps: the induction shrinks the
+LOOP COUNT while `bits` — which `mmMulW` closes over — must stay FIXED.  Specialising first would
+have made the induction hypothesis mention `mmMulW (m+1)` where the goal has `mmMulW bits`. -/
+theorem applyNat_ascGate_swapFold (wa wb : Nat → Nat) :
+    ∀ (n : Nat), (∀ r, r < n → wa r ≠ wb r) → ∀ (f : BasisFn),
+      Gate.applyNat (ascGate (fun k => mmSwapG (wa k) (wb k)) n) f = swapFold wa wb n f := by
+  intro n
+  induction n with
+  | zero => intro _ f; rfl
+  | succ m ih =>
+      intro hne f
+      show Gate.applyNat (mmSwapG (wa m) (wb m))
+        (Gate.applyNat (ascGate (fun k => mmSwapG (wa k) (wb k)) m) f) = _
+      rw [ih (fun r hr => hne r (by omega)) f,
+          mmSwapG_applyNat (wa m) (wb m) (hne m (by omega)), swapFold_succ]
+
+theorem mmSwapAccMultG_applyNat (bits : Nat) (f : BasisFn) :
+    Gate.applyNat (mmSwapAccMultG bits) f
+      = swapFold mmAccW (mmMulW bits) bits f :=
+  applyNat_ascGate_swapFold _ _ bits (fun r hr => by
+    show 2*r + 3 ≠ 2*bits + 3 + r
+    omega) f
+
+/-- ⚠ THE CELL NEEDS ITS OWN LOWERING, at the body's ACTUAL argument shape.  `mmQubitSwap_lower`
+is stated over `GExpr.lit`s, but a loop body passes EXPRESSIONS (`2*k + 3`, `2*bits + 3 + k`) that
+`elabAt` literalises only as it makes the call — so the `lit` form does not apply inside the loop
+and this is the version `toBaseCom_unrollAsc_gate` can consume. -/
+theorem mmSwapCell_lower (dim bits k : Nat) (env venv : List (String × Nat)) :
+    (FormalRV.QParam.elabAt mmGadgets [] 3 (("k", k) :: env)
+        (Circ.call "mmQubitSwap"
+          [GExpr.add (GExpr.mul (GExpr.lit 2) (GExpr.var "k")) (GExpr.lit 3),
+           GExpr.add (GExpr.add (GExpr.mul (GExpr.lit 2) (GExpr.lit bits)) (GExpr.lit 3))
+             (GExpr.var "k")]
+          MapExpr.idM)).toBaseCom [] dim venv 0
+      = some (gateCom dim (mmSwapG (mmAccW k) (mmMulW bits k))) := by
+  rw [FormalRV.QParam.elab_call_idM (genv := mmGadgets) (aenv := []) (f := 2)
+        (env := (("k", k) :: env)) (n := "mmQubitSwap") rfl
+        [GExpr.add (GExpr.mul (GExpr.lit 2) (GExpr.var "k")) (GExpr.lit 3),
+         GExpr.add (GExpr.add (GExpr.mul (GExpr.lit 2) (GExpr.lit bits)) (GExpr.lit 3))
+           (GExpr.var "k")] rfl]
+  -- ⚠⚠ THE FUEL MUST BE A NUMERAL.  Stated at `F+3` this does NOT close: `elabAt` recurses on the
+  --   fuel, so under a variable it unfolds a few steps and STICKS — the same wall
+  --   `gidAdder_env_agrees_at17` hit.  Every lowering in this file is therefore at a numeral.
+  exact congrArg some (by simp only [Nat.zero_add]; rfl)
+
+/-- ★★ the loop, LOWERED — §12b′'s `toBaseCom_unrollAsc_gate` over the swap cell. -/
+theorem mmSwapAccMult_lower (dim bits : Nat) (env venv : List (String × Nat)) :
+    (FormalRV.QParam.elabAt mmGadgets [] 5 env
+        (Circ.call "mmSwapAccMult" [GExpr.lit bits] MapExpr.idM)).toBaseCom [] dim venv 0
+      = some (gateCom dim (mmSwapAccMultG bits)) := by
+  show (FormalRV.QParam.unrollAsc
+          (fun k => FormalRV.QParam.elabAt mmGadgets [] 3 (("k", 0+k) :: env)
+            (Circ.call "mmQubitSwap"
+              [GExpr.add (GExpr.mul (GExpr.lit 2) (GExpr.var "k")) (GExpr.lit 3),
+               GExpr.add (GExpr.add (GExpr.mul (GExpr.lit 2) (GExpr.lit bits)) (GExpr.lit 3))
+                 (GExpr.var "k")]
+              MapExpr.idM)) bits).toBaseCom [] dim venv 0 = _
+  exact toBaseCom_unrollAsc_gate [] venv 0 _ (fun k => mmSwapG (mmAccW k) (mmMulW bits k))
+    (fun k => by
+      rw [Nat.zero_add]
+      exact mmSwapCell_lower dim bits k env venv) bits
+
+/-- ⚠⚠ ANTI-VACUITY: the fold actually MOVES data at `bits = 2` — wire 3 ends up holding what wire
+    7 held.  A `bits = 0` witness would be the identity and would prove nothing. -/
+theorem mmSwapAccMultG_applyNat_is_satisfiable :
+    Gate.applyNat (mmSwapAccMultG 2) (fun k => k == 7) 3 = true := by
+  rw [mmSwapAccMultG_applyNat 2 _]
+  have h := (swapFold_at mmAccW (mmMulW 2) (fun k => k == 7) 2
+    (fun i j hi hj h => by simp only [mmAccW] at h; omega)
+    (fun i j hi hj h => by simp only [mmMulW] at h; omega)
+    (fun i j hi hj => by show 2*i + 3 ≠ 2*2 + 3 + j; omega) 2 (le_refl _) 0 (by omega)).1
+  simpa using h
+
 end FormalRV.QParamSpec.CorpusArithModMult
