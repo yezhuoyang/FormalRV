@@ -250,7 +250,22 @@ Run the survey for the live list. The remaining blocks fail `basis-reachable` be
    relative-phase Σ row: Rail §14e for the channel, a `*_value` theorem for the parsed
    coefficients stated with NO case analysis of its own, and the row doing the split.
 
-5. **The other Σ rows** — `groverDiffusion`, `qftInv`, `gadgetPaper`.
+5. **`rzLadder` — MEASURED, and it is a transplant.** `QParam/ExB_HPhase.lean`
+   `rzChainU_relative_phase` is EXACTLY its shape: `|0⟩+|1⟩ ↦ |0⟩ + exp(i·Σθ)·|1⟩`. What it needs:
+   * `CorpusRail.toVec_add` — **added 2026-08-23**; `Ket.add` was the third `Ket` arm and §11 had
+     never covered it (`ampAt`, which `gadgetPaper` needs, is STILL uncovered).
+   * `Ex1`-style lowering: `elab_rzLadder` (`ExB_HPhase.lean:118`) and `rzChainCom`.
+   * ⚠ **THE ANGLE CONVENTION IS THE ONE THING TO CHECK FIRST.** The `ensures` is
+     `ω(-n, 2^(j+1))` = `exp(-2πi·n/2^(j+1))`; `rzChainU_relative_phase` gives `exp(i·Σ_{k<n} θ_k)`.
+     They match iff `Circ.Rz q j` lowers to θ = `-2π/2^(j+1)`. `rzCost 0 = cliff` (Z),
+     `rzCost 2 = t` (T) fixes the magnitude; the SIGN is what to verify, not assume.
+
+   ★★ AND `ExB_HPhase`'s defect list already records **D6**, which is `toVec_outer_phase_blind`
+   found independently in another lane: *"a `Rz` verification stated only against a density channel
+   on basis inputs is content-free."* ⚠ `rzLadder`'s `assumes` is a SUPERPOSITION precisely so the
+   row has content — do not "simplify" it to a basis input.
+
+6. **The other Σ rows** — `groverDiffusion`, `qftInv`, `gadgetPaper`.
    ⚠ These are NOT `nparH` again. `nparH`'s Σ is a UNIFORM superposition over a band, and §14d
    maps it straight onto `Ex1.uniformBand`. These carry a RELATIVE phase inside the Σ, which —
    unlike a global one — the density genuinely DOES see (§4.1), so `toVec_outer_phase_blind` gives
@@ -258,7 +273,7 @@ Run the survey for the live list. The remaining blocks fail `basis-reachable` be
    §14d) and §8b's `valN_sum` (still no consumer) are the arms.
    `gadgetPaper` is the one whose `assumes` and `ensures` are IDENTICAL — a frame condition, not a
    state change, so it may well be the cheapest of the four.
-6. `grover_S_parsed` is still the one obligation in the tree STATED but not PROVED (needs
+7. `grover_S_parsed` is still the one obligation in the tree STATED but not PROVED (needs
    de Moivre).
 
 ---
