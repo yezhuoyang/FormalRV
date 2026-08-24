@@ -1,0 +1,10 @@
+use ../RippleCarryAdder/gidney.prog
+
+map shift(b)(i) = b + i
+
+gadget adGidneyAt[q: base + (3 * bits) + 2](bits, base):
+  if bits != 0:
+    if bits - 1 != 0:
+      gidAdder(bits) @ shift(base)
+    else:
+      CX(base, base + 1)

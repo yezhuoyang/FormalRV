@@ -43,6 +43,8 @@ comparable to numbers in older handoffs.
     ModularAdder/gidney_modadd.prog     15 own
     ModMult/modmult.prog                 5 own
     ObliviousRunwayAdder/runway.prog     5 own        (NEW)
+    Adder/transport.prog                 1 own        (NEW 2026-08-24 — 6 of 16; 1 of the folder's
+                                                       3 PORT rows, the other 2 refused, see PROGS.md)
 
 **Proof modules — all four now live under `FormalRV/Arithmetic/Corpus/`**
 (`CorpusArith{Cuccaro,Gidney,ModularAdder,ModMult}.lean`). ⚠ File names and namespaces were kept
@@ -55,18 +57,24 @@ corpus-wide rail, shared with DJ/Grover/Shor.
 
 **Ranked by value/effort. `runway.prog` is the template for the common case.**
 
+> ⚠⚠⚠ **THIS TABLE'S ORDER IS WRONG AND WAS CORRECTED 2026-08-24 — READ `PROGS.md` §`Adder/transport.prog`
+> FIRST.** Three of its estimates were measured and did not hold: **#1 depends on #7**; `Adder/`'s
+> rows are not all Cuccaro relabels and two of them are **refused by a parser limit** (a conditional
+> wire map is single-level only); and the ledger says `ModAddReg/` has **zero** rows, so #10 is not
+> a folder to sweep. The revised order is **#7 UnaryLookup → #1 Windowed**, then #3/#4 as written.
+
 | # | folder | what it needs |
 |---|---|---|
-| 1 | `Windowed/` | **29 of 46 rows are concrete and port exactly like `runway.prog`.** The other 17 are the `*Of` family taking `(A : Adder)` — monomorphise at `A := cuccaroAdder` (whose `.circuit` **IS** `cuccaro_n_bit_adder_full` = `ccAdder`) or refuse with FILE:LINE. Biggest single win. |
+| 1 | `Windowed/` | ⚠⚠ **BLOCKED ON #7 — DO NOT START HERE.** "29 of 46 concrete" counts SIGNATURES; the ledger's own no-WALL count is **17**, and the `*Of` count of **17** is exact. More to the point every concrete row's BODY reaches `lookupReadAt` (`WindowedCircuit.lean:51`) `= unary_lookup_multi_iteration` — i.e. `UnaryLookup/`'s primitive. Port #7 first and `use` it. ★ It is **not** already transcribed: `unaryQROMSegCoh` (`40_Lookup`/`60_GE2021`) is the MEASUREMENT-based Gray QROM (`toffoli: 2^d - 1`, `meas: 2^d - 1`), whereas `unary_lookup_multi_iteration` is the explicit no-measurement `2^w`-iteration upper bound the Lean file's own docstring contrasts it with (`UnaryLookupDefinitions.lean:99–111`). Different circuits, so a new block is coverage, not a second rail — **say so in the file when you write it.** |
 | 2 | `MeasuredAdder/` | ⚠⚠ **ALREADY TRANSCRIBED** in `QParamSpec/Corpus/MeasAdder/30_MeasAdder.prog`, and MORE completely than the raw `EGate.mz` defs (it has the `H` and the `when c[·]` correction blocks). **MOVE that file here**; do not write a second copy. ⚠ 4 of its blocks carry the known record-slot/data-band defect — do not move it silently. |
-| 3 | `Adder/` | 3 transport wrappers, each `relabelGate <map> (cuccaro_n_bit_adder_full n q)`. **`relabelGate` IS an `@ map`.** Write `map deinterleave(i) = …` / `map relocate(i) = …` from `ContiguousTransport.lean` / `RelocatedTransport.lean`, then `ccAdder(n,q) @ deinterleave(…)`. |
+| 3 | `Adder/` | ✅ **PARTLY DONE 2026-08-24 — `Adder/transport.prog`, 1 of 3 rows.** ⚠ The claim "3 transport wrappers, each `relabelGate <map> (cuccaro_n_bit_adder_full n q)`" is **false for `gidneyCircuit`** (`Gidney.lean:541`): it is a 3-way `match` on `n` over the **Gidney** adder with `Gate.shiftBy`, so it needed no map — it is ported as `adGidneyAt` over the existing `gidAdder` at `@ shift(base)`. ⚠⚠ The other two ARE `@ map`s and are **REFUSED**: `deinterleave`/`relocate` are five-branch conditionals and **`Parser.lean:737–747` supports exactly one level** (positive + negative control in `PROGS.md`). Do not retry them without the depth-aware `splitOn` repair. |
 | 4 | `ModExp/` | `our_modmult_family … i = Gate.toUCom (modMultInPlaceShor … (a^(2^i))%N (ainv^(2^i))%N …)`. One `use ../ModularAdder/gidney_modadd.prog` plus one gadget over `maModMultInPlace` at the squared constants. |
 | 5 | `Phaseup/` | `phaseup = splitPhaseLookup = oneHotRead ; czPhaseLoLookup ; oneHotRead` (`Shor/SplitPhaseFixup.lean:658`). Read `oneHotRead` and `czPhaseLoLookup` first; `splitPhaseLookupSkeleton` (`:840`) is the `Gate`-level twin to transcribe against. |
 | 6 | `BabbushQROM/` | `qromTree` is a clean `CCX` selection tree; `babbushLookupAdd = rd ; ccAdder ; reverse rd`. ⚠ `addr`/`word`/`anc` are `Nat → Nat` index maps — that is the `@ map` / `SExpr.idx` question (H5), **not** the tree. |
 | 7 | `UnaryLookup/`, `PowerProductLookup/` | circuits look portable; the **spec** needs `SExpr.idx` (H5). A gadget with no `spec` is legal — ship the circuit, record the refusal. |
 | 8 | `MeasuredSqrtUnlookup/` | measurement + phase together. Do after 2 and 5. |
 | 9 | `ControlledModAdd/` | its one PORT row (`impl`, `Generic.lean:93`) is `fun c => I.gate …` — a projection out of an `(I : Impl)` record, i.e. a contract INTERFACE, not a circuit. **Probably `EXCLUDED-BY-RULE`, not a port** — same class as `Windowed`'s `*Of`. Decide and record. |
-| 10 | `ModAddReg/` | not yet surveyed. |
+| 10 | `ModAddReg/` | ✅ **SURVEYED 2026-08-24 — it owes NOTHING.** The ledger has **zero** rows under `Arithmetic/ModAddReg/`: the folder is `Contracts.lean` + `Spec.lean` + `Gidney/`, i.e. contracts and specifications, with no circuit-valued def of its own. **Strike it from the sweep**; "16 subfolders" is the wrong denominator. |
 
 ### ⚠⚠ THE TWO RULES THIS SWEEP KEEPS HITTING — BOTH COST ME A CYCLE
 
@@ -200,15 +208,20 @@ is excluded from the def walk and included in the pin walk. **Put new proof modu
 ## OTHER SESSIONS EDIT THIS TREE
 
 `git log -3` before blaming your own change; `git diff` a shared file before `git add`. Commit early
-to defend your work. **Two live defects found this session are NOT mine and were left untouched:**
+to defend your work.
 
-* `check_orphan_docstring.py` exits 1 on `FormalRV/QParamSpecPPM/Targets.lean:106` — a `/-- … -/`
-  directly above `section SharedBlocks`. That file is untracked; the PPM spec layer is outside the
-  build graph, so nothing else catches it.
-* `check_prog_no_dup_gadget.py` fails at **35** cross-file duplicates against a baseline of 21.
-  **Bisected, not assumed:** removing my files leaves it at 35. The cause is the untracked
-  `QParamSpec/Corpus/CainXu2026/`, whose `80_CainXu2026.prog` duplicates ~14 gadget names with
-  `60_GE2021.prog` and `70_Gidney2025.prog`.
+✅ **BOTH "live defects" THE PREVIOUS HANDOFF LEFT UNTOUCHED ARE NOW CLEAR — RE-MEASURED 2026-08-24,
+NOT ASSUMED.** Another session committed `43509d23` (the `KProg`→`QECProg` rename) on top of the
+handoff, and the tree moved under it:
+
+* `check_orphan_docstring.py` → **2414 files scanned, 0 findings, rc=0.** The
+  `QParamSpecPPM/Targets.lean:106` orphan is gone.
+* `check_prog_no_dup_gadget.py` → **3 cross-file duplicates, rc=0**, against the recorded baseline of
+  21 (the handoff reported 35). ⚠ It still prints *"Not a pass"* — the target is 0, and the 3
+  remaining are `qubitSwap` in `01_primer`/`50_Shor` and two siblings.
+
+⚠ **THIS IS THE STANDING RULE PAYING OUT, AND IT CUTS BOTH WAYS:** a handoff's RED is as perishable
+as its GREEN. Re-run the gates; do not inherit either verdict.
 
 ---
 

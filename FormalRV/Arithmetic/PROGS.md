@@ -27,6 +27,7 @@ so a new `.prog` is covered the moment it lands.
 | [`ModMult/modmult.prog`](ModMult/modmult.prog) | `ModMult/ModMultDef.lean` (+ `use ../Cuccaro/cuccaro.prog`) | 5 own | 4 | `modmult_inplace_candidate_state_eq` (`…/InverseAndInPlace.lean:87`) |
 | [`ModularAdder/gidney_modadd.prog`](ModularAdder/gidney_modadd.prog) | `ModularAdder/Gidney/Def.lean` (+ `use ../RippleCarryAdder/gidney.prog`) | 15 own | 3 | `controlledModAddConst_correct` (`Gidney/Correctness.lean:59`) |
 | [`ObliviousRunwayAdder/runway.prog`](ObliviousRunwayAdder/runway.prog) | `RunwayAdderFunctional/{TwoSegment,KSegment}.lean` (+ `use ../Cuccaro/cuccaro.prog`) | 5 own | 3 | — ⚠ the headline is a deviation BOUND (see below) |
+| [`Adder/transport.prog`](Adder/transport.prog) | `Adder/Gidney.lean` (+ `use ../RippleCarryAdder/gidney.prog`) | 1 own | 0 | — ⚠ **1 of the folder's 3 PORT rows; the other two are REFUSED, see §Adder below** |
 
 ## ★ WHERE THE PROOFS LIVE — **under `FormalRV/Arithmetic/`, with the `.prog` files** (2026-08-24)
 
@@ -396,6 +397,83 @@ that is not a state equality.
 `0 < n` and there `n = gSep`). For the other two `n = gSep+1` is positive anyway, so it is a
 MODELLING choice, not a necessity: at `gSep = 0` a segment has no data bits and is nothing but its
 runway. Recorded rather than left to look load-bearing.
+
+## ⚠⚠⚠ `Adder/transport.prog` — AND A SIXTH RAIL HOLE, MEASURED: **A CONDITIONAL WIRE MAP IS SINGLE-LEVEL ONLY**
+
+Added 2026-08-24. The folder has **3 PORT rows**; this file ports **one** and refuses two, with the
+reason measured by a positive *and* a negative control rather than read off the parser.
+
+### What was ported
+
+| gadget | Lean def | shape |
+|---|---|---|
+| `adGidneyAt` | `gidneyCircuit` (`Adder/Gidney.lean:541`) | `bits=0 → skip` · `bits=1 → CX` · `bits≥2 → gidAdder @ shift(base)` |
+
+⚠ **THE HANDOFF SAID ALL THREE `Adder/` ROWS ARE `relabelGate <map> (cuccaro_n_bit_adder_full n q)`.
+THAT IS FALSE FOR THIS ONE.** `gidneyCircuit` is a three-way `match` on `n` over the **Gidney**
+adder with `Gate.shiftBy`, not a Cuccaro relabel — so it needs no conditional map at all: `shiftBy`
+**is** `@ shift(b)`, and the `match` is two nested compile-time `if`s.
+
+★ **THE PARSE WAS READ, NOT ASSUMED** (`GadgetEnv.find … |>.body` under `prog_env`):
+
+```
+ite (nonzero bits)
+    (ite (nonzero (bits - 1)) (call "gidAdder" [bits] (gen (base + #i))) (CX base (base+1)))
+    skip
+```
+
+`skip` is `Gate.I`, so the `n = 0` arm is exact. Written with `!=` on purpose: `GPred` has no
+negation and a `=` test would have been normalised into the **branch ORDER**, silently.
+
+### ⚠⚠⚠ Why the other two rows are REFUSED — and it is a PARSER limit, not a grammar one
+
+* `contiguousAdderCircuit` (`Adder/ContiguousTransport.lean:234`) `= relabelGate (deinterleave n q) …`
+* `relocatedAdderCircuit` (`Adder/RelocatedTransport.lean:106`) `= relabelGate (relocate accBase addBase n) …`
+
+`relabelGate` **is** an `@ map` — the handoff is right about that. But `deinterleave`
+(`ContiguousTransport.lean:173`) and `relocate` (`RelocatedTransport.lean:38`) are each a
+**five-branch** conditional, and:
+
+> **`Parser.lean:737–747` supports exactly ONE level of conditional.** `(drp s 3).splitOn " then "`
+> and `rest.splitOn " else "` are plain string splits with **no depth tracking** (unlike
+> `splitCommas`, which does track depth), and each demands exactly two parts. A nested `if` puts a
+> second `" then "`/`" else "` in the string and the match falls through.
+
+⚠ Additionally `parseMapDef` (`Parser.lean:1356`) splits the whole map line on `"="` and requires
+**exactly one**, so a test spelled `(p - q) % 2 = 1` is refused before the conditional is even
+reached. `ifLt` only compares with `<`, which is the workable spelling — but it does not lift the
+nesting limit.
+
+### ★★ THE CONTROLS — both run through `lake env lean`, neither read off the source
+
+| control | map body | verdict |
+|---|---|---|
+| **POSITIVE** | `map band(n, a)(i) = if i < n then i else a + i - n` | **PARSES** (2 gadgets) |
+| **NEGATIVE** | `map deint(n, q)(i) = if i < q then i else if i < q + 1 then q + 2 * n else i` | **REFUSED** — `malformed conditional (expected 'if x < y then a else b')` |
+
+★★★ **THE POSITIVE CONTROL IS ITSELF A FINDING: A SINGLE-LEVEL CONDITIONAL MAP IS LEGAL AND THE
+CORPUS HAS NEVER USED ONE.** Every `map` in every `.prog` in this repo is one of exactly two
+shapes — `id()(i) = i` and `shift(b)(i) = b + i`. The multi-band placement
+`i ↦ if i < n then i else anc + (i - n)` that `GateLang.lean:275`'s `ifLt` docstring says the
+constructor was **added for** has never been written at the surface. So the capability is live,
+reachable, and unexercised.
+
+### ★★★ THIS TURNS THE `Nat → Nat` "LANGUAGE WALL" INTO A DECIDABLE CRITERION
+
+The ledger flags **48 rows** as `WALL: non-ℕ formal 'Nat → Nat'` and the handoff files them all
+under one open question (H5, `@ map` / `SExpr.idx`). They are not one question. A `Nat → Nat` index
+map is expressible as an `@ map` **iff** it is unconditional arithmetic over `+ - * // % ^`, or a
+**single** `if x < y then a else b` over those — `max`/`min` may be nested freely (they desugar to
+`ifLt` through the depth-aware `asCall`/`splitCommas` path, `Parser.lean:757–763`), but a written
+`if` may not. Anything needing two or more genuine band splits — `deinterleave`, `relocate`, and
+by inspection `BabbushQROM`'s `addr`/`word`/`anc` — is blocked on this one parser detail.
+
+⚠ **THE FIX IS A PARSER REPAIR, NOT A GRAMMAR EXTENSION, AND IT WAS NOT MADE HERE.** `GExpr.ifLt`
+already exists and nested conditionals already denote; `00_GRAMMAR.md` §1 already documents
+`if … then … else` (`define lt(x, c) = if x < c then 1 else 0`). Only the two `splitOn`s need to
+become depth-aware, exactly as `splitCommas` already is. That touches every reader, so it is a
+separate judgement and is **recorded, not taken** — per the standing rule that a wrong lemma (or a
+silently-widened reader) on the rail is worse than a missing one.
 
 ## THE LAYOUTS — read this before any band in any file
 
