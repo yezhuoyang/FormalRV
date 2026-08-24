@@ -26,6 +26,9 @@ import FormalRV.QParamSpec.QParamMeaning
 -- ★★★★★★ THE ONE PROOF PATH.  `c_eval_pure_of_basis_action` and its gate corollaries live there,
 -- NOT here — a row that re-derives them is building a second rail.
 import FormalRV.QParamSpec.Corpus.Rail
+-- for `controlled_Rz_acts_on_basis_correct` — `rungCell` (§14) is a CONTROLLED phase, and the
+-- lowering emits `BaseUCom.controlled_Rz` definitionally (`GateLangLower.lean:133`).
+import FormalRV.QPE.ControlledGates
 
 namespace FormalRV.QParamSpec.CorpusPrimer
 
@@ -1684,5 +1687,181 @@ theorem rzLadder_row_is_satisfiable (F : Nat) :
       (FormalRV.QParam.ExB.rzChainCom 1 0 (fun _ => -(Real.pi / (2 : ℝ) ^ 0)) 1) := by
   refine rzLadder_correct F _ 1 0 1 0 (by omega) (by omega) ?_ ?_ ?_ <;>
     (refine valN_var _ _ _ _ _ ?_; simp [Ctx.lookupVar])
+
+/-! ## §14 ★★★★★★ `rungCell` — a CONTROLLED phase, and a GLOBAL one
+
+★ Both `assumes` and `ensures` name the SAME basis state, differing by a scalar, so this is §14's
+`specTriple_of_phase_eigen` shape exactly — the `embedU` arm, which needs no `0 < dim`.
+
+★★ `Circ.ctrl q (.Rz t k)` HAS ITS OWN LOWERING ARM (`GateLangLower.lean:133`), ahead of the
+general `.ctrl` arm, and the emitted term is DEFINITIONALLY `BaseUCom.controlled_Rz` — so
+`QPE.controlled_Rz_acts_on_basis_correct` is the eigenvector fact, already proved. -/
+
+qparmspec_def rungCellReq from "FormalRV/QParamSpec/Corpus/Primer/01_primer.prog" for "rungCell"
+
+theorem rungCell_binders :
+    rungCellReq.binders = [("u", some (.lit 2)), ("v", some (.lit 2))] := rfl
+
+theorem rungCell_body :
+    (primerGadgets.find? (fun d => d.name == "rungCell")).map GadgetDef.body
+      = some (Circ.ctrl (((GExpr.var "base").add (.lit 1)).add (.var "k"))
+                (Circ.Rz (.var "base") ((GExpr.var "k").add (.lit 1)))) := rfl
+
+theorem rungCell_assumes : rungCellReq.assumes
+    = some { ket := .w (.tensor
+        (.ketE (.var "u") (.one .q (((SExpr.var "base").add (.lit 1)).add (.var "k"))))
+        (.ketE (.var "v") (.one .q (.var "base")))) } := rfl
+
+theorem rungCell_ensures : rungCellReq.ensures
+    = some { ket := (Ket.smul
+        (.omega (.neg ((SExpr.var "u").mul (SExpr.var "v")))
+          ((SExpr.lit 2).pow ((SExpr.var "k").add (SExpr.lit 2))))
+        (.w (.tensor
+          (.ketE (.var "u") (.one .q (((SExpr.var "base").add (.lit 1)).add (.var "k"))))
+          (.ketE (.var "v") (.one .q (.var "base")))))) } := rfl
+
+/-- ★★★★★ **…AND IT LOWERS TO `controlled_Rz`** — the dedicated arm's emitted term IS that
+    constant, so this is `rfl` once the `0 +` offsets are normalised. -/
+theorem rungCell_lower (dim : Nat) (env : VarEnv) (B K : Nat)
+    (hb : (GExpr.var "base").eval env [] = B) (hk : (GExpr.var "k").eval env [] = K) :
+    (Circ.ctrl (((GExpr.var "base").add (.lit 1)).add (.var "k"))
+        (Circ.Rz (.var "base") ((GExpr.var "k").add (.lit 1)))).toBaseCom [] dim env 0
+      = some (Com.embedU (FormalRV.SQIRPort.controlled_Rz (B + 1 + K) B
+          (-(Real.pi / (2 : ℝ) ^ (K + 1))))) := by
+  have he1 : ((((GExpr.var "base").add (.lit 1)).add (.var "k")).eval env []) = B + 1 + K := by
+    show (GExpr.var "base").eval env [] + (GExpr.lit 1).eval env []
+        + (GExpr.var "k").eval env [] = _
+    rw [hb, hk]; rfl
+  have he2 : (((GExpr.var "k").add (.lit 1)).eval env []) = K + 1 := by
+    show (GExpr.var "k").eval env [] + (GExpr.lit 1).eval env [] = _
+    rw [hk]; rfl
+  conv_lhs => rw [Circ.toBaseCom]
+  rw [he1, he2, hb]
+  simp only [Nat.zero_add]
+  rfl
+
+open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Framework.BaseCom Matrix FormalRV.BQAlgo in
+/-- ★★★★★★ **`rungCell` MEETS ITS SPEC**, ∀ `dim`, ∀ `base`, ∀ `k`, ∀ `u v < 2`.
+
+A controlled `Rz` is DIAGONAL: it multiplies the basis state by `exp(iλ)` exactly when both wires
+carry `1`, and by `1` otherwise.  That is `SQIRPort.controlled_Rz_acts_on_basis_correct`, and the
+row is the join of it to the parse.
+
+★★ THE ANGLE AGAIN, CHECKED: `Circ.Rz t (k+1)` contributes `λ = -(π/2^(k+1))`, and the spec's
+`ω(-(u·v), 2^(k+2))` is `exp(-2πi·uv/2^(k+2)) = exp(-iπ·uv/2^(k+1))`.  At `u = v = 1` that is
+`exp(iλ)`; otherwise `uv = 0` and both sides are `1`.
+
+⚠ THIS IS A GLOBAL PHASE, so `specTriple` cannot see it
+(`CorpusRail.toVec_outer_phase_blind`) — which is why the driver takes the EIGENVECTOR equation
+and this row really does pin the parsed scalar. -/
+theorem rungCell_correct (F : Nat) (c : Ctx) (dim B K : Nat) (hlt : B + 1 + K < dim)
+    (hb : ∀ (z w : ℂ), SExpr.evalF primerDefs F ((c.withVar "u" z).withVar "v" w)
+            (SExpr.var "base") = ((B : Nat) : ℂ))
+    (hk : ∀ (z w : ℂ), SExpr.evalF primerDefs F ((c.withVar "u" z).withVar "v" w)
+            (SExpr.var "k") = ((K : Nat) : ℂ)) :
+    specTriple rungCellReq primerDefs F c dim
+      (Com.embedU (FormalRV.SQIRPort.controlled_Rz (B + 1 + K) B
+        (-(Real.pi / (2 : ℝ) ^ (K + 1))))) := by
+  refine CorpusRail.specTriple_of_phase_eigen rungCellReq primerDefs F c dim _ _ _
+    rungCell_assumes rungCell_ensures ?_
+  rw [rungCell_binders]
+  intro ju hju
+  rw [show toN (SExpr.evalF primerDefs F c (SExpr.lit 2)) = 2 from by
+        simp [SExpr.evalF, toN, toI]] at hju
+  intro jv hjv
+  rw [show toN (SExpr.evalF primerDefs F (c.withVar "u" ((ju : Nat) : ℂ)) (SExpr.lit 2)) = 2 from by
+        simp [SExpr.evalF, toN, toI]] at hjv
+  set cc : Ctx := (c.withVar "u" ((ju : Nat) : ℂ)).withVar "v" ((jv : Nat) : ℂ) with hcc
+  have hne : B + 1 + K ≠ B := by omega
+  have hqn : toN (SExpr.evalF primerDefs F cc
+      ((((SExpr.var "base").add (.lit 1)).add (.var "k")))) = B + 1 + K :=
+    valN_toN (valN_add primerDefs F cc _ _ (B + 1) K
+      (valN_add primerDefs F cc _ _ B 1 (hb _ _) (valN_lit _ _ _ _)) (hk _ _))
+  have hbn : toN (SExpr.evalF primerDefs F cc (SExpr.var "base")) = B := valN_toN (hb _ _)
+  have hcq : Band.wires primerDefs F cc
+      (Band.one Space.q (((SExpr.var "base").add (.lit 1)).add (.var "k"))) = [B + 1 + K] := by
+    simp [Band.wires, hqn]
+  have hct : Band.wires primerDefs F cc (Band.one Space.q (SExpr.var "base")) = [B] := by
+    simp [Band.wires, hbn]
+  have hu : toN (SExpr.evalF primerDefs F cc (SExpr.var "u")) = ju := by
+    refine valN_toN ?_; refine valN_var _ _ _ _ _ ?_
+    rw [hcc]; simp [Ctx.withVar, Ctx.lookupVar]
+  have hv : toN (SExpr.evalF primerDefs F cc (SExpr.var "v")) = jv := by
+    refine valN_toN ?_; refine valN_var _ _ _ _ _ ?_
+    rw [hcc]; simp [Ctx.withVar, Ctx.lookupVar]
+  set g : BasisFn := basisOf primerDefs F cc
+      (Writer.tensor
+        (.ketE (.var "u") (.one .q (((SExpr.var "base").add (.lit 1)).add (.var "k"))))
+        (.ketE (.var "v") (.one .q (SExpr.var "base")))) (fun _ => false) with hg
+  have hgq : g (B + 1 + K) = Nat.testBit ju 0 := by
+    simp [hg, basisOf, writeBits, hcq, hct, hu, hv, List.zipIdx, setAt, hne]
+  have hgt : g B = Nat.testBit jv 0 := by
+    simp [hg, basisOf, writeBits, hcq, hct, hu, hv, List.zipIdx, setAt]
+  show uc_eval _ * Ket.toVec primerDefs F cc dim _ = _ • Ket.toVec primerDefs F cc dim _
+  rw [toVec_of_isBasis _ _ _ _ _ rfl, ← hg,
+      FormalRV.SQIRPort.controlled_Rz_acts_on_basis_correct dim (B + 1 + K) B
+        (by omega) (by omega) (by omega) _ g, hgq, hgt]
+  congr 1
+  -- the parsed `ω` IS that eigenvalue
+  have h2 : ((2 : ℂ)) ^ ((K : Nat) + 2) ≠ 0 := pow_ne_zero _ (by norm_num)
+  have homega : SExpr.evalF primerDefs F cc
+        (SExpr.omega (SExpr.neg ((SExpr.var "u").mul (SExpr.var "v")))
+          ((SExpr.lit 2).pow ((SExpr.var "k").add (SExpr.lit 2))))
+      = Complex.exp (2 * (Real.pi : ℂ) * Complex.I * (-((ju * jv : Nat) : ℂ))
+          / ((2 : ℂ) ^ ((K : Nat) + 2))) := by
+    rw [show SExpr.evalF primerDefs F cc
+            (SExpr.omega (SExpr.neg ((SExpr.var "u").mul (SExpr.var "v")))
+              ((SExpr.lit 2).pow ((SExpr.var "k").add (SExpr.lit 2))))
+          = (let kk := SExpr.evalF primerDefs F cc (SExpr.neg ((SExpr.var "u").mul (SExpr.var "v")))
+             let nn := SExpr.evalF primerDefs F cc
+               ((SExpr.lit 2).pow ((SExpr.var "k").add (SExpr.lit 2)))
+             if nn = 0 then 1 else Complex.exp (2 * (Real.pi : ℂ) * Complex.I * kk / nn))
+        from by conv_lhs => rw [SExpr.evalF]]
+    have hneg : SExpr.evalF primerDefs F cc
+          (SExpr.neg ((SExpr.var "u").mul (SExpr.var "v"))) = -((ju * jv : Nat) : ℂ) := by
+      rw [show SExpr.evalF primerDefs F cc (SExpr.neg ((SExpr.var "u").mul (SExpr.var "v")))
+            = -(SExpr.evalF primerDefs F cc ((SExpr.var "u").mul (SExpr.var "v")))
+          from by conv_lhs => rw [SExpr.evalF],
+          valN_mul primerDefs F cc _ _ ju jv
+            (valN_var _ _ _ _ _ (by rw [hcc]; simp [Ctx.withVar, Ctx.lookupVar]))
+            (valN_var _ _ _ _ _ (by rw [hcc]; simp [Ctx.withVar, Ctx.lookupVar]))]
+    have hpow : SExpr.evalF primerDefs F cc
+          ((SExpr.lit 2).pow ((SExpr.var "k").add (SExpr.lit 2)))
+        = ((2 : ℂ)) ^ ((K : Nat) + 2) := by
+      rw [show SExpr.evalF primerDefs F cc ((SExpr.lit 2).pow ((SExpr.var "k").add (SExpr.lit 2)))
+            = (SExpr.evalF primerDefs F cc (SExpr.lit 2))
+              ^ toI (SExpr.evalF primerDefs F cc ((SExpr.var "k").add (SExpr.lit 2)))
+          from by conv_lhs => rw [SExpr.evalF], valN_lit,
+          valN_add primerDefs F cc _ _ K 2 (hk _ _) (valN_lit _ _ _ _),
+          show ∀ m : Nat, toI ((m : ℂ)) = (m : ℤ) from by intro m; simp [toI]]
+      rw [zpow_natCast]
+      norm_num
+    simp only [hneg, hpow, if_neg h2]
+  rw [homega]
+  have hp : ((2 : ℂ)) ^ ((K : Nat) + 1) ≠ 0 := pow_ne_zero _ (by norm_num)
+  interval_cases ju <;> interval_cases jv <;>
+    simp only [Nat.testBit_zero, Nat.zero_mul, Nat.mul_zero, Nat.mul_one, Nat.one_mul] <;>
+    norm_num <;>
+    · congr 1
+      rw [show ((2 : ℂ)) ^ ((K : Nat) + 2) = (2 : ℂ) ^ (K : Nat) * 4 from by ring,
+          show ((2 : ℂ)) ^ ((K : Nat) + 1) = (2 : ℂ) ^ (K : Nat) * 2 from by ring]
+      have hk0 : ((2 : ℂ)) ^ ((K : Nat)) ≠ 0 := pow_ne_zero _ (by norm_num)
+      push_cast
+      field_simp
+      ring
+
+open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Framework.BaseCom Matrix FormalRV.BQAlgo in
+/-- ⚠⚠ **THE ANTI-VACUITY WITNESS**, at `base = 0`, `k = 0`, `dim = 2`.
+
+⚠ At `k = 0` the angle is `-π/2` — the gate is a controlled-`S` — and `ω(-1, 4) = exp(-iπ/2) = -i`,
+so the `u = v = 1` branch really multiplies by `-i`.  A witness at a `k` where the phase collapsed
+to `1` would exercise nothing. -/
+theorem rungCell_row_is_satisfiable (F : Nat) :
+    specTriple rungCellReq primerDefs F
+      { vars := [("base", ((0 : Nat) : ℂ)), ("k", ((0 : Nat) : ℂ))] } 2
+      (Com.embedU (FormalRV.SQIRPort.controlled_Rz (0 + 1 + 0) 0
+        (-(Real.pi / (2 : ℝ) ^ (0 + 1))))) := by
+  refine rungCell_correct F _ 2 0 0 (by omega) ?_ ?_ <;>
+    (intro z w; refine valN_var _ _ _ _ _ ?_; simp [Ctx.withVar, Ctx.lookupVar])
 
 end FormalRV.QParamSpec.CorpusPrimer
