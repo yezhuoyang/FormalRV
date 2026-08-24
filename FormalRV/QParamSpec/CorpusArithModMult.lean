@@ -364,4 +364,63 @@ theorem mmInPlace_lower (dim bits N a ainv : Nat) (env venv : List (String × Na
       (mmSwapAccMult_lower_ge dim bits 22 (by omega) env venv)
       (mmConstGate_lower dim bits N ((N - ainv) % N) env venv))
 
+/-! ## §6c ⚠⚠⚠ **WHAT `mmInPlace_lower` DOES *NOT* SAY — THE CHAIN IS NOT PINNED TO `Arithmetic/`**
+
+★ Found while trying to make the ledger count this row, and it is the reason it still does not.
+
+`mmInPlace_lower` pins the parse to **`mmInPlaceG`**, a gate DEFINED IN THIS FILE.  `PROGS.md`'s
+gadget table reads `mmInPlace` ↦ `modmult_inplace_candidate` (`ModMultDef.lean:72`) without
+qualification, and the two definitions look identical — same three factors, same order.  **They are
+not equal as terms, and the witnesses below prove it**, at `bits = 2, N = 3, a = 1, ainv = 1`, where
+every constant the chain sees (`1, 2, 2, 2, 1`) is NONZERO so the `if C = 0 then Gate.I` guard
+cannot make the two sides agree trivially.
+
+⚠ **MY FIRST WITNESS WAS `1 1 1 1` AND IT WAS VACUOUS** — there `(a * 2^j) % N = 0`, both sides
+collapse to `Gate.I`, and `decide` reported the disequality FALSE.  The guard is exactly the
+degeneracy an anti-vacuity witness has to dodge.
+
+★★ **THE DIVERGENCE IS A SINGLE RE-ASSOCIATION, AND IT IS IN THE CUCCARO FILE, NOT HERE.**
+`ccCompareConstG` (`CorpusArithCuccaro:705`) is `seq (compareConstForwardGate) (seq CX (seq
+majChainInv prepConstRead))` — four factors whose head is itself `seq prep majChain`
+(`CuccaroCompare.lean:102`) — while the legacy `sqir_style_compareConst_candidate`
+(`CuccaroSQIRStyle.lean:257`) is the same five factors nested to the RIGHT throughout.  Same
+circuit, different tree.  It propagates: `ccCtrlModAddConstG` → `mmStepG` → `mmConstGateG` →
+`mmInPlaceG`.
+
+★ THE OTHER THREE LINKS ARE FINE — `ccCtrlCompareConstG` and `mmSwapG` are term-equal to their
+legacy defs by `rfl` (proved below, and stated here because nothing in the tree stated them), and
+`ccCondAddG_eq` already exists.  So exactly ONE re-association blocks the whole chain.
+
+⚠⚠ **CONSEQUENCE FOR THE SPEC HALF, WHICH IS THE POINT.**  `modmult_inplace_candidate_state_eq`
+(`InverseAndInPlace.lean:87`) is stated about `modmult_inplace_candidate`, so it CANNOT be quoted
+for `mmInPlaceG` through a `gateCom` equality — the equality does not exist.  The route is an
+`applyNat`-level bridge, where associativity vanishes, exactly as
+`CorpusArithGidney` §2b records for the three `RippleCarryAdder` cascades.  **This is the same
+class of obstruction, newly found on the Cuccaro side.** -/
+
+theorem ccCtrlCompareConstG_eq (bits B C ctl flag : Nat) :
+    ccCtrlCompareConstG bits B C ctl flag = sqir_controlledCompareConst bits B C ctl flag := rfl
+
+theorem mmSwapG_eq (x y : Nat) : mmSwapG x y = qubit_swap x y := rfl
+
+/-- ⚠ **THE RE-ASSOCIATION, REFUTED AT A WITNESS** rather than asserted from reading the two
+    definitions. `rfl` also fails at symbolic parameters, but a failed tactic is not a theorem —
+    this is. -/
+theorem ccCompareConstG_ne_legacy :
+    ccCompareConstG 1 0 1 5 ≠ sqir_style_compareConst_candidate 1 0 1 5 := by decide
+
+theorem mmStepG_ne_legacy : mmStepG 2 3 1 0 ≠ modmult_step_gate 2 3 1 0 := by decide
+
+theorem mmConstGateG_ne_legacy : mmConstGateG 2 3 1 ≠ modmult_const_gate 2 3 1 := by decide
+
+/-- ★ THE ONE THAT DECIDES WHETHER THIS ROW COUNTS. -/
+theorem mmInPlaceG_ne_legacy :
+    mmInPlaceG 2 3 1 1 ≠ modmult_inplace_candidate 2 3 1 1 := by decide
+
+/-- ⚠ ANTI-VACUITY FOR THE WITNESS ITSELF: at these parameters every constant the chain branches on
+    is nonzero, so none of the four disequalities above is about a pair of `Gate.I`s. -/
+theorem mmInPlaceG_ne_legacy_witness_is_not_degenerate :
+    ((1 * 2^0) % 3, (1 * 2^1) % 3, ((3 - 1) % 3 * 2^0) % 3, ((3 - 1) % 3 * 2^1) % 3)
+      = (1, 2, 2, 1) := rfl
+
 end FormalRV.QParamSpec.CorpusArithModMult

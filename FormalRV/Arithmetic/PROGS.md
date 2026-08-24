@@ -364,13 +364,34 @@ reverses the circuit silently.
 
 ### `ModMult/modmult.prog`
 
-| gadget | Lean def |
-|---|---|
-| `mmQubitSwap` | `qubit_swap` (`ModularAdder/Gidney/Def.lean:470`) — three-CNOT SWAP |
-| `mmSwapAccMult` | `modmult_swap_acc_mult` (`ModMultDef.lean:65`) — strided band against a contiguous one |
-| `mmStep` | `modmult_step_gate` (`:40`) — delegates to `cuccaro.prog`'s `ccCtrlModAddConst` via `use` |
-| `mmConstGate` | `modmult_const_gate` (`:50`) — ascending fold; **this is `50_Shor.prog`'s `modMulConst`**, whose circuit obligation is proved (`CorpusShor` `modMulConst_lower_G`) |
-| `mmInPlace` | `modmult_inplace_candidate` (`:72`) — `modmult_inplace_candidate_state_eq` |
+| gadget | Lean def | term-equal to it? |
+|---|---|---|
+| `mmQubitSwap` | `qubit_swap` (`ModularAdder/Gidney/Def.lean:470`) — three-CNOT SWAP | ✅ `mmSwapG_eq`, `rfl` |
+| `mmSwapAccMult` | `modmult_swap_acc_mult` (`ModMultDef.lean:65`) — strided band against a contiguous one | — (same fold shape; not yet stated) |
+| `mmStep` | `modmult_step_gate` (`:40`) — delegates to `cuccaro.prog`'s `ccCtrlModAddConst` via `use` | ❌ `mmStepG_ne_legacy` |
+| `mmConstGate` | `modmult_const_gate` (`:50`) — ascending fold; **this is `50_Shor.prog`'s `modMulConst`**, whose circuit obligation is proved (`CorpusShor` `modMulConst_lower_G`) | ❌ `mmConstGateG_ne_legacy` |
+| `mmInPlace` | `modmult_inplace_candidate` (`:72`) — `modmult_inplace_candidate_state_eq` | ❌ `mmInPlaceG_ne_legacy` |
+
+⚠⚠⚠ **THIS TABLE USED TO ASSERT THOSE CORRESPONDENCES FLAT, AND THREE OF THEM ARE FALSE AS TERM
+EQUALITIES** — refuted 2026-08-24 by `decide` at `bits = 2, N = 3, a = 1, ainv = 1`, a witness whose
+constants are all nonzero so the `if C = 0 then Gate.I` guard cannot make the sides agree trivially.
+(⚠ the first witness tried, `1 1 1 1`, WAS degenerate — every constant is `0` there and both sides
+collapse to `Gate.I`.)
+
+★★ **ONE RE-ASSOCIATION CAUSES ALL THREE.** `ccCompareConstG` (`CorpusArithCuccaro:705`) heads its
+chain with `cuccaro_compareConstForwardGate`, itself `seq prep majChain` (`CuccaroCompare.lean:102`)
+— so the corpus tree is `seq (seq P M) …` where the legacy `sqir_style_compareConst_candidate`
+(`CuccaroSQIRStyle.lean:257`) is `seq P (seq M …)`. Same five factors, same order, different
+nesting. It propagates `ccCompareConstG → ccCtrlModAddConstG → mmStepG → mmConstGateG → mmInPlaceG`.
+The other links are fine: `ccCtrlCompareConstG_eq` and `mmSwapG_eq` are `rfl`, and `ccCondAddG_eq`
+already existed.
+
+⚠ **CONSEQUENCE, AND IT IS THE REASON THE ROW STILL DOES NOT COUNT.**
+`modmult_inplace_candidate_state_eq` is stated about the LEGACY gate, so it cannot be quoted for
+`mmInPlaceG` through a `gateCom` equality — there isn't one. The route is an `applyNat`-level
+bridge, where associativity vanishes. **That is the same obstruction `CorpusArithGidney` §2b records
+for the three `RippleCarryAdder` cascades** — newly found on the Cuccaro side, where this file
+previously claimed *"here nothing had to be re-associated"*.
 
 ⚠ Stage 3 of `mmInPlace` is an **uncompute that works only because `(a * ainv) % N = 1`**. Drop
 that `requires` and the accumulator does not return to 0 — the claim becomes false, not unproved.
