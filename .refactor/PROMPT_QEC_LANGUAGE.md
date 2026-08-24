@@ -114,7 +114,25 @@ QECProg | call (name : String) (args : List IdxExpr)      -- APPENDED AT THE END
 **ACCEPTANCE: `10_DJ.qec` must contain gadget blocks, with `probe()` and `kickbackCX(ctl, tgt)`
 recognisable. Zero gadget blocks is the current state and is the failure.**
 
-### 2b. THE WORK LIST, MEASURED — this is NOT a small change
+### 2a. ✅ **DONE — `QECProg.call` SHIPPED (`845c14f9`).**
+
+**Owner:** *"Don't inline call! This makes the proof non-parametricable!"*  Measured, one point:
+`30_MeasAdder` 2818 → **1** node (the whole program is `gidneyAddMeasured(n, 3*n)`), `20_Grover`
+4580 → 74, `modmult` 67760 → 2459.
+
+★★ **THE `Column` OBSTACLE WAS SIDESTEPPED, NOT SOLVED THE HARD WAY.**  `.call` is how a call is
+REPRESENTED; `callProg` is what it MEANS to a cost column and is kept; `File.lean` §15
+`resolveIn`/`resolveEnv`/`resolveProg` is the one function between them.  **No cost column gained a
+gadget-environment parameter and `ShorD25.Column` gained no field.**  Resolution needs no fuel — a
+body resolves against gadgets declared BEFORE it, which is the reader's C8 argument reused.
+
+⚠⚠ 13 columns charge an unresolved call 0, so `QECProg.hasCall`/`callNames` ship WITH the
+constructor, `checkClaims` REFUSES an unresolved program, and the parse resolves before counting.
+★ `Decode.ffScan` goes the other way (`| .call _ _ => none`): a SAFETY predicate must decline to
+certify.  Control: `13_gadget_call.qec` ships claiming `merges: n` → ACCEPTED; perturbed to
+`merges: 0` → REFUSED, which is exactly what a zero-cost call would have passed.  7/7.
+
+### 2b. THE WORK LIST AS IT WAS ESTIMATED — kept for the parts still true
 
 Workflow `wf_33afa8bf-8de` produced an exhaustive map; the four claims below were re-checked
 against the tree by hand after the reader landed, and all four hold.
