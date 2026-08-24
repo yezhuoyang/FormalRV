@@ -179,4 +179,112 @@ theorem quarterRot_01_correction_bridge (ψ : StateVec 1) :
       = (1/2 : ℂ) • (Sdata ψ ⊗ᵥ minusKet) :=
   quarterRot_01 ψ
 
+/-! ## §4. ★★★ THE SAME GADGET AT THE `X` AXIS.
+
+⚠ WHY THIS AXIS AND NOT SOME OTHER.  `hRotsSym` compiles `H` to **Z, X, Z** at π/4 — so `H`, which
+is DJ's entire opening band, needs exactly the `Z` axis (§2) and this one.  Doing `X` is therefore
+not a generalisation for its own sake; it is the other half of `H`.
+
+★ THE TARGET IS WRITTEN UNNORMALISED, AND ON PURPOSE.  `exp(-iπX/4) = (I - iX)/√2`, so a
+normalised target would put a second `1/√2` on the right-hand side against the one `yKet` already
+puts on the left — and `√2·√2 = 2` is not something `ring` knows.  Folding the `√2` into the
+AMPLITUDE keeps `1/√2` linear on both sides and the four amplitudes rational.
+⇒ `SXdataU ψ = √2 · exp(-iπX/4) |ψ⟩`. -/
+
+/-- `√2 · exp(-iπX/4)|ψ⟩ = (ψ₀ - i·ψ₁, -i·ψ₀ + ψ₁)` — the π/4 `X`-rotation, unnormalised. -/
+noncomputable def SXdataU (ψ : StateVec 1) : StateVec 1 :=
+  !![ψ 0 0 - I * ψ 1 0; -(I * ψ 0 0) + ψ 1 0]
+
+/-- `(I + X⊗Z)/2` — the joint `X q Z anc` measurement, outcome `+1`.  ⚠ `X⊗Z` flips the DATA bit
+and signs by the ANCILLA bit, so unlike `Z⊗Z` this projector is not diagonal. -/
+noncomputable def projXZ0 : Matrix (Fin 4) (Fin 4) ℂ :=
+  !![1/2,      0,    1/2,      0;
+       0,    1/2,      0, -(1/2);
+     1/2,      0,    1/2,      0;
+       0, -(1/2),      0,    1/2]
+
+/-- `(I − X⊗Z)/2` — the same measurement, outcome `−1`. -/
+noncomputable def projXZ1 : Matrix (Fin 4) (Fin 4) ℂ :=
+  !![  1/2,   0, -(1/2),   0;
+         0, 1/2,      0, 1/2;
+    -(1/2),   0,    1/2,   0;
+         0, 1/2,      0, 1/2]
+
+/-- `X` on the DATA (high) qubit — the frame correction for an `X`-axis rotation. -/
+def Xhigh : Matrix (Fin 4) (Fin 4) ℂ :=
+  !![0, 0, 1, 0;
+     0, 0, 0, 1;
+     1, 0, 0, 0;
+     0, 1, 0, 0]
+
+/-- **`X` axis, branch `m₀ = 0`, `m₁ = 0`** — parity 0, no correction. -/
+theorem quarterRotX_00 (ψ : StateVec 1) :
+    projIX0 * (projXZ0 * (ψ ⊗ᵥ yKet)) = ((1 + I)/4 : ℂ) • (SXdataU ψ ⊗ᵥ plusKet) := by
+  funext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [Matrix.mul_apply, Fin.sum_univ_four, kron_vec_apply, kron_vec_high,
+          kron_vec_low, projXZ0, projIX0, yKet, SXdataU, plusKet,
+          Matrix.smul_apply, Matrix.vecMul, dotProduct] <;>
+    ring_nf <;> simp [Complex.I_sq] <;> ring
+
+/-- **`X` axis, branch `m₀ = 0`, `m₁ = 1`** — parity 1, so `X` is applied. -/
+theorem quarterRotX_01 (ψ : StateVec 1) :
+    Xhigh * (projIX1 * (projXZ0 * (ψ ⊗ᵥ yKet))) = ((1 + I)/4 : ℂ) • (SXdataU ψ ⊗ᵥ minusKet) := by
+  funext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [Matrix.mul_apply, Fin.sum_univ_four, kron_vec_apply, kron_vec_high,
+          kron_vec_low, projXZ0, projIX1, Xhigh, yKet, SXdataU, minusKet,
+          Matrix.smul_apply, Matrix.vecMul, dotProduct] <;>
+    ring_nf <;> simp [Complex.I_sq] <;> ring
+
+/-- **`X` axis, branch `m₀ = 1`, `m₁ = 0`** — parity 1, so `X` is applied.  ⚠ Amplitude `(−1+i)/4`. -/
+theorem quarterRotX_10 (ψ : StateVec 1) :
+    Xhigh * (projIX0 * (projXZ1 * (ψ ⊗ᵥ yKet)))
+      = ((-1 + I)/4 : ℂ) • (SXdataU ψ ⊗ᵥ plusKet) := by
+  funext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [Matrix.mul_apply, Fin.sum_univ_four, kron_vec_apply, kron_vec_high,
+          kron_vec_low, projXZ1, projIX0, Xhigh, yKet, SXdataU, plusKet,
+          Matrix.smul_apply, Matrix.vecMul, dotProduct] <;>
+    ring_nf <;> simp [Complex.I_sq] <;> ring
+
+/-- **`X` axis, branch `m₀ = 1`, `m₁ = 1`** — parity 0, no correction.  ⚠ Amplitude `(1−i)/4`. -/
+theorem quarterRotX_11 (ψ : StateVec 1) :
+    projIX1 * (projXZ1 * (ψ ⊗ᵥ yKet)) = ((1 - I)/4 : ℂ) • (SXdataU ψ ⊗ᵥ minusKet) := by
+  funext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [Matrix.mul_apply, Fin.sum_univ_four, kron_vec_apply, kron_vec_high,
+          kron_vec_low, projXZ1, projIX1, yKet, SXdataU, minusKet,
+          Matrix.smul_apply, Matrix.vecMul, dotProduct] <;>
+    ring_nf <;> simp [Complex.I_sq] <;> ring
+
+/-- **THE `X`-AXIS GADGET REALISES THE `X` ROTATION ON EVERY BRANCH.** -/
+theorem quarterRotX_realises_SX (ψ : StateVec 1) :
+    (∃ c : ℂ, projIX0 * (projXZ0 * (ψ ⊗ᵥ yKet)) = c • (SXdataU ψ ⊗ᵥ plusKet))
+  ∧ (∃ c : ℂ, Xhigh * (projIX1 * (projXZ0 * (ψ ⊗ᵥ yKet))) = c • (SXdataU ψ ⊗ᵥ minusKet))
+  ∧ (∃ c : ℂ, Xhigh * (projIX0 * (projXZ1 * (ψ ⊗ᵥ yKet))) = c • (SXdataU ψ ⊗ᵥ plusKet))
+  ∧ (∃ c : ℂ, projIX1 * (projXZ1 * (ψ ⊗ᵥ yKet)) = c • (SXdataU ψ ⊗ᵥ minusKet)) :=
+  ⟨⟨_, quarterRotX_00 ψ⟩, ⟨_, quarterRotX_01 ψ⟩, ⟨_, quarterRotX_10 ψ⟩, ⟨_, quarterRotX_11 ψ⟩⟩
+
+/-- **THE `X`-AXIS BORN WEIGHTS.**  ⚠ ANTI-VACUITY, and it has to work harder than the `Z` case:
+the target `SXdataU` is UNNORMALISED with `‖SXdataU ψ‖² = 2‖ψ‖²`, so a branch weighs
+`‖c‖²·2`, not `‖c‖²`.  All four have `‖c‖² = 1/8`, hence weight `1/4`, and the four sum to `1`.
+
+★ Stated via `normSq` rather than `‖·‖` precisely so no `√2` appears and the arithmetic is exact. -/
+theorem quarterRotX_born_weights :
+    Complex.normSq ((1 + I)/4 : ℂ) = 1/8
+  ∧ Complex.normSq ((-1 + I)/4 : ℂ) = 1/8
+  ∧ Complex.normSq ((1 - I)/4 : ℂ) = 1/8
+  ∧ (4 : ℝ) * (1/8) * 2 = 1 := by
+  refine ⟨?_, ?_, ?_, by norm_num⟩ <;> simp [Complex.normSq_apply] <;> norm_num
+
+/-- ⚠ **AND THE FOUR `X`-AXIS AMPLITUDES ARE NOT ALL THE SAME**, so the per-branch phase is real
+content rather than a constant that could be absorbed.  `(1+i)/4 ≠ (−1+i)/4`. -/
+theorem quarterRotX_amplitudes_differ : ((1 + I)/4 : ℂ) ≠ ((-1 + I)/4 : ℂ) := by
+  intro h
+  have : (1 : ℂ) = -1 := by
+    field_simp at h
+    linear_combination h
+  norm_num at this
+
 end FormalRV.QParamPPM.QuarterRotChannel
