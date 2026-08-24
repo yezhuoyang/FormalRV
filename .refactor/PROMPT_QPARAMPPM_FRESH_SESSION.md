@@ -86,13 +86,17 @@ That run also factors the problem, and the factoring is the useful part:
   for a REASON (`P·P = I`) rather than by construction. Plus `neg_arm_flips_parity` (the `neg`
   arm is a third, unconditional factor) and `condCorr_odd_is_not_identity` (⚠ anti-vacuity —
   without it the compose theorem reads as "the corrections never matter").
-* ⚠ **(b2) THE CHANNEL IDENTITY — STILL OPEN.** That the four-branch gadget, with a `|Y+⟩` ancilla
-  and the correction above, realises `exp(∓iπP/4)` on the data with the right Born weights.
-  Validated numerically only (680/680 branches at 1/2/3 data qubits, both signs).
-  ★ Build it in the idiom of `PPM/Semantics/PPMDenote.lean`'s `tGadget_denote_outcome_0/_1`:
-  concrete 4×4 matrices, `gadgetDenote U proj corr ψ res`, one theorem per branch — the T-gadget
-  is the same shape and delegates its heavy step to `MagicStateTeleport`. Tools:
-  `pauliProj_resolution`, `pauliProj_orthogonal`, `unitaryChannel_comp`.
+* ✅ **(b2) THE CHANNEL IDENTITY — PROVED at the single-qubit `Z` axis** (`3bbbb0da`,
+  `FormalRV/QParamPPM/QuarterRotChannel.lean`, seven theorems, all axiom-clean). All four
+  measurement branches leave the data in `S|ψ⟩`; amplitudes `1/2, 1/2, i/2, −i/2`, each of
+  modulus `1/2`, so every branch is reachable and the four Born weights sum to 1
+  (`quarterRot_born_weights` — ⚠ the anti-vacuity line, since `∃ c` is satisfied by `c = 0`).
+  ⚠ The amplitudes were cross-checked numerically: `ring` will close an equation whose two sides
+  are wrong the same way.
+* ⚠ **WHAT (b2) DOES NOT COVER — the honest remainder.** It is the **single-qubit `Z` axis only**.
+  The general Pauli-product axis (`Z⊗X`, …), which is what `cxRotsSym` actually emits, is still
+  validated numerically only (680/680 at 1/2/3 data qubits, both signs). Generalising means
+  redoing §2 with `pauliProj` at `Fin (2^n)` instead of the concrete `Fin 4` matrices.
 
 ★ Then instantiate at `10_DJ`: magic-free (`dj_program_prepares_no_magic`), its program translates
 under `toCircFresh`, and its 54 record writes are all distinct.
