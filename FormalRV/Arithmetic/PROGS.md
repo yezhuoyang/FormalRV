@@ -149,12 +149,29 @@ theorem elab_fuel_zero (c : Circ) : elabAt genv aenv 0 env c = c := rfl
 `elabAt 0 c = .X q`, which IS call-free, yet `elabAt 1 c = .X (.lit (q.eval env))` ≠ `.X q`.
 Call-freedom is not enough, because elaboration also LITERALISES indices.
 
-★ **THE CORRECT STATEMENT IS A FIXED-POINT ONE**: *if `elabAt f env c = c` then
-`elabAt g env c = c` for every `g`* — i.e. once a term is its own elaboration (call-free **and**
-every index already a `.lit`), no amount of fuel moves it. A lowering then lifts by
-`elabAt (f+n) c₀ = elabAt n (elabAt f c₀) = elabAt f c₀`, which needs a companion COMPOSITION law
-(`elabAt` of an `elabAt`). Both are worth more than the remaining rows here; neither is attempted
-in this session, and the `f = 0` counterexample above is why the first shape must not be used.
+⚠⚠ **AND THE FIXED-POINT REPAIR IS FALSE TOO.** The natural second try is *"if `elabAt f env c = c`
+then `elabAt g env c = c` for every `g`"*. `Elab.lean:144` is
+
+```
+theorem elab_seq (a b : Circ) :
+    elabAt genv aenv (f + 1) env (a ⨾ b)
+      = (elabAt genv aenv f env a ⨾ elabAt genv aenv f env b) := rfl
+```
+
+— **fuel is spent per DEPTH.** So take `c = .X q ⨾ .X q` with `q` not a literal, and `f = 1`:
+
+* `elabAt 1 c = elabAt 0 (.X q) ⨾ elabAt 0 (.X q) = c` — a genuine fixed point at fuel 1;
+* `elabAt 2 c = .X (.lit (q.eval env)) ⨾ .X (.lit (q.eval env)) ≠ c`.
+
+★ **THE ROOT CAUSE, WHICH BOTH FAILED SHAPES SHARE:** a term can be a fixed point at fuel `f`
+*because its subterms received fuel `0`*, where elaboration is the identity. "Elaborated" is not a
+property any single fuel level can witness. The hypothesis has to be a STRUCTURAL predicate —
+"call-free and every index is a `.lit`, hereditarily" — proved by induction on `Circ`, not an
+equation at one fuel.
+
+⚠ Neither shape is attempted here, and **both counterexamples are recorded precisely so the refuted
+shapes cannot be picked up from the commit log and "proved"**. A wrong lemma on the rail is worse
+than a missing one.
 
 ⚠ `x ≠ y` in `mmQubitSwap` is LOAD-BEARING: at `x = y` the three CNOTs are self-loops and the gate
 is not a swap at all — the same `CX(q,q)` degeneracy `gidLast` had at `i = 0`. And the loop's
