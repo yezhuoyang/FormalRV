@@ -1787,6 +1787,62 @@ theorem foldl_setAtC_mem (bit : Bool) :
             hwa]
         simp [setAt]
 
+/-! ### §11b ★★★★★★ **A `ketConst` BAND OVER WIRES THAT ALREADY HOLD THAT BIT IS A NO-OP**
+
+★★ WHY THIS IS A RAIL LEMMA AND NOT A ROW STEP.  A spec that borrows a clean ancilla writes it
+twice — `⊗ |0⟩_q[flag]` in BOTH `assumes` and `ensures` — while the prior design's encoding function
+(`adder_input_F` and friends) already returns `false` there.  So the corpus writer has one MORE
+tensor factor than the legacy state has content, and every such row hits the same obstruction:
+an `n`-band bridge where the legacy supplies an `(n-1)`-band fact.
+
+Without this, `maModAddConst` would need its four-band `basisOf` proof written out where
+`gidAdder`'s three-band one already exists — a second rail for one wire.  With it, the flag factor
+peels off and the row reduces to the bridge that is already proved.
+
+★ The content is exactly "setting a bit that is already set changes nothing", lifted through the
+`foldl`.  `basisOf` applies the RIGHT writer LAST (`QParamMeaning.lean:92`), so the peeled factor
+is the OUTERMOST one — which is where a borrowed ancilla is always written. -/
+
+theorem basisOf_ketConst_of_agrees (de : DefEnv) (fuel : Nat) (c : Ctx)
+    (bit : Bool) (b : Band) (g : BasisFn)
+    (hagree : ∀ w ∈ b.wires de fuel c, g w = bit) :
+    basisOf de fuel c (.ketConst bit b) g = g := by
+  funext w
+  show (b.wires de fuel c).foldl (fun g w => setAt g w bit) g w = g w
+  by_cases hw : w ∈ b.wires de fuel c
+  · rw [foldl_setAtC_mem bit _ g w hw]
+    exact (hagree w hw).symm
+  · exact foldl_setAtC_notMem bit _ g w (fun q hq hqw => hw (hqw ▸ hq))
+
+/-- ★★ …hence the whole tensor peels: a trailing clean-ancilla factor drops out of the bridge. -/
+theorem basisOf_tensor_ketConst_of_agrees (de : DefEnv) (fuel : Nat) (c : Ctx)
+    (W : Writer) (bit : Bool) (b : Band) (f : BasisFn)
+    (hagree : ∀ w ∈ b.wires de fuel c, basisOf de fuel c W f w = bit) :
+    basisOf de fuel c (.tensor W (.ketConst bit b)) f = basisOf de fuel c W f :=
+  basisOf_ketConst_of_agrees de fuel c bit b _ hagree
+
+/-- ⚠⚠ ANTI-VACUITY.  The hypothesis is SATISFIABLE at a real band: a one-wire band over a
+    function that is already `false` there.  Without this the two lemmas above could be discharging
+    an empty premise and no row would ever notice. -/
+theorem basisOf_ketConst_of_agrees_is_satisfiable :
+    basisOf [] 0 (default : Ctx) (.ketConst false (Band.one Space.q (SExpr.lit 0)))
+      (fun _ => false) = (fun _ => false) :=
+  basisOf_ketConst_of_agrees [] 0 default false _ _ (fun _ _ => rfl)
+
+/-- ⚠⚠ …AND THE WITNESS'S BAND IS NOT EMPTY — it is exactly `[0]`, ONE wire.
+
+★ This second check is the one that matters.  `basisOf_ketConst_of_agrees`'s hypothesis is
+`∀ w ∈ b.wires …`, which is VACUOUSLY TRUE over an empty band — so a "satisfiability witness" built
+on a band that happens to evaluate to `[]` would prove nothing at all, and would look exactly like
+a real one.  Pinning the wire list is what makes the witness above load-bearing.
+
+⚠ `rfl` CANNOT DO THIS, at any fuel: `Band.wires` goes through `toN` on a `ℂ`, which is
+NONCOMPUTABLE.  The working idiom is the `simp` set at line 247 — and a `Band.one`, which is also
+the right shape, since a borrowed flag ancilla IS a single wire. -/
+theorem basisOf_ketConst_witness_band_is_one_wire :
+    Band.wires [] 0 (default : Ctx) (Band.one Space.q (SExpr.lit 0)) = [0] := by
+  simp [Band.wires, toN, toI, SExpr.evalF]
+
 /-! ### ★★★★ two more arms of the calculus
 
 ⚠ `valN_iteCmp_eq` was the only comparison arm, and `50_Shor`'s `cmpGE` tests with `≤`.
