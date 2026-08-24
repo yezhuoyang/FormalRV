@@ -75,12 +75,24 @@ That run also factors the problem, and the factoring is the useful part:
 | piece | status |
 |---|---|
 | (a) the DICTIONARY — the product of the symbolic rotations IS the gate | ✅ **already proved in the repo** (`gateRots_denote_applyNat`; `CheckGateDictionaryBridge` shows the symbolic dictionary IS the verified ground one). §M re-checks it numerically so a dictionary error and a gadget error cannot be confused. |
-| (b) each `quarterRot` realises `exp(∓iπP/4)` **as a channel** | ⚠ **OPEN.** Validated numerically only. This is the H-teleportation-style identity and the ONLY genuinely missing piece. |
+| (b) each `quarterRot` realises `exp(∓iπP/4)` **as a channel** | ⚠ **PARTLY OPEN** — see the split below. |
 | (c) composition of (b) along the gadget chain | ⚠ open, but ordinary — `unitaryChannel_comp` exists. |
 
-⇒ **PROVE (b).** Four outcome branches, a `|Y+⟩` ancilla, two Pauli corrections; the channel-column
-inventory in §2(a) is what it should be built from (`pauliProj_resolution`, `unitaryChannel_comp`,
-`tGadget_outcome1_correction_bridge` as the shape to imitate).
+**(b) SPLITS IN TWO, and the algebraic half is DONE** (`f16c5fef`,
+`FormalRV/QParamPPM/QuarterRotAlgebra.lean`, six theorems, all axiom-clean):
+
+* ✅ **(b1) THE CORRECTION ALGEBRA.** `condCorr P m₁ * condCorr P m₀ = condCorr P (m₀ ⊕ m₁)` — the
+  two independent `when`s ARE the `.correct [c, c+1] P` that `lowerRotN` writes, and they agree
+  for a REASON (`P·P = I`) rather than by construction. Plus `neg_arm_flips_parity` (the `neg`
+  arm is a third, unconditional factor) and `condCorr_odd_is_not_identity` (⚠ anti-vacuity —
+  without it the compose theorem reads as "the corrections never matter").
+* ⚠ **(b2) THE CHANNEL IDENTITY — STILL OPEN.** That the four-branch gadget, with a `|Y+⟩` ancilla
+  and the correction above, realises `exp(∓iπP/4)` on the data with the right Born weights.
+  Validated numerically only (680/680 branches at 1/2/3 data qubits, both signs).
+  ★ Build it in the idiom of `PPM/Semantics/PPMDenote.lean`'s `tGadget_denote_outcome_0/_1`:
+  concrete 4×4 matrices, `gadgetDenote U proj corr ψ res`, one theorem per branch — the T-gadget
+  is the same shape and delegates its heavy step to `MagicStateTeleport`. Tools:
+  `pauliProj_resolution`, `pauliProj_orthogonal`, `unitaryChannel_comp`.
 
 ★ Then instantiate at `10_DJ`: magic-free (`dj_program_prepares_no_magic`), its program translates
 under `toCircFresh`, and its 54 record writes are all distinct.
