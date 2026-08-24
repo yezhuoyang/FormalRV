@@ -74,4 +74,26 @@ else: {e.take 150}"
   else if ← verdict "with `extracts: 999`" false (File.parseQecFile bad) then pass := pass + 1
 
   IO.println ""
+  IO.println "── 13_gadget_call.qec — ★★ DOES A CALL COST ITS BODY, OR ZERO?"
+  -- ⚠⚠ THIS IS THE CONTROL FOR `QECProg.call`.  13's program is `for 0 <= i < n: seam(…)` and
+  --    EVERY merge, extract, decode and alloc it performs is inside the gadget.  So:
+  --      · it ships claiming `merges: n` — if a call cost ZERO the claim would have to be 0,
+  --        and accepting it proves `resolve` reached the body;
+  --      · perturbing the claim to `merges: 0` must go RED — which is the same statement from
+  --        the other side, and the one that fails if the call arm ever silently returns 0.
+  --    A single direction proves nothing here: `merges: n` passing is also what a checker that
+  --    is not running would do if `n` happened to be what it counted.
+  let t13 ← FormalRV.QParamSpec.Core.SourceLoad.loadProg
+              "FormalRV/QEC/Examples/13_gadget_call.qec"
+  total := total + 1
+  if ← verdict "as it ships (all work is INSIDE `seam`)" true (File.parseQecFile t13) then
+    pass := pass + 1
+  total := total + 1
+  let z13 := t13.replace "merges: n" "merges: 0"
+  if z13 == t13 then
+    IO.println "  ✗ PERTURBATION DID NOT APPLY — proves nothing"
+  else if ← verdict "with `merges: 0` (what a ZERO-cost call would satisfy)" false
+            (File.parseQecFile z13) then pass := pass + 1
+
+  IO.println ""
   IO.println s!"--- {pass}/{total} control checks pass ---"

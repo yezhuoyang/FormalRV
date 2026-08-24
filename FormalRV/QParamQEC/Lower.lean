@@ -687,7 +687,12 @@ formal at the .qppm layer — see the module header, §L."
 and `formals.getD k \"_\"`, so an unchecked arity mismatch binds a missing argument to ZERO — a \
 wire index of 0 with no error anywhere."
           else
-            return (callProg n formals as body, dr, n + 1)
+            -- ★★★ THE CALL SURVIVES THE LOWERING.  This was `callProg n formals as body`, which
+            --   spliced the callee's body in and made the lowered program's SIZE depend on the
+            --   parameters — `modmult`'s 28 gadgets expand to a megabyte at one parameter point.
+            --   `body` is still looked up above, because the arity check and the drop ledger `dr`
+            --   are facts about the callee that the call site must carry.
+            return (QECProg.call nm as, dr, n + 1)
       | none =>
           if declared.contains nm then
             .error s!"PPMSymN.call `{nm}`: the gadget IS declared but could not be lowered before \

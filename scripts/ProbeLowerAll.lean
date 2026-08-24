@@ -74,8 +74,13 @@ def main : IO Unit := do
           | .error e => IO.println s!"{nm}: REFUSED: {e.take 150}"; refused := refused + 1
           | .ok prog =>
               let n := FormalRV.QEC.Kernel.QECProg.nodes prog
-              if n ≤ 1 then
-                IO.println s!"{nm}: ⚠ VACUOUS — a `program` block lowered to nodes={n}"
+              -- ⚠⚠ THE TEST IS `.skip`, NOT `nodes ≤ 1`, AND THE DIFFERENCE APPEARED THE DAY
+              --   `QECProg.call` LANDED.  A call is ONE node, so `30_MeasAdder` — whose whole
+              --   program is a single gadget call — lowers to `nodes = 1` and is entirely
+              --   legitimate.  `nodes ≤ 1` would have reported the parametricity fix as a
+              --   regression.  What is vacuous is a program that lowered to NOTHING.
+              if prog matches .skip then
+                IO.println s!"{nm}: ⚠ VACUOUS — a `program` block lowered to `.skip`"
                 vac := vac + 1
               else
                 IO.println s!"{nm}: OK  nodes={n}  gadgets={f.gadgets.length}"

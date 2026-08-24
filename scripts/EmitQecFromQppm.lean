@@ -88,12 +88,20 @@ def main : IO Unit := do
             IO.println s!"{nm}: LIBRARY  {gs.length} gadget blocks, nodes={ns}, q-width={width}"
             lib := lib + 1
         else
-          match lowerBody f.gadgets 3 f.prog with
-          | .error e => IO.println s!"{nm}: REFUSED: {e.take 200}"; refused := refused + 1
-          | .ok p =>
-            let out := renderFile { base with prog := p }
+          -- ★★★ THE GADGET TABLE IS LOWERED SEPARATELY AND CARRIED, NOT SPLICED.
+          --   `lowerBody` no longer inlines, so the program holds `.call` nodes and the file must
+          --   DECLARE what they name.  Emitting only the program would produce calls to gadgets
+          --   the file does not define — which the reader now refuses, correctly.
+          match lowerEnvOf (LowerCtx.ofDistance 3) f.gadgets, lowerBody f.gadgets 3 f.prog with
+          | .error e, _ => IO.println s!"{nm}: REFUSED: {e.take 200}"; refused := refused + 1
+          | _, .error e => IO.println s!"{nm}: REFUSED: {e.take 200}"; refused := refused + 1
+          | .ok lg, .ok p =>
+            let gs : List File.Gadget :=
+              lg.map (fun e => { name := e.1, formals := e.2.1, body := e.2.2.1 })
+            let out := renderFile { base with prog := p, gadgets := gs }
             IO.FS.writeFile s!"FormalRV/QEC/Exercises/{nm}.qec" out
-            IO.println s!"{nm}: PROGRAM  nodes={QECProg.nodes p}, q-width={width}"
+            let gn := gs.foldl (fun a g => a + QECProg.nodes g.body) 0
+            IO.println s!"{nm}: PROGRAM  nodes={QECProg.nodes p}, {gs.length} gadget blocks (nodes={gn}), q-width={width}"
             prog := prog + 1
   IO.println ""
   IO.println s!"--- {prog} programs | {lib} libraries | {refused} refused  =  \

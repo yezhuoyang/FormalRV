@@ -244,19 +244,75 @@ inductive QECProg where
   | seq (a b : QECProg)
   /-- `for v in lo .. hi: body` — the body is ONE block regardless of the trip count. -/
   | forRange (v : String) (lo hi : IdxExpr) (body : QECProg)
+  /-- `g(e₁, …, e_k)` — A CALL, BY NAME.
+
+  ⚠⚠⚠ **THE BODY IS NOT IN THIS NODE, AND THAT IS THE WHOLE POINT.**
+
+  **Owner, 2026-08-24:** *"Don't inline call! This makes the proof non-parametricable!"*
+
+  A call used to be encoded as `k` nested one-trip `forRange`s binding the formals under `k` more
+  that snapshot the arguments (`QParamQEC.File.callProg`).  That needs no fuel and it costs exactly
+  right — and it is still INLINING, because the callee's body is spliced at the call site.  The
+  consequence is not stylistic: **the size of the program then depends on its parameters**, so
+  there is no finite syntax to induct over and nothing about the program can be stated once and for
+  all.  `modmult`'s twenty-eight gadgets expand to a megabyte of text at ONE parameter point; at a
+  symbolic point they do not expand at all.
+
+  With a call node the printed program is finite and parameter-independent — `nodes (.call …) = 1`
+  — and a property of a gadget is proved ONCE and instantiated at each call site, which is what
+  "parametric" means.
+
+  ★ `callProg` IS NOT DELETED.  It stops being how a call is REPRESENTED and stays what it always
+  was semantically: the COST identity.  `QECProg.resolve` (`QParamQEC/File.lean` §15) rewrites
+  `.call` to exactly that encoding against a gadget environment, so every existing cost column
+  keeps its meaning and its proofs without a signature change. -/
+  | call (name : String) (args : List IdxExpr)
   deriving Repr, Inhabited
 
 namespace QECProg
 
-/-- Syntax nodes — the size of the PRINTED program, independent of every parameter. -/
+/-- Syntax nodes — the size of the PRINTED program, independent of every parameter.
+
+★ A `.call` is ONE node whatever the callee contains.  That is the parametricity claim, stated
+arithmetically: were the body spliced in, this number would depend on the gadget table. -/
 def nodes : QECProg → Nat
   | .skip => 1
   | .stmt _ => 1
   | .seq a b => 1 + nodes a + nodes b
   | .forRange _ _ _ b => 1 + nodes b
+  | .call _ _ => 1
 
 /-- Trip count of a loop at a given environment. -/
 def trips (env : String → Nat) (lo hi : IdxExpr) : Nat := hi.eval env - lo.eval env
+
+/-- **★★ THE ANTI-VACUITY COMPANION FOR EVERY COST COLUMN.**
+
+A cost column walks a `QECProg` and has no gadget environment, so it CANNOT price a `.call` — the
+body is deliberately not in the node.  Every column therefore charges an unresolved call **ZERO**,
+and zero is the single most dangerous number this repo produces: it is what a dropped gadget, an
+undeclared callee and a silently-skipped constructor all look like.
+
+⇒ **A COST IS ONLY MEANINGFUL ON A PROGRAM WITH `hasCall = false`.**  Resolve first
+(`QParamQEC.File.resolve`, which rewrites each `.call` to the `callProg` encoding against the
+gadget table) and quote this predicate beside any number you report — exactly as
+`QParamSpecQEC.resourceKeysPresent` must be quoted beside any `specQECCostOK`.
+
+★ This is why the call arm may be a plain `0` in ten columns without that being a silent default:
+the default is LOUD, because this function exists and the discipline names it. -/
+def hasCall : QECProg → Bool
+  | .skip => false
+  | .stmt _ => false
+  | .seq a b => hasCall a || hasCall b
+  | .forRange _ _ _ b => hasCall b
+  | .call _ _ => true
+
+/-- The names a program calls, in order — what a file must declare a `gadget` block for. -/
+def callNames : QECProg → List String
+  | .skip => []
+  | .stmt _ => []
+  | .seq a b => callNames a ++ callNames b
+  | .forRange _ _ _ b => callNames b
+  | .call nm _ => [nm]
 
 end QECProg
 
@@ -324,5 +380,9 @@ def QECProg.pretty (ind : Nat) : QECProg → String
   | .forRange v lo hi body =>
       indent ind ++ "for " ++ v ++ " in " ++ lo.pretty ++ " .. " ++ hi.pretty ++ ":\n"
         ++ QECProg.pretty (ind + 1) body
+  -- ★ ONE LINE, whatever the callee holds — the printed size of a call is the parametricity
+  --   claim made visible.
+  | .call nm args =>
+      indent ind ++ nm ++ "(" ++ String.intercalate ", " (args.map IdxExpr.pretty) ++ ")"
 
 end FormalRV.QEC.Kernel

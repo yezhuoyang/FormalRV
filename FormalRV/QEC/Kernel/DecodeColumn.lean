@@ -62,6 +62,9 @@ def progDecodes (env : String → Nat) : QECProg → Nat
   | .forRange v lo hi body =>
       Resource.sumOver (lo.eval env) (hi.eval env - lo.eval env)
         (fun i => progDecodes (upd env v i) body)
+  -- ★ An unresolved call costs 0 here and `QECProg.hasCall` is why that is not silent:
+  --   resolve against the gadget table first (`QParamQEC.File.resolve`).  See `hasCall`.
+  | .call _ _ => 0
 
 /-- Syndrome-extraction invocations one statement makes. -/
 def stmtExtracts : QECStmt → Nat
@@ -83,6 +86,9 @@ def progExtracts (env : String → Nat) : QECProg → Nat
   | .forRange v lo hi body =>
       Resource.sumOver (lo.eval env) (hi.eval env - lo.eval env)
         (fun i => progExtracts (upd env v i) body)
+  -- ★ An unresolved call costs 0 here and `QECProg.hasCall` is why that is not silent:
+  --   resolve against the gadget table first (`QParamQEC.File.resolve`).  See `hasCall`.
+  | .call _ _ => 0
 
 /-- **SYNDROME ROUNDS SUBMITTED**, likewise exact. -/
 def progDecodeRounds (env : String → Nat) : QECProg → Nat
@@ -92,6 +98,9 @@ def progDecodeRounds (env : String → Nat) : QECProg → Nat
   | .forRange v lo hi body =>
       Resource.sumOver (lo.eval env) (hi.eval env - lo.eval env)
         (fun i => progDecodeRounds (upd env v i) body)
+  -- ★ An unresolved call costs 0 here and `QECProg.hasCall` is why that is not silent:
+  --   resolve against the gadget table first (`QParamQEC.File.resolve`).  See `hasCall`.
+  | .call _ _ => 0
 
 /-! ## §2. Reaction latency.
 
@@ -143,6 +152,13 @@ def ffScan : Bool → QECProg → Option Bool
       match ffScan false b with
       | none => none
       | some e => some e
+  -- ★★ A CALL IS **REFUSED**, NOT THREADED — and note this is the OPPOSITE direction from the
+  --   cost columns' `0`, for the right reason.  This is a SAFETY predicate, so the conservative
+  --   answer is the one that declines to certify: an unresolved callee could extract and then
+  --   feed-forward, and threading `d` unchanged would certify a program nobody looked inside.
+  --   A cost that is too low and a safety claim that is too strong are both the same mistake;
+  --   refusing here and charging 0 there are both "resolve first" (`QECProg.hasCall`).
+  | _, .call _ _ => none
 
 /-- A program is feed-forward safe if the scan accepts it from the undecoded state. -/
 def ffSafe (p : QECProg) : Bool := (ffScan false p).isSome

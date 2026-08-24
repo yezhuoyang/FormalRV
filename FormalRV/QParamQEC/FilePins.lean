@@ -113,6 +113,11 @@ private def mergePatches (env : String → Nat) : QECProg → List (List Nat)
   | .forRange v lo hi b =>
       (List.range (hi.eval env - lo.eval env)).flatMap
         (fun k => mergePatches (upd env v (lo.eval env + k)) b)
+  -- ★ THE CAPTURE CONTROL READS A **RESOLVED** PROGRAM.  `callProg` is still what it grounds, so
+  --   an unresolved `.call` contributes no patches — and the `#guard`s below are unaffected,
+  --   because they build their programs with `callProg` directly, which is the point: `callProg`
+  --   remains the COST identity even though it is no longer the REPRESENTATION.
+  | .call _ _ => []
 
 /-! A call binds each formal to its argument — read back out of the grounded merge. -/
 #guard mergePatches (E 0) (callProg 4 ["p", "q"] [.lit 3, .lit 5] bodyPQ) == [[3, 5]]

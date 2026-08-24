@@ -148,6 +148,9 @@ def progCycles (env : String → Nat) : QECProg → Nat
   | .forRange v lo hi body =>
       sumOver (lo.eval env) (hi.eval env - lo.eval env)
         (fun i => progCycles (upd env v i) body)
+  -- ★ An unresolved call costs 0 here and `QECProg.hasCall` is why that is not silent:
+  --   resolve against the gadget table first (`QParamQEC.File.resolve`).  See `hasCall`.
+  | .call _ _ => 0
 
 /-- **TOTAL SYSTEM CALLS**, summed exactly. -/
 def progSyscalls (env : String → Nat) : QECProg → Nat
@@ -157,6 +160,9 @@ def progSyscalls (env : String → Nat) : QECProg → Nat
   | .forRange v lo hi body =>
       sumOver (lo.eval env) (hi.eval env - lo.eval env)
         (fun i => progSyscalls (upd env v i) body)
+  -- ★ An unresolved call costs 0 here and `QECProg.hasCall` is why that is not silent:
+  --   resolve against the gadget table first (`QParamQEC.File.resolve`).  See `hasCall`.
+  | .call _ _ => 0
 
 /-- **TOTAL SEAMS OPENED**, summed exactly. -/
 def progMerges (env : String → Nat) : QECProg → Nat
@@ -166,6 +172,9 @@ def progMerges (env : String → Nat) : QECProg → Nat
   | .forRange v lo hi body =>
       sumOver (lo.eval env) (hi.eval env - lo.eval env)
         (fun i => progMerges (upd env v i) body)
+  -- ★ An unresolved call costs 0 here and `QECProg.hasCall` is why that is not silent:
+  --   resolve against the gadget table first (`QParamQEC.File.resolve`).  See `hasCall`.
+  | .call _ _ => 0
 
 /-- **TOTAL LOGICAL OPERATORS MEASURED**, summed exactly.  Same recursion as `progMerges`; the two
 differ only on `mergeBatch`. -/
@@ -176,6 +185,9 @@ def progPPMs (env : String → Nat) : QECProg → Nat
   | .forRange v lo hi body =>
       sumOver (lo.eval env) (hi.eval env - lo.eval env)
         (fun i => progPPMs (upd env v i) body)
+  -- ★ An unresolved call costs 0 here and `QECProg.hasCall` is why that is not silent:
+  --   resolve against the gadget table first (`QParamQEC.File.resolve`).  See `hasCall`.
+  | .call _ _ => 0
 
 /-- **NET PATCH BALANCE** — allocations minus retirements.  A well-formed program returns the board
 to its starting occupancy, i.e. has balance `0`; §3 proves that is exactly when the peak patch count
@@ -188,6 +200,9 @@ def progAllocs (env : String → Nat) : QECProg → Nat
   | .forRange v lo hi body =>
       sumOver (lo.eval env) (hi.eval env - lo.eval env)
         (fun i => progAllocs (upd env v i) body)
+  -- ★ An unresolved call costs 0 here and `QECProg.hasCall` is why that is not silent:
+  --   resolve against the gadget table first (`QParamQEC.File.resolve`).  See `hasCall`.
+  | .call _ _ => 0
 
 def progFrees (env : String → Nat) : QECProg → Nat
   | .skip => 0
@@ -197,6 +212,9 @@ def progFrees (env : String → Nat) : QECProg → Nat
   | .forRange v lo hi body =>
       sumOver (lo.eval env) (hi.eval env - lo.eval env)
         (fun i => progFrees (upd env v i) body)
+  -- ★ An unresolved call costs 0 here and `QECProg.hasCall` is why that is not silent:
+  --   resolve against the gadget table first (`QParamQEC.File.resolve`).  See `hasCall`.
+  | .call _ _ => 0
 
 /-- **TOTAL SYSCALL LATENCY**, summed exactly. -/
 def progSyscallLatency (S : SyscallSpec) (env : String → Nat) : QECProg → Nat
@@ -206,6 +224,9 @@ def progSyscallLatency (S : SyscallSpec) (env : String → Nat) : QECProg → Na
   | .forRange v lo hi body =>
       sumOver (lo.eval env) (hi.eval env - lo.eval env)
         (fun i => progSyscallLatency S (upd env v i) body)
+  -- ★ An unresolved call costs 0 here and `QECProg.hasCall` is why that is not silent:
+  --   resolve against the gadget table first (`QParamQEC.File.resolve`).  See `hasCall`.
+  | .call _ _ => 0
 
 /-- **TOTAL MAGIC STATES DRAWN**, summed exactly. -/
 def progMagic (env : String → Nat) : QECProg → Nat
@@ -215,6 +236,9 @@ def progMagic (env : String → Nat) : QECProg → Nat
   | .forRange v lo hi body =>
       sumOver (lo.eval env) (hi.eval env - lo.eval env)
         (fun i => progMagic (upd env v i) body)
+  -- ★ An unresolved call costs 0 here and `QECProg.hasCall` is why that is not silent:
+  --   resolve against the gadget table first (`QParamQEC.File.resolve`).  See `hasCall`.
+  | .call _ _ => 0
 
 /-- **PEAK FACTORY TILES** — a `max`: the bank is reused between draws. -/
 def progFactoryTiles (S : SyscallSpec) : QECProg → Nat
@@ -222,6 +246,9 @@ def progFactoryTiles (S : SyscallSpec) : QECProg → Nat
   | .stmt s => stmtFactoryTiles S s
   | .seq a b => max (progFactoryTiles S a) (progFactoryTiles S b)
   | .forRange _ _ _ b => progFactoryTiles S b
+  -- ★ An unresolved call costs 0 here and `QECProg.hasCall` is why that is not silent:
+  --   resolve against the gadget table first (`QParamQEC.File.resolve`).  See `hasCall`.
+  | .call _ _ => 0
 
 /-- Exact running MAX of `f` over `n` consecutive indices — the peak analogue of `sumOver`.
 Standalone and structural on the trip count, so concrete controls reduce definitionally. -/
@@ -242,6 +269,9 @@ def progPeakTiles (env : String → Nat) : QECProg → Nat
   | .forRange v lo hi b =>
       maxOver (lo.eval env) (hi.eval env - lo.eval env)
         (fun i => progPeakTiles (upd env v i) b)
+  -- ★ An unresolved call costs 0 here and `QECProg.hasCall` is why that is not silent:
+  --   resolve against the gadget table first (`QParamQEC.File.resolve`).  See `hasCall`.
+  | .call _ _ => 0
 
 /-! ## §3. ★ THE LAWS. -/
 

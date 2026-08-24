@@ -395,6 +395,15 @@ def callHdr (bs : List (String × IdxExpr)) : String :=
 def callBlock (bs : List (String × IdxExpr)) (body : List Item) : List Item :=
   blockOf (callHdr bs) body
 
+/-- **`g(e₁, …, e_k)` — THE CALL, WITH ITS NAME.**
+
+★ This is the line owner ruling 1b is about.  A `.call` node prints as ONE leaf naming the gadget
+and its arguments as written in the CALLER's scope — no body, no binders, nothing whose size
+depends on a parameter.  The `call(p = e, …)` block below is the LEGACY shape: what `callProg`'s
+one-trip binders print back as when a call was still represented by inlining. -/
+def callLeaf (nm : String) (args : List IdxExpr) : Item :=
+  .leaf (nm ++ "(" ++ String.intercalate ", " (args.map IdxExpr.pretty) ++ ")")
+
 private def gPrefix : String := "#g"
 private def ePrefix : String := "#e"
 private def aPrefix : String := "#a"
@@ -428,6 +437,7 @@ def itemsOf (D : QecDecl) : QECProg → List Item
   | .skip => []
   | .stmt s => stmtItems D s
   | .forRange v lo hi b => loopItems D v lo hi b
+  | .call nm args => [callLeaf nm args]
   -- ★ AN `if/else` IS TWO SIBLINGS, so the pair is recognised HERE and not at either loop.  Both
   --   associations are matched: `seqAll` nests to the right, `iteProg` builds its own pair to the
   --   left, and a printer that knew only one of them would silently print half the corpus as loops.
@@ -472,6 +482,7 @@ def peelSnaps (D : QecDecl) (acc : List (String × IdxExpr × IdxExpr)) : QECPro
         | _, _ => honestLoops acc (loopItems D v lo hi b)
   | .skip => honestLoops acc []
   | .stmt s => honestLoops acc (stmtItems D s)
+  | .call nm args => honestLoops acc [callLeaf nm args]
   | .seq a b => honestLoops acc (itemsOf D a ++ itemsOf D b)
   termination_by p => 2 * QECProg.nodes p
   decreasing_by
@@ -492,6 +503,7 @@ def peelBinds (D : QecDecl) (snaps done : List (String × IdxExpr × IdxExpr))
       | _, _ => honestLoops (snaps ++ done) (loopItems D v lo hi b)
   | .skip => honestLoops (snaps ++ done) []
   | .stmt s => honestLoops (snaps ++ done) (stmtItems D s)
+  | .call nm args => honestLoops (snaps ++ done) [callLeaf nm args]
   | .seq a b => honestLoops (snaps ++ done) (itemsOf D a ++ itemsOf D b)
   termination_by p => 2 * QECProg.nodes p
   decreasing_by
@@ -537,6 +549,19 @@ def witnessLine (pt : List (String × Nat)) : String :=
 def resourceLine (kvs : List (String × IdxExpr)) : String :=
   "resource { " ++ String.intercalate ", " (kvs.map (fun kv => kv.1 ++ ": " ++ kv.2.pretty)) ++ " }"
 
+/-! ## §9. ★ GADGET BLOCKS — what a LIBRARY is made of.
+
+Four of the fourteen `.qppm` artifacts have no `program` block at all: `01_primer`, `cuccaro`,
+`gidney`, `modmult`.  They are libraries, they exist to be called, and `QParamPPM/File.lean:404`
+admits them for exactly that reason.  A `.qppm` library that could not compile to a `.qec` library
+would leave four of the fourteen with nothing to compile TO — which is how they came to be reported
+as `OK nodes=1` for a program that does not exist. -/
+
+/-- `gadget nm(a, b):` followed by its body, indented. -/
+def gadgetBlock (D : QecDecl) (nm : String) (formals : List String) (body : QECProg) : List String :=
+  ("gadget " ++ nm ++ "(" ++ String.intercalate ", " formals ++ "):")
+    :: emit 2 (itemsOf D body)
+
 /-- **THE ARTIFACT.**  ⚠ No comments: these are read as PROGRAMS.
 
 ★ EACH SECTION IS OMITTED WHEN IT IS EMPTY, and that is not tidiness — it is the `.qppm` printer's
@@ -554,25 +579,15 @@ def renderFile (f : QecFile) : String :=
   let codes :=
     if f.decl.families.isEmpty then []
     else ("codes:" :: f.decl.families.map (fun fam => "  " ++ familyLine fam)) ++ [""]
+  -- ★★★ GADGET BLOCKS COME FIRST, because a call may only name a gadget declared EARLIER — the
+  --   reader's C8, and the same order `resolveEnv` relies on to terminate without a fuel.
+  let gads := f.gadgets.flatMap (fun g => gadgetBlock f.decl g.name g.formals g.body ++ [""])
   let body := emit 2 (itemsOf f.decl f.prog)
   let prog :=
     ("program[q: " ++ f.qubits.pretty ++ ", c: " ++ f.cbits.pretty
        ++ ", anc: " ++ f.anc.pretty ++ "]:") :: body
   let res := if f.claims.isEmpty then [] else ["", resourceLine f.claims]
-  String.intercalate "\n" (hdr ++ codes ++ prog ++ res) ++ "\n"
-
-/-! ## §9. ★ GADGET BLOCKS — what a LIBRARY is made of.
-
-Four of the fourteen `.qppm` artifacts have no `program` block at all: `01_primer`, `cuccaro`,
-`gidney`, `modmult`.  They are libraries, they exist to be called, and `QParamPPM/File.lean:404`
-admits them for exactly that reason.  A `.qppm` library that could not compile to a `.qec` library
-would leave four of the fourteen with nothing to compile TO — which is how they came to be reported
-as `OK nodes=1` for a program that does not exist. -/
-
-/-- `gadget nm(a, b):` followed by its body, indented. -/
-def gadgetBlock (D : QecDecl) (nm : String) (formals : List String) (body : QECProg) : List String :=
-  ("gadget " ++ nm ++ "(" ++ String.intercalate ", " formals ++ "):")
-    :: emit 2 (itemsOf D body)
+  String.intercalate "\n" (hdr ++ codes ++ gads ++ prog ++ res) ++ "\n"
 
 /-- **A LIBRARY.**  Header, `codes:`, then one `gadget` block per definition — and NO `program`
 section, because there is no program.

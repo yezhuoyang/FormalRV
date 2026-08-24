@@ -238,6 +238,13 @@ structure QecFile where
   `merges: n`, so the value is an `IdxExpr` and the check is an EVALUATION at the witness points,
   exactly as §9's arithmetic checks are. -/
   claims : List (String × IdxExpr) := []
+  /-- ★★ THE GADGET TABLE — the file's `gadget nm(formals):` blocks, in DECLARATION ORDER.
+
+  Without this field a `QECProg.call` could not be given a meaning by anything holding a `QecFile`,
+  and the printer had nowhere to put a gadget block — which is precisely why the emitter used to
+  inline. Order is load-bearing: `resolveEnv` resolves each body against its PREDECESSORS, which
+  is what makes resolution terminate without a fuel. -/
+  gadgets : List Gadget := []
 
 instance : Inhabited QecFile := ⟨{}⟩
 
@@ -923,7 +930,12 @@ def readStmt (C : ReadCtx) (st : RState) (ln : Nat) (l : String) :
           else
             let cb := callBinders ln g.gad.formals args
             let bs := st.binders ++ cb
-            .ok (callProg ln g.gad.formals args g.gad.body,
+            -- ★★★ THE CALL SURVIVES.  This line used to be `callProg ln … g.gad.body`, which
+            --   spliced the callee in at the call site: the same program, a size that depends on
+            --   the parameters, and the gadget's name gone.  `callBinders` below is UNCHANGED and
+            --   still needed — the obligations re-emitted at this site must be read with the
+            --   formals bound, which is a fact about the CHECK, not about the representation.
+            .ok (QECProg.call nm.trim args,
                  noteTabs ln args
                    { st with
                      obs  := st.obs ++ g.obs.map (fun o =>
@@ -1364,6 +1376,69 @@ def checkHeader (S : FState) (pts : List WPoint) : Except String Unit :=
   | some e => .error e
   | none => .ok ()
 
+/-! ## §15. ★★★ `resolve` — THE COST IDENTITY, KEPT, WHILE THE REPRESENTATION STAYS PARAMETRIC.
+
+**Owner, 2026-08-24:** *"Don't inline call! This makes the proof non-parametricable!"*
+
+`QECProg.call` carries a NAME and arguments and no body, so the printed program is finite and
+parameter-independent.  But fifteen cost columns walk a `QECProg` with no gadget table, and a
+column that cannot see a body charges a call ZERO — which is what a dropped gadget also looks like.
+
+⇒ **The two concerns are separated rather than traded off.**  `.call` is how a call is REPRESENTED.
+`callProg` — `k` one-trip `forRange`s binding the formals under `k` more that snapshot the
+arguments — remains what a call MEANS to a cost column, and `resolve` is the one function that goes
+from the first to the second.  Every existing column keeps its definition, its proofs and its
+signature; nothing gained a gadget-environment parameter.
+
+★★ **AND IT NEEDS NO FUEL.**  A gadget's body is resolved against the gadgets declared BEFORE it,
+so the environment is built by a fold over the declaration list and the recursion is structural.
+That is the same C8 argument the reader already relies on: the table holds only gadgets already
+read, so a call can never name a gadget declared later. -/
+
+/-- A gadget table whose bodies are already resolved: name, formals, resolved body. -/
+abbrev ResolvedEnv := List (String × List String × QECProg)
+
+/-- Rewrite every `.call` to the `callProg` encoding against an ALREADY-RESOLVED table.
+
+⚠⚠ **AN UNRESOLVABLE CALL IS A REFUSAL, NOT A `.skip`.**  At PPM the miss arm is `| none => .lit 0`
+(`Descent/CoherentPPM.lean:654`) — a call to a name nobody defined expands to a program that costs
+NOTHING, which is the defect this whole node exists to stop reproducing. -/
+def resolveIn (G : ResolvedEnv) : QECProg → Except String QECProg
+  | .skip => .ok .skip
+  | .stmt s => .ok (.stmt s)
+  | .seq a b => do return .seq (← resolveIn G a) (← resolveIn G b)
+  | .forRange v lo hi b => do return .forRange v lo hi (← resolveIn G b)
+  | .call nm args =>
+      match G.find? (fun g => g.1 == nm) with
+      | none => .error s!"call to `{nm}`, which no `gadget` block in this file defines"
+      | some (_, formals, body) =>
+          if formals.length != args.length then
+            .error s!"`{nm}` takes {formals.length} argument(s) but {args.length} were given"
+          -- ★ `callProg 0` — the line number is only used to make the `#` binder names unique
+          --   within one expansion, and a resolved program is never printed back.
+          else .ok (callProg 0 formals args body)
+
+/-- Resolve the gadget table itself, in DECLARATION ORDER — each body against its predecessors.
+★ A fold, so termination is the list's, not a fuel's. -/
+def resolveEnv (gads : List Gadget) : Except String ResolvedEnv :=
+  gads.foldl
+    (fun (acc : Except String ResolvedEnv) (g : Gadget) =>
+      match acc with
+      | .error e => .error e
+      | .ok G =>
+        match resolveIn G g.body with
+        | .error e => .error s!"gadget `{g.name}`: {e}"
+        | .ok b => .ok (G ++ [(g.name, g.formals, b)]))
+    (.ok [])
+
+/-- **THE FILE'S PROGRAM, RESOLVED.**  ★ The one call a cost column should be handed.
+
+⚠ `QECProg.hasCall` on the result is `false` by construction — that is the property that makes a
+number quoted off it mean anything, and it is worth asserting at the call site rather than assuming
+here. -/
+def resolveProg (gads : List Gadget) (p : QECProg) : Except String QECProg := do
+  resolveIn (← resolveEnv gads) p
+
 /-! ## §14b. ★★ THE `resource` LINE IS AN OBLIGATION, NOT A LABEL.
 
 The five keys are COUNTED off the program the same reader just built, and compared to what the file
@@ -1388,9 +1463,17 @@ def countedColumn (k : String) : Option ((String → Nat) → QECProg → Nat) :
   | "magic"    => some FormalRV.QEC.Kernel.Resource.progMagic
   | _          => none
 
-/-- Check every claimed key against its column, at every point. -/
+/-- Check every claimed key against its column, at every point.
+
+⚠⚠ **`prog` MUST BE RESOLVED.**  Every column charges a `.call` zero (`QECProg.hasCall` says why),
+so handing this the raw program would price a file whose whole body is one gadget call at ZERO and
+report the `resource` line as satisfied.  The caller resolves; this asserts it rather than trusting
+it, because "I resolved first" is exactly the kind of discipline that holds until it doesn't. -/
 def checkClaims (prog : QECProg) (claims : List (String × IdxExpr)) (pts : List WPoint) :
     Except String Unit :=
+  if prog.hasCall then
+    .error "internal: checkClaims was given an UNRESOLVED program — every call would cost 0"
+  else
   match firstSome
           (fun (kv : String × IdxExpr) =>
             match countedColumn kv.1 with
@@ -1484,7 +1567,13 @@ def parseQecSource (src : String) : Except String QecSource :=
               -- ★★ §14b.  The `resource` line is checked HERE, inside the parse, so a file whose
               --    claim contradicts its own program is not a `QecFile` at all.
               | .ok _ =>
-              match checkClaims S.prog S.claims pts with
+              -- ★ RESOLVE, THEN COUNT.  The resolution is also the check that every call names
+              --   a gadget the file declares, so an undeclared callee is refused here rather than
+              --   costing nothing.
+              match resolveProg (S.gads.map GadgetR.gad) S.prog with
+              | .error e => .error e
+              | .ok rp =>
+              match checkClaims rp S.claims pts with
               | .error e => .error e
               | .ok _ =>
                 let p0 := pts.headD {}
@@ -1492,7 +1581,8 @@ def parseQecSource (src : String) : Except String QecSource :=
                                 points := pts.map WPoint.vars,
                                 decl := declAt S.fams p0.env p0.aenv,
                                 qubits := S.qubits, cbits := S.cbits, anc := S.anc,
-                                prog := S.prog, claims := S.claims },
+                                prog := S.prog, claims := S.claims,
+                                gadgets := S.gads.map GadgetR.gad },
                       arrays := S.arrays, points := pts, fams := S.fams,
                       gadgets := S.gads.map GadgetR.gad }
 
