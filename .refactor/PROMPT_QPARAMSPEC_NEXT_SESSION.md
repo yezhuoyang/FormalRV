@@ -250,8 +250,14 @@ Run the survey for the live list. The remaining blocks fail `basis-reachable` be
    (`hLayer_body` is `rfl`: the gate is `H(base)`, not `H(base+i)` — the loop binder does not reach
    it). Rail §14e `c_eval_hRepeat` gives the conjugation: `I` at even `n`, `H` at odd `n`, which is
    `H² = I` and nothing else. What is left is the STATE match — `toVec` of the two-term Σ against
-   `H|v⟩`, through `hIter`'s define (NON-recursive, so no fuel bound, unlike `djF`).
-   `specTriple_of_conjugation` applies; there is no measurement in this one.
+   `H|v⟩`. `specTriple_of_conjugation` applies; there is no measurement in this one.
+   ★ **THE VALUE STEP IS ALSO DONE** (§12b): `hIter_value` states the parse with its three
+   sub-values named and no case analysis of its own — the row does the splitting. `delta_value_gen`
+   is the general-argument form `hIter` needs. ⚠ `hIter` is NOT recursive (it CALLS `delta`, so it
+   costs two `.app` levels, but carries no fuel BOUND — do not confuse it with `djF`).
+   **So all that is left is the assembly**: the two-term Σ `toVec` against `H|v⟩`, with the
+   coefficients matched through `Ex1.sqrt2_half_eq_inv` (public). `f_to_vec_H_uc_eval`
+   (`Core/PadAction/PadActionGateEntry/FToVecBridge.lean:217`) is the `H` action.
 
 5. **The other Σ rows** — `groverDiffusion`, `qftInv`, `gadgetPaper`.
    ⚠ These are NOT `nparH` again. `nparH`'s Σ is a UNIFORM superposition over a band, and §14d
@@ -326,6 +332,14 @@ Run the survey for the live list. The remaining blocks fail `basis-reachable` be
 * **`(-1)^v = ±1` matching `Nat.testBit v 0` is a fact about the BINDER, not an identity.** It
   needs `v < 2`. Carry the hypothesis explicitly (`neg_one_pow_eq_testBit`); a `decide` that
   happens to work at the sampled values is how this goes silently wrong.
+* **⚠⚠ NEITHER `.pow`, `.sqrt`, `.add`, `.mul`, `.sub` NOR `.div` REDUCES FOR `show`.** Every one
+  needs `rw [show <lhs> = <unfolded> from by conv_lhs => rw [SExpr.evalF]]`. Only `.var`, `.lit`
+  and the `valN_*` family go through directly. Four `show`s failed on `hIter_value` before the
+  switch; the idiom is now throughout `Primer/Proof.lean` and `Rail.lean`.
+* **⚠⚠ A HYPOTHESIS ABOUT A `define`'s ARGUMENTS MUST HOLD AT *EVERY* FUEL.** A nested call is
+  evaluated one level down, so a fuel-specific fact does not reach it. Var lookups consume no
+  fuel, so `∀ G, evalF … G … = v` costs nothing to state and is always the right shape. Hit three
+  times: Rail §14c, §14d, and `hIter_value`.
 * **⚠⚠ `lean_verify` (the MCP tool) CAN REPORT A STALE `sorryAx`.** If the file held a `sorry`
   earlier in the SAME session, the LSP's cached environment keeps it and every theorem in the file
   reports `sorryAx` — while the individual lemmas it depends on all report clean, which is the
