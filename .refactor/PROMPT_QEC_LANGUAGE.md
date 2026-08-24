@@ -31,25 +31,24 @@ never getting its match arms, plus `CallInv` referencing identifiers the `Circ.i
 removed. Both files are clean in git and mention none of the QEC types. Another session's
 territory. Build QEC modules **by name**.
 
-**The census, re-measured on every run of `ProbeLowerAll`:**
+**The census, re-measured on every run of `ProbeLowerAll` — ✅ FIXED, it now partitions:**
 
 ```
-14 .qppm  →  5 lower  |  4 are LIBRARIES (no program block)  |  2 truly recursive  |  3 ordering bug
+5 lowered | 4 libraries | 0 VACUOUS | 5 refused | 0 unparsed  =  14 / 14
 ```
 
-| lowers | nodes | | refused |
+| lowers | nodes | | libraries — ALL their gadgets lower |
 |---|---|---|---|
-| `10_DJ` | 276 | | `40_Lookup`, `ex_Lookup` — `unaryQROMSegCoh` is SELF-RECURSIVE. Correct refusal. |
-| `ex_DJ` | 276 | | `ex_Grover`, `60_GE2021`, `70_Gidney2025` — see §3. **Not** really cyclic. |
+| `10_DJ` | 276 | | `01_primer` 12/12 · `cuccaro` 23/23 |
+| `ex_DJ` | 276 | | `gidney` 15/15 · `modmult` 28/28 |
 | `20_Grover` | 4580 | | |
 | `30_MeasAdder` | 2818 | | |
 | `ex_MeasAdder` | 2818 | | |
 
-⚠⚠ **`01_primer`, `cuccaro`, `gidney`, `modmult` REPORT `OK nodes=1`, AND THAT IS `.skip`.**
-They are LIBRARIES — `QParamPPM/File.lean:384-387` names exactly these four as having no
-`program` block. `.nop` lowers to `.skip` and the probe printed OK. **Fix the census to refuse
-`nodes ≤ 1` as a non-result before you trust any number from it.** A success criterion of "did not
-error" is how this rail keeps producing vacuous greens.
+✅ The old census printed `OK nodes=1` for the four LIBRARIES — no `program` block, `.nop` lowers
+to `.skip`. It now detects a library STRUCTURALLY (`prog matches .nop`, which is what
+`QParamPPM/File.lean:404` leaves), reports `VACUOUS` as a FAILURE if a real program lowers to
+`nodes ≤ 1`, lowers a library's GADGETS (its actual content), and asserts the partition ADDS UP.
 
 ---
 
@@ -115,16 +114,77 @@ QECProg | call (name : String) (args : List IdxExpr)      -- APPENDED AT THE END
 **ACCEPTANCE: `10_DJ.qec` must contain gadget blocks, with `probe()` and `kickbackCX(ctl, tgt)`
 recognisable. Zero gadget blocks is the current state and is the failure.**
 
+### 2b. THE WORK LIST, MEASURED — this is NOT a small change
+
+Workflow `wf_33afa8bf-8de` produced an exhaustive map; the four claims below were re-checked
+against the tree by hand after the reader landed, and all four hold.
+
+* ⚠⚠ **THERE ARE TWO INLINERS, NOT ONE.** `Lower.lean:690` is the known one. `File.lean:926` —
+  `.ok (callProg ln g.gad.formals args g.gad.body, …)` — is the READER doing the same thing. Fix
+  only the lowering and `renderFile ∘ parseQecFile` stops being idempotent: the printer emits
+  `name(args)`, the reader splices the body straight back in.
+* ✅ **`QecSource` ALREADY CARRIES `gadgets : List Gadget`** (`File.lean:1423`, populated from
+  `S.gads.map GadgetR.gad`). `QecFile` is the PROJECTION and drops it — so step "`QecFile` gains
+  `gadgets`" is one field plus one line in the projection, not new plumbing.
+* ✅ **`QParamSpecQEC/` NEEDS ZERO WORK.** Both `Spec.lean` and `Pins.lean` contain **0**
+  occurrences of `QECProg`; they run on the flat `QecBody := List QECStmt` rail. Likewise
+  `FormalRV/System/` has no `QECProg` matcher — its `.forRange`s are `QecProgS`/`SysProg`.
+* **32 functions match on `QECProg` and each needs an explicit `call` arm** — 10 in
+  `Kernel/Resource.lean`, 12 elsewhere in `Kernel/`, 4 in `Semantics/`, 4 in `QParamQEC/`, 2 in
+  `Kernel/Syntax.lean`. **5 theorems gain a case**: `Exec.exec_preserves`, `Bridge.exec_cycle`,
+  `Syscall.exec_follows_scan`, `Residency.progLedger_wf`, `Residency.noAlloc_ledger_id`.
+  ★ Give `.call` `nodes = 1` (like `.stmt`) — it has no sub-`QECProg`, so `Render`'s three
+  `termination_by 2 * QECProg.nodes` measures stay fine.
+* ⚠⚠ **`ShorD25.Column` IS THE HARD PART, AND IT IS A DESIGN QUESTION, NOT TYPING.** Its `val` is
+  `(String → Nat) → QECProg → Nat` — **no gadget environment**. A `.call` node whose body is
+  deliberately NOT in the node therefore cannot be costed by a `Column` at all. Either `val` gains
+  a gadget env (touching every instance and `modExp_column`/the IQFT ladder), or `call_exact` is
+  stated against a RESOLVER. Decide this before writing the constructor; adding the arm first and
+  the law afterwards is how every instance ends up silently unconstrained.
+
 ---
 
 ## 3. THE FOUR THINGS BLOCKING THE MILESTONE, IN ORDER OF CHEAPNESS
 
+⚠⚠⚠ **BLOCKER #1 AS WRITTEN BELOW WAS A MISDIAGNOSIS — IT IS STRUCK OUT. DO NOT WORK ON IT.**
+`lowerToFix` ALREADY iterates `lowerPass` to a fixpoint, skipping gadgets that fail — that IS a
+topological order. A topological rewrite would have taken 5 → **5**, not 5 → 8. The "CYCLIC"
+message names the first gadget in DECLARATION order, which is usually a VICTIM, not a cause.
+`scripts/ProbeGadgetBlockers.lean` asks each unreached gadget what it says against the FULL table
+and partitions `blocked-on-call` from `ROOT`. The real roots:
+
+| file | ROOT | kind |
+|---|---|---|
+| `ex_Grover` | `mcz` calls **`!rev!andChain`** — UNDECLARED | name resolution — reversal rides on the NAME and the QEC lowering never resolves the marker. ⚠ NOT just a prefix strip: a reversed QEC surgery program is a DIFFERENT program and `QECProg` has no reversal. |
+| `40_Lookup`, `ex_Lookup` | `unaryQROMSegCoh` self-recursive | correct refusal |
+| `60_GE2021` | the same `unaryQROMSegCoh` | correct refusal — **not** ordering |
+| `70_Gidney2025` | **SEVEN** roots, all `PPMSymN.embed (@ shift(…))` | §L. Needs a `.qppm`-level rewrite of the offset into a formal. |
+
 | # | blocker | what it is | cost |
 |---|---|---|---|
-| 1 | **gadget ordering** | `lowerToFix` requires gadgets lowerable in DECLARATION order and reports failure as "the call graph is CYCLIC". `ex_Grover`'s graph is **acyclic** (`program → groverIterate → {groverOracle, groverDiffusion} → mcz → {andChain, andChainRev}`); `mcz` is merely declared *after* its callers. **Use a topological order.** Keeps genuine self-recursion refused by name. | small — takes 5 → 8 |
-| 2 | **the renderer** | `10_DJ.qec` emits `for 0 <= i < n` with **no trailing colon and no indented body**; `alloc ?band[2,0,1)` (a placeholder for an unnameable `RegionE`); `Q[ancPatch0][0]` (a FREE identifier); and `extract rounds=3` / `decode rounds=3` with their `-> c[lo,hi)` ranges **dropped entirely**. Nothing round-trips. | medium |
-| 3 | **the statement reader** | `File.lean` has the lexical layer, `AddrE`/`RangeE`, and the derived `if`/`call` — all green and pinned — but **no `parseStmt`/`parseBlock`/`parseQecFile`**. Workflow `wf_a26b428a-247` was building it; check its journal before restarting. | large |
-| 4 | **libraries** | 4 of 14 have no `program` block. Decide: emit a gadget-only `.qec` (a library), or skip and say so. Do NOT let them report OK. | small |
+| 1 | ~~gadget ordering~~ | **DOES NOT EXIST — see the table above.** | zero |
+| 2 | **the renderer** | ✅ the block bug is FIXED (`findClose` matched `blk` against the wrong arm, so every `for`/`if` printed flat, colon-less, body at the caller's indent). ⚠ STILL OPEN: `alloc ?band[2,0,1)`, the free identifier `Q[ancPatch0][0]`, and `extract`/`decode` missing their addresses and `-> c[lo,hi)` ranges. **Those are not renderer bugs** — see §3b. | see §3b |
+| 3 | ~~the statement reader~~ | ✅ **BUILT AND COMMITTED** (`2cb30ba7`). `parseQecFile`, 1182 lines: §12 leaf statements dispatch-ordered, §13 block reader returning its remainder, §9 obligations deferred to the witness points, §14b the `resource` obligation. | done |
+| 4 | **libraries** | ✅ the census no longer lets them report OK. Still open: whether to EMIT a gadget-only `.qec`. | small |
+
+### 3b. ⚠⚠ ROUND-TRIP IS BLOCKED ON `QECStmt`, NOT ON THE PRINTER — MEASURED
+
+`scripts/ProbeQecRoundTrip.lean` runs parse → render → parse over the ten hand-written Examples:
+**parsed 6/9 (+19 refused as designed), reparse 0, fixpoint 0.** Every reparse failure is a field
+the NODE does not carry, and `Render.lean`'s own header (`:33-45`) lists all five:
+
+| source | the node | not carried |
+|---|---|---|
+| `extract T[0][0] rounds=3 -> c[0,48)` | `.extract (rounds)` | the address AND the syndrome range |
+| `decode rounds=3 c[0,48)` | `.decode (rounds)` | the syndrome range |
+| `mergedSurface[[18,1,3]] T = merge … with anc[0,5)` | `.mergeOp (tgt)` | block name, `[[n,k,d]]`, ancilla range |
+| `magic \|T> x1 -> anc[0,1)` | `.magic (kind) (count)` | the DESTINATION |
+| `g(e₁,…,e_k)` | nested one-trip `forRange`s | the gadget's NAME |
+
+⇒ **Acceptance #2 is unreachable without changing `QECStmt`.** `.extract` alone has **128**
+consumer sites. Emitting the missing tokens from a term that holds only `3` would manufacture an
+address and a bit range — the plausible-number defect class, inside an artifact meant to be
+audited. `Render.lean` refuses to, deliberately. Do not "fix the renderer" here.
 
 ⚠ `BlockFamily.count : Nat` — a code-block count is a NUMERAL in the declaration type, so the
 `codes:` line is emitted at a chosen parameter point while the program stays parametric. Making it
@@ -190,8 +250,28 @@ see §5 for why that cannot move.
    verified green this session). Three layers — the `.qppm` symbolic formula, the flat tree-walk,
    the parametric loop-law count — agreeing on one number, none transcribed from another. **This is
    the test that says the lowering is right.**
-4. **A file must be seen to be REFUSED.** `FormalRV/QEC/Examples/19_wrong_resource_control.qec`
-   declares `extracts: 5` against a loop that extracts `r` times. It must go RED.
+4. **A file must be seen to be REFUSED.** ✅ **CLOSED — AND IT HAD NEVER ACTUALLY FIRED.**
+   `19_wrong_resource_control.qec` declares `extracts: 5` against a loop that extracts `r` times.
+   It WAS going red — for writing `decodes: r`, which `parseClaims` could not read, because a
+   `resource` value had to be a NUMERAL. **A control refused for the wrong reason is
+   indistinguishable from one that works.** Three things had to change:
+   `claims : List (String × IdxExpr)`; `File.lean` §14b `checkClaims` (the claim is COUNTED off the
+   program at every witness point, both operands from the same bytes, an unknown key REFUSED);
+   and **`progExtracts`, which did not exist** — `merges`/`decodes`/`allocs`/`magic` all had
+   columns, and `extracts`, the one number this file is built around, was the one nothing counted.
+   `scripts/ProbeResourceControl.lean` pins it BOTH ways, 5/5: 19 refused *and the message names
+   `extracts`*; 19 with `extracts: r` **ACCEPTED**; 11 green; 11 with `extracts: 999` RED.
+
+5. ⚠⚠ **BIND `10`–`19`.** `qec_def` covers `01`–`08` (`ExampleCorpus.lean`) and `09`
+   (`FromQecPins`, `QParamSpecQEC/Pins`). **The ten parametric Examples are bound by NOTHING** —
+   they were never parsed by anything until `File.parseQecFile` existed, and they still are not.
+   ★ Two readers are live: `Parser.parseProgram` (what `qec_def` calls → flat `QecBody`) and
+   `File.parseQecFile` (→ a real `QECProg`). `QParamSpecQEC/{Spec,Pins}.lean` contain **ZERO**
+   `QECProg` references, which is why a `call` constructor needs no work there.
+   Still refused, and each needs a decision rather than a patch: `15_if_guard` (header `c: 96`,
+   body reaches 48 — an `if/else` writes both branches but the extent check takes the max),
+   `17_ppmrot`, `18_multi_code_ldpc` (`c[0,150)` vs 3 rounds × 44 checks = 132; the check is `!=`,
+   and equality is arguably right, since a record slot is sized to what is written).
 
 ---
 
