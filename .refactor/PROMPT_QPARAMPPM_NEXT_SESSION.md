@@ -180,6 +180,23 @@ and `a`, so it returns the **same value on all four branches** — right on one,
 Clifford compilation must — gets silently wrong answers. Use `effectiveB`, which searches the
 generated GROUP for an element that is identity on `d`,`a`.
 
+### ⚠⚠⚠ AND THE SEMANTICS MUST BE THE **CHANNEL** COLUMN, NOT STABILISER
+
+`CliffordPPMRules`' gadgets are verified over `StabilizerState`. As a GENERAL target that is a dead
+end: **a distilled `|T⟩` is not a stabiliser state**, so the moment `prepMagic` appears no list of
+Pauli generators can represent the state. `injectT`'s own docstring says that is the point.
+
+⇒ Build in the channel column (density matrices / Kraus). It is already substantially there:
+`pauliProj_resolution` (measurement), `tChannel_eq_unitaryChannel` + `tBorn_normSq_sum`
+(T-injection), `tGadget_outcome1_correction_bridge` (T's outcome correction — the MAGIC ANALOGUE of
+the H table above), `injectCCZ`/`cczKraus000_eq_smul_U`, `hGate_denote` +
+`gateRots_denote_applyNat` (Clifford leaves), `unitaryChannel_comp` (composition). Full inventory
+in `DJTransport.lean` §9.
+
+⚠ DJ is the magic-FREE special case (`dj_program_prepares_no_magic`) — the right first target and
+not the last: the primer's `MAJ` in the SAME FILE prepares a `|T⟩`
+(`dj_file_carries_magic_bearing_gadgets`).
+
 ⚠ STILL OPEN: the `|H⟩` resource pair has no spelling (`prepMagic` names only `|T⟩`/`|CCZ⟩`) and
 needs ancilla allocation; and **`cnotGadget`'s branches have NOT been tabulated the same way — do
 that first**, the same way, before using it. Every `resource` line will move, which is the point.
