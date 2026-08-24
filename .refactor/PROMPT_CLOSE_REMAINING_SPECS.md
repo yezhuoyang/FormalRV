@@ -119,8 +119,41 @@ slot expressions (`c[cb+i]` ⟶ `cb`) and finds *that name's* index in `d.params
 ⇒ for `measurePhase(n, base, rec, cb)` the index is **3, not 1** — the two literal zeros in
 `shor`'s `measurePhase(m, 0, rec, 0)` cannot be confused. `cb` becomes `rec + m`, putting records
 at `rec+m … rec+2m`, which is exactly what `shor`'s `requires rec + m + m ≤ dim` accommodates.
-**The gadget row's own `cb` is un-rebased and unconstrained — that is where the defect lives, and
-the missing conjunct is `rec + n ≤ cb`** (the same shape as `mz`'s `q0 + 1 ≤ cb`).
+**The gadget row's own `cb` is un-rebased and unconstrained — that is where the defect lives.**
+
+⚠⚠ **CORRECTION (same session): the conjunct I first named here, `rec + n ≤ cb`, IS WRONG — it is
+both over-strong and INSUFFICIENT.** Over-strong because `base + n ≤ rec` is already a conjunct, so
+the lower bound only needs `base + n ≤ cb`. Insufficient because **nothing bounds the record band
+from ABOVE**: at `cb = rec + n` you need `rec + 2n ≤ dim`, and the existing `rec + n ≤ dim` does not
+give it. A row proved with my conjunct alone would be **false at `cb ≥ dim`**.
+
+★ The repair is the pair `mz` was given on 2026-08-24, conjunct for conjunct:
+
+```
+base + n ≤ cb        -- record band strictly above the data band   (mz's `q0 + 1 ≤ cb`)
+cb + n ≤ dim         -- record band inside the machine             (mz's `cb + 1 ≤ dim`)
+```
+
+★★ **AND `measurePhase` IS BUCKET E, NOT C.** `#eval` says
+`(shMeasurePhaseReq.ensures.bind Assertion.asWriter).isSome = TRUE`, so it takes the
+`satisfiesWriter` **stabilisation** arm — it is the `mz` shape and is *not* false-by-construction.
+Its whole proof route is already built and compiled (`ez_mzInto` → `ez_unrollAsc_release` →
+`kz_unrollAsc`/`kz_X` → `satisfiesWriter_ketConst_of_support`). **Two `requires` conjuncts are all
+that stand between it and a green row.** The SPEC half is the defective one; the circuit is `n`
+copies of the blessed `Circ.mzInto` cell.
+
+⚠ Compiled: `mp_pre_admits_collision` shows the parsed precondition admits
+`{dim↦4, n↦2, base↦0, rec↦2, cb↦1}`, and `mp_lower_collide` (`rfl`) shows the lowering there is
+`meas 0 (X 1) ⨾ meas 1 (X 0) ⨾ meas 1 (X 2) ⨾ meas 2 (X 1)` — the record wire of cell 0 **is** data
+wire `base+1`. ⚠ The last step (that this makes the block FALSE at `x = 3`) is **argued, not
+compiled** — `c_eval` is noncomputable so `decide` is unavailable. It is the identical failure the
+`mz` docstring records for the pre-2026-08-24 `q0 = 0` case.
+
+⚠ **AND THE PATH IN §4c IS WRONG.** It is `FormalRV/Core/ControlCompile.lean`, **not**
+`FormalRV/QParamSpec/Core/…`. That file says adequacy is open in terms, and adds that the file it
+used to cite — `FormalRV/QParam/CtrlRewire.lean` — **has never existed**. `shor` stays bucket C,
+and the confirmation is sharper than §4c: the lowering SUCCEEDS, so the hole is *adequacy*, not
+compilation. No theorem anywhere says `Com.control? c C` MEANS the controlled channel of `C`.
 
 ## §0.8 ⚠⚠ ENVIRONMENT: THE TREE WAS NOT QUIESCENT, AND THE PARSER ITSELF WAS MOVING
 
