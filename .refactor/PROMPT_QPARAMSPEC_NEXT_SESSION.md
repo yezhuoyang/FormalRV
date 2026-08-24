@@ -41,30 +41,36 @@ somebody is editing breaks their next save. Move them the same way once that wor
 
 ---
 
-## 1. STATE: 41 / 63 BLOCKS PROVED — 34/34 basis, 7/29 phase
+## 1. STATE: 42 / 63 BLOCKS PROVED — 34/34 basis, 8/29 phase
 
 ```
 file             blocks  basis proved  phase  ph.pr
-01_primer.prog       12      4      4      8      5
+01_primer.prog       12      4      4      8      6
 10_DJ.prog            1      0      0      1      1
 20_Grover.prog        8      2      2      6      0
 30_MeasAdder.prog    13      6      6      7      0
 40_Lookup.prog        3      0      0      3      0
 50_Shor.prog         26     22     22      4      1
-TOTAL                63     34     34     29      7
+TOTAL                63     34     34     29      8
 
   basis rows    : 34 of 34 proved, 0 OPEN
-  phase/sum/meas: 7 of 29 proved, 22 OPEN
-  CORPUS TOTAL  : 41 of 63 blocks proved
+  phase/sum/meas: 8 of 29 proved, 21 OPEN
+  CORPUS TOTAL  : 42 of 63 blocks proved
 ```
 
 Closed: `kickbackCX`, `djOracle`, `nparH` (primer + Shor), `dj` (the first whole PROGRAM),
-`hLayerCollapsed`, `rzLadder`.
+`hLayerCollapsed`, `rzLadder`, `rungCell`.
 
-⚠⚠ **THE SURVEY MATCHES A BLOCK TO A `_correct` STEM BY NAME, GLOBALLY ACROSS FILES.** Two files
-declaring the same block share a proof they may not have; a block whose Lean stem differs from its
-`.prog` name is invisible. `ALIAS` fixes both. **If a number moves by more than the work you did
-that is the bug — and if it does not move at all, check `ALIAS` before re-proving anything.**
+**`01_primer` now has only `mz` and `gadgetPaper` open, and BOTH need the MEASUREMENT layer.**
+Every phase row reachable without measurement is closed.
+
+⚠⚠ **THE SURVEY MATCHES A BLOCK TO A `_correct` STEM BY NAME, GLOBALLY ACROSS FILES.** `ALIAS`
+fixes both directions. **If a number moves by more than the work you did that is the bug — and if
+it does not move at all, check `ALIAS` before re-proving anything.**
+
+★★ **THE `Rz` ANGLE CONVENTION IS `-(π / 2^k)`** (`GateLangLower.lean:77`) — NEGATIVE, and nothing
+in the shapes reveals it. Two rows now run on it (`rzLadder`, `rungCell`) and both match their
+`ω(…)` scalars only because of the sign. **Look it up; do not guess.**
 
 ---
 
@@ -257,14 +263,22 @@ Run the survey for the live list. The remaining blocks fail `basis-reachable` be
    `toVec_outer_phase_blind` found independently in another lane) says a phase claim on a BASIS
    input is content-free. Do not "simplify" such a row's `assumes`.
 
-6. **The other Σ rows** — `groverDiffusion`, `qftInv`, `gadgetPaper`.
-   ⚠ These are NOT `nparH` again. `nparH`'s Σ is a UNIFORM superposition over a band, and §14d
-   maps it straight onto `Ex1.uniformBand`. These carry a RELATIVE phase inside the Σ, which —
-   unlike a global one — the density genuinely DOES see (§4.1), so `toVec_outer_phase_blind` gives
-   nothing away and the eigenvalue shortcut does not apply. §11's `toVec_sum` (now consumed, by
-   §14d) and §8b's `valN_sum` (still no consumer) are the arms.
-   `gadgetPaper` is the one whose `assumes` and `ensures` are IDENTICAL — a frame condition, not a
-   state change, so it may well be the cheapest of the four.
+6. ~~`rungCell`~~ — **CLOSED** (Primer §14). `Circ.ctrl q (.Rz t k)` has its OWN lowering arm
+   (`GateLangLower.lean:133`) whose emitted term is DEFINITIONALLY `BaseUCom.controlled_Rz`, so
+   `SQIRPort.controlled_Rz_acts_on_basis_correct` is the eigenvector fact and the row is a join.
+   ⚠ That arm exists because without it every controlled phase lowered to `none`, and
+   `toBaseCom!` is `.getD Com.cskip` — a weld through it over a `CZ` was a theorem about the
+   IDENTITY. Worth remembering when adding any new gate.
+
+7. **WHAT IS LEFT IN `01_primer`: `mz` and `gadgetPaper` — BOTH NEED THE MEASUREMENT LAYER.**
+   * `mz` — `measure q ↦ c[0]` then `when c[0]: X`. Its `ensures` is `|0⟩_q[q0]` (a WRITER, so
+     `satisfiesWriter`, like `dj`), and its real content is the `outcomes` line, which
+     `specTriple` does NOT yet cover at all (`QParamMeaning.lean` says so outright).
+   * `gadgetPaper` — `assumes` and `ensures` are IDENTICAL (a frame condition), but it needs
+     `ampAt` (`α(x)`), which §11 still does not cover, AND an `∀α` amplitude binder.
+   The remaining `20_Grover` / `40_Lookup` / `50_Shor` phase rows are a separate matter; `mcz`
+   still has no matrix semantics.
+
 7. `grover_S_parsed` is still the one obligation in the tree STATED but not PROVED (needs
    de Moivre).
 
